@@ -1,11 +1,15 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyDomainQuantifiers
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.ChoquetQuantifierCanary
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyDomainQuantifiers
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.ChoquetQuantifierCanary
 
 /-!
 # Fuzzy Domain Quantifier Canary Suite
 
 Concrete canaries for fuzzy-domain restriction and relativization.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.PartialConstants
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Generation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.PartialConstants
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Generation
 
 /-!
 # Literals are declared constants
@@ -43,6 +45,8 @@ function and as an argument of the successor of the numbers
 and reads the same refutations of the user's constant off them through the
 symmetry.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

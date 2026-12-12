@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Distinction.ProductionLicences
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
-import Mettapedia.GSLT.Dynamics.WeightedResumptionControls
-import Mathlib.Algebra.Tropical.Basic
-import Mathlib.Data.ZMod.Defs
+module
+
+public import Mettapedia.GSLT.Distinction.ProductionLicences
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
+public import Mettapedia.GSLT.Dynamics.WeightedResumptionControls
+public import Mathlib.Algebra.Tropical.Basic
+public import Mathlib.Data.ZMod.Defs
 
 /-!
 # Controls for production licences
@@ -38,6 +40,9 @@ import Mathlib.Data.ZMod.Defs
   same weighted distance under every choice of weights, while their count
   aggregates differ; at unit coefficients the aggregate is the bag count.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 -- Deciding equality of traces of uses needs a larger instance search.

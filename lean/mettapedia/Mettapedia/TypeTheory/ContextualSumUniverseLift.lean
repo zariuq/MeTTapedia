@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualCwfUniverseTypeLift
+module
+
+public import Mettapedia.TypeTheory.ContextualCwfUniverseTypeLift
 
 /-!
 # Packing and full-motive elimination through carrier lifts
@@ -7,6 +9,9 @@ The actual lifted sum operations determine the same dependent component
 maps as the supplied model. Their packing inverse and full-motive
 eliminator retain the original arrows and supplied branch section.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

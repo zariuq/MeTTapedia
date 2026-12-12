@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaHeldFusionControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaHeldFusionControls
 
 /-!
 # Held-return fusion with declarations in the actual loaded world
@@ -7,6 +9,9 @@ The selected-body controls are strengthened here with an explicitly balanced
 program layout. Its loaded store supplies the literal declaration observed
 by the live type service as well as the static clause frontier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000

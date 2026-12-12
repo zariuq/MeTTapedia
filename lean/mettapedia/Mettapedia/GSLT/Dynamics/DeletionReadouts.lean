@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.PolicyFamilySufficiency
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.Core.PolicyFamilySufficiency
+public import Mathlib.Tactic
 
 /-!
 # Demands after scoped deletion
@@ -13,6 +15,8 @@ The observation classes below are exact for the declared family of future
 deletions, not for an arbitrary future extension of that family. This does
 not prescribe how a store should build or represent its indexes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

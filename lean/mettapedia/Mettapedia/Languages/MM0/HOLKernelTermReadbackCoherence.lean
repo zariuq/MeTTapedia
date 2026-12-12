@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.Syntax.BindingDepth
-import Mettapedia.Languages.MM0.HOLKernelTermReadback
-import Mettapedia.Languages.MM0.HOLKernelTermAssignments
+module
+
+public import Mettapedia.Logic.HOL.Syntax.BindingDepth
+public import Mettapedia.Languages.MM0.HOLKernelTermReadback
+public import Mettapedia.Languages.MM0.HOLKernelTermAssignments
 
 /-!
 # Contextual round trips for the native HOL syntax reader
@@ -11,6 +13,8 @@ avoid the source variable positions. Reading commutes with source renaming;
 target names unused by the source may be shadowed. The hypotheses concern individual dictionary
 entries and names; no model or source derivation is supplied.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MM0.HOLKernelTermReadback

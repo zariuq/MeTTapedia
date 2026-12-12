@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Decision.Machine.Streams
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.Machine.Streams
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

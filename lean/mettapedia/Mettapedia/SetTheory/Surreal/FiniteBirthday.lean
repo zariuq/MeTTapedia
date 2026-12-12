@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.Surreal.Doubling
+module
+
+public import Mettapedia.SetTheory.Surreal.Doubling
 
 /-!
 # Finite-birthday surreals are precisely the represented dyadics
@@ -33,6 +35,8 @@ By induction on `n`, every `x` with `birthday x ≤ n` is an integer multiple of
 No birthday of a dyadic is ever computed. The whole weight sits on the bracket
 identity, which is why that theorem was worth isolating.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

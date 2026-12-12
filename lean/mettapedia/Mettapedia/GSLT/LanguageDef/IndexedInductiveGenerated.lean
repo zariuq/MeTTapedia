@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveElimination
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedPolynomialGenerated
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveElimination
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedPolynomialGenerated
 
 /-!
 # The generated guest constructor inventory as an authored inductive
@@ -9,6 +11,9 @@ route share the same constructor rows here. Each closed field becomes an
 interpreted data field, and each recursive field becomes one recursive
 position. The comparison retains ordered payloads and constructor occurrences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -279,12 +284,12 @@ def layerEquiv (rows : List (DeclName × List (Field Head))) (X : Type v) :
 
 namespace Canary
 
-private def fields : List (Field Unit) :=
+def fields : List (Field Unit) :=
   [.closed (.head ()), .recursive, .closed (.head ())]
 
-private def values (_ : Tm Unit 0) := Bool
+def values (_ : Tm Unit 0) := Bool
 
-private def arguments : FieldArguments (Value := values) fields (context := []) ⟨⟩ Nat :=
+def arguments : FieldArguments (Value := values) fields (context := []) ⟨⟩ Nat :=
   ⟨true, 9, false, ⟨⟨rfl⟩⟩⟩
 
 theorem ordered_closed_payloads :

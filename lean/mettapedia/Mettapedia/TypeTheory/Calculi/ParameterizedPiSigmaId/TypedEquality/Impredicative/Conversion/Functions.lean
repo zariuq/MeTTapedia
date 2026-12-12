@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Formers
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Formers
 
 /-!
 # Dependent functions in the conversion model
@@ -33,6 +35,8 @@ argument (`DenN.pi_app_real`).
 From these: validity of λ-abstraction and application, their congruences, β
 and η.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

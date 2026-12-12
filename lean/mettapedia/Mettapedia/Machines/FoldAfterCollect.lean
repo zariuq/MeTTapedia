@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic.Ring
 
 /-!
 # Folding after collecting
@@ -19,6 +21,8 @@ each `c`, folded by addition from `i`, give `i + n * c`
 (`foldAnswers_sum_replicate`), so a sum of a constant over a match's answers
 is the constant times the count of rows the match finds.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

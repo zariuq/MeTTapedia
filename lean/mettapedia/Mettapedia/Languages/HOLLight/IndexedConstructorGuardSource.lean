@@ -1,7 +1,10 @@
-import Mettapedia.Logic.HOL.IndexedConstructorGuardPrograms
-import Mettapedia.Logic.HOL.IndexedConstructorGuardCompilation
-import Mettapedia.Languages.HOLLight.IndexedConstructorDefinitions
-import Mettapedia.Languages.HOLLight.RecursiveSpaceTypeInstantiation
+module
+
+public import Mettapedia.Logic.HOL.IndexedConstructorGuardPrograms
+public import Mettapedia.Logic.HOL.IndexedConstructorGuardCompilation
+public import Mettapedia.Languages.HOLLight.IndexedConstructorDefinitions
+public import Mettapedia.Languages.HOLLight.RecursiveSpaceTypeInstantiation
+import Mathlib.Tactic.FinCases
 
 /-!
 # Source programs for the Vector constructor guards
@@ -12,6 +15,9 @@ programs agree with the generic descriptor compiler. The six guard programs
 are translated to checked named source terms for ordinary constant admission.
 The recursive-space constructor is instantiated at this exact payload type.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

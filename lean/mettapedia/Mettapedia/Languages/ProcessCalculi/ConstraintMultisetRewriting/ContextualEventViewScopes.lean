@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldScopeLedger
-import Mathlib.Algebra.BigOperators.Fin
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldScopeLedger
+public import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # A finite common inventory of fresh contextual event-use scopes
@@ -9,6 +11,8 @@ each indexed event. Its computed enumeration gives globally distinct scopes
 above the complete incoming ledger. This allocates views in the existing
 contextual term family; it does not declare any firing or execution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

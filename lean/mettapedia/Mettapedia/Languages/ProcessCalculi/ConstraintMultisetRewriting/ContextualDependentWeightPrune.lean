@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentWeightPruneSite
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentWeightPruneSite
 
 /-!
 # The η-long weight does not grow under pruning
@@ -20,6 +22,9 @@ derivation, under any number of local binders (`Site`):
 The η-long image is a normal form of the instance (it is typed-equal to it), so by uniqueness of normal forms
 (`sideWeight_eq`) the instance weighs what the image weighs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

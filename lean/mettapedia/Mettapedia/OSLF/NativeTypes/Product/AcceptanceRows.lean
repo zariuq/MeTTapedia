@@ -1,5 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AcceptanceMatrix
-import Mettapedia.OSLF.NativeTypes.Product.Query
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AcceptanceMatrix
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AcceptanceMatrix
+public import Mettapedia.OSLF.NativeTypes.Product.Query
+public meta import Mettapedia.OSLF.NativeTypes.Product.Query
+
+@[expose] public section
 
 /-!
 # The acceptance matrix as the executable's rows
@@ -87,3 +93,5 @@ def acceptanceMatrixRows : List MatrixRow := lambdaMatrixRows ++ aliasMatrixRows
 #guard Unwrap.unwrapRows.all fun (term, formula, _, _) => readsBack formula term
 
 end Mettapedia.OSLF.NativeTypes.Product
+
+end

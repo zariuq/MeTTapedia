@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2Resumable
-import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2ReceiptControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2Resumable
+public import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2ReceiptControls
+
+@[expose] public section
 
 /-!
 # Paused structural matching with two derivations of one conclusion
@@ -155,3 +159,5 @@ theorem two_grants_have_atomic_source_meaning :
   run_refines_atomic_run actual_two_grant_run
 
 end Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2ResumableControls
+
+end

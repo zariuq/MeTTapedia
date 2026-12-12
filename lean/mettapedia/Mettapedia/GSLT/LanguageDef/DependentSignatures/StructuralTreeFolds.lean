@@ -1,7 +1,33 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralOpenGuards
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.CorpusSteps
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
+module
 
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralOpenGuards
+import all Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralOpenGuards
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.CorpusSteps
+import all Mettapedia.GSLT.LanguageDef.DependentSignatures.CorpusSteps
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
+import all Mathlib.Data.Multiset.Defs
+import all Mettapedia.GSLT.LanguageDef.DependentSignatures.Corpus
+import all Mettapedia.GSLT.LanguageDef.DependentSignatures.Operational
+import all Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralOpenPrograms
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.PatternCodec
+import all Mettapedia.GSLT.LanguageDef.DependentSignatures
+import all Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralClosedPrograms
+import all Mettapedia.GSLT.Core.GSLT
+import all Mettapedia.GSLT.LanguageDef.ExactEndpointCodec
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendSource
+import all Mettapedia.GSLT.LanguageDef.InferenceChecker
+import all Mettapedia.GSLT.LanguageDef.PositiveInductiveSearchTreeElaboration
+import all Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeElaboration
+import all Mettapedia.OSLF.Syntax.BindingWireBinary
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextConversion
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerRawSyntax
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.PatternTelescopes
+import all Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Syntax
+import all Mettapedia.TypeTheory.UniverseLevel.Algebra
 /-!
 # Executing the authored branch folds with fixed Transform rules
 
@@ -9,6 +35,9 @@ The SearchTree and VectorTree constant-result folds run in their five-variable
 contexts. Each meets the same structural rule at its principal display. Raw
 rows distinguish that display from the context variable to which it reduces.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

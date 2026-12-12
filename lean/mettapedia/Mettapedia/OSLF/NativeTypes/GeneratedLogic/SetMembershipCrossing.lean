@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipTwoWay
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Substitution
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipTwoWay
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Substitution
 
 /-!
 # Fixed points that cross steps back, decided on the hereditarily finite sets
@@ -22,6 +24,9 @@ fixed point is a two-way formula of depth at most that bound (`unfold_twoWayDept
   (`evalCrossing_iff`) and answers every formula of the fragment (`evalCrossing_isSome`). The bound is a tower of
   exponentials in the depth, so it decides without being practical.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

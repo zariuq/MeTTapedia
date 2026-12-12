@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromNonlinearStability
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromNonlinearStability
 
 /-!
 # Routed CAROM: path-complete regional stability
@@ -13,6 +15,9 @@ The results below are finite and schedule-explicit.  They do not discover the
 phase graph from data, certify an unlisted edge, or infer a continuous-time
 metastable channel.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 
@@ -337,7 +342,7 @@ theorem movingCenterTwoEdgePath_admissible :
     movingCenterTwoEdgePath, movingCenterPathCompleteLyapunov,
     movingCenterAllowed]
 
-private noncomputable def movingCenterObservation (state : ℝ) : Bool :=
+noncomputable def movingCenterObservation (state : ℝ) : Bool :=
   decide ((1 / 2 : ℝ) ≤ state)
 
 theorem movingCenterObservation_stable (phase : Bool) :

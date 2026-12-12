@@ -1,4 +1,6 @@
-import Mettapedia.Machines.HybridShapeStore
+module
+
+public import Mettapedia.Machines.HybridShapeStore
 
 /-!
 # Per-head promotion with an all-rows trace oracle
@@ -12,6 +14,8 @@ The trace theorem covers every sequential interleaving of logical atomic
 operations, including promotion and settling. It is not a proof of concurrent
 publication, native admission, row lifetimes, or C execution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

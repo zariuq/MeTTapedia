@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.ListSourceReadback
+module
+
+public import Mettapedia.Languages.HOLLight.ListSourceReadback
 
 /-!
 # Interpreted finite event words and pullbacks
@@ -8,6 +10,9 @@ recursion equations are interpreted in the same model as the list constructors.
 The resulting path relation agrees in both directions with finite labelled
 runs. Pullback is the right fold in execution order, including the empty word.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

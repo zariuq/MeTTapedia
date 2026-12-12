@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMachine
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMachine
 
 /-!
 # Canonical residuals without repeated sorting
@@ -7,6 +9,9 @@ Allocation only removes or retains physical elements. Consequently a residual
 of an arranged collection remains arranged. The executable batch may use that
 residual directly once its input collection is canonical.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

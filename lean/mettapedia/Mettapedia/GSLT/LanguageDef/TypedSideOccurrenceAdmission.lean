@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TypedOccurrenceCoverage
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedOccurrenceCoverage
 
 /-!
 # Typed addresses of admitted rewrite-side rows
@@ -7,6 +9,8 @@ A structurally admitted row selects an actual occurrence of its rule.
 For left and right sites, rest-aware rewrite typing refines that row to its
 typed binder context. Premise sites need their own premise typing judgment.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RestAwareTyping
 

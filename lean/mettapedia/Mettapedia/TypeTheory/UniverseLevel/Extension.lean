@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.UniverseLevel.Bounded
+module
+
+public import Mettapedia.TypeTheory.UniverseLevel.Bounded
 
 /-!
 # Conservative extension of level comparisons along an embedding
@@ -22,6 +24,8 @@ limit bounds to limit bounds, so the comparison under bounds, and the supremum
 over a bounded variable, are preserved. The embedding of the finite levels is
 initial.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

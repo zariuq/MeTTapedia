@@ -1,13 +1,18 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.SubstitutionReflection
-import Mettapedia.Languages.OpenTheory.TheoryClosure
-import Mettapedia.Languages.HOLLight.PrimitiveTransport
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.SubstitutionReflection
+public import Mettapedia.Languages.OpenTheory.TheoryClosure
+public import Mettapedia.Languages.HOLLight.PrimitiveTransport
 
 /-! Interpretation of atoms on the article board. A theorem carries a
 derivation in the least policy-qualified OpenTheory closure. Ordinary data
 citations authorize no judgment. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL
 open Mettapedia.Languages.OpenTheory
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Logic.TierZero
 open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
 open OpenTheorySubstitution
@@ -91,7 +96,7 @@ namespace Mettapedia.Logic.TierZero.Adequacy.HOL.OpenTheorySubstitution
 
 open Mettapedia.Languages.OpenTheory
 open Mettapedia.Logic
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open Reflection
 
 theorem typePair_preservesAtoms (sig : ArticleSignature) (p : AxiomPolicy) :

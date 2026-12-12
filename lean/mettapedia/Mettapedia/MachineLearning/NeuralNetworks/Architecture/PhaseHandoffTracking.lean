@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.StateCarrier
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.VaryingScheduleTracking
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.StateCarrier
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.VaryingScheduleTracking
 
 /-!
 # Certified tracking across carrier phase handoffs
@@ -14,6 +16,8 @@ family, an admitted target-drift schedule, and an observation margin at every
 handoff.  It does not infer a heteroclinic channel, timescale separation,
 learned switching, or uniform stability from a realized trace.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 
@@ -189,7 +193,7 @@ theorem StateCarrier.phaseHandoffItinerary_eq_targets
 /-! ## Executable positive and negative fixtures -/
 
 open CreditTransport.ParameterTracking in
-private noncomputable def phaseObservation (state : ℝ) : Bool :=
+noncomputable def phaseObservation (state : ℝ) : Bool :=
   decide ((2 / 5 : ℝ) ≤ state)
 
 private theorem phaseObservation_stable_quarter :
@@ -245,7 +249,7 @@ theorem shiftedHalf_phaseObservation_itinerary_value :
   norm_num [targetHandoffItinerary, shiftedHalfTwoStageSchedule,
     phaseObservation]
 
-private noncomputable def aboveHalfObservation (state : ℝ) : Bool :=
+noncomputable def aboveHalfObservation (state : ℝ) : Bool :=
   decide ((1 / 2 : ℝ) ≤ state)
 
 noncomputable def noSettlingHandoffSchedule : List (TrackingStage ℝ) :=

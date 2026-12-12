@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CertifiedIntervalEvaluation
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CertifiedIntervalEvaluation
 
 /-!
 # Certified composition of approximation and rounding error
@@ -30,6 +32,9 @@ This module does not claim that a particular runtime implements IEEE-754
 rounding.  Such a connection requires an authenticated implementation-specific
 certificate supplying the local error enclosure.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 
@@ -197,15 +202,15 @@ theorem no_common_value_of_improper_intersection
 
 /-! ## Positive and negative fixtures -/
 
-private def oneTenth : Real := 1 / 10
+def oneTenth : Real := 1 / 10
 
-private def idealValue : Real := 1
+def idealValue : Real := 1
 
-private def approximateValue : Real := 11 / 10
+def approximateValue : Real := 11 / 10
 
-private def computedValue : Real := 121 / 100
+def computedValue : Real := 121 / 100
 
-private def oneTenthInterval : ClosedInterval :=
+def oneTenthInterval : ClosedInterval :=
   .point oneTenth
 
 /-- Both stages in the concrete fixture have exact relative error `1/10`. -/

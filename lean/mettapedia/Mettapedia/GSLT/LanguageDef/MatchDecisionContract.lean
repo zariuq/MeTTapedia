@@ -1,6 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.Infix
-import Mathlib.Data.Finset.Card
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.Infix
+public import Mathlib.Data.Finset.Card
 
 /-!
 # The candidate-selection (match-decision) contract, as an algebra
@@ -74,6 +76,8 @@ incoherent observations.  Nothing here claims conformance of any concrete C
 implementation; that authority belongs to differential testing against the
 linear enumeration.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.MatchDecisionContract
 

@@ -46,7 +46,11 @@ presentation of parallel composition — which is what the combinator calculus i
 and what `combSoup` instantiates — and not for the authored rho presentation.
 That is a statement about the presentation, not about rho.
 -/
-import Mettapedia.GSLT.Logic.SoupPresentation
+module
+
+public import Mettapedia.GSLT.Logic.SoupPresentation
+
+@[expose] public section
 
 set_option autoImplicit false
 

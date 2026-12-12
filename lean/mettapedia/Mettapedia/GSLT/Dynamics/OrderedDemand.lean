@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.DemandAgreement
-import Mettapedia.GSLT.Dynamics.OrderedOccurrenceBodyAlgebra
-import Mathlib.Tactic.Linarith
+module
+
+public import Mettapedia.GSLT.Dynamics.DemandAgreement
+public import Mettapedia.GSLT.Dynamics.OrderedOccurrenceBodyAlgebra
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Ordered, effect-aware observations of demand
@@ -45,6 +47,8 @@ derives exactly when the demand transformations preserve it.
   (`early_fault_control`).  The streaming observer and the completion observer
   are different observers, and neither is identified with the other.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

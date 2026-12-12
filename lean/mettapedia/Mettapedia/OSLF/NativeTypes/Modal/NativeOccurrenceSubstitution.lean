@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeProviderSubstitution
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeProviderSubstitution
 
 /-!
 # The dependent occurrence substitution square
@@ -8,6 +10,9 @@ the remaining ambient variables. Substituting the ambient context below the
 dependency prefix commutes with that exact occurrence interpretation. Local
 arguments are independently scoped in the local binder prefix.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

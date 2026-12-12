@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Presentation.CalculusControls
-import Mettapedia.Logic.HostingStyles.Guests.AuthoredProofSystems
+module
+
+public import Mettapedia.Languages.MM0.Presentation.CalculusControls
+public import Mettapedia.Logic.HostingStyles.Guests.AuthoredProofSystems
 
 /-!
 # MM0 theories as proof systems, and what the candidate presentation hosts of them
@@ -56,6 +58,9 @@ constant and one axiom asserting it, the constant has an atom
 (`withAxiom_constant_hosted`) and another term symbol has none
 (`withAxiom_other_not_hosted`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedReplay
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.IndependentBatches
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedReplay
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.IndependentBatches
 
 /-! # Residuals of concrete addressed firings at a fixed frame
 The logical increment includes the selected take/read equations as well as
 the explicit tells. Admission after an appended increment is tested on its
 joint models, not on all old models. Data, query eligibility and write
 authority are independent observations. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDomains.Interchange
 open Interface Publication RulePositions
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

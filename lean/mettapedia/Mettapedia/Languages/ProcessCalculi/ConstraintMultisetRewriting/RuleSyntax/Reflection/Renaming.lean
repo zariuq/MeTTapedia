@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Gating
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Gating
 
 /-!
 # Renaming a rule's own unknowns: the step does not see the names, the code rows do
@@ -25,6 +27,8 @@ A firing opens a rule's own unknowns freshly, so the names of those unknowns are
   (`probe_refuses_renamed`). The step of the coded rules does not see their names; a rule that reads
   code rows as data does.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -96,39 +100,39 @@ variable (π : ℕ → ℕ) {P P' : Program Tm}
 
 /-- **The firing of the renamed rule matching a firing**: the opening reads each renamed unknown as the
 original one. -/
-noncomputable def forthFiring {a : PUnit.{1}} (f : Firing O Ext P a) (member : rename π f.rule ∈ P') :
+noncomputable def forthFiring {a : PUnit.{1}} (f : Firing O Ext P a) (site : P'.Occurrences (rename π f.rule)) :
     Firing O Ext P' a :=
-  ⟨rename π f.rule, member, f.ext, fun w => f.opening (Function.invFun π w), f.selection, f.seen⟩
+  ⟨rename π f.rule, site, f.ext, fun w => f.opening (Function.invFun π w), f.selection, f.seen⟩
 
 /-- **The firing of a rule matching a firing of its renamed copy**: the opening of each unknown is the
 opening of its renamed unknown. -/
-def backFiring {a : PUnit.{1}} (f' : Firing O Ext P' a) {r : Rule Tm} (member : r ∈ P) :
+def backFiring {a : PUnit.{1}} (f' : Firing O Ext P' a) {r : Rule Tm} (site : P.Occurrences r) :
     Firing O Ext P a :=
-  ⟨r, member, f'.ext, fun v => f'.opening (π v), f'.selection, f'.seen⟩
+  ⟨r, site, f'.ext, fun v => f'.opening (π v), f'.selection, f'.seen⟩
 
 variable {π}
 
 /-- **Forth**: an admitted firing of a rule gives an admitted firing of its renamed copy, with the same
 selection and the same result. -/
 theorem forth (inj : Function.Injective π) {s : State Tm O} (f : Firing O Ext P s.frame)
-    (admitted : f.Admits X s) (member : rename π f.rule ∈ P') :
-    (forthFiring π f member).Admits X s ∧ (forthFiring π f member).selection = f.selection ∧
-      (forthFiring π f member).result X s = f.result X s := by
-  have opened : (forthFiring π f member).opened X = f.opened X := by
+    (admitted : f.Admits X s) (site : P'.Occurrences (rename π f.rule)) :
+    (forthFiring π f site).Admits X s ∧ (forthFiring π f site).selection = f.selection ∧
+      (forthFiring π f site).result X s = f.result X s := by
+  have opened : (forthFiring π f site).opened X = f.opened X := by
     show (f.rule.body.map (subst (renamer π))).map (X.act fun w => f.opening (Function.invFun π w)) =
       f.rule.body.map (X.act f.opening)
     exact body_map_map f.rule.body fun t => subst_invFun inj f.opening t
-  have collect : (forthFiring π f member).collectOpened X = f.collectOpened X := by
+  have collect : (forthFiring π f site).collectOpened X = f.collectOpened X := by
     show (f.rule.collect.map (subst (renamer π))).map (X.act fun w => f.opening (Function.invFun π w)) =
       f.rule.collect.map (X.act f.opening)
     rw [List.map_map]
     exact List.map_congr_left fun t _ => subst_invFun inj f.opening t
-  have information : (forthFiring π f member).information X s = f.information X s := by
+  have information : (forthFiring π f site).information X s = f.information X s := by
     unfold Firing.information
     rw [opened]
     rfl
   have holds : ∀ (b : PUnit.{1}) (σ : ℕ → Expr),
-      (forthFiring π f member).Holds X s (b := b) σ ↔ f.Holds X s (b := b) σ := by
+      (forthFiring π f site).Holds X s (b := b) σ ↔ f.Holds X s (b := b) σ := by
     intro b σ
     unfold Firing.Holds
     rw [opened, collect]
@@ -172,30 +176,30 @@ theorem forth (inj : Function.Injective π) {s : State Tm O} (f : Firing O Ext P
 /-- **Back**: an admitted firing of the renamed copy of a rule gives an admitted firing of the rule,
 with the same selection and the same result. -/
 theorem back (inj : Function.Injective π) {s : State Tm O} (f' : Firing O Ext P' s.frame)
-    (admitted : f'.Admits X s) {r : Rule Tm} (member : r ∈ P) (same : f'.rule = rename π r) :
-    (backFiring π f' member).Admits X s ∧ (backFiring π f' member).selection = f'.selection ∧
-      (backFiring π f' member).result X s = f'.result X s := by
+    (admitted : f'.Admits X s) {r : Rule Tm} (site : P.Occurrences r) (same : f'.rule = rename π r) :
+    (backFiring π f' site).Admits X s ∧ (backFiring π f' site).selection = f'.selection ∧
+      (backFiring π f' site).result X s = f'.result X s := by
   obtain ⟨rule, member', ext, opening, selection, seen⟩ := f'
   have same' : rule = rename π r := same
   subst same'
-  have opened : (backFiring π ⟨rename π r, member', ext, opening, selection, seen⟩ member).opened X =
+  have opened : (backFiring π ⟨rename π r, member', ext, opening, selection, seen⟩ site).opened X =
       (⟨rename π r, member', ext, opening, selection, seen⟩ : Firing O Ext P' s.frame).opened X := by
     show r.body.map (X.act fun v => opening (π v)) =
       (r.body.map (subst (renamer π))).map (X.act opening)
     exact (body_map_map r.body fun t => subst_renaming π opening t).symm
-  have collect : (backFiring π ⟨rename π r, member', ext, opening, selection, seen⟩ member).collectOpened X =
+  have collect : (backFiring π ⟨rename π r, member', ext, opening, selection, seen⟩ site).collectOpened X =
       (⟨rename π r, member', ext, opening, selection, seen⟩ : Firing O Ext P' s.frame).collectOpened X := by
     show r.collect.map (X.act fun v => opening (π v)) =
       (r.collect.map (subst (renamer π))).map (X.act opening)
     rw [List.map_map]
     exact List.map_congr_left fun t _ => (subst_renaming π opening t).symm
-  have information : (backFiring π ⟨rename π r, member', ext, opening, selection, seen⟩ member).information X s =
+  have information : (backFiring π ⟨rename π r, member', ext, opening, selection, seen⟩ site).information X s =
       (⟨rename π r, member', ext, opening, selection, seen⟩ : Firing O Ext P' s.frame).information X s := by
     unfold Firing.information
     rw [opened]
     rfl
   have holds : ∀ (b : PUnit.{1}) (σ : ℕ → Expr),
-      (backFiring π ⟨rename π r, member', ext, opening, selection, seen⟩ member).Holds X s (b := b) σ ↔
+      (backFiring π ⟨rename π r, member', ext, opening, selection, seen⟩ site).Holds X s (b := b) σ ↔
         (⟨rename π r, member', ext, opening, selection, seen⟩ : Firing O Ext P' s.frame).Holds X s (b := b) σ := by
     intro b σ
     unfold Firing.Holds
@@ -241,22 +245,25 @@ end Firings
 
 /-! ## The same steps -/
 
-/-- **The program with each rule renamed by a renaming of its own.** -/
-def renamed (ρ : Rule Tm → ℕ → ℕ) (P : Program Tm) : Program Tm := (fun r => rename (ρ r) r) '' P
+/-- **The program with each rule renamed by a renaming of its own**, at the same sites. -/
+def renamed (ρ : Rule Tm → ℕ → ℕ) (P : Program Tm) : Program Tm :=
+  ⟨P.Site, fun i => rename (ρ (P.rule i)) (P.rule i)⟩
 
-/-- **A program and its renamed copy have the same steps**, when each renaming is injective. -/
+/-- **A program and its renamed copy have the same steps**, when each renaming is injective; a firing
+at a site of one is a firing at the same site of the other. -/
 theorem renamed_succ {P : Program Tm} {ρ : Rule Tm → ℕ → ℕ} (inj : ∀ r ∈ P, Function.Injective (ρ r))
     (s t : State Tm O) :
     Succ (step X O Ext (renamed ρ P)).toStep s t ↔ Succ (step X O Ext P).toStep s t := by
   constructor
   · rintro ⟨f', admitted, rfl⟩
-    obtain ⟨r, hr, same⟩ := f'.member
-    obtain ⟨admittedF, -, result⟩ := back (inj r hr) f' admitted hr same.symm
-    exact ⟨backFiring (ρ r) f' hr, admittedF, result⟩
+    obtain ⟨admittedF, -, result⟩ :=
+      back (inj (P.rule f'.site) (P.rule_mem f'.site)) f' admitted (P.occurrence f'.site) f'.rule_site.symm
+    exact ⟨backFiring (ρ (P.rule f'.site)) f' (P.occurrence f'.site), admittedF, result⟩
   · rintro ⟨f, admitted, rfl⟩
-    have member : rename (ρ f.rule) f.rule ∈ renamed ρ P := Set.mem_image_of_mem _ f.member
-    obtain ⟨admittedG, -, result⟩ := forth (inj f.rule f.member) f admitted member
-    exact ⟨forthFiring (ρ f.rule) f member, admittedG, result⟩
+    have site : (renamed ρ P).Occurrences (rename (ρ f.rule) f.rule) :=
+      ⟨f.site, by show rename (ρ (P.rule f.site)) (P.rule f.site) = _; rw [f.rule_site]⟩
+    obtain ⟨admittedG, -, result⟩ := forth (inj f.rule f.member) f admitted site
+    exact ⟨forthFiring (ρ f.rule) f site, admittedG, result⟩
 
 /-- **The same runs.** -/
 theorem renamed_runs {P : Program Tm} {ρ : Rule Tm → ℕ → ℕ} (inj : ∀ r ∈ P, Function.Injective (ρ r))
@@ -349,17 +356,22 @@ def renameProgram (P : FixedProgram) (ρ : Rule Tm → ℕ → ℕ) : FixedProgr
     obtain ⟨r, member, rfl⟩ := List.mem_map.mp inside
     exact addressed_rename (ρ r) (P.addressed r member)
 
+/-- The renamed fixed program has the rules of the renamed program. -/
 theorem renameProgram_program (P : FixedProgram) (ρ : Rule Tm → ℕ → ℕ) :
-    (renameProgram P ρ).program = renamed ρ P.program := by
+    (renameProgram P ρ).program.support = (renamed ρ P.program).support := by
   ext r
+  simp only [Program.mem_support]
   constructor
   · intro inside
-    have inside' : r ∈ P.rules.map (fun q => rename (ρ q) q) := inside
+    have inside' : r ∈ P.rules.map (fun q => rename (ρ q) q) := Program.mem_ofList.mp inside
     obtain ⟨q, member, rfl⟩ := List.mem_map.mp inside'
-    exact Set.mem_image_of_mem _ member
-  · rintro ⟨q, member, rfl⟩
-    show rename (ρ q) q ∈ P.rules.map (fun q => rename (ρ q) q)
-    exact List.mem_map.mpr ⟨q, member, rfl⟩
+    obtain ⟨⟨i, same⟩⟩ := Program.exists_occurrence_ofList member
+    exact ⟨i, by
+      show rename (ρ ((Program.ofList P.rules).rule i)) ((Program.ofList P.rules).rule i) = _
+      rw [same]⟩
+  · rintro ⟨i, rfl⟩
+    exact Program.mem_ofList.mpr
+      (List.mem_map.mpr ⟨P.program.rule i, Program.mem_ofList.mp (Program.rule_mem P.program i), rfl⟩)
 
 /-- **The interpreter, from the codes of the renamed rules, runs the original program**: strongly
 bisimilar, step for step, to the step of the original fixed program. -/
@@ -372,8 +384,8 @@ theorem renamed_codes_bisimulation {P : FixedProgram} {ρ : Rule Tm → ℕ → 
   have same : ∀ s s', Succ (step X O Ext (renameProgram P ρ).program).toStep s s' ↔
       Succ (step X O Ext P.program).toStep s s' := by
     intro s s'
-    rw [renameProgram_program]
-    exact renamed_succ inj s s'
+    exact (transition_iff_of_support (X := X) (O := O) (E := Ext) (renameProgram_program P ρ) s s').trans
+      (renamed_succ (fun r inside => inj r (Program.mem_ofList.mp inside)) s s')
   obtain ⟨forthU, backU⟩ := fixed_program_bisimulation related
   refine ⟨fun s' moved => forthU s' ((same s s').mpr moved), fun u' moved => ?_⟩
   obtain ⟨s', moved', related'⟩ := backU u' moved
@@ -419,7 +431,7 @@ def pairStore : State Tm ℕ := ⟨PUnit.unit, [], {0}, fun _ => obj (cell five 
 
 /-- The pair rule on the pair. -/
 def pairFiring : Firing ℕ Ext ({pairRule} : Program Tm) pairStore.frame :=
-  ⟨pairRule, Set.mem_singleton _, PUnit.unit, shift 10, ⟨[0], [], [1]⟩, []⟩
+  ⟨pairRule, ⟨PUnit.unit, rfl⟩, PUnit.unit, shift 10, ⟨[0], [], [1]⟩, []⟩
 
 /-- **The pair rule fires on the pair.** -/
 theorem pair_fires : pairFiring.Admits X pairStore := by
@@ -441,7 +453,7 @@ theorem pair_fires : pairFiring.Admits X pairStore := by
 theorem collapsed_refused (f : Firing ℕ Ext ({rename collapse pairRule} : Program Tm) pairStore.frame) :
     ¬ f.Admits X pairStore := by
   obtain ⟨rule, member, ext, opening, ⟨taken, read, made⟩, seen⟩ := f
-  have isRule : rule = rename collapse pairRule := member
+  have isRule : rule = rename collapse pairRule := member.2.symm
   subst isRule
   rintro ⟨⟨-, -, -, takes, -, -, -⟩, -, ⟨b, σ, solved⟩, -⟩
   have one : 1 = taken.length := takes
@@ -470,7 +482,7 @@ def oneRow (c : Expr) : State Tm ℕ := ⟨PUnit.unit, [], {0}, fun _ => c⟩
 
 /-- The probe reading the row. -/
 def probeFiring (c : Expr) : Firing ℕ Ext ({probe} : Program Tm) (oneRow c).frame :=
-  ⟨probe, Set.mem_singleton _, PUnit.unit, shift 10, ⟨[], [0], [1]⟩, []⟩
+  ⟨probe, ⟨PUnit.unit, rfl⟩, PUnit.unit, shift 10, ⟨[], [0], [1]⟩, []⟩
 
 /-- **The probe fires at a store holding the code of `first`.** -/
 theorem probe_reads_code : (probeFiring (ruleCode first)).Admits X (oneRow (ruleCode first)) := by
@@ -494,7 +506,7 @@ theorem probe_refuses_renamed
     (f : Firing ℕ Ext ({probe} : Program Tm) (oneRow (ruleCode (rename (shiftAll first) first))).frame) :
     ¬ f.Admits X (oneRow (ruleCode (rename (shiftAll first) first))) := by
   obtain ⟨rule, member, ext, opening, ⟨taken, read, made⟩, seen⟩ := f
-  have isRule : rule = probe := member
+  have isRule : rule = probe := member.2.symm
   subst isRule
   rintro ⟨⟨-, -, -, -, reads, -, -⟩, -, ⟨b, σ, solved⟩, -⟩
   have one : 1 = read.length := reads

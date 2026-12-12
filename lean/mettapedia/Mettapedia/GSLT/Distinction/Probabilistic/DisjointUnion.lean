@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Distinction.Probabilistic.LogicalDistance
+module
+
+public import Mettapedia.GSLT.Distinction.Probabilistic.LogicalDistance
 
 /-!
 # The bisimulation metric between two chains is a logical distance
@@ -27,6 +29,9 @@ discount two states of different chains are probabilistically bisimilar
 exactly when every functional expression takes the same value at them
 (`probabilisticallyBisimilar_iff_eval_eq`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

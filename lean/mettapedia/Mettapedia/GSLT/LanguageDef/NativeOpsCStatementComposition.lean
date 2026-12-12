@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCNormalization
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCNormalization
 
 /-! Composition of exact C statement, case and arm normalization certificates. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Checker.Refutation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Checker.Refutation
 
 /-!
 # The checker: from the rows of a definition to a verdict
@@ -20,6 +22,9 @@ refused row; otherwise not decided.
   needs the settler's answer and a found conversion, and a "no" needs refuted information or a proved
   refutation at the settler's answer; otherwise the verdict is **not decided**.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

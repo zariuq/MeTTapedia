@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.IndexedOperational
-import Mettapedia.GSLT.Dynamics.ProofRelevantNeed
+module
+
+public import Mettapedia.GSLT.Core.IndexedOperational
+public import Mettapedia.GSLT.Dynamics.ProofRelevantNeed
 
 /-!
 # Optional evaluation ownership for proof-relevant Need
@@ -14,6 +16,8 @@ step constructors can therefore be formed only for the current owner.  The
 erasure is operationally sound but intentionally non-injective: owner identity
 is real information that the base Need GSLT does not observe.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.ProofRelevantNeed.Ownership
 

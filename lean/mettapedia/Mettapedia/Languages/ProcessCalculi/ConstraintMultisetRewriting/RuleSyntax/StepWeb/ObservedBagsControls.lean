@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ObservedBags
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.RoundControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ObservedBags
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.RoundControls
 
 /-!
 # Controls for bags asked at each member's own information
@@ -15,6 +17,9 @@ is admitted on its own at the empty state (`ninePair_admitted`). So:
 So the observed step is strictly finer than the own-guard step (`observed_strictly_finer`), and its
 queries are asked against the occurrences present before the bag.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

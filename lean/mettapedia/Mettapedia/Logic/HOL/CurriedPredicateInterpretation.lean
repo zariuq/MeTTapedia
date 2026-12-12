@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ConstructorGuardInterpretation
-import Mettapedia.Logic.HOL.CurriedPredicates
+module
+
+public import Mettapedia.Logic.HOL.ConstructorGuardInterpretation
+public import Mettapedia.Logic.HOL.CurriedPredicates
 
 /-!
 # Curried field programs under closed-term interpretation
@@ -8,6 +10,8 @@ The laws derive complete predicate-program agreement from the images of their
 inputs. Ordered fields, binder scopes and result-carrier transports remain
 explicit, including for compound and noninjective type interpretations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

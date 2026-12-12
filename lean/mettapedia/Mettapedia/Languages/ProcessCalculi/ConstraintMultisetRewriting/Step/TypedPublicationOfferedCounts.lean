@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationRunTransport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.CountingModalities
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationRunTransport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.CountingModalities
 
 /-!
 # Counting an origin-indexed family of actual publication offers
@@ -14,6 +16,9 @@ helper presentations, and not merely counts of distinct successor states.
 The theorem applies to arbitrary index types; finite program slices are a
 direct instance. It supplies no predecessor-lifting or scheduler law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

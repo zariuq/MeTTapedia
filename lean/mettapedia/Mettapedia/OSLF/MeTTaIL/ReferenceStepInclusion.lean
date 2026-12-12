@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ReferenceStep
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStep
 
 /-! # Transporting a reference step along inclusion of rewrite rows
 
@@ -7,6 +9,9 @@ for every language. A copied rewrite can occupy a new index. Rebuild the
 witness at that index and transport every recursive premise with the same
 source, endpoints and bindings. External queries retain their environment.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open Syntax
@@ -41,9 +46,9 @@ theorem liftPremiseWitness (includeRows : small.rewrites ⊆ large.rewrites) :
       | _ => cases baseCase
   | .premiseStep step _ _ _, _, _, _, _, valid => by
     cases valid with
-    | step endpoints below matched merged =>
+    | step endpoints moved below matched merged =>
       obtain ⟨w,performs⟩ := liftStepWitness includeRows step below
-      exact ⟨_, .step endpoints performs matched merged⟩
+      exact ⟨_, .step endpoints moved performs matched merged⟩
   | .forAll ws, _, _, _, _, valid => by
     cases valid with
     | forAll lookup checked =>

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunEventObservation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunRearrangement
-import Mettapedia.CategoryTheory.LabelledFiniteGroupoid
-import Mathlib.CategoryTheory.EqToHom
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunEventObservation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunRearrangement
+public import Mettapedia.CategoryTheory.LabelledFiniteGroupoid
+public import Mathlib.CategoryTheory.EqToHom
 
 /-!
 # Declared event observations through composed native comparisons
@@ -12,6 +14,8 @@ constructed event-position functor. Thus the labels follow its actual
 permutation through arbitrary composition and inversion, not merely through
 one elementary swap.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

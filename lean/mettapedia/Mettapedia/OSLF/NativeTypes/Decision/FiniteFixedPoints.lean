@@ -1,5 +1,7 @@
-import Mettapedia.Order.FiniteSetFixedPoints
-import Mettapedia.OSLF.NativeTypes.Decision.Reference.Core
+module
+
+public import Mettapedia.Order.FiniteSetFixedPoints
+public import Mettapedia.OSLF.NativeTypes.Decision.Reference.Core
 
 /-!
 # A finite execution strategy for semantic fixed points
@@ -11,6 +13,9 @@ approximations can justify greatest-fixed-point nonmembership early. Opposite
 answers require the finite-carrier bound. These are internal strategy results,
 not a formula language or a completeness claim for an open explored universe.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

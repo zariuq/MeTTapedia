@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Control.LocalStrategyBudget
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordFrames
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordGuestExecution
-import Mettapedia.Languages.ProcessCalculi.MORK.Space
+module
+
+public import Mettapedia.GSLT.Control.LocalStrategyBudget
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordFrames
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordGuestExecution
+public import Mettapedia.Languages.ProcessCalculi.MORK.Space
 
 /-! # Execution of a checked public program on a positive set store
 
@@ -10,6 +12,9 @@ its guards and conclusion. Interpreting the parsed program and the generated
 templates over the same store gives the same single firings, reachable stores
 and least closure. The initial beta declaration and plan facts have no reads.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.SetExecution
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -21,7 +26,7 @@ open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheS
 open RootRewritesOnTheStep (encode)
 open Uniform.DemandTransformation (demand answer)
 
-private def form (tag : String) (fields : List Atom) := Atom.expression (.symbol tag :: fields)
+def form (tag : String) (fields : List Atom) := Atom.expression (.symbol tag :: fields)
 
 /-- A completely instantiated instruction of the positive fragment used by
 the local evaluator. A negative guard inspects two ground values. -/

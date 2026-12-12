@@ -1,12 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.PathMapBridge
-import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
-import Mettapedia.Languages.ProcessCalculi.MORK.BridgeCursorInterfaceRefinement
-import Mettapedia.OSLF.PathMap.OverlayZipperRefinement
-import Mettapedia.OSLF.PathMap.PathPrefixRestrictRefinement
-import Mettapedia.OSLF.PathMap.Trie.RestrictSupportBridge
-import Mettapedia.OSLF.PathMap.Trie.MeetSubtractSupportBridge
-import Mettapedia.OSLF.PathMap.Trie.SortedPreservation
-import Mettapedia.OSLF.PathMap.Trie.TrieRefinement
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.PathMapBridge
+public import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
+public import Mettapedia.Languages.ProcessCalculi.MORK.BridgeCursorInterfaceRefinement
+public import Mettapedia.OSLF.PathMap.OverlayZipperRefinement
+public import Mettapedia.OSLF.PathMap.PathPrefixRestrictRefinement
+public import Mettapedia.OSLF.PathMap.Trie.RestrictSupportBridge
+public import Mettapedia.OSLF.PathMap.Trie.MeetSubtractSupportBridge
+public import Mettapedia.OSLF.PathMap.Trie.SortedPreservation
+public import Mettapedia.OSLF.PathMap.Trie.TrieRefinement
 
 /-!
 # Bridge Algebra Interface Refinement
@@ -30,6 +32,9 @@ agree on the same layer split.
 - rooted snapshots, structural subtries, and cursor observables are the bridge
   back from a live workspace into ordinary structural inspection
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 

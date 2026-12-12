@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.OracleProgramsExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.OracleProgramsExecution
 
 /-!
 # Internal computation and open oracle controls
@@ -7,6 +9,8 @@ A recursive machine may take an internal step, perform an admitted call,
 or finish. Its public transcript contains only external calls. A bounded
 unfolding retains its residual on exhaustion, including after silent work.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.OraclePrograms.Internal

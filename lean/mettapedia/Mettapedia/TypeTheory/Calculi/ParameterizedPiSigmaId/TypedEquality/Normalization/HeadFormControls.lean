@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.WeakHead
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.WeakHead
+import all Init.Prelude
 
 /-!
 # Head-form inspection: controls
@@ -17,6 +20,9 @@ a constructor form. The constant `k` is rigid.
   given a computing role, even when every other role is kept. The step of
   `tcase` at `k a` is accepted while `k` is rigid and not once `k` computes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -39,9 +45,9 @@ def roles : Roles Unit := fun name =>
   else if name = ccase then .computes 1 (.split 0 .constructor fun _ => .leaf)
   else .rigid
 
-theorem roles_tcase : roles tcase = .computes 2 (.split 0 .headForm fun _ => .leaf) := rfl
-theorem roles_ccase : roles ccase = .computes 1 (.split 0 .constructor fun _ => .leaf) := rfl
-theorem roles_k : roles k = .rigid := rfl
+theorem roles_tcase : roles tcase = .computes 2 (.split 0 .headForm fun _ => .leaf) := by rfl
+theorem roles_ccase : roles ccase = .computes 1 (.split 0 .constructor fun _ => .leaf) := by rfl
+theorem roles_k : roles k = .rigid := by rfl
 
 /-- `tcase X d ⟶ d` once `X` is a head form. -/
 def computation : RootComputation Unit where

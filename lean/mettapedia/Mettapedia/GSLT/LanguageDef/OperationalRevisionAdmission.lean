@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.OperationalRevisionWaveAdmission
-import Mettapedia.GSLT.LanguageDef.IndexedExecutionAdmission
+module
+
+public import Mettapedia.GSLT.Dynamics.OperationalRevisionWaveAdmission
+public import Mettapedia.GSLT.LanguageDef.IndexedExecutionAdmission
 
 /-!
 # Admission of revision-scoped operational waves
@@ -29,6 +31,9 @@ occurrence batch even when equal payloads remain in the store.
 Formerly `Mettapedia.GSLT.LanguageDef.NIKOperationalRevisionBridge`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKOperationalRevisionBridge`; it is now `Mettapedia.GSLT.LanguageDef.OperationalRevisionAdmission`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedPresheafReadout
-import Mettapedia.TypeTheory.DisplayedPresheafSlice
-import Mettapedia.OSLF.Framework.FindingMindNativeInteraction
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedPresheafReadout
+public import Mettapedia.TypeTheory.DisplayedPresheafSlice
+public import Mettapedia.OSLF.Framework.FindingMindNativeInteraction
 
 /-!
 # Generated indexed types retain actual scoped interaction certificates
@@ -11,6 +13,9 @@ whole certificate, including the actual occurrence and dependent target
 witness. The complete future section transports those same receipts.
 The initial empty fibre and distinct equal-endpoint occurrences are checked.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

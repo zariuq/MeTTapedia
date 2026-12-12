@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.MobileAmbients
-import Mettapedia.OSLF.MeTTaIL.MatchReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.MobileAmbients
+public import Mettapedia.OSLF.MeTTaIL.MatchReflection
 
 /-!
 # The rule firings of mobile ambients, by occurrence
@@ -12,6 +14,9 @@ ambient. Occurrence indices tell equal components apart. The authored rules
 fire exactly as the specification says (`step_iff_raw`), so the specification
 can stand in for the matcher in proofs about the calculus.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

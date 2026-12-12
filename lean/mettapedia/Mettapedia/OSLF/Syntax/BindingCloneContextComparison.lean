@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.MultiSortedCloneTranslation
-import Mettapedia.OSLF.Syntax.FreeBindingEquationModel
-import Mettapedia.OSLF.Syntax.TermCloneCategoryComparison
+module
+
+public import Mettapedia.GSLT.LanguageDef.MultiSortedCloneTranslation
+public import Mettapedia.OSLF.Syntax.FreeBindingEquationModel
+public import Mettapedia.OSLF.Syntax.TermCloneCategoryComparison
 
 /-!
 # Authored binding equations as a finite-product context quotient
@@ -14,6 +16,8 @@ This is a finite-product base for the Chapter 7 classifying construction. It
 neither adjoins all finite limits nor proves cartesian closure or initiality
 among finite-limit/cartesian-closed models.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false
@@ -168,9 +172,9 @@ private noncomputable abbrev quotientClone :=
 private abbrev oneRaw : ContextObject rawClone :=
   ContextObject.ofList rawClone [Srt2.tm]
 
-private def bareHole : oneRaw ⟶ oneRaw :=
+private noncomputable def bareHole : oneRaw ⟶ oneRaw :=
   rawClone.operationAsSingletonMorphism hole1
-private def duplicatedHole : oneRaw ⟶ oneRaw :=
+private noncomputable def duplicatedHole : oneRaw ⟶ oneRaw :=
   rawClone.operationAsSingletonMorphism hole2
 
 private theorem holes_distinct : bareHole ≠ duplicatedHole := by

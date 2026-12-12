@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86DwordLoad
-import Mettapedia.Machines.TIsa.X86Flags
+module
+
+public import Mettapedia.Machines.TIsa.X86DwordLoad
+public import Mettapedia.Machines.TIsa.X86Flags
 
 /-!
 # Alignment-check profiles and unaligned U32 loads
@@ -13,6 +15,9 @@ Sail decoder, retain zero extension and the memory frame, and reject the
 successful-load profile when alignment checking is enabled. The latter is a
 profile rejection, not an asserted theorem about the model's fault outcome.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -38,14 +43,14 @@ theorem arithmetic_preserves_ac (flags result : BitVec 32) :
 
 namespace Controls
 
-private def control : Vector (BitVec 64) 7 :=
+def control : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else 0)
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else 0)
-private def controls : Vector (BitVec 64) 17 := Vector.ofFn (fun index => if index.val = 0 then (0x40000#64) else 0)
-private def visible : Vector (BitVec 16) 6 := Vector.ofFn (fun index => if index.val = 1 then (3#16) else 0)
+def controls : Vector (BitVec 64) 17 := Vector.ofFn (fun index => if index.val = 0 then (0x40000#64) else 0)
+def visible : Vector (BitVec 16) 6 := Vector.ofFn (fun index => if index.val = 1 then (3#16) else 0)
 
-private def mapped (destination : Fin 16) (value : BitVec 32) : State :=
+def mapped (destination : Fin 16) (value : BitVec 32) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs control

@@ -1,5 +1,7 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.Sum
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.Sum
 
 /-!
 # Collapsing one side of a cut
@@ -25,6 +27,8 @@ of a system on `|S| + 1` sites.  A matching of the collapsed system uses the col
 tightness says the original matchings used the cut once, so the two counts agree term by term.
 Nothing here depends on the characteristic.
 -/
+
+@[expose] public section
 
 namespace MatchingTightCut
 

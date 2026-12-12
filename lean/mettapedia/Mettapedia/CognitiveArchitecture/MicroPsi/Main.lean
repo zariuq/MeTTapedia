@@ -19,5 +19,9 @@ MicroPsi uses PAD for emotions; OpenPsi uses 4 modulators!
 - Bach, "MicroPsi 2: Modeling Motivation" (AGI 2015)
 -/
 
-import Mettapedia.CognitiveArchitecture.MicroPsi.Basic
-import Mettapedia.CognitiveArchitecture.MicroPsi.MetaMoInstance
+module
+
+public import Mettapedia.CognitiveArchitecture.MicroPsi.Basic
+public import Mettapedia.CognitiveArchitecture.MicroPsi.MetaMoInstance
+
+@[expose] public section

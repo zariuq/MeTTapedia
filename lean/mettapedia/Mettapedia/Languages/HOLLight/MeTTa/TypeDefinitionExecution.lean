@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.TypeDefinitionConstruction
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.TypeDefinitionConstruction
 
 /-!
 # The authored type-definition command and its guards
@@ -9,6 +11,9 @@ typing before entering the existing construction and publication helper.
 The source path retains the actual cache, dependency list and proof origin.
 Logical authorization of the retrieved premise is a separate history law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -23,7 +28,7 @@ open Effects (State boolean)
 open Representation (registeredOperatorAtom termAtom)
 open TypeDefinitionConstruction (Input)
 
-private def equation : SpaceSemantics.Equation :=
+def equation : SpaceSemantics.Equation :=
   (definitionsSource.program.equations.filter (fun row => row.head == "hol-light:type-definition"))[0]'(by decide)
 
 private def helperCall : Atom := .expression (.symbol "hol-light:extend-type" ::

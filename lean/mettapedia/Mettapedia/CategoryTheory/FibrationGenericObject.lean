@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.FibrationTwoCategory
+module
+
+public import Mettapedia.CategoryTheory.FibrationTwoCategory
 
 /-!
 # Generic objects in general fibrations
@@ -9,6 +11,8 @@ need not be unique. Classification commutes with Cartesian substitution by
 composition and uniqueness of the base map. No preorder or predicate
 presentation is required of the total category.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

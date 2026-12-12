@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingStageOperations
-import Mettapedia.OSLF.Syntax.CategoricalBindingStage
-import Mettapedia.OSLF.Syntax.CategoricalBindingInterpretationMaps
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingStageOperations
+public import Mettapedia.OSLF.Syntax.CategoricalBindingStage
+public import Mettapedia.OSLF.Syntax.CategoricalBindingInterpretationMaps
 
 /-!
 # Maps of binding models act on stage clones
@@ -14,6 +16,9 @@ is an assignment. The map is natural in the stage and carries the
 interpretation of equation classes at a point to the interpretation at the
 moved point.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

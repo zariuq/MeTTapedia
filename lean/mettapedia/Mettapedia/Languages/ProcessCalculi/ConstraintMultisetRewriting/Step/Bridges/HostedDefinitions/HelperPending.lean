@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.HelperIsolation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RuntimeSubstitutionHeads
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.HelperIsolation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RuntimeSubstitutionHeads
 
 /-!
 # Exact helper episodes inside the compiled program
@@ -9,6 +11,9 @@ run as proof evidence. The program still stores only its ordinary literal
 state. Helper determinism identifies a reached port with the constructed one.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.HostedDefinitions.HelperPending
@@ -16,6 +21,7 @@ namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interf
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 open SourceLanguage.Elaboration
 open NativeTypesOnTheStep.Computing
+open SourceLanguage.HeadSeparation
 
 def Pending {n : Nat} (result : Tower.Tm n) (continuation current : MClosed) : Prop :=
   RuntimeSubstitution.Internal current ∧ ∃ entry,

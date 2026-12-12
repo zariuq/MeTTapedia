@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEMatchedReturnBoundary
-import Mettapedia.Machines.HEFrontierNormalization
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEMatchedReturnBoundary
+public import Mettapedia.Machines.HEFrontierNormalization
 
 /-!
 # Completed invocation frontiers with retained result records
@@ -16,6 +18,9 @@ also on batches consisting entirely of Empty. Mixed batches can distinguish
 them. The actual native classifier, ownership and producer completion events
 must instantiate this adapter; no C lifetime or effect scheduling claim is made.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

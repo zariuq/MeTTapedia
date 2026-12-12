@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryFrames
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryFrames
 
 /-!
 # Typed continuation frames for authored premise execution
@@ -8,6 +10,9 @@ occurrence. Child searches are restricted by the caller's actual declaration
 index and reuse the same root-firing machinery. Certificates record the
 independent semantics of results, rather than a separate unproved oracle.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

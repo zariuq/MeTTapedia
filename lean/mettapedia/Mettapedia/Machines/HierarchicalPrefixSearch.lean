@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ResumablePrefixClock
+module
+
+public import Mettapedia.Machines.ResumablePrefixClock
 
 /-!
 # Retained hierarchical prefix search
@@ -17,6 +19,8 @@ publication/delegation turns. At most one underlying worker step occurs in
 one root turn. Concrete phase construction, initialization and readout costs
 are not identified with unit Turing-machine transitions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

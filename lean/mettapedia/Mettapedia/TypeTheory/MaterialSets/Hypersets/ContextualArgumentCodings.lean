@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.LabelledDependentProducts
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassPresheafBaseChange
-import Mathlib.Logic.Encodable.Basic
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.LabelledDependentProducts
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassPresheafBaseChange
+public import Mathlib.Logic.Encodable.Basic
 
 /-!
 # Faithful labels for contexts, arrows and dependent arguments
@@ -16,6 +18,9 @@ labelled context paths has infinitely many worlds and parallel arrows. Its
 argument family grows with context length; path labels and their order remain
 observable even when their endpoints and transported arguments agree.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

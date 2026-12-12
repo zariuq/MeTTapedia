@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationComposition
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationComposition
 
 /-!
 # Coherence of complete authored translation data
@@ -8,6 +10,8 @@ expressions. The declaration trees remain independently authored: equality
 of data yields equality of the generated quotient functors, without claiming
 equality of the retained local admission trees.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

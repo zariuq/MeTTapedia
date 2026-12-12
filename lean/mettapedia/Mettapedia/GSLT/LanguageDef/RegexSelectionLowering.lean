@@ -1,4 +1,6 @@
-import Mettapedia.Computability.RegularLanguages.Literals
+module
+
+public import Mettapedia.Computability.RegularLanguages.Literals
 
 /-!
 # Finite Thompson construction for authored selection patterns
@@ -10,6 +12,8 @@ This file proves address-ownership and recognition-erasure properties, not adequ
 the ordered executor or of a native implementation. Assertions are not erased:
 their interpretation requires an input position and context.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 open scoped Computability

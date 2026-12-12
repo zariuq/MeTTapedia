@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.FiniteBayesianDecision
-import Mettapedia.Algorithms.CompleteConstraintChoice
+module
+
+public import Mettapedia.Algorithms.FiniteBayesianDecision
+public import Mettapedia.Algorithms.CompleteConstraintChoice
 
 /-!
 # Bayesian decisions over the complete repair space
@@ -10,6 +12,8 @@ world controller that depends only on the declared assignment observations
 extends the checked regret guarantee from enumerated representatives to every
 solution, regardless of its binding order or extra unobserved bindings.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.ConstrainedBayesianDecision
 

@@ -1,6 +1,8 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.GHZ.Fermionic.Descent
-import Mettapedia.Combinatorics.Matching.GHZ.CharacteristicTwo.Rigidity
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.GHZ.Fermionic.Descent
+public import Mettapedia.Combinatorics.Matching.GHZ.CharacteristicTwo.Rigidity
 
 /-!
 # Rigidity of fermionic GHZ systems
@@ -11,6 +13,8 @@ negated (`pfSum_univ_eq_amplitude_twist`).  So a fermionic GHZ system on four si
 system after one sign change, and four-site rigidity (`GHZ.CharacteristicTwo.fourRigid`) and the `K4`
 shape transfer to it: the vanishing of a weight does not see its sign.
 -/
+
+@[expose] public section
 
 namespace GHZ.Fermionic
 

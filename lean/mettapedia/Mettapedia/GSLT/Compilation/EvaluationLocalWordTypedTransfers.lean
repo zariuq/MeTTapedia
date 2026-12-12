@@ -1,4 +1,23 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordWireContracts
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordWireContracts
+import all Mettapedia.GSLT.Compilation.EvaluationLocalWordWireContracts
+import all Init.Data.Repr
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mathlib.Data.Multiset.Defs
 
 /-! # Checking the physical register flow of the emitted substitution program
 
@@ -6,6 +25,9 @@ Every admitted transfer is closed under the conditional types of its reads.
 The checker follows the written order of the read ports. Entry and demand
 rows may contain arbitrary input atoms.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.WireTypes
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -17,7 +39,7 @@ open Uniform.DemandTransformation (demand answer supplementary)
 
 def Safe (n : Beta.Names) (a : Atom) := ∀ c, row n a = some c → c.valid onPort
 
-private def constraintAt (n : Beta.Names) (a : Atom) := row n a >>= constraints
+def constraintAt (n : Beta.Names) (a : Atom) := row n a >>= constraints
 
 def checkTransfer (n : Beta.Names) (reads : List Atom) (out : Atom) : Bool :=
   ((reads.mapM (constraintAt n)).bind fun cs => (constraintAt n out).map (sufficient cs)).getD false
@@ -87,7 +109,7 @@ theorem scope_checks (layout : Bool) : ((Guest.Wire.rules (SestoftAgreement.name
 
 namespace Controls
 
-private def copy (x y : Atom) := Guest.Wire.transfer "test" [form "demand" [.symbol "w-guest",x]]
+def copy (x y : Atom) := Guest.Wire.transfer "test" [form "demand" [.symbol "w-guest",x]]
   (form "answer" [.symbol "w-guest",x,y])
 
 /-- Copying an input preserves its physical type. An independent result

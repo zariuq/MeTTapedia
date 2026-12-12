@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.AffineExpressionOSLF
-import Mettapedia.GSLT.LanguageDef.AffineExpressionRealization
+module
+
+public import Mettapedia.GSLT.LanguageDef.AffineExpressionOSLF
+public import Mettapedia.GSLT.LanguageDef.AffineExpressionRealization
+public import Mathlib.Algebra.Order.Ring.Int
 
 /-!
 # Native refinements generated from the affine-expression GSLT
@@ -17,6 +20,8 @@ These are refinements in the generated OSLF predicate fibers. This module does
 not construct the entire presheaf internal language, dependent substitution
 calculus, or an automatic decision procedure for arbitrary native predicates.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.AffineExpression.NativeTypes
 

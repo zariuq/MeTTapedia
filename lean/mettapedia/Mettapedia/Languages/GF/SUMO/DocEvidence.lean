@@ -1,4 +1,6 @@
-import Mettapedia.Languages.GF.SUMO.EvidenceModel
+module
+
+public import Mettapedia.Languages.GF.SUMO.EvidenceModel
 
 /-!
 # SUMO documentation evidence
@@ -10,15 +12,17 @@ Each occurrence retains its claim, source, expression, independence group,
 and artifact hash. Documentation evidence provides corroboration.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.GF.SUMO.DocEvidence
 
 open EvidenceModel
 
-private structure SupportAssessment where
+structure SupportAssessment where
   sourceType : SourceType
   score : Float
 
-private structure EvidenceOccurrence where
+structure EvidenceOccurrence where
   claimId : String
   sourceRef : String
   formalExpr : String
@@ -28,7 +32,7 @@ private structure EvidenceOccurrence where
 private def EvidenceAtom.occurrence (a : EvidenceAtom) : EvidenceOccurrence :=
   ⟨a.claimId, a.sourceRef, a.formalExpr, a.independenceGroup, a.artifactHash⟩
 
-@[inline] private def supportAt (decision : Nat) (kind : RepairArchetype)
+@[inline] def supportAt (decision : Nat) (kind : RepairArchetype)
     (record : SupportAssessment × EvidenceOccurrence) : EvidenceAtom :=
   { claimId := record.2.claimId
     decisionId := decision
@@ -69,11 +73,11 @@ macro_rules
         | _ => Lean.Macro.throwUnsupported
       `([$entries,*])
 
-private def renderedUse : SupportAssessment := ⟨.kifRendered, 0.4⟩
-private def renderedAxiom : SupportAssessment := ⟨.kifRendered, 0.55⟩
-private def parsedAxiom : SupportAssessment := ⟨.engGFParsed, 0.55⟩
-private def parsedDocumentation : SupportAssessment := ⟨.docGFParsed, 0.5⟩
-private def documentation (score : Float) : SupportAssessment := ⟨.englishDoc, score⟩
+def renderedUse : SupportAssessment := ⟨.kifRendered, 0.4⟩
+def renderedAxiom : SupportAssessment := ⟨.kifRendered, 0.55⟩
+def parsedAxiom : SupportAssessment := ⟨.engGFParsed, 0.55⟩
+def parsedDocumentation : SupportAssessment := ⟨.docGFParsed, 0.5⟩
+def documentation (score : Float) : SupportAssessment := ⟨.englishDoc, score⟩
 
 private def originalOccurrence : EvidenceOccurrence :=
   ⟨"claim", "axiom:1", "premise", "first-group", "digest"⟩
@@ -97,7 +101,7 @@ example :
       (supportAt 1 .ontologyReclassification (renderedAxiom, secondOccurrence)).independenceGroup := by
   decide +kernel
 
-private def decision1Evidence : List EvidenceAtom :=
+def decision1Evidence : List EvidenceAtom :=
   doc_support_rows% 1 .ontologyReclassification [
   ((documentation 0.5), ⟨"doc.DiseaseOrSyndrome.P1.subclassHint", "Merge.kif:18419", "docText(DiseaseOrSyndrome) starts 'A/An &%BiologicalAttribute' -> subclass(DiseaseOrSyndrome,BiologicalAttribute)", "doc.Merge.kif.18419", "8ed23a3458735e5f"⟩),
   (renderedUse, ⟨"kif.Pain.P10.usageHint", "Mid-level-ontology.kif:6714", "kifAxiom mentions Pain in axiom context", "kif.Mid-level-ontology.kif.6714.P10", "5229505815170c71"⟩),
@@ -110,7 +114,7 @@ private def decision1Evidence : List EvidenceAtom :=
   (parsedAxiom, ⟨"gfparse.Pain.ContraryStmt", "emotion.kif:1071", "gfTree: ContraryStmt t_Pleasure t_Pain", "gfparse.emotion.kif.1071.ContraryStmt", ""⟩)
   ]
 
-private def decision2Evidence : List EvidenceAtom :=
+def decision2Evidence : List EvidenceAtom :=
   doc_support_rows% 2 .worldSemanticClaim [
   (renderedAxiom, ⟨"kif.contraryAttribute.P8.instanceHint", "Merge.kif:448", "kifAxiom: (instance contraryAttribute Predicate)", "kif.Merge.kif.448.P8", "b3e062ffdf21d1ab"⟩),
   (renderedAxiom, ⟨"kif.contraryAttribute.P8.instanceHint", "Merge.kif:449", "kifAxiom: (instance contraryAttribute VariableArityRelation)", "kif.Merge.kif.449.P8", "8f31003f072ad4ac"⟩),
@@ -118,7 +122,7 @@ private def decision2Evidence : List EvidenceAtom :=
   (parsedAxiom, ⟨"gfparse.contraryAttribute.InstanceStmt", "Merge.kif:448", "gfTree: InstanceStmt t_contraryAttribute t_Predicate", "gfparse.Merge.kif.448.InstanceStmt", ""⟩)
   ]
 
-private def decision3Evidence : List EvidenceAtom :=
+def decision3Evidence : List EvidenceAtom :=
   doc_support_rows% 3 .worldSemanticClaim [
   (renderedAxiom, ⟨"kif.attribute.P8.instanceHint", "Merge.kif:1749", "kifAxiom: (instance attribute AsymmetricRelation)", "kif.Merge.kif.1749.P8", "e18762414bc8bc58"⟩),
   (renderedAxiom, ⟨"kif.attribute.P8.instanceHint", "Merge.kif:1750", "kifAxiom: (instance attribute IrreflexiveRelation)", "kif.Merge.kif.1750.P8", "4561d8e67a58b9b7"⟩),
@@ -128,7 +132,7 @@ private def decision3Evidence : List EvidenceAtom :=
   (renderedAxiom, ⟨"kif.attribute.P9.domainHint", "Merge.kif:1755", "kifAxiom: (domain attribute 2 Attribute)", "kif.Merge.kif.1755.P9", "829ee380fc4fbdd2"⟩)
   ]
 
-private def decision4Evidence : List EvidenceAtom :=
+def decision4Evidence : List EvidenceAtom :=
   doc_support_rows% 4 .worldSemanticClaim [
   (renderedUse, ⟨"kif.Human.P10.usageHint", "Merge.kif:1455", "kifAxiom mentions Human in axiom context", "kif.Merge.kif.1455.P10", "8d8d3b1aae3dc643"⟩),
   (renderedUse, ⟨"kif.Human.P10.usageHint", "Merge.kif:1488", "kifAxiom mentions Human in axiom context", "kif.Merge.kif.1488.P10", "46fa3f3b1e6cffe0"⟩),
@@ -603,7 +607,7 @@ private def decision4Evidence : List EvidenceAtom :=
   (parsedDocumentation, ⟨"docgf.AutonomousAgent.subclass", "Merge.kif:1613", "doc(subclass): CognitiveAgent -> AutonomousAgent", "docgf.Merge.kif.1613.subclass", ""⟩)
   ]
 
-private def decision5Evidence : List EvidenceAtom :=
+def decision5Evidence : List EvidenceAtom :=
   doc_support_rows% 5 .worldSemanticClaim [
   (renderedAxiom, ⟨"kif.SentientAgent.P7.subclassHint", "Merge.kif:1601", "kifAxiom: (subclass SentientAgent AutonomousAgent)", "kif.Merge.kif.1601.P7", "c380d303cdd7be2f"⟩),
   (renderedAxiom, ⟨"kif.CognitiveAgent.P7.subclassHint", "Merge.kif:1611", "kifAxiom: (subclass CognitiveAgent SentientAgent)", "kif.Merge.kif.1611.P7", "3cc910b8bc499da1"⟩),
@@ -625,7 +629,7 @@ private def decision5Evidence : List EvidenceAtom :=
   (parsedDocumentation, ⟨"docgf.SentientAgent.subclass", "Merge.kif:1603", "doc(subclass): SentientAgent -> AutonomousAgent", "docgf.Merge.kif.1603.subclass", ""⟩)
   ]
 
-private def decision7Evidence : List EvidenceAtom :=
+def decision7Evidence : List EvidenceAtom :=
   doc_support_rows% 7 .worldSemanticClaim [
   (renderedUse, ⟨"kif.InternalAttribute.P10.usageHint", "Merge.kif:1736", "kifAxiom mentions InternalAttribute in axiom context", "kif.Merge.kif.1736.P10", "e41d78943ce4915b"⟩),
   (renderedAxiom, ⟨"kif.InternalAttribute.P7.subclassHint", "Merge.kif:1838", "kifAxiom: (subclass InternalAttribute Attribute)", "kif.Merge.kif.1838.P7", "247013dd14f7ba56"⟩),
@@ -724,7 +728,7 @@ private def decision7Evidence : List EvidenceAtom :=
   (parsedDocumentation, ⟨"docgf.PsychologicalAttribute.subclass", "Merge.kif:18466", "doc(subclass): PsychologicalAttribute -> Attribute", "docgf.Merge.kif.18466.subclass", ""⟩)
   ]
 
-private def decision10Evidence : List EvidenceAtom :=
+def decision10Evidence : List EvidenceAtom :=
   doc_support_rows% 10 .worldSemanticClaim [
   (renderedUse, ⟨"kif.MoralAttribute.P10.usageHint", "formal_ethics_seed_ontology_mvpoc.kif:923", "kifAxiom mentions MoralAttribute in axiom context", "kif.formal_ethics_seed_ontology_mvpoc.kif.923.P10", "a297fb6fc97a956b"⟩),
   (renderedUse, ⟨"kif.MoralAttribute.P10.usageHint", "formal_ethics_seed_ontology_mvpoc.kif:1539", "kifAxiom mentions MoralAttribute in axiom context", "kif.formal_ethics_seed_ontology_mvpoc.kif.1539.P10", "d46afe7561e260a4"⟩),
@@ -762,7 +766,7 @@ private def decision10Evidence : List EvidenceAtom :=
   (parsedAxiom, ⟨"gfparse.VirtueAttribute.InstanceStmt", "formal_ethics_seed_ontology_mvpoc.kif:6518", "gfTree: InstanceStmt t_SelfControl t_VirtueAttribute", "gfparse.formal_ethics_seed_ontology_mvpoc.kif.6518.InstanceStmt", ""⟩)
   ]
 
-private def decision14Evidence : List EvidenceAtom :=
+def decision14Evidence : List EvidenceAtom :=
   doc_support_rows% 14 .worldSemanticClaim [
   (renderedAxiom, ⟨"kif.Pietas.P8.instanceHint", "formal_ethics_seed_ontology_mvpoc.kif:4768", "kifAxiom: (instance Pietas VirtueAttribute)", "kif.formal_ethics_seed_ontology_mvpoc.kif.4768.P8", "28a92effdb91d311"⟩),
   (renderedUse, ⟨"kif.Pietas.P10.usageHint", "formal_ethics_seed_ontology_mvpoc.kif:4771", "kifAxiom mentions Pietas in axiom context", "kif.formal_ethics_seed_ontology_mvpoc.kif.4771.P10", "94a79e89392e5c78"⟩),
@@ -772,7 +776,7 @@ private def decision14Evidence : List EvidenceAtom :=
   (parsedAxiom, ⟨"gfparse.Pietas.InstanceStmt", "formal_ethics_seed_ontology_mvpoc.kif:4768", "gfTree: InstanceStmt t_Pietas t_VirtueAttribute", "gfparse.formal_ethics_seed_ontology_mvpoc.kif.4768.InstanceStmt", ""⟩)
   ]
 
-private def decision15Evidence : List EvidenceAtom :=
+def decision15Evidence : List EvidenceAtom :=
   doc_support_rows% 15 .worldSemanticClaim [
   (renderedAxiom, ⟨"kif.ContentBearingProcess.P7.subclassHint", "Merge.kif:1354", "kifAxiom: (subclass ContentBearingProcess Process)", "kif.Merge.kif.1354.P7", "404e01751f8faa6e"⟩),
   (renderedAxiom, ⟨"kif.Process.P7.subclassHint", "Merge.kif:1656", "kifAxiom: (subclass Process Physical)", "kif.Merge.kif.1656.P7", "ed8342b19f0cdc37"⟩),
@@ -875,7 +879,7 @@ private def decision15Evidence : List EvidenceAtom :=
   (parsedAxiom, ⟨"gfparse.PathologicProcess.SubclassStmt", "Mid-level-ontology.kif:21109", "gfTree: SubclassStmt t_Headache t_PathologicProcess", "gfparse.Mid-level-ontology.kif.21109.SubclassStmt", ""⟩)
   ]
 
-private def decision17Evidence : List EvidenceAtom :=
+def decision17Evidence : List EvidenceAtom :=
   doc_support_rows% 17 .worldSemanticClaim [
   (renderedUse, ⟨"kif.StateOfMind.P10.usageHint", "Merge.kif:13292", "kifAxiom mentions StateOfMind in axiom context", "kif.Merge.kif.13292.P10", "c5b373b4931a80c4"⟩),
   (renderedUse, ⟨"kif.StateOfMind.P10.usageHint", "Merge.kif:18465", "kifAxiom mentions StateOfMind in axiom context", "kif.Merge.kif.18465.P10", "c14be4b80d8ed711"⟩),
@@ -984,7 +988,7 @@ private def decision17Evidence : List EvidenceAtom :=
   (parsedAxiom, ⟨"gfparse.EmotionalState.DomainStmt", "emotion.kif:2565", "gfTree: DomainStmt t_attitudeForFormula ArgN1 t_EmotionalState", "gfparse.emotion.kif.2565.DomainStmt", ""⟩)
   ]
 
-private def decision22Evidence : List EvidenceAtom :=
+def decision22Evidence : List EvidenceAtom :=
   doc_support_rows% 22 .hierarchyGap [
   ((documentation 0.45), ⟨"doc.LinguisticExpression.P6.subclassHint", "Merge.kif:1435", "docText(LinguisticExpression) says 'subclass/type of ContentBearingPhysical' -> subclass(LinguisticExpression,ContentBearingPhysical)", "doc.Merge.kif.1435", "6de65b45f002ec2d"⟩),
   (renderedAxiom, ⟨"kif.ContentBearingPhysical.P7.subclassHint", "Merge.kif:1339", "kifAxiom: (subclass ContentBearingPhysical Physical)", "kif.Merge.kif.1339.P7", "dc6d709789812178"⟩),
@@ -1093,7 +1097,7 @@ private def decision22Evidence : List EvidenceAtom :=
   (parsedDocumentation, ⟨"docgf.LinguisticExpression.subclass", "Merge.kif:1435", "doc(subclass): LinguisticExpression -> ContentBearingPhysical", "docgf.Merge.kif.1435.subclass", ""⟩)
   ]
 
-private def decision23Evidence : List EvidenceAtom :=
+def decision23Evidence : List EvidenceAtom :=
   doc_support_rows% 23 .hierarchyGap [
   ((documentation 0.5), ⟨"doc.SelfConnectedObject.P5.subclassHint", "Merge.kif:857", "docText says '&%SelfConnectedObject is any/a &%Object' -> subclass(SelfConnectedObject,Object)", "doc.Merge.kif.857", "0083f603dca07013"⟩),
   ((documentation 0.5), ⟨"doc.CorpuscularObject.P1.subclassHint", "Merge.kif:1263", "docText(CorpuscularObject) starts 'A/An &%SelfConnectedObject' -> subclass(CorpuscularObject,SelfConnectedObject)", "doc.Merge.kif.1263", "30ee02cc509c3a25"⟩),
@@ -1331,7 +1335,7 @@ private def decision23Evidence : List EvidenceAtom :=
   (parsedDocumentation, ⟨"docgf.Artifact.subclass", "Merge.kif:15854", "doc(subclass): Artifact -> Object", "docgf.Merge.kif.15854.subclass", ""⟩)
   ]
 
-private def decision24Evidence : List EvidenceAtom :=
+def decision24Evidence : List EvidenceAtom :=
   doc_support_rows% 24 .argSwapTyped [
   ((documentation 0.35), ⟨"doc.agent.P4.domainHint", "Merge.kif:2472", "docText uses ?PROCESS -> domainHint(agent,_,Process)", "doc.Merge.kif.2472", "692fe63d1f1252e7"⟩),
   ((documentation 0.35), ⟨"doc.patient.P4.domainHint", "Merge.kif:2534", "docText uses ?PROCESS -> domainHint(patient,_,Process)", "doc.Merge.kif.2534", "383d39cd5730840d"⟩),
@@ -1465,7 +1469,7 @@ private def decision24Evidence : List EvidenceAtom :=
   (parsedDocumentation, ⟨"docgf.CognitiveAgent.subclass", "Merge.kif:1613", "doc(subclass): CognitiveAgent -> AutonomousAgent", "docgf.Merge.kif.1613.subclass", ""⟩)
   ]
 
-private def decision26Evidence : List EvidenceAtom :=
+def decision26Evidence : List EvidenceAtom :=
   doc_support_rows% 26 .domainNarrowing [
   ((documentation 0.35), ⟨"doc.subclass.P4.domainHint", "Merge.kif:133", "docText uses ?CLASS1 -> domainHint(subclass,_,Class)", "doc.Merge.kif.133", "9de33ecc9c637a5f"⟩),
   ((documentation 0.35), ⟨"doc.attribute.P4.domainHint", "Merge.kif:1757", "docText uses ?OBJECT -> domainHint(attribute,_,Object)", "doc.Merge.kif.1757", "c4a157bc62766dad"⟩),

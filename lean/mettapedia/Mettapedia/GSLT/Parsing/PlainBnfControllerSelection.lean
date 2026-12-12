@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.Parsing.PlainBnfRunIndexedInputs
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfRunIndexedInputs
+-- current_selected closes by defeq through Batteries' unexposed Heap.head?
+import all Batteries.Data.PairingHeap
 
 /-!
 # Selection and progress of the authored discovery controller
@@ -9,6 +13,8 @@ there is no rank decoder with a default for malformed values. The selected
 publication is enabled and strictly decreases the unpublished-definition
 count. These are local progress laws, not a whole-run termination assertion.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfControllerSelection
 

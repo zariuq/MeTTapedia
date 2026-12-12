@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.BooleanTermSemantics
-import Mettapedia.PLN.Bridges.GSLT.EvidenceCalculusSemantics
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.BooleanTermSemantics
+public import Mettapedia.PLN.Bridges.GSLT.EvidenceCalculusSemantics
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenChecker
 
 /-!
 # Recursive ledger semantics for instantiated evidence rules
@@ -15,6 +17,9 @@ The ledger profile contains the six identified-observation rules from the
 shared evidence module. Report, paired-sample and population rules retain
 separate semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

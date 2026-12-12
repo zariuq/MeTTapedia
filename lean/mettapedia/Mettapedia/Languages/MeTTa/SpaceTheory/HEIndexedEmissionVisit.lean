@@ -1,12 +1,17 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationVisitCoverage
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationEmission
-import Mettapedia.Languages.MeTTa.HE.IndexedEquationFrontier
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationVisitCoverage
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationEmission
+public import Mettapedia.Languages.MeTTa.HE.IndexedEquationFrontier
 
 /-! # Index visits at the original HE emission port
 Use the original declaration rank for opening even when it is visited out
 of order. Only passive structural HE heads are covered here. A completed
 bag is not a statement about declaration order, body effects, or another
 matcher budget. An authenticated native event stream remains a host premise. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.HEIndexedEmissionVisit
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -190,14 +195,18 @@ theorem required_checked {n : Nat} (hash : Shape → Fin n) (es : Entries) (q : 
 The table must be qualified for this entry; an unrelated prepared table
 cannot certify this lookup. This is equivalent to checking the full
 domain with the same exclusion law, not a bound on native overhead. -/
-def closeWithPosting {n : Nat} (t : IndexedEquationFrontier.Prepared n) (es : Entries) (c : Call)
+def closeAtRanks (ranks : List Nat) (es : Entries) (c : Call)
     (visible : List String) (seed d : Nat) (visits : List Nat) : Status Offer :=
   let f := matcher es c visible seed d
-  if validVisits es.length f visits && (required t c.original.erase d).all (visits.contains ·) then
+  if validVisits es.length f visits && ranks.all (visits.contains ·) then
     match run f visits with
     | some xs => .complete xs
     | none => .unchecked
   else .unchecked
+
+def closeWithPosting {n : Nat} (t : IndexedEquationFrontier.Prepared n) (es : Entries) (c : Call)
+    (visible : List String) (seed d : Nat) (visits : List Nat) : Status Offer :=
+  closeAtRanks (required t c.original.erase d) es c visible seed d visits
 
 theorem close_exact {n : Nat} (hash : Shape → Fin n) (es : Entries) (c : Call)
     (visible : List String) (seed d : Nat) (visits : List Nat) :
@@ -205,7 +214,7 @@ theorem close_exact {n : Nat} (hash : Shape → Fin n) (es : Entries) (c : Call)
       assess es.length (matcher es c visible seed d) (excludes hash es c.original.erase d) visits .exhausted := by
   let f := matcher es c visible seed d
   let skip := excludes hash es c.original.erase d
-  unfold closeWithPosting
+  unfold closeWithPosting closeAtRanks
   rw [required_checked]
   have gates : covers es.length f skip visits =
       (validVisits es.length f visits && (List.range es.length).all (fun i => visits.contains i || skip i)) := rfl

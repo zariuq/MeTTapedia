@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfControllerReferenceHistory
-import Mettapedia.GSLT.Parsing.PlainBnfRunSourceExecution
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfControllerReferenceHistory
+public import Mettapedia.GSLT.Parsing.PlainBnfRunSourceExecution
 
 /-!
 # Structural known-index replay of the existing reference events
@@ -15,6 +17,9 @@ empty constructor have identical lookups but different encoded packets. Even
 zero-event terminal Run execution retains this distinction. The results below
 do not identify the reference event trace with an entire source Run execution.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfControllerReferenceIndex
 

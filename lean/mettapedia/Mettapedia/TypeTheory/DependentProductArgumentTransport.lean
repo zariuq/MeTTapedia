@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.DependentProductRestrictionEvaluation
+module
+
+public import Mettapedia.TypeTheory.DependentProductRestrictionEvaluation
 
 /-!
 # Contravariant arguments in dependent products
@@ -9,6 +11,8 @@ and precomposing its argument give the two sides of a mixed product square.
 All maps use the selected native right adjoint and its canonical section
 comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualRealizedGraphs
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualRealizedGraphs
 
 /-!
 # Unfolding and finality of the constructed indexed matching limit
@@ -9,6 +11,8 @@ into this limit agrees with the constructed coiteration at every depth.
 This is finality for the stated small indexed polynomial, not for an
 unrestricted powerclass of all material values.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

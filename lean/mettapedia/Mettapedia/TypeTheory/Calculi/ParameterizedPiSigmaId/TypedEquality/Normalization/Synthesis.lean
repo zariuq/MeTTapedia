@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Decidability
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Decidability
 
 /-!
 # Principal types of the kernel's synthesis, and its refutations
@@ -36,6 +38,8 @@ Principal types make each refutation the kernel issues a theorem:
   that identity type, and an abstraction, a pair or a reflexivity proof is not
   typed at a type of another former.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

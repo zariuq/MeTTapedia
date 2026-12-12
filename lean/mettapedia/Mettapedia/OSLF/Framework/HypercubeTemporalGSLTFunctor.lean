@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.HypercubeGSLTFunctor
-import Mettapedia.OSLF.Framework.VertexTemporalRewriteRules
+module
+
+public import Mettapedia.OSLF.Framework.HypercubeGSLTFunctor
+public import Mettapedia.OSLF.Framework.VertexTemporalRewriteRules
 
 /-!
 # Temporal/Event Hypercube GSLT Functor
@@ -16,6 +18,9 @@ Core result:
 - Any reduction in a weaker temporal/event vertex language transports forward
   to every stronger vertex language.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.HypercubeTemporalGSLTFunctor
 

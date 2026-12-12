@@ -8,8 +8,13 @@ Trusted boundary: none
 Main exports: PreparedPrefilterBankRelates,
   ConservativeResolutionScan, preparedPrefilterScan
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPrefilterBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCallEntryBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPrefilterBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCallEntryBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologPrefilterScanBridge
 
@@ -346,7 +351,7 @@ theorem ConservativeResolutionScan.rejectedPrefixSteps
 
 /-! ### Anti-vacuity: a real rigid clash is consumed silently -/
 
-private def rejectedReferenceBranch : ClauseBranch :=
+def rejectedReferenceBranch : ClauseBranch :=
   { sourceId := 0
     callGeneration := 0
     freshSubstitution := []
@@ -357,7 +362,7 @@ private def rejectedReferenceBranch : ClauseBranch :=
     firstFresh := 0
     nextFresh := 0 }
 
-private def rejectedExecutableClause : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
+def rejectedExecutableClause : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
   { params := [.gnd (.int 2)]
     result := .sym "out"
     body := [] }
@@ -390,7 +395,7 @@ theorem rigid_clash_filter_and_head_rejection :
   exact ⟨agreement, rejected,
     agreement.no_headResolution_of_rejected rejected⟩
 
-private def secondRejectedReferenceBranch : ClauseBranch :=
+def secondRejectedReferenceBranch : ClauseBranch :=
   { sourceId := 1
     callGeneration := 0
     freshSubstitution := []
@@ -401,12 +406,12 @@ private def secondRejectedReferenceBranch : ClauseBranch :=
     firstFresh := 0
     nextFresh := 0 }
 
-private def secondRejectedExecutableClause : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
+def secondRejectedExecutableClause : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
   { params := [.gnd (.int 3)]
     result := .sym "out"
     body := [] }
 
-private def retainedReferenceBranch : ClauseBranch :=
+def retainedReferenceBranch : ClauseBranch :=
   { sourceId := 2
     callGeneration := 0
     freshSubstitution := []
@@ -417,7 +422,7 @@ private def retainedReferenceBranch : ClauseBranch :=
     firstFresh := 0
     nextFresh := 0 }
 
-private def retainedExecutableClause : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
+def retainedExecutableClause : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
   { params := [.gnd (.int 1)]
     result := .sym "out"
     body := [] }
@@ -448,7 +453,7 @@ private theorem retainedHeadAgrees :
         (AlphaTermAgrees.atom (alpha := []) (by decide) (by decide))
         .nil)
 
-private def twoRejectedCursor : PreparedCursor :=
+def twoRejectedCursor : PreparedCursor :=
   { callGeneration := 0
     predicate := "ranked"
     arguments := [.integer 1, .atom "out"]
@@ -459,7 +464,7 @@ private def twoRejectedCursor : PreparedCursor :=
         retainedReferenceBranch]
     reservedUntil := 0 }
 
-private def afterTwoRejected : PreparedCursor :=
+def afterTwoRejected : PreparedCursor :=
   (twoRejectedCursor.advance rejectedReferenceBranch
       [secondRejectedReferenceBranch, retainedReferenceBranch]).advance
     secondRejectedReferenceBranch [retainedReferenceBranch]

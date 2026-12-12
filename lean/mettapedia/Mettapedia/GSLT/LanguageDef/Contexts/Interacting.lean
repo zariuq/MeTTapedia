@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Contexts.Presented
+module
+
+public import Mettapedia.GSLT.LanguageDef.Contexts.Presented
 
 /-!
 # The interacting sort among the interfaces
@@ -10,6 +12,9 @@ reduction.  So the bisimilarity of the behavioural theory is what the probe
 that sees only reduction sees at that interface, and bisimilarity over all
 context-labelled transitions refines it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

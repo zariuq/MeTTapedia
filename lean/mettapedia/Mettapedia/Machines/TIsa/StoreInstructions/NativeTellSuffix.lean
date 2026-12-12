@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseRun
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBacktrackArena
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseRun
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBacktrackArena
 
 /-!
 # Append the rule's tell equations to a selected premise history
@@ -9,6 +11,8 @@ premises. Its operands are resolved term handles for the opened
 rule, while the older link is read from the actual branch.
 The emitted operations are the ordinary t-ISA TELL operations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3500000
@@ -159,7 +163,7 @@ theorem memory (context : Context σ cap) (left right : Cursor σ slot) (suffix 
   | nil => rfl
   | cons head tail ih =>
     simp only [lower, Tape.writes, Step.writes]
-    apply congrArg₂ (· ∪ ·)
+    apply congrArg₂ (fun a b : Finset ℕ => a ∪ b)
     · have pos : (⟨left.arena.size, by simp only [List.length_cons] at a; omega⟩ : Fin cap) =
           ⟨right.arena.size, by simp only [List.length_cons] at b; omega⟩ := Fin.ext same
       change NativeStores.written (NativeEquationAppend.instructions context.bank

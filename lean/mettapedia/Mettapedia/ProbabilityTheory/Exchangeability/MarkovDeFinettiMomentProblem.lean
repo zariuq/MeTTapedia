@@ -1,10 +1,12 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardBase
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
-import Mettapedia.UniversalAI.UniversalPrediction.MarkovExchangeabilityBridge
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovExchangeability
-import Mettapedia.ProbabilityTheory.FiniteMeasureSupport
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.MeasureTheory.Measure.Prokhorov
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardBase
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
+public import Mettapedia.UniversalAI.UniversalPrediction.MarkovExchangeabilityBridge
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovExchangeability
+public import Mettapedia.ProbabilityTheory.FiniteMeasureSupport
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.MeasureTheory.Measure.Prokhorov
 
 /-! LLM primer:
 - Route B proof of Markov de Finetti: direct moment problem on compact parameter space.
@@ -17,6 +19,8 @@ import Mathlib.MeasureTheory.Measure.Prokhorov
 
 # Markov de Finetti via Moment Problem on Compact Parameter Space
 -/
+
+@[expose] public section
 
 noncomputable section
 

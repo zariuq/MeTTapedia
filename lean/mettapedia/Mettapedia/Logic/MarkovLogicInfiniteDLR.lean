@@ -1,4 +1,6 @@
-import Mettapedia.Logic.MarkovLogicInfiniteWorldMeasures
+module
+
+public import Mettapedia.Logic.MarkovLogicInfiniteWorldMeasures
 
 /-!
 # Infinite MLN Gibbsian Specification Kernel
@@ -19,6 +21,9 @@ the next step will quantify over:
 
 This is the honest doorstep of the global infinite-MLN theory.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteDLR
 

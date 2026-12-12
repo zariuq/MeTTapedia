@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.EliminationExtraction
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.EliminationExtraction
+public meta import Mettapedia.GSLT.LanguageDef.DeterministicEquations.LeanExtractionProof
+-- the extraction certifier checks natural literals by unfolding Nat.repr (natural n is the decimal string literal)
+import all Init.Data.Repr
 
 /-! # Constructor elimination, guarded evaluation and projection controls
 
@@ -6,6 +11,8 @@ The first controls consume generated certificates for actual kernel
 definitions. The remaining sources exercise the shared guard and projection
 lowering, including refusal outside their encoded input domains.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -15,14 +22,17 @@ open Lean Meta Elab Command
 open Mettapedia.Languages
 open MM0.Presentation.ComputationalContext
 
-private def binderHead :=
+protected def binderHead :=
   "nik:extracted:Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Elimination.binderSortProgram"
+open Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Elimination.Controls (binderHead)
 
-private def boundHead :=
+protected def boundHead :=
   "nik:extracted:Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Elimination.boundSortProgram"
+open Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Elimination.Controls (boundHead)
 
-private def builtinHead :=
+protected def builtinHead :=
   "nik:extracted:Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Elimination.builtinArityProgram"
+open Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Elimination.Controls (builtinHead)
 
 theorem bound_binder_preserves_sort (sort : Nat) :
     Applies binderSortProgram productDivisionHost binderHead [encodeBinder (.bound sort)]
@@ -97,8 +107,9 @@ private def guardedLookup (take : Bool) (values : List Nat) (index : Nat) : Opti
 extract_candidate guardedLookupProgram from guardedLookup
 certify_extraction guardedLookupProgram from guardedLookup as guarded_lookup_computes
 
-private def guardHead :=
+protected def guardHead :=
   "nik:extracted:Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Elimination.Controls.guardedLookupProgram"
+open Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Elimination.Controls (guardHead)
 
 private def returnedNone : Outcome → Bool
   | .value (.sym name) => name == "None"
@@ -161,8 +172,9 @@ private def guardedIncrement (value : Nat) : Option Nat :=
 extract_candidate guardedIncrementProgram from guardedIncrement
 certify_extraction guardedIncrementProgram from guardedIncrement as guarded_increment_computes
 
-private def incrementHead :=
+protected def incrementHead :=
   "nik:extracted:Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Elimination.Controls.guardedIncrementProgram"
+open Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Elimination.Controls (incrementHead)
 
 theorem increment_boundary_is_retained :
     Applies guardedIncrementProgram productDivisionHost incrementHead
@@ -172,7 +184,7 @@ theorem increment_above_word_boundary_is_retained (value : Nat)
     (outside : 18446744073709551616 ≤ value + 1) :
     Applies guardedIncrementProgram productDivisionHost incrementHead
       [natural value] (.sym "None") := by
-  simpa only [incrementHead, guardedIncrement, if_neg (Nat.not_lt.mpr outside), encodeOption] using
+  simpa only [incrementHead, guardedIncrement, ite_eq_right (Nat.not_lt.mpr outside), encodeOption] using
     guarded_increment_computes value
 
 private def pairSum (value : Nat × Nat) : Nat := value.1 + value.2
@@ -180,8 +192,9 @@ private def pairSum (value : Nat × Nat) : Nat := value.1 + value.2
 extract_candidate pairSumProgram from pairSum
 certify_extraction pairSumProgram from pairSum as pair_sum_computes
 
-private def pairHead :=
+protected def pairHead :=
   "nik:extracted:Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Elimination.Controls.pairSumProgram"
+open Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Elimination.Controls (pairHead)
 
 theorem projections_preserve_both_fields (first second : Nat) :
     Applies pairSumProgram productDivisionHost pairHead

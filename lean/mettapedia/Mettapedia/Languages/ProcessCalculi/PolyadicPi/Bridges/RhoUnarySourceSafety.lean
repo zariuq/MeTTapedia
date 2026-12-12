@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpening
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryReadback
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRho
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpening
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryReadback
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRho
 
 /-!
 # Scope-opening safety of the actual compiler and runtime image
@@ -12,6 +14,9 @@ guarded-unary program, every retained runtime source and the entire lowered
 name-passing lambda compiler satisfy this condition. Static-equation and
 name-reindexing invariance are supplied by the shared scoped-opening theory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

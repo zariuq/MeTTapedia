@@ -1,6 +1,8 @@
-import Mettapedia.Tools.AuditStandardAxioms
-import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
-import Mettapedia.OSLF.MeTTaIL.ReflectiveInstantiation
+module
+
+public import Mettapedia.Tools.AuditStandardAxioms
+public import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveInstantiation
 
 /-!
 # Object-variable substitution at a quotation
@@ -30,6 +32,8 @@ term.
 Evaluation at a drop (whether a received quotation runs) is a separate
 question, treated in `ReceivedNames.lean`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

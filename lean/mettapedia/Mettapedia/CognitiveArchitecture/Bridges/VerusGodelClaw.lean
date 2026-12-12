@@ -1,7 +1,9 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.PolicyKernel
-import Mettapedia.CognitiveArchitecture.GodelClaw.Mindlock
-import Mettapedia.CognitiveArchitecture.GodelClaw.GateChain
-import Mettapedia.CognitiveArchitecture.GodelClaw.ToolBroker
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.PolicyKernel
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Mindlock
+public import Mettapedia.CognitiveArchitecture.GodelClaw.GateChain
+public import Mettapedia.CognitiveArchitecture.GodelClaw.ToolBroker
 
 /-!
 # Verus ↔ GodelClaw Lean Bridge
@@ -33,6 +35,8 @@ The bridge is a *specification correspondence*: we manually verify that
 the Lean types and theorems match the Verus spec functions and proof lemmas.
 The correspondence is checked by review, not by automated translation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Bridges.VerusGodelClaw
 

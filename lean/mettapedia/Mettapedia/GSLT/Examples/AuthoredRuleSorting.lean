@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.AuthoredRuleSorting
-import Mettapedia.GSLT.LanguageDef.SchemaTyping
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
-import Mettapedia.Languages.MeTTa.HE.HELanguageDef
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Core
-import Mettapedia.Languages.Metamath.LanguageDefDSL
+module
+
+public import Mettapedia.GSLT.LanguageDef.AuthoredRuleSorting
+public import Mettapedia.GSLT.LanguageDef.SchemaTyping
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+public import Mettapedia.Languages.MeTTa.HE.HELanguageDef
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Core
+public import Mettapedia.Languages.Metamath.LanguageDefDSL
 
 /-!
 # Which authored rules are sorted by their own declarations
@@ -35,6 +37,8 @@ with its rest removed *is* sorted; for the third, the same shipped rule with its
 variable declared *is* sorted.  Without those the failures would not distinguish
 a missing declaration from an unsortable rule.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.AuthoredRuleSorting
 
@@ -235,7 +239,9 @@ nothing requires or reads it. -/
 /-- **As shipped, the communication rule's rest is undeclared.** -/
 theorem communication_rest_is_undeclared :
     ¬ topRestDeclared (FreeTypeContext.ofList communicationContext)
-      (.base "Proc") communicationLeft := by decide +kernel
+      (.base "Proc") communicationLeft := by
+  simp only [communicationLeft, topRestDeclared]
+  decide +kernel
 
 /-- **And declaring it is the whole repair** -- one entry in the context the
 rule already carries, in a type former the language already has. -/
@@ -243,6 +249,8 @@ theorem communication_rest_declared_once_added :
     topRestDeclared
       (FreeTypeContext.ofList
         (communicationContext ++ [("rest", .collection .hashBag (.base "Proc"))]))
-      (.base "Proc") communicationLeft := by decide +kernel
+      (.base "Proc") communicationLeft := by
+  simp only [communicationLeft, topRestDeclared]
+  decide +kernel
 
 end Mettapedia.GSLT.LanguageDef.AuthoredRuleSorting

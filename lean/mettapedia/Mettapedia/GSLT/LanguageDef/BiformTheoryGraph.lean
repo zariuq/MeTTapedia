@@ -1,7 +1,12 @@
-import Mathlib.CategoryTheory.Products.Basic
-import Mettapedia.GSLT.Core.ProofRelevantTranslationCategory
-import Mettapedia.GSLT.LanguageDef.BiformTheory
-import Mettapedia.GSLT.LanguageDef.TheoryGraph
+module
+
+public import Mathlib.CategoryTheory.Products.Basic
+public import Mettapedia.GSLT.Core.ProofRelevantTranslationCategory
+public import Mettapedia.GSLT.LanguageDef.BiformTheory
+public import Mettapedia.GSLT.LanguageDef.TheoryGraph
+
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 

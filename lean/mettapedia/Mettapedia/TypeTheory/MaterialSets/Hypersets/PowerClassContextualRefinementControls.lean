@@ -1,4 +1,17 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassContextualRefinement
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassContextualRefinement
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassContextualRefinement
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Contextual refinement controls on an infinite growing base
@@ -78,16 +91,16 @@ theorem refined_empty_source_values :
 
 theorem nonconstant_decoders_coarsen (X : Stagesᵒᵖ)
     (observed : ObservationClass (retainedObservation.app X)) :
-    decodedFamily (fun value => growingGraphs ⟨X, value⟩) observed =
-      decodedFamily (fun value => growingGraphs ⟨X, value⟩)
+    decodedFamily (fun value => growingGraphs { obj := X, val := value }) observed =
+      decodedFamily (fun value => growingGraphs { obj := X, val := value })
         ((classCoarsening growingSource growingSource growingTarget retainedObservation
           growingObservation retained_refines).app X observed) :=
   family_coarsening _ _ _ _ _ _ _ growingTransport X observed
 
 theorem original_nonconstant_family :
-    decodedFamily (fun value => growingGraphs ⟨world 0, value⟩)
+    decodedFamily (fun value => growingGraphs { obj := world 0, val := value })
         (classOf (growingObservation.app (world 0)) (stageValue 0 0 (by omega) true)) ≠
-      decodedFamily (fun value => growingGraphs ⟨world 1, value⟩)
+      decodedFamily (fun value => growingGraphs { obj := world 1, val := value })
         (classOf (growingObservation.app (world 1)) (stageValue 1 1 (by omega) false)) :=
   growing_family_nonconstant
 
@@ -139,10 +152,10 @@ theorem positionTerm_terminal_incompatible :
   intro compatible
   have same := compatible.1 (world 1)
     (left := stageValue 1 0 (by omega) false) (right := stageValue 1 1 (by omega) false) rfl
-  have firstValue : (positionTerm ⟨world 1, stageValue 1 0 (by omega) false⟩).1 =
+  have firstValue : (positionTerm { obj := world 1, val := stageValue 1 0 (by omega) false }).1 =
       ({∅} : HSet) :=
     (picture_eq_mk _).symm.trans picture_oneChild_empty
-  have secondValue : (positionTerm ⟨world 1, stageValue 1 1 (by omega) false⟩).1 =
+  have secondValue : (positionTerm { obj := world 1, val := stageValue 1 1 (by omega) false }).1 =
       (∅ : HSet) := HSet.mk_empty
   exact HSet.empty_ne_singleton_empty (secondValue.symm.trans (same.symm.trans firstValue))
 
@@ -172,3 +185,5 @@ theorem three_observers_full_section_composition :
   refineSection_comp _ _ _ _ _ _ _ _ _ _ _ _
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassContextualRefinementControls
+
+end

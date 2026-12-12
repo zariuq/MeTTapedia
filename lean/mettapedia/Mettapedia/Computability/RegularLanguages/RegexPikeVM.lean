@@ -1,4 +1,6 @@
-import Mettapedia.Computability.RegularLanguages.RegexTaggedGraph
+module
+
+public import Mettapedia.Computability.RegularLanguages.RegexTaggedGraph
 
 /-!
 # Ordered frontier execution for capture-independent tagged graphs
@@ -14,6 +16,8 @@ are about concrete graphs. They do not prove a source lowering or native C
 adequacy. Unanchored search can be supplied by a separately justified graph
 prefix; this driver does not silently restart each possible input position.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -448,23 +452,23 @@ theorem run_ne_incomplete [DecidableEq State] [Fintype State]
 
 namespace Controls
 
-private def probe (length : Nat) : Probe Unit Unit length :=
+def probe (length : Nat) : Probe Unit Unit length :=
   ⟨fun _ position => position.val < length, fun _ _ => false⟩
 
-private def initial {n : Nat} (state : Fin n) (length : Nat) : Thread (Fin n) length :=
+def initial {n : Nat} (state : Fin n) (length : Nat) : Thread (Fin n) length :=
   ⟨(state, 0), fun _ => none, []⟩
 
-private def selectedEnd {State : Type} {Tag : Type} {length : Nat} :
+def selectedEnd {State : Type} {Tag : Type} {length : Nat} :
     Result (Thread State length) Tag → Option Nat
   | .finished (some (thread, _)) => some thread.point.2.val
   | _ => none
 
-private def slot {State : Type} {Tag : Type} {length : Nat} (index : Nat) :
+def slot {State : Type} {Tag : Type} {length : Nat} (index : Nat) :
     Result (Thread State length) Tag → Option (Option Nat)
   | .finished (some (thread, _)) => some ((thread.registers index).map Fin.val)
   | _ => none
 
-private def preferredPrefix : Fin 5 → Node (Fin 5) Unit Unit Unit :=
+def preferredPrefix : Fin 5 → Node (Fin 5) Unit Unit Unit :=
   fun state => match state.val with
     | 0 => .choice 1 3
     | 1 => .consume () 2
@@ -477,7 +481,7 @@ theorem fullmatch_selects_later_complete_path :
     selectedEnd (run preferredPrefix (probe 2) atInputEnd 20 4 [initial 0 2]) = some 2 := by
   decide
 
-private def greedyCapture (lazy_ : Bool) : Fin 5 → Node (Fin 5) Unit Unit Unit :=
+def greedyCapture (lazy_ : Bool) : Fin 5 → Node (Fin 5) Unit Unit Unit :=
   fun state => match state.val with
     | 0 => .save 0 1
     | 1 => if lazy_ then .choice 3 2 else .choice 2 3
@@ -501,7 +505,7 @@ theorem fullmatch_does_not_inherit_lazy_prefix :
 
 /-- Entry and loop choices are distinct, implementing a nullable body as
 one-or-more inside an optional choice. The raw self-loop is not equivalent. -/
-private def normalizedNullableCapture : Fin 7 → Node (Fin 7) Unit Unit Unit :=
+def normalizedNullableCapture : Fin 7 → Node (Fin 7) Unit Unit Unit :=
   fun state => match state.val with
     | 0 => .choice 1 6
     | 1 => .save 0 2
@@ -521,7 +525,7 @@ theorem normalized_nullable_consuming_capture_persists :
     selectedEnd result = some 2 ∧ slot 0 result = some (some 1) ∧ slot 1 result = some (some 2) := by
   decide
 
-private def onlyFirstBranchCaptured : Fin 7 → Node (Fin 7) Bool Unit Unit :=
+def onlyFirstBranchCaptured : Fin 7 → Node (Fin 7) Bool Unit Unit :=
   fun state => match state.val with
     | 0 => .choice 1 4
     | 1 => .save 0 2

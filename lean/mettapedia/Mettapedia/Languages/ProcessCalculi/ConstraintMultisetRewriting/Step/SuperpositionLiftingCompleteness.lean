@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionLiftingOverlap
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionLiftingRedundancy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionLiftingOverlap
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionLiftingRedundancy
 
 /-!
 # Refutational completeness of non-ground superposition
@@ -31,6 +33,8 @@ ground instances of `N` is redundant (`ground_redundant`). Therefore:
   saturated set whose candidate model satisfies every ground instance that ever appeared. Every
   derived clause follows from the start (`NDerivation.models`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -97,13 +101,13 @@ theorem standardize {π₁ π₂ : sig.vars → sig.vars} (inj₁ : Function.Inj
   · have h : ∃ v', π₁ v' = π₁ v := ⟨v, rfl⟩
     show (if h : ∃ v', π₁ v' = π₁ v then g₁ h.choose else
       if h' : ∃ v', π₂ v' = π₁ v then g₂ h'.choose else g₁ (π₁ v)) = g₁ v
-    rw [dif_pos h]
+    rw [dite_eq_left h]
     exact congrArg g₁ (inj₁ h.choose_spec)
   · have h : ¬ ∃ v', π₁ v' = π₂ v := fun ⟨v', e⟩ => apart v' v e
     have h' : ∃ v', π₂ v' = π₂ v := ⟨v, rfl⟩
     show (if h : ∃ v', π₁ v' = π₂ v then g₁ h.choose else
       if h' : ∃ v', π₂ v' = π₂ v then g₂ h'.choose else g₁ (π₂ v)) = g₂ v
-    rw [dif_neg h, dif_pos h']
+    rw [dite_eq_right h, dite_eq_left h']
     exact congrArg g₂ (inj₂ h'.choose_spec)
 
 end Inferences

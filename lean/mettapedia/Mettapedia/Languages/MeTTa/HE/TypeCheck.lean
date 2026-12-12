@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Space
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Space
 
 /-!
 # HE MeTTa Type Checking
@@ -18,6 +20,9 @@ cast operand order and its `idx - 1` error position.
 * `checkIfFunctionTypeIsApplicable` - Check function type applicability (metta.md lines 384-427)
 * `typeCast` - Cast atom to expected type (metta.md lines 275-296)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 
@@ -243,16 +248,38 @@ theorem run_functionQuery (depth : Nat) (expr funcType expectedType : Atom)
     (run (evalMatch depth) (functionQuery expr funcType expectedType space b lookup)).answer =
       checkIfFunctionTypeIsApplicable expr funcType expectedType space b (depth + 1) lookup := by
   simp only [functionQuery, checkIfFunctionTypeIsApplicable]
-  generalize (match expr with | .expression (_ :: args) => args | _ => []) = args
-  generalize (match getFunctionArgTypes funcType with | some ts => ts | none => []) = argTypes
-  generalize (match getFunctionRetType funcType with
-    | some t => t | none => Atom.undefinedType) = retType
-  split
-  · rfl
-  · simp only [run_bind, run_argumentsQuery]
+  have run_core : ∀ (args argTypes : List Atom) (retType : Atom),
+      (run (evalMatch depth) (if args.length != argTypes.length then
+        .pure (.inl [mkError expr .incorrectNumberOfArguments])
+      else bind (argumentsQuery args argTypes expr [b] [] space 1 lookup (fun _ _ => false))
+        fun (errors, results) =>
+        if results.isEmpty then .pure (.inl errors)
+        else map (fun (retErrors, retResults) =>
+          if retResults.isEmpty then Sum.inl retErrors else Sum.inr retResults)
+          (foldQueries results (errors, []) fun (errs, succs) r =>
+            map (fun matched => if matched.isEmpty then
+              (errs ++ [mkError expr (.badType expectedType retType)], succs)
+              else (errs, succs ++ matched)) (typesQuery expectedType retType r)))).answer =
+      if args.length != argTypes.length then
+        .inl [mkError expr .incorrectNumberOfArguments]
+      else
+        let (errors, results) := checkIfFunctionTypeIsApplicable.checkArgLoop args argTypes expr [b] [] space depth 1 lookup
+        if results.isEmpty then .inl errors
+        else
+          let (retErrors, retResults) := results.foldl (fun (errs, succs) r =>
+            let matched := matchTypes expectedType retType r depth
+            if matched.isEmpty then
+              (errs ++ [mkError expr (.badType expectedType retType)], succs)
+            else (errs, succs ++ matched)) (errors, [])
+          if retResults.isEmpty then .inl retErrors else .inr retResults := by
+    intro args argTypes retType
     split
     · rfl
-    · simp only [run_map, run_foldQueries, MatchDepth.run_typesQuery]
+    · simp only [run_bind, run_argumentsQuery]
+      split
+      · rfl
+      · simp only [run_map, run_foldQueries, MatchDepth.run_typesQuery]
+  exact run_core _ _ _
 
 def castLoopQuery (types : List Atom) (atom expectedType : Atom)
     (b : Bindings) (noMatch : List Atom) : Query ResultSet :=

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationReadsValidHead
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationReadsValidHead
 
 /-!
 # A conditional decision for the skeleton family, from the classification rows not yet read
@@ -25,6 +27,9 @@ The classification can be read at the full depth: the η-long opened sides of ev
 are of a classified kind at the annotation's Π count (`eta_kind`), so the hypothesis may use that kind
 (`tower_skeleton_decided_of_uncovered_kinds`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

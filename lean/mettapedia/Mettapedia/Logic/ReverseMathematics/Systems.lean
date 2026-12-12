@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ReverseMathematics.Syntax
+module
+
+public import Mettapedia.Logic.ReverseMathematics.Syntax
 
 /-!
 # The systems RCA₀ and ACA₀ and their ω-models
@@ -32,6 +34,8 @@ comprehension:
 * `models_RCA0_of_models_ACA0`: every ω-model of `ACA₀` is an ω-model of
   `RCA₀`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

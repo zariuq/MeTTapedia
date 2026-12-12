@@ -9,7 +9,12 @@ Main exports:
   RepresentativeNormalizedCallAgrees.retained_of_headResolution,
   RepresentativeNormalizedCallAgrees.no_headResolution_of_rejected
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRecursiveCallPayloadBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRecursiveCallPayloadBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologRepresentativeCallPrefilterBridge
 

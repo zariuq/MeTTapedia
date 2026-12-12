@@ -1,6 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ApplicationSpine
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeParallelReceipt
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeRelatorConversionParallelSpine
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ApplicationSpine
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeParallelReceipt
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeRelatorConversionParallelSpine
+import all Init.Prelude
 
 /-!
 # Executable inversion of native parallel receipts
@@ -10,6 +13,9 @@ parallel development. Inversion inspects the supplied receipt tree and retains
 its actual component receipts. No witnesses are extracted from propositional
 support, and no conversion search is performed.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -31,7 +37,7 @@ inductive ArgumentReceipts : List (Tower.Tm n) → List (Tower.Tm n) → Type wh
       Receipt source target → ArgumentReceipts sources targets →
         ArgumentReceipts (source :: sources) (target :: targets)
 
-private def spineViewAux {source target : Tower.Tm n} (receipt : Receipt source target) :
+def spineViewAux {source target : Tower.Tm n} (receipt : Receipt source target) :
     ∀ name arguments, source = spine name arguments →
       Rigidity name arguments.length →
       Σ arguments', PLift (target = spine name arguments') × ArgumentReceipts arguments arguments' :=

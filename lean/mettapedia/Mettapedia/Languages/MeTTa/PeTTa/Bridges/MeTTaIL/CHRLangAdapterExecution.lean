@@ -1,7 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRLangAdapterSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRLangAdapterSource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRLangAdapterSource
 
 /-! Local execution laws of the CHR package port, over its actual loaded
 source. Whole-controller adequacy is a separate obligation. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

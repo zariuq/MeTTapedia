@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramInterpreterJoin
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramInterpreterJoin
 
 /-!
 # The two-way interpreter join for calls with variables
@@ -13,6 +15,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Prog
   program answers the call, and a run of translated firings of the compiled interpreter, a fixed
   family of thirteen schemas, reaches a configuration representing that answer renamed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

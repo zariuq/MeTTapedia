@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsSymmetry
+module
+
+public import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsSymmetry
 
 /-!
 # Regression checks for randomized-residual side-channel anchors
 
 Regression wrappers for deterministic side-channel unresolvedness and positive-advantage witness anchors.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

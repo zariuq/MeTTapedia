@@ -1,4 +1,10 @@
-import Mettapedia.Languages.Lean.Declarations.EgalNames
+module
+
+public import Mettapedia.Languages.Lean.Declarations.EgalNames
+public meta import Mettapedia.Languages.Lean.Declarations.EgalNames
+public meta import Mettapedia.Languages.Lean.Declarations.Terms
+-- The control names omega's private copy of List.mem_cons_self, which only the full upstream module provides.
+import all Init.Omega.IntList
 
 /-!
 # Controls: Egal names over this environment
@@ -9,12 +15,14 @@ spelling against the theorem `Nat.le_refl`.  A private copy of `List.mem_cons_se
 states the lemma itself and merges with it.  A name no other constant spells alike is its spelling.
 -/
 
+@[expose] public section
+
 open Lean Meta
 open Mettapedia.Languages.Lean.Declarations
 open Mettapedia.Languages.Lean.Declarations.EgalNames
 
 /-- `_private.Init.Omega.IntList.0.List.mem_cons_self`, the private copy in omega's module. -/
-def privateMemConsSelf : Name :=
+meta def privateMemConsSelf : Name :=
   (Name.mkNum (Name.mkStr (Name.mkStr (Name.mkStr (Name.mkStr .anonymous "_private") "Init")
     "Omega") "IntList") 0) ++ `List.mem_cons_self
 

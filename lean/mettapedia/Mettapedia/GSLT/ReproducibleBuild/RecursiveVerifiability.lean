@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.ReproducibleBuild.HattaProfile
-import Mettapedia.Enactive.ProtectedFreedom
+module
+
+public import Mettapedia.GSLT.ReproducibleBuild.HattaProfile
+public import Mettapedia.Enactive.ProtectedFreedom
 
 /-!
 # Protected recursive verifiability for reproducible builds
@@ -17,6 +19,8 @@ source-scoped execution receipt.  This avoids the vacuous construction in
 which a destination already bundles all certificates and “preservation” merely
 returns them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

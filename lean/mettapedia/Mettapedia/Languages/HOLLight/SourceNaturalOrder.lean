@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.NaturalModelCategoricity
-import Mettapedia.Logic.HOL.SuccessorOrder
+module
+
+public import Mettapedia.Languages.HOLLight.NaturalModelCategoricity
+public import Mettapedia.Logic.HOL.SuccessorOrder
 
 /-!
 # Generated strict order in the received source model
@@ -9,6 +11,9 @@ interpreted successor. It identifies the successor-closure order program with
 strict natural order in the same model constructed from accepted source replay.
 The result introduces neither an order constant nor a new semantic premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.HOLLight.NaturalModelCategoricity

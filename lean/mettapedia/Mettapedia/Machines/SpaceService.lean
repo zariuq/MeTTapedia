@@ -1,4 +1,6 @@
-import Std
+module
+
+public import Std
 
 /-!
 # Revisioned space service
@@ -12,6 +14,8 @@ Every accepted mutation advances a revision, including a no-op. Consequently
 an exact retry cannot apply twice after its receipt has been retired. Receipt
 retention provides repeatable answers, not unlimited exactly-once delivery.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.SpaceService
 

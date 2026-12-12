@@ -1,7 +1,15 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Atomspace
-import Mettapedia.Languages.MeTTa.OSLFCore.Types
-import Mettapedia.Languages.MeTTa.OSLFCore.MinimalOps
-import Mettapedia.OSLF.MeTTaIL.Engine
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atomspace
+public meta import Mettapedia.Languages.MeTTa.OSLFCore.Atomspace
+public import Mettapedia.Languages.MeTTa.OSLFCore.Types
+public meta import Mettapedia.Languages.MeTTa.OSLFCore.Types
+public import Mettapedia.Languages.MeTTa.OSLFCore.MinimalOps
+public meta import Mettapedia.Languages.MeTTa.OSLFCore.MinimalOps
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public meta import Mettapedia.OSLF.MeTTaIL.Engine
+import all Init.Data.Int.Repr
+import all Init.Data.Repr
 
 /-!
 # MeTTaCore Premise Environment (Atomspace-Backed)
@@ -11,27 +19,30 @@ This file provides a first Atomspace-backed relation family used by
 `MeTTaCore.FullLanguageDef`.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.OSLFCore.Premises
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine
 
 /-- Canonical atom constants used across first MeTTaFull premise relations. -/
-private def aTrue : Pattern := .apply "ATrue" []
-private def aFalse : Pattern := .apply "AFalse" []
-private def tyBool : Pattern := .apply "Bool" []
-private def tyAtom : Pattern := .apply "Atom" []
-private def tyInt : Pattern := .apply "Int" []
-private def tyString : Pattern := .apply "String" []
+def aTrue : Pattern := .apply "ATrue" []
+def aFalse : Pattern := .apply "AFalse" []
+def tyBool : Pattern := .apply "Bool" []
+def tyAtom : Pattern := .apply "Atom" []
+def tyInt : Pattern := .apply "Int" []
+def tyString : Pattern := .apply "String" []
 
 /-- Encode collection tags into atom symbols. -/
-private def collTag : CollType → String
+def collTag : CollType → String
   | .vec => "Vec"
   | .hashBag => "Bag"
   | .hashSet => "Set"
 
 /-- Read a token from `apply token []`. -/
-private def tokenOfPattern? : Pattern → Option String
+def tokenOfPattern? : Pattern → Option String
   | .apply tok [] => some tok
   | _ => none
 
@@ -40,11 +51,11 @@ private def tokenOfPattern? : Pattern → Option String
   rfl
 
 /-- True if a string has no whitespace (safe for direct token use). -/
-private def isSafeToken (s : String) : Bool :=
+def isSafeToken (s : String) : Bool :=
   !(s.toList.any Char.isWhitespace)
 
 /-- Parse a single decimal digit. -/
-private def digitOfChar? : Char → Option Nat
+def digitOfChar? : Char → Option Nat
   | '0' => some 0
   | '1' => some 1
   | '2' => some 2
@@ -58,14 +69,14 @@ private def digitOfChar? : Char → Option Nat
   | _ => none
 
 /-- Parse a nonempty list of decimal digits into a Nat. -/
-private def natOfCharList? : List Char → Option Nat
+def natOfCharList? : List Char → Option Nat
   | [] => none
   | cs => do
       let digits ← cs.mapM digitOfChar?
       pure (digits.foldl (fun n d => n * 10 + d) 0)
 
 /-- Parse an integer token string (optional leading '-'). -/
-private def intOfToken? (tok : String) : Option Int :=
+def intOfToken? (tok : String) : Option Int :=
   match tok.toList with
   | '-' :: rest =>
       match natOfCharList? rest with
@@ -92,7 +103,7 @@ private def intOfToken? (tok : String) : Option Int :=
   decide
 
 /-- Decode a string from ASCII/Unicode codepoint tokens. -/
-private def stringOfCodeTokens? (tokens : List String) : Option String := do
+def stringOfCodeTokens? (tokens : List String) : Option String := do
   let chars ← tokens.mapM fun tok => do
     let n ← intOfToken? tok
     if n < 0 then
@@ -102,7 +113,7 @@ private def stringOfCodeTokens? (tokens : List String) : Option String := do
   pure (String.ofList chars)
 
 /-- Encode a string as codepoint tokens for robust literal transport. -/
-private def codeTokensOfString (s : String) : List Pattern :=
+def codeTokensOfString (s : String) : List Pattern :=
   s.toList.map (fun c => .apply s!"{c.toNat}" [])
 
 /-- Encode a list of patterns as a cons-list (ACons/ANil). -/
@@ -288,7 +299,7 @@ def mkCanonicalSpace (eqEntries tyEntries : List Pattern) : Pattern :=
 def space0Pattern : Pattern := mkCanonicalSpace space0EqEntries space0TypeEntries
 
 /-- Decode canonical space schema into `(equation entries, type entries)`. -/
-private def decodeCanonicalSpace? : Pattern → Option (List Pattern × List Pattern)
+def decodeCanonicalSpace? : Pattern → Option (List Pattern × List Pattern)
   | .apply "Space0" [] => some (space0EqEntries, space0TypeEntries)
   | .apply "Space" [eqs, tys] =>
       match decodeConsList eqs, decodeConsList tys with
@@ -315,13 +326,13 @@ def atomspaceOfPattern? : Pattern → Option Atomspace
       | none => none
 
 /-- Extract RHS when an entry is an equation with matching source. -/
-private def eqnRhsForSrc? (src : Pattern) : Pattern → Option Pattern
+def eqnRhsForSrc? (src : Pattern) : Pattern → Option Pattern
   | .apply "AEqEntry" [lhs, rhs] =>
       if lhs == src then some rhs else none
   | _ => none
 
 /-- Traverse a cons-list of AEqEntry patterns, collecting matches for src. -/
-private partial def eqnLookupInConsList (src : Pattern) : Pattern → List Pattern
+partial def eqnLookupInConsList (src : Pattern) : Pattern → List Pattern
   | .apply "ACons" [entry, tail] =>
       match eqnRhsForSrc? src entry with
       | some dst => dst :: eqnLookupInConsList src tail
@@ -330,12 +341,12 @@ private partial def eqnLookupInConsList (src : Pattern) : Pattern → List Patte
   | _ => []
 
 /-- Extract the eqs cons-list from a Space pattern. -/
-private def spaceEqsList? : Pattern → Option Pattern
+def spaceEqsList? : Pattern → Option Pattern
   | .apply "Space" [eqs, _tys] => some eqs
   | _ => none
 
 /-- Extract the tys cons-list from a Space pattern. -/
-private def spaceTysList? : Pattern → Option Pattern
+def spaceTysList? : Pattern → Option Pattern
   | .apply "Space" [_eqs, tys] => some tys
   | _ => none
 
@@ -406,7 +417,7 @@ def notTypeOfTuples : List Pattern → List (List Pattern)
   | _ => []
 
 /-- Parse boolean payload from symbolic or grounded boolean atoms. -/
-private def boolOfPattern? : Pattern → Option Bool
+def boolOfPattern? : Pattern → Option Bool
   | .apply "ATrue" [] => some true
   | .apply "AFalse" [] => some false
   | .apply "GBoolTrue" [] => some true
@@ -414,7 +425,7 @@ private def boolOfPattern? : Pattern → Option Bool
   | _ => none
 
 /-- Parse integer payload from `GInt(token)`. -/
-private def intOfPattern? : Pattern → Option Int
+def intOfPattern? : Pattern → Option Int
   | .apply "GInt" [tok] =>
       match tokenOfPattern? tok with
       | some s => intOfToken? s
@@ -422,7 +433,7 @@ private def intOfPattern? : Pattern → Option Int
   | _ => none
 
 /-- Parse string payload from `GString(token)`. -/
-private def stringOfPattern? : Pattern → Option String
+def stringOfPattern? : Pattern → Option String
   | .apply "GString" [tok] => tokenOfPattern? tok
   | .apply "GStringVec" [chunks] =>
       match tokensOfConsList chunks with
@@ -435,19 +446,19 @@ private def stringOfPattern? : Pattern → Option String
   | _ => none
 
 /-- Canonical symbolic bool output for relation tuples. -/
-private def patternOfBoolSym (b : Bool) : Pattern :=
+def patternOfBoolSym (b : Bool) : Pattern :=
   if b then aTrue else aFalse
 
 /-- Canonical grounded bool output for conversion/grounded-call tuples. -/
-private def patternOfBoolGrounded (b : Bool) : Pattern :=
+def patternOfBoolGrounded (b : Bool) : Pattern :=
   if b then .apply "GBoolTrue" [] else .apply "GBoolFalse" []
 
 /-- Canonical grounded int output for conversion/grounded-call tuples. -/
-private def patternOfIntGrounded (n : Int) : Pattern :=
+def patternOfIntGrounded (n : Int) : Pattern :=
   .apply "GInt" [(.apply s!"{n}" [])]
 
 /-- Canonical grounded string output for conversion/grounded-call tuples. -/
-private def patternOfStringGrounded (s : String) : Pattern :=
+def patternOfStringGrounded (s : String) : Pattern :=
   if isSafeToken s then
     .apply "GString" [(.apply s [])]
   else
@@ -565,7 +576,7 @@ private def patternOfStringGrounded (s : String) : Pattern :=
   decide
 
 /-- Conversion branch for cast semantics beyond typable identity. -/
-private def castConversion? (atom ty : Pattern) : Option Pattern :=
+def castConversion? (atom ty : Pattern) : Option Pattern :=
   match ty with
   | .apply "Bool" [] =>
       match boolOfPattern? atom, intOfPattern? atom, stringOfPattern? atom with
@@ -622,7 +633,7 @@ def notCastTuples : List Pattern → List (List Pattern)
   | _ => []
 
 /-- Generic grounded-call interpreter by reusing `executeGroundedOp`. -/
-private def groundedCallViaCore : List Pattern → List (List Pattern)
+def groundedCallViaCore : List Pattern → List (List Pattern)
   | [op, arg, _out] =>
       match executeGroundedOp (patternToCoreAtom op) [patternToCoreAtom arg] with
       | some outCore =>

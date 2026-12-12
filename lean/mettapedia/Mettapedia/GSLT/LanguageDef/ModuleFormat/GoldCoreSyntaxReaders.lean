@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldCoreSyntaxViews
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketCertificate
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldCoreSyntaxViews
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketCertificate
 
 /-! One checked source reader per authored Gold grammar, sharing the
 scalar construction, certificate replay and independent source printer. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

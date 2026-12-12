@@ -1,5 +1,10 @@
-import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex.DesirableGambles
-import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNTypedSemanticLayerConceptClosureBridge
+module
+
+public import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex.DesirableGambles
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNTypedSemanticLayerConceptClosureBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex
 

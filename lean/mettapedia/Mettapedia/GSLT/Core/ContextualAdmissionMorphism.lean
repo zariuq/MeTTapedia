@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ContextualAdmission
-import Mettapedia.GSLT.Core.ContextualStrictCwfMorphism
+module
+
+public import Mettapedia.GSLT.Core.ContextualAdmission
+public import Mettapedia.GSLT.Core.ContextualStrictCwfMorphism
 
 /-!
 # Forgetting admission preserves the contextual structure
@@ -10,6 +12,8 @@ strict CwF morphism. Faithfulness concerns admitted substitutions, whose
 evidence is propositional support. It makes no injectivity assertion about
 forgetting the separate Type-valued derivation fibres.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,13 @@
-import Mettapedia.Languages.OCaml.ObservationAdequacy
-import Mettapedia.Languages.OCaml.EvaluationControls
+module
+
+public import Mettapedia.Languages.OCaml.ObservationAdequacy
+public import Mettapedia.Languages.OCaml.EvaluationControls
 
 /-! Positive and all-budget negative consequences of the reference-machine
 adequacy theorem, instantiated at the standard core programs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

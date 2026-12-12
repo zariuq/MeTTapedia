@@ -1,6 +1,8 @@
-import Mathlib.Algebra.FreeMonoid.Basic
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofRelevantRuns.Traces
+module
+
+public import Mathlib.Algebra.FreeMonoid.Basic
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofRelevantRuns.Traces
 
 /-!
 # Controls for proof-relevant initiality
@@ -17,6 +19,8 @@ Two declarations with the same effect, `left` and `right`: each takes `a` and ma
 * `twins_swap_respected`: a commutative monoid of weights respects every swap of the twins, so by
   `interp_cell` it is constant along every interchange cell.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

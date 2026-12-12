@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPublication
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardSemantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPublication
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardSemantics
 
 /-!
 # Existing rows survive extension of the private declaration bank
@@ -9,6 +11,8 @@ solver. The private bank therefore extends from old locals to old locals
 plus returned declarations. Reindexing old templates changes neither their
 capture identities nor their schema-instance and physical-count semantics.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

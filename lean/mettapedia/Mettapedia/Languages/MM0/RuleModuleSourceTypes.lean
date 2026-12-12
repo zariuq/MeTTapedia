@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.MM0KernelSource
-import Mettapedia.Languages.MM0.RuleModuleBindings
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridge
+module
+
+public import Mettapedia.Languages.MM0.MM0KernelSource
+public import Mettapedia.Languages.MM0.RuleModuleBindings
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridge
 
 /-!
 # Source-Bound Types and Constructor Decoder for `MM0Kernel.module`
@@ -12,6 +14,9 @@ rules), certifies all 1,129 rewrite rules in a single fused `O(N)` kernel pass
 `RuleModuleBindings`), defines the 89-sort value universe (`MM0Val`) with O(1) projections,
 and defines the flat 263-constructor decoder (`mm0EvalCon`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

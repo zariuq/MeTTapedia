@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RawWrapping
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Receipt
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RawWrapping
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Receipt
+public import Mathlib.Tactic
 
 /-!
 # Occurrence-bearing executable cost paths
@@ -9,6 +11,9 @@ A path records the exact raw runtime candidate chosen at each firing.  Its
 state indices retain producer provenance, so causal arcs are read from actual
 resource consumption rather than reconstructed from equal syntax.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

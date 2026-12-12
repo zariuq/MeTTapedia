@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedMatchEntry
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilMixedCapture
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedMatchEntry
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilMixedCapture
 
 /-!
 # Uniform typed capture through actual query preparation
@@ -8,6 +10,9 @@ Every phase starts from its reached caller and retains the fresh handle
 equation. The current mixed-store decoder and matcher derive the full ordered
 captured list; successful capture is not supplied as an oracle.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

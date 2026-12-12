@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.ObservedVariety
-import Mathlib.Data.List.Perm.Basic
+module
+
+public import Mettapedia.Cybernetics.ObservedVariety
+public import Mathlib.Data.List.Perm.Basic
 
 /-!
 # Noninterference at a declared observation
@@ -15,6 +17,8 @@ public and secret conditionals, and `once`. Its evaluator enumerates a finite
 ordered family of answers. It is not a semantics of concurrency, timing,
 divergence, or the native MeTTa runtime.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

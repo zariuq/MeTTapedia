@@ -1,9 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
 
 /-! A selected premise-free row's output names are supplied by its input.
 This is read from the actual admission flow check and retained elaboration,
 not from a second hand-maintained variable inventory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

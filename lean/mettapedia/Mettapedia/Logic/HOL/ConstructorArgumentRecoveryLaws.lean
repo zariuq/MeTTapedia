@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ConstructorArgumentMap
+module
+
+public import Mettapedia.Logic.HOL.ConstructorArgumentMap
 
 /-!
 # Universal laws from retained constructor-argument recovery
@@ -8,6 +10,9 @@ explicit transport of the original hypotheses. Applying it in the context
 of three fresh variables yields a retained universal law on the original
 admission domain. No inverse on the ambient payload type is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

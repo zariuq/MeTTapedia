@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.CanonicalScopedOperationalClassification
-import Mettapedia.GSLT.Examples.CanonicalScopedRuleExecution
-import Mettapedia.GSLT.Examples.ScopedLamCongFreeModel
+module
+
+public import Mettapedia.OSLF.Syntax.CanonicalScopedOperationalClassification
+public import Mettapedia.GSLT.Examples.CanonicalScopedRuleExecution
+public import Mettapedia.GSLT.Examples.ScopedLamCongFreeModel
 
 /-!
 # Checked canonical lambda execution in the certified free model
@@ -9,6 +11,9 @@ The actual authored lambda language compiles to scoped premises, and its
 open-variable LamCong history is exactly recognized by the certified free
 rule algebra. A fabricated child ordinal is excluded at the same endpoints.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -22,7 +27,7 @@ open Mettapedia.GSLT.Examples.ScopedLamCongExecution
 open Mettapedia.GSLT.Examples.ScopedLamCongFreeModel
 open Mettapedia.GSLT.Examples.CanonicalScopedRuleExecution
 
-private def actualHistory : RuleHistory :=
+def actualHistory : RuleHistory :=
   .fire 1 [.step 0 0 (.fire 0 [])]
 
 /-- The checked canonical language retains the actual binder-local beta

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.SecondOrderVariableAbstractionContextual
-import Mettapedia.OSLF.Syntax.SecondOrderAuthoredEquationPresentation
-import Mettapedia.OSLF.Syntax.SecondOrderEquationRepresentability
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderVariableAbstractionContextual
+public import Mettapedia.OSLF.Syntax.SecondOrderAuthoredEquationPresentation
+public import Mettapedia.OSLF.Syntax.SecondOrderEquationRepresentability
 
 /-!
 # Variable abstraction for contextual authored equations
@@ -10,6 +12,8 @@ actual authored equation quotients. Restoration retains arbitrary captured
 schema bodies, independent ambient substitutions, and all local binders. Both
 round trips and naturality follow from the existing raw abstraction operations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

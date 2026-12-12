@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.Causality.SemiringFactDeltas
-import Mathlib.Data.List.Sections
-import Mathlib.Data.List.Perm.Basic
+module
+
+public import Mettapedia.GSLT.Causality.SemiringFactDeltas
+public import Mathlib.Data.List.Sections
+public import Mathlib.Data.List.Perm.Basic
 
 /-! # The actual premise choices in one differential join
 Give old and fresh occurrences separately, even if their printed values
 are equal. The disjoint union of the old choices and the first-fresh
 choices is precisely the full Cartesian product, as a bag. This counts
 multiple ways to read the same value independently. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Causality.ResourceInteraction.Deltas.Choices
 

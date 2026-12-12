@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Adequacy.StaticEmbedding
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.StaticEmbedding
 
 /-!
 # The supported image of raw static syntax
@@ -8,6 +10,8 @@ unreduced single applications. In particular, it accepts applications of
 lambdas and rejects structural projection, empty elimination, multi-element
 spines at one elimination node, and administrative append nodes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

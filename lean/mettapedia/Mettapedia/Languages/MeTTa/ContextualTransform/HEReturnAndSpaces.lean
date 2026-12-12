@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.HEStatefulContexts
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.HEStatefulContexts
 
 /-!
 # HE completion, typed re-entry and named-space contexts
@@ -8,6 +10,9 @@ Only the former has a pure return/type gate. These exact source laws retain
 the reached world and make space-handle identification explicit. They do not
 assert that every operation named transform is a completed-value producer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

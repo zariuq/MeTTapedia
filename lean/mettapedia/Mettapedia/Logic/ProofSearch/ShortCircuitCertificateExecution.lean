@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ProofSearch.FirstCertificateExecution
+module
+
+public import Mettapedia.Logic.ProofSearch.FirstCertificateExecution
 
 /-!
 # Search that stops checking at its first accepted certificate
@@ -16,6 +18,9 @@ The first-success clock separates performed checker work from unread input
 bytes. Candidate generation, scheduling and arbitrary malformed wire inputs
 are separate obligations; this caller makes no polynomial proof-search claim.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

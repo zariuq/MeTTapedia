@@ -1,6 +1,8 @@
-import Mettapedia.CognitiveArchitecture.NoisySensorRevision
-import Mettapedia.ProbabilityTheory.BayesianInference.Coarsening
-import Mathlib.CategoryTheory.Category.Basic
+module
+
+public import Mettapedia.CognitiveArchitecture.NoisySensorRevision
+public import Mettapedia.ProbabilityTheory.BayesianInference.Coarsening
+public import Mathlib.CategoryTheory.Category.Basic
 
 /-! # Transport of sensor models and calibration histories
 
@@ -10,6 +12,9 @@ necessary and sufficient to preserve the evidence of every intervention log
 for every prior. Bayesian replay commutes with the resulting aggregation of
 states, including observations of zero evidence.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.CognitiveArchitecture.CalibrationTransport
 open Mettapedia.InformationTheory Mettapedia.ProbabilityTheory.BayesianInference SensorModelRepair
@@ -87,9 +92,9 @@ theorem replay_transport (f : Hom S T) (prior : Prob S.Hidden) (log : List (S.In
 
 namespace Controls
 open Mettapedia.ProbabilityTheory.BayesianInference.Controls NoisySensorRevision
-private noncomputable def passive : System (Fin 2) := ⟨Fin 2,Unit,fun _ _ => fair⟩
-private noncomputable def single : System (Fin 2) := ⟨Unit,Unit,fun _ _ => fair⟩
-private noncomputable def active : System (Fin 2) := ⟨Fin 2,Calibration,lamp⟩
+noncomputable def passive : System (Fin 2) := ⟨Fin 2,Unit,fun _ _ => fair⟩
+noncomputable def single : System (Fin 2) := ⟨Unit,Unit,fun _ _ => fair⟩
+noncomputable def active : System (Fin 2) := ⟨Fin 2,Calibration,lamp⟩
 
 /-- Watching alone permits identifying the wires. Access to the active
 pulse forbids *any* response-preserving map into a single fair-lamp model. -/

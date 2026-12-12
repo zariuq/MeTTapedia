@@ -1,0 +1,14 @@
+import "ConstructedUse.module" as inner
+
+Module CompetingScopes {
+  Theory Choices() {
+    inner.Scope()
+    Rewrites {
+      "Stay" . p:Proc |- "Start"("Nu"(^x."Nu"(^y.p))) ~>
+        "Start"("Nu"(^x."Nu"(^y.p)));
+      "Again" . p:Proc |- "Start"("Nu"(^x."Nu"(^y.p))) ~>
+        "Result"("Nu"(^a."Nu"(^b.(subst (subst ^x.^y.p b) "Join"(b,a)))));
+    }
+  }
+  theory Choices()
+}

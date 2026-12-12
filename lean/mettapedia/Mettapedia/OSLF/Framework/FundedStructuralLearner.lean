@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.FiniteAssayLearner
-import Mettapedia.OSLF.Framework.InstrumentTestExecution
-import Mettapedia.OSLF.Framework.InstrumentTreeDecision
+module
+
+public import Mettapedia.OSLF.Framework.FiniteAssayLearner
+public import Mettapedia.OSLF.Framework.InstrumentTestExecution
+public import Mettapedia.OSLF.Framework.InstrumentTreeDecision
 
 /-!
 # Paid structural learning with an admitted instrument ceiling
@@ -15,6 +17,8 @@ Therefore actual completed tests are bounded by the initial purse. All
 predictions remain invariant under the partial instrument view, giving an
 observational limit even when arbitrary funding is available.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

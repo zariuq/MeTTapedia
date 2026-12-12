@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.JudgmentalEquality
-import Mettapedia.Cybernetics.ObservedVariety
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import Mettapedia.TypeTheory.JudgmentalEquality
+public import Mettapedia.Cybernetics.ObservedVariety
+public import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # Scoped proof irrelevance inside a route-sensitive identity layer
@@ -24,6 +26,8 @@ Three facts are proved.
 The first fact captures only the scoping shape used by two-level systems; it
 does not claim a model of HoTT or derive Hedberg's theorem internally.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.MeTTa.InferenceHistory
-import Mettapedia.Languages.HOLLight.MeTTa.CacheAuthorizationControls
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.InferenceHistory
+public import Mettapedia.Languages.HOLLight.MeTTa.CacheAuthorizationControls
 
 /-!
 # General TRANS over constructed authorized records
@@ -9,6 +11,9 @@ axiom. The actual source TRANS event retains the resulting hypothesis and
 dependency, with distinct equality endpoints. This is an inference-event
 control; it does not assert source replay of an arbitrary initial history.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

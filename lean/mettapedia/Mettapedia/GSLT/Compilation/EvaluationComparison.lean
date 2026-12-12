@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Control.PairedComparison
-import Mettapedia.GSLT.Compilation.EvaluationLocalWords
+module
+
+public import Mettapedia.GSLT.Control.PairedComparison
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWords
 
 /-!
 # The comparison an authored theory derives
@@ -21,6 +23,9 @@ and table. `Theory.Within n` is the congruence of the reference steps of the rew
 the rewrites by their tables, with at most `n` of them used. A comparison that answers yes after `n` questions is such a
 derivation, with at most `2 * n` of them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

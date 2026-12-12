@@ -1,4 +1,7 @@
-import Mettapedia.SetTheory.Profiles.CommonCoreLogicalCompilation
+module
+
+public import Mettapedia.SetTheory.Profiles.CommonCoreLogicalCompilation
+import all Init.Data.Repr
 
 /-!
 # Reconstruction of closed compiled logical terms
@@ -12,6 +15,9 @@ scope and is preserved by each of the encoder's two binder forms.
 This validates the symbolic `WireTerm` boundary. It neither verifies the C
 reader nor supplies a varying higher-order model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

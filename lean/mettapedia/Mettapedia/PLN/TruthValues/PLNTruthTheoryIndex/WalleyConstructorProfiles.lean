@@ -1,4 +1,9 @@
-import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex.InformationRevisionSubjective
+module
+
+public import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex.InformationRevisionSubjective
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex
 

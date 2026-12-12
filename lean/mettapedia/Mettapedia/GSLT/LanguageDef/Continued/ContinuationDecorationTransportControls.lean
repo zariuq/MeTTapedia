@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecorationTransport
-import Mettapedia.GSLT.LanguageDef.LambdaContinuedInteraction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SynchronousDecoration
+module
+
+public import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecorationTransport
+public import Mettapedia.GSLT.LanguageDef.LambdaContinuedInteraction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SynchronousDecoration
 
 /-!
 # Finite continuation transport controls
@@ -11,6 +13,9 @@ sent-process slot retains its distinct parameter and schema variable under
 the more general operand transport, without requiring a synchronous CIGSLT
 instance that has not yet been constructed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

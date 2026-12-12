@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualCommunication
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.IndexedOccurrences
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PositiveResourceProjection
-import Mettapedia.OSLF.Syntax.RhoScopedEventPresheaf
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualCommunication
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.IndexedOccurrences
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PositiveResourceProjection
+public import Mettapedia.OSLF.Syntax.RhoScopedEventPresheaf
 
 /-!
 # Scoped rho source profiles as ordinary occurrence-rule instances
@@ -21,6 +23,9 @@ This profile uses ordinary intrinsic substitution, including inside quoted
 terms. It is not the paper-faithful rho semantic-substitution profile, which
 seals quotation and executes received drops during communication.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

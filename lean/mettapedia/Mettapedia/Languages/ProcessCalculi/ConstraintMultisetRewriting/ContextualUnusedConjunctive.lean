@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUnusedMatching
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveQueries
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUnusedMatching
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConjunctiveQueries
 
 /-!
 # Shared query assignments and fresh row uses survive unused declarations
@@ -8,6 +10,8 @@ The common extension is shared by the whole tuple. Query-local images remain
 shared across ports; row-local images remain indexed by read use, including
 two uses of the same physical row. Caller captures are unchanged.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

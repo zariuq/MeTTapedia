@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.Semantics.PredicateEquality
-import Mettapedia.Logic.HOL.Semantics.LogicalRelationModel
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLPredicateEqualitySignature
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLSignatureDenotation
+module
+
+public import Mettapedia.Logic.HOL.Semantics.PredicateEquality
+public import Mettapedia.Logic.HOL.Semantics.LogicalRelationModel
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLPredicateEqualitySignature
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLSignatureDenotation
 
 /-!
 # Meaning of the actual native predicate-equality lambda
@@ -18,6 +20,9 @@ The lambda-closed monotone model separates term closure from the required
 argument congruence. These results compare model values, not native identity
 types or equality of retained proof presentations.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

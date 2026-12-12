@@ -1,8 +1,10 @@
-import Mettapedia.Languages.HOLLight.RecursiveSpaceSourceReadback
-import Mettapedia.Languages.HOLLight.RegisteredSubstitution
-import Mettapedia.Languages.HOLLight.RegisteredReplayComposition
-import Mettapedia.Logic.HOL.FiniteConstructorEncoding
-import Mettapedia.Languages.OpenTheory.ReverseTranslation
+module
+
+public import Mettapedia.Languages.HOLLight.RecursiveSpaceSourceReadback
+public import Mettapedia.Languages.HOLLight.RegisteredSubstitution
+public import Mettapedia.Languages.HOLLight.RegisteredReplayComposition
+public import Mettapedia.Logic.HOL.FiniteConstructorEncoding
+public import Mettapedia.Languages.OpenTheory.ReverseTranslation
 
 /-!
 # Checked type instances of the recursive-space source roots
@@ -13,6 +15,9 @@ cached roots. Successful replay retains its equation and is followed by exact
 formula readback at the substituted signature. The caller can compose that
 checked suffix with the original source history.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

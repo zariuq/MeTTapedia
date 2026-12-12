@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.AmbientSpace.Atoms
+module
+
+public import Mettapedia.Logic.HostingStyles.AmbientSpace.Atoms
 
 /-!
 # The steps of a member of the family on the atoms of λΠ terms
@@ -19,6 +21,9 @@ root step, whose premise the evaluator answers from the space.
 * Hence the transitions of the atom of a term (`termStep_atomTerm_iff`); one
   step of the term is one step of the member.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

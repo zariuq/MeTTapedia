@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.PairedExtraction
-import Mettapedia.Languages.MM0.Kernel.Proof
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.PairedExtraction
+public import Mettapedia.Languages.MM0.Kernel.Proof
+public meta import Mettapedia.GSLT.LanguageDef.DeterministicEquations.LeanExtractionProof
 
 /-! # A generated source caller using a certified dependency
 
@@ -7,6 +10,8 @@ The source list traversal and its proof are extracted from the actual MM0
 definition. The registered child supplies a checked computation theorem; no
 caller algorithm or correspondence proof is supplied here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

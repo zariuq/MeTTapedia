@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawGroundedSource
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEvaluation
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawGroundedSource
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEvaluation
+
+@[expose] public section
 
 /-!
 # Completed ordinary grounded evaluation
@@ -132,3 +136,5 @@ theorem generated_plain_grounded_word_step (env : Environment Context World) (po
 #print axioms generated_plain_grounded_word_step
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
+
+end

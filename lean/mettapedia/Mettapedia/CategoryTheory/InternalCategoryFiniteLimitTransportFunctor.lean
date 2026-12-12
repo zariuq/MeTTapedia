@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.InternalCategoryFunctorCategory
-import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransportMaps
+module
+
+public import Mettapedia.CategoryTheory.InternalCategoryFunctorCategory
+public import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransportMaps
 
 /-!
 # Actual functorial action on internal categories
@@ -11,6 +13,8 @@ then earn its identity and composition laws on internal maps.
 Recovering distinct internal maps requires faithfulness of the supplied
 base functor; preservation of pullbacks alone supplies no such inverse.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

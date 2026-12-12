@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.RegisterProfile
+module
+
+public import Mettapedia.Machines.TIsa.RegisterProfile
 
 /-!
 # RegisterCode block lowering with actual source-register admission
@@ -9,6 +11,8 @@ The shared list lowering, execution and liveness results use those local
 proofs. Availability is computed from the caller's actual register file.
 Native component certificates and code placement remain separate contracts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.RegisterCodeLowering

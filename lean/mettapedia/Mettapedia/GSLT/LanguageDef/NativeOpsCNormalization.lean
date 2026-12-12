@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCValues
-import Mettapedia.GSLT.LanguageDef.NativeOpsZeroNormalization
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCValues
+import all Mettapedia.GSLT.LanguageDef.NativeOpsCValues
+public import Mettapedia.GSLT.LanguageDef.NativeOpsZeroNormalization
+import all Mettapedia.GSLT.LanguageDef.NativeOpsZeroNormalization
+import all Batteries.Data.Except
 
 /-!
 # Control and storage normalization of the emitted C fragment
@@ -10,6 +15,9 @@ lexical scopes, loop labels and switch exits. It contains no guest semantic
 body and no dispatch on guest function names. Operational adequacy is separate
 from successful artifact normalization.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -402,7 +410,7 @@ def normalizeUnit? (representation : Representation) (expectedHeader : Name) (un
     if functions.map (fun function => function.header.name) != representation.interface.functions.map Header.name then none
     else some ⟨representation.moduleName, representation.interface, functions⟩
 
-private def emptyRepresentation : Representation := ⟨"Empty", ⟨[], [], [], []⟩, []⟩
+def emptyRepresentation : Representation := ⟨"Empty", ⟨[], [], [], []⟩, []⟩
 /-! ## Immutable-parameter scalar C profile
 
 This reader accepts ordinary C parameter names and explicitly admitted macro
@@ -539,7 +547,7 @@ theorem primitiveExpression_call_refused (bindings : PrimitiveBindings) (fuel : 
     primitiveExpression? bindings fuel (.call name arguments) supply [] representation = none := by
   cases fuel <;> rfl
 
-private def observedWord : External :=
+def observedWord : External :=
   ⟨⟨"observe", [⟨"value", .word⟩], .word⟩, "observe", .effect, none⟩
 
 /-- Positive catalogue control: the actual argument remains an operand of
@@ -1171,7 +1179,7 @@ def qualifiedParameterStoreFunctionText? (representation : Representation) (name
   qualifiedParameterStoreFunction? representation header aliases qualifications macros
     (characters.length + 1) function
 
-private def wordEnvironment : Environment := ⟨[], [(1, .word), (2, .word)], []⟩
+def wordEnvironment : Environment := ⟨[], [(1, .word), (2, .word)], []⟩
 
 theorem mismatched_array_views_refused : arrayPair? emptyRepresentation
     ⟨[], [(1, .array .word), (2, .array .word)], []⟩
@@ -1193,10 +1201,10 @@ theorem wrong_default_return_refused : contextCheck? emptyRepresentation .word
 
 theorem missing_switch_exit_refused : trailingSwitchBreak? [.return none] = none := by rfl
 
-private def authoredFieldRepresentation (fields : List Parameter) : Representation :=
+def authoredFieldRepresentation (fields : List Parameter) : Representation :=
   ⟨"ReadControl", ⟨[⟨"Cache", fields⟩], [], [], []⟩, []⟩
 
-private def cacheFieldRepresentation : Representation :=
+def cacheFieldRepresentation : Representation :=
   authoredFieldRepresentation [⟨"before", .word⟩, ⟨"cache_state", .word⟩]
 
 /-- Original underscore spelling selects the second declared field and emits

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ProofSearch.FirstCertificateExecution
-import Mettapedia.Logic.ProofSearch.FiniteCertificateExecutionControls
+module
+
+public import Mettapedia.Logic.ProofSearch.FirstCertificateExecution
+public import Mettapedia.Logic.ProofSearch.FiniteCertificateExecutionControls
 
 /-!
 # First-certificate execution controls
@@ -9,6 +11,9 @@ positive claims with a one-headed word and consumes each entire candidate.
 Separate selector controls exercise accepted empty certificates and repeated
 accepted fields, including retention of the first field's exact word.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FramedConfiguration
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CoexistenceSystems
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FramedConfiguration
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CoexistenceSystems
 
 /-!
 # Conservative native snapshots and the coexistence-family interpretation
@@ -12,6 +14,8 @@ The interpretation is a view; complete native control data remains in the family
 
 Former names (until 2026-11-11): `spatial_append` was `spatial_par`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

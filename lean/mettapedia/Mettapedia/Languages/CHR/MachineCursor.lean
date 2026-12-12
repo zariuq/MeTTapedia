@@ -1,11 +1,15 @@
-import Mettapedia.Languages.CHR.MachineCommit
-import Mettapedia.Util.LinearHash
-import Mettapedia.Languages.CHR.Refinement
+module
+
+public import Mettapedia.Languages.CHR.MachineCommit
+public import Mettapedia.Util.LinearHash
+public import Mettapedia.Languages.CHR.Refinement
 
 /-! Occurrence cursors. The machine visits only the rule occurrences of the
 active constraint's key; the operational scan steps through every rule
 occurrence. `keyAtsFrom` lists the key's occurrences from a cursor on; the
 table holds them from cursor zero. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

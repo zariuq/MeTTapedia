@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActivePrefixResidual
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingActiveOrigins
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActivePrefixResidual
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingActiveOrigins
 
 /-!
 # Exact untouched frames of compiled binary lambda calls
@@ -10,6 +12,9 @@ binary actors satisfy the static residual invariant. Every supplied binary
 firing therefore retains exactly the compiled source's other actors,
 including their multiplicity, modulo its actual private scope telescope.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

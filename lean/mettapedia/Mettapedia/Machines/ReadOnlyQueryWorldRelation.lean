@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ReadOnlyQueryRelation
+module
+
+public import Mettapedia.Machines.ReadOnlyQueryRelation
 
 /-!
 # Adaptive query relations under growing observation worlds
@@ -12,6 +14,8 @@ The optional interpreter compares matched completion evidence. It does not
 assert that warm and cold computations use equal physical work or that a
 cached answer licenses ignoring an observable budget.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

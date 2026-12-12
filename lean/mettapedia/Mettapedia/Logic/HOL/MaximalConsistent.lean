@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.WitnessedExtension
-import Mathlib.Order.Zorn
+module
+
+public import Mettapedia.Logic.HOL.WitnessedExtension
+public import Mathlib.Order.Zorn
 
 /-!
 # Maximal consistent extensions (Lindenbaum)
@@ -9,6 +11,8 @@ with chain unions consistent by finite character).  A maximal consistent theory 
 deductively closed, **complete** (`χ ∈ M ∨ ¬χ ∈ M`), and prime — exactly the
 ingredients the classical canonical `World` needs beyond witnessing.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

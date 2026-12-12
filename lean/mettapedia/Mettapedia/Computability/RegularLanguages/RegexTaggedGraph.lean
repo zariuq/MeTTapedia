@@ -1,5 +1,7 @@
-import Mettapedia.Computability.RegularLanguages.OrderedGraphSearch
-import Mettapedia.Computability.RegularLanguages.RegexMatchObservations
+module
+
+public import Mettapedia.Computability.RegularLanguages.OrderedGraphSearch
+public import Mettapedia.Computability.RegularLanguages.RegexMatchObservations
 
 /-!
 # Tagged regex transitions and first-visit epsilon closure
@@ -15,6 +17,8 @@ nullable/capture semantics. Raw derivations and cycle-suppressed closure are
 different objects. In particular, not every raw capture history survives the
 first-visit policy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -497,13 +501,13 @@ theorem consume_advances (graph : State → Node State Class Assertion Tag)
 
 namespace Controls
 
-private def probe (length : Nat) : Probe Unit Unit length :=
+def probe (length : Nat) : Probe Unit Unit length :=
   ⟨fun _ position => position.val < length, fun _ _ => false⟩
 
-private def initial {n : Nat} (state : Fin n) (length : Nat) : Thread (Fin n) length :=
+def initial {n : Nat} (state : Fin n) (length : Nat) : Thread (Fin n) length :=
   ⟨(state, 0), fun _ => none, []⟩
 
-private def savedAlternative : Fin 5 → Node (Fin 5) Unit Unit Unit :=
+def savedAlternative : Fin 5 → Node (Fin 5) Unit Unit Unit :=
   fun state => match state.val with
     | 0 => .choice 1 3
     | 1 => .save 0 2
@@ -518,7 +522,7 @@ theorem failed_branch_rollback :
     (result.map (fun threads => threads.map (fun thread => thread.registers 1))) = some [some 0] := by
   decide
 
-private def collision : Fin 4 → Node (Fin 4) Unit Unit Unit :=
+def collision : Fin 4 → Node (Fin 4) Unit Unit Unit :=
   fun state => match state.val with
     | 0 => .choice 1 2
     | 1 => .save 0 3
@@ -532,7 +536,7 @@ theorem first_visit_retains_preferred_captures :
     (result.map (fun threads => threads.map (fun thread => thread.registers 1))) = some [none] := by
   decide
 
-private def nullable : Fin 3 → Node (Fin 3) Unit Unit Unit :=
+def nullable : Fin 3 → Node (Fin 3) Unit Unit Unit :=
   fun state => match state.val with
     | 0 => .choice 1 2
     | 1 => .save 0 0

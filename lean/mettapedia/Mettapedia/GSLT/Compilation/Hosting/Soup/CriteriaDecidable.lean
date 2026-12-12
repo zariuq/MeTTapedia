@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.PrefixCCS
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.PrefixCCS
 
 /-!
 # The criteria of the class, decided
@@ -14,6 +16,9 @@ The two criteria on the reactions of a presentation with a syntactic similarity
   `Ccs.tau_criteria`). Negative example: the reaction that takes the unit is not headed, by evaluation
   (`Ccs.idle_not_headed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

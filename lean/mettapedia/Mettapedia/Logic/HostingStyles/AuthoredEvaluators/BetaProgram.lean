@@ -1,5 +1,26 @@
-import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.ClimbProgram
-import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.BetaSpec
+module
+
+public import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.ClimbProgram
+public import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.BetaSpec
+public meta import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.BetaSpec
+public meta import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.ClimbProgram
+import all Mettapedia.Logic.HostingStyles.AuthoredEvaluators.ClimbProgram
+import all Mettapedia.Logic.HostingStyles.AuthoredEvaluators.BetaSpec
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+
+@[expose] public section
 
 /-!
 # One step of beta at every position is authored
@@ -28,6 +49,7 @@ a rule at any position; the program for that is not written here.
 -/
 
 set_option autoImplicit false
+set_option maxHeartbeats 600000
 
 namespace Mettapedia.Logic.HostingStyles.AuthoredEvaluators
 
@@ -923,3 +945,5 @@ theorem beta_not_answersByStoredRules :
 #print axioms beta_not_answersByStoredRules
 
 end Mettapedia.Logic.HostingStyles.AuthoredEvaluators
+
+end

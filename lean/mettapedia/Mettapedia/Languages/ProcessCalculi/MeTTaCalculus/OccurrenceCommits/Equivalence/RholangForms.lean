@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.AgentLaws
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Commits
-import Mathlib.Data.Finset.Sum
-import Mathlib.Data.List.Enum
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.AgentLaws
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Commits
+public import Mathlib.Data.Finset.Sum
+public import Mathlib.Data.List.Enum
 
 /-!
 # Settled Rholang receive forms over `transform`
@@ -48,6 +50,8 @@ Rust store finds, before any messages are removed.
 The general tool is a transport of bisimilarity along an injective relabelling between positive rule
 sets that correspond (`Correspond`, `bisimilar_map_iff`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -882,7 +886,7 @@ theorem storedKeys_channel_sublist (retain : Bool) :
       · simpa [storedKeys, stored] using tail.cons_cons bind.1
       · simpa [storedKeys, stored] using tail.cons bind.1
 
-private def eraseStoredAt {Row : Type*} (store : Ch → List Row) (key : Ch × Int) : Ch → List Row :=
+def eraseStoredAt {Row : Type*} (store : Ch → List Row) (key : Ch × Int) : Ch → List Row :=
   if 0 ≤ key.2 then Function.update store key.1 ((store key.1).eraseIdx key.2.toNat) else store
 
 /-- Array deletion at the locked cut, with indices from the packet. The
@@ -1633,7 +1637,7 @@ def duplicate {Identity : Type*} [DecidableEq Identity] (table : JoinIndex Ch Wa
     (identity : Wait → Identity) (keys : List Ch) (request : Wait) : Option Wait :=
   (table.ordinary keys).find? fun old => decide (identity old = identity request)
 
-private def addJoin (index : Ch → List (List Ch)) (keys : List Ch) (channel : Ch) : List (List Ch) :=
+def addJoin (index : Ch → List (List Ch)) (keys : List Ch) (channel : Ch) : List (List Ch) :=
   if channel ∈ keys ∧ keys ∉ index channel then keys :: index channel else index channel
 
 private theorem mem_addJoin {index : Ch → List (List Ch)} {keys ks : List Ch} {channel : Ch} :
@@ -2120,7 +2124,7 @@ def activeConsumeCommit {Wait : Type*} (binds : List (Ch × Pat)) (selected : Li
   let data := lockedDataCommit binds selected
   ⟨data.taken.disjSum ∅, data.kept.disjSum ∅, ∅, []⟩
 
-private def lowerLocked {O Hit Work : Type*} (park : Commit O Val) (found : Option Hit)
+def lowerLocked {O Hit Work : Type*} (park : Commit O Val) (found : Option Hit)
     (launch : Hit → Option (Commit O Val × Work)) : Option (Commit O Val × Option Work) :=
   match found with
   | none => some (park, none)
@@ -2148,7 +2152,7 @@ def lockedProduce {Wait Body Supply : Type*} (randomOf : Val → Supply)
         (peek waiter) (binds waiter) selected).map fun work =>
           (parkedProduceCommit (binds waiter) selected waiter (persistent waiter), work)
 
-private def consumeWithPark {Wait Body Supply Request : Type*} (randomOf : Val → Supply)
+def consumeWithPark {Wait Body Supply Request : Type*} (randomOf : Val → Supply)
     (merge : Supply → Supply → List Supply → Supply) (body : Body) (seed : Supply)
     (request : Request) (persistent peek : Bool) (binds : List (Ch × Pat))
     (cache : Ch → List (Datum Val)) (park : Commit ((Ch × Int) ⊕ Wait) Val) :

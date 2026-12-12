@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardBase
-import Mettapedia.UniversalAI.UniversalPrediction.MarkovExchangeabilityBridge
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardBase
+public import Mettapedia.UniversalAI.UniversalPrediction.MarkovExchangeabilityBridge
 
 /-!
 # Markov de Finetti Anchor Adapter (clean active module)
@@ -8,6 +10,8 @@ import Mettapedia.UniversalAI.UniversalPrediction.MarkovExchangeabilityBridge
 Minimal sound adapter for using an external anchor-invariance/successor-matrix
 theorem as a hypothesis.
 -/
+
+@[expose] public section
 
 noncomputable section
 

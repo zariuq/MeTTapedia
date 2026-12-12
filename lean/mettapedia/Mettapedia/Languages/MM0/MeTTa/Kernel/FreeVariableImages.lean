@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.MeTTa.Kernel.Dependencies
-import Mettapedia.Languages.MM0.Presentation.FreeVariablesData
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.Dependencies
+public import Mettapedia.Languages.MM0.Presentation.FreeVariablesData
 
 /-!
 # Dependency images in the retained MM0 source
@@ -8,6 +10,9 @@ Every clause is projected from the digest-checked source program. The source
 traversal preserves order and repeated dependency positions and refuses any
 image that is not a matching bound variable. It changes no store or cell.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -29,9 +34,9 @@ private def casesOf (body : Atom) : SpaceSemantics.Cases :=
   | .expression [_, _, .expression rows] => (readCases rows).getD []
   | _ => []
 
-private def free_imageEquation : SpaceSemantics.Equation :=
+def free_imageEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 162)[161]'(by decide +kernel)
-private def free_imageEnvironment (target formal arguments position : Atom) : Subst :=
+def free_imageEnvironment (target formal arguments position : Atom) : Subst :=
   [("position", position), ("arguments", arguments), ("formal", formal), ("target", target)]
 private theorem free_image_unique :
     program.equations.filter (fun entry => entry.head == "mm0:free-image") = [free_imageEquation] := by decide +kernel
@@ -214,9 +219,9 @@ private theorem free_image_equal_cases_shape :
       (boolean false, .symbol "None"),
       (.var "mm0Malformed", .symbol "MM0:Malformed")] := by decide +kernel
 
-private def free_imagesEquation : SpaceSemantics.Equation :=
+def free_imagesEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 167)[166]'(by decide +kernel)
-private def free_imagesEnvironment (target formal arguments positions : Atom) : Subst :=
+def free_imagesEnvironment (target formal arguments positions : Atom) : Subst :=
   [("positions", positions), ("arguments", arguments), ("formal", formal), ("target", target)]
 private theorem free_images_unique :
     program.equations.filter (fun entry => entry.head == "mm0:free-images") = [free_imagesEquation] := by decide +kernel

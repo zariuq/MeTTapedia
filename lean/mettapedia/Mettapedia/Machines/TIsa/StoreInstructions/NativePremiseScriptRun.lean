@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseHandoff
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseHandoff
+
+@[expose] public section
 
 /-!
 # From native OPEN to the resolver entry
@@ -161,3 +165,5 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     writes.trans extentFrame, encoded, endpoint⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseScriptRun
+
+end

@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.CartesianModelLexTargetEquivalence
-import Mettapedia.OSLF.Syntax.CartesianModelLexPresheafFullness
-import Mathlib.CategoryTheory.Comma.Basic
-import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelLexTargetEquivalence
+public import Mettapedia.OSLF.Syntax.CartesianModelLexPresheafFullness
+public import Mathlib.CategoryTheory.Comma.Basic
+public import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts
 
 /-!
 # Relative finite-limit interpretation with retained firing events
@@ -17,6 +19,8 @@ result does not require an image or a truth classifier. It also does not
 construct the free cartesian-closed operational theory: function types and
 their laws require a further relative extension.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameSelection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameSelection
 
 /-!
 # Selected occurrences commute with the typed change of frame
@@ -7,6 +9,8 @@ Moving a chosen declaration to its distinguished port preserves its actual
 parameter application. Both sides of the selected equation and all queued
 equations therefore enter the same fresh-helper solver frame.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

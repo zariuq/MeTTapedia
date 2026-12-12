@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRProjectionAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSourcePlan
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseRuleCongruence
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticRuleCongruence
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRProjectionAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSourcePlan
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseRuleCongruence
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticRuleCongruence
 
 /-! Every compiled source clause receives an actual selected rule plan.
 Binding elaboration retains its operational fields, and the actual rule
 obligation list is empty. Global snapshot checks remain separate. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -38,13 +43,19 @@ theorem clause_ready (program : Program) (seeds : List GroundFact) (prepared : E
   have bindingCheck := BindingAdmission.compile_binding prepared.compiled prepared.vocabulary ordinal clause rule compiled
   have canonical := CanonicalAdmission.rule_canonical prepared.vocabulary ordinal clause rule compiled
   have spine := CanonicalAdmission.binding_canonical rule
+  have telescope : scopedPremisesChecked prepared.compiled rule ⟨inferredSpec rule,.inferredRootInputs⟩ = true := by
+    apply scopedPremisesChecked_of_noScopedStep
+    apply List.flatMap_eq_nil_iff.mpr
+    intro premise member
+    obtain ⟨_, _, rfl⟩ := ProjectionAdmission.rule_queries prepared.vocabulary ordinal clause rule compiled premise member
+    rfl
   constructor
   · simp only [rulePlan?,show (Executable.snapshot prepared known).language = prepared.compiled from rfl,
-      bindingCheck,Option.bind_eq_bind,Option.bind_some,canonical,spine,Bool.and_true]
-    exact if_pos bodyCheck
+      bindingCheck,Option.bind_eq_bind,Option.bind_some,canonical,spine,telescope,Bool.and_true]
+    exact ite_eq_left bodyCheck
   · simp only [ruleObligations,show (Executable.snapshot prepared known).language = prepared.compiled from rfl,
-      bindingCheck,canonical,spine,Bool.and_self,if_true]
-    exact if_pos bodyCheck
+      bindingCheck,canonical,spine,telescope,Bool.and_self,ite_true]
+    exact ite_eq_left bodyCheck
 
 theorem rule_obligations_empty (program : Program) (seeds : List GroundFact) (prepared : Executable.Prepared)
     (accepted : Executable.prepare program seeds = .ok prepared) (known : List Pattern) :

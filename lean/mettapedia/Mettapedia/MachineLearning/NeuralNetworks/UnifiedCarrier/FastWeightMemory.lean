@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.Core
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.Core
 
 /-!
 # Linear attention as a fast-weight memory
@@ -22,6 +24,9 @@ Normalization and learned key/value generation are separate from this memory
 algebra.  No capacity or empirical retrieval claim is inferred merely from
 the finite identities below.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

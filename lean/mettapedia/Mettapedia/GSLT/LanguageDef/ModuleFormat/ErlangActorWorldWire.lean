@@ -1,9 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangActorProcessWire
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangActorNetworkWire
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangActorProcessWire
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangActorNetworkWire
 
 /-! Actor-world records retain process order, in-flight message occurrences,
 the fresh counter and administrative history. The program remains the
 separate compilation parameter represented by each process machine plan. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

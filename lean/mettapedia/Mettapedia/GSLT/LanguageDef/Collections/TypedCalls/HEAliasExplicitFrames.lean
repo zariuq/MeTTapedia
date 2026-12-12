@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshRangeAlias
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshRangeAlias
 
 /-!
 # Alias-explicit representatives at logical equation publication
@@ -6,10 +8,13 @@ import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshRangeAlias
 Bare variable assignments are exposed as equality constraints by the existing
 `aliasConstraints` operation. Its complete theory and support agreement earns
 `Frame.represent`, which keeps the exact annotated environment and every read.
-Equation frontiers already publish a logical conjunction rather than a chosen
-raw merge layout, so this representation is constructed at that source
+Equation frontiers publish HE's merge, whose records already hold no bare
+variable as a value, so this representation is constructed at that source
 boundary without changing expected-type syntax or equation occurrences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -45,6 +50,11 @@ theorem logical_output {left right output : Bindings} (merged : LogicalMergeRel 
   exact ⟨(agreement output).symm.trans merged.1,
     model, (agreement output).solutions model |>.mp satisfied⟩
 
+/-- The alias-explicit form of HE's merge output is again an output of HE's merge. -/
+theorem he_output {left right output : Bindings} (merged : HEMergeRel left right output) :
+    HEMergeRel left right (aliasConstraints output) :=
+  ⟨logical_output merged.logical, HEMergeRel.alias_nonVariable output⟩
+
 def explicitWork (work : EquationWork) : EquationWork :=
   { work with bindings := aliasConstraints work.bindings }
 
@@ -56,7 +66,7 @@ theorem row_explicit {live : List Atom} {query : Atom} {incoming : Bindings}
   | irrelevant row absent => exact .irrelevant position row absent
   | miss left right pattern body fresh refused => exact .miss position left right pattern body fresh refused
   | hit left right pattern body matched output fresh matching merged =>
-      exact .hit position left right pattern body matched (aliasConstraints output) fresh matching (logical_output merged)
+      exact .hit position left right pattern body matched (aliasConstraints output) fresh matching (he_output merged)
 
 theorem frontier_explicit {space : Space} {live : List Atom} {query : Atom} {incoming : Bindings}
     {works : List EquationWork} (frontier : EquationFrontierRel space live query incoming works) :

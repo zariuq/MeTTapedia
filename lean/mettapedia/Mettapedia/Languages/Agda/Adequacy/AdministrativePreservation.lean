@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Agda.Adequacy.AdministrativeBeta
-import Mettapedia.Languages.Agda.Structural.AdministrativeCompatibleResults
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.AdministrativeBeta
+public import Mettapedia.Languages.Agda.Structural.AdministrativeCompatibleResults
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

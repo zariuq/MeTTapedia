@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.Space
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge
-import Mathlib.Data.Multiset.Filter
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Space
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge
+public import Mathlib.Data.Multiset.Filter
 
 /-!
 # HE type occurrences and explicit enumeration profiles
@@ -19,6 +21,9 @@ casts and function selection use an explicit enumeration policy; changing that
 policy can change a selected binding. `StorageTypesRel` is the separately
 named list-storage profile used by the existing executable correspondences.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Type
 
@@ -629,8 +634,8 @@ theorem TypeCastBatchRel.complete_space_perm
 
 namespace EnumerationControls
 
-private def subject : Atom := .symbol "value"
-private def declarations : Space := ⟨[
+def subject : Atom := .symbol "value"
+def declarations : Space := ⟨[
   .expression [.symbol ":", subject, .symbol "A"],
   .expression [.symbol ":", subject, .symbol "A"],
   .expression [.symbol ":", subject, .symbol "B"]]⟩
@@ -639,7 +644,7 @@ private theorem storage_query :
     TypeEnumeration.storage.query declarations subject [.symbol "A", .symbol "A", .symbol "B"] :=
   .symbolKnown (.hit (.hit (.hit .nil))) (by decide)
 
-private def backwards : TypeEnumeration :=
+def backwards : TypeEnumeration :=
   TypeEnumeration.storage.reorder List.reverse List.reverse_perm
 
 /-- A complete alternate traversal keeps both copies of the A declaration. -/
@@ -1019,7 +1024,7 @@ example : TypeCastRel declaredIntSpace (.symbol "x") (.symbol "Bool")
     subst candidateType
     exact boolIntTypeMismatch candidate
 
-private def binaryNumberType : Atom :=
+def binaryNumberType : Atom :=
   .expression [
     .symbol "->", .symbol "Number", .symbol "Number", .symbol "Number"]
 

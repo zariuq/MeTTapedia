@@ -1,9 +1,11 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionWeakInterpretation
-import Mettapedia.CategoryTheory.PredicateDoctrineClosed
-import Mathlib.CategoryTheory.Limits.Yoneda
-import Mathlib.CategoryTheory.Limits.Lattice
-import Mathlib.CategoryTheory.Limits.Types.Limits
-import Mathlib.CategoryTheory.Monoidal.Closed.Types
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionWeakInterpretation
+public import Mettapedia.CategoryTheory.PredicateDoctrineClosed
+public import Mathlib.CategoryTheory.Limits.Yoneda
+public import Mathlib.CategoryTheory.Limits.Lattice
+public import Mathlib.CategoryTheory.Limits.Types.Limits
+public import Mathlib.CategoryTheory.Monoidal.Closed.Types
 
 /-!
 # Weak base augmentation retains independent native data
@@ -17,6 +19,9 @@ Independent Boolean data and negation are then supplied over that base. The
 augmented presentation retains both complete data values and the original
 diagram, while its weak base map and guarded false scope remain distinct.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -33,7 +38,7 @@ open GeneratedCategory Interpretation
 
 abbrev truthFunctor : Bool ⥤ Type := coyoneda.obj (Opposite.op true) ⋙ uliftFunctor.{0, 0}
 
-private instance raised_lex : PreservesFiniteLimits uliftFunctor.{0, 0} :=
+instance raised_lex : PreservesFiniteLimits uliftFunctor.{0, 0} :=
   preservesFiniteLimits_of_natIso uliftFunctorTrivial.symm
 
 instance truth_lex : PreservesFiniteLimits truthFunctor := inferInstance
@@ -112,8 +117,8 @@ theorem realized : Realization signature meanings where
   target _ := rfl
   equation origin := origin.elim
 
-private instance meanings_lex : PreservesFiniteLimits meanings.base := truth_lex
-private instance meanings_closed : MonoidalClosedFunctor meanings.base := truth_closed
+instance meanings_lex : PreservesFiniteLimits meanings.base := truth_lex
+instance meanings_closed : MonoidalClosedFunctor meanings.base := truth_closed
 
 abbrev augmented := BaseExtension.extend signature
 abbrev extended := BaseExtension.WeakExtension.assignment meanings

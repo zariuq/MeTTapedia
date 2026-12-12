@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.RuleLocality
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Composition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.RuleLocality
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Composition
 
 /-!
 # The positive single-firing profile for dynamically held rules
@@ -15,6 +17,9 @@ identities it uses, removes or makes. The opening must still be fresh in
 the full state. The small view is used for checking admission, not for
 computing the result in place of the full store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

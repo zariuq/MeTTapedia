@@ -1,7 +1,26 @@
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.MatchingLimits
-import Mettapedia.GSLT.Dedukti.LanguageDefExamples
-import Mettapedia.GSLT.LanguageDef.CostInteraction
+module
 
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.MatchingLimits
+import all Mettapedia.Logic.HostingStyles.PrimeCandidate.MatchingLimits
+public import Mettapedia.GSLT.Dedukti.LanguageDefExamples
+import all Mettapedia.GSLT.Dedukti.LanguageDefExamples
+public import Mettapedia.GSLT.LanguageDef.CostInteraction
+import all Mettapedia.GSLT.LanguageDef.CostInteraction
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Init.Data.ByteArray.Basic
 /-!
 # The probe together with a theory of the λΠ-calculus modulo
 
@@ -52,6 +71,9 @@ redex with the calculus (`withLambdaPi_carries`).
   branches without bound along one reduction, at the empty scope
   (`encodedRewriting_unboundedBranching`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ContextualLinearSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualLinearSubstitution
 
 /-!
 # Located rule occurrences over contexts
@@ -11,6 +13,8 @@ unpositioned contextual-step relation as its endpoint image.
 
 Equation-class closure and conditional premise evidence are separate layers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -146,7 +150,7 @@ namespace RhoExample
 
 open Mettapedia.OSLF.Binding.RhoSchema
 
-private abbrev nameContext : Ctx sig := [Srt.nm]
+abbrev nameContext : Ctx sig := [Srt.nm]
 
 /-- The continuation ignores the received name and instead drops the
 caller's ambient name. -/

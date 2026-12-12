@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceJoinRuntimeBridge
-import Mathlib.Data.List.Sort
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceJoinRuntimeBridge
+public import Mathlib.Data.List.Sort
 
 /-!
 # Canonical occurrence-lock order for atomic resource joins
@@ -10,6 +12,9 @@ finite duplicate-free resource family.  Sorting that family by source index
 gives a canonical acquisition order without changing which occurrences the
 event consumes.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

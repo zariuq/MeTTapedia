@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingSchemaCaptures
-import Mettapedia.OSLF.NativeTypes.Modal.NativeFocusSubstitution
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingAlphaReadout
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingSchemaCaptures
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeFocusSubstitution
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingAlphaReadout
 
 /-!
 # Actual authored schema focus with complete operational evidence
@@ -10,6 +12,9 @@ authored declaration. The original selected receipt supplies its matching,
 premise history and specified target. Ambient substitution preserves that
 link, the exact local binder prefix and every retained receipt origin.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

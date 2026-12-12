@@ -1,6 +1,36 @@
-import Mettapedia.Languages.MeTTa.HE.TypeRuleViews
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenApplication
-import Mettapedia.OSLF.Syntax.BindingWireBinary
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypeRuleViews
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenApplication
+public import Mettapedia.OSLF.Syntax.BindingWireBinary
+
+public meta import Mettapedia.Languages.MeTTa.HE.TypeRuleViews
+import all Mettapedia.Languages.MeTTa.HE.TypeRuleViews
+public meta import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenApplication
+import all Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenApplication
+public meta import Mettapedia.OSLF.Syntax.BindingWireBinary
+import all Mettapedia.OSLF.Syntax.BindingWireBinary
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # HE source rule instances in the existing open proof checker
@@ -31,13 +61,14 @@ variable {space : Space} {lookup : TypeLookupRel} {matching : Matching}
 abbrev Instance (space : Space) (lookup : TypeLookupRel) (matching : Matching) :=
   Σ premises : List Judgment, Σ goal : Judgment, Rule space lookup matching premises goal
 
-def dictionary (inventory : List (Instance space lookup matching)) : List Judgment :=
+@[expose] def dictionary (inventory : List (Instance space lookup matching)) : List Judgment :=
   inventory.flatMap fun entry => entry.1 ++ [entry.2.1]
 
-private def ordinal (value : Nat) : String :=
+protected def ordinal (value : Nat) : String :=
   Mettapedia.OSLF.Binding.WireCodec.Binary.Text.render
     (Mettapedia.OSLF.Binding.WireCodec.Binary.encodeWith
       Mettapedia.OSLF.Binding.WireCodec.Codec.nat value)
+open Mettapedia.Languages.MeTTa.HE.TypeRulePrograms (ordinal)
 
 private theorem ordinal_injective : Function.Injective ordinal := by
   intro left right same
@@ -49,10 +80,10 @@ private theorem ordinal_injective : Function.Injective ordinal := by
     Mettapedia.OSLF.Binding.WireCodec.Binary.decodeWith_encodeWith,
     Bind.bind, Option.bind, Option.some.injEq] using decoded
 
-def judgmentName (judgments : List Judgment) (goal : Judgment) : String :=
+@[expose] def judgmentName (judgments : List Judgment) (goal : Judgment) : String :=
   "HE-reference-judgment/" ++ ordinal (judgments.idxOf goal)
 
-def encode (judgments : List Judgment) (goal : Judgment) : Pattern :=
+@[expose] def encode (judgments : List Judgment) (goal : Judgment) : Pattern :=
   .apply (judgmentName judgments goal) []
 
 theorem encode_injective_on {judgments : List Judgment} {left right : Judgment}
@@ -68,18 +99,18 @@ never used as a catch-all judgment. -/
 def request? (judgments : List Judgment) (goal : Judgment) : Option Pattern :=
   if goal ∈ judgments then some (encode judgments goal) else none
 
-def ruleId (position : Nat) : RuleId := ⟨"HE-reference-rule/" ++ ordinal position⟩
+@[expose] def ruleId (position : Nat) : RuleId := ⟨"HE-reference-rule/" ++ ordinal position⟩
 
 theorem ruleId_injective : Function.Injective ruleId := by
   intro left right same
   exact ordinal_injective ((String.append_right_inj "HE-reference-rule/").mp
     (congrArg RuleId.value same))
 
-def schema (judgments : List Judgment) (position : Nat)
+@[expose] def schema (judgments : List Judgment) (position : Nat)
     (entry : Instance space lookup matching) : RuleSchema :=
   ⟨ruleId position, [], entry.1.map (encode judgments), encode judgments entry.2.1, []⟩
 
-def compile (inventory : List (Instance space lookup matching)) : CalculusLanguageDef :=
+@[expose] def compile (inventory : List (Instance space lookup matching)) : CalculusLanguageDef :=
   let judgments := dictionary inventory
   CalculusLanguageDef.extend (LanguageDef.empty "HE-reference-instances")
     { judgments := (judgments.map (judgmentName judgments)).eraseDups.map fun name => ⟨name, 0⟩
@@ -174,3 +205,5 @@ theorem accepted_source {inventory : List (Instance space lookup matching)}
 #print axioms accepted_source
 
 end Mettapedia.Languages.MeTTa.HE.TypeRulePrograms
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.CarveOuts.Sheaves.Sections
+module
+
+public import Mettapedia.SetTheory.CarveOuts.Sheaves.Sections
 
 /-!
 # Power classes of sheaves on a space: axiom (P1)
@@ -29,6 +31,8 @@ impredicative: this is the full power class, and no predicative variant (fullnes
 Smallness is asked of each member family and is preserved by gluing because the open sets form a
 small type; it is what makes membership a small map.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

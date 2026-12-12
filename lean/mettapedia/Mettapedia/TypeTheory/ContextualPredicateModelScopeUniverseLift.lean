@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualPredicateModelUniverseLift
-import Mettapedia.TypeTheory.ContextualPredicateModelScopes
-import Mettapedia.TypeTheory.ContextualTelescopeUniverseLift
+module
+
+public import Mettapedia.TypeTheory.ContextualPredicateModelUniverseLift
+public import Mettapedia.TypeTheory.ContextualPredicateModelScopes
+public import Mettapedia.TypeTheory.ContextualTelescopeUniverseLift
 
 /-!
 # Mixed dependent scopes through complete predicate-model lifts
@@ -10,6 +12,9 @@ Lookup and every supplied component preserve the actual type and section.
 Guarded assembly agrees with the original checker, including failure; no
 assumption proof is erased into a fabricated data argument.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

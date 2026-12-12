@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.FirstOrderForwarding
-import Mettapedia.GSLT.Contracts.PaperRhoOuterBag
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.FirstOrderForwarding
+public import Mettapedia.GSLT.Contracts.PaperRhoOuterBag
 
 /-!
 # Direct forwarding and the rho calculus
@@ -11,6 +13,9 @@ communication back to the actual first-order match. It does not treat
 general quoted processes as literal channels or general input bodies
 as first-order forwarding templates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -124,9 +129,9 @@ theorem literal_channels_differ :
   have agrees := (name_test_exact false true).mpr (isolated_pair_needs_agreeing_names fired)
   exact (by decide : channel false ≠ channel true) agrees
 
-private def old : Atom := .symbol "frost"
-private def present : Atom := channel false
-private def equality : Atom := (Atoms.Content.equation .rightward old present []).syntax
+def old : Atom := .symbol "frost"
+def present : Atom := channel false
+def equality : Atom := (Atoms.Content.equation .rightward old present []).syntax
 
 /-- A written ground alias can let the saturated rule enter by a common
 spelling. The raw nonlinear matcher still refuses the two unequal

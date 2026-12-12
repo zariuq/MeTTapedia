@@ -1,4 +1,7 @@
-import Mettapedia.InformationTheory.SymmetryKeys.TreeCanon
+module
+
+public import Mettapedia.InformationTheory.SymmetryKeys.TreeCanon
+import all Mathlib.Data.List.Sort
 
 /-!
 # Refinement keys for any term are sound
@@ -26,6 +29,9 @@ keys differ.
 Completeness fails: equal keys do not put two terms in one orbit (for graphs, `Refinement`), so a
 collision of refinement keys must be confirmed by an exact test.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.InformationTheory.SymmetryKeys
 

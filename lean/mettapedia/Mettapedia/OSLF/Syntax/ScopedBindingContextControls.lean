@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingContextComparison
-import Mettapedia.OSLF.Syntax.ScopedBindingSubstitutionCoherence
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingContextComparison
+public import Mettapedia.OSLF.Syntax.ScopedBindingSubstitutionCoherence
 
 /-!
 # Positional, capture and relative-pushout binding controls
@@ -9,6 +11,8 @@ binding substitution retains two fresh variables and moves the enclosing
 variable to its independently specified destination. Separate hole positions
 can have the same ground filling, while remaining distinct context arrows.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

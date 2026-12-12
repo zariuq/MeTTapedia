@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.BindingWireBinary
-import Mettapedia.Languages.OpenTheory.StorageSize
-import Mettapedia.Languages.OpenTheory.Definitions
-import Mettapedia.Computability.WordTemplateMachine
+module
+
+public import Mettapedia.OSLF.Syntax.BindingWireBinary
+public import Mettapedia.Languages.OpenTheory.StorageSize
+public import Mettapedia.Languages.OpenTheory.Definitions
+public import Mettapedia.Computability.WordTemplateMachine
 
 /-!
 # Executable storage of shared simple-type syntax
@@ -11,6 +13,9 @@ symbol provenance. Checked terms are decoded through their original type
 checks, and theorem dependencies retain their Booleanity validation. Finite
 sets have a deterministic structural ordering.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

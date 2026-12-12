@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Correctness
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagMemberSearch
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Correctness
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagMemberSearch
 
 /-! # Direct member selection versus administrative heating
 Input is one represented soup at the context of interest. Enumeration of
 distinct member occurrences is computed independently of the compiler.
 Comparison here is for reachable member-class multisets, not ordered target
 traces, the number of administrative paths, or cost equality. -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.Hosting.Soup.DirectMemberSelection
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs
 open Mettapedia.OSLF.Binding.ContextualFamily hiding observe

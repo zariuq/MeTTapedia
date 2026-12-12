@@ -1,4 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipDerivations
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipDerivations
+
+@[expose] public section
 
 /-!
 # Working with descriptions said forward and existentially

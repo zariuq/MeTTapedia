@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierSemantics
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierSemantics
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 /-!
 # Third-Order Quantifier Semantics (PLN Chapter-11 style)
@@ -17,6 +19,8 @@ It then provides:
 2. a confidence-degradation theorem:
    universal confidence is bounded by finite-observation confidence.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
 

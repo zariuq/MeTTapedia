@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Lean.ParserDescription
-import Mettapedia.GSLT.Parsing.PresentationExprSemantics
+module
+
+public import Mettapedia.Languages.Lean.ParserDescription
+public import Mettapedia.GSLT.Parsing.PresentationExprSemantics
 
 /-!
 # Declarative parser bodies lowered to the existing syntax presentation language
@@ -13,6 +15,9 @@ compiled presentation expressions. Both use the actual presentation for
 reference resolution; no parser implementation is supplied as a correctness
 assumption. Lexical competition and category selection are later boundaries.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

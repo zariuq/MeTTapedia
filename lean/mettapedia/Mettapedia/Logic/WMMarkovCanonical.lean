@@ -1,5 +1,7 @@
-import Mettapedia.Logic.WMMarkov
-import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
+module
+
+public import Mettapedia.Logic.WMMarkov
+public import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
 
 /-!
 # Canonical Markov WM Endpoints
@@ -14,6 +16,8 @@ This file intentionally stays narrow:
 * key theorem family: WM extraction and posterior means match the
   Markov-Dirichlet summary semantics.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.WMMarkovCanonical
 

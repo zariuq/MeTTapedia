@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedIndex
-import Mettapedia.Machines.TIsa.Derivation.SymbolicIndexedPorts
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedIndex
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicIndexedPorts
 
 /-!
 # Packed postings for symbolic premises
@@ -10,6 +12,9 @@ occurrence array. An unknown remains a candidate when
 the symbolic index cannot exclude it. The stored values
 are never deduplicated to build this index.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1800000
@@ -107,7 +112,7 @@ theorem candidates (encode : Head σ → K) (width : ℕ) (codes : Codes (Term �
 
 namespace Examples
 
-private abbrev signature : LPSignature where
+abbrev signature : LPSignature where
   vars := ℕ
   constants := Bool
   relationSymbols := Empty
@@ -115,12 +120,12 @@ private abbrev signature : LPSignature where
   functionSymbols := Empty
   functionArity := fun _ => 0
 
-private def headKey : Head signature → ℕ
+def headKey : Head signature → ℕ
   | .inl false => 0
   | .inl true => 1
   | .inr symbol => nomatch symbol
 
-private def sample : Store (Term signature) :=
+def sample : Store (Term signature) :=
   ⟨[(7, .const true), (9, .const true), (10, .var 0), (11, .const false)], 12⟩
 
 private theorem sample_coordinates : coordinates headKey 0 sample [.const true] = [[2, 0, 1]] := by

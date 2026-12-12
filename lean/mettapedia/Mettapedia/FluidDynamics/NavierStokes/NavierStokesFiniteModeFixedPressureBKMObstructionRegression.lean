@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeFixedPressureBKMObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeFixedPressureBKMObstruction
 
 /-!
 # Finite-Mode Fixed-Pressure BKM Obstruction Regression
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeFixedPressure
 Focused regression checks for the constant-one two-mode fixed-pressure BKM
 obstructions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

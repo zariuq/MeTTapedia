@@ -1,6 +1,8 @@
-import Mettapedia.PLN.RuleFamilies.MeasureTheoretic.BetaMeasure
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
-import Mathlib.Probability.Kernel.Basic
+module
+
+public import Mettapedia.PLN.RuleFamilies.MeasureTheoretic.BetaMeasure
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
+public import Mathlib.Probability.Kernel.Basic
 
 /-!
 # BinaryEvidence Semantics: Probability Kernel Interpretation
@@ -35,6 +37,8 @@ This connects to the quantale semantics in `PLNQuantaleSemantics/`.
 - Goertzel et al., "Probabilistic Logic Networks" (2009)
 - Mathlib.Probability.Kernel for kernel infrastructure
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.MeasureTheoretic
 

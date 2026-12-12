@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Compilation.EvaluationStoredQuerySource
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStoredQuerySource
 
 /-! # Exact order of the physical receipt stream -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStoredQuery
 open Mettapedia.OSLF.MeTTaIL

@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofExecution
-import Mettapedia.Languages.Metamath.SourceGSLTCompressedTheorem
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofExecution
+public import Mettapedia.Languages.Metamath.SourceGSLTCompressedTheorem
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-!
 # Authored-source agreement for compact MM2 compressed indices
@@ -8,6 +13,9 @@ This module is a comparison boundary.  The target remains independently
 executable and does not import the source semantics; the theorems here relate
 its compact index denotation to the authored Metamath decoder.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

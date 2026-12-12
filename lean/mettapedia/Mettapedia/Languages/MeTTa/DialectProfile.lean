@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.CoreProfile
+module
+
+public import Mettapedia.Languages.MeTTa.CoreProfile
 
 /-!
 # MeTTa Dialect Profiles
@@ -18,6 +20,9 @@ This file adds a small, auditable layer above `MeTTaCoreProfile`:
 The point is not to erase differences among dialects.  It is to make those
 differences explicit while keeping the exact/core profile object unchanged.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.DialectProfile
 

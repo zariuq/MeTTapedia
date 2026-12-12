@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.FirstHalf
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.FirstHalf
 
 /-!
 # The closed-row domain of the existing rho transform program
@@ -15,6 +17,9 @@ representation. Maximality is relative to this representation discipline and
 the fixed four-rule program; it is not maximality among all transform variants
 or all possible notions of behavioural equivalence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

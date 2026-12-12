@@ -1,8 +1,12 @@
-import Mettapedia.Logic.LP.ClauseSubsumptionEnumeration
-import Lean.Data.Json
+module
+
+public import Mettapedia.Logic.LP.ClauseSubsumptionEnumeration
+public import Lean.Data.Json
 
 /-! Executable observations of complete clause witness enumeration. Target
 variables have one scope for the whole clause, including unused literals. -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.ClauseSubsumptionOracle
 

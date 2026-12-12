@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ProofSyntax
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.Logic.HOL.ProofSyntax
+public import Mettapedia.Logic.HOL.Soundness
 
 /-!
 # Computing HOL expressions with retained invariant proofs
@@ -10,6 +12,9 @@ implication elimination. It does not search for proofs or assume closure of
 an arbitrary operation. Assumptions and the surrounding object context remain
 explicit. The dependent host can consume the resulting source proof unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -34,7 +39,7 @@ structure Operation (predicate : Term Const Γ (σ ⇒ .prop))
   term : Term Const Γ (σ ⇒ σ)
   evidence : ProofSyntax Const assumptions (closureFormula predicate term)
 
-private theorem substitute_weaken (argument : Term Const Γ σ)
+theorem substitute_weaken (argument : Term Const Γ σ)
     {τ : Ty Base} (body : Term Const Γ τ) :
     subst (Subst.single argument) (weaken body) = body :=
   instantiate_weaken argument body

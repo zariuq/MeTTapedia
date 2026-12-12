@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailbox
-import Mettapedia.Languages.Erlang.Network
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailbox
+public import Mettapedia.Languages.Erlang.Network
 
 /-! The point-to-point queue component of the Erlang operational IR. A send
 appends to a selected channel; delivery transfers only its head into the
 receiver's mailbox. Selection between channels belongs to the configuration
 scheduler, governed independently by Erlang.Network. These operations do not
 conflate a local empty channel with global blockedness. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.Deep
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseEventEquality
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.Deep
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseEventEquality
 
 /-!
 # One rule at one focus, by iterative deepening
@@ -17,6 +19,9 @@ derivation (`firing_depth_bound`).
 - `exact_of_complete`: a certified, drained search has published every firing;
 - `eventually_complete`: for admitted environments the search is certified after finitely much work.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

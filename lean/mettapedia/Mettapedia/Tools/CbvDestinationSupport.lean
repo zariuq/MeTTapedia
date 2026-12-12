@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.DestinationVariableSupport
-import Lean.Elab.Tactic.CbvSimproc
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.DestinationVariableSupport
+public meta import Lean.Elab.Tactic.CbvSimproc
+
+public meta section
 
 /-! # Opt-in support reduction before evaluating the first-order codec -/
 

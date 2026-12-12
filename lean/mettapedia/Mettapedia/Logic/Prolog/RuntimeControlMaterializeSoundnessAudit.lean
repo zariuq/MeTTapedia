@@ -1,7 +1,12 @@
-import Mettapedia.Logic.Prolog.RuntimeControlMaterializeSoundness
-import Mettapedia.Logic.Prolog.RuntimeControlBranchInvariant
+module
+
+public import Mettapedia.Logic.Prolog.RuntimeControlMaterializeSoundness
+public import Mettapedia.Logic.Prolog.RuntimeControlBranchInvariant
 
 /-! Trusted-base audit for typed Prolog materialization on the canonical heap. -/
+
+
+@[expose] public section
 
 #print axioms Mettapedia.Logic.Prolog.RuntimeControl.materializeGoalAux_extends
 #print axioms Mettapedia.Logic.Prolog.RuntimeControl.materializeGoal_extends

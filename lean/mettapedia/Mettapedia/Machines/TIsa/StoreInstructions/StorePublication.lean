@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedUpdates
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedIndex
-import Mettapedia.Machines.TIsa.X86PlacedQwordStore
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedUpdates
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedIndex
+public import Mettapedia.Machines.TIsa.X86PlacedQwordStore
 
 /-!
 # Publish a store and its index together
@@ -11,6 +13,9 @@ the position of a survivor. Once both are ready, a single native
 word update selects the new snapshot. The theorem concerns native
 instruction endpoints; it is not a concurrent memory-ordering law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -255,9 +260,9 @@ end SelectedUpdate
 
 namespace Examples
 
-private def wordCodes : Codes Word := ⟨some, some, fun encoded => by cases encoded; rfl⟩
-private def baseStore : Store Word := ⟨[(7, 42), (9, 42), (12, 13)], 13⟩
-private def category (value : Word) : Fin 2 := if value = 42 then 1 else 0
+def wordCodes : Codes Word := ⟨some, some, fun encoded => by cases encoded; rfl⟩
+def baseStore : Store Word := ⟨[(7, 42), (9, 42), (12, 13)], 13⟩
+def category (value : Word) : Fin 2 := if value = 42 then 1 else 0
 
 theorem prepared_index_follows_the_survivor {old next : Snapshot}
     (packed : encode wordCodes category baseStore = some old)

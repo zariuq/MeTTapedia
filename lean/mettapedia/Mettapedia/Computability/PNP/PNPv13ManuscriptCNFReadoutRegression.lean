@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutCore
-import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutLockedLayer
-import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutDeterministic
-import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutCountermodels
+module
+
+public import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutCore
+public import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutLockedLayer
+public import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutDeterministic
+public import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutCountermodels
 
 /-!
 # Regression checks for manuscript-shaped v13 CNF readout constancy
@@ -11,6 +13,8 @@ readout constancy follows from the witness-level single-message promise, while
 the compiler/extraction/projection interface alone admits a one-variable
 countermodel.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutRegression
 

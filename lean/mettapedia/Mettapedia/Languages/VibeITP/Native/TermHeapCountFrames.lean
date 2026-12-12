@@ -1,5 +1,7 @@
-import Mettapedia.Languages.VibeITP.Native.HeapCountReads
-import Mettapedia.Languages.VibeITP.Native.TermHeap
+module
+
+public import Mettapedia.Languages.VibeITP.Native.HeapCountReads
+public import Mettapedia.Languages.VibeITP.Native.TermHeap
 
 /-!
 # Count changes preserve the independent meaning of stored term graphs
@@ -9,6 +11,8 @@ updates. Both constructors are proved for the actual store operation. The
 interpretation theorem follows the complete finite graph, retaining sharing
 and ordered arrays. It does not justify deallocation or reference ownership.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicRuleOccurrencePresheaf
-import Mettapedia.OSLF.Syntax.CategoricalScopedEventPremise
-import Mettapedia.OSLF.Syntax.CategoricalScopedRuleAction
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicRuleOccurrencePresheaf
+public import Mettapedia.OSLF.Syntax.CategoricalScopedEventPremise
+public import Mettapedia.OSLF.Syntax.CategoricalScopedRuleAction
 
 /-!
 # Actual authored premises as categorical event requests
@@ -12,6 +14,9 @@ is the pullback that keeps an event function exactly when its endpoints
 match the authored request. Model maps preserve the individual event rather
 than only the existence of a reduction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

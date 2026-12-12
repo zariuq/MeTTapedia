@@ -1,8 +1,14 @@
-import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.ContextualStep
-import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.RuntimeCorrectness
-import MettaHyperonFull.Minimal.Stdlib
-import MettaHyperonFull.Operational.Properties
-import MettaHyperonFull.Proofs.Correspondence
+module
+
+public import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.ContextualStep
+public meta import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.ContextualStep
+public import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.RuntimeCorrectness
+public meta import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.RuntimeCorrectness
+public import MettaHyperonFull.Minimal.Stdlib
+public import MettaHyperonFull.Operational.Properties
+public import MettaHyperonFull.Proofs.Correspondence
+public import MettaHyperonFull.Minimal.Interpreter
+public meta import MettaHyperonFull.Minimal.Interpreter
 
 /-!
 # Verified MeTTa, entry 0 — Peano addition over LeaTTa
@@ -28,6 +34,9 @@ by generic interpreter-correctness lemmas, not by per-numeral fuel arithmetic.
 Properties are proven hypothesis-free; the IH is earned by induction, never assumed; and the
 argument avoids `interpretFuel` trace grinding. Each entry stays small and standalone.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.LeaTTa.Corpus.PeanoAdd
 

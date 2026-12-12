@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedImage
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedNormalization
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ScopedErasure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedImage
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedNormalization
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ScopedErasure
 
 /-!
 # Generated reflective substitution on admitted receiver code
@@ -9,6 +11,9 @@ The actual wrapped substitution and binder-eliminating cost substitution
 agree through apparatus erasure on the parser's closed receiver domain.
 Literal target syntax and authority keys are not identified by this observer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

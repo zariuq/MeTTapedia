@@ -1,4 +1,6 @@
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalChainRule
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalChainRule
 
 /-!
 # Effective Kraft–Chaitin allocation
@@ -35,6 +37,8 @@ The allocator is plain structural recursion on lists, hence executable;
 worked examples at the end check the trace by kernel evaluation, including
 failure cases once the Kraft budget is violated.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 

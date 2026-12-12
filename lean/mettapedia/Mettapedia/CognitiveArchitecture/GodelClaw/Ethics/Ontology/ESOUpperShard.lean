@@ -1,5 +1,10 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.HyperseedBridge
-import Mettapedia.CognitiveArchitecture.OpenPsi.FuzzyLogic
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.HyperseedBridge
+public import Mettapedia.CognitiveArchitecture.OpenPsi.FuzzyLogic
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

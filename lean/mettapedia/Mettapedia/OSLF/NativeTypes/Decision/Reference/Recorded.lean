@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Decision.Reference.Receipts
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.Reference.Receipts
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseClosure
-import Mettapedia.Logic.HOL.ConstantSubstitutionSemantics
-import Mettapedia.Logic.HOL.ImpredicativeConnectives
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseClosure
+public import Mettapedia.Logic.HOL.ConstantSubstitutionSemantics
+public import Mettapedia.Logic.HOL.ImpredicativeConnectives
 
 /-!
 # A universe-operation extension of the same set/HOL model
@@ -14,6 +16,8 @@ The construction is relative to cofinally many inaccessible cardinals in the
 fixed set level. This is a sufficient explicit model assumption, not a new
 Lean axiom and not a theorem asserting that such a cofinal family exists.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

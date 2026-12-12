@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedPredicateMaps
-import Mettapedia.CategoryTheory.InternalPredicateQuantifierMaps
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedPredicateMaps
+public import Mettapedia.CategoryTheory.InternalPredicateQuantifierMaps
 
 /-!
 # Complete function operations through an authored signature translation
@@ -9,6 +11,9 @@ canonical exponential comparison and proposition comparison are identities.
 Consequently the whole quantifier image is the actual translated arrow,
 including all function sections.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

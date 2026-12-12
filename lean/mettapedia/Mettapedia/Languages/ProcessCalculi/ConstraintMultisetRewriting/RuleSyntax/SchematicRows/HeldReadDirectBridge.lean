@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadEncoding
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadDirectModels
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadProtocol
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadEncoding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadDirectModels
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadProtocol
 
 /-!
 # Direct and held executions have the same projected read results
@@ -11,6 +13,9 @@ whole original source interface. The resource comparison uses the ordinary/
 held partition, not payload deduplication. This is an isolated fixed-occurrence
 comparison; neither arbitrary interleavings nor raw histories are quotiented.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

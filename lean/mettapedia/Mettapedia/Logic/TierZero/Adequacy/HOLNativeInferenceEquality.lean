@@ -1,7 +1,12 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceMeaning
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceMeaning
 
 /-! Inspect the designated typed equality spine in the native graph and
 transport the actual addresses to the independent HOL equality destructor. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeInference
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight

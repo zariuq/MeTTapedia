@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.Compilation.SharedPortEvaluation
-import Mettapedia.GSLT.Compilation.IndexedQueryWitnesses
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.GSLT.Compilation.SharedPortEvaluation
+public import Mettapedia.GSLT.Compilation.IndexedQueryWitnesses
+public import Batteries.Tactic.OpenPrivate
+import all Mettapedia.GSLT.Control.QueryOccurrences
 
 /-! # Fact identities in a shared node's answer table
 
@@ -8,6 +11,9 @@ An observer may ask which stored fact occurrences supplied an answer.
 Absolute fact ordinals are kept with the rule witness. Reordering an
 unrelated table is allowed when all consulted numbered relation rows
 remain equal. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.PositionedEvaluation
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)

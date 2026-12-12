@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayContext
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplaySubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayContext
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplaySubstitution
 
 /-!
 # Introduction into the types extracted from replay
@@ -10,6 +12,8 @@ instantiated codomain certificate. Reflexivity uses the formation extracted
 from its argument. These are constructor-level membership laws; semantic
 typing of immediate premises is explicit, not assumed for all derivations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

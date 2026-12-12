@@ -1,9 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionSuperpose
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceAdequacy
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionSuperpose
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceAdequacy
 
 /-! Authored recursive range in the collection source/snapshot world.
 The existing induction is instantiated with actual extended-space frontiers,
 the current inferred reader, and local primitive source derivations. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

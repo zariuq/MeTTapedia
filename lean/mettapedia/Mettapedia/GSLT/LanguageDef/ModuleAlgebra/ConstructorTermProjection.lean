@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.CanonicalGrammar
-import Mettapedia.GSLT.LanguageDef.WellSorted
+module
+
+public import Mettapedia.GSLT.Parsing.CanonicalGrammar
+public import Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-!
 # Constructor-tree projection through the authoritative LanguageDef
@@ -15,6 +17,8 @@ This boundary covers first-order constructor trees. Token interpretation,
 binders, source spans, native iteration and the preceding byte parser are
 separate implementation and correspondence obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

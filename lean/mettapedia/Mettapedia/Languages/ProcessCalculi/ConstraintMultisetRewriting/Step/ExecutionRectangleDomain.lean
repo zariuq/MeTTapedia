@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ExecutionRectangle
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ExecutionRectangle
 
 /-!
 # The exact admission domain of a proposed execution rectangle
@@ -7,6 +9,8 @@ Every complete shuffle is admitted exactly when every edge of the finite
 rectangle is admitted. Preparations, component framing and residual coherence
 belong to the supplied diagram; they are not inferred from equal endpoints.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

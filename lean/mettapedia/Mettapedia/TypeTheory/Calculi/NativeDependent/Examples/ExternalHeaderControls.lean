@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalJudgmentControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalJudgmentControls
 
 /-!
 # Actual ordered formation certificates for dependent primitive headers
@@ -7,6 +9,8 @@ The supplied function-valued parameter telescope and complete-pair motive
 headers are formed by the generated rules. Bounds cover every node of their
 actual formation trees, including the argument-substitution witnesses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

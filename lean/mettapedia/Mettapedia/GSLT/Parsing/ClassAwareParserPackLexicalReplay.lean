@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.Parsing.ClassAwareParserPackCertificate
-import Mettapedia.GSLT.Parsing.ClassAwareNativeForestTerminalValidation
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareParserPackCertificate
+public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestTerminalValidation
 
 /-! Executable replay for the lexical part of existing ParserPack
 certificates. Checks consume the declared physical production, matcher,
 immutable input occurrence and exact span. Success constructs the existing
 replay evidence; it introduces no new certificate format. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

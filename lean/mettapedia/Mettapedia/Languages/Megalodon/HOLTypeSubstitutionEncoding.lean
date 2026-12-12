@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.HOLTermFormation
-import Mettapedia.Logic.HOL.Syntax.TypeSubstitution
+module
+
+public import Mettapedia.Languages.Megalodon.HOLTermFormation
+public import Mettapedia.Logic.HOL.Syntax.TypeSubstitution
 
 /-!
 # HOL encoding commutes with simple-type interpretation
@@ -9,6 +11,8 @@ agrees with performing those operations in the opposite order. A type
 interpretation whose image has formed native annotations therefore provides
 formed arguments for every encoded source term.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,8 +1,13 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.CheckedFormation
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Consumers
-import Mettapedia.OSLF.NativeTypes.Generation.CertifiedExecution
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.CheckedFormation
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Consumers
+public import Mettapedia.OSLF.NativeTypes.Generation.CertifiedExecution
 
 /-! # Runtime controls through one indexed-modal installation -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

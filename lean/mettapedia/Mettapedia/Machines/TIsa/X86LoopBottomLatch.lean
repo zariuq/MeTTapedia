@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86LoopLatch
-import Mettapedia.Machines.TIsa.X86BranchGate
+module
+
+public import Mettapedia.Machines.TIsa.X86LoopLatch
+public import Mettapedia.Machines.TIsa.X86BranchGate
 
 /-!
 # Native bottom-tested counter latch as two existing source firings
@@ -19,6 +21,9 @@ decrease. Continuing, final and wrapped-counter runs, an altered condition and
 an altered backedge byte have executable controls. Body, whole-loop iteration,
 fuel, early exits and public ABI remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -323,16 +328,16 @@ theorem realizes {Key : Type} [DecidableEq Key]
 
 namespace Controls
 
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def cells : List (Nat × BitVec 8) :=
+def cells : List (Nat × BitVec 8) :=
   (List.range 13).map fun offset => (4096 + offset, BitVec.ofNat 8 (((code 10 9 (-105#32))[offset]?).getD 0))
 
 private theorem distinct : cells.Pairwise (fun left right => (left.1 == right.1) = false) := by decide
 
-private noncomputable def before (index bound : Word) : State :=
+noncomputable def before (index bound : Word) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl
@@ -425,9 +430,9 @@ theorem last_iteration_exits (other : OtherOpcodeHandlers) (extra : OtherTwoByte
   obtain ⟨after, run, _, indexRead, _, rip⟩ := outcome other extra vector (0xfffffffe#64) (0xffffffff#64)
   exact ⟨after, run, indexRead, rip⟩
 
-private def loop : Control.Loop Nat := ⟨0, 3999, 4100, 4096, 4004, 4109, 0, 1, 4294967295⟩
-private def keys : Finset (Control.Location Nat) := {.inl 0, .inr 0, .inr 1}
-private def values (index bound : Word) : Control.Location Nat → Word
+def loop : Control.Loop Nat := ⟨0, 3999, 4100, 4096, 4004, 4109, 0, 1, 4294967295⟩
+def keys : Finset (Control.Location Nat) := {.inl 0, .inr 0, .inr 1}
+def values (index bound : Word) : Control.Location Nat → Word
   | .inl _ => 4096
   | .inr 0 => index
   | .inr _ => bound
@@ -463,7 +468,7 @@ theorem wrapped_counter_reenters (other : OtherOpcodeHandlers) (extra : OtherTwo
   obtain ⟨after, run, _, indexRead, _, rip⟩ := outcome other extra vector (BitVec.allOnes 64) 5
   exact ⟨⟨after, run, by simpa using indexRead, by simpa using rip⟩, by decide⟩
 
-private noncomputable def changedCondition : State :=
+noncomputable def changedCondition : State :=
   { before 0 2 with mem := (before 0 2).mem.insert 4104 (0x83#8) }
 
 theorem changed_condition_rejected : ¬codeLoaded changedCondition 4096 (code 10 9 (-105#32)) := by
@@ -471,7 +476,7 @@ theorem changed_condition_rejected : ¬codeLoaded changedCondition 4096 (code 10
   have wrong := loaded 8 0x82 (by decide)
   simp [changedCondition, address] at wrong
 
-private noncomputable def changedBackedge : State :=
+noncomputable def changedBackedge : State :=
   { before 0 2 with mem := (before 0 2).mem.insert 4105 (0x98#8) }
 
 theorem changed_backedge_rejected : ¬codeLoaded changedBackedge 4096 (code 10 9 (-105#32)) := by

@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AddressedRuleData
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AddressedRuleData
 
 /-! # Dispatch an addressed clause without compiling a program per selection
 A proposal contains choices, not a clause body or a grant. Its opening is
 typed by the selected rule's declared frame. The solver supplies semantic
 admission; the one placement/write procedure below stages the entire edit
 on the current data state. Neither the solver nor search order is fixed. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDispatch
 open RuleDomains RulePositions Publication
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
@@ -17,11 +22,11 @@ structure Proposal (E : Extensions H) (O : Type) (a locals : Obj) where
   captures : List Captured
 
 def event (c : Clause Obj) (p : Proposal E O a c.core.locals) (P : Program (@Values Obj))
-    (member : c.specialize p.captures ∈ P) : Firing (Slot O) E P a :=
-  ⟨c.specialize p.captures,member,p.extension,p.opening,p.selection,p.seen⟩
+    (occurrence : P.Occurrences (c.specialize p.captures)) : Firing (Slot O) E P a :=
+  ⟨c.specialize p.captures,occurrence,p.extension,p.opening,p.selection,p.seen⟩
 
-private abbrev detached (c : Clause Obj) (p : Proposal E O a c.core.locals) :=
-  event c p Set.univ (Set.mem_univ _)
+abbrev detached (c : Clause Obj) (p : Proposal E O a c.core.locals) :=
+  event c p (Program.ofSet Set.univ) (Program.ofSetOccurrence (Set.mem_univ _))
 
 variable (X : Interface.Frames (@Values Obj) H)
 
@@ -58,7 +63,7 @@ theorem clause_step_iff (m : Policy) (ds : Rules Obj) (can : Write O → Bool) (
       Bool.not_true,Bool.false_eq_true,ite_false]
     exact Option.bind_eq_some_iff.mpr ⟨edits,writes,Option.bind_eq_some_iff.mpr ⟨out,published,congrArg some answer.symm⟩⟩
   · rintro ⟨c,mem,p,⟨route,literals,admission,stable⟩,issued⟩
-    let f := event c p (rulesOf ds) ⟨c,mem,p.captures,rfl⟩
+    let f := event c p (rulesOf ds) (rulesOfOccurrence mem p.captures)
     cases place : placed p.selection.taken c.outputs p.selection.made with
     | false => simp [issue?,place] at issued
     | true =>

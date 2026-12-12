@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitImageFinite
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentProbeControls
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitImageFinite
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentProbeControls
 
 /-!
 # Complete finite branching, ordered Cut alternatives and infinite originals
@@ -12,6 +14,8 @@ The independently authored infinite unit-reaction family has infinitely
 many actual IPO successors even when no administrative head is opened.
 Finite instrument permissions therefore do not supply primitive branching.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

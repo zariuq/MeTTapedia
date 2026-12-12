@@ -1,11 +1,13 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.QuotationDemand
-import Mettapedia.GSLT.Core.NonFactorization
-import Mettapedia.TypeTheory.MetatheoryChoiceConstraints
-import Mettapedia.TypeTheory.IdentityEliminationCapabilities
-import Mettapedia.TypeTheory.CwfTarskiUniverse
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Index.ScopedIdentityStatus
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeRelatorQualification
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.PolarizedNeedProviderWorkload
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.QuotationDemand
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mettapedia.TypeTheory.MetatheoryChoiceConstraints
+public import Mettapedia.TypeTheory.IdentityEliminationCapabilities
+public import Mettapedia.TypeTheory.CwfTarskiUniverse
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Index.ScopedIdentityStatus
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeRelatorQualification
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.PolarizedNeedProviderWorkload
 
 /-!
 # Execution observations and specification constraints
@@ -34,6 +36,9 @@ machine: shared provider selection and fresh provider selection. It proves
 that the selected observation distinguishes them. It is not a theorem that
 all requirements force call-time choice over every possible evaluator.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

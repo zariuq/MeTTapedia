@@ -1,5 +1,7 @@
-import Mettapedia.Logic.BDD.Operations
-import Mettapedia.Machines.GuardEvaluationRegimes
+module
+
+public import Mettapedia.Logic.BDD.Operations
+public import Mettapedia.Machines.GuardEvaluationRegimes
 
 /-!
 # Ordered Boolean state predicates and simultaneous substitution
@@ -13,6 +15,8 @@ state function. It is simultaneous, not an in-place sequence of assignments.
 These are set-valued, pure state observations. No claim about arena identity,
 memoization cost, source answer multiplicity or C realization is made here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

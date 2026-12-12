@@ -1,6 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralWeakHeadSearch
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllResultDefinitions
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableWeakHead
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralWeakHeadSearch
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllResultDefinitions
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableWeakHead
+
+@[expose] public section
 
 /-!
 # Comparison programs using checked transparent definitions
@@ -180,3 +184,5 @@ def programmeType (direction : Direction) : Tower.Tm 0 :=
           (goal direction (.var 4) (.var 3) (.var 2) (.var 1) (.var 0))))))
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeVectorAllResultComparison.Named.Comparison
+
+end

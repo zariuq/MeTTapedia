@@ -3,7 +3,12 @@ Compatibility shim.
 Canonical location: `Mettapedia/DocText/ReadmeGFHelpers.lean`.
 -/
 
-import Mettapedia.DocText.ReadmeGFHelpers
+module
+
+public import Mettapedia.DocText.ReadmeGFHelpers
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.Examples.ReadmeGFHelpers
 

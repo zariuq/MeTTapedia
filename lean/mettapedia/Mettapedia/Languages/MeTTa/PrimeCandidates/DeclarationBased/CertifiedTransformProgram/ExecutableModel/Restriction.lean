@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.Runs
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.Runs
+import all Init.Prelude
 
 /-!
 # The package's terms in the linearized program
@@ -13,6 +16,9 @@ So the runs of the linearized program, and of the draft's program, from a term
 typed in the package are runs of the package, and the theorems about runs of
 the package hold for them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

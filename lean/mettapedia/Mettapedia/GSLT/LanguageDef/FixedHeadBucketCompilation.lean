@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.LanguageDef.RigidCoordinateIndexCompilation
+module
+
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.LanguageDef.RigidCoordinateIndexCompilation
 
 /-!
 # Fixed outer-head bucket compilation
@@ -10,6 +12,8 @@ the argument payload.  This module makes that staged fact explicit: admission
 checks equality of an outer key, compilation erases the duplicated head, and
 the realization theorem recovers the complete rigid-compatibility result.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.FixedHeadBucketCompilation
 

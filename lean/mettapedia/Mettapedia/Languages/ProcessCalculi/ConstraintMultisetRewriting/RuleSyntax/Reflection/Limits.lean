@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.RunTime
-import Mathlib.Data.Set.Finite.List
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.RunTime
+public import Mathlib.Data.Set.Finite.List
 
 /-!
 # What one finite program can do, what no finite program can do, and self-application
@@ -32,6 +34,8 @@ idle: it reads a code row and takes, tells, checks, makes and sees nothing (`int
 application covers only the rule that does nothing.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection
@@ -46,16 +50,6 @@ open Expr
 section Programs
 
 variable {O : Type*} [DecidableEq O]
-
-/-- A firing of a smaller program, as a firing of a larger one. -/
-def liftFiring {P Q : Program Tm} (sub : P ⊆ Q) {a : PUnit.{1}} (f : Firing O Ext P a) :
-    Firing O Ext Q a :=
-  ⟨f.rule, sub f.member, f.ext, f.opening, f.selection, f.seen⟩
-
-/-- A firing of a larger program whose rule is in a smaller one, as a firing of the smaller. -/
-def restrictFiring {P Q : Program Tm} {a : PUnit.{1}} (f : Firing O Ext Q a) (inside : f.rule ∈ P) :
-    Firing O Ext P a :=
-  ⟨f.rule, inside, f.ext, f.opening, f.selection, f.seen⟩
 
 /-- **Every admitted firing of the interpreter at a representing state has the shape of a rule of the
 fragment.** -/
@@ -123,10 +117,11 @@ theorem interp_injective : Function.Injective interp := fun sh sh' same => by
 /-- **Membership in `U` is one computation and one comparison.** -/
 theorem mem_U_iff (q : Rule Tm) : q ∈ U ↔ q = interp (readShape q) := by
   constructor
-  · rintro ⟨sh, rfl⟩
+  · rintro ⟨(sh : Shape), rfl⟩
+    show interp sh = interp (readShape (interp sh))
     rw [readShape_interp]
   · intro same
-    exact ⟨_, same⟩
+    exact ⟨readShape q, same.symm⟩
 
 /-- **One arity, infinitely many rules**: the rules of one take and one count check differ for every
 count number. -/
@@ -136,17 +131,18 @@ theorem count_rules_injective :
   have shapes := interp_injective same
   simpa using shapes
 
-/-- The interpreter rules of shapes with at most one entry in each part, count numbers unbounded. -/
+/-- The interpreter rules of shapes with at most one entry in each part, count numbers unbounded, one
+site per such shape. -/
 def entriesAtMostOne : Program Tm :=
-  {q | ∃ sh : Shape, sh.takes ≤ 1 ∧ sh.reads ≤ 1 ∧ sh.makes ≤ 1 ∧ sh.tells ≤ 1 ∧
-    sh.kinds.length ≤ 1 ∧ sh.collect ≤ 1 ∧ q = interp sh}
+  ⟨{sh : Shape // sh.takes ≤ 1 ∧ sh.reads ≤ 1 ∧ sh.makes ≤ 1 ∧ sh.tells ≤ 1 ∧
+    sh.kinds.length ≤ 1 ∧ sh.collect ≤ 1}, fun sh => interp sh.1⟩
 
-/-- **Bounding the entries of each part does not make the interpreter finite**: the count numbers must
-be bounded too, as `UpTo` does. -/
-theorem entriesAtMostOne_infinite : entriesAtMostOne.Infinite :=
+/-- **Bounding the entries of each part does not make the interpreter finite**: it has infinitely many
+rules; the count numbers must be bounded too, as `UpTo` does. -/
+theorem entriesAtMostOne_infinite : entriesAtMostOne.support.Infinite :=
   Set.infinite_of_injective_forall_mem count_rules_injective fun n =>
-    ⟨⟨1, 0, 0, 0, [.count n], 0⟩, le_rfl, Nat.zero_le _, Nat.zero_le _, Nat.zero_le _, le_rfl,
-      Nat.zero_le _, rfl⟩
+    ⟨⟨⟨1, 0, 0, 0, [.count n], 0⟩, le_rfl, Nat.zero_le _, Nat.zero_le _, Nat.zero_le _, le_rfl,
+      Nat.zero_le _⟩, rfl⟩
 
 /-! ## A finite interpreter for each bound -/
 
@@ -163,15 +159,15 @@ def Kind.code : Kind → ℕ
   | .count n => n + 3
 
 /-- **The interpreter rules of shapes with at most `N` entries in each part and count numbers at most
-`N`.** -/
+`N`**, one site per such shape. -/
 def UpTo (N : ℕ) : Program Tm :=
-  {q | ∃ sh : Shape, sh.takes ≤ N ∧ sh.reads ≤ N ∧ sh.makes ≤ N ∧ sh.tells ≤ N ∧
-    sh.kinds.length ≤ N ∧ (∀ k ∈ sh.kinds, k.number ≤ N) ∧ sh.collect ≤ N ∧ q = interp sh}
+  ⟨{sh : Shape // sh.takes ≤ N ∧ sh.reads ≤ N ∧ sh.makes ≤ N ∧ sh.tells ≤ N ∧
+    sh.kinds.length ≤ N ∧ (∀ k ∈ sh.kinds, k.number ≤ N) ∧ sh.collect ≤ N}, fun sh => interp sh.1⟩
 
-theorem upTo_sub (N : ℕ) : UpTo N ⊆ U := fun _ ⟨sh, _, _, _, _, _, _, _, same⟩ => ⟨sh, same⟩
+theorem upTo_sub (N : ℕ) : UpTo N ⊆ U := fun _ ⟨sh, same⟩ => ⟨sh.1, same⟩
 
-/-- **`UpTo N` is a finite program.** -/
-theorem upTo_finite (N : ℕ) : (UpTo N).Finite := by
+/-- **`UpTo N` is a finite program**: it has finitely many rules. -/
+theorem upTo_finite (N : ℕ) : (UpTo N).support.Finite := by
   let decodeKind : Fin (N + 4) → Kind := fun j =>
     match j.val with
     | 0 => .equal
@@ -191,7 +187,7 @@ theorem upTo_finite (N : ℕ) : (UpTo N).Finite := by
       List (Fin (N + 4)) → Rule Tm := fun x =>
     interp ⟨x.1.1, x.1.2.1, x.1.2.2.1, x.1.2.2.2.1, x.2.map decodeKind, x.1.2.2.2.2⟩
   refine ((Set.finite_univ.prod (List.finite_length_le (Fin (N + 4)) N)).image build).subset ?_
-  rintro q ⟨⟨t, r, m, l, kinds, c⟩, ht, hr, hm, hl, hk, hn, hc, rfl⟩
+  rintro q ⟨⟨⟨t, r, m, l, kinds, c⟩, ht, hr, hm, hl, hk, hn, hc⟩, rfl⟩
   refine ⟨((⟨t, Nat.lt_succ_of_le ht⟩, ⟨r, Nat.lt_succ_of_le hr⟩, ⟨m, Nat.lt_succ_of_le hm⟩,
     ⟨l, Nat.lt_succ_of_le hl⟩, ⟨c, Nat.lt_succ_of_le hc⟩), kinds.map encodeKind),
     ⟨Set.mem_univ _, by simpa using hk⟩, ?_⟩
@@ -222,10 +218,10 @@ theorem bisimulation_upTo {F : Set (Rule Tm)} (closed : ClosedFragment F) {N : �
     obtain ⟨g, admittedG, -, rep'⟩ := forward closed rep f admitted
     obtain ⟨r, hr, rule⟩ := admitted_shape rep closed g admittedG
     obtain ⟨b₁, b₂, b₃, b₄, b₅, b₆, b₇⟩ := bounded r hr
-    have inside : g.rule ∈ UpTo N := ⟨shapeOf r, b₁, b₂, b₃, b₄, b₅, b₆, b₇, rule⟩
-    exact ⟨g.result X u, ⟨restrictFiring g inside, admittedG, rfl⟩, rep'⟩
+    have inside : (UpTo N).Occurrences g.rule := ⟨⟨shapeOf r, b₁, b₂, b₃, b₄, b₅, b₆, b₇⟩, rule.symm⟩
+    exact ⟨g.result X u, ⟨g.relocate inside, admittedG, rfl⟩, rep'⟩
   · rintro u' ⟨g, admitted, rfl⟩
-    obtain ⟨f, admittedF, -, rep'⟩ := backward closed rep (liftFiring (upTo_sub N) g) admitted
+    obtain ⟨f, admittedF, -, rep'⟩ := backward closed rep (g.relocate ⟨g.site.1, g.rule_site⟩) admitted
     exact ⟨f.result X s, ⟨f, admittedF, rfl⟩, rep'⟩
 
 end Finite
@@ -235,8 +231,8 @@ end Finite
 /-- A program whose rules have at most `N` take patterns. -/
 def TakesAtMost (P : Program Tm) (N : ℕ) : Prop := ∀ r ∈ P, r.body.take.length ≤ N
 
-/-- **A finite program has a largest take arity.** -/
-theorem finite_takesAtMost {P : Program Tm} (finite : P.Finite) : ∃ N, TakesAtMost P N := by
+/-- **A program with finitely many rules has a largest take arity.** -/
+theorem finite_takesAtMost {P : Program Tm} (finite : P.support.Finite) : ∃ N, TakesAtMost P N := by
   obtain ⟨N, upper⟩ := (finite.image fun r : Rule Tm => r.body.take.length).bddAbove
   exact ⟨N, fun r inside => upper ⟨r, inside, rfl⟩⟩
 
@@ -328,10 +324,10 @@ theorem no_bounded_one_firing {P : Program Tm} {N : ℕ} (bounded : TakesAtMost 
   rw [same] at le
   simp [wideFiring, storedFiring] at le
 
-/-- **No finite program interprets every rule firing for firing**: for every finite program there is an
-admitted firing of the stored-rule program whose selection no admitted firing of the program has, at
-any state. -/
-theorem no_finite_one_firing {P : Program Tm} (finite : P.Finite) :
+/-- **No finite program interprets every rule firing for firing**: for every program with finitely many
+rules there is an admitted firing of the stored-rule program whose selection no admitted firing of the
+program has, at any state. -/
+theorem no_finite_one_firing {P : Program Tm} (finite : P.support.Finite) :
     ∃ n, (wideFiring n).Admits X (wideStore n) ∧
       ∀ (u : State Tm ℕ) (g : Firing ℕ Ext P u.frame), g.Admits X u → g.selection ≠ (wideFiring n).selection := by
   obtain ⟨N, bounded⟩ := finite_takesAtMost finite
@@ -423,7 +419,7 @@ theorem stored_interp_empty :
   have mem : interp emptyShape ∈ Examples.DataFragment :=
     ⟨(interp_fragment_iff emptyShape).mpr rfl, fun m inside => by
       simp [interp, openedColumn, emptyShape, Shape.len] at inside⟩
-  ⟨mem, ⟨_, mem, rfl⟩⟩
+  ⟨mem, ⟨⟨_, mem⟩, rfl⟩⟩
 
 #print axioms admitted_shape
 #print axioms readShape_interp

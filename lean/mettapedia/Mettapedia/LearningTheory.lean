@@ -1,4 +1,6 @@
-import Mettapedia.LearningTheory.FiniteClass
+module
+
+public import Mettapedia.LearningTheory.FiniteClass
 
 /-!
 # Learning theory

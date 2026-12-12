@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.Compression.TemplateExport
-import Mettapedia.Algorithms.Compression.ValueArguments
+module
+
+public import Mettapedia.Algorithms.Compression.TemplateExport
+public import Mettapedia.Algorithms.Compression.ValueArguments
 
 /-!
 # Parameter transport without changing computational demand
@@ -14,6 +16,8 @@ This is the nonreflective demand interface. Actual source evaluation positions,
 entry-value admission, closure capture, syntax lowering and C execution are
 separate obligations, not consequences of a type label or a source name.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

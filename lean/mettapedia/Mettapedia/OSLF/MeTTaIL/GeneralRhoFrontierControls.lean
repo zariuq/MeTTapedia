@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceUniversalCompletion
-import Mettapedia.OSLF.MeTTaIL.GeneralRhoOrigins
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceUniversalCompletion
+public import Mettapedia.OSLF.MeTTaIL.GeneralRhoOrigins
 
 /-!
 # Original COMM through the general typed occurrence frontier
@@ -9,6 +11,9 @@ frontier jobs retain the input body and collection choices under typed input
 and parallel contexts. Structural equation closure and canonical channel
 equivalence are outside this selected profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

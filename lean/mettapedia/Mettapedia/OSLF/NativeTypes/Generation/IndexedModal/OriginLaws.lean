@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.CheckedFormation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.CheckedFormation
 
 /-! # Computed modal parameters and preserved authored origins -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

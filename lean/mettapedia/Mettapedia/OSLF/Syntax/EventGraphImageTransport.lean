@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.EventGraphSlice
+module
+
+public import Mettapedia.OSLF.Syntax.EventGraphSlice
 
 /-!
 # Transport of event images across program isomorphisms
@@ -8,6 +10,9 @@ representation transports its event-to-endpoint arrow and its categorical
 image through the induced isomorphism of chosen binary products. No firing
 event is identified by this operation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

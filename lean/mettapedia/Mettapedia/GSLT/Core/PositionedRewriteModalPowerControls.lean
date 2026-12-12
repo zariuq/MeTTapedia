@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.PositionedRewriteModalPower
-import Mettapedia.GSLT.Core.PositionedRewriteModalControls
+module
+
+public import Mettapedia.GSLT.Core.PositionedRewriteModalPower
+public import Mettapedia.GSLT.Core.PositionedRewriteModalControls
 
 /-!
 # A parameter-sensitive internal modal function
@@ -10,6 +12,8 @@ the rely predicate selects positive assay inputs. Complete evaluation
 binds every rely input and admits exactly focuses above that parameter.
 Changing the parameter changes the answer, including under a future map.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

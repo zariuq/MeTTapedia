@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.Syntax.CartesianContextModels
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
-import Mathlib.CategoryTheory.Limits.Preserves.Opposites
-import Mathlib.CategoryTheory.Limits.Constructions.FiniteProductsOfBinaryProducts
-import Mathlib.CategoryTheory.Limits.Shapes.Opposites.Products
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianContextModels
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
+public import Mathlib.CategoryTheory.Limits.Preserves.Opposites
+public import Mathlib.CategoryTheory.Limits.Constructions.FiniteProductsOfBinaryProducts
+public import Mathlib.CategoryTheory.Limits.Shapes.Opposites.Products
 
 /-!
 # Authored products as coproducts of cartesian models
@@ -12,6 +14,8 @@ category of product-preserving models. The proof uses the actual mapped
 product cone and covariant Yoneda, so it records which product is preserved.
 This is a finite piece of the relative completion, not its full adjunction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

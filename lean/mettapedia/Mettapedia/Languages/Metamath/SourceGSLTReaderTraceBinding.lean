@@ -1,8 +1,31 @@
-import Mettapedia.Languages.Metamath.SourceGSLTCheckerAlignment
-import Mettapedia.Languages.Metamath.SourceGSLTIncludeDAG
-import Mettapedia.Languages.Metamath.SourceGSLTCompressedParserComposition
-import Mettapedia.Languages.Metamath.SourceGSLTLexicalClosure
-import Metamath.ParserInvariantPreservation
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTCheckerAlignment
+import all Mettapedia.Languages.Metamath.SourceGSLTCheckerAlignment
+public import Mettapedia.Languages.Metamath.SourceGSLTIncludeDAG
+import all Mettapedia.Languages.Metamath.SourceGSLTIncludeDAG
+public import Mettapedia.Languages.Metamath.SourceGSLTCompressedParserComposition
+import all Mettapedia.Languages.Metamath.SourceGSLTCompressedParserComposition
+public import Mettapedia.Languages.Metamath.SourceGSLTLexicalClosure
+import all Mettapedia.Languages.Metamath.SourceGSLTLexicalClosure
+public import Metamath.ParserInvariantPreservation
+import all Init.Data.Repr
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.ByteArray.Basic
+import all Std.Data.ByteSlice
+import all Init.Data.UInt.Basic
+
+@[expose] public section
 
 /-!
 # Reader-trace binding for the Metamath source GSLT
@@ -35,7 +58,7 @@ open Mettapedia.Languages.Metamath.SourceGSLTDerivationCorrespondence
 open Mettapedia.Languages.Metamath.SourceGSLTLexicalClosure
 open Mettapedia.Languages.Metamath.ByteSliceForInSupport
 
-private def tokenOfCall (call : TokenCall) : ByteSlice :=
+def tokenOfCall (call : TokenCall) : ByteSlice :=
   InferenceOneShotByteLog.Raw.TokenOrigin.token call.origin
 
 /-- The byte content submitted by one production-reader call. -/
@@ -1423,3 +1446,5 @@ example (errorFree : (checkBytesLogged bindingFixtureBytes).db.error? = none) :
   exact different (forgedEquality.trans sourceEquality.symm)
 
 end Mettapedia.Languages.Metamath.SourceGSLTReaderTraceBinding
+
+end

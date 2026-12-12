@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.MindWorldApproximateFunctor
-import Mettapedia.CognitiveArchitecture.Agent.EffectReceiptProjection
+module
+
+public import Mettapedia.Cybernetics.MindWorldApproximateFunctor
+public import Mettapedia.CognitiveArchitecture.Agent.EffectReceiptProjection
 
 /-!
 # Representation and realization are opposite, evidence-distinct interfaces
@@ -15,6 +17,9 @@ covered fragment selects receipts for some represented paths; `Commutes` then
 states the nontrivial round-trip equation.  A separate empty realization shows
 that representation alone cannot manufacture completion evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

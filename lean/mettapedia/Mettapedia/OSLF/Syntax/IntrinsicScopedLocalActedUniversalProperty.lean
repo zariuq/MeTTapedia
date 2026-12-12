@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedClassification
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedFunctorModelMaps
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedClassification
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedFunctorModelMaps
 
 /-!
 # The classifying property
@@ -12,6 +14,9 @@ substitution and the generic occurrences of rules gives back its substitution
 and rule actions. A structure-preserving functor is the classifying functor
 of its model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,12 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalPremiseEvidence
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalDeclarationOrder
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalHeaderFormation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalOrderDecision
-import Mathlib.Data.Fintype.Fin
-import Mathlib.Data.Fin.SuccPred
-import Mathlib.Tactic.FinCases
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalPremiseEvidence
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalDeclarationOrder
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalHeaderFormation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalOrderDecision
+public import Mathlib.Data.Fintype.Fin
+public import Mathlib.Data.Fin.SuccPred
+public import Mathlib.Tactic.FinCases
 
 /-!
 # Variable-domain and full-motive generated judgment controls
@@ -15,6 +17,8 @@ All declaration headers and the supplied branch are independently formed using
 the generated rules. Raw binders and retained premise occurrences have separate
 negative controls.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

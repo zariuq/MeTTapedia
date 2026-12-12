@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreOutcomes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreOutcomes
 
 /-!
 # From a bag store to its set support: a stuttering simulation for propagation rules
@@ -81,6 +83,8 @@ support (`support_eq_of_models`, `readings_eq`), so the support does not depend 
 The two supplies are needed: with one occurrence identity, or with one unknown, a state can be
 completed while its support is not closed (`SupportControls`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -284,7 +288,7 @@ def firingMatch (pure : ∀ rule ∈ P, Propagates rule) (settled : Settled s)
     (admitted : f.Admits X s) (τ : Subst signature)
     (solved : X.Models (b := PUnit.unit) τ (f.information X s)) : GroundMatch P where
   rule := f.rule
-  member := f.member
+  occurrence := f.occurrence
   propagates := pure f.rule f.member
   assignment := τ.comp f.opening
   groundReads term inside := by
@@ -608,7 +612,7 @@ theorem namespace_fresh (slots : signature.vars ≃ ℕ) {s : State (Terms (Term
     show (if (Nat.unpair (slots v)).1 = index then h (slots.symm (Nat.unpair (slots v)).2)
       else g (namespaceMap slots (Nat.unpair (slots v)).1 (slots.symm (Nat.unpair (slots v)).2))) =
         g v
-    rw [if_neg (unused t mentioned v inside)]
+    rw [ite_eq_right (unused t mentioned v inside)]
     simp [namespaceMap]
   · change (FirstOrderFreshFamily.combine slots fun space slot =>
         if space = index then h slot else g (namespaceMap slots space slot)).applyTerm
@@ -616,7 +620,7 @@ theorem namespace_fresh (slots : signature.vars ≃ ℕ) {s : State (Terms (Term
     rw [opened]
     refine (FirstOrderFreshFamily.combine_opening slots _ index t).trans ?_
     have same : (fun slot => if index = index then h slot else g (namespaceMap slots index slot)) = h :=
-      funext fun _ => if_pos rfl
+      funext fun _ => ite_eq_left rfl
     exact congrArg (fun σ : Subst signature => σ.applyTerm t) same
 
 /-- **Backward lifting of a ground instance.** An instance enabled at the support of a settled state
@@ -639,7 +643,7 @@ theorem lift_match (pure : ∀ rule ∈ P, Propagates rule) (slots : signature.v
   obtain ⟨reads, readLength, each⟩ := exists_reads m.assignment m.rule.body.read found
   obtain ⟨index, unused⟩ := exists_unused slots s
   let f : Firing O (E (signature := signature)) P s.frame :=
-    ⟨m.rule, m.member, PUnit.unit, FirstOrderFreshFamily.opening slots index, ⟨[], reads, made⟩, []⟩
+    ⟨m.rule, m.occurrence, PUnit.unit, FirstOrderFreshFamily.opening slots index, ⟨[], reads, made⟩, []⟩
   have isFresh : f.Fresh X s := namespace_fresh slots unused f rfl
   obtain ⟨u, onState, onRule⟩ := isFresh PUnit.unit answer m.assignment
   have uState : ∀ t, s.Mentions t → u.applyTerm t = answer.applyTerm t := by
@@ -1007,7 +1011,7 @@ the same rows: the bag run is a one-match set run under the support, and the two
 by `completed_outcomes_agree`. -/
 theorem completed_outcome_eq [Infinite O] (slots : signature.vars ≃ ℕ) (discipline : Discipline)
     (timing : SetStore.AskTiming) (pure : ∀ rule ∈ P, Propagates rule)
-    (rules : List (Rule (Terms (Term signature)))) (covers : ∀ rule ∈ P, rule ∈ rules)
+    (sites : List P.Site) (covers : ∀ i, i ∈ sites)
     {s t : State (Terms (Term signature)) O} {after : Finset (Term signature)} (settled : Settled s)
     (bagRun : Relation.ReflTransGen (Succ (step X O E P).toStep) s t) (completed : Completed P t)
     (setRun : Relation.ReflTransGen (DisciplinedStep discipline timing P) (support s) after)
@@ -1015,7 +1019,7 @@ theorem completed_outcome_eq [Infinite O] (slots : signature.vars ≃ ℕ) (disc
     (uniquePolicy : discipline = .unique → Determinate (P := P) after) :
     support t = after := by
   obtain ⟨settledT, oneRun⟩ := forward_run .afterTells pure settled bagRun
-  exact completed_outcomes_agree slots .one discipline .afterTells timing pure rules covers
+  exact completed_outcomes_agree slots .one discipline .afterTells timing pure sites covers
     (support_ground settled) oneRun setRun
     ((completed_iff_terminal .afterTells pure slots settledT).mp completed) setEnd
     (fun same => nomatch same) uniquePolicy

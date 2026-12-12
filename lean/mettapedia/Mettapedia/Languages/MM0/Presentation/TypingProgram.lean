@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Presentation.ContextData
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ListData
+module
+
+public import Mettapedia.Languages.MM0.Presentation.ContextData
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ListData
 
 /-!
 # Authored MM0 expression typing
@@ -11,6 +13,9 @@ Only list views and unbounded natural arithmetic belong to the shared host.
 The signature contains previously admitted declarations; admitting them is a
 separate operation. Missing entries and ill-typed applications return `None`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -45,9 +50,9 @@ def encodeSortResult : Option Nat → Term
   | none => .sym "None"
   | some sort => .expr [.sym "Some", natural sort]
 
-private def call (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
-private def slot (name : String) : Term := .var name
-private def equation (name head : String) (arguments : List Term) (body : Term) : Equation :=
+def call (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
+def slot (name : String) : Term := .var name
+def equation (name head : String) (arguments : List Term) (body : Term) : Equation :=
   ⟨name, head, arguments, body⟩
 
 def typingProgram : Program := [

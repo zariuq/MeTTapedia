@@ -1,12 +1,52 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.Schedule
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.DispatchCost
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.PreparedWork
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.InterpretationCost
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.Meter
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.EquationCache
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.ListSpaces
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExampleRace
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExampleWaiting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.Schedule
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.DispatchCost
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.PreparedWork
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.InterpretationCost
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.Meter
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.EquationCache
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.ListSpaces
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExampleRace
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExampleWaiting
+
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.Schedule
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.DispatchCost
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.PreparedWork
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.InterpretationCost
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.Meter
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.EquationCache
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.ListSpaces
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExampleRace
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExampleWaiting
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+import Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+@[expose] public section
 
 /-! # Source effect, continuation, and waiting controls -/
 
@@ -21,17 +61,17 @@ open Elaboration Toolkit
 open ExampleRace (D H h0 a program supply)
 open Evaluation (Evaluator)
 
-private abbrev Knowledge := List (Constraint mkeys [] ())
-private abbrev Storage := ListStorage mkeys [] ()
-private abbrev State := Machine.State mkeys [] () MTy Storage
+abbrev Knowledge := List (Constraint mkeys [] ())
+abbrev Storage := ListStorage mkeys [] ()
+abbrev State := Machine.State mkeys [] () MTy Storage
 
-private noncomputable def search {A : Type} (test : A → Prop) : SearchAnswer test := by
+noncomputable def search {A : Type} (test : A → Prop) : SearchAnswer test := by
   classical
   exact if found : ∃ value, test value then
     .found (Classical.choose found) (Classical.choose_spec found)
   else .absent (fun value valid => found ⟨value, valid⟩)
 
-private noncomputable def live (knowledge : Knowledge) : Decidable (Solvable knowledge) :=
+noncomputable def live (knowledge : Knowledge) : Decidable (Solvable knowledge) :=
   if reflexive : knowledge.all (fun equation => decide (equation.1 = equation.2)) = true then
     isTrue ⟨Name mkeys, fam mkeys, generator (fam mkeys), by
       intro equation member
@@ -39,7 +79,7 @@ private noncomputable def live (knowledge : Knowledge) : Decidable (Solvable kno
       rw [same]⟩
   else Classical.propDecidable _
 
-private noncomputable def address (knowledge : Knowledge) (datum : MData) :
+noncomputable def address (knowledge : Knowledge) (datum : MData) :
     SearchAnswer (Determines knowledge datum) :=
   if atH : datum = H then
     match live knowledge with
@@ -55,7 +95,7 @@ private noncomputable def address (knowledge : Knowledge) (datum : MData) :
     else search (Determines knowledge datum)
   else search (Determines knowledge datum)
 
-private noncomputable def evaluator : Evaluator mkeys D Storage where
+noncomputable def evaluator : Evaluator mkeys D Storage where
   solver := ⟨live, address, fun knowledge => search (Principal knowledge),
     fun _ _ _ => Classical.propDecidable _⟩
   checks := ⟨fun _ _ _ => isTrue (fun _ _ => trivial), fun _ _ _ => Classical.propDecidable _⟩
@@ -63,29 +103,29 @@ private noncomputable def evaluator : Evaluator mkeys D Storage where
   program := program
   supply := supply
 
-private def strategy : Strategy mkeys [] () MTy where
+def strategy : Strategy mkeys [] () MTy where
   chooses config branch := branch ∈ config.branches
   solverSteps _ branch := branch.store.length
   selectionVisits _ _ := 1
   spaceSteps _ _ := 1
 
-private def first : Machine.Scheduler evaluator strategy
+def first : Machine.Scheduler evaluator strategy
   | ⟨_, []⟩ => none
   | ⟨world, active :: pending⟩ => some
     ⟨⟨0, Nat.zero_lt_succ _⟩, by
       change active ∈ ((active :: pending : List (Branch mkeys [] () MTy)) : Multiset _)
       simp⟩
 
-private def start (code : Comp mkeys [] () MTy) (stored : List (Row mkeys [] ()) := []) : State :=
+def start (code : Comp mkeys [] () MTy) (stored : List (Row mkeys [] ()) := []) : State :=
   ⟨⟨0, 0, fun _ => stored⟩, [⟨[], .eval code, [], []⟩]⟩
 
-private def values (state : State) : List MData :=
+def values (state : State) : List MData :=
   state.agenda.filterMap fun branch =>
     match branch.focus, branch.frames with
     | .value value, [] => some value
     | _, _ => none
 
-private def mutateThenFail : Comp mkeys [] () MTy :=
+def mutateThenFail : Comp mkeys [] () MTy :=
   .choice (.add H a .fail) (.query H a (.ret (num 7)))
 
 theorem the_failure_continuation_keeps_the_insert :
@@ -95,7 +135,7 @@ theorem the_failure_continuation_keeps_the_insert :
     result.2.map Charge.request = [none, some (.insert H a), none, some (.query H a), none] := by
   decide +kernel
 
-private def removeOne : Comp mkeys [] () MTy :=
+def removeOne : Comp mkeys [] () MTy :=
   .remove H a (.query H a (.ret (num 2)))
 
 theorem one_copy_removal_preserves_the_other :
@@ -118,7 +158,7 @@ theorem unavailable_address_keeps_the_pending_branch :
       failed.1.agenda.isEmpty = true ∧ failed.2.length = 1 := by
   decide +kernel
 
-private def binder : Comp mkeys [] () MTy := .let_ [9] (mvar [9] 0) (.ret (num 5)) (.ret (mvar [9] 0))
+def binder : Comp mkeys [] () MTy := .let_ [9] (mvar [9] 0) (.ret (num 5)) (.ret (mvar [9] 0))
 
 theorem value_resumes_the_lexical_binding :
     let result := Machine.run evaluator strategy first 3 (start binder)
@@ -126,7 +166,7 @@ theorem value_resumes_the_lexical_binding :
       result.1.agenda.map Branch.store = [[(instantiate (openAt mkeys [9] 0) (mvar [9] 0), num 5)]] :=
   ⟨rfl, rfl⟩
 
-private def permits (state : State) (position : Fin state.agenda.length) :
+def permits (state : State) (position : Fin state.agenda.length) :
     Decidable (strategy.chooses (state.source evaluator.spaces) (state.agenda.get position)) :=
   isTrue (List.get_mem state.agenda position)
 
@@ -140,20 +180,20 @@ theorem firstReady_skips_a_finished_branch :
 open Mettapedia.Machines (MachineCore)
 open Mettapedia.Machines.Specialization.Driving (Advance)
 
-private abbrev TraceState := Meter.Ledger mkeys [] () MTy Storage
-private noncomputable def traceMachine := Meter.core evaluator strategy first
+abbrev TraceState := Meter.Ledger mkeys [] () MTy Storage
+noncomputable def traceMachine := Meter.core evaluator strategy first
 
 /-- A test provider certifies a two-move prefix from the ordinary
 evaluator. Subsequent admission checks can therefore be exercised
 without requiring a separate backend. -/
-private noncomputable def twoMoves (before : TraceState) :
+noncomputable def twoMoves (before : TraceState) :
     Option (Advance traceMachine before) :=
   let result := traceMachine.runSlice 2 before
   if finished : result.2 = 2 then
     some ⟨result.1, 2, by decide, Prod.ext rfl finished⟩
   else none
 
-private noncomputable def beforeFirstPublication (before : TraceState) :
+noncomputable def beforeFirstPublication (before : TraceState) :
     Option (Advance traceMachine before) :=
   if before.reverseWork.isEmpty then twoMoves before else none
 
@@ -180,19 +220,19 @@ theorem ordinary_handback_retains_the_exact_work :
       emitted.reverseWork.reverse.map Charge.request = [none, some (.insert H a), none, some (.query H a), none] := by
   decide +kernel
 
-private def callF : MData := tuple [sym "f"]
-private def equation : PreparedCall.Clause D := ⟨[0], callF, .ret (num 11)⟩
+def callF : MData := tuple [sym "f"]
+def equation : PreparedCall.Clause D := ⟨[0], callF, .ret (num 11)⟩
 
-private def withEquation : Program mkeys [] () MTy :=
+def withEquation : Program mkeys [] () MTy :=
   {program with equations := [equation, ⟨[1], tuple [sym "g"], .ret (num 12)⟩]}
 
-private def selectedHead : PreparedCall.Head := .inl "f"
+def selectedHead : PreparedCall.Head := .inl "f"
 
 theorem duplicate_equation_occurrences_refuse_compilation :
     (PreparedCall.compile (D := D) {program with equations := [equation, equation]} selectedHead).isNone = true := by
   decide +kernel
 
-private noncomputable def tryEntry (representable fits : Branch mkeys [] () MTy → Bool) :
+noncomputable def tryEntry (representable fits : Branch mkeys [] () MTy → Bool) :
     Option (Except PreparedCall.Decline (Branch mkeys [] () MTy)) :=
   (PreparedCall.compile (D := D) withEquation selectedHead).map fun plan =>
     PreparedCall.activate plan evaluator.solver ((start (.ret a)).world.source evaluator.spaces)
@@ -207,7 +247,7 @@ theorem prepared_entry_uses_the_selected_equation :
       | .error _ => none) = some (some (num 11)) := by
   decide +kernel
 
-private def refusal (outcome : Except PreparedCall.Decline (Branch mkeys [] () MTy)) :
+def refusal (outcome : Except PreparedCall.Decline (Branch mkeys [] () MTy)) :
     Option PreparedCall.Decline :=
   match outcome with
   | .ok _ => none
@@ -220,7 +260,7 @@ theorem prepared_entry_refuses_unrepresentable_and_short_storage :
       some (some .capacity) := by
   decide +kernel
 
-private def last : Machine.Scheduler evaluator strategy
+def last : Machine.Scheduler evaluator strategy
   | ⟨_, []⟩ => none
   | ⟨_, head :: rest⟩ => some
     ⟨⟨rest.length, Nat.lt_succ_self _⟩, List.get_mem (head :: rest) _⟩
@@ -232,7 +272,7 @@ theorem choosing_the_query_first_does_not_see_the_later_insert :
     result.2.map Charge.request = [none, some (.query H a), some (.insert H a), none] := by
   decide +kernel
 
-private def changedOther : Program mkeys [] () MTy :=
+def changedOther : Program mkeys [] () MTy :=
   {withEquation with equations := [⟨[1], tuple [sym "g"], .ret (num 50)⟩, equation]}
 
 theorem an_excluded_equation_edit_keeps_the_compiled_body :
@@ -241,13 +281,13 @@ theorem an_excluded_equation_edit_keeps_the_compiled_body :
         | .ret value => some value
         | _ => none) = some (some (num 11)) := by decide +kernel
 
-private def editedEquation : Program mkeys [] () MTy :=
+def editedEquation : Program mkeys [] () MTy :=
   {withEquation with equations := [{equation with rhs := .ret (num 22)}]}
 
-private noncomputable def compiledAgainst : Evaluator mkeys D Storage :=
+noncomputable def compiledAgainst : Evaluator mkeys D Storage :=
   {evaluator with program := withEquation}
 
-private noncomputable def resumedAgainst : Evaluator mkeys D Storage :=
+noncomputable def resumedAgainst : Evaluator mkeys D Storage :=
   {evaluator with program := editedEquation}
 
 theorem new_equation_takes_effect_at_the_retained_boundary :
@@ -258,9 +298,9 @@ theorem new_equation_takes_effect_at_the_retained_boundary :
       result.reverseWork.reverse.map Charge.request = [some (.insert H a), none, none] := by
   decide +kernel
 
-private def indexed (handle : MClosed) : Bool × MClosed := (false, handle)
+def indexed (handle : MClosed) : Bool × MClosed := (false, handle)
 
-private theorem indexed_injective : Function.Injective indexed :=
+theorem indexed_injective : Function.Injective indexed :=
   fun _ _ same => congrArg Prod.snd same
 
 theorem encoded_space_preserves_other_handle_and_duplicate :
@@ -279,7 +319,7 @@ section BodyPreparation
 open BindingPlans BindingTemplates
 open BindingSimulation (Surrounding Keeps)
 
-private def between (after : List (Branch mkeys [] () MTy) := []) : Surrounding mkeys [] () MTy :=
+def between (after : List (Branch mkeys [] () MTy) := []) : Surrounding mkeys [] () MTy :=
   ⟨[], after⟩
 
 private theorem first_holds_position (after : List (Branch mkeys [] () MTy)) :
@@ -287,19 +327,19 @@ private theorem first_holds_position (after : List (Branch mkeys [] () MTy)) :
   intro _ _
   rfl
 
-private def openVar (scopes : List Nat) : MData :=
+def openVar (scopes : List Nat) : MData :=
   nameAt mkeys scopes ⟨[0], 0, ([], ())⟩
 
-private def shadowing : Comp mkeys [] () MTy :=
+def shadowing : Comp mkeys [] () MTy :=
   .let_ [0] (openVar []) (.ret (num 6))
     (.let_ [0] (openVar []) (.ret (openVar [])) (.ret (tuple [openVar [], openVar []])))
 
-private def localProducer : Comp mkeys [] () MTy :=
+def localProducer : Comp mkeys [] () MTy :=
   .let_ [0] (openVar [])
     (.let_ [0] (openVar []) (.ret (num 6)) (.ret (openVar [])))
     (.ret (openVar []))
 
-private def compiledReadback (code : Comp mkeys [] () MTy) : Option (Except Refusal (Knowledge × MData)) :=
+def compiledReadback (code : Comp mkeys [] () MTy) : Option (Except Refusal (Knowledge × MData)) :=
   (compile code).map fun plan =>
     let implementation := Words.templates (κ := mkeys) (Γ := []) (star := ()) 2 4
     (BindingTemplates.run implementation plan 7 [3] 0 (Vector.replicate 2 [])).map fun result =>
@@ -314,12 +354,12 @@ theorem a_producers_own_binding_does_not_open_its_continuation :
     compiledReadback localProducer =
       some (.ok ([(openVar [7, 3], num 6), (openVar [8, 3], openVar [7, 3])], openVar [8, 3])) := rfl
 
-private def smallBody : Comp mkeys [] () MTy :=
+def smallBody : Comp mkeys [] () MTy :=
   .let_ [0] (num 0) (.ret (num 0)) (.let_ [0] (num 1) (.ret (num 1)) (.ret (num 9)))
 
-private def world : ExecutionWorld Storage := ⟨1, 3, fun _ => [⟨a, []⟩]⟩
+def world : ExecutionWorld Storage := ⟨1, 3, fun _ => [⟨a, []⟩]⟩
 
-private noncomputable def tryBody (code : Comp mkeys [] () MTy) (capacity width credit : Nat) :
+noncomputable def tryBody (code : Comp mkeys [] () MTy) (capacity width credit : Nat) :
     Option (Except Refusal (PreparedBodies.Publication mkeys [] () MTy Storage)) :=
   (compile code).map fun plan =>
     PreparedBodies.activate (Words.templates capacity width) evaluator.solver plan (between []) world
@@ -366,7 +406,7 @@ theorem duplicate_entry_requests_share_one_prepared_body :
     let cache := EquationCache.prepare (D := D) withEquation [selectedHead, selectedHead, selectedHead]
     cache.entries.length = 1 ∧ cache.used = 2 := ⟨rfl, rfl⟩
 
-private def tailBody : Comp mkeys [] () MTy :=
+def tailBody : Comp mkeys [] () MTy :=
   .let_ [0] (num 0) (.ret (num 0)) (.apply callF)
 
 theorem tail_region_stops_before_the_next_equation_entry :
@@ -378,7 +418,7 @@ theorem a_producer_call_requires_the_ordinary_continuation :
     let code : Comp mkeys [] () MTy := .let_ [0] (num 0) (.apply callF) (.ret (num 9))
     compile code = none := rfl
 
-private noncomputable def caller : Evaluator mkeys D Storage := {evaluator with program := withEquation}
+noncomputable def caller : Evaluator mkeys D Storage := {evaluator with program := withEquation}
 
 theorem ordinary_equation_entry_can_resume_the_prepared_tail :
     let initial := PreparedBodies.entryState (between []) world [] tailBody [] [] []
@@ -387,11 +427,11 @@ theorem ordinary_equation_entry_can_resume_the_prepared_tail :
     (resumed.map fun result => (result.1.world.scope, values result.1, result.2)) =
       some (3, [num 11], 5) := rfl
 
-private def bodyPrices : BindingExpenses.Prices mkeys [] () where
+def bodyPrices : BindingExpenses.Prices mkeys [] () where
   openScope := 3
   hold _ := 2
 
-private noncomputable def preparedWithWork (capacity budget : Nat) :
+noncomputable def preparedWithWork (capacity budget : Nat) :
     Option (Except Refusal (List MData) × Nat) :=
   (compile smallBody).map fun plan =>
     let attempt := PreparedWork.activate (Words.templates capacity 3) bodyPrices evaluator.solver
@@ -408,7 +448,7 @@ theorem a_failed_template_pays_only_its_reached_prefix :
 theorem inadequate_work_is_rejected_before_any_template :
     preparedWithWork 2 20 = some (.error .credit, 0) := rfl
 
-private def smallShape : Fragment mkeys [] () MTy .answer smallBody :=
+def smallShape : Fragment mkeys [] () MTy .answer smallBody :=
   .binding [0] (num 0) (.hold (num 0)) (.binding [0] (num 1) (.hold (num 1)) (.hold (num 9)))
 
 theorem prepared_small_body_pays_only_its_authored_work :
@@ -442,7 +482,7 @@ end BodyPreparation
 
 section DispatchPricing
 
-private def prices : DispatchCost.Prices mkeys [] () MTy Storage where
+def prices : DispatchCost.Prices mkeys [] () MTy Storage where
   selection _ := 1
   live _ _ := 1
   reduction _ _ := 1
@@ -452,9 +492,9 @@ theorem lookup_and_grafting_charge_new_alternatives :
     result.elapsed = 8 ∧ result.moves.length = 1 ∧ units result.moves = 4 ∧
       values result.state = [num 9] := ⟨rfl, rfl, rfl, rfl⟩
 
-private def noneSelected : Machine.Scheduler evaluator strategy := fun _ => none
+def noneSelected : Machine.Scheduler evaluator strategy := fun _ => none
 
-private def scanPrices : DispatchCost.Prices mkeys [] () MTy Storage where
+def scanPrices : DispatchCost.Prices mkeys [] () MTy Storage where
   selection state := state.agenda.length
   live _ _ := 0
   reduction _ _ := 0
@@ -482,3 +522,5 @@ theorem moves_alone_cannot_bound_an_unproductive_scan (factor startup : Nat) :
 end DispatchPricing
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.ContinuationControls
+
+end

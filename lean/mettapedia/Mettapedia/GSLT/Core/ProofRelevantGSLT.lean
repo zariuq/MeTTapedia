@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.IndexedOperational
-import Mettapedia.GSLT.Core.LooseRelationEquipment
+module
+
+public import Mettapedia.GSLT.Core.IndexedOperational
+public import Mettapedia.GSLT.Core.LooseRelationEquipment
 
 /-!
 # Proof-relevant step evidence for GSLTs
@@ -19,6 +21,8 @@ fixed-endpoint evidence fibre up to equivalence.
 The definitions reuse the existing loose-relation and covered-translation
 theory.  They add only the bridge between those two established layers.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.ProofRelevant
 

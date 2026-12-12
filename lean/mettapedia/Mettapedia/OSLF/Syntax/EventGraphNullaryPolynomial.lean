@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.FreePresheafEventExtension
-import Mettapedia.TypeTheory.IndexedPolynomial
+module
+
+public import Mettapedia.OSLF.Syntax.FreePresheafEventExtension
+public import Mettapedia.TypeTheory.IndexedPolynomial
 
 /-!
 # A proof-relevant event graph as a nullary rule polynomial
@@ -13,6 +15,8 @@ equation quotient on states.
 Premise-bearing rules need additional recursive positions. The nullary
 comparison is the graph component of a larger operational rule algebra.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

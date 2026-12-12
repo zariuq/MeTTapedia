@@ -1,6 +1,8 @@
-import Mettapedia.Machines.MarkedUndoLog
-import Mathlib.Data.Finset.Card
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.MarkedUndoLog
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Tactic
 
 /-!
 # Validated positions for online undo-log coalescing
@@ -18,6 +20,8 @@ The entry lower bound is for complete-payload journals preserving rollback
 for every current store. It does not bound compressed journals, persistent
 stacks, native instructions, allocation capacity or whole-runtime space.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

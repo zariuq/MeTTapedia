@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SpiceRule
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SpiceRule
 
 /-!
 # Bridge: ρ-Calculus Spice Rule ↔ PLN Temporal Logic
@@ -30,6 +32,8 @@ The spice calculus gives agents three temporal modes:
 - Meredith (2026): "How the Agents Got Their Present Moment"
 - PLN Temporal: Mettapedia.PLN.RuleFamilies.Temporal.PLNTemporal
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TemporalLogic
 

@@ -1,4 +1,7 @@
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Tactic
 
 /-!
 # Composable activation capabilities over one space substrate
@@ -14,6 +17,8 @@ and rho-style communication may coexist without creating a second store or a
 closed enumeration of space kinds.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Dynamics.SpaceActivationPolicy
@@ -24,7 +29,8 @@ universe uTrigger uOccurrence uStore uObservation uReceipt
 inductive Cause (Trigger : Type uTrigger) (Occurrence : Type uOccurrence) where
   | requested (trigger : Trigger) (occurrence : Occurrence)
   | communication (sender receiver : Occurrence)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Dynamics.SpaceActivationPolicy.Cause
 
 namespace Cause
 
@@ -203,12 +209,14 @@ inductive Atom where
   | send
   | receive
   | result
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Dynamics.SpaceActivationPolicy.Canary.Atom
 
 inductive Receipt where
   | evaluated
   | communicated
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Dynamics.SpaceActivationPolicy.Canary.Receipt
 
 abbrev Store := List Atom
 abbrev Activation := Cause Unit Atom

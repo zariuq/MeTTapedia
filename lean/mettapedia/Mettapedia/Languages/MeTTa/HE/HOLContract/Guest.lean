@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.HOLContract.Signature
-import Mettapedia.Languages.HOLLight.MeTTa.TermReading
-import Mettapedia.Languages.HOLLight.MeTTa.TermJudgment
+module
+
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.Signature
+public import Mettapedia.Languages.HOLLight.MeTTa.TermReading
+public import Mettapedia.Languages.HOLLight.MeTTa.TermJudgment
 
 /-!
 # The hosted HOL Light checker decides the contract
@@ -42,6 +44,9 @@ What is not proved here is explicit:
 * The runtime evaluates the Prime spelling of the checker library; that this evaluation returns
   what the modelled library returns is not stated in Lean.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.BindingTemplates
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.BindingTemplates
 
 /-!
 # Quoting and metering the prepared instruction stream
@@ -9,6 +11,8 @@ calls already made. The complete stream's quotation is computed at
 preparation, allowing entry to reject a short work budget before any
 instruction is attempted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

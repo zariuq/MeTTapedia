@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.LambdaContinuedInteraction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SynchronousDecoration
+module
+
+public import Mettapedia.GSLT.LanguageDef.LambdaContinuedInteraction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SynchronousDecoration
 
 /-!
 # Base-interaction coverage of the selected Cost cuts
@@ -9,6 +11,9 @@ Rho also declares a contextual rule with a reduction premise. Covering its
 COMM cut therefore covers all base interactions, but does not implement
 parallel closure. This distinction uses the existing `IsBaseRewrite` notion.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Cost.InteractionCoverage
 

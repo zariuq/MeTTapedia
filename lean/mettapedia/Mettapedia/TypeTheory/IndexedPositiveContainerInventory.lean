@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.IndexedPositiveContainerRecursiveSpace
+module
+
+public import Mettapedia.TypeTheory.IndexedPositiveContainerRecursiveSpace
 
 /-!
 # Complete inventories of indexed registered constructor codes
@@ -7,6 +9,8 @@ The polynomial retains each constructor occurrence and its actual indexed
 container output. Equal codes at different ordinals remain different shapes.
 Its fixed family is generated from the entire inventory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

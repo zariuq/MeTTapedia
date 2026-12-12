@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverStep
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverCode
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverStep
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverCode
+
+@[expose] public section
 
 /-!
 # A fetched run of an ordered observation tape
@@ -321,3 +325,5 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
           (MaskWrites.step touched).union finalMasks, root, zero, one, persistent, exact, source_of_result src (first :: tail)⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverTape
+
+end

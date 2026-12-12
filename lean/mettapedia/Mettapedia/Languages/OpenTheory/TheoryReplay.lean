@@ -1,4 +1,6 @@
-import Mettapedia.Languages.OpenTheory.TheoryClosure
+module
+
+public import Mettapedia.Languages.OpenTheory.TheoryClosure
 
 /-!
 # Exact replay interface for policy-qualified OpenTheory theories
@@ -12,6 +14,9 @@ This is the generic SemanticService-facing boundary.  It does not designate any 
 HOL, and it does not add the still-missing definition or article-machine
 layers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -49,7 +54,7 @@ instance instDecidableEq : DecidableEq Theorem := fun left right =>
 
 end Theorem
 
-private def finsetAll {A : Type*} (values : Finset A)
+def finsetAll {A : Type*} (values : Finset A)
     (predicate : A → Bool) : Bool :=
   Finset.fold Bool.and true predicate values
 

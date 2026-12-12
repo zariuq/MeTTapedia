@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.EpochRollbackLifetime
-import Mettapedia.Machines.ScopedCollectionBoundary
+module
+
+public import Mettapedia.GSLT.Dynamics.EpochRollbackLifetime
+public import Mettapedia.Machines.ScopedCollectionBoundary
 
 /-!
 # Scoped sweeps of the holder graph
@@ -8,6 +10,9 @@ The activation roots of an allocation universe are its current epoch and the obl
 of every live holder, including suspended holders and loans. An eligible sweep performs the
 same queue of deletions in that universe's graph and in its allocation inventory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -56,7 +61,7 @@ theorem queue_safe (d : Universe Address Owner Slot) : ∀ e ∈ d.queue, d.stat
 omit [DecidableEq Slot] in
 theorem queue_distinct (d : Universe Address Owner Slot) : d.queue.Nodup := d.census.queue_distinct d.distinct
 
-private def reapedCensus {state : LoanFrames.State Address Owner} (permanent : Census state.heap)
+def reapedCensus {state : LoanFrames.State Address Owner} (permanent : Census state.heap)
     (queue : List Nat) : Census (state.reap queue).heap where
   owners := permanent.owners
   epochs := permanent.epochs

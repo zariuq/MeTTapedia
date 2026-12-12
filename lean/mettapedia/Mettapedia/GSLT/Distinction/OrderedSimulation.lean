@@ -1,9 +1,12 @@
-import Mathlib.Data.List.Forall2
-import Mathlib.Data.Multiset.Bind
-import Mathlib.Data.Multiset.MapFold
-import Mathlib.Data.Multiset.ZeroCons
-import Mathlib.Logic.Function.Iterate
-import Mathlib.Logic.Relation
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Data.List.Forall2
+public import Mathlib.Data.Multiset.Bind
+public import Mathlib.Data.Multiset.MapFold
+public import Mathlib.Data.Multiset.ZeroCons
+public import Mathlib.Logic.Function.Iterate
+public import Mathlib.Logic.Relation
 
 /-!
 # Ordered relations between nondeterministic machines
@@ -40,6 +43,8 @@ compared on their actual states, not on answer sets or endpoints.
   the whole frontier bag, including a client's full observation of each
   occurrence. Depth-first prefixes remain theorems of the ordered simulation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -573,7 +578,8 @@ namespace OccurrenceControls
 
 inductive Chip where
   | root | left | right | extra
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Distinction.OccurrenceControls.Chip
 
 def chipHalted : Chip → Bool
   | .root => false
@@ -652,7 +658,8 @@ that occurrence has halted. -/
 structure ChipRead where
   chip : Chip
   halted : Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Distinction.OccurrenceControls.ChipRead
 
 def chipRead (system : OrderedSystem Chip) (state : Chip) : ChipRead where
   chip := state
@@ -713,7 +720,8 @@ theorem permuted_successors_change_first :
 inductive Node where
   | start
   | copy (index : Fin 2)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Distinction.OccurrenceControls.Node
 
 def payload : Node → Bool
   | .start => false
@@ -742,7 +750,8 @@ payload. Equal payloads stay attached to distinct indices. -/
 structure NodeRead where
   index : Option (Fin 2)
   payload : Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Distinction.OccurrenceControls.NodeRead
 
 def nodeRead : Node → NodeRead
   | .start => { index := none, payload := false }
@@ -776,7 +785,8 @@ theorem duplicate_payloads_remain_distinct :
 
 inductive Stuck where
   | here
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Distinction.OccurrenceControls.Stuck
 
 /-- A running occurrence whose successor list is empty. -/
 def stuckSystem : OrderedSystem Stuck where

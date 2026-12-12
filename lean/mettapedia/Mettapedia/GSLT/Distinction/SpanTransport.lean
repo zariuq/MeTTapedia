@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
-import Mettapedia.GSLT.Logic.ObservationSpans
-import Mathlib.SetTheory.Cardinal.Finite
+module
+
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
+public import Mettapedia.GSLT.Logic.ObservationSpans
+public import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
 # Two-sided transport of reduction spans by relations
@@ -76,6 +78,8 @@ from the additional resource bounds of `CostSimulation`.
   over published events agrees (`future_related`).  No past law follows (the
   controls).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationNative
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationNative
 
 /-!
 # Supplied equalizer candidates under native normalization
@@ -8,6 +10,8 @@ complete inclusion readout. The earned source equalizer uniqueness compares
 them without replacing the authored candidate code. Mapping that comparison
 then computes the complete native lift of the supplied mapped candidate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

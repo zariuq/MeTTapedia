@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.GSLTBridge
-import Mettapedia.OSLF.Syntax.UniqueDecompositionRepaired
+module
+
+public import Mettapedia.OSLF.Syntax.GSLTBridge
+public import Mettapedia.OSLF.Syntax.UniqueDecompositionRepaired
 
 /-!
 # The generated modalities inside the observational logic
@@ -24,6 +26,8 @@ the observations of the transition system are predicates on *classes*.  These
 cannot be the same thing as soon as the equations identify terms with different
 heads, and that is proved rather than remarked.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

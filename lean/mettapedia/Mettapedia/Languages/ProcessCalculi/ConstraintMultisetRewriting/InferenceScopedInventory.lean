@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceScopedReturned
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshFrameScopeLedger
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceScopedReturned
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshFrameScopeLedger
 
 /-!
 # The full scope inventory accompanies actual inference solver returns
@@ -9,6 +11,9 @@ heterogeneous continuation roots and stored-template captures. The returned
 helper namespace and all prepared ports remain in the ledger. Rigid inference
 data do not justify dropping unrelated retained or template roots.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderLicence
-import Mettapedia.Machines.BoundedDeterministicRun
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderLicence
+public import Mettapedia.Machines.BoundedDeterministicRun
 
 /-!
 # A symbolic firing retains its residual knowledge
@@ -15,6 +17,8 @@ retains the opened information, including any remaining unknowns.
 An opening and its physical selection are supplied separately by
 search; they are not chosen by the unifier.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

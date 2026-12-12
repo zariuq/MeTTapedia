@@ -1,9 +1,13 @@
-import Mettapedia.Languages.Metamath.LanguageDefDSL
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.OSLF.Framework.CategoryBridge
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.Languages.Metamath.LanguageDefDSL
+meta import Mettapedia.Languages.Metamath.LanguageDefDSL
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+meta import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.OSLF.Framework.CategoryBridge
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # Metamath OSLF → NTT Diagnostics
@@ -26,6 +30,8 @@ Negative example:
   categorical/modal facts from the real authored DSL.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.Metamath.NTTDiagnostics
 
 open Mettapedia.Languages.Metamath.LanguageDefDSL
@@ -37,7 +43,7 @@ open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 open Mettapedia.OSLF.Framework.CategoryBridge
 open Mettapedia.OSLF.Framework.ConstructorCategory
 
-private def metamathEquationPredicate (predicate : Pattern → Prop) :
+def metamathEquationPredicate (predicate : Pattern → Prop) :
     EquationPredicate (langGSLT metamathCore) :=
   equationPredicateOfEquationFree (by rfl) predicate
 

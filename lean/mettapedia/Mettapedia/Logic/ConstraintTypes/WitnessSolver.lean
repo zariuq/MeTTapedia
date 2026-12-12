@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ConstraintTypes.Contracts
+module
+
+public import Mettapedia.Logic.ConstraintTypes.Contracts
 
 /-!
 # Query-directed shared type witnesses
@@ -13,6 +15,8 @@ this query. Infinitely polymorphic observations such as an uninstantiated empty
 list use the symbolic solver in DeclarationTyping instead. This module is
 a finite-observation specialization, not the general admission algorithm.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

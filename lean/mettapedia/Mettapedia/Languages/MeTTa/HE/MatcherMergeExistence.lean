@@ -1,5 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.MatchSolutionTheory
-import Mettapedia.Languages.MeTTa.HE.UnificationCompleteness
+module
+
+public import Mettapedia.Languages.MeTTa.HE.MatchSolutionTheory
+public import Mettapedia.Languages.MeTTa.HE.UnificationCompleteness
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 
@@ -361,3 +367,5 @@ theorem jointHESystem_robinson_succeeds
     · exact HEEquations_satisfied hmatched eq h
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
+
+end

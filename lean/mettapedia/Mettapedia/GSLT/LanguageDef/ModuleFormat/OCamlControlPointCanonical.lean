@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPoint
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCanonicalState
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveRowTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPoint
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCanonicalState
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveRowTyping
 
 /-! Canonical commitment fixes every source control point, including pending
 administrative configurations. Ordered vectors retain their original order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

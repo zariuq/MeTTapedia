@@ -1,7 +1,9 @@
-import Mathlib.Data.ENNReal.BigOperators
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mettapedia.UniversalAI.UniversalPrediction.PrefixMeasure
+module
+
+public import Mathlib.Data.ENNReal.BigOperators
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mettapedia.UniversalAI.UniversalPrediction.PrefixMeasure
 
 /-!
 # Finite-horizon expectations for prefix measures (Hutter 2005, Chapter 3)
@@ -15,6 +17,8 @@ Rather than developing full measure theory on `𝔹^ℕ`, we use the induced fin
 distribution `PrefixMeasure.prefixPMF` from `PrefixMeasure.lean` and define expectations as
 finite sums.
 -/
+
+@[expose] public section
 
 noncomputable section
 

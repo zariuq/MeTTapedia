@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachine
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachine
 
 /-!
 # Natural semantics of separately scoped suspension code
@@ -18,6 +20,9 @@ these cases remain explicit rather than being confused with a false judgment.
 Finite natural derivations make no termination or source--machine adequacy
 claim by themselves.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

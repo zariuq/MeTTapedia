@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsQuantum
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsQuantum
 
 /-!
 # When classical grades suffice: global sections, and a family that has none
@@ -40,6 +42,9 @@ weights in every context.
 * **A probability forgets phase** (`phase_blind_twin`): replacing the `Y` factors by real signs keeps
   every history's Born weight, and changes a coherent weight from `0` to `4`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

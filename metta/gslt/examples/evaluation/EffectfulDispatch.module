@@ -1,0 +1,78 @@
+Module EffectfulDispatch {
+  Theory Trials() {
+    Types { Store; Arm; Answer; Guard; Trial; }
+    Terms {
+      "Clean" . |- "clean" : Store;
+      "Written" . |- "written" : Store;
+      "Draft" . |- "draft" : Arm;
+      "Offer" . |- "offer" : Arm;
+      "ReadClean" . |- "clean answer" : Answer;
+      "ReadWritten" . |- "written answer" : Answer;
+      "Proceed" . |- "proceed" : Guard;
+      "Skip" . |- "skip" : Guard;
+      "Suspend" . |- "suspend" : Guard;
+      "GuardOf" . a:Arm, w:Store |- "guard" a w : Guard;
+      "LiveTrial" . a:Arm, w:Store |- "live" a w : Trial;
+      "PrivateTrial" . a:Arm, w:Store |- "private" a w : Trial;
+      "Miss" . w:Store |- "miss" w : Trial;
+      "Hit" . a:Answer, w:Store |- "hit" a w : Trial;
+    }
+    Equations {}
+    Rewrites {
+      Guard : "GuardOf"(a,w) ~> "Proceed";
+      LiveDraft : "LiveTrial"("Draft",w) ~> "Miss"("Written");
+      PrivateDraft : "PrivateTrial"("Draft",w) ~> "Miss"("Written");
+      LiveClean : "LiveTrial"("Offer","Clean") ~> "Hit"("ReadClean","Written");
+      PrivateClean : "PrivateTrial"("Offer","Clean") ~> "Hit"("ReadClean","Written");
+      LiveWritten : "LiveTrial"("Offer","Written") ~> "Hit"("ReadWritten","Written");
+      PrivateWritten : "PrivateTrial"("Offer","Written") ~> "Hit"("ReadWritten","Written");
+    }
+  }
+  Theory GuardReplies() {
+    Trials() Terms {
+      "ReadGuard" . a:Arm, w:Store |- "read guard" a w : Guard;
+    } Rewrites {
+      PauseDraft : "ReadGuard"("Draft",w) ~> "Suspend";
+      SkipOffer : "ReadGuard"("Offer",w) ~> "Skip";
+    }
+  }
+  Theory Branching() {
+    Trials() Rewrites {
+      AlsoSkip : "GuardOf"("Draft","Clean") ~> "Skip";
+    }
+  }
+  Theory ForkTrial() {
+    Trials() Rewrites {
+      AlsoHit : "PrivateTrial"("Draft","Clean") ~> "Hit"("ReadWritten","Clean");
+    }
+  }
+  Theory Duplicate() {
+    Trials() Rewrites {
+      AlsoProceed : "GuardOf"("Offer",w) ~> "Proceed";
+    }
+  }
+  Theory Cycling() {
+    Trials() Rewrites {
+      Again : "GuardOf"("Draft","Clean") ~> "GuardOf"("Draft","Clean");
+    }
+  }
+  Theory NamedStore() {
+    Trials() Terms {
+      "v" . |- "archived" : Store;
+    }
+  }
+  Theory NamedVariable() {
+    Trials() Rewrites {
+      RetryDraft : "GuardOf"("Draft",DispatchScan_0) ~> "Proceed";
+    }
+  }
+  Theory GrowingStore() {
+    Trials() Terms {
+      "Next" . before:Store |- "next" before : Store;
+    } Rewrites {
+      Advance : "LiveTrial"("Offer",w) ~> "LiveTrial"("Offer","Next"(w));
+      PublishHere : "LiveTrial"("Offer",w) ~> "Hit"("ReadWritten",w);
+    }
+  }
+  theory Trials()
+}

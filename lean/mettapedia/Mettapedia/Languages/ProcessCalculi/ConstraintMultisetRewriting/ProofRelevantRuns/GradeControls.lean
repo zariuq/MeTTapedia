@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofRelevantRuns.Grades
+module
+
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofRelevantRuns.Grades
 
 /-!
 # Controls: counting and absence interchange only within their grade
@@ -17,6 +19,8 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofRele
   most permissive sound admissibility, two orders that run to one state. This is the one-frame form
   of the failure of the interchange law for absence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

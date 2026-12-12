@@ -1,4 +1,6 @@
-import Mettapedia.Machines.PrefixPortfolio
+module
+
+public import Mettapedia.Machines.PrefixPortfolio
 
 /-!
 # Single-turn execution of retained prefix portfolios
@@ -12,6 +14,8 @@ slot. It does not assign unit machine cost to constructing the phase list,
 initializing a worker, or inspecting an encoded output. Those costs remain
 outside this clock model's machine-transition accounting.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

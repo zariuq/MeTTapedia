@@ -1,7 +1,9 @@
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.Probability.ConditionalProbability
-import Mettapedia.ProbabilityTheory.Basic
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
+module
+
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.Probability.ConditionalProbability
+public import Mettapedia.ProbabilityTheory.Basic
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
 
 /-!
 # Fréchet Bounds and PLN Consistency
@@ -25,6 +27,8 @@ but is **derived from fundamental probability theory** (Fréchet 1935).
 - [Fréchet inequalities - Wikipedia](https://en.wikipedia.org/wiki/Fréchet_inequalities)
 - [UCLA Causality Blog on Fréchet Bounds](https://causality.cs.ucla.edu/blog/index.php/2019/11/05/frechet-inequalities/)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNFrechetBounds
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.WellFormedRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.WellFormedRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
 
 /-!
 # The control on a whole run: a name used outside its scope
@@ -26,6 +28,8 @@ the scope clause and only it (`query_not_scoped`, `query_other_clauses`).
 So outside the scope clause of the hygiene lemma, and only outside it, the source answers `one` and
 no run of the step answers anything (`source_and_step_part`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -262,7 +266,7 @@ theorem step_dies {n a : ℕ} {s s' : HostState MSig} (rep : Represents N progra
     (∃ a', Represents N program n stepChild s' a') ∧ ∀ s'', ¬ Fires N program s' s'' := by
   have child : ∃ a', Represents N program n stepChild s' a' := by
     obtain ⟨⟨rule, member, ext, opening, selection, seen⟩, admitted, rfl⟩ := fires
-    rcases (mem_translate N).mp member with control | ⟨e, eMember, _⟩
+    rcases (mem_translate N).mp ⟨member.1, member.2⟩ with control | ⟨e, eMember, _⟩
     · rcases (mem_controlRules N).mp control with rfl | rfl | rfl | rfl | rfl | rfl
       · obtain ⟨_, _, _, B, h, reads, _⟩ := admitted_takes_alternative N rep admitted rfl rfl rfl
           (fun h => ⟨_, _, congrArg observe (instantiate_altN N h _ _)⟩)

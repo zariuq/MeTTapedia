@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.CwfYonedaProductFamilyComparison
-import Mettapedia.TypeTheory.DisplayedPresheafPiSectionEvaluation
+module
+
+public import Mettapedia.TypeTheory.CwfYonedaProductFamilyComparison
+public import Mettapedia.TypeTheory.DisplayedPresheafPiSectionEvaluation
 
 /-!
 # The whole-family comparison preserves dependent function sections
@@ -9,6 +11,9 @@ function section to its independently constructed native abstraction.
 Generic-future evaluation proves the comparison at every environment, not
 only at a chosen present argument.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

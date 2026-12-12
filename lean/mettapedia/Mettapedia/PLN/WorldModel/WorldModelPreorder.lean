@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # Core BinaryEvidence Preorders
@@ -24,6 +26,8 @@ There is no single canonical "better evidence" order — it must be parameterize
 prior context. (Hawthorne, "The Lockean Thesis and the Logic of Belief";
 Foley, "Degrees of Belief".)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.WorldModelPreorder
 

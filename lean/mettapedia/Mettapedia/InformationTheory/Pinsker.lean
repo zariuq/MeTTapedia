@@ -1,5 +1,7 @@
-import Mettapedia.InformationTheory.ConditionalMutualInformation
-import Mettapedia.UniversalAI.UniversalPrediction.Entropy
+module
+
+public import Mettapedia.InformationTheory.ConditionalMutualInformation
+public import Mettapedia.UniversalAI.UniversalPrediction.Entropy
 
 /-!
 # Finite Pinsker inequality
@@ -23,6 +25,8 @@ The split into `{q ≤ p}` uses `Decidable (· ≤ ·)` on `ℝ`. That decidabil
 the one already constructed for `LinearOrder ℝ` under `open scoped Classical`
 in the real-number library. This file adds no axiom.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.InformationTheory
 

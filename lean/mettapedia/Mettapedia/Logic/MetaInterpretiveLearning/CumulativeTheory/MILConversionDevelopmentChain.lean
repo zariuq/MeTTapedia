@@ -1,4 +1,6 @@
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionDevelopment
+module
+
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionDevelopment
 
 /-!
 # Cofinal development of a native chain eliminator
@@ -7,6 +9,9 @@ The two recursive eliminator calls retain the developed source hypotheses.
 Independently developed copies of the metadata remain coherent in the original
 authored conversion relation. No conversion decision procedure is used.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

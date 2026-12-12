@@ -1,4 +1,44 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.IntegerWordLibrarySource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.IntegerWordLibrarySource
+
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.IntegerWordLibrarySource
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.IntegerWordLibrarySource
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Termination
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! Actual sequential, mailbox-adapter, actor and portable-dispatch source
 libraries loaded in declaration order. Loading checks namespace extension;
@@ -30,12 +70,12 @@ def portableSource : ProgramQuotation.QuotedProgram := petta_source_file%
   "../../../../../../../../metta/gslt/lib/gslt_erlang_actors_portable.metta"
   sha256 "5798d4ec80b40f207a6a22447e279152e260a4ceb6585b7142944ef0977a79fa"
 
-def library : Library := ⟨IntegerWordLibrarySource.runtime, source.program, ["gslt:er:"]⟩
-def rhoLibrary : Library := ⟨library.runtime, rhoSource.program, ["gslt:er-rho:"]⟩
-def actorLibrary : Library := ⟨rhoLibrary.runtime, actorSource.program, ["gslt:er-actor:"]⟩
+@[expose] def library : Library := ⟨IntegerWordLibrarySource.runtime, source.program, ["gslt:er:"]⟩
+@[expose] def rhoLibrary : Library := ⟨library.runtime, rhoSource.program, ["gslt:er-rho:"]⟩
+@[expose] def actorLibrary : Library := ⟨rhoLibrary.runtime, actorSource.program, ["gslt:er-actor:"]⟩
 def portableLibrary : Library := ⟨actorLibrary.runtime, portableSource.program,
   ["gslt:er-actor:choices-portable", "gslt:er-actor:continue-portable"]⟩
-def runtime := actorLibrary.runtime
+@[expose] def runtime := actorLibrary.runtime
 def portableRuntime := portableLibrary.runtime
 
 theorem checked : library.check = true := by decide +kernel
@@ -49,3 +89,5 @@ theorem portable_checked : portableLibrary.check = true := by decide +kernel
 #print axioms portable_checked
 
 end Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangControllerSource
+
+end

@@ -1,4 +1,7 @@
-import Std
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Std
 
 /-!
 # Hierarchy compaction requests, retained history, and publication recovery
@@ -23,6 +26,8 @@ crash-atomic filesystem assumption is used.  These are checked model laws, not
 a verification claim about the unmodified native service.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.HierarchyCompactionContract
@@ -37,12 +42,13 @@ inductive Wire where
   | symbol (name : String)
   | string (value : String)
   | expr (items : List Wire)
-  deriving Repr
+derive_repr_matchers _root_.Mettapedia.Machines.HierarchyCompactionContract.Wire
 
 structure CompactRequest where
   requestId : String
   spaceUuid : String
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.HierarchyCompactionContract.CompactRequest
 
 def encodeRequest (request : CompactRequest) : Wire :=
   .expr [.symbol "request", .string request.requestId,
@@ -61,12 +67,14 @@ def decodeRequest : Wire → Option CompactRequest
 inductive ReplyBody where
   | ok (answer : String)
   | error (reason : String)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.HierarchyCompactionContract.ReplyBody
 
 structure Reply where
   requestId : String
   body : ReplyBody
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.HierarchyCompactionContract.Reply
 
 def encodeReply (reply : Reply) : Wire :=
   match reply.body with
@@ -92,38 +100,43 @@ structure Call where
   socket : String
   request : Wire
   timeoutMs : Nat
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.Machines.HierarchyCompactionContract.Call
 
 /-! ## Logical history and physical compaction -/
 
 inductive RetentionPolicy where
   | allVersions
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.HierarchyCompactionContract.RetentionPolicy
 
 structure Record (Id : Type u) (Payload : Type v) where
   id : Id
   revision : Nat
   payload : Payload
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.HierarchyCompactionContract.Record
 
 structure Node (Id : Type u) where
   id : Id
   revision : Nat
   children : List Id
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.HierarchyCompactionContract.Node
 
 structure Store (Id : Type u) (Payload : Type v) where
   records : List (Record Id Payload)
   nodes : List (Node Id)
   retention : RetentionPolicy
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.HierarchyCompactionContract.Store
 
 structure PhysicalStore (Id : Type u) (Payload : Type v) where
   current : List (Record Id Payload)
   archive : List (Record Id Payload)
   nodes : List (Node Id)
   retention : RetentionPolicy
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.HierarchyCompactionContract.PhysicalStore
 
 /-- A read addresses both record identity and immutable revision. -/
 def readRecord [DecidableEq Id] (records : List (Record Id Payload))
@@ -246,13 +259,15 @@ structure Generation (Id : Type u) (Payload : Type v) where
   identity : Nat
   store : Store Id Payload
   complete : Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.HierarchyCompactionContract.Generation
 
 structure Publication (Id : Type u) (Payload : Type v) where
   published : List (Generation Id Payload)
   pending : List (Generation Id Payload)
   committed : Option Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.HierarchyCompactionContract.Publication
 
 /-- Only the published generation named by the commit pointer can be recovered. -/
 def recover [DecidableEq Id] (publication : Publication Id Payload) : Option (Store Id Payload) :=

@@ -1,8 +1,10 @@
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Data.Set.BoolIndicator
-import Mathlib.Topology.Clopen
-import Mathlib.Topology.Compactness.Compact
-import Mathlib.Topology.Homeomorph.Defs
+module
+
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Set.BoolIndicator
+public import Mathlib.Topology.Clopen
+public import Mathlib.Topology.Compactness.Compact
+public import Mathlib.Topology.Homeomorph.Defs
 
 /-!
 # Cantor space as the limit of its finite shadows
@@ -30,6 +32,8 @@ No computability notion for functionals on Cantor space is used: mathlib's `Recu
 relative to a fixed oracle set, not uniform in the oracle, so the statement here is the
 decision-tree form.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

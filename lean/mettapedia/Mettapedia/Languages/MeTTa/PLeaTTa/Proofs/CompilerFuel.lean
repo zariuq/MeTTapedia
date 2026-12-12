@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.PLeaTTa.Compile
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Compile
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 

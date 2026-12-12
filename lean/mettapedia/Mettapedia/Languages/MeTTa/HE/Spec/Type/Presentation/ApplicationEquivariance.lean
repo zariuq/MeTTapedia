@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.PrincipalAlpha
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Completeness
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ExactNormal
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.PrincipalAlpha
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Completeness
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ExactNormal
 
 /-!
 # Alpha equivariance of finite application presentations
@@ -12,6 +14,9 @@ complete consistency theory, and therefore preserves both success and
 failure.  Successful outputs are compared through normal-presentation
 principality rather than by identifying finite substitution records.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ApplicationEquivariance
 

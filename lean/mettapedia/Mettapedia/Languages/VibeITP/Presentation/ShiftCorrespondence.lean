@@ -1,6 +1,8 @@
-import Mettapedia.Languages.VibeITP.Presentation.ShiftProgram
-import Mettapedia.Languages.VibeITP.Presentation.SpecFacts
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.ShiftProgram
+public import Mettapedia.Languages.VibeITP.Presentation.SpecFacts
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
 
 /-!
 # Authored Vibe lookup, depth and shift correspondence
@@ -9,6 +11,9 @@ The shared equation evaluator executes the declared traversal and guards.
 The host supplies only scalar natural arithmetic and typed list views.
 The reference results are the independent Vibe specification computations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

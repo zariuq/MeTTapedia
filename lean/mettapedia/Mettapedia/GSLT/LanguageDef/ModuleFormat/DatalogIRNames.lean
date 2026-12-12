@@ -1,9 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRJoin
-import Mathlib.Tactic.IntervalCases
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRJoin
+public import Mathlib.Tactic.IntervalCases
+public import Std.Data.String.ToNat
+import all Init.Data.Repr
 
 /-! Compiler-generated names distinguish pools, logical variables and every
 anonymous occurrence, including different argument positions in one clause. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.ModeStateProductTopologyObstruction
-import Mathlib.Analysis.Normed.Group.FunctionSeries
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ModeStateProductTopologyObstruction
+public import Mathlib.Analysis.Normed.Group.FunctionSeries
 
 /-!
 # Product-Topology Continuity on the Same Mode State
@@ -11,6 +13,8 @@ statistic, cutoff potential, and Cole-Hopf datum. This gives a clean Lean split
 between a good summable observable and a bad tail-detecting one on one common
 state space.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Formats.MMB.Machine
+module
+
+public import Mettapedia.Languages.MM0.Formats.MMB.Machine
 
 /-!
 # Dependency controls for the theorem-variable and dummy-injectivity defects
@@ -9,15 +11,17 @@ analysis can intentionally bind that slot. A generalization axiom with an
 independent formula argument cannot then be instantiated with `isz x`.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MM0.Formats.MMB.DependencyControls
 
-private def x : ExprType := ⟨0, true, {0}⟩
-private def y : ExprType := ⟨0, true, {1}⟩
-private def wff : ExprType := ⟨1, false, ∅⟩
-private def iszX : ExprType := ⟨1, false, appDeps .assertion [x] wff [x]⟩
-private def iszY : ExprType := ⟨1, false, appDeps .assertion [x] wff [y]⟩
+def x : ExprType := ⟨0, true, {0}⟩
+def y : ExprType := ⟨0, true, {1}⟩
+def wff : ExprType := ⟨1, false, ∅⟩
+def iszX : ExprType := ⟨1, false, appDeps .assertion [x] wff [x]⟩
+def iszY : ExprType := ⟨1, false, appDeps .assertion [x] wff [y]⟩
 
 theorem theorem_bound_argument_counted : iszX.deps = {0} := by decide
 theorem definition_can_bind_argument : appDeps .definition [x] wff [x] = ∅ := by decide
@@ -29,7 +33,7 @@ theorem declared_dependency_is_accepted : thmArgsDisjoint [x, ⟨1, false, {0}�
 /-- Omitting the bound-slot dependency is exactly enough to hide the violation. -/
 theorem omitted_dependency_would_accept : thmArgsDisjoint [x, wff] [x, wff] = true := by decide
 
-private def store : List Alloc := [⟨.var 0, x⟩, ⟨.var 1, y⟩, ⟨.app 0 [0, 1], ⟨1, false, {0, 1}⟩⟩]
+def store : List Alloc := [⟨.var 0, x⟩, ⟨.var 1, y⟩, ⟨.app 0 [0, 1], ⟨1, false, {0, 1}⟩⟩]
 
 theorem collapsed_dummy_rejected :
     unifyStep store .definition ⟨[0], [(0, false)], [], []⟩ (.dummy 0) = none := by decide

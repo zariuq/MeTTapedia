@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Coordination.Declarations
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+public import Mettapedia.GSLT.Coordination.Declarations
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # The coordination classifier, exact, with every verdict proved sufficient
@@ -61,6 +63,9 @@ class.
 * `Controls.owner_routing_needed`: the same claims run at two replicas violate the invariant that
   the owner keeps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Bridges.TypeTheory.ContextualObservedNativeReadout
-import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraControls
+module
+
+public import Mettapedia.OSLF.Bridges.TypeTheory.ContextualObservedNativeReadout
+public import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraControls
 
 /-!
 # Native predicate controls with infinitely many declared result values
@@ -10,6 +12,9 @@ receipt tag has no such factorization, although it is a genuine stable native
 predicate. Omitting readings makes all terminal results ordinary bisimilar
 and therefore loses the positive result classifier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

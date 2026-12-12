@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionReadback
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionReadback
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternSource
 
 /-! A generated function dispatch followed by a successful pattern rule
 reflects to the independent source application, including recursive slots.
 No source declaration is inferred from a target code number alone.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Quotient
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualCategory
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.ContextualSubstitutionEquality
+module
+
+public import Mathlib.CategoryTheory.Quotient
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualCategory
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.ContextualSubstitutionEquality
 
 /-!
 # The typed equation quotient of admitted substitutions
@@ -10,6 +12,8 @@ component typing. The congruence uses dependent typed substitution equality,
 including its retyping between component annotations. Composition closure
 introduces no additional arrow equations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlDivisionAdequacy
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlUnaryAdequacy
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlDivisionAdequacy
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlUnaryAdequacy
 
 /-! Completed observations separate ordinary division faults from values,
 truncating remainder from Euclidean remainder, and wrapped minimum-integer
 negation from a positive unwrapped result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

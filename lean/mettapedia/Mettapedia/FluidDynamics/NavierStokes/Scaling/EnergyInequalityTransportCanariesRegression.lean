@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.EnergyInequalityTransportCanaries
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.EnergyInequalityTransportCanaries
 
 /-!
 # Navier-Stokes energy-inequality transport canary regressions
 
 Regression aliases for the finite energy-inequality transport canaries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

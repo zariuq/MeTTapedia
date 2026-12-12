@@ -1,5 +1,7 @@
-import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNTypedSemanticLayerBridge
-import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNHigherOrderHOLAssocPatBridge
+module
+
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNTypedSemanticLayerBridge
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNHigherOrderHOLAssocPatBridge
 
 /-!
 # Typed Semantic-Layer Consumers for ASSOC/PAT
@@ -12,6 +14,8 @@ et al. (*Probabilistic Logic Networks*, Springer 2009) over Henkin semantics
 chooses a channel; all score semantics and same-intent reasoning remain those
 of `PLNHigherOrderHOLAssocPatBridge`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.ConceptGeometry.AssocPat.PLNHigherOrderHOLAssocPatBridge
 

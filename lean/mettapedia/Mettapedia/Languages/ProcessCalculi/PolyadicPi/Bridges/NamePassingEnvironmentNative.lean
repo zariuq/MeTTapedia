@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironment
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.NativeTypes
-import Mettapedia.GSLT.Core.OperationalRealizationOSLF
-import Mettapedia.GSLT.Core.OperationalRealizationAccounts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironment
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.NativeTypes
+public import Mettapedia.GSLT.Core.OperationalRealizationOSLF
+public import Mettapedia.GSLT.Core.OperationalRealizationAccounts
 
 /-!
 # Native execution and accounts of persistent name-passing environments
@@ -17,6 +19,9 @@ This is an execution and native-predicate comparison. It does not reflect
 arbitrary target schedules, claim a call-by-need cache, identify the canonical
 LanguageDef static engine, or transport all dependent type formers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

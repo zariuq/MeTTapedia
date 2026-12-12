@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Instantiation
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.FreshnessCore
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Instantiation
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.FreshnessCore
 
 /-!
 # Ordered runtime type presentations
@@ -18,6 +20,9 @@ fuel.  The concrete runtime correspondence is proved in the conformance
 layer; until both directions are established, consumers must not treat the
 relation as an executable characterization.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Exact
 
@@ -443,7 +448,7 @@ theorem RuntimeTypePackagesRel.nonempty
 
 /-! ## Alpha-exactness boundary -/
 
-private def polymorphicNullarySpace : Space :=
+def polymorphicNullarySpace : Space :=
   Space.ofList [
     .expression [.symbol ":", .symbol "poly",
       .expression [.symbol "->", .var "t"]]]
@@ -451,7 +456,7 @@ private def polymorphicNullarySpace : Space :=
 private def polymorphicNullaryArrow : Atom :=
   .expression [.symbol "->", .var "t"]
 
-private def polymorphicNullaryCall : Atom :=
+def polymorphicNullaryCall : Atom :=
   .expression [.symbol "poly"]
 
 private def taggedTypeRename (tag name : String) : String :=
@@ -554,7 +559,7 @@ private theorem closedVariant (avoid : List String) (name : String) :
     by simp [renameTypeVars], ?_⟩
   simp [TypeSubst.typeVars]
 
-private def nullarySpace : Space :=
+def nullarySpace : Space :=
   Space.ofList [
     .expression [.symbol ":", .symbol "constant",
       .expression [.symbol "->", .symbol "R"]]]
@@ -623,14 +628,14 @@ theorem nullary_application_emits_return :
 /-! The repair-#7 scope canary uses the same source spelling `t` in an
 operator annotation and an unrelated argument annotation. -/
 
-private def scopedInferenceSpace : Space :=
+def scopedInferenceSpace : Space :=
   Space.ofList [
     .expression [.symbol ":", .symbol "g",
       .expression [.symbol "->", .var "t", .symbol "A", .symbol "R"]],
     .expression [.symbol ":", .symbol "b", .symbol "B"],
     .expression [.symbol ":", .symbol "k", .var "t"]]
 
-private def scopedArgumentSubstitution : TypeSubst :=
+def scopedArgumentSubstitution : TypeSubst :=
   [("u", .symbol "A"), ("v", .symbol "B")]
 
 private theorem scopedGPackages :
@@ -807,7 +812,7 @@ theorem independent_annotation_variables_infer_return :
       (ApplicationPackageSuccessRel.mk rfl scopedArgumentsMatch)
   · simp
 
-private def malformedArrowSpace : Space :=
+def malformedArrowSpace : Space :=
   Space.ofList [
     .expression [.symbol ":", .symbol "malformed",
       .expression [.symbol "->"]]]

@@ -1,6 +1,8 @@
-import Mettapedia.Logic.Relation.RankedReachability
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.Housekeeping
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.StepSpan
+module
+
+public import Mettapedia.Logic.Relation.RankedReachability
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.Housekeeping
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.StepSpan
 
 /-!
 # The reflective calculus on the step of a program, by ordinary instantiation
@@ -19,6 +21,9 @@ twin-binder signature (`theStep`). Its transitions are `Succ theStep.toStep`.
   program, whose made row of communication is the continuation instantiated at the received name
   and process; housekeeping runs are bounded by the spine weight.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -115,7 +120,7 @@ theorem communication_sound {s s' : State} {P : RhoProcess} {value : ℕ → G [
 /-- **A canonically opened rule with a well-shaped selection is admitted** once a grounding solves
 its information. -/
 theorem canonical_admits {s : State} (r : RuleSyntax.Rule (RuleSyntax.Contextual.Terms sig))
-    (member : r ∈ program) (selection : Selection ℕ) (noRead : selection.read = [])
+    (occurrence : program.Occurrences r) (selection : Selection ℕ) (noRead : selection.read = [])
     (noChecks : r.body.checks = []) (noCollect : r.collect = [])
     (takenNodup : selection.taken.Nodup) (madeNodup : selection.made.Nodup)
     (takeLen : r.body.take.length = selection.taken.length) (readLen : r.body.read.length = 0)
@@ -123,9 +128,9 @@ theorem canonical_admits {s : State} (r : RuleSyntax.Rule (RuleSyntax.Contextual
     (takenPresent : ∀ o ∈ selection.taken, o ∈ s.present)
     (madeFresh : ∀ o ∈ selection.made, o ∉ s.present)
     (solved : ∃ g, GroundSolves g
-      ((RuleSyntax.Contextual.canonical (F := s.frame) r member selection []).information knowledge s)) :
-    (RuleSyntax.Contextual.canonical (F := s.frame) r member selection []).Admits knowledge s := by
-  refine ⟨⟨canonical_fresh_here s r member selection [], takenNodup, madeNodup, takeLen, ?_, produceLen,
+      ((RuleSyntax.Contextual.canonical (F := s.frame) r occurrence selection []).information knowledge s)) :
+    (RuleSyntax.Contextual.canonical (F := s.frame) r occurrence selection []).Admits knowledge s := by
+  refine ⟨⟨canonical_fresh_here s r occurrence selection [], takenNodup, madeNodup, takeLen, ?_, produceLen,
     by simp [RuleSyntax.Contextual.canonical, noCollect]⟩, ⟨?_, ?_, ?_, ?_, ?_⟩,
     (solvable_iff _).mpr solved, ?_⟩
   · show r.body.read.length = selection.read.length
@@ -143,10 +148,10 @@ theorem canonical_admits {s : State} (r : RuleSyntax.Rule (RuleSyntax.Contextual
     simp [RuleSyntax.Contextual.canonical, Selection.commit] at inside
   · intro _ _ _
     have noOpenedChecks : (RuleSyntax.Firing.opened knowledge
-        (RuleSyntax.Contextual.canonical (F := s.frame) r member selection [])).checks = [] := by
+        (RuleSyntax.Contextual.canonical (F := s.frame) r occurrence selection [])).checks = [] := by
       simp [RuleSyntax.Firing.opened, RuleInstance.map, RuleSyntax.Contextual.canonical, noChecks]
     have noOpenedCollect : (RuleSyntax.Firing.collectOpened knowledge
-        (RuleSyntax.Contextual.canonical (F := s.frame) r member selection [])) = [] := by
+        (RuleSyntax.Contextual.canonical (F := s.frame) r occurrence selection [])) = [] := by
       simp [RuleSyntax.Firing.collectOpened, RuleSyntax.Contextual.canonical, noCollect]
     refine ⟨fun c inside => ?_, fun q inside => ?_⟩
     · rw [noOpenedChecks] at inside
@@ -157,13 +162,13 @@ theorem canonical_admits {s : State} (r : RuleSyntax.Rule (RuleSyntax.Contextual
 /-- **The grounding of a canonical firing**: a solution of the knowledge and an assignment of the
 rule's unknowns that equates each take pattern with its row. -/
 theorem copair_solves {s : State} (r : RuleSyntax.Rule (RuleSyntax.Contextual.Terms sig))
-    (member : r ∈ program) (selection : Selection ℕ) (noRead : selection.read = [])
+    (occurrence : program.Occurrences r) (selection : Selection ℕ) (noRead : selection.read = [])
     (noTell : r.body.tell = []) (g₀ : Grounding s.frame) (known : GroundSolves g₀ s.knowledge)
     (h : Grounding r.locals)
     (takes : ∀ p o, (p, o) ∈ r.body.take.zip selection.taken →
       ObsSimilar (instantiateObservation h p) (instantiateObservation g₀ (s.label o))) :
     GroundSolves (RuleSyntax.Contextual.copair sig (B := groundFrame) g₀ h)
-      ((RuleSyntax.Contextual.canonical (F := s.frame) r member selection []).information
+      ((RuleSyntax.Contextual.canonical (F := s.frame) r occurrence selection []).information
         knowledge s) := by
   intro e inside
   unfold RuleSyntax.Firing.information at inside
@@ -232,7 +237,7 @@ theorem heat_exists {s : State} {P : RhoProcess} {value : ℕ → G [] .pr}
     | .first => a
     | .rest => r
   let selection : Selection ℕ := ⟨[o], [], [o₄, o₅]⟩
-  have admitted := canonical_admits (s := s) heatRule heatRule_mem selection rfl rfl rfl
+  have admitted := canonical_admits (s := s) heatRule heatOccurrence selection rfl rfl rfl
     (by simp [selection]) (by simp [selection, distinct]) rfl rfl rfl
     (by simp [selection, present]) (by
       intro x inside
@@ -240,7 +245,7 @@ theorem heat_exists {s : State} {P : RhoProcess} {value : ℕ → G [] .pr}
       rcases inside with rfl | rfl
       · exact fresh₄
       · exact fresh₅)
-    ⟨_, copair_solves heatRule heatRule_mem selection rfl rfl g₀ known h (by
+    ⟨_, copair_solves heatRule heatOccurrence selection rfl rfl g₀ known h (by
       intro p x inside
       simp only [selection, heatRule, List.zip_cons_cons, List.zip_nil_right, List.mem_cons,
         List.not_mem_nil, or_false, Prod.mk.injEq] at inside
@@ -259,10 +264,10 @@ theorem clearBag_exists {s : State} {P : RhoProcess} {value : ℕ → G [] .pr}
   obtain ⟨g₀, known⟩ := represented.solvable
   let h : Grounding groundFrame := fun e => nomatch e
   let selection : Selection ℕ := ⟨[o], [], []⟩
-  have admitted := canonical_admits (s := s) clearBagRule clearBagRule_mem selection rfl rfl rfl
+  have admitted := canonical_admits (s := s) clearBagRule clearBagOccurrence selection rfl rfl rfl
     (by simp [selection]) (by simp [selection]) rfl rfl rfl
     (by simp [selection, present]) (by simp [selection])
-    ⟨_, copair_solves clearBagRule clearBagRule_mem selection rfl rfl g₀ known h (by
+    ⟨_, copair_solves clearBagRule clearBagOccurrence selection rfl rfl g₀ known h (by
       intro p x inside
       simp only [selection, clearBagRule, List.zip_cons_cons, List.zip_nil_right, List.mem_cons,
         List.not_mem_nil, or_false, Prod.mk.injEq] at inside
@@ -278,10 +283,10 @@ theorem clearZero_exists {s : State} {P : RhoProcess} {value : ℕ → G [] .pr}
   obtain ⟨g₀, known⟩ := represented.solvable
   let h : Grounding groundFrame := fun e => nomatch e
   let selection : Selection ℕ := ⟨[o], [], []⟩
-  have admitted := canonical_admits (s := s) clearZeroRule clearZeroRule_mem selection rfl rfl rfl
+  have admitted := canonical_admits (s := s) clearZeroRule clearZeroOccurrence selection rfl rfl rfl
     (by simp [selection]) (by simp [selection]) rfl rfl rfl
     (by simp [selection, present]) (by simp [selection])
-    ⟨_, copair_solves clearZeroRule clearZeroRule_mem selection rfl rfl g₀ known h (by
+    ⟨_, copair_solves clearZeroRule clearZeroOccurrence selection rfl rfl g₀ known h (by
       intro p x inside
       simp only [selection, clearZeroRule, List.zip_cons_cons, List.zip_nil_right, List.mem_cons,
         List.not_mem_nil, or_false, Prod.mk.injEq] at inside
@@ -304,10 +309,10 @@ theorem comm_exists {s : State} {P : RhoProcess} {value : ℕ → G [] .pr}
     | .body => b₁
     | .payload => q₂
   let selection : Selection ℕ := ⟨[o₁, o₂], [], [o₃]⟩
-  have admitted := canonical_admits (s := s) commRule commRule_mem selection rfl rfl rfl
+  have admitted := canonical_admits (s := s) commRule commOccurrence selection rfl rfl rfl
     (by simp [selection, distinct]) (by simp [selection]) rfl rfl rfl
     (by simp [selection, present₁, present₂]) (by simp [selection, fresh₃])
-    ⟨_, copair_solves commRule commRule_mem selection rfl rfl g₀ known h (by
+    ⟨_, copair_solves commRule commOccurrence selection rfl rfl g₀ known h (by
       intro p x inside
       simp only [selection, commRule, List.zip_cons_cons, List.zip_nil_right, List.mem_cons,
         List.not_mem_nil, or_false, Prod.mk.injEq] at inside

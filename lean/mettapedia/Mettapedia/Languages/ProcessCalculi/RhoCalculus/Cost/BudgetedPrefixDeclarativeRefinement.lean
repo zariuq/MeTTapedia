@@ -1,5 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedPrefixPathRefinement
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimePathRefinement
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedPrefixPathRefinement
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimePathRefinement
+
+@[expose] public section
 
 /-!
 # Budgeted-prefix refinement to declarative funded steps
@@ -127,3 +131,5 @@ theorem budgetedCausalPrefix_exists_rhoLanguageDefRewritePath
   exact ⟨witness, trace, sourceSafe, finalSafe, path, pathLength⟩
 
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
+
+end

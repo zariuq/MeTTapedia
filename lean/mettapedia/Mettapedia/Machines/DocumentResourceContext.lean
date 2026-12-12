@@ -1,4 +1,7 @@
-import Std
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Std
 
 /-!
 # Lexical document resources over a borrowed import-directory stack
@@ -16,6 +19,8 @@ separate obligations. Import pushes/pops are synchronous, balanced extents;
 there is no claim of asynchronously suspending a loader with a live suffix.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Machines.DocumentResourceContext
 
@@ -24,19 +29,22 @@ variable {Directory Inventory : Type}
 structure Snapshot (Directory : Type) where
   directory : Directory
   entryDirectory : Option Directory
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.DocumentResourceContext.Snapshot
 
 inductive Policy where
   | lexical
   | workingDirectoryOnly
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.DocumentResourceContext.Policy
 
 namespace Reference
 
 structure Frame (Directory : Type) where
   resource : Snapshot Directory
   imports : List Directory
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.DocumentResourceContext.Reference.Frame
 
 def currentDirectory (frame : Frame Directory) : Directory :=
   frame.imports.head?.getD frame.resource.directory
@@ -54,7 +62,8 @@ namespace Native
 structure Frame (Directory : Type) where
   resource : Snapshot Directory
   marker : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.DocumentResourceContext.Native.Frame
 
 /-- The size marker and array access correspond to stored native metadata.
 No physical complexity theorem about the backing array is asserted here. -/
@@ -166,7 +175,8 @@ inductive Event (Directory Inventory : Type) where
   | entry (directory : Option Directory)
   | modules (inventory : Inventory)
   | protocolFault
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.DocumentResourceContext.Event
 
 structure Transition (State Directory Inventory : Type) where
   next : State

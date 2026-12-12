@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Executable.Finite
-import Mettapedia.OSLF.NativeTypes.Decision.FiniteGraphControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Executable.Finite
+public meta import Mettapedia.OSLF.NativeTypes.Executable.Finite
+public import Mettapedia.OSLF.NativeTypes.Decision.FiniteGraphControls
+public meta import Mettapedia.OSLF.NativeTypes.Decision.FiniteGraphControls
 
 /-!
 # Public finite native-query controls
@@ -9,6 +13,9 @@ Besides directional and branching controls, a three-state cycle presentation
 maps onto a two-state model with proved endpoint coverage. This is a concrete
 covered observation; it does not claim a represented material-state quotient.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSeedSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSeedSource
 
 /-!
 # Typed projections of the actual EU seed append
@@ -7,6 +9,9 @@ Each captured goal occurrence contributes its satisfaction row followed by
 its round-zero frontier row. These laws retain that bag and its order while
 identifying the graph and other source views left unchanged by seeding.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

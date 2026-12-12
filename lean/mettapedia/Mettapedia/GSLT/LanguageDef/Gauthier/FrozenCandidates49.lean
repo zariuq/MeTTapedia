@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Gauthier.OEISSequenceSemantics
-import Mettapedia.Sequences.OEIS.Elementary49
+module
+
+public import Mettapedia.GSLT.LanguageDef.Gauthier.OEISSequenceSemantics
+public import Mettapedia.Sequences.OEIS.Elementary49
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierFrozenCandidates49
 

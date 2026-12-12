@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Core.IndexedOperational
-import Mettapedia.GSLT.Core.SemanticTransport
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Core.IndexedOperational
+public import Mettapedia.GSLT.Core.SemanticTransport
 
 /-!
 # Independent semantic query GSLTs
@@ -14,6 +16,8 @@ This construction does not choose what a world, query, or answer means.  Its
 `observe` parameter is supplied by the surrounding mathematical theory.  It
 only exposes that observation as an exact operational GSLT.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.SemanticQuery
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Restriction
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Unmatched
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Chains
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Restriction
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Unmatched
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Chains
 
 /-!
 # A hosted program beside other rows: the step correspondence, firing by firing
@@ -46,6 +48,8 @@ over, and the moves are told apart here once more.
 solution of the knowledge, as a term of the given shape) is kept by every firing that does not make a
 row of `others` (`neverReads_after`): the readings of a row that stays can only become fewer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -272,7 +276,7 @@ theorem beside_after {n n' : ℕ} {b b' : Branch κ Γ star Ty} {w : HostState S
 alternative's readings, its canonical firing at the state is admitted (given its guard there), the
 result represents that alternative beside the same rows, and what the other rows never read as, they
 still never read as. -/
-theorem fire_beside {r : RuleSyntax.Rule (RuleSyntax.Contextual.Terms S)} (member : r ∈ translate N P)
+theorem fire_beside {r : RuleSyntax.Rule (RuleSyntax.Contextual.Terms S)} (site : (translate N P).Occurrences r)
     {pat out : Observation S r.locals.arity} (htake : r.body.take = [pat]) (hread : r.body.read = [])
     (hprod : r.body.produce = [out]) (hcollect : r.collect = [])
     {n n' : ℕ} {b b' : Branch κ Γ star Ty} {w : HostState S} {a : ℕ} {others : Finset ℕ}
@@ -283,17 +287,17 @@ theorem fire_beside {r : RuleSyntax.Rule (RuleSyntax.Contextual.Terms S)} (membe
       branchReads N b' B q)
     (live : Solvable b'.store)
     (guard : (Interface.Frames.contextual S).Entails
-      ((canonicalAt w r member a).information (Interface.Frames.contextual S) w)
-      (fun _ σ => (canonicalAt w r member a).Holds (Interface.Frames.contextual S) w σ))
+      ((canonicalAt w r site a).information (Interface.Frames.contextual S) w)
+      (fun _ σ => (canonicalAt w r site a).Holds (Interface.Frames.contextual S) w σ))
     (fresh : BranchBelow n' b') (noPending : b'.pending = []) :
     ∃ w' a', Fires N P w w' ∧ Beside N P n' b' w' a' others ∧
       ∀ shape : ∀ B : Interface.Frames.Frame S, Observation S B.arity → Prop,
         NeverReads shape w others → NeverReads shape w' others := by
-  have simple := canonical_simple (s := w) (member := member) (a := a) htake hread hprod
-  have shapes := canonical_shapes (s := w) (member := member) (a := a) htake hread hprod hcollect
+  have simple := canonical_simple (s := w) (site := site) (a := a) htake hread hprod
+  have shapes := canonical_shapes (s := w) (site := site) (a := a) htake hread hprod hcollect
   have aPresent := beside.row_present N
   have solvable : (Interface.Frames.contextual S).Solvable
-      ((canonicalAt w r member a).information (Interface.Frames.contextual S) w) := by
+      ((canonicalAt w r site a).information (Interface.Frames.contextual S) w) := by
     obtain ⟨W, target, σ, solved⟩ := live
     have reads : branchReads N b' ⟨W, target⟩ (observe (encBranch N (instantiate σ) b')) := ⟨σ, solved, rfl⟩
     obtain ⟨h, readsB, told, _⟩ := (transfer _ _).mpr reads
@@ -302,17 +306,17 @@ theorem fire_beside {r : RuleSyntax.Rule (RuleSyntax.Contextual.Terms S)} (membe
     exact ⟨_, u, solvedU⟩
   have madeFresh : freshId w ∉ (restrict w (hostedRows P a)).present :=
     fun inside => freshId_not_mem w (beside.rows_sub N inside)
-  have simpleH : Simple (s := restrict w (hostedRows P a)) (canonicalAt w r member a) a (freshId w) pat out :=
+  have simpleH : Simple (s := restrict w (hostedRows P a)) (canonicalAt w r site a) a (freshId w) pat out :=
     ⟨simple.taken, simple.noRead, simple.madeOne, simple.take, simple.noReadPattern, simple.produce⟩
-  have rep := represents_after N (s := restrict w (hostedRows P a)) (f := canonicalAt w r member a)
+  have rep := represents_after N (s := restrict w (hostedRows P a)) (f := canonicalAt w r site a)
     beside.hosted simpleH
     ⟨fresh_restrict (Interface.Frames.contextual S) (beside.rows_sub N) shapes.1, shapes.2⟩ madeFresh
     transfer fresh noPending
   refine ⟨_, freshId w,
-    ⟨canonicalAt w r member a, ⟨shapes, enabled_single aPresent (freshId_not_mem w), solvable, guard⟩, rfl⟩,
+    ⟨canonicalAt w r site a, ⟨shapes, enabled_single aPresent (freshId_not_mem w), solvable, guard⟩, rfl⟩,
     beside_after N beside rfl rfl (freshId_not_mem w) rep, ?_⟩
   intro shape quiet
-  refine neverReads_after (canonicalAt w r member a) quiet ?_
+  refine neverReads_after (canonicalAt w r site a) quiet ?_
   intro o inside isMade
   have same : o = freshId w := List.mem_singleton.mp isMade
   subst same
@@ -328,10 +332,10 @@ theorem unmatched_guard_beside {n : ℕ} {K : List (Constraint κ Γ star)} {t :
     (none : ∀ e ∈ P.equations, ¬ Solvable (K ++ [(instantiate (copyAt κ n) e.lhs, t)]))
     (noRow : NoMatchingRow N w a others) :
     (Interface.Frames.contextual S).Entails
-      ((canonicalAt w (unmatchedRule N) (unmatchedRule_mem N P) a).information (Interface.Frames.contextual S) w)
-      (fun _ σ => (canonicalAt w (unmatchedRule N) (unmatchedRule_mem N P) a).Holds
+      ((canonicalAt w (unmatchedRule N) (unmatchedSite N P) a).information (Interface.Frames.contextual S) w)
+      (fun _ σ => (canonicalAt w (unmatchedRule N) (unmatchedSite N P) a).Holds
         (Interface.Frames.contextual S) w σ) := by
-  have simple := canonical_simple (s := w) (r := unmatchedRule N) (member := unmatchedRule_mem N P) (a := a)
+  have simple := canonical_simple (s := w) (r := unmatchedRule N) (site := unmatchedSite N P) (a := a)
     (pat := observe (altN N (evalN N (applyN N (unk .datum))) (unk .stack)))
     (out := observe (altN N (valueN N (unk .datum)) (unk .stack))) rfl rfl rfl
   intro B u solved
@@ -340,7 +344,7 @@ theorem unmatched_guard_beside {n : ℕ} {K : List (Constraint κ Γ star)} {t :
   · intro c member
     have atH := checksH c member
     change c ∈ [Check.predicate .none (instantiateObservation
-      (canonicalAt w (unmatchedRule N) (unmatchedRule_mem N P) a).opening (unmatchedCheck N))] at member
+      (canonicalAt w (unmatchedRule N) (unmatchedSite N P) a).opening (unmatchedCheck N))] at member
     rw [List.mem_singleton] at member
     subst member
     intro o present equal
@@ -352,9 +356,9 @@ theorem unmatched_guard_beside {n : ℕ} {K : List (Constraint κ Γ star)} {t :
         instantiateObservation u (instantiateObservation _ (w.label o)) at equal
       rw [instantiateObservation_comp, instantiateObservation_comp] at equal
       refine noRow o inO B _ known
-        (instantiate (Assignment.compose u (canonicalAt w (unmatchedRule N) (unmatchedRule_mem N P) a).opening)
+        (instantiate (Assignment.compose u (canonicalAt w (unmatchedRule N) (unmatchedSite N P) a).opening)
           (unk .datum))
-        (instantiate (Assignment.compose u (canonicalAt w (unmatchedRule N) (unmatchedRule_mem N P) a).opening)
+        (instantiate (Assignment.compose u (canonicalAt w (unmatchedRule N) (unmatchedSite N P) a).opening)
           (unk .stack)) ?_ ?_
       · rw [← matched]
         change observe (instantiate _ (altN N (evalN N (applyN N (unk .datum))) (unk .stack))) = _
@@ -364,7 +368,7 @@ theorem unmatched_guard_beside {n : ℕ} {K : List (Constraint κ Γ star)} {t :
         rw [instantiate_eqnN]
         rfl
   · intro q member
-    have empty : (canonicalAt w (unmatchedRule N) (unmatchedRule_mem N P) a).collectOpened
+    have empty : (canonicalAt w (unmatchedRule N) (unmatchedSite N P) a).collectOpened
         (Interface.Frames.contextual S) = [] := rfl
     rw [empty] at member
     simp at member
@@ -377,7 +381,7 @@ theorem unmatched_rule_of_admitted {n : ℕ} {K : List (Constraint κ Γ star)} 
     {f : RuleSyntax.Firing ℕ (RuleSyntax.Contextual.declarations S) (translate N P) s.frame}
     (admitted : f.Admits (Interface.Frames.contextual S) s) : f.rule = unmatchedRule N := by
   obtain ⟨rule, member, ext, opening, selection, seen⟩ := f
-  rcases (mem_translate N).mp member with control | ⟨e, eMember, rfl⟩
+  rcases (mem_translate N).mp ⟨member.1, member.2⟩ with control | ⟨e, eMember, rfl⟩
   · rcases (mem_controlRules N).mp control with rfl | rfl | rfl | rfl | rfl | rfl
     · obtain ⟨_, _, _, B, h, reads, _⟩ := admitted_takes_alternative N rep admitted rfl rfl rfl
         (fun h => ⟨_, _, congrArg observe (instantiate_altN N h _ _)⟩)
@@ -477,7 +481,7 @@ theorem unmatched_beside_iff {n : ℕ} {K : List (Constraint κ Γ star)} {t : D
     rw [instantiate_eqnN, instantiate_unk]
     rfl
   · intro noRow
-    obtain ⟨w', _, fires, _⟩ := fire_beside N (unmatchedRule_mem N P) rfl rfl rfl rfl beside
+    obtain ⟨w', _, fires, _⟩ := fire_beside N (unmatchedSite N P) rfl rfl rfl rfl beside
       (fun B q => transfer_unmatched N rfl q) live (unmatched_guard_beside N beside none noRow)
       (branchBelow_focus beside.hosted.fresh rfl rfl (by simp [focusData, Comp.data])) beside.hosted.noPending
     exact ⟨w', fires⟩
@@ -509,27 +513,28 @@ theorem simulation_beside (arrowP : ArrowProgram P) {v v' : World κ Γ star} {b
   case ret K t fs ps =>
     rw [Multiset.mem_singleton] at child
     subst child
-    obtain ⟨w', a', fires, beside', kept⟩ := fire_beside N (retRule_mem N P) rfl rfl rfl rfl beside
+    obtain ⟨w', a', fires, beside', kept⟩ := fire_beside N (retSite N P) rfl rfl rfl rfl beside
       (fun B q => transfer_ret N rfl q) live (entails_of_no_checks rfl rfl)
       (branchBelow_focus rep.fresh rfl rfl (by simp [focusData, Comp.data])) rep.noPending
     exact ⟨w', a', fires, beside', kept,frames, .inr ⟨t, rfl⟩⟩
   case apply K t fs ps matched =>
     obtain ⟨e, eMember, rfl⟩ := List.mem_map.mp (Multiset.mem_coe.mp child)
-    obtain ⟨w', a', fires, beside', kept⟩ := fire_beside N (schema_mem N P eMember) rfl rfl rfl rfl beside
+    obtain ⟨site⟩ := schema_site_nonempty N P eMember
+    obtain ⟨w', a', fires, beside', kept⟩ := fire_beside N site rfl rfl rfl rfl beside
       (fun B q => transfer_schema N e rfl rep.fresh q) live (entails_of_no_checks rfl rfl)
       (branchBelow_call rep.fresh e) rep.noPending
     exact ⟨w', a', fires, beside', kept,frames, .inl ⟨_, rfl, arrowComp_mapData _ _ (arrowP e eMember)⟩⟩
   case unmatched K t fs ps none =>
     rw [Multiset.mem_singleton] at child
     subst child
-    obtain ⟨w', a', fires, beside', kept⟩ := fire_beside N (unmatchedRule_mem N P) rfl rfl rfl rfl beside
+    obtain ⟨w', a', fires, beside', kept⟩ := fire_beside N (unmatchedSite N P) rfl rfl rfl rfl beside
       (fun B q => transfer_unmatched N rfl q) live (unmatched_guard_beside N beside none (noRow t rfl none))
       (branchBelow_focus rep.fresh rfl rfl (by simp [focusData, Comp.data])) rep.noPending
     exact ⟨w', a', fires, beside', kept,frames, .inr ⟨t, rfl⟩⟩
   case choice K c d fs ps =>
     have arrowCD : ArrowComp c ∧ ArrowComp d := arrow_eval shape
     rcases Multiset.mem_cons.mp child with rfl | other
-    · obtain ⟨w', a', fires, beside', kept⟩ := fire_beside N (choiceLeftRule_mem N P) rfl rfl rfl rfl beside
+    · obtain ⟨w', a', fires, beside', kept⟩ := fire_beside N (choiceLeftSite N P) rfl rfl rfl rfl beside
         (fun B q => transfer_choiceLeft N rfl q) live (entails_of_no_checks rfl rfl)
         (branchBelow_focus rep.fresh rfl rfl
           (fun t' member => by simp only [focusData, Comp.data] at member ⊢; exact List.mem_append_left _ member))
@@ -537,7 +542,7 @@ theorem simulation_beside (arrowP : ArrowProgram P) {v v' : World κ Γ star} {b
       exact ⟨w', a', fires, beside', kept,frames, .inl ⟨c, rfl, arrowCD.1⟩⟩
     · rw [Multiset.mem_singleton] at other
       subst other
-      obtain ⟨w', a', fires, beside', kept⟩ := fire_beside N (choiceRightRule_mem N P) rfl rfl rfl rfl beside
+      obtain ⟨w', a', fires, beside', kept⟩ := fire_beside N (choiceRightSite N P) rfl rfl rfl rfl beside
         (fun B q => transfer_choiceRight N rfl q) live (entails_of_no_checks rfl rfl)
         (branchBelow_focus rep.fresh rfl rfl
           (fun t' member => by simp only [focusData, Comp.data] at member ⊢; exact List.mem_append_right _ member))
@@ -549,14 +554,14 @@ theorem simulation_beside (arrowP : ArrowProgram P) {v v' : World κ Γ star} {b
     rw [Multiset.mem_singleton] at child
     subst child
     have arrowCK : ArrowComp c ∧ ArrowComp k := arrow_eval shape
-    obtain ⟨w', a', fires, beside', kept⟩ := fire_beside N (bindStartRule_mem N P) rfl rfl rfl rfl beside
+    obtain ⟨w', a', fires, beside', kept⟩ := fire_beside N (bindStartSite N P) rfl rfl rfl rfl beside
       (fun _ q => transfer_bindStart N rfl q) live (entails_of_no_checks rfl rfl)
       (branchBelow_letStart rep.fresh) rep.noPending
     exact ⟨w', a', fires, beside', kept,⟨arrowCK.2, frames⟩, .inl ⟨c, rfl, arrowCK.1⟩⟩
   case letBind K val s₁ p k fs ps =>
     rw [Multiset.mem_singleton] at child
     subst child
-    obtain ⟨w', a', fires, beside', kept⟩ := fire_beside N (bindValueRule_mem N P) rfl rfl rfl rfl beside
+    obtain ⟨w', a', fires, beside', kept⟩ := fire_beside N (bindValueSite N P) rfl rfl rfl rfl beside
       (fun _ q => transfer_bindValue N rep.fresh (hygienic K val s₁ p k fs ps rfl) q) live
       (entails_of_no_checks rfl rfl) (branchBelow_letBind rep.fresh) rep.noPending
     exact ⟨w', a', fires, beside', kept,frames.2, .inl ⟨_, rfl, arrowComp_mapData _ _ frames.1⟩⟩

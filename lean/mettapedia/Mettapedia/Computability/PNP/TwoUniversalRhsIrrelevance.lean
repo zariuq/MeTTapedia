@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.RhsBiasIrrelevance
+module
+
+public import Mettapedia.Computability.PNP.RhsBiasIrrelevance
+
+@[expose] public section
 
 open scoped BigOperators
 

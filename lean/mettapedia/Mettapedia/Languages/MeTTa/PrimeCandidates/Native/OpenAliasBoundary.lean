@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.GroundStoreAliasBoundary
-import Mettapedia.GSLT.LanguageDef.TemplateScope.MatchDirection
-import Mettapedia.Machines.ShapeScopedUnification
+module
+
+public import Mettapedia.GSLT.LanguageDef.GroundStoreAliasBoundary
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.MatchDirection
+public import Mettapedia.Machines.ShapeScopedUnification
 
 /-!
 # The open-alias boundary between existing source owners
@@ -10,6 +12,8 @@ solver already handles equations between two unknowns. The discrepancy below
 is intentional evidence for a missing shared open-store representation, not a
 claim that a whole `let` cannot locally substitute a non-ground body value.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

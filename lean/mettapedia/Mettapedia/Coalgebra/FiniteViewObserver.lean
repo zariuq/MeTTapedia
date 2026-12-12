@@ -1,5 +1,7 @@
-import Mettapedia.Coalgebra.StreamFinality
-import Mettapedia.GSLT.Dynamics.ObserverRelativeTransformationCrown
+module
+
+public import Mettapedia.Coalgebra.StreamFinality
+public import Mettapedia.GSLT.Dynamics.ObserverRelativeTransformationCrown
 
 /-!
 # Observer-relative stream transformations and selection
@@ -9,6 +11,9 @@ preserves its finite observer but changes the complete tower. The same retained
 pair of streams admits selection at that prefix and fails selection at identity:
 selection is justified by the chosen observer fibre, not by erasing alternatives.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

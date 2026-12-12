@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeLocalFunctionPredicates
-import Mettapedia.Languages.Agda.Structural.AdministrativePresheafControls
-import Mettapedia.Languages.Agda.Structural.AdministrativeFunctionControls
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeLocalFunctionPredicates
+public import Mettapedia.Languages.Agda.Structural.AdministrativePresheafControls
+public import Mettapedia.Languages.Agda.Structural.AdministrativeFunctionControls
 
 /-!
 # Local dependent families with free type variables
@@ -10,6 +12,9 @@ actual typed substitutions, so it cannot be supplied by a global section.
 The category-of-elements construction accepts it. Extending its context by
 an inhabitant gives an actual typed identity application at that local type.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -24,7 +29,7 @@ open scoped Mettapedia.GSLT.Topos.ConstructivePresheaf
 def openParameter : Statics.TypeParameter 1 := ⟨1, eliminate (.var .zero) nil⟩
 
 noncomputable def openFrame : FunctionBase :=
-  ⟨Controls.openWorld, openParameter, .noBind openParameter⟩
+  functionParameters.elementsMk Controls.openWorld (openParameter, .noBind openParameter)
 
 theorem openParameter_cannot_be_global :
     ¬ ∃ value : TypeSection,
@@ -66,13 +71,13 @@ theorem genuinely_local_identity_internal :
   local_typed_function_internal openFrame
     ⟨identityTyped openParameter AdministrativeStatics.Controls.administrativeFormation⟩
 
-noncomputable def restrictFrame {X : FunctionBase} {Y : Base} (substitution : X.1 ⟶ Y) :
-    X ⟶ (⟨Y, functionParameters.map substitution X.2⟩ : FunctionBase) :=
+noncomputable def restrictFrame {X : FunctionBase} {Y : Base} (substitution : X.obj ⟶ Y) :
+    X ⟶ functionParameters.elementsMk Y (functionParameters.map substitution X.val) :=
   Functor.Elements.homMk substitution rfl
 
 theorem free_parameter_changes_with_substitution :
-    functionParameters.map Controls.replaceWithRedex openFrame.2 ≠
-      functionParameters.map Controls.replaceWithContractum openFrame.2 := by
+    functionParameters.map Controls.replaceWithRedex openFrame.val ≠
+      functionParameters.map Controls.replaceWithContractum openFrame.val := by
   intro same
   have codes := congrArg
     (fun pair : functionParameters.obj Controls.closedWorld => pair.1.code) same
@@ -80,10 +85,12 @@ theorem free_parameter_changes_with_substitution :
 
 theorem substituted_local_identity_internal :
     localApplicationFunction.app
-        (⟨Controls.closedWorld, functionParameters.map Controls.replaceWithRedex openFrame.2⟩ : FunctionBase)
+        (functionParameters.elementsMk Controls.closedWorld
+          (functionParameters.map Controls.replaceWithRedex openFrame.val))
         (lam (.var .zero)) ∈
       (dependentFunctionPredicate localArguments localResults).obj
-        ⟨Controls.closedWorld, functionParameters.map Controls.replaceWithRedex openFrame.2⟩ :=
+        (functionParameters.elementsMk Controls.closedWorld
+          (functionParameters.map Controls.replaceWithRedex openFrame.val)) :=
   (dependentFunctionPredicate localArguments localResults).map
     (restrictFrame (X := openFrame) Controls.replaceWithRedex) genuinely_local_identity_internal
 
@@ -99,7 +106,7 @@ noncomputable def inhabitedWorld : Base :=
   Opposite.op ⟨⟨⟨2, inhabitedContext⟩, ⟨inhabitedContextFormation⟩⟩⟩
 
 noncomputable def inhabitedFrame : FunctionBase :=
-  ⟨inhabitedWorld, openParameter.weaken, .noBind openParameter.weaken⟩
+  functionParameters.elementsMk inhabitedWorld (openParameter.weaken, .noBind openParameter.weaken)
 
 noncomputable def localVariableTyping : CoreDerivation
     (Statics.typed inhabitedContext (.var .zero) openParameter.weaken.code) :=
@@ -108,7 +115,7 @@ noncomputable def localVariableTyping : CoreDerivation
 
 /-- The type family contains an actual value at the open annotation. -/
 noncomputable def localInhabitant :
-    inhabitantsByType.obj ⟨inhabitedWorld, openParameter.weaken.code⟩ :=
+    inhabitantsByType.obj ((terms .type).elementsMk inhabitedWorld openParameter.weaken.code) :=
   ⟨.var .zero, ⟨localVariableTyping⟩⟩
 
 theorem actual_local_identity_application :
@@ -122,7 +129,7 @@ theorem actual_local_identity_application :
 /-- A malformed annotation cannot acquire an inhabitant through the family construction. -/
 theorem unsupported_local_family_empty (X : Base) :
     IsEmpty (inhabitantsByType.obj
-      ⟨X, (FunctionControls.unsupportedAnnotation.app X PUnit.unit)⟩) := by
+      ((terms .type).elementsMk X (FunctionControls.unsupportedAnnotation.app X PUnit.unit))) := by
   refine ⟨?_⟩
   intro value
   exact FunctionControls.unsupported_members_empty X value.val value.property

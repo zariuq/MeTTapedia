@@ -1,4 +1,8 @@
-import MeTTailCore
+module
+
+public import MeTTailCore
+
+@[expose] public section
 
 namespace Algorithms.MeTTa.Simple.Backend.OptimizedEval
 

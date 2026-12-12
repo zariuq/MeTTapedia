@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.EqualityIdentityRouteStructure
-import Mettapedia.TypeTheory.OperationalPathIdentityComparison
-import Mettapedia.TypeTheory.OperationalConversionFamilyBoundary
-import Mettapedia.TypeTheory.EqualityFamilyObserverFactorization
+module
+
+public import Mettapedia.TypeTheory.EqualityIdentityRouteStructure
+public import Mettapedia.TypeTheory.OperationalPathIdentityComparison
+public import Mettapedia.TypeTheory.OperationalConversionFamilyBoundary
+public import Mettapedia.TypeTheory.EqualityFamilyObserverFactorization
 
 /-!
 # Identity comparisons on a response-indexed protocol
@@ -26,6 +28,9 @@ These results form a comparison battery.  They do not select judgmental
 equality, propositional identity, equality reflection, UIP, univalence, or an
 operational-equivalence policy for any language.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

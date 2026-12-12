@@ -1,0 +1,8 @@
+; A premise of a case named as a theorem proved before: (ih (id-step s)) then read as s itself. Refused: a name a
+; proof binds is no name a lesson declares. (w11, 2026-12-05.)
+(theorem id-step ((s (step $t $u))) (step $t $u) s)
+(theorem thm-atom-false ((s (step $t $u))) (eq base (arrow base base))
+  (induct s
+    (ST_AppAbs (id-step) (ih (id-step s)))
+    (ST_App1 (s1) (ih s1))
+    (ST_App2 (v s2) (ih s2))))

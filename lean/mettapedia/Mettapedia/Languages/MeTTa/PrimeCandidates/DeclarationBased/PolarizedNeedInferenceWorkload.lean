@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.PolarizedNeedInferenceService
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.RawInferenceMILWorkload
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.PolarizedNeedInferenceService
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.RawInferenceMILWorkload
 
 /-!
 # Executed raw MIL checking and request-specific native use
@@ -14,6 +16,9 @@ This is a concrete source-level mathematical-service boundary, not an
 executable replacement for the existing noncomputable native materializer,
 a new learning algorithm, or a union of native computation-rule packages.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

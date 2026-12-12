@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingBehaviour
-import Mettapedia.CategoryTheory.FinitePowersetRelation
-import Mathlib.CategoryTheory.Endofunctor.Algebra
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingBehaviour
+public import Mettapedia.CategoryTheory.FinitePowersetRelation
+public import Mathlib.CategoryTheory.Endofunctor.Algebra
 
 /-!
 # Actual finite relation coalgebras
@@ -10,6 +12,8 @@ related-pair carrier. Each action retains all related pairs of successors;
 both projections are genuine coalgebra morphisms with exact original
 successor-set readouts. No final coalgebra or syntax congruence is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

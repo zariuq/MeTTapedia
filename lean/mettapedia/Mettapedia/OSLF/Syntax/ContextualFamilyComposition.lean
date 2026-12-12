@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ContextualFamily
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualFamily
 
 /-!
 # Composition between contextual declaration families
@@ -7,6 +9,8 @@ Assignments may change the declaration family. Their composition is the
 existing contextual instantiation of each image, and its action on every
 object context agrees with sequential instantiation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

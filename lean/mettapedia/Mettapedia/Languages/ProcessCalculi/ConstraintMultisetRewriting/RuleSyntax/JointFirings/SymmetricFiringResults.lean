@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricFiringModels
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricFiringModels
 
 /-!
 # Result models of an actual CMR firing depend on its symmetric match class
@@ -8,6 +10,8 @@ admission after own tells. Result models preserve the source terms mentioned
 by the state and the ordered labels made by the firing. The resource-identity
 part is kept separately; no arbitrary context or provenance is erased.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

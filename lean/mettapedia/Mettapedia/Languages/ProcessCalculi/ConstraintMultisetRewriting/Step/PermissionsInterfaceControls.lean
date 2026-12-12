@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PermissionsInterface
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullIndependenceControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PermissionsInterface
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullIndependenceControls
 
 /-!
 # Read polarity of permissions at dependent frames: controls
@@ -13,6 +15,9 @@ Every occurrence is at space `2`. At `triple` with no rows, the firing `makeGrou
 * **Owned: the absence survives every permitted firing** (`owned_absence_survives`), by
   `dependent_absence_preserved`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

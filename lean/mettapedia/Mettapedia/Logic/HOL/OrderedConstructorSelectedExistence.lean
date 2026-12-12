@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.OrderedConstructorSelectedChildren
-import Mettapedia.Logic.HOL.OrderedConstructorChildExistence
+module
+
+public import Mettapedia.Logic.HOL.OrderedConstructorSelectedChildren
+public import Mettapedia.Logic.HOL.OrderedConstructorChildExistence
 
 /-!
 # Selected child evidence under its original existential slot
@@ -9,6 +11,9 @@ actual child conditions then supply membership and motive evidence for the
 same array application, under that one local slot. No global slot choice or
 identification of equal child indices is used.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

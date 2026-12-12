@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.Monotone
-import Mettapedia.GSLT.Topos.NativePowerPredicates
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.Monotone
+public import Mettapedia.GSLT.Topos.NativePowerPredicates
 
 /-!
 # Internal fixed points quantified over actual local native predicates
@@ -10,6 +12,8 @@ are universal quantifiers along argument projection. Least/greatest formulas
 are computed using the two actual quantifiers along predicate projection.
 Their meanings are compared to independent monotone fixed-point semantics.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

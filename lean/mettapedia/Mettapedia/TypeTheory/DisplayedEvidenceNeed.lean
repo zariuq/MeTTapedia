@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.ProofRelevantNeed
-import Mettapedia.TypeTheory.DisplayedEvidence
+module
+
+public import Mettapedia.GSLT.Dynamics.ProofRelevantNeed
+public import Mettapedia.TypeTheory.DisplayedEvidence
 
 /-!
 # Call-by-need cells indexed by displayed exact evidence
@@ -25,6 +27,8 @@ of gradual type precision.
 No evaluator, forcing policy, revision discipline, or surface language is
 selected here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Machines.BranchLocalNeed.AllocationBound
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedEvaluationEquivalence
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedSubstitution
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.AllocationBound
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedEvaluationEquivalence
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedSubstitution
 
 /-!
 # Raw closure boundaries of active-evaluation equations
@@ -14,6 +16,9 @@ syntax. A subsequent source force observes the same native result in the
 examples below. These probes do not prove contextual equivalence or authorize
 quotienting heaps, closures, receipts, effects, or native terms.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

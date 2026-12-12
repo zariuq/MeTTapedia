@@ -1,82 +1,84 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Form
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Signature
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Sorted
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Soundness
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Completeness
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Coherence
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Typed
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Generators
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Substitution
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Closing
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Reactions
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Section
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Molecules
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Split
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.MoleculeSplit
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Narrow
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Replication
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationForm
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationLaws
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSoundness
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationCanonSound
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Linked
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.CopyGroups
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.GroupsLinked
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.AbsorbSystem
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSettle
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSimilar
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationNormal
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationRestrict
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.CopyTwins
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationRename
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationRenamed
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationAlike
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationLawful
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationContent
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationParts
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationShapes
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationFreePast
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationOrders
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationStep
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationFree
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationDuplicates
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationIdem
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationPar
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationClose
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationClasses
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationEntries
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationEntryMoves
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationEntryAbsorb
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationMolecules
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationUnfold
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationCanonFacts
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationEquivariance
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationContext
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationRawLaws
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationTails
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationLawsCanon
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationKeeps
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationLawShapes
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationCompleteness
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSubstitution
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationReference
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationObjects
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationInstance
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationUnfolding
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ProtectedRemoval
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationProtect
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationExposure
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationAlign
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationExpose
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSimulation
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationReflection
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationPresentations
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationMultisets
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationStore
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationRefined
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSection
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.FormComputable
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationFormComputable
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Form
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Signature
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Sorted
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Soundness
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Completeness
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Coherence
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Typed
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Generators
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Substitution
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Closing
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Reactions
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Section
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Molecules
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Split
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.MoleculeSplit
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Narrow
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Replication
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationForm
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationLaws
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSoundness
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationCanonSound
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Linked
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.CopyGroups
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.GroupsLinked
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.AbsorbSystem
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSettle
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSimilar
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationNormal
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationRestrict
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.CopyTwins
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationRename
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationRenamed
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationAlike
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationLawful
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationContent
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationParts
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationShapes
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationFreePast
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationOrders
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationStep
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationFree
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationDuplicates
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationIdem
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationPar
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationClose
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationClasses
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationEntries
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationEntryMoves
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationEntryAbsorb
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationMolecules
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationUnfold
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationCanonFacts
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationEquivariance
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationContext
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationRawLaws
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationTails
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationLawsCanon
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationKeeps
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationLawShapes
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationCompleteness
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSubstitution
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationReference
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationObjects
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationInstance
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationUnfolding
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ProtectedRemoval
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationProtect
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationExposure
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationAlign
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationExpose
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSimulation
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationReflection
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationPresentations
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationMultisets
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationStore
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationRefined
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSection
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.FormComputable
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationFormComputable
 
 /-!
 # Restriction blocks: one theory for every calculus with restriction
@@ -176,3 +178,5 @@ and scope extrusion. The theory is proved once and instantiated by each calculus
   the absorbed block under its reading orders. `ReplicationSectionEffective`, imported with the framework of effective
   sections, makes its canonical section effective (`replicationCanonicalSection_effective`).
 -/
+
+@[expose] public section

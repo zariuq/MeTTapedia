@@ -1,4 +1,6 @@
-import Mettapedia.Machines.SourceCase
+module
+
+public import Mettapedia.Machines.SourceCase
 
 /-!
 # A first-match case observer retains its selected binding
@@ -14,6 +16,9 @@ first-success and literal-default authority, and the absence of an observable
 source-step boundary. Budgeted execution retains ordinary entry. Native C,
 concurrent storage and broader unification remain correspondence obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

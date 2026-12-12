@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.AtomicSnapshotTransaction
+module
+
+public import Mettapedia.GSLT.Core.AtomicSnapshotTransaction
 
 /-!
 # Atomic realization of generic certified batches
@@ -18,6 +20,8 @@ The construction applies equally to one foreground task plus compatible
 background mind-agents, a physical simulation wave, or any other admitted
 cooperative batch.  It is distinct from selecting one alternative world.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

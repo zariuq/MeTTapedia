@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProductProofInterpretation
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProductProofInterpretation
 
 /-!
 # Dependent trace typing and separating controls
@@ -7,6 +9,9 @@ The positive function is the identity over a two-point domain with the
 genuinely varying powerset family. The negative controls distinguish a
 missing domain guard, a missing body-typing premise, and missing support.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.SetTraceProductProofControls

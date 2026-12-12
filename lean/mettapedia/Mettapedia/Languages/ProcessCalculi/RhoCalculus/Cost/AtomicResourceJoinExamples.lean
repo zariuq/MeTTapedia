@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceJoin
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ParallelExamples
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceJoin
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ParallelExamples
 
 /-!
 # Closed examples for atomic located-resource joins
@@ -9,6 +11,8 @@ negative cases distinguish absence of a purse at the interaction location,
 the wrong signature at the right location, and occurrence contention between
 two otherwise enabled communications.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceJoinExamples
 

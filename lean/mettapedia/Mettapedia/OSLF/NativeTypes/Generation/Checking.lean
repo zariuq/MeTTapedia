@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Generation.Core
-import Mettapedia.OSLF.NativeTypes.Structural.DecompositionReadout
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.Core
+public import Mettapedia.OSLF.NativeTypes.Structural.DecompositionReadout
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

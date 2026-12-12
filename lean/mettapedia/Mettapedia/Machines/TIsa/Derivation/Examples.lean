@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.Derivation.FirstOrderTerms
-import Mettapedia.Machines.TIsa.Derivation.Contents
-import Mettapedia.Machines.TIsa.StoreInstructions.FiringLoop
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.FirstOrderTerms
+public import Mettapedia.Machines.TIsa.Derivation.Contents
+public import Mettapedia.Machines.TIsa.StoreInstructions.FiringLoop
 
 /-!
 # The derived machine on a multiset store: a positive and a negative example
@@ -28,6 +30,9 @@ set store would, gives a machine (`stepDedup`) that halts with a `mark` and one 
 (`dedup_runs`): the second `half` was absorbed, so `join` never fires. That outcome differs
 (`dedup_differs`), and no store the step theory reaches has its values (`dedup_unreachable`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,27 +1,29 @@
-import Mettapedia.Enactive.Basic
-import Mettapedia.Enactive.Finite
-import Mettapedia.Enactive.CompletionFibre
-import Mettapedia.Enactive.CompletionComposition
-import Mettapedia.Enactive.ProtectedFreedom
-import Mettapedia.Enactive.TwoLanguageBridge
-import Mettapedia.Enactive.Bennett2023
-import Mettapedia.Enactive.SemanticClosure
-import Mettapedia.Enactive.Razor
-import Mettapedia.Enactive.AxisIndependence
-import Mettapedia.Enactive.QuantaleRazorValuations
-import Mettapedia.Enactive.OckhamSteelman
-import Mettapedia.Enactive.BennettReparameterization
-import Mettapedia.Enactive.GeneralizationOptimality
-import Mettapedia.Enactive.StochasticTaskProcess
-import Mettapedia.Enactive.ComplexityIllusion
-import Mettapedia.Enactive.RelationalSupport
-import Mettapedia.Enactive.ScopedGeneration
-import Mettapedia.Enactive.IndividuationGeneration
-import Mettapedia.Enactive.MetasystemTransition
-import Mettapedia.Enactive.HierarchicalComplexityBridge
-import Mettapedia.Enactive.GSLTPolicyBridge
-import Mettapedia.Enactive.CredalWeakness
-import Mettapedia.Enactive.AntiUnificationWeakness
+module
+
+public import Mettapedia.Enactive.Basic
+public import Mettapedia.Enactive.Finite
+public import Mettapedia.Enactive.CompletionFibre
+public import Mettapedia.Enactive.CompletionComposition
+public import Mettapedia.Enactive.ProtectedFreedom
+public import Mettapedia.Enactive.TwoLanguageBridge
+public import Mettapedia.Enactive.Bennett2023
+public import Mettapedia.Enactive.SemanticClosure
+public import Mettapedia.Enactive.Razor
+public import Mettapedia.Enactive.AxisIndependence
+public import Mettapedia.Enactive.QuantaleRazorValuations
+public import Mettapedia.Enactive.OckhamSteelman
+public import Mettapedia.Enactive.BennettReparameterization
+public import Mettapedia.Enactive.GeneralizationOptimality
+public import Mettapedia.Enactive.StochasticTaskProcess
+public import Mettapedia.Enactive.ComplexityIllusion
+public import Mettapedia.Enactive.RelationalSupport
+public import Mettapedia.Enactive.ScopedGeneration
+public import Mettapedia.Enactive.IndividuationGeneration
+public import Mettapedia.Enactive.MetasystemTransition
+public import Mettapedia.Enactive.HierarchicalComplexityBridge
+public import Mettapedia.Enactive.GSLTPolicyBridge
+public import Mettapedia.Enactive.CredalWeakness
+public import Mettapedia.Enactive.AntiUnificationWeakness
 
 /-!
 # Enactive inference and Bennett weakness
@@ -38,3 +40,5 @@ connect completion freedom to Prime and GSLT structures without identifying
 support cardinality with proof multiplicity or task generations with authority
 growth.
 -/
+
+@[expose] public section

@@ -1,10 +1,12 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.ENNReal.BigOperators
-import Mathlib.Data.ENNReal.Inv
-import Mathlib.Data.Fintype.Prod
-import Mettapedia.GSLT.Causality.DoCalculus.TruncatedFactorization
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.ENNReal.BigOperators
+public import Mathlib.Data.ENNReal.Inv
+public import Mathlib.Data.Fintype.Prod
+public import Mettapedia.GSLT.Causality.DoCalculus.TruncatedFactorization
 
 /-!
 # Front-door adjustment
@@ -21,6 +23,8 @@ positive on every smoking row: otherwise an intervention can select a row the
 observational conditional never divides by. A vanishing smoking marginal
 contributes nothing, and the `ℝ≥0∞` ratio is the observational conditional.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

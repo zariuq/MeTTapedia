@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.OwnedReads
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.OwnedReads
 
 /-!
 # The verdict region: the LCF rule as a capability, and what readers still have to do
@@ -27,6 +29,9 @@ it reads (a reference it obtained from the kernel, or an identity it can compare
 over what it accepts from that kernel (`Logic.EvidenceKinds`: a verdict is a reader's policy over
 granted atoms, and "this kernel is sound" is one such atom). Minting is one discipline; use is two.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

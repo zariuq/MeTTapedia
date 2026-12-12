@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Cost.RegionPlanAbstraction
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.RegionPlanAbstraction
 
 /-!
 # Source typing for occurrence-parametric retained region abstraction
@@ -8,6 +10,9 @@ quote resets and certified boundaries. The naming interface requires only the
 source type and target support stored at each actual finite occurrence. It
 therefore admits distinct names for repeated immutable keys.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.Hypercube.FiniteCredal
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.FiniteCredal
 
 /-! # First passage under finite stochastic kernels and model uncertainty
 
@@ -7,6 +9,8 @@ observed at time zero and after each transition. Monitoring the whole
 schedule and returning at the first hit give the same Boolean distribution.
 With an unknown fixed kernel, the model index persists across every tick.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube.FiniteStopping
 
@@ -111,8 +115,8 @@ theorem fixed_bounds [Nonempty I] (rows : I → X → Prob X) (hit : X → Bool)
 
 namespace Controls
 
-private def goal (x : Fin 3) := decide (x = 2)
-private def route (second : Bool) (x : Fin 3) : Prob (Fin 3) :=
+def goal (x : Fin 3) := decide (x = 2)
+def route (second : Bool) (x : Fin 3) : Prob (Fin 3) :=
   Prob.dirac (if second then (if x = 1 then 2 else x) else (if x = 0 then 1 else x))
 
 theorem fixed_misses (i : Bool) : seek goal [route i, route i] 0 = Prob.dirac false := by

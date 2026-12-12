@@ -1,6 +1,10 @@
-import Mettapedia.Logic.ASP.Emission
-import Mettapedia.Logic.ASP.Freshness
-import Mettapedia.Logic.ASP.BooleanControls
+module
+
+public import Mettapedia.Logic.ASP.Emission
+public import Mettapedia.Logic.ASP.Freshness
+public import Mettapedia.Logic.ASP.BooleanControls
+
+@[expose] public section
 
 /-!
 # Controls for certificate emission, the certificate checker and freshness
@@ -263,3 +267,5 @@ theorem stale_not_exhaustive : ¬ Exhaustive staleLiarQ := by
     ⟨by decide, by decide, by simp [State.Assigned, liarQ1, fAtom, tAtom]⟩
 
 end Mettapedia.Logic.ASP.CertificateControls
+
+end

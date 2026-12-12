@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13ACCEIEnvelope
+module
+
+public import Mettapedia.Computability.PNP.PNPv13ACCEIEnvelope
 
 /-!
 # Regression checks for PNP v13 ACCEI envelope skeleton
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.PNPv13ACCEIEnvelope
 These checks pin the finite Markov-pruning and generic tower-product theorem
 surface used to audit the v13 ACCEI/PNLD route.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PNPv13ACCEIEnvelopeRegression
 

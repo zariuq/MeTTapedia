@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.AtomsReduce.Steps
-import Mettapedia.Logic.HostingStyles.AtomsReduce.Statics
+module
+
+public import Mettapedia.Logic.HostingStyles.AtomsReduce.Steps
+public import Mettapedia.Logic.HostingStyles.AtomsReduce.Statics
 
 /-!
 # The candidate in which atoms reduce hosts the theories given by a table of first-order rules
@@ -33,6 +35,9 @@ What the map does not reach is stated with witnesses:
   variable that the left side does not bind (`freeTable_not_boundFirstOrder`)
   and the tables with a binder (`bindingTable_not_boundFirstOrder`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

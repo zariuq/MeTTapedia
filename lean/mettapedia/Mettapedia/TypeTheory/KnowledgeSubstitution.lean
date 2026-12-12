@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.KnowledgeUnderBinders
+module
+
+public import Mettapedia.TypeTheory.KnowledgeUnderBinders
 
 /-!
 # Substitution at a frame with knowledge
@@ -40,6 +42,8 @@ forms.
 * `Controls.non_solution_keeps_the_knowledge`: instantiating by `n := 1` gives a typing at the
   frame that knows `1 ≐ 0`, and that typing is not a typing of the global judgment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

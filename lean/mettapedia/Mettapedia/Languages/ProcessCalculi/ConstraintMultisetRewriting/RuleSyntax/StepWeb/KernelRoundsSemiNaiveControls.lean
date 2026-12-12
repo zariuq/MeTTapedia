@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.KernelRoundsSemiNaive
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.KernelRoundsSemiNaive
 
 /-! Positive and separating controls for the dependency frontier. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

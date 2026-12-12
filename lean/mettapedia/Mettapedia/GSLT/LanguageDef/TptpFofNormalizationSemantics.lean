@@ -1,6 +1,8 @@
-import Foundation.FirstOrder.Basic
-import Mettapedia.GSLT.LanguageDef.TptpOfficialPrincipalSymbols
-import Mettapedia.GSLT.LanguageDef.TptpFofSymbolIdentity
+module
+
+public import Foundation.FirstOrder.Basic
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialPrincipalSymbols
+public import Mettapedia.GSLT.LanguageDef.TptpFofSymbolIdentity
 
 /-!
 # Binder-resolved FOF normalization semantics
@@ -23,6 +25,9 @@ refinement.  It also performs no Skolemization: NNF is signature-preserving,
 whereas Skolemization is the following evidence-carrying signature-extension
 stage.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

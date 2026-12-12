@@ -1,0 +1,90 @@
+(store set)
+(prefix "lesson_program_")
+(store-map program)
+(store-map proved)
+(host-rel Nat.add (in $x $y) (out $sum))
+(host-rel Nat.ble (in $x $y) (out $truth))
+
+(mode natural (in $n))
+(mode state (in $store))
+(mode arithmetic (in $expression))
+(mode boolean (in $expression))
+(mode command (in $cmd))
+(mode lookup (in $store $slot) (out $value))
+(mode evaluate (in $store $expression) (out $value))
+(mode guard (in $store $expression) (out $value))
+(mode execute (in $cmd $store) (out $new-store $proof))
+(mode witness (in $written $proof))
+
+(infer natural/word (Nat.ble 0 $n true) --- (natural $n))
+(infer state/empty --- (state empty))
+(infer state/update (state $s) (natural $x) (natural $n) --- (state (put $s $x $n)))
+(infer arithmetic/literal (natural $n) --- (arithmetic $n))
+(infer arithmetic/variable (natural $x) --- (arithmetic (get $x)))
+(infer arithmetic/plus (arithmetic $a) (arithmetic $b) --- (arithmetic (+ $a $b)))
+(infer boolean/order (arithmetic $a) (arithmetic $b) --- (boolean (le $a $b)))
+(infer command/skip --- (command skip))
+(infer command/assign (natural $x) (arithmetic $a) --- (command (assign $x $a)))
+(infer command/sequence (command $a) (command $b) --- (command (seq $a $b)))
+(infer command/if
+  (boolean $b) (command $yes) (command $no)
+  ------------------------------------------
+  (command (if $b $yes $no)))
+
+(infer lookup/empty --- (lookup empty $x 0))
+(infer lookup/updated --- (lookup (put $s $x $n) $x $n))
+(infer lookup/earlier
+  (check (/= $x $y))
+  (lookup $s $x $v)
+  ---------------------------------
+  (lookup (put $s $y $n) $x $v))
+(infer value/literal (natural $n) --- (evaluate $s $n $n))
+(infer value/lookup (lookup $s $x $v) --- (evaluate $s (get $x) $v))
+(infer value/plus
+  (evaluate $s $a $x)
+  (evaluate $s $b $y)
+  (Nat.add $x $y $v)
+  ----------------------------
+  (evaluate $s (+ $a $b) $v))
+(infer guard/true
+  (evaluate $s $a $x) (evaluate $s $b $y) (Nat.ble $x $y true)
+  -------------------------------------------------------
+  (guard $s (le $a $b) true))
+(infer guard/false
+  (evaluate $s $a $x) (evaluate $s $b $y) (Nat.ble $x $y false)
+  -----------------------------------------------------
+  (guard $s (le $a $b) false))
+
+(infer execute/skip --- (execute skip $s $s Skip))
+(infer execute/assign
+  (evaluate $s $a $v)
+  ------------------------------------------------------
+  (execute (assign $x $a) $s (put $s $x $v) (assign $x $a)))
+(infer execute/sequence
+  (execute $a $s $mid $left)
+  (execute $b $mid $end $right)
+  ------------------------------------------------------
+  (execute (seq $a $b) $s $end (then $left $mid $right)))
+(infer execute/true
+  (guard $b0 $b true)
+  (execute $yes $b0 $end $p)
+  -----------------------------------------------
+  (execute (if $b $yes $no) $b0 $end (if-true $p)))
+(infer execute/false
+  (guard $b0 $b false)
+  (execute $no $b0 $end $p)
+  ------------------------------------------------
+  (execute (if $b $yes $no) $b0 $end (if-false $p)))
+
+(infer witness/infer --- (witness run $proof))
+(infer witness/written --- (witness $proof $proof))
+(admit check-run
+  (read (show $id (exec $name $init $finish) $written))
+  (program $name $cmd)
+  (state $init)
+  (command $cmd)
+  (execute $cmd $init $finish $proof)
+  (witness $written $proof)
+  (absent (proved $id $_))
+  -----------------------------------------------------------------
+  (proved $id (certified (exec $name $init $finish) $proof)))

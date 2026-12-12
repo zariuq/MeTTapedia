@@ -1,4 +1,6 @@
-import Mettapedia.Machines.GenerationInvalidation
+module
+
+public import Mettapedia.Machines.GenerationInvalidation
 
 /-!
 # Retained identities with bounded, non-reusable generations
@@ -13,6 +15,8 @@ reference compares against its own retained cell, rather than the global cache
 generation. These are different observation rules. This model does not interpret
 C, machine faults, native callers or the finite table's allocation algorithm.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

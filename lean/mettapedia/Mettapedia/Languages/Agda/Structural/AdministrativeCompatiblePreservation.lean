@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeRootPreservation
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeRootPreservation
 
 /-!
 # Compatible native administrative certificates
@@ -11,6 +13,9 @@ actual action histories and retains arbitrary input/output conversions.
 These constructors cover the displayed positions only. They do not claim
 preservation through every signature argument or through beta computation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

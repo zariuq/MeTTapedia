@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Cost.Layer.Basic
-import Mathlib.Combinatorics.Quiver.Path
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.Layer.Basic
+public import Mathlib.Combinatorics.Quiver.Path
 
 /-!
 # Composable paths of Cost layers
@@ -13,6 +15,9 @@ its category instance.  `Cost.Layer.Vertex` is a deliberate wrapper giving the
 layer network its own arrow type without installing a competing quiver
 instance on the semantic category.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

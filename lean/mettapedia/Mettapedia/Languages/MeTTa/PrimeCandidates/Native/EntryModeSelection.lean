@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CapabilitySelection
-import Mettapedia.GSLT.LanguageDef.OperationalAdmission
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.DataFibration
+module
+
+public import Mettapedia.GSLT.LanguageDef.CapabilitySelection
+public import Mettapedia.GSLT.LanguageDef.OperationalAdmission
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.DataFibration
 
 /-!
 # Request-fibred selection for SemanticService entry modes
@@ -21,6 +23,9 @@ into this proof-checking order.
 Formerly `Mettapedia.Languages.MeTTa.PrimeCandidates.NIKEntryModeSelection`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.Languages.MeTTa.PrimeCandidates.NIKEntryModeSelection`; it is now `Mettapedia.Languages.MeTTa.PrimeCandidates.EntryModeSelection`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.EntryModeSelection
 

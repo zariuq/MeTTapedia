@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAlgebra.ConservativeExtension
-import Mettapedia.UniversalAlgebra.Instances.Monoid
+module
+
+public import Mettapedia.UniversalAlgebra.ConservativeExtension
+public import Mettapedia.UniversalAlgebra.Instances.Monoid
 
 /-!
 # Conservative and non-conservative monoid equation extensions
@@ -7,6 +9,8 @@ import Mettapedia.UniversalAlgebra.Instances.Monoid
 Concrete positive and negative controls for the generic conservative-extension
 criterion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

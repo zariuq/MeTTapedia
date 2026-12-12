@@ -1,9 +1,21 @@
-import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestTypes
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestDeclarations
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveSearchTreeGuestControls
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeGuestControls
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestDeclarationControls
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestTypedControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestTypes
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestDeclarations
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveSearchTreeGuestControls
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeGuestControls
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestDeclarationControls
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestTypedControls
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+
+import all Init.Prelude
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplay
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationProjection
 
 /-!
 # Generated open List and VectorTree declaration interfaces
@@ -13,6 +25,8 @@ container operations. The generic generator reproduces independently checked
 constructor, method and complete eliminator declarations. Vector length expressions are interpreted
 in the current data environment, including data binders before recursive fields.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassingEnvironmentEquations
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassingEnvironmentEquations
 
 /-!
 # Exposing the active functional spine by published application equations
@@ -9,6 +11,8 @@ one-shot carriers retain their declaration. The resulting head form supplies
 the source-side structure needed to identify a private call in a compiled
 active frontier.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

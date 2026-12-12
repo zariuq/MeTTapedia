@@ -1,4 +1,6 @@
-import Mettapedia.Machines.WeightedPathRelaxation
+module
+
+public import Mettapedia.Machines.WeightedPathRelaxation
 
 /-!
 # Weighted path transport across graph support
@@ -8,6 +10,8 @@ Consequently distance is antitone in graph support, and support-equivalent
 graphs have equal final distances. This does not identify edge occurrences,
 enumeration order, future deletions or source execution counters.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

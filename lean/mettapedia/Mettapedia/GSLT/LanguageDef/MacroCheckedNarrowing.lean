@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.IntegerConversion
+module
+
+public import Mettapedia.Languages.C11.IntegerConversion
 
 /-!
 # Checked narrowing with failure-preserving destination state
@@ -12,6 +14,8 @@ argument evaluation effects, C printing, or the native macro implementation.
 Those boundaries are checked separately by actual-template admission and
 native compilation tests.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.MacroCheckedNarrowing
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeProgramGuards
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeProgramGuards
 
 /-!
 # Body admission is exactly one constructed native firing
@@ -15,6 +17,8 @@ Result observations depend on each clause kind's publication contract;
 arbitrary program contexts have their separate obligations, and the
 control occurrence is explicit program data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

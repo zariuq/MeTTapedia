@@ -1,4 +1,8 @@
-import Mettapedia.SetTheory.Profiles.ProfileFiniteScottCoherence
+module
+
+public import Mettapedia.SetTheory.Profiles.ProfileFiniteScottCoherence
+
+@[expose] public section
 
 /-!
 # Stable-stage evaluation of finite canonical graph observations
@@ -294,3 +298,5 @@ theorem stageMembers_correct (presentation : Checked) (count : Nat)
 end Presentations
 
 end Mettapedia.SetTheory.Profiles.ProfileFiniteScottEvaluation
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
 
 /-!
 # Removal and absence frames for reflective sink batches
@@ -8,6 +10,9 @@ A matched remove sink eliminates its instantiated atom.  A later sequence of
 remove sinks and add sinks that cannot instantiate that atom preserves the
 absence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

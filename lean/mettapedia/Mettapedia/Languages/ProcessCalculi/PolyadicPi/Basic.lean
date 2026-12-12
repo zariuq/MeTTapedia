@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ContextualRootEvents
-import Mettapedia.OSLF.Syntax.BinderExchange
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualRootEvents
+public import Mettapedia.OSLF.Syntax.BinderExchange
 
 /-!
 # The unary/binary asynchronous pi fragment of Native Type Theory
@@ -16,6 +18,8 @@ elimination, scope extrusion and binder exchange, and guarded replication.
 An exact identification with the canonical LanguageDef equation engine
 remains separate from this scoped operational interpretation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

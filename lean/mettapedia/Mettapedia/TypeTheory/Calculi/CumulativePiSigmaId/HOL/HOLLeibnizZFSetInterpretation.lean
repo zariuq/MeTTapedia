@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLLeibnizProofComparison
-import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLLeibnizProofComparison
+public import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseInterpretation
 
 /-!
 # Retained predicate equality in the actual set/universe interpretation
@@ -10,6 +12,9 @@ act on bounded predicates, their dependent refinements and their actual
 separated sets. Substitution preserves these actions. This is the set-side
 interpretation of the source proofs, not a native dependent-calculus model.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

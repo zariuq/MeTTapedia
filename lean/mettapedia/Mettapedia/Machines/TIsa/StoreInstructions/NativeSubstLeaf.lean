@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingSelection
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedRemapCoordinates
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingSelection
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedRemapCoordinates
 
 /-!
 # Native remapping for variable and constant nodes
@@ -10,6 +12,9 @@ its original node, except for a variable with the selected
 symbol. The bytes load its actual tag and symbol and write
 exactly one new map word. Applications take a separate exit.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

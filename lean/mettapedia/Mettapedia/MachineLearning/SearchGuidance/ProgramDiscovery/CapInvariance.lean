@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.Accounting
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.Accounting
 
 /-!
 # Exact invariance boundary for capped corpus views
@@ -10,6 +12,8 @@ shortest, fastest, and Pareto summaries, proves target coverage and target
 exclusivity from coverage completeness, and supplies explicit counterexamples
 for witness counts and program diversity.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeCompletedRootCertificate
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeRelatorConversionParallel
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeCompletedRootCertificate
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeRelatorConversionParallel
 
 /-!
 # Proof-retaining native parallel development
@@ -15,6 +17,9 @@ itself retains those selections independently.
 This is the evidence representation and authored replay required by a computed
 parallel diamond; it does not itself supply that diamond.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

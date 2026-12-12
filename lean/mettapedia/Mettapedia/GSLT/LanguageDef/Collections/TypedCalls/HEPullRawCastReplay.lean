@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawCastCoordinates
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawCastCoordinates
+
+@[expose] public section
 
 /-!
 # A corresponding type cursor replays a raw cast
@@ -150,3 +154,5 @@ theorem read_replay_at_enough_depth (pair : PairedTypes p firstStore secondStore
 #print axioms read_replay_at_enough_depth
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawCast
+
+end

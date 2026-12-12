@@ -16,6 +16,11 @@ Main exports: VarName, Ground, Atom, Atom.beq, Atom.beqList, the BEq Atom instan
   Atom.args?, Atom.size, Atom.vars
 Open obligations: none
 -/
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.Source
 
 /-- Names of MeTTa variables, without the leading `$`. -/
@@ -31,7 +36,8 @@ inductive Ground where
   | unit : Ground
   | error : String → Ground
   | external : String → String → Ground
-  deriving Repr, BEq, Inhabited
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PLeaTTa.Source.Ground
+deriving instance BEq, Inhabited for _root_.Mettapedia.Languages.MeTTa.PLeaTTa.Source.Ground
 
 namespace Ground
 
@@ -50,7 +56,8 @@ inductive Atom where
   | var : VarName → Atom
   | gnd : Ground → Atom
   | expr : List Atom → Atom
-  deriving Repr, Inhabited
+derive_repr_matchers _root_.Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom
+deriving instance Inhabited for _root_.Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom
 
 mutual
 /-- Structural Boolean equality on atoms. Hand-written rather than `deriving BEq` so that it
@@ -97,7 +104,8 @@ end
 /-- Coarse meta-types from the current Hyperon specification. -/
 inductive MetaType where
   | atom | symbol | variable | expression | grounded | typeType | undefined | errorType
-  deriving Repr, BEq, Inhabited
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PLeaTTa.Source.MetaType
+deriving instance BEq, Inhabited for _root_.Mettapedia.Languages.MeTTa.PLeaTTa.Source.MetaType
 
 /-- Runtime outcomes returned by grounded operations. -/
 inductive ReduceResult where
@@ -105,7 +113,8 @@ inductive ReduceResult where
   | noReduce : ReduceResult
   | incorrectArgument : String → ReduceResult
   | runtimeError : String → ReduceResult
-  deriving Repr, BEq, Inhabited
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PLeaTTa.Source.ReduceResult
+deriving instance BEq, Inhabited for _root_.Mettapedia.Languages.MeTTa.PLeaTTa.Source.ReduceResult
 
 namespace Atom
 

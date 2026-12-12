@@ -1,4 +1,7 @@
-import Mathlib
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib
 
 /-!
 # A Local-Compatibility No-Go for Multi-Agent Evidence Fusion
@@ -16,6 +19,8 @@ fusion rule: treating pairwise overlap compatibility as sufficient evidence
 that one global classical model exists.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.CognitiveArchitecture.Agent.MultiAgentFusionNoGo
 
 /-- A probability chart for two signs, ordered as `--`, `-+`, `+-`, `++`. -/
@@ -24,7 +29,8 @@ structure PairChart where
   mp : ℚ
   pm : ℚ
   pp : ℚ
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.MultiAgentFusionNoGo.PairChart
 
 /-- The shared local chart used by the counterexample. -/
 def antiChart : PairChart where

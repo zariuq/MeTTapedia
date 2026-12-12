@@ -1,6 +1,8 @@
-import Mathlib.Data.List.GetD
-import Mettapedia.GSLT.LanguageDef.TypedBoundSubstitution
-import Mettapedia.OSLF.MeTTaIL.RuleBinding
+module
+
+public import Mathlib.Data.List.GetD
+public import Mettapedia.GSLT.LanguageDef.TypedBoundSubstitution
+public import Mettapedia.OSLF.MeTTaIL.RuleBinding
 
 /-!
 # Many-sorted typing at executable occurrence substitutions
@@ -11,6 +13,8 @@ typed law follows from each supplied argument's authored type. This concerns
 ordinary pattern typing. Collection-rest typing requires the rest-aware
 judgment, and rule-match recovery requires a separate proof.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.WellSorted
 

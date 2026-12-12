@@ -1,4 +1,7 @@
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Tactic
 
 /-!
 # Checked signed-word arithmetic and guarded scalar publication
@@ -11,6 +14,8 @@ This is the arithmetic/cast contract used by the native checked-integer
 service. It does not verify a C compiler, processor overflow flags, ABI layout,
 or native memory. The guarded adapter preserves its prior output on refusal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -44,7 +49,8 @@ theorem narrow_eq_iff (limit value : Int) (positive : 0 < limit) :
 structure Checked where
   temporary : Int
   overflow : Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.CheckedIntegerTransfer.Checked
 
 def check (limit exact : Int) : Checked :=
   let temporary := narrow limit exact
@@ -81,7 +87,8 @@ inductive Operation where
   | add
   | sub
   | mul
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.CheckedIntegerTransfer.Operation
 
 def Operation.eval : Operation → Int → Int → Int
   | .add, left, right => left + right

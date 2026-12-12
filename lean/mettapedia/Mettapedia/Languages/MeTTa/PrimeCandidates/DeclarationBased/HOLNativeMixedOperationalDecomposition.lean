@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveHOLNativeMixedPreservation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveHOLNativeMixedPreservation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
 
 /-!
 # Computational and universe-level components of the unchanged mixed profile
@@ -13,6 +15,9 @@ already present beta/projection rules, so the two components overlap; no
 disjointness, evaluator priority, or new conversion rule is asserted.  The
 separate head query compares the existing complete level normal forms.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

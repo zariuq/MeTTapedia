@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.ElaboratedCoreBase
-import MeTTailCore.MeTTaIL.EffectSafety
-import MeTTailCore.Crypto.SHA256
+module
+
+public import Mettapedia.Languages.MeTTa.ElaboratedCoreBase
+public import MeTTailCore.MeTTaIL.EffectSafety
+public import MeTTailCore.Crypto.SHA256
 
 /-!
 # MeTTa Search Policy Contract
@@ -19,6 +21,9 @@ Negative example:
 - this file does not redefine MeTTa semantics, and it does not require every
   oracle to use TPTP. SMT-oriented solver oracles can use SMT-LIB2 instead.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.SearchPolicyContract
 
@@ -104,7 +109,7 @@ structure SearchPolicyArtifact where
   entries : List SearchPolicyEntry
 deriving Repr, DecidableEq, BEq
 
-private def jsonEscape (s : String) : String :=
+def jsonEscape (s : String) : String :=
   s.foldl
     (fun acc c =>
       acc ++
@@ -117,23 +122,23 @@ private def jsonEscape (s : String) : String :=
       | _ => String.singleton c)
     ""
 
-private def jsonStr (s : String) : String :=
+def jsonStr (s : String) : String :=
   "\"" ++ jsonEscape s ++ "\""
 
-private def jsonBool (b : Bool) : String :=
+def jsonBool (b : Bool) : String :=
   if b then "true" else "false"
 
-private def jsonNat (n : Nat) : String :=
+def jsonNat (n : Nat) : String :=
   toString n
 
-private def renderKernelClass : RuntimeKernelClass → String
+def renderKernelClass : RuntimeKernelClass → String
   | .ruleExec => "rule_exec"
   | .query => "query"
   | .spaceEffect => "space_effect"
   | .oracle => "oracle"
   | .metaPhase => "meta_phase"
 
-private def renderResourceClass : RuntimeResourceClass → String
+def renderResourceClass : RuntimeResourceClass → String
   | .defaultAtomSpace => "default_atomspace"
   | .namedAtomSpace => "named_atomspace"
   | .mapResource => "map_resource"
@@ -141,26 +146,26 @@ private def renderResourceClass : RuntimeResourceClass → String
   | .solverResource => "solver_resource"
   | .externalResource => "external_resource"
 
-private def renderEffectClass : EffectClass → String
+def renderEffectClass : EffectClass → String
   | .pureStructural => "pure_structural"
   | .readOnlyLookup => "read_only_lookup"
   | .nondeterministicReadOnly => "nondeterministic_read_only"
   | .writesState => "writes_state"
   | .oracleIO => "oracle_io"
 
-private def renderSearchKernelKind : SearchKernelKind → String
+def renderSearchKernelKind : SearchKernelKind → String
   | .recursiveProof => "recursive_proof"
   | .frontierEnumeration => "frontier_enumeration"
   | .saturationATP => "saturation_atp"
   | .solverOracle => "solver_oracle"
 
-private def renderFrontierPolicy : FrontierPolicy → String
+def renderFrontierPolicy : FrontierPolicy → String
   | .depthBounded => "depth_bounded"
   | .breadthFair => "breadth_fair"
   | .bestFirst => "best_first"
   | .givenClause => "given_clause"
 
-private def renderRankingSignal : RankingSignal → String
+def renderRankingSignal : RankingSignal → String
   | .proofDepth => "proof_depth"
   | .clauseWeight => "clause_weight"
   | .clauseAge => "clause_age"
@@ -169,28 +174,28 @@ private def renderRankingSignal : RankingSignal → String
   | .premiseScore => "premise_score"
   | .modelScore => "model_score"
 
-private def renderInterchangeFormat : InterchangeFormat → String
+def renderInterchangeFormat : InterchangeFormat → String
   | .none => "none"
   | .tptpFOF => "tptp_fof"
   | .tptpTFF => "tptp_tff"
   | .smtlib2 => "smtlib2"
 
-private def renderSearchResultKind : SearchResultKind → String
+def renderSearchResultKind : SearchResultKind → String
   | .witnessTerm => "witness_term"
   | .answerBindings => "answer_bindings"
   | .proofObject => "proof_object"
   | .unsatCore => "unsat_core"
 
-private def renderEmissionOrder : EmissionOrder → String
+def renderEmissionOrder : EmissionOrder → String
   | .native => "native"
   | .reverse => "reverse"
   | .lex => "lex"
   | .shortLex => "shortlex"
 
-private def jsonStrList (xs : List String) : String :=
+def jsonStrList (xs : List String) : String :=
   "[" ++ String.intercalate "," (xs.map jsonStr) ++ "]"
 
-private def renderEntry (e : SearchPolicyEntry) : String :=
+def renderEntry (e : SearchPolicyEntry) : String :=
   "{"
     ++ "\"name\":" ++ jsonStr e.name ++ ","
     ++ "\"kernel_class\":" ++ jsonStr (renderKernelClass e.kernelClass) ++ ","

@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.StrategyReadFootprint
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.StrategyReadFootprint
 
 /-! # A strategy decision as an adaptive read of the original store
 Configuration reads determine the replacement map. A port test consumes
 only the parent fields it actually inspects. At a permitted target a
 separate readiness query may read live declarations or a saved
 continuation. No operation here runs the guest body. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TracedFiringPolicy
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
@@ -109,6 +114,43 @@ theorem survives {s t : Store O} {can ws} (batch : Batch can s ws t) (p : Strate
   change (decision p t dst).answer.1 = (decision p s dst).answer.1 at cfg
   simp only [decision_exact] at cfg
   exact ⟨equal,congrArg (mode p) cfg⟩
+
+/-- A further read-only condition on contraction. It is consulted
+only after ordinary readiness, and is recorded in the same trace. -/
+def requiring (p : Strategy O C) (check : Q O Bool) : Strategy O C where
+  config := p.config
+  descend := p.descend
+  contracts := fun c a t => Mettapedia.Machines.ReadOnlyQuery.bind (p.contracts c a t) fun ready =>
+    if ready then check else .pure false
+
+theorem required_at_decision (p : Strategy O C) (check : Q O Bool)
+    (s : Store O) (dst : Address O) (ready : (decision (requiring p check) s dst).answer.2.isSome) :
+    (run (store s) check).answer = true := by
+  obtain ⟨t,hit⟩ := Option.isSome_iff_exists.mp ready
+  rw [decision_exact] at hit
+  dsimp only at hit
+  split at hit
+  · have yes := (Option.filter_eq_some_iff.mp hit).2
+    change (run (store s) (Mettapedia.Machines.ReadOnlyQuery.bind _ _)).answer = true at yes
+    rw [run_bind] at yes
+    dsimp only at yes
+    split at yes
+    · exact yes
+    · cases yes
+  · cases hit
+
+/-- Readiness decides whether to contract a value, not what value
+the selected address denotes. -/
+theorem value_at_decision (p : Strategy O C) (s : Store O) (dst : Address O) {v : Tree}
+    (ready : (decision p s dst).answer.2 = some v) : s.read dst = some v := by
+  rw [decision_exact] at ready
+  dsimp only at ready
+  split at ready
+  · rename_i live
+    have reached := (Option.filter_eq_some_iff.mp ready).1
+    simpa only [Store.read,ite_eq_left live] using
+      probe_value (mode p (configuration p s)) (s.label dst.1) dst.2 reached
+  · cases ready
 
 def values : List (Address O) → Q O (List (Option Tree))
   | [] => .pure []

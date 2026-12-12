@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostCanonicalSection
-import Mettapedia.GSLT.LanguageDef.ReflectiveEquationOccurrence
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalSection
+public import Mettapedia.GSLT.LanguageDef.ReflectiveEquationOccurrence
 
 /-!
 # Authored origins of generated Cost occurrences
@@ -12,6 +14,9 @@ coverage for the proof-relevant occurrence layer.  Equation, reflection, and
 derived law remain distinct until a later semantic normalization span
 evaluates them; a derived law has no static colour of its own.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

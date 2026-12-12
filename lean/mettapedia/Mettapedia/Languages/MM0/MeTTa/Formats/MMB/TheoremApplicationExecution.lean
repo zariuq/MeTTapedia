@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremMatchExecution
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.RecordedWitnessAuthority
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremMatchExecution
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.RecordedWitnessAuthority
+
+@[expose] public section
 
 /-!
 # Original binary theorem-application continuation
@@ -33,16 +37,16 @@ open MMBTheoremMatchExecution (theoremValue Match)
 open MMBRecordedWitnessAuthority (savedValue)
 open Kernel (Preterm ProofWitness)
 abbrev program := MMBTheoremMatchExecution.program
-private def sourceEquation : SpaceSemantics.Equation :=
+def sourceEquation : SpaceSemantics.Equation :=
   ((MMBExecution.binarySource.program.equations.filter (·.head == "mm0:mmb:proof-theorem")).head?).getD
     ⟨"",[],.symbol "None"⟩
-private def field (body : Atom) (index : Nat) : Atom :=
+def field (body : Atom) (index : Nat) : Atom :=
   match body with | .expression values => values[index]?.getD (.symbol "None") | _ => .symbol "None"
-private def casesOf (body : Atom) : SpaceSemantics.Cases :=
+def casesOf (body : Atom) : SpaceSemantics.Cases :=
   match body with | .expression [_,_,.expression rows] => (readCases rows).getD [] | _ => []
-private def firstBody (body : Atom) : Atom := ((casesOf body)[0]?.getD (.symbol "None",.symbol "None")).2
-private def foundBody := firstBody (field sourceEquation.body 2)
-private def signatureBody := firstBody (field foundBody 3)
+def firstBody (body : Atom) : Atom := ((casesOf body)[0]?.getD (.symbol "None",.symbol "None")).2
+def foundBody := firstBody (field sourceEquation.body 2)
+def signatureBody := firstBody (field foundBody 3)
 private def poppedTarget := firstBody signatureBody
 private def poppedArguments := firstBody poppedTarget
 private def poppedChildren := firstBody poppedArguments
@@ -900,3 +904,5 @@ theorem source_checked_result_derives (tables : Proof.Tables) (context : Kernel.
   · simp [MMBRecordedWitnessAuthority.claimedScope]
 
 end Mettapedia.Languages.MM0.MeTTa.MMBTheoremApplicationExecution
+
+end

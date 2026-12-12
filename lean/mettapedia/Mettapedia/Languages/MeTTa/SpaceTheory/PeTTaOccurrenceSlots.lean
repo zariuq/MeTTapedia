@@ -1,10 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
-import Mettapedia.Languages.MeTTa.PeTTa.Unifying
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingCompilerLocals
-import Mettapedia.Languages.MeTTa.BindingVersions
-import Mettapedia.Languages.MeTTa.SequenceProjection
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaRigidHead
-import Mettapedia.Machines.TIsa.PreparedWordGuards
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+public import Mettapedia.Languages.MeTTa.PeTTa.Unifying
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingCompilerLocals
+public import Mettapedia.Languages.MeTTa.BindingVersions
+public import Mettapedia.Languages.MeTTa.SequenceProjection
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaRigidHead
+public import Mettapedia.Machines.TIsa.PreparedWordGuards
 
 /-!
 # Slot-based observations at a PeTTa handoff
@@ -13,6 +15,9 @@ Elaboration replaces source names by frame indices. Constructor syntax is
 shared until a consumer asks for its contents. A metatype observation can
 inspect a ready slot or a constructor root and uses the reached world.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -263,10 +268,10 @@ theorem composed_on_reachable_vars (first next : SubstitutionAlgebra.Subst) (sou
     ← vars_after_substitution]
   exact SubstitutionAlgebra.subst_restrict_vars _ _
 
-private def aliasEnv (name : String) : Option Atom :=
+def aliasEnv (name : String) : Option Atom :=
   if name = "x" then some (.var "y") else none
 
-private def valueEnv (name : String) : Option Atom :=
+def valueEnv (name : String) : Option Atom :=
   if name = "y" then some (.symbol "value") else none
 
 theorem second_environment_reads_alias :
@@ -424,12 +429,12 @@ theorem resumeCapturedMetatype_write (layout : List String) (image : Image) (upd
     BindingVersions.imageStore.write_exact image update
   rw [BindingVersions.escape_write_exact, written]
 
-private def beforeObservation : Eval.Configuration := Eval.start Effects.empty (.symbol "original")
+def beforeObservation : Eval.Configuration := Eval.start Effects.empty (.symbol "original")
 
-private def firstCapture : Image := .exclusive
+def firstCapture : Image := .exclusive
   ((BindingVersions.ExclusiveRegion.thaw (.root fun _ => none)).write ⟨"value", .var "open"⟩)
 
-private def secondCapture : Image := firstCapture.escape.write ⟨"value", .expression []⟩
+def secondCapture : Image := firstCapture.escape.write ⟨"value", .expression []⟩
 
 /-- A second continuation may write a different value and run before the first
 resumes again. Each observation sees the binding captured by its own continuation. -/

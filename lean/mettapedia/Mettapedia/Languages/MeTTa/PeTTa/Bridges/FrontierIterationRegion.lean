@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FrontierIterationSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PureCallPortfolio
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FrontierIterationSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PureCallPortfolio
 
 /-!
 # Completed frontier-driver regions
@@ -9,6 +11,8 @@ Private phase allowance is not evaluator fuel. Exhaustion restores the exact
 entrance and selects reference execution, and exact-page observation declines.
 This functional attempt does not license rollback of native published effects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

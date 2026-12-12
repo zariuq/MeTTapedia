@@ -1,18 +1,20 @@
-import Mettapedia.Cybernetics.DistinctionCalculus.Basic
-import Mettapedia.Cybernetics.DistinctionCalculus.ProofSystem
-import Mettapedia.Cybernetics.DistinctionCalculus.Finite
-import Mettapedia.Cybernetics.DistinctionCalculus.Completeness
-import Mettapedia.Cybernetics.DistinctionCalculus.Weighted
-import Mettapedia.Cybernetics.DistinctionCalculus.Observation
-import Mettapedia.Cybernetics.DistinctionCalculus.Examples
-import Mettapedia.Cybernetics.DistinctionCalculus.History
-import Mettapedia.Cybernetics.DistinctionCalculus.U3Degeneracy
-import Mettapedia.Cybernetics.DistinctionCalculus.EvidenceContexts
-import Mettapedia.Cybernetics.DistinctionCalculus.SanityTheorems
-import Mettapedia.Cybernetics.DistinctionCalculus.FiniteLaboratory
-import Mettapedia.Cybernetics.DistinctionCalculus.Exclusion
-import Mettapedia.Cybernetics.DistinctionCalculus.ConstructionMiddle
-import Mettapedia.Cybernetics.DistinctionCalculus.ExclusionLearning
+module
+
+public import Mettapedia.Cybernetics.DistinctionCalculus.Basic
+public import Mettapedia.Cybernetics.DistinctionCalculus.ProofSystem
+public import Mettapedia.Cybernetics.DistinctionCalculus.Finite
+public import Mettapedia.Cybernetics.DistinctionCalculus.Completeness
+public import Mettapedia.Cybernetics.DistinctionCalculus.Weighted
+public import Mettapedia.Cybernetics.DistinctionCalculus.Observation
+public import Mettapedia.Cybernetics.DistinctionCalculus.Examples
+public import Mettapedia.Cybernetics.DistinctionCalculus.History
+public import Mettapedia.Cybernetics.DistinctionCalculus.U3Degeneracy
+public import Mettapedia.Cybernetics.DistinctionCalculus.EvidenceContexts
+public import Mettapedia.Cybernetics.DistinctionCalculus.SanityTheorems
+public import Mettapedia.Cybernetics.DistinctionCalculus.FiniteLaboratory
+public import Mettapedia.Cybernetics.DistinctionCalculus.Exclusion
+public import Mettapedia.Cybernetics.DistinctionCalculus.ConstructionMiddle
+public import Mettapedia.Cybernetics.DistinctionCalculus.ExclusionLearning
 
 /-!
 # Checkable distinction calculus

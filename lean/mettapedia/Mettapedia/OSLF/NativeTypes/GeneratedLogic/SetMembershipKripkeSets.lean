@@ -1,6 +1,38 @@
-import Mettapedia.Logic.HOL.Semantics.ImpredicativeKripkeHenkin
-import Mettapedia.Logic.HOL.Semantics.KripkeFrameModel
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipIndependence
+module
+
+public import Mettapedia.Logic.HOL.Semantics.ImpredicativeKripkeHenkin
+public import Mettapedia.Logic.HOL.Semantics.KripkeFrameModel
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipIndependence
+
+import all Mettapedia.Logic.HOL.Semantics.ImpredicativeKripkeHenkin
+import all Mettapedia.Logic.HOL.Semantics.KripkeFrameModel
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipIndependence
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Sets whose equality grows along the stages
@@ -638,3 +670,5 @@ theorem sound {Δ : List (ClosedFormula Symbol)} {φ : ClosedFormula Symbol} (pr
 end Laws
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings.KripkeSets
+
+end

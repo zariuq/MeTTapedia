@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Perm.Basic
-import Mathlib.Data.Set.Basic
+module
+
+public import Mathlib.Data.List.Perm.Basic
+public import Mathlib.Data.Set.Basic
 
 /-!
 # Nested worlds: a store of worlds within worlds
@@ -27,6 +29,8 @@ contents they took. Fresh names come from one ledger for the whole tree.
   Flat rewriting is monotone (`Fires.flat_frame`, `Runs.flat_frame`), so no flat firing discards exactly the atoms at
   a place (`flat_never_discards`), and no flat run announces that a place is empty (`flat_never_announces_empty`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

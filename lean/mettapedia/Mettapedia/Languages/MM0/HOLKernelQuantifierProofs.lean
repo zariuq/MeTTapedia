@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.HOLKernelBindingProofs
-import Mettapedia.Languages.MM0.HOLKernelBooleanEquality
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelBindingProofs
+public import Mettapedia.Languages.MM0.HOLKernelBooleanEquality
 
 /-!
 # MM0 quantifier inference with source Boolean-equality premises
@@ -11,6 +13,9 @@ rules' Boolean-equivalence premise under the same equality assumption and
 the same retained hypotheses. No simultaneous-substitution equation is
 assumed merely from a syntactic rendering.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -24,7 +29,7 @@ open HOLKernelStructuralRules (CheckedProof)
 variable {sorts : SortSignature} {terms : TermSignature} {definitions : Definition.Signature}
 variable {theorems : TheoremSignature} {context : Context} {hypotheses : List Preterm}
 
-private theorem substitutionContext_sorted (signature : Signature sorts terms)
+theorem substitutionContext_sorted (signature : Signature sorts terms)
     (antecedent domain argument : Preterm) (boundIndex : Nat)
     (antecedentSorted : Preterm.HasType terms context antecedent [] signature.ids.wff)
     (domainSorted : Preterm.HasType terms context domain [] signature.ids.type)

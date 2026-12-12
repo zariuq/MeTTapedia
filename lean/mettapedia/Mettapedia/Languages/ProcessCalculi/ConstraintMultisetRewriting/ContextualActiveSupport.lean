@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.ContextualSupportSubstitution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidual
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBinding
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualSupportSubstitution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidual
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBinding
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # Finite active declarations and binding progress in an arbitrary family
@@ -12,6 +14,8 @@ from every remaining equation. The sum of finite candidate-image sizes on
 the resulting roster strictly decreases. The ambient declaration carrier
 itself need not be finite, and no completeness claim is assumed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

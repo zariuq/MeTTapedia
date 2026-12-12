@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSymbolicCountQueries
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrincipalCountQueries
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSymbolicCountQueries
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrincipalCountQueries
 
 /-!
 # A count invariant over a genuinely nonprincipal contextual constraint
@@ -10,6 +12,8 @@ one of two stored literals, although the matching occurrence differs.
 The equation cannot have a completed principal update. The native guard
 still admits a firing with its unresolved information retained.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

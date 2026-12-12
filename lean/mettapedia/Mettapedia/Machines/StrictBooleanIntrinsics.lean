@@ -1,4 +1,6 @@
-import Mettapedia.Machines.RegisterCode
+module
+
+public import Mettapedia.Machines.RegisterCode
 
 /-!
 # Strict Boolean intrinsic admission
@@ -10,6 +12,8 @@ The existing register lowering preserves this partial interpretation for
 every scoped body, including refusal. This is an operation/lowering law,
 not verification of native dispatch or of effectful language evaluation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

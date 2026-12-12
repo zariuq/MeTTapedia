@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.Compression.LayeredSource
+module
+
+public import Mettapedia.Algorithms.Compression.LayeredSource
 
 /-!
 # Recovering and replaying a fixed layered source library
@@ -12,6 +14,8 @@ The source-profile reader, matcher and fixed-prefix check are separate from
 these algorithm laws. In particular this development does not infer source
 equivalence from examples or certify native evaluator execution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

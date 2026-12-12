@@ -1,5 +1,7 @@
-import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
-import Mettapedia.Logic.HOL.Probabilistic.ModelSpace
+module
+
+public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+public import Mettapedia.Logic.HOL.Probabilistic.ModelSpace
 
 /-!
 # Infinitary Semantic Probabilities of HOL Sentences
@@ -12,6 +14,8 @@ The abstraction is intentionally semantic and static. It should remain distinct
 from the dynamic belief-process layer inspired by Garrabrant, Benson-Tilsen,
 Critch, Soares, and Taylor, *Logical Induction*, arXiv:1609.03543v5 (2020).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.Probabilistic
 

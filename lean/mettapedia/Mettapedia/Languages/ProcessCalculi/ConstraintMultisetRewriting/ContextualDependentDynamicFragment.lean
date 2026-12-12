@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDynamicFragmentCollapse
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDynamicFragmentCollapse
 
 /-!
 # Miller occurrences, and their stability under pattern instantiation
@@ -15,6 +17,8 @@ marking. If every occurrence of `F` in a normal term `t` is applied to exactly `
 `σ t` reduces to a normal term with Miller occurrences. Each occurrence `F ȳ` collapses to the
 renaming `u[ȳ/z̄]` of the solution body, and nothing else changes shape, so no redex is created.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

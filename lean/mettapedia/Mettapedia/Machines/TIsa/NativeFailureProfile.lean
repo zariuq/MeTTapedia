@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.ImportedImages
-import Mettapedia.Machines.TIsa.X86FailureHandler
+module
+
+public import Mettapedia.Machines.TIsa.ImportedImages
+public import Mettapedia.Machines.TIsa.X86FailureHandler
 
 /-!
 # Actual emitted failure-handler bytes and exit branches
@@ -13,6 +15,9 @@ Status-byte and wrong-outcome mutation controls reject altered contracts.
 These are image/profile facts. Raw placement, caller memory separation,
 handler execution and the public epilogue are separate proof obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -75,9 +80,9 @@ theorem bytes_of (image : Image) (span : Span) (value : BitVec 32)
     tauto
 
 namespace Controls
-private noncomputable def first : Image := ImportedImages.images[0]'(by decide)
-private noncomputable def exhausted : Span := (first.spans.find? (fun span => span.kind == "EXHAUSTED_HANDLER")).getD ⟨0, 0, ""⟩
-private noncomputable def altered : View := ⟨first.size, fun index =>
+noncomputable def first : Image := ImportedImages.images[0]'(by decide)
+noncomputable def exhausted : Span := (first.spans.find? (fun span => span.kind == "EXHAUSTED_HANDLER")).getD ⟨0, 0, ""⟩
+noncomputable def altered : View := ⟨first.size, fun index =>
   if index = exhausted.offset + 12 then some (5#8) else first.view.read index⟩
 
 theorem exhaustion_checked : spanCheck first exhausted (4#32) = true := by kernel_reflexivity

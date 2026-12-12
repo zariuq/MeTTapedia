@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.InteractionEvent
-import Mettapedia.TypeTheory.PresheafEventNativeLogic
+module
+
+public import Mettapedia.GSLT.Core.InteractionEvent
+public import Mettapedia.TypeTheory.PresheafEventNativeLogic
 
 /-!
 # Native certificates for authored interaction presentations
@@ -11,6 +13,9 @@ fixed. Certificates return a genuine operational edge and the supplied
 witness at its actual target. Completeness is inherited only when the
 authored presentation proves event coverage.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

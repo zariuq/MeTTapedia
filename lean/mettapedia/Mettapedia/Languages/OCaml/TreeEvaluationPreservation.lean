@@ -1,10 +1,14 @@
-import Mettapedia.Languages.OCaml.TreeMatchingCorrespondence
-import Mettapedia.Languages.OCaml.TreeRecursiveCorrespondence
-import Mettapedia.Languages.OCaml.TreePrimitiveCorrespondence
-import Mettapedia.Languages.OCaml.Evaluation
+module
+
+public import Mettapedia.Languages.OCaml.TreeMatchingCorrespondence
+public import Mettapedia.Languages.OCaml.TreeRecursiveCorrespondence
+public import Mettapedia.Languages.OCaml.TreePrimitiveCorrespondence
+public import Mettapedia.Languages.OCaml.Evaluation
 
 /-! Finite tree evaluations are realized by every instruction-graph reading,
 with related environments and closure results. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

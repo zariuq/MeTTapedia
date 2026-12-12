@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionInterpretation
-import Mettapedia.Languages.MeTTa.MeTTaInteractionBind
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionInterpretation
+public import Mettapedia.Languages.MeTTa.MeTTaInteractionBind
 
 /-!
 # candidate-native revisioned agent interaction
@@ -13,6 +15,9 @@ observable even when two events have identical endpoints.
 No runtime implementation is assumed.  The example is a Lean-checked
 semantic contract for a future candidate/CeTTa interaction provider.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.NativeAgentInteractionExample

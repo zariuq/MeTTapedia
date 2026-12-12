@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Kernel.Proof
+module
+
+public import Mettapedia.Languages.MM0.Kernel.Proof
 
 /-!
 # MM0 declaration payload admission
@@ -13,6 +15,8 @@ are neither strict nor free, and every residual free variable is declared
 in the return dependencies. The older formal sketches disagree on this
 point; no exemption for undeclared free-sort variables is used here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

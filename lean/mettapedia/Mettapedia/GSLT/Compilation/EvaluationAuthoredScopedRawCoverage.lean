@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedSingleRaw
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedCoverage
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedSingleRaw
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedCoverage
 
 /-! # Source coverage and raw output at a selected public module row -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule
 open Mettapedia.OSLF.Binding
@@ -41,7 +46,11 @@ theorem module_raw_word {lib : ModuleProgram.Library} {src : LanguageDef.ModuleS
   · intro subject canon
     have allowed := (reifyTarget?_canonical_iff (effective e.language) ((effective e.language).rewrites.get j) c.input.spec [] (erase subject) ty).mpr
       ⟨subject,canon,rfl⟩
-    exact selected ▸ c.single_raw_word derived ((EvaluationScopedSource.extract_iff ..).mpr describes) _ allowed
+    have canonicalRight : ((effective e.language).rewrites.get j).right.hasCanonicalBinderMetadata = true := by
+      rw [selected]
+      exact (LanguageDef.rule_canonical (List.mem_of_getElem? ordinal)).2.1
+    exact selected ▸ c.single_raw_word_canonical derived
+      ((EvaluationScopedSource.extract_iff ..).mpr describes) _ allowed canonicalRight
 
 #print axioms module_raw_word
 end Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule

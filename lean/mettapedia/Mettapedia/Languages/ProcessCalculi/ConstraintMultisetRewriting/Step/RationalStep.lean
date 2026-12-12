@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.LawfulFirstOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.LawfulFirstOrder
 
 /-!
 # The step over rational trees
@@ -20,6 +22,8 @@ nothing and tells `X = f(X)`.
 * Over rational trees, its image is admitted from no knowledge (`tellLoop_admitted`), and the run of
   that one firing ends in knowledge solved by `X := f(f(f(…)))` (`tellLoop_run`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

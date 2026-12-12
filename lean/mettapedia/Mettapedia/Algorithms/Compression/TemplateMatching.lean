@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Gauthier.CanonicalPatternSchema
+module
+
+public import Mettapedia.GSLT.LanguageDef.Gauthier.CanonicalPatternSchema
 
 /-!
 # Recovering arguments for canonical program templates
@@ -12,6 +14,8 @@ and does not interpret an operator or execute the source program.
 These are first-order ranked templates. Contextual binder templates use the
 separate scoped matcher, not this representation with erased variable scope.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.Compression.TemplateMatching
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalSourceProblem
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalSourceProblem
 
 /-!
 # Conditional-input source admission agrees with the actual firing
@@ -8,6 +10,8 @@ per-use row variables, latent equations and original-cut guard observations.
 It does not assume a native execution or an answer supplied by an evaluator.
 The value-only source semantics is recovered when row conditions are empty.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

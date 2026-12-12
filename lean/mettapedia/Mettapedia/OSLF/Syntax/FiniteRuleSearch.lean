@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.FiniteRulePremiseEvidence
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteRulePremiseEvidence
 
 /-!
 # Evidence-producing bounded execution of finite-premise rules
@@ -12,6 +14,8 @@ root rule instances. A missing coverage proof or an exhausted recursive budget
 produces `incomplete`. No failure of bounded search becomes a negative verdict.
 Executable instances require executable candidates and premise computation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

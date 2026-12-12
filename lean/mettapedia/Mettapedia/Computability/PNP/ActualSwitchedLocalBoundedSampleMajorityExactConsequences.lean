@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityBitBounds
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityBitBounds
 
 /-!
 # PNP bounded sample-majority exact decoder consequences
 
 Exact visible rule decoders, one- and two-sample consequences, and downstream finite-cover/bit-code/ZAB-data obstruction wrappers.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

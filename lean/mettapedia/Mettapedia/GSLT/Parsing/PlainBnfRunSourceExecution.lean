@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Parsing.PlainBnfWakeContextualExecution
-import Mettapedia.GSLT.Parsing.PlainBnfHeapCombineSourceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfReverseReferencesSourceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfRunSourceFamily
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfWakeContextualExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfHeapCombineSourceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfReverseReferencesSourceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfRunSourceFamily
 
 /-!
 # Authored discovery Run and Closure rule execution
@@ -11,6 +13,9 @@ introduce a second Run evaluator or assert whole-loop termination. Publishing
 retains the complete known-name packet, including its reversed history, and
 uses actual heap, append, lookup, dependent-bucket, and Wake source calls.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfRunSourceExecution
 

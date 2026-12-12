@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableDeclarations
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementEvidenceExtraction
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableDeclarations
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementEvidenceExtraction
 
 /-!
 # Actual presheaf meanings of representable native declarations
@@ -9,6 +11,9 @@ arrow acts by postcomposition on every generalized element, and a predicate
 receives the inverse image of its actual subfunctor. Header realization is
 proved by evaluating the independently authored contexts and types.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

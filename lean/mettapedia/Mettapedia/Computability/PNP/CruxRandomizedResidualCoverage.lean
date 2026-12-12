@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.CruxRandomizedResidualCoverageV13
-import Mettapedia.Computability.PNP.CruxRandomizedResidualCoverageBroad
+module
+
+public import Mettapedia.Computability.PNP.CruxRandomizedResidualCoverageV13
+public import Mettapedia.Computability.PNP.CruxRandomizedResidualCoverageBroad
 
 /-!
 # PNP randomized-residual coverage propositions

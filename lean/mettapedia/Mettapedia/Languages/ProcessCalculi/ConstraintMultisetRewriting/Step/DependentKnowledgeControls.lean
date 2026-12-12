@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentKnowledgeDiamond
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentRunControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentKnowledgeDiamond
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentRunControls
 
 /-!
 # Genuine strengthening and inconsistent additions
@@ -9,6 +11,9 @@ That equation is not already solved by the original identity interpretation.
 Symbolic models extend through the actual helper pullbacks. An inconsistent
 addition, in contrast, disables an originally admitted native firing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

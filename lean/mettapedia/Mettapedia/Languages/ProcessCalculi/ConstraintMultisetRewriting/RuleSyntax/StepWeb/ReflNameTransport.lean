@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflNameFrame
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotientTransport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflUniformNames
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflNameFrame
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotientTransport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflUniformNames
 
 /-!
 # The finite COMM hosting at the name frame
@@ -36,6 +38,9 @@ so the made rows read modulo the name laws (`dotted_reads_predot_name`), a finer
 What separates `QN` from the corrected semantics and from `QX` is in `ReflNameTransportControls`.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflNames
@@ -48,7 +53,7 @@ open MeTTaOperationsComm (psubst pcomp psubst_comp psubst_none psubst_of_pvars_n
   lookup_eq_none_of_keys)
 open MeTTaCalculus.Corrected (binders Apart psubstList_eq_map mem_pvars_apply_of mem_pvars_collection_of)
 open FiniteProgram (predot predot_pFor predot_psubst GroundValued mem_keys_of_lookup mem_pvars_predot commAt
-  commRule commRule_mem program commInstance commInstance_firstPattern commInstance_secondPattern
+  commRule commRule_mem commOccurrence program commInstance commInstance_firstPattern commInstance_secondPattern
   commInstance_channel commInstance_firstBody commInstance_secondBody firstPattern secondPattern channelUnknown
   firstBody secondBody keys_of_apart exists_fresh_opening)
 open MeTTaCalculus.OccurrenceCommits (fire)
@@ -66,7 +71,7 @@ variable {O : Type*}
 and seen sets. -/
 def nameFiring {P : Program (OneFrame.Terms Pattern)} (f : Firing O E P PUnit.unit) :
     Firing O QNE P PUnit.unit :=
-  ⟨f.rule, f.member, PUnit.unit, f.opening, f.selection, f.seen⟩
+  ⟨f.rule, f.occurrence, PUnit.unit, f.opening, f.selection, f.seen⟩
 
 /-- A fresh opening at the syntactic frame is fresh at the name frame. -/
 theorem fresh_name {label : O → Pattern} {C : Configuration Pattern O} {P : Program (OneFrame.Terms Pattern)}
@@ -200,11 +205,11 @@ theorem dotted_reads_predotU_name {bs : Bindings} {keys vs : List String} (keysO
   rw [pvars_predotU] at occurs
   by_cases key : x ∈ keys
   · obtain ⟨value, found⟩ := bound x key
-    simp only [τ, pcomp, quoteOn, if_pos (reads x occurs key), Option.getD_some, psubst_nQuote, found,
+    simp only [τ, pcomp, quoteOn, ite_eq_left (reads x occurs key), Option.getD_some, psubst_nQuote, found,
       Option.map_some]
     exact nameLaws_nQuote (agrees x value found)
   · have notDotted : x ∉ vs := fun m => key (sub x m)
-    simp only [τ, pcomp, quoteOn, if_neg notDotted, lookup_eq_none_of_keys keysOf key, Option.map_none]
+    simp only [τ, pcomp, quoteOn, ite_eq_right notDotted, lookup_eq_none_of_keys keysOf key, Option.map_none]
     exact NameLaws.refl _
 
 /-- The syntactic solver is called on the written pair, before its
@@ -238,7 +243,7 @@ theorem written_principal_reads {t u A B : Pattern} {bs : Bindings}
       exact ⟨stable entry member, MeTTaCalculus.Corrected.unify_value_vars found entry member⟩
     | none =>
       by_cases relevant : x ∈ pvars t ++ pvars u
-      · simp only [fromSolver, if_pos relevant, Option.some.injEq] at image
+      · simp only [fromSolver, ite_eq_left relevant, Option.some.injEq] at image
         subst v
         exact ⟨rfl, by simpa [pvars] using relevant⟩
       · simp [fromSolver, relevant] at image
@@ -268,7 +273,7 @@ theorem nameLaws_pFor_iff {t x k t' x' k' : Pattern} :
 
 /-- **The COMM firing of the finite program at the name frame.** -/
 def commAtN (ρ : PSubst) (first second made₁ made₂ : O) : Firing O QNE program PUnit.unit :=
-  ⟨commRule, commRule_mem, PUnit.unit, ρ, commSelection first second made₁ made₂, []⟩
+  ⟨commRule, commOccurrence, PUnit.unit, ρ, commSelection first second made₁ made₂, []⟩
 
 theorem commAtN_eq (ρ : PSubst) (first second made₁ made₂ : O) :
     commAtN ρ first second made₁ made₂ = nameFiring (commAt ρ first second made₁ made₂) := rfl
@@ -286,13 +291,13 @@ theorem commAtN_label₁ [DecidableEq O] (label : O → Pattern) (C : Configurat
     (first second made₁ made₂ : O) :
     ((commAtN ρ first second made₁ made₂).result QN (embed label C)).label made₁ = psubst ρ firstBody := by
   show (if made₁ = made₁ then psubst ρ firstBody else _) = _
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 theorem commAtN_label₂ [DecidableEq O] (label : O → Pattern) (C : Configuration Pattern O) (ρ : PSubst)
     (first second : O) {made₁ made₂ : O} (madeDistinct : made₁ ≠ made₂) :
     ((commAtN ρ first second made₁ made₂).result QN (embed label C)).label made₂ = psubst ρ secondBody := by
   show (if made₂ = made₁ then _ else if made₂ = made₂ then psubst ρ secondBody else _) = _
-  rw [if_neg (Ne.symm madeDistinct), if_pos rfl]
+  rw [ite_eq_right (Ne.symm madeDistinct), ite_eq_left rfl]
 
 /-- **Admission of the COMM firing at the name frame, for rows of any input shape**: the taken rows are
 distinct, present, and read as two inputs on one channel modulo the name laws at every solution of the

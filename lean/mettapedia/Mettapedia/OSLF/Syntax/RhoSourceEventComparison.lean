@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.RhoSourceEquationModel
-import Mettapedia.OSLF.Syntax.ContextualEquationClassEvents
-import Mettapedia.OSLF.Syntax.RuleListEventEmbedding
+module
+
+public import Mettapedia.OSLF.Syntax.RhoSourceEquationModel
+public import Mettapedia.OSLF.Syntax.ContextualEquationClassEvents
+public import Mettapedia.OSLF.Syntax.RuleListEventEmbedding
 
 /-!
 # Chapter 7 source rho events over the full equation model
@@ -11,6 +13,9 @@ rule indices, locations, and both quotient-valued endpoints. Drop creates a
 new edge over those same states. This is stronger than merely comparing the
 two proposition-valued step relations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

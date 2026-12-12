@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingGround
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingGround
 
 /-!
 # The unifier of `Unifying` is sound
@@ -13,6 +15,8 @@ stays equal. Example: `(f $x 2)` and `(f 1 $y)` from no bindings give
 Completeness (enough fuel always suffices) and most-generality are not proved
 here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

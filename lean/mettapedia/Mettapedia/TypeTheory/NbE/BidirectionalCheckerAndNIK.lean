@@ -1,11 +1,24 @@
-import Mettapedia.TypeTheory.NbE.VerifiedRung
-import Mettapedia.TypeTheory.NbE.NormalFormsAndConversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Checking
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableChecking
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.ExecutableTowerChoices
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.ExecutableTowerNumbers
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerChecking
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ExecutableCheckingControls
+module
+
+public import Mettapedia.TypeTheory.NbE.VerifiedRung
+public import Mettapedia.TypeTheory.NbE.NormalFormsAndConversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Checking
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableChecking
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.ExecutableTowerChoices
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.ExecutableTowerNumbers
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerChecking
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ExecutableCheckingControls
+-- the kernel decisions run the tower checker, which compares head names with Lean.Name.beq
+-- (not exposed upstream)
+import all Init.Prelude
+public meta import Mettapedia.TypeTheory.NbE.VerifiedRung
+public meta import Mettapedia.TypeTheory.NbE.NormalFormsAndConversion
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Checking
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableChecking
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.ExecutableTowerChoices
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.ExecutableTowerNumbers
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerChecking
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ExecutableCheckingControls
 
 /-!
 # NbE-backed bidirectional checking and finite evidence replay
@@ -31,6 +44,8 @@ identity endpoints and recursor computation. Beta-chain comparisons retain the
 actual optional machine-step count, explicit path length and certificate-tree
 size. These syntactic measurements are separate from native runtime costs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -2044,7 +2059,7 @@ theorem mintReplayWithNbE_iff (j : Judgment Head) (code : CodeWithNbE Head j.ari
       DerivationGraph.CheckedJudgment.judgment = some j ↔
       checkReplayWithNbE R root headEqB j.context j.subject j.type code = true := by
   unfold mintReplayWithNbE
-  split <;> simp_all [DerivationGraph.CheckedJudgment.ofDerivation]
+  split <;> simp_all [DerivationGraph.CheckedJudgment.judgment_ofDerivation]
 
 /-- Local rule code for `FormationSensitiveChecking` where `.convert` carries only
 a `Nat` fuel bound for `nbeConvNf` instead of a `StructuralConversionCode` tree. -/

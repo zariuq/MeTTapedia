@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLTCausalCreditConcurrency
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLTCausalCreditConcurrency
 
 /-!
 # Slot-renaming symmetry for conserved causal credit
@@ -13,6 +15,8 @@ The closing counterexample records the boundary: relabeling state without
 relabeling its action is not a symmetry.  Slot names are unobservable only
 under coherent renaming of the whole operational presentation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.LocalLearning
 namespace WeightedGSLTCausalCreditSymmetry

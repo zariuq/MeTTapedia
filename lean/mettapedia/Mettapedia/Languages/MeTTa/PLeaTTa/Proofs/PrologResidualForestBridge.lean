@@ -7,7 +7,12 @@ Purpose: Materialize an ordered supported term forest through one shared
 Trusted boundary: none
 Main exports: TaskDataAgrees.runtimeTermsAgreesWith
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallBagAlphaBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallBagAlphaBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologResidualForestBridge
 

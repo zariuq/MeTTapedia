@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.WrapperMatching
-import Mettapedia.OSLF.MeTTaIL.QuoteDropTyping
+module
+
+public import Mettapedia.OSLF.MeTTaIL.WrapperMatching
+public import Mettapedia.OSLF.MeTTaIL.QuoteDropTyping
 
 /-!
 # Wrapper normal forms through reflective substitution
@@ -14,6 +16,9 @@ Wrapper steps keep scope, binder metadata, object terms, substitution and index 
 quote-drop steps they form the forward chains `QWForward`, which keep well-sortedness
 (`QWForward.openPatternWellSorted`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

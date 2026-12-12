@@ -11,9 +11,13 @@ I/O logic represents norms as pairs (a, x) meaning:
 - Makinson & van der Torre (2000): Input-Output Logics
 - Parent & van der Torre (2013): Handbook chapter
 -/
+module
 
-import Mathlib.Data.Set.Basic
-import Mathlib.Basic.Logic.Basic
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Basic.Logic.Basic
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.ClaudeProcWam.Governance
 
@@ -31,7 +35,9 @@ inductive PropFormula where
   | conj : PropFormula → PropFormula → PropFormula
   | disj : PropFormula → PropFormula → PropFormula
   | impl : PropFormula → PropFormula → PropFormula
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.AutoBooks.ClaudeProcWam.Governance.PropFormula
+deriving instance Inhabited for _root_.Mettapedia.AutoBooks.ClaudeProcWam.Governance.PropFormula
 
 instance : ToString PropFormula where
   toString f := go f
@@ -74,7 +80,8 @@ def LogicalConsequence (Γ : Set PropFormula) (φ : PropFormula) : Prop :=
 structure Norm where
   input : PropFormula
   output : PropFormula
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.AutoBooks.ClaudeProcWam.Governance.Norm
 
 instance : ToString Norm where
   toString n := s!"({n.input}, {n.output})"

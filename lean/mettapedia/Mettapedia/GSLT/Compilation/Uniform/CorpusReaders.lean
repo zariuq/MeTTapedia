@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.Compilation.Uniform.TotalityCorpus
-import Mettapedia.GSLT.Corpus.ByteScalars
-import Mettapedia.GSLT.Corpus.ByteValues
-import Mettapedia.GSLT.Corpus.ByteDecode
-import Mettapedia.GSLT.Corpus.ByteArithmetic
-import Mettapedia.GSLT.Corpus.ByteRecords
-import Mettapedia.GSLT.Corpus.HOLRPrefix
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TotalityCorpus
+public import Mettapedia.GSLT.Corpus.ByteScalars
+public import Mettapedia.GSLT.Corpus.ByteValues
+public import Mettapedia.GSLT.Corpus.ByteDecode
+public import Mettapedia.GSLT.Corpus.ByteArithmetic
+public import Mettapedia.GSLT.Corpus.ByteRecords
+public import Mettapedia.GSLT.Corpus.HOLRPrefix
 
 /-!
 # The checks on the authored corpus: the byte readers and the HOL prefix reader
@@ -13,6 +15,9 @@ At every sort it declares, each presentation here passes the checks (`CompiledGS
 for it runs as its sorted GSLT there (`CompiledGSLT.compile_correct_at`): `byteScalars`, `byteValues`, `byteDecode`,
 `byteArithmetic`, `byteRecords`, `holPrefix`. The census of the whole corpus is in `TotalityCorpus`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

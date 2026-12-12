@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityConcreteWitnesses
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityConcreteWitnesses
 
 /-!
 # Basic Continuation Counterexample Regressions
@@ -7,6 +9,8 @@ This module checks the old explicit/concrete target failures, constant and
 linear-shear finite-energy exclusions, and the constant-velocity repaired clause
 and time-only-pressure candidate gap.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

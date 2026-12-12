@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.IndexedPolynomialRecursiveSpaceRepresentation
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialRecursiveSpaceRepresentation
 
 /-!
 # Constructor predicates for indexed families in recursive spaces
@@ -8,6 +10,8 @@ operator in the recursive-space representation. The operator retains the result
 index and shape, tests every recursive position, and fills unused natural slots
 with bottom. Its leastness follows from the original indexed family induction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

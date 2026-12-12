@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.ConstructiveObservedMaterialFamilies
-import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraControls
-import Mettapedia.TypeTheory.ContextualSmallFamilyWAlgebra
+module
+
+public import Mettapedia.GSLT.Logic.ConstructiveObservedMaterialFamilies
+public import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraControls
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWAlgebra
 
 /-!
 # Growing constructive observed continuations
@@ -16,6 +18,9 @@ inhabited. Its dependent body has a member at the cyclic continuation and
 none at a terminal continuation. All dictionaries and readouts are the
 constructed choice-free ones at their stated universe bounds.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

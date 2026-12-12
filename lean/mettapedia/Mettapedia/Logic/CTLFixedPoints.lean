@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.Order.FixedPointIteration
-import Mathlib.Data.Set.Lattice
+module
+
+public import Mettapedia.Algebra.Order.FixedPointIteration
+public import Mathlib.Data.Set.Lattice
 
 /-!
 # Independent path meaning for the CTL fixed-point core
@@ -10,6 +12,8 @@ with least and greatest fixed points is proved rather than used as their
 definition. Deadlocks are not silently given successors: adding stuttering
 changes the relation and can change the answer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

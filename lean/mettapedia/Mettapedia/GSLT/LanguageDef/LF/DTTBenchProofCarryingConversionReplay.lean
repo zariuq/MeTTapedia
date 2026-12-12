@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.LF.FirstOrderCertifiedNormalization
-import Mettapedia.GSLT.LanguageDef.LF.DTTBenchConversionReplay
+module
+
+public import Mettapedia.GSLT.LanguageDef.LF.FirstOrderCertifiedNormalization
+public import Mettapedia.GSLT.LanguageDef.LF.DTTBenchConversionReplay
 
 /-!
 # Proof-carrying conversion replay for DTTBench calibration
@@ -13,6 +15,9 @@ conversion language, and acceptance requires a common terminal normal form.
 The corpus is known during development.  Consequently this file establishes a
 calibration replay, not the independent-family or unopened-endpoint gate.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFDTTBenchProofCarryingConversionReplay
 

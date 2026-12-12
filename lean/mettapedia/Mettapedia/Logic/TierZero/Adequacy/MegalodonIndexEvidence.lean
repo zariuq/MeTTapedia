@@ -1,10 +1,15 @@
-import Mettapedia.Languages.Megalodon.TheoryAdmissionSoundness
+module
+
+public import Mettapedia.Languages.Megalodon.TheoryAdmissionSoundness
 
 /-! The structural producers consumed by Megalodon's WF_VAR, TY_DB and HYP.
 Digits encode 2n+1 and 2n+2, so every finite constructor tree is canonical.
 Successor and strict order have no host premises. List cells are proposals:
 the matching constructor and earlier certified premises determine the answer.
 The two list instances are compared with the guest's own unary judgments. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.MegalodonIndexEvidence
 open Mettapedia.Languages.Megalodon.RuleModuleBindings (Tp Tm UNat NatCmp natCmp_iff cmpOfOrdering_compare)
 open Mettapedia.Languages.Megalodon.RuleModuleLazyConv
@@ -139,11 +144,11 @@ theorem lookup_iff {α : Type} {xs : List α} {i : Num} {y : α} :
           simpa [prev] using q
         · exact successor_iff.mpr (ix.trans (by rw [prev]))
 
-private def types : TpList → List Tp
+def types : TpList → List Tp
   | .nil => []
   | .cons x xs => x :: types xs
 
-private def terms : TmList → List Tm
+def terms : TmList → List Tm
   | .nil => []
   | .cons x xs => x :: terms xs
 

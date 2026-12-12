@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingContextSubstitution
-import Mettapedia.OSLF.Syntax.BindingEquationQuotientModel
-import Mettapedia.OSLF.Syntax.BindingEquationExtension
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingContextSubstitution
+public import Mettapedia.OSLF.Syntax.BindingEquationQuotientModel
+public import Mettapedia.OSLF.Syntax.BindingEquationExtension
 
 /-!
 # Complete scoped context actions on authored equation classes
@@ -14,6 +16,8 @@ The paths retain their selected positions and raw siblings. This is a
 functor of equation-class values over retained paths, not an assertion that
 these paths are distinct in an equational quotient of contexts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

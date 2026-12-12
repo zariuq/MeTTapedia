@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.FiniteCoinDefectFormula
+module
+
+public import Mettapedia.Computability.PNP.FiniteCoinDefectFormula
 
 /-!
 # Regression checks for finite-coin output defect formulas
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.FiniteCoinDefectFormula
 These wrappers pin the exact quantitative bridge between finite-count
 source/output defects on `Bool × Coin` and true/false coin-fiber imbalance.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.FiniteCoinDefectFormulaRegression
 

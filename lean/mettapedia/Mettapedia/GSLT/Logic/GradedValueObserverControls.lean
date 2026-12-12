@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Bridges.TypeTheory.GradedValueNativeDescent
+module
+
+public import Mettapedia.OSLF.Bridges.TypeTheory.GradedValueNativeDescent
 
 /-!
 # Fine and coarse observation signatures on the same authored cycle
@@ -14,6 +16,8 @@ The exact-value atoms include every integer value, even though the numeric
 reading has only two possible results. No finite atomic vocabulary or
 classical modal reflection is used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
 
 /-!
 # Generic derivation search over an authored definition
@@ -26,6 +28,8 @@ Environments enter as definition EXTENSIONS (runtime declarations are
 zero-premise rules added through the validated-extension calculus), so
 this one searcher serves every layer of a definition tower.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.InferenceSearch
 

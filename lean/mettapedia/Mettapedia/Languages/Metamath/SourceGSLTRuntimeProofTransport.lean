@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Metamath.SourceGSLTRuntimeCoEvolution
-import Mettapedia.Languages.Metamath.SourceInferenceExecution
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTRuntimeCoEvolution
+public import Mettapedia.Languages.Metamath.SourceInferenceExecution
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeRelatorCompatibility
-import Mettapedia.TypeTheory.TarskiCumulativeCodeCoherenceBoundary
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeRelatorCompatibility
+public import Mettapedia.TypeTheory.TarskiCumulativeCodeCoherenceBoundary
 
 /-!
 # A native cumulative formation diamond and its semantic code obstruction
@@ -21,6 +23,9 @@ global interpretation, unbounded host existence, quotient policy, or identity
 principle is asserted or selected. The enclosing operator is independently
 supplied throughout; the obstruction is not a construction of that operator.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

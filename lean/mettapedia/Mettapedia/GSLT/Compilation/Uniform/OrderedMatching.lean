@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.PredFiniteSufficient
-import Mettapedia.OSLF.MeTTaIL.RuleInstances
+module
+
+public import Mettapedia.OSLF.Framework.PredFiniteSufficient
+public import Mettapedia.OSLF.MeTTaIL.RuleInstances
 
 /-!
 # Exact matching of ordered vectors, a rest included
@@ -20,6 +22,9 @@ Controls: a head and a tail are taken from a vector (`Controls.head_and_tail`), 
 term with an open rest is matched without being reconstructed
 (`Controls.open_term_not_exact`), so `isData` is needed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

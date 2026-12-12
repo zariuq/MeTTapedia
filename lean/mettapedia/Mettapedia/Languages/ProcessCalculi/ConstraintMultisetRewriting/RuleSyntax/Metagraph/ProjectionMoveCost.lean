@@ -1,5 +1,8 @@
-import Mathlib.Data.Multiset.UnionInter
-import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Multiset.UnionInter
+public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
 
 /-! # The minimum physical single-occurrence writes between two counted states
 The observer is the multiset of atom values at each visited state, and
@@ -7,11 +10,14 @@ the interface inserts or removes one occurrence per successful call.
 This is not a lower bound for swapping a persistent root, changing a
 count in place, or preserving individual copy IDs. The old/new list
 difference supplies the independent executable specification of a move. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProjectionMoveCost
 variable {A : Type} [DecidableEq A]
 
 inductive Op (A : Type) where | add (a : A) | remove (a : A)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProjectionMoveCost.Op
 
 def step (s : Multiset A) : Op A → Option (Multiset A)
   | .add a => some (a ::ₘ s)

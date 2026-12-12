@@ -1,5 +1,7 @@
-import Mettapedia.InformationTheory.ConditionalMutualInformation
-import Mathlib.Algebra.BigOperators.Field
+module
+
+public import Mettapedia.InformationTheory.ConditionalMutualInformation
+public import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # Finite statistical Markov blankets
@@ -14,6 +16,8 @@ References: Da Costa et al., *Bayesian mechanics for stationary processes*
 (2021). The finite conditional-independence and information definitions are
 shared with the information-theory development.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianInference.FiniteMarkovBlanket
 

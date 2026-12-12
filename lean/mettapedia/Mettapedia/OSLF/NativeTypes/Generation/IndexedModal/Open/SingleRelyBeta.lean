@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.SingleRelyParameters
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.SingleRelyParameters
 
 /-! # Native beta computation of the generated constant continuation -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -15,7 +20,7 @@ open Mettapedia.OSLF.Framework.ModalHypercube (HSort)
 
 universe u
 
-private theorem newestTerm_cancellation {S : Symbols.{u}} {n : Nat}
+theorem newestTerm_cancellation {S : Symbols.{u}} {n : Nat}
     (body : TermExpr S (n + 1)) :
     (body.rename (liftRenaming (Fin.succ : Renaming n (n + 1)))).substitute
       (instantiate (.var 0)) = body := by
@@ -26,7 +31,7 @@ private theorem newestTerm_cancellation {S : Symbols.{u}} {n : Nat}
     cases position using Fin.cases <;> rfl
   rw [square, TermExpr.substitute_identity]
 
-private structure Opening {S : Symbols.{u}} (theory : Signature S) {n : Nat}
+structure Opening {S : Symbols.{u}} (theory : Signature S) {n : Nat}
     (context : ContextExpr S n) (domain : TypeExpr S n) (body : TypeExpr S (n + 1)) where
   domainThere : Derivation theory (.type (.snoc context domain) (domain.rename Fin.succ))
   bodyThere : Derivation theory
@@ -37,7 +42,7 @@ private structure Opening {S : Symbols.{u}} (theory : Signature S) {n : Nat}
       (fun position => .var (liftRenaming Fin.succ position)))
   newest : Derivation theory (.term (.snoc context domain) (.var 0) (domain.rename Fin.succ))
 
-private def opening {S : Symbols.{u}} {theory : Signature S} {n : Nat}
+def opening {S : Symbols.{u}} {theory : Signature S} {n : Nat}
     {context : ContextExpr S n} {domain : TypeExpr S n} {body : TypeExpr S (n + 1)}
     (formed : Derivation theory (.context context))
     (domainFormed : Derivation theory (.type context domain))
@@ -64,7 +69,7 @@ private def opening {S : Symbols.{u}} {theory : Signature S} {n : Nat}
         (.cons (extendContextFormed formed domainFormed) .nil)
   exact ⟨domainThere, bodyThere, weakened, lifted, newest⟩
 
-private def applyVariableBeta {S : Symbols.{u}} {theory : Signature S} {n : Nat}
+def applyVariableBeta {S : Symbols.{u}} {theory : Signature S} {n : Nat}
     {context : ContextExpr S n} {domain : TypeExpr S n} {body : TypeExpr S (n + 1)}
     {term : TermExpr S (n + 1)}
     (formed : Derivation theory (.context context))
@@ -86,7 +91,7 @@ private def applyVariableBeta {S : Symbols.{u}} {theory : Signature S} {n : Nat}
       (body.rename (liftRenaming Fin.succ)) (term.rename (liftRenaming Fin.succ)) (.var 0))
       (.cons opened.domainThere (.cons opened.bodyThere (.cons termThere (.cons opened.newest .nil))))
 
-private def applyVariableCongruence {S : Symbols.{u}} {theory : Signature S} {n : Nat}
+def applyVariableCongruence {S : Symbols.{u}} {theory : Signature S} {n : Nat}
     {context : ContextExpr S n} {domain : TypeExpr S n} {body : TypeExpr S (n + 1)}
     {first second : TermExpr S n}
     (formed : Derivation theory (.context context))
@@ -420,7 +425,7 @@ theorem output_substitute :
     classifierValue_rename]
   rfl
 
-private def restoreSubstitution {n m k : Nat} (same : n = m)
+def restoreSubstitution {n m k : Nat} (same : n = m)
     (source : ContextExpr (symbols D) k) (destination : ContextExpr (symbols D) n)
     (mapping : Substitution (symbols D) m k)
     (typed : Derivation (Theory vertex) (.substitution source (resizeContext same destination) mapping)) :

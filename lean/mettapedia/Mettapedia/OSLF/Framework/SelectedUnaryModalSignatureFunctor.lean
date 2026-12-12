@@ -1,5 +1,7 @@
-import Mathlib.Data.Fintype.Card
-import Mettapedia.OSLF.Framework.SelectedUnaryModalSignature
+module
+
+public import Mathlib.Data.Fintype.Card
+public import Mettapedia.OSLF.Framework.SelectedUnaryModalSignature
 
 /-!
 # Functorial selected-modal signature generation
@@ -13,6 +15,9 @@ The resulting functor is the first literal GSLT-to-GSLT slice of OSLF in this
 development.  It covers only the modal signature; generated typing judgments,
 rules, and semantic adequacy remain separate constructions.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 

@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedBaseSteps
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlAdministrativeRequestTyping
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlBuildReadout
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedBaseSteps
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlAdministrativeRequestTyping
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlBuildReadout
 
 /-! Final gather and constructor-building steps of the actual prepared
 occurrence GSLT. The administrative build configuration keeps every ordered
 argument and the source continuation before construction or service entry.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

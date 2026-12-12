@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.ConcurrencySeparation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.ConcurrencySeparation
 
 /-!
 # A take on a bag of atoms is a firing of the step, read through labels
@@ -23,6 +25,9 @@ occurrences is such a take.
 * `Controls.repeated_read_admitted`: the step admits a firing that reads one occurrence twice; read
   through labels it is not an admitted take, so the hypothesis that reads are distinct is needed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

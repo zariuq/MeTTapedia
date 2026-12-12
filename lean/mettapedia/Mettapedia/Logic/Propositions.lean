@@ -1,17 +1,19 @@
-import Mettapedia.Logic.Propositions.LogicalForm
-import Mettapedia.Logic.Propositions.TwoDimensional
-import Mettapedia.Logic.Propositions.Views
-import Mettapedia.Logic.Propositions.Comparison
-import Mettapedia.Logic.Propositions.Scrutability
-import Mettapedia.Logic.Propositions.ScenarioSpaces
-import Mettapedia.Logic.Propositions.Totality
-import Mettapedia.Logic.Propositions.InformationStates
-import Mettapedia.Logic.Propositions.ComponentBases
-import Mettapedia.Logic.Propositions.EvidenceStates
-import Mettapedia.Logic.Propositions.ObserverViews
-import Mettapedia.Logic.Propositions.Verification
-import Mettapedia.Logic.Propositions.Examples.MorningStar
-import Mettapedia.Logic.Propositions.Examples.Julius
+module
+
+public import Mettapedia.Logic.Propositions.LogicalForm
+public import Mettapedia.Logic.Propositions.TwoDimensional
+public import Mettapedia.Logic.Propositions.Views
+public import Mettapedia.Logic.Propositions.Comparison
+public import Mettapedia.Logic.Propositions.Scrutability
+public import Mettapedia.Logic.Propositions.ScenarioSpaces
+public import Mettapedia.Logic.Propositions.Totality
+public import Mettapedia.Logic.Propositions.InformationStates
+public import Mettapedia.Logic.Propositions.ComponentBases
+public import Mettapedia.Logic.Propositions.EvidenceStates
+public import Mettapedia.Logic.Propositions.ObserverViews
+public import Mettapedia.Logic.Propositions.Verification
+public import Mettapedia.Logic.Propositions.Examples.MorningStar
+public import Mettapedia.Logic.Propositions.Examples.Julius
 
 /-!
 # What a sentence expresses: views of propositions

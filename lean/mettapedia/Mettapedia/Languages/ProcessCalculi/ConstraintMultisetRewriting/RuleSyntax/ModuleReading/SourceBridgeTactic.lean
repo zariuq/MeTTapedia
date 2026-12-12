@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridge
-import Lean
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridge
+public meta import Lean
 
 /-!
 # Proof-Producing Row-Soundness Tactic for `ModuleReading.SourceBridge`
@@ -30,25 +32,93 @@ All generated proofs are checked by the Lean kernel (`[propext, Classical.choice
 zero `native_decide`, zero custom axioms).
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridge
 
-open Lean Meta Elab Tactic
+/-! The four lemmas below are public: the tactic adds them to its simp set by name when it runs in an
+importing file, where private declarations of this module are not visible. -/
 
-private theorem forall_imp_left {α : Type*} {p : Prop} {q : α → Prop} :
+theorem forall_imp_left {α : Type*} {p : Prop} {q : α → Prop} :
     (∀ a, p → q a) ↔ (p → ∀ a, q a) :=
   ⟨fun h hp a => h a hp, fun h a hp => h hp a⟩
 
-private theorem option_bind_eq_some.{u} {α β : Type u} {o : Option α} {f : α → Option β} {y : β} :
+theorem option_bind_eq_some.{u} {α β : Type u} {o : Option α} {f : α → Option β} {y : β} :
     (o >>= f) = some y ↔ ∃ x, o = some x ∧ f x = some y := by
   cases o <;> simp
 
-private theorem option_bind_some.{u} {α β : Type u} (x : α) (f : α → Option β) :
+theorem option_bind_some.{u} {α β : Type u} (x : α) (f : α → Option β) :
     (some x >>= f) = f x := rfl
 
-private theorem option_pure_eq.{u} {α : Type u} (x : α) :
+theorem option_pure_eq.{u} {α : Type u} (x : α) :
     (pure x : Option α) = some x := rfl
+
+/-- A fixed nonempty output identifies the corresponding input head and tail
+without introducing existentially quantified intermediate values. -/
+theorem sequenceOption_cons_eq_some_cons {α : Type*} (o : Option α) (os : List (Option α))
+    (v : α) (vs : List α) :
+    sequenceOption (o :: os) = some (v :: vs) ↔ o = some v ∧ sequenceOption os = some vs := by
+  cases o <;> cases h : sequenceOption os <;> simp [sequenceOption, h]
+
+/-- A concrete result supplies the same existential witness to both reads. -/
+theorem joinPresentWitness {α β : Type*} (embed : α → β) (value : α) :
+    ∃ witness, some (embed value) = some (embed witness) ∧ some value = some witness :=
+  ⟨value, rfl, rfl⟩
+
+theorem sequenceOption_cons_evidence {α : Type*} {o : Option α} {os : List (Option α)}
+    {v : α} {vs : List α} (head : o = some v) (tail : sequenceOption os = some vs) :
+    sequenceOption (o :: os) = some (v :: vs) :=
+  (sequenceOption_cons_eq_some_cons o os v vs).mpr ⟨head, tail⟩
+
+theorem evalTerm_application_from_reads {L Val : Type} (evalCon : String → List Val → Option Val)
+    (head : String) (args : List (FTerm L)) {values : List Val}
+    (reads : sequenceOption (args.map (evalTerm evalCon)) = some values) :
+    evalTerm evalCon (mkApp head args) = evalCon head values := by
+  rw [evalTerm_mkApp, reads]
+
+theorem evalTerm_substituted_application_from_reads {L Val : Type}
+    (evalCon : String → List Val → Option Val) (θ : FSubst L) (head : String)
+    (args : List (FTerm L)) {values : List Val}
+    (reads : sequenceOption (args.map (fun arg => evalTerm evalCon (θ.applyTerm arg))) = some values) :
+    evalTerm evalCon (θ.applyTerm (mkApp head args)) = evalCon head values := by
+  rw [applyTerm_mkApp]
+  apply evalTerm_application_from_reads
+  rw [List.map_map]
+  exact reads
+
+/-- A substituted first-order call retains its authored list of argument
+occurrences. Use this equality before unfolding the call's finite indexing. -/
+theorem callSound_applyTerm_mkApp_iff {L Val : Type} (evalCon : String → List Val → Option Val)
+    (HeadSound : String → List Val → Option Val → Prop) (θ : FSubst L)
+    (head : String) (args : List (FTerm L)) (out : FTerm L) :
+    CallSound evalCon HeadSound (θ.applyTerm (mkApp head args)) out ↔
+      ∀ values, sequenceOption (args.map (fun arg => evalTerm evalCon (θ.applyTerm arg))) = some values →
+        HeadSound head values (evalTerm evalCon out) := by
+  simp only [applyTerm_mkApp, callSound_mkApp_iff, List.map_map]
+  rfl
+
+theorem evalTerm_mkApp_nil {L Val : Type} (evalCon : String → List Val → Option Val) (head : String) :
+    evalTerm evalCon (mkApp (L := L) head []) = evalCon head [] := by
+  simp only [evalTerm_mkApp, List.map_nil, sequenceOption_nil]
+
+theorem evalTerm_applyTerm_mkApp_nil {L Val : Type} (evalCon : String → List Val → Option Val)
+    (θ : FSubst L) (head : String) : evalTerm evalCon (θ.applyTerm (mkApp head [])) = evalCon head [] := by
+  rw [applyTerm_mkApp, List.map_nil, evalTerm_mkApp_nil]
+
+end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridge
+
+end
+
+/-! The tactic itself runs at elaboration time: a meta section whose bodies are not exposed, so its
+public entry points may call its private steps. -/
+
+public meta section
+
+namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridge
+
+open Lean Meta Elab Tactic
 
 /-- Reduce a concrete `evalCon "str" [args...]` application down to its branch body, stopping
 immediately at `Bind.bind`, `Option.bind`, `Pure.pure`, `Option.some`, or `Option.none` so that
@@ -261,9 +331,12 @@ private def addLemmasToSimpTheorems (base : SimpTheorems) (lemmas : Array Name)
   for nm in lemmas do
     if skipNames.contains nm then continue
     match env.find? nm with
-    | some (.thmInfo _) =>
-      try st ← st.addConst nm catch _ => pure ()
-    | some _ =>
+    | some info =>
+      -- The public artifact can expose a proved theorem without its proof.
+      -- The proposition is the rewriting contract in either representation.
+      if ← isProp info.type then
+        try st ← st.addConst nm catch _ => pure ()
+        continue
       let addedEqns ← try
         if let some eqns ← getEqnsFor? nm then
           if eqns.isEmpty then
@@ -370,6 +443,7 @@ private def premSpecLemmas : Array Name := #[
 private structure TacticCache where
   evalConName : Name
   headSoundName : Name
+  extraLemmas : Array Name
   callSoundBase : SimpTheorems
   hypBase : SimpTheorems
   invBase : SimpTheorems
@@ -425,7 +499,7 @@ private def buildTacticCache (evalConName headSoundName : Name) (extraLemmas : A
   let evalBase ← addLemmasToSimpTheorems {} (evalSimpLemmas ++ allExtras) skip
   let simprocs ← mkEvalConSimprocs evalConName
   return {
-    evalConName, headSoundName, callSoundBase, hypBase, invBase, invApplyBase,
+    evalConName, headSoundName, extraLemmas, callSoundBase, hypBase, invBase, invApplyBase,
     premBase, evalBase, simprocs
   }
 
@@ -446,15 +520,14 @@ private def simpHypCached (base : SimpTheorems) (simprocs : Simp.Simprocs)
   if (← getGoals).isEmpty then return none
   let g ← getMainGoal
   let ctx ← g.withContext <| mkSimpCtxFromCache base localPrfs
-  let (res, _) ← simpGoal g ctx (simprocs := #[simprocs]) (simplifyTarget := false)
-    (fvarIdsToSimp := #[fv])
+  let (res, _) ← simpLocalDecl g fv ctx (simprocs := #[simprocs])
   match res with
   | none =>
     setGoals []
     return none
-  | some (fvs, g') =>
+  | some (currentFVar, g') =>
     replaceMainGoal [g']
-    return fvs[0]?
+    return some currentFVar
 
 /-- Fully destructure all `∃`, `∧`, and `False` in a local hypothesis. -/
 private partial def destructHyp (fv : FVarId) : TacticM Unit := do
@@ -556,7 +629,20 @@ private partial def invertCompoundHyps (θFv : FVarId) (cache : TacticCache) : T
         | 1 => cache.invApplyBase
         | 0 => cache.invBase
         | _ => cache.hypBase
-      let fv'? ← simpHypCached base cache.simprocs #[] fvCur
+      let fv'? ← if kind == 2 then simpHypCached base cache.simprocs #[] fvCur else do
+        let decl ← (← getMainGoal).withContext <| fvCur.getDecl
+        let hyp := mkIdent decl.userName
+        let previous ← saveState
+        try
+          evalTactic (← `(tactic| simp only [applyTerm_mkApp, List.map_cons, List.map_nil,
+            evalTerm_mkApp_eq_some, sequenceOption_cons_eq_some, sequenceOption_nil_eq_some,
+            Option.some.injEq, List.cons.injEq, exists_and_left, and_true, true_and] at $hyp:ident))
+          if (← getGoals).isEmpty then pure none else
+            (← getMainGoal).withContext do
+              return ((← getLCtx).findFromUserName? decl.userName).map fun d => d.fvarId
+        catch _ =>
+          restoreState previous
+          simpHypCached base cache.simprocs #[] fvCur
       if (← getGoals).isEmpty then return
       if let some fv' := fv'? then
         let newTy? ← (← getMainGoal).withContext do
@@ -767,7 +853,7 @@ private partial def closeSimpleSubgoal (cache : TacticCache) (step4Hyps : Array 
   | none => return true
   | some (_, g') =>
     if (← g'.assumptionCore) then return true
-    try g'.refl; return true catch _ => pure ()
+    try withTransparency .all g'.refl; return true catch _ => pure ()
     let ty ← g'.withContext do instantiateMVars (← g'.getType)
     -- 3. Handle `∀`, `→`, `¬`, and `≠` by introducing, normalizing equalities/injections, and recursing
     if ty.isForall || ty.isAppOf ``Not || ty.isAppOf ``Ne then
@@ -870,6 +956,178 @@ private partial def closeSimpleSubgoal (cache : TacticCache) (step4Hyps : Array 
     restoreState s
     return false
 
+/-- Synthesize a present read from exact local reads and the authored
+constructor tree. The returned equality is built from checked sequencing
+and application laws. An unavailable child stops this derivation. -/
+private partial def evaluateFromExactReads (known : Array Expr) (input : Expr) (fuel : Nat := 32) :
+    MetaM (Option (Expr × Expr)) := do
+  if fuel == 0 then return none
+  for proof in known do
+    let ty ← instantiateMVars (← inferType proof)
+    if let some (_, lhs, rhs) := ty.eq? then
+      if rhs.isAppOfArity ``Option.some 2 && (← withNewMCtxDepth <| isDefEq lhs input) then
+        return some (rhs, proof)
+  if input.isAppOfArity ``Option.some 2 then return some (input, ← mkEqRefl input)
+  unless input.isAppOfArity ``evalTerm 4 do return none
+  let evalArgs := input.getAppArgs
+  let valueType := evalArgs[1]!
+  let decoder := evalArgs[2]!
+  let raw := evalArgs[3]!
+  let symSubst := ``Mettapedia.Logic.LP.Subst.applyTerm
+  let hasSubstitution := raw.isAppOfArity symSubst 3
+  let tree := if hasSubstitution then raw.getAppArgs[2]! else raw
+  unless tree.isAppOfArity ``mkApp 3 do return none
+  let treeArgs := tree.getAppArgs
+  let head := treeArgs[1]!
+  let arguments := treeArgs[2]!
+  let rec readList (terms : Expr) : MetaM (Option (Expr × Expr)) := do
+    let terms ← whnf terms
+    if terms.isAppOfArity ``List.nil 1 then
+      return some (← mkAppOptM ``List.nil #[some valueType],
+        ← mkAppOptM ``sequenceOption_nil #[some valueType])
+    unless terms.isAppOfArity ``List.cons 3 do return none
+    let children := terms.getAppArgs
+    let term ← if hasSubstitution then mkAppM symSubst #[raw.getAppArgs[1]!, children[1]!]
+      else pure children[1]!
+    let read ← mkAppM ``evalTerm #[decoder, term]
+    let some (result, proof) ← evaluateFromExactReads known read (fuel - 1) | return none
+    let some (tail, tailProof) ← readList children[2]! | return none
+    let values ← mkAppM ``List.cons #[result.getAppArgs[1]!, tail]
+    let assembled ← mkAppM ``sequenceOption_cons_evidence #[proof, tailProof]
+    return some (values, assembled)
+  let some (values, reads) ← readList arguments | return none
+  let result ← withTransparency .all <| whnf (mkApp2 decoder head values)
+  unless result.isAppOfArity ``Option.some 2 do return none
+  let justification ← if hasSubstitution then
+    mkAppM ``evalTerm_substituted_application_from_reads #[decoder, raw.getAppArgs[1]!, head, arguments, reads]
+  else
+    mkAppM ``evalTerm_application_from_reads #[decoder, head, arguments, reads]
+  return some (result, justification)
+
+/-- The finite discriminants actually inspected by a residual result view. -/
+private def finiteResultReads (goal : MVarId) : MetaM (Array Expr) := goal.withContext do
+  let env ← getEnv
+  let target ← instantiateMVars (← goal.getType)
+  let found ← IO.mkRef (#[] : Array Expr)
+  target.forEach fun node => do
+    let some fn := node.getAppFn.constName? | return ()
+    let some matcher := getMatcherInfoCore? env fn | return ()
+    let inputs := node.getAppArgs.extract matcher.getFirstDiscrPos matcher.getFirstAltPos
+    let mut reads ← found.get
+    for input in inputs do
+      let input := if input.isAppOfArity ``Option.some 2 then input.getAppArgs[1]! else input
+      if reads.size >= 6 || reads.contains input || input.hasLooseBVars || input.hasExprMVar ||
+        (input.getAppFn.constName?.any env.isConstructor) then continue
+      try
+        let type ← withReducible <| whnf (← inferType input)
+        let some tag := type.getAppFn.constName? | continue
+        let some (.inductInfo info) := env.find? tag | continue
+        if info.isRec || info.numIndices != 0 || info.ctors.isEmpty || info.ctors.length > 3 ||
+          !(info.numParams == 0 || tag == ``Option) ||
+          !info.ctors.all (fun n => match env.find? n with
+            | some (.ctorInfo data) => data.numFields <= 2
+            | _ => false) then continue
+        reads := reads.push input
+      catch _ => pure ()
+    found.set reads
+  found.get
+
+/-- Replay the given equations along the observed branches. Generalizing a
+computed discriminant also transports its occurrences in exact read premises. -/
+private partial def closeFiniteResultReads (goal : MVarId)
+    (reductions : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) (fuel : Nat)
+    (budget : IO.Ref Nat) : TacticM Bool := do
+  if ← goal.isAssigned then return true
+  let original ← getGoals
+  let before ← saveState
+  setGoals [goal]
+  try
+    evalTactic (← `(tactic| simp_all (config := { maxSteps := 1200 }) only [$reductions,*]))
+  catch _ => restoreState before; setGoals [goal]
+  let goals ← getGoals
+  if goals.isEmpty then
+    setGoals original
+    return true
+  -- Prefer newly exposed discriminants after simplification, but also try
+  -- the original presentation when simplification hides the case cut.
+  let normalized ← saveState
+  let views := match goals with
+    | [current] => if current == goal then #[ (before, goal) ]
+      else #[(normalized, current), (before, goal)]
+    | _ => #[(before, goal)]
+  restoreState before
+  if fuel == 0 then return false
+  for (state, current) in views do
+    restoreState state
+    for read in ← finiteResultReads current do
+      let remaining ← budget.get
+      if remaining == 0 then break
+      budget.set (remaining - 1)
+      let prior ← saveState
+      try
+        let cases ← if read.isFVar then current.cases read.fvarId!
+          else do
+            let relevant ← current.withContext do
+              let mut out : Array FVarId := #[]
+              for decl in ← getLCtx do
+                if decl.type.find? (· == read) |>.isSome then out := out.push decl.fvarId
+              return out
+            let (_, generalized, next) ← current.withContext do
+              current.generalizeHyp #[{ expr := read }] relevant (transparency := .reducible)
+            next.cases generalized[0]!
+        let mut closed := true
+        for branch in cases do
+          if !(← closeFiniteResultReads branch.mvarId reductions (fuel - 1) budget) then
+            closed := false
+            break
+        if closed then
+          setGoals original
+          return true
+        restoreState prior
+      catch _ => restoreState prior
+  restoreState before
+  return false
+
+/-- The fallback uses only explicitly provided laws and exact equality reads.
+No side-condition proof is retained unless the local goal actually closes. -/
+private def closeWithDeclaredReads (cache : TacticCache) (goal : MVarId) : TacticM Bool := do
+  let names ← goal.withContext do
+    let mut names : Array Name := #[]
+    for decl in ← getLCtx do
+      let ty ← instantiateMVars decl.type
+      if !decl.isImplementationDetail && ty.eq?.isSome then names := names.push decl.userName
+    return names
+  let lemmas ← (cache.extraLemmas ++ names).mapM fun n => `(Lean.Parser.Tactic.simpLemma| $(mkIdent n):term)
+  let original ← getGoals
+  let prior ← saveState
+  setGoals [goal]
+  try
+    evalTactic (← `(tactic| simp only [$lemmas,*]))
+    if (← getGoals).isEmpty then
+      setGoals original
+      return true
+    restoreState prior
+  catch _ => restoreState prior
+  for ruleName in cache.extraLemmas do
+    let some declared := (← getEnv).find? ruleName | continue
+    unless ← goal.withContext (isProp declared.type) do continue
+    let saved ← saveState
+    try
+      let proofs ← withTransparency .all <| goal.apply (← mkConstWithFreshMVarLevels ruleName)
+      let mut complete := true
+      for premise in proofs do
+        if ← premise.isAssigned then continue
+        if ← withTransparency .all premise.assumptionCore then continue
+        try
+          withTransparency .all premise.refl
+        catch _ =>
+          complete := false
+          break
+      if complete then return true
+      restoreState saved
+    catch _ => restoreState saved
+  return false
+
 /-- Try to close a Step 4 goal of shape `∃ b, evalTerm evalCon rhs = some (.tag b) ∧ P b`
 (or `∃ b, evalTerm evalCon rhs = some b ∧ P b`) by evaluating `rhs`, instantiating `b`, proving
 the decoding equation, and closing `P b`. -/
@@ -893,18 +1151,30 @@ private def tryCloseExistentialStep4 (cache : TacticCache) (step4Hyps : Array Ex
         if !body.isAppOfArity ``And 2 then return none
         let leftConj := body.getAppArgs[0]!
         if let some (_, evalLhs, evalRhs) := leftConj.eq? then
-          if !evalLhs.isAppOf ``evalTerm then return none
           if evalLhs.containsFVar bVar.fvarId! then return none
-          -- Evaluate `evalLhs` forward!
-          let ctx ← mkSimpCtxFromCache cache.evalBase step4Hyps
-          let (res, _) ← Lean.Meta.simp evalLhs ctx (simprocs := #[cache.simprocs])
-          if !res.expr.isAppOfArity ``Option.some 2 then return none
-          let valExpr := res.expr.getAppArgs[1]!
+          let resolved ← match ← evaluateFromExactReads step4Hyps evalLhs with
+            | some exact => pure (some exact)
+            | none => do
+              let ctx ← mkSimpCtxFromCache cache.evalBase step4Hyps
+              let (res, _) ← Lean.Meta.simp evalLhs ctx (simprocs := #[cache.simprocs])
+              if res.expr.isAppOfArity ``Option.some 2 then pure (some (res.expr, ← res.getProof))
+              else pure none
+          let some (out, eqPrf) := resolved | return none
+          let valExpr := out.getAppArgs[1]!
           -- Match `evalRhs = Option.some pattern` against `Option.some valExpr` to extract `b`!
           if !evalRhs.isAppOfArity ``Option.some 2 then return none
           let patExpr := evalRhs.getAppArgs[1]!
+          let inferred ← withNewMCtxDepth do
+            let unknown ← mkFreshExprMVar bTy
+            let rhs := evalRhs.replaceFVar bVar unknown
+            if ← isDefEq rhs out then
+              let witness ← instantiateMVars unknown
+              if !witness.hasExprMVar then return some witness
+            return none
           let witness? : Option Expr ←
-            if patExpr == bVar then
+            if let some w := inferred then
+              pure (some w)
+            else if patExpr == bVar then
               pure (some valExpr)
             else if patExpr.isApp && patExpr.getAppArgs.size == 1 && patExpr.getAppArgs[0]! == bVar then
               -- `some (.tag b)` matched against `some (.tag witness)`
@@ -925,44 +1195,93 @@ private def tryCloseExistentialStep4 (cache : TacticCache) (step4Hyps : Array Ex
               pure none
           match witness? with
           | none => return none
-          | some w =>
-            let eqPrf ← res.getProof
-            return some (bTy, w, eqPrf)
+          | some w => return some (bTy, w, eqPrf)
         else
           return none
     match evalRes? with
     | none => restoreState s; return false
     | some (bTy, witness, eqPrf) =>
-      let u ← g.withContext <| getDecLevel bTy
-      let [gAfterEx] ← g.apply (mkApp3 (mkConst ``Exists.intro [u]) bTy bodyLam witness)
-        | restoreState s; return false
-      let sgs ← gAfterEx.apply (mkConst ``And.intro)
-      match sgs with
-      | [gEq, gProp] =>
-        let eqClosed ←
-          try
-            gEq.assign eqPrf
-            pure true
-          catch _ =>
-            try
-              gEq.refl
-              pure true
-            catch _ => pure false
-        if !eqClosed then
-          restoreState s
-          return false
-        if ← closeSimpleSubgoal cache step4Hyps gProp 2 then
-          setGoals []
-          return true
-        else
-          replaceMainGoal [gProp]
-          return false
-      | _ =>
-        restoreState s
-        return false
+      let result ← g.withContext do
+        let body := bodyLam.beta #[witness]
+        unless body.isAppOfArity ``And 2 do return none
+        let fields := body.getAppArgs
+        unless ← isDefEq (← inferType eqPrf) fields[0]! do return none
+        let prop ← mkFreshExprSyntheticOpaqueMVar fields[1]!
+        unless (← closeSimpleSubgoal cache step4Hyps prop.mvarId! 2) ||
+            (← closeWithDeclaredReads cache prop.mvarId!) do return none
+        let proof ← mkAppM ``And.intro #[eqPrf, prop]
+        let proof ← mkAppOptM ``Exists.intro #[some bTy, some bodyLam, some witness, some proof]
+        unless ← isDefEq (← inferType proof) (← g.getType) do return none
+        return some proof
+      match result with
+      | none => restoreState s; return false
+      | some proof => g.assign proof; setGoals []; return true
   catch _ =>
     restoreState s
     return false
+
+/-- Recover a successful sequence from its list of exact local read proofs, in
+argument order. Missing reads fall back to the ordinary simplifier. -/
+private partial def sequenceFromReadProofs (seqExpr : Expr) (available : Array Expr) :
+    MetaM (Option (Expr × Expr)) := do
+  unless seqExpr.isAppOfArity ``sequenceOption 2 do return none
+  let args := seqExpr.getAppArgs
+  let α := args[0]!
+  let rec walk (items : Expr) : MetaM (Option (Expr × Expr)) := do
+    let items ← whnf items
+    if items.isAppOfArity ``List.nil 1 then
+      let values ← mkAppOptM ``List.nil #[some α]
+      let proof ← mkAppOptM ``sequenceOption_nil #[some α]
+      return some (values, proof)
+    unless items.isAppOfArity ``List.cons 3 do return none
+    let nodes := items.getAppArgs
+    let some (rhs, proof) ← evaluateFromExactReads available nodes[1]! | return none
+    let some (tail, tailProof) ← walk nodes[2]! | return none
+    let value := rhs.getAppArgs[1]!
+    let values ← mkAppM ``List.cons #[value, tail]
+    let check ← mkAppM ``sequenceOption_cons_evidence #[proof, tailProof]
+    return some (values, check)
+  walk args[1]!
+
+/-- Resolve parameters determined by a premise's concrete argument vector.
+Every proof input must be an equality closed by reflexivity. A parameter not
+fixed by these equalities prevents this specialization. -/
+private def specializeReflexivePremises (proof : Expr) : MetaM (Option Expr) :=
+  withNewMCtxDepth do
+    let (args, _, _) ← forallMetaTelescopeReducing (← inferType proof)
+    if args.isEmpty then return none
+    let mut justified := false
+    for arg in args do
+      let argType ← whnf (← inferType arg)
+      if ← isProp argType then
+        let some (_, lhs, rhs) := argType.eq? | return none
+        unless ← isDefEq lhs rhs do return none
+        arg.mvarId!.assign (← mkEqRefl (← instantiateMVars lhs))
+        justified := true
+    let application ← instantiateMVars (mkAppN proof args)
+    if !justified || application.hasExprMVar then return none
+    return some application
+
+/-- Use the authored decoder equations on the finite projections obtained
+by constructor inversion, before consuming them at the next premise. -/
+private def normalizeProjectedReads (θFv : FVarId) (cache : TacticCache) : TacticM Unit := do
+  if (← getGoals).isEmpty then return
+  let declared ← cache.extraLemmas.mapM fun n => `(Lean.Parser.Tactic.simpLemma| $(mkIdent n):term)
+  let projections ← (← getMainGoal).withContext do
+    let mut names : Array Name := #[]
+    for decl in ← getLCtx do
+      if let some (_, lhs, rhs) := (← instantiateMVars decl.type).eq? then
+        if !decl.isImplementationDetail && rhs.isAppOf ``Option.some && !lhs.isAppOf ``evalTerm then
+          names := names.push decl.userName
+    return names
+  for n in projections do
+    if (← getGoals).isEmpty then return
+    let h := mkIdent n
+    let saved ← saveState
+    try evalTactic (← `(tactic| simp only [$declared,*] at $h:ident))
+    catch _ => restoreState saved
+  substSimpleEqs θFv
+  if (← getGoals).isEmpty then return
 
 /-- Run `discharge_row_sound` on a single `RowSound evalCon HeadSound Rel r` goal using a cached
 `TacticCache`. -/
@@ -988,7 +1307,9 @@ private def dischargeRowSoundCached (cache : TacticCache) : TacticM Unit := do
   let θFv := fvars[0]!
   let hcallsFv := fvars[1]!
   replaceMainGoal [g]
-  wrapStep "step1-lhs-callsound" <| simpTargetCached cache.callSoundBase cache.simprocs #[]
+  wrapStep "step1-lhs-callsound" do
+    try evalTactic (← `(tactic| rw [callSound_applyTerm_mkApp_iff]))
+    catch _ => simpTargetCached cache.callSoundBase cache.simprocs #[]
   if (← getGoals).isEmpty then return
 
   let (_, g) ← (← getMainGoal).introN 2 [`vs, `hseq]
@@ -1007,6 +1328,23 @@ private def dischargeRowSoundCached (cache : TacticCache) : TacticM Unit := do
   wrapStep "step1-subst" <| substSimpleEqs θFv
   if (← getGoals).isEmpty then return
 
+  -- Expose only the authored argument list before the general inversion.
+  if let some sequence ← (← getMainGoal).withContext findSeqHyp then
+    let localDecl ← (← getMainGoal).withContext <| sequence.getDecl
+    let ident := mkIdent localDecl.userName
+    let old ← saveState
+    try
+      evalTactic (← `(tactic| simp only [List.map_cons, List.map_nil, List.ofFn_succ,
+        List.ofFn_zero, List.get_cons_zero, List.get_cons_succ, applyTerm_mkApp,
+        evalTerm_mkApp_nil, evalTerm_applyTerm_mkApp_nil, sequenceOption_cons_eq_some_cons,
+        sequenceOption_nil_eq_some, Option.some.injEq, List.cons.injEq, and_true, true_and] at $ident:ident))
+    catch _ => restoreState old
+    unless (← getGoals).isEmpty do
+      let some d ← (← getMainGoal).withContext do pure ((← getLCtx).findFromUserName? localDecl.userName)
+        | pure ()
+      destructHyp d.fvarId
+  if (← getGoals).isEmpty then return
+
   -- Step 2: Dynamically locate `sequenceOption ... = some [...]`, unpack, and invert compound LHS patterns
   if let some seqFv ← (← getMainGoal).withContext findSeqHyp then
     let seqFv'? ← try simpHypCached cache.hypBase cache.simprocs #[] seqFv catch e =>
@@ -1019,6 +1357,7 @@ private def dischargeRowSoundCached (cache : TacticCache) : TacticM Unit := do
     if (← getGoals).isEmpty then return
 
   wrapStep "step2-invert" <| invertCompoundHyps θFv cache
+  normalizeProjectedReads θFv cache
   if (← getGoals).isEmpty then return
   wrapStep "step2-merge" <| mergeDuplicateEvalHyps θFv cache
   if (← getGoals).isEmpty then return
@@ -1037,27 +1376,46 @@ private def dischargeRowSoundCached (cache : TacticCache) : TacticM Unit := do
         g'.intro1
       replaceMainGoal [g]
 
+      let decl ← g.withContext <| hpremFv.getDecl
+      let hyp := mkIdent decl.userName
+      let previous ← saveState
+      try
+        evalTactic (← `(tactic| rw [callSound_applyTerm_mkApp_iff] at $hyp:ident))
+        unless (← getGoals).isEmpty do
+          evalTactic (← `(tactic| try simp only [List.map_cons, List.map_nil,
+            applyTerm_mkApp, evalTerm_mkApp_nil, evalTerm_applyTerm_mkApp_nil] at $hyp:ident))
+      catch _ => restoreState previous
+      if (← getGoals).isEmpty then return
+      let hpremFv ← (← getMainGoal).withContext do
+        return (((← getLCtx).findFromUserName? decl.userName).map fun d => d.fvarId).getD hpremFv
       let hpremFv'? ← simpHypCached cache.callSoundBase cache.simprocs #[] hpremFv
       if (← getGoals).isEmpty then return
       let some hpremFv := hpremFv'? | return
 
       let g ← getMainGoal
       let specialized? ← g.withContext do
-        let ty ← instantiateMVars (← hpremFv.getType)
+        let ty ← whnf (← instantiateMVars (← hpremFv.getType))
+
         match ty with
         | .forallE _ _ (.forallE _ eqTy _ _) _ =>
           if let some (_, seqExpr, _) := eqTy.eq? then
             let evalHyps ← getEvalTermEqHyps cache.evalConName
-            let ctx ← mkSimpCtxFromCache cache.evalBase evalHyps
-            let (res, _) ← Lean.Meta.simp seqExpr ctx (simprocs := #[cache.simprocs])
-            if res.expr.isAppOfArity ``Option.some 2 then
-              let valList := res.expr.getAppArgs[1]!
-              let eqPrf ← res.getProof
-              let specPrf := mkApp2 (mkFVar hpremFv) valList eqPrf
-              let specTy ← whnf (← inferType specPrf)
-              return some (specTy, specPrf)
-            else
-              return none
+
+            let witness ← match ← sequenceFromReadProofs seqExpr evalHyps with
+              | some checked => pure (some checked)
+              | none => do
+                let ctx ← mkSimpCtxFromCache cache.evalBase evalHyps
+                let (res, _) ← Lean.Meta.simp seqExpr ctx (simprocs := #[cache.simprocs])
+                if res.expr.isAppOfArity ``Option.some 2 then
+                  pure (some (res.expr.getAppArgs[1]!, ← res.getProof))
+                else
+                  pure none
+
+            let some (valList, eqPrf) := witness | return none
+            let spec := mkApp2 (mkFVar hpremFv) valList eqPrf
+            let specPrf := (← specializeReflexivePremises spec).getD spec
+            let specTy ← whnf (← inferType specPrf)
+            return some (specTy, specPrf)
           else
             return none
         | _ => return none
@@ -1079,6 +1437,7 @@ private def dischargeRowSoundCached (cache : TacticCache) : TacticM Unit := do
         substSimpleEqs θFv
         if (← getGoals).isEmpty then return
         invertCompoundHyps θFv cache
+        normalizeProjectedReads θFv cache
         if (← getGoals).isEmpty then return
         mergeDuplicateEvalHyps θFv cache
         if (← getGoals).isEmpty then return
@@ -1118,12 +1477,26 @@ private def dischargeRowSoundCached (cache : TacticCache) : TacticM Unit := do
         substSimpleEqs θFv
         if (← getGoals).isEmpty then return
         invertCompoundHyps θFv cache
+        normalizeProjectedReads θFv cache
         if (← getGoals).isEmpty then return
         mergeDuplicateEvalHyps θFv cache
 
   -- Step 4: Evaluate RHS and close (handles both total-function and existential/relational goals!)
   if (← getGoals).isEmpty then return
   wrapStep "step4-rhs" do
+    let old ← saveState
+    try evalTactic (← `(tactic| simp only [evalTerm_applyTerm_mkApp_nil, evalTerm_mkApp_nil]))
+    catch _ => restoreState old
+    if (← getGoals).isEmpty then return
+    normalizeProjectedReads θFv cache
+    if (← getGoals).isEmpty then return
+    let isEquality ← (← getMainGoal).withContext do pure (← (← getMainGoal).getType).eq?.isSome
+    if isEquality then
+      let saved ← saveState
+      try evalTactic (← `(tactic| simp only [applyTerm_mkApp, List.map_cons, List.map_nil,
+        evalTerm_mkApp, sequenceOption_nil]))
+      catch _ => restoreState saved
+    if (← getGoals).isEmpty then return
     let step4Hyps ← (← getMainGoal).withContext <| getStep4EqHyps cache.evalConName
     if ← tryCloseExistentialStep4 cache step4Hyps then
       return
@@ -1133,6 +1506,34 @@ private def dischargeRowSoundCached (cache : TacticCache) : TacticM Unit := do
     let g ← getMainGoal
     if ← closeSimpleSubgoal cache step4Hyps g 2 then
       setGoals []
+      return
+    let base ← saveState
+    try
+      evalTactic (← `(tactic| exact joinPresentWitness _ _))
+      if (← getGoals).isEmpty then return
+      restoreState base
+    catch _ => restoreState base
+    if isEquality then
+      let unchanged ← saveState
+      let lemmas ← cache.extraLemmas.mapM fun n => `(Lean.Parser.Tactic.simpLemma| $(mkIdent n):term)
+      try
+        evalTactic (← `(tactic| simp only [$lemmas,*]))
+        if (← getGoals).isEmpty then return
+        restoreState unchanged
+      catch _ => restoreState unchanged
+      try
+        evalTactic (← `(tactic| (split <;> simp only [$lemmas,*]) <;> rfl))
+        unless (← getGoals).isEmpty do restoreState unchanged
+      catch _ => restoreState unchanged
+    if !(← getGoals).isEmpty then
+      let g ← getMainGoal
+      if !(← finiteResultReads g).isEmpty then
+        let reductions ← (hypSimpLemmas ++ cache.extraLemmas).mapM fun n =>
+          `(Lean.Parser.Tactic.simpLemma| $(mkIdent n):term)
+        let budget ← IO.mkRef 24
+        if ← closeFiniteResultReads g reductions 3 budget then
+          setGoals []
+          return
   if (← getGoals).isEmpty then return
   throwError "discharge_row_sound ({ruleExpr}): goal remains open after premise walk:\n{← getMainGoal}"
 
@@ -1199,3 +1600,5 @@ elab_rules : tactic
     dischargeRowsLoop cache
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridge
+
+end

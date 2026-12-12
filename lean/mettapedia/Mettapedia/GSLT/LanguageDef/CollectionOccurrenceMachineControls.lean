@@ -1,8 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.CollectionNestedBatchControls
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceCoverage
-import Mettapedia.OSLF.MeTTaIL.CollectionContextVariantsControls
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceSearch
-import Mettapedia.OSLF.MeTTaIL.Complete.Graph
+module
+
+public import Mettapedia.GSLT.LanguageDef.CollectionNestedBatchControls
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceCoverage
+public import Mettapedia.OSLF.MeTTaIL.CollectionContextVariantsControls
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceSearch
+public import Mettapedia.OSLF.MeTTaIL.Complete.Graph
+public meta import Mettapedia.GSLT.LanguageDef.CollectionNestedBatchControls
+public meta import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceCoverage
+public meta import Mettapedia.OSLF.MeTTaIL.CollectionContextVariantsControls
+public meta import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceSearch
+public meta import Mettapedia.OSLF.MeTTaIL.Complete.Graph
 
 /-!
 # Authored nested workflow through joint retained matching and guard work
@@ -11,6 +18,8 @@ The driver begins with source-derived jobs, rather than a precomputed match
 list. Its controls inspect retained allocations, complete source histories,
 guard results, interruption and the original outer-context receipt operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

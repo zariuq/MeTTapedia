@@ -1,5 +1,7 @@
-import Mettapedia.Logic.WorldModel.Observation
-import Mettapedia.PLN.WorldModel.EvidenceContracts
+module
+
+public import Mettapedia.Logic.WorldModel.Observation
+public import Mettapedia.PLN.WorldModel.EvidenceContracts
 
 /-!
 # Observation identities, sample counts and report likelihoods
@@ -9,6 +11,9 @@ observations. Their native revisions differ on overlapping ledgers. Report
 likelihoods require joint information about the hypothesis and the report;
 the marginal count pair of the report cannot determine them.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.ObservationSemantics
 

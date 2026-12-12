@@ -1,11 +1,13 @@
-import Mettapedia.Logic.MarkovLogicInfiniteInfluenceTransport
-import Mettapedia.Analysis.ENNRealGeometric
-import Mettapedia.Logic.MarkovLogicInfiniteGridExample
-import Mettapedia.Logic.MarkovLogicInfiniteExistence
-import Mettapedia.Logic.MarkovLogicInfiniteFiniteVolumeTransport
-import Mathlib.Order.Hom.PowersetCard
-import Mathlib.Order.SuccPred.Relation
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
+module
+
+public import Mettapedia.Logic.MarkovLogicInfiniteInfluenceTransport
+public import Mettapedia.Analysis.ENNRealGeometric
+public import Mettapedia.Logic.MarkovLogicInfiniteGridExample
+public import Mettapedia.Logic.MarkovLogicInfiniteExistence
+public import Mettapedia.Logic.MarkovLogicInfiniteFiniteVolumeTransport
+public import Mathlib.Order.Hom.PowersetCard
+public import Mathlib.Order.SuccPred.Relation
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 
 /-!
 # Symmetric 2D Grid MLN
@@ -17,6 +19,9 @@ both clauses while unequal spins satisfy exactly one.  The support proof reuses
 the oriented grid support by expanding each oriented edge id into its two
 symmetric clauses.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteSymmetricGridExample
 
@@ -14183,7 +14188,7 @@ theorem CutWalkReplayPrefix.terminal_follow_direct_or_backtrack
 
 /-- Append an admitted clause crossing with the actual target node. The
 target equation ensures that the supplied node is the endpoint of this crossing. -/
-private def CutWalkReplayPrefix.appendCrossing
+def CutWalkReplayPrefix.appendCrossing
     {i : ℕ} (pref : CutWalkReplayPrefix i)
     (c : GridClauseId) (tag : CutWalkVisitTag) (target : GridNode)
     (source : pref.node pref.len ∈ gridClauseDualEndpoints c)
@@ -22340,7 +22345,7 @@ theorem symmetricGridZeroField_originSpinUp_stage0_plus_gt_minus
 noncomputable def gridNodeNatEquiv : ℕ ≃ GridNode :=
   (Equiv.prodEquivOfEquivNat (Equiv.refl Nat)).symm
 
-private theorem symmetricGridZeroFieldBoundary_exists_stageProbabilityFamily_tendsto_subseq
+theorem symmetricGridZeroFieldBoundary_exists_stageProbabilityFamily_tendsto_subseq
     (w : ℝ) (ξ : BoundaryCondition GridNode) :
     ∃ P :
         Mettapedia.Logic.MarkovLogicInfiniteCompactness.RegionExhaustion.StageProbabilityFamily

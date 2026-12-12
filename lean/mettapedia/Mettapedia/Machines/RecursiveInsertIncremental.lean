@@ -1,4 +1,6 @@
-import Mettapedia.Machines.RecursiveInsertObservations
+module
+
+public import Mettapedia.Machines.RecursiveInsertObservations
 
 /-!
 # Entering a saturation region over an already closed baseline
@@ -9,6 +11,8 @@ not the whole resulting store. This is a local entry condition: entering
 with an arbitrary unclosed store and no pending old duties is unsound.
 Separate source checkpoints must not be erased by merging seed batches.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

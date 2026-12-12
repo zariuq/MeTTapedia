@@ -1,4 +1,6 @@
-import Mettapedia.Machines.OrderedDependencyProjection
+module
+
+public import Mettapedia.Machines.OrderedDependencyProjection
 
 /-!
 # Classified publications of ordered dependency projections
@@ -7,6 +9,8 @@ A publisher may conservatively advance a clock without comparing the
 projected segment. A skipped clock must account for its projected segment.
 Notifications and raw contents use the existing dependency store.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -8,8 +8,11 @@ Abstract syntax defines the language-independent structure:
 
 In GF, abstract syntax captures meaning/structure independent of any language.
 -/
+module
 
-import Mettapedia.Languages.GF.HandCrafted.Core
+public import Mettapedia.Languages.GF.HandCrafted.Core
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.Abstract
 
@@ -33,8 +36,8 @@ structure FunctionSig where
 namespace FunctionSig
 
 -- Shorthand for building arrow types
-private abbrev c := Category.base
-private abbrev arr := Category.arrow
+abbrev c := Category.base
+abbrev arr := Category.arrow
 
 /-! ### Noun.gf — Nouns, noun phrases, and determiners (42 functions) -/
 
@@ -1522,7 +1525,7 @@ inductive AbstractNode where
   deriving Repr
 
 mutual
-private def abstractNodeDecEq : (a b : AbstractNode) → Decidable (a = b)
+def abstractNodeDecEq : (a b : AbstractNode) → Decidable (a = b)
   | .leaf n₁ c₁, .leaf n₂ c₂ =>
       match decEq n₁ n₂, decEq c₁ c₂ with
       | isTrue hn, isTrue hc =>
@@ -1542,7 +1545,7 @@ private def abstractNodeDecEq : (a b : AbstractNode) → Decidable (a = b)
   | .leaf _ _, .apply _ _ => isFalse (by intro h; cases h)
   | .apply _ _, .leaf _ _ => isFalse (by intro h; cases h)
 
-private def abstractNodeListDecEq : (xs ys : List AbstractNode) → Decidable (xs = ys)
+def abstractNodeListDecEq : (xs ys : List AbstractNode) → Decidable (xs = ys)
   | [], [] => isTrue rfl
   | x :: xs, y :: ys =>
       match abstractNodeDecEq x y, abstractNodeListDecEq xs ys with

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ContextRules
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ContextRules
 
 /-!
 # Exhaustive field readback of the actual context traversal clauses
@@ -6,6 +8,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Brid
 Cases classify the existing finite source equations. They are proof views of
 actual equation instances, with no separate source grammar or evaluator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

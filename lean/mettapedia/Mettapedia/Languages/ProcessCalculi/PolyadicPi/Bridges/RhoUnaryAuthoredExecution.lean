@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryReadback
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HeaderExecution
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelContextPaths
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryReadback
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HeaderExecution
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelContextPaths
 
 /-!
 # Selected authored scope and persistent-service blocks
@@ -20,6 +22,8 @@ their step counts do not rely on the separate handwritten reduction relation.
 - S. Lybech, *Encodability and Separation for a Reflective Higher-Order
   Calculus*, JLAMP 128, 2022.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -44,8 +48,9 @@ open Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
 open Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges
 open RhoScopedServers RhoScopedAllocation RhoEncodingTyping
 
-private noncomputable def infrastructure (activity : Activity []) : Header :=
+protected noncomputable def infrastructure (activity : Activity []) : Header :=
   activity.header (RhoUnaryWorld.initial ([] : Ctx sig)).world
+open Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryAuthoredExecution (infrastructure)
 
 private theorem infrastructure_typed (activity : Activity []) :
     (infrastructure activity).Typed rhoAtomicNameContext :=
@@ -55,7 +60,8 @@ private theorem infrastructure_safe (activity : Activity []) :
     (infrastructure activity).Safe :=
   Activity.header_safe (RhoUnaryWorld.initial ([] : Ctx sig)).world activity
 
-private noncomputable def client (body : Code 1) : Header := .input allocatorReply.term body.term
+protected noncomputable def client (body : Code 1) : Header := .input allocatorReply.term body.term
+open Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryAuthoredExecution (client)
 
 private theorem client_typed (body : Code 1) : (client body).Typed rhoAtomicNameContext :=
   ⟨allocatorReply.typed, body.typed⟩
@@ -63,9 +69,10 @@ private theorem client_typed (body : Code 1) : (client body).Typed rhoAtomicName
 private theorem client_safe (body : Code 1) : (client body).Safe :=
   ⟨allocatorReply.safe, body.safe⟩
 
-private noncomputable def start (body : Code 1) (seed : Nat) (frame : List Header) : List Header :=
+protected noncomputable def start (body : Code 1) (seed : Nat) (frame : List Header) : List Header :=
   [infrastructure .request, client body, infrastructure .allocatorReady,
     infrastructure (.token seed)] ++ frame
+open Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryAuthoredExecution (start)
 
 private noncomputable def requestSent (body : Code 1) (seed : Nat) (frame : List Header) : List Header :=
   [infrastructure .allocatorSendCode, infrastructure .allocatorRearm,
@@ -75,23 +82,26 @@ private noncomputable def rearmed (body : Code 1) (seed : Nat) (frame : List Hea
   [infrastructure .allocatorReady, infrastructure .seedInput, client body,
     infrastructure (.token seed)] ++ frame
 
-private noncomputable def issued (body : Code 1) (seed : Nat) (frame : List Header) : List Header :=
+protected noncomputable def issued (body : Code 1) (seed : Nat) (frame : List Header) : List Header :=
   [infrastructure (.reply seed), infrastructure (.token (seed + 1)),
     infrastructure .allocatorReady, client body] ++ frame
+open Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryAuthoredExecution (issued)
 
 private theorem mem_append_all {P : Header → Prop} {front frame : List Header}
     (hfront : ∀ head ∈ front, P head) (hframe : ∀ head ∈ frame, P head) :
     ∀ head ∈ front ++ frame, P head :=
   fun head member => (List.mem_append.mp member).elim (hfront head) (hframe head)
 
-private theorem start_typed (body : Code 1) (seed : Nat) (frame : List Header)
+protected theorem start_typed (body : Code 1) (seed : Nat) (frame : List Header)
     (typed : ∀ head ∈ frame, head.Typed rhoAtomicNameContext) :
     ∀ head ∈ start body seed frame, head.Typed rhoAtomicNameContext :=
   mem_append_all (by simp [infrastructure_typed, client_typed]) typed
+open Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryAuthoredExecution (start_typed)
 
-private theorem start_safe (body : Code 1) (seed : Nat) (frame : List Header)
+protected theorem start_safe (body : Code 1) (seed : Nat) (frame : List Header)
     (safe : ∀ head ∈ frame, head.Safe) : ∀ head ∈ start body seed frame, head.Safe :=
   mem_append_all (by simp [infrastructure_safe, client_safe]) safe
+open Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryAuthoredExecution (start_safe)
 
 private theorem requestSent_typed (body : Code 1) (seed : Nat) (frame : List Header)
     (typed : ∀ head ∈ frame, head.Typed rhoAtomicNameContext) :
@@ -111,14 +121,16 @@ private theorem rearmed_safe (body : Code 1) (seed : Nat) (frame : List Header)
     (safe : ∀ head ∈ frame, head.Safe) : ∀ head ∈ rearmed body seed frame, head.Safe :=
   mem_append_all (by simp [infrastructure_safe, client_safe]) safe
 
-private theorem issued_typed (body : Code 1) (seed : Nat) (frame : List Header)
+protected theorem issued_typed (body : Code 1) (seed : Nat) (frame : List Header)
     (typed : ∀ head ∈ frame, head.Typed rhoAtomicNameContext) :
     ∀ head ∈ issued body seed frame, head.Typed rhoAtomicNameContext :=
   mem_append_all (by simp [infrastructure_typed, client_typed]) typed
+open Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryAuthoredExecution (issued_typed)
 
-private theorem issued_safe (body : Code 1) (seed : Nat) (frame : List Header)
+protected theorem issued_safe (body : Code 1) (seed : Nat) (frame : List Header)
     (safe : ∀ head ∈ frame, head.Safe) : ∀ head ∈ issued body seed frame, head.Safe :=
   mem_append_all (by simp [infrastructure_safe, client_safe]) safe
+open Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryAuthoredExecution (issued_safe)
 
 private noncomputable def requestSelection (body : Code 1) (seed : Nat) (frame : List Header) :
     Selection (start body seed frame) where
@@ -166,7 +178,7 @@ private noncomputable def tokenSelection (body : Code 1) (seed : Nat) (frame : L
   outputEq := rfl
   channels := rfl
 
-private noncomputable def replySelection (body : Code 1) (seed : Nat) (frame : List Header) :
+protected noncomputable def replySelection (body : Code 1) (seed : Nat) (frame : List Header) :
     Selection (issued body seed frame) where
   inputIndex := 3
   inputBound := by simp [issued]
@@ -179,6 +191,7 @@ private noncomputable def replySelection (body : Code 1) (seed : Nat) (frame : L
   inputEq := rfl
   outputEq := rfl
   channels := rfl
+open Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryAuthoredExecution (replySelection)
 
 private theorem request_endpoint (body : Code 1) (seed : Nat) (frame : List Header) :
     StructuralCongruence (requestSelection body seed frame).contractum

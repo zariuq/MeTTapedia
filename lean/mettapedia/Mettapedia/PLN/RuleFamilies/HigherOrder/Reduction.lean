@@ -1,6 +1,8 @@
-import Mettapedia.PLN.RuleFamilies.HigherOrder.Reduction.Basic
-import Mettapedia.PLN.RuleFamilies.HigherOrder.Reduction.HigherOrderReduction
-import Mettapedia.PLN.RuleFamilies.HigherOrder.Reduction.PredCode.Basic
+module
+
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.Reduction.Basic
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.Reduction.HigherOrderReduction
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.Reduction.PredCode.Basic
 
 /-!
 # Higher-Order Probabilistic Logic Networks (HOI-PLN)
@@ -51,3 +53,5 @@ The evalPred function and basic properties are sound, but enumeration is blocked
 - `PLNFirstOrder/` directory: 707 lines, 0 sorries
 - `QuantaleWeakness.lean`: 820+ lines, complete weakness theory
 -/
+
+@[expose] public section

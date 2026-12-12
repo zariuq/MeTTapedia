@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.ContinualLearning.ContinualLowRankRouting
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.RoutingExpansion
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.ContinualLowRankRouting
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.RoutingExpansion
 
 /-!
 # Decomposed prompt expansion and its orthogonality boundary
@@ -28,6 +30,9 @@ row fixtures expose both sides of the boundary.
 No claim is made here about learned cosine similarities, differentiability of
 the complete transformer, reduced forgetting, privacy, or benchmark accuracy.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

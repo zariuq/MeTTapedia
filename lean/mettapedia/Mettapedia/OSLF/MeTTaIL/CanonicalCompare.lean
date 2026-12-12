@@ -1,4 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.CanonicalBags
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CanonicalBags
+import all Mathlib.Data.List.Sort
 
 /-!
 # Comparing patterns field by field
@@ -16,6 +19,9 @@ the order of their serializations (`NameOrdered`). On patterns whose names are i
 
 A MeTTa runtime computes `cmp` with comparisons of numbers and string equality only.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

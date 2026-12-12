@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Hyperset
-import Mettapedia.OSLF.Framework.DerivedModalities
-import Mettapedia.OSLF.NativeTypes.Decision.Spatial.BagModel
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Hyperset
+public import Mettapedia.OSLF.Framework.DerivedModalities
+public import Mettapedia.OSLF.NativeTypes.Decision.Spatial.BagModel
 
 /-!
 # Observation boundaries for behavioural fixed-point transport
@@ -10,6 +12,9 @@ not by itself retain predecessor observations or the spatial multiplicity of
 a completed answer bag. These controls use the existing modal and spatial
 semantics, rather than replacing either with a Boolean surrogate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

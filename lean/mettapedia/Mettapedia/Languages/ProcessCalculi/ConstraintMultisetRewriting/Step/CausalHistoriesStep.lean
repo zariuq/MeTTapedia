@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Contention
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CausalHistoriesControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Contention
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CausalHistoriesControls
 
 /-!
 # The race identity on the step: two independent races
@@ -18,6 +20,8 @@ race touches the other, so they are two components that do not interfere.
   `3/8`. On a non-interfering program, normalization inside contention sets is the race identity; on
   the inhibition program of `Contention.Controls` it gives mass `2`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumRenaming
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumRenaming
 
 /-!
 # Symbol inclusion commutes with complete dependent substitution
@@ -6,6 +8,8 @@ import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumRenam
 Both inclusions preserve substitution beneath dependent binders, as well as
 the full pair-elimination branch. A substituted witness keeps its symbol origin.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

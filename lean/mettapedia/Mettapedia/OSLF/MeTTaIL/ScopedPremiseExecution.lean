@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
-import Mettapedia.OSLF.MeTTaIL.ScopedStepPremise
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
+public import Mettapedia.OSLF.MeTTaIL.ScopedStepPremise
 
 /-!
 # Contextual execution of authored step premises
@@ -10,6 +12,9 @@ even when two firings have the same witness and endpoints. Ordinary root
 premises continue through the existing premise machine, with an explicit
 restriction on occurrence substitutions that machine cannot interpret.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

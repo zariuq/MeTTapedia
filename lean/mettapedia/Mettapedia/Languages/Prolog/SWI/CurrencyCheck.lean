@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ProgramVisibilityFreshness
+module
+
+public import Mettapedia.Machines.ProgramVisibilityFreshness
 
 /-!
 # An observation fresher than a call's entry needs a currency check
@@ -30,6 +32,8 @@ generations, are not.
 
 One read in `reached` attains it (`ProgramVisibilityFreshness.run_sampled`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

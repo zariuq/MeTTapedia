@@ -1,6 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.GrammarDerives
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.GrammarDerives
+public meta import Mettapedia.OSLF.Framework.GrammarDerives
 
 /-!
 # Derived expression grammar: `MMDb → TypecodeInfo → LanguageDef`
@@ -46,6 +49,9 @@ Fixtures: `demo0Db` below is a **test fixture** transcribed from the real
 `demo0.mm` (sha256 b68d7488bdbf…); the authenticated ingestion path today is
 the CeTTa reader, and a verified Lean reader is the leg-3 direction.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.ExprDerive
 

@@ -1,5 +1,7 @@
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Tactic
 
 /-!
 # Feasibility and least squares after low-rank truncation
@@ -20,6 +22,8 @@ global least-squares solution among representable predictions, with an exact
 Pythagorean loss decomposition.  The two-coordinate fixtures show both the
 compatible and incompatible cases for a proper, nonzero retained subspace.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

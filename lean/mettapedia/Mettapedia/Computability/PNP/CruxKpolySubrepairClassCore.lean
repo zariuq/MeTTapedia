@@ -1,9 +1,13 @@
-import Mettapedia.Computability.PNP.CruxLedger
+module
+
+public import Mettapedia.Computability.PNP.CruxLedger
 /-!
 # PNP `Kpoly` core/exact-visible subrepair classes
 
 Core exact-visible, raw `(a,b)`, shared `(a,b)`, and first actual-local sparse-threshold subrepair classes.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

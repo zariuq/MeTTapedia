@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.LiveModuleEdits
-import Mettapedia.GSLT.LanguageDef.RootRewriting
+module
+
+public import Mettapedia.GSLT.LanguageDef.LiveModuleEdits
+public import Mettapedia.GSLT.LanguageDef.RootRewriting
 
 /-! The maintained literal-key table against the existing GSLT step modulo
 equations. This uses the MeTTaIL matcher and the source step, not a second
 definition of firing. It applies only when every authored rule is admitted. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.LiveModuleSteps
 

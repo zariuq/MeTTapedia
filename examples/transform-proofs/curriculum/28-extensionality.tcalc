@@ -1,0 +1,3 @@
+; The same subset proof may be used for both ordered premises.
+(given X Set)
+(show ext-self (set-eq X X) (ext (subset-refl X) (subset-refl X)))

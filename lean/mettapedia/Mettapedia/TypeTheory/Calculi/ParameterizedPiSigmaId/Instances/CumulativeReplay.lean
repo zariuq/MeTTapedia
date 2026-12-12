@@ -1,7 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplay
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.SignatureExtensions
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayDependencies
+module
+
+import all Init.Prelude
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplay
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.SignatureExtensions
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayDependencies
 
 /-!
 # Actual cumulative decisions and dependent evidence packing
@@ -13,6 +16,8 @@ identity proof, and application substitutes that exact value into the result
 family. Wrong endpoints, missing declarations, unformed lambda evidence, and
 self-universe certificates are rejected without refuting valid alternatives.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -44,10 +49,10 @@ end TowerDecisions
 
 namespace DependentPack
 
-private def zero : LevelExpr Nat := .const 0
-private def one : LevelExpr Nat := .succ zero
-private def pairLevel : LevelExpr Nat := .max zero zero
-private def functionLevel : LevelExpr Nat := .max zero pairLevel
+def zero : LevelExpr Nat := .const 0
+def one : LevelExpr Nat := .succ zero
+def pairLevel : LevelExpr Nat := .max zero zero
+def functionLevel : LevelExpr Nat := .max zero pairLevel
 
 def signature : Declaration.Signature Tower.Head :=
   Declaration.Signature.ofList

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Bidirectional
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Bidirectional
 
 /-!
 # Independent bidirectional specification and checker completeness
@@ -8,6 +10,9 @@ the executable checker.  Introduction forms check against canonical heads;
 elimination forms synthesize through canonical heads.  Canonicality is fixed
 by the exact normalizer rather than by a syntactic-normal-form restriction.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular
 

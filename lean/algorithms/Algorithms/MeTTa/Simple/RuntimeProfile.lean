@@ -1,5 +1,9 @@
-import Algorithms.MeTTa.Simple.Session
-import Algorithms.MeTTa.Simple.Semantics.Assertions
+module
+
+public import Algorithms.MeTTa.Simple.Session
+public import Algorithms.MeTTa.Simple.Semantics.Assertions
+
+public section
 
 namespace Algorithms.MeTTa.Simple
 
@@ -48,3 +52,5 @@ def replDialectDispatch? : List String → Option RuntimeProfile
   | _ => none
 
 end Algorithms.MeTTa.Simple
+
+end

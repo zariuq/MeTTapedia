@@ -1,4 +1,8 @@
-import MeTTailCore.MeTTaIL.Profile
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import MeTTailCore.MeTTaIL.Profile
+public meta import MeTTailCore.MeTTaIL.Profile
 
 /-!
 # Curriculum-shaped MeTTaIL language prototypes
@@ -13,6 +17,8 @@ The trusted kernel boundary remains outside these definitions: a future kernel
 must validate finite certificates and mint theorem objects only through a small
 audited rule set.
 -/
+
+@[expose] public section
 
 namespace MeTTailCore.MeTTaIL.CurriculumPrototypes
 
@@ -70,7 +76,7 @@ structure CurriculumLanguage where
   language : LanguageDef
   curriculumRungs : List String
   trustedBoundary : List String
-deriving Repr
+derive_exposed_repr CurriculumLanguage
 
 /-! ## LCF / HOL profile -/
 
@@ -370,8 +376,7 @@ def reflJudgment : Pattern :=
 def reflStepResult : List Pattern :=
   SpecBundle.rewriteStep lcfHolBundle reflQuery
 
-example : reflStepResult = [reflJudgment] := by
-  native_decide
+#guard decide (reflStepResult = [reflJudgment])
 
 end ExecutableExamples
 

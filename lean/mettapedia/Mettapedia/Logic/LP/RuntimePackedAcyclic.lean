@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.RuntimePackedDeref
-import Mettapedia.Logic.LP.RuntimeTermAcyclic
+module
+
+public import Mettapedia.Logic.LP.RuntimePackedDeref
+public import Mettapedia.Logic.LP.RuntimeTermAcyclic
 
 /-!
 # The active-path graph check on a packed source heap
@@ -8,6 +10,9 @@ Unlike variable fuel exhaustion, this check names the first repeated
 cell of its ordered traversal. Both heap-sized budgets suffice for the
 same traversal of retained cells, so that witness is transported too.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaArgumentExecution
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaPatternExecution
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaControlSubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaArgumentExecution
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaPatternExecution
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaControlSubstitution
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory

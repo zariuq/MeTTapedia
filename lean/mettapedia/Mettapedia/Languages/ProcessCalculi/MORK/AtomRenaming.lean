@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.Space
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.Space
 
 /-!
 # Relabeling the logical variables of MORK's Atom syntax
@@ -7,6 +9,8 @@ Symbols, grounded data and expression shape remain fixed. This is structural
 syntax mathematics; it introduces no evaluator or dialect policy. The readout
 adapter consumes it downstream.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.CousineauDowek
+module
+
+public import Mettapedia.GSLT.Dedukti.CousineauDowek
 
 /-!
 # Rendering a theory in the concrete syntax of Dedukti
@@ -13,6 +15,8 @@ that the profile declares, with the decoding symbols declared definable, and
 one rewrite rule for each axiom and each product rule.  `renderDefinition`
 is a definition of a name by a term at a type.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

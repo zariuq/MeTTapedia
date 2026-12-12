@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.Families
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeHeads
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.Families
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeHeads
 
 /-!
 # Domain raising in the tree's fibre: the meet of two views when one of them is the meet
@@ -19,6 +21,9 @@ views is `F`'s own, and the answer `G := λ x. F x` raises `G`'s domain to `F`'s
 Unlike inversion, the answer is an abstraction, not an unknown: the domains differ, and the tree's subtyping relates
 function types over equal domains only.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

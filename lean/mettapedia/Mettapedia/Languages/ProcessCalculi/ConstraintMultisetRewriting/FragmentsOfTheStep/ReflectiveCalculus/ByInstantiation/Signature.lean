@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Terms
-import Mettapedia.OSLF.Syntax.ContextualRigidTerms
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Terms
+public import Mettapedia.OSLF.Syntax.ContextualRigidTerms
 
 /-!
 # Twin binders as a binding signature, and the read-back into the source
@@ -18,6 +20,9 @@ calculus). Every other former is a constructor of the source syntax.
   former reads back through a substitution or a normalizer.
 * `noUnknowns`: the declaration family with no unknowns. Its terms are the ground terms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

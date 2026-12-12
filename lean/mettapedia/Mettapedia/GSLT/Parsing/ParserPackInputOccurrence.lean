@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.ParserPackSliceCertificate
-import Mettapedia.GSLT.Parsing.ClassAwareNativeForestContract
-import Init.Data.String.Basic
+module
+
+public import Mettapedia.GSLT.Parsing.ParserPackSliceCertificate
+public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestContract
+public import Init.Data.String.Basic
 
 /-!
 # Byte and scalar occurrences for ParserPack evidence
@@ -16,6 +18,8 @@ not authorize imports, canonical paths, cycles or omissions from a source file;
 those remain obligations of the source-inclusion execution which supplies the
 pieces. Parser completeness and source-production agreement are also separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -567,7 +571,7 @@ theorem copyPieces?_complete {files : SourceFiles} {cursor : Nat}
   | nil cursor => rfl
   | copy fileAt ordered bounded leftExact rightExact _tail inductionHypothesis =>
       simp only [copyPieces?, fileAt, Option.bind_eq_bind, Option.bind_some]
-      rw [if_pos ⟨ordered, bounded, leftExact, rightExact⟩, inductionHypothesis]
+      rw [ite_eq_left ⟨ordered, bounded, leftExact, rightExact⟩, inductionHypothesis]
       rfl
 
 theorem copyPieces?_iff (files : SourceFiles) (cursor : Nat)
@@ -683,19 +687,22 @@ theorem PiecesCopy.source_bytes {files : SourceFiles} {pieces : List SourcePiece
 
 /-! ## Byte, occurrence and inclusion controls -/
 
-private def controlFull : InputView := {
+protected def controlFull : InputView := {
   bytes := [65, 206, 178, 240, 159, 153, 130, 0, 13, 10]
   codepoints := [65, 946, 128578, 0, 13, 10]
   byteOffsets := [0, 1, 3, 7, 8, 9, 10]
 }
+open Mettapedia.GSLT.Parsing.ParserPackInputOccurrence (controlFull)
 
-private def controlFragment : InputView := {
+protected def controlFragment : InputView := {
   bytes := [206, 178]
   codepoints := [946]
   byteOffsets := [0, 2]
 }
+open Mettapedia.GSLT.Parsing.ParserPackInputOccurrence (controlFragment)
 
-private def controlOccurrence : Occurrence := ⟨1, 2, 1, 3⟩
+protected def controlOccurrence : Occurrence := ⟨1, 2, 1, 3⟩
+open Mettapedia.GSLT.Parsing.ParserPackInputOccurrence (controlOccurrence)
 
 theorem control_exact_utf8_scalars_and_offsets :
     checkedInput? controlFull =
@@ -725,8 +732,9 @@ theorem control_large_nat_does_not_alias_scalar :
 theorem control_unicode_occurrence :
     occurrenceValid controlFull controlFragment controlOccurrence = true := by decide
 
-private def controlChecked : CheckedOccurrence controlFull controlFragment controlOccurrence :=
+protected def controlChecked : CheckedOccurrence controlFull controlFragment controlOccurrence :=
   occurrenceValid_sound control_unicode_occurrence
+open Mettapedia.GSLT.Parsing.ParserPackInputOccurrence (controlChecked)
 
 theorem control_local_offsets_are_normalized :
     occurrenceValid controlFull {controlFragment with byteOffsets := [1, 3]}
@@ -744,14 +752,14 @@ theorem control_crlf_suffix_occurrence :
 theorem control_crlf_is_not_collapsed :
     occurrenceValid controlFull ⟨[10], [10], [0, 1]⟩ ⟨4, 6, 8, 10⟩ = false := by decide
 
-private def controlProfile : ParserProfileLayer := {
+protected def controlProfile : ParserProfileLayer := {
   name := "InputOccurrence"
   startSort := "Value"
   classes := []
   states := []
 }
 
-private def controlPlan : CompiledParserPackPlan := {
+protected def controlPlan : CompiledParserPackPlan := {
   lexical := {
     profileName := "InputOccurrence"
     startSort := "Value"
@@ -761,34 +769,35 @@ private def controlPlan : CompiledParserPackPlan := {
   structural := []
 }
 
-private def controlCertificate : Certificate := .lexical 0 (.char 946) 0 1
+protected def controlCertificate : Certificate := .lexical 0 (.char 946) 0 1
 
-private def controlTree : CST := .node "unicode" 0 1 [.terminal [946] 0 1]
+protected def controlTree : CST := .node "unicode" 0 1 [.terminal [946] 0 1]
 
 private def controlLocalReplay :
-    Replays controlProfile controlPlan controlFragment.codepoints controlCertificate
-      "Value" 0 1 controlTree :=
+    Replays Mettapedia.GSLT.Parsing.ParserPackInputOccurrence.controlProfile Mettapedia.GSLT.Parsing.ParserPackInputOccurrence.controlPlan controlFragment.codepoints ParserPackInputOccurrence.controlCertificate
+      "Value" 0 1 ParserPackInputOccurrence.controlTree :=
   .lexical 0 (by decide) rfl rfl rfl ⟨.char (by decide), rfl⟩
 
 theorem control_certificate_absolute_unicode_span :
-    controlChecked.shift? controlCertificate = some (.lexical 0 (.char 946) 1 2) := by decide
+    controlChecked.shift? ParserPackInputOccurrence.controlCertificate = some (.lexical 0 (.char 946) 1 2) := by decide
 
 theorem control_unicode_root_replays_in_full_input :
-    Nonempty (Replays controlProfile controlPlan controlFull.codepoints
-      (.lexical 0 (.char 946) 1 2) "Value" 1 2 (shiftTree 1 controlTree)) :=
+    Nonempty (Replays Mettapedia.GSLT.Parsing.ParserPackInputOccurrence.controlProfile Mettapedia.GSLT.Parsing.ParserPackInputOccurrence.controlPlan controlFull.codepoints
+      (.lexical 0 (.char 946) 1 2) "Value" 1 2 (shiftTree 1 ParserPackInputOccurrence.controlTree)) :=
   controlChecked.shift_root controlLocalReplay control_certificate_absolute_unicode_span
 
 theorem control_local_eof_is_not_global_eof :
     controlChecked.shift? (.lexical 0 .eof 1 1) = none := by decide
 
-private def controlSuffixChecked : CheckedOccurrence controlFull
+protected def controlSuffixChecked : CheckedOccurrence controlFull
     ⟨[13, 10], [13, 10], [0, 1, 2]⟩ ⟨4, 6, 8, 10⟩ :=
   occurrenceValid_sound control_crlf_suffix_occurrence
+open Mettapedia.GSLT.Parsing.ParserPackInputOccurrence (controlSuffixChecked)
 
 theorem control_real_global_eof_transport :
     controlSuffixChecked.shift? (.lexical 0 .eof 2 2) = some (.lexical 0 .eof 6 6) := by decide
 
-private def controlConsumingNode : ClassAwareNativeForestContract.Node := {
+protected def controlConsumingNode : ClassAwareNativeForestContract.Node := {
   kind := .terminal 9 (.scalar 946)
   scalarStart := 1
   scalarStop := 2
@@ -797,8 +806,9 @@ private def controlConsumingNode : ClassAwareNativeForestContract.Node := {
   choiceBegin := 0
   choiceCount := 0
 }
+open Mettapedia.GSLT.Parsing.ParserPackInputOccurrence (controlConsumingNode)
 
-private def controlWitnessNode : ClassAwareNativeForestContract.Node := {
+protected def controlWitnessNode : ClassAwareNativeForestContract.Node := {
   kind := .terminal 10 (.witness 7)
   scalarStart := 1
   scalarStop := 1
@@ -807,14 +817,16 @@ private def controlWitnessNode : ClassAwareNativeForestContract.Node := {
   choiceBegin := 0
   choiceCount := 0
 }
+open Mettapedia.GSLT.Parsing.ParserPackInputOccurrence (controlWitnessNode)
 
-private def controlView : ClassAwareNativeForestContract.ForestView := {
+protected def controlView : ClassAwareNativeForestContract.ForestView := {
   codepoints := controlFull.codepoints
   byteOffsets := controlFull.byteOffsets
   nodes := [controlConsumingNode, controlWitnessNode]
   choices := []
   roots := []
 }
+open Mettapedia.GSLT.Parsing.ParserPackInputOccurrence (controlView)
 
 theorem control_physical_native_node_occurrence :
     nodeOccurrenceValid controlFull.bytes controlView controlFragment 0 = true := by decide
@@ -839,16 +851,19 @@ theorem control_wrong_guard_byte_cursor_refused :
       {controlView with nodes := [{controlWitnessNode with byteStart := 2, byteStop := 2}]}
       controlFragment 0 7 controlOccurrence = false := by decide
 
-private def controlFiles : SourceFiles := [[65, 66, 67, 68], [206, 178, 13, 10], [65, 66, 67, 68]]
+protected def controlFiles : SourceFiles := [[65, 66, 67, 68], [206, 178, 13, 10], [65, 66, 67, 68]]
+open Mettapedia.GSLT.Parsing.ParserPackInputOccurrence (controlFiles)
 
-private def controlPieces : List SourcePiece := [
+protected def controlPieces : List SourcePiece := [
   ⟨0, 0, 1, 0, 1⟩,
   ⟨1, 0, 4, 1, 5⟩,
   ⟨0, 3, 4, 5, 6⟩,
   ⟨2, 0, 1, 6, 7⟩
 ]
+open Mettapedia.GSLT.Parsing.ParserPackInputOccurrence (controlPieces)
 
-private def controlExpanded : List UInt8 := [65, 206, 178, 13, 10, 68, 65]
+protected def controlExpanded : List UInt8 := [65, 206, 178, 13, 10, 68, 65]
+open Mettapedia.GSLT.Parsing.ParserPackInputOccurrence (controlExpanded)
 
 theorem control_ordered_inclusion_bytes :
     inclusionValid controlFiles controlPieces controlExpanded = true := by decide

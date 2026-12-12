@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualCoherentSmallMaps
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSmallMapClassification
+module
+
+public import Mettapedia.TypeTheory.ContextualCoherentSmallMaps
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSmallMapClassification
 
 /-!
 # Covered-quotient descent of coherent small material maps
@@ -15,6 +17,9 @@ uses the hyperset model's proposition-valued powerset, bounded separation
 and union operations. It is not a decoder theorem for an arbitrary host
 type or a selection of coherent data from pointwise receipt-smallness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

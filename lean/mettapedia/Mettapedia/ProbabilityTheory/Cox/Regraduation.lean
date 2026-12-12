@@ -1,5 +1,7 @@
-import ProbabilityTheory.Cox.ProductRuleDerivation
-import Mettapedia.ProbabilityTheory.Common.OrderedCombination
+module
+
+public import ProbabilityTheory.Cox.ProductRuleDerivation
+public import Mettapedia.ProbabilityTheory.Common.OrderedCombination
 
 /-!
 # Cox regraduation: positive powers and calibration
@@ -12,6 +14,8 @@ Agreement at one interior value fixes the power. Normalization at certainty
 alone does not: identity and squaring both represent ordinary multiplication,
 but squaring fails the ordinary complement equation.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace Mettapedia.ProbabilityTheory.Cox.Regraduation

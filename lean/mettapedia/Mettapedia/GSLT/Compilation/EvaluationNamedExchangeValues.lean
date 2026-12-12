@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationNamedExchangeExecution
-import Mettapedia.GSLT.Compilation.EvaluationMixedPublicRuns
-import Mettapedia.GSLT.Compilation.EvaluationMixedRunControls
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationNamedExchangeExecution
+public import Mettapedia.GSLT.Compilation.EvaluationMixedPublicRuns
+public import Mettapedia.GSLT.Compilation.EvaluationMixedRunControls
 
 /-! # Source values at the original named exchange entry
 
@@ -8,16 +10,18 @@ The query accepts a closed well-sorted input of the authored language.
 Its meaning is evaluation according to the authored occurrence declaration
 on the canonical term representation. Every candidate payload is covered.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedPublicControls
 open Mettapedia.OSLF.MeTTaIL
 open Syntax
 open Control.AuthoredEvaluation (Machine SourceStep deriveModule)
 open BindingExecution (Object)
-open private core surface names_derived core_derived
-  from Mettapedia.GSLT.Compilation.EvaluationNamedExchangeExecution
-open private text from Mettapedia.GSLT.Compilation.EvaluationMixedPublicControls
-open private source_gate from Mettapedia.GSLT.Compilation.EvaluationMixedForwardControls
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedPublicControls (core surface names_derived core_derived)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedPublicControls (text)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedForwardControls (source_gate)
 
 /-- All closed well-sorted inputs at every declared sort of the *unmodified
 authored module* have the stated public query law. A finite completed no

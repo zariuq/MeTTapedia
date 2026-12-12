@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Lean.Declarations.CEKBlockCorrespondence
+module
+
+public import Mettapedia.Languages.Lean.Declarations.CEKBlockCorrespondence
 
 /-!
 # The indexed Even/Odd source block and its admitted fibres
@@ -7,6 +9,8 @@ Member ordinals and natural indices are both retained. Source propositions
 are lifted into Type only for the polynomial algebra; the final inhabitance
 theorems recover the original propositions. No proof is eliminated into data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -19,6 +23,8 @@ open Mettapedia.GSLT.LanguageDef
 inductive IndexValue where
   | natural (value : Nat)
   | successor
+  /-- The value of an erased proof. -/
+  | proof
   | invalid
   deriving DecidableEq, Repr
 
@@ -36,6 +42,7 @@ def model : Profile.Model where
   inject := inject
   constant := fun name => if name = "Nat.zero" then .natural 0
     else if name = "Nat.succ" then .successor else .invalid
+  proof := .proof
   apply := fun function argument => match function, argument with
     | .successor, .natural n => .natural (n + 1)
     | _, _ => .invalid
@@ -96,6 +103,7 @@ def disassemble (index : Index) (source : Source index) : Args index := by
   | cons first tail =>
       cases first with
       | successor => cases tail <;> exact source.elim
+      | proof => cases tail <;> exact source.elim
       | invalid => cases tail <;> exact source.elim
       | natural n =>
           cases tail with
@@ -239,6 +247,7 @@ theorem generated_all (environment : Env (BlockProfile.interface model).Value []
   | cons first tail =>
       cases first with
       | successor => cases tail <;> exact source.elim
+      | proof => cases tail <;> exact source.elim
       | invalid => cases tail <;> exact source.elim
       | natural n =>
           cases tail with

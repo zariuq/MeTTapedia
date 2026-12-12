@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Lift
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Lift
 
 /-!
 # The algorithmic equality as a generic equality
@@ -12,6 +14,8 @@ forms of types, the package's preservation of typing by its root and head steps,
 its cumulativity order, and the lifting of spine comparisons (`SpineLift`); so
 a model can be built over it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

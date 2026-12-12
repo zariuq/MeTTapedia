@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.KalmanCorrespondence
-import Mettapedia.PLN.Bridges.PredictiveCoding.WorldModelConnection
-import Mettapedia.PLN.Bridges.ProbabilityTheory.ConjugateEvidenceCore
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.KalmanCorrespondence
+public import Mettapedia.PLN.Bridges.PredictiveCoding.WorldModelConnection
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.ConjugateEvidenceCore
 
 /-!
 # Scalar belief-state workspace cell
@@ -15,6 +17,9 @@ Bayesian minimizer, scalar conditional-posterior, PLN revision, and conjugate
 observation-count facts are transported from their sealed source modules.
 Nothing here extends the result to nonlinear learned belief updates.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

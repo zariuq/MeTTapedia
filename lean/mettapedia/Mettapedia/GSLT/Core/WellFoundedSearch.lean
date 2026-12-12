@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.DemandExecution
-import Mathlib.Data.Multiset.DershowitzManna
+module
+
+public import Mettapedia.GSLT.Core.DemandExecution
+public import Mathlib.Data.Multiset.DershowitzManna
 
 /-!
 # Finite occurrence observations from a structural depth bound
@@ -9,6 +11,8 @@ executor.  Finite branching and decreasing depth construct that count and the
 finite answer bag.  Their unfolding laws are derived from finite truncations;
 they are not assumed as a native correspondence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

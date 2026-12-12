@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectPrograms
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectPrograms
 
 /-!
 # The first specimen of the trinity curriculum: lists, their append, and its theorem
@@ -22,6 +24,9 @@ expressions, their terms, and the steps the two equations allow (`ListExpr.Step`
 Positive example: `one ++ two` is an expression whose term is the application of `append`.
 Negative example: a value has no `append` in it, and `one ++ two` is not a value.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Bridges.KR.ConceptClosure.CredalConceptFixpointClosureBridge
-import Mettapedia.PLN.Bridges.KR.ConceptClosure.CredalConceptFullInheritanceClosureBridge
-import Mettapedia.Logic.MarkovLogicOntologyGrowth
+module
+
+public import Mettapedia.PLN.Bridges.KR.ConceptClosure.CredalConceptFixpointClosureBridge
+public import Mettapedia.PLN.Bridges.KR.ConceptClosure.CredalConceptFullInheritanceClosureBridge
+public import Mettapedia.Logic.MarkovLogicOntologyGrowth
 
 /-!
 # Credal Lower-Formed Concept ↔ Ontology-Growth Bridge
@@ -17,6 +19,9 @@ that seed family is preserved under the growth step. Generic WM consequence
 closure can then be re-applied on the grown side without re-proving the robust
 semantic slice.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.CredalConceptOntologyGrowthBridge
 

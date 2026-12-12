@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCollisionMassCollisions
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCollisionMassSourceDetermined
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCollisionMassResolvedMass
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCollisionMassCollisions
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCollisionMassSourceDetermined
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCollisionMassResolvedMass
 
 /-!
 # Regression checks for PNP residual-side-information anchors: basic residual collisions and resolved-mass checks
@@ -9,6 +11,8 @@ This module is part of the decomposed residual-side-information regression
 ledger.  It keeps the historical `CruxSynthesisRegression` theorem namespace
 while separating residual-anchor checks by mathematical role.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.FirstOrderCalculus
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenChecker
-import Mathlib.Algebra.MvPolynomial.Eval
-import Mathlib.Tactic.Ring
+module
+
+public import Mettapedia.GSLT.LanguageDef.FirstOrderCalculus
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenChecker
+public import Mathlib.Algebra.MvPolynomial.Eval
+public import Mathlib.Tactic.Ring
 
 /-!
 # A portable calculus of polynomial readout identities
@@ -13,6 +15,9 @@ They impose no additivity law on world-model revision and no independence law
 on probabilistic events. Symbolic polynomial semantics keeps primitive query
 identities until a consumer supplies an interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

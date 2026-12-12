@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRewriteRecipeDAG
-import Mettapedia.Machines.ProductiveCoreAdapters
-import Mettapedia.GSLT.Distinction.SimulationComposition
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRewriteRecipeDAG
+public import Mettapedia.Machines.ProductiveCoreAdapters
+public import Mettapedia.GSLT.Distinction.SimulationComposition
 
 /-!
 # Retained checking of authored rewrite-recipe DAGs
@@ -11,6 +13,9 @@ remain fixed parameters. Refusal retains the old checked table and the
 complete refused suffix. The table carries endpoint judgments; no rewrite
 rule or search procedure is supplied by a different language.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

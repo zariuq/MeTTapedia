@@ -1,5 +1,19 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSmallCoalgebraGenerators
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraQuotientControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSmallCoalgebraGenerators
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraQuotientControls
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSmallCoalgebraGenerators
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraQuotientControls
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Universal small-coalgebra readings on the infinite labelled context site
@@ -142,3 +156,5 @@ theorem no_universal_decoder_recovers_both_receipts :
 end Cycles
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSmallCoalgebraGeneratorsControls
+
+end

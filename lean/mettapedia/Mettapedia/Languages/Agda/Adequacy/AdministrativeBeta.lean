@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Agda.Adequacy.AdministrativePiInjectivity
-import Mettapedia.Languages.Agda.Structural.AdministrativeBetaAssembly
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.AdministrativePiInjectivity
+public import Mettapedia.Languages.Agda.Structural.AdministrativeBetaAssembly
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

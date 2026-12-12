@@ -1,8 +1,10 @@
-import Mettapedia.SetTheory.CarveOuts.HeytingValued.Points
-import Mettapedia.SetTheory.CarveOuts.HeytingValued.DoubleNegation
-import Mettapedia.Logic.StoneGunkDuality
-import Mathlib.Topology.Sets.Opens
-import Mathlib.Topology.Separation.Hausdorff
+module
+
+public import Mettapedia.SetTheory.CarveOuts.HeytingValued.Points
+public import Mettapedia.SetTheory.CarveOuts.HeytingValued.DoubleNegation
+public import Mettapedia.Logic.StoneGunkDuality
+public import Mathlib.Topology.Sets.Opens
+public import Mathlib.Topology.Separation.Hausdorff
 
 /-!
 # Gunky frames: no principal point
@@ -29,6 +31,8 @@ In the ultrainfinitist reading: the frame of perspectives of the continuum, or o
 finite (principal) perspective; its classical carve-out by double negation has no two-valued
 reading by a completely prime filter. These statements are classical.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

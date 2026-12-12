@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClosedBoundary
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentClosed
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClosedBoundary
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentClosed
 
 /-!
 # Joined qualification: the two definitions of closed solvability are one
@@ -17,6 +19,8 @@ their controls) are statements about the interface's closed asks at that instanc
 `Interface.Frames.closedSolvable_iff_of_principal` and the unifier's `principal_closed_iff` speak of
 the same property.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

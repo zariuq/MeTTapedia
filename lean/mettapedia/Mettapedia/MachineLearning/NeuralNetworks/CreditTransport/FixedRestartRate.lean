@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.SafeguardedCompositeBlock
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.SafeguardedCompositeBlock
 
 /-!
 # Fixed-restart rates from subquadratic inner blocks
@@ -22,6 +24,9 @@ No statement here treats the adaptive restart tests as universally valid:
 their connection to local conditioning requires a separate observable
 certificate.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

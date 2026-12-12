@@ -28,10 +28,15 @@ This file lives under the umbrella on purpose: the descent is the
 recursive argument every hereditary-cost apex obligation consumes.
 -/
 
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderBuilt
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryExposureClosure
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCrossColorLeafHinge
+module
+
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderBuilt
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryExposureClosure
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCrossColorLeafHinge
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 open Mettapedia.GSLT.LanguageDef.StructuralMorphism

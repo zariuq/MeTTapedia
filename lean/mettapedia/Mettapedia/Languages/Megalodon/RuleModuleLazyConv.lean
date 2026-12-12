@@ -1,7 +1,14 @@
-import Mettapedia.Languages.Megalodon.RuleModuleBindings
-import Mettapedia.Languages.Megalodon.RuleModuleHolBridge
-import Mettapedia.Logic.Relation.Normalization
-import Mettapedia.Logic.PolymorphicBetaEtaConfluence
+module
+
+public import Mettapedia.Languages.Megalodon.RuleModuleBindings
+public import Mettapedia.Languages.Megalodon.RuleModuleHolBridge
+public import Mettapedia.Logic.Relation.Normalization
+public import Mettapedia.Logic.PolymorphicBetaEtaConfluence
+import all Mettapedia.Languages.Megalodon.RuleModuleBindings
+import all Mettapedia.Languages.Megalodon.RuleModuleHolBridge
+meta import Mettapedia.Tools.ExposedRepr
+
+@[expose] public section
 
 /-!
 # Soundness of lazy conversion, indexed tries, and bindings for the Megalodon kernel rule module
@@ -186,13 +193,17 @@ theorem natPred0_iff {a r : UNat} : NatPred0 a r ↔ r = UNat.ofNat (a.toNat - 1
 inductive SpArg
   | tm (x : Tm)
   | tp (a : Tp)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.RuleModuleLazyConv.SpArg
 
 /-- Sort `Spine`: list of spine arguments applied from head outward. -/
 inductive Spine
   | nil
   | cons (arg : SpArg) (rest : Spine)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.RuleModuleLazyConv.Spine
 
 /-- `"spa.eq"`. -/
 inductive SpaEq : SpArg → SpArg → MBool → Prop
@@ -263,7 +274,9 @@ inductive MgExtLabel
   | spaTp
   | spNil
   | spCons
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq, Inhabited
+
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.RuleModuleLazyConv.MgExtLabel
 
 /-- Lift a tree over `MgLabel` into `MgExtLabel`. -/
 def liftTree : Tree RuleModuleBindings.MgLabel → Tree MgExtLabel
@@ -345,65 +358,89 @@ theorem spEq_binding {s : Store MgExtLabel} (hs : Interning s) {i j : Nat} (hi :
 inductive PrimEntry
   | none
   | some (a : Tp)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.RuleModuleLazyConv.PrimEntry
 
 inductive Prims
   | nil
   | cons (e : PrimEntry) (rest : Prims)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.RuleModuleLazyConv.Prims
 
 inductive TpList
   | nil
   | cons (a : Tp) (rest : TpList)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.RuleModuleLazyConv.TpList
 
 inductive TmList
   | nil
   | cons (m : Tm) (rest : TmList)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.RuleModuleLazyConv.TmList
 
 inductive TermEntry
   | absent
   | param (a : Tp)
   | defn (a : Tp) (b : Tm)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.RuleModuleLazyConv.TermEntry
 
 inductive TermRanked
   | absent
   | param (a : Tp)
   | defn (rk : UNat) (a : Tp) (b : Tm)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.RuleModuleLazyConv.TermRanked
 
 inductive TermTrie
   | nil
   | node (e : TermEntry) (rk : UNat) (l r : TermTrie)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.RuleModuleLazyConv.TermTrie
 
 inductive KnownEntry
   | absent
   | known (p : Tm)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.RuleModuleLazyConv.KnownEntry
 
 inductive KnownTrie
   | nil
   | node (e : KnownEntry) (l r : KnownTrie)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.RuleModuleLazyConv.KnownTrie
 
 inductive SelEntry
   | absent
   | param (a : Tp)
   | known (p : Tm)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.RuleModuleLazyConv.SelEntry
 
 inductive SelTrie
   | nil
   | node (e : SelEntry) (l r : SelTrie)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.RuleModuleLazyConv.SelTrie
 
 structure TermEnv where
   ps : Prims
   tt : TermTrie
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.RuleModuleLazyConv.TermEnv
 
 inductive TtGet : TermTrie → Name → TermEntry → Prop
   | nil {n : Name} : TtGet .nil n .absent
@@ -2266,7 +2303,9 @@ theorem tpShift_eq_tpShift_inv {d c k : Nat} (hle : d ≤ c) {a b : Tp}
 inductive MgEAtom
   | named (n : Name)
   | prim (i : UNat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.RuleModuleLazyConv.MgEAtom
 
 /-- Megalodon's `Tp` instantiates the shared `TypeOps` algebra from
 `Mettapedia.Logic.PolymorphicBetaEtaConfluence`. -/
@@ -4134,7 +4173,9 @@ theorem isENormal_of_betaNormal_etaFree_tAppNoLam {m : Tm}
 
 inductive Whnf
   | wh (h : Tm) (sp : Spine)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.RuleModuleLazyConv.Whnf
 
 inductive WhClass
   | lam (a : Tp) (b : Tm)
@@ -4143,7 +4184,9 @@ inductive WhClass
   | all (a : Tp) (b : Tm)
   | tall (b : Tm)
   | neu (h : Tm) (sp : Spine)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.RuleModuleLazyConv.WhClass
 
 inductive WhnfPeel : Tm → Spine → Whnf → Prop
   | app {f x : Tm} {sp : Spine} {r : Whnf} :
@@ -7700,11 +7743,15 @@ inductive Pf
   | termLam (a : Tp) (d : Pf)
   | typeApp (d : Pf) (a : Tp)
   | typeLam (d : Pf)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.RuleModuleLazyConv.Pf
 
 inductive Ctx
   | ctx (d : UNat) (ts : TpList) (hs : TmList)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.RuleModuleLazyConv.Ctx
 
 def pfProt : Pf → Bool
   | .hyp _ => true
@@ -8691,11 +8738,11 @@ def inferTpFn (env : TermEnv) : TpList → Tm → Option Tp
   | _, .all _ _ => some .prop
   | _, .typeAll _ => none
 
-private def getArrDomain : Option Tp → Option Tp
+def getArrDomain : Option Tp → Option Tp
   | some (.arr a _) => some a
   | _ => none
 
-private def getAllBody : Option Tp → Option Tp
+def getAllBody : Option Tp → Option Tp
   | some (.all b) => some b
   | _ => none
 

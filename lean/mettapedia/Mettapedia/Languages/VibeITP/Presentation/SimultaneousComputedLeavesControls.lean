@@ -1,4 +1,8 @@
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousProofControls
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousProofControls
+
+@[expose] public section
 
 /-! Concrete computed leaves and mixed certificates for the supplied v2 guest.
 Finite execution supplies each leaf's fuel. Numerical runtime calibration
@@ -51,11 +55,11 @@ theorem unformed_shadow_has_no_leaf (answer : Spec.Term) (fuel : Nat)
   apply (qualification Primary.hosted).refused_no_leaf
   exact (SimultaneousProofs.Witness.result_none_iff _ _).mp (by decide +kernel)
 
-private abbrev D := SimultaneousPresentation.validatedV2 KernelControls.controlTheory 4
-private abbrev E := (qualification KernelControls.controlTheory_hosted).computation.evaluate
+abbrev D := SimultaneousPresentation.validatedV2 KernelControls.controlTheory 4
+abbrev E := (qualification KernelControls.controlTheory_hosted).computation.evaluate
 private def implicationGoal := jThm (encTerm KernelControls.controlTheory.sig (.impl KernelControls.atomA KernelControls.atomB))
 private def premiseGoal := jThm (encTerm KernelControls.controlTheory.sig KernelControls.atomA)
-private def conclusionGoal := jThm (encTerm KernelControls.controlTheory.sig KernelControls.atomB)
+def conclusionGoal := jThm (encTerm KernelControls.controlTheory.sig KernelControls.atomB)
 
 private theorem root_instantiated : instantiateRule? D ⟨⟨rMp.id⟩, KernelControls.mpArguments⟩ =
     some ([implicationGoal, premiseGoal], conclusionGoal) := by decide +kernel
@@ -102,3 +106,5 @@ theorem reversed_computed_children_refused (firstFuel secondFuel : Nat) :
 #print axioms crossing_leaf_derives
 #print axioms mixed_proof_source_derives
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalProofsV2.Controls
+
+end

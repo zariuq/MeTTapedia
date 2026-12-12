@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostElaborationReindex
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostElaborationReindex
 
 /-!
 # Conservative arrows for proof-relevant Cost elaborations
@@ -9,6 +11,9 @@ candidates.  Either change can alter the constructor of a proof-relevant
 region tree.  This file isolates the two exact reflection laws under which
 the structural reindexing action exists.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

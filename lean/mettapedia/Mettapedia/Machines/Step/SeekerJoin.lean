@@ -1,8 +1,10 @@
-import Mettapedia.Machines.Step.Seeker
-import Mathlib.Data.Prod.Lex
-import Mathlib.Data.Finset.Image
-import Mathlib.Data.Finset.Union
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+public import Mettapedia.Machines.Step.Seeker
+public import Mathlib.Data.Prod.Lex
+public import Mathlib.Data.Finset.Image
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # Seekers are closed under intersection and dependent sum: the resumable join
@@ -46,6 +48,8 @@ keys of its first index (`interDrainSeeks_le`).  Choosing the smaller index as t
 caller's decision; its consequence for the triangle query is the subject of
 `TriangleBound`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

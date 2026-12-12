@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ModalMuCalculus
+module
+
+public import Mettapedia.Logic.ModalMuCalculus
 
 /-!
 # Simulations preserve the existential μ-calculus
@@ -30,6 +32,8 @@ Nothing more is transferred:
 - a box over the source's transitions says nothing about the target's extra ones (`box_not_preserved`);
 - an existential formula can hold at the image of a state where it fails (`diamond_not_reflected`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

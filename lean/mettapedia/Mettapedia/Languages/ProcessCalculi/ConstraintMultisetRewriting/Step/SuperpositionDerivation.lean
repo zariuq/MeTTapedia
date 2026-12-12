@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionCompleteness
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchOutcome
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionCompleteness
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchOutcome
 
 /-!
 # Derivations, fairness, and the given-clause loop
@@ -50,6 +52,8 @@ Only the outcome algebra and its verdicts are taken from the bounded-search modu
 of each reading is proved here from this calculus's own theorems, not transferred from the search
 policies' results.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

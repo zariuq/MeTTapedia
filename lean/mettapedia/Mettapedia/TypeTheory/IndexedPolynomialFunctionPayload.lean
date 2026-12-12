@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.FiniteConstructorEncoding
-import Mettapedia.TypeTheory.IndexedPolynomialDataRepresentation
-import Mettapedia.TypeTheory.RecursiveSpacePayloadMap
+module
+
+public import Mettapedia.TypeTheory.FiniteConstructorEncoding
+public import Mettapedia.TypeTheory.IndexedPolynomialDataRepresentation
+public import Mettapedia.TypeTheory.RecursiveSpacePayloadMap
 
 /-!
 # Function payloads for indexed constructor inventories
@@ -10,6 +12,8 @@ retains constructor occurrences and all data fields, and extends injectively
 to the absent payload marker. These are semantic maps; native type-instance
 reading and complete source guard generation remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

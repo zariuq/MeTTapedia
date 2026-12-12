@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Topos.NativePowerPredicates
+module
+
+public import Mettapedia.GSLT.Topos.NativePowerPredicates
 
 /-!
 # Naming classifiers with open parameters
@@ -7,6 +9,8 @@ A subfunctor of operational arguments and parameters determines a natural
 family of local classifiers. The name carries parameters to every future
 world. Its membership and substitution laws recover the original family.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

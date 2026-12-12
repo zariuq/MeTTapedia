@@ -1,13 +1,15 @@
-import Mettapedia.CognitiveArchitecture.Memory.BitemporalClaims
-import Mettapedia.CognitiveArchitecture.Memory.ContextViews
-import Mettapedia.CognitiveArchitecture.Memory.EventSourcedMemory
-import Mettapedia.CognitiveArchitecture.Memory.ForgettingAsReplay
-import Mettapedia.CognitiveArchitecture.Memory.GateEvidence
-import Mettapedia.CognitiveArchitecture.Memory.HierarchicalSummary
-import Mettapedia.CognitiveArchitecture.Memory.Indexing
-import Mettapedia.CognitiveArchitecture.Memory.MemoryRefinement
-import Mettapedia.CognitiveArchitecture.Memory.MemoryTiers
-import Mettapedia.CognitiveArchitecture.Memory.PinSupersession
-import Mettapedia.CognitiveArchitecture.Memory.SourceObservations
-import Mettapedia.CognitiveArchitecture.Memory.WorkingMemory
-import Mettapedia.CognitiveArchitecture.Memory.GatedInfluence
+module
+
+public import Mettapedia.CognitiveArchitecture.Memory.BitemporalClaims
+public import Mettapedia.CognitiveArchitecture.Memory.ContextViews
+public import Mettapedia.CognitiveArchitecture.Memory.EventSourcedMemory
+public import Mettapedia.CognitiveArchitecture.Memory.ForgettingAsReplay
+public import Mettapedia.CognitiveArchitecture.Memory.GateEvidence
+public import Mettapedia.CognitiveArchitecture.Memory.HierarchicalSummary
+public import Mettapedia.CognitiveArchitecture.Memory.Indexing
+public import Mettapedia.CognitiveArchitecture.Memory.MemoryRefinement
+public import Mettapedia.CognitiveArchitecture.Memory.MemoryTiers
+public import Mettapedia.CognitiveArchitecture.Memory.PinSupersession
+public import Mettapedia.CognitiveArchitecture.Memory.SourceObservations
+public import Mettapedia.CognitiveArchitecture.Memory.WorkingMemory
+public import Mettapedia.CognitiveArchitecture.Memory.GatedInfluence

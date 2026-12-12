@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.GSLTBindingPatterns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MetaMeTTaComparison
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Disequality
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.GSLTBindingPatterns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MetaMeTTaComparison
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Disequality
 
 /-!
 # Computed binding answers in the step's disequation frames
@@ -13,6 +15,9 @@ part of the frame; a successful probe does not turn them into ordinary bindings.
 This joins model unification to the step's information interface. Execution of
 a particular native unifier or a MeTTa query remains a separate obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

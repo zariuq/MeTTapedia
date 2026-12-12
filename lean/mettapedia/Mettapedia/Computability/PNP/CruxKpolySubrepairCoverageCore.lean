@@ -1,9 +1,11 @@
-import Mettapedia.Computability.PNP.CruxKpolySubrepairClassCoreAliases
-import Mettapedia.Computability.PNP.CruxKpolySubrepairClassActualLocalAliases
-import Mettapedia.Computability.PNP.CruxKpolySubrepairClassBitFallbackAliases
-import Mettapedia.Computability.PNP.CruxKpolySubrepairClassRecoveryAliases
-import Mettapedia.Computability.PNP.CruxKpolySubrepairClassFiniteImageAliases
-import Mettapedia.Computability.PNP.CruxKpolySubrepairClassObservedSupportAliases
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolySubrepairClassCoreAliases
+public import Mettapedia.Computability.PNP.CruxKpolySubrepairClassActualLocalAliases
+public import Mettapedia.Computability.PNP.CruxKpolySubrepairClassBitFallbackAliases
+public import Mettapedia.Computability.PNP.CruxKpolySubrepairClassRecoveryAliases
+public import Mettapedia.Computability.PNP.CruxKpolySubrepairClassFiniteImageAliases
+public import Mettapedia.Computability.PNP.CruxKpolySubrepairClassObservedSupportAliases
 
 /-!
 # PNP `Kpoly` core/exact-visible subrepair coverage
@@ -11,6 +13,8 @@ import Mettapedia.Computability.PNP.CruxKpolySubrepairClassObservedSupportAliase
 The core block records exact-visible, raw `(a,b)`, shared `(a,b)`, and first
 actual-local boundary subrepairs already covered by the current stack.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

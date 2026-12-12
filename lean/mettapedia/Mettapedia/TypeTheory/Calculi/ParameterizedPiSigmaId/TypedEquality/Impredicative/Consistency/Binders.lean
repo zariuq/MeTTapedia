@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.TruthLaws
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.TruthLaws
 
 /-!
 # Reading abstractions under substitutions
@@ -16,6 +18,8 @@ a term under a substitution:
 So the meaning of a code with nested quantifiers is computed from the meanings
 of the terms its substitution assigns to the free variables.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

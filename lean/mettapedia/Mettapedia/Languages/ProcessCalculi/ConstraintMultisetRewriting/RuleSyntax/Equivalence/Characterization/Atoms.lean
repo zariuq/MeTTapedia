@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.TellReadControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.GuardTerms
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Standard
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.TellReadControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.GuardTerms
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Standard
 
 /-!
 # Tools for characterizing the congruence: unsolvable systems, and first-order atoms at one frame
@@ -31,6 +33,8 @@ Every term is an unknown or a constant.
   unknown may be opened as any unknown the state does not mention (`fresh_at`).
 * The rule that does nothing moves at every state with solvable knowledge (`idle_moves`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -435,7 +439,8 @@ theorem result_avoids {P : Program Tm} {s : State Tm ℕ} (f : Firing ℕ E P s.
 /-- **The rule that does nothing moves at every state with solvable knowledge.** -/
 theorem idle_moves {P : Program Tm} (member : idle ∈ P) (s : State Tm ℕ)
     (solvable : X.Solvable s.knowledge) : Moves ⟨P, s⟩ := by
-  let f : Firing ℕ E P s.frame := ⟨idle, member, PUnit.unit, Subst.id atoms, ⟨[], [], []⟩, []⟩
+  obtain ⟨i, atSite⟩ := member
+  let f : Firing ℕ E P s.frame := ⟨idle, ⟨i, atSite⟩, PUnit.unit, Subst.id atoms, ⟨[], [], []⟩, []⟩
   have admitted : f.Admits X s := by
     refine (admits_iff f).mpr ⟨?_, ⟨List.nodup_nil, List.nodup_nil, rfl, rfl, rfl, rfl⟩, ?_, ?_,
       fun check inside => absurd inside List.not_mem_nil,

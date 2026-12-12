@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.LocatedExpressions
+module
+
+public import Mettapedia.Languages.C11.LocatedExpressions
 
 /-!
 # Independent source sequencing for located integer expressions
@@ -14,6 +16,8 @@ returns the original read; its modification remains an occurrence of the
 same evaluation. Conflicts concern the retained source order, not the order
 in which a scheduler happened to execute the nodes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

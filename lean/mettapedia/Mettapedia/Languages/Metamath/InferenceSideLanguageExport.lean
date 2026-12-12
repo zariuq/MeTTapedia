@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
-import Mettapedia.Languages.Metamath.InferenceSideConditions
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
+public import Mettapedia.Languages.Metamath.InferenceSideConditions.RuleKernel
 
 /-!
 # Export the admitted Metamath inference side language
@@ -8,6 +10,9 @@ The output is the canonical inference-language wire value consumed by the generi
 native inference checker.  It contains the finite substitution and
 distinct-variable rules, not an implementation-specific callback table.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceSideLanguageExport
 

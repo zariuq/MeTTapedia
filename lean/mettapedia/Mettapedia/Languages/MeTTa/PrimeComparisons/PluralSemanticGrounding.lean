@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeComparisons.PluralGenerativeAtomlessGrounding
-import Mettapedia.Languages.MeTTa.PrimeComparisons.ModelQualifiedSetCoreChecker
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeComparisons.PluralGenerativeAtomlessGrounding
+public import Mettapedia.Languages.MeTTa.PrimeComparisons.ModelQualifiedSetCoreChecker
 
 /-!
 # Shared semantic grounds for the candidate comparison
@@ -23,6 +25,8 @@ Formerly `Mettapedia.Languages.MeTTa.PrimeComparisons.PluralNIKSemanticGrounding
 The namespace was `Mettapedia.Languages.MeTTa.PrimeComparisons.PluralNIKSemanticGrounding`; it is now `Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSemanticGrounding`.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased
@@ -36,35 +40,42 @@ open Mettapedia.GSLT.LanguageDef.HeterogeneousTheory
 
 universe u v
 
-private abbrev setCoreTheory :=
+protected abbrev setCoreTheory :=
   Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.theory
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSemanticGrounding (setCoreTheory)
 
-private abbrev setCoreContract :=
+protected abbrev setCoreContract :=
   Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.contract
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSemanticGrounding (setCoreContract)
 
 private abbrev setCoreWaistContract :=
   Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetCoreComparison.contract
 
-private abbrev dependentPiWaistContract :=
+protected abbrev dependentPiWaistContract :=
   Mettapedia.Languages.MeTTa.PrimeComparisons.PluralDependentPiComparison.contract.{u, v}
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSemanticGrounding (dependentPiWaistContract)
 
-private abbrev booleanWaistContract :=
+protected abbrev booleanWaistContract :=
   Mettapedia.Languages.MeTTa.PrimeComparisons.PluralBooleanIdentityComparison.contract.{u, v}
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSemanticGrounding (booleanWaistContract)
 
-private abbrev primeTheory :=
+protected abbrev primeTheory :=
   Mettapedia.Languages.MeTTa.PrimeComparisons.PluralAtomlessBooleanComparison.theory.{u, v}
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSemanticGrounding (primeTheory)
 
-private abbrev primeContract :=
+protected abbrev primeContract :=
   Mettapedia.Languages.MeTTa.PrimeComparisons.PluralAtomlessBooleanComparison.contract.{u, v}
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSemanticGrounding (primeContract)
 
-private abbrev stagedTheory :=
+abbrev stagedTheory :=
   Mettapedia.GSLT.LanguageDef.GenerativeCantorSemanticGrounding.stagedTheory
 
-private abbrev stagedContract :=
+abbrev stagedContract :=
   Mettapedia.GSLT.LanguageDef.GenerativeCantorSemanticGrounding.stagedContract
 
-private abbrev baseCheckerLayer :=
+protected abbrev baseCheckerLayer :=
   Mettapedia.Languages.MeTTa.PrimeComparisons.ModelQualifiedSetCoreChecker.layer
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSemanticGrounding (baseCheckerLayer)
 
 /-! ## The retained set-core route into the full candidate waist -/
 
@@ -84,7 +95,7 @@ theorem setCoreToDependentPi_conservative :
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralDependentPiComparison.primeInclusion_conservative
 
 /-- Retain the same set-core authority through the Boolean-identity layer. -/
-def setCoreToBoolean : CertifiedTranslation
+noncomputable def setCoreToBoolean : CertifiedTranslation
     setCoreContract booleanWaistContract :=
   CertifiedTranslation.comp setCoreToDependentPi.{u, v}
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralBooleanIdentityComparison.primeInclusion
@@ -98,7 +109,7 @@ theorem setCoreToBoolean_conservative :
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralBooleanIdentityComparison.primeInclusion_conservative
 
 /-- The exact set-core authority route into the current full candidate waist. -/
-def setCoreToCandidate : CertifiedTranslation setCoreContract primeContract :=
+noncomputable def setCoreToCandidate : CertifiedTranslation setCoreContract primeContract :=
   CertifiedTranslation.comp setCoreToBoolean.{u, v}
     Mettapedia.Languages.MeTTa.PrimeComparisons.PluralAtomlessBooleanComparison.priorInclusion
 
@@ -211,9 +222,10 @@ theorem setCore_replay_is_host_irrelevant
 
 namespace Canary
 
-private def identityCertificate : setCoreContract.Certificate () :=
+protected def identityCertificate : setCoreContract.Certificate () :=
   Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.reflexiveProof
     Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.predicateFormula
+open Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSemanticGrounding.Canary (identityCertificate)
 
 theorem setCore_identity_replays_in_prime :
     (primeContract.checker (setCoreToCandidate.{u, v}.mapKind ())).check

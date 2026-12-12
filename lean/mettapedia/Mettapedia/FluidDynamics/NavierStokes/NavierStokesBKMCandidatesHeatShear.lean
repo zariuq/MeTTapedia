@@ -1,9 +1,13 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMCandidatesCore
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityBaseShearWitnessObstructions
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMCandidatesCore
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityBaseShearWitnessObstructions
 
 /-!
 # Heat-shear BKM candidates
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

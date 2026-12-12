@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedRuntimeTyping
-import Mettapedia.Machines.BranchLocalNeed.CacheLaws
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedRuntimeTyping
+public import Mettapedia.Machines.BranchLocalNeed.CacheLaws
 
 /-!
 # Source-backed heap typing for first-class Need answers
@@ -17,6 +19,9 @@ arbitrary replacement with the result of its producer. Those obligations belong
 to the control and protocol preservation proofs. Retry reset retains the actual
 world's receipts; no heap operation below removes or rolls back an effect.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

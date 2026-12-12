@@ -1,8 +1,13 @@
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Restriction
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Lookup
-import Mettapedia.Logic.HostingStyles.StoredPrograms.TableCheck
-import Mettapedia.Languages.MM0.Presentation.CalculusControls
+module
 
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Restriction
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Restriction
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Lookup
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Lookup
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.TableCheck
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.TableCheck
+public import Mettapedia.Languages.MM0.Presentation.CalculusControls
+import all Mettapedia.Languages.MM0.Presentation.CalculusControls
 /-!
 # The second kernel operation, end to end: the instance of a theorem
 
@@ -36,6 +41,9 @@ when the kernel instantiates it to nothing (`theoremInstance_run_refuses_iff`).
 One instance is checked by running the table: the axiom of the control theory
 at no argument, twenty-six steps (`instance_instance_runs`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -208,7 +216,7 @@ theorem instance_instance_query :
     Mettapedia.Languages.MM0.Presentation.ComputationalTyping.encodeTable,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDeclaration,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeContext,
-    Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDependencies,
+    Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDependencies_eq_sort,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeNaturals,
     Mettapedia.Languages.MM0.Presentation.ComputationalProof.encodeTheorem,
     Mettapedia.Languages.MM0.Presentation.ComputationalArguments.encodeExpressions,

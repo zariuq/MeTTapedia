@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.ConversionElaboration
-import Mettapedia.Computability.FuelledConversionEvidence
+module
+
+public import Mettapedia.Languages.Megalodon.ConversionElaboration
+public import Mettapedia.Computability.FuelledConversionEvidence
 
 /-!
 # Bounded observations of the actual Mathdata normalization profile
@@ -10,6 +12,9 @@ increasing bounds. Soundness is to the existing checked conversion calculus,
 through the existing executable article elaborator. It is not a verification
 of Megalodon's lazy converter, Proofgold's resource counters or Lean's kernel.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

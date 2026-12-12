@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafRulePoints
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafBoundContexts
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafRulePoints
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafBoundContexts
 
 /-!
 # Ordered binder-local premise endpoints at operational presheaf points
@@ -8,6 +10,9 @@ Evaluating each premise at its canonical extended stage reads the original
 rule's child judgment. Captured bodies and closing values use the existing
 contextual fold and the actual ordered binder environment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

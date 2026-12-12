@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeEnrichment
-import Mettapedia.TypeTheory.DisplayedPresheafTransport
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeEnrichment
+public import Mettapedia.TypeTheory.DisplayedPresheafTransport
 
 /-!
 # Free cube enrichment as an actual presheaf
@@ -8,6 +10,8 @@ Restriction maps the operational generators and retains every sort constant,
 former index and ordered argument code. The kinding projection uses the
 independently defined formation judgment; it is not a supplied predicate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

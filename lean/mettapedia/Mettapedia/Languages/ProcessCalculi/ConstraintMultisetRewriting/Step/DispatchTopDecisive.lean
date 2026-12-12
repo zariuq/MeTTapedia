@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Dispatch
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullJoinFull
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Dispatch
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullJoinFull
 
 /-!
 # The second-order fibre is licensed where the dependent unifier is decisive
@@ -25,6 +27,9 @@ is assumed here as a hypothesis of each theorem and nowhere else.
   admission is the second-order solvability and ask. The expensive decisiveness is the proof
   device; the second-order answer is the runtime path.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

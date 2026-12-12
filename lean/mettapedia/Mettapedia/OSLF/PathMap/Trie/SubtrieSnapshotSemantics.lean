@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.PathMap.Trie.GraftCorrectness
-import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
+module
+
+public import Mettapedia.OSLF.PathMap.Trie.GraftCorrectness
+public import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
 
 /-!
 # Subtrie vs Snapshot Semantics
@@ -15,6 +17,8 @@ previously been easy to conflate:
 This matches the Rust split between `try_make_map` / `make_map` and the newer
 `try_make_snapshot_map` / `make_snapshot_map`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.Trie
 

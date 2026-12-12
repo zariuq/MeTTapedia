@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullStructuralComparison
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedOpenCallControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullCastChecked
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullStructuralComparison
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedOpenCallControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullCastChecked
+
+@[expose] public section
 
 /-!
 # Open compound type comparisons at reached calls
@@ -104,7 +108,7 @@ theorem nonlinear_mismatch_excludes_every_raw_record (before output : Bindings) 
                 change _ ∈ (if b = a then [assigned a] else []) at impossible
                 simp [unequal] at impossible
 
-private theorem repeated_record_is_permitted :
+theorem repeated_record_is_permitted :
     TypeMatchRel repeated good Frame.empty.bindings (assigned b) := by
   have stable : MergeRel matcher (assigned b) (assigned b) (assigned b) := by
     refine .mk (order := [.value "t" b]) ?_
@@ -120,7 +124,7 @@ private theorem repeated_record_is_permitted :
 
 def winningEnvironment : Entry.Value.Environment := [("t", .symbol "B")]
 
-private theorem repeated_annotated_match :
+theorem repeated_annotated_match :
     Entry.Value.UnifyRel Policy.ready.rebuilding Frame.empty.environment (.ofAtom repeated) (.ofAtom good)
       winningEnvironment := by
   apply CheckedAnnotatedUnification.solve_sound (fuel := 8)
@@ -190,7 +194,7 @@ private theorem open_pair_matches : MatchRel matcher openLeft openRight orderedR
     (.cons (scalar_match "B") (add_to_empty "B") (.cons right combine .nil)))
     ((hasLoop_eq_false_iff_semanticLoopFree (bindings := orderedRecord)).mp (by decide))
 
-private theorem open_pair_raw_in_order : TypeMatchRel openLeft openRight Frame.empty.bindings orderedRecord :=
+theorem open_pair_raw_in_order : TypeMatchRel openLeft openRight Frame.empty.bindings orderedRecord :=
   .structural (by decide) (by decide) (by decide) (by decide) open_pair_matches
     (.mk (order := [.value "t" b, .value "u" a]) (by decide)
       (.value (.fresh (by decide)) (.value (.fresh (by decide)) .nil)))
@@ -212,7 +216,7 @@ theorem record_agreement_does_not_choose_the_matcher_order :
 def openEnvironment : Entry.Value.Environment :=
   Entry.Value.bind .preserve winningEnvironment "u" (.symbol "A")
 
-private theorem open_annotated_match :
+theorem open_annotated_match :
     Entry.Value.UnifyRel Policy.ready.rebuilding Frame.empty.environment (.ofAtom openLeft) (.ofAtom openRight)
       openEnvironment := by
   apply CheckedAnnotatedUnification.solve_sound (fuel := 8)
@@ -271,3 +275,5 @@ theorem unfinished_matching_does_not_try_later_or_tuple :
 #print axioms unfinished_matching_does_not_try_later_or_tuple
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullOpenCompoundControls
+
+end

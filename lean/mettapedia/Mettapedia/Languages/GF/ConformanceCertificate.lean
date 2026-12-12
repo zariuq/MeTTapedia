@@ -1,5 +1,9 @@
-import Algorithms.GF.Generated.PaperAmbiguitySig
-import Mettapedia.Languages.GF.GFRealSyntaxBridge
+module
+
+public import Algorithms.GF.Generated.PaperAmbiguitySig
+public meta import Algorithms.GF.Generated.PaperAmbiguitySig
+public import Mettapedia.Languages.GF.GFRealSyntaxBridge
+public meta import Mettapedia.Languages.GF.GFRealSyntaxBridge
 
 /-!
 # GF Conformance Certificate
@@ -16,6 +20,9 @@ construction directly. We therefore keep literal certificates for the expected
 type and term inventories, then use compiled-code regression checks to ensure
 the real bridge output matches those literals exactly.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.ConformanceCertificate
 

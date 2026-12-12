@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2TwoTransformLineageClosure
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenLineageExecution
+module
+
+public import Mettapedia.Languages.Metamath.MM2TwoTransformLineageClosure
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenLineageExecution
 
 /-!
 # Generated syntax and rule-scoped execution for the two-transform program
@@ -11,6 +13,8 @@ and the duplicate-coalesced support enters rule-scoped MORK execution under the
 fixed verifier's recursive executable-lineage invariant.  Every bounded
 primitive transition also carries its exact OSLF-generated native type.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

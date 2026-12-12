@@ -1,4 +1,6 @@
-import Mettapedia.InformationTheory.RelationStoreVariantKeys
+module
+
+public import Mettapedia.InformationTheory.RelationStoreVariantKeys
 
 /-!
 # Terms with argument lists, their variants and their keys
@@ -22,6 +24,8 @@ So the keys of `RelationStoreVariantKeys`, read through the encoding, identify e
 * `variant_iff_exists_perm`: two terms are variants iff one permutation of the variables carries
   one to the other.  Permutations of the variables act on terms as a group (`MulAction`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.InformationTheory.SymmetryKeys
 

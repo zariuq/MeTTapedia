@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.ContextBindings
+module
+
+public import Mettapedia.GSLT.Causality.ContextBindings
 
 /-!
 # Structural models as a bubble: recursive models, feedback, and the GSLT that hosts both
@@ -34,6 +36,8 @@ models).  Its guarantee, as theorems about the bubble:
 Neither is recursive (`copyLoop_not_recursive`, `negLoop_not_recursive`), and
 both are terms of the same GSLT as every recursive model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

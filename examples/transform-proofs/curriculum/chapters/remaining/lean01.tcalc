@@ -1,0 +1,3 @@
+(define negb (-> B B) (bit-rec B true false))
+(define andb (-> B B B) (intro (a b) (bit-rec B false b a)))
+(define double (-> N N) (NatRec z (intro (k ih) (plus ih (s (s z))))))

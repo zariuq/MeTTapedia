@@ -1,6 +1,8 @@
-import Mettapedia.Logic.LP.VariantObservationWord
-import Mettapedia.Util.IncrementalNameWords
-import Mettapedia.Languages.MeTTa.PeTTa.ClauseHeadComparison
+module
+
+public import Mettapedia.Logic.LP.VariantObservationWord
+public import Mettapedia.Util.IncrementalNameWords
+public import Mettapedia.Languages.MeTTa.PeTTa.ClauseHeadComparison
 
 /-! # Comparing original head evidence in independently allocated frames
 Call tickets and logical variable names have different identity spaces.
@@ -8,6 +10,9 @@ Retain one finite correspondence for each across the observed word.
 The allocation floor itself is not a variable; only actually opened
 coordinates are observed. Capture the literal world observation separately
 from any terms in it whose private variables may have different names. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.PeTTa.ClauseHeadFrameAlignment
 open Mettapedia.Logic.LP

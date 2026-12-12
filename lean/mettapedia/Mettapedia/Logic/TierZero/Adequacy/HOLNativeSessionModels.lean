@@ -1,7 +1,12 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeSession
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeSession
 
 /-! Model soundness for an observed live theorem handle. Only the grants
 actually cited by the occurrence must be justified in the model background. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeSession
 open Mettapedia.Logic Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
 open HOLNativeTermGraph HOLNativeInference

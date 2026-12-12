@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlGeneratedSchemaTyping
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlLambdaAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlGeneratedSchemaTyping
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlLambdaAdmission
 
 /-! Recursive closure application uses sorted captured environments and
 source pattern references. Every generated function batch is admitted by
 the existing grammar-inference and premise-flow checks.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

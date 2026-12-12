@@ -1,7 +1,9 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureSchemeCodec
-import Mettapedia.Computability.KolmogorovComplexity.FeatureResidualSearch
-import Mettapedia.Computability.KolmogorovComplexity.FeatureRationalScheme
-import Mettapedia.Algorithms.Compression.FairSearch
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureSchemeCodec
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureResidualSearch
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureRationalScheme
+public import Mettapedia.Algorithms.Compression.FairSearch
 
 /-!
 # Global effective search over competing autoencoder compositions
@@ -20,6 +22,8 @@ does not identify that policy with the paper's dyadic phases. In particular,
 `Code.evaln` is a bounded evaluator stage, not a count of Turing-machine steps;
 no paper running-time bound follows from the stage count below.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

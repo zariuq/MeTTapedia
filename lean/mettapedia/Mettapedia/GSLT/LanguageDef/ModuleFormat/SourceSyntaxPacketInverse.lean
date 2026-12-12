@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxIO
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketCoverage
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxIO
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketCoverage
 
 /-! Source syntax, retained cores and selected packets compose in both
 directions. Ambiguity is preserved: the inverse constructs a packet for a
 specified source tree, not a claim that the text has a unique parse. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

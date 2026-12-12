@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
 
 /-!
 # Computable canonical section for the pure rho quotient
@@ -11,6 +13,8 @@ computable section of the quotient.
 This module does not claim a canonical section for the larger extended
 carrier.  Its set equations are intentionally outside the pure canonicalizer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureCanonicalSection
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchemaPublicationRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchemaPublicationRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedSubstitution
 
 /-!
 # Full handle formation on the same two-sided located CMR firing
@@ -13,6 +15,9 @@ SchemaStep retains the same actual source activation and physical selection
 as SchemaPublicationAuthority. Its execution remains the ordinary two-sided
 CMR step; no one-sided rewriting execution is substituted for it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

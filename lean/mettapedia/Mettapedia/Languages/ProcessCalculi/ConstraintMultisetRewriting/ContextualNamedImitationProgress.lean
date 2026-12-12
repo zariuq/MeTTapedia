@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNamedImitation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualImitationActive
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActiveReindex
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNamedImitation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualImitationActive
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActiveReindex
 
 /-!
 # Progress of the named fresh-helper update used by the worklist
@@ -10,6 +12,8 @@ Its model and finite active potential move along that same equivalence. The
 computed frame update then preserves the model with strictly smaller active
 image potential, including all retained equations and binding-field helpers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

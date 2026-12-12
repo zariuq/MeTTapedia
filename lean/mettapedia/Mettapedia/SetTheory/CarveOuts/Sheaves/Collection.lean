@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.CarveOuts.Sheaves.SmallMaps
+module
+
+public import Mettapedia.SetTheory.CarveOuts.Sheaves.SmallMaps
 
 /-!
 # Collection for sheaves over a space, from collection in the base
@@ -35,6 +37,8 @@ Choice enters through the base collection hypothesis, which only `baseCollection
 discharges, and through Mathlib's API for open sets, sheafification, limits and `Small`. No other
 declaration here calls a choice principle.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

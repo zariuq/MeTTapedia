@@ -1,4 +1,34 @@
-import Mettapedia.GSLT.Contracts.PaperRhoNamed
+module
+
+public import Mettapedia.GSLT.Contracts.PaperRhoNamed
+
+import all Mettapedia.GSLT.Contracts.PaperRhoNamed
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Exact adequacy on the paper's reading
@@ -171,7 +201,7 @@ private theorem name_exact_iff {value : Pattern} {payload : Process} (depth : Na
   | .quote code, safe => by
       have closed := quote_closed safe
       rw [substituteResolved_closed depth closed, bindName,
-        if_neg (by rw [binderIndex_of_closed closed]; simp), resolveQuotes_eq_self_iff,
+        ite_eq_right (by rw [binderIndex_of_closed closed]; simp), resolveQuotes_eq_self_iff,
         mentions_false_of_scoped (isWellScopedAt_mono closed (Nat.zero_le depth))]
       simp
 
@@ -561,3 +591,5 @@ end Controls
 #print axioms Controls.quotedDropPayload_not_exact
 
 end Mettapedia.GSLT.Contracts.PaperRho.LiteralAdequacy
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicRulePremiseRequest
-import Mettapedia.OSLF.Syntax.ScopedPremiseEvidenceComparison
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicRulePremiseRequest
+public import Mettapedia.OSLF.Syntax.ScopedPremiseEvidenceComparison
 
 /-!
 # From categorical premise bundles to intrinsic rule evidence
@@ -9,6 +11,9 @@ premise's binder-extended context. The event's endpoint equation recovers
 the exact indexed child judgment. The rule constructor therefore gives a
 natural action from the ordered premise bundle to retained conclusion events.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

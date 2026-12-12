@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HMLResidualEvidence
+module
+
+public import Mettapedia.Logic.HMLResidualEvidence
 
 /-!
 # Instruction, prefix and residual-evidence controls
@@ -11,6 +13,8 @@ retain a supplied stack, and repeated instructions retain both occurrences.
 Residual calculation evidence follows an actual prefix. A predicate saying
 that the pending program contains a variable does not follow that prefix.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

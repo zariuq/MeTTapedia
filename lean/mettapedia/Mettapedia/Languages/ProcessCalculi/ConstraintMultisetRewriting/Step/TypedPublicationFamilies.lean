@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationSolver
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.ComputableSettler
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationSolver
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.ComputableSettler
 
 /-!
 # Decided solver families feed source publication
@@ -9,6 +11,9 @@ a ready application; refutation stays refutation. A family that declines
 retains the entire original problem as a pending update. No family order,
 round budget or default admission profile is installed by this adapter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

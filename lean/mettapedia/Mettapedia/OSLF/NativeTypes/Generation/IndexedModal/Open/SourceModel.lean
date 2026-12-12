@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.ModalModel
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.AuthoredClassifiers
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.CurriedInterfaces
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingModalDiagram
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumModel
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.ModalModel
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.AuthoredClassifiers
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.CurriedInterfaces
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingModalDiagram
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumModel
 
 /-!
 # Original programs, contextual response classifiers and their explicit injection
@@ -12,6 +14,9 @@ operational values inject naturally into the classifier carrier. Modal results
 classify the ambient curried focus; local raw-focus declarations retain their
 separate existing signature. Both use the same original native grammar.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Readers.MM0.Tables
-import Mettapedia.GSLT.Readers.GrammarCorrespondence
+module
+
+public import Mettapedia.GSLT.Readers.MM0.Tables
+public import Mettapedia.GSLT.Readers.GrammarCorrespondence
 
 /-!
 # The `.mmu` reader's check reads exactly the `.module` grammar
@@ -17,6 +19,9 @@ MM0 but the grammar and the lexical layer. Not proved here: that the SLR engine 
 whenever one exists (the tables are untrusted), and the agreement of the generated engines'
 tokenizers with `TokenProfileV2.tokenize` (they are checked against each other on files).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ScopedText
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ScopedText
 
 /-!
 # Hygiene along every run of a well-formed program
@@ -32,6 +34,8 @@ and its binder sites distinct (`(e.site :: e.rhs.sites).Nodup`); the query scope
 the same distinctness. Distinctness across different equations is not used (copies at different
 scopes never share names); the patterns clause is not used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

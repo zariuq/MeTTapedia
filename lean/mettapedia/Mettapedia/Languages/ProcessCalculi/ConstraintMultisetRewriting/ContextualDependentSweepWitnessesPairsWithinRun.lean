@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWithin
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesPairsRaisedRun
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWithin
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWithin
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesPairsRaisedRun
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesPairsRaisedRun
+import all Mathlib.Data.Multiset.Defs
 /-!
 # `pairRaisedStore` is repaired: a kernel statement
 
@@ -9,6 +13,9 @@ refutation of a universe is stuck on it in its first round (`pairRaised_stuck`),
 equation at its least annotation through the components of Σ types commits (`pairRaised_within_committed`). Both
 runs are evaluated by the kernel, at budget 16.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

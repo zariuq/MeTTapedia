@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.Uniform.RowReadback
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Executable
-import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.RowReadback
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Executable
+public import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
 
 /-!
 # Hosting an executable OSLF frontier on Transform
@@ -16,6 +18,9 @@ readback and completeness gives the source-to-target direction. An OSLF
 root instance uses the canonical semantics and the existing executable
 root enumeration theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -47,7 +52,7 @@ theorem Encoding.injective {State : Type u} (E : Encoding State) : Function.Inje
 
 def patternEncoding : Encoding Pattern := ⟨encode, readPattern, readPattern_encode⟩
 
-private def call : Condition ℕ Tm := { name := 0, arguments := [.var 0], value := .var 1 }
+def call : Condition ℕ Tm := { name := 0, arguments := [.var 0], value := .var 1 }
 
 /-- The reference rule matches one source row and publishes one successor. -/
 def schema : Executable.Schema := ⟨.var 0, [call], .var 1⟩
@@ -160,7 +165,7 @@ abbrev schemas : Set (RuleWithCondition ℕ Tm) := {schema.rule}
 def compiledStep {State : Type u} (E : Encoding State) (frontier : State → List State) : GSLT :=
   programSystem ℕ (specialized rows (relationGraph (builtins E frontier).relates) schemas)
 
-private def atBags (source : GSLT.{u}) (E : Encoding source.Term) (frontier : source.Term → List source.Term)
+def atBags (source : GSLT.{u}) (E : Encoding source.Term) (frontier : source.Term → List source.Term)
     (exactStep : ∀ s t, t ∈ frontier s ↔ source.Step s t) :
     OperationalCorrespondence source (relationEvaluation (builtins E frontier).relates schemas) where
   related s bag := bag = ({E.store s} : Multiset Expr)

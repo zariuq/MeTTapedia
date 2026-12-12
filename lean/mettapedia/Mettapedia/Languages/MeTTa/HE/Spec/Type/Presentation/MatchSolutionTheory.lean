@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Algebra
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Algebra
 
 /-!
 # Solution theory of presentation-preserving type matching
@@ -9,6 +11,9 @@ literal `%Undefined%` provenance is interpreted only while traversing the raw
 reduced types, whereas already-presented atoms use ordinary syntactic
 unification with no wildcard constructor.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.MatchSolutionTheory
 

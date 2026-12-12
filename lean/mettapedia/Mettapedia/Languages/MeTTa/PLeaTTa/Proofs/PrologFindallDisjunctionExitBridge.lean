@@ -8,8 +8,13 @@ Trusted boundary: none
 Main exports: contextual_singleton_literal_findall_failure_exit,
   contextual_singleton_literal_findall_failure_exit_correspondence
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallDisjunctionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallExitPayloadBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallDisjunctionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallExitPayloadBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologFindallDisjunctionExitBridge
 

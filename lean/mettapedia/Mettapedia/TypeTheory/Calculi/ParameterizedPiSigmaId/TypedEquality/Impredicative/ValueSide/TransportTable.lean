@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Transport
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Transport
 
 /-!
 # The transport table as root computations
@@ -35,6 +37,8 @@ substitution keeps. Its steps occur at spines of exact arity whose inspected
 values are head forms, and it is deterministic. The rows read universe levels
 in any level order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

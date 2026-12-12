@@ -1,6 +1,8 @@
-import Mettapedia.Machines.CMemory.StatementBlock
-import Mettapedia.Machines.CMemory.ProductiveBlocks
-import Mettapedia.Machines.CMemory.PostIndexWrites
+module
+
+public import Mettapedia.Machines.CMemory.StatementBlock
+public import Mettapedia.Machines.CMemory.ProductiveBlocks
+public import Mettapedia.Machines.CMemory.PostIndexWrites
 
 /-!
 # Declared leading effects followed by retained physical blocks
@@ -14,6 +16,9 @@ the actual pointer operand. This is not an arbitrary foreign-call or general
 C statement interpreter. Unsupported calls, arities and operand types are
 undefined rather than repaired or ignored.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -409,13 +414,13 @@ open Mettapedia.GSLT.Distinction.ProductiveBlocks
 open Mettapedia.GSLT.LanguageDef.NativeOps.NativeC
 open Mettapedia.GSLT.Logic.AbstractSeparationLogic
 
-private def cell : Ptr := ⟨91, 0⟩
-private def effectfulValue : CProg CVal CVal := do
+def cell : Ptr := ⟨91, 0⟩
+def effectfulValue : CProg CVal CVal := do
   CProg.store cell (.u32 7)
   let actual ← CProg.loadU32 cell
   pure (.u32 actual)
 
-private def profile : ObjectBindings.Profile where
+def profile : ObjectBindings.Profile where
   values := fun _ _ => effectfulValue
   locations := fun _ => none
   outsideTypes := fun _ => none
@@ -425,7 +430,7 @@ private def profile : ObjectBindings.Profile where
   byteExtent := fun _ => none
   sizeWidth := .bits64
 
-private def source : CProg CVal Unit :=
+def source : CProg CVal Unit :=
   withObjects profile (fun _ _ => CProg.undefined) (fun _ => none) (fun _ => none)
     (.cast ⟨"void".toList, 0⟩ (.call "write_then_read".toList []))
 
@@ -435,16 +440,16 @@ theorem actual_void_call_preserves_both_operations : source =
   simp only [ObjectBindings.read, expressionWithNames.eq_def, argumentsWithNames.eq_def,
     ObjectBindings.objects, profile, effectfulValue, Prog.bind_eq, Prog.pure_eq, Prog.ret_bind, Prog.bind_assoc]
 
-private def initial (live : Bool := true) : State CVal Unit :=
+def initial (live : Bool := true) : State CVal Unit :=
   ⟨source, [(91, ⟨live, [some (.u32 3)]⟩)], []⟩
 
-private def kind : Outcome (State CVal Unit) (Verdict CVal Unit) (AllocationRequest CVal) → Nat
+def kind : Outcome (State CVal Unit) (Verdict CVal Unit) (AllocationRequest CVal) → Nat
   | .exhausted _ => 0
   | .finished (.returned _) => 1
   | .finished (.fault _) => 2
   | _ => 3
 
-private def saved : State CVal Unit :=
+def saved : State CVal Unit :=
   match (machine.run 1 initial).2 with
   | .exhausted state => state
   | _ => initial

@@ -1,6 +1,41 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalTemplateEntryCuts
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardedScheduleProblem
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeBodies
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalTemplateEntryCuts
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardedScheduleProblem
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeBodies
+
+public meta import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalTemplateEntryCuts
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalTemplateEntryCuts
+public meta import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardedScheduleProblem
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardedScheduleProblem
+public meta import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeBodies
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeBodies
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Mixed bodies as compiled native bodies
@@ -56,21 +91,21 @@ theorem cuts_solvable_of_final (schedule : Schedule S O Γ sort before after) :
         subst cut
         exact consistent
 
-private def birthVariables : Option (Birth after.declarations O Γ sort) → Type
+def birthVariables : Option (Birth after.declarations O Γ sort) → Type
   | none => Empty
   | some birth => birth.PrivateNames
 
-private def birthDeclarations : (selected : Option (Birth after.declarations O Γ sort)) →
+def birthDeclarations : (selected : Option (Birth after.declarations O Γ sort)) →
     birthVariables selected → MetaArity S
   | none => fun impossible => nomatch impossible
   | some birth => birth.locals
 
-private def birthEquality : (selected : Option (Birth after.declarations O Γ sort)) →
+def birthEquality : (selected : Option (Birth after.declarations O Γ sort)) →
     DecidableEq (birthVariables selected)
   | none => inferInstanceAs (DecidableEq Empty)
   | some birth => birth.privateEquality
 
-private def birthRow : (selected : Option (Birth after.declarations O Γ sort)) →
+def birthRow : (selected : Option (Birth after.declarations O Γ sort)) →
     Option (Row (birthDeclarations selected) after.declarations Γ sort)
   | none => none
   | some birth => some (birth.row.map birth.locals birth.saved birth.transport)
@@ -155,3 +190,5 @@ abbrev native (schedule : Schedule S O Γ sort before after) : ContextualNativeB
   entry_cut_created_not_initial := schedule.entry_cut_created_not_initial
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalTemplateSchedules.Schedule
+
+end

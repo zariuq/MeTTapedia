@@ -20,8 +20,11 @@ We prove this matches `plnDeductionStrength` derived in `Mettapedia.PLN.RuleFami
 
 - `hyperon/pln-experimental/metta/common/formula/DeductionFormula.metta`
 -/
+module
 
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+
+@[expose] public section
 
 namespace Mettapedia.Implementation.MettaVerification
 

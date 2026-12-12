@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RuntimeShift
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RuntimeShift
 
 /-!
 # Finite substitution environments executed by the helper program
@@ -7,6 +9,9 @@ Environment entries are literal raw terms. Entering a binder prepends the
 newest variable and shifts every old entry. The lookup comparison includes the
 explicit out-of-array default, so the raw algorithm agrees at every index.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

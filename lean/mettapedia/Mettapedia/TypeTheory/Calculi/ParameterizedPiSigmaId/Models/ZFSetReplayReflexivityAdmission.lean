@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayIdentityGeneration
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayFormation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayCoherence
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayIdentityGeneration
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayFormation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayCoherence
 
 /-!
 # Admission of computed reflexivity into an independently checked identity type
@@ -12,6 +14,8 @@ the proof token inhabits that independently formed type. This law applies to
 arbitrary computed endpoint terms and to cumulative wrappers on the identity
 formation. It does not assert that all accepted endpoint certificates agree.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,16 +1,21 @@
-import Mettapedia.Languages.Datalog.ProgramStatic
+module
+
+public import Mettapedia.Languages.Datalog.ProgramStatic
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.Datalog.ProgramStatic.Controls
 
-private def declare (name : String) (fields : List (String × AttributeType)) : Statement :=
+def declare (name : String) (fields : List (String × AttributeType)) : Statement :=
   .declaration ⟨[name], fields.map fun (identifier, type) => ⟨identifier, type⟩⟩
 
-private def atom (name : String) (arguments : List Argument) : Atom := ⟨[name], arguments⟩
-private def v (name : String) : Argument := .var name
-private def call (name : String) (arguments : List Argument) : Premise := .atom (atom name arguments)
-private def rule (name : String) (arguments : List Argument) (body : List Premise) : Statement :=
+def atom (name : String) (arguments : List Argument) : Atom := ⟨[name], arguments⟩
+def v (name : String) : Argument := .var name
+def call (name : String) (arguments : List Argument) : Premise := .atom (atom name arguments)
+def rule (name : String) (arguments : List Argument) (body : List Premise) : Statement :=
   .rule ⟨atom name arguments, body⟩
 
 /-- Structured counterparts of the ordinary acceptance programs. These are

@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.Core.HeterogeneousHeapDispatch
-import Mettapedia.Languages.Metamath.SourceGSLTCompressedTheorem
+module
+
+public import Mettapedia.GSLT.Core.HeterogeneousHeapDispatch
+public import Mettapedia.Languages.Metamath.SourceGSLTCompressedTheorem
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

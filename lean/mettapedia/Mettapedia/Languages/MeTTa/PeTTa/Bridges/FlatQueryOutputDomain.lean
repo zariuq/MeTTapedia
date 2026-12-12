@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.ConjunctiveOutputDomain
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FlatQueryConjunctionCompilation
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshInsertionRank
+module
+
+public import Mettapedia.GSLT.Dynamics.ConjunctiveOutputDomain
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FlatQueryConjunctionCompilation
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshInsertionRank
 
 /-!
 # Finite output catalogues from actual PeTTa query bindings
@@ -15,6 +17,8 @@ does not replace answer multiplicity or the recursive continuation's returns.
 Reusing one catalogue across a driver still requires a fixed-domain invariant
 for all later reads and admitted output schemas.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

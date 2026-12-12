@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationParserControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationParserControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationControls
 
 /-! # From selected scalar parses to actual constraint-store events
 
@@ -13,6 +15,9 @@ CST spans and physical origins remain in the checked parse. This particular
 operational observation erases spans and interprets the declared state labels.
 It is a boundary interpretation, not yet the internal term/binder grammar.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

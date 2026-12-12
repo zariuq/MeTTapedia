@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.BindingSignature
-import Mettapedia.GSLT.LanguageDef.SchemaTyping
-import Mettapedia.GSLT.LanguageDef.WellSortedClosing
-import Mettapedia.GSLT.LanguageDef.WellSortedOpening
-import Mettapedia.OSLF.MeTTaIL.ClosingRepresentation
-import Mettapedia.OSLF.MeTTaIL.NameSubstitutionLaws
-import Mettapedia.OSLF.MeTTaIL.ScopedSubstitutionAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.BindingSignature
+public import Mettapedia.GSLT.LanguageDef.SchemaTyping
+public import Mettapedia.GSLT.LanguageDef.WellSortedClosing
+public import Mettapedia.GSLT.LanguageDef.WellSortedOpening
+public import Mettapedia.OSLF.MeTTaIL.ClosingRepresentation
+public import Mettapedia.OSLF.MeTTaIL.NameSubstitutionLaws
+public import Mettapedia.OSLF.MeTTaIL.ScopedSubstitutionAgreement
 
 /-!
 # Finite named contexts from used free names
@@ -15,11 +17,14 @@ context from exactly those names with assignments in the supplied free-type
 context. It introduces no new constructor declarations or typing rules.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.NamedFreeContext
 
 open Mettapedia.OSLF.Binding
 open Mettapedia.OSLF.MeTTaIL
 open Mettapedia.OSLF.MeTTaIL.Syntax
+open Mettapedia.OSLF.MeTTaIL.Substitution (close_open_id freeVars openBVar)
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
 set_option autoImplicit false
@@ -325,6 +330,136 @@ theorem closeNames_metadata (depth : Nat) (names : List String) (pattern : Patte
       simp only [closeNames, ih,
         Mettapedia.OSLF.MeTTaIL.ClosingRepresentation.hasCanonicalBinderMetadata_closeFVar]
 
+mutual
+  theorem openFVar_shape (pattern : Pattern) (depth : Nat) (name : String) :
+      isObjectPattern (openBVar depth (.fvar name) pattern) = isObjectPattern pattern ∧
+      (openBVar depth (.fvar name) pattern).hasCanonicalBinderMetadata = pattern.hasCanonicalBinderMetadata := by
+    cases pattern with
+    | bvar index => simp only [openBVar]; split_ifs <;> exact ⟨rfl, rfl⟩
+    | fvar => simp [openBVar, isObjectPattern, Pattern.hasCanonicalBinderMetadata]
+    | apply constructor arguments =>
+        simpa only [openBVar, isObjectPattern, Pattern.hasCanonicalBinderMetadata] using
+          openFVar_list_shape arguments depth name
+    | lambda binder body =>
+        obtain ⟨object, canonical⟩ := openFVar_shape body (depth + 1) name
+        simp only [openBVar, isObjectPattern, Pattern.hasCanonicalBinderMetadata, object, canonical]
+        trivial
+    | multiLambda arity binders body =>
+        obtain ⟨object, canonical⟩ := openFVar_shape body (depth + arity) name
+        simp only [openBVar, isObjectPattern, Pattern.hasCanonicalBinderMetadata, object, canonical]
+        trivial
+    | subst body replacement =>
+        obtain ⟨_, bodyCanonical⟩ := openFVar_shape body (depth + 1) name
+        obtain ⟨_, replacementCanonical⟩ := openFVar_shape replacement depth name
+        simp only [openBVar, isObjectPattern, Pattern.hasCanonicalBinderMetadata,
+          bodyCanonical, replacementCanonical]
+        trivial
+    | collection kind elements rest =>
+        obtain ⟨object, canonical⟩ := openFVar_list_shape elements depth name
+        simp only [openBVar, isObjectPattern, Pattern.hasCanonicalBinderMetadata, object, canonical]
+        trivial
+  termination_by sizeOf pattern
+
+  theorem openFVar_list_shape (patterns : List Pattern) (depth : Nat) (name : String) :
+      isObjectPatternList (patterns.map (openBVar depth (.fvar name))) = isObjectPatternList patterns ∧
+      Pattern.hasCanonicalBinderMetadataList (patterns.map (openBVar depth (.fvar name))) =
+        Pattern.hasCanonicalBinderMetadataList patterns := by
+    cases patterns with
+    | nil => exact ⟨rfl, rfl⟩
+    | cons pattern patterns =>
+        obtain ⟨object, canonical⟩ := openFVar_shape pattern depth name
+        obtain ⟨objects, canonicals⟩ := openFVar_list_shape patterns depth name
+        simp only [List.map_cons, isObjectPatternList, Pattern.hasCanonicalBinderMetadataList,
+          object, canonical, objects, canonicals]
+        trivial
+  termination_by sizeOf patterns
+end
+
+/-- Opening a list of bound slots preserves the object and binder-canonicity flags. -/
+theorem openNames_shape (depth : Nat) (names : List String) (pattern : Pattern) :
+    isObjectPattern (openNames depth names pattern) = isObjectPattern pattern ∧
+      (openNames depth names pattern).hasCanonicalBinderMetadata = pattern.hasCanonicalBinderMetadata := by
+  induction names generalizing depth with
+  | nil => exact ⟨rfl, rfl⟩
+  | cons name rest ih =>
+      obtain ⟨object, canonical⟩ := openFVar_shape (openNames (depth + 1) rest pattern) depth name
+      obtain ⟨objects, canonicals⟩ := ih (depth + 1)
+      exact ⟨object.trans objects, canonical.trans canonicals⟩
+
+mutual
+  theorem freeVars_openFVar_subset (pattern : Pattern) (depth : Nat) (name actual : String)
+      (member : actual ∈ freeVars (openBVar depth (.fvar name) pattern)) :
+      actual = name ∨ actual ∈ freeVars pattern := by
+    cases pattern with
+    | bvar index =>
+        simp only [openBVar] at member
+        split_ifs at member
+        · exact .inl (by simpa only [freeVars, List.mem_singleton] using member)
+        · simp only [freeVars, List.not_mem_nil] at member
+    | fvar => exact .inr (by simpa only [openBVar] using member)
+    | apply constructor arguments =>
+        simpa only [freeVars] using freeVars_openFVar_list_subset arguments depth name actual
+          (by simpa only [openBVar, freeVars] using member)
+    | lambda binder body =>
+        simpa only [freeVars] using freeVars_openFVar_subset body (depth + 1) name actual
+          (by simpa only [openBVar, freeVars] using member)
+    | multiLambda arity binders body =>
+        simpa only [freeVars] using freeVars_openFVar_subset body (depth + arity) name actual
+          (by simpa only [openBVar, freeVars] using member)
+    | subst body replacement =>
+        simp only [openBVar, freeVars] at member ⊢
+        rcases List.mem_append.mp member with bodyMember | replacementMember
+        · rcases freeVars_openFVar_subset body (depth + 1) name actual bodyMember with same | original
+          · exact .inl same
+          · exact .inr (List.mem_append_left _ original)
+        · rcases freeVars_openFVar_subset replacement depth name actual replacementMember with same | original
+          · exact .inl same
+          · exact .inr (List.mem_append_right _ original)
+    | collection kind elements rest =>
+        simpa only [freeVars] using freeVars_openFVar_list_subset elements depth name actual
+          (by simpa only [openBVar, freeVars] using member)
+  termination_by sizeOf pattern
+
+  theorem freeVars_openFVar_list_subset (patterns : List Pattern) (depth : Nat) (name actual : String)
+      (member : actual ∈ (patterns.map (openBVar depth (.fvar name))).flatMap freeVars) :
+      actual = name ∨ actual ∈ patterns.flatMap freeVars := by
+    obtain ⟨opened, present, member⟩ := List.mem_flatMap.mp member
+    obtain ⟨pattern, sourceMember, rfl⟩ := List.mem_map.mp present
+    rcases freeVars_openFVar_subset pattern depth name actual member with same | original
+    · exact .inl same
+    · exact .inr (List.mem_flatMap.mpr ⟨pattern, sourceMember, original⟩)
+  termination_by sizeOf patterns
+end
+
+/-- The only new free names are the names supplied for the opened slots. -/
+theorem freeVars_openNames_subset (depth : Nat) (names : List String) (pattern : Pattern)
+    {actual : String} (member : actual ∈ freeVars (openNames depth names pattern)) :
+    actual ∈ names ∨ actual ∈ freeVars pattern := by
+  induction names generalizing depth with
+  | nil => exact .inr member
+  | cons name rest ih =>
+      rcases freeVars_openFVar_subset (openNames (depth + 1) rest pattern) depth name actual member
+        with same | previous
+      · exact .inl (List.mem_cons.mpr (.inl same))
+      · rcases ih (depth + 1) previous with declared | original
+        · exact .inl (List.mem_cons_of_mem _ declared)
+        · exact .inr original
+
+/-- Closing distinct fresh names recovers the body that was opened at them. -/
+theorem closeNames_openNames (depth : Nat) (names : List String) (pattern : Pattern)
+    (distinct : names.Nodup) (fresh : ∀ name ∈ names, name ∉ freeVars pattern) :
+    closeNames depth names (openNames depth names pattern) = pattern := by
+  induction names generalizing depth with
+  | nil => rfl
+  | cons name rest ih =>
+      obtain ⟨outside, unique⟩ := List.nodup_cons.mp distinct
+      have absent : name ∉ freeVars (openNames (depth + 1) rest pattern) := by
+        intro member
+        exact (freeVars_openNames_subset (depth + 1) rest pattern member).elim outside
+          (fresh name List.mem_cons_self)
+      simp only [closeNames, openNames, close_open_id depth name _ absent]
+      exact ih (depth + 1) unique (fun other member => fresh other (List.mem_cons_of_mem _ member))
+
 /-- Close exactly the finite authored names, retaining all original type
 expressions rather than replacing functional or collection sorts by bases. -/
 def closeContext (depth : Nat) (entries : List (String × TypeExpr))
@@ -336,29 +471,59 @@ def openContext (depth : Nat) (entries : List (String × TypeExpr))
     (pattern : Pattern) : Pattern :=
   openNames depth (entries.map Prod.fst) pattern
 
-/-- Each closed name consumes its original first-match free lookup. No
-object-only restriction is needed: typing is preserved for explicit
-substitution, nested binders and every original collection representation. -/
+/-- Read the finite extension first, then the ambient free context. -/
+def extend (free : FreeTypeContext) (entries : List (String × TypeExpr)) : FreeTypeContext :=
+  fun name => (FreeTypeContext.ofList entries name).orElse (fun _ => free name)
+
+@[simp] theorem extend_nil (free : FreeTypeContext) : extend free [] = free := rfl
+
+@[simp] theorem extend_empty (entries : List (String × TypeExpr)) :
+    extend FreeTypeContext.empty entries = FreeTypeContext.ofList entries := by
+  funext name
+  unfold extend
+  cases FreeTypeContext.ofList entries name <;> rfl
+
+theorem extend_apply_of_notMem (free : FreeTypeContext) (entries : List (String × TypeExpr))
+    {name : String} (absent : name ∉ entries.map Prod.fst) : extend free entries name = free name := by
+  induction entries with
+  | nil => rfl
+  | cons entry rest ih =>
+      rcases entry with ⟨first, type⟩
+      obtain ⟨different, tail⟩ : name ≠ first ∧ name ∉ rest.map Prod.fst := by
+        simpa using absent
+      simpa only [extend, FreeTypeContext.ofList, ite_eq_right (Ne.symm different)] using ih tail
+
+/-- Close the finite extension into outer bound slots, leaving the ambient
+lookup available for all other free variables. -/
+theorem closeContext_typed_into {language : LanguageDef} {free : FreeTypeContext}
+    (entries : List (String × TypeExpr)) {bound : List TypeExpr}
+    {pattern : Pattern} {sort : TypeExpr}
+    (typed : HasType language (extend free entries) bound pattern sort) :
+    HasType language free (bound ++ contextSorts entries)
+      (closeContext bound.length entries pattern) sort := by
+  induction entries generalizing bound pattern with
+  | nil => simpa only [contextSorts, List.map_nil, List.append_nil,
+      closeContext, closeNames, extend_nil] using typed
+  | cons entry rest ih =>
+      rcases entry with ⟨name, entrySort⟩
+      have closed := typed.closeFVarInto
+        (destination := extend free rest) name entrySort
+        (by simp [extend, FreeTypeContext.ofList])
+        (by
+          intro actual actualType distinct present
+          simpa only [extend, FreeTypeContext.ofList, ite_eq_right (Ne.symm distinct)] using present)
+      simpa only [closeContext, contextSorts, List.map_cons, closeNames,
+        List.length_append, List.length_singleton, List.append_assoc,
+        List.singleton_append] using ih closed
+
+/-- Closing the entire finite free context yields a term with empty free context. -/
 theorem closeContext_typed {language : LanguageDef}
     (entries : List (String × TypeExpr)) {bound : List TypeExpr}
     {pattern : Pattern} {sort : TypeExpr}
     (typed : HasType language (FreeTypeContext.ofList entries) bound pattern sort) :
     HasType language FreeTypeContext.empty (bound ++ contextSorts entries)
-      (closeContext bound.length entries pattern) sort := by
-  induction entries generalizing bound pattern with
-  | nil => simpa only [contextSorts, List.map_nil, List.append_nil,
-      closeContext, closeNames, FreeTypeContext.ofList_nil] using typed
-  | cons entry rest ih =>
-      rcases entry with ⟨name, entrySort⟩
-      have closed := typed.closeFVarInto
-        (destination := FreeTypeContext.ofList rest) name entrySort
-        (by simp [FreeTypeContext.ofList])
-        (by
-          intro actual actualType distinct present
-          simpa only [FreeTypeContext.ofList, ite_eq_right (Ne.symm distinct)] using present)
-      simpa only [closeContext, contextSorts, List.map_cons, closeNames,
-        List.length_append, List.length_singleton, List.append_assoc,
-        List.singleton_append] using ih closed
+      (closeContext bound.length entries pattern) sort :=
+  closeContext_typed_into entries (by simpa only [extend_empty] using typed)
 
 /-- The executable inverse recovers every independently typed source body. -/
 theorem openContext_closeContext {language : LanguageDef}
@@ -427,6 +592,52 @@ theorem openContext_typed_of_nodup {language : LanguageDef}
     intro name nameType member lookup
     simp only [FreeTypeContext.empty, reduceCtorEq] at lookup)
 
+private theorem freeVars_subset_freeFvarNames (pattern : Pattern) : freeVars pattern ⊆ pattern.freeFvarNames := by
+  intro name member
+  induction pattern using Pattern.inductionOn with
+  | hbvar => simp [freeVars] at member
+  | hfvar => simpa only [freeVars, Pattern.freeFvarNames] using member
+  | happly label arguments ih =>
+      simp only [freeVars, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap] at member ⊢
+      obtain ⟨child, present, inside⟩ := member
+      exact ⟨child, present, ih child present inside⟩
+  | hlambda binder body ih =>
+      simp only [freeVars, Pattern.freeFvarNames] at member ⊢
+      exact ih member
+  | hmultiLambda arity binders body ih =>
+      simp only [freeVars, Pattern.freeFvarNames] at member ⊢
+      exact ih member
+  | hsubst body replacement ihBody ihReplacement =>
+      simp only [freeVars, Pattern.freeFvarNames, List.mem_append] at member ⊢
+      exact member.imp ihBody ihReplacement
+  | hcollection kind elements rest ih =>
+      simp only [freeVars, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+        List.mem_append, List.mem_flatMap] at member ⊢
+      obtain ⟨child, present, inside⟩ := member
+      exact .inl ⟨child, present, ih child present inside⟩
+
+/-- A body under the bound suffix has the same type after opening it at
+distinct names fresh for the body. The names need only avoid the body's
+footprint, so the ambient free context need not be finite. -/
+theorem openContext_typed_iff {language : LanguageDef} {free : FreeTypeContext}
+    (entries : List (String × TypeExpr)) (distinct : (entries.map Prod.fst).Nodup)
+    {bound : List TypeExpr} {pattern : Pattern} {sort : TypeExpr}
+    (fresh : ∀ name ∈ entries.map Prod.fst, name ∉ pattern.freeFvarNames) :
+    HasType language (extend free entries) bound (openContext bound.length entries pattern) sort ↔
+      HasType language free (bound ++ contextSorts entries) pattern sort := by
+  constructor
+  · intro typed
+    have closed := closeContext_typed_into entries typed
+    have restored := closeNames_openNames bound.length (entries.map Prod.fst) pattern distinct
+      (fun name member occurs => fresh name member (freeVars_subset_freeFvarNames pattern occurs))
+    simpa only [openContext, closeContext, restored] using closed
+  · intro typed
+    apply openContext_typed entries
+    · intro entry member
+      simp [extend, ofList_lookup_of_mem entries distinct member]
+    · exact typed.recontextualizeFree fun member lookup =>
+        (extend_apply_of_notMem free entries (fun inside => fresh _ inside member)).trans lookup
+
 example : (lookupPosition?
     [("w", .base "State"), ("q", .base "Query")]
     "q" (.base "Query")).isSome = true := by
@@ -447,6 +658,10 @@ example : (lookupPosition?
 #print axioms lookupPosition?_isSome_iff
 #print axioms lookupPosition?_sound
 #print axioms lookupPosition?_fromUsed_complete
+#print axioms closeNames_openNames
+#print axioms openNames_shape
+#print axioms closeContext_typed_into
+#print axioms openContext_typed_iff
 
 end Mettapedia.GSLT.LanguageDef.NamedFreeContext
 

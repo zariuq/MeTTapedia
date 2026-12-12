@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ContextualCBPV
+module
+
+public import Mettapedia.Machines.ContextualCBPV
 
 /-!
 # The nearest handler of a reached exception
@@ -7,6 +9,8 @@ Transparent frames pass raised control outward without running their
 ordinary continuations. The first handler resumes in its saved context,
 with just its outside alternatives. The effect world is not rolled back.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

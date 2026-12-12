@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalEvidenceExtraction
-import Mettapedia.TypeTheory.NativeLocalSumElimination
-import Mettapedia.TypeTheory.NativeLocalPiEta
-import Mathlib.CategoryTheory.Functor.Const
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalEvidenceExtraction
+public import Mettapedia.TypeTheory.NativeLocalSumElimination
+public import Mettapedia.TypeTheory.NativeLocalPiEta
+public import Mathlib.CategoryTheory.Functor.Const
 
 /-!
 # Generated derivations with their checked native values
@@ -17,6 +19,9 @@ category of program clients. The supplied natural interface map makes their
 relationship explicit. No typing judgment for a guest program or action on
 execution states is inferred from this construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

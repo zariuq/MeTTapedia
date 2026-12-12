@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 
 /-!
 # Per-case inversion for the reflective canonicalizer
@@ -19,6 +21,8 @@ inversion boundary case by case:
   exactly the premise consumed by the common-restoration terminals; no raw
   keyed-equality claim is made or needed here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 

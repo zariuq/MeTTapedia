@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.Uniform.EquationRules
-import Mettapedia.GSLT.LanguageDef.SortedStepCompleteness
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.EquationRules
+public import Mettapedia.GSLT.LanguageDef.SortedStepCompleteness
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
 
 /-!
 # The compiled step on object terms
@@ -41,6 +43,9 @@ is a move.
 **Equations.** An orientation of an equation is read as a rule, so the instance a reference witness takes at an object
 term through a match-sorted orientation is sorted the same way (`witness_sorted`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -400,7 +405,7 @@ private theorem premise_nested {ambient : List TypeExpr} (inContext : ambient �
       obtain ⟨binders, typed, closure⟩ := typed
       cases valid with
       | base base _ => simp [isBase] at base
-      | step endpoints stepped _ _ =>
+      | step endpoints moved stepped _ _ =>
           simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
           obtain ⟨rfl, rfl⟩ := endpoints
           cases within
@@ -408,7 +413,8 @@ private theorem premise_nested {ambient : List TypeExpr} (inContext : ambient �
           | congruence stepTyped =>
               simp only [readsFrom, stepSource?, Option.all_some, Bool.and_eq_true, List.all_eq_true,
                 decide_eq_true_eq] at reads
-              rw [instantiate_source sites initial aligned rfl] at stepped
+              rw [instantiate_source sites initial aligned rfl, Option.some.injEq] at moved
+              subst moved
               exact ⟨_, _, _, _, closure ambient inContext, steps rfl stepTyped.sourceTyped,
                 applyBindings_scoped_typed stepTyped.sourceTyped stepTyped.sourceCanonical
                   (PremiseState.values state reads.1) (PremiseState.restsSpliced state reads.2), stepped⟩
@@ -417,7 +423,7 @@ private theorem premise_nested {ambient : List TypeExpr} (inContext : ambient �
       obtain ⟨binders, typed, closure⟩ := typed
       cases valid with
       | base base _ => simp [isBase] at base
-      | step endpoints stepped _ _ =>
+      | step endpoints moved stepped _ _ =>
           simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
           obtain ⟨rfl, rfl⟩ := endpoints
           cases within
@@ -425,7 +431,8 @@ private theorem premise_nested {ambient : List TypeExpr} (inContext : ambient �
           | scopedStep stepTyped =>
               simp only [readsFrom, stepSource?, Option.all_some, Bool.and_eq_true, List.all_eq_true,
                 decide_eq_true_eq] at reads
-              rw [instantiate_source sites initial aligned rfl] at stepped
+              rw [instantiate_source sites initial aligned rfl, Option.some.injEq] at moved
+              subst moved
               exact ⟨_, _, _, _, closure ambient inContext, steps rfl stepTyped.sourceTyped,
                 applyBindings_scoped_typed stepTyped.sourceTyped stepTyped.sourceCanonical
                   (PremiseState.values state reads.1) (PremiseState.restsSpliced state reads.2), stepped⟩
@@ -521,7 +528,8 @@ theorem witness_sorted (valid : language.validate = []) (choice : CollectionChoi
       ∀ step, (∃ witness ∈ witnesses, StepWithin step witness) →
         FromObject relEnv language free contexts sorts step := by
   obtain ⟨finish, nested⟩ := premises_walk valid choice profile evaluator presentation inContext
-    sorted.premisesTyped steps sorted.flows
+    (fun premise inside => (sorted.premisesTyped premise inside).imp fun _ typed => ⟨typed.1, typed.2.1⟩) steps
+    sorted.flows
     (PremiseState.of_match valid choice sorted.typed.left_premiseContext matched sourceObject) aligned passed
   obtain ⟨bindingsSorted, spliced⟩ := sorted.final_sorted inContext finish
   exact ⟨bindingsSorted, spliced, bagSettled_of_sorted sorted.typed.right
@@ -758,14 +766,18 @@ theorem derives_of_fromObject (valid : language.validate = []) (choice : Collect
           rw [found, Option.some.injEq] at found'
           subst found'
           have ruleIn := List.mem_iff_getElem?.mpr ⟨index, found⟩
+          have readMatched := matched
+          rw [StepPremises.matchRule_of_captureReadable (clauses.byCapture rule ruleIn)] at readMatched
           rw [matchRule_eq_matchPattern (ruleAligned_leftByCapture (profile rule ruleIn))] at matched matched'
-          rw [ruleReduct?_of_readsByCapture (ruleAligned_parts (profile rule ruleIn)).1, Option.some.injEq] at reduced
+          have reads := (ruleAligned_parts (profile rule ruleIn)).1
+          rw [ruleReduct?_of_readsByCapture reads, Option.some.injEq] at reduced
           subst reduced
           obtain ⟨_, sorted, bindingsSorted, spliced, nested⟩ := instance_sorted valid choice profile evaluator
             presentation ruleIn (matchPattern_sound matched') passed inContext sort sourceObject
           obtain ⟨c, member, lowered⟩ := clauses.clause rule ruleIn
-          obtain ⟨θ, input, output, goals⟩ := DemandRules.triple_complete clauses.collections clauses.build
+          obtain ⟨θ, input, output, goals⟩ := DemandRules.readTriple_complete clauses.collections clauses.build
             clauses.forAlls dataRows (clauses.shape rule ruleIn)
+            (StepPremises.restsAtCapture_of_captureReadable (clauses.byCapture rule ruleIn))
             (openRows_of_typed envRows builtinRows fun premise inside =>
               (sorted.premisesTyped premise inside).imp fun _ typed => typed.1)
             (clauses.quantified rule ruleIn) lowered
@@ -778,10 +790,12 @@ theorem derives_of_fromObject (valid : language.validate = []) (choice : Collect
             data (fun step inside u v valid' =>
               ⟨step, by have := StepPremises.nested_lt (index := index) (initial := initial) inside; omega,
                 nested step inside, valid'⟩)
-            (matchPattern_sound matched) passed (bagSettled_of_sorted sorted.typed.right
+            readMatched passed (bagSettled_of_sorted sorted.typed.right
             (fun _ _ _ lookup => (ruleUseContext_eq_some lookup).2) bindingsSorted spliced)
+            (Mettapedia.OSLF.MeTTaIL.ReferenceStep.applyBindingsMoved?_of_keepsCaptures
+              (Mettapedia.OSLF.MeTTaIL.ReferenceStep.keepsCaptures_of_readsByCapture reads) final)
           have clause := DemandTransformation.derives_of_clause member θ goals
-          rw [DemandRules.tripleClause_relation lowered, input, output] at clause
+          rw [DemandRules.readTriple_relation lowered, input, output] at clause
           exact clause
 
 /-- **On object terms of a sort the compiled program derives exactly the reference steps, to object terms of the

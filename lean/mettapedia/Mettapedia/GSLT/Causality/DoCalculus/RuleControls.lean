@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.DoCalculus.BowArc
-import Mettapedia.GSLT.Causality.DoCalculus.DoRules
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.BowArc
+public import Mettapedia.GSLT.Causality.DoCalculus.DoRules
 
 /-!
 # Numeric controls for the three do-calculus rules
@@ -20,6 +22,8 @@ outside `X ∪ Z`.  The disagreeing case of rule 2 is the bow, model 2, where
 - J. Pearl, *Causality: Models, Reasoning, and Inference* (2nd ed.), Cambridge
   University Press (2009), §3.4 (Thm. 3.4.1).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

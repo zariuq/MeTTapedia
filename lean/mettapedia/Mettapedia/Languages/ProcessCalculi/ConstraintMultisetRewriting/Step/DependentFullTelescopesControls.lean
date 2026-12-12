@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullTelescopes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullTelescopes
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullControls
 
 /-!
 # The telescope diamond with three helpers: controls
@@ -19,6 +21,9 @@ dependency of `p` on `x`.
 `p` in both, which is the second newest variable after `f` then `g` and the newest after `g` then
 `f`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

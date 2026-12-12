@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Syntax.NamedElaboration
-import Mettapedia.TypeTheory.TH0InterchangeAlgorithmBoundary
+module
+
+public import Mettapedia.Logic.HOL.Syntax.NamedElaboration
+public import Mettapedia.TypeTheory.TH0InterchangeAlgorithmBoundary
 
 /-!
 # Named higher-order elaboration into the TH0 interchange boundary
@@ -17,6 +19,9 @@ compilation is then replayed by the independent TH0 decoder, and alpha-related
 named formulas compile to the same packet while capture-shaped renamings do
 not.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

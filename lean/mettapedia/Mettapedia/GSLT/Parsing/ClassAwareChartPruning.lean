@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.Parsing.ClassAwareGroundedChart
-import Mettapedia.GSLT.Parsing.ClassAwareChartIndex
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareGroundedChart
+public import Mettapedia.GSLT.Parsing.ClassAwareChartIndex
 
 /-! Hash-indexed root reachability with exact agreement to the existing Horn
 closure. Saturation and root pruning remain distinct operations. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

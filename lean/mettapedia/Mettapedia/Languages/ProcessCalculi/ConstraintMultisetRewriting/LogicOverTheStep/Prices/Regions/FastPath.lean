@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Prices.Regions.Buckets
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Prices.Regions.Buckets
 
 /-!
 # The fast path: a finite table answered at a cost fixed in advance
@@ -27,6 +29,9 @@ program costs more than its input (`input_lt_cost`). So `C` is at least quadrati
 instance for this construction, and linear for any construction; it is a bound on this measure, which
 takes the maximum over composition and is not a count of steps (`cost_comp_le`, `not_additive`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -94,9 +99,9 @@ theorem eval_fastPath_table {T : Finset ℕ} {A : ℕ → ℕ} {test answer e : 
   funext n
   rw [fastPath, eval_comp_some (eval_pair_id (htest n))]
   by_cases member : n ∈ T
-  · rw [if_pos member, Code.eval_prec_zero, hanswer n, if_pos member]
+  · rw [ite_eq_left member, Code.eval_prec_zero, hanswer n, ite_eq_left member]
     exact (Part.eq_some_iff.mpr (agrees n member)).symm
-  · rw [if_neg member]
+  · rw [ite_eq_right member]
     have step := Code.eval_prec_succ answer (Code.comp e Code.left) n 0
     rw [Code.eval_prec_zero, hanswer n] at step
     rw [show Nat.succ 0 = 1 from rfl] at step
@@ -139,7 +144,7 @@ theorem table_program_exists (T : Finset ℕ) (A : ℕ → ℕ) :
   have value : Code.eval e q = Part.some (if q ∈ T then A q else 0) := by
     rw [he]
     exact PFun.coe_val _ q
-  rw [value, if_pos member]
+  rw [value, ite_eq_left member]
   exact Part.mem_some _
 
 /-- **The fast-path theorem**: for every finite table with answers there is a bound, fixed before the
@@ -205,10 +210,10 @@ theorem fast_path_checker (T : Finset ℕ) :
     intro q member
     by_cases one : 1 ∈ Code.eval e q
     · have inS : q ∈ S := Finset.mem_filter.mpr ⟨member, one⟩
-      simp only [answers, if_pos inS]
+      simp only [answers, ite_eq_left inS]
       exact one
     · have notInS : q ∉ S := fun inS => one (Finset.mem_filter.mp inS).2
-      simp only [answers, if_neg notInS]
+      simp only [answers, ite_eq_right notInS]
       exact (checks q member).resolve_right one
   obtain ⟨e', same, cheap⟩ := Classical.choose_spec (fast_path T (answers S)) e agrees
   have small : bound S ≤ T.powerset.sup bound :=

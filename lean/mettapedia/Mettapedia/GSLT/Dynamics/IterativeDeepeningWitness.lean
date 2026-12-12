@@ -1,4 +1,6 @@
-import Mathlib.Data.Nat.Log
+module
+
+public import Mathlib.Data.Nat.Log
 
 /-!
 # Iterative deepening for a first-witness observation
@@ -38,6 +40,8 @@ The last section is the control that fixes the scope: a node whose value
 aggregates the answers of its children is not a search node, and bounding the
 search below it reports a value that is not an answer (`aggregate_bounded_unsound`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.IterativeDeepeningWitness
 

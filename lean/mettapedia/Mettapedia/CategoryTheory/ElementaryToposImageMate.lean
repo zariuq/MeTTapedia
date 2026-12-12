@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.ElementaryToposImageComprehensionAction
-import Mettapedia.CategoryTheory.FibrationTwoCellFaithfulness
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposImageComprehensionAction
+public import Mettapedia.CategoryTheory.FibrationTwoCellFaithfulness
 
 /-!
 # The actual image comparison in the fibration adjunction target
@@ -9,6 +11,8 @@ factorization. The resulting comparison retains its actual total natural
 isomorphism and both base components. Its inverse satisfies the same
 complete projection square; invertibility is earned from these data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

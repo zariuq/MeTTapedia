@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.AsSmallYoneda
-import Mettapedia.GSLT.Topos.YonedaPredicateExponential
-import Mettapedia.GSLT.Core.LambdaTheory
+module
+
+public import Mettapedia.CategoryTheory.AsSmallYoneda
+public import Mettapedia.GSLT.Topos.YonedaPredicateExponential
+public import Mettapedia.GSLT.Core.LambdaTheory
 
 /-!
 # The Yoneda predicate theory across independent universes
@@ -12,6 +14,8 @@ common-universe Yoneda predicate total category. Both projections retain
 their original base maps. This relates the common-universe closed construction
 to the original predicates rather than merely renaming a category.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

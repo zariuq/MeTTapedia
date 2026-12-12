@@ -1,5 +1,8 @@
-import Mettapedia.Machines.OrderedProtocol
-import Mettapedia.Machines.ResumableRegion
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Machines.OrderedProtocol
+public import Mettapedia.Machines.ResumableRegion
 
 /-!
 # HE preferred-success producer completion
@@ -17,6 +20,8 @@ stream prefixes or effectful consumers with batch execution nor certifies source
 exhaustion, source charging, native classifier correctness or provider no-replay.
 The physical processing bounds count this completion adapter's transitions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -38,7 +43,8 @@ structure Bank (Value : Type) where
   streamedRev : List Value
   fallbackRev : List Value
   hasSuccess : Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.HEProducerCompletion.Bank
 
 def empty : Bank Value := ⟨[], [], false⟩
 
@@ -168,7 +174,8 @@ structure State (Value : Type) where
   remaining : List Value
   bank : Bank Value
   completed : Option (List Value)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.HEProducerCompletion.State
 
 def initial (rows : List Value) : State Value := ⟨rows, empty, none⟩
 
@@ -300,7 +307,8 @@ namespace Controls
 inductive Sample where
   | good (value : Nat)
   | fault (payload : Nat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.HEProducerCompletion.Controls.Sample
 
 def isError : Sample → Bool
   | .good _ => false

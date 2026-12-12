@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeConditionalGuardCertificate
-import Mettapedia.Languages.Maude.ConditionalMaxInterpretation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeConditionalGuardCertificate
+public import Mettapedia.Languages.Maude.ConditionalMaxInterpretation
 
 /-! Two-sided source meaning for the finite guard snapshot. The bounded
 provider realizes exactly the source's true numeral comparisons inside
 the input envelope; lack of a row outside that envelope is not falsity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

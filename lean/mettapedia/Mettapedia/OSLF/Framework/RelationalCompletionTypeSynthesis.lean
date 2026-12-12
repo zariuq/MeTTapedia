@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.RelationalAnswerTypeSynthesis
+module
+
+public import Mettapedia.OSLF.Framework.RelationalAnswerTypeSynthesis
 
 /-!
 # Native types observing complete answer lists
@@ -13,6 +15,8 @@ of faults/divergence outside the supplied completion relation. Its universal
 future condition is negated diamond of a bad completion, not OSLF's
 predecessor-universal right adjoint.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

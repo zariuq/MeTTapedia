@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.ExportReplay
+module
+
+public import Mettapedia.Languages.HOLLight.ExportReplay
 
 /-!
 # Compositional source checks and context-qualified canonical images
@@ -8,6 +10,9 @@ retain equality to the existing binder conversion. A memo key never grants
 authority: the stored source and typed binder list must agree before reuse.
 The HOL inference and declaration checkers are unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

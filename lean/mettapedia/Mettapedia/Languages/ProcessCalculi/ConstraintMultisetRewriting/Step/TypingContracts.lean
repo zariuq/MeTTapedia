@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RegionQueryAdapters
-import Mettapedia.Logic.ConstraintTypes.CallTyping
-import Mettapedia.Logic.ConstraintTypes.OpenTyping
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RegionQueryAdapters
+public import Mettapedia.Logic.ConstraintTypes.CallTyping
+public import Mettapedia.Logic.ConstraintTypes.OpenTyping
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
 
 /-!
 # Typing as firings, rung one: membership contracts in the one-frame step
@@ -55,6 +57,8 @@ metavariables, so a call never binds them.
   at every solution, including those giving the parameter another type
   (`TypingContractsControls.guard_refuses_shared_parameter`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

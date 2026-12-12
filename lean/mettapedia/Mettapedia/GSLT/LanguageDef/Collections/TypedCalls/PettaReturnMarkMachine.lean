@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkStep
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaMarkedRuns
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkStep
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaMarkedRuns
 
 /-!
 # Actual finite runs preserve computed selected-return lineage
@@ -9,6 +11,9 @@ no expression evaluator or alternate choice of execution services. Every
 retained outcome has the uniquely computed annotations, including exhaustion
 and requests. The machine's publications, order and multiplicity are unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

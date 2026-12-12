@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.LambdaAuthoredFullRuleProfile
-import Mettapedia.GSLT.LanguageDef.TypedRootPremiseAssignment
+module
+
+public import Mettapedia.OSLF.Syntax.LambdaAuthoredFullRuleProfile
+public import Mettapedia.GSLT.LanguageDef.TypedRootPremiseAssignment
 
 /-!
 # Authored application congruence and intrinsic lambda terms
@@ -8,6 +10,9 @@ The two application congruence declarations are checked against the actual
 scoped matcher and ordered premise interpreter. Their premise outputs retain
 the caller's ambient context, and distinct oracle occurrences remain distinct.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -25,7 +30,7 @@ open Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.GSLT.Examples.ScopedLamCongExecution (betaRule lamCongRule)
 
-private def rootValue {Γ : Ctx sig} (t : Term sig Γ .term) : ContextualValue :=
+def rootValue {Γ : Ctx sig} (t : Term sig Γ .term) : ContextualValue :=
   { dependencies := [], ambient := Γ.length, body := encodeTerm t }
 
 private theorem recover_root {Γ : Ctx sig} (t : Term sig Γ .term) :
@@ -41,15 +46,15 @@ private theorem instantiate_root {Γ : Ctx sig} (t : Term sig Γ .term) :
   exact recoverValue?_forward [] Γ.length 0 [] (encodeTerm t) _
     (recover_root t)
 
-private def captured {Γ : Ctx sig}
+def captured {Γ : Ctx sig}
     (function argument : Term sig Γ .term) : Assignment :=
   [("A", rootValue argument), ("F", rootValue function)]
 
-private def completedL {Γ : Ctx sig}
+def completedL {Γ : Ctx sig}
     (function argument target : Term sig Γ .term) : Assignment :=
   ("G", rootValue target) :: captured function argument
 
-private def completedR {Γ : Ctx sig}
+def completedR {Γ : Ctx sig}
     (function argument target : Term sig Γ .term) : Assignment :=
   ("B", rootValue target) :: captured function argument
 

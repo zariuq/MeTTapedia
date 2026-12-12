@@ -1,7 +1,9 @@
-import Mettapedia.Languages.PartrecMachine.LanguageDef
-import Mettapedia.OSLF.MeTTaIL.PlainRuleValidation
-import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
-import Mettapedia.GSLT.LanguageDef.ClosedTermChecker
+module
+
+public import Mettapedia.Languages.PartrecMachine.LanguageDef
+public import Mettapedia.OSLF.MeTTaIL.PlainRuleValidation
+public import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
+public import Mettapedia.GSLT.LanguageDef.ClosedTermChecker
 
 /-!
 # The partial-recursive machine as a static equivalence
@@ -35,6 +37,9 @@ the flow gate, and is an iGSLT whose interaction rule fires.  That its
 static equivalence encodes halting is the subject of the modules that import
 this one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

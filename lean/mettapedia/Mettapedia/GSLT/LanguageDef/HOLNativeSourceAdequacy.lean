@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.HOLNativeGSLTSlice
+module
+
+public import Mettapedia.GSLT.LanguageDef.HOLNativeGSLTSlice
 
 /-!
 # Independent source semantics for the native HOL anchor slices
@@ -14,6 +16,9 @@ The term fragment contains Boolean variables, equality, and implication.
 Alpha-equivalence is structural equality in this fragment; binder-bearing
 terms and the remaining primitive rules are outside the statement proved here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -86,20 +91,20 @@ end HOL4Source
 
 /-! ## Encoding into the admitted GSLT vocabulary -/
 
-private def app (head : String) (arguments : List Pattern := []) : Pattern :=
+def app (head : String) (arguments : List Pattern := []) : Pattern :=
   .apply head arguments
 
-private def tyNil : Pattern := app "TyNil"
-private def tyCons (head tail : Pattern) : Pattern := app "TyCons" [head, tail]
-private def tyList (values : List Pattern) : Pattern := values.foldr tyCons tyNil
-private def tyApp (name : Pattern) (arguments : List Pattern := []) : Pattern :=
+def tyNil : Pattern := app "TyNil"
+def tyCons (head tail : Pattern) : Pattern := app "TyCons" [head, tail]
+def tyList (values : List Pattern) : Pattern := values.foldr tyCons tyNil
+def tyApp (name : Pattern) (arguments : List Pattern := []) : Pattern :=
   app "TyApp" [name, tyList arguments]
 
-private def boolType : Pattern := app "$hol.type.bool"
-private def functionType (domain codomain : Pattern) : Pattern :=
+def boolType : Pattern := app "$hol.type.bool"
+def functionType (domain codomain : Pattern) : Pattern :=
   tyApp (app "$hol.name.102.117.110") [domain, codomain]
 
-private def encodeVariable : BoolVariable → Pattern
+def encodeVariable : BoolVariable → Pattern
   | .p => app "$hol.name.112"
 
 /-- Total encoding of the independent source term fragment. -/
@@ -116,7 +121,7 @@ def encodeTerm : BoolTerm → Pattern
       app "TmApp"
         [app "TmApp" [implication, encodeTerm antecedent], encodeTerm consequent]
 
-private def encodeHypotheses : List BoolTerm → Pattern
+def encodeHypotheses : List BoolTerm → Pattern
   | [] => app "HypsNil"
   | hypothesis :: hypotheses =>
       app "HypsCons" [encodeTerm hypothesis, encodeHypotheses hypotheses]

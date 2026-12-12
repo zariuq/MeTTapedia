@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.IndexedOperational
+module
+
+public import Mettapedia.GSLT.Core.IndexedOperational
 
 /-!
 # Constructed colimits of forward operational theories
@@ -20,6 +22,8 @@ compiler's realization of a growing presentation are separate obligations.
 No coverage, finite branching, termination or stage-relative absence is
 inferred from a forward diagram.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Computability.ReflectiveCode
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefDSL
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureCanonicalSection
-import Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+module
+
+public import Mettapedia.Computability.ReflectiveCode
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefDSL
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureCanonicalSection
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
 
 /-!
 # The rho quote/drop boundary is relational and substitution-scoped
@@ -27,6 +29,9 @@ Consequently rho reflection is not silently treated as a total modal splice.
 Connecting it to contextual code requires a selected operational or quotient
 adequacy theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

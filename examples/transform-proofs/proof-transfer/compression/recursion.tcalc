@@ -1,0 +1,13 @@
+; Recursion is on a declared natural measure. Recursive calls carry their strict decrease proof.
+(transparent inverseImage (forall ((A Type) (B0 Type)) (-> (-> B0 B0 Prop) (-> A B0) A A Prop))
+ (fn ((A Type) (B0 Type) (R (-> B0 B0 Prop)) (m (-> A B0)) (x A) (y A)) (R (m x) (m y))) inverseImage)
+(transparent recStep (forall ((A Type) (M (-> A Type)) (m (-> A N))) Type)
+ (fn ((A Type) (M (-> A Type)) (m (-> A N))) (forall ((x A)) (-> (forall ((y A)) (-> (lessN (m y) (m x)) (M y))) (M x)))) recStep)
+(symbol fixMeasure (forall ((A Type) (M (-> A Type)) (m (-> A N)) (f (recStep A M m)) (x A)) (M x)) fixMeasure)
+(symbol unfoldMeasure (forall ((A Type) (M (-> A Type)) (m (-> A N)) (f (recStep A M m)) (x A))
+ (eq (M x) (fixMeasure A M m f x) (f x (fn ((y A) (p (lessN (m y) (m x)))) (fixMeasure A M m f y))))) unfoldMeasure)
+(symbol decideLe (forall ((a N) (b N)) (doubleChoice (leNat a b) (notP (leNat a b)))) le_dec)
+(symbol dependentIf (forall ((A Type) (P Prop)) (-> (doubleChoice P (notP P)) (-> P A) (-> (notP P) A) A)) dependentIf)
+(symbol leftIfEq (forall ((A Type) (P Prop) (d (doubleChoice P (notP P))) (t (-> P A)) (e (-> (notP P) A)) (h (eq Prop P truth)))
+ (eq A (dependentIf A P d t e) (t (useTruth P h)))) leftIfEq)
+(symbol leReflTrue (forall ((x N)) (eq Prop (leNat x x) truth)) leReflTrue)

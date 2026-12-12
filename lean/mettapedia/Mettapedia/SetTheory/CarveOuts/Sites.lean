@@ -1,8 +1,10 @@
-import Mettapedia.SetTheory.CarveOuts.Sites.Bridge
-import Mettapedia.SetTheory.CarveOuts.Sites.GSets
-import Mettapedia.SetTheory.CarveOuts.Sites.ProductSite
-import Mettapedia.SetTheory.CarveOuts.Sites.SiteProjections
-import Mettapedia.SetTheory.CarveOuts.Sites.SmallMaps
+module
+
+public import Mettapedia.SetTheory.CarveOuts.Sites.Bridge
+public import Mettapedia.SetTheory.CarveOuts.Sites.GSets
+public import Mettapedia.SetTheory.CarveOuts.Sites.ProductSite
+public import Mettapedia.SetTheory.CarveOuts.Sites.SiteProjections
+public import Mettapedia.SetTheory.CarveOuts.Sites.SmallMaps
 
 /-!
 # A site-based top: contexts and regions of perspectives

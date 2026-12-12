@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonical
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationCaptureDomain
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMeasures
-import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonical
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationCaptureDomain
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMeasures
+public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
 
 /-!
 # Finite equation bounds under arbitrary binding-aware contexts
@@ -11,6 +13,9 @@ the whole source's node bound. Contexts contribute their existing symbols;
 instantiated equation targets contribute only the source/schema/provider
 alphabet. No finite depth or selected three-phase carrier is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.OSLF.MeTTaIL.GeneralEquationContexts

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResidualRunExchange
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunContinuation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResidualRunExchange
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunContinuation
 
 /-!
 # Interchange of two complete native runs
@@ -10,6 +12,8 @@ their trace interchange and the separate event-count preservation laws.
 The two inputs start at a common native state; contextual realization of
 source-local component runs remains a separate interface obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

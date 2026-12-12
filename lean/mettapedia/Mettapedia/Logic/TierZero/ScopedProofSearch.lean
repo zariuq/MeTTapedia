@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.ScopedFrames
+module
+
+public import Mettapedia.Logic.TierZero.ScopedFrames
 
 /-! # Backward search on a scoped frame machine
 
@@ -6,6 +8,8 @@ A provider may propose witnesses in any order, including ones from cyclic
 search neighborhoods. Only the original frame step authorizes a transition.
 The budget counts commands on a path, including returns. Failure to find a
 script at one budget makes no claim about greater budgets. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Scoped.Frames.Search

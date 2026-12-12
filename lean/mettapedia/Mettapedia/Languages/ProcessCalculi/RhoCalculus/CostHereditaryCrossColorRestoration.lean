@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCollapsingRestoration
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCollapsingRestoration
 
 /-!
 # The cross-colour collapsing residual of the rho static-pair provider
@@ -9,6 +11,9 @@ module records the structural facts that decide how that residual may be
 closed, and in particular why the flat whole-frame route is the only one its
 call sites can offer.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelSubstitution
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelCommutation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractPredicateCommutation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelSubstitution
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelCommutation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractPredicateCommutation
 
 /-!
 # Interpretation commutes with authored substitution
@@ -10,6 +12,9 @@ successful source evaluation commutes with one actual map whose
 supplied raw components retain the ordered variable readouts and assumption guards. Binder maps, dependent pair witnesses and
 full sum motives use their earned contextual substitution equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

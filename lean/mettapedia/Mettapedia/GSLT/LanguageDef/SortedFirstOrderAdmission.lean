@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.SortedFirstOrderCertificates
+module
+
+public import Mettapedia.GSLT.LanguageDef.SortedFirstOrderCertificates
 
 /-!
 # Executable admission of typed first-order rule declarations
@@ -8,6 +10,9 @@ reuse the existing source typing evaluator. Schema scope is checked before
 numbering formals, so a missing name cannot turn into an unchecked default
 variable. This admission boundary is independent of MM0 or any other backend.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.InferenceLanguageWireFormat
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceLanguageWireFormat
 
 /-!
 # Adequacy of the closed-payload inference runtime
@@ -13,6 +15,9 @@ Consequently, a proof whose complete argument payload is closed under the
 catalog vocabulary is accepted by runtime replay exactly when it is accepted
 by the validated generic definition.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.InferenceLanguageWire
 
@@ -197,14 +202,14 @@ theorem checkRaw_iff_generic_of_payloadsValid
     exact RuntimeInferenceLanguage.checkRaw_complete definition goal proof
       genericAccepted payloadValid
 
-private def payloadCanaryPresentation : RuntimeInferenceLanguage :=
+def payloadCanaryPresentation : RuntimeInferenceLanguage :=
   { constructors :=
       [{ head := "Declared", arity := 0 }, { head := "Unary", arity := 1 }]
     judgments := []
     rules := []
     conversion := none }
 
-private def payloadCanaryProof (constructor : String) : RawProof :=
+def payloadCanaryProof (constructor : String) : RawProof :=
   .node ⟨⟨"canary"⟩, [.apply constructor []]⟩ []
 
 /-- A declared nullary atom is retained by the closed-payload profile. -/
@@ -240,7 +245,7 @@ theorem declared_wrong_arity_payload_is_invalid :
     RuntimeInferenceLanguage.fixedConstructorsValid,
     RuntimeInferenceLanguage.constructorApplicationValid]
 
-private def payloadCanaryStructuralProof : RawProof :=
+def payloadCanaryStructuralProof : RawProof :=
   .node ⟨⟨"canary"⟩,
     [.apply "Undeclared" [.apply "OpaqueAtom" []]]⟩ []
 

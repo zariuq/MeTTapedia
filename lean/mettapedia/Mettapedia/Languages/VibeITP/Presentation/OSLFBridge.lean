@@ -1,5 +1,7 @@
-import Mettapedia.Languages.VibeITP.Presentation.CompleteCorrespondence
-import Mettapedia.GSLT.LanguageDef.CalculusOSLFSemantics
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteCorrespondence
+public import Mettapedia.GSLT.LanguageDef.CalculusOSLFSemantics
 
 /-!
 # Vibe derivations as OSLF proof-search behavior
@@ -11,6 +13,9 @@ from the existing complete kernel correspondence; the proof-search and
 native-type constructions are shared. These results do not assert native C
 correspondence or include machine-code execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

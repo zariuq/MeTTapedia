@@ -1,0 +1,23 @@
+Module SortedConditionals {
+  Theory Conditional() {
+    Types { Term; Bool; }
+    Terms {
+      "Yes" . |- "true" : Bool;
+      "No" . |- "false" : Bool;
+      "Neg" . test:Bool |- "not" test : Bool;
+      "Red" . |- "red" : Term;
+      "Blue" . |- "blue" : Term;
+      "If" . test:Bool, yes:Term, no:Term |- "if" test "then" yes "else" no : Term;
+      "Guard" . test:Bool, body:Term |- "guard" test body : Term;
+    }
+    Equations {}
+    Rewrites {
+      NegYes : "Neg"("Yes") ~> "No";
+      NegNo : "Neg"("No") ~> "Yes";
+      SelectYes : "If"("Yes", a, b) ~> a;
+      SelectNo : "If"("No", a, b) ~> b;
+      GuardYes : "Guard"("Yes", a) ~> a;
+    }
+  }
+  theory Conditional()
+}

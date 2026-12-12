@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDomains
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDomains
 
 /-! # Conditions on the parts of atoms
 Absence of redexes is relative to the strategy. A predicate, a cardinality
 and an exact collection of addresses observe different things. Existing
 unknowns are interpreted at solutions; querying cannot create addresses
 inside an as-yet unknown value. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph
 namespace RulePositions
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

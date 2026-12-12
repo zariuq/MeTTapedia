@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+module
+
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
 
 /-!
 # Transporting rewrite certificates across signature extensions
@@ -10,6 +12,9 @@ states that boundary directly on structural certificates.  It avoids
 re-running the generic validator over an already admitted rewrite and a large
 generated signature.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

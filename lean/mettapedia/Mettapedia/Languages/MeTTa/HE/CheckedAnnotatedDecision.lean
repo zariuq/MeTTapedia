@@ -1,5 +1,7 @@
-import Mathlib.Data.Finset.Card
-import Mettapedia.Languages.MeTTa.HE.CheckedAnnotatedUnification
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mettapedia.Languages.MeTTa.HE.CheckedAnnotatedUnification
 
 /-!
 # Decisive conflicts in bounded annotated unification
@@ -9,6 +11,9 @@ choice. Exhausted allowance is not a conflict. A conflict rules out every
 source unifier, including ones that would reach a different environment in
 a preceding list position.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -20,12 +25,12 @@ open Spec.Eval.Entry.Value (Environment AppliedUnifyRel UnifyRel UnifyListRel)
 open Spec.Type.Presentation.TypeSubst (typeVars)
 open CheckedAnnotatedUnification (reduceInto reduced reduced_sound variableName environment_unique)
 
-private inductive Head where
+inductive Head where
   | solved (output : Environment)
   | children (left right : List Value)
   | clash
 
-private def head (policy : RebuildPolicy) (before : Environment) (left right : Value) : Head :=
+def head (policy : RebuildPolicy) (before : Environment) (left right : Value) : Head :=
   reduceInto policy Head.solved Head.clash (fun _ => Head.children) before left right
 
 private def immediate : Head → Option Environment
@@ -40,7 +45,7 @@ private theorem project_immediate (policy : RebuildPolicy) (before : Environment
       simp only [head, reduced, reduceInto, equal, ite_false, ltag, rtag] <;>
       split <;> rfl
 
-private theorem head_solved {policy : RebuildPolicy} {before after : Environment} {left right : Value}
+theorem head_solved {policy : RebuildPolicy} {before after : Environment} {left right : Value}
     (found : head policy before left right = .solved after) :
     AppliedUnifyRel policy before left right after := by
   apply reduced_sound policy (fun _ _ _ => none) (by intro _ _ _ _ no; cases no)
@@ -65,7 +70,7 @@ private theorem right_binding (policy : RebuildPolicy) (before : Environment) (l
   have present : variableName (.var name) = some name := rfl
   simp only [head, reduceInto, differs, ite_false, absent, present, fresh]
 
-private theorem head_clash {policy : RebuildPolicy} {before after : Environment} {left right : Value}
+theorem head_clash {policy : RebuildPolicy} {before after : Environment} {left right : Value}
     (clash : head policy before left right = .clash) :
     ¬AppliedUnifyRel policy before left right after := by
   intro actual
@@ -81,7 +86,7 @@ private theorem head_clash {policy : RebuildPolicy} {before after : Environment}
     simp only [head, reduceInto, variableName] at clash
     split at clash <;> cases clash
 
-private theorem children_sound {policy : RebuildPolicy} {before after : Environment}
+theorem children_sound {policy : RebuildPolicy} {before after : Environment}
     {left right : Value} {ls rs : List Value} (chosen : head policy before left right = .children ls rs)
     (down : UnifyListRel policy before ls rs after) : AppliedUnifyRel policy before left right after := by
   unfold head reduceInto at chosen
@@ -95,7 +100,7 @@ private theorem children_sound {policy : RebuildPolicy} {before after : Environm
         exact .expression down
       · cases chosen
 
-private theorem children_complete {policy : RebuildPolicy} {before after : Environment}
+theorem children_complete {policy : RebuildPolicy} {before after : Environment}
     {left right : Value} {ls rs : List Value} (chosen : head policy before left right = .children ls rs)
     (source : AppliedUnifyRel policy before left right after) : UnifyListRel policy before ls rs after := by
   cases source with
@@ -118,7 +123,7 @@ inductive Decision (relation : Environment → Prop) where
   | conflict (impossible : ∀ output, ¬relation output)
   | solved (output : Environment) (valid : relation output)
 
-private def appliedAt (policy : RebuildPolicy) (before : Environment) (left right : Value)
+def appliedAt (policy : RebuildPolicy) (before : Environment) (left right : Value)
     (walk : ∀ ls rs, Decision (UnifyListRel policy before ls rs)) :
     (selected : Head) → head policy before left right = selected → Decision (AppliedUnifyRel policy before left right)
   | .solved output, seen => .solved output (head_solved seen)
@@ -129,7 +134,7 @@ private def appliedAt (policy : RebuildPolicy) (before : Environment) (left righ
     | .conflict cannot => .conflict (fun output source => cannot output (children_complete seen source))
     | .solved output down => .solved output (children_sound seen down)
 
-private def applied (policy : RebuildPolicy) (before : Environment) (left right : Value)
+def applied (policy : RebuildPolicy) (before : Environment) (left right : Value)
     (walk : ∀ ls rs, Decision (UnifyListRel policy before ls rs)) :
     Decision (AppliedUnifyRel policy before left right) :=
   appliedAt policy before left right walk (head policy before left right) rfl

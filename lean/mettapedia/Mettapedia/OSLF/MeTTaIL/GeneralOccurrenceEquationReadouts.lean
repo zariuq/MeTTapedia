@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceEquationArchives
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceStepReadouts
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceEquationArchives
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceStepReadouts
 
 /-!
 # Publication of every consumed equation receipt
@@ -8,6 +10,9 @@ Active cursor prefixes and drained archives are checked against the actual
 global edge ledger. The invariant follows each outer microstep, including
 inner pauses and finite-universe scans.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

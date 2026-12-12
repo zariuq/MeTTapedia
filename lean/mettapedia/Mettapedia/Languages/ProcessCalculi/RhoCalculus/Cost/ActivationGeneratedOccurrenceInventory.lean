@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedOccurrencePath
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationLiteralInventory
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationPathConservation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimePathRefinement
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedOccurrencePath
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationLiteralInventory
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationPathConservation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimePathRefinement
 
 /-!
 # Physical inventory of actual generated occurrence firings
@@ -10,6 +12,9 @@ Every participant and selected purse occurrence is accounted for directly.
 The emitted code is purse-free and the original ordered tail remains one
 located purse. These statements do not require canonical source syntax.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

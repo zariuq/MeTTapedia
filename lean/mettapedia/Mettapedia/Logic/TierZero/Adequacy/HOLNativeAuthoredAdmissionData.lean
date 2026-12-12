@@ -1,7 +1,15 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormationAbstraction
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphIngress
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormationAbstraction
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphIngress
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservationCache
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphNamedCheck
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphScopeCheck
 
 /-! # Construction evidence for the frozen syntax banks of an authored HOL image -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeAuthoredAdmission
 open Mettapedia.Languages.OpenTheory HOLNativeTermGraph HOLNativeCompleteness HOLNativeDemandFormation
 
@@ -35,8 +43,7 @@ theorem NameLog.later (n : NameLog g rows) (e : Extends g h) : NameLog h rows :=
   | empty => exact .empty
   | append _ fresh recon ih => exact .append ih fresh (fun target et good => recon target (e.trans et) good)
 
-open private NamePrefix NamePrefix.start NamePrefix.step NamePrefix.rows validateNames frozen
-  from Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphNamedCheck
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraph (NamePrefix validateNames frozen)
 
 private theorem names_append {g : Graph} (a : List NamedNode) (b : List NamedNode) (p : NamePrefix g) :
     validateNames g p (a++b) = (validateNames g p a).bind (fun s => validateNames g s b) := by
@@ -119,7 +126,7 @@ theorem Formation.putName (old : Formation g) (key : NamedKey) (id : Id)
   · exact old.named
   · exact .append old.named (by assumption) stable
 
-open private ScopePrefix.root scopeRows from Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphScopeCheck
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraph (ScopePrefix.root scopeRows)
 
 theorem Formation.admitted (old : Formation g) (health : Healthy g) : (admitSyntax g).isSome = true := by
   obtain ⟨s,ok⟩ := Option.isSome_iff_exists.mp old.checked

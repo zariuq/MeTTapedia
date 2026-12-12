@@ -1,13 +1,17 @@
-import Mathlib.Data.Multiset.Basic
-import Mathlib.Tactic
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.Dynamics.MemoizationObserver
-import Mettapedia.GSLT.Dynamics.RegionHoleRealizationTransformation
-import Mettapedia.GSLT.Dynamics.StableOccurrenceIdentityIndex
-import Mettapedia.GSLT.LanguageDef.DelayedSourceBindingCompilation
-import Mettapedia.GSLT.LanguageDef.OwnershipClosedMaterialization
-import Mettapedia.GSLT.LanguageDef.SupportRestrictedSourceViewCompilation
-import Mettapedia.Languages.MeTTa.SearchStateStack
+module
+
+public import Mathlib.Data.Multiset.Basic
+public import Mathlib.Tactic
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.Dynamics.MemoizationObserver
+public import Mettapedia.GSLT.Dynamics.RegionHoleRealizationTransformation
+public import Mettapedia.GSLT.Dynamics.StableOccurrenceIdentityIndex
+public import Mettapedia.GSLT.LanguageDef.DelayedSourceBindingCompilation
+public import Mettapedia.GSLT.LanguageDef.OwnershipClosedMaterialization
+public import Mettapedia.GSLT.LanguageDef.SupportRestrictedSourceViewCompilation
+public import Mettapedia.Languages.MeTTa.SearchStateStack
+
+@[expose] public section
 
 /-!
 # Occurrence-qualified MeTTa term views
@@ -2267,3 +2271,5 @@ end Canaries
 #print axioms Canaries.swapping_holes_changes_observation
 
 end Mettapedia.Languages.MeTTa.TermViewCompilation
+
+end

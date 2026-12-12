@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflSystemChildOpenClose
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceForward
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.ReflectionClosure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflSystemChildOpenClose
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceForward
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.ReflectionClosure
 
 /-!
 # Reflection-depth derivations, location spines, and inner-close soundness (`P4` base)
@@ -27,6 +29,9 @@ the name frame `QN`:
   transitions `l` into `DoneCellsU`, and lifts the grandchild's `BagStep` / `CanonicalBagStep`
   to `l`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

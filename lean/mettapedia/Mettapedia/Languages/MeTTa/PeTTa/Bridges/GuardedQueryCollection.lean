@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedQueryPackets
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedQueryGrowth
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedQueryPackets
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedQueryGrowth
 
 /-!
 # Actual copied return of completed guarded-query collectors
@@ -11,6 +13,9 @@ original caller; allocation refusal retains the entire reached cursor,
 including body writes. No successful copy result is invented from the packet
 count.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

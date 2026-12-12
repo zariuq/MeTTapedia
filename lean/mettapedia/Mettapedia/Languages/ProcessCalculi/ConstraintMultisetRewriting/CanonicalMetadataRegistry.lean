@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Executable canonical metadata creation and stable lookup
@@ -9,6 +11,8 @@ identity is calculated from the finite state, not supplied by an oracle.
 The representation is a verified reference implementation, with no claim
 about a particular native index or its asymptotic lookup cost.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -75,7 +79,7 @@ def empty : Registry K := ⟨[], by simp⟩
 def lookup (registry : Registry K) (key : K) : Option Nat := find key registry.keys
 
 omit [DecidableEq K] in
-private theorem appended_unique (registry : Registry K) (key : K) (fresh : key ∉ registry.keys) :
+theorem appended_unique (registry : Registry K) (key : K) (fresh : key ∉ registry.keys) :
     (registry.keys ++ [key]).Nodup := by
   apply List.nodup_append.mpr
   refine ⟨registry.unique, by simp, ?_⟩

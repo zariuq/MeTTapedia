@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.RegionRecipeComposition
-import Mettapedia.GSLT.Contracts.ObservationExecutors
+module
+
+public import Mettapedia.GSLT.Dynamics.RegionRecipeComposition
+public import Mettapedia.GSLT.Contracts.ObservationExecutors
 
 /-!
 # Recipes for completed data producers
@@ -9,6 +11,9 @@ Counting a data producer need not build its publication trace. Both
 use the same source, including the final store. A producer represented
 by computations does not have the data template's purity certificate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -150,14 +155,14 @@ open Mettapedia.GSLT.Contracts.ReadWindowCuts (Cut)
 open Mettapedia.Machines.ReadOnlyQuery (Program)
 open Mettapedia.Machines.VersionedValidation
 
-private def fields (changed : Bool) : History 1 Bool Nat :=
+def fields (changed : Bool) : History 1 Bool Nat :=
   fun cut key => if cut.val = 0 then (if key then 10 else 4)
     else if key = changed then 9 else if key then 10 else 4
 
-private def inputFor (key : Bool) : Program Bool Nat (Input Nat (List Nat)) :=
+def inputFor (key : Bool) : Program Bool Nat (Input Nat (List Nat)) :=
   .read key fun value => .pure (.data [value, value], [])
 
-private def saved (changed key : Bool) :=
+def saved (changed key : Bool) :=
   let history := fields changed
   prepare inputFor history id (countingVersion history id) key (0 : Cut 1)
 
@@ -215,7 +220,7 @@ theorem conflicting_updates_are_not_order_independent :
       setFour (setNine state) false ≠ setNine (setFour state) false := by
   exact ⟨write_overlap_declines_simultaneous_admission, by decide +kernel⟩
 
-private def effectful : Input Nat (List Nat) :=
+def effectful : Input Nat (List Nat) :=
   (.computed [⟨[4], id⟩, ⟨[4], fun store => store ++ [9]⟩], [])
 
 theorem computed_effects_are_not_data :

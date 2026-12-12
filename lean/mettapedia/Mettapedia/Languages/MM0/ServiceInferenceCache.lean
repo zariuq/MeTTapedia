@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Dynamics.CacheCoherenceContract
-import Mettapedia.Languages.MM0.Kernel.Typing
-import Mettapedia.Languages.MM0.Presentation.TypingProgram
-import Mettapedia.Languages.MM0.Presentation.InstantiationComputation
+module
+
+public import Mettapedia.GSLT.Dynamics.CacheCoherenceContract
+public import Mettapedia.Languages.MM0.Kernel.Typing
+public import Mettapedia.Languages.MM0.Presentation.TypingProgram
+public import Mettapedia.Languages.MM0.Presentation.InstantiationComputation
 
 /-!
 # The MM0 service's inference cache
@@ -44,6 +46,9 @@ tables and a fresh cache.
 A cache space holding two rows for one key is unreachable in this sequential
 model: a row is added only after a miss.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

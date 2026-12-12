@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionSquareRange
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionSquareRange
 
 /-! The standard collapse child is executed and captured, rather than
 supplied as a result array. Every saved pair restores its actual reached
 frame; only final Empty occurrences are removed. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

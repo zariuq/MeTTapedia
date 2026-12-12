@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardBESTCore
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardBESTCore
 
 /-! LLM primer:
 - `edgeTok G = Σ a : Fin k, Σ b : Fin k, Fin (G a b)` — one token per parallel edge copy.
@@ -22,6 +24,8 @@ import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardBESTCore
 - `edgePairCount_of_isEulerTrail` : transition `(a,b)` appears `G a b` times
 - `transCount_trailVertexSeq` : `transCount` of vertex sequence equals `G a b`
 -/
+
+@[expose] public section
 
 noncomputable section
 

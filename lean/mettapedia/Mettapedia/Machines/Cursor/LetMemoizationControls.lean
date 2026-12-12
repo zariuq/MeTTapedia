@@ -1,8 +1,12 @@
-import Mettapedia.Machines.Cursor.LetMemoization
-import Mettapedia.Machines.Cursor.LetPlacement
-import Mettapedia.Machines.Cursor.Fold
+module
+
+public import Mettapedia.Machines.Cursor.LetMemoization
+public import Mettapedia.Machines.Cursor.LetPlacement
+public import Mettapedia.Machines.Cursor.Fold
 
 /-! # Sharing a choice description keeps independent per-candidate choice -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

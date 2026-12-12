@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.Classifying
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.ContextLaws
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementPresentationTransport
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.Classifying
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.ContextLaws
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementPresentationTransport
 
 /-!
 # Original operational expressions in the full native classifying model
@@ -11,6 +13,9 @@ their independent meanings. Every open dependent expression and every ordered
 rule tree is transported by the generic presentation machinery, and its full
 classifying section agrees across the original and enriched presentations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

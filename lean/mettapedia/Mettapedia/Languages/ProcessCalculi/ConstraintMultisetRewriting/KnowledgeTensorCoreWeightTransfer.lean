@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreWeight
-import Mathlib.Algebra.BigOperators.Ring.List
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreWeight
+public import Mathlib.Algebra.BigOperators.Ring.List
 
 /-!
 # The graded where-clause on the step: sum over matches, product along a match
@@ -17,6 +19,9 @@ over candidate matches. Its iterates are sums over runs:
 Candidates are firings, and firings carry the identities they select: two matches of one pattern
 on two occurrences are two summands.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -73,14 +78,14 @@ theorem transfer_eq_sum_runs : ∀ (n : ℕ) (value : State → K) (s : State),
       rw [expand, transfer]
       refine Finset.sum_congr rfl fun f _ => ?_
       by_cases allowed : P.Admits f
-      · rw [dif_pos allowed, dif_pos allowed, List.map_map,
+      · rw [dite_eq_left allowed, dite_eq_left allowed, List.map_map,
           transfer_eq_sum_runs n value (P.result f allowed), ← List.sum_map_mul_left]
         congr 1
         refine List.map_congr_left fun run _ => ?_
         show weight s f * (run.account weight * value run.last) =
           weight s f * run.account weight * value run.last
         rw [mul_assoc]
-      · rw [dif_neg allowed, dif_neg allowed]
+      · rw [dite_eq_right allowed, dite_eq_right allowed]
         rfl
 
 /-- **The iterates compose.** -/

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.Stratification
+module
+
+public import Mettapedia.Logic.LP.Stratification
 
 /-!
 # Normal-Program BDD Compilation (Extensional)
@@ -10,6 +12,8 @@ Uses the OR-fold-over-Fintype technique with indicator BDDs.
 
 0 sorry.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.BDDCore
 

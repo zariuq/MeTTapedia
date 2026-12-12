@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.ClosedFunctorComparisonCalibration
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationReadout
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationObjects
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationNormalizationReadout
+module
+
+public import Mettapedia.CategoryTheory.ClosedFunctorComparisonCalibration
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationReadout
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationObjects
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationNormalizationReadout
 
 /-!
 # Complete native arrow squares from independent constructor readings
@@ -12,6 +14,8 @@ and function comparisons are the canonical ones. The supplied readings are
 of individual arrows; substitution and function-argument preservation are
 earned from the functor square and its universal comparisons.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

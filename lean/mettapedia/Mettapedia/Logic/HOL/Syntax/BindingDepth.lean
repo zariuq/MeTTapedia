@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Syntax.Subst
+module
+
+public import Mettapedia.Logic.HOL.Syntax.Subst
 
 /-!
 # Object-binder depth of intrinsic HOL terms
@@ -9,6 +11,8 @@ constants, variables and type annotations introduce no object binders.
 Substitution is bounded by the source depth plus the maximum image depth;
 renaming and lifting preserve that image bound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

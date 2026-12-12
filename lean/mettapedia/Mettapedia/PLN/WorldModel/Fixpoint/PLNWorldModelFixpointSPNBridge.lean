@@ -1,6 +1,8 @@
-import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
-import Mettapedia.PLN.InferenceControl.ProtocolDynamics.PLNTrailFreeDampedConvergence
-import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointPolicy
+module
+
+public import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
+public import Mettapedia.PLN.InferenceControl.ProtocolDynamics.PLNTrailFreeDampedConvergence
+public import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointPolicy
 
 /-!
 # WM Fixpoint Bridge to Damped SP/SPN Dynamics
@@ -13,6 +15,8 @@ trail-free dynamics:
 - lift to least fixpoint closure,
 - expose one endpoint theorem from eventual-fresh SP/SPN convergence to closure.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointSPNBridge
 

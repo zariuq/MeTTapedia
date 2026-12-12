@@ -1,7 +1,9 @@
-import Mettapedia.SetTheory.Hyperuniverse.Space
-import Mettapedia.SetTheory.Profiles.Principles
-import Mathlib.Topology.Maps.Proper.Basic
-import Mathlib.Topology.Separation.Regular
+module
+
+public import Mettapedia.SetTheory.Hyperuniverse.Space
+public import Mettapedia.SetTheory.Profiles.Principles
+public import Mathlib.Topology.Maps.Proper.Basic
+public import Mathlib.Topology.Separation.Regular
 
 /-!
 # Membership read through the Vietoris fixed point
@@ -14,6 +16,8 @@ name closed classes. The Russell class is not named, and bounded separation
 fails. Extensionality, an empty set, union, power, and a Quine atom hold.
 Separation and membership induction fail.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

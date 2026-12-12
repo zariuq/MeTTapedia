@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalEquations
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalEquations
 
 /-!
 # Completed evaluation equivalence under active consumers
@@ -16,6 +18,9 @@ multiplicity, fuel or work. Transferring admission below requires independent
 typing of one complete source consumer;
 evaluation equivalence itself does not supply source formation.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

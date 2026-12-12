@@ -1,0 +1,7 @@
+module 'operands' ['subtract'/0,'faults'/0,'sends'/0] attributes []
+'subtract'/0 = fun () -> call 'erlang':'-'(11,4)
+'faults'/0 = fun () -> {call 'erlang':'+'('bad',1),apply 3()}
+'sends'/0 = fun () ->
+    let <P> = call 'erlang':'self'()
+    in {call 'erlang':'!'(P,'first'),call 'erlang':'!'(P,'second')}
+end

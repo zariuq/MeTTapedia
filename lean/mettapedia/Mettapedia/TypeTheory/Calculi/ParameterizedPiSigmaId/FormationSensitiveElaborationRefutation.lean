@@ -1,8 +1,13 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
 
 /-! A refusal obtained under a function introduction lifts through the
 original checker. The proof follows the normalized function type and uses
 the same extension of the checking context at each binder. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

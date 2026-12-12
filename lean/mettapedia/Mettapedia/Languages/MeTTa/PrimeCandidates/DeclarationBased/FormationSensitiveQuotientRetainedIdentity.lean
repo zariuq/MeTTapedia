@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveQuotientIdentityInputCoherence
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveQuotientIdentityInputCoherence
 
 /-!
 # Retained semantic inputs for the native based eliminator
@@ -11,6 +13,9 @@ source identifier, representative-selection callback, or eta equation is
 part of a request. This is an operation on the admitted image, not total
 based elimination for arbitrary semantic motives.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -288,10 +293,10 @@ private theorem nativeResult_coherent (first second : Based.Admitted context)
     (same : observe first = observe second) : HEq (nativeResult first) (nativeResult second) :=
   result_ext _ _ same (chosen_motive_coherent first second same) (chosen_j_coherent first second same)
 
-private noncomputable def representative (request : Request context) : Based.Admitted context :=
+noncomputable def representative (request : Request context) : Based.Admitted context :=
   Classical.choose request.property
 
-private theorem representative_observe (request : Request context) :
+theorem representative_observe (request : Request context) :
     observe (representative request) = request.val := Classical.choose_spec request.property
 
 /-- Selection is only an implementation of quotient descent. The public

@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEControlOnTransform
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FinitePortSchedule
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEControlOnTransform
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HEControlOnTransform
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
+public meta import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FinitePortSchedule
+public meta import Mettapedia.Machines.TIsa.Derivation.Conditions.FinitePortSchedule
 
 /-!
 # Executable offers for HE's application scheduler
@@ -9,6 +14,9 @@ The tuple, argument, and result phases need no host reply or name allocation to 
 their immediate continuation. Compute that continuation and submit it to the already
 authored rule. The actual arguments are still evaluated, or held, by their own ports.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -144,10 +152,10 @@ theorem realizes_followup {first second : Task} {body : Leaf} {leading trailing 
 
 namespace Examples
 
-private def inputError : Entry.Value := .expression .active [.symbol "Error", .symbol "input"]
-private def newError : Entry.Value := .expression .active [.symbol "Error", .symbol "returned"]
+def inputError : Entry.Value := .expression .active [.symbol "Error", .symbol "input"]
+def newError : Entry.Value := .expression .active [.symbol "Error", .symbol "returned"]
 
-private def pushCount (produced : Entry.Value) : Option Nat :=
+def pushCount (produced : Entry.Value) : Option Nat :=
   (prepare (.argumentBranches [] [] inputError [] [(produced, Frame.empty)])).map (fun state => state.val.2.length)
 
 private theorem newStopped : ArgumentStopped inputError (newError, Frame.empty) := by

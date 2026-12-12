@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.SemiringFactDeltaTransport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedEditStages
+module
+
+public import Mettapedia.GSLT.Causality.SemiringFactDeltaTransport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedEditStages
 
 /-! # An edited rule inventory observed at one derivation layer
 Evaluate the common, before and after inventories independently, from
@@ -7,6 +9,9 @@ their own seeds. Their fresh amounts are projections of the joint
 increment even when scalar totals cannot be subtracted. These are
 finite proof layers, not a way to resume yesterday's unchanged cursor
 over a different rule inventory. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedEdits
 open Mettapedia.GSLT.Causality.ResourceInteraction

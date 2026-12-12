@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.CanonicalProjectionSExprAdapter
+module
+
+public import Mettapedia.GSLT.Parsing.CanonicalProjectionSExprAdapter
 
 /-!
 # Finite source metadata for a sorted canonical codec
@@ -15,6 +17,9 @@ priority, auxiliary-event erasure, and native parser adequacy remain distinct
 obligations. Historical metta-venus and other source dialects can provide these
 rows without being identified with one another.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Bridges.GSLT.EvidenceTermSettings
+module
+
+public import Mettapedia.PLN.Bridges.GSLT.EvidenceTermSettings
 
 /-!
 # Semantic soundness of instantiated evidence-calculus proofs
@@ -11,6 +13,9 @@ arbitrarily nested rule arguments, not only the original variable schemas.
 No interpretation translates counts into likelihoods or identifies the
 settings' world carriers. Bridges between settings remain explicit theorems.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.GSLT.EvidenceTermComposition
 

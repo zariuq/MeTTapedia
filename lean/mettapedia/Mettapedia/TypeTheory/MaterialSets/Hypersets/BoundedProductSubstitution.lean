@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.BoundedDependentProducts
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.BoundedDependentProducts
 
 /-!
 # Substitution of bounded material products
@@ -13,6 +15,8 @@ coordinate equivalence of these fibres, not a false equality of their freshly
 encoded graphs. Every future section here is a complete function on its actual
 member type; no representative or inverse is selected by choice.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

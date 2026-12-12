@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.RuleModuleComponents
+module
+
+public import Mettapedia.Languages.HOLLight.RuleModuleComponents
 
 /-!
 # Generic join-semilattice `(join-unit UNIT)` law soundness
@@ -16,6 +18,8 @@ Instantiated for radix binary tries (`nil | node Bool L R`, matching `ns.union` 
 `MM0Kernel.module` and `MegalodonKernel.module`), and composed with `memo2_sound` from
 `RuleModuleComponents`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.HOLLight.RuleModuleJoinLaws
 

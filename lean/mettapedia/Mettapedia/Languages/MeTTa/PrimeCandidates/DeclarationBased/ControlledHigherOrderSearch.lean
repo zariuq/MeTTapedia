@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.ControlledBoundedHOLSearch
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HigherOrderSearchedProof
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.ControlledBoundedHOLSearch
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HigherOrderSearchedProof
 
 /-!
 # Controlled searches of a predicate/function theorem
@@ -13,6 +15,9 @@ The completed portfolio preserves its proof bag, while the first-answer
 receipt keeps its selected request and cost. A shallower actual search fails
 without refuting the theorem; exhausted portfolios have no billable steps.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.Logic

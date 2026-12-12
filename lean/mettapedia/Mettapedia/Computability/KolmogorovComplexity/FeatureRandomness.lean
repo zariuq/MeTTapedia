@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureResidualSearch
-import Mettapedia.Computability.FiniteBitStrings
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureResidualSearch
+public import Mettapedia.Computability.FiniteBitStrings
 
 /-!
 # Finite-string randomness tests induced by compressive features
@@ -15,6 +17,8 @@ is the paper's finite-string test, not an infinite-sequence measure-space
 definition. The evaluator parameter below is a bounded computation stage,
 not elapsed machine time. No shortest-feature hypothesis is needed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

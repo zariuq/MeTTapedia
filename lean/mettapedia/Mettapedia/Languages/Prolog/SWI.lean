@@ -1,14 +1,16 @@
-import Mettapedia.Languages.Prolog.SWI.Publish
-import Mettapedia.Languages.Prolog.SWI.PublishAsym
-import Mettapedia.Languages.Prolog.SWI.Handoff
-import Mettapedia.Languages.Prolog.SWI.CallPort
-import Mettapedia.Languages.Prolog.SWI.CallPortPred
-import Mettapedia.Languages.Prolog.SWI.Supervisor
-import Mettapedia.Languages.Prolog.SWI.Retract
-import Mettapedia.Languages.Prolog.SWI.Mutation
-import Mettapedia.Languages.Prolog.SWI.SnapshotContracts
-import Mettapedia.Languages.Prolog.SWI.StockSnapshotObstruction
-import Mettapedia.Languages.Prolog.SWI.EmptyCutoff
-import Mettapedia.Languages.Prolog.SWI.ReadyFixes
+module
+
+public import Mettapedia.Languages.Prolog.SWI.Publish
+public import Mettapedia.Languages.Prolog.SWI.PublishAsym
+public import Mettapedia.Languages.Prolog.SWI.Handoff
+public import Mettapedia.Languages.Prolog.SWI.CallPort
+public import Mettapedia.Languages.Prolog.SWI.CallPortPred
+public import Mettapedia.Languages.Prolog.SWI.Supervisor
+public import Mettapedia.Languages.Prolog.SWI.Retract
+public import Mettapedia.Languages.Prolog.SWI.Mutation
+public import Mettapedia.Languages.Prolog.SWI.SnapshotContracts
+public import Mettapedia.Languages.Prolog.SWI.StockSnapshotObstruction
+public import Mettapedia.Languages.Prolog.SWI.EmptyCutoff
+public import Mettapedia.Languages.Prolog.SWI.ReadyFixes
 
 /-! SWI-Prolog generation publication, clause GC and supervisor lifetime protocols. -/

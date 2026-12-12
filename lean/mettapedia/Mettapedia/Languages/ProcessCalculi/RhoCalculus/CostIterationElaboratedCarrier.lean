@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CostElaboratedSection
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostGeneratorInvariantCounterexample
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostIterationObstruction
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostElaboratedSection
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostGeneratorInvariantCounterexample
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostIterationObstruction
 
 /-!
 # Rho cost-layer iteration does not factor through compact erasure
@@ -9,6 +11,9 @@ The proof-relevant cost-layer iteration counterexample is restated at the generi
 carrier boundary.  It shows that no normalizer on compact syntax can reproduce
 the normalized result of every valid second-layer elaboration.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

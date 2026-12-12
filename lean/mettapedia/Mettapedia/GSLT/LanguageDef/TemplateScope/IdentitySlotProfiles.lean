@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.IdentitySlotAnn
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.IdentitySlotAnn
 
 /-!
 # Template scope: rule M and lexical fresh as annotated text
@@ -18,6 +20,8 @@ the four elaborations are `Ann.slotOf` and `Ann.idOf` of the annotation.
 rule M's identities are admissible because a covering pattern is never a `let`
 that introduces names (`findCover_not_letA`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

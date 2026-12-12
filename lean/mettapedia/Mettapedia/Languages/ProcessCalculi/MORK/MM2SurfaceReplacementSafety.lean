@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2SurfaceProgramSafety
-import Mettapedia.Languages.ProcessCalculi.MORK.ReloadingRuleSurface
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2SurfaceProgramSafety
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReloadingRuleSurface
 
 /-!
 # Renderer-domain preservation for strict finite rule replacement
@@ -9,6 +11,9 @@ by the compact-verifier refinements.  These lemmas establish its renderer
 domain contract structurally: it retains each unselected row and substitutes
 only the one explicitly supplied replacement row.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

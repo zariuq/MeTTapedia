@@ -1,11 +1,15 @@
-import Mettapedia.Languages.Datalog.ProgramGrounding
-import Mettapedia.Languages.Datalog.Observation
+module
+
+public import Mettapedia.Languages.Datalog.ProgramGrounding
+public import Mettapedia.Languages.Datalog.Observation
 
 /-! Positive Datalog closure over the actual whole-program ground producer.
 Each round reads one immutable fact snapshot. Logical keys and facts are
 published independently: an already known conclusion does not suppress a
 new explanation. This is a source reference computation, not another native
 runner or an admission of an ordinary-source comparison profile. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

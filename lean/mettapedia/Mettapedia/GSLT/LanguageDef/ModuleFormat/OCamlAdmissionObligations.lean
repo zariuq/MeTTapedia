@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSnapshotChecks
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlQueryStratification
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSnapshotChecks
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlQueryStratification
 
 /-! For successfully prepared O0 programs every non-rule admission
 obligation is discharged. The remaining list is exactly the real checks
 on generated and kernel rewrites, at their authored declaration positions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

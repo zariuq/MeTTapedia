@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Interaction.Strength
-import Mettapedia.GSLT.LanguageDef.Interaction.BaseInteractions
-import Mettapedia.GSLT.LanguageDef.Interaction.Controls.ContactMorphisms
-import Mettapedia.Languages.ProcessCalculi.CCS.Interaction
-import Mettapedia.Languages.ProcessCalculi.Ambient.Interaction
-import Mettapedia.Languages.InteractionCategory.Interaction
-import Mettapedia.Languages.TuringMachine.NotInteractive
+module
+
+public import Mettapedia.GSLT.LanguageDef.Interaction.Strength
+public import Mettapedia.GSLT.LanguageDef.Interaction.BaseInteractions
+public import Mettapedia.GSLT.LanguageDef.Interaction.Controls.ContactMorphisms
+public import Mettapedia.Languages.ProcessCalculi.CCS.Interaction
+public import Mettapedia.Languages.ProcessCalculi.Ambient.Interaction
+public import Mettapedia.Languages.InteractionCategory.Interaction
+public import Mettapedia.Languages.TuringMachine.NotInteractive
 
 /-!
 # Where the instances stand on the three strengths
@@ -25,6 +27,9 @@ import Mettapedia.Languages.TuringMachine.NotInteractive
   `Run`, and is not interactive: a family of the theory's choosing does not
   supply a same-sort contact.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.CacheCorrectness
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CacheCorrectness
 
 /-!
 # Snapshot Preservation: Cloned Spaces Preserve Query Results
@@ -25,6 +27,9 @@ Maps to `table_store.c`:
 - Snapshot-keyed cache entries never become stale (immutable snapshot)
 - Cache entries keyed by (snapshot_ptr, snapshot_revision) are permanently valid
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

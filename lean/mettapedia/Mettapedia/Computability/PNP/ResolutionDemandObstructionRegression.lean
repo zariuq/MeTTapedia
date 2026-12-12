@@ -1,8 +1,10 @@
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionAdvantage
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionPairBounds
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionResolvedMass
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionPrediction
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionWitnesses
+module
+
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionAdvantage
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionPairBounds
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionResolvedMass
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionPrediction
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionWitnesses
 
 /-!
 # Regression checks for residual side-channel resolution demands
@@ -11,6 +13,8 @@ These wrappers pin the strengthened residual-side-information obstruction:
 positive advantage from an invariant feature plus a residual side channel forces
 positive orbit-resolving side-channel mass.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.ResolutionDemandObstructionRegression
 

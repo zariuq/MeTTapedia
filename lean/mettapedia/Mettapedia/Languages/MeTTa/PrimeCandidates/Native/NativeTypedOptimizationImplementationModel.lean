@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeTypedOptimizationBridge
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.CandidateAbstractImplementationModel
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeTypedOptimizationBridge
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.CandidateAbstractImplementationModel
 
 /-!
 # Abstract implementation models for native typed optimizations
@@ -16,6 +18,9 @@ complete execution trace is a reflexive occurrence and can be represented
 exactly by its retained source occurrence or artifact.  This is a semantic
 reference codec, not a concrete ABI claim.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.NativeTypedOptimizationImplementationModel
 

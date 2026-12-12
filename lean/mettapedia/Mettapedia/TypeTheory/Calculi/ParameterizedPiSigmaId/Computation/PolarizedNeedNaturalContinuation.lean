@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalSemantics
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalSemantics
 
 /-!
 # Source interpretation of effectful consumers
@@ -12,6 +14,9 @@ Its finite derivation weight supports contextual implementation proofs, not
 termination of arbitrary source programs. The interpretation uses independent
 source derivations and contains no machine-path premise.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

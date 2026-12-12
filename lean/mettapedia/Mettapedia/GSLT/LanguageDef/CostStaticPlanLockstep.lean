@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanStopCarriers
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanStopCarriers
 
 /-!
 # The lockstep canonical-alignment transport
@@ -10,6 +12,9 @@ descent.  This is the heaviest compilation unit of the lane; it is kept in
 its own module so that edits to the parallel and producer layers do not
 re-elaborate it.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef
 
 open Mettapedia.OSLF.MeTTaIL.Syntax

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Matching
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Direct
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Matching
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Direct
 
 /-!
 # Admitted firings of `RuleSyntax.step` with unknowns, at ground stores, are firings by matching
@@ -23,6 +25,9 @@ reads the present labels as exactly these rows.
   when identities are infinitely many.
 * `readsAs_unique`: a state with solvable knowledge reads as at most one bag of rows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -50,7 +55,7 @@ abbrev SState (O : Type uO) := State (OneFrame.Terms Tm) O
 
 /-- **The step of a program with unknowns**: `RuleSyntax.step` at one frame over the first-order action. -/
 abbrev schematicStep (O : Type uO) [DecidableEq O] (rules : List SRule) :=
-  step X O E {r | r ∈ rules}
+  step X O E (Program.ofList rules)
 
 variable {O : Type uO} [DecidableEq O] {rules : List SRule}
 
@@ -112,7 +117,7 @@ theorem mem_zip_map_left {α β γ : Type*} {f : α → γ} {l₁ : List α} {l�
 
 section Firing
 
-variable {s : SState O} (g : Firing O E {r | r ∈ rules} s.frame)
+variable {s : SState O} (g : Firing O E (Program.ofList rules) s.frame)
 
 omit [DecidableEq O] in
 theorem row_eq (o : O) : g.row X s o = s.label o := Subst.applyTerm_id (s.label o)
@@ -170,7 +175,7 @@ end Firing
 
 /-- **The result of an admitted firing reads as the instances of the made rows beside the rows not taken.** -/
 theorem result_readsAs {s : SState O} {rows : O → Expr} (ground : GroundLabels s rows)
-    (g : Firing O E {r | r ∈ rules} s.frame) (admitted : (schematicStep O rules).Admits (s := s) g)
+    (g : Firing O E (Program.ofList rules) s.frame) (admitted : (schematicStep O rules).Admits (s := s) g)
     (restricted : RangeRestricted g.rule) (θ : ℕ → Expr)
     (agree : ∀ σ : Subst rowSig, A.Models σ (g.information X s) →
       ∀ x, Bound g.rule x → σ.applyTerm (g.opening x) = toTerm (θ x)) :
@@ -219,14 +224,14 @@ theorem result_readsAs {s : SState O} {rows : O → Expr} (ground : GroundLabels
 result reads as the made rows' instances beside the rows not taken. -/
 theorem match_of_admitted {s : SState O} {rows : O → Expr} (ground : GroundLabels s rows)
     (fragment : ∀ r ∈ rules, RangeRestrictedPositive r)
-    (g : Firing O E {r | r ∈ rules} s.frame) (admitted : (schematicStep O rules).Admits (s := s) g) :
+    (g : Firing O E (Program.ofList rules) s.frame) (admitted : (schematicStep O rules).Admits (s := s) g) :
     ∃ θ : ℕ → Expr, MatchFires g.rule θ (s.present.toList.map rows)
         ((s.present \ g.selection.taken.toFinset).toList.map rows) ∧
       ReadsAs ((schematicStep O rules).result g admitted)
         ((s.present \ g.selection.taken.toFinset).val.map rows + (g.rule.body.produce.map (inst θ) : Multiset Expr)) := by
   obtain ⟨-, ⟨takenNodup, _, takeLength, readLength, _, _⟩, enabled, solvable, checks, _⟩ :=
     (admits_iff g).mp admitted
-  have fragmentRule := fragment g.rule g.member
+  have fragmentRule := fragment g.rule g.mem_ofList
   obtain ⟨σ, solved⟩ := (Frames.ofSubstitution_solvable_iff A _).mp solvable
   let θ := groundPart (σ.comp g.opening)
   have takenPresent : ∀ o ∈ g.selection.taken, o ∈ s.present := fun o member =>
@@ -336,7 +341,7 @@ theorem shifted_reads (N : ℕ) (θ : ℕ → Expr) (t : Tm) :
 omit [DecidableEq O] in
 /-- **Renaming the rule's unknowns beyond the knowledge's unknowns is a fresh opening.** -/
 theorem shift_fresh {s : SState O} {rows : O → Expr} (ground : GroundLabels s rows)
-    (g : Firing O E {r | r ∈ rules} s.frame) (opening : g.opening = shift (knowledgeBound s.knowledge)) :
+    (g : Firing O E (Program.ofList rules) s.frame) (opening : g.opening = shift (knowledgeBound s.knowledge)) :
     g.Fresh X s := by
   intro b (g' : Subst rowSig) (h : Subst rowSig)
   let u : Subst rowSig := fun v => if knowledgeBound s.knowledge ≤ v then h (v - knowledgeBound s.knowledge) else g' v
@@ -367,7 +372,7 @@ theorem admitted_of_match [Infinite O] {s : SState O} {rows : O → Expr} (groun
     (fragmentRule : RangeRestrictedPositive r) {θ : ℕ → Expr} {restM : Multiset Expr}
     (split : (r.body.take.map (inst θ) : Multiset Expr) + restM = s.present.val.map rows)
     (reads : ∀ q ∈ r.body.read, inst θ q ∈ restM) (equations : ∀ e ∈ equationsOf r, inst θ e.1 = inst θ e.2) :
-    ∃ (g : Firing O E {r | r ∈ rules} s.frame) (admitted : (schematicStep O rules).Admits (s := s) g),
+    ∃ (g : Firing O E (Program.ofList rules) s.frame) (admitted : (schematicStep O rules).Admits (s := s) g),
       g.rule = r ∧
         ReadsAs ((schematicStep O rules).result g admitted) ((r.body.produce.map (inst θ) : Multiset Expr) + restM) := by
   obtain ⟨taken, takenNodup, takenIn, takenRows⟩ := exists_taken rows (r.body.take.map (inst θ)) s.present
@@ -385,8 +390,9 @@ theorem admitted_of_match [Infinite O] {s : SState O} {rows : O → Expr} (groun
       exact reads q inRead)
   obtain ⟨made, madeNodup, madeLength, madeFresh⟩ := exists_fresh s.present r.body.produce.length
   have collectEmpty : r.collect = [] := fragmentRule.1
-  let g : Firing O E {r | r ∈ rules} s.frame :=
-    ⟨r, member, PUnit.unit, shift (knowledgeBound s.knowledge), ⟨taken, read, made⟩, []⟩
+  obtain ⟨occurrence⟩ := Program.exists_occurrence_ofList member
+  let g : Firing O E (Program.ofList rules) s.frame :=
+    ⟨r, occurrence, PUnit.unit, shift (knowledgeBound s.knowledge), ⟨taken, read, made⟩, []⟩
   have takeLength : r.body.take.length = taken.length := by
     rw [← List.length_map (f := inst θ), ← takenRows, List.length_map]
   have readLength : r.body.read.length = read.length := by

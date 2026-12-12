@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.ProbeAssayExecution
-import Mettapedia.OSLF.Framework.StructuralInspectionAssays
+module
+
+public import Mettapedia.GSLT.Causality.ProbeAssayExecution
+public import Mettapedia.OSLF.Framework.StructuralInspectionAssays
 
 /-!
 # Structural inspection after an actual funded probe delivery
@@ -10,6 +12,8 @@ affordable two-stage execution returns the actual tree, earns its independently
 defined structural certificate and keeps the provider's delivery receipt.
 The purse pays separately for delivery and for complete inspection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,44 @@
-import Mettapedia.GSLT.Examples.TypedMixedPremiseHistory
-import Mettapedia.OSLF.Syntax.ResultSortedScopedOperationalPresentation
-import Mettapedia.OSLF.Syntax.ResultSortedMixedPremises
-import Mettapedia.OSLF.Syntax.SelectedResultSortedMixedPremises
-import Mettapedia.OSLF.Syntax.ScopedOperationalPresentation
-import Mettapedia.GSLT.LanguageDef.CanonicalScopedPremise
+module
+
+public import Mettapedia.GSLT.Examples.TypedMixedPremiseHistory
+public import Mettapedia.OSLF.Syntax.ResultSortedScopedOperationalPresentation
+public import Mettapedia.OSLF.Syntax.ResultSortedMixedPremises
+public import Mettapedia.OSLF.Syntax.SelectedResultSortedMixedPremises
+public import Mettapedia.OSLF.Syntax.ScopedOperationalPresentation
+public import Mettapedia.GSLT.LanguageDef.CanonicalScopedPremise
+
+import all Mettapedia.GSLT.Examples.TypedMixedPremiseHistory
+import all Mettapedia.OSLF.Syntax.ResultSortedScopedOperationalPresentation
+import all Mettapedia.OSLF.Syntax.ResultSortedMixedPremises
+import all Mettapedia.OSLF.Syntax.SelectedResultSortedMixedPremises
+import all Mettapedia.OSLF.Syntax.ScopedOperationalPresentation
+import all Mettapedia.GSLT.LanguageDef.CanonicalScopedPremise
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # A mixed authored rule in the recursive sorted classifier
@@ -31,7 +66,7 @@ open Mettapedia.OSLF.Binding.ResultSortedMixedPremises
 open Mettapedia.OSLF.Binding.ScopedRuleConstructorFrame
 open Mettapedia.OSLF.Binding.SelectedResultSortedMixedPremises
 
-private def term : TypeExpr := .base "Term"
+protected def term : TypeExpr := .base "Term"
 
 def recursiveLanguage : LanguageDef :=
   { mixedLanguage with «rewrites» := [betaRule, mixedRule] }
@@ -42,7 +77,7 @@ def firstHistory : RuleHistory :=
 def secondHistory : RuleHistory :=
   .fire 1 [.root 0 1, .step 1 0 (.fire 0 [])]
 
-private def results : List (RuleHistory × Pattern) :=
+def results : List (RuleHistory × Pattern) :=
   rewriteAt RelationEnv.empty recursiveLanguage 2 0 wrapped
 
 private theorem two_results : results.length = 2 := by
@@ -137,13 +172,13 @@ theorem second_firing_has_mixed_shape :
 
 private theorem source_typed :
     Mettapedia.GSLT.LanguageDef.WellSorted.HasType
-      recursiveLanguage FreeTypeContext.empty [] wrapped term := by
+      recursiveLanguage FreeTypeContext.empty [] wrapped MixedPremiseSortedClassifier.term := by
   apply checkHasType_sound
   decide +kernel
 
 private theorem target_typed :
     Mettapedia.GSLT.LanguageDef.WellSorted.HasType
-      recursiveLanguage FreeTypeContext.empty [] expected term := by
+      recursiveLanguage FreeTypeContext.empty [] expected MixedPremiseSortedClassifier.term := by
   apply checkHasType_sound
   decide +kernel
 
@@ -157,7 +192,7 @@ private theorem selected_firing_has_sorted_constructor
     ∃ raw : RuleSkeleton RuleHistory RelationEnv.empty recursiveLanguage
         0 wrapped expected,
       ∃ sorted : RuleShape RelationEnv.empty recursiveLanguage
-        FreeTypeContext.empty [] term wrapped expected,
+        FreeTypeContext.empty [] MixedPremiseSortedClassifier.term wrapped expected,
         sorted.raw = raw ∧ raw.rule = mixedRule ∧ raw.ruleIndex = 1 := by
   obtain ⟨raw, ruleEq, index⟩ :=
     selected_firing_has_mixed_shape history selected observedIndex
@@ -170,7 +205,7 @@ private theorem selected_firing_has_sorted_constructor
         .step step] := by
     rw [ruleEq]
     decide +kernel
-  let sorted := RuleShape.ofCompiled FreeTypeContext.empty [] term raw
+  let sorted := RuleShape.ofCompiled FreeTypeContext.empty [] MixedPremiseSortedClassifier.term raw
     unique [.relationQuery "eq" [closedIdentity, closedIdentity],
       .step step] compiled source_typed target_typed
   exact ⟨raw, sorted, rfl, ruleEq, index⟩
@@ -179,7 +214,7 @@ theorem first_recursive_firing_has_sorted_constructor :
     ∃ raw : RuleSkeleton RuleHistory RelationEnv.empty recursiveLanguage
         0 wrapped expected,
       ∃ sorted : RuleShape RelationEnv.empty recursiveLanguage
-        FreeTypeContext.empty [] term wrapped expected,
+        FreeTypeContext.empty [] MixedPremiseSortedClassifier.term wrapped expected,
         sorted.raw = raw ∧ raw.rule = mixedRule ∧ raw.ruleIndex = 1 :=
   selected_firing_has_sorted_constructor firstResult.1
     first_recursive_firing first_result_observation.2.1
@@ -188,7 +223,7 @@ theorem second_recursive_firing_has_sorted_constructor :
     ∃ raw : RuleSkeleton RuleHistory RelationEnv.empty recursiveLanguage
         0 wrapped expected,
       ∃ sorted : RuleShape RelationEnv.empty recursiveLanguage
-        FreeTypeContext.empty [] term wrapped expected,
+        FreeTypeContext.empty [] MixedPremiseSortedClassifier.term wrapped expected,
         sorted.raw = raw ∧ raw.rule = mixedRule ∧ raw.ruleIndex = 1 :=
   selected_firing_has_sorted_constructor secondResult.1
     second_recursive_firing second_result_observation.2.1
@@ -198,11 +233,11 @@ one recursive child declared by its scoped step. The root query contributes
 selected event data, not an additional recursive position. -/
 theorem sorted_mixed_constructor_has_scoped_child
     (sorted : RuleShape RelationEnv.empty recursiveLanguage
-      FreeTypeContext.empty [] term wrapped expected)
+      FreeTypeContext.empty [] MixedPremiseSortedClassifier.term wrapped expected)
     (ruleEq : sorted.raw.rule = mixedRule) :
     ∃ childSource childTarget,
       sorted.children =
-        [⟨[term, term], term, childSource, childTarget⟩] := by
+        [⟨[MixedPremiseSortedClassifier.term, MixedPremiseSortedClassifier.term], MixedPremiseSortedClassifier.term, childSource, childTarget⟩] := by
   let raw := sorted.raw
   have premiseEq : raw.rule.premises =
       [.relationQuery "eq" [closedIdentity, closedIdentity],
@@ -234,10 +269,10 @@ theorem sorted_mixed_constructor_has_scoped_child
   rw [Mettapedia.OSLF.Binding.ResultSortedScopedPremises.RuleSkeleton.canonicalResultChildren?_of_compiled
     [] raw unique _ compiled, childEq] at canonicalEq
   have childrenEq : sorted.children =
-      [⟨[term, term], term, childSource, childTarget⟩] := by
+      [⟨[MixedPremiseSortedClassifier.term, MixedPremiseSortedClassifier.term], MixedPremiseSortedClassifier.term, childSource, childTarget⟩] := by
     have same := Option.some.inj canonicalEq
-    have bindersEq : step.binders = [term, term] := by rfl
-    have resultEq : step.resultType = term := by rfl
+    have bindersEq : step.binders = [MixedPremiseSortedClassifier.term, MixedPremiseSortedClassifier.term] := by rfl
+    have resultEq : step.resultType = MixedPremiseSortedClassifier.term := by rfl
     simpa only [bindersEq, resultEq, List.append_nil] using same.symm
   exact ⟨childSource, childTarget, childrenEq⟩
 
@@ -245,7 +280,7 @@ theorem sorted_mixed_constructor_has_scoped_child
 nullary rule, even when the query has multiple selected rows. -/
 theorem sorted_mixed_constructor_not_nullary
     (sorted : RuleShape RelationEnv.empty recursiveLanguage
-      FreeTypeContext.empty [] term wrapped expected)
+      FreeTypeContext.empty [] MixedPremiseSortedClassifier.term wrapped expected)
     (ruleEq : sorted.raw.rule = mixedRule) : sorted.children ≠ [] := by
   obtain ⟨childSource, childTarget, childrenEq⟩ :=
     sorted_mixed_constructor_has_scoped_child sorted ruleEq
@@ -259,11 +294,11 @@ private theorem selected_firing_has_scoped_child
       rewriteAt RelationEnv.empty recursiveLanguage 2 0 wrapped)
     (observedIndex : historyRuleIndex history = 1) :
     ∃ sorted : RuleShape RelationEnv.empty recursiveLanguage
-        FreeTypeContext.empty [] term wrapped expected,
+        FreeTypeContext.empty [] MixedPremiseSortedClassifier.term wrapped expected,
       ∃ childSource childTarget,
         sorted.raw.rule = mixedRule ∧ sorted.raw.ruleIndex = 1 ∧
           sorted.children =
-            [⟨[term, term], term, childSource, childTarget⟩] := by
+            [⟨[MixedPremiseSortedClassifier.term, MixedPremiseSortedClassifier.term], MixedPremiseSortedClassifier.term, childSource, childTarget⟩] := by
   obtain ⟨raw, sorted, rawEq, ruleEq, index⟩ :=
     selected_firing_has_sorted_constructor history selected observedIndex
   have sortedRule : sorted.raw.rule = mixedRule := by
@@ -275,21 +310,21 @@ private theorem selected_firing_has_scoped_child
 
 theorem first_recursive_firing_has_scoped_child :
     ∃ sorted : RuleShape RelationEnv.empty recursiveLanguage
-        FreeTypeContext.empty [] term wrapped expected,
+        FreeTypeContext.empty [] MixedPremiseSortedClassifier.term wrapped expected,
       ∃ childSource childTarget,
         sorted.raw.rule = mixedRule ∧ sorted.raw.ruleIndex = 1 ∧
           sorted.children =
-            [⟨[term, term], term, childSource, childTarget⟩] :=
+            [⟨[MixedPremiseSortedClassifier.term, MixedPremiseSortedClassifier.term], MixedPremiseSortedClassifier.term, childSource, childTarget⟩] :=
   selected_firing_has_scoped_child firstResult.1 first_recursive_firing
     first_result_observation.2.1
 
 theorem second_recursive_firing_has_scoped_child :
     ∃ sorted : RuleShape RelationEnv.empty recursiveLanguage
-        FreeTypeContext.empty [] term wrapped expected,
+        FreeTypeContext.empty [] MixedPremiseSortedClassifier.term wrapped expected,
       ∃ childSource childTarget,
         sorted.raw.rule = mixedRule ∧ sorted.raw.ruleIndex = 1 ∧
           sorted.children =
-            [⟨[term, term], term, childSource, childTarget⟩] :=
+            [⟨[MixedPremiseSortedClassifier.term, MixedPremiseSortedClassifier.term], MixedPremiseSortedClassifier.term, childSource, childTarget⟩] :=
   selected_firing_has_scoped_child secondResult.1 second_recursive_firing
     second_result_observation.2.1
 
@@ -307,7 +342,7 @@ private theorem selected_firing_has_selected_scoped_child
           raw.children = [(2, childSource, childTarget)] ∧
           Mettapedia.OSLF.Binding.ResultSortedScopedPremises.RuleSkeleton.resultSortedChildren?
             [] (freeFromRuleContext raw.rule.typeContext) raw =
-              some [⟨[term, term], term, childSource, childTarget⟩] ∧
+              some [⟨[MixedPremiseSortedClassifier.term, MixedPremiseSortedClassifier.term], MixedPremiseSortedClassifier.term, childSource, childTarget⟩] ∧
           ((evidence, childTarget), ordinal) ∈
             (rewriteAt RelationEnv.empty recursiveLanguage 1 2
               childSource).zipIdx := by
@@ -347,8 +382,8 @@ private theorem selected_firing_has_selected_scoped_child
       dsimp at targetEq
       subst target
       let raw := RuleConstructorFrame.toSkeleton 1 listed frame
-      have bindersEq : step.binders = [term, term] := by rfl
-      have resultEq : step.resultType = term := by rfl
+      have bindersEq : step.binders = [MixedPremiseSortedClassifier.term, MixedPremiseSortedClassifier.term] := by rfl
+      have resultEq : step.resultType = MixedPremiseSortedClassifier.term := by rfl
       refine ⟨raw, childSource, childTarget, evidence, ordinal,
         rfl, rfl, ?_, ?_, ?_⟩
       · simpa only [raw, bindersEq, List.length_cons,
@@ -357,7 +392,7 @@ private theorem selected_firing_has_selected_scoped_child
           Mettapedia.OSLF.Binding.ResultSortedScopedPremises.RuleSkeleton.resultSortedChildren?
             [] (freeFromRuleContext mixedRule.typeContext)
               (RuleConstructorFrame.toSkeleton 1 listed frame) =
-            some [⟨[term, term], term, childSource, childTarget⟩]
+            some [⟨[MixedPremiseSortedClassifier.term, MixedPremiseSortedClassifier.term], MixedPremiseSortedClassifier.term, childSource, childTarget⟩]
         simpa only [bindersEq, resultEq, List.append_nil]
           using sortedEq
       · simpa only [bindersEq, List.length_cons,
@@ -371,7 +406,7 @@ theorem first_recursive_firing_has_selected_scoped_child :
           raw.children = [(2, childSource, childTarget)] ∧
           Mettapedia.OSLF.Binding.ResultSortedScopedPremises.RuleSkeleton.resultSortedChildren?
             [] (freeFromRuleContext raw.rule.typeContext) raw =
-              some [⟨[term, term], term, childSource, childTarget⟩] ∧
+              some [⟨[MixedPremiseSortedClassifier.term, MixedPremiseSortedClassifier.term], MixedPremiseSortedClassifier.term, childSource, childTarget⟩] ∧
           ((evidence, childTarget), ordinal) ∈
             (rewriteAt RelationEnv.empty recursiveLanguage 1 2
               childSource).zipIdx :=
@@ -386,7 +421,7 @@ theorem second_recursive_firing_has_selected_scoped_child :
           raw.children = [(2, childSource, childTarget)] ∧
           Mettapedia.OSLF.Binding.ResultSortedScopedPremises.RuleSkeleton.resultSortedChildren?
             [] (freeFromRuleContext raw.rule.typeContext) raw =
-              some [⟨[term, term], term, childSource, childTarget⟩] ∧
+              some [⟨[MixedPremiseSortedClassifier.term, MixedPremiseSortedClassifier.term], MixedPremiseSortedClassifier.term, childSource, childTarget⟩] ∧
           ((evidence, childTarget), ordinal) ∈
             (rewriteAt RelationEnv.empty recursiveLanguage 1 2
               childSource).zipIdx :=
@@ -406,3 +441,5 @@ theorem second_recursive_firing_has_selected_scoped_child :
 #print axioms second_recursive_firing_has_selected_scoped_child
 
 end Mettapedia.GSLT.Examples.MixedPremiseSortedClassifier
+
+end

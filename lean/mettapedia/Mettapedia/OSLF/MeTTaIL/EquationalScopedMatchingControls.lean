@@ -1,7 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.EquationalScopedMatching
-import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMatchingControls
+module
+
+public import Mettapedia.OSLF.MeTTaIL.EquationalScopedMatching
+public meta import Mettapedia.OSLF.MeTTaIL.EquationalScopedMatching
+public import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMatchingControls
+public meta import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMatchingControls
 
 /-! Nested collections, vector order and binding-policy separation controls. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

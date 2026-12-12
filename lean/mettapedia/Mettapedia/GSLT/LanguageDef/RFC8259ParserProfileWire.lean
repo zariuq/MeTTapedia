@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RFC8259ParserProfileNTT
-import Mettapedia.GSLT.Parsing.ParserProfileWire
+module
+
+public import Mettapedia.GSLT.LanguageDef.RFC8259ParserProfileNTT
+public import Mettapedia.GSLT.Parsing.ParserProfileWire
 
 /-!
 # RFC 8259 parser-profile wire projection
@@ -7,6 +9,9 @@ import Mettapedia.GSLT.Parsing.ParserProfileWire
 The external ParserPack compiler consumes the canonical rendering of the same
 lexical profile whose classes and structural schema are analyzed in Lean.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RFC8259ParserProfileWire
 

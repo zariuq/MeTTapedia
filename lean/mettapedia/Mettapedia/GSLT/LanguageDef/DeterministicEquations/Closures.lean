@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Program
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Program
 
 /-!
 # Deterministic equation programs with closure calls
@@ -19,6 +21,8 @@ selection and the host's primitives are those of `DeterministicEquations`.
 Fuel bounds the depth of evaluation, as in `DeterministicEquations.eval`, and
 is monotone (`eval_mono`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

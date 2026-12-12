@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Generation.NativeModalDeclarations
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeModalDeclarations
 
 /-!
 # Native continuation predicates over complete operational event values
@@ -8,6 +10,9 @@ applies the supplied proposition-valued continuation to the event's specified
 contractum projection. Formation and substitution use the same full native
 syntax and derivation rules as every other generated dependent type.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

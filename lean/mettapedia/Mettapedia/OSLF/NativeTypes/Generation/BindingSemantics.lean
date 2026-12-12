@@ -1,9 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Generation.BindingCarrierOperations
-import Mettapedia.OSLF.NativeTypes.Generation.BindingFreeContextSemantics
-import Mettapedia.OSLF.NativeTypes.Generation.BindingSemanticAdmissionControls
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeSemanticControls
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeModalQualification
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeStructuralControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingCarrierOperations
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingFreeContextSemantics
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingSemanticAdmissionControls
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeSemanticControls
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeModalQualification
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeStructuralControls
 
 /-!
 # Earned authored binding meanings for generated native declarations
@@ -16,3 +18,5 @@ original metadata receipts are imported through this semantic aggregate.
 The common constructor-and-event model, exact structural graph inhabitants
 and contextual interpretation target share those original source carriers.
 -/
+
+@[expose] public section

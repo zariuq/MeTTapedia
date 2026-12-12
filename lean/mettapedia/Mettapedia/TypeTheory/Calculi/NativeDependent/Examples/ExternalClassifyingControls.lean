@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalClassifyingUniversalProperty
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalCanonicalMapControls
-import Mettapedia.TypeTheory.ContextualPrimitiveCellControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalClassifyingUniversalProperty
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalCanonicalMapControls
+public import Mettapedia.TypeTheory.ContextualPrimitiveCellControls
 
 /-!
 # Classifying controls with independent native families and witnesses
@@ -15,6 +17,9 @@ The separate free structural interpretation has an actual nonidentity natural
 cartesian cell. Its changed primitive witness fails declaration-fixed admission,
 showing why unrestricted cell uniqueness is not the asserted property.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

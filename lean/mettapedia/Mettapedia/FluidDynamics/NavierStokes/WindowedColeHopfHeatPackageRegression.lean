@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatPackage
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatPackage
 
 /-!
 # Regression Tests for Windowed Cole-Hopf Heat Package Componentwise Curl Bounds
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

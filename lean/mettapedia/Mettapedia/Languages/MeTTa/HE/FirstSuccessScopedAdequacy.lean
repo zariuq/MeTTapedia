@@ -1,9 +1,36 @@
-import Mettapedia.GSLT.Distinction.ProductiveBlockRunCongruence
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessContinuationPaths
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceExecution
-import Mettapedia.Languages.MeTTa.HE.ExecutableBoundary
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
+module
+
+public import Mettapedia.GSLT.Distinction.ProductiveBlockRunCongruence
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessContinuationPaths
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceExecution
+public import Mettapedia.Languages.MeTTa.HE.ExecutableBoundary
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
+-- Kernel evaluation of the machine runs (`decide`) needs Init bodies (toString, String, List) that modules do not expose.
+import all Init.Prelude
+import all Init.Data.Repr
+import all Init.Data.ToString.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.Nat.Basic
+import all Init.Data.List.Sort.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.UInt.Basic
+import all Init.WF
+import all Init.WFTactics
+import all Init.SizeOf
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -2126,8 +2153,7 @@ theorem names_subset_assign_of_lookup_none (b : Bindings) (v : String) (val : At
   · exact Or.inl (Or.inl assignMem)
   · exact Or.inr eqMem
 
-open private atomVariables_eq_typeVars atomListVariables_eq_typeVarsList
-  from Mettapedia.Languages.MeTTa.HE.EquationFreshening
+open Mettapedia.Languages.MeTTa.HE.EquationFreshening (atomVariables_eq_typeVars atomListVariables_eq_typeVarsList)
 
 /-- Universal Scoped Lookup Alignment at an Atom-Cast Request:
 When `state.control = .work (.atom subject expected nativeBindings fuel live)`,
@@ -4058,14 +4084,20 @@ theorem duplicate_edge_record_difference_and_theory_agreement :
 
 namespace CompoundCastControl
 
-private def boolArrow : Atom := .expression [.symbol "->",.symbol "Bool",.symbol "Bool"]
-private def intArrow : Atom := .expression [.symbol "->",.symbol "Int",.symbol "Int"]
-private def expected : Atom := .expression [.symbol "->",.var "a",.symbol "Int"]
-private def space : Space := Space.ofList
+protected def boolArrow : Atom := .expression [.symbol "->",.symbol "Bool",.symbol "Bool"]
+open Mettapedia.Languages.MeTTa.HE.FirstSuccessScopedAdequacy.UniversalScopedCastAndHeadBoundary.CompoundCastControl (boolArrow)
+protected def intArrow : Atom := .expression [.symbol "->",.symbol "Int",.symbol "Int"]
+open Mettapedia.Languages.MeTTa.HE.FirstSuccessScopedAdequacy.UniversalScopedCastAndHeadBoundary.CompoundCastControl (intArrow)
+protected def expected : Atom := .expression [.symbol "->",.var "a",.symbol "Int"]
+open Mettapedia.Languages.MeTTa.HE.FirstSuccessScopedAdequacy.UniversalScopedCastAndHeadBoundary.CompoundCastControl (expected)
+protected def space : Space := Space.ofList
   [.expression [.symbol ":",.symbol "poly",boolArrow],.expression [.symbol ":",.symbol "poly",intArrow]]
-private def state : Configuration :=
+open Mettapedia.Languages.MeTTa.HE.FirstSuccessScopedAdequacy.UniversalScopedCastAndHeadBoundary.CompoundCastControl (space)
+protected def state : Configuration :=
   ⟨space,.work (.atom (.symbol "poly") expected backwardAlias 9 []),[],[]⟩
-private def selected : Bindings := ⟨[("a",.symbol "Int")],[("b","a")]⟩
+open Mettapedia.Languages.MeTTa.HE.FirstSuccessScopedAdequacy.UniversalScopedCastAndHeadBoundary.CompoundCastControl (state)
+protected def selected : Bindings := ⟨[("a",.symbol "Int")],[("b","a")]⟩
+open Mettapedia.Languages.MeTTa.HE.FirstSuccessScopedAdequacy.UniversalScopedCastAndHeadBoundary.CompoundCastControl (selected)
 
 private theorem lookup_types : invocationTypes state backwardAlias (.symbol "poly") expected =
     [boolArrow,intArrow] := by decide +kernel
@@ -6236,8 +6268,7 @@ theorem ScopedConfigurationRel.func_functionStart_step
   exact ⟨rfl, .functionStart arityEq, .internal (.functionStart arityEq),
     ⟨rfl, .work hTask, .cons hFrame stackRel, emittedRel⟩⟩
 
-open private atomVariables_eq_typeVars atomListVariables_eq_typeVarsList
-  from Mettapedia.Languages.MeTTa.HE.EquationFreshening
+open Mettapedia.Languages.MeTTa.HE.EquationFreshening (atomVariables_eq_typeVars atomListVariables_eq_typeVarsList)
 
 /-- Protected-Variable Support Bridge (`argumentScope_typeVarsList_mem_iff`):
 When `(requests.map Prod.fst).map Entry.Value.erase = remaining` and
@@ -20628,6 +20659,7 @@ theorem ScopedConfigurationRel.callAbsent_block
   exact ⟨run11, wRun0, cLocal, .internal cLocal, endRel,
     ScopedSilentBlock.of_multi_step (by omega) startRel endRel wRun0 cSilent⟩
 
+set_option maxHeartbeats 400000 in
 /-- Complete Single-Equation `.call` Simulation Square (`scoped_open_callEquations_single_complete_square`):
 Composes equation query/dispatch (`callEquations` + `equationsCons`), producer boundary execution
 (`prodRun`), return boundary execution (`retRun`), and empty-tail draining into a single

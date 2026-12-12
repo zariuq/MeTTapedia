@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualTransportedActivation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceRelabeling
-import Mettapedia.OSLF.Syntax.ContextualRigidReflection
-import Mathlib.Data.List.OfFn
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualTransportedActivation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceRelabeling
+public import Mettapedia.OSLF.Syntax.ContextualRigidReflection
+public import Mathlib.Data.List.OfFn
 
 /-!
 # Rigid data travel through actual contextual preparation unchanged
@@ -11,6 +13,8 @@ binding signature and declaration families. It retains the actual source
 rule, selected occurrence order, prepared scopes and full prior equation
 store. It does not assert a solver result or replace a returned solver answer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Megalodon.RuleModuleLazyConv
+module
+
+public import Mettapedia.Languages.Megalodon.RuleModuleLazyConv
 
 /-!
 # Soundness of Typed Hole Hypotheses (`thy.admit-hole`, `thy.fill-hole`) and Relative Checking
@@ -29,6 +31,9 @@ This file formalizes the semantics and soundness of typed hole hypotheses in the
    instantiation and discharge (`Pf.typeLam` fill), refusal of circular self-fills, and
    refusal of a planted error outside a hole in a proof that also uses a valid hole.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

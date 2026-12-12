@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeConstructorModel
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedBindingOperations
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeConstructorModel
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedBindingOperations
 
 /-!
 # Native primitive evaluation and original constructor readouts
@@ -10,6 +12,9 @@ comparison reads that section back as the operation on its complete ordered
 contextual arguments. Result-sort transport follows the checked original
 header, and the original declaration index is retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,13 @@
-import Mettapedia.GSLT.Compilation.EvaluationReadProvenance
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationReadProvenance
+public import Mettapedia.GSLT.Compilation.EvaluationFirstOrderRepresentation
+public import Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 
 /-! # Reading the evaluator inventory from an ordinary first-order guest -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL
@@ -10,8 +17,8 @@ open Control.AuthoredEvaluation (Spec Machine)
 open LanguageDef.ModuleSource
 open Administration (rawRows operationalRow)
 open DeclarationKeys (allTypes allTerms)
-open private BaseParams from Mettapedia.GSLT.Compilation.EvaluationFirstOrderRepresentation
-open private sortCtors from Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (BaseParams)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (sortCtors)
 
 theorem emitted_base_params (l : LanguageDef) (s : Spec) (src : OrdinarySource l) :
     ∀ g ∈ allTerms l s, BaseParams g.params := by
@@ -39,7 +46,7 @@ private theorem pair (h : String) {a b : Pattern} (first : FirstOrder a) (second
     FirstOrder (.apply h [a,b]) :=
   .constructor _ _ (by simp [first,second])
 
-private theorem ordinary_controls (n : Layout) (s : Spec) (g : GrammarRule) (ss : List OperandSlot)
+protected theorem ordinary_controls (n : Layout) (s : Spec) (g : GrammarRule) (ss : List OperandSlot)
     {r : RewriteRule} (mem : r ∈ controlRules n s g ss) : r.bindings = none ∧ r.premises = [] ∧ FirstOrder r.left ∧ FirstOrder r.right := by
   let x := fun i => Pattern.fvar (register n.forbidden g.params.length (argName i))
   let k := Pattern.fvar (register n.forbidden g.params.length "continuation")
@@ -72,6 +79,7 @@ private theorem ordinary_controls (n : Layout) (s : Spec) (g : GrammarRule) (ss 
         cases (h::t)[j+1]? with
         | none => exact pair _ obj (.metavariable _)
         | some q => exact pair _ (.metavariable _) (frame _ _)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (ordinary_controls)
 
 theorem rows_first_order {l : LanguageDef} {s : Spec} {c : Code} (em : emitFor l s false = .ok c)
     (source : FirstOrderRows l) : ∀ r ∈ rawRows c, r.premises = [] ∧ FirstOrder r.left ∧ FirstOrder r.right := by

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Contracts.CanonicalSuccessorClasses
-import Mathlib.Data.Rat.Defs
+module
+
+public import Mettapedia.GSLT.Contracts.CanonicalSuccessorClasses
+public import Mathlib.Data.Rat.Defs
 
 /-!
 # Boundaries between equational views
@@ -10,6 +12,9 @@ operation for a Boolean comparison. Changing the comparison does not
 change the quotient. A boundary between quotients is licensed by its
 translation on raw terms, not by a global equality on pointers or names.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

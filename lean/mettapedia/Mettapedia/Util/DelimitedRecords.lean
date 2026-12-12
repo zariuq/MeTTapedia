@@ -1,7 +1,11 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-! Delimiter-framed records with optional final termination. Empty records
 and repeated records are data; an empty stream contains no records. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

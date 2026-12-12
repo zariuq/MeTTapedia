@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualSumElimination
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalContextualControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualSumElimination
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalContextualControls
 
 /-!
 # External dependent function and pair controls
@@ -10,6 +12,9 @@ A nonidentity projection changes both a domain parameter and its bound-body
 parameter. The dependent pair retains an actual function and its supplied
 family witness in separate variable positions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

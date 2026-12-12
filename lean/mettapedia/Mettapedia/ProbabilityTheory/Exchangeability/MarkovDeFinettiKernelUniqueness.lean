@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCore
-import Exchangeability.DeFinetti.ViaL2.CesaroConvergence
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCore
+public import Exchangeability.DeFinetti.ViaL2.CesaroConvergence
 
 /-!
 # Counterexample: Moment Equality Does NOT Imply A.E. Equality
@@ -15,6 +17,9 @@ All moments agree (both equal 1/2), but f ≠ g everywhere.
 This refutes the "L2 trick" approach to kernel uniqueness that was
 attempted in an earlier version of this file.
 -/
+
+
+@[expose] public section
 
 open MeasureTheory
 
@@ -51,7 +56,7 @@ theorem moment_uniqueness_is_false :
         f =ᵐ[μ_arg] g) := by
   intro h
   have : IsFiniteMeasure μ := by
-    constructor; simp only [μ, FunLike.coe_add, Pi.add_apply, Measure.smul_apply,
+    constructor; simp only [μ, FunLike.coe_add, Pi.add_apply, smul_apply,
       smul_eq_mul, Measure.dirac_apply_of_mem (Set.mem_univ _)]; norm_num
   have hae := h μ f g (measurable_of_finite _) (measurable_of_finite _)
     f_le g_le lintegral_pow_eq
@@ -64,7 +69,7 @@ theorem moment_uniqueness_is_false :
     ext ω; simp [f_ne_g_everywhere ω]] at hzero
   -- But μ is nonzero: contradiction
   have hpos : μ Set.univ > 0 := by
-    simp only [μ, FunLike.coe_add, Pi.add_apply, Measure.smul_apply,
+    simp only [μ, FunLike.coe_add, Pi.add_apply, smul_apply,
       smul_eq_mul, Measure.dirac_apply_of_mem (Set.mem_univ _)]
     norm_num
   exact absurd hzero (ne_of_gt hpos)
@@ -100,8 +105,8 @@ private def μ_B : Measure Bool :=
 
 private def X_const : ℕ → Bool → Bool := fun _ ω => ω
 
-private def ν₁ : Bool → Measure Bool := fun ω => Measure.dirac ω
-private def ν₂ : Bool → Measure Bool := fun ω => Measure.dirac (!ω)
+def ν₁ : Bool → Measure Bool := fun ω => Measure.dirac ω
+def ν₂ : Bool → Measure Bool := fun ω => Measure.dirac (!ω)
 
 /-- ν₁ and ν₂ differ at every point. -/
 theorem ν_ne_everywhere : ∀ ω : Bool, ν₁ ω ≠ ν₂ ω := by

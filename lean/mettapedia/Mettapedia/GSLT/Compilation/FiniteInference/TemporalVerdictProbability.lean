@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.FiniteInference.RegularObservationLaw
-import Mettapedia.GSLT.Compilation.TemporalVerdictMonitor
-import Mettapedia.Logic.ReachableMonitorTable
+module
+
+public import Mettapedia.GSLT.Compilation.FiniteInference.RegularObservationLaw
+public import Mettapedia.GSLT.Compilation.TemporalVerdictMonitor
+public import Mettapedia.Logic.ReachableMonitorTable
 
 /-! # Computing the probability that observations settle a temporal query
 
@@ -10,6 +12,9 @@ before the first observation from starting with the first sampled state.
 For a temporal query, the stochastic law sampling reports and the
 transition graph admitted by the observer are separate parameters.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.FiniteInference.TemporalVerdictProbability
 
 open MeasureTheory Mettapedia.InformationTheory

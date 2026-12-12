@@ -1,9 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlVariableFiring
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorRootSearch
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlVariableFiring
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlVariableFiring
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorRootSearch
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralVectorRootSearch
 
 /-! Indexed lookup controls run the actual selected compiler row. Duplicate
 values do not change positions, and a short environment publishes nothing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

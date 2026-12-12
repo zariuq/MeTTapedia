@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.PremiseAwareOccurrence
-import Mettapedia.OSLF.Framework.WMCalculusCombinedIntrinsicTransport
-import Mettapedia.OSLF.Framework.WMCalculusCountScopeRelationProvider
-import Mettapedia.OSLF.Framework.WMCalculusContextClosure
+module
+
+public import Mettapedia.OSLF.Framework.PremiseAwareOccurrence
+public import Mettapedia.OSLF.Framework.WMCalculusCombinedIntrinsicTransport
+public import Mettapedia.OSLF.Framework.WMCalculusCountScopeRelationProvider
+public import Mettapedia.OSLF.Framework.WMCalculusContextClosure
 
 /-!
 # Executable occurrences of the checked WM outside-scope rule
@@ -11,6 +13,9 @@ engine. An accepted row produces an executable occurrence with the authored
 rule name retained at finite fuel. The rule name is a local diagnostic; the
 engine's numeric indices are positions in this particular authored language.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

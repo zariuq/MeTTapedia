@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.Semantics.StandardTransport
-import Mettapedia.Logic.HOL.TypeSubstitutionModelCoherence
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.Logic.HOL.Semantics.StandardTransport
+public import Mettapedia.Logic.HOL.TypeSubstitutionModelCoherence
+public import Mettapedia.Logic.HOL.Soundness
 
 /-!
 # Virtue 2: the semantics rests on a few established ideas
@@ -27,6 +29,8 @@ down which general models are the standard ones.
 Negative example: in a general model without full domains, extensional
 equality identifies ambient functions that differ (`exists_eqv_ne_of_not_full`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

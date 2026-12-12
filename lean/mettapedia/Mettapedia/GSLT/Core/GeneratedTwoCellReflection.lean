@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.GeneratedTwoCellUniversal
-import Mettapedia.TypeTheory.FreeWhiskeredCellReflection
+module
+
+public import Mettapedia.GSLT.Core.GeneratedTwoCellUniversal
+public import Mettapedia.TypeTheory.FreeWhiskeredCellReflection
 
 /-!
 # Reflection of GSLT generated two-cells
@@ -14,6 +16,8 @@ generators.  Conversely, a primitive generator collision necessarily collapses
 two distinct generated GSLT cells.  A pointwise generator equivalence yields
 an exact equivalence of complete cells.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

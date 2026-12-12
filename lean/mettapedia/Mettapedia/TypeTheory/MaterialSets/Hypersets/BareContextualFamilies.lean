@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialEquivalence
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSiteLiftMaterial
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialEquivalence
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSiteLiftMaterial
 
 /-!
 # Constructed contextual models of arbitrary bare material families
@@ -16,6 +18,9 @@ values and all authored restrictions. This construction pays the explicit
 successor cost; it does not assert a uniform original-bound graph selector
 or a small ambient universe.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 800000
@@ -38,7 +43,7 @@ structure Family {D : Type v} [Category.{v} D] (context : LabelledContext D) : T
   restrict_comp : ∀ {point next later : context.base.Elements} (first : point ⟶ next) (second : next ⟶ later)
     (member : Members (carrier point)), restrict (first ≫ second) member = restrict second (restrict first member)
 
-private def graphMembers (X : HSet.{u}) :
+def graphMembers (X : HSet.{u}) :
     {value : HSet.{u + 1} // value ∈ HSet.mk (HSet.presentationUp X)} ≃
       {value : HSet.{u + 1} // value ∈ HSet.lift X} where
   toFun member := ⟨member.val, HSet.mk_presentationUp X ▸ member.property⟩

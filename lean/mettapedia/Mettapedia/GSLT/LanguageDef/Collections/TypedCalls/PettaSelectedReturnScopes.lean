@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnSources
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaScopeMarks
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnSources
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaScopeMarks
 
 /-!
 # Explicit occurrence marks in actual frontier and collection scopes
@@ -13,6 +15,9 @@ Installing fresh marked bodies, moving an obligation into a collection caller
 and restoring it afterwards preserve the existing host data. The complete
 source/typed step coverage for evolving these annotations is a separate join.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeModelCarriers
-import Mettapedia.OSLF.Syntax.BindingFunctionArgumentProducts
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeModelCarriers
+public import Mettapedia.OSLF.Syntax.BindingFunctionArgumentProducts
 
 /-!
 # Generated native telescopes and original constructor argument families
@@ -9,6 +11,9 @@ authored parameter, in order. Native context comprehension and genuine
 curried function meanings then yield the original whole-context argument
 family, naturally under ambient substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

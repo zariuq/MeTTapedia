@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.BindingComposition
-import Mettapedia.Languages.MeTTa.HE.CoReferencePreservation
-import Mettapedia.Languages.MeTTa.HE.BagSupportBridge
-import Mettapedia.Languages.MeTTa.HE.Space
+module
+
+public import Mettapedia.Languages.MeTTa.HE.BindingComposition
+public import Mettapedia.Languages.MeTTa.HE.CoReferencePreservation
+public import Mettapedia.Languages.MeTTa.HE.BagSupportBridge
+public import Mettapedia.Languages.MeTTa.HE.Space
 
 /-!
 # Legacy Variant-Key Query Correctness
@@ -37,6 +39,9 @@ This is not an SR runtime certificate and not a theorem about the public G3
 query interface.  It is retained as the honest legacy cache proof while the MIK /
 LeaTTa runtime line uses the faithful query interface directly.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 
@@ -549,7 +554,7 @@ private theorem filterMap_map_fst_eq {α β γ : Type*}
 
 /-- The legacy inner matching step: match freshened lhs against query, return
 (rhs, bindings) through the historical one-way `simpleMatch` interface. -/
-private def legacyMatchStep (atom : Atom) (fuel : Nat) (lhs' rhs' : Atom) :
+def legacyMatchStep (atom : Atom) (fuel : Nat) (lhs' rhs' : Atom) :
     Option (Atom × Bindings) :=
   match simpleMatch lhs' atom Bindings.empty fuel with
   | some b => some (rhs', b)

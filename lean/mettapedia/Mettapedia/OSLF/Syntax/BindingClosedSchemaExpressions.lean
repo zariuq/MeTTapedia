@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingClosedTerms
+module
+
+public import Mettapedia.OSLF.Syntax.BindingClosedTerms
 
 /-!
 # Independently typed equation-schema expressions
@@ -13,6 +15,8 @@ All expressions are constructed in the original binding constructor
 presentation. Metavariables are not adjoined as unconstrained primitive
 operators, and the encoder does not consult a semantic model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

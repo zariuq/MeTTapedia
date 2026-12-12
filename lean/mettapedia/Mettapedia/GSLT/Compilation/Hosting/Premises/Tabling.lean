@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Premises.Saturation
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.Saturation
 
 /-!
 # The tables of a composed run: saturation read from the clauses
@@ -36,6 +38,9 @@ Controls (`Controls`):
   many instances after its condition (`choice_tables`). A seeded clause `a ⇝ y`, which nothing binds `y` in, has one
   call and one instance and infinitely many answers (`free_tables`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

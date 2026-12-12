@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.IdentityComputationCalibration
-import Mettapedia.OSLF.Framework.LanguagePresheafSharing
+module
+
+public import Mettapedia.GSLT.LanguageDef.IdentityComputationCalibration
+public import Mettapedia.OSLF.Framework.LanguagePresheafSharing
 
 /-!
 # Constructor presheaves do not determine authored identity computation
@@ -10,6 +12,9 @@ calibration supplies two authored presentations with the same constructor
 data and different J-iota computation. This file tests exactly which
 language-dependent native layer retains that distinction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

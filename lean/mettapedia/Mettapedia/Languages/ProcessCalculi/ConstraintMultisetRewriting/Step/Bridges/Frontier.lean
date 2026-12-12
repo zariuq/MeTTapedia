@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventMultiplicity
-import Mettapedia.GSLT.Core.OperationalReadback
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Multiset.AddSub
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventMultiplicity
+public import Mettapedia.GSLT.Core.OperationalReadback
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Multiset.AddSub
 
 /-!
 # Unfolding all named alternatives in a finite frontier
@@ -15,6 +17,9 @@ Finite choice fibres are a hypothesis of this controller, not of the ambient
 event system. Choice-fibre bisimulation lifts to a two-way correspondence of
 frontier controllers, provided it also respects the finished observation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

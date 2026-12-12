@@ -1,4 +1,8 @@
-import Mettapedia.Languages.HOLLight.DefinitionSchemaInstances
+module
+
+public import Mettapedia.Languages.HOLLight.DefinitionSchemaInstances
+
+@[expose] public section
 
 /-!
 # Earned source-substitution closure of universal definition schemas

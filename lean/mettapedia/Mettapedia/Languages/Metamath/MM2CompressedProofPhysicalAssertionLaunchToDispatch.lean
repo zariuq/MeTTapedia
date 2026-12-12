@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeDispatch
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeDrainPreservation
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeDispatch
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeDrainPreservation
 
 /-!
 # Source-bound physical assertion launch through normal dispatch
@@ -14,6 +16,9 @@ The endpoint here is the literal physical result of firing the normal-dispatch
 bridge.  Exact reload publication and the subsequent normal-verifier execution
 remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

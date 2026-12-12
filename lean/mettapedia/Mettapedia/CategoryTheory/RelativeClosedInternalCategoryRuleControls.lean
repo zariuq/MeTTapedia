@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryRuleUniversal
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryInterpretationControls
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorCanonicalExtension
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryRuleUniversal
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryInterpretationControls
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorCanonicalExtension
 
 /-!
 # Passive premises, repeated edge occurrences and rejected firing endpoints
@@ -11,6 +13,8 @@ arrows return their independently supplied functions. Both repeated edge
 weights are retained, including equal supplied occurrences. A well-typed
 firing function with an incorrect target is rejected by full admission.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

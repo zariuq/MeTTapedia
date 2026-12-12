@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.DeclarationFormation
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.IntrinsicMILSemanticAdequacy
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.DeclarationFormation
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.IntrinsicMILSemanticAdequacy
+import all Init.Prelude
 
 /-!
 # Formation-sensitive admission of intrinsic MIL programs
@@ -12,6 +15,9 @@ arbitrary conversion, eliminator reduction, or higher-order lifting.
 Only the family and its two constructors are used below; the dependent
 eliminator declaration is not a dependency of constructor quotation.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

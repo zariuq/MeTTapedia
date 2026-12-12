@@ -1,10 +1,14 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.ValidityPi
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.ValidityPi
 
 /-!
 Pi congruence at the source's left-domain context. The target Pi's formation
 comes from proved source endpoint regularity. Its reducibility is derived
 from semantic comparison, so a right-domain validity hypothesis is not added.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

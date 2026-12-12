@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.DeclarationFaces.Admission
-import Mathlib.Data.List.Pairwise
+module
+
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.Admission
+public import Mathlib.Data.List.Pairwise
 
 /-!
 # Confluence of an admitted declaration, and unique normal forms
@@ -26,6 +28,8 @@ Negative example: with the overlapping equations `(f Z) = Z` and `(f $x) = (S Z)
 `(f Z)` reaches two distinct normal forms (`Examples.overlap_two_normal_forms`), so no confluence
 holds.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

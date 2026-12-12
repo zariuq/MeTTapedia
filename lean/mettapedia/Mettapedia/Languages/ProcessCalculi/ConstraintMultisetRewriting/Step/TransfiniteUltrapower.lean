@@ -1,5 +1,7 @@
-import Mathlib.Order.Filter.FilterProduct
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Charge
+module
+
+public import Mathlib.Order.Filter.FilterProduct
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Charge
 
 /-!
 # Hyperfinite runs: conserved charges through an ultrapower
@@ -28,6 +30,8 @@ fold filter transfers through an ultrapower and not through a reduced power.
 This is a bridge, not a foundation: a hyperfinite run is assembled from finite coordinate runs. A
 germ has no coordinates of its own; what can be read from it is what holds on a set in `U`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryContinuation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryContinuation
 
 /-!
 # Named equation entry in the captured-query source profile
@@ -8,6 +10,9 @@ equations and duplicate occurrences. Selected bodies retain their freshened
 syntax, reached equations, caller goals and predicate cut delimiter. This is
 an entry theorem, not an inlining law or a claim about the bodies' results.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

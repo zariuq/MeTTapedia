@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlIntegerArithmetic
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlIntegerArithmetic
 
 /-! Completed arithmetic helper runs have one exact answer and preserve
 the store and I/O. Source correspondence is supplied separately by the
 operator mapping and exact result codec.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

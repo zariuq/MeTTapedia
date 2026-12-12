@@ -1,6 +1,8 @@
-import Mettapedia.Tools.AuditStandardAxioms
-import Mathlib
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsGrades
+module
+
+public import Mettapedia.Tools.AuditStandardAxioms
+public import Mathlib
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsGrades
 
 /-!
 # Predicate queries of the occurrence store
@@ -25,6 +27,9 @@ of occurrences, each with an identity and a label, and its `PredicateQuery` carr
   `AnnotatedRuns.argmax_not_local`): whether a row is best is decided by a predicate query of the
   whole bag.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

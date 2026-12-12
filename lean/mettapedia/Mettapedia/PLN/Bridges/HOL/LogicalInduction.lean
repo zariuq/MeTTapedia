@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Bridges.HOL.LogicalInductionWorldModelBridge
-import Mettapedia.PLN.Bridges.HOL.LogicalInduction.EmpiricalSpecialCase
-import Mettapedia.PLN.Bridges.HOL.LogicalInduction.Regression
+module
+
+public import Mettapedia.PLN.Bridges.HOL.LogicalInductionWorldModelBridge
+public import Mettapedia.PLN.Bridges.HOL.LogicalInduction.EmpiricalSpecialCase
+public import Mettapedia.PLN.Bridges.HOL.LogicalInduction.Regression
 
 /-!
 # PLN/HOL Logical-Induction Bridges

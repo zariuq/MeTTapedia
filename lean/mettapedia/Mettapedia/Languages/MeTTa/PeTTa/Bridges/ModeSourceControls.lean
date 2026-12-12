@@ -1,7 +1,39 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ModeReadoutSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ModeSourceReplay
-import Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRender
-import Mettapedia.Util.CbvStringLiteral
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ModeReadoutSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ModeSourceReplay
+public import Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRender
+public import Mettapedia.Util.CbvStringLiteral
+
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ModeReadoutSource
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.ModeReadoutSource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ModeSourceReplay
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.ModeSourceReplay
+public meta import Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRender
+import all Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRender
+public meta import Mettapedia.Util.CbvStringLiteral
+import all Mettapedia.Util.CbvStringLiteral
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! Source-text, schema, tie, scope, effect and multiplicity controls for the
 captured CDLP mode adapter. The program is loaded by the existing PeTTa reader.
@@ -168,3 +200,5 @@ theorem unsorted_source_is_not_a_histogram (world : Effects.State) :
   ⟨ModeReadoutSource.source_complete step finish world [1, 2, 2, 1, 1], by decide⟩
 
 end Mettapedia.Languages.MeTTa.PeTTa.Bridges.ModeSourceControls
+
+end

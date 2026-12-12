@@ -1,9 +1,11 @@
-import Mathlib.Data.NNReal.Defs
-import Mettapedia.CognitiveArchitecture.ProblemSolvingMethods
-import Mettapedia.Computability.KolmogorovComplexity.PrefixComplexity
-import Mettapedia.Computability.KolmogorovComplexity.ReferenceMachine
-import Mettapedia.UniversalAI.SelfModification.ProofBackedImprovement
-import Mettapedia.UniversalAI.SolomonoffPrior
+module
+
+public import Mathlib.Data.NNReal.Defs
+public import Mettapedia.CognitiveArchitecture.ProblemSolvingMethods
+public import Mettapedia.Computability.KolmogorovComplexity.PrefixComplexity
+public import Mettapedia.Computability.KolmogorovComplexity.ReferenceMachine
+public import Mettapedia.UniversalAI.SelfModification.ProofBackedImprovement
+public import Mettapedia.UniversalAI.SolomonoffPrior
 
 /-!
 # Omega architecture: source-faithful compositional core
@@ -33,6 +35,8 @@ This file composes those parts.  It does not identify Omega with OmegaClaw,
 does not identify a tool authorization broker with a PSM registry, and does
 not claim that Ozkural's assumed bootstrap was demonstrated in the 2018 paper.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.Omega
 

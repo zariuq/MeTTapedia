@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuest
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveExamples
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuest
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveExamples
+import all Init.Prelude
 
 /-!
 # Indexed and mutual guest schema controls
@@ -9,6 +12,9 @@ inventories. Open index syntax commutes with substitution and, on quoted data,
 agrees with the source index evaluation. Kernel-evaluated replay controls keep
 indices, ordered payload fields, all methods and constructor origins visible.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

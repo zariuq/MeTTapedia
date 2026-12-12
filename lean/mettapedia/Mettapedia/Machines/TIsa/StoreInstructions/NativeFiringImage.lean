@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseProgram
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolvedWorld
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseProgram
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolvedWorld
+
+@[expose] public section
 
 /-!
 # The selected firing's complete byte layout
@@ -83,3 +87,5 @@ theorem Program.placed_of_emitted {trial : Attempt rules world} (program : Progr
     bodyBytes, solved.decline⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeFiringImage
+
+end

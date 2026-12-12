@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.M0GCNativeReplayAdequacy
+module
+
+public import Mettapedia.GSLT.LanguageDef.M0GCNativeReplayAdequacy
 
 /-!
 # Proof-prefix abstract-machine refinement for the M0GC certificate checker
@@ -26,6 +28,9 @@ must discharge separate compiler-correctness or translation-validation
 obligations rather than citing this module as if the C implementation itself
 were verified.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

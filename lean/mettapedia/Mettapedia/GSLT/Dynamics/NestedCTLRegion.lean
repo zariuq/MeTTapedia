@@ -1,7 +1,9 @@
-import Mettapedia.Logic.BDD.NestedCTL
-import Mettapedia.Logic.CTLContextualInformation
-import Mettapedia.Logic.BDD.Canonical
-import Mettapedia.GSLT.Dynamics.RegionPortfolio
+module
+
+public import Mettapedia.Logic.BDD.NestedCTL
+public import Mettapedia.Logic.CTLContextualInformation
+public import Mettapedia.Logic.BDD.Canonical
+public import Mettapedia.GSLT.Dynamics.RegionPortfolio
 
 /-!
 # Nested symbolic CTL as an observation-qualified region
@@ -12,6 +14,8 @@ continuations. The transition model, labels and valid-state domain remain
 parameters of the certificate. Solver counts and MeTTa driver counts are not
 identified by this value-observer adapter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

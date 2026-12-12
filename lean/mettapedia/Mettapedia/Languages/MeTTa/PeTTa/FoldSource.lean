@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
 
 /-!
 # Captured-input PeTTa fold driver
@@ -15,6 +17,8 @@ the old evaluator already dispatches this host operation. Evaluating arbitrary
 outer argument expressions, effectful/nondeterministic host folds, callback
 exceptions and native dispatch correspondence remain separate boundaries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

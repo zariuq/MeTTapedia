@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetOperations
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetOperations
 
 /-!
 # The target-classification comparison preserves the original free fold
@@ -8,6 +10,9 @@ valuations to valuations on the actual image objects. At a generic event it
 uses the specified event comparison, and at every represented firing tree
 it agrees with the image of the independently defined operation arrow.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

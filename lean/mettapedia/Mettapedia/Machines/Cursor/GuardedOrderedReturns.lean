@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Cursor.OrderedReturnLoans
-import Mettapedia.Machines.CMemory.SpatialLoans
+module
+
+public import Mettapedia.Machines.Cursor.OrderedReturnLoans
+public import Mettapedia.Machines.CMemory.SpatialLoans
 
 /-!
 # Guarded transfer of ordered returns
@@ -9,6 +11,8 @@ loan protects this observation from writes to the same cell during a
 transfer. The accepted prefix is committed once, and a refused installation
 leaves the producer's pending occurrence available.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -105,11 +109,11 @@ theorem settles_pending (directory : Cell → Receiver Stamp Cursor) (cell : Cel
     · have atPosition : offered = reader.position (directory cell).cursor := by
         simp [accepts] at accepted
         exact accepted.2
-      simp only [transfer, accepted, if_true, Read.take, pulled, Function.update_self,
+      simp only [transfer, accepted, ite_true, Read.take, pulled, Function.update_self,
         Option.isSome_some]
       rw [atPosition, commit_exact reader pulled]
       exact ⟨rfl, .idle, fun h => by cases h⟩
-    · simp only [transfer, if_neg accepted, Option.isSome_none, refusal_keeps_loan, Option.map_none]
+    · simp only [transfer, ite_eq_right accepted, Option.isSome_none, refusal_keeps_loan, Option.map_none]
       exact ⟨trivial, .held pulled, fun _ => ⟨trivial, trivial⟩⟩
 
 theorem installed_prefix (directory : Cell → Receiver Stamp Cursor) (cell : Cell)
@@ -150,8 +154,8 @@ theorem installed_nonempty_prefix_cannot_replay (directory : Cell → Receiver S
 
 namespace Controls
 
-private def testReader := listReader Nat String
-private def directory : Unit → Receiver Nat (Nat × List Nat × String) :=
+def testReader := listReader Nat String
+def directory : Unit → Receiver Nat (Nat × List Nat × String) :=
   fun _ => ⟨2, (0, [7, 7, 9], "cancelled")⟩
 
 theorem accepted_occurrence_advances_the_receiver :

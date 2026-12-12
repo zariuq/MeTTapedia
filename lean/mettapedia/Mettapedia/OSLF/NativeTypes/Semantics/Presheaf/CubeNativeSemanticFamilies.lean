@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubePresheafCode
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeHeaderRanks
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementEvidenceExtraction
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubePresheafCode
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeHeaderRanks
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementEvidenceExtraction
 
 /-!
 # Actual native code carriers and typing fibres
@@ -9,6 +11,9 @@ Code carriers are the free presheaves over the prior operational carriers.
 The binary native family is the independent kinding projection's actual
 fibre, pulled back along the two ordered variables of its declaration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

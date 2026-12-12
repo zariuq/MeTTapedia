@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.IncrementalCompressionExternalGuidanceReceipt
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.IncrementalCompressionExternalGuidanceReceipt
 
 /-!
 # Executable checking of external incremental-compression artifacts
@@ -14,6 +16,9 @@ authority, alter the candidate family, or weaken revision validation.  A raw
 artifact that is incomplete, duplicated, poorly calibrated, or stale yields no
 guidance, and candidate retains ordinary source execution.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates
 namespace IncrementalCompressionExternalArtifactChecker

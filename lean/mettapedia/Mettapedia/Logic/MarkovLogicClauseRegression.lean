@@ -1,4 +1,6 @@
-import Mettapedia.Logic.MarkovLogicClauseWorldModel
+module
+
+public import Mettapedia.Logic.MarkovLogicClauseWorldModel
 
 /-!
 # Clause-Level MLN Regression Tests
@@ -15,6 +17,9 @@ Each regression verifies an exact `queryProb` value at a concrete MLN instantiat
 2. **Conflicting soft**: 1 atom, 2 opposing clauses. Intermediate strength 3/5.
 3. **Hard zero**: 1 atom, hard constraint (unsatisfied=0). Impossible query → strength 0.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicClauseRegression
 

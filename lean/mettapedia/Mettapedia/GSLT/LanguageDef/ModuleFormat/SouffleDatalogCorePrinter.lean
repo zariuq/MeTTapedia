@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourceToCore
-import Mettapedia.GSLT.Parsing.DeclaredConstructorPrinter
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourceToCore
+public import Mettapedia.GSLT.Parsing.DeclaredConstructorPrinter
 
 /-! Printing reified Datalog source constructors through authored syntax.
 The printer consumes Core patterns, not retained input slices or derivations.
 Source evidence proves that this independent computation recovers the exact
 source text. Semantic ProgramData printing and packed-parse selection remain
 separate contracts. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

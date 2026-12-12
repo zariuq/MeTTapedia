@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryBinding
-import Mettapedia.Languages.MeTTa.PeTTa.DestinationMatchSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryBinding
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryBinding
+public import Mettapedia.Languages.MeTTa.PeTTa.DestinationMatchSource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.DestinationMatchSource
 
 /-!
 # Surface query controls over the existing occurrence driver
@@ -8,6 +12,9 @@ The executable examples enter through an authored expression, not an externally
 supplied query operation. The kernel controls separately check retained
 ownership requests and the two-way occurrence frontier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

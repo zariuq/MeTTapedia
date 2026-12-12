@@ -1,11 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureSourceSoundness
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureExact
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureTermination
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRPlanAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRLanguageValidation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureSourceSoundness
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureExact
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureTermination
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRPlanAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRLanguageValidation
 
 /-! The retained MeTTa closure loop returns a frame whose completed fact
 observation is exactly the independent Datalog derivability judgment. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

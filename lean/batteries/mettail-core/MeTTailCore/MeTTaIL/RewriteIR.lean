@@ -1,5 +1,11 @@
-import MeTTailCore.ArtifactText
-import MeTTailCore.MeTTaIL.RewriteIRV2
+module
+
+meta import MeTTailCore.Tools.EnumIndex
+meta import MeTTailCore.Tools.ReprMatchers
+public import MeTTailCore.ArtifactText
+public import MeTTailCore.MeTTaIL.RewriteIRV2
+
+public section
 
 namespace MeTTailCore.MeTTaIL.RewriteIR
 
@@ -11,7 +17,9 @@ inductive RewriteIRRuleMode where
   | ordinaryForward
   | compatHead
   | symbolicOutput
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.RewriteIR.RewriteIRRuleMode
+derive_enum_index _root_.MeTTailCore.MeTTaIL.RewriteIR.RewriteIRRuleMode
+deriving instance @[expose] BEq for _root_.MeTTailCore.MeTTaIL.RewriteIR.RewriteIRRuleMode
 
 structure RewriteIRRule where
   ruleId : String
@@ -32,34 +40,36 @@ structure RewriteIRRule where
   rhsEvalRequires : List String := []
   ruleMode : RewriteIRRuleMode := .ordinaryForward
   rootUpdate : Option RootUpdateHint := none
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.RewriteIR.RewriteIRRule
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaIL.RewriteIR.RewriteIRRule
 
 structure RewriteIRArtifact where
   schemaVersion : Nat := 2
   dialect : String
   rules : List RewriteIRRule
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.RewriteIR.RewriteIRArtifact
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaIL.RewriteIR.RewriteIRArtifact
 
-private def sortListByKey {α : Type} (xs : List α) (key : α → String) : List α :=
+@[expose] def sortListByKey {α : Type} (xs : List α) (key : α → String) : List α :=
   (xs.toArray.qsort (fun a b => key a < key b)).toList
 
-private def orderedUniq (xs : List String) : List String :=
+@[expose] def orderedUniq (xs : List String) : List String :=
   xs.eraseDups
 
-private def orderedUniqNat (xs : List Nat) : List Nat :=
+@[expose] def orderedUniqNat (xs : List Nat) : List Nat :=
   xs.eraseDups
 
-private def normalizeFlow (f : PremiseVarFlow) : PremiseVarFlow :=
+@[expose] def normalizeFlow (f : PremiseVarFlow) : PremiseVarFlow :=
   { f with
     premiseVars := orderedUniq f.premiseVars
     introducedVars := orderedUniq f.introducedVars }
 
-private def normalizeRootUpdate (h : RootUpdateHint) : RootUpdateHint :=
+@[expose] def normalizeRootUpdate (h : RootUpdateHint) : RootUpdateHint :=
   { h with
     preservedArgPositions := orderedUniqNat h.preservedArgPositions
     changedArgPositions := orderedUniqNat h.changedArgPositions }
 
-private def normalizeRule (r : RewriteIRRule) : RewriteIRRule :=
+@[expose] def normalizeRule (r : RewriteIRRule) : RewriteIRRule :=
   { r with
     sourceLabel := if r.sourceLabel.isEmpty then r.sourceInstr else r.sourceLabel
     premiseRelations := (sortListByKey r.premiseRelations id).eraseDups
@@ -70,30 +80,30 @@ private def normalizeRule (r : RewriteIRRule) : RewriteIRRule :=
     rhsEvalRequires := orderedUniq r.rhsEvalRequires
     rootUpdate := r.rootUpdate.map normalizeRootUpdate }
 
-private def normalizeArtifact (a : RewriteIRArtifact) : RewriteIRArtifact :=
+@[expose] def normalizeArtifact (a : RewriteIRArtifact) : RewriteIRArtifact :=
   { a with
     rules := sortListByKey (a.rules.map normalizeRule)
       (fun r => s!"{r.sourceInstr}:{r.priority}:{r.ruleId}:{r.ruleName}") }
 
-private def renderStringList (xs : List String) : String :=
+@[expose] def renderStringList (xs : List String) : String :=
   "[" ++ String.intercalate "," (xs.map jsonStr) ++ "]"
 
-private def renderNatList (xs : List Nat) : String :=
+@[expose] def renderNatList (xs : List Nat) : String :=
   "[" ++ String.intercalate "," (xs.map jsonNat) ++ "]"
 
-private def renderRuleMode : RewriteIRRuleMode → String
+@[expose] def renderRuleMode : RewriteIRRuleMode → String
   | .ordinaryForward => "\"ordinary_forward\""
   | .compatHead => "\"compat_head\""
   | .symbolicOutput => "\"symbolic_output\""
 
-private def renderPremiseVarFlow (f : PremiseVarFlow) : String :=
+@[expose] def renderPremiseVarFlow (f : PremiseVarFlow) : String :=
   "{"
     ++ "\"premise_index\":" ++ jsonNat f.premiseIndex ++ ","
     ++ "\"premise_vars\":" ++ renderStringList f.premiseVars ++ ","
     ++ "\"introduced_vars\":" ++ renderStringList f.introducedVars
   ++ "}"
 
-private def renderRootUpdateHint (h : RootUpdateHint) : String :=
+@[expose] def renderRootUpdateHint (h : RootUpdateHint) : String :=
   "{"
     ++ "\"lhs_root_ctor\":" ++ jsonStr h.lhsRootCtor ++ ","
     ++ "\"rhs_root_ctor\":" ++ jsonStr h.rhsRootCtor ++ ","
@@ -103,7 +113,7 @@ private def renderRootUpdateHint (h : RootUpdateHint) : String :=
     ++ "\"changed_arg_positions\":" ++ renderNatList h.changedArgPositions
   ++ "}"
 
-private def renderRule (r : RewriteIRRule) : String :=
+@[expose] def renderRule (r : RewriteIRRule) : String :=
   "{"
     ++ "\"rule_id\":" ++ jsonStr r.ruleId ++ ","
     ++ "\"rule_name\":" ++ jsonStr r.ruleName ++ ","
@@ -132,7 +142,7 @@ private def renderRule (r : RewriteIRRule) : String :=
       | none => "null")
   ++ "}"
 
-def RewriteIRArtifact.renderJson (a : RewriteIRArtifact) : String :=
+@[expose] def RewriteIRArtifact.renderJson (a : RewriteIRArtifact) : String :=
   let norm := normalizeArtifact a
   "{"
     ++ "\"schema_version\":" ++ jsonNat norm.schemaVersion ++ ","
@@ -140,14 +150,14 @@ def RewriteIRArtifact.renderJson (a : RewriteIRArtifact) : String :=
     ++ "\"rules\":[" ++ String.intercalate "," (norm.rules.map renderRule) ++ "]"
   ++ "}"
 
-private def isRuleId (rule : String) : Bool :=
+@[expose] def isRuleId (rule : String) : Bool :=
   if !rule.startsWith "R" then
     false
   else
     let tail := (rule.drop 1).toString
     !tail.isEmpty && tail.toList.all Char.isDigit
 
-private def lintRule (r : RewriteIRRule) : List String :=
+@[expose] def lintRule (r : RewriteIRRule) : List String :=
   let idErrs :=
     if isRuleId r.ruleId then
       []
@@ -193,7 +203,7 @@ private def lintRule (r : RewriteIRRule) : List String :=
       [s!"{r.ruleId}: rhs_eval_requires must be a subset of rhs_vars"])
   idErrs ++ nameErrs ++ sourceErrs ++ reprErrs ++ premErrs ++ flowErrs ++ rhsErrs
 
-def RewriteIRArtifact.lintErrors (a : RewriteIRArtifact) : List String :=
+@[expose] def RewriteIRArtifact.lintErrors (a : RewriteIRArtifact) : List String :=
   let norm := normalizeArtifact a
   let schemaErrs :=
     if norm.schemaVersion < 1 then
@@ -214,15 +224,15 @@ def RewriteIRArtifact.lintErrors (a : RewriteIRArtifact) : List String :=
   schemaErrs ++ dialectErrs ++ dupRuleIds
     ++ (norm.rules.map lintRule).foldl (· ++ ·) []
 
-def RewriteIRArtifact.isLintClean (a : RewriteIRArtifact) : Bool :=
+@[expose] def RewriteIRArtifact.isLintClean (a : RewriteIRArtifact) : Bool :=
   a.lintErrors.isEmpty
 
-def checksumText (text : String) : UInt64 := MeTTailCore.ArtifactText.checksumText text
+@[expose] def checksumText (text : String) : UInt64 := MeTTailCore.ArtifactText.checksumText text
 
-def RewriteIRArtifact.checksum (a : RewriteIRArtifact) : UInt64 :=
+@[expose] def RewriteIRArtifact.checksum (a : RewriteIRArtifact) : UInt64 :=
   checksumText a.renderJson
 
-def RewriteIRArtifact.checksumString (a : RewriteIRArtifact) : String :=
+@[expose] def RewriteIRArtifact.checksumString (a : RewriteIRArtifact) : String :=
   toString a.checksum
 
 end MeTTailCore.MeTTaIL.RewriteIR

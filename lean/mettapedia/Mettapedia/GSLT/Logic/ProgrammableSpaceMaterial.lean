@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.ProgrammableSpaceReachability
-import Mettapedia.GSLT.Logic.ConstructiveObservedMaterialInterpretation
-import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraControls
+module
+
+public import Mettapedia.GSLT.Core.ProgrammableSpaceReachability
+public import Mettapedia.GSLT.Logic.ConstructiveObservedMaterialInterpretation
+public import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraControls
 
 /-!
 # Material behaviour of programmable spaces
@@ -20,6 +22,9 @@ interpretation identifies exactly contextual bisimilarity preserving those
 readings. Its bare material coordinate may forget readings, under the precise
 criterion proved below. No global finality or extra set axiom is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.CanonicalSourceHornElaboration
+module
+
+public import Mettapedia.GSLT.Parsing.CanonicalSourceHornElaboration
 
 /-!
 # Canonical authored-GSLT source checker
@@ -9,16 +11,19 @@ structural source admission predicate.  It authenticates the source artifact;
 semantic adequacy of its directed rules is a separate theorem obligation.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Tools.CheckCanonicalSourceGSLT
 
 open Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
 open Mettapedia.GSLT.LanguageDef.CanonicalSourceGSLT
 open Mettapedia.GSLT.Parsing.CanonicalSourceHornElaboration
 
-private def usage : String :=
+def usage : String :=
   "usage: CheckCanonicalSourceGSLT (--schema | --composition | --horn-composition) source1.metta [source2.metta ...]"
 
-private def decodeFile (path : String) : IO (Option Source) := do
+def decodeFile (path : String) : IO (Option Source) := do
   let contents <- IO.FS.readFile path
   match Algorithms.MeTTa.Simple.Parser.parseSExprWithDetailed
       MeTTailCore.MeTTaSyntax.petta contents with
@@ -41,7 +46,7 @@ private def decodeFile (path : String) : IO (Option Source) := do
           IO.eprintln s!"{path}: expected exactly one canonical gslt-presentation-v1 fact"
           pure none
 
-private def decodeFiles : List String -> IO (Option (List Source))
+def decodeFiles : List String -> IO (Option (List Source))
   | [] => pure (some [])
   | path :: paths => do
       let source <- decodeFile path

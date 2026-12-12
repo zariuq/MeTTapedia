@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoSeededScopeReceipts
-import Mettapedia.OSLF.Syntax.RhoIntrinsicSealedCanonical
+module
+
+public import Mettapedia.OSLF.Framework.RhoSeededScopeReceipts
+public import Mettapedia.OSLF.Syntax.RhoIntrinsicSealedCanonical
 
 /-!
 # Seeded scopes have actual authored closed rho names
@@ -10,6 +12,9 @@ Consequently every member of the seeded scope lies in the earned sealed
 carrier, and its independently authored canonical name decodes to precisely
 the supplied source class. This is a static admission comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

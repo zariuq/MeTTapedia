@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.FutureResponses
-import Mettapedia.GSLT.Topos.PresheafPredicateQuantifierBaseChangeControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.FutureResponses
+public import Mettapedia.GSLT.Topos.PresheafPredicateQuantifierBaseChangeControls
 
 /-!
 # Present response coverage and future response coverage differ
@@ -9,6 +11,8 @@ after restriction. Present coverage therefore holds with no responses,
 while universal may membership correctly refuses it. A second control
 supplies the actual future response and satisfies the classifier.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.ExpressionSourceHistory
-import Mettapedia.Languages.C11.IntegerMemoryControls
+module
+
+public import Mettapedia.Languages.C11.ExpressionSourceHistory
+public import Mettapedia.Languages.C11.IntegerMemoryControls
 
 /-!
 # Effectful integer-expression controls
@@ -11,6 +13,8 @@ memory occurrences, and retain exact effects across a paused prefix.
 Undefined arithmetic, conversion signals, object traps and refused memory
 admission remain separate observations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

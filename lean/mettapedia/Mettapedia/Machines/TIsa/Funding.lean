@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.CellEffects
+module
+
+public import Mettapedia.Machines.TIsa.CellEffects
 
 /-!
 # Source-grade payments as ordinary resource transitions
@@ -13,6 +15,8 @@ cells. The finite-profile theorem gives realization and reflection for these
 semantic recipes. C admission, native emission and whole-program cost laws
 require their own refinement proofs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

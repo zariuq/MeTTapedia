@@ -1,8 +1,13 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecutablePorts
-import Mettapedia.Machines.OrderedProtocol.CheckedCompletion
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecutablePorts
+public import Mettapedia.Machines.OrderedProtocol.CheckedCompletion
 
 /-! A returned batch consumes only its nearest continuation. Its offer
 handles both ordinary and snapshot continuations without changing the world. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -76,7 +81,7 @@ theorem complete {services : WorldServices Context World} {p : Policy} {frame : 
       | ordinary other => exact Prod.ext (other.functional ordinary).1 (other.functional ordinary).2
       | collect _ => cases ordinary
 
-private def offerAt (code : Presentation Context World) (env : WorldEnvironment Context World) (p : Policy)
+def offerAt (code : Presentation Context World) (env : WorldEnvironment Context World) (p : Policy)
     (frame : Continuation) (batch : List Result) (chosen : Prepared env.services p frame batch)
     (width : Width) (size : chosen.val.2.length = width.slots.length) : Offer (HEControlOnTransform.operations code env p) :=
   ⟨returnPort width, [atom (continuationData frame), answerField batch], replyData chosen.val.1 chosen.val.2, by

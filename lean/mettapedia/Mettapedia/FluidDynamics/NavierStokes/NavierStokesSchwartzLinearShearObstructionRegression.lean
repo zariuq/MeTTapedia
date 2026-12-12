@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzLinearShearObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzLinearShearObstruction
 
 /-!
 # Navier-Stokes Schwartz linear-shear obstruction regression
 
 Focused theorem-level checks for the affine linear-shear Schwartz obstruction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

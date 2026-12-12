@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypePolicyAgreement
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeTypeReadApplications
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypePolicyAgreement
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeTypeReadApplications
 
 /-!
 # Current annotation policy for the authored range source
@@ -9,6 +11,8 @@ occurrence-scoped reads therefore migrate to the corrected annotation policy
 without changing answers or private allocation. The theorem applies at every
 depth, including unfinished recursive reads, and to all three inquiry roles.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Machines.SourceBudget
-import Mettapedia.GSLT.Core.OperationalReadback
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Machines.SourceBudget
+public import Mettapedia.GSLT.Core.OperationalReadback
 
 /-!
 # The executable frame representation as an operational correspondence
@@ -11,6 +13,9 @@ interfaces. No machine step is erased: every target step from an encoded
 frame state reads back to exactly one executable step, including steps in
 the middle of a pending evaluation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSourcePlan
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureCommitLaws
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSourcePlan
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureCommitLaws
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureMachine
 
 /-! A completed shared snapshot search publishes every authorized source
 inference. If committing that complete publication adds no facts, the source
 fact set is closed under all of its clauses. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.HostGoalMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.HostGoalMachine
 
 /-!
 # Cut scopes and host goals
@@ -58,6 +60,8 @@ the equation, before the body runs.  If a cut could come before that output, an 
 cut and then fail at its return would never run, and its cut would never drop the alternatives the
 reference drops.  The exposed output must stop at a cut.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

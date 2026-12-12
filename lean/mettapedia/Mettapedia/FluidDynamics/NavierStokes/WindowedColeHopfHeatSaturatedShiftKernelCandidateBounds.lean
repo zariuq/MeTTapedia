@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelCandidateSigns
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelCandidateSigns
 
 /-!
 # Windowed Cole-Hopf Saturated Shift-Kernel: CandidateBounds
 
 Candidate-level absolute coefficient bounds and zero-mass/nonzero-saturation obstructions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.HOLKernelTermTyping
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelTermTyping
 
 /-!
 # Binding controls for constructive MM0 HOL term typing
@@ -10,6 +12,8 @@ proof under the same assumption, without removing or changing it. A variable
 term needs no unused fresh slot; its occupied context still refuses an
 abstraction at that same slot.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

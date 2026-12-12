@@ -1,6 +1,8 @@
-import Mettapedia.InformationTheory.KnowledgeQuantification.Basic
-import Mettapedia.Logic.ProofSharingBounds
-import Mathlib.Analysis.SpecificLimits.Normed
+module
+
+public import Mettapedia.InformationTheory.KnowledgeQuantification.Basic
+public import Mettapedia.Logic.ProofSharingBounds
+public import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
 # Theoretical knowledge of shared and unshared proofs
@@ -21,6 +23,9 @@ certificate as the theory and an explanandum of `E` units of certificate size:
 * `tendsto_tree_knowledge` and `tendsto_dag_knowledge`: settling `(n + 1)^3` uses, tree proofs
   tend to no knowledge and the shared certificate to full knowledge.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

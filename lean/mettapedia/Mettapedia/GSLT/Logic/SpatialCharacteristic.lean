@@ -1,8 +1,10 @@
-import Mathlib.Data.Multiset.Basic
-import Mathlib.Data.Multiset.AddSub
-import Mathlib.Data.Multiset.ZeroCons
-import Mathlib.Order.Defs.Unbundled
-import Mettapedia.GSLT.Logic.SeparationAlgebra
+module
+
+public import Mathlib.Data.Multiset.Basic
+public import Mathlib.Data.Multiset.AddSub
+public import Mathlib.Data.Multiset.ZeroCons
+public import Mathlib.Order.Defs.Unbundled
+public import Mettapedia.GSLT.Logic.SeparationAlgebra
 
 /-!
 # Spatial formulas over an atomic soup
@@ -34,6 +36,8 @@ which relation it means.
 Nothing here is about any particular calculus.  A calculus supplies the shapes
 of its atoms, the arguments of an atom, and the bag of a term.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

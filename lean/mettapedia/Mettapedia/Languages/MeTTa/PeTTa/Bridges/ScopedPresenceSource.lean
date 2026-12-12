@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedOnceSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedOnceSource
 
 /-! Collected literal presence in the captured-query source profile, retaining
 the source allocator and caller at both successful and refused copy boundaries. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

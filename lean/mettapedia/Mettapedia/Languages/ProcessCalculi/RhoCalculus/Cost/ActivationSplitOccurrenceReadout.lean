@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationOccurrenceReadout
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationOccurrenceReadout
 
 /-!
 # Exact split surfaces in the admitted parser domain
@@ -8,6 +10,9 @@ signature Patterns. Their exact cover spends two physical cells even when
 the signing atoms agree. This reads the concrete split rho interface; it
 does not add an authored split rewrite to the generated whole-rule language.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Stores
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Stores
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Std.Data.String.ToNat
 
 /-!
 # Disequality derived by the language's own rules
@@ -19,6 +21,9 @@ first-order ground terms of the signature, the language then derives `Equal(a, b
 The derivations are steps of the reference semantics (`ReferenceStep.StepValid`), the meaning the native types of the
 language are stated over.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -300,6 +305,49 @@ theorem applyBindingsScoped_fvar {lhs : Pattern} {bindings : Bindings} {depth : 
     cases first
     cases applied
 
+/-- Lowering leaves a first-order term unchanged. -/
+theorem lowerBVars?_firstOrder (cutoff shift : Nat) {term : Pattern} (first : FirstOrder term) :
+    Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars? cutoff shift term = some term := by
+  induction first with
+  | @apply constructor arguments _ unchanged =>
+      have listed : ∀ (items : List Pattern), (∀ item ∈ items,
+          Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars? cutoff shift item = some item) →
+          Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVarsList? cutoff shift items = some items := by
+        intro items
+        induction items with
+        | nil => intro _; rfl
+        | cons item items ih =>
+            intro each
+            simp [Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVarsList?, each item List.mem_cons_self,
+              ih fun other inside => each other (List.mem_cons_of_mem _ inside)]
+      simp [Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars?, listed arguments unchanged]
+
+/-- A first-order value moves between depths unchanged. -/
+theorem moveBVars_firstOrder (capture use : Nat) {value : Pattern} (first : FirstOrder value) :
+    moveBVars capture use value = some value := by
+  simp only [moveBVars]
+  split
+  · rw [liftBVars_firstOrder _ _ first]
+  · exact lowerBVars?_firstOrder _ _ first
+
+/-- The capture convention gives back the first-order value plain application gives a variable. -/
+theorem applyBindingsMoved?_fvar {lhs : Pattern} {bindings : Bindings} {depth : Nat} {name : String}
+    {value : Pattern} (first : FirstOrder value) (applied : applyBindings bindings (.fvar name) = value) :
+    applyBindingsMoved? lhs bindings depth (.fvar name) = some value := by
+  simp only [applyBindings] at applied
+  simp only [applyBindingsMoved?]
+  cases found : bindings.find? (fun entry => entry.1 == name) with
+  | none =>
+      simp only [found] at applied
+      subst applied
+      cases first
+  | some entry =>
+      simp only [found] at applied
+      subst applied
+      cases captured : captureDepth name 0 lhs with
+      | none => rfl
+      | some dc => exact moveBVars_firstOrder dc depth first
+
 /-- The variables of a constructor pattern are match-correct. -/
 theorem isMatchCorrectList_variablesFrom (family : String) : ∀ start count,
     isMatchCorrectListAux (variablesFrom family start count) = true
@@ -463,15 +511,16 @@ theorem ne_of_derives_unequal (privacy : Private language signature) {first : Pa
       | cons premise rest =>
           cases premise with
           | base isBaseTrue _ => simp [isBase] at isBaseTrue
-          | step endpoints stepped matchedYes _ =>
+          | step endpoints moved stepped matchedYes _ =>
               simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
               obtain ⟨rfl, rfl⟩ := endpoints
               have candidateYes := eq_yes_of_mem_matchPattern matchedYes
               subst candidateYes
-              rw [applyBindingsScoped_apply] at stepped
-              simp only [List.map_cons, List.map_nil] at stepped
-              rw [applyBindingsScoped_fvar (members _ leftMember) leftValueDef.symm,
-                applyBindingsScoped_fvar rightFirst rightValueDef.symm] at stepped
+              rw [applyBindingsMoved?_apply, applyBindingsMovedList?_cons, applyBindingsMovedList?_cons,
+                applyBindingsMovedList?_nil, applyBindingsMoved?_fvar (members _ leftMember) leftValueDef.symm,
+                applyBindingsMoved?_fvar rightFirst rightValueDef.symm] at moved
+              simp only [Option.bind_some, Option.map_some, Option.some.injEq] at moved
+              subst moved
               have apart := inner leftValue leftMember rightFirst ⟨_, stepped⟩
               intro same
               rw [← same] at secondEq
@@ -525,12 +574,12 @@ theorem derives_unequal_of_ne (rules : ∀ rule ∈ disequalityRules signature, 
     have premises : PremisesValid relEnv language (captureSites (argumentRule (constructor, arguments.length) position))
         initial (argumentRule (constructor, arguments.length) position).premises
         [.premiseStep premiseWitness yes [] initial] initial := by
-      refine .cons (.step rfl ?_ ?_ (mergeBindings_nil_right initial)) (.nil initial)
-      · rw [applyBindingsScoped_apply]
-        simp only [List.map_cons, List.map_nil]
-        rw [applyBindingsScoped_fvar (members _ (List.getElem_mem inside)).firstOrder leftAt,
-          applyBindingsScoped_fvar (valueMembers _ (List.getElem_mem _)).firstOrder rightAt]
-        exact premiseStep
+      refine .cons (.step rfl (by
+          rw [applyBindingsMoved?_apply, applyBindingsMovedList?_cons, applyBindingsMovedList?_cons,
+            applyBindingsMovedList?_nil,
+            applyBindingsMoved?_fvar (members _ (List.getElem_mem inside)).firstOrder leftAt,
+            applyBindingsMoved?_fvar (valueMembers _ (List.getElem_mem _)).firstOrder rightAt]
+          rfl) premiseStep ?_ (mergeBindings_nil_right initial)) (.nil initial)
       · rw [matchPattern_firstOrder yes_firstOrder yes]
         simp
     exact stepValid_of_rule (rules _ ruleMember) (leftByCapture_of_mem_disequalityRules ruleMember) matchedInitial

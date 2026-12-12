@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalWork
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceArchiveCoverage
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceAdjacencyTracking
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceModalReadouts
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalWork
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceArchiveCoverage
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceAdjacencyTracking
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceModalReadouts
 
 /-!
 # Local drained jobs certify all equation-free occurrences
@@ -12,6 +14,9 @@ publication invariants. In an equation-free profile there are no semantic
 equation edges at any source, so these local archives establish the complete
 occurrence and endpoint contracts without enumerating ambient terms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

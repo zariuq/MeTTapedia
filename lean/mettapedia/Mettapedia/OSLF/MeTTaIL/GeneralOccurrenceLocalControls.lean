@@ -1,4 +1,15 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalCompletion
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalCompletion
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalCompletion
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceCertificate
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceCertificate
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalWork
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalWork
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceSemantics
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceSemantics
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFrontier
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFrontier
 
 /-!
 # Local coverage controls with binders and ordered conditional origins
@@ -7,6 +18,9 @@ The authored rules require a finite input query. Two identical declarations
 and two identical provider rows remain four distinct firing origins. The
 same query executes at a typed site beneath an object-language binder.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

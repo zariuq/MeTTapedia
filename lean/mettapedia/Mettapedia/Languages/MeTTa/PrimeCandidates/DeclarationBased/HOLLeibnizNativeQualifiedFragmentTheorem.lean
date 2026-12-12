@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLLeibnizNativeQualifiedHOTGOperationalIntegration
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.UniformListCognitiveWorkload
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLLeibnizNativeQualifiedHOTGOperationalIntegration
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.UniformListCognitiveWorkload
 
 /-!
 # The qualified STT/HOL fragment inside the native dependent tower
@@ -25,6 +27,9 @@ semantic Hilbert-choice operation.  That model property is separate from the
 source compiler, whose exact structural classifier does not gain an extra
 choice rule from the model.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.UniverseLevel
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

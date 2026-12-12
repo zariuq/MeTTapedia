@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualDoctrine
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPropositions
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualComprehensionSyntax
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualDoctrine
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPropositions
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualComprehensionSyntax
 
 /-!
 # Ordinary propositions in the generated dependent model
@@ -10,6 +12,8 @@ fibre. Its quotation and readout retain the supplied complete term class,
 are inverse, and follow actual quotient substitutions. This is a local
 logical capability, not a classifier for every source-category subobject.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeRelation
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeRelation
 
 /-!
 # HE's type relation as a tree automaton over solved typings
@@ -84,6 +86,9 @@ The model covers symbol-headed values without subtype declarations and
 without declarations whose subject is an expression; `%Undefined%` inside a
 declared type is a symbol here, where HE matches it with anything.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

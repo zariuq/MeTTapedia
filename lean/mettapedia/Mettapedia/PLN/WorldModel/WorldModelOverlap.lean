@@ -1,4 +1,6 @@
-import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
+module
+
+public import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
 
 /-!
 # Generic WM Overlap Layer
@@ -9,6 +11,8 @@ Non-additive perimeter layer over the existing `WorldModel` interface:
 - add overlap-aware merge semantics as extra structure;
 - recover additive evidence when an explicit independence predicate holds.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.WorldModelOverlap
 

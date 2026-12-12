@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Topos.PresheafPredicateHeyting
-import Mettapedia.GSLT.Topos.PresheafPredicateTotalProducts
-import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
+module
+
+public import Mettapedia.GSLT.Topos.PresheafPredicateHeyting
+public import Mettapedia.GSLT.Topos.PresheafPredicateTotalProducts
+public import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
 
 /-!
 # Exponentials of the total presheaf predicate category
@@ -49,6 +51,8 @@ projection is recorded only as the object-level identity `expTotal_base`.
 - Jacobs, "Categorical Logic and Type Theory" (1999), Ch. 1 and Ch. 9.
 - Mac Lane–Moerdijk, "Sheaves in Geometry and Logic" (1994), Ch. I.6.
 -/
+
+@[expose] public section
 
 open _root_.CategoryTheory MonoidalCategory CartesianMonoidalCategory
 

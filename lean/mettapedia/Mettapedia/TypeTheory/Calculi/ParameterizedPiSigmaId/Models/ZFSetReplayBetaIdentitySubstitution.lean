@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayBetaIdentitySubstitution
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplaySubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayBetaIdentitySubstitution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplaySubstitution
 
 /-!
 # The checked beta-identity substitution square
@@ -10,6 +12,8 @@ images. Root-decoder naturality is needed for preservation of checking; the
 beta path itself contains no root request. The image certificates and their
 set meanings remain explicit evidence, not reconstructed erased terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Std
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+meta import MeTTailCore.Tools.EnumIndex
+public import Std
 
 /-!
 # Bare-dollar occurrence and sharing policies
@@ -16,6 +20,8 @@ states the public anonymous-discard requirements and proves that `fresh` is
 the unique policy among these contenders that satisfies them.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.BareDollarTournament
 
 inductive Value where
@@ -23,7 +29,8 @@ inductive Value where
   | reference : Nat → Value
   | pair : Value → Value → Value
   | quotedDollar : Value
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PrimeCandidates.BareDollarTournament.Value
+deriving instance DecidableEq for _root_.Mettapedia.Languages.MeTTa.PrimeCandidates.BareDollarTournament.Value
 
 def dollarSymbol : Nat := 0
 def acceptedSymbol : Nat := 1
@@ -35,7 +42,7 @@ inductive VarKey where
   | structural : Nat → VarKey
   | anonymous : Nat → VarKey
   | sharedDollar : VarKey
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PrimeCandidates.BareDollarTournament.VarKey
 
 def keyEq (left right : VarKey) : Bool :=
   match left with
@@ -97,7 +104,7 @@ inductive Pattern where
   | literal : Value → Pattern
   | var : VarKey → Pattern
   | pair : Pattern → Pattern → Pattern
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PrimeCandidates.BareDollarTournament.Pattern
 
 def matchPattern (pattern : Pattern) (actual : Value)
     (bindings : Bindings) : Option Bindings :=
@@ -117,7 +124,7 @@ inductive Term where
   | var : VarKey → Term
   | pair : Term → Term → Term
   | letE : Pattern → Term → Term → Term
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PrimeCandidates.BareDollarTournament.Term
 
 def eval (term : Term) (bindings : Bindings) : Option Value :=
   match term with
@@ -138,7 +145,7 @@ inductive SyntaxPattern where
   | structural : Nat → SyntaxPattern
   | literal : Value → SyntaxPattern
   | pair : SyntaxPattern → SyntaxPattern → SyntaxPattern
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PrimeCandidates.BareDollarTournament.SyntaxPattern
 
 inductive SyntaxTerm where
   | dollar : SyntaxTerm
@@ -148,14 +155,14 @@ inductive SyntaxTerm where
   | pair : SyntaxTerm → SyntaxTerm → SyntaxTerm
   | letE : SyntaxPattern → SyntaxTerm → SyntaxTerm → SyntaxTerm
   | quoteDollar : SyntaxTerm
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PrimeCandidates.BareDollarTournament.SyntaxTerm
 
 inductive BareDollarPolicy where
   | literal
   | fresh
   | shared
   | rootBinder
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PrimeCandidates.BareDollarTournament.BareDollarPolicy
 
 def elaboratePattern (policy : BareDollarPolicy) :
     SyntaxPattern → Nat → Pattern × Nat
@@ -348,12 +355,13 @@ inductive SyntaxTemplate where
   | pair : SyntaxTemplate → SyntaxTemplate → SyntaxTemplate
   | quote : SyntaxTemplate → SyntaxTemplate
   | unquote : SyntaxTemplate → SyntaxTemplate
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PrimeCandidates.BareDollarTournament.SyntaxTemplate
 
 inductive SubstitutionClass where
   | lexical
   | matcher
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PrimeCandidates.BareDollarTournament.SubstitutionClass
+derive_enum_index _root_.Mettapedia.Languages.MeTTa.PrimeCandidates.BareDollarTournament.SubstitutionClass
 
 def substitute (mode : SubstitutionClass) (key : VarKey)
     (replacement : SyntaxTemplate) : SyntaxTemplate → SyntaxTemplate

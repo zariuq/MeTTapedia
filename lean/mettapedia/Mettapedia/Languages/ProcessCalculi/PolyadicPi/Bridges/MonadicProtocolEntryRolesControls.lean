@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolEntryRoles
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolEntryRoles
 
 /-!
 # Concrete public-role qualification at protocol entry
@@ -8,6 +10,9 @@ one binary offer and two residual occurrences receive a common role assignment.
 An aliased reference/result request cannot receive that assignment; physical
 scope opening does not turn an ill-typed request into a typed one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

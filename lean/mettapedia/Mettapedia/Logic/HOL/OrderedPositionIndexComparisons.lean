@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.OrderedPositionProofs
-import Mettapedia.Logic.HOL.ConstructorIndexSelection
+module
+
+public import Mettapedia.Logic.HOL.OrderedPositionProofs
+public import Mettapedia.Logic.HOL.ConstructorIndexSelection
 
 /-!
 # Original-field index comparisons for generated position tables
@@ -9,6 +11,9 @@ child-witness selection. Field order, repeated segment occurrences and the
 fresh index binder are retained. This covers uniformly indexed plans without
 assuming arithmetic or semantic truth as a proof certificate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

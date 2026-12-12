@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseWeakening
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatch
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaTyping
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseWeakening
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatch
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaTyping
 
 /-!
 # Executable premise flow and declaration-derived child strata
@@ -11,6 +13,9 @@ calls use the actual authored declaration order; no external rank or oracle
 is supplied. A known constructor head narrows child candidates. An unknown
 head remains conservative and normally exposes a cycle.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

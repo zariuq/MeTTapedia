@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Package
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Package
 
 /-!
 # Formation of the recursor and of its unfolding
@@ -11,6 +13,8 @@ propositional unfolding is formed as well (`unfoldType_typed`), and its full
 applications prove the identity between the recursor and one step of its
 unfolding (`unfold_apply`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

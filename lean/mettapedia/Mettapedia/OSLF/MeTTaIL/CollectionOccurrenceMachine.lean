@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceMatcher
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceMatcher
 
 /-!
 # Joint retained matching and conditional occurrence execution
@@ -8,6 +10,9 @@ new allocations, and advances retained conditional work. The installation
 account and chronological receipt account remain separate invariants. Neither
 an exhausted matching budget nor a drained depth cutoff licenses completion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

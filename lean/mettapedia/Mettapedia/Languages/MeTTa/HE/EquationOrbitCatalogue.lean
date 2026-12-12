@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.EquationOrbitRows
-import Mettapedia.Languages.MeTTa.HE.CheckedEquationDecision
-import Mettapedia.Data.List.OptionMapM
+module
+
+public import Mettapedia.Languages.MeTTa.HE.EquationOrbitRows
+public import Mettapedia.Languages.MeTTa.HE.CheckedEquationDecision
+public import Mettapedia.Data.List.OptionMapM
 
 /-!
 # A checked catalogue of complete HE equation frontiers
@@ -9,6 +11,9 @@ The bounded alphabet is shared by all rows. Check every row instance before taki
 finite product of successful checks. The product preserves actual stored positions and
 never treats exhausted coverage as a negative match.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -26,7 +31,7 @@ open CheckedEquationFrontier (asEquation asEquation_sound)
 open EquationOrbitRows (variants variant_sound variant_complete variant_nonempty keys syntaxNames spares
   spares_length spares_nodup_avoids)
 
-private def candidate (query : Atom) (incoming : Bindings) (budget position : Nat)
+def candidate (query : Atom) (incoming : Bindings) (budget position : Nat)
     (left right pattern body : Atom) : Option (List EquationWork) :=
   (CheckedEquationDecision.check query pattern incoming budget).map fun verdict =>
     match verdict with
@@ -46,7 +51,9 @@ private theorem candidate_sound {space : Space} {live : List Atom} {query : Atom
     | miss no =>
       have shape : [] = work := Option.some.inj (by simpa only [candidate, selected, Option.map_some] using accepted)
       subst work
-      exact EquationFreshening.row_miss_of_instance stored variant (fun matched output valid => no ⟨output, matched, valid⟩)
+      refine EquationFreshening.row_miss_of_instance stored variant (fun matched output valid => ?_)
+      obtain ⟨heOutput, heMerge⟩ := (HEMergeRel.exists_iff_logical matched incoming).mpr ⟨output, valid.2⟩
+      exact no ⟨heOutput, matched, valid.1, heMerge⟩
     | hit record licensed =>
       obtain ⟨matched, matchedBy, merged⟩ := licensed
       have same : [⟨position, left, right, pattern, body, record⟩] = work :=
@@ -279,14 +286,16 @@ private theorem candidate_covers {query left right pattern body : Atom} {incomin
   | none => simp [candidate, checked] at computed
   | some verdict =>
     cases verdict with
-    | miss no => exact (no ⟨output, matched, sourceMatch, sourceMerge⟩).elim
+    | miss no =>
+      obtain ⟨heOutput, heMerge⟩ := (HEMergeRel.exists_iff_logical matched incoming).mpr ⟨output, sourceMerge⟩
+      exact (no ⟨heOutput, matched, sourceMatch, heMerge⟩).elim
     | hit record licensed =>
       have exactBlock : [⟨position, left, right, pattern, body, record⟩] = block :=
         Option.some.inj (by simpa only [candidate, checked, Option.map_some] using computed)
       subst block
       obtain ⟨other, matchedOther, mergedOther⟩ := licensed
       have adjusted := (LogicalMergeRel.congr_inputs (match_agrees sourceMatch matchedOther) (.refl incoming)).mp sourceMerge
-      exact .cons ⟨rfl, rfl, rfl, rfl, rfl, adjusted.outputs_agree mergedOther⟩ .nil
+      exact .cons ⟨rfl, rfl, rfl, rfl, rfl, adjusted.outputs_agree mergedOther.logical⟩ .nil
 
 private theorem fits_written {problem : Problem} {row : Atom} (stored : row ∈ problem.space.atoms) :
     (typeVars row).length ≤ problem.writtenNames.length := by
@@ -356,7 +365,7 @@ private theorem row_cover {problem : Problem} {budget : Nat} {entry : Atom × Na
     have allowed := named _ List.mem_cons_self
     have listed := variant_complete legal allowed
     obtain ⟨selected, inside, computed⟩ := follow_left (row_check built) listed
-    exact ⟨selected, inside, candidate_covers matching merged computed⟩
+    exact ⟨selected, inside, candidate_covers matching merged.logical computed⟩
 
 private theorem cover_alphabet {problem : Problem} {budget : Nat}
     {frontiers : List (List EquationWork)} {source : List EquationWork}

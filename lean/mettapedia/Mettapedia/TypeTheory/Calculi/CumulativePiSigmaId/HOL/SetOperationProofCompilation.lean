@@ -1,6 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationExtensionalOperations
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLImpredicativeProofCompilation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationPredicateProofs
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationExtensionalOperations
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLImpredicativeProofCompilation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationPredicateProofs
+import all Init.Prelude
 
 /-!
 # Total retained HOL proof compilation at the material signature
@@ -15,6 +18,9 @@ propositional extensionality is unavailable in the former, while its concrete
 four-argument application is produced here. This module establishes compilation
 and typing; interpreting the resulting proof terms is a separate construction.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Parameters
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.FutureResponses
-import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.CertifiedSections
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Parameters
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.FutureResponses
+public import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.CertifiedSections
 
 /-!
 # An open contextual former from requests and complete source events
@@ -10,6 +12,9 @@ dependent continuation result. The event carrier remains independent. The
 former universally quantifies over requests and existentially retains an
 event with the specified focus, captures and target membership.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

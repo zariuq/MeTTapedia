@@ -1,4 +1,6 @@
-import Mettapedia.Protocols.Agents.RuntimeMaintenance
+module
+
+public import Mettapedia.Protocols.Agents.RuntimeMaintenance
 
 /-!
 # Cross-mode memory
@@ -12,6 +14,8 @@ Publication below is a transition on the committed record. The runtime must
 establish its durability before acknowledging anyone. Ownership transfer
 retains pending work and grants no permission to repeat an uncertain effect.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -369,9 +373,9 @@ theorem rebuilt_projection_has_source {Recipe Body : Type u} [DecidableEq Scope]
 
 /-! ## Discriminating traces -/
 
-private def first : Occurrence Nat String String := ⟨1, "Iter", "ok"⟩
-private def other : Occurrence Nat String String := ⟨2, "Omega", "ok"⟩
-private def owner : Lease String := ⟨"Omega", 4⟩
+def first : Occurrence Nat String String := ⟨1, "Iter", "ok"⟩
+def other : Occurrence Nat String String := ⟨2, "Omega", "ok"⟩
+def owner : Lease String := ⟨"Omega", 4⟩
 
 theorem equal_payloads_have_distinct_occurrences :
     publish owner owner [first] other = .appended [first, other] := by decide

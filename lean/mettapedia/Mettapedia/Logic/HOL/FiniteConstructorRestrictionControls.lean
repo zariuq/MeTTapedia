@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.FiniteConstructorGuardRestrictions
-import Mettapedia.Logic.HOL.FiniteConstructorGuardControls
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorGuardRestrictions
+public import Mettapedia.Logic.HOL.FiniteConstructorGuardControls
 
 /-!
 # Data restrictions separate valid payloads
@@ -8,6 +10,8 @@ A Boolean-field condition accepts one encoded tuple and refuses a changed
 tuple that remains in the unrestricted constructor image. A false condition
 has no admissible data, independently of the ambient payload type.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

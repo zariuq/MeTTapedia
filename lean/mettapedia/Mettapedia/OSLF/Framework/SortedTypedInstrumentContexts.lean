@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentSourceReadout
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentSourceReadout
 
 /-!+# Complete heterogeneous source contexts and zero-support reconstruction
 
@@ -8,6 +10,8 @@ selected constructor path. A zero-support context from an original sort
 reconstructs a complete source context, without assuming a ground inhabitant
 or a faithful ground filling action.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

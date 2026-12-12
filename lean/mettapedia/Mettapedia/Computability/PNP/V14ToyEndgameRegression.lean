@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.V14ToyEndgame
+module
+
+public import Mettapedia.Computability.PNP.V14ToyEndgame
 
 /-!
 # Regression seal for the v14 toy conditional endgame
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

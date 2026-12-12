@@ -1,5 +1,33 @@
-import Mettapedia.Languages.C11.StatementDataHistory
-import Mettapedia.Languages.C11.StatementControls
+module
+
+public import Mettapedia.Languages.C11.StatementDataHistory
+public import Mettapedia.Languages.C11.StatementControls
+
+public meta import Mettapedia.Languages.C11.StatementDataHistory
+import all Mettapedia.Languages.C11.StatementDataHistory
+public meta import Mettapedia.Languages.C11.StatementControls
+import all Mettapedia.Languages.C11.StatementControls
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # Packet, scheduling and historically earned residual checks
@@ -51,10 +79,10 @@ theorem all_expression_continuations_roundtrip :
       expressionFrames.map some := by
   exact List.map_congr_left (fun following _ => decodeAfterExpression_encode _ _)
 
-private def starts : Configuration model := initial
+def starts : Configuration model := initial
   (.conditional assignment (.returnValue none) .empty) memory resultOrder
 
-private def initialData : ConfigurationData := encodeConfiguration starts
+def initialData : ConfigurationData := encodeConfiguration starts
 
 private def residual (count : Nat) : ConfigurationData :=
   match replay model intervalReductionPolicy initialData (List.replicate count .tick) with
@@ -106,7 +134,7 @@ theorem byte_valid_unearned_cache_still_decodes : (decodeConfiguration model une
 theorem unearned_cache_is_not_a_historical_residual :
     restore model intervalReductionPolicy {historyPrefix with retained := unearned} = none := by cbv
 
-private def spliceContinuation : ConfigurationData → ConfigurationData
+def spliceContinuation : ConfigurationData → ConfigurationData
   | .expression expression saved _ selections => .expression expression saved .returnValue selections
   | configuration => configuration
 
@@ -141,7 +169,7 @@ theorem disabled_store_cannot_be_delivered_before_conversion :
 
 theorem reply_cannot_reuse_an_already_supplied_snapshot : respond model delivered waitingRequest response = none := by cbv
 
-private def changeMemory : ConfigurationData → ConfigurationData
+def changeMemory : ConfigurationData → ConfigurationData
   | .expression expression saved following selections => .expression expression
       {saved with memory := encodeMemory IntegerMemoryControls.afterCharacterMinusOne} following selections
   | configuration => configuration
@@ -157,7 +185,7 @@ theorem spliced_response_snapshot_is_refused :
 theorem fabricated_enabled_table_is_refused :
     respond model waiting {waitingRequest with request := {waitingRequest.request with enabled := []}} response = none := by cbv
 
-private def duplicatePending : ConfigurationData → ConfigurationData
+def duplicatePending : ConfigurationData → ConfigurationData
   | .expression expression saved following selections => .expression expression
       {saved with pending := saved.pending ++ saved.pending} following selections
   | configuration => configuration
@@ -165,7 +193,7 @@ private def duplicatePending : ConfigurationData → ConfigurationData
 theorem duplicate_pending_packet_decodes_but_cannot_schedule :
     (decodeConfiguration model (duplicatePending waiting)).isSome = true ∧ offer model (duplicatePending waiting) = none := by cbv
 
-private def overlapCache : ConfigurationData → ConfigurationData
+def overlapCache : ConfigurationData → ConfigurationData
   | .expression expression saved following selections => .expression expression
       {saved with cache := [(encodeIndex assignment LocatedExpressionDataControls.operandIndex, .value ⟨.int, 255⟩)]}
       following selections
@@ -173,14 +201,14 @@ private def overlapCache : ConfigurationData → ConfigurationData
 
 theorem pending_cache_overlap_cannot_schedule : offer model (overlapCache waiting) = none := by cbv
 
-private def duplicateCache : ConfigurationData → ConfigurationData
+def duplicateCache : ConfigurationData → ConfigurationData
   | .expression expression saved following selections => .expression expression
       {saved with cache := saved.cache ++ saved.cache} following selections
   | configuration => configuration
 
 theorem duplicated_cache_is_refused_as_a_step : executeData model intervalReductionPolicy (duplicateCache resultPrefix) = none := by cbv
 
-private def malformed : ConfigurationData := .flow .normal .stop ⟨[(7, ⟨true, [some 256]⟩)], []⟩ []
+def malformed : ConfigurationData := .flow .normal .stop ⟨[(7, ⟨true, [some 256]⟩)], []⟩ []
 
 theorem malformed_byte_packet_has_representation_verdict :
     (machineData model intervalReductionPolicy).step malformed = some (.finish (.malformed malformed)) := by cbv
@@ -244,3 +272,5 @@ theorem all_flow_packets_roundtrip :
   exact List.map_congr_left (fun flow _ => decodeConfiguration_encode _ _)
 
 end Mettapedia.Languages.C11.StatementDataControls
+
+end

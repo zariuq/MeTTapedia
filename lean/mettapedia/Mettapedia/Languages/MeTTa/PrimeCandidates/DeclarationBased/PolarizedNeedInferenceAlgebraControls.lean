@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.PolarizedNeedInferenceAlgebra
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.RawInferenceMILWorkload
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.PolarizedNeedInferenceAlgebra
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.RawInferenceMILWorkload
 
 /-!
 # Full-world controls for the interpreted checker function
@@ -12,6 +14,9 @@ native data may fail decoding; an accepted nontrivial MIL chain supplies the
 positive mathematical input. These controls do not equate Data formation with
 logical acceptance, interpret all source programs, or erase cache identity.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

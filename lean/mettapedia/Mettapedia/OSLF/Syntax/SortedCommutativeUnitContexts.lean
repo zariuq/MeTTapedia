@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SortedCommutativeContextCategory
+module
+
+public import Mettapedia.OSLF.Syntax.SortedCommutativeContextCategory
 
 /-!
 # Unit-preserving AC1 contexts are actual identity classes
@@ -9,6 +11,8 @@ a parallel residue can preserve the unit only when that whole residue is
 the unit class. Recursive local equations then identify the complete context
 with the hole. No faithful ground-action hypothesis is used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

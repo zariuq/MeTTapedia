@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualObservedGraphDiagram
-import Mettapedia.GSLT.Logic.ConstructiveObservedMaterialFamilies
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualObservedGraphDiagram
+public import Mettapedia.GSLT.Logic.ConstructiveObservedMaterialFamilies
 
 /-!
 # Actual observed continuation families in the contextual graph universe
@@ -16,6 +18,9 @@ on context arrows and gives inverse maps on whole compatible sections.
 The actual original-small fibres are displayed over the existing raised
 parameter site; no source representative or cover inverse is selected.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

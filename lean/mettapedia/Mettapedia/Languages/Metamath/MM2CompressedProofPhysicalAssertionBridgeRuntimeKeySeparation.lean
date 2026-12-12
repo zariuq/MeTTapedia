@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeKeySeparation
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeKeySeparation
 
 /-!
 # Runtime assertion-row key separation
@@ -6,6 +8,9 @@ import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeKe
 Source-derived machine rows and compiler-owned opaque captures are physically
 distinct from the captured normal-dispatch bridge.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

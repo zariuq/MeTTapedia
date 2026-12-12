@@ -11,8 +11,13 @@ Main exports:
   ResolverCertifiedTransition,
   ResolverCertifiedPrefix
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologHeterogeneousPrefixBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionPostFailureActivationBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologHeterogeneousPrefixBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionPostFailureActivationBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologFailureRebasePrefixBridge
 

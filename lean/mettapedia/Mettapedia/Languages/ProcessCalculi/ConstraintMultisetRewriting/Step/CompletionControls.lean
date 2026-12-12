@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CompletionFiring
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CompletionFiring
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionControls
 
 /-!
 # Controls for ground completion: a convergent run, a word problem, an unfair run
@@ -21,6 +23,8 @@ ordered by depth and then by the constant, a total ground simplification order.
   confluent, `p(a) ≈ a` follows from `E₀` yet `p(a)` and `a` are distinct normal forms, and the run
   is not fair.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

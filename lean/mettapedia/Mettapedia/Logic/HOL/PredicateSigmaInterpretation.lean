@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.PredicateSigmaProjection
-import Mettapedia.Logic.HOL.ConstantSubstitutionSemantics
-import Mettapedia.TypeTheory.MaterialSets.PredicatePairing
+module
+
+public import Mettapedia.Logic.HOL.PredicateSigmaProjection
+public import Mettapedia.Logic.HOL.ConstantSubstitutionSemantics
+public import Mettapedia.TypeTheory.MaterialSets.PredicatePairing
 
 /-!
 # Interpreting guarded Sigma codes in a Henkin model
@@ -11,6 +13,8 @@ equality are already exact in a Henkin model. Actual closed projection laws
 then construct the existing material Pairing and its guarded fibre equivalence.
 No full function-domain or global surjective-pairing assumption is needed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

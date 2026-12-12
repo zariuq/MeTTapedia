@@ -1,4 +1,12 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllMethodComponents
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllMethodComponents
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationProjection
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+
+import all Init.Prelude
 
 /-!
 # Actual production for the two-position closed Vector All control
@@ -8,6 +16,8 @@ through exact projection equations. The original final check still uses
 fuel 128 and the original two-position source. Production success alone does
 not establish independent replay or publication.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
@@ -30,25 +40,25 @@ def values : List (Tower.Tm 0) := [zeroTm,succApp zeroTm]
 def type : Tower.Tm 0 := allType natTm predicate (numeral values.length) (encodeVector natTm values)
 def evidence : Tower.Tm 0 := allEvidence natTm predicate witness (numeral values.length) (encodeVector natTm values)
 
-private def candidateType0 : Tower.Tm 0 :=
+def candidateType0 : Tower.Tm 0 :=
   (.pi (.head (.sort (.param 0))) (.pi (.pi (.const `CumulativeTower.Nat) (.pi (.app (.app (.const `CumulativeTower.Vec) (.var 1)) (.var 0)) (.head (.sort (.succ (.param 0)))))) (.pi (.app (.app (.var 0) (.const `CumulativeTower.Nat.zero)) (.app (.const `CumulativeTower.Vec.nil) (.var 1))) (.pi (.pi (.const `CumulativeTower.Nat) (.pi (.var 3) (.pi (.app (.app (.const `CumulativeTower.Vec) (.var 4)) (.var 1)) (.pi (.app (.app (.var 4) (.var 2)) (.var 0)) (.app (.app (.var 5) (.app (.const `CumulativeTower.Nat.succ) (.var 3))) (.app (.app (.app (.app (.const `CumulativeTower.Vec.cons) (.var 6)) (.var 3)) (.var 2)) (.var 1))))))) (.pi (.const `CumulativeTower.Nat) (.pi (.app (.app (.const `CumulativeTower.Vec) (.var 4)) (.var 0)) (.app (.app (.var 4) (.var 1)) (.var 0))))))))
 
-private def candidateType1 : Tower.Tm 0 :=
+def candidateType1 : Tower.Tm 0 :=
   (.pi (.pi (.const `CumulativeTower.Nat) (.pi (.app (.app (.const `CumulativeTower.Vec) (.const `CumulativeTower.Nat)) (.var 0)) (.head (.sort (.succ (.param 0)))))) (.pi (.app (.app (.var 0) (.const `CumulativeTower.Nat.zero)) (.app (.const `CumulativeTower.Vec.nil) (.const `CumulativeTower.Nat))) (.pi (.pi (.const `CumulativeTower.Nat) (.pi (.const `CumulativeTower.Nat) (.pi (.app (.app (.const `CumulativeTower.Vec) (.const `CumulativeTower.Nat)) (.var 1)) (.pi (.app (.app (.var 4) (.var 2)) (.var 0)) (.app (.app (.var 5) (.app (.const `CumulativeTower.Nat.succ) (.var 3))) (.app (.app (.app (.app (.const `CumulativeTower.Vec.cons) (.const `CumulativeTower.Nat)) (.var 3)) (.var 2)) (.var 1))))))) (.pi (.const `CumulativeTower.Nat) (.pi (.app (.app (.const `CumulativeTower.Vec) (.const `CumulativeTower.Nat)) (.var 0)) (.app (.app (.var 4) (.var 1)) (.var 0)))))))
 
-private def candidateType2 : Tower.Tm 0 :=
+def candidateType2 : Tower.Tm 0 :=
   (.pi (.app (.app (.lam (.lam (.app (.app (.app (.app (.app (.app (.const `CumulativeTower.Vec.eliminate) (.const `CumulativeTower.Nat)) (.lam (.lam (.head (.sort (.param 0)))))) (.id (.const `CumulativeTower.Nat) (.const `CumulativeTower.Nat.zero) (.const `CumulativeTower.Nat.zero))) (.lam (.lam (.lam (.lam (.sigma (.app (.lam (.id (.const `CumulativeTower.Nat) (.var 0) (.var 0))) (.var 2)) (.var 1))))))) (.var 1)) (.var 0)))) (.const `CumulativeTower.Nat.zero)) (.app (.const `CumulativeTower.Vec.nil) (.const `CumulativeTower.Nat))) (.pi (.pi (.const `CumulativeTower.Nat) (.pi (.const `CumulativeTower.Nat) (.pi (.app (.app (.const `CumulativeTower.Vec) (.const `CumulativeTower.Nat)) (.var 1)) (.pi (.app (.app (.lam (.lam (.app (.app (.app (.app (.app (.app (.const `CumulativeTower.Vec.eliminate) (.const `CumulativeTower.Nat)) (.lam (.lam (.head (.sort (.param 0)))))) (.id (.const `CumulativeTower.Nat) (.const `CumulativeTower.Nat.zero) (.const `CumulativeTower.Nat.zero))) (.lam (.lam (.lam (.lam (.sigma (.app (.lam (.id (.const `CumulativeTower.Nat) (.var 0) (.var 0))) (.var 2)) (.var 1))))))) (.var 1)) (.var 0)))) (.var 2)) (.var 0)) (.app (.app (.lam (.lam (.app (.app (.app (.app (.app (.app (.const `CumulativeTower.Vec.eliminate) (.const `CumulativeTower.Nat)) (.lam (.lam (.head (.sort (.param 0)))))) (.id (.const `CumulativeTower.Nat) (.const `CumulativeTower.Nat.zero) (.const `CumulativeTower.Nat.zero))) (.lam (.lam (.lam (.lam (.sigma (.app (.lam (.id (.const `CumulativeTower.Nat) (.var 0) (.var 0))) (.var 2)) (.var 1))))))) (.var 1)) (.var 0)))) (.app (.const `CumulativeTower.Nat.succ) (.var 3))) (.app (.app (.app (.app (.const `CumulativeTower.Vec.cons) (.const `CumulativeTower.Nat)) (.var 3)) (.var 2)) (.var 1))))))) (.pi (.const `CumulativeTower.Nat) (.pi (.app (.app (.const `CumulativeTower.Vec) (.const `CumulativeTower.Nat)) (.var 0)) (.app (.app (.lam (.lam (.app (.app (.app (.app (.app (.app (.const `CumulativeTower.Vec.eliminate) (.const `CumulativeTower.Nat)) (.lam (.lam (.head (.sort (.param 0)))))) (.id (.const `CumulativeTower.Nat) (.const `CumulativeTower.Nat.zero) (.const `CumulativeTower.Nat.zero))) (.lam (.lam (.lam (.lam (.sigma (.app (.lam (.id (.const `CumulativeTower.Nat) (.var 0) (.var 0))) (.var 2)) (.var 1))))))) (.var 1)) (.var 0)))) (.var 1)) (.var 0))))))
 
-private def candidateType3 : Tower.Tm 0 :=
+def candidateType3 : Tower.Tm 0 :=
   (.pi (.pi (.const `CumulativeTower.Nat) (.pi (.const `CumulativeTower.Nat) (.pi (.app (.app (.const `CumulativeTower.Vec) (.const `CumulativeTower.Nat)) (.var 1)) (.pi (.app (.app (.app (.app (.app (.app (.const `CumulativeTower.Vec.eliminate) (.const `CumulativeTower.Nat)) (.lam (.lam (.head (.sort (.param 0)))))) (.id (.const `CumulativeTower.Nat) (.const `CumulativeTower.Nat.zero) (.const `CumulativeTower.Nat.zero))) (.lam (.lam (.lam (.lam (.sigma (.id (.const `CumulativeTower.Nat) (.var 2) (.var 2)) (.var 1))))))) (.var 2)) (.var 0)) (.sigma (.id (.const `CumulativeTower.Nat) (.var 2) (.var 2)) (.app (.app (.app (.app (.app (.app (.const `CumulativeTower.Vec.eliminate) (.const `CumulativeTower.Nat)) (.lam (.lam (.head (.sort (.param 0)))))) (.id (.const `CumulativeTower.Nat) (.const `CumulativeTower.Nat.zero) (.const `CumulativeTower.Nat.zero))) (.lam (.lam (.lam (.lam (.sigma (.id (.const `CumulativeTower.Nat) (.var 2) (.var 2)) (.var 1))))))) (.var 4)) (.var 2))))))) (.pi (.const `CumulativeTower.Nat) (.pi (.app (.app (.const `CumulativeTower.Vec) (.const `CumulativeTower.Nat)) (.var 0)) (.app (.app (.app (.app (.app (.app (.const `CumulativeTower.Vec.eliminate) (.const `CumulativeTower.Nat)) (.lam (.lam (.head (.sort (.param 0)))))) (.id (.const `CumulativeTower.Nat) (.const `CumulativeTower.Nat.zero) (.const `CumulativeTower.Nat.zero))) (.lam (.lam (.lam (.lam (.sigma (.id (.const `CumulativeTower.Nat) (.var 2) (.var 2)) (.var 1))))))) (.var 1)) (.var 0)))))
 
-private def candidateType4 : Tower.Tm 0 :=
+def candidateType4 : Tower.Tm 0 :=
   (.pi (.const `CumulativeTower.Nat) (.pi (.app (.app (.const `CumulativeTower.Vec) (.const `CumulativeTower.Nat)) (.var 0)) (.app (.app (.app (.app (.app (.app (.const `CumulativeTower.Vec.eliminate) (.const `CumulativeTower.Nat)) (.lam (.lam (.head (.sort (.param 0)))))) (.id (.const `CumulativeTower.Nat) (.const `CumulativeTower.Nat.zero) (.const `CumulativeTower.Nat.zero))) (.lam (.lam (.lam (.lam (.sigma (.id (.const `CumulativeTower.Nat) (.var 2) (.var 2)) (.var 1))))))) (.var 1)) (.var 0))))
 
-private def candidateType5 : Tower.Tm 0 :=
+def candidateType5 : Tower.Tm 0 :=
   (.pi (.app (.app (.const `CumulativeTower.Vec) (.const `CumulativeTower.Nat)) (.app (.const `CumulativeTower.Nat.succ) (.app (.const `CumulativeTower.Nat.succ) (.const `CumulativeTower.Nat.zero)))) (.app (.app (.app (.app (.app (.app (.const `CumulativeTower.Vec.eliminate) (.const `CumulativeTower.Nat)) (.lam (.lam (.head (.sort (.param 0)))))) (.id (.const `CumulativeTower.Nat) (.const `CumulativeTower.Nat.zero) (.const `CumulativeTower.Nat.zero))) (.lam (.lam (.lam (.lam (.sigma (.id (.const `CumulativeTower.Nat) (.var 2) (.var 2)) (.var 1))))))) (.app (.const `CumulativeTower.Nat.succ) (.app (.const `CumulativeTower.Nat.succ) (.const `CumulativeTower.Nat.zero)))) (.var 0)))
 
-private def candidateType6 : Tower.Tm 0 :=
+def candidateType6 : Tower.Tm 0 :=
   (.app (.app (.app (.app (.app (.app (.const `CumulativeTower.Vec.eliminate) (.const `CumulativeTower.Nat)) (.lam (.lam (.head (.sort (.param 0)))))) (.id (.const `CumulativeTower.Nat) (.const `CumulativeTower.Nat.zero) (.const `CumulativeTower.Nat.zero))) (.lam (.lam (.lam (.lam (.sigma (.id (.const `CumulativeTower.Nat) (.var 2) (.var 2)) (.var 1))))))) (.app (.const `CumulativeTower.Nat.succ) (.app (.const `CumulativeTower.Nat.succ) (.const `CumulativeTower.Nat.zero)))) (.app (.app (.app (.app (.const `CumulativeTower.Vec.cons) (.const `CumulativeTower.Nat)) (.app (.const `CumulativeTower.Nat.succ) (.const `CumulativeTower.Nat.zero))) (.const `CumulativeTower.Nat.zero)) (.app (.app (.app (.app (.const `CumulativeTower.Vec.cons) (.const `CumulativeTower.Nat)) (.const `CumulativeTower.Nat.zero)) (.app (.const `CumulativeTower.Nat.succ) (.const `CumulativeTower.Nat.zero))) (.app (.const `CumulativeTower.Vec.nil) (.const `CumulativeTower.Nat)))))
 
 private theorem projection_application_eq {Head : Type} {RootCode : Nat → Type}
@@ -69,13 +79,13 @@ private theorem projection_application_eq {Head : Type} {RootCode : Nat → Type
     simp only [FormationSensitiveElaboration.typeProjection,prior,Option.bind_eq_bind,Option.bind_some]
     cases choices.normalize fuel type <;> rfl
 
-private def source0 : Tower.Tm 0 := .const vecEliminateName
-private def source1 : Tower.Tm 0 := .app source0 natTm
-private def source2 : Tower.Tm 0 := .app source1 (allEvidenceMotive natTm predicate)
-private def source3 : Tower.Tm 0 := .app source2 unitEvidence
-private def source4 : Tower.Tm 0 := .app source3 (allEvidenceConsCase witness)
-private def source5 : Tower.Tm 0 := .app source4 (numeral values.length)
-private def source6 : Tower.Tm 0 := .app source5 (encodeVector natTm values)
+def source0 : Tower.Tm 0 := .const vecEliminateName
+def source1 : Tower.Tm 0 := .app source0 natTm
+def source2 : Tower.Tm 0 := .app source1 (allEvidenceMotive natTm predicate)
+def source3 : Tower.Tm 0 := .app source2 unitEvidence
+def source4 : Tower.Tm 0 := .app source3 (allEvidenceConsCase witness)
+def source5 : Tower.Tm 0 := .app source4 (numeral values.length)
+def source6 : Tower.Tm 0 := .app source5 (encodeVector natTm values)
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 3000000 in

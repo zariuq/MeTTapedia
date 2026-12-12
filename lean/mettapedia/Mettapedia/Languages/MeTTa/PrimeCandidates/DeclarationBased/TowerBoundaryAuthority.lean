@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CeTTaCorrespondence
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CeTTaCorrespondence
 
 /-!
 # Executable authority for the eight-row tower boundary
@@ -13,6 +15,9 @@ The module supplies the executable conformance seam needed by a native
 adapter while the general syntax-directed tower checker remains a separate
 open obligation.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

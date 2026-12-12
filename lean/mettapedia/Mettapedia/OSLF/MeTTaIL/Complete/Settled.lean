@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.Explore
-import Mettapedia.OSLF.MeTTaIL.Complete.Normalized
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.Explore
+public import Mettapedia.OSLF.MeTTaIL.Complete.Normalized
 
 /-!
 # Settled exploration
@@ -13,6 +15,9 @@ The search modulo equations is stable: a complete state's lanes are certified an
 tick leaves them unchanged (`Deep.tick_complete`), so a round only advances the round counter.
 The same holds in standard form.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.CoalgebraMonadBialgebra
-import Mettapedia.OSLF.Syntax.DeterministicGSOSDistributive
-import Mettapedia.OSLF.Syntax.DeterministicGSOSFinalSemantics
+module
+
+public import Mettapedia.CategoryTheory.CoalgebraMonadBialgebra
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSDistributive
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSFinalSemantics
 
 /-!
 # The actual final compatible GSOS algebra
@@ -17,6 +19,8 @@ algebra. The semantics is the unique compatible map from it to the final
 algebra; it unfolds each closed term, and two closed terms have the same
 semantics exactly when they are bisimilar.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

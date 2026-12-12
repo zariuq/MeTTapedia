@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CountGuardModes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CountGuardModes
 
 /-! # One symbolic count for each interval visible to the program
 The reference cutoff is finite but may be unnecessarily large. The
 boundary method does not enumerate every integer below a threshold or
 expand a count into duplicate occurrences. It partitions only by the
 observations made by the rules, not by the storage representation. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CountGuardBoundaries
 open StableCountGuards (Guard watched eligible residual balanced)
 open StableCountRuns (Law Bare Full)

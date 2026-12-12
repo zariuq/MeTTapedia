@@ -1,4 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionRequestPrimitives
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionRequestPrimitives
+-- Kernel evaluation of String.startsWith needs Init String bodies that are not exposed to modules.
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
 
 /-!
 # Complete-plan decoding for collection search
@@ -7,6 +14,8 @@ The rule reader and its ordered traversal are shared primitives. This module
 reads the enclosing plan and current source, and compares the resulting native
 search with the admitted Lean request construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Compact.Work
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.StepControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Compact.Work
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.StepControls
 
 /-!
 # On the transform step: many clocked states in five classes
@@ -25,6 +27,9 @@ Every listed state with a positive clock refuses and keeps its reading, so the r
   (`step_four_times_cheaper`, with `trivialCert_accepted_three` as an accepted one). The region's
   chain has one observation per listed state, so the quotient's observation check grows with `N`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

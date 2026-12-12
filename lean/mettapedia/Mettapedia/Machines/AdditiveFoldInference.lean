@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ModeAggregation
-import Mathlib.Algebra.BigOperators.Fin
+module
+
+public import Mettapedia.Machines.ModeAggregation
+public import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # Proof-producing inference of an additive fold regime
@@ -13,6 +15,9 @@ This is a restricted typed intermediate language, not a parser or equivalence
 decider for arbitrary MeTTa. Effects, errors and declaration-sensitive calls
 must be excluded by a source-to-IR refinement before using its certificates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

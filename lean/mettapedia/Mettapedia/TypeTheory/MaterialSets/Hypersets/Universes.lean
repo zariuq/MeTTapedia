@@ -1,6 +1,8 @@
-import Mathlib.Data.Countable.Defs
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.MembershipEvidence
-import Mettapedia.TypeTheory.UniverseLevel.Notation
+module
+
+public import Mathlib.Data.Countable.Defs
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.MembershipEvidence
+public import Mettapedia.TypeTheory.UniverseLevel.Notation
 
 /-!
 # Grothendieck universes of well-founded hypersets
@@ -107,6 +109,8 @@ M. Artin, A. Grothendieck and J.-L. Verdier, *Théorie des topos et cohomologie 
 C. E. Brown, C. Kaliszyk and K. Pąk, *Higher-Order Tarski Grothendieck as a Foundation for Formal
 Proof*, ITP 2019.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

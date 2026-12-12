@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualConstructorReadout
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualModel
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractPredicateInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualConstructorReadout
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualModel
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractPredicateInterpretation
 
 /-!
 # Predicate and ordinary proposition preservation by interpretation
@@ -11,6 +13,9 @@ retain their independently interpreted quotient terms. Chosen assumption
 contexts are compared through their actual successful mixed-context readout.
 The source predicates remain generated definable predicates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

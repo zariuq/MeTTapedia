@@ -1,0 +1,397 @@
+{
+  "version": 1,
+  "knowledge": [
+    {
+      "name": "reordered_tells_equivalent",
+      "k1": [{"lhs": "?x", "rhs": "c0"}, {"lhs": "?y", "rhs": "c1"}],
+      "k2": [{"lhs": "?y", "rhs": "c1"}, {"lhs": "?x", "rhs": "c0"}],
+      "expectEntails12": true,
+      "expectEntails21": true,
+      "expectEquiv": true
+    },
+    {
+      "name": "transitive_closure_equivalent",
+      "k1": [{"lhs": "?x", "rhs": "?y"}, {"lhs": "?y", "rhs": "c0"}],
+      "k2": [{"lhs": "?x", "rhs": "c0"}, {"lhs": "?y", "rhs": "c0"}],
+      "expectEntails12": true,
+      "expectEntails21": true,
+      "expectEquiv": true
+    },
+    {
+      "name": "strict_refinement_asymmetric",
+      "k1": [{"lhs": "?x", "rhs": "c0"}, {"lhs": "?y", "rhs": "c1"}],
+      "k2": [{"lhs": "?x", "rhs": "c0"}],
+      "expectEntails12": true,
+      "expectEntails21": false,
+      "expectEquiv": false
+    },
+    {
+      "name": "distinct_constants_not_equivalent",
+      "k1": [{"lhs": "?x", "rhs": "c0"}],
+      "k2": [{"lhs": "?x", "rhs": "c1"}],
+      "expectEntails12": false,
+      "expectEntails21": false,
+      "expectEquiv": false
+    },
+    {
+      "name": "compound_unifier_entails_components",
+      "k1": [{"lhs": "(pair ?x c1)", "rhs": "(pair c0 ?y)"}],
+      "k2": [{"lhs": "?x", "rhs": "c0"}, {"lhs": "?y", "rhs": "c1"}],
+      "expectEntails12": true,
+      "expectEntails21": true,
+      "expectEquiv": true
+    },
+    {
+      "name": "inconsistent_stores_mutually_equivalent",
+      "k1": [{"lhs": "c0", "rhs": "c1"}],
+      "k2": [{"lhs": "?x", "rhs": "c0"}, {"lhs": "?x", "rhs": "c1"}],
+      "expectEntails12": true,
+      "expectEntails21": true,
+      "expectEquiv": true
+    }
+  ],
+  "runs": [
+    {
+      "name": "overlapping_outer_inner_with_tells_and_guard_closes",
+      "roots": ["(f a)"],
+      "rules": [
+        {"lhs": "(f a)", "rhs": "(g a)", "guard": "(none alarm)", "tell": [{"lhs": "?x", "rhs": "c0"}]},
+        {"lhs": "(f b)", "rhs": "(g b)", "guard": "(none alarm)", "tell": [{"lhs": "?x", "rhs": "c0"}]},
+        {"lhs": "a", "rhs": "b", "guard": "(none alarm)", "tell": [{"lhs": "?y", "rhs": "c1"}]}
+      ],
+      "atomWeights": [{"name": "a", "value": 4}, {"name": "b", "value": 2}],
+      "linkWeights": [{"name": "f", "value": 3}, {"name": "g", "value": 1}],
+      "perm": {"kind": "all"},
+      "expectRawGlobal": "confluent",
+      "expectDataVerdict": "unique",
+      "expectFullVerdict": "unique",
+      "expectUniqueRoots": ["(g b)"],
+      "expectMinFinalCount": 2
+    },
+    {
+      "name": "blocked_port_prevents_inner_overlap",
+      "roots": ["(f a)"],
+      "rules": [
+        {"lhs": "(f a)", "rhs": "(g a)", "tell": [{"lhs": "?x", "rhs": "c0"}]},
+        {"lhs": "a", "rhs": "b", "tell": [{"lhs": "?x", "rhs": "c1"}]}
+      ],
+      "blocked": [{"tag": "f", "index": 0}, {"tag": "g", "index": 0}],
+      "atomWeights": [{"name": "a", "value": 4}, {"name": "b", "value": 2}],
+      "linkWeights": [{"name": "f", "value": 3}, {"name": "g", "value": 1}],
+      "perm": {"kind": "all"},
+      "expectDataVerdict": "unique",
+      "expectFullVerdict": "unique",
+      "expectUniqueRoots": ["(g a)"]
+    },
+    {
+      "name": "unrestricted_triangle_is_confluent",
+      "roots": ["a"],
+      "rules": [
+        {"lhs": "a", "rhs": "b"},
+        {"lhs": "a", "rhs": "c"},
+        {"lhs": "b", "rhs": "c"}
+      ],
+      "atomWeights": [{"name": "a", "value": 4}, {"name": "b", "value": 2}, {"name": "c", "value": 1}],
+      "perm": {"kind": "all"},
+      "expectRawGlobal": "confluent",
+      "expectDataVerdict": "unique",
+      "expectFullVerdict": "unique",
+      "expectUniqueRoots": ["c"]
+    },
+    {
+      "name": "live_permission_breaks_critical_pair_confluence",
+      "roots": ["a"],
+      "rules": [
+        {"lhs": "a", "rhs": "b"},
+        {"lhs": "a", "rhs": "c"},
+        {"lhs": "b", "rhs": "c"}
+      ],
+      "atomWeights": [{"name": "a", "value": 4}, {"name": "b", "value": 2}, {"name": "c", "value": 1}],
+      "perm": {
+        "kind": "denyWriteWhenRoot",
+        "root": 0,
+        "path": [],
+        "whenRootValue": "b",
+        "targetRhs": "c"
+      },
+      "expectRawGlobal": "confluent",
+      "expectDataVerdict": "disagree",
+      "expectFullVerdict": "disagree",
+      "expectDisagreeRoots": [["b"], ["c"]]
+    },
+    {
+      "name": "live_permission_rescues_unguarded_fork",
+      "roots": ["a"],
+      "rules": [
+        {"lhs": "a", "rhs": "b"},
+        {"lhs": "a", "rhs": "c"}
+      ],
+      "atomWeights": [{"name": "a", "value": 4}, {"name": "b", "value": 2}, {"name": "c", "value": 1}],
+      "perm": {
+        "kind": "denyWrite",
+        "root": 0,
+        "path": [],
+        "targetRhs": "c"
+      },
+      "expectRawGlobal": "conflict",
+      "expectDataVerdict": "unique",
+      "expectFullVerdict": "unique",
+      "expectUniqueRoots": ["b"]
+    },
+    {
+      "name": "conflicting_tells_block_overlapping_closure",
+      "roots": ["(f a)"],
+      "rules": [
+        {"lhs": "(f a)", "rhs": "(g a)", "tell": [{"lhs": "?x", "rhs": "c0"}]},
+        {"lhs": "(f b)", "rhs": "(g b)", "tell": [{"lhs": "?x", "rhs": "c0"}]},
+        {"lhs": "a", "rhs": "b", "tell": [{"lhs": "?x", "rhs": "c1"}]}
+      ],
+      "atomWeights": [{"name": "a", "value": 4}, {"name": "b", "value": 2}],
+      "linkWeights": [{"name": "f", "value": 3}, {"name": "g", "value": 1}],
+      "perm": {"kind": "all"},
+      "expectRawGlobal": "confluent",
+      "expectDataVerdict": "disagree",
+      "expectFullVerdict": "disagree",
+      "expectDisagreeRoots": [["(g a)"], ["(f b)"]]
+    },
+    {
+      "name": "data_joins_but_knowledge_diverges",
+      "roots": ["a"],
+      "rules": [
+        {"lhs": "a", "rhs": "b", "tell": [{"lhs": "?x", "rhs": "c0"}]},
+        {"lhs": "a", "rhs": "b", "tell": [{"lhs": "?x", "rhs": "c1"}]}
+      ],
+      "atomWeights": [{"name": "a", "value": 4}, {"name": "b", "value": 2}],
+      "perm": {"kind": "all"},
+      "expectDataVerdict": "unique",
+      "expectFullVerdict": "disagree",
+      "expectUniqueRoots": ["b"],
+      "expectDisagreeRoots": [["b"], ["b"]]
+    },
+    {
+      "name": "sibling_guard_breaks_overlapping_peak",
+      "roots": ["(pair a c)"],
+      "rules": [
+        {"lhs": "a", "rhs": "b", "guard": "(none d)"},
+        {"lhs": "c", "rhs": "d"}
+      ],
+      "atomWeights": [
+        {"name": "a", "value": 4},
+        {"name": "b", "value": 2},
+        {"name": "c", "value": 3},
+        {"name": "d", "value": 1}
+      ],
+      "perm": {"kind": "all"},
+      "expectDataVerdict": "disagree",
+      "expectFullVerdict": "disagree",
+      "expectDisagreeRoots": [["(pair b d)"], ["(pair a d)"]]
+    },
+    {
+      "name": "multiroot_count_guard_survives_independent_edits",
+      "roots": ["(tok)", "a", "c"],
+      "rules": [
+        {"lhs": "a", "rhs": "b", "guard": "(eq (tok) 1)", "tell": [{"lhs": "?x", "rhs": "c0"}]},
+        {"lhs": "c", "rhs": "d", "guard": "(ge (tok) 1)", "tell": [{"lhs": "?y", "rhs": "c1"}]}
+      ],
+      "atomWeights": [
+        {"name": "a", "value": 4},
+        {"name": "b", "value": 2},
+        {"name": "c", "value": 3},
+        {"name": "d", "value": 1}
+      ],
+      "perm": {"kind": "all"},
+      "expectDataVerdict": "unique",
+      "expectFullVerdict": "unique",
+      "expectUniqueRoots": ["(tok)", "b", "d"]
+    },
+    {
+      "name": "dynamic_lock_revocation_stalls_sibling_root",
+      "roots": ["unlocked", "a"],
+      "rules": [
+        {"lhs": "unlocked", "rhs": "locked"},
+        {"lhs": "a", "rhs": "b"}
+      ],
+      "atomWeights": [
+        {"name": "unlocked", "value": 4},
+        {"name": "locked", "value": 1},
+        {"name": "a", "value": 4},
+        {"name": "b", "value": 2}
+      ],
+      "perm": {
+        "kind": "lockRoot",
+        "lockRoot": 0,
+        "root": 1,
+        "unlockedValue": "unlocked"
+      },
+      "expectDataVerdict": "disagree",
+      "expectFullVerdict": "disagree",
+      "expectDisagreeRoots": [["locked", "a"], ["locked", "b"]]
+    },
+    {
+      "name": "initial_knowledge_prunes_conflicting_branch",
+      "roots": ["a"],
+      "initKnowledge": [{"lhs": "?x", "rhs": "c0"}],
+      "rules": [
+        {"lhs": "a", "rhs": "b", "tell": [{"lhs": "?x", "rhs": "c0"}]},
+        {"lhs": "a", "rhs": "c", "tell": [{"lhs": "?x", "rhs": "c1"}]}
+      ],
+      "atomWeights": [{"name": "a", "value": 4}, {"name": "b", "value": 2}, {"name": "c", "value": 1}],
+      "perm": {"kind": "all"},
+      "expectDataVerdict": "unique",
+      "expectFullVerdict": "unique",
+      "expectUniqueRoots": ["b"]
+    },
+    {
+      "name": "nondecreasing_rule_declines_unranked",
+      "roots": ["a"],
+      "rules": [
+        {"lhs": "a", "rhs": "a"}
+      ],
+      "atomWeights": [{"name": "a", "value": 4}],
+      "perm": {"kind": "all"},
+      "expectRawGlobal": "unranked",
+      "expectDataVerdict": "unranked",
+      "expectFullVerdict": "unranked"
+    }
+  ],
+  "repairs": [
+    {
+      "name": "single_root_edit_skips_unrelated_guards",
+      "roots": ["a", "c", "unlocked"],
+      "editRoot": 0,
+      "newTree": "b",
+      "rules": [
+        {"lhs": "a", "rhs": "b", "guard": "(eq a 1)"},
+        {"lhs": "c", "rhs": "d", "guard": "(none alarm)"},
+        {"lhs": "unlocked", "rhs": "locked", "guard": "(ge unlocked 1)"},
+        {"lhs": "a", "rhs": "c", "guard": "(none d)"}
+      ],
+      "probeKeys": ["a", "b", "c", "d", "alarm", "unlocked"],
+      "expectBeforeMask": [true, true, true, true],
+      "expectAfterMask": [false, true, true, true],
+      "expectAffected": [true, false, false, false],
+      "expectRechecked": 1,
+      "expectMismatchNone": true
+    },
+    {
+      "name": "absent_key_birth_detected_by_repair",
+      "roots": ["a", "c"],
+      "editRoot": 1,
+      "newTree": "d",
+      "rules": [
+        {"lhs": "a", "rhs": "b", "guard": "(none d)"},
+        {"lhs": "a", "rhs": "c", "guard": "(none alarm)"}
+      ],
+      "probeKeys": ["a", "c", "d", "alarm"],
+      "expectBeforeMask": [true, true],
+      "expectAfterMask": [false, true],
+      "expectAffected": [true, false],
+      "expectRechecked": 1
+    },
+    {
+      "name": "blocked_port_hides_inner_edit_from_guards",
+      "roots": ["(f a)", "c"],
+      "editRoot": 0,
+      "newTree": "(f b)",
+      "blocked": [{"tag": "f", "index": 0}],
+      "rules": [
+        {"lhs": "c", "rhs": "d", "guard": "(eq a 1)"},
+        {"lhs": "c", "rhs": "d", "guard": "(eq (f a) 1)"}
+      ],
+      "probeKeys": ["a", "b", "(f a)", "(f b)", "c"],
+      "expectBeforeMask": [false, true],
+      "expectAfterMask": [false, false],
+      "expectAffected": [false, true],
+      "expectRechecked": 1
+    },
+    {
+      "name": "zero_recheck_edit_leaves_all_guards_untouched",
+      "roots": ["a", "c", "unlocked"],
+      "editRoot": 0,
+      "newTree": "b",
+      "rules": [
+        {"lhs": "c", "rhs": "d", "guard": "(none alarm)"},
+        {"lhs": "unlocked", "rhs": "locked", "guard": "(ge unlocked 1)"}
+      ],
+      "probeKeys": ["a", "b", "alarm", "unlocked"],
+      "expectBeforeMask": [true, true],
+      "expectAfterMask": [true, true],
+      "expectAffected": [false, false],
+      "expectRechecked": 0
+    }
+  ],
+  "weights": [
+    {
+      "name": "zero_recheck_weighted_root_delta_exact",
+      "roots": ["a", "c", "(f a)"],
+      "editRoot": 0,
+      "newTree": "b",
+      "rules": [
+        {"lhs": "a", "rhs": "b"},
+        {"lhs": "c", "rhs": "d"}
+      ],
+      "perm": {"kind": "all"},
+      "rootMultipliers": [2, 3, 5],
+      "expectChoiceCountBefore": 3,
+      "expectWeightBefore": 15,
+      "expectWeightAfter": 13,
+      "expectRootDeltaHolds": true
+    },
+    {
+      "name": "guard_flip_breaks_naive_root_delta",
+      "roots": ["c", "a"],
+      "editRoot": 0,
+      "newTree": "d",
+      "rules": [
+        {"lhs": "a", "rhs": "b", "guard": "(none d)"}
+      ],
+      "perm": {"kind": "all"},
+      "rootMultipliers": [2, 3],
+      "expectChoiceCountBefore": 1,
+      "expectWeightBefore": 3,
+      "expectWeightAfter": 0,
+      "expectRootDeltaHolds": false
+    },
+    {
+      "name": "lock_revocation_breaks_naive_root_delta",
+      "roots": ["unlocked", "a"],
+      "editRoot": 0,
+      "newTree": "locked",
+      "rules": [
+        {"lhs": "unlocked", "rhs": "locked"},
+        {"lhs": "a", "rhs": "b"}
+      ],
+      "perm": {
+        "kind": "lockRoot",
+        "lockRoot": 0,
+        "root": 1,
+        "unlockedValue": "unlocked"
+      },
+      "rootMultipliers": [2, 5],
+      "expectChoiceCountBefore": 2,
+      "expectWeightBefore": 7,
+      "expectWeightAfter": 0,
+      "expectRootDeltaHolds": false
+    },
+    {
+      "name": "monotone_tell_pruning_survives_extension",
+      "roots": ["a", "c"],
+      "initKnowledge": [{"lhs": "?x", "rhs": "c0"}],
+      "extraKnowledge": [{"lhs": "?y", "rhs": "c1"}],
+      "prunedTell": [{"lhs": "?x", "rhs": "c2"}],
+      "editRoot": 1,
+      "newTree": "d",
+      "rules": [
+        {"lhs": "a", "rhs": "b", "tell": [{"lhs": "?x", "rhs": "c2"}]},
+        {"lhs": "a", "rhs": "b", "tell": [{"lhs": "?x", "rhs": "c0"}]},
+        {"lhs": "c", "rhs": "d"}
+      ],
+      "perm": {"kind": "all"},
+      "rootMultipliers": [4, 7],
+      "expectChoiceCountBefore": 2,
+      "expectWeightBefore": 11,
+      "expectWeightAfter": 4,
+      "expectRootDeltaHolds": true
+    }
+  ]
+}

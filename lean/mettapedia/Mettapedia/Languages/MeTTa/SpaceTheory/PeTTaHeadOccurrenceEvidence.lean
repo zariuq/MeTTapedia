@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ClauseHeadComparison
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaAddressedEquationBranch
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ClauseHeadComparison
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaAddressedEquationBranch
 
 /-! # A reached callable head cites its captured declaration
 Read a pinned cache of actual prepared clauses, not a reconstruction that
@@ -7,6 +9,9 @@ would recompile or run a pattern goal. A missing or mismatched record for
 an ordinary declaration declines the capture. Agreement with the original
 compiler's goal translation is a provider obligation, not established by
 raw syntax equality. Source arity excludes added eta formals. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaHeadOccurrenceEvidence
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

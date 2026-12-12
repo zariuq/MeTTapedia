@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutput
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutput
 
 /-!
 # Allocation locality of intrinsic type traversal
@@ -11,6 +13,8 @@ cannot affect the query, including its ordered answer multiplicity.
 The statements below concern the existing recursive intrinsic service.
 They do not introduce another typing relation or assume its answers agree.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

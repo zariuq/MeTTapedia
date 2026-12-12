@@ -1,8 +1,59 @@
+module
+
 -- SPDX-License-Identifier: Apache-2.0
 
-import Mettapedia.Languages.MeTTa.PLeaTTa.SubstEngine
-
+public import Mettapedia.Languages.MeTTa.PLeaTTa.SubstEngine
+import all Mettapedia.Languages.MeTTa.PLeaTTa.SubstEngine
 -- Simulation normalizes the concrete reference-engine projections.
+import all Mettapedia.Languages.MeTTa.PLeaTTa.PersistentSubst
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Specialize
+import all Mettapedia.Languages.MeTTa.PLeaTTa.PersistentSubstCore
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Specialize
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Semantics
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Unification
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Reachability
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Machine
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom
+import all Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaUnification
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Compile
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Source.Unification
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Source.Proofs.Basic
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Types
+import all Mettapedia.Languages.MeTTa.PLeaTTa.OrderedIndex
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Builtins
+import all Mettapedia.Languages.MeTTa.PLeaTTa.HostProtocol
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Source.Reader
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Source.Matching
+import all Mathlib.Data.List.Sort
+import all Mathlib.Data.Nat.Pairing
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Data.Finset.Basic
+import all Mathlib.Data.Finset.Empty
+import all Mathlib.Data.Finset.Insert
+import all Mathlib.Data.Finset.Sort
+import all Mathlib.Data.Finset.Card
+import all Mathlib.Data.Multiset.Defs
+import all Mathlib.Data.Multiset.Basic
+import all Mathlib.Data.Multiset.Sort
+import all Mathlib.Data.Fintype.Basic
+import all Mathlib.Data.Fintype.Defs
+import all Mathlib.Data.Fintype.Fin
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Source.Substitution
+public section
+set_option maxHeartbeats 600000
+
 set_option backward.isDefEq.respectTransparency false
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
@@ -17,16 +68,16 @@ namespace SubstEngine
     reference.denote state = state := rfl
 
 @[simp] theorem reference_subst (state : Subst) (atom : Atom) :
-    reference.subst state atom = (Mettapedia.Languages.MeTTa.PLeaTTa.subst state atom, state) := rfl
+    reference.subst state atom = (Mettapedia.Languages.MeTTa.PLeaTTa.subst state atom, state) := by rfl
 
 @[simp] theorem reference_substMany (state : Subst) (atoms : List Atom) :
     reference.substMany state atoms =
-      (atoms.map (Mettapedia.Languages.MeTTa.PLeaTTa.subst state), state) := rfl
+      (atoms.map (Mettapedia.Languages.MeTTa.PLeaTTa.subst state), state) := by rfl
 
 @[simp] theorem reference_substPrepared (state : Subst) (atom : Atom) :
     reference.substPrepared state atom =
       (PersistentSubst.PreparedAtom.ofAtom (Mettapedia.Languages.MeTTa.PLeaTTa.subst state atom),
-        state) := rfl
+        state) := by rfl
 
 @[simp] theorem reference_preparedExactKey (state : Subst)
     (prepared : PersistentSubst.PreparedAtom) :
@@ -366,7 +417,7 @@ theorem pullAuxTracked_mapAlt {Source Target : Type}
 
 @[simp] theorem mapConf_answers {Source Target : Type}
     (map : Source → Target) (conf : Conf Source) :
-    (mapConf map conf).answers = conf.answers := rfl
+    (mapConf map conf).answers = conf.answers := by rfl
 
 @[simp] theorem mapConf_answerValues {Source Target : Type}
     (map : Source → Target) (conf : Conf Source) :
@@ -1208,7 +1259,7 @@ def preparedAtomOfIndexedChild (child : SpaceIndex.IndexedChild) :
 
 @[simp] theorem preparedAtomOfIndexedChild_atom
     (child : SpaceIndex.IndexedChild) :
-    (preparedAtomOfIndexedChild child).atom = child.atom := rfl
+    (preparedAtomOfIndexedChild child).atom = child.atom := by rfl
 
 theorem preparedAtomOfIndexedChild_valid
     (child : SpaceIndex.IndexedChild) :
@@ -2514,7 +2565,7 @@ theorem retractPredicateDispatchWithState_erase (engine : SubstEngine)
     (binding : Subst) (payload : Atom) :
     retractPredicateDispatchWithState reference world gt counter binding
         payload =
-      retractPredicateDispatch world gt counter binding payload := rfl
+      retractPredicateDispatch world gt counter binding payload := by rfl
 
 /-- Substitute a world action and retain its post-read engine state. Ordinary
 actions use the batch path; data `add-atom` additionally carries certified
@@ -4807,3 +4858,5 @@ theorem runPersistentClean_eq_referenceClean (prog : Prog)
 end SubstEngine
 
 end Mettapedia.Languages.MeTTa.PLeaTTa
+
+end

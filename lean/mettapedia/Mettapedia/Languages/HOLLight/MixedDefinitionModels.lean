@@ -1,4 +1,8 @@
-import Mettapedia.Languages.HOLLight.MixedTypeDefinitionExtensions
+module
+
+public import Mettapedia.Languages.HOLLight.MixedTypeDefinitionExtensions
+
+@[expose] public section
 
 /-!
 # Constructed models of original mixed definition histories
@@ -161,9 +165,69 @@ def afterTwoTypesSource : SourceTerm :=
 
 def afterTwoTypesName : Name := Name.global "mixedAfterTwoTypesAlias"
 
+open DefinitionAdapters.ContextControls UniformTypeDefinitionFamily.Controls
+
+private theorem after_first_type_registry : afterTypeResult.context.names =
+    insert (.constant afterTypeName) (extendTypeNames
+      (insert (.constant (Name.global "polymorphicAlias"))
+        (insert (.constant (Name.global "polymorphicIdentity")) coreContext.names)) polymorphicRequest) := by
+  have first : polymorphicResult.context.names =
+      extendTypeNames DefinitionHistoryModels.Controls.polymorphicAliasResult.context.names polymorphicRequest :=
+    (admitTypeInTheory_result (admitSourceTypeInTheory_result polymorphic_result_admitted).2.1).2.2.2.2.1
+  have aliasNames := (admitConstantInTheory_result
+    (result := DefinitionHistoryModels.Controls.polymorphicAliasResult)
+    (Option.some_get DefinitionHistoryModels.Controls.polymorphic_alias_admission).symm).2.2.2.1
+  have identityNames := (admitConstantInTheory_result
+    (result := ModelInterpretation.Controls.polymorphicIdentityResult)
+    (Option.some_get ModelInterpretation.Controls.polymorphicIdentity_definition_admitted).symm).2.2.2.1
+  rw [(admitConstantInTheory_result after_type_result_admitted).2.2.2.1, first, aliasNames, identityNames]
+
+private def afterTwoTypesCanonical : CanonicalTerm :=
+  CanonicalTerm.constant secondResult.output.representationConstant
+    (UniformTypeDefinitionModels.representationAnnotation (request := secondRequest) (result := secondResult) TypeSubst.empty)
+
+private theorem after_two_types_parses : afterTwoTypesSource.check = some afterTwoTypesCanonical := by
+  apply (SourceTerm.check_eq_some_iff _ _).mpr
+  simp only [afterTwoTypesSource, afterTwoTypesCanonical, SourceTerm.toDB, CanonicalTerm.constant]
+
 theorem after_two_types_admitted :
     (admitConstantInTheory secondResult.context emptyInstances afterTwoTypesName afterTwoTypesSource).isSome = true := by
-  decide +kernel
+  let annotation := UniformTypeDefinitionModels.representationAnnotation
+    (request := secondRequest) (result := secondResult) TypeSubst.empty
+  have functionArity := (core_includes.trans twoTypesHistory.includes).1 _ _ function_registered
+  have carrierFormed : TypeFormed secondResult.context.signature
+      (SourceTypeDefinitionTransport.sourceCarrierType secondRequest TypeSubst.empty) := by
+    simp only [SourceTypeDefinitionTransport.sourceCarrierType, TypeFormed, List.length_map]
+    refine ⟨(UniformTypeDefinitionModels.source_abstraction_registration second_result_admitted).1, ?_⟩
+    intro annotation member
+    obtain ⟨name, _, rfl⟩ := List.mem_map.mp member
+    simp [TypeFormed]
+  have formed : TypeFormed secondResult.context.signature annotation := by
+    dsimp only [annotation, UniformTypeDefinitionModels.representationAnnotation]
+    rw [TypeSubst.apply_empty]
+    exact TypeFormed.function _ functionArity carrierFormed
+      ((SourceTypeDefinitionTransport.admitted_represented_formed second_result_admitted).mono
+        (admitSourceTypeInTheory_result second_result_admitted).1)
+  have declared : constantInstanceB secondResult.context.signature emptyInstances
+      secondResult.output.representationConstant annotation = true := by
+    rw [constantInstanceB, (UniformTypeDefinitionInstances.new_constants_registered second_result_admitted).2]
+    simp [annotation, emptyInstances, TypeSubst.apply_empty, Ty.same_eq_true_iff]
+  have annotationCheck : annotationsFormedB secondResult.context.signature emptyInstances
+      afterTwoTypesCanonical.term = true := by
+    change annotationsFormedB secondResult.context.signature emptyInstances
+      (.const secondResult.output.representationConstant annotation) = true
+    simp only [annotationsFormedB, Bool.and_eq_true]
+    exact ⟨(typeFormedB_eq_true_iff _ _).mpr formed, declared⟩
+  apply (admitConstantInTheory_isSome_iff _ _ _ _).mpr
+  refine ⟨afterTwoTypesCanonical, by simp [checkSource, after_two_types_parses, annotationCheck], formed,
+    ?_, ⟨afterTwoTypesCanonical, after_two_types_parses, .const, ?_⟩⟩
+  · have second : secondResult.context.names = extendTypeNames afterTypeResult.context.names secondRequest :=
+      (admitTypeInTheory_result (admitSourceTypeInTheory_result second_result_admitted).2.1).2.2.2.2.1
+    rw [second, after_first_type_registry]
+    simp [afterTwoTypesName, afterTypeName, extendTypeNames, secondRequest, polymorphicRequest,
+      coreContext, baseContext, booleanContext, TheoryContext.addConstant, TheoryContext.addTypeOperator,
+      TheoryContext.empty, operatorName, constantName, Const.equality, TypeOp.function, TypeOp.bool, Name.global]
+  · simp [afterTwoTypesCanonical, CanonicalTerm.constant, DBTerm.typeVariables]
 
 def afterTwoTypesResult : ContextConstantDefinitionResult :=
   (admitConstantInTheory secondResult.context emptyInstances afterTwoTypesName afterTwoTypesSource).get
@@ -199,7 +263,17 @@ theorem after_two_types_models (other : OperatorFamilies.{w}) (assignment : Assi
 
 theorem premature_second_alias_refused :
     admitConstantInTheory afterTypeResult.context emptyInstances afterTwoTypesName afterTwoTypesSource = none := by
-  decide +kernel
+  have sourceNames := (admitSourceTypeInTheory_pointwise second_result_admitted).2.2.1
+  have unused : .constant (constantName secondResult.output.representationConstant) ∉
+      afterTypeResult.context.names := by
+    rw [sourceNames, after_first_type_registry]
+    simp [afterTypeName, extendTypeNames, secondRequest, polymorphicRequest, constantName,
+      coreContext, baseContext, booleanContext, TheoryContext.addConstant, TheoryContext.addTypeOperator,
+      TheoryContext.empty, operatorName, Const.equality, TypeOp.function, TypeOp.bool, Name.global]
+  have absent := TheoryContext.constant_unregistered _ _ unused
+  unfold admitConstantInTheory
+  simp [checkSource, after_two_types_parses, afterTwoTypesCanonical, CanonicalTerm.constant,
+    annotationsFormedB, constantInstanceB, absent]
 
 end Controls
 

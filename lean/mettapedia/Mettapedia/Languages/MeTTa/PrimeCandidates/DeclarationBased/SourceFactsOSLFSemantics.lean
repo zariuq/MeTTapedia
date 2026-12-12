@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CalculusOSLFSemantics
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredConstantInference
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclaredEquationInference
+module
+
+public import Mettapedia.GSLT.LanguageDef.CalculusOSLFSemantics
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredConstantInference
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclaredEquationInference
 
 /-!
 # OSLF semantics of admitted source facts
@@ -16,6 +18,9 @@ generated OSLF native type.  Reachability is therefore neither an unauthenticate
 fact store nor a second source semantics: positive facts come from the admitted
 inventory, and absence of source evidence is a generic negative criterion.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

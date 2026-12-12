@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierNativeIteration
-import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicOperations
-import Mettapedia.GSLT.Core.RelativeClosedGeneratedQuantifierControls
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierNativeIteration
+public import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicOperations
+public import Mettapedia.GSLT.Core.RelativeClosedGeneratedQuantifierControls
 
 /-!
 # Actual second-stage quantification of a first-stage quantifier
@@ -12,6 +14,9 @@ then itself the complete route of the second stage. Both quotient images
 are retained, with their full function inputs, changing parameters and
 empty-fibre rejection. The proposition name is retained at every depth.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,8 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceBatchExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceMatcherExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompletePlanWire
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceSearch
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceBatchExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceMatcherExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompletePlanWire
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceSearch
+-- Kernel evaluation in this file decides string prefix tests, whose core bodies these modules keep private.
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
 
 /-!
 # Native retained occurrence search operations
@@ -14,6 +21,8 @@ reading publication does not replay validation or change the raw packet log.
 Completion checks matcher work, continuation agendas and unresolved obligations
 separately. These operations do not select an emission profile.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -39,7 +48,7 @@ def library : Library := SelectedNativeSource.library
 
 theorem checked : library.check = true := SelectedNativeSource.checked
 
-private def proofBase : Program where
+protected def proofBase : Program where
   equations :=
     [RuleExecutionProgram.scopedProgram.equations[118]'(by decide +kernel),
      RuleExecutionProgram.scopedProgram.equations[228]'(by decide +kernel),
@@ -54,10 +63,12 @@ private def proofBase : Program where
      (RuleExecutionProgram.interpretedPremiseSupportSources[10]'(by decide +kernel)).program.declarations[11]'(by decide +kernel),
      (RuleExecutionProgram.interpretedPremiseSupportSources[18]'(by decide +kernel)).program.declarations[2]'(by decide +kernel),
      (RuleExecutionProgram.interpretedPremiseSupportSources[19]'(by decide +kernel)).program.declarations[3]'(by decide +kernel)]
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceSearchExecution (proofBase)
 
-private def proofSource : Program where
+protected def proofSource : Program where
   equations := source.program.equations.take 12 ++ [RuleExecutionProgram.scopedProgram.equations[229]'(by decide +kernel)]
   declarations := source.program.declarations.take 12 ++ [RuleExecutionProgram.scopedProgram.declarations[229]'(by decide +kernel)]
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceSearchExecution (proofSource)
 
 /-- This finite body/metadata view executes only at the selected target runtime. -/
 def proofLibrary : Library := ⟨proofBase, proofSource,
@@ -119,7 +130,8 @@ def statusAtom : Status → Atom
   | .blocked => .symbol "SearchBlocked"
   | .pending => .symbol "SearchPending"
 
-@[local simp] private theorem opaque_match_variable
+-- Public: the exported `occurrence_search_eval` below names it in importing modules.
+@[local simp] theorem opaque_match_variable
     (bindings : Mettapedia.Languages.ProcessCalculi.MORK.Subst) (name : String) (value : Atom) :
     SpaceSemantics.matchValue bindings (.var name) value =
       Mettapedia.Languages.ProcessCalculi.MORK.matchAtom bindings (.var name) value := by

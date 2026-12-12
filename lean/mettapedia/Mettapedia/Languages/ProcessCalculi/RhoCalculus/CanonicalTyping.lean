@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedDerivedPresentationSyntax
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ScopedDerivedPresentationSyntax
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
 
 /-!
 # Canonicalization preserves rho sorts
@@ -10,6 +12,8 @@ presentation-derived processes to processes.  The parallel case is the only
 substantial one: flattening, unit removal, sorting, and wrapper collapse all
 preserve the process-list judgment.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalTyping
 

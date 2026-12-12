@@ -1,7 +1,12 @@
-import Mettapedia.Computability.FramedWordSuffixRemoval
-import Mettapedia.Computability.FramedFieldSelection
-import Mettapedia.Computability.RetainedWordExecution
-import Mettapedia.OSLF.Syntax.BindingWireBinary
+module
+
+public import Mettapedia.Computability.FramedWordSuffixRemoval
+public import Mettapedia.Computability.FramedFieldSelection
+public import Mettapedia.Computability.RetainedWordExecution
+public import Mettapedia.OSLF.Syntax.BindingWireBinary
+meta import Mettapedia.Tools.IdentityHandoff
+
+@[expose] public section
 
 /-!
 # Physical append of original binary list words
@@ -20,6 +25,8 @@ namespace Mettapedia.Computability.BinaryListAppend
 open Turing Polynomial
 open Mettapedia.Computability Mettapedia.Computability.WordTemplateMachine
 open Mettapedia.OSLF.Binding.WireCodec Mettapedia.OSLF.Binding.WireCodec.Binary
+open scoped Mettapedia.Tools.IdentityHandoff
+
 abbrev Alphabet := Binary.Alphabet
 abbrev SuffixCell := FramedWordSuffixRemoval.Output (Γ:=Alphabet)
 variable {α : Type}
@@ -85,10 +92,7 @@ noncomputable def checkedSuffixOutputs (codec : Codec α) (earlier later : List 
   have joined := StackMachineComposition.outputs (FramedFieldSelection.machine (Γ:=Alphabet) firstSelector)
     (FramedWordSuffixRemoval.machine (3 : Alphabet) 2) (Equiv.refl (Option Alphabet))
     (inputWire codec earlier later) (FramedWordSuffixRemoval.source (3 : Alphabet) 2 [stem codec earlier])
-    (.inr true :: (stemWire codec earlier).map Sum.inl) _ _ selected (by
-      change TM2OutputsInTime (FramedWordSuffixRemoval.machine (3 : Alphabet) 2)
-        ((FramedWordSuffixRemoval.source (3 : Alphabet) 2 [stem codec earlier]).map id) _ _
-      simpa only [List.map_id,stemWire,FramedWordSuffixRemoval.copied] using stripped)
+    (.inr true :: (stemWire codec earlier).map Sum.inl) _ _ selected (identity_handoff% (stripped))
   convert joined using 1
   · rfl
   · simp only [checkedSuffixClock,firstSelector,FramedWordSuffixRemoval.source,Indexed.frame,List.map_cons,List.map_nil,
@@ -118,10 +122,7 @@ noncomputable def statusOutputs (codec : Codec α) (earlier later : List α) :
   rw [word] at copied
   have joined := StackMachineComposition.outputs checkedSuffixMachine (WordHomomorphismMachine.machine statusImage)
     (Equiv.refl SuffixCell) (inputWire codec earlier later) (.inr true :: (stemWire codec earlier).map Sum.inl)
-    ((1 : Alphabet)::stem codec earlier) _ _ (checkedSuffixOutputs codec earlier later) (by
-      change TM2OutputsInTime (WordHomomorphismMachine.machine statusImage)
-        ((.inr true :: (stemWire codec earlier).map Sum.inl).map id) _ _
-      simpa only [List.map_id] using copied)
+    ((1 : Alphabet)::stem codec earlier) _ _ (checkedSuffixOutputs codec earlier later) (identity_handoff% (copied))
   apply WordEqualityMachine.within joined
   have length := input_length codec earlier later
   simp only [checkedSuffixClock,List.length_cons,List.length_map,stemWire,Indexed.frame,List.flatMap_cons,List.flatMap_nil,
@@ -149,9 +150,7 @@ noncomputable def rawStemOutputs (codec : Codec α) (earlier later : List α) :
     (stem codec earlier) (stem codec earlier) _ (by decide) identity
   have joined := StackMachineComposition.outputs statusMachine stripMachine (Equiv.refl Alphabet)
     (inputWire codec earlier later) ((1 : Alphabet)::stem codec earlier) (stem codec earlier) _ _
-    (statusOutputs codec earlier later) (by
-      change TM2OutputsInTime stripMachine (((1 : Alphabet)::stem codec earlier).map id) _ _
-      simpa only [List.map_id, stripMachine] using stripped)
+    (statusOutputs codec earlier later) (identity_handoff% (stripped))
   apply WordEqualityMachine.within joined
   have length := input_length codec earlier later
   simp only [List.length_cons]
@@ -212,9 +211,7 @@ noncomputable def payloadOutputs (codec : Codec α) (earlier later : List α) :
   rw [appendPlan_exact] at copied
   have joined := StackMachineComposition.outputs retainedMachine (Indexed.machine appendPlan) (Equiv.refl (Option Alphabet))
     (inputWire codec earlier later) (Indexed.argumentWire (retainedFields codec earlier later))
-    (resultWire codec (earlier++later)) _ _ (retainedOutputs codec earlier later) (by
-      change TM2OutputsInTime (Indexed.machine appendPlan) ((Indexed.argumentWire (retainedFields codec earlier later)).map id) _ _
-      simpa only [List.map_id] using copied)
+    (resultWire codec (earlier++later)) _ _ (retainedOutputs codec earlier later) (identity_handoff% (copied))
   apply WordEqualityMachine.within joined
   have length := input_length codec earlier later
   rw [retained_length]
@@ -263,9 +260,7 @@ noncomputable def restoredBodyOutputs (codec : Codec α) (earlier later : List �
   rw [restored_word] at restored
   have joined := StackMachineComposition.outputs (WordHomomorphismMachine.machine restoreImage) payloadMachine
     (Equiv.refl (Option Alphabet)) ((inputWire codec earlier later).map (Sum.inl : Option Alphabet → GuardCell))
-    (inputWire codec earlier later) (resultWire codec (earlier++later)) _ _ restored (by
-      change TM2OutputsInTime payloadMachine ((inputWire codec earlier later).map id) _ _
-      simpa only [List.map_id] using payloadOutputs codec earlier later)
+    (inputWire codec earlier later) (resultWire codec (earlier++later)) _ _ restored (identity_handoff% (payloadOutputs codec earlier later))
   apply WordEqualityMachine.within joined
   simp only [List.length_map]
   omega
@@ -292,9 +287,7 @@ noncomputable def outputs (codec : Codec α) (earlier later : List α) :
     (resultWire codec (earlier++later)) _ rfl (restoredBodyOutputs codec earlier later)
   have joined := StackMachineComposition.outputs guardMachine dispatchMachine (Equiv.refl GuardCell)
     (inputWire codec earlier later) (.inr true :: (inputWire codec earlier later).map (Sum.inl : Option Alphabet → GuardCell))
-    (resultWire codec (earlier++later)) _ _ (guardedOutputs codec earlier later) (by
-      change TM2OutputsInTime dispatchMachine ((.inr true :: (inputWire codec earlier later).map (Sum.inl : Option Alphabet → GuardCell)).map id) _ _
-      simpa only [List.map_id, dispatchMachine] using dispatched)
+    (resultWire codec (earlier++later)) _ _ (guardedOutputs codec earlier later) (identity_handoff% (dispatched))
   apply WordEqualityMachine.within joined
   simp only [List.length_cons,List.length_map]
   omega

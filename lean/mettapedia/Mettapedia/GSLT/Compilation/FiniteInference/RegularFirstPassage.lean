@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.FiniteInference.GaussianFirstPassage
-import Mathlib.Logic.Equiv.Fin.Basic
+module
+
+public import Mettapedia.GSLT.Compilation.FiniteInference.GaussianFirstPassage
+public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-! # Exact first passage for a deterministic finite-word observer
 
@@ -8,6 +10,8 @@ then updates the memory once with its destination. Rational transition
 weights are routed to the unique resulting memory state. Hitting an
 accepting memory becomes ordinary first passage on this finite product.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.FiniteInference.RegularFirstPassage

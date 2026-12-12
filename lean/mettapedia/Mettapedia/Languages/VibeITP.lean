@@ -1,44 +1,48 @@
-import Mettapedia.Languages.VibeITP.Spec.Basic
-import Mettapedia.Languages.VibeITP.Spec.Kernel
-import Mettapedia.Languages.VibeITP.Spec.Derivation
-import Mettapedia.Languages.VibeITP.Spec.Instr
-import Mettapedia.Languages.VibeITP.Spec.Encode
-import Mettapedia.Languages.VibeITP.Spec.Protocol
-import Mettapedia.Languages.VibeITP.Spec.Controls
-import Mettapedia.GSLT.LanguageDef.FirstOrderRules
-import Mettapedia.Languages.VibeITP.Presentation.Syntax
-import Mettapedia.Languages.VibeITP.Presentation.Rules
-import Mettapedia.Languages.VibeITP.Presentation.Package
-import Mettapedia.Languages.VibeITP.Presentation.Authority
-import Mettapedia.Languages.VibeITP.Presentation.Decode
-import Mettapedia.Languages.VibeITP.Presentation.Instances
-import Mettapedia.Languages.VibeITP.Presentation.SpecFacts
-import Mettapedia.Languages.VibeITP.Presentation.Meaning
-import Mettapedia.Languages.VibeITP.Presentation.RuleShapes
-import Mettapedia.Languages.VibeITP.Presentation.Theory
-import Mettapedia.Languages.VibeITP.Presentation.SoundArith
-import Mettapedia.Languages.VibeITP.Presentation.SoundTerms
-import Mettapedia.Languages.VibeITP.Presentation.SoundTheorems
-import Mettapedia.Languages.VibeITP.Presentation.SoundDefinitions
-import Mettapedia.Languages.VibeITP.Presentation.SoundAdmissions
-import Mettapedia.Languages.VibeITP.Presentation.KernelSoundness
-import Mettapedia.Languages.VibeITP.Presentation.Validation
-import Mettapedia.Languages.VibeITP.Presentation.Soundness
-import Mettapedia.Languages.VibeITP.Presentation.TermShape
-import Mettapedia.Languages.VibeITP.Presentation.CompleteArithmetic
-import Mettapedia.Languages.VibeITP.Presentation.CompleteLists
-import Mettapedia.Languages.VibeITP.Presentation.CompleteTerms
-import Mettapedia.Languages.VibeITP.Presentation.OperationsWf
-import Mettapedia.Languages.VibeITP.Presentation.CompleteLiterals
-import Mettapedia.Languages.VibeITP.Presentation.CompleteShift
-import Mettapedia.Languages.VibeITP.Presentation.CompleteSubstitution
-import Mettapedia.Languages.VibeITP.Presentation.CompleteInstantiation
-import Mettapedia.Languages.VibeITP.Presentation.CompleteDefinitions
-import Mettapedia.Languages.VibeITP.Presentation.DerivedTermShape
-import Mettapedia.Languages.VibeITP.Presentation.CompleteCorrespondence
-import Mettapedia.Languages.VibeITP.Presentation.KernelControls
-import Mettapedia.Languages.VibeITP.Presentation.OSLFBridge
-import Mettapedia.Languages.VibeITP.CheckingMachine
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.Basic
+public import Mettapedia.Languages.VibeITP.Spec.Kernel
+public import Mettapedia.Languages.VibeITP.Spec.Derivation
+public import Mettapedia.Languages.VibeITP.Spec.Instr
+public import Mettapedia.Languages.VibeITP.Spec.Encode
+public import Mettapedia.Languages.VibeITP.Spec.Protocol
+public import Mettapedia.Languages.VibeITP.Spec.Controls
+public import Mettapedia.GSLT.LanguageDef.FirstOrderRules
+public import Mettapedia.Languages.VibeITP.Presentation.Syntax
+public import Mettapedia.Languages.VibeITP.Presentation.Rules
+public import Mettapedia.Languages.VibeITP.Presentation.Package
+public import Mettapedia.Languages.VibeITP.Presentation.Authority
+public import Mettapedia.Languages.VibeITP.Presentation.Decode
+public import Mettapedia.Languages.VibeITP.Presentation.Instances
+public import Mettapedia.Languages.VibeITP.Presentation.SpecFacts
+public import Mettapedia.Languages.VibeITP.Presentation.Meaning
+public import Mettapedia.Languages.VibeITP.Presentation.RuleShapes
+public import Mettapedia.Languages.VibeITP.Presentation.Theory
+public import Mettapedia.Languages.VibeITP.Presentation.SoundArith
+public import Mettapedia.Languages.VibeITP.Presentation.SoundTerms
+public import Mettapedia.Languages.VibeITP.Presentation.SoundTheorems
+public import Mettapedia.Languages.VibeITP.Presentation.SoundDefinitions
+public import Mettapedia.Languages.VibeITP.Presentation.SoundAdmissions
+public import Mettapedia.Languages.VibeITP.Presentation.KernelSoundness
+public import Mettapedia.Languages.VibeITP.Presentation.Validation
+public import Mettapedia.Languages.VibeITP.Presentation.Soundness
+public import Mettapedia.Languages.VibeITP.Presentation.TermShape
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteArithmetic
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteLists
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteTerms
+public import Mettapedia.Languages.VibeITP.Presentation.OperationsWf
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteLiterals
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteShift
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteSubstitution
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteInstantiation
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteDefinitions
+public import Mettapedia.Languages.VibeITP.Presentation.DerivedTermShape
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteCorrespondence
+public import Mettapedia.Languages.VibeITP.Presentation.KernelControls
+public import Mettapedia.Languages.VibeITP.Presentation.OSLFBridge
+public import Mettapedia.Languages.VibeITP.CheckingMachine
+
+@[expose] public section
 
 /-!
 # Vibe-ITP
@@ -49,3 +53,5 @@ with soundness, constructive completeness, exact term-operation correspondence
 and raw-article controls (`Presentation`). Static kernel derivability is
 equivalent to acceptance by the actual theory-extended SemanticService checker.
 -/
+
+end

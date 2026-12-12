@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CompletenessSpectrumSAT
-import Mettapedia.GSLT.LanguageDef.SubmissionOutcomeProfile
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompletenessSpectrumSAT
+public import Mettapedia.GSLT.LanguageDef.SubmissionOutcomeProfile
 
 /-!
 # Positive and refutation checker authorities
@@ -17,6 +19,9 @@ an explicit property, not a hidden law of the dispatcher.
 Formerly `Mettapedia.GSLT.LanguageDef.NIKPolarizedAuthority`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKPolarizedAuthority`; it is now `Mettapedia.GSLT.LanguageDef.PolarizedCheckerAuthority`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.PolarizedCheckerAuthority
 

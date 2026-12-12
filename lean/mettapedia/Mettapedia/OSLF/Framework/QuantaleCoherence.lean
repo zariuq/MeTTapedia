@@ -1,8 +1,10 @@
-import Mettapedia.Algebra.QuantaleWeakness
-import Mettapedia.OSLF.Framework.LanguageMorphism
-import Mettapedia.OSLF.Framework.HypercubeGSLTFunctor
-import Mettapedia.OSLF.Framework.HypercubeTemporalGSLTFunctor
-import Mettapedia.ProbabilityTheory.Hypercube.QuantaleSemantics
+module
+
+public import Mettapedia.Algebra.QuantaleWeakness
+public import Mettapedia.OSLF.Framework.LanguageMorphism
+public import Mettapedia.OSLF.Framework.HypercubeGSLTFunctor
+public import Mettapedia.OSLF.Framework.HypercubeTemporalGSLTFunctor
+public import Mettapedia.ProbabilityTheory.Hypercube.QuantaleSemantics
 
 /-!
 # Quantale–Language Coherence
@@ -16,6 +18,9 @@ The key theorem packages both in one coherence bundle: sampled reachable states
 transport along language morphisms, and weakness over sampled values commutes
 with quantale transport.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.QuantaleCoherence
 

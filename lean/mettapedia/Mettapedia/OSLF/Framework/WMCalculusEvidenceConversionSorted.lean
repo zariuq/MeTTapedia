@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.WMCalculusEvidenceConversion
-import Mettapedia.OSLF.Framework.WMCalculusSortedEncoding
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusEvidenceConversion
+public import Mettapedia.OSLF.Framework.WMCalculusSortedEncoding
 
 /-!
 # Native sorting of generated WM evidence conversion
@@ -11,6 +13,9 @@ directions and hence preserves admission to the native open-pattern carrier.
 The result concerns generated WM conversion, not arbitrary raw authored
 equation instances.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

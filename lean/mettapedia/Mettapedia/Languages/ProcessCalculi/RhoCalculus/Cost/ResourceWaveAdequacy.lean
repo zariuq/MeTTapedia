@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceOperationalEquivalence
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceJoinRuntimeBridge
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeWave
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceOperationalEquivalence
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceJoinRuntimeBridge
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeWave
 
 /-!
 # Runtime candidates and enabled resource instances
@@ -16,6 +18,9 @@ successors structurally represent the resource target. They do not identify
 ordinary unmetered rho reduction with a funded transition, or infer that a
 finite scheduling catalogue exhausts the enabled relation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

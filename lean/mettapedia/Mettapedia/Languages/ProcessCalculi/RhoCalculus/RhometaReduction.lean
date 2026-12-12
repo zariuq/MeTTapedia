@@ -1,12 +1,47 @@
-import Mettapedia.Data.List.OptionMapM
-import Mathlib.Data.List.Forall2
-import Mathlib.Algebra.Order.Quantale
-import Mettapedia.Algebra.QuantaleWeakness
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.RhoOpening
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureBoundary
-import Mettapedia.Languages.MeTTa.HE.ExecutableBoundary
+module
+
+public import Mettapedia.Data.List.OptionMapM
+public import Mathlib.Data.List.Forall2
+public import Mathlib.Algebra.Order.Quantale
+public import Mettapedia.Algebra.QuantaleWeakness
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.RhoOpening
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureBoundary
+public import Mettapedia.Languages.MeTTa.HE.ExecutableBoundary
+
+import all Mettapedia.Data.List.OptionMapM
+import all Mettapedia.Algebra.QuantaleWeakness
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.RhoOpening
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureBoundary
+import all Mettapedia.Languages.MeTTa.HE.ExecutableBoundary
+import all Mettapedia.Languages.ProcessCalculi.Common.Common
+import all Mettapedia.OSLF.MeTTaIL.Substitution
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
+import all Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax
+import all Mettapedia.Languages.MeTTa.HE.Eval
+import all Mettapedia.Languages.MeTTa.HE.EvalSpec
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.OSLF.MeTTaIL.PatternCode
+import all Mettapedia.Languages.MeTTa.HE.TypeCheck
+import all Mettapedia.Languages.MeTTa.SubstitutionAlgebra
+import all Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+import all Mettapedia.Util.LinearHash
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.Tools.ConstructorMatcher
+import all Mettapedia.Languages.MeTTa.HE.Space
+import all Mettapedia.Languages.MeTTa.HE.Types
+import all Mettapedia.Languages.MeTTa.OSLFCore.Atom
+import all Mettapedia.Data.List.EraseDups
+import all Mettapedia.Languages.MeTTa.HE.Matching
+import all Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge
+import all Mettapedia.GSLT.LanguageDef.FiniteGraphCompletionCacheCompilation
+import Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+public section
+set_option maxHeartbeats 600000
 
 /-!
 # Rhometta Reduction Layer
@@ -1099,7 +1134,7 @@ private theorem scHashBag_cons_cong2 {a b : Pattern} {rest rest' : List Pattern}
 mutual
 /-- Patterns free of any `hashSet` collection — the fragment on which
 `stripSCWrappers` is structurally sound (it collapses `hashSet`s without an SC law). -/
-private def NoHashSet : Pattern → Prop
+def NoHashSet : Pattern → Prop
   | .bvar _ => True
   | .fvar _ => True
   | .apply _ args => NoHashSetList args
@@ -6266,28 +6301,28 @@ elements into the canonical multiset representative `(Multiset.ofList ·).toList
 `nfAtom p = nfAtom q` makes `symm`/`trans` free, dodging the SC-induction wall. -/
 
 /-- Splice a (already-normalized) nested parallel bag into its parent. -/
-private def bagSplice : Pattern → List Pattern
+def bagSplice : Pattern → List Pattern
   | .collection .hashBag ys none => ys
   | p => [p]
 
 /-- Flatten, drop `PZero`s, then take the canonical multiset representative. -/
-private noncomputable def nfBagList (xs : List Pattern) : List Pattern :=
+noncomputable def nfBagList (xs : List Pattern) : List Pattern :=
   (Multiset.ofList
     ((xs.flatMap bagSplice).filter (fun e => e ≠ .apply "PZero" []))).toList
 
 /-- Collapse a normalized bag element list: `[] ↦ PZero`, `[e] ↦ e`, else a bag. -/
-private def collapseBag : List Pattern → Pattern
+def collapseBag : List Pattern → Pattern
   | [] => .apply "PZero" []
   | [e] => e
   | xs => .collection .hashBag xs none
 
 /-- Quote-drop collapse on an already-normalized argument: `NQuote (PDrop n') ↦ n'`. -/
-private def nfQuote : Pattern → Pattern
+def nfQuote : Pattern → Pattern
   | .apply "PDrop" [n'] => n'
   | arg' => .apply "NQuote" [arg']
 
 mutual
-private noncomputable def nfAtom : Pattern → Pattern
+noncomputable def nfAtom : Pattern → Pattern
   | .bvar i => .bvar i
   | .fvar s => .fvar s
   | .apply "NQuote" [arg] => nfQuote (nfAtom arg)
@@ -6299,7 +6334,7 @@ private noncomputable def nfAtom : Pattern → Pattern
   | .collection .hashSet elems none =>
       .collection .hashSet ((Multiset.ofList (nfAtomList elems)).toList) none
   | .collection ct elems g => .collection ct (nfAtomList elems) g
-private noncomputable def nfAtomList : List Pattern → List Pattern
+noncomputable def nfAtomList : List Pattern → List Pattern
   | [] => []
   | p :: ps => nfAtom p :: nfAtomList ps
 end
@@ -7183,7 +7218,7 @@ private theorem noBVar_nfQuote {k : Nat} {p : Pattern}
 
 mutual
 /-- **Hygiene preservation**: `nfAtom` never introduces a fresh bound variable. -/
-private theorem noBVar_nfAtom : ∀ {k : Nat} {p : Pattern},
+theorem noBVar_nfAtom : ∀ {k : Nat} {p : Pattern},
     noBVar k p = true → noBVar k (nfAtom p) = true
   | _, .bvar _, h => by simpa [nfAtom] using h
   | _, .fvar _, _ => by simp [nfAtom, noBVar]
@@ -9369,10 +9404,10 @@ noncomputable def foldCost : List (Payload R Δ) → Δ
   | [] => 1
   | p :: F => payloadSup p * foldCost F
 
-@[simp] theorem foldCost_nil : foldCost ([] : List (Payload R Δ)) = 1 := rfl
+@[simp] theorem foldCost_nil : foldCost ([] : List (Payload R Δ)) = 1 := by rfl
 
 @[simp] theorem foldCost_cons (p : Payload R Δ) (F : List (Payload R Δ)) :
-    foldCost (p :: F) = payloadSup p * foldCost F := rfl
+    foldCost (p :: F) = payloadSup p * foldCost F := by rfl
 
 /-- The merged cost of an independent frontier is invariant under firing order — the quantale shadow
 of `foldOutcomes_perm`, by commutativity of the merge. -/
@@ -9712,7 +9747,7 @@ local instance : CommMonoid Unit where
 
 /-- A certified operational payload outcome, viewed in the post-reification carrier:
 result atom returned, no separate delta, no explicit exports after reification. -/
-def certifiedPayloadReified
+@[expose] def certifiedPayloadReified
     (space : Space) (dispatch : GroundedDispatch) (payload : Atom) :
     PayloadΩ Atom Unit Empty :=
   { o | ∃ value, CertifiedPayloadResult space dispatch payload value ∧
@@ -10195,7 +10230,7 @@ theorem accMul_assoc (x y z : Multiset R × (Δ × ExportBag Ω)) :
 abbrev EventOutcome (e : EventSkeleton R Δ Ω) := {o : R × (Δ × ExportBag Ω) // o ∈ e.payload}
 
 /-- One concrete payload outcome choice for each event of a matching, in list order. -/
-def MatchingRealization :
+@[expose] def MatchingRealization :
     List (EventSkeleton R Δ Ω) → Type (max (max uR uΔ) uΩ)
   | [] => PUnit
   | e :: M => EventOutcome e ×
@@ -10225,7 +10260,7 @@ def append : {L M : List (EventSkeleton R Δ Ω)} →
   | _ :: _, _, (o, ρ₁), ρ₂ => (o, append ρ₁ ρ₂)
 
 @[simp] theorem aggregate_nil :
-    aggregate (M := []) PUnit.unit = ((0 : Multiset R), (1 : Δ × ExportBag Ω)) := rfl
+    aggregate (M := []) PUnit.unit = ((0 : Multiset R), (1 : Δ × ExportBag Ω)) := by rfl
 
 @[simp] theorem aggregate_singleton {e : EventSkeleton R Δ Ω}
     (o : EventOutcome e) :
@@ -10300,7 +10335,7 @@ def EventSystem.fireMany (sys : EventSystem R Δ Ω S) (s : S) :
 
 omit [CommMonoid Δ] in
 @[simp] theorem EventSystem.fireMany_nil (sys : EventSystem R Δ Ω S) (s : S) :
-    sys.fireMany s [] PUnit.unit = s := rfl
+    sys.fireMany s [] PUnit.unit = s := by rfl
 
 omit [CommMonoid Δ] in
 @[simp] theorem EventSystem.fireMany_cons (sys : EventSystem R Δ Ω S) (s : S)
@@ -10308,13 +10343,13 @@ omit [CommMonoid Δ] in
     (o : EventOutcome e)
     (M : List (EventSkeleton R Δ Ω))
     (ρ : MatchingRealization M) :
-    sys.fireMany s (e :: M) (o, ρ) = sys.fireMany (sys.fireOne s e o) M ρ := rfl
+    sys.fireMany s (e :: M) (o, ρ) = sys.fireMany (sys.fireOne s e o) M ρ := by rfl
 
 omit [CommMonoid Δ] in
 @[simp] theorem EventSystem.fireMany_singleton (sys : EventSystem R Δ Ω S) (s : S)
     (e : EventSkeleton R Δ Ω)
     (o : EventOutcome e) :
-    sys.fireMany s [e] (o, PUnit.unit) = sys.fireOne s e o := rfl
+    sys.fireMany s [e] (o, PUnit.unit) = sys.fireOne s e o := by rfl
 
 omit [CommMonoid Δ] in
 theorem EventSystem.fireMany_append (sys : EventSystem R Δ Ω S) :
@@ -10734,7 +10769,7 @@ local instance : CommMonoid Unit where
 
 /-- The one enabled event of the drop-observer shell: one fixed send/receive pair whose payload
 outcomes are exactly the certified operational results, already reified. -/
-def evalDropEvent
+@[expose] def evalDropEvent
     (space : Space) (dispatch : GroundedDispatch) (payload : Atom) :
     EventSkeleton Atom Unit Empty where
   sendIdx := 0
@@ -11760,3 +11795,5 @@ theorem rhometta_bridge
 end EvalDropRunBridge
 
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus.RhometaReduction
+
+end

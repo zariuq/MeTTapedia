@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Meredith.InteractiveReducesNBridge
-import Mettapedia.GSLT.LanguageDef.Cost.FlatteningObstruction
-import Mettapedia.GSLT.Synthesis.MainConservation
+module
+
+public import Mettapedia.GSLT.Meredith.InteractiveReducesNBridge
+public import Mettapedia.GSLT.LanguageDef.Cost.FlatteningObstruction
+public import Mettapedia.GSLT.Synthesis.MainConservation
 
 /-!
 # Continued-Cost Bridge for the ρ Example
@@ -16,6 +18,8 @@ The bridge is now intrinsic:
 - concrete bridge theorems are clients of the shared `RewritePath` and
   `traceAccount` infrastructure
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Meredith.RhoExample
 
@@ -291,15 +295,17 @@ def continuedTwoStepMid : Pattern :=
 def continuedTwoStepFinal : Pattern :=
   .collection .hashBag [twoStepNil] none
 
-private theorem continuedTwoStep_outer_contract :
+protected theorem continuedTwoStep_outer_contract :
     semanticCommSubst twoStepOuterBody twoStepForwarder = twoStepForwarder := by
   simpa [twoStepOuterBody, twoStepForwarder, twoStepInnerChan, twoStepNil] using!
     semanticCommSubst_collapses_bound_drop twoStepForwarder
+open Mettapedia.GSLT.Meredith.RhoExample (continuedTwoStep_outer_contract)
 
-private theorem continuedTwoStep_inner_contract :
+protected theorem continuedTwoStep_inner_contract :
     semanticCommSubst twoStepInnerBody twoStepNil = twoStepNil := by
   simp [twoStepInnerBody, twoStepNil, semanticCommSubst, semanticSubstProc,
     semanticSubstProcList, semanticNormalizeProc, semanticNormalizeProcList]
+open Mettapedia.GSLT.Meredith.RhoExample (continuedTwoStep_inner_contract)
 
 /-- The first concrete rho COMM step in the two-step bridge. -/
 def continuedTwoStepFirstStep :

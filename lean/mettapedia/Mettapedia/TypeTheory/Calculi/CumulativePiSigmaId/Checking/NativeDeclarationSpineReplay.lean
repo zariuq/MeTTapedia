@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeConvertedIntroductionComputation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeConvertedIntroductionComputation
 
 /-!
 # Checked argument recovery from declaration-headed applications
@@ -10,6 +12,9 @@ arguments in application order and retains an adjustment to the original
 displayed type. It does not infer admission from the syntactic declaration
 type: the complete source certificate and context are independently checked.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

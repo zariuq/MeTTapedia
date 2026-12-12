@@ -1,6 +1,38 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedEnvironmentBindings
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeGuardedRealizabilityControls
-import Mettapedia.GSLT.LanguageDef.SourceIndexSelectionControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedEnvironmentBindings
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeGuardedRealizabilityControls
+public import Mettapedia.GSLT.LanguageDef.SourceIndexSelectionControls
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedEnvironmentBindings
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeGuardedRealizabilityControls
+import all Mettapedia.GSLT.LanguageDef.SourceIndexSelectionControls
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Dependent source application at an admitted selected child
@@ -301,7 +333,7 @@ def familyProof : ProofSyntax Symbol target (.app (subst typeImages Source.famil
 def familyGuards : Source.familyContext.telescope.Realizes familyImages target :=
   Telescope.Realizes.cons typeGuards Source.familyPredicate familyValue familyProof
 
-private def reducedBeta {ambient : Ctx BaseCode} {domain codomain : Ty BaseCode}
+def reducedBeta {ambient : Ctx BaseCode} {domain codomain : Ty BaseCode}
     {hypotheses : List (Formula Symbol ambient)} (argument : Term Symbol ambient domain)
     (body : Term Symbol (domain :: ambient) codomain) (value : Term Symbol ambient codomain)
     (reduction : instantiate argument body = value) :
@@ -309,7 +341,7 @@ private def reducedBeta {ambient : Ctx BaseCode} {domain codomain : Ty BaseCode}
   ⟨ProofSyntax.castIndices rfl (congrArg (Term.eq (.app (.lam body) argument)) reduction) (.beta argument body),
     (ProofSyntax.functionExtensionalityFree_castIndices rfl _ (.beta argument body)).mpr True.intro⟩
 
-@[irreducible] private def childBetaEvidence :
+@[irreducible] def childBetaEvidence :
     {proof : ProofSyntax Symbol target (.eq (.app typeValue child) (.app (.app membership child) index)) //
       proof.FunctionExtensionalityFree} := by
   let body : Formula Symbol (space :: context) := .app (.app (weaken membership) (.var .vz)) (weaken index)
@@ -457,3 +489,5 @@ theorem source_and_target_scopes_differ :
 end
 end Native
 end Mettapedia.GSLT.LanguageDef.AdmittedDependentMethodControls
+
+end

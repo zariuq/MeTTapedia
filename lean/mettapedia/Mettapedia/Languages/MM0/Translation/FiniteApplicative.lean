@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Translation.ApplicativeTyping
-import Mettapedia.Logic.HOL.Syntax.FiniteApplicative
+module
+
+public import Mettapedia.Languages.MM0.Translation.ApplicativeTyping
+public import Mettapedia.Logic.HOL.Syntax.FiniteApplicative
 
 /-!
 # Named applicative contracts in MM0
@@ -9,6 +11,8 @@ term declarations and a term with explicitly annotated application sites. Its
 native sort checker validates the annotations. Source declaration lookups are
 checked at inventory admission, separately from per-term checking.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

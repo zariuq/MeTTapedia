@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantExpansion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.EmptyRootConversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantExpansion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.EmptyRootConversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
 
 /-!
 # Conversion qualification by definitional expansion
@@ -15,6 +17,8 @@ The target retains the source's universe heads and their equality. It removes
 only declared root computation. This is not an untyped erasure or a termination
 claim; arbitrary recursive equations need not satisfy the obligations.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

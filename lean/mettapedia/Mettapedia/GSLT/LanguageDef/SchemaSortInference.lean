@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.EquationSortInference
+module
+
+public import Mettapedia.GSLT.LanguageDef.EquationSortInference
 
 /-!
 # The sorts of the variables of equations and rewrite rules
@@ -57,6 +59,9 @@ at a candidate.
 
 All definitions recurse structurally, so they evaluate by `decide` and `rfl` on concrete presentations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1044,7 +1049,7 @@ theorem premiseReadings_typed (valid : language.validate = []) (choice : Collect
       split at inside
       · exact covers ‹_› name inside
       · cases inside
-  | @scopedStep typeContext bound step type stepTyped =>
+  | scopedStep stepTyped =>
       intro reading known agree knownSorted
       obtain ⟨more, member, sorted, covers, names⟩ := stepReadings_typed valid choice stepTyped agree knownSorted
       refine ⟨more, by simpa only [premiseReadings] using member, sorted, fun name inside => ?_, names⟩

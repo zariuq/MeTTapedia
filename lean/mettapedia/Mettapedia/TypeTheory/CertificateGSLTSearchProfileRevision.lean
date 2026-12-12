@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.CertificateGSLTSearchAuthorityBoundary
+module
+
+public import Mettapedia.TypeTheory.CertificateGSLTSearchAuthorityBoundary
 
 /-!
 # Revision of certificate-search profiles
@@ -24,6 +26,9 @@ The delta interface is an acceleration boundary, not a completeness claim.
 A separate coverage theorem is still required before a revised closed search
 can establish negative logical information.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Logic
 set_option autoImplicit false

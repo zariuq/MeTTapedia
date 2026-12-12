@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceDebt
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceDebt
 
 /-!
 # Finite saturation of the actual occurrence frontier
@@ -8,6 +10,9 @@ carrier. Every other microstep reduces the uniquely determined residual
 task debt. Both accounts are proof-only: running a bounded search never
 evaluates the remaining search in order to construct its continuation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

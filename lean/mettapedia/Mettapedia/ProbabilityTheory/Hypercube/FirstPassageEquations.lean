@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.Hypercube.QualitativeFirstPassage
-import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
-import Mathlib.LinearAlgebra.Matrix.Adjugate
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.QualitativeFirstPassage
+public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+public import Mathlib.LinearAlgebra.Matrix.Adjugate
 
 /-! # A nonsingular linear system for eventual hitting probabilities
 
@@ -9,6 +11,8 @@ value zero. At the remaining states the value is the average of the next
 values under the stochastic row. The zero boundary on impossible states
 removes otherwise undetermined harmonic constants on closed classes.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube.FirstPassageEquations
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordReadings
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordReadings
 
 /-! # The local application words implement the seven application equations
 
@@ -6,6 +8,9 @@ The comparison permits any subsidiary returning the specified partial
 results. In the hybrid applicative neutral branch the second pass over
 the function preserves its neutral head, so the final root attempt fails.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.SestoftAgreement
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep Substitution

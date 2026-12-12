@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.FiniteInference.RegularObservationLaw
-import Mettapedia.ProbabilityTheory.Hypercube.MarkovBottomClasses
+module
+
+public import Mettapedia.GSLT.Compilation.FiniteInference.RegularObservationLaw
+public import Mettapedia.ProbabilityTheory.Hypercube.MarkovBottomClasses
 
 /-! # Exact probability for infinite deterministic monitor observations
 
@@ -9,6 +11,9 @@ the probability of this event on the original stream. Its reachability
 target is determined by the bottom components of the support graph of
 the chain paired with the monitor.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.FiniteInference.MullerObservationLaw
 
 open MeasureTheory Mettapedia.InformationTheory

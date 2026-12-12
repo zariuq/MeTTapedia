@@ -1,6 +1,8 @@
-import Mathlib.Logic.Relation
-import Mathlib.Data.List.Forall2
-import Mathlib.Order.Basic
+module
+
+public import Mathlib.Logic.Relation
+public import Mathlib.Data.List.Forall2
+public import Mathlib.Order.Basic
 
 /-!
 # First-order terms, rules and their rewriting steps
@@ -28,6 +30,8 @@ Positive example: `add x zero ↦ x` rewrites `add (succ y) zero` to `succ y` at
 Negative example: the variable `x` is not a non-variable position of `add x zero`, so no
 overlap is ever sought there.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecution
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseMachineDebt
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFiniteWork
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecution
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseMachineDebt
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFiniteWork
 
 /-!
 # Finite trees for actual premise continuations
@@ -9,6 +11,9 @@ The constructed trees cover the children of the actual small-step transition.
 Matcher and query cursors use earned structural debt; a completed answer
 passes into its retained continuation before the next alternative resumes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

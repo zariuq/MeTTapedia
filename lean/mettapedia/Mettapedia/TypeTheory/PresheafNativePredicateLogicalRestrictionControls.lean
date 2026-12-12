@@ -1,9 +1,11 @@
-import Mettapedia.TypeTheory.PresheafNativeRefinementCells
-import Mettapedia.TypeTheory.PresheafNativePropositionRestriction
-import Mettapedia.TypeTheory.PresheafNativePredicateLogicalRestriction
-import Mettapedia.TypeTheory.NativeLocalTheoryRestrictionControls
-import Mettapedia.TypeTheory.DisplayedPresheafTheoryCwfTransformationControls
-import Mettapedia.TypeTheory.DisplayedPresheafClassifierCoherenceControls
+module
+
+public import Mettapedia.TypeTheory.PresheafNativeRefinementCells
+public import Mettapedia.TypeTheory.PresheafNativePropositionRestriction
+public import Mettapedia.TypeTheory.PresheafNativePredicateLogicalRestriction
+public import Mettapedia.TypeTheory.NativeLocalTheoryRestrictionControls
+public import Mettapedia.TypeTheory.DisplayedPresheafTheoryCwfTransformationControls
+public import Mettapedia.TypeTheory.DisplayedPresheafClassifierCoherenceControls
 
 /-!
 # Witness and world controls for native predicate theory action
@@ -14,6 +16,9 @@ Actual nonidentity theory cells increment or reset a retained witness.
 A proper future sieve distinguishes the two paths of the new ordinary
 native proposition comparison, so the general cell square is genuinely lax.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

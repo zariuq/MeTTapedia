@@ -1,4 +1,6 @@
-import Mettapedia.Logic.FinitaryRuleSystem.RuleSystemOrder
+module
+
+public import Mettapedia.Logic.FinitaryRuleSystem.RuleSystemOrder
 
 /-!
 # The rule-system comparison orders are genuinely different
@@ -9,6 +11,8 @@ the same, so a conservative closed-derivability translation exists.  No strict
 rule homomorphism exists because the redundant unary primitive has no target
 primitive of the same ordered premise shape.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

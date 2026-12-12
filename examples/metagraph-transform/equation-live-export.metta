@@ -1,0 +1,25 @@
+; The first offer must keep its own variables after the declaration edit.
+; A fresh lookup sees the new declaration. Following the first offer must
+; still return its repeated variable, not the fresh one in the second.
+(= (version-of-offer) before)
+(= (live-offer $caller)
+   (let $v (version-of-offer) (piece $v $u $u $caller)))
+(= (use-old (piece $v $x $y $caller)) (child $v $x $y $fresh $caller))
+(= (replace-version $from $to)
+   (let $removed (remove-atom &self (= (version-of-offer) $from))
+     (add-atom &self (= (version-of-offer) $to))))
+(= (live-pair $caller $from $to)
+   (let $old (live-offer $caller)
+     (let $changed (replace-version $from $to)
+       (let $next (live-offer $caller)
+         (let $child (use-old $old) (out $old $next $child))))))
+(= (probe-held $r $from $to $v $x $z $caller)
+   (unify $r (out (piece $from blue blue origin) (piece $to red red origin) (child $v $x $x $z $caller)) yes no))
+(= (probe-live $from $to $v $x $z $caller)
+   (probe-held (live-pair $callerInput $from $to) $from $to $v $x $z $caller))
+!(probe-live before after before blue green origin)
+!(probe-live after before before blue green origin)
+!(probe-live before after before red green origin)
+!(probe-live after before after blue green other)
+!(probe-live before after before blue another origin)
+

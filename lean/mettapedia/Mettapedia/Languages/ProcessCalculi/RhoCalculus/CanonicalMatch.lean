@@ -1,6 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+public meta import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 
 /-!
 # Canonical repeated-binding checks for pure rho
@@ -13,6 +16,9 @@ rho specialization of the generic equivalence-parameterized matcher.
 This is not an engine profile and does not change generic execution.  Selecting
 the comparator from authored language data is a separate integration step.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalMatch
 

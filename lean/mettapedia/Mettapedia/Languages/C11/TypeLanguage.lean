@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.ArithmeticConversions
+module
+
+public import Mettapedia.Languages.C11.ArithmeticConversions
 
 /-!
 # The C11 type language: compatibility and composite types
@@ -24,6 +26,8 @@ type (6.2.7p3) of compatible types is compatible with both.
 The default argument promotions use the LP64 integer profile and promote
 `float` to `double`; another data model is another instance of these rules.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

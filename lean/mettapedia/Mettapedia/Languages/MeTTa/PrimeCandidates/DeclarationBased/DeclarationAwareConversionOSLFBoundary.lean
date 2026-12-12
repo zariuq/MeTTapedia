@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CalculusOSLFSemantics
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareTypedConversion
+module
+
+public import Mettapedia.GSLT.LanguageDef.CalculusOSLFSemantics
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareTypedConversion
 
 /-!
 # OSLF boundary for declaration-aware cumulative-tower candidate typed conversion
@@ -16,6 +18,9 @@ conversion, and the existing nontrivial beta inhabitant proves that pointwise
 exactness is impossible for the present rule set.  An untyped structural beta
 receipt remains outside both the checked and intrinsic typed judgments.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

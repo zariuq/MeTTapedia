@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FiniteNestedQueryRank
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FiniteNestedQueryRank
 
 /-!
 # Bounded iteration of completed fresh-insertion phases
@@ -8,6 +10,8 @@ zero phase. Its allowance counts phases, not evaluator instructions. Failure
 or insufficient allowance refuses; it is never returned as a zero result.
 No rollback of externally published effects is licensed by this model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNConjunction
-import Mettapedia.ProbabilityTheory.Basic
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNConjunction
+public import Mettapedia.ProbabilityTheory.Basic
 
 /-!
 # PLN Implicant Conjunction Introduction
@@ -37,6 +39,8 @@ $$P(C|A,B) = \frac{P(C|A) × P(C|B)}{P(C)}$$
 - Goertzel et al., "Probabilistic Logic Networks" (2009)
 - Nil's nuPLN.tex, Section "Implicant Conjunction Introduction"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNImplicantConjunction
 

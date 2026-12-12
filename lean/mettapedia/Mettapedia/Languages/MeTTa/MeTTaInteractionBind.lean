@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.InteractionEventValuation
-import Mettapedia.Languages.MeTTa.MeTTaInteraction
+module
+
+public import Mettapedia.GSLT.Dynamics.InteractionEventValuation
+public import Mettapedia.Languages.MeTTa.MeTTaInteraction
 
 /-!
 # MeTTa-shaped bind over authenticated interaction events
@@ -14,6 +16,9 @@ normalization.  `InspectArticle` exposes the enabled one-step events when
 reflection on execution is wanted.  Neither construct introduces another
 step relation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.MeTTaInteractionBind
 

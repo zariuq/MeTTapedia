@@ -1,95 +1,97 @@
-import Mettapedia.GSLT.Contexts.ConstantMap
-import Mettapedia.GSLT.Contexts.ContextMorphism
-import Mettapedia.GSLT.Contexts.Controls.ImageAction
-import Mettapedia.GSLT.Contexts.TransitionProfile
-import Mettapedia.GSLT.LanguageDef.Contexts.Controls.TransitionProfile
-import Mettapedia.GSLT.Contexts.ContextTheory
-import Mettapedia.GSLT.Contexts.ImageObservation
-import Mettapedia.GSLT.Contexts.RelativeEquivalence
-import Mettapedia.GSLT.Contexts.Traces
-import Mettapedia.GSLT.Core.FunctionalBisimulation
-import Mettapedia.GSLT.LanguageDef.BagNormalFormEffective
-import Mettapedia.GSLT.LanguageDef.BagNormalFormSection
-import Mettapedia.GSLT.LanguageDef.Contexts.Controls.Branching
-import Mettapedia.GSLT.LanguageDef.Contexts.Controls.ConstantMap
-import Mettapedia.GSLT.LanguageDef.Contexts.Controls.EquationTransport
-import Mettapedia.GSLT.LanguageDef.Contexts.Controls.Hosting
-import Mettapedia.GSLT.LanguageDef.Contexts.Controls.LongerRun
-import Mettapedia.GSLT.LanguageDef.Contexts.Controls.OverObservation
-import Mettapedia.GSLT.LanguageDef.Contexts.Controls.ReductionBisimilarity
-import Mettapedia.GSLT.LanguageDef.Contexts.Controls.Renaming
-import Mettapedia.GSLT.LanguageDef.Contexts.Interacting
-import Mettapedia.GSLT.LanguageDef.Contexts.Invertible
-import Mettapedia.GSLT.LanguageDef.Contexts.Presented
-import Mettapedia.GSLT.LanguageDef.Contexts.Structural
-import Mettapedia.GSLT.LanguageDef.Contexts.TypedLabels
-import Mettapedia.GSLT.LanguageDef.Continued.CutShape
-import Mettapedia.GSLT.LanguageDef.Continued.Effective
-import Mettapedia.GSLT.LanguageDef.Continued.EffectiveInstances
-import Mettapedia.GSLT.LanguageDef.Continued.EffectiveIsomorphism
-import Mettapedia.GSLT.LanguageDef.Continued.Forget
-import Mettapedia.GSLT.LanguageDef.Continued.InstanceTable
-import Mettapedia.GSLT.LanguageDef.Continued.NotContinued
-import Mettapedia.GSLT.LanguageDef.Continued.NotEssentiallySurjective
-import Mettapedia.GSLT.LanguageDef.Continued.NotFull
-import Mettapedia.GSLT.LanguageDef.Continued.Presentation
-import Mettapedia.GSLT.LanguageDef.Continued.Sections
-import Mettapedia.GSLT.LanguageDef.ContinuedCategory
-import Mettapedia.GSLT.LanguageDef.EffectiveSection
-import Mettapedia.GSLT.LanguageDef.Encodings.PatternShape
-import Mettapedia.GSLT.LanguageDef.EquationSimulation
-import Mettapedia.GSLT.LanguageDef.Interaction.BaseInteractions
-import Mettapedia.GSLT.LanguageDef.Interaction.Controls.ContactContinued
-import Mettapedia.GSLT.LanguageDef.Interaction.Controls.ContactMorphisms
-import Mettapedia.GSLT.LanguageDef.Interaction.Controls.ContextualOnly
-import Mettapedia.GSLT.LanguageDef.Interaction.Controls.EquationalContact
-import Mettapedia.GSLT.LanguageDef.Interaction.Fire
-import Mettapedia.GSLT.LanguageDef.Interaction.FireInstances
-import Mettapedia.GSLT.LanguageDef.Interaction.Freeness
-import Mettapedia.GSLT.LanguageDef.Interaction.HeterogeneousCut
-import Mettapedia.GSLT.LanguageDef.Interaction.Migration
-import Mettapedia.GSLT.LanguageDef.Interaction.MigrationInstances
-import Mettapedia.GSLT.LanguageDef.Interaction.ObserverStrength
-import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
-import Mettapedia.GSLT.LanguageDef.Interaction.Strength
-import Mettapedia.GSLT.LanguageDef.Interaction.StrengthInstances
-import Mettapedia.GSLT.LanguageDef.Interaction.Surfaces
-import Mettapedia.GSLT.LanguageDef.ReactiveContexts
-import Mettapedia.Languages.Calculator.Cut
-import Mettapedia.Languages.Calculator.EffectiveSection
-import Mettapedia.Languages.Calculator.Interaction
-import Mettapedia.Languages.Calculator.Section
-import Mettapedia.Languages.InteractionCategory.Interaction
-import Mettapedia.Languages.PartrecMachine.HistoryContinued
-import Mettapedia.Languages.PartrecMachine.HistoryIsomorphism
-import Mettapedia.Languages.PartrecMachine.UndecidableEquivalence
-import Mettapedia.Languages.ProcessCalculi.Ambient.Continued
-import Mettapedia.Languages.ProcessCalculi.Ambient.Interaction
-import Mettapedia.Languages.ProcessCalculi.CCS.Continued
-import Mettapedia.Languages.ProcessCalculi.CCS.Cut
-import Mettapedia.Languages.ProcessCalculi.CCS.Interaction
-import Mettapedia.Languages.ProcessCalculi.CCS.Observed
-import Mettapedia.Languages.ProcessCalculi.CCS.Section
-import Mettapedia.Languages.ProcessCalculi.CCS.Surface
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingEquivariance
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingNotSignatureMap
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingStepRF
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingTransitions
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.FullEncodingTransitions
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Interaction
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.ProcessContext
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalSectionEffective
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SynchronousWrapping
-import Mettapedia.Languages.Transducers.ForcedReading
-import Mettapedia.Languages.Transducers.NotInteractive
-import Mettapedia.Languages.TransitionSystem.Extension
-import Mettapedia.Languages.TuringMachine.Hosted
-import Mettapedia.Languages.TuringMachine.LanguageDef
-import Mettapedia.Languages.TuringMachine.NotInteractive
-import Mettapedia.Languages.TuringMachine.OneSort
-import Mettapedia.Languages.TuringMachine.Steps
-import Mettapedia.OSLF.MeTTaIL.MultiHoleContext
-import Mettapedia.OSLF.MeTTaIL.PatternCodeRecursion
+module
+
+public import Mettapedia.GSLT.Contexts.ConstantMap
+public import Mettapedia.GSLT.Contexts.ContextMorphism
+public import Mettapedia.GSLT.Contexts.Controls.ImageAction
+public import Mettapedia.GSLT.Contexts.TransitionProfile
+public import Mettapedia.GSLT.LanguageDef.Contexts.Controls.TransitionProfile
+public import Mettapedia.GSLT.Contexts.ContextTheory
+public import Mettapedia.GSLT.Contexts.ImageObservation
+public import Mettapedia.GSLT.Contexts.RelativeEquivalence
+public import Mettapedia.GSLT.Contexts.Traces
+public import Mettapedia.GSLT.Core.FunctionalBisimulation
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormEffective
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormSection
+public import Mettapedia.GSLT.LanguageDef.Contexts.Controls.Branching
+public import Mettapedia.GSLT.LanguageDef.Contexts.Controls.ConstantMap
+public import Mettapedia.GSLT.LanguageDef.Contexts.Controls.EquationTransport
+public import Mettapedia.GSLT.LanguageDef.Contexts.Controls.Hosting
+public import Mettapedia.GSLT.LanguageDef.Contexts.Controls.LongerRun
+public import Mettapedia.GSLT.LanguageDef.Contexts.Controls.OverObservation
+public import Mettapedia.GSLT.LanguageDef.Contexts.Controls.ReductionBisimilarity
+public import Mettapedia.GSLT.LanguageDef.Contexts.Controls.Renaming
+public import Mettapedia.GSLT.LanguageDef.Contexts.Interacting
+public import Mettapedia.GSLT.LanguageDef.Contexts.Invertible
+public import Mettapedia.GSLT.LanguageDef.Contexts.Presented
+public import Mettapedia.GSLT.LanguageDef.Contexts.Structural
+public import Mettapedia.GSLT.LanguageDef.Contexts.TypedLabels
+public import Mettapedia.GSLT.LanguageDef.Continued.CutShape
+public import Mettapedia.GSLT.LanguageDef.Continued.Effective
+public import Mettapedia.GSLT.LanguageDef.Continued.EffectiveInstances
+public import Mettapedia.GSLT.LanguageDef.Continued.EffectiveIsomorphism
+public import Mettapedia.GSLT.LanguageDef.Continued.Forget
+public import Mettapedia.GSLT.LanguageDef.Continued.InstanceTable
+public import Mettapedia.GSLT.LanguageDef.Continued.NotContinued
+public import Mettapedia.GSLT.LanguageDef.Continued.NotEssentiallySurjective
+public import Mettapedia.GSLT.LanguageDef.Continued.NotFull
+public import Mettapedia.GSLT.LanguageDef.Continued.Presentation
+public import Mettapedia.GSLT.LanguageDef.Continued.Sections
+public import Mettapedia.GSLT.LanguageDef.ContinuedCategory
+public import Mettapedia.GSLT.LanguageDef.EffectiveSection
+public import Mettapedia.GSLT.LanguageDef.Encodings.PatternShape
+public import Mettapedia.GSLT.LanguageDef.EquationSimulation
+public import Mettapedia.GSLT.LanguageDef.Interaction.BaseInteractions
+public import Mettapedia.GSLT.LanguageDef.Interaction.Controls.ContactContinued
+public import Mettapedia.GSLT.LanguageDef.Interaction.Controls.ContactMorphisms
+public import Mettapedia.GSLT.LanguageDef.Interaction.Controls.ContextualOnly
+public import Mettapedia.GSLT.LanguageDef.Interaction.Controls.EquationalContact
+public import Mettapedia.GSLT.LanguageDef.Interaction.Fire
+public import Mettapedia.GSLT.LanguageDef.Interaction.FireInstances
+public import Mettapedia.GSLT.LanguageDef.Interaction.Freeness
+public import Mettapedia.GSLT.LanguageDef.Interaction.HeterogeneousCut
+public import Mettapedia.GSLT.LanguageDef.Interaction.Migration
+public import Mettapedia.GSLT.LanguageDef.Interaction.MigrationInstances
+public import Mettapedia.GSLT.LanguageDef.Interaction.ObserverStrength
+public import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
+public import Mettapedia.GSLT.LanguageDef.Interaction.Strength
+public import Mettapedia.GSLT.LanguageDef.Interaction.StrengthInstances
+public import Mettapedia.GSLT.LanguageDef.Interaction.Surfaces
+public import Mettapedia.GSLT.LanguageDef.ReactiveContexts
+public import Mettapedia.Languages.Calculator.Cut
+public import Mettapedia.Languages.Calculator.EffectiveSection
+public import Mettapedia.Languages.Calculator.Interaction
+public import Mettapedia.Languages.Calculator.Section
+public import Mettapedia.Languages.InteractionCategory.Interaction
+public import Mettapedia.Languages.PartrecMachine.HistoryContinued
+public import Mettapedia.Languages.PartrecMachine.HistoryIsomorphism
+public import Mettapedia.Languages.PartrecMachine.UndecidableEquivalence
+public import Mettapedia.Languages.ProcessCalculi.Ambient.Continued
+public import Mettapedia.Languages.ProcessCalculi.Ambient.Interaction
+public import Mettapedia.Languages.ProcessCalculi.CCS.Continued
+public import Mettapedia.Languages.ProcessCalculi.CCS.Cut
+public import Mettapedia.Languages.ProcessCalculi.CCS.Interaction
+public import Mettapedia.Languages.ProcessCalculi.CCS.Observed
+public import Mettapedia.Languages.ProcessCalculi.CCS.Section
+public import Mettapedia.Languages.ProcessCalculi.CCS.Surface
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingEquivariance
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingNotSignatureMap
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingStepRF
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingTransitions
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.FullEncodingTransitions
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Interaction
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.ProcessContext
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalSectionEffective
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SynchronousWrapping
+public import Mettapedia.Languages.Transducers.ForcedReading
+public import Mettapedia.Languages.Transducers.NotInteractive
+public import Mettapedia.Languages.TransitionSystem.Extension
+public import Mettapedia.Languages.TuringMachine.Hosted
+public import Mettapedia.Languages.TuringMachine.LanguageDef
+public import Mettapedia.Languages.TuringMachine.NotInteractive
+public import Mettapedia.Languages.TuringMachine.OneSort
+public import Mettapedia.Languages.TuringMachine.Steps
+public import Mettapedia.OSLF.MeTTaIL.MultiHoleContext
+public import Mettapedia.OSLF.MeTTaIL.PatternCodeRecursion
 
 /-!
 # Declaration anchors for the ledger rows of Chapters 8 to 10
@@ -102,6 +104,9 @@ breaks the build instead of leaving a row pointing at nothing.
 The check is that each name resolves, not that the declaration's type
 discharges the obligation of the row that cites it.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.LedgerEvidenceAuditInteraction
 

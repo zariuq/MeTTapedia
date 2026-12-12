@@ -1,4 +1,6 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureInformation
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureInformation
 
 /-!
 # Uniform incompressibility bounds for shortest features
@@ -8,6 +10,8 @@ and then applies the feature to the supplied residual. Its single compiler
 constant precedes the feature and source. General information and prefix
 comparisons retain their existing owner in FeatureInformation.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity.FeatureTheory
 

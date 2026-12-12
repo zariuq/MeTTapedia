@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecializedAdmission.MatchBuild
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecializedAdmission.MatchBuild
 
 /-!
 # The printer: decision programs as C over the reference implementation's states
@@ -24,21 +26,11 @@ small: every instruction prints as a fixed snippet.
 `3` the takes leave before the guards are decided.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecializedAdmission.Printer
-
-/-- **Why a scan may visit one bucket.** When a scan's body starts by taking the scanned register
-apart as `f` with `len` arguments, a row passes the body only if its label is such an
-application; rows of any other head fail, so the printed loop visits the bucket of `f` only. -/
-theorem scan_bucket_sound (names : Nat) (rs : Regs) (src f len dst : Nat) (rest : List MInstr)
-    (l : Tm) (h : (MInstr.run names (.getApp src f len dst :: rest) (rs.write src l)).isSome = true) :
-    ∃ vs, l = .app f vs ∧ vs.length = len := by
-  obtain ⟨rs', hrun⟩ := Option.isSome_iff_exists.mp h
-  obtain ⟨rs₁, h1, -⟩ := MInstr.run_cons_some hrun
-  obtain ⟨vs, hv, hl, -⟩ := getApp_some h1
-  rw [Regs.write_same] at hv
-  exact ⟨vs, hv, hl⟩
 
 /-- A C string literal. -/
 def cString (s : String) : String :=

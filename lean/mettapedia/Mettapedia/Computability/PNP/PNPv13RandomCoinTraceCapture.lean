@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13TraceCapture
+module
+
+public import Mettapedia.Computability.PNP.PNPv13TraceCapture
 
 /-!
 # PNP v13 random-coin trace-capture boundary
@@ -9,6 +11,8 @@ capturing a randomized observer is exactly capturing every deterministic coin
 slice.  Random coins therefore do not repair a target-relevant trace collision;
 they only index a family of deterministic trace-capture obligations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

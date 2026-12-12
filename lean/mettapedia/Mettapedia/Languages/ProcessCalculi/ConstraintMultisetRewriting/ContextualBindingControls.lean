@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBinding
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshening
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameControls
-import Mettapedia.OSLF.Syntax.BindingSignatureABT
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBinding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshening
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameControls
+public import Mettapedia.OSLF.Syntax.BindingSignatureABT
 
 /-!
 # Contextual binding and fresh activation controls
@@ -11,6 +13,8 @@ Controls include symbolic principal answers, an occurrence refusal that must
 not be mistaken for inconsistency, declared capture through arguments,
 rejected nullary capture, and private versus captured activation identities.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

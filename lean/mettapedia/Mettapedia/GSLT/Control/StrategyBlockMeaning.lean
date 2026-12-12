@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Control.AuthoredFocusSemantics
+module
+
+public import Mettapedia.GSLT.Control.AuthoredFocusSemantics
 
 /-! # Source meaning of the complete named and visual sequential surface -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.AuthoredEvaluation.Named
 open Mettapedia.OSLF.MeTTaIL.Syntax

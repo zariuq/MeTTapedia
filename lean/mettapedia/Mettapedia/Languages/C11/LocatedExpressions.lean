@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.ExpressionPlanConstruction
+module
+
+public import Mettapedia.Languages.C11.ExpressionPlanConstruction
 
 /-!
 # Source-generated plans for located integer expressions
@@ -16,6 +18,9 @@ Ordinary source elaboration, general lvalues, branch-dependent expression
 construction, calls and non-integer operators remain additional components.
 The graph's kernel memory events are distinct from committed host effects.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -68,7 +73,7 @@ abbrev Index {model : Model} : Expression model → Type
   | .assignment _ operand => (Index operand ⊕ Fin 1) ⊕ Fin 2
   | .update _ _ _ => UpdateIndex
 
-private def indexDecEq {model : Model} (expression : Expression model) : DecidableEq (Index expression) :=
+def indexDecEq {model : Model} (expression : Expression model) : DecidableEq (Index expression) :=
   match expression with
   | .value _ | .load _ | .update _ _ _ => inferInstance
   | .arithmetic _ first second | .comma first second =>

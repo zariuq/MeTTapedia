@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionMachine
+module
+
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionMachine
 
 /-!
 # A trace reference for recursive collection matching
@@ -7,6 +9,9 @@ This structural enumeration is a proof-side reference for the retained task
 machine, not a second runner. Each unordered node records the exact existing
 allocator decisions, and sequential children concatenate their histories.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

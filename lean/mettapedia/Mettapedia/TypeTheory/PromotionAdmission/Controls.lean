@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.PromotionAdmission.Admission
+module
+
+public import Mettapedia.TypeTheory.PromotionAdmission.Admission
 
 /-!
 # Controls for the admission criterion
@@ -39,6 +41,8 @@ empty base (`concurrent_each_admitted`) and are not locally confluent together
 **Budget.** The pair `(1 + 1, 2)` in addition is incomplete at budget one and established at
 budget two (`incomplete_then_established`): an exhausted budget is not a refutation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

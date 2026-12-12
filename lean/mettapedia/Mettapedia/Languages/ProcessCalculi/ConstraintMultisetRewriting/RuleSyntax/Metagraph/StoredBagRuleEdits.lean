@@ -1,8 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.StoredBagRules
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.StoredBagRules
 
 /-! # An ordinary firing edits the code consumed by the next firing
 The editor replaces a member of the rule's output bag. No edits to the
 interpreter, fresh top-level facts or special rule-installation step occur. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.StoredBagRules.Edits
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.Compilation.EvaluationWirePaths (wire)
@@ -16,15 +21,15 @@ def editor := encode ([b],[c])
 def before_ := encode ([a],[b])
 def after_ := encode ([a],[c])
 
-private def start : Store Nat := ⟨{0,1,2},fun
+def start : Store Nat := ⟨{0,1,2},fun
   | 0 => wire editor
   | 1 => wire before_
   | _ => wire (bag [a])⟩
-private def middle : Store Nat := ⟨start.live,Function.update start.label 1 (wire after_)⟩
-private def finish : Store Nat := ⟨middle.live,Function.update middle.label 2 (wire (bag [c]))⟩
-private def firstInfo : EquationStore Tree := [(wire (bag [b]),wire (bag [b])),(wire editor,wire editor)]
-private def secondInfo : EquationStore Tree := [(wire (bag [a]),wire (bag [a])),(wire after_,wire after_)]
-private def state (m : Store Nat) (k : EquationStore Tree) : State T Nat := ⟨(),k,m.live,m.label⟩
+def middle : Store Nat := ⟨start.live,Function.update start.label 1 (wire after_)⟩
+def finish : Store Nat := ⟨middle.live,Function.update middle.label 2 (wire (bag [c]))⟩
+def firstInfo : EquationStore Tree := [(wire (bag [b]),wire (bag [b])),(wire editor,wire editor)]
+def secondInfo : EquationStore Tree := [(wire (bag [a]),wire (bag [a])),(wire after_,wire after_)]
+def state (m : Store Nat) (k : EquationStore Tree) : State T Nat := ⟨(),k,m.live,m.label⟩
 
 theorem two_publications :
     let enabled := fun _ : Write Nat => true

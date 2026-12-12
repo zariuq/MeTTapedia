@@ -1,4 +1,7 @@
-import Mettapedia.Machines.ContextualInvocation
+module
+
+public import Mettapedia.Machines.ContextualInvocation
+import all Batteries.Data.Except
 
 /-!
 # Completing retained prepared returns
@@ -14,6 +17,9 @@ compiler argument readiness, C ownership and allocation remain correspondence
 obligations. In particular, an unmarked HE-compat expression is not certified
 as a completed operand by this result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -69,7 +75,7 @@ def complete (check : Context → Value → List Answer) (context : Context) :
   | .interrupted => .error .cancelled
   | _ => .error .hostFailure
 
-private def packetAnswers (check : Context → Value → List Answer) :
+def packetAnswers (check : Context → Value → List Answer) :
     Returned Value Fault Delay Context → List Answer
   | (context, .value .completed value) => check context value
   | _ => []

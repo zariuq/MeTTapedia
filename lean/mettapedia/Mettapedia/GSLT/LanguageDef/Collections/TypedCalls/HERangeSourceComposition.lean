@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeUntypedEntry
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeWorldEntry
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeUntypedEntry
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeWorldEntry
 
 /-!
 # Composing actual range and conditional source calls
@@ -8,6 +10,8 @@ These two composition rules earn complete source frontiers and fresh frames.
 Their induction premises concern the reached branch/body under that frame,
 never a successful run of the enclosing call or a supplied result array.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

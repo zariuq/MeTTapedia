@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotControls
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotExecution
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotControls
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotExecution
 
 /-!
 # The actual private context/catalog update and all theorem outputs fire together
@@ -9,6 +11,9 @@ request. The same formed ordinary two-way CMR interaction retains the
 protected existence premise and publishes the successor snapshot, canonical
 metadata delta and both source theorems. The resulting catalog is usable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

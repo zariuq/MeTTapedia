@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.ResourceFundingCompleteness
+module
+
+public import Mettapedia.GSLT.Causality.ResourceFundingCompleteness
 
 /-!
 # Complete histories funded from separate layers
@@ -8,6 +10,8 @@ can authorize a history that neither layered allocation authorizes. The
 comparison retains the actual original instances and chronological order,
 and instantiates the existing graded paying construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

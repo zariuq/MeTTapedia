@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Substitution
-import Mathlib.Tactic
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+public import Mathlib.Tactic
 
 /-!
 # Opening a parameter span in one traversal
@@ -15,6 +17,8 @@ not arbitrary argument syntax. Execution binds them to already ready values.
 Native array bounds, overflow, pointer sharing, allocation failure and the C
 declaration-to-scope correspondence retain their native controls.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

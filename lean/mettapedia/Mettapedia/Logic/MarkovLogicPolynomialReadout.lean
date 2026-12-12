@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorGraphPolynomialReadout
-import Mettapedia.Logic.MarkovLogicClauseFactorGraph
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorGraphPolynomialReadout
+public import Mettapedia.Logic.MarkovLogicClauseFactorGraph
 
 /-!
 # Clause-scope MLN queries in polynomial module readouts
@@ -9,6 +11,9 @@ clause retains its own potential and scope. Reference tree execution recovers
 the native sum of clause-product world weights for every finite Boolean query.
 The general grounded-clause potentials include hard zeros.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

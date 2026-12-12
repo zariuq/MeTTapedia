@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Kernel.TheoryAdmission
-import Mettapedia.Languages.MM0.Kernel.SignatureExtension
+module
+
+public import Mettapedia.Languages.MM0.Kernel.TheoryAdmission
+public import Mettapedia.Languages.MM0.Kernel.SignatureExtension
 
 /-!
 # Whole-theory preservation for sequential MM0 admission
@@ -8,6 +10,8 @@ The stored declaration profiles and definition bodies remain valid after each
 checked extension. This supplies the theorem-signature premise of proof
 statement preservation; it is not a claim of consistency of declared axioms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

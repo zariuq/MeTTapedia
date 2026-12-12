@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.InterpretedGeneratedModality
-import Mettapedia.GSLT.Topos.InteractionEventPresheaf
+module
+
+public import Mettapedia.OSLF.Framework.InterpretedGeneratedModality
+public import Mettapedia.GSLT.Topos.InteractionEventPresheaf
 
 /-!
 # Native event families for generated contextual modalities
@@ -13,6 +15,9 @@ A dependent modal implementation supplies an actual
 native event certificate, with the same target witness recovered by the
 native result map. Observer-context substitution acts on the whole receipt.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

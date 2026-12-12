@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilNamedRound
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilNamedCleanup
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedAtomicPrimitive
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedLetSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilNamedRound
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilNamedCleanup
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedAtomicPrimitive
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedLetSource
 
 /-!
 # The authored EU loop body
@@ -10,6 +12,9 @@ Each phase keeps the actual reached equations and older continuation.
 Arithmetic binds the source let slot; named calls and the final conditional
 use those bindings rather than substituted executable syntax.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

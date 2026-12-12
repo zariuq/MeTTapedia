@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.ConstructorEdgeIntroduction
-import Mettapedia.Logic.HOL.ConstructorRootSection
-import Mettapedia.Logic.HOL.IndexedVectorPredicateMonotonicity
+module
+
+public import Mettapedia.Logic.HOL.ConstructorEdgeIntroduction
+public import Mettapedia.Logic.HOL.ConstructorRootSection
+public import Mettapedia.Logic.HOL.IndexedVectorPredicateMonotonicity
 
 /-!
 # Edges and membership from a joint child predicate
@@ -11,6 +13,9 @@ index. Their combination retains both the edge and element-membership facts.
 No array implementation, index functionality or constructor injectivity is
 assumed by this assembly.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

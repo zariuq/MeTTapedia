@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexCompleteness
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationGuardedSums
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSubstitution
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredStepReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexCompleteness
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationGuardedSums
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSubstitution
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredStepReflection
 
 /-!
 # Steps through π's canonical form
@@ -17,6 +19,9 @@ The canonical-reading, inversion, and step-lifting lemmas are instantiated from 
 `RestrictionBlocks.GuardedSums` infrastructure, following the prenex structural-congruence normal-form theory of the
 π-calculus (Milner 1992; Sangiorgi & Walker 2001).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -38,15 +43,16 @@ open Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance (piCalc PiRaw
 
 /-! ## A communication -/
 
-/-- **A communication**: an input on a channel; an output of a datum on it. -/
+/-- **A communication**: an input on a channel, its bound name under any display name; an output of a datum on it. -/
 structure Redex where
   channel : Pattern
+  binder : Option String
   body : Pattern
   datum : Pattern
 
 namespace Redex
 
-def listener (redex : Redex) : Pattern := .apply "PiInp" [redex.channel, .lambda none redex.body]
+def listener (redex : Redex) : Pattern := .apply "PiInp" [redex.channel, .lambda redex.binder redex.body]
 
 def output (redex : Redex) : Pattern := .apply "PiOut" [redex.channel, redex.datum]
 
@@ -101,13 +107,8 @@ theorem Redex.freeIn_result {redex : Redex} {index : Nat} {element : Pattern} (m
   rw [Redex.result, List.mem_singleton] at member
   subst member
   rcases freeIn_instantiate free with inBody | inDatum
-  · exact .inl (freeIn_apply.mpr ⟨.lambda none redex.body, by simp, freeIn_lambda.mpr inBody⟩)
+  · exact .inl (freeIn_apply.mpr ⟨.lambda redex.binder redex.body, by simp, freeIn_lambda.mpr inBody⟩)
   · exact .inr (freeIn_apply.mpr ⟨redex.datum, by simp, inDatum⟩)
-
-theorem binder_of_typed {free : FreeTypeContext} {bound : List TypeExpr} {label : String} {channel body : Pattern}
-    {binder : Option String} (typed : HasType piCalc free bound (.apply label [channel, .lambda binder body]) (.base "Proc"))
-    (object : isObjectPattern (.apply label [channel, .lambda binder body]) = true) : binder = none :=
-  GuardedSums.binder_of_typed_pair (block := piBlock) typed object
 
 /-- The two selected members of a bag, first. -/
 theorem perm_two (elements : List Pattern) (first : Nat) (firstInside : first < elements.length) (second : Nat)
@@ -122,7 +123,7 @@ namespace Redex
 
 /-- Rename a redex's variables. -/
 def rename (relabel : Nat → Nat) (redex : Redex) : Redex :=
-  ⟨Mettapedia.GSLT.LanguageDef.RestrictionBlocks.rename relabel redex.channel,
+  ⟨Mettapedia.GSLT.LanguageDef.RestrictionBlocks.rename relabel redex.channel, redex.binder,
     Mettapedia.GSLT.LanguageDef.RestrictionBlocks.rename (liftIndex 1 relabel) redex.body,
     Mettapedia.GSLT.LanguageDef.RestrictionBlocks.rename relabel redex.datum⟩
 
@@ -150,8 +151,8 @@ theorem Redex.step_at (redex : Redex) {elements : List Pattern} (first : Nat) (f
     (listenerAt : elements[first] = redex.listener) (outputAt : (elements.eraseIdx first)[second] = redex.output) :
     PiRawStep (.collection .hashBag elements none)
       (.collection .hashBag (redex.result ++ (elements.eraseIdx first).eraseIdx second) none) := by
-  have stepped := PiRawStep.comm (tail := none) first firstInside second secondInside redex.channel none redex.body
-    redex.datum (by rw [listenerAt]; rfl) (by rw [outputAt]; rfl)
+  have stepped := PiRawStep.comm (tail := none) first firstInside second secondInside redex.channel redex.binder
+    redex.body redex.datum (by rw [listenerAt]; rfl) (by rw [outputAt]; rfl)
   simpa [Redex.result] using stepped
 
 theorem Redex.listener_atom (redex : Redex) : decompose piBlock redex.listener = Prenex.atom redex.listener := by
@@ -189,10 +190,10 @@ theorem canonP_pair (label : String) (first second : Pattern) :
         (canonsP piRepBlock [first, second]))) :=
   GuardedSums.canonP_pair piRepBlock label first second
 
-theorem canonR_listener {channel body : Pattern}
+theorem canonR_listener {channel body : Pattern} {binder : Option String}
     (channelName : (∃ index, channel = .bvar index) ∨ ∃ name', channel = .fvar name') :
-    canonR piRepBlock (.apply "PiInp" [channel, .lambda none body]) =
-      .apply "PiInp" [channel, .lambda none (canonR piRepBlock body)] := by
+    canonR piRepBlock (.apply "PiInp" [channel, .lambda binder body]) =
+      .apply "PiInp" [channel, .lambda binder (canonR piRepBlock body)] := by
   unfold canonR
   rw [canonP_pair]
   simp [canonsP, canonP_name channelName, canonP, argumentOf]
@@ -216,9 +217,10 @@ theorem canonArgument_var {name : Pattern} (isName : (∃ index, name = .bvar in
 /-- **A component read again as an input reads is an input on that channel**, its body read canonically as that
 input's body. -/
 theorem shown_input {free : FreeTypeContext} {bound : List TypeExpr} {shown channel reading : Pattern}
-    (shownTyped : HasType piCalc free bound shown (.base "Proc")) (shownObject : isObjectPattern shown = true)
-    (read : recanon piRepBlock shown = .apply "PiInp" [channel, .lambda none reading]) :
-    ∃ body, shown = .apply "PiInp" [channel, .lambda none body] ∧ canonicalOf piRepBlock body = reading := by
+    {binder : Option String} (shownTyped : HasType piCalc free bound shown (.base "Proc"))
+    (shownObject : isObjectPattern shown = true)
+    (read : recanon piRepBlock shown = .apply "PiInp" [channel, .lambda binder reading]) :
+    ∃ body, shown = .apply "PiInp" [channel, .lambda binder body] ∧ canonicalOf piRepBlock body = reading := by
   obtain ⟨first, second, rfl, channelIs, bodyIs⟩ :=
     GuardedSums.recanon_apply_inversion₂ shownTyped (by decide) (by decide) read
   obtain ⟨rule, member, labelIs, -, -, argumentsTyped⟩ := hasType_apply_inversion shownTyped
@@ -229,12 +231,13 @@ theorem shown_input {free : FreeTypeContext} {bound : List TypeExpr} {shown chan
       | cons representation bodyType bodyTyped _ =>
           simp only [parameterType?, Option.some.injEq] at channelType bodyType
           subst channelType bodyType
-          obtain ⟨inner, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
+          obtain ⟨label, inner, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
           simp only [isObjectPattern, isObjectPatternList, Bool.and_eq_true] at shownObject
           rw [canonArgument_var (name_cases channelTyped shownObject.1)] at channelIs
           subst channelIs
           simp only [canonArgument, Pattern.lambda.injEq] at bodyIs
-          exact ⟨inner, rfl, bodyIs.2⟩
+          obtain ⟨rfl, bodyIs⟩ := bodyIs
+          exact ⟨inner, rfl, bodyIs⟩
 
 /-- **A component read again as an output reads is that output.** -/
 theorem shown_output {free : FreeTypeContext} {bound : List TypeExpr} {shown channel datum : Pattern}
@@ -264,17 +267,17 @@ theorem Redex.alike {free : FreeTypeContext} {bound : List TypeExpr} (context : 
       [redex.listener, redex.output]) :
     ∃ redex' : Redex, [redex'.listener, redex'.output] = shown ∧
       List.Forall₂ (EquationEquiv (engineBasePremises RelationEnv.empty) piCalc) redex'.result redex.result := by
-  obtain ⟨channel, body, datum⟩ := redex
+  obtain ⟨channel, binder, body, datum⟩ := redex
   cases related with
   | cons listenerAlike rest =>
       cases rest with
       | cons outputAlike last =>
           cases last
           rename_i listenerShown outputShown
-          have listenerTyped := partsMembers (Redex.listener ⟨channel, body, datum⟩) (by simp)
-          have outputTyped := partsMembers (Redex.output ⟨channel, body, datum⟩) (by simp)
-          have listenerObject := partsObjects (Redex.listener ⟨channel, body, datum⟩) (by simp)
-          have outputObject := partsObjects (Redex.output ⟨channel, body, datum⟩) (by simp)
+          have listenerTyped := partsMembers (Redex.listener ⟨channel, binder, body, datum⟩) (by simp)
+          have outputTyped := partsMembers (Redex.output ⟨channel, binder, body, datum⟩) (by simp)
+          have listenerObject := partsObjects (Redex.listener ⟨channel, binder, body, datum⟩) (by simp)
+          have outputObject := partsObjects (Redex.output ⟨channel, binder, body, datum⟩) (by simp)
           simp only [Redex.listener, Redex.output] at listenerTyped outputTyped listenerObject outputObject
           obtain ⟨channelTyped, bodyTyped⟩ := listener_parts listenerTyped
           obtain ⟨-, datumTyped⟩ := output_parts outputTyped
@@ -295,7 +298,7 @@ theorem Redex.alike {free : FreeTypeContext} {bound : List TypeExpr} (context : 
           rw [canonR_output channelName datumName, recanon_apply_other (by simp) (by simp)] at outputRead
           simp only [List.map_cons, List.map_nil, canonArgument_var channelName, canonArgument_var datumName] at outputRead
           obtain rfl := shown_output (shownMembers outputShown (by simp)) (shownObjects outputShown (by simp)) outputRead
-          refine ⟨⟨channel, body', datum⟩, rfl, ?_⟩
+          refine ⟨⟨channel, binder, body', datum⟩, rfl, ?_⟩
           obtain ⟨-, body'Typed⟩ := listener_parts listenerShownTyped
           simp only [isObjectPattern, isObjectPatternList, Bool.and_eq_true, Bool.and_true] at listenerShownObject
           have chain := GuardedSums.canonicalOf_canonR_equivalent (block := piRepBlock) (context.cons "Name")
@@ -353,11 +356,7 @@ theorem step_block {source target : Pattern} (step : PiRawStep source target) :
       cases bag_tail_none object
       have members := members_of_bag (block := piBlock) typed
       have objects := bag_objects object
-      have inputTyped := members _ (List.getElem_mem hi)
-      have inputObject := objects _ (List.getElem_mem hi)
-      rw [input] at inputTyped inputObject
-      cases binder_of_typed inputTyped inputObject
-      let redex : Redex := ⟨channel, body, datum⟩
+      let redex : Redex := ⟨channel, binder, body, datum⟩
       have permutation := perm_two elements i hi j hj
       rw [input, output] at permutation
       exact ⟨0, redex, (elements.eraseIdx i).eraseIdx j,
@@ -368,6 +367,40 @@ theorem step_block {source target : Pattern} (step : PiRawStep source target) :
   | @res binder source target inner recurse =>
       intro free bound context typed object
       exact GuardedSums.step_block_res piReactions context typed object recurse
+
+/-- **A step keeps a typed object process a typed object.** -/
+theorem typed_of_raw {source target : Pattern} (step : PiRawStep source target) :
+    ∀ {free : FreeTypeContext} {bound : List TypeExpr}, HasType piCalc free bound source (.base "Proc") →
+      isObjectPattern source = true →
+        HasType piCalc free bound target (.base "Proc") ∧ isObjectPattern target = true := by
+  induction step with
+  | @comm elements tail i hi j hj channel binder body datum input output =>
+      intro free bound typed object
+      have members := members_of_bag (block := piBlock) typed
+      have objects := bag_objects object
+      have inputTyped := members _ (List.getElem_mem hi)
+      have inputObject := objects _ (List.getElem_mem hi)
+      have outputTyped := members _ (List.mem_of_mem_eraseIdx (List.getElem_mem hj))
+      have outputObject := objects _ (List.mem_of_mem_eraseIdx (List.getElem_mem hj))
+      rw [input] at inputTyped inputObject
+      rw [output] at outputTyped outputObject
+      let redex : Redex := ⟨channel, binder, body, datum⟩
+      have resultMembers := Redex.result_members (redex := redex) inputTyped outputTyped
+      have resultObjects := Redex.objects_of (redex := redex) inputObject outputObject
+      refine ⟨bag_typed (block := piBlock) (rest := none) fun element member => ?_,
+        isObject_bag.mpr fun element member => ?_⟩
+      · rcases List.mem_cons.mp member with rfl | inRest
+        · exact resultMembers _ (by simp [redex, Redex.result])
+        · exact members element (List.mem_of_mem_eraseIdx (List.mem_of_mem_eraseIdx inRest))
+      · rcases List.mem_cons.mp member with rfl | inRest
+        · exact resultObjects _ (by simp [redex, Redex.result])
+        · exact objects element (List.mem_of_mem_eraseIdx (List.mem_of_mem_eraseIdx inRest))
+  | @par elements tail i hi target inner recurse =>
+      intro free bound typed object
+      exact GuardedSums.raw_par_typed_object (block := piBlock) hi typed object recurse
+  | @res binder source target inner recurse =>
+      intro free bound typed object
+      exact GuardedSums.raw_res_typed_object (block := piBlock) typed object recurse
 
 /-- **A step of a process is matched by a step of an unfolding of its canonical form**, within twice the ceiling read
 off that form, to an equivalent contractum. -/

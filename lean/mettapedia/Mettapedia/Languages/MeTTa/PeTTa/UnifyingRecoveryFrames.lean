@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.DynamicRecovery
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.DynamicRecovery
 
 /-!
 # Waiting argument frames during escaping source faults
@@ -8,6 +10,8 @@ Only in the latter case is its argument waiter reached during recovery. It
 discards all unfinished operand answers before visiting the caller's completed
 root alternatives. Store effects and the allocation supply are not rolled back.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

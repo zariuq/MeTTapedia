@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ConstraintTypes.ScopedConstraints
+module
+
+public import Mettapedia.Logic.ConstraintTypes.ScopedConstraints
 
 /-!
 # Scoped equations with residual predicate requests
@@ -8,6 +10,8 @@ Unification normalizes the equations and all request types together. Fresh-scope
 composition and principal-solution projection preserve the complete meaning,
 including requests that the unifier cannot decide.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

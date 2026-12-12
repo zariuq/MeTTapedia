@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.FiniteConstructorPayloadMaps
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorPayloadMaps
 
 /-!
 # Retained computations of finite constructor payload maps
@@ -7,6 +9,8 @@ Constant handler continuations remain constant under the actual payload map.
 These proofs use explicit beta steps and lambda congruence, without an inverse
 claim on the surrounding function space.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

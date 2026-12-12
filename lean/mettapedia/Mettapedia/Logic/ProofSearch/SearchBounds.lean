@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ProofSearch.CertificateBounds
+module
+
+public import Mettapedia.Logic.ProofSearch.CertificateBounds
 
 /-!
 # Effective budgets for partial proof producers
@@ -13,6 +15,8 @@ The clock here is Mathlib's original `Code.evaln` evaluation budget. No claim
 identifies that budget with TM2 steps or wall-clock time. Executed TM2 producer,
 translator and checker composition is provided separately by `SearchTransport`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

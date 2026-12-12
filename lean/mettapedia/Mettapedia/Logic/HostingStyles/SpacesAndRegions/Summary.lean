@@ -1,10 +1,12 @@
-import Mettapedia.Logic.HostingStyles.SpacesAndRegions.Readings
-import Mettapedia.Logic.HostingStyles.SpacesAndRegions.SealedStored
-import Mettapedia.Logic.HostingStyles.SpacesAndRegions.SealedAsWritten
-import Mettapedia.Logic.HostingStyles.SpacesAndRegions.SealedReducts
-import Mettapedia.Logic.HostingStyles.SpacesAndRegions.SealedContexts
-import Mettapedia.Logic.HostingStyles.AtomsReduce.Summary
-import Mettapedia.Logic.HostingStyles.AmbientRegions.Summary
+module
+
+public import Mettapedia.Logic.HostingStyles.SpacesAndRegions.Readings
+public import Mettapedia.Logic.HostingStyles.SpacesAndRegions.SealedStored
+public import Mettapedia.Logic.HostingStyles.SpacesAndRegions.SealedAsWritten
+public import Mettapedia.Logic.HostingStyles.SpacesAndRegions.SealedReducts
+public import Mettapedia.Logic.HostingStyles.SpacesAndRegions.SealedContexts
+public import Mettapedia.Logic.HostingStyles.AtomsReduce.Summary
+public import Mettapedia.Logic.HostingStyles.AmbientRegions.Summary
 
 /-!
 # The candidate of spaces and regions: the table
@@ -73,6 +75,8 @@ run is not hosting (`not_hosting_of_singleRun`).
 This module adds the two cells that had no theorem:
 `atomsReduce_pair_step_iff` and `sealedPart_space_static`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderDecisionTheorems
+module
+
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderDecisionTheorems
 
 /-!
 # Higher-Order Information Sets
@@ -7,6 +9,9 @@ This module makes oracle-vs-blind information separation theorem-visible.
 The goal is not deep mathematics; it is to make leakage impossible by
 construction in the theorem-facing interfaces.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder
 

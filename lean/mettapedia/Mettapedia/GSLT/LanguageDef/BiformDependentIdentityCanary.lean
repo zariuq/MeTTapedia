@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.BiformDependentContext
-import Mettapedia.GSLT.LanguageDef.BiformTheoryCanary
+module
+
+public import Mettapedia.GSLT.LanguageDef.BiformDependentContext
+public import Mettapedia.GSLT.LanguageDef.BiformTheoryCanary
 
 /-!
 # Dependent identity over proof-relevant biform histories
@@ -14,6 +16,9 @@ observation descends to proposition-valued reachability; the authentic
 history family provably does not.  Moreover, two biform routes with the same
 logical translation induce different maps of dependent path contexts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

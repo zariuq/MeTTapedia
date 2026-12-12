@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.SetPairProjectionProofs
+module
+
+public import Mettapedia.Logic.HOL.SetPairProjectionProofs
 
 /-!
 # Retained typed projections for dependent set sums
@@ -7,6 +9,9 @@ A sum-membership proof supplies actual ordered-pair witnesses. Selection
 reconstructs that value, and the sum law types both selected fields.
 The domain and fibre guards remain part of the retained result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

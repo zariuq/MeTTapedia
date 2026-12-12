@@ -1,4 +1,6 @@
-import Mettapedia.Cybernetics.DistinctionCalculus.Ledger
+module
+
+public import Mettapedia.Cybernetics.DistinctionCalculus.Ledger
 
 /-!
 # Graded congruences: the least closure and the greatest adequate policy
@@ -31,6 +33,8 @@ bracket every selection problem.
 Grades are readouts: a positive distance never identifies. The controls
 module shows a metric tolerance whose threshold relation is not transitive.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

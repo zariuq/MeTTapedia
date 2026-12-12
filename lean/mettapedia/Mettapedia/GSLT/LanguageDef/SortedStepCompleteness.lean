@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.SortedStepControls
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderTyping
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderScopedInstance
-import Mettapedia.OSLF.Framework.GeneralCanonicalQueryAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.SortedStepControls
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderTyping
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderScopedInstance
+public import Mettapedia.OSLF.Framework.GeneralCanonicalQueryAgreement
 
 /-!
 # Matching delivers sorted values
@@ -75,6 +77,9 @@ an object term of the declared type gives a reference step with no sorted
 counterpart (`junk_row_raw_step_not_sorted`).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.SortedRewriting
@@ -84,7 +89,7 @@ open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.MatchSpec
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (bindParameter find?_bindParameter)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (bindParameter find?_bindParameter captureSites premiseStepDepth?)
 open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical (matchPatternForRule matchPatternForRule_eq_syntactic)
 open Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution (applyBindingsForRule)
 open Mettapedia.GSLT.LanguageDef.WellSorted
@@ -139,7 +144,7 @@ private theorem canonicalList_of_mem {patterns : List Pattern}
 
 /-- The sublist facts the matcher's collection cases need, for a typed object
 element list. -/
-private structure TypedElements (language : LanguageDef) (free : FreeTypeContext)
+structure TypedElements (language : LanguageDef) (free : FreeTypeContext)
     (bound : List TypeExpr) (elementType : TypeExpr) (elements : List Pattern) : Prop where
   typed : ∀ element ∈ elements, HasType language free bound element elementType
   canonical : ∀ element ∈ elements, element.hasCanonicalBinderMetadata = true
@@ -583,22 +588,32 @@ def flowsFrom (names rests : List String) : List Premise → Bool
       readsFrom names rests premise &&
         flowsFrom (names ++ (LanguageDef.premiseProducedFvarNames []) premise) (rests ++ premiseRests premise) premises
 
+/-- Binders as many as the depth at which a premise steps, from its computed depth. -/
+theorem atStepDepth_of_check {sites : Pattern} {premise : Premise} {binders : List TypeExpr}
+    (checked : (premiseStepDepth? sites premise).all (binders.length == ·) = true) :
+    ∀ depth ∈ premiseStepDepth? sites premise, binders.length = depth := by
+  intro depth found
+  rw [Option.mem_def.mp found, Option.all_some, beq_iff_eq] at checked
+  exact checked
+
 /-- **The static conditions under which matching sorts the instances of a
 rule** over the contexts `contexts`: a typing of its sides, over the variables
 of its instances, and of its premises, over the variables they are typed over
 (`premiseContext`), each variable of the instances declared once and bound by
 the left side or a premise, premises that read only what is bound before
-them, step premises whose binders keep the ambient context in the family, and
-each rest of the right side either matched as a rest by the left side or a
-premise, or a variable whose values splice in its scope over every context of
-the family. -/
+them, step premises whose binders keep the ambient context in the family and
+are as many as the depth at which the premise steps at the rule's binding sites
+(`ReferenceStep.premiseStepDepth?`), and each rest of the right side either
+matched as a rest by the left side or a premise, or a variable whose values
+splice in its scope over every context of the family. -/
 structure MatchSorted (signatures : List LogicRelationDecl) (language : LanguageDef)
     (free : FreeTypeContext) (contexts : Set (List TypeExpr)) (rule : RewriteRule)
     (scope : BinderScope) (type : TypeExpr) : Prop where
   typed : RuleTyping language rule scope type
   premisesTyped : ∀ premise ∈ rule.premises, ∃ binders,
     PremiseTyping language signatures scope (premiseContext rule) binders premise ∧
-      ∀ ambient ∈ contexts, binders ++ ambient ∈ contexts
+      (∀ ambient ∈ contexts, binders ++ ambient ∈ contexts) ∧
+      ∀ depth ∈ premiseStepDepth? (captureSites rule) premise, binders.length = depth
   distinct : ((instanceContext rule).map Prod.fst).Nodup
   flows : flowsFrom rule.left.freeFvarNames (restNames rule.left) rule.premises = true
   declaredBound : ∀ entry ∈ instanceContext rule,
@@ -636,18 +651,22 @@ theorem MatchSorted.of_premiseFree {signatures : List LogicRelationDecl}
 
 
 /-- Premise typings of a rule, checked at one binder context and one type for
-every step premise. -/
+every step premise, a context as long as the depth at which each premise steps. -/
 theorem premisesTyped_of_check {signatures : List LogicRelationDecl} {language : LanguageDef}
     {contexts : Set (List TypeExpr)} {rule : RewriteRule} {scope : BinderScope}
     {binders : List TypeExpr} {type : TypeExpr}
     (checked : rule.premises.all
       (checkPremiseTyping language signatures scope (premiseContext rule) binders type) = true)
-    (closure : ∀ ambient ∈ contexts, binders ++ ambient ∈ contexts) :
+    (closure : ∀ ambient ∈ contexts, binders ++ ambient ∈ contexts)
+    (atDepth : rule.premises.all
+      (fun premise => (premiseStepDepth? (captureSites rule) premise).all (binders.length == ·)) = true) :
     ∀ premise ∈ rule.premises, ∃ binders,
       PremiseTyping language signatures scope (premiseContext rule) binders premise ∧
-        ∀ ambient ∈ contexts, binders ++ ambient ∈ contexts :=
+        (∀ ambient ∈ contexts, binders ++ ambient ∈ contexts) ∧
+        ∀ depth ∈ premiseStepDepth? (captureSites rule) premise, binders.length = depth :=
   fun premise member =>
-    ⟨binders, premiseTyping_of_check (List.all_eq_true.mp checked premise member), closure⟩
+    ⟨binders, premiseTyping_of_check (List.all_eq_true.mp checked premise member), closure,
+      atStepDepth_of_check (List.all_eq_true.mp atDepth premise member)⟩
 
 /-! ## Sorted base evaluators -/
 
@@ -1365,7 +1384,8 @@ private theorem stepPremise_sorted {base : BasePremiseEvaluator}
     (step : StepAt base language fuel (applyBindings initial source) candidate)
     (matched : premiseBindings ∈ matchPattern target candidate)
     (merged : mergeBindings initial premiseBindings = some result) :
-    SortedStepAt base language free fuel (bound ++ ambient) type
+    OpenPatternWellSorted language free (bound ++ ambient) type (applyBindings initial source) ∧
+      SortedStepAt base language free fuel (bound ++ ambient) type
         (applyBindings initial source) candidate ∧
       PremiseState language free ambient scope typeContext (names ++ target.freeFvarNames)
         (rests ++ restNames target) result := by
@@ -1376,7 +1396,7 @@ private theorem stepPremise_sorted {base : BasePremiseEvaluator}
   have relation := matchPattern_sound matched
   have captures := matchRel_capturesScoped (bound := ambient) valid choice relation
     typed.targetTyped candidateObject.1 candidateObject.2.1 candidateObject.2.2.1
-  refine ⟨sorted, state.extend (fun _ _ found => mergeBindings_subsumed_left merged found)
+  refine ⟨sourceObject, sorted, state.extend (fun _ _ found => mergeBindings_subsumed_left merged found)
     (capturesScoped_merge state.captured captures merged) ?_ ?_⟩
   · intro name member
     obtain ⟨value, found⟩ := found_of_defined (raw_matching_defined_recursive relation) name member
@@ -1421,7 +1441,9 @@ private theorem queryPremise_state (valid : language.validate = [])
 
 /-- **One premise read along a premise state.**  When the inner steps from
 object terms in the family are sorted, a typed premise that reads only what is
-bound is sorted evidence, and it extends the state by what it binds. -/
+bound is sorted evidence, and it extends the state by what it binds. An
+explicit scoped root supplies source formation and a child step at the written
+result sort. -/
 theorem premise_sorted {signatures : List LogicRelationDecl} {base : BasePremiseEvaluator}
     (valid : language.validate = []) (choice : CollectionChoiceDeterministic language)
     (evaluator : SortedEvaluator signatures base language free) {fuel : Nat}
@@ -1474,7 +1496,7 @@ theorem premise_sorted {signatures : List LogicRelationDecl} {base : BasePremise
           | congruence stepTyped =>
               simp only [readsFrom, stepSource?, Option.all_some, Bool.and_eq_true,
                 List.all_eq_true, decide_eq_true_eq] at reads
-              obtain ⟨sorted, next⟩ := stepPremise_sorted valid choice inner stepTyped
+              obtain ⟨_, sorted, next⟩ := stepPremise_sorted valid choice inner stepTyped
                 (closure ambient inContext) (steps rfl stepTyped.sourceTyped) reads.1 reads.2 state
                 step matched merged
               exact ⟨.congruence sorted matched merged, by simpa [LanguageDef.premiseProducedFvarNames, LanguageDef.patternFvarNames, premiseRests] using next⟩
@@ -1487,10 +1509,10 @@ theorem premise_sorted {signatures : List LogicRelationDecl} {base : BasePremise
           | scopedStep stepTyped =>
               simp only [readsFrom, stepSource?, Option.all_some, Bool.and_eq_true,
                 List.all_eq_true, decide_eq_true_eq] at reads
-              obtain ⟨sorted, next⟩ := stepPremise_sorted valid choice inner stepTyped
+              obtain ⟨sourceObject, sorted, next⟩ := stepPremise_sorted valid choice inner stepTyped
                 (closure ambient inContext) (steps rfl stepTyped.sourceTyped) reads.1 reads.2 state
                 step matched merged
-              exact ⟨.scopedRoot empty sorted matched merged, by simpa [LanguageDef.premiseProducedFvarNames, LanguageDef.patternFvarNames, premiseRests] using next⟩
+              exact ⟨.scopedRoot empty sourceObject sorted matched merged, by simpa [LanguageDef.premiseProducedFvarNames, LanguageDef.patternFvarNames, premiseRests] using next⟩
   | forAll collection parameter body bodySorted =>
       intro _ _ _ _ _ typed steps reads state evidence
       obtain ⟨binders, typed, closure⟩ := typed
@@ -1609,7 +1631,9 @@ theorem stepAt_sortedStepAt {signatures : List LogicRelationDecl} {base : BasePr
             exact matchPattern_sound matched
           obtain ⟨scope, sorted, steps⟩ := presentation rule member inContext sort sourceObject relation
           obtain ⟨premisesSorted, finish⟩ := premises_sorted valid choice evaluator
-            inductionHypothesis inContext sorted.premisesTyped steps sorted.flows
+            inductionHypothesis inContext
+            (fun premise inside => (sorted.premisesTyped premise inside).imp fun _ typed => ⟨typed.1, typed.2.1⟩)
+            steps sorted.flows
             (PremiseState.of_match valid choice sorted.typed.left_premiseContext relation sourceObject) premises
           obtain ⟨bindingsSorted, spliced⟩ := sorted.final_sorted inContext finish
           exact .rule member matched premisesSorted sorted.typed bindingsSorted spliced applied
@@ -1847,7 +1871,7 @@ theorem wrapLanguage_typesRedexes :
     simp only [restoreWrapRule, List.mem_singleton] at member
     subst member
     exact ⟨[], premiseTyping_of_check (type := elementSort) (by decide +kernel),
-      fun _ inside => inside⟩
+      fun _ inside => inside, atStepDepth_of_check (by decide +kernel)⟩
   · exact ruleTypesRedexes_of_headed wrapLanguage_valid (scope := BinderScope.empty)
       (ruleType := elementSort) (MatchSorted.of_premiseFree
         (ruleTyping_of_check (by decide +kernel)) rfl (by decide +kernel) (by decide_cbv)
@@ -1937,7 +1961,7 @@ theorem queryLanguage_typesRedexes :
   simp only [nextRule, List.mem_singleton] at member
   subst member
   exact ⟨[], premiseTyping_of_check (type := elementSort) (by decide +kernel),
-    fun _ inside => inside⟩
+    fun _ inside => inside, atStepDepth_of_check (by decide +kernel)⟩
 
 def zeroTerm : Pattern := .apply "zero" []
 
@@ -2060,7 +2084,7 @@ theorem restoreSwapLanguage_typesRedexes :
       simp only [restoreConsRule, List.mem_singleton] at member
       subst member
       exact ⟨[], premiseTyping_of_check (type := bagType) (by decide +kernel),
-        fun _ inside => inside⟩
+        fun _ inside => inside, atStepDepth_of_check (by decide +kernel)⟩
     · exact fun name _ => .inr (emptyScope_splices name)
   · refine ruleTypesRedexes_of_collectionHeaded restoreSwapLanguage_valid rfl
       List.mem_cons_self List.mem_cons_self rfl

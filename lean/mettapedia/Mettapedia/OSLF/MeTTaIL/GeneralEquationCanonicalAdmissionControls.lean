@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFlow
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFlow
 
 /-!
 # Selected canonical presentation controls
@@ -8,6 +10,9 @@ Named display metadata on an authored target leaves a real compiler
 obligation. Explicitly deselecting that declaration removes the obligation;
 selecting its canonical presentation instead admits the actual rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

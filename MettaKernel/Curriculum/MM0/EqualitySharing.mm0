@@ -1,0 +1,9 @@
+provable sort wff;
+sort obj;
+term point: obj;
+term eq (a b: obj): wff;
+infixl eq: $ = $ prec 50;
+axiom eq_refl (a: obj): $ a = a $;
+axiom eq_trans (a b c: obj): $ a = b $ > $ b = c $ > $ a = c $;
+theorem twice: $ point = point $;
+theorem compose (a b c: obj): $ a = b $ > $ b = c $ > $ a = c $;

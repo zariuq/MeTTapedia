@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalRealizations
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalSourceProblem
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalRealizations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalSourceProblem
 
 /-!
 # Joint source models expose one shared query and per-port row realizations
@@ -8,6 +10,8 @@ All witnesses live in one future declaration family. Query bindings and
 the caller valuation remain shared across every source port. Each use of
 a stored schema has its own private images and latent conditions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

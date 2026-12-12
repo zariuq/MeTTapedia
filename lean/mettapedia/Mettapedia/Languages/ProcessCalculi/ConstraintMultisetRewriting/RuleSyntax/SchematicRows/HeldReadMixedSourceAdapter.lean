@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadGenericAdmission
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadGenericAdmission
 
 /-!
 # Reading a schematic occurrence of an arbitrary mixed source
@@ -8,6 +10,8 @@ the shared-row branch and retains the actual schematic opening. The common
 ordinary/held representation is the existing encoding, with its explicit
 ordinary-label filler; no globally inhabited term frame is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

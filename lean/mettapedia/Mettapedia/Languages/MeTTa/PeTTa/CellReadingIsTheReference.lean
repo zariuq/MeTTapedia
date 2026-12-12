@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.PatternReadByCells
-import Mettapedia.Machines.Cursor.ListCells
-import Mathlib.Logic.Equiv.List
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternReadByCells
+public import Mettapedia.Machines.Cursor.ListCells
+public import Mathlib.Logic.Equiv.List
 
 /-!
 # The model's cell reading is the reference reading of CeTTa's list cells
@@ -39,6 +41,9 @@ Not shown here: any statement about the engine's matcher itself, which
 `Machines/Cursor/ListCells` proves against `Unifies`; and the map to the first-order
 encoding of `Logic/Unification/ListSpliceEncoding`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

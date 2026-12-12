@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.PNPv13SwitchingCore
+module
+
+public import Mettapedia.Computability.PNP.PNPv13SwitchingCore
 
 /-!
 # PNP v13 switching: sequential equivalences
 
 Equivalence between v13 switching certificates and generic sequential half-admissibility.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

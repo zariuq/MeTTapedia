@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeGuardedSourceIndexedCalculus
-import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceIndexedValidation
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeGuardedSourceIndexedCalculus
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceIndexedValidation
 
 /-!
 # Compositional validation of guarded source-indexed native types
@@ -14,6 +16,9 @@ The object-language validator and the independent semantic interpretation are
 separate obligations.  This file supplies only the ordinary V2 schema-
 admission coordinate required between them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

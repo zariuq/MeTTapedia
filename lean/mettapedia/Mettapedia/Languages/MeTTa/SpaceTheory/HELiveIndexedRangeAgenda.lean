@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveSupportedAgendaReplay
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeInstalledScope
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveSupportedAgendaReplay
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeInstalledScope
 
 /-!
 # An agenda of reached indexed symbolic range checks
@@ -9,6 +11,8 @@ and raw frame. The named spaces remain fixed during these reads.
 Only the supplies grow, while the actual agenda appends all of the
 reached public reports in order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

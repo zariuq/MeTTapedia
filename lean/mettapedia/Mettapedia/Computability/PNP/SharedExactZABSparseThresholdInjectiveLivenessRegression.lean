@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.SharedExactZABSparseThresholdInjectiveLiveness
+module
+
+public import Mettapedia.Computability.PNP.SharedExactZABSparseThresholdInjectiveLiveness
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

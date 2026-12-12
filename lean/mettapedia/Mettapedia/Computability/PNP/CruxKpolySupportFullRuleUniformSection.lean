@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleObserved
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleObserved
 
 /-!
 # PNP `Kpoly` support/full-rule anchors: uniform sections
 
 Uniform visible-section transfer anchors from observed block outputs to full exact-visible predictor families.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

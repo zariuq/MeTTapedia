@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RestAwareTyping
-import Mettapedia.GSLT.LanguageDef.TypedBoundSubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestAwareTyping
+public import Mettapedia.GSLT.LanguageDef.TypedBoundSubstitution
 
 /-!
 # Bound-context substitution of rest-aware authored schemas
@@ -10,6 +12,8 @@ the rest's declared collection type. This extends the ordinary typed law to
 the stronger schema judgment rather than inferring rest typing by forgetting
 to the object-term relation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RestAwareTyping
 
@@ -59,12 +63,10 @@ private theorem matchesParameterRepresentation_liftBVars
       cases pattern <;>
         simp [MatchesParameterRepresentation, liftBVars,
           liftBVarsList_eq_map]
-      case lambda binder body => cases binder <;> simp
   | multiAbstractionNamed binderNames bodyName type =>
       cases pattern <;>
         simp [MatchesParameterRepresentation, liftBVars,
           liftBVarsList_eq_map]
-      case multiLambda arity binders body => cases binders <;> simp
 
 mutual
   /-- Insert a block of binder types while retaining every rest annotation's

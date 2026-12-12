@@ -1,20 +1,22 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Triangle
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Append.Source
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Append.Operational
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Append.Intensional
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Append.Extensional
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Append.Joined
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Log2.AdmittedBySetSolution
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Arith.Binary
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Arith.Oracle
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Stream.AdmittedBySetSolution
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Stream.Joined
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Stream.Hyperset
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.GradedIdentity.Typed
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Reverse.Program
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Reverse.Joined
-import Mettapedia.GSLT.Dynamics.DemandAgreement
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Demand.NeedInstance
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Triangle
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Append.Source
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Append.Operational
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Append.Intensional
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Append.Extensional
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Append.Joined
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Log2.AdmittedBySetSolution
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Arith.Binary
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Arith.Oracle
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Stream.AdmittedBySetSolution
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Stream.Joined
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Stream.Hyperset
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.GradedIdentity.Typed
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Reverse.Program
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Reverse.Joined
+public import Mettapedia.GSLT.Dynamics.DemandAgreement
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Demand.NeedInstance
 
 /-!
 # The three faces of a candidate, on a curriculum of small programs
@@ -68,3 +70,5 @@ modules collected here treat small programs on all three and prove the links bet
   twice agrees with a resampled demand, a choice of `1` and `2` does not, and an effect leaves
   the value bag unchanged while the event trace differs.
 -/
+
+@[expose] public section

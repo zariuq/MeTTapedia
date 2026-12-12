@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Decision.Stream
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.Stream
 
 /-!
 # Suspended matching alternatives
@@ -7,6 +9,8 @@ Binding a finite work stream delays its per-item continuation. Filtering can
 therefore reject an alternative without enumerating later alternatives.
 Enumerating assigns ordinals only to yielded items, independently of pauses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarBodyNormalization
-import Mettapedia.Languages.MeTTa.PeTTa.FoldSource
-import Mathlib.Data.List.Perm.Basic
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarBodyNormalization
+public import Mettapedia.Languages.MeTTa.PeTTa.FoldSource
+public import Mathlib.Data.List.Perm.Basic
 
 /-!
 # Source-inferred minimum and maximum folds over integers
@@ -11,6 +13,8 @@ values. The initial accumulator remains part of the observation, especially
 on empty input. Reordering is licensed for the final extremum, not its prefix
 trace or evaluator steps. No machine-width conversion is performed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

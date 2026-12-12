@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostBalancingCollapse
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostBalancingCollapse
 
 /-!
 # Residual side-information resolution cost: proof-relevant witnesses
 
 Classifier and same-base residual-witness extraction for residual repair claims.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

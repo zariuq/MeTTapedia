@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceCoverageClaims
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalControls
-import Mettapedia.OSLF.NativeTypes.Modal.Counterexamples
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceCoverageClaims
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceCoverageClaims
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalControls
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalControls
+public import Mettapedia.OSLF.NativeTypes.Modal.Counterexamples
+public meta import Mettapedia.OSLF.NativeTypes.Modal.Counterexamples
 
 /-!
 # Rejection controls for external coverage claims
@@ -10,6 +15,9 @@ controls omit an enabled origin, fabricate an unlicensed site, change the
 source or snapshot, change the finite provider, and remove required equation
 archives. Endpoint agreement alone cannot certify occurrence coverage.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

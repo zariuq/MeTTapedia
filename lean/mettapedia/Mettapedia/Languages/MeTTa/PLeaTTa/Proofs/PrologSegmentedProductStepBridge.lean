@@ -12,7 +12,12 @@ Main exports:
   SegmentedActiveProductRelates.afterUnifySuccess,
   SegmentedActiveProductRelates.afterCut
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologProductSchedulingBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologProductSchedulingBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologSegmentedProductStepBridge
 

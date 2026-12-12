@@ -1,6 +1,8 @@
-import Mathlib.Data.Fintype.Powerset
-import Mathlib.Topology.Homeomorph.Lemmas
-import Mathlib.Topology.Sets.VietorisTopology
+module
+
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Topology.Homeomorph.Lemmas
+public import Mathlib.Topology.Sets.VietorisTopology
 
 /-!
 # A compact Hausdorff space homeomorphic to its own compact subsets
@@ -11,6 +13,8 @@ Each later stage is the Vietoris space of compact subsets of the previous
 stage. The limit is the space of coherent threads. That limit is homeomorphic
 to the Vietoris space of its own compact subsets. A finite stage is not.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

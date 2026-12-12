@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Firing
+module
+
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Firing
 
 /-!
 # A test for stored tables
@@ -32,6 +34,9 @@ twice in the list fails it.
 Positive: the table of unary addition.  Negative: the table of the two
 equations of one left side (`storedTableCheck_examples`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalGuards
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalGuards
 
 /-!
 # Conditional guard observations under an injective occurrence renaming
@@ -8,6 +10,8 @@ still retains every row's latent equations and caller references. The
 physical image preserves predicate queries and occurrence counts, rather than
 identifying rows with equal values or relying on a ground matcher.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.PartialRenaming
+module
+
+public import Mettapedia.OSLF.Syntax.PartialRenaming
 
 /-!
 # Pulling compatible binding terms back to their common variable interface
@@ -11,6 +13,8 @@ pullback: two terms with equal ambient images come from a common term.
 These are structural scope laws. They do not identify value conversion with
 syntax equality or assume that arbitrary higher-order unification is decidable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

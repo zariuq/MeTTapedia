@@ -1,7 +1,12 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceOpenMemory
-import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceCutTIsa
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceOpenMemory
+public import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceCutTIsa
 
 /-! Opening a prepared segment by four ordinary t-ISA word stores. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

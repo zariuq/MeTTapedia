@@ -1,0 +1,409 @@
+import "ErlangData.module" as er
+import "Radix16Arithmetic.module" as ar
+
+-- The sequential primitives of Core Erlang as judgments over the data of Erlang and radix-16 arithmetic. A question
+-- steps, in one step, to its answer, the constructor ending in Is of its sort. Integers are sign and magnitude, the
+-- magnitude a radix-16 word, zero nonnegative. Terms are ordered by rank first (integer, atom, function, pid,
+-- tuple, nil, cons), atoms by their UTF-8 bytes, tuples by arity and then fields, lists by head and then tail.
+-- Ordering two distinct pids, or two functions that are not identical, answers that an identity profile is
+-- required; an identical pair is equal. Data equality combines the parts of compound data in no order, a decided
+-- difference deciding the whole; the term order is lexicographic, its first undecided position deciding.
+-- An application of a primitive answers its value, or that a profile is required; a primitive whose arguments are
+-- outside its domain (badarith for the arithmetic operators, badarg for the others) has no answer.
+Module ErlangPrimitives {
+  Theory Primitives(d: er.Data) {
+    ar.Arithmetic(d)
+      Types {
+        ErPrimitive; ErDecision; ErBoolView; ErCompareResult; ErSameResult; ErPrimitiveResult;
+        ErValueJ; ErDecisionJ; ErBoolViewJ; ErCompareJ; ErSameJ; ErPrimitiveJ;
+      }
+      Terms {
+        ErAdd . |- "add" : ErPrimitive;
+        ErSubtract . |- "subtract" : ErPrimitive;
+        ErMultiply . |- "multiply" : ErPrimitive;
+        ErDivide . |- "div" : ErPrimitive;
+        ErRemainder . |- "rem" : ErPrimitive;
+        ErNegate . |- "negate" : ErPrimitive;
+        ErEqual . |- "equal" : ErPrimitive;
+        ErDifferent . |- "different" : ErPrimitive;
+        ErLess . |- "less" : ErPrimitive;
+        ErLessEqual . |- "less-equal" : ErPrimitive;
+        ErGreater . |- "greater" : ErPrimitive;
+        ErGreaterEqual . |- "greater-equal" : ErPrimitive;
+        ErIsInteger . |- "is-integer" : ErPrimitive;
+        ErIsAtom . |- "is-atom" : ErPrimitive;
+        ErIsTuple . |- "is-tuple" : ErPrimitive;
+        ErIsList . |- "is-list" : ErPrimitive;
+        ErIsPid . |- "is-pid" : ErPrimitive;
+        ErIsFunction . |- "is-function" : ErPrimitive;
+        ErIsFunctionArity . |- "is-function-arity" : ErPrimitive;
+        ErAnd . |- "and" : ErPrimitive;
+        ErOr . |- "or" : ErPrimitive;
+        ErXor . |- "xor" : ErPrimitive;
+        ErNot . |- "not" : ErPrimitive;
+        ErYes . |- "yes" : ErDecision;
+        ErNo . |- "no" : ErDecision;
+        ErBoolTrue . |- "bool-true" : ErBoolView;
+        ErBoolFalse . |- "bool-false" : ErBoolView;
+        ErCompared . order:R16Order |- "compared" order : ErCompareResult;
+        ErCompareProfileRequired . left:ErValue, right:ErValue |- "compare-profile-required" left right : ErCompareResult;
+        ErSameAs . decision:ErDecision |- "same-as" decision : ErSameResult;
+        ErSameProfileRequired . left:ErValue, right:ErValue |- "same-profile-required" left right : ErSameResult;
+        ErPrimitiveValue . value:ErValue |- "primitive-value" value : ErPrimitiveResult;
+        ErPrimitiveProfileRequired . left:ErValue, right:ErValue |- "primitive-profile-required" left right : ErPrimitiveResult;
+        ErRank . value:ErValue |- "er-rank" value : R16CountJ;
+        ErValuesLength . values:ErValues |- "er-values-length" values : R16CountJ;
+        ErCountOf . count:ErCount |- "er-count-of" count : R16CountJ;
+        ErIntegerCompare . sign:ErSign, digits:Vec(R16Nibble), otherSign:ErSign, other:Vec(R16Nibble) |- "er-integer-compare" sign digits otherSign other : R16OrderJ;
+        ErValueIs . value:ErValue |- "er-value-is" value : ErValueJ;
+        ErBooleanOf . decision:ErDecision |- "er-boolean-of" decision : ErValueJ;
+        ErMakeInteger . sign:ErSign, digits:Vec(R16Nibble) |- "er-make-integer" sign digits : ErValueJ;
+        ErIntegerAdd . sign:ErSign, digits:Vec(R16Nibble), otherSign:ErSign, other:Vec(R16Nibble) |- "er-integer-add" sign digits otherSign other : ErValueJ;
+        ErIntegerSubtract . sign:ErSign, digits:Vec(R16Nibble), otherSign:ErSign, other:Vec(R16Nibble) |- "er-integer-subtract" sign digits otherSign other : ErValueJ;
+        ErIntegerMultiply . sign:ErSign, digits:Vec(R16Nibble), otherSign:ErSign, other:Vec(R16Nibble) |- "er-integer-multiply" sign digits otherSign other : ErValueJ;
+        ErIntegerDivide . sign:ErSign, digits:Vec(R16Nibble), otherSign:ErSign, other:Vec(R16Nibble) |- "er-integer-divide" sign digits otherSign other : ErValueJ;
+        ErIntegerRemainder . sign:ErSign, digits:Vec(R16Nibble), otherSign:ErSign, other:Vec(R16Nibble) |- "er-integer-remainder" sign digits otherSign other : ErValueJ;
+        ErIntegerDifference . order:R16Order, sign:ErSign, digits:Vec(R16Nibble), otherSign:ErSign, other:Vec(R16Nibble) |- "er-integer-difference" order sign digits otherSign other : ErValueJ;
+        ErIntegerNegate . sign:ErSign, digits:Vec(R16Nibble) |- "er-integer-negate" sign digits : ErValueJ;
+        ErDecisionIs . decision:ErDecision |- "er-decision-is" decision : ErDecisionJ;
+        ErIsEq . order:R16Order |- "er-is-eq" order : ErDecisionJ;
+        ErProperList . value:ErValue |- "er-proper-list" value : ErDecisionJ;
+        ErProperListRanked . order:R16Order, value:ErValue |- "er-proper-list-ranked" order value : ErDecisionJ;
+        ErClosureArity . value:ErValue, digits:Vec(R16Nibble) |- "er-closure-arity" value digits : ErDecisionJ;
+        ErClosureArityRanked . order:R16Order, value:ErValue, digits:Vec(R16Nibble) |- "er-closure-arity-ranked" order value digits : ErDecisionJ;
+        ErBoolViewIs . view:ErBoolView |- "er-bool-view-is" view : ErBoolViewJ;
+        ErAsBool . value:ErValue |- "er-as-bool" value : ErBoolViewJ;
+        ErAsBoolThen . order:R16Order, name:Vec(R16Nibble) |- "er-as-bool-then" order name : ErBoolViewJ;
+        ErCompareIs . result:ErCompareResult |- "er-compare-is" result : ErCompareJ;
+        ErCompareData . left:ErValue, right:ErValue |- "er-compare-data" left right : ErCompareJ;
+        ErCompareRanked . order:R16Order, left:ErValue, right:ErValue |- "er-compare-ranked" order left right : ErCompareJ;
+        ErCompareKind . left:ErValue, right:ErValue |- "er-compare-kind" left right : ErCompareJ;
+        ErComparePids . order:R16Order, left:Vec(R16Nibble), right:Vec(R16Nibble) |- "er-compare-pids" order left right : ErCompareJ;
+        ErCompareTuples . order:R16Order, left:ErValues, right:ErValues |- "er-compare-tuples" order left right : ErCompareJ;
+        ErCompareConsThen . result:ErCompareResult, left:ErValue, right:ErValue |- "er-compare-cons-then" result left right : ErCompareJ;
+        ErCompareIdentical . decision:ErDecision, left:ErValue, right:ErValue |- "er-compare-identical" decision left right : ErCompareJ;
+        ErCompareFields . left:ErValues, right:ErValues |- "er-compare-fields" left right : ErCompareJ;
+        ErCompareFieldsThen . result:ErCompareResult, left:ErValues, right:ErValues |- "er-compare-fields-then" result left right : ErCompareJ;
+        ErSameIs . result:ErSameResult |- "er-same-is" result : ErSameJ;
+        ErSameData . left:ErValue, right:ErValue |- "er-same-data" left right : ErSameJ;
+        ErSameRanked . order:R16Order, left:ErValue, right:ErValue |- "er-same-ranked" order left right : ErSameJ;
+        ErSameKind . left:ErValue, right:ErValue |- "er-same-kind" left right : ErSameJ;
+        ErSameFields . left:ErValues, right:ErValues |- "er-same-fields" left right : ErSameJ;
+        ErSameBoth . first:ErSameResult, second:ErSameResult |- "er-same-both" first second : ErSameJ;
+        ErSameIdentical . decision:ErDecision, left:ErValue, right:ErValue |- "er-same-identical" decision left right : ErSameJ;
+        ErIdentical . left:ErValue, right:ErValue |- "er-identical" left right : ErDecisionJ;
+        ErIdenticalRanked . order:R16Order, left:ErValue, right:ErValue |- "er-identical-ranked" order left right : ErDecisionJ;
+        ErIdenticalKind . left:ErValue, right:ErValue |- "er-identical-kind" left right : ErDecisionJ;
+        ErIdenticalFunction . left:ErFunction, right:ErFunction |- "er-identical-function" left right : ErDecisionJ;
+        ErIdenticalFields . left:ErValues, right:ErValues |- "er-identical-fields" left right : ErDecisionJ;
+        ErIdenticalEnvironment . left:ErEnvironment, right:ErEnvironment |- "er-identical-environment" left right : ErDecisionJ;
+        ErDecisionBoth . first:ErDecision, second:ErDecision |- "er-decision-both" first second : ErDecisionJ;
+        ErPrimitiveIs . result:ErPrimitiveResult |- "er-primitive-is" result : ErPrimitiveJ;
+        ErApplyPrimitive . operator:ErPrimitive, arguments:ErValues |- "er-apply-primitive" operator arguments : ErPrimitiveJ;
+        ErEquality . polarity:ErDecision, result:ErSameResult |- "er-equality" polarity result : ErPrimitiveJ;
+        ErOrdering . operator:ErPrimitive, result:ErCompareResult |- "er-ordering" operator result : ErPrimitiveJ;
+        ErBoolOperation . operator:ErPrimitive, left:ErBoolView, right:ErBoolView |- "er-bool-operation" operator left right : ErPrimitiveJ;
+        ErBoolNot . view:ErBoolView |- "er-bool-not" view : ErPrimitiveJ;
+      }
+      Rewrites {
+        RankInteger : (ErRank (ErInteger sign digits)) ~> (R16CountIs (R16Zero));
+        RankAtom : (ErRank (ErAtom name)) ~> (R16CountIs (R16Succ (R16Zero)));
+        RankClosure : (ErRank (ErClosure arity function captured)) ~> (R16CountIs (R16Succ (R16Succ (R16Zero))));
+        RankPid : (ErRank (ErPid digits)) ~> (R16CountIs (R16Succ (R16Succ (R16Succ (R16Zero)))));
+        RankTuple : (ErRank (ErTuple fields)) ~> (R16CountIs (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero))))));
+        RankNil : (ErRank (ErNil)) ~> (R16CountIs (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero)))))));
+        RankCons : (ErRank (ErCons head tail)) ~> (R16CountIs (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero))))))));
+        ValuesLengthNil : (ErValuesLength (ErValuesNil)) ~> (R16CountIs (R16Zero));
+        ValuesLengthCons : if (ErValuesLength tail) ~> (R16CountIs count) then
+        (ErValuesLength (ErValuesCons head tail)) ~> (R16CountIs (R16Succ count));
+        CountOfZero : (ErCountOf (ErZero)) ~> (R16CountIs (R16Zero));
+        CountOfSucc : if (ErCountOf count) ~> (R16CountIs value) then (ErCountOf (ErSucc count)) ~> (R16CountIs (R16Succ value));
+        IsEqEq : (ErIsEq (R16Eq)) ~> (ErDecisionIs (ErYes));
+        IsEqLt : (ErIsEq (R16Lt)) ~> (ErDecisionIs (ErNo));
+        IsEqGt : (ErIsEq (R16Gt)) ~> (ErDecisionIs (ErNo));
+        BooleanOfYes : (ErBooleanOf (ErYes)) ~> (ErValueIs (ErAtom [(R16Nibble7), (R16Nibble4), (R16Nibble7), (R16Nibble2), (R16Nibble7), (R16Nibble5), (R16Nibble6), (R16Nibble5)]));
+        BooleanOfNo : (ErBooleanOf (ErNo)) ~> (ErValueIs (ErAtom [(R16Nibble6), (R16Nibble6), (R16Nibble6), (R16Nibble1), (R16Nibble6), (R16Nibble12), (R16Nibble7), (R16Nibble3), (R16Nibble6), (R16Nibble5)]));
+        MakeIntegerZero : (ErMakeInteger sign []) ~> (ErValueIs (ErInteger (ErNonnegative) []));
+        MakeIntegerMore : (ErMakeInteger sign [digit, ...rest]) ~> (ErValueIs (ErInteger sign [digit, ...rest]));
+        IntegerAddNonnegative : if (R16Add left right (R16Zero)) ~> (R16WordIs sum) then
+        (ErIntegerAdd (ErNonnegative) left (ErNonnegative) right) ~> (ErValueIs (ErInteger (ErNonnegative) sum));
+        IntegerAddNegative : if (R16Add left right (R16Zero)) ~> (R16WordIs sum) then
+        (ErIntegerAdd (ErNegative) left (ErNegative) right) ~> (ErValueIs (ErInteger (ErNegative) sum));
+        IntegerAddNonnegativeNegative : if (R16Compare left right) ~> (R16OrderIs order),
+          (ErIntegerDifference order (ErNonnegative) left (ErNegative) right) ~> answer then
+        (ErIntegerAdd (ErNonnegative) left (ErNegative) right) ~> answer;
+        IntegerAddNegativeNonnegative : if (R16Compare left right) ~> (R16OrderIs order),
+          (ErIntegerDifference order (ErNegative) left (ErNonnegative) right) ~> answer then
+        (ErIntegerAdd (ErNegative) left (ErNonnegative) right) ~> answer;
+        IntegerDifferenceGt : if (R16Sub left right (R16Succ (R16Zero))) ~> (R16WordIs rest) then
+        (ErIntegerDifference (R16Gt) leftSign left rightSign right) ~> (ErValueIs (ErInteger leftSign rest));
+        IntegerDifferenceLt : if (R16Sub right left (R16Succ (R16Zero))) ~> (R16WordIs rest) then
+        (ErIntegerDifference (R16Lt) leftSign left rightSign right) ~> (ErValueIs (ErInteger rightSign rest));
+        IntegerDifferenceEq : (ErIntegerDifference (R16Eq) leftSign left rightSign right) ~> (ErValueIs (ErInteger (ErNonnegative) []));
+        IntegerNegateZero : (ErIntegerNegate sign []) ~> (ErValueIs (ErInteger (ErNonnegative) []));
+        IntegerNegateNonnegative : (ErIntegerNegate (ErNonnegative) [digit, ...rest]) ~> (ErValueIs (ErInteger (ErNegative) [digit, ...rest]));
+        IntegerNegateNegative : (ErIntegerNegate (ErNegative) [digit, ...rest]) ~> (ErValueIs (ErInteger (ErNonnegative) [digit, ...rest]));
+        IntegerSubtract : if (ErIntegerNegate rightSign right) ~> (ErValueIs (ErInteger negatedSign negated)),
+          (ErIntegerAdd leftSign left negatedSign negated) ~> answer then
+        (ErIntegerSubtract leftSign left rightSign right) ~> answer;
+        IntegerMultiplyNonnegativeNonnegative : if (R16Mul left right) ~> (R16WordIs product), (ErMakeInteger (ErNonnegative) product) ~> answer then
+        (ErIntegerMultiply (ErNonnegative) left (ErNonnegative) right) ~> answer;
+        IntegerMultiplyNonnegativeNegative : if (R16Mul left right) ~> (R16WordIs product), (ErMakeInteger (ErNegative) product) ~> answer then
+        (ErIntegerMultiply (ErNonnegative) left (ErNegative) right) ~> answer;
+        IntegerMultiplyNegativeNonnegative : if (R16Mul left right) ~> (R16WordIs product), (ErMakeInteger (ErNegative) product) ~> answer then
+        (ErIntegerMultiply (ErNegative) left (ErNonnegative) right) ~> answer;
+        IntegerMultiplyNegativeNegative : if (R16Mul left right) ~> (R16WordIs product), (ErMakeInteger (ErNonnegative) product) ~> answer then
+        (ErIntegerMultiply (ErNegative) left (ErNegative) right) ~> answer;
+        IntegerDivideNonnegativeNonnegative : if (R16DivMod left right) ~> (R16DivIs quotient remainder), (ErMakeInteger (ErNonnegative) quotient) ~> answer then
+        (ErIntegerDivide (ErNonnegative) left (ErNonnegative) right) ~> answer;
+        IntegerDivideNonnegativeNegative : if (R16DivMod left right) ~> (R16DivIs quotient remainder), (ErMakeInteger (ErNegative) quotient) ~> answer then
+        (ErIntegerDivide (ErNonnegative) left (ErNegative) right) ~> answer;
+        IntegerDivideNegativeNonnegative : if (R16DivMod left right) ~> (R16DivIs quotient remainder), (ErMakeInteger (ErNegative) quotient) ~> answer then
+        (ErIntegerDivide (ErNegative) left (ErNonnegative) right) ~> answer;
+        IntegerDivideNegativeNegative : if (R16DivMod left right) ~> (R16DivIs quotient remainder), (ErMakeInteger (ErNonnegative) quotient) ~> answer then
+        (ErIntegerDivide (ErNegative) left (ErNegative) right) ~> answer;
+        IntegerRemainder : if (R16DivMod left right) ~> (R16DivIs quotient remainder), (ErMakeInteger leftSign remainder) ~> answer then
+        (ErIntegerRemainder leftSign left rightSign right) ~> answer;
+        IntegerCompareNonnegative : if (R16Compare left right) ~> answer then
+        (ErIntegerCompare (ErNonnegative) left (ErNonnegative) right) ~> answer;
+        IntegerCompareNegative : if (R16Compare right left) ~> answer then
+        (ErIntegerCompare (ErNegative) left (ErNegative) right) ~> answer;
+        IntegerCompareNonnegativeNegative : (ErIntegerCompare (ErNonnegative) left (ErNegative) right) ~> (R16OrderIs (R16Gt));
+        IntegerCompareNegativeNonnegative : (ErIntegerCompare (ErNegative) left (ErNonnegative) right) ~> (R16OrderIs (R16Lt));
+        CompareData : if (ErRank left) ~> (R16CountIs a), (ErRank right) ~> (R16CountIs b), (R16CountCompare a b) ~> (R16OrderIs order),
+          (ErCompareRanked order left right) ~> answer then
+        (ErCompareData left right) ~> answer;
+        CompareRankedLt : (ErCompareRanked (R16Lt) left right) ~> (ErCompareIs (ErCompared (R16Lt)));
+        CompareRankedGt : (ErCompareRanked (R16Gt) left right) ~> (ErCompareIs (ErCompared (R16Gt)));
+        CompareRankedEq : if (ErCompareKind left right) ~> answer then (ErCompareRanked (R16Eq) left right) ~> answer;
+        CompareKindInteger : if (ErIntegerCompare sign digits otherSign other) ~> (R16OrderIs order) then
+        (ErCompareKind (ErInteger sign digits) (ErInteger otherSign other)) ~> (ErCompareIs (ErCompared order));
+        CompareKindAtom : if (R16Lex name other) ~> (R16OrderIs order) then
+        (ErCompareKind (ErAtom name) (ErAtom other)) ~> (ErCompareIs (ErCompared order));
+        CompareKindPid : if (R16Lex digits other) ~> (R16OrderIs order), (ErComparePids order digits other) ~> answer then
+        (ErCompareKind (ErPid digits) (ErPid other)) ~> answer;
+        ComparePidsEq : (ErComparePids (R16Eq) digits other) ~> (ErCompareIs (ErCompared (R16Eq)));
+        ComparePidsLt : (ErComparePids (R16Lt) digits other) ~> (ErCompareIs (ErCompareProfileRequired (ErPid digits) (ErPid other)));
+        ComparePidsGt : (ErComparePids (R16Gt) digits other) ~> (ErCompareIs (ErCompareProfileRequired (ErPid digits) (ErPid other)));
+        CompareKindClosure : if (ErIdentical (ErClosure arity function captured) (ErClosure otherArity other environment)) ~> (ErDecisionIs same),
+          (ErCompareIdentical same (ErClosure arity function captured) (ErClosure otherArity other environment)) ~> answer then
+        (ErCompareKind (ErClosure arity function captured) (ErClosure otherArity other environment)) ~> answer;
+        CompareIdenticalYes : (ErCompareIdentical (ErYes) left right) ~> (ErCompareIs (ErCompared (R16Eq)));
+        CompareIdenticalNo : (ErCompareIdentical (ErNo) left right) ~> (ErCompareIs (ErCompareProfileRequired left right));
+        CompareKindTuple : if (ErValuesLength fields) ~> (R16CountIs a), (ErValuesLength others) ~> (R16CountIs b),
+          (R16CountCompare a b) ~> (R16OrderIs order), (ErCompareTuples order fields others) ~> answer then
+        (ErCompareKind (ErTuple fields) (ErTuple others)) ~> answer;
+        CompareTuplesEq : if (ErCompareFields fields others) ~> answer then (ErCompareTuples (R16Eq) fields others) ~> answer;
+        CompareTuplesLt : (ErCompareTuples (R16Lt) fields others) ~> (ErCompareIs (ErCompared (R16Lt)));
+        CompareTuplesGt : (ErCompareTuples (R16Gt) fields others) ~> (ErCompareIs (ErCompared (R16Gt)));
+        CompareKindNil : (ErCompareKind (ErNil) (ErNil)) ~> (ErCompareIs (ErCompared (R16Eq)));
+        CompareKindCons : if (ErCompareData head first) ~> (ErCompareIs result), (ErCompareConsThen result tail rest) ~> answer then
+        (ErCompareKind (ErCons head tail) (ErCons first rest)) ~> answer;
+        CompareConsThenEq : if (ErCompareData tail rest) ~> answer then (ErCompareConsThen (ErCompared (R16Eq)) tail rest) ~> answer;
+        CompareConsThenLt : (ErCompareConsThen (ErCompared (R16Lt)) tail rest) ~> (ErCompareIs (ErCompared (R16Lt)));
+        CompareConsThenGt : (ErCompareConsThen (ErCompared (R16Gt)) tail rest) ~> (ErCompareIs (ErCompared (R16Gt)));
+        CompareConsThenProfile : (ErCompareConsThen (ErCompareProfileRequired left right) tail rest)
+        ~> (ErCompareIs (ErCompareProfileRequired left right));
+        CompareFieldsEmpty : (ErCompareFields (ErValuesNil) (ErValuesNil)) ~> (ErCompareIs (ErCompared (R16Eq)));
+        CompareFieldsShorter : (ErCompareFields (ErValuesNil) (ErValuesCons first rest)) ~> (ErCompareIs (ErCompared (R16Lt)));
+        CompareFieldsLonger : (ErCompareFields (ErValuesCons head tail) (ErValuesNil)) ~> (ErCompareIs (ErCompared (R16Gt)));
+        CompareFieldsMore : if (ErCompareData head first) ~> (ErCompareIs result), (ErCompareFieldsThen result tail rest) ~> answer then
+        (ErCompareFields (ErValuesCons head tail) (ErValuesCons first rest)) ~> answer;
+        CompareFieldsThenEq : if (ErCompareFields tail rest) ~> answer then (ErCompareFieldsThen (ErCompared (R16Eq)) tail rest) ~> answer;
+        CompareFieldsThenLt : (ErCompareFieldsThen (ErCompared (R16Lt)) tail rest) ~> (ErCompareIs (ErCompared (R16Lt)));
+        CompareFieldsThenGt : (ErCompareFieldsThen (ErCompared (R16Gt)) tail rest) ~> (ErCompareIs (ErCompared (R16Gt)));
+        CompareFieldsThenProfile : (ErCompareFieldsThen (ErCompareProfileRequired left right) tail rest)
+        ~> (ErCompareIs (ErCompareProfileRequired left right));
+        SameData : if (ErRank left) ~> (R16CountIs a), (ErRank right) ~> (R16CountIs b), (R16CountCompare a b) ~> (R16OrderIs order),
+          (ErSameRanked order left right) ~> answer then
+        (ErSameData left right) ~> answer;
+        SameRankedLt : (ErSameRanked (R16Lt) left right) ~> (ErSameIs (ErSameAs (ErNo)));
+        SameRankedGt : (ErSameRanked (R16Gt) left right) ~> (ErSameIs (ErSameAs (ErNo)));
+        SameRankedEq : if (ErSameKind left right) ~> answer then (ErSameRanked (R16Eq) left right) ~> answer;
+        SameKindInteger : if (ErIntegerCompare sign digits otherSign other) ~> (R16OrderIs order), (ErIsEq order) ~> (ErDecisionIs same) then
+        (ErSameKind (ErInteger sign digits) (ErInteger otherSign other)) ~> (ErSameIs (ErSameAs same));
+        SameKindAtom : if (R16Lex digits other) ~> (R16OrderIs order), (ErIsEq order) ~> (ErDecisionIs same) then
+        (ErSameKind (ErAtom digits) (ErAtom other)) ~> (ErSameIs (ErSameAs same));
+        SameKindPid : if (R16Lex digits other) ~> (R16OrderIs order), (ErIsEq order) ~> (ErDecisionIs same) then
+        (ErSameKind (ErPid digits) (ErPid other)) ~> (ErSameIs (ErSameAs same));
+        SameKindClosure : if (ErIdentical (ErClosure arity function captured) (ErClosure otherArity other environment)) ~> (ErDecisionIs same),
+          (ErSameIdentical same (ErClosure arity function captured) (ErClosure otherArity other environment)) ~> answer then
+        (ErSameKind (ErClosure arity function captured) (ErClosure otherArity other environment)) ~> answer;
+        SameIdenticalYes : (ErSameIdentical (ErYes) left right) ~> (ErSameIs (ErSameAs (ErYes)));
+        SameIdenticalNo : (ErSameIdentical (ErNo) left right) ~> (ErSameIs (ErSameProfileRequired left right));
+        SameKindTuple : if (ErSameFields fields others) ~> answer then (ErSameKind (ErTuple fields) (ErTuple others)) ~> answer;
+        SameKindNil : (ErSameKind (ErNil) (ErNil)) ~> (ErSameIs (ErSameAs (ErYes)));
+        SameKindCons : if (ErSameData head first) ~> (ErSameIs result), (ErSameData tail rest) ~> (ErSameIs other),
+          (ErSameBoth result other) ~> answer then
+        (ErSameKind (ErCons head tail) (ErCons first rest)) ~> answer;
+        SameBothNoFirst : (ErSameBoth (ErSameAs (ErNo)) second) ~> (ErSameIs (ErSameAs (ErNo)));
+        SameBothNoSecond : (ErSameBoth first (ErSameAs (ErNo))) ~> (ErSameIs (ErSameAs (ErNo)));
+        SameBothYes : (ErSameBoth (ErSameAs (ErYes)) (ErSameAs (ErYes))) ~> (ErSameIs (ErSameAs (ErYes)));
+        SameBothProfileFirst : (ErSameBoth (ErSameProfileRequired left right) (ErSameAs (ErYes))) ~> (ErSameIs (ErSameProfileRequired left right));
+        SameBothProfileSecond : (ErSameBoth (ErSameAs (ErYes)) (ErSameProfileRequired left right)) ~> (ErSameIs (ErSameProfileRequired left right));
+        SameBothProfileBoth : (ErSameBoth (ErSameProfileRequired left right) (ErSameProfileRequired other another))
+        ~> (ErSameIs (ErSameProfileRequired left right));
+        SameFieldsEmpty : (ErSameFields (ErValuesNil) (ErValuesNil)) ~> (ErSameIs (ErSameAs (ErYes)));
+        SameFieldsShorter : (ErSameFields (ErValuesNil) (ErValuesCons first rest)) ~> (ErSameIs (ErSameAs (ErNo)));
+        SameFieldsLonger : (ErSameFields (ErValuesCons head tail) (ErValuesNil)) ~> (ErSameIs (ErSameAs (ErNo)));
+        SameFieldsMore : if (ErSameData head first) ~> (ErSameIs result), (ErSameFields tail rest) ~> (ErSameIs other),
+          (ErSameBoth result other) ~> answer then
+        (ErSameFields (ErValuesCons head tail) (ErValuesCons first rest)) ~> answer;
+        Identical : if (ErRank left) ~> (R16CountIs a), (ErRank right) ~> (R16CountIs b), (R16CountCompare a b) ~> (R16OrderIs order),
+          (ErIdenticalRanked order left right) ~> answer then
+        (ErIdentical left right) ~> answer;
+        IdenticalRankedLt : (ErIdenticalRanked (R16Lt) left right) ~> (ErDecisionIs (ErNo));
+        IdenticalRankedGt : (ErIdenticalRanked (R16Gt) left right) ~> (ErDecisionIs (ErNo));
+        IdenticalRankedEq : if (ErIdenticalKind left right) ~> answer then (ErIdenticalRanked (R16Eq) left right) ~> answer;
+        IdenticalKindInteger : if (ErIntegerCompare sign digits otherSign other) ~> (R16OrderIs order), (ErIsEq order) ~> answer then
+        (ErIdenticalKind (ErInteger sign digits) (ErInteger otherSign other)) ~> answer;
+        IdenticalKindAtom : if (R16Lex digits other) ~> (R16OrderIs order), (ErIsEq order) ~> answer then
+        (ErIdenticalKind (ErAtom digits) (ErAtom other)) ~> answer;
+        IdenticalKindPid : if (R16Lex digits other) ~> (R16OrderIs order), (ErIsEq order) ~> answer then
+        (ErIdenticalKind (ErPid digits) (ErPid other)) ~> answer;
+        IdenticalKindNil : (ErIdenticalKind (ErNil) (ErNil)) ~> (ErDecisionIs (ErYes));
+        IdenticalKindCons : if (ErIdentical head first) ~> (ErDecisionIs same), (ErIdentical tail rest) ~> (ErDecisionIs other),
+          (ErDecisionBoth same other) ~> answer then
+        (ErIdenticalKind (ErCons head tail) (ErCons first rest)) ~> answer;
+        IdenticalKindTuple : if (ErIdenticalFields fields others) ~> answer then (ErIdenticalKind (ErTuple fields) (ErTuple others)) ~> answer;
+        IdenticalKindClosure : if (ErCountOf arity) ~> (R16CountIs a), (ErCountOf otherArity) ~> (R16CountIs b),
+          (R16CountCompare a b) ~> (R16OrderIs order), (ErIsEq order) ~> (ErDecisionIs same),
+          (ErIdenticalFunction function other) ~> (ErDecisionIs alike),
+          (ErIdenticalEnvironment captured environment) ~> (ErDecisionIs kept),
+          (ErDecisionBoth same alike) ~> (ErDecisionIs both), (ErDecisionBoth both kept) ~> answer then
+        (ErIdenticalKind (ErClosure arity function captured) (ErClosure otherArity other environment)) ~> answer;
+        IdenticalFunctionLambda : if (R16Lex digits other) ~> (R16OrderIs order), (ErIsEq order) ~> answer then
+        (ErIdenticalFunction (ErLambdaFunction (ErCodeNumber digits)) (ErLambdaFunction (ErCodeNumber other))) ~> answer;
+        IdenticalFunctionRecursive : if (R16Lex digits other) ~> (R16OrderIs order), (ErIsEq order) ~> (ErDecisionIs same),
+          (ErCountOf slot) ~> (R16CountIs a), (ErCountOf otherSlot) ~> (R16CountIs b),
+          (R16CountCompare a b) ~> (R16OrderIs slotOrder), (ErIsEq slotOrder) ~> (ErDecisionIs alike),
+          (ErDecisionBoth same alike) ~> answer then
+        (ErIdenticalFunction (ErRecursiveFunction (ErCodeNumber digits) slot) (ErRecursiveFunction (ErCodeNumber other) otherSlot)) ~> answer;
+        IdenticalFunctionLambdaRecursive : (ErIdenticalFunction (ErLambdaFunction code) (ErRecursiveFunction group slot)) ~> (ErDecisionIs (ErNo));
+        IdenticalFunctionRecursiveLambda : (ErIdenticalFunction (ErRecursiveFunction group slot) (ErLambdaFunction code)) ~> (ErDecisionIs (ErNo));
+        IdenticalFieldsEmpty : (ErIdenticalFields (ErValuesNil) (ErValuesNil)) ~> (ErDecisionIs (ErYes));
+        IdenticalFieldsShorter : (ErIdenticalFields (ErValuesNil) (ErValuesCons first rest)) ~> (ErDecisionIs (ErNo));
+        IdenticalFieldsLonger : (ErIdenticalFields (ErValuesCons head tail) (ErValuesNil)) ~> (ErDecisionIs (ErNo));
+        IdenticalFieldsMore : if (ErIdentical head first) ~> (ErDecisionIs same), (ErIdenticalFields tail rest) ~> (ErDecisionIs other),
+          (ErDecisionBoth same other) ~> answer then
+        (ErIdenticalFields (ErValuesCons head tail) (ErValuesCons first rest)) ~> answer;
+        IdenticalEnvironmentEmpty : (ErIdenticalEnvironment (ErEnvironmentNil) (ErEnvironmentNil)) ~> (ErDecisionIs (ErYes));
+        IdenticalEnvironmentShorter : (ErIdenticalEnvironment (ErEnvironmentNil) (ErEnvironmentCons first rest)) ~> (ErDecisionIs (ErNo));
+        IdenticalEnvironmentLonger : (ErIdenticalEnvironment (ErEnvironmentCons head tail) (ErEnvironmentNil)) ~> (ErDecisionIs (ErNo));
+        IdenticalEnvironmentMore : if (ErIdentical head first) ~> (ErDecisionIs same),
+          (ErIdenticalEnvironment tail rest) ~> (ErDecisionIs other), (ErDecisionBoth same other) ~> answer then
+        (ErIdenticalEnvironment (ErEnvironmentCons head tail) (ErEnvironmentCons first rest)) ~> answer;
+        DecisionBothYes : (ErDecisionBoth (ErYes) (ErYes)) ~> (ErDecisionIs (ErYes));
+        DecisionBothNoFirst : (ErDecisionBoth (ErNo) second) ~> (ErDecisionIs (ErNo));
+        DecisionBothNoSecond : (ErDecisionBoth first (ErNo)) ~> (ErDecisionIs (ErNo));
+        AsBoolAtom : if (R16Lex name [(R16Nibble7), (R16Nibble4), (R16Nibble7), (R16Nibble2), (R16Nibble7), (R16Nibble5), (R16Nibble6), (R16Nibble5)]) ~> (R16OrderIs order), (ErAsBoolThen order name) ~> answer then
+        (ErAsBool (ErAtom name)) ~> answer;
+        AsBoolThenEq : (ErAsBoolThen (R16Eq) name) ~> (ErBoolViewIs (ErBoolTrue));
+        AsBoolThenLt : if (R16Lex name [(R16Nibble6), (R16Nibble6), (R16Nibble6), (R16Nibble1), (R16Nibble6), (R16Nibble12), (R16Nibble7), (R16Nibble3), (R16Nibble6), (R16Nibble5)]) ~> (R16OrderIs (R16Eq)) then
+        (ErAsBoolThen (R16Lt) name) ~> (ErBoolViewIs (ErBoolFalse));
+        AsBoolThenGt : if (R16Lex name [(R16Nibble6), (R16Nibble6), (R16Nibble6), (R16Nibble1), (R16Nibble6), (R16Nibble12), (R16Nibble7), (R16Nibble3), (R16Nibble6), (R16Nibble5)]) ~> (R16OrderIs (R16Eq)) then
+        (ErAsBoolThen (R16Gt) name) ~> (ErBoolViewIs (ErBoolFalse));
+        ProperList : if (ErRank value) ~> (R16CountIs rank), (R16CountCompare rank (R16Succ (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero))))))) ~> (R16OrderIs order),
+          (ErProperListRanked order value) ~> answer then
+        (ErProperList value) ~> answer;
+        ProperListRankedLt : (ErProperListRanked (R16Lt) value) ~> (ErDecisionIs (ErNo));
+        ProperListRankedEq : (ErProperListRanked (R16Eq) value) ~> (ErDecisionIs (ErYes));
+        ProperListRankedGt : if (ErProperList tail) ~> answer then (ErProperListRanked (R16Gt) (ErCons head tail)) ~> answer;
+        ClosureArity : if (ErRank value) ~> (R16CountIs rank), (R16CountCompare rank (R16Succ (R16Succ (R16Zero)))) ~> (R16OrderIs order),
+          (ErClosureArityRanked order value digits) ~> answer then
+        (ErClosureArity value digits) ~> answer;
+        ClosureArityRankedLt : (ErClosureArityRanked (R16Lt) value digits) ~> (ErDecisionIs (ErNo));
+        ClosureArityRankedGt : (ErClosureArityRanked (R16Gt) value digits) ~> (ErDecisionIs (ErNo));
+        ClosureArityRankedEq : if (ErCountOf arity) ~> (R16CountIs count), (R16OfCount count) ~> (R16WordIs expected),
+          (R16Lex expected digits) ~> (R16OrderIs order), (ErIsEq order) ~> answer then
+        (ErClosureArityRanked (R16Eq) (ErClosure arity function captured) digits) ~> answer;
+        PrimitiveAdd : if (ErIntegerAdd sign digits otherSign other) ~> (ErValueIs value) then
+        (ErApplyPrimitive (ErAdd) (ErValuesCons (ErInteger sign digits) (ErValuesCons (ErInteger otherSign other) (ErValuesNil)))) ~> (ErPrimitiveIs (ErPrimitiveValue value));
+        PrimitiveSubtract : if (ErIntegerSubtract sign digits otherSign other) ~> (ErValueIs value) then
+        (ErApplyPrimitive (ErSubtract) (ErValuesCons (ErInteger sign digits) (ErValuesCons (ErInteger otherSign other) (ErValuesNil)))) ~> (ErPrimitiveIs (ErPrimitiveValue value));
+        PrimitiveMultiply : if (ErIntegerMultiply sign digits otherSign other) ~> (ErValueIs value) then
+        (ErApplyPrimitive (ErMultiply) (ErValuesCons (ErInteger sign digits) (ErValuesCons (ErInteger otherSign other) (ErValuesNil)))) ~> (ErPrimitiveIs (ErPrimitiveValue value));
+        PrimitiveDivide : if (ErIntegerDivide sign digits otherSign [divisor, ...rest]) ~> (ErValueIs value) then
+        (ErApplyPrimitive (ErDivide) (ErValuesCons (ErInteger sign digits) (ErValuesCons (ErInteger otherSign [divisor, ...rest]) (ErValuesNil)))) ~> (ErPrimitiveIs (ErPrimitiveValue value));
+        PrimitiveRemainder : if (ErIntegerRemainder sign digits otherSign [divisor, ...rest]) ~> (ErValueIs value) then
+        (ErApplyPrimitive (ErRemainder) (ErValuesCons (ErInteger sign digits) (ErValuesCons (ErInteger otherSign [divisor, ...rest]) (ErValuesNil)))) ~> (ErPrimitiveIs (ErPrimitiveValue value));
+        PrimitiveNegate : if (ErIntegerNegate sign digits) ~> (ErValueIs value) then
+        (ErApplyPrimitive (ErNegate) (ErValuesCons (ErInteger sign digits) (ErValuesNil))) ~> (ErPrimitiveIs (ErPrimitiveValue value));
+        PrimitiveEqual : if (ErSameData left right) ~> (ErSameIs result), (ErEquality (ErYes) result) ~> answer then
+        (ErApplyPrimitive (ErEqual) (ErValuesCons left (ErValuesCons right (ErValuesNil)))) ~> answer;
+        PrimitiveDifferent : if (ErSameData left right) ~> (ErSameIs result), (ErEquality (ErNo) result) ~> answer then
+        (ErApplyPrimitive (ErDifferent) (ErValuesCons left (ErValuesCons right (ErValuesNil)))) ~> answer;
+        EqualityYesYes : (ErEquality (ErYes) (ErSameAs (ErYes))) ~> (ErPrimitiveIs (ErPrimitiveValue (ErAtom [(R16Nibble7), (R16Nibble4), (R16Nibble7), (R16Nibble2), (R16Nibble7), (R16Nibble5), (R16Nibble6), (R16Nibble5)])));
+        EqualityYesNo : (ErEquality (ErYes) (ErSameAs (ErNo))) ~> (ErPrimitiveIs (ErPrimitiveValue (ErAtom [(R16Nibble6), (R16Nibble6), (R16Nibble6), (R16Nibble1), (R16Nibble6), (R16Nibble12), (R16Nibble7), (R16Nibble3), (R16Nibble6), (R16Nibble5)])));
+        EqualityNoYes : (ErEquality (ErNo) (ErSameAs (ErYes))) ~> (ErPrimitiveIs (ErPrimitiveValue (ErAtom [(R16Nibble6), (R16Nibble6), (R16Nibble6), (R16Nibble1), (R16Nibble6), (R16Nibble12), (R16Nibble7), (R16Nibble3), (R16Nibble6), (R16Nibble5)])));
+        EqualityNoNo : (ErEquality (ErNo) (ErSameAs (ErNo))) ~> (ErPrimitiveIs (ErPrimitiveValue (ErAtom [(R16Nibble7), (R16Nibble4), (R16Nibble7), (R16Nibble2), (R16Nibble7), (R16Nibble5), (R16Nibble6), (R16Nibble5)])));
+        EqualityProfile : (ErEquality polarity (ErSameProfileRequired left right)) ~> (ErPrimitiveIs (ErPrimitiveProfileRequired left right));
+        PrimitiveLess : if (ErCompareData left right) ~> (ErCompareIs result), (ErOrdering (ErLess) result) ~> answer then
+        (ErApplyPrimitive (ErLess) (ErValuesCons left (ErValuesCons right (ErValuesNil)))) ~> answer;
+        PrimitiveLessEqual : if (ErCompareData left right) ~> (ErCompareIs result), (ErOrdering (ErLessEqual) result) ~> answer then
+        (ErApplyPrimitive (ErLessEqual) (ErValuesCons left (ErValuesCons right (ErValuesNil)))) ~> answer;
+        PrimitiveGreater : if (ErCompareData left right) ~> (ErCompareIs result), (ErOrdering (ErGreater) result) ~> answer then
+        (ErApplyPrimitive (ErGreater) (ErValuesCons left (ErValuesCons right (ErValuesNil)))) ~> answer;
+        PrimitiveGreaterEqual : if (ErCompareData left right) ~> (ErCompareIs result), (ErOrdering (ErGreaterEqual) result) ~> answer then
+        (ErApplyPrimitive (ErGreaterEqual) (ErValuesCons left (ErValuesCons right (ErValuesNil)))) ~> answer;
+        OrderingLessLt : (ErOrdering (ErLess) (ErCompared (R16Lt))) ~> (ErPrimitiveIs (ErPrimitiveValue (ErAtom [(R16Nibble7), (R16Nibble4), (R16Nibble7), (R16Nibble2), (R16Nibble7), (R16Nibble5), (R16Nibble6), (R16Nibble5)])));
+        OrderingLessEq : (ErOrdering (ErLess) (ErCompared (R16Eq))) ~> (ErPrimitiveIs (ErPrimitiveValue (ErAtom [(R16Nibble6), (R16Nibble6), (R16Nibble6), (R16Nibble1), (R16Nibble6), (R16Nibble12), (R16Nibble7), (R16Nibble3), (R16Nibble6), (R16Nibble5)])));
+        OrderingLessGt : (ErOrdering (ErLess) (ErCompared (R16Gt))) ~> (ErPrimitiveIs (ErPrimitiveValue (ErAtom [(R16Nibble6), (R16Nibble6), (R16Nibble6), (R16Nibble1), (R16Nibble6), (R16Nibble12), (R16Nibble7), (R16Nibble3), (R16Nibble6), (R16Nibble5)])));
+        OrderingLessEqualLt : (ErOrdering (ErLessEqual) (ErCompared (R16Lt))) ~> (ErPrimitiveIs (ErPrimitiveValue (ErAtom [(R16Nibble7), (R16Nibble4), (R16Nibble7), (R16Nibble2), (R16Nibble7), (R16Nibble5), (R16Nibble6), (R16Nibble5)])));
+        OrderingLessEqualEq : (ErOrdering (ErLessEqual) (ErCompared (R16Eq))) ~> (ErPrimitiveIs (ErPrimitiveValue (ErAtom [(R16Nibble7), (R16Nibble4), (R16Nibble7), (R16Nibble2), (R16Nibble7), (R16Nibble5), (R16Nibble6), (R16Nibble5)])));
+        OrderingLessEqualGt : (ErOrdering (ErLessEqual) (ErCompared (R16Gt))) ~> (ErPrimitiveIs (ErPrimitiveValue (ErAtom [(R16Nibble6), (R16Nibble6), (R16Nibble6), (R16Nibble1), (R16Nibble6), (R16Nibble12), (R16Nibble7), (R16Nibble3), (R16Nibble6), (R16Nibble5)])));
+        OrderingGreaterLt : (ErOrdering (ErGreater) (ErCompared (R16Lt))) ~> (ErPrimitiveIs (ErPrimitiveValue (ErAtom [(R16Nibble6), (R16Nibble6), (R16Nibble6), (R16Nibble1), (R16Nibble6), (R16Nibble12), (R16Nibble7), (R16Nibble3), (R16Nibble6), (R16Nibble5)])));
+        OrderingGreaterEq : (ErOrdering (ErGreater) (ErCompared (R16Eq))) ~> (ErPrimitiveIs (ErPrimitiveValue (ErAtom [(R16Nibble6), (R16Nibble6), (R16Nibble6), (R16Nibble1), (R16Nibble6), (R16Nibble12), (R16Nibble7), (R16Nibble3), (R16Nibble6), (R16Nibble5)])));
+        OrderingGreaterGt : (ErOrdering (ErGreater) (ErCompared (R16Gt))) ~> (ErPrimitiveIs (ErPrimitiveValue (ErAtom [(R16Nibble7), (R16Nibble4), (R16Nibble7), (R16Nibble2), (R16Nibble7), (R16Nibble5), (R16Nibble6), (R16Nibble5)])));
+        OrderingGreaterEqualLt : (ErOrdering (ErGreaterEqual) (ErCompared (R16Lt))) ~> (ErPrimitiveIs (ErPrimitiveValue (ErAtom [(R16Nibble6), (R16Nibble6), (R16Nibble6), (R16Nibble1), (R16Nibble6), (R16Nibble12), (R16Nibble7), (R16Nibble3), (R16Nibble6), (R16Nibble5)])));
+        OrderingGreaterEqualEq : (ErOrdering (ErGreaterEqual) (ErCompared (R16Eq))) ~> (ErPrimitiveIs (ErPrimitiveValue (ErAtom [(R16Nibble7), (R16Nibble4), (R16Nibble7), (R16Nibble2), (R16Nibble7), (R16Nibble5), (R16Nibble6), (R16Nibble5)])));
+        OrderingGreaterEqualGt : (ErOrdering (ErGreaterEqual) (ErCompared (R16Gt))) ~> (ErPrimitiveIs (ErPrimitiveValue (ErAtom [(R16Nibble7), (R16Nibble4), (R16Nibble7), (R16Nibble2), (R16Nibble7), (R16Nibble5), (R16Nibble6), (R16Nibble5)])));
+        OrderingProfile : (ErOrdering operator (ErCompareProfileRequired left right)) ~> (ErPrimitiveIs (ErPrimitiveProfileRequired left right));
+        PrimitiveIsInteger : if (ErRank value) ~> (R16CountIs rank), (R16CountCompare rank (R16Zero)) ~> (R16OrderIs order),
+          (ErIsEq order) ~> (ErDecisionIs same), (ErBooleanOf same) ~> (ErValueIs answer) then
+        (ErApplyPrimitive (ErIsInteger) (ErValuesCons value (ErValuesNil))) ~> (ErPrimitiveIs (ErPrimitiveValue answer));
+        PrimitiveIsAtom : if (ErRank value) ~> (R16CountIs rank), (R16CountCompare rank (R16Succ (R16Zero))) ~> (R16OrderIs order),
+          (ErIsEq order) ~> (ErDecisionIs same), (ErBooleanOf same) ~> (ErValueIs answer) then
+        (ErApplyPrimitive (ErIsAtom) (ErValuesCons value (ErValuesNil))) ~> (ErPrimitiveIs (ErPrimitiveValue answer));
+        PrimitiveIsFunction : if (ErRank value) ~> (R16CountIs rank), (R16CountCompare rank (R16Succ (R16Succ (R16Zero)))) ~> (R16OrderIs order),
+          (ErIsEq order) ~> (ErDecisionIs same), (ErBooleanOf same) ~> (ErValueIs answer) then
+        (ErApplyPrimitive (ErIsFunction) (ErValuesCons value (ErValuesNil))) ~> (ErPrimitiveIs (ErPrimitiveValue answer));
+        PrimitiveIsPid : if (ErRank value) ~> (R16CountIs rank), (R16CountCompare rank (R16Succ (R16Succ (R16Succ (R16Zero))))) ~> (R16OrderIs order),
+          (ErIsEq order) ~> (ErDecisionIs same), (ErBooleanOf same) ~> (ErValueIs answer) then
+        (ErApplyPrimitive (ErIsPid) (ErValuesCons value (ErValuesNil))) ~> (ErPrimitiveIs (ErPrimitiveValue answer));
+        PrimitiveIsTuple : if (ErRank value) ~> (R16CountIs rank), (R16CountCompare rank (R16Succ (R16Succ (R16Succ (R16Succ (R16Zero)))))) ~> (R16OrderIs order),
+          (ErIsEq order) ~> (ErDecisionIs same), (ErBooleanOf same) ~> (ErValueIs answer) then
+        (ErApplyPrimitive (ErIsTuple) (ErValuesCons value (ErValuesNil))) ~> (ErPrimitiveIs (ErPrimitiveValue answer));
+        PrimitiveIsList : if (ErProperList value) ~> (ErDecisionIs proper), (ErBooleanOf proper) ~> (ErValueIs answer) then
+        (ErApplyPrimitive (ErIsList) (ErValuesCons value (ErValuesNil))) ~> (ErPrimitiveIs (ErPrimitiveValue answer));
+        PrimitiveIsFunctionArity : if (ErClosureArity value digits) ~> (ErDecisionIs same), (ErBooleanOf same) ~> (ErValueIs answer) then
+        (ErApplyPrimitive (ErIsFunctionArity) (ErValuesCons value (ErValuesCons (ErInteger (ErNonnegative) digits) (ErValuesNil)))) ~> (ErPrimitiveIs (ErPrimitiveValue answer));
+        PrimitiveAnd : if (ErAsBool left) ~> (ErBoolViewIs first), (ErAsBool right) ~> (ErBoolViewIs second),
+          (ErBoolOperation (ErAnd) first second) ~> answer then
+        (ErApplyPrimitive (ErAnd) (ErValuesCons left (ErValuesCons right (ErValuesNil)))) ~> answer;
+        PrimitiveOr : if (ErAsBool left) ~> (ErBoolViewIs first), (ErAsBool right) ~> (ErBoolViewIs second),
+          (ErBoolOperation (ErOr) first second) ~> answer then
+        (ErApplyPrimitive (ErOr) (ErValuesCons left (ErValuesCons right (ErValuesNil)))) ~> answer;
+        PrimitiveXor : if (ErAsBool left) ~> (ErBoolViewIs first), (ErAsBool right) ~> (ErBoolViewIs second),
+          (ErBoolOperation (ErXor) first second) ~> answer then
+        (ErApplyPrimitive (ErXor) (ErValuesCons left (ErValuesCons right (ErValuesNil)))) ~> answer;
+        BoolOperationAndTrueTrue : (ErBoolOperation (ErAnd) (ErBoolTrue) (ErBoolTrue)) ~> (ErPrimitiveIs (ErPrimitiveValue (ErAtom [(R16Nibble7), (R16Nibble4), (R16Nibble7), (R16Nibble2), (R16Nibble7), (R16Nibble5), (R16Nibble6), (R16Nibble5)])));
+        BoolOperationAndTrueFalse : (ErBoolOperation (ErAnd) (ErBoolTrue) (ErBoolFalse)) ~> (ErPrimitiveIs (ErPrimitiveValue (ErAtom [(R16Nibble6), (R16Nibble6), (R16Nibble6), (R16Nibble1), (R16Nibble6), (R16Nibble12), (R16Nibble7), (R16Nibble3), (R16Nibble6), (R16Nibble5)])));
+        BoolOperationAndFalseTrue : (ErBoolOperation (ErAnd) (ErBoolFalse) (ErBoolTrue)) ~> (ErPrimitiveIs (ErPrimitiveValue (ErAtom [(R16Nibble6), (R16Nibble6), (R16Nibble6), (R16Nibble1), (R16Nibble6), (R16Nibble12), (R16Nibble7), (R16Nibble3), (R16Nibble6), (R16Nibble5)])));
+        BoolOperationAndFalseFalse : (ErBoolOperation (ErAnd) (ErBoolFalse) (ErBoolFalse)) ~> (ErPrimitiveIs (ErPrimitiveValue (ErAtom [(R16Nibble6), (R16Nibble6), (R16Nibble6), (R16Nibble1), (R16Nibble6), (R16Nibble12), (R16Nibble7), (R16Nibble3), (R16Nibble6), (R16Nibble5)])));
+        BoolOperationOrTrueTrue : (ErBoolOperation (ErOr) (ErBoolTrue) (ErBoolTrue)) ~> (ErPrimitiveIs (ErPrimitiveValue (ErAtom [(R16Nibble7), (R16Nibble4), (R16Nibble7), (R16Nibble2), (R16Nibble7), (R16Nibble5), (R16Nibble6), (R16Nibble5)])));
+        BoolOperationOrTrueFalse : (ErBoolOperation (ErOr) (ErBoolTrue) (ErBoolFalse)) ~> (ErPrimitiveIs (ErPrimitiveValue (ErAtom [(R16Nibble7), (R16Nibble4), (R16Nibble7), (R16Nibble2), (R16Nibble7), (R16Nibble5), (R16Nibble6), (R16Nibble5)])));
+        BoolOperationOrFalseTrue : (ErBoolOperation (ErOr) (ErBoolFalse) (ErBoolTrue)) ~> (ErPrimitiveIs (ErPrimitiveValue (ErAtom [(R16Nibble7), (R16Nibble4), (R16Nibble7), (R16Nibble2), (R16Nibble7), (R16Nibble5), (R16Nibble6), (R16Nibble5)])));
+        BoolOperationOrFalseFalse : (ErBoolOperation (ErOr) (ErBoolFalse) (ErBoolFalse)) ~> (ErPrimitiveIs (ErPrimitiveValue (ErAtom [(R16Nibble6), (R16Nibble6), (R16Nibble6), (R16Nibble1), (R16Nibble6), (R16Nibble12), (R16Nibble7), (R16Nibble3), (R16Nibble6), (R16Nibble5)])));
+        BoolOperationXorTrueTrue : (ErBoolOperation (ErXor) (ErBoolTrue) (ErBoolTrue)) ~> (ErPrimitiveIs (ErPrimitiveValue (ErAtom [(R16Nibble6), (R16Nibble6), (R16Nibble6), (R16Nibble1), (R16Nibble6), (R16Nibble12), (R16Nibble7), (R16Nibble3), (R16Nibble6), (R16Nibble5)])));
+        BoolOperationXorTrueFalse : (ErBoolOperation (ErXor) (ErBoolTrue) (ErBoolFalse)) ~> (ErPrimitiveIs (ErPrimitiveValue (ErAtom [(R16Nibble7), (R16Nibble4), (R16Nibble7), (R16Nibble2), (R16Nibble7), (R16Nibble5), (R16Nibble6), (R16Nibble5)])));
+        BoolOperationXorFalseTrue : (ErBoolOperation (ErXor) (ErBoolFalse) (ErBoolTrue)) ~> (ErPrimitiveIs (ErPrimitiveValue (ErAtom [(R16Nibble7), (R16Nibble4), (R16Nibble7), (R16Nibble2), (R16Nibble7), (R16Nibble5), (R16Nibble6), (R16Nibble5)])));
+        BoolOperationXorFalseFalse : (ErBoolOperation (ErXor) (ErBoolFalse) (ErBoolFalse)) ~> (ErPrimitiveIs (ErPrimitiveValue (ErAtom [(R16Nibble6), (R16Nibble6), (R16Nibble6), (R16Nibble1), (R16Nibble6), (R16Nibble12), (R16Nibble7), (R16Nibble3), (R16Nibble6), (R16Nibble5)])));
+        PrimitiveNot : if (ErAsBool value) ~> (ErBoolViewIs view), (ErBoolNot view) ~> answer then
+        (ErApplyPrimitive (ErNot) (ErValuesCons value (ErValuesNil))) ~> answer;
+        BoolNotTrue : (ErBoolNot (ErBoolTrue)) ~> (ErPrimitiveIs (ErPrimitiveValue (ErAtom [(R16Nibble6), (R16Nibble6), (R16Nibble6), (R16Nibble1), (R16Nibble6), (R16Nibble12), (R16Nibble7), (R16Nibble3), (R16Nibble6), (R16Nibble5)])));
+        BoolNotFalse : (ErBoolNot (ErBoolFalse)) ~> (ErPrimitiveIs (ErPrimitiveValue (ErAtom [(R16Nibble7), (R16Nibble4), (R16Nibble7), (R16Nibble2), (R16Nibble7), (R16Nibble5), (R16Nibble6), (R16Nibble5)])));
+      }
+  }
+  theory Primitives(er.Data())
+}

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.Derivation.Solutions
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Solutions
 
 /-!
 # The meaning of matching, over a substitution action
@@ -15,6 +17,8 @@ solution and whose occurrences are allowed is accepted (`attemptAll_take_complet
 `attemptAll_read_complete`), and the determinate goals pass exactly when the tells agree, the
 checks pass and every collected or produced term instantiates (`applyAll_determinates_iff`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

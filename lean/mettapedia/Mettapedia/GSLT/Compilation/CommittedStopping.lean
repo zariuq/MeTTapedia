@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.CompiledMoveObservations
-import Mettapedia.GSLT.Compilation.DemandCommitTraces
+module
+
+public import Mettapedia.GSLT.Compilation.CompiledMoveObservations
+public import Mettapedia.GSLT.Compilation.DemandCommitTraces
 
 /-! # Stopping observers for the commits of the uniform GSLT compiler
 
@@ -9,6 +11,9 @@ then has the same existential meaning as stopping the sorted object's
 monitor at an accepting prefix. Observing whole search tables is a
 different readout.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Compilation.CommittedStopping
 

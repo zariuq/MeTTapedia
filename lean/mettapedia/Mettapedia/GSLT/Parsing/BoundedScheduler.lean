@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.PackedForest
+module
+
+public import Mettapedia.GSLT.Parsing.PackedForest
 
 /-!
 # Executable bounded scheduler for guarded scannerless grammars
@@ -14,6 +16,9 @@ Finite terminal sets are interpreted directly.  Their separate compaction
 theorem explains how source exact-terminal alternatives may be merged before
 this scheduler consumes the guarded compiled grammar.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.BoundedScheduler
 

@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostBalancingFiberImbalance
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostBalancingFiberImbalance
 
 /-!
 # Residual side-information resolution cost: classifier-free collapse
 
 Existential visible-success claims collapse to positive residual mass plus a concrete imbalanced visible-pair fiber.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

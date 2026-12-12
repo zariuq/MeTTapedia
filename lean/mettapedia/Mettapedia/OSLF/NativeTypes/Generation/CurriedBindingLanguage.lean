@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.BindingSemanticAdmission
-import Mettapedia.OSLF.NativeTypes.Generation.BindingFreeContextSemantics
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingSemanticAdmission
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingFreeContextSemantics
 
 /-!
 # A computed binding signature for authored curried base binders
@@ -9,6 +11,9 @@ comes from semantic parameter decoding, including nested base-sort arrows.
 The source readout emits the original constructor and canonical nested
 lambda spine, with its authored declaration metadata retained by the origin.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

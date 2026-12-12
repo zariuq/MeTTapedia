@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SetProfile.Basic
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SetProfile.Basic
 
 /-!
 # The fixed names are no instance names
@@ -9,6 +11,9 @@ type back, computably and by constructive proofs. This module records that the
 reader reads none of the profile's fixed names as an instance: the carriers,
 implication, the proof family and every constant of the signature.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

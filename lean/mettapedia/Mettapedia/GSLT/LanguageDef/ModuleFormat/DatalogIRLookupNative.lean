@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRLookup
-import Mettapedia.Languages.Datalog.IRCodec
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ClassCompilerChecks
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmissionSupport
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRLookup
+public import Mettapedia.Languages.Datalog.IRCodec
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ClassCompilerChecks
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmissionSupport
 
 /-! The independent IR lookup uses the established class emitter. An explicit
 finite carrier environment supplies atomic payload references; expanding those
 references recovers the compact semantic IR, with no source-syntax data. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

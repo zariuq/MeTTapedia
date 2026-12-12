@@ -1,7 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ChainRegionSourceClosure
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ChainDeclarationAdmissionControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ChainRegionSourceClosure
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ChainDeclarationAdmissionControls
+-- Kernel evaluation in this file needs these upstream bodies (found by the hidden-body walk).
+import all Batteries.Data.List.Basic
+import all Init.Data.Nat.Bitwise.Basic
 
 /-! # Source-region controls with an unrelated open datatype declaration -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

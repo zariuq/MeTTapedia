@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticSignature
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticSignature
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
 
 /-! # Checking two authored module applications for static signature inclusion -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterface
 /-- The expected and supplied theories are applied with their actual arguments.
 Both sides undergo the same representation pass used by module elaboration. -/

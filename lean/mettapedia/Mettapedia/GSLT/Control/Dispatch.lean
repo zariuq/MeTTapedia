@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Control.Shapes
-import Mettapedia.Logic.Supervaluation
+module
+
+public import Mettapedia.GSLT.Control.Shapes
+public import Mettapedia.Logic.Supervaluation
 
 /-!
 # Dispatch groups: first match lowered to positive rules by complement
@@ -23,6 +25,8 @@ are decisions, so there is no negation.
 * Exclusive groups (pairwise apart shapes) need no order (`firstMatch_perm`). They lower without input complements
   (`exclusiveLowered_iff`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

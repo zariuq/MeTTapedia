@@ -1,37 +1,43 @@
-import Mettapedia.Logic.Prolog.ReaderUnitClosure
+module
+
+public import Mettapedia.Logic.Prolog.ReaderUnitClosure
+public meta import Mettapedia.Logic.Prolog.ReaderUnitClosure
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.ReaderUnitClosureRegression
 
 open ReaderOperator ReaderUnit ReaderUnitClosure SourceSignature
 
-private def emptyImports : ReaderDirective.ImportProfile _root_.Unit :=
+def emptyImports : ReaderDirective.ImportProfile _root_.Unit :=
   fun _ => .ok []
 
-private def effect := ReaderDirective.effectWith emptyImports
+def effect := ReaderDirective.effectWith emptyImports
 
-private def atomName? : SourceSignature.Term -> Option String
+def atomName? : SourceSignature.Term -> Option String
   | .const (.atom name) => some name
   | _ => none
 
-private def rootSource : String :=
+def rootSource : String :=
   ":- use_module(dep, [helper/1]).\n\
    :- use_module(system).\n\
    :- set_prolog_flag(unknown, true).\n\
    main(X) :- helper(X)."
 
-private def dependencySource : String :=
+def dependencySource : String :=
   ":- use_module(root).\n\
    :- initialization(prepare).\n\
    helper(a)."
 
-private def resolver : Resolver String _root_.Unit := fun request =>
+def resolver : Resolver String _root_.Unit := fun request =>
   match atomName? request.source with
   | some "dep" => .ok [.source "dep" dependencySource]
   | some "root" => .ok [.source "root" rootSource]
   | some "system" => .ok [.external "system"]
   | _ => .error ()
 
-private def clauseNames (program : SourceSignature.Program) : List String :=
+def clauseNames (program : SourceSignature.Program) : List String :=
   program.map fun value => value.head.symbol.name
 
 /-- Cyclic source requests are visited once, import options reach the resolver,
@@ -56,10 +62,10 @@ def finiteCycleAndObligationsAreRetained : Bool :=
 
 #guard finiteCycleAndObligationsAreRetained
 
-private def collisionRoot : String :=
+def collisionRoot : String :=
   ":- use_module(dep_collision). p(a)."
 
-private def collisionResolver : Resolver String _root_.Unit := fun request =>
+def collisionResolver : Resolver String _root_.Unit := fun request =>
   match atomName? request.source with
   | some "dep_collision" => .ok [.source "dep_collision" "p(b)."]
   | _ => .error ()

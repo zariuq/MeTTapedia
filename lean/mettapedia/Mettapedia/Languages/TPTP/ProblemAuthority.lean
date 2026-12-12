@@ -1,4 +1,6 @@
-import Mettapedia.Languages.TPTP.CheckerAuthority
+module
+
+public import Mettapedia.Languages.TPTP.CheckerAuthority
 
 /-!
 # Whole-problem authority for TPTP derivations
@@ -17,6 +19,8 @@ claims.  The composite checker is exact for its declared certificate scope and
 sound for a named whole-problem objective.  It becomes complete for that
 objective only after a separate reverse theorem is supplied.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.TPTP.ProblemAuthority
 

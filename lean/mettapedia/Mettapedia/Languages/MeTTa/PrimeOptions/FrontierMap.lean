@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.Distinction.OptionGraph
+module
+
+public import Mettapedia.GSLT.Distinction.OptionGraph
+
+@[expose] public section
 
 /-!
 # The frontier map of the Prime option graph
@@ -269,3 +273,5 @@ def targets : List FrontierTarget := [
 ]
 
 end Mettapedia.Languages.MeTTa.PrimeOptions.FrontierMap
+
+end

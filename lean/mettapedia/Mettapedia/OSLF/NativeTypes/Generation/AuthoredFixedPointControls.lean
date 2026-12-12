@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeFixedPoints
-import Mettapedia.OSLF.NativeTypes.Generation.AuthoredControls
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneCertificateControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeFixedPoints
+public meta import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeFixedPoints
+public import Mettapedia.OSLF.NativeTypes.Generation.AuthoredControls
+public meta import Mettapedia.OSLF.NativeTypes.Generation.AuthoredControls
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneCertificateControls
+public meta import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneCertificateControls
 
 /-!
 # Native fixed-point outputs from the original authored installations
@@ -11,6 +16,9 @@ witness and both returned predicate typing certificates are ordinary native
 syntax and finite derivation trees. A damaged witness is rejected; disabled
 functions or universal propositions are reported as vocabulary refusals.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,29 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReportsPeTTaLookup
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaCompiledReports
-import Mettapedia.Machines.TIsa.Derivation.Conditions.Specialize
-import Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterCode
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
-import Mettapedia.Machines.Specialization.InterleavedDriving
+module
 
+public import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReportsPeTTaLookup
+import all Mettapedia.Languages.MeTTa.SpaceTheory.MachineReportsPeTTaLookup
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaCompiledReports
+import all Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaCompiledReports
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.Specialize
+import all Mettapedia.Machines.TIsa.Derivation.Conditions.Specialize
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterCode
+import all Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterCode
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
+import all Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
+public import Mettapedia.Machines.Specialization.InterleavedDriving
+import all Mettapedia.Machines.Specialization.InterleavedDriving
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mathlib.Data.Multiset.Defs
 /-!
 # Specializing PeTTa's real equation-lookup rule
 
@@ -13,6 +32,9 @@ that question against the known definition `(= (f) done)`, using the rules produ
 existing presentation and compiler. Rule selection, publication and later calls still run on the
 conditions machine. `petta-equation-head` is deliberately left as an ordinary question.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

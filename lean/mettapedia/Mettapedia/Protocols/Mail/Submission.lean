@@ -1,4 +1,7 @@
-import Mettapedia.Protocols.ClawMail
+module
+
+public import Mettapedia.Protocols.ClawMail
+import all Init.Data.Repr
 
 /-!
 # Idempotent submission: an uncertain send can be retried
@@ -35,6 +38,9 @@ one the server keeps beyond the request.
 Not modelled: the answer's content beyond its kind, and conflicting resends,
 which `ClawMail.send_conflict` covers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

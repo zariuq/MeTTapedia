@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoScopedDropSuccessors
-import Mettapedia.OSLF.Syntax.RhoScopedReactionReceiptControls
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedDropSuccessors
+public import Mettapedia.OSLF.Syntax.RhoScopedReactionReceiptControls
 
 /-!
 # Original scoped finite-outcome and future-context controls
@@ -9,6 +11,9 @@ at a bound open name. Null has no identity-labelled outcome in either rule
 profile, although a permitted parallel context can enable an actual firing.
 Current absence consequently does not imply absence in every future context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.Parsing.ClassAwareChartDemandCompleteness
-import Mettapedia.GSLT.Parsing.ClassAwareChartPruning
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareChartDemandCompleteness
+public import Mettapedia.GSLT.Parsing.ClassAwareChartPruning
 
 /-! Indexed execution of root-directed chart closure. The finite checks and
 source completeness theorem are unchanged by cursor indexing or hashing. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

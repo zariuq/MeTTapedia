@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileRuntime
-import Mettapedia.OSLF.MeTTaIL.AuthoredEquationOccurrenceSearch
+module
+
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileRuntime
+public import Mettapedia.OSLF.MeTTaIL.AuthoredEquationOccurrenceSearch
 
 /-!
 # Actual occurrence-search batches for the binder family
@@ -8,6 +10,9 @@ These equations calculate the batches consumed by the generic resumable
 search. Both authored rule indices and all successful provider occurrences
 remain present; equation receipts carry their orientation separately.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

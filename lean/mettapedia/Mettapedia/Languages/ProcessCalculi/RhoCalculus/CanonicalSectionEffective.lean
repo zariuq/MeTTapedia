@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ReflectiveEffectiveSection
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefCanonicalSection
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalCode
+module
+
+public import Mettapedia.GSLT.LanguageDef.ReflectiveEffectiveSection
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefCanonicalSection
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalCode
 
 /-!
 # The canonical section of the rho calculus is effective
@@ -12,6 +14,9 @@ form compiled from the reflective presentation, which is primitive recursive
 on codes.  So the section is effective, and the reflective static equivalence
 is decidable along every computable family of closed processes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

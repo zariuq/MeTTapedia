@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Core.CostedOperational
-import Mettapedia.GSLT.Core.SemanticTransport
-import Mettapedia.GraphTheory.Representation.RevisionPortfolio
-import Mettapedia.GraphTheory.Representation.SemanticInvariant
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Core.CostedOperational
+public import Mettapedia.GSLT.Core.SemanticTransport
+public import Mettapedia.GraphTheory.Representation.RevisionPortfolio
+public import Mettapedia.GraphTheory.Representation.SemanticInvariant
 
 /-!
 # Selected cost grading for abstract graph-refinement paths
@@ -28,6 +30,8 @@ wall-clock measurements.  A detailed conversion machine may justify or revise
 one of these schedules; a later physical realization may further relate its
 events to cache, allocator, or machine costs without changing graph meaning.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation.CostedRepresentationGSLT
 

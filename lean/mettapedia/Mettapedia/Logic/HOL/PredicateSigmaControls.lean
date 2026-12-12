@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.PredicateSigmaInterpretation
-import Mettapedia.Logic.HOL.EqualityWitness
+module
+
+public import Mettapedia.Logic.HOL.PredicateSigmaInterpretation
+public import Mettapedia.Logic.HOL.EqualityWitness
 
 /-!
 # A concrete fixed evidence carrier with guarded-pair controls
@@ -10,6 +12,8 @@ the pair image. This selected tagged model tests the stronger guard without
 requiring tags of every representation. Source identity interpretation and
 native implementation refinement are not asserted by these controls.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

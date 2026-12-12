@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingReacts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingReacts
 
 /-!
 # Entering and leaving in located form
@@ -18,6 +20,9 @@ rest of the mover's content as one bag (`regroup`).
 - L. G. Meredith & M. Radestock (2005), *"A Reflective Higher-Order Calculus"*,
   ENTCS 141(5), 49–67 (located multiset/restriction block encodings).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

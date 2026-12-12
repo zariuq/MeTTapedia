@@ -1,4 +1,8 @@
-import Mettapedia.Algorithms.Compression.SkeletonInstantiation
+module
+
+public import Mettapedia.Algorithms.Compression.SkeletonInstantiation
+
+@[expose] public section
 
 set_option autoImplicit false
 

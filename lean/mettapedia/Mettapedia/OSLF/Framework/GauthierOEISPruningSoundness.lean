@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.GauthierOEISNativeTypes
+module
+
+public import Mettapedia.OSLF.Framework.GauthierOEISNativeTypes
 
 /-!
 # Gauthier OEIS Property-Pruning Soundness
@@ -7,6 +9,9 @@ This file states and proves the admissibility theorem for pruning a candidate
 program when its certified sign/parity analysis is incompatible with observed
 target terms.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.GauthierOEISPruningSoundness
 

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Models.RevisionedFamilies.FamilyDescent
-import Mettapedia.Languages.OpenTheory.WorldModelQueryGSLT
-import Mettapedia.OSLF.Framework.WMCalculusQuotientFunctor
+module
+
+public import Mettapedia.TypeTheory.Models.RevisionedFamilies.FamilyDescent
+public import Mettapedia.Languages.OpenTheory.WorldModelQueryGSLT
+public import Mettapedia.OSLF.Framework.WMCalculusQuotientFunctor
 
 /-!
 # WM observational equality as an identity fibre in the staged families CwF
@@ -11,6 +13,9 @@ WM states by all queries makes the resulting identity fibre correspond
 exactly to behavioral agreement. It does not turn equality of raw backend
 states into identity, nor interpret an authored identity syntax.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 set_option autoImplicit false

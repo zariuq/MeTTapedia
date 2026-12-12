@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.RowLocality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.RowLocality
 
 /-!
 # What a firing reads of the rules a state holds
@@ -23,6 +25,9 @@ refuses it (`RuleLocality.rule_used_refused`). For a rule query, the pair
 `Equations.unmatched_admitted` and `Equations.unmatched_refused`: the same firing is admitted before
 an equation is held in the zone it asks about and refused after.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

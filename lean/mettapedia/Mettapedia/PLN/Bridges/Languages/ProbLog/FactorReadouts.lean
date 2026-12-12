@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorGraphPolynomialReadout
-import Mettapedia.PLN.Bridges.Languages.ProbLog.ClauseExtension
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorGraphPolynomialReadout
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.ClauseExtension
 
 /-!
 # ProbLog finite factor observations in polynomial module readouts
@@ -13,6 +15,9 @@ The selected least-model observation can be noncomputable. This is a verified
 finite-table execution boundary, not a new executable saturation algorithm for
 arbitrary source programs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.HOLKernelSyntax
-import Mettapedia.Logic.HOL.Syntax.NamedContexts
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelSyntax
+public import Mettapedia.Logic.HOL.Syntax.NamedContexts
 
 /-!
 # Intrinsic HOL syntax reconstructed from native MM0 application spines
@@ -10,6 +12,8 @@ checks applications and equality annotations, and refuses parameter capture.
 The single distinguished base sort is represented by regular type parameter
 zero. No semantic model or source proof is an input.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MM0.HOLKernelTermReadback

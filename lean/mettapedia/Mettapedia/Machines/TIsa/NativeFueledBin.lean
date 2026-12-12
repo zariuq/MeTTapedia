@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.NativeFuelRefinement
-import Mettapedia.Machines.TIsa.X86FueledBin
+module
+
+public import Mettapedia.Machines.TIsa.NativeFuelRefinement
+public import Mettapedia.Machines.TIsa.X86FueledBin
 
 /-!
 # Accepted native images execute the fueled U64 arithmetic template
@@ -15,6 +17,9 @@ no execution result or compiler correctness. Installing executable memory,
 source admission, the failure handler and complete program/ABI composition
 remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -154,12 +159,12 @@ theorem observed_run_refines (other : _root_.X86Registers.OtherOpcodeHandlers)
 
 namespace Controls
 
-private def view : View := View.ofArray (((X86FuelPrefix.expected (0x1e0#32) ++ expected .add 4 4 5).map
+def view : View := View.ofArray (((X86FuelPrefix.expected (0x1e0#32) ++ expected .add 4 4 5).map
   (BitVec.ofNat 8)).toArray)
 
 theorem actual_add_body_checked : bodyCheckOn view 0 .add 4 4 5 = true := by kernel_reflexivity
 
-private def mutated : View := ⟨view.size, fun index => if index = 44 then some (0x29#8) else view.read index⟩
+def mutated : View := ⟨view.size, fun index => if index = 44 then some (0x29#8) else view.read index⟩
 
 theorem changed_opcode_refused : bodyCheckOn mutated 0 .add 4 4 5 = false := by kernel_reflexivity
 

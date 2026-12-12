@@ -1,5 +1,7 @@
-import Mathlib.Data.ZMod.Basic
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Independence
+module
+
+public import Mathlib.Data.ZMod.Basic
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Independence
 
 /-!
 # Conserved charges of the candidate step
@@ -40,6 +42,8 @@ derives a charge from a symmetry (for that direction see `ChargeNoether`).
 * **Balanced firings** (`potential_last_of_balanced`): when every firing of a run takes what it
   makes, the potential is constant along it. For occurrence weights this is a place invariant.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

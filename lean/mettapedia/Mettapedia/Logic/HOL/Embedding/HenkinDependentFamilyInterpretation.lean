@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.ContextualProfileInclusions
-import Mettapedia.Logic.HOL.Embedding.ContextualHenkinSemantics
-import Mettapedia.Logic.HOL.Semantics.ModelProperties
+module
+
+public import Mettapedia.GSLT.Core.ContextualProfileInclusions
+public import Mettapedia.Logic.HOL.Embedding.ContextualHenkinSemantics
+public import Mettapedia.Logic.HOL.Semantics.ModelProperties
 
 /-!
 # Admissible contextual Henkin semantics and its dependent-family image
@@ -23,6 +25,8 @@ recursive extensional equality of the HOL model coincides with equality of
 admissible values.  None of these results chooses a concrete HOL revision,
 a dependent calculus, or a language integration.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

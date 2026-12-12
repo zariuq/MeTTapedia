@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
-import Mettapedia.GSLT.Logic.HigherOrderHMLControls
-import Mettapedia.GSLT.Logic.HennessyMilnerBehavioralCoverControls
+module
+
+public import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
+public import Mettapedia.GSLT.Logic.HigherOrderHMLControls
+public import Mettapedia.GSLT.Logic.HennessyMilnerBehavioralCoverControls
 
 /-!
 # Higher-order observations through generated native types
@@ -11,6 +13,9 @@ distinct. Unrestricted native predicates can separate higher-order bisimilar
 states, so the adequacy statement is restricted to the HML formula fragment.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.Framework.HigherOrderNativeTypeControls
@@ -19,8 +24,8 @@ open Mettapedia.GSLT
 open HigherOrderBisimulation HigherOrderHML
 open GSLTTypeSynthesis HennessyMilnerNativeTypes
 
-private abbrev processes := PayloadControls.system
-private abbrev packedProcesses := packedGSLT processes.classLabelSystem
+abbrev processes := PayloadControls.system
+abbrev packedProcesses := packedGSLT processes.classLabelSystem
 
 theorem actual_process_native_adequacy (left right : PayloadControls.Process) :
     (∀ formula : HennessyMilner.Formula (classSystem processes).Atom

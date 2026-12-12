@@ -1,6 +1,8 @@
-import Mettapedia.Languages.VibeITP.Spec.ProtocolV2
-import Mettapedia.Languages.VibeITP.Spec.ProtocolChallengePreservation
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousExtension
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolV2
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolChallengePreservation
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousExtension
 
 /-!
 # Logical preservation by the versioned protocol
@@ -11,6 +13,9 @@ derivation. Challenge accounting and tracking reuse the original owners; only
 the theorem-slot frame is new. These are reference-protocol results, not native
 storage refinement or a denotational interpretation of the source calculus.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.VibeITP.Spec.ProtocolV2Invariant

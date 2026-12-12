@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
-import Mettapedia.Computability.PNP.SharedExactZABERMRoute
+module
+
+public import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
+public import Mettapedia.Computability.PNP.SharedExactZABERMRoute
 
 /-!
 # P vs NP crux: injective exact-ZAB shared decision-list branch
@@ -7,6 +9,8 @@ import Mettapedia.Computability.PNP.SharedExactZABERMRoute
 This module records the shared decision-list combiner-width lower bound for the
 shared exact affine-decision-list ERM route on `BitVec n`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 section Route

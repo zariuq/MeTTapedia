@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsSyntax
-import Mettapedia.GSLT.LanguageDef.NativeOpsMemoryGuards
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSyntax
+public import Mettapedia.GSLT.LanguageDef.NativeOpsMemoryGuards
 
 /-!
 # Logical live storage for compact native operations
@@ -16,6 +19,8 @@ writes are defined independently, and correspondence covers nested records,
 array views, references and exact live ownership extents.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.NativeOps
@@ -26,7 +31,9 @@ structure Address where
   storage : Nat
   element : Nat
   fields : List Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.Address
 
 inductive SourceValue where
   | unit
@@ -36,7 +43,7 @@ inductive SourceValue where
   | record (name : String) (fields : List SourceValue)
   | reference (address : Option Address)
   | array (element : NativeType) (address : Option Address) (length : Word)
-  deriving Repr
+derive_partial_repr_matchers _root_.Mettapedia.GSLT.LanguageDef.NativeOps.SourceValue
 
 inductive TargetValue where
   | unit
@@ -46,17 +53,17 @@ inductive TargetValue where
   | record (name : String) (fields : List TargetValue)
   | reference (address : Option Address)
   | array (element : NativeType) (address : Option Address) (length : BitVec 64)
-  deriving Repr
+derive_partial_repr_matchers _root_.Mettapedia.GSLT.LanguageDef.NativeOps.TargetValue
 
 mutual
   def encodeValue : SourceValue → TargetValue
     | .unit => .unit
-    | .word value => .word (encode value)
-    | .byte value => .byte (encode value)
-    | .bool value => .bool value
-    | .record name fields => .record name (encodeValues fields)
-    | .reference address => .reference address
-    | .array element address length => .array element address (encode length)
+    | .word a => .word (encode a)
+    | .byte a => .byte (encode a)
+    | .bool a => .bool a
+    | .record a a_1 => .record a (encodeValues a_1)
+    | .reference a => .reference a
+    | .array a a_1 a_2 => .array a a_1 (encode a_2)
 
   def encodeValues : List SourceValue → List TargetValue
     | [] => []
@@ -66,12 +73,12 @@ end
 mutual
   def decodeValue : TargetValue → SourceValue
     | .unit => .unit
-    | .word value => .word value.toFin
-    | .byte value => .byte value.toFin
-    | .bool value => .bool value
-    | .record name fields => .record name (decodeValues fields)
-    | .reference address => .reference address
-    | .array element address length => .array element address length.toFin
+    | .word a => .word a.toFin
+    | .byte a => .byte a.toFin
+    | .bool a => .bool a
+    | .record a a_1 => .record a (decodeValues a_1)
+    | .reference a => .reference a
+    | .array a a_1 a_2 => .array a a_1 a_2.toFin
 
   def decodeValues : List TargetValue → List SourceValue
     | [] => []

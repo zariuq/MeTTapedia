@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatAnchoredShiftKernelFrontier
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeededModel
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatAnchoredShiftKernelFrontier
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeededModel
 
 /-!
 # Anchored Shift-Kernel Self-Compatibility Coefficient Laws
@@ -7,6 +9,8 @@ import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeededModel
 This layer extracts the coefficient laws forced directly by self-compatibility
 for the three-term anchored spatial shift route.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

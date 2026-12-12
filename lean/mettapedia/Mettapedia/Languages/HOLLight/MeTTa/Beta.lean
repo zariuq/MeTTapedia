@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.MeTTa.BinderOpening
-import Mettapedia.Languages.HOLLight.MeTTa.InferenceExecution
-import Mettapedia.Languages.OpenTheory.SourceBinding
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.BinderOpening
+public import Mettapedia.Languages.HOLLight.MeTTa.InferenceExecution
+public import Mettapedia.Languages.OpenTheory.SourceBinding
 
 /-!
 # Executed source BETA
@@ -10,6 +12,9 @@ variable as its argument. The actual source reader, positional opening and
 theorem construction recover that named body. Arbitrary beta instances are
 not admitted by this primitive; their construction requires substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

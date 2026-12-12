@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.InferenceRuleReplay
-import Mettapedia.Languages.Megalodon.PolymorphicKernel
-import Mettapedia.Languages.Megalodon.SortedABTRefinement
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceRuleReplay
+public import Mettapedia.Languages.Megalodon.PolymorphicKernel
+public import Mettapedia.Languages.Megalodon.SortedABTRefinement
 
 /-!
 # Megalodon checked-environment kernel
@@ -18,6 +20,9 @@ two-axis carrier. This endpoint parity does not itself prove cross-sort
 capture avoidance, mathematical soundness on arbitrary raw syntax, or
 equivalence with every external OCaml traversal case.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1019,16 +1024,16 @@ theorem polymorphic_ruleLookupRefines :
 
 /-! ## Proof-producing type-substitution compiler -/
 
-private def node (id : String) (arguments : List Pattern)
+def node (id : String) (arguments : List Pattern)
     (children : List RawProof := []) : RawProof :=
   .node { ruleId := ruleId id, arguments } children
 
-private abbrev ENat := TermQuantifiedKernel.encodeNat
-private abbrev ETp := TermQuantifiedKernel.encodeTp
-private abbrev ETm := TermQuantifiedKernel.encodeTm
-private abbrev ETyCtx := TermQuantifiedKernel.encodeTypeContext
-private abbrev EPfCtx := TermQuantifiedKernel.encodeProofContext
-private abbrev ESig := TermQuantifiedKernel.encodeSignature
+abbrev ENat := TermQuantifiedKernel.encodeNat
+abbrev ETp := TermQuantifiedKernel.encodeTp
+abbrev ETm := TermQuantifiedKernel.encodeTm
+abbrev ETyCtx := TermQuantifiedKernel.encodeTypeContext
+abbrev EPfCtx := TermQuantifiedKernel.encodeProofContext
+abbrev ESig := TermQuantifiedKernel.encodeSignature
 
 def addArticle : (left right : Nat) → RawProof
   | 0, right =>
@@ -2134,23 +2139,23 @@ def polymorphicReuseFinalEnvironment : MathdataKernel.Environment :=
 def polymorphicReuseDeclarations : List MathdataKernel.KnownDecl :=
   [polymorphicReuseDeclaration, polymorphicReuseDeclaration]
 
-private def plainPTypeArticle : RawProof :=
+def plainPTypeArticle : RawProof :=
   node "megalodon-poly-type-arr"
     [ENat 1, ETp (.var 0), ETp .prop]
     [ node "megalodon-poly-type-var" [ENat 1, ENat 0]
         [node "megalodon-term-less-zero" [ENat 0]],
       node "megalodon-poly-type-prop" [ENat 1] ]
 
-private def emptyProofContextShiftArticle : RawProof :=
+def emptyProofContextShiftArticle : RawProof :=
   node "megalodon-term-shift-proof-nil" [ENat 1, ENat 0]
 
-private def firstEnvironmentProofArticle : RawProof :=
+def firstEnvironmentProofArticle : RawProof :=
   node "megalodon-env-proof-base"
     [ encodePrimitiveTypes [], ESig [], encodeKnown [], ENat 0,
       ETyCtx [], EPfCtx [], ETm PolymorphicKernel.goalTerm ]
     [PolymorphicKernel.article]
 
-private def knownReuseArticle : RawProof :=
+def knownReuseArticle : RawProof :=
   node "megalodon-env-proof-known"
     [ encodePrimitiveTypes [], ESig [],
       encodeKnown [polymorphicReuseDeclaration], ENat 1,
@@ -2161,7 +2166,7 @@ private def knownReuseArticle : RawProof :=
         [ a MathdataKernel.polymorphicReuseName,
           ETm PolymorphicKernel.goalTerm, encodeKnown [] ] ]
 
-private def reuseTypeApplicationArticle : RawProof :=
+def reuseTypeApplicationArticle : RawProof :=
   let substitution := compileTypeSubstituteTerm 0 (.var 0)
     PolymorphicKernel.theoremBody
   node "megalodon-env-proof-type-elim"
@@ -2171,11 +2176,11 @@ private def reuseTypeApplicationArticle : RawProof :=
       ETm substitution.1 ]
     [knownReuseArticle, substitution.2]
 
-private def reuseArgumentTypeArticle : RawProof :=
+def reuseArgumentTypeArticle : RawProof :=
   node "megalodon-poly-term-var-zero"
     [ESig [], ENat 1, ETyCtx [], ETp PolymorphicKernel.pType]
 
-private def reuseApplicationArticle : RawProof :=
+def reuseApplicationArticle : RawProof :=
   let body := .imp PolymorphicKernel.forallDomain
     PolymorphicKernel.forallDomain
   let substitution := compileTermSubstitute 0 (.db 0) body
@@ -2187,7 +2192,7 @@ private def reuseApplicationArticle : RawProof :=
       ETm substitution.1 ]
     [reuseTypeApplicationArticle, reuseArgumentTypeArticle, substitution.2]
 
-private def secondEnvironmentProofArticle : RawProof :=
+def secondEnvironmentProofArticle : RawProof :=
   let body := .imp PolymorphicKernel.forallDomain
     PolymorphicKernel.forallDomain
   node "megalodon-env-proof-type-intro"
@@ -2436,30 +2441,30 @@ theorem mathdata_rejects_unknown_implication_reuse :
     MathdataKernel.Environment.lookupTerm?, MathdataKernel.lookupTermList?,
     MathdataKernel.Environment.lookupKnown?, MathdataKernel.lookupKnownList?]
 
-private def implicationReuseNamedTypeArticle : RawProof :=
+def implicationReuseNamedTypeArticle : RawProof :=
   node "megalodon-poly-term-named-zero"
     [ a implicationReuseTermName, ETp .prop, ESig [], ENat 0, ETyCtx [] ]
 
-private def implicationReuseBaseHypArticle : RawProof :=
+def implicationReuseBaseHypArticle : RawProof :=
   node "megalodon-poly-proof-hyp-zero"
     [ ESig [implicationReuseTermDeclaration], ENat 0, ETyCtx [],
       EPfCtx [], ETm implicationReuseTerm ]
     [implicationReuseNamedTypeArticle]
 
-private def implicationReuseBaseProofArticle : RawProof :=
+def implicationReuseBaseProofArticle : RawProof :=
   node "megalodon-poly-proof-imp-intro"
     [ ESig [implicationReuseTermDeclaration], ENat 0, ETyCtx [],
       EPfCtx [], ETm implicationReuseTerm, ETm implicationReuseTerm ]
     [implicationReuseNamedTypeArticle, implicationReuseBaseHypArticle]
 
-private def implicationReuseFirstEnvironmentProofArticle : RawProof :=
+def implicationReuseFirstEnvironmentProofArticle : RawProof :=
   node "megalodon-env-proof-base"
     [ encodePrimitiveTypes [], ESig [implicationReuseTermDeclaration],
       encodeKnown [], ENat 0, ETyCtx [], EPfCtx [],
       ETm implicationReuseProposition ]
     [implicationReuseBaseProofArticle]
 
-private def implicationReuseKnownArticle : RawProof :=
+def implicationReuseKnownArticle : RawProof :=
   node "megalodon-env-proof-known"
     [ encodePrimitiveTypes [], ESig [implicationReuseTermDeclaration],
       encodeKnown [implicationReuseKnownDeclaration], ENat 0, ETyCtx [],
@@ -2469,14 +2474,14 @@ private def implicationReuseKnownArticle : RawProof :=
         [ a implicationReuseKnownName, ETm implicationReuseProposition,
           encodeKnown [] ] ]
 
-private def implicationReuseEnvironmentHypArticle : RawProof :=
+def implicationReuseEnvironmentHypArticle : RawProof :=
   node "megalodon-env-proof-base"
     [ encodePrimitiveTypes [], ESig [implicationReuseTermDeclaration],
       encodeKnown [implicationReuseKnownDeclaration], ENat 0, ETyCtx [],
       EPfCtx [implicationReuseTerm], ETm implicationReuseTerm ]
     [implicationReuseBaseHypArticle]
 
-private def implicationReuseSecondEnvironmentProofArticle : RawProof :=
+def implicationReuseSecondEnvironmentProofArticle : RawProof :=
   node "megalodon-env-proof-imp-intro"
     [ encodePrimitiveTypes [], ESig [implicationReuseTermDeclaration],
       encodeKnown [implicationReuseKnownDeclaration], ENat 0, ETyCtx [],

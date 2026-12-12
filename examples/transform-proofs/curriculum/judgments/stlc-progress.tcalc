@@ -1,0 +1,12 @@
+; A closed application steps in the function, then in the argument,
+; or by beta when both operands are already values.
+(theorem progress () ((h (typed empty ?t ?T))) (ready ?t)
+  (induct h
+    (T_Var (entry) (absurd (map falsehood ?h.x)))
+    (T_Abs (body) (done (v_abs (at ?h.a ?h.b ?h.x))))
+    (T_App (fn arg) (have (fr (ready ?h.f)) (ih fn) (cases fr
+      (moves (sf) (moves (ST_App1 (at ?h.e) sf)))
+      (done (vf) (have (ar (ready ?h.e)) (ih arg) (cases ar
+        (moves (sa) (moves (ST_App2 vf sa)))
+        (done (va) (cases vf (v_abs ()
+          (moves (ST_AppAbs (at ?vf.a ?vf.b ?vf.x) va)))))))))))))

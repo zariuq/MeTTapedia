@@ -1,3 +1,5 @@
+module
+
 /-!
 # Proof-carrying checked-language composition
 
@@ -14,6 +16,8 @@ that state is equivalent to the declarative judgment.  The laws are indexed
 by an existing syntax certificate; they do not claim that every byte string
 has a parse.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

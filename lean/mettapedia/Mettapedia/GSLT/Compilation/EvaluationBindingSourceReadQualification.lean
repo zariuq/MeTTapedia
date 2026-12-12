@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadTable
-import Mettapedia.OSLF.MeTTaIL.CoreReductionRows
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadTable
+public import Mettapedia.OSLF.MeTTaIL.CoreReductionRows
+import all Mettapedia.GSLT.Compilation.EvaluationBindingSourceReader
+import all Mettapedia.GSLT.Compilation.EvaluationFirstOrderInventory
 
 /-! # A qualified contraction at its actual public reader entry
 
@@ -7,6 +11,9 @@ The arity and representation passes return the language in which this
 individual rule is subsequently sorted. The public sort inference and
 binding installer each return that rule, including its completed declaration.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL
@@ -15,7 +22,7 @@ open Control.AuthoredEvaluation (Spec Machine)
 open SourceInventory
 open LanguageDef.ModuleSource
 open DeclarationKeys (allTypes allTerms)
-open private ordinary_controls from Mettapedia.GSLT.Compilation.EvaluationFirstOrderInventory
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (ordinary_controls)
 open private flattened extended from Mettapedia.GSLT.Compilation.EvaluationBindingSourceReader
 
 private theorem read_static_fields {l : LanguageDef} {s : Spec} {c : Code} {repr : LanguageDef}

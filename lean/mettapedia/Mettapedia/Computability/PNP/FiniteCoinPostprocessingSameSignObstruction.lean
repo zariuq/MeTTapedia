@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingImprovementObstruction
-import Mathlib.Data.Int.NatAbs
-import Mathlib.Tactic.Linarith
+module
+
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingImprovementObstruction
+public import Mathlib.Data.Int.NatAbs
+public import Mathlib.Tactic.Linarith
 
 /-!
 # P vs NP grassroots: same-sign postprocessing obstruction
@@ -15,6 +17,8 @@ certificate into a passing one.
 Thus strict deterministic postprocessing improvement requires genuine
 opposite-sign cancellation inside one merged output fiber.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

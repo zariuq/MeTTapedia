@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.SpaceInteraction
-import Mettapedia.GSLT.Core.AtomicSnapshotTransaction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.SpaceInteraction
+public import Mettapedia.GSLT.Core.AtomicSnapshotTransaction
 
 /-!
 # Publishing a prepared guarded interaction
@@ -14,6 +16,9 @@ It fixes neither search order nor retry policy. Full-snapshot validation is a
 conservative boundary; a dependency-based validator needs its own theorem.
 These are semantic receipts, not an implementation of a concurrent store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

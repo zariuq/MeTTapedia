@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramInterpreterConverseSteps
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramInterpreterJoinControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramInterpreterConverseSteps
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramInterpreterJoinControls
 
 /-!
 # The interpreter-join converse, and the join both ways
@@ -31,6 +33,9 @@ thread.
 * `two_equations_answers`: with `(= (f a) b)` and `(= (f $x) c)`, every interpreted answer to
   `(f a)` is `b` or `c`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.FullEquivalences
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.FullEquivalences
 
 /-!
 # Chains of ambient laws through object processes
@@ -10,6 +12,9 @@ instance of the law. So a chain of laws between object processes passes through 
 (`ambient_objectChain`).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.Ambient.Full
@@ -18,7 +23,8 @@ open Mettapedia.Languages.ProcessCalculi.Ambient.Comm (ambientCoreCalc coreSigna
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Substitution (liftBVars)
-open Mettapedia.GSLT.LanguageDef.WellSorted (HasType FreeTypeContext isObjectPattern hasType_apply_inversion)
+open Mettapedia.GSLT.LanguageDef.WellSorted (HasType FreeTypeContext isObjectPattern isObjectPatternList
+  hasType_apply_inversion)
 open Mettapedia.GSLT.LanguageDef.RestrictionBlocks (ProcEquiv BaseContext HoleType ObjectChain ObjectShapes LawShape
   closeTails closeTailsList substFree substFreeList closeTails_rename substFree_rename liftBVars_eq_rename
   shape_objectChain restrict_typed)
@@ -96,16 +102,35 @@ theorem AmbShape.objectChain {free : FreeTypeContext} {bound : List TypeExpr} (c
   cases shape with
   | law shape => exact shape_objectChain context hole shape sourceTyped targetTyped sourceObject targetObject
   | boundary name binder body =>
+      -- the restriction's display name is not read: it is dropped inside the ambient, then the law applies once
       obtain rfl := apply_type (by simp) sourceTyped
       obtain ⟨nameTyped, restrictionTyped⟩ := amb_inv sourceTyped
-      obtain ⟨bodyTyped, -, rfl⟩ := coreSignature.restriction_typed restrictionTyped
-      exact boundary_objectChain nameTyped bodyTyped sourceObject targetObject
+      obtain ⟨bodyTyped, -⟩ := coreSignature.restriction_typed restrictionTyped
+      have parts : isObjectPattern name = true ∧ isObjectPattern body = true := by
+        simpa [isObjectPattern, isObjectPatternList] using sourceObject
+      have unlabelledObject : isObjectPattern (.apply "AAmb" [name, .apply "ANu" [.lambda none body]]) = true := by
+        simpa [isObjectPattern, isObjectPatternList] using parts
+      have relabelled := ObjectChain.fill (.apply "AAmb" [name] .hole []) (fun _ typed => amb_typed nameTyped typed)
+        (fun _ object => by
+          simpa [Mettapedia.OSLF.MeTTaIL.DerivedContexts.OneHoleContext.fill, isObjectPattern, isObjectPatternList,
+            parts.1] using object)
+        (Mettapedia.GSLT.LanguageDef.RestrictionBlocks.relabel_objectChain (block := ambientRepBlock) (binder := binder)
+          bodyTyped parts.2)
+      exact .trans _ _ _ relabelled (boundary_objectChain nameTyped bodyTyped unlabelledObject targetObject)
   | boundaryReverse name binder body =>
       obtain rfl := apply_type (by simp) sourceTyped
-      obtain ⟨-, -, rfl⟩ := coreSignature.restriction_typed sourceTyped
+      obtain ⟨innerTyped, -⟩ := coreSignature.restriction_typed sourceTyped
       obtain ⟨nameTyped, restrictionTyped⟩ := amb_inv targetTyped
-      obtain ⟨bodyTyped, -, -⟩ := coreSignature.restriction_typed restrictionTyped
-      exact .symm _ _ (boundary_objectChain nameTyped bodyTyped targetObject sourceObject)
+      obtain ⟨bodyTyped, -⟩ := coreSignature.restriction_typed restrictionTyped
+      have innerObject : isObjectPattern (.apply "AAmb" [liftBVars 0 1 name, body]) = true := by
+        simpa [isObjectPattern, isObjectPatternList] using sourceObject
+      have unlabelledObject :
+          isObjectPattern (.apply "ANu" [.lambda none (.apply "AAmb" [liftBVars 0 1 name, body])]) = true := by
+        simpa [isObjectPattern, isObjectPatternList] using innerObject
+      exact .trans _ _ _
+        (Mettapedia.GSLT.LanguageDef.RestrictionBlocks.relabel_objectChain (block := ambientRepBlock)
+          (binder := binder) innerTyped innerObject)
+        (.symm _ _ (boundary_objectChain nameTyped bodyTyped targetObject unlabelledObject))
 
 /-- **The shapes of the ambient calculus's laws read through object terms.** -/
 theorem ambientShapes : ObjectShapes ambientCoreCalc ambientRepBlock AmbShape where

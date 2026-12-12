@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
 
 /-!
 # Two-sided bindings, shared reads and unresolved checks
@@ -9,6 +11,8 @@ binds a variable occurring in a surviving frame; equal-valued occurrences
 remain distinct resources. An unresolved absence check is neither proved nor
 refuted merely because its current argument is unbound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

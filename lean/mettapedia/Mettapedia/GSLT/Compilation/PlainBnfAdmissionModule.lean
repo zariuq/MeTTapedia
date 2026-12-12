@@ -1,6 +1,25 @@
-import Mettapedia.GSLT.Compilation.DeclaredHornReading
-import Mettapedia.GSLT.Parsing.PlainBnfScalarOrderSource
+module
 
+public import Mettapedia.GSLT.Compilation.DeclaredHornReading
+import all Mettapedia.GSLT.Compilation.DeclaredHornReading
+public import Mettapedia.GSLT.Parsing.PlainBnfScalarOrderSource
+import all Mettapedia.GSLT.Parsing.PlainBnfScalarOrderSource
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Data.Multiset.Defs
 /-!
 # The authored plain-BNF admission clauses and their moded reading
 
@@ -10,6 +29,9 @@ entry and reachable declarations. Extensional providers are visibly
 separate; their interpretation still has to be supplied.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Compilation.PlainBnfAdmissionModule
@@ -18,7 +40,7 @@ open Mettapedia.GSLT.Parsing
 open CanonicalHornModule CanonicalHornSemantics ModedRuleModule
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax
 
-private def intensionalModes : List (String × Nat × Nat) :=
+def intensionalModes : List (String × Nat × Nat) :=
   [("BNFAppendDefinitionV1", 2, 1),
    ("BNFAppendDiagnosticsV1", 2, 1),
    ("BNFCollectDefinitionsV1", 2, 2),
@@ -49,7 +71,7 @@ private def intensionalModes : List (String × Nat × Nat) :=
    ("BNFValidateLexicalsV1", 2, 1),
    ("BNFValidateScalarListV1", 2, 1)]
 
-private def externalModes : List (String × Nat) :=
+def externalModes : List (String × Nat) :=
   [("different", 2), ("ground-integer-less", 2), ("ground-integer-not-less", 2),
    ("ground-unicode-scalar", 1), ("ground-non-unicode-scalar", 1)]
 
@@ -77,7 +99,7 @@ theorem entry_mode :
   ⟨rfl, rfl⟩
 
 theorem wrong_entry_arity_refused :
-    modes ⟨"BNFValidateGrammarV1", 3⟩ = none := rfl
+    modes ⟨"BNFValidateGrammarV1", 3⟩ = none := by rfl
 
 theorem source_isSome : source?.isSome = true := by
   decide +kernel
@@ -98,7 +120,7 @@ private theorem isSome_get_bind {α β : Type} (input : Option α) (f : α → O
   | none => cases available
   | some _ => exact result
 
-private theorem source_compiles : (compileProgram? (Labels := Labels) modes source).isSome = true :=
+theorem source_compiles : (compileProgram? (Labels := Labels) modes source).isSome = true :=
   isSome_get_bind source? (compileProgram? modes) source_isSome compiled_isSome
 
 def clauses : List (Clause (Signature Labels)) :=

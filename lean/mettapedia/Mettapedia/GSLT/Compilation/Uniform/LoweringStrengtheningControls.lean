@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Uniform.LoweringStrengthening
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.LoweringStrengthening
 
 /-!
 # Controls: the compiler's lowering is strengthening
@@ -6,6 +8,9 @@ import Mettapedia.GSLT.Compilation.Uniform.LoweringStrengthening
 The clauses of scopes and of lowering form a lowering program, and on the erasure of a weakened term they derive
 the erasure of the term it was weakened from.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

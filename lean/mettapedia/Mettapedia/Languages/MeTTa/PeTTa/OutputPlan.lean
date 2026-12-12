@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingPrefixes
-import Mettapedia.Data.FreshString
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingPrefixes
+public import Mettapedia.Data.FreshString
 
 /-!
 # Result terms separated from producing goals
@@ -10,6 +12,8 @@ forms. Private procedure calls use an extra output argument and return one
 unit answer per source answer. This is a compiler representation, not another
 primitive evaluator or a selected Prime syntax.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

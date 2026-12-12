@@ -1,0 +1,19 @@
+(show new-assumption
+  (weaken nil new unit (var new) unit) derive)
+(show scope-escape
+  (weaken nil extra unit (var missing) unit) derive)
+(show changing-type
+  (preserve nil
+    (ap (abs (arrow unit unit) (x. x)) (abs unit (x. x)))
+    (abs unit (x. x)) unit)
+  ST_AppAbs)
+(show changing-target
+  (preserve nil
+    (ap (abs (arrow unit unit) (x. x)) (abs unit (x. x)))
+    (abs unit (x. (ap (abs unit (y. y)) x))) (arrow unit unit))
+  derive)
+(show changing-case
+  (preserve nil
+    (ap (abs (arrow unit unit) (x. x)) (abs unit (x. x)))
+    (abs unit (x. x)) (arrow unit unit))
+  (ST_App1 ST_AppAbs))

@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.FeffermanBoundedSeededSelfModel
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.FeffermanBoundedSeededSelfModel
 
 /-!
 # Pressure-Seeded Self-Model for the Fefferman Bridge
@@ -7,6 +9,8 @@ This file strengthens the bounded seeded self-model one step further.  It keeps
 the same canonical self candidate, but now the dynamics-side momentum slot is
 also nontrivial: it requires the pressure field to vanish.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

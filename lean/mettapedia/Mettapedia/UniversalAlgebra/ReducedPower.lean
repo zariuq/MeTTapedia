@@ -1,8 +1,10 @@
-import Mathlib.ModelTheory.Quotients
-import Mathlib.Order.Filter.Finite
-import Mathlib.Order.Filter.Germ.Basic
-import Mettapedia.UniversalAlgebra.EquationSystem
-import Mettapedia.UniversalAlgebra.Mathlib.FirstOrder
+module
+
+public import Mathlib.ModelTheory.Quotients
+public import Mathlib.Order.Filter.Finite
+public import Mathlib.Order.Filter.Germ.Basic
+public import Mettapedia.UniversalAlgebra.EquationSystem
+public import Mettapedia.UniversalAlgebra.Mathlib.FirstOrder
 
 /-!
 # Reduced powers of finitary algebras
@@ -12,6 +14,8 @@ any filter. Universally quantified equations are preserved; a proper filter
 also reflects them through constant representatives. Neither construction nor
 preservation requires an ultrafilter or an inhabited base carrier.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -26,7 +30,7 @@ abbrev ReducedPowerCarrier (Carrier : Type v) (view : Filter Index) : Type (max 
   view.Product (fun _ : Index => Carrier)
 
 /-- Pointwise algebraic structure, compatible with the supplied filter quotient. -/
-@[reducible] private def reducedPowerPrestructure (model : Model S Carrier)
+@[reducible] def reducedPowerPrestructure (model : Model S Carrier)
     (view : Filter Index) :
     S.toFirstOrderLanguage.Prestructure (view.productSetoid (fun _ : Index => Carrier)) :=
   { view.productSetoid (fun _ : Index => Carrier) with

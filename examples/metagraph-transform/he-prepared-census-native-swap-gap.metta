@@ -1,0 +1,7 @@
+(swap-pad first)
+(= (swap-read sample) left)
+(= (swap-read sample) right)
+!(collapse (swap-read sample))
+!(add-atom &self (swap-pad later))
+!(remove-atom &self (swap-pad first))
+!(collapse (swap-read sample))

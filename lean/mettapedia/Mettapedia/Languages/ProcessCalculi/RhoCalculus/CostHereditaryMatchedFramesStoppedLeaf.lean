@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesPositionalSupport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesPositionalSupport
 
 /-!
 # Positional closure of stopped rho frame leaves
@@ -9,6 +11,9 @@ semantic-environment selections, and support regime from those positional
 certificates, then invokes the recursive boundary closure at the transported
 authored roots.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ConditioningObstructionCountIndependence
+module
+
+public import Mettapedia.Computability.PNP.ConditioningObstructionCountIndependence
 
 /-!
 # Boolean recoding under conditioning
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ConditioningObstructionCountIndependence
 A deterministic Boolean recoding of the conditioned source bit is
 conditionally independent only in the constant or degenerate cases.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

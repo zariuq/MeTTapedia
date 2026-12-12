@@ -1,6 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativePartialTypeWorld
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativePartialTypeWorld
+import all Batteries.Data.Except
 
 /-! # Missing, rejected, malformed and resource-sensitive type observations -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

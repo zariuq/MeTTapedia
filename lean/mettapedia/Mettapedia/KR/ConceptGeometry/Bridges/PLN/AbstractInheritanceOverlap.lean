@@ -1,6 +1,8 @@
-import Mettapedia.KR.ConceptGeometry.AbstractInheritanceStampedWitness
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
-import Mettapedia.PLN.WorldModel.WorldModelOverlap
+module
+
+public import Mettapedia.KR.ConceptGeometry.AbstractInheritanceStampedWitness
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
+public import Mettapedia.PLN.WorldModel.WorldModelOverlap
 
 /-!
 # Overlap Bridge for Stamped Abstract Inheritance
@@ -15,6 +17,8 @@ generic overlap-correction interface:
 This is the missing theorem-level bridge between inheritance provenance and the
 generic WM overlap layer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Evidence.BinaryEvidence
 

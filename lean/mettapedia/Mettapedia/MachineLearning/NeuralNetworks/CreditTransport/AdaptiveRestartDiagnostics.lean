@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.SafeguardedCompositeBlock
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.SafeguardedCompositeBlock
 
 /-!
 # Adaptive-restart diagnostics and their exact scope
@@ -24,6 +26,9 @@ zeroing the momentum displacement.  These finite statements do not claim that
 either adaptive diagnostic is a universal convergence certificate outside the
 source paper's convex or locally quadratic regimes.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

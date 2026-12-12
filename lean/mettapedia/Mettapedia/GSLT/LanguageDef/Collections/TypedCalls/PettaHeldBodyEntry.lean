@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaHeldBodyReturn
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnEntry
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FormedBodyReturnAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaHeldBodyReturn
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnEntry
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FormedBodyReturnAdmission
 
 /-!
 # Actual clause matching earns a held-body input return
@@ -13,6 +15,9 @@ earn the relation between the reached input and output, even for open input.
 The execution below consumes the existing compiler's formed body plan. It
 does not assert that the complete native driver selected that body mode.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEContextualArithmeticSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEContextualArithmeticSource
 
 /-!
 # Stateful selected-call source composition
@@ -8,6 +10,8 @@ may reach another frame, and argument alternatives retain their own records.
 This is a derived composition rule for the existing stateful source family,
 not a second evaluator or a whole-expression correctness premise.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

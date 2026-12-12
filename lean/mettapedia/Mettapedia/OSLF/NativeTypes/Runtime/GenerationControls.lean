@@ -1,8 +1,22 @@
-import Mettapedia.OSLF.NativeTypes.Executable
-import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Controls
-import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Controls
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.CanonicalControls
-import Mettapedia.OSLF.NativeTypes.Modal.Counterexamples
+module
+
+public import Mettapedia.OSLF.NativeTypes.Executable
+public meta import Mettapedia.OSLF.NativeTypes.Executable
+public import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Controls
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Controls
+public import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Controls
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Controls
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.CanonicalControls
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Rho.CanonicalControls
+public import Mettapedia.OSLF.NativeTypes.Modal.Counterexamples
+public meta import Mettapedia.OSLF.NativeTypes.Modal.Counterexamples
+public import Mettapedia.OSLF.NativeTypes.Runtime.QuerySyntax
+public meta import Mettapedia.OSLF.NativeTypes.Runtime.QuerySyntax
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.DriverSource
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Rho.DriverSource
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

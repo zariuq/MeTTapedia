@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentMillerClosurePermuted
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentMillerClosurePermuted
 
 /-!
 # R116's closure lemmas transfer to the permuted class
@@ -16,6 +18,9 @@ reasoning:
 So a rule that transforms the first equation of the store keeps the permuted class as soon as its `StratifiedMiller`
 closure is proved at an arbitrary position, which is how R116 states its splices.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

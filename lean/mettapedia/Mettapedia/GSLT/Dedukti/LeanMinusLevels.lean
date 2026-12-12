@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.LeanMinusExplicitExamples
+module
+
+public import Mettapedia.GSLT.Dedukti.LeanMinusExplicitExamples
 
 /-!
 # Theorem 2 of the paper fails for one level variable; the corrected rules
@@ -34,6 +36,9 @@ With both corrections (`leanTheoryExplicit`), each pair is separated or
 joined as its semantics requires (`explicit_separates_max_one_var`,
 `explicit_joins_add_pair`, `explicit_joins_guard_pair`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

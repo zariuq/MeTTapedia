@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Refocusing
-import Mettapedia.GSLT.Contracts.AdministrationJoins
+module
+
+public import Mettapedia.Machines.Refocusing
+public import Mettapedia.GSLT.Contracts.AdministrationJoins
 
 /-!
 # Query-stage emissions as a refocusing strategy
@@ -9,6 +11,9 @@ frames. The ordered branching machine over query candidates is a block simulatio
 query-stage reduction semantics, and the first success of its frontiers is the first success of the
 source's.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

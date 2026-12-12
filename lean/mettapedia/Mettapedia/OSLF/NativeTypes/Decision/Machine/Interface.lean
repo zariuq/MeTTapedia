@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Decision.Reference.Core
-import Mettapedia.OSLF.NativeTypes.Decision.Stream
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.Reference.Core
+public import Mettapedia.OSLF.NativeTypes.Decision.Stream
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

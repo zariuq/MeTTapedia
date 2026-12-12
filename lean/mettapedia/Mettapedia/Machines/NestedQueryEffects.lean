@@ -1,4 +1,6 @@
-import Mettapedia.Machines.NestedQuerySchedule
+module
+
+public import Mettapedia.Machines.NestedQuerySchedule
 
 /-!
 # Nested queries whose bodies write: when the snapshot answers
@@ -64,6 +66,8 @@ pattern reads, and the check rejects it (`Controls.open_row_removal`,
 `Controls.open_row_check_rejects`); an addition and a removal of the same row
 do not commute (`Controls.add_remove_not_comm`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -315,11 +319,12 @@ theorem coe_apply (e : Effect Row) (store : List Row) :
       · simp only [apply, act, h, if_false]
         rw [coe_append_singleton, Multiset.ndinsert_of_notMem (by simpa using h)]
   | remove pattern =>
-      simp only [apply, act, Multiset.filter_coe]
-      congr 1
-      apply List.filter_congr
-      intro u _
-      cases deletes pattern u <;> rfl
+      calc
+        ((store.filter (fun row => !deletes pattern row) : List Row) : Multiset Row) =
+            ↑(store.filter (fun row => decide (deletes pattern row = false))) :=
+          congrArg (fun rows : List Row => (rows : Multiset Row))
+            (List.filter_congr (fun row _ => by cases deletes pattern row <;> rfl))
+        _ = _ := (Multiset.filter_coe (fun row => deletes pattern row = false) store).symm
 
 /-- When two changes commute. -/
 def Commute : Effect Row → Effect Row → Prop

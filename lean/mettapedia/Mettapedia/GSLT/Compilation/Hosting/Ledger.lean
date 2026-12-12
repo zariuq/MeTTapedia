@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.FirstOrderNames
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.FirstOrderNames
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # A ledger store over ground atoms
@@ -22,6 +24,8 @@ hosting (`store`). Its firings take, read and make atoms, without tells or check
 * **The transport of the store** (`transport`): the first-order step's, with one ledger, under any rules. Diamonds
   close whenever both orders are admitted (`transport_closes`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

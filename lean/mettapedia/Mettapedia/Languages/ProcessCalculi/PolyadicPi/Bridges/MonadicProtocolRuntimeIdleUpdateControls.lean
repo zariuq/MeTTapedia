@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeIdleUpdate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeIdleUpdate
 
 /-!
 # Idle communication beside a pending tuple and equal messages
@@ -8,6 +10,9 @@ zero and one. An equal output at position two remains in the frame, and an
 additional listener uses the same public channel. The pending tuple retains
 its original nonempty source readout throughout both firings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -155,12 +160,12 @@ def selectedTrace (persistent : Bool) :
   originalInput := by
     cases persistent with
     | false =>
-        simp only [assemblyMarks, frame, IdleFrame.marks, receiver, Bool.false_eq_true, if_false]
+        simp only [assemblyMarks, frame, IdleFrame.marks, receiver, Bool.false_eq_true, ite_false]
         simp only [lower_rep, lower_inp1]
         simp only [rep, inp1, ActiveSyntaxMarking.mark]
         exact .right _ (.right _ (.left _ (.inp1 (Origin.idle 1) _)))
     | true =>
-        simp only [assemblyMarks, frame, IdleFrame.marks, receiver, if_true]
+        simp only [assemblyMarks, frame, IdleFrame.marks, receiver, ite_true]
         simp only [lower_rep, lower_inp1]
         simp only [rep, inp1, ActiveSyntaxMarking.mark]
         exact .right _ (.right _ (.left _ (.rep (.inp1 (Origin.idle 1) _))))

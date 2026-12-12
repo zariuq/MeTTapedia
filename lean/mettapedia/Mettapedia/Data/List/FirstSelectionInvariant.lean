@@ -1,7 +1,11 @@
-import Mettapedia.Data.List.FirstSelection
+module
+
+public import Mettapedia.Data.List.FirstSelection
 
 /-! Pointwise invariants survive the exact selected suffix and a first
 selected replacement that preserves that invariant. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceInterchange
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceInterchange
 /-! # A declaration-driven strategy at the actual firing boundary
 Reading a declaration is part of the strategy, not an unconditional toll on
 storage. The read list contains both successful and currently missing
 lookups at known addresses. A change to a declaration may alter permission
 even when every candidate redex is byte-for-byte unchanged. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveFiringPolicy
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 open RuleDomains RulePositions Publication Interchange
@@ -81,15 +86,15 @@ theorem exact_at_commit (policy : Strategy O) (dst : Address O) (k : EquationSto
       (state a (k ++ contribution X (mode policy s) s p.event) out) can :=
   fires_of_ready X _ _ _ _ _ _ go.2.2.1 go.2.2.2
 
-private def on_ : Tree := .leaf [true]
-private def off_ : Tree := .leaf [false]
-private def sample : Strategy Nat :=
+def on_ : Tree := .leaf [true]
+def off_ : Tree := .leaf [false]
+def sample : Strategy Nat :=
   ⟨[(1,[])],fun opts => match opts with
     | [some (.leaf [true])] => anywhere | _ => top,
     fun opts t => match opts,t with
     | [some (.leaf [true])], .leaf _ => true | _,_ => false⟩
-private def first : Store Nat := ⟨{0,1},fun i => if i=1 then on_ else .node [] [off_]⟩
-private def second : Store Nat := {first with label := Function.update first.label 1 off_}
+def first : Store Nat := ⟨{0,1},fun i => if i=1 then on_ else .node [] [off_]⟩
+def second : Store Nat := {first with label := Function.update first.label 1 off_}
 
 theorem changed_permission :
     apply? first (.put (1,[]) off_) = some second ∧ first.read (0,[0]) = second.read (0,[0]) ∧

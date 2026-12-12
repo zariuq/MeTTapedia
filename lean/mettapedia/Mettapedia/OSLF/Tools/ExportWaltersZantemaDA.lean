@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.WaltersZantemaDAWire
+module
+
+public import Mettapedia.GSLT.LanguageDef.WaltersZantemaDAWire
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef.WaltersZantemaDA.Wire in
 def main (args : List String) : IO UInt32 := do

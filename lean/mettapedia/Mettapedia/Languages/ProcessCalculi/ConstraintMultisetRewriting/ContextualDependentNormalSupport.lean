@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalObservations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalObservations
 
 /-!
 # Typed equality preserves normal support in the rigid-constant profile
@@ -8,6 +10,8 @@ at a fresh variable; pair eta is observed through both projections. Their
 normal observations retain precisely the original outer support. This is a
 necessary scope consequence of equality, not a converse equality test.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

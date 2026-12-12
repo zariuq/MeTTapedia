@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostRegionTree
-import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRegionTree
+public import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
 
 /-!
 # Typing shapes of certified Cost boundaries
@@ -8,6 +10,8 @@ A certified boundary retains a complete target-language typing derivation.
 Inverting that derivation exposes the result-type shape forced by the
 boundary content, without depending on any particular source language.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

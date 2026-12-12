@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseMachineExecution.Environment
-import Mettapedia.Languages.MeTTa.PeTTa.CodeSupportAlgebra
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseMachineExecution.Environment
+public import Mettapedia.Languages.MeTTa.PeTTa.CodeSupportAlgebra
 
 /-! Reflective rule selection and transport for the original premise operations. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096
@@ -17,11 +22,11 @@ open SpaceSemantics (Program Equation)
 open Eval Effects
 open scoped ProgramQuotation
 
-private def extendedPreparedReflectionSelection : Program := RuleExecutionProgram.premiseReflectionSelectionProgram
+def extendedPreparedReflectionSelection : Program := RuleExecutionProgram.premiseReflectionSelectionProgram
 
-private def extendedPreviousProgram : Program := Base.runtime
+def extendedPreviousProgram : Program := Base.runtime
 
-private def extendedRuntime : Program := extendedPreviousProgram.append extendedPreparedReflectionSelection
+def extendedRuntime : Program := extendedPreviousProgram.append extendedPreparedReflectionSelection
 
 
 def premiseRuntimeProgram : Program := extendedRuntime
@@ -164,7 +169,7 @@ theorem premise_returns_in_extension (target : Program)
 #print axioms premise_runtime_closed
 #print axioms premise_returns_in_extension
 
-private def extendedPreviousHeads (head : String) : Bool :=
+def extendedPreviousHeads (head : String) : Bool :=
   premiseExecutionHeads head && !(["gslt:premise:reflective-rules", "gslt:premise:reflective-presentations",
     "gslt:premise:presentation-named", "gslt:premise:substitution-presentation"].contains head)
 
@@ -257,14 +262,14 @@ open Effects (State)
 open SpaceSemantics (Program Equation)
 open Eval
 
-private abbrev reflectionRuntime : Program := premiseRuntimeProgram
-private abbrev reflectionA (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
+abbrev reflectionRuntime : Program := premiseRuntimeProgram
+abbrev reflectionA (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
 private abbrev reflectionV (name : String) : Atom := .var name
-private abbrev reflectionEncoded (term : Term) : Atom := CettaWireAtom.encode term
-private abbrev reflectionStringValue (name : String) : Atom := reflectionEncoded (.string name)
+abbrev reflectionEncoded (term : Term) : Atom := CettaWireAtom.encode term
+abbrev reflectionStringValue (name : String) : Atom := reflectionEncoded (.string name)
 private abbrev reflectionNumber (value : Nat) : Atom := reflectionEncoded (.natural value)
 private abbrev reflectionPatternValue (pattern : Pattern) : Atom := reflectionEncoded (InferenceCettaWire.encodePattern pattern)
-private abbrev reflectionRuleValue (rule : RewriteRule) : Atom := reflectionEncoded (InferenceCettaWire.AuthoredRule.rewriteTerm rule)
+abbrev reflectionRuleValue (rule : RewriteRule) : Atom := reflectionEncoded (InferenceCettaWire.AuthoredRule.rewriteTerm rule)
 private abbrev reflectionTypesValue (types : List (String × TypeExpr)) : Atom :=
   reflectionEncoded (InferenceCettaWire.encodeList InferenceCettaWire.AuthoredRule.typeBindingTerm types)
 private abbrev reflectionCollectionValue (kind : CollType) : Atom := reflectionEncoded (InferenceCettaWire.encodeCollectionType kind)
@@ -407,7 +412,7 @@ private def reflectionAssignmentRuleCaller (rule : RewriteRule) (caller : Subst)
 
 attribute [local simp] reflectionA reflectionV reflectionEncoded reflectionNumber reflectionPatternValue
 
-private abbrev reflectionReflectiveRulesValue (declarations : List ReflectiveRuleDecl) : Atom :=
+abbrev reflectionReflectiveRulesValue (declarations : List ReflectiveRuleDecl) : Atom :=
   reflectionEncoded (encodeList reflectiveRuleTerm declarations)
 private def reflectionReflectiveRulesConsData : Atom :=
   reflectionA "LCons" [reflectionA "ReflectiveRule" [reflectionV "name", reflectionV "rewrite", reflectionV "matching", reflectionV "substitution"], reflectionV "filtered"]
@@ -487,7 +492,7 @@ theorem reflective_rules_captured_returns (caller : Subst) (state : State) (requ
 #print axioms reflective_rules_returns
 #print axioms reflective_rules_captured_returns
 
-private abbrev reflectionReflectivePresentationsValue (declarations : List ReflectivePresentationDecl) : Atom :=
+abbrev reflectionReflectivePresentationsValue (declarations : List ReflectivePresentationDecl) : Atom :=
   reflectionEncoded (encodeList InferenceCettaWire.AuthoredRule.reflectivePresentationTerm declarations)
 private def reflectionReflectivePresentationsConsData : Atom :=
   reflectionA "LCons" [reflectionA "ReflectivePresentation" [reflectionV "name", reflectionV "processSort", reflectionV "nameSort", reflectionV "quote", reflectionV "drop", reflectionV "kind", reflectionV "unit", reflectionV "equation", reflectionV "scope"], reflectionV "filtered"]
@@ -568,7 +573,7 @@ theorem reflective_presentations_captured_returns (caller : Subst) (state : Stat
 #print axioms reflective_presentations_returns
 #print axioms reflective_presentations_captured_returns
 
-private abbrev reflectionPresentationOptionValue (declaration : Option ReflectivePresentationDecl) : Atom :=
+abbrev reflectionPresentationOptionValue (declaration : Option ReflectivePresentationDecl) : Atom :=
   reflectionEncoded (encodeOption InferenceCettaWire.AuthoredRule.reflectivePresentationTerm declaration)
 private def reflectionPresentationSomeData : Atom :=
   reflectionA "Some" [reflectionA "ReflectivePresentation" [reflectionV "name", reflectionV "processSort", reflectionV "nameSort", reflectionV "quote", reflectionV "drop",

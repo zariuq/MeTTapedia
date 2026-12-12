@@ -1,5 +1,7 @@
-import Mathlib.Data.Prod.Lex
-import Mettapedia.Machines.ReadOnlyQuery
+module
+
+public import Mathlib.Data.Prod.Lex
+public import Mettapedia.Machines.ReadOnlyQuery
 
 /-!
 # Explicit selection over parser attempts
@@ -9,6 +11,8 @@ then priority. All exact ties remain in source order. In particular a farther
 failure can beat a shorter success. This isolates the score/choice boundary;
 Lean's diagnostic merging, recovery and syntax-stack transitions are separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

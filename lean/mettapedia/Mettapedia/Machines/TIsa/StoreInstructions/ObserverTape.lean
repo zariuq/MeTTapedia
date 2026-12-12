@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicTestCode
-import Mettapedia.Machines.TIsa.StoreInstructions.IndexedGuard
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicTestCode
+public import Mettapedia.Machines.TIsa.StoreInstructions.IndexedGuard
 
 /-!
 # Ordered observations of one solved trial
@@ -10,6 +12,9 @@ single root vector. A check does not add a claim. Collection
 adds exactly one claim, even when the claim is empty.
 Failure exposes no answer tape.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

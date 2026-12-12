@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.WordExecution
+module
+
+public import Mettapedia.Machines.TIsa.WordExecution
 
 /-!
 # Private memory of a prepared t-ISA slice
@@ -6,6 +8,9 @@ import Mettapedia.Machines.TIsa.WordExecution
 Replacing memory outside the mapped capabilities commutes with execution,
 including loop turns, early returns and exhausted dispatch fuel.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

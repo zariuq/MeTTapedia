@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CheckedSourceOpen
-import Mettapedia.Languages.MeTTa.TransformComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.CheckedSourceOpen
+public import Mettapedia.Languages.MeTTa.TransformComposition
 
 /-!
 # Checked judgment publication through transform spans
@@ -10,6 +12,9 @@ is consumed. Evidence validity follows from the existing checker, rather than
 from the name of a stored record. This models those commits, not arbitrary
 space writes, grant authority or the implementation of an atomic C commit.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

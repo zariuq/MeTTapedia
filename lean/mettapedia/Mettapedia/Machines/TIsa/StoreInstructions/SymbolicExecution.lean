@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicGuardScan
-import Mettapedia.Machines.TIsa.Derivation.SymbolicAllocation
-import Mettapedia.Logic.LP.TotalUnificationStructural
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicGuardScan
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicAllocation
+public import Mettapedia.Logic.LP.TotalUnificationStructural
 
 /-!
 # The symbolic store profile of t-ISA
@@ -11,6 +13,9 @@ information; later tests ask what holds in every residual
 solution. Produced terms, like surviving terms, are kept open.
 Neither the solver nor the guards writes to the occurrence store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mathlib.Algebra.Group.Subgroup.Defs
-import Mathlib.Algebra.Group.End
-import Mathlib.Data.Countable.Defs
-import Mettapedia.Logic.Metaphysics.UltrainfiniteSinkless
-import Mettapedia.Logic.Metaphysics.UltrainfiniteLawvere
+module
+
+public import Mathlib.Algebra.Group.Subgroup.Defs
+public import Mathlib.Algebra.Group.End
+public import Mathlib.Basic.Countable.Defs
+public import Mettapedia.Logic.Metaphysics.UltrainfiniteSinkless
+public import Mettapedia.Logic.Metaphysics.UltrainfiniteLawvere
 
 /-!
 # One with inner diversity: the full binary tree
@@ -28,6 +30,8 @@ Reading: a single sinkless object, connected (one root reaches every node) but n
 (its self-identifications are not all equal). As objects all its self-identifications agree; as
 structure there are uncountably many.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

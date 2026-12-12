@@ -1,0 +1,13 @@
+; A proof of x = x needs no facts about x.
+(given x object)
+(given y object)
+(prove self (= x x) refl)
+
+; Transitivity uses the middle term twice; only the two hypothesis names
+; need to be written in the proof.
+(given z object)
+(premise xy (= x y)) (premise yz (= y z))
+(prove through (= x z) (trans xy yz))
+
+; Symmetry spends a law. Try removing symmetry from the selected theory.
+(prove backwards (= y x) (symm xy))

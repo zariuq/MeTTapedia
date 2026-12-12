@@ -1,5 +1,19 @@
-import Mettapedia.TypeTheory.DisplayedContextualWitnessCover
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSeparationCollectionControls
+module
+
+public import Mettapedia.TypeTheory.DisplayedContextualWitnessCover
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSeparationCollectionControls
+
+import all Mettapedia.TypeTheory.DisplayedContextualWitnessCover
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSeparationCollectionControls
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Small contextual covers with wide, advancing and cyclic witnesses
@@ -31,13 +45,13 @@ open ContextualSeparationCollectionControls.Advancing
 original-bound material natural set live in host `Type (u+1)`. -/
 def wide : context.{u}.base.Elements ⥤ Type (u + 1) where
   obj _ := NaturalMember.{u}
-  map arrow := TypeCat.ofHom (advance arrow.val.unop.down)
+  map arrow := TypeCat.ofHom (advance arrow.hom.unop.down)
   map_id _ := rfl
   map_comp first second := by
     apply ConcreteCategory.hom_ext
     intro value
-    change advance (second.val.unop.down + first.val.unop.down) value =
-      advance second.val.unop.down (advance first.val.unop.down value)
+    change advance (second.hom.unop.down + first.hom.unop.down) value =
+      advance second.hom.unop.down (advance first.hom.unop.down value)
     rw [Nat.add_comm, advance_add]
 
 def zeroWitness (_ : context.{u}.base.Elements) : NaturalMember.{u} :=
@@ -139,3 +153,5 @@ theorem material_values_vary : (separated.model (observedPoint model worldCoding
 end Varying
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWitnessCoverControls
+
+end

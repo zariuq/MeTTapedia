@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CertifiedDivisionSafety
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CertifiedDivisionSafety
 
 /-!
 # Certified correctly rounded result intervals
@@ -25,6 +27,9 @@ The abstraction does not claim that an arbitrary backend conversion is an
 IEEE-754 rounding map.  Such use requires a separately authenticated
 monotonicity theorem, endpoint words, oracle target, and runtime value.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 
@@ -186,7 +191,7 @@ def clippedRationalSpecification : MonotoneRoundingSpec ℚ ℚ where
   monotone_round :=
     monotone_const.min (monotone_const.max monotone_id)
 
-private def positiveSaturationCertificate :
+def positiveSaturationCertificate :
     RoundingIntervalCertificate ℚ ℚ :=
   ⟨1, 2, 1⟩
 
@@ -223,7 +228,7 @@ def EndpointOnlyValid
 def nonmonotoneRationalRound (value : ℚ) : ℚ :=
   if value = 0 then 1 else 0
 
-private def nonmonotoneEndpointCertificate :
+def nonmonotoneEndpointCertificate :
     RoundingIntervalCertificate ℚ ℚ :=
   ⟨-1, 1, 0⟩
 
@@ -280,7 +285,7 @@ theorem complete_candidate_check_sound
   exact candidate_passes_sound_on_list inputs accepts checked
     input (coverage input)
 
-private def onePointAccepts (input : Bool) : Bool :=
+def onePointAccepts (input : Bool) : Bool :=
   !input
 
 /-- Passing a proper sample does not imply passing the full finite domain. -/

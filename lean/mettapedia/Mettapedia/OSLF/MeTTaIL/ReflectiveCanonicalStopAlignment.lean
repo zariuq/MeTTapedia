@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalRootDichotomy
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalRootDichotomy
 
 /-!
 # Canonical alignment with explicit collapsing stops
@@ -11,6 +13,8 @@ clients must handle the remaining pair explicitly.
 `CanonicalStopAligned` records this descent without committing to any client
 semantics at stopped pairs.  Its producer is entirely syntax-generic.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 

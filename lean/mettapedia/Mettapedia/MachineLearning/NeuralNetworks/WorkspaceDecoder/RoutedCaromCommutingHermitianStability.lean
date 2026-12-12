@@ -1,5 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromHermitianDirectSum
-import Mathlib.Analysis.Normed.Algebra.Spectrum
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromHermitianDirectSum
+public import Mathlib.Analysis.Normed.Algebra.Spectrum
+public import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Routed CAROM: global Hermitian stability of commuting complex families
@@ -11,6 +14,8 @@ chosen with one common contraction rate, assembled on the dependent product,
 and transported through the internal-direct-sum equivalence.  No orthogonality
 of the embedded blocks is assumed.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

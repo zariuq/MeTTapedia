@@ -17,5 +17,6 @@ Session-typed process calculi and propositions-as-sessions.
 - Toninho & Yoshida (2018): Polymorphic Sessions and Functions
 - Bellin & Scott (1994): On the π-Calculus and Linear Logic
 -/
+module
 
-import Mettapedia.AutoBooks.ClaudeProcWam.ProcessCalculi.SessionTypes
+public import Mettapedia.AutoBooks.ClaudeProcWam.ProcessCalculi.SessionTypes

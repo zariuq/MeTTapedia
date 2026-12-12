@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.Semantics
-import Mathlib.ModelTheory.Semantics
+module
+
+public import Mettapedia.Logic.LP.Semantics
+public import Mathlib.ModelTheory.Semantics
 
 /-!
 # Logic-programming syntax as a first-order language
@@ -9,6 +11,8 @@ It preserves each function and predicate arity, substitution, and the existing
 Herbrand grounding semantics. Terms are translated structurally in both
 directions; no quotient or binding convention is introduced.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.FirstOrderBridge
 
@@ -34,7 +38,7 @@ def encodeTerm : Term σ → (language σ).Term σ.vars
   | .app symbol arguments =>
     .func (.function symbol) (fun position => encodeTerm (arguments position))
 
-private def decodeFunction : {arity : Nat} → FunctionSymbol σ arity →
+def decodeFunction : {arity : Nat} → FunctionSymbol σ arity →
     (Fin arity → Term σ) → Term σ
   | _, .constant symbol, _ => .const symbol
   | _, .function symbol, arguments => .app symbol arguments

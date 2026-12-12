@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Topos.PresheafPredicateTotalExponential
-import Mettapedia.GSLT.Topos.YonedaPredicateClosedComparison
-import Mathlib.CategoryTheory.Yoneda
+module
+
+public import Mettapedia.GSLT.Topos.PresheafPredicateTotalExponential
+public import Mettapedia.GSLT.Topos.YonedaPredicateClosedComparison
+public import Mathlib.CategoryTheory.Yoneda
 
 /-!
 # The Yoneda-restricted predicate theory
@@ -40,6 +42,8 @@ it.
   is taken over the Yoneda image.
 - Mac Lane–Moerdijk, "Sheaves in Geometry and Logic" (1994), Ch. I.4–I.6.
 -/
+
+@[expose] public section
 
 open _root_.CategoryTheory MonoidalCategory CartesianMonoidalCategory
 

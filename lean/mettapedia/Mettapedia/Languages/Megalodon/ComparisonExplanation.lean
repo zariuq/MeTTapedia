@@ -1,9 +1,14 @@
-import Mettapedia.Languages.Megalodon.ComparisonReceipt
+module
 
-/-! # Explaining a comparison by its recorded primitive equations
+public import Mettapedia.Languages.Megalodon.ConversionEvidence
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+
+@[expose] public section
+
+/-! # Explaining a comparison by its primitive equations
 
 The finite universe consists of the endpoints, the ground contractions
-reported by the native rules, and their term subexpressions. Union by size
+supplied as equations, and their term subexpressions. Union by size
 retains a proof forest. Constructors with equivalent children can join the
 same class. Expanding the resulting forest path gives directed primitive
 firings at explicit positions, including repeated uses of a shared fact.
@@ -74,17 +79,17 @@ def Use.apply (u : Use) (t : Pattern) : Option Pattern :=
   if u.backwards then replaceAt u.event.target u.event.source u.position t
   else replaceAt u.event.source u.event.target u.position t
 
-private inductive Reason where
+inductive Reason where
   | refl | fire (e : Event) | reverse (r : Reason) | compose (p q : Reason) | child (d : MegDir) (p : Reason)
   deriving Inhabited
 
-private def flip : Reason → Reason
+def flip : Reason → Reason
   | .refl => .refl | .reverse p => p | p => .reverse p
 
-private def join : Reason → Reason → Reason
+def join : Reason → Reason → Reason
   | .refl,q => q | p,.refl => p | p,q => .compose p q
 
-private def Reason.appendUses (r : Reason) (rev : Bool) (inner : MegPos) (rest : List Use) : List Use :=
+def Reason.appendUses (r : Reason) (rev : Bool) (inner : MegPos) (rest : List Use) : List Use :=
   match r with
   | .refl => rest
   | .fire e => ⟨e,rev,inner.reverse⟩ :: rest
@@ -93,17 +98,17 @@ private def Reason.appendUses (r : Reason) (rev : Bool) (inner : MegPos) (rest :
     else p.appendUses false inner (q.appendUses false inner rest)
   | .child d p => p.appendUses rev (d :: inner) rest
 
-private structure Node where
+structure Node where
   parent : Nat
   size : Nat
   path : Reason
   deriving Inhabited
 
-private structure Forest where
+structure Forest where
   terms : Array Pattern
   nodes : Array Node
 
-private def Forest.root (f : Forest) (i : Nat) : Nat × Reason :=
+def Forest.root (f : Forest) (i : Nat) : Nat × Reason :=
   let rec go : Nat → Nat → Reason → Nat × Reason
     | 0,j,p => (j,p)
     | fuel+1,j,p =>
@@ -111,7 +116,7 @@ private def Forest.root (f : Forest) (i : Nat) : Nat × Reason :=
       if n.parent = j then (j,p) else go fuel n.parent (join p n.path)
   go f.nodes.size i .refl
 
-private def Forest.merge (f : Forest) (i j : Nat) (reason : Reason) : Forest := Id.run do
+def Forest.merge (f : Forest) (i j : Nat) (reason : Reason) : Forest := Id.run do
   let (l,p) := f.root i
   let (r,q) := f.root j
   if l = r then return f
@@ -123,7 +128,7 @@ private def Forest.merge (f : Forest) (i j : Nat) (reason : Reason) : Forest := 
     else (f.nodes.set! r ⟨l,b.size,flip proof⟩).set! l {a with size := a.size+b.size}
   return {f with nodes}
 
-private def addTerm (nodes : Array Pattern) (t : Pattern) : Array Pattern :=
+def addTerm (nodes : Array Pattern) (t : Pattern) : Array Pattern :=
   if nodes.contains t then nodes else
     let ns := nodes.push t
     match t with
@@ -137,22 +142,20 @@ decreasing_by
   all_goals simp_wf
   all_goals omega
 
-private structure Vertex where
+structure Vertex where
   shape : Shape
   kids : List Nat
 
-private instance : Inhabited Vertex := ⟨⟨.app,[]⟩⟩
-
-private def vertex (terms : Array Pattern) (t : Pattern) : Vertex :=
+def vertex (terms : Array Pattern) (t : Pattern) : Vertex :=
   ⟨(parts t).1,(parts t).2.map (fun k => terms.idxOf k)⟩
 
-private def Forest.explain (f : Forest) (i j : Nat) : Option Reason :=
+def Forest.explain (f : Forest) (i j : Nat) : Option Reason :=
   if i = j then some .refl else
   let (l,p) := f.root i
   let (r,q) := f.root j
   if l = r then some (join p (flip q)) else none
 
-private def congruence (f : Forest) (left right : Vertex) : Option Reason := do
+def congruence (f : Forest) (left right : Vertex) : Option Reason := do
   guard (left.shape = right.shape)
   let pairs := (shapeDirs left.shape).zip (left.kids.zip right.kids)
   let children ← pairs.mapM fun (d,i,j) => do
@@ -160,20 +163,22 @@ private def congruence (f : Forest) (left right : Vertex) : Option Reason := do
     return Reason.child d proof
   return children.foldl join .refl
 
-private def saturate (vs : Array Vertex) (f : Forest) : Nat → Forest
+def saturate (vs : Array Vertex) (f : Forest) : Nat → Forest
   | 0 => f
-  | more+1 => Id.run do
-    let mut forest := f
-    let mut changed := false
-    for i in [:vs.size] do
-      for j in [:i] do
-        if (forest.root i).1 != (forest.root j).1 then
-          if let some proof := congruence forest vs[i]! vs[j]! then
-            forest := forest.merge i j proof
-            changed := true
-    if changed then return saturate vs forest more else return forest
+  | more+1 =>
+    letI : Inhabited Vertex := ⟨⟨.app, []⟩⟩
+    Id.run do
+      let mut forest := f
+      let mut changed := false
+      for i in [:vs.size] do
+        for j in [:i] do
+          if (forest.root i).1 != (forest.root j).1 then
+            if let some proof := congruence forest vs[i]! vs[j]! then
+              forest := forest.merge i j proof
+              changed := true
+      if changed then return saturate vs forest more else return forest
 
-private def propose (events : List Event) (left right : Pattern) : Option (List Use) := do
+def propose (events : List Event) (left right : Pattern) : Option (List Use) := do
   if left = right then return []
   let terms := events.foldl (fun acc e => addTerm (addTerm acc e.source) e.target) (addTerm (addTerm #[] left) right)
   let nodes := (Array.range terms.size).map (fun i => (⟨i,1,.refl⟩ : Node))

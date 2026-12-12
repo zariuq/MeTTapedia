@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentTypeInterpretation
-import Mettapedia.TypeTheory.ContextualRetainedIdentityOperations
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentTypeInterpretation
+public import Mettapedia.TypeTheory.ContextualRetainedIdentityOperations
 
 /-!
 # Native identity interpretation retaining the submitted motive function
@@ -16,6 +18,9 @@ retain the original source, annotation and typed-substitution premises. The
 old total-operation profile is unchanged; restricting such an operation gives
 meaning on a retained scope but supplies no scope-closure theorem.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

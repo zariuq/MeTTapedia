@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.GroundPathFramePermission
+module
+
+public import Mettapedia.CategoryTheory.GroundPathFramePermission
 
 /-!+# Permission readout of a complete extended path
 
@@ -6,6 +8,8 @@ The actual inductive permission witness decomposes into the entire preceding
 path and its final frame. This generic readout avoids making dependent
 elimination depend on a computed source or intermediate endpoint.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

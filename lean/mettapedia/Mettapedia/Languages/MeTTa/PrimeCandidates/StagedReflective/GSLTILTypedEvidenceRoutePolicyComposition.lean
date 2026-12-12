@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.GSLTILTypedEvidenceRoutePolicySelection
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.GSLTILTypedEvidenceRoutePolicySelection
 
 /-!
 # Compositional policy reflection for typed proof-world routes
@@ -15,6 +17,9 @@ intermediate histories; a later route may collapse those choices while the
 source-to-target composite remains fully adequate.  The checked counterexample
 below prevents a global converse from being assumed by SemanticService or a compiler.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

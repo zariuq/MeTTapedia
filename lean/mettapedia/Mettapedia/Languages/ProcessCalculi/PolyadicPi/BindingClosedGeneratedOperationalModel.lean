@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedGeneratedOperationalPresentation
-import Mettapedia.OSLF.Syntax.BindingClosedGeneratedEquations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedGeneratedOperationalPresentation
+public import Mettapedia.OSLF.Syntax.BindingClosedGeneratedEquations
 
 /-!
 # Binding operations inside the actual all-arity operational guest
@@ -9,6 +11,9 @@ all target operations. Its structural schemas follow by mapping the original
 authored declarations, rather than by supplying an operational model's laws.
 The process-object comparison reaches the actual rule guest's category vertex.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.SignatureEmbedding
-import Mathlib.Logic.Equiv.Basic
+module
+
+public import Mettapedia.Languages.Megalodon.SignatureEmbedding
+public import Mathlib.Logic.Equiv.Basic
 
 /-!
 # Constructed round trips for selected Megalodon libraries
@@ -16,6 +18,9 @@ It does not identify different axiom packages or establish the truth of an
 imported assumption. Syntax export and source parsing remain separate from
 this selected-signature equivalence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

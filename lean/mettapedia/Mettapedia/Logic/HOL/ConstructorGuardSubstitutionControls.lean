@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ConstructorGuardSubstitution
-import Mettapedia.Logic.HOL.ConstructorShapeDataGuardControls
+module
+
+public import Mettapedia.Logic.HOL.ConstructorGuardSubstitution
+public import Mettapedia.Logic.HOL.ConstructorShapeDataGuardControls
 
 /-!
 # Composed substitutions with retained premise occurrences
@@ -11,6 +13,9 @@ keeps the duplicate occurrences distinct, and the resulting retained proof
 is interpreted under a realizable final assumption list. Swapping the later
 Boolean bindings makes the target row condition false.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -139,7 +144,7 @@ theorem duplicate_occurrences_remain_distinct :
 theorem selected_last_occurrence :
     finalOccurrences.index (reindex.index ⟨2, by decide⟩) = ⟨3, by decide⟩ := rfl
 
-private def rightPremiseObservation (tree : ProofSyntax.Tree Constants) : Option ProofSyntax.RuleObservation :=
+def rightPremiseObservation (tree : ProofSyntax.Tree Constants) : Option ProofSyntax.RuleObservation :=
   match tree with
   | .node _ _ 2 children =>
       match children ⟨1, by decide⟩ with

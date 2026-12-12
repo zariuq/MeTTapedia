@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.CredalSets
+module
+
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.CredalSets
 
 /-!
 # Completion Semantics API (Credal / Interval Semantics)
@@ -18,6 +20,8 @@ See also:
 - `Mettapedia/ProbabilityTheory/ImpreciseProbability/CredalSets.lean`
   (definitions and core lemmas).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.ImpreciseProbability.CompletionSemantics
 

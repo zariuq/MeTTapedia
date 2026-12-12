@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.RecursiveMachine
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RecursiveMachine
 
 /-! The source observation of a world and a continuation is independent of its lowering. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

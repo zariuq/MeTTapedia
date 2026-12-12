@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MM0.Formats.MMB.Machine
+module
+
+public import Mettapedia.Languages.MM0.Formats.MMB.Machine
 
 /-! A successful MMB proof command keeps every existing heap cell at its
 allocation address. This is the invariant needed to cite its first publication. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.MM0.Formats.MMB
 
 private theorem popHeap {s u : State} {e : Nat} (h : s.popExpr = some (e,u)) :

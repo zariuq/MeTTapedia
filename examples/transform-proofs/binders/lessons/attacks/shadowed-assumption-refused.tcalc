@@ -1,0 +1,7 @@
+; A hypothesis named again inside the case of a variable, so that the variable's assumption is looked up
+; under a name that now means something else. Refused. (Theory with variables.)
+(theorem ctx-shadow-false ((d (typed $e $T)) (d2 (typed $e $T2)) (s (step $t $u))) (eq base (arrow base base))
+  (induct d
+    (T_App (f a) (invert d2 (f2 a2) (ih f f2 s)))
+    (T_Abs (body) (invert d2 (body2) (suppose body (v b) (ih b (body2 v) s))))
+    (variable () (induct s (ST_AppAbs (d) (invert d2 () nope)) (ST_App1 (d) (invert d2 () nope)) (ST_App2 (d s2) (invert d2 () nope))))))

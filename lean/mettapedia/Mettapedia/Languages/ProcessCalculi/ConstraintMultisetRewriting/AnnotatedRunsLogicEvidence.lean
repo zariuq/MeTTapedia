@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsLogic
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsPeak
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsLedger
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunEvidenceControls
-import Mathlib.CategoryTheory.Pi.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsLogic
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsPeak
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsLedger
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunEvidenceControls
+public import Mathlib.CategoryTheory.Pi.Basic
 
 /-!
 # Proof-relevant predicates over runs: evidence, and its propositional truncation
@@ -63,6 +65,9 @@ Separating examples, each two pieces of evidence for one history that truncation
 * `RealizationControls.realizations_separated_by_charge`: the taker fired directly, or after a
   refused attempt: attempt charge 0 and 13.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.WeightedOccurrenceControl
+module
+
+public import Mettapedia.GSLT.Core.WeightedOccurrenceControl
 
 /-!
 # Age-protected priority schedules
@@ -19,6 +21,8 @@ observation unless the frontier actually closes.  Thus an age turn every ten
 thousand priority turns is fair as a mathematical schedule, while a run stopped
 before that turn remains exhausted rather than complete.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Core.AgeProtectedSchedule
 

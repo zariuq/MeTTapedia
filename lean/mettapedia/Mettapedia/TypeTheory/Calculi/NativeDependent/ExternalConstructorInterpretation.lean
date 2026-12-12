@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalInterpretation
 
 /-!
 # Constructor interpretation and dependent readouts
@@ -9,6 +11,9 @@ dependent telescope checking. These are local realization theorems; the
 simultaneous theorem for all generated equality and judgment derivations
 requires declaration-header agreement and conversion coherence separately.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

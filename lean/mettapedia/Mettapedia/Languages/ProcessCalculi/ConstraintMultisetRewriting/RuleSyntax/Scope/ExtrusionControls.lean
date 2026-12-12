@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.RenamingControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.RenamingControls
 
 /-!
 # Extrusion of a fresh unknown by a made row
@@ -18,6 +20,8 @@ the rule's own unknown, which the opening makes fresh: the made row `2` carries 
 * **The law that fails**: privacy of the made unknown is not kept by firings that read rows of both
   sides; the made row is a channel to every reader of it, as in scope extrusion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -54,7 +58,7 @@ def shiftBy (k : ℕ) : Subst atoms := fun v => Term.var (v + k)
 
 /-- Take the token, make row `2`, the rule's unknown opened as `x₅`. -/
 def makeAt : Firing ℕ E madeProgram PUnit.unit :=
-  ⟨makeRule, Or.inl rfl, PUnit.unit, shiftBy 5, ⟨[0], [], [2]⟩, []⟩
+  ⟨makeRule, ⟨none, rfl⟩, PUnit.unit, shiftBy 5, ⟨[0], [], [2]⟩, []⟩
 
 /-- The unknown `x₅`. -/
 def five : Term atoms := .var 5
@@ -139,11 +143,11 @@ theorem besideAfter_eq : beside ownRow afterMake = besideAfter := by
 /-- The read-and-tell of the made row: read row `2`, tell it equal to `5`, make row `11`; the rule's
 unknown opened as `x₁₀`. -/
 def tellMade : Firing ℕ E madeProgram PUnit.unit :=
-  ⟨tellRule, Or.inr (Or.inr rfl), PUnit.unit, shiftBy 10, ⟨[], [2], [11]⟩, []⟩
+  ⟨tellRule, ⟨some (some PUnit.unit), rfl⟩, PUnit.unit, shiftBy 10, ⟨[], [2], [11]⟩, []⟩
 
 /-- The cross reader of the made row and the neighbour's row, its unknowns opened as `x₈`, `x₉`. -/
 def joinMade : Firing ℕ E madeProgram PUnit.unit :=
-  ⟨joinRule, Or.inr (Or.inl rfl), PUnit.unit, shiftBy 8, ⟨[], [2, 7], []⟩, []⟩
+  ⟨joinRule, ⟨some none, rfl⟩, PUnit.unit, shiftBy 8, ⟨[], [2, 7], []⟩, []⟩
 
 theorem afterMake_mentions {t : Term atoms} (mentioned : afterMake.Mentions t) : t = c 0 ∨ t = five := by
   rcases mentioned with first | second | ⟨o, present, rfl⟩

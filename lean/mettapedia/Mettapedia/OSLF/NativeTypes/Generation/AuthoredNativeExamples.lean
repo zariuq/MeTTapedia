@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Generation.AuthoredControls
-import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeDisplay
-import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeReceiptControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.AuthoredControls
+public import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeDisplay
+public import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeReceiptControls
 
 /-!
 # Original language consumers of one generated native interface
@@ -10,6 +12,9 @@ executor serve all presentations. Structural and dependent certificates are
 checked in the actual shared cube-enriched signature. Logical falsehood
 formation and failed membership remain distinct from proving negation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

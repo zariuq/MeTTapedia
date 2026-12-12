@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.Collections.TermBagSubsumption
-import Mettapedia.Algebra.Collections.FiniteUnifierBasis
+module
+
+public import Mettapedia.Algebra.Collections.TermBagSubsumption
+public import Mettapedia.Algebra.Collections.FiniteUnifierBasis
 
 /-!
 # Complete irredundant bases for bags of first-order terms
@@ -33,6 +35,8 @@ the checker of `TermBagSubsumption` decides it (`executable`); for an arbitrary
 type of variables a finite minimal complete set exists classically
 (`exists_minimal_complete`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

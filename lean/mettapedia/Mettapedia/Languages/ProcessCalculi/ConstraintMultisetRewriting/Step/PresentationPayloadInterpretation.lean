@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationRuleGrammar
-import Mathlib.Tactic.FinCases
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationRuleGrammar
+public import Mathlib.Tactic.FinCases
 
 /-! # Interpreting every authored payload constructor
 
@@ -9,6 +11,9 @@ sorts. Configuration syntax retains its occurrence list here; the existing
 configuration reader subsequently checks distinct identities before forming
 the occurrence set.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

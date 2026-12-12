@@ -1,11 +1,15 @@
-import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointPolicy
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeWeightedOverlapRegression
+module
+
+public import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointPolicy
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeWeightedOverlapRegression
 
 /-!
 # Policy-Aware Fixpoint Closure Regression
 
 Concrete disjoint/overlap fixtures lifted to the policy-aware fixpoint adapter.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointPolicyRegression
 

@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.Parsing.SourceAccumulatorReplay
-import Mettapedia.GSLT.LanguageDef.NativeOpsSourceGuestSnapshot
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.GSLT.Parsing.SourceAccumulatorReplay
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSourceGuestSnapshot
+public import Batteries.Tactic.OpenPrivate
+
+@[expose] public section
 
 /-! Original-scanner transitions over arbitrary accumulated source history. -/
 
@@ -14,7 +18,7 @@ namespace Mettapedia.GSLT.LanguageDef.NativeOpsSourceGuestScan
 open Mettapedia.GSLT.Parsing.SourceScanSegments
 open Mettapedia.GSLT.Parsing.SourceAccumulatorScan
 open NativeOpsSourceGuestSnapshot
-open private splitProgramForms parserDialectOf from Algorithms.MeTTa.Simple.Parser
+open Algorithms.MeTTa.Simple.Parser (splitProgramForms parserDialectOf)
 
 accumulator_scan_points 0 [
   1 0 false false,
@@ -2633,3 +2637,5 @@ def segment_2240 : String := "\n\n"
 def segment_2241 : String := ")"
 
 end Mettapedia.GSLT.LanguageDef.NativeOpsSourceGuestScan
+
+end

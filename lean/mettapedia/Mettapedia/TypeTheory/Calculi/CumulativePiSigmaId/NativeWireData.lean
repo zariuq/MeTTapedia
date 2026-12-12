@@ -1,7 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.CettaWireTerm
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
+module
+
+public import Mettapedia.GSLT.LanguageDef.CettaWireTerm
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
+import all Init.Prelude
 
 /-!
 # CeTTa wire data in the native scoped term carrier
@@ -17,6 +20,9 @@ or theory. The decoder is independent of typing and rejects other native
 terms. Mathematical admission remains the responsibility of the selected
 checker and its independently justified meaning.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

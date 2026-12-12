@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.TypedRowArgumentAdmission
-import Mettapedia.GSLT.LanguageDef.TypedScopedStepPremise
-import Mettapedia.OSLF.MeTTaIL.RuleBindingSiteDepth
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedRowArgumentAdmission
+public import Mettapedia.GSLT.LanguageDef.TypedScopedStepPremise
+public import Mettapedia.OSLF.MeTTaIL.RuleBindingSiteDepth
 
 /-!
 # Typed occurrence sites below authored premise binders
@@ -10,6 +12,8 @@ authored rule site adds the premise's own binder prefix. This module compares
 the two depths and uses the resulting sorted context for the executable
 occurrence substitution, including collection-rest arguments.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,12 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.Fundamental
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.Fundamental
 
 /-! Pi injectivity for the independent finite-Set/Pi source calculus, derived
 from its proved fundamental lemma. Both components are actual source
 derivations; the codomains are compared under the original left domain. -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

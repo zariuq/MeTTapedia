@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLLeibnizRepresentationSemantics
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLLeibnizMapFusionNative
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLLeibnizRepresentationSemantics
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLLeibnizMapFusionNative
 
 /-!
 # Compiled HOL proofs and their independently interpreted conclusions
@@ -14,6 +16,9 @@ The map-fusion instance traverses the original proof, abstracting its five
 original theory assumptions as explicit inputs. Those inputs are not silently
 replaced by native inductive declarations.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

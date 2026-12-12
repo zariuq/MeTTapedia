@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.PropositionalHilbertMeaning
-import Mettapedia.Languages.MM0.Translation.FirstOrderRules
+module
+
+public import Mettapedia.GSLT.LanguageDef.PropositionalHilbertMeaning
+public import Mettapedia.Languages.MM0.Translation.FirstOrderRules
 
 /-!
 # What MM0 acceptance means for propositional logic
@@ -17,6 +19,9 @@ is valid on every Kripke frame, and in the classical theory exactly when it
 is a tautology. Some formula has an accepted proof in the classical theory
 and none in the intuitionistic one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

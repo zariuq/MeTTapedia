@@ -1,6 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeKit
-import Mettapedia.Languages.MeTTa.PeTTa.ProgramReplay
-import Mettapedia.Tools.KernelReflexivity
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeKit
+public import Mettapedia.Languages.MeTTa.PeTTa.ProgramReplay
+public import Mettapedia.Tools.KernelReflexivity
+public meta import Mettapedia.Languages.MeTTa.PeTTa.ProgramReplay
 
 /-!
 # Kernel-checked blocks for closed PeTTa runs
@@ -11,6 +14,8 @@ be resumed. The proof retains the whole decoded configuration and the
 original allowance.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.CheckedSnapshotBlocks
@@ -20,15 +25,15 @@ open SpaceSemantics (Program)
 open Eval ProgramReplay
 open Lean Meta Elab Term
 
-private theorem run_after_block (program : Program) (fuel remaining : Nat)
+protected theorem run_after_block (program : Program) (fuel remaining : Nat)
     (source target : Snapshot) (checked : retainedSnapshot program fuel source = target) :
     run program (fuel + remaining) source.decode = run program remaining target.decode := by
   rw [← checked, retainedSnapshot_decode, ← run_advance program remaining, advance_split, run_advance]
 
-private def withCore (core : List Atom) (snapshot : Snapshot) : Snapshot :=
+protected def withCore (core : List Atom) (snapshot : Snapshot) : Snapshot :=
   { snapshot with core }
 
-private def propose (program : Program) (fuel width : Nat)
+protected def propose (program : Program) (fuel width : Nat)
     (initial : Snapshot) : List (Nat × Bool × Snapshot) := Id.run do
   let mut proposals := []
   let mut previous := initial
@@ -37,12 +42,14 @@ private def propose (program : Program) (fuel width : Nat)
     let paid := min width remaining
     let reached := retainedSnapshot program paid previous
     let sharesCore := reached.core == initial.core
-    let payload := if sharesCore then withCore [] reached else reached
+    let payload := if sharesCore then CheckedSnapshotBlocks.withCore [] reached else reached
     proposals := (paid, sharesCore, payload) :: proposals
     remaining := remaining - paid
     previous := reached
     if (step program reached.decode).isNone then break
   return proposals.reverse
+
+meta section Elaboration
 
 local instance : ToExpr Atom where
   toExpr := BridgeKit.atomToExpr
@@ -54,18 +61,20 @@ deriving instance ToExpr for Control
 deriving instance ToExpr for Frame
 deriving instance ToExpr for Snapshot
 
-private def closedArgument (stx : Syntax) (type : Expr) : TermElabM Expr := do
+protected def closedArgument (stx : Syntax) (type : Expr) : TermElabM Expr := do
   let term ← elabTermEnsuringType stx type
   synthesizeSyntheticMVarsNoPostponing
   let term ← instantiateMVars term
   if term.hasFVar || term.hasMVar || term.hasLevelParam || term.hasSorry || (← getEnv).hasUnsafe term then
     throwErrorAt stx "Expected a closed safe argument"
   return term
+open Mettapedia.Languages.MeTTa.PeTTa.CheckedSnapshotBlocks (closedArgument)
 
-private def verifiedEquality (target : Expr) : TermElabM Expr := do
+protected def verifiedEquality (target : Expr) : TermElabM Expr := do
   let proof ← elabTerm (← `(by kernel_reflexivity)) (some target)
   synthesizeSyntheticMVarsNoPostponing
   instantiateMVars proof
+open Mettapedia.Languages.MeTTa.PeTTa.CheckedSnapshotBlocks (verifiedEquality)
 
 syntax "retained_run% " term:max ", " term:max ", " num ", " num : term
 
@@ -78,7 +87,7 @@ elab_rules : term
       let width := width.getNat
       if width = 0 then throwError "The replay block size must be positive"
       let budget := mkNatLit fuel
-      let code := mkApp4 (Lean.mkConst ``propose) program budget (mkNatLit width) initial
+      let code := mkApp4 (Lean.mkConst ``Mettapedia.Languages.MeTTa.PeTTa.CheckedSnapshotBlocks.propose) program budget (mkNatLit width) initial
       let proposals ← unsafe evalExpr (List (Nat × Bool × Snapshot))
         (toTypeExpr (List (Nat × Bool × Snapshot))) code
       let core := mkApp (Lean.mkConst ``Snapshot.core) initial
@@ -90,14 +99,16 @@ elab_rules : term
         unless 0 < paid && paid ≤ remaining do throwError "Invalid proposed replay block"
         remaining := remaining - paid
         let literal := toExpr packet
-        let staged := if sharesCore then mkApp2 (Lean.mkConst ``withCore) core literal else literal
+        let staged := if sharesCore then mkApp2 (Lean.mkConst ``Mettapedia.Languages.MeTTa.PeTTa.CheckedSnapshotBlocks.withCore) core literal else literal
         let target ← mkAuxDefinition (← mkAuxName `replaySnapshot) snapshotType staged (compile := false)
         let actual := mkApp3 (Lean.mkConst ``retainedSnapshot) program (mkNatLit paid) previous
         let checked ← verifiedEquality (← mkEq actual target)
-        let hop := mkAppN (Lean.mkConst ``run_after_block)
+        let hop := mkAppN (Lean.mkConst ``Mettapedia.Languages.MeTTa.PeTTa.CheckedSnapshotBlocks.run_after_block)
           #[program, mkNatLit paid, mkNatLit remaining, previous, target, checked]
         result ← mkEqTrans result hop
         previous := target
       return result
+
+end Elaboration
 
 end Mettapedia.Languages.MeTTa.PeTTa.CheckedSnapshotBlocks

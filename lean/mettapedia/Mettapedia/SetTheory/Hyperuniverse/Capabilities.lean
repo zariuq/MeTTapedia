@@ -1,10 +1,12 @@
-import Mettapedia.SetTheory.Hyperuniverse.Membership
-import Mettapedia.TypeTheory.TarskiUniverseCapabilities
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ZFSet
-import Mathlib.Logic.Function.Basic
-import Mathlib.Logic.Small.Defs
-import Mathlib.SetTheory.Ordinal.Family
-import Mathlib.SetTheory.ZFC.Ordinal
+module
+
+public import Mettapedia.SetTheory.Hyperuniverse.Membership
+public import Mettapedia.TypeTheory.TarskiUniverseCapabilities
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ZFSet
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Logic.Small.Defs
+public import Mathlib.SetTheory.Ordinal.Family
+public import Mathlib.SetTheory.ZFC.Ordinal
 
 /-!
 # Codes read off the closed-set limit, and the hypersets
@@ -16,6 +18,8 @@ No injective map carries every hyperset into the carrier.
 Replacement fails: the carrier is infinite, so some subclass is not closed,
 and that subclass is a functional image of the universal set.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -75,7 +79,7 @@ example : Nonempty (setCode.Cumulative noBelow) := ⟨cumulativeEmpty⟩
 /-! ## A two-point code, and the failure of dependent products -/
 
 /-- The closed set whose only points are the empty set and the universal set. -/
-def bitCarrier : Set N := {emptySet, univSet}
+noncomputable def bitCarrier : Set N := {emptySet, univSet}
 
 theorem bitCarrier_compact : IsCompact bitCarrier :=
   (isCompact_singleton (x := univSet)).insert emptySet

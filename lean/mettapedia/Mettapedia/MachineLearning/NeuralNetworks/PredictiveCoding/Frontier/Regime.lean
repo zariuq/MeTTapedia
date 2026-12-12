@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.DepthPathology
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.MuPCDepthCredit
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LocalityCeiling
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.DepthPathology
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.MuPCDepthCredit
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LocalityCeiling
 
 /-!
 # Predictive-coding regime index
@@ -15,6 +17,8 @@ extends from one regime to another.  Later frontier files use it to keep
 one-step, finite-settling, equilibrium, plain-chain, residual, and Depth-μP
 claims separate.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier
 

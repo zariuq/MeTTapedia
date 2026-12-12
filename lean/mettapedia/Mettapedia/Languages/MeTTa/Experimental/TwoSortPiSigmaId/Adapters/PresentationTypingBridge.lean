@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PresentationBoundary
+module
+
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PresentationBoundary
 
 /-!
 # The regular intrinsic/Pattern two-sort typing bridge
@@ -8,6 +10,9 @@ locally nameless Pattern presentation.  Cofinite binder cases are transported
 by the proved substitution principle, so no alpha-equivalence axiom or chosen
 fresh-name convention enters the bridge.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PresentationTypingBridge
 

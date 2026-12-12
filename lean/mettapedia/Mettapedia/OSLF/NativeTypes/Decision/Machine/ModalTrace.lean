@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Decision.Machine.Trace
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.Machine.Trace
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

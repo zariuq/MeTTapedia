@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzNoUniformDissipation
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzNoUniformDissipation
 
 /-!
 # Regression checks for no-uniform past dissipation obstructions
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

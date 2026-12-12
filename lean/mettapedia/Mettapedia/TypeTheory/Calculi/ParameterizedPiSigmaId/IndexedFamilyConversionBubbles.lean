@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyChecking
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionElaboration
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyChecking
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionElaboration
 
 /-!
 # Typed declaration computations elaborated to finite conversion certificates
@@ -16,6 +18,9 @@ composition. These are typed declaration computations in the original
 declaration calculus. Uniform raw subject preservation, normalization and an
 object-theory equality interpretation remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

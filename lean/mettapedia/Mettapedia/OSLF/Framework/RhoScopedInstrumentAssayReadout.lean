@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoScopedInstrumentQuestionTranslation
-import Mettapedia.OSLF.Framework.RhoScopedFundedNativeAssays
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopedInstrumentQuestionTranslation
+public import Mettapedia.OSLF.Framework.RhoScopedFundedNativeAssays
 
 /-!
 # Native paid assay answers in the original binding observer system
@@ -10,6 +12,9 @@ translated finite-stage observer certificate at its exact target. The
 native witness, complete firing, public routing data and resource ledger
 remain separate retained data throughout this comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

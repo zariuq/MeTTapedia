@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatLiveOnlySampleKernelObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatLiveOnlySampleKernelObstruction
 
 /-!
 # Regression Tests for Componentwise Live-Only Sample/Shift Obstruction
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

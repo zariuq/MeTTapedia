@@ -24,9 +24,12 @@ The tree is canonical; both English and LaTeX are generated views.
 - `PaperStmt`   — sentence-level paper statement
 - `PaperDoc`    — document structure (sections, sequences)
 -/
+module
 
-import Mettapedia.Languages.GF.OntologyCNL
-import Mettapedia.Languages.GF.CommentCNL
+public import Mettapedia.Languages.GF.OntologyCNL
+public import Mettapedia.Languages.GF.CommentCNL
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.PaperCNL
 

@@ -1,11 +1,15 @@
-import Mettapedia.Computability.PNP.SharedExactABCompressionObstructionDecisionList
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.SharedExactABCompressionObstructionDecisionList
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Shared Exact `(a, b)` Route Regression
 
 Small theorem-level checks for the shared-basis raw exact `(a, b)` route.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

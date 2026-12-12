@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.NondeterminismCarrier
-import Mettapedia.Languages.MeTTa.HE.ProducerChoicePoint
-import Mettapedia.GSLT.Dynamics.ContextualEffectHandlers
+module
+
+public import Mettapedia.Languages.MeTTa.HE.NondeterminismCarrier
+public import Mettapedia.Languages.MeTTa.HE.ProducerChoicePoint
+public import Mettapedia.GSLT.Dynamics.ContextualEffectHandlers
 
 /-!
 # Let/Chain Resumption Refinement
@@ -31,6 +33,9 @@ currently evaluate the source expression eagerly into an `OutcomeSet`, then
 iterate those results to evaluate bodies. This file proves that the same
 observable behavior can be recovered by a resumable source/body frame split.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

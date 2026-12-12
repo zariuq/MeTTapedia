@@ -1,6 +1,11 @@
-import Mettapedia.Languages.VibeITP.Spec.ProtocolRuns
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolRuns
 
 /-! The ordered transcript of actual successful challenge registrations. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

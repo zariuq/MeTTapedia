@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MM0.Presentation.SpecificationExecution
+module
+
+public import Mettapedia.Languages.MM0.Presentation.SpecificationExecution
+
+@[expose] public section
 
 /-!
 # Exact authored MM0 verification against a fixed specification
@@ -174,3 +178,5 @@ theorem verify_eventually_stable (specification : List SpecificationEntry) (decl
   (verify_computes specification declarations).at_least
 
 end Mettapedia.Languages.MM0.Presentation.ComputationalSpecification
+
+end

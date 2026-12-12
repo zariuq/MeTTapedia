@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeWithoutQuery
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeWithoutQuery
 
 /-!
 # The reached typed return distinguishes publication from re-entry
@@ -8,6 +10,8 @@ run reached. Stops, direct delivery, and stack overflow can replay
 without a type service. Other completed branches must exhibit their
 actual cast or interpreted continuation, not a purported empty word.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

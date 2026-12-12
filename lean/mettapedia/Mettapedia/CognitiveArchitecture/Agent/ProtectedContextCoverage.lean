@@ -1,4 +1,7 @@
-import Std
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Std
 
 /-!
 # Protected context coverage with recoverable provenance
@@ -25,6 +28,8 @@ with durable evidence part of the checked interface.  These are model theorems,
 not a verification claim about a particular native ledger or renderer.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.CognitiveArchitecture.Agent.ProtectedContextCoverage
@@ -41,13 +46,15 @@ structure History (Id : Type u) (Payload : Type v) where
 structure Occurrence (Id : Type u) (Payload : Type v) where
   id : Id
   payload : Payload
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.ProtectedContextCoverage.Occurrence
 
 /-- A prompt item is either full evidence or a supported provenance reference. -/
 inductive Item (Id : Type u) (Payload : Type v) where
   | inline (occurrence : Occurrence Id Payload)
   | reference (id : Id)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.ProtectedContextCoverage.Item
 
 namespace Item
 
@@ -67,7 +74,8 @@ inductive PreparationError (Id : Type u) where
   | absent (id : Id)
   | unavailable (id : Id)
   | insufficientBudget
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.ProtectedContextCoverage.PreparationError
 
 /-- Resolve the policy's required occurrences in policy order. -/
 def resolveRequired [DecidableEq Id] (history : History Id Payload)
@@ -118,7 +126,8 @@ def project [DecidableEq Id] (history : History Id Payload)
 
 structure Prompt (Id : Type u) (Payload : Type v) where
   items : List (Item Id Payload)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.ProtectedContextCoverage.Prompt
 
 /-- Protected assembly adds no evidence and drops no projected item. -/
 def assemble (items : List (Item Id Payload)) : Prompt Id Payload := ⟨items⟩

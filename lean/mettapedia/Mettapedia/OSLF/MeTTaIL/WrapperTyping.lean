@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.WrapperLaws
-import Mettapedia.OSLF.MeTTaIL.LawNormalTyping
+module
+
+public import Mettapedia.OSLF.MeTTaIL.WrapperLaws
+public import Mettapedia.OSLF.MeTTaIL.LawNormalTyping
 
 /-!
 # Wrapper laws keep typing
@@ -15,6 +17,9 @@ that no parameter other than a bare constructor's own mention a collection of a 
 - `WrapperStep.hasType`: one wrapper step, left to right, keeps the type of an object term at a type
   without collections of a flattening kind.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -51,16 +56,12 @@ theorem matchesParameterRepresentation_wrapper {parameter : TermParam} {left rig
   cases parameter with
   | simple => trivial
   | abstractionNamed binder name type =>
-    obtain ⟨body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp matched
+    obtain ⟨_, body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp matched
     cases step with
-    | lambda _ => exact (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mpr ⟨_, rfl⟩
+    | lambda _ => exact (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mpr ⟨_, _, rfl⟩
   | multiAbstractionNamed binders name type =>
     cases step with
-    | multiLambda _ =>
-      rename_i binders' _ _ _
-      cases binders' with
-      | nil => trivial
-      | cons => simp [MatchesParameterRepresentation] at matched
+    | multiLambda _ => trivial
     | _ => simp [MatchesParameterRepresentation] at matched
 
 /-- Arguments of a constructor whose parameters mention no collection of a flattening kind. -/

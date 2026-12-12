@@ -1,3 +1,5 @@
+module
+
 /-!
 # Erased code equations
 
@@ -24,6 +26,8 @@ Every Lean name becomes a PeTTa symbol. The spelling keeps the familiar
 dotted form and escapes every character that is not safe in a symbol; the
 exporter refuses an export in which two names share a symbol.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Lean.CodeEquations
 

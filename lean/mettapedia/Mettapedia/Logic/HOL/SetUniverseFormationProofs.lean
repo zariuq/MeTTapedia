@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.SetUniverseProofs
-import Mettapedia.Logic.HOL.SetTraceProductProofs
+module
+
+public import Mettapedia.Logic.HOL.SetUniverseProofs
+public import Mettapedia.Logic.HOL.SetTraceProductProofs
 
 /-!
 # Retained universe formation for constructed pairs, sums and products
@@ -9,6 +11,9 @@ constructions. Pairing uses the existing decided-index replacement program;
 dependent sums use indexed replacement and union; trace products use bounded
 separation. No derived formation statement is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -119,7 +124,7 @@ def sumClosed (universeSet domain : Term Const Γ object) (family : Term Const �
   apply ProofSyntax.castIndices rfl ?_ retained
   simp only [HOL.weaken,SetDependentSumProofs.rename_familyMap,member]
 
-private theorem weakenSupportFamily (domain : Term Const Γ object) (family : Term Const Γ mapping) :
+theorem weakenSupportFamily (domain : Term Const Γ object) (family : Term Const Γ mapping) :
     HOL.weaken (σ := object) (SetTraceProductProofs.supportFamily core domain family) =
       SetTraceProductProofs.supportFamily core (HOL.weaken domain) (HOL.weaken family) := by
   simpa only [HOL.subst_ofRename,HOL.weaken] using

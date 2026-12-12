@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Contexts.Invertible
-import Mettapedia.GSLT.LanguageDef.Contexts.Controls.OverObservation
+module
+
+public import Mettapedia.GSLT.LanguageDef.Contexts.Invertible
+public import Mettapedia.GSLT.LanguageDef.Contexts.Controls.OverObservation
 
 /-!
 # A hosting and exhausting morphism that is not the identity
@@ -14,6 +16,9 @@ neither hosting nor exhausting, and the inclusion into the theory with an
 observing constructor is hosting and not exhausting.  The exchange is the
 positive example beside those two.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

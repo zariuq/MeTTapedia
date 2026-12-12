@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.MeTTa.Equality
-import Mettapedia.Languages.HOLLight.MeTTa.ListOperations
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.Equality
+public import Mettapedia.Languages.HOLLight.MeTTa.ListOperations
 
 /-!
 # Authored HOL transitivity on retained theorem data
@@ -10,6 +12,9 @@ Its finite hypothesis and dependency lists retain their actual source order.
 These are execution laws for the helper, not admission of caller-supplied
 theorem data to the checked cache.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.FundedHMLMachine
+module
+
+public import Mettapedia.Logic.FundedHMLMachine
 
 /-!
 # Actual purse-limited execution of independently compiled modal programs
@@ -12,6 +14,8 @@ Successful unbounded execution earns the exact funded prefix length. The
 compiler comparison supplies this hypothesis for every admitted formula,
 independently of the controller and the funded transition presentation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.PresheafNativeRefinementRestriction
+module
+
+public import Mettapedia.TypeTheory.PresheafNativeRefinementRestriction
 
 /-!
 # Refinement cells of the actual native theory action
@@ -8,6 +10,9 @@ complete native evidence cell. The resulting refinement cell has its
 forgetting square, identity and vertical-composition laws, and commutes with
 the restriction comparison on the chosen native sum/truth presentation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

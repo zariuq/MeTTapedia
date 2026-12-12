@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsFormedAppend
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsFormedAppend
 
 /-!
 # Interpretation of formed evidence along a theory extension
@@ -33,6 +35,8 @@ action (`appendRootAction`), and append's formed evidence, substituted by `a ↦
 interpreted, agrees with interpreting first and substituting after
 (`append_interpretation_coherent`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Dedup
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Term
+module
+
+public import Mathlib.Data.List.Dedup
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Term
 
 /-!
 # Template scope, part 2: elaboration (who owns a `$` name)
@@ -33,6 +35,8 @@ stay free in the elaborated term.
   control (the `lam w` program), where re-elaborating the inlined text changes
   ownership and the answers.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

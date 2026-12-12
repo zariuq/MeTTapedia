@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeInstrumentProfile
-import Mettapedia.OSLF.Syntax.SortedCommutativeContextMonomorphisms
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeInstrumentProfile
+public import Mettapedia.OSLF.Syntax.SortedCommutativeContextMonomorphisms
 
 /-!
 # Actual sorted probe-labelled firing and retained receipts
@@ -10,6 +12,8 @@ a literal probe-labelled transition, with its entire raw argument tuple,
 selected position and independently supplied origin retained beside the step.
 No inhabited-origin assumption or deterministic quotient root view is used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

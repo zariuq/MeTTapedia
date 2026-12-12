@@ -1,8 +1,10 @@
-import Mathlib.Algebra.BigOperators.Group.List.Lemmas
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Predictions
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.TypedRegisters
-import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.InterferenceGram
-import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.MetricDictionary
+module
+
+public import Mathlib.Algebra.BigOperators.Group.List.Lemmas
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Predictions
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.TypedRegisters
+public import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.InterferenceGram
+public import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.MetricDictionary
 
 /-!
 # CAROM as a gated workspace decoder
@@ -25,6 +27,9 @@ Nothing here claims that a trained nonlinear decoder has the linear spectrum,
 finite-depth optimum, or quadratic Hessians used by the formal model.  Whether
 the theorem-predicted diagnostics track OEIS yield remains empirical.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

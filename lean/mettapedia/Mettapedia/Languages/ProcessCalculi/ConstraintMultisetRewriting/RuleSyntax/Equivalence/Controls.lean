@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Separations
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.ProgramLaws
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Separations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.ProgramLaws
 
 /-!
 # Controls for the laws, related pairs, and what each barb sees, at one frame
@@ -50,6 +52,8 @@ support on the observable names only. That congruence is not built here.
 * `unsolvable_barbs`: at unsolvable knowledge every must-barb of a present row holds and no may-barb.
 * `sevens_barbs` (in `Separations`): may-barbs do not count rows; contexts do (`count_separates`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -122,7 +126,7 @@ theorem deadRule_neverFires : NeverFires X deadRule := by
   exact absurd (Term.const.inj same) (by decide)
 
 /-- **A rule that never fires may be dropped, an instance.** -/
-theorem dead_example : Cong ⟨∅ ∪ {deadRule}, oneSeven⟩ ⟨∅, oneSeven⟩ :=
+theorem dead_example : Cong ⟨∅ + {deadRule}, oneSeven⟩ ⟨∅, oneSeven⟩ :=
   neverFires_congruent deadRule_neverFires ∅ oneSeven
 
 /-- Tell `x = 5`. -/
@@ -130,7 +134,7 @@ def tellX : Rule Tm := ⟨PUnit.unit, ⟨[], [], [(x, c 5)], [], []⟩, []⟩
 
 /-- **An entailed guard may be dropped, an instance**: tell `x = 5` and guard `x = 5`. -/
 theorem guard_example (s : State Tm ℕ) :
-    Cong ⟨∅ ∪ {withGuard tellX x (c 5)}, s⟩ ⟨∅ ∪ {tellX}, s⟩ :=
+    Cong ⟨∅ + {withGuard tellX x (c 5)}, s⟩ ⟨∅ + {tellX}, s⟩ :=
   entailedGuard_congruent (fun _ h told => told (x, c 5) (List.mem_singleton_self _))
     (by simp [tellX, Rule.terms]) (by simp [tellX, Rule.terms]) ∅ s
 
@@ -166,7 +170,7 @@ def mentionsY : State Tm ℕ := ⟨PUnit.unit, [(y, y)], ∅, fun _ => c 0⟩
 `y`. -/
 theorem opening_avoids_y (ext : PUnit) (ι : Subst atoms) (selection : Selection ℕ)
     (seen : List (Finset ℕ))
-    (fresh : (⟨tellX, Set.mem_singleton _, ext, ι, selection, seen⟩ :
+    (fresh : (⟨tellX, Program.singletonOccurrence _, ext, ι, selection, seen⟩ :
       Firing ℕ E ({tellX} : Program Tm) mentionsY.frame).Fresh X mentionsY) :
     ∃ z, z ≠ 1 ∧ ι 0 = .var z := by
   obtain ⟨u, state, rule⟩ := fresh PUnit.unit (fun _ => c 0) (fun _ => c 1)
@@ -202,7 +206,7 @@ theorem support_separates :
   -- The left side opens the rule's unknown as `y`, which it does not mention, and binds it.
   let ι : Subst atoms := fun _ => y
   let f : Firing ℕ E ({tellX} : Program Tm) unmentioned.frame :=
-    ⟨tellX, Set.mem_singleton _, PUnit.unit, ι, ⟨[], [], []⟩, []⟩
+    ⟨tellX, Program.singletonOccurrence _, PUnit.unit, ι, ⟨[], [], []⟩, []⟩
   have admitted : f.Admits X unmentioned := by
     refine (admits_iff f).mpr ⟨?_, ⟨List.nodup_nil, List.nodup_nil, rfl, rfl, rfl, rfl⟩, ?_, ?_, ?_, ?_⟩
     · intro b g h
@@ -224,8 +228,8 @@ theorem support_separates :
     · intro q inside
       exact absurd inside List.not_mem_nil
   obtain ⟨T', moved, related'⟩ := candidate_congruent.reduces related (reduces_of_admits f admitted)
-  obtain ⟨program, ⟨rule, member, ext, ι', selection, seen⟩, admittedG, reached⟩ := moved
-  have isRule : rule = tellX := member
+  obtain ⟨program, ⟨rule, ⟨_, member⟩, ext, ι', selection, seen⟩, admittedG, reached⟩ := moved
+  have isRule : rule = tellX := member.symm
   subst isRule
   obtain ⟨freshG, -, -, -, -, -⟩ := (admits_iff _).mp admittedG
   obtain ⟨z, notOne, opened⟩ := opening_avoids_y ext ι' selection seen freshG
@@ -241,7 +245,7 @@ theorem support_separates :
     refine ⟨π 0, Finset.mem_union_right _ (Finset.mem_map_of_mem _ (Finset.mem_singleton_self 0)),
       PUnit.unit, fun v => if v = z then c 5 else c 6, Subst.id atoms, ?_, ?_⟩
     · intro e inside
-      have inside' : e ∈ (⟨tellX, Set.mem_singleton _, ext, ι', selection, seen⟩ :
+      have inside' : e ∈ (⟨tellX, Program.singletonOccurrence _, ext, ι', selection, seen⟩ :
           Firing ℕ E ({tellX} : Program Tm) mentionsY.frame).information X mentionsY := by
         rw [← reached] at inside
         exact inside
@@ -284,9 +288,8 @@ theorem tautology_observable :
     (∀ σ : Subst atoms, X.Solves (a := PUnit.unit) (b := PUnit.unit) σ (y, y)) ∧
       ¬ Cong ⟨∅, unmentioned⟩ ⟨∅, mentionsY⟩ := by
   refine ⟨fun σ => rfl, fun related => support_separates.2 ?_⟩
-  have added : Cong ⟨∅ ∪ {tellX}, unmentioned⟩ ⟨∅ ∪ {tellX}, mentionsY⟩ := related.addRules {tellX}
-  rw [Set.empty_union] at added
-  exact added
+  have added : Cong ⟨∅ + {tellX}, unmentioned⟩ ⟨∅ + {tellX}, mentionsY⟩ := related.addRules {tellX}
+  exact ((congruent_of_support (by simp) _).trans added).trans (congruent_of_support (by simp) _)
 
 /-! ## A rule that waits for a row cannot be dropped -/
 
@@ -294,8 +297,8 @@ theorem tautology_observable :
 def takeNine : Rule Tm := ⟨PUnit.unit, ⟨[c 9], [], [], [], [c 5]⟩, []⟩
 
 theorem takeNine_stuck_empty : ¬ Moves ⟨{takeNine}, empty⟩ := by
-  rintro ⟨T, -, ⟨rule, member, ext, ι, selection, seen⟩, admitted, -⟩
-  have isRule : rule = takeNine := member
+  rintro ⟨T, -, ⟨rule, ⟨_, member⟩, ext, ι, selection, seen⟩, admitted, -⟩
+  have isRule : rule = takeNine := member.symm
   subst isRule
   obtain ⟨-, ⟨-, -, takeLength, -, -, -⟩, enabled, -, -, -⟩ := (admits_iff _).mp admitted
   obtain ⟨o, taken⟩ := List.length_eq_one_iff.mp takeLength.symm
@@ -312,7 +315,7 @@ theorem dormant_rule_separated :
   apply empty_stuck _ (moves_of_congruent related' ?_)
   let s := addRows empty {0} (fun _ => c 9)
   let f : Firing ℕ E ({takeNine} : Program Tm) s.frame :=
-    ⟨takeNine, Set.mem_singleton _, PUnit.unit, Subst.id atoms, ⟨[0], [], [1]⟩, []⟩
+    ⟨takeNine, Program.singletonOccurrence _, PUnit.unit, Subst.id atoms, ⟨[0], [], [1]⟩, []⟩
   have admitted : f.Admits X s := by
     refine (admits_iff f).mpr ⟨?_, ⟨List.nodup_singleton _, List.nodup_singleton _, rfl, rfl, rfl,
       rfl⟩, ?_, ?_, ?_, ?_⟩
@@ -349,9 +352,9 @@ def readMake : Rule Tm := ⟨PUnit.unit, ⟨[], [x], [], [], [c 5]⟩, []⟩
 /-- One row `6`. -/
 def rowSix : State Tm ℕ := ⟨PUnit.unit, [], {0}, fun _ => c 6⟩
 
-theorem readMake_moves : Moves ⟨∅ ∪ {readMake}, rowSix⟩ := by
-  let f : Firing ℕ E (∅ ∪ {readMake}) rowSix.frame :=
-    ⟨readMake, Or.inr (Set.mem_singleton _), PUnit.unit, Subst.id atoms, ⟨[], [0], [1]⟩, []⟩
+theorem readMake_moves : Moves ⟨∅ + {readMake}, rowSix⟩ := by
+  let f : Firing ℕ E (∅ + {readMake}) rowSix.frame :=
+    ⟨readMake, ⟨.inr PUnit.unit, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[], [0], [1]⟩, []⟩
   have admitted : f.Admits X rowSix := by
     refine (admits_iff f).mpr ⟨?_, ⟨List.nodup_nil, List.nodup_singleton _, rfl, rfl, rfl, rfl⟩,
       ?_, ?_, ?_, ?_⟩
@@ -383,11 +386,11 @@ theorem readMake_moves : Moves ⟨∅ ∪ {readMake}, rowSix⟩ := by
       exact absurd inside List.not_mem_nil
   exact ⟨_, reduces_of_admits f admitted⟩
 
-theorem guarded_readMake_stuck : ¬ Moves ⟨∅ ∪ {withGuard readMake x (c 5)}, rowSix⟩ := by
+theorem guarded_readMake_stuck : ¬ Moves ⟨∅ + {withGuard readMake x (c 5)}, rowSix⟩ := by
   rintro ⟨T, -, ⟨rule, member, ext, ι, selection, seen⟩, admitted, -⟩
-  rcases (Set.mem_union _ _ _).mp member with none | isRule
-  · exact Set.notMem_empty _ none
-  have same : rule = withGuard readMake x (c 5) := isRule
+  rcases Program.mem_add.mp ⟨member.1, member.2⟩ with none | isRule
+  · exact Program.notMem_empty none
+  have same : rule = withGuard readMake x (c 5) := Program.mem_singleton.mp isRule
   subst same
   obtain ⟨-, ⟨-, -, -, readLength, -, -⟩, enabled, ⟨b, σ, solved⟩, checks, -⟩ :=
     (admits_iff _).mp admitted
@@ -408,7 +411,7 @@ theorem guarded_readMake_stuck : ¬ Moves ⟨∅ ∪ {withGuard readMake x (c 5)
 theorem guard_not_entailed_separated :
     ¬ X.Entails (a := PUnit.unit) readMake.body.tell (fun b h => X.E (a := b)
         (X.act (a := PUnit.unit) (b := b) h x) (X.act (a := PUnit.unit) (b := b) h (c 5))) ∧
-      ¬ Cong ⟨∅ ∪ {withGuard readMake x (c 5)}, rowSix⟩ ⟨∅ ∪ {readMake}, rowSix⟩ := by
+      ¬ Cong ⟨∅ + {withGuard readMake x (c 5)}, rowSix⟩ ⟨∅ + {readMake}, rowSix⟩ := by
   refine ⟨fun entailed => ?_, fun related => guarded_readMake_stuck
     (moves_of_congruent related.symm readMake_moves)⟩
   have holds : Subst.applyTerm (fun _ => c 6) x = Subst.applyTerm (fun _ => c 6) (c 5) :=
@@ -420,9 +423,9 @@ theorem guard_not_entailed_separated :
 /-- Take two `7`s, make a `5`: no check, no collect query. -/
 def takeTwoSevens : Rule Tm := ⟨PUnit.unit, ⟨[c 7, c 7], [], [], [], [c 5]⟩, []⟩
 
-theorem takeTwo_moves : Moves ⟨∅ ∪ {takeTwoSevens}, twoSevens⟩ := by
-  let f : Firing ℕ E (∅ ∪ {takeTwoSevens}) twoSevens.frame :=
-    ⟨takeTwoSevens, Or.inr (Set.mem_singleton _), PUnit.unit, Subst.id atoms, ⟨[0, 1], [], [2]⟩, []⟩
+theorem takeTwo_moves : Moves ⟨∅ + {takeTwoSevens}, twoSevens⟩ := by
+  let f : Firing ℕ E (∅ + {takeTwoSevens}) twoSevens.frame :=
+    ⟨takeTwoSevens, ⟨.inr PUnit.unit, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[0, 1], [], [2]⟩, []⟩
   have admitted : f.Admits X twoSevens := by
     refine (admits_iff f).mpr ⟨?_, ⟨by decide, List.nodup_singleton _, rfl, rfl, rfl, rfl⟩, ?_, ?_, ?_, ?_⟩
     · apply fresh_of_ground action twoSevens f
@@ -448,11 +451,11 @@ theorem takeTwo_moves : Moves ⟨∅ ∪ {takeTwoSevens}, twoSevens⟩ := by
       exact absurd inside List.not_mem_nil
   exact ⟨_, reduces_of_admits f admitted⟩
 
-theorem takeTwo_stuck : ¬ Moves ⟨∅ ∪ {takeTwoSevens}, oneSeven⟩ := by
+theorem takeTwo_stuck : ¬ Moves ⟨∅ + {takeTwoSevens}, oneSeven⟩ := by
   rintro ⟨T, -, ⟨rule, member, ext, ι, selection, seen⟩, admitted, -⟩
-  rcases (Set.mem_union _ _ _).mp member with none | isRule
-  · exact Set.notMem_empty _ none
-  have same : rule = takeTwoSevens := isRule
+  rcases Program.mem_add.mp ⟨member.1, member.2⟩ with none | isRule
+  · exact Program.notMem_empty none
+  have same : rule = takeTwoSevens := Program.mem_singleton.mp isRule
   subst same
   obtain ⟨-, ⟨takenNodup, -, takeLength, -, -, -⟩, enabled, -, -, -⟩ := (admits_iff _).mp admitted
   have inside : selection.taken.toFinset ⊆ oneSeven.present := enabled.taken_subset

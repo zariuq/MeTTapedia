@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeededModel
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeededModel
 
 /-!
 # Scaled Seeded Frontier for the Windowed Cole-Hopf Heat Route
@@ -10,6 +12,8 @@ current windowed heat vorticity field, while pressure remains zero.
 The result is still local and still does not claim the real NS PDE.  But it
 does make the compatibility mouth nontrivial on the actual current route.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

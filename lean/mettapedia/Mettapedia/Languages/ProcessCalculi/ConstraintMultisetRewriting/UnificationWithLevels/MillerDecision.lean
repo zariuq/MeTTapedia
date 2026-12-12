@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.MillerSolver
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.MillerSolver
 
 /-!
 # Miller patterns are decided: a principal answer or no solution
@@ -23,6 +25,8 @@ no solution. The condition of distinct locals cannot be dropped: the non-pattern
 without a principal answer (`MillerControls`). It is not the sharp boundary of principality: some stores with
 repeated arguments have principal answers (`X x x ≐ gnd` has only `X := gnd`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

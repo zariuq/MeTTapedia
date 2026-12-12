@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.CarveOuts.WellFoundedBubble
+module
+
+public import Mettapedia.SetTheory.CarveOuts.WellFoundedBubble
 
 /-!
 # The hyperset values of two finite graphs
@@ -14,6 +16,8 @@ import Mettapedia.SetTheory.CarveOuts.WellFoundedBubble
   and it is neither `∅` nor the Quine atom (`decorate_nest_point_ne_empty`,
   `decorate_nest_point_ne_quineAtom`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

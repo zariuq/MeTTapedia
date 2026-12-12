@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionFrame
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaReserve
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionFrame
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaReserve
 
 /-!
 # Reserving one entry of the native binding trail
@@ -9,6 +11,9 @@ is also the root used to decode the trail. The descriptor
 adds one trail pointer to the existing substitution frame.
 Checking trail capacity does not consume the binding operands.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

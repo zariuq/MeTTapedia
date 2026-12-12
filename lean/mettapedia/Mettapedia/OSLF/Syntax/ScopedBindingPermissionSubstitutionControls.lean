@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingIdentityReactionSubstitution
-import Mettapedia.OSLF.Syntax.ScopedBindingContextControls
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingIdentityReactionSubstitution
+public import Mettapedia.OSLF.Syntax.ScopedBindingContextControls
 
 /-!
 # Scoped substituted firings and a context-sensitive permission boundary
@@ -10,6 +12,8 @@ changed variable and its supplied origin. A wrong result is incompatible with
 that same declaration and identity reaction. A separate permission depending
 on an ambient variable is genuinely lost under a closing substitution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,10 @@
-import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
-import Mettapedia.GSLT.LanguageDef.RegexSelectionRecognition
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
+module
+
+public import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
+public import Mettapedia.GSLT.LanguageDef.RegexSelectionRecognition
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
+
+@[expose] public section
 
 /-!
 # Authored symbolic-address selection compiler
@@ -29,7 +33,7 @@ namespace Mettapedia.GSLT.LanguageDef.ModuleFormat.RegexSelectionAuthoring
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-private def operator (label : String) (parameters : List String) : GrammarRule where
+def operator (label : String) (parameters : List String) : GrammarRule where
   label := label
   category := "ReValue"
   params := parameters.map fun name => .simple name (.base "ReValue")
@@ -70,13 +74,13 @@ def terms : List GrammarRule := [
   operator "re:lower" ["p"], operator "re:compile-authored" ["p"],
   operator "re:compile-acc" ["p"], operator "re:emit-acc" ["p", "k", "at", "tail"]]
 
-private def v (name : String) : Pattern := .fvar name
-private def a (name : String) (arguments : List Pattern := []) : Pattern := .apply name arguments
-private def emit (p k address : Pattern) := a "re:emit" [p, k, address]
-private def emitAcc (p k address tail : Pattern) := a "re:emit-acc" [p, k, address, tail]
-private def row (head tail : Pattern) := a "LCons" [head, tail]
-private def append (first second : Pattern) := a "re:append" [first, second]
-private def equation (name : String) (parameters : List String) (left right : Pattern) : Equation where
+def v (name : String) : Pattern := .fvar name
+def a (name : String) (arguments : List Pattern := []) : Pattern := .apply name arguments
+def emit (p k address : Pattern) := a "re:emit" [p, k, address]
+def emitAcc (p k address tail : Pattern) := a "re:emit-acc" [p, k, address, tail]
+def row (head tail : Pattern) := a "LCons" [head, tail]
+def append (first second : Pattern) := a "re:append" [first, second]
+def equation (name : String) (parameters : List String) (left right : Pattern) : Equation where
   name := name
   typeContext := parameters.map fun name => (name, .base "ReValue")
   premises := []
@@ -509,3 +513,5 @@ theorem greedy_and_lazy_have_distinct_targets :
     theory.equations[13]?.map Equation.right ≠ theory.equations[14]?.map Equation.right := by decide
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.RegexSelectionAuthoring
+
+end

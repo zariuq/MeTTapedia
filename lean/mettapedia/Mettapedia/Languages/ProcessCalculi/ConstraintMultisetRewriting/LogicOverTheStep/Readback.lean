@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.FrameInstances
-import Mathlib.Data.Nat.Pairing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.FrameInstances
+public import Mathlib.Data.Nat.Pairing
 
 /-!
 # Readback: when the knowledge determines an answer
@@ -30,6 +32,8 @@ argument. The tree proves that rigid spines with distinct heads are never equal
 argument-wise half for `lookup` and `cons` from the tree's algorithmic equality, and with it that
 the lookup program's answer is determined.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

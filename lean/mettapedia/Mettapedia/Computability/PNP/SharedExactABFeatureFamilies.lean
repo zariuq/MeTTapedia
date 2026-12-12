@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ExactABAffineFamilies
-import Mettapedia.Computability.PNP.SharedAffineFeatureFamilies
+module
+
+public import Mettapedia.Computability.PNP.ExactABAffineFamilies
+public import Mettapedia.Computability.PNP.SharedAffineFeatureFamilies
 
 /-!
 # P vs NP grassroots: shared-basis families on the raw `(a, b)` data domain
@@ -17,6 +19,8 @@ budgets are combiner-only:
 * sparse-threshold combiner: `2r` bits,
 * decision-list combiner: `r + 1` bits.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUnrefutedPatternAvailability
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverPatternControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUnrefutedPatternAvailability
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverPatternControls
 
 /-!
 # Model-free dispatch on cyclic and scope-invalid pattern queues
@@ -9,6 +11,8 @@ is an immediate scope or occurs refutation. The actual selector still has a
 choice. A missing ambient variable is instead detected by the scope refuter.
 The legal repeated/compound residual remains outside the pattern premise.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

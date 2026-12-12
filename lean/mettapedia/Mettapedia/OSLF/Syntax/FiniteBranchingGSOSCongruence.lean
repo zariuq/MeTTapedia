@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingBisimilarity
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingBisimilarity
 
 /-!
 # Complete first-order context congruence for finite branching
@@ -9,6 +11,8 @@ coalgebra. Lifting both projections through the actual free GSOS monad and
 then flattening by its coalgebra-compatible multiplication proves congruence
 for every free term context. No final or cofree coalgebra is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

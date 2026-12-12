@@ -1,6 +1,29 @@
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaFactSyntaxLaws
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPatternMeaningLaws
-import Mettapedia.Languages.MeTTa.PeTTa.Unifying
+module
+
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaFactSyntaxLaws
+import all Mettapedia.GSLT.Parsing.GeneratedPeTTaFactSyntaxLaws
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPatternMeaningLaws
+import all Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPatternMeaningLaws
+public import Mettapedia.Languages.MeTTa.PeTTa.Unifying
+import all Mettapedia.Languages.MeTTa.PeTTa.Unifying
+import all Batteries.Data.Except
+import all Mettapedia.GSLT.Parsing.GeneratedPeTTaFactSyntax
+import all Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPatternLaws
+import all Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPatternMeaning
+import all Mettapedia.Languages.MeTTa.PeTTa.LiveEquations
+import all Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPattern
+import all Mettapedia.Languages.MeTTa.PeTTa.Eval
+import all Mettapedia.Languages.MeTTa.PeTTa.StdLib
+import all Mettapedia.Languages.MeTTa.PeTTa.StdLibCalls
+import all Mettapedia.GSLT.Core.GSLT
+import all Mettapedia.Languages.MeTTa.OSLFCore.ByteString
+import all Mettapedia.Languages.MeTTa.PeTTa.DeclarativeSpec
+import all Mettapedia.Languages.MeTTa.PeTTa.Effects
+import all Mettapedia.Languages.MeTTa.OSLFCore.Atom
+import all Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+import all Mettapedia.Data.String.Utf8
+import all Mettapedia.Languages.MeTTa.PeTTa.Answers
+import all Mettapedia.Languages.MeTTa.PeTTa.NamedSpaces
 
 /-!
 # The checked selector graph and protected return of a generic fact
@@ -14,6 +37,9 @@ Realizing computed-let selection, fresh clause activation and answer ordering
 are separate obligations. The passive-pattern machine is not silently given
 a different binding rule by this module.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

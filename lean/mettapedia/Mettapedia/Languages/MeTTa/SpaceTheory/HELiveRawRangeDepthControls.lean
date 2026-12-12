@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawGroundedEvaluation
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquation
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyDepth
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEmbeddedMetta
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawGroundedEvaluation
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquation
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyDepth
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEmbeddedMetta
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
 
 /-!
 # Configured depth of a reached generated range
@@ -11,6 +13,8 @@ The same named-space native call returns a held atom at the next
 larger limit. At the exact expanded frame depth, it returns
 StackOverflow about the actual pending minimal instruction instead.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2300
@@ -35,16 +39,23 @@ open HELiveRawReturns (Session Site)
 open HELiveRawBodies
 open ScheduledAlternatives (Source SourceStep Offer)
 
-private def hook : GroundedValue := .custom "Executor" "held-word"
-private def emitted : Value := .expression .held [.symbol "held",.symbol "payload"]
-private def invocation : Value := .expression .active [.grounded hook]
-private def call : Call := ⟨invocation,Atom.atomType,[],[],[]⟩
-private def payload (isNamed : Bool) : GroundedValue := .custom "Space" (if isNamed then "named" else "current")
-private def signature : SelectedTypePolicy := ⟨.expression [.symbol "->",Atom.atomType],[],Atom.atomType,rfl⟩
-private def site : Site Bool Nat :=
+protected def hook : GroundedValue := .custom "Executor" "held-word"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (hook)
+protected def emitted : Value := .expression .held [.symbol "held",.symbol "payload"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (emitted)
+protected def invocation : Value := .expression .active [.grounded hook]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (invocation)
+protected def call : Call := ⟨invocation,Atom.atomType,[],[],[]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (call)
+protected def payload (isNamed : Bool) : GroundedValue := .custom "Space" (if isNamed then "named" else "current")
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (payload)
+protected def signature : SelectedTypePolicy := ⟨.expression [.symbol "->",Atom.atomType],[],Atom.atomType,rfl⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (signature)
+protected def site : Site Bool Nat :=
   ⟨5,.head ⟨⟨[],[],.active,.grounded hook,[],Atom.atomType⟩,signature⟩,false,[],[],none,none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (site)
 
-private def base (maximum : Nat) : Environment Bool Unit where
+protected def base (maximum : Nat) : Environment Bool Unit where
   view _ _ := Space.empty
   services := {contextPayload := payload, nativeCall := fun _ _ _ _ _ _ _ _ => False}
   dispatch := {executable := fun value => value = .grounded hook, outcome := fun _ _ _ => False}
@@ -52,55 +63,85 @@ private def base (maximum : Nat) : Environment Bool Unit where
   equations := fun _ _ _ _ _ => none
   classes := fun _ _ => RawBindingReconciliation.structural
   maxStackDepth := maximum
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (base)
 
-private def reply : HERawGroundedInvocation.PrimitiveReply := .ok [(emitted,none)]
-private def execute : HERawGroundedInvocation.ExecuteBindings Bool Unit :=
+protected def reply : HERawGroundedInvocation.PrimitiveReply := .ok [(emitted,none)]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (reply)
+protected def execute : HERawGroundedInvocation.ExecuteBindings Bool Unit :=
   fun named _ op args returned _ => named = true ∧ op = hook ∧ args = [] ∧ returned = reply
-private def env (maximum : Nat) := HERawGroundedInvocation.installExecution (base maximum) execute
-private def snapshot : HEImportedSymbolTypes.Snapshot := ⟨⟨⟨Space.empty,[]⟩,fun _ => Space.empty⟩,1⟩
-private def casts (_ : Bool) : CastReads Unit := ⟨TypeSubst,HEImportedPullControls.source,⟨10,10⟩,fun _ => snapshot.read,none⟩
-private def bounds := 10
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (execute)
+protected def env (maximum : Nat) := HERawGroundedInvocation.installExecution (base maximum) execute
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (env)
+protected def snapshot : HEImportedSymbolTypes.Snapshot := ⟨⟨⟨Space.empty,[]⟩,fun _ => Space.empty⟩,1⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (snapshot)
+protected def casts (_ : Bool) : CastReads Unit := ⟨TypeSubst,HEImportedPullControls.source,⟨10,10⟩,fun _ => snapshot.read,none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (casts)
+protected def bounds := 10
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (bounds)
 
-private abbrev State := Session Unit Nat
-private abbrev Task := Work Bool Nat
-private abbrev Job := ExpressionCollection.Job Task Atom Answer
-private abbrev Conf := Source State Job Answer
-private abbrev core (maximum : Nat) := Instruction (Parent := Nat) (env maximum) .ready casts bounds
-private abbrev machine (maximum : Nat) := machineInstruction (Parent := Nat) (env maximum) .ready casts bounds
-private abbrev Step (maximum : Nat) := SourceStep (machine maximum)
-private abbrev Path (maximum : Nat) := Relation.ReflTransGen (Step maximum)
+protected abbrev State := Session Unit Nat
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (State)
+protected abbrev Task := Work Bool Nat
+protected abbrev Job := ExpressionCollection.Job HELiveRawRangeDepthControls.Task Atom Answer
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (Job)
+protected abbrev Conf := Source State Job Answer
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (Conf)
+protected abbrev core (maximum : Nat) := Instruction (Parent := Nat) (env maximum) .ready casts bounds
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (core)
+protected abbrev machine (maximum : Nat) := machineInstruction (Parent := Nat) (env maximum) .ready casts bounds
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (machine)
+protected abbrev Step (maximum : Nat) := SourceStep (machine maximum)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (Step)
+protected abbrev Path (maximum : Nat) := Relation.ReflTransGen (Step maximum)
 
-private def start (ancestor : Option Nat) : State :=
+protected def start (ancestor : Option Nat) : State :=
   { ambient := (), names := ⟨[],0⟩, parentScope := fun _ => some []
     parentSourceDepth := fun parent => if parent = site.parent then ancestor else none }
-private def entered (ancestor : Option Nat) := enterTypedEvalc (env 0) site true (start ancestor) [] call
-private def reached (ancestor : Option Nat) :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (start)
+protected def entered (ancestor : Option Nat) := enterTypedEvalc (env 0) site true (start ancestor) [] call
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (entered)
+protected def reached (ancestor : Option Nat) :=
   afterGrounded (entered ancestor).state () (.occurrences [(emitted,[])])
-private def saved := prepareTypedRange (payload true) (env 0).rangeReturnToken (start none).names [] call
-private def cursor := saved.cursor call (payload true) 0
-private def demand := ReturnDemand.ofCall call call.range
-private def args : HERawRangeContinuation.Args := ⟨invocation,emitted,.ofAtom Atom.atomType,payload true⟩
-private def resumed : HERawRangeContinuation.Resumption :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (reached)
+protected def saved := prepareTypedRange (payload true) (env 0).rangeReturnToken (start none).names [] call
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (saved)
+protected def cursor := saved.cursor call (payload true) 0
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (cursor)
+def demand := ReturnDemand.ofCall call call.range
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (demand)
+protected def args : HERawRangeContinuation.Args := ⟨invocation,emitted,.ofAtom Atom.atomType,payload true⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (args)
+protected def resumed : HERawRangeContinuation.Resumption :=
   ⟨args,saved.allocation.names.returned,(env 0).rangeReturnToken⟩
-private def layout := resumed.layout saved.saved.scope saved.saved.scope
-private def armed (ancestor : Option Nat) := prepareRangeCheck (entered none).site resumed layout [] (reached ancestor)
-private def rangeWorld (ancestor : Option Nat) := (armed ancestor).2
-private def queued (ancestor : Option Nat) : Task := .rangeCheck (entered none).site demand (armed ancestor).1 []
-private def mettaTask (ancestor : Option Nat) : Task := (armed ancestor).1.enter (entered none).site demand []
-private def readbackTask (ancestor : Option Nat) (answer : Value) : Task :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (resumed)
+protected def layout := resumed.layout saved.saved.scope saved.saved.scope
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (layout)
+protected def armed (ancestor : Option Nat) := prepareRangeCheck (entered none).site resumed layout [] (reached ancestor)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (armed)
+protected def rangeWorld (ancestor : Option Nat) := (armed ancestor).2
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (rangeWorld)
+protected def queued (ancestor : Option Nat) : HELiveRawRangeDepthControls.Task := .rangeCheck (entered none).site demand (armed ancestor).1 []
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (queued)
+private def mettaTask (ancestor : Option Nat) : HELiveRawRangeDepthControls.Task := (armed ancestor).1.enter (entered none).site demand []
+private def readbackTask (ancestor : Option Nat) (answer : Value) : HELiveRawRangeDepthControls.Task :=
   .rangeReadback (entered none).site (armed ancestor).1.readback answer []
-private def overflow := HERawStackDepth.diagnostic args.mettaInstruction
-private def pending (state : State) (task : Task) : Conf := ⟨state,[.ordinary task],[]⟩
-private def published (ancestor : Option Nat) (answer : Value) : Conf := ⟨rangeWorld ancestor,[],[.raw (answer,[])]⟩
-private def beginCall : Task := .invoke site call .typed (.named true)
+protected def overflow := HERawStackDepth.diagnostic args.mettaInstruction
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (overflow)
+protected def pending (state : State) (task : HELiveRawRangeDepthControls.Task) : Conf := ⟨state,[.ordinary task],[]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (pending)
+protected def published (ancestor : Option Nat) (answer : Value) : Conf := ⟨rangeWorld ancestor,[],[.raw (answer,[])]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (published)
+protected def beginCall : HELiveRawRangeDepthControls.Task := .invoke site call .typed (.named true)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (beginCall)
 
-private theorem ordinary {maximum : Nat} {before after : State} {task next : Task}
+private theorem ordinary {maximum : Nat} {before after : State} {task next : HELiveRawRangeDepthControls.Task}
     (event : core maximum task before [.pending next] after) : Step maximum (pending before task) (pending after next) :=
   SourceStep.pop (waiting := []) (past := []) (ExpressionCollection.Instruction.ordinary event)
 
-private theorem range_cursor_is_reached (ancestor : Option Nat) :
+protected theorem range_cursor_is_reached (ancestor : Option Nat) :
     cursor.Exits (reached ancestor).sharedScopes [] ⟨[],[]⟩ emitted emitted [] :=
   (RawBindingScopeExit.exit_exact ..).mpr (by cbv)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (range_cursor_is_reached)
 
 private theorem served (maximum : Nat) (ancestor : Option Nat) :
     (env maximum).groundedAt (reached ancestor) true call bounds .materialized .emitted
@@ -110,7 +151,7 @@ private theorem served (maximum : Nat) (ancestor : Option Nat) :
       ⟨rfl,rfl,rfl,.active,hook,[],reply,by cbv,rfl,⟨rfl,rfl,rfl,rfl⟩,by cbv⟩
 
 private theorem reaches_the_pending_range (maximum : Nat) (ancestor : Option Nat) :
-    Path maximum (pending (start ancestor) beginCall) (pending (rangeWorld ancestor) (queued ancestor)) := by
+    HELiveRawRangeDepthControls.Path maximum (pending (start ancestor) beginCall) (pending (rangeWorld ancestor) (queued ancestor)) := by
   let receiver := (entered ancestor).receiver
   let addressed := (entered ancestor).site
   have issue : Step maximum (pending (start ancestor) beginCall)
@@ -139,18 +180,19 @@ private theorem reaches_the_pending_range (maximum : Nat) (ancestor : Option Nat
     (resume_range_exact.mpr ⟨resumed,layout,by cbv,rfl,prepare_checked_range (by cbv)⟩)
   exact (((Relation.ReflTransGen.single issue).tail materialized).tail receives).trans forwards
 
-private theorem empty_exit (visible : String → Bool) (value : Value) :
+protected theorem empty_exit (visible : String → Bool) (value : Value) :
     RawBindingScopeExit.Exits [] visible ⟨[],[]⟩ value value [] := by
   have complete : RawBindingScopeExit.complete [] visible ⟨[],[]⟩ := by
     simp [RawBindingScopeExit.complete,RawBindingScopeExit.names]
   refine .returnToParent complete ?_ (.nil []) .nil
   exact (RawBindingScopeExit.exposes_iff ..).mpr (by
     simp [RawBindingScopeExit.expose,RawBindingScopeExit.departing,RawBindingScopeExit.names,Value.substitute_identity])
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (empty_exit)
 
 private theorem leaves_range (maximum : Nat) (ancestor : Option Nat) (answer : Value)
     (fixed : (armed ancestor).1.readback.all (HERawRangeContinuation.ReturnAction.fixes? answer []) = true) :
-    Path maximum (pending (rangeWorld ancestor) (readbackTask ancestor answer)) (published ancestor answer) := by
-  have read : Path maximum (pending (rangeWorld ancestor) (readbackTask ancestor answer))
+    HELiveRawRangeDepthControls.Path maximum (pending (rangeWorld ancestor) (readbackTask ancestor answer)) (published ancestor answer) := by
+  have read : HELiveRawRangeDepthControls.Path maximum (pending (rangeWorld ancestor) (readbackTask ancestor answer))
       (pending (rangeWorld ancestor) (.returnValue (entered none).site answer [])) :=
     fixed_range_readback_at_suffix [] [] fixed
   exact read.tail (SourceStep.pop (waiting := []) (past := []) (ExpressionCollection.Instruction.ordinary
@@ -168,7 +210,7 @@ theorem the_configured_limit_checks_the_expanded_range_on_transform :
     (((reaches_the_pending_range 9 (some 4)).tail guard).trans (leaves_range 9 (some 4) overflow (by cbv)))
 
 theorem one_more_frame_of_headroom_returns_the_held_value :
-    Path 10 (pending (start (some 4)) beginCall) (published (some 4) emitted) := by
+    HELiveRawRangeDepthControls.Path 10 (pending (start (some 4)) beginCall) (published (some 4) emitted) := by
   have guard : Step 10 (pending (rangeWorld (some 4)) (queued (some 4)))
       (pending (rangeWorld (some 4)) (mettaTask (some 4))) := ordinary (Instruction.rangeGuard (by cbv))
   have accepts : Step 10 (pending (rangeWorld (some 4)) (mettaTask (some 4)))
@@ -182,8 +224,8 @@ theorem the_evalc_depth_would_miss_the_overflow :
     HERawStackDepth.atInstruction 9 (some 9) true args.mettaInstruction = .overflow := ⟨rfl,rfl⟩
 
 theorem an_unknown_anchor_does_not_authorize_a_bounded_range
-    {offers : List (Offer Task Answer)} {after : State} :
-    Path 9 (pending (start none) beginCall) (pending (rangeWorld none) (queued none)) ∧
+    {offers : List (Offer HELiveRawRangeDepthControls.Task Answer)} {after : State} :
+    HELiveRawRangeDepthControls.Path 9 (pending (start none) beginCall) (pending (rangeWorld none) (queued none)) ∧
       (rangeWorld none).names.next = (reached none).names.next + 1 ∧
       ¬core 9 (queued none) (rangeWorld none) offers after := by
   refine ⟨reaches_the_pending_range 9 none,rfl,?_⟩
@@ -194,39 +236,49 @@ theorem an_unknown_anchor_does_not_authorize_a_bounded_range
   rw [unavailable] at guard
   cases guard
 
-private def stopped : HERawRangeContinuation.Resumption :=
+protected def stopped : HERawRangeContinuation.Resumption :=
   {resumed with args := {args with received := .ofAtom Atom.notReducible}}
-private def stoppedLayout := stopped.layout saved.saved.scope saved.saved.scope
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (stopped)
+protected def stoppedLayout := stopped.layout saved.saved.scope saved.saved.scope
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (stoppedLayout)
 
 theorem a_stopped_result_does_not_need_the_anchor :
     core 1 (.functionChild (entered none).site demand cursor (.ofAtom Atom.notReducible) [])
       (reached none) [.pending (.rangeReadback (entered none).site stoppedLayout.shortcutWord invocation [])] (reached none) := by
   exact .rangeDone rfl rfl (resume_range_exact.mpr ⟨stopped,stoppedLayout,by cbv,rfl,prepare_stopped_range (by cbv)⟩)
 
-private def authoredMetta : Value :=
+protected def authoredMetta : Value :=
   .expression .held [.symbol "metta",emitted,.ofAtom Atom.atomType,.grounded (payload true)]
-private def badMetta : Value := .expression .held [.symbol "metta"]
-private def authoredInner (instruction : Value) : Value :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (authoredMetta)
+protected def badMetta : Value := .expression .held [.symbol "metta"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (badMetta)
+protected def authoredInner (instruction : Value) : Value :=
   .expression .active [.symbol "chain",instruction,.var "inner-result",.var "inner-result"]
-private def authored (instruction : Value) : Value :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (authoredInner)
+protected def authored (instruction : Value) : Value :=
   .expression .active [
     .symbol "chain",
     authoredInner instruction,
     .var "outer-result",
     .var "outer-result"]
-private def authoredCursor (instruction : Value) : HERawFunctionFrames.Cursor :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (authored)
+protected def authoredCursor (instruction : Value) : HERawFunctionFrames.Cursor :=
   let outside : HERawFunctionFrames.Chain := ⟨"outer-result",.var "outer-result",
     HERawFunctionFrames.shared (authoredInner instruction) (.var "outer-result"),.active⟩
   let inside : HERawFunctionFrames.Chain := ⟨"inner-result",.var "inner-result",
     outside.scope ++ HERawFunctionFrames.shared instruction (.var "inner-result"),.active⟩
   ⟨instruction,[],[inside,outside],.root⟩
-private def authoredDemand (instruction : Value) := ReturnDemand.atRoot (authored instruction)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (authoredCursor)
+protected def authoredDemand (instruction : Value) := ReturnDemand.atRoot (authored instruction)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (authoredDemand)
 private def authoredActivation (instruction : Value) : BodyActivation :=
   ⟨.pending instruction,authoredDemand instruction,authoredCursor instruction,[]⟩
-private def authoredTask (instruction : Value) : Task :=
+protected def authoredTask (instruction : Value) : HELiveRawRangeDepthControls.Task :=
   .functionBody site (authoredDemand instruction) (authoredCursor instruction) []
-private def authoredFault (instruction : Value) : Task :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (authoredTask)
+protected def authoredFault (instruction : Value) : HELiveRawRangeDepthControls.Task :=
   .functionValue site (authoredDemand instruction) (authoredCursor instruction) (HERawStackDepth.diagnostic instruction) []
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (authoredFault)
 
 private theorem authored_opens (maximum : Nat) (instruction : Value) (metta : HERawStackDepth.mettaHead instruction = true) :
     installRoot ((env maximum).diagnostics.display ()) (authored instruction) = some (authoredActivation instruction) := by
@@ -252,7 +304,7 @@ theorem a_root_with_two_saved_chains_reaches_depth_three :
   exact ⟨count none,count (some 100)⟩
 
 theorem an_authored_minimal_metta_checks_saved_frames_before_entry :
-    Path 3 (pending (start none) (.start site (authored authoredMetta)))
+    HELiveRawRangeDepthControls.Path 3 (pending (start none) (.start site (authored authoredMetta)))
       (pending (start none) (authoredFault authoredMetta)) ∧
     Step 4 (pending (start none) (authoredTask authoredMetta))
       (pending (start none) (mettaChild site (authoredDemand authoredMetta)
@@ -275,7 +327,7 @@ theorem an_authored_minimal_metta_checks_saved_frames_before_entry :
         (expected := Value.ofAtom Atom.atomType) identifies
   exact ⟨(Relation.ReflTransGen.single starts).tail exceeds,ordinary (Instruction.functionMetta valid (by cbv))⟩
 
-theorem overflow_precedes_the_malformed_metta_diagnostic {out : List (Offer Task Answer)} {after : State} :
+theorem overflow_precedes_the_malformed_metta_diagnostic {out : List (Offer HELiveRawRangeDepthControls.Task Answer)} {after : State} :
     core 3 (authoredTask badMetta) (start none) out after ↔
       after = start none ∧ out = [.pending (authoredFault badMetta)] := by
   have blocked : bodyDepthGuard (env 3).maxStackDepth ((start none).parentSourceDepth site.parent)
@@ -290,12 +342,16 @@ theorem overflow_precedes_the_malformed_metta_diagnostic {out : List (Offer Task
       (site := site) (demand := authoredDemand badMetta) (cursor := authoredCursor badMetta)
       (frame := []) (parents := []) (before := start none) (reached := after) (offers := out) blocked)
 
-private def writtenOperator : Value := .expression .held
+protected def writtenOperator : Value := .expression .held
   [.var "operation",emitted,.ofAtom Atom.atomType,.grounded (payload true)]
-private def operationFrame : RawBindingScopeExit.Frame := [⟨["operation"],"operation",some (.symbol "metta")⟩]
-private def materialCall : Call := ⟨writtenOperator,Atom.atomType,[],["operation"],operationFrame⟩
-private def materializedMetta : Value := .expression .active
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (writtenOperator)
+protected def operationFrame : RawBindingScopeExit.Frame := [⟨["operation"],"operation",some (.symbol "metta")⟩]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (operationFrame)
+protected def materialCall : Call := ⟨writtenOperator,Atom.atomType,[],["operation"],operationFrame⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (materialCall)
+protected def materializedMetta : Value := .expression .active
   [.symbol "metta",emitted,.ofAtom Atom.atomType,.grounded (payload true)]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (materializedMetta)
 
 private theorem materialization : materialCall.input = materializedMetta := by cbv
 private theorem materialHead : HERawStackDepth.mettaHead materialCall.input = true := by rw [materialization]; rfl
@@ -309,24 +365,36 @@ private theorem no_host_materialized (maximum : Nat) :
   change operator = .grounded hook at executable
   cases head.trans executable
 
-private def materialFault := HERawStackDepth.diagnostic materializedMetta
-private def materialStart := start (some 4)
-private def materialEntry (maximum : Nat) := typedPrimitiveReplacement (env maximum) site false materialStart [] materialCall
-private def materialWorld (maximum : Nat) := (materialEntry maximum).evalc.state
-private def materialSite := (materialEntry 0).evalc.site
+protected def materialFault := HERawStackDepth.diagnostic materializedMetta
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (materialFault)
+protected def materialStart := start (some 4)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (materialStart)
+protected def materialEntry (maximum : Nat) := typedPrimitiveReplacement (env maximum) site false materialStart [] materialCall
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (materialEntry)
+protected def materialWorld (maximum : Nat) := (materialEntry maximum).evalc.state
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (materialWorld)
+protected def materialSite := (materialEntry 0).evalc.site
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (materialSite)
 private def materialDemand := (materialEntry 0).activation.demand
-private def materialCursor := (materialEntry 0).activation.cursor
-private def materialBody : Task := .functionBody materialSite materialDemand materialCursor operationFrame
-private def materialOutput (value : Value) : Task := .functionValue materialSite materialDemand materialCursor value operationFrame
-private def materialArgs (value : Value) : HERawRangeContinuation.Args :=
+protected def materialCursor := (materialEntry 0).activation.cursor
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (materialCursor)
+private def materialBody : HELiveRawRangeDepthControls.Task := .functionBody materialSite materialDemand materialCursor operationFrame
+private def materialOutput (value : Value) : HELiveRawRangeDepthControls.Task := .functionValue materialSite materialDemand materialCursor value operationFrame
+protected def materialArgs (value : Value) : HERawRangeContinuation.Args :=
   ⟨materialCall.reduced,value,.ofAtom Atom.atomType,payload false⟩
-private def materialRange := prepareTypedRange (payload false) (env 0).rangeReturnToken materialStart.names [] materialCall
-private def materialSaved := materialRange.saved
-private def materialResumption (value : Value) : HERawRangeContinuation.Resumption :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (materialArgs)
+protected def materialRange := prepareTypedRange (payload false) (env 0).rangeReturnToken materialStart.names [] materialCall
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (materialRange)
+protected def materialSaved := materialRange.saved
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (materialSaved)
+protected def materialResumption (value : Value) : HERawRangeContinuation.Resumption :=
   ⟨materialArgs value,materialRange.allocation.names.returned,(env 0).rangeReturnToken⟩
-private def materialLayout (value : Value) := (materialResumption value).layout materialSaved.scope materialSaved.scope
-private def materialArmed (maximum : Nat) :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (materialResumption)
+protected def materialLayout (value : Value) := (materialResumption value).layout materialSaved.scope materialSaved.scope
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (materialLayout)
+protected def materialArmed (maximum : Nat) :=
   prepareRangeCheck materialSite (materialResumption emitted) (materialLayout emitted) operationFrame (materialWorld maximum)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (materialArmed)
 
 private theorem installs_materialized (maximum : Nat) :
     enterEmbedded (env maximum) site .typed .current materialStart materialCall = some (materialEntry maximum) := by
@@ -342,10 +410,10 @@ private theorem enters_material_body (maximum : Nat) :
   · rw [materialization]
     exact no_host_materialized maximum
 
-private theorem leaves_material_body (maximum : Nat) (value : Value) {next : Task} {after : State}
+private theorem leaves_material_body (maximum : Nat) (value : Value) {next : HELiveRawRangeDepthControls.Task} {after : State}
     (launch : resumeRange (env maximum) materialSite materialDemand materialSaved 0 value operationFrame
       (materialWorld maximum) = some (next,after)) :
-    Path maximum (pending (materialWorld maximum) (materialOutput value)) (pending after next) := by
+    HELiveRawRangeDepthControls.Path maximum (pending (materialWorld maximum) (materialOutput value)) (pending after next) := by
   have projection : materialCursor.Exits (materialWorld maximum).sharedScopes operationFrame ⟨["operation"],[]⟩
       value value operationFrame := by
     change RawBindingScopeExit.Exits operationFrame materialSaved.scope.contains ⟨["operation"],[]⟩
@@ -368,7 +436,7 @@ private theorem leaves_material_body (maximum : Nat) (value : Value) {next : Tas
 
 theorem materialized_typed_metta_overflows_at_the_evalc_frame :
     pendingBodyDepth ((materialWorld 6).parentSourceDepth materialSite.parent) materialCursor [] = some 6 ∧
-    Path 6 (pending materialStart (.invoke site materialCall))
+    HELiveRawRangeDepthControls.Path 6 (pending materialStart (.invoke site materialCall))
       (pending (materialWorld 6) (.returnValue materialSite materialFault operationFrame)) := by
   have checks : Step 6 (pending (materialWorld 6) materialBody) (pending (materialWorld 6) (materialOutput materialFault)) := by
     apply ordinary
@@ -377,11 +445,11 @@ theorem materialized_typed_metta_overflows_at_the_evalc_frame :
       (materialWorld 6)
     rw [← same]
     exact .functionOverflow (by cbv)
-  have ready : Path 6 (pending (materialWorld 6) (materialOutput materialFault))
+  have ready : HELiveRawRangeDepthControls.Path 6 (pending (materialWorld 6) (materialOutput materialFault))
       (pending (materialWorld 6) (.rangeReadback materialSite (materialLayout materialFault).shortcutWord materialFault operationFrame)) :=
     leaves_material_body 6 materialFault (resume_range_exact.mpr
       ⟨materialResumption materialFault,materialLayout materialFault,by cbv,rfl,prepare_stopped_range (by cbv)⟩)
-  have readback : Path 6 (pending (materialWorld 6) (.rangeReadback materialSite
+  have readback : HELiveRawRangeDepthControls.Path 6 (pending (materialWorld 6) (.rangeReadback materialSite
       (materialLayout materialFault).shortcutWord materialFault operationFrame))
       (pending (materialWorld 6) (.returnValue materialSite materialFault operationFrame)) :=
     fixed_range_readback_at_suffix [] [] (by cbv)
@@ -390,7 +458,7 @@ theorem materialized_typed_metta_overflows_at_the_evalc_frame :
     (((Relation.ReflTransGen.single (enters_material_body 6)).tail checks).trans ready).trans readback⟩
 
 theorem a_materialized_metta_may_enter_while_its_generated_range_overflows :
-    Path 7 (pending materialStart (.invoke site materialCall))
+    HELiveRawRangeDepthControls.Path 7 (pending materialStart (.invoke site materialCall))
       (pending (materialArmed 7).2 (.returnValue materialSite
         (HERawStackDepth.diagnostic (materialArgs emitted).mettaInstruction) operationFrame)) := by
   have identifies : HERawInvocationSyntax.Identifies payload (payload true) true := by
@@ -412,14 +480,14 @@ theorem a_materialized_metta_may_enter_while_its_generated_range_overflows :
   have delivered : Step 7 (pending (materialWorld 7) child) (pending (materialWorld 7) (materialOutput emitted)) :=
     ordinary (Instruction.deliver (origin := .primitiveMetta) (HERawInvocationSyntax.metta_atom_demand ..))
   let result := HERawStackDepth.diagnostic (materialArgs emitted).mettaInstruction
-  have checked : Path 7 (pending (materialWorld 7) (materialOutput emitted))
+  have checked : HELiveRawRangeDepthControls.Path 7 (pending (materialWorld 7) (materialOutput emitted))
       (pending (materialArmed 7).2 (.rangeCheck materialSite materialDemand (materialArmed 7).1 operationFrame)) :=
     leaves_material_body 7 emitted (resume_range_exact.mpr
       ⟨materialResumption emitted,materialLayout emitted,by cbv,rfl,prepare_checked_range (by cbv)⟩)
   have guard : Step 7 (pending (materialArmed 7).2 (.rangeCheck materialSite materialDemand (materialArmed 7).1 operationFrame))
       (pending (materialArmed 7).2 (.rangeReadback materialSite (materialArmed 7).1.readback result operationFrame)) :=
     ordinary (Instruction.rangeGuard (by dsimp only [result]; cbv))
-  have readback : Path 7 (pending (materialArmed 7).2 (.rangeReadback materialSite (materialArmed 7).1.readback result operationFrame))
+  have readback : HELiveRawRangeDepthControls.Path 7 (pending (materialArmed 7).2 (.rangeReadback materialSite (materialArmed 7).1.readback result operationFrame))
       (pending (materialArmed 7).2 (.returnValue materialSite result operationFrame)) :=
     fixed_range_readback_at_suffix [] [] (by dsimp only [result]; cbv)
   exact (((((Relation.ReflTransGen.single (enters_material_body 7)).tail ready).tail delivered).trans checked).tail guard).trans readback
@@ -429,7 +497,7 @@ theorem minimal_eval_checks_the_replacement_at_its_original_depth :
     let cursor := authoredCursor evaluating
     let demand := authoredDemand evaluating
     let replaces := primitiveReplacement cursor [] materializedMetta demand []
-    Path 3 (pending (start none) (.functionBody site demand cursor operationFrame))
+    HELiveRawRangeDepthControls.Path 3 (pending (start none) (.functionBody site demand cursor operationFrame))
       (pending (start none) (.functionValue site demand replaces.cursor materialFault operationFrame)) := by
   dsimp only
   let evaluating := Value.expression .held [.symbol "eval",writtenOperator]

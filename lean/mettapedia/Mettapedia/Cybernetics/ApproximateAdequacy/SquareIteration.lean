@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.MindWorldApproximation
-import Mathlib.Algebra.Order.Field.GeomSum
+module
+
+public import Mettapedia.Cybernetics.MindWorldApproximation
+public import Mathlib.Algebra.Order.Field.GeomSum
 
 /-!
 # Iterating approximate update squares
@@ -28,6 +30,9 @@ A square is not closed under composition at a fixed precision
 (`Mettapedia.GSLT.Scope.Succ.not_within_one`); a contraction is exactly what
 makes a single precision work for every horizon.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

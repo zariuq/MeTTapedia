@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransformDrive
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransformDrive
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
 
 /-!
 # The rule table of the machine of transform rules, read from its library
@@ -44,6 +46,8 @@ does not fire on the state that returns).
 The pin refuses a changed text: when the library changes, the copy and the digest are replaced
 together and the counts below are checked again by the kernel.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -202,9 +206,10 @@ abbrev Schema := Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 abbrev SchemaProgram := Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Program (Terms Atom)
 
 /-- **The table as a program of the rule-syntax step** at the one frame of atoms: each table
-rule as written, with its own unknowns and no census pattern. -/
+rule as written, with its own unknowns and no census pattern, one site per table entry. -/
 def program : SchemaProgram :=
-  {r | ∃ m ∈ table, r = ⟨PUnit.unit, madeRule m.pats m.absents m.template, []⟩}
+  Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Program.ofList
+    (table.map fun m => ⟨PUnit.unit, madeRule m.pats m.absents m.template, []⟩)
 
 omit [DecidableEq O] in
 /-- **A rule written with the variables of a fresh number is a fresh opening of the rule.**
@@ -215,12 +220,12 @@ theorem opens_of_numbered {label : O → Atom} {P : SchemaProgram}
     {C : Configuration Atom O}
     {f : Firing Atom Mettapedia.Languages.MeTTa.SubstitutionAlgebra.Subst O}
     {rule : RuleInstance Atom} {n : Nat}
-    (member : (⟨PUnit.unit, rule, []⟩ : Schema) ∈ P)
+    (site : P.Occurrences (⟨PUnit.unit, rule, []⟩ : Schema))
     (isRule : f.rule = rule.map (rename n)) (noQueries : f.queries = [])
     (knowledgeBelow : ∀ e ∈ C.equations, TagsBelow n e.1 ∧ TagsBelow n e.2)
     (labelsBelow : ∀ o ∈ C.present, TagsBelow n (label o)) :
     OpensProgram atomAction label P C f := by
-  refine ⟨⟨⟨PUnit.unit, rule, []⟩, member, PUnit.unit, tagging n, f.selection, []⟩, ?_, rfl, ?_⟩
+  refine ⟨⟨⟨PUnit.unit, rule, []⟩, site, PUnit.unit, tagging n, f.selection, []⟩, ?_, rfl, ?_⟩
   · intro b g h
     refine ⟨withLocal g n (total h), fun t mentioned => ?_, fun t _ => ?_⟩
     · show SubstitutionAlgebra.subst (withLocal g n (total h))
@@ -259,9 +264,14 @@ theorem path_of_numbered {label : O → Atom} :
       obtain ⟨valid, later⟩ := exec
       obtain ⟨⟨rule, n, ⟨r, inTable, isR⟩, isRule, noQueries, knowledgeBelow, labelsBelow⟩,
         numberedLater⟩ := numbered
+      have listed : (⟨PUnit.unit, rule, []⟩ : Schema) ∈
+          table.map fun m => (⟨PUnit.unit, madeRule m.pats m.absents m.template, []⟩ : Schema) :=
+        List.mem_map.mpr ⟨r, inTable, by rw [isR]⟩
+      obtain ⟨site⟩ :=
+        Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Program.exists_occurrence_ofList
+          listed
       have opens : OpensProgram atomAction label program C f :=
-        opens_of_numbered (member := ⟨r, inTable, by rw [isR]⟩) isRule noQueries knowledgeBelow
-          labelsBelow
+        opens_of_numbered (site := site) isRule noQueries knowledgeBelow labelsBelow
       have first : Succ (firstOrderOn atomAction label program) C (f.result label C) :=
         ⟨f, ⟨valid, opens⟩, rfl⟩
       exact Relation.ReflTransGen.head ((firstOrder_eq C (f.result label C)).mp first)

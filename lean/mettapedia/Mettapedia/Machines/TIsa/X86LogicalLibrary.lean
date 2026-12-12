@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86LogicalWord
-import Mettapedia.Machines.TIsa.X86WordLibrary
+module
+
+public import Mettapedia.Machines.TIsa.X86LogicalWord
+public import Mettapedia.Machines.TIsa.X86WordLibrary
 
 /-!
 # U64 logical components in the common source/WP native compiler
@@ -16,6 +18,9 @@ pointer and memory. Wrong-result and changed-opcode controls are separate.
 Public calls, non-word operations and sealed runtime admission remain separate
 contracts. No new instruction interpreter or source execution layer is used.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -221,27 +226,27 @@ theorem source_wp_step (instruction : Instruction) (values : Fin 12 → Word)
   exact expected
 
 namespace Controls
-private def mask : Instruction := ⟨.and,5,6,by decide⟩
-private def toggle : Instruction := ⟨.xor,5,6,by decide⟩
-private def program : Program := Prog.bind (Prog.prim mask) fun _ => Prog.prim toggle
-private def left : Word := 0x80000001000000ff#64
-private def right : Word := 0xffffffff000000f0#64
-private def values (register : Fin 12) : Word := if register = 6 then left else if register = 5 then right else 0
+def mask : Instruction := ⟨.and,5,6,by decide⟩
+def toggle : Instruction := ⟨.xor,5,6,by decide⟩
+def program : Program := Prog.bind (Prog.prim mask) fun _ => Prog.prim toggle
+def left : Word := 0x80000001000000ff#64
+def right : Word := 0xffffffff000000f0#64
+def values (register : Fin 12) : Word := if register = 6 then left else if register = 5 then right else 0
 private def masked : Fin 12 → Word := Function.update values 6 (left &&& right)
 private def finalValues : Fin 12 → Word := Function.update masked 6 ((left &&& right) ^^^ right)
-private def raw : List Nat := [0x4d,0x21,0xca,0x4d,0x31,0xca]
+def raw : List Nat := [0x4d,0x21,0xca,0x4d,0x31,0xca]
 
 theorem compiled_bytes : X86BlockCompiler.code spec program = raw := rfl
 theorem compiled_steps : X86BlockCompiler.steps spec program = 2 := rfl
 
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def cells : List (Nat × BitVec 8) :=
+def cells : List (Nat × BitVec 8) :=
   [(4096,0x4d#8),(4097,0x21#8),(4098,0xca#8),
     (4099,0x4d#8),(4100,0x31#8),(4101,0xca#8),(8192,42#8)]
-private def before : State :=
+def before : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl

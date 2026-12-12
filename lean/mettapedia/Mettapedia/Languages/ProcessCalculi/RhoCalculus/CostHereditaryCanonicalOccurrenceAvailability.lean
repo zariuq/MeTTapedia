@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.CostCanonicalOccurrenceInventoryBridge
-import Mettapedia.GSLT.LanguageDef.CostReflectiveSupportTwoAvailabilitySubstitution
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryOccurrenceSupportProfile
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalOccurrenceInventoryBridge
+public import Mettapedia.GSLT.LanguageDef.CostReflectiveSupportTwoAvailabilitySubstitution
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryOccurrenceSupportProfile
 
 /-!
 # Quote-local availability for canonical rho occurrences
@@ -11,6 +13,9 @@ This module gives its zipper the rho-specific availability interpretation used
 by the support-preservation proof.  The only operation that changes that
 availability is crossing an authored quote constructor.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

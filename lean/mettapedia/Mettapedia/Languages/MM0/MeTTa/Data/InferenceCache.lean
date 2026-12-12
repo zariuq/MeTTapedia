@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.MeTTa.Data.SpaceClearing
-import Mettapedia.Languages.MM0.MeTTa.Data.Data
-import Mettapedia.GSLT.Dynamics.MemoizationObserver
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Data.SpaceClearing
+public import Mettapedia.Languages.MM0.MeTTa.Data.Data
+public import Mettapedia.GSLT.Dynamics.MemoizationObserver
 
 /-!
 # The retained inference cache
@@ -13,6 +15,9 @@ The miss lemma composes a child execution; it does not establish the child's
 typing contract. Logical cache authorization additionally needs the service's
 declaration-scope invariant. Neither follows from handle identity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -251,13 +256,13 @@ theorem ready_record {signature : Kernel.TermSignature} {terms : Atom} {cache : 
   rw [Effects.insert_preserves_cells inserted]
   exact current
 
-private def environment (terms context expression : Atom) : Subst :=
+def environment (terms context expression : Atom) : Subst :=
   [("expression", expression), ("ctx", context), ("terms", terms)]
 
-private def cacheEnvironment (handle : Handle) (terms context expression : Atom) : Subst :=
+def cacheEnvironment (handle : Handle) (terms context expression : Atom) : Subst :=
   ("cache", handleValue handle) :: environment terms context expression
 
-private def queryEnvironment (handle : Handle) (terms context expression : Atom)
+def queryEnvironment (handle : Handle) (terms context expression : Atom)
     (answers : List Atom) : Subst :=
   ("found", .expression answers) :: cacheEnvironment handle terms context expression
 

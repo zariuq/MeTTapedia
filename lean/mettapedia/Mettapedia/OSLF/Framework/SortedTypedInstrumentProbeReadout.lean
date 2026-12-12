@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentProbeFamilyInversion
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentProbeFamilyInversion
 
 /-!
 # Complete ask, get and build characterizations for the whole typed family
@@ -9,6 +11,8 @@ authored tuple, not a root decoder. A supplied bundle determines every child
 class, so get and build have exact complete readouts whenever origins are
 inhabited. Ask retains all AC1 decompositions of its actual source input.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

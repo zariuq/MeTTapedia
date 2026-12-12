@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.TermView
+module
+
+public import Mettapedia.Languages.MeTTa.TermView
+
+@[expose] public section
 
 /-!
 # Support-directed scalar observation before structural matching
@@ -320,20 +324,20 @@ theorem earlyGuardedAnswers_eq {Answer : Type}
 
 namespace Canaries
 
-private def nestedSource : Term :=
+def nestedSource : Term :=
   .application [10]
     (.cons (.application [11] (.cons (.variable 0) .nil))
       (.cons (.variable 1) .nil))
 
-private def nestedQuery : OpenTerm :=
+def nestedQuery : OpenTerm :=
   .application [10]
     (.cons (.application [11] (.cons (.integer 2) .nil))
       (.cons (.variable { generation := 7, slot := 8 }) .nil))
 
-private def largerThanTwo : Term :=
+def largerThanTwo : Term :=
   .application [12] (.cons (.integer 2) (.cons (.variable 0) .nil))
 
-private def integerLess : OpenTerm -> Bool
+def integerLess : OpenTerm -> Bool
   | .application [12] (.cons (.integer left) (.cons (.integer right) .nil)) =>
       left < right
   | _ => false
@@ -360,7 +364,7 @@ theorem unresolved_guard_is_not_false :
         some false := by
   decide
 
-private def repeatedSource : Term :=
+def repeatedSource : Term :=
   .application [13] (.cons (.variable 0) (.cons (.variable 0) .nil))
 
 /-- One known first occurrence is sufficient for a safe rejection even when
@@ -419,3 +423,5 @@ end Canaries
 #print axioms Canaries.repeated_slot_conflict_has_no_match
 
 end Mettapedia.GSLT.LanguageDef.GuardSupportProjectionCompilation
+
+end

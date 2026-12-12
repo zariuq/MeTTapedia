@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.ContextualObservedCoalgebra
-import Mettapedia.GSLT.Logic.HennessyMilnerTransport
+module
+
+public import Mettapedia.GSLT.Logic.ContextualObservedCoalgebra
+public import Mettapedia.GSLT.Logic.HennessyMilnerTransport
 
 /-!
 # Full transport of declared contextual observations
@@ -13,6 +15,9 @@ The statement retains the actual context arrow. No incoming lifting law,
 occurrence inverse, or predecessor-modal preservation is inferred from this
 outgoing cover.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

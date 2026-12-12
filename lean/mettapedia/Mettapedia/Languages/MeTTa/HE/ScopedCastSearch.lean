@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.CheckedCastChoices
-import Mettapedia.Languages.MeTTa.HE.ScopedInvocationSupport
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CheckedCastChoices
+public import Mettapedia.Languages.MeTTa.HE.ScopedInvocationSupport
 
 /-!
 # Checked cast coverage for scoped type families
@@ -8,6 +10,9 @@ A finite alphabet needs room for one complete family per observable cast,
 not two independent copies of the whole declaration set. A single
 permutation maps that witness and its complete contextual output.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

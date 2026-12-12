@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.NativeSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.NativeSubstitution
 
 /-!
 # Head substitution through annotated sources and raw indices
@@ -10,6 +12,8 @@ and preserves scope recovery. This layer concerns syntax; interpreting a
 head substitution as a theory map needs preservation of the head rules and
 declaration signature separately.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

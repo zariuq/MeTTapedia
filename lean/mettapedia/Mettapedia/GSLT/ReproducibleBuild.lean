@@ -1,19 +1,21 @@
-import Mettapedia.GSLT.Core.ReproducibleBuild
-import Mettapedia.GSLT.ReproducibleBuild.Composition
-import Mettapedia.GSLT.ReproducibleBuild.CertifiedPlanning
-import Mettapedia.GSLT.ReproducibleBuild.Hosting
-import Mettapedia.GSLT.ReproducibleBuild.GSLTIL
-import Mettapedia.GSLT.ReproducibleBuild.OSLF
-import Mettapedia.GSLT.ReproducibleBuild.TrajectoryReplay
-import Mettapedia.GSLT.ReproducibleBuild.HattaProfile
-import Mettapedia.GSLT.ReproducibleBuild.ReplayInstances
-import Mettapedia.GSLT.ReproducibleBuild.RecursiveVerifiability
-import Mettapedia.GSLT.ReproducibleBuild.DiverseDoubleCompiling
-import Mettapedia.GSLT.ReproducibleBuild.DiverseDoubleCompilingHosting
-import Mettapedia.GSLT.ReproducibleBuild.Legibility
-import Mettapedia.GSLT.ReproducibleBuild.Feasibility
-import Mettapedia.GSLT.ReproducibleBuild.DynamicLinkProvenance
-import Mettapedia.GSLT.ReproducibleBuild.Coverage
+module
+
+public import Mettapedia.GSLT.Core.ReproducibleBuild
+public import Mettapedia.GSLT.ReproducibleBuild.Composition
+public import Mettapedia.GSLT.ReproducibleBuild.CertifiedPlanning
+public import Mettapedia.GSLT.ReproducibleBuild.Hosting
+public import Mettapedia.GSLT.ReproducibleBuild.GSLTIL
+public import Mettapedia.GSLT.ReproducibleBuild.OSLF
+public import Mettapedia.GSLT.ReproducibleBuild.TrajectoryReplay
+public import Mettapedia.GSLT.ReproducibleBuild.HattaProfile
+public import Mettapedia.GSLT.ReproducibleBuild.ReplayInstances
+public import Mettapedia.GSLT.ReproducibleBuild.RecursiveVerifiability
+public import Mettapedia.GSLT.ReproducibleBuild.DiverseDoubleCompiling
+public import Mettapedia.GSLT.ReproducibleBuild.DiverseDoubleCompilingHosting
+public import Mettapedia.GSLT.ReproducibleBuild.Legibility
+public import Mettapedia.GSLT.ReproducibleBuild.Feasibility
+public import Mettapedia.GSLT.ReproducibleBuild.DynamicLinkProvenance
+public import Mettapedia.GSLT.ReproducibleBuild.Coverage
 
 /-!
 # Reproducible builds and transformation integrity
@@ -40,3 +42,5 @@ global ledger gluing, and external legal adjudication.
 The R1--R7 coverage matrix contains actual positive and negative proof terms
 and records each row's attribution and premise boundary.
 -/
+
+@[expose] public section

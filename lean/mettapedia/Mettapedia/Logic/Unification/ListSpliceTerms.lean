@@ -1,4 +1,7 @@
-import Mathlib.Data.List.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
 
 /-!
 # First-order terms with list splices
@@ -13,6 +16,8 @@ an arbitrary native reader or matcher implements it. In particular a raw rest
 may be any term; proper lists and open patterns must not be conflated.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.Unification.ListSplice
@@ -23,7 +28,7 @@ inductive Term (Leaf Var : Type) where
   | expr : List (Term Leaf Var) → Term Leaf Var
   | list : List (Term Leaf Var) → Term Leaf Var
   | rest : List (Term Leaf Var) → Term Leaf Var → Term Leaf Var
-  deriving Repr
+derive_repr_matchers _root_.Mettapedia.Logic.Unification.ListSplice.Term
 
 variable {Leaf Var : Type}
 

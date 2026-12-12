@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.EmptyRootConversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Candidates
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.EmptyRootConversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Candidates
 
 /-!
 # Joinability under directed reduction for a root-free rule package
@@ -17,6 +19,8 @@ or a variable-headed spine keep their outer shape. These are the facts an
 executable comparison needs to follow a declarative derivation through its own
 choice of normal forms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

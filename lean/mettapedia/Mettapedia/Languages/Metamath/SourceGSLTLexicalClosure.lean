@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.SourceGSLTDerivationCorrespondence
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTDerivationCorrespondence
 
 /-!
 # Lexical closure: the accepted run lexicalizes itself
@@ -14,6 +16,9 @@ classification is not free-floating: the charset-grounding theorems
 below tie every class to the authored raw-byte codepoint classes and
 every keyword to the authored literal spellings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4000
@@ -1239,12 +1244,12 @@ theorem runSource_selfLexicalized_correspondence {files : FileMap}
 
 /-! ## Kernel fixtures for the new joints -/
 
-private def fSpan :
+def fSpan :
     Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical.LocatedByteSpan :=
   ⟨"f", 0, 0⟩
 
 /-- `$c wff $. ax $a wff $.` as a segmented stream. -/
-private def axFixtureStatements : List RawStatement :=
+def axFixtureStatements : List RawStatement :=
   [.constDecl fSpan [⟨fSpan, "wff"⟩] fSpan,
    .axiomatic fSpan ⟨fSpan, "ax"⟩ ⟨fSpan, "wff"⟩ [] fSpan]
 

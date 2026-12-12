@@ -1,6 +1,13 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ExploredDecider
-import Mettapedia.OSLF.NativeTypes.Executable.CounterAbstractions
-import Mettapedia.OSLF.NativeTypes.Executable.FiniteModelKripkeControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ExploredDecider
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ExploredDecider
+public import Mettapedia.OSLF.NativeTypes.Executable.CounterAbstractions
+public meta import Mettapedia.OSLF.NativeTypes.Executable.CounterAbstractions
+public import Mettapedia.OSLF.NativeTypes.Executable.FiniteModelKripkeControls
+public meta import Mettapedia.OSLF.NativeTypes.Executable.FiniteModelKripkeControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
 
 /-!
 # Controls: explored graphs and backward search at the front door
@@ -31,6 +38,9 @@ the embedding of the μ-calculus, and read back as the μ-calculus statements ab
 (`mid_has_no_high_ancestor_asked`). The backward answers run unification by well-founded recursion and are evaluated by
 `#guard`; the backward search's unification is the same as in the backward controls.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

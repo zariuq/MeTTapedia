@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.PlainBnfControllerInvariant
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfControllerInvariant
 
 /-!
 # Finite-depth answer occurrences of the actual discovery controller
@@ -10,6 +12,8 @@ it neither deduplicates equal values nor assumes termination or a final answer.
 The reverse index is tied to its actual source execution on the same admitted
 candidate and lexical inventory throughout the argument.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfControllerAnswerOccurrences
 

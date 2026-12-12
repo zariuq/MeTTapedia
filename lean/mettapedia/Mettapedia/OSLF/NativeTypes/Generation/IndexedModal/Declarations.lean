@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Parameters
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EarlierDeclarations
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureExtensionFormation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Parameters
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EarlierDeclarations
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureExtensionFormation
 
 /-!
 # Target-premised modal classifier declarations
@@ -10,6 +12,9 @@ consume index bundles, rely classifiers and a mandatory dependent target
 classifier, and return a certified classifier of the focus carrier. These
 operations are distinct from the older free-code former operations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

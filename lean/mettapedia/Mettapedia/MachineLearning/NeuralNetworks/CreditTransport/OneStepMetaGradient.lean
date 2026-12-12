@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # One-step meta-gradient and its first-order boundary
@@ -22,6 +24,8 @@ The theorem is local and scalar.  It does not establish multi-step
 meta-learning convergence, stochastic-gradient validity, task-distribution
 generalization, or an implementation correspondence.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

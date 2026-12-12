@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsSymmetry
-import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsPostSwitchFork
-import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsFiniteCoin
-import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsPostSwitchFiniteCoin
+module
+
+public import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsSymmetry
+public import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsPostSwitchFork
+public import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsFiniteCoin
+public import Mettapedia.Computability.PNP.CruxRandomizedResidualAnchorsPostSwitchFiniteCoin
 
 /-!
 # PNP randomized-residual coverage anchors

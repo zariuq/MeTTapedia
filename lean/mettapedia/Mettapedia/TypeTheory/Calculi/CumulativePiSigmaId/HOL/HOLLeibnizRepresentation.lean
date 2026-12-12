@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLLeibnizInterface
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLLeibnizInterface
 
 /-!
 # Syntactic expansion of primitive equality into Leibniz equality
@@ -9,6 +11,9 @@ structural.  Its representation theorem relates the established primitive and
 Leibniz native encodings without importing either operational preservation or
 a particular denotational semantics.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

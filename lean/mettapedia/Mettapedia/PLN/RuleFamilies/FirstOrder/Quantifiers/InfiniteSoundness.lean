@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.Infinite
-import Mettapedia.PLN.Bridges.Logic.PLNIntuitionisticBridge
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.Infinite
+public import Mettapedia.PLN.Bridges.Logic.PLNIntuitionisticBridge
 
 /-!
 # Soundness Theorems for Arbitrary-Domain PLN Quantifiers
@@ -8,6 +10,8 @@ This module promotes the arbitrary-domain quantifier layer from
 `PLNFirstOrder.Infinite` into a theorem family parallel to the finite one,
 without reintroducing any finiteness assumptions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.Infinite
 

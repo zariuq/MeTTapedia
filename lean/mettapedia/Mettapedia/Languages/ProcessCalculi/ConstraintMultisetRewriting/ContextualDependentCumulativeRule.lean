@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeRetype
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpineEtaRound
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeRetype
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpineEtaRound
 
 /-!
 # The cumulative argument
@@ -21,6 +23,9 @@ The **cumulative round** is the flexible-base round, and when that round is stuc
 it is (`cumulativeRound`). It is conservative over the flexible-base round, eventually constant, and settles where it is
 not stuck.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

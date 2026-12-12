@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Calculi
-import Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Calculi
+public import Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
 
 /-!
 # Every presentation with a parallel context rule is closed beside
@@ -47,6 +49,9 @@ with them, the three names distinct. It is the tree's authored context frame at 
 * `Controls.absenceStep_example`: the absence step fires at the empty bag and is switched off by a
   parallel `c`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,8 @@
-import Mathlib.Data.Finset.Basic
-import Lean.Elab.Tactic.Omega
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Finset.Basic
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Loans over abstract footprints
@@ -13,6 +16,8 @@ independently even though their bounding intervals overlap. The C frontend's
 range representation is a conservative instance, not a restriction on the
 underlying ownership theory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -32,14 +37,18 @@ structure Geometry (Shape : Type u) where
 inductive Mode where
   | shared
   | exclusive
-  deriving DecidableEq, Repr, BEq, ReflBEq, LawfulBEq
+  deriving DecidableEq
+derive_exposed_repr Mode
+deriving instance BEq, ReflBEq, LawfulBEq for Mode
 
 structure LoanOf (Shape : Type u) where
   id : Nat
   region : Shape
   mode : Mode
   ancestors : List Nat
-  deriving DecidableEq, Repr, BEq, ReflBEq, LawfulBEq
+  deriving DecidableEq
+derive_exposed_repr LoanOf
+deriving instance BEq, ReflBEq, LawfulBEq for LoanOf
 
 def OrderedIn {Shape : Type u} (loans : List (LoanOf Shape)) : Prop :=
   ∀ l ∈ loans, ∀ parent ∈ l.ancestors, parent < l.id
@@ -54,11 +63,21 @@ def AccessIn {Shape : Type u} (g : Geometry Shape) (loans : List (LoanOf Shape))
 instance {Shape : Type u} (g : Geometry Shape)
     [DecidableRel g.contains] [DecidableRel g.disjoint]
     (loans : List (LoanOf Shape)) (id : Nat) (part : Shape) (writing : Bool) :
-    Decidable (AccessIn g loans id part writing) :=
-  inferInstanceAs (Decidable (∃ l ∈ loans, l.id = id ∧ g.contains l.region part ∧
-    (writing = true → l.mode = .exclusive) ∧
-    ∀ other ∈ loans, other.id ≠ id → ¬g.disjoint part other.region →
-      other.id ∈ l.ancestors ∨ (writing = false ∧ other.mode = .shared)))
+    Decidable (AccessIn g loans id part writing) := by
+  let permitted (l other : LoanOf Shape) := other.id ≠ id →
+    ¬g.disjoint part other.region →
+      other.id ∈ l.ancestors ∨ (writing = false ∧ other.mode = .shared)
+  let suitable (l : LoanOf Shape) := l.id = id ∧ g.contains l.region part ∧
+    (writing = true → l.mode = .exclusive) ∧ ∀ other ∈ loans, permitted l other
+  letI (l : LoanOf Shape) : DecidablePred (permitted l) := fun other => by
+    unfold permitted
+    infer_instance
+  letI : DecidablePred suitable := fun l => by
+    letI : Decidable (∀ other ∈ loans, permitted l other) :=
+      List.decidableBAll (permitted l) loans
+    unfold suitable
+    infer_instance
+  exact List.decidableBEx suitable loans
 
 /-- A callee may project a field or slice of a passed footprint. Shrinking
 that footprint cannot introduce a conflict with any outstanding caller loan. -/

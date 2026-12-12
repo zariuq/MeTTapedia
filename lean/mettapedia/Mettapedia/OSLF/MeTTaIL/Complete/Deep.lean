@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.Exhaustion
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.Exhaustion
 
 /-!
 # Iterative deepening over a family of scheduled goals
@@ -20,6 +22,9 @@ has a bound on the nesting of all its derivations and the depth reaches it.
 - `exact_of_complete`: a drained, certified search has published every valid payload;
 - `eventually_complete`: with a bound, the search is certified after finitely much work.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

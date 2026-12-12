@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.TwoReadings
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Eventually.Normalizer
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.TwoReadings
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Eventually.Normalizer
 
 /-!
 # The answer of a call, on the directed reduction
@@ -37,6 +39,9 @@ reaches from it. This module proves the facts that need no particular package:
 * **existence under strong normalization** of the directed reduction (`exists_of_sn`,
   `exists_of_typedSN`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

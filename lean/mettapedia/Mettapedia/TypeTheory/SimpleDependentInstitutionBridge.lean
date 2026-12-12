@@ -1,6 +1,8 @@
-import Mettapedia.Logic.PredicateInstitution
-import Mettapedia.TypeTheory.SetFamilyChangeOfBaseAdjunction
-import Mettapedia.TypeTheory.DependencyExtensionalityOrthogonality
+module
+
+public import Mettapedia.Logic.PredicateInstitution
+public import Mettapedia.TypeTheory.SetFamilyChangeOfBaseAdjunction
+public import Mettapedia.TypeTheory.DependencyExtensionalityOrthogonality
 
 /-!
 # A model-valued simple-to-dependent institution bridge
@@ -25,6 +27,9 @@ Thus dependent typing is not a tax on every theory.  The simple route is
 exact on its image, while dependency is required precisely for objects whose
 fibres cannot be uniformly represented by one value type.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

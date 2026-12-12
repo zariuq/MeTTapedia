@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Repaired
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Repaired
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
 
 /-!
 # Positive and separating controls for the repaired store interpretation
@@ -9,6 +11,9 @@ here use the proposed explicit resource modes while value constraints use
 the existing first-order substitution action. The read binds both its local
 pattern and a caller variable; two equal data values retain two identities.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

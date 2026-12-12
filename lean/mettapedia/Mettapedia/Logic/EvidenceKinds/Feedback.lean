@@ -1,7 +1,9 @@
-import Mettapedia.Logic.EvidenceKinds.Beliefs
-import Mettapedia.GSLT.Causality.SemiringFactStores
-import Provenance.Semirings.Why
-import Provenance.Semirings.Which
+module
+
+public import Mettapedia.Logic.EvidenceKinds.Beliefs
+public import Mettapedia.GSLT.Causality.SemiringFactStores
+public import Provenance.Semirings.Why
+public import Provenance.Semirings.Which
 
 /-!
 # Provenance through rules: lineage, why-provenance, and feedback
@@ -40,6 +42,9 @@ where retraction by counting keeps both atoms alive
   observation becomes `n` after `n` stages (`Controls.counts_inflate`), while its lineage is one
   atom from the first stage on (`Controls.lineage_constant`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

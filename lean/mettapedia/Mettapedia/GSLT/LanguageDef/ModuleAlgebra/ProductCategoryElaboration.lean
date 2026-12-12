@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NamedSubstitutionElaboration
+module
+
+public import Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NamedSubstitutionElaboration
 
 /-!
 # Derived tuple categories in the existing core
@@ -23,6 +25,9 @@ eta laws, or a categorical universal property. Nested category elaboration,
 validation stability for a base with laws, full modulo-equations
 conservativity, and textual notation transport have their own obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -411,8 +416,8 @@ theorem composed_substitution_only (core : LanguageDef)
 
 namespace Controls
 
-private def pair : Declaration := ⟨"Pair", "MakePair", ["A", "A"]⟩
-private def carrier : CalculusLanguageDef :=
+def pair : Declaration := ⟨"Pair", "MakePair", ["A", "A"]⟩
+def carrier : CalculusLanguageDef :=
   { name := "tuple-control", types := [TypeDecl.plain "A"]
     terms := [], equations := [], rewrites := [] }
 
@@ -451,7 +456,7 @@ theorem two_components_are_typed (free : FreeTypeContext)
     (by simp [pair, carrier]) free [] _).mpr
   exact .cons (.fvar assigned) (.cons (.fvar assigned) .nil)
 
-private def colliding : Declaration := ⟨"A", "MakePair", ["A", "A"]⟩
+def colliding : Declaration := ⟨"A", "MakePair", ["A", "A"]⟩
 
 theorem colliding_sort_invalid :
     (compile carrier.toLanguageDef colliding).validate ≠ [] := by
@@ -459,7 +464,7 @@ theorem colliding_sort_invalid :
   have nodup := LanguageDef.typeNames_nodup_of_validate_eq_nil _ valid
   simp [compile, carrier, colliding, LanguageDef.typeNames, TypeDecl.plain] at nodup
 
-private def constructorCollision : LanguageDef :=
+def constructorCollision : LanguageDef :=
   { name := "constructor-collision", types := [TypeDecl.plain "A"]
     terms := [{ label := "MakePair", category := "A", params := [], syntaxPattern := [] }]
     equations := [], rewrites := [] }

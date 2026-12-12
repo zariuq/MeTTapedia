@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.ProgrammableSpaceEvidenceInference
-import Mettapedia.GSLT.Logic.ProgrammableSpaceEvidenceReadings
+module
+
+public import Mettapedia.GSLT.Logic.ProgrammableSpaceEvidenceInference
+public import Mettapedia.GSLT.Logic.ProgrammableSpaceEvidenceReadings
 
 /-!
 # Shared-query reachability and dependent evidence consumers
@@ -13,6 +15,8 @@ dependent result type.
 Destination-indexed outputs use only the fact quotient. Route observations and
 certificates that a specified edge was used need the retained derivation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,7 @@
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Tactic
 
 /-!
 # A final receipt at the native process boundary
@@ -12,13 +15,16 @@ its operating-system status is zero. Correlation is not authentication.
 This finite protocol models complete packets. Native pipe bytes, interrupted
 system calls, child ownership and report publication require native checks.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Machines.RunContracts.ProcessReceipt
 
 inductive Packet where
   | declared (queries : Nat)
   | final (status queries : Nat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.RunContracts.ProcessReceipt.Packet
 
 def decode : List Packet → Option (Nat × Nat)
   | [.final status queries] => if status < 256 then some (status, queries) else none

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.DefinitionExecution
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.DefinitionExecution
 
 /-!
 # Complete authored constant-definition events
@@ -7,6 +9,9 @@ The retained dispatcher captures its definition helper. The outer receipt
 guard and actual definition classification compose in the same source
 machine, including refusal of open bodies and hidden type parameters.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

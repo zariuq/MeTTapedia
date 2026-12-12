@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RequestActivation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RequestActivation
 
 /-!
 # Lifting source request steps to physical constraint firings
@@ -12,6 +14,9 @@ No source matcher is assumed complete, and no search interpreter is added.
 The result constructs an ordinary constraint step with the original source
 assignment and exactly the source destination bag.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreInterchange
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreInterchange
 
 /-!
 # The binding-aware helper step has the plain reading
@@ -16,6 +18,9 @@ helper identity.
 This is the instance over more than one frame of the reading in `KnowledgeTensorCore`; the
 first-order step is the instance whose absence and counting checks make the grade proper.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.Profiles.ProfileChoice
-import Mettapedia.SetTheory.Profiles.CommonCoreClassical
+module
+
+public import Mettapedia.SetTheory.Profiles.ProfileChoice
+public import Mettapedia.SetTheory.Profiles.CommonCoreClassical
 
 /-!
 # Choice and universal-set comparisons on actual material carriers
@@ -10,6 +12,8 @@ The Russell control uses a literal authored bounded formula in the common
 language, so universal-set theories cannot be merged with that Separation
 instance over an unchanged membership relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

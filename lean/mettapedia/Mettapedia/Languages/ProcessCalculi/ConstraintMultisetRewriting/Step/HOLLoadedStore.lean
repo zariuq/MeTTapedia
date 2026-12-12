@@ -1,12 +1,22 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLStoreBody
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedReadback
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLStoreBody
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLStoreBody
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedReadback
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedReadback
+import all Mathlib.Data.Multiset.Defs
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLBodySyntax
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedBooleans
+import all Mettapedia.Languages.HOLLight.ExactReadbackCache
 /-! # The actual loaded store-typing predicate
 
 An independently authored named body is checked by the existing typed
 elaborator, then compared with the received tc_store defining equation.
 Its denotation retains both endpoints of every stored equation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

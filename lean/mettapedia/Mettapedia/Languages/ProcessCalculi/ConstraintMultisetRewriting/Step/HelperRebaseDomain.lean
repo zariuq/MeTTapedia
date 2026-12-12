@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperRunRebase
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperRunRebase
 
 /-!
 # The aggregate domain of a local run placed in a helper context
@@ -8,6 +10,8 @@ therefore one initial joint-consistency condition for nonempty runs, together
 with freshness of every produced identity against the context. Existing
 resource overlap and guard-blindness conditions are unnecessary here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

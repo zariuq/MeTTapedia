@@ -1,0 +1,3 @@
+; The receiving theory licenses excluded middle at its own absurd proposition.
+(rule chapter-em (read (infer-proof $e (em $p)) (prop $p) (em-law $bottom))
+  (make (synth $e (em $p) (or (const $p) (implies (const $p) $bottom)))))

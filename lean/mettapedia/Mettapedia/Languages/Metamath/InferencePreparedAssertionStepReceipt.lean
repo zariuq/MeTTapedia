@@ -1,7 +1,11 @@
-import Mettapedia.Languages.Metamath.InferenceAssertionSliceCompilation
-import Mettapedia.Languages.Metamath.InferenceAssertionStackInvariant
-import Mettapedia.Languages.Metamath.InferenceAssertionStepForward
-import Mettapedia.Languages.Metamath.InferencePreparedAssertionCompilation
+module
+
+public import Mettapedia.Languages.Metamath.InferenceAssertionSliceCompilation
+public import Mettapedia.Languages.Metamath.InferenceAssertionStackInvariant
+public import Mettapedia.Languages.Metamath.InferenceAssertionStepForward
+public import Mettapedia.Languages.Metamath.InferencePreparedAssertionCompilation
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

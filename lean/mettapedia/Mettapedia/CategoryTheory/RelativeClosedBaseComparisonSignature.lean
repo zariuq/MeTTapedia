@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxSoundness
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxPresentedEqualizers
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxClosed
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxSoundness
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxPresentedEqualizers
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxClosed
 
 /-!
 # Local comparison declarations for the base closed category
@@ -12,6 +14,8 @@ Their actual earlier-stage typing trees are constructed here. Preservation
 of the base structures is a consequence of these local diagrams, not a field
 of a syntax interpretation or a generated-category construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

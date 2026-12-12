@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.IntegerScalar
-import Mettapedia.Languages.C11.ScopedLvalues
+module
+
+public import Mettapedia.Languages.C11.IntegerScalar
+public import Mettapedia.Languages.C11.ScopedLvalues
 
 /-!
 # Evaluation positions of elaborated nonvolatile integer expressions
@@ -18,6 +20,8 @@ formation: writes, calls, pointer/floating expressions and source elaboration
 remain obligations of the full abstract machine. Named reads use one declared
 whole-object integer layout and its canonical integer-value parameters.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

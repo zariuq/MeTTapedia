@@ -1,20 +1,66 @@
-import Mettapedia.Languages.TPTP.StatusSemantics
-import Mettapedia.Languages.TPTP.SZSOutput
-import Mettapedia.Languages.TPTP.CheckerAuthority
-import Mettapedia.Languages.TPTP.ProblemAuthority
-import Mettapedia.Languages.TPTP.SubmissionProfile
-import Mettapedia.Languages.TPTP.GroundCNFAuthority
-import Mettapedia.GSLT.LanguageDef.TptpOfficialFofToNamedAgreement
-import Mettapedia.GSLT.LanguageDef.TptpNamedFofToResolvedAgreement
-import Mettapedia.GSLT.LanguageDef.TptpNamedFofToNnfAgreement
-import Mettapedia.GSLT.LanguageDef.TptpFofNormalizationNTT
-import Mettapedia.GSLT.LanguageDef.TptpFofNnfToAlphaExplicitNTT
-import Mettapedia.GSLT.LanguageDef.TptpFofNnfShiftLanguageDef
-import Mettapedia.GSLT.LanguageDef.TptpFofPrenexLanguageDef
-import Mettapedia.GSLT.LanguageDef.TptpFofPrenexNormalizationLanguageDef
-import Mettapedia.GSLT.LanguageDef.TptpFofSkolemizationSemantics
-import Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionFileWordMachine
-import Mettapedia.GSLT.LanguageDef.TptpOfficialResolvedGroundResolutionFileWordMachine
+module
+
+public import Mettapedia.Languages.TPTP.StatusSemantics
+public import Mettapedia.Languages.TPTP.SZSOutput
+public import Mettapedia.Languages.TPTP.CheckerAuthority
+public import Mettapedia.Languages.TPTP.ProblemAuthority
+public import Mettapedia.Languages.TPTP.SubmissionProfile
+public import Mettapedia.Languages.TPTP.GroundCNFAuthority
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialFofToNamedAgreement
+public import Mettapedia.GSLT.LanguageDef.TptpNamedFofToResolvedAgreement
+public import Mettapedia.GSLT.LanguageDef.TptpNamedFofToNnfAgreement
+public import Mettapedia.GSLT.LanguageDef.TptpFofNormalizationNTT
+public import Mettapedia.GSLT.LanguageDef.TptpFofNnfToAlphaExplicitNTT
+public import Mettapedia.GSLT.LanguageDef.TptpFofNnfShiftLanguageDef
+public import Mettapedia.GSLT.LanguageDef.TptpFofPrenexLanguageDef
+public import Mettapedia.GSLT.LanguageDef.TptpFofPrenexNormalizationLanguageDef
+public import Mettapedia.GSLT.LanguageDef.TptpFofSkolemizationSemantics
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionFileWordMachine
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialResolvedGroundResolutionFileWordMachine
+
+import all Mettapedia.Languages.TPTP.StatusSemantics
+import all Mettapedia.Languages.TPTP.SZSOutput
+import all Mettapedia.Languages.TPTP.CheckerAuthority
+import all Mettapedia.Languages.TPTP.ProblemAuthority
+import all Mettapedia.Languages.TPTP.SubmissionProfile
+import all Mettapedia.Languages.TPTP.GroundCNFAuthority
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialFofToNamedAgreement
+import all Mettapedia.GSLT.LanguageDef.TptpNamedFofToResolvedAgreement
+import all Mettapedia.GSLT.LanguageDef.TptpNamedFofToNnfAgreement
+import all Mettapedia.GSLT.LanguageDef.TptpFofNormalizationNTT
+import all Mettapedia.GSLT.LanguageDef.TptpFofNnfToAlphaExplicitNTT
+import all Mettapedia.GSLT.LanguageDef.TptpFofNnfShiftLanguageDef
+import all Mettapedia.GSLT.LanguageDef.TptpFofPrenexLanguageDef
+import all Mettapedia.GSLT.LanguageDef.TptpFofPrenexNormalizationLanguageDef
+import all Mettapedia.GSLT.LanguageDef.TptpFofSkolemizationSemantics
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionFileWordMachine
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialResolvedGroundResolutionFileWordMachine
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # TPTP and TSTP proof authority
@@ -58,3 +104,5 @@ existentials, and is proved equisatisfiable with the original closed NNF after
 composition.  This semantic core does not yet claim CNF conversion or select a
 proof-search strategy.
 -/
+
+end

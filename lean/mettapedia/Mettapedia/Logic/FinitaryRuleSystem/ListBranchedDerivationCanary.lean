@@ -1,4 +1,6 @@
-import Mettapedia.Logic.FinitaryRuleSystem.ListBranchedDerivation
+module
+
+public import Mettapedia.Logic.FinitaryRuleSystem.ListBranchedDerivation
 
 /-!
 # Canaries for list-branched finite replay
@@ -9,6 +11,8 @@ conversion preserves the accepted certificate, while replay rejects both
 changes.  Thus neither branch order nor branch multiplicity is silently
 quotiented by the list/indexed equivalence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

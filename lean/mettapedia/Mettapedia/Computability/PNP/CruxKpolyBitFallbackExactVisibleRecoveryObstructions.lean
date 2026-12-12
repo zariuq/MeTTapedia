@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackExactVisibleRecoveryThresholds
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackExactVisibleRecoveryThresholds
 
 /-!
 # PNP `Kpoly` exact-visible recovery obstructions
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.CruxKpolyBitFallbackExactVisibleRecoveryThre
 No-recovery and no-extractor consequences for the canonical exact-visible
 truth-table fallback decoder.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.Rewriting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.AbsenceReading
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.Rewriting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.AbsenceReading
 
 /-!
 # Rewriting of bags with absence queries is the step
@@ -29,6 +31,9 @@ query. This module gives the correspondence for rules with absence queries.
   make `sym 2`) rewrites the bag `{sym 0}` to `{sym 2}`, has no rewrite at `{sym 0, sym 1}` (where
   `Machines.Rewrites` has one), and the step agrees at states that read as these bags.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -132,7 +137,7 @@ variable {O : Type uO} [DecidableEq O] {rules : List SRule}
 information reads the bound unknowns as `θ`, the instance of the absence pattern at `θ` is the row of no present
 identity. -/
 theorem absent_of_admitted {s : SState O} {rows : O → Expr} (reads : Reads s rows)
-    (g : Firing O E {r | r ∈ rules} s.frame) (admitted : (schematicStep O rules).Admits (s := s) g)
+    (g : Firing O E (Program.ofList rules) s.frame) (admitted : (schematicStep O rules).Admits (s := s) g)
     (restricted : RangeRestricted g.rule) (θ : ℕ → Expr)
     (agree : ∀ σ : Subst rowSig, A.Models σ (g.information X s) →
       ∀ x, Bound g.rule x → σ.applyTerm (g.opening x) = toTerm (θ x))
@@ -151,7 +156,7 @@ theorem absent_of_admitted {s : SState O} {rows : O → Expr} (reads : Reads s r
 whose absence patterns have no instance among the rows**, and its result reads as the rows after the firing. -/
 theorem rewrite_of_admitted_absent {s : SState O} {rows : O → Expr} (reads : Reads s rows)
     (fragment : ∀ r ∈ rules, AbsenceRestricted r)
-    (g : Firing O E {r | r ∈ rules} s.frame) (admitted : (schematicStep O rules).Admits (s := s) g) :
+    (g : Firing O E (Program.ofList rules) s.frame) (admitted : (schematicStep O rules).Admits (s := s) g) :
     ∃ θ : ℕ → Expr,
       g.rule.body.take.map (inst θ) = g.selection.taken.map rows ∧
       g.rule.body.read.map (inst θ) = g.selection.read.map rows ∧
@@ -161,7 +166,7 @@ theorem rewrite_of_admitted_absent {s : SState O} {rows : O → Expr} (reads : R
         (rowsAfter rows g.selection.made (g.rule.body.produce.map (inst θ))) := by
   obtain ⟨-, ⟨-, -, takeLength, readLength, -, -⟩, enabled, solvable, checks, -⟩ :=
     (admits_iff g).mp admitted
-  have fragmentRule := fragment g.rule g.member
+  have fragmentRule := fragment g.rule (Program.mem_ofList.mp g.member)
   obtain ⟨σ, solved⟩ := (Frames.ofSubstitution_solvable_iff A _).mp solvable
   have known := knowledge_of_information g solved
   let θ := groundPart (σ.comp g.opening)
@@ -222,7 +227,7 @@ theorem admitted_of_rewrite_absent [Infinite O] {s : SState O} {rows : O → Exp
     (split : (r.body.take.map (inst θ) : Multiset Expr) + restM = s.present.val.map rows)
     (readsIn : ∀ q ∈ r.body.read, inst θ q ∈ restM) (equations : ∀ e ∈ equationsOf r, inst θ e.1 = inst θ e.2)
     (absent : ∀ p ∈ absencesOf r, inst θ p ∉ s.present.val.map rows) :
-    ∃ (g : Firing O E {r | r ∈ rules} s.frame) (admitted : (schematicStep O rules).Admits (s := s) g),
+    ∃ (g : Firing O E (Program.ofList rules) s.frame) (admitted : (schematicStep O rules).Admits (s := s) g),
       g.rule = r ∧ ∃ rows' : O → Expr, Reads ((schematicStep O rules).result g admitted) rows' ∧
         ((schematicStep O rules).result g admitted).present.val.map rows' =
           (r.body.produce.map (inst θ) : Multiset Expr) + restM := by
@@ -241,8 +246,9 @@ theorem admitted_of_rewrite_absent [Infinite O] {s : SState O} {rows : O → Exp
       exact readsIn q inRead)
   obtain ⟨made, madeNodup, madeLength, madeFresh⟩ := exists_fresh s.present r.body.produce.length
   have collectEmpty : r.collect = [] := fragmentRule.1
-  let g : Firing O E {r | r ∈ rules} s.frame :=
-    ⟨r, member, PUnit.unit, shift (stateBound s), ⟨taken, read, made⟩, []⟩
+  obtain ⟨site⟩ := Program.exists_occurrence_ofList member
+  let g : Firing O E (Program.ofList rules) s.frame :=
+    ⟨r, site, PUnit.unit, shift (stateBound s), ⟨taken, read, made⟩, []⟩
   have takeLength : r.body.take.length = taken.length := by
     rw [← List.length_map (f := inst θ), ← takenRows, List.length_map]
   have readLength : r.body.read.length = read.length := by
@@ -363,7 +369,7 @@ theorem rewritesAbsent_iff_of_positive (fragment : ∀ r ∈ rules, RangeRestric
 /-- **An admitted firing at a state that reads as a bag is one rewrite of the bag with absence, and its result
 reads as the rewritten bag.** -/
 theorem readsBag_backward_absent (fragment : ∀ r ∈ rules, AbsenceRestricted r) {s : SState O}
-    {bag : Multiset Expr} (reads : ReadsBag s bag) (g : Firing O E {r | r ∈ rules} s.frame)
+    {bag : Multiset Expr} (reads : ReadsBag s bag) (g : Firing O E (Program.ofList rules) s.frame)
     (admitted : (schematicStep O rules).Admits (s := s) g) :
     ∃ bag', RewritesAbsent rules bag bag' ∧ ReadsBag ((schematicStep O rules).result g admitted) bag' := by
   obtain ⟨rows, reads, rfl⟩ := reads
@@ -374,7 +380,8 @@ theorem readsBag_backward_absent (fragment : ∀ r ∈ rules, AbsenceRestricted 
   have lengths : g.selection.made.length = (g.rule.body.produce.map (inst θ)).length := by
     rw [List.length_map]
     exact produceLength.symm
-  refine ⟨_, ⟨g.rule, g.member, θ, (s.present \ g.selection.taken.toFinset).val.map rows, ?_, ?_, equations,
+  refine ⟨_, ⟨g.rule, Program.mem_ofList.mp g.member, θ, (s.present \ g.selection.taken.toFinset).val.map rows,
+    ?_, ?_, equations,
     absences, rfl⟩, ⟨_, after, (bag_after s.present rows g.selection madeNodup lengths enabled.fresh).trans
       (add_comm _ _)⟩⟩
   · have whole := bagOf_split rows (C := ⟨[], s.present⟩) takenNodup enabled.taken_subset
@@ -392,7 +399,7 @@ theorem readsBag_backward_absent (fragment : ∀ r ∈ rules, AbsenceRestricted 
 rewritten bag**, when identities are infinitely many. -/
 theorem readsBag_forward_absent [Infinite O] (fragment : ∀ r ∈ rules, AbsenceRestricted r) {s : SState O}
     {bag bag' : Multiset Expr} (reads : ReadsBag s bag) (rewrites : RewritesAbsent rules bag bag') :
-    ∃ (g : Firing O E {r | r ∈ rules} s.frame) (admitted : (schematicStep O rules).Admits (s := s) g),
+    ∃ (g : Firing O E (Program.ofList rules) s.frame) (admitted : (schematicStep O rules).Admits (s := s) g),
       ReadsBag ((schematicStep O rules).result g admitted) bag' := by
   obtain ⟨rows, reads, rfl⟩ := reads
   obtain ⟨r, member, θ, rest, split, readsIn, equations, absences, rfl⟩ := rewrites
@@ -472,11 +479,11 @@ theorem absentRule_refused (bag' : Multiset Expr) :
 /-- **The step agrees**: from a state that reads as `{sym 0}` an admitted firing reaches a state that reads as
 `{sym 2}`; at a state that reads as `{sym 0, sym 1}` no firing is admitted. -/
 theorem absentRule_on_the_step :
-    (∃ (g : Firing ℕ E {r | r ∈ [absentRule]} (listState [.sym 0]).frame)
+    (∃ (g : Firing ℕ E (Program.ofList [absentRule]) (listState [.sym 0]).frame)
         (admitted : (schematicStep ℕ [absentRule]).Admits (s := listState [.sym 0]) g),
         ReadsBag ((schematicStep ℕ [absentRule]).result g admitted)
           (([.sym 2] : List Expr) : Multiset Expr)) ∧
-      ∀ g : Firing ℕ E {r | r ∈ [absentRule]} (listState [.sym 0, .sym 1]).frame,
+      ∀ g : Firing ℕ E (Program.ofList [absentRule]) (listState [.sym 0, .sym 1]).frame,
         ¬ (schematicStep ℕ [absentRule]).Admits (s := listState [.sym 0, .sym 1]) g := by
   have fragment : ∀ r ∈ [absentRule], AbsenceRestricted r := by
     intro r member

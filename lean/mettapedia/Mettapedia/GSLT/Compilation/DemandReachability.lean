@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.DemandRunner
+module
+
+public import Mettapedia.GSLT.Compilation.DemandRunner
 
 /-!
 # Exploring committed moves
@@ -7,6 +9,9 @@ Each layer publishes the previous states and their computed successors.
 The clause fuel and the number of committed moves are independent. Every
 finite path appears at a finite pair of bounds.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.OpenTheory.NominalProvenanceBoundary
+module
+
+public import Mettapedia.Languages.OpenTheory.NominalProvenanceBoundary
 
 /-!
 # Alpha-collision control for nominal OpenTheory provenance
@@ -9,6 +11,8 @@ the two distinct source terms.  This is the smallest concrete witness that an
 article reader cannot discard nominal source evidence and later reconstruct it
 from canonical theorem state.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.OpenTheory.NominalProvenanceBoundaryCanary
 

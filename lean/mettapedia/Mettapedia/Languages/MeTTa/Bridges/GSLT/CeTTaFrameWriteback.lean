@@ -1,22 +1,26 @@
-import Init.Data.UInt.Bitwise
-import Mettapedia.Machines.IncrementalConformance.InternProbe
-import Mettapedia.GSLT.LanguageDef.NativeOpsByteViews
-import Mettapedia.Machines.CMemory.Array
-import Mettapedia.Machines.CMemory.EffectStatements
-import Mettapedia.Machines.CMemory.Tactic
-import Mettapedia.Machines.CMemory.ProductiveBlocks
-import Mettapedia.GSLT.LanguageDef.NativeOpsCLexSegments
-import Mettapedia.GSLT.LanguageDef.NativeOpsCStatement
-import Mettapedia.GSLT.LanguageDef.NativeOpsSourceEval
-import Mettapedia.GSLT.LanguageDef.NativeRecordAccess
-import Mettapedia.Languages.MeTTa.MetavariableFrameLineage
-import Mettapedia.Data.Fin.OptionSequence
-import Mathlib.Data.List.OfFn
-import Mathlib.Data.List.Sort
-import Mettapedia.Languages.MeTTa.MetavariableFrameStoreEscape
-import Mettapedia.Machines.Cursor.Protocol
-import Mettapedia.Machines.Cursor.ReadOnlyQuery
-import Mettapedia.Machines.ReadCertifiedQueryReuse
+module
+
+public import Init.Data.UInt.Bitwise
+public import Mettapedia.Machines.IncrementalConformance.InternProbe
+public import Mettapedia.GSLT.LanguageDef.NativeOpsByteViews
+public import Mettapedia.Machines.CMemory.Array
+public import Mettapedia.Machines.CMemory.EffectStatements
+public import Mettapedia.Machines.CMemory.Tactic
+public import Mettapedia.Machines.CMemory.ProductiveBlocks
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCLexSegments
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCStatement
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSourceEval
+public import Mettapedia.GSLT.LanguageDef.NativeRecordAccess
+public import Mettapedia.Languages.MeTTa.MetavariableFrameLineage
+public import Mettapedia.Data.Fin.OptionSequence
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Data.List.Sort
+public import Mettapedia.Languages.MeTTa.MetavariableFrameStoreEscape
+public import Mettapedia.Machines.Cursor.Protocol
+public import Mettapedia.Machines.Cursor.ReadOnlyQuery
+public import Mettapedia.Machines.ReadCertifiedQueryReuse
+-- Kernel evaluation of `decide` on `Except` equality needs the derived DecidableEq body from Batteries.
+import all Batteries.Data.Except
 
 /-!
 # Native framed bindings and the common binding store
@@ -85,6 +89,8 @@ path determines its exact terminal pointer and preserves the whole heap;
 suspension retains the executed reads. Native byte layout, borrowed lifetime
 and the later symbol-spelling APIs remain separate component boundaries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -519,11 +525,12 @@ theorem codec_keeps_previous_generation_distinct :
       decode? (encode ⟨17, 2⟩) = some ⟨17, 2⟩ ∧
       encode ⟨17, 1⟩ ≠ encode ⟨17, 2⟩ := by decide
 
-private def currentGenerationImage :
+protected def currentGenerationImage :
     Mettapedia.Languages.MeTTa.MetavariableFrameStore.Shared.ImageOf Nat :=
   ⟨(Array.replicate 18 none).setIfInBounds 17
       (some (Mettapedia.Languages.MeTTa.MetavariableFrameStore.EntryOf.initial
         2 ["x"] (fun _ => some 7))), 0⟩
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames (currentGenerationImage)
 
 /-- Structural decoding accepts the old token; the existing image rejects its
 generation while reading the current incarnation. No allocator is synthesized. -/
@@ -2558,8 +2565,9 @@ versions and activation boundaries are unchanged. This constructs the complete
 next framed image, without acquiring payload or frame ownership.
 -/
 
-private theorem clock_bounded (frame : FrameReadback) : frame.view.writeClock < 2 ^ 64 := by
+protected theorem clock_bounded (frame : FrameReadback) : frame.view.writeClock < 2 ^ 64 := by
   exact frame.admitted.1.2.2.2.2.2.1
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback (clock_bounded)
 
 /-- Refresh a borrowed frame header to the clock of its current directory. -/
 def refreshClock (frame : FrameReadback) (clock : Nat) (bounded : clock < 2 ^ 64) :
@@ -2582,9 +2590,10 @@ private theorem receive_view (before after : FrameReadback) (wanted : Destinatio
     (receive_success_iff before after wanted value).mp received
   rfl
 
-private def directoryFrame (before after frame : FrameReadback) : FrameReadback :=
+protected def directoryFrame (before after frame : FrameReadback) : FrameReadback :=
   if frame.view.token.handle = before.view.token.handle then after
   else refreshClock frame after.view.writeClock (clock_bounded after)
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback (directoryFrame)
 
 private theorem directoryFrame_handle (before after : FrameReadback) (wanted : Destination)
     (value : BindingValueView) (received : receive? before wanted value = some after)
@@ -4432,93 +4441,120 @@ def completeBody : List CStatement :=
     (.binary .eq (id "source_id") (id "VAR_ID_NONE"))) returnFalse [] ::
   .branch (field "source_ids_contiguous") contiguousBody [] :: body
 
-private def sourcePiece0 : String × List Token :=
+protected def sourcePiece0 : String × List Token :=
   ("{\n", [.punctuation ['{']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SlotSelector.SortedSource (sourcePiece0)
 
-private def sourcePiece1 : String × List Token :=
+protected def sourcePiece1 : String × List Token :=
   ("    if (!frame || !slot_out || source_id == VAR_ID_NONE)\n", [.identifier ['i', 'f'], .punctuation ['('], .punctuation ['!'], .identifier ['f', 'r', 'a', 'm', 'e'], .punctuation ['|', '|'], .punctuation ['!'], .identifier ['s', 'l', 'o', 't', '_', 'o', 'u', 't'], .punctuation ['|', '|'], .identifier ['s', 'o', 'u', 'r', 'c', 'e', '_', 'i', 'd'], .punctuation ['=', '='], .identifier ['V', 'A', 'R', '_', 'I', 'D', '_', 'N', 'O', 'N', 'E'], .punctuation [')']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SlotSelector.SortedSource (sourcePiece1)
 
-private def sourcePiece2 : String × List Token :=
+protected def sourcePiece2 : String × List Token :=
   ("        return false;\n", [.identifier ['r', 'e', 't', 'u', 'r', 'n'], .identifier ['f', 'a', 'l', 's', 'e'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SlotSelector.SortedSource (sourcePiece2)
 
-private def sourcePiece3 : String × List Token :=
+protected def sourcePiece3 : String × List Token :=
   ("    if (frame->schema->source_ids_contiguous) {\n", [.identifier ['i', 'f'], .punctuation ['('], .identifier ['f', 'r', 'a', 'm', 'e'], .punctuation ['-', '>'], .identifier ['s', 'c', 'h', 'e', 'm', 'a'], .punctuation ['-', '>'], .identifier ['s', 'o', 'u', 'r', 'c', 'e', '_', 'i', 'd', 's', '_', 'c', 'o', 'n', 't', 'i', 'g', 'u', 'o', 'u', 's'], .punctuation [')'], .punctuation ['{']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SlotSelector.SortedSource (sourcePiece3)
 
-private def sourcePiece4 : String × List Token :=
+protected def sourcePiece4 : String × List Token :=
   ("        if (source_id < frame->schema->source_first_id)\n", [.identifier ['i', 'f'], .punctuation ['('], .identifier ['s', 'o', 'u', 'r', 'c', 'e', '_', 'i', 'd'], .punctuation ['<'], .identifier ['f', 'r', 'a', 'm', 'e'], .punctuation ['-', '>'], .identifier ['s', 'c', 'h', 'e', 'm', 'a'], .punctuation ['-', '>'], .identifier ['s', 'o', 'u', 'r', 'c', 'e', '_', 'f', 'i', 'r', 's', 't', '_', 'i', 'd'], .punctuation [')']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SlotSelector.SortedSource (sourcePiece4)
 
-private def sourcePiece5 : String × List Token :=
+protected def sourcePiece5 : String × List Token :=
   ("            return false;\n", [.identifier ['r', 'e', 't', 'u', 'r', 'n'], .identifier ['f', 'a', 'l', 's', 'e'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SlotSelector.SortedSource (sourcePiece5)
 
-private def sourcePiece6 : String × List Token :=
+protected def sourcePiece6 : String × List Token :=
   ("        uint64_t offset = source_id - frame->schema->source_first_id;\n", [.identifier ['u', 'i', 'n', 't', '6', '4', '_', 't'], .identifier ['o', 'f', 'f', 's', 'e', 't'], .punctuation ['='], .identifier ['s', 'o', 'u', 'r', 'c', 'e', '_', 'i', 'd'], .punctuation ['-'], .identifier ['f', 'r', 'a', 'm', 'e'], .punctuation ['-', '>'], .identifier ['s', 'c', 'h', 'e', 'm', 'a'], .punctuation ['-', '>'], .identifier ['s', 'o', 'u', 'r', 'c', 'e', '_', 'f', 'i', 'r', 's', 't', '_', 'i', 'd'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SlotSelector.SortedSource (sourcePiece6)
 
-private def sourcePiece7 : String × List Token :=
+protected def sourcePiece7 : String × List Token :=
   ("        if (offset >= frame->slot_len)\n", [.identifier ['i', 'f'], .punctuation ['('], .identifier ['o', 'f', 'f', 's', 'e', 't'], .punctuation ['>', '='], .identifier ['f', 'r', 'a', 'm', 'e'], .punctuation ['-', '>'], .identifier ['s', 'l', 'o', 't', '_', 'l', 'e', 'n'], .punctuation [')']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SlotSelector.SortedSource (sourcePiece7)
 
-private def sourcePiece8 : String × List Token :=
+protected def sourcePiece8 : String × List Token :=
   ("            return false;\n", [.identifier ['r', 'e', 't', 'u', 'r', 'n'], .identifier ['f', 'a', 'l', 's', 'e'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SlotSelector.SortedSource (sourcePiece8)
 
-private def sourcePiece9 : String × List Token :=
+protected def sourcePiece9 : String × List Token :=
   ("        *slot_out = (uint32_t)offset;\n", [.punctuation ['*'], .identifier ['s', 'l', 'o', 't', '_', 'o', 'u', 't'], .punctuation ['='], .punctuation ['('], .identifier ['u', 'i', 'n', 't', '3', '2', '_', 't'], .punctuation [')'], .identifier ['o', 'f', 'f', 's', 'e', 't'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SlotSelector.SortedSource (sourcePiece9)
 
-private def sourcePiece10 : String × List Token :=
+protected def sourcePiece10 : String × List Token :=
   ("        return true;\n", [.identifier ['r', 'e', 't', 'u', 'r', 'n'], .identifier ['t', 'r', 'u', 'e'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SlotSelector.SortedSource (sourcePiece10)
 
-private def sourcePiece11 : String × List Token :=
+protected def sourcePiece11 : String × List Token :=
   ("    }\n", [.punctuation ['}']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SlotSelector.SortedSource (sourcePiece11)
 
-private def sourcePiece12 : String × List Token :=
+protected def sourcePiece12 : String × List Token :=
   ("    uint32_t low = 0u;\n", [.identifier ['u', 'i', 'n', 't', '3', '2', '_', 't'], .identifier ['l', 'o', 'w'], .punctuation ['='], .number ['0', 'u'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SlotSelector.SortedSource (sourcePiece12)
 
-private def sourcePiece13 : String × List Token :=
+protected def sourcePiece13 : String × List Token :=
   ("    uint32_t high = frame->schema->len;\n", [.identifier ['u', 'i', 'n', 't', '3', '2', '_', 't'], .identifier ['h', 'i', 'g', 'h'], .punctuation ['='], .identifier ['f', 'r', 'a', 'm', 'e'], .punctuation ['-', '>'], .identifier ['s', 'c', 'h', 'e', 'm', 'a'], .punctuation ['-', '>'], .identifier ['l', 'e', 'n'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SlotSelector.SortedSource (sourcePiece13)
 
-private def sourcePiece14 : String × List Token :=
+protected def sourcePiece14 : String × List Token :=
   ("    while (low < high) {\n", [.identifier ['w', 'h', 'i', 'l', 'e'], .punctuation ['('], .identifier ['l', 'o', 'w'], .punctuation ['<'], .identifier ['h', 'i', 'g', 'h'], .punctuation [')'], .punctuation ['{']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SlotSelector.SortedSource (sourcePiece14)
 
-private def sourcePiece15 : String × List Token :=
+protected def sourcePiece15 : String × List Token :=
   ("        uint32_t middle = low + (high - low) / 2u;\n", [.identifier ['u', 'i', 'n', 't', '3', '2', '_', 't'], .identifier ['m', 'i', 'd', 'd', 'l', 'e'], .punctuation ['='], .identifier ['l', 'o', 'w'], .punctuation ['+'], .punctuation ['('], .identifier ['h', 'i', 'g', 'h'], .punctuation ['-'], .identifier ['l', 'o', 'w'], .punctuation [')'], .punctuation ['/'], .number ['2', 'u'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SlotSelector.SortedSource (sourcePiece15)
 
-private def sourcePiece16 : String × List Token :=
+protected def sourcePiece16 : String × List Token :=
   ("        if (frame->schema->source_ids[middle] < source_id)\n", [.identifier ['i', 'f'], .punctuation ['('], .identifier ['f', 'r', 'a', 'm', 'e'], .punctuation ['-', '>'], .identifier ['s', 'c', 'h', 'e', 'm', 'a'], .punctuation ['-', '>'], .identifier ['s', 'o', 'u', 'r', 'c', 'e', '_', 'i', 'd', 's'], .punctuation ['['], .identifier ['m', 'i', 'd', 'd', 'l', 'e'], .punctuation [']'], .punctuation ['<'], .identifier ['s', 'o', 'u', 'r', 'c', 'e', '_', 'i', 'd'], .punctuation [')']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SlotSelector.SortedSource (sourcePiece16)
 
-private def sourcePiece17 : String × List Token :=
+protected def sourcePiece17 : String × List Token :=
   ("            low = middle + 1u;\n", [.identifier ['l', 'o', 'w'], .punctuation ['='], .identifier ['m', 'i', 'd', 'd', 'l', 'e'], .punctuation ['+'], .number ['1', 'u'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SlotSelector.SortedSource (sourcePiece17)
 
-private def sourcePiece18 : String × List Token :=
+protected def sourcePiece18 : String × List Token :=
   ("        else\n", [.identifier ['e', 'l', 's', 'e']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SlotSelector.SortedSource (sourcePiece18)
 
-private def sourcePiece19 : String × List Token :=
+protected def sourcePiece19 : String × List Token :=
   ("            high = middle;\n", [.identifier ['h', 'i', 'g', 'h'], .punctuation ['='], .identifier ['m', 'i', 'd', 'd', 'l', 'e'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SlotSelector.SortedSource (sourcePiece19)
 
-private def sourcePiece20 : String × List Token :=
+protected def sourcePiece20 : String × List Token :=
   ("    }\n", [.punctuation ['}']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SlotSelector.SortedSource (sourcePiece20)
 
-private def sourcePiece21 : String × List Token :=
+protected def sourcePiece21 : String × List Token :=
   ("    if (low >= frame->schema->len || frame->schema->source_ids[low] != source_id)\n", [.identifier ['i', 'f'], .punctuation ['('], .identifier ['l', 'o', 'w'], .punctuation ['>', '='], .identifier ['f', 'r', 'a', 'm', 'e'], .punctuation ['-', '>'], .identifier ['s', 'c', 'h', 'e', 'm', 'a'], .punctuation ['-', '>'], .identifier ['l', 'e', 'n'], .punctuation ['|', '|'], .identifier ['f', 'r', 'a', 'm', 'e'], .punctuation ['-', '>'], .identifier ['s', 'c', 'h', 'e', 'm', 'a'], .punctuation ['-', '>'], .identifier ['s', 'o', 'u', 'r', 'c', 'e', '_', 'i', 'd', 's'], .punctuation ['['], .identifier ['l', 'o', 'w'], .punctuation [']'], .punctuation ['!', '='], .identifier ['s', 'o', 'u', 'r', 'c', 'e', '_', 'i', 'd'], .punctuation [')']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SlotSelector.SortedSource (sourcePiece21)
 
-private def sourcePiece22 : String × List Token :=
+protected def sourcePiece22 : String × List Token :=
   ("        return false;\n", [.identifier ['r', 'e', 't', 'u', 'r', 'n'], .identifier ['f', 'a', 'l', 's', 'e'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SlotSelector.SortedSource (sourcePiece22)
 
-private def sourcePiece23 : String × List Token :=
+protected def sourcePiece23 : String × List Token :=
   ("    *slot_out = low;\n", [.punctuation ['*'], .identifier ['s', 'l', 'o', 't', '_', 'o', 'u', 't'], .punctuation ['='], .identifier ['l', 'o', 'w'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SlotSelector.SortedSource (sourcePiece23)
 
-private def sourcePiece24 : String × List Token :=
+protected def sourcePiece24 : String × List Token :=
   ("    return true;\n", [.identifier ['r', 'e', 't', 'u', 'r', 'n'], .identifier ['t', 'r', 'u', 'e'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SlotSelector.SortedSource (sourcePiece24)
 
-private def sourcePiece25 : String × List Token :=
+protected def sourcePiece25 : String × List Token :=
   ("}", [.punctuation ['}']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SlotSelector.SortedSource (sourcePiece25)
 
-private def sourcePieces : List (String × List Token) :=
-  [sourcePiece0, sourcePiece1, sourcePiece2, sourcePiece3, sourcePiece4, sourcePiece5, sourcePiece6, sourcePiece7, sourcePiece8, sourcePiece9, sourcePiece10, sourcePiece11, sourcePiece12, sourcePiece13, sourcePiece14, sourcePiece15, sourcePiece16, sourcePiece17, sourcePiece18, sourcePiece19, sourcePiece20, sourcePiece21, sourcePiece22, sourcePiece23, sourcePiece24, sourcePiece25]
+protected def sourcePieces : List (String × List Token) :=
+  [SortedSource.sourcePiece0, SortedSource.sourcePiece1, SortedSource.sourcePiece2, SortedSource.sourcePiece3, SortedSource.sourcePiece4, SortedSource.sourcePiece5, SortedSource.sourcePiece6, SortedSource.sourcePiece7, SortedSource.sourcePiece8, SortedSource.sourcePiece9, SortedSource.sourcePiece10, SortedSource.sourcePiece11, SortedSource.sourcePiece12, SortedSource.sourcePiece13, SortedSource.sourcePiece14, SortedSource.sourcePiece15, SortedSource.sourcePiece16, SortedSource.sourcePiece17, SortedSource.sourcePiece18, SortedSource.sourcePiece19, sourcePiece20, sourcePiece21, sourcePiece22, sourcePiece23, sourcePiece24, sourcePiece25]
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SlotSelector.SortedSource (sourcePieces)
 
-def source : String := String.join (sourcePieces.map Prod.fst)
-def tokens : List Token := sourcePieces.flatMap Prod.snd
+def source : String := String.join (SortedSource.sourcePieces.map Prod.fst)
+def tokens : List Token := SortedSource.sourcePieces.flatMap Prod.snd
 
 theorem source_lex : lex source.toList = .ok tokens := by
   apply lex_completed_string_pieces
-  simp only [sourcePieces, List.forall_cons]
+  simp only [SortedSource.sourcePieces, List.forall_cons]
   refine ⟨Mettapedia.GSLT.LanguageDef.NativeOps.NativeC.FrameWritebackLexScans.piece0, ?_,
     Mettapedia.GSLT.LanguageDef.NativeOps.NativeC.FrameWritebackLexScans.piece1, ?_, ?_,
     Mettapedia.GSLT.LanguageDef.NativeOps.NativeC.FrameWritebackLexScans.piece2, ?_, ?_,
@@ -6409,31 +6445,43 @@ def condition : CExpr := .binary .and atomOperand
 def iteration : List CStatement := [.assign atomOperand nextOperand]
 def body : List CStatement := [.whileLoop condition iteration, .return (some atomOperand)]
 
-private def piece0 : String × List Token := ("{\n    ", [.punctuation ['{']])
-private def piece1 : String × List Token := ("while ", [.identifier "while".toList])
-private def piece2 : String × List Token := ("(atom ", [.punctuation ['('], .identifier "atom".toList])
-private def piece3 : String × List Token := ("&& ", [.punctuation ['&', '&']])
-private def piece4 : String × List Token := ("atom->arena_id ",
+protected def piece0 : String × List Token := ("{\n    ", [.punctuation ['{']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SymbolForward (piece0)
+protected def piece1 : String × List Token := ("while ", [.identifier "while".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SymbolForward (piece1)
+protected def piece2 : String × List Token := ("(atom ", [.punctuation ['('], .identifier "atom".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SymbolForward (piece2)
+protected def piece3 : String × List Token := ("&& ", [.punctuation ['&', '&']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SymbolForward (piece3)
+protected def piece4 : String × List Token := ("atom->arena_id ",
   [.identifier "atom".toList, .punctuation ['-', '>'], .identifier "arena_id".toList])
-private def piece5 : String × List Token := ("== ", [.punctuation ['=', '=']])
-private def piece6 : String × List Token := ("ATOM_ARENA_ID_FORWARDED)\n        ",
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SymbolForward (piece4)
+protected def piece5 : String × List Token := ("== ", [.punctuation ['=', '=']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SymbolForward (piece5)
+protected def piece6 : String × List Token := ("ATOM_ARENA_ID_FORWARDED)\n        ",
   [.identifier "ATOM_ARENA_ID_FORWARDED".toList, .punctuation [')']])
-private def piece7 : String × List Token := ("atom = ", [.identifier "atom".toList, .punctuation ['=']])
-private def piece8 : String × List Token := ("atom->name_key;\n    ",
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SymbolForward (piece6)
+protected def piece7 : String × List Token := ("atom = ", [.identifier "atom".toList, .punctuation ['=']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SymbolForward (piece7)
+protected def piece8 : String × List Token := ("atom->name_key;\n    ",
   [.identifier "atom".toList, .punctuation ['-', '>'], .identifier "name_key".toList,
    .punctuation [';']])
-private def piece9 : String × List Token := ("return ", [.identifier "return".toList])
-private def piece10 : String × List Token := ("atom;\n}",
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SymbolForward (piece8)
+protected def piece9 : String × List Token := ("return ", [.identifier "return".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SymbolForward (piece9)
+protected def piece10 : String × List Token := ("atom;\n}",
   [.identifier "atom".toList, .punctuation [';'], .punctuation ['}']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SymbolForward (piece10)
 
-private def pieces : List (String × List Token) :=
+protected def pieces : List (String × List Token) :=
   [piece0, piece1, piece2, piece3, piece4, piece5, piece6, piece7, piece8, piece9, piece10]
-def source : String := String.join (pieces.map Prod.fst)
-def tokens : List Token := pieces.flatMap Prod.snd
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SymbolForward (pieces)
+def source : String := String.join (SymbolForward.pieces.map Prod.fst)
+def tokens : List Token := SymbolForward.pieces.flatMap Prod.snd
 
 theorem actual_body_lexed : lex source.toList = .ok tokens := by
   apply lex_completed_string_pieces
-  simp only [pieces, List.forall_cons]
+  simp only [SymbolForward.pieces, List.forall_cons]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, trivial⟩
   all_goals decide +kernel
 
@@ -6989,7 +7037,7 @@ private theorem read_spelling_guard (atom : Option Ptr) :
   simp only [Prog.bind_eq, Prog.bind_assoc, Prog.pure_eq, Prog.ret_bind]
   rfl
 
-private theorem and_read (atom : Option Ptr) (left right : CExpr) :
+protected theorem and_read (atom : Option Ptr) (left right : CExpr) :
     (read atom (.binary .and left right) >>= truth) =
       (do let value ← read atom left
           let selected ← truth value
@@ -7019,7 +7067,7 @@ theorem actual_guard_uses_current_fields (atom : Option Ptr) :
       Prog.bind (read atom (.binary .and left right)) truth =
         Prog.bind (read atom left) (fun value => Prog.bind (truth value)
           (fun selected => if selected then Prog.bind (read atom right) truth else pure false)) := by
-    simpa only [Prog.bind_eq] using and_read atom left right
+    simpa only [Prog.bind_eq] using SymbolSpelling.and_read atom left right
   unfold condition
   simp only [Prog.bind_eq]
   rw [join, ← Prog.bind_assoc, join, ← Prog.bind_assoc, join,
@@ -7083,13 +7131,20 @@ namespace Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFram
 
 open Mettapedia.GSLT.LanguageDef.NativeOps.NativeC
 
-private def guardPiece0 : String × List Token := ("return atom && atom->", [.identifier "return".toList, .identifier "atom".toList, .punctuation "&&".toList, .identifier "atom".toList, .punctuation "->".toList])
-private def guardPiece1 : String × List Token := ("kind == ATOM_SYMBOL ", [.identifier "kind".toList, .punctuation "==".toList, .identifier "ATOM_SYMBOL".toList])
-private def guardPiece2 : String × List Token := ("&&\n           atom->", [.punctuation "&&".toList, .identifier "atom".toList, .punctuation "->".toList])
-private def guardPiece3 : String × List Token := ("symbol_number == SYMBOL_ID_NONE ", [.identifier "symbol_number".toList, .punctuation "==".toList, .identifier "SYMBOL_ID_NONE".toList])
-private def guardPiece4 : String × List Token := ("&& atom->spelling ", [.punctuation "&&".toList, .identifier "atom".toList, .punctuation "->".toList, .identifier "spelling".toList])
-private def guardPiece5 : String × List Token := ("!= NULL;", [.punctuation "!=".toList, .identifier "NULL".toList, .punctuation ";".toList])
-private def guardPieces : List (String × List Token) := [guardPiece0, guardPiece1, guardPiece2, guardPiece3, guardPiece4, guardPiece5]
+protected def guardPiece0 : String × List Token := ("return atom && atom->", [.identifier "return".toList, .identifier "atom".toList, .punctuation "&&".toList, .identifier "atom".toList, .punctuation "->".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SymbolSpelling (guardPiece0)
+protected def guardPiece1 : String × List Token := ("kind == ATOM_SYMBOL ", [.identifier "kind".toList, .punctuation "==".toList, .identifier "ATOM_SYMBOL".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SymbolSpelling (guardPiece1)
+protected def guardPiece2 : String × List Token := ("&&\n           atom->", [.punctuation "&&".toList, .identifier "atom".toList, .punctuation "->".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SymbolSpelling (guardPiece2)
+protected def guardPiece3 : String × List Token := ("symbol_number == SYMBOL_ID_NONE ", [.identifier "symbol_number".toList, .punctuation "==".toList, .identifier "SYMBOL_ID_NONE".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SymbolSpelling (guardPiece3)
+protected def guardPiece4 : String × List Token := ("&& atom->spelling ", [.punctuation "&&".toList, .identifier "atom".toList, .punctuation "->".toList, .identifier "spelling".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SymbolSpelling (guardPiece4)
+protected def guardPiece5 : String × List Token := ("!= NULL;", [.punctuation "!=".toList, .identifier "NULL".toList, .punctuation ";".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SymbolSpelling (guardPiece5)
+protected def guardPieces : List (String × List Token) := [guardPiece0, guardPiece1, guardPiece2, guardPiece3, guardPiece4, guardPiece5]
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.SymbolSpelling (guardPieces)
 def guardSource : String := String.join (guardPieces.map Prod.fst)
 def guardTokens : List Token := guardPieces.flatMap Prod.snd
 
@@ -7891,17 +7946,21 @@ def findRefBody : List CStatement :=
    .return (some (.conditional (.binary .and (id "entry")
      (.binary .eq (field "entry" "epoch") identity)) (id "entry") .null))]
 
-private def homePiece0 : String × List Token :=
+protected def homePiece0 : String × List Token :=
   ("{\n", [.punctuation ['{']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.DirectoryProbe.Source (homePiece0)
 
-private def homePiece1 : String × List Token :=
+protected def homePiece1 : String × List Token :=
   ("    return (handle * UINT32_C(0x9E3779B1)) >> index->handle_table_shift;\n", [.identifier ['r', 'e', 't', 'u', 'r', 'n'], .punctuation ['('], .identifier ['h', 'a', 'n', 'd', 'l', 'e'], .punctuation ['*'], .identifier ['U', 'I', 'N', 'T', '3', '2', '_', 'C'], .punctuation ['('], .number ['0', 'x', '9', 'E', '3', '7', '7', '9', 'B', '1'], .punctuation [')'], .punctuation [')'], .punctuation ['>', '>'], .identifier ['i', 'n', 'd', 'e', 'x'], .punctuation ['-', '>'], .identifier ['h', 'a', 'n', 'd', 'l', 'e', '_', 't', 'a', 'b', 'l', 'e', '_', 's', 'h', 'i', 'f', 't'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.DirectoryProbe.Source (homePiece1)
 
-private def homePiece2 : String × List Token :=
+protected def homePiece2 : String × List Token :=
   ("}", [.punctuation ['}']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.DirectoryProbe.Source (homePiece2)
 
-private def homePieces : List (String × List Token) :=
+protected def homePieces : List (String × List Token) :=
   [homePiece0, homePiece1, homePiece2]
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.DirectoryProbe.Source (homePieces)
 
 def homeSource : String := String.join (homePieces.map Prod.fst)
 def homeTokens : List Token := homePieces.flatMap Prod.snd
@@ -7916,50 +7975,65 @@ theorem home_lex : lex homeSource.toList = .ok homeTokens := by
 theorem home_parsed : blockText? types homeSource.toList = some homeBody :=
   block_text_of_parts _ _ homeTokens _ home_lex (by rfl)
 
-private def lookupPiece0 : String × List Token :=
+protected def lookupPiece0 : String × List Token :=
   ("{\n", [.punctuation ['{']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.DirectoryProbe.Source (lookupPiece0)
 
-private def lookupPiece1 : String × List Token :=
+protected def lookupPiece1 : String × List Token :=
   ("    if (!index->handle_table)\n", [.identifier ['i', 'f'], .punctuation ['('], .punctuation ['!'], .identifier ['i', 'n', 'd', 'e', 'x'], .punctuation ['-', '>'], .identifier ['h', 'a', 'n', 'd', 'l', 'e', '_', 't', 'a', 'b', 'l', 'e'], .punctuation [')']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.DirectoryProbe.Source (lookupPiece1)
 
-private def lookupPiece2 : String × List Token :=
+protected def lookupPiece2 : String × List Token :=
   ("        return NULL;\n", [.identifier ['r', 'e', 't', 'u', 'r', 'n'], .identifier ['N', 'U', 'L', 'L'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.DirectoryProbe.Source (lookupPiece2)
 
-private def lookupPiece3 : String × List Token :=
+protected def lookupPiece3 : String × List Token :=
   ("    uint32_t mask = index->handle_table_mask;\n", [.identifier ['u', 'i', 'n', 't', '3', '2', '_', 't'], .identifier ['m', 'a', 's', 'k'], .punctuation ['='], .identifier ['i', 'n', 'd', 'e', 'x'], .punctuation ['-', '>'], .identifier ['h', 'a', 'n', 'd', 'l', 'e', '_', 't', 'a', 'b', 'l', 'e', '_', 'm', 'a', 's', 'k'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.DirectoryProbe.Source (lookupPiece3)
 
-private def lookupPiece4 : String × List Token :=
+protected def lookupPiece4 : String × List Token :=
   ("    uint32_t slot = bindings_frame_table_home(index, handle);\n", [.identifier ['u', 'i', 'n', 't', '3', '2', '_', 't'], .identifier ['s', 'l', 'o', 't'], .punctuation ['='], .identifier ['b', 'i', 'n', 'd', 'i', 'n', 'g', 's', '_', 'f', 'r', 'a', 'm', 'e', '_', 't', 'a', 'b', 'l', 'e', '_', 'h', 'o', 'm', 'e'], .punctuation ['('], .identifier ['i', 'n', 'd', 'e', 'x'], .punctuation [','], .identifier ['h', 'a', 'n', 'd', 'l', 'e'], .punctuation [')'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.DirectoryProbe.Source (lookupPiece4)
 
-private def lookupPiece5 : String × List Token :=
+protected def lookupPiece5 : String × List Token :=
   ("    for (;;) {\n", [.identifier ['f', 'o', 'r'], .punctuation ['('], .punctuation [';'], .punctuation [';'], .punctuation [')'], .punctuation ['{']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.DirectoryProbe.Source (lookupPiece5)
 
-private def lookupPiece6 : String × List Token :=
+protected def lookupPiece6 : String × List Token :=
   ("        BindingsFrameIndexEntry *entry = index->handle_table[slot];\n", [.identifier ['B', 'i', 'n', 'd', 'i', 'n', 'g', 's', 'F', 'r', 'a', 'm', 'e', 'I', 'n', 'd', 'e', 'x', 'E', 'n', 't', 'r', 'y'], .punctuation ['*'], .identifier ['e', 'n', 't', 'r', 'y'], .punctuation ['='], .identifier ['i', 'n', 'd', 'e', 'x'], .punctuation ['-', '>'], .identifier ['h', 'a', 'n', 'd', 'l', 'e', '_', 't', 'a', 'b', 'l', 'e'], .punctuation ['['], .identifier ['s', 'l', 'o', 't'], .punctuation [']'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.DirectoryProbe.Source (lookupPiece6)
 
-private def lookupPiece7 : String × List Token :=
+protected def lookupPiece7 : String × List Token :=
   ("        if (!entry)\n", [.identifier ['i', 'f'], .punctuation ['('], .punctuation ['!'], .identifier ['e', 'n', 't', 'r', 'y'], .punctuation [')']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.DirectoryProbe.Source (lookupPiece7)
 
-private def lookupPiece8 : String × List Token :=
+protected def lookupPiece8 : String × List Token :=
   ("            return NULL;\n", [.identifier ['r', 'e', 't', 'u', 'r', 'n'], .identifier ['N', 'U', 'L', 'L'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.DirectoryProbe.Source (lookupPiece8)
 
-private def lookupPiece9 : String × List Token :=
+protected def lookupPiece9 : String × List Token :=
   ("        if (cetta_frame_handle(entry->epoch) == handle)\n", [.identifier ['i', 'f'], .punctuation ['('], .identifier ['c', 'e', 't', 't', 'a', '_', 'f', 'r', 'a', 'm', 'e', '_', 'h', 'a', 'n', 'd', 'l', 'e'], .punctuation ['('], .identifier ['e', 'n', 't', 'r', 'y'], .punctuation ['-', '>'], .identifier ['e', 'p', 'o', 'c', 'h'], .punctuation [')'], .punctuation ['=', '='], .identifier ['h', 'a', 'n', 'd', 'l', 'e'], .punctuation [')']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.DirectoryProbe.Source (lookupPiece9)
 
-private def lookupPiece10 : String × List Token :=
+protected def lookupPiece10 : String × List Token :=
   ("            return entry;\n", [.identifier ['r', 'e', 't', 'u', 'r', 'n'], .identifier ['e', 'n', 't', 'r', 'y'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.DirectoryProbe.Source (lookupPiece10)
 
-private def lookupPiece11 : String × List Token :=
+protected def lookupPiece11 : String × List Token :=
   ("        slot = (slot + 1u) & mask;\n", [.identifier ['s', 'l', 'o', 't'], .punctuation ['='], .punctuation ['('], .identifier ['s', 'l', 'o', 't'], .punctuation ['+'], .number ['1', 'u'], .punctuation [')'], .punctuation ['&'], .identifier ['m', 'a', 's', 'k'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.DirectoryProbe.Source (lookupPiece11)
 
-private def lookupPiece12 : String × List Token :=
+protected def lookupPiece12 : String × List Token :=
   ("    }\n", [.punctuation ['}']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.DirectoryProbe.Source (lookupPiece12)
 
-private def lookupPiece13 : String × List Token :=
+protected def lookupPiece13 : String × List Token :=
   ("}", [.punctuation ['}']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.DirectoryProbe.Source (lookupPiece13)
 
-private def lookupPieces : List (String × List Token) :=
+protected def lookupPieces : List (String × List Token) :=
   [lookupPiece0, lookupPiece1, lookupPiece2, lookupPiece3, lookupPiece4, lookupPiece5, lookupPiece6, lookupPiece7, lookupPiece8, lookupPiece9, lookupPiece10, lookupPiece11, lookupPiece12, lookupPiece13]
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.DirectoryProbe.Source (lookupPieces)
 
 private theorem lookupPiecesScanned :
     lookupPieces.Forall (fun piece =>
@@ -7980,29 +8054,37 @@ theorem lookup_lex : lex lookupSource.toList = .ok lookupTokens := by
 theorem lookup_parsed : blockText? types lookupSource.toList = some lookupBody :=
   block_text_of_parts _ _ lookupTokens _ lookup_lex (by rfl)
 
-private def findRefPiece0 : String × List Token :=
+protected def findRefPiece0 : String × List Token :=
   ("{\n", [.punctuation ['{']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.DirectoryProbe.Source (findRefPiece0)
 
-private def findRefPiece1 : String × List Token :=
+protected def findRefPiece1 : String × List Token :=
   ("    if (!index || !bindings_frame_ref_is_valid(ref))\n", [.identifier ['i', 'f'], .punctuation ['('], .punctuation ['!'], .identifier ['i', 'n', 'd', 'e', 'x'], .punctuation ['|', '|'], .punctuation ['!'], .identifier ['b', 'i', 'n', 'd', 'i', 'n', 'g', 's', '_', 'f', 'r', 'a', 'm', 'e', '_', 'r', 'e', 'f', '_', 'i', 's', '_', 'v', 'a', 'l', 'i', 'd'], .punctuation ['('], .identifier ['r', 'e', 'f'], .punctuation [')'], .punctuation [')']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.DirectoryProbe.Source (findRefPiece1)
 
-private def findRefPiece2 : String × List Token :=
+protected def findRefPiece2 : String × List Token :=
   ("        return NULL;\n", [.identifier ['r', 'e', 't', 'u', 'r', 'n'], .identifier ['N', 'U', 'L', 'L'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.DirectoryProbe.Source (findRefPiece2)
 
-private def findRefPiece3 : String × List Token :=
+protected def findRefPiece3 : String × List Token :=
   ("    BindingsFrameIndexEntry *entry = bindings_frame_table_lookup(\n", [.identifier ['B', 'i', 'n', 'd', 'i', 'n', 'g', 's', 'F', 'r', 'a', 'm', 'e', 'I', 'n', 'd', 'e', 'x', 'E', 'n', 't', 'r', 'y'], .punctuation ['*'], .identifier ['e', 'n', 't', 'r', 'y'], .punctuation ['='], .identifier ['b', 'i', 'n', 'd', 'i', 'n', 'g', 's', '_', 'f', 'r', 'a', 'm', 'e', '_', 't', 'a', 'b', 'l', 'e', '_', 'l', 'o', 'o', 'k', 'u', 'p'], .punctuation ['(']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.DirectoryProbe.Source (findRefPiece3)
 
-private def findRefPiece4 : String × List Token :=
+protected def findRefPiece4 : String × List Token :=
   ("        index, cetta_frame_handle(ref.identity));\n", [.identifier ['i', 'n', 'd', 'e', 'x'], .punctuation [','], .identifier ['c', 'e', 't', 't', 'a', '_', 'f', 'r', 'a', 'm', 'e', '_', 'h', 'a', 'n', 'd', 'l', 'e'], .punctuation ['('], .identifier ['r', 'e', 'f'], .punctuation ['.'], .identifier ['i', 'd', 'e', 'n', 't', 'i', 't', 'y'], .punctuation [')'], .punctuation [')'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.DirectoryProbe.Source (findRefPiece4)
 
-private def findRefPiece5 : String × List Token :=
+protected def findRefPiece5 : String × List Token :=
   ("    return entry && entry->epoch == ref.identity ? entry : NULL;\n", [.identifier ['r', 'e', 't', 'u', 'r', 'n'], .identifier ['e', 'n', 't', 'r', 'y'], .punctuation ['&', '&'], .identifier ['e', 'n', 't', 'r', 'y'], .punctuation ['-', '>'], .identifier ['e', 'p', 'o', 'c', 'h'], .punctuation ['=', '='], .identifier ['r', 'e', 'f'], .punctuation ['.'], .identifier ['i', 'd', 'e', 'n', 't', 'i', 't', 'y'], .punctuation ['?'], .identifier ['e', 'n', 't', 'r', 'y'], .punctuation [':'], .identifier ['N', 'U', 'L', 'L'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.DirectoryProbe.Source (findRefPiece5)
 
-private def findRefPiece6 : String × List Token :=
+protected def findRefPiece6 : String × List Token :=
   ("}", [.punctuation ['}']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.DirectoryProbe.Source (findRefPiece6)
 
-private def findRefPieces : List (String × List Token) :=
+protected def findRefPieces : List (String × List Token) :=
   [findRefPiece0, findRefPiece1, findRefPiece2, findRefPiece3, findRefPiece4, findRefPiece5, findRefPiece6]
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.DirectoryProbe.Source (findRefPieces)
 
 private theorem findRefPiecesScanned :
     findRefPieces.Forall (fun piece =>
@@ -8947,86 +9029,113 @@ def wrapperBody (field : String) : List CStatement :=
 def handleBody : List CStatement := wrapperBody "handle"
 def generationBody : List CStatement := wrapperBody "generation"
 
-private def partsPiece0 : String × List Token :=
+protected def partsPiece0 : String × List Token :=
   ("{\n", [.punctuation ['{']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (partsPiece0)
 
-private def partsPiece1 : String × List Token :=
+protected def partsPiece1 : String × List Token :=
   ("    if ((identity >> 31) == 0u) {\n", [.identifier ['i', 'f'], .punctuation ['('], .punctuation ['('], .identifier ['i', 'd', 'e', 'n', 't', 'i', 't', 'y'], .punctuation ['>', '>'], .number ['3', '1'], .punctuation [')'], .punctuation ['=', '='], .number ['0', 'u'], .punctuation [')'], .punctuation ['{']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (partsPiece1)
 
-private def partsPiece2 : String × List Token :=
+protected def partsPiece2 : String × List Token :=
   ("        out->handle = identity & CETTA_FRAME_HANDLE_MASK;\n", [.identifier ['o', 'u', 't'], .punctuation ['-', '>'], .identifier ['h', 'a', 'n', 'd', 'l', 'e'], .punctuation ['='], .identifier ['i', 'd', 'e', 'n', 't', 'i', 't', 'y'], .punctuation ['&'], .identifier ['C', 'E', 'T', 'T', 'A', '_', 'F', 'R', 'A', 'M', 'E', '_', 'H', 'A', 'N', 'D', 'L', 'E', '_', 'M', 'A', 'S', 'K'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (partsPiece2)
 
-private def partsPiece3 : String × List Token :=
+protected def partsPiece3 : String × List Token :=
   ("        out->generation = identity >> 20;\n", [.identifier ['o', 'u', 't'], .punctuation ['-', '>'], .identifier ['g', 'e', 'n', 'e', 'r', 'a', 't', 'i', 'o', 'n'], .punctuation ['='], .identifier ['i', 'd', 'e', 'n', 't', 'i', 't', 'y'], .punctuation ['>', '>'], .number ['2', '0'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (partsPiece3)
 
-private def partsPiece4 : String × List Token :=
+protected def partsPiece4 : String × List Token :=
   ("        out->generation_max = CETTA_FRAME_GENERATION_MAX;\n", [.identifier ['o', 'u', 't'], .punctuation ['-', '>'], .identifier ['g', 'e', 'n', 'e', 'r', 'a', 't', 'i', 'o', 'n', '_', 'm', 'a', 'x'], .punctuation ['='], .identifier ['C', 'E', 'T', 'T', 'A', '_', 'F', 'R', 'A', 'M', 'E', '_', 'G', 'E', 'N', 'E', 'R', 'A', 'T', 'I', 'O', 'N', '_', 'M', 'A', 'X'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (partsPiece4)
 
-private def partsPiece5 : String × List Token :=
+protected def partsPiece5 : String × List Token :=
   ("    } else if ((identity >> 30) == 2u) {\n", [.punctuation ['}'], .identifier ['e', 'l', 's', 'e'], .identifier ['i', 'f'], .punctuation ['('], .punctuation ['('], .identifier ['i', 'd', 'e', 'n', 't', 'i', 't', 'y'], .punctuation ['>', '>'], .number ['3', '0'], .punctuation [')'], .punctuation ['=', '='], .number ['2', 'u'], .punctuation [')'], .punctuation ['{']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (partsPiece5)
 
-private def partsPiece6 : String × List Token :=
+protected def partsPiece6 : String × List Token :=
   ("        out->handle = CETTA_FRAME_CLASS1_FIRST + (identity & UINT32_C(0x00ffffff));\n", [.identifier ['o', 'u', 't'], .punctuation ['-', '>'], .identifier ['h', 'a', 'n', 'd', 'l', 'e'], .punctuation ['='], .identifier ['C', 'E', 'T', 'T', 'A', '_', 'F', 'R', 'A', 'M', 'E', '_', 'C', 'L', 'A', 'S', 'S', '1', '_', 'F', 'I', 'R', 'S', 'T'], .punctuation ['+'], .punctuation ['('], .identifier ['i', 'd', 'e', 'n', 't', 'i', 't', 'y'], .punctuation ['&'], .identifier ['U', 'I', 'N', 'T', '3', '2', '_', 'C'], .punctuation ['('], .number ['0', 'x', '0', '0', 'f', 'f', 'f', 'f', 'f', 'f'], .punctuation [')'], .punctuation [')'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (partsPiece6)
 
-private def partsPiece7 : String × List Token :=
+protected def partsPiece7 : String × List Token :=
   ("        out->generation = (identity >> 24) & UINT32_C(0x3f);\n", [.identifier ['o', 'u', 't'], .punctuation ['-', '>'], .identifier ['g', 'e', 'n', 'e', 'r', 'a', 't', 'i', 'o', 'n'], .punctuation ['='], .punctuation ['('], .identifier ['i', 'd', 'e', 'n', 't', 'i', 't', 'y'], .punctuation ['>', '>'], .number ['2', '4'], .punctuation [')'], .punctuation ['&'], .identifier ['U', 'I', 'N', 'T', '3', '2', '_', 'C'], .punctuation ['('], .number ['0', 'x', '3', 'f'], .punctuation [')'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (partsPiece7)
 
-private def partsPiece8 : String × List Token :=
+protected def partsPiece8 : String × List Token :=
   ("        out->generation_max = UINT32_C(0x3e);\n", [.identifier ['o', 'u', 't'], .punctuation ['-', '>'], .identifier ['g', 'e', 'n', 'e', 'r', 'a', 't', 'i', 'o', 'n', '_', 'm', 'a', 'x'], .punctuation ['='], .identifier ['U', 'I', 'N', 'T', '3', '2', '_', 'C'], .punctuation ['('], .number ['0', 'x', '3', 'e'], .punctuation [')'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (partsPiece8)
 
-private def partsPiece9 : String × List Token :=
+protected def partsPiece9 : String × List Token :=
   ("    } else if ((identity >> 29) == 6u) {\n", [.punctuation ['}'], .identifier ['e', 'l', 's', 'e'], .identifier ['i', 'f'], .punctuation ['('], .punctuation ['('], .identifier ['i', 'd', 'e', 'n', 't', 'i', 't', 'y'], .punctuation ['>', '>'], .number ['2', '9'], .punctuation [')'], .punctuation ['=', '='], .number ['6', 'u'], .punctuation [')'], .punctuation ['{']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (partsPiece9)
 
-private def partsPiece10 : String × List Token :=
+protected def partsPiece10 : String × List Token :=
   ("        out->handle = CETTA_FRAME_CLASS2_FIRST + (identity & UINT32_C(0x03ffffff));\n", [.identifier ['o', 'u', 't'], .punctuation ['-', '>'], .identifier ['h', 'a', 'n', 'd', 'l', 'e'], .punctuation ['='], .identifier ['C', 'E', 'T', 'T', 'A', '_', 'F', 'R', 'A', 'M', 'E', '_', 'C', 'L', 'A', 'S', 'S', '2', '_', 'F', 'I', 'R', 'S', 'T'], .punctuation ['+'], .punctuation ['('], .identifier ['i', 'd', 'e', 'n', 't', 'i', 't', 'y'], .punctuation ['&'], .identifier ['U', 'I', 'N', 'T', '3', '2', '_', 'C'], .punctuation ['('], .number ['0', 'x', '0', '3', 'f', 'f', 'f', 'f', 'f', 'f'], .punctuation [')'], .punctuation [')'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (partsPiece10)
 
-private def partsPiece11 : String × List Token :=
+protected def partsPiece11 : String × List Token :=
   ("        out->generation = (identity >> 26) & UINT32_C(0x7);\n", [.identifier ['o', 'u', 't'], .punctuation ['-', '>'], .identifier ['g', 'e', 'n', 'e', 'r', 'a', 't', 'i', 'o', 'n'], .punctuation ['='], .punctuation ['('], .identifier ['i', 'd', 'e', 'n', 't', 'i', 't', 'y'], .punctuation ['>', '>'], .number ['2', '6'], .punctuation [')'], .punctuation ['&'], .identifier ['U', 'I', 'N', 'T', '3', '2', '_', 'C'], .punctuation ['('], .number ['0', 'x', '7'], .punctuation [')'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (partsPiece11)
 
-private def partsPiece12 : String × List Token :=
+protected def partsPiece12 : String × List Token :=
   ("        out->generation_max = UINT32_C(0x6);\n", [.identifier ['o', 'u', 't'], .punctuation ['-', '>'], .identifier ['g', 'e', 'n', 'e', 'r', 'a', 't', 'i', 'o', 'n', '_', 'm', 'a', 'x'], .punctuation ['='], .identifier ['U', 'I', 'N', 'T', '3', '2', '_', 'C'], .punctuation ['('], .number ['0', 'x', '6'], .punctuation [')'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (partsPiece12)
 
-private def partsPiece13 : String × List Token :=
+protected def partsPiece13 : String × List Token :=
   ("    } else if ((identity >> 28) == 14u) {\n", [.punctuation ['}'], .identifier ['e', 'l', 's', 'e'], .identifier ['i', 'f'], .punctuation ['('], .punctuation ['('], .identifier ['i', 'd', 'e', 'n', 't', 'i', 't', 'y'], .punctuation ['>', '>'], .number ['2', '8'], .punctuation [')'], .punctuation ['=', '='], .number ['1', '4', 'u'], .punctuation [')'], .punctuation ['{']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (partsPiece13)
 
-private def partsPiece14 : String × List Token :=
+protected def partsPiece14 : String × List Token :=
   ("        out->handle = CETTA_FRAME_CLASS3_FIRST + (identity & UINT32_C(0x03ffffff));\n", [.identifier ['o', 'u', 't'], .punctuation ['-', '>'], .identifier ['h', 'a', 'n', 'd', 'l', 'e'], .punctuation ['='], .identifier ['C', 'E', 'T', 'T', 'A', '_', 'F', 'R', 'A', 'M', 'E', '_', 'C', 'L', 'A', 'S', 'S', '3', '_', 'F', 'I', 'R', 'S', 'T'], .punctuation ['+'], .punctuation ['('], .identifier ['i', 'd', 'e', 'n', 't', 'i', 't', 'y'], .punctuation ['&'], .identifier ['U', 'I', 'N', 'T', '3', '2', '_', 'C'], .punctuation ['('], .number ['0', 'x', '0', '3', 'f', 'f', 'f', 'f', 'f', 'f'], .punctuation [')'], .punctuation [')'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (partsPiece14)
 
-private def partsPiece15 : String × List Token :=
+protected def partsPiece15 : String × List Token :=
   ("        out->generation = (identity >> 26) & UINT32_C(0x3);\n", [.identifier ['o', 'u', 't'], .punctuation ['-', '>'], .identifier ['g', 'e', 'n', 'e', 'r', 'a', 't', 'i', 'o', 'n'], .punctuation ['='], .punctuation ['('], .identifier ['i', 'd', 'e', 'n', 't', 'i', 't', 'y'], .punctuation ['>', '>'], .number ['2', '6'], .punctuation [')'], .punctuation ['&'], .identifier ['U', 'I', 'N', 'T', '3', '2', '_', 'C'], .punctuation ['('], .number ['0', 'x', '3'], .punctuation [')'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (partsPiece15)
 
-private def partsPiece16 : String × List Token :=
+protected def partsPiece16 : String × List Token :=
   ("        out->generation_max = UINT32_C(0x2);\n", [.identifier ['o', 'u', 't'], .punctuation ['-', '>'], .identifier ['g', 'e', 'n', 'e', 'r', 'a', 't', 'i', 'o', 'n', '_', 'm', 'a', 'x'], .punctuation ['='], .identifier ['U', 'I', 'N', 'T', '3', '2', '_', 'C'], .punctuation ['('], .number ['0', 'x', '2'], .punctuation [')'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (partsPiece16)
 
-private def partsPiece17 : String × List Token :=
+protected def partsPiece17 : String × List Token :=
   ("    } else {\n", [.punctuation ['}'], .identifier ['e', 'l', 's', 'e'], .punctuation ['{']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (partsPiece17)
 
-private def partsPiece18 : String × List Token :=
+protected def partsPiece18 : String × List Token :=
   ("        out->handle = CETTA_FRAME_HANDLE_LIMIT + (identity & UINT32_C(0x0fffffff));\n", [.identifier ['o', 'u', 't'], .punctuation ['-', '>'], .identifier ['h', 'a', 'n', 'd', 'l', 'e'], .punctuation ['='], .identifier ['C', 'E', 'T', 'T', 'A', '_', 'F', 'R', 'A', 'M', 'E', '_', 'H', 'A', 'N', 'D', 'L', 'E', '_', 'L', 'I', 'M', 'I', 'T'], .punctuation ['+'], .punctuation ['('], .identifier ['i', 'd', 'e', 'n', 't', 'i', 't', 'y'], .punctuation ['&'], .identifier ['U', 'I', 'N', 'T', '3', '2', '_', 'C'], .punctuation ['('], .number ['0', 'x', '0', 'f', 'f', 'f', 'f', 'f', 'f', 'f'], .punctuation [')'], .punctuation [')'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (partsPiece18)
 
-private def partsPiece19 : String × List Token :=
+protected def partsPiece19 : String × List Token :=
   ("        out->generation = 0u;\n", [.identifier ['o', 'u', 't'], .punctuation ['-', '>'], .identifier ['g', 'e', 'n', 'e', 'r', 'a', 't', 'i', 'o', 'n'], .punctuation ['='], .number ['0', 'u'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (partsPiece19)
 
-private def partsPiece20 : String × List Token :=
+protected def partsPiece20 : String × List Token :=
   ("        out->generation_max = 0u;\n", [.identifier ['o', 'u', 't'], .punctuation ['-', '>'], .identifier ['g', 'e', 'n', 'e', 'r', 'a', 't', 'i', 'o', 'n', '_', 'm', 'a', 'x'], .punctuation ['='], .number ['0', 'u'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (partsPiece20)
 
-private def partsPiece21 : String × List Token :=
+protected def partsPiece21 : String × List Token :=
   ("        return false;\n", [.identifier ['r', 'e', 't', 'u', 'r', 'n'], .identifier ['f', 'a', 'l', 's', 'e'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (partsPiece21)
 
-private def partsPiece22 : String × List Token :=
+protected def partsPiece22 : String × List Token :=
   ("    }\n", [.punctuation ['}']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (partsPiece22)
 
-private def partsPiece23 : String × List Token :=
+protected def partsPiece23 : String × List Token :=
   ("    return out->handle != 0u && out->handle < CETTA_FRAME_HANDLE_LIMIT &&\n", [.identifier ['r', 'e', 't', 'u', 'r', 'n'], .identifier ['o', 'u', 't'], .punctuation ['-', '>'], .identifier ['h', 'a', 'n', 'd', 'l', 'e'], .punctuation ['!', '='], .number ['0', 'u'], .punctuation ['&', '&'], .identifier ['o', 'u', 't'], .punctuation ['-', '>'], .identifier ['h', 'a', 'n', 'd', 'l', 'e'], .punctuation ['<'], .identifier ['C', 'E', 'T', 'T', 'A', '_', 'F', 'R', 'A', 'M', 'E', '_', 'H', 'A', 'N', 'D', 'L', 'E', '_', 'L', 'I', 'M', 'I', 'T'], .punctuation ['&', '&']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (partsPiece23)
 
-private def partsPiece24 : String × List Token :=
+protected def partsPiece24 : String × List Token :=
   ("           out->generation != 0u && out->generation <= out->generation_max;\n", [.identifier ['o', 'u', 't'], .punctuation ['-', '>'], .identifier ['g', 'e', 'n', 'e', 'r', 'a', 't', 'i', 'o', 'n'], .punctuation ['!', '='], .number ['0', 'u'], .punctuation ['&', '&'], .identifier ['o', 'u', 't'], .punctuation ['-', '>'], .identifier ['g', 'e', 'n', 'e', 'r', 'a', 't', 'i', 'o', 'n'], .punctuation ['<', '='], .identifier ['o', 'u', 't'], .punctuation ['-', '>'], .identifier ['g', 'e', 'n', 'e', 'r', 'a', 't', 'i', 'o', 'n', '_', 'm', 'a', 'x'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (partsPiece24)
 
-private def partsPiece25 : String × List Token :=
+protected def partsPiece25 : String × List Token :=
   ("}", [.punctuation ['}']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (partsPiece25)
 
-private def partsPieces : List (String × List Token) :=
+protected def partsPieces : List (String × List Token) :=
   [partsPiece0, partsPiece1, partsPiece2, partsPiece3, partsPiece4, partsPiece5, partsPiece6, partsPiece7, partsPiece8, partsPiece9, partsPiece10, partsPiece11, partsPiece12, partsPiece13, partsPiece14, partsPiece15, partsPiece16, partsPiece17, partsPiece18, partsPiece19, partsPiece20, partsPiece21, partsPiece22, partsPiece23, partsPiece24, partsPiece25]
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (partsPieces)
 
 def partsSource : String := String.join (partsPieces.map Prod.fst)
 def partsTokens : List Token := partsPieces.flatMap Prod.snd
@@ -9044,23 +9153,29 @@ theorem parts_lex : lex partsSource.toList = .ok partsTokens := by
 theorem parts_parsed : blockText? types partsSource.toList = some partsBody :=
   block_text_of_parts _ _ partsTokens _ parts_lex (by rfl)
 
-private def handlePiece0 : String × List Token :=
+protected def handlePiece0 : String × List Token :=
   ("{\n", [.punctuation ['{']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (handlePiece0)
 
-private def handlePiece1 : String × List Token :=
+protected def handlePiece1 : String × List Token :=
   ("    CettaFrameIdentityParts parts;\n", [.identifier ['C', 'e', 't', 't', 'a', 'F', 'r', 'a', 'm', 'e', 'I', 'd', 'e', 'n', 't', 'i', 't', 'y', 'P', 'a', 'r', 't', 's'], .identifier ['p', 'a', 'r', 't', 's'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (handlePiece1)
 
-private def handlePiece2 : String × List Token :=
+protected def handlePiece2 : String × List Token :=
   ("    (void)cetta_frame_identity_parts(identity, &parts);\n", [.punctuation ['('], .identifier ['v', 'o', 'i', 'd'], .punctuation [')'], .identifier ['c', 'e', 't', 't', 'a', '_', 'f', 'r', 'a', 'm', 'e', '_', 'i', 'd', 'e', 'n', 't', 'i', 't', 'y', '_', 'p', 'a', 'r', 't', 's'], .punctuation ['('], .identifier ['i', 'd', 'e', 'n', 't', 'i', 't', 'y'], .punctuation [','], .punctuation ['&'], .identifier ['p', 'a', 'r', 't', 's'], .punctuation [')'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (handlePiece2)
 
-private def handlePiece3 : String × List Token :=
+protected def handlePiece3 : String × List Token :=
   ("    return parts.handle;\n", [.identifier ['r', 'e', 't', 'u', 'r', 'n'], .identifier ['p', 'a', 'r', 't', 's'], .punctuation ['.'], .identifier ['h', 'a', 'n', 'd', 'l', 'e'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (handlePiece3)
 
-private def handlePiece4 : String × List Token :=
+protected def handlePiece4 : String × List Token :=
   ("}", [.punctuation ['}']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (handlePiece4)
 
-private def handlePieces : List (String × List Token) :=
+protected def handlePieces : List (String × List Token) :=
   [handlePiece0, handlePiece1, handlePiece2, handlePiece3, handlePiece4]
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (handlePieces)
 
 private theorem handlePiecesScanned :
     handlePieces.Forall (fun piece =>
@@ -9081,23 +9196,29 @@ theorem handle_lex : lex handleSource.toList = .ok handleTokens := by
 theorem handle_parsed : blockText? types handleSource.toList = some handleBody :=
   block_text_of_parts _ _ handleTokens _ handle_lex (by rfl)
 
-private def generationPiece0 : String × List Token :=
+protected def generationPiece0 : String × List Token :=
   ("{\n", [.punctuation ['{']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (generationPiece0)
 
-private def generationPiece1 : String × List Token :=
+protected def generationPiece1 : String × List Token :=
   ("    CettaFrameIdentityParts parts;\n", [.identifier ['C', 'e', 't', 't', 'a', 'F', 'r', 'a', 'm', 'e', 'I', 'd', 'e', 'n', 't', 'i', 't', 'y', 'P', 'a', 'r', 't', 's'], .identifier ['p', 'a', 'r', 't', 's'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (generationPiece1)
 
-private def generationPiece2 : String × List Token :=
+protected def generationPiece2 : String × List Token :=
   ("    (void)cetta_frame_identity_parts(identity, &parts);\n", [.punctuation ['('], .identifier ['v', 'o', 'i', 'd'], .punctuation [')'], .identifier ['c', 'e', 't', 't', 'a', '_', 'f', 'r', 'a', 'm', 'e', '_', 'i', 'd', 'e', 'n', 't', 'i', 't', 'y', '_', 'p', 'a', 'r', 't', 's'], .punctuation ['('], .identifier ['i', 'd', 'e', 'n', 't', 'i', 't', 'y'], .punctuation [','], .punctuation ['&'], .identifier ['p', 'a', 'r', 't', 's'], .punctuation [')'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (generationPiece2)
 
-private def generationPiece3 : String × List Token :=
+protected def generationPiece3 : String × List Token :=
   ("    return parts.generation;\n", [.identifier ['r', 'e', 't', 'u', 'r', 'n'], .identifier ['p', 'a', 'r', 't', 's'], .punctuation ['.'], .identifier ['g', 'e', 'n', 'e', 'r', 'a', 't', 'i', 'o', 'n'], .punctuation [';']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (generationPiece3)
 
-private def generationPiece4 : String × List Token :=
+protected def generationPiece4 : String × List Token :=
   ("}", [.punctuation ['}']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (generationPiece4)
 
-private def generationPieces : List (String × List Token) :=
+protected def generationPieces : List (String × List Token) :=
   [generationPiece0, generationPiece1, generationPiece2, generationPiece3, generationPiece4]
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentitySource (generationPieces)
 
 def generationSource : String := String.join (generationPieces.map Prod.fst)
 def generationTokens : List Token := generationPieces.flatMap Prod.snd
@@ -11100,20 +11221,26 @@ end Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.Num
 namespace Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Current
 open Mettapedia.GSLT.LanguageDef.NativeOps.NativeC
 
-private def sourcePiece0 : String × List Token := ("{\n    if (!atom) return SYMBOL_ID_NONE;\n    if (atom->", [.punctuation "{".toList, .identifier "if".toList, .punctuation "(".toList, .punctuation "!".toList, .identifier "atom".toList, .punctuation ")".toList, .identifier "return".toList, .identifier "SYMBOL_ID_NONE".toList, .punctuation ";".toList, .identifier "if".toList, .punctuation "(".toList, .identifier "atom".toList, .punctuation "->".toList])
-private def sourcePiece1 : String × List Token := ("kind == ATOM_SYMBOL && atom->symbol_number == ", [.identifier "kind".toList, .punctuation "==".toList, .identifier "ATOM_SYMBOL".toList, .punctuation "&&".toList, .identifier "atom".toList, .punctuation "->".toList, .identifier "symbol_number".toList, .punctuation "==".toList])
-private def sourcePiece2 : String × List Token := ("SYMBOL_ID_NONE &&\n        atom->spelling)\n        ", [.identifier "SYMBOL_ID_NONE".toList, .punctuation "&&".toList, .identifier "atom".toList, .punctuation "->".toList, .identifier "spelling".toList, .punctuation ")".toList])
-private def sourcePiece3 : String × List Token := ("return atom_symbol_lookup_spelling_id(atom);\n    ", [.identifier "return".toList, .identifier "atom_symbol_lookup_spelling_id".toList, .punctuation "(".toList, .identifier "atom".toList, .punctuation ")".toList, .punctuation ";".toList])
-private def sourcePiece4 : String × List Token := ("return atom->symbol_number;\n}", [.identifier "return".toList, .identifier "atom".toList, .punctuation "->".toList, .identifier "symbol_number".toList, .punctuation ";".toList, .punctuation "}".toList])
-private def sourcePieces : List (String × List Token) := [sourcePiece0, sourcePiece1, sourcePiece2, sourcePiece3, sourcePiece4]
-def source : String := String.join (sourcePieces.map Prod.fst)
-def sourceTokens : List Token := sourcePieces.flatMap Prod.snd
+protected def sourcePiece0 : String × List Token := ("{\n    if (!atom) return SYMBOL_ID_NONE;\n    if (atom->", [.punctuation "{".toList, .identifier "if".toList, .punctuation "(".toList, .punctuation "!".toList, .identifier "atom".toList, .punctuation ")".toList, .identifier "return".toList, .identifier "SYMBOL_ID_NONE".toList, .punctuation ";".toList, .identifier "if".toList, .punctuation "(".toList, .identifier "atom".toList, .punctuation "->".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Current (sourcePiece0)
+protected def sourcePiece1 : String × List Token := ("kind == ATOM_SYMBOL && atom->symbol_number == ", [.identifier "kind".toList, .punctuation "==".toList, .identifier "ATOM_SYMBOL".toList, .punctuation "&&".toList, .identifier "atom".toList, .punctuation "->".toList, .identifier "symbol_number".toList, .punctuation "==".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Current (sourcePiece1)
+protected def sourcePiece2 : String × List Token := ("SYMBOL_ID_NONE &&\n        atom->spelling)\n        ", [.identifier "SYMBOL_ID_NONE".toList, .punctuation "&&".toList, .identifier "atom".toList, .punctuation "->".toList, .identifier "spelling".toList, .punctuation ")".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Current (sourcePiece2)
+protected def sourcePiece3 : String × List Token := ("return atom_symbol_lookup_spelling_id(atom);\n    ", [.identifier "return".toList, .identifier "atom_symbol_lookup_spelling_id".toList, .punctuation "(".toList, .identifier "atom".toList, .punctuation ")".toList, .punctuation ";".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Current (sourcePiece3)
+protected def sourcePiece4 : String × List Token := ("return atom->symbol_number;\n}", [.identifier "return".toList, .identifier "atom".toList, .punctuation "->".toList, .identifier "symbol_number".toList, .punctuation ";".toList, .punctuation "}".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Current (sourcePiece4)
+protected def sourcePieces : List (String × List Token) := [Current.sourcePiece0, Current.sourcePiece1, Current.sourcePiece2, Current.sourcePiece3, Current.sourcePiece4]
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Current (sourcePieces)
+def source : String := String.join (Current.sourcePieces.map Prod.fst)
+def sourceTokens : List Token := Current.sourcePieces.flatMap Prod.snd
 
 /-- The managed-symbol preprocessor branch, with the raw source and selection
 checked separately. The kernel checks all tokens and the actual parsed body. -/
 theorem source_lexed : lex source.toList = .ok sourceTokens := by
   apply lex_completed_string_pieces
-  simp only [sourcePieces, List.forall_cons]
+  simp only [Current.sourcePieces, List.forall_cons]
   refine ⟨?_, ?_, ?_, ?_, ?_, trivial⟩
   all_goals decide +kernel
 
@@ -11475,11 +11602,16 @@ end Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.Num
 namespace Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Source
 open Mettapedia.GSLT.LanguageDef.NativeOps.NativeC
 
-private def chunkSourcePiece0 : String × List Token := ("{\n", [.punctuation "{".toList])
-private def chunkSourcePiece1 : String × List Token := ("    if (!st || !st->entry_chunks) return NULL;\n", [.identifier "if".toList, .punctuation "(".toList, .punctuation "!".toList, .identifier "st".toList, .punctuation "||".toList, .punctuation "!".toList, .identifier "st".toList, .punctuation "->".toList, .identifier "entry_chunks".toList, .punctuation ")".toList, .identifier "return".toList, .identifier "NULL".toList, .punctuation ";".toList])
-private def chunkSourcePiece2 : String × List Token := ("    return st->entry_chunks[id >> SYMBOL_ENTRY_CHUNK_BITS];\n", [.identifier "return".toList, .identifier "st".toList, .punctuation "->".toList, .identifier "entry_chunks".toList, .punctuation "[".toList, .identifier "id".toList, .punctuation ">>".toList, .identifier "SYMBOL_ENTRY_CHUNK_BITS".toList, .punctuation "]".toList, .punctuation ";".toList])
-private def chunkSourcePiece3 : String × List Token := ("}", [.punctuation "}".toList])
-private def chunkSourcePieces : List (String × List Token) := [chunkSourcePiece0, chunkSourcePiece1, chunkSourcePiece2, chunkSourcePiece3]
+protected def chunkSourcePiece0 : String × List Token := ("{\n", [.punctuation "{".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Source (chunkSourcePiece0)
+protected def chunkSourcePiece1 : String × List Token := ("    if (!st || !st->entry_chunks) return NULL;\n", [.identifier "if".toList, .punctuation "(".toList, .punctuation "!".toList, .identifier "st".toList, .punctuation "||".toList, .punctuation "!".toList, .identifier "st".toList, .punctuation "->".toList, .identifier "entry_chunks".toList, .punctuation ")".toList, .identifier "return".toList, .identifier "NULL".toList, .punctuation ";".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Source (chunkSourcePiece1)
+protected def chunkSourcePiece2 : String × List Token := ("    return st->entry_chunks[id >> SYMBOL_ENTRY_CHUNK_BITS];\n", [.identifier "return".toList, .identifier "st".toList, .punctuation "->".toList, .identifier "entry_chunks".toList, .punctuation "[".toList, .identifier "id".toList, .punctuation ">>".toList, .identifier "SYMBOL_ENTRY_CHUNK_BITS".toList, .punctuation "]".toList, .punctuation ";".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Source (chunkSourcePiece2)
+protected def chunkSourcePiece3 : String × List Token := ("}", [.punctuation "}".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Source (chunkSourcePiece3)
+protected def chunkSourcePieces : List (String × List Token) := [chunkSourcePiece0, chunkSourcePiece1, chunkSourcePiece2, chunkSourcePiece3]
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Source (chunkSourcePieces)
 def chunkSource : String := String.join (chunkSourcePieces.map Prod.fst)
 def chunkSourceTokens : List Token := chunkSourcePieces.flatMap Prod.snd
 theorem chunkSource_lexed : lex chunkSource.toList = .ok chunkSourceTokens := by
@@ -11488,12 +11620,18 @@ theorem chunkSource_lexed : lex chunkSource.toList = .ok chunkSourceTokens := by
   refine ⟨Mettapedia.GSLT.LanguageDef.NativeOps.NativeC.FrameWritebackLexScans.piece0, ?_, ?_,
     Mettapedia.GSLT.LanguageDef.NativeOps.NativeC.FrameWritebackLexScans.piece4, trivial⟩
   all_goals decide +kernel
-private def refSourcePiece0 : String × List Token := ("{\n", [.punctuation "{".toList])
-private def refSourcePiece1 : String × List Token := ("    const SymbolEntry *chunk = symbol_table_entry_chunk(st, id);\n", [.identifier "const".toList, .identifier "SymbolEntry".toList, .punctuation "*".toList, .identifier "chunk".toList, .punctuation "=".toList, .identifier "symbol_table_entry_chunk".toList, .punctuation "(".toList, .identifier "st".toList, .punctuation ",".toList, .identifier "id".toList, .punctuation ")".toList, .punctuation ";".toList])
-private def refSourcePiece2 : String × List Token := ("    if (!chunk) return NULL;\n", [.identifier "if".toList, .punctuation "(".toList, .punctuation "!".toList, .identifier "chunk".toList, .punctuation ")".toList, .identifier "return".toList, .identifier "NULL".toList, .punctuation ";".toList])
-private def refSourcePiece3 : String × List Token := ("    return &chunk[id & SYMBOL_ENTRY_CHUNK_MASK];\n", [.identifier "return".toList, .punctuation "&".toList, .identifier "chunk".toList, .punctuation "[".toList, .identifier "id".toList, .punctuation "&".toList, .identifier "SYMBOL_ENTRY_CHUNK_MASK".toList, .punctuation "]".toList, .punctuation ";".toList])
-private def refSourcePiece4 : String × List Token := ("}", [.punctuation "}".toList])
-private def refSourcePieces : List (String × List Token) := [refSourcePiece0, refSourcePiece1, refSourcePiece2, refSourcePiece3, refSourcePiece4]
+protected def refSourcePiece0 : String × List Token := ("{\n", [.punctuation "{".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Source (refSourcePiece0)
+protected def refSourcePiece1 : String × List Token := ("    const SymbolEntry *chunk = symbol_table_entry_chunk(st, id);\n", [.identifier "const".toList, .identifier "SymbolEntry".toList, .punctuation "*".toList, .identifier "chunk".toList, .punctuation "=".toList, .identifier "symbol_table_entry_chunk".toList, .punctuation "(".toList, .identifier "st".toList, .punctuation ",".toList, .identifier "id".toList, .punctuation ")".toList, .punctuation ";".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Source (refSourcePiece1)
+protected def refSourcePiece2 : String × List Token := ("    if (!chunk) return NULL;\n", [.identifier "if".toList, .punctuation "(".toList, .punctuation "!".toList, .identifier "chunk".toList, .punctuation ")".toList, .identifier "return".toList, .identifier "NULL".toList, .punctuation ";".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Source (refSourcePiece2)
+protected def refSourcePiece3 : String × List Token := ("    return &chunk[id & SYMBOL_ENTRY_CHUNK_MASK];\n", [.identifier "return".toList, .punctuation "&".toList, .identifier "chunk".toList, .punctuation "[".toList, .identifier "id".toList, .punctuation "&".toList, .identifier "SYMBOL_ENTRY_CHUNK_MASK".toList, .punctuation "]".toList, .punctuation ";".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Source (refSourcePiece3)
+protected def refSourcePiece4 : String × List Token := ("}", [.punctuation "}".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Source (refSourcePiece4)
+protected def refSourcePieces : List (String × List Token) := [refSourcePiece0, refSourcePiece1, refSourcePiece2, refSourcePiece3, refSourcePiece4]
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Source (refSourcePieces)
 def refSource : String := String.join (refSourcePieces.map Prod.fst)
 def refSourceTokens : List Token := refSourcePieces.flatMap Prod.snd
 theorem refSource_lexed : lex refSource.toList = .ok refSourceTokens := by
@@ -11988,31 +12126,36 @@ def function : CFunction :=
   ⟨Source.entryType, "bindings_frame_index_find_ref".toList,
     [⟨indexType, indexName⟩, ⟨RefArgument.refType, RefArgument.refName⟩], Source.findRefBody⟩
 
-private def headerPiece0 : String × List Token :=
+protected def headerPiece0 : String × List Token :=
   ("static inline BindingsFrameIndexEntry ",
    [.identifier "static".toList, .identifier "inline".toList,
     .identifier "BindingsFrameIndexEntry".toList])
-private def headerPiece1 : String × List Token :=
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.FindRefArgument (headerPiece0)
+protected def headerPiece1 : String × List Token :=
   ("*bindings_frame_index_find_ref(\n",
    [.punctuation ['*'], .identifier "bindings_frame_index_find_ref".toList,
     .punctuation ['(']])
-private def headerPiece2 : String × List Token :=
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.FindRefArgument (headerPiece1)
+protected def headerPiece2 : String × List Token :=
   ("        BindingsFrameIndex *index, ",
    [.identifier "BindingsFrameIndex".toList, .punctuation ['*'],
     .identifier "index".toList, .punctuation [',']])
-private def headerPiece3 : String × List Token :=
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.FindRefArgument (headerPiece2)
+protected def headerPiece3 : String × List Token :=
   ("BindingsFrameRef ref) ",
    [.identifier "BindingsFrameRef".toList, .identifier "ref".toList,
     .punctuation [')']])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.FindRefArgument (headerPiece3)
 
-private def pieces : List (String × List Token) :=
+protected def pieces : List (String × List Token) :=
   headerPiece0 :: headerPiece1 :: headerPiece2 :: headerPiece3 :: Source.findRefPieces
-def source : String := String.join (pieces.map Prod.fst)
-def tokens : List Token := pieces.flatMap Prod.snd
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.FindRefArgument (pieces)
+def source : String := String.join (FindRefArgument.pieces.map Prod.fst)
+def tokens : List Token := FindRefArgument.pieces.flatMap Prod.snd
 
 theorem lexed : lex source.toList = .ok tokens := by
   apply lex_completed_string_pieces
-  simp only [pieces, List.forall_cons]
+  simp only [FindRefArgument.pieces, List.forall_cons]
   refine ⟨?_, ?_, ?_, ?_, Source.findRefPiecesScanned⟩
   all_goals decide +kernel
 
@@ -12124,7 +12267,7 @@ open StatementBlock.ObjectBindings
 open ReadBlock (Result Flow)
 open DirectoryProbe
 
-private theorem read_scalar (region : AutomaticRegion Context) (following : Calls)
+protected theorem read_scalar (region : AutomaticRegion Context) (following : Calls)
     (layout : Layout) (context : Context) (name : Name) (type : CType) (value : CVal)
     (bound : context name = some (.scalar type (some value))) :
     ObjectBindings.read (profile region following) layout context (.identifier name) =
@@ -12275,7 +12418,7 @@ theorem guard_keeps_actual_nested_call (following : Calls) (layout : Layout)
       ((ObjectBindings.read (profile (AutomaticRegion.bracket enter leave) following) layout context (.call helperName [.identifier RefArgument.refName])
         >>= fun second => truth second >>= fun selectedSecond => pure (CVal.bool (!selectedSecond)))
         >>= fun second => truth second >>= fun selectedSecond => pure (CVal.bool selectedSecond))) = _
-  rw [read_scalar _ _ _ _ _ _ _ indexBound]
+  rw [FindRefArgument.read_scalar _ _ _ _ _ _ _ indexBound]
   simp only [truth, Prog.bind_eq, Prog.bind_assoc, Prog.pure_eq, Prog.ret_bind, Bool.not_not]
   apply congrArg (fun continuation : Bool → CProg CVal CVal => CProg.ptrEq index none >>= continuation)
   funext isNull
@@ -12310,25 +12453,28 @@ def callProfile (allowance : Nat) : Profile :=
   { profile allowance with scalarAliases := fun type =>
       if type = identityType then some ⟨"uint32_t".toList, 0⟩ else none }
 
-private def header0 : String × List Token :=
+protected def header0 : String × List Token :=
   ("static inline uint32_t cetta_frame_handle(",
    [.identifier "static".toList, .identifier "inline".toList,
     .identifier "uint32_t".toList, .identifier "cetta_frame_handle".toList,
     .punctuation ['(']])
-private def header1 : String × List Token :=
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentityWrapper (header0)
+protected def header1 : String × List Token :=
   ("CettaFrameIdentity identity) ",
    [.identifier "CettaFrameIdentity".toList, .identifier "identity".toList,
     .punctuation [')']])
-private def pieces : List (String × List Token) := header0 :: header1 :: IdentitySource.handlePieces
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentityWrapper (header1)
+protected def pieces : List (String × List Token) := IdentityWrapper.header0 :: IdentityWrapper.header1 :: IdentitySource.handlePieces
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.IdentityWrapper (pieces)
 
-def functionSource : String := String.join (pieces.map Prod.fst)
-def functionTokens : List Token := pieces.flatMap Prod.snd
+def functionSource : String := String.join (IdentityWrapper.pieces.map Prod.fst)
+def functionTokens : List Token := IdentityWrapper.pieces.flatMap Prod.snd
 def handleFunction : CFunction := ⟨⟨"uint32_t".toList, 0⟩,
   "cetta_frame_handle".toList, [⟨identityType, identityName⟩], IdentitySource.handleBody⟩
 
 theorem function_lexed : lex functionSource.toList = .ok functionTokens := by
   apply lex_completed_string_pieces
-  simp only [pieces, List.forall_cons]
+  simp only [IdentityWrapper.pieces, List.forall_cons]
   refine ⟨?_, ?_, IdentitySource.handlePiecesScanned⟩
   all_goals decide +kernel
 
@@ -12859,20 +13005,23 @@ def handleName : Name := "handle".toList
 def types : TypeNames := ["BindingsFrameIndex".toList,
   "BindingsFrameIndexEntry".toList, "uint32_t".toList]
 
-private def header0 : String × List Token :=
+protected def header0 : String × List Token :=
   ("static inline BindingsFrameIndexEntry *bindings_frame_table_lookup(\n",
    [.identifier "static".toList, .identifier "inline".toList,
     .identifier "BindingsFrameIndexEntry".toList, .punctuation ['*'],
     .identifier "bindings_frame_table_lookup".toList, .punctuation ['(']])
-private def header1 : String × List Token :=
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.DirectoryProbe.Effectful.LookupCall (header0)
+protected def header1 : String × List Token :=
   ("        const BindingsFrameIndex *index, uint32_t handle) ",
    [.identifier "const".toList, .identifier "BindingsFrameIndex".toList,
     .punctuation ['*'], .identifier "index".toList, .punctuation [','],
     .identifier "uint32_t".toList, .identifier "handle".toList, .punctuation [')']])
-private def pieces : List (String × List Token) := header0 :: header1 :: Source.lookupPieces
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.DirectoryProbe.Effectful.LookupCall (header1)
+protected def pieces : List (String × List Token) := LookupCall.header0 :: LookupCall.header1 :: Source.lookupPieces
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.DirectoryProbe.Effectful.LookupCall (pieces)
 
-def source : String := String.join (pieces.map Prod.fst)
-def tokens : List Token := pieces.flatMap Prod.snd
+def source : String := String.join (LookupCall.pieces.map Prod.fst)
+def tokens : List Token := LookupCall.pieces.flatMap Prod.snd
 /-- Source qualification is retained in the syntax. Parameter value loading
 uses the existing unqualified runtime type component; const typing and the
 native byte ABI remain separate from this physical operation interpreter. -/
@@ -12882,7 +13031,7 @@ def function : CQualifiedFunction :=
 
 theorem lexed : lex source.toList = .ok tokens := by
   apply lex_completed_string_pieces
-  simp only [pieces, List.forall_cons]
+  simp only [LookupCall.pieces, List.forall_cons]
   refine ⟨?_, ?_, Source.lookupPiecesScanned⟩
   all_goals decide +kernel
 
@@ -13000,11 +13149,11 @@ theorem read_identity (region : AutomaticRegion Context) (following : Calls)
   simp only [Prog.pure_eq, field, pointer, descriptor]
   rfl
 
-private theorem read_named (region : AutomaticRegion Context) (following : Calls)
+protected theorem read_named (region : AutomaticRegion Context) (following : Calls)
     (context : Context) (name : Name) (type : CType) (value : CVal)
     (bound : context name = some (.scalar type (some value))) :
     read region following context (.identifier name) = pure value :=
-  read_scalar region following SourceRead.layout context name type value bound
+  FindRefArgument.read_scalar region following SourceRead.layout context name type value bound
 
 theorem scalar_call_one (region : AutomaticRegion Context) (following : Calls)
     (context : Context) (name : Name) (argument : CExpr) (different : name ≠ helperName) :
@@ -13040,7 +13189,7 @@ theorem read_lookup_initializer (region : AutomaticRegion Context) (following : 
         following "cetta_frame_handle".toList [.u32 identity] >>= fun handle =>
           following "bindings_frame_table_lookup".toList [.ptr index, handle]) := by
   have indexRead : read region following context (Source.id "index") = pure (.ptr index) :=
-    read_named region following context indexName indexType (.ptr index) indexBound
+    FindRefArgument.read_named region following context indexName indexType (.ptr index) indexBound
   rw [scalar_call_two _ _ _ _ _ _ (by decide), indexRead,
     scalar_call_one _ _ _ _ _ (by decide), read_identity _ _ _ _ refBound]
   simp only [Prog.bind_eq, Prog.bind_assoc, Prog.pure_eq, Prog.ret_bind]
@@ -13071,7 +13220,7 @@ theorem final_expression_keeps_epoch_reads (region : AutomaticRegion Context) (f
         (.binary .eq (Source.field "entry" "epoch") Source.identity)) (Source.id "entry") .null) =
       finalRead entry sourceAddress := by
   have entryRead : read region following context (Source.id "entry") = pure (.ptr entry) :=
-    read_named _ _ _ _ _ _ entryBound
+    FindRefArgument.read_named _ _ _ _ _ _ entryBound
   have epochRead : read region following context (Source.field "entry" "epoch") =
       epochReadProgram entry := by
     have descriptor :
@@ -14553,16 +14702,21 @@ theorem entry_compares_owned_key_wp (compare : Compare)
       live bufferLive stored lengthCell sameLength
     simpa only [Prod.mk.injEq, differentBytes, and_false, decide_false] using after
 
-private def sourcePiece0 : String × List Token := ("{\n", [.punctuation "{".toList])
-private def sourcePiece1 : String × List Token := ("    return entry && entry->bytes && entry->len == len && entry->hash == hash &&\n", [.identifier "return".toList, .identifier "entry".toList, .punctuation "&&".toList, .identifier "entry".toList, .punctuation "->".toList, .identifier "bytes".toList, .punctuation "&&".toList, .identifier "entry".toList, .punctuation "->".toList, .identifier "len".toList, .punctuation "==".toList, .identifier "len".toList, .punctuation "&&".toList, .identifier "entry".toList, .punctuation "->".toList, .identifier "hash".toList, .punctuation "==".toList, .identifier "hash".toList, .punctuation "&&".toList])
-private def sourcePiece2 : String × List Token := ("           memcmp(entry->bytes, bytes, len) == 0;\n", [.identifier "memcmp".toList, .punctuation "(".toList, .identifier "entry".toList, .punctuation "->".toList, .identifier "bytes".toList, .punctuation ",".toList, .identifier "bytes".toList, .punctuation ",".toList, .identifier "len".toList, .punctuation ")".toList, .punctuation "==".toList, .number "0".toList, .punctuation ";".toList])
-private def sourcePiece3 : String × List Token := ("}", [.punctuation "}".toList])
-private def sourcePieces : List (String × List Token) := [sourcePiece0, sourcePiece1, sourcePiece2, sourcePiece3]
-def source : String := String.join (sourcePieces.map Prod.fst)
-def sourceTokens : List Token := sourcePieces.flatMap Prod.snd
+protected def sourcePiece0 : String × List Token := ("{\n", [.punctuation "{".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.EntryMatch (sourcePiece0)
+protected def sourcePiece1 : String × List Token := ("    return entry && entry->bytes && entry->len == len && entry->hash == hash &&\n", [.identifier "return".toList, .identifier "entry".toList, .punctuation "&&".toList, .identifier "entry".toList, .punctuation "->".toList, .identifier "bytes".toList, .punctuation "&&".toList, .identifier "entry".toList, .punctuation "->".toList, .identifier "len".toList, .punctuation "==".toList, .identifier "len".toList, .punctuation "&&".toList, .identifier "entry".toList, .punctuation "->".toList, .identifier "hash".toList, .punctuation "==".toList, .identifier "hash".toList, .punctuation "&&".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.EntryMatch (sourcePiece1)
+protected def sourcePiece2 : String × List Token := ("           memcmp(entry->bytes, bytes, len) == 0;\n", [.identifier "memcmp".toList, .punctuation "(".toList, .identifier "entry".toList, .punctuation "->".toList, .identifier "bytes".toList, .punctuation ",".toList, .identifier "bytes".toList, .punctuation ",".toList, .identifier "len".toList, .punctuation ")".toList, .punctuation "==".toList, .number "0".toList, .punctuation ";".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.EntryMatch (sourcePiece2)
+protected def sourcePiece3 : String × List Token := ("}", [.punctuation "}".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.EntryMatch (sourcePiece3)
+protected def sourcePieces : List (String × List Token) := [EntryMatch.sourcePiece0, EntryMatch.sourcePiece1, EntryMatch.sourcePiece2, EntryMatch.sourcePiece3]
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.EntryMatch (sourcePieces)
+def source : String := String.join (EntryMatch.sourcePieces.map Prod.fst)
+def sourceTokens : List Token := EntryMatch.sourcePieces.flatMap Prod.snd
 theorem actual_source_lexed : lex source.toList = .ok sourceTokens := by
   apply lex_completed_string_pieces
-  simp only [sourcePieces, List.forall_cons]
+  simp only [EntryMatch.sourcePieces, List.forall_cons]
   refine ⟨Mettapedia.GSLT.LanguageDef.NativeOps.NativeC.FrameWritebackLexScans.piece0, ?_, ?_,
     Mettapedia.GSLT.LanguageDef.NativeOps.NativeC.FrameWritebackLexScans.piece4, trivial⟩
   all_goals decide +kernel
@@ -14609,32 +14763,53 @@ def body : List CStatement :=
    .return (some (id "found"))]
 
 
-private def sourcePiece0 : String × List Token := ("{\n", [.punctuation "{".toList])
-private def sourcePiece1 : String × List Token := ("    if (!st || !bytes || !len) return SYMBOL_ID_NONE;\n", [.identifier "if".toList, .punctuation "(".toList, .punctuation "!".toList, .identifier "st".toList, .punctuation "||".toList, .punctuation "!".toList, .identifier "bytes".toList, .punctuation "||".toList, .punctuation "!".toList, .identifier "len".toList, .punctuation ")".toList, .identifier "return".toList, .identifier "SYMBOL_ID_NONE".toList, .punctuation ";".toList])
-private def sourcePiece2 : String × List Token := ("    SymbolId found = SYMBOL_ID_NONE;\n", [.identifier "SymbolId".toList, .identifier "found".toList, .punctuation "=".toList, .identifier "SYMBOL_ID_NONE".toList, .punctuation ";".toList])
-private def sourcePiece3 : String × List Token := ("    pthread_mutex_lock(&st->write_mutex);\n", [.identifier "pthread_mutex_lock".toList, .punctuation "(".toList, .punctuation "&".toList, .identifier "st".toList, .punctuation "->".toList, .identifier "write_mutex".toList, .punctuation ")".toList, .punctuation ";".toList])
-private def sourcePiece4 : String × List Token := ("    if (st->slot_cap) {\n", [.identifier "if".toList, .punctuation "(".toList, .identifier "st".toList, .punctuation "->".toList, .identifier "slot_cap".toList, .punctuation ")".toList, .punctuation "{".toList])
-private def sourcePiece5 : String × List Token := ("        uint32_t slot = (uint32_t)(hash % st->slot_cap);\n", [.identifier "uint32_t".toList, .identifier "slot".toList, .punctuation "=".toList, .punctuation "(".toList, .identifier "uint32_t".toList, .punctuation ")".toList, .punctuation "(".toList, .identifier "hash".toList, .punctuation "%".toList, .identifier "st".toList, .punctuation "->".toList, .identifier "slot_cap".toList, .punctuation ")".toList, .punctuation ";".toList])
-private def sourcePiece6 : String × List Token := ("        while (st->slots[slot].id != SYMBOL_ID_NONE) {\n", [.identifier "while".toList, .punctuation "(".toList, .identifier "st".toList, .punctuation "->".toList, .identifier "slots".toList, .punctuation "[".toList, .identifier "slot".toList, .punctuation "]".toList, .punctuation ".".toList, .identifier "id".toList, .punctuation "!=".toList, .identifier "SYMBOL_ID_NONE".toList, .punctuation ")".toList, .punctuation "{".toList])
-private def sourcePiece7 : String × List Token := ("            const SymbolSlot *entry = &st->slots[slot];\n", [.identifier "const".toList, .identifier "SymbolSlot".toList, .punctuation "*".toList, .identifier "entry".toList, .punctuation "=".toList, .punctuation "&".toList, .identifier "st".toList, .punctuation "->".toList, .identifier "slots".toList, .punctuation "[".toList, .identifier "slot".toList, .punctuation "]".toList, .punctuation ";".toList])
-private def sourcePiece8 : String × List Token := ("            if (entry->hash == hash &&\n", [.identifier "if".toList, .punctuation "(".toList, .identifier "entry".toList, .punctuation "->".toList, .identifier "hash".toList, .punctuation "==".toList, .identifier "hash".toList, .punctuation "&&".toList])
-private def sourcePiece9 : String × List Token := ("                symbol_entry_matches(symbol_table_entry_ref(st, entry->id),\n", [.identifier "symbol_entry_matches".toList, .punctuation "(".toList, .identifier "symbol_table_entry_ref".toList, .punctuation "(".toList, .identifier "st".toList, .punctuation ",".toList, .identifier "entry".toList, .punctuation "->".toList, .identifier "id".toList, .punctuation ")".toList, .punctuation ",".toList])
-private def sourcePiece10 : String × List Token := ("                                     bytes, len, hash)) {\n", [.identifier "bytes".toList, .punctuation ",".toList, .identifier "len".toList, .punctuation ",".toList, .identifier "hash".toList, .punctuation ")".toList, .punctuation ")".toList, .punctuation "{".toList])
-private def sourcePiece11 : String × List Token := ("                found = entry->id;\n", [.identifier "found".toList, .punctuation "=".toList, .identifier "entry".toList, .punctuation "->".toList, .identifier "id".toList, .punctuation ";".toList])
-private def sourcePiece12 : String × List Token := ("                break;\n", [.identifier "break".toList, .punctuation ";".toList])
-private def sourcePiece13 : String × List Token := ("            }\n", [.punctuation "}".toList])
-private def sourcePiece14 : String × List Token := ("            slot = (slot + 1) % st->slot_cap;\n", [.identifier "slot".toList, .punctuation "=".toList, .punctuation "(".toList, .identifier "slot".toList, .punctuation "+".toList, .number "1".toList, .punctuation ")".toList, .punctuation "%".toList, .identifier "st".toList, .punctuation "->".toList, .identifier "slot_cap".toList, .punctuation ";".toList])
-private def sourcePiece15 : String × List Token := ("        }\n", [.punctuation "}".toList])
-private def sourcePiece16 : String × List Token := ("    }\n", [.punctuation "}".toList])
-private def sourcePiece17 : String × List Token := ("    pthread_mutex_unlock(&st->write_mutex);\n", [.identifier "pthread_mutex_unlock".toList, .punctuation "(".toList, .punctuation "&".toList, .identifier "st".toList, .punctuation "->".toList, .identifier "write_mutex".toList, .punctuation ")".toList, .punctuation ";".toList])
-private def sourcePiece18 : String × List Token := ("    return found;\n", [.identifier "return".toList, .identifier "found".toList, .punctuation ";".toList])
-private def sourcePiece19 : String × List Token := ("}", [.punctuation "}".toList])
-private def sourcePieces : List (String × List Token) := [sourcePiece0, sourcePiece1, sourcePiece2, sourcePiece3, sourcePiece4, sourcePiece5, sourcePiece6, sourcePiece7, sourcePiece8, sourcePiece9, sourcePiece10, sourcePiece11, sourcePiece12, sourcePiece13, sourcePiece14, sourcePiece15, sourcePiece16, sourcePiece17, sourcePiece18, sourcePiece19]
-def source : String := String.join (sourcePieces.map Prod.fst)
-def sourceTokens : List Token := sourcePieces.flatMap Prod.snd
+protected def sourcePiece0 : String × List Token := ("{\n", [.punctuation "{".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Lookup.Source (sourcePiece0)
+protected def sourcePiece1 : String × List Token := ("    if (!st || !bytes || !len) return SYMBOL_ID_NONE;\n", [.identifier "if".toList, .punctuation "(".toList, .punctuation "!".toList, .identifier "st".toList, .punctuation "||".toList, .punctuation "!".toList, .identifier "bytes".toList, .punctuation "||".toList, .punctuation "!".toList, .identifier "len".toList, .punctuation ")".toList, .identifier "return".toList, .identifier "SYMBOL_ID_NONE".toList, .punctuation ";".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Lookup.Source (sourcePiece1)
+protected def sourcePiece2 : String × List Token := ("    SymbolId found = SYMBOL_ID_NONE;\n", [.identifier "SymbolId".toList, .identifier "found".toList, .punctuation "=".toList, .identifier "SYMBOL_ID_NONE".toList, .punctuation ";".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Lookup.Source (sourcePiece2)
+protected def sourcePiece3 : String × List Token := ("    pthread_mutex_lock(&st->write_mutex);\n", [.identifier "pthread_mutex_lock".toList, .punctuation "(".toList, .punctuation "&".toList, .identifier "st".toList, .punctuation "->".toList, .identifier "write_mutex".toList, .punctuation ")".toList, .punctuation ";".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Lookup.Source (sourcePiece3)
+protected def sourcePiece4 : String × List Token := ("    if (st->slot_cap) {\n", [.identifier "if".toList, .punctuation "(".toList, .identifier "st".toList, .punctuation "->".toList, .identifier "slot_cap".toList, .punctuation ")".toList, .punctuation "{".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Lookup.Source (sourcePiece4)
+protected def sourcePiece5 : String × List Token := ("        uint32_t slot = (uint32_t)(hash % st->slot_cap);\n", [.identifier "uint32_t".toList, .identifier "slot".toList, .punctuation "=".toList, .punctuation "(".toList, .identifier "uint32_t".toList, .punctuation ")".toList, .punctuation "(".toList, .identifier "hash".toList, .punctuation "%".toList, .identifier "st".toList, .punctuation "->".toList, .identifier "slot_cap".toList, .punctuation ")".toList, .punctuation ";".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Lookup.Source (sourcePiece5)
+protected def sourcePiece6 : String × List Token := ("        while (st->slots[slot].id != SYMBOL_ID_NONE) {\n", [.identifier "while".toList, .punctuation "(".toList, .identifier "st".toList, .punctuation "->".toList, .identifier "slots".toList, .punctuation "[".toList, .identifier "slot".toList, .punctuation "]".toList, .punctuation ".".toList, .identifier "id".toList, .punctuation "!=".toList, .identifier "SYMBOL_ID_NONE".toList, .punctuation ")".toList, .punctuation "{".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Lookup.Source (sourcePiece6)
+protected def sourcePiece7 : String × List Token := ("            const SymbolSlot *entry = &st->slots[slot];\n", [.identifier "const".toList, .identifier "SymbolSlot".toList, .punctuation "*".toList, .identifier "entry".toList, .punctuation "=".toList, .punctuation "&".toList, .identifier "st".toList, .punctuation "->".toList, .identifier "slots".toList, .punctuation "[".toList, .identifier "slot".toList, .punctuation "]".toList, .punctuation ";".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Lookup.Source (sourcePiece7)
+protected def sourcePiece8 : String × List Token := ("            if (entry->hash == hash &&\n", [.identifier "if".toList, .punctuation "(".toList, .identifier "entry".toList, .punctuation "->".toList, .identifier "hash".toList, .punctuation "==".toList, .identifier "hash".toList, .punctuation "&&".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Lookup.Source (sourcePiece8)
+protected def sourcePiece9 : String × List Token := ("                symbol_entry_matches(symbol_table_entry_ref(st, entry->id),\n", [.identifier "symbol_entry_matches".toList, .punctuation "(".toList, .identifier "symbol_table_entry_ref".toList, .punctuation "(".toList, .identifier "st".toList, .punctuation ",".toList, .identifier "entry".toList, .punctuation "->".toList, .identifier "id".toList, .punctuation ")".toList, .punctuation ",".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Lookup.Source (sourcePiece9)
+protected def sourcePiece10 : String × List Token := ("                                     bytes, len, hash)) {\n", [.identifier "bytes".toList, .punctuation ",".toList, .identifier "len".toList, .punctuation ",".toList, .identifier "hash".toList, .punctuation ")".toList, .punctuation ")".toList, .punctuation "{".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Lookup.Source (sourcePiece10)
+protected def sourcePiece11 : String × List Token := ("                found = entry->id;\n", [.identifier "found".toList, .punctuation "=".toList, .identifier "entry".toList, .punctuation "->".toList, .identifier "id".toList, .punctuation ";".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Lookup.Source (sourcePiece11)
+protected def sourcePiece12 : String × List Token := ("                break;\n", [.identifier "break".toList, .punctuation ";".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Lookup.Source (sourcePiece12)
+protected def sourcePiece13 : String × List Token := ("            }\n", [.punctuation "}".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Lookup.Source (sourcePiece13)
+protected def sourcePiece14 : String × List Token := ("            slot = (slot + 1) % st->slot_cap;\n", [.identifier "slot".toList, .punctuation "=".toList, .punctuation "(".toList, .identifier "slot".toList, .punctuation "+".toList, .number "1".toList, .punctuation ")".toList, .punctuation "%".toList, .identifier "st".toList, .punctuation "->".toList, .identifier "slot_cap".toList, .punctuation ";".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Lookup.Source (sourcePiece14)
+protected def sourcePiece15 : String × List Token := ("        }\n", [.punctuation "}".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Lookup.Source (sourcePiece15)
+protected def sourcePiece16 : String × List Token := ("    }\n", [.punctuation "}".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Lookup.Source (sourcePiece16)
+protected def sourcePiece17 : String × List Token := ("    pthread_mutex_unlock(&st->write_mutex);\n", [.identifier "pthread_mutex_unlock".toList, .punctuation "(".toList, .punctuation "&".toList, .identifier "st".toList, .punctuation "->".toList, .identifier "write_mutex".toList, .punctuation ")".toList, .punctuation ";".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Lookup.Source (sourcePiece17)
+protected def sourcePiece18 : String × List Token := ("    return found;\n", [.identifier "return".toList, .identifier "found".toList, .punctuation ";".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Lookup.Source (sourcePiece18)
+protected def sourcePiece19 : String × List Token := ("}", [.punctuation "}".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Lookup.Source (sourcePiece19)
+protected def sourcePieces : List (String × List Token) := [Source.sourcePiece0, Source.sourcePiece1, Source.sourcePiece2, Source.sourcePiece3, Source.sourcePiece4, Source.sourcePiece5, Source.sourcePiece6, Source.sourcePiece7, Source.sourcePiece8, Source.sourcePiece9, Source.sourcePiece10, Source.sourcePiece11, Source.sourcePiece12, Source.sourcePiece13, Source.sourcePiece14, Source.sourcePiece15, Source.sourcePiece16, Source.sourcePiece17, Source.sourcePiece18, Source.sourcePiece19]
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.Lookup.Source (sourcePieces)
+def source : String := String.join (Source.sourcePieces.map Prod.fst)
+def sourceTokens : List Token := Source.sourcePieces.flatMap Prod.snd
 theorem actual_source_lexed : lex source.toList = .ok sourceTokens := by
   apply lex_completed_string_pieces
-  simp only [sourcePieces, List.forall_cons]
+  simp only [Source.sourcePieces, List.forall_cons]
   refine ⟨Mettapedia.GSLT.LanguageDef.NativeOps.NativeC.FrameWritebackLexScans.piece0, ?_, ?_, ?_, ?_, ?_,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     Mettapedia.GSLT.LanguageDef.NativeOps.NativeC.FrameWritebackLexScans.piece3, ?_, ?_,
@@ -16320,21 +16495,30 @@ def body : List CStatement :=
    .branch (.unary .not isSpelled) [.return (some fallback)] [],
    .return (some invoke)]
 
-private def sourcePiece0 : String × List Token := ("{\n", [.punctuation "{".toList])
-private def sourcePiece1 : String × List Token := ("    atom = atom_symbol_unforward(atom);\n", [.identifier "atom".toList, .punctuation "=".toList, .identifier "atom_symbol_unforward".toList, .punctuation "(".toList, .identifier "atom".toList, .punctuation ")".toList, .punctuation ";".toList])
-private def sourcePiece2 : String × List Token := ("    if (!atom_symbol_is_spelled(atom))\n", [.identifier "if".toList, .punctuation "(".toList, .punctuation "!".toList, .identifier "atom_symbol_is_spelled".toList, .punctuation "(".toList, .identifier "atom".toList, .punctuation ")".toList, .punctuation ")".toList])
-private def sourcePiece3 : String × List Token := ("        return atom ? atom->symbol_number : SYMBOL_ID_NONE;\n", [.identifier "return".toList, .identifier "atom".toList, .punctuation "?".toList, .identifier "atom".toList, .punctuation "->".toList, .identifier "symbol_number".toList, .punctuation ":".toList, .identifier "SYMBOL_ID_NONE".toList, .punctuation ";".toList])
-private def sourcePiece4 : String × List Token := ("    return symbol_lookup_span_hashed(g_symbols,\n", [.identifier "return".toList, .identifier "symbol_lookup_span_hashed".toList, .punctuation "(".toList, .identifier "g_symbols".toList, .punctuation ",".toList])
-private def sourcePiece5 : String × List Token := ("        (const uint8_t *)atom->spelling->bytes, atom->spelling->len,\n", [.punctuation "(".toList, .identifier "const".toList, .identifier "uint8_t".toList, .punctuation "*".toList, .punctuation ")".toList, .identifier "atom".toList, .punctuation "->".toList, .identifier "spelling".toList, .punctuation "->".toList, .identifier "bytes".toList, .punctuation ",".toList, .identifier "atom".toList, .punctuation "->".toList, .identifier "spelling".toList, .punctuation "->".toList, .identifier "len".toList, .punctuation ",".toList])
-private def sourcePiece6 : String × List Token := ("        atom->spelling->hash);\n", [.identifier "atom".toList, .punctuation "->".toList, .identifier "spelling".toList, .punctuation "->".toList, .identifier "hash".toList, .punctuation ")".toList, .punctuation ";".toList])
-private def sourcePiece7 : String × List Token := ("}", [.punctuation "}".toList])
-private def sourcePieces : List (String × List Token) := [sourcePiece0, sourcePiece1, sourcePiece2, sourcePiece3, sourcePiece4, sourcePiece5, sourcePiece6, sourcePiece7]
-def source : String := String.join (sourcePieces.map Prod.fst)
-def sourceTokens : List Token := sourcePieces.flatMap Prod.snd
+protected def sourcePiece0 : String × List Token := ("{\n", [.punctuation "{".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.ManagedLookup.Source (sourcePiece0)
+protected def sourcePiece1 : String × List Token := ("    atom = atom_symbol_unforward(atom);\n", [.identifier "atom".toList, .punctuation "=".toList, .identifier "atom_symbol_unforward".toList, .punctuation "(".toList, .identifier "atom".toList, .punctuation ")".toList, .punctuation ";".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.ManagedLookup.Source (sourcePiece1)
+protected def sourcePiece2 : String × List Token := ("    if (!atom_symbol_is_spelled(atom))\n", [.identifier "if".toList, .punctuation "(".toList, .punctuation "!".toList, .identifier "atom_symbol_is_spelled".toList, .punctuation "(".toList, .identifier "atom".toList, .punctuation ")".toList, .punctuation ")".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.ManagedLookup.Source (sourcePiece2)
+protected def sourcePiece3 : String × List Token := ("        return atom ? atom->symbol_number : SYMBOL_ID_NONE;\n", [.identifier "return".toList, .identifier "atom".toList, .punctuation "?".toList, .identifier "atom".toList, .punctuation "->".toList, .identifier "symbol_number".toList, .punctuation ":".toList, .identifier "SYMBOL_ID_NONE".toList, .punctuation ";".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.ManagedLookup.Source (sourcePiece3)
+protected def sourcePiece4 : String × List Token := ("    return symbol_lookup_span_hashed(g_symbols,\n", [.identifier "return".toList, .identifier "symbol_lookup_span_hashed".toList, .punctuation "(".toList, .identifier "g_symbols".toList, .punctuation ",".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.ManagedLookup.Source (sourcePiece4)
+protected def sourcePiece5 : String × List Token := ("        (const uint8_t *)atom->spelling->bytes, atom->spelling->len,\n", [.punctuation "(".toList, .identifier "const".toList, .identifier "uint8_t".toList, .punctuation "*".toList, .punctuation ")".toList, .identifier "atom".toList, .punctuation "->".toList, .identifier "spelling".toList, .punctuation "->".toList, .identifier "bytes".toList, .punctuation ",".toList, .identifier "atom".toList, .punctuation "->".toList, .identifier "spelling".toList, .punctuation "->".toList, .identifier "len".toList, .punctuation ",".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.ManagedLookup.Source (sourcePiece5)
+protected def sourcePiece6 : String × List Token := ("        atom->spelling->hash);\n", [.identifier "atom".toList, .punctuation "->".toList, .identifier "spelling".toList, .punctuation "->".toList, .identifier "hash".toList, .punctuation ")".toList, .punctuation ";".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.ManagedLookup.Source (sourcePiece6)
+protected def sourcePiece7 : String × List Token := ("}", [.punctuation "}".toList])
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.ManagedLookup.Source (sourcePiece7)
+protected def sourcePieces : List (String × List Token) := [Source.sourcePiece0, Source.sourcePiece1, Source.sourcePiece2, Source.sourcePiece3, Source.sourcePiece4, Source.sourcePiece5, Source.sourcePiece6, Source.sourcePiece7]
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.ManagedLookup.Source (sourcePieces)
+def source : String := String.join (Source.sourcePieces.map Prod.fst)
+def sourceTokens : List Token := Source.sourcePieces.flatMap Prod.snd
 
 theorem actual_source_lexed : lex source.toList = .ok sourceTokens := by
   apply lex_completed_string_pieces
-  simp only [sourcePieces, List.forall_cons]
+  simp only [Source.sourcePieces, List.forall_cons]
   refine ⟨Mettapedia.GSLT.LanguageDef.NativeOps.NativeC.FrameWritebackLexScans.piece0,
     Mettapedia.GSLT.LanguageDef.NativeOps.NativeC.FrameWritebackLexScans.piece8, ?_, ?_, ?_, ?_, ?_,
     Mettapedia.GSLT.LanguageDef.NativeOps.NativeC.FrameWritebackLexScans.piece4, trivial⟩
@@ -16793,7 +16977,7 @@ private theorem read_spelling_guard (forward : Forward) (spelled : IsSpelled) (s
   simp only [Prog.bind_eq, Prog.bind_assoc, Prog.pure_eq, Prog.ret_bind]
   rfl
 
-private theorem and_read (forward : Forward) (spelled : IsSpelled) (span : Span)
+protected theorem and_read (forward : Forward) (spelled : IsSpelled) (span : Span)
     (environment : Environment) (left right : CExpr) :
     (read forward spelled span environment (.binary .and left right) >>= truth) =
       (do let value ← read forward spelled span environment left
@@ -16828,7 +17012,7 @@ theorem actual_spelled_guard (forward : Forward) (spelled : IsSpelled) (span : S
         Prog.bind (read forward spelled span environment left) (fun value => Prog.bind (truth value)
           (fun selected => if selected then Prog.bind (read forward spelled span environment right) truth
             else pure false)) := by
-    simpa only [Prog.bind_eq] using and_read forward spelled span environment left right
+    simpa only [Prog.bind_eq] using ManagedLookup.and_read forward spelled span environment left right
   unfold SymbolSpelling.condition
   simp only [Prog.bind_eq]
   rw [join, ← Prog.bind_assoc, join, ← Prog.bind_assoc, join,
@@ -16911,28 +17095,34 @@ theorem actual_spelled_body (forward : Forward) (spelled : IsSpelled) (span : Sp
     (Function.update_self _ _ _)]
   simp only [Prog.bind_eq, Prog.bind_assoc, Prog.pure_eq, Prog.ret_bind]
 
-private def spelledPiece0 : String × List Token :=
+protected def spelledPiece0 : String × List Token :=
   ("{\n", [.punctuation "{".toList])
-private def spelledPiece1 : String × List Token :=
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.ManagedLookup (spelledPiece0)
+protected def spelledPiece1 : String × List Token :=
   ("    atom = atom_symbol_unforward(atom);\n",
    [.identifier "atom".toList, .punctuation "=".toList,
     .identifier "atom_symbol_unforward".toList, .punctuation "(".toList,
     .identifier "atom".toList, .punctuation ")".toList, .punctuation ";".toList])
-private def spelledPiece2 : String × List Token :=
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.ManagedLookup (spelledPiece1)
+protected def spelledPiece2 : String × List Token :=
   ("    return atom && atom->kind == ATOM_SYMBOL &&\n",
    [.identifier "return".toList, .identifier "atom".toList, .punctuation "&&".toList,
     .identifier "atom".toList, .punctuation "->".toList, .identifier "kind".toList,
     .punctuation "==".toList, .identifier "ATOM_SYMBOL".toList, .punctuation "&&".toList])
-private def spelledPiece3 : String × List Token :=
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.ManagedLookup (spelledPiece2)
+protected def spelledPiece3 : String × List Token :=
   ("           atom->symbol_number == SYMBOL_ID_NONE && atom->spelling != NULL;\n",
    [.identifier "atom".toList, .punctuation "->".toList, .identifier "symbol_number".toList,
     .punctuation "==".toList, .identifier "SYMBOL_ID_NONE".toList, .punctuation "&&".toList,
     .identifier "atom".toList, .punctuation "->".toList, .identifier "spelling".toList,
     .punctuation "!=".toList, .identifier "NULL".toList, .punctuation ";".toList])
-private def spelledPiece4 : String × List Token :=
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.ManagedLookup (spelledPiece3)
+protected def spelledPiece4 : String × List Token :=
   ("}", [.punctuation "}".toList])
-private def spelledPieces : List (String × List Token) :=
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.ManagedLookup (spelledPiece4)
+protected def spelledPieces : List (String × List Token) :=
   [spelledPiece0, spelledPiece1, spelledPiece2, spelledPiece3, spelledPiece4]
+open Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaFrameWriteback.NativeFrames.NumberedSymbol.ManagedLookup (spelledPieces)
 
 /-- The body selected by `CETTA_MANAGED_SYMBOLS`. The preprocessor selection
 is explicit; the two enclosed source statements are unchanged. -/

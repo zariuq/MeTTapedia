@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CausalInteraction
-import Mettapedia.GSLT.Causality.ResourceReads
-import Mettapedia.GSLT.Causality.ResourceFrontier
-import Mettapedia.GSLT.Causality.ResourceProduct
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedReduction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CausalInteraction
+public import Mettapedia.GSLT.Causality.ResourceReads
+public import Mettapedia.GSLT.Causality.ResourceFrontier
+public import Mettapedia.GSLT.Causality.ResourceProduct
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedReduction
 
 /-!
 # Guarded transactions as interaction on a bag of located atoms
@@ -33,6 +35,9 @@ the price as a parameter: a paid firing is enabled exactly when the firing is
 enabled and its price is in the purse. Readers share a fact; they do not share
 a token.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

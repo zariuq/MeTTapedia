@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.Surreal.DyadicEmbedding
+module
+
+public import Mettapedia.SetTheory.Surreal.DyadicEmbedding
 
 /-!
 # Computed examples through the dyadic interpretation
@@ -22,6 +24,8 @@ half of that and fail the reflection half. The controls exercise the
 reflection half: distinct dyadics must have distinct images, and a comparison
 that is false on the executable side must be false in the surreals.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

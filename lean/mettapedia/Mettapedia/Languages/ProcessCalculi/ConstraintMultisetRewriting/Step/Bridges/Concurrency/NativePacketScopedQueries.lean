@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketGuardedAdmission
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.PacketJointFreshness
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ObservedBags
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketGuardedAdmission
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.PacketJointFreshness
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ObservedBags
 
 /-!
 # Scoped query code for the finite canonical packet program
@@ -16,6 +18,9 @@ reject; no guard is discarded.
 Canonical joint freshness includes these query patterns. Admission of an
 own-guard bag does not assert pairwise query blindness or serializability.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -201,12 +206,13 @@ def rule {s : NativeState S O Γ sort} (members : List (LiveFiring s)) (index : 
     RuleSyntax.Rule (RuleSyntax.OneFrame.Terms (Terms S O Γ sort)) :=
   ⟨PUnit.unit,NativePacketGuardedAdmission.body members[index] (NativePacketRounds.useTag index),[]⟩
 
+/-- The program of a round: one site per member, holding the member's rule. -/
 def program {s : NativeState S O Γ sort} (members : List (LiveFiring s)) :
-    RuleSyntax.Program (RuleSyntax.OneFrame.Terms (Terms S O Γ sort)) := Set.range (rule members)
+    RuleSyntax.Program (RuleSyntax.OneFrame.Terms (Terms S O Γ sort)) := ⟨Fin members.length, rule members⟩
 
 omit [DecidableEq O] in
 theorem program_finite {s : NativeState S O Γ sort} (members : List (LiveFiring s)) :
-    (program members).Finite := Set.finite_range _
+    (program members).support.Finite := Set.finite_range (rule members)
 
 omit [DecidableEq O] in
 theorem rule_injective {s : NativeState S O Γ sort} (members : List (LiveFiring s)) :
@@ -257,7 +263,7 @@ def member {s : NativeState S O Γ sort} (members : List (LiveFiring s)) (index 
     RuleSyntax.JointFirings.OneMember (packetAction (S := S) (O := O) (Γ := Γ) (sort := sort)) (Ports O)
       (program members) where
   rule := rule members index
-  member := ⟨index,rfl⟩
+  occurrence := ⟨index,rfl⟩
   opening := TaggedAssignments.identity S
   selection := NativePacketStep.selection members[index]
   seen := []

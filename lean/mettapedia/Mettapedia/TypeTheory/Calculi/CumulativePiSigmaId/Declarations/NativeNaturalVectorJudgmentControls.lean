@@ -1,6 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorJudgmentReplay
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorAnnotatedPrograms
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ContextChecking
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorJudgmentReplay
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorAnnotatedPrograms
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ContextChecking
+import all Init.Prelude
 
 /-!
 # Executed annotated replay and original-row refusal controls
@@ -10,6 +13,9 @@ the source soundness theorem. They check an annotated beta proof and retain
 all original Nat/Vec row addresses. Wrong conclusions, missing premises,
 disabled rows, malformed arities and changed binder domains are refused.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

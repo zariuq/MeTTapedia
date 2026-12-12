@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyWiderAlgebra
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWiderAlgebra
 
 /-!
 # Natural constructor for the mixed-universe W polynomial
@@ -8,6 +10,9 @@ carrier remains the original small indexed W family. The proof compares
 complete polynomial branch values with constructed cone-tree inverses. Saved parameter equations are retained even when
 prefixing histories is not globally injective.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

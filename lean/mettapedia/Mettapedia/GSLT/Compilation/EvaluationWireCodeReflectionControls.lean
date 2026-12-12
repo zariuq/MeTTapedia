@@ -1,6 +1,15 @@
-import Mettapedia.GSLT.Compilation.EvaluationWireCodeProposal
-import Mettapedia.GSLT.Compilation.EvaluationWireCodeReflectionOrder
-import Mettapedia.GSLT.Compilation.EvaluationWireExecutableControls
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationWireCodeProposal
+public import Mettapedia.GSLT.Compilation.EvaluationWireCodeReflectionOrder
+public import Mettapedia.GSLT.Compilation.EvaluationWireExecutableControls
+public meta import Mettapedia.GSLT.Compilation.EvaluationStoredEquationControls
+public meta import Mettapedia.GSLT.Compilation.EvaluationWireExecutableControls
+public meta import Mettapedia.GSLT.Compilation.EvaluationWireInstallation
+public meta import Mettapedia.GSLT.Compilation.EvaluationWirePaths
+public meta import Mettapedia.GSLT.Compilation.EvaluationWireCodeReflection
+public meta import Mettapedia.GSLT.Compilation.EvaluationWireCodeProposal
+public meta import Mettapedia.GSLT.Compilation.EvaluationWireCodeReflectionOrder
 
 /-! # Equal residuals with independently selectable source declarations
 
@@ -8,6 +17,9 @@ The two stored equations share a value handle. Their distinct issue
 positions can produce an identical physical successor under distinct
 declaration read grants and the same destination write grant.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationWirePaths.CodeReflection.Controls
 open Mettapedia.OSLF.MeTTaIL
@@ -19,7 +31,7 @@ open FixedRuleReflection (root)
 open EvaluationStoredEquation.Controls (machine input offered result)
 open EvaluationStoredEquation (Receipt writeAt)
 open EvaluationMachineLowering.SourceInventory (ordinarySourceCheck_iff)
-open private apart from Mettapedia.GSLT.Compilation.EvaluationWireExecutableControls
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths.ExecutableControls (apart)
 
 abbrev receipts := issueAt machine (directory machine) ExecutableControls.start 2
 private abbrev E := Extensions.identity.{0,0,0,0} ground

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.ProofEvents
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.ProofEvents
 
 /-!
 # Derivation evidence for the actual authored proof cache
@@ -9,6 +11,9 @@ encoded lookup and the registered declaration identities. The metadata is
 retained; logical support does not reconstruct origins or occurrence lists.
 This module does not authorize an arbitrary supplied initial cache.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

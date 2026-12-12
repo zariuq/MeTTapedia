@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionMatchExtension
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSourceExecAdd
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionMatchExtension
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSourceExecAdd
 
 /-!
 # Outputs of the decorated assertion launch
@@ -8,6 +10,9 @@ Each normal-verifier input and each continuation capability is produced by an
 actual add sink of the compiler-derived decorated handler.  The proofs use a
 generic reflective add interface rather than reopening the complete executor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

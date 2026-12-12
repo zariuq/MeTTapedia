@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceProtocol
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredSuperpose
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceProtocol
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredSuperpose
 
 /-! The range protocol's inferred-reader instance is assembled entirely from
 the earned literal, primitive, fresh activation and per-item return laws. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

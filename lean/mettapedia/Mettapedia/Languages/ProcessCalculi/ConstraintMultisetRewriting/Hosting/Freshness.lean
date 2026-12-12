@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Instances
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Instances
 
 /-!
 # Freshness on the source side: data made before a scope, and grafting a copy's names
@@ -15,6 +17,8 @@ data made before `n` (`instantiate_graft_below`) and reads every copy at `n` as 
 solution of the store with the copied equation (`solvable_copy_iff`): this is how two-way unification
 against a fresh copy is decomposed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

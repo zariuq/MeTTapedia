@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.EpochSweepAccounting
-import Mettapedia.Machines.RememberedSetTrace
+module
+
+public import Mettapedia.GSLT.Dynamics.EpochSweepAccounting
+public import Mettapedia.Machines.RememberedSetTrace
 
 /-!
 # Scoped loans of epoch values
@@ -10,6 +12,8 @@ releasing the lender is not permission to reclaim the value. Returning to a mark
 actual roots, references and obligations of the discarded frames, not just their epoch numbers.
 Permanent roots and lower frames survive that rollback.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

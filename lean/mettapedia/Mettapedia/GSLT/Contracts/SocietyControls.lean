@@ -1,13 +1,15 @@
-import Mettapedia.GSLT.Contracts.Quorums
-import Mettapedia.GSLT.Contracts.ContractDimensions
-import Mettapedia.GSLT.Contracts.ReifiedActions
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Fintype.Powerset
-import Mettapedia.GSLT.LanguageDef.SemanticServiceInvocation
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.EvidenceBridge
-import Mettapedia.PLN.Evidence.SourceReliability
-import Mathlib.Data.Finset.Sort
-import Mettapedia.TypeTheory.Authority
+module
+
+public import Mettapedia.GSLT.Coordination.Quorums
+public import Mettapedia.GSLT.Contracts.ContractDimensions
+public import Mettapedia.GSLT.Contracts.ReifiedActions
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Powerset
+public import Mettapedia.GSLT.LanguageDef.SemanticServiceInvocation
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.EvidenceBridge
+public import Mettapedia.PLN.Evidence.SourceReliability
+public import Mathlib.Data.Finset.Sort
+public import Mettapedia.TypeTheory.Authority
 
 /-!
 # Controls for contracts among several agents
@@ -97,6 +99,9 @@ early validator has published nothing and the late one has already published
 rollback: what remains is a compensating obligation, which the update order of
 authority, being affine, does not force.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1083,7 +1088,7 @@ theorem local_message_is_authentic (state : State size) (recipient : Fin size) (
 theorem honest_quorum_overlap (faulty first second : Finset (Fin 4))
     (faultBound : faulty.card ≤ 1) (firstSize : 3 ≤ first.card) (secondSize : 3 ≤ second.card) :
     ∃ principal, principal ∈ first ∧ principal ∈ second ∧ principal ∉ faulty :=
-  Quorums.four_one faulty first second faultBound firstSize secondSize
+  Mettapedia.GSLT.Coordination.Quorums.four_one faulty first second faultBound firstSize secondSize
 
 theorem complement_supplies_quorum (faulty : Finset (Fin 4)) (faultBound : faulty.card ≤ 1) :
     3 ≤ (Finset.univ \ faulty).card ∧ Disjoint (Finset.univ \ faulty) faulty := by

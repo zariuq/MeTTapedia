@@ -1,4 +1,7 @@
-import Mettapedia.Logic.Prolog.ReaderLexer
+module
+
+public import Mettapedia.Logic.Prolog.ReaderLexer
+public meta import Mettapedia.Logic.Prolog.ReaderLexer
 
 /-!
 # Prolog lexer regressions
@@ -6,6 +9,9 @@ import Mettapedia.Logic.Prolog.ReaderLexer
 The fixtures pin source-order tokens, comment layout, quoting, character-code
 lexemes, and source positions before operator parsing begins.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.ReaderLexerRegression
 

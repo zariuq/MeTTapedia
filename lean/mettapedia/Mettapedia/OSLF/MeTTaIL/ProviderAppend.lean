@@ -1,9 +1,15 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProvider
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProvider
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProvider
 
 /-! Checked extension of immutable provider rows. Existing receipt positions
 remain fixed because new rows are appended. This establishes typing and row
 position preservation, not arbitrary premise monotonicity or a native-wire
 correspondence. Dynamic services still need their own semantic certificates. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

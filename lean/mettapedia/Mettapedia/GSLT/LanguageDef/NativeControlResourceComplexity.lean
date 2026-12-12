@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.NativeControlResources
-import Mettapedia.Machines.ResourceTraceWork
-import Mettapedia.Machines.ResourceCollectionSchedule
-import Mettapedia.Machines.Cursor.QueryLowerBound
-import Mettapedia.Machines.Cursor.QueueCost
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeControlResources
+public import Mettapedia.Machines.ResourceTraceWork
+public import Mettapedia.Machines.ResourceCollectionSchedule
+public import Mettapedia.Machines.Cursor.QueryLowerBound
+public import Mettapedia.Machines.Cursor.QueueCost
 
 /-!
 # Resource correctness and fragment-specific work bounds
@@ -26,6 +28,9 @@ The contracts quantify over finite requested interactions without requiring
 an eventual end to the surrounding computation. Observer-specific relations
 can retain answers, bindings, effects or richer evidence as their types require.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

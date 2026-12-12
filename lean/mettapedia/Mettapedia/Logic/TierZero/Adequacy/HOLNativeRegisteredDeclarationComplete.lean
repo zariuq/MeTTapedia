@@ -1,10 +1,15 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeRegisteredHistory
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDeclarationCompleteness
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeRegisteredHistory
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDeclarationCompleteness
 
 /-! Source-first declaration steps enter the public theorem store. Named
 addresses identify the authored body or predicate. A type's existence theorem
 is retrieved from the actual aligned cache. The receiving context and both
 new theorem slots are determined by independent registered admission. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeRegisteredStore
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight DefinitionAdapters
 open HOLNativeDeclarations HOLNativeDeclarationCompleteness HOLNativeInference HOLNativeTermGraph ProofExecution

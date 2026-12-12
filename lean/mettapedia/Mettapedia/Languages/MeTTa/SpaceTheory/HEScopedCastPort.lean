@@ -1,9 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.ScopedCastSearch
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECheckedCastPort
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEAtomCatalogue
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECoherentEquationReplay
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusRenaming
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEPinnedCast
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ScopedCastSearch
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECheckedCastPort
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEAtomCatalogue
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECoherentEquationReplay
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusRenaming
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEPinnedCast
 
 /-!
 # Coherent scoped cast offers
@@ -13,6 +15,9 @@ to the existing cast rule. One name adjustment, fixing the actual frame,
 continuation, world view, and earlier publications, covers every scoped
 cast that the checked catalogue represents.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -191,7 +196,7 @@ theorem forget_reply {alphabet : List String} {service : ArgumentService} {space
   | deliver | tuple _ _ | selected _ _ _ _ | fallback _ _ _ | failed _ _ _ =>
     cases Entry.functional active legal.1
 
-private theorem accepted (env : WorldEnvironment Context World) (lookup : env.lookup = scopedLookup)
+theorem accepted (env : WorldEnvironment Context World) (lookup : env.lookup = scopedLookup)
     {world : World} {scope : Context} {alphabet : List String} {p : Policy} {request : Request}
     (catalogue : Catalogue env.arguments (env.view world scope) p request (boundedLookup alphabet) .cast)
     (reply : Reply) (legal : Licensed env.arguments (env.view world scope) (boundedLookup alphabet) p request reply) :

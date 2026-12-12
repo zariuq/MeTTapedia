@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Unfolding.ConversionTransport
-import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Syntax
+module
+
+public import Mettapedia.TypeTheory.Unfolding.ConversionTransport
+public import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Syntax
 
 /-!
 # Proposition codes with an accessibility recursor: the two variants
@@ -39,6 +41,9 @@ unfolding.  Hence every strong derivation of a code is a carved derivation
 of the same code (`strong_holds_iff`), and every strong definitional equality
 is a carved propositional equality (`conv_reflects_to_equal`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

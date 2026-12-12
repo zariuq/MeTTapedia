@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.Moments.HausdorffMoment
-import Mettapedia.ProbabilityTheory.HigherOrderProbability.DeFinettiConnection
+module
+
+public import Mettapedia.ProbabilityTheory.Moments.HausdorffMoment
+public import Mettapedia.ProbabilityTheory.HigherOrderProbability.DeFinettiConnection
 
 /-!
 # Hausdorff Bridge for Categorical de Finetti
@@ -8,6 +10,8 @@ This file exposes the Hausdorff moment uniqueness theorem in the categorical/de 
 equality of all moments on the subtype parameter space `Theta = [0,1]` implies equality of the
 latent mixing measure on `Theta`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

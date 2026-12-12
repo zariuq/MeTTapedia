@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicPresentation
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionPreservation
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicPresentation
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionPreservation
 
 /-!
 # Generated finite predicate-law declarations
@@ -13,6 +15,9 @@ The subsequent base extension earns a finite-limit and closed base map.
 No target interpretation, all-context logical law or whole-model soundness
 is supplied by a field of this construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -42,7 +47,7 @@ inductive Law (C : Type k) [Category.{k} C] where
   | existentialUnit {source target : C} (route : source ⟶ target)
   | existentialCounit {source target : C} (route : source ⟶ target)
 
-private def parallelPair {source target : Object (signature (C := C))}
+def parallelPair {source target : Object (signature (C := C))}
     (first second : RawHom source target) : EquationExtension.Declaration (signature (C := C)) where
   source := source
   target := target

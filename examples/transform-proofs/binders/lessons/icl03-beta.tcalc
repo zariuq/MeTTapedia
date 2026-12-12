@@ -1,0 +1,2 @@
+; Coq/ICL03_def_vs_prop_equality.v: Example conv_beta : (fun x : nat => x) 7 = 7 := eq_refl.
+(prove conv-beta (= ((fn x x) 7) 7) beta)

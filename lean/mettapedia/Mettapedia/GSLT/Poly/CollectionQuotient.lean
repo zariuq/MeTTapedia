@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mettapedia.GSLT.Poly.CollectionIndexedQuotient
-import Mettapedia.GSLT.Poly.CollectionLanguage
-import Mathlib.Data.Multiset.Basic
-import Mathlib.Data.QPF.Univariate.Basic
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mettapedia.GSLT.Poly.CollectionIndexedQuotient
+public import Mettapedia.GSLT.Poly.CollectionLanguage
+public import Mathlib.Data.Multiset.Basic
+public import Mathlib.Data.QPF.Univariate.Basic
 
 /-!
 # Bags as the multiset quotient of the list polynomial
@@ -14,6 +16,8 @@ the list polynomial. Two patterns denote the same algebra element exactly when
 their bag elements agree up to permutation after the same reading. Nesting and
 a singleton are not erased: those equations are not this functor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -817,22 +821,55 @@ theorem bagLanguage_uniqueBare : UniqueBare bagLanguage := by
     · simp [bareCollection?] at bare₂
     · rfl
 
+/-- The bag language has no binders, so every closed bag pattern has canonical binder metadata. -/
+theorem bag_hasCanonicalBinderMetadata_fuel :
+    (fuel : Nat) → (pattern : Pattern) → sizeOf pattern < fuel →
+      HasType bagLanguage FreeTypeContext.empty [] pattern (.base "A") →
+      isObjectPattern pattern = true →
+      pattern.hasCanonicalBinderMetadata = true
+  | 0, _, small, _, _ => absurd small (Nat.not_lt_zero _)
+  | fuel + 1, pattern, small, typed, object => by
+      rcases bag_closed_shape pattern typed object with rfl | rfl | ⟨elements, rfl, each⟩
+      · rfl
+      · rfl
+      · simp only [Pattern.hasCanonicalBinderMetadata,
+          Pattern.hasCanonicalBinderMetadataList_eq_true_iff]
+        intro element member
+        have child := each element member
+        exact bag_hasCanonicalBinderMetadata_fuel fuel element
+          (Nat.lt_of_lt_of_le (bag_child_smaller member) (Nat.le_of_lt_succ small))
+          child.1 child.2
+
+/-- Every closed bag pattern carries canonical binder metadata. -/
+theorem closedBag_hasCanonicalBinderMetadata (pattern : ClosedBag) :
+    pattern.1.hasCanonicalBinderMetadata = true :=
+  bag_hasCanonicalBinderMetadata_fuel (sizeOf pattern.1 + 1) pattern.1
+    (Nat.lt_succ_self _) pattern.2.1 pattern.2.2
+
+/-- Closed objects of the bag language carry no binders, so the two closed-pattern subtypes coincide. -/
+def closedObjectEquivClosedBag : ClosedObject bagLanguage "A" ≃ ClosedBag where
+  toFun pattern := ⟨pattern.1, pattern.2.1, pattern.2.2.1⟩
+  invFun pattern := ⟨pattern.1, pattern.2.1, pattern.2.2, closedBag_hasCanonicalBinderMetadata pattern⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+
 /-- The pattern congruence and the multiset reading are the same relation
 on closed bag patterns. -/
 noncomputable def encodeQuotientEquiv :
     Quotient (patternSetoid (language := bagLanguage) "A") ≃ Quotient encodeSetoid :=
-  Quotient.congr (Equiv.refl ClosedBag) fun left right =>
+  Quotient.congr closedObjectEquivClosedBag fun left right =>
     ⟨fun related => encode_patternCong related,
       fun related =>
         patternCong_of_encode_fuel (max (sizeOf left.1) (sizeOf right.1) + 1) left.1 right.1
           (Nat.lt_succ_of_le (Nat.le_max_left (sizeOf left.1) (sizeOf right.1)))
           (Nat.lt_succ_of_le (Nat.le_max_right (sizeOf left.1) (sizeOf right.1)))
-          left.2.1 right.2.1 left.2.2 right.2.2 related⟩
+          left.2.1 right.2.1 left.2.2.1 right.2.2.1 related⟩
 
 /-- Indexed trees at the bag sort are the closed bag patterns. -/
 noncomputable def bagTreeEquivObject :
     Tree bagLanguage ([], "A") ≃ ClosedBag :=
-  closedIndexedEquiv bagLanguage_fragment bagLanguage_labels bagLanguage_uniqueBare "A"
+  (closedIndexedEquiv bagLanguage_fragment bagLanguage_labels bagLanguage_uniqueBare "A").trans
+    closedObjectEquivClosedBag
 
 /-- The indexed tree printed as one list representative of a bag tree. -/
 noncomputable def indexedOfClosed (pattern : ClosedBag) : Tree bagLanguage ([], "A") :=

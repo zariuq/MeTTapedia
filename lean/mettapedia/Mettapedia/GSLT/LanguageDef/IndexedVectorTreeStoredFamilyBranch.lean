@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeChildConditions
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFamilyConstructors
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeChildConditions
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFamilyConstructors
 
 /-!
 # The original guarded Vector branch introduces the derived family
@@ -10,6 +12,9 @@ child contract follows from guarded Vector membership and the declared
 recursor/arithmetic laws. No branch-membership or complete child-contract
 premise is supplied.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -36,7 +41,7 @@ def value (n : Term Const Γ ops.number) (vector : Term Const Γ ops.vector) : T
   IndexedVectorTreeStoredFamilyConstructors.value given source numbers ops.zero one tags
     (ops.single n vector bottom) (occurrence ops) (arguments ops one n)
 
-private def evidence (n : Term Const Γ ops.number) (numeric : ProofSyntax Const Δ (.app numbers n)) :
+def evidence (n : Term Const Γ ops.number) (numeric : ProofSyntax Const Δ (.app numbers n)) :
     (IndexedVectorTreeStoredFieldGuards.guards given source numbers ops.zero one).Evidence Δ
       (IndexedVectorTreeStoredFamilyConstructors.originalCode (occurrence ops)) Subst.id (arguments ops one n) :=
   (IndexedVectorTreeStoredFieldGuards.guards given source numbers ops.zero one).readEvidence

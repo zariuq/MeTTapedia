@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.Parsing.ClassAwareChartCoverage
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareChartCoverage
 
 /-! Coverage retains duplicate physical production occurrences, admits extra
 irrelevant families, rejects missing live families, and distinguishes pending
 construction from completed absence. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

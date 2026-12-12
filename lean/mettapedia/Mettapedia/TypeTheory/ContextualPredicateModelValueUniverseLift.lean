@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualPredicateModelUniverseLift
-import Mettapedia.TypeTheory.ContextualTelescopeUniverseLift
-import Mettapedia.TypeTheory.ContextualSumUniverseLift
+module
+
+public import Mettapedia.TypeTheory.ContextualPredicateModelUniverseLift
+public import Mettapedia.TypeTheory.ContextualTelescopeUniverseLift
+public import Mettapedia.TypeTheory.ContextualSumUniverseLift
 
 /-!
 # Complete dependent values through contextual carrier lifts
@@ -9,6 +11,9 @@ Application, dependent pairing, second projection and full-motive sum
 elimination retain both their original family and complete supplied section.
 The comparison uses the earned self-extension and sum-packing readouts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

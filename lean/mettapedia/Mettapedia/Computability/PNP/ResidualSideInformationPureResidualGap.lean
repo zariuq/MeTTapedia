@@ -1,13 +1,15 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostInvariantPerfect
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostAdvantageVisiblePair
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostBalancingCollapse
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostWitnessesCore
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostWitnessesNoVisiblePairBalancing
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostWitnessesObstructionPackages
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostSupportedPackagesCore
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostSupportedPackagesNoVisiblePairBalancing
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostExactSuccessPackages
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostExactSuccessEquivalences
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostInvariantPerfect
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostAdvantageVisiblePair
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostBalancingCollapse
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostWitnessesCore
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostWitnessesNoVisiblePairBalancing
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostWitnessesObstructionPackages
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostSupportedPackagesCore
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostSupportedPackagesNoVisiblePairBalancing
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostExactSuccessPackages
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostExactSuccessEquivalences
 
 /-!
 # P vs NP crux: pure residual obstruction does not imply classifier success
@@ -22,6 +24,8 @@ surface carries positive resolved mass and the full pure residual obstruction
 package, but every classifier on `(base, side)` still stays exactly at chance.
 So the pure residual package is necessary for success, not sufficient.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

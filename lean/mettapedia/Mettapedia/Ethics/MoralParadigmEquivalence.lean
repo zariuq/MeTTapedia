@@ -1,7 +1,9 @@
-import Mettapedia.Ethics.JudgmentRealization
-import Mettapedia.Ethics.TargetCenteredVirtue
-import Mettapedia.Ethics.UtilitarianToValue
-import Mettapedia.Ethics.VirtueToValue
+module
+
+public import Mettapedia.Ethics.JudgmentRealization
+public import Mettapedia.Ethics.TargetCenteredVirtue
+public import Mettapedia.Ethics.UtilitarianToValue
+public import Mettapedia.Ethics.VirtueToValue
 
 /-!
 # Moral Paradigm Equivalence
@@ -28,6 +30,8 @@ judgments appear in rule guards, utility values, or virtue targets.  Questions
 of computability, succinctness, naturalness, and learnability are therefore
 separate refinements of exact semantic expressibility.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.EdgeColoring
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.EdgeColoring
 
 /-!
 # The cap-incidence form is supported on neighbouring pairs
@@ -25,6 +27,8 @@ leaves exactly one surviving pair — the two outer neighbours — so a star cen
 either annihilates the system and every contraction is integrable; contracting along
 a chord leaves several, and no single centre covers them.
 -/
+
+@[expose] public section
 
 namespace CapIncidence
 

@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # PCIe Device Power Management Invariants
@@ -20,6 +22,8 @@ rounding, and PME_Status W1C safety):
    write-one-to-clear `PME_Status` bit (bit 15) so hardware wake status is never
    spuriously wiped.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

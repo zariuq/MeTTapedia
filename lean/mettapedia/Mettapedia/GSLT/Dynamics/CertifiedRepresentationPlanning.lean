@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.RepresentationSwitching
-import Mettapedia.GSLT.Core.CertifiedPlanning
+module
+
+public import Mettapedia.GSLT.Dynamics.RepresentationSwitching
+public import Mettapedia.GSLT.Core.CertifiedPlanning
 
 /-!
 # Work plans with certificates for mixed representation execution
@@ -16,6 +18,8 @@ Changing the implementation environment may change the physical result, but
 cannot change the decoded residual computation. Invalidated admission uses
 the existing `PartialRealization.withFallback` contract.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

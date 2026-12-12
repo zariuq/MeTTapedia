@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Upstream.Lean3Unfolding
-import Mettapedia.Languages.MM0.Presentation.ConversionCorrespondence
+module
+
+public import Mettapedia.Languages.MM0.Upstream.Lean3Unfolding
+public import Mettapedia.Languages.MM0.Presentation.ConversionCorrespondence
 
 /-!
 # Curried and saturated MM0 conversion
@@ -24,6 +26,9 @@ specified relation is not identified with the historical four-constructor
 relation. Absence of a written transitivity constructor does not by itself
 establish non-equivalence of the historical semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -423,15 +428,15 @@ namespace Controls
 
 open Kernel
 
-private def history : List Admission := [
+def history : List Admission := [
   .sort 0 {}, .sort 1 { provable := true }, .term 0 ⟨[], 1, ∅⟩,
   .term 1 ⟨[.bound 0, .regular 1 {0}], 1, ∅⟩,
   .definition 2 ⟨[], 1, ∅⟩ ⟨[], .term 0⟩]
-private def theory : Theory := history.foldl (fun state declaration => declaration.insert state) {}
-private def target : Kernel.Context := [.bound 0]
-private def left : Preterm := .app (.app (.term 1) (.var 0)) (.term 2)
-private def right : Preterm := .app (.app (.term 1) (.var 0)) (.term 0)
-private def witness : ConvWitness := .congruence 1 [.refl (.var 0), .unfold 2 [] []]
+def theory : Theory := history.foldl (fun state declaration => declaration.insert state) {}
+def target : Kernel.Context := [.bound 0]
+def left : Preterm := .app (.app (.term 1) (.var 0)) (.term 2)
+def right : Preterm := .app (.app (.term 1) (.var 0)) (.term 0)
+def witness : ConvWitness := .congruence 1 [.refl (.var 0), .unfold 2 [] []]
 
 theorem actual_declarations_are_checked : Theory.run? {} history = some theory := by
   apply (Theory.run_eq_some_iff _ _ _).mpr

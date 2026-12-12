@@ -1,0 +1,2 @@
+; An index that is no number is no variable. This claim is refused.
+(prove index-is-a-term (= (subst 0 1 (var (app 0 1))) (var (app 0 1))) compute)

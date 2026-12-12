@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dedukti.TypePreservation
-import Mettapedia.GSLT.Dedukti.Confluence
+module
+
+public import Mettapedia.GSLT.Dedukti.TypePreservation
+public import Mettapedia.GSLT.Dedukti.Confluence
 
 /-!
 # The calculus of constructions is consistent
@@ -52,6 +54,9 @@ conversion goes through typed steps.  The hypothesis that separates the
 calculus of constructions from an inconsistent system is its axiom `∗ : □`:
 with `∗ : ∗` the paradox of `TypeInTypeParadox` inhabits `Π p : ∗. p`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

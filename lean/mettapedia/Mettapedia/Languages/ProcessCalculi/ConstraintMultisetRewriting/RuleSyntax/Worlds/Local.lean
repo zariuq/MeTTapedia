@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Systems
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventMultiplicityRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Systems
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventMultiplicityRuns
 
 /-!
 # Local event systems for worlds
@@ -14,6 +16,8 @@ In particular, a policy that selects a unique match can lose its event when
 another rule becomes visible. Relational monotonicity alone asserts no
 preservation of event multiplicity or action labels.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -41,15 +45,19 @@ def NoEventsAtInconsistent (X : Frames Tm Hom) (family : LocalSteps Tm O Action)
   ∀ (program : Program Tm) (state : State Tm O), ¬ X.Solvable state.knowledge →
     IsEmpty ((family program).Choice state)
 
-/-- A firing of a program is a firing of every larger program. -/
-def widen {E : Extensions.{uO, uH, uE} Hom} {P Q : Program Tm} (inside : P ⊆ Q) {a : Obj}
-    (f : Firing O E P a) : Firing O E Q a :=
-  ⟨f.rule, inside f.member, f.ext, f.opening, f.selection, f.seen⟩
 
 /-- The existing single-firing event system, with the rule as its action. -/
 abbrev events (X : Frames Tm Hom) (O : Type uOcc) [DecidableEq O] (E : Extensions.{uO, uH, uE} Hom)
     (P : Program Tm) :=
   (step X O E P).toStep.eventSystem (Action := Rule Tm) (fun {_} f => f.rule)
+
+/-- **A firing beside a space is a firing beside every larger space**, at the same site of the
+program or at the same rule of the space. -/
+def widenSpace {E : Extensions.{uO, uH, uE} Hom} {P : Program Tm} {R R' : Set (Rule Tm)} (sub : R ⊆ R')
+    {a : Obj} (f : Firing O E (P + Program.ofSet R) a) : Firing O E (P + Program.ofSet R') a :=
+  f.relocate (match f.occurrence with
+    | ⟨Sum.inl i, atSite⟩ => ⟨Sum.inl i, atSite⟩
+    | ⟨Sum.inr q, atSite⟩ => ⟨Sum.inr ⟨q.1, sub q.2⟩, atSite⟩)
 
 variable (X : Frames Tm Hom) (E : Extensions.{uO, uH, uE} Hom) [DecidableEq O]
 
@@ -66,7 +74,8 @@ theorem events_advances_iff (program : Program Tm) (before after : State Tm O) :
 theorem events_program_monotone : ProgramMonotone (events X O E) := by
   rintro first second inside before after advanced
   obtain ⟨firing,admitted,result⟩ := (events_advances_iff X E first before after).mp advanced
-  exact (events_advances_iff X E second before after).mpr ⟨widen inside firing,admitted,result⟩
+  obtain ⟨j, holds⟩ := inside firing.member
+  exact (events_advances_iff X E second before after).mpr ⟨firing.relocate ⟨j, holds⟩,admitted,result⟩
 
 theorem events_no_events_at_inconsistent : NoEventsAtInconsistent X (events X O E) := by
   intro program state dead

@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.ExactZABInjectiveBranchObstructionExactDecisionList
-import Mettapedia.Computability.PNP.ExactZABInjectiveBranchObstructionSharedAffineFeature
-import Mettapedia.Computability.PNP.ExactZABInjectiveBranchObstructionSharedDecisionList
+module
+
+public import Mettapedia.Computability.PNP.ExactZABInjectiveBranchObstructionExactDecisionList
+public import Mettapedia.Computability.PNP.ExactZABInjectiveBranchObstructionSharedAffineFeature
+public import Mettapedia.Computability.PNP.ExactZABInjectiveBranchObstructionSharedDecisionList
 
 /-!
 # P vs NP crux: the live injective exact-ZAB branch still forces huge budgets

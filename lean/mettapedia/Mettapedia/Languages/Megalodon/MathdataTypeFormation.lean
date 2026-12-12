@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.MathdataKernel
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mettapedia.Languages.Megalodon.MathdataKernel
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Native type formation under weakening and specialization
@@ -14,6 +16,8 @@ These laws concern the existing native type syntax and its formation checker.
 They do not infer formation of declarations from an unchecked environment or
 change the separate prefix-polymorphic formation judgment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

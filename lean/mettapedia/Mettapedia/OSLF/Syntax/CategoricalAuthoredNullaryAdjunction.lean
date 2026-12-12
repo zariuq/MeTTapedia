@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredNullaryFree
-import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredNullaryFree
+public import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts
 
 /-!
 # Free adjoining of a premise-free firing rule
@@ -11,6 +13,8 @@ coproduct with the graph of parameter assignments. In a target with disjoint
 coproducts this literally retains old occurrences and adjoins new ones; the
 general theorem needs only the coproduct universal property.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency.types false

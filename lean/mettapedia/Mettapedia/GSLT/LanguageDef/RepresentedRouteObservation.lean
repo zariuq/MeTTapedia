@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.LanguageDef.GSLTILObservationTransport
-import Mettapedia.GSLT.LanguageDef.RevisionAlignedComposition
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.LanguageDef.GSLTILObservationTransport
+public import Mettapedia.GSLT.LanguageDef.RevisionAlignedComposition
 
 /-!
 # Observations of represented operational routes
@@ -26,6 +28,9 @@ not induce this particular direct observed admission.
 Formerly `Mettapedia.GSLT.LanguageDef.NIKRepresentedRouteObservation`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKRouteAdmission.OperationalObject`; it is now `Mettapedia.GSLT.LanguageDef.OperationalAdmission.OperationalObject`.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.GSLT
 open Mettapedia.GSLT.Ultrainfinite

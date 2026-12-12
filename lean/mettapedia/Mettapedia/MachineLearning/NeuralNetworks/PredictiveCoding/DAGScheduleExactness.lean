@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.ModuleScheduleExactness
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.ModuleScheduleExactness
 
 /-!
 # Scheduled exactness on shared-latent DAGs
@@ -18,6 +20,8 @@ rank.  This condition is strictly weaker than unit levelization: uniform long
 skips are exact, whereas a residual skip whose outgoing branches target
 different ranks is not.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

@@ -13,9 +13,18 @@ Main exports: DecoderGoalAlphaAgrees, DecoderClauseAlphaAgrees,
   unifies with the requested pattern; this module isolates the corresponding
   representation and unifier seam without claiming the surrounding scan.
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologGoalAlpha
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRuntimeDecode
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologGoalAlpha
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRuntimeDecode
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom
+public meta import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Machine
+public meta import Mettapedia.Languages.MeTTa.PLeaTTa.Machine
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologRetractEncodingBridge
 
@@ -982,24 +991,24 @@ theorem unifyB_none_of_no_computed_retract_mgu
 
 /-! ## Anti-vacuity: an actual non-reflexive reserved-syntax success -/
 
-private def reflectedIdentity : LogicVar := .source "reflected-x"
+def reflectedIdentity : LogicVar := .source "reflected-x"
 
 private def reflectedAlpha : List (LogicVar × String) :=
   [(reflectedIdentity, "runtime-x")]
 
-private def reflectedLeftTerm : Term :=
+def reflectedLeftTerm : Term :=
   .compound "$goal.unify"
     [.variable reflectedIdentity, .atom "anchor"]
 
-private def reflectedRightTerm : Term :=
+def reflectedRightTerm : Term :=
   .compound "$goal.unify"
     [.atom "value", .atom "anchor"]
 
-private def reflectedLeftAtom : Atom :=
+def reflectedLeftAtom : Atom :=
   reservedSyntaxC "$goal.unify"
     (chainOf [.var "runtime-x", .sym "anchor"])
 
-private def reflectedRightAtom : Atom :=
+def reflectedRightAtom : Atom :=
   reservedSyntaxC "$goal.unify"
     (chainOf [.sym "value", .sym "anchor"])
 

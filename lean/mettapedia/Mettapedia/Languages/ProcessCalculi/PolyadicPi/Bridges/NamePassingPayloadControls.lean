@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingPayloadCertificates
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentRuntimeControls
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingPayloadMetrics
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingMetricControls
-import Mettapedia.OSLF.Syntax.RhoPayloadIntrinsicCommComparison
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingPayloadCertificates
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentRuntimeControls
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingPayloadMetrics
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingMetricControls
+public import Mettapedia.OSLF.Syntax.RhoPayloadIntrinsicCommComparison
 
 /-!
 # Runtime and scope controls for the payload compiler comparison
@@ -13,6 +15,9 @@ reference cannot invent a response. Literal Drop remains outside the strict
 reaction profile, and equality of translations alone does not establish
 quotation-aware admission of an arbitrary raw representative.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

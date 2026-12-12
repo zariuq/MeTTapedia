@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.FiniteBayesRefinement
-import Mathlib.Tactic.FieldSimp
+module
+
+public import Mettapedia.Algorithms.FiniteBayesRefinement
+public import Mathlib.Tactic.FieldSimp
 
 /-!
 # Checked rational Bayesian prior reduction
@@ -13,6 +15,8 @@ If that old posterior is the checked update for a likelihood and the new
 evidence is positive, the result is exactly the checked update of the new prior
 by the same likelihood. The identity is the rational mass calculation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.FiniteBayesReduction
 

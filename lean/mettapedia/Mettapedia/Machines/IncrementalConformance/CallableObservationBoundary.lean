@@ -1,5 +1,8 @@
-import Mettapedia.Machines.IncrementalConformance.NominalCallables
-import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
+module
+
+public import Mettapedia.Machines.IncrementalConformance.NominalCallables
+public import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
+import all Init.Data.Repr
 
 /-!
 # Public observations of nominal PeTTa callables
@@ -25,6 +28,9 @@ arbitrary variable variants, numeric/cyclic/foreign capture equality, or exact
 printer-counter correspondence. Injective renaming can preserve callable
 comparison while changing literal printed names; those contracts are distinct.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

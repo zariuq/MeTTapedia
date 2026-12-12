@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsTargetFunctions
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsTargetFunctions
 
 /-!
 # Target invocation-cell readback and teardown
@@ -8,6 +10,8 @@ Teardown removes that cell and restores the caller memory when invocation
 storage was fresh. Private temporaries and arm scope changes do not alter the
 storage extent used to release the parameter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

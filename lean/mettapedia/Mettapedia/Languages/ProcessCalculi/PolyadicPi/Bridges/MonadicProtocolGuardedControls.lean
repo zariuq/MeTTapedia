@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolGuarded
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolGuarded
 
 /-!
 # Guarded protocol source and activation controls
@@ -8,6 +10,8 @@ Normalization retains duplicate message occurrences and keeps suspended
 continuations opaque. Replication of an autonomous private allocator is
 outside the source grammar, even when its body otherwise belongs to it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

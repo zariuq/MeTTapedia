@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
-import Mettapedia.Languages.MeTTa.OSLFCore.Atomspace
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atomspace
+public import Mathlib.Logic.Relation
 
 /-!
 # Equation application over atoms
@@ -33,6 +35,8 @@ Positions are lists of argument indices. `Context` is the one-hole context
 view of the same positions; `subatom?_fill`, `replaceAt?_fill` and
 `exists_context_of_subatom?` translate between them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

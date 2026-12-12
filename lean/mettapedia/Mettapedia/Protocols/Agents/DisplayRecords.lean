@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # A provider call's display records
@@ -26,6 +28,8 @@ reset, an old call's end lands in the new epoch, which never showed the call.
 This is an abstract contract, not a refinement proof of
 `src/display_cetta.metta`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -135,7 +139,7 @@ theorem advance_contiguous (d : Display) (a next n : ℕ) (c : Call) (hc : d.cal
 
 theorem advance_gap_stops (d : Display) (a next n : ℕ) (c : Call) (hc : d.calls a = some c)
     (h : next ≠ c.offset + n) : readable (advance d a next n) a = false := by
-  simp only [advance, hc, h, if_false]
+  simp only [advance, hc, h, ite_false]
   unfold unavailable readable
   simp only [hc]
   split_ifs with hs

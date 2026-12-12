@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.GenericMeasures
-import Mettapedia.GSLT.Compilation.Hosting.Soup.PrefixCCS
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.GenericMeasures
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.PrefixCCS
 
 /-!
 # The compiler hosts rewriting modulo the bag laws
@@ -18,6 +20,9 @@ syntactic similarity.
   a taken unit the conclusion fails; no weak correspondence relates every closed term to its initial state
   (`Ccs.derivedIdle_no_hosting`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

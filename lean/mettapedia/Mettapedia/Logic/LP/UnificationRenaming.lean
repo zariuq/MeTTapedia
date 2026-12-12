@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.TotalUnification
-import Mathlib.Tactic.FinCases
+module
+
+public import Mettapedia.Logic.LP.TotalUnification
+public import Mathlib.Tactic.FinCases
 
 /-!
 # Lossless variable coordinates preserve two-sided unification
@@ -15,6 +17,8 @@ not identify distinct lexical frames or supply higher-order unification.
 The controls include a non-ground implication-chain query and an explicit
 failure caused by forgetting the distinction between two variables.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

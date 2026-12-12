@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfSubstitution
-import Mettapedia.TypeTheory.ContextualCwfUniverseLift
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfSubstitution
+public import Mettapedia.TypeTheory.ContextualCwfUniverseLift
 
 /-!
 # Generated source declarations at arbitrary original carrier levels
@@ -10,6 +12,9 @@ generated declaration then retains every original source term, with complete
 section recovery and the actual original substitution and pairing readouts.
 This is an external carrier comparison, not an internal universe type.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

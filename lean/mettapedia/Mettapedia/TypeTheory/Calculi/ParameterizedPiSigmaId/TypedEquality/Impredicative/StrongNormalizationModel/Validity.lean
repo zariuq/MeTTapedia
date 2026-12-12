@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Membership
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Validity
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Membership
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Validity
 
 /-!
 # Validity in model SN
@@ -28,6 +30,8 @@ pack and one shape (`ValueSide.universePack`), so a term of a universe is valid
 only when related valuations give it instances of one shape at every world
 reached by a morphism.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTAmbient
-import Mettapedia.GSLT.LanguageDef.CertificateGSLT
-import Mettapedia.GSLT.LanguageDef.InferenceRuleSupport
-import Mettapedia.GSLT.OpenEnded.RuleTables
-import Mettapedia.Util.LinearHash
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTAmbient
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLT
+public import Mettapedia.GSLT.LanguageDef.InferenceRuleSupport
+public import Mettapedia.GSLT.OpenEnded.RuleTables
+public import Mettapedia.Util.LinearHash
 
 /-!
 # Bubbles of validated certificate-GSLT definitions
@@ -46,6 +48,9 @@ category of validated calculus definitions and strict rule-retaining arrows
   whole definition, which strictly contains the detour bubble, has a
   derivation of size one (`cost_inclusion_disagree`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

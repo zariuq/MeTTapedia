@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryGSLT
+module
+
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryGSLT
+meta import Mettapedia.Tools.ExposedRepr
+
+@[expose] public section
 
 /-!
 # Vanilla PeTTa typed calls as a native operational kernel
@@ -61,7 +66,8 @@ structure Call where
   sourceArguments : List Term
   evaluatedArguments : List Term
   result : Term
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PeTTa.CallGuardNativeKernel.Call
 
 /-- The ordered vanilla input guard.  The negative first-query premise is the
 logical content of Prolog's `*->` fallback. -/
@@ -93,7 +99,7 @@ def ArgumentsGuard (snapshot : Snapshot) :
         ArgumentsGuard snapshot sources values expectedTypes
   | _, _, _ => False
 
-private def decidableArgumentsGuard (snapshot : Snapshot) :
+def decidableArgumentsGuard (snapshot : Snapshot) :
     (sources values expectedTypes : List Term) →
       Decidable (ArgumentsGuard snapshot sources values expectedTypes)
   | [], [], [] => isTrue trivial
@@ -139,7 +145,8 @@ instance (snapshot : Snapshot) (value expected : Term) :
 structure Claim where
   snapshot : Snapshot
   call : Call
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PeTTa.CallGuardNativeKernel.Claim
 
 /-- One exact declaration occurrence natively guards one call occurrence. -/
 def GuardedBy (declaration : ArrowDeclaration) (claim : Claim) : Prop :=
@@ -224,12 +231,14 @@ theorem callDecision_eq_true_iff_successfulDeclarations_ne_nil
 inductive Phase where
   | pending
   | accepted (declaration : ArrowDeclaration)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PeTTa.CallGuardNativeKernel.Phase
 
 structure Machine where
   claim : Claim
   phase : Phase
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PeTTa.CallGuardNativeKernel.Machine
 
 /-- Each successful successor retains the selected unique type-chain branch
 and its first source occurrence.  Multiple distinct applicable chains remain
@@ -320,7 +329,8 @@ theorem satisfies_typedCallNTT_iff_mem_successfulDeclarations
 does not carry asserted type-query answers. -/
 structure BoundaryArticle where
   declaration : ArrowDeclaration
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PeTTa.CallGuardNativeKernel.BoundaryArticle
 
 def BoundaryArticle.Valid (article : BoundaryArticle) (claim : Claim) : Prop :=
   article.declaration ∈ claim.snapshot.declarations ∧

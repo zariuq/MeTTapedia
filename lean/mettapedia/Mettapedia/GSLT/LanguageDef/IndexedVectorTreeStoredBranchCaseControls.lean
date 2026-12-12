@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredBranchCase
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredParentApplicationControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredBranchCase
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredParentApplicationControls
 
 /-!
 # Deriving the original strengthened branch contract in the Native4 world
@@ -10,6 +12,8 @@ the old complete child condition supplies the same edge and least membership.
 An explicit W witness then supplies the lifted motive. No whole induction
 contract, All query or final parent observation is introduced as a premise.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -180,7 +184,7 @@ def predicate := All.inductionPredicate Native.original input originalPredicate 
 def originalStrongContract : ClosedFormula Native.Const := signature.childConditions predicate payload
   IndexedVectorTreeNativeTabulationControls.sourceArray
 
-private theorem strong_body : originalStrongContract = .all
+protected theorem strong_body : originalStrongContract = .all
     (movedSignature.slotConditions movedPredicate movedPayload movedChildren slot) := by
   have activeMoved := IndexedVectorTreeStoredFamilyTransport.active_rename input originalPredicate numbers
     Native.original.zero one Native.original.successor numeral (Rename.weaken (σ := Native.N))
@@ -204,6 +208,7 @@ private theorem strong_body : originalStrongContract = .all
   simp only [weaken,activeCode,edgeCode,bottomCode,activeMoved,edgeMoved,payload,
     predicateMoved,IndexedVectorTreeNativeTabulationControls.sourceArray,VectorChildArrays.Operations.single_rename]
   rfl
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredBranchCaseControls (strong_body)
 
 @[irreducible] def originalStrongProof : ProofSyntax Native.Const ParentControl.hypotheses originalStrongContract :=
   .castIndices rfl strong_body.symm (.allI strongSlot)
@@ -239,8 +244,9 @@ theorem actual_original_branch_holds :
     (model.denote IndexedVectorTreeStoredParentApplicationControls.goal values).down :=
   IndexedVectorTreeStoredParentApplicationControls.sound actualBranch
 
-private def wholeChildContractRoot {Γ : Ctx Native.Base} (formula : Formula Native.Const Γ) : Bool :=
+protected def wholeChildContractRoot {Γ : Ctx Native.Base} (formula : Formula Native.Const Γ) : Bool :=
   match formula with | .all (.and _ _) => true | _ => false
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredBranchCaseControls (wholeChildContractRoot)
 theorem no_child_contract_input :
     ParentControl.hypotheses.all (fun formula => !wholeChildContractRoot formula) = true := by decide +kernel
 theorem original_strong_contract_not_a_premise : originalStrongContract ∉ ParentControl.hypotheses := by

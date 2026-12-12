@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.EvidenceBridge
-import Mettapedia.MachineLearning.SearchGuidance.SharpnessPortfolio
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.EvidenceBridge
+public import Mettapedia.MachineLearning.SearchGuidance.SharpnessPortfolio
 
 /-!
 # Finite bipartite coverage and portfolio complementarity
@@ -11,6 +13,8 @@ also derives diminishing target-coverage returns and gives a constructive
 example in which equal standalone target yield hides different portfolio
 value.
 -/
+
+@[expose] public section
 
 noncomputable section
 

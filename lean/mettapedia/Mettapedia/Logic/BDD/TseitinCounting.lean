@@ -1,6 +1,8 @@
-import Mettapedia.Logic.BDD.WMPLNBDDWMCExact
-import Mettapedia.Logic.PropositionalTseitinMass
-import Mathlib.Algebra.BigOperators.Fin
+module
+
+public import Mettapedia.Logic.BDD.WMPLNBDDWMCExact
+public import Mettapedia.Logic.PropositionalTseitinMass
+public import Mathlib.Algebra.BigOperators.Fin
 
 /-!+# From emitted definitional clauses to certified weighted counts
 
@@ -14,6 +16,8 @@ Finite mixtures reuse the same BDD with one counting call per component.
 They express correlated priors without claiming an efficient correlated
 counting algorithm or changing the independent-coordinate counter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

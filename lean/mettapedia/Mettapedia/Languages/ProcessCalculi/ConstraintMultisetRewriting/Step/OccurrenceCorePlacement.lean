@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RegionQueryAdapters
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RegionQueryAdapters
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
 
 /-!
 # Joined qualification: the occurrence core is the one-frame step, and absence is one concept
@@ -39,6 +41,8 @@ whose collect query is empty. For a decidable equivalence they coincide.
   admission of the one-frame instance, so the guard part and the query part of the interface's
   `Holds` read absence identically.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

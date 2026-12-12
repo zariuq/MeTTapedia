@@ -1,11 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProtectedParameters
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopedVariables
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CheckStability
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProtectedParameters
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopedVariables
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CheckStability
 
 /-!
 # Protected parameters, delayed checks and transported absence
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEArgumentPaths
-import Mettapedia.Languages.MeTTa.ContextualTransform.HEWorldControls
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEArgumentPaths
+public import Mettapedia.Languages.MeTTa.ContextualTransform.HEWorldControls
 
 /-! Native-effect and denied-operation controls on the actual Transform step. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -32,11 +37,11 @@ def code : Presentation Bool World where
     · exact same.1
     · exact same.2
 
-private def world : World := fun child => if child then [] else [.symbol "outside"]
-private def updated : World := Function.update world true [.symbol "token"]
-private def parents : List (Parent Bool) := [⟨false, [.singleton]⟩]
-private def published : List Result := [(.symbol "already-published", Frame.empty)]
-private def request : NativeRequest :=
+def world : World := fun child => if child then [] else [.symbol "outside"]
+def updated : World := Function.update world true [.symbol "token"]
+def parents : List (Parent Bool) := [⟨false, [.singleton]⟩]
+def published : List Result := [(.symbol "already-published", Frame.empty)]
+def request : NativeRequest :=
   ⟨[], [], none, .active, .symbol "model-store", .symbol "silent-put", .symbol "token", Frame.empty⟩
 
 private theorem authorized :
@@ -44,8 +49,8 @@ private theorem authorized :
       request.frame [] updated := by
   simp [services, execute, Entry.Value.erase, world, updated, request]
 
-private def pending : Focus Bool World := ⟨world, true, .work request.task, [], parents, published⟩
-private def returned : Focus Bool World := ⟨updated, true, .returning [], [], parents, published⟩
+def pending : Focus Bool World := ⟨world, true, .work request.task, [], parents, published⟩
+def returned : Focus Bool World := ⟨updated, true, .returning [], [], parents, published⟩
 
 theorem child_effect_in_the_source :
     WorldStepWith environment.arguments environment.view services environment.dispatch environment.lookup .unmarked
@@ -73,7 +78,7 @@ theorem answerless_child_effect_fires :
     simpa only [Shows, HEFocused.focus_restore, returned, HEControlOnTransform.encode_return] using last
   exact ⟨start, final, shown, fired, endpoint, by simp [updated], by simp [updated]⟩
 
-private def denied : NativeRequest := { request with name := .symbol "other-service" }
+def denied : NativeRequest := { request with name := .symbol "other-service" }
 
 /-- The same request shape, with an unprovided service, cannot fire. -/
 theorem wrong_service_cannot_fire {start final}
@@ -95,12 +100,12 @@ section Mixed
 open Mettapedia.GSLT.IndexedOperational (ExecutionPath)
 open Mettapedia.GSLT.Ultrainfinite (Route)
 
-private def caller : List (Parent Bool) := [⟨false, []⟩]
+def caller : List (Parent Bool) := [⟨false, []⟩]
 
-private def callFrom (before : World) (action : NativeRequest) : Focus Bool World :=
+def callFrom (before : World) (action : NativeRequest) : Focus Bool World :=
   ⟨before, true, .work action.task, [], caller, published⟩
 
-private def finishAt (after : World) (answers : List Result) : Focus Bool World :=
+def finishAt (after : World) (answers : List Result) : Focus Bool World :=
   ⟨after, false, .returning [], [], [], published ++ answers⟩
 
 private theorem one_call_through_return (before after : World) (action : NativeRequest) (answers : List Result)
@@ -131,8 +136,8 @@ private theorem one_call_through_return (before after : World) (action : NativeR
   rw [controlCost]
   rfl
 
-private def write : NativeRequest := { request with operation := .symbol "put" }
-private def reply : Result := (.expression .active [], Frame.empty)
+def write : NativeRequest := { request with operation := .symbol "put" }
+def reply : Result := (.expression .active [], Frame.empty)
 
 /-- The child writes, returns to its distinct parent, and publishes one
 reply, with three actual firings in the same program. -/
@@ -143,9 +148,9 @@ theorem mixed_effect_run :
   exact one_call_through_return world updated write [reply] (by
     simp [services, execute, Entry.Value.erase, Entry.Value.ofAtom, world, updated, write, request, reply])
 
-private def twoTokens : World := Function.update world true [.symbol "token", .symbol "token"]
-private def inspect : NativeRequest := { request with operation := .symbol "read" }
-private def token : Result := (.symbol "token", Frame.empty)
+def twoTokens : World := Function.update world true [.symbol "token", .symbol "token"]
+def inspect : NativeRequest := { request with operation := .symbol "read" }
+def token : Result := (.symbol "token", Frame.empty)
 
 theorem mixed_duplicate_run :
     ∃ start final, Shows code (HEFocused.restore (callFrom twoTokens inspect)) start ∧
@@ -179,19 +184,19 @@ open Mettapedia.GSLT.IndexedOperational (ExecutionPath)
 open Mettapedia.Languages.MeTTa.HE.RecursiveTasks.Contextual (Task)
 open HEContextEntry (Request)
 
-private def collisionHost : Completed.WorldEnvironment Bool World :=
+def collisionHost : Completed.WorldEnvironment Bool World :=
   { environment with services := { services with contextPayload := fun _ => .int 0 } }
 
-private def enterEval : Request :=
+def enterEval : Request :=
   ⟨[], [], none, .active, .evalc (.symbol "held-by-parent") (.int 0), Frame.empty⟩
 
-private def entering (action : Request) : Focus Bool World :=
+def entering (action : Request) : Focus Bool World :=
   ⟨world, false, .work action.task, [.singleton], [], published⟩
 
-private def inside (child : Bool) (work : Task) : Focus Bool World :=
+def inside (child : Bool) (work : Task) : Focus Bool World :=
   ⟨world, child, .work work, [], [⟨false, [.singleton]⟩], published⟩
 
-private def invocation : Task :=
+def invocation : Task :=
   .invocation [] [] none (Frame.empty.read .unmarked (.symbol "held-by-parent")) Frame.empty
 
 private theorem choose_context (child : Bool) :
@@ -227,7 +232,7 @@ theorem colliding_handle_preserves_both_children :
   simp only [HEFocused.focus_restore, inside] at scopes
   cases scopes
 
-private def missingHandle : Request :=
+def missingHandle : Request :=
   { enterEval with instruction := .evalc (.symbol "held-by-parent") (.int 1) }
 
 theorem unknown_handle_has_no_firing {start final}
@@ -242,10 +247,10 @@ theorem unknown_handle_has_no_firing {start final}
   obtain ⟨child, names, _⟩ := result
   cases names
 
-private def requestMetta : Request :=
+def requestMetta : Request :=
   ⟨[], [], none, .active, .metta (.expression .held [.symbol "f"]) (.symbol "Atom") (.int 1), Frame.empty⟩
 
-private def explicitDemand : Task :=
+def explicitDemand : Task :=
   .atom [] [] (.expression .held [.symbol "f"]) (.symbol "Atom") Frame.empty
 
 theorem metta_passes_the_explicit_type_to_the_child :
@@ -264,9 +269,9 @@ theorem metta_passes_the_explicit_type_to_the_child :
   obtain ⟨final, fired, result⟩ := HEControlOnTransform.realize_step environment .unmarked code shown sourceStep
   exact ⟨start, final, shown, fired, result⟩
 
-private def currentRequest : Request := ⟨[], [], none, .active, .contextSpace, Frame.empty⟩
-private def currentInput : Focus Bool World := ⟨updated, true, .work currentRequest.task, [], caller, published⟩
-private def currentReply : Result := (.grounded (.int 1), Frame.empty)
+def currentRequest : Request := ⟨[], [], none, .active, .contextSpace, Frame.empty⟩
+def currentInput : Focus Bool World := ⟨updated, true, .work currentRequest.task, [], caller, published⟩
+def currentReply : Result := (.grounded (.int 1), Frame.empty)
 
 /-- A child returns its own handle even after the space changes. The
 combined program then returns to the parent and publishes that handle. -/
@@ -305,18 +310,18 @@ open Mettapedia.Languages.MeTTa.HE.Spec.Type
 open Mettapedia.Languages.MeTTa.HE.RecursiveTasks.Contextual (Task)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions (RelationStep)
 
-private def actionAsData : Entry.Value :=
+def actionAsData : Entry.Value :=
   .expression .active [.symbol "call-native", .symbol "model-store", .symbol "put", .symbol "token"]
 
-private def rawMetta : HEContextEntry.Request :=
+def rawMetta : HEContextEntry.Request :=
   ⟨[], [], none, .active, .metta actionAsData (.symbol "Atom") (.int 1), Frame.empty⟩
 
-private def rawDemand : HEAtomEntry.Request := ⟨[], [], actionAsData, Atom.atomType, Frame.empty⟩
+def rawDemand : HEAtomEntry.Request := ⟨[], [], actionAsData, Atom.atomType, Frame.empty⟩
 
-private def rootRequest : Focus Bool World := ⟨world, false, .work rawMetta.task, [], [], published⟩
-private def rawChild : Focus Bool World := ⟨world, true, .work rawDemand.task, [], caller, published⟩
-private def rawReply : Result := (rawDemand.read .unmarked, Frame.empty)
-private def rawReturned : Focus Bool World := ⟨world, true, .returning [rawReply], [], caller, published⟩
+def rootRequest : Focus Bool World := ⟨world, false, .work rawMetta.task, [], [], published⟩
+def rawChild : Focus Bool World := ⟨world, true, .work rawDemand.task, [], caller, published⟩
+def rawReply : Result := (rawDemand.read .unmarked, Frame.empty)
+def rawReturned : Focus Bool World := ⟨world, true, .returning [rawReply], [], caller, published⟩
 
 private theorem demand_step :
     (source environment .unmarked).Step (HEFocused.restore rootRequest) (HEFocused.restore rawChild) := by
@@ -363,10 +368,10 @@ theorem atom_demand_rejects_spurious_write {start final}
   have same := congrArg (fun state : Focus Bool World => state.world true) follows
   simp [updated, world] at same
 
-private def tupleDemand : HEAtomEntry.Request :=
+def tupleDemand : HEAtomEntry.Request :=
   ⟨[], [], .expression .active [.symbol "operator", .symbol "operand"], Atom.undefinedType, Frame.empty⟩
 
-private def annotated : World :=
+def annotated : World :=
   Function.update world true [.expression [.symbol ":", .symbol "operator", .symbol "SomeType"]]
 
 private theorem operator_annotation :
@@ -434,10 +439,10 @@ theorem assignment_blocks_the_untyped_tuple_rule (after) :
     have same := Multiset.singleton_inj.mp (declared.unique exactType)
     simp [Atom.undefinedType] at same
 
-private def castDemand : HEAtomEntry.Request :=
+def castDemand : HEAtomEntry.Request :=
   ⟨[], [], .symbol "operator", Atom.undefinedType, Frame.empty⟩
 
-private def castAnswer : Result := (.symbol "operator", Frame.empty)
+def castAnswer : Result := (.symbol "operator", Frame.empty)
 
 private theorem cast_license :
     HEAtomEntry.Licensed environment.arguments (environment.view annotated true) environment.lookup .unmarked castDemand
@@ -495,11 +500,11 @@ open Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps.FrontierControls (work comple
 open Mettapedia.Machines.OrderedProtocol.Completion (SuccessPriorityRel)
 open HEControlOnTransform (covered_invocation)
 
-private def evalEffect : HEContextEntry.Request :=
+def evalEffect : HEContextEntry.Request :=
   ⟨[], [], none, .active, .evalc actionAsData (.int 1), Frame.empty⟩
 
 private def effectCall : HEInvocationEntry.Request := .invoke ⟨[], [], actionAsData, Frame.empty⟩ (.raw none)
-private def evalSource : Focus Bool World := ⟨world, false, .work evalEffect.task, [], [], published⟩
+def evalSource : Focus Bool World := ⟨world, false, .work evalEffect.task, [], [], published⟩
 
 /-- The write-shaped operand that `metta` returned as data under Atom
 demand is executed by `evalc`, through the raw invocation guard. -/
@@ -541,11 +546,11 @@ theorem evalc_write_round_trip :
   rw [count]
   rfl
 
-private def equationWorld : World := Function.update world true context.atoms
-private def eqInput : HEInvocationEntry.Input := ⟨[], [], .symbol "a", Frame.empty⟩
-private def newQuery : HEInvocationEntry.Request := .invoke eqInput (.raw none)
-private def oldWork : List EquationWork := [work 0, work 3]
-private def selectedOld : HEInvocationEntry.Request := .retained eqInput none oldWork
+def equationWorld : World := Function.update world true context.atoms
+def eqInput : HEInvocationEntry.Input := ⟨[], [], .symbol "a", Frame.empty⟩
+def newQuery : HEInvocationEntry.Request := .invoke eqInput (.raw none)
+def oldWork : List EquationWork := [work 0, work 3]
+def selectedOld : HEInvocationEntry.Request := .retained eqInput none oldWork
 
 private theorem fresh_query_guard :
     NonGroundedCallRel environment.dispatch eqInput.value.erase := by
@@ -642,13 +647,13 @@ theorem retained_work_can_run_after_removal :
   obtain ⟨final, fired, endpoint⟩ := HEControlOnTransform.realize_step environment .unmarked code initial step
   exact ⟨start, final, initial, fired, endpoint⟩
 
-private def atWork (w : World) (task : Task)
+def atWork (w : World) (task : Task)
     (stack : List Continuation) : Focus Bool World := ⟨w, true, .work task, stack, [], published⟩
 
-private def atReturn (w : World) (batch : List Result)
+def atReturn (w : World) (batch : List Result)
     (stack : List Continuation) : Focus Bool World := ⟨w, true, .returning batch, stack, [], published⟩
 
-private def answer : Result := (.symbol "result", Frame.empty)
+def answer : Result := (.symbol "result", Frame.empty)
 
 private def retry (pending : List EquationWork) : HEInvocationEntry.Request :=
   .retained eqInput none pending
@@ -703,7 +708,7 @@ private theorem restoreOccurrence (w : World) (batch : List Result) (stack : Lis
   · exact (HEReturnEntry.step_iff environment .unmarked (.prepend [answer]) rfl batch w true
       stack [] published _).mpr ⟨_, _, .prepend, rfl⟩
 
-private def finalOccurrences (w : World) : Focus Bool World :=
+def finalOccurrences (w : World) : Focus Bool World :=
   ⟨w, true, .returning [], [], [], published ++ [answer, answer]⟩
 
 /-- Only the entered equation frontier is captured. Running it needs
@@ -749,13 +754,13 @@ theorem both_captured_equations_finish_after_removal :
   obtain ⟨final, fired, seen, _⟩ := HEControlOnTransform.realize_path environment .unmarked code initial tail
   exact ⟨start, final, initial, ⟨fired⟩, seen⟩
 
-private def diagnostic : Result :=
+def diagnostic : Result :=
   (.expression .active [.symbol "Error", .symbol "a", .symbol "failed"], Frame.empty)
 
-private def priorityInput : Focus Bool World :=
+def priorityInput : Focus Bool World :=
   atReturn equationWorld [answer, diagnostic, answer] [.publish (.symbol "a")]
 
-private def priorityOutput : Focus Bool World := atReturn equationWorld [answer, answer] []
+def priorityOutput : Focus Bool World := atReturn equationWorld [answer, answer] []
 
 private theorem priorityMove :
     HEFocused.Move environment.arguments environment.view environment.services environment.dispatch
@@ -797,17 +802,17 @@ theorem success_priority_keeps_both_copies :
     HEFocused.focusing.injective (same.trans (HEFocused.focus_restore _).symm)
   exact exactState ▸ readBack
 
-private def tick : Atom := .grounded (.custom "operation" "tick")
-private def tickValue : Entry.Value := .expression .active [Entry.Value.ofAtom tick]
-private def tickCall : HEInvocationEntry.Request := .invoke ⟨[], [], tickValue, Frame.empty⟩ (.raw none)
+def tick : Atom := .grounded (.custom "operation" "tick")
+def tickValue : Entry.Value := .expression .active [Entry.Value.ofAtom tick]
+def tickCall : HEInvocationEntry.Request := .invoke ⟨[], [], tickValue, Frame.empty⟩ (.raw none)
 
-private def tickHost : Completed.WorldEnvironment Bool World :=
+def tickHost : Completed.WorldEnvironment Bool World :=
   { environment with
     dispatch := { environment.dispatch with executable := fun value => value = tick }
     services := { services with groundedCall := fun label old call outcome next =>
       label = true ∧ old = world ∧ call = tickValue ∧ outcome = .ok [] ∧ next = updated } }
 
-private def emptyReply : List Result := [(Entry.Value.ofAtom Atom.empty, Frame.empty)]
+def emptyReply : List Result := [(Entry.Value.ofAtom Atom.empty, Frame.empty)]
 
 /-- A grounded operation is not the embedded call-native instruction.
 Its authorization has the actual world update and can return Empty. -/
@@ -840,12 +845,12 @@ section OrderedArguments
 open Mettapedia.GSLT.IndexedOperational (ExecutionPath)
 open HEArgumentPaths (atomRequests focusAt)
 
-private def literalArguments : List Entry.Value := [diagnostic.1, actionAsData, diagnostic.1]
+def literalArguments : List Entry.Value := [diagnostic.1, actionAsData, diagnostic.1]
 
-private def argumentSource : Focus Bool World :=
+def argumentSource : Focus Bool World :=
   focusAt world true parents published (.work (.arguments [] [] (atomRequests literalArguments) Frame.empty)) []
 
-private def argumentResult : Focus Bool World :=
+def argumentResult : Focus Bool World :=
   focusAt world true parents published (.returning [(Entry.Value.argumentPacket literalArguments, Frame.empty)]) []
 
 /-- Literal errors remain data under Atom demand, including both copies.
@@ -863,13 +868,13 @@ theorem literal_arguments_remain_ordered_data :
     [] [] [] initial
   exact ⟨start, final, initial, path, done, size.trans rfl⟩
 
-private def pendingArguments : List Completed.ArgumentRequest := [(actionAsData, Atom.undefinedType)]
+def pendingArguments : List Completed.ArgumentRequest := [(actionAsData, Atom.undefinedType)]
 
-private def stoppedSource : Focus Bool World :=
+def stoppedSource : Focus Bool World :=
   focusAt world true parents published (.work (.argumentBranches [] [] answer.1 pendingArguments
     [diagnostic, answer, reply])) []
 
-private def wrongContinuation : Focus Bool World :=
+def wrongContinuation : Focus Bool World :=
   focusAt world true parents published (.work (.arguments [diagnostic.1.erase] [] pendingArguments diagnostic.2))
     [.argumentTail diagnostic.1, .append (.argumentBranches [] [] answer.1 pendingArguments [answer, reply])]
 

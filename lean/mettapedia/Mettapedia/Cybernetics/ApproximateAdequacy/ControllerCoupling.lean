@@ -1,4 +1,6 @@
-import Mettapedia.Cybernetics.ApproximateAdequacy.AdaptivePolicy
+module
+
+public import Mettapedia.Cybernetics.ApproximateAdequacy.AdaptivePolicy
 
 /-!
 # Coupled executions of different adaptive controllers
@@ -8,6 +10,8 @@ certificate couples the actual kernels selected by those controllers and
 recursively certifies their positive-mass successor branches. Identical
 observation values or action choices are not assumed.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Cybernetics.ApproximateAdequacy
 

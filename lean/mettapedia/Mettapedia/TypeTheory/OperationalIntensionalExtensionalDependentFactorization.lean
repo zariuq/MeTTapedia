@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.CwfDependentRightAdjointComposition
-import Mettapedia.TypeTheory.EvidenceCompletionDependentRightAdjoint
-import Mettapedia.TypeTheory.RouteQuotientDependentRightAdjoint
+module
+
+public import Mettapedia.TypeTheory.CwfDependentRightAdjointComposition
+public import Mettapedia.TypeTheory.EvidenceCompletionDependentRightAdjoint
+public import Mettapedia.TypeTheory.RouteQuotientDependentRightAdjoint
 
 /-!
 # Dependent operational--intensional--extensional factorization
@@ -22,6 +24,8 @@ quotient pullback.  The result is a factorization theorem, not a claim that
 every operational or intensional family descends through an identifying
 quotient.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

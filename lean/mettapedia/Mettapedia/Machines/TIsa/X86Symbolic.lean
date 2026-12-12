@@ -1,11 +1,19 @@
-import Mettapedia.Machines.TIsa.X86StateFrame
-import Mettapedia.Machines.TIsa.X86FuelPrefix
-import Mettapedia.Machines.TIsa.X86MovCapture
-import Mettapedia.Machines.TIsa.X86FrameStore
-import Mettapedia.Machines.TIsa.Memory
-import Mettapedia.Machines.TIsa.Funding
-import Mathlib.Data.Finset.Range
-import Lean.Elab.Tactic
+module
+
+public import Mettapedia.Machines.TIsa.X86StateFrame
+public meta import Mettapedia.Machines.TIsa.X86StateFrame
+public import Mettapedia.Machines.TIsa.X86FuelPrefix
+public meta import Mettapedia.Machines.TIsa.X86FuelPrefix
+public import Mettapedia.Machines.TIsa.X86MovCapture
+public meta import Mettapedia.Machines.TIsa.X86MovCapture
+public import Mettapedia.Machines.TIsa.X86FrameStore
+public meta import Mettapedia.Machines.TIsa.X86FrameStore
+public import Mettapedia.Machines.TIsa.Memory
+public meta import Mettapedia.Machines.TIsa.Memory
+public import Mettapedia.Machines.TIsa.Funding
+public meta import Mettapedia.Machines.TIsa.Funding
+public import Mathlib.Data.Finset.Range
+public meta import Lean.Elab.Tactic
 
 /-!
 # Proof-producing symbolic stepping of the pinned Sail x86 model
@@ -30,6 +38,7 @@ namespace Mettapedia.Machines.TIsa.X86Symbolic
 
 open _root_.X86Registers
 
+public meta section
 simproc_decl reduceClosedNat (_) := fun e => do
   if e.hasFVar || e.hasMVar || e.hasLooseBVars then return .continue
   unless (← inferType e).isConstOf ``Nat do return .continue
@@ -39,6 +48,9 @@ simproc_decl reduceClosedNat (_) := fun e => do
   | .lit (.natVal _) => return .done { expr := reduced }
   | _ => return .continue
 
+end
+
+@[expose] public section
 theorem register_insert_other (mapping : Std.ExtDHashMap Register RegisterType)
     (written observed : Register) (value : RegisterType written) (outside : observed ≠ written) :
     (mapping.insert written value).get? observed = mapping.get? observed := by
@@ -62,6 +74,9 @@ private theorem wordRepack {width : Nat} (value : BitVec width) :
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_ofNat, Nat.mod_eq_of_lt value.isLt]
 
+end
+
+public meta section
 private partial def structuralNat? (expression : Expr) (remaining : Nat) : MetaM (Option Nat) := do
   if remaining == 0 then return none
   let value ← withTransparency .all (whnf expression)
@@ -255,15 +270,19 @@ elab "tisa_sail_frame" : tactic => do
     all_goals try simp_all only [Finset.mem_insert, Finset.mem_singleton, not_or]
     all_goals first | rfl | simp_all [↓reduceClosedNat, register_insert_other, byte_insert_other])))
 
+end
+
 end Mettapedia.Machines.TIsa.X86Symbolic
+
+@[expose] public section
 
 namespace Mettapedia.Machines.TIsa.X86Symbolic.Controls
 open _root_.X86Registers X86RegisterRefinement
 local instance : MemoryPrimitives := X86Memory.ordinary
 
-private def control : Vector (BitVec 64) 7 :=
+def control : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
 
 theorem frame_reads (before after : X86RegisterRefinement.State) (value : Word)
@@ -452,13 +471,13 @@ theorem missing_byte [OtherOpcodeHandlers] [VectorOpcodeHandlers]
   tisa_sail_step
   tisa_sail_frame
 
-private def visible : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
-private def controls : Vector (BitVec 64) 17 := Vector.replicate 17 (0#64)
+def visible : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
+def controls : Vector (BitVec 64) 17 := Vector.replicate 17 (0#64)
 
-private def storeRex : Memory.Width → BitVec 8
+def storeRex : Memory.Width → BitVec 8
   | .word64 => 0x4c#8
   | _ => 0x44#8
-private def storeOpcode : Memory.Width → BitVec 8
+def storeOpcode : Memory.Width → BitVec 8
   | .byte => 0x88#8
   | _ => 0x89#8
 
@@ -566,9 +585,9 @@ theorem big_endian_refused [OtherOpcodeHandlers] [VectorOpcodeHandlers]
 example : (0x0102030405060708#64).extractLsb' 0 8 ≠
     (0x0102030405060708#64).extractLsb' 56 8 := by decide
 
-private def subMemoryCode : List Nat := [0x4c,0x2b,0xb7,0xa8,0,0,0]
+def subMemoryCode : List Nat := [0x4c,0x2b,0xb7,0xa8,0,0,0]
 
-private abbrev registerMemoryHandlers (other : OtherOpcodeHandlers) : OtherOpcodeHandlers :=
+abbrev registerMemoryHandlers (other : OtherOpcodeHandlers) : OtherOpcodeHandlers :=
   { other with x86_add_adc_sub_sbb_or_and_xor_cmp_g_e :=
     Functions.x86_add_adc_sub_sbb_or_and_xor_cmp_g_e }
 
@@ -608,7 +627,7 @@ theorem subtract_memory (other : OtherOpcodeHandlers) (vector : VectorOpcodeHand
   · simp only [Std.ExtDHashMap.get?_insert]
     rfl
 
-private def gradeCode (grade : Funding.Grade) : List Nat :=
+def gradeCode (grade : Funding.Grade) : List Nat :=
   [0x41, 0xbf] ++ (List.range 4).map (fun index => (grade.units.extractLsb' (8 * index) 8).toNat)
 
 theorem symbolic_grade (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandlers)
@@ -664,10 +683,10 @@ theorem wrong_grade_refused (other : OtherOpcodeHandlers) (vector : VectorOpcode
   rw [same, wrong] at value
   exact different (Option.some.inj value)
 
-private def fundInputCode (grade : Funding.Grade) : List Nat :=
+def fundInputCode (grade : Funding.Grade) : List Nat :=
   gradeCode grade ++ [0x4c,0x8b,0xb7,0xa0,0,0,0]
 
-private noncomputable abbrev fundHandlers (other : OtherOpcodeHandlers) : OtherOpcodeHandlers :=
+noncomputable abbrev fundHandlers (other : OtherOpcodeHandlers) : OtherOpcodeHandlers :=
   { X86FrameStore.linkedHandlers (X86FrameLoad.linkedHandlers other) with
     x86_add_adc_sub_sbb_or_and_xor_cmp_g_e := Functions.x86_add_adc_sub_sbb_or_and_xor_cmp_g_e }
 
@@ -710,7 +729,7 @@ private theorem fund_inputs (other : OtherOpcodeHandlers) (vector : VectorOpcode
   · simp only [Std.ExtDHashMap.get?_insert]
     rfl
 
-private def fundPrefixCode (grade : Funding.Grade) : List Nat :=
+def fundPrefixCode (grade : Funding.Grade) : List Nat :=
   fundInputCode grade ++ subMemoryCode
 
 /-- A fixed-placement FUND prefix control, composed through an opaque intermediate state. -/
@@ -800,3 +819,5 @@ end Mettapedia.Machines.TIsa.X86Symbolic.Controls
 #print axioms Mettapedia.Machines.TIsa.X86Symbolic.Controls.subtract_memory
 #print axioms Mettapedia.Machines.TIsa.X86Symbolic.Controls.symbolic_grade
 #print axioms Mettapedia.Machines.TIsa.X86Symbolic.Controls.wrong_grade_refused
+
+end

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.Experimental.DerivedTransformForms.Presentations
-import Mettapedia.Languages.MeTTa.Experimental.DerivedTransformForms.Code
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketView
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxIO
+module
+
+public import Mettapedia.Languages.MeTTa.Experimental.DerivedTransformForms.Presentations
+public import Mettapedia.Languages.MeTTa.Experimental.DerivedTransformForms.Code
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketView
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxIO
 
 /-!
 # Grammar-checked source packets to derived forms
@@ -14,6 +16,9 @@ remain names in the PeTTa expansion; no lexical-freshness claim is inferred.
 The checked packet boundary proves exact source readback and grammar origin.
 It does not by itself prove whole-family semantic adequacy of the expansion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

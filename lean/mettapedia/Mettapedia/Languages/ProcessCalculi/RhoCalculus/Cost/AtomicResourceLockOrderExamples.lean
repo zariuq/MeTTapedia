@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceLockOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceLockOrder
 
 /-!
 # Ordered occurrence-lock examples
@@ -8,6 +10,9 @@ general no-cycle theorem applies.  The second state reverses one acquisition
 order: it contains a concrete mutual-wait cycle and therefore fails the
 ordered-acquisition invariant.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

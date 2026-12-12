@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Functions
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Functions
 
 /-!
 # Dependent pairs in model SN
@@ -21,6 +23,8 @@ for both projections and η. The β-rules hold by weak-head expansion; their
 realizer parts need the discarded component to have strongly normalizing
 realizers, which its validity provides.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

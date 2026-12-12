@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.BootstrapCell.Replay
-import Mettapedia.Logic.FinitaryRuleSystem.ListBranchedDerivation
-import Mettapedia.Logic.HOL.ReplayCore
+module
+
+public import Mettapedia.GSLT.LanguageDef.BootstrapCell.Replay
+public import Mettapedia.Logic.FinitaryRuleSystem.ListBranchedDerivation
+public import Mettapedia.Logic.HOL.ReplayCore
 
 /-!
 # `BootHost`: certificates as the initial algebra, replay as the unique fold
@@ -46,6 +48,8 @@ results against the premises, rejecting on a length mismatch.
   certificate: over a signature with an axiom and a rejected rule instance,
   no fold exists at all (`pointHost_no_fold`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

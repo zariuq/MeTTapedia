@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.Mode2SkeletonLaws
-import Mettapedia.OSLF.Framework.MATTProvableNow
-import Mettapedia.OSLF.Framework.ModeMapPredCommutingSquares
-import Mettapedia.OSLF.Framework.LanguageEqCategory
+module
+
+public import Mettapedia.OSLF.Framework.Mode2SkeletonLaws
+public import Mettapedia.OSLF.Framework.MATTProvableNow
+public import Mettapedia.OSLF.Framework.ModeMapPredCommutingSquares
+public import Mettapedia.OSLF.Framework.LanguageEqCategory
 
 /-!
 # MATTFragment — "MeTTa-IL is MaTT"
@@ -45,6 +47,9 @@ This file does **NOT** claim:
 - Birkedal & Møgelberg, "Intensional Type Theory with Worlds" (2013) — modal adjoint DTT
 - Current formalization: `MATTClaimMap.lean`, `MATTProvableNow.lean`, `Mode2Skeleton.lean`
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.MATTFragment
 

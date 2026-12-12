@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalPublication
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualAnswerFamilies
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalPublication
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualAnswerFamilies
 
 /-!
 # Conditional rows with different private families share one publication bank
@@ -9,6 +11,8 @@ common caller meaning; values and latent equations use the same inclusion.
 Unused arities receive fresh formal generators in a declaration extension.
 Packing does not conjoin conditions from independent ordinary schemas.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

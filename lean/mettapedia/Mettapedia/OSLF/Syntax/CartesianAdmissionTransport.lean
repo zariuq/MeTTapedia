@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.AdmittedJudgmentRulePresentation
+module
+
+public import Mettapedia.OSLF.Syntax.AdmittedJudgmentRulePresentation
 
 /-!
 # Cartesian transport of all-node admission
@@ -7,6 +9,8 @@ A translation of indexed rule constructors preserves every recursive
 premise address. If each translated constructor conclusion is admitted,
 induction on complete trees transports admission at every node.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -77,20 +81,20 @@ open Mettapedia.TypeTheory
 open Mettapedia.OSLF.Binding.AdmittedJudgmentRulePresentation
 
 /-- A two-node tree whose root is admitted but whose sole child is not. -/
-private def rules : IndexedPolynomial Unit (fun _ => Bool) where
+def rules : IndexedPolynomial Unit (fun _ => Bool) where
   Shape := fun _ _ => Unit
   Position := fun {_} {index} _ => if index then Unit else Empty
   next := fun _ _ => false
 
-private def presentation :
+def presentation :
     IndexedRulePresentationCategory.Presentation Unit where
   Judgment := fun _ => Bool
   rules := rules
 
-private def leaf : rules.Fix () false :=
+def leaf : rules.Fix () false :=
   .roll () (fun position => nomatch position)
 
-private def root : rules.Fix () true :=
+def root : rules.Fix () true :=
   .roll () (fun _ => leaf)
 
 /-- Root admission by itself does not supply all-node admission. -/

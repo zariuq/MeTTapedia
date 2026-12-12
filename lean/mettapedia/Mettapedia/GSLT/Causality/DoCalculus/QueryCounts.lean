@@ -1,4 +1,6 @@
-import Mettapedia.Logic.EvidenceStateInsufficiency
+module
+
+public import Mettapedia.Logic.EvidenceStateInsufficiency
 
 /-!
 # Observational and interventional quantities as count states
@@ -6,6 +8,8 @@ import Mettapedia.Logic.EvidenceStateInsufficiency
 `P(y | x)` and `P(y | do(x))` are two `(n⁺, n⁻)` states. One call to
 `Counts.revise` pools exactly one of them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

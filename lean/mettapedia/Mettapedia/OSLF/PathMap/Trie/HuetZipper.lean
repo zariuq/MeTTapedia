@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
-import Mettapedia.OSLF.PathMap.Trie.TrieZipper
+module
+
+public import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
+public import Mettapedia.OSLF.PathMap.Trie.TrieZipper
 
 /-!
 # Huet Trie Zipper — Navigation with Round-Trip and Lookup Laws
@@ -20,6 +22,9 @@ proved round-trip laws, and focus-lookup agreement for descended zippers.
 - Huet (1997): "The Zipper"
 - McBride (2001): "The Derivative of a Regular Type is its Type of One-Hole Contexts"
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.Trie
 

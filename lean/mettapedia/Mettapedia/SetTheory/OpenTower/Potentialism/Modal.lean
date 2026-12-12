@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.OpenTower.Potentialism.Frames
+module
+
+public import Mettapedia.SetTheory.OpenTower.Potentialism.Frames
 
 /-!
 # Modal axioms on the four frames
@@ -28,6 +30,9 @@ buttons. The statement that every formula refuted on some finite chain
 `(Fin n, · ≤ ·)` is refuted on the closed sets, given cofinal inaccessibles
 and a set to start a tower from, is not proved here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Families
-import Mettapedia.OSLF.NativeTypes.Semantics.Modal.Root
-import Mettapedia.OSLF.NativeTypes.Generation.ModalFormation
-import Mettapedia.OSLF.NativeTypes.Semantics.Structural.Propositional
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Families
+public import Mettapedia.OSLF.NativeTypes.Semantics.Modal.Root
+public import Mettapedia.OSLF.NativeTypes.Generation.ModalFormation
+public import Mettapedia.OSLF.NativeTypes.Semantics.Structural.Propositional
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

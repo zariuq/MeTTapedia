@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeTrailReserve
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeTrailReserve
 
 /-!
 # Making one completed trail entry live
@@ -7,6 +9,9 @@ The count is advanced only after the new record exists.
 The frame and the agenda cursor are unaffected, so this block
 can be used at the end of the same logical solver transition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

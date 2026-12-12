@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLEnc
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLEnc
 
 /-!
 # The kernel's binder operations on encoded HOL terms
@@ -13,12 +15,15 @@ agree:
   `(hol:comb F (hol:var "y" T))`.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL
 
 open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.OpenTheory
 
 /-! ## Opening -/
@@ -177,12 +182,12 @@ theorem encDB_closeFreeAt (opOf : String → TypeOp) (v : SourceVar) (hv : VarOv
   | .free w, d, hw, _ => by
       by_cases h : sourceVarSame v w = true
       · have e : encVar v = encVar w := (encVar_eq_iff opOf hv hw).mpr h
-        simp only [DBTerm.closeFreeAt, h, if_true]
+        simp only [DBTerm.closeFreeAt, h, ite_true]
         rw [encDB_free, ← e]
         exact (abstractAt_node_eq (encVar v) .expr
           (flds [sym "hol:var", str v.name.component, encTy v.ty]) d (lift_encVar v d)).symm
       · have e : encVar v ≠ encVar w := fun e => h ((encVar_eq_iff opOf hv hw).mp e)
-        simp only [DBTerm.closeFreeAt, h, Bool.false_eq_true, if_false]
+        simp only [DBTerm.closeFreeAt, h, Bool.false_eq_true, ite_false]
         rw [encDB_free, show encVar w = Term.node .expr
           (flds [sym "hol:var", str w.name.component, encTy w.ty]) from rfl]
         rw [abstractAt_node_ne _ _ _ _ (by rw [lift_encVar]; exact e)]

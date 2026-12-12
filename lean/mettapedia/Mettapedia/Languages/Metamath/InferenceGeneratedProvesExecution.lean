@@ -1,7 +1,12 @@
-import Mettapedia.Languages.Metamath.InferenceGeneratedProvesTree
-import Mettapedia.Languages.Metamath.InferenceHypothesisStepAgreement
-import Mettapedia.Languages.Metamath.InferenceAssertionStackInvariant
-import Mettapedia.Languages.Metamath.InferenceAssertionStepAgreement
+module
+
+public import Mettapedia.Languages.Metamath.InferenceGeneratedProvesTree
+public import Mettapedia.Languages.Metamath.InferenceHypothesisStepAgreement
+public import Mettapedia.Languages.Metamath.InferenceAssertionStackInvariant
+public import Mettapedia.Languages.Metamath.InferenceAssertionStepAgreement
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

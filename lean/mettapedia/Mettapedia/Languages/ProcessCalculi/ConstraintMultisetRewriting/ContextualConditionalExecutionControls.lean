@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalClauses
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExecutionCommutationNames
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalClauses
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExecutionCommutationNames
 
 /-!
 # A pending value is published, read with its equation, and consumed atomically
@@ -10,6 +12,8 @@ The producer has not spent a solver step: x = 1 is still pending. Its
 published row keeps that equation with x. A later take of 1 opens both in
 one fresh row frame and can publish 7. Taking 2 cannot be admitted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

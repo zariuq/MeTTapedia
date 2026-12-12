@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataEntry
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnDispatch
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataEntry
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnDispatch
 
 /-!
 # Authored compound return bodies at actual fresh clause entry
@@ -9,6 +11,9 @@ clause's own renamer transports both that grammar and its constructor recipe.
 Actual head matching earns the relation to the actual input. No completed
 body evaluation, result list or independently chosen fresh recipe is given.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

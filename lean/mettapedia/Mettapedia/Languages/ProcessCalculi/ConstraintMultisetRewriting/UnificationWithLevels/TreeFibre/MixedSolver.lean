@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MixedStores
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MixedStores
 
 /-!
 # One solver of the tree's driver, with one rank, for stores mixing Miller patterns and arrow codes
@@ -25,6 +27,9 @@ answered by an unknown at a universe). The arrow rounds do not keep Miller equat
 turns a Miller side `λ ȳ. X` into `λ ȳ. t`, in no piece. So the arrow round runs only on stores with no Miller
 equation left.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

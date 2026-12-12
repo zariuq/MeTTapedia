@@ -1,4 +1,37 @@
-import Mettapedia.Logic.TierZero.Adequacy.MegalodonNativeHOTG
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MegalodonNativeHOTG
+
+public meta import Mettapedia.Logic.TierZero.Adequacy.MegalodonNativeHOTG
+import all Mettapedia.Logic.TierZero.Adequacy.MegalodonNativeHOTG
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+import Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+@[expose] public section
 
 /-!
 # Resident live Megalodon / HOTG proof store and `LiveGuestViews` adapter
@@ -129,7 +162,7 @@ def signature : Op → List PortSort
 
 /-! ## 2. Interned syntax & context operations -/
 
-private def findIdxAux {α : Type} [DecidableEq α] (arr : Array α) (x : α) : Nat → Option Nat
+def findIdxAux {α : Type} [DecidableEq α] (arr : Array α) (x : α) : Nat → Option Nat
   | 0 => none
   | k + 1 =>
       match findIdxAux arr x k with
@@ -435,7 +468,7 @@ theorem supportAux_push_single_parent (proofs : Array ProofRow) (row : ProofRow)
 
 /-! ## 4. The eight live inference rules and `LiveGuestViews.Machine` -/
 
-private def appendProof (s : Store) (row : ProofRow) : Store × Nat :=
+def appendProof (s : Store) (row : ProofRow) : Store × Nat :=
   ({ s with proofs := s.proofs.push row }, s.proofs.size)
 
 /-- Execute one live Megalodon natural-deduction inference on the shared store. -/
@@ -1771,3 +1804,5 @@ theorem source_to_live {s : Store} (hv : s.Valid) {f : Nat} (hfuel : f ≤ s.fue
   source_to_live_aux hprov v rfl hv hfuel hctx hrep
 
 end Mettapedia.Logic.TierZero.Adequacy.MegalodonNativeStore
+
+end

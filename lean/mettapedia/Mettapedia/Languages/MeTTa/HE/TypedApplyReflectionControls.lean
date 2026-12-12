@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.TypedApplyReflection
-import Mettapedia.Languages.MeTTa.HE.TypedApplyStreamingControls
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypedApplyReflection
+public import Mettapedia.Languages.MeTTa.HE.TypedApplyStreamingControls
 
 /-!
 # Represented typed argument states: admission and retention controls
@@ -9,6 +11,9 @@ a particular execution. These controls reject malformed frame structure and
 show that omitted bindings, equalities or pending occurrences change the
 representation or its resumed observation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

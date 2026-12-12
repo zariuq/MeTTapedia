@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.SliceAttentionEquivariance
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.SliceAttentionEquivariance
 
 /-!
 # Equivariance of neural-functional attention slices
@@ -26,6 +28,8 @@ the shared query/key relabeling premise is essential.
 These are local slice theorems.  Enumerating and gluing every slice of an
 arbitrary-depth architecture is a separate theorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

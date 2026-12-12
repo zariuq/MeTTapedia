@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceDriver
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceDriver
 
 /-!
 # Numeric publication and finished root execution of the EU driver
@@ -8,6 +10,9 @@ with no pending alternatives or caller goals, the existing scope scheduler
 then publishes the actual numeric answer and finishes. Prior recorded root
 answers remain in the scope; this invocation emits one new occurrence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardPolicy
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardPolicy
+
+@[expose] public section
 
 /-!
 # Advancing or closing the native guard scan
@@ -103,7 +107,7 @@ def finishWidth : Query → ℕ
   | .count _ => 24
   | _ => 5
 
-private def jump (start next : ℕ) : List ℕ := X86UnconditionalJump.Block.code (jumpDelta start next)
+def jump (start next : ℕ) : List ℕ := X86UnconditionalJump.Block.code (jumpDelta start next)
 def finish (q : Query) (start pass fail : ℕ) : List ℕ :=
   match q with
   | .any => jump start fail
@@ -199,3 +203,5 @@ theorem fetched_finish (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandle
       simpa [NativeGuardPolicy.scan, NativeGuardPolicy.adjust, SymbolicGuardScan.scan, SymbolicGuardScan.countRemaining, empty] using Nonempty.intro decision
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardCursor
+
+end

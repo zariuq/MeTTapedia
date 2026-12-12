@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Control-flow admission for permission transitions
@@ -9,6 +11,8 @@ every non-returning outcome restores its entry state, so admission covers any
 finite number of iterations. A failed permission operation is an explicit
 fault in the execution relation, not silently excluded from the semantics.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

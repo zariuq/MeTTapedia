@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionCost
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RoundPrefixCost
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionCost
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RoundPrefixCost
 
 /-! # Price an addressed update from the entry heap
 Along the selected path the copied records have exactly the ancestor
@@ -8,6 +10,9 @@ reverse-index insert attempts before allocating the new path. Sibling
 ports and duplicate references count, but shared descendants off the
 path are not traversed. This does not price list traversal or allocation
 in a particular host. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AddressedCopyTariff
 open Mettapedia.Algorithms.Compression.CompactDag
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeWord64
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeWord64
 
 /-!
 # Checked compact storage guards for the native operational fragment
@@ -12,6 +14,8 @@ storage contents belong to the memory relation, rather than to a null check.
 These are operational models of the admitted primitive profile.  They do not
 assert refinement by an ISO C compiler or by physical pointer arithmetic.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedPatternSupport
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedPresenceSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedPatternSupport
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedPresenceSource
 
 /-!
 # Captured queries rejoin the existing collection boundary
@@ -9,6 +11,9 @@ retained equations make its completed answer identical to the existing
 literal-frame packet. The common endpoint precedes copying, so successful
 copying and allocation refusal reuse the same source state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

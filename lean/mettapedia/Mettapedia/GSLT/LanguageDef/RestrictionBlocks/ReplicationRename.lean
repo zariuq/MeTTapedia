@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationRestrict
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationRestrict
 
 /-!
 # A block read through a renaming of its names
@@ -9,6 +11,9 @@ A renaming that is injective and keeps a block's restrictions among restrictions
 (`copyRelabel`) and its restrictions reordered (`copyOrder`): `split_comp` says so of every index, and
 `groupIndex_comp` of the names a replicated argument reads.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

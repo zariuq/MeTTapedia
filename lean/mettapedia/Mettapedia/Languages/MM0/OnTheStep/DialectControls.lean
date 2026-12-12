@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.OnTheStep.TermDeclarations
-import Mettapedia.Languages.MM0.Kernel.TheoryAdmission
+module
+
+public import Mettapedia.Languages.MM0.OnTheStep.TermDeclarations
+public import Mettapedia.Languages.MM0.Kernel.TheoryAdmission
 
 /-!
 # Where MM0's GSLT definition and the Lean MM0 kernel part
@@ -20,6 +22,9 @@ and whose binders are listed one per variable. Two places where the two part, ea
 
 Which side is right is a semantic choice of MM0's definition; nothing here chooses.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

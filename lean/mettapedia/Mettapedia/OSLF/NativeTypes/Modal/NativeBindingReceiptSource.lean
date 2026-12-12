@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeAuthoredEventAction
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeAuthoredEventAction
 
 /-!
 # Every valid operational receipt has its actual authored source inhabitant
@@ -9,6 +11,9 @@ same source pattern, rather than asking the caller to supply that term.
 Conversion preserves the full receipt payload. Arbitrary raw matching is not
 claimed invariant under binder display normalization.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

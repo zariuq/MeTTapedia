@@ -1,10 +1,15 @@
-import Mettapedia.Languages.MeTTa.HE.CheckedAnnotatedDecision
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CheckedAnnotatedDecision
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness
 
 /-! Decide whether an equality-grounded equation has a viable instance in a
 finite caller theory. The returned representative uses a solved presentation
 and retains its entire source name support, including reflexive occurrences.
 It is not a choice of the raw record that a later continuation must read. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -27,8 +32,8 @@ open Spec.Bindings.ScopeObservation.ModelTransport (encodeModelAtom_applyTypeVal
 open Spec.Match.SolutionTheory (HEAtomEquationSatisfied encodeModelAtom)
 open QueryBindingProjection.SourceSupport (match_support)
 
-private def lhs (left : Atom) (incoming : Bindings) : Value := Value.ofAtom (.expression [bindingLeftPacket incoming, left])
-private def rhs (right : Atom) (incoming : Bindings) : Value := Value.ofAtom (.expression [bindingRightPacket incoming, right])
+def lhs (left : Atom) (incoming : Bindings) : Value := Value.ofAtom (.expression [bindingLeftPacket incoming, left])
+def rhs (right : Atom) (incoming : Bindings) : Value := Value.ofAtom (.expression [bindingRightPacket incoming, right])
 
 private theorem equation_iff (valuation : String → Atom) (left right : Atom) (incoming : Bindings) :
     applyTypeValuation valuation (lhs left incoming).erase = applyTypeValuation valuation (rhs right incoming).erase ↔
@@ -67,7 +72,7 @@ private theorem packet_names (side : Bool) (incoming : Bindings) (name : String)
     obtain ⟨entry, present, rfl⟩ := List.mem_map.mp listed
     exact any_equation_name present (Or.inl within)
 
-private def names (left right : Atom) (incoming : Bindings) := typeVars left ++ typeVars right ++ specBindingVars incoming
+def names (left right : Atom) (incoming : Bindings) := typeVars left ++ typeVars right ++ specBindingVars incoming
 
 private theorem packet_avoids {left right : Atom} {incoming : Bindings} {name : String}
     (unused : name ∉ names left right incoming) :
@@ -91,7 +96,7 @@ private theorem packet_avoids {left right : Atom} {incoming : Bindings} {name : 
     · exact missing.2 (packet_names false incoming name old)
     · exact missing.1.2 query
 
-private def represent (table : TypeSubst) (support : List String) : Bindings :=
+def represent (table : TypeSubst) (support : List String) : Bindings :=
   ⟨table, support.dedup.map (fun name => (name, name))⟩
 
 private theorem represent_theory (table : TypeSubst) (support : List String) (valuation : String → Atom) :
@@ -135,9 +140,11 @@ private theorem source_match {left right : Atom} {valuation : String → Atom}
   obtain ⟨matched, chosen, model⟩ := Spec.Match.Completeness.exists_specMatch_of_solution holds
   exact ⟨matched, chosen, (specTypeBindingSatisfied_iff_heBindingSatisfied_translated valuation matched).mpr model⟩
 
-private theorem representative_valid (left right : Atom) (incoming : Bindings) (output : Value.Environment)
+/-- The solved presentation is a logical candidate. -/
+theorem representative_logical (left right : Atom) (incoming : Bindings) (output : Value.Environment)
     (derived : Value.UnifyRel .preserve Frame.empty.environment (lhs left incoming) (rhs right incoming) output) :
-    UnifyCandidateRel left right incoming (represent (Value.eraseEnvironment output) (names left right incoming)) := by
+    ∃ matched, Spec.Match.Merge.MatchRel Spec.Match.Merge.equalityGroundedSemantic left right matched ∧
+      LogicalMergeRel matched incoming (represent (Value.eraseEnvironment output) (names left right incoming)) := by
   let table := Value.eraseEnvironment output
   let record := represent table (names left right incoming)
   let model := presentedValuation table
@@ -151,7 +158,7 @@ private theorem representative_valid (left right : Atom) (incoming : Bindings) (
   obtain ⟨seedModel, equation⟩ := (theory model).mp inhabited
   obtain ⟨matched, matching, matchedModel⟩ := source_match equation
   have merged := LogicalMergeRel.append_of_common_model ⟨model, matchedModel, seedModel⟩
-  have original : UnifyCandidateRel left right incoming
+  have original : Spec.Eval.Steps.UnifyConstraintRel left right incoming
       ⟨matched.assignments ++ incoming.assignments, matched.equalities ++ incoming.equalities⟩ := ⟨matched, matching, merged⟩
   refine ⟨matched, matching, ⟨fun valuation => (theory valuation).trans (and_comm.trans (original.solutions valuation).symm), ?_⟩,
     model, inhabited⟩
@@ -161,12 +168,25 @@ private theorem representative_valid (left right : Atom) (incoming : Bindings) (
     exact derived.avoids (TypeSubst.avoids_empty [other]) leftAvoids rightAvoids), merged.support, match_support matching]
   simp only [names, List.mem_append]
 
-private theorem no_candidate (left right : Atom) (incoming : Bindings)
+/-- **The solved presentation, in HE's form, is a candidate**: a variable that the table maps to a
+variable becomes an equality, as in every record HE keeps. -/
+theorem representative_valid (left right : Atom) (incoming : Bindings) (output : Value.Environment)
+    (derived : Value.UnifyRel .preserve Frame.empty.environment (lhs left incoming) (rhs right incoming) output) :
+    UnifyCandidateRel left right incoming
+      (Spec.Type.Presentation.BindingTheory.aliasConstraints
+        (represent (Value.eraseEnvironment output) (names left right incoming))) := by
+  obtain ⟨matched, matching, logical⟩ := representative_logical left right incoming output derived
+  obtain ⟨valuation, model⟩ := logical.2
+  exact ⟨matched, matching, ⟨⟨(Spec.Eval.Steps.HEMergeRel.alias_agreement _).trans logical.1, valuation,
+      (Spec.Type.Presentation.BindingTheory.aliasConstraints_models _ valuation).mpr model⟩,
+    Spec.Eval.Steps.HEMergeRel.alias_nonVariable _⟩⟩
+
+theorem no_candidate (left right : Atom) (incoming : Bindings)
     (impossible : ∀ output, ¬Value.UnifyRel .preserve Frame.empty.environment (lhs left incoming) (rhs right incoming) output) :
     ¬∃ output, UnifyCandidateRel left right incoming output := by
   rintro ⟨record, candidate⟩
   obtain ⟨matched, matching, merged⟩ := candidate
-  obtain ⟨valuation, model⟩ := merged.2
+  obtain ⟨valuation, model⟩ := merged.model
   have premises := (UnifyCandidateRel.solutions ⟨matched, matching, merged⟩ valuation).mp model
   obtain ⟨_, projected, _, _⟩ := AppliedTypePresentationMatchRel.exists_of_satisfied
     Frame.empty.certified.normal (empty_satisfied valuation) (lhs left incoming).erase (rhs right incoming).erase

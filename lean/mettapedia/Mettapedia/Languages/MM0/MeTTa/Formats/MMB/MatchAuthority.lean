@@ -1,4 +1,9 @@
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.AllocationExecution
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.AllocationExecution
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.AllocationExecution
+
+@[expose] public section
 
 /-!
 # Chronological authority through the original assertion matcher
@@ -394,3 +399,5 @@ theorem reference_accepted_preterm (history slots : List Atom) (state : State) (
   · simp [same, resultValue, MMBAssertionMatchExecution.matchedValue, optionValue] at result
 
 end Mettapedia.Languages.MM0.MeTTa.MMBMatchAuthority
+
+end

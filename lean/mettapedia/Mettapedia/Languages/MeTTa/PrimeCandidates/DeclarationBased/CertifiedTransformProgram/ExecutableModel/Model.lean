@@ -1,15 +1,18 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.Typings
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerEliminator
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerNumbers
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerArithmetic
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerDecidability
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.RootCumulativityEta
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativityClients
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerAccumulators
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerListAccumulators
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerConservativity
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerWrittenDomains
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.Typings
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerEliminator
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerNumbers
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerArithmetic
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerDecidability
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.RootCumulativityEta
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativityClients
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerAccumulators
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerListAccumulators
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerConservativity
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerWrittenDomains
+import all Init.Prelude
 
 /-!
 # The executable package satisfies the hypotheses of the normalization model
@@ -28,6 +31,9 @@ successor, the conversion algorithm is sound and complete, the typed equality is
 decided between terms of a type, and the kernel's synthesized types are
 principal, which makes its refutations theorems.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

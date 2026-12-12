@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.OptimizedFirstOrderFramePipeline
+module
+
+public import Mettapedia.GSLT.LanguageDef.OptimizedFirstOrderFramePipeline
 
 /-!
 # Physical refinement for the generic two-phase frame machine
@@ -16,6 +18,8 @@ partial result as the already-certified optimized frame pipeline.  Admission
 additionally recognizes the native invariant that every dense slot is bound
 exactly once.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TwoPhaseFrameMachinePhysicalRefinement
 

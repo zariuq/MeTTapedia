@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.ClassAwarePackedForest
-import Mettapedia.Algorithms.SharedKBest
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwarePackedForest
+public import Mettapedia.Algorithms.SharedKBest
+public import Mathlib.Data.List.Forall2
 
 /-!
 # Shared k-best evaluation of class-aware packed storage
@@ -12,6 +14,9 @@ family metadata. The source relation below unfolds the finite store directly.
 It does not replace parser replay: a storage derivation is a parse only when
 the existing `Replays` certificate supplies that additional qualification.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Machines.Resources.Jobs
-import Mettapedia.Machines.Resources.Certificates
-import Mettapedia.Machines.Kernel.DelegationPolicy
+module
+
+public import Mettapedia.Machines.Resources.Jobs
+public import Mettapedia.Machines.Resources.Certificates
+public import Mettapedia.Machines.Kernel.DelegationPolicy
 
 /-!
 # A product interpretation for memory and persistent jobs
@@ -11,6 +13,8 @@ handles are persistent values with a separate current-authorization predicate.
 Memory writes require whole permissions; neither ledger validity nor a cached
 authority observation supplies that permission.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

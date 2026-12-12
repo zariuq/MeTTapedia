@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Parsing.PlainBnfControllerInitialization
-import Mettapedia.GSLT.Parsing.PlainBnfControllerQueuePreservation
-import Mettapedia.GSLT.Parsing.PlainBnfControllerPayloadProvenance
-import Mettapedia.GSLT.Parsing.PlainBnfControllerSelection
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfControllerInitialization
+public import Mettapedia.GSLT.Parsing.PlainBnfControllerQueuePreservation
+public import Mettapedia.GSLT.Parsing.PlainBnfControllerPayloadProvenance
+public import Mettapedia.GSLT.Parsing.PlainBnfControllerSelection
 
 /-!
 # Preservation of the discovery controller boundary
@@ -11,6 +13,8 @@ their grammar observation. It adds no runtime state or transition engine.
 Initialization and publication derive the conjuncts from the authored source
 components; final execution correctness requires the enclosing Run argument.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfControllerInvariant
 

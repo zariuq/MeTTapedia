@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondence
-import Mettapedia.GSLT.Compilation.Uniform.EquationRules
-import Mettapedia.GSLT.LanguageDef.SortedStepModuleControls
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondence
+public import Mettapedia.GSLT.Compilation.Uniform.EquationRules
+public import Mettapedia.GSLT.LanguageDef.SortedStepModuleControls
 
 /-!
 # Controls: the compiled step on object terms
@@ -18,6 +20,9 @@ typing, its alignment and the empty relation environment.
   with `Membership` (`apply_compiled`). Each compiles, and its compiled step from the control's source is exactly
   the reference step, to an object term of the source's sort.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -101,7 +106,10 @@ theorem atom_not_compiled : ∃ program, clausesOf growLanguage [] = .ok program
     DemandRules.closedInstance_of_derivesAt (clausesOf_spec computed).1 depth derived
   simp only [growLanguage, List.mem_singleton] at member
   subst member
-  have found := Mettapedia.OSLF.MeTTaIL.MatchSpec.matchPattern_iff_matchRel.mpr matched
+  have found : initial ∈ matchPattern growRule.left atomSource := by
+    rw [← Mettapedia.GSLT.Compilation.Uniform.StepPremises.captureCompatible_match (rule := growRule)
+      (by decide +kernel)]
+    exact matched
   have one : matchPattern growRule.left atomSource = [[("r", .fvar "s")]] := by decide +kernel
   rw [one, List.mem_singleton] at found
   subst found

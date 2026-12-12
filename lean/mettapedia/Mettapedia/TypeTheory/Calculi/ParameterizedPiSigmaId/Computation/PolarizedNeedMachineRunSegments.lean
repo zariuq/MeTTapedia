@@ -1,5 +1,7 @@
-import Mettapedia.Machines.BranchLocalNeed.LocalStepPaths
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachine
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.LocalStepPaths
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachine
 
 /-!
 # Exact-world finite segments of the polarized Need candidate
@@ -10,6 +12,9 @@ native-only restriction. Silent interception and reference fallback have
 separate premises: an authored action is executable only when the local
 interceptor declines that state. No source natural semantics is assumed.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

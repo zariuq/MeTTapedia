@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RetainedTypePayloads
-import Mettapedia.Machines.MutableObservationIdentity
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RetainedTypePayloads
+public import Mettapedia.Machines.MutableObservationIdentity
 
 /-! # Retained type-payload and permitted-write dependencies -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RetainedTypePayloads
 

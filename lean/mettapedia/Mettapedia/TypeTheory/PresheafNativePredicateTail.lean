@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.PresheafNativeStableRefinement
-import Mettapedia.TypeTheory.PresheafNativePredicateSubstitution
+module
+
+public import Mettapedia.TypeTheory.PresheafNativeStableRefinement
+public import Mettapedia.TypeTheory.PresheafNativePredicateSubstitution
 
 /-!
 # Dependent suffix elimination for native predicate comprehension
@@ -11,6 +13,9 @@ in the refined suffix, transports any consequent proved under that predicate,
 and commutes with further substitution. No constancy of the suffix or its
 future action is required.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

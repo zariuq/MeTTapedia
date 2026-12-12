@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Control.EvaluationDeclarations
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+module
+
+public import Mettapedia.GSLT.Control.EvaluationDeclarations
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
 
 /-!
 # MeTTaIL patterns as terms of a term structure
@@ -8,6 +10,9 @@ An application is a constructor, named by its label, applied to its arguments. E
 binder, a substitution, a collection) is a leaf: evaluation declarations and dispatch do not inspect it, and dispatch
 reads it only through yes/no questions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

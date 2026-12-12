@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.Parsing.ParserPackSelectedValue
-import Mettapedia.GSLT.Parsing.ParserPackTextArtifact
-import Mettapedia.GSLT.Parsing.CanonicalSourceHornElaboration
-import Mettapedia.Languages.MM0.MeTTa.Formats.Textual.TextualData
+module
+
+public import Mettapedia.GSLT.Parsing.ParserPackSelectedValue
+public import Mettapedia.GSLT.Parsing.ParserPackTextArtifact
+public import Mettapedia.GSLT.Parsing.CanonicalSourceHornElaboration
+public import Mettapedia.Languages.MM0.MeTTa.Formats.Textual.TextualData
+
+@[expose] public section
 
 /-!
 # MM0 authored syntax, fixed-head actions and included AST receipts
@@ -276,3 +280,5 @@ theorem primitive_action_refused :
 #print axioms base_action_physical_position
 
 end Mettapedia.Languages.MM0.MeTTa.TextualParserLinkage
+
+end

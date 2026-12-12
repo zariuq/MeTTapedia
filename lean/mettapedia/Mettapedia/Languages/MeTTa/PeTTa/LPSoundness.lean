@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
-import Mettapedia.OSLF.MeTTaIL.LPBridge
-import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Commands
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+public import Mettapedia.OSLF.MeTTaIL.LPBridge
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Commands
 
 /-!
 # PeTTa ↔ LP Soundness Bridge
@@ -52,6 +54,9 @@ deferred to future work.
 - `Mettapedia.OSLF.MeTTaIL.MatchSpec` — `matchPattern_correct`
 - `Mettapedia.Languages.MeTTa.PeTTa.Eval` — `PeTTaEval` inductive
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.LPSoundness
 

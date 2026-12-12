@@ -1,7 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.JoinedRuntime
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.OriginLaws
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.JoinedRuntime
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.OriginLaws
 
 /-! # Vocabulary and parameter choices affect the actual joined generator -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

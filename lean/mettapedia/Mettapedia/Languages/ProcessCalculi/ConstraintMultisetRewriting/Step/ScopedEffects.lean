@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FrameIndexing
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FrameIndexing
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
 
 /-!
 # Scope identities on actual effect and admission profiles
@@ -9,6 +11,8 @@ declaration shape. Within one scope, preparation, permission, effects and
 optional exactness preserve the native profile. Occurrence identities remain
 unchanged; copying a scope is not copying its resources or creating a world.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

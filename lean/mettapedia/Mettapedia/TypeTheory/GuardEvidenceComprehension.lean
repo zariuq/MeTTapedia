@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.SetFamilyComprehensionMap
-import Mettapedia.OSLF.MeTTaIL.RelationQueryAdmission
+module
+
+public import Mettapedia.TypeTheory.SetFamilyComprehensionMap
+public import Mettapedia.OSLF.MeTTaIL.RelationQueryAdmission
 
 /-!
 # Dependent evidence and predicate-guard support
@@ -16,6 +18,9 @@ support to the existing fully bound echo-query guard semantics. It requires
 an independently correct support recognizer and the existing exact row
 contract; arbitrary relation queries can instead introduce new bindings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

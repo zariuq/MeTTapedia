@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.PremiseDatalog
-import Mettapedia.OSLF.MeTTaIL.Engine
+module
+
+public import Mettapedia.OSLF.MeTTaIL.PremiseDatalog
+public import Mettapedia.OSLF.MeTTaIL.Engine
 
 /-!
 # Premise Datalog Evaluator
@@ -25,6 +27,9 @@ This proves the IR faithfully captures the intended semantics.
 - `PGuard.notIn` requires stratification: the negated relation must be
   in a strictly lower stratum (fully computed before being negated).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.PremiseDatalogEval
 

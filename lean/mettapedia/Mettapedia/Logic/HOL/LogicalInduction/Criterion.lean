@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.LogicalInduction.Market
+module
+
+public import Mettapedia.Logic.HOL.LogicalInduction.Market
 /-!
 # Logical Induction Criterion Over HOL Formulas
 
@@ -12,6 +14,8 @@ process.  This file implements that criterion at the level of definitions and
 toy theoremic infrastructure over closed HOL formulas, parameterized by an
 explicit model type and satisfaction relation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.LogicalInduction
 

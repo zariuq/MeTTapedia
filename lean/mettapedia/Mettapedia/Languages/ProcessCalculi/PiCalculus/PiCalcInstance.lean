@@ -1,13 +1,16 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.MeTTaIL.Substitution
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.OSLF.Framework.DerivedTyping
-import Mettapedia.OSLF.Formula
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.OSLF.Framework.DerivedTyping
+public import Mettapedia.OSLF.Formula
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Syntax
+public meta import Mettapedia.Languages.ProcessCalculi.PiCalculus.Syntax
 
 /-!
 # π-Calculus OSLF Instance
@@ -59,6 +62,9 @@ boundaries. The generated OSLF belongs to the authored rules read modulo the dec
 - Milner (1999), "Communicating and Mobile Systems: the π-Calculus"
 - Meredith & Stay, "Operational Semantics in Logical Form"
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance
 
@@ -413,15 +419,15 @@ theorem piCalc_equations_length : piCalc.equations.length = 8 := by decide
 
 /-! ## Authored contextual boundary -/
 
-private def commRedexPattern : Pattern :=
+def commRedexPattern : Pattern :=
   .collection .hashBag
     [.apply "PiInp" [.fvar "x", .lambda none (.apply "PiNil" [])],
       .apply "PiOut" [.fvar "x", .fvar "z"]] none
 
-private def nestedCommPattern : Pattern :=
+def nestedCommPattern : Pattern :=
   .collection .hashBag [commRedexPattern, .apply "PiNil" []] none
 
-private def nestedCommResult : Pattern :=
+def nestedCommResult : Pattern :=
   .collection .hashBag
     [.collection .hashBag [.apply "PiNil" []] none, .apply "PiNil" []] none
 

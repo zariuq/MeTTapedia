@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.ClassAwareNativeForestWire
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestWire
 
 /-!
 # Executable structural validation of a native packed forest
@@ -9,6 +11,9 @@ the structural `ForestArraysCoherent` premise required by the semantic
 `Represents` contract.  Semantic identity tables, finite family derivations,
 and reachability remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -193,7 +198,7 @@ theorem validateArrays_sound {view : ForestView}
 
 /-! ## Positive and negative controls -/
 
-private def canarySymbolNode : Node := {
+protected def canarySymbolNode : Node := {
   kind := .symbol 3
   scalarStart := 0
   scalarStop := 1
@@ -203,7 +208,7 @@ private def canarySymbolNode : Node := {
   choiceCount := 1
 }
 
-private def canaryTerminalNode : Node := {
+protected def canaryTerminalNode : Node := {
   kind := .terminal 10 (.scalar 65)
   scalarStart := 0
   scalarStop := 1
@@ -213,7 +218,7 @@ private def canaryTerminalNode : Node := {
   choiceCount := 0
 }
 
-private def canaryChoice : Choice := {
+protected def canaryChoice : Choice := {
   parent := 0
   prefixNode := none
   childNode := 1
@@ -222,32 +227,32 @@ private def canaryChoice : Choice := {
   bytePivot := 0
 }
 
-private def canaryView : ForestView := {
-  nodes := [canarySymbolNode, canaryTerminalNode]
-  choices := [canaryChoice]
+protected def canaryView : ForestView := {
+  nodes := [ClassAwareNativeForestStructuralValidation.canarySymbolNode, ClassAwareNativeForestStructuralValidation.canaryTerminalNode]
+  choices := [ClassAwareNativeForestStructuralValidation.canaryChoice]
   roots := [0]
   codepoints := [65]
   byteOffsets := [0, 1]
 }
 
-theorem canary_validateArrays : validateArrays canaryView = true := by decide
+theorem canary_validateArrays : validateArrays ClassAwareNativeForestStructuralValidation.canaryView = true := by decide
 
-theorem canary_arraysCoherent : ForestArraysCoherent canaryView :=
+theorem canary_arraysCoherent : ForestArraysCoherent ClassAwareNativeForestStructuralValidation.canaryView :=
   validateArrays_sound canary_validateArrays
 
 /-- A byte offset inconsistent with a scalar span is rejected. -/
 theorem corrupted_span_rejected :
-    validateArrays {canaryView with byteOffsets := [0, 2]} = false := by
+    validateArrays {ClassAwareNativeForestStructuralValidation.canaryView with byteOffsets := [0, 2]} = false := by
   decide
 
 /-- A choice which claims a non-owning parent occurrence is rejected. -/
 theorem orphan_choice_rejected :
-    validateArrays {canaryView with choices :=
-      [{canaryChoice with parent := 1}]} = false := by
+    validateArrays {ClassAwareNativeForestStructuralValidation.canaryView with choices :=
+      [{ClassAwareNativeForestStructuralValidation.canaryChoice with parent := 1}]} = false := by
   decide
 
 /-- An out-of-bounds exported root is rejected. -/
 theorem invalid_root_rejected :
-    validateArrays {canaryView with roots := [2]} = false := by decide
+    validateArrays {ClassAwareNativeForestStructuralValidation.canaryView with roots := [2]} = false := by decide
 
 end Mettapedia.GSLT.Parsing.ClassAwareNativeForestStructuralValidation

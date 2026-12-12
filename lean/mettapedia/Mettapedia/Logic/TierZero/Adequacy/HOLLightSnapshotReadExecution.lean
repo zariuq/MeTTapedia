@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotPublication
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotPublication
 
 /-!
 # Persistent proof-only use of the actual private snapshot catalog
@@ -8,6 +10,9 @@ snapshot and original protected premises, and publishes exact source results.
 Private snapshot and metadata occurrences survive. No source admission history
 is replayed, and no administrative metadata is produced by proof-only use.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

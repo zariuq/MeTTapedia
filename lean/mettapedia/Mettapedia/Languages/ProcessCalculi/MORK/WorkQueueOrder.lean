@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.Conformance
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.Conformance
 
 /-!
 # MORK: Work-Queue Compact-Expression Ordering
@@ -39,6 +41,8 @@ This is not byte-identical to PathMap serialization and is not used to select
 physical MM2 work.  It remains useful for the explicitly authored location
 fragment and its phase-order lemmas.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 
@@ -166,7 +170,7 @@ end CompactEncodingCanaries
 /-! ## Atom key for ordering -/
 
 /-- Convert a `GroundedValue` to a string representation for key generation. -/
-private def groundedToChars : GroundedValue → List Char
+def groundedToChars : GroundedValue → List Char
   | .int n    => toString n |>.toList
   | .string s => s.toList
   | .bool b   => (if b then "True" else "False").toList
@@ -388,7 +392,7 @@ private theorem map_char_toNat_injective :
   | c1 :: cs1, c2 :: cs2 => fun h => by
     simp only [List.map_cons, List.cons.injEq] at h
     have hc : c1 = c2 := by
-      exact Char.ext (UInt32.ext h.1)
+      exact Char.ext (UInt32.toNat_inj.mp h.1)
     have hcs := map_char_toNat_injective cs1 cs2 h.2
     exact congrArg₂ (· :: ·) hc hcs
 

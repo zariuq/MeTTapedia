@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.DeclarativeSpec
-import Mettapedia.GSLT.Dynamics.RelationalAnswerEvaluation
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.DeclarativeSpec
+public import Mettapedia.GSLT.Dynamics.RelationalAnswerEvaluation
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+
+@[expose] public section
 
 open Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite (RewriteResults)
 
@@ -139,14 +143,14 @@ theorem satisfies_completionNativeType_iff_pettaCmd
 
 /-! ## Positive and negative operational witnesses -/
 
-private def foo : Pattern := .apply "foo" []
+def foo : Pattern := .apply "foo" []
 
-private def addThenGet : Pattern :=
+def addThenGet : Pattern :=
   .apply "progn"
     [ .apply "add-atom" [.apply "&self" [], foo]
     , .apply "get-atoms" [.apply "&self" []] ]
 
-private def fooState : EvalState :=
+def fooState : EvalState :=
   { space := { facts := [foo], rules := [] } }
 
 /-- The stateful extension is genuine: adding an atom is a core run that the
@@ -171,7 +175,7 @@ theorem addThenGet_inhabits_completionNativeType :
   apply (satisfies_completionNativeType_iff_coreDecl _ _ _ _).2
   exact coreDecl_positive_example_progn
 
-private def emptySuperpose : Pattern :=
+def emptySuperpose : Pattern :=
   .apply "superpose" [.collection .vec [] none]
 
 /-- An empty answer list is still a completed run. -/
@@ -204,16 +208,16 @@ theorem freeVariable_not_inhabits_empty_completion (name : String) :
 
 /-! ## Ordered duplicate occurrences -/
 
-private def duplicateSuperpose : Pattern :=
+def duplicateSuperpose : Pattern :=
   .apply "superpose" [.collection .vec [foo, foo] none]
 
-private def duplicateAnswers : RewriteResults := [foo, foo]
+def duplicateAnswers : RewriteResults := [foo, foo]
 
-private def duplicateCompletion : CoreOperationalTerm :=
+def duplicateCompletion : CoreOperationalTerm :=
   .completed EvalState.empty duplicateSuperpose EvalState.empty duplicateAnswers
 
-private def duplicateOccurrence0 : Fin duplicateAnswers.length := ⟨0, by decide⟩
-private def duplicateOccurrence1 : Fin duplicateAnswers.length := ⟨1, by decide⟩
+def duplicateOccurrence0 : Fin duplicateAnswers.length := ⟨0, by decide⟩
+def duplicateOccurrence1 : Fin duplicateAnswers.length := ⟨1, by decide⟩
 
 /-- The duplicate-producing run is admitted by the declarative semantics. -/
 theorem duplicateSuperpose_coreDecl :
@@ -252,3 +256,5 @@ theorem duplicateSuperpose_selected_values_equal :
   rfl
 
 end Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.OperationalGSLT
+
+end

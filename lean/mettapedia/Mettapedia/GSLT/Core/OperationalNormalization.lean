@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.OperationalReadback
-import Mathlib.Order.WellFounded
+module
+
+public import Mettapedia.GSLT.Core.OperationalReadback
+public import Mathlib.Order.WellFounded
 
 /-!
 # Normalization reflected by positive implementation blocks
@@ -10,6 +12,9 @@ a strict descent in the target's transitive reduction relation. Target
 accessibility then implies source accessibility, independently of any bound
 on administrative execution. Such a bound is needed for the converse.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

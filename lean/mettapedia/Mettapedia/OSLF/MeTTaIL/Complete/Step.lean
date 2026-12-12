@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.DeepRoot
-import Mettapedia.OSLF.MeTTaIL.Complete.Rounds
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceSemantics
-import Mettapedia.Machines.ResumableSearchRunner
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.DeepRoot
+public import Mettapedia.OSLF.MeTTaIL.Complete.Rounds
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceSemantics
+public import Mettapedia.Machines.ResumableSearchRunner
 
 /-!
 # Every rule job of a term, fairly
@@ -20,6 +22,9 @@ The log is the publication of a resumable search (`ResumableSearchRunner.Search`
   with no stratification or admission assumption;
 - `exact_of_complete`: once every job is certified, the log holds every valid receipt.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

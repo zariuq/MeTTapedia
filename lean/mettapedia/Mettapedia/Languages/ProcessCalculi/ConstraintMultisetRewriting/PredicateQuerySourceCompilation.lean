@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PredicateQueryAdmission
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceQueries
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PredicateQueryAdmission
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceQueries
 
 /-!
 # Complete source observations compose with occurrence admission
@@ -21,6 +23,8 @@ has a different removal rule and is compared separately. This bridge does
 not assert that either source's raw labels are already a decoded higher-order
 caller observation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

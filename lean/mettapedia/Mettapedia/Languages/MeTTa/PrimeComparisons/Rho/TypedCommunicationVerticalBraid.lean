@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.InteractionEventAuthority
-import Mettapedia.GSLT.LanguageDef.Cost.OperationalValuation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DependentReflectiveCommunicationCell
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ScopedRefinement
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.SelectedCostLayerIterationBoundary
+module
+
+public import Mettapedia.GSLT.LanguageDef.InteractionEventAuthority
+public import Mettapedia.GSLT.LanguageDef.Cost.OperationalValuation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DependentReflectiveCommunicationCell
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ScopedRefinement
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.SelectedCostLayerIterationBoundary
 
 /-!
 # A vertical braid for one dependent typed rho communication
@@ -19,6 +21,9 @@ provenance key remains available even though compact erasure is not globally
 exact.  Positive and negative controls therefore cross the entire vertical
 without identifying its distinct semantic faces.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

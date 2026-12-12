@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-import Mettapedia.GSLT.Parsing.ParserProfileSemantics
-import Lean
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.GSLT.Parsing.ParserProfileSemantics
+public meta import Mettapedia.GSLT.Parsing.ParserProfileSemantics
+public meta import Lean
 
 /-! Propose closed data views of computed module values. The elaborators
 only quote data; they supply no equality theorem or admission authority.
@@ -8,6 +12,8 @@ Consumers must separately certify a view against its authored source or
 encoded payload before using it as a source interpretation. -/
 
 set_option autoImplicit false
+
+public section
 
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
@@ -18,6 +24,8 @@ open Mettapedia.GSLT.Parsing.ParserProfileSemantics
 scoped syntax (name := languageView) "module_language_view% " term:max : term
 scoped syntax (name := profileView) "module_profile_view% " term:max : term
 scoped syntax (name := closedDataView) "module_data_view% " term:max : term
+
+public meta section
 
 private def quotedContents : List Char → List Char × List Char
   | [] => ([], [])
@@ -59,6 +67,11 @@ private def readDataTerm (text : String) : TermElabM Syntax := do
   | .ok parsed => pure parsed
   | .error message => throwError "computed module data could not be quoted: {message}"
 
+/-- Elaborate a printed data proposal at its checked type.
+The caller must separately justify that the proposal denotes its source. -/
+def elabPrintedData (text : String) (expected : Option Lean.Expr) : TermElabM Lean.Expr := do
+  elabTerm (← readDataTerm text) expected
+
 /-- Quote a computed, closed value at the expected data type. The elaborator
  * proposes a literal; it cannot certify that this literal denotes its source. -/
 @[term_elab closedDataView] unsafe def elabClosedDataView : TermElab := fun stx expected => do
@@ -68,7 +81,7 @@ private def readDataTerm (text : String) : TermElabM Syntax := do
   synthesizeSyntheticMVarsNoPostponing
   let printer ← Meta.mkAppM ``reprStr #[← instantiateMVars expression]
   let spelling ← Meta.evalExpr String (mkConst ``String) printer
-  elabTerm (← readDataTerm spelling) type
+  elabPrintedData spelling (some type)
 
 @[term_elab languageView] unsafe def elabLanguageView : TermElab := fun stx expected => do
   let `(module_language_view% $source:term) := stx | throwUnsupportedSyntax
@@ -78,7 +91,7 @@ private def readDataTerm (text : String) : TermElabM Syntax := do
   let expression ← instantiateMVars expression
   let value ← Meta.evalExpr (Option LanguageDef) type expression
   let some language := value | throwError "the requested module language did not elaborate"
-  elabTerm (← readDataTerm (reprStr language)) expected
+  elabPrintedData (reprStr language) expected
 
 @[term_elab profileView] unsafe def elabProfileView : TermElab := fun stx expected => do
   let `(module_profile_view% $source:term) := stx | throwUnsupportedSyntax
@@ -88,6 +101,9 @@ private def readDataTerm (text : String) : TermElabM Syntax := do
   let expression ← instantiateMVars expression
   let value ← Meta.evalExpr (Option ParserProfileLayer) type expression
   let some profile := value | throwError "the requested lexical-profile value did not decode"
-  elabTerm (← readDataTerm (reprStr profile)) expected
+  elabPrintedData (reprStr profile) expected
+
+end
 
 end Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+end

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.OpenTotalityObservation
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardControl
+module
+
+public import Mettapedia.GSLT.Core.OpenTotalityObservation
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardControl
 
 /-!
 # Resumable interaction control for mainline PeTTa call guards
@@ -15,6 +17,9 @@ An open, exhausted, cancelled, or faulted exact query is never reclassified as
 closed absence.  Evaluation occurrences remain an ordered list, so branching
 multiplicity is not silently quotiented.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardResumableControl
 
@@ -228,7 +233,7 @@ def metatypeRequest (requestId : Nat) (exactRequest : ServiceRequest) :
           position value expected) :=
   rfl
 
-private def incompleteQueryAction {Coverage : Type*}
+def incompleteQueryAction {Coverage : Type*}
     (response : ServiceResponse Unit Coverage) : QueryAction :=
   match response.observation.completion with
   | .open _ _ => .open response.resume?
@@ -685,7 +690,7 @@ def ArgumentCursor.requestKey (cursor : ArgumentCursor) : RequestKey :=
     revision := cursor.scope.owned.snapshot.revision
     declarationOccurrence := cursor.plan.declarationOccurrence }
 
-private def ArgumentCursor.advanceWith (cursor : ArgumentCursor)
+def ArgumentCursor.advanceWith (cursor : ArgumentCursor)
     (scope : CallScope) (value : Term) (requestIncrement : Nat) :
     ArgumentCursor :=
   { cursor with
@@ -740,7 +745,7 @@ def prepareArgument (cursor : ArgumentCursor) : ArgumentAdvance :=
       .request ⟨request, .evaluatedChecked cursor expected⟩
   | _, _ => .rejected cursor.planIndex
 
-private def exactRequestForOccurrence (cursor : ArgumentCursor)
+def exactRequestForOccurrence (cursor : ArgumentCursor)
     (expected : Term) (occurrence : EvaluationOccurrence) :
     ServiceRequest :=
   exactTypeRequest
@@ -775,7 +780,7 @@ def resumeArgumentEvaluation {Coverage : Type*}
   | .exactChecked _ | .metatypeChecked _ =>
       [.invalid .wrongRequestKind]
 
-private def suspendOrRejectExact (pending : PendingArgumentInteraction) :
+def suspendOrRejectExact (pending : PendingArgumentInteraction) :
     QueryAction → ArgumentAdvance
   | .accepted =>
       match pending.continuation with
@@ -804,7 +809,7 @@ def resumeArgumentExact {Coverage : Type*}
         (resumeExactQuery next.scope nextRequestId pending.request response)
   | _ => .invalid .wrongRequestKind
 
-private def suspendOrRejectMetatype
+def suspendOrRejectMetatype
     (pending : PendingArgumentInteraction) : QueryAction → ArgumentAdvance
   | .accepted =>
       match pending.continuation with
@@ -905,7 +910,7 @@ def prepareBody (cursor : BodyCursor) : BodyAdvance :=
       .evaluateCall cursor.plan.declaration.function cursor.evaluatedArguments⟩
   .request ⟨request, .evaluatedBody cursor⟩
 
-private def resultCandidate (cursor : BodyCursor)
+def resultCandidate (cursor : BodyCursor)
     (occurrence : EvaluationOccurrence) : ResultCandidate :=
   let scope := occurrence.childScope cursor.scope
   let call : Call :=
@@ -917,7 +922,7 @@ private def resultCandidate (cursor : BodyCursor)
     occurrence := ⟨occurrence.occurrenceId,
       occurrence.branchGeneration, call⟩ }
 
-private def resultExactRequest (cursor : BodyCursor)
+def resultExactRequest (cursor : BodyCursor)
     (occurrence : EvaluationOccurrence) (expected : Term) : ServiceRequest :=
   exactTypeRequest
     { cursor.requestKey with
@@ -946,7 +951,7 @@ def resumeBodyEvaluation {Coverage : Type*}
   | .exactResult _ | .metatypeResult _ =>
       [.invalid .wrongRequestKind]
 
-private def advanceResultExact (pending : PendingBodyInteraction) :
+def advanceResultExact (pending : PendingBodyInteraction) :
     QueryAction → BodyAdvance
   | .accepted =>
       match pending.continuation with
@@ -976,7 +981,7 @@ def resumeResultExact {Coverage : Type*}
         (resumeExactQuery candidate.scope nextRequestId pending.request response)
   | _ => .invalid .wrongRequestKind
 
-private def advanceResultMetatype (pending : PendingBodyInteraction) :
+def advanceResultMetatype (pending : PendingBodyInteraction) :
     QueryAction → BodyAdvance
   | .accepted =>
       match pending.continuation with
@@ -1065,13 +1070,13 @@ theorem CompletionStore.start_valid
   · exact valid
   · simp [CompletionStore.start, Function.comp_def]
 
-private def occurrenceIds : List PlanOccurrenceSlot → List Nat
+def occurrenceIds : List PlanOccurrenceSlot → List Nat
   | [] => []
   | slot :: slots =>
       slot.occurrences.map (fun occurrence => occurrence.occurrenceId) ++
         occurrenceIds slots
 
-private def recordInSlot : Nat → CompletedCallOccurrence →
+def recordInSlot : Nat → CompletedCallOccurrence →
     List PlanOccurrenceSlot → Option (List PlanOccurrenceSlot)
   | _, _, [] => none
   | 0, occurrence, slot :: slots =>
@@ -1095,7 +1100,7 @@ def CompletionStore.recordOccurrence (store : CompletionStore)
     (recordInSlot planIndex occurrence store.slots).map
       (fun slots => { store with slots })
 
-private def closeSlot : Nat →
+def closeSlot : Nat →
     List PlanOccurrenceSlot → Option (List PlanOccurrenceSlot)
   | _, [] => none
   | 0, slot :: slots =>
@@ -1109,11 +1114,11 @@ def CompletionStore.closePlan (store : CompletionStore) (planIndex : Nat) :
     Option CompletionStore :=
   (closeSlot planIndex store.slots).map (fun slots => { store with slots })
 
-private def indexedSlotOccurrences (planIndex : Nat)
+def indexedSlotOccurrences (planIndex : Nat)
     (slot : PlanOccurrenceSlot) : List ObservedCallOccurrence :=
   slot.occurrences.map fun occurrence => ⟨planIndex, slot.plan, occurrence⟩
 
-private def allSlotOccurrencesFrom : Nat → List PlanOccurrenceSlot →
+def allSlotOccurrencesFrom : Nat → List PlanOccurrenceSlot →
     List ObservedCallOccurrence
   | _, [] => []
   | planIndex, slot :: slots =>
@@ -1125,7 +1130,7 @@ def CompletionStore.allOccurrences (store : CompletionStore) :
     List ObservedCallOccurrence :=
   allSlotOccurrencesFrom 0 store.slots
 
-private def authoredSlotOccurrencesFrom : Nat →
+def authoredSlotOccurrencesFrom : Nat →
     List PlanOccurrenceSlot → List ObservedCallOccurrence
   | _, [] => []
   | planIndex, slot :: slots =>
@@ -1278,7 +1283,7 @@ def AuthoredPrefixResidual.resume (residual : AuthoredPrefixResidual)
       if residual.store.allClosed && remaining.length ≤ bound then none
       else some ⟨residual.store, residual.emitted + emittedNow⟩ }
 
-private def completedSlotsFrom (nextOccurrenceId branchGeneration : Nat)
+def completedSlotsFrom (nextOccurrenceId branchGeneration : Nat)
     (call : Call) : List GuardPlan → List PlanOccurrenceSlot
   | [] => []
   | plan :: plans =>

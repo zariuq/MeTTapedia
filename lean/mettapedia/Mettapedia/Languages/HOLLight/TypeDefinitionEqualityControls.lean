@@ -1,5 +1,14 @@
-import Mettapedia.Languages.HOLLight.TypeDefinitionEquality
-import Mettapedia.Languages.HOLLight.ModelInterpretation
+module
+
+public import Mettapedia.Languages.HOLLight.TypeDefinitionEquality
+public import Mettapedia.Languages.HOLLight.ModelInterpretation
+-- Kernel evaluation of the refused replay needs these upstream bodies (name order, Nat repr, string append, sorting).
+import all Init.Data.ByteArray.Lex
+import all Init.Data.List.Sort.Basic
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
+import all Init.Data.String.Bootstrap
 
 /-!
 # Equality blocks over an actual witnessed type definition
@@ -10,6 +19,8 @@ an assumed equality of representations of two open values of the new type.
 Native qualification must replay the witness and type-definition event before
 loading these external premises.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileBatches
-import Mettapedia.OSLF.MeTTaIL.EquationOccurrenceNativeReceipts
+module
+
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileBatches
+public import Mettapedia.OSLF.MeTTaIL.EquationOccurrenceNativeReceipts
 
 /-!
 # Resumable authored execution of the guarded binder profile
@@ -10,6 +12,9 @@ primitive origin. The status distinguishes pending representative work from
 unresolved admission. Closed runs also check their equation-walk certificate.
 Semantic exhaustiveness is proved separately against the admitted profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Bridges.WMMeTTaSpaceAlgebra
+module
+
+public import Mettapedia.Logic.Bridges.WMMeTTaSpaceAlgebra
 
 /-!
 # Storage/query coherence does not imply additive query behavior
@@ -9,6 +11,9 @@ observe a multiplicity-specific result that disappears under space union.
 Consequently a WM revision law for a chosen evidence extraction is an extra
 backend contract, not a consequence of storage/query coherence alone.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

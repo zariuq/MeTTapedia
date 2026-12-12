@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphGenerators
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphBoundedRealization
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSetTheory
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphGenerators
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphBoundedRealization
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSetTheory
 
 /-!
 # Constructed original-small bounded Separation
@@ -12,6 +14,8 @@ to later contexts; full future equality transports it to other member
 presentations. Both directions are proved for the ordinary guarded
 first-order Separation schema.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

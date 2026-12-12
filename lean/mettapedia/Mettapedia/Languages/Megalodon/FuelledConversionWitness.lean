@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Megalodon.FuelledConversionProfile
+module
+
+public import Mettapedia.Languages.Megalodon.FuelledConversionProfile
 
 /-!
 # Independently checked conversion paths and additive edge budgets
@@ -11,6 +13,9 @@ counts edges; it does not bound the work of checking the articles themselves.
 The selected bounded recognizer follows named-definition unfoldings in either
 direction. It is a concrete fragment, not the complete Megalodon converter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

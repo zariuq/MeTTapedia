@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.ContinualLearning.VirtuallyAddressedParameterMemory
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.FiniteSettlingGradientGap
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.GuardedFiniteAcceleration
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.VirtuallyAddressedParameterMemory
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.FiniteSettlingGradientGap
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.GuardedFiniteAcceleration
 
 /-!
 # Retrieval-addressed predictive-coding acceleration
@@ -22,6 +24,9 @@ records therefore carry lineage and shape identities, while soft retrieval is
 given a separate concentration bound and a counterexample remains available
 when concentration is absent.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

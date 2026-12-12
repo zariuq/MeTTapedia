@@ -1,14 +1,19 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeMatching
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeTermCodec
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUBagCompilation
-import Mettapedia.Languages.Maude.ACUFold
-import Mathlib.Data.List.InsertIdx
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeMatching
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeTermCodec
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUBagCompilation
+public import Mettapedia.Languages.Maude.ACUFold
+public import Mathlib.Data.List.InsertIdx
 
 /-! Read actual shared bag selections back to independent Maude terms.
 Ground selected components match literally; the rest retains its source
 multiplicity. This boundary uses the existing scoped matcher and binding
 application, rather than defining another matching or execution algorithm.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3000000

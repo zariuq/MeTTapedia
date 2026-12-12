@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAmbientCanonicalEntry
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAmbientCanonicalEntry
 
 /-!
 # Physical balance for admitted canonical configuration candidates
@@ -8,6 +10,9 @@ Actual occurrence candidates then consume exactly their selected purse cells
 and exact literal signing atoms. A singleton demand consumes one physical cell,
 even in an arbitrary admitted ambient frame.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

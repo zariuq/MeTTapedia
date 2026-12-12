@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationOccurrenceProfile
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationSyntaxSource
-import Mettapedia.GSLT.Parsing.LanguageDefGrammarEmbedding
-import Mettapedia.GSLT.Parsing.ConstructorArgumentRouting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationOccurrenceProfile
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationSyntaxSource
+public import Mettapedia.GSLT.Parsing.LanguageDefGrammarEmbedding
+public import Mettapedia.GSLT.Parsing.ConstructorArgumentRouting
 
 /-! # Source syntax for the composed transform entry
 
@@ -10,6 +12,9 @@ payload rows are embedded at their original positions. Scalar parsing and
 packed-forest admission use the existing compiler and replay correspondence;
 source derivations retain their production choices and CST spans.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

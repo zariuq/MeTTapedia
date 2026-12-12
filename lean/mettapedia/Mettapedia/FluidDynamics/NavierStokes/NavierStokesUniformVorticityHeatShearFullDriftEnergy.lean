@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearStreamwiseDriftEnergy
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearVerticalDriftEnergy
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearStreamwiseDriftEnergy
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearVerticalDriftEnergy
 
 /-!
 # Full-drift heat-shear finite-energy classifications
@@ -8,6 +10,8 @@ Kinetic-energy identities, finite-energy obstructions, and exact finite-energy
 classification lemmas for heat-shear data with both streamwise and vertical
 constant drift.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

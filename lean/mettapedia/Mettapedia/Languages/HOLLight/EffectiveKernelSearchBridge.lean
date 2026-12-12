@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.EffectiveKernelSearch
-import Mettapedia.Languages.HOLLight.EffectiveEvidenceCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.EffectiveKernelSearch
+public import Mettapedia.Languages.HOLLight.EffectiveEvidenceCompilation
 
 /-!
 # Fair partial-checker search produces independently checked HOL evidence
@@ -16,6 +18,9 @@ authorize an unqualified checker, a changed declaration history, or an
 unquoted conclusion. No polynomial artifact or extraction-clock bound is
 asserted for this general route.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

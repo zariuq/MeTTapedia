@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ReadOnlySpecialization
-import Mettapedia.GSLT.Dynamics.CacheCoherence
+module
+
+public import Mettapedia.Machines.ReadOnlySpecialization
+public import Mettapedia.GSLT.Dynamics.CacheCoherence
 
 /-!
 # Validating specialization over a publication history
@@ -9,6 +11,9 @@ publication must preserve readings whose supporting counters stay fixed.
 The retained code can then run from the current state with the same
 answer and reads as the original query.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -51,20 +56,20 @@ end Versioned
 
 namespace Controls
 
-private structure Reading where
+structure Reading where
   revision : Nat
   unrelated : Nat
   rows : List Nat
 
-private def observed (space : Reading) (_ : Unit) : List Nat := space.rows
-private def stamp (space : Reading) (_ : Unit) : Nat := space.revision
-private def write (space : Reading) : Bool → Reading
+def observed (space : Reading) (_ : Unit) : List Nat := space.rows
+def stamp (space : Reading) (_ : Unit) : Nat := space.revision
+def write (space : Reading) : Bool → Reading
   | false => {space with unrelated := space.unrelated + 1}
   | true => {space with revision := space.revision + 1, rows := space.rows.drop 1}
 
-private def valid (space : Reading) : Prop := ∀ n ∈ space.rows, n = 7
+def valid (space : Reading) : Prop := ∀ n ∈ space.rows, n = 7
 
-private theorem notices : Notifies write valid stamp observed where
+theorem notices : Notifies write valid stamp observed where
   preserves space edit admitted := by
     cases edit with
     | false => exact admitted
@@ -75,8 +80,8 @@ private theorem notices : Notifies write valid stamp observed where
     | false => rfl
     | true => simp [write, stamp] at same
 
-private def query : Program Unit (List Nat) (List Nat) := .read () .pure
-private def old : Reading := ⟨0, 0, [7, 7]⟩
+def query : Program Unit (List Nat) (List Nat) := .read () .pure
+def old : Reading := ⟨0, 0, [7, 7]⟩
 private theorem old_valid : valid old := by simp [valid, old]
 
 theorem unrelated_update_reuses_both_occurrences :

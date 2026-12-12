@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SemanticShaping.FirstMismatchSurvival
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.EvidenceBridge
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SemanticShaping.FirstMismatchSurvival
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.EvidenceBridge
 
 /-!
 # Boundaries of partial semantic guidance
@@ -9,6 +11,8 @@ features, but neither is an unconditional repairability theorem.  Terms from
 one recurrent evaluation also share a source lineage and therefore cannot be
 added as independent PLN observations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.SemanticShaping
 

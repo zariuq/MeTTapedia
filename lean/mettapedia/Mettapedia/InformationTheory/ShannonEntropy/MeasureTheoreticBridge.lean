@@ -1,9 +1,11 @@
-import Mettapedia.InformationTheory.ShannonEntropy.Interface
-import KnuthSkilling.Information.InformationEntropyMathlib
-import Mathlib.MeasureTheory.Measure.Count
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
-import Mathlib.InformationTheory.KullbackLeibler.Basic
+module
+
+public import Mettapedia.InformationTheory.ShannonEntropy.Interface
+public import KnuthSkilling.Information.InformationEntropyMathlib
+public import Mathlib.MeasureTheory.Measure.Count
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
+public import Mathlib.InformationTheory.KullbackLeibler.Basic
 
 /-!
 # Measure-Theoretic Bridge: Axiomatic Entropy ↔ Mathlib Measures
@@ -59,6 +61,8 @@ against counting measure. The extended KL bridge applies to all finite probabili
 log-ratio identity separately retains the stated support hypothesis.
 
 -/
+
+@[expose] public section
 
 open MeasureTheory Measure Real Finset
 open Mettapedia.InformationTheory

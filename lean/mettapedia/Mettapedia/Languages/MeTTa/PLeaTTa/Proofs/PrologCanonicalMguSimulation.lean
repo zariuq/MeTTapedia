@@ -10,7 +10,12 @@ Main exports:
   CanonicalRuntimePair.canonicalFuelLe,
   OrderedTreeMgu.unifyTopExact_exists_canonical_alpha_mgu
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguDirectSimulation
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguDirectSimulation
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologCanonicalMguSimulation
 

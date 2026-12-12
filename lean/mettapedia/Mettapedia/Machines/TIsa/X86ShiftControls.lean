@@ -1,15 +1,20 @@
-import Mettapedia.Machines.TIsa.X86Shift
+module
+
+public import Mettapedia.Machines.TIsa.X86Shift
 
 /-! Concrete fetched-shift controls over a four-byte image and a partial register map. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86Shift.Controls
 open _root_.X86Registers X86RegisterRefinement X86RegisterEncoding X86Execution X86MaskedFlags
 local instance : MemoryPrimitives := X86Memory.ordinary
 
-private def control : Vector (BitVec 64) 7 :=
+def control : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
 
 def before (operation : Shift) (value : Word) (count : BitVec 8) : State :=
@@ -26,7 +31,7 @@ def before (operation : Shift) (value : Word) (count : BitVec 8) : State :=
     ((((∅ : Std.ExtHashMap Nat (BitVec 8)).insert 4096 (rex true (extension operation) 11)).insert 4097
       (0xc1#8)).insert 4098 (modRM (extension operation) 11)).insert 4099 count,(),0,#[]⟩
 
-private def window (operation : Shift) (value : Word) (count : BitVec 8) :
+def window (operation : Shift) (value : Word) (count : BitVec 8) :
     X86LegacyFetch.Window (before operation value count) (0xc1#8) true (extension operation) 11 where
   address := 0x1000#48
   opcodeAddress := 0x1001#48

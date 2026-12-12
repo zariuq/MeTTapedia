@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.SourceFiniteConstructorFieldEmbeddingCompilation
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredConstructorRecovery
-import Mettapedia.Logic.HOL.NaturalNumeralProofs
+module
+
+public import Mettapedia.Languages.HOLLight.SourceFiniteConstructorFieldEmbeddingCompilation
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredConstructorRecovery
+public import Mettapedia.Logic.HOL.NaturalNumeralProofs
 
 /-!
 # Source-backed compilation of full stored Vector-tree uniqueness
@@ -17,6 +19,9 @@ and the source constructor law. The admitted payload instance alone does
 not discharge those hypotheses. Source-profile installation and cuts against
 checked provider roots, then external native replay, remain separate joins.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

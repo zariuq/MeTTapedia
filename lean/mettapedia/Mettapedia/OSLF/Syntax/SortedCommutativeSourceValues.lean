@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeInstrumentProfile
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeInstrumentProfile
 
 /-!
 # Unchanged source equations inside the sorted observer extension
@@ -9,6 +11,8 @@ syntax erasure. The erasure sends auxiliary observer heads to the source
 unit; it is a syntax retraction, not a semantic model or an observer decoder.
 Generated equality is both preserved and reflected on all source terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

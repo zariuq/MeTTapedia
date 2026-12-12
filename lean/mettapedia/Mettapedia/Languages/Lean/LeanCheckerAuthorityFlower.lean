@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.KernelCheckingClasses
-import Mettapedia.Languages.Lean.Lean4LeanRungOneDeltaDecision
+module
+
+public import Mettapedia.GSLT.LanguageDef.KernelCheckingClasses
+public import Mettapedia.Languages.Lean.Lean4LeanRungOneDeltaDecision
+
+@[expose] public section
 
 /-!
 # Authority edges for Lean-family checkers
@@ -470,3 +474,5 @@ end AxiomAudit
 end Service
 
 end Mettapedia.Languages.Lean.LeanCheckerAuthorityFlower
+
+end

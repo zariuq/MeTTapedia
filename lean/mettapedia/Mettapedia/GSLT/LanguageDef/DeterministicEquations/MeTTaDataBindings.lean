@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaFresheningCorrespondence
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.DataPreservation
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaFresheningCorrespondence
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.DataPreservation
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -144,10 +148,10 @@ theorem unify_data_model {target pattern : Atom} {incoming output : Bindings}
     rcases List.mem_append.mp member with present | present
     · exact matchedData name value present
     · exact stored name value present
-  obtain ⟨original, originalSatisfied⟩ := Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.LogicalMergeRel.he_model mergeProof
+  obtain ⟨original, originalSatisfied⟩ := Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.LogicalMergeRel.he_model mergeProof.logical
   obtain ⟨valuation, satisfied, data⟩ := data_model joinedData
-    ⟨original, (mergeProof.1.he_models original).mp originalSatisfied⟩
-  exact ⟨valuation, (mergeProof.1.he_models valuation).mpr satisfied, data⟩
+    ⟨original, (mergeProof.logical.1.he_models original).mp originalSatisfied⟩
+  exact ⟨valuation, (mergeProof.logical.1.he_models valuation).mpr satisfied, data⟩
 
 theorem encoded_pattern_data_model (source value : Term) (first : Nat)
     {incoming output : Bindings} (stored : AssignmentsIn DataAtom incoming)
@@ -170,7 +174,7 @@ theorem patterns_data_model (source values : List Term) (first : Nat)
   obtain ⟨valuation, satisfied, data⟩ := unify_data_model (encodeItems_data values)
     (AssignmentsIn.empty DataAtom) candidate
   obtain ⟨bindings, matchProof, mergeProof⟩ := candidate
-  have inputs := (Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.LogicalMergeRel.he_solutions mergeProof valuation).mp satisfied
+  have inputs := (Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.LogicalMergeRel.he_solutions mergeProof.logical valuation).mp satisfied
   have same :=
     (Spec.Match.SolutionTheory.matchRel_solution_iff matchProof valuation).mp inputs.1
   exact ⟨valuation, by simpa only [(encodeItems_data values).solution_fixed] using same.symm,
@@ -207,7 +211,7 @@ theorem alpha_patterns_extend_data_model (source values : List Term) (first : Na
   have freshValue := patternSame.trans patternValue
   obtain ⟨bindings, matchProof, mergeProof⟩ := candidate
   refine ⟨extended,
-    (Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.LogicalMergeRel.he_solutions mergeProof extended).mpr
+    (Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.LogicalMergeRel.he_solutions mergeProof.logical extended).mpr
       ⟨(Spec.Match.SolutionTheory.matchRel_solution_iff matchProof extended).mpr
         (querySame.trans freshValue.symm), incomingSatisfied⟩,
     ?_, agrees, freshValue⟩
@@ -358,8 +362,8 @@ theorem alpha_selected_control_reflects (source values : List Term) (first : Nat
         ∀ valuation, HEBindingSatisfied valuation output →
           (encodeModelAtoms items).map (applyClassSolution valuation) =
             (encodeModelAtoms arguments).map (applyClassSolution valuation) := by
-  obtain ⟨_, _, logical⟩ := selected.1
-  obtain ⟨original, originalSatisfied⟩ := Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.LogicalMergeRel.he_model logical
+  obtain ⟨_, _, merged⟩ := selected.1
+  obtain ⟨original, originalSatisfied⟩ := Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.LogicalMergeRel.he_model merged.logical
   obtain ⟨environment, matched, _⟩ :=
     MeTTaEmit.alpha_patterns_binding_observation_observed source values first
       renamed queryValue selected.1 original originalSatisfied
@@ -380,7 +384,7 @@ theorem alpha_selected_control_reflects (source values : List Term) (first : Nat
 theorem quoted_control_is_data : DataAtom (encode (.expr [.sym "return", .var "caller"])) :=
   encode_data _
 
-private def symbolicFrame : Bindings :=
+def symbolicFrame : Bindings :=
   (Bindings.empty.assign "leaf" (.symbol "nik:Nil")).assign "wrapped"
     (MeTTaEmit.call "nik:Cons" [.var "leaf", .symbol "nik:Nil"])
 
@@ -449,3 +453,5 @@ theorem code_alias_is_satisfiable :
     simp [Bindings.empty, Bindings.assign] at member
 
 end Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaData
+
+end

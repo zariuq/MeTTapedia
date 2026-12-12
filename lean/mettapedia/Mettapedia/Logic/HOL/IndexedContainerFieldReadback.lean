@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.IndexedContainerFieldProofs
+module
+
+public import Mettapedia.Logic.HOL.IndexedContainerFieldProofs
 
 /-!
 # Retained readback of registered field guards
@@ -7,6 +9,8 @@ Elimination follows the original constructor description and recovers every
 primitive field proof. Recursive positions keep the same field telescope;
 nested positions retain their original shape predicate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

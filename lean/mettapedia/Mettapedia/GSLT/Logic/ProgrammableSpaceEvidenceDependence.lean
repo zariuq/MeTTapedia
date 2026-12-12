@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.ProgrammableSpaceEvidenceControls
+module
+
+public import Mettapedia.GSLT.Logic.ProgrammableSpaceEvidenceControls
 
 /-!
 # Two proof paths can carry one random observation
@@ -13,6 +15,8 @@ This is a concrete dependence witness, not a claim that shared provenance alone
 decides independence in every probability model. Conversely, disjoint origin
 names alone do not supply a probabilistic independence theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

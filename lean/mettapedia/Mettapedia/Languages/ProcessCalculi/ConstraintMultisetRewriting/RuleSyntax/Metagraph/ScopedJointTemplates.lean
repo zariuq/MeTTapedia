@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedJointCertificate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedJointCertificate
 
 /-! # Open constraint templates with the same assignment as the data firing
 The matched local denotes the captured body. Other locals denote their
 own scoped unknowns and explicit caller captures stay shared. Apply this
 assignment to both signs of the theory and to guard operands at the
 declared cut; do not freshly rename an already captured body. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveKnowledge.Activations.Template
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs

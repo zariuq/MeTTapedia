@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalFamily
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalFamily
 
 /-!
 # Regression checks for the actual switched local family interface
@@ -7,6 +9,8 @@ These checks keep the manuscript-shaped local-normal-form surface connected to
 the two current outcomes: ZAB ERM identification closes the clocked payload,
 while locality alone still permits a full Boolean rule family.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

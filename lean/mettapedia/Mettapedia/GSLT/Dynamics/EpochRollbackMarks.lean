@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.EpochLoanFrames
-import Mettapedia.Machines.RetainedGeneration
+module
+
+public import Mettapedia.GSLT.Dynamics.EpochLoanFrames
+public import Mettapedia.Machines.RetainedGeneration
 
 /-!
 # Generation-checked rollback of loan frames
@@ -9,6 +11,8 @@ Rollback revokes marks beyond the restored depth; detach revokes every mark for 
 Revocation leaves a tombstone, so neither reusing a depth nor re-registering a slot revalidates
 an old handle. Marks on the surviving suffix do not add roots or duplicate loan obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

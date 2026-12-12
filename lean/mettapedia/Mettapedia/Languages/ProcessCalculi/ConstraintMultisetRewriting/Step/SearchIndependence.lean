@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchStep
 
 /-!
 # A staged certificate search, and the budgeted check of independence
@@ -15,6 +17,8 @@ checks (`independence_iff_checks`). This constructs the hypothesis of `checkOfSe
 check is sound at every budget, never unknown from budget four on
 (`independenceCheck_ne_unknown`), and unknown at budget zero (`independenceCheck_zero`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -65,7 +69,7 @@ theorem chain_reach : ∀ (d j : ℕ), j + d + 1 = length →
         | cons k w =>
             rw [item_inr_cons] at h
             by_cases holds : ok j
-            · simp only [chain, holds, if_true, notLast, if_false, Option.bind_eq_some_iff] at h
+            · simp only [chain, holds, ite_true, notLast, ite_false, Option.bind_eq_some_iff] at h
               obtain ⟨z, get, h⟩ := h
               cases k with
               | zero =>
@@ -109,7 +113,7 @@ theorem chain_state : ∀ (w : List ℕ) (j t : ℕ), j < length →
       rw [item_inr_cons] at h
       by_cases holds : ok j
       · by_cases last : j + 1 = length
-        · simp only [chain, holds, if_true, last, Option.bind_eq_some_iff] at h
+        · simp only [chain, holds, ite_true, last, Option.bind_eq_some_iff] at h
           obtain ⟨z, get, h⟩ := h
           cases k with
           | zero =>
@@ -117,7 +121,7 @@ theorem chain_state : ∀ (w : List ℕ) (j t : ℕ), j < length →
               subst get
               cases w <;> simp at h
           | succ k => simp at get
-        · simp only [chain, holds, if_true, last, if_false, Option.bind_eq_some_iff] at h
+        · simp only [chain, holds, ite_true, last, ite_false, Option.bind_eq_some_iff] at h
           obtain ⟨z, get, h⟩ := h
           cases k with
           | zero =>
@@ -141,14 +145,14 @@ theorem chain_finished (positive : 0 < length) :
 theorem chain_refuted_early (fails : ¬ ok 0) :
     ((chain ok length).approx 1 (.inr 0)).verdict = .refuted := by
   rw [approx_succ]
-  simp only [chain, fails, if_false, List.map_nil, List.sum_nil]
+  simp only [chain, fails, ite_false, List.map_nil, List.sum_nil]
   rfl
 
 /-- **A passing first check with more checks left is suspended at budget one.** -/
 theorem chain_suspended (holds : ok 0) (more : 1 < length) :
     ((chain ok length).approx 1 (.inr 0)).verdict = .suspended := by
   rw [approx_succ]
-  simp only [chain, holds, if_true, show (0 + 1 = length) = False by simp; omega, if_false,
+  simp only [chain, holds, ite_true, show (0 + 1 = length) = False by simp; omega, ite_false,
     List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, approx_zero, add_zero]
   rfl
 

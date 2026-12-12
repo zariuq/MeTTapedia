@@ -1,6 +1,15 @@
-import Mettapedia.GSLT.Compilation.ModuleMoveQuery
-import Mettapedia.GSLT.Compilation.ModuleReachability
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+module
+
+public import Mettapedia.GSLT.Compilation.ModuleMoveQuery
+public import Mettapedia.GSLT.Compilation.ModuleReachability
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public import Lean.Elab.Term.TermElabM
+public meta import Mettapedia.GSLT.Compilation.ModuleMoveQuery
+public meta import Mettapedia.GSLT.Compilation.ModuleReachability
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public meta import Lean.Elab.Term.TermElabM
+
+public meta section
 
 /-! # Closed queries on the Transform program compiled from a module
 
@@ -31,13 +40,13 @@ scoped syntax (name := endpoints) "module_endpoints% " str str str : term
   let q ← liftMacroM (expandPattern (← read `langDefPattern goal.getString))
   elabTerm (← `(($t, $p, $q))) expected
 
-private def reason : ModuleProgram.Error → String
+def reason : ModuleProgram.Error → String
   | .source e => s!"module elaboration failed: {reprStr e}"
   | .presentation => "the presentation checks failed for this supply"
   | .sort t => s!"the sort checks failed for {reprStr t}"
   | .lowering e => s!"rule compilation failed: {reprStr e}"
 
-private def endpoint (language : LanguageDef) (type : TypeExpr) (term : Pattern) (side : String) :
+def endpoint (language : LanguageDef) (type : TypeExpr) (term : Pattern) (side : String) :
     Except String (LanguageDef.SortedRewriting.ObjectTerm language [] type) := do
   if let some (arity,names) := (LanguageDef.ModuleSource.BinderArity.groups term).find? (fun g => g.1 != g.2) then
     throw s!"{side} supplies {names} names for a binder of arity {arity}"
@@ -64,3 +73,5 @@ def answer (lib : ModuleProgram.Library) (m : LanguageDef.ModuleSource.Module) (
     | some n => out.reach RelationEnv.empty [] start.val goal.val fuel n
 
 end Mettapedia.GSLT.Tools.TransformQuery
+
+end

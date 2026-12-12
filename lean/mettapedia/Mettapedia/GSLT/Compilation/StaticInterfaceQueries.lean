@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.ModuleTyping
-import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterface
+module
+
+public import Mettapedia.GSLT.Compilation.ModuleTyping
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterface
 
 /-! # Transporting a static query to a supplying module
 
@@ -7,6 +9,9 @@ A literal inclusion of static signatures preserves each eventual affirmative
 formation answer of the emitted Transform rules, including judgments in a
 binder context and with inferred free types.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.ModuleTyping
 
 open Mettapedia.OSLF.MeTTaIL.Syntax (TypeExpr Pattern)

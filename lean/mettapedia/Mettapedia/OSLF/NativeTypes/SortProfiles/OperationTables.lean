@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.CompilerSemantics
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Slots
+module
+
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.CompilerSemantics
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Slots
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

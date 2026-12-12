@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.IndexedContainerFieldProofs
-import Mettapedia.Logic.HOL.OrderedPositionSelection
+module
+
+public import Mettapedia.Logic.HOL.IndexedContainerFieldProofs
+public import Mettapedia.Logic.HOL.OrderedPositionSelection
 
 /-!
 # Direct recursive segment occurrences in original constructor descriptions
@@ -9,6 +11,9 @@ ordinals, direct children contribute a marked unit segment, and registered
 containers contribute an unmarked segment before their remaining fields.
 Repeated child indices therefore retain distinct source occurrences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

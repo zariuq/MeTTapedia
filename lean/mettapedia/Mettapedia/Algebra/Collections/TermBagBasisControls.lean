@@ -1,6 +1,13 @@
-import Mettapedia.Algebra.Collections.TermBagFunctionFree
-import Mettapedia.Algebra.Collections.FlatBagBasisControls
-import Mathlib.Tactic.FinCases
+module
+
+public import Mettapedia.Algebra.Collections.TermBagFunctionFree
+public import Mettapedia.Algebra.Collections.FlatBagBasisControls
+public meta import Mettapedia.Algebra.Collections.FlatBagBasisControls
+public import Mathlib.Tactic.FinCases
+public import Mettapedia.Algebra.Collections.TermBagUnifiers
+public meta import Mettapedia.Algebra.Collections.TermBagUnifiers
+public import Mettapedia.Algebra.Collections.TermBagBasis
+public meta import Mettapedia.Algebra.Collections.TermBagBasis
 
 /-!
 # Controls for bags of first-order terms
@@ -39,6 +46,9 @@ of families and retained families, kept apart from the theorems.
 * **Function-free instance**: the flat control problem `{x | R} = {y | S}`
   has the decoded term basis as its flat basis (`flat_control_is_function_free`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.WorldModelCalculus
-import Mettapedia.OSLF.Framework.EvidenceSemantics
+module
+
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
+public import Mettapedia.OSLF.Framework.EvidenceSemantics
 
 /-!
 # PLN ↔ WM ↔ OSLF Bridge
@@ -26,6 +28,9 @@ OSLF adapter over that carrier.
 
 All theorems in this bridge are fully proved.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Languages.PLNWMOSLFBridge
 

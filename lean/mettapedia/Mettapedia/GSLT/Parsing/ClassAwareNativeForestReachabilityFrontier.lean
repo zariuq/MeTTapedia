@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.ClassAwareNativeForestFamilyCompleteness
-import Std.Data.HashMap.Lemmas
-import Std.Data.HashSet.Lemmas
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestFamilyCompleteness
+public import Std.Data.HashMap.Lemmas
+public import Std.Data.HashSet.Lemmas
 
 /-!
 # Root closure by frontier rounds
@@ -13,6 +15,9 @@ and reached nodes live in a hash set. Whenever every choice names an in-range
 parent, which array coherence guarantees, the two checks agree, so the
 validators built on this one keep every soundness theorem of the originals.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -361,16 +366,16 @@ theorem validateExactFamilyRepresentationFrontier_eq (view : ForestView) (invent
 
 /-! ## Controls -/
 
-private def chainNode (choiceBegin choiceCount : Nat) : Node :=
+def chainNode (choiceBegin choiceCount : Nat) : Node :=
   { kind := .epsilon, scalarStart := 0, scalarStop := 0, byteStart := 0, byteStop := 0,
     choiceBegin, choiceCount }
 
-private def chainChoice (parent child : Nat) : Choice :=
+def chainChoice (parent child : Nat) : Choice :=
   { parent, prefixNode := none, childNode := child, productionIndex := 0,
     scalarPivot := 0, bytePivot := 0 }
 
 /-- A three-node chain: every node is reached in two rounds. -/
-private def chainView : ForestView :=
+def chainView : ForestView :=
   { nodes := [chainNode 0 1, chainNode 1 1, chainNode 2 0]
     choices := [chainChoice 0 1, chainChoice 1 2], roots := [0], codepoints := [],
     byteOffsets := [0] }

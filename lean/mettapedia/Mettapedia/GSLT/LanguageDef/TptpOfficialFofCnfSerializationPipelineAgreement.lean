@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialFofClausificationBatchAgreement
-import Mettapedia.GSLT.LanguageDef.TptpFofCnfNameAllocationAgreement
-import Mettapedia.GSLT.LanguageDef.TptpFofCnfOfficialSerializationAgreement
-import Mettapedia.GSLT.LanguageDef.TptpFofCnfOfficialSerializationReadiness
-import Mathlib.Data.String.Lemmas
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialFofClausificationBatchAgreement
+public import Mettapedia.GSLT.LanguageDef.TptpFofCnfNameAllocationAgreement
+public import Mettapedia.GSLT.LanguageDef.TptpFofCnfOfficialSerializationAgreement
+public import Mettapedia.GSLT.LanguageDef.TptpFofCnfOfficialSerializationReadiness
+public import Mathlib.Data.String.Lemmas
 
 /-!
 # Official FOF clausification through official CNF serialization
@@ -14,6 +16,8 @@ unrelated witnesses supplied to the serializer.  Admitting every identity
 strictly below a frontier also gives reserved identities their canonical
 lexical representation without pretending that they were freshly introduced.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,1 +1,3 @@
-import Mettapedia.Algorithms.FortiniFiniteCheckers
+module
+
+public import Mettapedia.Algorithms.FortiniFiniteCheckers

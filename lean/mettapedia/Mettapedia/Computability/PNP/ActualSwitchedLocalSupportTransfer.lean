@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalFamily
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalFamily
 
 /-!
 # Actual switched-local support transfer
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ActualSwitchedLocalFamily
 Observed-output families, uniform visible sections, and the transfer from
 observed-output covers to exact-visible predictor covers.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

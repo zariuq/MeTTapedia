@@ -1,6 +1,8 @@
-import Mettapedia.Data.List.FiniteLookup
-import Mettapedia.Machines.OperatorChoice.ObserverContracts
-import Mettapedia.Util.LinearHash
+module
+
+public import Mettapedia.Data.List.FiniteLookup
+public import Mettapedia.Machines.OperatorChoice.ObserverContracts
+public import Mettapedia.Util.LinearHash
 
 /-!
 # Head recognition by table-scoped symbol identities
@@ -20,6 +22,8 @@ Raw numeric queries explicitly address the current table. Retained references
 carry their owner and are refused after that owner changes; they are not
 silently reinterpreted as the same number in a new table.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualClosedUniverseCodes
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualClosedUniverseCodes
 
 /-!
 # Seed-sensitive formation traces
@@ -12,6 +14,9 @@ This is a provenance observation. It does not reflect semantic family
 equality, and it deliberately omits identity endpoints and substitution
 arrows. Those remain available in the raw derivations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

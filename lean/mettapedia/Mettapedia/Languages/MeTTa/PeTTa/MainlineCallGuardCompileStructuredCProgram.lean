@@ -1,4 +1,69 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCTotalRealization
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCTotalRealization
+
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCTotalRealization
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCBeginDeclarationSimulation
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCArgumentsFinishedSimulation
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCRawInputSimulation
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCUndefinedInputSimulation
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCHoleInputSimulation
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCCheckedInputSimulation
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCOpenInputSimulation
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCLiteralResultSimulation
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCCheckedResultSimulation
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCOpenResultSimulation
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCSemantics
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCInputPrefixSimulation
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCLiteralInputSuffixSimulation
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCCheckedOpenInputPrefixSimulation
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCResultPrefixSimulation
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCCheckedOpenResultPrefixSimulation
+import all Mettapedia.GSLT.LanguageDef.CanonicalWire
+import all Mettapedia.GSLT.LanguageDef.CertificateGSLTStepAdequacyGeneral
+import all Mettapedia.OSLF.MeTTaIL.RelationQueryAdmission
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileCodec
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.OSLF.MeTTaIL.Engine
+import all Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Mettapedia.GSLT.LanguageDef.StructuralCategory
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardPlan
+import all Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+import all Mettapedia.Util.LinearHash
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.Tools.ConstructorMatcher
+import all Mettapedia.GSLT.LanguageDef.EquationSemantics
+import all Mettapedia.OSLF.MeTTaIL.Match
+import all Mettapedia.OSLF.MeTTaIL.LogicSemantics
+import all Mettapedia.GSLT.LanguageDef.CostInteractionClosure
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+import all Mettapedia.OSLF.MeTTaIL.Substitution
+import all Mettapedia.OSLF.MeTTaIL.DerivedContexts
+import all Mettapedia.GSLT.Core.Composition
+import all Mettapedia.GSLT.LanguageDef.CalculusAsLanguage
+import all Mettapedia.GSLT.LanguageDef.KernelAuthority
+import all Mettapedia.OSLF.MeTTaIL.MatchSpec
+import all Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+import all Mettapedia.Data.List.EraseDups
+import all Mettapedia.GSLT.LanguageDef.WellSorted
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+import all Mettapedia.OSLF.MeTTaIL.ScopedPattern
+import all Mettapedia.OSLF.MeTTaIL.PatternCode
+import all Mettapedia.GSLT.LanguageDef.InferenceChecker
+import all Mettapedia.GSLT.LanguageDef.WellSortedChecker
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryGSLT
+import all Mettapedia.GSLT.LanguageDef.InferenceCheckerDAG
+import all Mettapedia.GSLT.LanguageDef.CalculusExtension
+import all Mettapedia.GSLT.LanguageDef.Extension
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.RhoOpening
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
+import all Mettapedia.GSLT.Core.ClosureCriteria
+import all Mettapedia.GSLT.LanguageDef.InferenceChecker.Core
+import all Mettapedia.OSLF.Formula
+public section
 
 /-!
 # Exportable generated StructuredC program for the cold call guard
@@ -153,3 +218,5 @@ theorem rejected_source_cannot_generate_exported_function
 #print axioms rejected_source_cannot_generate_exported_function
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCProgram
+
+end

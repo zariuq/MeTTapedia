@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
 
 /-!
 # The front door is complete on finite regions
@@ -15,6 +17,9 @@ state's steps completely. Then:
 - **So every forward formula is decided** (`decideFrom_complete`), and `ask` answers proved or refuted,
   never open (`ask_decides`). With `ask_proved` and `ask_refuted`, the answer is the truth.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

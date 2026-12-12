@@ -1,7 +1,9 @@
-import Mathlib.Data.Finset.Image
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceContinuation
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionTraceAccounting
-import Mathlib.Data.List.Perm.Basic
+module
+
+public import Mathlib.Data.Finset.Image
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceContinuation
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionTraceAccounting
+public import Mathlib.Data.List.Perm.Basic
 
 /-!
 # Retained conditional allocations at typed collection occurrences
@@ -11,6 +13,9 @@ continuation. The chronological log drains each frame's own publication
 suffix. Its permutation account preserves complete packets and multiplicity;
 it identifies neither logical derivations nor repeated validation evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

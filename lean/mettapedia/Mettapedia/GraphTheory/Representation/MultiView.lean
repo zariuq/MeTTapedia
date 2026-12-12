@@ -1,4 +1,6 @@
-import Mettapedia.GraphTheory.Representation.WorldModelGSLT
+module
+
+public import Mettapedia.GraphTheory.Representation.WorldModelGSLT
 
 /-!
 # Cost of maintaining channelled graph views
@@ -8,6 +10,8 @@ both initial construction and synchronization after revisions.  These exact
 identities are the operational counterpart of a proof-bearing representation
 channel: semantic coherence is mandatory, but it is not free.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation.MultiView
 

@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExactPostSwitchActiveOrbit
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExactPostSwitchSupportedBudget
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExactPostSwitchFork
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExactPostSwitchActiveOrbit
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExactPostSwitchSupportedBudget
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExactPostSwitchFork
 
 /-!
 # PNP residual-side-information anchors: exact post-switch hub

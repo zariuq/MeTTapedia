@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefSemanticAgreement
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
-import Mettapedia.GSLT.LanguageDef.TwoNTTCoherence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefSemanticAgreement
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+public import Mettapedia.GSLT.LanguageDef.TwoNTTCoherence
 
 /-!
 # The rho-calculus instance of the canonical OSLF construction
@@ -19,6 +21,9 @@ Consequently:
 * the Galois connection is the generic OSLF theorem, not a parallel rho-only
   implementation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.RhoInstance
 

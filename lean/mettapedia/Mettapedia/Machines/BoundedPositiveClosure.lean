@@ -1,4 +1,6 @@
-import Mettapedia.Machines.SemiNaiveInsertSaturation
+module
+
+public import Mettapedia.Machines.SemiNaiveInsertSaturation
 
 /-!
 # Positive closure observed at round boundaries
@@ -7,6 +9,8 @@ Fuel pays for inspecting a round, including the inspection which discovers
 that a set is closed. Source occurrences and the order of proofs are not
 observations of this operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.BoundedPositiveClosure

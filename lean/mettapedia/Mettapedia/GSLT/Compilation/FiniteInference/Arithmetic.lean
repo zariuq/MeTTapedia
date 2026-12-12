@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Dynamics.OrderedListFold
-import Mathlib.Data.Rat.Cast.Order
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.Dynamics.OrderedListFold
+public import Mathlib.Data.Rat.Cast.Order
 
 /-!
 # Arithmetic for finite inference programs
@@ -10,13 +13,16 @@ instruction uses a single field operation or comparison. Complete execution
 preserves both successful results and division by zero.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.FiniteInference
 
 open Mettapedia.GSLT.Dynamics
 
 inductive Operation
   | add | sub | mul | div | min | max
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Compilation.FiniteInference.Operation
 
 def Operation.execute {R : Type} [Field R] [LinearOrder R] (op : Operation) (left right : R) : Option R :=
   match op with
@@ -30,7 +36,7 @@ def Operation.execute {R : Type} [Field R] [LinearOrder R] (op : Operation) (lef
 inductive Scalar (R : Type)
   | literal (value : R)
   | apply (op : Operation) (left right : Scalar R)
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.GSLT.Compilation.FiniteInference.Scalar
 
 namespace Scalar
 
@@ -87,7 +93,8 @@ end Scalar
 inductive Instruction (R : Type)
   | push (value : R)
   | apply (op : Operation)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Compilation.FiniteInference.Instruction
 
 namespace Instruction
 

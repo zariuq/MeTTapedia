@@ -1,4 +1,6 @@
-import Mettapedia.Cybernetics.ApproximateAdequacy.BisimulationMetric
+module
+
+public import Mettapedia.Cybernetics.ApproximateAdequacy.BisimulationMetric
 
 /-!
 # Control: discounting forgives a delayed failure
@@ -19,6 +21,9 @@ A discounted metric certifies near-term predictions strongly and far-term
 ones weakly: an error `n` steps ahead costs `c ^ n`
 (`CouplingBound.abs_expect_plan_sub_le`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

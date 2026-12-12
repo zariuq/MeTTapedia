@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableObservationPredicates
-import Mettapedia.OSLF.Framework.FindingMindNativeInteraction
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableObservationPredicates
+public import Mettapedia.OSLF.Framework.FindingMindNativeInteraction
 
 /-!
 # Generated dependent judgments for a future-sensitive rho scope
@@ -14,6 +16,9 @@ Joint values keep the scope inhabitant and the separately constructed
 actual event certificate. Distinct selected occurrences retain distinct
 certificates even when their channel, guard and final result agree.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

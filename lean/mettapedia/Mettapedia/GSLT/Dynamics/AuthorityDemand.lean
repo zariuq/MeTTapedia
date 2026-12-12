@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Authority
-import Mettapedia.GSLT.Dynamics.ProofRelevantNeed
+module
+
+public import Mettapedia.TypeTheory.Authority
+public import Mettapedia.GSLT.Dynamics.ProofRelevantNeed
 
 /-!
 # Logical authority under proof-relevant demand
@@ -17,6 +19,8 @@ boundaries and incomplete searches are retryable for different reasons, and
 neither is cached as a decision.  Operational stable faults therefore remain
 available to guest evaluators without being confused with logical polarity.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.AuthorityDemand
 

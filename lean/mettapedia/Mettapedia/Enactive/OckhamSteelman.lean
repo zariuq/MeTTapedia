@@ -1,5 +1,7 @@
-import Mettapedia.Enactive.Razor
-import Mettapedia.InformationTheory.CodebookRelativity
+module
+
+public import Mettapedia.Enactive.Razor
+public import Mettapedia.InformationTheory.CodebookRelativity
 
 /-!
 # Ockham profiles and the exact scope of codebook-relativity no-go results
@@ -44,6 +46,8 @@ References:
 * M. T. Bennett, *The Wrong Razor*, Corollary A.9 and Remark A.10 in the
   complete-proofs appendix (2026).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

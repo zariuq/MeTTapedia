@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.Probabilistic.System
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.GSLT.Distinction.Probabilistic.System
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Conditional safety bounds for finite-horizon stochastic execution
@@ -14,6 +16,8 @@ configurations, the mass of runs that remain safe through the horizon is at
 least the product of those bounds. The proof uses conditional laws, so the
 successive events may be dependent.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopeWhereExecutionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopeWhereExecutionControls
 
 /-!
 # Erasing complementary where clauses admits additional communications
@@ -9,6 +11,9 @@ then select either answer, even though the guarded interpreter will admit
 only the branch earned by the supplied payload test. This is a control
 on concrete programs, not an unproved syntax-wide erasure functor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

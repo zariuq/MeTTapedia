@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CollectedOnceQuerySource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ConstantQuerySource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CollectedOnceQuerySource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ConstantQuerySource
 
 /-!
 # Presence guards at retained source continuations
@@ -9,6 +11,9 @@ uses the existing source argument-demand rules and fresh-name allocator.
 The intermediate collection is still subject to its generative return
 boundary. Boolean readout is justified independently from query search.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

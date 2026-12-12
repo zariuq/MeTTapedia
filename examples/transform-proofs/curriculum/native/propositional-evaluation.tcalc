@@ -1,0 +1,52 @@
+(mode lookup (in $environment $name) (out $value))
+(mode evaluate (in $environment $formula) (out $value))
+(mode all-valuations (in $variables $environment $obligation) (out $evidence))
+
+(infer bound
+  ---------------------------------------------------------------
+  (lookup (cell (binding $x $v) $rest) $x $v))
+(infer enclosing
+  (check (/= $x $y))
+  (lookup $rest $x $v)
+  ---------------------------------------------------------------
+  (lookup (cell (binding $y $w) $rest) $x $v))
+(infer variable (prop $x declared) (lookup $e $x $v) --- (evaluate $e $x $v))
+(infer falsity --- (evaluate $e bottom false))
+(infer conjunction-true
+  (evaluate $e $a true)
+  (evaluate $e $b $v)
+  -------------------------------------------
+  (evaluate $e (and $a $b) $v))
+(infer conjunction-false
+  (evaluate $e $a false)
+  -------------------------------------------
+  (evaluate $e (and $a $b) false))
+(infer disjunction-true
+  (evaluate $e $a true)
+  -------------------------------------------
+  (evaluate $e (or $a $b) true))
+(infer disjunction-false
+  (evaluate $e $a false)
+  (evaluate $e $b $v)
+  -------------------------------------------
+  (evaluate $e (or $a $b) $v))
+(infer implication-true
+  (evaluate $e $a true)
+  (evaluate $e $b $v)
+  -------------------------------------------
+  (evaluate $e (implies $a $b) $v))
+(infer implication-false
+  (evaluate $e $a false)
+  -------------------------------------------
+  (evaluate $e (implies $a $b) true))
+
+(infer valuation
+  (evaluate $e $p true)
+  -------------------------------------------
+  (all-valuations nil $e $p leaf))
+(infer split-boolean
+  (all-valuations $rest (cell (binding $x false) $e) $p $left)
+  (all-valuations $rest (cell (binding $x true) $e) $p $right)
+  ------------------------------------------------------------
+  (all-valuations (cell $x $rest) $e $p (branch $x $left $right)))
+

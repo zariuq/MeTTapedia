@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.EquationFreshening
-import Mettapedia.Machines.NameSupplies.OrbitRepresentatives
+module
+
+public import Mettapedia.Languages.MeTTa.HE.EquationFreshening
+public import Mettapedia.Machines.NameSupplies.OrbitRepresentatives
 
 /-!
 # One fresh-name allocation for a complete equation lookup
@@ -10,6 +12,9 @@ names. This is stronger than independent alpha variants for the separate equatio
 different from allocating a disjoint alphabet for every equation. The existing frontier
 judgment admits a frontier with this allocation; its other frontiers are not redefined here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -101,7 +106,9 @@ theorem frontier_exists (space : Space) (retained : List String) (live : List At
       by_cases compatible : ∃ matched output,
           MatchRel equalityGroundedSemantic query (instanceOf a left) matched ∧ LogicalMergeRel matched incoming output
       · obtain ⟨matched, output, matchProof, mergeProof⟩ := compatible
-        refine ⟨_, .hit entry.2 left right _ _ matched output variant matchProof mergeProof, ?_⟩
+        obtain ⟨heOutput, heMerge⟩ :=
+          (Spec.Eval.Steps.HEMergeRel.exists_iff_logical matched incoming).mpr ⟨output, mergeProof⟩
+        refine ⟨_, .hit entry.2 left right _ _ matched heOutput variant matchProof heMerge, ?_⟩
         intro result found
         obtain rfl := List.mem_singleton.mp found
         exact ⟨rfl, rfl⟩

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.Deep
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledFootprint
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.Deep
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledFootprint
 
 /-!
 # A deepening search stays within a footprint
@@ -8,6 +10,9 @@ When a family's goal at every depth mentions only names of a footprint, and the 
 a result within the footprint is within it, every level a deepening search runs stays within the
 footprint and so does every payload it publishes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

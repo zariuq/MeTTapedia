@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNested
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNested
 
 /-!
 # Controls for nested calls
@@ -20,6 +22,8 @@ reference semantics in evaluation contexts by `kruns_unload`.
   the configuration representing it on the step admits no translated firing. The call is not an
   error and is not dropped: it stays, waiting, in its context.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

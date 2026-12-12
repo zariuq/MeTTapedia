@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Generation.TypedOccurrences.Checker
-import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.TypedOccurrences.Checker
+public import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

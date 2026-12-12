@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentShortClosurePrune
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentHereditaryLong
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentShortClosurePrune
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentHereditaryLong
 
 /-!
 # Instantiating a typed Π spine at arguments
@@ -19,6 +21,9 @@ The syntax that the η-long weight bound under pruning reads off a dependent Π 
 
 Arguments are listed first first (`spineList`); a spine judgment lists them last first (`appsRev`), hence `reverse`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

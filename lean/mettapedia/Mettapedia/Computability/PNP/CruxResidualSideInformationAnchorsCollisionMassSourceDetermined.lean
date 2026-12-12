@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCollisionMassCollisions
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCollisionMassCollisions
 
 /-!
 # PNP residual-side-information anchors: source-determined residual collapse
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCollisionM
 This module isolates the consequences of residual side information being
 decoded from an involution-invariant source summary.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

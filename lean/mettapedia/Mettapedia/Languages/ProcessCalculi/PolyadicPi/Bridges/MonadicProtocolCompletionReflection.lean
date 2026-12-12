@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolPhaseReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolPhaseReflection
 
 /-!
 # Actual interleavings of private tuple completion
@@ -14,6 +16,9 @@ These statements concern the real directed relation before arbitrary changes
 of structural representative. They are not a claim that every structural
 representative has already been normalized into this assembly.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

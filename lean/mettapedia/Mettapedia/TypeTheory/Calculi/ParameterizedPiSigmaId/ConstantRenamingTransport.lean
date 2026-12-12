@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.LiteralConstants
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.LiteralConstants
 
 /-!
 # Transport through renaming declared constants
@@ -12,6 +14,8 @@ Reflection additionally requires a reverse primitive map and a left inverse
 on names. Identifying source constants forces their mapped declaration types
 to agree.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

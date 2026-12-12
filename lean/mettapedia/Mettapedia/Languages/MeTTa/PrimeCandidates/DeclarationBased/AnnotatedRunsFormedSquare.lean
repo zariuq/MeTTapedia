@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AnnotatedRunsFormedJoined
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AnnotatedRunsFormedJoined
+-- Kernel replay compares constant names, so decide must unfold Lean.Name.beq from Init.Prelude.
+import all Init.Prelude
 
 /-!
 # The square of the two axes: substitution in the context and execution
@@ -31,6 +35,8 @@ Substituting `a ↦ 0, b ↦ 1`:
   (`closed_certified`). The substituted Flower evidence ends at the same value, in the same class
   (`certified_square`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

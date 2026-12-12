@@ -1,4 +1,43 @@
-import Mettapedia.Languages.MM0.Presentation.SpecificationCorrespondence
+module
+
+public import Mettapedia.Languages.MM0.Presentation.SpecificationCorrespondence
+import all Mettapedia.Languages.MM0.Presentation.SpecificationCorrespondence
+import all Mettapedia.Languages.MM0.Presentation.SpecificationExecution
+import all Mathlib.Data.Finset.Sort
+import all Mathlib.Data.Multiset.Sort
+import all Init.Data.List.Sort.Basic
+import all Init.Data.Repr
+import all Init.WF
+import all Init.WFTactics
+import all Init.SizeOf
+import all Init.Prelude
+import all Init.Data.Nat.Basic
+import all Mathlib.Data.Finset.Empty
+import all Mathlib.Data.Multiset.ZeroCons
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.DataEquality
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalTableData
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramExtension
+import all Mettapedia.Languages.MM0.Presentation.AdmissionData
+import all Mettapedia.Languages.MM0.Presentation.DefinitionAdmissionCorrespondence
+import all Mettapedia.Languages.MM0.Kernel.TheoryAdmission
+import all Mettapedia.Languages.MM0.Kernel.SpecificationChecking
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Sequential
+import all Init.Data.ByteArray.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+
+@[expose] public section
 
 /-! # Fixed-specification, auxiliary declaration and exact payload controls -/
 
@@ -16,20 +55,20 @@ local notation "H" => dataEqualityHost
 private instance : DecidableEq Theory := fun left right =>
   decidable_of_iff (encodeTheory left = encodeTheory right) encodeTheory_injective.eq_iff
 
-private def proposition : SortInfo := { provable := true }
-private def constant : TermDecl := ⟨[], 0, ∅⟩
-private def statement (symbol : Nat) : TheoremDecl := ⟨[], [], .term symbol⟩
-private def specification : List SpecificationEntry :=
+def proposition : SortInfo := { provable := true }
+def constant : TermDecl := ⟨[], 0, ∅⟩
+def statement (symbol : Nat) : TheoremDecl := ⟨[], [], .term symbol⟩
+def specification : List SpecificationEntry :=
   [.sort 0 proposition, .term 0 constant, .axiomDecl 0 (statement 0)]
-private def admissions : List Admission :=
+def admissions : List Admission :=
   [.sort 0 proposition, .term 0 constant, .axiomDecl 0 (statement 0)]
-private def declarations : List ProofDeclaration := admissions.map (fun admission => ⟨admission, false⟩)
-private def declared : Theory :=
+def declarations : List ProofDeclaration := admissions.map (fun admission => ⟨admission, false⟩)
+def declared : Theory :=
   { sorts := [(0, proposition)], terms := [(0, constant)], theorems := [(0, statement 0)] }
-private def derived : Theory := { declared with theorems := [(1, statement 0), (0, statement 0)] }
-private def witness : ProofWitness := .theoremApp 0 [] []
+def derived : Theory := { declared with theorems := [(1, statement 0), (0, statement 0)] }
+def witness : ProofWitness := .theoremApp 0 [] []
 
-private def verified (expected : List SpecificationEntry) (proof : List ProofDeclaration)
+def verified (expected : List SpecificationEntry) (proof : List ProofDeclaration)
     (result : Option Theory) : Prop :=
   Applies P H "mm0:spec-verify" [encodeEntries expected, encodeProofDeclarations proof] (encodeTheoryResult result)
 
@@ -171,7 +210,7 @@ theorem successful_verification_cannot_also_refuse : ¬ verified specification d
   cases same
 
 theorem zero_fuel_is_exhaustion :
-    apply P H 0 "mm0:spec-verify" [encodeEntries specification, encodeProofDeclarations declarations] = .exhausted := rfl
+    apply P H 0 "mm0:spec-verify" [encodeEntries specification, encodeProofDeclarations declarations] = .exhausted := by rfl
 
 theorem direct_empty_verification :
     apply P H 9 "mm0:spec-verify" [encodeEntries [], encodeProofDeclarations []] =
@@ -180,3 +219,5 @@ theorem direct_empty_verification :
   rfl
 
 end Mettapedia.Languages.MM0.Presentation.ComputationalSpecification.Controls
+
+end

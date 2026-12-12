@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.TotalGSLT
+module
+
+public import Mettapedia.GSLT.LanguageDef.TotalGSLT
 
 /-! An object language with an empty rewrite declaration list has no step.
 Its equations and relation environment stay explicit. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

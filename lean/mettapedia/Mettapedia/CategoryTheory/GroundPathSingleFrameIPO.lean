@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.GroundPathRelativePushout
+module
+
+public import Mettapedia.CategoryTheory.GroundPathRelativePushout
 
 /-!
 # Distinct one-frame contexts can have the same ground value and be minimal
@@ -7,6 +9,8 @@ The universal property depends on typed paths, rather than injectivity of
 their ground action. Distinct final edges cannot have a removable nonempty
 common outer path. The proof checks every competing commuting candidate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

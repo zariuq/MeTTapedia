@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeRecordRunsRealization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Execution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeRecordRunsRealization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Execution
 
 /-!
 # Solution-indexed operational readback of native record runs
@@ -16,6 +18,9 @@ commit one match; guards after the firing's own tells; rules fixed; one store.
 It does not choose a primitive policy for other step constructions.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
@@ -28,9 +33,11 @@ open FragmentsOfTheStep.TransitionMaps
 
 universe u v w
 
+variable {Field : Type} [DecidableEq Field] [FieldIndex Field] {n : Nat}
+
 theorem view_observables {Cell : Field → Type u} {Event : Type u}
     {state : StoreData Cell Event} {environment : state.frame.Carrier}
-    {firstLayout secondLayout : Layout} {firstFields secondFields : (name : Field) → Cell name}
+    {firstLayout secondLayout : (Layout Field)} {firstFields secondFields : (name : Field) → Cell name}
     {firstCursor secondCursor : Nat} {firstPending secondPending : List Event}
     (first : ViewData state firstLayout environment firstFields firstCursor firstPending)
     (second : ViewData state secondLayout environment secondFields secondCursor secondPending) :
@@ -77,9 +84,9 @@ inductive PointedEvent {Cell : Field → Type u} {Record : Type u} {Effect : Fra
   | fire {state : StoreData Cell (Record × Effect.Carrier)} {cursor : Nat}
       {pending : List (Record × Effect.Carrier)}
       (before : PointData state cursor pending)
-      (actual : RuleSyntax.Firing Occurrence extensions (familyProgram clauses) state.frame)
+      (actual : RuleSyntax.Firing (Occurrence Field) extensions (familyProgram clauses) state.frame)
       (admitted : (RuleSyntax.step (frames (AtomData Cell (Record × Effect.Carrier)))
-        Occurrence extensions (familyProgram clauses)).Admits (s := state) actual)
+        (Occurrence Field) extensions (familyProgram clauses)).Admits (s := state) actual)
       {nextCursor : Nat} {nextPending : List (Record × Effect.Carrier)}
       (after : PointData (actual.result (frames (AtomData Cell (Record × Effect.Carrier))) state)
         nextCursor nextPending)
@@ -90,7 +97,7 @@ inductive PointedEvent {Cell : Field → Type u} {Record : Type u} {Effect : Fra
 
 abbrev rawStep {Cell : Field → Type u} {Record : Type u} {Effect : Frame.{u}} {Index : Type v}
     (clauses : Index → QueueClause Cell Record Effect) :=
-  (RuleSyntax.step (frames (AtomData Cell (Record × Effect.Carrier))) Occurrence extensions
+  (RuleSyntax.step (frames (AtomData Cell (Record × Effect.Carrier))) (Occurrence Field) extensions
     (familyProgram clauses)).toStep
 
 def targetTheory {Cell : Field → Type u} {Record : Type u} {Effect : Frame.{u}} {Index : Type v}
@@ -191,7 +198,7 @@ def firingWord {Cell : Field → Type u} {Record : Type u} {Effect : Frame.{u}} 
     {before after : Configuration Cell (Record × Effect.Carrier)} →
     Route (PointedEvent clauses) before after →
       List ((state : StoreData Cell (Record × Effect.Carrier)) ×
-        RuleSyntax.Firing Occurrence extensions (familyProgram clauses) state.frame)
+        RuleSyntax.Firing (Occurrence Field) extensions (familyProgram clauses) state.frame)
   | _, _, .refl _ => []
   | before, _, .cons event rest =>
       ⟨before.state, (forgetEvent event).firing⟩ :: firingWord rest
@@ -363,7 +370,7 @@ def correspondence_of_words {Cell : Field → Type u} {Record : Type u} {Effect 
       WordData edge source events target →
       ∀ (state : StoreData Cell (Record × Effect.Carrier))
         (environment : state.frame.Carrier) (fields : (name : Field) → Cell name)
-        (layout : Layout) (cursor : Nat) (remaining : List (Record × Effect.Carrier)),
+        (layout : (Layout Field)) (cursor : Nat) (remaining : List (Record × Effect.Carrier)),
         ViewData state layout environment fields cursor (events ++ remaining) → read fields = source →
         ∃ execution : ExecutionData (familyProgram clauses) state environment
             (cursor+events.length) remaining events.length, read execution.fields = target) :
@@ -378,50 +385,51 @@ def correspondence_of_words {Cell : Field → Type u} {Record : Type u} {Effect 
 
 section Native
 
-open NativeClauseData ProofExecution TypeFamilySemantics
+open ProofExecution TypeFamilySemantics
 
-attribute [local irreducible] NativeClauseData.signature
+attribute [local irreducible] RecordSignature.signature
 
-variable {ops : Operations} (table : Fin 29 → Syntax ops)
-    (contract : NativeInstanceReadback.Signature (signature ops))
+variable {R : RecordSignature Field} (table : Fin n → Syntax R)
+    (contract : NativeInstanceReadback.Signature (R.signature))
     {received : Registered.State} (profile : SourceProfileModels.ProfileFrame.{w} received)
-    (logical : NativeFieldMeaning.LogicalOperations ops)
-    (casesReading : NativeClauseReadback.Reading (signature ops) (NativeFieldMeaning.clauses table) received)
+    (logical : NativeFieldMeaning.LogicalOperations R)
+    (casesReading : NativeClauseReadback.Reading (R.signature) (NativeFieldMeaning.clauses table) received)
     (instanceReading : NativeInstanceReadback.Reading contract received)
-    (products : NativeFieldPacking.Readings ops received)
+    (products : NativeFieldPacking.Readings R received)
     (other : OperatorFamilies.{w}) (assignment : Assignment.{w})
 
 include logical casesReading instanceReading in
+omit [DecidableEq Field] in
 theorem native_case (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol)
     (domains : model.InhabitedDomains) (sameModel : model = profile.frame.model other assignment)
-    (allow : NativeInstanceReadback.Signature.Allow (native := signature ops) model) :
+    (allow : NativeInstanceReadback.Signature.Allow (native := R.signature) model) :
     ∀ index values effect, (nativeClause table model domains contract allow index).guard values effect →
       contract.instanceValue model allow
-        (NativeFieldPacking.semanticPack ops model
+        (NativeFieldPacking.semanticPack R model
           (fun name => (nativeClause table model domains contract allow index).before name values))
         ((nativeClause table model domains contract allow index).record values) effect
-        (NativeFieldPacking.semanticPack ops model
+        (NativeFieldPacking.semanticPack R model
           (fun name => (nativeClause table model domains contract allow index).after name values)) := by
   intro index values effect valid
   have actual := case_instance table contract profile logical casesReading instanceReading other assignment
     model sameModel allow index values effect valid
-  exact Eq.mp (congrArg₂ (fun (before after : (signature ops).State model) =>
+  exact Eq.mp (congrArg₂ (fun (before after : (R.signature).State model) =>
     contract.instanceValue model allow before (recordValue table model index values) effect after)
     (beforeState_pack table model index values) (afterState_pack table model index values)) actual
 
 include logical casesReading instanceReading in
 noncomputable def nativeReadback (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol)
     (domains : model.InhabitedDomains) (sameModel : model = profile.frame.model other assignment)
-    (allow : NativeInstanceReadback.Signature.Allow (native := signature ops) model) :=
-  readback (nativeClause table model domains contract allow) (NativeFieldPacking.semanticPack ops model)
+    (allow : NativeInstanceReadback.Signature.Allow (native := R.signature) model) :=
+  readback (nativeClause table model domains contract allow) (NativeFieldPacking.semanticPack R model)
     (fun source event target => contract.instanceValue model allow source event.1 event.2 target)
     (native_case table contract profile logical casesReading instanceReading other assignment model domains sameModel allow)
 
 include logical casesReading instanceReading products in
 noncomputable def nativeCorrespondence (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol)
     (domains : model.InhabitedDomains) (sameModel : model = profile.frame.model other assignment)
-    (allow : NativeInstanceReadback.Signature.Allow (native := signature ops) model) :=
-  correspondence_of_words (nativeClause table model domains contract allow) (NativeFieldPacking.semanticPack ops model)
+    (allow : NativeInstanceReadback.Signature.Allow (native := R.signature) model) :=
+  correspondence_of_words (nativeClause table model domains contract allow) (NativeFieldPacking.semanticPack R model)
     (fun source event target => contract.instanceValue model allow source event.1 event.2 target)
     (native_case table contract profile logical casesReading instanceReading other assignment model domains sameModel allow)
     (source_word_at table contract profile logical casesReading instanceReading products other assignment

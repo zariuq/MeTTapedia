@@ -1,4 +1,6 @@
-import Mettapedia.Algebra.SupportSeparatedDecomposition
+module
+
+public import Mettapedia.Algebra.SupportSeparatedDecomposition
 
 /-!
 # One-pass decisions for separated inventory scopes
@@ -11,6 +13,8 @@ the existential composite predicate under the proved support discipline.
 The account counts classifier queries; it does not price predicate evaluation
 or provide funding authority.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

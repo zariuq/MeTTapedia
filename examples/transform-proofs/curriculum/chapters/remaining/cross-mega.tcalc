@@ -1,0 +1,4 @@
+(prove imp_id ((P prop)) (=> P P) (intro (h) h))
+(prove and_elim_l ((P prop) (Q prop)) (=> (and P Q) P) (intro (h) (fst h)))
+(prove ex_falso ((P prop)) (=> False P) (intro (h) (call h P)))
+(prove eq_refl_set ((a set)) (seq a a) (intro (Q h) h))

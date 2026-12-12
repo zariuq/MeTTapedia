@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.TensorDSL.Lowering
+module
+
+public import Mettapedia.Languages.MeTTa.TensorDSL.Lowering
 
 /-!
 # MeTTa Tensor DSL Proof Obligations
 
 Named obligations for the optional tensor profile.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.TensorDSL
 

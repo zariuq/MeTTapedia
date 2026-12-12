@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.InductivePackage
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.InductivePackage
 
 /-!
 # What the left side of a recursor's computation rule knows
@@ -32,6 +34,9 @@ The arguments are typed in the containing package, so they may use constants tha
 declaration's own package does not have. `iota_holds` is the case of the declaration's own
 package.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

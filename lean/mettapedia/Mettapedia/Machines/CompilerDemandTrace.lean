@@ -1,4 +1,7 @@
-import Mathlib.Tactic
+module
+
+import all Batteries.Data.Except
+public import Mathlib.Tactic
 
 /-!
 # Compiler refusals across result demands
@@ -17,6 +20,8 @@ Its application requires all demand reads to be observed and the remaining
 inputs and source authority to stay fixed. Revision-scoped cache validity is a
 separate obligation, as in `RevisionedQueryFacts`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

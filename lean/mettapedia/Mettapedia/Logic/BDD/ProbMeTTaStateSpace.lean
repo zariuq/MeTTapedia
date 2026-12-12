@@ -1,4 +1,6 @@
-import Mettapedia.Logic.BDD.ProbMeTTaSourceSyntax
+module
+
+public import Mettapedia.Logic.BDD.ProbMeTTaSourceSyntax
 
 /-!
 # ProbMeTTa Literal State Space
@@ -24,6 +26,8 @@ Negative example:
 - this file does not model byte-for-byte MeTTa side effects or caching order.
   It formalizes the semantic state carried by those source operators.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.BDDCore
 

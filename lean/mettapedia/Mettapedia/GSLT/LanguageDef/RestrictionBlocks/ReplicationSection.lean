@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Section
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationObjects
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSimulation
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Section
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationObjects
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSimulation
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationErasure
 
 /-!
 # The canonical section of a calculus with replication
@@ -9,11 +12,17 @@ On the closed terms of a presented calculus with restriction and replication, th
 computable section of the static equivalence (`replicationCanonicalSection`): every term is equivalent to its canonical
 form inside the closed carrier, and equivalent terms have one canonical form.
 
-A closed term and its canonical form are related by a chain of laws through object terms (`objectChain_canonR`). A
-chain through object terms from a closed term stays among closed terms (`closed_of_objectChain`): each term on it has
-the sort, is an object, and so has canonical binder metadata. So the chain lies in the carrier's own equivalence
-(`presented_of_objectChain`).
+A closed term and its canonical form are related by a chain of laws through object terms (`objectChain_canonR`). Every
+term on such a chain from a closed term has the sort and is an object; it is closed when it carries no binder display
+name (`closed_of_objectChain`). Typing and matching read no display name, so the chain itself may pass through terms
+with one; between closed terms it is still a chain through closed terms once the names are erased
+(`canonicalObjectChain_of_objectChain`). So the chain lies in the carrier's own equivalence
+(`presented_of_objectChain`), and the canonical form of a closed term, which introduces no display name
+(`canonR_canonical`), is closed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -34,21 +43,30 @@ theorem ObjectChain.isObject_eq {language : LanguageDef} {free : FreeTypeContext
   | symm _ _ _ recurse => exact recurse.symm
   | trans _ _ _ _ _ first second => exact first.trans second
 
-variable {language : LanguageDef} {block : ReplicationBlock} [laws : ReplicationLanguage language block]
+variable {language : LanguageDef}
 
-include laws in
-/-- **A chain through object terms from a closed term ends at a closed term.** -/
+/-- **A chain through object terms from a closed term ends at a closed term**, when its end carries no binder display
+name. -/
 theorem closed_of_objectChain {sort : LangSort language} {first second : Pattern}
     (firstClosed : ClosedTermWellSorted language sort first)
-    (chain : ObjectChain language FreeTypeContext.empty [] (.base sort.1) first second) :
+    (chain : ObjectChain language FreeTypeContext.empty [] (.base sort.1) first second)
+    (secondCanonical : second.hasCanonicalBinderMetadata = true) :
     ClosedTermWellSorted language sort second := by
   have typed : HasType language FreeTypeContext.empty [] second (.base sort.1) :=
     chain.toSortedEquiv.typed_iff.mp firstClosed.1
   have object : isObjectPattern second = true := by
     rw [← chain.isObject_eq]
     exact firstClosed.2.2.2.1
-  exact closed_of_admissible
-    ⟨typed, (metadata_of_typed (block := block.toBlock) _ typed object).1 ⟨_, rfl⟩, object⟩
+  exact closed_of_admissible ⟨typed, secondCanonical, object⟩
+
+/-- **A chain through object terms without display names, from a closed term, stays among closed terms.** -/
+theorem closed_of_canonicalObjectChain {sort : LangSort language} {first second : Pattern}
+    (firstClosed : ClosedTermWellSorted language sort first)
+    (chain : CanonicalObjectChain language FreeTypeContext.empty [] (.base sort.1) first second) :
+    ClosedTermWellSorted language sort second :=
+  closed_of_objectChain firstClosed chain.toObjectChain (chain.canonical_iff.mp firstClosed.2.2.1)
+
+variable {block : ReplicationBlock} [laws : ReplicationLanguage language block]
 
 include laws in
 /-- **A closed term is related to its canonical form by a chain through object terms.** -/
@@ -60,11 +78,12 @@ theorem objectChain_canonR {sort : LangSort language} {process : Pattern}
     (isObject_canonR closed.2.2.2.1) sound.2.toEquationEquiv
 
 include laws in
-/-- **The canonical form of a closed term is a closed term.** -/
+/-- **The canonical form of a closed term is a closed term**: it is reached through object terms and introduces no
+display name. -/
 theorem closed_canonR {sort : LangSort language} {process : Pattern}
     (closed : ClosedTermWellSorted language sort process) :
     ClosedTermWellSorted language sort (canonR block process) :=
-  closed_of_objectChain (block := block) closed (objectChain_canonR closed)
+  closed_of_objectChain closed (objectChain_canonR (block := block) closed) (canonR_canonical closed.2.2.1)
 
 end Mettapedia.GSLT.LanguageDef.RestrictionBlocks
 
@@ -74,23 +93,35 @@ open RestrictionBlocks
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-/-- **A chain through object terms between closed terms is the carrier's own equivalence**: every term on it is
-closed. -/
-theorem presented_of_objectChain {presentation : InteractivePresentation} {block : ReplicationBlock}
-    [laws : ReplicationLanguage presentation.presentation.language block] {first second : Pattern}
-    (chain : ObjectChain presentation.presentation.language FreeTypeContext.empty []
+/-- **A chain through object terms without display names between closed terms is the carrier's own equivalence**:
+every term on it is closed. -/
+theorem presented_of_canonicalObjectChain {presentation : InteractivePresentation} {first second : Pattern}
+    (chain : CanonicalObjectChain presentation.presentation.language FreeTypeContext.empty []
       (.base presentation.interactingLangSort.1) first second) :
     ∀ (firstClosed : ClosedTermWellSorted presentation.presentation.language presentation.interactingLangSort first)
       (secondClosed : ClosedTermWellSorted presentation.presentation.language presentation.interactingLangSort second),
       (presentedEquationSetoid defaultBasePremises presentation).r ⟨first, firstClosed⟩ ⟨second, secondClosed⟩ := by
   induction chain with
-  | rel _ _ step => exact fun _ _ => .rel _ _ step.1.step
+  | rel _ _ step => exact fun _ _ => .rel _ _ step.1.1.step
   | refl => exact fun _ _ => .refl _
   | symm _ _ _ recurse => exact fun firstClosed secondClosed => .symm _ _ (recurse secondClosed firstClosed)
   | trans _ _ _ left _ recurseLeft recurseRight =>
       intro firstClosed secondClosed
-      have middleClosed := closed_of_objectChain (block := block) firstClosed left
+      have middleClosed := closed_of_canonicalObjectChain firstClosed left
       exact .trans _ _ _ (recurseLeft firstClosed middleClosed) (recurseRight middleClosed secondClosed)
+
+/-- **A chain through object terms between closed terms is the carrier's own equivalence**: with the display names
+erased it is a chain through closed terms. -/
+theorem presented_of_objectChain {presentation : InteractivePresentation} {block : ReplicationBlock}
+    [laws : ReplicationLanguage presentation.presentation.language block] {first second : Pattern}
+    (chain : ObjectChain presentation.presentation.language FreeTypeContext.empty []
+      (.base presentation.interactingLangSort.1) first second)
+    (firstClosed : ClosedTermWellSorted presentation.presentation.language presentation.interactingLangSort first)
+    (secondClosed : ClosedTermWellSorted presentation.presentation.language presentation.interactingLangSort second) :
+    (presentedEquationSetoid defaultBasePremises presentation).r ⟨first, firstClosed⟩ ⟨second, secondClosed⟩ :=
+  presented_of_canonicalObjectChain
+    (canonicalObjectChain_of_objectChain (block := block) emptyContext_base firstClosed.2.2.1 secondClosed.2.2.1
+      chain) firstClosed secondClosed
 
 /-- **The canonical section of a calculus with replication.** On the closed interacting terms of an iGSLT whose
 presentation is a calculus with restriction and replication, the canonical form with replication is a computable

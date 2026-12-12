@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeSchedule
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeSchedule
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
 
 /-!
 # Separating examples for the generated HE range return
@@ -8,6 +10,8 @@ An extended waiting scope is not the native instruction's copied
 scope. A legitimate intermediate exit can also change a returned
 name even though the final projection discards both names.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2300
@@ -20,19 +24,32 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom GroundedValue)
 open Spec.Eval.Entry (Value)
 open HERawRangeContinuation
 
-private def held (name : String) : Value := .expression .held [.symbol "Reply",.var name]
-private def failure (name : String) : Value := .expression .active [.symbol "Error",held name,.symbol "Stopped"]
-private def native : GroundedValue := .custom "NativeFunc" "metta_call_return"
-private def space : GroundedValue := .custom "Space" "named"
-private def original : List String := ["retained"]
-private def supplied : Args := ⟨.expression .active [.symbol "f",.var "retained"],failure "exiting",.ofAtom Atom.atomType,space⟩
-private def resumption : Resumption := ⟨supplied,"private-return",native⟩
-private def call : HERawEquationEntry.Call := ⟨supplied.invocation,Atom.atomType,[],original,[]⟩
-private def names : Names := ⟨"private-result","private-return"⟩
-private def saved := chain names call space native original
-private def liveScopes := HERawFunctionFrames.SharedScopes.inherit [saved.scope] 0 ["exiting","only-in-function"]
-private def reached : List String := (liveScopes[0]?).getD []
-private def layout := resumption.layout saved.scope reached
+protected def held (name : String) : Value := .expression .held [.symbol "Reply",.var name]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (held)
+protected def failure (name : String) : Value := .expression .active [.symbol "Error",held name,.symbol "Stopped"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (failure)
+protected def native : GroundedValue := .custom "NativeFunc" "metta_call_return"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (native)
+protected def space : GroundedValue := .custom "Space" "named"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (space)
+protected def original : List String := ["retained"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (original)
+protected def supplied : Args := ⟨.expression .active [.symbol "f",.var "retained"],failure "exiting",.ofAtom Atom.atomType,space⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (supplied)
+protected def resumption : Resumption := ⟨supplied,"private-return",native⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (resumption)
+protected def call : HERawEquationEntry.Call := ⟨supplied.invocation,Atom.atomType,[],original,[]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (call)
+protected def names : Names := ⟨"private-result","private-return"⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (names)
+protected def saved := chain names call space native original
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (saved)
+protected def liveScopes := HERawFunctionFrames.SharedScopes.inherit [saved.scope] 0 ["exiting","only-in-function"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (liveScopes)
+protected def reached : List String := (liveScopes[0]?).getD []
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (reached)
+protected def layout := resumption.layout saved.scope reached
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (layout)
 
 theorem the_layout_uses_the_generated_template_and_the_live_scope_address :
     reachedReadback saved liveScopes 0 (failure "exiting") = some (resumption,layout) ∧
@@ -42,14 +59,19 @@ theorem late_names_extend_the_saved_function_but_not_the_native_instruction :
     layout.functionScope.contains "only-in-function" = true ∧
       layout.nativeScope.contains "only-in-function" = false ∧ layout.chain.scope.contains "only-in-function" = false := by cbv
 
-private def starting : RawBindingScopeExit.Frame := [⟨["exiting","retained"],"exiting",none⟩]
-private def afterAlias : RawBindingScopeExit.Frame := [⟨["retained"],"retained",none⟩]
+protected def starting : RawBindingScopeExit.Frame := [⟨["exiting","retained"],"exiting",none⟩]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (starting)
+protected def afterAlias : RawBindingScopeExit.Frame := [⟨["retained"],"retained",none⟩]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (afterAlias)
 private def preservesBoth : RawBindingScopeExit.Schedule := ⟨["exiting","retained"],[]⟩
 private def redisplays : RawBindingScopeExit.Schedule := ⟨["exiting","retained"],[⟨"exiting",["retained"]⟩]⟩
-private def outsideOne : RawBindingScopeExit.Schedule := ⟨["retained"],[⟨"retained",[]⟩]⟩
-private def outsideBoth : RawBindingScopeExit.Schedule :=
+protected def outsideOne : RawBindingScopeExit.Schedule := ⟨["retained"],[⟨"retained",[]⟩]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (outsideOne)
+protected def outsideBoth : RawBindingScopeExit.Schedule :=
   ⟨["exiting","retained"],[⟨"exiting",["retained"]⟩,⟨"retained",[]⟩]⟩
-private def noNames (_ : String) := false
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (outsideBoth)
+protected def noNames (_ : String) := false
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (noNames)
 
 theorem the_reached_range_readback_cannot_be_replaced_by_the_outer_exit :
     supplied.shortcut = some (failure "exiting") ∧
@@ -78,7 +100,7 @@ theorem the_reached_range_readback_cannot_be_replaced_by_the_outer_exit :
   have distinct : (failure "retained").erase ≠ (failure "exiting").erase := by
     have erasure (name : String) : (failure name).erase =
         .expression [.symbol "Error",.expression [.symbol "Reply",.var name],.symbol "Stopped"] := by
-      simp only [failure,held,Value.erase,List.map_cons,List.map_nil]
+      simp only [HERawRangeReadbackControls.failure,held,Value.erase,List.map_cons,List.map_nil]
     rw [erasure "retained",erasure "exiting"]
     intro same
     have payload := (List.cons.inj (List.cons.inj (Atom.expression.inj same)).2).1
@@ -97,11 +119,16 @@ theorem a_private_fill_keeps_the_inserted_mark_or_leaves_the_cyclic_occurrence :
     decide
   · cbv
 
-private def checkedResult := held "retained"
-private def checkedArgs : Args := {supplied with received := checkedResult}
-private def checkedLayout := ({resumption with args := checkedArgs} : Resumption).layout saved.scope reached
-private def keepsFrame : RawBindingScopeExit.Frame := [⟨["retained"],"retained",some (held "open")⟩]
-private def inner := checkedLayout.checkedChild checkedArgs "inner-return"
+protected def checkedResult := held "retained"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (checkedResult)
+protected def checkedArgs : Args := {supplied with received := checkedResult}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (checkedArgs)
+protected def checkedLayout := ({resumption with args := checkedArgs} : Resumption).layout saved.scope reached
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (checkedLayout)
+protected def keepsFrame : RawBindingScopeExit.Frame := [⟨["retained"],"retained",some (held "open")⟩]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (keepsFrame)
+protected def inner := checkedLayout.checkedChild checkedArgs "inner-return"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (inner)
 
 theorem a_checked_held_result_survives_every_protecting_scope :
     checkedArgs.shortcut = none ∧
@@ -118,9 +145,10 @@ theorem a_checked_held_result_survives_every_protecting_scope :
   · intro found
     exact (by decide : ("private-return" : String) ≠ "retained") (List.mem_singleton.mp found)
 
-private def wrongTemplate : Value := .expression .active [
+protected def wrongTemplate : Value := .expression .active [
   .symbol "chain",.expression .active [.symbol "function",supplied.returnNativeInstruction native],
   .var "private-return",returnAtom (.var "unrelated")]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (wrongTemplate)
 
 theorem a_mismatched_private_binder_is_not_a_generated_return :
     decodeResumption wrongTemplate = none := by cbv
@@ -137,7 +165,7 @@ open HELiveRawBodies
 open HERawTypedPreparation (CastReads)
 open ScheduledAlternatives (Source SourceStep)
 
-private def env : Environment Unit Unit where
+protected def env : Environment Unit Unit where
   view _ _ := Space.empty
   services := {contextPayload := fun _ => space, nativeCall := fun _ _ _ _ _ _ _ _ => False}
   dispatch := {executable := fun _ => False, outcome := fun _ _ _ => False}
@@ -145,22 +173,33 @@ private def env : Environment Unit Unit where
   equations := fun _ _ _ _ _ => none
   classes := fun _ _ => RawBindingReconciliation.structural
   maxStackDepth := 1
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (env)
 
-private def snapshot : HEImportedSymbolTypes.Snapshot := ⟨⟨⟨Space.empty,[]⟩,fun _ => Space.empty⟩,0⟩
-private def views (_ : Unit) : CastReads Unit := ⟨TypeSubst,HEImportedPullControls.source,⟨1,1⟩,fun _ => snapshot.read,none⟩
-private def signature : SelectedTypePolicy := ⟨.expression [.symbol "->",Atom.atomType],[],Atom.atomType,rfl⟩
-private def site : Site Unit Nat := ⟨0,.head ⟨⟨[],[],.active,.symbol "caller",[],Atom.atomType⟩,signature⟩,(),[],[],none,none⟩
-private def world : Session Unit Nat :=
+protected def snapshot : HEImportedSymbolTypes.Snapshot := ⟨⟨⟨Space.empty,[]⟩,fun _ => Space.empty⟩,0⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (snapshot)
+protected def views (_ : Unit) : CastReads Unit := ⟨TypeSubst,HEImportedPullControls.source,⟨1,1⟩,fun _ => snapshot.read,none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (views)
+protected def signature : SelectedTypePolicy := ⟨.expression [.symbol "->",Atom.atomType],[],Atom.atomType,rfl⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (signature)
+protected def site : Site Unit Nat := ⟨0,.head ⟨⟨[],[],.active,.symbol "caller",[],Atom.atomType⟩,signature⟩,(),[],[],none,none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (site)
+protected def world : Session Unit Nat :=
   { ambient := ()
     names := ⟨[names.result,names.returned],2⟩
     parentScope := fun _ => some []
     sharedScopes := liveScopes }
-private def cursor := (⟨evalOperand call space,saved.scope,[],.rangeResult saved 0⟩ : HERawFunctionFrames.Cursor)
-private def demand := ReturnDemand.ofCall call Atom.atomType
-private abbrev steps := machineInstruction (Parent := Nat) env .ready views 0
-private abbrev State := Source (Session Unit Nat) (ExpressionCollection.Job (Work Unit Nat) Atom Answer) Answer
-private def pending (work : Work Unit Nat) : State := ⟨world,[.ordinary work],[]⟩
-private def result : State := ⟨world,[],[.raw (failure "retained",[])]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (world)
+protected def cursor := (⟨evalOperand call space,saved.scope,[],.rangeResult saved 0⟩ : HERawFunctionFrames.Cursor)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (cursor)
+protected def demand := ReturnDemand.ofCall call Atom.atomType
+protected abbrev steps := machineInstruction (Parent := Nat) env .ready views 0
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (steps)
+protected abbrev State := Source (Session Unit Nat) (ExpressionCollection.Job (Work Unit Nat) Atom Answer) Answer
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (State)
+protected def pending (work : Work Unit Nat) : State := ⟨world,[.ordinary work],[]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (pending)
+protected def result : State := ⟨world,[],[.raw (failure "retained",[])]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeReadbackControls (result)
 
 /-- The changed scheduler, not just the readback relation, publishes
 the name chosen by the generated intermediate return. -/
@@ -168,7 +207,7 @@ theorem the_scheduled_range_reports_the_intermediate_alias :
     let schedule := ScheduledAlternatives.machine Unit steps
     ∃ (first last : Fired schedule) (path : Quiver.Path first last),
       Represents first (ScheduledAlternatives.quiescent Unit
-        (pending (.functionValue site demand cursor (failure "exiting") starting))) ∧
+        (pending (.functionValue site HERawRangeReadbackControls.demand cursor (failure "exiting") starting))) ∧
       Represents last (ScheduledAlternatives.quiescent Unit result) ∧
       observePath (publication schedule) path = [.raw (failure "retained",[])] := by
   have caseStudy := the_reached_range_readback_cannot_be_replaced_by_the_outer_exit
@@ -177,7 +216,7 @@ theorem the_scheduled_range_reports_the_intermediate_alias :
   have expose : cursor.Exits world.sharedScopes starting preservesBoth (failure "exiting") (failure "exiting") starting :=
     (RawBindingScopeExit.exit_exact ..).mpr (by cbv)
   have resumed : Relation.ReflTransGen (SourceStep steps)
-      (pending (.functionValue site demand cursor (failure "exiting") starting))
+      (pending (.functionValue site HERawRangeReadbackControls.demand cursor (failure "exiting") starting))
       (pending (.rangeReadback site layout.shortcutWord (failure "exiting") starting)) :=
     range_receives_at_suffix [] [] rfl rfl expose
       (resume_range_exact.mpr ⟨resumption,layout,read,rfl,prepare_stopped_range stopped⟩)

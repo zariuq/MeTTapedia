@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RegexSelectionLowering
-import Mettapedia.Computability.RegularLanguages.Repetition
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexSelectionLowering
+public import Mettapedia.Computability.RegularLanguages.Repetition
 
 /-!+# Counted repetition as source elaboration
 
@@ -9,6 +11,8 @@ after an additional copy. Optional tails are nested rather than independent.
 Source capture layout remains separate from the executable pattern, so a zero
 count can omit all instructions without deleting a declared group identity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 open scoped Computability

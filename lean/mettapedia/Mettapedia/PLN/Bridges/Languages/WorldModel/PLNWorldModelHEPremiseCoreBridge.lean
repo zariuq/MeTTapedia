@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.CoreFragment
-import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelRuntimeBridge
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CoreFragment
+public import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelRuntimeBridge
 
 /-!
 # HE Premise-Core Fragment -> WM Bridge
@@ -19,6 +21,9 @@ Negative example:
 - this is not yet a guarded-source execution theorem
 - this does not identify premise-bearing HE reduction with TwoSortPiSigmaId `A/B/C1`
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelHEPremiseCoreBridge
 

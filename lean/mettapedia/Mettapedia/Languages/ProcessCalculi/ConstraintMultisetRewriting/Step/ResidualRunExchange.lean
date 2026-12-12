@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.InterchangeTrace
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Cells
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.InterchangeTrace
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Cells
 
 /-!
 # Moving one admitted event past a complete native run
@@ -9,6 +11,8 @@ transport the continuation between the resulting frames. The
 construction yields two real executions and their trace interchange; it does
 not require literal equality of the frames or final native states.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

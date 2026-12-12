@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ABVisibleState
-import Mettapedia.Computability.PNP.ExactABDecisionListFamily
+module
+
+public import Mettapedia.Computability.PNP.ABVisibleState
+public import Mettapedia.Computability.PNP.ExactABDecisionListFamily
 
 /-!
 # P vs NP grassroots: pull back the raw `(a, b)` decision-list route
@@ -14,6 +16,8 @@ Once those ingredients are supplied, the exact-data domain compression and
 exact-recovery theorems follow immediately from the concrete raw-bit family
 already defined on the exact post-switch data domain.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

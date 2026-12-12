@@ -1,0 +1,8 @@
+; Lean/16_binders_debruijn.lean: shifting and substituting on nameless terms, the five computations.
+; This lesson is about the numbers, so it is written with them: run it with nameless.tcalc alone.
+(prove shift-keeps-bound-var-under-lam (= (shift 1 (lam (var 0))) (lam (var 0))) compute)
+(prove shift-moves-free-var-under-lam (= (shift 1 (lam (var 1))) (lam (var 2))) compute)
+(prove subst-hits-target (= (subst 0 (var 42) (var 0)) (var 42)) compute)
+(prove subst-skips-bound-var-under-lam (= (subst 0 (var 42) (lam (var 0))) (lam (var 0))) compute)
+(prove subst-traverses-application
+  (= (subst 0 (var 7) (app (var 0) (lam (var 1)))) (app (var 7) (lam (var 8)))) compute)

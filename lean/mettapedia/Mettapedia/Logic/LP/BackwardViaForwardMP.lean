@@ -1,12 +1,18 @@
-import Mathlib.Tactic
-import Mathlib.Logic.Relation
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationSpec
+module
+
+public import Mathlib.Tactic
+public import Mathlib.Logic.Relation
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationSpec
+import all Init.Prelude
 
 /-!
 Nil Geisweiller's backward-via-forward propositional MP fragment, following
 `github.com/ngeiswei/chaining`
 (`experimental/backward-via-forward/bfc-xp.metta`).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.BackwardViaForwardMP
 

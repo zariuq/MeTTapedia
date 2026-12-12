@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RegexRequests
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexRequests
 
 /-!
 # Finite-depth completeness of regex requests
@@ -7,6 +9,9 @@ Increasing the premise budget preserves every successful result. Every
 well-formed structural request succeeds at some finite budget. The budget
 counts derivation depth, not elapsed time or a machine-cost bound.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

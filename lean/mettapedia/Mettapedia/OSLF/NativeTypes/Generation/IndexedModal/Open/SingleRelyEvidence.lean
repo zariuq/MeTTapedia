@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.ContinuationSemantics
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.ContinuationSemantics
 
 /-! # Membership evidence retained by the actual request telescope -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -18,7 +23,7 @@ open Mettapedia.OSLF.Framework.ModalHypercube (HSort)
 universe u
 variable {D : CubeEnrichment.Signature} (vertex : Vertex D)
 
-private def headEvidence {n m : Nat} {context : ContextExpr (symbols D) m}
+def headEvidence {n m : Nat} {context : ContextExpr (symbols D) m}
     {target : D.Carrier} {sort : HSort} {entry : D.Carrier × TermExpr (symbols D) n}
     {remaining : List (D.Carrier × TermExpr (symbols D) n)}
     {mapping : Substitution (symbols D) n m}
@@ -42,7 +47,7 @@ private def headEvidence {n m : Nat} {context : ContextExpr (symbols D) m}
   rw [same] at tree
   exact tree
 
-private theorem weakenTwice_comp {n m k : Nat} (mapping : Substitution (symbols D) n m)
+theorem weakenTwice_comp {n m k : Nat} (mapping : Substitution (symbols D) n m)
     (later : Substitution (symbols D) (m + 2) k) :
     composeSubstitution (weakenTwice mapping) later =
       composeSubstitution mapping
@@ -51,7 +56,7 @@ private theorem weakenTwice_comp {n m k : Nat} (mapping : Substitution (symbols 
   simp only [composeSubstitution, weakenTwice, TermExpr.substitute_rename]
   rfl
 
-private def Witnesses {n m : Nat} {context : ContextExpr (symbols D) m}
+def Witnesses {n m : Nat} {context : ContextExpr (symbols D) m}
     {target : D.Carrier} {sort : HSort} {relies : List (D.Carrier × TermExpr (symbols D) n)}
     (mapping : Substitution (symbols D) n m)
     (result : ContinuationSyntax.Result vertex context target sort relies) : Type :=
@@ -60,7 +65,7 @@ private def Witnesses {n m : Nat} {context : ContextExpr (symbols D) m}
       (typingType relies[position].1 (result.values position)
         (relies[position].2.substitute (composeSubstitution mapping result.projection))))
 
-private def prependWitnesses {n m : Nat} {context : ContextExpr (symbols D) m}
+def prependWitnesses {n m : Nat} {context : ContextExpr (symbols D) m}
     {target : D.Carrier} {sort : HSort} {entry : D.Carrier × TermExpr (symbols D) n}
     {remaining : List (D.Carrier × TermExpr (symbols D) n)}
     {mapping : Substitution (symbols D) n m}
@@ -99,7 +104,7 @@ private def prependWitnesses {n m : Nat} {context : ContextExpr (symbols D) m}
       rw [weakenTwice_comp] at typed
       exact typed
 
-private def witnesses {n m : Nat} (target : D.Carrier) (sort : HSort)
+def witnesses {n m : Nat} (target : D.Carrier) (sort : HSort)
     (relies : List (D.Carrier × TermExpr (symbols D) n))
     (mapping : Substitution (symbols D) n m) {context : ContextExpr (symbols D) m}
     (formed : Derivation (Theory vertex) (.context context))

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.WMCalculusOverlapSortedBoundary
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusOverlapSortedBoundary
 
 /-!
 # A checked forgetting vertex
@@ -9,6 +11,9 @@ erase that premise or turn forgetting into unconditional observation equality.
 This module checks formation and rule sorting for the scope-only vertex, not
 semantic soundness of an arbitrary relation environment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

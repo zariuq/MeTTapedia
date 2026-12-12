@@ -14,14 +14,19 @@ Unknown constructors still linearize deterministically via symbolic fallback,
 so coverage expansion can proceed incrementally without returning `∅`.
 -/
 
-import Mettapedia.Languages.GF.HandCrafted.Abstract
-import Mettapedia.Languages.GF.HandCrafted.English.Syntax
-import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-import Mettapedia.Languages.GF.HandCrafted.English.Relatives
-import Mettapedia.Languages.GF.HandCrafted.English.Properties
-import Mettapedia.Languages.GF.HandCrafted.English.Linearization.Types
-import Mettapedia.Languages.GF.HandCrafted.English.Linearization.Compose
-import Mettapedia.Languages.GF.HandCrafted.English.Linearization.Render
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.Abstract
+public import Mettapedia.Languages.GF.HandCrafted.English.Syntax
+public import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
+public import Mettapedia.Languages.GF.HandCrafted.English.Relatives
+public import Mettapedia.Languages.GF.HandCrafted.English.Properties
+public import Mettapedia.Languages.GF.HandCrafted.English.Linearization.Types
+public import Mettapedia.Languages.GF.HandCrafted.English.Linearization.Compose
+public import Mettapedia.Languages.GF.HandCrafted.English.Linearization.Render
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.English.Linearization
 
@@ -32,7 +37,7 @@ open Syntax Pronouns Relatives
 open Nouns Verbs Adjectives
 /-! ## Lexical Leaves -/
 
-private def nounByName? (name : String) : Option EnglishNoun :=
+def nounByName? (name : String) : Option EnglishNoun :=
   match name with
   | "man_N" => some man_N
   | "woman_N" => some woman_N
@@ -44,7 +49,7 @@ private def nounByName? (name : String) : Option EnglishNoun :=
   | "ox_N" => some ox_N
   | _ => none
 
-private def adjByName? (name : String) : Option EnglishAdj :=
+def adjByName? (name : String) : Option EnglishAdj :=
   match name with
   | "good_A" => some good_A
   | "bad_A" => some bad_A
@@ -54,7 +59,7 @@ private def adjByName? (name : String) : Option EnglishAdj :=
   | "interesting_A" => some interesting_A
   | _ => none
 
-private def verbByName? (name : String) : Option EnglishVerb :=
+def verbByName? (name : String) : Option EnglishVerb :=
   match name with
   | "be_V" => some be_V
   | "have_V" => some have_V
@@ -74,7 +79,7 @@ private def verbByName? (name : String) : Option EnglishVerb :=
   | "read_V" => some read_V
   | _ => none
 
-private def v2ByName? (name : String) : Option EnglishV2 :=
+def v2ByName? (name : String) : Option EnglishV2 :=
   match name with
   | "love_V2" => some love_V2
   | "see_V2" => some see_V2
@@ -93,7 +98,7 @@ private def v2ByName? (name : String) : Option EnglishV2 :=
   | "have_V2" => some (mkV2 have_V)
   | _ => none
 
-private def pronByName? (name : String) : Option EnglishNP :=
+def pronByName? (name : String) : Option EnglishNP :=
   match name with
   | "i_Pron" => some i_Pron
   | "we_Pron" => some we_Pron
@@ -106,7 +111,7 @@ private def pronByName? (name : String) : Option EnglishNP :=
   | "they_Pron" => some they_Pron
   | _ => none
 
-private def detByName? (name : String) : Option EnglishDet :=
+def detByName? (name : String) : Option EnglishDet :=
   match name with
   | "every_Det" => some every_Det
   | "few_Det" => some few_Det
@@ -121,7 +126,7 @@ private def detByName? (name : String) : Option EnglishDet :=
   | "those_Det" => some those_Det
   | _ => none
 
-private def prepByName? (name : String) : Option EnglishPrep :=
+def prepByName? (name : String) : Option EnglishPrep :=
   match name with
   | "in_Prep" => some in_Prep
   | "on_Prep" => some on_Prep
@@ -134,7 +139,7 @@ private def prepByName? (name : String) : Option EnglishPrep :=
   | "at_Prep" => some at_Prep
   | _ => none
 
-private def conjByName? (name : String) : Option EnglishConj :=
+def conjByName? (name : String) : Option EnglishConj :=
   match name with
   | "and_Conj" => some and_Conj
   | "or_Conj" => some or_Conj
@@ -143,7 +148,7 @@ private def conjByName? (name : String) : Option EnglishConj :=
   | "neither7nor_DConj" => some neither_nor_Conj
   | _ => none
 
-private def subjByName? (name : String) : Option EnglishSubj :=
+def subjByName? (name : String) : Option EnglishSubj :=
   match name with
   | "when_Subj" => some when_Subj
   | "if_Subj" => some if_Subj
@@ -155,14 +160,14 @@ private def subjByName? (name : String) : Option EnglishSubj :=
   | "while_Subj" => some while_Subj
   | _ => none
 
-private def quantByName? (name : String) : Option EnglishQuant :=
+def quantByName? (name : String) : Option EnglishQuant :=
   match name with
   | "no_Quant" => some { sSg := "no", sPl := "no", isDef := false }
   | "this_Quant" => some { sSg := "this", sPl := "these", isDef := true }
   | "that_Quant" => some { sSg := "that", sPl := "those", isDef := true }
   | _ => none
 
-private def v3ByName? (name : String) : Option EnglishV3Frame :=
+def v3ByName? (name : String) : Option EnglishV3Frame :=
   match name with
   | "add_V3" => some { verb := regV "add", c2 := "", c3 := "to" }
   | "give_V3" => some { verb := give_V, c2 := "", c3 := "to" }
@@ -171,7 +176,7 @@ private def v3ByName? (name : String) : Option EnglishV3Frame :=
   | "talk_V3" => some { verb := regV "talk", c2 := "to", c3 := "about" }
   | _ => none
 
-private def v2compByName? (name : String) : Option EnglishV2CompFrame :=
+def v2compByName? (name : String) : Option EnglishV2CompFrame :=
   match name with
   | "can8know_VV" => some { verb := mk5V "can" "can" "could" "could" "can", objPrep := "", compPrep := "", kind := .vp }
   | "can_VV" => some { verb := mk5V "can" "can" "could" "could" "can", objPrep := "", compPrep := "", kind := .vp }
@@ -190,7 +195,7 @@ private def v2compByName? (name : String) : Option EnglishV2CompFrame :=
   | "paint_V2A" => some { verb := regV "paint", objPrep := "", compPrep := "", kind := .ap }
   | _ => none
 
-private def digitByName? (name : String) : Option String :=
+def digitByName? (name : String) : Option String :=
   match name with
   | "n2" | "D_2" => some "2"
   | "n3" | "D_3" => some "3"
@@ -435,7 +440,7 @@ def dispatchApplyTagged (tag : DispatchTag) (args : List EngValue) : Option EngV
     | _, _ => none
   | _, _ => none
 
-private def dispatchApplyLegacy (f : FunctionSig) (args : List EngValue) : Option EngValue :=
+def dispatchApplyLegacy (f : FunctionSig) (args : List EngValue) : Option EngValue :=
   match f.name, args with
   -- Core noun phrase pipeline
   | "UseN", [x] => x.asN? |>.map (fun n => .cn (linUseN n))

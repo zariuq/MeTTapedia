@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Native.Selection
-import Mettapedia.Languages.Agda.Adequacy.AdministrativeReflection
+module
+
+public import Mettapedia.Languages.Agda.Native.Selection
+public import Mettapedia.Languages.Agda.Adequacy.AdministrativeReflection
 
 /-!
 # Independent source soundness of structural proof production
@@ -9,6 +11,9 @@ independent source interpretation. A successful search supplies a native tree;
 reflection of that tree supplies the source derivation. The producer does not
 read the source specification or its metatheoretic proofs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

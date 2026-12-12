@@ -1,15 +1,19 @@
-import Mettapedia.Computability.PNP.PNPv13SwitchingInstantiationCore
-import Mettapedia.Computability.PNP.PNPv13SwitchingInstantiationConcrete
-import Mettapedia.Computability.PNP.PNPv13SwitchingHistoryConcretePrefix
-import Mettapedia.Computability.PNP.PNPv13SwitchingFieldedSuffixObstructions
-import Mettapedia.Computability.PNP.PNPv13SwitchingFailureLocalization
-import Mettapedia.Computability.PNP.PNPv13BoolPairProductObstructions
+module
+
+public import Mettapedia.Computability.PNP.PNPv13SwitchingInstantiationCore
+public import Mettapedia.Computability.PNP.PNPv13SwitchingInstantiationConcrete
+public import Mettapedia.Computability.PNP.PNPv13SwitchingHistoryConcretePrefix
+public import Mettapedia.Computability.PNP.PNPv13SwitchingFieldedSuffixObstructions
+public import Mettapedia.Computability.PNP.PNPv13SwitchingFailureLocalization
+public import Mettapedia.Computability.PNP.PNPv13BoolPairProductObstructions
 
 /-!
 # Regression checks for the PNP v13 switching instantiation interface
 
 This module contains the prefix and concrete-cell regression checks.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PNPv13SwitchingInstantiationRegression
 

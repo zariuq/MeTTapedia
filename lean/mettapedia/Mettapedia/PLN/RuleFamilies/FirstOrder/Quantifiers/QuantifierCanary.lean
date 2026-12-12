@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.Soundness
-import Mettapedia.PLN.TruthValues.PLNIndefiniteTruth
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.Soundness
+public import Mettapedia.PLN.TruthValues.PLNIndefiniteTruth
 
 /-!
 # PLN First-Order Quantifier Canary Suite
@@ -17,6 +19,8 @@ We include both positive and negative canaries:
 - positive: laws that should always hold in the current semantics;
 - negative: formulas that should *not* be assumed in the `isTrue`-filtered setting.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
 

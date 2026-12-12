@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationAdequacy
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationAdequacy
 
 /-!
 # The quantifier over proposition codes, at its own type of codes
@@ -20,6 +22,8 @@ input, which is part of the entry and so smaller than the token. The families'
 values there are related by the clause of `f` and `f'` at `prop → prop` at the
 function entries of the witness whose inputs the entry's input entails.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

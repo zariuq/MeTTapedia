@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.DiscreteDoublePushout
+module
+
+public import Mettapedia.GSLT.Causality.DiscreteDoublePushout
 
 /-!
 # Double-pushout, single-pushout and sesqui-pushout rewriting of a space, side by side
@@ -51,6 +53,8 @@ So on spaces the three regimes agree on identification-respecting matches; on a 
 consumes one occurrence, the single pushout fires and deletes it, the double pushout refuses it, and the
 sesqui-pushout has no derivation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.CestaIntegerDeclarations
-import Mettapedia.Languages.C11.IntegerObjectSequences
+module
+
+public import Mettapedia.Languages.C11.CestaIntegerDeclarations
+public import Mettapedia.Languages.C11.IntegerObjectSequences
 
 /-!
 # Checked Cesta declarations reserving integer object lifetimes
@@ -21,6 +23,9 @@ correspondence. Joining reservation to the complete statement/control machine
 and scheduling every non-VLA declaration at block entry are further source
 composition obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

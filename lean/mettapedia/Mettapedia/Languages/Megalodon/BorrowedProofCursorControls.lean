@@ -1,4 +1,10 @@
-import Mettapedia.Languages.Megalodon.BorrowedProofCursor
+module
+
+public import Mettapedia.Languages.Megalodon.BorrowedProofCursor
+import all Mettapedia.Languages.Megalodon.BorrowedProofCursor
+import all Mettapedia.Languages.Megalodon.ProofJudgment
+import all Mettapedia.Machines.Cursor.ProofChecking
+@[expose] public section
 
 /-! # Context, ordered premises, selected theories and retained Megalodon cursors -/
 
@@ -13,16 +19,16 @@ open Mettapedia.Machines
 open Mettapedia.GSLT.Distinction.ProductiveBlocks (Outcome)
 open Mettapedia.Machines.Cursor.ProofChecking
 
-private def p : MathdataKernel.Tm := .named "p"
-private def q : MathdataKernel.Tm := .named "q"
-private def environment : Environment :=
+def p : MathdataKernel.Tm := .named "p"
+def q : MathdataKernel.Tm := .named "q"
+def environment : Environment :=
   { terms := [⟨"p", .prop, none⟩, ⟨"q", .prop, none⟩]
     known := [⟨"implication", .imp p q⟩, ⟨"premise", p⟩] }
-private def emptyContext : Context := ⟨0, [], []⟩
-private def workingContext : Context := ⟨0, [], [.imp p q, p]⟩
-private def assumptionContext : Context := emptyContext.proofBinder p
+def emptyContext : Context := ⟨0, [], []⟩
+def workingContext : Context := ⟨0, [], [.imp p q, p]⟩
+def assumptionContext : Context := emptyContext.proofBinder p
 
-private def source : Source := ⟨1, fun address => match address with
+def source : Source := ⟨1, fun address => match address with
   | 10 => some ⟨⟨workingContext, .imp p q⟩, .hyp 0, [], 10⟩
   | 20 => some ⟨⟨workingContext, p⟩, .hyp 1, [], 20⟩
   | 30 => some ⟨⟨workingContext, q⟩, .proofApp p, [10, 20], 30⟩
@@ -35,7 +41,7 @@ private def source : Source := ⟨1, fun address => match address with
   | 80 => some ⟨⟨emptyContext, p⟩, .known "premise", [], 80⟩
   | _ => none⟩
 
-private def checked (env : Environment) (schedule : List Nat) (address : Nat) : Option Judgment := do
+def checked (env : Environment) (schedule : List Nat) (address : Nat) : Option Judgment := do
   let cursor ← (begin env 8 source).advance schedule
   pure (← cursor.root address).judgment
 
@@ -63,8 +69,8 @@ theorem profile_without_axiom_refuses :
     checked { environment with known := [⟨"implication", .imp p q⟩] } [80] 80 = none := by decide +kernel
 theorem unchecked_future_parent_refused : checked environment [30, 10, 20] 30 = none := by decide +kernel
 
-private def workerMachine := Mettapedia.Machines.Cursor.ProofChecking.machine (interface environment 8) source
-private def work := start (begin environment 8 source) [10, 20, 30]
+def workerMachine := Mettapedia.Machines.Cursor.ProofChecking.machine (interface environment 8) source
+def work := start (begin environment 8 source) [10, 20, 30]
 
 theorem resume_exact (first extra : Nat) :
     OutcomeRunner.run workerMachine (first + extra) work =
@@ -77,7 +83,7 @@ theorem unused_bad_row_invalidates_batch :
     completedVerdict (OutcomeRunner.run workerMachine 6
       (start (begin environment 8 source) [10, 20, 30, 60])) = some false := by decide +kernel
 
-private def retained (outcome : Outcome (Work (interface environment 8) source)
+def retained (outcome : Outcome (Work (interface environment 8) source)
     (Report (interface environment 8) source) Empty) :
     Option (List Nat × Nat × Option Judgment) :=
   match outcome with
@@ -92,3 +98,5 @@ theorem refusal_keeps_prefix_and_suffix :
         some ([60, 20], 3, some ⟨workingContext, q⟩) := by decide +kernel
 
 end Mettapedia.Languages.Megalodon.BorrowedProofCursor.Controls
+
+end

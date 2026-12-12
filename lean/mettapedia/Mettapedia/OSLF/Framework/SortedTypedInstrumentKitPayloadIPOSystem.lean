@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitReconstruction
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentPayloadIPOSystem
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitReconstruction
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentPayloadIPOSystem
 
 /-!
 # Complete typed kit firings with same-fixed-point payload labels
@@ -12,6 +14,8 @@ introduced. The ambient value family is retained for the heterogeneous
 payload vocabulary, while complete firing comparison is proved at supported
 states. Fresh probe rigidity is earned from its empty payload family.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationOrders
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationOrders
 
 /-!
 # Similar blocks with replication
@@ -12,6 +14,9 @@ The readings of a block are its sorted components with parts read again, under e
 (`readingOrders`), one of each replicated component kept (`readingsR`); similar blocks have the same readings (`readingsR_same`), so the
 least reading, the canonical form's last step, is the same (`least_reading_eq`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

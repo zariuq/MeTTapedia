@@ -1,7 +1,9 @@
-import Mettapedia.Machines.RefocusingSchedules
-import Mettapedia.Machines.RefocusingAuthored
-import Mettapedia.GSLT.Contracts.AdministrationJoins
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
+module
+
+public import Mettapedia.Machines.RefocusingSchedules
+public import Mettapedia.Machines.RefocusingAuthored
+public import Mettapedia.GSLT.Contracts.AdministrationJoins
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
 
 /-!
 # Refocusing controls and an arithmetic adequacy instance
@@ -21,6 +23,9 @@ terminal need not be the first success, that treating a blocked term as
 administration erases a fault, that refocusing completeness rejects a wrong
 decomposition, and that merging equal contracta loses an occurrence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

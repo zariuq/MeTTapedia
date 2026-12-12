@@ -1,6 +1,8 @@
-import Mettapedia.GraphTheory.Representation.RepresentationGSLT
-import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
-import Mettapedia.OSLF.MeTTaIL.Export
+module
+
+public import Mettapedia.GraphTheory.Representation.RepresentationGSLT
+public import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
+public import Mettapedia.OSLF.MeTTaIL.Export
 
 /-!
 # An ergonomic, compositional surface language for graph representations
@@ -17,6 +19,9 @@ leg, and `then` retains the authored order of legs.  Endpoint compatibility is
 an elaboration obligation for the later exact codec; the surface grammar does
 not pretend to prove it merely by parsing.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation.SurfaceLanguage
 

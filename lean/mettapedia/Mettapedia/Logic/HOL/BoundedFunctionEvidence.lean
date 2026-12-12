@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.VectorTabulationGuard
-import Mettapedia.Logic.HOL.UniversalArgumentProofs
+module
+
+public import Mettapedia.Logic.HOL.VectorTabulationGuard
+public import Mettapedia.Logic.HOL.UniversalArgumentProofs
 
 /-!
 # Uniform retained assembly of bounded function membership
@@ -8,6 +10,9 @@ The point proof is supplied under every typed substitution. Universal
 introduction and its proof-fragment property are established before a
 particular element predicate is substituted into the construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.BoundedFunctionEvidence

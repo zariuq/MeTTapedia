@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.KeyedImprovementSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PureCallPortfolio
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.KeyedImprovementSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PureCallPortfolio
 
 /-!
 # Checked authored entry for a keyed-improvement block
@@ -9,6 +11,9 @@ and local-variable names are parameters. The completed observation contains
 the full state and exact answer list. Exact pages decline, and failed private
 validation selects reference execution without publishing a partial edit.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

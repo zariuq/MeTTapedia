@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Decision.FiniteMuCalculus
-import Mettapedia.OSLF.NativeTypes.Semantics.ModalFormula
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.FiniteMuCalculus
+public import Mettapedia.OSLF.NativeTypes.Semantics.ModalFormula
 
 /-!
 # The shared modal fragment in the existing fixed-point language
@@ -9,6 +11,9 @@ into the modal μ-calculus. Leaves become explicit environment slots. Spatial
 separation is refused by this translation and continues to use its spatial
 strategy; it is never interpreted as an opaque Boolean observation here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.PathMapBridge
-import Mettapedia.OSLF.MeTTaIL.Engine
+module
+
+public import Mettapedia.Logic.LP.PathMapBridge
+public import Mettapedia.OSLF.MeTTaIL.Engine
 
 /-!
 # LP RelationEnv Bridge for MeTTaIL
@@ -26,6 +28,9 @@ interface. In the function-free fragment, LP `GroundAtom` arguments
 
 - Tantow et al., *Certifying Datalog Reasoning in Lean 4*, ITP 2025
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.LPRelationEnvBridge
 

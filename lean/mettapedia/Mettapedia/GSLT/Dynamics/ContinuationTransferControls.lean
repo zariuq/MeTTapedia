@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.ContinuationRegionSwitching
+module
+
+public import Mettapedia.GSLT.Dynamics.ContinuationRegionSwitching
 
 /-!
 # Continuation transfer controls
@@ -9,6 +11,8 @@ sharing immutable return nodes. Transfers occur after publication and while
 returns remain pending. The negative controls deliberately discard a return,
 restart an exhausted prefix, or conflate branch images.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.AdmittedMembershipCompilation
-import Mettapedia.Logic.HOL.TermInterpretationLaws
+module
+
+public import Mettapedia.Languages.HOLLight.AdmittedMembershipCompilation
+public import Mettapedia.Logic.HOL.TermInterpretationLaws
 
 /-!
 # Exact premise framing for membership-schema composition
@@ -9,6 +11,9 @@ Its quantified syntax is distinct from both two-argument parent queries,
 independently of variable names and carrier identifications. The distinction
 concerns unreduced canonical syntax, not logical inequivalence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

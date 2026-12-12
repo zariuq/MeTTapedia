@@ -1,7 +1,12 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicFiringCode
-import Mettapedia.Machines.TIsa.Derivation.Examples
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicFiringCode
+public import Mettapedia.Machines.TIsa.Derivation.Examples
 
 /-! # Symbolic t-ISA runs with and without the knowledge needed by a count -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -13,7 +18,7 @@ open RuleSyntax.OneFrame (Terms)
 open Derivation.SymbolicFiring (LiveWorld Rules Attempt attemptAt portChoices)
 open SymbolicExecution (Frame Work enter)
 
-private abbrev atoms : LPSignature where
+abbrev atoms : LPSignature where
   vars := ℕ
   constants := Bool
   relationSymbols := Empty
@@ -21,37 +26,37 @@ private abbrev atoms : LPSignature where
   functionSymbols := Empty
   functionArity := fun _ => 0
 
-private instance : DecidableEq atoms.vars := inferInstanceAs (DecidableEq ℕ)
-private instance : DecidableEq atoms.constants := inferInstanceAs (DecidableEq Bool)
-private instance : DecidableEq atoms.functionSymbols := inferInstanceAs (DecidableEq Empty)
+protected instance : DecidableEq atoms.vars := inferInstanceAs (DecidableEq ℕ)
+protected instance : DecidableEq atoms.constants := inferInstanceAs (DecidableEq Bool)
+protected instance : DecidableEq atoms.functionSymbols := inferInstanceAs (DecidableEq Empty)
 
-private def label (identity : ℕ) : Term atoms := if identity = 0 then .var 0 else .const true
+def label (identity : ℕ) : Term atoms := if identity = 0 then .var 0 else .const true
 
-private def start : LiveWorld atoms :=
+def start : LiveWorld atoms :=
   LiveWorld.initial ⟨PUnit.unit, [], {0, 1}, label⟩ [0, 1] (by decide +kernel) (by decide +kernel)
 
-private def rule (tell : Bool) : RuleSyntax.Rule (Terms (Term atoms)) :=
+def rule (tell : Bool) : RuleSyntax.Rule (Terms (Term atoms)) :=
   ⟨PUnit.unit, ⟨[.var 0], [], if tell then [(.var 0, .const true)] else [],
     [.count (.const true) (if tell then 2 else 1)], [.var 1]⟩, [.const true]⟩
 
-private def program (tell : Bool) : Rules atoms := [rule tell]
+def program (tell : Bool) : Rules atoms := [rule tell]
 
-private def trial (tell : Bool) : Attempt (program tell) start :=
-  attemptAt (Equiv.refl ℕ) (program tell) start ⟨rule tell, List.mem_cons_self⟩
+def trial (tell : Bool) : Attempt (program tell) start :=
+  attemptAt (Equiv.refl ℕ) (program tell) start (rule tell) ⟨none, rfl⟩
     ⟨([0], []), by change ([0], []) ∈ portChoices [0, 1] 1 0; decide +kernel⟩
 
-private def outcome (tell : Bool) (budget : Word) : Flow (Term atoms) (Work atoms) :=
+def outcome (tell : Bool) (budget : Word) : Flow (Term atoms) (Work atoms) :=
   let machine := { Derivation.Examples.machine₀ with budget := budget }
   SymbolicExecution.execute start.state.knowledge (enter machine start) (compile (trial tell))
 
-private def status : Flow (Term atoms) (Work atoms) → Option ExitStatus
+def status : Flow (Term atoms) (Work atoms) → Option ExitStatus
   | .returned ended _ _ => some ended
   | .continuing _ => none
 
-private def identifiers (tell : Bool) (budget : Word) : List ℕ :=
+def identifiers (tell : Bool) (budget : Word) : List ℕ :=
   (outcome tell budget).after.store.occurrences.map Prod.fst
 
-private def variableLabel : Term atoms → Bool
+noncomputable def variableLabel : Term atoms → Bool
   | .var _ => true
   | _ => false
 

@@ -1,10 +1,15 @@
-import Mettapedia.Languages.MeTTa.HE.CheckedAnnotatedUnification
-import Mettapedia.Languages.MeTTa.HE.FramePresentation
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CheckedAnnotatedUnification
+public import Mettapedia.Languages.MeTTa.HE.FramePresentation
 
 /-! A finite raw record is a choice of representation, not a proof of
 its authority. Check the name support and entailment in both directions
 using the actual solved substitutions. Checking a requested record does
 not require enumerating the other records in its fibre. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -91,7 +96,7 @@ theorem solveRecord_eventually {record : Bindings}
   rw [Option.attach_eq_some _ ⟨out, computed allowance enough⟩]
   exact ⟨_, rfl⟩
 
-private theorem table_record (valuation : String → Atom) (table : TypeSubst) :
+theorem table_record (valuation : String → Atom) (table : TypeSubst) :
     TypeBindingSatisfied valuation ⟨table, []⟩ ↔ TypeSubstSatisfied valuation table := by
   simp [TypeBindingSatisfied, TypeSubstSatisfied]
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.QuoteBoundaryDivergence
-import Mettapedia.GSLT.LanguageDef.ContinuationRetyping
-import Mettapedia.GSLT.LanguageDef.TwoDepthRestorationApex
+module
+
+public import Mettapedia.GSLT.LanguageDef.QuoteBoundaryDivergence
+public import Mettapedia.GSLT.LanguageDef.ContinuationRetyping
+public import Mettapedia.GSLT.LanguageDef.TwoDepthRestorationApex
 
 /-!
 # The two Cost colours name genuinely different constructors
@@ -24,6 +26,9 @@ premised on that global agreement is vacuous here; and that a second index is
 genuinely required at the one constructor where the apex's index also serves
 as a canonicalization depth, namely bare `parallel`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

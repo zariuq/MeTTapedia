@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityLinearShearExactness
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityLinearShearExactness
 
 /-!
 # Linear-Shear Uniform-Continuation Clauses
@@ -7,6 +9,8 @@ This module contains the linear-shear uniform-vorticity continuation
 clauses and their without-regularity witnesses.  The global-output and
 regularity exactness lemmas live in the linear-shear exactness module.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Mettapedia.Logic.HOL.Henkin1950.CanonicalTruthLaws
+module
+
+public import Mettapedia.Logic.HOL.Henkin1950.CanonicalTruthLaws
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.Henkin1950
 

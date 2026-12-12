@@ -1,5 +1,7 @@
-import Mettapedia.InformationTheory.FiniteProbability
-import Mathlib.InformationTheory.KullbackLeibler.KLFun
+module
+
+public import Mettapedia.InformationTheory.FiniteProbability
+public import Mathlib.InformationTheory.KullbackLeibler.KLFun
 
 /-!
 # Finite divergence and information retained by observations
@@ -9,6 +11,8 @@ require support compatibility; normalization is separate. With unequal masses
 the sum may be negative. Equality under an observation means that the two
 weightings have proportional restrictions to each observed fibre.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.InformationTheory.FiniteRV
 

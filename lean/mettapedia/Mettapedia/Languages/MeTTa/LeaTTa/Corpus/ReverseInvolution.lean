@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.ListAppendLength
+module
+
+public import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.ListAppendLength
 
 /-!
 # Verified MeTTa, entry 03 -- reverse involution over LeaTTa
@@ -7,6 +9,9 @@ This entry extends the verified append program with two `rev` rules and proves
 that the runnable MeTTa reverse program computes Lean list reverse.  The
 involution theorem follows by running the verified reverse program twice.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.LeaTTa.Corpus.ReverseInvolution
 

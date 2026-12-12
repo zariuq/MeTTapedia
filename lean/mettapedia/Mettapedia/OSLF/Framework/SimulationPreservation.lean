@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Formula
-import Mettapedia.OSLF.Framework.DistinctionGraph
+module
+
+public import Mettapedia.OSLF.Formula
+public import Mettapedia.OSLF.Framework.DistinctionGraph
 
 /-!
 # Simulation Maps Preserve Modal Semantics
@@ -27,6 +29,9 @@ structure also preserve the OSLF modal semantics:
 - Meredith & Stay, "Operational Semantics in Logical Form"
 - van Glabbeek, "The Linear Time – Branching Time Spectrum"
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.SimulationPreservation
 

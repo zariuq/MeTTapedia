@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.Composition
-import Mathlib.Data.Finset.Image
-import Mettapedia.Data.List.CheckedUnion
+module
+
+public import Mettapedia.GSLT.Core.Composition
+public import Mathlib.Data.Finset.Image
+public import Mettapedia.Data.List.CheckedUnion
 
 /-!
 # Origin-sensitive declaration fragments
@@ -14,6 +16,8 @@ separate contracts; this is not a decoder for the complete Rust presentation.
 Source: F1R3FLY-io/mettail-rust, commit
 `8c1bb3b0ef3890406e375c2c5387dc9a3cdf0439`, `mettail-elab/src/pres.rs`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ModuleAlgebra
 

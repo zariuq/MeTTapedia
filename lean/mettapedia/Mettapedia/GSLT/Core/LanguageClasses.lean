@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.EnumerableSteps
-import Mettapedia.GSLT.Core.Reducts
-import Mettapedia.GSLT.LanguageDef.RewritingUniversality
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+module
+
+public import Mettapedia.GSLT.Core.EnumerableSteps
+public import Mettapedia.GSLT.Core.Reducts
+public import Mettapedia.GSLT.LanguageDef.RewritingUniversality
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
 
 /-!
 # Classes of languages
@@ -21,6 +23,9 @@ semantic and computability classes is read off what it presents:
   step relation of a language (`RewritingUniversality.re_iff_steps`), and so some language has steps that
   are not decidable (`undecidable_steps`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

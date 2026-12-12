@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderReadout
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderTyping
-import Mettapedia.OSLF.MeTTaIL.MatchBindingExtension
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCaptureRepresentations
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalProjection
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderReadout
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderTyping
+public import Mettapedia.OSLF.MeTTaIL.MatchBindingExtension
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCaptureRepresentations
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalProjection
 
 /-!
 # Scoped witnesses for ordinary first-order rule instances
@@ -11,6 +13,9 @@ Occurrence addresses are read from the authored rule. Dependency-free captures
 store the caller context and retain their exact bodies. Consistent repeated
 variables reuse the first capture; constructor traversal preserves all readouts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

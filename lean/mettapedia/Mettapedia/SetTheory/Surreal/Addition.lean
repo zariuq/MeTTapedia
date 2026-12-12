@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.Surreal.CutConstruction
-import Mettapedia.SetTheory.Surreal.Negation
-import Mettapedia.SetTheory.Surreal.BoundedBirthday
+module
+
+public import Mettapedia.SetTheory.Surreal.CutConstruction
+public import Mettapedia.SetTheory.Surreal.Negation
+public import Mettapedia.SetTheory.Surreal.BoundedBirthday
 
 /-!
 # Addition by cut recursion
@@ -42,6 +44,8 @@ here. They need the simultaneous induction that proves separation of the sum's
 options along with the order law, and that is stated as outstanding rather than
 implied.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

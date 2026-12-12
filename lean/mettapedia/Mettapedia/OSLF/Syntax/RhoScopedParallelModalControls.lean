@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.RhoScopedParallelModalAdequacy
-import Mettapedia.OSLF.Syntax.RhoScopedParallelReactiveControls
-import Mettapedia.OSLF.Syntax.RhoScopedEquationInteractionControls
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedParallelModalAdequacy
+public import Mettapedia.OSLF.Syntax.RhoScopedParallelReactiveControls
+public import Mettapedia.OSLF.Syntax.RhoScopedEquationInteractionControls
 
 /-!
 # Actual interaction queries separate bare reduction agreement in rho
@@ -11,6 +13,9 @@ separates them in the derived least-context system. A nonconstant postcondition
 accepts a returned inert process and rejects a process with immediate COMM.
 The source equations and all binding scopes remain part of each statement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

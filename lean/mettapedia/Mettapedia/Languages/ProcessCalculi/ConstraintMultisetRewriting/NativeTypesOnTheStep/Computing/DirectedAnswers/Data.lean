@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.DirectedAnswers.Inductive
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.Existence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.DirectedAnswers.Inductive
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.Existence
+import all Init.Prelude
 
 /-!
 # Answers at data types, from the logical relation
@@ -41,6 +44,9 @@ constants), and that no closed neutral term is typed at the inductive type in qu
 not data types: an answer at a function type is an abstraction or a partial application, and at a
 universe it may be a head or a function type (`DirectedAnswers.Calls`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

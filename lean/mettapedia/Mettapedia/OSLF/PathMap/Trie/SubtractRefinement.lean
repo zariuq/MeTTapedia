@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.PathMap.Trie.CoinductiveTrie
-import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
-import Mettapedia.OSLF.PathMap.Trie.MeetSubtractRefinement
-import Mettapedia.OSLF.PathMap.Trie.MeetSubtractSorted
-import Mettapedia.OSLF.PathMap.Trie.TrieRefinement
+module
+
+public import Mettapedia.OSLF.PathMap.Trie.CoinductiveTrie
+public import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
+public import Mettapedia.OSLF.PathMap.Trie.MeetSubtractRefinement
+public import Mettapedia.OSLF.PathMap.Trie.MeetSubtractSorted
+public import Mettapedia.OSLF.PathMap.Trie.TrieRefinement
 
 /-!
 # Subtract Refinement — `FTrie.subtract` ↪ `CTrie.diff`
@@ -10,6 +12,8 @@ import Mettapedia.OSLF.PathMap.Trie.TrieRefinement
 This file upgrades `subtract` from root-only agreement to full pathwise lookup
 refinement, matching the pointwise coinductive difference semantics.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.Trie
 

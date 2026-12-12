@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.PlainBnfControllerInvariant
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfControllerInvariant
 
 /-!
 # Whole authored Run completion from the controller invariant
@@ -12,6 +14,8 @@ a reconstructed index of an extensionally equal set.
 These theorems concern actual contextual source execution. A unique returned
 value does not assert a unique proof derivation or generated-backend behavior.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfControllerRunCompletion
 
@@ -95,7 +99,7 @@ theorem run_complete (productive : Bool) (admitted : PlainBnfSemanticAdmission.A
   generalize countEq : (PlainBnfDependencyWorklist.unpublished
     (graphKnown (definitionsFromDocument admitted.document) history)).card = count
   induction count using Nat.strong_induction_on generalizing index history origin queues with
-  | h count ih =>
+  | ind count ih =>
     have nonempty (thisOrigin : Option Rank) (payload : HeapItem)
         (children following : Heap HeapItem) (scheduled : NameIndex)
         (before : Invariant productive (definitionsFromDocument admitted.document)

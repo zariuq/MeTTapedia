@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.TypedPartialSpineRecovery
-import Mettapedia.GSLT.Examples.ScopedPremiseAuthoring
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedPartialSpineRecovery
+public import Mettapedia.GSLT.Examples.ScopedPremiseAuthoring
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -12,7 +17,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.RuleBinding
 open Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
 
-private def term : TypeExpr := .base "Term"
+def term : TypeExpr := .base "Term"
 
 /-- A nested-binder rule captures X using the inner binder, leaving the
 outer binder outside X's declared dependency context. -/
@@ -32,16 +37,16 @@ def partialRule : RewriteRule :=
 def partialLanguage : LanguageDef :=
   { lambdaScoped with «rewrites» := [partialRule] }
 
-private def spec : RuleBindingSpec :=
+def spec : RuleBindingSpec :=
   partialRule.bindings.getD { dependencies := [] }
 
-private def free : FreeTypeContext :=
+def free : FreeTypeContext :=
   FreeTypeContext.ofList partialRule.typeContext
 
-private def captured : ContextualValue :=
+def captured : ContextualValue :=
   ContextualValue.mk [term] 0 (.bvar 0)
 
-private def completed : Assignment := [("X", captured)]
+def completed : Assignment := [("X", captured)]
 
 theorem authored_language_valid : partialLanguage.validate = [] := by
   simp [LanguageDef.validate, partialLanguage, lambdaScoped,

@@ -3,15 +3,15 @@ import "../bytes/ByteRecords.module" as records
 import "../bytes/ByteScalars.module" as scalars
 
 Module HOLRSchema {
-  Theory Signature(r: records.SchemaData) {
+  Theory Tails(r: data.SchemaName) {
     r Terms {
-      HOLRSchema . Schemas ::= "holr_schema";
       HOLRSchemaTail1 . Schemas ::= "holr_schema_tail_1";
       HOLRSchemaTail2 . Schemas ::= "holr_schema_tail_2";
       HOLRSchemaTail3 . Schemas ::= "holr_schema_tail_3";
     }
   }
-  Theory Format(r: Signature) {
+  Theory Signature(r: records.SchemaData) { Tails(data.SchemaName(r)) }
+  Theory Rules(r: Tails) {
     r Rewrites {
       SchemaPart0: (HOLRSchema) ~> (SchemasCons (RecordSchema (Byte8 (Bit0) (Bit0) (Bit0) (Bit0) (Bit0) (Bit0) (Bit0) (Bit1)) (FieldNext (BytesField) (FieldsEnd))) (SchemasCons (RecordSchema (Byte8 (Bit0) (Bit0) (Bit0) (Bit0) (Bit0) (Bit0) (Bit1) (Bit0)) (FieldNext (WordField) (FieldsEnd))) (SchemasCons (RecordSchema (Byte8 (Bit0) (Bit0) (Bit0) (Bit0) (Bit0) (Bit0) (Bit1) (Bit1)) (FieldNext (WordField) (FieldNext (WordsField) (FieldsEnd)))) (SchemasCons (RecordSchema (Byte8 (Bit0) (Bit0) (Bit0) (Bit0) (Bit0) (Bit1) (Bit0) (Bit0)) (FieldNext (WordField) (FieldNext (WordField) (FieldsEnd)))) (SchemasCons (RecordSchema (Byte8 (Bit0) (Bit0) (Bit0) (Bit0) (Bit0) (Bit1) (Bit0) (Bit1)) (FieldNext (WordField) (FieldNext (WordField) (FieldsEnd)))) (SchemasCons (RecordSchema (Byte8 (Bit0) (Bit0) (Bit0) (Bit0) (Bit0) (Bit1) (Bit1) (Bit0)) (FieldNext (WordField) (FieldNext (WordField) (FieldsEnd)))) (SchemasCons (RecordSchema (Byte8 (Bit0) (Bit0) (Bit0) (Bit0) (Bit0) (Bit1) (Bit1) (Bit1)) (FieldNext (WordField) (FieldNext (WordField) (FieldsEnd)))) (SchemasCons (RecordSchema (Byte8 (Bit0) (Bit0) (Bit0) (Bit1) (Bit0) (Bit0) (Bit0) (Bit0)) (FieldNext (WordField) (FieldsEnd))) (HOLRSchemaTail1)))))))));
       SchemaPart1: (HOLRSchemaTail1) ~> (SchemasCons (RecordSchema (Byte8 (Bit0) (Bit0) (Bit0) (Bit1) (Bit0) (Bit0) (Bit0) (Bit1)) (FieldNext (WordField) (FieldNext (WordField) (FieldsEnd)))) (SchemasCons (RecordSchema (Byte8 (Bit0) (Bit0) (Bit0) (Bit1) (Bit0) (Bit0) (Bit1) (Bit0)) (FieldNext (WordField) (FieldNext (WordField) (FieldsEnd)))) (SchemasCons (RecordSchema (Byte8 (Bit0) (Bit0) (Bit0) (Bit1) (Bit0) (Bit0) (Bit1) (Bit1)) (FieldNext (WordField) (FieldNext (WordField) (FieldsEnd)))) (SchemasCons (RecordSchema (Byte8 (Bit0) (Bit0) (Bit0) (Bit1) (Bit0) (Bit1) (Bit0) (Bit0)) (FieldNext (WordField) (FieldsEnd))) (SchemasCons (RecordSchema (Byte8 (Bit0) (Bit0) (Bit0) (Bit1) (Bit0) (Bit1) (Bit0) (Bit1)) (FieldNext (WordField) (FieldsEnd))) (SchemasCons (RecordSchema (Byte8 (Bit0) (Bit0) (Bit0) (Bit1) (Bit0) (Bit1) (Bit1) (Bit0)) (FieldNext (WordField) (FieldNext (WordField) (FieldsEnd)))) (SchemasCons (RecordSchema (Byte8 (Bit0) (Bit0) (Bit0) (Bit1) (Bit0) (Bit1) (Bit1) (Bit1)) (FieldNext (WordField) (FieldNext (WordField) (FieldsEnd)))) (SchemasCons (RecordSchema (Byte8 (Bit0) (Bit0) (Bit0) (Bit1) (Bit1) (Bit0) (Bit0) (Bit0)) (FieldNext (PairsField) (FieldNext (WordField) (FieldsEnd)))) (HOLRSchemaTail2)))))))));
@@ -19,5 +19,6 @@ Module HOLRSchema {
       SchemaPart3: (HOLRSchemaTail3) ~> (SchemasCons (RecordSchema (Byte8 (Bit0) (Bit0) (Bit1) (Bit1) (Bit0) (Bit1) (Bit0) (Bit1)) (FieldNext (WordField) (FieldNext (WordsField) (FieldNext (WordField) (FieldsEnd))))) (SchemasCons (RecordSchema (Byte8 (Bit0) (Bit0) (Bit1) (Bit1) (Bit0) (Bit1) (Bit0) (Bit0)) (FieldNext (WordField) (FieldNext (WordsField) (FieldsEnd)))) (SchemasCons (RecordSchema (Byte8 (Bit0) (Bit0) (Bit1) (Bit1) (Bit0) (Bit0) (Bit1) (Bit1)) (FieldsEnd)) (SchemasCons (RecordSchema (Byte8 (Bit0) (Bit0) (Bit1) (Bit1) (Bit0) (Bit0) (Bit0) (Bit1)) (FieldNext (WordField) (FieldNext (WordField) (FieldsEnd)))) (SchemasCons (RecordSchema (Byte8 (Bit0) (Bit0) (Bit1) (Bit1) (Bit0) (Bit0) (Bit1) (Bit0)) (FieldNext (WordField) (FieldsEnd))) (SchemasCons (RecordSchema (Byte8 (Bit0) (Bit1) (Bit0) (Bit0) (Bit0) (Bit0) (Bit0) (Bit0)) (FieldNext (WordField) (FieldsEnd))) (SchemasCons (RecordSchema (Byte8 (Bit0) (Bit1) (Bit0) (Bit0) (Bit0) (Bit0) (Bit0) (Bit1)) (FieldNext (WordField) (FieldsEnd))) (SchemasCons (RecordSchema (Byte8 (Bit0) (Bit1) (Bit0) (Bit0) (Bit0) (Bit0) (Bit1) (Bit0)) (FieldNext (WordField) (FieldsEnd))) (SchemasNil)))))))));
     }
   }
+  Theory Format(r: Signature) { Rules(r) }
   theory Format(Signature(records.SchemaData(scalars.Carrier())))
 }

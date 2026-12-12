@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.HostChoiceContextualObservedHypersetSpans
-import Mettapedia.GSLT.Logic.HostChoiceContextualObservedHypersetReceipts
-import Mettapedia.GSLT.Distinction.HistoryContextControls
+module
+
+public import Mettapedia.GSLT.Logic.HostChoiceContextualObservedHypersetSpans
+public import Mettapedia.GSLT.Logic.HostChoiceContextualObservedHypersetReceipts
+public import Mettapedia.GSLT.Distinction.HistoryContextControls
 
 /-!
 # Authored histories in the structured observed set interpretation
@@ -16,6 +18,9 @@ script, appends the authored future script, and preserves the copy tag.
 The predecessor counterexample uses the explicitly atom-forgetting,
 future-only profile; it does not identify distinct declared result atoms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1200000

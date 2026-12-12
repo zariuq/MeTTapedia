@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HENormalFormWildcard
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HENormalFormWildcard
 
 /-! # Independent normal-form source controls -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls
 

@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.BindingSlots
-import Mettapedia.Machines.TIsa.StoreInstructions.WordTests
-import Mettapedia.Machines.TIsa.X86PlacedPairStore
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.BindingSlots
+public import Mettapedia.Machines.TIsa.StoreInstructions.WordTests
+public import Mettapedia.Machines.TIsa.X86PlacedPairStore
 
 /-!
 # Native bind-or-compare at a private variable slot
@@ -10,6 +12,9 @@ zero is a valid term code and does not mean unbound. The empty
 path writes both words. The occupied path compares two term codes
 and leaves the slot alone on either outcome.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

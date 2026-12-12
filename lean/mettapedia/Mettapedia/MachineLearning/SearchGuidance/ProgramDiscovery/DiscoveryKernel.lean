@@ -1,4 +1,7 @@
-import Mettapedia.MachineLearning.SearchGuidance.BudgetedSearchYield
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.MachineLearning.SearchGuidance.BudgetedSearchYield
 
 /-!
 # Witness-preserving program-discovery kernel
@@ -8,6 +11,8 @@ targets.  The raw ledger is therefore a multiset.  Target coverage, distinct
 programs, and distinct program-target edges are non-destructive projections of
 that ledger.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery
 
@@ -162,12 +167,14 @@ namespace Fixtures
 inductive Program where
   | alpha
   | beta
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.Fixtures.Program
 
 inductive Target where
   | first
   | second
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.Fixtures.Target
 
 /-- `alpha` covers both targets; `beta` is a distinct witness for `first`. -/
 def checker : Program → Target → Prop

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Functions
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Functions
 
 /-!
 # Validity of pairs
@@ -9,6 +11,8 @@ are reducible; reducible pairs are equal when their projections are, which is
 η in the model. From these: validity of pairing, both projections, both β
 rules, η and their congruences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

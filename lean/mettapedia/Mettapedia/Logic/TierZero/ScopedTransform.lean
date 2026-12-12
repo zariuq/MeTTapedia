@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TierZero.ScopedFlat
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GroundAtomEffects
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.IndexedOccurrences
+module
+
+public import Mettapedia.Logic.TierZero.ScopedFlat
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GroundAtomEffects
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.IndexedOccurrences
 
 /-! # Finite scoped specializations run as ordinary Transform firings
 
@@ -11,6 +13,8 @@ occurrences, including the same surviving occurrence for repeated reads. The
 installation is fixed throughout a run. Observing a label forgets the particular
 proof and schedule that produced it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Scoped.Physical

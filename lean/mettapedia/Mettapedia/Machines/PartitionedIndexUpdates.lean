@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # One scope stamp and head-partitioned updates
@@ -14,6 +16,8 @@ coordinate and swap removal are compositions of these replacements with a
 new shared scope. A general contraction can affect every coordinate and
 therefore still requires transporting all retained postings.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

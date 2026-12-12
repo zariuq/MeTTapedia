@@ -1,10 +1,14 @@
-import Mettapedia.Languages.Datalog.ClosureSemantics
-import Mettapedia.Languages.Datalog.ProgramStatic
-import Mettapedia.Languages.Datalog.StaticGrounding
+module
+
+public import Mettapedia.Languages.Datalog.ClosureSemantics
+public import Mettapedia.Languages.Datalog.ProgramStatic
+public import Mettapedia.Languages.Datalog.StaticGrounding
 
 /-! Every round of the source closure retains the actual program signature.
 Typing comes from checked source statements and the join's typed bindings,
 including source facts extracted as zero-premise clauses. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.OccurrenceMachine
+module
+
+public import Mettapedia.Machines.OccurrenceMachine
 
 /-!
 # Completion and interruption observations
@@ -16,6 +18,8 @@ This module keeps three cases separate:
 The four external interruption reasons mirror the distinctions exposed by the
 native evaluator API. No refinement to that API is claimed here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines
 

@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginLookupObstruction
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryVisibleBudgetObstruction
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginLookupObstruction
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryVisibleBudgetObstruction
 
 /-!
 # PNP crux: bare plug-in lookup still cannot be treated as the shared
@@ -22,6 +24,8 @@ current bounded-code route.  It also cannot be identified with the already
 formalized shared sparse-threshold ERM / recovery route below the same
 unconditional point-block visible-budget threshold.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

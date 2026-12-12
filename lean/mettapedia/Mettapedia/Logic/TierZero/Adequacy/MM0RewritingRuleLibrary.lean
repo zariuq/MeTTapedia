@@ -1,8 +1,10 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingCongruence
-import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingUnfolding
-import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingBasicConversions
-import Mettapedia.Languages.MM0.Kernel.TheoryInvariant
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualCalculus
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingCongruence
+public import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingUnfolding
+public import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingBasicConversions
+public import Mettapedia.Languages.MM0.Kernel.TheoryInvariant
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualCalculus
 
 /-!
 # A finite installed MM0 rule library on the actual guarded rewriting calculus
@@ -12,6 +14,9 @@ produces an ordinary guarded rewriting rule; it does not inspect any submitted p
 The independent MM0 judgments validate every possible firing of every rule
 in the resulting finite process.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

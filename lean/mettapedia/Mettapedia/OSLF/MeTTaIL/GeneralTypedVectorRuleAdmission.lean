@@ -1,12 +1,17 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorInferenceCompletion
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorInspectionCompletion
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorRuleAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralEmptyContextInference
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorInferenceCompletion
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorInspectionCompletion
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorRuleAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralEmptyContextInference
 
 /-! Sorted constructor/vector schemas derive actual omitted-binding and
 selected-rule admission. The source typing context is a proof witness;
 the original grammar inference and admission algorithms remain unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

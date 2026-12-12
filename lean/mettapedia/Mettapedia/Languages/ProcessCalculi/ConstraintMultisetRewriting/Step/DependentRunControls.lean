@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentRunRearrangement
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentBlockControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentRunRearrangement
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentBlockControls
 
 /-!
 # Actual dependent executions in the witnessed comparison groupoid
@@ -9,6 +11,9 @@ independent point helper. Both complete orders are executions of the actual
 dependent full step. Their raw de Bruijn rows differ, while the canonical
 block exchange preserves the typed rows and their occurrence identities.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

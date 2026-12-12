@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedSubstitution
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedSubstitution
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedControls
 
 /-!
 # Generated substitution changes actual indexed admission
@@ -9,6 +11,9 @@ original constant maps. Every zero-substituted point is empty; every
 twelve-substituted point retains the supplied original witness eleven.
 The raw parser reads those complete reindexed native families.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

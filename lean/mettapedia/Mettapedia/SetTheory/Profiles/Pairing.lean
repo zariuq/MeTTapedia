@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.Profiles.Principles
+module
+
+public import Mettapedia.SetTheory.Profiles.Principles
 
 /-!
 # Unordered pairs
@@ -22,6 +24,8 @@ choice operator and the index still cut down by that separation. Excluded
 middle decides the membership for every element of the power set, so the
 separation cut is not required and the choice operator is not used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,0 +1,1 @@
+(world waiting (accepted (id id-use id-again)) (rules (wi ax-1 ax-2 ax-mp refl wq id id-use id-again)))

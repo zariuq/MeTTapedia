@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTMuCalculusBoundary
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTParityAuthority
-import Mathlib.Data.Fintype.Prod
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTMuCalculusBoundary
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTParityAuthority
+public import Mathlib.Data.Fintype.Prod
 
 /-!
 # Finite evaluation games for the modal mu-calculus
@@ -16,6 +18,8 @@ relation.  Adequacy of the resulting parity game is a subsequent theorem: this
 file establishes the finite arena, its validation laws, the positivity gate,
 and executable positive and negative controls.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

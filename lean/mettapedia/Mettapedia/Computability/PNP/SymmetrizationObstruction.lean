@@ -1,7 +1,9 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Fintype.Card
-import Mathlib.Algebra.Ring.Parity
-import Mathlib.Tactic
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Algebra.Ring.Parity
+public import Mathlib.Tactic
 
 /-!
 # P vs NP crux: majority symmetrization fails at zero margin
@@ -17,6 +19,8 @@ rule on only half of the seed choices.
 So the concentration-to-Bayes step cannot be correct without an additional margin assumption
 separating the conditional mean away from `1/2`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

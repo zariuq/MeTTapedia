@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsAmbients
-import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsReplicatedCCS
-import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsRecursiveCCS
-import Mettapedia.GSLT.LanguageDef.EquationStepBound
-import Mettapedia.GSLT.LanguageDef.DeclaredSchemaTypingCheck
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsAmbients
+public import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsReplicatedCCS
+public import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsRecursiveCCS
+public import Mettapedia.GSLT.LanguageDef.EquationStepBound
+public import Mettapedia.GSLT.LanguageDef.DeclaredSchemaTypingCheck
+
+@[expose] public section
 
 /-!
 # Controls: the restriction exchange under its declaration and under the capture convention

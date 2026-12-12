@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindEntry
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindEntry
 
 /-!
 # The native finite-tree binding decision
@@ -8,6 +10,9 @@ the target gives the actual occurrence bit. The final branch
 distinguishes a cyclic binding, a permitted elimination, and a
 capacity refusal. None of these paths rewrites the pending terms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

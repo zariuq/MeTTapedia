@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedBaseSteps
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorInputQuery
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedBaseSteps
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorInputQuery
 
 /-! Read-only kernel queries use the actual selected row, provider row
 and inferred binding specification of a successfully prepared program.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

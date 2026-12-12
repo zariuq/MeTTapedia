@@ -1,10 +1,12 @@
-import Mettapedia.CognitiveArchitecture.Agent.CodingAgent.TurnLoop
-import Mettapedia.CognitiveArchitecture.Agent.CodingAgent.PatchApply
-import Mettapedia.CognitiveArchitecture.Agent.CodingAgent.Compaction
-import Mettapedia.CognitiveArchitecture.Agent.CodingAgent.Truncation
-import Mettapedia.CognitiveArchitecture.Agent.CodingAgent.CachePrefix
-import Mettapedia.CognitiveArchitecture.Agent.CodingAgent.Retry
-import Mettapedia.CognitiveArchitecture.Agent.CodingAgent.ProjectGuidance
+module
+
+public import Mettapedia.CognitiveArchitecture.Agent.CodingAgent.TurnLoop
+public import Mettapedia.CognitiveArchitecture.Agent.CodingAgent.PatchApply
+public import Mettapedia.CognitiveArchitecture.Agent.CodingAgent.Compaction
+public import Mettapedia.CognitiveArchitecture.Agent.CodingAgent.Truncation
+public import Mettapedia.CognitiveArchitecture.Agent.CodingAgent.CachePrefix
+public import Mettapedia.CognitiveArchitecture.Agent.CodingAgent.Retry
+public import Mettapedia.CognitiveArchitecture.Agent.CodingAgent.ProjectGuidance
 
 /-!
 # Tool-using coding agents

@@ -1,12 +1,14 @@
-import Mettapedia.Logic.HostingStyles.NameEquality.CheckRunNames
-import Mettapedia.Logic.HostingStyles.NameEquality.AdmissionRunNames
-import Mettapedia.Logic.HostingStyles.NameEquality.VerificationRunNames
-import Mettapedia.Logic.HostingStyles.NameEquality.VerificationRefusalNames
-import Mettapedia.Logic.HostingStyles.NameEquality.NamesAsConstants
-import Mettapedia.Logic.HostingStyles.NameEquality.RepeatedVariable
-import Mettapedia.Logic.HostingStyles.NameEquality.OrderOfEquations
-import Mettapedia.Logic.HostingStyles.NameEquality.FreshnessPremise
-import Mettapedia.Logic.HostingStyles.NameEquality.Numbers
+module
+
+public import Mettapedia.Logic.HostingStyles.NameEquality.CheckRunNames
+public import Mettapedia.Logic.HostingStyles.NameEquality.AdmissionRunNames
+public import Mettapedia.Logic.HostingStyles.NameEquality.VerificationRunNames
+public import Mettapedia.Logic.HostingStyles.NameEquality.VerificationRefusalNames
+public import Mettapedia.Logic.HostingStyles.NameEquality.NamesAsConstants
+public import Mettapedia.Logic.HostingStyles.NameEquality.RepeatedVariable
+public import Mettapedia.Logic.HostingStyles.NameEquality.OrderOfEquations
+public import Mettapedia.Logic.HostingStyles.NameEquality.FreshnessPremise
+public import Mettapedia.Logic.HostingStyles.NameEquality.Numbers
 
 /-!
 # Names in the candidate, same and different: the table
@@ -108,6 +110,8 @@ computes only functions whose values are the argument or a listed numeral
 successor of a number in binary and nine compare two numbers
 (`binarySuccessor_number`, `binaryComparison_reduces`, `binaryRules_stored`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

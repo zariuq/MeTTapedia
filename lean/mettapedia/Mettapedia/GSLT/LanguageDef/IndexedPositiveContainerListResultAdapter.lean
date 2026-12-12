@@ -1,7 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestMethodSpecialization
-import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestControls
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeListResultChecking
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListMapComputation
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestMethodSpecialization
+public import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestControls
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeListResultChecking
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListMapComputation
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+
+import all Init.Prelude
+
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeListResultChecking
 
 /-!
 # Registered List result projection and ordered native computation
@@ -12,6 +20,8 @@ child occurrence, including equal children with distinct results. The raw
 execution statement and the formation-sensitive input judgment are distinct
 contracts. No decoding of arbitrary open List variables is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerListResultAdapter

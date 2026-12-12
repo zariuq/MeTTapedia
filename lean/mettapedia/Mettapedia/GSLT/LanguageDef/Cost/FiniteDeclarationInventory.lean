@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticTypingCore
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticTypingCore
 
 /-!
 # Exact declaration inventory for finite Cost profiles
@@ -9,6 +11,9 @@ second constructor authority. The intrinsic Cost constructor and role types
 are the existing ones. Materialization uses the finite profile's actual
 parameter retyping, including every additional continuation position.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

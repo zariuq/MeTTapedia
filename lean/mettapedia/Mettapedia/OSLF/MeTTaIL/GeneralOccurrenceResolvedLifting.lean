@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceCompletedCertificate
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceEquationSourceTyping
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceCompletedCertificate
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceEquationSourceTyping
 
 /-!
 # Lifting local execution resolution through saturation
@@ -10,6 +12,9 @@ local resolution through every microstep and the proved finite saturation.
 It does not turn local resolution into an admission field: language admission
 must earn the two local contracts from its actual schemas.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

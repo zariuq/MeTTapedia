@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeWireData
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConstantInterpretation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DefinitionalExpansion
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeWireData
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConstantInterpretation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DefinitionalExpansion
 
 /-!
 # Conversion on native wire-data images
@@ -13,6 +15,8 @@ conversion of two encoded packets to literal packet equality. Conversion paths
 may leave the image. This is a syntactic theorem and selects no Data model,
 identity principle, normalizer, or decision procedure for ambient conversion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

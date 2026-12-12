@@ -1,14 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Chains
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Chains
 
 /-!
 # Named firings and named moves
 
-A program of the step is a set of rules, so the step does not know which equation a schema came
-from: two equations that differ only in their site have one schema. To count alternatives, the
-firings of a translated program are **named**: the four control rules of the first fragment by their
-tags, and an equation's schema by the equation's position in the program (`RuleName`, `ruleNamed`).
-Reading the program as a family indexed by these names is the one piece of information the set of
-rules forgets.
+Two equations that differ only in their site have one schema, so a firing's rule does not say which
+equation it came from. To count alternatives, the firings of a translated program are **named**: the
+four control rules of the first fragment by their tags, and an equation's schema by the equation's
+position in the program (`RuleName`, `ruleNamed`). The names are the sites of the translated program,
+which is a bag with one site per equation (`Hosting.schemas`); `SiteClasses` reads the names as sites
+(`siteOfName`), and a firing at a site as a firing by its name.
 
 * `FiresNamed`: a firing by the rule a name denotes.
 * `NamedMove`: the source's move of an alternative of the first fragment, restricted to the child a
@@ -21,6 +23,8 @@ rules forgets.
   name, to any fresh identity, and every named firing from a represented alternative is the named
   move of that alternative.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -250,7 +254,7 @@ section Correspond
 canonical extension and opening of `RuleSyntax.Contextual.canonical`), taking `a` and making `k`, is
 admitted, and its result represents the child. -/
 theorem fire_simple_canonical {Ty : Type} {P : SourceLanguage.Program κ Γ star Ty} {r : CRule S}
-    (member : r ∈ translate N P) {pat out : Observation S r.locals.arity} (simple : SimpleRule r pat out)
+    (site : (translate N P).Occurrences r) {pat out : Observation S r.locals.arity} (simple : SimpleRule r pat out)
     (hcollect : r.collect = []) {n n' : ℕ} {b b' : Branch κ Γ star Ty} {s : HostState S} {a : ℕ}
     (rep : Represents N P n b s a)
     (moves : ∀ (B : Interface.Frames.Frame S) (q : Observation S B.arity),
@@ -259,21 +263,21 @@ theorem fire_simple_canonical {Ty : Type} {P : SourceLanguage.Program κ Γ star
       branchReads N b' B q)
     (live : Solvable b'.store) {k : ℕ} (hk : k ∉ s.present)
     (guard : (Interface.Frames.contextual S).Entails
-      ((RuleSyntax.Contextual.canonical (F := s.frame) r member ⟨[a], [], [k]⟩ []).information
+      ((RuleSyntax.Contextual.canonical (F := s.frame) r site ⟨[a], [], [k]⟩ []).information
         (Interface.Frames.contextual S) s)
-      (fun _ σ => (RuleSyntax.Contextual.canonical (F := s.frame) r member ⟨[a], [], [k]⟩ []).Holds
+      (fun _ σ => (RuleSyntax.Contextual.canonical (F := s.frame) r site ⟨[a], [], [k]⟩ []).Holds
         (Interface.Frames.contextual S) s σ))
     (fresh : BranchBelow n' b') (noPending : b'.pending = []) :
-    (RuleSyntax.Contextual.canonical (F := s.frame) r member ⟨[a], [], [k]⟩ []).Admits
+    (RuleSyntax.Contextual.canonical (F := s.frame) r site ⟨[a], [], [k]⟩ []).Admits
         (Interface.Frames.contextual S) s ∧
       Represents N P n' b'
-        ((RuleSyntax.Contextual.canonical (F := s.frame) r member ⟨[a], [], [k]⟩ []).result
+        ((RuleSyntax.Contextual.canonical (F := s.frame) r site ⟨[a], [], [k]⟩ []).result
           (Interface.Frames.contextual S) s) k := by
   let f : RuleSyntax.Firing ℕ (RuleSyntax.Contextual.declarations S) (translate N P) s.frame :=
-    RuleSyntax.Contextual.canonical (F := s.frame) r member ⟨[a], [], [k]⟩ []
+    RuleSyntax.Contextual.canonical (F := s.frame) r site ⟨[a], [], [k]⟩ []
   have simpleF : Simple f a k pat out := ⟨rfl, rfl, rfl, simple.take, simple.noRead, simple.produce⟩
   have shapes : f.Shapes (Interface.Frames.contextual S) s := by
-    refine ⟨RuleSyntax.Contextual.canonical_fresh s r member _ _, List.nodup_singleton a,
+    refine ⟨RuleSyntax.Contextual.canonical_fresh s r site _ _, List.nodup_singleton a,
       List.nodup_singleton k, ?_, ?_, ?_, ?_⟩
     · change r.body.take.length = 1; rw [simple.take]; rfl
     · change r.body.read.length = 0; rw [simple.noRead]; rfl
@@ -293,7 +297,7 @@ theorem fire_simple_canonical {Ty : Type} {P : SourceLanguage.Program κ Γ star
 /-- **Firing a simple rule to any fresh identity**: as `fire_simple`, with the made row's identity
 any identity not present. -/
 theorem fire_simple_at {Ty : Type} {P : SourceLanguage.Program κ Γ star Ty} {r : CRule S}
-    (member : r ∈ translate N P) {pat out : Observation S r.locals.arity} (simple : SimpleRule r pat out)
+    (site : (translate N P).Occurrences r) {pat out : Observation S r.locals.arity} (simple : SimpleRule r pat out)
     (hcollect : r.collect = []) {n n' : ℕ} {b b' : Branch κ Γ star Ty} {s : HostState S} {a : ℕ}
     (rep : Represents N P n b s a)
     (moves : ∀ (B : Interface.Frames.Frame S) (q : Observation S B.arity),
@@ -302,15 +306,15 @@ theorem fire_simple_at {Ty : Type} {P : SourceLanguage.Program κ Γ star Ty} {r
       branchReads N b' B q)
     (live : Solvable b'.store) {k : ℕ} (hk : k ∉ s.present)
     (guard : (Interface.Frames.contextual S).Entails
-      ((RuleSyntax.Contextual.canonical (F := s.frame) r member ⟨[a], [], [k]⟩ []).information
+      ((RuleSyntax.Contextual.canonical (F := s.frame) r site ⟨[a], [], [k]⟩ []).information
         (Interface.Frames.contextual S) s)
-      (fun _ σ => (RuleSyntax.Contextual.canonical (F := s.frame) r member ⟨[a], [], [k]⟩ []).Holds
+      (fun _ σ => (RuleSyntax.Contextual.canonical (F := s.frame) r site ⟨[a], [], [k]⟩ []).Holds
         (Interface.Frames.contextual S) s σ))
     (fresh : BranchBelow n' b') (noPending : b'.pending = []) :
     ∃ s', FiresAt (translate N P) r s a s' k ∧ Represents N P n' b' s' k := by
   obtain ⟨admitted, rep'⟩ :=
-    fire_simple_canonical N member simple hcollect rep moves live hk guard fresh noPending
-  exact ⟨_, ⟨RuleSyntax.Contextual.canonical (F := s.frame) r member ⟨[a], [], [k]⟩ [], rfl, admitted,
+    fire_simple_canonical N site simple hcollect rep moves live hk guard fresh noPending
+  exact ⟨_, ⟨RuleSyntax.Contextual.canonical (F := s.frame) r site ⟨[a], [], [k]⟩ [], rfl, admitted,
     rfl, rfl, rfl⟩, rep'⟩
 
 /-- **A canonical named firing**: the canonical firing (the canonical extension and opening of
@@ -318,18 +322,18 @@ theorem fire_simple_at {Ty : Type} {P : SourceLanguage.Program κ Γ star Ty} {r
 with result `s'`. -/
 def FiresNamedCanonical {Ty : Type} (P : SourceLanguage.Program κ Γ star Ty) (n : RuleName)
     (s : HostState S) (o : ℕ) (s' : HostState S) (o' : ℕ) : Prop :=
-  ∃ (r : CRule S) (member : r ∈ translate N P), ruleNamed N P n = some r ∧
-    (RuleSyntax.Contextual.canonical (F := s.frame) r member ⟨[o], [], [o']⟩ []).Admits
+  ∃ (r : CRule S) (site : (translate N P).Occurrences r), ruleNamed N P n = some r ∧
+    (RuleSyntax.Contextual.canonical (F := s.frame) r site ⟨[o], [], [o']⟩ []).Admits
       (Interface.Frames.contextual S) s ∧
-    (RuleSyntax.Contextual.canonical (F := s.frame) r member ⟨[o], [], [o']⟩ []).result
+    (RuleSyntax.Contextual.canonical (F := s.frame) r site ⟨[o], [], [o']⟩ []).result
       (Interface.Frames.contextual S) s = s'
 
 /-- A canonical named firing is a named firing. -/
 theorem FiresNamedCanonical.firesNamed {Ty : Type} {P : SourceLanguage.Program κ Γ star Ty}
     {n : RuleName} {s s' : HostState S} {o o' : ℕ} (fired : FiresNamedCanonical N P n s o s' o') :
     FiresNamed N P n s o s' o' := by
-  obtain ⟨r, member, named, admitted, result⟩ := fired
-  exact ⟨r, named, RuleSyntax.Contextual.canonical (F := s.frame) r member ⟨[o], [], [o']⟩ [], rfl,
+  obtain ⟨r, site, named, admitted, result⟩ := fired
+  exact ⟨r, named, RuleSyntax.Contextual.canonical (F := s.frame) r site ⟨[o], [], [o']⟩ [], rfl,
     admitted, rfl, rfl, result⟩
 
 variable {D : Discipline S Γ star} {P : SourceLanguage.Program κ Γ star D.Ty}
@@ -345,43 +349,43 @@ theorem simulation_named_canonical (plainP : PlainProgram P) {w w' : World κ Γ
   obtain ⟨noFrames, shape⟩ := plain
   cases move with
   | ret K t fs ps =>
-      obtain ⟨admitted, rep'⟩ := fire_simple_canonical N (retRule_mem N P) ⟨rfl, rfl, rfl⟩ rfl rep
+      obtain ⟨admitted, rep'⟩ := fire_simple_canonical N (retSite N P) ⟨rfl, rfl, rfl⟩ rfl rep
         (fun B q => transfer_ret N rfl q) live hk (entails_of_no_checks rfl rfl)
         (branchBelow_focus rep.fresh rfl rfl (by simp [focusData, Comp.data])) rep.noPending
-      exact ⟨_, ⟨_, retRule_mem N P, rfl, admitted, rfl⟩, rep', noFrames, .inr ⟨t, rfl⟩⟩
+      exact ⟨_, ⟨_, retSite N P, rfl, admitted, rfl⟩, rep', noFrames, .inr ⟨t, rfl⟩⟩
   | unmatched K t fs ps none =>
-      obtain ⟨admitted, rep'⟩ := fire_simple_canonical N (unmatchedRule_mem N P) ⟨rfl, rfl, rfl⟩ rfl rep
+      obtain ⟨admitted, rep'⟩ := fire_simple_canonical N (unmatchedSite N P) ⟨rfl, rfl, rfl⟩ rfl rep
         (fun B q => transfer_unmatched N rfl q) live hk (unmatched_guard N rep none)
         (branchBelow_focus rep.fresh rfl rfl (by simp [focusData, Comp.data])) rep.noPending
-      exact ⟨_, ⟨_, unmatchedRule_mem N P, rfl, admitted, rfl⟩, rep', noFrames, .inr ⟨t, rfl⟩⟩
+      exact ⟨_, ⟨_, unmatchedSite N P, rfl, admitted, rfl⟩, rep', noFrames, .inr ⟨t, rfl⟩⟩
   | left K c d fs ps =>
       have plainCD : PlainComp c ∧ PlainComp d := by
         rcases shape with ⟨c', same, pc⟩ | ⟨_, same⟩
         · cases same; exact pc
         · cases same
-      obtain ⟨admitted, rep'⟩ := fire_simple_canonical N (choiceLeftRule_mem N P) ⟨rfl, rfl, rfl⟩ rfl rep
+      obtain ⟨admitted, rep'⟩ := fire_simple_canonical N (choiceLeftSite N P) ⟨rfl, rfl, rfl⟩ rfl rep
         (fun B q => transfer_choiceLeft N rfl q) live hk (entails_of_no_checks rfl rfl)
         (branchBelow_focus rep.fresh rfl rfl
           (fun t' member => by simp only [focusData, Comp.data] at member ⊢; exact List.mem_append_left _ member))
         rep.noPending
-      exact ⟨_, ⟨_, choiceLeftRule_mem N P, rfl, admitted, rfl⟩, rep', noFrames, .inl ⟨c, rfl, plainCD.1⟩⟩
+      exact ⟨_, ⟨_, choiceLeftSite N P, rfl, admitted, rfl⟩, rep', noFrames, .inl ⟨c, rfl, plainCD.1⟩⟩
   | right K c d fs ps =>
       have plainCD : PlainComp c ∧ PlainComp d := by
         rcases shape with ⟨c', same, pc⟩ | ⟨_, same⟩
         · cases same; exact pc
         · cases same
-      obtain ⟨admitted, rep'⟩ := fire_simple_canonical N (choiceRightRule_mem N P) ⟨rfl, rfl, rfl⟩ rfl rep
+      obtain ⟨admitted, rep'⟩ := fire_simple_canonical N (choiceRightSite N P) ⟨rfl, rfl, rfl⟩ rfl rep
         (fun B q => transfer_choiceRight N rfl q) live hk (entails_of_no_checks rfl rfl)
         (branchBelow_focus rep.fresh rfl rfl
           (fun t' member => by simp only [focusData, Comp.data] at member ⊢; exact List.mem_append_right _ member))
         rep.noPending
-      exact ⟨_, ⟨_, choiceRightRule_mem N P, rfl, admitted, rfl⟩, rep', noFrames, .inl ⟨d, rfl, plainCD.2⟩⟩
+      exact ⟨_, ⟨_, choiceRightSite N P, rfl, admitted, rfl⟩, rep', noFrames, .inl ⟨d, rfl, plainCD.2⟩⟩
   | eqn K t fs ps i e get matched =>
       have eMember : e ∈ P.equations := List.mem_of_getElem? get
-      obtain ⟨admitted, rep'⟩ := fire_simple_canonical N (schema_mem N P eMember) ⟨rfl, rfl, rfl⟩ rfl rep
+      obtain ⟨admitted, rep'⟩ := fire_simple_canonical N (schemaSite N P get) ⟨rfl, rfl, rfl⟩ rfl rep
         (fun B q => transfer_schema N e rfl rep.fresh q) live hk (entails_of_no_checks rfl rfl)
         (branchBelow_call rep.fresh e) rep.noPending
-      refine ⟨_, ⟨_, schema_mem N P eMember, by simp [ruleNamed, get], admitted, rfl⟩, rep', noFrames,
+      refine ⟨_, ⟨_, schemaSite N P get, by simp [ruleNamed, get], admitted, rfl⟩, rep', noFrames,
         .inl ⟨_, rfl, ?_⟩⟩
       exact plainComp_mapData _ _ (plainP e eMember)
 

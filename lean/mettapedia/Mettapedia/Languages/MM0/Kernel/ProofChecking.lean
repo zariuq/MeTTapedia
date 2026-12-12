@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Kernel.Proof
+module
+
+public import Mettapedia.Languages.MM0.Kernel.Proof
 
 /-!
 # Checking supplied MM0 proof witnesses
@@ -13,6 +15,8 @@ conclusion. It never searches for another proof or conversion witness.
 Soundness erases it to `Derives`; completeness constructs finite evidence
 from any independent derivation. No execution fuel bounds the logical core.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationContextualPredicates
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationContextualPredicates
 
 /-!
 # Logical consequence after an independent theory equation extension
@@ -9,6 +11,8 @@ equivalent judgment in the original context. Predicate extensionality makes
 this order antisymmetric. Reindexing uses the typed assumption lift, including
 the complete substituted guard.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Controls
+module
 
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Controls
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Controls
 /-!
 # Eta and the program's conversion
 
@@ -24,6 +26,9 @@ rejects.  If eta is wanted, it belongs to a conversion directed by types, which
 expands a function at its dependent-product type before comparing and so does
 identify `keepCert num eqAt zero` with `λ e. pair zero e`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

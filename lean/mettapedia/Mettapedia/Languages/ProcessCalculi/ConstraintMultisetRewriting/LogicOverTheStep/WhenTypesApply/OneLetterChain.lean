@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.WhenTypesApply.FixpointTypes
-import Mathlib.Data.Fintype.Pigeonhole
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.WhenTypesApply.FixpointTypes
+public import Mathlib.Data.Fintype.Pigeonhole
 
 /-!
 # On a one-letter chain every fixed-point formula is a finite automaton
@@ -36,6 +38,8 @@ member below the threshold ("exactly `n` steps", `exactly`) and one least fixed 
 above it (`residue`: `μX. exactly n ∨ ⟨·⟩ᵖ X`). So **on the one-letter chain the formulas with
 positive fixed points denote exactly the ultimately periodic sets** (`denoted_iff_periodic`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

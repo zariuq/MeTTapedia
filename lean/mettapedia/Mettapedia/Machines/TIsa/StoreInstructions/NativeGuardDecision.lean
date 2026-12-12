@@ -1,5 +1,12 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolveTest
-import Mettapedia.Machines.TIsa.StoreInstructions.SolverGuardTrichotomy
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolveTest
+public import Mettapedia.Machines.TIsa.StoreInstructions.SolverGuardTrichotomy
+
+import all Init.Prelude
+import all Mettapedia.Machines.TIsa.StoreInstructions.NativeResolveTest
+import all Mettapedia.Machines.TIsa.StoreInstructions.SolverGuardTrichotomy
+@[expose] public section
 
 /-!
 # One native solver classifies a normalized guard candidate
@@ -10,6 +17,7 @@ decodes the full trail nor compares the term graphs again.
 -/
 
 set_option autoImplicit false
+set_option maxHeartbeats 600000
 
 namespace Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardDecision
 
@@ -273,3 +281,5 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
           exact ⟨by decide, notReturn different⟩)).trans (one.trans seed.live.dispatch.one), endpoint⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardDecision
+
+end

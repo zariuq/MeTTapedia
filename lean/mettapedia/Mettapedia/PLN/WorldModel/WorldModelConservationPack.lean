@@ -1,4 +1,6 @@
-import Mettapedia.PLN.WorldModel.GenericWorldModelForgetting
+module
+
+public import Mettapedia.PLN.WorldModel.GenericWorldModelForgetting
 
 /-!
 # WM BinaryEvidence-Conservation Pack
@@ -18,6 +20,8 @@ every base is degenerate
 with supports, every revision supported in the footprint is erased
 (`PLNWorldModelSupportForgetting.SupportTrackedForgettingLayer`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.WorldModelConservationPack
 

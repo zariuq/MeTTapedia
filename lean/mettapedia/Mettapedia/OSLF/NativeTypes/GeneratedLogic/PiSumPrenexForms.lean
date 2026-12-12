@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TypedReadingDomain
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.SumsSteps
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationObjects
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Certificates
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TypedReadingDomain
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.SumsSteps
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationObjects
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Certificates
 
 /-!
 # Canonical forms for the π-calculus with sums
@@ -22,6 +24,9 @@ between two object terms of one sort, their free variables names of the name sor
   (`SumsSteps.presented`). Every presentation is a process with that canonical form.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSumPrenexForms
@@ -36,7 +41,7 @@ open Mettapedia.GSLT.LanguageDef.BagNormalForm (Admissible)
 open Mettapedia.Languages.ProcessCalculi.PiCalculus.Sums (piSumCalc PiSumRawStep)
 open Mettapedia.Languages.ProcessCalculi.PiCalculus.SumsSteps (typed_of_raw)
 open Mettapedia.GSLT.LanguageDef.RestrictionBlocks (BaseContext SortedEquiv ProcEquiv canonR canonR_sound
-  canonR_complete metadata_of_typed equationStep_iff_replication restrictionsBind_of_typed isObject_canonR
+  canonR_complete equationStep_iff_replication restrictionsBind_of_typed isObject_canonR
   replicationPresentations replicationPresentations_admitted ObjectChain objectChain_of_equationEquiv)
 open Mettapedia.Languages.ProcessCalculi.PiCalculus.SumsSteps (piSumBlock piSumRepBlock piSumReplicationLanguage
   piSumBlockSignature)
@@ -52,9 +57,10 @@ theorem names_context : BaseContext names [] :=
   ⟨fun _ _ found => ⟨"Name", by simpa [names, EquationReading.nameContext] using found.symm⟩,
     fun _ member => by simp at member⟩
 
-/-- **Object processes with no free bound variable**, their free variables names. -/
+/-- **Object processes with no free bound variable**, their free variables names. Typing reads no binder display
+name, and neither does the domain. -/
 def domain (term : Pattern) : Bool :=
-  Mettapedia.GSLT.LanguageDef.WellSorted.checkOpenPatternWellSorted piSumCalc names [] (.base "Proc") term
+  checkHasType piSumCalc names [] term (.base "Proc") && isObjectPattern term && checkScopeSafeAt 0 term
 
 /-- **The canonical form**: the canonical form with replication on the domain, the term itself elsewhere. -/
 def canon (term : Pattern) : Pattern :=
@@ -66,16 +72,13 @@ def presentations (state : Pattern) : List Pattern := replicationPresentations p
 
 theorem typed_of_domain {term : Pattern} (admitted : domain term = true) :
     HasType piSumCalc names [] term (.base "Proc") ∧ isObjectPattern term = true := by
-  unfold domain at admitted
-  rw [checkOpenPatternWellSorted_eq_true_iff] at admitted
-  exact ⟨admitted.1, admitted.2.2.1⟩
+  simp only [domain, Bool.and_eq_true] at admitted
+  exact ⟨(checkHasType_eq_true_iff admitted.1.2).mp admitted.1.1, admitted.1.2⟩
 
 theorem domain_of_typed {term : Pattern} (typed : HasType piSumCalc names [] term (.base "Proc"))
     (object : isObjectPattern term = true) : domain term = true := by
-  unfold domain
-  rw [checkOpenPatternWellSorted_eq_true_iff]
-  exact ⟨typed, (metadata_of_typed (block := piSumBlock) _ typed object).1 ⟨_, rfl⟩, object,
-    by simpa [ScopeSafeAt] using typed.isWellScopedAt⟩
+  simp only [domain, Bool.and_eq_true]
+  exact ⟨⟨(checkHasType_eq_true_iff object).mpr typed, object⟩, by simpa [checkScopeSafeAt] using typed.isWellScopedAt⟩
 
 /-- **A typed object has one sort**: a free name has the name sort, and a constructor makes terms of its own sort. -/
 theorem sort_unique {term : Pattern} {first second : String} (firstTyped : HasType piSumCalc names [] term (.base first))
@@ -138,8 +141,9 @@ theorem step_iff_raw {source target : Pattern} :
   (contextualStep_iff_step RelationEnv.empty piSumCalc profile).symm.trans (Mettapedia.Languages.ProcessCalculi.PiCalculus.Sums.step_iff_raw source target)
 
 theorem admissible_of_typed {term : Pattern} (typed : HasType piSumCalc names [] term (.base "Proc"))
-    (object : isObjectPattern term = true) : Admissible piSumCalc names [] (.base "Proc") term :=
-  ⟨typed, (metadata_of_typed (block := piSumBlock) _ typed object).1 ⟨_, rfl⟩, object⟩
+    (canonical : term.hasCanonicalBinderMetadata = true) (object : isObjectPattern term = true) :
+    Admissible piSumCalc names [] (.base "Proc") term :=
+  ⟨typed, canonical, object⟩
 
 /-- **The canonical form with replication gives canonical forms** on closed object processes, in the typed
 reading. -/

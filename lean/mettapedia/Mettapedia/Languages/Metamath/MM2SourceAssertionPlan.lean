@@ -1,7 +1,16 @@
-import Mettapedia.Languages.Metamath.MM2SourceActionPlan
-import Mettapedia.Languages.Metamath.SourceStateNativeTypes
-import Mettapedia.Languages.Metamath.SourceStateGSLT
+module
 
+public import Mettapedia.Languages.Metamath.MM2SourceActionPlan
+import all Mettapedia.Languages.Metamath.MM2SourceActionPlan
+public import Mettapedia.Languages.Metamath.SourceStateNativeTypes
+import all Mettapedia.Languages.Metamath.SourceStateNativeTypes
+public import Mettapedia.Languages.Metamath.SourceStateGSLT
+import all Mettapedia.Languages.Metamath.SourceStateGSLT
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
 /-!
 # Source-derived assertion candidates for ordered MM2 ingestion
 
@@ -15,6 +24,9 @@ The annotation follows `applyStatement` and therefore has exactly the same
 rejection and final-state behavior as the authored source fold.  A theorem
 candidate is retained behind the same proof gate as its source action plan.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -485,17 +497,17 @@ def admitSourceAssertionCandidatesFromActions
 
 /-! ## Focused positive and negative controls -/
 
-private def fixtureSpan (start stop : Nat) : LocatedByteSpan :=
+def fixtureSpan (start stop : Nat) : LocatedByteSpan :=
   { fileId := "assertion-plan.mm", start, stop }
 
-private def fixtureName (name : String) (start stop : Nat) : LocatedName :=
+def fixtureName (name : String) (start stop : Nat) : LocatedName :=
   { span := fixtureSpan start stop, name }
 
-private def fixtureStatement : RawStatement :=
+def fixtureStatement : RawStatement :=
   .axiomatic (fixtureSpan 0 2) (fixtureName "ax" 3 5)
     (fixtureName "wff" 6 9) [] (fixtureSpan 10 12)
 
-private def fixtureCandidate : SourceAssertionCandidate :=
+def fixtureCandidate : SourceAssertionCandidate :=
   { position := 0
     nextPosition := 1
     statement := fixtureStatement
@@ -526,7 +538,7 @@ theorem nonassertion_has_no_candidate :
         (.openScope (fixtureSpan 0 2)) [] = none := by
   rfl
 
-private def forgedMandatoryVariablesCandidate : SourceAssertionCandidate :=
+def forgedMandatoryVariablesCandidate : SourceAssertionCandidate :=
   { fixtureCandidate with mandatoryVariables := ["ghost"] }
 
 /-- A canonical representation can carry a fabricated mandatory-variable

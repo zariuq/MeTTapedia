@@ -1,4 +1,37 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDeclarations
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDeclarations
+-- Upstream Init/Batteries bodies needed for kernel reduction in decide proofs.
+import all Batteries.Data.List.Basic
+import all Init.Data.Array.Basic
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Char.Basic
+import all Init.Data.List.Sort.Basic
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
+import all Init.Data.String.Basic
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Compare
+import all Init.Data.String.Defs
+import all Init.Data.String.FindPos
+import all Init.Data.String.Legacy
+import all Init.Data.String.Modify
+import all Init.Data.String.OrderInstances
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Search
+import all Init.Data.String.Slice
+import all Init.Data.String.Subslice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.ToSlice
+import all Init.Data.UInt.Basic
+import all Init.Prelude
 
 /-! # Positive and negative executable controls for graph-native HOL declarations
 
@@ -16,6 +49,9 @@ trees at runtime):
   `abs`, undischarged hypothesis on type witness, free variable in type
   predicate, and missing/wrong `typeParams`.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeDeclarationsControls
@@ -177,7 +213,7 @@ theorem hidden_type_var_constant_refused : runHiddenTypeVarConstant = none := by
 
 /-- Helper building the polymorphic predicate `P := λf:(A→A). f = f`, witness
 `w := λy:A. y`, and `P w` application in a checked cache. -/
-private def setupPolyTypeEnv : Option (Σ g : Graph, Cache g × Id × Id) := do
+protected def setupPolyTypeEnv : Option (Σ g : Graph, Cache g × Id × Id) := do
   let c0 ← HOLNativePreservation.start coreGraph
   let btAA ← c0.buildType (.op 0 [0, 0])
   let btAAB ← btAA.cache.buildType (.op 0 [btAA.id, 1])
@@ -192,6 +228,7 @@ private def setupPolyTypeEnv : Option (Σ g : Graph, Cache g × Id × Id) := do
   let bpw ← bw.cache.buildNamed (.app bpred.id bw.id)
   let pwRow ← bpw.graph.named[bpw.id]?
   return ⟨bpw.graph, bpw.cache, bpred.id, pwRow.term⟩
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeDeclarationsControls (setupPolyTypeEnv)
 
 /-- 4. Duplicate type operator name is refused. -/
 def runDuplicateType : Option Bool := do

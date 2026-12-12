@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DependentFamilyEquivalenceTransport
-import Mettapedia.TypeTheory.SetFamilySemanticSpan
+module
+
+public import Mettapedia.TypeTheory.DependentFamilyEquivalenceTransport
+public import Mettapedia.TypeTheory.SetFamilySemanticSpan
 
 /-!
 # Exact representation over the large set-family semantics
@@ -16,6 +18,9 @@ proof-relevant operational evidence.  It does not equip that CwF with a mode
 theory, an operational communication rule, a locking discipline, or a cost
 interpretation.  Those remain additional structures and laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

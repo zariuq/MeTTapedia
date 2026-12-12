@@ -10,7 +10,12 @@ Main exports: AlphaValuationAgrees,
   unifyTopExact_complete_of_shared_alpha_equations,
   unifyB_complete_of_shared_alpha_equations
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPrefilterCallBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPrefilterCallBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologMguBridge
 
@@ -417,10 +422,10 @@ theorem SharedRuntimeAlpha.append_resolution_clause
     exact executableFreshTargets_disjoint_of_highWater
       argsv result rest binding query seed queryExecutableLive highWater
 
-private def conflictingAlpha : List (LogicVar × String) :=
+def conflictingAlpha : List (LogicVar × String) :=
   [(.source "X", "left"), (.source "X", "right")]
 
-private def aliasingAlpha : List (LogicVar × String) :=
+def aliasingAlpha : List (LogicVar × String) :=
   [(.source "X", "same"), (.source "Y", "same")]
 
 /-- A graph that renames one repeated canonical variable two different ways
@@ -587,15 +592,15 @@ theorem AlphaValuationAgreesOn.trimFor
 
 /-! ### The liveness premise is load-bearing -/
 
-private def trimWitnessIdentity : LogicVar := .source "dead"
+def trimWitnessIdentity : LogicVar := .source "dead"
 
-private def trimWitnessAlpha : List (LogicVar × String) :=
+def trimWitnessAlpha : List (LogicVar × String) :=
   [(trimWitnessIdentity, "x#r10")]
 
-private def trimWitnessCanonical : TreeSubstitution :=
+def trimWitnessCanonical : TreeSubstitution :=
   [(trimWitnessIdentity, .node (.atom "input") [])]
 
-private def trimWitnessRuntime : Subst :=
+def trimWitnessRuntime : Subst :=
   [("answer", .sym "output"),
    ("x#r10", .sym "input"),
    ("result#r10", .sym "output")]

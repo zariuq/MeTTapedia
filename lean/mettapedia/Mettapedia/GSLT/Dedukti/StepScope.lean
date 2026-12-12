@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.LanguageDefSteps
+module
+
+public import Mettapedia.GSLT.Dedukti.LanguageDefSteps
 
 /-!
 # Steps keep terms well scoped
@@ -14,6 +16,9 @@ that depth (`Step.wellScoped`). In particular steps of closed terms are closed.
   (`wellScoped_instantiate`), so a declared rule keeps the depth.
 - A context lowers the depth by the binders it crosses (`wellScoped_plug`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

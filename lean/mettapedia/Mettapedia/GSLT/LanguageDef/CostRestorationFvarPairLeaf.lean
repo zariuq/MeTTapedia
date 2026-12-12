@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CostRestorationLeafDichotomy
-import Mettapedia.GSLT.LanguageDef.CostRestorationBoundaryVariable
-import Mettapedia.GSLT.LanguageDef.CostHereditaryFrameNormalization
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRestorationLeafDichotomy
+public import Mettapedia.GSLT.LanguageDef.CostRestorationBoundaryVariable
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryFrameNormalization
 
 /-!
 # When two free-variable leaves restore together
@@ -35,6 +37,9 @@ callback: it is exactly as strong as "every name is jointly absent, or
 jointly present with agreeing assignment arithmetic" — a property of the
 *environment pair*, not of the recursion that consumes the callback.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

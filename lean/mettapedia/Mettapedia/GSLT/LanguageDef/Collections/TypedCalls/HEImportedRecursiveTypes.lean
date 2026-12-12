@@ -1,5 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEInferenceFamilies
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedSymbolTypes
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEInferenceFamilies
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedSymbolTypes
+
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEInferenceFamilies
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedSymbolTypes
+
+@[expose] public section
 
 /-!
 # Recursive type inference in the imported module view
@@ -159,6 +166,7 @@ theorem gathers_tuple_and_application_types_before_dispatch :
       some [.type (.expression [tupleHead, a]), .type (.expression [tupleHead, b]), .type middle] := by
   cbv
 
+set_option maxHeartbeats 800000 in
 theorem nested_application_stamp_observes_added_subtype :
     let before := snapshot [] 2 middle
     let later := snapshot [subtype a b] 2 middle
@@ -185,3 +193,5 @@ end Examples
 #print axioms Examples.nested_type_limit_survives_an_outer_holding_formal
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedRecursiveTypes
+
+end

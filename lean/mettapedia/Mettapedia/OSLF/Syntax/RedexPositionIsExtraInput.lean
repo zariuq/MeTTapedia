@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingSignature
+module
+
+public import Mettapedia.OSLF.Syntax.BindingSignature
 
 /-!
 # A redex position is not determined by the rule it sits in
@@ -25,6 +27,8 @@ a context that ignores its hole satisfies it with an arbitrary redex, so
 "choosing a subterm occurrence" needs an occurrence condition in addition to
 `K[t] = L`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

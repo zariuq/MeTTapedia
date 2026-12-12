@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.PathMap.Trie.HuetZipper
-import Mettapedia.Machines.Cursor.Transfer
+module
+
+public import Mettapedia.OSLF.PathMap.Trie.HuetZipper
+public import Mettapedia.Machines.Cursor.Transfer
 
 /-!
 # Trie navigation as a cursor protocol
@@ -15,6 +17,9 @@ This adapter covers read/down capabilities, not writes or ascent. It connects
 the finite PathMap model to the cursor algebra, not the Rust implementation
 or its ownership and allocation costs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

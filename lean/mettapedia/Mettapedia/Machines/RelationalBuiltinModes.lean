@@ -1,7 +1,9 @@
-import Mathlib.Data.List.Basic
-import Mettapedia.Machines.AnswerCardinality
-import Mettapedia.Machines.OrderedDependencyStore
-import Mettapedia.Machines.ReadOnlyQuery
+module
+
+public import Mathlib.Data.List.Basic
+public import Mettapedia.Machines.AnswerCardinality
+public import Mettapedia.Machines.OrderedDependencyStore
+public import Mettapedia.Machines.ReadOnlyQuery
 
 /-!
 # Binding-sensitive modes for finite relational primitives
@@ -16,6 +18,8 @@ This is a finite-domain operational model, not native C adequacy. It separates
 the hypotheses needed to replace relational enumeration by a functional call:
 both inputs are bound, and the primitive's definition has no extra equations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,13 @@
-import Mettapedia.OSLF.Framework.ModalSubobjectBridge
-import Mettapedia.OSLF.Framework.OSLFNTTWMBridge
-import Mettapedia.OSLF.Framework.OSLFNTTTheoryClosure
-import Mettapedia.OSLF.Framework.BeckChevalleyOSLF
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.OSLF.Framework.ToposTOGLBridge
-import Mettapedia.PLN.WorldModel.Fixpoint.SingletonRuleClosure
+module
+
+public import Mettapedia.OSLF.Framework.ModalSubobjectBridge
+public import Mettapedia.OSLF.Framework.OSLFNTTWMBridge
+public import Mettapedia.OSLF.Framework.OSLFNTTTheoryClosure
+public import Mettapedia.OSLF.Framework.BeckChevalleyOSLF
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.OSLF.Framework.ToposTOGLBridge
+public import Mettapedia.PLN.WorldModel.Fixpoint.SingletonRuleClosure
 
 /-!
 # OSLF -> NTT -> WM Canonical Closure Endpoints
@@ -16,6 +18,9 @@ Composed theorem endpoints over the canonical presheaf/subobject modal semantics
 - policy-driven OSLF -> NTT -> WM evidence closure (step/star),
 - one endpoint tying both together.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.OSLFNTTWMCanonicalClosure
 

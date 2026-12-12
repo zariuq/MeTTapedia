@@ -1,10 +1,14 @@
-import Mettapedia.QuantumTheory.YangMills.MassGap
+module
+
+public import Mettapedia.QuantumTheory.YangMills.MassGap
 
 /-!
 # Yang-Mills Mass Gap Regression
 
 Small theorem-level checks for the spectral and quadratic mass-gap audit layer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

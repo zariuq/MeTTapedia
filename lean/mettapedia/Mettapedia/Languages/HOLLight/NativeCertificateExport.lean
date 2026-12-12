@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.SharedCertificateExport
-import Mettapedia.Languages.HOLLight.PrimitiveTransport
+module
+
+public import Mettapedia.Languages.HOLLight.SharedCertificateExport
+public import Mettapedia.Languages.HOLLight.PrimitiveTransport
 
 /-!
 # Native HOL certificate serialization
@@ -12,6 +14,9 @@ for the receiver implementation. Symbol provenance remains supplied by the
 registered declaration history.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.HOLLight.NativeCertificateExport
 open Mettapedia.Languages.OpenTheory Lean
@@ -23,14 +28,14 @@ inductive Policy where | unrestricted | standard | sealed
 def Policy.number : Policy → Nat
   | .unrestricted => 0 | .standard => 1 | .sealed => 2
 
-private def hexDigit (digit : Nat) : Char :=
+def hexDigit (digit : Nat) : Char :=
   Char.ofNat (if digit < 10 then 48 + digit else 87 + digit)
 
-private def hex4 (value : Nat) : String :=
+def hex4 (value : Nat) : String :=
   String.ofList [hexDigit (value / 4096 % 16), hexDigit (value / 256 % 16),
     hexDigit (value / 16 % 16), hexDigit (value % 16)]
 
-private def asciiChar (c : Char) : String :=
+def asciiChar (c : Char) : String :=
   if c == '"' then "\\\"" else if c == '\\' then "\\\\"
   else if c == '\n' then "\\n" else if c == '\r' then "\\r"
   else if c == '\t' then "\\t" else if c.toNat == 8 then "\\b"
@@ -60,7 +65,7 @@ def varint (value : Nat) : ByteArray := Id.run do
     if value == 0 then break
   return result
 
-private def digestBytes (text : String) : Except String ByteArray := do
+def digestBytes (text : String) : Except String ByteArray := do
   unless text.length == 64 do throw "invalid source digest length"
   let digits := text.toList.toArray
   let mut bytes := ByteArray.empty
@@ -96,7 +101,7 @@ def initial (policy : Policy) (sourceDigest : String) : Except String State := d
   return {bytes := "HOLRPLY1".toUTF8 ++ digest ++ varint 1 ++ varint 0 ++
     varint policy.number ++ varint 0}
 
-private def append (bytes : ByteArray) : Write Unit :=
+def append (bytes : ByteArray) : Write Unit :=
   modify fun state => {state with bytes := state.bytes ++ bytes}
 
 def record (opcode : UInt8) (arguments : List Nat) : Write Unit := do
@@ -139,7 +144,7 @@ partial def internType : Ty → Write Nat
       modify fun state => {state with types := state.types.insert key index}
       return index
 
-private def internNode (key : NamedNode) : Write Nat := do
+def internNode (key : NamedNode) : Write Nat := do
   if let some index := (← get).terms[key]? then return index
   match key with
   | .variable name type => record 4 [name, type]
@@ -200,10 +205,10 @@ def declareConstant (name : Mettapedia.Languages.OpenTheory.Name) (type : Ty) : 
   record 0x21 [← internName name, ← internType type]
   modify fun state => {state with declaredConstants := state.declaredConstants.insert name}
 
-private def existing (index : Nat) : Write Unit := do
+def existing (index : Nat) : Write Unit := do
   unless index < (← get).theorems do throw s!"future native theorem reference {index}"
 
-private def allocate (count : Nat) : Write Nat := do
+def allocate (count : Nat) : Write Nat := do
   let index := (← get).theorems
   modify fun state => {state with theorems := state.theorems + count}
   return index

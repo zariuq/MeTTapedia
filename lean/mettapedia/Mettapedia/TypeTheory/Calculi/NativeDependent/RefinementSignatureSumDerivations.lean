@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumCoherence
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumCoherence
 
 /-!
 # Complete derivation transport into a joined native signature
@@ -7,6 +9,8 @@ The earned local-rule comparison constructs genuine translations of the
 independently generated derivation trees. Premise positions are kept in order;
 the inclusions neither duplicate nor discard a premise occurrence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

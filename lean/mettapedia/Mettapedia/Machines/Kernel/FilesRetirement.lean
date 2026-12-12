@@ -1,4 +1,6 @@
-import Mathlib.Data.Nat.Basic
+module
+
+public import Mathlib.Data.Nat.Basic
 
 /-!
 # Files region retirement
@@ -7,6 +9,8 @@ A terminal run loses publication permission while its started operation
 remains in Files custody. Files clears the checked region at the dispatch
 boundary, and the kernel uses its acknowledgment in the reuse guard.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationCheckedTelescopePrograms
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationCheckedTelescopePrograms
 
 /-!
 # Inspectable structural evidence replay on the existing native syntax
@@ -23,6 +25,8 @@ the supplied conversion-code instance. Formation extraction from these
 trees computes evidence for the displayed type, not typing evidence from
 an unannotated or erased result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,12 @@
-import Mettapedia.Machines.TIsa.PreparedPrefixRecords
+module
+
+public import Mettapedia.Machines.TIsa.PreparedPrefixRecords
 
 /-! A native head view stores the visible length, the first element, and an
 index into the retained inputs. Projection and publication read different
 parts of the packet. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

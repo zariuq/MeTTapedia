@@ -1,10 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointPartAdmission
-import Mettapedia.Logic.LP.ConjunctiveUnification
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointPartAdmission
+public import Mettapedia.Logic.LP.ConjunctiveUnification
 
 /-! # Reusing a known principal solution when asking or telling at a part
 For pure asks no unification call is needed. Otherwise only the new
 equations, read under the supplied solution, are solved. The resulting
 unifier need not be the same function as a fresh whole-store solve. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.IncrementalPartAdmission
 open Mettapedia.Logic.LP ConjunctiveUnification PrincipalPart JointPartRequests JointPartAdmission
 variable {σ : LPSignature} {O : Type} [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]

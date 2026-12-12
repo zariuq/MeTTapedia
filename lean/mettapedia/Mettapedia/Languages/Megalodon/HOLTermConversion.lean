@@ -1,7 +1,9 @@
-import Mettapedia.Languages.Megalodon.HOLTermEncoding
-import Mettapedia.Logic.HOL.BetaEtaSubstitution
-import Mettapedia.Logic.HOL.BetaEtaConfluence
-import Mettapedia.Languages.Megalodon.NormalizationNormalForm
+module
+
+public import Mettapedia.Languages.Megalodon.HOLTermEncoding
+public import Mettapedia.Logic.HOL.BetaEtaSubstitution
+public import Mettapedia.Logic.HOL.BetaEtaConfluence
+public import Mettapedia.Languages.Megalodon.NormalizationNormalForm
 
 /-!
 # Conversion preservation by Megalodon's complete HOL term encoding
@@ -12,6 +14,8 @@ independently of a model or checker budget. Reflection is deliberately
 separate: primitive truth and its quantified encoding have identical images
 while remaining distinct source beta/eta normal forms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

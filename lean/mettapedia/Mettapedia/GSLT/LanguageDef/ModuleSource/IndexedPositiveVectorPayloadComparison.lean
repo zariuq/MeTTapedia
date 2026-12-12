@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedPositiveVectorPayloadLowering
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedPositiveVectorPayloadLowering
 
 /-!
 # Comparison with the existing Boolean Vector interpretation
@@ -8,6 +10,8 @@ the explicitly lifted natural fields and Unit indices, and preserves actual
 constructor shapes and recursive-position fibres. No comparison between
 Boolean payloads and an arbitrary payload carrier is postulated.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,8 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermWorldModelCountermodel
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermWorldModelCountermodel
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 
@@ -622,11 +626,11 @@ def constantHenkinImplicationTheorySet
     (exConst : ∀ {σ : Ty Base}, Formula Const [σ] → Const σ)
     (allConst : ∀ {σ : Ty Base}, Formula Const [σ] → Const σ) :
     ClosedTheorySet Const :=
-  fun θ =>
+  {θ |
     (∃ (σ : Ty Base) (φ : Formula Const [σ]),
       θ = constantHenkinExImplication (Base := Base) (Const := Const) exConst φ) ∨
     (∃ (σ : Ty Base) (φ : Formula Const [σ]),
-      θ = constantHenkinAllImplication (Base := Base) (Const := Const) allConst φ)
+      θ = constantHenkinAllImplication (Base := Base) (Const := Const) allConst φ)}
 
 /-- Adjoin the generated fresh-constant Henkin implication scheme to a closed
 theory-set. This is the theory that should be prime-extended in the canonical
@@ -636,10 +640,10 @@ def withConstantHenkinImplications
     (exConst : ∀ {σ : Ty Base}, Formula Const [σ] → Const σ)
     (allConst : ∀ {σ : Ty Base}, Formula Const [σ] → Const σ) :
     ClosedTheorySet Const :=
-  fun θ =>
+  {θ |
     θ ∈ T ∨
       θ ∈ constantHenkinImplicationTheorySet
-        (Base := Base) (Const := Const) exConst allConst
+        (Base := Base) (Const := Const) exConst allConst}
 
 theorem mem_withConstantHenkinImplications_of_base
     {T : ClosedTheorySet Const}

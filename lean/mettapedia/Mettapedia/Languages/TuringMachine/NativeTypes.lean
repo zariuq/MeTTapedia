@@ -1,8 +1,10 @@
-import Mettapedia.Languages.TuringMachine.ClassicMachines
-import Mettapedia.Languages.TuringMachine.OneSort
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.OSLF.Framework.FormulaFixpoint
+module
+
+public import Mettapedia.Languages.TuringMachine.ClassicMachines
+public import Mettapedia.Languages.TuringMachine.OneSort
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.OSLF.Framework.FormulaFixpoint
 
 /-!
 # The native types of a Turing machine
@@ -36,6 +38,9 @@ type system off for a transition table.  What it sees is small.
   Turing's first example does not, and has the greatest fixed point of `◇`
   instead (`alternating_runs_forever`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,13 @@
-import Mettapedia.Hyperseed.VisibleConsequence
-import Mettapedia.Hyperseed.Basic
-import Mettapedia.Hyperseed.ObservationTrace
-import Mettapedia.Hyperseed.Closure
-import Mettapedia.Hyperseed.OpenClawBridge
-import Mettapedia.Hyperseed.Ultrainfinitism
-import Mettapedia.Hyperseed.UltrainfinitismRegression
-import Mettapedia.Hyperseed.Regression
-import Mettapedia.Hyperseed.ConstructionBaseBridge
-import Mettapedia.Hyperseed.PBitQuantale
-import Mettapedia.Hyperseed.ExperimentEvidence
+module
+
+public import Mettapedia.Hyperseed.VisibleConsequence
+public import Mettapedia.Hyperseed.Basic
+public import Mettapedia.Hyperseed.ObservationTrace
+public import Mettapedia.Hyperseed.Closure
+public import Mettapedia.Hyperseed.OpenClawBridge
+public import Mettapedia.Hyperseed.Ultrainfinitism
+public import Mettapedia.Hyperseed.UltrainfinitismRegression
+public import Mettapedia.Hyperseed.Regression
+public import Mettapedia.Hyperseed.ConstructionBaseBridge
+public import Mettapedia.Hyperseed.PBitQuantale
+public import Mettapedia.Hyperseed.ExperimentEvidence

@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementClassifyingUniversalProperty
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualAssumptionComparison
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.RefinementAbstractModelMapControls
-import Mettapedia.TypeTheory.ContextualPrimitiveCellControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementClassifyingUniversalProperty
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualAssumptionComparison
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.RefinementAbstractModelMapControls
+public import Mettapedia.TypeTheory.ContextualPrimitiveCellControls
 
 /-!
 # Coherent classification with retained guarded presentations
@@ -17,6 +19,9 @@ which changes the full primitive witness. Its independently fixed declaration
 square fails. This negative concerns structural cell admission; no dependent
 products or sums are attributed to that auxiliary model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

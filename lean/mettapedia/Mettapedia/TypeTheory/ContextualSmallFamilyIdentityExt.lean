@@ -1,8 +1,13 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyIdentity
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyIdentity
 
 /-! Coordinate extensionality for the actual nested discrete identity
 context. Both endpoint values are retained; the singleton witness is
 compared only after its endpoint coordinates have been identified. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

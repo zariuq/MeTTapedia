@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.AcceptanceEquivalence
+module
+
+public import Mettapedia.Languages.Metamath.AcceptanceEquivalence
 
 /-!
 # Metamath Refined-Trace Agreement API
@@ -6,6 +8,8 @@ import Mettapedia.Languages.Metamath.AcceptanceEquivalence
 This module keeps the strongest currently available bridge theorem easy to
 consume from downstream code.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.RefinedTraceAgreementAPI
 

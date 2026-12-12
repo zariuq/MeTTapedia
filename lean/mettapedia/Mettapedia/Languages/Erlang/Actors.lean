@@ -1,10 +1,14 @@
-import Mettapedia.Languages.Erlang.Machine
-import Mettapedia.Languages.Erlang.Network
+module
+
+public import Mettapedia.Languages.Erlang.Machine
+public import Mettapedia.Languages.Erlang.Network
 
 /-! Local processes over the independent sequential machine and FIFO channels.
 Execution and delivery are separate choices. Unavailable choices retain the
 configuration; only the explicit quiescence test reports blocked. The emitted
 actor controller and its source correspondence are separate obligations. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

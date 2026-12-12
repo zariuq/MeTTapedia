@@ -1,4 +1,11 @@
-import Mettapedia.Languages.MM0.Presentation.SpecificationProgram
+module
+
+public import Mettapedia.Languages.MM0.Presentation.SpecificationProgram
+import all Mettapedia.Languages.MM0.Presentation.SpecificationProgram
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+@[expose] public section
 
 /-! # Authored declaration matching preserves kinds and complete payloads -/
 
@@ -153,3 +160,5 @@ theorem match_accepts_iff (entry : SpecificationEntry) (admission : Admission) :
     simpa [(SpecificationEntry.checkMatch_iff _ _).mpr matched, boolean] using match_computes entry admission
 
 end Mettapedia.Languages.MM0.Presentation.ComputationalSpecification
+
+end

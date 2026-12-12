@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Evidence.EvidentialLedger
+module
+
+public import Mettapedia.PLN.Evidence.EvidentialLedger
 
 /-!
 # AI Outcomes Demo: Assumption Ladder as Nested Forgetting
@@ -37,6 +39,8 @@ Book: Ch ai-outcomes in wm-pln-book_v3.tex
 
 0 sorry.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Examples.PLN.AIOutcomesDemo
 

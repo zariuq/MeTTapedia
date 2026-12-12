@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Coherence
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Coherence
 
 /-!
 # The annotated calculus in the cumulative tower: controls
@@ -35,6 +37,8 @@ any type (`idU_not_equal`). The typing premise of coherence cannot be dropped,
 and the arguments of the two β-redexes above cannot be compared by congruence:
 only contracting the redex makes the two elaborations equal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

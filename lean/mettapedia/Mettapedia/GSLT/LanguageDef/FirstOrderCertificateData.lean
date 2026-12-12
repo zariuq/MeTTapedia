@@ -1,10 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.FirstOrderPremiseSearch
-import Lean.Data.Json.Parser
-import Lean.Data.Json.Printer
+module
+
+public import Mettapedia.GSLT.LanguageDef.FirstOrderPremiseSearch
+public import Lean.Data.Json.Parser
+public import Lean.Data.Json.Printer
+public import Lean.Data.Json.FromToJson.Basic
 
 /-! Application-only certificate interchange. This explicit data adapter is
 not an adequacy theorem for a textual source language. The admitted calculus
 and the generic checker determine authority independently of these records. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.FirstOrderCertificateData

@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterProgramAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPacketCoverage
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterProgramAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPacketCoverage
+
+@[expose] public section
 
 /-! Executable admission of the independent source-printing domain, and
 composition of total printing with checked source reconstruction. -/
@@ -84,3 +88,5 @@ theorem checked_prints_packet (program : Program) (checked : checkProgram progra
 #print axioms checked_prints_packet
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog.SourcePrinter
+
+end

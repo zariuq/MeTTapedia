@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationComparison
-import Mettapedia.GSLT.Control.ComparisonRankTransport
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationComparison
+public import Mettapedia.GSLT.Control.ComparisonRankTransport
 
 /-! # Reindexing the facts of an authored comparison
 
@@ -8,6 +10,9 @@ keeps the first matching body. The presentation's generated conversions are
 insensitive to the rank. The comparison strategy also preserves its exact
 question sequence when its choices between distinct waiting heads agree.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationComparison.Theory
 open Mettapedia.OSLF.MeTTaIL.Syntax

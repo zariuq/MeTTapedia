@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationEquivalences
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationEquivalences
 
 /-!
 # Projection Lemmas for Concrete Navier-Stokes Differential Kits
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationEquivalences
 This module states the definitional iff lemmas exposing the concrete operators,
 smoothness predicates, and energy predicates of the kit constructors.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

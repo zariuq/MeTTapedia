@@ -1,10 +1,14 @@
-import Mettapedia.QuantumTheory.YangMills.ConstructiveGateObstruction
+module
+
+public import Mettapedia.QuantumTheory.YangMills.ConstructiveGateObstruction
 
 /-!
 # Yang-Mills Proof State Regression
 
 Regression checks for the route ledger nodes used to audit the Yang-Mills lane.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

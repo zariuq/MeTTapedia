@@ -1,10 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.IncrementalPartAdmission
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.IncrementalPartAdmission
 
 /-! # Waiting for a jointly possible answer without binding the space
 For selected, currently addressable parts, distinguish a condition true
 in all models, true in some but not all, or true in none. The residual
 unifier here is a witness of possibility only: the ask does not publish
 it. A blocked ancestor is reported separately. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointPartWaiting
 open Mettapedia.Logic.LP ConjunctiveUnification PrincipalPart JointPartRequests
 open IncrementalPartAdmission (extend)

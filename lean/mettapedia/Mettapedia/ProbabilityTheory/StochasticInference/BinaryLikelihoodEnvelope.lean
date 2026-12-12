@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.StochasticInference.Binary
-import Mettapedia.ProbabilityTheory.StochasticInference.ResidualMass
+module
+
+public import Mettapedia.ProbabilityTheory.StochasticInference.Binary
+public import Mettapedia.ProbabilityTheory.StochasticInference.ResidualMass
 
 /-!
 # Likelihood bounds at a partially processed diagnostic path
@@ -10,6 +12,9 @@ and larger likelihood therefore bound every remaining path, regardless
 of the unresolved transition rates. At the root the two likelihoods
 feed the asymmetric mass envelope.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -50,7 +55,7 @@ abbrev Kernel := Bool → UnitProbability
 
 def blend (p x y : ℚ) : ℚ := (1 - p) * x + p * y
 
-private theorem blend_mem (p : UnitProbability) {lo hi x y : ℚ}
+theorem blend_mem (p : UnitProbability) {lo hi x y : ℚ}
     (hx : lo ≤ x ∧ x ≤ hi) (hy : lo ≤ y ∧ y ≤ hi) :
     lo ≤ blend p.val x y ∧ blend p.val x y ≤ hi := by
   constructor

@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.CarveOuts.Sites.ProductSite
+module
+
+public import Mettapedia.SetTheory.CarveOuts.Sites.ProductSite
 
 /-!
 # Kripke–Joyal forcing is invariant under local isomorphisms
@@ -26,6 +28,8 @@ the images of values of `values` through locality.
 Sheafification on a space is such a map (module `Sheaves.Families`), so this is the step from
 presheaf forcing to sheaf forcing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

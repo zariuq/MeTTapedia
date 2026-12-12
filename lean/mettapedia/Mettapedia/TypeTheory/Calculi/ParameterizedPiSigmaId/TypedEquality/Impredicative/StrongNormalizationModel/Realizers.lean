@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Daimon
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Daimon
 
 /-!
 # The candidate reading
@@ -30,6 +32,8 @@ Girard's clause needs the realizers of each meaning of each carrier:
 Every carrier has a meaning, the daimon at the data carriers, so the
 realizers of a function are strongly normalizing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

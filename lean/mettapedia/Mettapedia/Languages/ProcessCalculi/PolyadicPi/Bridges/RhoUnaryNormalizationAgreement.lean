@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.OperationalNormalization
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryOperationalNative
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryNormalization
+module
+
+public import Mettapedia.GSLT.Core.OperationalNormalization
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryOperationalNative
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryNormalization
 
 /-!
 # Two-sided normalization of the concrete guarded-unary rho runtime
@@ -12,6 +14,9 @@ proof excludes infinite administration between source communications.
 Together they identify accessibility and existence of infinite executions,
 including private-scope initialization and persistent-server rearming.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

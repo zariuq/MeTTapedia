@@ -8,8 +8,13 @@ Trusted boundary: none
 Main exports:
   SupportedPreparedCandidateAgrees.unifyB_body_cumulativeWith_of_headResolution
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeActivationBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologOrdinaryStepBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRepresentativeActivationBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologOrdinaryStepBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologRepresentativeTaskActivationBridge
 
@@ -1189,19 +1194,19 @@ theorem
 
 /-! ## Anti-vacuity: previously bound support really composes -/
 
-private def boundWitnessX : LogicVar := .source "$bound_x"
-private def boundWitnessY : LogicVar := .source "$bound_y"
-private def boundWitnessAlpha : List (LogicVar × String) :=
+def boundWitnessX : LogicVar := .source "$bound_x"
+def boundWitnessY : LogicVar := .source "$bound_y"
+def boundWitnessAlpha : List (LogicVar × String) :=
   [(boundWitnessX, "$runtime_x"), (boundWitnessY, "$runtime_y")]
-private def boundWitnessSupport : List (LogicVar × String) :=
+def boundWitnessSupport : List (LogicVar × String) :=
   [(boundWitnessX, "$runtime_x")]
-private def boundWitnessOldCanonical : TreeSubstitution :=
+def boundWitnessOldCanonical : TreeSubstitution :=
   [(boundWitnessX, .variable boundWitnessY)]
-private def boundWitnessExtension : TreeSubstitution :=
+def boundWitnessExtension : TreeSubstitution :=
   [(boundWitnessY, .node (.atom "done") [])]
-private def boundWitnessBase : Subst :=
+def boundWitnessBase : Subst :=
   [("$runtime_x", .var "$runtime_y")]
-private def boundWitnessGenerated : Subst :=
+def boundWitnessGenerated : Subst :=
   [("$runtime_y", .sym "done")]
 
 /-- A supported runtime name may already be bound and still compose

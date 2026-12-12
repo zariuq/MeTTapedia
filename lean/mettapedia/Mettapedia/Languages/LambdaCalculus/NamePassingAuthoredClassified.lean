@@ -1,5 +1,7 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassingAuthoredOperationalProfile
-import Mettapedia.OSLF.Syntax.IntrinsicScopedAuthoredClassifiedReduction
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassingAuthoredOperationalProfile
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedAuthoredClassifiedReduction
 
 /-!
 # The actual name-passing runtime in its equation-classified operational model
@@ -10,6 +12,9 @@ Arbitrary quotient-valued rule assignments are lifted at their exact binder
 contexts. The resulting generic reduction agrees with the independently
 supplied beta/fetch occurrences modulo the two static scope laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

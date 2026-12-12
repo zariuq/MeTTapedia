@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.Parsing.GrammarArgumentLayout
-import Mettapedia.GSLT.LanguageDef.WellSorted
+module
+
+public import Mettapedia.GSLT.Parsing.GrammarArgumentLayout
+public import Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-! Authored scalar syntax contributes only simple base-sort arguments.
 A successful complete layout therefore cannot be a bare collection row. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

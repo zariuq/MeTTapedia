@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceProofs
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceInputControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceProofs
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceInputControls
+import all Lean.Data.Json.Basic
 
 /-!
 # Actual checker calls from auxiliary numbered proof records
@@ -9,6 +12,8 @@ explicit auxiliary equality and substitution nodes. The proof records are test i
 not asserted to be additional records of the original capture. The second
 call consumes the first call's actual registered state and address map.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

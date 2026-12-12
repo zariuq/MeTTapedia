@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedMaskedShiftKernelObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedMaskedShiftKernelObstruction
 
 /-!
 # Regression Tests for Componentwise Saturated Masked Shift-Kernel Obstruction
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Meredith.Bisimulation
-import Mettapedia.Algebra.QuantaleWeakness
+module
+
+public import Mettapedia.GSLT.Meredith.Bisimulation
+public import Mettapedia.Algebra.QuantaleWeakness
 
 /-!
 # GSLT Bisimulation ↔ Quantale Weakness Bridge
@@ -38,6 +40,8 @@ separate in `QuantaleWeakness.lean`.  Charles H. Bennett's 1973 and 2003 work
 concerns reversible computation and Landauer's principle, not this pair-event
 cardinality construction.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Meredith.WeaknessBridge
 

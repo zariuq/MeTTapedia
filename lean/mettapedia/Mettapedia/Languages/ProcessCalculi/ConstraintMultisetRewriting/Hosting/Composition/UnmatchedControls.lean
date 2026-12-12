@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Controls
 
 /-!
 # The unmatched call beside a row, when the call holds an unknown
@@ -18,6 +20,8 @@ program with no equation and the query `(g $x b)`, with `$x` the query's own nam
 So a row `eqn($y)` switches a call off when `$y` is the row's private unknown, and not, in general,
 when it is the call's.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,0 +1,7 @@
+(theorem p4 ((x tm) (y tm)) ()
+  (eq (lam x (app (lam y (app (cg) y)) (app (cf) x))) (lam x (app (cg) x))) ()
+  (abs (x (app (lam y (app (cg) y)) (app (cf) x)) (app (cg) (app (cf) x)))
+    (beta (y (app (cf) x) (app (cg) y) (app (cg) (app (cf) x)))
+      (sb_app (y (app (cf) x) (cg) y (cg) (app (cf) x))
+        (sb_nf (y (app (cf) x) (cg)))
+        (sb_var (y (app (cf) x)))))))

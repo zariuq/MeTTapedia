@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RetainedBoundaryGraftControls
-import Mettapedia.GSLT.LanguageDef.Cost.BoundaryOccurrenceValues
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RetainedBoundaryGraftControls
+public import Mettapedia.GSLT.LanguageDef.Cost.BoundaryOccurrenceValues
 
 /-!
 # Independent current values at repeated rho boundaries
@@ -11,6 +13,9 @@ the name-based current lookup selects the first occurrence in both vectors.
 Consequently compact restoration forgets their independent second update,
 while the full retained semantic child forests still distinguish it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

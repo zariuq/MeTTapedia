@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphReduce
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphData
-import Mettapedia.Logic.Prolog.ReachedQuery
-import Mettapedia.Logic.Prolog.SourceRuntime
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphReduce
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphData
+public import Mettapedia.Logic.Prolog.ReachedQuery
+public import Mettapedia.Logic.Prolog.SourceRuntime
+
+@[expose] public section
 
 /-!
 # Entering a PeTTa graph predicate in the source query machine
@@ -72,3 +76,5 @@ def offerDirect {Pause Result : Type} (emit : String → Result → Result)
   bind (ReachedQuery.offer emit atWindow fuel) (fun answer => yieldOne (publish entered answer))
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSource
+
+end

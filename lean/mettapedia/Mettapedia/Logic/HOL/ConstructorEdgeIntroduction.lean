@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ConstructorPositionProgramProofs
-import Mettapedia.Logic.HOL.ConstructorPositionSubstitution
+module
+
+public import Mettapedia.Logic.HOL.ConstructorPositionProgramProofs
+public import Mettapedia.Logic.HOL.ConstructorPositionSubstitution
 
 /-!
 # Retained edge introduction at a supplied original child index
@@ -8,6 +10,9 @@ The original guarded position and the child's actual root-index proof share
 the same existential index. This is the constructive converse to edge
 readback; it assumes neither an index-selection oracle nor functionality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

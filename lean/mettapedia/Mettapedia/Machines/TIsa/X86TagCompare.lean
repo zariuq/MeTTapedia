@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.X86BranchCondition
-import Mettapedia.Machines.TIsa.X86SubImmediate
-import Mettapedia.Machines.TIsa.X86DwordLoad
+module
+
+public import Mettapedia.Machines.TIsa.X86BranchCondition
+public import Mettapedia.Machines.TIsa.X86SubImmediate
+public import Mettapedia.Machines.TIsa.X86DwordLoad
 
 /-!
 # Fetched 32-bit tag comparison in the actual t-ISA consumer
@@ -11,6 +13,9 @@ Its zero flag is equivalent to equality of the loaded U32 value and the tag.
 The instruction preserves all general registers and memory. Byte-result
 materialization and complete consumer execution require their own joins.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

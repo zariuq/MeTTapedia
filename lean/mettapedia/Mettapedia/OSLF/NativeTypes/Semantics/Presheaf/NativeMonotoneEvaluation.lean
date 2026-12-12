@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneReadout
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneReadout
 
 /-!
 # Full native operator fixed-point formula evaluation
@@ -7,6 +9,9 @@ The generated formulas evaluate the authored function at the generic native
 predicate. Both guards quantify over its entire dependent carrier, and the
 outer native quantifiers retain every generalized predicate component.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

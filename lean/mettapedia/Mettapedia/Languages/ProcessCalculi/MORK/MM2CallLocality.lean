@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2FunctionCalls
-import Mettapedia.Languages.ProcessCalculi.MORK.PhysicalSupportHeadFaithfulness
+module
 
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2FunctionCalls
+import all Mettapedia.Languages.ProcessCalculi.MORK.MM2FunctionCalls
+public import Mettapedia.Languages.ProcessCalculi.MORK.PhysicalSupportHeadFaithfulness
+import all Mettapedia.Languages.ProcessCalculi.MORK.PhysicalSupportHeadFaithfulness
+import all Mathlib.Data.List.Nodup
 /-!
 # Synchronous call is not locally eliminable in the kernel
 
@@ -61,6 +65,9 @@ Results:
   Theory"*, Handbook of Automated Reasoning, Ch. 8 (symbol preservation of
   first-order unification).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

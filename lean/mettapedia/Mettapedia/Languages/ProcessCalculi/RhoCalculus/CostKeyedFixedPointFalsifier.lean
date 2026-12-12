@@ -1,7 +1,10 @@
-import Mathlib.Tactic
-import Mettapedia.GSLT.LanguageDef.CostRestorationRelationQuoteArm
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryRouteBreadthCanary
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalOrderAgnostic
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.GSLT.LanguageDef.CostRestorationRelationQuoteArm
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryRouteBreadthCanary
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalOrderAgnostic
+import all Init.Data.List.Sort.Basic
 
 /-!
 # Compiled boundaries for the apex recursion
@@ -24,6 +27,9 @@ treats hereditary keyed output as plain-canonical-fixed is therefore
 unsound whenever semantically tied elements have distinct spellings — which
 is precisely the configuration that motivated hereditary normalization.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostKeyedFixedPointFalsifier
 

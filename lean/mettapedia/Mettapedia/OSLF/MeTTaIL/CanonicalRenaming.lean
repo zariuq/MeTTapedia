@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.CanonicalBags
-import Mettapedia.OSLF.MeTTaIL.ScopedPattern
-import Mathlib.Data.List.GetD
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CanonicalBags
+public import Mettapedia.OSLF.MeTTaIL.ScopedPattern
+public import Mathlib.Data.List.GetD
 
 /-!
 # Canonical forms commute with order-preserving renamings
@@ -19,6 +21,8 @@ canonical order. This holds for every strictly monotone renaming of the free ind
 Negative control: an order-reversing renaming does not commute with sorting
 (`canon_reverse_not_rename`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -697,12 +701,12 @@ theorem recoverValue?_instantiateValue? {value : ContextualValue} {ambient depth
 
 namespace RecoveryControls
 
-private def scalar : TypeExpr := .base "P"
-private def captured : ContextualValue :=
+def scalar : TypeExpr := .base "P"
+def captured : ContextualValue :=
   ⟨[scalar, scalar], 1, .lambda "under"
     (.apply "Pair" [.fvar "external", .bvar 1, .bvar 2, .bvar 3])⟩
-private def arguments : List Pattern := [.bvar 0, .bvar 2]
-private def instantiated : Pattern :=
+def arguments : List Pattern := [.bvar 0, .bvar 2]
+def instantiated : Pattern :=
   .lambda "under" (.apply "Pair" [.fvar "external", .bvar 1, .bvar 3, .bvar 4])
 
 /-- Independent dependencies, an ambient variable and a named free atom
@@ -860,7 +864,7 @@ theorem canon_reverse_not_rename :
   have bvar : ∀ index, canon (.bvar index) = .bvar index := fun index => by rw [canon]
   simp only [substitute, ContextSubstitution.substituteList_eq_map, List.map_cons, List.map_nil, canon_collection,
     bvar, arrange_bag]
-  decide
+  simp [sortLex, PatternLe, lexLe, ser, substitute, indexRenaming]
 
 /-- An actual context substitution is the identity when it fixes precisely
 the free indices used by the pattern. Binder lifts keep their local prefix. -/

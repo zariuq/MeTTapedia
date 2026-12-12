@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SemanticAccountOccurrenceModel
-import Mettapedia.OSLF.Syntax.BindingPureContextualInterpretation
-import Mettapedia.OSLF.Syntax.SecondOrderBindingModelRestriction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SemanticAccountOccurrenceModel
+public import Mettapedia.OSLF.Syntax.BindingPureContextualInterpretation
+public import Mettapedia.OSLF.Syntax.SecondOrderBindingModelRestriction
 
 /-!
 # Native occurrence accounts satisfy the intrinsic collection generators
@@ -11,6 +13,9 @@ and the typed producer operations, rather than selecting alternative endpoint
 elaborations by their erased spelling. Inclusion into the broader raw-boundary
 family is a separate comparison and does not assert equality of presentations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

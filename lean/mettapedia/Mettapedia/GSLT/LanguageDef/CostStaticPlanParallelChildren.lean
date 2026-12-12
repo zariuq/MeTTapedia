@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanLockstep
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanLockstep
 
 /-!
 # Strict child alignment beneath a bare-parallel stop
@@ -8,6 +10,9 @@ interface stops there.  This module exposes the child alignment underneath
 it, with every stop certified strictly below the parent measure, which is
 what licenses well-founded recursion in the restoration layer.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef
 
 open Mettapedia.OSLF.MeTTaIL.Syntax

@@ -1,9 +1,11 @@
-import Mettapedia.Logic.LP.Provenance
-import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
-import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceWMSupportBridge
-import Provenance.Semirings.Which
-import Mathlib.Data.Multiset.AddSub
-import Mathlib.Data.Finset.Lattice.Basic
+module
+
+public import Mettapedia.Logic.LP.Provenance
+public import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
+public import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceWMSupportBridge
+public import Provenance.Semirings.Which
+public import Mathlib.Data.Multiset.AddSub
+public import Mathlib.Data.Finset.Lattice.Basic
 
 /-!
 # Tracked Provenance WM State
@@ -21,6 +23,8 @@ This gives an honest exact-forgetting theorem on the concrete tracked state:
 subtracting a tracked revision from an additive merge removes exactly that
 revision, with no approximation and no hidden sorries.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.Provenance
 

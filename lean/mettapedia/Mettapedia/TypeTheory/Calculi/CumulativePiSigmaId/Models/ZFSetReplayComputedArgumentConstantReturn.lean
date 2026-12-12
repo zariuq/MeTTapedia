@@ -1,5 +1,12 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayQualifiedApplicationControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedComputation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayQualifiedApplicationControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedComputation
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayQualifiedApplicationControls
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedComputation
+
+@[expose] public section
 
 /-!
 # A computed argument in two checked constant-returning applications
@@ -32,10 +39,10 @@ open ZFSetReplayQualifiedApplicationControls (lower_argument_qualified upper_arg
 
 universe u
 
-private abbrev zero : Tower.Head := .sort Tower.zero
-private abbrev one : Tower.Head := .sort (.succ Tower.zero)
-private abbrev two : Tower.Head := .sort (.succ (.succ Tower.zero))
-private abbrev Replay (n : Nat) := Code Tower.Head NoConversion n
+abbrev zero : Tower.Head := .sort Tower.zero
+abbrev one : Tower.Head := .sort (.succ Tower.zero)
+abbrev two : Tower.Head := .sort (.succ (.succ Tower.zero))
+abbrev Replay (n : Nat) := Code Tower.Head NoConversion n
 
 def term (depth : Nat) : Tower.Tm 1 :=
   .app (.lam (.var 1)) (program depth)
@@ -205,3 +212,5 @@ theorem checked_computed_argument_consumer (h : CofinalInaccessibles.{u})
 #print axioms checked_computed_argument_consumer
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.ZFSetReplayComputedArgumentConstantReturn
+
+end

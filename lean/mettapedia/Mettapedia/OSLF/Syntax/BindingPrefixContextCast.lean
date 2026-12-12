@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingSignature
+module
+
+public import Mettapedia.OSLF.Syntax.BindingSignature
 
 /-!
 # Reading a binder prefix and transporting its context
@@ -7,6 +9,8 @@ The existing renaming-based reading of a closed binder prefix agrees with
 explicit transport along the empty-context equality. The comparison follows
 from variable transport and the established renaming laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.OSLF.Binding

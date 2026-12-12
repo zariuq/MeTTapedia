@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.DerivationCheckMachine
-import Mettapedia.GSLT.LanguageDef.TptpOfficialPrincipalSymbols
-import Mettapedia.GSLT.LanguageDef.TptpOfficialRoleSemantics
-import Mettapedia.GSLT.LanguageDef.TptpOfficialUsefulInfo
+module
+
+public import Mettapedia.GSLT.LanguageDef.DerivationCheckMachine
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialPrincipalSymbols
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialRoleSemantics
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialUsefulInfo
 
 /-!
 # Status-indexed semantic services for official TSTP derivations
@@ -18,6 +20,9 @@ discharges assumptions, checks exact introduced-symbol deltas, and maintains a
 global signature ledger.  It contains no inference-rule implementation and no
 proof search.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

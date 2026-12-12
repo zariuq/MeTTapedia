@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.RootedObserverLayout
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.RootedObserverLayout
+
+@[expose] public section
 
 /-!
 # Reusing a snapshot checkpoint for a different observer
@@ -87,3 +91,5 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     ⟨held.descriptor.kept framed (metadata 16 (by decide)) (metadata 17 (by decide)), held.words.kept framed atRoot⟩, endpoint⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardReuse
+
+end

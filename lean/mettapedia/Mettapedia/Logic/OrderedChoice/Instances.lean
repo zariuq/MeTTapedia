@@ -1,7 +1,9 @@
-import Mettapedia.Logic.OrderedChoice
-import Mettapedia.GSLT.Dynamics.GuardedResolution
-import Mettapedia.GSLT.Control.Dispatch
-import Mettapedia.CognitiveArchitecture.Agent.InstructionScope
+module
+
+public import Mettapedia.Logic.OrderedChoice
+public import Mettapedia.GSLT.Dynamics.GuardedResolution
+public import Mettapedia.GSLT.Control.Dispatch
+public import Mettapedia.CognitiveArchitecture.Agent.InstructionScope
 
 /-!
 # Four ordered choices, one law
@@ -21,6 +23,8 @@ Each of these is `firstExit` over its own stages, so its append, authorization a
 * **Scoped lookup** (`InstructionScope.resolve`): the nearest layer defining the key exits with its provenance
   (`scope_resolve_eq_firstExit`, `scope_resolve_append`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

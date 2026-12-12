@@ -1,14 +1,16 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Fintype.Option
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Data.Fintype.Sum
-import Mathlib.Data.Multiset.Basic
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSpec
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.Option
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Data.Multiset.Basic
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSpec
 
 /-!
 # Weighted Relational Semantics of Call-Time Choice: Comonoids, Parameter Semirings, and Collapse
@@ -62,6 +64,8 @@ We also establish:
   Knowledge", in *Foundations of Deductive Databases and Logic Programming*,
   pp. 89–148, 1988 (stratification of non-monotone operators).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

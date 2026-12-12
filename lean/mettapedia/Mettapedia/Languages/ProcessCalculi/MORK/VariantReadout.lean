@@ -1,6 +1,8 @@
-import Mettapedia.Data.List.FirstOccurrence
-import Mettapedia.Languages.ProcessCalculi.MORK.AtomRenaming
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.Data.List.FirstOccurrence
+public import Mettapedia.Languages.ProcessCalculi.MORK.AtomRenaming
+public import Std.Data.String.ToNat
 
 /-!
 # A canonical observation of finite variable-sharing patterns
@@ -10,6 +12,8 @@ These are observation labels, not fresh executable identities. A basis retains
 the inverse transport when the observed term must be restored to its world.
 Symbols, grounded data, expression shape, order and multiplicity stay exact.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

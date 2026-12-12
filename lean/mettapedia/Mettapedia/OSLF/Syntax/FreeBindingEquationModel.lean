@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingEquationQuotientModel
+module
+
+public import Mettapedia.OSLF.Syntax.BindingEquationQuotientModel
 
 /-!
 # The free binding-clone model of an authored equation presentation
@@ -11,6 +13,8 @@ other model is the unique binding-clone morphism, including preservation of
 full quotient-valued simultaneous substitution and every binder-aware
 operator. This is the equation rung's categorical initiality theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

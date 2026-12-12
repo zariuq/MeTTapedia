@@ -1,9 +1,32 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaCompiledEquationEntry
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaSpecialization
-import Mettapedia.Languages.MeTTa.PeTTa.TypedCallLowering
-import Mettapedia.Machines.TIsa.Derivation.Conditions.EnteredAskPoll
-import Mettapedia.Logic.LP.RuntimeTermAcyclic
-import Mathlib.Data.List.Pairwise
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaCompiledEquationEntry
+import all Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaCompiledEquationEntry
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaSpecialization
+import all Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaSpecialization
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaSpecialization
+public import Mettapedia.Languages.MeTTa.PeTTa.TypedCallLowering
+import all Mettapedia.Languages.MeTTa.PeTTa.TypedCallLowering
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.EnteredAskPoll
+import all Mettapedia.Machines.TIsa.Derivation.Conditions.EnteredAskPoll
+public import Mettapedia.Logic.LP.RuntimeTermAcyclic
+import all Mettapedia.Logic.LP.RuntimeTermAcyclic
+public import Mathlib.Data.List.Pairwise
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mathlib.Data.Multiset.Defs
 
 /-!
 # PeTTa specialized along its reached stores
@@ -12,6 +35,9 @@ Use the dialect's evaluator rules. Preparations use the store at the
 current poll, including stores reached after publication. The poll law
 relates the entire returned state and debit, not just a final answer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -199,14 +225,14 @@ theorem uncheckedOperandKernel_rejects_raw (field : SlotTerm) (layout : List Str
   unfold uncheckedOperandKernel
   cases force.forceArgs (capture layout (Subst.lookup [])) [field] <;> simp [demand, formalArgumentIsRaw]
 
-private abbrev DemandTrace := Bool × List Nat
+abbrev DemandTrace := Bool × List Nat
 
-private def recordOperand (position : Nat) (_ : Atom) :
+def recordOperand (position : Nat) (_ : Atom) :
     Kernel Unit DemandTrace Unit Unit DemandTrace :=
   fun localState success pending _ _ _ world =>
     success localState pending (world.1 || position == 1, world.2 ++ [position])
 
-private def observeDemandTrace (kernel : Kernel Unit DemandTrace Unit Unit DemandTrace) : DemandTrace :=
+def observeDemandTrace (kernel : Kernel Unit DemandTrace Unit Unit DemandTrace) : DemandTrace :=
   kernel () (fun _ _ world => world) id id (fun _ => id) (fun _ => id) (false, [])
 
 /-- The first operand replaces the demand. Its entered continuation visits
@@ -246,7 +272,7 @@ def enter {layout : List String} {written : List Atom} (plan : OpenArguments lay
       | .clash => some others
       | .exhausted => none
 
-private def demanded (written : List Atom) : Control → List Atom
+def demanded (written : List Atom) : Control → List Atom
   | .evaluate bindings _ => written.map (resolve bindings)
   | _ => []
 
@@ -715,13 +741,13 @@ def application (key : AskKey Nat Tm Bindings) : Bool :=
 
 -- The entered fixture supplies a finite, fixed service at every reached
 -- store, so its earlier asks can also be partially evaluated.
-private def knownLookup (_ : AskKey Nat Tm Bindings) : Bool := true
+def knownLookup (_ : AskKey Nat Tm Bindings) : Bool := true
 
 def runLookup (rules : List Rule) : FiringSchedule.Packet Nat Tm Expr Bindings :=
   FiringSchedule.follow (EnteredAsks.poll matcher (answers enumeration) rules knownLookup)
     512 (fun _ => true) (List.replicate 6 .publish) (.run 6 (storeAt 0 call))
 
-private def applicationPrepared (rules : List Rule) : Bool :=
+def applicationPrepared (rules : List Rule) : Bool :=
   let service := answers enumeration
   let store := storeAt 1 lookup
   let plan := EnteredAsks.compilePrefix matcher service knownLookup rules store
@@ -1409,7 +1435,7 @@ end ReachedCaseDefault
 
 namespace PreparedCondition
 
-open PeTTaLiveOnTheStep.PreparedCondition (source resume)
+open Unifying.PreparedCondition (source resume)
 
 /-- A delivered condition selects in its reached store. The dispatched body
 and the ordinary return port give the same settled observation, including
@@ -1419,7 +1445,7 @@ theorem reports_exact (registry : SpaceSemantics.Program) (caller : Unifying.Con
     settledUnifying demand (Unifying.run registry (fuel + 2) (source caller [answer] yes no)) =
       settledUnifying demand (Unifying.run registry fuel (resume caller answer yes no)) :=
   congrArg (settledUnifying demand)
-    (PeTTaLiveOnTheStep.PreparedCondition.entered_exact registry caller answer yes no fuel)
+    (Unifying.PreparedCondition.entered_exact registry caller answer yes no fuel)
 
 end PreparedCondition
 

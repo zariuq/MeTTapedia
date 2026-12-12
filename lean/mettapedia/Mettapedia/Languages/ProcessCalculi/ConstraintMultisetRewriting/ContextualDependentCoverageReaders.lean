@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCoverage
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentMillerClosurePermuted
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCoverage
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentMillerClosurePermuted
 
 /-!
 # The classification in the permuted class
@@ -13,6 +15,9 @@ whose pairs of normal forms of opened sides are all classified kinds (`PermutedM
 R110's readers (`ContextualDependentAcceptance2.last_reads_*`) search the whole prepared store, so they read such an
 equation wherever it sits. That each classified kind meets its reader's hypothesis on the prepared store is not proved here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

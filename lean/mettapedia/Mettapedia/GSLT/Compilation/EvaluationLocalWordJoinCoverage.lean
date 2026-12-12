@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordFiniteRounds
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordDataOrigin
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordFiniteRounds
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordDataOrigin
+import all Init.Data.Repr
 
 /-! # The finite ground solver covers every qualified physical template
 
@@ -8,6 +11,9 @@ Consequently every register in the transfer occurs in its reads. The
 condition survives arbitrary template specialization, hence also the
 exporter's register renamings.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.FiniteRounds
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

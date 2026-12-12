@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.ProofPlanning
-import Mettapedia.Logic.ProofSearch.ControlledSearch
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerTyping
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.ProofPlanning
+public import Mettapedia.Logic.ProofSearch.ControlledSearch
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerTyping
 
 /-!
 # Controlled HOL proof search through the one native compiler
@@ -15,6 +17,9 @@ The search stage carries its actual run. Its cost reads that same trace, and
 composition with compilation retains both receipts rather than rebuilding a
 second search or semantic history. No runtime correspondence is asserted.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.Logic

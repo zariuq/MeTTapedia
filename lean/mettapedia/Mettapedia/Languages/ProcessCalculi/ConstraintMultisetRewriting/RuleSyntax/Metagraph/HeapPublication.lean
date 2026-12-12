@@ -1,11 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AddressPublication
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ValueTransitions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AddressPublication
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ValueTransitions
 
 /-! # Staging a whole firing on a shared heap
 The intermediate worlds of staging are private. At conclusion only the
 final root map is published. A proper edit path-copies, an insertion
 allocates before installing the new root, and erasure only removes membership.
 An absent root's unused label is not an observation. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.Publication
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 variable {O : Type} [DecidableEq O]

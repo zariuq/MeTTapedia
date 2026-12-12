@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.Agent.WorldModelRegimeSeparation
-import Mettapedia.GSLT.Dynamics.WorldOfViews
+module
+
+public import Mettapedia.CognitiveArchitecture.Agent.WorldModelRegimeSeparation
+public import Mettapedia.GSLT.Dynamics.WorldOfViews
 
 /-!
 # Contextual world models as a relational world of views
@@ -13,6 +15,8 @@ This bridges the GödelClaw contextual-world-model result to the general
 world-of-views interface.  Local compatibility is evidence for coordination;
 it is neither a functional translator nor a certificate of global gluing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

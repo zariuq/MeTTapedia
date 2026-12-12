@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.OrderedMatchMachineAdequacy
-import Mettapedia.GSLT.LanguageDef.IRRunView
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardFusedDecisionProgram
+module
+
+public import Mettapedia.GSLT.LanguageDef.OrderedMatchMachineAdequacy
+public import Mettapedia.GSLT.LanguageDef.IRRunView
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardFusedDecisionProgram
 
 /-!
 # The cold call-guard language covered by the ordered-match machine
@@ -21,6 +23,9 @@ exactly that result.  A control state with no successor has no run, and a
 run view with one invented transition from such a state allows no cover
 with the identity term map.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

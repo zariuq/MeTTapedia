@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.Hosting.Limits.Decision
-import Mettapedia.GSLT.Core.LanguageClasses
-import Mettapedia.GSLT.Compilation.Hosting.DemandRoute
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Limits.Decision
+public import Mettapedia.GSLT.Core.LanguageClasses
+public import Mettapedia.GSLT.Compilation.Hosting.DemandRoute
 
 /-!
 # No hosting with computable data of a language whose steps are undecidable
@@ -26,6 +28,9 @@ then `shows` is not decidable (`strict_shows_not_decidable`).
   computable successor lists, whatever the compiler. `Limits.MayGrade` gives a presentation that the compiler accepts
   and whose moves are not decidable, with no relation environment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

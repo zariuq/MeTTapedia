@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedGenericRule
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedGenericRule
 
 /-!
 # Generic inputs of the laws of a model
@@ -10,6 +12,9 @@ substitution context has the metavariables of an occurrence of a rule in an
 ambient context `Γ` and an environment from `Γ` to `Δ`. At a generalized
 element, their generic data read back as the given inputs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

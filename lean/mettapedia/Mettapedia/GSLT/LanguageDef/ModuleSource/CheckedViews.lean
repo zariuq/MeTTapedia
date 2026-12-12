@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
 
 /-! # Checking both public views of an elaborated entry
 
@@ -6,6 +8,9 @@ A source certificate can share its evaluated syntax across sort inference,
 binding installation and both projections. The stages agree with the
 ordinary elaborator for every library, application policy and module.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
 open Mettapedia.OSLF.MeTTaIL.Syntax

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # One-hole contexts derived from language declarations
@@ -15,6 +17,8 @@ The shared `Pattern` carrier contains more shapes than any particular
 No collection representation is intrinsically reduction-active.  Contextual
 closure is authority carried by rewrite rules.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.DerivedContexts
 

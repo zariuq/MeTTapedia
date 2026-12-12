@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.HornReachableClosure
-import Mettapedia.GSLT.Parsing.HornSemanticEnumeration
+module
+
+public import Mettapedia.GSLT.Parsing.HornReachableClosure
+public import Mettapedia.GSLT.Parsing.HornSemanticEnumeration
 
 /-!
 # Child-grammar extraction directly from admitted Horn programs
@@ -14,6 +16,8 @@ The fuel is a compiler search bound, not syntax semantics.  The surrounding
 reachable-closure admission still rejects a result whose frontier is not
 closed.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.HornProgramChildren
 

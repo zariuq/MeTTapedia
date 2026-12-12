@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DerivationCheckMachine
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.LanguageDef.DerivationCheckMachine
 
 /-!
 # Dense word records for the derivation-check machine
@@ -14,6 +17,8 @@ This is not a second semantics.  Decoding produces the exact instruction type
 executed by `DerivationCheckMachine.execute`, and the round-trip theorem below
 connects every encoded program to that authority.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -147,17 +152,25 @@ def FiniteCodecs.decoders
 abbrev WordRecord := List Nat
 abbrev WordProgram := List WordRecord
 
-private def relevanceWords (relevance : RelevanceWitness) : List Nat :=
-  [relevance.distance,
-    match relevance.towardRoot with
-    | none => 0
-    | some child => child + 1]
+/-- Zero encodes the absence of a parent-directed child. -/
+def relevanceChildWord : Option Nat → Nat
+  | none => 0
+  | some child => child + 1
 
-private def decodeRelevance (distance childCode : Nat) : RelevanceWitness :=
+def relevanceWords (relevance : RelevanceWitness) : List Nat :=
+  [relevance.distance, relevanceChildWord relevance.towardRoot]
+
+def decodeRelevance (distance childCode : Nat) : RelevanceWitness :=
   if childCode = 0 then
     ⟨distance, none⟩
   else
     ⟨distance, some (childCode - 1)⟩
+
+private theorem decodeRelevance_childWord (relevance : RelevanceWitness) :
+    decodeRelevance relevance.distance (relevanceChildWord relevance.towardRoot) = relevance := by
+  cases relevance with
+  | mk distance child =>
+    cases child <;> simp [relevanceChildWord, decodeRelevance]
 
 /-- Opcodes are stable data, not calculus rules.  A calculus is supplied only
 through the codec-selected rule and the service catalog used by execution. -/
@@ -219,28 +232,28 @@ def encodeProgramFinite?
       let records ← encodeProgramFinite? codecs rest
       some (record :: records)
 
-private def instructionFormulas :
+def instructionFormulas :
     Instruction Formula Rule Evidence Provenance Obligation → List Formula
   | .input _ formula _ _ => [formula]
   | .infer _ _ _ _ conclusion _ => [conclusion]
   | _ => []
 
-private def instructionRules :
+def instructionRules :
     Instruction Formula Rule Evidence Provenance Obligation → List Rule
   | .infer _ rule _ _ _ _ => [rule]
   | _ => []
 
-private def instructionEvidence :
+def instructionEvidence :
     Instruction Formula Rule Evidence Provenance Obligation → List Evidence
   | .infer _ _ _ evidence _ _ => [evidence]
   | _ => []
 
-private def instructionProvenance :
+def instructionProvenance :
     Instruction Formula Rule Evidence Provenance Obligation → List Provenance
   | .input _ _ provenance _ => [provenance]
   | _ => []
 
-private def instructionObligations :
+def instructionObligations :
     Instruction Formula Rule Evidence Provenance Obligation → List Obligation
   | .root _ obligation => [obligation]
   | _ => []
@@ -279,6 +292,13 @@ def compileFiniteProgram?
   | none => none
   | some words => some ⟨codecs, words⟩
 
+private theorem firstCode_of_projected_mem {Input Atom : Type} [DecidableEq Atom]
+    {program : List Input} {instruction : Input} (membership : instruction ∈ program)
+    (fields : Input → List Atom) (atom : Atom) (selected : atom ∈ fields instruction) :
+    ∃ word, findAtomIndex? atom (program.flatMap fields).eraseDups = some word :=
+  exists_findAtomIndex?_eq_some atom _ (List.mem_eraseDups.mpr
+    (List.mem_flatMap.mpr ⟨instruction, membership, selected⟩))
+
 theorem exists_encodeInstructionFinite?_eq_some_of_mem
     [DecidableEq Formula] [DecidableEq Rule] [DecidableEq Evidence]
     [DecidableEq Provenance] [DecidableEq Obligation]
@@ -291,70 +311,32 @@ theorem exists_encodeInstructionFinite?_eq_some_of_mem
         some record := by
   cases instruction with
   | input id formula provenance relevance =>
-      have formulaMem :
-          formula ∈ (program.flatMap instructionFormulas).eraseDups := by
-        simp only [List.mem_eraseDups]
-        exact List.mem_flatMap.mpr
-          ⟨.input id formula provenance relevance, membership, by simp
-            [instructionFormulas]⟩
-      have provenanceMem :
-          provenance ∈ (program.flatMap instructionProvenance).eraseDups := by
-        simp only [List.mem_eraseDups]
-        exact List.mem_flatMap.mpr
-          ⟨.input id formula provenance relevance, membership, by simp
-            [instructionProvenance]⟩
       obtain ⟨formulaCode, formulaFound⟩ :=
-        exists_findAtomIndex?_eq_some formula _ formulaMem
+        firstCode_of_projected_mem membership instructionFormulas formula (by simp [instructionFormulas])
       obtain ⟨provenanceCode, provenanceFound⟩ :=
-        exists_findAtomIndex?_eq_some provenance _ provenanceMem
-      refine ⟨[opcodeInput, id, formulaCode, provenanceCode] ++
-        relevanceWords relevance, ?_⟩
+        firstCode_of_projected_mem membership instructionProvenance provenance (by simp [instructionProvenance])
+      refine ⟨[opcodeInput, id, formulaCode, provenanceCode] ++ relevanceWords relevance, ?_⟩
       simp [encodeInstructionFinite?, finiteCodecsOfProgram,
         FiniteAtomCodec.encode?, formulaFound, provenanceFound]
   | infer id rule parents evidence conclusion relevance =>
-      have ruleMem : rule ∈ (program.flatMap instructionRules).eraseDups := by
-        simp only [List.mem_eraseDups]
-        exact List.mem_flatMap.mpr
-          ⟨.infer id rule parents evidence conclusion relevance, membership,
-            by simp [instructionRules]⟩
-      have evidenceMem :
-          evidence ∈ (program.flatMap instructionEvidence).eraseDups := by
-        simp only [List.mem_eraseDups]
-        exact List.mem_flatMap.mpr
-          ⟨.infer id rule parents evidence conclusion relevance, membership,
-            by simp [instructionEvidence]⟩
-      have conclusionMem :
-          conclusion ∈ (program.flatMap instructionFormulas).eraseDups := by
-        simp only [List.mem_eraseDups]
-        exact List.mem_flatMap.mpr
-          ⟨.infer id rule parents evidence conclusion relevance, membership,
-            by simp [instructionFormulas]⟩
       obtain ⟨ruleCode, ruleFound⟩ :=
-        exists_findAtomIndex?_eq_some rule _ ruleMem
+        firstCode_of_projected_mem membership instructionRules rule (by simp [instructionRules])
       obtain ⟨evidenceCode, evidenceFound⟩ :=
-        exists_findAtomIndex?_eq_some evidence _ evidenceMem
+        firstCode_of_projected_mem membership instructionEvidence evidence (by simp [instructionEvidence])
       obtain ⟨conclusionCode, conclusionFound⟩ :=
-        exists_findAtomIndex?_eq_some conclusion _ conclusionMem
+        firstCode_of_projected_mem membership instructionFormulas conclusion (by simp [instructionFormulas])
       refine ⟨[opcodeInfer, id, ruleCode, evidenceCode, conclusionCode] ++
         relevanceWords relevance ++ [parents.length] ++ parents, ?_⟩
       simp [encodeInstructionFinite?, finiteCodecsOfProgram,
         FiniteAtomCodec.encode?, ruleFound, evidenceFound, conclusionFound]
-  | drop id =>
-      exact ⟨[opcodeDrop, id], rfl⟩
+  | drop id => exact ⟨[opcodeDrop, id], rfl⟩
   | root id obligation =>
-      have obligationMem :
-          obligation ∈
-            (program.flatMap instructionObligations).eraseDups := by
-        simp only [List.mem_eraseDups]
-        exact List.mem_flatMap.mpr
-          ⟨.root id obligation, membership, by simp [instructionObligations]⟩
       obtain ⟨obligationCode, obligationFound⟩ :=
-        exists_findAtomIndex?_eq_some obligation _ obligationMem
+        firstCode_of_projected_mem membership instructionObligations obligation (by simp [instructionObligations])
       refine ⟨[opcodeRoot, id, obligationCode], ?_⟩
       simp [encodeInstructionFinite?, finiteCodecsOfProgram,
         FiniteAtomCodec.encode?, obligationFound]
-  | finish =>
-      exact ⟨[opcodeFinish], rfl⟩
+  | finish => exact ⟨[opcodeFinish], rfl⟩
 
 private theorem exists_encodeProgramFinite?_eq_some_of_each
     [DecidableEq Formula] [DecidableEq Rule] [DecidableEq Evidence]
@@ -453,17 +435,8 @@ theorem decodeInstructionUsing?_of_encodeInstructionFinite?
                 formulaCode formulaEq
               have provenanceDecode := codecs.provenance.decode_encode provenance
                 provenanceCode provenanceEq
-              cases relevance with
-              | mk distance towardRoot =>
-                  cases towardRoot with
-                  | none =>
-                      simp [decodeInstructionUsing?, FiniteCodecs.decoders,
-                        relevanceWords, decodeRelevance, formulaDecode,
-                        provenanceDecode, opcodeInput]
-                  | some child =>
-                      simp [decodeInstructionUsing?, FiniteCodecs.decoders,
-                        relevanceWords, decodeRelevance, formulaDecode,
-                        provenanceDecode, opcodeInput]
+              simp [decodeInstructionUsing?, FiniteCodecs.decoders, relevanceWords,
+                decodeRelevance_childWord, formulaDecode, provenanceDecode, opcodeInput]
   | infer id rule parents evidence conclusion relevance =>
       cases ruleEq : codecs.rule.encode? rule with
       | none => simp [encodeInstructionFinite?, ruleEq] at encoded
@@ -484,17 +457,8 @@ theorem decodeInstructionUsing?_of_encodeInstructionFinite?
                     evidenceCode evidenceEq
                   have conclusionDecode := codecs.formula.decode_encode conclusion
                     conclusionCode conclusionEq
-                  cases relevance with
-                  | mk distance towardRoot =>
-                      cases towardRoot with
-                      | none =>
-                          simp [decodeInstructionUsing?, FiniteCodecs.decoders,
-                            relevanceWords, decodeRelevance, ruleDecode,
-                            evidenceDecode, conclusionDecode, opcodeInfer]
-                      | some child =>
-                          simp [decodeInstructionUsing?, FiniteCodecs.decoders,
-                            relevanceWords, decodeRelevance, ruleDecode,
-                            evidenceDecode, conclusionDecode, opcodeInfer]
+                  simp [decodeInstructionUsing?, FiniteCodecs.decoders, relevanceWords,
+                    decodeRelevance_childWord, ruleDecode, evidenceDecode, conclusionDecode, opcodeInfer]
   | drop id =>
       simp [encodeInstructionFinite?] at encoded
       subst record
@@ -514,16 +478,6 @@ theorem decodeInstructionUsing?_of_encodeInstructionFinite?
       subst record
       simp [decodeInstructionUsing?, opcodeFinish]
 
-private theorem decodeRelevance_words (relevance : RelevanceWitness) :
-    (match relevanceWords relevance with
-      | [distance, childCode] => decodeRelevance distance childCode
-      | _ => ⟨0, none⟩) = relevance := by
-  cases relevance with
-  | mk distance towardRoot =>
-      cases towardRoot with
-      | none => simp [relevanceWords, decodeRelevance]
-      | some child => simp [relevanceWords, decodeRelevance]
-
 @[simp] theorem decodeInstruction?_encodeInstruction
     (codecs : Codecs Formula Rule Evidence Provenance Obligation)
     (instruction :
@@ -532,35 +486,13 @@ private theorem decodeRelevance_words (relevance : RelevanceWitness) :
       some instruction := by
   cases instruction with
   | input id formula provenance relevance =>
-      cases relevance with
-      | mk distance towardRoot =>
-          cases towardRoot with
-          | none =>
-              simp [encodeInstruction, relevanceWords, decodeInstruction?,
-                decodeInstructionUsing?, Codecs.decoders,
-                decodeRelevance, codecs.formula.decode_encode,
-                codecs.provenance.decode_encode, opcodeInput]
-          | some child =>
-              simp [encodeInstruction, relevanceWords, decodeInstruction?,
-                decodeInstructionUsing?, Codecs.decoders,
-                decodeRelevance, codecs.formula.decode_encode,
-                codecs.provenance.decode_encode, opcodeInput]
+      simp [encodeInstruction, relevanceWords, decodeInstruction?, decodeInstructionUsing?,
+        Codecs.decoders, decodeRelevance_childWord, codecs.formula.decode_encode,
+        codecs.provenance.decode_encode, opcodeInput]
   | infer id rule parents evidence conclusion relevance =>
-      cases relevance with
-      | mk distance towardRoot =>
-          cases towardRoot with
-          | none =>
-              simp [encodeInstruction, relevanceWords, decodeInstruction?,
-                decodeInstructionUsing?, Codecs.decoders,
-                decodeRelevance, codecs.rule.decode_encode,
-                codecs.evidence.decode_encode, codecs.formula.decode_encode,
-                opcodeInfer]
-          | some child =>
-              simp [encodeInstruction, relevanceWords, decodeInstruction?,
-                decodeInstructionUsing?, Codecs.decoders,
-                decodeRelevance, codecs.rule.decode_encode,
-                codecs.evidence.decode_encode, codecs.formula.decode_encode,
-                opcodeInfer]
+      simp [encodeInstruction, relevanceWords, decodeInstruction?, decodeInstructionUsing?,
+        Codecs.decoders, decodeRelevance_childWord, codecs.rule.decode_encode,
+        codecs.evidence.decode_encode, codecs.formula.decode_encode, opcodeInfer]
   | drop id =>
       simp [encodeInstruction, decodeInstruction?, decodeInstructionUsing?,
         opcodeDrop]
@@ -931,7 +863,8 @@ inductive WordConfig
   | running (records : WordProgram)
       (state : State Formula Rule Evidence Provenance Obligation ServiceState)
   | halted (outcome : Outcome Formula Obligation)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr WordConfig
 
 def WordConfig.ofConfig :
     Config Formula Rule Evidence Provenance Obligation ServiceState →

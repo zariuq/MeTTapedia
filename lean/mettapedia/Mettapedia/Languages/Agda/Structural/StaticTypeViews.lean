@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Structural.StaticConstructors
+module
+
+public import Mettapedia.Languages.Agda.Structural.StaticConstructors
 
 /-!
 # Recovering finite type annotations from actual rule trees
@@ -8,6 +10,8 @@ term-typing or term-equality child. These are Type-valued views: no witness is
 selected from an existential proposition. In particular, type equality cannot
 identify different closed level annotations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

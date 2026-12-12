@@ -1,4 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Eventually.Limits
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Eventually.Limits
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # The order of reduction: a typed term with a normal form that the full normalizer never reaches

@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfHeapSourceExecution
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfHeapSourceExecution
+import all Batteries.Data.PairingHeap
 
 /-!
 # Authored discovery heap combine
@@ -9,6 +12,9 @@ combine. Complete source answers preserve the whole forest, including every
 sibling and opaque payload occurrence. No generated or native correspondence
 is asserted here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfHeapCombineSourceExecution
 
@@ -326,7 +332,7 @@ decreasing_by simp [Heap.size]
 theorem combine_pair_eq (left right : Item) (lc rc rest : Heap Item) :
     (Heap.node left lc (.node right rc rest)).combine itemLE =
       ((Heap.node left lc .nil).merge itemLE (.node right rc .nil)).merge itemLE
-        (rest.combine itemLE) := rfl
+        (rest.combine itemLE) := by rfl
 
 theorem combine_answers (env : RelationEnv) (fuel : Nat) (input : Heap Item) :
     rewriteAt (engineBasePremises env) language fuel (combineCall input) =

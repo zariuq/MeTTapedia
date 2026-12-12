@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Core.CompletePLN
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mettapedia.PLN.Core.CompletePLN
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # Error Characterization: Fast PLN vs Complete PLN
@@ -33,6 +35,8 @@ The decision of when to use fast vs complete PLN can be grounded in:
 - Pearl, "Probabilistic Reasoning in Intelligent Systems" (1988)
 - Goertzel et al., "Probabilistic Logic Networks" (2009)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Comparisons.ErrorCharacterization
 

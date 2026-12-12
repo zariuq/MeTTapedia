@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralRound
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentShortClosurePrune
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralRound
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentShortClosurePrune
 
 /-!
 # The stratified Miller class in the general setting, and under twin retyping and general intersection
@@ -15,6 +17,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Contextua
   general intersection rule prunes the store by a restriction and drops the first equation, which the answer makes
   valid; so it keeps the class.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.HOLLight.CheckedInferenceTrace
-import Mettapedia.Logic.HOL.PointedPredicate
-import Mettapedia.Languages.HOLLight.RetainedCompilation
-import Mettapedia.Languages.HOLLight.ExportReplay
+module
+
+public import Mettapedia.Languages.HOLLight.CheckedInferenceTrace
+public import Mettapedia.Logic.HOL.PointedPredicate
+public import Mettapedia.Languages.HOLLight.RetainedCompilation
+public import Mettapedia.Languages.HOLLight.ExportReplay
 
 /-!
 # A retained generic pointed-predicate witness
@@ -17,6 +19,8 @@ term and proof sharing. This is a cached proof schema, not a new inference rule
 or an implementation-refinement theorem.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 set_option Elab.async false
 set_option maxRecDepth 4096
@@ -26,13 +30,20 @@ open Mettapedia.Languages.OpenTheory Mettapedia.Logic
 open DefinitionAdapters SignatureFormation
 local instance : DecidablePred emptyAxiomPolicy := fun _ => isFalse id
 
-private def t0 : Ty := Ty.var (Name.mk [] "PointedCarrierElement")
-private def t1 : Ty := Ty.op TypeOp.bool []
-private def t2 : Ty := Ty.op TypeOp.function [t0, t1]
-private def t3 : Ty := Ty.op TypeOp.function [t2, t1]
-private def t4 : Ty := Ty.op TypeOp.function [t1, t1]
-private def t5 : Ty := Ty.op TypeOp.function [t4, t1]
-private def t6 : Ty := Ty.op TypeOp.function [t4, t5]
+protected def t0 : Ty := Ty.var (Name.mk [] "PointedCarrierElement")
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (t0)
+protected def t1 : Ty := Ty.op TypeOp.bool []
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (t1)
+protected def t2 : Ty := Ty.op TypeOp.function [t0, t1]
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (t2)
+protected def t3 : Ty := Ty.op TypeOp.function [t2, t1]
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (t3)
+protected def t4 : Ty := Ty.op TypeOp.function [t1, t1]
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (t4)
+protected def t5 : Ty := Ty.op TypeOp.function [t4, t1]
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (t5)
+protected def t6 : Ty := Ty.op TypeOp.function [t4, t5]
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (t6)
 private def s7 : SourceTerm := SourceTerm.const Const.equality t6
 private def s8 : SourceTerm := SourceTerm.var (Name.mk ["", "", "", ""] "x") t4
 private def s9 : SourceTerm := SourceTerm.app s7 s8
@@ -43,11 +54,15 @@ private def s13 : SourceTerm := SourceTerm.app s12 s11
 private def s14 : SourceTerm := SourceTerm.abs (Name.mk ["", "", "", "", ""] "x") t1 s13
 private def s15 : SourceTerm := SourceTerm.app s9 s14
 private def s16 : SourceTerm := SourceTerm.abs (Name.mk ["", "", "", ""] "x") t4 s15
-private def t17 : Ty := Ty.op TypeOp.function [t1, t4]
+protected def t17 : Ty := Ty.op TypeOp.function [t1, t4]
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (t17)
 private def s18 : SourceTerm := SourceTerm.const Const.equality t17
-private def t19 : Ty := Ty.op TypeOp.function [t17, t1]
-private def t20 : Ty := Ty.op TypeOp.function [t19, t1]
-private def t21 : Ty := Ty.op TypeOp.function [t19, t20]
+protected def t19 : Ty := Ty.op TypeOp.function [t17, t1]
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (t19)
+protected def t20 : Ty := Ty.op TypeOp.function [t19, t1]
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (t20)
+protected def t21 : Ty := Ty.op TypeOp.function [t19, t20]
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (t21)
 private def s22 : SourceTerm := SourceTerm.const Const.equality t21
 private def s23 : SourceTerm := SourceTerm.var (Name.mk ["", "", "", "", "", "", "", "", ""] "x") t17
 private def s24 : SourceTerm := SourceTerm.var (Name.mk ["", "", "", "", "", "", ""] "x") t1
@@ -88,8 +103,10 @@ private def s58 : SourceTerm := SourceTerm.abs (Name.mk ["", "", "", ""] "x") t1
 private def s59 : SourceTerm := SourceTerm.app s16 s58
 private def s60 : SourceTerm := SourceTerm.abs (Name.mk ["", "", ""] "x") t1 s59
 private def s61 : SourceTerm := SourceTerm.abs (Name.mk ["", ""] "x") t1 s60
-private def t62 : Ty := Ty.op TypeOp.function [t3, t1]
-private def t63 : Ty := Ty.op TypeOp.function [t3, t62]
+protected def t62 : Ty := Ty.op TypeOp.function [t3, t1]
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (t62)
+protected def t63 : Ty := Ty.op TypeOp.function [t3, t62]
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (t63)
 private def s64 : SourceTerm := SourceTerm.const Const.equality t63
 private def s65 : SourceTerm := SourceTerm.var (Name.mk [""] "x") t3
 private def s66 : SourceTerm := SourceTerm.app s64 s65
@@ -127,7 +144,8 @@ private def s97 : SourceTerm := SourceTerm.app s18 s96
 private def s98 : SourceTerm := SourceTerm.app s97 s49
 private def s99 : SourceTerm := SourceTerm.abs (Name.mk ["", "", "", "", ""] "x") t1 s98
 private def s100 : SourceTerm := SourceTerm.abs (Name.mk ["", "", "", ""] "x") t1 s99
-private def t101 : Ty := Ty.op TypeOp.function [t2, t3]
+protected def t101 : Ty := Ty.op TypeOp.function [t2, t3]
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (t101)
 private def s102 : SourceTerm := SourceTerm.const Const.equality t101
 private def s103 : SourceTerm := SourceTerm.var (Name.mk ["", "", "", ""] "x") t2
 private def s104 : SourceTerm := SourceTerm.app s102 s103
@@ -199,42 +217,62 @@ private def s169 : SourceTerm := SourceTerm.app s119 s168
 private def s170 : SourceTerm := SourceTerm.app s79 s169
 private def s171 : SourceTerm := SourceTerm.abs (Name.mk [""] "x") t3 s170
 private def s172 : SourceTerm := SourceTerm.app s171 s65
-private def h173 : HOL.Ty AtomicTy := HOL.Ty.prop
-private theorem q174 : t1.toHOL = h173 := Ty.toHOL_bool
+protected def h173 : HOL.Ty AtomicTy := HOL.Ty.prop
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (h173)
+protected theorem q174 : t1.toHOL = h173 := Ty.toHOL_bool
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (q174)
 private theorem v175 : ReverseTranslation.reverseTy h173 = t1 := (ReverseTranslation.reverseTy_eq_iff).mpr q174.symm
-private def a176 : AtomicTy := ⟨t0, ⟨rfl,rfl⟩⟩
-private def h177 : HOL.Ty AtomicTy := HOL.Ty.base a176
-private theorem q178 : t0.toHOL = h177 := by change (a176.val).toHOL = HOL.Ty.base a176; exact Ty.toHOL_of_isAtomic a176.property
+protected def a176 : AtomicTy := ⟨t0, ⟨rfl,rfl⟩⟩
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (a176)
+protected def h177 : HOL.Ty AtomicTy := HOL.Ty.base a176
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (h177)
+protected theorem q178 : t0.toHOL = h177 := by change (a176.val).toHOL = HOL.Ty.base a176; exact Ty.toHOL_of_isAtomic a176.property
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (q178)
 private theorem v179 : ReverseTranslation.reverseTy h177 = t0 := (ReverseTranslation.reverseTy_eq_iff).mpr q178.symm
-private def h180 : HOL.Ty AtomicTy := HOL.Ty.arr h177 h173
-private theorem q181 : t2.toHOL = h180 := (Ty.toHOL_function t0 t1).trans (congrArg₂ HOL.Ty.arr q178 q174)
+protected def h180 : HOL.Ty AtomicTy := HOL.Ty.arr h177 h173
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (h180)
+protected theorem q181 : t2.toHOL = h180 := (Ty.toHOL_function t0 t1).trans (congrArg₂ HOL.Ty.arr q178 q174)
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (q181)
 private theorem v182 : ReverseTranslation.reverseTy h180 = t2 := (ReverseTranslation.reverseTy_eq_iff).mpr q181.symm
-private def h183 : HOL.Ty AtomicTy := HOL.Ty.arr h180 h173
-private theorem q184 : t3.toHOL = h183 := (Ty.toHOL_function t2 t1).trans (congrArg₂ HOL.Ty.arr q181 q174)
+protected def h183 : HOL.Ty AtomicTy := HOL.Ty.arr h180 h173
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (h183)
+protected theorem q184 : t3.toHOL = h183 := (Ty.toHOL_function t2 t1).trans (congrArg₂ HOL.Ty.arr q181 q174)
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (q184)
 private theorem v185 : ReverseTranslation.reverseTy h183 = t3 := (ReverseTranslation.reverseTy_eq_iff).mpr q184.symm
-private def h186 : HOL.Ty AtomicTy := HOL.Ty.arr h183 h173
-private theorem q187 : t62.toHOL = h186 := (Ty.toHOL_function t3 t1).trans (congrArg₂ HOL.Ty.arr q184 q174)
+protected def h186 : HOL.Ty AtomicTy := HOL.Ty.arr h183 h173
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (h186)
+protected theorem q187 : t62.toHOL = h186 := (Ty.toHOL_function t3 t1).trans (congrArg₂ HOL.Ty.arr q184 q174)
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (q187)
 private theorem v188 : ReverseTranslation.reverseTy h186 = t62 := (ReverseTranslation.reverseTy_eq_iff).mpr q187.symm
-private def h189 : HOL.Ty AtomicTy := HOL.Ty.arr h173 h173
-private theorem q190 : t4.toHOL = h189 := (Ty.toHOL_function t1 t1).trans (congrArg₂ HOL.Ty.arr q174 q174)
+protected def h189 : HOL.Ty AtomicTy := HOL.Ty.arr h173 h173
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (h189)
+protected theorem q190 : t4.toHOL = h189 := (Ty.toHOL_function t1 t1).trans (congrArg₂ HOL.Ty.arr q174 q174)
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (q190)
 private theorem v191 : ReverseTranslation.reverseTy h189 = t4 := (ReverseTranslation.reverseTy_eq_iff).mpr q190.symm
-private def h192 : HOL.Ty AtomicTy := HOL.Ty.arr h173 h189
-private theorem q193 : t17.toHOL = h192 := (Ty.toHOL_function t1 t4).trans (congrArg₂ HOL.Ty.arr q174 q190)
+protected def h192 : HOL.Ty AtomicTy := HOL.Ty.arr h173 h189
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (h192)
+protected theorem q193 : t17.toHOL = h192 := (Ty.toHOL_function t1 t4).trans (congrArg₂ HOL.Ty.arr q174 q190)
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (q193)
 private theorem v194 : ReverseTranslation.reverseTy h192 = t17 := (ReverseTranslation.reverseTy_eq_iff).mpr q193.symm
-private def h195 : HOL.Ty AtomicTy := HOL.Ty.arr h189 h173
-private theorem q196 : t5.toHOL = h195 := (Ty.toHOL_function t4 t1).trans (congrArg₂ HOL.Ty.arr q190 q174)
+protected def h195 : HOL.Ty AtomicTy := HOL.Ty.arr h189 h173
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (h195)
+protected theorem q196 : t5.toHOL = h195 := (Ty.toHOL_function t4 t1).trans (congrArg₂ HOL.Ty.arr q190 q174)
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (q196)
 private theorem v197 : ReverseTranslation.reverseTy h195 = t5 := (ReverseTranslation.reverseTy_eq_iff).mpr q196.symm
-private def h198 : HOL.Ty AtomicTy := HOL.Ty.arr h189 h195
-private theorem q199 : t6.toHOL = h198 := (Ty.toHOL_function t4 t5).trans (congrArg₂ HOL.Ty.arr q190 q196)
+protected def h198 : HOL.Ty AtomicTy := HOL.Ty.arr h189 h195
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (h198)
+protected theorem q199 : t6.toHOL = h198 := (Ty.toHOL_function t4 t5).trans (congrArg₂ HOL.Ty.arr q190 q196)
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (q199)
 private theorem v200 : ReverseTranslation.reverseTy h198 = t6 := (ReverseTranslation.reverseTy_eq_iff).mpr q199.symm
 open DefinitionAdapters SignatureFormation
 
 /-- Source syntax with a checked interpretation of its annotations.
 The witness is evaluated over the same registered signature as the receipt. -/
-private structure FormedHOL (signature : Signature) (witnesses : InstanceWitnesses)
+protected structure FormedHOL (signature : Signature) (witnesses : InstanceWitnesses)
     (frame : HOL.Ctx AtomicTy) (type : HOL.Ty AtomicTy) where
   term : HOL.Term Symbol frame type
   formed : annotationsFormedB signature witnesses (ReverseTranslation.reverseTermOpen term) = true
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (FormedHOL)
 
 namespace FormedHOL
 
@@ -288,212 +326,316 @@ theorem emptyResult_formed (term : FormedHOL signature witnesses [] type) :
 end FormedHOL
 
 
-private abbrev coreSignature := ContextControls.coreContext.signature
-private abbrev coreWitnesses := ExportReplay.instanceCertificates coreSignature
+protected abbrev coreSignature := ContextControls.coreContext.signature
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (coreSignature)
+protected abbrev coreWitnesses := ExportReplay.instanceCertificates coreSignature
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (coreWitnesses)
 
-private def e201 (tail : HOL.Ctx AtomicTy) :
+protected def e201 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h198 := .const (.constant Const.equality t6 q199) (by decide +kernel)
-private def e202 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e201)
+protected def e202 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h189] ++ tail) h189 := .var (HOL.Var.vz)
-private def e203 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e202)
+protected def e203 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h189] ++ tail) h195 := .app (e201 ([h189] ++ tail)) (e202 tail)
-private def e205 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e203)
+protected def e205 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173] ++ tail) h173 := .var (HOL.Var.vz)
-private def e206 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e205)
+protected def e206 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h189 := .lam (e205 tail) (by decide +kernel)
-private def e207 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e206)
+protected def e207 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h195 := .app (e201 tail) (e206 tail)
-private def e208 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e207)
+protected def e208 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h173 := .app (e207 tail) (e206 tail)
-private def e209 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e208)
+protected def e209 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h189 := .lam (e208 ([h173] ++ tail)) (by decide +kernel)
-private def e210 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e209)
+protected def e210 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h189] ++ tail) h173 := .app (e203 tail) (e209 ([h189] ++ tail))
-private def e211 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e210)
+protected def e211 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h195 := .lam (e210 tail) (by decide +kernel)
-private def e212 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e211)
+protected def e212 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h192 := .const (.constant Const.equality t17 q193) (by decide +kernel)
-private def h213 : HOL.Ty AtomicTy := HOL.Ty.arr h192 h173
-private theorem q214 : t19.toHOL = h213 := (Ty.toHOL_function t17 t1).trans (congrArg₂ HOL.Ty.arr q193 q174)
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e212)
+protected def h213 : HOL.Ty AtomicTy := HOL.Ty.arr h192 h173
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (h213)
+protected theorem q214 : t19.toHOL = h213 := (Ty.toHOL_function t17 t1).trans (congrArg₂ HOL.Ty.arr q193 q174)
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (q214)
 private theorem v215 : ReverseTranslation.reverseTy h213 = t19 := (ReverseTranslation.reverseTy_eq_iff).mpr q214.symm
-private def h216 : HOL.Ty AtomicTy := HOL.Ty.arr h213 h173
-private theorem q217 : t20.toHOL = h216 := (Ty.toHOL_function t19 t1).trans (congrArg₂ HOL.Ty.arr q214 q174)
+protected def h216 : HOL.Ty AtomicTy := HOL.Ty.arr h213 h173
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (h216)
+protected theorem q217 : t20.toHOL = h216 := (Ty.toHOL_function t19 t1).trans (congrArg₂ HOL.Ty.arr q214 q174)
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (q217)
 private theorem v218 : ReverseTranslation.reverseTy h216 = t20 := (ReverseTranslation.reverseTy_eq_iff).mpr q217.symm
-private def h219 : HOL.Ty AtomicTy := HOL.Ty.arr h213 h216
-private theorem q220 : t21.toHOL = h219 := (Ty.toHOL_function t19 t20).trans (congrArg₂ HOL.Ty.arr q214 q217)
+protected def h219 : HOL.Ty AtomicTy := HOL.Ty.arr h213 h216
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (h219)
+protected theorem q220 : t21.toHOL = h219 := (Ty.toHOL_function t19 t20).trans (congrArg₂ HOL.Ty.arr q214 q217)
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (q220)
 private theorem v221 : ReverseTranslation.reverseTy h219 = t21 := (ReverseTranslation.reverseTy_eq_iff).mpr q220.symm
-private def e222 (tail : HOL.Ctx AtomicTy) :
+protected def e222 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h219 := .const (.constant Const.equality t21 q220) (by decide +kernel)
-private def e223 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e222)
+protected def e223 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h192] ++ tail) h192 := .var (HOL.Var.vz)
-private def e224 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e223)
+protected def e224 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h192, h173, h173] ++ tail) h173 := .var (HOL.Var.vs (HOL.Var.vs (HOL.Var.vz)))
-private def e225 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e224)
+protected def e225 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h192, h173, h173] ++ tail) h189 := .app (e223 ([h173, h173] ++ tail)) (e224 tail)
-private def e226 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e225)
+protected def e226 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h192, h173] ++ tail) h173 := .var (HOL.Var.vs (HOL.Var.vz))
-private def e227 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e226)
+protected def e227 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h192, h173, h173] ++ tail) h173 := .app (e225 tail) (e226 ([h173] ++ tail))
-private def e228 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e227)
+protected def e228 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173, h173] ++ tail) h213 := .lam (e227 tail) (by decide +kernel)
-private def e229 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e228)
+protected def e229 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173, h173] ++ tail) h216 := .app (e222 ([h173, h173] ++ tail)) (e228 tail)
-private def e235 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e229)
+protected def e235 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h192] ++ tail) h189 := .app (e223 tail) (e208 ([h192] ++ tail))
-private def e236 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e235)
+protected def e236 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h192] ++ tail) h173 := .app (e235 tail) (e208 ([h192] ++ tail))
-private def e237 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e236)
+protected def e237 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h213 := .lam (e236 tail) (by decide +kernel)
-private def e238 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e237)
+protected def e238 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173, h173] ++ tail) h173 := .app (e229 tail) (e237 ([h173, h173] ++ tail))
-private def e239 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e238)
+protected def e239 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173] ++ tail) h189 := .lam (e238 tail) (by decide +kernel)
-private def e240 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e239)
+protected def e240 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h192 := .lam (e239 tail) (by decide +kernel)
-private def e241 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e240)
+protected def e241 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173, h173] ++ tail) h173 := .var (HOL.Var.vs (HOL.Var.vz))
-private def e242 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e241)
+protected def e242 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173, h173] ++ tail) h189 := .app (e240 ([h173, h173] ++ tail)) (e241 tail)
-private def e244 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e242)
+protected def e244 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173, h173] ++ tail) h173 := .app (e242 tail) (e205 ([h173] ++ tail))
-private def e245 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e244)
+protected def e245 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173, h173] ++ tail) h189 := .app (e212 ([h173, h173] ++ tail)) (e244 tail)
-private def e246 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e245)
+protected def e246 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173, h173] ++ tail) h173 := .app (e245 tail) (e241 tail)
-private def e247 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e246)
+protected def e247 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173] ++ tail) h189 := .lam (e246 tail) (by decide +kernel)
-private def e248 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e247)
+protected def e248 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h192 := .lam (e247 tail) (by decide +kernel)
-private def e249 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e248)
+protected def e249 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173, h173, h173] ++ tail) h173 := .var (HOL.Var.vs (HOL.Var.vs (HOL.Var.vz)))
-private def e250 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e249)
+protected def e250 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173, h173, h173] ++ tail) h189 :=
   .app (e248 ([h173, h173, h173] ++ tail)) (e249 tail)
-private def e252 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e250)
+protected def e252 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173, h173, h173] ++ tail) h173 := .app (e250 tail) (e205 ([h173, h173] ++ tail))
-private def e253 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e252)
+protected def e253 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173, h173, h173] ++ tail) h189 :=
   .app (e248 ([h173, h173, h173] ++ tail)) (e252 tail)
-private def e255 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e253)
+protected def e255 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173, h173] ++ tail) h189 := .app (e248 ([h173, h173] ++ tail)) (e241 tail)
-private def e256 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e255)
+protected def e256 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173, h173] ++ tail) h173 := .app (e255 tail) (e205 ([h173] ++ tail))
-private def e257 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e256)
+protected def e257 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173, h173] ++ tail) h189 := .app (e248 ([h173, h173] ++ tail)) (e256 tail)
-private def e258 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e257)
+protected def e258 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173, h173] ++ tail) h173 := .app (e257 tail) (e205 ([h173] ++ tail))
-private def e259 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e258)
+protected def e259 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173, h173, h173] ++ tail) h173 := .app (e253 tail) (e258 ([h173] ++ tail))
-private def e260 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e259)
+protected def e260 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173, h173] ++ tail) h189 := .lam (e259 tail) (by decide +kernel)
-private def e261 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e260)
+protected def e261 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173, h173] ++ tail) h173 := .app (e211 ([h173, h173] ++ tail)) (e260 tail)
-private def e262 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e261)
+protected def e262 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173] ++ tail) h189 := .lam (e261 tail) (by decide +kernel)
-private def e263 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e262)
+protected def e263 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h192 := .lam (e262 tail) (by decide +kernel)
-private def h264 : HOL.Ty AtomicTy := HOL.Ty.arr h183 h186
-private theorem q265 : t63.toHOL = h264 := (Ty.toHOL_function t3 t62).trans (congrArg₂ HOL.Ty.arr q184 q187)
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e263)
+protected def h264 : HOL.Ty AtomicTy := HOL.Ty.arr h183 h186
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (h264)
+protected theorem q265 : t63.toHOL = h264 := (Ty.toHOL_function t3 t62).trans (congrArg₂ HOL.Ty.arr q184 q187)
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (q265)
 private theorem v266 : ReverseTranslation.reverseTy h264 = t63 := (ReverseTranslation.reverseTy_eq_iff).mpr q265.symm
-private def e267 (tail : HOL.Ctx AtomicTy) :
+protected def e267 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h264 := .const (.constant Const.equality t63 q265) (by decide +kernel)
-private def e268 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e267)
+protected def e268 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h183] ++ tail) h183 := .var (HOL.Var.vz)
-private def e269 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e268)
+protected def e269 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h183] ++ tail) h186 := .app (e267 ([h183] ++ tail)) (e268 tail)
-private def e283 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e269)
+protected def e283 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h173 := .app (e211 tail) (e206 tail)
-private def e284 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e283)
+protected def e284 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h183 := .lam (e283 ([h180] ++ tail)) (by decide +kernel)
-private def e285 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e284)
+protected def e285 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h183] ++ tail) h173 := .app (e269 tail) (e284 ([h183] ++ tail))
-private def e286 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e285)
+protected def e286 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h183] ++ tail) h189 := .app (e263 ([h183] ++ tail)) (e285 tail)
-private def h315 : HOL.Ty AtomicTy := HOL.Ty.arr h180 h183
-private theorem q316 : t101.toHOL = h315 := (Ty.toHOL_function t2 t3).trans (congrArg₂ HOL.Ty.arr q181 q184)
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e286)
+protected def h315 : HOL.Ty AtomicTy := HOL.Ty.arr h180 h183
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (h315)
+protected theorem q316 : t101.toHOL = h315 := (Ty.toHOL_function t2 t3).trans (congrArg₂ HOL.Ty.arr q181 q184)
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (q316)
 private theorem v317 : ReverseTranslation.reverseTy h315 = t101 := (ReverseTranslation.reverseTy_eq_iff).mpr q316.symm
-private def e318 (tail : HOL.Ctx AtomicTy) :
+protected def e318 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h315 := .const (.constant Const.equality t101 q316) (by decide +kernel)
-private def e319 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e318)
+protected def e319 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h180] ++ tail) h180 := .var (HOL.Var.vz)
-private def e320 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e319)
+protected def e320 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h180] ++ tail) h183 := .app (e318 ([h180] ++ tail)) (e319 tail)
-private def e326 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e320)
+protected def e326 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h180 := .lam (e208 ([h177] ++ tail)) (by decide +kernel)
-private def e327 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e326)
+protected def e327 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h180] ++ tail) h173 := .app (e320 tail) (e326 ([h180] ++ tail))
-private def e328 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e327)
+protected def e328 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h183 := .lam (e327 tail) (by decide +kernel)
-private def e357 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e328)
+protected def e357 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h177, h173, h180] ++ tail) h180 := .var (HOL.Var.vs (HOL.Var.vs (HOL.Var.vz)))
-private def e358 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e357)
+protected def e358 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h177] ++ tail) h177 := .var (HOL.Var.vz)
-private def e359 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e358)
+protected def e359 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h177, h173, h180] ++ tail) h173 := .app (e357 tail) (e358 ([h173, h180] ++ tail))
-private def e360 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e359)
+protected def e360 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h177, h173, h180] ++ tail) h189 :=
   .app (e248 ([h177, h173, h180] ++ tail)) (e359 tail)
-private def e361 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e360)
+protected def e361 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h177, h173] ++ tail) h173 := .var (HOL.Var.vs (HOL.Var.vz))
-private def e362 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e361)
+protected def e362 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h177, h173, h180] ++ tail) h173 := .app (e360 tail) (e361 ([h180] ++ tail))
-private def e363 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e362)
+protected def e363 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173, h180] ++ tail) h180 := .lam (e362 tail) (by decide +kernel)
-private def e364 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e363)
+protected def e364 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173, h180] ++ tail) h173 := .app (e328 ([h173, h180] ++ tail)) (e363 tail)
-private def e365 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e364)
+protected def e365 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173, h180] ++ tail) h189 := .app (e248 ([h173, h180] ++ tail)) (e364 tail)
-private def e366 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e365)
+protected def e366 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173, h180] ++ tail) h173 := .app (e365 tail) (e205 ([h180] ++ tail))
-private def e367 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e366)
+protected def e367 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h180] ++ tail) h189 := .lam (e366 tail) (by decide +kernel)
-private def e368 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e367)
+protected def e368 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h180] ++ tail) h173 := .app (e211 ([h180] ++ tail)) (e367 tail)
-private def e369 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e368)
+protected def e369 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h183 := .lam (e368 tail) (by decide +kernel)
-private def e415 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e369)
+protected def e415 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173, h173, h173] ++ tail) h173 := .app (e250 tail) (e256 ([h173] ++ tail))
-private def e416 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e415)
+protected def e416 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173, h173, h173] ++ tail) h189 :=
   .app (e248 ([h173, h173, h173] ++ tail)) (e415 tail)
-private def e417 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e416)
+protected def e417 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173, h173, h173] ++ tail) h173 := .app (e416 tail) (e205 ([h173, h173] ++ tail))
-private def e418 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e417)
+protected def e418 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173, h173] ++ tail) h189 := .lam (e417 tail) (by decide +kernel)
-private def e419 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e418)
+protected def e419 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173, h173] ++ tail) h173 := .app (e211 ([h173, h173] ++ tail)) (e418 tail)
-private def e420 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e419)
+protected def e420 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173] ++ tail) h189 := .lam (e419 tail) (by decide +kernel)
-private def e421 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e420)
+protected def e421 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h192 := .lam (e420 tail) (by decide +kernel)
-private def e422 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e421)
+protected def e422 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h180 := .const (.variable ⟨Name.mk [] "pointedCarrierProperty", t2⟩ q181) (by decide +kernel)
-private def e424 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e422)
+protected def e424 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h177] ++ tail) h173 := .app (e422 ([h177] ++ tail)) (e358 tail)
-private def e425 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e424)
+protected def e425 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h177] ++ tail) h189 := .app (e421 ([h177] ++ tail)) (e424 tail)
-private def e427 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e425)
+protected def e427 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h177, h183] ++ tail) h183 := .var (HOL.Var.vs (HOL.Var.vz))
-private def e428 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e427)
+protected def e428 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h177, h183] ++ tail) h186 := .app (e267 ([h177, h183] ++ tail)) (e427 tail)
-private def e430 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e428)
+protected def e430 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h180, h177] ++ tail) h177 := .var (HOL.Var.vs (HOL.Var.vz))
-private def e431 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e430)
+protected def e431 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h180, h177] ++ tail) h173 := .app (e319 ([h177] ++ tail)) (e430 tail)
-private def e432 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e431)
+protected def e432 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h177] ++ tail) h183 := .lam (e431 tail) (by decide +kernel)
-private def e433 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e432)
+protected def e433 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h177, h183] ++ tail) h173 := .app (e428 tail) (e432 ([h183] ++ tail))
-private def e434 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e433)
+protected def e434 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h177, h183] ++ tail) h173 := .app (e425 ([h183] ++ tail)) (e433 tail)
-private def e435 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e434)
+protected def e435 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h183] ++ tail) h180 := .lam (e434 tail) (by decide +kernel)
-private def e436 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e435)
+protected def e436 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h183] ++ tail) h173 := .app (e369 ([h183] ++ tail)) (e435 tail)
-private def e437 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e436)
+protected def e437 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h183] ++ tail) h173 := .app (e286 tail) (e436 tail)
-private def e438 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e437)
+protected def e438 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h186 := .lam (e437 tail) (by decide +kernel)
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e438)
 private def e439 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h183 := .const (.variable ⟨Name.mk [""] "x", t3⟩ q184) (by decide +kernel)
 private def e440 (tail : HOL.Ctx AtomicTy) :
@@ -539,24 +681,31 @@ private def c682 : CanonicalTerm := ReverseTranslation.reverseCanonical ReverseT
 private theorem n683 : s681.toDB [] = c682.term := by exact (DBTerm.same_eq_true_iff _ _).mp (by decide +kernel)
 private def k684 : CheckedSourceTerm := ⟨s681, t3, by rw [← DBTerm.inferType_toDB [] s681, n683]; exact c682.checked.trans (congrArg some v185)⟩
 private def r685 : InferenceRequest := .inst [(k684, s65)] f670
-private def e686 (tail : HOL.Ctx AtomicTy) :
+protected def e686 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h173 := .app (e438 tail) (e284 tail)
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e686)
 private def e687 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h189 := .app (e212 tail) (e686 tail)
-private def e688 (tail : HOL.Ctx AtomicTy) :
+protected def e688 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h186 := .app (e267 tail) (e284 tail)
-private def e689 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e688)
+protected def e689 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h173 := .app (e688 tail) (e284 tail)
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e689)
 private def e690 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h189 := .app (e263 tail) (e689 tail)
-private def e707 (tail : HOL.Ctx AtomicTy) :
+protected def e707 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h177] ++ tail) h173 := .app (e688 ([h177] ++ tail)) (e432 tail)
-private def e708 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e707)
+protected def e708 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h177] ++ tail) h173 := .app (e425 tail) (e707 tail)
-private def e709 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e708)
+protected def e709 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h180 := .lam (e708 tail) (by decide +kernel)
-private def e710 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e709)
+protected def e710 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h173 := .app (e369 tail) (e709 tail)
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e710)
 private def e711 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h173 := .app (e690 tail) (e710 tail)
 private def e712 (tail : HOL.Ctx AtomicTy) :
@@ -586,7 +735,8 @@ private def e730 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h173 := .app (e728 tail) (e729 tail)
 private def c731 : CanonicalTerm := ReverseTranslation.reverseCanonical ReverseTranslation.Naming.empty (e730 []).term
 private def f732 : Theorem := Theorem.emptyResult ([].toFinset) c731
-private def c733 : CanonicalTerm := ReverseTranslation.reverseCanonical ReverseTranslation.Naming.empty (e686 []).term
+protected def c733 : CanonicalTerm := ReverseTranslation.reverseCanonical ReverseTranslation.Naming.empty (e686 []).term
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (c733)
 private def r734 : InferenceRequest := .refl c733
 private def e735 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h173 := .app (e687 tail) (e686 tail)
@@ -694,8 +844,9 @@ private def s1286 : SourceTerm := SourceTerm.app s1282 s1285
 private def s1287 : SourceTerm := SourceTerm.abs (Name.mk ["", ""] "x") t1 s1286
 private def s1288 : SourceTerm := SourceTerm.abs (Name.mk [""] "x") t1 s1287
 private def s1289 : SourceTerm := SourceTerm.app s1288 s1278
-private def e1309 (tail : HOL.Ctx AtomicTy) :
+protected def e1309 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h173 := .const (.variable ⟨Name.mk [""] "x", t1⟩ q174) (by decide +kernel)
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e1309)
 private def e1310 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h189 := .app (e240 tail) (e1309 tail)
 private def c1311 : CanonicalTerm := ReverseTranslation.reverseCanonical ReverseTranslation.Naming.empty (e1310 []).term
@@ -1429,14 +1580,16 @@ private def e2477 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h173 := .app (e2427 tail) (e2476 tail)
 private def c2478 : CanonicalTerm := ReverseTranslation.reverseCanonical ReverseTranslation.Naming.empty (e2477 []).term
 private def f2479 : Theorem := Theorem.emptyResult ([].toFinset) c2478
-private def c2480 : CanonicalTerm := ReverseTranslation.reverseCanonical ReverseTranslation.Naming.empty (e689 []).term
+protected def c2480 : CanonicalTerm := ReverseTranslation.reverseCanonical ReverseTranslation.Naming.empty (e689 []).term
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (c2480)
 private theorem n2481 : s1350.toDB [] = c2480.term := by exact (DBTerm.same_eq_true_iff _ _).mp (by decide +kernel)
 private def k2482 : CheckedSourceTerm := ⟨s1350, t1, by rw [← DBTerm.inferType_toDB [] s1350, n2481]; exact c2480.checked.trans (congrArg some v175)⟩
 private def r2483 : InferenceRequest := .inst [(k2482, s1278)] f2479
 private def e2484 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h195 := .app (e201 tail) (e690 tail)
-private def e2503 (tail : HOL.Ctx AtomicTy) :
+protected def e2503 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h189 := .app (e248 tail) (e689 tail)
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e2503)
 private def e2504 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173] ++ tail) h173 := .app (e2503 ([h173] ++ tail)) (e205 tail)
 private def e2505 (tail : HOL.Ctx AtomicTy) :
@@ -1505,8 +1658,9 @@ private def k2593 : CheckedSourceTerm := ⟨s1404, t1, by rw [← DBTerm.inferTy
 private def r2594 : InferenceRequest := .inst [(k2593, s1278)] f2591
 private def e2595 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h189 := .app (e212 tail) (e2520 tail)
-private def e2596 (tail : HOL.Ctx AtomicTy) :
+protected def e2596 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h189 := .app (e248 tail) (e710 tail)
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e2596)
 private def e2597 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses ([h173] ++ tail) h173 := .app (e2596 ([h173] ++ tail)) (e205 tail)
 private def e2598 (tail : HOL.Ctx AtomicTy) :
@@ -2053,33 +2207,50 @@ private def c3644 : CanonicalTerm := ReverseTranslation.reverseCanonical Reverse
 private def f3645 : Theorem := Theorem.emptyResult ([].toFinset) c3644
 private def r3646 : InferenceRequest := .eqMp f3645 f3580
 private def f3647 : Theorem := Theorem.emptyResult ([].toFinset) c3632
-private def e3649 (tail : HOL.Ctx AtomicTy) :
+protected def e3649 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h173 := .app (e2503 tail) (e1309 tail)
-private def c3650 : CanonicalTerm := ReverseTranslation.reverseCanonical ReverseTranslation.Naming.empty (e3649 []).term
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e3649)
+protected def c3650 : CanonicalTerm := ReverseTranslation.reverseCanonical ReverseTranslation.Naming.empty (e3649 []).term
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (c3650)
 private def r3651 : InferenceRequest := .assume c3650
-private def f3652 : Theorem := Theorem.emptyResult ([c3650].toFinset) c3650
-private def e3654 (tail : HOL.Ctx AtomicTy) :
+protected def f3652 : Theorem := Theorem.emptyResult ([c3650].toFinset) c3650
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (f3652)
+protected def e3654 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h173 := .app (e2596 tail) (e1309 tail)
-private def c3655 : CanonicalTerm := ReverseTranslation.reverseCanonical ReverseTranslation.Naming.empty (e3654 []).term
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e3654)
+protected def c3655 : CanonicalTerm := ReverseTranslation.reverseCanonical ReverseTranslation.Naming.empty (e3654 []).term
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (c3655)
 private def r3656 : InferenceRequest := .assume c3655
-private def f3657 : Theorem := Theorem.emptyResult ([c3655].toFinset) c3655
-private def r3658 : InferenceRequest := .deductAntisym f3657 f3652
-private def e3659 (tail : HOL.Ctx AtomicTy) :
+protected def f3657 : Theorem := Theorem.emptyResult ([c3655].toFinset) c3655
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (f3657)
+protected def r3658 : InferenceRequest := .deductAntisym f3657 f3652
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (r3658)
+protected def e3659 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h189 := .app (e212 tail) (e3654 tail)
-private def e3660 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e3659)
+protected def e3660 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h173 := .app (e3659 tail) (e3649 tail)
-private def c3661 : CanonicalTerm := ReverseTranslation.reverseCanonical ReverseTranslation.Naming.empty (e3660 []).term
-private def f3662 : Theorem := Theorem.emptyResult ([c3650, c3655].toFinset) c3661
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e3660)
+protected def c3661 : CanonicalTerm := ReverseTranslation.reverseCanonical ReverseTranslation.Naming.empty (e3660 []).term
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (c3661)
+protected def f3662 : Theorem := Theorem.emptyResult ([c3650, c3655].toFinset) c3661
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (f3662)
 private def r3663 : InferenceRequest := .eqMp f3662 f3657
-private def f3664 : Theorem := Theorem.emptyResult ([c3650, c3655].toFinset) c3650
+protected def f3664 : Theorem := Theorem.emptyResult ([c3650, c3655].toFinset) c3650
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (f3664)
 private def r3665 : InferenceRequest := .deductAntisym f3652 f3664
-private def e3666 (tail : HOL.Ctx AtomicTy) :
+protected def e3666 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h189 := .app (e212 tail) (e3649 tail)
-private def e3667 (tail : HOL.Ctx AtomicTy) :
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e3666)
+protected def e3667 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h173 := .app (e3666 tail) (e3649 tail)
-private def c3668 : CanonicalTerm := ReverseTranslation.reverseCanonical ReverseTranslation.Naming.empty (e3667 []).term
-private def f3669 : Theorem := Theorem.emptyResult ([c3655].toFinset) c3668
-private def r3670 : InferenceRequest := .eqMp f3669 f3652
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e3667)
+protected def c3668 : CanonicalTerm := ReverseTranslation.reverseCanonical ReverseTranslation.Naming.empty (e3667 []).term
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (c3668)
+protected def f3669 : Theorem := Theorem.emptyResult ([c3655].toFinset) c3668
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (f3669)
+protected def r3670 : InferenceRequest := .eqMp f3669 f3652
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (r3670)
 private def r3671 : InferenceRequest := .refl c682
 private def f3672 : Theorem := Theorem.emptyResult ([].toFinset) c2480
 private def r3673 : InferenceRequest := .deductAntisym f3657 f3672
@@ -2090,12 +2261,17 @@ private def f3676 : Theorem := Theorem.emptyResult ([c3655].toFinset) c3675
 private def r3677 : InferenceRequest := .eqMp f3676 f3657
 private def f3678 : Theorem := Theorem.emptyResult ([c3655].toFinset) c2480
 private def r3679 : InferenceRequest := .deductAntisym f3652 f3678
-private def e3680 (tail : HOL.Ctx AtomicTy) :
+protected def e3680 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h173 := .app (e3666 tail) (e689 tail)
-private def c3681 : CanonicalTerm := ReverseTranslation.reverseCanonical ReverseTranslation.Naming.empty (e3680 []).term
-private def f3682 : Theorem := Theorem.emptyResult ([c3650, c3655].toFinset) c3681
-private def r3683 : InferenceRequest := .eqMp f3682 f3652
-private def f3684 : Theorem := Theorem.emptyResult ([c3650, c3655].toFinset) c2480
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e3680)
+protected def c3681 : CanonicalTerm := ReverseTranslation.reverseCanonical ReverseTranslation.Naming.empty (e3680 []).term
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (c3681)
+protected def f3682 : Theorem := Theorem.emptyResult ([c3650, c3655].toFinset) c3681
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (f3682)
+protected def r3683 : InferenceRequest := .eqMp f3682 f3652
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (r3683)
+protected def f3684 : Theorem := Theorem.emptyResult ([c3650, c3655].toFinset) c2480
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (f3684)
 private def r3685 : InferenceRequest := .inst [(k2482, s1278)] f2342
 private def e3686 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h195 := .app (e201 tail) (e2503 tail)
@@ -2113,7 +2289,8 @@ private def e3692 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h173 := .app (e3686 tail) (e3691 tail)
 private def c3693 : CanonicalTerm := ReverseTranslation.reverseCanonical ReverseTranslation.Naming.empty (e3692 []).term
 private def f3694 : Theorem := Theorem.emptyResult ([].toFinset) c3693
-private def c3695 : CanonicalTerm := ReverseTranslation.reverseCanonical ReverseTranslation.Naming.empty (e1309 []).term
+protected def c3695 : CanonicalTerm := ReverseTranslation.reverseCanonical ReverseTranslation.Naming.empty (e1309 []).term
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (c3695)
 private def r3696 : InferenceRequest := .refl c3695
 private def e3697 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h189 := .app (e212 tail) (e1309 tail)
@@ -2452,19 +2629,28 @@ private def r3944 : InferenceRequest := .eqMp f3943 f3700
 private def c3945 : CanonicalTerm := ReverseTranslation.reverseCanonical ReverseTranslation.Naming.empty (e3940 []).term
 private def f3946 : Theorem := Theorem.emptyResult ([c3650, c3655].toFinset) c3945
 private def r3947 : InferenceRequest := .eqMp f3946 f777
-private def f3948 : Theorem := Theorem.emptyResult ([c3650, c3655].toFinset) c3695
-private def r3949 : InferenceRequest := .deductAntisym f3657 f3948
-private def e3950 (tail : HOL.Ctx AtomicTy) :
+protected def f3948 : Theorem := Theorem.emptyResult ([c3650, c3655].toFinset) c3695
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (f3948)
+protected def r3949 : InferenceRequest := .deductAntisym f3657 f3948
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (r3949)
+protected def e3950 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h173 := .app (e3659 tail) (e1309 tail)
-private def c3951 : CanonicalTerm := ReverseTranslation.reverseCanonical ReverseTranslation.Naming.empty (e3950 []).term
-private def f3952 : Theorem := Theorem.emptyResult ([c3650, c3655].toFinset) c3951
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e3950)
+protected def c3951 : CanonicalTerm := ReverseTranslation.reverseCanonical ReverseTranslation.Naming.empty (e3950 []).term
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (c3951)
+protected def f3952 : Theorem := Theorem.emptyResult ([c3650, c3655].toFinset) c3951
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (f3952)
 private def r3953 : InferenceRequest := .eqMp f3952 f3657
 private def r3954 : InferenceRequest := .deductAntisym f3652 f3948
-private def e3955 (tail : HOL.Ctx AtomicTy) :
+protected def e3955 (tail : HOL.Ctx AtomicTy) :
     FormedHOL coreSignature coreWitnesses tail h173 := .app (e3666 tail) (e1309 tail)
-private def c3956 : CanonicalTerm := ReverseTranslation.reverseCanonical ReverseTranslation.Naming.empty (e3955 []).term
-private def f3957 : Theorem := Theorem.emptyResult ([c3650, c3655].toFinset) c3956
-private def r3958 : InferenceRequest := .eqMp f3957 f3652
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (e3955)
+protected def c3956 : CanonicalTerm := ReverseTranslation.reverseCanonical ReverseTranslation.Naming.empty (e3955 []).term
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (c3956)
+protected def f3957 : Theorem := Theorem.emptyResult ([c3650, c3655].toFinset) c3956
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (f3957)
+protected def r3958 : InferenceRequest := .eqMp f3957 f3652
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (r3958)
 private def c3959 : CanonicalTerm := ReverseTranslation.reverseCanonical ReverseTranslation.Naming.empty (e3815 []).term
 private def r3960 : InferenceRequest := .refl c3959
 private def e3961 (tail : HOL.Ctx AtomicTy) :
@@ -3548,7 +3734,8 @@ private def r4830 : InferenceRequest := .eqMp f4829 f737
 private def c4831 : CanonicalTerm := ReverseTranslation.reverseCanonical ReverseTranslation.Naming.empty (e4826 []).term
 private def f4832 : Theorem := Theorem.emptyResult ([].toFinset) c4831
 private def r4833 : InferenceRequest := .eqMp f4832 f777
-private def f4834 : Theorem := Theorem.emptyResult ([].toFinset) c733
+protected def f4834 : Theorem := Theorem.emptyResult ([].toFinset) c733
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (f4834)
 
 private theorem different : c3650 ≠ c3655 := by decide +kernel
 
@@ -3591,14 +3778,16 @@ theorem check274 : r3958.check = some f3948 := by
   simp [or_comm]
 
 
-private def requestFormation (witness : RuleRequest) (conclusion : Theorem) : Bool :=
+protected def requestFormation (witness : RuleRequest) (conclusion : Theorem) : Bool :=
   ProofExecution.Registered.requestFormedB ContextControls.coreContext.signature
     (ExportReplay.instanceCertificates ContextControls.coreContext.signature) witness &&
     theoremFormedB ContextControls.coreContext.signature
       (ExportReplay.instanceCertificates ContextControls.coreContext.signature) conclusion
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (requestFormation)
 
-private def nodeFormed (node : ProofExecution.Receipt) : Bool :=
+protected def nodeFormed (node : ProofExecution.Receipt) : Bool :=
   requestFormation node.witness node.conclusion
+open Mettapedia.Languages.HOLLight.PointedPredicateTemplate (nodeFormed)
 
 private def closedCanonical {type : HOL.Ty AtomicTy}
     (term : HOL.ClosedTerm Symbol type) : CanonicalTerm :=
@@ -4482,7 +4671,8 @@ checked_hol_trace witnessTrace emptyAxiomPolicy requestFormation ("pointed-predi
 ]
 
 def result : Theorem := f4834
-def certificate : ProofSystem.Certificate := (witnessTrace_suffix0, 566)
+-- the receipts are private declarations generated by `checked_hol_trace`
+@[no_expose] def certificate : ProofSystem.Certificate := (witnessTrace_suffix0, 566)
 theorem accepted : (ProofSystem.checker emptyAxiomPolicy).check result certificate = true := by
   apply (ProofSystem.checker_check_iff emptyAxiomPolicy _ _).mpr
   exact ⟨witnessTrace_cache567, witnessTrace_trace0.replayed, rfl⟩

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingEquationResources
-import Mettapedia.OSLF.Syntax.ScopedBindingEquationNativePossibility
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingEquationResources
+public import Mettapedia.OSLF.Syntax.ScopedBindingEquationNativePossibility
 
 /-!
 # Native target certificates joined to actual paid binding histories
@@ -13,6 +15,9 @@ existence of funding for an index-based price profile.
 These are paid paths in the declared linear state presentation, not a
 concrete runtime or a claim about arbitrary state-dependent prices.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

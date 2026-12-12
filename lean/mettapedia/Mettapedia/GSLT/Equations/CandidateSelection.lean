@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Equations.AtomicMatcher
-import Mettapedia.GSLT.Equations.OccurrenceRuns
-import Mathlib.Data.List.Dedup
+module
+
+public import Mettapedia.GSLT.Equations.AtomicMatcher
+public import Mettapedia.GSLT.Equations.OccurrenceRuns
+public import Mathlib.Data.List.Dedup
 
 /-! # A cover by selectors, or one generalizing selector
 
@@ -9,6 +11,9 @@ putting a raw repeated-variable constraint in a request can miss an atomic
 quotient match. Merge only positions from a common ordered occurrence view.
 Separate cursors' private offsets are not suitable keys for this operation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

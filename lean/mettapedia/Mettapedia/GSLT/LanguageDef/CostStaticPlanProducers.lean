@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanLockstep
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanLockstep
 
 /-!
 # Canonical-alignment producers
@@ -7,6 +9,9 @@ The public entry points: stopped alignment from a raw alignment, its
 same-declaration specialization from canonical equality, and the negative
 theorem refusing a fabricated stop.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef
 
 open Mettapedia.OSLF.MeTTaIL.Syntax

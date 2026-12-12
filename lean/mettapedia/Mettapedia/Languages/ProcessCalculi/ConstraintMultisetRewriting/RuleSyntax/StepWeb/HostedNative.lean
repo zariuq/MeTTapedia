@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Named
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeIteratedAgreement
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeDeadNames
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Named
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeIteratedAgreement
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeDeadNames
 
 /-!
 # Hosted contextual firings as native live firings
@@ -58,6 +60,8 @@ Canonical openings only: an admitted firing with another opening is not adapted 
 with arbitrary openings are named moves of the source (`Hosting.Alternatives.reflection_named`), whose
 canonical firings this adapter covers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -380,13 +384,13 @@ theorem shared_views (s : HostState S) (p : Presented Γ star s) (occupied : Fin
 /-- **The native information of the live firing is the hosted information carried along the
 information frame map.** -/
 theorem information_eq (N : Nodes S Γ star) (s : HostState S) (p : Presented Γ star s) (occupied : Finset ℕ)
-    {P : CProgram S} {r : CRule S} (member : r ∈ P) (pl : Placed Γ star κ r) (selection : Selection ℕ) (fuel : ℕ) :
+    {P : CProgram S} {r : CRule S} (site : P.Occurrences r) (pl : Placed Γ star κ r) (selection : Selection ℕ) (fuel : ℕ) :
     (live N s p occupied pl selection fuel).toNative.information =
       ContextualResidual.mapProblem (infoExtension pl s.frame (ruleScope occupied selection)).assignment
-        ((RuleSyntax.Contextual.canonical (F := s.frame) r member selection []).information
+        ((RuleSyntax.Contextual.canonical (F := s.frame) r site selection []).information
           (Interface.Frames.contextual S) s) := by
   obtain ⟨takenViews, readViews⟩ := shared_views s p occupied selection (pl.body.map (instantiate (place pl s.frame)))
-  have hostedInfo : (RuleSyntax.Contextual.canonical (F := s.frame) r member selection []).information
+  have hostedInfo : (RuleSyntax.Contextual.canonical (F := s.frame) r site selection []).information
       (Interface.Frames.contextual S) s =
       ContextualResidual.mapProblem (RuleSyntax.Contextual.weakenNames S s.frame r.locals) s.knowledge ++
         (r.body.take.map (instantiateObservation (RuleSyntax.Contextual.canonicalOpening S s.frame r.locals))).zipWith
@@ -588,7 +592,7 @@ theorem map_relabel {T : Type} (old : ℕ → T) :
       congr 1
       refine Eq.trans (List.map_congr_left fun x inside => ?_) tail
       have different : x ≠ o := fun same => fresh (same ▸ inside)
-      simp only [if_neg different]
+      simp only [ite_eq_right different]
 
 /-- Relabelling commutes with every map of labels. -/
 theorem map_relabel_apply {Obj₁ Obj₂ : Type*} {Tm₁ : Obj₁ → Type*} {Tm₂ : Obj₂ → Type*} {a₁ : Obj₁} {a₂ : Obj₂}
@@ -632,15 +636,15 @@ theorem produced_eq {r : CRule S} (pl : Placed Γ star κ r) (F : Frame S) (scop
 /-- **The result of the canonical hosted firing of a placed rule, presented**: every made identity
 labelled by its opened made row, every other one by its old label at the extended frame. -/
 def resultPresented (s : HostState S) (p : Presented Γ star s) {P : CProgram S} {r : CRule S}
-    (member : r ∈ P) (pl : Placed Γ star κ r) (selection : Selection ℕ) :
-    Presented Γ star ((RuleSyntax.Contextual.canonical (F := s.frame) r member selection []).result
+    (site : P.Occurrences r) (pl : Placed Γ star κ r) (selection : Selection ℕ) :
+    Presented Γ star ((RuleSyntax.Contextual.canonical (F := s.frame) r site selection []).result
       (Interface.Frames.contextual S) s) where
   term := RuleSyntax.relabel
     (Tm := fun _ : Unit => Term (signature S (RuleSyntax.Contextual.extend S s.frame r.locals).arity) Γ star) (a := ())
     (fun o => instantiate (RuleSyntax.Contextual.weakenNames S s.frame r.locals) (p.term o)) selection.made
     (pl.body.produce.map (instantiate (RuleSyntax.Contextual.canonicalOpening S s.frame r.locals)))
   label_eq o := by
-    have rows : ((RuleSyntax.Contextual.canonical (F := s.frame) r member selection []).opened
+    have rows : ((RuleSyntax.Contextual.canonical (F := s.frame) r site selection []).opened
         (Interface.Frames.contextual S)).produce =
         (pl.body.produce.map (instantiate (RuleSyntax.Contextual.canonicalOpening S s.frame r.locals))).map observe := by
       show r.body.produce.map _ = _
@@ -649,19 +653,19 @@ def resultPresented (s : HostState S) (p : Presented Γ star s) {P : CProgram S}
       rw [List.map_map, List.map_map]
       rfl
     have old : RuleSyntax.Firing.row (Interface.Frames.contextual S) s
-        (RuleSyntax.Contextual.canonical (F := s.frame) r member selection []) =
+        (RuleSyntax.Contextual.canonical (F := s.frame) r site selection []) =
         fun o => observe (instantiate (RuleSyntax.Contextual.weakenNames S s.frame r.locals) (p.term o)) := by
       funext o
       show instantiateObservation _ (s.label o) = _
       rw [p.label_eq o]
       rfl
-    have label : ((RuleSyntax.Contextual.canonical (F := s.frame) r member selection []).result
+    have label : ((RuleSyntax.Contextual.canonical (F := s.frame) r site selection []).result
         (Interface.Frames.contextual S) s).label =
         RuleSyntax.relabel (Tm := fun F : Frame S => Observation S F.arity)
           (a := RuleSyntax.Contextual.extend S s.frame r.locals)
           (RuleSyntax.Firing.row (Interface.Frames.contextual S) s
-            (RuleSyntax.Contextual.canonical (F := s.frame) r member selection [])) selection.made
-          ((RuleSyntax.Contextual.canonical (F := s.frame) r member selection []).opened
+            (RuleSyntax.Contextual.canonical (F := s.frame) r site selection [])) selection.made
+          ((RuleSyntax.Contextual.canonical (F := s.frame) r site selection []).opened
             (Interface.Frames.contextual S)).produce := rfl
     rw [label, rows, old]
     exact (map_relabel_apply
@@ -676,12 +680,12 @@ variable [DecidableEq S.Srt] [∀ result, DecidableEq (S.Op result)]
 /-- **The guards correspond**: the hosted guards at the hosted solution read through the frame map
 are the native guards and queries at the native solution. -/
 theorem holds_iff (N : Nodes S Γ star) (s : HostState S) (p : Presented Γ star s) (occupied : Finset ℕ)
-    {P : CProgram S} {r : CRule S} (member : r ∈ P) (pl : Placed Γ star κ r) (selection : Selection ℕ) (fuel : ℕ)
+    {P : CProgram S} {r : CRule S} (site : P.Occurrences r) (pl : Placed Γ star κ r) (selection : Selection ℕ) (fuel : ℕ)
     {b : Frame S} (σ : Assignment (ContextualActivatedStep.target (ruleLocals Γ star κ) s.frame.arity) b.arity) :
-    (RuleSyntax.Contextual.canonical (F := s.frame) r member selection []).Holds (Interface.Frames.contextual S) s
+    (RuleSyntax.Contextual.canonical (F := s.frame) r site selection []).Holds (Interface.Frames.contextual S) s
         (Assignment.compose σ (infoExtension pl s.frame (ruleScope occupied selection)).assignment) ↔
       native.Holds (live N s p occupied pl selection fuel).toNative b σ := by
-  have hostedChecks : ((RuleSyntax.Contextual.canonical (F := s.frame) r member selection []).opened
+  have hostedChecks : ((RuleSyntax.Contextual.canonical (F := s.frame) r site selection []).opened
       (Interface.Frames.contextual S)).checks =
       (pl.body.checks.map (Check.map observe)).map
         (Check.map (instantiateObservation (RuleSyntax.Contextual.canonicalOpening S s.frame r.locals))) := by
@@ -711,8 +715,8 @@ theorem holds_iff (N : Nodes S Γ star) (s : HostState S) (p : Presented Γ star
 by the contextual rule-syntax step exactly when its live firing is admitted by the native step, for
 every guard the rule carries, every program holding the rule, every scope ledger and every budget. -/
 theorem admits_iff (N : Nodes S Γ star) (s : HostState S) (p : Presented Γ star s) (occupied : Finset ℕ)
-    {P : CProgram S} {r : CRule S} (member : r ∈ P) (pl : Placed Γ star κ r) (selection : Selection ℕ) (fuel : ℕ) :
-    (RuleSyntax.Contextual.canonical (F := s.frame) r member selection []).Admits (Interface.Frames.contextual S) s ↔
+    {P : CProgram S} {r : CRule S} (site : P.Occurrences r) (pl : Placed Γ star κ r) (selection : Selection ℕ) (fuel : ℕ) :
+    (RuleSyntax.Contextual.canonical (F := s.frame) r site selection []).Admits (Interface.Frames.contextual S) s ↔
       (live N s p occupied pl selection fuel).toNative.Realized := by
   rw [Interface.native_admits_iff]
   unfold RuleSyntax.Firing.Admits RuleSyntax.Firing.Shapes
@@ -736,7 +740,7 @@ theorem admits_iff (N : Nodes S Γ star) (s : HostState S) (p : Presented Γ sta
         exact readLength
       · exact map_relabel _ selection.made _ madeNodup (produceLength.symm.trans produce)
     · rintro ⟨takenNodup, madeNodup, takeLength, readLength, outputs⟩
-      refine ⟨RuleSyntax.Contextual.canonical_fresh s r member selection [], takenNodup, madeNodup, ?_, ?_, ?_,
+      refine ⟨RuleSyntax.Contextual.canonical_fresh s r site selection [], takenNodup, madeNodup, ?_, ?_, ?_,
         collect⟩
       · show r.body.take.length = selection.taken.length
         rw [take]
@@ -747,20 +751,20 @@ theorem admits_iff (N : Nodes S Γ star) (s : HostState S) (p : Presented Γ sta
       · show r.body.produce.length = selection.made.length
         rw [produce]
         exact ((congrArg List.length outputs).symm.trans (List.length_map ..))
-  · rw [information_eq N s p occupied member pl selection fuel]
+  · rw [information_eq N s p occupied site pl selection fuel]
     refine (Interface.Frames.contextual_solvable_iff _).trans
       (Iff.trans ?_ (Interface.Frames.contextual_solvable_iff _).symm)
     exact (ContextualConditionalNaturality.solvable_extension_iff
       (infoExtension pl s.frame (ruleScope occupied selection)) _).symm
-  · rw [information_eq N s p occupied member pl selection fuel]
+  · rw [information_eq N s p occupied site pl selection fuel]
     constructor
     · intro asked b σ solved
       have restricted := (ContextualResidual.models_mapProblem _ _ _).mp solved
-      exact (holds_iff N s p occupied member pl selection fuel σ).mp (asked b _ restricted)
+      exact (holds_iff N s p occupied site pl selection fuel σ).mp (asked b _ restricted)
     · intro asked b σ solved
       have lifted := (ContextualConditionalNaturality.models_liftModel_iff
         (infoExtension pl s.frame (ruleScope occupied selection)) σ _).mpr solved
-      have held := (holds_iff N s p occupied member pl selection fuel
+      have held := (holds_iff N s p occupied site pl selection fuel
         (b := ⟨(infoExtension pl s.frame (ruleScope occupied selection)).Complement ⊕ b.Names,
           ContextualPrefixModels.extended (infoExtension pl s.frame (ruleScope occupied selection)).complementDeclarations
             b.arity⟩)
@@ -776,20 +780,20 @@ theorem admits_iff (N : Nodes S Γ star) (s : HostState S) (p : Presented Γ sta
 section Results
 
 variable (N : Nodes S Γ star) (s : HostState S) (p : Presented Γ star s) (occupied : Finset ℕ)
-  {P : CProgram S} {r : CRule S} (member : r ∈ P) (pl : Placed Γ star κ r) (selection : Selection ℕ) (fuel : ℕ)
+  {P : CProgram S} {r : CRule S} (site : P.Occurrences r) (pl : Placed Γ star κ r) (selection : Selection ℕ) (fuel : ℕ)
 
 /-- The native state of the hosted result, at the native result's scope ledger. -/
 noncomputable abbrev resultState (realized : (live N s p occupied pl selection fuel).toNative.Realized) :
     NativeState S ℕ Γ star :=
-  state κ ((RuleSyntax.Contextual.canonical (F := s.frame) r member selection []).result
-      (Interface.Frames.contextual S) s) (resultPresented s p member pl selection)
+  state κ ((RuleSyntax.Contextual.canonical (F := s.frame) r site selection []).result
+      (Interface.Frames.contextual S) s) (resultPresented s p site pl selection)
     (native.result (live N s p occupied pl selection fuel).toNative realized).state.occupied
 
 /-- **The inclusion of the hosted result into the native result**: the private family into its old
 part, and the hosted result's names through the information frame map into the old part of the
 returned frame. The solver's returned names and every other opened local are outside its image. -/
 def resultInclusion (realized : (live N s p occupied pl selection fuel).toNative.Realized) :
-    Interface.NativeDead.Inclusion (resultState N s p occupied member pl selection fuel realized)
+    Interface.NativeDead.Inclusion (resultState N s p occupied site pl selection fuel realized)
       (native.result (live N s p occupied pl selection fuel).toNative realized) where
   locals := Sum.inl
   locals_injective := Sum.inl_injective
@@ -800,16 +804,16 @@ def resultInclusion (realized : (live N s p occupied pl selection fuel).toNative
 
 /-- **The returned frame, explicit**: no hosted name is sent to a name the solver returned. -/
 theorem returned_outside (realized : (live N s p occupied pl selection fuel).toNative.Realized)
-    (name : (resultState N s p occupied member pl selection fuel realized).state.Names)
+    (name : (resultState N s p occupied site pl selection fuel realized).state.Names)
     (returned : (Interface.LiveFiring.execution realized).update.Variables ⊕ Empty) :
-    (resultInclusion N s p occupied member pl selection fuel realized).names name ≠ Sum.inr returned := by
+    (resultInclusion N s p occupied site pl selection fuel realized).names name ≠ Sum.inr returned := by
   intro same
   cases same
 
 /-- The result inclusion on names is the information frame map followed by the solver frame's
 inclusion of its source. -/
 theorem resultInclusion_frame (realized : (live N s p occupied pl selection fuel).toNative.Realized) :
-    (resultInclusion N s p occupied member pl selection fuel realized).frame =
+    (resultInclusion N s p occupied site pl selection fuel realized).frame =
       Assignment.compose (ContextualComputedFreshFrame.includeSource (Interface.LiveFiring.execution realized).update)
         (infoExtension pl s.frame (ruleScope occupied selection)).assignment := by
   funext name
@@ -827,14 +831,14 @@ theorem made_length (realized : (live N s p occupied pl selection fuel).toNative
 /-- **The rows correspond**: every native result row is the carried row of the hosted result. -/
 theorem result_rows (realized : (live N s p occupied pl selection fuel).toNative.Realized) (o : ℕ) :
     (native.result (live N s p occupied pl selection fuel).toNative realized).state.rows o =
-      (resultInclusion N s p occupied member pl selection fuel realized).row
-        ((resultState N s p occupied member pl selection fuel realized).state.rows o) := by
+      (resultInclusion N s p occupied site pl selection fuel realized).row
+        ((resultState N s p occupied site pl selection fuel realized).state.rows o) := by
   by_cases made : o ∈ selection.made
   · change (Interface.LiveFiring.execution realized).target.rows o = _
     rw [ContextualConditionalExecution.Firing.shared_row _ o made rfl]
     change _ = ContextualConditionalRows.ofStored _ _ (.shared (instantiate
-      (resultInclusion N s p occupied member pl selection fuel realized).frame
-        ((resultPresented s p member pl selection).term o)))
+      (resultInclusion N s p occupied site pl selection fuel realized).frame
+        ((resultPresented s p site pl selection).term o)))
     rw [resultInclusion_frame, Assignment.instantiate_compose]
     congr 3
     change RuleSyntax.relabel
@@ -857,9 +861,9 @@ theorem result_rows (realized : (live N s p occupied pl selection fuel).toNative
     change ContextualConditionalRows.ofStored _ _ (.shared (instantiate
         (Interface.NativeResidual.change (Interface.LiveFiring.execution realized)) (p.term o))) =
       ContextualConditionalRows.ofStored _ _ (.shared (instantiate
-        (resultInclusion N s p occupied member pl selection fuel realized).frame
-          ((resultPresented s p member pl selection).term o)))
-    have kept : (resultPresented s p member pl selection).term o =
+        (resultInclusion N s p occupied site pl selection fuel realized).frame
+          ((resultPresented s p site pl selection).term o)))
+    have kept : (resultPresented s p site pl selection).term o =
         instantiate (RuleSyntax.Contextual.weakenNames S s.frame r.locals) (p.term o) :=
       RuleSyntax.Firing.relabel_of_not_mem
         (Tm := fun _ : Unit => Term (signature S (RuleSyntax.Contextual.extend S s.frame r.locals).arity) Γ star)
@@ -870,8 +874,8 @@ theorem result_rows (realized : (live N s p occupied pl selection fuel).toNative
 /-- **The knowledge corresponds**: the native result's knowledge is the hosted result's, carried. -/
 theorem result_equations (realized : (live N s p occupied pl selection fuel).toNative.Realized) :
     (native.result (live N s p occupied pl selection fuel).toNative realized).state.equations.Perm
-      (ContextualResidual.mapProblem (resultInclusion N s p occupied member pl selection fuel realized).frame
-        (resultState N s p occupied member pl selection fuel realized).state.equations) := by
+      (ContextualResidual.mapProblem (resultInclusion N s p occupied site pl selection fuel realized).frame
+        (resultState N s p occupied site pl selection fuel realized).state.equations) := by
   rw [resultInclusion_frame]
   apply List.Perm.of_eq
   change ContextualResidual.mapProblem
@@ -880,19 +884,19 @@ theorem result_equations (realized : (live N s p occupied pl selection fuel).toN
     ContextualResidual.mapProblem (Assignment.compose
       (ContextualComputedFreshFrame.includeSource (Interface.LiveFiring.execution realized).update)
       (infoExtension pl s.frame (ruleScope occupied selection)).assignment)
-      ((RuleSyntax.Contextual.canonical (F := s.frame) r member selection []).information
+      ((RuleSyntax.Contextual.canonical (F := s.frame) r site selection []).information
         (Interface.Frames.contextual S) s)
-  rw [← ContextualConditionalNaturality.map_problem_compose, information_eq N s p occupied member pl selection fuel]
+  rw [← ContextualConditionalNaturality.map_problem_compose, information_eq N s p occupied site pl selection fuel]
 
 /-- **Results to results.** The native result of the live firing is a dead-name extension of the
 native state of the hosted result: rows and knowledge carried, the same present occurrences, the same
 scope ledger. The solver's returned names and the other opened locals are dead. -/
 def resultExtension (realized : (live N s p occupied pl selection fuel).toNative.Realized) :
-    Interface.NativeDead.DeadExtension (resultState N s p occupied member pl selection fuel realized)
+    Interface.NativeDead.DeadExtension (resultState N s p occupied site pl selection fuel realized)
       (native.result (live N s p occupied pl selection fuel).toNative realized) where
-  toInclusion := resultInclusion N s p occupied member pl selection fuel realized
-  rows := result_rows N s p occupied member pl selection fuel realized
-  equations := result_equations N s p occupied member pl selection fuel realized
+  toInclusion := resultInclusion N s p occupied site pl selection fuel realized
+  rows := result_rows N s p occupied site pl selection fuel realized
+  equations := result_equations N s p occupied site pl selection fuel realized
   present := rfl
   occupied := rfl
 
@@ -914,8 +918,8 @@ theorem carried_place (realized : (live N s p occupied pl selection fuel).toNati
     {r₂ : CRule S} (pl₂ : Placed Γ star κ r₂) :
     Assignment.compose (Interface.NativeResidual.sourceCarry (Interface.LiveFiring.execution realized))
         (place pl₂ s.frame) =
-      Assignment.compose (resultInclusion N s p occupied member pl selection fuel realized).source
-        (place pl₂ ((RuleSyntax.Contextual.canonical (F := s.frame) r member selection []).result
+      Assignment.compose (resultInclusion N s p occupied site pl selection fuel realized).source
+        (place pl₂ ((RuleSyntax.Contextual.canonical (F := s.frame) r site selection []).result
           (Interface.Frames.contextual S) s).frame) := by
   funext x
   change instantiate _ (reindex _ _ x) = instantiate _ (reindex _ _ x)
@@ -931,11 +935,11 @@ theorem carried_produced (realized : (live N s p occupied pl selection fuel).toN
     {r₂ : CRule S} (pl₂ : Placed Γ star κ r₂) (selection₂ : Selection ℕ) :
     (produced pl₂ s.frame (ruleScope occupied selection₂)).map
         (instantiate (Interface.NativeResidual.carry (Interface.LiveFiring.execution realized))) =
-      (produced pl₂ ((RuleSyntax.Contextual.canonical (F := s.frame) r member selection []).result
+      (produced pl₂ ((RuleSyntax.Contextual.canonical (F := s.frame) r site selection []).result
           (Interface.Frames.contextual S) s).frame
           (ruleScope (native.result (live N s p occupied pl selection fuel).toNative realized).state.occupied
             selection₂)).map
-        (instantiate (resultInclusion N s p occupied member pl selection fuel realized).target) := by
+        (instantiate (resultInclusion N s p occupied site pl selection fuel realized).target) := by
   unfold produced
   rw [List.map_map, List.map_map, List.map_map, List.map_map]
   refine List.map_congr_left fun t _ => ?_
@@ -945,7 +949,7 @@ theorem carried_produced (realized : (live N s p occupied pl selection fuel).toN
     instantiate _ (ContextualFreshening.termAt _ _ _ (instantiate _ t))
   rw [Interface.NativeResidual.carry_termAt, Interface.NativeDead.Inclusion.termAt_carried,
     ← Assignment.instantiate_compose, ← Assignment.instantiate_compose,
-    carried_place N s p occupied member pl selection fuel realized pl₂]
+    carried_place N s p occupied site pl selection fuel realized pl₂]
   change ContextualFreshening.termAt _ _ (ruleScope occupied selection₂ + _) _ =
     ContextualFreshening.termAt _ _ (ContextualActivationScopes.scopeAt
       (Interface.LiveFiring.execution realized).target.occupied (ContextualActivationScopes.rulePort selection₂)) _
@@ -959,9 +963,9 @@ result is adapted at the native result's scope ledger. -/
 theorem residual_eq (realized : (live N s p occupied pl selection fuel).toNative.Realized)
     {r₂ : CRule S} (pl₂ : Placed Γ star κ r₂) (selection₂ : Selection ℕ) (fuel₂ : ℕ) :
     Interface.NativeIterated.residualAfter realized (live N s p occupied pl₂ selection₂ fuel₂) =
-      (resultInclusion N s p occupied member pl selection fuel realized).firing
-        (live N ((RuleSyntax.Contextual.canonical (F := s.frame) r member selection []).result
-            (Interface.Frames.contextual S) s) (resultPresented s p member pl selection)
+      (resultInclusion N s p occupied site pl selection fuel realized).firing
+        (live N ((RuleSyntax.Contextual.canonical (F := s.frame) r site selection []).result
+            (Interface.Frames.contextual S) s) (resultPresented s p site pl selection)
           (native.result (live N s p occupied pl selection fuel).toNative realized).state.occupied
           pl₂ selection₂ fuel₂) := by
   refine Interface.NativeIterated.liveFiring_ext ?_ rfl ?_ rfl rfl
@@ -970,7 +974,7 @@ theorem residual_eq (realized : (live N s p occupied pl selection fuel).toNative
     refine congrArg (fun mapping => pl₂.body.map mapping) (funext fun t => ?_)
     change instantiate _ (instantiate _ t) = instantiate _ (instantiate _ t)
     rw [← Assignment.instantiate_compose, ← Assignment.instantiate_compose,
-      carried_place N s p occupied member pl selection fuel realized pl₂]
+      carried_place N s p occupied site pl selection fuel realized pl₂]
   · funext o
     have left := map_relabel_apply
       (Tm₁ := fun _ : Unit =>
@@ -983,19 +987,19 @@ theorem residual_eq (realized : (live N s p occupied pl selection fuel).toNative
       (fun _ => emptyN N) selection₂.made (produced pl₂ s.frame (ruleScope occupied selection₂)) o
     have right := map_relabel_apply
       (Tm₁ := fun _ : Unit => Term (signature S (ContextualActivatedStep.target (ruleLocals Γ star κ)
-        ((RuleSyntax.Contextual.canonical (F := s.frame) r member selection []).result
+        ((RuleSyntax.Contextual.canonical (F := s.frame) r site selection []).result
           (Interface.Frames.contextual S) s).frame.arity)) Γ star)
       (a₁ := ())
       (Tm₂ := fun _ : Unit => Term (signature S (ContextualActivatedStep.target
         (native.result (live N s p occupied pl selection fuel).toNative realized).locals
         (native.result (live N s p occupied pl selection fuel).toNative realized).state.declarations)) Γ star)
-      (a₂ := ()) (instantiate (resultInclusion N s p occupied member pl selection fuel realized).target)
+      (a₂ := ()) (instantiate (resultInclusion N s p occupied site pl selection fuel realized).target)
       (fun _ => emptyN N) selection₂.made
-      (produced pl₂ ((RuleSyntax.Contextual.canonical (F := s.frame) r member selection []).result
+      (produced pl₂ ((RuleSyntax.Contextual.canonical (F := s.frame) r site selection []).result
           (Interface.Frames.contextual S) s).frame
         (ruleScope (native.result (live N s p occupied pl selection fuel).toNative realized).state.occupied
           selection₂)) o
-    rw [carried_produced N s p occupied member pl selection fuel realized pl₂ selection₂] at left
+    rw [carried_produced N s p occupied site pl selection fuel realized pl₂ selection₂] at left
     simp only [instantiate_emptyN] at left right
     exact left.trans right.symm
 
@@ -1004,17 +1008,17 @@ second placed rule at the hosted result is admitted exactly when the native resi
 is admitted: the residual law, admission along the dead-name extension of the result
 (`NativeDead.DeadExtension.admits_iff`), and admission at the hosted result. -/
 theorem residual_admits_iff (realized : (live N s p occupied pl selection fuel).toNative.Realized)
-    {P₂ : CProgram S} {r₂ : CRule S} (member₂ : r₂ ∈ P₂) (pl₂ : Placed Γ star κ r₂) (selection₂ : Selection ℕ)
-    (fuel₂ : ℕ) :
+    {P₂ : CProgram S} {r₂ : CRule S} (site₂ : P₂.Occurrences r₂) (pl₂ : Placed Γ star κ r₂)
+    (selection₂ : Selection ℕ) (fuel₂ : ℕ) :
     (RuleSyntax.Contextual.canonical
-        (F := ((RuleSyntax.Contextual.canonical (F := s.frame) r member selection []).result
-          (Interface.Frames.contextual S) s).frame) r₂ member₂ selection₂ []).Admits (Interface.Frames.contextual S)
-        ((RuleSyntax.Contextual.canonical (F := s.frame) r member selection []).result (Interface.Frames.contextual S) s) ↔
+        (F := ((RuleSyntax.Contextual.canonical (F := s.frame) r site selection []).result
+          (Interface.Frames.contextual S) s).frame) r₂ site₂ selection₂ []).Admits (Interface.Frames.contextual S)
+        ((RuleSyntax.Contextual.canonical (F := s.frame) r site selection []).result (Interface.Frames.contextual S) s) ↔
       (Interface.NativeIterated.residualAfter realized (live N s p occupied pl₂ selection₂ fuel₂)).toNative.Realized := by
-  rw [residual_eq N s p occupied member pl selection fuel realized pl₂ selection₂ fuel₂,
-    admits_iff N _ (resultPresented s p member pl selection)
-      (native.result (live N s p occupied pl selection fuel).toNative realized).state.occupied member₂ pl₂ selection₂ fuel₂]
-  exact (resultExtension N s p occupied member pl selection fuel realized).admits_iff _
+  rw [residual_eq N s p occupied site pl selection fuel realized pl₂ selection₂ fuel₂,
+    admits_iff N _ (resultPresented s p site pl selection)
+      (native.result (live N s p occupied pl selection fuel).toNative realized).state.occupied site₂ pl₂ selection₂ fuel₂]
+  exact (resultExtension N s p occupied site pl selection fuel realized).admits_iff _
 
 end Results
 

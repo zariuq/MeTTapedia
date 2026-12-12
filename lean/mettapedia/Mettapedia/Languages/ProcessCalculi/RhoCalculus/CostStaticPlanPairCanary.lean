@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanOccurrenceCoverage
-import Mettapedia.GSLT.LanguageDef.CostHereditaryTransportAtoms
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryRouteBreadthCanary
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanOccurrenceCoverage
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryTransportAtoms
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryRouteBreadthCanary
 
 /-!
 # Paired context-view canaries over the rho breadth fixtures
@@ -24,6 +26,9 @@ language:
   so a stopped cell must close at the restoration apex rather than at the
   skeleton.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanPairCanary
 

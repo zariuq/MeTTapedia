@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.RhoSeededScopeParser
+module
+
+public import Mettapedia.OSLF.Framework.RhoSeededScopeParser
 
 /-!
 # Retained derivations and constructive receipts for the seeded rho scope
@@ -10,6 +12,9 @@ for the supplied equation class. Equal names need not have equal receipts.
 Their generation depths nevertheless agree, as proved through the independent
 finite-stage characterization and the canonical depth readout.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.Core.ClosureCriteria
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenElaborationPlan
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.GSLT.Core.ClosureCriteria
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenElaborationPlan
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+
+@[expose] public section
 
 /-!
 # Deterministic CST-to-Atom GSLT for MM2
@@ -112,25 +116,25 @@ theorem successful_target_reflects_compiled_lowering
 
 /-! ## Positive and negative controls -/
 
-private def emptyTree : CST :=
+protected def emptyTree : CST :=
   .node "mm2:program-empty" 0 0 []
 
-private def malformedTree : CST :=
+protected def malformedTree : CST :=
   .node "mm2:program-open" 0 1 []
 
 theorem empty_tree_steps_to_empty_program :
-    theory.Step (.request emptyTree) (.halted (.program [])) := by
-  change step? (.request emptyTree) = some (.halted (.program []))
+    theory.Step (.request MM2MaximalTokenElaborationGSLT.emptyTree) (.halted (.program [])) := by
+  change step? (.request MM2MaximalTokenElaborationGSLT.emptyTree) = some (.halted (.program []))
   decide +kernel
 
 theorem malformed_tree_steps_to_explicit_rejection :
-    theory.Step (.request malformedTree) (.halted .malformedCST) := by
-  change step? (.request malformedTree) = some (.halted .malformedCST)
+    theory.Step (.request MM2MaximalTokenElaborationGSLT.malformedTree) (.halted .malformedCST) := by
+  change step? (.request MM2MaximalTokenElaborationGSLT.malformedTree) = some (.halted .malformedCST)
   decide +kernel
 
 theorem malformed_tree_cannot_step_to_empty_program :
-    ¬ theory.Step (.request malformedTree) (.halted (.program [])) := by
-  change ¬ (step? (.request malformedTree) = some (.halted (.program [])))
+    ¬ theory.Step (.request MM2MaximalTokenElaborationGSLT.malformedTree) (.halted (.program [])) := by
+  change ¬ (step? (.request MM2MaximalTokenElaborationGSLT.malformedTree) = some (.halted (.program [])))
   decide +kernel
 
 #print axioms theory_step_deterministic
@@ -143,3 +147,5 @@ theorem malformed_tree_cannot_step_to_empty_program :
 #print axioms malformed_tree_cannot_step_to_empty_program
 
 end Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenElaborationGSLT
+
+end

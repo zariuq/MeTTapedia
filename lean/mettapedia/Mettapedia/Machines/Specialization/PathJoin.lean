@@ -1,5 +1,7 @@
-import Mathlib.Logic.Function.Basic
-import Mathlib.Data.Multiset.Bind
+module
+
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Data.Multiset.Bind
 
 /-!
 # Ordered semijoin reduction for paths
@@ -10,6 +12,8 @@ pass then visits only prefixes of actual answers. Pricing table calls
 separately gives a linear bound in the input and the delivered answer
 spines, even when the unpruned intermediate product would be large.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -355,12 +359,12 @@ theorem append_delta_reusing_suffix [DecidableEq Key] (finish : Key → Bool)
 
 namespace Controls
 
-private def edges : EdgeKeys Nat (Nat × Nat) := ⟨Prod.fst, Prod.snd⟩
+def edges : EdgeKeys Nat (Nat × Nat) := ⟨Prod.fst, Prod.snd⟩
 
-private def layers : List (List (Nat × Nat)) :=
+def layers : List (List (Nat × Nat)) :=
   [[(0, 1), (0, 2), (0, 1)], [(1, 3), (1, 4), (2, 5)], [(4, 7), (5, 9), (6, 7)]]
 
-private def finish (key : Nat) : Bool := key == 7
+def finish (key : Nat) : Bool := key == 7
 
 theorem ordered_semijoin_preserves_both_occurrences :
     execute edges functional finish (prepare edges functional finish layers).1 0 =

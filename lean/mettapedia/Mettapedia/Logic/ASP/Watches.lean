@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ASP.Solver
+module
+
+public import Mettapedia.Logic.ASP.Solver
 
 /-!
 # Executable propagation with two watched literals
@@ -50,6 +52,8 @@ watch list of `x` (`processList`). For each nogood watching `x`, with other watc
 * Decisions keep the invariant at a fixpoint (`WInv.decide`), and the initial
   watched database over an empty trail satisfies it (`WInv.init`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

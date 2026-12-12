@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.InferenceSourceAdmission
-import Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
+module
+
+public import Mettapedia.Languages.Metamath.InferenceSourceAdmission
+public import Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
 
 /-!
 # MeTTa serialization for generated inference presentations
@@ -8,6 +10,9 @@ This executable renderer transports a validated generic inference definition
 and its raw proof trees into the data format consumed by the operational MIK
 checker.  Every source-backed export enters through canonical source admission.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceMeTTaExport
 
@@ -22,22 +27,22 @@ open Mettapedia.Languages.Metamath.InferenceEncoding.Builder
 open Mettapedia.Languages.Metamath.InferenceProjection
 open Mettapedia.Languages.Metamath.InferenceSourceAdmission
 
-private structure RenderedDagNode where
+structure RenderedDagNode where
   id : Nat
   ruleInstance : RuleInstance
   children : List Nat
 
-private structure DagRenderState where
+structure DagRenderState where
   cache : List (String × Nat) := []
   nodes : List RenderedDagNode := []
 
-private def cachedNode? (cache : List (String × Nat)) (key : String) :
+def cachedNode? (cache : List (String × Nat)) (key : String) :
     Option Nat :=
   (cache.find? fun entry => entry.1 == key).map (·.2)
 
 mutual
 
-private def internRawProof : RawProof → DagRenderState → Nat × DagRenderState
+def internRawProof : RawProof → DagRenderState → Nat × DagRenderState
   | proof, state =>
       let key := renderRawProof proof
       match cachedNode? state.cache key with
@@ -54,7 +59,7 @@ private def internRawProof : RawProof → DagRenderState → Nat × DagRenderSta
 termination_by proof _state => 2 * sizeOf proof
 decreasing_by all_goals simp_wf; omega
 
-private def internRawProofs :
+def internRawProofs :
     List RawProof → DagRenderState → List Nat × DagRenderState
   | proofs, state =>
       match proofs with
@@ -68,44 +73,44 @@ termination_by proofs _state => 2 * sizeOf proofs + 1
 end
 
 
-private def dagNodeName (id : Nat) : String := s!"n{id}"
+def dagNodeName (id : Nat) : String := s!"n{id}"
 
-private def renderDagRefList : List Nat → String
+def renderDagRefList : List Nat → String
   | [] => "DrNil"
   | id :: ids =>
       s!"(DrCons {quote (dagNodeName id)} {renderDagRefList ids})"
 
-private def renderDagNode (node : RenderedDagNode) : String :=
+def renderDagNode (node : RenderedDagNode) : String :=
   s!"(GDNode {quote (dagNodeName node.id)} " ++
     s!"{renderRuleInstance node.ruleInstance} " ++
     s!"{renderDagRefList node.children})"
 
-private def renderDagNodes : List RenderedDagNode → String
+def renderDagNodes : List RenderedDagNode → String
   | [] => "DnNil"
   | node :: nodes =>
       s!"(DnCons {renderDagNode node} {renderDagNodes nodes})"
 
 /-! ## Source-backed `demo0.mm` normal-proof lowering -/
 
-private def proofNode (rule : String) (arguments : List Pattern)
+def proofNode (rule : String) (arguments : List Pattern)
     (children : List RawProof := []) : RawProof :=
   .node { ruleId := { value := rule }, arguments } children
 
-private def encodedBody (body : List RuntimeSym) : Pattern :=
+def encodedBody (body : List RuntimeSym) : Pattern :=
   encodeListWith encodeSym body
 
-private def encodedBindings
+def encodedBindings
     (bindings : List (String × ConstantHeadedFormula)) : Pattern :=
   encodeListWith
     (fun binding =>
       Builder.binding (encodeString binding.1) (encodeFormula binding.2))
     bindings
 
-private def concreteSubstitution
+def concreteSubstitution
     (bindings : List (String × ConstantHeadedFormula)) : Pattern :=
   Builder.substitution (encodedBindings bindings)
 
-private def appendProof : (left right : List RuntimeSym) → RawProof
+def appendProof : (left right : List RuntimeSym) → RawProof
   | [], right => proofNode "$mm.append.nil" [encodedBody right]
   | symbol :: left, right =>
       proofNode "$mm.append.cons"
@@ -113,12 +118,12 @@ private def appendProof : (left right : List RuntimeSym) → RawProof
         , encodedBody (left ++ right) ]
         [appendProof left right]
 
-private def lookupBinding?
+def lookupBinding?
     (bindings : List (String × ConstantHeadedFormula))
     (variableName : String) : Option ConstantHeadedFormula :=
   bindings.find? (fun binding => binding.1 == variableName) |>.map (·.2)
 
-private def lookupProof :
+def lookupProof :
     (bindings : List (String × ConstantHeadedFormula)) →
     (variableName : String) → Except String (ConstantHeadedFormula × RawProof)
   | [], variableName =>
@@ -141,7 +146,7 @@ private def lookupProof :
               , encodedBody binding.2.body ]
               [child])
 
-private def substBodyProof
+def substBodyProof
     (bindings : List (String × ConstantHeadedFormula)) :
     (source : List RuntimeSym) → Except String (List RuntimeSym × RawProof)
   | [] =>
@@ -169,7 +174,7 @@ private def substBodyProof
             , encodedBody source, encodedBody tailResult, encodedBody result ]
             [lookupChild, tailChild, appendProof image.body tailResult])
 
-private def applySubstitutionProof
+def applySubstitutionProof
     (bindings : List (String × ConstantHeadedFormula))
     (source : ConstantHeadedFormula) :
     Except String (ConstantHeadedFormula × RawProof) := do
@@ -182,7 +187,7 @@ private def applySubstitutionProof
         , encodedBody source.body, encodedBody resultBody ]
         [child])
 
-private def variablesProof :
+def variablesProof :
     (body : List RuntimeSym) -> List String × RawProof
   | [] => ([], proofNode "$mm.vars.nil" [])
   | .const constantName :: body =>
@@ -200,7 +205,7 @@ private def variablesProof :
           , encodeListWith encodeString variableNames ]
           [child])
 
-private def dvMemberProof (target : String × String) :
+def dvMemberProof (target : String × String) :
     (values : List (String × String)) -> Except String RawProof
   | [] =>
       throw s!"required disjoint-variable pair {target} is absent from the caller frame"
@@ -215,7 +220,7 @@ private def dvMemberProof (target : String × String) :
           , encodeListWith encodeDVPair values ]
           [child]
 
-private def dvRelationProof (callerDV : List (String × String))
+def dvRelationProof (callerDV : List (String × String))
     (left right : String) : Except String RawProof :=
   let encodedCallerDV := encodeListWith encodeDVPair callerDV
   match dvMemberProof (left, right) callerDV with
@@ -227,7 +232,7 @@ private def dvRelationProof (callerDV : List (String × String))
       pure <| proofNode "$mm.dv-rel.reverse"
         [encodedCallerDV, encodeString left, encodeString right] [child]
 
-private def allWithDVProof (callerDV : List (String × String))
+def allWithDVProof (callerDV : List (String × String))
     (left : String) : (rights : List String) -> Except String RawProof
   | [] =>
       pure <| proofNode "$mm.all-with.nil"
@@ -240,7 +245,7 @@ private def allWithDVProof (callerDV : List (String × String))
         , encodeString right, encodeListWith encodeString rights ]
         [relation, tail]
 
-private def allPairsDVProof (callerDV : List (String × String)) :
+def allPairsDVProof (callerDV : List (String × String)) :
     (lefts rights : List String) -> Except String RawProof
   | [], rights =>
       pure <| proofNode "$mm.all-pairs.nil"
@@ -255,7 +260,7 @@ private def allPairsDVProof (callerDV : List (String × String)) :
         , encodeListWith encodeString rights ]
         [head, tail]
 
-private def dvListsProof
+def dvListsProof
     (bindings : List (String × ConstantHeadedFormula))
     (callerDV : List (String × String)) :
     (calleeDV : List (String × String)) -> Except String RawProof
@@ -282,7 +287,7 @@ private def dvListsProof
         [ leftLookup, rightLookup, leftVariablesProof, rightVariablesProof
         , pairwise, tail ]
 
-private def generatedDVProof
+def generatedDVProof
     (bindings : List (String × ConstantHeadedFormula))
     (callerFrame calleeFrame : RuntimeFrame) : Except String RawProof := do
   let child <- dvListsProof bindings callerFrame.dj.toList calleeFrame.dj.toList
@@ -294,19 +299,19 @@ private def generatedDVProof
     , encodeListWith encodeString calleeFrame.hyps.toList ]
     [child]
 
-private structure LoweredStackEntry where
+structure LoweredStackEntry where
   formula : ConstantHeadedFormula
   proof : RawProof
 
-private structure ExpandedProofEntry where
+structure ExpandedProofEntry where
   formula : ConstantHeadedFormula
   actions : List String
 
-private inductive ExpandedHeapEntry where
+inductive ExpandedHeapEntry where
   | formula (entry : ExpandedProofEntry) (savedIndex : Option Nat)
   | assertion (label : String)
 
-private structure CompressedExpansion where
+structure CompressedExpansion where
   runtime : Metamath.Verify.ProofState
   heap : Array ExpandedHeapEntry
   stack : List ExpandedProofEntry
@@ -315,17 +320,17 @@ private structure CompressedExpansion where
   saves : Nat
   savedReferences : Nat
 
-private structure ProofActionExtraction where
+structure ProofActionExtraction where
   actions : List String
   saves : Nat := 0
   savedReferences : Nat := 0
 
-private structure ObservedProofIngress where
+structure ObservedProofIngress where
   anchor : Metamath.Verify.ParserState
   initial : Metamath.Verify.ProofState
   tokens : List ByteSlice
 
-private def mandatoryBindings
+def mandatoryBindings
     (hypotheses : List HypothesisView)
     (entries : List LoweredStackEntry) :
     Except String (List (String × ConstantHeadedFormula)) := do
@@ -342,7 +347,7 @@ private def mandatoryBindings
         pure (bindings ++ [(variableName, pair.2.formula)])
     | .essential _ _ => pure bindings
 
-private def essentialCheckProofs
+def essentialCheckProofs
     (bindings : List (String × ConstantHeadedFormula)) :
     List (HypothesisView × LoweredStackEntry) →
     Except String (List RawProof)
@@ -357,25 +362,25 @@ private def essentialCheckProofs
             throw s!"essential hypothesis substitution mismatch at {label}"
           pure (proof :: proofs)
 
-private def runtimeStackViews
+def runtimeStackViews
     (stack : Array RuntimeFormula) : Option (List ConstantHeadedFormula) :=
   stack.toList.mapM ConstantHeadedFormula.ofRuntime?
 
-private def proofIngressOfBoundary {sourceBytes : ByteArray}
+def proofIngressOfBoundary {sourceBytes : ByteArray}
     {targetLabel : String}
     (boundary : TargetBoundary sourceBytes targetLabel) : ObservedProofIngress :=
   { anchor := boundary.first.before
     initial := boundary.first.proofState
     tokens := boundary.proofTokens }
 
-private def proofIngressOfChunkedBoundary {sourceBytes : ByteArray}
+def proofIngressOfChunkedBoundary {sourceBytes : ByteArray}
     {targetLabel : String}
     (boundary : ChunkedTargetBoundary sourceBytes targetLabel) : ObservedProofIngress :=
   { anchor := boundary.first.before
     initial := boundary.first.proofState
     tokens := boundary.proofTokens }
 
-private def proofIngressOfParsed {sourceBytes : ByteArray}
+def proofIngressOfParsed {sourceBytes : ByteArray}
     {targetLabel : Option String} :
     ParsedSource sourceBytes targetLabel -> Except String ObservedProofIngress
   | .database =>
@@ -384,13 +389,13 @@ private def proofIngressOfParsed {sourceBytes : ByteArray}
   | .chunkedTarget _ boundary =>
       .ok (proofIngressOfChunkedBoundary boundary)
 
-private def labelOfToken (token : ByteSlice) :
+def labelOfToken (token : ByteSlice) :
     Except String String :=
   let converted := Metamath.Verify.toLabel token
   if converted.1 then pure converted.2
   else throw s!"invalid proof label token {converted.2}"
 
-private def heapEntryForLabel (db : RuntimeDB) (label : String) :
+def heapEntryForLabel (db : RuntimeDB) (label : String) :
     Except String ExpandedHeapEntry :=
   match db.find? label with
   | some (.hyp _ formula _) => do
@@ -401,12 +406,12 @@ private def heapEntryForLabel (db : RuntimeDB) (label : String) :
   | some (.assert ..) => pure (.assertion label)
   | _ => throw s!"preloaded proof label {label} is not a hypothesis or assertion"
 
-private def stackMatchesRuntime
+def stackMatchesRuntime
     (runtime : Metamath.Verify.ProofState)
     (stack : List ExpandedProofEntry) : Bool :=
   runtimeStackViews runtime.stack == some (stack.map (·.formula))
 
-private def applyCompressedAction (db : RuntimeDB)
+def applyCompressedAction (db : RuntimeDB)
     (state : CompressedExpansion) : Metamath.Verify.ParserState.CompressedAction →
     Except String CompressedExpansion
   | .unknown => throw "unknown compressed proof action is outside the strict profile"
@@ -461,7 +466,7 @@ private def applyCompressedAction (db : RuntimeDB)
           savedReferences := state.savedReferences +
             (if savedIndex.isSome then 1 else 0) }
 
-private def applyCompressedToken (db : RuntimeDB)
+def applyCompressedToken (db : RuntimeDB)
     (state : CompressedExpansion) (token : ByteSlice) :
     Except String CompressedExpansion := do
   let (actions, phase) ←
@@ -471,7 +476,7 @@ private def applyCompressedToken (db : RuntimeDB)
   let state ← actions.foldlM (applyCompressedAction db) state
   pure { state with phase }
 
-private def splitCompressedTokens :
+def splitCompressedTokens :
     List ByteSlice → Except String (List ByteSlice × List ByteSlice)
   | [] => throw "compressed proof has no closing parenthesis"
   | token :: tokens =>
@@ -480,7 +485,7 @@ private def splitCompressedTokens :
         let (preloads, compressed) ← splitCompressedTokens tokens
         pure (token :: preloads, compressed)
 
-private def expandCompressedProof (proof : ObservedProofIngress) :
+def expandCompressedProof (proof : ObservedProofIngress) :
     Except String ProofActionExtraction := do
   let tokens ← match proof.tokens with
     | first :: rest =>
@@ -527,7 +532,7 @@ private def expandCompressedProof (proof : ObservedProofIngress) :
       saves := expanded.saves
       savedReferences := expanded.savedReferences }
 
-private def extractProofActions (proof : ObservedProofIngress) :
+def extractProofActions (proof : ObservedProofIngress) :
     Except String ProofActionExtraction :=
   match proof.tokens with
   | [] => throw "observed proof ingress has no tokens"
@@ -537,7 +542,7 @@ private def extractProofActions (proof : ObservedProofIngress) :
         let actions ← proof.tokens.mapM labelOfToken
         pure { actions }
 
-private def lowerNormalToken (db : RuntimeDB) (callerFrame : RuntimeFrame)
+def lowerNormalToken (db : RuntimeDB) (callerFrame : RuntimeFrame)
     (runtimeState : Metamath.Verify.ProofState)
     (entries : List LoweredStackEntry) (label : String) :
     Except String
@@ -584,12 +589,12 @@ private def lowerNormalToken (db : RuntimeDB) (callerFrame : RuntimeFrame)
     throw s!"lowered stack diverged from mm-lean4 after {label}"
   pure (stepped, nextEntries, ruleInstance)
 
-private structure LoweringReplayState where
+structure LoweringReplayState where
   runtime : Metamath.Verify.ProofState
   entries : List LoweredStackEntry
   instances : List RuleInstance
 
-private structure SourceLowering where
+structure SourceLowering where
   sourcePackage : GSLTSource
   definition : CalculusLanguageDef
   goal : Pattern
@@ -598,7 +603,7 @@ private structure SourceLowering where
   compressedSaves : Nat
   compressedSavedReferences : Nat
 
-private def sourceMetadata : SourceMetadata :=
+def sourceMetadata : SourceMetadata :=
   { systemId := "metamath"
     revision := "mm-lean4-sound-default/inference-projection-v1"
     assumptions := { entries := [] }
@@ -608,11 +613,11 @@ private def sourceMetadata : SourceMetadata :=
              version := "v1"
              payload := .apply "ExactPremisesWithDV" [] }] } }
 
-private def includeSourceMetadata : SourceMetadata :=
+def includeSourceMetadata : SourceMetadata :=
   { sourceMetadata with
     revision := "mm-lean4-sound-default/include-aware/inference-projection-v1" }
 
-private def renderDatabaseOutput (kind : String) (rootBytes : ByteArray)
+def renderDatabaseOutput (kind : String) (rootBytes : ByteArray)
     (checked : CheckedGSLT) : String :=
   "!(import! &self gslt_checked_source_v1)\n\n" ++
     s!"(= (mm-database-source) {renderGSLTSource checked.source})\n\n" ++
@@ -622,7 +627,7 @@ private def renderDatabaseOutput (kind : String) (rootBytes : ByteArray)
     s!"!(MMDatabaseSummary {quote kind} {rootBytes.size} " ++
       s!"{checked.source.definition.rules.length} 1 1 0)\n"
 
-private def renderDatabaseBytes (sourceBytes : ByteArray) :
+def renderDatabaseBytes (sourceBytes : ByteArray) :
     Except String String := do
   let request : AdmissionRequest :=
     { sourceBytes
@@ -638,7 +643,7 @@ private def renderDatabaseBytes (sourceBytes : ByteArray) :
         throw s!"database checked-source validation failed: {repr error}"
   pure (renderDatabaseOutput "exact-bytes" sourceBytes checked)
 
-private def renderIncludeDatabase (sourcePath verifiedDigest : String) :
+def renderIncludeDatabase (sourcePath verifiedDigest : String) :
     IO (Except String String) := do
   let prepared <- prepare <| .canonicalFile
     { sourcePath
@@ -657,7 +662,7 @@ private def renderIncludeDatabase (sourcePath verifiedDigest : String) :
       | .ok checked =>
           pure <| .ok (renderDatabaseOutput "include-aware" input.rootBytes checked)
 
-private def lowerSourceProof (source targetLabel : String) :
+def lowerSourceProof (source targetLabel : String) :
     Except String SourceLowering := do
   let request : AdmissionRequest :=
     { sourceBytes := source.toUTF8
@@ -712,7 +717,7 @@ private def lowerSourceProof (source targetLabel : String) :
       compressedSaves := extraction.saves
       compressedSavedReferences := extraction.savedReferences })
 
-private def renderDemo0 (source : String) : Except String String := do
+def renderDemo0 (source : String) : Except String String := do
   let lowering ← lowerSourceProof source "th1"
   let output :=
     "!(import! &self gslt_checked_source_v1)\n\n" ++
@@ -750,7 +755,7 @@ private def renderDemo0 (source : String) : Except String String := do
     s!"!(MMDEMO0Summary {source.toUTF8.size} {lowering.actions.length} 6 6 0)\n"
   pure output
 
-private def renderHolTru (source : String) : Except String String := do
+def renderHolTru (source : String) : Except String String := do
   let lowering ← lowerSourceProof source "tru"
   let output :=
     "!(import! &self gslt_checked_source_v1)\n\n" ++
@@ -779,7 +784,7 @@ private def renderHolTru (source : String) : Except String String := do
     s!"!(MMHOLTRUSummary {source.toUTF8.size} {lowering.actions.length} 5 5 0)\n"
   pure output
 
-private def renderTarget (source targetLabel : String) : Except String String := do
+def renderTarget (source targetLabel : String) : Except String String := do
   let lowering ← lowerSourceProof source targetLabel
   let output :=
     "!(import! &self gslt_checked_source_v1)\n\n" ++
@@ -822,7 +827,7 @@ private def renderTarget (source targetLabel : String) : Except String String :=
       s!"{lowering.compressedSaves} {lowering.compressedSavedReferences})\n"
   pure output
 
-private def renderTargetDag (source targetLabel : String) : Except String String := do
+def renderTargetDag (source targetLabel : String) : Except String String := do
   let lowering ← lowerSourceProof source targetLabel
   let (rootId, dag) := internRawProof lowering.proof {}
   let output :=

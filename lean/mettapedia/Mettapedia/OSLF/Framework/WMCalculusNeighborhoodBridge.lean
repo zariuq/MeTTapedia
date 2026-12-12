@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.WMCalculusOSLFBridge
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelNeighborhood
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusOSLFBridge
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelNeighborhood
 
 /-!
 # WM Calculus ↔ Neighborhood Semantics OSLF Bridge
@@ -32,6 +34,9 @@ The bridge proves:
 - `PLNWorldModelNeighborhood.lean` — `BinaryWorldModel (Multiset PointedNeighborhood) (LO.Modal.Formula ℕ)`
 - `TypeSynthesis.lean` — `langDiamond`, `langBox`, `langGalois`
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.WMCalculusNeighborhoodBridge
 

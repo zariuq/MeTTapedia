@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86PreferredScalarLibrary
-import Mettapedia.Machines.TIsa.X86Readiness
+module
+
+public import Mettapedia.Machines.TIsa.X86PreferredScalarLibrary
+public import Mettapedia.Machines.TIsa.X86Readiness
 
 /-!
 # CPU entry profiles through the preferred t-ISA scalar library
@@ -9,6 +11,9 @@ control-flag observations. These facts strengthen the established component
 compiler with the same segment, control-register and alignment profile used
 by memory operations. Bytes, counts, source actions and frames are retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

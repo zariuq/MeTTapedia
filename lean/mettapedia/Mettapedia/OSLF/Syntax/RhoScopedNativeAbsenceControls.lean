@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.RhoScopedNativeAbsence
-import Mettapedia.OSLF.Syntax.RhoScopedFiniteSuccessorControls
-import Mettapedia.OSLF.Syntax.RhoScopedParallelReactiveControls
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedNativeAbsence
+public import Mettapedia.OSLF.Syntax.RhoScopedFiniteSuccessorControls
+public import Mettapedia.OSLF.Syntax.RhoScopedParallelReactiveControls
 
 /-!
 # Original reactive controls for permitted and unrestricted futures
@@ -11,6 +13,9 @@ current negative guard is not full native absence. That substitution is
 excluded by the earned retraction condition. Fresh-variable extensions are
 positive admitted futures and preserve the exact availability verdict.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

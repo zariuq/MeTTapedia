@@ -1,5 +1,9 @@
-import Algorithms.MeTTa.PeTTa.Lowering
-import Algorithms.MeTTa.Simple.Session
+module
+
+public import Algorithms.MeTTa.PeTTa.Lowering
+public import Algorithms.MeTTa.Simple.Session
+
+public section
 
 namespace Algorithms.MeTTa.PeTTa
 
@@ -14,3 +18,5 @@ def toSession (cfg : FrozenPeTTaConfig) : Algorithms.MeTTa.Simple.Session :=
     cfg.maxNodes
 
 end Algorithms.MeTTa.PeTTa
+
+end

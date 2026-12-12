@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.WellFormedRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.WellFormedRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
 
 /-!
 # The second control: two arrows sharing a site
@@ -24,6 +26,8 @@ distinctness of sites fails (`query_scoped`, `query_sites_shared`).
 So without distinct sites the lemma's conclusion fails on a reachable alternative, the source itself
 captures a name, and the source and the step disagree.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -309,7 +313,7 @@ theorem step_answers_one :
     ∃ s a, Relation.ReflTransGen (Fires N program) (Hosting.start N program query) s ∧
       StateFinished N s a ∧ stateAnswer N s a = {csym "one"} := by
   obtain ⟨s5, a5, run5, rep5⟩ := step_reaches
-  obtain ⟨s6, a6, fires6, rep6⟩ := fire_simple N (bindValueRule_mem N program) rfl rfl rfl rfl rep5
+  obtain ⟨s6, a6, fires6, rep6⟩ := fire_simple N (bindValueSite N program) rfl rfl rfl rfl rep5
     (fun _ q => transfer6 q) live6 (entails_of_no_checks rfl rfl) fresh6 rfl
   have move : Move D program supply ⟨1, 0, fun _ => 0⟩ V6 ⟨1, 0, fun _ => 0⟩ {V7} :=
     .ret _ [(x0, sym "one"), (y0, sym "two")] x0 [] []

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.NaturalModelCategoricity
-import Mettapedia.Languages.HOLLight.RecursiveSpaceSemantics
+module
+
+public import Mettapedia.Languages.HOLLight.NaturalModelCategoricity
+public import Mettapedia.Languages.HOLLight.RecursiveSpaceSemantics
 
 /-!
 # Recursive-space model comparison from interpreted source facts
@@ -13,6 +15,9 @@ existing relational recursive space, preserving bottom and constructors.
 The source constructor-only recursion statement supplies no bottom equation.
 It is not used to claim uniqueness of a recursion with an unspecified bottom.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

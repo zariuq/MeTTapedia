@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureBounds
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSnapshotTermination
-import Mettapedia.OSLF.MeTTaIL.Complete.Settled
-import Mathlib.Data.Finset.Max
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureBounds
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSnapshotTermination
+public import Mettapedia.OSLF.MeTTaIL.Complete.Settled
+public import Mathlib.Data.Finset.Max
 
 /-! Finite source facts force reachable snapshots to stabilize. While a
 stable snapshot remains pending, its actual retained search accumulates work;
 completed searches remain complete under further resumption. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

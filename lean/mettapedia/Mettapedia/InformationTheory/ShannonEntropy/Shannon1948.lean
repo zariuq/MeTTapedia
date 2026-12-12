@@ -1,10 +1,12 @@
-import Mettapedia.InformationTheory.Basic
-import Mettapedia.InformationTheory.ShannonEntropy.Properties
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.Order.Archimedean.Basic
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Topology.Basic
+module
+
+public import Mettapedia.InformationTheory.Basic
+public import Mettapedia.InformationTheory.ShannonEntropy.Properties
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.Archimedean.Basic
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Topology.Basic
 
 /-!
 # Shannon (1948): Entropy from the original axioms
@@ -53,6 +55,8 @@ for the unified view. These counts do not establish absolute minimality.
 * `shannon1948Model` - Normalized Shannon entropy satisfies these clauses
 * `shannon1948_uniqueness` - Every model is a constant multiple of Shannon entropy
 -/
+
+@[expose] public section
 
 namespace Mettapedia.InformationTheory
 

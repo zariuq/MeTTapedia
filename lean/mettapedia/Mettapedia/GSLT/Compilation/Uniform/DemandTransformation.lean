@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Uniform.QueryRulesOnTheStep
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.QueryRulesOnTheStep
 
 /-!
 # The demand transformation of clauses on rows
@@ -28,6 +30,9 @@ moves it along one chosen relation (`readStep`), and every such move is a run of
 moded clauses every rule is range-restricted (`runRules_restricted`), so this holds on the transform
 step too (`stepCorrespondence`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

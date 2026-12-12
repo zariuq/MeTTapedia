@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.SeparationTransport
+module
+
+public import Mettapedia.GSLT.Logic.SeparationTransport
 
 /-!
 # Frame-preserving updates of authority
@@ -52,6 +54,8 @@ homomorphism (`SeparationTransport.Hom`).
   implication (`SeparationTransport.Hom.liftsExtensions_iff_pull_wand`).  Being
   a homomorphism is not enough (`AuthorityControls.splitOwner_not_preservesUpdates`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

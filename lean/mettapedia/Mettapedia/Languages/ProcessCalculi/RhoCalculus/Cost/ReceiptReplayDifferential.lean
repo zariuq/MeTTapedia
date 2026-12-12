@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedDifferential
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ReceiptReplay
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedDifferential
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ReceiptReplay
 
 /-!
 # Versioned wire boundary for external receipt replay
@@ -9,6 +11,9 @@ independently.  The status field is retained by the surrounding differential
 gate; this checker certifies the stronger shared core: the complete receipt and
 residual are realized by an actual Lean `CostPath`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 namespace CostWire

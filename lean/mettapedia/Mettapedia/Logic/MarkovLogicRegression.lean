@@ -1,4 +1,6 @@
-import Mettapedia.Logic.MarkovLogicWorldModel
+module
+
+public import Mettapedia.Logic.MarkovLogicWorldModel
 
 /-!
 # MLN Regression Fixtures
@@ -15,6 +17,8 @@ This gives:
 - a query with nonzero probability that is not true in every live world,
 - a concrete WM correspondence example.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicRegression
 

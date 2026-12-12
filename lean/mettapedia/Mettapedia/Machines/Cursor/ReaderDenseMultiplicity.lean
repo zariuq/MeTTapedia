@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Entry multiplicity for a packed tuple reader
@@ -12,6 +14,8 @@ The histories are one executable logical mechanism, not a requirement that a
 native implementation use lists or preserve one row per copy. Their lookup
 cost, packed-word layout, native lifetime and reclamation need separate bounds.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

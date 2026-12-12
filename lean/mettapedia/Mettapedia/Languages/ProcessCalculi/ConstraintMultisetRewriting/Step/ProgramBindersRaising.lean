@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersNested
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersPending
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersNested
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersPending
 
 /-!
 # Raising root equations along binders
@@ -20,6 +22,8 @@ passes it at every occurrence; object variables are renamed into the larger cont
 - for `(= (k (λz. $N)) $N)` under `λx`, the hole takes `x` (`raised_outer_available`), but never
   the pattern's own `z` (`raised_inner_refused`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

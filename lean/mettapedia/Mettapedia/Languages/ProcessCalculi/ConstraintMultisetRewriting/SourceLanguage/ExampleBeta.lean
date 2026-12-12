@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
 
 /-!
 # An equation under a binder, used at two different arguments
@@ -13,6 +15,8 @@ Its one answer is `(pair (s zero) (pair one one))` (`beta_answers`). The answer 
 (each use matches `$F` to a different body) and on freshness at each use: both uses solve `$F` and
 `$a`, at different values, in one store.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.Core.RelationPresentation
+module
+
+public import Mettapedia.GSLT.Core.RelationPresentation
 
 /-! # Proof-relevant relation liftings preserving identity and composition -/
+
+@[expose] public section
 namespace Mettapedia.TypeTheory
 universe u
 /-- A proof-relevant data former may be used as a higher-order relational

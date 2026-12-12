@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.M0GCBodyViewByteMachineRealization
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.LanguageDef.M0GCBodyViewByteMachineRealization
+public import Mathlib.Tactic
+import all Batteries.Data.Except
 
 /-!
 # Checked indexed M0GC body addresses in the byte-machine
@@ -23,6 +26,9 @@ compute the body checksum, replay a proof, allocate endgame registers, emit C,
 or implement the official MM0/MMB format.  The proof-oriented register layout
 may later be coalesced only behind a liveness/refinement theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

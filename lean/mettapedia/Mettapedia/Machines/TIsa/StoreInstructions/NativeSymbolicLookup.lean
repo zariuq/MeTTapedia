@@ -1,7 +1,12 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSymbolicPremise
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePackedOccurrence
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSymbolicPremise
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePackedOccurrence
 
 /-! # Native symbolic MATCH from a packed occurrence ordinal -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.MetaStability
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.MetaEthicsTrustTriangleExample
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.WMGrounding
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.BodhisattvaExample
-import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationExample
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.MetaStability
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.MetaEthicsTrustTriangleExample
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.WMGrounding
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.BodhisattvaExample
+public import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationExample
 
 /-!
 # GodelClaw Ethics Examples
@@ -18,6 +20,9 @@ This file now serves two roles:
 The goal is to make the big picture discoverable without forcing readers to hop
 across half a dozen files.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.GodelClaw.Ethics
 

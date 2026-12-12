@@ -1,10 +1,19 @@
-import Mettapedia.Languages.MeTTa.HE.RecursiveService
-import Mettapedia.Languages.MeTTa.HE.RecursiveDataExecution
-import Mettapedia.Languages.MeTTa.HE.ArgumentResultControls
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
-import Mettapedia.Languages.MeTTa.HE.SmallStepQuiescence
-import Mettapedia.Languages.MeTTa.HE.RecursiveSemanticSoundness
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessScopedRecursiveAdequacy
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RecursiveService
+public import Mettapedia.Languages.MeTTa.HE.RecursiveDataExecution
+public import Mettapedia.Languages.MeTTa.HE.ArgumentResultControls
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
+public import Mettapedia.Languages.MeTTa.HE.SmallStepQuiescence
+public import Mettapedia.Languages.MeTTa.HE.RecursiveSemanticSoundness
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessScopedRecursiveAdequacy
+-- Kernel evaluation of the recursive-task controls needs these upstream bodies (Nat and Int printing, string joining, name order).
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Int.Repr
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
+import all Init.Data.String.Defs
 
 /-!
 # Retained evaluator controls
@@ -14,6 +23,8 @@ raw error-shaped data, failure propagation, saved prefixes and malformed
 configuration data. General correspondence and progress are established in
 the imported modules; these examples exercise their concrete endpoints.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -463,8 +474,9 @@ theorem nested_tuple_duplicate_occurrences_keep_wrappers :
         .expression [.symbol "tag", .expression [a]],
         .expression [.symbol "tag", .expression [b]]] := by decide
 
-private def errorCompletionValues : List Atom :=
+protected def errorCompletionValues : List Atom :=
   [.symbol "a", .symbol "Error", .symbol "b", .symbol "Error", .symbol "c", .symbol "c"]
+open Mettapedia.Languages.MeTTa.HE.RecursiveControls (errorCompletionValues)
 
 private theorem errorCompletionValues_quiescent :
     ∀ value ∈ errorCompletionValues, SelfEvalQuiescent Space.empty GroundedDispatch.none 0 value := by
@@ -532,13 +544,18 @@ theorem tuple_resume_retains_nested_result :
 
 namespace OrdinaryReturn
 
-private def frozen : Atom := .expression [.symbol "freeze", .grounded (.int 7)]
-private def source : Space := Space.ofList [.expression [.symbol "=", frozen, Atom.notReducible]]
-private def reached : Bindings := ⟨[("x", .symbol "A")], []⟩
-private def supplied : Atom := .expression [.symbol "supply"]
-private def beforeArguments : Atom := .expression [.symbol "freeze", supplied]
-private def reducingSource : Space := Space.ofList
-  (source.atoms ++ [.expression [.symbol "=", supplied, .grounded (.int 7)]])
+protected def frozen : Atom := .expression [.symbol "freeze", .grounded (.int 7)]
+open Mettapedia.Languages.MeTTa.HE.RecursiveControls.OrdinaryReturn (frozen)
+protected def source : Space := Space.ofList [.expression [.symbol "=", frozen, Atom.notReducible]]
+protected def reached : Bindings := ⟨[("x", .symbol "A")], []⟩
+open Mettapedia.Languages.MeTTa.HE.RecursiveControls.OrdinaryReturn (reached)
+protected def supplied : Atom := .expression [.symbol "supply"]
+open Mettapedia.Languages.MeTTa.HE.RecursiveControls.OrdinaryReturn (supplied)
+protected def beforeArguments : Atom := .expression [.symbol "freeze", supplied]
+open Mettapedia.Languages.MeTTa.HE.RecursiveControls.OrdinaryReturn (beforeArguments)
+protected def reducingSource : Space := Space.ofList
+  (OrdinaryReturn.source.atoms ++ [.expression [.symbol "=", supplied, .grounded (.int 7)]])
+open Mettapedia.Languages.MeTTa.HE.RecursiveControls.OrdinaryReturn (reducingSource)
 
 /-- Refusal restores the assembled invocation after its arguments have run. -/
 theorem restored_post_argument_call :
@@ -556,8 +573,8 @@ theorem protocol_and_original_syntax_are_not_results :
 keeps the frame reached by the body. -/
 theorem refusal_keeps_reached_binding_at_zero_depth :
     (Checked.machine GroundedDispatch.none).run 3
-      ⟨source, .work (.returned frozen Atom.notReducible Atom.undefinedType reached 0 []), [], []⟩ =
-      ([(frozen, reached)], .finished ⟨source, .returning [], [], [(frozen, reached)]⟩) := rfl
+      ⟨OrdinaryReturn.source, .work (.returned frozen Atom.notReducible Atom.undefinedType reached 0 []), [], []⟩ =
+      ([(frozen, reached)], .finished ⟨OrdinaryReturn.source, .returning [], [], [(frozen, reached)]⟩) := rfl
 
 /-- Stopped results bypass further evaluation even under a rejecting callback. -/
 theorem stopped_bypasses_child :
@@ -570,15 +587,15 @@ theorem stopped_bypasses_child :
 an empty completed result. -/
 theorem ordinary_return_waits_for_evaluation :
     (Checked.machine GroundedDispatch.none).run 2
-      ⟨source, .work (.returned frozen (.symbol "next") Atom.undefinedType reached 0 []), [], []⟩ =
+      ⟨OrdinaryReturn.source, .work (.returned frozen (.symbol "next") Atom.undefinedType reached 0 []), [], []⟩ =
       ([], .suspended .evaluationDepth
-        ⟨source, .work (.atom (.symbol "next") Atom.undefinedType reached 0 []), [], []⟩) := rfl
+        ⟨OrdinaryReturn.source, .work (.atom (.symbol "next") Atom.undefinedType reached 0 []), [], []⟩) := rfl
 
 /-- Two equal refusal replies are two occurrences under the same return owner. -/
 theorem duplicate_refusals_remain_two :
     (Task.returns frozen Atom.undefinedType 0
       [(Atom.notReducible, reached), (Atom.notReducible, reached)] []).denote
-        source GroundedDispatch.none = [(frozen, reached), (frozen, reached)] := rfl
+        OrdinaryReturn.source GroundedDispatch.none = [(frozen, reached), (frozen, reached)] := rfl
 
 /-- The saved return phase carries its original invocation and reached frame. -/
 theorem return_checkpoint_roundtrip :
@@ -818,10 +835,6 @@ private theorem recursive_identical_match :
     (.cons (.symSym "g" semanticLoopFree_empty) (.mk (.refl []) .nil) .nil)
     semanticLoopFree_empty
 
-private theorem empty_logical_merge :
-    LogicalMergeRel Bindings.empty Bindings.empty Bindings.empty := by
-  refine ⟨BindingSourceAgreement.refl _, fun name => .var name, ?_⟩
-  simp [Spec.Type.RuntimeRefinement.TypeBindingSatisfied, Bindings.empty]
 
 private theorem fcall_identical_match :
     MatchRel equalityGroundedSemantic fcall fcall Bindings.empty := by
@@ -847,7 +860,7 @@ theorem typedF_frontier (live : List Atom) :
       (by intro left right bad; simp [annotated] at bad))
     (.cons
       (.hit 1 fcall value fcall value Bindings.empty Bindings.empty
-        (fcall_closed_alpha live) fcall_identical_match empty_logical_merge)
+        (fcall_closed_alpha live) fcall_identical_match Spec.Eval.Steps.HEMergeRel.empty)
       (.cons (recursive_row_miss live) .nil))
 
 theorem recursive_frontier (live : List Atom) :
@@ -859,7 +872,7 @@ theorem recursive_frontier (live : List Atom) :
     (.cons (fcall_row_miss_for_recursive live)
       (.cons
         (.hit 2 recursiveCall fcall recursiveCall fcall Bindings.empty Bindings.empty
-          (recursive_hit_alpha live) recursive_identical_match empty_logical_merge)
+          (recursive_hit_alpha live) recursive_identical_match Spec.Eval.Steps.HEMergeRel.empty)
         .nil))
 
 theorem typedF_scoped_type_query (protectedScope : List String) (expected : Atom) :
@@ -1656,11 +1669,13 @@ def frame : BindingFrame := .selected bindings
     (fun _ => Iff.rfl))
 
 theorem candidate : UnifyCandidateRel (.var "x") (.var "y") Bindings.empty bindings := by
-  refine ⟨bindings, .varVar _ _ loop_free, ?_⟩
-  apply MergeRel.logicalMerge (.mk (by simp [constraints, Bindings.empty]) .nil)
-  exact ⟨fun _ => .symbol "Shared", by
-    simp [bindings, Spec.Type.RuntimeRefinement.TypeBindingSatisfied,
-      Bindings.addEquality, Bindings.empty]⟩
+  refine ⟨bindings, .varVar _ _ loop_free, ⟨?_, ?_⟩⟩
+  · apply MergeRel.logicalMerge (.mk (by simp [constraints, Bindings.empty]) .nil)
+    exact ⟨fun _ => .symbol "Shared", by
+      simp [bindings, Spec.Type.RuntimeRefinement.TypeBindingSatisfied,
+        Bindings.addEquality, Bindings.empty]⟩
+  · intro key target stored
+    simp [bindings, Bindings.addEquality, Bindings.empty] at stored
 
 theorem actual_read : frame.Materialization pending observed := by
   change observed = (QueryBindingProjection.nativeReadoutPresentation bindings).apply pending

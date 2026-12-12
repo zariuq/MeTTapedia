@@ -1,12 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryPairRecursion
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticSemanticCutProvider
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticDeepSemanticCutProvider
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticProcessBoundary
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesRestorationApex
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesProvenancedAlignment
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryBoundVariableExposure
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryObjectReduction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalOccurrencePathSupport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryPairRecursion
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticSemanticCutProvider
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticDeepSemanticCutProvider
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticProcessBoundary
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesRestorationApex
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesProvenancedAlignment
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryBoundVariableExposure
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryObjectReduction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalOccurrencePathSupport
 
 /-!
 # Routes for the left-collapsing arm of the rho semantic-cut provider
@@ -59,6 +61,9 @@ support-preservation law, this leaves the rho cost layer domain object standing 
 exactly two node-local obligations, `RhoStaticViewsRestorationAlignedInDomain`
 and `RhoCollapsingLeaf.HasExposure`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

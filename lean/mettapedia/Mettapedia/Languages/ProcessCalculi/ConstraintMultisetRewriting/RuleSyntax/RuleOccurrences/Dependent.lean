@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Program
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.DependentEq
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Program
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.DependentEq
 
 /-!
 # The dependent full step restricted to a program, as the candidate with that program ambient
@@ -23,6 +25,8 @@ needs the abstraction of a term over the unknowns it mentions, which a frame act
 give; it is not constructed here.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences
@@ -38,7 +42,7 @@ open LogicOverTheStep.StepSpan (Succ)
 universe uR uZ
 
 variable {Head : Type} {rules : Rules Head} {O : Type} [DecidableEq O] {L : Type}
-  [UniverseLevel.LevelOrder L] {levels : LevelModel rules L} {P : Program (Dependent.Terms rules)}
+  [UniverseLevel.LevelOrder L] {levels : LevelModel rules L} {P : Program.{0, 0, 0} (Dependent.Terms rules)}
   {R : Type uR} [DecidableEq R] {Z : Type uZ}
 
 /-- **The dependent full step restricted to a program is the candidate with that program ambient**,
@@ -47,7 +51,7 @@ relations are equal. -/
 theorem dependent_full_eq (code : R → Rule (Dependent.Terms rules)) (zone : R → Z)
     (s s' : Interface.DependentFull.State rules O) :
     Succ (Dependent.dependentOn levels P) s s' ↔
-      Succ (rstep (frames levels) O R Dependent.helperExtensions (ofRules Z) P).toStep
+      Succ (rstep (frames levels) O R Dependent.helperExtensions (ofRules Z) P.support).toStep
         (holding (Dependent.toState s) ∅ code zone) (holding (Dependent.toState s') ∅ code zone) :=
   (Dependent.dependent_eq s s').trans
     (ambient_eq R (frames levels) Dependent.helperExtensions P code zone (Dependent.toState s)

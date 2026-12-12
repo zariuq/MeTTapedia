@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Memo.Recursion
-import Mettapedia.Machines.Order.RentOrBuy
+module
+
+public import Mettapedia.GSLT.Memo.Recursion
+public import Mettapedia.Machines.Order.RentOrBuy
 
 /-!
 # Exact observations and the price of retaining them
@@ -9,6 +11,8 @@ decision over a validity interval, in a stated cost unit. The flat demand
 model below compares retention with recomputation; the recursive model uses
 the actual misses and lookups of the well-founded evaluator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Memo.ReuseEconomics
@@ -178,11 +182,11 @@ theorem recursive_comparison {X K O : Type*} [DecidableEq K]
   exact ⟨R.fill_eval key sound x, by omega⟩
 
 /-! Same observed value is not the same as a completed entry. -/
-private def countdownBody : ℕ → Calls ℕ ℕ ℕ
+def countdownBody : ℕ → Calls ℕ ℕ ℕ
   | 0 => .pure 7
   | n+1 => .call n fun a => .pure a
 
-private def countdown : Recursion ℕ ℕ where
+def countdown : Recursion ℕ ℕ where
   below := (· < ·)
   wf := wellFounded_lt
   body := countdownBody

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Contracts.ReadWindowCuts
+module
+
+public import Mettapedia.GSLT.Contracts.ReadWindowCuts
 
 /-!
 # A theory-qualified read at one actual cut
@@ -12,6 +14,8 @@ This profile uses a pure Boolean ground test on occurrences. It
 instantiates the existing read-window theorem; it does not prescribe
 the equality, lock, lookup scheme, or snapshot acquisition mechanism.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -120,12 +124,12 @@ theorem query_on_actual_cut {Stamp : Type*} [PartialOrder Stamp] {steps : Nat}
 
 namespace Controls
 
-private abbrev ExampleWorld := World Unit Unit Unit Nat Bool
-private def before : ExampleWorld :=
+abbrev ExampleWorld := World Unit Unit Unit Nat Bool
+def before : ExampleWorld :=
   ⟨fun _ => some ((), ()), fun _ a b => a == b, fun _ => [(7, true)]⟩
-private def after : ExampleWorld :=
+def after : ExampleWorld :=
   ⟨before.resolve, fun _ _ _ => true, fun _ => []⟩
-private def torn : ExampleWorld :=
+def torn : ExampleWorld :=
   ⟨before.resolve, after.comparison, before.occurrences⟩
 
 theorem neither_live_state_has_a_match :

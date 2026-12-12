@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.ReflectiveOracles.Basic
-import Mettapedia.PLN.TruthValues.PLNIndefiniteTruth
+module
+
+public import Mettapedia.UniversalAI.ReflectiveOracles.Basic
+public import Mettapedia.PLN.TruthValues.PLNIndefiniteTruth
 
 /-!
 # Bridge: a queried machine carries a PLN indefinite truth value
@@ -44,6 +46,8 @@ machines that consult the oracle.
 * `reflectiveAt_iff_outputTruth`: the definition of a reflective oracle in
   terms of the interval.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

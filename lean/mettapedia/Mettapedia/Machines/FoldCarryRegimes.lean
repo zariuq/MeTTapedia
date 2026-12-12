@@ -1,6 +1,8 @@
-import Mettapedia.Machines.ResourceOwnershipOptimality
-import Mettapedia.Machines.PromotionCopyWork
-import Mathlib.Order.Interval.Finset.Nat
+module
+
+public import Mettapedia.Machines.ResourceOwnershipOptimality
+public import Mettapedia.Machines.PromotionCopyWork
+public import Mathlib.Order.Interval.Finset.Nat
 
 /-!
 # Fold carries can share without accumulating
@@ -17,6 +19,8 @@ per newly needed cell, not one per path to it. Scratch space, discovery work,
 the cost of individual retirement, and layout constraints are not in that
 charge. The model does not give an unconditional lower bound on arena count.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

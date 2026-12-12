@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRScopedInstances
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineComparison
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRScopedInstances
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineComparison
 
 /-! A typed compiled fact instance constructs the actual retained unary
 provider-query witness, including its row index and matcher trace. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

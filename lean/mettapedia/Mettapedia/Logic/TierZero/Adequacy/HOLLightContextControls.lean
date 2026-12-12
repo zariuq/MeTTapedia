@@ -1,8 +1,13 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextPublication
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextPublication
 
 /-!
 # Exact-context, provenance, existence-premise and physical-space controls
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

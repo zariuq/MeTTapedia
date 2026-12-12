@@ -1,4 +1,6 @@
-import Mettapedia.Ownership.Frame
+module
+
+public import Mettapedia.Ownership.Frame
 
 /-!
 # What ownership admission guarantees
@@ -27,6 +29,8 @@ definition, not a theorem of this model. It is the evidence of the native
 checker, the C ABI and the compiler tests, and `follows_plan_reach` is how that
 evidence composes with admission.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

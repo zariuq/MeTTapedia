@@ -1,6 +1,8 @@
-import Mettapedia.PLN.TruthValues.PLNInformationGeometry
-import Mettapedia.Algebra.TwoDimClassification
-import Mathlib.Analysis.Complex.Trigonometric
+module
+
+public import Mettapedia.PLN.TruthValues.PLNInformationGeometry
+public import Mettapedia.Algebra.TwoDimClassification
+public import Mathlib.Analysis.Complex.Trigonometric
 
 /-!
 # Amplitude/Phase PLN Boundary
@@ -22,6 +24,8 @@ The current theorem family is intentionally conservative:
 Thus this file sets up an extension boundary.  It does not claim that a full
 quantum PLN calculus has already been built.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PLNAmplitudePhase
 

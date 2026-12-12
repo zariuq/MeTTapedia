@@ -1,7 +1,9 @@
-import Mathlib.CategoryTheory.Bicategory.Adjunction.Basic
-import Mettapedia.TypeTheory.FreeWhiskeredCellCoherenceObservation
-import Mettapedia.TypeTheory.LocallyThinWhiskeredCellBicategory
-import Mettapedia.TypeTheory.OperationalIntensionalExtensionalTwoComputad
+module
+
+public import Mathlib.CategoryTheory.Bicategory.Adjunction.Basic
+public import Mettapedia.TypeTheory.FreeWhiskeredCellCoherenceObservation
+public import Mettapedia.TypeTheory.LocallyThinWhiskeredCellBicategory
+public import Mettapedia.TypeTheory.OperationalIntensionalExtensionalTwoComputad
 
 /-!
 # The locally thin operational/intensional/extensional mode bicategory
@@ -19,6 +21,8 @@ proved invariant here; global invariance and the descended pseudofunctor are
 proved in `OperationalIntensionalExtensionalSemanticThinness` so that the
 construction and its semantic qualification remain separate dependencies.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

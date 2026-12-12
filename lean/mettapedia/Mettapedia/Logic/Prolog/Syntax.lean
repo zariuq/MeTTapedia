@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.StandardizeApart
+module
+
+public import Mettapedia.Logic.LP.StandardizeApart
 
 /-!
 # Prolog control syntax over the canonical LP representation
@@ -12,6 +14,8 @@ The older `PrologGoal` type in `Core.lean` is a `MeTTaIL.Pattern`-level
 characterization used by the ISO fixture corpus.  `Goal` below is the syntax
 consumed by the canonical executable Prolog lane.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog
 

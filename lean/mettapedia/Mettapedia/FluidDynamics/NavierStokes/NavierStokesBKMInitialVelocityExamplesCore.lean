@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMZeroOutput
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMZeroOutput
 
 /-!
 # Generic BKM initial-velocity clause helper
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.MeTTa.Kernel.Dependencies
-import Mettapedia.Languages.MM0.Presentation.FreeVariablesData
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.Dependencies
+public import Mettapedia.Languages.MM0.Presentation.FreeVariablesData
 
 /-!
 # Ordered natural-number difference in the retained MM0 source
@@ -8,6 +10,9 @@ The source removes every occurrence of a selected natural number and keeps
 the order and multiplicity of all other entries. The finite-set observation
 is set difference; execution changes no store or cache.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2048
@@ -24,7 +29,7 @@ open ListAccess (listValue viewValue)
 open Support (indicesValue)
 open Presentation.ComputationalFreeVariables (subtract)
 
-private def equation : SpaceSemantics.Equation :=
+def equation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 159)[158]'(by decide)
 private def viewEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 160)[159]'(by decide)
@@ -37,7 +42,7 @@ private def casesOf (body : Atom) : SpaceSemantics.Cases :=
 private def cases := casesOf viewEquation.body
 private def keepCases := casesOf keepEquation.body
 private def consBody := (cases[1]'(by decide)).2
-private def environment (source removed : List Nat) : Subst :=
+def environment (source removed : List Nat) : Subst :=
   [("removed", indicesValue removed), ("source", indicesValue source)]
 private def viewEnvironment (source removed : List Nat) : Subst :=
   [("removed", indicesValue removed), ("valueInput", viewValue (source.map natural))]

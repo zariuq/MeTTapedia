@@ -1,14 +1,18 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Multiplicity
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Answers.Sets
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Multiplicity
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Answers.Sets
 
 /-!
-# One translation, two bags, one state counted twice
+# One set of rules, two bags of rules, two bags of answers, one state counted twice
 
 `P1` has the equation `(= (f) one)`; `P2` has it twice, at two sites. The query is `(f)`.
 
-* **One translation** (`same_translation`): an equation's schema does not mention its site
-  (`translate_duplicate`), so the rules of `P2` are the rules of `P1`. (The hosted states differ in
-  their rows: `P2`'s start has one more equation row.)
+* **One set of rules, two bags** (`same_support`, `counts_duplicate`): an equation's schema does not
+  mention its site, so the rules that occur in the translation of `P2` are those of `P1`
+  (`translate_duplicate_support`), and the translation of `P2` holds the schema once more
+  (`translate_duplicate_multiplicity`). (The hosted states differ in their rows too: `P2`'s start has
+  one more equation row.)
 * **Two bags** (`p1_answers`, `p2_answers`, `bags_differ`): the source answers `{one}` for `P1` and
   `{one, one}` for `P2`, as real MeTTa systems do.
 * **The larger bag is read off one reachable state counted twice** (`one_state_twice`): a frontier of
@@ -19,10 +23,14 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.A
   representation compares readings, so "the alternative of a state" is not a function; the answers
   of a frontier read states only.
 
-The two start states differ, so this exhibit shows that the bag is not a function of the rules. That it
-is not a function of the rules and the start state together is `Answers.SameStart.bags_differ`. What
-the step determines by itself is the set of answers (`Answers.answers_as_sets`).
+The two start states differ, so this exhibit shows that the bag of answers is not a function of the
+set of rules. That it is not a function of the set of rules and the start state together is
+`Answers.SameStart.bags_differ`; the bag of rules tells the two programs there apart
+(`Answers.SameStart.counts_differ`). What the set view determines by itself is the set of answers
+(`Answers.answers_as_sets`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -56,9 +64,14 @@ def P2 : SourceLanguage.Program mkeys [] () MTy := ⟨[eqF, ⟨[401], fT, .ret o
 /-- The query `(f)`. -/
 def q : Comp mkeys [] () MTy := .apply fT
 
-/-- **One translation.** -/
-theorem same_translation : translate N P2 = translate N P1 :=
-  translate_duplicate N P1 (List.mem_singleton_self _) [401]
+/-- **One set of rules.** -/
+theorem same_support : (translate N P2).support = (translate N P1).support :=
+  translate_duplicate_support N P1 (List.mem_singleton_self _) [401]
+
+/-- **Two bags of rules**: the translation of `P2` holds the schema of the equation once more. -/
+theorem counts_duplicate :
+    (translate N P2).multiplicity (schema N eqF) = (translate N P1).multiplicity (schema N eqF) + 1 :=
+  translate_duplicate_multiplicity N P1 eqF [401]
 
 abbrev X : Branch mkeys [] () MTy := ⟨[(fT, fT)], .eval (.ret oneT), [], []⟩
 abbrev Y : Branch mkeys [] () MTy := ⟨[(fT, fT)], .value oneT, [], []⟩
@@ -223,7 +236,8 @@ theorem two_alternatives :
   have := congrArg Branch.store same
   simp at this
 
-#print axioms same_translation
+#print axioms same_support
+#print axioms counts_duplicate
 #print axioms p1_runs
 #print axioms p2_runs
 #print axioms p1_answers

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Cost.RetainedBoundaryOriginTransport
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.RetainedBoundaryOriginTransport
 
 /-!
 # Current boundary values at their retained occurrence positions
@@ -8,6 +10,9 @@ Unlike name-based lookup, positional lookup and replacement retain two
 independent current values even when their immutable boundaries coincide.
 There is no additional inventory or boundary identity authority.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

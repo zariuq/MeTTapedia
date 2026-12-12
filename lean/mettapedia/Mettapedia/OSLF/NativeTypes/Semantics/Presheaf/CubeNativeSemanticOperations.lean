@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeSemanticTelescopes
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeSemanticTelescopes
 
 /-!
 # Actual operations on generated code and kinding fibres
@@ -8,6 +10,9 @@ certified input values and builds the independently defined output kinding
 witness at the selected slot. The operational carrier is never reinterpreted
 as a sort constant or predicate-power object.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

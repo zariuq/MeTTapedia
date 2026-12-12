@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableReduction
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableReduction
 
 /-!
 # Executable type-directed conversion
@@ -10,6 +12,8 @@ eta use their actual dependent codomains. Neutral application computes its
 argument type from declaration or variable lookup, never from the proposed
 answer. Failure is absence of a certificate, not a refutation theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

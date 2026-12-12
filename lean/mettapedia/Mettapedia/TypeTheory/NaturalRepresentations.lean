@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.NaturalAlgebra
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.NaturalOrdinalModel
-import Mettapedia.SetTheory.Surreal.IntegerArithmetic
+module
+
+public import Mettapedia.TypeTheory.NaturalAlgebra
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.NaturalOrdinalModel
+public import Mettapedia.SetTheory.Surreal.IntegerArithmetic
 
 /-!
 # Universal recursion for material and surreal natural numbers
@@ -16,6 +18,8 @@ The chosen inverses are noncomputable. Operational evaluation should run on an
 executable representation and use these isomorphisms for semantic transport;
 the results do not assert that arbitrary hypersets or surreals can be decoded.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

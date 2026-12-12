@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthBaseGap
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthBaseFamily
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthBaseGap
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthBaseFamily
 
 /-!
 # The base family on the stores at a base type that is an application
@@ -17,6 +19,9 @@ base type, and that store is the Σ family's.
 
 R119's classification keeps its outcomes under the base family (`base_of_final`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

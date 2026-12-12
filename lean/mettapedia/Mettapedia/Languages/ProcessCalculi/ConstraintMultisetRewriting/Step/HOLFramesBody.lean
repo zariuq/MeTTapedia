@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLStoreBody
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLStoreBody
 
 /-! # Independent typed body of the indexed frame laws
 
 The eleven clauses retain validity guards and action-level composition.
 No identity or associativity equation is imposed on raw morphism values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Control.Shapes
+module
+
+public import Mettapedia.GSLT.Control.Shapes
 
 /-! # Checking the returns generated for an explicit root attempt
 
@@ -6,6 +8,9 @@ Hit rows retain every source occurrence. Return rows describe the complement
 of their union in the selected constructor. The checks apply to emitted
 patterns independently of the algorithm that produced them.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.ValueRootPartition
 variable {V : TermView} [DecidableEq V.Con] (sig : SortedSignature V)
@@ -37,7 +42,7 @@ theorem sortedArgs_iff : ∀ ss : List sig.Sorts, ∀ ps : List (Shape V.Con),
     exact ⟨fun ⟨x,xs⟩ => .cons x xs,fun h => by cases h; exact ⟨by assumption,by assumption⟩⟩
 end
 
-private abbrev disjoint (p q : Shape V.Con) := (Shape.meet p q).isNone = true
+abbrev disjoint (p q : Shape V.Con) := (Shape.meet p q).isNone = true
 
 /-- An empty remainder checks coverage. The separate disjointness checks
 prevent a fall-through alongside a hit and two returns on the same miss. -/

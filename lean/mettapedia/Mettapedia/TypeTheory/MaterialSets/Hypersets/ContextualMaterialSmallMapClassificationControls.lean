@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSmallMapClassification
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSmallMapClassification
 
 /-!
 # Infinite material fibre and receipt controls
@@ -12,6 +14,9 @@ Every future fibre has authored enumeration data. New members appear at
 every successor stage, so transport of a current enumeration alone cannot
 provide the complete later fibre.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

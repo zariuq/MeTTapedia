@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.BindingSignatureEquationPresentation
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteReflection
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafProgramModel
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
+module
+
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureEquationPresentation
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteReflection
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafProgramModel
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
 
 /-!
 # Actual generated rho equation rows in the binding quotient
@@ -16,6 +18,9 @@ enter the schema's quotation constructor. Reflective receiver substitution
 instead acts on bound object variables and seals literal quotations; the two
 operations are checked separately below.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

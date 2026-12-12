@@ -1,4 +1,6 @@
-import Mettapedia.Machines.VersionedValidation.Versions
+module
+
+public import Mettapedia.Machines.VersionedValidation.Versions
 
 /-!
 # Stamps under concurrency
@@ -36,6 +38,8 @@ Both orderings are necessary uniformly. Stamp first is
 `uniform_soundness_iff_publish_first`: bumping before publishing accepts a stale
 value after the write completed (`Controls.bump_before_publish_is_stale`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

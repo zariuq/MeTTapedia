@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.FreeWhiskeredCellTransport
+module
+
+public import Mettapedia.TypeTheory.FreeWhiskeredCellTransport
 
 /-!
 # Identity and composition for strict free-cell transport
@@ -14,6 +16,8 @@ their sequential action.  Thus a native host may compose complete generated
 cells only after this law is supplied; base-map composition alone is not a
 license.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

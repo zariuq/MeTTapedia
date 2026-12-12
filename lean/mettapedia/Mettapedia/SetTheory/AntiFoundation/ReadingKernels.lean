@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.AntiFoundation.Graphs
-import Mettapedia.SetTheory.AntiFoundation.ReadingFinite
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.UnfoldingIdentityComparison
+module
+
+public import Mettapedia.SetTheory.AntiFoundation.Graphs
+public import Mettapedia.SetTheory.AntiFoundation.ReadingFinite
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.UnfoldingIdentityComparison
 
 /-!
 # The unfolding kernel and the automorphism kernel on finite graphs
@@ -20,6 +22,8 @@ lies below the two nodes. It is not defined here.
 (`Profiles.ProfileFiniteReadings.scottKernel_le_step`). `stepClosure` in `ReadingFinite`
 is the least reading above a bisimulation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsReadLoweringFacts
-import Mettapedia.GSLT.LanguageDef.NativeOpsShortCircuitCorrespondence
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsReadLoweringFacts
+public import Mettapedia.GSLT.LanguageDef.NativeOpsShortCircuitCorrespondence
 
 /-!
 # Composition of actual read expressions
@@ -14,6 +16,8 @@ post-state before checks, reads and length writes. Loaded contents are reflected
 through the memory relation before any scalar typing claim is made. Undefined
 storage is not promoted to a default result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

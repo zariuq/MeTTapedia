@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentContextReadout
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentContextReadout
 
 /-!+# The conservative many-sorted source category inclusion
 
@@ -9,6 +11,8 @@ faithfulness. RPO existence and all-source-context congruence hold in the
 independently formed source category. Arbitrary extended competitors are not
 assumed to have source preimages.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

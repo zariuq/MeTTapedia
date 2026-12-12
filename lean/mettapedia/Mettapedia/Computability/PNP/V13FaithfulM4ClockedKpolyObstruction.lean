@@ -1,5 +1,9 @@
-import Mettapedia.Computability.PNP.V13ClockedKpolySemantics
-import Mettapedia.Computability.PNP.V13FaithfulM4Mechanical
+module
+
+public import Mettapedia.Computability.PNP.V13ClockedKpolySemantics
+public import Mettapedia.Computability.PNP.V13FaithfulM4Mechanical
+
+@[expose] public section
 
 /-!
 # PNP v13: the scaffold's clocked-Kpoly obstruction
@@ -98,3 +102,5 @@ theorem v13M4Concrete_not_globalMessageIncompressibility :
   linarith
 
 end Mettapedia.Computability.PNP
+
+end

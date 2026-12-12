@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.CartesianMonoidActionFunctor
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationInterpretation
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationLimits
+module
+
+public import Mettapedia.CategoryTheory.CartesianMonoidActionFunctor
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationInterpretation
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationLimits
 
 /-!
 # A generated presentation of the two complete action diagrams
@@ -14,6 +16,8 @@ A locally realized original model extends exactly when the transported
 complete edge operations satisfy the two action diagrams. Its restriction
 recovers the whole original interpretation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

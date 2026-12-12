@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoSeededScopeAdmission
-import Mettapedia.OSLF.Framework.RhoCanonicalPairSubstitution
+module
+
+public import Mettapedia.OSLF.Framework.RhoSeededScopeAdmission
+public import Mettapedia.OSLF.Framework.RhoCanonicalPairSubstitution
 
 /-!
 # Positive and separating controls for actual seeded rho scopes
@@ -10,6 +12,9 @@ though they are legitimate rho names. Ordered derivation receipts remain
 distinct when commutativity identifies their name readouts. The displayed
 atomic-part generator retains its previously proved different base stage.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

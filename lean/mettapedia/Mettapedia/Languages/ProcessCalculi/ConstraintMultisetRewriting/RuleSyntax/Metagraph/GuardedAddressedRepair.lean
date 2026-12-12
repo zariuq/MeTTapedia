@@ -1,5 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedAddressedControls
-import Mathlib.Algebra.Ring.Hom.Defs
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedAddressedControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedAddressedControls
+public import Mathlib.Algebra.Ring.Hom.Defs
+import all Init.Data.List.Sort.Basic
+import all Init.Data.List.Sort.Impl
+import all Mathlib.Data.Multiset.Defs
 
 /-! # Incremental guard repair, monotone tell pruning, and semiring-weighted addressed choices
 Extends `GuardedAddressedEdits` with incremental and weighted clients:
@@ -11,6 +17,9 @@ Extends `GuardedAddressedEdits` with incremental and weighted clients:
    no subsequent tell extension can re-enable `r`;
 4. Semiring-weighted addressed choice totals over any `[CommSemiring K]` (`totalWeight`,
    `map_totalWeight`, `totalWeight_one`, `totalWeight_root_delta`). -/
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedAddressedRepair

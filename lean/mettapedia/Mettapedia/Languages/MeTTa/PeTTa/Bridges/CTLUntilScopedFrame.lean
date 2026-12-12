@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilScopedCapture
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilScopedCapture
 
 /-!
 # Transport through prepared and captured query frames
@@ -8,6 +10,9 @@ its row equations. Closed inherited readings survive the resulting principal
 solution; fresh retained names survive only when they avoid the captured slot.
 The literal satisfaction capture adds no row equation, but keeps preparation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

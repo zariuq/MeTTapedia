@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
+module
+
+public import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
 
 /-!
 # Trie Anamorphism — Top-Down Unfold
@@ -12,6 +14,8 @@ recursive lambdas.
 - Meijer, Fokkinga, Paterson (1991): "Bananas, Lenses, Envelopes and Barbed Wire"
 - PathMap crate: `morphisms.rs` (anamorphism section)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.Trie
 

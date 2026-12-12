@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.FastWeightMemory
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.FastWeightMemory
 
 /-!
 # Routed rank-one associative experts
@@ -24,6 +26,9 @@ The zero-activation fixture records the denominator boundary explicitly.
 No empirical specialization, forgetting, or scaling claim follows from these
 finite identities.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

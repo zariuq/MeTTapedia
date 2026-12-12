@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeBoundRelationClaim
-import Mettapedia.OSLF.Framework.SelectedNativeTypeAuthoredVariableClaim
-import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceIndexedIntroduction
-import Mettapedia.GSLT.LanguageDef.ContextualInferenceCanonicalContext
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeBoundRelationClaim
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeAuthoredVariableClaim
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceIndexedIntroduction
+public import Mettapedia.GSLT.LanguageDef.ContextualInferenceCanonicalContext
 
 /-!
 # Guard-retaining source-indexed modal introduction
@@ -17,6 +19,9 @@ relation answer.  This module generates syntax only; its semantic soundness is
 proved from independent context satisfaction and one coherent activation
 certificate in downstream modules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

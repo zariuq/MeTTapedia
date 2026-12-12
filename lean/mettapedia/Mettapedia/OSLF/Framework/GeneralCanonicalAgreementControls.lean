@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.GeneralCanonicalNativeTransport
-import Mettapedia.OSLF.Framework.GeneralCanonicalQueryOccurrences
-import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Backend
+module
+
+public import Mettapedia.OSLF.Framework.GeneralCanonicalNativeTransport
+public import Mettapedia.OSLF.Framework.GeneralCanonicalQueryOccurrences
+public import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Backend
 
 /-!
 # Controls for the root agreement
@@ -23,6 +25,9 @@ step it takes in the canonical engine over the provider's rows is a step of the
 general semantics. A query of `eq` is refused, because the canonical engine
 answers `eq` itself, and so is a provider with a row its signature does not type.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

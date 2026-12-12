@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
 
 /-!
 # Type and success observations of the existing elaboration producer
@@ -9,6 +11,9 @@ The internal unit value records presence only; it supplies no certificate.
 Publication still requires the original independent replay of the original
 produced code. Neither producer success nor its projection establishes typing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3000000

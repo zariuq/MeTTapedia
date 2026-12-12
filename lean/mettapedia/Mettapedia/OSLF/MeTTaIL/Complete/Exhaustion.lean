@@ -1,4 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledCoverage
+module
+
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledCoverage
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledEvaluateEquations
 
 /-!
 # Depth exhaustion is the only way a scheduled search misses a derivation
@@ -13,6 +16,9 @@ step that discards a branch is a root evaluated at depth zero.
 - `finish_contains_of_unexhausted`: a drained search with no `depthExhausted` obligation holds
   every derivation of its goal, at every nesting.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -277,42 +283,20 @@ theorem evaluate_covers {environment : Environment} {goal outer : Goal}
                 cases child with
                 | fire declared _ _ _ _ _ _ _ _ =>
                     exact (List.getElem?_eq_some_iff.mp declared).1
-              rw [evaluate.eq_1]
-              rw [evaluatePremise.eq_4]
-              split
-              · rename_i unavailable
-                simp [typed] at unavailable
-              · rename_i actualType actualTyped
-                have same : actualType = type := Option.some.inj (actualTyped.symm.trans typed)
-                subst actualType
-                split
-                · rename_i unavailable
-                  simp [interpreted] at unavailable
-                · rename_i actual actualRead
-                  have same : actual = actualSource := Option.some.inj (actualRead.symm.trans interpreted)
-                  subst actual
-                  simp only [Core, List.not_mem_nil, false_or,
-                    List.mem_singleton, exists_eq_left, Accepts]
-                  exact ⟨.steps childIndex trace captured completed history actualTarget earlier child,
-                    final, targetTrace, matched, finalTyped, concludes⟩
+              rw [evaluate_congruence_some source target actualSource type tail typed interpreted]
+              simp only [Core, List.not_mem_nil, false_or, List.mem_singleton, exists_eq_left, Accepts]
+              exact ⟨.steps childIndex trace captured completed history actualTarget earlier child,
+                final, targetTrace, matched, finalTyped, concludes⟩
           | @scopedStep context step actualSource actualTarget initial final captured completed childIndex
               trace targetTrace history interpreted child matched finalTyped =>
               have earlier : childIndex < environment.language.rewrites.length := by
                 cases child with
                 | fire declared _ _ _ _ _ _ _ _ =>
                     exact (List.getElem?_eq_some_iff.mp declared).1
-              rw [evaluate.eq_1]
-              rw [evaluatePremise.eq_5]
-              split
-              · rename_i unavailable
-                simp [interpreted] at unavailable
-              · rename_i actual actualRead
-                have same : actual = actualSource := Option.some.inj (actualRead.symm.trans interpreted)
-                subst actual
-                simp only [Core, List.not_mem_nil, false_or,
-                  List.mem_singleton, exists_eq_left, Accepts]
-                exact ⟨.steps childIndex trace captured completed history actualTarget earlier child,
-                  final, targetTrace, matched, finalTyped, concludes⟩
+              rw [evaluate_scopedStep_some step actualSource tail interpreted]
+              simp only [Core, List.not_mem_nil, false_or, List.mem_singleton, exists_eq_left, Accepts]
+              exact ⟨.steps childIndex trace captured completed history actualTarget earlier child,
+                final, targetTrace, matched, finalTyped, concludes⟩
           | @quantified context collection parameter body initial final kind elements history read quantified =>
               rw [evaluate.eq_1]
               rw [evaluatePremise.eq_3]

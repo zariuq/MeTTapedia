@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTDerivabilityQualification
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTStoneUltraBasisBridge
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTDerivabilityQualification
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTStoneUltraBasisBridge
 
 /-!
 # Semantic qualification at ordinary and free Stone bases
@@ -17,6 +19,9 @@ This is a concrete boundary between semantic extension and proof-system
 extension.  Changing semantic perspective does not invent certificates, and
 sharing an operational checker does not force selected meanings to coincide.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

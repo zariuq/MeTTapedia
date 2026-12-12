@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Possibility
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Possibility
 
 /-!
 # Controls: where each hypothesis of the presentation with unknowns is needed
@@ -20,6 +22,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSynta
   does not match the metavariable code of `x`, and the presented language has no step there. So the
   presentation is exact on ground rows only (`Possibility.generated_possibility` asks `GroundLabels`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -84,7 +89,7 @@ def fiveOne : Expr := .app (.sym 5) (.sym 1)
 admits a firing there. -/
 theorem reads_share {relEnv : RelationEnv} (noEq : ∀ args, relEnv.tuples "eq" args = []) :
     (langDiamondUsing relEnv (presentSchematic readsProgram) (everything relEnv _)).1 (storeCode [fiveOne]) ∧
-      ∃ g : Firing ℕ E {r | r ∈ readsProgram} (single fiveOne).frame,
+      ∃ g : Firing ℕ E (Program.ofList readsProgram) (single fiveOne).frame,
         (schematicStep ℕ readsProgram).Admits (s := single fiveOne) g := by
   have holds : (langDiamondUsing relEnv (presentSchematic readsProgram) (everything relEnv _)).1
       (storeCode [fiveOne]) :=
@@ -199,10 +204,10 @@ theorem freeGuard_steps {relEnv : RelationEnv} (noEq : ∀ args, relEnv.tuples "
 /-- **The step refuses the guard over an unbound unknown**: at the empty store no firing of `freeGuard` is
 admitted, since a solution of the (empty) information may send the opened `x` to `6`. -/
 theorem freeGuard_refused :
-    ¬ ∃ g : Firing ℕ E {r | r ∈ guardProgram} emptyState.frame,
+    ¬ ∃ g : Firing ℕ E (Program.ofList guardProgram) emptyState.frame,
       (schematicStep ℕ guardProgram).Admits (s := emptyState) g := by
   rintro ⟨⟨rule, member, ext, opening, selection, seen⟩, admitted⟩
-  obtain rfl : rule = freeGuard := List.mem_singleton.mp member
+  obtain rfl : rule = freeGuard := List.mem_singleton.mp (Program.mem_ofList.mp ⟨member.1, member.2⟩)
   obtain ⟨fresh, -, -, -, checks, -⟩ := (admits_iff _).mp admitted
   obtain ⟨u, -, ruleTerms⟩ := fresh PUnit.unit (Subst.id rowSig) (fun _ => sym 6)
   have six : u.applyTerm (opening.applyTerm x) = sym 6 :=
@@ -230,8 +235,8 @@ def fiveProgram : List SRule := [takeFive]
 def unknownRow : SState ℕ := ⟨PUnit.unit, [], {0}, fun _ => x⟩
 
 /-- Take the row `0`, make identity `1`. -/
-def fiveFiring : Firing ℕ E {r | r ∈ fiveProgram} unknownRow.frame :=
-  ⟨takeFive, List.mem_singleton_self _, PUnit.unit, Subst.id rowSig, ⟨[0], [], [1]⟩, []⟩
+def fiveFiring : Firing ℕ E (Program.ofList fiveProgram) unknownRow.frame :=
+  ⟨takeFive, ⟨none, rfl⟩, PUnit.unit, Subst.id rowSig, ⟨[0], [], [1]⟩, []⟩
 
 theorem fiveFiring_information : fiveFiring.information X unknownRow = [(sym 5, x)] := rfl
 

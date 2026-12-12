@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramEffects
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramEffects
 
 /-!
 # `defer` as a source construct, compiled per block
@@ -22,6 +24,9 @@ rules cannot commit unboundedly many rows in one firing, so the construct is com
   no reference step, no executable block for any selection, and its compiled result leaves the
   configuration exactly as it was: the addition of `b` does not happen.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

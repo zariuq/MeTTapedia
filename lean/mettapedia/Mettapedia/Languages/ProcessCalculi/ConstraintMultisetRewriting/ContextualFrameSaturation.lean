@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverChoiceProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidNormalForm
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverChoiceProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidNormalForm
 
 /-!
 # Finite saturation of the executable contextual frame worklist
@@ -11,6 +13,8 @@ The resulting residual has no further implemented choice. General
 applications may remain there, so this is not a completeness theorem for
 arbitrary equations or a termination theorem on unsatisfiable inputs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

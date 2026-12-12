@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticTelescopes
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualProducts
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualSumElimination
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalHeaderFormation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModel
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticTelescopes
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualProducts
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualSumElimination
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalHeaderFormation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModel
 
 /-!
 # Primitive meanings in the generated contextual model
@@ -13,6 +15,9 @@ corresponding primitive family or section, transported to the chosen
 comprehension presentation of that header. No interpretation of whole
 derivations is assumed by these primitive data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

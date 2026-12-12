@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExampleHeld
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExampleHeld
 
 /-!
 # A held argument used twice, with a choice inside, when held text runs: four answers
@@ -8,6 +10,8 @@ wanted. Each of the two uses of `$x` runs `(two)` on its own, with its own choic
 answers is `{(pair 1 1), (pair 1 2), (pair 2 1), (pair 2 2)}` (`runs_example`), against the single
 `(pair (two) (two))` of the other reading.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

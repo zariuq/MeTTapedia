@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingSchemaSource
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingFrameChecking
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingSchemaSource
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingFrameChecking
 
 /-!
 # Every ordinary authored root firing has a native semantic frame
@@ -9,6 +11,9 @@ evidence construct the frame for every ambient context and every firing.
 No individual ground execution or assumed coverage field is used. Authored
 binder labels remain in the declaration while source reading is alpha-aware.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

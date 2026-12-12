@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.Framework.WMCalculusCombinedFirstOrderSemantics
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.OSLF.Framework.PredFiniteSufficient
-import Mettapedia.OSLF.Framework.WMCalculusCombinedSortedBoundary
-import Mettapedia.GSLT.LanguageDef.BindingSignatureReification
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusCombinedFirstOrderSemantics
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.OSLF.Framework.PredFiniteSufficient
+public import Mettapedia.OSLF.Framework.WMCalculusCombinedSortedBoundary
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureReification
 
 /-!
 # Named raw patterns for certified combined WM terms
@@ -14,6 +16,9 @@ Names are an explicit parameter, so no ambiguous global name allocation is
 silently chosen. Generic binding/collection representation forms are outside
 this fragment.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.WMCalculusCombinedNamedFirstOrder
 
@@ -60,7 +65,7 @@ def namedErase {Γ : Ctx CombinedSignature}
   | _, _, .forget scope world =>
       pForget (namedErase names scope) (namedErase names world)
 
-private abbrev CombinedLang : LanguageDef :=
+abbrev CombinedLang : LanguageDef :=
   wmExtVertexLanguageDef combinedVertex
 
 /-- The current authored eight-constructor language has no closed first-order
@@ -769,15 +774,15 @@ theorem checkedClosedMatch_target_typed
   rw [equal]
   exact erase_typed (bind sigma term)
 
-private def oneEvidenceName :
+def oneEvidenceName :
     (sort : TypeExpr) → Var [(.base "BinaryEvidence")] sort → String :=
   fun _ _ => "e"
 
-private def repeatedEvidenceTerm :
+def repeatedEvidenceTerm :
     Term CombinedSignature [(.base "BinaryEvidence")] (.base "BinaryEvidence") :=
   combine (.var .zero) (.var .zero)
 
-private def repeatedEvidenceFragment : FirstOrder repeatedEvidenceTerm :=
+def repeatedEvidenceFragment : FirstOrder repeatedEvidenceTerm :=
   .combine (.variable .zero) (.variable .zero)
 
 /-- An actual repeated-name match with a closed typed capture passes both
@@ -799,7 +804,7 @@ theorem checkedClosed_repeatedEvidence_reifies :
     | zero => decide +kernel
     | succ earlier => cases earlier
 
-private def repeatedZeroSub :
+def repeatedZeroSub :
     Sub CombinedSignature [(.base "BinaryEvidence")] [] :=
   fun _ position => match position with
     | .zero => zero
@@ -813,7 +818,7 @@ private def repeatedZeroSub_supported :
   | zero => exact .zero
   | succ earlier => cases earlier
 
-private def emptyCountEnvironment :
+def emptyCountEnvironment :
     Environment (State := CountState) (Query := String)
       (Ev := Nat) (Ov := Nat) (Scope := CountScope) [] :=
   fun _ position => nomatch position
@@ -855,40 +860,40 @@ theorem counting_compiled_repeatedEvidence_denotes :
   refine ⟨plan, compiled, planMatched, certificate, erases, ?_⟩
   exact value.trans (by rfl)
 
-private abbrev HandleContext : Ctx CombinedSignature :=
+abbrev HandleContext : Ctx CombinedSignature :=
   [(.base "State"), (.base "Query")]
 
-private def handleSourceNames :
+def handleSourceNames :
     (sort : TypeExpr) → Var HandleContext sort → String :=
   fun _ position => match position with
     | .zero => "w"
     | .succ .zero => "q"
     | .succ (.succ earlier) => nomatch earlier
 
-private def handleTargetNames :
+def handleTargetNames :
     (sort : TypeExpr) → Var HandleContext sort → String :=
   fun _ position => match position with
     | .zero => "w2"
     | .succ .zero => "q2"
     | .succ (.succ earlier) => nomatch earlier
 
-private def handleExtractTerm :
+def handleExtractTerm :
     Term CombinedSignature HandleContext (.base "BinaryEvidence") :=
   extract (.var .zero) (.var (.succ .zero))
 
-private def handleExtractFragment : FirstOrder handleExtractTerm :=
+def handleExtractFragment : FirstOrder handleExtractTerm :=
   .extract (.variable .zero) (.variable (.succ .zero))
 
-private def handleIdentitySub : Sub CombinedSignature HandleContext HandleContext :=
+def handleIdentitySub : Sub CombinedSignature HandleContext HandleContext :=
   fun _ position => .var position
 
-private def handleIdentitySupported :
+def handleIdentitySupported :
     ∀ sort (position : Var HandleContext sort),
       FirstOrder (handleIdentitySub sort position) := by
   intro sort position
   exact .variable position
 
-private def handleBindings : Bindings :=
+def handleBindings : Bindings :=
   [("q", .fvar "q2"), ("w", .fvar "w2")]
 
 private theorem handleVariableReceipt :
@@ -980,14 +985,14 @@ theorem repeatedEvidenceName_rejects_conflict :
       (pCombine pEvidenceZero (pCombine pEvidenceZero pEvidenceZero)) = [] := by
   decide +kernel
 
-private def wrongSortFree : FreeTypeContext :=
+def wrongSortFree : FreeTypeContext :=
   FreeTypeContext.ofList
     [("w1", .base "State"), ("w2", .base "State")]
 
-private def wrongSortMatcherPattern : Pattern :=
+def wrongSortMatcherPattern : Pattern :=
   pCombine (.fvar "e") pEvidenceZero
 
-private def wrongSortMatcherTarget : Pattern :=
+def wrongSortMatcherTarget : Pattern :=
   pCombine (pRevise (.fvar "w1") (.fvar "w2")) pEvidenceZero
 
 /-- Structural matching does not type-check captured values. Here the matcher

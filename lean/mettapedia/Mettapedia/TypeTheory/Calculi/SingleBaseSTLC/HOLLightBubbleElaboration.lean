@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.HOLConversionBubble
-import Mettapedia.TypeTheory.BubbleElaboration
-import Mettapedia.Languages.HOLLight.RetainedMM0Compilation
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.HOLConversionBubble
+public import Mettapedia.TypeTheory.BubbleElaboration
+public import Mettapedia.Languages.HOLLight.RetainedMM0Compilation
 
 /-!
 # Beta and beta-eta bubbles of simple types, elaborated to HOL Light and MM0
@@ -35,6 +37,9 @@ The eta axiom is admitted in the HOL Light policy for every tree, as in the
 compiler; beta trees do not need it. The compilation is the existing one and
 is not a decision procedure for either bubble.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

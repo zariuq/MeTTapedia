@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
 
 /-!
 # Systems, contexts and barbs on the step of a program
@@ -6,7 +8,10 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSynta
 ## Systems
 
 A **system** (`System`) is a program with a state. It **reduces** (`Reduces`) by a step of its
-program, `RuleSyntax.step`; the program does not change.
+program, `RuleSyntax.step`; the program does not change. Two systems have **the same rules**
+(`SameRules`) when their programs have one support and their states are equal: the programs may hold
+the rules at other sites and other numbers of times. Contexts keep the same rules (`SameRules.apply`),
+and the congruence does not tell such systems apart (`SameRules.congruent`, in `Congruence`).
 
 ## Contexts
 
@@ -28,7 +33,8 @@ then inert, which the barbs see.
 **Composite contexts** are words of basic contexts (`applyAll`, `AppliesAll`), applied from left to
 right; they compose by concatenation (`applyAll_append`, `appliesAll_append`). **Running beside
 another system** (`beside`) is the composite that tells its knowledge, adds its rows and adds its
-rules (`applyAll_beside`): the union of programs and of states, with disjoint identities.
+rules (`applyAll_beside`): the sum of the programs and the union of the states, with disjoint
+identities.
 
 A context's added identities can be **renamed** (`Basic.rename`): the same labels at other identities.
 Renamings compose (`rename_rename`) and the identity renaming changes nothing (`rename_one`).
@@ -49,6 +55,8 @@ A **pattern** (`Pattern`) is a term with its own unknowns.
   every must-barb holds and no may-barb does (`mustBarb_of_unsolvable`, `not_mayBarb_of_unsolvable`).
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence
@@ -63,10 +71,32 @@ variable {Obj : Type uO} {Tm : Obj → Type uT} {Hom : Obj → Obj → Type uH}
 
 /-! ## Systems and reductions -/
 
-/-- **A system**: a program with a state. -/
+/-- **A system**: a program with a state. Its program's sites live in the universe of its rules, as
+those of written-out programs do. -/
 structure System (Tm : Obj → Type uT) (O : Type uOcc) where
-  program : Program Tm
+  program : Program.{uO, uT, max uO uT} Tm
   state : State Tm O
+
+/-- **Same rules, same state**: the programs of two systems have the same rules, however often and at
+whichever sites they occur, and the states are equal. -/
+structure SameRules {O : Type uOcc} (S T : System Tm O) : Prop where
+  support : S.program.support = T.program.support
+  state : S.state = T.state
+
+namespace SameRules
+
+variable {O : Type uOcc}
+
+theorem refl (S : System Tm O) : SameRules S S :=
+  ⟨rfl, rfl⟩
+
+theorem symm {S T : System Tm O} (same : SameRules S T) : SameRules T S :=
+  ⟨same.support.symm, same.state.symm⟩
+
+theorem trans {S T U : System Tm O} (one : SameRules S T) (two : SameRules T U) : SameRules S U :=
+  ⟨one.support.trans two.support, one.state.trans two.state⟩
+
+end SameRules
 
 section Reductions
 
@@ -124,9 +154,9 @@ end Operations
 /-- **A basic context**: add rows, add rules, tell equations, or extend the frame. Labels,
 equations and extensions are given at every frame. -/
 inductive Basic (Tm : Obj → Type uT) (O : Type uOcc) (E : Extensions.{uO, uH, uE} Hom) :
-    Type (max uO uT uOcc uE) where
+    Type (max (uO + 1) (uT + 1) uOcc uE) where
   | rows (ids : Finset O) (label : (a : Obj) → O → Tm a)
-  | rules (added : Program Tm)
+  | rules (added : Program.{uO, uT, max uO uT} Tm)
   | tell (equations : (a : Obj) → EquationStore (Tm a))
   | extend (extension : (a : Obj) → E.Ext a)
 
@@ -196,11 +226,41 @@ variable (X : Frames Tm Hom) [DecidableEq O]
 /-- **Applying a basic context.** -/
 def apply : Basic Tm O E → System Tm O → System Tm O
   | .rows ids label, S => ⟨S.program, addRows S.state ids (label S.state.frame)⟩
-  | .rules added, S => ⟨S.program ∪ added, S.state⟩
+  | .rules added, S => ⟨S.program + added, S.state⟩
   | .tell equations, S => ⟨S.program, tellState S.state (equations S.state.frame)⟩
   | .extend extension, S => ⟨S.program, extendState X E S.state (extension S.state.frame)⟩
 
 end Basic
+
+namespace SameRules
+
+variable {O : Type uOcc} {E : Extensions.{uO, uH, uE} Hom}
+
+/-- A context applies to systems with one state alike. -/
+theorem applies {S T : System Tm O} (same : SameRules S T) {c : Basic Tm O E} (applies : c.Applies S) :
+    c.Applies T := by
+  unfold Basic.Applies at applies ⊢
+  rw [← same.state]
+  exact applies
+
+variable (X : Frames Tm Hom) [DecidableEq O]
+
+/-- **A context keeps the same rules**: applied to two systems with the same rules and state, it gives
+two such systems. -/
+theorem apply {S T : System Tm O} (same : SameRules S T) (c : Basic Tm O E) :
+    SameRules (c.apply X S) (c.apply X T) := by
+  obtain ⟨P, s⟩ := S
+  obtain ⟨Q, t⟩ := T
+  obtain ⟨supports, states⟩ := same
+  simp only at supports states
+  subst states
+  cases c with
+  | rows ids label => exact ⟨supports, rfl⟩
+  | rules added => exact ⟨by simp only [Basic.apply, Program.support_add, supports], rfl⟩
+  | tell equations => exact ⟨supports, rfl⟩
+  | extend extension => exact ⟨supports, rfl⟩
+
+end SameRules
 
 section Composite
 
@@ -259,11 +319,11 @@ def beside (added : Program Tm) (ids : Finset O) (label : (a : Obj) → O → Tm
     (knowledge : (a : Obj) → EquationStore (Tm a)) : List (Basic Tm O E) :=
   [.tell knowledge, .rows ids label, .rules added]
 
-/-- **Beside another system**: the union of the programs, of the knowledges, and of the stores. -/
+/-- **Beside another system**: the sum of the programs, the union of the knowledges and of the stores. -/
 theorem applyAll_beside (added : Program Tm) (ids : Finset O) (label : (a : Obj) → O → Tm a)
     (knowledge : (a : Obj) → EquationStore (Tm a)) (S : System Tm O) :
     applyAll X (beside (E := E) added ids label knowledge) S =
-      ⟨S.program ∪ added, ⟨S.state.frame, S.state.knowledge ++ knowledge S.state.frame,
+      ⟨S.program + added, ⟨S.state.frame, S.state.knowledge ++ knowledge S.state.frame,
         S.state.present ∪ ids, fun o => if o ∈ ids then label S.state.frame o else S.state.label o⟩⟩ :=
   rfl
 
@@ -342,7 +402,7 @@ abbrev observer (p : Pattern Tm) : Rule Tm := ⟨p.locals, ⟨[], [p.term], [], 
 /-- The observer opened along an extension, reading the row `o`. -/
 def observerFiring {a : Obj} (p : Pattern Tm) (x : E.Ext a) (ι : Hom p.locals (E.target x)) (o : O) :
     Firing O E ({observer p} : Program Tm) a :=
-  ⟨observer p, Set.mem_singleton _, x, ι, ⟨[], [o], []⟩, []⟩
+  ⟨observer p, Program.singletonOccurrence _, x, ι, ⟨[], [o], []⟩, []⟩
 
 variable (X : Frames Tm Hom) [DecidableEq O]
 
@@ -351,8 +411,8 @@ the row with the opened pattern. -/
 theorem mayBarb_of_observed {s : State Tm O} {p : Pattern Tm}
     {f : Firing O E ({observer p} : Program Tm) s.frame}
     (admitted : (step X O E ({observer p} : Program Tm)).Admits (s := s) f) : MayBarb X p s := by
-  obtain ⟨r, member, x, ι, ⟨taken, read, made⟩, seen⟩ := f
-  have same : r = observer p := member
+  obtain ⟨r, ⟨_, member⟩, x, ι, ⟨taken, read, made⟩, seen⟩ := f
+  have same : r = observer p := member.symm
   subst same
   obtain ⟨-, ⟨-, -, -, readLength, -, -⟩, enabled, ⟨b, u, solved⟩, -, -⟩ := (admits_iff _).mp admitted
   obtain ⟨o, rfl⟩ := List.length_eq_one_iff.mp readLength.symm

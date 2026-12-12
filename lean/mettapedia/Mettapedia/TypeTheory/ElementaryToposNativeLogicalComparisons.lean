@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.ElementaryToposNativeLanguageAction
-import Mettapedia.TypeTheory.SliceDependentProductComparisonContract
-import Mettapedia.CategoryTheory.SliceFunctorSumComparison
-import Mettapedia.CategoryTheory.LogicalClassifierComparison
+module
+
+public import Mettapedia.TypeTheory.ElementaryToposNativeLanguageAction
+public import Mettapedia.TypeTheory.SliceDependentProductComparisonContract
+public import Mettapedia.CategoryTheory.SliceFunctorSumComparison
+public import Mettapedia.CategoryTheory.LogicalClassifierComparison
 
 /-!
 # Logical comparisons on the actual global native action
@@ -12,6 +14,8 @@ comparisons are isomorphisms. The product and classifier comparisons have
 their earned evaluation and classification laws; their invertibility is
 not part of the geometric-map contract.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

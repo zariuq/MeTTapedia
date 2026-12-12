@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.AnnotatedRawMatching
-import Mettapedia.Languages.MeTTa.HE.AnnotatedRawFrameReadout
+module
+
+public import Mettapedia.Languages.MeTTa.HE.AnnotatedRawMatching
+public import Mettapedia.Languages.MeTTa.HE.AnnotatedRawFrameReadout
 
 /-!
 # Preparing the record word of raw snapshot restoration
@@ -9,6 +11,9 @@ caller. It rejects loops after the merge and leaves the returned atom
 unread. Annotated record replay projects to exactly that word and
 preserves its complete read certificate. Live dispatch uses classes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -95,7 +100,7 @@ def prepareAnnotated (caller : Record) (loaded : List AnnotatedRow) :
     AnnotatedRawMatching.Query (List AnnotatedOccurrence) :=
   flatTraverse loaded (prepareAnnotatedOne caller)
 
-private abbrev Projection (bounds : Nat) :=
+abbrev Projection (bounds : Nat) :=
   Projects (evaluate bounds) (evalMatch bounds) Request.erase (List.map Record.erase)
     (List.map eraseOccurrence)
 
@@ -195,9 +200,9 @@ theorem covered_annotated_restore_stable {caller : Record} {bounds : Nat}
 
 namespace Controls
 
-private def saved := Bindings.empty.assign "x" (.expression [.symbol "F",.var "y"])
-private def caller := Bindings.empty.assign "y" (.expression [.symbol "G",.var "x"])
-private def held : Value := .expression .held [.symbol "kept",.var "x"]
+def saved := Bindings.empty.assign "x" (.expression [.symbol "F",.var "y"])
+def caller := Bindings.empty.assign "y" (.expression [.symbol "G",.var "x"])
+def held : Value := .expression .held [.symbol "kept",.var "x"]
 
 theorem a_loop_can_arise_only_after_conjoining_the_frames :
     saved.hasLoop = false ∧ caller.hasLoop = false ∧
@@ -211,10 +216,10 @@ theorem budget_cutoff_is_not_an_empty_restore :
 theorem duplicates_keep_the_unread_marked_atom :
     restoreRecords Bindings.empty 0 [(held,saved),(held,saved)] = some [(held,saved),(held,saved)] := by cbv
 
-private def storedLeaf : Value := .expression .held [.symbol "leaf"]
-private def activeLeaf : Value := .expression .active [.symbol "leaf"]
-private def storedPair : Value := .expression .held [.symbol "Pair",.var "child",activeLeaf]
-private def suppliedPair : Value := .expression .active [.symbol "Pair",storedLeaf,activeLeaf]
+def storedLeaf : Value := .expression .held [.symbol "leaf"]
+def activeLeaf : Value := .expression .active [.symbol "leaf"]
+def storedPair : Value := .expression .held [.symbol "Pair",.var "child",activeLeaf]
+def suppliedPair : Value := .expression .active [.symbol "Pair",storedLeaf,activeLeaf]
 
 /-- Equal erasures of sibling values do not license choosing a mark from
 the wrong sibling. The new assignment comes from the actual match site. -/
@@ -230,8 +235,8 @@ theorem equal_merge_keeps_the_saved_mark :
       [(held,Record.empty.assign "key" storedLeaf)] =
       some [(held,Record.empty.assign "key" storedLeaf)] := by cbv
 
-private def priorMark := Record.empty.assign "key" storedLeaf
-private def patchMark := Record.empty.assign "key" activeLeaf
+def priorMark := Record.empty.assign "key" storedLeaf
+def patchMark := Record.empty.assign "key" activeLeaf
 
 /-- Equality of erased binding records does not license swapping the
 operands of a merge when the selected marks are observable. -/
@@ -245,11 +250,11 @@ theorem reversing_an_equal_merge_changes_the_mark :
   intro same
   cases same
 
-private def withAlias : Record :=
+def withAlias : Record :=
   (Record.empty.assign "unrelated" storedLeaf).addEquality "child" "alias"
 
-private def annotatedResult := withAlias.assign "child" storedLeaf
-private def restoredFrame := AnnotatedRawFrameReadout.frame annotatedResult
+def annotatedResult := withAlias.assign "child" storedLeaf
+def restoredFrame := AnnotatedRawFrameReadout.frame annotatedResult
 
 /-- The annotated frame of a reached record fills the existing alias
 class. An independent class with the same value does not join it. -/

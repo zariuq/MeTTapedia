@@ -1,9 +1,11 @@
-import Mathlib.CategoryTheory.Category.Preorder
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorControls
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorTraces
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorFrames
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorFragments
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorSequent
+module
+
+public import Mathlib.CategoryTheory.Category.Preorder
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorControls
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorTraces
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorFrames
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorFragments
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorSequent
 
 /-!
 # Controls for the lent zone, for independence, for frames and for the whole calculus
@@ -28,6 +30,8 @@ import Mettapedia.Logic.LinearLogic.KnowledgeTensorSequent
   names. The declaration that makes the last name of its target frame makes a fresh atom
   (`names_are_fresh`). The declaration that makes a carried atom does not (`reuse_is_not_fresh`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

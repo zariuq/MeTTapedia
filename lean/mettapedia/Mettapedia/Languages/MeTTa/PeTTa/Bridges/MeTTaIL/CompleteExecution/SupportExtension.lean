@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Source
-import Mettapedia.Languages.MeTTa.PeTTa.RetainedRows
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Source
+public import Mettapedia.Languages.MeTTa.PeTTa.RetainedRows
 
 /-! Agreement on calls after loading the same suffix onto two program presentations. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

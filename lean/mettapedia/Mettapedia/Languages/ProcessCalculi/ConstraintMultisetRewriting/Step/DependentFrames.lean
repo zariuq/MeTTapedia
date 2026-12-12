@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PrincipalAnswers
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextualCategory
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PrincipalAnswers
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextualCategory
 
 /-!
 # The candidate step at dependently typed frames: the category of frames
@@ -37,6 +39,8 @@ variable of type `Π Ψ. A`, and an occurrence `M[σ]` is an application spine.
   to one of the knowledge with the definition appended (`principal_definition`). Asks are then
   decided at the answer (`Frames.Principal.entails_models_iff`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

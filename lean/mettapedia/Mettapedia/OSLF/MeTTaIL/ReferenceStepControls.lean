@@ -1,5 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+public meta import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public meta import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public meta import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStep
+public meta import Mettapedia.OSLF.MeTTaIL.ReferenceStep
 
 /-!
 # Controls: the reference step relation
@@ -11,6 +20,11 @@ import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
 - **Quantified premises.** `AllOk {xs…} ~> Ok if ∀ x ∈ xs, ok x` fires on a bag of `A`s and `B`s, and
   not on a bag holding `Bad`. The least contextual relation and the root executor read the quantified
   premise alike, and the rule is aligned, so the two relations agree on it.
+- **Compound sources.** `Lam (λ. G x) ~> Lam (λ. y) if G x ~> y` steps a term holding `x` at depth zero,
+  shallower than `x`'s capture. The reference relation lowers `x`'s value to the source's depth: `λx. G c`
+  steps to `λx. H c`, and `λx. G x` takes no step, its value naming the binder it would leave. The least
+  contextual relation copies the value and steps `λx. G x` to `λx. H x`: the relations differ, and the rule is
+  not aligned.
 - **Scopes.** `Lam (λ. x) ~> Lam (λ. Lam (λ. y)) if x ~> y` places the stepped body one binder deeper.
   The reference relation lifts it, so the body's variable still names the outer binder; the least
   contextual relation leaves it unshifted, and the inner binder captures it.
@@ -23,6 +37,9 @@ import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
   shifted; an empty collection satisfies the premise; a collection with a rest variable has no
   elements to quantify over, and the rule does not fire.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -198,6 +215,60 @@ theorem bad_no_step (target : Pattern) : ¬ Step okRelation okLanguage (allOkOf 
   fun stepped => bad_no_contextual_step target
     ((contextualStep_iff_step okRelation okLanguage okLanguage_profile).mpr stepped)
 
+/-! ## Compound sources -/
+
+/-- `Lam (λ. G x) ~> Lam (λ. y) if G x ~> y`: the source is a term holding `x`, stepped at depth zero, shallower than
+`x`'s capture under the binder. -/
+def lamUnderG : RewriteRule :=
+  { name := "LamUnderG", typeContext := [], premises := [.congruence (.apply "G" [.fvar "x"]) (.fvar "y")],
+    left := lam (.apply "G" [.fvar "x"]), right := lam (.fvar "y") }
+
+/-- `G x ~> H x`. -/
+def gToH : RewriteRule :=
+  { name := "GToH", typeContext := [], premises := [], left := .apply "G" [.fvar "x"],
+    right := .apply "H" [.fvar "x"] }
+
+def compoundLanguage : LanguageDef :=
+  { name := "Compound", types := ["Term"], terms := [], equations := [], rewrites := [lamUnderG, gToH] }
+
+/-- `λx. G c`: the source's value is closed. -/
+def closedUnder : Pattern := lam (.apply "G" [.apply "c" []])
+
+/-- `λx. G x`: the source's value names the binder. -/
+def boundUnder : Pattern := lam (.apply "G" [.bvar 0])
+
+/-- `LamUnderG` uses its source shallower than `x`'s capture, so it is not aligned. -/
+theorem lamUnderG_not_aligned : ruleAligned lamUnderG = false := by decide +kernel
+
+/-- **Positive control.** A closed value is lowered to the source's depth unchanged: `λx. G c` steps to
+`λx. H c`. -/
+theorem closed_under_steps : Step RelationEnv.empty compoundLanguage closedUnder (lam (.apply "H" [.apply "c" []])) :=
+  step_of_mem_targets (fuel := 2) (by decide +kernel)
+
+/-- **Negative control.** A value naming the binder would leave it: the source has no instance, and the reference
+relation takes no step from `λx. G x`. -/
+theorem bound_under_no_step (target : Pattern) : ¬ Step RelationEnv.empty compoundLanguage boundUnder target := by
+  rw [step_iff_mem_of_enough (fuel := 1) (by decide +kernel)]
+  have empty : (stepsAt RelationEnv.empty compoundLanguage 1 boundUnder).map (·.2) = [] := by decide +kernel
+  rw [empty]
+  exact List.not_mem_nil
+
+/-- **The least contextual relation steps it**: it copies the value into the source, so `λx. G x` steps to
+`λx. H x`. The relations differ on `LamUnderG`, so alignment asks that a compound source be used exactly at its
+capture, not only no deeper. -/
+theorem bound_under_contextual :
+    ContextualStep.Step (ContextualStep.engineBasePremises RelationEnv.empty) compoundLanguage boundUnder
+      (lam (.apply "H" [.bvar 0])) :=
+  ⟨2, ContextualStep.mem_rewriteAt_iff_stepAt.mp (by decide +kernel)⟩
+
+/-- **The relations differ on `compoundLanguage`**: no alignment condition admitting `LamUnderG` gives the agreement
+of the two relations. -/
+theorem compound_relations_differ :
+    ¬ ∀ source target,
+      ContextualStep.Step (ContextualStep.engineBasePremises RelationEnv.empty) compoundLanguage source target ↔
+        Step RelationEnv.empty compoundLanguage source target :=
+  fun agree => bound_under_no_step _ ((agree _ _).mp bound_under_contextual)
+
 /-! ## Scopes -/
 
 #guard (stepsAt RelationEnv.empty (lambdaWith lamDeeper) 2 underBinder).map (·.2) == [lam (lam (.bvar 1))]
@@ -272,10 +343,10 @@ theorem parameter_captured_with_collection :
 /-- **Positive control.** Under the two binders of the step the element `#0`, captured under one binder,
 is lifted by one, so it still names the binder above the bag. -/
 theorem element_lifted :
-    Match.applyBindingsScoped (bodySites (captureSites underTwo) "xs" "x")
+    applyBindingsMoved? (bodySites (captureSites underTwo) "xs" "x")
       (bindParameter [("xs", .collection .hashBag [.bvar 0] none)] "x" (.bvar 0))
       (stepDepth (bodySites (captureSites underTwo) "xs" "x") (.scopedStep parameterStep)) (.fvar "x") =
-      .bvar 1 := by decide
+      some (.bvar 1) := by decide
 
 #guard (stepsAt RelationEnv.empty (parameterLanguage underTwo) 2 boundBag).map (·.2) == [ok]
 
@@ -291,10 +362,10 @@ def inPlace : RewriteRule :=
 /-- **Negative control.** A collection captured at the root, read by a premise that steps in place: the
 element is not shifted. -/
 theorem element_at_root_unshifted :
-    Match.applyBindingsScoped (bodySites (captureSites inPlace) "xs" "x")
+    applyBindingsMoved? (bodySites (captureSites inPlace) "xs" "x")
       (bindParameter [("xs", .collection .hashBag [.bvar 1] none)] "x" (.bvar 1))
       (stepDepth (bodySites (captureSites inPlace) "xs" "x") (.congruence (.fvar "x") (.fvar "y"))) (.fvar "x") =
-      .bvar 1 := by decide
+      some (.bvar 1) := by decide
 
 #guard (stepsAt RelationEnv.empty (parameterLanguage inPlace) 2
   (.apply "Top" [.collection .hashBag [.bvar 1] none])).map (·.2) == [ok]

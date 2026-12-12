@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDataCodec
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RegularParts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDataCodec
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RegularParts
 
 /-! # Code for the regular patterns already used in addressed clauses
 A wildcard and a literal have distinct constructors. Port letters retain
 both the constructor tag and operand index. Symbol capture retains the
 three regular expressions delimiting a captured span. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleData
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 open Mettapedia.Computability.RegularLanguages (Regex)
@@ -33,7 +38,7 @@ theorem read_written_regex (c : Codec A) (r : Regex A) : readRegex c (writeRegex
   | char a => cases a <;> simp [writeRegex,readRegex,c.read_write]
   | _ => simp_all [writeRegex,readRegex]
 
-private theorem written_read_regex (c : Codec A) (t : Tree) : ∀ {r}, readRegex c t = some r → writeRegex c r = t := by
+theorem written_read_regex (c : Codec A) (t : Tree) : ∀ {r}, readRegex c t = some r → writeRegex c r = t := by
   fun_induction readRegex c t with
   | case1 | case2 | case3 => intro r h; simp only [Option.some.injEq] at h; subst r; rfl
   | case4 x =>

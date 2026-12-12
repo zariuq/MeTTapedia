@@ -1,6 +1,15 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.String.Basic
-import Mettapedia.Util.LinearHash
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.String.Basic
+public import Mettapedia.Util.LinearHash
+meta import Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+meta import Mettapedia.Util.LinearHash
+public meta import Mettapedia.Tools.ExposedRepr
+meta import Mettapedia.Tools.ConstructorMatcher
+
+@[expose] public section
 
 /-!
 # MeTTaIL Language Definition Syntax (Locally Nameless)
@@ -26,438 +35,6 @@ alpha-canonicalization boundary erases those names for semantic admission.
 
 namespace Mettapedia.OSLF.MeTTaIL.Syntax
 
-/-! ## Collection Types -/
-
-/-- Collection representations supported by MeTTaIL.
-
-The tag determines the equality and multiplicity discipline of the immediate
-collection payload in a realization: vectors retain order, bags forget order
-but retain counts, and sets forget both order and duplicate occurrences.  It
-does not by itself select a language operator, flatten nested occurrences, or
-name a unit term.  Associativity/flattening and unit equations therefore need
-an explicit algebraic presentation tying a constructor to this collection
-representation; idempotence is appropriate only for the set case. -/
-inductive CollType where
-  | vec      : CollType  -- Vec(T): ordered list
-  | hashBag  : CollType  -- HashBag(T): multiset (with counts)
-  | hashSet  : CollType  -- HashSet(T): set (no duplicates)
-deriving DecidableEq, Repr
-
-/-! ## Type Declarations and Carriers -/
-
-/-- Carrier class for declared language types. -/
-inductive CarrierKind where
-  | ast
-  | tokenLabel
-  | tokenRaw
-  | tokenProof
-  | tokenPath
-  | builtinInt
-  | builtinString
-  | builtinBool
-deriving DecidableEq, Repr
-
-/-- Named type declaration in the authored language definition. -/
-structure TypeDecl where
-  name : String
-  carrier : CarrierKind := .ast
-deriving DecidableEq, Repr
-
-namespace TypeDecl
-
-def plain (typeName : String) : TypeDecl := { name := typeName }
-
-end TypeDecl
-
-instance : Coe String TypeDecl := ⟨TypeDecl.plain⟩
-instance : ToString TypeDecl := ⟨TypeDecl.name⟩
-
-instance : Membership String (List TypeDecl) where
-  mem decls typeName := typeName ∈ decls.map (·.name)
-
-/-! ## Type Expressions -/
-
-/-- Type expressions in MeTTaIL -/
-inductive TypeExpr where
-  | base : String → TypeExpr
-  | arrow : TypeExpr → TypeExpr → TypeExpr
-  | multiBinder : TypeExpr → TypeExpr
-  | collection : CollType → TypeExpr → TypeExpr
-deriving Repr, DecidableEq
-
-namespace TypeExpr
-
-def baseType (name : String) : TypeExpr := .base name
-def proc : TypeExpr := baseType "Proc"
-def name : TypeExpr := baseType "Name"
-def term : TypeExpr := baseType "Term"
-
-/-- Whether a type expression mentions a collection of the given kind at any
-    depth. -/
-def mentionsCollection (kind : CollType) : TypeExpr → Bool
-  | .base _ => false
-  | .arrow domain codomain =>
-      mentionsCollection kind domain || mentionsCollection kind codomain
-  | .multiBinder body => mentionsCollection kind body
-  | .collection collectionType element =>
-      collectionType == kind || mentionsCollection kind element
-def funType (dom cod : TypeExpr) : TypeExpr := .arrow dom cod
-def bag (elem : TypeExpr) : TypeExpr := .collection .hashBag elem
-def vec (elem : TypeExpr) : TypeExpr := .collection .vec elem
-def set (elem : TypeExpr) : TypeExpr := .collection .hashSet elem
-
-end TypeExpr
-
-/-! ## Term Parameters -/
-
-/-- Term parameters for constructor arguments.
-    The single authoritative `LanguageDef` preserves authored binder names when
-    available, while locally nameless patterns still erase them operationally.
-    This keeps the Lean authoring notation close to Rust `language!` without
-    introducing a second syntax tree. -/
-inductive TermParam where
-  | simple : String → TypeExpr → TermParam
-  | abstractionNamed : Option String → String → TypeExpr → TermParam
-  | multiAbstractionNamed : List String → String → TypeExpr → TermParam
-deriving Repr, DecidableEq
-
-namespace TermParam
-
-/-- Backward-compatible abstraction constructor. Binder name is absent. -/
-@[match_pattern] abbrev abstraction (bodyName : String) (ty : TypeExpr) : TermParam :=
-  .abstractionNamed none bodyName ty
-
-/-- Backward-compatible multi-abstraction constructor. Binder names are absent. -/
-@[match_pattern] abbrev multiAbstraction (bodyName : String) (ty : TypeExpr) : TermParam :=
-  .multiAbstractionNamed [] bodyName ty
-
-/-- Preserve a single authored binder name on the term parameter. -/
-def abstractionWithBinder (binderName bodyName : String) (ty : TypeExpr) : TermParam :=
-  .abstractionNamed (some binderName) bodyName ty
-
-/-- Preserve multiple authored binder names on the term parameter. -/
-def multiAbstractionWithBinders (binderNames : List String) (bodyName : String) (ty : TypeExpr) :
-    TermParam :=
-  .multiAbstractionNamed binderNames bodyName ty
-
-/-- Body metavariable name carried by the parameter. -/
-def bodyName : TermParam → String
-  | .simple name _ => name
-  | .abstractionNamed _ name _ => name
-  | .multiAbstractionNamed _ name _ => name
-
-/-- Authored binder names, if present. -/
-def binderNames : TermParam → List String
-  | .simple _ _ => []
-  | .abstractionNamed binder? _ _ => binder?.toList
-  | .multiAbstractionNamed binders _ _ => binders
-
-/-- Parameter type expression. -/
-def typeExpr : TermParam → TypeExpr
-  | .simple _ ty => ty
-  | .abstractionNamed _ _ ty => ty
-  | .multiAbstractionNamed _ _ ty => ty
-
-end TermParam
-
-/-! ## Syntax Items -/
-
-mutual
-
-/-- Syntax items for grammar rules.
-    The `.op` branch carries Rust-style metasyntax like `*zip`, `*map`,
-    `*opt`, and chained `.*sep`. -/
-inductive SyntaxItem where
-  | terminal : String → SyntaxItem
-  | nonTerminal : String → SyntaxItem
-  | separator : String → SyntaxItem
-  | delimiter : String → String → SyntaxItem
-  | op : SyntaxPatternOp → SyntaxItem
-deriving Repr
-
-/-- Rust-style compile-time syntax operators authored inside `terms { ... }`
-    syntax patterns. These stay in the single Lean `LanguageDef` rather than
-    being hidden in backend text. -/
-inductive SyntaxPatternOp where
-  | var : String → SyntaxPatternOp
-  | sep : String → String → Option SyntaxPatternOp → SyntaxPatternOp
-  | zip : String → String → SyntaxPatternOp
-  | map : SyntaxPatternOp → List String → List SyntaxItem → SyntaxPatternOp
-  | opt : List SyntaxItem → SyntaxPatternOp
-deriving Repr
-
-end
-
-/-! ## DecidableEq for SyntaxItem / SyntaxPatternOp
-
-These are mutual because syntax operators can contain nested `List SyntaxItem`
-payloads (`map` / `opt`), and syntax items can contain operators via `.op`.
--/
-
-mutual
-  private def decEqSyntaxItem : (a b : SyntaxItem) → Decidable (a = b)
-    | .terminal s₁, .terminal s₂ =>
-        if h : s₁ = s₂ then isTrue (by subst h; rfl)
-        else isFalse (by intro h'; cases h'; exact h rfl)
-    | .nonTerminal s₁, .nonTerminal s₂ =>
-        if h : s₁ = s₂ then isTrue (by subst h; rfl)
-        else isFalse (by intro h'; cases h'; exact h rfl)
-    | .separator s₁, .separator s₂ =>
-        if h : s₁ = s₂ then isTrue (by subst h; rfl)
-        else isFalse (by intro h'; cases h'; exact h rfl)
-    | .delimiter l₁ r₁, .delimiter l₂ r₂ =>
-        if hl : l₁ = l₂ then
-          if hr : r₁ = r₂ then
-            isTrue (by subst hl; subst hr; rfl)
-          else
-            isFalse (by intro h'; cases h'; exact hr rfl)
-        else
-          isFalse (by intro h'; cases h'; exact hl rfl)
-    | .op op₁, .op op₂ =>
-        match decEqSyntaxPatternOp op₁ op₂ with
-        | isTrue h => isTrue (by subst h; rfl)
-        | isFalse h => isFalse (by intro h'; cases h'; exact h rfl)
-    | .terminal _, .nonTerminal _ => isFalse SyntaxItem.noConfusion
-    | .terminal _, .separator _ => isFalse SyntaxItem.noConfusion
-    | .terminal _, .delimiter _ _ => isFalse SyntaxItem.noConfusion
-    | .terminal _, .op _ => isFalse SyntaxItem.noConfusion
-    | .nonTerminal _, .terminal _ => isFalse SyntaxItem.noConfusion
-    | .nonTerminal _, .separator _ => isFalse SyntaxItem.noConfusion
-    | .nonTerminal _, .delimiter _ _ => isFalse SyntaxItem.noConfusion
-    | .nonTerminal _, .op _ => isFalse SyntaxItem.noConfusion
-    | .separator _, .terminal _ => isFalse SyntaxItem.noConfusion
-    | .separator _, .nonTerminal _ => isFalse SyntaxItem.noConfusion
-    | .separator _, .delimiter _ _ => isFalse SyntaxItem.noConfusion
-    | .separator _, .op _ => isFalse SyntaxItem.noConfusion
-    | .delimiter _ _, .terminal _ => isFalse SyntaxItem.noConfusion
-    | .delimiter _ _, .nonTerminal _ => isFalse SyntaxItem.noConfusion
-    | .delimiter _ _, .separator _ => isFalse SyntaxItem.noConfusion
-    | .delimiter _ _, .op _ => isFalse SyntaxItem.noConfusion
-    | .op _, .terminal _ => isFalse SyntaxItem.noConfusion
-    | .op _, .nonTerminal _ => isFalse SyntaxItem.noConfusion
-    | .op _, .separator _ => isFalse SyntaxItem.noConfusion
-    | .op _, .delimiter _ _ => isFalse SyntaxItem.noConfusion
-
-  private def decEqSyntaxPatternOp : (a b : SyntaxPatternOp) → Decidable (a = b)
-    | .var s₁, .var s₂ =>
-        if h : s₁ = s₂ then isTrue (by subst h; rfl)
-        else isFalse (by intro h'; cases h'; exact h rfl)
-    | .sep c₁ s₁ src₁, .sep c₂ s₂ src₂ =>
-        if hc : c₁ = c₂ then
-          if hs : s₁ = s₂ then
-            match decEqSyntaxPatternOpOption src₁ src₂ with
-            | isTrue hsrc => isTrue (by subst hc; subst hs; subst hsrc; rfl)
-            | isFalse hsrc => isFalse (by intro h'; cases h'; exact hsrc rfl)
-          else
-            isFalse (by intro h'; cases h'; exact hs rfl)
-        else
-          isFalse (by intro h'; cases h'; exact hc rfl)
-    | .zip l₁ r₁, .zip l₂ r₂ =>
-        if hl : l₁ = l₂ then
-          if hr : r₁ = r₂ then
-            isTrue (by subst hl; subst hr; rfl)
-          else
-            isFalse (by intro h'; cases h'; exact hr rfl)
-        else
-          isFalse (by intro h'; cases h'; exact hl rfl)
-    | .map src₁ params₁ body₁, .map src₂ params₂ body₂ =>
-        match decEqSyntaxPatternOp src₁ src₂ with
-        | isTrue hsrc =>
-            if hparams : params₁ = params₂ then
-              match decEqSyntaxItemList body₁ body₂ with
-              | isTrue hbody => isTrue (by subst hsrc; subst hparams; subst hbody; rfl)
-              | isFalse hbody => isFalse (by intro h'; cases h'; exact hbody rfl)
-            else
-              isFalse (by intro h'; cases h'; exact hparams rfl)
-        | isFalse hsrc =>
-            isFalse (by intro h'; cases h'; exact hsrc rfl)
-    | .opt inner₁, .opt inner₂ =>
-        match decEqSyntaxItemList inner₁ inner₂ with
-        | isTrue h => isTrue (by subst h; rfl)
-        | isFalse h => isFalse (by intro h'; cases h'; exact h rfl)
-    | .var _, .sep _ _ _ => isFalse SyntaxPatternOp.noConfusion
-    | .var _, .zip _ _ => isFalse SyntaxPatternOp.noConfusion
-    | .var _, .map _ _ _ => isFalse SyntaxPatternOp.noConfusion
-    | .var _, .opt _ => isFalse SyntaxPatternOp.noConfusion
-    | .sep _ _ _, .var _ => isFalse SyntaxPatternOp.noConfusion
-    | .sep _ _ _, .zip _ _ => isFalse SyntaxPatternOp.noConfusion
-    | .sep _ _ _, .map _ _ _ => isFalse SyntaxPatternOp.noConfusion
-    | .sep _ _ _, .opt _ => isFalse SyntaxPatternOp.noConfusion
-    | .zip _ _, .var _ => isFalse SyntaxPatternOp.noConfusion
-    | .zip _ _, .sep _ _ _ => isFalse SyntaxPatternOp.noConfusion
-    | .zip _ _, .map _ _ _ => isFalse SyntaxPatternOp.noConfusion
-    | .zip _ _, .opt _ => isFalse SyntaxPatternOp.noConfusion
-    | .map _ _ _, .var _ => isFalse SyntaxPatternOp.noConfusion
-    | .map _ _ _, .sep _ _ _ => isFalse SyntaxPatternOp.noConfusion
-    | .map _ _ _, .zip _ _ => isFalse SyntaxPatternOp.noConfusion
-    | .map _ _ _, .opt _ => isFalse SyntaxPatternOp.noConfusion
-    | .opt _, .var _ => isFalse SyntaxPatternOp.noConfusion
-    | .opt _, .sep _ _ _ => isFalse SyntaxPatternOp.noConfusion
-    | .opt _, .zip _ _ => isFalse SyntaxPatternOp.noConfusion
-    | .opt _, .map _ _ _ => isFalse SyntaxPatternOp.noConfusion
-
-  private def decEqSyntaxPatternOpOption :
-      (a b : Option SyntaxPatternOp) → Decidable (a = b)
-    | none, none => isTrue rfl
-    | some a, some b =>
-        match decEqSyntaxPatternOp a b with
-        | isTrue h => isTrue (by subst h; rfl)
-        | isFalse h => isFalse (by intro h'; cases h'; exact h rfl)
-    | none, some _ => isFalse (by intro h; cases h)
-    | some _, none => isFalse (by intro h; cases h)
-
-  private def decEqSyntaxItemList :
-      (a b : List SyntaxItem) → Decidable (a = b)
-    | [], [] => isTrue rfl
-    | x :: xs, y :: ys =>
-        match decEqSyntaxItem x y, decEqSyntaxItemList xs ys with
-        | isTrue hx, isTrue hxs => isTrue (by subst hx; subst hxs; rfl)
-        | isFalse hx, _ => isFalse (by intro h'; cases h'; exact hx rfl)
-        | _, isFalse hxs => isFalse (by intro h'; cases h'; exact hxs rfl)
-    | [], _ :: _ => isFalse (by intro h; cases h)
-    | _ :: _, [] => isFalse (by intro h; cases h)
-end
-
-instance : DecidableEq SyntaxItem := decEqSyntaxItem
-instance : DecidableEq SyntaxPatternOp := decEqSyntaxPatternOp
-
-namespace SyntaxPatternOp
-
-mutual
-  private def freeRefsOp : SyntaxPatternOp → List String
-    | .var name => [name]
-    | .sep collection _ none => [collection]
-    | .sep _ _ (some source) => freeRefsOp source
-    | .zip left right => [left, right]
-    | .map source binders body =>
-        freeRefsOp source ++ freeRefsItems binders body
-    | .opt inner => freeRefsItems [] inner
-
-  private def freeRefsItems (bound : List String) : List SyntaxItem → List String
-    | [] => []
-    | item :: rest =>
-        freeRefsItem bound item ++ freeRefsItems bound rest
-
-  private def freeRefsItem (bound : List String) : SyntaxItem → List String
-    | .terminal _ => []
-    | .nonTerminal name =>
-        if name ∈ bound then [] else [name]
-    | .separator _ => []
-    | .delimiter _ _ => []
-    | .op op => freeRefsOpWithBound bound op
-
-  private def freeRefsOpWithBound (bound : List String) : SyntaxPatternOp → List String
-    | .var name =>
-        if name ∈ bound then [] else [name]
-    | .sep collection _ none =>
-        if collection ∈ bound then [] else [collection]
-    | .sep _ _ (some source) => freeRefsOpWithBound bound source
-    | .zip left right =>
-        let leftRefs := if left ∈ bound then [] else [left]
-        let rightRefs := if right ∈ bound then [] else [right]
-        leftRefs ++ rightRefs
-    | .map source binders body =>
-        freeRefsOpWithBound bound source ++ freeRefsItems (binders ++ bound) body
-    | .opt inner =>
-        freeRefsItems bound inner
-end
-
-/-- Free syntax-variable references used by an operator after accounting for
-    variables bound by nested `*map` closures. -/
-def freeRefs (op : SyntaxPatternOp) : List String :=
-  freeRefsOp op
-
-end SyntaxPatternOp
-
-namespace SyntaxItem
-
-/-- Free syntax-variable references used by an authored syntax item. -/
-def freeRefs : SyntaxItem → List String
-  | .terminal _ => []
-  | .nonTerminal name => [name]
-  | .separator _ => []
-  | .delimiter _ _ => []
-  | .op patOp => patOp.freeRefs
-
-end SyntaxItem
-
-/-! ## Grammar Rules (Constructors) -/
-
-/-- Evaluation policy for authored grammar rules.
-    - `.rewrite`: pure rewrite-driven term
-    - `.fold`: host-native fold implementation (typed contract in LanguageDef)
-    - `.oracle`: external/host effectful implementation boundary -/
-inductive TermEvalPolicy where
-  | rewrite
-  | fold
-  | oracle
-deriving Repr, DecidableEq
-
-/-- Declared algebraic laws of a collection constructor beyond its collection
-    tag.  A bag tag by itself justifies permutation invariance with
-    multiplicity, and a set tag adds idempotence; neither justifies flattening
-    a nested occurrence into the enclosing collection or a unit element,
-    because those laws name the operator and its unit.  This declaration
-    supplies them for the rule it is attached to:
-    - `flatten`: a nested occurrence of the same collection constructor is
-      equivalent to its elements spliced in place, and a singleton collection
-      is equivalent to its element;
-    - `unit`: the named nullary constructor is absorbed inside the collection,
-      and the empty collection is equivalent to it.
-    The laws are generated only for collections sorted at the rule's category,
-    so two bag sorts of one language never exchange laws. -/
-structure CollectionAlgebra where
-  flatten : Bool := true
-  unit : Option String := none
-deriving Repr, DecidableEq
-
-/-- A collection-valued constructor may expose the collection node itself or
-retain its named application. The latter distinguishes independent operations
-that use the same collection carrier. -/
-inductive CollectionRepresentation where
-  | bare
-  | wrapped
-deriving Repr, DecidableEq
-
-/-- A grammar rule defines a constructor. `syntaxPattern` is the single
-    authored syntax authority and may contain both plain tokens/nonterminals and
-    Rust-style metasyntax operators.  `algebra?` declares the flattening and
-    unit laws of a bare collection constructor; it is meaningful only when the
-    rule's single parameter is a collection of the rule's own category. -/
-structure GrammarRule where
-  label : String
-  category : String
-  params : List TermParam
-  syntaxPattern : List SyntaxItem
-  evalPolicy? : Option TermEvalPolicy := none
-  algebra? : Option CollectionAlgebra := none
-  collectionRepresentation : CollectionRepresentation := .bare
-deriving Repr, DecidableEq
-
-namespace GrammarRule
-
-/-- Parameters visible to the bare-collection typing rule. Wrapped
-constructors use their ordinary application and full parameter list. -/
-def bareParams (rule : GrammarRule) : List TermParam :=
-  match rule.collectionRepresentation with
-  | .bare => rule.params
-  | .wrapped => []
-
-@[simp] theorem bareParams_of_bare (rule : GrammarRule)
-    (mode : rule.collectionRepresentation = .bare) : rule.bareParams = rule.params := by
-  simp [bareParams, mode]
-
-@[simp] theorem bareParams_of_wrapped (rule : GrammarRule)
-    (mode : rule.collectionRepresentation = .wrapped) : rule.bareParams = [] := by
-  simp [bareParams, mode]
-
-theorem bareParams_cons_iff (rule : GrammarRule) (head : TermParam) (tail : List TermParam) :
-    rule.bareParams = head :: tail ↔
-      rule.collectionRepresentation = .bare ∧ rule.params = head :: tail := by
-  cases mode : rule.collectionRepresentation <;> simp [bareParams, mode]
-
-end GrammarRule
-
 /-! ## Patterns (Locally Nameless) -/
 
 /-- Patterns using locally nameless representation.
@@ -478,7 +55,8 @@ inductive Pattern where
   | multiLambda : Nat → List String → Pattern → Pattern
   | subst : Pattern → Pattern → Pattern
   | collection : CollType → List Pattern → Option String → Pattern
-deriving Repr
+expose_constructor_matcher Pattern "instReprPattern.repr.match_1"
+deriving instance Repr for Pattern
 
 /-! ## DecidableEq for Pattern
 
@@ -487,7 +65,7 @@ fails. We define it manually via mutual recursion on Pattern and List Pattern.
 -/
 
 mutual
-  private def decEqPattern : (a b : Pattern) → Decidable (a = b)
+  def decEqPattern : (a b : Pattern) → Decidable (a = b)
     | .bvar n₁, .bvar n₂ =>
       if h : n₁ = n₂ then isTrue (by subst h; rfl)
       else isFalse (by intro h'; cases h'; exact h rfl)
@@ -571,7 +149,7 @@ mutual
     | .collection _ _ _, .multiLambda _ _ _ => isFalse Pattern.noConfusion
     | .collection _ _ _, .subst _ _ => isFalse Pattern.noConfusion
 
-  private def decEqPatternList : (a b : List Pattern) → Decidable (a = b)
+  def decEqPatternList : (a b : List Pattern) → Decidable (a = b)
     | [], [] => isTrue rfl
     | [], _ :: _ => isFalse (fun h => by cases h)
     | _ :: _, [] => isFalse (fun h => by cases h)
@@ -666,7 +244,7 @@ These produce JSON matching the Rust `PatternNode` / `PremiseNode` enums
 which use `#[serde(tag = "kind", rename_all = "snake_case")]`.
 The format is language-agnostic — any `LanguageDef` can use it. -/
 
-private def jsonEscapeSyntax (s : String) : String :=
+def jsonEscapeSyntax (s : String) : String :=
   s.foldl
     (fun acc c =>
       acc ++
@@ -679,10 +257,10 @@ private def jsonEscapeSyntax (s : String) : String :=
       | _ => String.singleton c)
     ""
 
-private def jsonStrSyntax (s : String) : String :=
+def jsonStrSyntax (s : String) : String :=
   "\"" ++ jsonEscapeSyntax s ++ "\""
 
-private def jsonNatSyntax (n : Nat) : String :=
+def jsonNatSyntax (n : Nat) : String :=
   toString n
 
 /-- JSON encoding of the complete sort expression used by scoped premises. -/
@@ -802,7 +380,8 @@ decreasing_by all_goals sizeOf_pattern_dec
 structure FreshnessCondition where
   varName : String
   term : Pattern
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr FreshnessCondition
 
 /-- A step premise with its own local binders and a common endpoint sort.
 The endpoints live in the local binders followed by the ambient rule context.
@@ -812,7 +391,8 @@ structure ScopedStepPremise where
   resultType : TypeExpr
   source : Pattern
   target : Pattern
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr ScopedStepPremise
 
 /-- A root premise is the case with no premise-local binders. -/
 def ScopedStepPremise.root (resultType : TypeExpr)
@@ -836,7 +416,9 @@ inductive Premise where
   | scopedStep : ScopedStepPremise → Premise
   | relationQuery : String → List Pattern → Premise
   | forAll : String → String → Premise → Premise
-deriving Repr, DecidableEq
+expose_constructor_matcher Premise "instReprPremise.repr.match_1"
+derive_exposed_repr Premise
+deriving instance DecidableEq for Premise
 
 def Premise.renderJson : Premise → String
   | .freshness fc =>
@@ -864,7 +446,8 @@ inductive RulePatternSite where
   | left
   | right
   | premise (index quantifiers argument : Nat)
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.MeTTaIL.Syntax.RulePatternSite
 
 /-- An explicit occurrence substitution for a rule metavariable. Child paths
 use ordered constructor/collection indices, zero for a binder body, and
@@ -876,7 +459,8 @@ structure MetavariableOccurrence where
   site : RulePatternSite
   path : List Nat
   arguments : List Pattern
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr MetavariableOccurrence
 
 /-- Rule-local dependency contexts. The result types remain in the rule's
 existing `typeContext`; these entries add only the sorts of permitted bound
@@ -886,7 +470,8 @@ context. Constructor binders still come from the original grammar. -/
 structure RuleBindingSpec where
   dependencies : List (String × List TypeExpr)
   occurrences : List MetavariableOccurrence := []
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr RuleBindingSpec
 
 /-- An equation defines bidirectional equality -/
 structure Equation where
@@ -896,7 +481,8 @@ structure Equation where
   left : Pattern
   right : Pattern
   bindings : Option RuleBindingSpec := none
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr Equation
 
 /-! ## Rewrite Rules -/
 
@@ -908,7 +494,8 @@ structure RewriteRule where
   left : Pattern
   right : Pattern
   bindings : Option RuleBindingSpec := none
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr RewriteRule
 
 
 /-! ## Proof-calculus declaration vocabulary
@@ -922,13 +509,23 @@ through a separate validated presentation rather than stored in
 /-- Stable external identifier for one inference rule. -/
 structure RuleId where
   value : String
-deriving Repr, DecidableEq, Hashable
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.MeTTaIL.Syntax.RuleId
+
+/-- Hash a rule identifier with the constructor tag and its name. -/
+def instHashableRuleId.hash : (_ : RuleId) → UInt64 :=
+  fun x => match x with
+  | ⟨a⟩ => mixHash 0 (Hashable.hash a)
+
+instance instHashableRuleId : Hashable RuleId where
+  hash := instHashableRuleId.hash
 
 /-- Structural declaration of one proof-judgment form. -/
 structure JudgmentDecl where
   head : String
   arity : Nat
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr JudgmentDecl
 
 /-- Generic, decidable obligations attached to an inference-rule instance.
 Argument positions refer to the rule's ordered metavariable/argument vectors;
@@ -944,7 +541,8 @@ inductive RuleSideCondition where
   the result at `d`; an occurrence of the removed variable fails closed. -/
   | unusedBinderElimination
       (ambientDepth bodyArgument resultArgument : Nat)
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.MeTTaIL.Syntax.RuleSideCondition
 
 /-- One ordered inference-rule schema.  Each metavariable records its exact
 occurrence depth; premise order is proof-child order. -/
@@ -954,14 +552,16 @@ structure RuleSchema where
   premises : List Pattern
   conclusion : Pattern
   sideConditions : List RuleSideCondition := []
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr RuleSchema
 
 /-- Rooted declaration of the binary judgment used for explicit conversion
 certificates.  Conversion steps themselves remain ordinary inference rules. -/
 structure ConversionDecl where
   judgmentHead : String
   version : String
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr ConversionDecl
 
 /-! ## Complete Language Definition -/
 
@@ -969,7 +569,8 @@ deriving Repr, DecidableEq
 structure LogicRelationDecl where
   name : String
   argTypes : List TypeExpr
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr LogicRelationDecl
 
 /-! ### Typed Datalog rules (function-free LP)
 
@@ -985,13 +586,15 @@ LP.Core converts List→Fin and String→abstract types. -/
 inductive DatalogTerm where
   | var : String → DatalogTerm
   | const : String → DatalogTerm
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.MeTTaIL.Syntax.DatalogTerm
 
 /-- A Datalog atom: relation name applied to argument terms. -/
 structure DatalogAtom where
   rel : String
   args : List DatalogTerm
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr DatalogAtom
 
 namespace DatalogAtom
 
@@ -1008,7 +611,8 @@ structure DatalogClause where
   body : List DatalogAtom
   /-- Optional clause name for traceability. -/
   name : String := ""
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr DatalogClause
 
 namespace DatalogClause
 
@@ -1028,7 +632,8 @@ structure OracleDecl where
   name : String
   argTypes : List TypeExpr
   resultType : TypeExpr
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr OracleDecl
 
 /-! ### Language Options
 
@@ -1048,7 +653,8 @@ structure LanguageDef where
   terms : List GrammarRule
   equations : List Equation
   rewrites : List RewriteRule
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr LanguageDef
 
 namespace LanguageDef
 
@@ -1131,7 +737,8 @@ end LanguageDef
 structure ValidationError where
   context : String
   message : String
-deriving Repr, BEq, DecidableEq
+deriving BEq, DecidableEq
+derive_exposed_repr ValidationError
 
 namespace ValidationError
 
@@ -1147,12 +754,14 @@ modes belong in the common presentation schema. -/
 inductive RelationArgMode where
   | input
   | output
-deriving Repr, DecidableEq, BEq
+deriving DecidableEq, BEq
+derive_exposed_repr _root_.Mettapedia.OSLF.MeTTaIL.Syntax.RelationArgMode
 
 structure RelationModeDecl where
   relation : String
   args : List RelationArgMode
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr RelationModeDecl
 
 abbrev RelationModeTable := List RelationModeDecl
 
@@ -1167,17 +776,6 @@ def lookup? (table : RelationModeTable) (relation : String) (arity : Nat) :
   | _ => none
 
 end RelationModeTable
-
-namespace TypeExpr
-
-/-- Base type names referenced by a type expression. -/
-def baseNames : TypeExpr → List String
-  | .base name => [name]
-  | .arrow dom cod => baseNames dom ++ baseNames cod
-  | .multiBinder inner => baseNames inner
-  | .collection _ inner => baseNames inner
-
-end TypeExpr
 
 namespace Pattern
 
@@ -1607,7 +1205,8 @@ inductive QuoteView where
   context `κ(v)`. The context constructor `κ` lies outside the signature, as
   CMTT's closure `clo(u, σ)` lies outside its object language. -/
   | closure (context : String)
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.MeTTaIL.Syntax.QuoteView
 
 /-- Whether a presentation's binders reach into quotations. -/
 inductive QuoteScope where
@@ -1619,7 +1218,8 @@ inductive QuoteScope where
   /-- Binders reach into quotations, and substitution acts there through the
   view. -/
   | reaching (view : QuoteView)
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.MeTTaIL.Syntax.QuoteScope
 
 /-- The context constructor a quote scope introduces, if any. -/
 def QuoteScope.contextConstructor? : QuoteScope → Option String
@@ -1665,7 +1265,8 @@ structure ReflectivePresentationDecl where
   /-- Whether binders reach into quotations. Every presentation declares it;
   there is no default. -/
   quoteScope : QuoteScope
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr ReflectivePresentationDecl
 
 /-- The additional constructor roles needed for the mutually derived
 name/process sorting judgments of a communication calculus.  This is a
@@ -1674,7 +1275,8 @@ second language definition. -/
 structure ReflectiveProcessSignature extends ReflectivePresentationDecl where
   inputConstructor : String
   outputConstructor : String
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr ReflectiveProcessSignature
 
 instance : Coe ReflectiveProcessSignature ReflectivePresentationDecl :=
   ⟨ReflectiveProcessSignature.toReflectivePresentationDecl⟩
@@ -1687,7 +1289,8 @@ structure ReflectiveRuleDecl where
   rewriteRule : String
   matchingPresentation : String
   substitutionPresentation : String
-deriving Repr, DecidableEq
+deriving DecidableEq
+derive_exposed_repr ReflectiveRuleDecl
 
 namespace ReflectivePresentationDecl
 
@@ -1754,7 +1357,7 @@ end Premise
 
 namespace LanguageDef
 
-private def mkValidationError (context message : String) : ValidationError :=
+def mkValidationError (context message : String) : ValidationError :=
   { context, message }
 
 def duplicateErrorsAux
@@ -1769,7 +1372,7 @@ def duplicateErrorsAux
         tailErrors
 termination_by structural remaining
 
-private def duplicateErrorsFastAux
+def duplicateErrorsFast.loop
     (context what : String) (seen : Std.HashSet String) :
     List String -> List ValidationError -> List ValidationError
   | [], reversedErrors => reversedErrors.reverse
@@ -1780,23 +1383,23 @@ private def duplicateErrorsFastAux
             reversedErrors
         else
           reversedErrors
-      duplicateErrorsFastAux context what (seen.insert name) rest nextErrors
+      duplicateErrorsFast.loop context what (seen.insert name) rest nextErrors
 
 /-- Hash-indexed executable duplicate scan retaining the exact diagnostic
 order and payloads of `duplicateErrorsAux`. -/
 def duplicateErrorsFast
     (context what : String) (names : List String) : List ValidationError :=
-  duplicateErrorsFastAux context what {} names []
+  duplicateErrorsFast.loop context what {} names []
 
-private theorem duplicateErrorsFastAux_eq
+private theorem duplicateErrorsFastLoop_eq
     (context what : String) (seenSet : Std.HashSet String)
     (seenList remaining : List String) (reversedErrors : List ValidationError)
     (sameMembers : forall name, name ∈ seenSet <-> name ∈ seenList) :
-    duplicateErrorsFastAux context what seenSet remaining reversedErrors =
+    duplicateErrorsFast.loop context what seenSet remaining reversedErrors =
       reversedErrors.reverse ++
         duplicateErrorsAux context what seenList remaining := by
   induction remaining generalizing seenSet seenList reversedErrors with
-  | nil => simp [duplicateErrorsFastAux, duplicateErrorsAux]
+  | nil => simp [duplicateErrorsFast.loop, duplicateErrorsAux]
   | cons name rest inductionHypothesis =>
       have nextMembers : forall candidate,
           candidate ∈ seenSet.insert name <-> candidate ∈ name :: seenList := by
@@ -1817,7 +1420,7 @@ private theorem duplicateErrorsFastAux_eq
       by_cases repeated : name ∈ seenList
       · have observed : seenSet.contains name = true :=
           Std.HashSet.mem_iff_contains.mp ((sameMembers name).mpr repeated)
-        simp only [duplicateErrorsFastAux, observed, ↓reduceIte,
+        simp only [duplicateErrorsFast.loop, observed, ↓reduceIte,
           duplicateErrorsAux, repeated]
         rw [inductionHypothesis (seenSet := seenSet.insert name)
           (seenList := name :: seenList)
@@ -1831,7 +1434,7 @@ private theorem duplicateErrorsFastAux_eq
           | true =>
               exact (repeated ((sameMembers name).mp
                 (Std.HashSet.mem_iff_contains.mpr equality))).elim
-        simp only [duplicateErrorsFastAux, unobserved, Bool.false_eq_true,
+        simp only [duplicateErrorsFast.loop, unobserved, Bool.false_eq_true,
           ↓reduceIte, duplicateErrorsAux, repeated]
         exact inductionHypothesis (seenSet := seenSet.insert name)
           (seenList := name :: seenList) (reversedErrors := reversedErrors)
@@ -1842,7 +1445,7 @@ theorem duplicateErrorsFast_eq
     duplicateErrorsFast context what names =
       duplicateErrorsAux context what [] names := by
   simpa [duplicateErrorsFast] using
-    duplicateErrorsFastAux_eq context what {} [] names [] (by simp)
+    duplicateErrorsFastLoop_eq context what {} [] names [] (by simp)
 
 @[implemented_by duplicateErrorsFast]
 def duplicateErrors (context what : String) (names : List String) : List ValidationError :=
@@ -1908,7 +1511,7 @@ theorem duplicateErrors_eq_nil_iff_nodup
       context what [] names clean).1
   · exact duplicateErrors_eq_nil_of_nodup context what names
 
-private def validateTypeExpr (knownTypes : List String) (context : String) (ty : TypeExpr) :
+def validateTypeExpr (knownTypes : List String) (context : String) (ty : TypeExpr) :
     List ValidationError :=
   (TypeExpr.baseNames ty).flatMap fun name =>
     if name ∈ knownTypes then
@@ -1953,7 +1556,7 @@ theorem validateTypeExpr_eq_nil_iff
 
 mutual
 
-private def validateSyntaxPatternOp
+def validateSyntaxPatternOp
     (ctx : String)
     (bound : List String)
     (op : SyntaxPatternOp) : List ValidationError :=
@@ -1974,7 +1577,7 @@ private def validateSyntaxPatternOp
       validateSyntaxPatternItems ctx bound inner
 termination_by structural op
 
-private def validateSyntaxPatternItem
+def validateSyntaxPatternItem
     (ctx : String)
     (bound : List String)
     (item : SyntaxItem) : List ValidationError :=
@@ -1987,7 +1590,7 @@ private def validateSyntaxPatternItem
   | .op op => validateSyntaxPatternOp ctx bound op
 termination_by structural item
 
-private def validateSyntaxPatternItems
+def validateSyntaxPatternItems
     (ctx : String)
     (bound : List String)
     (items : List SyntaxItem) : List ValidationError :=
@@ -2000,7 +1603,7 @@ termination_by structural items
 
 end
 
-private def validateSyntaxPattern
+def validateSyntaxPattern
     (ctx : String)
     (boundNames : List String)
     (items : List SyntaxItem) : List ValidationError :=
@@ -2343,7 +1946,7 @@ def validateRewrite (lang : LanguageDef) (rewrite : RewriteRule) :
   ctxTypeErrs ++ premiseTypeErrs ++ lhsCtorErrs ++ rhsCtorErrs ++
     premiseCtorErrs ++ wildcardErrs
 
-private def reflectiveConstructorErrors
+def reflectiveConstructorErrors
     (lang : LanguageDef) (context role constructor resultSort argumentSort : String) :
     List ValidationError :=
   match lang.terms.filter fun term => term.label == constructor with
@@ -2361,7 +1964,7 @@ private def reflectiveConstructorErrors
           s!"{role} constructor `{constructor}` must have one simple `{argumentSort}` parameter"]
   | _ => [mkValidationError context s!"ambiguous {role} constructor `{constructor}`"]
 
-private def reflectiveUnitErrors
+def reflectiveUnitErrors
     (lang : LanguageDef) (context constructor processSort : String) :
     List ValidationError :=
   match lang.terms.filter fun term => term.label == constructor with
@@ -2375,7 +1978,7 @@ private def reflectiveUnitErrors
           s!"parallel unit constructor `{constructor}` returns `{term.category}`, expected `{processSort}`"])
   | _ => [mkValidationError context s!"ambiguous parallel unit constructor `{constructor}`"]
 
-private def reflectiveOutputErrors
+def reflectiveOutputErrors
     (lang : LanguageDef) (context constructor processSort nameSort : String) :
     List ValidationError :=
   match lang.terms.filter fun term => term.label == constructor with
@@ -2396,7 +1999,7 @@ private def reflectiveOutputErrors
           s!"output constructor `{constructor}` must have simple `{nameSort}`, `{processSort}` parameters"])
   | _ => [mkValidationError context s!"ambiguous output constructor `{constructor}`"]
 
-private def reflectiveInputErrors
+def reflectiveInputErrors
     (lang : LanguageDef) (context constructor processSort nameSort : String) :
     List ValidationError :=
   match lang.terms.filter fun term => term.label == constructor with
@@ -2421,7 +2024,7 @@ private def reflectiveInputErrors
           s!"input constructor `{constructor}` must have a simple `{nameSort}` channel and `{nameSort} -> {processSort}` abstraction"])
   | _ => [mkValidationError context s!"ambiguous input constructor `{constructor}`"]
 
-private def isQuoteDropEquation
+def isQuoteDropEquation
     (declaration : ReflectivePresentationDecl) (equation : Equation) : Bool :=
   let forward :=
     match equation.left, equation.right with
@@ -2440,7 +2043,7 @@ private def isQuoteDropEquation
 /-- A closure view's context constructor must lie outside the signature: a body
 that already contains `κ(v)` would otherwise share its closure with a body that
 mentions the eliminated binder, while their apply views differ. -/
-private def reflectiveScopeErrors (lang : LanguageDef) (context : String) (scope : QuoteScope) :
+def reflectiveScopeErrors (lang : LanguageDef) (context : String) (scope : QuoteScope) :
     List ValidationError :=
   match scope.contextConstructor? with
   | some constructor =>
@@ -2941,7 +2544,7 @@ theorem reflectivePresentationWitness_of_validate_eq_nil
     equationShape := equationShape
     contextFresh := contextFresh }⟩
 
-private def reflectivePresentationReferenceErrors
+def reflectivePresentationReferenceErrors
     (presentations : List ReflectivePresentationDecl)
     (context role presentationName : String) :
     List ValidationError :=
@@ -3362,14 +2965,6 @@ theorem validate_eq_nil_of_constructorAndRewrites
         exact validateSyntaxPattern_termParameters _ _
   · exact hrewriteValid
 
-/-- Decide whether a first-order concrete-syntax item uses only literal
-presentation data or a declared constructor parameter. -/
-def concreteSyntaxItemAllowed (boundNames : List String) : SyntaxItem → Bool
-  | .terminal _ => true
-  | .nonTerminal name => boundNames.contains name
-  | .separator _ | .delimiter _ _ => true
-  | .op _ => false
-
 /-- Executable certificate that every constructor's first-order concrete
 syntax refers only to its own declared parameters. -/
 def concreteSyntaxRowsValid (lang : LanguageDef) : Bool :=
@@ -3475,7 +3070,7 @@ def availabilityErrors
 Unused declared relations need no mode, but every supplied mode must name one
 unambiguous signature at the exact arity, and duplicate mode declarations fail
 closed. -/
-private def relationModeErrors
+def relationModeErrors
     (lang : LanguageDef) (modes : RelationModeTable)
     (signatures : List LogicRelationDecl := []) : List ValidationError :=
   let duplicateModeErrors :=
@@ -4078,25 +3673,30 @@ def Premise.nullaryClean (ls bound : List String) : Premise → Bool
   | .relationQuery _ args => Pattern.nullaryCleanList ls bound args
   | .forAll _ param body => Premise.nullaryClean ls (param :: bound) body
 
+/-- Resolve nullary names outside the rule's declared metavariable scope. -/
 def RewriteRule.resolveNullary (ls : List String) (r : RewriteRule) : RewriteRule :=
+  let formals := r.typeContext.map Prod.fst
   { r with
-      premises := r.premises.map (Premise.resolveNullary ls [])
-      left := r.left.resolveNullary ls []
-      right := r.right.resolveNullary ls [] }
+      premises := r.premises.map (Premise.resolveNullary ls formals)
+      left := r.left.resolveNullary ls formals
+      right := r.right.resolveNullary ls formals }
 
 def RewriteRule.nullaryClean (ls : List String) (r : RewriteRule) : Bool :=
-  r.premises.all (Premise.nullaryClean ls []) &&
-    r.left.nullaryClean ls [] && r.right.nullaryClean ls []
+  let formals := r.typeContext.map Prod.fst
+  r.premises.all (Premise.nullaryClean ls formals) &&
+    r.left.nullaryClean ls formals && r.right.nullaryClean ls formals
 
 def Equation.resolveNullary (ls : List String) (e : Equation) : Equation :=
+  let formals := e.typeContext.map Prod.fst
   { e with
-      premises := e.premises.map (Premise.resolveNullary ls [])
-      left := e.left.resolveNullary ls []
-      right := e.right.resolveNullary ls [] }
+      premises := e.premises.map (Premise.resolveNullary ls formals)
+      left := e.left.resolveNullary ls formals
+      right := e.right.resolveNullary ls formals }
 
 def Equation.nullaryClean (ls : List String) (e : Equation) : Bool :=
-  e.premises.all (Premise.nullaryClean ls []) &&
-    e.left.nullaryClean ls [] && e.right.nullaryClean ls []
+  let formals := e.typeContext.map Prod.fst
+  e.premises.all (Premise.nullaryClean ls formals) &&
+    e.left.nullaryClean ls formals && e.right.nullaryClean ls formals
 
 namespace LanguageDef
 
@@ -4160,9 +3760,90 @@ def LanguageDef.nullaryFvarCollisions (lang : LanguageDef) : List String :=
     | .relationQuery _ args => args.flatMap (patNames bound)
     | .forAll _ param body => premiseNames (param :: bound) body
   ((lang.rewrites.flatMap (fun r =>
-      r.premises.flatMap (premiseNames []) ++ patNames [] r.left ++ patNames [] r.right)) ++
+      let formals := r.typeContext.map Prod.fst
+      r.premises.flatMap (premiseNames formals) ++ patNames formals r.left ++ patNames formals r.right)) ++
     (lang.equations.flatMap (fun e =>
-      e.premises.flatMap (premiseNames []) ++ patNames [] e.left ++ patNames [] e.right))).eraseDups
+      let formals := e.typeContext.map Prod.fst
+      e.premises.flatMap (premiseNames formals) ++ patNames formals e.left ++ patNames formals e.right))).eraseDups
+
+mutual
+
+/-- Nullary resolution consults the scope only at known nullary names. -/
+theorem Pattern.resolveNullary_congr_scope (labels before after : List String)
+    (agree : ∀ n, labels.contains n = true → before.contains n = after.contains n) :
+    ∀ p : Pattern, p.resolveNullary labels before = p.resolveNullary labels after
+  | .bvar _ => rfl
+  | .fvar n => by
+    simp only [Pattern.resolveNullary]
+    cases h : labels.contains n
+    · rfl
+    · rw [agree n h]
+  | .apply op args => by
+    simp only [Pattern.resolveNullary, Pattern.resolveNullaryList_congr_scope labels before after agree args]
+  | .lambda name body => by
+    simp only [Pattern.resolveNullary, Pattern.resolveNullary_congr_scope labels before after agree body]
+  | .multiLambda arity names body => by
+    simp only [Pattern.resolveNullary, Pattern.resolveNullary_congr_scope labels before after agree body]
+  | .subst body replacement => by
+    simp only [Pattern.resolveNullary, Pattern.resolveNullary_congr_scope labels before after agree body,
+      Pattern.resolveNullary_congr_scope labels before after agree replacement]
+  | .collection kind elements rest => by
+    simp only [Pattern.resolveNullary, Pattern.resolveNullaryList_congr_scope labels before after agree elements]
+termination_by p => sizeOf p
+decreasing_by all_goals sizeOf_pattern_dec
+
+theorem Pattern.resolveNullaryList_congr_scope (labels before after : List String)
+    (agree : ∀ n, labels.contains n = true → before.contains n = after.contains n) :
+    ∀ ps : List Pattern, Pattern.resolveNullaryList labels before ps = Pattern.resolveNullaryList labels after ps
+  | [] => rfl
+  | p :: ps => by
+    simp only [Pattern.resolveNullaryList, Pattern.resolveNullary_congr_scope labels before after agree p,
+      Pattern.resolveNullaryList_congr_scope labels before after agree ps]
+termination_by ps => sizeOf ps
+decreasing_by all_goals sizeOf_pattern_dec
+
+end
+
+theorem Premise.resolveNullary_congr_scope (labels : List String) (p : Premise) :
+    ∀ before after : List String,
+      (∀ n, labels.contains n = true → before.contains n = after.contains n) →
+        p.resolveNullary labels before = p.resolveNullary labels after := by
+  induction p with
+  | freshness fc =>
+    intro before after agree
+    simp only [Premise.resolveNullary, Pattern.resolveNullary_congr_scope _ _ _ agree]
+  | congruence left right =>
+    intro before after agree
+    simp only [Premise.resolveNullary, Pattern.resolveNullary_congr_scope _ _ _ agree]
+  | scopedStep step =>
+    intro before after agree
+    simp only [Premise.resolveNullary, Pattern.resolveNullary_congr_scope _ _ _ agree]
+  | relationQuery relation arguments =>
+    intro before after agree
+    simp only [Premise.resolveNullary, Pattern.resolveNullaryList_congr_scope _ _ _ agree]
+  | forAll collection parameter body ih =>
+    intro before after agree
+    simp only [Premise.resolveNullary]
+    rw [ih (parameter :: before) (parameter :: after)]
+    intro n declared
+    simp only [List.contains_cons, agree n declared]
+
+private theorem agrees_of_outside_nullary_labels {labels scope : List String} {x : String}
+    (outside : x ∉ labels) : ∀ n, labels.contains n = true →
+    (scope ++ [x]).contains n = scope.contains n := by
+  intro n declared
+  have different : n ≠ x := fun same => outside (same ▸ List.contains_iff_mem.mp declared)
+  simp [different]
+
+theorem Pattern.resolveNullary_append_of_fresh (labels scope : List String) (x : String)
+    (outside : x ∉ labels) (p : Pattern) :
+    p.resolveNullary labels (scope ++ [x]) = p.resolveNullary labels scope :=
+  p.resolveNullary_congr_scope labels _ _ (agrees_of_outside_nullary_labels outside)
+
+theorem Premise.resolveNullary_append_of_fresh (labels scope : List String) (x : String)
+    (outside : x ∉ labels) (p : Premise) :
+    p.resolveNullary labels (scope ++ [x]) = p.resolveNullary labels scope :=
+  p.resolveNullary_congr_scope labels _ _ (agrees_of_outside_nullary_labels outside)
 
 mutual
 
@@ -4298,10 +3979,10 @@ theorem RewriteRule.resolveNullary_eq_self_of_clean
   | mk name typeContext premises left right =>
       simp only [RewriteRule.nullaryClean, Bool.and_eq_true] at hclean
       have hpremises := Premise.resolveNullary_map_eq_self_of_all_clean
-        ls [] premises hclean.1.1
+        ls (typeContext.map Prod.fst) premises hclean.1.1
       simp [RewriteRule.resolveNullary, hpremises,
-        Pattern.resolveNullary_eq_self_of_clean ls [] left hclean.1.2,
-        Pattern.resolveNullary_eq_self_of_clean ls [] right hclean.2]
+        Pattern.resolveNullary_eq_self_of_clean ls (typeContext.map Prod.fst) left hclean.1.2,
+        Pattern.resolveNullary_eq_self_of_clean ls (typeContext.map Prod.fst) right hclean.2]
 
 theorem Equation.resolveNullary_eq_self_of_clean
     (ls : List String) (equation : Equation)
@@ -4311,10 +3992,10 @@ theorem Equation.resolveNullary_eq_self_of_clean
   | mk name typeContext premises left right =>
       simp only [Equation.nullaryClean, Bool.and_eq_true] at hclean
       have hpremises := Premise.resolveNullary_map_eq_self_of_all_clean
-        ls [] premises hclean.1.1
+        ls (typeContext.map Prod.fst) premises hclean.1.1
       simp [Equation.resolveNullary, hpremises,
-        Pattern.resolveNullary_eq_self_of_clean ls [] left hclean.1.2,
-        Pattern.resolveNullary_eq_self_of_clean ls [] right hclean.2]
+        Pattern.resolveNullary_eq_self_of_clean ls (typeContext.map Prod.fst) left hclean.1.2,
+        Pattern.resolveNullary_eq_self_of_clean ls (typeContext.map Prod.fst) right hclean.2]
 
 private theorem RewriteRule.resolveNullary_map_eq_self_of_all_clean
     (ls : List String) (rules : List RewriteRule)

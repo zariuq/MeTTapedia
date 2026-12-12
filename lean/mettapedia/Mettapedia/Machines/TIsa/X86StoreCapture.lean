@@ -1,6 +1,10 @@
-import Mettapedia.Machines.TIsa.X86DataStore
-import Mettapedia.Machines.TIsa.X86LoadCapture
-import Mettapedia.Machines.TIsa.X86Bounds
+module
+
+public import Mettapedia.Machines.TIsa.X86DataStore
+public import Mettapedia.Machines.TIsa.X86LoadCapture
+public import Mettapedia.Machines.TIsa.X86Bounds
+
+@[expose] public section
 
 /-!
 # The five output-store instructions in the actual consumer image
@@ -323,3 +327,5 @@ theorem store_span_executes (other : OtherOpcodeHandlers) (extraHandlers : Other
 #print axioms tail_executes
 
 end Mettapedia.Machines.TIsa.X86StoreCapture
+
+end

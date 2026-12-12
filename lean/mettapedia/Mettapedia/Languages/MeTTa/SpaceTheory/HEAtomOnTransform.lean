@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEAtomEntry
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEContextEntry
-import Mettapedia.Languages.MeTTa.SpaceTheory.HENativeOnTransform
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEAtomEntry
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEContextEntry
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HENativeOnTransform
 
 /-!
 # The six typed atom-entry rules on Transform
@@ -11,6 +13,9 @@ not include the old stack or publication history. The rule itself
 adds the appropriate finite continuation prefix. Delivery sees only
 the request; the other queries see its reached space.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -172,14 +177,14 @@ theorem operation_exact (code : Presentation Context World) (env : WorldEnvironm
     · rw [read, ite_eq_right delivers]
       exact ⟨world, scope, rfl, license⟩
 
-private def varList (keys : List Nat) : List Tm := keys.map .var
+def varList (keys : List Nat) : List Tm := keys.map .var
 
-private def taken : Tm := pattern 6 (varList [0, 1, 2, 3, 4, 5])
+def taken : Tm := pattern 6 (varList [0, 1, 2, 3, 4, 5])
 
-private def made (b : Branch) : Tm :=
+def made (b : Branch) : Tm :=
   pattern b.outputTag [.var 0, .var 1, (varList b.frameSlots).foldr appTerm (.var 2), .var 3, .var 4, .var 6]
 
-private def ask (b : Branch) : Condition Nat Tm :=
+def ask (b : Branch) : Condition Nat Tm :=
   { name := b.port, arguments := varList b.argumentSlots,
     value := (varList (6 :: b.frameSlots)).foldr appTerm (symTerm 0) }
 

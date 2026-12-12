@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.Widening
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.Widening
 
 /-!
 # The least universe of a normal type
@@ -16,6 +18,9 @@ bound of the two codomains, is a statement about the level order, not proved her
 
 The head typing is assumed functional (`headTypingUnique`), as in the tower.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

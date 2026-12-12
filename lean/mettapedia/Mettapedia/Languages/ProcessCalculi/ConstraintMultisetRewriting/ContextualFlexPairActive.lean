@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFlexPairProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPairRoster
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFlexPairProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPairRoster
 
 /-!
 # Flexible-pair progress on the actual residual roster
@@ -9,6 +11,8 @@ introduces one helper and no previously inactive unselected declaration.
 Every model factors through the retained queue with a strict decrease of its
 active-image potential, even when the common image remains open.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

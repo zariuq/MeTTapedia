@@ -1,11 +1,16 @@
-import Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNCompilation
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiDerivedBNRules
+module
+
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNCompilation
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiDerivedBNRules
 
 /-!
 # Collider-BN Local-Markov Package
 
 Semantic packaging for the collider BN (`A → C ← B`) local-Markov assumption family.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNColliderBNLocalMarkovPackage
 

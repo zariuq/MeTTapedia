@@ -1,5 +1,7 @@
-import Mettapedia.Machines.HEInstructionControl
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+module
+
+public import Mettapedia.Machines.HEInstructionControl
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
 
 /-!
 # Planned HE instructions and the maintained minimal source judgment
@@ -12,6 +14,9 @@ leaf evaluators. The refinement covers force, chain, successful function
 return and complete collection. Malformed instructions, profile-specific
 NoReturn readback, native source debit and pointer safety are separate joins.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -36,7 +41,7 @@ def Entry.sourceImage : Entry → Atom
   | .returnScope body => .expression [.symbol "function", body]
   | .collect body => .expression [.symbol "collapse-bind", body]
 
-private def operand (fields : Array Atom) (position : Option Nat) : Option Atom :=
+def operand (fields : Array Atom) (position : Option Nat) : Option Atom :=
   position.bind (fields[·]?)
 
 def decode (plan : Plan) (fields : Array Atom) : Option Entry := do
@@ -141,11 +146,11 @@ theorem retained_image_refines {space : Space} {dispatch : GroundedDispatch} {li
 
 theorem normalized_sequence_reads_relocated_operands (producer body : Atom) (name : String) :
     decode ⟨.sequence, some 2, some 0, some 1⟩ #[.var name, body, producer] =
-      some (.sequence producer name body) := rfl
+      some (.sequence producer name body) := by rfl
 
 theorem nonvariable_destination_declines (producer body : Atom) :
     decode ⟨.sequence, some 2, some 0, some 1⟩ #[.symbol "destination", body, producer] =
-      none := rfl
+      none := by rfl
 
 theorem distinct_force_and_scope (body : Atom) :
     decode ⟨.force, some 0, none, none⟩ #[body] ≠

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.GSLT
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
+module
+
+public import Mettapedia.GSLT.Core.GSLT
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
 
 /-!
 # Proof calculi as proof-search GSLTs
@@ -27,6 +29,9 @@ Thus inference rules are rewrite rules at the meta-level of proof obligations.
 They are not object-language rewrites, equations, grammar constructors, or
 extra fields of `LanguageDef`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CalculusAsLanguage
 
@@ -319,10 +324,10 @@ example :
     RuleSchema.sideConditionsHold, instantiateSchemas?, instantiateSchema?,
     instantiateSchemasAt?, instantiateSchemaAt?]
 
-private def emptyDefinition : CalculusLanguageDef :=
+def emptyDefinition : CalculusLanguageDef :=
   { toLanguageDef := LanguageDef.empty "proof-search-empty" }
 
-private theorem emptyDefinition_valid :
+theorem emptyDefinition_valid :
     emptyDefinition.isValid = true := by
   have languageValid :
       (LanguageDef.empty "proof-search-empty").validate = [] := by
@@ -333,7 +338,7 @@ private theorem emptyDefinition_valid :
     CalculusLanguageDef.judgmentHeads,
     CalculusLanguageDef.conversionDeclarationValid, languageValid]
 
-private def emptyValidated : ValidatedCalculusLanguageDef :=
+def emptyValidated : ValidatedCalculusLanguageDef :=
   ⟨emptyDefinition, emptyDefinition_valid⟩
 
 /-- Negative canary: an admitted calculus with no rules has no proof-search

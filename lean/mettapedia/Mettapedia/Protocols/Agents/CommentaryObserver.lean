@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # A command turn's commentary observer
@@ -32,6 +34,8 @@ offered flag: after the streamed note, the call adds a second.
 This is an abstract contract, not a refinement proof of
 `src/commentary_observer_cetta.metta`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -102,7 +106,7 @@ theorem old_epoch_adds_nothing (w : Worklog) (k : Call) (h : w.epoch ≠ k.epoch
 /-- A call claimed while sharing was on, after any reset of the worklog. -/
 theorem reset_refuses_the_old_call (w : Worklog) (h : w.enabled = true) (on : Bool) (t : String) (b : Bool) :
     (publish (toggle w on) (claim w) t b).1 = toggle w on := by
-  simp only [claim, h, if_true]
+  simp only [claim, h, ite_true]
   exact old_epoch_adds_nothing _ _ (by simp [toggle]) t b
 
 theorem blank_keeps_the_offer (w : Worklog) (k : Call) (t : String) :

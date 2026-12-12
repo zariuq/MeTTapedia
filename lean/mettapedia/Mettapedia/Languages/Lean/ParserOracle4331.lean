@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Lean.ParserAdapter4331
+module
+
+public import Mettapedia.Languages.Lean.ParserAdapter4331
+public meta import Mettapedia.Languages.Lean.ParserAdapter4331
+
+public meta section
 
 /-!
 # Versioned Lean parser probes
@@ -165,3 +170,5 @@ elab_rules : command
             throwError "expected kind {kind.getId}, got {tree.getKind}"
 
 end Mettapedia.Languages.Lean.ParserOracle4331
+
+end

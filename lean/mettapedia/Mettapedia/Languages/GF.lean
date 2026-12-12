@@ -1,3 +1,5 @@
+module
+
 /-
 # Grammatical Framework (GF) Formalization in Lean
 
@@ -32,37 +34,41 @@ open Mettapedia.Languages.GF.HandCrafted.English.Verbs
 - GF-RGL: gf-rgl/
 -/
 
-import Mettapedia.Languages.GF.HandCrafted.Core
-import Mettapedia.Languages.GF.HandCrafted.Abstract
-import Mettapedia.Languages.GF.HandCrafted.Concrete
-import Mettapedia.Languages.GF.HandCrafted.Czech.Morphology
-import Mettapedia.Languages.GF.HandCrafted.Czech.Declensions
-import Mettapedia.Languages.GF.HandCrafted.Czech.Adjectives
-import Mettapedia.Languages.GF.HandCrafted.Czech.Verbs
-import Mettapedia.Languages.GF.HandCrafted.Czech.Pronouns
-import Mettapedia.Languages.GF.HandCrafted.Czech.Numerals
-import Mettapedia.Languages.GF.HandCrafted.Czech.Agreement
-import Mettapedia.Languages.GF.HandCrafted.Czech.Examples
-import Mettapedia.Languages.GF.HandCrafted.Czech.Properties
-import Mettapedia.Languages.GF.HandCrafted.Czech.Tests
-import Mettapedia.Languages.GF.HandCrafted.Czech.Linearization
-import Mettapedia.Languages.GF.HandCrafted.English.Morphology
-import Mettapedia.Languages.GF.HandCrafted.English.Nouns
-import Mettapedia.Languages.GF.HandCrafted.English.Verbs
-import Mettapedia.Languages.GF.HandCrafted.English.Adjectives
-import Mettapedia.Languages.GF.HandCrafted.English.Syntax
-import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-import Mettapedia.Languages.GF.HandCrafted.English.Relatives
-import Mettapedia.Languages.GF.HandCrafted.English.Properties
-import Mettapedia.Languages.GF.HandCrafted.English.Linearization
-import Mettapedia.Languages.GF.HandCrafted.English.Examples
-import Mettapedia.Languages.GF.HandCrafted.English.RoundTripCorpus
-import Mettapedia.Languages.GF.HandCrafted.Czech.RoundTripCorpus
-import Mettapedia.Languages.GF.RoundTripRegression
-import Mettapedia.Languages.GF.GFRealSyntaxBridge
-import Mettapedia.Languages.GF.GFAuthorityAudit
-import Mettapedia.Languages.GF.GeneratedBridgeConformance
-import Mettapedia.Languages.GF.ConformanceCertificate
-import Mettapedia.Languages.GF.GFRoundTripTest
-import Mettapedia.Languages.GF.GFRealSyntaxNTTDiagnostics
-import Mettapedia.Languages.GF.GFProjectCoreNTTDiagnostics
+public import Mettapedia.Languages.GF.HandCrafted.Core
+public import Mettapedia.Languages.GF.HandCrafted.Abstract
+public import Mettapedia.Languages.GF.HandCrafted.Concrete
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Morphology
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Declensions
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Adjectives
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Verbs
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Pronouns
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Numerals
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Agreement
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Examples
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Properties
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Tests
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Linearization
+public import Mettapedia.Languages.GF.HandCrafted.English.Morphology
+public import Mettapedia.Languages.GF.HandCrafted.English.Nouns
+public import Mettapedia.Languages.GF.HandCrafted.English.Verbs
+public import Mettapedia.Languages.GF.HandCrafted.English.Adjectives
+public import Mettapedia.Languages.GF.HandCrafted.English.Syntax
+public import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
+public import Mettapedia.Languages.GF.HandCrafted.English.Relatives
+public import Mettapedia.Languages.GF.HandCrafted.English.Properties
+public import Mettapedia.Languages.GF.HandCrafted.English.Linearization
+public import Mettapedia.Languages.GF.HandCrafted.English.Examples
+public import Mettapedia.Languages.GF.HandCrafted.English.RoundTripCorpus
+public import Mettapedia.Languages.GF.HandCrafted.Czech.RoundTripCorpus
+public import Mettapedia.Languages.GF.RoundTripRegression
+public import Mettapedia.Languages.GF.GFRealSyntaxBridge
+public import Mettapedia.Languages.GF.GFAuthorityAudit
+public import Mettapedia.Languages.GF.GeneratedBridgeConformance
+public import Mettapedia.Languages.GF.ConformanceCertificate
+public import Mettapedia.Languages.GF.GFRoundTripTest
+public import Mettapedia.Languages.GF.GFRealSyntaxNTTDiagnostics
+public import Mettapedia.Languages.GF.GFProjectCoreNTTDiagnostics
+@[expose] public section
+
+
+end

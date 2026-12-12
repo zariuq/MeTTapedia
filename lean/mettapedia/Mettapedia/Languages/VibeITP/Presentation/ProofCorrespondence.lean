@@ -1,4 +1,8 @@
-import Mettapedia.Languages.VibeITP.Presentation.ProofExecution
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.ProofExecution
+
+@[expose] public section
 
 /-!
 # Complete static proof checking and actual theory binding
@@ -198,3 +202,5 @@ theorem derives_iff_authored_check {theory : Spec.Theory} {allocated : Nat} (hos
     exact checkProof_for_theory_derived hosted witness statement ⟨fuel, executed⟩
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalProofs
+
+end

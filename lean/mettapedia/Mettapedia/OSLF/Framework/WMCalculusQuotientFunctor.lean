@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.WMCalculusGeneratedFreeReading
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusGeneratedFreeReading
 
 /-!
 # Functorial WM observational quotient
@@ -11,6 +13,9 @@ therefore a functor on the maximal agreement-preserving arrow class. The
 existing non-covering counterexample shows why arbitrary strict arrows do
 not admit this descent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

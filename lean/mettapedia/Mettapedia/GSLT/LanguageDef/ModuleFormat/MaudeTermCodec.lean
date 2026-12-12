@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeCompilation
 
 /-! The independent first-order term IR embeds injectively into the common
 Pattern carrier. Operator declaration identity and variable names survive
 exactly; no ACU normalization is hidden in this boundary. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

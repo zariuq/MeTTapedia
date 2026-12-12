@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.IndexedContainerConstructorPrograms
-import Mettapedia.GSLT.LanguageDef.IndexedContainerPositionTermsControls
+module
+
+public import Mettapedia.Logic.HOL.IndexedContainerConstructorPrograms
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerPositionTermsControls
 
 /-!
 # Parameter-dependent field-image controls
@@ -9,6 +11,8 @@ are represented by that number and its successor. Two interleaved data
 binders must keep reading the original parameter. Replacing it by an earlier
 field would accept the separating mixed-world example incorrectly.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

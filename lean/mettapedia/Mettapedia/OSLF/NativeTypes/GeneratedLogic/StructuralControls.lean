@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.StructuralEquivalence
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.StructuralEquivalence
 
 /-!
 # Controls: structural bisimilarity
@@ -11,6 +13,9 @@ Three stuck elements, `0` and `1` built by `Nil` and `2` built by `Ok`, with no 
 - **Copies are not.** `0` and `1` are structurally bisimilar (`nils_structural`), so they agree on every
   first-order formula (`nils_agree`), though they are distinct elements.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

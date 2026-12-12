@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSourcePlan
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureKeyLaws
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSourcePlan
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureKeyLaws
 
 /-! Every valid prepared receipt has a total logical-key readback. Positive
 premise events address actual snapshot facts, and the completed assignment
 contains all clause variables with empty dependency and ambient contexts. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

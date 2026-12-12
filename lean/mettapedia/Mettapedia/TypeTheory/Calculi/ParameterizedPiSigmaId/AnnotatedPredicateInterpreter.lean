@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateEquality
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ContextChecking
-import Mettapedia.Logic.DerivationList
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateEquality
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ContextChecking
+public import Mettapedia.Logic.DerivationList
 
 /-!
 # Shared certificate-directed contextual interpretation
@@ -12,6 +14,8 @@ The standard implementation uses the shared equality constructors directly.
 Root interpretation is an explicit input over the source decoder's code type.
 Full source-judgment and context checks remain the admission gate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

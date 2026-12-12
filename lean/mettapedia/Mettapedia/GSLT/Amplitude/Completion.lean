@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.Amplitude.TransferOperator
-import Mettapedia.GSLT.Amplitude.Contention
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsQuantum
-import Mathlib.LinearAlgebra.Matrix.Permanent
+module
+
+public import Mettapedia.GSLT.Amplitude.TransferOperator
+public import Mettapedia.GSLT.Amplitude.Contention
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsQuantum
+public import Mathlib.LinearAlgebra.Matrix.Permanent
+
+@[expose] public section
 
 /-!
 # Completion: what is normalized, and where
@@ -448,3 +452,5 @@ theorem identical_candidates_readout {β : Type*} (B : Finset β) (hB : B.Nonemp
 end Scattering
 
 end Mettapedia.GSLT.Amplitude
+
+end

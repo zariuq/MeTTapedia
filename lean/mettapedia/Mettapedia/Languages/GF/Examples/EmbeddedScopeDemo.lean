@@ -1,5 +1,9 @@
-import Mettapedia.Languages.GF.GFCoreNTTDiagnostics
-import Mettapedia.Languages.GF.PaperAmbiguityPGFBridge
+module
+
+public import Mettapedia.Languages.GF.GFCoreNTTDiagnostics
+public import Mettapedia.Languages.GF.PaperAmbiguityPGFBridge
+
+@[expose] public section
 
 /-!
 # Grounded GF Witness Demo
@@ -29,7 +33,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 open Mettapedia.OSLF.Framework.TypeSynthesis
 
-private def paperEquationPredicate (predicate : Pattern → Prop) :
+def paperEquationPredicate (predicate : Pattern → Prop) :
     EquationPredicate (langGSLT paperLangKR) :=
   equationPredicateOfEquationFree (by rfl) predicate
 
@@ -94,3 +98,5 @@ theorem grounded_paper_ambiguity_summary :
   · exact presentSentence_box_self
 
 end Mettapedia.Languages.GF.Examples.EmbeddedScopeDemo
+
+end

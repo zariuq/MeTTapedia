@@ -1,5 +1,9 @@
-import Mettapedia.SetTheory.Profiles.ProfileConstructiveFinite
-import Mathlib.Data.List.Nodup
+module
+
+public import Mettapedia.SetTheory.Profiles.ProfileConstructiveFinite
+public import Mathlib.Data.List.Nodup
+
+@[expose] public section
 
 /-!
 # Constructed finite function search
@@ -152,3 +156,5 @@ theorem size_eq_of_equiv [Enumeration α] [Enumeration β] (equivalence : α ≃
     (size_le_of_injective equivalence.symm equivalence.symm.injective)
 
 end Mettapedia.SetTheory.Profiles.ConstructiveFinite
+
+end

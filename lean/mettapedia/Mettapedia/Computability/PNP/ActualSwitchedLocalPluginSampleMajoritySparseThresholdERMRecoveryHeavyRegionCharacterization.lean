@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginSampleMajorityObstruction
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoverySurjectiveHeavyRegionCharacterization
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginSampleMajorityObstruction
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoverySurjectiveHeavyRegionCharacterization
 
 /-!
 # PNP crux: unrestricted sample-level plug-in majority does not escape the
@@ -20,6 +22,8 @@ So the route cannot rescue unrestricted sample-level plug-in majority by
 leaving the visible-budget regime and appealing only to the later recovery
 threshold.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

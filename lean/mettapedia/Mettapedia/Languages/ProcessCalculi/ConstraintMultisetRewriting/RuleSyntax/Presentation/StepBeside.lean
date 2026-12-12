@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Direct
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Direct
 
 /-!
 # A firing of a part is a firing of the whole, on `RuleSyntax.step`
@@ -14,6 +16,9 @@ infinitely many. The proof reads the firing on bags (`Direct.bag_of_admitted`) a
 
 Existence: `beside_holds`, the token state of `Direct`'s examples beside a row `7`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -55,8 +60,8 @@ another one with disjoint identities and trivial knowledge, whose result's bag i
 the other's. -/
 theorem admitted_beside [Infinite O] (positive : ∀ r ∈ rules, Positive r) {s t : State Rows O}
     (apart : Disjoint s.present t.present) (knowledgeS : Trivial s.knowledge) (knowledgeT : Trivial t.knowledge)
-    (g : Firing O (ext ground) {r | r ∈ rules} s.frame) (admitted : (groundStep O rules).Admits (s := s) g) :
-    ∃ (g' : Firing O (ext ground) {r | r ∈ rules} (unionState s t).frame)
+    (g : Firing O (ext ground) (Program.ofList rules) s.frame) (admitted : (groundStep O rules).Admits (s := s) g) :
+    ∃ (g' : Firing O (ext ground) (Program.ofList rules) (unionState s t).frame)
       (admitted' : (groundStep O rules).Admits (s := unionState s t) g'),
       stateBag ((groundStep O rules).result g' admitted') =
         stateBag ((groundStep O rules).result g admitted) + stateBag t := by
@@ -72,7 +77,7 @@ def sevenState : State Rows ℕ := ⟨PUnit.unit, [], {1}, fun _ => .sym 7⟩
 
 /-- **Existence**: the token state of `Direct`'s examples fires beside a row `7`. -/
 theorem beside_holds :
-    ∃ (g : Firing ℕ (ext ground) {r | r ∈ Examples.demo} (unionState Examples.tokenState sevenState).frame),
+    ∃ (g : Firing ℕ (ext ground) (Program.ofList Examples.demo) (unionState Examples.tokenState sevenState).frame),
       (groundStep ℕ Examples.demo).Admits (s := unionState Examples.tokenState sevenState) g := by
   obtain ⟨-, g, admitted, -⟩ := Examples.direct_holds (relEnv := Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv.empty)
   obtain ⟨g', admitted', -⟩ := admitted_beside Examples.demo_positive (s := Examples.tokenState)

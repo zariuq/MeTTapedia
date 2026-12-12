@@ -1,10 +1,21 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilQueryGrowth
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedQueryPackets
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedNestedQueryControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedGuardedCandidateBatchControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilQueryGrowth
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilQueryGrowth
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedQueryPackets
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedQueryPackets
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedNestedQueryControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedNestedQueryControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedGuardedCandidateBatchControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedGuardedCandidateBatchControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedQueryGrowth
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedQueryGrowth
 
 /-! Completed growth, local versus public packets, aliasing writes, and the
 failure controls that forbid counting a stopped prefix as a completed round. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

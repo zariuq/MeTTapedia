@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramExponentialHom
-import Mettapedia.OSLF.Syntax.CategoricalBindingClosedTargetChange
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramExponentialHom
+public import Mettapedia.OSLF.Syntax.CategoricalBindingClosedTargetChange
 
 /-!
 # Actual selected program exponentials in classifier presheaves
@@ -9,6 +11,9 @@ program object by a natural equivalence of its sections. Its sections are read
 at the actual stage-and-parameter product, and reconstructed by its product
 universal property and contextual abstraction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

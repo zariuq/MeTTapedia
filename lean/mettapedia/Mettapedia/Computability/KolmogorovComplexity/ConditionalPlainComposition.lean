@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalPlainComplexity
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalLowerChainRule
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalPlainComplexity
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalLowerChainRule
 
 /-!
 # Uniform postcomposition of plain descriptions
@@ -9,6 +11,8 @@ transformation on that output. The transformation is length-delimited once;
 the producer occupies the remaining plain payload. Its length is not doubled.
 One compiler overhead is fixed before the transformation, condition or source.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

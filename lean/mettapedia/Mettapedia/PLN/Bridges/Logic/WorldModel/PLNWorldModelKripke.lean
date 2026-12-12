@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.PLNWorldModelCrispSpecialization
-import Foundation.Modal.Kripke.Basic
+module
+
+public import Mettapedia.PLN.WorldModel.PLNWorldModelCrispSpecialization
+public import Foundation.Modal.Kripke.Basic
 
 /-!
 # Kripke models as a crisp world model
@@ -12,6 +14,8 @@ model of the crisp semantics `PointedKripke.satisfies`
 consequence lifting and query equivalence are the generic theorems of that
 module at this semantics.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripke
 

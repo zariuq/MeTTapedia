@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
 
 /-!
 # Guards as syntax: a guard logic over a frame's terms
@@ -27,6 +29,8 @@ are written in the syntax (`Step.GuardedBy`) has the existing semantics.
   (`checkGuard_sat`), so its admission is `firstOrder_valid_iff_asks`. Predicate queries, whose region
   is an arbitrary function of the solution, stay opaque.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

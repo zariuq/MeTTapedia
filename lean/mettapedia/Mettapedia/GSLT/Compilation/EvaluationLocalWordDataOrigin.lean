@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordBetaTransaction
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordBetaTransaction
 
 /-! # Origin of the native plan and beta declarations
 
@@ -6,6 +8,9 @@ The full raw store contains the emitted initial declarations. A later
 transfer cannot manufacture a different declaration, including when a
 dynamic guard restores its continuation.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.DataOrigin
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

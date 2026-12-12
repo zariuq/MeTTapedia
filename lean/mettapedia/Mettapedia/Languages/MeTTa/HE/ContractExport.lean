@@ -1,10 +1,15 @@
-import Mettapedia.Languages.MeTTa.HE.ContractCatalog
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ContractCatalog
 
 /-!
 # HE Contract Export
 
 Artifact export/check layer for the HE execution-contract catalog.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.ExecutionContract
 

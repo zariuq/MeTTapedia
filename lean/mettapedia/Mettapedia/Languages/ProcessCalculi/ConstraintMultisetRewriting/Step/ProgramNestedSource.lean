@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramEquationsVersions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramEquationsVersions
 
 /-!
 # Nested calls: evaluation contexts, and the frame-stack machine that implements them
@@ -37,6 +39,8 @@ surface inserts `call` and `pair` by position and declared type.
 The machine's translation into firings of the ordinary step, with adequacy both ways, is in
 `ProgramNested`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

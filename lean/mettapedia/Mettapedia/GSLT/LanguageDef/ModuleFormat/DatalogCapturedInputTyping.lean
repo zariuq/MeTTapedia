@@ -1,4 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogInputProjection
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogInputProjection
+
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogInputProjection
+
+@[expose] public section
 
 /-! Successful capture establishes input typing. Groundness, column types and
 integer widths follow from the actual host decoder, rather than being extra
@@ -11,7 +17,7 @@ namespace Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogRuntimeCompiler
 open Mettapedia.Languages.Datalog
 private abbrev HostAtom := Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
-theorem hostValues_typed (types : List AttributeType) (rows : List HostAtom)
+theorem hostValues_typed (types : List AttributeType) (rows : List Mettapedia.Languages.MeTTa.OSLFCore.Atom)
     (values : List Mettapedia.Languages.Datalog.Value)
     (arity : types.length = rows.length)
     (read : (types.zip rows).mapM (fun (type, row) => hostValue type row) = some values) :
@@ -37,7 +43,7 @@ theorem hostValues_typed (types : List AttributeType) (rows : List HostAtom)
           subst values
           exact .cons (hostValue_typed type row value first) (ih rows rest tailArity tail)
 
-theorem captureRow_typed (separator : String) (program : Program) (row : HostAtom)
+theorem captureRow_typed (separator : String) (program : Program) (row : Mettapedia.Languages.MeTTa.OSLFCore.Atom)
     (facts : List GroundFact) (read : captureRow separator program row = .ok facts) :
     ∀ fact ∈ facts, StaticTyping.FactTyped (ProgramStatic.signature program) fact := by
   cases row with
@@ -84,7 +90,7 @@ theorem captureRow_typed (separator : String) (program : Program) (row : HostAto
                 subst fact
                 exact ⟨types, declared, hostValues_typed types rows values (by simpa using arity) decoded⟩
 
-theorem capture_typed (separator : String) (program : Program) (rows : List HostAtom)
+theorem capture_typed (separator : String) (program : Program) (rows : List Mettapedia.Languages.MeTTa.OSLFCore.Atom)
     (facts : List GroundFact) (read : capture separator program rows = .ok facts) :
     ∀ fact ∈ facts, StaticTyping.FactTyped (ProgramStatic.signature program) fact := by
   induction rows generalizing facts with

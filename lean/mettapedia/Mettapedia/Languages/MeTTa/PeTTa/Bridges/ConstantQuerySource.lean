@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FirstQueryCursor
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.OncePrimitiveSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FirstQueryCursor
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.OncePrimitiveSource
 
 /-!
 # First-witness queries with inert scalar payloads
@@ -10,6 +12,9 @@ observer may forget its value; query execution itself may not replace it
 with true or interpret false as absence. Expression-shaped and variable
 templates need separate source-body certificates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,11 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.LevelPackage
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectShape
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.Model
-import Mettapedia.TypeTheory.UniverseLevel.Names
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.ConstantRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.LevelPackage
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectShape
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.Model
+public import Mettapedia.TypeTheory.UniverseLevel.Names
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.ConstantRenaming
+import all Init.Prelude
 
 /-!
 # The object package with every level instance
@@ -52,6 +55,9 @@ occur at spines of computing constants, and at most one applies.
   (`objectRulesInstances_poly_j`), and the proposed recursor with its motive at
   the level parameter `0` is `numRecAt (param 0)` (`objectRulesInstances_poly_numRec`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

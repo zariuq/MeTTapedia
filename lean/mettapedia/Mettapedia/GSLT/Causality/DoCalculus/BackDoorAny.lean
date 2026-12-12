@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Causality.DoCalculus.BackDoorCheck
-import Mettapedia.GSLT.Causality.DoCalculus.Derivation
-import Mettapedia.GSLT.Causality.DoCalculus.LatentMargin
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.BackDoorCheck
+public import Mettapedia.GSLT.Causality.DoCalculus.Derivation
+public import Mettapedia.GSLT.Causality.DoCalculus.LatentMargin
 
 /-!
 # Back door for an arbitrary admissible set
@@ -16,6 +18,9 @@ the treatment are deleted. The derivation below turns `P(y | do(x))` into
 only the treatment, the outcome, and the adjustment set, so the query
 `Factors` through the margin that sums out every other vertex.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

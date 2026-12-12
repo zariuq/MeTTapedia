@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13AppendixDPublicSyntaxDiscipline
+module
+
+public import Mettapedia.Computability.PNP.PNPv13AppendixDPublicSyntaxDiscipline
 
 /-!
 # Regression tests for Appendix D public syntax discipline
@@ -7,6 +9,8 @@ These checks pin down the strengthened blocker: adding D.29--D.31 neutral
 public syntax normalization to the bounded-local locked core still does not
 imply Appendix D.8.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

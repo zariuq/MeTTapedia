@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationNativeComparison
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationNativeComparison
 
 /-!
 # Independent atomic readings of native translation comparisons
@@ -8,6 +10,9 @@ equality arrows at embedded base objects and fresh names. Only these atomic
 codes agree literally. General equalizer presentations retain the coherent
 comparison obtained from independent models.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,25 +1,28 @@
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
-import Mettapedia.OSLF.Framework.GeneralReferenceAgreement
-import Mettapedia.OSLF.MeTTaIL.GeneralExecutionTotalAdmission
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledReadout
-import Mettapedia.GSLT.LanguageDef.CollectionNestedConsumerControls.ActualSum
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledCoverage
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
-import Mettapedia.OSLF.MeTTaIL.ReferenceStep
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceContinuation
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionTraceAccounting
-import Mettapedia.OSLF.MeTTaIL.ConditionalEquationExecution
-import Mettapedia.OSLF.MeTTaIL.ContextualAuthoredEquationExecution
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineComparison
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleReceiptSource
-import Mettapedia.OSLF.MeTTaIL.CanonicalMatching
-import Mettapedia.OSLF.MeTTaIL.CanonicalFiring
-import Mettapedia.GSLT.LanguageDef.EquationInvariant
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseNullaryTransport
-import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+public import Mettapedia.OSLF.Framework.GeneralReferenceAgreement
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionTotalAdmission
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledReadout
+public import Mettapedia.GSLT.LanguageDef.CollectionNestedConsumerControls.ActualSum
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledCoverage
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStep
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceContinuation
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionTraceAccounting
+public import Mettapedia.OSLF.MeTTaIL.ConditionalEquationExecution
+public import Mettapedia.OSLF.MeTTaIL.ContextualAuthoredEquationExecution
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineComparison
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleReceiptSource
+public import Mettapedia.OSLF.MeTTaIL.CanonicalMatching
+public import Mettapedia.OSLF.MeTTaIL.CanonicalFiring
+public import Mettapedia.GSLT.LanguageDef.EquationInvariant
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseNullaryTransport
+public import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
+public meta import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceContinuation
 
 /-!
 # Authored nested workflow and retained guard controls
@@ -28,6 +31,8 @@ The actual module rule matches a bag inside a workflow. Jobs include the
 workflow occurrence under its workspace container. Each physical token
 allocation starts its own retained premise continuation.
 -/
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 #module_file "../../../../../metta/gslt/module/CollectionNestedGuardedPetri.module"

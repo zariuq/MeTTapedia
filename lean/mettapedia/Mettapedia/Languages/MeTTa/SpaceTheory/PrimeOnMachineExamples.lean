@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PrimeOnMachine
-import Mettapedia.Languages.MeTTa.SpaceTheory.PrimeOnTransformExamples
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PrimeOnMachine
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PrimeOnTransformExamples
 
 /-! Tests at the shared machine boundary, including actual cursor execution. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -15,7 +20,7 @@ open CallTimeChoice (Outcome Store Comp Program)
 open CallTimeChoiceInstructions.Controls (effectful twice pair)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachine (Row metadataAt)
 
-private def inspect (r : CallTimeChoice.Result) : Outcome × List Nat :=
+def inspect (r : CallTimeChoice.Result) : Outcome × List Nat :=
   (r.1, r.2.trace)
 
 def reportsWithTrace (p : Program) (code : Comp) (demand : Demand)
@@ -46,7 +51,7 @@ theorem need_cannot_replay_the_effect :
     ¬ reportsWithTrace [] (.need effectful twice) .ordered [(.ok (pair (.sym 1) (.sym 1)), [9, 9])] :=
   fun fired => PrimeOnTransform.Examples.need_cannot_replay_the_effect ((transform_iff _ _ _ _).mp fired)
 
-private def emitAndReturn : Comp := .emit 7 (.ret (.sym 8))
+def emitAndReturn : Comp := .emit 7 (.ret (.sym 8))
 
 theorem emit_reports_at_two_ticks :
     reportsWithTrace [] emitAndReturn .timed [[], [(.ok (.sym 8), [7])]] :=
@@ -57,13 +62,13 @@ theorem emit_cannot_report_at_one_tick :
   fun fired => PrimeOnTransform.Examples.emit_and_return_cannot_complete_one_tick_early
     ((transform_iff _ _ _ _).mp fired)
 
-private abbrev Raw := Mettapedia.Machines.TIsa.Derivation.Store Row
+abbrev Raw := Mettapedia.Machines.TIsa.Derivation.Store Row
 
-private def run (n : Nat) : Option Raw :=
+def run (n : Nat) : Option Raw :=
   (List.replicate n ()).foldlM (fun before _ => runFiring? [] 1000 0 before)
     (initial Store.empty [] emitAndReturn).val
 
-private def complete? (store : Raw) : Bool :=
+def complete? (store : Raw) : Bool :=
   let wanted : Row := .control 2 (.returned [(.ok (.sym 8), 1)] [])
   store.occurrences.any (fun o => decide (o.2 = wanted)) &&
     decide (metadataAt (store.occurrences.map Prod.snd) 1 = some (0,[7]))

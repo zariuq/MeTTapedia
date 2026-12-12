@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.Compression.ScopedTemplates
-import Mettapedia.OSLF.Syntax.BindingWireCodec
+module
+
+public import Mettapedia.Algorithms.Compression.ScopedTemplates
+public import Mettapedia.OSLF.Syntax.BindingWireCodec
 
 /-!
 # Finite operator-table instance of the shared scoped wire
@@ -14,6 +16,8 @@ base operator ordinals, and a zero/one-tagged base/parameter sum in schemas.
 Public registration additionally checks its declared-sort inventory and
 parameter-role metadata. These laws do not certify the host implementation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

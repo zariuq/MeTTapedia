@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
 
 /-!
 # Optimization Contract Manifest
@@ -23,6 +25,8 @@ build.rs / CI                      ← Rust consumes at build time
 - ZamContracts.lean: trie backend transfer
 - Export.lean: existing LanguageDef → Rust export
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.OptManifest
 
@@ -145,20 +149,20 @@ def manifestFor (lang : LanguageDef)
 
 /-! ## §4: JSON Renderer -/
 
-private def jsonEscape (s : String) : String :=
+def jsonEscape (s : String) : String :=
   (s.replace "\\" "\\\\").replace "\"" "\\\"" |>.replace "\n" "\\n"
 
-private def jsonStr (s : String) : String :=
+def jsonStr (s : String) : String :=
   "\"" ++ jsonEscape s ++ "\""
 
-private def jsonField (indent : String) (key : String) (val : String) : String :=
+def jsonField (indent : String) (key : String) (val : String) : String :=
   indent ++ jsonStr key ++ ": " ++ val
 
-private def renderBackendScope : BackendScope → String
+def renderBackendScope : BackendScope → String
   | .anyRelEnv => jsonStr "any_relation_env"
   | .emptyRelEnv => jsonStr "empty_relation_env"
 
-private def renderPrecondition : OptPrecondition → String
+def renderPrecondition : OptPrecondition → String
   | .runtime desc =>
     "{ " ++ jsonStr "type" ++ ": " ++ jsonStr "runtime" ++ ", " ++
             jsonStr "condition" ++ ": " ++ jsonStr desc ++ " }"
@@ -168,7 +172,7 @@ private def renderPrecondition : OptPrecondition → String
   | .always =>
     "{ " ++ jsonStr "type" ++ ": " ++ jsonStr "always" ++ " }"
 
-private def renderContract (c : OptContract) : String :=
+def renderContract (c : OptContract) : String :=
   let i := "        "
   "      {\n" ++
   jsonField i "id" (jsonStr c.id) ++ ",\n" ++
@@ -179,7 +183,7 @@ private def renderContract (c : OptContract) : String :=
   jsonField i "description" (jsonStr c.description) ++ "\n" ++
   "      }"
 
-private def renderSpecPair (sp : SpecPair) : String :=
+def renderSpecPair (sp : SpecPair) : String :=
   let i := "        "
   "      {\n" ++
   jsonField i "base_lang" (jsonStr sp.baseLang) ++ ",\n" ++
@@ -187,7 +191,7 @@ private def renderSpecPair (sp : SpecPair) : String :=
   jsonField i "lean_theorem" (jsonStr sp.leanTheorem) ++ "\n" ++
   "      }"
 
-private def jsonArray (items : List String) : String :=
+def jsonArray (items : List String) : String :=
   if items.isEmpty then "[]"
   else "[\n" ++ String.intercalate ",\n" items ++ "\n    ]"
 

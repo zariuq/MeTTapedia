@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.RelativePushout
+module
+
+public import Mettapedia.GSLT.Logic.RelativePushout
 
 /-!
 # Complete relative pushouts against an identity arrow
@@ -7,6 +9,8 @@ The chosen candidate is the supplied second span object. The other
 candidate's second leg is the actual unique mediator, and all three
 factor equations are checked.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

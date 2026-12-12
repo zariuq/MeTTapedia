@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationCaptureCuts
-import Mettapedia.GSLT.LanguageDef.TypedSupportSubstitution
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationCaptureCuts
+public import Mettapedia.GSLT.LanguageDef.TypedSupportSubstitution
 
 /-! # Exact dependency test for descending scope cuts
 
@@ -8,6 +10,9 @@ captured object. Variables bound by a nested lambda or substitution are
 accounted for at their own depth. All ambient variables above the captured
 prefix remain available.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationCaptureCuts
 open Mettapedia.OSLF.MeTTaIL

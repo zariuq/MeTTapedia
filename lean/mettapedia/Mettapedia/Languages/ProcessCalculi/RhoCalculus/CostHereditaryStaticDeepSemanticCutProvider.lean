@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryPairRecursion
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticDeepAtomExposure
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticPairApex
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryPairRecursion
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticDeepAtomExposure
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticPairApex
 
 /-!
 # Deep atom-shell cases for the rho semantic-cut provider
@@ -10,6 +12,9 @@ shell exposure to the proof-relevant semantic-cut interface.  They preserve
 the exact stopped occurrence and invoke the well-founded child callback only
 on its certified boundary payload.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

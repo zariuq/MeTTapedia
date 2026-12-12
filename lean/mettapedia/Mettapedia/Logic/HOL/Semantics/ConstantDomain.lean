@@ -1,8 +1,10 @@
-import Mathlib.Topology.Sets.Opens
-import Mathlib.Topology.MetricSpace.Pseudo.Defs
-import Mathlib.Analysis.Normed.Field.Basic
-import Mettapedia.Logic.HOL.Semantics.FrameValued
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkinGeneral
+module
+
+public import Mathlib.Topology.Sets.Opens
+public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+public import Mathlib.Analysis.Normed.Field.Basic
+public import Mettapedia.Logic.HOL.Semantics.FrameValued
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkinGeneral
 
 /-!
 # The constant-domain schema separates the intuitionistic semantics
@@ -26,6 +28,8 @@ Hence neither Kripke class is complete for the calculus, while the
 Heyting-valued class is (`HeytingSem.provable_iff_heytingConsequence_param_free`);
 `CD` separates the two consequence relations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 
@@ -153,7 +157,7 @@ namespace ConstantDomainCountermodel
 def puncture : Opens ℝ := ⟨{0}ᶜ, isOpen_compl_singleton⟩
 
 /-- The open interval `(-1/(n+1), 1/(n+1))`. -/
-def shrink (n : ℕ) : Opens ℝ := ⟨Metric.ball 0 (1 / ((n : ℝ) + 1)), Metric.isOpen_ball⟩
+noncomputable def shrink (n : ℕ) : Opens ℝ := ⟨Metric.ball 0 (1 / ((n : ℝ) + 1)), Metric.isOpen_ball⟩
 
 theorem puncture_sup_shrink (n : ℕ) : puncture ⊔ shrink n = ⊤ := by
   refine eq_top_iff.mpr fun x _ => ?_

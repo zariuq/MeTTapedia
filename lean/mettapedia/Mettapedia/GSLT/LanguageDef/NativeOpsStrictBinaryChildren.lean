@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsShortCircuitCorrespondence
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsShortCircuitCorrespondence
 
 /-!
 # Strict binary composition over proved children
@@ -6,6 +8,8 @@ import Mettapedia.GSLT.LanguageDef.NativeOpsShortCircuitCorrespondence
 Operands may include independently justified reads. Their established state,
 type and frame laws are composed in the actual left-to-right evaluation order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

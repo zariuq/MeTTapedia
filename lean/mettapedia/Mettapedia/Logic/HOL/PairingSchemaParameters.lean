@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.PairingReconstructionSchemas
-import Mettapedia.Logic.HOL.ProofSyntaxInterpretation
+module
+
+public import Mettapedia.Logic.HOL.PairingReconstructionSchemas
+public import Mettapedia.Logic.HOL.ProofSyntaxInterpretation
 
 /-!
 # A schematic pairing signature with explicit membership evidence
@@ -8,6 +10,8 @@ The four objects and two operations are symbolic parameters. The retained
 injectivity program uses the supplied membership schema; the signature
 declares no axiom. An interpretation supplies actual typed operation terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

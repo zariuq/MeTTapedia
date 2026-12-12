@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RawConfig
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Normalization
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ScopedRefinement
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RawConfig
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Normalization
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ScopedRefinement
 
 /-!
 # Pure erasure is invariant under raw cost normalization
@@ -9,6 +11,9 @@ The executable normalizer flattens and orders parallel components and applies
 the static quote/drop name equation.  These presentation changes preserve the
 pure rho process up to the established structural congruence.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

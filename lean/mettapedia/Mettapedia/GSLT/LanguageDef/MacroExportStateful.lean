@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.MacroExportPlan
-import Mettapedia.Languages.C11.IntegerConversion
+module
+
+public import Mettapedia.GSLT.LanguageDef.MacroExportPlan
+public import Mettapedia.Languages.C11.IntegerConversion
 
 /-!
 # What a macro use does, and what its readable export does
@@ -42,6 +44,8 @@ Operands of unsequenced operators are evaluated left to right here.
 `MacroExportOrder` states when that choice is unobservable, and every recorded
 export is checked against it.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.MacroExportStateful
 

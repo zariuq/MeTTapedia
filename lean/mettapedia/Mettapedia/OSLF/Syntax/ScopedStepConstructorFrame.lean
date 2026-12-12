@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
 
 /-!
 # Constructor data for a scoped recursive premise
@@ -10,6 +12,9 @@ candidate. This is the recursive constructor data required by an indexed
 operational presentation; equal candidates may still occupy different list
 positions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

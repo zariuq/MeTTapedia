@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionObservations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionObservations
 
 /-!
 # Taking a region's whole fiber: one rule for "replace it if there is one, insert it otherwise"
@@ -20,6 +22,8 @@ An add that replaced what its region held would not be a make: two such adds int
 orders, end with different occurrences (`Controls.overwriting_adds_depend_on_order`), while makes of fresh
 occurrences commute (`makes_commute`). Replacing is a take and a make.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.BitFamilyUniformRecoveryBinary
+module
+
+public import Mettapedia.Computability.PNP.BitFamilyUniformRecoveryBinary
 
 /-!
 # Regression checks for binary-input bit-family recovery
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.BitFamilyUniformRecoveryBinary
 These wrappers pin the `s < m` specialization of the finite bit-budget recovery
 threshold on two-point input domains.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.BitFamilyUniformRecoveryBinaryRegression
 

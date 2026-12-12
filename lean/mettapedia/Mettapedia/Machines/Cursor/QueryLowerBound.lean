@@ -1,6 +1,8 @@
-import Mettapedia.Machines.Cursor.Protocol
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.Range
+module
+
+public import Mettapedia.Machines.Cursor.Protocol
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Range
 
 /-!
 # An adversary lower bound for observing an arbitrary input prefix
@@ -18,6 +20,8 @@ effectful search, or executions carrying previously acquired information.
 The prefix-reading client attains the bound. Its implementation is independent
 of the correctness specification, and both use the shared cursor evaluator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ProgramCases
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ProgramCases
 
 /-! # Exact main-phase boundaries of the assembled source program -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

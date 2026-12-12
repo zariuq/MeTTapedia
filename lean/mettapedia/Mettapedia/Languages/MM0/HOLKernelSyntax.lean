@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Kernel.DeclarationAdmission
-import Mettapedia.Logic.HOL.Syntax.BindingDepth
+module
+
+public import Mettapedia.Languages.MM0.Kernel.DeclarationAdmission
+public import Mettapedia.Logic.HOL.Syntax.BindingDepth
 
 /-!
 # Intrinsic HOL terms in the maintained MM0 kernel signature
@@ -14,6 +16,8 @@ and theorem derivability are distinct judgments. The formation results here
 concern the first of these. Substitution independence and interpretation of
 the HOL typing and inference rules carry additional obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPublication
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPublication
 
 /-!
 # Actual unfinished updates still give exact conditional answers
@@ -12,6 +14,8 @@ This is an answer semantics, not an additional stored-row constructor or a
 completed native publication protocol. The logical equation package does
 not prescribe physical copying or a store representation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

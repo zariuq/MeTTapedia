@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Decision.Machine.ModalTrace
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.Machine.ModalTrace
 
 /-!
 # Retained structural witnesses
@@ -8,6 +10,9 @@ answer has checked every enumerated decomposition; the structural backend's
 coverage theorem transports that absence to all semantic decompositions.
 Neither claim treats structural work as an operational transition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

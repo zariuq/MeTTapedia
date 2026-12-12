@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachineProjection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachineProjection
 
 /-!
 # Bounded published data and one physical protocol token
@@ -8,6 +10,9 @@ A waiting heap may additionally contain one specified request, cursor or
 reply occurrence. The token is a physical occurrence, so duplicate labels
 cannot hide replayable protocol resources.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

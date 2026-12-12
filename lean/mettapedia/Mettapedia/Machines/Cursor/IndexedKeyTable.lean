@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.IndexedKeyLookup
+module
+
+public import Mettapedia.Machines.Cursor.IndexedKeyLookup
 
 /-!
 # Immutable aligned key and payload arrays
@@ -7,6 +9,8 @@ A table is constructed once. Binary lookup reads only its key array and then
 one payload position. Key/payload alignment and strict ordering are part of
 the representation invariant, not facts inferred from a successful lookup.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

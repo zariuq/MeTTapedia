@@ -1,4 +1,34 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.CategoricalOperationalCommunication
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.CategoricalOperationalCommunication
+
+import all Mettapedia.Languages.ProcessCalculi.PolyadicPi.CategoricalOperationalCommunication
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Whole-function endpoints of the retained COMM arrows
@@ -24,7 +54,9 @@ open BindingEquationalModels (argsEnvironment)
 open IntrinsicScopedConditionalPresheaf MultiBinderPresheaf
 open IntrinsicScopedLocalPolynomial
 
-private abbrev rules := AuthoredOperationalProfile.rules
+namespace ReadoutInternal
+protected abbrev rules := AuthoredOperationalProfile.rules
+end ReadoutInternal
 
 attribute [local irreducible] BindingEquationQuotientModel.operation
 
@@ -141,7 +173,7 @@ theorem binary_identity (context : Ctx sig) :
 
 theorem unary_source_body (world : Base) (channel datum : names.obj world)
     (body : unaryBodies.obj world) :
-    (conclusionJudgment rules algebra (unaryOccurrence world channel datum body)).2.2.1 =
+    (conclusionJudgment AuthoredOperationalProfile.rules algebra (unaryOccurrence world channel datum body)).2.2.1 =
       algebra.operation Op.par
         (.cons (algebra.operation Op.out1
           (.cons (programsAtEquiv algebra .nm world channel)
@@ -155,7 +187,7 @@ theorem unary_source_body (world : Base) (channel datum : names.obj world)
 
 theorem binary_source_body (world : Base) (channel first second : names.obj world)
     (body : binaryBodies.obj world) :
-    (conclusionJudgment rules algebra (binaryOccurrence world channel first second body)).2.2.1 =
+    (conclusionJudgment AuthoredOperationalProfile.rules algebra (binaryOccurrence world channel first second body)).2.2.1 =
       algebra.operation Op.par
         (.cons (algebra.operation Op.out2
           (.cons (programsAtEquiv algebra .nm world channel)
@@ -176,7 +208,7 @@ theorem unaryEvent_source (world : Base) (channel datum : names.obj world)
           (CategoricalOperations.input algebra).app world (channel, body)) := by
   apply (programsAtEquiv algebra .pr world).injective
   rw [source_readout]
-  change (conclusionJudgment rules algebra (unaryOccurrence world channel datum body)).2.2.1 = _
+  change (conclusionJudgment AuthoredOperationalProfile.rules algebra (unaryOccurrence world channel datum body)).2.2.1 = _
   rw [unary_source_body, CategoricalOperations.parallel_readout,
     CategoricalOperations.output_readout, CategoricalOperations.input_readout]
 
@@ -188,7 +220,7 @@ theorem binaryEvent_source (world : Base) (channel first second : names.obj worl
           (CategoricalOperations.receive algebra).app world (channel, body)) := by
   apply (programsAtEquiv algebra .pr world).injective
   rw [source_readout]
-  change (conclusionJudgment rules algebra (binaryOccurrence world channel first second body)).2.2.1 = _
+  change (conclusionJudgment AuthoredOperationalProfile.rules algebra (binaryOccurrence world channel first second body)).2.2.1 = _
   rw [binary_source_body, CategoricalOperations.parallel_readout,
     CategoricalOperations.send_readout, CategoricalOperations.receive_readout]
 
@@ -253,3 +285,5 @@ theorem binaryEvent_target (world : Base) (channel first second : names.obj worl
   exact joined.symm
 
 end Mettapedia.Languages.ProcessCalculi.PolyadicPi.CategoricalOperational
+
+end

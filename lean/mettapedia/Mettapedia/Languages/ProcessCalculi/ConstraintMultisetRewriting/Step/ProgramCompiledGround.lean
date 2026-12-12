@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramEquations
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramAdequacy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramEquations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramAdequacy
 
 /-!
 # Ground calls: two-way unification against a ground call is matching
@@ -13,6 +15,9 @@ rewrite at the root (`GRewrite`), and conversely (`eqStep_ground_iff`, `eqRuns_g
 `GRewrite` is the semantics of a program on ground S-expressions: an equation whose left-hand side
 matches the expression replaces it by its right-hand side under the match.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

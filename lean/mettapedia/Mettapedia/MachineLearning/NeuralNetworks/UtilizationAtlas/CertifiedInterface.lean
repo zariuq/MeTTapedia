@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.ActiveProbing
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.ActiveProbing
 
 /-!
 # The utilization-atlas certified interface
@@ -9,6 +11,9 @@ licensed recommendations, and operational diagnostics.  It also gives a
 kernel-counted family-level ledger separating direct theorem lifts from new
 atlas content and explicit scope boundaries.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas
 

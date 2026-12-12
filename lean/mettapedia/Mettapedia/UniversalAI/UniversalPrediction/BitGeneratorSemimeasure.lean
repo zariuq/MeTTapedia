@@ -1,7 +1,11 @@
-import Mettapedia.Computability.BitGenerator
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.Basic
+module
+
+public import Mettapedia.Computability.BitGenerator
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.Basic
 
 /-! # Prefix probabilities of one-way bit generators -/
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

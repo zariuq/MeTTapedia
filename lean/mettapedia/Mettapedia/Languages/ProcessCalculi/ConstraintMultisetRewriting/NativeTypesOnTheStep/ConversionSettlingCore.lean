@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.DecidedStores
-import Mathlib.Combinatorics.Quiver.ReflQuiver
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.DecidedStores
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
 
 /-!
 # Settling by conversion: the agreement-closed rule, and a fully sound settling step
@@ -35,6 +37,9 @@ and asks each made row to convert along the plan (`ConvertingShapes`) instead of
   an initial solution (`ideal_converting_admits`), so on decided information it admits exactly the
   firings admitted by conversion (`ideal_converting_iff_of_decided`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

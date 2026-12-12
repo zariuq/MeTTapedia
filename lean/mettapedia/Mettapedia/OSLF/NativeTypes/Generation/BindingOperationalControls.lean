@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Generation.BindingControls
-import Mettapedia.OSLF.NativeTypes.Generation.ConstructorOrigins
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentSourceReadout
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingControls
+public meta import Mettapedia.OSLF.NativeTypes.Generation.BindingControls
+public import Mettapedia.OSLF.NativeTypes.Generation.ConstructorOrigins
+public meta import Mettapedia.OSLF.NativeTypes.Generation.ConstructorOrigins
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentSourceReadout
+public meta import Mettapedia.OSLF.MeTTaIL.StructuralDescentSourceReadout
 
 /-!
 # Public scoped execution with queries, repeated captures and selected contexts
@@ -12,6 +17,9 @@ come from the authored congruence rules, including queries called below a
 binder. Equal answers retain different rule and row origins.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.NativeTypes.Generation.BindingOperationalControls
@@ -20,7 +28,7 @@ open Mettapedia.OSLF.MeTTaIL Mettapedia.OSLF.MeTTaIL.Syntax
 open GeneralPremise GeneralExecutionAdmission
 open BindingPipeline
 
-private def term : TypeExpr := .base "Term"
+def term : TypeExpr := .base "Term"
 
 def identity : Pattern := .apply "Lam" [.lambda none (.bvar 0)]
 def constantIdentity : Pattern := .apply "Lam" [.lambda none identity]
@@ -382,7 +390,7 @@ def resumed (rows : List ProviderRow) (source : Installed.Source) (first second 
 #guard resumed rows binderProbe 1 1199 == run rows binderProbe 1200
 #guard resumed rows binderProbe 523 677 == run rows binderProbe 1200
 
-private def closedSpec : RuleBindingSpec := {dependencies := [("X", [])], occurrences := []}
+def closedSpec : RuleBindingSpec := {dependencies := [("X", [])], occurrences := []}
 
 theorem actual_capture_rejected :
     ScopedRuleMatching.matchRuleAt sealRule closedSpec 0 captureFailure.term = [] := by

@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LambdaDriverReading
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorAgreement
-import Mettapedia.OSLF.NativeTypes.Runtime.Controls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LambdaDriverReading
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LambdaDriverReading
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorAgreement
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorAgreement
+public import Mettapedia.OSLF.NativeTypes.Runtime.Controls
+public meta import Mettapedia.OSLF.NativeTypes.Runtime.Controls
 
 /-!
 # Controls: the λ-calculus through both front doors
@@ -33,6 +38,9 @@ At budget zero the runtime suspends "some step reaches a `Lam`" at `(λx. x) (λ
 yes. With the runtime as its first strategy, the one front door (`FrontDoorAgreement.askThrough`) answers by the
 runtime where it decides and by its own strategies elsewhere.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

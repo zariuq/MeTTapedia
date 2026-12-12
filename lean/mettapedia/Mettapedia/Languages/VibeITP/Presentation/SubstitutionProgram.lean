@@ -1,5 +1,9 @@
-import Mettapedia.Languages.VibeITP.Presentation.ShiftSignature
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramExtension
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.ShiftSignature
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramExtension
+
+@[expose] public section
 
 /-!
 # Authored Vibe bound-variable substitution
@@ -22,12 +26,13 @@ namespace Mettapedia.Languages.VibeITP.Presentation.ComputationalSubstitution
 open ComputationalData ComputationalShift
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 
-private def call (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
-private def slot (name : String) : Term := .var name
-private def equation (name head : String) (arguments : List Term) (body : Term) : Equation :=
-  ⟨name, head, arguments, body⟩
 
-def substitutionEquations : Program := [
+def substitutionEquations : Program := 
+  let call (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
+  let slot (name : String) : Term := .var name
+  let equation (name head : String) (arguments : List Term) (body : Term) : Equation :=
+    ⟨name, head, arguments, body⟩
+  [
   equation "length" "vibe:list-length" [slot "values"]
     (call "vibe:length-view" [call "nik:list-view" [slot "values"]]),
   equation "length-nil" "vibe:length-view" [.sym "List:Nil"] (natural 0),
@@ -149,8 +154,9 @@ theorem substitutionEquations_disjoint :
   simpa using absent
 
 theorem substitutionProgram_leftLinear : LeftLinear substitutionProgram := by
-  have additional : LeftLinear substitutionEquations := by
-    simp [LeftLinear, substitutionEquations, equation, call, slot, patternVarsList, patternVars]
+  have hAll : substitutionEquations.all (fun e => decide (patternVarsList e.params).Nodup) = true := by decide +kernel
+  have additional : LeftLinear substitutionEquations := fun eq hMem =>
+    of_decide_eq_true (List.all_eq_true.mp hAll eq hMem)
   intro equation member
   rcases List.mem_append.mp member with old | added
   · exact shiftProgram_leftLinear equation old
@@ -162,8 +168,7 @@ theorem substitutionProgram_dataSeparated : DataSeparated substitutionProgram co
     have old := shiftProgram_dataSeparated.undefined head member
     have added : substitutionEquations.defines head = false := by
       simp [constructorHeads] at member
-      rcases member with rfl | rfl | rfl <;>
-        simp [Program.defines, substitutionEquations, equation]
+      rcases member with rfl | rfl | rfl <;> decide +kernel
     change (shiftProgram ++ substitutionEquations).any _ = false
     rw [List.any_append]
     change (shiftProgram.defines head || substitutionEquations.defines head) = false
@@ -198,3 +203,5 @@ theorem binders_computes_in_substitution (table : SignatureTable) (symbol : Spec
   exact binders_computes table symbol
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalSubstitution
+
+end

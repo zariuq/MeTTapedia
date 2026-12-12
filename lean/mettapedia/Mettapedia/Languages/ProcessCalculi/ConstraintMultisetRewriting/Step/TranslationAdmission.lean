@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TranslationDefinitions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TranslationDefinitions
 
 /-!
 # Admission through the translation
@@ -16,6 +18,9 @@ equation guards (`Holds f g ↔ Models g (guards f)`). For a firing `f`:
 The hypothesis of `admission_transfer` is exactly what the translation must supply beyond the
 definition fragment: image factorization of the principal answers the second-order solver returns.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

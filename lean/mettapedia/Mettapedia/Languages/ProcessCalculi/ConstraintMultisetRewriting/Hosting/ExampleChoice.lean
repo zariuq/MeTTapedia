@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Runs
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Unification
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExampleBeta
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Runs
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Unification
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExampleBeta
 
 /-!
 # An equation under a binder, used at two arguments in the two alternatives of a choice, run through
@@ -23,6 +25,8 @@ Controls:
 * `outside_still`: outside the fragment (`run`), the source makes a step (`outside_moves`) and the
   translated program has no firing at all: the translation does not host `run`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -192,10 +196,10 @@ theorem normalForm_unopened : ∀ t ∈ (Comp.apply normalForm : Comp mkeys [] (
 `(app (lam x. $F x) $a)` does not unify with `(pair one one)` modulo syntax. -/
 theorem normal_form_refused :
     ¬ (canonicalAt (Hosting.start N program (.apply normalForm)) (schema N betaEq)
-      (schema_mem N program (List.mem_singleton_self _)) program.equations.length).Admits
+      (schemaSite N program (i := 0) rfl) program.equations.length).Admits
         (Interface.Frames.contextual MSig) (Hosting.start N program (.apply normalForm)) := by
   rw [schema_admitted_iff N (start_represents N program (.apply normalForm) normalForm_unopened)
-    (List.mem_singleton_self _)]
+    (schemaSite N program (i := 0) rfl)]
   rintro ⟨X, target, σ', solved⟩
   have same := (models_singleton σ' _).mp ((models_append σ' [] _).mp solved).2
   have heads : headSymbol (instantiate σ' (instantiate (copyAt mkeys 0) betaEq.lhs)) =
@@ -231,7 +235,7 @@ theorem outside_still (s' : HostState MSig) :
     simp [sym, support, supportArgs] at inside
   have rep := start_represents N noEquations runQuery unopened
   rintro ⟨⟨rule, member, ext, opening, selection, seen⟩, admitted, _⟩
-  rcases (mem_translate N).mp member with control | ⟨e, eMember, _⟩
+  rcases (mem_translate N).mp ⟨member.1, member.2⟩ with control | ⟨e, eMember, _⟩
   · rcases (mem_controlRules N).mp control with rfl | rfl | rfl | rfl | rfl | rfl
     · obtain ⟨_, _, _, B, h, reads, _⟩ := admitted_takes_alternative N rep admitted rfl rfl rfl
         (fun h => ⟨_, _, congrArg observe (instantiate_altN N h _ _)⟩)

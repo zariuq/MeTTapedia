@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.PresheafCodomainFoundation
-import Mettapedia.TypeTheory.PresheafSliceClassifierReadout
-import Mettapedia.GSLT.Topos.PresheafPredicateHigherOrderControls
-import Mathlib.CategoryTheory.Limits.Types.Pullbacks
+module
+
+public import Mettapedia.TypeTheory.PresheafCodomainFoundation
+public import Mettapedia.TypeTheory.PresheafSliceClassifierReadout
+public import Mettapedia.GSLT.Topos.PresheafPredicateHigherOrderControls
+public import Mathlib.CategoryTheory.Limits.Types.Pullbacks
 
 /-!
 # Witness and future controls for presheaf codomain comprehension
@@ -13,6 +15,9 @@ present truth. A commuting square fails Cartesian universality, and a
 presently empty argument object does not make the actual dependent
 product of falsehood inhabited.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

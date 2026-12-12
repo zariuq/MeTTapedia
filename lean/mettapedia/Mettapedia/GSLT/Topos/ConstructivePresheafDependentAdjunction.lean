@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.Topos.ConstructivePresheafDependentFunctions
-import Mathlib.CategoryTheory.Adjunction.Basic
+module
+
+public import Mettapedia.GSLT.Topos.ConstructivePresheafDependentFunctions
+public import Mathlib.CategoryTheory.Adjunction.Basic
 
 /-! # The dependent-section adjunction in hom-set form -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

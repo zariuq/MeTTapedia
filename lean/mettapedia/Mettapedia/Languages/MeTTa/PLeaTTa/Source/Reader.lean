@@ -15,7 +15,11 @@ Main exports: tokenize, tokenizeSExpr, parseFloat?, parseAtomToken, parseTokens,
 Open obligations: float literals are IEEE 64-bit doubles, so values like `0.1` carry the usual binary
   rounding.
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.Source.Runtime
 open Mettapedia.Languages.MeTTa.PLeaTTa.Source

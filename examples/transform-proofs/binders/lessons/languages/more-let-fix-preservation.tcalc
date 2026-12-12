@@ -1,0 +1,11 @@
+; MoreStlc.v, Theorem preservation, for the part with let and fix (theory more-let-fix.tcalc).
+(theorem preservation ((s (step $t $u)) (h (typed $t $T))) (typed $u $T)
+  (induct s
+    (arm ST_AppAbs (val) (invert h (fn arg) (invert fn (body) (body arg)))
+    (arm ST_App1 (s1) (invert h (fn arg) (T_App (ih s1 fn) arg))
+    (arm ST_App2 (val s2) (invert h (fn arg) (T_App fn (ih s2 arg)))
+    (arm ST_Let1 (s1) (invert h (t1 b) (T_Let (ih s1 t1) b))
+    (arm ST_LetValue (val) (invert h (t1 b) (b t1))
+    (arm ST_Fix1 (s1) (invert h (f) (T_Fix (ih s1 f)))
+    (arm ST_FixAbs () (invert h (f) (invert f (body) (body (T_Fix f))))
+    end)))))))))

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.PresheafInterpretation
-import Mathlib.CategoryTheory.Discrete.Basic
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.PresheafInterpretation
+public import Mathlib.CategoryTheory.Discrete.Basic
 
 /-!
 # Dependent computation and declaration-retention controls
@@ -11,6 +13,9 @@ a sum retains both its supplied object and that witness. Two authored
 primitive declarations with the same semantic value remain different
 proof trees, marking the boundary of a value-only interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

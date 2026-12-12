@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseLift
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Presentations
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseLift
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Presentations
 
 /-!
 # Decorations of locally presented coalgebras
@@ -14,6 +16,8 @@ No representatives, enclosing carrier, or decoration are inputs to the
 construction. The theorem does not replace this data by an existential
 smallness assertion whose witnesses would have to be selected.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -80,7 +84,7 @@ def graph (root : State) : AccessiblePointedGraph.{u} where
 /-- The material carrier has the branch bound, independently of state size. -/
 def behaviour (state : State) : HSet.{u} := HSet.mk (graph system state)
 
-private theorem occurrence_length (state : State) (occurrence : Occurrence (graph system state)) :
+theorem occurrence_length (state : State) (occurrence : Occurrence (graph system state)) :
     occurrence.val.1 = 1 := by
   obtain ⟨branch, same⟩ := occurrence.property
   exact (congrArg Sigma.fst same).symm

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TptpFofSkolemizationAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpFofSkolemizationAgreement
 
 /-!
 # Semantic agreement of authored FOF Skolemization
@@ -9,6 +11,9 @@ semantic `skolemizeFrom` function.  The semantic construction does not call
 the rewrite engine; exact execution is inherited from the operational
 agreement theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

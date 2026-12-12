@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.EnteredAsks
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringCursor
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.EnteredAsks
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringCursor
 
 /-!
 # Specializing at a reached store
@@ -8,6 +10,9 @@ The poll uses the current search store, so a later publication can enter
 a different partial evaluation. Non-searching configurations use the
 ordinary poll. The observable source debit is unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

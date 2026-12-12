@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Maximal
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SearchLicences
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Maximal
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SearchLicences
 
 /-!
 # One-key tests for maximal firings
@@ -10,6 +12,8 @@ downward-closed region, testing every one-key extension decides maximality
 relative to the available admission predicate. This test quantifies over
 realizations of the keys, allowing the openings of a larger bag to be reused.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.Amplitude.Configurations
+module
+
+public import Mettapedia.GSLT.Amplitude.Configurations
+
+@[expose] public section
 
 /-!
 # The dual-rail fragment, and the quantum-safe conjecture
@@ -408,3 +412,5 @@ theorem staged_run_preserves {ι : Type*} [Fintype ι] [DecidableEq ι]
 end Corrected
 
 end Mettapedia.GSLT.Amplitude.DualRail
+
+end

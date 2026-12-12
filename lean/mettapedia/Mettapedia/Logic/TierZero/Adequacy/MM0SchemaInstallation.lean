@@ -1,4 +1,8 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0SymbolicExport
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0SymbolicExport
+
+@[expose] public section
 
 /-!
 # Conservative theorem-table and actual kernel-catalog installation
@@ -174,3 +178,5 @@ theorem published_proof_is_base_derivable (wellFormed : theory.WellFormed)
 end Rebuild
 end Installation
 end Mettapedia.Logic.TierZero.Adequacy.MM0SchemaInstallation
+
+end

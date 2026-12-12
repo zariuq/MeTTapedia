@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingModalDiagram
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeModalQualification
-import Mettapedia.OSLF.NativeTypes.Generation.BindingPipeline
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingModalDiagram
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeModalQualification
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingPipeline
 
 /-!
 # Actual authored constructor and receipt interpretation
@@ -11,6 +13,9 @@ constructs the independent operational diagram in the same binding clone as
 the original constructors. The common native evaluator and contextual model
 then interpret those actual families without a supplied realization field.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

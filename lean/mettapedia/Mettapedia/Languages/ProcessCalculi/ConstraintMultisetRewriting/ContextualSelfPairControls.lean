@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUnifierProfiles
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshFrame
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopePullbackControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUnifierProfiles
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshFrame
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopePullbackControls
+-- kernel evaluation of the equalizer context sorts its rows with List.mergeSort
+import all Init.Data.List.Sort.Basic
 
 /-!
 # Same-hole equations preserve local binders and the old active frame
@@ -10,6 +14,8 @@ solution. A lambda may still use its own bound variable. A second control
 retains precisely the unchanged first parameter. The generated answer is
 lifted into the ordinary equation action with the complete old interface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

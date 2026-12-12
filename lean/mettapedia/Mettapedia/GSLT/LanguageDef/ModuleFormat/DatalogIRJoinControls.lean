@@ -1,7 +1,20 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRJoin
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRJoin
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRJoin
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRJoin
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.Repr
+import all Init.Data.ByteArray.Basic
+import all Init.Data.UInt.Basic
 
 /-! Separating clause-compilation controls: shared variables, literal pools,
 range refusal, missing names and retained comparison operations. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.GraphTheory.Solvability
-import Mettapedia.GSLT.GraphTheory.ParallelReduction
+module
+
+public import Mettapedia.GSLT.GraphTheory.Solvability
+public import Mettapedia.GSLT.GraphTheory.ParallelReduction
 
 /-! Positive and negative controls for solvability, head normalization and
 semisensibility. -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory.SolvabilityControls
 

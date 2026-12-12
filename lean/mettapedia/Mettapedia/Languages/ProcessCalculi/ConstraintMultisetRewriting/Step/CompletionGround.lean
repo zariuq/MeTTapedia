@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionCompleteness
-import Mathlib.Data.Sym.Sym2
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionCompleteness
+public import Mathlib.Data.Sym.Sym2
 
 /-!
 # Ground Knuth–Bendix completion: items, the inference rules, soundness and redundancy
@@ -50,6 +52,8 @@ Simplify and Collapse by a rule step and a smaller equation, Compose by two smal
 or apart. Apart redexes commute. Only nested ones are critical, which is why fairness need only
 consider ground critical pairs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

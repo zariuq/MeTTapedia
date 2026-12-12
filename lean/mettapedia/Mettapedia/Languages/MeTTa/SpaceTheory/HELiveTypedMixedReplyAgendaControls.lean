@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedMixedReplyAgenda
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedSymbolReplyAgendaControls
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReportExtension
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedMixedReplyAgenda
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedSymbolReplyAgendaControls
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReportExtension
+-- `cbv` renders the decimal names in the report word, which needs the body of `Nat.repr`
+import all Init.Data.Repr
 
 /-!
 # A genuine typed reply word mixes a cast and a stopped result
@@ -9,6 +13,8 @@ The callback queues a held error containing a live variable and a
 symbol. The symbol runs first and reaches the annotation cast. The
 other reply then returns its marked error through the same receiver.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 6000000
@@ -28,22 +34,25 @@ open IndexedSpaceQuery (NameExtension)
 open MachineReports.UpToRenaming (Fixes)
 open Spec.Eval.Entry (Value)
 open ScheduledAlternatives (EvalWork EvalAgenda SourceStep)
-open private first second reached env execute host operation call entered moved entry demand cursor range reads view views machine scheduled space
-  literal lastOffered subject completed_literal once reports mixedOffered mixedResponse returnedError errorOccurrence variableName
-  afterPacket pairedPacket paired_after_packet seeded carried held keys_seeded carried_into_held seeded_into_carried
-  from Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedSymbolReplyAgendaControls
-open private caller earlier otherEarlier earlierRaw authored requestedKeys diagnosticType empty_exit
-  from Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls
-open private ground external p from Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedSubtypeCursorControls
-open private limits from Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedRawCastControls
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedSymbolReplyAgendaControls (first second reached env execute host operation call entered moved entry demand cursor range reads view views machine scheduled space literal lastOffered subject completed_literal once reports mixedOffered mixedResponse returnedError errorOccurrence variableName afterPacket pairedPacket paired_after_packet seeded carried held keys_seeded carried_into_held seeded_into_carried)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastScopeControls (caller earlier otherEarlier earlierRaw authored requestedKeys diagnosticType empty_exit)
+open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedSubtypeCursorControls (ground external p)
+open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedRawCastControls (limits)
 
-private abbrev State := Session Unit Nat
-private def castItem : EmittedReply := .inl literal
-private def errorItem : EmittedReply := .inl errorOccurrence
-private def jobs := [castItem,errorItem]
-private def mixedStart := afterPacket mixedOffered
-private def errorReport : Answer := .raw (returnedError,[])
-private def mixedReports := reports reached ++ [errorReport]
+protected abbrev State := Session Unit Nat
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedMixedReplyAgendaControls (State)
+protected def castItem : EmittedReply := .inl literal
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedMixedReplyAgendaControls (castItem)
+protected def errorItem : EmittedReply := .inl errorOccurrence
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedMixedReplyAgendaControls (errorItem)
+protected def jobs := [castItem,errorItem]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedMixedReplyAgendaControls (jobs)
+protected def mixedStart := afterPacket mixedOffered
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedMixedReplyAgendaControls (mixedStart)
+protected def errorReport : Answer := .raw (returnedError,[])
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedMixedReplyAgendaControls (errorReport)
+protected def mixedReports := reports reached ++ [errorReport]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedMixedReplyAgendaControls (mixedReports)
 private def stop : Resumption :=
   ⟨⟨call.reduced,returnedError,.ofAtom call.range,space⟩,range.allocation.names.returned,env.rangeReturnToken⟩
 private def stopWord (scope : List String) := (stop.layout range.saved.scope scope).shortcutWord
@@ -64,7 +73,7 @@ private theorem error_resume (state : State) (scope : List String)
   apply resume_range_exact.mpr
   exact ⟨stop,_,reached_readback_exact.mpr ⟨scope,available,by cbv,rfl⟩,rfl,prepare_stopped_range (by cbv)⟩
 
-private theorem error_is_admitted : entry.symbolicReentry env .ready entered.site errorItem := by
+protected theorem error_is_admitted : entry.symbolicReentry env .ready entered.site errorItem := by
   dsimp only [TypedReplyEntry.symbolicReentry]
   intro world ready schedule projected kept pendingShape exited arrived _ _
   have materialized : errorItem.value = returnedError := by cbv
@@ -85,6 +94,7 @@ private theorem error_is_admitted : entry.symbolicReentry env .ready entered.sit
     rw [error_resume world there atScope] at arrived
     have impossible := (Prod.mk.inj (Option.some.inj arrived)).1
     cases impossible
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedMixedReplyAgendaControls (error_is_admitted)
 
 private theorem mixed_cast : EvalWork machine mixedStart (castItem.job entered.site call entered.receiver)
     (reports reached) once := by
@@ -100,11 +110,12 @@ private theorem error_finishes : EvalWork machine once (errorItem.job entered.si
   exact completed_range_publication_iff.mpr ⟨(returnedError,[]),["old"],⟨[],[]⟩,returnedError,[],
     HERawRangeContinuation.readback_of_fixed_word (by cbv),rfl,empty_exit _ _,rfl,rfl⟩
 
-private theorem mixed_runs : EvalAgenda machine mixedStart (jobs.map (EmittedReply.job entered.site call entered.receiver))
+protected theorem mixed_runs : EvalAgenda machine mixedStart (jobs.map (EmittedReply.job entered.site call entered.receiver))
     mixedReports once := by
   have later : EvalAgenda machine once [errorItem.job entered.site call entered.receiver] [errorReport] once := by
     simpa only [List.append_nil] using EvalAgenda.cons error_finishes (.empty once)
   exact .cons mixed_cast later
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedMixedReplyAgendaControls (mixed_runs)
 
 theorem the_issued_symbolic_check_and_held_error_complete_in_stack_order :
     Relation.ReflTransGen (SourceStep machine) ⟨first,[.ordinary (.invoke caller call .typed (.named true))],earlier⟩

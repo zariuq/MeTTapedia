@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLTBehavioralAdequacy
-import Mathlib.Data.Fintype.Pigeonhole
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLTBehavioralAdequacy
+public import Mathlib.Data.Fintype.Pigeonhole
 
 /-!
 # Finite recurrent-class admission for local learning
@@ -16,6 +18,8 @@ The fairness condition used by the admission theorem is support fairness:
 every supported successor of an infinitely recurring state also recurs
 infinitely often.  A stronger edge-fairness condition implies it.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.LocalLearning
 namespace WeightedGSLTFiniteAdmission

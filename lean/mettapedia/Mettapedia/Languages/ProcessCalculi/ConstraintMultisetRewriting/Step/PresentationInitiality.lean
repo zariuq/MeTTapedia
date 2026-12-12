@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationSourceRecovery
-import Mettapedia.GSLT.Parsing.LanguageDefGrammarInitiality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationSourceRecovery
+public import Mettapedia.GSLT.Parsing.LanguageDefGrammarInitiality
 
 /-! # Initial structural interpretation of the transform presentation
 
@@ -7,6 +9,9 @@ Initiality fixes how a declared constructor interpretation extends to trees.
 It does not choose the frame, solver, admission profile or operational
 observation. Payload decoding is an actual consumer of this unique fold.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

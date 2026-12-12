@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.ConjunctiveClosedTheory
-import Mettapedia.CategoryTheory.InternalPredicateQuantifiedObjectMaps
+module
+
+public import Mettapedia.CategoryTheory.ConjunctiveClosedTheory
+public import Mettapedia.CategoryTheory.InternalPredicateQuantifiedObjectMaps
 
 /-!
 # Closed theories with locally qualified quantifiers at every arrow
@@ -14,6 +16,8 @@ The category retains all objects and takes classes of compatible natural
 isomorphisms of the actual weak maps. Its forgetful functor remembers the
 underlying conjunctive closed theory and the complete map class.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

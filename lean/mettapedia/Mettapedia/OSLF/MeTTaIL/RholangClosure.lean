@@ -1,5 +1,36 @@
-import Mettapedia.OSLF.MeTTaIL.RholangReaching
-import Mettapedia.OSLF.MeTTaIL.ContextRuleExtension
+module
+
+public import Mettapedia.OSLF.MeTTaIL.RholangReaching
+public import Mettapedia.OSLF.MeTTaIL.ContextRuleExtension
+
+import all Mettapedia.OSLF.MeTTaIL.RholangReaching
+import all Mettapedia.OSLF.MeTTaIL.ContextRuleExtension
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Rholang's core with the closure view
@@ -194,8 +225,11 @@ theorem authored_compilation_complete :
     rfl
   have ruleChecks : (GeneralExecutionAdmission.selectedRules snapshot permissions).flatMap
       (fun (rule, index) => GeneralExecutionAdmission.ruleObligations snapshot index rule) = [] := by
+    have scopedChecked : GeneralExecutionAdmission.scopedPremisesChecked language GeneralRho.comm
+        GeneralRho.declaration.binding = true :=
+      GeneralExecutionAdmission.scopedPremisesChecked_of_noScopedStep _ _ _ rfl
     rw [selected_rules]
-    simp only [List.flatMap_cons, List.flatMap_nil, GeneralExecutionAdmission.ruleObligations,
+    simp only [List.flatMap_cons, List.flatMap_nil, GeneralExecutionAdmission.ruleObligations, scopedChecked,
       show snapshot.language = language from rfl, binding_compiled,
       show GeneralRho.declaration.binding.elaborate GeneralRho.comm = GeneralRho.comm from rfl,
       show GeneralRho.declaration.binding.spec = Mettapedia.GSLT.Examples.ScopedRhoBinding.scopedCommBindingSpec
@@ -346,3 +380,5 @@ theorem erase_comm_eq_apply_comm :
   decide +kernel
 
 end Mettapedia.OSLF.MeTTaIL.Rholang.Closure
+
+end

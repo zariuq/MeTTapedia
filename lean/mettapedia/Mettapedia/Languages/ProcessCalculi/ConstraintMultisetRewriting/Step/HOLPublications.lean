@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLObserverAdmission
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PreparedPublicationsControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLObserverAdmission
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PreparedPublicationsControls
 
 /-! # Prepared payloads and admitted success records in the loaded model
 
@@ -8,6 +10,9 @@ Their successful observation uses the received pullback operation. The
 constrained-admission control retains the inherited payload, records the new
 success and refuses a success event in the original guarded profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

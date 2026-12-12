@@ -1,6 +1,11 @@
-import Mettapedia.Machines.TIsa.X86PlacedScalar
+module
+
+public import Mettapedia.Machines.TIsa.X86PlacedScalar
 
 /-! # The sign-extended entry sentinel and immediate comparisons -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -12,7 +17,7 @@ open X86PlacedInstruction (At)
 open X86PlacedScalar (Code handlers)
 local instance : MemoryPrimitives := X86Memory.ordinary
 
-private abbrev prefixes := X86LegacyFetch.packet (0xc7#8)
+abbrev prefixes := X86LegacyFetch.packet (0xc7#8)
 
 theorem sentinel_handler (state : State) (origin : X86LegacyFetch.Basis state)
     (finish : BitVec 48) (advance : origin.next.toInt + 4 = finish.toInt)

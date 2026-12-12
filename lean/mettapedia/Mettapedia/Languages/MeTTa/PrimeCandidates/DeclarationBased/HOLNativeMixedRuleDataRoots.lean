@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedRuleData
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.PatternCodecMatching
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedRuleData
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.PatternCodecMatching
 
 /-!
 # Executing the authored mixed computation roots
@@ -8,6 +10,9 @@ These equations evaluate the actual generic matcher and premise interpreter
 for each retained root. Recursive weakening and substitution remain calls
 to the same rule-data execution service.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

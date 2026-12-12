@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Program
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Program
 
 /-!
 # A rule and a copy with its own unknowns renamed have the same firings
@@ -20,6 +22,8 @@ Over any frame action and extensions. For a rule `r` and a morphism `j` out of i
 The names of a rule's own unknowns are therefore not observable by the step: two rules that differ by
 such a renaming are the same rule for every state, selection and result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -160,7 +164,7 @@ variable (X : Frames Tm Hom) {O : Type uOcc} [DecidableEq O] {E : Extensions.{uO
 
 /-- **Two firings of one rule whose openings act alike on its terms** are admitted together and have
 the same result. -/
-theorem opening_congr (r : Rule Tm) (inP : r ∈ P) (inP' : r ∈ P') (s : State Tm O)
+theorem opening_congr (r : Rule Tm) (inP : P.Occurrences r) (inP' : P'.Occurrences r) (s : State Tm O)
     (e : E.Ext s.frame) (v v' : Hom r.locals (E.target e))
     (alike : ∀ t ∈ r.terms, X.act v t = X.act v' t) (selection : Selection O)
     (seen : List (Finset O)) :
@@ -215,8 +219,8 @@ theorem opening_congr (r : Rule Tm) (inP : r ∈ P) (inP' : r ∈ P') (s : State
 /-- **The firing of a renamed rule is the firing of the rule along the composite opening**: admitted
 together, with the same result. -/
 theorem renamed_firing (r : Rule Tm) {b : Obj} (j : Hom r.locals b) (back : Hom b r.locals)
-    (undo : ∀ t ∈ r.terms, X.act back (X.act j t) = t) (inP : r ∈ P)
-    (inP' : renamed X r j ∈ P') (s : State Tm O) (e : E.Ext s.frame) (u : Hom b (E.target e))
+    (undo : ∀ t ∈ r.terms, X.act back (X.act j t) = t) (inP : P.Occurrences r)
+    (inP' : P'.Occurrences (renamed X r j)) (s : State Tm O) (e : E.Ext s.frame) (u : Hom b (E.target e))
     (selection : Selection O) (seen : List (Finset O)) :
     ((⟨renamed X r j, inP', e, u, selection, seen⟩ : Firing O E P' s.frame).Admits X s ↔
         (⟨r, inP, e, X.comp u j, selection, seen⟩ : Firing O E P s.frame).Admits X s) ∧
@@ -282,8 +286,8 @@ theorem renamed_firing (r : Rule Tm) {b : Obj} (j : Hom r.locals b) (back : Hom 
 /-- **The firing of a rule is matched by a firing of its renamed copy**, opened along the inverse:
 admitted together, with the same result. -/
 theorem renamed_firing_back (r : Rule Tm) {b : Obj} (j : Hom r.locals b) (back : Hom b r.locals)
-    (undo : ∀ t ∈ r.terms, X.act back (X.act j t) = t) (inP : r ∈ P)
-    (inP' : renamed X r j ∈ P') (s : State Tm O) (e : E.Ext s.frame)
+    (undo : ∀ t ∈ r.terms, X.act back (X.act j t) = t) (inP : P.Occurrences r)
+    (inP' : P'.Occurrences (renamed X r j)) (s : State Tm O) (e : E.Ext s.frame)
     (v : Hom r.locals (E.target e)) (selection : Selection O) (seen : List (Finset O)) :
     ((⟨r, inP, e, v, selection, seen⟩ : Firing O E P s.frame).Admits X s ↔
         (⟨renamed X r j, inP', e, X.comp v back, selection, seen⟩ : Firing O E P' s.frame).Admits X s) ∧
@@ -301,23 +305,21 @@ theorem renamed_firing_back (r : Rule Tm) {b : Obj} (j : Hom r.locals b) (back :
 /-- **A program with a rule and the program with its renamed copy have the same transitions.** -/
 theorem renamed_succ (Q : Program Tm) (r : Rule Tm) {b : Obj} (j : Hom r.locals b)
     (back : Hom b r.locals) (undo : ∀ t ∈ r.terms, X.act back (X.act j t) = t) (s t : State Tm O) :
-    Succ (step X O E (Q ∪ {r})).toStep s t ↔ Succ (step X O E (Q ∪ {renamed X r j})).toStep s t := by
+    Succ (step X O E (Q + {r})).toStep s t ↔ Succ (step X O E (Q + {renamed X r j})).toStep s t := by
   constructor
-  · rintro ⟨⟨rule, member, e, v, selection, seen⟩, admitted, reached⟩
-    rcases member with inQ | isRule
-    · exact ⟨⟨rule, Or.inl inQ, e, v, selection, seen⟩, admitted, reached⟩
-    · have same : rule = r := isRule
+  · rintro ⟨⟨rule, ⟨i | i, atSite⟩, e, v, selection, seen⟩, admitted, reached⟩
+    · exact ⟨⟨rule, ⟨Sum.inl i, atSite⟩, e, v, selection, seen⟩, admitted, reached⟩
+    · have same : rule = r := atSite.symm
       subst same
-      obtain ⟨admits, result⟩ := renamed_firing_back X rule j back undo (P := Q ∪ {rule})
-        (P' := Q ∪ {renamed X rule j}) (Or.inr rfl) (Or.inr rfl) s e v selection seen
+      obtain ⟨admits, result⟩ := renamed_firing_back X rule j back undo (P := Q + {rule})
+        (P' := Q + {renamed X rule j}) ⟨Sum.inr i, atSite⟩ ⟨Sum.inr PUnit.unit, rfl⟩ s e v selection seen
       exact ⟨_, admits.mp admitted, result.symm.trans reached⟩
-  · rintro ⟨⟨rule, member, e, u, selection, seen⟩, admitted, reached⟩
-    rcases member with inQ | isRule
-    · exact ⟨⟨rule, Or.inl inQ, e, u, selection, seen⟩, admitted, reached⟩
-    · have same : rule = renamed X r j := isRule
+  · rintro ⟨⟨rule, ⟨i | i, atSite⟩, e, u, selection, seen⟩, admitted, reached⟩
+    · exact ⟨⟨rule, ⟨Sum.inl i, atSite⟩, e, u, selection, seen⟩, admitted, reached⟩
+    · have same : rule = renamed X r j := atSite.symm
       subst same
-      obtain ⟨admits, result⟩ := renamed_firing X r j back undo (P := Q ∪ {r})
-        (P' := Q ∪ {renamed X r j}) (Or.inr rfl) (Or.inr rfl) s e u selection seen
+      obtain ⟨admits, result⟩ := renamed_firing X r j back undo (P := Q + {r})
+        (P' := Q + {renamed X r j}) ⟨Sum.inr PUnit.unit, rfl⟩ ⟨Sum.inr i, atSite⟩ s e u selection seen
       exact ⟨_, admits.mp admitted, result.symm.trans reached⟩
 
 end Firings
@@ -332,20 +334,20 @@ variable (X : Frames Tm Hom) {O : Type uOcc} [DecidableEq O] {R : Type uR} [Deci
 /-- **Holding a rule or its renamed copy gives the same transitions**: with the same ambient
 program, the state that holds `r` at one identity and the state that holds its renamed copy there
 reach the same rows. -/
-theorem held_renamed (Q : Program Tm) (r : Rule Tm) {b : Obj} (j : Hom r.locals b)
+theorem held_renamed (Q : Program.{uO, uT, max uO uT} Tm) (r : Rule Tm) {b : Obj} (j : Hom r.locals b)
     (back : Hom b r.locals) (undo : ∀ t ∈ r.terms, X.act back (X.act j t) = t) (ρ : R)
     (zone : R → Z) (s t : State Tm O) :
-    Succ (rstep X O R E (ofRules Z) Q).toStep (holding s {ρ} (fun _ => r) zone)
+    Succ (rstep X O R E (ofRules Z) Q.support).toStep (holding s {ρ} (fun _ => r) zone)
         (holding t {ρ} (fun _ => r) zone) ↔
-      Succ (rstep X O R E (ofRules Z) Q).toStep (holding s {ρ} (fun _ => renamed X r j) zone)
+      Succ (rstep X O R E (ofRules Z) Q.support).toStep (holding s {ρ} (fun _ => renamed X r j) zone)
         (holding t {ρ} (fun _ => renamed X r j) zone) := by
   have offers : ∀ rule : Rule Tm, Offers ({rule} : Program Tm) ({ρ} : Finset R) (fun _ => rule) := by
     intro rule candidate
     constructor
     · intro inside
-      exact ⟨ρ, Finset.mem_singleton_self ρ, (Set.mem_singleton_iff.mp inside).symm⟩
+      exact ⟨ρ, Finset.mem_singleton_self ρ, (Program.mem_singleton.mp inside).symm⟩
     · rintro ⟨_, _, same⟩
-      exact Set.mem_singleton_iff.mpr same.symm
+      exact Program.mem_singleton.mpr same.symm
   rw [program_eq R X E (offers r) zone s t, program_eq R X E (offers (renamed X r j)) zone s t]
   exact renamed_succ X Q r j back undo s t
 

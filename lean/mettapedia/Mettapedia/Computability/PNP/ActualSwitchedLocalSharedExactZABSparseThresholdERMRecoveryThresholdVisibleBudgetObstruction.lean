@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryThresholdWidthObstruction
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryThresholdWidthObstruction
+public import Mathlib.Tactic.NormNum
 
 /-!
 # P vs NP route obstruction: small recovery thresholds tighten the visible budget
@@ -26,6 +28,8 @@ then Lean improves the visible-width ceiling to
 So in particular the former boundary case `n = 2*r + 2*k + 1` is impossible
 once `q < 1 - 2^-(2*r + 4*k + 1)`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

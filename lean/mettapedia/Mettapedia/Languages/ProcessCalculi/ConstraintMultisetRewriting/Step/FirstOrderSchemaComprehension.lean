@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualSchemaTelescopes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramTranslation
+module
+
+public import Mettapedia.TypeTheory.ContextualSchemaTelescopes
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramTranslation
 
 /-!
 # First-order schema opening through independent typed holes
@@ -13,6 +15,8 @@ A fallback totalizes values outside the schema's declared support. The
 schema's behavior is independent of it. No additional observer or
 noninterference claim is made for names outside that support.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

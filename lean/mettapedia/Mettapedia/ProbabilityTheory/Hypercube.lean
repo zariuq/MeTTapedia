@@ -30,28 +30,32 @@ Three unexplored vertices with potential applications:
 - **Partial Classical**: Classical probability with partial ordering
 -/
 
-import Mettapedia.ProbabilityTheory.Hypercube.Basic
-import Mettapedia.ProbabilityTheory.Hypercube.CentralQuestionCounterexample
-import Mettapedia.ProbabilityTheory.Hypercube.DensityAxisStory
-import Mettapedia.ProbabilityTheory.Hypercube.NeighborTheories
-import Mettapedia.ProbabilityTheory.Hypercube.NovelTheories
-import Mettapedia.ProbabilityTheory.Hypercube.OperationalSemantics
-import Mettapedia.ProbabilityTheory.Hypercube.QuantaleSemantics
-import Mettapedia.ProbabilityTheory.Hypercube.ScaleDichotomy
-import Mettapedia.ProbabilityTheory.Hypercube.StayWellsConstruction
-import Mettapedia.ProbabilityTheory.Hypercube.Taxonomy
-import Mettapedia.ProbabilityTheory.Hypercube.ThetaSemantics
-import Mettapedia.ProbabilityTheory.Hypercube.UnifiedTheory
-import Mettapedia.ProbabilityTheory.Hypercube.OrthomodularVertex
-import Mettapedia.ProbabilityTheory.Hypercube.SubspaceLogic
-import Mettapedia.ProbabilityTheory.Hypercube.WeaknessOrder
-import Mettapedia.ProbabilityTheory.Hypercube.AxisLaws
-import Mettapedia.ProbabilityTheory.Hypercube.BeliefControls
-import Mettapedia.ProbabilityTheory.Hypercube.FiniteQuantum
-import Mettapedia.ProbabilityTheory.Hypercube.IndependentProducts
-import Mettapedia.ProbabilityTheory.Hypercube.MeasurableBelief
-import Mettapedia.ProbabilityTheory.Hypercube.CredalFirstPassage
-import Mettapedia.ProbabilityTheory.Hypercube.RectangularEventualMixtures
-import Mettapedia.ProbabilityTheory.Hypercube.MarkovObserverProduct
-import Mettapedia.ProbabilityTheory.Hypercube.MarkovBottomClasses
-import Mettapedia.ProbabilityTheory.Hypercube.TemporalPathMeasure
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.Basic
+public import Mettapedia.ProbabilityTheory.Hypercube.CentralQuestionCounterexample
+public import Mettapedia.ProbabilityTheory.Hypercube.DensityAxisStory
+public import Mettapedia.ProbabilityTheory.Hypercube.NeighborTheories
+public import Mettapedia.ProbabilityTheory.Hypercube.NovelTheories
+public import Mettapedia.ProbabilityTheory.Hypercube.OperationalSemantics
+public import Mettapedia.ProbabilityTheory.Hypercube.QuantaleSemantics
+public import Mettapedia.ProbabilityTheory.Hypercube.ScaleDichotomy
+public import Mettapedia.ProbabilityTheory.Hypercube.StayWellsConstruction
+public import Mettapedia.ProbabilityTheory.Hypercube.Taxonomy
+public import Mettapedia.ProbabilityTheory.Hypercube.ThetaSemantics
+public import Mettapedia.ProbabilityTheory.Hypercube.UnifiedTheory
+public import Mettapedia.ProbabilityTheory.Hypercube.OrthomodularVertex
+public import Mettapedia.ProbabilityTheory.Hypercube.SubspaceLogic
+public import Mettapedia.ProbabilityTheory.Hypercube.WeaknessOrder
+public import Mettapedia.ProbabilityTheory.Hypercube.AxisLaws
+public import Mettapedia.ProbabilityTheory.Hypercube.BeliefControls
+public import Mettapedia.ProbabilityTheory.Hypercube.FiniteQuantum
+public import Mettapedia.ProbabilityTheory.Hypercube.IndependentProducts
+public import Mettapedia.ProbabilityTheory.Hypercube.MeasurableBelief
+public import Mettapedia.ProbabilityTheory.Hypercube.CredalFirstPassage
+public import Mettapedia.ProbabilityTheory.Hypercube.RectangularEventualMixtures
+public import Mettapedia.ProbabilityTheory.Hypercube.MarkovObserverProduct
+public import Mettapedia.ProbabilityTheory.Hypercube.MarkovBottomClasses
+public import Mettapedia.ProbabilityTheory.Hypercube.TemporalPathMeasure
+
+@[expose] public section

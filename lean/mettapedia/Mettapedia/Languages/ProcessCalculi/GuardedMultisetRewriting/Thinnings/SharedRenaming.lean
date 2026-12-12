@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.SharedApplication
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.SharedApplication
 
 /-!
 # General renaming on shared references
@@ -8,6 +10,8 @@ uses the shared graft operation; it supports permutations and contraction,
 without unfolding the source body. Scope checks and the denotation theorem
 remain those of the common ABT carrier.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

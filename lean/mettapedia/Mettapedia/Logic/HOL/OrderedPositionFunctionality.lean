@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.OrderedPositionProofs
-import Mettapedia.Logic.HOL.SuccessorOrderArithmetic
-import Mettapedia.Logic.HOL.ConstructorIndexSelection
+module
+
+public import Mettapedia.Logic.HOL.OrderedPositionProofs
+public import Mettapedia.Logic.HOL.SuccessorOrderArithmetic
+public import Mettapedia.Logic.HOL.ConstructorIndexSelection
 
 /-!
 # Functional child indices for heterogeneous ordered segments
@@ -10,6 +12,9 @@ branches have equal offsets; ordinary equality congruence then places both
 queries at the same slot before structural recursion on the original plan.
 Empty segments and duplicate occurrences remain part of that plan.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpen
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpen
 
 /-!
 # Derivation-valued interpretations of CertificateGSLTs
@@ -15,6 +17,9 @@ open derivation and plugs the translated children into the rule template
 provided by the second interpretation.  The category laws therefore follow
 from the substitution laws of `OpenDerivation`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 

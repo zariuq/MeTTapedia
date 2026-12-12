@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingTheoremApplication
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingTheoremApplication
 
 /-!
 # Native MM0 theorem-step controls
@@ -7,6 +9,8 @@ The non-occurrence example is exercised through the actual guarded rewriting ste
 through the earlier proof interpreter. A repeated hypothesis is also read
 from a single retained occurrence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

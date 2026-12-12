@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRReferenceTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRReferenceTyping
 
 /-! In the prepared physical context, a sorted value is a registered value
 reference. Primitive scalar payload sorts have no object inhabitants there;
 their source literals live in the external dictionary, not in runtime terms. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

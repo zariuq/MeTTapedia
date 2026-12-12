@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
 
 /-!
 # Explicit Set-Context Extension of the Rho Calculus
@@ -8,6 +10,8 @@ congruence and parallel-bag context.  This module records the optional
 set-context extension as a separate least relation.  A `hashSet` is therefore
 never executable merely because it is represented as a collection.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.ExtendedReduction
 

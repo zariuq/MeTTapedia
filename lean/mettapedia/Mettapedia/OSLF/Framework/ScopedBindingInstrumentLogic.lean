@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.ScopedBindingInstrumentComparison
-import Mettapedia.OSLF.Framework.SortedInstrumentCongruenceLogic
+module
+
+public import Mettapedia.OSLF.Framework.ScopedBindingInstrumentComparison
+public import Mettapedia.OSLF.Framework.SortedInstrumentCongruenceLogic
 
 /-!
 # Structural and modal reconstruction for binding languages
@@ -15,6 +17,9 @@ These are the explicitly presented instrument steps. Their realization as
 least enabling contexts in an interactive language remains a separate
 operational admission problem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

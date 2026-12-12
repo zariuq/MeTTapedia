@@ -7,9 +7,14 @@ Purpose: Pin the repaired compiler/Predicate partial/2 runtime identity and
 Trusted boundary: none
 [SPEC metta.pl:275,279; translator.pl:335-346]
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRuntimeDecode
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PredicateAdequacy
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Specialize
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRuntimeDecode
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PredicateAdequacy
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Specialize
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologPartialCompoundProvenanceRegression
 
@@ -18,32 +23,32 @@ open PeTTaSpec.PrologCore
 open PeTTaSpec.PrologCore.Canonical
 open PrologRuntimeDecode
 
-private def compiledPartial : Atom :=
+def compiledPartial : Atom :=
   partialC "f" nilA
 
-private def predicatePartial : Atom :=
+def predicatePartial : Atom :=
   prologCompoundC "partial" (chainOf [.sym "f", nilA])
 
-private def openPredicatePartial : Atom :=
+def openPredicatePartial : Atom :=
   prologCompoundC "partial"
     (chainOf [.var "functor", .var "arguments"])
 
-private def malformedPredicatePartial : Atom :=
+def malformedPredicatePartial : Atom :=
   prologCompoundC "partial" (chainOf [.sym "f", .sym "malformed"])
 
-private def ordinaryPredicateCompound : Atom :=
+def ordinaryPredicateCompound : Atom :=
   prologCompoundC "probe" (chainOf [.sym "value"])
 
-private def oneFieldPartialCompound : Atom :=
+def oneFieldPartialCompound : Atom :=
   prologCompoundC "partial" (chainOf [.sym "only-one-field"])
 
-private def threeFieldPartialCompound : Atom :=
+def threeFieldPartialCompound : Atom :=
   prologCompoundC "partial" (chainOf [.sym "one", .sym "two", .sym "three"])
 
-private def sourcePartialList : Atom :=
+def sourcePartialList : Atom :=
   chainOf [.sym "partial", .sym "f", nilA]
 
-private def sourceIdentity (name : String) : LogicVar :=
+def sourceIdentity (name : String) : LogicVar :=
   .source name
 
 /-- Compiler and `Predicate/2` construction now produce the same raw atom.

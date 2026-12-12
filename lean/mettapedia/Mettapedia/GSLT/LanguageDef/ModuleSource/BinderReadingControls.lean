@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ElaboratedRows
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ElaboratedRows
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling
 
 /-!
 # Controls: binder names and abstraction slots, read as the core reads them
@@ -28,6 +32,9 @@ without them (`unboundReading`), the same rows denote other step relations.
   at `Term → Term` (`unbound_beta_context`), and the reduct is an application node `$eval` the language has no
   constructor for (`unbound_beta_step`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

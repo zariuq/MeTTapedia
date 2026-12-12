@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.HeterogeneousTheory
-import Mettapedia.Logic.InstitutionBorrowing
+module
+
+public import Mettapedia.GSLT.LanguageDef.HeterogeneousTheory
+public import Mettapedia.Logic.InstitutionBorrowing
 
 /-!
 # Conservative proof embeddings between checker authorities
@@ -40,6 +42,9 @@ Formerly `Mettapedia.GSLT.LanguageDef.NIKConservativeProofEmbedding`, part of th
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKConservativeProofEmbedding`; it is now `Mettapedia.GSLT.LanguageDef.ConservativeProofEmbedding`.
 Renamed declarations: `ConservativeProofEmbedding` → `Embedding`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

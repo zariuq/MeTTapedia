@@ -1,4 +1,6 @@
-import Mettapedia.Machines.RunContracts.TypedFailure
+module
+
+public import Mettapedia.Machines.RunContracts.TypedFailure
 
 /-!
 # Finite filesystem observation and resumable collection
@@ -12,6 +14,8 @@ uses the unconsumed suffix and preserves ordered, possibly equal occurrences.
 These are protocol results. They do not prove native syscall correspondence,
 liveness, concurrent cursor safety or facts about future filesystem changes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

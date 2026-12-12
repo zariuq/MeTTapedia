@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeContinuation
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeContinuation
+
+@[expose] public section
 
 /-!
 # Source-ordered readback of an HE range return
@@ -241,3 +245,5 @@ theorem readback_of_fixed_word {word : List ReturnAction} {value : Value} {frame
 #print axioms readback_keeps_the_whole_result
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeContinuation
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeExecutionFreeStorage
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeExecutionFreeStorage
 
 /-!
 Live logical storage effects of system allocation. An unsuccessful allocation
@@ -8,6 +10,8 @@ guarantee, not a guest runtime test. Initial cells describe the declared typed
 storage profile; physical sizes, alignment and pointer realization are separate
 ABI obligations. The source and target allocation relations are independent.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

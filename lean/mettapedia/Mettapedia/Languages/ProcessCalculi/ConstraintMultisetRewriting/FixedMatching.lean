@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResolvedMatching
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalChecks
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResolvedMatching
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalChecks
 
 /-!
 # Literal matching receipts as a fixed-observation profile of constraint steps
@@ -15,6 +17,9 @@ that compatibility nor the stability of open checks. This bridge concerns
 already instantiated literal rules; schematic admission and general data
 conditions are separate interfaces.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

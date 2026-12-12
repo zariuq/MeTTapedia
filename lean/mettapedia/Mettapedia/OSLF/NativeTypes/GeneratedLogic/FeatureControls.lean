@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
 
 /-!
 # Controls: premises and collections at the front door
@@ -14,6 +16,9 @@ control exercises:
   `Lit(X) ⇒ Done if z # X` fires (`literal_fresh_fires`). A metavariable bound to a closed term names no variable, so
   `Meta(X, Y) ⇒ Done if X # Y` never fires (`bound_fresh_stuck`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

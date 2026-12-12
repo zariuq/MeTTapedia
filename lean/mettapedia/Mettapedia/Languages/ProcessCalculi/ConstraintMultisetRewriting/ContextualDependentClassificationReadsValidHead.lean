@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationReadsValid
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthSkeletonFamily
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationReadsValid
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthSkeletonFamily
 
 /-!
 # The classification half of coverage: valid classified heads
@@ -10,6 +12,9 @@ equivalent one (`termAt_equivalent`), and context normalization reindexes along 
 valid equation back (`contextStep_valid`). So **a valid classified head is read**, at every budget from the scan's bound on
 (`tower_underReads_of_validHead`); no constancy of preparation is needed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

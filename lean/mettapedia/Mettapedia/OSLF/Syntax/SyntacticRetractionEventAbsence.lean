@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SyntacticRetractionContexts
-import Mettapedia.GSLT.Topos.PresheafEventAbsence
+module
+
+public import Mettapedia.OSLF.Syntax.SyntacticRetractionContexts
+public import Mettapedia.GSLT.Topos.PresheafEventAbsence
 
 /-!
 # Event absence over retractable syntactic futures
@@ -9,6 +11,8 @@ section. This earns reflection of its source fibres after restricting future
 changes to split substitutions. The native negative predicate can therefore
 be compared with present absence without assuming the desired equivalence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

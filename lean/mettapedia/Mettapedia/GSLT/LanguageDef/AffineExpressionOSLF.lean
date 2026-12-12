@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.AffineExpressionGSLT
-import Mettapedia.GSLT.Core.GSLTConstructions
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.GSLT.LanguageDef.AffineExpressionGSLT
+public import Mettapedia.GSLT.Core.GSLTConstructions
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # Native OSLF observations for the affine expression GSLT
@@ -10,6 +12,8 @@ Terminal integer predicates pull back exactly through accepted compilation.
 This is an observation-level theorem: the fused implementation does not
 preserve the number or identity of primitive rewrites.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.AffineExpression
 

@@ -1,4 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.PremiseDatalog
+module
+
+public import Mettapedia.OSLF.MeTTaIL.PremiseDatalog
+public meta import Mettapedia.OSLF.MeTTaIL.PremiseDatalog
 
 /-!
 # MeTTa Full Premises as PremiseProgram
@@ -31,6 +34,8 @@ for backend code generation.
 - `cast` has BOTH conversion logic (builtin) AND typable identity (typeOf).
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.OSLFCore.FullPremises
 
 open Mettapedia.OSLF.MeTTaIL.PremiseDatalog
@@ -43,7 +48,7 @@ are not directly referenced in rewrite rules. -/
 
 /-- Rules for `eqListContains(eqList, src, dst)`:
     Traverses a cons-list of AEqEntry, finding all entries matching src. -/
-private def eqListContainsRules : List PRule :=
+def eqListContainsRules : List PRule :=
   [ -- Base case: entry at head matches
     { headRel := "eqListContains"
       headArgs := [.var "list", .var "src", .var "dst"]
@@ -60,7 +65,7 @@ private def eqListContainsRules : List PRule :=
 
 /-- Rules for `typeListContains(tyList, atom, ty)`:
     Traverses a cons-list of ATypeEntry, checking for a matching (atom, ty) pair. -/
-private def typeListContainsRules : List PRule :=
+def typeListContainsRules : List PRule :=
   [ -- Base case: entry at head matches
     { headRel := "typeListContains"
       headArgs := [.var "list", .var "atom", .var "ty"]
@@ -80,7 +85,7 @@ private def typeListContainsRules : List PRule :=
 
 /-- Rules for `eqnLookup(space, src, dst)`:
     Extract eqs from Space and look up src in the equation list. -/
-private def eqnLookupRules : List PRule :=
+def eqnLookupRules : List PRule :=
   [ { headRel := "eqnLookup"
       headArgs := [.var "sp", .var "src", .var "dst"]
       body := [ .deconstruct (.var "sp") "Space" ["eqs", "_tys"]
@@ -89,7 +94,7 @@ private def eqnLookupRules : List PRule :=
 
 /-- Rules for `noEqnLookup(space, src)`:
     Negation — no equation maps src in this space. -/
-private def noEqnLookupRules : List PRule :=
+def noEqnLookupRules : List PRule :=
   [ { headRel := "noEqnLookup"
       headArgs := [.var "sp", .var "src"]
       body := [ .notIn "eqnLookup" [.var "sp", .var "src", .wild] ]
@@ -97,7 +102,7 @@ private def noEqnLookupRules : List PRule :=
 
 /-- Rules for `neq(lhs, rhs)`:
     Structural inequality. -/
-private def neqRules : List PRule :=
+def neqRules : List PRule :=
   [ { headRel := "neq"
       headArgs := [.var "lhs", .var "rhs"]
       body := [ .neq (.var "lhs") (.var "rhs") ]
@@ -105,7 +110,7 @@ private def neqRules : List PRule :=
 
 /-- Rules for `typeOf(space, atom, ty)`:
     Extract tys from Space and check if (atom, ty) is in the type list. -/
-private def typeOfRules : List PRule :=
+def typeOfRules : List PRule :=
   [ { headRel := "typeOf"
       headArgs := [.var "sp", .var "atom", .var "ty"]
       body := [ .deconstruct (.var "sp") "Space" ["_eqs", "tys"]
@@ -114,7 +119,7 @@ private def typeOfRules : List PRule :=
 
 /-- Rules for `notTypeOf(space, atom, ty)`:
     Negation — atom does not have type ty in this space. -/
-private def notTypeOfRules : List PRule :=
+def notTypeOfRules : List PRule :=
   [ { headRel := "notTypeOf"
       headArgs := [.var "sp", .var "atom", .var "ty"]
       body := [ .notIn "typeOf" [.var "sp", .var "atom", .var "ty"] ]
@@ -122,7 +127,7 @@ private def notTypeOfRules : List PRule :=
 
 /-- Rules for `cast(space, atom, ty, out)`:
     Type conversion via builtin, falling back to typable identity. -/
-private def castRules : List PRule :=
+def castRules : List PRule :=
   [ -- Conversion via builtin
     { headRel := "cast"
       headArgs := [.var "sp", .var "atom", .var "ty", .var "out"]
@@ -136,7 +141,7 @@ private def castRules : List PRule :=
 
 /-- Rules for `notCast(space, atom, ty)`:
     Negation — no cast result exists. -/
-private def notCastRules : List PRule :=
+def notCastRules : List PRule :=
   [ { headRel := "notCast"
       headArgs := [.var "sp", .var "atom", .var "ty"]
       body := [ .notIn "cast" [.var "sp", .var "atom", .var "ty", .wild] ]
@@ -144,7 +149,7 @@ private def notCastRules : List PRule :=
 
 /-- Rules for `groundedCall3(op, arg, out)`:
     Unary grounded operations (not, bool-to-sym, etc.). -/
-private def groundedCall3Rules : List PRule :=
+def groundedCall3Rules : List PRule :=
   [ { headRel := "groundedCall3"
       headArgs := [.var "op", .var "arg", .var "out"]
       body := [ .compute "groundedCall1" [.var "op", .var "arg"] "out" ]
@@ -152,7 +157,7 @@ private def groundedCall3Rules : List PRule :=
 
 /-- Rules for `groundedCall4(op, lhs, rhs, out)`:
     Binary grounded operations (+, -, *, /, %, <, <=, >, >=, ==, concat, etc.). -/
-private def groundedCall4Rules : List PRule :=
+def groundedCall4Rules : List PRule :=
   [ { headRel := "groundedCall4"
       headArgs := [.var "op", .var "lhs", .var "rhs", .var "out"]
       body := [ .compute "groundedCall2" [.var "op", .var "lhs", .var "rhs"] "out" ]
@@ -160,7 +165,7 @@ private def groundedCall4Rules : List PRule :=
 
 /-- Rules for `noGroundedCall3(op, arg)`:
     Negation — unary grounded call has no result. -/
-private def noGroundedCall3Rules : List PRule :=
+def noGroundedCall3Rules : List PRule :=
   [ { headRel := "noGroundedCall3"
       headArgs := [.var "op", .var "arg"]
       body := [ .notIn "groundedCall3" [.var "op", .var "arg", .wild] ]
@@ -168,7 +173,7 @@ private def noGroundedCall3Rules : List PRule :=
 
 /-- Rules for `noGroundedCall4(op, lhs, rhs)`:
     Negation — binary grounded call has no result. -/
-private def noGroundedCall4Rules : List PRule :=
+def noGroundedCall4Rules : List PRule :=
   [ { headRel := "noGroundedCall4"
       headArgs := [.var "op", .var "lhs", .var "rhs"]
       body := [ .notIn "groundedCall4" [.var "op", .var "lhs", .var "rhs", .wild] ]
@@ -176,7 +181,7 @@ private def noGroundedCall4Rules : List PRule :=
 
 /-- Rules for `nonBoolAtom(cond)`:
     Succeeds if cond is not GBoolTrue or GBoolFalse. -/
-private def nonBoolAtomRules : List PRule :=
+def nonBoolAtomRules : List PRule :=
   [ { headRel := "nonBoolAtom"
       headArgs := [.var "cond"]
       body := [ .neq (.var "cond") (.literal (.apply "GBoolTrue" []))
@@ -189,14 +194,14 @@ private def nonBoolAtomRules : List PRule :=
 
 Note: These are the abstract function signatures. Backend-specific
 implementation templates are in `backendHints`. -/
-private def mettaBuiltins : List BuiltinFn :=
+def mettaBuiltins : List BuiltinFn :=
   [ { name := "castConversion", arity := 2 }    -- (atom, ty) → out
   , { name := "groundedCall1", arity := 2 }     -- (op, arg) → out
   , { name := "groundedCall2", arity := 3 }     -- (op, lhs, rhs) → out
   ]
 
 /-- Ascent backend hints for MeTTa builtins. -/
-private def mettaAscentHints : List BackendHint :=
+def mettaAscentHints : List BackendHint :=
   [ { builtinName := "castConversion", backend := "ascent"
       template := "cast_conversion_builtin({0}, {1})" }
   , { builtinName := "groundedCall1", backend := "ascent"

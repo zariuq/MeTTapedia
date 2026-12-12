@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ScopedIdentity
+module
+
+public import Mettapedia.TypeTheory.ScopedIdentity
 
 /-!
 # Unity does not entail uniqueness of identity proofs
@@ -16,6 +18,8 @@ layer can be, and K fails in it.  Conversely, the terminal layer (one object,
 one route) satisfies K vacuously.  So "unity" fixes neither answer; only the
 route structure does.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.UnityIsNotUIP
 

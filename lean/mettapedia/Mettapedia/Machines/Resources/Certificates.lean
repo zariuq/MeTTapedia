@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Resources.StateIndexed
-import Mettapedia.Machines.ReadOnlyQuery
+module
+
+public import Mettapedia.Machines.Resources.StateIndexed
+public import Mettapedia.Machines.ReadOnlyQuery
 
 /-!
 # Bound read certificates
@@ -10,6 +12,8 @@ An overlapping write conservatively forgets a certificate; a separate proof
 may establish preservation when the actual written value is unchanged.
 Checking a certificate is an observation, not a lease excluding later writes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofContinuousRepresentation
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofContinuousRepresentation
 
 /-!
 # Executable capability origin for compressed Metamath verification
@@ -13,6 +15,9 @@ The inventory is supplied by the admitted verifier presentation.  Source proof
 data may contain rows with many other heads, but it cannot authorize a carrier
 merely by containing an executable payload with a familiar shape.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -263,7 +268,7 @@ theorem base_save_capture_authorized :
     decodeCompressedExecutableCapture, compressedOwnedRuntimeRuleRow,
     compressedBaseExecutablePresentation, compressedBaseExecutableRule?]
 
-private def swappedPrefixTerminalCarrier : Atom :=
+def swappedPrefixTerminalCarrier : Atom :=
   compressedOwnedRuntimeRuleRow "prefix" compressedTerminalRule
 
 /-- Negative control: an executable payload from the verifier is not enough;

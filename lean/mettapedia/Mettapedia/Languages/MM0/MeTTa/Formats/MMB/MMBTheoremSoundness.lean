@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBUnificationSoundness
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBUnificationSoundness
 
 /-!
 # Actual MMB theorem-premise consumption
@@ -10,6 +12,9 @@ composes this evidence with an independently available declaration and
 admissible arguments. Deriving dependency safety from the machine checks is
 a separate obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -230,20 +235,20 @@ theorem unify_theorem_proven (signature : TermSignature) (definitions : Definiti
 
 namespace Controls
 
-private def constantType : ExprType := ⟨0, false, ∅⟩
-private def termDeclaration : TermDecl := ⟨[], 0, ∅⟩
+def constantType : ExprType := ⟨0, false, ∅⟩
+def termDeclaration : TermDecl := ⟨[], 0, ∅⟩
 private def terms : List TermEntry := List.replicate 3 ⟨0, [], constantType, none⟩
-private def signature : TermSignature := fun term =>
+def signature : TermSignature := fun term =>
   if term = 0 ∨ term = 1 ∨ term = 2 then some termDeclaration else none
-private def premiseDeclaration (term : Nat) : TheoremDecl := ⟨[], [], .term term⟩
-private def declaration : TheoremDecl := ⟨[], [.term 0, .term 1], .term 2⟩
-private def theorems : TheoremSignature := fun index =>
+def premiseDeclaration (term : Nat) : TheoremDecl := ⟨[], [], .term term⟩
+def declaration : TheoremDecl := ⟨[], [.term 0, .term 1], .term 2⟩
+def theorems : TheoremSignature := fun index =>
   if index = 0 then some (premiseDeclaration 0) else if index = 1 then some (premiseDeclaration 1)
   else if index = 2 then some declaration else none
-private def entry : ThmEntry := ⟨[], [.term 2, .hyp, .term 1, .hyp, .term 0]⟩
-private def store : List Alloc :=
+def entry : ThmEntry := ⟨[], [.term 2, .hyp, .term 1, .hyp, .term 0]⟩
+def store : List Alloc :=
   [⟨.app 0 [], constantType⟩, ⟨.app 1 [], constantType⟩, ⟨.app 2 [], constantType⟩]
-private def before : Unifier := ⟨[2], [], [.proof 1, .proof 0], [1, 0]⟩
+def before : Unifier := ⟨[2], [], [.proof 1, .proof 0], [1, 0]⟩
 private def after : Unifier := ⟨[], [], [], [1, 0]⟩
 
 private theorem constant_decodes (position : Nat) (inside : position < 3) :

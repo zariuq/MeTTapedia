@@ -1,7 +1,14 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Carriers
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Evaluation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SetHostedProfile
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeProofCompilerCompleteness
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Carriers
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Carriers
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Evaluation
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Evaluation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SetHostedProfile
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SetHostedProfile
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeProofCompilerCompleteness
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeProofCompilerCompleteness
+@[expose] public section
 
 /-!
 # Linking every proof from the published equality and induction facts
@@ -158,7 +165,7 @@ def zeroAddPublished : ∀ index : Fin SetProfile.zeroAddAssumptions.length,
 theorem zeroAdd_links :
     Modulo.compileModulo SetProfile.signature SetProfile.zeroAddProof Fin.elim0
       (fun index => (zeroAddPublished index).realization) = some linkedZeroAdd :=
-  rfl
+  by rfl
 
 /-- The general translation, at the zero-add document. -/
 theorem zeroAdd_linked_typed :
@@ -514,3 +521,5 @@ theorem linkedCongruence_runs (set : Tower.Tm 0) :
 #print axioms zeroAdd_linked_typed
 
 end Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Linking
+
+end

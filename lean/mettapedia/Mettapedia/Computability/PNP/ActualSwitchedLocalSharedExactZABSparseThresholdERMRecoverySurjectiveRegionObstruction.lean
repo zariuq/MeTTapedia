@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryHeavyRegionCardinalityObstruction
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryHeavyRegionCardinalityObstruction
 
 /-!
 # P vs NP route obstruction: surjective recovery packets cannot hide heavy proper
@@ -24,6 +26,8 @@ surjective manuscript-facing sparse-threshold recovery packet, with no
 injective-branch hypothesis on `zfeat` and no injectivity assumption on the
 actual family index.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

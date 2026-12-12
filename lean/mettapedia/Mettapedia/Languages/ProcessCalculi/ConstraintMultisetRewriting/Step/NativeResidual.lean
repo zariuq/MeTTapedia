@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeDiamond
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeDiamond
 
 /-!
 # The native residual: a live firing read at another execution's published result
@@ -40,6 +42,8 @@ is the same firing read at `G`'s published result: the rule, outputs and query p
 `G` takes nothing it reads, joint consistency, blindness to `G`'s takes and live outputs) is still
 admitted at `G`'s published result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

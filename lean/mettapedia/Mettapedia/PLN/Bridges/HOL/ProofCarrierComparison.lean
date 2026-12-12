@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ProofSyntax
-import Mettapedia.PLN.Bridges.HOL.ProvenanceSemiringReadout
+module
+
+public import Mettapedia.Logic.HOL.ProofSyntax
+public import Mettapedia.PLN.Bridges.HOL.ProvenanceSemiringReadout
 
 /-!
 # The two proof carriers: `ProofSyntax` dominates, and `DerivationTree` is going
@@ -51,6 +53,8 @@ done, `DerivationTree` and this module both go.
 `erase_toDerivationTree` is proof irrelevance and was never evidence of
 anything; it is kept only to record that the bridge does not disturb erasure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,12 @@
-import Mettapedia.Languages.Megalodon.RelationEqualityExtensionality
-import Mettapedia.Languages.Megalodon.RelationEqualityProofs
-import Mettapedia.Languages.Megalodon.ImpredicativeLogicalProofs
-import Mettapedia.Languages.Megalodon.HOLTermEncoding
-import Mettapedia.Languages.Megalodon.HenkinNormalizationSemantics
+module
+
+public import Mettapedia.Languages.Megalodon.RelationEqualityExtensionality
+public import Mettapedia.Languages.Megalodon.RelationEqualityProofs
+public import Mettapedia.Languages.Megalodon.ImpredicativeLogicalProofs
+public import Mettapedia.Languages.Megalodon.HOLTermEncoding
+public import Mettapedia.Languages.Megalodon.HenkinNormalizationSemantics
+
+@[expose] public section
 
 /-!
 # The extensionality axioms in the common Megalodon interpretation
@@ -195,3 +199,5 @@ end Native
 #print axioms Native.propositional_valid
 
 end Mettapedia.Languages.Megalodon.ExtensionalityAxioms
+
+end

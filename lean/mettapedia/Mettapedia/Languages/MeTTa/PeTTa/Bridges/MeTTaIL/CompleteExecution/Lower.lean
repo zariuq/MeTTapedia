@@ -1,6 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Source
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Source
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Source
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
 
 /-!
 # Scoped primitive operations in the shared runtime
@@ -10,6 +13,9 @@ equations and argument demands in the interpreted program. Operations in that
 fragment transfer directly to the common runtime. Query and scheduler operations
 whose bodies select a matching implementation are proved at their own interfaces.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Algebra.Collections.Ornaments
-import Mettapedia.GSLT.LanguageDef.Collections.Layouts
-import Mettapedia.Languages.MeTTa.HE.ListManifestation
+module
+
+public import Mettapedia.Algebra.Collections.Ornaments
+public import Mettapedia.GSLT.LanguageDef.Collections.Layouts
+public import Mettapedia.Languages.MeTTa.HE.ListManifestation
 
 /-!
 # Constructor families present lists
@@ -71,6 +73,8 @@ as bags, identify terms a pattern distinguishes (`Controls.trees_as_maps`,
 `Controls.lists_as_bags`), while a fold into bags is invariant under
 reordering (`Controls.bag_fold_reorders`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,15 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyIdentities
+module
+
+import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyIdentities
 
 /-!
 # Navier-Stokes Energy: Schwartz Dissipation Convection Cancellation
 
 Semantic layer split from `NavierStokesEnergySchwartzDissipation`.
 -/
+
+@[expose] public section
 
 
 set_option autoImplicit false

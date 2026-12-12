@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.SemanticRenaming
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.SemanticRenaming
 
 /-!
 Finite telescope substitutions interpreted by the actual semantic relation.
@@ -6,6 +8,8 @@ The canonical predicates use the exact annotation level. Their source
 substitution receipts are reconstructed constructively; no category law or
 identity of retained receipt histories is asserted.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

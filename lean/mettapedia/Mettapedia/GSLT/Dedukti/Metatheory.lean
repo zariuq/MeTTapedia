@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.Typing
+module
+
+public import Mettapedia.GSLT.Dedukti.Typing
 
 /-!
 # Conversion under substitution, and uniqueness of types
@@ -28,6 +30,8 @@ Negative: without functionality a product has two sorts
 (`Example.nonFunctional_two_sorts`), which under confluence are not
 convertible.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

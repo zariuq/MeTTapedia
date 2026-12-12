@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Semantics
-import Mettapedia.OSLF.NativeTypes.Runtime.QuerySyntax
-import Mettapedia.OSLF.NativeTypes.Generation.PropositionalCodes
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Semantics
+public import Mettapedia.OSLF.NativeTypes.Runtime.QuerySyntax
+public import Mettapedia.OSLF.NativeTypes.Generation.PropositionalCodes
 
 /-!
 # Embedding the front door, its queries and the propositional codes
@@ -19,6 +21,9 @@ formulas are in negation normal form and have no negated variables.
 - **Propositional codes** (`sat_ofExpression`): their leaves become paired variables, and they embed
   exactly over every native structure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

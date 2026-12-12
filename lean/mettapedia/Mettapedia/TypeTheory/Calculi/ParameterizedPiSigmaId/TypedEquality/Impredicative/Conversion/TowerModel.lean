@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Coherence
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Controls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Coherence
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Controls
+import all Init.Prelude
 
 /-!
 # The conversion model of the universe tower
@@ -24,6 +27,9 @@ of a quantifier over codes, a type of numbers with constructors `zero` and
 * `holds (imp ⋆ ⋆)` and its decoding are related in the universe relation at
   every level (`Tower.holdsImp_related`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentResidualCube
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentStateGroupoid
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentResidualCube
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentStateGroupoid
 
 /-!
 # A witnessed pair exchange inside actual three-event dependent executions
@@ -9,6 +11,8 @@ their canonical comparison preserves that admission. The resulting cell
 exchanges the first two event positions and keeps the third, while retaining
 the complete dependent endpoint comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.QuantumTheory.YangMills.RGBootstrap
+module
+
+public import Mettapedia.QuantumTheory.YangMills.RGBootstrap
 
 /-!
 # Yang-Mills Extraction Constant Erratum
@@ -20,6 +22,8 @@ if some unrelated future constant satisfies `C >= 8192`, then it cannot certify
 the `b = 2, dmax = 16` contraction.  This theorem is not applied to Ben's
 corrected Cauchy constant.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeReads
-import Mettapedia.Machines.VersionedValidation.Versions
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeReads
+public import Mettapedia.Machines.VersionedValidation.Versions
 
 /-!
 # Demanded subtype search
@@ -10,6 +12,9 @@ its new types. A consumer can stop within a presented batch without
 starting another round. The semantic depth limit is tested after probing
 the next round: a stable frontier at the limit is complete, not an error.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

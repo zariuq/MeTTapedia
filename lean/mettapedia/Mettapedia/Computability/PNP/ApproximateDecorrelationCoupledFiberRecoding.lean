@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.ApproximateDecorrelationCoupledTolerance
+module
+
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationCoupledTolerance
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

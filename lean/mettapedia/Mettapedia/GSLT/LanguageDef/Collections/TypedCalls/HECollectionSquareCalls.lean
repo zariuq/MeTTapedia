@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionSquareFrame
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionSquareFrame
 
 /-! Reached numeric square calls and the separate terminal Empty route.
 Empty is not fed to the numeric equation; its complete source query is absent
 and the ordinary call boundary preserves the sentinel. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -25,7 +29,7 @@ theorem symbol_expression_miss (live : List Atom) (before : Bindings) (position 
   apply EquationRowResultsRel.miss position (.expression children) body chosen.1 chosen.2 alpha
   intro otherPattern otherBody variant matched output candidate
   obtain ⟨_, _, renamed, _, _⟩ := variant
-  obtain ⟨valuation, model⟩ := candidate.2.2
+  obtain ⟨valuation, model⟩ := candidate.2.model
   have equal := ((UnifyCandidateRel.solutions ⟨matched, candidate.1, candidate.2⟩ valuation).mp model).1
   rw [EquationFreshening.alphaRename_eq renamed] at equal
   simp [applyTypeValuation, renameTypeVars] at equal

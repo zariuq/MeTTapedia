@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredBranchTabulation
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredParentApplication
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeAllFromChildren
-import Mettapedia.Logic.HOL.ContextualChildArrayCongruence
-import Mettapedia.Logic.HOL.ContextualChildPredicateMonotonicity
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredBranchTabulation
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredParentApplication
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeAllFromChildren
+public import Mettapedia.Logic.HOL.ContextualChildArrayCongruence
+public import Mettapedia.Logic.HOL.ContextualChildPredicateMonotonicity
 
 /-!
 # Applying an original source case to an admitted stored branch
@@ -14,6 +16,8 @@ The original All producer then builds the case argument. The final parent
 transport retains its explicit eta license. Neither a chosen Vector image nor
 All evidence nor the parent conclusion is an input.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

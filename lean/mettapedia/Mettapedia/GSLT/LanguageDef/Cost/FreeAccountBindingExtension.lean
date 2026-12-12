@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Cost.FreeAccountBindingModel
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.FreeAccountBindingModel
 
 /-!
 # The universal extension into accounted full binding clones
@@ -8,6 +10,9 @@ sound in independently specified targets.  It preserves the original source
 operators, whole marked substitution environments and local account action.
 Uniqueness is proved among genuine accounted clone morphisms over the source.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

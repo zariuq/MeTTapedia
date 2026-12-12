@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.ApproximateDecorrelationCoupledGaps
+module
+
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationCoupledGaps
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

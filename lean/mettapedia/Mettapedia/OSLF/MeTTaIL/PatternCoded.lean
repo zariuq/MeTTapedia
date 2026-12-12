@@ -1,5 +1,7 @@
-import Mettapedia.Computability.Coded
-import Mettapedia.OSLF.MeTTaIL.PatternLexOrderComputable
+module
+
+public import Mettapedia.Computability.Coded
+public import Mettapedia.OSLF.MeTTaIL.PatternLexOrderComputable
 
 /-!
 # Patterns as coded values
@@ -13,6 +15,9 @@ A function given by structural recursion on patterns, with a parameter, is compu
 combination are (`structural`). Shifting and renaming bound variables, the serialization, the order of patterns,
 sorting by it and equality are computable on codes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

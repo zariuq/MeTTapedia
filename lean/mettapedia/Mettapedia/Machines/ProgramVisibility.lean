@@ -1,4 +1,6 @@
-import Mettapedia.Machines.VersionedValidation.Versions
+module
+
+public import Mettapedia.Machines.VersionedValidation.Versions
 
 /-!
 # Visibility of program observations
@@ -7,6 +9,8 @@ A policy chooses when to sample each observation. This is independent of
 what is observed and of how long an already obtained result is retained.
 At an adaptive lookup, the sampled value chooses the rest of the query.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

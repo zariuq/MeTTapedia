@@ -1,7 +1,9 @@
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveCredal
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.CredalSets
-import Mettapedia.ProbabilityTheory.FiniteEventMass
-import Mettapedia.ProbabilityTheory.MassSemantics
+module
+
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveCredal
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.CredalSets
+public import Mettapedia.ProbabilityTheory.FiniteEventMass
+public import Mettapedia.ProbabilityTheory.MassSemantics
 
 /-!+# Finite conditional constraints and their credal models
 
@@ -11,6 +13,8 @@ masses. Their satisfaction does not require positive conditioning mass, whereas
 a numerical conditional answer does. These are simultaneous constraints, not
 an exception-handling or preferential default semantics.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

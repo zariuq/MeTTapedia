@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.SourceDefinitionInvariant
-import Mettapedia.Languages.Megalodon.ProofJudgment
+module
+
+public import Mettapedia.Languages.Megalodon.SourceDefinitionInvariant
+public import Mettapedia.Languages.Megalodon.ProofJudgment
 
 /-!
 # Protected polymorphic regions throughout proof inference
@@ -9,6 +11,8 @@ admitted environment then preserve both scope and protected type regions
 through all eight inference rules, including open-context generalization.
 This is an invariant of successful checking, not an assumption on its result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

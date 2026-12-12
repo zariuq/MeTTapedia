@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.InductiveTypes.Numbers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.InductiveTypes.Numbers
 
 /-!
 # Lists of numbers on the step: a type whose constructors read another type's region
@@ -24,6 +26,9 @@ both sets (`listRules`).
   (`isListRow_ruleClosed`), fails on it. A list writer's discipline does not protect the lists; the
   discipline must hold at every region the constructors read.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

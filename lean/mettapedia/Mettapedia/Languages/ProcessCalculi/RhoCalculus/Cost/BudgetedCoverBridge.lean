@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Bridge
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedCover
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Bridge
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedCover
 
 /-!
 # Budgeted cover search at the runtime bridge
@@ -7,6 +9,9 @@ import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.BudgetedCover
 These theorems connect the cursor-level refinement facts to the located purse
 invariants of normalized runtime configurations.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

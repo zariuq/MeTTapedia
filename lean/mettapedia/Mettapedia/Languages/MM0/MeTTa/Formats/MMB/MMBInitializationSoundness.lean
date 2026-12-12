@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBDependencySoundness
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBDependencySoundness
 
 /-!
 # MMB argument initialization in the retained context
@@ -8,6 +10,9 @@ The proofs below invert that actual fold and use the existing kernel typing
 and occurrence-support judgments. Term-proof return-validation allocations
 remain governed by the retained corrected initializer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -288,15 +293,15 @@ theorem termProof_initial_fixed_context (signature : TermSignature) (sorts : Lis
 
 namespace Controls
 
-private def sorts : List SortInfo := [⟨false, false, false, false⟩, ⟨false, false, false, false⟩]
-private def args : List ExprType :=
+def sorts : List SortInfo := [⟨false, false, false, false⟩, ⟨false, false, false, false⟩]
+def args : List ExprType :=
   [⟨0, false, ∅⟩, ⟨0, true, {0}⟩, ⟨0, false, {0}⟩, ⟨1, true, {1}⟩, ⟨0, false, {0, 1}⟩]
-private def initial : Formats.MMB.State :=
+def initial : Formats.MMB.State :=
   ⟨args.zipIdx.map (fun row => ⟨.var row.2, row.1⟩), [], (List.range 5).map Elem.expr, [], 2, 5⟩
-private def dummySorts : List Nat := [1, 0]
-private def finalContext : Context := Statements.context args ++ dummySorts.map Binder.bound
-private def ret : ExprType := ⟨0, false, {0, 1}⟩
-private def combined : Formats.MMB.State :=
+def dummySorts : List Nat := [1, 0]
+def finalContext : Context := Statements.context args ++ dummySorts.map Binder.bound
+def ret : ExprType := ⟨0, false, {0, 1}⟩
+def combined : Formats.MMB.State :=
   { initial with
     store := initial.store ++ [⟨.var 5, ret⟩]
     heap := initial.heap ++ [.expr 5]

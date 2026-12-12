@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.ImplicativeProgramTheory
-import Mettapedia.CategoryTheory.RelativeClosedQuantifiedProgramAdjunction
-import Mettapedia.CategoryTheory.RelativeClosedQuantifiedImplication
+module
+
+public import Mettapedia.CategoryTheory.ImplicativeProgramTheory
+public import Mettapedia.CategoryTheory.RelativeClosedQuantifiedProgramAdjunction
+public import Mettapedia.CategoryTheory.RelativeClosedQuantifiedImplication
 
 /-!
 # Quantified completion over implication-qualified program theories
@@ -11,6 +13,9 @@ vary over the entire category of implication-qualified program theories.
 Both hom roundtrips, naturality and triangle laws retain the existing
 compatible predicate/program map classes and complete event readings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.PropositionalConnectionCore
+module
+
+public import Mettapedia.Logic.LP.PropositionalConnectionCore
 
 /-!
 # Propositional connection search over the checked branch-local agenda
@@ -7,6 +9,8 @@ Both first-success and branch-complete search use the same goal frames as
 replay. Their soundness and trace-budget completeness concern that actual
 state; a completed sibling never becomes an ancestor of the next goal.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

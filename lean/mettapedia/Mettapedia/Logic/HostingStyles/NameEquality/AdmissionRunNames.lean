@@ -1,4 +1,21 @@
-import Mettapedia.Logic.HostingStyles.NameEquality.KernelNames
+module
+
+public import Mettapedia.Logic.HostingStyles.NameEquality.KernelNames
+
+public meta import Mettapedia.Logic.HostingStyles.NameEquality.KernelNames
+import all Mettapedia.Logic.HostingStyles.NameEquality.KernelNames
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+@[expose] public section
 
 /-!
 # The admission of one development, run with names as constants
@@ -177,3 +194,5 @@ theorem admissionNames_refusal_run_steps :
 #print axioms admissionNames_refusal_run_steps
 
 end Mettapedia.Logic.HostingStyles.NameEquality
+
+end

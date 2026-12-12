@@ -1,6 +1,10 @@
-import Mettapedia.Logic.DerivationGraph
+module
+
+public import Mettapedia.Logic.DerivationGraph
 
 /-! # Exact source addresses of selected premise values -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

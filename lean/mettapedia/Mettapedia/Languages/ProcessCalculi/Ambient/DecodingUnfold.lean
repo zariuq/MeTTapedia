@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.Padding
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.Padding
 
 /-!
 # Unfoldings of a well-located block
@@ -8,6 +10,9 @@ the block's components lifted past them (`Prenex.unfoldWith`). The copy sits whe
 the unfolded block is well-located (`WellLocated.unfoldWith`): its locations are the block's and the copy's, read as
 the block reads them and as the copy reads them inside the block.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

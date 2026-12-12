@@ -1,9 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralInferredContext
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralInferredContext
 
 /-! The inference lookups recover uniquely declared constructor and
 collection sorts. Stable duplicate removal permits repeated evidence for
 one collection element sort without introducing an arbitrary choice.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

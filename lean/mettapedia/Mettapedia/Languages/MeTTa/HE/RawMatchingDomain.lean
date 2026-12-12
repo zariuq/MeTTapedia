@@ -1,10 +1,15 @@
-import Mettapedia.Languages.MeTTa.HE.RawMatchingInventory
-import Mettapedia.Languages.MeTTa.HE.RawMatchingKeySearch
-import Mettapedia.Machines.ReadOnlyAlternativeDiscovery
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawMatchingInventory
+public import Mettapedia.Languages.MeTTa.HE.RawMatchingKeySearch
+public import Mettapedia.Machines.ReadOnlyAlternativeDiscovery
 
 /-! Raw matching has a finite search domain after repeated-edge recoding.
 Recursive requests can rearrange existing atoms and bind existing names,
 but cannot invent atoms, names, or duplicate assignment slots. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

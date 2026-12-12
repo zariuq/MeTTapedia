@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRhoFrontierControls
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRhoFrontierControls
 
 /-!
 # Rho with its standard reduction contexts
@@ -18,6 +20,9 @@ reduction contexts, and the COMMs there fire. Negative example: nothing under an
 input is a reduction context, although the all-sites plan licenses thirteen
 positions of the same source and fires the COMM under the input's binder.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

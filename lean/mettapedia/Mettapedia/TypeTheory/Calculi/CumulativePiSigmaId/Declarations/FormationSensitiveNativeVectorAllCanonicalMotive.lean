@@ -1,4 +1,16 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllCanonicalProduction
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllCanonicalProduction
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+
+import all Init.Prelude
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplay
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationProjection
 
 /-!
 # Original closed Vector All motive replay
@@ -7,6 +19,8 @@ The original two-lambda motive is checked at its actual recursor-argument
 type. Actual formation, body replay and alignment observations compose the
 original producer/replay result, retaining the actual produced certificate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

@@ -1,9 +1,11 @@
-import Mettapedia.Logic.TheoryModel.Weakness
-import Mettapedia.Logic.TheoryModel.Forgetting
-import Mettapedia.GSLT.Meredith.WeaknessBridge
-import Mettapedia.Enactive.Bennett2023
-import Mettapedia.Enactive.CredalWeakness
-import Mettapedia.UniversalAI.WeaknessPrior
+module
+
+public import Mettapedia.Logic.TheoryModel.Weakness
+public import Mettapedia.Logic.TheoryModel.Forgetting
+public import Mettapedia.GSLT.Meredith.WeaknessBridge
+public import Mettapedia.Enactive.Bennett2023
+public import Mettapedia.Enactive.CredalWeakness
+public import Mettapedia.UniversalAI.WeaknessPrior
 
 /-!
 # Weakness of theories in the existing weakness measures
@@ -29,6 +31,8 @@ an observer enlarges the model class of the observed theory, so any monotone
 measure of model classes grows, while the quantale weakness of the observer's
 distinction event shrinks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

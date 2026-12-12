@@ -1,5 +1,7 @@
-import Mettapedia.Machines.SnapshotBatch
-import Mettapedia.GSLT.Dynamics.CertifiedBatchParallelBridge
+module
+
+public import Mettapedia.Machines.SnapshotBatch
+public import Mettapedia.GSLT.Dynamics.CertifiedBatchParallelBridge
 
 /-!
 # Snapshot/private-write kernels as certified parallel execution
@@ -14,6 +16,8 @@ immutable shared reads, private writes, and stable logical seeds. An account
 receipt still has to fund the actual batch. Neither resource affordability nor
 a favorable cost estimate proves the square.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.SnapshotBatchParallelBridge
 

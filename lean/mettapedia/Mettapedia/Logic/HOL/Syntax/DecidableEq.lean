@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Syntax.Term
+module
+
+public import Mettapedia.Logic.HOL.Syntax.Term
 
 /-!
 # Computable equality for intrinsic HOL syntax
@@ -7,6 +9,8 @@ Equality compares hidden application, equality, and binder types as well as
 their subterms. It is syntactic equality, not beta-eta convertibility.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Logic.HOL.Term
 
 universe u v
@@ -14,7 +18,7 @@ universe u v
 variable {Base : Type u} {Const : Ty Base → Type v}
 variable [DecidableEq Base] [∀ τ, DecidableEq (Const τ)]
 
-private def decideEq {Γ : Ctx Base} {τ : Ty Base}
+def decideEq {Γ : Ctx Base} {τ : Ty Base}
     (a b : Term Const Γ τ) : Decidable (a = b) :=
   match a, b with
   | .var x, .var y => decidable_of_iff (x = y) (by simp)

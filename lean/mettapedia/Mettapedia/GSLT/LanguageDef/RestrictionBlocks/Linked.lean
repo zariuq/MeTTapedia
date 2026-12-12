@@ -1,6 +1,8 @@
-import Mathlib.Logic.Relation
-import Mathlib.Data.List.Perm.Basic
-import Mathlib.Data.List.Nodup
+module
+
+public import Mathlib.Logic.Relation
+public import Mathlib.Data.List.Perm.Basic
+public import Mathlib.Data.List.Nodup
 
 /-!
 # Linked groups
@@ -16,6 +18,8 @@ the groups and of their members (`Grouping.unique`), and `build` gives one (`bui
 The groups of a block's components through restrictions (`groupsThrough`) are the linked groups of its components,
 keyed by the restrictions they use.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

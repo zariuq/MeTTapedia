@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.UniversalPredictionApproximation
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mettapedia.UniversalAI.UniversalPredictionApproximation
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # Anytime Universal-Mixture Approximation → WM Strength Bridge
@@ -20,6 +22,8 @@ This gives a clean theorem spine:
 This is the first theorem-level handle on *incremental Solomonoff
 approximation feeding WM semantics*.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.UniversalPrediction
 

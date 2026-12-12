@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RhoQuoteSafeCommComparison
+module
+
+public import Mettapedia.OSLF.Syntax.RhoQuoteSafeCommComparison
 
 /-!
 # Parallel congruence of a rho firing comparison
@@ -10,6 +12,9 @@ child step, and a child target residual equivalence through this frame. It
 also retains the intrinsic ParCong constructor and its recursive child tree.
 It does not identify authored and intrinsic firing histories.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -29,7 +34,7 @@ open Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefRewriteSystem
 open Mettapedia.OSLF.Framework.ConstructorCategory
 open Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax
 
-private abbrev raw := BindingCloneAlgebra.terms sig
+protected abbrev raw := BindingCloneAlgebra.terms sig
 
 /-- The authored ParCong rule acts on a selected child step. Its canonical
 hash-bag endpoints retain the same rest component. -/
@@ -129,13 +134,13 @@ theorem comm_under_par_simulation
       (.collection .hashBag
         [authoredResult payload body, encodeTerm rest] none) ∧
     StructuralCongruence
-      (encodeTerm (par raw (intrinsicSource channel payload body) rest))
+      (encodeTerm (par RhoParCongResidualSimulation.raw (intrinsicSource channel payload body) rest))
       (.collection .hashBag
         [authoredInputFirst channel payload body, encodeTerm rest] none) ∧
     ProcResidualEquiv
       (.collection .hashBag
         [authoredResult payload body, encodeTerm rest] none)
-      (encodeTerm (par raw (commTarget raw payload body) rest)) := by
+      (encodeTerm (par RhoParCongResidualSimulation.raw (commTarget RhoParCongResidualSimulation.raw payload body) rest)) := by
   have child := authored_comm_residual_simulation channel payload body
     channelSafe payloadSafe bodySafe
   have lifted := parallel_simulation
@@ -153,7 +158,7 @@ theorem comm_under_par_closed
     (bodySafe : intrinsicQuoteSafe 1 body = true)
     (restSafe : intrinsicQuoteSafe 0 rest = true) :
     RhoClosedTermWellSorted rhoProc
-      (encodeTerm (par raw (intrinsicSource channel payload body) rest)) ∧
+      (encodeTerm (par RhoParCongResidualSimulation.raw (intrinsicSource channel payload body) rest)) ∧
     RhoClosedTermWellSorted rhoProc
       (.collection .hashBag
         [authoredInputFirst channel payload body, encodeTerm rest] none) ∧
@@ -161,7 +166,7 @@ theorem comm_under_par_closed
       (.collection .hashBag
         [authoredResult payload body, encodeTerm rest] none) ∧
     RhoClosedTermWellSorted rhoProc
-      (encodeTerm (par raw (commTarget raw payload body) rest)) := by
+      (encodeTerm (par RhoParCongResidualSimulation.raw (commTarget RhoParCongResidualSimulation.raw payload body) rest)) := by
   have child := comm_closed_source_and_rule_cover channel payload body
     channelSafe payloadSafe bodySafe
   have restClosed := (encoded_process_admitted_iff_quoteSafe rest).mpr restSafe
@@ -176,10 +181,10 @@ theorem comm_under_par_closed
 at the exact premise judgment, rather than merely asserting that an endpoint
 relation is inhabited. -/
 def parCongTree {source target rest : Term sig [] Srt.pr}
-    (child : (rules raw).Fix () (judgment raw source target)) :
-    (rules raw).Fix ()
-      (judgment raw (par raw source rest) (par raw target rest)) :=
-  .roll (RuleShape.parCong (A := raw) (Γ := []) source target rest)
+    (child : (rules RhoParCongResidualSimulation.raw).Fix () (judgment RhoParCongResidualSimulation.raw source target)) :
+    (rules RhoParCongResidualSimulation.raw).Fix ()
+      (judgment RhoParCongResidualSimulation.raw (par RhoParCongResidualSimulation.raw source rest) (par RhoParCongResidualSimulation.raw target rest)) :=
+  .roll (RuleShape.parCong (A := RhoParCongResidualSimulation.raw) (Γ := []) source target rest)
     (fun _ => child)
 
 /-- At the raw intrinsic presentation, a ParCong constructor retains its
@@ -188,7 +193,7 @@ only if their recursive children are equal. No injectivity through the
 equation-model interpretation is assumed. -/
 theorem parCongTree_injective {source target rest : Term sig [] Srt.pr} :
     Function.Injective
-      (fun child : (rules raw).Fix () (judgment raw source target) =>
+      (fun child : (rules RhoParCongResidualSimulation.raw).Fix () (judgment RhoParCongResidualSimulation.raw source target) =>
         parCongTree (rest := rest) child) := by
   intro first second equal
   unfold parCongTree at equal
@@ -200,13 +205,13 @@ recursive child at every closed intrinsic channel, payload and body. -/
 def parCommTree (channel : Term sig [] Srt.nm)
     (payload rest : Term sig [] Srt.pr)
     (body : Term sig [Srt.nm] Srt.pr) :
-    (rules raw).Fix ()
-      (judgment raw
-        (par raw (intrinsicSource channel payload body) rest)
-        (par raw (commTarget raw payload body) rest)) :=
+    (rules RhoParCongResidualSimulation.raw).Fix ()
+      (judgment RhoParCongResidualSimulation.raw
+        (par RhoParCongResidualSimulation.raw (intrinsicSource channel payload body) rest)
+        (par RhoParCongResidualSimulation.raw (commTarget RhoParCongResidualSimulation.raw payload body) rest)) :=
   parCongTree (intrinsicCommTree channel payload body)
 
-private noncomputable abbrev sourceAlgebra :=
+protected noncomputable abbrev sourceAlgebra :=
   (FreeBindingEquationModel.presented rhoSourceE).algebra
 
 /-- The full source-equation model retains the ParCong node and its COMM
@@ -215,12 +220,12 @@ noncomputable def sourceEquationParCommTree
     (channel : Term sig [] Srt.nm)
     (payload rest : Term sig [] Srt.pr)
     (body : Term sig [Srt.nm] Srt.pr) :
-    (rules sourceAlgebra).Fix ()
-      (mapJudgment (FreeBindingClone.interpretHom sourceAlgebra)
-        (judgment raw
-          (par raw (intrinsicSource channel payload body) rest)
-          (par raw (commTarget raw payload body) rest))) :=
-  interpretTree (FreeBindingClone.interpretHom sourceAlgebra) _
+    (rules RhoParCongResidualSimulation.sourceAlgebra).Fix ()
+      (mapJudgment (FreeBindingClone.interpretHom RhoParCongResidualSimulation.sourceAlgebra)
+        (judgment RhoParCongResidualSimulation.raw
+          (par RhoParCongResidualSimulation.raw (intrinsicSource channel payload body) rest)
+          (par RhoParCongResidualSimulation.raw (commTarget RhoParCongResidualSimulation.raw payload body) rest))) :=
+  interpretTree (FreeBindingClone.interpretHom RhoParCongResidualSimulation.sourceAlgebra) _
     (parCommTree channel payload rest body)
 
 /-- The selected unquote result remains only residually equivalent after

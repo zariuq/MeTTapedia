@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLTCanaryAdmission
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLTCanaryAdmission
 
 /-!
 # Conserved causal credit for weighted-GSLT learning
@@ -24,6 +26,8 @@ Redeeming two later distractor receipts transfers those same quanta away from
 the target and learns the reversed task, demonstrating relearning without
 raising a ceiling or increasing the budget.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.LocalLearning
 namespace WeightedGSLTConservedCredit

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullApplicability
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullApplicability
 
 /-!
 # Pull-based HE casts
@@ -9,6 +11,9 @@ exhausting the type iterator without either event publishes the preceding
 bad-type occurrences. Unavailable reads and exhausted inspection fuel are
 not completed casts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

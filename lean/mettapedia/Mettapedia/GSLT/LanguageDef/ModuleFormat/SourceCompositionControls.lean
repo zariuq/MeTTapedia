@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketView
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.RetainedSourceLowering
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketView
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.RetainedSourceLowering
 
 /-! Source retention and field-projection controls. Equal runtime values do
 not identify source spellings; field policies preserve order and occurrences. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

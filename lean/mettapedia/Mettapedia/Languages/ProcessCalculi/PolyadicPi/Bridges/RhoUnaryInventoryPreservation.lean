@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryInventory
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryReindex
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryInventory
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryReindex
 
 /-!
 # Preservation of the concrete implementation inventory
@@ -9,6 +11,9 @@ allocator token, distinct issued replies and persistent-owner incidence.
 Actual core firing and substitution are proved separately by the phase
 inversion and endpoint modules; no scheduler is part of the inventory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

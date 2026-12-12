@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentContextRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentContextRuns
 
 /-!
 # Placing witnessed similarities of actual dependent runs
@@ -8,6 +10,8 @@ comparison is then placed using the same contextual isomorphism and helper
 comparison. The construction includes the result-state equalities required
 by the complete placed continuations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.PlainBnfControllerCompletedAnswers
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfControllerCompletedAnswers
 
 /-!
 # Discovery answers and the independent grammar fixed points
@@ -8,6 +10,8 @@ saturation. Its name observation therefore equals the independent productive
 or nullable least fixed point. This set-valued observation does not replace
 the exact ordered packet or its answer-occurrence theorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfControllerLeastFixedPoint
 
@@ -213,41 +217,46 @@ theorem incorrect_membership_refused (productive : Bool) (admitted : AdmittedInp
   intro completed
   exact wrong (closure_answer_membership productive admitted reverse indexed finalIndex finalHistory completed name)
 
-private def controlSpan : PlainBnfStructuredDenotation.SourceSpan := { start := 0, stop := 1 }
-private def literalExpression : Expression :=
-  { alternatives := [{ elements := [.literal "x" controlSpan], span := controlSpan }], span := controlSpan }
-private def literalInput : AdmittedInput :=
-  { document := { entries := [.rule "s" literalExpression controlSpan], span := controlSpan }
+protected def controlSpan : PlainBnfStructuredDenotation.SourceSpan := { start := 0, stop := 1 }
+open Mettapedia.GSLT.Parsing.PlainBnfControllerLeastFixedPoint (controlSpan)
+protected def literalExpression : Expression :=
+  { alternatives := [{ elements := [.literal "x" PlainBnfControllerLeastFixedPoint.controlSpan], span := PlainBnfControllerLeastFixedPoint.controlSpan }], span := PlainBnfControllerLeastFixedPoint.controlSpan }
+open Mettapedia.GSLT.Parsing.PlainBnfControllerLeastFixedPoint (literalExpression)
+protected def literalInput : AdmittedInput :=
+  { document := { entries := [.rule "s" PlainBnfControllerLeastFixedPoint.literalExpression PlainBnfControllerLeastFixedPoint.controlSpan], span := PlainBnfControllerLeastFixedPoint.controlSpan }
     authority := { startName := "s", lexicalDeclarations := [] }
     wellFormed := by decide }
+open Mettapedia.GSLT.Parsing.PlainBnfControllerLeastFixedPoint (literalInput)
 
 /-- The same admitted literal rule seeds productivity, but not nullability. -/
 theorem literal_mode_discriminator :
-    "s" ∈ semanticNames true literalInput.document literalInput.authority ∧
-    "s" ∉ semanticNames false literalInput.document literalInput.authority := by
+    "s" ∈ semanticNames true PlainBnfControllerLeastFixedPoint.literalInput.document PlainBnfControllerLeastFixedPoint.literalInput.authority ∧
+    "s" ∉ semanticNames false PlainBnfControllerLeastFixedPoint.literalInput.document PlainBnfControllerLeastFixedPoint.literalInput.authority := by
   constructor
-  · apply expression_justifies_name true literalInput ⟨0, by decide⟩
+  · apply expression_justifies_name true PlainBnfControllerLeastFixedPoint.literalInput ⟨0, by decide⟩
     simp [expressionHolds, ExpressionProductive, AlternativeProductive, ElementProductive,
-      expressionAt, definitionsFromDocument, literalInput, literalExpression,
+      expressionAt, definitionsFromDocument, PlainBnfControllerLeastFixedPoint.literalInput, PlainBnfControllerLeastFixedPoint.literalExpression,
       ruleOccurrences, PlainBnfSemanticAdmission.ruleOccurrencesFrom]
-  · rw [← reference_history_exact false literalInput]
+  · rw [← reference_history_exact false PlainBnfControllerLeastFixedPoint.literalInput]
     decide
 
-private def cycleExpression : Expression :=
-  { alternatives := [{ elements := [.reference "s" controlSpan], span := controlSpan }], span := controlSpan }
-private def cycleInput : AdmittedInput :=
-  { document := { entries := [.rule "s" cycleExpression controlSpan], span := controlSpan }
+protected def cycleExpression : Expression :=
+  { alternatives := [{ elements := [.reference "s" PlainBnfControllerLeastFixedPoint.controlSpan], span := PlainBnfControllerLeastFixedPoint.controlSpan }], span := PlainBnfControllerLeastFixedPoint.controlSpan }
+open Mettapedia.GSLT.Parsing.PlainBnfControllerLeastFixedPoint (cycleExpression)
+protected def cycleInput : AdmittedInput :=
+  { document := { entries := [.rule "s" PlainBnfControllerLeastFixedPoint.cycleExpression PlainBnfControllerLeastFixedPoint.controlSpan], span := PlainBnfControllerLeastFixedPoint.controlSpan }
     authority := { startName := "s", lexicalDeclarations := [] }
     wellFormed := by decide }
+open Mettapedia.GSLT.Parsing.PlainBnfControllerLeastFixedPoint (cycleInput)
 
 /-- A well-formed recursive grammar need not have any productive or nullable rule. -/
 theorem unseeded_cycle_discriminator :
-    "s" ∉ semanticNames true cycleInput.document cycleInput.authority ∧
-    "s" ∉ semanticNames false cycleInput.document cycleInput.authority := by
+    "s" ∉ semanticNames true PlainBnfControllerLeastFixedPoint.cycleInput.document PlainBnfControllerLeastFixedPoint.cycleInput.authority ∧
+    "s" ∉ semanticNames false PlainBnfControllerLeastFixedPoint.cycleInput.document PlainBnfControllerLeastFixedPoint.cycleInput.authority := by
   constructor
-  · rw [← reference_history_exact true cycleInput]
+  · rw [← reference_history_exact true PlainBnfControllerLeastFixedPoint.cycleInput]
     decide
-  · rw [← reference_history_exact false cycleInput]
+  · rw [← reference_history_exact false PlainBnfControllerLeastFixedPoint.cycleInput]
     decide
 
 #print axioms reference_history_sound

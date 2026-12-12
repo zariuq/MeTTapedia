@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.IndexedContainerInventoryPredicate
-import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedPositiveVectorLowering
+module
+
+public import Mettapedia.Logic.HOL.IndexedContainerInventoryPredicate
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedPositiveVectorLowering
 
 /-!
 # The complete textual VectorTree inventory in an indexed HOL model
@@ -10,6 +12,9 @@ separate canonical Unit encoding. The model uses Boolean answers, natural
 numbers and actual recursive trees. No constructor or family parameter is
 identified with the earlier mixed-constructor interface.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

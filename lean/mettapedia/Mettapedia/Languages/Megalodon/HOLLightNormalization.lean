@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Megalodon.RetainedNormalization
-import Mettapedia.Languages.HOLLight.RetainedCompilation
-import Mettapedia.Logic.HOL.ProofSyntaxTypeSubstitution
+module
+
+public import Mettapedia.Languages.Megalodon.RetainedNormalization
+public import Mettapedia.Languages.HOLLight.RetainedCompilation
+public import Mettapedia.Logic.HOL.ProofSyntaxTypeSubstitution
 
 /-!
 # Megalodon normalization elaborated into HOL Light certificates
@@ -15,6 +17,9 @@ separate name classes. This comparison certifies the normalization equality;
 it does not yet translate an arbitrary Megalodon proof term, definition
 unfolding or prefix-polymorphic proof application.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

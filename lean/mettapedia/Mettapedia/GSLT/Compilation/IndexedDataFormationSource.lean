@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.IndexedDataFormation
-import Mettapedia.GSLT.LanguageDef.DependentSignatures
-import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecSource
+module
+
+public import Mettapedia.GSLT.Compilation.IndexedDataFormation
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecSource
 
 /-! # Reading the Nat/Vec formation program from an indexed module
 
@@ -10,6 +12,9 @@ the displayed dependencies, including the payload parameter on both vector
 constructors. Both comparison and lexical scope are checked before code
 is returned. Constructor labels and local field names may be renamed.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.IndexedDataFormation
 
@@ -45,7 +50,7 @@ structure Program where
   labels : Labels
   schemas : List Executable.Schema
 
-private def apps (s : String) (xs : List Term) : Term := xs.foldl Term.app (.name s)
+def apps (s : String) (xs : List Term) : Term := xs.foldl Term.app (.name s)
 
 /-- These are the six telescope profiles whose formation and introduction
 rules the machine implements. Parameters precede local fields as they do

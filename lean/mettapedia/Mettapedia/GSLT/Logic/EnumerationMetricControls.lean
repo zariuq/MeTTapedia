@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.EnumerationMetric
+module
+
+public import Mettapedia.GSLT.Logic.EnumerationMetric
 
 /-!
 # Reordering tests changes numerical distance
@@ -7,6 +9,8 @@ The same Boolean test is first in one enumeration and second in another.
 Both enumerations cover exactly the same tests and have the same zero kernel,
 but their distances on the two states are one and one half.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

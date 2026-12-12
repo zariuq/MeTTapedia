@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNamedPatternImages
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingPatternImages
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidPatterns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProblemMapping
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameSaturation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNamedPatternImages
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingPatternImages
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidPatterns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProblemMapping
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameSaturation
 
 /-!
 # Structural patterns survive actual solver choices and runs
@@ -14,6 +16,8 @@ Located choices map their actual retained prefix and suffix. Rigid
 normalization and recursive frame changes then preserve the same fragment
 through the executable driver.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

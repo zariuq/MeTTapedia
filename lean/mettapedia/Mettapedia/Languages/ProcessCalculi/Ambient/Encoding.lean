@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.Core
-import Mettapedia.Languages.ProcessCalculi.Ambient.Located
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.Core
+public import Mettapedia.Languages.ProcessCalculi.Ambient.Located
 
 /-!
 # The located form of an ambient process
@@ -15,6 +17,9 @@ variable moves past the fresh location.
 The ambients' law that a restriction crosses an ambient boundary it does not name becomes, in located form, scope
 extrusion and exchange of restrictions, which the restriction-block theory decides.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

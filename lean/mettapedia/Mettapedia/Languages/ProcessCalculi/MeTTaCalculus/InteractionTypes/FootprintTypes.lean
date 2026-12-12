@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceControls
 
 /-!
 # Footprint types: the separating sum, typed parallel composition, and trust discharged
@@ -60,6 +62,8 @@ taker at a store with one `tok` clash (`Controls.takeTok_twice_clash`). A typed 
 store with a `tok` and a `lock` (`Controls.typedBatch_instance`), so the theorems above are not
 vacuous.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

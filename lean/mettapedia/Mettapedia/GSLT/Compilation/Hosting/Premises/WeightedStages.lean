@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Hosting.Premises.ClauseStages
-import Mettapedia.GSLT.Compilation.Hosting.Premises.LinearMeasures
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.ClauseStages
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.LinearMeasures
 
 /-!
 # Weighted stages: calls compared by linear measures
@@ -23,6 +25,9 @@ size facts in the same weights, which hold of the clauses that may answer, as us
 * **The staged check is a case** (`weightedCheck_of_stagesCheck`): where `stagesCheck` passes, the weighted check passes
   with the sizes of parts as its measures.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

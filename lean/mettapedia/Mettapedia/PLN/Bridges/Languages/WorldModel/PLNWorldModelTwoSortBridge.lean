@@ -1,8 +1,10 @@
-import Mettapedia.PLN.WorldModel.WorldModelCalculus
-import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelCategoricalBridge
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.CoreEmbedding
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.Inst0BridgeDerived
-import Mettapedia.OSLF.MeTTaIL.DecimalNames
+module
+
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
+public import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelCategoricalBridge
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.CoreEmbedding
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.Inst0BridgeDerived
+public import Mettapedia.OSLF.MeTTaIL.DecimalNames
 
 /-!
 # TwoSortPiSigmaId -> WM Obligation Bridge (A/B/C Aligned)
@@ -30,6 +32,9 @@ The two routes are intentionally parallel:
 - this file is the TwoSortPiSigmaId/DTT-specific producer of WM obligations
 - the OSLF/NTT modules are the generic formula/evidence closure route
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelTwoSortBridge
 

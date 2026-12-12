@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredEquations
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalPolynomial
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredEquations
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalPolynomial
 
 /-!
 # The active operational profile of the scoped polyadic presentation
@@ -14,6 +16,9 @@ The generated firing trees are compared with the independently defined
 runtime relation at their supplied endpoints. Unrestricted closed-root
 context closure is a different reading of the same raw schemas.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -39,9 +44,9 @@ def rootRule (rule : UnpositionedRewrite schemaSig) :
     position := rootPosition rule.lhs }
   premises := []
 
-private abbrev plainSig := withMetas sig []
+abbrev plainSig := withMetas sig []
 
-private def schemaPar {Γ : Ctx plainSig}
+def schemaPar {Γ : Ctx plainSig}
     (first second : Term plainSig Γ .pr) : Term plainSig Γ .pr :=
   .op (.inl .par) (.cons first (.cons second .nil))
 
@@ -73,14 +78,14 @@ def parRight : IntrinsicScopedConditionalPolynomial.Rule sig [] where
     target := .var (.succ .zero) }]
 
 abbrev scopeMetas : List (MetaArity sig) := [([Srt.nm], Srt.pr), ([Srt.nm], Srt.pr)]
-private abbrev scopeSig := withMetas sig scopeMetas
+abbrev scopeSig := withMetas sig scopeMetas
 
-private def scopeBody : Fin scopeMetas.length → Term scopeSig [Srt.nm] .pr
+def scopeBody : Fin scopeMetas.length → Term scopeSig [Srt.nm] .pr
   | ⟨0, _⟩ => .op (.inr (MetaOp.mk (M := scopeMetas) 0)) (.cons (.var .zero) .nil)
   | ⟨1, _⟩ => .op (.inr (MetaOp.mk (M := scopeMetas) 1)) (.cons (.var .zero) .nil)
   | ⟨n + 2, impossible⟩ => by simp [scopeMetas] at impossible
 
-private def schemaNu (body : Term scopeSig [Srt.nm] .pr) : Term scopeSig [] .pr :=
+def schemaNu (body : Term scopeSig [Srt.nm] .pr) : Term scopeSig [] .pr :=
   .op (.inl .nu) (.cons body .nil)
 
 /-- The child judgment lives under the actual private-name binder. -/

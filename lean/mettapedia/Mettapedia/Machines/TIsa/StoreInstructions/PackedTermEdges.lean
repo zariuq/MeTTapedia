@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedTerms
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedTerms
 
 /-!
 # Reading an application's children by packed handles
@@ -8,6 +10,9 @@ the application. The same handles still return those children
 after the whole arena has been loaded. Their order and arity
 are the ones in the decoded application.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

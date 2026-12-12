@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.StaticAsk
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.StaticAsk
 
 /-!
 # The ordered firing frontier of a paused search
@@ -8,6 +10,9 @@ the store is unchanged and the pending matches are an invariant as an ordered li
 as a set. Passing a firing consumes exactly its head. This lets an enumerator and a publisher
 use the very same continuation without treating a failed probe as a completed search.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

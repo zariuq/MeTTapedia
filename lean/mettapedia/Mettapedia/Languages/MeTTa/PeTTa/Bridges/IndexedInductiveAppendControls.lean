@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.IndexedInductiveAppend
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.IndexedInductiveAppend
+
+@[expose] public section
 
 /-! # Finite controls for the source-bound array specialization -/
 
@@ -129,3 +133,5 @@ theorem wrong_packets :
   decide +kernel
 
 end Mettapedia.Languages.MeTTa.PeTTa.Bridges.IndexedInductiveAppend.Controls
+
+end

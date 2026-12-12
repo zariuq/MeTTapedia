@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailbox
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailbox
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
 
 /-! Exact one-step readback for the authored mailbox kernel. The projected
 schema table is checked against the loaded module. It is used to prove
 exhaustive successors, not as an independent Erlang semantics. Payloads are
 arbitrary patterns; source queue operations are joined in MailboxExecution. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

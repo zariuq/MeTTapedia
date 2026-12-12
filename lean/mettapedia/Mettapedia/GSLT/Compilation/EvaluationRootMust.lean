@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationRootSteps
-import Mettapedia.GSLT.Control.EvaluationMust
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationRootSteps
+public import Mettapedia.GSLT.Control.EvaluationMust
 
 /-! # Universal eventual values of the emitted root evaluator
 
@@ -8,6 +10,9 @@ Returning passes through an administrative state and every contraction has
 a ready phase. The emitted step characterization excludes an alternative
 administrative exit, including on an unsuccessful branch.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.RootExecution
 open Mettapedia.OSLF.MeTTaIL.Syntax

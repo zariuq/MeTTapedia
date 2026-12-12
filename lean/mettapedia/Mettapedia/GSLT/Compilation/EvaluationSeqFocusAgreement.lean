@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.Compilation.EvaluationFocusBlocks
-import Mettapedia.GSLT.Control.FocusContextExpansion
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationFocusBlocks
+public import Mettapedia.GSLT.Control.FocusContextExpansion
 
 /-! # The named sequential directive and its explicit Focus expansion compile alike -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAddressedClauses
 open Mettapedia.OSLF.MeTTaIL.Syntax

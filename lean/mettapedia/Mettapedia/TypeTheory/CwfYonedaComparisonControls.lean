@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.CwfYonedaComparisonUniverse
-import Mettapedia.TypeTheory.ContextualProductCellUniquenessControls
+module
+
+public import Mettapedia.TypeTheory.CwfYonedaComparisonUniverse
+public import Mettapedia.TypeTheory.ContextualProductCellUniquenessControls
 
 /-!
 # Varying dependent comparison controls
@@ -10,6 +12,9 @@ changes the actual readout. The negative profile retains a Boolean in each
 function: beta and substitution hold, while complete native abstraction
 forgets that Boolean because source eta fails.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

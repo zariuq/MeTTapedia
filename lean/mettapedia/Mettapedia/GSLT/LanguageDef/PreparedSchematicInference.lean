@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.SortedFirstOrderAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.SortedFirstOrderAdmission
 
 /-!
 # Prepared, scoped schematic inference
@@ -14,6 +16,9 @@ because it supplied a vector. The checker verifies sorts, scope and agreement
 with the supplied premise judgments. This module does not impose a search
 strategy or certify that a producer enumerated every possible instance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -169,7 +174,7 @@ theorem prepare_premise_count (rule : Rule) :
 
 namespace Controls
 
-private def constructor (name sort : String) (inputs : List (String × String)) : GrammarRule :=
+def constructor (name sort : String) (inputs : List (String × String)) : GrammarRule :=
   { label := name, category := sort,
     params := inputs.map (fun (argument, input) =>
       .simple argument (.base input)), syntaxPattern := [] }

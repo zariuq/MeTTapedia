@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Checker.Source
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Checker.Source
 
 /-!
 # The definitions of the acceptance table, in the source form
@@ -17,6 +19,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTyp
 * **A body outside the synthesized class** (`konstDef`): `konst : Π (A : U0) (a : A). A → A`, the row
   `konst A a = λ _. a`: an abstraction carries no domain, so its type is not synthesized.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

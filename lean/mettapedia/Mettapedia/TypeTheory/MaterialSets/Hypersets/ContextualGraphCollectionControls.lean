@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedCollection
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphNonThinControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedCollection
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphNonThinControls
 
 /-!
 # Non-thin, growing controls for actual contextual Strong Collection
@@ -14,6 +16,9 @@ an early witness followed by a later event, and a witness first obtained
 at the final context. Their material children match at every future,
 while their literal collection receipts keep the provenance distinct.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResolutionReadPort
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResolutionReadPort
 
 /-!
 # Controls for resolution through the read port
@@ -11,6 +13,8 @@ with the clause built in and not renamed apart, the same pair is refused
 (`Resolution.Controls.capture_refused`). After the firing, the clause occurrence is still present
 and still the same stored schema (`clause_still_stored`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

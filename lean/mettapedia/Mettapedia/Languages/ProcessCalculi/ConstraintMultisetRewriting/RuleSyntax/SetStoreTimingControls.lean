@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreTimedOutcomes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.AskTimingControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreTimedOutcomes
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.AskTimingControls
 
 /-!
 # The two ask-timing policies differ on actual set-store steps
@@ -10,6 +12,8 @@ tells excludes the self-telling rule. Quantifying over that smaller match
 set permits the idle step; restricting the after-tells every, maximal or
 unique commit permits no step. Both readings have explicit definitions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -32,13 +36,23 @@ def seed : Finset (Term atoms) := rows {0, 1}
 def afterIdle : Finset (Term atoms) := rows {0, 11}
 
 def selfMember : OneMember action (Term atoms × ℕ) program :=
-  ⟨selfRule, Or.inl rfl, Subst.id atoms, ⟨[(c 0, 0)], [], [(c 10, 1)]⟩, []⟩
+  ⟨selfRule, ⟨none, rfl⟩, Subst.id atoms, ⟨[(c 0, 0)], [], [(c 10, 1)]⟩, []⟩
 def idleMember : OneMember action (Term atoms × ℕ) program :=
-  ⟨idleRule, Or.inr rfl, Subst.id atoms, ⟨[(c 1, 0)], [], [(c 11, 1)]⟩, []⟩
+  ⟨idleRule, ⟨some PUnit.unit, rfl⟩, Subst.id atoms, ⟨[(c 1, 0)], [], [(c 11, 1)]⟩, []⟩
 def both : SetStore.Candidate program := bagOf action [selfMember, idleMember]
 def idle : SetStore.Candidate program := bagOf action [idleMember]
 
-theorem rule_cases {r : Rule Tm} (member : r ∈ program) : r = selfRule ∨ r = idleRule := member
+theorem rule_cases {r : Rule Tm} (member : r ∈ program) : r = selfRule ∨ r = idleRule := by
+  simpa only [program, Program.mem_insert, Program.mem_singleton] using member
+
+/-- The self-telling rule is at the first site of the program, the idle rule at the second. -/
+theorem site_cases {a : PUnit.{1}} (g : Firing (Term atoms × ℕ) E program a) :
+    (g.site = none ∧ g.rule = selfRule) ∨ (g.site = some PUnit.unit ∧ g.rule = idleRule) := by
+  have atSite := g.rule_site
+  generalize g.site = i at atSite ⊢
+  rcases i with _ | ⟨⟨⟩⟩
+  · exact Or.inl ⟨rfl, atSite.symm⟩
+  · exact Or.inr ⟨rfl, atSite.symm⟩
 
 theorem rows_ground (numbers : Finset ℕ) : GroundRows (rows numbers) := by
   intro term inside
@@ -53,17 +67,17 @@ theorem firing_key (numbers : Finset ℕ)
     (enabled : Enabled (fun _ : Term atoms × ℕ => ()) (SetStore.represent (rows numbers)).present
       (g.selection.commit (T := Unit)))
     (consistent : X.Solvable (g.information X (SetStore.represent (rows numbers)))) :
-    firingKey g = (selfRule, [(c 0, 0)], []) ∨
-      firingKey g = (idleRule, [(c 1, 0)], []) := by
+    firingKey g = ((none : program.Site), [(c 0, 0)], []) ∨
+      firingKey g = ((some PUnit.unit : program.Site), [(c 1, 0)], []) := by
   have one : g.selection.taken.length = 1 := by
-    rcases rule_cases g.member with isSelf | isIdle
+    rcases site_cases g with ⟨-, isSelf⟩ | ⟨-, isIdle⟩
     · rw [isSelf] at lengths
       exact lengths.1.symm
     · rw [isIdle] at lengths
       exact lengths.1.symm
   have noRead : g.selection.read = [] := by
     apply List.eq_nil_of_length_eq_zero
-    rcases rule_cases g.member with isSelf | isIdle
+    rcases site_cases g with ⟨-, isSelf⟩ | ⟨-, isIdle⟩
     · rw [isSelf] at lengths
       exact lengths.2.symm
     · rw [isIdle] at lengths
@@ -75,19 +89,19 @@ theorem firing_key (numbers : Finset ℕ)
   obtain ⟨n, _, rfl⟩ := Finset.mem_image.mp present
   obtain ⟨b, assignment, solves⟩ := consistent
   cases b
-  rcases rule_cases g.member with isSelf | isIdle
+  rcases site_cases g with ⟨atSelf, isSelf⟩ | ⟨atIdle, isIdle⟩
   · have matched := solves (c 0, c n) (by
       unfold Firing.information Firing.opened
       rw [isSelf, selected, noRead]
       exact List.mem_cons_self)
     have equal : 0 = n := Term.const.inj matched
-    exact Or.inl (by simp [firingKey, isSelf, selected, noRead, ← equal])
+    exact Or.inl (by simp [firingKey, atSelf, selected, noRead, ← equal] <;> rfl)
   · have matched := solves (c 1, c n) (by
       unfold Firing.information Firing.opened
       rw [isIdle, selected, noRead]
       exact List.mem_cons_self)
     have equal : 1 = n := Term.const.inj matched
-    exact Or.inr (by simp [firingKey, isIdle, selected, noRead, ← equal])
+    exact Or.inr (by simp [firingKey, atIdle, selected, noRead, ← equal] <;> rfl)
 
 theorem firing_ask_free (numbers : Finset ℕ)
     (g : Firing (Term atoms × ℕ) E program PUnit.unit)
@@ -99,11 +113,12 @@ theorem firing_ask_free (numbers : Finset ℕ)
     (assignment : Subst atoms) :
     X.Models (b := PUnit.unit) assignment (g.askInformation X (SetStore.represent (rows numbers))) := by
   rcases firing_key numbers g lengths enabled consistent with key | key
-  · have rule : g.rule = selfRule := congrArg Prod.fst key
+  · have rule : g.rule = selfRule :=
+      rule_eq_of_firingKey_eq (show firingKey g = firingKey selfMember.firing from key)
     have taken : g.selection.taken = [(c 0, 0)] := congrArg
-      (fun k : Rule Tm × List (Term atoms × ℕ) × List (Term atoms × ℕ) => k.2.1) key
+      (fun k : program.Site × List (Term atoms × ℕ) × List (Term atoms × ℕ) => k.2.1) key
     have read : g.selection.read = [] := congrArg
-      (fun k : Rule Tm × List (Term atoms × ℕ) × List (Term atoms × ℕ) => k.2.2) key
+      (fun k : program.Site × List (Term atoms × ℕ) × List (Term atoms × ℕ) => k.2.2) key
     have info : g.askInformation X (SetStore.represent (rows numbers)) = [(c 0, c 0)] := by
       unfold Firing.askInformation Firing.opened
       rw [rule, taken, read]
@@ -112,11 +127,12 @@ theorem firing_ask_free (numbers : Finset ℕ)
     intro equation member
     obtain rfl := List.mem_singleton.mp member
     rfl
-  · have rule : g.rule = idleRule := congrArg Prod.fst key
+  · have rule : g.rule = idleRule :=
+      rule_eq_of_firingKey_eq (show firingKey g = firingKey idleMember.firing from key)
     have taken : g.selection.taken = [(c 1, 0)] := congrArg
-      (fun k : Rule Tm × List (Term atoms × ℕ) × List (Term atoms × ℕ) => k.2.1) key
+      (fun k : program.Site × List (Term atoms × ℕ) × List (Term atoms × ℕ) => k.2.1) key
     have read : g.selection.read = [] := congrArg
-      (fun k : Rule Tm × List (Term atoms × ℕ) × List (Term atoms × ℕ) => k.2.2) key
+      (fun k : program.Site × List (Term atoms × ℕ) × List (Term atoms × ℕ) => k.2.2) key
     have info : g.askInformation X (SetStore.represent (rows numbers)) = [(c 1, c 1)] := by
       unfold Firing.askInformation Firing.opened
       rw [rule, taken, read]
@@ -232,19 +248,20 @@ theorem before_member_key (numbers : Finset ℕ) (bag : SetStore.Candidate progr
   have lengths := before.1.2.2.2 m inside
   rcases firing_key numbers m.firing ⟨lengths.1, lengths.2.1⟩
       (Bag.enabled_member before.2.1 inside) (Bag.solvable_member X inside before.2.2.1) with key | key
-  · exact False.elim (self_ne_idle ((congrArg Prod.fst key).symm.trans
-      (before_members_idle numbers bag before inside)))
+  · exact False.elim (self_ne_idle
+      ((rule_eq_of_firingKey_eq (show firingKey m.firing = firingKey selfMember.firing from key)).symm.trans
+        (before_members_idle numbers bag before inside)))
   · exact key
 
 /-- Equality of existing ordered presentations implies equality of existing symmetric classes. -/
 theorem symmetric_of_ordered {first second : Firing (Term atoms × ℕ) E program PUnit.unit}
     (same : firingKey first = firingKey second) :
     SymmetricMatches.identity.key first = SymmetricMatches.identity.key second := by
-  have rule : first.rule = second.rule := congrArg Prod.fst same
+  have rule : first.rule = second.rule := rule_eq_of_firingKey_eq same
   have taken : first.selection.taken = second.selection.taken := congrArg
-    (fun k : Rule Tm × List (Term atoms × ℕ) × List (Term atoms × ℕ) => k.2.1) same
+    (fun k : program.Site × List (Term atoms × ℕ) × List (Term atoms × ℕ) => k.2.1) same
   have read : first.selection.read = second.selection.read := congrArg
-    (fun k : Rule Tm × List (Term atoms × ℕ) × List (Term atoms × ℕ) => k.2.2) same
+    (fun k : program.Site × List (Term atoms × ℕ) × List (Term atoms × ℕ) => k.2.2) same
   exact SymmetricMatches.key_eq_of_pair_perms first second rule
     (by rw [rule, taken]) (by rw [rule, read])
 
@@ -269,7 +286,8 @@ theorem idle_every_before :
   intro g _ before
   have lengths := before.1.2.2.2
   rcases firing_key {0, 1} g ⟨lengths.1, lengths.2.1⟩ before.2.1 before.2.2.1 with key | key
-  · exact False.elim (self_firing_refused {0, 1} g (congrArg Prod.fst key) before)
+  · exact False.elim (self_firing_refused {0, 1} g
+      (rule_eq_of_firingKey_eq (show firingKey g = firingKey selfMember.firing from key)) before)
   · rw [symmetric_of_ordered (show firingKey g = firingKey idleMember.firing from key)]
     exact List.mem_cons_self
 
@@ -281,7 +299,8 @@ theorem idle_maximal_before : StepWeb.AdmitsMaximalBeforeTells X (SetStore.repre
 
 theorem both_distinct : both.Distinct := by
   refine List.nodup_cons.mpr ⟨fun inside => ?_, List.nodup_singleton _⟩
-  exact self_ne_idle (congrArg Prod.fst (List.mem_singleton.mp inside))
+  exact self_ne_idle
+    (rule_eq_of_firingKey_eq (f := selfMember.firing) (g := idleMember.firing) (List.mem_singleton.mp inside))
 
 theorem self_symmetric_key_differs :
     SymmetricMatches.identity.key selfMember.firing ≠ SymmetricMatches.identity.key idleMember.firing := by
@@ -311,7 +330,8 @@ theorem maximal_restriction_refused (bag : SetStore.Candidate program)
       exact List.mem_cons_of_mem _ List.mem_cons_self)
     selfMember.key List.mem_cons_self
   obtain ⟨m, member, same⟩ := List.mem_map.mp listed
-  exact self_ne_idle (congrArg Prod.fst (same.symm.trans (before_member_key {0, 1} bag before member)))
+  exact self_ne_idle (rule_eq_of_firingKey_eq (f := selfMember.firing) (g := idleMember.firing)
+    (same.symm.trans (before_member_key {0, 1} bag before member)))
 
 theorem restriction_has_no_step (discipline : Discipline)
     (which : discipline = .every ∨ discipline = .maximal ∨ discipline = .unique) :
@@ -361,7 +381,7 @@ theorem after_idle_terminal (discipline : Discipline) :
   obtain ⟨m, member⟩ := List.exists_mem_of_ne_nil _ nonempty
   have key := before_member_key {0, 11} bag before member
   have selected : m.selection.taken = [(c 1, 0)] := congrArg
-    (fun k : Rule Tm × List (Term atoms × ℕ) × List (Term atoms × ℕ) => k.2.1) key
+    (fun k : program.Site × List (Term atoms × ℕ) × List (Term atoms × ℕ) => k.2.1) key
   have enabled := Bag.enabled_member before.2.1 member
   have present := enabled.taken_subset (List.mem_toFinset.mpr
     (show (c 1, 0) ∈ m.selection.taken from by rw [selected]; exact List.mem_cons_self))

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.AffineExpression
-import Mettapedia.GSLT.Core.GSLT
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mettapedia.GSLT.LanguageDef.AffineExpression
+public import Mettapedia.GSLT.Core.GSLT
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Operational semantics of affine-expression compilation
@@ -14,6 +16,8 @@ The exact source rewrite charge is retained independently of fused execution.
 It is the charge of this DSL, not an assertion about another dialect's fuel.
 There is no textual parser or native C realization in this module.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.AffineExpression
 
@@ -47,20 +51,20 @@ theorem step_preserves_eval {env : Fin n → Int} {state : Int} {e e' : Expr n}
   | left op r _ ih => simp [Expr.eval, ih]
   | right op l _ ih => simp [Expr.eval, ih]
 
-private def appendPath {S : GSLT} {a b c : S.Term}
+def appendPath {S : GSLT} {a b c : S.Term}
     (p : S.RewritePath a b) (q : S.RewritePath b c) : S.RewritePath a c :=
   match p with
   | .nil _ => q
   | .cons step rest => .cons step (appendPath rest q)
 
-private def liftLeft {env : Fin n → Int} {state : Int} {l l' : Expr n}
+def liftLeft {env : Fin n → Int} {state : Int} {l l' : Expr n}
     (op : Op) (r : Expr n) (path : (theory env state).RewritePath l l') :
     (theory env state).RewritePath (.bin op l r) (.bin op l' r) :=
   match path with
   | .nil _ => .nil _
   | .cons step rest => .cons (Step.left op r step) (liftLeft op r rest)
 
-private def liftRight {env : Fin n → Int} {state : Int} {r r' : Expr n}
+def liftRight {env : Fin n → Int} {state : Int} {r r' : Expr n}
     (op : Op) (l : Int) (path : (theory env state).RewritePath r r') :
     (theory env state).RewritePath (.bin op (.lit l) r) (.bin op (.lit l) r') :=
   match path with

@@ -1,5 +1,33 @@
-import Mettapedia.Languages.MM0.Presentation.ObligationComputations
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.Languages.MM0.Presentation.ObligationComputations
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+
+public meta import Mettapedia.Languages.MM0.Presentation.ObligationComputations
+import all Mettapedia.Languages.MM0.Presentation.ObligationComputations
+public meta import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+import all Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Computational MM0 proof obligations as a GSLT
@@ -49,7 +77,7 @@ inductive Resolves (theory : Theory) (context : Context) (hypotheses : List Pret
           ComputationalConversion.encodeWitness witness] (encodeConversion (some ⟨left, right, sort⟩)) →
       Resolves theory context hypotheses (right :: rest) (left :: rest)
 
-def obligationGSLT (theory : Theory) (context : Context) (hypotheses : List Preterm) : GSLT where
+@[expose] def obligationGSLT (theory : Theory) (context : Context) (hypotheses : List Preterm) : GSLT where
   Term := List Preterm
   equations := { r := Eq, iseqv := ⟨Eq.refl, Eq.symm, Eq.trans⟩ }
   rewrites := Resolves theory context hypotheses
@@ -216,3 +244,5 @@ theorem nativeType_has_finite_checked_execution (theory : Theory) (context : Con
   (nativeType_iff_checked theory context hypotheses goal).mp inhabited
 
 end Mettapedia.Languages.MM0.Presentation.ComputationalObligations
+
+end

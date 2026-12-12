@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.OperationalPathFibration
-import Mettapedia.GSLT.Causality.ResourceInteraction
+module
+
+public import Mettapedia.GSLT.Core.OperationalPathFibration
+public import Mettapedia.GSLT.Causality.ResourceInteraction
 
 /-!
 # Linear-effect transport along operational translations
@@ -19,6 +21,8 @@ separation preservation for it.  It deliberately does not identify that
 derived analysis with any independently authored target-native analysis; such
 an identification requires a separate agreement capability.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Causality.LinearEffectTransport
 

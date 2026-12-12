@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.ObservationDiscipline
-import Mettapedia.GSLT.Dynamics.CapabilityIndexedObservationArchitecture
-import Mettapedia.PLN.Bridges.GSLT.EvidenceCostReadout
+module
+
+public import Mettapedia.GSLT.Dynamics.ObservationDiscipline
+public import Mettapedia.GSLT.Dynamics.CapabilityIndexedObservationArchitecture
+public import Mettapedia.PLN.Bridges.GSLT.EvidenceCostReadout
 
 /-!
 # PLN evidence as an observation discipline
@@ -10,6 +12,9 @@ declared value readout from that container, while work/span is an independent
 observation of the same operational events.  The product discipline retains
 both axes; no blended scalar is treated as their semantic carrier.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.GSLT.ObservationDiscipline
 

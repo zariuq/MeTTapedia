@@ -1,4 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNRegimeMixtureTheorems
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNRegimeMixtureTheorems
 
 /-!
 # No-Go: Variance Accumulation in Regime-Mixture Chains
@@ -26,6 +29,8 @@ is necessary to avoid linear variance growth.
 Both results build directly on the `expectedSquaredLoss_decomposition` theorem from
 `PLNRegimeMixtureTheorems.lean`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder.PLNVarianceChainNoGo
 
@@ -97,7 +102,8 @@ inductive VarianceChainAction where
   | continue
   | reveal
   | fallback
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.PLN.RuleFamilies.HigherOrder.PLNVarianceChainNoGo.VarianceChainAction
 
 /-- One step of a variance-tracked higher-order chain. -/
 structure VarianceChainStep where

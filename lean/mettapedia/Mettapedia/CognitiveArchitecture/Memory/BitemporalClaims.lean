@@ -1,6 +1,9 @@
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.Prod.Lex
-import Mathlib.Order.Interval.Finset.Nat
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Prod.Lex
+public import Mathlib.Order.Interval.Finset.Nat
 
 /-!
 # Bitemporal claims with derived invalidation
@@ -50,6 +53,8 @@ Main results:
   as in Graphiti's edge invalidation, either reading of the stamps loses
   something. One loses the history before a change, the other a past view.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -270,13 +275,15 @@ structure Claim (K V : Type) where
   start : ℕ
   stop : Option ℕ
   source : ℕ
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Memory.BitemporalClaims.Claim
 
 /-- A log entry. A retraction names the knowledge time of the claim it withdraws. -/
 inductive Entry (K V : Type) where
   | assert (c : Claim K V)
   | retract (target : ℕ)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Memory.BitemporalClaims.Entry
 
 /-- The append-only log. The position of an entry is its knowledge time. -/
 abbrev Log (K V : Type) := List (Entry K V)
@@ -701,7 +708,8 @@ structure StampRow where
   invalidAt : Option ℕ
   createdAt : ℕ
   expiredAt : Option ℕ
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Memory.BitemporalClaims.StampRow
 
 /-- In-place ingestion of an open-ended fact at knowledge time `now`, following
 the invalidation step of the Graphiti engine. Each contradicting row (same key,

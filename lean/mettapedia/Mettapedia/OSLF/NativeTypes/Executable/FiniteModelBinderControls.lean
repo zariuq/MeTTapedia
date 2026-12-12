@@ -1,4 +1,13 @@
-import Mettapedia.OSLF.Framework.FiniteModelSearch
+module
+
+public import Mettapedia.OSLF.Framework.FiniteModelSearch
+public meta import Mettapedia.OSLF.Framework.FiniteModelSearch
+public import Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
+public meta import Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
+public import Mettapedia.OSLF.Framework.FiniteModels
+public meta import Mettapedia.OSLF.Framework.FiniteModels
+public import Mettapedia.OSLF.Framework.FiniteModelContexts
+public meta import Mettapedia.OSLF.Framework.FiniteModelContexts
 
 /-!
 # Controls: finite-model certificates for λ, name passing and rho
@@ -34,6 +43,9 @@ found by the cell-by-cell finder (`findCells`), which the kernel checks.
   `secret_forwarder_never_leaks_in_context`), where the hand-written model needs four values. On the
   terms that do reach their goals it finds nothing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

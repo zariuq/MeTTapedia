@@ -1,7 +1,9 @@
-import Mettapedia.Algebra.AsymptoticSpectrum.Tables
-import Mathlib.Algebra.Group.Fin.Basic
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Data.Fintype.BigOperators
+module
+
+public import Mettapedia.Algebra.AsymptoticSpectrum.Tables
+public import Mathlib.Algebra.Group.Fin.Basic
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Data.Fintype.BigOperators
 
 /-!
 # Latent contexts: how many shared labels a table needs
@@ -26,6 +28,8 @@ decompositions, and factorizations of nonnegative matrices* (1993); Kushilevitz 
 (1997), §1.3 on fooling sets; Christandl, Vrana and Zuiddam, *Asymptotic tensor rank of graph tensors: beyond matrix
 multiplication* (2019).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algebra.AsymptoticSpectrum
 

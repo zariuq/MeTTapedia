@@ -1,6 +1,9 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Append.Source
-import Mathlib.Logic.Relation
-import Mathlib.Tactic.Linarith
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Append.Source
+public import Mathlib.Logic.Relation
+public import Mathlib.Tactic.Linarith
+import all Init.Prelude
 
 /-!
 # Two reversals of a list: the program, its running, and its typing
@@ -63,6 +66,9 @@ difference begins at length one (`cost_rev_nil`); a value takes no step; the rev
 list of zero and one is not that list (`zeroOne_rev_ne`); and the theorem declared before its
 lemma is not admissible (`theorem_before_lemma_not_admissible`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

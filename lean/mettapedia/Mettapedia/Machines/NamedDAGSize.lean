@@ -1,4 +1,6 @@
-import Mettapedia.Machines.NamedShapeCursor
+module
+
+public import Mettapedia.Machines.NamedShapeCursor
 
 /-!
 # Shared names versus unfolded constructor size
@@ -14,6 +16,8 @@ The constructor condition matters: a chain of alias-only entries can have
 more names than its expanded one-atom term. The bound counts logical names,
 not skeleton tables, allocator bytes, caches, or unreachable allocated data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Frames
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidual
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Frames
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidual
 
 /-!
 # A one-object action retaining contextual target frames
@@ -13,6 +15,8 @@ and assignment. Every such assignment has an extension to a substitution;
 the values at other sources remain additional data. Thus this is no quotient
 of contextual observations and uses no weakly terminal frame.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecutablePorts
-import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSequence
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecutablePorts
+public import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSequence
 
 /-!
 # Reports from an entered list-backed HE native request
@@ -11,6 +13,9 @@ need no further offers. The relation below covers the actual finite provider and
 existing source steps until the caller has a complete report. A native request followed
 by another computation in a saved continuation requires that computation's own offers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -40,7 +45,7 @@ def entry (request : NativeRequest) (world : World) (scope : Context)
     (parents : List (Parent Context)) (emitted : List Result) : Focus Context World :=
   ⟨world, scope, .work request.task, [], parents, emitted⟩
 
-private abbrev EmptyParents (parents : List (Parent Context)) := ∀ parent ∈ parents, parent.stack = []
+abbrev EmptyParents (parents : List (Parent Context)) := ∀ parent ∈ parents, parent.stack = []
 
 /-- The provider covers the entered request and then the return and publication boundary.
 The parent identity, current world and already published answers are not restricted. -/

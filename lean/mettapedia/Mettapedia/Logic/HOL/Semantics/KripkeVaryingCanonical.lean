@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Semantics.KripkeVarying
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCanonicalObstruction
+module
+
+public import Mettapedia.Logic.HOL.Semantics.KripkeVarying
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCanonicalObstruction
 
 /-!
 # Completeness of the varying-domain Kripke semantics
@@ -28,6 +30,9 @@ The canonical existential clause needs a witness in the language of the
 world; `exists_witness_inLang` obtains it by replacing every unavailable
 constant of a witness by the image of a closed `Const`-term.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

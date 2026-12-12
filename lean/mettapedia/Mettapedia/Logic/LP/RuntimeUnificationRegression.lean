@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.RuntimeUnificationSoundness
-import Mathlib.Tactic.IntervalCases
+module
+
+public import Mettapedia.Logic.LP.RuntimeUnificationSoundness
+public import Mathlib.Tactic.IntervalCases
 
 /-!
 # Runtime-unification regressions
@@ -9,6 +11,9 @@ wrong: rational-tree binding, variable orientation, left-to-right compound
 work, exact rollback after a later mismatch, and termination on two cyclic
 compound graphs.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.RuntimeUnificationRegression
 

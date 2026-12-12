@@ -1,8 +1,13 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.SubstitutionTranslation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FourFaceBetaExperiment
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareErasureNaturality
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.SubstitutionTranslation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FourFaceBetaExperiment
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareErasureNaturality
 
 /-! # Typed simple beta cells at the authored first-order checker boundary -/
+
+@[expose] public section
+
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.GSLT.LanguageDef.InferenceChecker
 open Mettapedia.OSLF.MeTTaIL.Syntax

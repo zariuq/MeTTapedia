@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.ProjectionIndexedMonomorphismFibres
-import Mettapedia.TypeTheory.CodomainClosedComprehension
-import Mathlib.CategoryTheory.Adjunction.Limits
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
+module
+
+public import Mettapedia.TypeTheory.ProjectionIndexedMonomorphismFibres
+public import Mettapedia.TypeTheory.CodomainClosedComprehension
+public import Mathlib.CategoryTheory.Adjunction.Limits
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
 
 /-!
 
@@ -12,6 +14,8 @@ The actual dependent-product right adjoint preserves their monicity by
 preserving the monic map to the actual terminal slice object. The restricted
 adjunctions use the complete underlying slice hom equivalences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

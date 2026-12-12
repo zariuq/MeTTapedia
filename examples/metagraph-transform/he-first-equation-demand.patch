@@ -1,0 +1,171 @@
+--- a/src/eval.c
++++ b/src/eval.c
+@@ -15197,6 +15197,12 @@
+     return visited;
+ }
+ 
++#ifdef CETTA_HE_FIRST_DEMAND_PROBE
++static bool he_first_equation_visit(
++    Space *s, Arena *a, Atom *source, int fuel,
++    OrderedOutcomeVisitor visitor, void *ctx, CettaCount *visited);
++#endif
++
+ /* KEEPS_ANSWERS: VISITOR only keeps the answers it visits, or stops at
+  * one, so no effect of its own runs between two answers; with a DEMAND of a
+  * first answer or a finite prefix, the walk reads a match's atoms as far as
+@@ -15222,6 +15228,14 @@
+             s, a, atom, fuel, &preflight, visitor, ctx, &visited);
+         return visited;
+     }
++#ifdef CETTA_HE_FIRST_DEMAND_PROBE
++    CettaCount prefix = 0u;
++    if (preflight.consumer_reads_prefix &&
++        demand.completion == CETTA_OBSERVATION_FIRST &&
++        order == CETTA_SEARCH_POLICY_ORDER_NATIVE &&
++        he_first_equation_visit(s, a, atom, fuel, visitor, ctx, &prefix))
++        return prefix;
++#endif
+     OutcomeSet inner;
+     outcome_set_init(&inner);
+     metta_eval_bind(s, a, atom, fuel, &inner);
+--- a/src/eval_he_canonical.inc
++++ b/src/eval_he_canonical.inc
+@@ -3311,9 +3311,44 @@
+     }
+ }
+ 
++#ifdef CETTA_HE_FIRST_DEMAND_PROBE
++/* A stop is about a delivered answer, not an opened equation. A producer
++ * may have skipped a body, returned an error, or entered a nested call
++ * without delivering an answer to this receiver yet. */
++typedef struct {
++    CettaCount next;
++    CettaCount found;
++    CettaCount saved;
++    bool success;
++    bool saw_error;
++    bool chosen;
++} HeFirstEquationDemand;
++
++static void he_first_equation_observe(
++    Arena *a, OutcomeSet *out, HeFirstEquationDemand *first) {
++    while (first->next < out->len) {
++        CettaCount i = first->next++;
++        Outcome *offer = &out->items[i];
++        if (outcome_atom_is_empty_result(a, offer))
++            continue;
++        if (!outcome_atom_is_error(a, offer)) {
++            first->found = i;
++            first->success = true;
++            return;
++        }
++        if (!first->saw_error) first->saved = i;
++        first->saw_error = true;
++    }
++}
++
++static void he_canonical_run_with_demand(HeCanonicalKind kind, Space *s, Arena *a,
++    Atom *atom, Atom *type, int fuel, const Bindings *env,
++    bool preserve, bool typed, OutcomeSet *target, HeFirstEquationDemand *first) {
++#else
+ static void he_canonical_run(HeCanonicalKind kind, Space *s, Arena *a,
+     Atom *atom, Atom *type, int fuel, const Bindings *env,
+     bool preserve, bool typed, OutcomeSet *target) {
++#endif
+     /* Authored calls stay on the owned stack. A synchronous external callback
+      * can enter another driver while its native caller is still live; retain
+      * the physical stack guard at that service boundary. */
+@@ -3324,6 +3359,9 @@
+         bindings_init(&empty);
+         outcome_set_add(target, atom_error(a, atom, atom_symbol(a, "StackOverflow")),
+             env ? env : &empty);
++#ifdef CETTA_HE_FIRST_DEMAND_PROBE
++        if (first && target->len) first->chosen = true;
++#endif
+         return;
+     }
+     EvalGcRegionGuard region = {0};
+@@ -3331,6 +3369,9 @@
+         .root_target = target,
+         .arena = a,
+         .gc_anchor = eval_gc_region_enter(&region, a),
++#ifdef CETTA_HE_FIRST_DEMAND_PROBE
++        .retained = first != NULL,
++#endif
+     };
+     HeCanonicalDriver *enclosing = g_he_canonical_driver;
+     g_he_canonical_driver = &driver;
+@@ -3342,7 +3383,24 @@
+         frame->typed = typed;
+     while (driver.stack.top && !eval_unwinding() && !eval_cancel_check()) {
+         he_canonical_advance(&driver);
++#ifdef CETTA_HE_FIRST_DEMAND_PROBE
++        if (first) {
++            if (g_eval_completion_tracker &&
++                g_eval_completion_tracker->completion != CETTA_EVAL_COMPLETE)
++                break;
++            he_first_equation_observe(a, target, first);
++            if (first->success) break;
++        }
++#endif
++    }
++#ifdef CETTA_HE_FIRST_DEMAND_PROBE
++    if (first && !eval_unwinding() && !eval_cancel_check() &&
++        (!g_eval_completion_tracker ||
++         g_eval_completion_tracker->completion == CETTA_EVAL_COMPLETE)) {
++        first->chosen = first->success || (!driver.stack.top && first->saw_error);
++        if (!first->success) first->found = first->saved;
+     }
++#endif
+     he_canonical_dispose(&driver);
+     g_he_canonical_driver = enclosing;
+     if (!enclosing)
+@@ -3350,6 +3408,48 @@
+     eval_gc_region_leave(&region);
+ }
+ 
++#ifdef CETTA_HE_FIRST_DEMAND_PROBE
++static void he_canonical_run(HeCanonicalKind kind, Space *s, Arena *a,
++    Atom *atom, Atom *type, int fuel, const Bindings *env,
++    bool preserve, bool typed, OutcomeSet *target) {
++    he_canonical_run_with_demand(kind, s, a, atom, type, fuel, env,
++        preserve, typed, target, NULL);
++}
++
++static __attribute__((noinline)) bool he_first_equation_visit(
++    Space *s, Arena *a, Atom *source, int fuel,
++    OrderedOutcomeVisitor visitor, void *ctx, CettaCount *visited) {
++    const CettaEvalSession *session = active_eval_session();
++    if (!session || session->language_id != CETTA_LANGUAGE_HE || !session->profile ||
++        session->profile->id != CETTA_PROFILE_HE_EXTENDED || !he_canonical_enabled())
++        return false;
++    const char *enabled = getenv("CETTA_HE_FIRST_DEMAND_PROBE");
++    if (!enabled || strcmp(enabled, "1") != 0)
++        return false;
++    SymbolId head = atom_head_symbol_id(source);
++    if (head == SYMBOL_ID_NONE || is_grounded_op(head) ||
++        !space_equations_may_match_known_head(s, head))
++        return false;
++    OutcomeSet returns;
++    outcome_set_init(&returns);
++    HeFirstEquationDemand first = {0};
++    he_canonical_run_with_demand(HE_CANONICAL_BIND, s, a, source, NULL,
++        fuel, NULL, true, false, &returns, &first);
++    /* Once entered, never restart an interrupted producer through the
++     * completed fallback: its earlier effects have already happened. */
++    if (first.chosen) {
++        Outcome *offer = &returns.items[first.found];
++        Atom *value = outcome_atom_materialize(a, offer);
++        if (value) {
++            (void)visitor(a, value, &offer->env, ctx);
++            *visited = 1u;
++        } else eval_mark_interrupted(CETTA_EVAL_INCOMPLETE_CAPACITY);
++    }
++    outcome_set_free(&returns);
++    return true;
++}
++#endif
++
+ static bool he_pattern_control_try(Space *s, Arena *a, Atom *atom,
+     Atom *type, int fuel, const Bindings *env, bool preserve, OutcomeSet *out) {
+     if (eval_current_language_id() != CETTA_LANGUAGE_HE ||

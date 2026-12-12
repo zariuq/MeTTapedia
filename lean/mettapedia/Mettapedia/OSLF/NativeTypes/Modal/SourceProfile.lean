@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Modal.SourceIntroduction
-import Mettapedia.OSLF.MeTTaIL.GeneralRhoBinding
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.SourceIntroduction
+public import Mettapedia.OSLF.MeTTaIL.GeneralRhoBinding
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

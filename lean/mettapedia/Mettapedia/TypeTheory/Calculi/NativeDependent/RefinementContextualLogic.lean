@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPredicates
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPredicates
 
 /-!
 # Logical consequence in the generated predicate doctrine
@@ -9,6 +11,8 @@ equivalent judgment in the original context. Predicate extensionality makes
 this order antisymmetric. Reindexing uses the typed assumption lift, including
 the complete substituted guard.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

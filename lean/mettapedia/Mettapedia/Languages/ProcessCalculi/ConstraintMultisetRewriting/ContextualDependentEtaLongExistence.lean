@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaLongUnique
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaLongUnique
 
 /-!
 # Every typed term has an η-long normal form
@@ -20,6 +22,8 @@ Completeness of the algorithmic equality then gives every typed term a normal fo
 equal pair of typed terms a common one (`long_exists`, `long_common`). Constants are required to
 be rigid; inductive types and computing constants are outside this fragment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

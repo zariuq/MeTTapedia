@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Control.ReferenceEvaluationMachine
-import Mettapedia.GSLT.Control.FairOccurrenceEnumeration
+module
+
+public import Mettapedia.GSLT.Control.ReferenceEvaluationMachine
+public import Mettapedia.GSLT.Control.FairOccurrenceEnumeration
 
 /-! # Ordered answer queries on derived evaluation machines
 
@@ -8,6 +10,9 @@ issued when its occurrence is first visited. Stuck, value and blocked reports
 remain distinct. The prefix retains multiplicity and includes a completion
 status. First and bounded answer requests are prefixes of the same stream.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.AuthoredEvaluation
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
@@ -22,7 +27,7 @@ inductive Report where
   | unmatched (term : Pattern)
   deriving Repr, DecidableEq
 
-private def report (m : Machine) : BranchingStrategy.Outcome m.spec.declaration.signature () → Report
+def report (m : Machine) : BranchingStrategy.Outcome m.spec.declaration.signature () → Report
   | .value v => .value v.val
   | .blocked t => .blocked t
   | .unmatched t => .unmatched t

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfGeneratedScalarOrderSyntax
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaGroundExecution
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfGeneratedScalarOrderSyntax
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaGroundExecution
 
 /-!
 # Actual generated scalar-list equations and their dispatch
@@ -11,6 +13,9 @@ occurrences and the existing matcher's exact ordered bindings. It is proved
 for canonical Integer scalar arguments and opaque origin/tail data, including
 the empty scalar-list case, not for arbitrary malformed calls.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfGeneratedScalarListSyntax
 
@@ -48,7 +53,7 @@ theorem physical_lines :
     (rows false).map Prod.fst = [972, 977] ∧ (rows true).map Prod.fst = [2368, 2373] := by
   constructor <;> rfl
 
-private theorem row_is_equation (typed : Bool) (i : Fin 2) :
+theorem row_is_equation (typed : Bool) (i : Fin 2) :
     (equation? (row typed i).2).isSome = true := by cases typed <;> fin_cases i <;> rfl
 
 def lhs (typed : Bool) (i : Fin 2) : SExpr :=

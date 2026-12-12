@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.BacktrackingDescent
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.BacktrackingDescent
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
 # Depth-dependent settling on a predictive-coding path
@@ -13,6 +15,8 @@ first discrete sine mode is an exact eigenmode with rate
 Adapter restriction is treated in a separate module, where the frozen
 operator is derived from a genuinely coupled backbone--adapter path.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

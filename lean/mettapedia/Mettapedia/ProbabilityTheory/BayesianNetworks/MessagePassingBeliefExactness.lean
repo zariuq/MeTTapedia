@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.MessagePassingTreeSupport
-import Mettapedia.ProbabilityTheory.BayesianNetworks.VEBridge
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.MessagePassingTreeSupport
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.VEBridge
 
 /-!
 # First Belief-Exactness Theorems for Abstract Belief Propagation
@@ -7,6 +9,8 @@ import Mettapedia.ProbabilityTheory.BayesianNetworks.VEBridge
 This module upgrades the message-exactness spine to the first exactness results
 for beliefs themselves on small tree fragments.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks
 

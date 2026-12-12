@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationReplaySyntax
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationRunAnswers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationReplaySyntax
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationRunAnswers
 
 /-!
 # Checked finite instructions and original-code provenance on actual runs
@@ -10,6 +12,9 @@ admission are derived afterwards. An invalid submission is not a refutation
 of the underlying program. Run certificates retain every submitted code,
 including original table ordinals, even if their native resource effects agree.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

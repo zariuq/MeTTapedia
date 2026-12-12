@@ -1,4 +1,11 @@
-import MeTTailCore.ArtifactText
+module
+
+meta import MeTTailCore.Tools.EnumIndex
+meta import MeTTailCore.Tools.ReprMatchers
+public import MeTTailCore.ArtifactText
+
+public section
+
 namespace MeTTailCore.MeTTaIL.LookupPlan
 
 open MeTTailCore.ArtifactText (jsonStr jsonNat jsonBool jsonOptStr)
@@ -8,17 +15,22 @@ inductive UsageKind where
   | exists
   | negatedExists
   | aggregateInput
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.LookupPlan.UsageKind
+derive_enum_index _root_.MeTTailCore.MeTTaIL.LookupPlan.UsageKind
+deriving instance @[expose] BEq for _root_.MeTTailCore.MeTTaIL.LookupPlan.UsageKind
 
 inductive BindingMode where
   | bound
   | free
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.LookupPlan.BindingMode
+derive_enum_index _root_.MeTTailCore.MeTTaIL.LookupPlan.BindingMode
+deriving instance @[expose] BEq for _root_.MeTTailCore.MeTTaIL.LookupPlan.BindingMode
 
 structure SignatureArg where
   position : Nat
   mode : BindingMode
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.LookupPlan.SignatureArg
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaIL.LookupPlan.SignatureArg
 
 structure DemandSignature where
   relation : String
@@ -30,13 +42,15 @@ structure DemandSignature where
   negatedTarget : Option String := none
   inRecursiveScc : Bool := false
   hotPath : Bool := false
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.LookupPlan.DemandSignature
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaIL.LookupPlan.DemandSignature
 
 structure LookupContract where
   noFalseNegatives : Bool := true
   exactResult : Bool := false
   stratifiedNegationSafe : Bool := true
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.LookupPlan.LookupContract
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaIL.LookupPlan.LookupContract
 
 structure LookupFamilyPlan where
   family : String
@@ -50,27 +64,29 @@ structure LookupFamilyPlan where
   keyPositions : List Nat := []
   demand : List DemandSignature := []
   contracts : LookupContract := {}
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.LookupPlan.LookupFamilyPlan
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaIL.LookupPlan.LookupFamilyPlan
 
 structure LookupPlanArtifact where
   schemaVersion : Nat := 2
   dialect : String
   families : List LookupFamilyPlan
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.LookupPlan.LookupPlanArtifact
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaIL.LookupPlan.LookupPlanArtifact
 
-private def sortListByKey {α : Type} (xs : List α) (key : α → String) : List α :=
+@[expose] def sortListByKey {α : Type} (xs : List α) (key : α → String) : List α :=
   (xs.toArray.qsort (fun a b => key a < key b)).toList
 
-private def sortNatList (xs : List Nat) : List Nat :=
+@[expose] def sortNatList (xs : List Nat) : List Nat :=
   (xs.toArray.qsort (fun a b => a < b)).toList
 
-private def SignatureArg.sortKey (arg : SignatureArg) : String :=
+@[expose] def SignatureArg.sortKey (arg : SignatureArg) : String :=
   s!"{arg.position}:{match arg.mode with | .bound => "b" | .free => "f"}"
 
-private def normalizeSignatureArgs (xs : List SignatureArg) : List SignatureArg :=
+@[expose] def normalizeSignatureArgs (xs : List SignatureArg) : List SignatureArg :=
   sortListByKey xs SignatureArg.sortKey
 
-private def defaultScopeSignature (sig : DemandSignature) : String :=
+@[expose] def defaultScopeSignature (sig : DemandSignature) : String :=
   let args := normalizeSignatureArgs sig.args
   if args.isEmpty then
     "all_free"
@@ -83,7 +99,7 @@ private def defaultScopeSignature (sig : DemandSignature) : String :=
       s!"{mode}{a.position}"
     String.intercalate "+" parts
 
-private def normalizeDemandSignature (sig : DemandSignature) : DemandSignature :=
+@[expose] def normalizeDemandSignature (sig : DemandSignature) : DemandSignature :=
   let logicalId :=
     if sig.logicalRelationId.isEmpty then sig.relation else sig.logicalRelationId
   let scopeSig :=
@@ -94,7 +110,7 @@ private def normalizeDemandSignature (sig : DemandSignature) : DemandSignature :
     args := normalizeSignatureArgs sig.args
   }
 
-private def normalizeFamily (f : LookupFamilyPlan) : LookupFamilyPlan :=
+@[expose] def normalizeFamily (f : LookupFamilyPlan) : LookupFamilyPlan :=
   let logicalId :=
     if f.logicalRelationId.isEmpty then f.family else f.logicalRelationId
   let demand := sortListByKey (f.demand.map normalizeDemandSignature)
@@ -105,28 +121,28 @@ private def normalizeFamily (f : LookupFamilyPlan) : LookupFamilyPlan :=
     demand := demand
   }
 
-private def normalizeArtifact (a : LookupPlanArtifact) : LookupPlanArtifact :=
+@[expose] def normalizeArtifact (a : LookupPlanArtifact) : LookupPlanArtifact :=
   { a with
     families := sortListByKey (a.families.map normalizeFamily)
       (fun f => s!"{f.logicalRelationId}:{f.family}") }
 
-private def renderBindingMode : BindingMode → String
+@[expose] def renderBindingMode : BindingMode → String
   | .bound => "bound"
   | .free => "free"
 
-private def renderUsageKind : UsageKind → String
+@[expose] def renderUsageKind : UsageKind → String
   | .enumerate => "enumerate"
   | .exists => "exists"
   | .negatedExists => "negated_exists"
   | .aggregateInput => "aggregate_input"
 
-private def renderSignatureArg (arg : SignatureArg) : String :=
+@[expose] def renderSignatureArg (arg : SignatureArg) : String :=
   "{"
     ++ "\"position\":" ++ jsonNat arg.position ++ ","
     ++ "\"mode\":" ++ jsonStr (renderBindingMode arg.mode)
   ++ "}"
 
-private def renderDemandSignature (sig : DemandSignature) : String :=
+@[expose] def renderDemandSignature (sig : DemandSignature) : String :=
   "{"
     ++ "\"relation\":" ++ jsonStr sig.relation ++ ","
     ++ "\"logical_relation_id\":" ++ jsonStr sig.logicalRelationId ++ ","
@@ -139,14 +155,14 @@ private def renderDemandSignature (sig : DemandSignature) : String :=
     ++ "\"hot_path\":" ++ jsonBool sig.hotPath
   ++ "}"
 
-private def renderContract (c : LookupContract) : String :=
+@[expose] def renderContract (c : LookupContract) : String :=
   "{"
     ++ "\"no_false_negatives\":" ++ jsonBool c.noFalseNegatives ++ ","
     ++ "\"exact_result\":" ++ jsonBool c.exactResult ++ ","
     ++ "\"stratified_negation_safe\":" ++ jsonBool c.stratifiedNegationSafe
   ++ "}"
 
-private def renderFamily (f : LookupFamilyPlan) : String :=
+@[expose] def renderFamily (f : LookupFamilyPlan) : String :=
   "{"
     ++ "\"family\":" ++ jsonStr f.family ++ ","
     ++ "\"logical_relation_id\":" ++ jsonStr f.logicalRelationId ++ ","
@@ -161,7 +177,7 @@ private def renderFamily (f : LookupFamilyPlan) : String :=
     ++ "\"contracts\":" ++ renderContract f.contracts
   ++ "}"
 
-def LookupPlanArtifact.renderJson (a : LookupPlanArtifact) : String :=
+@[expose] def LookupPlanArtifact.renderJson (a : LookupPlanArtifact) : String :=
   let norm := normalizeArtifact a
   "{"
     ++ "\"schema_version\":" ++ jsonNat norm.schemaVersion ++ ","
@@ -169,7 +185,7 @@ def LookupPlanArtifact.renderJson (a : LookupPlanArtifact) : String :=
     ++ "\"families\":[" ++ String.intercalate "," (norm.families.map renderFamily) ++ "]"
   ++ "}"
 
-private def lintNegatedDemand (fam : LookupFamilyPlan) (sig : DemandSignature) : List String :=
+@[expose] def lintNegatedDemand (fam : LookupFamilyPlan) (sig : DemandSignature) : List String :=
   match sig.usageKind with
   | .negatedExists =>
       match sig.negatedTarget with
@@ -189,7 +205,7 @@ private def lintNegatedDemand (fam : LookupFamilyPlan) (sig : DemandSignature) :
           wrongTarget ++ resultTarget
   | _ => []
 
-private def lintFamily (fam : LookupFamilyPlan) : List String :=
+@[expose] def lintFamily (fam : LookupFamilyPlan) : List String :=
   let idErrs :=
     if fam.logicalRelationId.isEmpty then
       [s!"{fam.family}: logical_relation_id must be non-empty"]
@@ -208,7 +224,7 @@ private def lintFamily (fam : LookupFamilyPlan) : List String :=
   let demandErrs := (fam.demand.map (lintNegatedDemand fam)).foldl (· ++ ·) []
   idErrs ++ hasErrs ++ familyErrs ++ demandErrs
 
-def LookupPlanArtifact.lintErrors (a : LookupPlanArtifact) : List String :=
+@[expose] def LookupPlanArtifact.lintErrors (a : LookupPlanArtifact) : List String :=
   let norm := normalizeArtifact a
   let schemaErrs :=
     if norm.schemaVersion < 2 then
@@ -216,15 +232,15 @@ def LookupPlanArtifact.lintErrors (a : LookupPlanArtifact) : List String :=
     else []
   schemaErrs ++ (norm.families.map lintFamily).foldl (· ++ ·) []
 
-def LookupPlanArtifact.isLintClean (a : LookupPlanArtifact) : Bool :=
+@[expose] def LookupPlanArtifact.isLintClean (a : LookupPlanArtifact) : Bool :=
   a.lintErrors.isEmpty
 
-def checksumText (text : String) : UInt64 := MeTTailCore.ArtifactText.checksumText text
+@[expose] def checksumText (text : String) : UInt64 := MeTTailCore.ArtifactText.checksumText text
 
-def LookupPlanArtifact.checksum (a : LookupPlanArtifact) : UInt64 :=
+@[expose] def LookupPlanArtifact.checksum (a : LookupPlanArtifact) : UInt64 :=
   checksumText a.renderJson
 
-def LookupPlanArtifact.checksumString (a : LookupPlanArtifact) : String :=
+@[expose] def LookupPlanArtifact.checksumString (a : LookupPlanArtifact) : String :=
   toString a.checksum
 
 end MeTTailCore.MeTTaIL.LookupPlan

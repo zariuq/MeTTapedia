@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.DoCalculus.Derivation
-import Mettapedia.GSLT.Causality.DoCalculus.IdentifyDeriv
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.Derivation
+public import Mettapedia.GSLT.Causality.DoCalculus.IdentifyDeriv
 
 /-!
 # One attempt: a do-free `identify` answer as a `Deriv`
@@ -37,6 +39,9 @@ fixed as in `Derivation`, is:
     gDenote graph hAcyclic cpt anchor expr
 ```
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

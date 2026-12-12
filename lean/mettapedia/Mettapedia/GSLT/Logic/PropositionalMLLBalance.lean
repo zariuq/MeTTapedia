@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Logic.PropositionalMLLBag
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
-import Mathlib.Data.Int.Basic
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mettapedia.GSLT.Logic.PropositionalMLLBag
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
+public import Mathlib.Data.Int.Basic
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Signed atom weights are conserved by every existing MLL proof
@@ -12,6 +14,8 @@ both multiplicatives add weights. Every derivable one-sided sequent has
 total weight zero, including proofs with arbitrary formula cuts. This is an
 independent algebraic necessary condition, not a proof-search invariant.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

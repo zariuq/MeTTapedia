@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRRuleCompilation
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRRuleCompilation
+public import Mathlib.Data.List.Forall2
 
 /-! Successful preparation retains the source rule/head occurrence at each
 query position. Selected execution-plan declarations read through that same
 table; their execution ordinal is separate from the authored source index. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3000000

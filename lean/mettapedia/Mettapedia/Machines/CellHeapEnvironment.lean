@@ -1,6 +1,8 @@
-import Mettapedia.Machines.CellHeapTrail
-import Mettapedia.Machines.FiniteBindingEnvironment
-import Mathlib.Data.List.OfFn
+module
+
+public import Mettapedia.Machines.CellHeapTrail
+public import Mettapedia.Machines.FiniteBindingEnvironment
+public import Mathlib.Data.List.OfFn
 
 /-!
 # Realizing finite binding environments with ordered cells
@@ -10,6 +12,8 @@ class substitution in an independently defined environment. Relating a
 variable name to a live address and ordering aliases toward smaller
 addresses are properties of this realization.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

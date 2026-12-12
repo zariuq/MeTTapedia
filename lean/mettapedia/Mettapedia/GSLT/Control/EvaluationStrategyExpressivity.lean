@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Control.AuthoredEvaluationStrategy
+module
+
+public import Mettapedia.GSLT.Control.AuthoredEvaluationStrategy
 
 /-! # What value heads and ordered strict slots can express -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.Declaration
 variable {V : TermView} [DecidableEq V.Con]

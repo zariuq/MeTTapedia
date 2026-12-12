@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RegexSelectionLanguageInvariant
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexSelectionLanguageInvariant
+
+@[expose] public section
 
 /-!
 # Recognition paths of the actual symbolic-address regex compiler
@@ -473,3 +477,5 @@ end Controls
 #print axioms plus_recognition_elaboration
 
 end Mettapedia.GSLT.LanguageDef.RegexSelection.Recognition
+
+end

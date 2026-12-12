@@ -1,5 +1,7 @@
-import Mettapedia.Protocols.Agents.RejectionGateFastPath
-import Mettapedia.Protocols.Agents.TurnHealth
+module
+
+public import Mettapedia.Protocols.Agents.RejectionGateFastPath
+public import Mettapedia.Protocols.Agents.TurnHealth
 
 /-!
 # The loop's retry wait, decided on the rejection gate's fast path
@@ -30,6 +32,8 @@ a retained block, whose record holds no backoff, is retried at once.
 This is an abstract contract, not a refinement proof of
 `src/rejection_gate_cetta.metta`, `provider_rejection` or `cognitive_health`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -71,7 +75,7 @@ theorem native_is_python {s : State} (h : Invariant s) (repair : Bool) (retryAt 
     nativeWait s repair true retryAt now = pythonWait s repair retryAt now := by
   unfold nativeWait pythonWait
   by_cases hc : consults s
-  · simp only [hc, if_true]
+  · simp only [hc, ite_true]
     unfold hostHold
     by_cases hb : hostBlocks s <;> cases repair <;> simp [hb, wait]
   · have fast : RejectionGateFastPath.decide s = .fast := by simp [RejectionGateFastPath.decide, hc]

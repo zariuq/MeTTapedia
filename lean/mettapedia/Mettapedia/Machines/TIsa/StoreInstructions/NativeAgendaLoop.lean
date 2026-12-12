@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaInsert
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaInsert
 
 /-!
 # The descending native loop for a reserved child prefix
@@ -9,6 +11,9 @@ visited. It reads from right to left and pushes onto the root so
 the pending equations are finally in the original left-to-right
 order. The live count word is not published by this loop.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

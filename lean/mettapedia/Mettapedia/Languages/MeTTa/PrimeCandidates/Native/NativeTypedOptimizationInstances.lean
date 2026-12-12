@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeTypedOptimizationBridge
-import Mettapedia.Languages.Metamath.SourceGSLTOperations
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeTypedOptimizationBridge
+public import Mettapedia.Languages.Metamath.SourceGSLTOperations
 
 /-!
 # Native typed optimization instances across language families
@@ -17,6 +19,9 @@ separate from semantic adequacy, and supplies a refusing negative.  A final
 cross-family theorem shows that dispatch-tagged authority cannot align with a
 storage candidate even when both mention the same source value.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.NativeTypedOptimizationInstances
 
@@ -82,7 +87,7 @@ abbrev spec :=
 
 /-- The authored production labels and supported table effects pass the
 executable exact-shape recognizer. -/
-private theorem recognitionSucceeded :
+theorem recognitionSucceeded :
     (SingleValuedDispatch.recognize source).isSome = true := by
   have distinct : allDistinct (source.entries.map fun entry => entry.1) = true := by
     change allDistinct ["statement_const", "statement_var", "statement_disjoint",
@@ -174,15 +179,15 @@ theorem pathProfitability :
   NativeTypedOptimizationBridge.profitabilityReceipt spec candidate
     authority evidence profitability
 
-private def constantSpec : NodeSpec :=
+def constantSpec : NodeSpec :=
   { productionLabel := "statement_const"
     operation := .declareConstants }
 
-private def variableSpec : NodeSpec :=
+def variableSpec : NodeSpec :=
   { productionLabel := "statement_var"
     operation := .declareVariables }
 
-private def duplicateSource : SourceProgram String (Option NodeBinding) where
+def duplicateSource : SourceProgram String (Option NodeBinding) where
   shape := shape
   entries :=
     [("statement_const", compileNodeSpec? constantSpec),

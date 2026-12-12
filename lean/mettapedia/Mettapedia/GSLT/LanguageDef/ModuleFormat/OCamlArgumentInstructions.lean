@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlDirectInstructions
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlDirectInstructions
 
 /-! Nonempty argument lists enter the source and emitted gather machines in
 the same right-to-left order. Empty lists retain their separate build step;
 in particular a nullary constructor is not an empty tuple.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

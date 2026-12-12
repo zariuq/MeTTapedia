@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.SuccessorOrderTransforms
-import Mettapedia.Logic.HOL.FiniteConstructorEncodingControls
+module
+
+public import Mettapedia.Logic.HOL.SuccessorOrderTransforms
+public import Mettapedia.Logic.HOL.FiniteConstructorEncodingControls
 
 /-!
 # Positive successor-closure computations and premise separation
@@ -8,6 +10,9 @@ The Boolean examples are countermodels to dropping arithmetic premises,
 not representations of natural numbers. All displayed object proofs retain
 their inferences; semantic soundness is used only to refute impossible proofs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -27,7 +32,7 @@ def collapsedZeroSelfLess : ProofSyntax Constants []
 theorem collapsedZeroSelfLess_free : collapsedZeroSelfLess.FunctionExtensionalityFree := by
   exact ⟨trivial, lessNext_free _ _⟩
 
-private theorem constantSuccessor_weaken (context : Ctx Empty) :
+theorem constantSuccessor_weaken (context : Ctx Empty) :
     weakenCtx context constantSuccessor = (.lam (.top : Formula Constants (.prop :: context))) := by
   induction context with
   | nil => rfl

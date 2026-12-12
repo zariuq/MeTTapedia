@@ -1,7 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.FamilyVectors
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.FamilyVectorsEliminator
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.FamilyExpressions
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.FamilyVectors
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.FamilyVectorsEliminator
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.FamilyExpressions
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
+import all Init.Prelude
 
 /-!
 # Elements of declared families in a concrete setting
@@ -24,6 +27,9 @@ In it the family packs have reducible constructor elements, not only neutral one
 The families' type constants are rigid here: the present relation has no family case, and
 this module exercises the family pack, which stands before the relation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -81,19 +87,19 @@ def roles : Roles Tower.Head := fun name =>
     .computes 6 (.split 5 .constructor fun _ => .leaf)
   else .rigid
 
-theorem roles_ty : roles FamilyExpressions.ty = .inductive FamilyExpressions.tyCtors := rfl
-theorem roles_num : roles FamilyExpressions.num = .inductive FamilyVectors.numCtors := rfl
-theorem roles_tnum : roles FamilyExpressions.tnum = .constructor 0 := rfl
-theorem roles_tbool : roles FamilyExpressions.tbool = .constructor 0 := rfl
-theorem roles_zero : roles FamilyVectors.zero = .constructor 0 := rfl
-theorem roles_succ : roles FamilyVectors.succ = .constructor 1 := rfl
-theorem roles_lit : roles FamilyExpressions.lit = .constructor 1 := rfl
-theorem roles_vnil : roles FamilyVectors.vnil = .constructor 1 := rfl
-theorem roles_ite : roles FamilyExpressions.ite = .constructor 4 := rfl
-theorem roles_vcons : roles FamilyVectors.vcons = .constructor 4 := rfl
+theorem roles_ty : roles FamilyExpressions.ty = .inductive FamilyExpressions.tyCtors := by rfl
+theorem roles_num : roles FamilyExpressions.num = .inductive FamilyVectors.numCtors := by rfl
+theorem roles_tnum : roles FamilyExpressions.tnum = .constructor 0 := by rfl
+theorem roles_tbool : roles FamilyExpressions.tbool = .constructor 0 := by rfl
+theorem roles_zero : roles FamilyVectors.zero = .constructor 0 := by rfl
+theorem roles_succ : roles FamilyVectors.succ = .constructor 1 := by rfl
+theorem roles_lit : roles FamilyExpressions.lit = .constructor 1 := by rfl
+theorem roles_vnil : roles FamilyVectors.vnil = .constructor 1 := by rfl
+theorem roles_ite : roles FamilyExpressions.ite = .constructor 4 := by rfl
+theorem roles_vcons : roles FamilyVectors.vcons = .constructor 4 := by rfl
 theorem roles_vecElim :
     roles FamilyVectorsEliminator.vecElim = .computes 6 (.split 5 .constructor fun _ => .leaf) :=
-  rfl
+  by rfl
 
 /-- The only inductive types are `ty` and `num`. -/
 theorem roles_inductive {T : DeclName} {cs : List (DeclName × List (Field Tower.Head))}
@@ -322,11 +328,11 @@ theorem typePack_var (Γ : Ctx Tower.Head n) (i : Fin n) :
 
 theorem typePack_ty (Γ : Ctx Tower.Head n) :
     typePack Γ (.const FamilyExpressions.ty) =
-      indPack setting Γ FamilyExpressions.ty FamilyExpressions.tyCtors noFields := rfl
+      indPack setting Γ FamilyExpressions.ty FamilyExpressions.tyCtors noFields := by rfl
 
 theorem typePack_num (Γ : Ctx Tower.Head n) :
     typePack Γ (.const FamilyExpressions.num) =
-      indPack setting Γ FamilyExpressions.num FamilyVectors.numCtors noFields := rfl
+      indPack setting Γ FamilyExpressions.num FamilyVectors.numCtors noFields := by rfl
 
 /-- A variable of a simple inductive type is a reducible neutral term of it. -/
 theorem var_reducible {Γ : Ctx Tower.Head n} {T : DeclName}

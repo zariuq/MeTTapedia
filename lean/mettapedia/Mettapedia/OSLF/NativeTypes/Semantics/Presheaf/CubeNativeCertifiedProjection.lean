@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeSemanticCasts
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeSemanticCasts
 
 /-!
 # Certified native Sigma projection retains the independent code value
@@ -7,6 +9,9 @@ The generated formation premises use actual native dependent pairs. The full
 native first-projection evaluator is compared to the independently built
 selected-kind readout, including its weakening into arbitrary contexts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

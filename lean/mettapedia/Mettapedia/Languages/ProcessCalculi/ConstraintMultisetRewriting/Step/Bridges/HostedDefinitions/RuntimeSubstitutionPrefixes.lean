@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RuntimeSubstitutionProgress
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RuntimeSubstitutionProgress
 
 /-!
 # Helper prefixes stay inside their phases or reach the exact public port
@@ -9,6 +11,9 @@ the public resume node with its value and external continuation. These facts
 support composition with a surrounding program whose clauses cannot match
 the helper's internal phases.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -77,7 +82,7 @@ theorem step_result_scope {before after : MClosed} (step : Step before after) :
       match symbolAt (rules.get index).rhs [1, 0] with
       | none => false
       | some phase => decide (phase ∈ helperPhases)) = true at checked
-    rw [if_neg leaving] at checked
+    rw [ite_eq_right leaving] at checked
     cases found : symbolAt (rules.get index).rhs [1, 0] with
     | none =>
         rw [found] at checked

@@ -1,9 +1,13 @@
-import Mettapedia.Logic.TierZero.SharedPayload
-import Mettapedia.Logic.TierZero.ScopedTransform
+module
+
+public import Mettapedia.Logic.TierZero.SharedPayload
+public import Mettapedia.Logic.TierZero.ScopedTransform
 
 /-! Ordinary consuming Transform steps for the addressed constructor carrier.
 A cursor serializes publication, while both child ports are persistent reads.
 The two schemas apply at any address and over any constructor values. -/
+
+@[expose] public section
 namespace Mettapedia.Logic.TierZero.SharedPayload.Physical
 open Mettapedia.OSLF.Binding.WireCodec
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting

@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificateExtension
-import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
+module
+
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificateExtension
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
 
 /-! Transport structural rewrite validation across signature extensions. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

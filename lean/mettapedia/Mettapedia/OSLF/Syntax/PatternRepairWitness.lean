@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.PatternAsBindingSignature
-import Mettapedia.OSLF.Syntax.StepRelationCaptureWitness
+module
+
+public import Mettapedia.OSLF.Syntax.PatternAsBindingSignature
+public import Mettapedia.OSLF.Syntax.StepRelationCaptureWitness
 
 /-!
 # The repair computes the reduct that neither applier does
@@ -20,6 +22,8 @@ Scope indices alone do not uniquely determine that lift.
 This module carries that out on the defect's own rule and shows the result is
 the correct reduct.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

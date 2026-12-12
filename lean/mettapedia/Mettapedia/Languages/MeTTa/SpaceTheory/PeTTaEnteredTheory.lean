@@ -1,7 +1,23 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaSpecialization
-import Mettapedia.Machines.TIsa.Derivation.Conditions.CapturedAskCompilation
-import Mettapedia.Machines.TIsa.Derivation.Conditions.EnteredTheory
+module
 
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaSpecialization
+import all Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaSpecialization
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.CapturedAskCompilation
+import all Mettapedia.Machines.TIsa.Derivation.Conditions.CapturedAskCompilation
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.EnteredTheory
+import all Mettapedia.Machines.TIsa.Derivation.Conditions.EnteredTheory
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mathlib.Data.Multiset.Defs
 /-!
 # One PeTTa invocation across a definition edit
 
@@ -10,6 +26,9 @@ part of the application question's key, so this condition needs no implicit read
 the live space. To see an edit, a later invocation must encode the new space before
 dispatch. Both invocations use the evaluator's own rules and completion test.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

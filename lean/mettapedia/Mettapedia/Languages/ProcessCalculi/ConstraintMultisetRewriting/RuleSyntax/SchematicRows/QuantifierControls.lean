@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Schema
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Schema
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
 
 /-!
 # Fresh use, shared unknowns and the limit of generalization
@@ -11,6 +13,8 @@ changing an existential/shared datum into a universally reusable schema preserve
 repeated-use observations. Automatic generalization needs an additional logical
 licence; an explicit binder may deliberately choose the schematic reading.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

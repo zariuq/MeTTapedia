@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdSurjective
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdSurjective
 
 /-!
 # PNP `Kpoly` exact-visible recovery thresholds
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdSurjective
 Necessary visible-width and lightest-point threshold facts for the canonical
 exact-visible truth-table fallback decoder.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

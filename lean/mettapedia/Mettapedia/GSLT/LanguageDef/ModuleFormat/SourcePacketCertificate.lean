@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacket
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxReader
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacket
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxReader
 
 /-! A selected native packet proposes finite certificate data. Unique
 row lookup retains its labels and ordered children; scalar payloads must
 agree with the actual input. The independent replay is the authority for
 admission. Native packed-forest and selection coverage are separate. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -14,11 +19,11 @@ open Mettapedia.GSLT.Parsing
 open ParserProfileSemantics ClassAwareParserPackCorrespondence ClassAwareParserPackCertificate
 open ScalarSyntaxCore SourcePacket
 
-private def unique? {α : Type} : List α → Option α
+def unique? {α : Type} : List α → Option α
   | [value] => some value
   | _ => none
 
-private def terminalStop (start : Nat) : TerminalMatcher → Nat
+def terminalStop (start : Nat) : TerminalMatcher → Nat
   | .eof => start
   | _ => start + 1
 

@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureCommitExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureSearchExecution
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureInvariant
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureCommitExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureSearchExecution
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureInvariant
 
 /-! One native tick preserves the full retained closure state, including
 pending work, completed publications, logical keys and provider faults. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

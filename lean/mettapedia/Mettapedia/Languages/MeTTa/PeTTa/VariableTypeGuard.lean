@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.PrivateVariableUnification
-import Mettapedia.Machines.OrderedGuardPipeline
+module
+
+public import Mettapedia.Logic.LP.PrivateVariableUnification
+public import Mettapedia.Machines.OrderedGuardPipeline
 
 /-!
 # Private variables in intrinsic type guards
@@ -21,6 +23,8 @@ uses the ordered effect-sensitive guard algebra. Native identities, fresh
 allocation, resolution of incoming bindings and classifier exclusion require
 the corresponding C adapter and ownership checks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

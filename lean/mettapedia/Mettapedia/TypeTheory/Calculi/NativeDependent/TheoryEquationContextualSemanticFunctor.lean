@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationContextualInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationContextualInterpretation
 
 /-!
 # Semantic functor of equation-extended generated substitutions
@@ -7,6 +9,9 @@ Actual evaluated identities and composites earn a context functor. Typed
 substitution-equation soundness earns its descent to the authored arrow
 quotient, including the guards of every assumption position.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

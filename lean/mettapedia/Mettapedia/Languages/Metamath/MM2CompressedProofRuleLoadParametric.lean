@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofOrderedActivationCanary
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchLastAdd
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofOrderedActivationCanary
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchLastAdd
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

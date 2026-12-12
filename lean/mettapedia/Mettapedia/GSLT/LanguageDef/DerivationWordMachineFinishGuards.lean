@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DerivationWordMachineDispatch
+module
+
+public import Mettapedia.GSLT.LanguageDef.DerivationWordMachineDispatch
 
 /-!
 # Finish exclusion for decoded word records
@@ -7,6 +9,9 @@ A finish rule requires a match of the finish instruction. The shared proofs
 use the decoder result and the actual negative match under the given root
 and remaining records.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

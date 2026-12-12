@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Model
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Model
 
 /-!
 # The definitional unfolding, as an opt-in variant
@@ -16,6 +18,8 @@ variant is the strong variant without the step: its computation is the base
 package's (`Signature.rules_computation`), and it is included in the strong one
 (`derivable_rules_strong`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

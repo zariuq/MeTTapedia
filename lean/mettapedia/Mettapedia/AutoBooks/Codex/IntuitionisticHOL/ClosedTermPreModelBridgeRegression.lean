@@ -1,4 +1,8 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermPreModelBridge
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermPreModelBridge
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermPreModelBridgeRegression
 

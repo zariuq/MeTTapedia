@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.StagedBinding
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.StagedBinding
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
 
 /-!
 # Reflective MM2 observations for typed graph decoding
@@ -15,6 +17,9 @@ opaque semantic value.  It does not recursively reinterpret the captured
 payload as outer syntax.  A genuinely unbound outer template still fails
 before any observation is emitted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

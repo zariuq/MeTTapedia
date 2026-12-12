@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationMeasures
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
-import Mettapedia.OSLF.MeTTaIL.ScopedPattern
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationMeasures
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+public import Mettapedia.OSLF.MeTTaIL.ScopedPattern
 
 /-!
 # Finite canonical universes for arbitrary finite supported terms
@@ -10,6 +12,9 @@ snapshot terms. The enumerator has no language-specific state decoder. Its
 parameters bound tree size and variable spelling; binder display metadata is
 erased, while multi-binder arities and every de Bruijn index remain explicit.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,21 @@
-import Mettapedia.Machines.Cursor.KeyFrontControls
+module
+
+public import Mettapedia.Machines.Cursor.KeyFrontControls
+import all Mettapedia.Machines.Cursor.KeyFrontControls
+import all Init.Data.Repr
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.ByteArray.Basic
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
 
 /-!
 # Key-range fixture observations
@@ -7,6 +24,9 @@ The positive occurrence labels come from the separately checked structural
 rows and their unifier witnesses, not a native engine run. The serialization
 used by the external fixture renderer is ordinary symbol/expression syntax.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

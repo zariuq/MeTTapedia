@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticReadoutFold
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalChosenContextFixedPoint
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualPresentationEquality
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticReadoutFold
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalChosenContextFixedPoint
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualPresentationEquality
 
 /-!
 # Source context readbacks
@@ -11,6 +13,9 @@ native telescope, so the resulting semantic context is exactly the chosen
 presentation of the authored context. This uses the complete local constructor
 readouts; no header realization or whole-source inverse is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

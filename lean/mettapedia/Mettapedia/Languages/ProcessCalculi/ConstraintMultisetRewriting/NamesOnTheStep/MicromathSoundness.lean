@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.CodeOnlyLoading
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.CodeOnlyLoading
 
 /-!
 # Micromath on the step is sound
@@ -23,6 +25,8 @@ holds is true (`Sound`).
 **Freshness is necessary** (`reissue_unsatisfiable`): without it, `define` issues `0` twice, as `X`
 and as `Y`, and no model on a domain with two elements makes both stored theorems true.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

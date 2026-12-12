@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TelescopeAbstraction
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TelescopeAbstraction
 
 /-!
 # Checking dependent arguments before simultaneous instantiation
@@ -13,6 +15,8 @@ Context and declaration formation remain separate admission obligations.
 Accepted arguments supply the existing context morphism, which transports the
 equation's actual body and displayed type and composes with later substitutions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

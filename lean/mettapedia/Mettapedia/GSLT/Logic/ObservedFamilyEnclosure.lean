@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.ObservedMaterialization
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassFamilyDescent
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GeneratedFamilyEnclosure
+module
+
+public import Mettapedia.GSLT.Logic.ObservedMaterialization
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassFamilyDescent
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GeneratedFamilyEnclosure
 
 /-!
 # Material dependent families over observed GSLT values
@@ -25,6 +27,9 @@ have graph bound `u + 1`, but their member carriers are equivalent to the
 small generated decodings. The general enclosure on literal material-member
 types remains available at code level `u + 2`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -140,7 +145,7 @@ theorem materialFamily_valueMember (readings : LabelReadings M)
   rw [materialFamily, classMemberEquiv_symm_valueMember]
   exact PowerClassFamilyDescent.family_beta readings.value graphs invariant source
 
-private def memberCast {X Y : HSet.{u}} (same : X = Y) : LiftedFamilyModel.Elements X ≃ LiftedFamilyModel.Elements Y where
+def memberCast {X Y : HSet.{u}} (same : X = Y) : LiftedFamilyModel.Elements X ≃ LiftedFamilyModel.Elements Y where
   toFun member := ⟨member.1, same ▸ member.2⟩
   invFun member := ⟨member.1, same.symm ▸ member.2⟩
   left_inv _member := El.ext HSet.propositional rfl
@@ -148,7 +153,7 @@ private def memberCast {X Y : HSet.{u}} (same : X = Y) : LiftedFamilyModel.Eleme
 
 /-- Reindexing across the constructed base comparison preserves the full
 member value despite the dependent fibre equality. -/
-private def sectionBaseEquiv {A C : Type*} (base : A ≃ C) (family : A → HSet.{u}) :
+def sectionBaseEquiv {A C : Type*} (base : A ≃ C) (family : A → HSet.{u}) :
     ((c : C) → LiftedFamilyModel.Elements (family (base.symm c))) ≃ ((a : A) → LiftedFamilyModel.Elements (family a)) where
   toFun term a := memberCast (congrArg family (base.symm_apply_apply a)) (term (base a))
   invFun term c := term (base.symm c)
@@ -347,7 +352,7 @@ theorem productSmallCodeDecode_application (readings : LabelReadings M)
     ((congrArg (fun term : CompatibleSections readings graphs => (term.1 source).1) inverse).trans
       (productSourceEquiv_application readings graphs invariant graph source))
 
-private def sumBaseEquiv {A C : Type*} (base : A ≃ C) (family : A → HSet.{u}) :
+def sumBaseEquiv {A C : Type*} (base : A ≃ C) (family : A → HSet.{u}) :
     (Σ c : C, LiftedFamilyModel.Elements (family (base.symm c))) ≃
       (Σ a : A, LiftedFamilyModel.Elements (family a)) where
   toFun member := ⟨base.symm member.1, member.2⟩

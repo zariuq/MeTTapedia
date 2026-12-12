@@ -1,6 +1,10 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzPropositionalProofBridge
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzPropositionalFragmentRegression
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Soundness
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzPropositionalProofBridge
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzPropositionalFragmentRegression
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Soundness
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

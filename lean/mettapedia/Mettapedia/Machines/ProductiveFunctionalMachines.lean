@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ProductiveCoreAdapters
+module
+
+public import Mettapedia.Machines.ProductiveCoreAdapters
 
 /-!
 # CEK and Krivine instances of the common finite-run machine
@@ -11,6 +13,8 @@ no converse evaluator theorem or agreement of evaluation strategies is
 inferred. Computational occurrence prices and terminal observation cost
 remain separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

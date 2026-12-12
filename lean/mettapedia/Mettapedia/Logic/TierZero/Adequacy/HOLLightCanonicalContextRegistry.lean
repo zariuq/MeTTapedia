@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightCanonicalLicenses
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextLicensing
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextActivation
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightCanonicalLicenses
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextLicensing
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextActivation
 
 /-!
 # Source-admitted canonical context metadata
@@ -10,6 +12,9 @@ Logical eligibility is earned from original local admission and exactly the
 selected source premises. Registering data alone does not make a context
 available. Pure proof commands retain their existing context metadata.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

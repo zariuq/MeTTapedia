@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.MeTTa.TermMapletReading
-import Mettapedia.Languages.HOLLight.MeTTa.ListOperations
-import Mettapedia.Languages.HOLLight.MeTTa.TheoremMetadata
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.TermMapletReading
+public import Mettapedia.Languages.HOLLight.MeTTa.ListOperations
+public import Mettapedia.Languages.HOLLight.MeTTa.TheoremMetadata
 
 /-!
 # Authored HOL Light term instantiation
@@ -9,6 +11,9 @@ The source reader, substitution traversal and retained theorem metadata use
 the existing shared term-substitution rule. Replacements are read once and
 retain free occurrences beneath binders; they are not substituted again.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -56,7 +61,7 @@ private def consBody : Atom := .expression [.symbol "hol-light:insert",
 private def cases : SpaceSemantics.Cases :=
   [(.symbol "HOL:Nil", .symbol "HOL:Nil"),
    (.expression [.symbol "HOL:Cons", .var "first", .var "rest"], consBody), (.var "malformed", .symbol "None")]
-private def encodedTable (constants : Const → Atom) (entries : List TermMapletReading.Entry) : Atom :=
+def encodedTable (constants : Const → Atom) (entries : List TermMapletReading.Entry) : Atom :=
   TermSubstitution.table registeredOperatorAtom constants (TermMapletReading.substitutionEntries entries)
 private def environment (constants : Const → Atom) (entries : List TermMapletReading.Entry) (items : List CanonicalTerm) : Subst :=
   [("terms", Premises.keys (items.map (TheoremMetadata.hypothesisAtom constants))), ("entries", encodedTable constants entries)]

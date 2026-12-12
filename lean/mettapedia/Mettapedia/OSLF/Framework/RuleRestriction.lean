@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
+module
+
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
 
 /-!
 # Restricting a language definition to some of its rules
@@ -20,6 +22,9 @@ Dynamic logic's action-indexed possibility `⟨α⟩` is this modality at the ru
   diamond is exactly the join of its rules' diamonds
   (`generatedDiamond_iff_exists_ruleDiamond`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

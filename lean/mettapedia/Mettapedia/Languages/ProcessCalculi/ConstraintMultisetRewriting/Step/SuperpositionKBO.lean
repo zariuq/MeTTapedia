@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionLifting
-import Mathlib.Data.List.Lex
-import Mathlib.Data.DFinsupp.WellFounded
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionLifting
+public import Mathlib.Data.List.Lex
+public import Mathlib.Data.DFinsupp.WellFounded
 
 /-!
 # The Knuth–Bendix ordering: a stable ordering linked to a ground simplification ordering
@@ -35,6 +37,8 @@ heads are one function symbol and the arguments are greater lexicographically.
   side dominance (`SidesBelow`): stable and linked, and contained in the Bachmair–Ganzinger multiset
   extension, though smaller than it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -287,9 +291,10 @@ theorem wellFounded : WellFounded fun s t : GroundTerm sig => List.Lex (· < ·)
       let S := {u : GroundTerm sig // Acc R u}
       let R' : S → S → Prop := fun x y => R x.1 y.1
       have wfS : WellFounded R' := ⟨fun ⟨u, hu⟩ => acc_subtype u hu⟩
+      haveI : ∀ _ : Fin (sig.functionArity f), WellFounded R' := fun _ => wfS
       have wfPi : WellFounded (Pi.Lex (· < ·) (fun {_} ↦ R') :
           (Fin (sig.functionArity f) → S) → (Fin (sig.functionArity f) → S) → Prop) :=
-        Pi.Lex.wellFounded (· < ·) fun _ => wfS
+        Pi.Lex.wellFounded (· < ·)
       have argsAcc : ∀ as : Fin (sig.functionArity f) → GroundTerm sig, κ.gw (.app f as) = W →
           ∀ j, Acc R (as j) :=
         fun as h j => ihW _ (h ▸ κ.gw_arg_lt f as j) _ rfl
@@ -312,7 +317,7 @@ theorem wellFounded : WellFounded fun s t : GroundTerm sig => List.Lex (· < ·)
               · exact absurd (κ.prec_injective ep) same
       exact tuple (fun j => ⟨bs j, argsAcc bs ht j⟩) ht
 
-theorem order_wellFounded : @WellFoundedLT (GroundTerm sig) κ.order.toLT := ⟨κ.wellFounded⟩
+theorem order_wellFounded : @WellFoundedLT (GroundTerm sig) κ.order.toLT := κ.wellFounded
 
 /-- **The ground Knuth–Bendix ordering is a ground simplification ordering.** -/
 theorem order_simplification : @GroundSimplification sig κ.order := by

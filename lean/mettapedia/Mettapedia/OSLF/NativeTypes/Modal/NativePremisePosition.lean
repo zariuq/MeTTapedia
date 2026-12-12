@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeOperationalProfile
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeOperationalProfile
 
 /-!
 # Original authored addresses of premise arguments
@@ -7,6 +9,9 @@ A premise position records the actual declaration index and quantified-body
 path. All scoped instantiation addresses are derived from those original
 positions, rather than supplied as a separate site catalogue.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,14 +1,20 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilScopedRound
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundViews
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundPublication
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedNestedQueryControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedQueryGrowthControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilScopedRound
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundViews
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilRoundPublication
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedNestedQueryControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedQueryGrowthControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedQueryGrowthControls
 
 /-!
 Typed preservation instantiated on the actual mixed-store EU fixture.
 Initial resolution and readings are checked independently of the nested run.
 Duplicate rows and an existing future frontier remain observable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

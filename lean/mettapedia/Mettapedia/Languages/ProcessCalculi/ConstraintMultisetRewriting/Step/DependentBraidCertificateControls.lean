@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentBraidCertificate
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentExecutionBraidControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentBraidCertificate
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentExecutionBraidControls
 
 /-!
 # A shared certificate does not erase the observer's transport
@@ -8,6 +10,9 @@ The certified pair of executions really publishes different raw variable
 positions. Its typed-row comparison includes the retained boundary map.
 Reordering the input helper layout also changes the certificate's index.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

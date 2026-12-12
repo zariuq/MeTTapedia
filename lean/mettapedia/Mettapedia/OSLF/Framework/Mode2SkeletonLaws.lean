@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.Mode2Skeleton
+module
+
+public import Mettapedia.OSLF.Framework.Mode2Skeleton
 
 /-!
 # Mode2SkeletonLaws
@@ -6,6 +8,9 @@ import Mettapedia.OSLF.Framework.Mode2Skeleton
 Bundled algebraic laws for `Mode2Skeleton.ModeHom`, paralleling
 `LanguageEqCategoryLaws` and restricted to currently proved structure.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.Mode2SkeletonLaws
 

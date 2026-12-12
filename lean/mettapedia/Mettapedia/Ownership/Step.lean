@@ -1,4 +1,6 @@
-import Mettapedia.Ownership.State
+module
+
+public import Mettapedia.Ownership.State
 
 /-!
 # Steps of a permission plan
@@ -12,6 +14,8 @@ whole invariant decides, is proved in `Mettapedia.Ownership.StepValid`. This is
 translation validation: a mistaken native checker cannot make a malformed
 permission plan pass kernel admission.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

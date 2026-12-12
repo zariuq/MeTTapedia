@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentContextFunctor
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunWitnessBoundaries
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentContextFunctor
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunWitnessBoundaries
 
 /-!
 # Actual helper boundary maps under contextual placement
@@ -9,6 +11,8 @@ comparison through the equalities of complete placed result states without
 silently identifying those states definitionally. Placing a witnessed
 similarity or interchange preserves its original contextual map.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

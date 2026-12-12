@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveDependentComputation
-import Mettapedia.TypeTheory.ContextualKleisliAdjunction
-import Mettapedia.TypeTheory.ContextualThunkStrategy
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveDependentComputation
+public import Mettapedia.TypeTheory.ContextualKleisliAdjunction
+public import Mettapedia.TypeTheory.ContextualThunkStrategy
 
 /-!
 # Suspended native dependent computations
@@ -18,6 +20,8 @@ The source, heap and machine contracts for such cells remain separate.
 Substitution here reindexes native answers of semantic programs; it is not
 substitution through a newly reified object-language thunk syntax.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

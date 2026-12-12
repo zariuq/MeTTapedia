@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.KernelRoundsStages
-import Mathlib.Data.Fintype.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.KernelRoundsStages
+public import Mathlib.Data.Fintype.Basic
 
 /-!
 # Finite presentations of positive consequence stages
@@ -9,6 +11,8 @@ consequence operator. A finite presentation must cover the actual instances;
 enumerating only some enabled rules is not silently complete. The adapter is
 useful for controls and for licensed finite kernel configurations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -29,13 +33,13 @@ theorem coe_finiteImmediate [Fintype I] (rules : I → SetStoreClosure.Instance 
   · rintro (old | ⟨i, member⟩)
     · exact Or.inl old
     · by_cases enabled : (rules i).read ⊆ rows
-      · exact Or.inr ⟨i, enabled, by simpa only [if_pos enabled] using member⟩
-      · simp only [if_neg enabled, Finset.notMem_empty] at member
+      · exact Or.inr ⟨i, enabled, by simpa only [ite_eq_left enabled] using member⟩
+      · simp only [ite_eq_right enabled, Finset.notMem_empty] at member
   · rintro (old | ⟨i, enabled, made⟩)
     · exact Or.inl old
     · have fits : (rules i).read ⊆ rows := enabled
       refine Or.inr ⟨i, ?_⟩
-      rw [if_pos fits]
+      rw [ite_eq_left fits]
       exact made
 
 def finiteStage [Fintype I] (rules : I → SetStoreClosure.Instance G) (seed : Finset G) : Nat → Finset G

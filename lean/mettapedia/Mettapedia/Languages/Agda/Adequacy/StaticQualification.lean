@@ -1,27 +1,29 @@
-import Mettapedia.Languages.Agda.Adequacy.ContextQualification
-import Mettapedia.Languages.Agda.Adequacy.StaticControls
-import Mettapedia.Languages.Agda.Adequacy.StaticForwardControls
-import Mettapedia.Languages.Agda.Structural.StaticAdmissionControls
-import Mettapedia.Languages.Agda.Structural.SpineAdmissionControls
-import Mettapedia.Languages.Agda.StaticMetatheory.Controls
-import Mettapedia.Languages.Agda.Structural.StaticRegularityControls
-import Mettapedia.Languages.Agda.Adequacy.StaticObservationControls
-import Mettapedia.Languages.Agda.Adequacy.StaticSpineObservationControls
-import Mettapedia.Languages.Agda.Adequacy.StaticReflectionControls
-import Mettapedia.Languages.Agda.Adequacy.StaticSpineReflection
-import Mettapedia.Languages.Agda.Adequacy.AdministrativeReflectionControls
-import Mettapedia.Languages.Agda.Structural.AdministrativeRegularityControls
-import Mettapedia.Languages.Agda.Structural.AdministrativePreservationControls
-import Mettapedia.Languages.Agda.Structural.AdministrativeConstructorControls
-import Mettapedia.GSLT.Topos.PresheafEventModalControls
-import Mettapedia.GSLT.Topos.ConstructivePresheafBaseChangeControls
-import Mettapedia.Languages.Agda.Structural.AdministrativeBinderPreservationControls
-import Mettapedia.GSLT.Topos.ConstructivePresheafFunctionControls
-import Mettapedia.GSLT.Topos.ConstructivePresheafFunctionLogic
-import Mettapedia.GSLT.Topos.ConstructivePresheafDependentControls
-import Mettapedia.Languages.Agda.Structural.AdministrativeDependentFunctionControls
-import Mettapedia.Languages.Agda.Structural.AdministrativeLocalFunctionControls
-import Mettapedia.Languages.Agda.SourceEvidence.CodecAudit
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.ContextQualification
+public import Mettapedia.Languages.Agda.Adequacy.StaticControls
+public import Mettapedia.Languages.Agda.Adequacy.StaticForwardControls
+public import Mettapedia.Languages.Agda.Structural.StaticAdmissionControls
+public import Mettapedia.Languages.Agda.Structural.SpineAdmissionControls
+public import Mettapedia.Languages.Agda.StaticMetatheory.Controls
+public import Mettapedia.Languages.Agda.Structural.StaticRegularityControls
+public import Mettapedia.Languages.Agda.Adequacy.StaticObservationControls
+public import Mettapedia.Languages.Agda.Adequacy.StaticSpineObservationControls
+public import Mettapedia.Languages.Agda.Adequacy.StaticReflectionControls
+public import Mettapedia.Languages.Agda.Adequacy.StaticSpineReflection
+public import Mettapedia.Languages.Agda.Adequacy.AdministrativeReflectionControls
+public import Mettapedia.Languages.Agda.Structural.AdministrativeRegularityControls
+public import Mettapedia.Languages.Agda.Structural.AdministrativePreservationControls
+public import Mettapedia.Languages.Agda.Structural.AdministrativeConstructorControls
+public import Mettapedia.GSLT.Topos.PresheafEventModalControls
+public import Mettapedia.GSLT.Topos.ConstructivePresheafBaseChangeControls
+public import Mettapedia.Languages.Agda.Structural.AdministrativeBinderPreservationControls
+public import Mettapedia.GSLT.Topos.ConstructivePresheafFunctionControls
+public import Mettapedia.GSLT.Topos.ConstructivePresheafFunctionLogic
+public import Mettapedia.GSLT.Topos.ConstructivePresheafDependentControls
+public import Mettapedia.Languages.Agda.Structural.AdministrativeDependentFunctionControls
+public import Mettapedia.Languages.Agda.Structural.AdministrativeLocalFunctionControls
+public import Mettapedia.Languages.Agda.SourceEvidence.CodecAudit
 
 /-!
 # Qualification of structural statics and internal predicates
@@ -52,6 +54,9 @@ These constructions do not yet establish full subject reduction, normalization, 
 native type theory, or a native Agda checker. The canonical presentation's
 subject-reduction counterexample remains a checked boundary control.
 -/
+
+
+@[expose] public section
 
 open Lean Lean.Elab.Command
 

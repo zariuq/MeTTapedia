@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorConfigurationConformance
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorConfigurationConformance
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -764,3 +768,5 @@ theorem selectedOperatorHead_castFailure_interpretFunction
       expressionShape policy.isFunction headCast headError
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaOperatorHeadCastConformance
+
+end

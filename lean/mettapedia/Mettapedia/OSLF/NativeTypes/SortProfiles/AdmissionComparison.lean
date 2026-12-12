@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.SortProfiles.DisplayedGraph
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Source.AdmissionControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.DisplayedGraph
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Source.AdmissionControls
 
 /-!
 # Equation stability and displayed-interface consistency are distinct
@@ -8,6 +10,9 @@ The same projected slot assignment can satisfy finite displayed matching and
 fail uniform structural formation under an authored equation. Neither test is
 an alternative proof of the other test's contract.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventCategory
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventCategory
 
 /-!
 # Represented states and candidates of an effect core
@@ -10,6 +12,8 @@ independent of admission: refused preparations and their payloads remain
 available. Neither state injectivity nor coverage of all semantic candidates
 is imposed on the general representation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -35,10 +39,10 @@ namespace Representation
 variable {E} {Represented : Type uR} {Candidate : Represented → Type uC}
   (R : E.Representation Represented Candidate)
 
-private def castTarget {left right : State} (same : left = right) {a : Obj}
+def castTarget {left right : State} (same : left = right) {a : Obj}
     (arrow : Hom a (E.frame right)) : Hom a (E.frame left) := same.symm ▸ arrow
 
-private theorem cast_refines {left right : State} (same : left = right) {a : Obj}
+theorem cast_refines {left right : State} (same : left = right) {a : Obj}
     (arrow : Hom a (E.frame right)) (information : EquationStore (Tm a))
     (law : ∀ {b : Obj} (later : Hom (E.frame right) b),
       X.Models later (E.knowledge right) → X.Models (X.comp later arrow) information) :

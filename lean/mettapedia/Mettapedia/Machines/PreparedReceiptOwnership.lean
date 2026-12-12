@@ -1,5 +1,7 @@
-import Mettapedia.Machines.PreparedStoreProtocol
-import Mettapedia.Machines.Cursor.OwnedLifecycle
+module
+
+public import Mettapedia.Machines.PreparedStoreProtocol
+public import Mettapedia.Machines.Cursor.OwnedLifecycle
 
 /-!
 # Footprint-based ownership of prepared-publication receipts
@@ -15,6 +17,8 @@ update algorithm. Plain single additions/removals specialize to insert/erase.
 This is a resource-bearing payload profile; root discovery, allocation failure
 and native correspondence remain implementation obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

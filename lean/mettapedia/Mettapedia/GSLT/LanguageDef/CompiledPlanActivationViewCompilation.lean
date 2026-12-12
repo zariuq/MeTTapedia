@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CompiledPlanGroundDenseCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanGroundDenseCompilation
 
 /-!
 # Property-admitted activation views for compiled plans
@@ -15,6 +17,8 @@ pattern slot.  The executable view matcher below is independent of the source
 instantiate-then-match implementation.  Its exactness theorem is the semantic
 boundary implemented by the generic C matcher.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CompiledPlanActivationViewCompilation
 

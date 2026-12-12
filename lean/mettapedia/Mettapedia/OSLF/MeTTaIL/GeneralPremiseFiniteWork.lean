@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseScheduler
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseScheduler
 
 /-!
 # Finite expansion trees for the actual premise scheduler
@@ -8,6 +10,9 @@ Its work account therefore gives a drain bound for any agenda and preserves
 the scheduler's complete answer and obligation histories. Concrete execution
 machines construct these trees from their checked syntax and child strata.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Replay-memory economics in an overparameterized linear model
@@ -21,6 +23,8 @@ not transfer the formula to nonlinear networks, and do not make an empirical
 claim about a replay implementation.  They certify the algebra and ordering of
 the source formula within its positive-denominator regime.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

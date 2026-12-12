@@ -1,4 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MachineHeadSelectionApart
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MachineHeadSelectionApart
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -10,15 +15,15 @@ open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MetaMeTTaComparison (atomAction)
 open ListView Unifying
 
-private def integer (value : Int) : Atom := .grounded (.int value)
-private def stored (index : Int) (value : Atom) : Atom :=
+def integer (value : Int) : Atom := .grounded (.int value)
+def stored (index : Int) (value : Atom) : Atom :=
   MachineHeadSelection.row (.symbol "f") (integer index)
     (MachineClauseReads.head (.expression [value]))
-private def query (value : Atom) : Atom :=
+def query (value : Atom) : Atom :=
   MachineHeadSelection.row (.symbol "f") (.var "index")
     (MachineClauseReads.head (.expression [value]))
 
-private def apartSeven : Disequality.Frame atomAction :=
+def apartSeven : Disequality.Frame atomAction :=
   ⟨[(.var "value", integer 7)], by
     intro equation member
     obtain rfl := List.mem_singleton.mp member
@@ -43,7 +48,7 @@ theorem duplicate_allowed_rows_are_still_two_occurrences :
     MachineHeadSelection.verdict (snapshot apartSeven [] (query (.var "value"))
       [stored 0 (integer 8), stored 0 (integer 8)]) = .nonunique := by decide +kernel
 
-private def guardFrame (index : Nat) : Disequality.Frame atomAction :=
+def guardFrame (index : Nat) : Disequality.Frame atomAction :=
   ⟨[(.var (LibTransformStep.tag index "local"), integer 7)], by
     intro equation member
     obtain rfl := List.mem_singleton.mp member
@@ -59,7 +64,7 @@ theorem local_opening_does_not_capture_a_frame_only_name :
       (probe (guardFrame 0) [] (stored 0 (.var "local")) (query (integer 7))) = true := by
   decide +kernel
 
-private def unprotectedAnswer : Subst :=
+def unprotectedAnswer : Subst :=
   match MachineHeadSelection.probe [] (stored 0 (.var "local")) (query (integer 7)) with
   | .ok answer => answer
   | _ => []
@@ -67,7 +72,7 @@ private def unprotectedAnswer : Subst :=
 theorem omitting_frame_support_would_falsely_refuse_this_valid_read :
     apart (guardFrame 0) unprotectedAnswer = false := by decide +kernel
 
-private def twoChecks : Disequality.Frame atomAction :=
+def twoChecks : Disequality.Frame atomAction :=
   ⟨[(.var "x", integer 7), (.var "y", integer 8)], by
     intro equation member
     rcases List.mem_cons.mp member with first | later
@@ -78,7 +83,7 @@ private def twoChecks : Disequality.Frame atomAction :=
       change Atom.var "y" ≠ integer 8
       decide +kernel⟩
 
-private def pair (first second : Atom) : Atom := .expression [.symbol "Pair", first, second]
+def pair (first second : Atom) : Atom := .expression [.symbol "Pair", first, second]
 
 theorem every_retained_disequation_is_checked :
     MachineHeadSelection.accepted (probe twoChecks []
@@ -95,11 +100,11 @@ theorem forbidden_probe_has_no_guarded_source_reading :
   rw [← probe_iff_reading apartSeven [] _ _ idempotent_nil]
   decide +kernel
 
-private def noApart : Disequality.Frame atomAction :=
+def noApart : Disequality.Frame atomAction :=
   ⟨[], by intro _ absent; cases absent⟩
-private def oldName : Atom := .var (LibTransformStep.tag 0 "x")
-private def retainedRow : Atom := .expression [.symbol "Saved", oldName]
-private def retainedAnswer : Subst :=
+def oldName : Atom := .var (LibTransformStep.tag 0 "x")
+def retainedRow : Atom := .expression [.symbol "Saved", oldName]
+def retainedAnswer : Subst :=
   match probe noApart [] (.var "x") (integer 7) [retainedRow] with
   | .ok answer => answer
   | _ => []
@@ -111,7 +116,7 @@ theorem the_source_local_matches_without_binding_an_unrelated_old_name :
     MachineHeadSelection.accepted (probe noApart [] (.var "x") (integer 7) [retainedRow]) = true ∧
       resolve retainedAnswer oldName = oldName := by decide +kernel
 
-private def requestedOldAnswer : Subst :=
+def requestedOldAnswer : Subst :=
   match probe noApart [] (integer 7) oldName [retainedRow] with
   | .ok answer => answer
   | _ => []

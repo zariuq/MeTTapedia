@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBodyFrameEmbedding
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypedReturnControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBodyFrameEmbedding
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypedReturnControls
 
 /-!
 # Saved-frame freshness and actual typed-step controls
@@ -8,6 +10,9 @@ These typed-phase states isolate the frame embedding; they are not claimed
 to be a complete enclosing-call execution. The negative control removes the
 saved frame's name reservation and changes the actual next argument slot.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

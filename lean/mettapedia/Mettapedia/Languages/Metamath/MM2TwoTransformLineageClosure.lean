@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Metamath.MM2TwoTransformProgram
-import Mettapedia.Languages.Metamath.MM2VerifierLineageOrigin
-import Mettapedia.Languages.ProcessCalculi.MORK.ExecutableSchemaParserBridge
+module
+
+public import Mettapedia.Languages.Metamath.MM2TwoTransformProgram
+public import Mettapedia.Languages.Metamath.MM2VerifierLineageOrigin
+public import Mettapedia.Languages.ProcessCalculi.MORK.ExecutableSchemaParserBridge
 
 /-!
 # Executable-lineage closure for the two Metamath-to-MM2 transforms
@@ -13,6 +15,8 @@ MORK execution under one finite-lineage invariant, which is preserved for
 arbitrary fuel.  Groundness and fixed expression heads remain available as
 independent factors.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -62,7 +66,7 @@ def SourceOwnerLineageAuthorized (owner : Atom) : Prop :=
 
 /-- Source-side rows are constructed under the executable inventory emitted by
 the fixed verifier transformation. -/
-private abbrev SourceDataSchemaSafe (atom : Atom) : Bool :=
+abbrev SourceDataSchemaSafe (atom : Atom) : Bool :=
   executableSchemaTemplateSafe verifierExecutableRawFacts atom
 
 /-- The executable-schema checker is the constructive introduction rule for
@@ -1006,15 +1010,11 @@ theorem sourceDataProgram_all_schemaSafe
   simp [sourceDataProgram, dvPlans, assertionCandidates, deferredSafe,
     dvRowsSafe, dvWitnessSafe, candidateRowsSafe, publicationRowsSafe,
     essentialRowsSafe, residualRowsSafe, residualKindsSafe,
-    objectInventoryRows, objectInventoryRowsFrom, objectFrontierAtom,
-    objectRootKey, activeVariableRows, activeVariableLedgerOwner,
-    variableTypecodeLedgerRows, variableTypecodeLedgerOwner,
-    variableTypecodeInventoryRows, variableTypecodeBindingRows,
-    emptyScopedActivityRows, activeHypothesisLedgerOwner,
-    activeDistinctLedgerOwner, sourceActivityFrontierAtom,
-    dvOccurrenceRows, dvOccurrenceRowsFrom, dvOccurrenceFrontierAtom,
-    dvOccurrenceFrontierAtAtom, SourceDataSchemaSafe,
-    executableSchemaTemplateSafe, executableSchemaTemplatesSafe, ownerSafe]
+    objectInventoryRows_nil_all_schemaSafe _ ownerSafe,
+    activeVariableRows_nil_all_schemaSafe _ ownerSafe,
+    variableTypecodeLedgerRows_nil_all_schemaSafe _ ownerSafe,
+    dvOccurrenceRows_nil_all_schemaSafe _ ownerSafe,
+    emptyScopedActivityRows_all_schemaSafe _ ownerSafe]
 
 /-- The semantic lineage invariant holds for every atom emitted by the
 source-data transform. -/
@@ -1995,16 +1995,11 @@ theorem sourceDataProgram_all_ground_of_initialRows_ground
     dvRowsGround, dvWitnessGround, candidateRowsGround,
     publicationRowsGround, essentialRowsGround, residualRowsGround,
     residualKindsGround,
-    objectInventoryRows, objectInventoryRowsFrom, objectFrontierAtom,
-    objectRootKey,
-    activeVariableRows, activeVariableLedgerOwner,
-    variableTypecodeLedgerRows, variableTypecodeLedgerOwner,
-    variableTypecodeInventoryRows,
-    variableTypecodeBindingRows, emptyScopedActivityRows,
-    activeHypothesisLedgerOwner, activeDistinctLedgerOwner,
-    sourceActivityFrontierAtom, dvOccurrenceRows, dvOccurrenceRowsFrom,
-    dvOccurrenceFrontierAtom, dvOccurrenceFrontierAtAtom,
-    isGroundAtom, isGroundAtom.isGroundList, ownerAuthorized.1]
+    objectInventoryRows_nil_all_ground ownerAuthorized.1,
+    activeVariableRows_nil_all_ground ownerAuthorized.1,
+    variableTypecodeLedgerRows_nil_all_ground ownerAuthorized.1,
+    dvOccurrenceRows_nil_all_ground ownerAuthorized.1,
+    emptyScopedActivityRows_all_ground ownerAuthorized.1]
 
 /-- The only remaining groundness premise for the complete source-data output
 is the recomputed theorem-proof row list. -/

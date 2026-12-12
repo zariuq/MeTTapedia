@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HostingStyles.LocatedAtoms.Language
-import Mettapedia.Logic.HostingStyles.AmbientSpace.Tokens
-import Mettapedia.OSLF.MeTTaIL.ExplicitSubstitution
+module
+
+public import Mettapedia.Logic.HostingStyles.LocatedAtoms.Language
+public import Mettapedia.Logic.HostingStyles.AmbientSpace.Tokens
+public import Mettapedia.OSLF.MeTTaIL.ExplicitSubstitution
 
 /-!
 # A normal form for located atoms
@@ -44,6 +46,9 @@ What changes against the candidate in which atoms reduce, with witnesses:
   stores the enclosing variable, and not to the one that stores the variable
   of the abstraction itself.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

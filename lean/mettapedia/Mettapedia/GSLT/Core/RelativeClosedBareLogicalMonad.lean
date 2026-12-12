@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.RelativeClosedBareLogicalAdjunction
-import Mathlib.CategoryTheory.Monad.Adjunction
-import Mettapedia.CategoryTheory.ProgramReductionMapReadout
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedBareLogicalAdjunction
+public import Mathlib.CategoryTheory.Monad.Adjunction
+public import Mettapedia.CategoryTheory.ProgramReductionMapReadout
 
 /-!
 # The construction monad on bare program theories
@@ -11,6 +13,9 @@ in the first extension. The complete original program diagram has a
 compatible comparison with the identity, and every generated quantifier
 and implication retains its full operation under the fold.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

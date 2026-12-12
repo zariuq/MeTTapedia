@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.IntensionalCode
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.ConversionDecision
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.IntensionalCode
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.ConversionDecision
 
 /-!
 # Canonical code is a coherent alternative to source-preserving code
@@ -9,6 +11,9 @@ operation. It preserves interpretation and necessarily forgets distinctions
 between some authored programs. It is a separate operation from literal code
 construction; no equality on raw code is changed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

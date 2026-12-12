@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLAdmissionEventSpecialization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLAdmissionEventSpecialization
 
 /-! # One constructed interpretation of effects, preparations and permission
 
@@ -6,6 +8,9 @@ The event carrier and the earlier frame/store carriers share the same
 definition-history model. Every permission profile is interpreted explicitly;
 preparation existence agrees without selecting or enumerating candidates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

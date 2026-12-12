@@ -1,11 +1,16 @@
-import Mettapedia.ProbabilityTheory.StochasticInference.History
-import Mettapedia.ProbabilityTheory.StochasticInference.ProofSearch
-import Mettapedia.ProbabilityTheory.StochasticInference.MarkovLogic
-import Mettapedia.ProbabilityTheory.StochasticInference.Counts
+module
+
+public import Mettapedia.ProbabilityTheory.StochasticInference.History
+public import Mettapedia.ProbabilityTheory.StochasticInference.ProofSearch
+public import Mettapedia.ProbabilityTheory.StochasticInference.MarkovLogic
+public import Mettapedia.ProbabilityTheory.StochasticInference.Counts
 
 /-!
 # Controls for model mixing, dependent histories, and symbolic inference
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -15,13 +20,13 @@ open Mettapedia.ProbabilityTheory.StochasticInference
 open Mettapedia.ProbabilityTheory.BayesianNetworks.ScopedFactorReadout (Masses)
 open Mettapedia.Logic.BDDCore
 
-private theorem positive : ∀ v, 0 < BinaryDomains 1 v := binaryPositive 1
-private def present : Event (BinaryDomains 1) := binaryEvent 0 true
-private def fair : UnitProbability := ⟨1 / 2, by decide +kernel, by decide +kernel⟩
-private def report : Potential (BinaryDomains 1) :=
+theorem positive : ∀ v, 0 < BinaryDomains 1 v := binaryPositive 1
+def present : Event (BinaryDomains 1) := binaryEvent 0 true
+def fair : UnitProbability := ⟨1 / 2, by decide +kernel, by decide +kernel⟩
+def report : Potential (BinaryDomains 1) :=
   present.weighted positive (3 / 4) (1 / 4) (by decide +kernel) (by decide +kernel)
 
-private def copyModel : HistoryModel String Bool (BinaryDomains 1) where
+def copyModel : HistoryModel String Bool (BinaryDomains 1) where
   base := [bernoulli 0 fair]
   likelihood seen _ reading :=
     let event := if reading then present else present.neg positive
@@ -31,7 +36,7 @@ private def copyModel : HistoryModel String Bool (BinaryDomains 1) where
       Potential.onScope positive [] (by simp) (fun _ => if reading = earlier then 1 else 0)
         (fun _ => by split <;> decide)
 
-private def observations : Except String (EvidenceLedger String Bool) := do
+def observations : Except String (EvidenceLedger String Bool) := do
   let (_, first) ← EvidenceLedger.empty.observe "original" true
   let (_, second) ← first.observe "copy" true
   pure second
@@ -49,7 +54,7 @@ theorem count_view_tracks_active_reports :
       ((ledger.counts id).pos, ((ledger.retract "original").counts id).pos)) =
       some (2, 1) := by decide +kernel
 
-private def hypothesis (truth : Bool) (scale : ℚ) (nonneg : 0 ≤ scale) :
+def hypothesis (truth : Bool) (scale : ℚ) (nonneg : 0 ≤ scale) :
     Option (Candidate String (BinaryDomains 1)) := do
   let event := binaryEvent (0 : Fin 1) truth
   let model : State String (BinaryDomains 1) :=
@@ -64,7 +69,7 @@ theorem mixture_normalizes_each_prior :
       let masses ← mixtureMasses? [yes, no] positive (.natural 1) present
       masses.posterior?) = some (3 / 4) := by decide +kernel
 
-private def clause : MarkovLogic.Feature 2 :=
+def clause : MarkovLogic.Feature 2 :=
   ⟨[.neg 0, .pos 1], 3, 1, by decide +kernel, by decide +kernel⟩
 
 theorem mln_conditional :
@@ -74,10 +79,10 @@ theorem mln_conditional :
       updated.probability? (binaryPositive 2) (.natural 2) (binaryEvent 1 true)) =
       some (3 / 4) := by decide +kernel
 
-private def shared : HornClosure.Table 1 2 :=
+def shared : HornClosure.Table 1 2 :=
   ⟨#[StatePredicates.bit 0, StatePredicates.falsity 1], rfl⟩
 
-private def repeatedRule : List (HornClosure.Clause 2) := [⟨1, [0, 0]⟩]
+def repeatedRule : List (HornClosure.Clause 2) := [⟨1, [0, 0]⟩]
 
 theorem budgeted_proof_keeps_shared_premise :
     let completedRound := ProbLogic.budgetedHorn repeatedRule shared 1 (fun _ => true) 1

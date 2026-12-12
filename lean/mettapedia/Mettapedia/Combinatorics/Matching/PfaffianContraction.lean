@@ -1,7 +1,9 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.PfaffianUpdate
-import Mettapedia.Combinatorics.Matching.BlockRank
-import Mettapedia.Combinatorics.Matching.CharTwoContraction
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.PfaffianUpdate
+public import Mettapedia.Combinatorics.Matching.BlockRank
+public import Mettapedia.Combinatorics.Matching.CharTwoContraction
 
 /-!
 # Contracting a pair of sites of a signed matching sum
@@ -17,6 +19,8 @@ ring.  The unsigned matching sum satisfies it only when `2 = 0` (`MatchingCharTw
 terms that use a pivot twice cancel because they come in pairs; here the members of each pair
 carry opposite signs.
 -/
+
+@[expose] public section
 
 namespace MatchingPfaffian
 

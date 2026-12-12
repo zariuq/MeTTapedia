@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.CoreExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.CoreExecution
 
 /-!
 # Captured data construction in source execution
@@ -7,6 +9,8 @@ An inert source constructor evaluates its variable leaves once and collects
 their values in order. Executable heads inside a captured value stay data.
 This is a law of the existing configuration evaluator, not another evaluator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

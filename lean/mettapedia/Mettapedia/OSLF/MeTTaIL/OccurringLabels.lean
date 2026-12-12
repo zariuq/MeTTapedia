@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mettapedia.OSLF.MeTTaIL.Substitution
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.OSLF.MeTTaIL.Engine
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.OSLF.MeTTaIL.Engine
 
 /-!
 # Substitution invents no operation labels
@@ -26,6 +28,9 @@ below are restated in `List`-valued form because that layer needed them in that
 shape; they should be derived from `ConstructorSupport` rather than maintained as
 a second proof stack over the same inductions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

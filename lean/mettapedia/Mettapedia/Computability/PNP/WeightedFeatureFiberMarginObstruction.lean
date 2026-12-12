@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.WeightedFeatureFiberMarginMajorityCriterion
+module
+
+public import Mettapedia.Computability.PNP.WeightedFeatureFiberMarginMajorityCriterion
 
 /-!
 # P vs NP crux: fiber-balanced visible surfaces have exact zero margin

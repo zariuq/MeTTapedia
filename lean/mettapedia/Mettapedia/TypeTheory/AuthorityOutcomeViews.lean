@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Authority
+module
+
+public import Mettapedia.TypeTheory.Authority
 
 /-!
 # Consumer-relative views of authority outcomes
@@ -16,6 +18,8 @@ it does not introduce a global receipt store or classify every context change
 as information loss. Positive and negative evidence payloads need not be
 inhabited, and no recovery attempt is promised to succeed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

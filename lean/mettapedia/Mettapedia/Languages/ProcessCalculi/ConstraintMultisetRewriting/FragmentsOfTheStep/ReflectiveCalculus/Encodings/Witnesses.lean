@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.DividingLineControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.DividingLineControls
 
 /-!
 # Which pairs the criterion asks about, and how many switches witness the separation
@@ -11,6 +13,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Fragments
 * **The count check and the collect pattern witness the separation as well as absence**
   (`separation_by_count`, `separation_by_collect`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

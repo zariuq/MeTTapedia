@@ -1,0 +1,8 @@
+(fold eval ((v Val) (f Form)) Bit f
+  ((FVar n) (v n)) (Bot false)
+  ((Imp p q) (implb (rec-p v) (rec-q v)))
+  ((And p q) (andb (rec-p v) (rec-q v))) ((Or p q) (orb (rec-p v) (rec-q v))))
+(define models ((v Val) (g Ctx)) prop (all ((a Form)) (implies (member a g) (bit-eq (eval v a) true))))
+(replay nd_sound sound)
+(prove nd_closed_valid (forall ((a F)) (-> (dn dnil a) (forall ((v V)) (eqB (eval v a) true))))
+ (intro (a d v) (sound dnil a d v (intro (x in-empty) (no-member x (eqB (eval v x) true) in-empty)))))

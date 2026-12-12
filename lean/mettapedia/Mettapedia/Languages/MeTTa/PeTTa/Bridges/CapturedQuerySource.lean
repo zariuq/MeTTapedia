@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FlatQueryIndexedSource
-import Mettapedia.Languages.MeTTa.PeTTa.MatchValueExtension
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FlatQueryIndexedSource
+public import Mettapedia.Languages.MeTTa.PeTTa.MatchValueExtension
 
 /-!
 # Queries through captured space operands
@@ -10,6 +12,8 @@ connects such queries to indexed counting while retaining the actual variable
 or quoted operand in the source expression. Operand stability is proved from
 source evaluation and lookup extension, not inferred from its spelling.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

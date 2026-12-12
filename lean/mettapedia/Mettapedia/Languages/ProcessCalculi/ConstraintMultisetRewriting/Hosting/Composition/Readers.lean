@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.NeighbourControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Knowledge
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.NeighbourControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Knowledge
 
 /-!
 # Which reading neighbours are disciplined at every state
@@ -13,8 +15,8 @@ an alternative beside rows that never read as alternatives' rows, not only at th
   nothing and tells nothing. It is disciplined for every program (`copy_disciplined`), for both directions
   (`copy_both_ways`), and it reads hosted rows: `copy_reads_alternative` is its firing on the
   alternative's row of the start of any query.
-* The union of two disciplined neighbours is disciplined (`disciplined_union`), for both directions too
-  (`bothWays_union`); `observer_both_ways`: so is the program of the two rules `copyRule` and
+* The sum of two disciplined neighbours is disciplined (`disciplined_add`), for both directions too
+  (`bothWays_add`); `observer_both_ways`: so is the program of the two rules `copyRule` and
   `Composition.spawnRule`.
 
 **Rules that fail the every-state condition.**
@@ -38,6 +40,9 @@ with no firing there), and `decRule` started beside its own closed row `value((r
 it (`ReadersClosed`); from the two states above it fails at once (`Flex.readEqn_not_along`,
 `Counter.counter_not_along`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -68,7 +73,7 @@ def copyRule : RuleSyntax.Rule (RuleSyntax.Contextual.Terms S) where
 every row of the state as before**: reading a row by a pattern that is one unknown tells nothing of
 it. -/
 theorem copy_amalgamate {Prog : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)} {w : HostState S}
-    {member : copyRule N ∈ Prog} {ext : (RuleSyntax.Contextual.declarations S).Ext w.frame}
+    {member : Prog.Occurrences (copyRule N)} {ext : (RuleSyntax.Contextual.declarations S).Ext w.frame}
     {opening : Assignment (copyRule N).locals.arity ((RuleSyntax.Contextual.declarations S).target ext).arity}
     {o o' : ℕ} {seen : List (Finset ℕ)}
     (fresh : RuleSyntax.Firing.Fresh (Interface.Frames.contextual S) w
@@ -127,7 +132,7 @@ variable {D : Discipline S Γ star} {P : SourceLanguage.Program κ Γ star D.Ty}
 theorem copy_disciplined :
     Disciplined N P ({copyRule N} : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)) := by
   intro n b w a others f beside _ admitted
-  have rule : f.rule = copyRule N := f.member
+  have rule : f.rule = copyRule N := RuleSyntax.Program.mem_singleton.mp f.member
   obtain ⟨rl, member, ext, opening, ⟨taken, read, made⟩, seen⟩ := f
   simp only at rule
   subst rule
@@ -176,7 +181,7 @@ theorem copy_made_quiet {w : HostState S}
       ({copyRule N} : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)) w.frame)
     (admitted : f.Admits (Interface.Frames.contextual S) w) :
     NeverReads (IsEquationRow N) (f.result (Interface.Frames.contextual S) w) f.selection.made.toFinset := by
-  have rule : f.rule = copyRule N := f.member
+  have rule : f.rule = copyRule N := RuleSyntax.Program.mem_singleton.mp f.member
   obtain ⟨rl, member, ext, opening, ⟨taken, read, made⟩, seen⟩ := f
   simp only at rule
   subst rule
@@ -206,42 +211,40 @@ theorem copy_both_ways :
     DisciplinedBothWays N P ({copyRule N} : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)) :=
   bothWays_of_disciplined N (copy_disciplined N) (fun f _ _ admitted => copy_made_quiet N f admitted)
 
-/-- **The union of two disciplined neighbours is disciplined.** -/
-theorem disciplined_union {R₁ R₂ : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)}
-    (d₁ : Disciplined N P R₁) (d₂ : Disciplined N P R₂) : Disciplined N P (R₁ ∪ R₂) := by
+/-- **The sum of two disciplined neighbours is disciplined.** -/
+theorem disciplined_add {R₁ R₂ : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)}
+    (d₁ : Disciplined N P R₁) (d₂ : Disciplined N P R₂) : Disciplined N P (R₁ + R₂) := by
   intro n b w a others f beside quiet admitted
-  obtain ⟨rule, member, ext, opening, selection, seen⟩ := f
-  rcases member with left | right
-  · obtain ⟨apart, made⟩ := d₁ ⟨rule, left, ext, opening, selection, seen⟩ beside quiet admitted
+  obtain ⟨rule, ⟨i | i, atSite⟩, ext, opening, selection, seen⟩ := f
+  · obtain ⟨apart, made⟩ := d₁ ⟨rule, ⟨i, atSite⟩, ext, opening, selection, seen⟩ beside quiet admitted
     exact ⟨⟨apart.taken, apart.conservative⟩, made⟩
-  · obtain ⟨apart, made⟩ := d₂ ⟨rule, right, ext, opening, selection, seen⟩ beside quiet admitted
+  · obtain ⟨apart, made⟩ := d₂ ⟨rule, ⟨i, atSite⟩, ext, opening, selection, seen⟩ beside quiet admitted
     exact ⟨⟨apart.taken, apart.conservative⟩, made⟩
 
-/-- **The union of two neighbours disciplined for both directions is disciplined for both
+/-- **The sum of two neighbours disciplined for both directions is disciplined for both
 directions.** -/
-theorem bothWays_union {R₁ R₂ : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)}
+theorem bothWays_add {R₁ R₂ : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)}
     (d₁ : DisciplinedBothWays N P R₁) (d₂ : DisciplinedBothWays N P R₂) :
-    DisciplinedBothWays N P (R₁ ∪ R₂) := by
+    DisciplinedBothWays N P (R₁ + R₂) := by
   intro w n b a others f beside quietAlt quietEqn admitted
-  obtain ⟨rule, member, ext, opening, selection, seen⟩ := f
-  rcases member with left | right
+  obtain ⟨rule, ⟨i | i, atSite⟩, ext, opening, selection, seen⟩ := f
   · obtain ⟨apart, madeAlt, madeEqn⟩ :=
-      d₁ w ⟨rule, left, ext, opening, selection, seen⟩ beside quietAlt quietEqn admitted
+      d₁ w ⟨rule, ⟨i, atSite⟩, ext, opening, selection, seen⟩ beside quietAlt quietEqn admitted
     exact ⟨⟨apart.taken, apart.conservative⟩, madeAlt, madeEqn⟩
   · obtain ⟨apart, madeAlt, madeEqn⟩ :=
-      d₂ w ⟨rule, right, ext, opening, selection, seen⟩ beside quietAlt quietEqn admitted
+      d₂ w ⟨rule, ⟨i, atSite⟩, ext, opening, selection, seen⟩ beside quietAlt quietEqn admitted
     exact ⟨⟨apart.taken, apart.conservative⟩, madeAlt, madeEqn⟩
 
 /-- **A disciplined neighbour of two rules, one of which reads hosted rows.** -/
 theorem observer_disciplined :
-    Disciplined N P (({copyRule N} : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)) ∪ {spawnRule N}) :=
-  disciplined_union N (copy_disciplined N) (spawn_disciplined N)
+    Disciplined N P (({copyRule N} : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)) + {spawnRule N}) :=
+  disciplined_add N (copy_disciplined N) (spawn_disciplined N)
 
 /-- **The same neighbour is disciplined for both directions.** -/
 theorem observer_both_ways :
     DisciplinedBothWays N P
-      (({copyRule N} : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)) ∪ {spawnRule N}) :=
-  bothWays_union N (copy_both_ways N) (NeighbourControls.spawn_both_ways N)
+      (({copyRule N} : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)) + {spawnRule N}) :=
+  bothWays_add N (copy_both_ways N) (NeighbourControls.spawn_both_ways N)
 
 /-- **The reading rule fires on the alternative's row** of the start of every query: it reads a hosted
 row. -/
@@ -254,7 +257,7 @@ theorem copy_reads_alternative {Ty : Type} (Q : SourceLanguage.Program κ Γ sta
       observe (encAlt N (instantiate queryNames) (.eval q) []) := by
     simp [start, startLabel]
   have fresh := RuleSyntax.Contextual.canonical_fresh (start N Q q) (copyRule N)
-    (Set.mem_singleton (copyRule N)) ⟨[], [Q.equations.length], [freshId (start N Q q)]⟩ []
+    (RuleSyntax.Program.singletonOccurrence (copyRule N)) ⟨[], [Q.equations.length], [freshId (start N Q q)]⟩ []
   obtain ⟨u, solved, _⟩ := copy_amalgamate N fresh present label
     (B := startFrame κ) (fun x => generator (startArity κ) x) (fun _ inside => absurd inside List.not_mem_nil)
   exact ⟨_, ⟨⟨fresh, List.nodup_nil, List.nodup_singleton _, rfl, rfl, rfl, rfl⟩,
@@ -405,10 +408,11 @@ theorem flex_quiet : NeverReads (IsAlternative N) flexState {1} := by
 /-- The firing of `readEqn` that reads the row. -/
 def readF : RuleSyntax.Firing ℕ (RuleSyntax.Contextual.declarations MSig)
     ({readEqn} : RuleSyntax.Program (RuleSyntax.Contextual.Terms MSig)) flexState.frame :=
-  RuleSyntax.Contextual.canonical (F := flexState.frame) readEqn (Set.mem_singleton _) ⟨[], [1], [freshId flexState]⟩ []
+  RuleSyntax.Contextual.canonical (F := flexState.frame) readEqn (RuleSyntax.Program.singletonOccurrence _)
+    ⟨[], [1], [freshId flexState]⟩ []
 
 theorem readF_fresh : readF.Fresh (Interface.Frames.contextual MSig) flexState :=
-  RuleSyntax.Contextual.canonical_fresh flexState readEqn (Set.mem_singleton _) _ _
+  RuleSyntax.Contextual.canonical_fresh flexState readEqn (RuleSyntax.Program.singletonOccurrence _) _ _
 
 theorem present1 : (1 : ℕ) ∈ flexState.present := by decide
 
@@ -563,7 +567,7 @@ theorem st_quiet : NeverReads (IsAlternative N) st {1} := by
 
 /-- The firing of the neighbour's rule on the row `value($x)`. -/
 def decFiring : RuleSyntax.Firing ℕ (RuleSyntax.Contextual.declarations MSig) neighbour st.frame :=
-  canonicalAt st decRule (Set.mem_singleton _) 1
+  canonicalAt st decRule (RuleSyntax.Program.singletonOccurrence _) 1
 
 /-- `$x := (ret a)`. -/
 def gRet : Assignment (startArity mkeys) B₀.arity :=
@@ -588,7 +592,7 @@ theorem dec_matched :
 
 /-- **The neighbour's rule fires on its row.** -/
 theorem dec_fires : decFiring.Admits (Interface.Frames.contextual MSig) st :=
-  canonical_admits (Set.mem_singleton _) rfl rfl rfl rfl rfl (B := B₀) (by decide) gRet
+  canonical_admits (RuleSyntax.Program.singletonOccurrence _) rfl rfl rfl rfl rfl (B := B₀) (by decide) gRet
     (fill (symAt "a") (symAt "a") (symAt "a") (symAt "a") (symAt "a")) (st_known _)
     (fun _ member => absurd member List.not_mem_nil) dec_matched
 
@@ -631,8 +635,8 @@ end Counter
 #print axioms copy_disciplined
 #print axioms copy_made_quiet
 #print axioms copy_both_ways
-#print axioms disciplined_union
-#print axioms bothWays_union
+#print axioms disciplined_add
+#print axioms bothWays_add
 #print axioms observer_disciplined
 #print axioms observer_both_ways
 #print axioms copy_reads_alternative

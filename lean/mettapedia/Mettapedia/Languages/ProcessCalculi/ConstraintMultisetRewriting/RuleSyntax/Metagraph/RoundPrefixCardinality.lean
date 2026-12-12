@@ -1,9 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RoundPrefixGuards
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RoundPrefixGuards
 
 /-! # Counting candidates is sound only after exact occurrence matching
 When original IDs are distinct, origin and make-number tags are unique
 on a prefix. A count is settled precisely when its possible and certain
 occurrence populations agree and it equals the requested cardinality. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RoundPrefixCardinality
 open Mettapedia.Logic.LP
 open RoundPrefixView RoundPrefixUnification RoundPrefixGuards

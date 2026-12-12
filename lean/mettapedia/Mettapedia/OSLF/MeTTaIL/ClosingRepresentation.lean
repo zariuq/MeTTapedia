@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mettapedia.OSLF.MeTTaIL.Substitution
 
 /-!
 # Representation invariants of free-variable closing
@@ -8,6 +10,8 @@ Closing changes variable incidence but introduces neither pending
 substitutions, collection tails, nor binder display metadata. These laws are
 independent of a language's signature and complement typed closing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.OSLF.MeTTaIL.ClosingRepresentation

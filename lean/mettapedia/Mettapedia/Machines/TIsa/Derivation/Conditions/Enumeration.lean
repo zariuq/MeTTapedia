@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.Machine
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.Machine
 
 /-!
 # Every firing the machine can commit to
@@ -18,6 +20,9 @@ success continuation (`Config.pending`): transitions keep the list, a pass drops
 member of the list is reached (`reaches_pending`, by a logical relation on continuation data like the
 totality proof), while nothing outside the list is (`pending_of_moves`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

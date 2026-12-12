@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ModalMuCalculus
+module
+
+public import Mettapedia.Logic.ModalMuCalculus
 
 /-!
 # The positivity boundary for fixed-point checking
@@ -14,6 +16,8 @@ assign different meanings to `mu X. not X` and `nu X. not X`.  Therefore an
 eventual parity checker must consume the positivity evidence; it cannot be an
 authority for arbitrary values of `Formula`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT.MuCalculusBoundary
 

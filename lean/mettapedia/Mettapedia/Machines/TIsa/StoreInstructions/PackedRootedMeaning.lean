@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedRootedWorklist
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedGuardRoots
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedRootedWorklist
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedGuardRoots
 
 /-!
 # The meaning of a transported root vector
@@ -9,6 +11,9 @@ elimination, the slots denote precisely the original terms
 under the accumulated substitution. The proof interprets the
 trail; execution does not replay it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

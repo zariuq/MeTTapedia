@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
-import Mettapedia.Languages.Metamath.NativeSourceCalculus
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
+public import Mettapedia.Languages.Metamath.NativeSourceCalculus
 
 /-!
 # Exact MeTTa export of the first native Metamath source slice
@@ -9,20 +11,23 @@ proved in `NativeSourceCalculus`.  The operational gate compares it directly
 with the value compiled from the checked ordered source ledger.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.Metamath.NativeSourceCalculusMeTTaExport
 
 open Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
 open Mettapedia.Languages.Metamath.NativeSourceCalculus
 open Mettapedia.Languages.Metamath.MMLean4SemanticView
 
-private def renderedSlice : String :=
+def renderedSlice : String :=
   "(MMNativeSourceSlice " ++
     renderGSLTSource checkedSource ++ " " ++
     renderPattern targetGoal ++ " " ++
     renderRawProof targetRawProof ++ " " ++
     quote "th" ++ ")"
 
-private def render : String :=
+def render : String :=
   "!(import! &self metamath_native_source_calculus_v0)\n\n" ++
   s!"(= (mm-native-reference-slice-v0) {renderedSlice})\n\n" ++
   "!(assertEqual\n" ++
@@ -30,7 +35,7 @@ private def render : String :=
   "  (MMNativeSourceCheck \"th\" SourceAcceptedV1 True))\n" ++
   "!(MMNativeReferenceSliceSummary 1 1 0)\n"
 
-private def mismatchReport (database : Metamath.Verify.DB) : String :=
+def mismatchReport (database : Metamath.Verify.DB) : String :=
   let entryLines := expectedRuntimeObjects.map fun entry =>
     let actual := database.find? entry.1 |>.map runtimeObjectView
     s!"{entry.1}: expected={reprStr entry.2}; actual={reprStr actual}"

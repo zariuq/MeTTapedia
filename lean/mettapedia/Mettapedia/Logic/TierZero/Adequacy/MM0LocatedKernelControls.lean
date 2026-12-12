@@ -1,4 +1,8 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0LocatedKernel
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0LocatedKernel
+
+@[expose] public section
 
 /-!
 # Protected premise, source-origin and publication controls on the actual system
@@ -208,3 +212,5 @@ theorem unauthorized_client_cannot_publish_a_protected_output (equations : Equat
   simp [empty] at inherited
 
 end Mettapedia.Logic.TierZero.Adequacy.MM0LocatedKernelControls
+
+end

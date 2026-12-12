@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.LawNormalTyping
-import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceReplacement
+module
+
+public import Mettapedia.OSLF.MeTTaIL.LawNormalTyping
+public import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceReplacement
 
 /-!
 # Licensed sites at law-normal forms
@@ -10,6 +12,9 @@ positions normalization keeps. Every licensed site then has a licensed counterpa
 law-normal form, with the normal form of the focus, the same typing frames, and a context that
 keeps law-equality (`licensed_normalize`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

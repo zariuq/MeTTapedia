@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Quotient
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualCategory
+module
+
+public import Mathlib.CategoryTheory.Quotient
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualCategory
 
 /-!
 # The mixed generated refinement substitution quotient
@@ -8,6 +10,8 @@ Arrow equations are exactly the authored typed substitution equations. Their
 compatibility with composition follows from ordered component congruence and
 the earned substitution-equality reconstruction theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

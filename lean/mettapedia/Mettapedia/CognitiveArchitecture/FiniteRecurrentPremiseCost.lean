@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.RecurringValuedCostedPremiseService
-import Mettapedia.GSLT.Core.TraceResourceCorrespondence
+module
+
+public import Mettapedia.CognitiveArchitecture.RecurringValuedCostedPremiseService
+public import Mettapedia.GSLT.Core.TraceResourceCorrespondence
 
 /-!
 # Exact finite-prefix cost for the recurrent premise service
@@ -14,6 +16,9 @@ The exact purse grows linearly with the number of invocations.  A purse funding
 remains pending.  Recurrent generation, value, choice, and ECAN protection do
 not create additional engine budget.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

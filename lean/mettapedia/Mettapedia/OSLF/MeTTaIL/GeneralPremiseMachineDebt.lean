@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryTermination
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryTermination
 
 /-!
 # Earned work measures for suspended matcher cursors
@@ -7,6 +9,9 @@ Pending structural work and unread answers have different accounts. A tick
 can publish at most one matcher answer, so twice the structural cost pays for
 both that transition and its later answer delivery.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

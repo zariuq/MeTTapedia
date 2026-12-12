@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticPairApex
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryRouteBreadthCanary
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticDeepAtomExposure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticPairApex
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryRouteBreadthCanary
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticDeepAtomExposure
 
 /-!
 # Cross-colour reached-case canary for the rho semantic-cut provider
@@ -10,6 +12,9 @@ terminal payload is a wrapped static application in the shared Name fibre.
 Consequently the provider's cross-colour reached branch is inhabited and
 cannot be eliminated by an impossibility lemma.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -57,7 +62,7 @@ private theorem rightWellSorted :
   exact Mettapedia.OSLF.MeTTaIL.ScopedPattern.scopeSafeAt_of_binderSafeAt _ (by
     simp [rightPattern, binderSafeAt, binderSafeListAt])
 
-private theorem rightBoundaryCertificate_exists :
+theorem rightBoundaryCertificate_exists :
     ∃ certificate,
       certifyCostRegionBoundary? rhoCIGSLT .base FreeTypeContext.empty []
           (.base (costBaseSortName "Name")) rightPattern =
@@ -77,35 +82,35 @@ theorem rightBoundaryCertificate_spec :
       some rightBoundaryCertificate :=
   Classical.choose_spec rightBoundaryCertificate_exists
 
-private theorem rule_mem (index : Nat) (inBounds : index < 6) :
+theorem rule_mem (index : Nat) (inBounds : index < 6) :
     rhoCalc.terms[index]'(by simp [rhoCalc]; omega) ∈ rhoCalc.terms :=
   List.getElem_mem _
 
-private def wrappedQuoteConstructor :
+def wrappedQuoteConstructor :
     DeclaredConstructor rhoIGSLT.presentation.presentation :=
   ⟨rhoCalc.terms[2], rule_mem 2 (by omega)⟩
 
-private theorem wrappedQuote_selected :
+theorem wrappedQuote_selected :
     wrappedQuoteConstructor ∈
       rhoContinuationRetyping.wrappedConstructors := by
   apply (rhoContinuationRetyping.mem_wrappedConstructors_iff
     wrappedQuoteConstructor).2
   constructor <;> decide
 
-private def wrappedQuoteDeclared : rhoCIGSLT.DeclaredCostConstructor :=
+def wrappedQuoteDeclared : rhoCIGSLT.DeclaredCostConstructor :=
   ⟨.wrapped wrappedQuoteConstructor, wrappedQuote_selected⟩
 
 private theorem wrappedQuoteRole :
     rhoCIGSLT.declaredCostConstructorRole wrappedQuoteDeclared =
       .static .wrapped := rfl
 
-private theorem wrappedQuoteOutsideBase :
+theorem wrappedQuoteOutsideBase :
     rhoCIGSLT.declaredCostConstructorRole wrappedQuoteDeclared ≠
       .static .base := by
   rw [wrappedQuoteRole]
   decide
 
-private noncomputable def rightBoundaryPlan (outer : OneHoleContext) :
+noncomputable def rightBoundaryPlan (outer : OneHoleContext) :
     CostStaticRegionPlan rhoCIGSLT .base FreeTypeContext.empty
       (CostStaticTypeThinning.sourceContextOfTarget rhoCIGSLT.theory .base []) []
       (CostStaticTypeThinning.ofTargetThinning rhoCIGSLT.theory .base [])
@@ -113,7 +118,7 @@ private noncomputable def rightBoundaryPlan (outer : OneHoleContext) :
   .boundaryApplication wrappedQuoteDeclared rfl wrappedQuoteOutsideBase
     rightBoundaryCertificate rightBoundaryCertificate_spec
 
-private noncomputable def reachedDropPlan (outer : OneHoleContext) :
+noncomputable def reachedDropPlan (outer : OneHoleContext) :
     CostStaticRegionPlan rhoCIGSLT .base FreeTypeContext.empty
       (CostStaticTypeThinning.sourceContextOfTarget rhoCIGSLT.theory .base []) []
       (CostStaticTypeThinning.ofTargetThinning rhoCIGSLT.theory .base [])
@@ -129,7 +134,7 @@ private noncomputable def reachedDropPlan (outer : OneHoleContext) :
           (.apply (costBaseConstructorName "PDrop") [] .hole [])))
       .nil
 
-private noncomputable def reachedPlan (outer : OneHoleContext) :
+noncomputable def reachedPlan (outer : OneHoleContext) :
     CostStaticRegionPlan rhoCIGSLT .base FreeTypeContext.empty
       (CostStaticTypeThinning.sourceContextOfTarget rhoCIGSLT.theory .base []) []
       (CostStaticTypeThinning.ofTargetThinning rhoCIGSLT.theory .base [])
@@ -143,7 +148,7 @@ private noncomputable def reachedPlan (outer : OneHoleContext) :
           (.apply (costBaseConstructorName "NQuote") [] .hole [])))
       .nil
 
-private noncomputable def outerDropPlan (outer : OneHoleContext) :
+noncomputable def outerDropPlan (outer : OneHoleContext) :
     CostStaticRegionPlan rhoCIGSLT .base FreeTypeContext.empty
       (CostStaticTypeThinning.sourceContextOfTarget rhoCIGSLT.theory .base []) []
       (CostStaticTypeThinning.ofTargetThinning rhoCIGSLT.theory .base [])

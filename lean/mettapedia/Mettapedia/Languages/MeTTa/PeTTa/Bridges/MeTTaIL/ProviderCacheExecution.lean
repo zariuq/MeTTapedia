@@ -1,5 +1,22 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureProviderExecution
-import Mettapedia.OSLF.MeTTaIL.ProviderAppend
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureProviderExecution
+public import Mettapedia.OSLF.MeTTaIL.ProviderAppend
+
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureProviderExecution
+public meta import Mettapedia.OSLF.MeTTaIL.ProviderAppend
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+@[expose] public section
 
 /-! Execution of the actual checked provider-cache source. Plan fields not
 inspected by this operation remain verbatim. Row typing is separate from a
@@ -23,7 +40,7 @@ def source : ProgramQuotation.QuotedProgram := petta_source_file%
   sha256 "8555270a3a281c38483f94951df68b0408eb228f45428cb3c858b505b4f9e38b"
 
 def library : Library := ⟨SnapshotClosureExecution.runtime, source.program, ["gslt:provider-cache:"]⟩
-def runtime := library.runtime
+@[expose] def runtime := library.runtime
 
 theorem checked : library.check = true := by decide +kernel
 
@@ -107,3 +124,5 @@ theorem append_returns (state : State) (language : LanguageDef) (free : List (St
 #print axioms append_returns
 
 end Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ProviderCacheExecution
+
+end

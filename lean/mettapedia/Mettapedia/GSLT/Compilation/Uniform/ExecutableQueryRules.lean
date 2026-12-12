@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.Uniform.QueryRulesOnTheStep
-import Mettapedia.GSLT.Compilation.Uniform.RowReadback
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Executable
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.QueryRulesOnTheStep
+public import Mettapedia.GSLT.Compilation.Uniform.RowReadback
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Executable
 
 /-!
 # Executing the compiled query rules
@@ -15,6 +17,9 @@ The mode law says that the membership of a row in a built-in relation's answers 
 be tested on the declared inputs alone. The lowering uses that law to
 establish both directions of the relational correspondence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -52,7 +57,7 @@ theorem map_fillOutputs {α β : Type} (f : α → β) (isInput : ℕ → Bool) 
   simp only [fillOutputs, List.getElem?_map, List.getElem?_mapIdx]
   cases fields[i]? <;> cases isInput i <;> rfl
 
-private def blank : Pattern := .apply "" []
+def blank : Pattern := .apply "" []
 
 /-- Read the fixed-arity, right-nested tuple pattern produced by the compiler. -/
 def tupleFields : Tm → Option (List Tm)
@@ -101,7 +106,7 @@ private theorem pack_fields (θ : ℕ → Expr) : ∀ {row : Tm} {fields : List 
   | .var _, _, found => by simp [tupleFields] at found
   | .app .code _, _, found => by simp [tupleFields] at found
 
-private def key (input : String → ℕ → Bool) (call : Condition ℕ Tm) : Option (Condition ℕ Tm) :=
+def key (input : String → ℕ → Bool) (call : Condition ℕ Tm) : Option (Condition ℕ Tm) :=
   (tupleFields call.value).map fun fields =>
     { call with arguments := fillOutputs (input (RowReadback.label call.name)) (toTerm (encode blank)) fields }
 
@@ -191,7 +196,7 @@ private theorem mapM_members {α β : Type} (f : α → Option β) :
                 · obtain ⟨x, member, computed⟩ := backward y later
                   exact ⟨x, List.mem_cons_of_mem _ member, computed⟩
 
-private def keyRule (input : String → ℕ → Bool) (rule : RuleWithCondition ℕ Tm) : Option Executable.Schema :=
+def keyRule (input : String → ℕ → Bool) (rule : RuleWithCondition ℕ Tm) : Option Executable.Schema :=
   match rule.rule.body.take, rule.rule.body.produce with
   | [left], [right] => (rule.conditions.mapM (key input)).map fun conditions => ⟨left, conditions, right⟩
   | _, _ => none
@@ -453,7 +458,7 @@ theorem mem_successorPatterns (moded : Moded relEnv language input) (dataRows : 
       (mem_successors moded dataRows carried compiled member _).mpr ⟨target, stepped, rfl⟩,
       RowReadback.readPattern_encode target⟩
 
-private def iterate {State : Type} (next : State → List State) : ℕ → State → List State
+def iterate {State : Type} (next : State → List State) : ℕ → State → List State
   | 0, source => [source]
   | n + 1, source => (next source).flatMap (iterate next n)
 

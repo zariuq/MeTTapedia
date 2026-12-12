@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.ContextualPi
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.ContextualPi
 
 /-!
 # The dependent pair candidate over realized contexts
@@ -9,6 +11,9 @@ projection belongs to the codomain candidate in the environment extended by
 that first projection.  Reducing a pair therefore changes both the observed
 second projection and the environment in which it is interpreted.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular
 

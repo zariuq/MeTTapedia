@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorZonesControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofRelevantRuns.Fibred
+module
+
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorZonesControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofRelevantRuns.Fibred
 
 /-!
 # Controls for witnessed runs over frames
@@ -14,6 +16,8 @@ The system is `KnowledgeTensorControls.names`: frames are numbers, a frame `n` h
   rule of a witnessed run over a frame map is this carrying (`Path.frame`), not the identity of atoms.
 * `born_not_carried`: the born name is none of the carried ones.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

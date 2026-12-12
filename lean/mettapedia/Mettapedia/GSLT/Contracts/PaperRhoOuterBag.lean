@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Contracts.PaperRhoAdequacy
+module
+
+public import Mettapedia.GSLT.Contracts.PaperRhoAdequacy
 
 /-!
 # The outer bag of the paper-facing rho calculus
@@ -8,6 +10,9 @@ congruence of prefixes, name equality and scoped substitution. Thus the
 bag accounts exactly for exchange and multiplicity without pretending
 that communication may descend into suspended code.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

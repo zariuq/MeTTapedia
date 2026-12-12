@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MM0.Kernel.TheoryAdmission
-import Mettapedia.Languages.MM0.ServiceInferenceCache
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
-import Mettapedia.GSLT.Distinction.RunOutcomes
+module
+
+public import Mettapedia.Languages.MM0.Kernel.TheoryAdmission
+public import Mettapedia.Languages.MM0.ServiceInferenceCache
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
+public import Mettapedia.GSLT.Distinction.RunOutcomes
 
 /-!
 # MM0 admission under the ordered, progress-aware observer
@@ -39,6 +41,9 @@ This is the abstract state of the service. The emitted MeTTa program's
 correspondence with the checker is `Presentation.MeTTaExecution`; connecting its
 interpreter states to this relation is a separate realization obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

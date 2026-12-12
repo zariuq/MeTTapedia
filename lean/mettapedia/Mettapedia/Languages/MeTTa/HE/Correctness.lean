@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.ExecutableBoundary
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ExecutableBoundary
 
 /-!
 # Historical certificates and actual HE result filtering
@@ -12,6 +14,9 @@ not imply that relation. Independent selected-frame invocation laws live in
 This owner keeps the actual filter theorem and the sound algebra of certificates
 which explicitly contain both historical evidence and executable stability.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.HE

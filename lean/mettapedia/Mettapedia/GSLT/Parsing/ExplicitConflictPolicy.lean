@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Explicit finite conflict policies
@@ -10,6 +12,8 @@ edges, cycles without a dominating alternative, and two dominating alternatives
 are refused. This boundary does not prove a parser sound or complete: those are
 separate grammar/forest correspondence obligations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.ExplicitConflictPolicy
 

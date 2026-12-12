@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DeclaredSchemaTyping
-import Mettapedia.GSLT.LanguageDef.EquationSortInference
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeclaredSchemaTyping
+public import Mettapedia.GSLT.LanguageDef.EquationSortInference
 
 /-!
 # Deciding typings against binding declarations
@@ -7,10 +9,16 @@ import Mettapedia.GSLT.LanguageDef.EquationSortInference
 The typing of a rule against its binding declaration (`DeclaredSchemaTyping.DeclaredTyping`) is decidable at a given
 scope and type: the checker `checkDeclaredTyping` reads the matched side with the scoped checker, the produced side with
 `checkDeclaredHasType`, which follows child addresses and checks each occurrence's arguments against its
-metavariable's dependencies, and the binding occurrence of every metavariable. It is sound (`declaredTyping_of_check`),
-and on the produced side it accepts every typing (`checkDeclaredHasType_complete`). A typing reads its scope only at
-the metavariables of its matched side (`declaredTyping_congr`), which the descent of the matched side records.
+metavariable's dependencies, the binding occurrence of every metavariable, and the arguments of every occurrence of the
+matched side, enumerated by `CaptureBindingSpec.spineOccurrences` (`checkLeftOccurrences`). It is sound
+(`declaredTyping_of_check`); it accepts every typing on the produced side (`checkDeclaredHasType_complete`), and every
+typing of a rule whose matched side holds no explicit substitution (`checkDeclaredTyping_of_declaredTyping`). A typing
+reads its scope only at the metavariables of its matched side (`bindingTyped_congr`, `checkLeftOccurrences_congr`),
+which the descent of the matched side records.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -19,8 +27,9 @@ namespace Mettapedia.GSLT.LanguageDef.DeclaredSchemaTypingCheck
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.Substitution (noExplicitSubst)
-open Mettapedia.OSLF.MeTTaIL.RuleBinding (dependencies? arguments?)
-open Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation (firstOccurrence?)
+open Mettapedia.OSLF.MeTTaIL.RuleBinding (dependencies? arguments? occurrenceAt?)
+open Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec (spineOccurrences spineOccurrences_address)
+open Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation (firstOccurrence? mem_freeFvarNames_of_mem_spineOccurrences)
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.SortedRewriting
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (BinderScope)
@@ -468,6 +477,41 @@ theorem bindingCheck_of_typed {rule : RewriteRule} {spec : RuleBindingSpec} {sco
   simp [bindingCheck, captured, found, «given», boundSpine?_map_bvar, permutation,
     argumentsTyped_iff_check.mp argumentsTyped]
 
+/-! ## The occurrences of the matched side -/
+
+/-- **Check the arguments of every occurrence of the matched side** against its metavariable's dependencies, at the
+binders of its scope. -/
+def checkLeftOccurrences (rule : RewriteRule) (spec : RuleBindingSpec) (scope : BinderScope) : Bool :=
+  (spineOccurrences (fun _ => 0) .left [] 0 rule.left).all fun entry =>
+    occurrenceCheck rule spec .left entry.occurrence.path (scope entry.occurrence.name) entry.occurrence.name
+
+theorem checkLeftOccurrences_iff {rule : RewriteRule} {spec : RuleBindingSpec} {scope : BinderScope} :
+    checkLeftOccurrences rule spec scope = true ↔ ∀ name path, occurrenceAt? rule.left path = some name →
+      ∃ dependencies arguments, dependencies? spec name = some dependencies ∧
+        arguments? rule spec name .left path = some arguments ∧
+          ArgumentsTyped (scope name) arguments dependencies := by
+  simp only [checkLeftOccurrences, List.all_eq_true, occurrenceCheck_iff]
+  constructor
+  · intro checked name path found
+    obtain ⟨entry, inside, named, address, -⟩ :=
+      exists_spineOccurrence_of_occurrenceAt? (fun _ => 0) .left [] 0 rule.left found
+    have typed := checked entry inside
+    rwa [named, address, List.nil_append] at typed
+  · intro typed entry inside
+    obtain ⟨-, relative, address, found⟩ := spineOccurrences_address (fun _ => 0) .left [] 0 rule.left entry inside
+    rw [address, List.nil_append]
+    exact typed _ _ found
+
+/-- The check reads the scope only at the metavariables of the matched side. -/
+theorem checkLeftOccurrences_congr {rule : RewriteRule} {spec : RuleBindingSpec} {scope other : BinderScope}
+    (agree : ∀ name ∈ rule.left.freeFvarNames, scope name = other name) :
+    checkLeftOccurrences rule spec scope = checkLeftOccurrences rule spec other := by
+  unfold checkLeftOccurrences
+  apply Bool.eq_iff_iff.mpr
+  simp only [List.all_eq_true]
+  refine forall₂_congr fun entry inside => ?_
+  rw [agree _ (mem_freeFvarNames_of_mem_spineOccurrences _ .left [] 0 rule.left entry inside)]
+
 /-! ## Typings of rules -/
 
 /-- **Check a typing of a rule against its binding declaration** at a scope and a type. -/
@@ -477,10 +521,11 @@ def checkDeclaredTyping (language : LanguageDef) (rule : RewriteRule) (spec : Ru
     checkDeclaredHasType language rule spec [] [] rule.right type &&
     rule.right.hasCanonicalBinderMetadata &&
     (instanceContext rule).all (fun entry => (firstOccurrence? entry.1 rule.left).isSome) &&
-    rule.left.freeFvarNames.all fun name =>
+    (rule.left.freeFvarNames.all fun name =>
       match firstOccurrence? name rule.left with
       | some path => bindingCheck rule spec scope name path
-      | none => true
+      | none => true) &&
+    checkLeftOccurrences rule spec scope
 
 mutual
   /-- A metavariable with a first occurrence is a metavariable of the pattern. -/
@@ -549,11 +594,26 @@ theorem declaredTyping_of_check {language : LanguageDef} {rule : RewriteRule} {s
     {scope : BinderScope} {type : TypeExpr} (checked : checkDeclaredTyping language rule spec scope type = true) :
     DeclaredTyping language rule spec scope type := by
   simp only [checkDeclaredTyping, Bool.and_eq_true, List.all_eq_true, Option.isSome_iff_exists] at checked
-  obtain ⟨⟨⟨⟨leftChecked, rightChecked⟩, canonical⟩, bound⟩, binding⟩ := checked
+  obtain ⟨⟨⟨⟨⟨leftChecked, rightChecked⟩, canonical⟩, bound⟩, binding⟩, occurrences⟩ := checked
   refine ⟨checkScopedHasType_sound leftChecked, checkDeclaredHasType_sound rightChecked, canonical,
-    fun entry member => bound entry member, fun name path found => ?_⟩
+    fun entry member => bound entry member, fun name path found => ?_, checkLeftOccurrences_iff.mp occurrences⟩
   have checkedHere := binding name (mem_freeFvarNames_of_firstOccurrence? name rule.left found)
   rw [found] at checkedHere
   exact bindingTyped_of_check checkedHere
+
+/-- **The check accepts every typing against the declaration** of a rule whose matched side holds no explicit
+substitution. -/
+theorem checkDeclaredTyping_of_declaredTyping {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+    {scope : BinderScope} {type : TypeExpr} (typed : DeclaredTyping language rule spec scope type)
+    (plain : noExplicitSubst rule.left = true) : checkDeclaredTyping language rule spec scope type = true := by
+  simp only [checkDeclaredTyping, Bool.and_eq_true, List.all_eq_true]
+  refine ⟨⟨⟨⟨⟨EquationSortInference.checkScopedHasType_complete typed.left plain,
+    checkDeclaredHasType_complete typed.right⟩, typed.canonical⟩, fun entry member => ?_⟩, fun name _ => ?_⟩,
+    checkLeftOccurrences_iff.mpr typed.occurrences⟩
+  · obtain ⟨path, found⟩ := typed.bound entry member
+    simp [found]
+  · cases found : firstOccurrence? name rule.left with
+    | none => rfl
+    | some path => exact bindingCheck_of_typed (typed.binding name path found)
 
 end Mettapedia.GSLT.LanguageDef.DeclaredSchemaTypingCheck

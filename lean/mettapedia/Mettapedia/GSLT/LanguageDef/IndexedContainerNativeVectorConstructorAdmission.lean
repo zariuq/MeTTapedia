@@ -1,6 +1,38 @@
-import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorChildConditions
-import Mettapedia.Logic.HOL.ContextualConstructorAdmission
-import Mettapedia.Logic.HOL.IndexedConstructorInduction
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorChildConditions
+public import Mettapedia.Logic.HOL.ContextualConstructorAdmission
+public import Mettapedia.Logic.HOL.IndexedConstructorInduction
+
+import all Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorChildConditions
+import all Mettapedia.Logic.HOL.ContextualConstructorAdmission
+import all Mettapedia.Logic.HOL.IndexedConstructorInduction
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Guarded recovery at the original mixed-vector constructor
@@ -23,7 +55,7 @@ open IndexedContainerNativeVectorInactivePadding
 open IndexedContainerNativeVectorChildGuard
 open FiniteConstructorEncoding CurriedPredicates
 
-private def shapeFromAllowed {Γ : Ctx Base} {Δ : List (Formula Const Γ)}
+def shapeFromAllowed {Γ : Ctx Base} {Δ : List (Formula Const Γ)}
     (inventory : IndexedConstructorGuards.ConstructorPrograms Const Γ)
     (occurrence : Fin inventory.fields.length)
     (arguments : Arguments Const Γ (inventory.fields.get occurrence))
@@ -154,3 +186,5 @@ theorem recoverChildren_free (selection : Term Const Γ (SelectionProofs.Selecti
 #print axioms recoverPayload_free
 #print axioms recoverChildren_free
 end Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorConstructorAdmission
+
+end

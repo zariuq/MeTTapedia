@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiDerivedBNRules
-import Mettapedia.PLN.WorldModel.WorldModelCalculus
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiDerivedBNRules
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
 
 /-!
 # PLN End-to-End (Stable Interface)
@@ -10,6 +12,9 @@ trigger instance-resolution blowups.
 
 Use this module as the canonical entry point for E2E references.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Core.PLNEndToEnd
 

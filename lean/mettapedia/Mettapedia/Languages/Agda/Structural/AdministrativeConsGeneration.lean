@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeConstructorGeneration
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeConstructorGeneration
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

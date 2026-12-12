@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceWeakDeterminate
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceSteps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceWeakDeterminate
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceSteps
 
 /-!
 # Controls for weak identity
@@ -42,6 +44,8 @@ A second program: an internal firing takes `x`, and `B` takes `z`. It is in the 
 independent fragment of `RaceWeakDeterminate`, so its internal firing is inert: `{x, z}` and `{z}`
 are weakly bisimilar, and they are not bisimilar, separated by `⟨t⟩⊤`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

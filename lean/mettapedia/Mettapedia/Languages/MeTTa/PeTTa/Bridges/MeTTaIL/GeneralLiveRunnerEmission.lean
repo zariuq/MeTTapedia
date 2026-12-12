@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralLiveRunnerExecution
-import Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRender
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralLiveRunnerExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRender
 
 /-!
 # Emitting a runnable MeTTa module for an admitted language
@@ -21,6 +23,8 @@ a reduction sequence of the plan's GSLT from the source, every receipt is kept, 
 ending means the state has no step.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 8000000
@@ -36,11 +40,16 @@ open SpaceSemantics (Program)
 open Eval
 open GeneralLiveRunnerExecution
 
-private abbrev a (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
-private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
-private abbrev number (value : Nat) : Atom := encoded (.natural value)
-private abbrev patternValue (pattern : Pattern) : Atom := encoded (InferenceCettaWire.encodePattern pattern)
+protected abbrev a (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralLiveRunnerEmission (a)
+protected abbrev v (name : String) : Atom := .var name
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralLiveRunnerEmission (v)
+protected abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralLiveRunnerEmission (encoded)
+protected abbrev number (value : Nat) : Atom := encoded (.natural value)
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralLiveRunnerEmission (number)
+protected abbrev patternValue (pattern : Pattern) : Atom := encoded (InferenceCettaWire.encodePattern pattern)
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralLiveRunnerEmission (patternValue)
 
 /-! ## The module -/
 
@@ -78,11 +87,13 @@ def program (spec : Spec) (name : String) : Program where
 /-- The runtime with the module loaded after it. -/
 def emittedRuntime (spec : Spec) (name : String) : Program := runtime.append (program spec name)
 
-private def specialHeads : List String := ["let", "let*", "case", "if", "collapse", "superpose", "empty", "quote", "unique", "match"]
+protected def specialHeads : List String := ["let", "let*", "case", "if", "collapse", "superpose", "empty", "quote", "unique", "match"]
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralLiveRunnerEmission (specialHeads)
 
-private def declaredHeadAllowed (name : String) : Atom → Bool
+protected def declaredHeadAllowed (name : String) : Atom → Bool
   | .expression [.symbol ":", .symbol head, .expression (.symbol "->" :: _)] => allowed name head
   | _ => true
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralLiveRunnerEmission (declaredHeadAllowed)
 
 /-- The entries are fresh: they are ordinary authored functions, the runtime never defines,
 declares or calls them, and the inlined plan never names them. -/

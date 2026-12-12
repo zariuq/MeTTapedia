@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.FamilyLimits
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClosedBoundary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.FamilyLimits
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClosedBoundary
+import all Init.Prelude
 
 /-!
 # The four acceptance tests, on the repaired step over the qualified vectors package
@@ -30,6 +33,9 @@ they failed before, and the first for a new one.
    a helper `i : fin 0` and tells `i ≐ i` is admitted, decided by the kernel, and its information has
    no closed solution (`admitted_not_closed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

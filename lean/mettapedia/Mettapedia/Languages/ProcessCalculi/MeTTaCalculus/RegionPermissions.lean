@@ -1,13 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.ReadPolarity
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.OwnedReads
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.DelegatedReads
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.VerdictBoard
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.HandleResolution
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.ServiceGrants
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.GrantLineage
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.AmbientPurity
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.KernelCommit
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.SharedReads
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.ReadPolarity
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.OwnedReads
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.DelegatedReads
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.VerdictBoard
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.HandleResolution
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.ServiceGrants
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.GrantLineage
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.AmbientPurity
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.KernelCommit
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.SharedReads
 
 /-!
 # Region permissions: one discipline for who may write a region and which reads stay true
@@ -92,3 +94,5 @@ finite closed authority graph, distinct denying owners cannot be replaced by one
 (`refusingGraph_independent`), while several denying scopes may share one owner
 (`Controls.branching_shared_owner_control`). These are semantic models, not native graph transport.
 -/
+
+@[expose] public section

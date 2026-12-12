@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Isolation
-import Mettapedia.GSLT.Dynamics.ContextualEffectHandlers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Isolation
+public import Mettapedia.GSLT.Dynamics.ContextualEffectHandlers
 
 /-!
 # The two modes are the two handlers of one free computation
@@ -27,6 +29,9 @@ What a region adds to the free computation is the footprint of each write: a
 step is an instance of a local rule.  The laws of `Regions.Isolation`,
 `Regions.Validation` and `Regions.Waves` are about that.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

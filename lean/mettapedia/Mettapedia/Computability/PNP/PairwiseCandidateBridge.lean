@@ -1,6 +1,10 @@
-import Mettapedia.Computability.PNP.PairwiseSurvivorMoments
-import Mathlib.Data.Finset.Prod
-import Mathlib.Data.Fintype.Prod
+module
+
+public import Mettapedia.Computability.PNP.PairwiseSurvivorMoments
+public import Mathlib.Data.Finset.Prod
+public import Mathlib.Data.Fintype.Prod
+
+@[expose] public section
 
 open scoped BigOperators
 

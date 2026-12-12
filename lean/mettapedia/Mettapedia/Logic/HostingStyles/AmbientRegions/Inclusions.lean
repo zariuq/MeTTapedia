@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HostingStyles.AmbientRegions.Rules
-import Mettapedia.Logic.HostingStyles.AmbientSpace.BesideRun
-import Mettapedia.Logic.HostingStyles.AmbientSpace.ChangedSpace
+module
+
+public import Mettapedia.Logic.HostingStyles.AmbientRegions.Rules
+public import Mettapedia.Logic.HostingStyles.AmbientSpace.BesideRun
+public import Mettapedia.Logic.HostingStyles.AmbientSpace.ChangedSpace
 
 /-!
 # The three presentations beside each other, on patterns
@@ -24,6 +26,9 @@ under one evaluator of a region, on patterns.
   that answers more only adds steps (`stepAt_of_answers_subset`,
   `stepAt_addAtom_ambient`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

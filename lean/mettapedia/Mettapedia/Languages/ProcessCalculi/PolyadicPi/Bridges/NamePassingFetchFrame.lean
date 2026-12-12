@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingFetchMarking
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingFetchResidual
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpening
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingFetchMarking
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingFetchResidual
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpening
 
 /-!
 # The exposed source fetch frame is guarded and excludes its selected actors
@@ -10,6 +12,9 @@ frame contains pending binary outputs and guarded unary declarations, including
 persistent servers. Constructor addresses distinguish those declarations from
 the selected receiver, while lookup actors occur only at the active head.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

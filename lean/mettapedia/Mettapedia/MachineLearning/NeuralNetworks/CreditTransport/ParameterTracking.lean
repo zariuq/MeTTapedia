@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.JacobianRemainderContraction
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.JacobianRemainderContraction
 
 /-!
 # Parameter-indexed local tracking for credit solvers
@@ -9,6 +11,8 @@ solver's certified neighborhood.  This file makes that admission condition
 explicit and then reuses local contraction to bound any declared number of
 corrective settling steps.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

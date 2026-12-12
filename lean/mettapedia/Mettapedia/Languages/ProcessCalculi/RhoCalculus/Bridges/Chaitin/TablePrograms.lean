@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Chaitin.GSLT.TuringAdequacy
-import Mettapedia.Languages.Chaitin.GSLT.TableIteration
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.UniversalOutputs
+module
+
+public import Mettapedia.Languages.Chaitin.GSLT.TuringAdequacy
+public import Mettapedia.Languages.Chaitin.GSLT.TableIteration
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.UniversalOutputs
 
 /-!
 # Historical Lisp table programs execute through the existing rho controller
@@ -12,6 +14,9 @@ The same fixed universal controller realizes the universal Lisp interpreter's
 defined outputs. This is computation preservation, not reflection of
 arbitrary target schedules or compilation of arbitrary Lisp expressions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

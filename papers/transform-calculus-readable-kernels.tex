@@ -1,0 +1,166 @@
+%======================================================================
+\section{Readable kernels on the step}\label{sec:readable}
+%======================================================================
+
+A proof kernel hosted on the step should read as its logic is published. Two kernels are now
+written that way: Megalodon's kernel for higher-order Tarski--Grothendieck set
+theory~\cite{brown-kaliszyk-pak-hotg} and the HOL Light kernel~\cite{harrison-hol-light}. Each
+inference rule is one rule with its premises above a line, binders carry names, and evaluation
+strategies are declared apart from the logic. The Megalodon file has $72$ rules. Of these, $48$
+state the logic: conversion, formation of types, typing, normal forms, the eight proof rules with
+conversion, and admission of declarations. The other $24$ look up contexts, walk terms for the
+acyclicity check and the collection of dependencies, and close dependencies transitively. The HOL
+Light file has $29$ rules of logic: formation of types and terms, the ten primitive inferences, two
+rules for pairs, extension of the signature with axioms and definitions, and the check of exported
+sequents. Another $97$ rules supply set and substitution premises that the reference engine does
+not yet provide.
+
+The flat reading of a premised rule module loses this form. The demand transformation of
+Section~\ref{sec:hosting} splits every premise into a question row and an answer row; Megalodon's
+$773$ module rules become $2{,}433$, and the engine spends most of its time finding which rule
+continues which call. The transformation is correct, so no correctness gate detects the loss: it
+preserves derivability and forgets the call structure. Five constructs keep the structure, and
+three of them are now part of the calculus.
+
+\subsection{Judgments with modes are calls}
+
+A judgment declares which of its arguments are inputs and which are outputs. Read declaratively,
+an inference rule with premises $J_1,\dots,J_n$ and conclusion $J$ is an arrow
+$[J_1,\dots,J_n]\to[J]$ of the classifying category of the presentation, and composition
+substitutes the derivations of the premises. Read operationally, a premise is a call. Its inputs
+are known when it is reached, it runs in a private frame over the immutable store, and its answers
+return to the caller that made it. Equal calls share their answers, and each shared answer keeps
+the ordered derivations that produced it, so a selected proof can be read back as a graph.
+Modus ponens in the Megalodon file reads
+\begin{lstlisting}
+(infer pf/imp-e
+  (proves $D $G $H $d (Imp $P $Q))
+  (checks-pf $D $G $H $e $P)
+  ------------------------------------
+  (proves $D $G $H (ProofApp $d $e) $Q))
+\end{lstlisting}
+The first premise is called with the proof \mv{d} and returns its proposition; the second is called
+with \mv{e} and the returned \mv{P}.
+
+Three semantics agree. A call returns an answer exactly when the clauses derive it, exactly when the
+answer is in the tables of a tabled run that reached the call, and exactly when the closure of the
+demand transformation, seeded with the demand row of the call, contains the answer
+row.\footnote{\lean{ClauseCalls.returns\_iff\_derives}, \lean{ClauseCalls.returns\_iff\_table\_answer},
+\lean{ClauseCalls.returns\_iff\_demand\_answer}. The stack machine agrees with structured
+evaluation, \lean{CallReturn.walk\_iff}. A call made for an arrow of the classifying category
+collects the premise derivations in order and returns their composite with the arrow,
+\lean{CertificateCalls.replay\_arrow}.} The demand transformation remains the reference for
+correctness, and the engine no longer needs its rows. Tables are finite under the criterion of
+\lean{Tabling.saturates\_iff}; a productive cycle can still have arbitrarily large derivations with
+a finite table.
+
+\subsection{Closing a binder}
+
+Opening a binder at a fresh name is a primitive of the step; its inverse was not. The introduction
+rules for quantifiers infer a body at a fresh name $x$ and must return the abstraction $P$ with
+$P\,x = Q$. The step now solves this equation as a higher-order pattern. When $x$ is a generative
+name of a scope level above that of the unknown $P$, the equation lies in the pattern
+fragment~\cite{miller-pattern} extended by generative names, and its most general solution closes
+$x$ in $Q$. The commit check is unchanged. Opening and closing are inverse,
+\[
+  \mathsf{open}_x(\mathsf{close}_x\,t) = t,
+  \qquad
+  \mathsf{close}_x(\mathsf{open}_x\,b) = b \quad\text{when $x$ does not occur in $b$,}
+\]
+which are the laws of abstraction in syntax with variable binding~\cite{fiore-plotkin-turi}.%
+\footnote{\lean{HigherOrder.hoOpenAt\_close}, \lean{HigherOrder.hoClose\_openAt}. The solution
+of the pattern solver for one generative name is the closing,
+\lean{HigherOrder.hoUnren\_one\_name\_closes}, and an admitted general firing has a most general
+solution, \lean{Theory.hoFire\_most\_general}.} Universal introduction reads
+\begin{lstlisting}
+(infer pf/all-i
+  (plain-tp $D $A)
+  (fresh $x (proves $D (bind $x $A $G) $H ($d $x) ($P $x)))
+  ---------------------------------------------------------
+  (proves $D $G $H (TermLam $A (x. ($d x))) (All $A (x. ($P x)))))
+\end{lstlisting}
+
+\subsection{Notation}
+
+The readers and the printer share one notation mechanism. A declaration
+\[
+  \mt{(notation (HEAD \$a ...) RHS)}
+\]
+makes \mt{(HEAD a ...)} read as \mt{RHS} with the arguments in place of the parameters. Binder notation \mt{(x. body)} reads as an abstraction whose bound
+variable is $x$, and \mt{(\$P a)} reads as an application of the unknown \mv{P}. Reading expands;
+printing folds expansions back and chooses fresh names for binders. A declaration is refused unless
+every parameter occurs in its expansion, its expansion has no common instance with that of another
+declaration, and it uses only notations declared before it. Under these conditions, reading a
+printed term returns the term, and printing a read tree returns the tree up to the names of its
+binders.\footnote{\lean{Notation.readSx\_printSx}, \lean{Notation.printSx\_readSx},
+\lean{Notation.declare\_wellFormed}. The overlap test misses no common instance,
+\lean{Notation.mayOverlapFuel\_complete}. The round trips are stated on trees; the tokenizer is not
+covered.} The HOL Light file declares the type of propositions, the function type and equality in
+this way, and abstraction reads
+\begin{lstlisting}
+(infer hol/ABS
+  (thm $G (= $B $s $t))
+  (tm (var (g $n) $A) $A)
+  (absent-from (var (g $n) $A) $G)
+  (is-abstract (var (g $n) $A) $s $s2)
+  (is-abstract (var (g $n) $A) $t $t2)
+  ------------------------------------------------
+  (thm $G (= (-> $A $B) (abs $A $s2) (abs $A $t2))))
+\end{lstlisting}
+
+\subsection{Strategies apart from the logic}
+
+The Megalodon file states conversion as an equational theory: $\beta$ and type-level $\beta$ as
+rewrites, $\eta$ and type-level $\eta$ as equations, and the unfolding of definitions. Two
+strategies are declared after the logic, weak-head evaluation and lazy comparison. A mode may state
+that an output is matched up to a declared strategy, so the elimination rules carry no reduction
+premises. A declaration changes order and sharing, never what is derivable; its meaning is the
+derived machine of Section~\ref{sec:evaluation-strategy}. In the running kernel, comparison still
+uses a hand-written binder-native provider. The proof that relates a provider derived from the
+declarations to the authored conversion theory is open.
+
+\subsection{Traversals and scoped assumptions}
+
+Of the $24$ helper rules of the Megalodon file, $18$ walk terms, $4$ look up contexts and $2$
+close dependencies transitively. A traversal declared over the signature visits every field of the
+traversed sort and opens binding fields at fresh names, so that only the non-structural cases are
+written; it derives exactly what the rules for each constructor derive.\footnote{%
+\lean{SignatureTraversal.traverseAll\_iff\_derivableByRules}.} Scoped assumptions with a reset for
+each family of contexts replace the lookup rules. The reset keeps the context of type variables
+while it clears the term and proof contexts, as the polymorphic rules of Megalodon require, and
+memoized answers are sound when they are keyed by the active part of the
+context.\footnote{\lean{ScopedContext.ScopedDerivable.cut\_stratified},
+\lean{ScopedContext.memo\_slice\_sound}.} Both constructs are specified in Lean; neither is in the
+engine yet.
+
+\subsection{Agreement and cost}
+
+Both kernels run in the reference engine with premises as calls and no demand rows, and both are
+compiled by the rule compiler.
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright}p{0.27\textwidth}>{\raggedright}p{0.32\textwidth}>{\raggedright\arraybackslash}p{0.32\textwidth}@{}}
+\toprule
+ & Megalodon & HOL Light\\
+\midrule
+Rules of logic, helper rules & $48$, $24$ & $29$, $97$\\
+Corpus & $8$ documents, $53$ theorems & OpenTheory base library~\cite{hurd-opentheory}, $95$ articles\\
+Agreement & verdicts with exact axiom and hole support & $1{,}340$ exports, byte-identical\\
+Refusal tests & $33$ controls, compiled & $14$ controls, $24$ audit articles\\
+Native closing, interpreted & $1.28$ times faster & $3.3$ times faster\\
+Compiled, against the hand-written checker & $0.90$--$0.98$ of its time & --\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The interpreted and compiled HOL Light runs produce the same stream of exports. The compiled
+Megalodon times come from paired runs against the hand-written checker in the same process;
+absolute times vary with the load of the host.
+
+\paragraph{Not shown.} The soundness theorems for these kernels concern their rule modules, not
+the readable files, which are tested against the modules and the stock checkers. The engines and
+the compiled code are tested, not proved. Compiled calls return one answer per mode, while the
+tabled reference has the semantics with several answers. Comparison uses a hand-written provider.
+Traversals and scoped assumptions are specified but not implemented. The readable files are
+written by hand: generating them from the presentations, so that each is the image of its GSLT,
+is open, as is a guard ``$t$ is not of the form $p$'' in the premise grammar of presentations.

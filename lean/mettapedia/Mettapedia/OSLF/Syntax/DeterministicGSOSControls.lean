@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.DeterministicGSOSCounterexample
-import Mettapedia.OSLF.Syntax.DeterministicGSOSOperational
+module
+
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSCounterexample
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSOperational
 
 /-!
 # Deterministic rule controls
@@ -9,6 +11,8 @@ of the argument that fires. Independent controls separate a natural law
 from state-equality tests, one-step rules from lookahead, and authored
 occurrence histories from their deterministic target readout.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

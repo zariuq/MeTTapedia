@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
-import Mettapedia.GSLT.LanguageDef.ContextSupport
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
+public import Mettapedia.GSLT.LanguageDef.ContextSupport
 
 /-!
 # Support-indexed ABT lowering for inference instances
@@ -14,6 +16,8 @@ The bridge is intentionally stated for successful checker instantiations.
 Invalid or incomplete schemas continue to fail closed; the total ABT action
 does not manufacture an interpretation for them.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.InferenceSupportIndexedABTLowering
 

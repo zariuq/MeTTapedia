@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Renaming
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Renaming
 
 /-! # Presenting a bag by numbered occurrences
 
@@ -6,6 +8,8 @@ Reordering a finite presentation relabels occurrence addresses, including
 the witnesses of checks and collections. It fixes the entire unused tail:
 a client need not relocate an unrelated fresh address. This statement is
 about bags, not sequence-valued constructors or ordered answer streams. -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagOccurrences
 

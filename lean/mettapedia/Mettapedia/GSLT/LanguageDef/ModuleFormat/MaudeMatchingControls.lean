@@ -1,11 +1,19 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeEquationInstances
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeMatchReadback
-import Mettapedia.Languages.Maude.SortedControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeEquationInstances
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeMatchReadback
+public import Mettapedia.Languages.Maude.SortedControls
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeCompilation
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeCompilation
+import all Init.Data.Repr
 
 /-! A nonlinear authored equation is prepared and instantiated by the real
 matcher. Raw matching checks repeated-variable consistency; its sorted
 binding check additionally rejects a Nat captured for an Element variable.
 These are row-instance controls, not ACU normalization certificates. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

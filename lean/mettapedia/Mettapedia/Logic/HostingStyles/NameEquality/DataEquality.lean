@@ -1,6 +1,22 @@
-import Mettapedia.Logic.HostingStyles.NameEquality.Family
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Comparison
+module
 
+public import Mettapedia.Logic.HostingStyles.NameEquality.Family
+import all Mettapedia.Logic.HostingStyles.NameEquality.Family
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Comparison
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Comparison
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Letters
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.SharedHost
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.TableCheck
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Firing
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Lists
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Naturals
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.NormalForms
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Simulation
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Translation
+import all Mettapedia.Logic.HostingStyles.AtomsReduce.Programs
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Encoding
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.ListAppendProgram
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.Typing
 /-!
 # The equality of data, for every spelling of names
 
@@ -32,6 +48,9 @@ compare no names; with names as constants and no family the helper on two
 names has no step (`dataEqualityTable_names_stuck`, in the module of names as
 constants).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

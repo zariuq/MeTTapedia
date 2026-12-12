@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # Equation-respecting proof-relevant path modalities
@@ -13,6 +15,8 @@ equation setoid. Their modal type systems are obtained exclusively by the
 canonical `gsltOSLF` construction, so every admitted predicate is invariant
 under equations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.PathTypeSynthesis
 

@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.BayesianInference.Basic
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianInference.Basic
 
 /-!
 # Bayesian reduction by a change of prior
@@ -9,6 +11,8 @@ can be recovered from the old posterior using the prior density ratio.
 
 Reference: Friston, Parr and Zeidman, *Bayesian model reduction* (2018).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianInference
 

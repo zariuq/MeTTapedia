@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Observation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Transport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.BetaEtaReadings
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Observation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Transport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.BetaEtaReadings
 
 /-!
 # Client readouts respect the frame equivalence
@@ -65,6 +67,8 @@ isomorphism (`rowIso_of_renaming`, `rowEquivalent_of_privatelyEquivalent`), so c
 well. The run layer's own respect theorem (`Observation.PrivatelyEquivalent.observes`) needs no
 obligation: there, rows are related by equality of labels.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

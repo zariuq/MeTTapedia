@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentReductionBudget
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableConversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentReductionBudget
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableConversion
 
 /-!
 # Fuel stability of executable dependent conversion
@@ -9,6 +11,8 @@ increases, provided successful reduction results are retained. The actual
 normalizer satisfies that condition. Stability is separate from eventual
 success of the comparison on every declaratively equal pair.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

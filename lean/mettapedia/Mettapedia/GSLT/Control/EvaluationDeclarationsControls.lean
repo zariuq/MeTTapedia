@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Control.EvaluationDeclarations
+module
+
+public import Mettapedia.GSLT.Control.EvaluationDeclarations
 
 /-!
 # Controls for evaluation declarations
@@ -16,6 +18,8 @@ Each declaration below is one point of the family of evaluation orders a declara
 * Refusals: a strict value constructor, a repeated strict position, and a rule rewriting a value, each with the
   consequence that breaks the theorems when it is allowed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

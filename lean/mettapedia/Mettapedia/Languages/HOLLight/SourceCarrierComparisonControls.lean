@@ -1,5 +1,9 @@
-import Mettapedia.Languages.HOLLight.RecursiveSpaceModelComparison
-import Mettapedia.Languages.HOLLight.SourceProfileModelsControls
+module
+
+public import Mettapedia.Languages.HOLLight.RecursiveSpaceModelComparison
+public import Mettapedia.Languages.HOLLight.SourceProfileModelsControls
+
+@[expose] public section
 
 /-!
 # Natural and recursive-space interpretation controls
@@ -293,3 +297,5 @@ theorem constructor_only_recursion_not_unique :
 #print axioms constructor_only_recursion_not_unique
 
 end Mettapedia.Languages.HOLLight.SourceCarrierComparisonControls
+
+end

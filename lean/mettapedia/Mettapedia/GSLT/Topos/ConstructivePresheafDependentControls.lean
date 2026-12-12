@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.ConstructivePresheafDependentPredicates
-import Mettapedia.GSLT.Topos.ConstructivePresheafFunctionControls
+module
+
+public import Mettapedia.GSLT.Topos.ConstructivePresheafDependentPredicates
+public import Mettapedia.GSLT.Topos.ConstructivePresheafFunctionControls
 
 /-!
 # Argument/result correlation is retained
@@ -9,6 +11,8 @@ predicate. The identity function satisfies it; Boolean negation does not.
 Both projections of the result relation admit every Boolean, so forgetting
 the correlation would lose this distinction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationWeightSplitGap
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationWeightSplitGap
 
 /-!
 # Regression checks for the residual-side weight-splitting blocker
@@ -8,6 +10,8 @@ its intended route meaning: positive resolved mass and a concrete
 proof-relevant residual witness still do not imply any success on the visible
 `(base, side)` surface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.WeightSplitResidualCounterexampleRegression
 

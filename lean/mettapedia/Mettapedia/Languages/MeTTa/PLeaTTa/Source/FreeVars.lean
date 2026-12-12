@@ -12,7 +12,11 @@ Trusted boundary: none
 Main exports: freeVars, isGround, isGround_sym
 Open obligations: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.Source
 

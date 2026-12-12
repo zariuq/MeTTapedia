@@ -1,11 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
-import Mettapedia.GSLT.LanguageDef.LF.PureCorrespondence
-import Mettapedia.GSLT.Dynamics.WeightCost
-import Mettapedia.PLN.Evidence.BinEvNat
-import Mettapedia.GSLT.Dynamics.RevisionedOccurrenceProofFlow
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.Typing
-import Mettapedia.TypeTheory.ModalCwF
+module
+
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+public import Mettapedia.GSLT.LanguageDef.LF.PureCorrespondence
+public import Mettapedia.GSLT.Dynamics.WeightCost
+public import Mettapedia.PLN.Evidence.BinEvNat
+public import Mettapedia.GSLT.Dynamics.RevisionedOccurrenceProofFlow
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.Typing
+public import Mettapedia.TypeTheory.ModalCwF
 
 /-!
 # Staged scoped reflection with an explicit intensional equality policy
@@ -15,6 +17,9 @@ experiment. Their laws concern the displayed syntax and semantic structures,
 not a selected Prime language or the behavior of HE or PeTTa. Dialect profiles,
 direct dialect judgments and their assembly remain separate adapters.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit true
 namespace Mettapedia.TypeTheory.Calculi.StagedScopedReflective
@@ -202,7 +207,7 @@ def FamiliesCode.decode : FamiliesCode → Type
   | .lambdaPiExpr => Mettapedia.GSLT.LanguageDef.Pure.Expr
   | .validatedLanguage => Mettapedia.GSLT.LanguageDef.ValidatedLanguageDef
 
-private def familiesLock {high low : stageModeTheory.Mode}
+def familiesLock {high low : stageModeTheory.Mode}
     (_ : stageModeTheory.Hom high low) (Γ : Type) : Type :=
   Γ
 
@@ -225,12 +230,12 @@ theorem reflectiveCodeIter_add (earlier later : Nat) (A : Type) :
         ReflectiveCodeLayer (reflectiveCodeIter later (reflectiveCodeIter earlier A))
       exact congrArg ReflectiveCodeLayer inductionHypothesis
 
-private def familiesBoxTy {high low : stageModeTheory.Mode}
+def familiesBoxTy {high low : stageModeTheory.Mode}
     (modality : stageModeTheory.Hom high low) {Γ : Type}
     (A : familiesLock modality Γ → Type) : Γ → Type :=
   fun value => reflectiveCodeIter modality.quoteDepth (A value)
 
-private def familiesLockSub {high low : stageModeTheory.Mode}
+def familiesLockSub {high low : stageModeTheory.Mode}
     (_ : stageModeTheory.Hom high low) {Γ Δ : Type}
     (substitution : Γ → Δ) : Γ → Δ :=
   substitution
@@ -389,12 +394,12 @@ def nonterminalFamiliesCwFLaws :
     ModalCwFLaws stageModeTheory nonterminalFamiliesCwF :=
   familiesCwFLaws.replaceEmpty (fun _ => Bool)
 
-private def nonterminalEmptyFalse :
+def nonterminalEmptyFalse :
     nonterminalFamiliesCwF.Sub PUnit
       (nonterminalFamiliesCwF.empty (stageOfNat 0)) :=
   fun _ => false
 
-private def nonterminalEmptyTrue :
+def nonterminalEmptyTrue :
     nonterminalFamiliesCwF.Sub PUnit
       (nonterminalFamiliesCwF.empty (stageOfNat 0)) :=
   fun _ => true

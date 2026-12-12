@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.RetainedAsks
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.RetainedAsks
 
 /-!
 # Capturing code and its dependencies from one question
@@ -7,6 +9,9 @@ For a known condition, the same observation supplies the ordered answer candidat
 machine's residual and the theory reads for its stamp. The read ledger counts visits to theory
 cells during preparation, not matching, key deduplication, or stamp maintenance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -20,7 +25,7 @@ open ReadOnlyQuery ReadOnlySpecialization VersionedValidation
 variable {F T V B Key Cell Class : Type} {steps : Nat}
   {M : Matcher T V B} {table : Tabulation F T}
 
-private def knownBlock (key : AskKey F T B) (points : List V) : ConditionBlock M table :=
+def knownBlock (key : AskKey F T B) (points : List V) : ConditionBlock M table :=
   let next (candidates : List V) : Program (AskKey F T B) (List V)
       (Supercompilation.Boundary (AskKey F T B) (StaticAsk V B)) :=
     .pure ⟨true, [], StaticAsk.build M (callRow table key.condition) key.2 candidates⟩
@@ -52,7 +57,7 @@ structure Compilation (query : Query F T B V Key Cell) (history : History steps 
   cache : StampedAsks (M := M) (table := table) query history classOf version before
   queryReads : Nat
 
-private def compileEntry (M : Matcher T V B) (table : Tabulation F T) (query : Query F T B V Key Cell)
+def compileEntry (M : Matcher T V B) (table : Tabulation F T) (query : Query F T B V Key Cell)
     (history : History steps Key Cell) (classOf : Key → Class) (version : Cut steps → Class → Nat)
     (before : Cut steps) (key : AskKey F T B) : (ConditionBlock M table × Stamp Class) × Nat :=
   let observed := ReadOnlyQuery.run (history before) (query key)

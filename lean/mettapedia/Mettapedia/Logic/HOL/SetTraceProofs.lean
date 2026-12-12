@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.SetDependentSumProofs
+module
+
+public import Mettapedia.Logic.HOL.SetDependentSumProofs
 
 /-!
 # Retained application for set traces
@@ -8,6 +10,9 @@ is justified from the ordered-pair construction and the union law. Applying
 the dependent-union abstraction computes the supplied value on its domain;
 the domain guard and set-extensionality premise remain explicit.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

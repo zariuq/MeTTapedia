@@ -1,4 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.Stability
+module
+
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.Stability
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

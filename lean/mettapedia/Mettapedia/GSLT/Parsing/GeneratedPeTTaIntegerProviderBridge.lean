@@ -1,4 +1,19 @@
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaGroundCondition
+module
+
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaGroundCondition
+import all Mettapedia.GSLT.Parsing.GeneratedPeTTaGroundCondition
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 
 /-!
 # Actual integer-provider condition and quotation bridge
@@ -9,6 +24,9 @@ actual conditions and echo payloads agree for mathematical Integer inputs.
 Target lazy-if/quote/empty execution remains a separate consumer of these
 facts; this module adds no body evaluator.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.GeneratedPeTTaIntegerProviderBridge
 
@@ -23,7 +41,7 @@ open scoped Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
 def sourceSyntax : SExpr :=
   metta_sexpr_file% petta "../../../../../metta/cetta/experiments/gslt2parse_foundation/presentations/shared/cetta_petta_ground_integer_relations_v1.metta"
 
-private theorem source_admitted : (decode sourceSyntax).isSome = true := by
+theorem source_admitted : (decode sourceSyntax).isSome = true := by
   have one : "1".toNat? = some 1 := Nat.toNat?_repr 1
   have two : "2".toNat? = some 2 := Nat.toNat?_repr 2
   have three : "3".toNat? = some 3 := Nat.toNat?_repr 3

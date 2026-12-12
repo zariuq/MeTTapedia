@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Generation.ModalCheckingControls
-import Mettapedia.OSLF.NativeTypes.Generation.ModalCheckingIsolation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.ModalCheckingControls
+public import Mettapedia.OSLF.NativeTypes.Generation.ModalCheckingIsolation
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

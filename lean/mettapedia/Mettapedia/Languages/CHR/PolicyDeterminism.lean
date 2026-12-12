@@ -1,6 +1,8 @@
-import Mettapedia.Languages.CHR.PolicyStep
-import Mettapedia.Languages.CHR.MachineRefinement
-import Mettapedia.Languages.CHR.MachineSkip
+module
+
+public import Mettapedia.Languages.CHR.PolicyStep
+public import Mettapedia.Languages.CHR.MachineRefinement
+public import Mettapedia.Languages.CHR.MachineSkip
 
 /-! The newest-first refined semantics is deterministic up to the order of the
 store and the order of bindings. The one exception is a scan whose active
@@ -13,6 +15,9 @@ a well-formed state that is not such a scan end in equivalent states
 (`policy_deterministic`). A counted run to a stopped state can be re-rooted
 at any first step (`follow`, `follow_many`): the new run is shorter, or it has
 the same length and the detour measure `deadRank` drops. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

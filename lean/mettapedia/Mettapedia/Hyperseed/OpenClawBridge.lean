@@ -1,4 +1,6 @@
-import Mettapedia.Hyperseed.Closure
+module
+
+public import Mettapedia.Hyperseed.Closure
 
 /-!
 # Hyperseed: OpenClaw Bridge
@@ -11,6 +13,8 @@ and fold into WM state.
 
 This is generic — it does not assume a concrete OpenClaw payload format yet.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Hyperseed
 

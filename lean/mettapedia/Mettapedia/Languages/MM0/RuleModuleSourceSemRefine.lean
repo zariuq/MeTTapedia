@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.RuleModuleSourceSemDefs
-import Mettapedia.Languages.MM0.RuleModuleSemanticSoundness
+module
+
+public import Mettapedia.Languages.MM0.RuleModuleSourceSemDefs
+public import Mettapedia.Languages.MM0.RuleModuleSemanticSoundness
 
 /-!
 # Phase B Semantic Route Refinement (`MM0Kernel.module` → `RuleModuleSemanticSoundness`)
@@ -21,6 +23,9 @@ Refines the source-bound Phase B semantic functions of `MM0Kernel.module`
   `Kernel.Theory.WellFormed`, `Kernel.Admission.Authorized`, `Kernel.ProofWitness.Checks`,
   `Kernel.Derives`, and `Kernel.Preterm.IsStatement`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

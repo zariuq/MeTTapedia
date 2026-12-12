@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.TypeGrounding.SpecBoundary
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ScopeObservation
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypeGrounding.SpecBoundary
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ScopeObservation
 
 /-!
 # Type variables: first-order schematic declarations and HOL type instances
@@ -34,6 +36,9 @@ type variable may stand for a curried arrow.  `arrow_variable_counterexample`
 pins the disagreement: `(-> $a $b)` does not match `(-> A C B)` in HE, while
 the instance `$a := A`, `$b := (-> C B)` has the same HOL type.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.TypeGrounding.Schematic
 
@@ -1467,9 +1472,9 @@ theorem operator_constant_hol_iff {space : Space} {atom scheme returnType : Atom
 
 /-! ## Boundary examples -/
 
-private def listOf (element : Atom) : Atom := .expression [.symbol "List", element]
+def listOf (element : Atom) : Atom := .expression [.symbol "List", element]
 
-private def arrowType (arguments : List Atom) (result : Atom) : Atom :=
+def arrowType (arguments : List Atom) (result : Atom) : Atom :=
   .expression (.symbol "->" :: (arguments ++ [result]))
 
 /-- `(: zero Nat)`, `(: nil (List $t))` and `(: cons (-> $t (List $t) (List $t)))`. -/

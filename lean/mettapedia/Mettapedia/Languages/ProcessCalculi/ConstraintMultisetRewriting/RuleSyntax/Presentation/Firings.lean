@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Language
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleInstanceSets
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.IssuedNamesControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Language
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleInstanceSets
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.IssuedNamesControls
 
 /-!
 # Admitted firings of a ground program, read on the bag of rows
@@ -20,6 +22,9 @@ ground terms this is exactly solvability (`consistent_iff_trivial`).
   consumed rows in the bag is the effect of an admitted firing, given fresh identities for every label
   (`ProgramAdequacy.Supply`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -243,14 +248,14 @@ variable {rules : List (Rule Rows)}
 /-- **Every successor of the step of a program, from trivial knowledge, replaces a rule's consumed rows by its
 yielded rows**, the rule's guards hold, and the knowledge stays trivial. -/
 theorem succ_bag {C C' : Configuration Expr O}
-    (step : Succ (program ground label (bodies {r | r ∈ rules})) C C') :
+    (step : Succ (program ground label (bodies (Program.ofList rules))) C C') :
     ∃ r ∈ rules, guardsHold r = true ∧ ∃ rest : Multiset Expr,
       ((consumes r : List Expr) : Multiset Expr) + rest = bagOf label C ∧
         bagOf label C' = ((yields r : List Expr) : Multiset Expr) + rest ∧ Trivial C'.equations := by
   obtain ⟨rule, sel, ⟨r, inRules, rfl⟩, valid, rfl⟩ := (program_succ_iff ground label _ C C').mp step
   obtain ⟨tells, checks, knowledge⟩ := guards_of_valid label valid
   obtain ⟨rest, before, after⟩ := bag_of_valid label valid
-  refine ⟨r, inRules, ?_, rest, before, after, knowledge⟩
+  refine ⟨r, Program.mem_ofList.mp inRules, ?_, rest, before, after, knowledge⟩
   simp only [guardsHold, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq]
   exact ⟨tells, checks⟩
 
@@ -273,13 +278,14 @@ admitted firing**, given fresh identities for every label. -/
 theorem succ_of_bag (supply : Supply label) {r : Rule Rows} (member : r ∈ rules) (positive : Positive r)
     (holds : guardsHold r = true) {C : Configuration Expr O} (knowledge : Trivial C.equations)
     {rest : Multiset Expr} (split : ((consumes r : List Expr) : Multiset Expr) + rest = bagOf label C) :
-    ∃ C', Succ (program ground label (bodies {r | r ∈ rules})) C C' ∧
+    ∃ C', Succ (program ground label (bodies (Program.ofList rules))) C C' ∧
       bagOf label C' = ((yields r : List Expr) : Multiset Expr) + rest := by
   have tells : Trivial r.body.tell := by
     simp only [guardsHold, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at holds
     exact holds.1
   obtain ⟨sel, valid, bag⟩ := valid_of_bag label supply knowledge tells (checks_trivial positive holds) split
-  exact ⟨_, (program_succ_iff ground label _ C _).mpr ⟨r.body, sel, ⟨r, member, rfl⟩, valid, rfl⟩, bag⟩
+  exact ⟨_, (program_succ_iff ground label _ C _).mpr
+    ⟨r.body, sel, ⟨r, Program.mem_ofList.mpr member, rfl⟩, valid, rfl⟩, bag⟩
 
 #print axioms consistent_iff_trivial
 #print axioms exists_taken

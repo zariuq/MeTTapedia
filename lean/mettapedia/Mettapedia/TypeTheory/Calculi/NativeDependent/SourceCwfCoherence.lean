@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfSubstitution
 
 /-!
 # Full source display-map recovery in generated native families
@@ -8,6 +10,9 @@ source display-map origins. This morphism correspondence commutes with the
 same substitution comparison used for generated terms. Comprehension keeps
 the source extension and its actual projection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Machines.ImprovementInformation
-import Mettapedia.InformationTheory.RelationStoreKolmogorov
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalPlainComplexity
-import Mettapedia.Computability.KolmogorovComplexity.NaturalWordEncoding
+module
+
+public import Mettapedia.Machines.ImprovementInformation
+public import Mettapedia.InformationTheory.RelationStoreKolmogorov
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalPlainComplexity
+public import Mettapedia.Computability.KolmogorovComplexity.NaturalWordEncoding
 
 /-!
 # Conditional descriptions of improvement results
@@ -17,6 +19,8 @@ Information placed there is not destroyed: conditioning on the whole output
 makes its residual description constant-sized. No computable minimizer, prefix
 complexity identity, or runtime complexity claim is asserted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

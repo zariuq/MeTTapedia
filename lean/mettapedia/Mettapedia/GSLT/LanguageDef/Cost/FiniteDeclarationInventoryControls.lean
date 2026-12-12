@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteDeclarationInventory
-import Mettapedia.GSLT.LanguageDef.LambdaContinuedInteraction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SynchronousDecoration
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteDeclarationInventory
+public import Mettapedia.GSLT.LanguageDef.LambdaContinuedInteraction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.SynchronousDecoration
 
 /-!
 # Authored finite declaration inventories
@@ -9,6 +11,9 @@ Lambda and synchronous rho instantiate the same cut-derived inventory. The
 synchronous output keeps both of its selected process slots and the receiver
 keeps its local binder. Principals remain structural region boundaries.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ConstructorContextGC
+module
+
+public import Mettapedia.Machines.ConstructorContextGC
 
 /-!
 # Finite marking constructs a closed retained set
@@ -8,6 +10,8 @@ Its iteration bound is computed from the allocated-address inventory and the
 explicit roots. A complete finite inventory and the heap's no-dangling law
 prove stabilization; callers do not supply a closed marked set.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

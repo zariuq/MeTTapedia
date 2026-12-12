@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MM0.HOLKernelTermTyping
-import Mettapedia.Languages.MM0.HOLKernelTermCongruence
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelTermTyping
+public import Mettapedia.Languages.MM0.HOLKernelTermCongruence
+
+@[expose] public section
 
 /-!
 # Checked alpha-renaming across finite native binder windows
@@ -27,7 +31,7 @@ variable {sorts : SortSignature} {terms : TermSignature} {definitions : Definiti
 variable {theorems : TheoremSignature} {context : Context} {hypotheses : List Preterm}
 variable {equivalenceReference : Nat}
 
-private theorem equalityContext_independent (index first second : Nat) (sort : Nat)
+theorem equalityContext_independent (index first second : Nat) (sort : Nat)
     (references : Symbol → Nat) (antecedent domain : Preterm)
     (firstBound : context[first]? = some (.bound sort))
     (secondBound : context[second]? = some (.bound sort))
@@ -1234,3 +1238,5 @@ theorem rebind_varsBelow (signature : Signature sorts terms)
 
 
 end Mettapedia.Languages.MM0.HOLKernelAlpha
+
+end

@@ -1,5 +1,8 @@
-import Mathlib.Computability.TuringMachine.Computable
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Computability.TuringMachine.Computable
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # Peak space along an actual machine execution
@@ -10,6 +13,8 @@ their shared endpoint. For stack machines, the footprint counts all live
 stack cells. Encoding those cells as bits requires a finite alphabet on each
 stack and its own representation bound. Native allocator space is separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

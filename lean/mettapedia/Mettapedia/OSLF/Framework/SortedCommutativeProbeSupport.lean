@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SortedCommutativeSourceSupport
-import Mettapedia.OSLF.Framework.SortedCommutativeInstrumentFiring
+module
+
+public import Mettapedia.OSLF.Syntax.SortedCommutativeSourceSupport
+public import Mettapedia.OSLF.Framework.SortedCommutativeInstrumentFiring
 
 /-!
 # Complete probe support and identity of pure nonbase contexts
@@ -11,6 +13,8 @@ support counts retain every argument; ask has two auxiliary heads, while
 get and build have three. No firing inversion or observer adequacy is an
 assumption of these calculations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

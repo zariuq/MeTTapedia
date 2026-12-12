@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofData
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofData
 
 /-!
 # Incremental compressed-proof header loading in MM2
@@ -9,6 +11,9 @@ explicit duplicate of a mandatory hypothesis, and releases body scanning only
 after the exact header-end position is reached.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.Metamath.MM2CompressedProofHeaderExecution
@@ -18,7 +23,7 @@ open Mettapedia.Languages.Metamath.MM2CompressedProofExecution
 open Mettapedia.Languages.Metamath.MM2DataEncoding
 open Mettapedia.Languages.ProcessCalculi.MORK
 
-private def sinkSurface : Sink → Atom
+protected def sinkSurface : Sink → Atom
   | .add atom => .expression [.symbol "+", atom]
   | .remove atom => .expression [.symbol "-", atom]
   | .head count atom =>
@@ -26,56 +31,56 @@ private def sinkSurface : Sink → Atom
   | .tail count atom =>
       .expression [.symbol "tail", natAtom count, atom]
 
-private def inputSurface (patterns : List Atom) : Atom :=
+protected def inputSurface (patterns : List Atom) : Atom :=
   .expression (.symbol "," :: patterns)
 
-private def outputSurface (sinks : List Sink) : Atom :=
-  .expression (.symbol "O" :: sinks.map sinkSurface)
+protected def outputSurface (sinks : List Sink) : Atom :=
+  .expression (.symbol "O" :: sinks.map MM2CompressedProofHeaderExecution.sinkSurface)
 
-private def duplicateLocation : Atom :=
+def duplicateLocation : Atom :=
   .expression [.symbol "02", .symbol "mm-compressed-header-duplicate"]
 
-private def mandatoryLocation : Atom :=
+def mandatoryLocation : Atom :=
   .expression [.symbol "03", .symbol "mm-compressed-header-mandatory"]
 
-private def explicitHypothesisLocation : Atom :=
+def explicitHypothesisLocation : Atom :=
   .expression [.symbol "03", .symbol "mm-compressed-header-hypothesis"]
 
-private def explicitAssertionLocation : Atom :=
+def explicitAssertionLocation : Atom :=
   .expression [.symbol "03", .symbol "mm-compressed-header-assertion"]
 
-private def finishLocation : Atom :=
+def finishLocation : Atom :=
   .expression [.symbol "04", .symbol "mm-compressed-header-finish"]
 
-private def headerControlTemplate : Atom :=
+def headerControlTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-header-control", .var "scope-owner",
       .var "proof-owner", .var "header-position"]
 
-private def machineTemplate : Atom :=
+def machineTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-machine", .var "scope-owner",
       .var "proof-owner", .var "heap-next", .var "node-next",
       .var "stack-position"]
 
-private def nextMachineTemplate : Atom :=
+def nextMachineTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-machine", .var "scope-owner",
       .var "proof-owner", .var "next-heap", .var "next-node",
       .var "stack-position"]
 
-private def assertionNextMachineTemplate : Atom :=
+def assertionNextMachineTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-machine", .var "scope-owner",
       .var "proof-owner", .var "next-heap", .var "node-next",
       .var "stack-position"]
 
-private def nextHeaderControlTemplate : Atom :=
+def nextHeaderControlTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-header-control", .var "scope-owner",
       .var "proof-owner", .var "next-header-position"]
 
-private def mandatoryRowTemplate : Atom :=
+def mandatoryRowTemplate : Atom :=
   .expression
     [.symbol "mm-linked-row", stringAtom "compressed-header-item",
       .var "proof-owner", .var "header-position",
@@ -84,7 +89,7 @@ private def mandatoryRowTemplate : Atom :=
         [.symbol "mm-compressed-header-mandatory",
           .var "hypothesis-label", .var "hypothesis-formula"]]
 
-private def explicitRowTemplate : Atom :=
+def explicitRowTemplate : Atom :=
   .expression
     [.symbol "mm-linked-row", stringAtom "compressed-header-item",
       .var "proof-owner", .var "header-position",
@@ -92,78 +97,78 @@ private def explicitRowTemplate : Atom :=
       .expression
         [.symbol "mm-compressed-header-explicit", .var "hypothesis-label"]]
 
-private def hypothesisLookupTemplate : Atom :=
+def hypothesisLookupTemplate : Atom :=
   .expression
     [.symbol "mm-hypothesis-lookup", .var "scope-owner",
       .var "hypothesis-label", .var "hypothesis-formula"]
 
-private def assertionHeaderTemplate : Atom :=
+def assertionHeaderTemplate : Atom :=
   .expression
     [.symbol "mm-assertion-header", .var "scope-owner",
       .var "assertion-position", .var "hypothesis-label",
       .var "assertion-hypothesis-count"]
 
-private def heapSuccessorTemplate : Atom :=
+def heapSuccessorTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-index-successor",
       .expression [.symbol "mm-compressed-heap-owner", .var "proof-owner"],
       .var "heap-next", .var "next-heap"]
 
-private def nodeSuccessorTemplate : Atom :=
+def nodeSuccessorTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-index-successor",
       .expression [.symbol "mm-compressed-node-owner", .var "proof-owner"],
       .var "node-next", .var "next-node"]
 
-private def headerOccurrenceTemplate : Atom :=
+def headerOccurrenceTemplate : Atom :=
   compressedHeaderOccurrenceSurface (.var "proof-owner")
     (.var "header-position")
 
-private def proofNodeTemplate : Atom :=
+def proofNodeTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-node", .var "proof-owner", .var "node-next",
       .var "hypothesis-formula", headerOccurrenceTemplate]
 
-private def heapProofTemplate : Atom :=
+def heapProofTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-heap-proof", .var "proof-owner",
       .var "heap-next", .var "node-next"]
 
-private def heapAssertionTemplate : Atom :=
+def heapAssertionTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-heap-assertion", .var "proof-owner",
       .var "heap-next", .var "assertion-position",
       .var "hypothesis-label"]
 
-private def mandatoryLabelTemplate : Atom :=
+def mandatoryLabelTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-mandatory-label", .var "proof-owner",
       .var "hypothesis-label"]
 
-private def duplicateFaultTemplate : Atom :=
+def duplicateFaultTemplate : Atom :=
   .expression
     [.symbol "mm-proof-fault", .var "scope-owner", .var "proof-owner",
       .var "header-position", .symbol "compressed-duplicate-mandatory-label",
       .var "hypothesis-label", .var "hypothesis-label",
       .var "hypothesis-label"]
 
-private def duplicateSelf : Atom :=
+def duplicateSelf : Atom :=
   .expression
     [.symbol "exec", duplicateLocation,
       .var "duplicate-input", .var "duplicate-output"]
 
-private def duplicatePatterns : List Atom :=
+def duplicatePatterns : List Atom :=
   [duplicateSelf, headerControlTemplate, explicitRowTemplate,
    mandatoryLabelTemplate]
 
-private def duplicateSinks : List Sink :=
+def duplicateSinks : List Sink :=
   [.remove headerControlTemplate,
    .add duplicateFaultTemplate]
 
 def compressedHeaderDuplicateRule : Atom :=
   .expression
-    [.symbol "exec", duplicateLocation, inputSurface duplicatePatterns,
-      outputSurface duplicateSinks]
+    [.symbol "exec", duplicateLocation, MM2CompressedProofHeaderExecution.inputSurface duplicatePatterns,
+      MM2CompressedProofHeaderExecution.outputSurface duplicateSinks]
 
 def compressedHeaderDuplicateDirective : SourceExecFact where
   atom := compressedHeaderDuplicateRule
@@ -180,17 +185,17 @@ theorem extract_compressedHeaderDuplicateRule_exact :
       some compressedHeaderDuplicateDirective := by
   rfl
 
-private def mandatorySelf : Atom :=
+def mandatorySelf : Atom :=
   .expression
     [.symbol "exec", mandatoryLocation,
       .var "mandatory-input", .var "mandatory-output"]
 
-private def mandatoryPatterns : List Atom :=
+def mandatoryPatterns : List Atom :=
   [mandatorySelf, headerControlTemplate, mandatoryRowTemplate,
    hypothesisLookupTemplate, machineTemplate, heapSuccessorTemplate,
    nodeSuccessorTemplate]
 
-private def mandatorySinks : List Sink :=
+def mandatorySinks : List Sink :=
   [.add mandatorySelf,
    .remove headerControlTemplate,
    .remove mandatoryRowTemplate,
@@ -203,8 +208,8 @@ private def mandatorySinks : List Sink :=
 
 def compressedHeaderMandatoryRule : Atom :=
   .expression
-    [.symbol "exec", mandatoryLocation, inputSurface mandatoryPatterns,
-      outputSurface mandatorySinks]
+    [.symbol "exec", mandatoryLocation, MM2CompressedProofHeaderExecution.inputSurface mandatoryPatterns,
+      MM2CompressedProofHeaderExecution.outputSurface mandatorySinks]
 
 def compressedHeaderMandatoryDirective : SourceExecFact where
   atom := compressedHeaderMandatoryRule
@@ -221,17 +226,17 @@ theorem extract_compressedHeaderMandatoryRule_exact :
       some compressedHeaderMandatoryDirective := by
   rfl
 
-private def explicitHypothesisSelf : Atom :=
+def explicitHypothesisSelf : Atom :=
   .expression
     [.symbol "exec", explicitHypothesisLocation,
       .var "hypothesis-input", .var "hypothesis-output"]
 
-private def explicitHypothesisPatterns : List Atom :=
+def explicitHypothesisPatterns : List Atom :=
   [explicitHypothesisSelf, headerControlTemplate, explicitRowTemplate,
    hypothesisLookupTemplate, machineTemplate, heapSuccessorTemplate,
    nodeSuccessorTemplate]
 
-private def explicitHypothesisSinks : List Sink :=
+def explicitHypothesisSinks : List Sink :=
   [.add explicitHypothesisSelf,
    .remove headerControlTemplate,
    .remove explicitRowTemplate,
@@ -244,8 +249,8 @@ private def explicitHypothesisSinks : List Sink :=
 def compressedHeaderExplicitHypothesisRule : Atom :=
   .expression
     [.symbol "exec", explicitHypothesisLocation,
-      inputSurface explicitHypothesisPatterns,
-      outputSurface explicitHypothesisSinks]
+      MM2CompressedProofHeaderExecution.inputSurface explicitHypothesisPatterns,
+      MM2CompressedProofHeaderExecution.outputSurface explicitHypothesisSinks]
 
 def compressedHeaderExplicitHypothesisDirective : SourceExecFact where
   atom := compressedHeaderExplicitHypothesisRule
@@ -262,16 +267,16 @@ theorem extract_compressedHeaderExplicitHypothesisRule_exact :
       some compressedHeaderExplicitHypothesisDirective := by
   rfl
 
-private def explicitAssertionSelf : Atom :=
+def explicitAssertionSelf : Atom :=
   .expression
     [.symbol "exec", explicitAssertionLocation,
       .var "assertion-input", .var "assertion-output"]
 
-private def explicitAssertionPatterns : List Atom :=
+def explicitAssertionPatterns : List Atom :=
   [explicitAssertionSelf, headerControlTemplate, explicitRowTemplate,
    assertionHeaderTemplate, machineTemplate, heapSuccessorTemplate]
 
-private def explicitAssertionSinks : List Sink :=
+def explicitAssertionSinks : List Sink :=
   [.add explicitAssertionSelf,
    .remove headerControlTemplate,
    .remove explicitRowTemplate,
@@ -283,8 +288,8 @@ private def explicitAssertionSinks : List Sink :=
 def compressedHeaderExplicitAssertionRule : Atom :=
   .expression
     [.symbol "exec", explicitAssertionLocation,
-      inputSurface explicitAssertionPatterns,
-      outputSurface explicitAssertionSinks]
+      MM2CompressedProofHeaderExecution.inputSurface explicitAssertionPatterns,
+      MM2CompressedProofHeaderExecution.outputSurface explicitAssertionSinks]
 
 def compressedHeaderExplicitAssertionDirective : SourceExecFact where
   atom := compressedHeaderExplicitAssertionRule
@@ -301,33 +306,33 @@ theorem extract_compressedHeaderExplicitAssertionRule_exact :
       some compressedHeaderExplicitAssertionDirective := by
   rfl
 
-private def headerEndTemplate : Atom :=
+def headerEndTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-header-end", .var "proof-owner",
       .var "header-position"]
 
-private def bodyControlTemplate : Atom :=
+def bodyControlTemplate : Atom :=
   .expression
     [.symbol "mm-compressed-control", .var "scope-owner",
       .var "proof-owner", natAtom 0, .var "stack-position"]
 
-private def finishSelf : Atom :=
+def finishSelf : Atom :=
   .expression
     [.symbol "exec", finishLocation,
       .var "finish-input", .var "finish-output"]
 
-private def finishPatterns : List Atom :=
+def finishPatterns : List Atom :=
   [finishSelf, headerControlTemplate, headerEndTemplate, machineTemplate]
 
-private def finishSinks : List Sink :=
+def finishSinks : List Sink :=
   [.remove headerControlTemplate,
    .remove headerEndTemplate,
    .add bodyControlTemplate]
 
 def compressedHeaderFinishRule : Atom :=
   .expression
-    [.symbol "exec", finishLocation, inputSurface finishPatterns,
-      outputSurface finishSinks]
+    [.symbol "exec", finishLocation, MM2CompressedProofHeaderExecution.inputSurface finishPatterns,
+      MM2CompressedProofHeaderExecution.outputSurface finishSinks]
 
 def compressedHeaderFinishDirective : SourceExecFact where
   atom := compressedHeaderFinishRule

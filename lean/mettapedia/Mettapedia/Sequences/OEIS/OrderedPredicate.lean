@@ -1,5 +1,7 @@
-import Mathlib.Data.Nat.Nth
-import Mettapedia.Sequences.OEIS.Basic
+module
+
+public import Mathlib.Data.Nat.Nth
+public import Mettapedia.Sequences.OEIS.Basic
 
 /-!
 # Ordered enumerations of decidable or mathematical predicates
@@ -10,6 +12,8 @@ the ordered enumeration, but returns zero after the end of a finite predicate.
 The `Available` domain below records exactly when that fallback is not used.
 This lets finite and infinite enumerations share one honest `SequenceSpec`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Sequences.OEIS.OrderedPredicate
 

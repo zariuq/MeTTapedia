@@ -1,18 +1,24 @@
-import Mettapedia.GSLT.Compilation.Uniform.TotalityCorpus
-import Mettapedia.GSLT.Corpus.DatalogIR
-import Mettapedia.GSLT.Corpus.DatalogIRLookup
-import Mettapedia.GSLT.Corpus.DatalogIRJoin
-import Mettapedia.GSLT.Corpus.SouffleGroundKernel
-import Mettapedia.GSLT.Corpus.CHRIR
-import Mettapedia.GSLT.Corpus.CHRGroundKernel
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TotalityCorpus
+public import Mettapedia.GSLT.Corpus.DatalogIR
+public import Mettapedia.GSLT.Corpus.DatalogIRLookup
+public import Mettapedia.GSLT.Corpus.DatalogIRJoin
+public import Mettapedia.GSLT.Corpus.SouffleGroundKernel
+public import Mettapedia.GSLT.Corpus.CHRIR
+public import Mettapedia.GSLT.Corpus.CHRGroundKernel
+public import Mettapedia.GSLT.Corpus.LocalAssumptionSearch
 
 /-!
-# The checks on the authored corpus: Datalog, Soufflé and constraint handling rules
+# The checks on the authored corpus: Datalog, Soufflé, constraint handling rules and search under local assumptions
 
 At every sort it declares, each presentation here passes the checks (`CompiledGSLT.checks`), so the compiler's output
 for it runs as its sorted GSLT there (`CompiledGSLT.compile_correct_at`): `datalogIR`, `datalogLookup`, `datalogJoin`,
-`souffleGround`, `chrIR` and `chrGround`. The census of the whole corpus is in `TotalityCorpus`.
+`souffleGround`, `chrIR`, `chrGround` and `localSearch`. The census of the whole corpus is in `TotalityCorpus`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -30,7 +36,8 @@ open CompiledGSLT (RunsAsSortedGSLT compile_correct_at)
 open TypedCorrespondenceControls (empty_rows)
 open TotalityCorpus (declaredSorts)
 open Mettapedia.GSLT.Corpus (datalogIR datalogIR_canonical datalogLookup datalogLookup_canonical datalogJoin
-  datalogJoin_canonical souffleGround souffleGround_canonical chrIR chrIR_canonical chrGround chrGround_canonical)
+  datalogJoin_canonical souffleGround souffleGround_canonical chrIR chrIR_canonical chrGround chrGround_canonical localSearch
+  localSearch_canonical)
 
 /-- **The intermediate representation of Datalog**: at every sort it declares, the compiled run is its sorted GSLT. -/
 theorem datalogIR_compiledGSLT :
@@ -72,6 +79,12 @@ theorem chrGround_compiledGSLT :
   compile_correct_at chrGround_canonical (by decide_presentation_checks) (by decide +kernel) (empty_rows _ _)
     (EquationRules.Controls.empty_dataRows _)
 
+/-- **Search under local assumptions**: at every sort it declares, the compiled run is its sorted GSLT. -/
+theorem localSearch_compiledGSLT :
+    ∀ type ∈ declaredSorts localSearch, RunsAsSortedGSLT RelationEnv.empty localSearch localSearch type [] :=
+  compile_correct_at localSearch_canonical (by decide_presentation_checks) (by decide_by_evaluation) (empty_rows _ _)
+    (EquationRules.Controls.empty_dataRows _)
+
 end Mettapedia.GSLT.Compilation.Uniform.CorpusLogicPrograms
 
 #print axioms Mettapedia.GSLT.Compilation.Uniform.CorpusLogicPrograms.datalogIR_compiledGSLT
@@ -80,3 +93,4 @@ end Mettapedia.GSLT.Compilation.Uniform.CorpusLogicPrograms
 #print axioms Mettapedia.GSLT.Compilation.Uniform.CorpusLogicPrograms.souffleGround_compiledGSLT
 #print axioms Mettapedia.GSLT.Compilation.Uniform.CorpusLogicPrograms.chrIR_compiledGSLT
 #print axioms Mettapedia.GSLT.Compilation.Uniform.CorpusLogicPrograms.chrGround_compiledGSLT
+#print axioms Mettapedia.GSLT.Compilation.Uniform.CorpusLogicPrograms.localSearch_compiledGSLT

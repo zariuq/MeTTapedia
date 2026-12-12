@@ -1,7 +1,11 @@
-import Mettapedia.Languages.Megalodon.CheckedTermReconstruction
-import Mettapedia.Languages.Megalodon.RetainedDeltaNormalization
-import Mettapedia.Languages.Megalodon.HenkinProofSoundness
-import Mettapedia.Logic.HOL.ProofSyntaxHypothesisSubstitution
+module
+
+public import Mettapedia.Languages.Megalodon.CheckedTermReconstruction
+public import Mettapedia.Languages.Megalodon.RetainedDeltaNormalization
+public import Mettapedia.Languages.Megalodon.HenkinProofSoundness
+public import Mettapedia.Logic.HOL.ProofSyntaxHypothesisSubstitution
+
+@[expose] public section
 
 /-!
 # Retained reconstruction of native monomorphic proof judgments
@@ -45,7 +49,7 @@ structure Result (hypotheses : List (Formula (Constant environment) Γ)) (raw : 
   erased : erase formula = some raw
   proof : ProofSyntax (Constant environment) hypotheses formula
 
-private def implicationView (formula : Formula (Constant environment) Γ) {left right : Tm}
+def implicationView (formula : Formula (Constant environment) Γ) {left right : Tm}
     (erased : erase formula = some (.imp left right)) :
     {parts : Formula (Constant environment) Γ × Formula (Constant environment) Γ //
       formula = .imp parts.1 parts.2 ∧ erase parts.1 = some left ∧ erase parts.2 = some right} := by
@@ -60,7 +64,7 @@ private def implicationView (formula : Formula (Constant environment) Γ) {left 
       obtain ⟨first, second, impossible, _, _⟩ := erase_imp_inv erased
       cases impossible
 
-private def universalView (formula : Formula (Constant environment) Γ) {type : Tp} {raw : Tm}
+def universalView (formula : Formula (Constant environment) Γ) {type : Tp} {raw : Tm}
     (erased : erase formula = some (.all type raw)) :
     Σ domain : Ty Base, {body : Formula (Constant environment) (domain :: Γ) //
       formula = .all body ∧ type = reifyType domain ∧ erase body = some raw} := by
@@ -75,7 +79,7 @@ private def universalView (formula : Formula (Constant environment) Γ) {type : 
       obtain ⟨domain, body, impossible, _, _⟩ := erase_all_inv erased
       cases impossible
 
-private def hypothesis (localHypotheses globalFacts : List (Formula (Constant environment) Γ))
+def hypothesis (localHypotheses globalFacts : List (Formula (Constant environment) Γ))
     {rawHypotheses : List Tm} (erased : ErasedHypotheses localHypotheses rawHypotheses)
     (index : Nat) {raw : Tm} (lookup : rawHypotheses[index]? = some raw) :
     Result (localHypotheses ++ globalFacts) raw := by
@@ -91,7 +95,7 @@ private def hypothesis (localHypotheses globalFacts : List (Formula (Constant en
   exact ⟨localHypotheses.get occurrence, formulaErased,
     (ProofSyntax.hyp occurrence).mono (ProofSyntax.OccurrenceMap.appendRight localHypotheses globalFacts)⟩
 
-private def knownHypothesis (theory : List (ClosedFormula (Constant environment)))
+def knownHypothesis (theory : List (ClosedFormula (Constant environment)))
     (localHypotheses : List (Formula (Constant environment) Γ)) (index : Fin theory.length) :
     ProofSyntax (Constant environment) (localHypotheses ++ facts theory Γ)
       (weakenCtx Γ (theory.get index)) := by
@@ -100,14 +104,14 @@ private def knownHypothesis (theory : List (ClosedFormula (Constant environment)
     ProofSyntax.castIndices rfl (by simp [facts, occurrence, List.get_eq_getElem]) (.hyp occurrence)
   exact original.mono (ProofSyntax.OccurrenceMap.appendLeft localHypotheses (facts theory Γ))
 
-private def convert {hypotheses : List (Formula (Constant environment) Γ)}
+def convert {hypotheses : List (Formula (Constant environment) Γ)}
     {source target : Formula (Constant environment) Γ}
     (equation : ProofSyntax (Constant environment) hypotheses (.eq source target))
     (proof : ProofSyntax (Constant environment) hypotheses source) :
     ProofSyntax (Constant environment) hypotheses target :=
   .impE (.eqPropEL equation) proof
 
-private def underLocal (theory : List (ClosedFormula (Constant environment)))
+def underLocal (theory : List (ClosedFormula (Constant environment)))
     (hypotheses : List (Formula (Constant environment) Γ))
     {formula : Formula (Constant environment) Γ}
     (proof : ProofSyntax (Constant environment) (facts theory Γ) formula) :
@@ -131,22 +135,22 @@ private theorem normalize_opaque (opaqueTerms : Opaque environment) (fuel : Nat)
     MathdataKernel.normalize environment fuel raw = Tm.normalize fuel raw := by
   simp [MathdataKernel.normalize, deltaNormalize_of_primitive environment opaqueTerms]
 
-private theorem proofApp_parts {depth : Nat} {first second : Pf}
+theorem proofApp_parts {depth : Nat} {first second : Pf}
     (fragment : Fragment environment depth (.proofApp first second)) :
     Fragment environment depth first ∧ Fragment environment depth second := by
   cases fragment with | proofApp first second => exact ⟨first, second⟩
 
-private theorem termApp_parts {depth : Nat} {function : Pf} {argument : Tm}
+theorem termApp_parts {depth : Nat} {function : Pf} {argument : Tm}
     (fragment : Fragment environment depth (.termApp function argument)) :
     Fragment environment depth function ∧ supported argument = true ∧ PlainLookups environment depth argument := by
   cases fragment with | termApp function supported lookups => exact ⟨function, supported, lookups⟩
 
-private theorem proofLam_parts {depth : Nat} {domain : Tm} {body : Pf}
+theorem proofLam_parts {depth : Nat} {domain : Tm} {body : Pf}
     (fragment : Fragment environment depth (.proofLam domain body)) :
     supported domain = true ∧ PlainLookups environment depth domain ∧ Fragment environment depth body := by
   cases fragment with | proofLam supported lookups body => exact ⟨supported, lookups, body⟩
 
-private theorem termLam_body {depth : Nat} {type : Tp} {body : Pf}
+theorem termLam_body {depth : Nat} {type : Tp} {body : Pf}
     (fragment : Fragment environment depth (.termLam type body)) : Fragment environment depth body := by
   cases fragment with | termLam body => exact body
 
@@ -407,3 +411,5 @@ theorem second_occurrence_retained : secondHypothesis.proof.rootObservation.hypo
 end Controls
 
 end Mettapedia.Languages.Megalodon.CheckedProofReconstruction
+
+end

@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.Syntax.DeclaredBindingSource
-import Mettapedia.OSLF.Syntax.DeclaredBindingProvenance
-import Mettapedia.OSLF.Syntax.SignatureMorphismReadback
+module
+
+public import Mettapedia.OSLF.Syntax.DeclaredBindingSource
+public import Mettapedia.OSLF.Syntax.DeclaredBindingProvenance
+public import Mettapedia.OSLF.Syntax.SignatureMorphismReadback
+public meta import Mettapedia.OSLF.Syntax.SignatureMorphismReadback
+public import Mettapedia.OSLF.Syntax.SignatureMorphism
+public meta import Mettapedia.OSLF.Syntax.SignatureMorphism
 
 /-!
 # Scope and transport controls for the authored binding interpretation
@@ -10,6 +15,9 @@ about the runtime reader. Its resolution constructs the previously admitted
 intrinsic program. The capturing raw fold intentionally fails the transport
 law and therefore is not supplied as a substitution-compatible model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

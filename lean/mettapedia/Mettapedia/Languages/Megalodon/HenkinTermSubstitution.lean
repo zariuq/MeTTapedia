@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Megalodon.HenkinTermInterpretation
-import Mettapedia.Logic.HOL.Syntax.Subst
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.Languages.Megalodon.HenkinTermInterpretation
+public import Mettapedia.Logic.HOL.Syntax.Subst
+public import Mettapedia.Logic.HOL.Soundness
 
 /-!
 # Native substitution and intrinsic HOL substitution
@@ -9,6 +11,8 @@ Partial erasure commutes with weakening and capture-avoiding term substitution.
 The comparison uses the native operations directly, including the shift under
 each binder. Unsupported HOL logical constructors still have no native erasure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

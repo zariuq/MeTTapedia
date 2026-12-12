@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationOccurrenceReadout
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSerializationPaths
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimePathRefinement
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationOccurrenceReadout
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSerializationPaths
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimePathRefinement
 
 /-!
 # Pure-erasure scope of admitted occurrence paths
@@ -11,6 +13,9 @@ retains quotation's reset to depth zero. Actual serialized admission therefore
 supplies the scope premise of the established runtime-to-pure path theorem.
 The signature-name encoding license is independent of exact purse matching.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

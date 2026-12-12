@@ -1,10 +1,14 @@
-import Mettapedia.Languages.CHR.MachineStore
+module
+
+public import Mettapedia.Languages.CHR.MachineStore
 
 /-! Operational selections and the machine's search. A selection of the
 operational semantics over a coherent machine store, with the active
 constraint at its head position, is reached by the search that `scan`
 starts for that occurrence, with the same picks and under an environment the
 selection's environment extends. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

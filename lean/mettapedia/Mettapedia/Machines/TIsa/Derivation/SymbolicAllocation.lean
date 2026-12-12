@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.SymbolicSelectionSearch
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.FreshNamespaces
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicSelectionSearch
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.FreshNamespaces
 
 /-!
 # Opening rules and reserving occurrence identities
@@ -12,6 +14,9 @@ for the next firing. A schedule may reserve disjoint blocks for
 several members, without making those occurrences visible to a guard.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.TIsa.Derivation.SymbolicFiring
@@ -23,7 +28,7 @@ open RuleSyntax.OneFrame (Terms ext)
 open RuleSyntax.SchematicRows.FreshNamespaces (opening combine source_agrees combine_opening)
 open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits (fire)
 
-private abbrev ResourceSelection := Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Selection ℕ
+abbrev ResourceSelection := Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Selection ℕ
 
 variable {signature : LPSignature}
 
@@ -160,13 +165,13 @@ theorem below_variableBound (slots : signature.vars ≃ ℕ)
 variable {program : Program (Terms (Term signature))}
 
 def template (slots : signature.vars ≃ ℕ) (rule : RuleSyntax.Rule (Terms (Term signature)))
-    (authored : rule ∈ program) (space offset : ℕ) :
+    (authored : program.Occurrences rule) (space offset : ℕ) :
     RuleSyntax.Firing ℕ (ext (FirstOrder.action signature)) program world.state.frame :=
   ⟨rule, authored, PUnit.unit, opening slots (world.variableBound slots) space,
     ⟨[], [], world.reserve offset rule.body.produce.length⟩, List.replicate rule.collect.length ∅⟩
 
 theorem template_fresh (slots : signature.vars ≃ ℕ) (rule : RuleSyntax.Rule (Terms (Term signature)))
-    (authored : rule ∈ program) (space offset : ℕ) :
+    (authored : program.Occurrences rule) (space offset : ℕ) :
     (world.template slots rule authored space offset).Fresh (act signature) world.state := by
   intro frame caller locals
   cases frame
@@ -182,7 +187,7 @@ theorem template_fresh (slots : signature.vars ≃ ℕ) (rule : RuleSyntax.Rule 
     exact combine_opening slots bound caller (fun _ => locals) space term
 
 def prepare (slots : signature.vars ≃ ℕ) (rule : RuleSyntax.Rule (Terms (Term signature)))
-    (authored : rule ∈ program) (space offset : ℕ) :
+    (authored : program.Occurrences rule) (space offset : ℕ) :
     PreparedOpening (program := program) world.state where
   template := world.template slots rule authored space offset
   fresh := world.template_fresh slots rule authored space offset

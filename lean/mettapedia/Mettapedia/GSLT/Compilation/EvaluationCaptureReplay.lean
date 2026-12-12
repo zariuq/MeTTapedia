@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationCaptureTransport
-import Mettapedia.GSLT.Compilation.EvaluationAddressedClauses
-import Mettapedia.GSLT.Compilation.EvaluationRelayoutGroundRules
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationCaptureTransport
+public import Mettapedia.GSLT.Compilation.EvaluationAddressedClauses
+public import Mettapedia.GSLT.Compilation.EvaluationRelayoutGroundRules
 
 /-! # Replaying destination proof events for ordinary constructor rules
 
@@ -9,6 +11,9 @@ old redex. The moved redex is matched again to recover the binding order
 required by the destination proof checker. The checker verifies both
 events and the correspondence of their reducts.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues.Relayout.Captures
 open Mettapedia.OSLF.MeTTaIL Syntax Match MatchSpec ReferenceStep
@@ -51,7 +56,7 @@ theorem tables_inverse {p : Slots} {a b} (ok : tables p a b = true) :
   | nil => exact .nil
   | cons h _ ih => exact .cons (compatible_inverse h) ih
 
-private def uniqueMatch : List Bindings → Option Bindings
+def uniqueMatch : List Bindings → Option Bindings
   | [bs] => some bs
   | _ => none
 

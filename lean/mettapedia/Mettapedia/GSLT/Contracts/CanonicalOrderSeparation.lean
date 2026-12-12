@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Contracts.CanonicalSuccessorClasses
-import Mettapedia.Logic.LP.Substitution
-import Mathlib.Data.Multiset.Sort
-import Mathlib.Data.Prod.Lex
+module
+
+public import Mettapedia.GSLT.Contracts.CanonicalSuccessorClasses
+public import Mettapedia.Logic.LP.Substitution
+public import Mathlib.Data.Multiset.Sort
+public import Mathlib.Order.Prod.Lex.Basic
 
 /-!
 # Presentation orders and reduction orders have different laws
@@ -16,6 +18,9 @@ and preserved by the allowed instantiations and contexts. In
 particular a strict substitution-stable relation cannot compare two
 distinct unifiable terms. It cannot be a total order on all open terms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -220,9 +225,9 @@ namespace Controls
 
 /-- A partial comparison can be well-behaved while an ad-hoc fallback
 on its incomparable pairs creates a cycle. -/
-private def partialRank (left right : Nat) : Bool := left == 2 && right == 0
+def partialRank (left right : Nat) : Bool := left == 2 && right == 0
 
-private def fallback (left right : Nat) : Bool :=
+def fallback (left right : Nat) : Bool :=
   if partialRank left right then true
   else if partialRank right left then false else decide (left < right)
 
@@ -234,9 +239,9 @@ theorem pairwise_fallback_can_cycle :
   simp [partialRank] at ab bc
   omega
 
-private abbrev reverseCode := OrderDual Nat
-private def reversed (n : Nat) : reverseCode := n
-private theorem reversed_injective : Function.Injective reversed := fun _ _ same => same
+abbrev reverseCode := OrderDual Nat
+def reversed (n : Nat) : reverseCode := n
+theorem reversed_injective : Function.Injective reversed := fun _ _ same => same
 
 theorem different_order_same_bag :
     let bag : Multiset Nat := ([1, 2, 1] : List Nat)

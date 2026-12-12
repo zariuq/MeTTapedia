@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshEquationFrames
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshEquationFrames
 
 /-! # Axiom audit for source-earned equation frames and range readback -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshEquationFrames
 

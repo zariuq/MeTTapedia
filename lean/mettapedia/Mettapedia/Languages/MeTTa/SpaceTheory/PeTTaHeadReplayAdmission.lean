@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaStoredApplicationHost
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaStoredApplicationHost
 
 /-! # When can a checked mode compare PeTTa heads without running a goal?
 
@@ -8,6 +10,9 @@ a callable can produce a constraint goal, not just a structural test.
 Using the registry *as observed when the clause was prepared* matters.
 This module describes that lookup boundary; it is not a semantics or an
 effect-replay mechanism for arbitrary Prolog goals. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaHeadReplayAdmission
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -67,9 +72,9 @@ theorem unrelated (a b : Recorded) (atoms : List Atom) (head : String) (values :
     exact forall_congr' (fun x => forall_congr' (fun mem => by rw [agree _ _ mem]))
   simp only [checked,eq]
 
-private def f (xs : List Atom) := Atom.expression (.symbol "f" :: xs)
-private def a (b : List Atom) := Atom.expression (.symbol "p" :: b)
-private def rule (l r : Atom) := Atom.expression [.symbol "=",l,r]
+def f (xs : List Atom) := Atom.expression (.symbol "f" :: xs)
+def a (b : List Atom) := Atom.expression (.symbol "p" :: b)
+def rule (l r : Atom) := Atom.expression [.symbol "=",l,r]
 
 /-- Same raw head, same arguments, different translation observations. Calling
 a new zero-argument `p` on the RHS is not the reason for the decline. -/

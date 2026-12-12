@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FlatQueryOutputDomain
-import Mettapedia.Tools.KernelReflexivity
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FlatQueryOutputDomain
+public import Mettapedia.Tools.KernelReflexivity
 
 /-! Output-domain controls keep finite head support distinct from ordered
 producer multiplicity and include constants introduced only by the head. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

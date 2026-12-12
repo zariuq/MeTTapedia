@@ -1,11 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ComparableFiringFrame
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ComparisonHandleShortcuts
-import Mettapedia.Logic.LP.FirstOrderRewriting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ComparableFiringFrame
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ComparisonHandleShortcuts
+public import Mettapedia.Logic.LP.FirstOrderRewriting
 
 /-! # Presentations of one logical variable in a term graph
 A retained source spelling or ground name key can distinguish physical
 records without distinguishing the variable in the language. Decode only
 for this observer; the physical representations remain available. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ComparisonPresentation
 open Mettapedia.Logic.LP FirstOrderRewriting PartialTermComparison
 variable {σ : LPSignature.{0,0,0,0}} {P K : Type}

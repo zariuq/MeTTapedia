@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.CruxRandomizedResidualCoverageV13
-import Mettapedia.Computability.PNP.CruxRandomizedResidualCoverageBroad
-import Mettapedia.Computability.PNP.CruxResidualPromotedPacket
+module
+
+public import Mettapedia.Computability.PNP.CruxRandomizedResidualCoverageV13
+public import Mettapedia.Computability.PNP.CruxRandomizedResidualCoverageBroad
+public import Mettapedia.Computability.PNP.CruxResidualPromotedPacket
 
 /-!
 # PNP randomized-residual-promoted packet
@@ -8,6 +10,8 @@ import Mettapedia.Computability.PNP.CruxResidualPromotedPacket
 This module records the packet-level effect of promoting the theorem-backed
 randomized-residual coverage surface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

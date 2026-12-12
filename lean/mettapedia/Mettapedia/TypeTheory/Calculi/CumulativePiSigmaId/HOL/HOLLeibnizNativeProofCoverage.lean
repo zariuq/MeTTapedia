@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLLeibnizNativeProofTranslation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLLeibnizNativeProofTranslation
 
 /-!
 # Exact coverage of the native HOL proof compiler
@@ -14,6 +16,9 @@ reported as unsupported rather than silently assigned a native inhabitant.
 This theorem qualifies the compiler; it does not add extensionality principles
 or choose encodings for the other logical connectives.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

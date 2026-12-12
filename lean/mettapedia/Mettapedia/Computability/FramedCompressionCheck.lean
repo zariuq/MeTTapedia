@@ -1,6 +1,8 @@
-import Mettapedia.Computability.WordTemplateMachine
-import Mettapedia.Computability.StackMachineComposition
-import Mettapedia.Computability.WordEqualityMachine
+module
+
+public import Mettapedia.Computability.WordTemplateMachine
+public import Mettapedia.Computability.StackMachineComposition
+public import Mettapedia.Computability.WordEqualityMachine
 
 /-!
 # Physical reconstruction and strict word-length checking
@@ -11,6 +13,8 @@ or residual bit is debited by original bits, so strict shortening does not use
 a growing natural register. The output carries a Boolean and both candidate
 words; a completed false result is distinct from unfinished computation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

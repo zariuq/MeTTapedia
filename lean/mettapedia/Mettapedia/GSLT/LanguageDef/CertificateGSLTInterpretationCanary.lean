@@ -1,11 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenDAG
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTDisplayedInterpretation
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenSearchMachine
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOccurrencePreservingInterpretation
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenSearchModalAdequacy
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenSearchModalInterpretation
-import Mettapedia.GSLT.Core.OperationalRealizationOSLF
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenDAG
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTDisplayedInterpretation
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenSearchMachine
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOccurrencePreservingInterpretation
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenSearchModalAdequacy
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenSearchModalInterpretation
+public import Mettapedia.GSLT.Core.OperationalRealizationOSLF
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # A primitive rule genuinely requiring a composite interpretation
@@ -17,6 +19,9 @@ Consequently no strict arrow exists, but a derivation-valued interpretation
 does.  The counterexample makes open proof templates load-bearing rather than
 an optional generalization.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT.InterpretationCanary
 
@@ -33,31 +38,31 @@ def judgmentA : Pattern := .apply "CertificateGSLT-A" []
 def judgmentB : Pattern := .apply "CertificateGSLT-B" []
 def judgmentC : Pattern := .apply "CertificateGSLT-C" []
 
-private def sourceRule : RuleSchema :=
+def sourceRule : RuleSchema :=
   { id := ⟨"certificate-gslt-a-c"⟩
     metavariables := []
     premises := [judgmentA]
     conclusion := judgmentC }
 
-private def targetRuleAB : RuleSchema :=
+def targetRuleAB : RuleSchema :=
   { id := ⟨"certificate-gslt-a-b"⟩
     metavariables := []
     premises := [judgmentA]
     conclusion := judgmentB }
 
-private def targetRuleBC : RuleSchema :=
+def targetRuleBC : RuleSchema :=
   { id := ⟨"certificate-gslt-b-c"⟩
     metavariables := []
     premises := [judgmentB]
     conclusion := judgmentC }
 
-private def targetRuleShare : RuleSchema :=
+def targetRuleShare : RuleSchema :=
   { id := ⟨"certificate-gslt-share-b"⟩
     metavariables := []
     premises := [judgmentB, judgmentB]
     conclusion := judgmentC }
 
-private def sourcePresentation : CalculusLanguageDef :=
+def sourcePresentation : CalculusLanguageDef :=
   CalculusLanguageDef.extend
     (LanguageDef.empty "certificate-gslt-source")
     { judgments :=
@@ -65,7 +70,7 @@ private def sourcePresentation : CalculusLanguageDef :=
          { head := "CertificateGSLT-C", arity := 0 }]
       rules := [sourceRule] }
 
-private def targetPresentation : CalculusLanguageDef :=
+def targetPresentation : CalculusLanguageDef :=
   CalculusLanguageDef.extend
     (LanguageDef.empty "certificate-gslt-target")
     { judgments :=
@@ -83,7 +88,7 @@ private theorem emptyLanguage_terms (name : String) :
     (LanguageDef.empty name).terms = [] :=
   rfl
 
-private theorem sourcePresentation_valid :
+theorem sourcePresentation_valid :
     sourcePresentation.isValid = true := by
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   simp [sourcePresentation, emptyLanguage_validate, emptyLanguage_terms,
@@ -103,7 +108,7 @@ private theorem sourcePresentation_valid :
     CalculusLanguageDef.conversionDeclarationValid]
   decide
 
-private theorem targetPresentation_valid :
+theorem targetPresentation_valid :
     targetPresentation.isValid = true := by
   unfold CalculusLanguageDef.isValid CalculusLanguageDef.hasValidLocalRules
   simp [targetPresentation, emptyLanguage_validate, emptyLanguage_terms,
@@ -124,28 +129,28 @@ private theorem targetPresentation_valid :
     CalculusLanguageDef.conversionDeclarationValid]
   decide
 
-private def sourceValidated : ValidatedCalculusLanguageDef :=
+def sourceValidated : ValidatedCalculusLanguageDef :=
   ⟨sourcePresentation, sourcePresentation_valid⟩
 
-private def targetValidated : ValidatedCalculusLanguageDef :=
+def targetValidated : ValidatedCalculusLanguageDef :=
   ⟨targetPresentation, targetPresentation_valid⟩
 
 def sourceObject : Object := ⟨sourceValidated⟩
 def targetObject : Object := ⟨targetValidated⟩
 
-private def sourceInstance : RuleInstance :=
+def sourceInstance : RuleInstance :=
   ⟨⟨"certificate-gslt-a-c"⟩, []⟩
 
-private def targetInstanceAB : RuleInstance :=
+def targetInstanceAB : RuleInstance :=
   ⟨⟨"certificate-gslt-a-b"⟩, []⟩
 
-private def targetInstanceBC : RuleInstance :=
+def targetInstanceBC : RuleInstance :=
   ⟨⟨"certificate-gslt-b-c"⟩, []⟩
 
-private def targetInstanceShare : RuleInstance :=
+def targetInstanceShare : RuleInstance :=
   ⟨⟨"certificate-gslt-share-b"⟩, []⟩
 
-private theorem source_instantiates :
+theorem source_instantiates :
     instantiateRule? sourceValidated sourceInstance =
       some ([judgmentA], judgmentC) := by
   simp [instantiateRule?, sourceValidated, sourcePresentation, sourceRule,
@@ -153,7 +158,7 @@ private theorem source_instantiates :
     argumentsValidAt, instantiateSchemas?, instantiateSchema?,
     instantiateSchemaAt?, instantiateSchemasAt?]
 
-private theorem target_ab_instantiates :
+theorem target_ab_instantiates :
     instantiateRule? targetValidated targetInstanceAB =
       some ([judgmentA], judgmentB) := by
   simp [instantiateRule?, targetValidated, targetPresentation, targetRuleAB,
@@ -161,7 +166,7 @@ private theorem target_ab_instantiates :
     CalculusLanguageDef.lookupRule?, argumentsValidAt, instantiateSchemas?,
     instantiateSchema?, instantiateSchemaAt?, instantiateSchemasAt?]
 
-private theorem target_bc_instantiates :
+theorem target_bc_instantiates :
     instantiateRule? targetValidated targetInstanceBC =
       some ([judgmentB], judgmentC) := by
   simp [instantiateRule?, targetValidated, targetPresentation, targetRuleAB,
@@ -169,7 +174,7 @@ private theorem target_bc_instantiates :
     CalculusLanguageDef.lookupRule?, argumentsValidAt, instantiateSchemas?,
     instantiateSchema?, instantiateSchemaAt?, instantiateSchemasAt?]
 
-private theorem target_share_instantiates :
+theorem target_share_instantiates :
     instantiateRule? targetValidated targetInstanceShare =
       some ([judgmentB, judgmentB], judgmentC) := by
   simp [instantiateRule?, targetValidated, targetPresentation, targetRuleAB,
@@ -177,19 +182,19 @@ private theorem target_share_instantiates :
     CalculusLanguageDef.lookupRule?, argumentsValidAt, instantiateSchemas?,
     instantiateSchema?, instantiateSchemaAt?, instantiateSchemasAt?]
 
-private def targetABOpen :
+def targetABOpen :
     OpenDerivation targetValidated [judgmentA] judgmentB :=
   .byRule targetInstanceAB
     (instantiateRule?_eq_some_iff_application.mp target_ab_instantiates)
     (.cons (.assumption ⟨0, by simp⟩) .nil)
 
-private def targetACOpen :
+def targetACOpen :
     OpenDerivation targetValidated [judgmentA] judgmentC :=
   .byRule targetInstanceBC
     (instantiateRule?_eq_some_iff_application.mp target_bc_instantiates)
     (.cons targetABOpen .nil)
 
-private theorem source_application_shape
+theorem source_application_shape
     (ruleInstance : RuleInstance) {premises : List Pattern}
     {conclusion : Pattern}
     (application : RuleApplication sourceValidated ruleInstance
@@ -289,7 +294,7 @@ theorem judgmentA_lacks_semanticMeaning : ¬ semanticMeaning judgmentA := by
 /-- Interpret the sole source rule by one chosen target implementation.  The
 decidable shape test keeps the interpretation computable on concrete rule
 applications, so distinct implementations remain provably distinct. -/
-private def interpretationTo
+def interpretationTo
     (implementation : OpenDerivation targetValidated [judgmentA] judgmentC) :
     Interpretation sourceObject targetObject where
   onRule := fun ruleInstance {premises} {conclusion} application =>
@@ -338,7 +343,7 @@ theorem target_implementation_has_two_rule_nodes :
     targetACOpen.ruleCount = 2 := by
   rfl
 
-private def targetShareOpen :
+def targetShareOpen :
     OpenDerivation targetValidated [judgmentA] judgmentC :=
   .byRule targetInstanceShare
     (instantiateRule?_eq_some_iff_application.mp target_share_instantiates)
@@ -591,7 +596,7 @@ def certifiedSourceStepRoute
 when asked for a Type-valued execution. The chosen path carries its exact
 length as part of the returned data. An executable compiler instead needs
 the retained rule-instance certificate. -/
-private noncomputable def chosenTargetPath
+noncomputable def chosenTargetPath
     {sourceTerm targetTerm : List Pattern}
     (step : (proofSearchGSLT sourceValidated).Step sourceTerm targetTerm) :
     { path : ExecutionPath (proofSearchGSLT targetValidated)
@@ -672,20 +677,20 @@ theorem interpretation_hom_not_subsingleton :
 
 /-! ## Sharing-sensitive DAG evidence -/
 
-private def sharedNodeAB : OpenDAGNode :=
+def sharedNodeAB : OpenDAGNode :=
   { id := 0
     ruleInstance := targetInstanceAB
     children := [.premise 0] }
 
-private def sharedNodeC : OpenDAGNode :=
+def sharedNodeC : OpenDAGNode :=
   { id := 1
     ruleInstance := targetInstanceShare
     children := [.node 0, .node 0] }
 
-private def sharedBlocks : List (List OpenDAGNode) :=
+def sharedBlocks : List (List OpenDAGNode) :=
   [[sharedNodeAB, sharedNodeC]]
 
-private def sharedExpanded : RawOpenProof :=
+def sharedExpanded : RawOpenProof :=
   .node targetInstanceShare
     [.node targetInstanceAB [.premise 0],
      .node targetInstanceAB [.premise 0]]
@@ -725,7 +730,7 @@ theorem missing_premise_rejects :
 
 /-! ## The proof-bearing presheaf on this concrete interpretation -/
 
-private def sourceACOpen :
+def sourceACOpen :
     OpenDerivation sourceValidated [judgmentA] judgmentC :=
   .byRule sourceInstance
     (instantiateRule?_eq_some_iff_application.mp source_instantiates)
@@ -927,7 +932,7 @@ theorem displayed_parallel_translations_distinct :
   change (sourceToTargetShared.mapOpen sourceACOpen).ruleCount = 3 at secondCount
   omega
 
-private def sourceDerivationPoint :
+def sourceDerivationPoint :
     (derivationFamily sourceValidated).Elements :=
   derivationPoint sourceValidated ⟨[judgmentA]⟩ judgmentC sourceACOpen
 

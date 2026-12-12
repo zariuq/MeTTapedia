@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
-import Mettapedia.Algebra.Collections.Folds
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
-import Mettapedia.OSLF.MeTTaIL.CanonicalBags
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+public import Mettapedia.Algebra.Collections.Folds
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+public import Mettapedia.OSLF.MeTTaIL.CanonicalBags
 
 /-!
 # Boundaries of collection-algebra extraction
@@ -18,6 +20,9 @@ final collection-law relation through the extraction fold, under the finite
 source signature conditions. They preserve the actual representation table.
 They do not establish full source-theory reflection or firing coherence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

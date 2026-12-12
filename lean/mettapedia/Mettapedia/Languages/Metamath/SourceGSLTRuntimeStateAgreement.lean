@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.SourceGSLTCompressedParserMMLean4
-import Mettapedia.Languages.Metamath.SourceGSLTLifecycleComposition
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTCompressedParserMMLean4
+public import Mettapedia.Languages.Metamath.SourceGSLTLifecycleComposition
 
 /-!
 # Source/runtime database agreement
@@ -20,6 +22,9 @@ Only the extensional checker view is canonicalized.  Later native backends
 must refine this same source semantics independently; agreement with `mm-lean4`
 does not authorize a native state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

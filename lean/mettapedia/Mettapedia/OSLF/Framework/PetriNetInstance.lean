@@ -1,10 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Formula
-import Mettapedia.GSLT.LanguageDef.TwoNTTCoherence
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Formula
+public meta import Mettapedia.OSLF.Formula
+public import Mettapedia.GSLT.LanguageDef.TwoNTTCoherence
 
 /-!
 # Petri Net OSLF Instance
@@ -47,6 +50,9 @@ petriOSLF : OSLFTypeSystem  (with proven Galois connection)
 - Petri, "Kommunikation mit Automaten" (1962)
 - Meredith & Stay, "Operational Semantics in Logical Form"
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.PetriNetInstance
 

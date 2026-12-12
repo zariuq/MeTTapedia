@@ -1,5 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FunctionArgumentAdapters
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllOriginalInputUniversesChecking
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FunctionArgumentAdapters
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllOriginalInputUniversesChecking
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # A typed mixed-argument adapter using the native Vector result programme
@@ -11,6 +15,9 @@ declared programme on the original lower-universe input, with types as its
 higher-universe results. Primitive formation and projection evidence is
 checked independently of the generated adapter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

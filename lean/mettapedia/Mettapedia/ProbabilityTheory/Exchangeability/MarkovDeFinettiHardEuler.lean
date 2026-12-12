@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiEvidenceBasis
-import Mathlib.Data.Fintype.BigOperators
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiEvidenceBasis
+public import Mathlib.Data.Fintype.BigOperators
 
 /-!
 # Markov de Finetti (Hard Direction) — Euler/Counting Preliminaries
@@ -13,6 +15,8 @@ about transition‑count matrices:
 
 These facts are used to normalize counting formulas later.
 -/
+
+@[expose] public section
 
 noncomputable section
 

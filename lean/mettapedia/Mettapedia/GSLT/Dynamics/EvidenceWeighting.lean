@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.WeightCost
-import Mettapedia.GSLT.Core.ProofRelevantGSLT
-import Mettapedia.OSLF.MeTTaIL.Match
+module
+
+public import Mettapedia.GSLT.Dynamics.WeightCost
+public import Mettapedia.GSLT.Core.ProofRelevantGSLT
+public import Mettapedia.OSLF.MeTTaIL.Match
 
 /-!
 # Weights over derivations, not over steps
@@ -27,6 +29,8 @@ What this file does **not** claim: nothing here makes a weighting adaptive, and
 nothing here is a summability condition.  Both are part of the same programme
 and neither is written.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

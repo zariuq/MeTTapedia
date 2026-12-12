@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRho
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRho
 
 /-!
 # Controls for the composed core-rho compiler
@@ -10,6 +12,9 @@ it, while the emitted rho allocation client is not structurally inaction.
 An operational or observational comparison must therefore account for
 allocation; it cannot be a literal map of these structural equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

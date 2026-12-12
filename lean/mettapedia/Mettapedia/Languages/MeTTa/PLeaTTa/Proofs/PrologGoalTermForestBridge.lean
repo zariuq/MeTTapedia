@@ -9,7 +9,12 @@ Main exports: AlphaTermForest, AlphaGoalsAgree.termForest,
   NormalizedAlphaGoalsAgree.exists_complete_termForest,
   TaskPayloadAgrees.materializeControlForest
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologResidualForestBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologResidualForestBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologGoalTermForestBridge
 

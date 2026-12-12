@@ -1,5 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Natural.ExactArithmetic
-import Mettapedia.TypeTheory.NaturalRepresentations
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Natural.ExactArithmetic
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Natural.ExactArithmetic
+public import Mettapedia.TypeTheory.NaturalRepresentations
+import all Init.Data.Int.Repr
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-!
 # Natural exact-arithmetic boundary controls
@@ -9,6 +16,9 @@ results, cross the word boundary without wrapping, and reject invented target
 values and receipts. Representation comparisons are semantic and do not execute
 the material or surreal inverse maps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

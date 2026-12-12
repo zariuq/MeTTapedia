@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualImitation
-import Mettapedia.OSLF.Syntax.BindingArgumentSizes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualImitation
+public import Mettapedia.OSLF.Syntax.BindingArgumentSizes
 
 /-!
 # Constructor imitation strictly decreases a finite model potential
@@ -11,6 +13,8 @@ actual selected equation supplies both the residual solution and this strict
 decrease. This is a solver progress law, not an assumed global termination
 or completeness theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnScopes
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnRawEntry
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnScopes
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnRawEntry
 
 /-!
 # Return obligations through actual primitive and equation invocation
@@ -9,6 +11,9 @@ ports have declined. Its actual result occurrences or complete equation
 frontier then retain the older return continuation. No callee's returned
 values or successful execution are used as a source semantics oracle.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

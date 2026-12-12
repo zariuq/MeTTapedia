@@ -1,5 +1,7 @@
-import Lean
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.RhoEncoding
+module
+
+public import Lean
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.RhoEncoding
 
 /-!
 # Custom Tactic for rhoPar + rhoSubstitute Commutativity
@@ -23,6 +25,9 @@ The key insight: rhoPar's pattern match has 4 branches:
 
 Since we know P and Q's constructors after casing, we can determine which branch applies.
 -/
+
+
+@[expose] public section
 
 open Lean Meta Elab Tactic
 

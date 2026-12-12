@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsTensor
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsTensor
 
 /-!
 # The separation algebra of configurations
@@ -52,6 +54,9 @@ Handling Rules, where user constraints are linear and built-in constraints are u
   firing that takes and reads nothing, such as a tell, splits two ways
   (`SeparationControls.tell_splits_two_ways`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

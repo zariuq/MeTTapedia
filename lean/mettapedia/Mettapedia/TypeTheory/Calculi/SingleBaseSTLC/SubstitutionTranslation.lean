@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.CumulativeEmbedding
-import Mettapedia.GSLT.Core.ContextualLadderBaseCategory
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.CumulativeEmbedding
+public import Mettapedia.GSLT.Core.ContextualLadderBaseCategory
 
 /-!
 # Substitution-natural translation of the simple fragment
@@ -15,6 +17,8 @@ It does not assert injectivity of raw term erasure: internal application types
 are discarded. The separate set-family comparison at the end concerns the
 families CwF, not the image of this syntactic translation.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

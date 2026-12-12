@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.InferenceComputedLeaves
-import Mettapedia.GSLT.LanguageDef.FirstOrderRules
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.DataEquality
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceComputedLeaves
+public import Mettapedia.GSLT.LanguageDef.FirstOrderRules
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.DataEquality
 
 /-!
 # Authored computations as computed leaves
@@ -31,6 +33,9 @@ derivable by replay, the family adds nothing.
 This is a statement about the engine's semantics. It does not cover generated
 MeTTa, the CeTTa runtime or any C implementation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

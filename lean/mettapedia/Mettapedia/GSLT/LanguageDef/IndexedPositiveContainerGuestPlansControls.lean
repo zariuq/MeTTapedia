@@ -1,8 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestPlans
-import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestControls
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveSearchTreeElaboration
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeElaboration
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendElaboration
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestPlans
+import all Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestPlans
+public import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestControls
+import all Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestControls
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveSearchTreeElaboration
+import all Mettapedia.GSLT.LanguageDef.PositiveInductiveSearchTreeElaboration
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeElaboration
+import all Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeElaboration
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendElaboration
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendElaboration
+import all Init.Prelude
 
 /-!
 # Source-call plans for the admitted List and Vector constructor codes
@@ -17,6 +25,9 @@ These additional mixed clauses test the raw clause compiler. They do not
 install a new eliminator or prove a result-view adapter well typed. The
 independently typed authored SearchTree fold remains the qualified client.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

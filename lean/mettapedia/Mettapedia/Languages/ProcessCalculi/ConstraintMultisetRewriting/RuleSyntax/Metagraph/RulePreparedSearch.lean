@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleOccurrenceBuckets
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleOccurrenceBuckets
 
 /-! # Reuse a prepared index for an entire ground-rule search
 Input choices, predicate queries, counts and collected occurrence sets use
 the same prepared buckets. The result equality is of bags of labelled
 firings and concrete successor states. A different store or redex policy
 needs its own evidence; no mandatory reader or index is prescribed. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RulePreparedSearch
 open Publication RulePositions RuleDomains RuleData LiveRuleDispatch RuleSearch GroundLiveDispatcher RuleDomains.ClosedValues
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
@@ -31,7 +36,7 @@ theorem index_exact (key : Tree → Fin width) (m : Policy) (s : State T O) (ids
 
 def contracted (probe : Tree → Finset (Slot O)) (m : Policy) (sy : Option SymbolCodec) (can : Write O → Bool)
     (s : State T O) (c : Clause Unit) (r : Request O) :=
-  let f := RuleDispatch.event c (proposal s c r) Set.univ (Set.mem_univ _)
+  let f := RuleDispatch.detached c (proposal s c r)
   if RuleRouteAdmission.checked m sy s r.selection c r.captures &&
      GroundRuleAdmission.acceptsWith probe (expose m s) f then
     RuleDispatch.issue? ground m can s c (proposal s c r)

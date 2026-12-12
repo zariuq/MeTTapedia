@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelObstructionCore
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelObstructionCore
 
 /-!
 # Saturated obstruction for anchored translation shift kernels
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftK
 Specialization of the core finite shift-kernel obstruction to the anchored
 translation kernel package.
 -/
+
+@[expose] public section
 
 
 set_option autoImplicit false

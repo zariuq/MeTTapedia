@@ -1,4 +1,6 @@
-import Mettapedia.Languages.TransitionSystem.Runs
+module
+
+public import Mettapedia.Languages.TransitionSystem.Runs
 
 /-!
 # Two terms with the same traces and different branching
@@ -16,6 +18,9 @@ first move can still win.
 So trace equivalence as a probe sees it is strictly coarser than bisimilarity
 as the same probe sees it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

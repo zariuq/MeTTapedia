@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafEquations
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafEquations
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalSubstitution
 
 /-!
 # Actual rule occurrences at operational presheaf points
@@ -8,6 +10,9 @@ A generalized rule occurrence specializes each original contextual body at
 an ordinary assignment and an ambient stage point. All declared metavariables,
 the selected occurrence address, and the closing environment are retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

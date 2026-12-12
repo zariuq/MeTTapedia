@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EqualityOnTheStep.Codes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EqualityOnTheStep.Codes
 
 /-!
 # Two sets with the same members are made equal by a firing, and a program transports along it
@@ -21,6 +23,9 @@ A run of `Interface.DependentFull.step` over the frame `X : U0, x : X, g : Groun
   row and the transported member exist, telling `S ≐ T` is still refused, as in
   `SetExtensionality.extensionality_refused`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

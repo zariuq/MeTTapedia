@@ -1,8 +1,10 @@
-import Mettapedia.Logic.HOL.ConstructorProjections
-import Mettapedia.Logic.HOL.VectorChildArraySuffix
-import Mettapedia.Logic.HOL.PredicateSigmaProjection
-import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
-import Mettapedia.Logic.HOL.Syntax.SubstitutionExtension
+module
+
+public import Mettapedia.Logic.HOL.ConstructorProjections
+public import Mettapedia.Logic.HOL.VectorChildArraySuffix
+public import Mettapedia.Logic.HOL.PredicateSigmaProjection
+public import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
+public import Mettapedia.Logic.HOL.Syntax.SubstitutionExtension
 
 /-!
 # Pairs stored in two constructor-child positions
@@ -12,6 +14,9 @@ constructor projection recovers that array; positions zero and successor zero
 recover the two values. Constructor field uniqueness, function selection and
 the element recursion law are explicit retained premises.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -151,7 +156,7 @@ theorem weaken_free (premises : given.Premises Δ) (type : Ty Base) (free : prem
 
 end Premises
 
-private theorem closed_app {first second : Ty Base} (function : ClosedTerm Const (first ⇒ second))
+theorem closed_app {first second : Ty Base} (function : ClosedTerm Const (first ⇒ second))
     (argument : ClosedTerm Const first) :
     weakenCtx Γ (.app function argument) = .app (weakenCtx Γ function) (weakenCtx Γ argument) := by
   induction Γ with
@@ -162,7 +167,7 @@ private theorem closed_app {first second : Ty Base} (function : ClosedTerm Const
       rw [previous]
       rfl
 
-private theorem branchProjection_weaken : weakenCtx Γ given.branchProjection =
+theorem branchProjection_weaken : weakenCtx Γ given.branchProjection =
     ConstructorProjections.thirdProjection (weakenCtx Γ ops.elementSelection) (weakenCtx Γ given.raw) := by
   induction Γ with
   | nil => rfl
@@ -173,7 +178,7 @@ private theorem branchProjection_weaken : weakenCtx Γ given.branchProjection =
       rw [previous]
       exact ConstructorProjections.rename_thirdProjection Rename.weaken _ _
 
-private def recoveredChildren (first second : Term Const Γ ops.element) (premises : given.Premises Δ) :
+def recoveredChildren (first second : Term Const Γ ops.element) (premises : given.Premises Δ) :
     ProofSyntax Const Δ (.eq (.app (weakenCtx Γ given.branchProjection) (given.value first second))
       (given.children first second)) := by
   apply ProofSyntax.castIndices rfl ?_ (ConstructorProjections.third_at

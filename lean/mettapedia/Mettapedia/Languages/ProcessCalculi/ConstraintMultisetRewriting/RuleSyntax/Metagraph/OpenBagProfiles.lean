@@ -1,9 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OpenBagVariants
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OpenBagVariants
 
 /-! # Name-invariant observations of open bag states
 A protected variable keeps its public name. A selected private variable
 is observed by its position in the shared list of anchors. Other private
 variables are blank. This is a rejection filter, not an equality test. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OpenBagProfiles
 open Mettapedia.Logic.LP UnificationRenaming NameAlignment OpenBagVariants
 variable {σ : LPSignature}

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimePublicUpdate
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRetirement
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimePublicUpdate
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRetirement
 
 /-!
 # Source communication and debt at a selected public commitment
@@ -10,6 +12,9 @@ its opened guard; the selected persistent source listener remains present.
 All other owner and idle occurrences are retained. The same occurrence gains
 exactly three pending private communications.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

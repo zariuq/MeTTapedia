@@ -1,5 +1,36 @@
-import Mettapedia.GSLT.LanguageDef.RegexExtendedKernel
-import Mettapedia.GSLT.LanguageDef.RegexObservationInvariant
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexExtendedKernel
+public import Mettapedia.GSLT.LanguageDef.RegexObservationInvariant
+
+import all Mettapedia.GSLT.LanguageDef.RegexExtendedKernel
+import all Mettapedia.GSLT.LanguageDef.RegexObservationInvariant
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Declared capture slots beyond executable writes
@@ -214,14 +245,14 @@ theorem unused_declared_capture_remains_unmatched (declaredCapacity : Nat) (patt
 
 namespace Controls
 
-private def catalog : RegexClassMaterialization.Catalog := ⟨"fixture", fun _ => none, []⟩
+def catalog : RegexClassMaterialization.Catalog := ⟨"fixture", fun _ => none, []⟩
 
-private def zeroCst : CettaWire.Term := RegexSourceProjection.cst "re-src:exact"
+def zeroCst : CettaWire.Term := RegexSourceProjection.cst "re-src:exact"
   [RegexSourceProjection.cst "re-src:capture" [RegexSourceProjection.cst "re-src:literal"
     [RegexSourceProjection.cst "re-src:lex-scalar" [RegexSourceProjection.cp 97]]],
    RegexSourceProjection.cst "re-src:digits-one" [RegexSourceProjection.cst "re-src:lex-digit" [RegexSourceProjection.cp 48]]]
 
-private def zeroAnswer : RegexDependentProjection.Output :=
+def zeroAnswer : RegexDependentProjection.Output :=
   ⟨.repeat (.exact 0) (.capture 1 (.regular (.literal 97))) true, ⟨{}, 2, [(1, "")]⟩⟩
 
 theorem zero_count_selected_cst_keeps_its_declaration :
@@ -251,7 +282,7 @@ theorem erased_slot_is_preserved_through_complete_observation {length : Nat}
         (certificate zeroAnswer.state.nextGroup Pattern.epsilon assertions) root) :=
   compiled_preserves_unwritten_slot _ .epsilon assertions ⟨1, by decide⟩ (by decide) interpretation input root
 
-private def nestedHole : Pattern := .look .ahead (.seq .epsilon (.capture 2 (.literal 98)))
+def nestedHole : Pattern := .look .ahead (.seq .epsilon (.capture 2 (.literal 98)))
 
 theorem erased_interior_slot_is_preserved_beside_nested_capture {length : Nat}
     (interpretation : RegexDependentObservation.Interpretation) (input : Fin length → Nat)
@@ -267,3 +298,5 @@ theorem erased_interior_slot_is_preserved_beside_nested_capture {length : Nat}
 end Controls
 
 end Mettapedia.GSLT.LanguageDef.RegexExtendedCaptureLayout
+
+end

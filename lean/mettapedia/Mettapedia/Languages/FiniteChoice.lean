@@ -1,14 +1,16 @@
-import Mettapedia.Languages.FiniteChoice.CollapseSuperposeRoundTrip
-import Mettapedia.Languages.FiniteChoice.EmptinessTaxonomy
-import Mettapedia.Languages.FiniteChoice.FrontierAlgebra
-import Mettapedia.Languages.FiniteChoice.ObserverFamilies
-import Mettapedia.Languages.FiniteChoice.ObserverLattice
-import Mettapedia.Languages.FiniteChoice.OrderObservability
-import Mettapedia.Languages.FiniteChoice.SpaceExtensionality
-import Mettapedia.Languages.FiniteChoice.UltrainfiniteRetractionInstance
-import Mettapedia.Languages.FiniteChoice.UnitAndChoiceZero
-import Mettapedia.Languages.FiniteChoice.UniversalObservers
-import Mettapedia.Languages.FiniteChoice.WeakestAdequate
-import Mettapedia.Languages.FiniteChoice.ZeroObserverExpressibility
+module
+
+public import Mettapedia.Languages.FiniteChoice.CollapseSuperposeRoundTrip
+public import Mettapedia.Languages.FiniteChoice.EmptinessTaxonomy
+public import Mettapedia.Languages.FiniteChoice.FrontierAlgebra
+public import Mettapedia.Languages.FiniteChoice.ObserverFamilies
+public import Mettapedia.Languages.FiniteChoice.ObserverLattice
+public import Mettapedia.Languages.FiniteChoice.OrderObservability
+public import Mettapedia.Languages.FiniteChoice.SpaceExtensionality
+public import Mettapedia.Languages.FiniteChoice.UltrainfiniteRetractionInstance
+public import Mettapedia.Languages.FiniteChoice.UnitAndChoiceZero
+public import Mettapedia.Languages.FiniteChoice.UniversalObservers
+public import Mettapedia.Languages.FiniteChoice.WeakestAdequate
+public import Mettapedia.Languages.FiniteChoice.ZeroObserverExpressibility
 
 /-! Finite nondeterministic choice, observable data and result collections. -/

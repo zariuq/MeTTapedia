@@ -1,7 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
-import Mettapedia.GSLT.Corpus.ByteDecode
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+public import Mettapedia.GSLT.Corpus.ByteDecode
+public meta import Mettapedia.GSLT.Corpus.ByteDecode
 
 /-!
 # Byte arithmetic: the certified view of `ByteArithmetic.module`
@@ -11,6 +14,9 @@ the elaborated value (`byteArithmetic_loaded`), with the relation signatures ela
 (`byteArithmeticSignatures`, `byteArithmetic_signatures`); its binders carry no display names, so it is its own
 canonical presentation (`byteArithmetic_canonical`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

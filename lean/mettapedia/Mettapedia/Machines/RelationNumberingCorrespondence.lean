@@ -1,4 +1,6 @@
-import Mettapedia.Machines.StableNumberCompaction
+module
+
+public import Mettapedia.Machines.StableNumberCompaction
 
 /-!
 # Numbered relation rows and stable renumbering
@@ -12,6 +14,8 @@ hold counters still count the relocated columns.
 This models dictionary/tuple contents. Native hash placement, side-chain
 mutation, finite-word bounds and allocation/publication remain separate duties.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

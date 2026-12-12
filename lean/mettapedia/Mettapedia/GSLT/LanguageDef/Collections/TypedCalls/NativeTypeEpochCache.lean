@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypingScopeEpochs
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypingScopeEpochs
 
 /-!
 # Scope-epoch publication composes with native entry reuse
@@ -12,6 +14,9 @@ gate, not a blanket ban on mutable unrelated data.
 The source publication interface and native field/metadata realization remain
 separate: this theorem does not establish C notification or concurrency fidelity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

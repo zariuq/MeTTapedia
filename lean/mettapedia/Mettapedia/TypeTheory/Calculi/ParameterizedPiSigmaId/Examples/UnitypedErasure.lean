@@ -1,10 +1,14 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.RawUnitypedErasure
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ContextualSections
-import Mettapedia.GSLT.Core.ContextualStrictCwfMorphism
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ContextualLadderBridge
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.RawUnitypedErasure
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ContextualSections
+public import Mettapedia.GSLT.Core.ContextualStrictCwfMorphism
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ContextualLadderBridge
 
 /-! # Finite execution and admission controls -/
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 namespace RawUnitypedErasure

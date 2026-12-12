@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsQuantumAttention
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsQuantumAttention
 
 /-!
 # Erasing the records restores interference
@@ -12,6 +14,9 @@ makes the row `30`. With them in the catalogue, the two causal histories `first;
 records which alternative was taken, and the readout of the amplitudes `1` and `-1` is `0`
 (`eraser_restores_interference`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

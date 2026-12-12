@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.Kernel.Support
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualMatching
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Scope
+module
+
+public import Mettapedia.Languages.MM0.Kernel.Support
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualMatching
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Scope
 
 /-!
 # MM0 occurrence dependencies as native contextual support
@@ -13,8 +15,10 @@ separate binder-sensitive free-variable analysis.
 
 The encoding is injective, and the native support check is exact. Sorting,
 admissible theorem substitution and full proof adequacy are separate judgments.
-This module does not depend on the Kernel2 checker or its representation.
+This module does not depend on the LogicalFramework checker or its representation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

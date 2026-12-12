@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementEvidenceExtraction
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.RefinementJudgmentControls
-import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementEvidenceExtraction
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.RefinementJudgmentControls
+public import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
 
 /-!
 # Native interpretation of conditional refinements and varying fibres
@@ -12,6 +14,9 @@ removing the positivity assumption rejects the same authored introduction.
 The generated higher-order proposition quantifies over genuine native
 function and proposition values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

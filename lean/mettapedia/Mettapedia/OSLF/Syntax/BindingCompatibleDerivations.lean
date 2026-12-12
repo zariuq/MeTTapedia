@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingSignature
+module
+
+public import Mettapedia.OSLF.Syntax.BindingSignature
 
 /-!
 # Proof-relevant compatible closure of scoped root steps
@@ -8,6 +10,8 @@ leading to it. Root evidence is never truncated to a proposition. The same
 construction works for every many-sorted binding signature; substitution
 under an argument uses exactly its declared binder list.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

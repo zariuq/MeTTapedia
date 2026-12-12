@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Megalodon.HOLTermConversion
-import Mettapedia.Logic.HOL.BetaEtaNormalForms
-import Mettapedia.Languages.Megalodon.ImpredicativeLogicalProofs
+module
+
+public import Mettapedia.Languages.Megalodon.HOLTermConversion
+public import Mettapedia.Logic.HOL.BetaEtaNormalForms
+public import Mettapedia.Languages.Megalodon.ImpredicativeLogicalProofs
 
 /-!
 # Canonical native readings of encoded HOL terms
@@ -11,6 +13,8 @@ below preserve actual typed terms and raw native codes, rather than only
 their denotations. They supply the literal context and proposition shapes
 needed by the native proof rules.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

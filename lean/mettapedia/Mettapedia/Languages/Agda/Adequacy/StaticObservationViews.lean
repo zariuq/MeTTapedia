@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Adequacy.StaticSpineObservation
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.StaticSpineObservation
 
 /-!
 # Constructive views of successful static observations
@@ -8,6 +10,9 @@ the body of a nonbinding abstraction from its weakened opening. They inspect
 the option returned by the structural fold; no choice of a preimage is used.
 These are syntax views, with no typing or normalization premise hidden in them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.Computability.PNP.CruxKpolyActualLocalExactZAB
-import Mettapedia.Computability.PNP.CruxKpolyActualLocalDecisionListGap
-import Mettapedia.Computability.PNP.CruxKpolyActualLocalPluginFamilies
-import Mettapedia.Computability.PNP.CruxKpolyActualLocalRecoveryPayload
-import Mettapedia.Computability.PNP.CruxKpolyActualLocalSparseThreshold
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyActualLocalExactZAB
+public import Mettapedia.Computability.PNP.CruxKpolyActualLocalDecisionListGap
+public import Mettapedia.Computability.PNP.CruxKpolyActualLocalPluginFamilies
+public import Mettapedia.Computability.PNP.CruxKpolyActualLocalRecoveryPayload
+public import Mettapedia.Computability.PNP.CruxKpolyActualLocalSparseThreshold
 
 /-!
 # PNP `Kpoly` actual-local anchors

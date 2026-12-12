@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.CoalgebraMonadBialgebra
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSDistributive
-import Mettapedia.OSLF.Syntax.FiniteBranchingFinalSemantics
-import Mettapedia.Computability.ComputationalTrinity
+module
+
+public import Mettapedia.CategoryTheory.CoalgebraMonadBialgebra
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSDistributive
+public import Mettapedia.OSLF.Syntax.FiniteBranchingFinalSemantics
+public import Mettapedia.Computability.ComputationalTrinity
 
 /-!
 # The final compatible algebra for labelwise finite GSOS
@@ -21,6 +23,8 @@ computational-trinity comparison; the comparison loses program information
 exactly when two distinct closed terms are bisimilar, and then no exact
 trinity has the semantics as its program-to-space map.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

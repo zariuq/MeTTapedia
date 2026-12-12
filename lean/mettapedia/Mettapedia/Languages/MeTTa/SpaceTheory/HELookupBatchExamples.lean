@@ -1,10 +1,20 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELookupBatchCode
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldRenamingExamples
-import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECertifiedMachineTrace
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSequence
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELookupBatchCode
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HELookupBatchCode
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldRenamingExamples
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldRenamingExamples
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECertifiedMachineTrace
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HECertifiedMachineTrace
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSequence
+public meta import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSequence
 
 /-! Run a checked duplicate equation lookup on the shared conditions machine. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

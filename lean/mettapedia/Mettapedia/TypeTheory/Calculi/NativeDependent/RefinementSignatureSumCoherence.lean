@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumRules
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumRules
 
 /-!
 # Disjoint signature inclusions preserve local judgments and premises
@@ -7,6 +9,8 @@ The comparison covers every original local native rule. Both constructor
 inclusions preserve the complete substituted conclusion and every ordered
 premise, including pair packing and refinement projection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

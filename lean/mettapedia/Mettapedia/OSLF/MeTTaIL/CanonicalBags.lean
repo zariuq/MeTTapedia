@@ -1,11 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.DerivedContexts
-import Mettapedia.OSLF.MeTTaIL.PatternLexOrder
-import Mathlib.Data.List.InsertIdx
-import Mathlib.Data.List.Perm.Basic
-import Mettapedia.OSLF.MeTTaIL.CollectionLaws
-import Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
-import Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
-import Mettapedia.OSLF.MeTTaIL.SetFree
+module
+
+public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+public import Mettapedia.OSLF.MeTTaIL.PatternLexOrder
+public import Mathlib.Data.List.InsertIdx
+public import Mathlib.Data.List.Perm.Basic
+public import Mettapedia.OSLF.MeTTaIL.CollectionLaws
+public import Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
+public import Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
+public import Mettapedia.OSLF.MeTTaIL.SetFree
 
 /-!
 # Canonical bags
@@ -47,6 +49,9 @@ substitution maps it to a permutation (`BagStep.substitute`), scoping is unchang
 (`BagStep.wellScoped`), and an exact round trip `substitute τ (substitute σ t) = t` holds for a
 term exactly when it holds for its permutation (`BagStep.roundTrip`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

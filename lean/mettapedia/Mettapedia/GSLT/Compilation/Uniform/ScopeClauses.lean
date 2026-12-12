@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Uniform.UnificationClauses
-import Mettapedia.GSLT.Compilation.Uniform.PatternRows
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.UnificationClauses
+public import Mettapedia.GSLT.Compilation.Uniform.PatternRows
 
 /-!
 # Lifting and instantiating indices, as clauses
@@ -16,7 +18,8 @@ clauses derive exactly the two operations (`lift_iff`, `instantiate_iff`).
 
 Lowering is the converse of lifting, as clauses of its own (`lowerClauses`): a lowered term lifts back to the term it
 came from, and every lift is lowered (`lower_lift`, `lift_lower`). An index lowers by subtracting the shift, which is
-checked by adding it back.
+checked by adding it back. The clauses derive exactly the lowering of a term where there is one (`lower_iff`,
+`lowerList_iff`): none when an index lies among the binders it leaves.
 
 Abstracting is the converse of instantiating, as clauses of their own (`abstractClauses`): where the instance holds the
 substituted term, lifted to its depth, the abstraction may put the index back. The clauses derive exactly the terms
@@ -24,12 +27,16 @@ that instantiate to a given term (`abstract_iff`), and each derivation is a deri
 (`abstract_instantiate`, `instantiate_abstract`).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Compilation.Uniform.ScopeClauses
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
-open Mettapedia.OSLF.MeTTaIL.Substitution (liftBVars liftBVarsList instantiateBVarAt)
+open Mettapedia.OSLF.MeTTaIL.Substitution (liftBVars liftBVarsList instantiateBVarAt lowerBVars?
+  lowerBVars?_eq_some_iff)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 open NamesOnTheStep (Expr)
 open RuleSyntax.Presentation.Schematic
@@ -1338,6 +1345,58 @@ mutual
           obtain ⟨qs, qsIs⟩ := liftList_decode scope depth _ k _ rest secondAsked
           exact ⟨q :: qs, by rw [qIs, qsIs]; rfl⟩
 end
+
+/-- **A list lowers exactly to the list that lifts back to it.** -/
+theorem mapM_lowerBVars?_eq_some_iff {c k : ℕ} : ∀ {ps qs : List Pattern},
+    ps.mapM (lowerBVars? c k) = some qs ↔ qs.map (liftBVars c k) = ps
+  | [], qs => by cases qs <;> simp
+  | p :: ps, qs => by
+      have unfolded : (p :: ps).mapM (lowerBVars? c k) =
+          (lowerBVars? c k p).bind fun q => (ps.mapM (lowerBVars? c k)).bind fun rest => some (q :: rest) := by
+        simp [List.mapM_cons]
+      rw [unfolded, Option.bind_eq_some_iff]
+      constructor
+      · rintro ⟨q, lowered, found⟩
+        obtain ⟨rest, restFound, same⟩ := Option.bind_eq_some_iff.mp found
+        cases same
+        simp [lowerBVars?_eq_some_iff.mp lowered, mapM_lowerBVars?_eq_some_iff.mp restFound]
+      · intro same
+        cases qs with
+        | nil => simp at same
+        | cons q rest =>
+            simp only [List.map_cons, List.cons.injEq] at same
+            exact ⟨q, lowerBVars?_eq_some_iff.mpr same.1,
+              Option.bind_eq_some_iff.mpr ⟨rest, mapM_lowerBVars?_eq_some_iff.mpr same.2, rfl⟩⟩
+
+/-- **The lowering clauses derive exactly the lowering of a term**, where there is one. -/
+theorem lower_iff (lowers : LowerProgram program) (c k : ℕ) (p : Pattern) {w : Expr} :
+    Derives R program lowerRelation (.app (.app (numeral c) (numeral k)) (encode p)) w ↔
+      ∃ q, lowerBVars? c k p = some q ∧ w = encode q := by
+  constructor
+  · rintro ⟨depth, derived⟩
+    obtain ⟨depth', lifted⟩ := lower_lift lowers depth _ _ _ derived
+    obtain ⟨q, rfl⟩ := lift_decode lowers.scope depth' _ k _ p lifted
+    have back := (lift_iff lowers.scope c k q).mp ⟨depth', lifted⟩
+    exact ⟨q, lowerBVars?_eq_some_iff.mpr (RootRewritesOnTheStep.encode_injective back).symm, rfl⟩
+  · rintro ⟨q, lowered, rfl⟩
+    obtain ⟨depth, lifted⟩ := (lift_iff lowers.scope c k q).mpr
+      (congrArg encode (lowerBVars?_eq_some_iff.mp lowered)).symm
+    exact lift_lower lowers depth _ k _ _ lifted
+
+/-- **The lowering clauses derive exactly the lowering of a list of terms**, where there is one. -/
+theorem lowerList_iff (lowers : LowerProgram program) (c k : ℕ) (ps : List Pattern) {w : Expr} :
+    Derives R program lowerListRelation (.app (.app (numeral c) (numeral k)) (encodeList ps)) w ↔
+      ∃ qs, ps.mapM (lowerBVars? c k) = some qs ∧ w = encodeList qs := by
+  constructor
+  · rintro ⟨depth, derived⟩
+    obtain ⟨depth', lifted⟩ := lowerList_lift lowers depth _ _ _ derived
+    obtain ⟨qs, rfl⟩ := liftList_decode lowers.scope depth' _ k _ ps lifted
+    have back := liftList_sound lowers.scope depth' c k qs _ lifted
+    exact ⟨qs, mapM_lowerBVars?_eq_some_iff.mpr (RootRewritesOnTheStep.encodeList_inj _ _ back).symm, rfl⟩
+  · rintro ⟨qs, lowered, rfl⟩
+    obtain ⟨depth, lifted⟩ := liftList_complete (R := R) lowers.scope c k qs
+    rw [mapM_lowerBVars?_eq_some_iff.mp lowered] at lifted
+    exact liftList_lower lowers depth _ k _ _ lifted
 
 end Lowering
 

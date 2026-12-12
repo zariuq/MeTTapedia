@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.CwfYonedaArgumentLift
-import Mathlib.CategoryTheory.Limits.Shapes.IsTerminal
+module
+
+public import Mettapedia.TypeTheory.CwfYonedaArgumentLift
+public import Mathlib.CategoryTheory.Limits.Shapes.IsTerminal
 
 /-!
 # The generic future argument of an original dependent type
@@ -9,6 +11,9 @@ environments equipped with an argument. Its universal map is the unique
 cartesian argument lift. Both the future route and the original argument
 are retained; no restriction on which future maps may be tested is imposed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Computability.BitGenerator
-import Mettapedia.Computability.ComputableLists
-import Mathlib.Computability.PartrecCode
+module
+
+public import Mettapedia.Computability.BitGenerator
+public import Mettapedia.Computability.ComputableLists
+public import Mathlib.Computability.PartrecCode
 
 /-!
 # Effective bit-reading programs
@@ -10,6 +12,8 @@ natural-number states. A finite stage runs its transition code with bounded
 evaluation and counts exactly the input prefixes that give the observation.
 The numerator is computable uniformly in program, history, and stage.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

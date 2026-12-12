@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
+module
 
-import Mettapedia.Languages.MeTTa.PLeaTTa.Compile
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Compile
 
 /-!
 # Desugaring equations for the application compiler
@@ -22,6 +23,8 @@ stream rewriting precedes translator-rule lookup, and the executable now does
 the same. Adequacy also has to account for hooks on a redispatch target; pinned
 direct clauses do not necessarily consult them.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 

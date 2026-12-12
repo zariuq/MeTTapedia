@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBTheoremSoundness
-import Mathlib.Data.List.Sigma
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBTheoremSoundness
+public import Mathlib.Data.List.Sigma
 
 /-!
 # Recorded MMB dependencies and kernel occurrence support
@@ -11,6 +13,9 @@ The store invariant below uses the existing kernel support judgment and the
 actual allocated expressions; definition-mode free-variable dependencies are
 a separate obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -580,17 +585,17 @@ theorem stepThm_preserves_evidence (signature : TermSignature) (definitions : De
 
 namespace Controls
 
-private def regularType : ExprType := ⟨0, false, ∅⟩
-private def boundType : ExprType := ⟨0, true, {0}⟩
-private def context : Context := [.regular 0 ∅, .bound 0]
-private def store : List Alloc := [⟨.var 0, regularType⟩, ⟨.var 1, boundType⟩]
-private def entry : TermEntry := ⟨0, [boundType], regularType, none⟩
-private def tables : Tables := ⟨[⟨false, false, false, false⟩], [entry], []⟩
-private def declaration : TermDecl := ⟨[.bound 0], 0, ∅⟩
-private def signature : TermSignature := fun term => if term = 0 then some declaration else none
-private def initial : Formats.MMB.State := ⟨store, [], [.expr 0, .expr 1], [], 1, 2⟩
-private def before : Formats.MMB.State := { initial with stack := [.expr 1] }
-private def after : Formats.MMB.State :=
+def regularType : ExprType := ⟨0, false, ∅⟩
+def boundType : ExprType := ⟨0, true, {0}⟩
+def context : Context := [.regular 0 ∅, .bound 0]
+def store : List Alloc := [⟨.var 0, regularType⟩, ⟨.var 1, boundType⟩]
+def entry : TermEntry := ⟨0, [boundType], regularType, none⟩
+def tables : Tables := ⟨[⟨false, false, false, false⟩], [entry], []⟩
+def declaration : TermDecl := ⟨[.bound 0], 0, ∅⟩
+def signature : TermSignature := fun term => if term = 0 then some declaration else none
+def initial : Formats.MMB.State := ⟨store, [], [.expr 0, .expr 1], [], 1, 2⟩
+def before : Formats.MMB.State := { initial with stack := [.expr 1] }
+def after : Formats.MMB.State :=
   { initial with store := store ++ [⟨.app 0 [1], ⟨0, false, {0}⟩⟩], stack := [.expr 2] }
 
 private theorem decode_zero : Soundness.decode store 0 = some (.var 0) := by
@@ -745,12 +750,12 @@ theorem declared_bound_child_dependency_admissible :
   subst images
   exact admitted
 
-private def theoremEntry : ThmEntry := ⟨[boundType], [.term 0, .ref 0]⟩
-private def theoremTables : Tables := { tables with thms := [theoremEntry] }
-private def assertionDeclaration : TheoremDecl := ⟨[.bound 0], [], .app (.term 0) (.var 0)⟩
-private def theoremSignature : TheoremSignature := fun index => if index = 0 then some assertionDeclaration else none
-private def theoremBefore : Formats.MMB.State := { after with stack := [.expr 2, .expr 1] }
-private def theoremAfter : Formats.MMB.State := { after with stack := [.proof 2], heap := after.heap ++ [.proof 2] }
+def theoremEntry : ThmEntry := ⟨[boundType], [.term 0, .ref 0]⟩
+def theoremTables : Tables := { tables with thms := [theoremEntry] }
+def assertionDeclaration : TheoremDecl := ⟨[.bound 0], [], .app (.term 0) (.var 0)⟩
+def theoremSignature : TheoremSignature := fun index => if index = 0 then some assertionDeclaration else none
+def theoremBefore : Formats.MMB.State := { after with stack := [.expr 2, .expr 1] }
+def theoremAfter : Formats.MMB.State := { after with stack := [.proof 2], heap := after.heap ++ [.proof 2] }
 
 private theorem declared_arities (term : Nat) (termDeclaration : TermDecl)
     (found : signature term = some termDeclaration) :

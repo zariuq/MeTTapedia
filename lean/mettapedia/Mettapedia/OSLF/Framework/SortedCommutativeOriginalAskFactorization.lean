@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeProbeConstructorReadout
-import Mettapedia.OSLF.Framework.SortedCommutativeProbeSourceReadout
-import Mettapedia.OSLF.Syntax.SortedCommutativeContextOuterFrame
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeProbeConstructorReadout
+public import Mettapedia.OSLF.Framework.SortedCommutativeProbeSourceReadout
+public import Mettapedia.OSLF.Syntax.SortedCommutativeContextOuterFrame
 
 /-!
 # Complete factorization of an original reaction under an ask assay
@@ -11,6 +13,8 @@ places the original redex in the body slot of that exact ask frame. The
 whole reaction factors through the ask label, with its entire prefix and
 the independent body equation retained.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

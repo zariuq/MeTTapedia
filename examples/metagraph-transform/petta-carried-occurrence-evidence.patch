@@ -1,0 +1,336 @@
+diff --git a/src/space.c b/src/space.c
+--- a/src/space.c
++++ b/src/space.c
+@@ -7887,6 +7887,9 @@
+  * to: the hold of its copy takes its decoration (space_decorations_note_hold). */
+ static _Thread_local const Space *g_space_incoming_space;
+ static _Thread_local Atom *g_space_incoming_atom;
++/* Set by admissions which already chose a different representation
++ * key for this exact input, rather than looking the input's syntax up. */
++static _Thread_local AtomId g_space_incoming_id = CETTA_ATOM_ID_NONE;
+ /* The universe held no copy of the incoming atom's term before the add, so
+  * neither does the space. */
+ static _Thread_local bool g_space_incoming_fresh;
+@@ -7937,11 +7940,12 @@
+     return index ? &d->terms[index - 1u] : NULL;
+ }
+ 
+-/* The copies of ID the space holds among its own atoms, the one just added
+- * included. */
+-static CettaIndex space_decorations_copies_held(const Space *s, AtomId id) {
++/* The copies of ID held through this occurrence, including the one just
++ * added but not later slots reserved by the same batch. */
++static CettaIndex space_decorations_copies_held(const Space *s, AtomId id,
++                                               CettaIndex through) {
+     CettaIndex held = 0u;
+-    for (CettaIndex at = 0u; s->native.atom_ids && at < s->native.len; at++) {
++    for (CettaIndex at = 0u; s->native.atom_ids && at < through; at++) {
+         if (s->native.marked != 0u && space_marks_occurrence_marked(&s->native, at))
+             continue;
+         if (space_atom_id_storage_load_at(s->native.atom_ids,
+@@ -8055,13 +8059,14 @@
+  * copy given with evidence; the copies held before have none.  Capacity
+  * failure leaves the term's copies without evidence. */
+ static __attribute__((noinline)) void space_decorations_note_hold(
+-    Space *s, AtomId id) {
++    Space *s, AtomId id, CettaIndex through) {
+     Atom *incoming = g_space_incoming_space == s ? g_space_incoming_atom : NULL;
+     bool fresh = g_space_incoming_fresh;
+     if (incoming) {
+         /* The add's own copy, at most once. */
+-        AtomId incoming_id = term_universe_lookup_atom_id(
+-            s->native.universe, incoming);
++        AtomId incoming_id = g_space_incoming_id;
++        if (incoming_id == CETTA_ATOM_ID_NONE)
++            incoming_id = term_universe_lookup_atom_id(s->native.universe, incoming);
+         if (incoming_id != id)
+             incoming = NULL;
+         else
+@@ -8097,7 +8102,7 @@
+         if (!term)
+             return;
+         CettaIndex before = incoming && fresh
+-            ? 1u : space_decorations_copies_held(s, id);
++            ? 1u : space_decorations_copies_held(s, id, through);
+         for (CettaIndex i = 1u; i < before; i++) {
+             if (!space_decorated_term_push(term, NULL)) {
+                 space_decorations_drop(s, id);
+@@ -8187,16 +8192,18 @@
+ typedef struct {
+     const Space *space;
+     Atom *atom;
++    AtomId id;
+     bool fresh;
+ } SpaceIncoming;
+ 
+ static inline SpaceIncoming space_incoming_begin(Space *s, Atom *atom) {
+     SpaceIncoming saved = {g_space_incoming_space, g_space_incoming_atom,
+-                           g_space_incoming_fresh};
++                           g_space_incoming_id, g_space_incoming_fresh};
+     if (__builtin_expect(atom_holds_petta_partial_evidence(atom), 0)) {
+         Space *target = space_mutation_target(s);
+         g_space_incoming_space = target;
+         g_space_incoming_atom = atom;
++        g_space_incoming_id = CETTA_ATOM_ID_NONE;
+         g_space_incoming_fresh = target && term_universe_lookup_atom_id(
+             target->native.universe, atom) == CETTA_ATOM_ID_NONE;
+     }
+@@ -8206,15 +8213,33 @@
+ static inline void space_incoming_end(SpaceIncoming saved) {
+     g_space_incoming_space = saved.space;
+     g_space_incoming_atom = saved.atom;
++    g_space_incoming_id = saved.id;
+     g_space_incoming_fresh = saved.fresh;
+ }
+ 
++/* Connect this admission's input to the key it actually chose.
++ * The raw term's old lookup does not prove a normalized key fresh. */
++static inline void space_incoming_choose_id(Space *s, Atom *atom, AtomId id) {
++    if (__builtin_expect(g_space_incoming_atom == atom, 0) &&
++        g_space_incoming_space == s) {
++        g_space_incoming_id = id;
++        if (atom_has_vars(atom))
++            g_space_incoming_fresh = false;
++    }
++}
++
+ void space_add_atom_id_with_evidence(Space *s, AtomId atom_id, Atom *given) {
+     if (__builtin_expect(given == NULL, 1)) {
+         space_add_atom_id(s, atom_id);
+         return;
+     }
+     SpaceIncoming incoming = space_incoming_begin(s, given);
++    if (g_space_incoming_atom == given &&
++        g_space_incoming_space == space_mutation_target(s)) {
++        /* This port already receives the key of the given occurrence. */
++        g_space_incoming_id = atom_id;
++        g_space_incoming_fresh = false;
++    }
+     space_add_atom_id(s, atom_id);
+     space_incoming_end(incoming);
+ }
+@@ -8324,12 +8349,17 @@
+     saved->fresh = NULL;
+ }
+ 
+-static inline void space_hold_occurrence(Space *s, AtomId atom_id) {
++static inline void space_hold_occurrence_through(Space *s, AtomId atom_id,
++                                                 CettaIndex through) {
+     space_resource_hold(&s->native, atom_id);
+     term_universe_hold(s->native.universe, atom_id);
+     if (__builtin_expect(s->native.decorations != NULL ||
+                          g_space_incoming_space == s, 0))
+-        space_decorations_note_hold(s, atom_id);
++        space_decorations_note_hold(s, atom_id, through);
++}
++
++static inline void space_hold_occurrence(Space *s, AtomId atom_id) {
++    space_hold_occurrence_through(s, atom_id, s->native.len);
+ }
+ 
+ /* An occurrence removed drops its reference. */
+@@ -17769,7 +17799,7 @@
+         }
+         s->native.len = next_len;
+         for (CettaCount i = 0u; i < atom_count; i++) {
+-            space_hold_occurrence(s, atom_ids[i]);
++            space_hold_occurrence_through(s, atom_ids[i], start + i + 1u);
+             space_journal_note(s, atom_ids[i], 1);
+         }
+         /* A current exact index stays current, an occurrence at a time; a dirty
+@@ -17900,6 +17930,7 @@
+         atom_id = term_universe_store_atom_id(s->native.universe, NULL, atom);
+         if (atom_id == CETTA_ATOM_ID_NONE)
+             return;
++        space_incoming_choose_id(s, atom, atom_id);
+         if (space_store_via_backend_primary(
+                 s, atom_id, atom, &transition_failed))
+             return;
+@@ -17998,6 +18029,7 @@
+                 : term_universe_store_atom_id(
+                       s->native.universe, fallback, atom);
+         if (atom_id != CETTA_ATOM_ID_NONE) {
++            space_incoming_choose_id(s, atom, atom_id);
+             if (space_store_via_backend_primary(
+                     s, atom_id, atom, &transition_failed))
+                 return true;
+@@ -18059,6 +18091,7 @@
+             if (space_get_atom_id_at64(s, i) == id) return true;
+     }
+     SpaceIncoming incoming = space_incoming_begin(s, atom);
++    space_incoming_choose_id(s, atom, id);
+     bool added = space_add_stored_id_as(s, id, atom, set);
+     space_incoming_end(incoming);
+     return added;
+@@ -18097,7 +18130,7 @@
+      * holds take it, an atom at a time, as single adds do. */
+     SpaceIncomingBatchSaved saved = {
+         .single = {g_space_incoming_space, g_space_incoming_atom,
+-                   g_space_incoming_fresh},
++                   g_space_incoming_id, g_space_incoming_fresh},
+         .batch = g_space_incoming_batch,
+     };
+     for (CettaCount i = 0u; i < atom_count; i++) {
+@@ -18117,8 +18150,9 @@
+             break;
+         }
+         if (saved.fresh)
+-            saved.fresh[i] = term_universe_lookup_atom_id(
+-                s->native.universe, atoms[i]) == CETTA_ATOM_ID_NONE;
++            saved.fresh[i] = !atom_has_vars(atoms[i]) &&
++                term_universe_lookup_atom_id(
++                    s->native.universe, atoms[i]) == CETTA_ATOM_ID_NONE;
+         ids[i] = source_arena
+             ? term_universe_store_atom_id_from_source_arena(
+                   s->native.universe, fallback, source_arena, atoms[i])
+diff --git a/src/petta_program.c b/src/petta_program.c
+--- a/src/petta_program.c
++++ b/src/petta_program.c
+@@ -10,6 +10,7 @@
+ #include "stats.h"
+ #include "symbol.h"
+ #include "term_canon.h"
++#include "term_equality.h"
+ 
+ #include <stdlib.h>
+ #include <errno.h>
+@@ -5946,6 +5947,29 @@
+ }
+ 
+ 
++/* This is deliberately not a test of the logical term key. A closed
++ * nullary literal needs no opening of its own, and its sole decoration
++ * is closed and comparable as data. Mixed/nested evidence keeps the
++ * source-only path. */
++static Atom *petta_closed_partial_body(const Atom *equation) {
++    if (!equation || equation->kind != ATOM_EXPR || equation->expr.len != 3u ||
++        !atom_is_symbol_id(equation->expr.elems[0], g_builtin_syms.equals))
++        return NULL;
++    const Atom *lhs = equation->expr.elems[1];
++    Atom *body = equation->expr.elems[2];
++    if (lhs->kind != ATOM_EXPR || lhs->expr.len != 1u ||
++        lhs->expr.elems[0]->kind != ATOM_SYMBOL ||
++        atom_has_vars(body) || atom_structural_has_rational(body))
++        return NULL;
++    Atom *evidence = atom_petta_partial_evidence(body);
++    if (!evidence || atom_has_vars(evidence) || atom_structural_has_rational(evidence) ||
++        atom_holds_petta_partial_evidence(evidence) ||
++        atom_holds_petta_partial_evidence(body->expr.elems[1]) ||
++        atom_holds_petta_partial_evidence(body->expr.elems[2]))
++        return NULL;
++    return body;
++}
++
+ bool petta_program_observe_addition(
+     PettaProgram *program, Space *space, Arena *storage,
+     Atom *atom, const PettaPlanNode *plan) {
+@@ -5956,6 +5980,13 @@
+     if (!petta_program_atom_affects_metadata(atom))
+         return true;
+     Atom *recorded = space_store_atom(space, storage, atom);
++    if (recorded && petta_closed_partial_body(atom)) {
++        /* Keep the witnessed literal beside the program's plan. The
++         * store's syntax key, kept by space_store_atom, is not that value. */
++        Atom *witness = atom_deep_copy(&program->plans, atom);
++        if (witness)
++            recorded = witness;
++    }
+     return recorded &&
+         petta_program_note_add(program, space, recorded, plan);
+ }
+@@ -6569,6 +6600,38 @@
+     return petta_program_candidate_snapshot_lease_pin(out);
+ }
+ 
++/* Equality of declaration syntax is enough to order candidate occurrences,
++ * not to attach executable syntax carrying a different partial's evidence.
++ * The ordinary activation uses the exact occurrence when either side
++ * carries evidence a syntax-only payload does not promise to preserve. */
++static inline bool petta_candidate_accepts_syntax_payload(
++        const PettaProgramEquation *record, const Atom *occurrence) {
++    const Atom *source = record->equation;
++    const uint32_t mask =
++        ATOM_STRUCTURAL_FACTS_VALID | ATOM_STRUCTURAL_HAS_PETTA_NONLIST;
++    if (__builtin_expect((occurrence->structural_facts & mask) == ATOM_STRUCTURAL_FACTS_VALID &&
++                         (source->structural_facts & mask) == ATOM_STRUCTURAL_FACTS_VALID, 1))
++        return true;
++    if (!atom_holds_petta_partial_evidence(occurrence))
++        return source == occurrence || !atom_holds_petta_partial_evidence(source);
++    Atom *actual = petta_closed_partial_body(occurrence);
++    Atom *witness = actual ? petta_closed_partial_body(source) : NULL;
++    Atom *compiled = witness && record->equation_template
++        ? petta_closed_partial_body(record->equation_template->equation) : NULL;
++    if (!witness || (record->equation_template && !compiled))
++        return false;
++    /* A catalogue can join broader logical equality. A literal's visible
++     * value and its evidence must both compare in the actual PeTTa
++     * representation (including number kinds and signed zero). */
++    const CettaTermEquality *equality = &cetta_term_equality_petta;
++    Atom *wanted = atom_petta_partial_evidence(actual);
++    return equality->equal_atoms(actual, witness) &&
++        equality->equal_atoms(atom_petta_partial_evidence(witness), wanted) &&
++        (!compiled ||
++         (equality->equal_atoms(actual, compiled) &&
++          equality->equal_atoms(atom_petta_partial_evidence(compiled), wanted)));
++}
++
+ static bool petta_program_candidate_snapshot_lease_from_entry(
+     PettaProgram *program,
+     const PettaProgramSpace *entry,
+@@ -6887,21 +6950,23 @@
+                 return false;
+             }
+             used[matched] = true;
++            bool use_payload = admit_local_execution_payload &&
++                petta_candidate_accepts_syntax_payload(record, actual[matched].equation);
+             items[length++] = (PettaEquationCandidate){
+                 .equation = actual[matched].equation,
+                 .source_root = record->source_root,
+-                .rhs_plan = admit_local_execution_payload
++                .rhs_plan = use_payload
+                     ? petta_plan_child(record->plan, 2u) : NULL,
+-                .equation_template_c0 = admit_local_execution_payload
++                .equation_template_c0 = use_payload
+                     ? record->equation_template_c0 : NULL,
+-                .equation_template = admit_local_execution_payload
++                .equation_template = use_payload
+                     ? record->equation_template : NULL,
+                 .activation_layout =
+                     petta_equation_activation_layout(
+-                        admit_local_execution_payload && record->equation_template
++                        use_payload && record->equation_template
+                             ? record->equation_template->equation
+                             : actual[matched].equation,
+-                        admit_local_execution_payload
++                        use_payload
+                             ? record->static_variable_count : 0u),
+                 .occurrence = actual[matched].occurrence,
+                 .rhs_binds_variables = record->rhs_binds_variables,
+@@ -6946,18 +7011,22 @@
+             }
+         }
+         if (dep_record) {
++            bool use_payload = petta_candidate_accepts_syntax_payload(
++                dep_record, actual[index].equation);
+             items[length++] = (PettaEquationCandidate){
+                 .equation = actual[index].equation,
+                 .source_root = dep_record->source_root,
+-                .rhs_plan = petta_plan_child(dep_record->plan, 2u),
+-                .equation_template_c0 = dep_record->equation_template_c0,
+-                .equation_template = dep_record->equation_template,
++                .rhs_plan = use_payload
++                    ? petta_plan_child(dep_record->plan, 2u) : NULL,
++                .equation_template_c0 = use_payload
++                    ? dep_record->equation_template_c0 : NULL,
++                .equation_template = use_payload ? dep_record->equation_template : NULL,
+                 .activation_layout =
+                     petta_equation_activation_layout(
+-                        dep_record->equation_template
++                        use_payload && dep_record->equation_template
+                             ? dep_record->equation_template->equation
+                             : actual[index].equation,
+-                        dep_record->static_variable_count),
++                        use_payload ? dep_record->static_variable_count : 0u),
+                 .occurrence = actual[index].occurrence,
+                 .rhs_binds_variables = dep_record->rhs_binds_variables,
+             };

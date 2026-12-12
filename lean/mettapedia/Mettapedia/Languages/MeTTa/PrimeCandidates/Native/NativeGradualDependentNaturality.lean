@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeGradualDependentTermFormers
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Contextual.SyntacticJudgmentalIdentityEliminator
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeGradualDependentTermFormers
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Contextual.SyntacticJudgmentalIdentityEliminator
 
 /-!
 # Naturality of constructional gradual dependent typing
@@ -19,6 +21,9 @@ unless a separate reflection theorem is supplied.  Naturality therefore
 preserves raw execution without turning an old negative decision into a new
 one in a reindexed dependent fibre.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

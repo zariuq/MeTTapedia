@@ -1,5 +1,7 @@
-import Mettapedia.Machines.SymbolHeadMemo
-import Mettapedia.Machines.Cursor.QueryCore
+module
+
+public import Mettapedia.Machines.SymbolHeadMemo
+public import Mettapedia.Machines.Cursor.QueryCore
 
 /-!
 # Scoped head recognition with a bounded memo and table lifecycle
@@ -14,6 +16,8 @@ cursor protocol. Equal declared command tariffs compare inspection prefixes,
 not the native cost of interning or recognition. Raw head queries address the
 current table; retained references use SymbolTableHeadCache's owned interface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

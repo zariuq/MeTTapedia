@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.FamilyEnclosingUniverse
+module
+
+public import Mettapedia.TypeTheory.FamilyEnclosingUniverse
 
 /-!
 # Indexed intensional families and extensional universe adequacy
@@ -24,6 +26,8 @@ Finally, a small finite-support theorem records the honest open-tower promise:
 every finite collection of stage requirements has a strict upper stage, while
 there is no final natural-number stage.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

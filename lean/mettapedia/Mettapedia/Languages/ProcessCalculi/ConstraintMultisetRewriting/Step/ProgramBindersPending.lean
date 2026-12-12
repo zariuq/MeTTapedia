@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersControls
 
 /-!
 # A non-pattern argument stays pending
@@ -14,6 +16,8 @@ hole to the same variable twice, so it is not a Miller pattern.
   principal. The same holds on the step: the firing is admitted, its store has these readings,
   and the worklist on the firing problem stays pending.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

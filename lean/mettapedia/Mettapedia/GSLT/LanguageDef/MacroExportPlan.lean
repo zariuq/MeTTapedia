@@ -1,3 +1,5 @@
+module
+
 /-!
 # The readable export of a macro use, as a function of its source
 
@@ -17,6 +19,8 @@ The meaning of the lowered structure is given separately by the semantics in
 `MacroExportStateful`. This file is syntax: atoms, the contract decoder, the
 lowering and the filling of written arguments.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.MacroExportPlan
 

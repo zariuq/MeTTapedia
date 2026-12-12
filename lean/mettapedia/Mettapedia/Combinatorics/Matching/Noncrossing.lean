@@ -1,5 +1,7 @@
-import Mathlib.Combinatorics.Enumerative.Catalan.Basic
-import Mettapedia.Combinatorics.Matching.Pairing
+module
+
+public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
+public import Mettapedia.Combinatorics.Matching.Pairing
 
 /-!
 # Noncrossing perfect matchings
@@ -29,6 +31,8 @@ and its length is a Catalan number (`length_noncrossingMatchings`).  Consequentl
 noncrossing perfect matchings of a finite linear order with `2 * n` points number
 `catalan n` (`card_noncrossing_pairing`).
 -/
+
+@[expose] public section
 
 namespace NoncrossingMatching
 

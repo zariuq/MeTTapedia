@@ -1,4 +1,35 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeProgramElaboration
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeProgramElaboration
+
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeProgramElaboration
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeProgramElaboration
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Complete source packages for the candidate motivation curriculum
@@ -201,10 +232,10 @@ theorem sourceLanguageFrom_step_iff_of_perm
     have transported := bodyPermutation.symm.mem_iff.mp bodyMember
     simpa only [List.mem_map] using transported
 
-private def orderExampleFirst : RuntimePattern × RuntimePattern :=
+def orderExampleFirst : RuntimePattern × RuntimePattern :=
   (.fvar "a", .fvar "b")
 
-private def orderExampleSecond : RuntimePattern × RuntimePattern :=
+def orderExampleSecond : RuntimePattern × RuntimePattern :=
   (.fvar "c", .fvar "d")
 
 /-- Positive control: swapping two authored equations preserves every
@@ -448,3 +479,5 @@ theorem fact_program_rejected_by_rewrite_compiler :
 #print axioms fact_program_rejected_by_rewrite_compiler
 
 end Mettapedia.Languages.MeTTa.PrimeCandidates.CandidateMotivationProgramPackages
+
+end

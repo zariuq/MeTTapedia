@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Erlang.ClauseChoice
-import Mettapedia.Languages.Erlang.Assembly
+module
+
+public import Mettapedia.Languages.Erlang.ClauseChoice
+public import Mettapedia.Languages.Erlang.Assembly
 
 /-!
 # Controls of guards and of the exact clause choice
@@ -11,6 +13,9 @@ import Mettapedia.Languages.Erlang.Assembly
 * Why the restriction is needed: a guard that loops makes the speculative choice loop. The program never halts and
   never stops with a diagnostic (`divergent_never_halts`), and it is refused at entry (`divergent_refused`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

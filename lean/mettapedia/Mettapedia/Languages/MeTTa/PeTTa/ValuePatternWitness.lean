@@ -1,10 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ValuePatternOverlap
-import Mettapedia.Logic.LP.UnificationRestriction
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ValuePatternOverlap
+public import Mettapedia.Logic.LP.UnificationRestriction
 
 /-! # A rejected head order needs no open caller as a counterexample
 Origin metavariables are allowed in matched values as data, but the
 constructed separating call is always ground. No caller binding or
 mutable constraint store is needed to reproduce a reported overlap. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.PeTTa.ValuePatternLanguage
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

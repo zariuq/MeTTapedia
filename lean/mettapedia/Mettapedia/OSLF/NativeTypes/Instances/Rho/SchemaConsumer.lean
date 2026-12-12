@@ -1,7 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.UnrestrictedContextControl
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.FixedArityConsumer
-import Mettapedia.OSLF.NativeTypes.Modal.ProgramAdmission
-import Mettapedia.OSLF.NativeTypes.Generation.TypedOccurrences.Source
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.UnrestrictedContextControl
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.FixedArityConsumer
+public import Mettapedia.OSLF.NativeTypes.Modal.ProgramAdmission
+public import Mettapedia.OSLF.NativeTypes.Generation.TypedOccurrences.Source
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

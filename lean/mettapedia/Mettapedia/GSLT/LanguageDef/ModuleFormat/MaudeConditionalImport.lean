@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeSourceLowering
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeConditionalSourceGuard
-import Mettapedia.Languages.Maude.ConditionalMaxBoolConservativity
-import Mettapedia.Languages.Maude.SchemaLink
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeSourceLowering
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeConditionalSourceGuard
+public import Mettapedia.Languages.Maude.ConditionalMaxBoolConservativity
+public import Mettapedia.Languages.Maude.SchemaLink
 
 /-! A ground-conservative BOOL import profile for the original conditional
 max module. Checking the full retained IR is required; an imported signature
@@ -9,6 +11,9 @@ or module name alone never grants executable admission. The imported source
 semantics includes BOOL-OPS, polymorphic branches and canonical equality
 hooks at Nat and Bool. General imported modules need their own certificates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

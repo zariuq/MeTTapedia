@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingPrimitiveScopes
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingContinuationScopes
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingPrimitiveScopes
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingContinuationScopes
 
 /-!
 # Scope preservation through source execution
@@ -9,6 +11,8 @@ increments. Templates stay unscoped until their existing import/use boundary;
 running values, substitutions, continuations, cells and output retain allocated
 logical identities. No run-time invariant checker is part of this construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

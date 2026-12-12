@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicRealization
-import Mettapedia.CategoryTheory.HigherOrderInternalPredicateQuantifier
-import Mettapedia.CategoryTheory.HigherOrderInternalPredicateImplication
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicRealization
+public import Mettapedia.CategoryTheory.HigherOrderInternalPredicateQuantifier
+public import Mettapedia.CategoryTheory.HigherOrderInternalPredicateImplication
 
 /-!
 # Native higher-order meanings realize the authored logical diagrams
@@ -14,6 +16,9 @@ soundness, with complete original-arrow readouts.
 Target object and hom universes remain independent. The common-hom-universe
 semantic-model bundle is not needed for this actual interpretation functor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

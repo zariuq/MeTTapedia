@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Calculator.LanguageDef
-import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
+module
+
+public import Mettapedia.Languages.Calculator.LanguageDef
+public import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
 
 /-!
 # The calculator and interaction
@@ -15,6 +17,9 @@ constructor `Add` on it, and a base rule headed by `Add`.  Nothing in the
 definition distinguishes a sum consuming its second summand from a program
 meeting its environment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorConfigurationConformance
-import Mettapedia.Languages.MeTTa.HE.EvaluatorBindingExtension
-import MettaHyperonFull.Proofs.Substitution
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorConfigurationConformance
+public import Mettapedia.Languages.MeTTa.HE.EvaluatorBindingExtension
+public import MettaHyperonFull.Proofs.Substitution
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -2012,3 +2016,5 @@ theorem RawEvaluatorResultsRuntimeRel.prioritize
     exact candidateRelation.isError_iff.mp candidateError
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorSuccessPriorityConformance
+
+end

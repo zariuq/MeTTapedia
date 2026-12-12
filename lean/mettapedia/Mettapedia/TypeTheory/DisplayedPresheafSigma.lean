@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.DisplayedPresheafCwfIndexedComparison
-import Mettapedia.TypeTheory.CategoryIndexedFamilyTypeFormers
-import Mettapedia.TypeTheory.ContextualTypeOperations
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafCwfIndexedComparison
+public import Mettapedia.TypeTheory.CategoryIndexedFamilyTypeFormers
+public import Mettapedia.TypeTheory.ContextualTypeOperations
 
 /-!
 # Dependent sums in the proof-relevant presheaf CwF
@@ -11,6 +13,9 @@ presheaf's element category to the equivalent indexed-comprehension
 category, retaining its contextual arrows and evidence. This construction
 does not add an authored Prime former or judgmental conversion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -572,7 +577,7 @@ theorem presheafDependentSums_strictSubstitution
 
 /-- The second Boolean-family component is supported only when the first
 evidence agrees with the selected true section. -/
-private def boolSelectedCodomain :
+def boolSelectedCodomain :
     DisplayedFamily.{0, 0, 0, 0} (totalSpace boolFamily) :=
   observationFibreFamily (sectionLift boolFamily boolTrueTerm)
 

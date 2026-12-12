@@ -1,6 +1,11 @@
-import Mettapedia.Languages.Lean.CommandProfile4331
-import Mettapedia.Languages.Lean.ParserScope4331
-import Lean.Elab.Frontend
+module
+
+public import Mettapedia.Languages.Lean.CommandProfile4331
+public import Mettapedia.Languages.Lean.ParserScope4331
+public import Lean.Elab.Frontend
+public meta import Mettapedia.Languages.Lean.CommandProfile4331
+public meta import Mettapedia.Languages.Lean.ParserScope4331
+public meta import Lean.Elab.Frontend
 
 /-!
 # Command-by-command reference and replay observations
@@ -18,6 +23,8 @@ parser-table metadata and local boundaries. They are not an equality test for
 arbitrary parser functions. Source positions are retained in records but omitted
 from structural syntax comparison.
 -/
+
+public meta section
 
 namespace Mettapedia.Languages.Lean.FrontendReplay4331
 
@@ -147,9 +154,9 @@ blocks and extensions introduced by notation declarations. -/
 def implementedKinds : List String := [
   "null", "Lean.Parser.Command.namespace", "Lean.Parser.Command.section",
   "Lean.Parser.Command.sectionHeader", "Lean.Parser.Command.end", "Lean.Parser.Command.open",
-  "Lean.Parser.Command.openSimple", "Lean.Parser.Command.openScoped", "Lean.Parser.Module.import",
+  "Lean.Parser.Command.openSimple", "Lean.Parser.Command.openScoped", "Lean.Parser.Module.import", "Lean.Parser.Module.public", "Lean.Parser.Module.meta", "Lean.Parser.Module.all",
   "Lean.Parser.Command.moduleDoc", "Lean.Parser.Command.declaration", "Lean.Parser.Command.declModifiers",
-  "Lean.Parser.Command.docComment", "Lean.Parser.Command.abbrev", "Lean.Parser.Command.inductive",
+  "Lean.Parser.Command.docComment", "Lean.Parser.Command.commentBody", "Lean.Parser.Command.abbrev", "Lean.Parser.Command.inductive",
   "Lean.Parser.Command.structure", "Lean.Parser.Command.structureTk", "Lean.Parser.Command.structFields",
   "Lean.Parser.Command.structSimpleBinder", "Lean.Parser.Command.ctor", "Lean.Parser.Command.declId",
   "Lean.Parser.Command.optDeclSig", "Lean.Parser.Command.declValSimple", "Lean.Parser.Command.optDeriving",

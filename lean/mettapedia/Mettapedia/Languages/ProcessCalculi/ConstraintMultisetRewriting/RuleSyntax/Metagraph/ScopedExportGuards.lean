@@ -1,9 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportSchedules
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportSchedules
 
 /-! # The same guard program on two allocations
 Presence, comparison with a supplied value, and equality of two live parts
 are independent of private scope numbers. Typed structural equality here
 is an explicit observer, not every guest dialect's equality. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedOpening.Export
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs

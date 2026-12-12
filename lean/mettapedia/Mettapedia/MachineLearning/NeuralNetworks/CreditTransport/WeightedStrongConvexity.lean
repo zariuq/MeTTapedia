@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ImportanceSampledCoordinateDescent
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ImportanceSampledCoordinateDescent
 
 /-!
 # Weighted strong convexity and coordinate-descent contraction
@@ -23,6 +25,8 @@ No neural settling energy is declared strongly convex here.  A concrete
 application must prove the first-order inequality and every coordinate
 decrease on its actual state space.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

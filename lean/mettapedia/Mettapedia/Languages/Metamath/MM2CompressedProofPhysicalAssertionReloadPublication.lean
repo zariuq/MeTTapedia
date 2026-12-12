@@ -1,7 +1,9 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionPendingOrigin
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionBridgePredecessorOrigin
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalDecoratedAssertionLaunch
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionReloadBinding
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionPendingOrigin
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionBridgePredecessorOrigin
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalDecoratedAssertionLaunch
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionReloadBinding
 
 /-!
 # Source-exact reload publication for compressed assertions
@@ -11,6 +13,9 @@ in an extended source workspace.  Every such match nevertheless replays the
 unique source-derived pending row.  Consequently every instantiated reload
 sink carries the exact proof owner fixed by the source boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

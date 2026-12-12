@@ -1,10 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobCoverage
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticAdmission
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleInstantiationExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RelationPremiseExecution
-import Mettapedia.GSLT.LanguageDef.MeTTaILMatchAutomataExecution
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleExecutionProgram.MatcherSupport
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobCoverage
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticAdmission
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleInstantiationExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RelationPremiseExecution
+public import Mettapedia.GSLT.LanguageDef.MeTTaILMatchAutomataExecution
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # Ordered root execution of admitted first-order language rows
@@ -25,6 +28,8 @@ separately checked executor. Scoped provider authority and recursive context
 premises require their own execution joins.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RootRuleExecution
@@ -39,14 +44,14 @@ open _root_.Mettapedia.Languages.MeTTa.PeTTa.Effects (State)
 open Eval RuleExecutionProgram
 open MatchAutomataExecution (rewriteRowTerm rewriteRowsTerm matchingProjectionTerm)
 
-private abbrev a (head : String) (arguments : List Atom) : Atom :=
+abbrev a (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
 private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (value : Term) : Atom := CettaWireAtom.encode value
-private abbrev patternValue (pattern : Pattern) : Atom := encoded (InferenceCettaWire.encodePattern pattern)
-private abbrev patternsValue (patterns : List Pattern) : Atom := encoded (InferenceCettaWire.encodePatterns patterns)
-private abbrev noPremises (_ : RewriteRule) : Term := .symbol "LNil"
-private abbrev rowsValue (contexts : RewriteRule → Term) (plans : List RulePlan) : Atom :=
+abbrev encoded (value : Term) : Atom := CettaWireAtom.encode value
+abbrev patternValue (pattern : Pattern) : Atom := encoded (InferenceCettaWire.encodePattern pattern)
+abbrev patternsValue (patterns : List Pattern) : Atom := encoded (InferenceCettaWire.encodePatterns patterns)
+abbrev noPremises (_ : RewriteRule) : Term := .symbol "LNil"
+abbrev rowsValue (contexts : RewriteRule → Term) (plans : List RulePlan) : Atom :=
   encoded (rewriteRowsTerm contexts noPremises (eraseRulePlans plans))
 
 attribute [local simp] a v encoded patternValue patternsValue rowsValue noPremises
@@ -62,7 +67,8 @@ private theorem append_captured_returns (caller : Subst) (state : State) (left r
       [patternsValue left, patternsValue right]) :
     PureReturns program caller state (a "gslt:automata:append" [v "head", v "tail"]) state
       (patternsValue (left ++ right)) := by
-  apply automata_captured_returns (by decide +kernel)
+  apply automata_captured_returns (code := a "gslt:automata:append" [v "head", v "tail"])
+    (RuleExecutionProgram.matcherCall_supported "append" ["head", "tail"])
   simpa only [patterns_as_list, List.map_append] using
     MatchAutomataSourceExecution.append_captured_returns caller state
       (left.map InferenceCettaWire.encodePattern) (right.map InferenceCettaWire.encodePattern)
@@ -90,31 +96,21 @@ private theorem root_shape : rootEquation.body =
     a "case" [v "rewrites", .expression (rootCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
-private theorem root_clause (contexts : RewriteRule → Term) (plans : List RulePlan) (subject : PatternPlan) :
-    clauses program "gslt:rule:root-reducts" [rowsValue contexts plans, patternValue subject.erase] =
-      [.evaluate (rootEnvironment contexts plans subject) rootEquation.body] := by
-  rw [clauses_use_only_the_named_equations]
-  change (equations "gslt:rule:root-reducts").filterMap _ = _
-  rw [show equations "gslt:rule:root-reducts" = [rootEquation] from rfl]
-  have formals : rootEquation.arguments = [v "rewrites", v "subject"] := by decide +kernel
-  simp [formals, rootEnvironment, SpaceSemantics.matchValue,
-    SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup]
+private theorem root_row : PureData.NamedRawRow program "gslt:rule:root-reducts" rootEquation ["rewrites", "subject"] := by
+  refine ⟨rfl, by decide +kernel, by decide, by decide, by decide, by decide, ?_⟩
+  intro index bounded
+  have small : index = 0 ∨ index = 1 := by
+    simp only [List.length_cons, List.length_nil] at bounded
+    omega
+  rcases small with rfl | rfl <;> decide +kernel
 
 private theorem root_call (caller : Subst) (state : State) (contexts : RewriteRule → Term)
     (plans : List RulePlan) (subject : PatternPlan) (one two answer : Atom)
     (captured : [one, two].map (applySubst caller) = [rowsValue contexts plans, patternValue subject.erase])
     (returned : PureReturns program (rootEnvironment contexts plans subject) state rootEquation.body state answer) :
-    PureReturns program caller state (a "gslt:rule:root-reducts" [one, two]) state answer := by
-  apply PureData.raw_authored_call_return program caller (rootEnvironment contexts plans subject) state state
-    "gslt:rule:root-reducts" [one, two] rootEquation.body answer
-    (by decide) (by decide) (by decide) (by decide +kernel) _ _ returned
-  · intro index bounded
-    have small : index = 0 ∨ index = 1 := by
-      simp only [List.length_cons, List.length_nil] at bounded
-      omega
-    rcases small with rfl | rfl <;> decide +kernel
-  · rw [captured]
-    exact root_clause contexts plans subject
+    PureReturns program caller state (a "gslt:rule:root-reducts" [one, two]) state answer :=
+  root_row.returns caller state state [one, two] [rowsValue contexts plans, patternValue subject.erase]
+    answer rfl captured returned
 
 private theorem root_body_returns (state : State) (relations : RelationEnv) (language : LanguageDef)
     (contexts : RewriteRule → Term) (plans : List RulePlan) (subject : PatternPlan)
@@ -209,7 +205,7 @@ theorem root_reducts_returns (state : State) (relations : RelationEnv) (language
 private def languageEquation : SpaceSemantics.Equation :=
   (equations "gslt:rule:language-root-reducts")[0]'(by decide +kernel)
 
-private abbrev languageValue (language : LanguageDef) (types terms : Term)
+abbrev languageValue (language : LanguageDef) (types terms : Term)
     (contexts : RewriteRule → Term) : Atom :=
   encoded (matchingProjectionTerm language types terms (.symbol "LNil") contexts noPremises)
 
@@ -378,8 +374,8 @@ theorem observes_root_iff_gslt_step (state : State) (relations : RelationEnv)
 
 namespace Controls
 
-private def atom (name : String) : PatternPlan := .application name []
-private def row (name : String) (left right : PatternPlan) : RulePlan :=
+def atom (name : String) : PatternPlan := .application name []
+def row (name : String) (left right : PatternPlan) : RulePlan :=
   { name, typeContext := [], premises := [], left, right }
 
 /-- Finite source controls include their explicit premise-free admission. -/
@@ -487,7 +483,7 @@ structure RefusalFixture where
   name : String
   queryTerm : Term
 
-private def conditionalWireRow : Term :=
+def conditionalWireRow : Term :=
   rewriteRowTerm (fun _ => .symbol "LNil")
     (fun _ => encodeList id [.application "RelationQuery" [.string "pending", .symbol "LNil"]])
     (row "conditional" (atom "a") (atom "b")).erase
@@ -553,8 +549,8 @@ open RelationPremiseExecution (premiseTerm premisesTerm providerRowsTerm provide
 open MatchAutomataBindingExecution (bindingsTerm bindingsOptionTerm)
 
 private abbrev bindingsValue (bindings : Bindings) : Atom := encoded (bindingsTerm bindings)
-private abbrev premisesValue (plans : List PremisePlan) : Atom := encoded (premisesTerm plans)
-private abbrev providerRowsValue
+abbrev premisesValue (plans : List PremisePlan) : Atom := encoded (premisesTerm plans)
+abbrev providerRowsValue
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) : Atom :=
   encoded (providerRowsTerm rows)
 private abbrev resultsValue (results : List Bindings) : Atom :=
@@ -598,20 +594,13 @@ private theorem apply_shape : applyEquation.body =
       .expression (applyCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
-private theorem apply_clause
-    (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
-    (plan : RulePlan) (subject : PatternPlan) :
-    clauses program "gslt:rule:apply-conditional"
-      [patternValue plan.left.erase, patternValue plan.right.erase, premisesValue plan.premises,
-       providerRowsValue rows, patternValue subject.erase] =
-      [.evaluate (applyEnvironment rows plan subject) applyEquation.body] := by
-  rw [clauses_use_only_the_named_equations]
-  change (equations "gslt:rule:apply-conditional").filterMap _ = _
-  rw [show equations "gslt:rule:apply-conditional" = [applyEquation] from rfl]
-  have formals : applyEquation.arguments = [v "left", v "right", v "premises", v "rows", v "subject"] := by
-    decide +kernel
-  simp [formals, applyEnvironment, SpaceSemantics.matchValue,
-    SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup]
+private theorem apply_row : PureData.NamedRawRow program "gslt:rule:apply-conditional" applyEquation ["left", "right", "premises", "rows", "subject"] := by
+  refine ⟨rfl, by decide +kernel, by decide, by decide, by decide, by decide, ?_⟩
+  intro index bounded
+  have small : index = 0 ∨ index = 1 ∨ index = 2 ∨ index = 3 ∨ index = 4 := by
+    simp only [List.length_cons, List.length_nil] at bounded
+    omega
+  rcases small with rfl | rfl | rfl | rfl | rfl <;> decide +kernel
 
 private theorem apply_body_returns (state : State) (language : LanguageDef)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
@@ -619,7 +608,8 @@ private theorem apply_body_returns (state : State) (language : LanguageDef)
     PureReturns program (applyEnvironment rows plan subject) state applyEquation.body state
       (patternsValue (plan.run (providerEnv rows) language subject.erase)) := by
   let caller := applyEnvironment rows plan subject
-  have matched := automata_captured_returns (by decide +kernel)
+  have matched := automata_captured_returns (code := a "gslt:automata:bind" [v "left", v "subject"])
+    (RuleExecutionProgram.matcherCall_supported "bind" ["left", "subject"])
     (MatchAutomataBindingExecution.bind_captured_returns caller state plan.left subject [v "left", v "subject"]
       (by simp [caller, applyEnvironment, applySubst, Subst.lookup]))
   simp only [RulePlan.run, run_eq_matchPattern]
@@ -665,18 +655,11 @@ theorem apply_rule_captured_returns (caller : Subst) (state : State) (language :
       [patternValue plan.left.erase, patternValue plan.right.erase, premisesValue plan.premises,
        providerRowsValue rows, patternValue subject.erase]) :
     PureReturns program caller state (a "gslt:rule:apply-conditional" [one, two, three, four, five]) state
-      (patternsValue (plan.run (providerEnv rows) language subject.erase)) := by
-  apply PureData.raw_authored_call_return program caller (applyEnvironment rows plan subject) state state
-    "gslt:rule:apply-conditional" [one, two, three, four, five] applyEquation.body _
-    (by decide) (by decide) (by decide) (by decide +kernel) _ _
+      (patternsValue (plan.run (providerEnv rows) language subject.erase)) :=
+  apply_row.returns caller state state [one, two, three, four, five]
+    [patternValue plan.left.erase, patternValue plan.right.erase, premisesValue plan.premises,
+      providerRowsValue rows, patternValue subject.erase] _ rfl captured
     (apply_body_returns state language rows plan view subject)
-  · intro index bounded
-    have small : index = 0 ∨ index = 1 ∨ index = 2 ∨ index = 3 ∨ index = 4 := by
-      simp only [List.length_cons, List.length_nil] at bounded
-      omega
-    rcases small with rfl | rfl | rfl | rfl | rfl <;> decide +kernel
-  · rw [captured]
-    exact apply_clause rows plan subject
 
 def applyRuleTerm
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
@@ -693,7 +676,7 @@ theorem apply_rule_returns (state : State) (language : LanguageDef)
   apply_rule_captured_returns [] state language rows plan view subject _ _ _ _ _ (by simp)
 
 
-private abbrev ruleRowsValue (contexts : RewriteRule → Term) (plans : List RulePlan) : Atom :=
+abbrev ruleRowsValue (contexts : RewriteRule → Term) (plans : List RulePlan) : Atom :=
   encoded (rulesTerm contexts plans)
 
 private def rootEquation : SpaceSemantics.Equation :=
@@ -722,18 +705,13 @@ private theorem root_shape : rootEquation.body =
     a "case" [v "rewrites", .expression (rootCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
-private theorem root_clause (contexts : RewriteRule → Term)
-    (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
-    (plans : List RulePlan) (subject : PatternPlan) :
-    clauses program "gslt:rule:conditional-root-reducts"
-      [ruleRowsValue contexts plans, providerRowsValue rows, patternValue subject.erase] =
-      [.evaluate (rootEnvironment contexts rows plans subject) rootEquation.body] := by
-  rw [clauses_use_only_the_named_equations]
-  change (equations "gslt:rule:conditional-root-reducts").filterMap _ = _
-  rw [show equations "gslt:rule:conditional-root-reducts" = [rootEquation] from rfl]
-  have formals : rootEquation.arguments = [v "rewrites", v "rows", v "subject"] := by decide +kernel
-  simp [formals, rootEnvironment, SpaceSemantics.matchValue,
-    SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup]
+private theorem root_row : PureData.NamedRawRow program "gslt:rule:conditional-root-reducts" rootEquation ["rewrites", "rows", "subject"] := by
+  refine ⟨rfl, by decide +kernel, by decide, by decide, by decide, by decide, ?_⟩
+  intro index bounded
+  have small : index = 0 ∨ index = 1 ∨ index = 2 := by
+    simp only [List.length_cons, List.length_nil] at bounded
+    omega
+  rcases small with rfl | rfl | rfl <;> decide +kernel
 
 private theorem root_call (caller : Subst) (state : State) (contexts : RewriteRule → Term)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
@@ -742,17 +720,9 @@ private theorem root_call (caller : Subst) (state : State) (contexts : RewriteRu
       [ruleRowsValue contexts plans, providerRowsValue rows, patternValue subject.erase])
     (returned : PureReturns program (rootEnvironment contexts rows plans subject) state
       rootEquation.body state answer) :
-    PureReturns program caller state (a "gslt:rule:conditional-root-reducts" [one, two, three]) state answer := by
-  apply PureData.raw_authored_call_return program caller (rootEnvironment contexts rows plans subject) state state
-    "gslt:rule:conditional-root-reducts" [one, two, three] rootEquation.body answer
-    (by decide) (by decide) (by decide) (by decide +kernel) _ _ returned
-  · intro index bounded
-    have small : index = 0 ∨ index = 1 ∨ index = 2 := by
-      simp only [List.length_cons, List.length_nil] at bounded
-      omega
-    rcases small with rfl | rfl | rfl <;> decide +kernel
-  · rw [captured]
-    exact root_clause contexts rows plans subject
+    PureReturns program caller state (a "gslt:rule:conditional-root-reducts" [one, two, three]) state answer :=
+  root_row.returns caller state state [one, two, three]
+    [ruleRowsValue contexts plans, providerRowsValue rows, patternValue subject.erase] answer rfl captured returned
 
 private theorem root_body_returns (state : State) (language : LanguageDef)
     (contexts : RewriteRule → Term) (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
@@ -1000,8 +970,8 @@ theorem observes_root_iff_gslt_step (state : State) (language : LanguageDef) (ty
 
 namespace Controls
 
-private def atom (name : String) : PatternPlan := .application name []
-private def row (name : String) (left right : PatternPlan) (premises : List VariablePremisePlan) : RulePlan :=
+def atom (name : String) : PatternPlan := .application name []
+def row (name : String) (left right : PatternPlan) (premises : List VariablePremisePlan) : RulePlan :=
   { name, typeContext := [], premises := premises.map VariablePremisePlan.toPlan, left, right }
 
 structure Fixture where
@@ -1010,7 +980,7 @@ structure Fixture where
   rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow
   subject : PatternPlan
 
-private def guard : RulePlan := row "guard" (atom "start") (atom "done") [⟨"ready", []⟩]
+def guard : RulePlan := row "guard" (atom "start") (atom "done") [⟨"ready", []⟩]
 
 def duplicateGuardFixture : Fixture :=
   ⟨"conditional-duplicate-guard-witnesses", [guard],
@@ -1204,12 +1174,12 @@ theorem runMatches_eq_dispatch (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremi
   | cons matched observations ih =>
       cases root : matched.location.position.isEmpty <;> simp [root, ih, runMatch_eq_dispatch]
 
-private abbrev number (value : Nat) : Atom := encoded (.natural value)
-private abbrev listValue (values : List Term) : Atom := encoded (encodeList id values)
-private def optionTerm : Option Term → Term
+abbrev number (value : Nat) : Atom := encoded (.natural value)
+abbrev listValue (values : List Term) : Atom := encoded (encodeList id values)
+def optionTerm : Option Term → Term
   | none => .symbol "None"
   | some value => .application "Some" [value]
-private abbrev optionValue (value : Option Term) : Atom := encoded (optionTerm value)
+abbrev optionValue (value : Option Term) : Atom := encoded (optionTerm value)
 
 /-- Row selection is shared with RHS and scoped-payload execution. -/
 theorem row_at_captured_returns (caller : Subst) (state : State) (index : Nat) (values : List Term)
@@ -1226,7 +1196,7 @@ theorem row_at_returns (state : State) (index : Nat) (values : List Term) :
       (optionValue values[index]?) :=
   row_at_captured_returns [] state index values _ _ (by simp)
 
-private abbrev compiledRows {language : LanguageDef} (contexts : RewriteRule → Term)
+abbrev compiledRows {language : LanguageDef} (contexts : RewriteRule → Term)
     (compiled : RuleProgram language.rewrites) : Atom :=
   encoded (Conditional.rulesTerm contexts compiled.plans)
 
@@ -1522,7 +1492,7 @@ theorem matched_root_captured_returns (caller : Subst) (state : State) (language
   matchedRoot_call caller state language contexts rows compiled observations one two three _ captured
     (matchedRoot_body_returns state language contexts rows compiled observations)
 
-private def premiseFields (rule : RewriteRule) : Term :=
+def premiseFields (rule : RewriteRule) : Term :=
   match compilePremises? rule.premises with
   | none => .symbol "LNil"
   | some plans => premisesTerm plans
@@ -1573,11 +1543,11 @@ theorem run_reference_eq_frontier (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPr
 
 open MeTTaILMatchAutomataExecution (Strategy)
 
-private def matcherHead : Strategy → String
+def matcherHead : Strategy → String
   | .bottomUp => "gslt:automata:language-bottom"
   | .topDown => "gslt:automata:language-top"
 
-private def executorHead : Strategy → String
+def executorHead : Strategy → String
   | .bottomUp => "gslt:rule:language-bottom-reducts"
   | .topDown => "gslt:rule:language-top-reducts"
 
@@ -1673,7 +1643,10 @@ private theorem language_body_returns (strategy : Strategy) (state : State)
     · simp [selected, caller, languageEnvironment, applySubst, Subst.lookup]
   have matched := automata_captured_returns
     (show codeWithin RuleExecutionProgram.matcherHead
-      (a (matcherHead strategy) [v "language", v "subject"]) = true from by cases strategy <;> decide +kernel)
+      (a (matcherHead strategy) [v "language", v "subject"]) = true from by
+        cases strategy with
+        | bottomUp => exact RuleExecutionProgram.matcherCall_supported "language-bottom" ["language", "subject"]
+        | topDown => exact RuleExecutionProgram.matcherCall_supported "language-top" ["language", "subject"])
     captured
   obtain ⟨reads, tests, shape⟩ := matcher_result_shape strategy patterns subject
   rw [shape] at matched
@@ -1879,10 +1852,10 @@ open Mettapedia.GSLT.LanguageDef.BindingSyntax
 private abbrev a (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
 private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (value : CettaTerm) : Atom := CettaWireAtom.encode value
-private abbrev patternValue (value : Pattern) : Atom := encoded (encodePattern value)
-private abbrev contextValue (context : OneHoleContext) : Atom := encoded (contextTerm context)
-private abbrev permissionValue (permissions : OperationalPermissions) : Atom := encoded (permissionsTerm permissions)
+protected abbrev encoded (value : CettaTerm) : Atom := CettaWireAtom.encode value
+private abbrev patternValue (value : Pattern) : Atom := ScopedObservation.encoded (encodePattern value)
+private abbrev contextValue (context : OneHoleContext) : Atom := ScopedObservation.encoded (contextTerm context)
+private abbrev permissionValue (permissions : OperationalPermissions) : Atom := ScopedObservation.encoded (permissionsTerm permissions)
 
 private inductive Helper where | focus
 private def Helper.head : Helper → String
@@ -1893,34 +1866,23 @@ private def equation (helper : Helper) : SpaceSemantics.Equation :=
   (program.equations.filter fun row => row.head == helper.head)[0]'(by cases helper; decide +kernel)
 private def environment (helper : Helper) (values : List Atom) : Subst := (helper.names.zip values).reverse
 
-private theorem helper_clause (helper : Helper) (values : List Atom)
-    (length : values.length = helper.names.length) :
-    clauses program helper.head values = [.evaluate (environment helper values) (equation helper).body] :=
-  PureData.named_equation_clause program helper.head (equation helper) helper.names values
-    (by cases helper; rfl) (by cases helper; decide +kernel) (by cases helper; decide) length
-
 private theorem helper_raw (helper : Helper) (index : Nat) (bounded : index < helper.names.length) :
     argumentIsRaw program helper.head index = true := by
   cases helper; simp only [Helper.names, List.length_cons, List.length_nil] at bounded
   all_goals interval_cases index <;> decide +kernel
+
+private theorem helper_row (helper : Helper) :
+    PureData.NamedRawRow program helper.head (equation helper) helper.names :=
+  ⟨by cases helper; rfl, by cases helper; decide +kernel, by cases helper; decide,
+    by cases helper; decide, by cases helper; decide, by cases helper; decide, helper_raw helper⟩
 
 private theorem helper_call (helper : Helper) (caller : Subst) (state : State)
     (arguments values : List Atom) (answer : Atom)
     (length : values.length = helper.names.length)
     (captured : arguments.map (applySubst caller) = values)
     (returned : PureReturns program (environment helper values) state (equation helper).body state answer) :
-    PureReturns program caller state (a helper.head arguments) state answer := by
-  apply PureData.raw_authored_call_return program caller (environment helper values) state state
-    helper.head arguments (equation helper).body answer
-    (by cases helper; decide) (by cases helper; decide) (by cases helper; decide)
-    (by cases helper; decide +kernel)
-  · intro index bounded
-    apply helper_raw helper index
-    have same : arguments.length = values.length := by simpa using congrArg List.length captured
-    omega
-  · rw [captured]
-    exact helper_clause helper values length
-  · exact returned
+    PureReturns program caller state (a helper.head arguments) state answer :=
+  (helper_row helper).returns caller state state arguments values answer length captured returned
 
 private theorem named_let_returns (caller : Subst) (state : State) (name : String)
     (expression value body answer : Atom) (fresh : Subst.lookup caller name = none)
@@ -1986,16 +1948,16 @@ physical positions are captured data throughout the computation. -/
 theorem focus_returns (state : State) (ordinal declarationIndex : Nat) (rule : RewriteRule)
     (permissions : OperationalPermissions) (address : List Nat)
     (context : OneHoleContext) (source target : Pattern) :
-    PureReturns program [] state (encoded (focusQueryTerm ordinal declarationIndex rule permissions address context source target))
-      state (encoded (focusObservationOptionTerm ordinal declarationIndex rule permissions address context source target)) := by
-  let values := [encoded (.natural ordinal), encoded (.natural declarationIndex), encoded (AuthoredRule.rewriteTerm rule),
-    permissionValue permissions, encoded (encodeList CettaTerm.natural address), contextValue context,
+    PureReturns program [] state (ScopedObservation.encoded (focusQueryTerm ordinal declarationIndex rule permissions address context source target))
+      state (ScopedObservation.encoded (focusObservationOptionTerm ordinal declarationIndex rule permissions address context source target)) := by
+  let values := [ScopedObservation.encoded (.natural ordinal), ScopedObservation.encoded (.natural declarationIndex), ScopedObservation.encoded (AuthoredRule.rewriteTerm rule),
+    permissionValue permissions, ScopedObservation.encoded (encodeList CettaTerm.natural address), contextValue context,
     patternValue source, patternValue target]
   let caller := environment .focus values
   let sourceBound := ("whole-source", patternValue (context.fill source)) :: caller
   let targetBound := ("whole-target", patternValue (context.fill target)) :: sourceBound
   apply helper_call .focus [] state _ values _ rfl
-    (by simp [values, encoded, CettaWireAtom.encode, CettaWireAtom.encodeMany, applySubst])
+    (by simp [values, ScopedObservation.encoded, CettaWireAtom.encode, CettaWireAtom.encodeMany, applySubst])
   rw [focus_shape]
   apply bool_if_returns caller state _ (permissions.permitsContext context)
   · exact Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleInstantiationExecution.ContextObservation.permitted_captured_returns caller state permissions context (v "permissions") (v "context")
@@ -2003,7 +1965,7 @@ theorem focus_returns (state : State) (ordinal declarationIndex : Nat) (rule : R
   · cases allowed : permissions.permitsContext context with
     | false =>
         simpa only [allowed, Bool.false_eq_true, ite_false, focusObservationOptionTerm,
-          encoded, CettaWireAtom.encode] using symbol_returns program caller state "None"
+          ScopedObservation.encoded, CettaWireAtom.encode] using symbol_returns program caller state "None"
     | true =>
         simp only [allowed, ite_true, focusObservationOptionTerm]
         apply named_let_returns caller state "whole-source" _ (patternValue (context.fill source)) _ _
@@ -2015,17 +1977,17 @@ theorem focus_returns (state : State) (ordinal declarationIndex : Nat) (rule : R
           · exact Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleInstantiationExecution.ContextObservation.fill_captured_returns sourceBound state context target (v "context") (v "target")
               (by simp [sourceBound, caller, values, environment, Helper.names, applySubst, Subst.lookup])
           · simpa [targetBound, sourceBound, caller, values, environment, Helper.names,
-              applySubst, applySubst.applySubstList, Subst.lookup, focusObservationTerm, encoded,
+              applySubst, applySubst.applySubstList, Subst.lookup, focusObservationTerm, ScopedObservation.encoded,
               CettaWireAtom.encode, CettaWireAtom.encodeMany] using
               PureData.template_return program targetBound state _ focus_template
 
 theorem focus_completed_iff (state after : State) (ordinal declarationIndex : Nat) (rule : RewriteRule)
     (permissions : OperationalPermissions) (address : List Nat)
     (context : OneHoleContext) (source target : Pattern) (answers input output : List Atom) :
-    (∃ fuel, run program fuel { state := state, control := .evaluate [] (encoded
+    (∃ fuel, run program fuel { state := state, control := .evaluate [] (ScopedObservation.encoded
         (focusQueryTerm ordinal declarationIndex rule permissions address context source target)) } =
       .complete after answers input output) ↔
-      after = state ∧ answers = [encoded
+      after = state ∧ answers = [ScopedObservation.encoded
         (focusObservationOptionTerm ordinal declarationIndex rule permissions address context source target)] ∧
         input = [] ∧ output = [] :=
   pure_returns_completed_iff program [] state state _ _
@@ -2036,10 +1998,10 @@ theorem focus_derivation_iff (state after : State) (ordinal declarationIndex : N
     (permissions : OperationalPermissions) (address : List Nat)
     (context : OneHoleContext) (source target : Pattern) (answers input output : List Atom) :
     DeclarativeSpec.Runs program
-      { state := state, control := .evaluate [] (encoded
+      { state := state, control := .evaluate [] (ScopedObservation.encoded
         (focusQueryTerm ordinal declarationIndex rule permissions address context source target)) }
       (.complete after answers input output) ↔
-      after = state ∧ answers = [encoded
+      after = state ∧ answers = [ScopedObservation.encoded
         (focusObservationOptionTerm ordinal declarationIndex rule permissions address context source target)] ∧
         input = [] ∧ output = [] :=
   pure_returns_derivation_iff program [] state state _ _
@@ -2049,25 +2011,25 @@ theorem focus_derivation_iff (state after : State) (ordinal declarationIndex : N
 theorem focus_success_iff (state : State) (ordinal declarationIndex : Nat) (rule : RewriteRule)
     (permissions : OperationalPermissions) (address : List Nat)
     (context : OneHoleContext) (source target : Pattern) :
-    (∃ fuel, run program fuel { state := state, control := .evaluate [] (encoded
+    (∃ fuel, run program fuel { state := state, control := .evaluate [] (ScopedObservation.encoded
         (focusQueryTerm ordinal declarationIndex rule permissions address context source target)) } =
-      .complete state [encoded (.application "Some"
+      .complete state [ScopedObservation.encoded (.application "Some"
         [focusObservationTerm ordinal declarationIndex rule permissions address context source target])] [] []) ↔
       permissions.permitsContext context = true := by
   rw [focus_completed_iff]
   cases allowed : permissions.permitsContext context <;>
-    simp [focusObservationOptionTerm, allowed, encoded, CettaWireAtom.encode, CettaWireAtom.encodeMany]
+    simp [focusObservationOptionTerm, allowed, ScopedObservation.encoded, CettaWireAtom.encode, CettaWireAtom.encodeMany]
 
 theorem focus_refusal_iff (state : State) (ordinal declarationIndex : Nat) (rule : RewriteRule)
     (permissions : OperationalPermissions) (address : List Nat)
     (context : OneHoleContext) (source target : Pattern) :
-    (∃ fuel, run program fuel { state := state, control := .evaluate [] (encoded
+    (∃ fuel, run program fuel { state := state, control := .evaluate [] (ScopedObservation.encoded
         (focusQueryTerm ordinal declarationIndex rule permissions address context source target)) } =
-      .complete state [encoded (.symbol "None")] [] []) ↔
+      .complete state [ScopedObservation.encoded (.symbol "None")] [] []) ↔
       permissions.permitsContext context = false := by
   rw [focus_completed_iff]
   cases allowed : permissions.permitsContext context <;>
-    simp [focusObservationOptionTerm, allowed, encoded, CettaWireAtom.encode, CettaWireAtom.encodeMany]
+    simp [focusObservationOptionTerm, allowed, ScopedObservation.encoded, CettaWireAtom.encode, CettaWireAtom.encodeMany]
 
 def receiptQueryTerm (permissions : OperationalPermissions) (receipt : Receipt) : CettaTerm :=
   focusQueryTerm receipt.job.ordinal receipt.job.declaration.declarationIndex receipt.job.declaration.authored

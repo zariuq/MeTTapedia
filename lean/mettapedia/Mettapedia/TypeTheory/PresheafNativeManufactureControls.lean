@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.PresheafNativeManufacture
-import Mettapedia.GSLT.Topos.PresheafElementaryToposControls
+module
+
+public import Mettapedia.TypeTheory.PresheafNativeManufacture
+public import Mettapedia.GSLT.Topos.PresheafElementaryToposControls
 
 /-!
 # Complete observations through the native manufacture
@@ -10,6 +12,8 @@ Their base readouts do not recover positions forgotten by a comparison.
 An independently sized authored closed theory exercises the composite
 presheaf-to-native action on a nonconstant representable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

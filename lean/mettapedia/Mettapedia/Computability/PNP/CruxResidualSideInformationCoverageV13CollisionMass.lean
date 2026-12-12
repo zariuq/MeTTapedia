@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCollisionMassCollisions
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCollisionMassSourceDetermined
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCollisionMassResolvedMass
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCollisionMassCollisions
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCollisionMassSourceDetermined
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCollisionMassResolvedMass
 
 /-!
 # PNP residual-side-information V13 collision/mass subcoverage
@@ -8,6 +10,8 @@ import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCollisionM
 This module packages the V13 residual-side-information collision and
 resolved-mass layer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

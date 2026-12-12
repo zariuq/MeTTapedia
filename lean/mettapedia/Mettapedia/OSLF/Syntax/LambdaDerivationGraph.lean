@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.LambdaCategoricalModel
-import Mettapedia.OSLF.Syntax.FreePresheafEventExtension
-import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
+module
+
+public import Mettapedia.OSLF.Syntax.LambdaCategoricalModel
+public import Mettapedia.OSLF.Syntax.FreePresheafEventExtension
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
 
 /-!
 # Proof-relevant events for the four-rule lambda presentation
@@ -11,6 +13,8 @@ tree. Substitution transports complete events, not only their endpoint
 relation; its identity, composition, and endpoint laws are proved below.
 The event object and its endpoint image are distinct semantic data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

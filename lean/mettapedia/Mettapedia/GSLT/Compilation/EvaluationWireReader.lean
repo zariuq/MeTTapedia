@@ -1,35 +1,48 @@
-import Mettapedia.GSLT.Compilation.EvaluationWirePaths
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationWirePaths
+import all Mettapedia.GSLT.Compilation.EvaluationWirePaths
+public import Batteries.Tactic.OpenPrivate
 
 /-! # Reading the object at a compiled evaluation port
 
 The wire has separate forms for constructor applications, strings, binding
 metadata and encoded lists. Decoding the current root allows an evaluator
 to recover its declaration's demanded position before a low-level edit. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationWirePaths
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern CollType)
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph
 open EvaluationMetagraphValues (tag name name_tag)
-open private form sym text names wireOption numeral kind cell from Mettapedia.GSLT.Compilation.EvaluationWirePaths
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths (cell)
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths (kind)
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths (numeral)
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths (wireOption)
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths (names)
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths (text)
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths (sym)
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths (form)
 
-private def readText : Tree → Option String
+def readText : Tree → Option String
   | .leaf (false :: bits) => name bits
   | _ => none
-private def readNum : Tree → Option Nat
+def readNum : Tree → Option Nat
   | .leaf (true :: false :: bits) => if name bits = some "z" then some 0 else none
   | .node h [v] => if name h = some "s" then (readNum v).map Nat.succ else none
   | _ => none
-private def readNames : Tree → Option (List String)
+def readNames : Tree → Option (List String)
   | .leaf (true :: false :: bits) => if name bits = some "nil" then some [] else none
   | .node h [v,rest] => if name h = some "cell" then do return (← readText v) :: (← readNames rest) else none
   | _ => none
-private def readOpt : Tree → Option (Option String)
+def readOpt : Tree → Option (Option String)
   | .leaf (true :: false :: bits) => if name bits = some "none" then some none else none
   | .node h [v] => if name h = some "some" then (readText v).map some else none
   | _ => none
-private def readKind : Tree → Option CollType
+def readKind : Tree → Option CollType
   | .leaf (true :: false :: bits) => match name bits with
     | some "vec" => some .vec | some "bag" => some .hashBag | some "set" => some .hashSet | _ => none
   | _ => none

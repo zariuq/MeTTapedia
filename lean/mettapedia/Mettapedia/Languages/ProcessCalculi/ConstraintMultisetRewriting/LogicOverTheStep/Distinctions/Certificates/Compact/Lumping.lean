@@ -1,4 +1,6 @@
-import Mettapedia.Cybernetics.ApproximateAdequacy.BisimulationMetric
+module
+
+public import Mettapedia.Cybernetics.ApproximateAdequacy.BisimulationMetric
 
 /-!
 # Lumpings: a chain and its quotient are at distance zero
@@ -30,6 +32,9 @@ of the quotient is a coupling bound of the chain, read through the map:
 So a certificate of the quotient certifies the chain; its size and its check depend on the number of
 classes, and the lumping itself is checked by sums of masses, without any product.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.VectorTabulationRoundtrip
-import Mettapedia.Logic.HOL.FunctionExtensionalityEtaExpansion
+module
+
+public import Mettapedia.Logic.HOL.VectorTabulationRoundtrip
+public import Mettapedia.Logic.HOL.FunctionExtensionalityEtaExpansion
 
 /-!
 # Observation and extensionality boundaries of vector reconstruction
@@ -10,6 +12,9 @@ observer. Whole-array equality instead uses the eta-licensed derived rule;
 that particular proof is explicitly outside FunctionExtensionalityFree.
 No native conversion policy is inferred from the absence of primitive funExt.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

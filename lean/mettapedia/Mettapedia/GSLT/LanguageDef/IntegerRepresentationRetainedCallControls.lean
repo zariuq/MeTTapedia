@@ -1,6 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.IntegerRepresentationRetainedCall
+module
+
+public import Mettapedia.GSLT.LanguageDef.IntegerRepresentationRetainedCall
+import all Batteries.Data.Except
 
 /-! # Retained operands, promotion and resource-failure controls -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

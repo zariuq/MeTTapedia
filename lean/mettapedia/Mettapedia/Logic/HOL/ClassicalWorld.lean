@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.ClassicalExcludedMiddle
-import Mettapedia.Logic.HOL.WitnessedWorld
-import Mettapedia.Logic.HOL.WorldEquality
+module
+
+public import Mettapedia.Logic.HOL.ClassicalExcludedMiddle
+public import Mettapedia.Logic.HOL.WitnessedWorld
+public import Mettapedia.Logic.HOL.WorldEquality
 
 /-!
 # The classical canonical world
@@ -16,6 +18,8 @@ classical world the 2-valued term model is built over.
 * `all_counterexample` from completeness + closed EM + `provable_all_of_emAll_dne`
   (the `emdne_all` route) + the ∃-witness of `¬φ`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

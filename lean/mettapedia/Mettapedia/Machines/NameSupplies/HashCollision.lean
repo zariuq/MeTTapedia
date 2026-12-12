@@ -1,11 +1,13 @@
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Data.Finset.Prod
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Fintype.Pigeonhole
-import Mathlib.Data.Fintype.Prod
+module
+
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Data.Finset.Prod
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Pigeonhole
+public import Mathlib.Data.Fintype.Prod
 
 /-!
 # Collision risk for fixed distinct name requests
@@ -15,6 +17,8 @@ digest space with equal weight. This models independent uniform answers to
 distinct queries. The pair bound is a finite counting result and applies to
 a keyed implementation only under a separate random-function justification.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -67,13 +71,14 @@ private theorem equalAt_card {n m : ℕ} (pair : Fin n × Fin n) (ordered : pair
 /-- Tables that give the same digest to two distinct requests. -/
 noncomputable def collisions (n m : ℕ) : Finset (Fin n → Fin m) := by
   classical
-  exact (orderedPairs n).biUnion (equalAt m)
+  let pairs : Finset (Fin n × Fin n) := (univ ×ˢ univ).filter fun pair => pair.1 < pair.2
+  exact pairs.biUnion fun pair => univ.filter fun hash => hash pair.1 = hash pair.2
 
 theorem mem_collisions_iff {n m : ℕ} (hash : Fin n → Fin m) :
     hash ∈ collisions n m ↔ ¬ Function.Injective hash := by
   classical
-  simp only [collisions, Finset.mem_biUnion, orderedPairs, Finset.mem_filter,
-    Finset.mem_product, Finset.mem_univ, true_and, equalAt]
+  simp only [collisions, Finset.mem_biUnion, Finset.mem_filter,
+    Finset.mem_product, Finset.mem_univ, true_and]
   constructor
   · rintro ⟨⟨i, j⟩, ordered, equal⟩ injective
     exact (ne_of_lt ordered) (injective equal)
@@ -94,7 +99,11 @@ theorem collision_count (n m : ℕ) :
   classical
   calc
     (collisions n m).card * m ≤ (∑ pair ∈ orderedPairs n, (equalAt m pair).card) * m :=
-      Nat.mul_le_mul_right _ Finset.card_biUnion_le
+      by
+        simpa [collisions, orderedPairs, equalAt] using Nat.mul_le_mul_right m
+          (Finset.card_biUnion_le
+            (s := (univ ×ˢ univ : Finset (Fin n × Fin n)).filter fun pair => pair.1 < pair.2)
+            (t := fun pair => (univ : Finset (Fin n → Fin m)).filter fun hash => hash pair.1 = hash pair.2))
     _ = ∑ pair ∈ orderedPairs n, (equalAt m pair).card * m := by rw [Finset.sum_mul]
     _ = (orderedPairs n).card * m ^ n := by
       apply Finset.sum_const_nat

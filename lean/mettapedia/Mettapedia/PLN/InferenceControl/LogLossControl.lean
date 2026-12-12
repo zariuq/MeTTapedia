@@ -1,5 +1,7 @@
-import Mettapedia.InformationTheory.PredictiveLogLoss
-import Mettapedia.ProbabilityTheory.BayesianInference.Information
+module
+
+public import Mettapedia.InformationTheory.PredictiveLogLoss
+public import Mettapedia.ProbabilityTheory.BayesianInference.Information
 
 /-!
 # Valuing computations by their gain on a target prediction
@@ -9,6 +11,8 @@ The hidden variable in this calculation is the target to be predicted.
 A policy that issues approximate answers pays a posterior KL penalty,
 in addition to its computation cost.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

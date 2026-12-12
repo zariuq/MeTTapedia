@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachine
-import Mettapedia.Machines.BranchLocalNeed.Representation
-import Mettapedia.Machines.BranchLocalNeed.InferenceControl
-import Mettapedia.Machines.BranchLocalNeed.LocalStepPaths
-import Mettapedia.GSLT.Causality.OccurrenceMachineHistory
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachine
+public import Mettapedia.Machines.BranchLocalNeed.Representation
+public import Mettapedia.Machines.BranchLocalNeed.InferenceControl
+public import Mettapedia.Machines.BranchLocalNeed.LocalStepPaths
+public import Mettapedia.GSLT.Causality.OccurrenceMachineHistory
 
 /-!
 # Exact preservation of the native scoped Need machine
@@ -15,6 +17,9 @@ commute exactly, including complete worlds, receipts, branch occurrences and
 work. This is a conservative operational image, not a typing theorem for the
 new first-class constructs or an adoption of the candidate evaluator.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

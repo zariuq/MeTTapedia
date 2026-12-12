@@ -1,5 +1,9 @@
-import Mettapedia.Logic.Prolog.ReaderProgram
-import Mettapedia.Logic.Prolog.SourceRuntimeRegression
+module
+
+public import Mettapedia.Logic.Prolog.ReaderProgram
+public meta import Mettapedia.Logic.Prolog.ReaderProgram
+public import Mettapedia.Logic.Prolog.SourceRuntimeRegression
+public meta import Mettapedia.Logic.Prolog.SourceRuntimeRegression
 
 /-!
 # Single-sided rule execution regressions
@@ -10,14 +14,17 @@ single-sided head matching from ordinary unification and pin guard-delayed
 commitment without introducing a rule evaluator.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Logic.Prolog.SingleSidedRuleRegression
 
 open ReaderOperator SourceSignature
 
-private def emptyImports : ReaderDirective.ImportProfile Unit :=
+def emptyImports : ReaderDirective.ImportProfile Unit :=
   fun _ => .ok []
 
-private def load (source : String) : Option SourceSignature.Program :=
+def load (source : String) : Option SourceSignature.Program :=
   (ReaderProgram.loadSourceWith
     (ReaderDirective.effectWith emptyImports) defaults source).toOption.map
       (fun result => result.program)
@@ -36,8 +43,8 @@ def rulesSource : String :=
 def rulesProgram : SourceSignature.Program :=
   (load rulesSource).getD []
 
-private def x : SourceSignature.Term := var "X" 0
-private def y : SourceSignature.Term := var "Y" 0
+def x : SourceSignature.Term := var "X" 0
+def y : SourceSignature.Term := var "Y" 0
 
 def answersForY (goal : SourceSignature.Goal) :
     Option (List String × Nat × Nat) :=

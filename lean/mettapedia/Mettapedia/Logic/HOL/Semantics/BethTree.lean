@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Semantics.BethHenkin
-import Mettapedia.Logic.HOL.Semantics.HenkinWitnessService
+module
+
+public import Mettapedia.Logic.HOL.Semantics.BethHenkin
+public import Mettapedia.Logic.HOL.Semantics.HenkinWitnessService
 
 /-!
 # Beth completeness on the tree of fair Henkin runs
@@ -52,6 +54,9 @@ clause when the body schedule is fair (`provable_ex_iff_bar`).
   disjunction clause fails.  `TermEnumeration` makes the schedules computable
   for encodable signatures.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,19 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedEquationSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedPresenceSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedInsertionPairControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedEquationSource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedEquationSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedPresenceSource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedPresenceSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedInsertionPairControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedInsertionPairControls
 
 /-! Named entry retains duplicate clauses, captured data and caller work.
 Constrained outputs remain a reference boundary, not an eager effect. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

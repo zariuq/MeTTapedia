@@ -1,4 +1,6 @@
-import Mettapedia.Computability.RegularLanguages.RegexPublicSearch
+module
+
+public import Mettapedia.Computability.RegularLanguages.RegexPublicSearch
 
 /-!
 # Conservative first-consumption rejection
@@ -15,6 +17,9 @@ classes; non-ASCII inputs and unknown/nullable graphs remain admitted. This
 file proves the graph/scan law, not the native analysis or injected-frontier C
 implementation. In particular it does not justify dropping an active thread.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

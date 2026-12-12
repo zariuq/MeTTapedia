@@ -6,19 +6,22 @@ test example counts, and coverage tracking.
 
 Phase E of the GF-aligned English plan.
 -/
+module
 
-import Mettapedia.Languages.GF.OntologyCNL
-import Mettapedia.Languages.GF.OntologyCNLEng
-import Mettapedia.Languages.GF.PolicyProcessCNL
-import Mettapedia.Languages.GF.PolicyProcessCNLEng
-import Mettapedia.Languages.GF.ReportCNL
-import Mettapedia.Languages.GF.ReportCNLEng
-import Mettapedia.Languages.GF.CommentCNL
-import Mettapedia.Languages.GF.CommentCNLEng
-import Mettapedia.Languages.GF.PaperCNL
-import Mettapedia.Languages.GF.PaperCNLEng
-import Mettapedia.Languages.GF.PaperCNLLatex
-import Mettapedia.Languages.GF.MetaCNL
+public import Mettapedia.Languages.GF.OntologyCNL
+public import Mettapedia.Languages.GF.OntologyCNLEng
+public import Mettapedia.Languages.GF.PolicyProcessCNL
+public import Mettapedia.Languages.GF.PolicyProcessCNLEng
+public import Mettapedia.Languages.GF.ReportCNL
+public import Mettapedia.Languages.GF.ReportCNLEng
+public import Mettapedia.Languages.GF.CommentCNL
+public import Mettapedia.Languages.GF.CommentCNLEng
+public import Mettapedia.Languages.GF.PaperCNL
+public import Mettapedia.Languages.GF.PaperCNLEng
+public import Mettapedia.Languages.GF.PaperCNLLatex
+public import Mettapedia.Languages.GF.MetaCNL
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.CNLIndex
 

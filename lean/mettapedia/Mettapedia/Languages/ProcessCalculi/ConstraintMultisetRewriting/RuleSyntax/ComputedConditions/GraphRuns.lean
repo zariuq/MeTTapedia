@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Runs
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Runs
 
 /-!
 # The program at the graph along runs
@@ -21,6 +23,9 @@ each call row equal to its point.
   reads as a bag, the admitted firings of the program at the graph are the point firings of the admitted
   evaluated firings, with the same choices.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -135,17 +140,19 @@ variable {O : Type} [DecidableEq O] {I : Interpretation ℕ Expr} {P : Set (Rule
 theorem rewritesBy_graph_iff {B B' : Multiset Expr} :
     RewritesBy (specialized rows (groundGraph I) P) B B' ↔ ∃ ρ ∈ P, EvalStep I ρ B B' := by
   constructor
-  · rintro ⟨r, ⟨ρ, inP, points, lengths, onGraph, rfl⟩, single⟩
+  · rintro ⟨r, member, single⟩
+    obtain ⟨ρ, inP, points, lengths, onGraph, rfl⟩ := mem_specialized.mp member
     exact ⟨ρ, inP, (graphStep_iff I ρ B B').mpr ⟨points, lengths, onGraph, single⟩⟩
   · rintro ⟨ρ, inP, evaluates⟩
     obtain ⟨points, lengths, onGraph, single⟩ := (graphStep_iff I ρ B B').mp evaluates
-    exact ⟨ρ.at rows points, ⟨ρ, inP, points, lengths, onGraph, rfl⟩, single⟩
+    exact ⟨ρ.at rows points, mem_specialized.mpr ⟨ρ, inP, points, lengths, onGraph, rfl⟩, single⟩
 
 /-- **The rules of the program at the ground graph are in the wider fragment.** -/
 theorem specialized_fragment (noCollect : ∀ ρ ∈ P, ρ.rule.collect = [])
     (guards : ∀ ρ ∈ P, ρ.rule.body.checks.all isGuard = true) (restricted : ∀ ρ ∈ P, ρ.RangeRestrictedWith) :
     ∀ r ∈ specialized rows (groundGraph I) P, DeterminedPositive r := by
-  rintro r ⟨ρ, inP, points, lengths, onGraph, rfl⟩
+  intro r member
+  obtain ⟨ρ, inP, points, lengths, onGraph, rfl⟩ := mem_specialized.mp member
   exact at_fragment ρ lengths (fun g inside y => ground_of_graph (onGraph g inside) y) (noCollect ρ inP)
     (guards ρ inP) (restricted ρ inP)
 
@@ -206,8 +213,8 @@ theorem graph_to_evaluated_along_run (evaluable : ∀ ρ ∈ P, ρ.Evaluable) {s
     (reads : ∃ bag, ReadsBag s bag) (h : Firing O E (specialized rows (groundGraph I) P) PUnit.unit)
     (admitted : (step X O E (specialized rows (groundGraph I) P)).Admits (s := t) h) :
     ∃ (ρ : RuleWithCondition ℕ Tm) (pts : List EvalPoint) (c : Choice O (Subst rowSig))
-      (mE : ρ.evalAt pts ∈ evaluated I P)
-      (mP : ρ.at rows (ρ.pointRows pts) ∈ specialized rows (groundGraph I) P),
+      (mE : (evaluated I P).Occurrences (ρ.evalAt pts))
+      (mP : (specialized rows (groundGraph I) P).Occurrences (ρ.at rows (ρ.pointRows pts))),
       ρ ∈ P ∧ h = pointFiring (A := Presentation.Schematic.A) ρ (ρ.pointRows pts) mP c ∧
       (step X O E (evaluated I P)).Admits (s := t) (evalFiring ρ pts mE c) := by
   obtain ⟨bag, rowsOf, readsT, -⟩ := evaluated_run_reads (fun ρ inP t inProduce x vars =>

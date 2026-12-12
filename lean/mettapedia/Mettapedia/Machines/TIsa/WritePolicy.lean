@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.WordExecution
+module
+
+public import Mettapedia.Machines.TIsa.WordExecution
 
 /-!
 # Framing t-ISA execution by its writes
@@ -7,6 +9,9 @@ A policy bounds register writes and stores through capabilities. The
 invariant only needs to be closed under those writes and fuel accounting.
 The same rule applies to branches, bounded loops and early returns.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

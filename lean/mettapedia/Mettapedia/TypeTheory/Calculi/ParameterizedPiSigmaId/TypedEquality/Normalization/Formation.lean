@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Views
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Views
 
 /-!
 # Validity of type formation
@@ -11,6 +13,8 @@ codomains are. Relatedness takes both a change of terms and a change of
 substitution, so formation, its substitution stability and the congruence
 rule are instances of one statement.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

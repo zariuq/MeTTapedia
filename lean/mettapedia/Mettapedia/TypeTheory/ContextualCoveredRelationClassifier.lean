@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.ContextualImageFactorization
-import Mettapedia.TypeTheory.ContextualEnumerationCovers
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerClassifier
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerFunctor
+module
+
+public import Mettapedia.TypeTheory.ContextualImageFactorization
+public import Mettapedia.TypeTheory.ContextualEnumerationCovers
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerClassifier
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerFunctor
 
 /-!
 # Actual covered-relation objects and membership pullbacks
@@ -17,6 +19,9 @@ The cover condition concerns the complete future of each retained parameter;
 it does not classify every map with merely pointwise existential small fibres
 or establish a universal small-map representation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetDefinitions
-import Mettapedia.Logic.HOL.Embedding.ZFSetWellFoundedRecursion
-import Mettapedia.Logic.HOL.Embedding.ZFSetInductiveRecursion
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetDefinitions
+public import Mettapedia.Logic.HOL.Embedding.ZFSetWellFoundedRecursion
+public import Mettapedia.Logic.HOL.Embedding.ZFSetInductiveRecursion
+import all Init.Prelude
 
 /-!
 # A definition by equations whose calls go down a bound has a set model
@@ -74,6 +77,9 @@ model (`containsItself_no_setModel`): the value would descend forever in the str
 A call that stands in a field which is not recursive is outside that shape, and the equation
 can have a solution (`closedField_equation_has_solution`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -904,12 +910,12 @@ private theorem nodup_reverse_of {α : Type} {l : List α} (h : l.Nodup) : l.rev
       intro same
       exact (List.nodup_cons.mp h).1 (same ▸ List.mem_reverse.mp hx)
 
-private theorem levelPat_linear (k : DeclName) (n : Nat) : Linear (levelPat k n) := by
+theorem levelPat_linear (k : DeclName) (n : Nat) : Linear (levelPat k n) := by
   unfold Linear levelPat
   rw [patVars, levelArgs_indices]
   exact nodup_reverse_of List.nodup_range
 
-private theorem levelPat_complete (k : DeclName) (n : Nat) (i : Fin n) :
+theorem levelPat_complete (k : DeclName) (n : Nat) (i : Fin n) :
     i.val ∈ patVars (levelPat k n) := by
   rw [levelPat, patVars, levelArgs_indices, List.mem_reverse, List.mem_range]
   exact i.isLt
@@ -1105,7 +1111,7 @@ private theorem envList_two (η : Env.{u} 2) : envList η = [η 1, η 0] := by
   rw [htail]
   rfl
 
-private theorem nil_subst_eq :
+theorem nil_subst_eq :
     (CTm.const zeroN : CTm Head 0) =
       (CTm.const zeroN).subst
         (Fin.append (fun j : Fin 0 => CTm.app (CTm.const lengthN) (CTm.var (Fin.elim0 j)))

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostSemanticAtomAlignment
-import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostSemanticAtomAlignment
+public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
 
 /-!
 # Reify and restoration congruence over explicit semantic leaves
@@ -12,6 +14,9 @@ explicit.  Reification into a common semantic apex and supported restoration
 then propagate the supplied leaf equalities structurally.  The older
 free-variable-only congruence is retained as a derived special case.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

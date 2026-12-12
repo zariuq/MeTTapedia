@@ -1,13 +1,18 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedPrimitiveQuery
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedMatchFailure
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedClauseFailure
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceEpochInvariant
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlAdministrativeSteps
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedPrimitiveQuery
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedMatchFailure
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedClauseFailure
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceEpochInvariant
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlAdministrativeSteps
 
 /-! A settled service request has no cached answer. If its row were present,
 the actual prepared query rule would give a step, contradicting exhaustion.
 A paused request provides no such absence evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

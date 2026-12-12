@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordBeta
-import Mettapedia.GSLT.Control.SestoftReduction
-import Mettapedia.GSLT.Control.LocalStrategyDepth
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordBeta
+public import Mettapedia.GSLT.Control.SestoftReduction
+public import Mettapedia.GSLT.Control.LocalStrategyDepth
 
 /-! # Reading the lambda strategies from the actual compiler result
 
@@ -9,6 +11,9 @@ subsidiary availability. Their laws apply to every lambda input and both
 physical argument layouts. The comparison uses the reference witness as
 its event, with bindings in the order required by the guest matcher.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.SestoftAgreement
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
@@ -32,14 +37,14 @@ def lambdaWord (m : Reading) : Word := if m.underBinder then [.field "body"] els
 def names (s : Bool) : Beta.Names := ⟨"App","Lam","body","argument",s⟩
 def witness (s : Bool) : Record Witness := fun _ b a => .rule 0 ((names s).captures b a) []
 
-private def ordinary (key : String) := TermParam.simple key (.base "Term")
+def ordinary (key : String) := TermParam.simple key (.base "Term")
 def appPorts (s : Bool) :=
   if s then [ordinary "argument",ordinary "function"] else [ordinary "function",ordinary "argument"]
 def lamPorts := [TermParam.abstraction "body" (.base "Term")]
 
 def available (p : Program) (m : Reading) := (p.catalogue.lookup m.key).isSome
 
-private def readsMode (p : Program) (m : Reading) :=
+def readsMode (p : Program) (m : Reading) :=
   (p.catalogue.lookup m.key).all fun d =>
     d.values.isNone && (d.rows.lookup "Ok" == some [.root]) &&
     (d.rows.lookup "App" == some (applicationWord m)) && (d.rows.lookup "Lam" == some (lambdaWord m)) &&
@@ -88,34 +93,36 @@ theorem Laws.subsidiary {p s} (l : Laws p s) {m} (allowed : available p m = true
 theorem Laws.accepts {p s} (l : Laws p s) {m} (allowed : available p m = true) (t : Pattern) :
     p.interface.accepts m.key t = true := by
   obtain ⟨d,found⟩ := Option.isSome_iff_exists.mp allowed
-  simp [Program.interface,found,(l.mode m d found).1]
+  simp [Program.interface,Strategies.interface,Program.strategies,found,(l.mode m d found).1]
 
 theorem Laws.appWord {p s} (l : Laws p s) {m} (allowed : available p m = true) (f a) :
     p.interface.word m.key (app s f a) = applicationWord m := by
   obtain ⟨d,found⟩ := Option.isSome_iff_exists.mp allowed
-  simp [Program.interface,app,found,(l.mode m d found).2.2.1]
+  simp [Program.interface,Strategies.interface,Strategies.word,Program.strategies,app,found,(l.mode m d found).2.2.1]
 
 theorem Laws.absWord {p s} (l : Laws p s) {m} (allowed : available p m = true) (display b) :
     p.interface.word m.key (lam display b) = lambdaWord m := by
   obtain ⟨d,found⟩ := Option.isSome_iff_exists.mp allowed
-  simp [Program.interface,lam,found,(l.mode m d found).2.2.2.1]
+  simp [Program.interface,Strategies.interface,Strategies.word,Program.strategies,lam,found,(l.mode m d found).2.2.2.1]
 
 theorem Laws.okWord {p s} (l : Laws p s) {m} (allowed : available p m = true) :
     p.interface.word m.key (.apply "Ok" []) = [.root] := by
   obtain ⟨d,found⟩ := Option.isSome_iff_exists.mp allowed
-  simp [Program.interface,found,(l.mode m d found).2.1]
+  simp [Program.interface,Strategies.interface,Strategies.word,Program.strategies,found,(l.mode m d found).2.1]
 
 theorem Laws.funPlace {p s} (l : Laws p s) (f a) : p.interface.locate (app s f a) "function" =
     some (⟨f,fun y => app s y a⟩ : Place Pattern) := by
-  cases s <;> simp only [Program.interface,place,app,l.functionFields,bind,Except.toOption,Option.bind] <;> rfl
+  cases s <;> simp only [Program.interface,Strategies.interface,Program.strategies,place,app,l.functionFields,
+    bind,Except.toOption,Option.bind] <;> rfl
 
 theorem Laws.argPlace {p s} (l : Laws p s) (f a) : p.interface.locate (app s f a) "argument" =
     some (⟨a,fun y => app s f y⟩ : Place Pattern) := by
-  cases s <;> simp only [Program.interface,place,app,l.functionFields,bind,Except.toOption,Option.bind] <;> rfl
+  cases s <;> simp only [Program.interface,Strategies.interface,Program.strategies,place,app,l.functionFields,
+    bind,Except.toOption,Option.bind] <;> rfl
 
 theorem Laws.bodyPlace {p s} (l : Laws p s) (d b) : p.interface.locate (lam d b) "body" =
     some (⟨b,lam d⟩ : Place Pattern) := by
-  simp only [Program.interface,place,lam,l.bodyField,bind,Except.toOption,Option.bind]
+  simp only [Program.interface,Strategies.interface,Program.strategies,place,lam,l.bodyField,bind,Except.toOption,Option.bind]
   rfl
 
 theorem Laws.scan {p s} (l : Laws p s) (t : Pattern) : p.interface.roots t = Beta.contractum (names s) t := by

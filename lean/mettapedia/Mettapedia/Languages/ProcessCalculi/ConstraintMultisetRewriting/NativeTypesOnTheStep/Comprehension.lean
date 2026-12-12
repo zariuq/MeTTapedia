@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFull
-import Mettapedia.OSLF.PresheafNativeType.InternalLanguage
-import Mathlib.CategoryTheory.Subfunctor.Equalizer
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFull
+public import Mettapedia.OSLF.PresheafNativeType.InternalLanguage
+public import Mathlib.CategoryTheory.Subfunctor.Equalizer
 
 /-!
 # A firing's information as a comprehension, and typing after the match
@@ -33,6 +35,9 @@ presheaf topos of native type theory.
 no solution types every row (`typedAfterMatch_of_not_solvable`): the comprehension is empty, so
 admission must keep asking solvability, as the step does.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.ModuleTyping
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+module
+
+public import Mettapedia.GSLT.Compilation.ModuleTyping
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 
 /-! # Formation queries from the MeTTa S-expression presentation
 
@@ -7,6 +9,9 @@ An empty vector is a legal list of children in an S-expression. Changing
 that vector to a bag makes this constructor ill-typed. Both conclusions
 concern the Transform program obtained from the presentation file.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.ModuleTyping.Controls
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -18,15 +23,15 @@ section
 #module_file "../../../../../metta/gslt/module/MeTTaSExpressionPresentation.module"
 end
 
-private def parsed := ModuleProgram.read MeTTaSExpressionPresentation.library MeTTaSExpressionPresentation.module
+def parsed := ModuleProgram.read MeTTaSExpressionPresentation.library MeTTaSExpressionPresentation.module
 
 set_option maxRecDepth 8192
 set_option cbv.maxSteps 2000000
-private theorem loaded : parsed.toOption.isSome = true := by decide_cbv
+theorem loaded : parsed.toOption.isSome = true := by decide_cbv
 
 def entry := parsed.toOption.get loaded
 
-private def sexpr (kind : CollType) : Pattern := .apply "SExpr" [.collection kind [] none]
+def sexpr (kind : CollType) : Pattern := .apply "SExpr" [.collection kind [] none]
 
 theorem no_rewrites : entry.language.rewrites = [] := by decide_cbv
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Conservative extensions of a five-field language
@@ -47,6 +49,8 @@ What is *not* here is named at the end: rule-schema encoding, and the
 specialization theorem that would compile an extension back into core
 rewrites.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Core.ConservativeExtension
 
@@ -237,7 +241,7 @@ def emptyCore : CoreLanguage where
   equations := []
   rewrites := []
 
-private def soleJudgment : JudgmentDecl := { head := "Typed", arity := 2 }
+def soleJudgment : JudgmentDecl := { head := "Typed", arity := 2 }
 
 /-- A non-empty extension of the empty core. -/
 def oneJudgmentExtension : Extension emptyCore where
@@ -274,9 +278,9 @@ The declaration language is an ordinary five-field core, and declarations
 encode into its patterns.  So an extension is a program of a language, not a
 new kind of object. -/
 
-private def declType : TypeDecl := TypeDecl.plain "Decl"
+def declType : TypeDecl := TypeDecl.plain "Decl"
 
-private def declConstructor (label : String) : GrammarRule :=
+def declConstructor (label : String) : GrammarRule :=
   { label := label, category := "Decl", params := [], syntaxPattern := [] }
 
 /-- **The coGSLT in which extensions are written.**  Five fields, no

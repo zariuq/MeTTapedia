@@ -1,5 +1,7 @@
-import Mathlib.SetTheory.ZFC.Basic
-import Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority
+module
+
+public import Mathlib.SetTheory.ZFC.Basic
+public import Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority
 
 /-!
 # External semantics for a selected Megalodon set-operation fragment
@@ -22,6 +24,9 @@ the semantics is non-vacuous.  This remains a proper operation fragment: it
 does not claim replacement, foundation, choice, Grothendieck universes, or the
 full HOTG preamble.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

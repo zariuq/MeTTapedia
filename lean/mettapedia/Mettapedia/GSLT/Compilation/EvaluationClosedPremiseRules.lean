@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationClosedPremiseRounds
-import Mettapedia.GSLT.Compilation.EvaluationNonlinearPatternCoverage
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationClosedPremiseRounds
+public import Mettapedia.GSLT.Compilation.EvaluationNonlinearPatternCoverage
 
 /-! # The finite physical rules of a closed step table
 
@@ -7,6 +9,9 @@ All schemas have the same instantiation semantics. The complete set of
 makes of every enabled instance is added to the entry snapshot. Indexed
 registers in the constructor schemas range independently at every arity.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ClosedPremises.Physical
 open Mettapedia.OSLF.MeTTaIL Syntax Match ReferenceStep
@@ -246,6 +251,25 @@ theorem snapshot_miss_iff {l} (p : Program l) (links : List Header) (arrivals : 
       ¬∃ v, Step rel l t v := by
   rw [snapshots_eq p links arrivals allowed] at asked ⊢
   exact miss_iff p arrivals rel t typed n asked
+
+/-- Execute all writes of one chosen rule instance against the entry store.
+A serial scheduler may select this instance while another enabled positive
+rule is still waiting. -/
+def Schema.fireOne (r : Schema) (b : Bindings) (store : List ClosedPremises.Fact) : Option (List ClosedPremises.Fact) :=
+  if (r.reads.map (Fact.fill b)).all store.contains && (r.absent.map (Fact.fill b)).all (fun f => !store.contains f) then
+    some ((store ++ r.makes.map (Fact.fill b)).eraseDups)
+  else none
+
+theorem Schema.fireOne_spec (r : Schema) (b : Bindings) (store : List ClosedPremises.Fact) {next}
+    (fired : r.fireOne b store = some next) :
+    (∀ a ∈ r.reads, Fact.fill b a ∈ store) ∧ (∀ a ∈ r.absent, Fact.fill b a ∉ store) ∧
+      ∀ a, a ∈ next ↔ a ∈ store ∨ a ∈ r.makes.map (Fact.fill b) := by
+  unfold fireOne at fired
+  split at fired
+  next ok =>
+    cases fired
+    simpa [List.all_eq_true] using ok
+  next => contradiction
 
 /-- Under serial firing, closing a ready question and then testing absence
 can precede publication of its positive answer. This schedule starts from

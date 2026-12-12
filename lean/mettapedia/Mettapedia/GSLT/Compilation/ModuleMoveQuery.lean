@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.ModuleProgram
-import Mettapedia.GSLT.Compilation.DemandMembershipVerdict
-import Mettapedia.GSLT.Compilation.CompiledDemandRunner
+module
+
+public import Mettapedia.GSLT.Compilation.ModuleProgram
+public import Mettapedia.GSLT.Compilation.DemandMembershipVerdict
+public import Mettapedia.GSLT.Compilation.CompiledDemandRunner
 
 /-! # Asking a checked module for a particular move
 
@@ -8,6 +10,9 @@ Successive queries reuse the compiled clauses. Each query starts its own
 demand table and can return as soon as the target row appears. A negative
 answer requires certified exhaustion.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.ModuleProgram
 
 open Mettapedia.OSLF.MeTTaIL.Syntax

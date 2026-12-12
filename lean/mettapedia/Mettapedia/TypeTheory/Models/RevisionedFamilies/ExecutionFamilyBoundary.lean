@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Models.RevisionedFamilies.CapabilityFamilyGSLTIL
-import Mettapedia.Logic.Bridges.WMExecutableTraceGSLTIL
+module
+
+public import Mettapedia.TypeTheory.Models.RevisionedFamilies.CapabilityFamilyGSLTIL
+public import Mettapedia.Logic.Bridges.WMExecutableTraceGSLTIL
 
 /-!
 # Execution evidence versus observable dependent answer families
@@ -13,6 +15,9 @@ typed executions maps to one and the same observable receipt.
 This separates semantic dependent transport from retention of machine or
 rule-occurrence history, while connecting them by explicit maps.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 set_option autoImplicit false

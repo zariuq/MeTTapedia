@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.ContextualDeltaHandlers
-import Mettapedia.GSLT.Dynamics.ContextualWorldMerge
-import Mettapedia.GSLT.LanguageDef.GSLTILFiniteRevisionRouteBridge
+module
+
+public import Mettapedia.GSLT.Dynamics.ContextualDeltaHandlers
+public import Mettapedia.GSLT.Dynamics.ContextualWorldMerge
+public import Mettapedia.GSLT.LanguageDef.GSLTILFiniteRevisionRouteBridge
 
 /-!
 # Contextual deltas and commit authority on retained GSLT-IL routes
@@ -24,6 +26,9 @@ The occurrence display must precede lossy path erasure.  The canary has two
 routes with equal generated execution paths but different physical occurrence
 identities and therefore different deltas.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

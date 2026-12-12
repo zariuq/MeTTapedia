@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.BindingIntegrationSyntax
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.BindingIntegrationAdmission
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.BindingIntegrationRows
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.BindingIntegrationWorlds
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.BindingIntegrationSyntax
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.BindingIntegrationAdmission
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.BindingIntegrationRows
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.BindingIntegrationWorlds
 
 /-!
 # Binding application, schematic activation and a counted world event
@@ -17,6 +19,9 @@ fresh target declaration frame. The compared store is the held firing's full
 information, including capture equations, rather than only its base rule.
 The construction does not choose a universal store or firing discipline.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -185,16 +190,16 @@ namespace PipelineExample
 
 open Rows.Example (signature nullary ambient locals target atom body closedBody initial caller localPoint)
 
-private instance : DecidableEq signature.Srt := inferInstanceAs (DecidableEq Unit)
+instance : DecidableEq signature.Srt := inferInstanceAs (DecidableEq Unit)
 
-private def encodeHead {Names : Type} [Encodable Names] :
+def encodeHead {Names : Type} [Encodable Names] :
     CommonABT.Head (ContextualFamily.signature signature (nullary Names)) → Presentation.Payloads.Head
   | ⟨(), .inl .pair⟩ => .symbol 0
   | ⟨(), .inl .lam⟩ => .symbol 1
   | ⟨(), .inl (.atom value)⟩ => .symbol (value + 2)
   | ⟨(), .inr (.mk name)⟩ => .hole (Encodable.encode name)
 
-private def decodeHead {Names : Type} [Encodable Names] :
+def decodeHead {Names : Type} [Encodable Names] :
     Presentation.Payloads.Head → Option
       (CommonABT.Head (ContextualFamily.signature signature (nullary Names)))
   | .symbol 0 => some ⟨(), .inl .pair⟩
@@ -203,7 +208,7 @@ private def decodeHead {Names : Type} [Encodable Names] :
   | .hole code => (Encodable.decode code).map fun name => ⟨(), .inr (.mk name)⟩
   | _ => none
 
-private theorem decode_encode {Names : Type} [Encodable Names] :
+theorem decode_encode {Names : Type} [Encodable Names] :
     ∀ head : CommonABT.Head (ContextualFamily.signature signature (nullary Names)),
       decodeHead (encodeHead head) = some head
   | ⟨(), .inl .pair⟩ => rfl
@@ -285,7 +290,7 @@ theorem compiled_application_executes (n : Nat) :
       instantiateObservation (localPoint n) parameter = instantiateObservation caller argument)
       schema.params (captures initial false) := .cons rfl .nil
   exact Pipeline.application_materializes catalogue captures {false, true} {schema.toRule} initial false 0
-    template arguments sourceCode rfl (Set.mem_singleton _) (by decide) (by decide)
+    template arguments sourceCode rfl ⟨PUnit.unit, rfl⟩ (by decide) (by decide)
     caller Rows.Example.initial_known (localPoint n) known captureModel targetCode
 
 def capturedParameter : Term (ContextualFamily.signature signature result.frame.arity) [] () :=
@@ -350,7 +355,7 @@ theorem compiled_application_with_capture_solver (n : Nat) :
       schema.params (captures initial false) := .cons rfl .nil
   obtain ⟨_, _, _, _, _, point, _, named, readback, residual, model, factor⟩ :=
     Pipeline.application_materializes_with_solver catalogue captures {false, true} {schema.toRule}
-      initial false 0 template arguments sourceCode rfl (Set.mem_singleton _) (by decide) (by decide)
+      initial false 0 template arguments sourceCode rfl ⟨PUnit.unit, rfl⟩ (by decide) (by decide)
       caller Rows.Example.initial_known (localPoint n) known captureModel targetCode
       captureProblem captureAnswer capture_principal capture_is_in_full_information
   refine ⟨residual, model, ?_, ?_⟩

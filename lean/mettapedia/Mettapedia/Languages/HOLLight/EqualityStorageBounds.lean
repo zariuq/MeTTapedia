@@ -1,6 +1,10 @@
-import Mettapedia.Languages.HOLLight.EqualityExpansion
-import Mettapedia.Languages.HOLLight.StorageSize
-import Mettapedia.Languages.HOLLight.PrimitiveStorageBounds
+module
+
+public import Mettapedia.Languages.HOLLight.EqualityExpansion
+public import Mettapedia.Languages.HOLLight.StorageSize
+public import Mettapedia.Languages.HOLLight.PrimitiveStorageBounds
+
+@[expose] public section
 
 /-!
 # Full payload bounds for equality proof expansion

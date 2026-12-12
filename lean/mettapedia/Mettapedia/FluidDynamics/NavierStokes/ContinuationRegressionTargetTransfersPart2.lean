@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.ContinuationRegressionTargetTransfersPart1
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ContinuationRegressionTargetTransfersPart1
 
 /-!
 # Continuation target transfer, BKM/uniform, repaired/unrepaired, and zero-output regression checks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.AdmissionRewriting.Syntax
+module
+
+public import Mettapedia.Machines.AdmissionRewriting.Syntax
 
 /-!
 # The admission normalizer: one bottom-up pass, invariant under every step
@@ -17,6 +19,8 @@ This file proves:
 * `confluent`, `canonical`, `normalForm_unique`: rewriting is confluent, convertible terms
   share one normal form, and a term's irreducible reducts are all its normal form.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.CriticalScalingTransportCanaries
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.CriticalScalingTransportCanaries
 
 /-!
 # Navier-Stokes critical-scaling transport canary regressions
 
 Regression aliases for the finite critical-scaling transport canaries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

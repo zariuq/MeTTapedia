@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ScopedAuthoritativeSlotCompilation
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Evaluation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ScopedAuthoritativeSlotCompilation
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Evaluation
 
 /-!
 # Template scope, part 5: the scope-policy spectrum
@@ -38,6 +40,8 @@ frames of `ScopedAuthoritativeSlotCompilation`: the flat store with fresh
 activation slots is exactly the materialized frame, and a declared-unbound
 local shields the outer slot of the same spelling.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

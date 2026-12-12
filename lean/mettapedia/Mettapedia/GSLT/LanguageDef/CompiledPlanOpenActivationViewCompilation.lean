@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CompiledPlanActivationViewCompilation
-import Mettapedia.GSLT.LanguageDef.ConstructorGuidedUnificationCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanActivationViewCompilation
+public import Mettapedia.GSLT.LanguageDef.ConstructorGuidedUnificationCompilation
 
 /-!
 # Open activation views for compiled plans
@@ -17,6 +19,8 @@ rigid open roots to the existing proved Martelli--Montanari decomposition.
 The recognizer is intentionally not wired into physical admission here: that
 requires the separate recursive matcher/rollback refinement.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CompiledPlanOpenActivationViewCompilation
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.StructuralInclusion
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef.StructuralCategory
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.StructuralInclusion
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef.StructuralCategory
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
 
 /-!
 # Source-preserving coproduct with a generated calculus
@@ -22,6 +24,9 @@ The present construction intentionally accepts generated calculi without a
 rooted conversion authority.  A conversion root is unique global authority,
 not an appendable row, and requires a separate conflict-resolution policy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

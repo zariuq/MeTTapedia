@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureRecoveryData
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureRecoveryData
 
 /-!
 # Finite-stage reconstruction of formation rules
@@ -8,6 +10,9 @@ reflection aligns shared annotations, while the primitive case recovers the
 independently authored name and its exact source and target declarations.
 Equalizer lifts retain the supplied commutativity derivation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

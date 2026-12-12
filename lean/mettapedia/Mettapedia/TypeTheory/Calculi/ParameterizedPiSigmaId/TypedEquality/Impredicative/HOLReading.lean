@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Package
-import Mettapedia.Logic.HOL.ProofSyntaxModulo
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Package
+public import Mettapedia.Logic.HOL.ProofSyntaxModulo
 
 /-!
 # HOL signatures read inside a package of proposition codes
@@ -30,6 +32,8 @@ constants are typed at their carriers. Under the laws:
   read as identity (`impIntro`, `impElim`, `allIntro`, `allElim`,
   `equal_holds_eq`, `reflIntro`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

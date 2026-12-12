@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalHeaderFormation
-import Mathlib.Data.Fintype.Fin
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalHeaderFormation
+public import Mathlib.Data.Fintype.Fin
 
 /-!
 # Deciding bounds on supplied declaration derivations
@@ -8,6 +10,8 @@ The structural decision procedures inspect every annotation and every actual
 premise occurrence of a supplied finite derivation. They decide declaration
 rank bounds, without deciding formation or assuming a semantic interpreter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

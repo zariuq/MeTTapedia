@@ -1,8 +1,13 @@
-import Mettapedia.Languages.CHR.Refinement
+module
+
+import all Batteries.Data.Except
+public import Mettapedia.Languages.CHR.Refinement
 
 /-! Ground source controls for occurrences, propagation history, refined
 head order, literal identity and Prolog integer arithmetic. These do not
 substitute for the source-to-native controller correspondence. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

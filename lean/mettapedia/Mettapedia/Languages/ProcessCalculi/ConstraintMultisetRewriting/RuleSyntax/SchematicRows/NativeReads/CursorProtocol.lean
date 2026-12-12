@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Cursor.StampedSnapshots
-import Mettapedia.Machines.Cursor.Protocol
+module
+
+public import Mettapedia.Machines.Cursor.StampedSnapshots
+public import Mettapedia.Machines.Cursor.Protocol
 
 /-!
 # A fallible native reader realizes the existing captured-view protocol
@@ -10,6 +12,8 @@ Every write, clone, rewind and close is the existing event transition.
 Explicit preflight failures leave the exact state unchanged and cannot become
 exhaustion. The representation map composes with arbitrary adaptive clients.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

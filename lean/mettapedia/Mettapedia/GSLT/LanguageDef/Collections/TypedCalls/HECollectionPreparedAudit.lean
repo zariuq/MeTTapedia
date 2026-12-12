@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionCompositionAudit
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionPreparedControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionCompositionAudit
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionPreparedControls
 
 /-! # Private checked-sum region dependency audit -/
+
+@[expose] public section
 
 open Lean Elab Command
 
@@ -21,7 +25,9 @@ private def roots : List Name :=
     for (name, info) in env.constants.toList do
       if root.isPrefixOf name then
         match info with
-        | .thmInfo _ =>
+        -- Imported theorems are exported without their proofs, as axioms; `collectAxioms`
+        -- still reports their recorded axioms, so both kinds are audited the same way.
+        | .thmInfo _ | .axiomInfo _ =>
             checked := checked + 1
             let axioms ← liftCoreM (collectAxioms name)
             let bad := axioms.filter (· ∉ allowed)

@@ -1,7 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceSchemaActivation
-import Mettapedia.OSLF.Syntax.BindingWireData
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceSchemaActivation
+public import Mettapedia.OSLF.Syntax.BindingWireData
 
 /-! # Injective common-ABT storage of existing finite wire data -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

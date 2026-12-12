@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Semantics.ProofSyntaxModuloKripkeHenkin
-import Mettapedia.Logic.HOL.ImpredicativeProofModulo
+module
+
+public import Mettapedia.Logic.HOL.Semantics.ProofSyntaxModuloKripkeHenkin
+public import Mettapedia.Logic.HOL.ImpredicativeProofModulo
 
 /-!
 # The impredicative connectives in Kripke–Henkin general models
@@ -13,6 +15,8 @@ proposition (`term_closed`), so each impredicative definition finds the witness 
 * `p ∨ q := ∀r. (p → r) → (q → r) → r` holds where one of them holds (`denote_disjunctionFormula`);
 * `∃x. φ := ∀r. (∀x. φ → r) → r` holds where some admissible element has `φ` (`denote_existentialInline`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

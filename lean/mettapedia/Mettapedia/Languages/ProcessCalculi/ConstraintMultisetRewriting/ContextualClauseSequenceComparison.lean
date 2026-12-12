@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseSequences
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseSequences
 
 /-!
 # Finite clause programs agree with actual native solver histories
@@ -8,6 +10,8 @@ selection trace and its final returned contextual value. Each native
 step is an actual compiled firing. No complete source evaluator appears
 inside a rule or in the native execution relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

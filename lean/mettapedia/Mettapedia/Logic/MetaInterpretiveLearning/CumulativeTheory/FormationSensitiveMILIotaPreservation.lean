@@ -1,4 +1,6 @@
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.FormationSensitiveMILArgumentRecovery
+module
+
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.FormationSensitiveMILArgumentRecovery
 
 /-!
 # Native hypothesis computation preserves arbitrary admitted typings
@@ -14,6 +16,9 @@ The conversion boundaries remain explicit parameters in this module.
 actual combined beta/iota package. Neither confluence nor normalization is
 inferred from the typing result.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

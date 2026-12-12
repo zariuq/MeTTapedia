@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.QuoteDropSites
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineComparison
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceSemantics
+module
+
+public import Mettapedia.OSLF.MeTTaIL.QuoteDropSites
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineComparison
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceSemantics
 
 /-!
 # Firing at quote-drop normal forms
@@ -14,6 +16,9 @@ forward chain of quote-drop steps (`rootFiring_normal`). With licensed sites tha
 quote, every firing of a plan has a counterpart at the normal form of its source
 (`primitive_normal`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedCurrentReturn
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedCurrentReturn
 
 /-!
 # Local HE completion admission and field provenance
@@ -16,6 +18,8 @@ call/body analysis and that port's operational adequacy are separate from the
 local annotation/projection laws below. Native allocation/flag codecs are not
 asserted by these semantic definitions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

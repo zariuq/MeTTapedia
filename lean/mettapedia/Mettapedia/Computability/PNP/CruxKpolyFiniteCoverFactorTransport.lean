@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverEquivalences
-import Mettapedia.Computability.PNP.CruxKpolyCoverageInterfaces
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverEquivalences
+public import Mettapedia.Computability.PNP.CruxKpolyCoverageInterfaces
 
 /-!
 # PNP `Kpoly` finite-cover factor-transport anchors
@@ -8,6 +10,8 @@ This module contains pullback/pushback transport across factor maps and the
 section-backed surjective-summary lower bounds for finite covers and clocked
 finite-learning payloads.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

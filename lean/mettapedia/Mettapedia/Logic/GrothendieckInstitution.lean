@@ -1,6 +1,9 @@
-import Mettapedia.Logic.InstitutionCategory
-import Mettapedia.Logic.InstitutionCanary
-import Mathlib.CategoryTheory.Grothendieck
+module
+
+public import Mettapedia.Logic.InstitutionCategory
+public import Mettapedia.Logic.InstitutionCanary
+public import Mathlib.CategoryTheory.Grothendieck
+import all Mathlib.CategoryTheory.Grothendieck
 
 /-!
 # The Grothendieck institution of a logic graph
@@ -42,6 +45,8 @@ its source logic reflects every consequence
 (`Control.source_node_faithful`): flattening neither hides nor repairs a
 non-conservative arrow.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.QuantifierControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreSyntax
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.QuantifierControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreSyntax
 
 /-!
 # The no-escape condition for closing over first-order unknowns
@@ -14,6 +16,8 @@ a universally reusable schema: the repeated-use control remains different even
 when the outside context is empty. Automatic logical generalization additionally
 needs a derivation with the appropriate eigenvariable or parametricity licence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

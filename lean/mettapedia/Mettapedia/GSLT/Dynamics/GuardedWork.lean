@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.CandidateLocalResolution
+module
+
+public import Mettapedia.GSLT.Dynamics.CandidateLocalResolution
 
 /-!+# Charged guards and candidate valuation
 
@@ -16,6 +18,9 @@ The hoisting theorem concerns a fixed pure guard and valuation. It proves exact
 ordered occurrence equality and the saved valuation charges. It does not move
 guards through mutations or through computations on which they depend.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

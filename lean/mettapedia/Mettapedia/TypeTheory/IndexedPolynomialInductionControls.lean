@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.IndexedPolynomialInduction
-import Mettapedia.TypeTheory.InductionRecursionBoundary
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialInduction
+public import Mettapedia.TypeTheory.InductionRecursionBoundary
 
 /-!
 # Controls for generic dependent polynomial induction
@@ -10,6 +12,8 @@ The negative control interprets the list constructors in a two-cycle: methods
 still exist, but no section can satisfy their height equations. Thus section
 existence is a property of the initial family, not of every algebra.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

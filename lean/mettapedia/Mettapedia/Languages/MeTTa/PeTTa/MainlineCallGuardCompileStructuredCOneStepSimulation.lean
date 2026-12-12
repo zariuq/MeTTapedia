@@ -1,5 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCSemantics
-import Mettapedia.GSLT.LanguageDef.StructuredCTransitionAdmission
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCSemantics
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+public import Mettapedia.GSLT.LanguageDef.StructuredCTransitionAdmission
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCSemantics
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCFinishSemantics
+
+@[expose] public section
 
 /-!
 # Source-step realization by generated StructuredC execution
@@ -746,3 +753,5 @@ theorem finish_source_step
 #print axioms finish_wrong_target_rejected
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCOneStepSimulation
+
+end

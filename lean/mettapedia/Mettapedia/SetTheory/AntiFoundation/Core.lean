@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.QuotientObservers
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Bisimulation
+module
+
+public import Mettapedia.GSLT.Logic.QuotientObservers
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Bisimulation
 
 /-!
 # One scheme for several anti-foundation axioms
@@ -17,6 +19,8 @@ related nodes denote the same set. The solution lemma is the same map, read as t
 canonical solution of the system. A target that is strongly extensional has at most one
 decoration of any graph, and that decoration respects every regular identification.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

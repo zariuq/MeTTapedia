@@ -1,6 +1,8 @@
-import Mettapedia.Machines.ShapeHeadRouting
-import Mettapedia.Machines.IndexedTupleJoin
-import Mettapedia.Machines.PersistentOccurrenceSegments
+module
+
+public import Mettapedia.Machines.ShapeHeadRouting
+public import Mettapedia.Machines.IndexedTupleJoin
+public import Mettapedia.Machines.PersistentOccurrenceSegments
 
 /-!
 # Shape-store refinement and persistent occurrence contracts
@@ -15,6 +17,8 @@ trace. Native capture, index invalidation, concurrency, file encoding and
 ownership remain implementation obligations, not premises silently discharged
 by this logical theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

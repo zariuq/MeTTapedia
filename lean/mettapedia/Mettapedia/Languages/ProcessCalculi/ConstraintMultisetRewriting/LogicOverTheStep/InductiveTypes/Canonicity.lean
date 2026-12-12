@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.InductiveTypes.Agreement
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerSyntaxLimit
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.InductiveTypes.Agreement
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerSyntaxLimit
 
 /-!
 # Canonicity for the model's numbers, and the type in the knowledge as a whole
@@ -20,6 +22,9 @@ closed term of the model's numbers is equal to the reading of exactly one genera
 (`closed_term_has_row`), and **the step's addition answers, on the rows of any two closed terms of
 `num`, the numeral the model's addition of those terms equals** (`answer_agrees_closed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

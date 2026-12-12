@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Nested.Realization
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.Realization
 
 /-!
 # Laws of blocks: reordering and garbage
@@ -11,6 +13,9 @@ import Mettapedia.GSLT.Compilation.Hosting.Nested.Realization
   closed without it, lifted past it; their block is their bag (`decomposeList_sound`), and one restriction around the
   lifted bag is garbage (`garbage_equivalent`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -100,7 +105,8 @@ theorem blockOf_fresh_equivalent {root fresh : String} {names : List String} {at
       (Prenex.restricts locatedBlock 1 (Prenex.toPattern locatedBlock
         (decomposeList locatedBlock ((atoms.map (closeNamesAt 0 (root :: names))).map (liftBVars 0 1)))))
       (Prenex.toPattern locatedBlock (decomposeList locatedBlock (atoms.map (closeNamesAt 0 (root :: names))))) :=
-    .trans _ _ _ (restrict_fill (.symm _ _ (decomposeList_sound liftedMembers).2))
+    .trans _ _ _ (restrict_fill (language := locatedCalc) (block := locatedBlock)
+      (.symm _ _ (decomposeList_sound liftedMembers).2))
       (.trans _ _ _ garbage (decomposeList_sound members).2)
   unfold blockOf
   rw [lifted, Prenex.toPattern_restrictOuter, Prenex.toPattern_restrictOuter, List.length_append,

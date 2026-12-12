@@ -1,5 +1,7 @@
-import Mettapedia.Protocols.Nostr.Event
-import Mettapedia.Protocols.Mail.Message
+module
+
+public import Mettapedia.Protocols.Nostr.Event
+public import Mettapedia.Protocols.Mail.Message
 
 /-!
 # Agent mail over Nostr
@@ -34,6 +36,8 @@ claim, so no tag may name the originator.
 Encryption appears only as the reader's opening function. Its secrecy is a
 separate question.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Protocols.Nostr
 

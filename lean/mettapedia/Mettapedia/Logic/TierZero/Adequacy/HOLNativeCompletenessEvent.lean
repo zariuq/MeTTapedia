@@ -1,10 +1,15 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessBinary
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessNamed
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessAbstraction
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessInstType
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeExactOrdinary
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessBinary
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessNamed
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessAbstraction
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessInstType
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeExactOrdinary
 
 /-! # Exact reverse simulation of source HOL proof occurrences -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight HOLNativeTermGraph HOLNativeInference Compiler

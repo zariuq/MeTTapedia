@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofHeapLookupCanary
+module
 
+public import Mettapedia.Languages.Metamath.MM2CompressedProofHeapLookupCanary
+import all Mettapedia.Languages.Metamath.MM2CompressedProofHeapLookupCanary
 /-!
 # Reserved-successor heap-walker safety controls
 
@@ -9,6 +11,9 @@ the cursor advance.  At the live frontier the proof probe is inert, and the
 scheduled fault handler consumes the lookup before the reserved successor
 edge can advance it beyond that frontier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

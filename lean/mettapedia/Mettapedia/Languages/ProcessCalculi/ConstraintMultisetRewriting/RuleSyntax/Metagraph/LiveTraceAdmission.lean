@@ -1,11 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceAdmission
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PrefixExchangeOrbit
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceAdmission
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PrefixExchangeOrbit
 
 /-! # Exchanges checked at the state reached by the actual prefix
 A successful check must license two *successful* concrete paths.
 Merely comparing endpoints, or finding that both paths fail, is not
 a certificate. Agreement of successful observations must last through
 the suffix the caller still intends to execute. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PrefixExchange
 open TraceFrontiers JointRound
 variable {I S V : Type} {fire : S → I → Option S} {obs : S → V} {region : S → Prop}

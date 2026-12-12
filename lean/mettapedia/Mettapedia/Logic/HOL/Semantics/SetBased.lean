@@ -1,5 +1,7 @@
-import Foundation.FirstOrder.SetTheory.Universe
-import Mettapedia.Logic.HOL.Embedding.FirstOrder
+module
+
+public import Foundation.FirstOrder.SetTheory.Universe
+public import Mettapedia.Logic.HOL.Embedding.FirstOrder
 
 /-!
 # Set-Based HOL Semantics
@@ -12,6 +14,8 @@ The current file is intentionally semantic rather than world-model facing:
 it turns set-theoretic membership structures into genuine Henkin HOL models,
 and it proves truth preservation for embedded set-theory sentences.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.Semantics.SetBased
 

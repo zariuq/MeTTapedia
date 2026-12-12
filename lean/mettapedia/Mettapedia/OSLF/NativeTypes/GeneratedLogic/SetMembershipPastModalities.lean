@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipHFUniverse
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSplits
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipHFUniverse
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSplits
 
 /-!
 # Past modalities and quantifiers over the type, by finite search
@@ -25,6 +27,9 @@ of its nesting of steps, and down to that depth infinitely many sets look alike.
 In the language's own reference structure a past modality also ranges over closed object terms that are not
 hereditary, such as a set with a vector among its members, so the exact reading is among the hereditary terms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

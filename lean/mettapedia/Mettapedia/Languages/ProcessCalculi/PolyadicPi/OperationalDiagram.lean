@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredEquations
-import Mettapedia.OSLF.Syntax.EquationalQuotient
-import Mettapedia.OSLF.Syntax.BindingInstantiationNaturality
-import Mettapedia.CategoryTheory.InternalCategoryPathMaps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredEquations
+public import Mettapedia.OSLF.Syntax.EquationalQuotient
+public import Mettapedia.OSLF.Syntax.BindingInstantiationNaturality
+public import Mettapedia.CategoryTheory.InternalCategoryPathMaps
 
 /-!
 # Complete COMM occurrence diagrams with structural endpoints
@@ -12,6 +14,8 @@ separate from that tree. Their complete substitution action and endpoint
 readouts give an actual internal path category on the context presheaf.
 Neither inactive input bodies nor replication are operational descent sites.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

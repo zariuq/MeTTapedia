@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
-import Mettapedia.Logic.HostingStyles.AmbientRegions.HeadedContainment
+module
+
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
+public import Mettapedia.Logic.HostingStyles.AmbientRegions.HeadedContainment
+
+@[expose] public section
 
 /-!
 # Every root step headed: a run is the member at its space, at every ambient space
@@ -1174,3 +1178,5 @@ theorem allHeaded_run_termStep_iff {ambientSpace : Pattern} {stage : List TypeEx
 #print axioms allHeaded_run_of_run_stepAt
 
 end Mettapedia.Logic.HostingStyles.AmbientRegions
+
+end

@@ -1,5 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeCheckedPathExecution
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeStructuralCertificateProposal
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeCheckedPathExecution
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeStructuralCertificateProposal
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Finite native execution: dependent results, J and exact trace retention
@@ -9,6 +13,9 @@ Term-only admission is compared with certificate-producing execution; wrong
 order, disconnected steps, malformed evidence and a changed dependent result
 are rejected. Repeated selected steps are retained even at equal endpoints.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -21,7 +28,7 @@ namespace Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeCheckedPathExe
 open Presentation NativeIndexedFamilies NativeJudgmentReplay
 open NativeRelatorConversionChecking.Examples (ground betaArgument)
 
-private def sameTerm {n : Nat} (left right : Tower.Tm n) : Bool := decide (left = right)
+def sameTerm {n : Nat} (left right : Tower.Tm n) : Bool := decide (left = right)
 
 def replay {n : Nat} (context : Tower.Ctx n) (contextCode : ContextCode n)
     (source displayed expected : Tower.Tm n) (input : Code n)
@@ -37,10 +44,10 @@ def replay {n : Nat} (context : Tower.Ctx n) (contextCode : ContextCode n)
     | _, _ => false
   else false
 
-private def argumentStep : NativeRelatorConversionChecking.StepCode 1 :=
+def argumentStep : NativeRelatorConversionChecking.StepCode 1 :=
   .congAppArg (.lam (.refl (.var 0))) (.betaPi (.var 0) (.var 0))
 
-private def outerStep : NativeRelatorConversionChecking.StepCode 1 :=
+def outerStep : NativeRelatorConversionChecking.StepCode 1 :=
   .betaPi (.refl (.var 0)) (.var 0)
 
 theorem dependent_two_step_execution :
@@ -77,8 +84,8 @@ theorem declared_identity_elimination_executes :
       Intrinsic.identityIotaRight [.root NativeRelatorRootConversionCode.Examples.identityCode] = true := by
   decide +kernel
 
-private def level : Tower.Head := .sort Tower.zero
-private def repeatedStep : NativeRelatorConversionChecking.StepCode 0 := .head level level
+def level : Tower.Head := .sort Tower.zero
+def repeatedStep : NativeRelatorConversionChecking.StepCode 0 := .head level level
 
 theorem repeated_steps_are_not_deduplicated :
     ((decodeSteps (.head level) [repeatedStep, repeatedStep]).map (fun path => path.2.length)) = some 2 ∧

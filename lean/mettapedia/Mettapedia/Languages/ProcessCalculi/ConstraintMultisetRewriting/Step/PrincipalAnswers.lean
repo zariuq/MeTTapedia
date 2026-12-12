@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
 
 /-!
 # Asks decided at a principal answer
@@ -12,6 +14,8 @@ Two facts about the frames of the candidate step that need nothing beyond the in
   of the knowledge exactly when it holds at the answer. Equality guards are such observations
   (`Frames.Principal.entails_models_iff`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

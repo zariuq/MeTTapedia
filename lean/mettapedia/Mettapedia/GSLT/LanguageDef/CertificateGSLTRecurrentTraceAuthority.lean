@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTFiniteTraceAuthority
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTUltrainfinite
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTFiniteTraceAuthority
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTUltrainfinite
 
 /-!
 # Infinitary recurrence from checked GSLT edges
@@ -15,6 +17,9 @@ accepted certificate therefore denotes an actual infinite execution of the
 admitted GSLT, not merely recurrence in an unrelated Boolean transition
 table.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 

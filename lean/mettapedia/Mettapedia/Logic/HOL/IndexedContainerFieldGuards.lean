@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.IndexedContainerPositionTerms
-import Mettapedia.Logic.HOL.Syntax.Prefixes
+module
+
+public import Mettapedia.Logic.HOL.IndexedContainerPositionTerms
+public import Mettapedia.Logic.HOL.Syntax.Prefixes
 
 /-!
 # Generated field-image guards for registered constructor descriptions
@@ -9,6 +11,8 @@ container shapes. The compiler combines them along the original telescope.
 Nested shape fields do not extend the source index environment. Recognition
 of the complete field tuple is a theorem of this structural compilation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

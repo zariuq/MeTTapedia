@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceExtensionalCompilerSemantics
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceExtensionalCompilerSemantics
 
 /-!
 # Compositional trace semantics for qualified extensional proof terms
@@ -14,6 +16,9 @@ those two qualified nodes.  The new constructors retain their actual premise
 terms and the canonical Aczel-trace proof sections.  Partial applications of
 the opaque constants acquire no meaning here.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

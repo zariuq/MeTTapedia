@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.GlobularLocalTruncation
-import Mettapedia.TypeTheory.OperationalIntensionalExtensionalLocallyThinModeTheory
+module
+
+public import Mettapedia.CategoryTheory.GlobularLocalTruncation
+public import Mettapedia.TypeTheory.OperationalIntensionalExtensionalLocallyThinModeTheory
 
 /-!
 # The local truncation certificate of the O/I/E comparison sector
@@ -16,6 +18,8 @@ Prime is globally truncated.  The arbitrary-horizon countermodel from
 `GlobularLocalTruncation` is carried alongside the certificate to make that
 boundary formal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

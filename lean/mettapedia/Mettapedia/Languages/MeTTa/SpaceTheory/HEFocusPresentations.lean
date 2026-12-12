@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.FramePresentation
-import Mettapedia.Languages.MeTTa.HE.EquationOrbitCatalogue
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECoherentTraceNames
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.HE.FramePresentation
+public import Mettapedia.Languages.MeTTa.HE.EquationOrbitCatalogue
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECoherentTraceNames
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusRenaming
 
 /-!
 # A binding presentation throughout an HE continuation
@@ -11,6 +13,9 @@ order are retained. Only the finite presentations of binding theories may
 vary. World agreement is a parameter: a saved binding handle may denote
 equivalent frames in different worlds, but the active context is the same.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

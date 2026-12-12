@@ -1,4 +1,6 @@
-import Mettapedia.Machines.RelationWordOwnership
+module
+
+public import Mettapedia.Machines.RelationWordOwnership
 
 /-!
 # Fact counts, column uses and finite counter capacity
@@ -10,6 +12,8 @@ still require more than one use per fact for the same ID. The large control
 is proved symbolically from arbitrary-size list laws, not by allocating or
 enumerating billions of runtime facts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

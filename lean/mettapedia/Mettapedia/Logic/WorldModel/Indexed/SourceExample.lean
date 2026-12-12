@@ -1,9 +1,11 @@
-import Mathlib.Data.Multiset.Filter
-import Mathlib.Algebra.Order.Group.Multiset
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Order.Category.Preord
-import Mettapedia.Logic.WorldModel.Indexed.Survival
+module
+
+public import Mathlib.Data.Multiset.Filter
+public import Mathlib.Algebra.Order.Group.Multiset
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Order.Category.Preord
+public import Mettapedia.Logic.WorldModel.Indexed.Survival
 
 /-!
 # An open-ended base: worlds of sources
@@ -28,6 +30,8 @@ widens the questions and reads counts back unchanged.
 * Retained, the record answers every world's questions compatibly with every
   inclusion (`recordHom`, `answer_restrict`): a positive control.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.LocatedAtoms.NormalForm
+module
+
+public import Mettapedia.Logic.HostingStyles.LocatedAtoms.NormalForm
 
 /-!
 # An evaluator that reads located atoms up to their static equivalence
@@ -32,6 +34,9 @@ This module gives the evaluator that reads through the normal form.
 The root step of a run under this evaluator is read on patterns in
 `step_locatedRoot` and `locatedRoot_inv`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

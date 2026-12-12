@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Chaitin.GSLT.TuringAdequacy
-import Mettapedia.OSLF.MeTTaIL.PatternCode
+module
+
+public import Mettapedia.Languages.Chaitin.GSLT.TuringAdequacy
+public import Mettapedia.OSLF.MeTTaIL.PatternCode
 
 /-!
 # Effective preparation of actual Lisp evaluator terms
@@ -9,6 +11,9 @@ numerals, tape lists, quotation, and the fixed interpreter context all have
 primitive-recursive code constructors. No execution or eventual output is
 used to prepare a program.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Megalodon.RuleModuleHoleSoundness
-import Mettapedia.Languages.Megalodon.TheoryAdmissionSoundness
-import Mettapedia.Languages.Megalodon.AbyGradedCheck
+module
+
+public import Mettapedia.Languages.Megalodon.RuleModuleHoleSoundness
+public import Mettapedia.Languages.Megalodon.TheoryAdmissionSoundness
+public import Mettapedia.Languages.Megalodon.AbyGradedCheck
 
 /-!
 # Soundness of Language-Neutral Hole-Ledger Policies and Megalodon `aby` Hole Reasons
@@ -28,6 +30,9 @@ Megalodon's host policy flags `--strict-aby` and `--forbid-holes`):
      `megalodon_tagged_discharge_sound`, and `strictAby_only_admit`.
 3. **Positive and negative examples + axiom audit**.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

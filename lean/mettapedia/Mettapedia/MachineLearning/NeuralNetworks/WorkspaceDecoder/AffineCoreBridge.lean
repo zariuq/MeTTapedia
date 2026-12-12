@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.StateSpaceScan
-import Mettapedia.Algebra.AffineSummary
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.StateSpaceScan
+public import Mettapedia.Algebra.AffineSummary
 
 /-!
 # Continuous state-space transitions realize the shared affine core
@@ -9,6 +11,8 @@ law lives in the more general additive algebra. The scalar compiler and the
 state-space scan therefore have checked maps to the same core, without
 identifying exact integer arithmetic with floating-point execution.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.AffineTransition
 

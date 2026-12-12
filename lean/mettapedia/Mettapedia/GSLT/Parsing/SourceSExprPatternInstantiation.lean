@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.SourceSExprPatternCodec
-import Mettapedia.GSLT.Parsing.SourceIntegerProvider
-import Mettapedia.OSLF.MeTTaIL.Match
+module
+
+public import Mettapedia.GSLT.Parsing.SourceSExprPatternCodec
+public import Mettapedia.GSLT.Parsing.SourceIntegerProvider
+public import Mettapedia.OSLF.MeTTaIL.Match
 
 /-!
 # Source metavariables and existing Pattern substitution
@@ -14,6 +16,9 @@ This module connects structural source instantiation to that existing operation.
 It does not add a rule evaluator, prove matching, or change the strict binding
 API's separate policy of rejecting duplicate environment keys.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.SourceSExprPatternInstantiation
 

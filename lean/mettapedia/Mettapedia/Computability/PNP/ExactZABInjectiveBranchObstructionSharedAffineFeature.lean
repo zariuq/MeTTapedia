@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
-import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteFamilies
-import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteTargets
-import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteRecovery
+module
+
+public import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
+public import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteFamilies
+public import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteTargets
+public import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteRecovery
 
 /-!
 # P vs NP crux: injective exact-ZAB shared affine-feature branch
@@ -9,6 +11,8 @@ import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteRecovery
 This module records the shared feature-count lower bound for the shared exact
 affine-feature ERM route on `BitVec n`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 section Route

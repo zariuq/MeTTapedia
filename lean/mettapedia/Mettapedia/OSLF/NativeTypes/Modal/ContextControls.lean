@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Modal.Counterexamples
-import Mettapedia.OSLF.NativeTypes.Modal.ContextEquations
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.Counterexamples
+public import Mettapedia.OSLF.NativeTypes.Modal.ContextEquations
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 
@@ -49,19 +54,19 @@ def runtimePlan : Plan :=
 
 theorem actual_plan : compile snapshot permissions = runtimePlan := by cbv
 
-private theorem alpha_typed : OpenPatternWellSorted language snapshot.free [] carrier alpha := by
+theorem alpha_typed : OpenPatternWellSorted language snapshot.free [] carrier alpha := by
   apply checkOpenPatternWellSorted_sound
   cbv
 
-private theorem beta_typed : OpenPatternWellSorted language snapshot.free [] carrier beta := by
+theorem beta_typed : OpenPatternWellSorted language snapshot.free [] carrier beta := by
   apply checkOpenPatternWellSorted_sound
   cbv
 
-private theorem wrap_alpha_typed : OpenPatternWellSorted language snapshot.free [] carrier (wrap alpha) := by
+theorem wrap_alpha_typed : OpenPatternWellSorted language snapshot.free [] carrier (wrap alpha) := by
   apply checkOpenPatternWellSorted_sound
   cbv
 
-private theorem done_typed : OpenPatternWellSorted language snapshot.free [] carrier done := by
+theorem done_typed : OpenPatternWellSorted language snapshot.free [] carrier done := by
   apply checkOpenPatternWellSorted_sound
   cbv
 
@@ -181,7 +186,7 @@ theorem schema_rhs (assignment : ScopedRuleMatching.Assignment) :
 
 def continuation : Continuation := fun _ target => PLift (target = done)
 
-private theorem request_nil (anchor : ScopedRuleMatching.Assignment) :
+theorem request_nil (anchor : ScopedRuleMatching.Assignment) :
     TypedRequest schema (fun _ _ => False) anchor [] := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · have names : schema.relyNames = [] := by cbv
@@ -200,7 +205,7 @@ private theorem request_nil (anchor : ScopedRuleMatching.Assignment) :
     rw [names] at present
     exact False.elim (List.not_mem_nil present)
 
-private theorem typed_request_is_nil {assignment : ScopedRuleMatching.Assignment}
+theorem typed_request_is_nil {assignment : ScopedRuleMatching.Assignment}
     (request : TypedRequest schema (fun _ _ => False) [] assignment) : assignment = [] := by
   cases assignment with
   | nil => rfl
@@ -210,7 +215,7 @@ private theorem typed_request_is_nil {assignment : ScopedRuleMatching.Assignment
       simp only [Schema.context, schema, declaration, binding, dependencies?, List.filter_nil] at declared
       cases declared
 
-private def alphaIntroduction : IntroductionCase schema alpha [] continuation where
+def alphaIntroduction : IntroductionCase schema alpha [] continuation where
   source := wrap alpha
   target := done
   trace := []

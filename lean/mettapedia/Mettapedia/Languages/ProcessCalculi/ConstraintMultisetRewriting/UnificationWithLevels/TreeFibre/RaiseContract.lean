@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.DomainRaising
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.FamilySolver
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.DomainRaising
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.FamilySolver
 
 /-!
 # Domain raising on a whole store: the other equations re-read without the new redex
@@ -14,6 +16,9 @@ re-reads such a side as `λ y. F y` (`contractSide`), and leaves every other sid
 * **The rule on a whole store** (`raiseContractUpdate`, `raiseContract_exact`): `G := λ x. F x`, with the solved
   equation removed and the other sides re-read; an update of the tree's driver, hence exact.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

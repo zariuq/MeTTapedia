@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDynamicFragmentStore
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDynamicFragmentStore
 
 /-!
 # Hereditary substitution of pattern answers on Miller normal forms
@@ -23,6 +25,8 @@ declared arity. This is the occurrence condition of the stratified Miller class
 (`ContextualDependentDynamicFragment.stable`) is the case where every occurrence has as many arguments as the
 answer has abstractions (`Instantiation.toPattern`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

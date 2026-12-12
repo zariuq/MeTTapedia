@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.HypercubeSortRenaming
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
+module
+
+public import Mettapedia.TypeTheory.HypercubeSortRenaming
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
 
 /-!
 # The sort spine decides elaborability at fixed formation and conversion
@@ -37,6 +39,9 @@ sound explicit checkers carries the sort spine as its own coordinate, and the
 region of that space where such elaboration exists has no common upper vertex
 for these two profiles.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RuleBuilder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ControlProtocol
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RuleBuilder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ControlProtocol
 
 /-!
 # Finite source rules for raw shifting and substitution
@@ -13,6 +15,9 @@ inspect only helper frames. Removing that bottom frame produces the public
 resume port, at which the helper has no rule. Additional source clauses must
 respect the internal phases to preserve determinism and progress.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

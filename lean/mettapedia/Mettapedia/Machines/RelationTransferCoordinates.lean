@@ -1,5 +1,7 @@
-import Mettapedia.Machines.StableNumberCompaction
-import Mettapedia.Machines.RelationBagTransfer
+module
+
+public import Mettapedia.Machines.StableNumberCompaction
+public import Mettapedia.Machines.RelationBagTransfer
 
 /-!
 # Original occurrence coordinates through row take-over
@@ -11,6 +13,8 @@ live mask, advancing the logical coordinate only at a live row. Its decoded
 result agrees with logical removal; settling physical marks preserves that
 result. Equal values do not identify equal occurrences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

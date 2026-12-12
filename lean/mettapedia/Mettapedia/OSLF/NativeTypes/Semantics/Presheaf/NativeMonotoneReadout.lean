@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneFunctions
-import Mettapedia.GSLT.Topos.PresheafPredicateAssumptionLogic
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneFunctions
+public import Mettapedia.GSLT.Topos.PresheafPredicateAssumptionLogic
 
 /-!
 # Whole native evaluator readout of operator monotonicity
@@ -8,6 +10,9 @@ The checked proposition quantifies over the two actual native function
 binders. Its antecedent is complete predicate inclusion, and its consequent
 is inclusion of the two actual applications of the authored operator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

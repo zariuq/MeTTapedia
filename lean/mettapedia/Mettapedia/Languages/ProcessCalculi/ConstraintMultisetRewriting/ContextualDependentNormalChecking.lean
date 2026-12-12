@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentReductionBudget
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Checking
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentReductionBudget
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Checking
 
 /-!
 # Independently typed normal forms belong to the checking fragment
@@ -11,6 +13,8 @@ module connects that syntactic fact to the existing complete bidirectional
 typing relation. Realizing those derivations at a sufficient executable
 budget remains a separate obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

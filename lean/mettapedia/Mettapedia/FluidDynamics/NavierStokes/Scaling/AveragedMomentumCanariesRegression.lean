@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.AveragedMomentumCanaries
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.AveragedMomentumCanaries
 
 /-!
 # Navier-Stokes averaged-momentum canary regressions
 
 Regression aliases for the finite averaged-momentum residual-balance canaries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

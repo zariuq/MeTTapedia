@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.LooseRelationEquipment
-import Mettapedia.GSLT.Core.Ultrainfinite
+module
+
+public import Mettapedia.GSLT.Core.LooseRelationEquipment
+public import Mettapedia.GSLT.Core.Ultrainfinite
 
 /-!
 # Compatible witnesses along operational routes
@@ -32,6 +34,8 @@ assumption is imposed on the individual step relations.
 * `Semantics.replaceInContext`: replacing a middle route is sound in every
   serial context.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.RelationalRouteSemantics
 

@@ -1,11 +1,16 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormationSession
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphControls
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormationSession
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphControls
 
 /-! Address-sensitive controls for the inferred typed requirements of open HOL syntax. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormation.Controls
 open Mettapedia.Languages.OpenTheory HOLNativeTermGraph
 
-private def freshBinder : Option Bool := do
+protected def freshBinder : Option Bool := do
   let (g,a) ← mkType {} (.var (.global "A"))
   let (g,f) ← mkArrow g a a
   let (g,arg) := putNode g ⟨.bound 0 a,a,1⟩
@@ -18,12 +23,13 @@ private def freshBinder : Option Bool := do
   let e ← checkTerms g
   return (← c[body]?).demands == {(0,a),(1,f)} &&
     (← d[inner]?).demands == {(0,f)} && ((← e[outer]?).demands == ∅)
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormation.Controls (freshBinder)
 
 theorem two_successive_binders_discharge_the_exact_typed_slots : freshBinder = some true := by decide +kernel
 
 /-- Both malformed applications and incorrect binders can have truthful
 numeric depth and plausible result types. The typed slot conflict decides. -/
-private def collisions : Option Bool := do
+protected def collisions : Option Bool := do
   let (g,a) ← mkType {} (.var (.global "A"))
   let (g,f) ← mkArrow g a a
   let (g,arg) := putNode g ⟨.bound 0 a,a,1⟩
@@ -33,6 +39,7 @@ private def collisions : Option Bool := do
   let (wrong,l) ← lambdaCode g f arg
   return valid && (← mixed.terms[p]?).need == 1 && (checkTerms mixed).isNone &&
     closedB wrong l && (checkTerms wrong).isNone
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormation.Controls (collisions)
 
 theorem conflicting_equal_depth_and_wrong_lambda_refused : collisions = some true := by decide +kernel
 
@@ -54,7 +61,7 @@ theorem shared_diamond_preserves_typed_demands : sharedProfile 5 = some (12,12,2
 /-- The two instantiation methods are composed inside a binder. Term INST
 replaces a free function while retaining the type on an open argument.
 INST_TYPE must then change both the binder and that occurrence's demand. -/
-private def changedBinder : Option Bool := do
+protected def changedBinder : Option Bool := do
   let (g,a) ← mkType {} (.var (.global "source"))
   let (g,b) ← mkType g (.var (.global "target"))
   let (g,funTy) ← mkArrow g a a
@@ -75,6 +82,7 @@ private def changedBinder : Option Bool := do
     (← old[body]?).demands == {(0,a)} && d' == b && fn != fn' && arg != arg' &&
     (← new[body']?).demands == {(0,b)} && (← new[arg']?).demands == {(0,b)} &&
     (← new[l']?).demands == ∅
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormation.Controls (changedBinder)
 
 theorem simultaneous_rewrites_update_open_slots_and_reuse_both_roots : changedBinder = some true := by decide +kernel
 

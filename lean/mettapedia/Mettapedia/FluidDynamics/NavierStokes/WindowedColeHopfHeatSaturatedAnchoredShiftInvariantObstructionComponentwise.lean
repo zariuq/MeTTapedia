@@ -1,11 +1,15 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedAnchoredShiftInvariantObstructionBridge
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelBridgeComponentwise
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedAnchoredShiftInvariantObstructionBridge
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelBridgeComponentwise
 
 /-!
 # Anchored Shift-Invariant Componentwise-Bound Obstruction
 
 This module lifts the anchored candidate and top-down bridge obstruction surfaces to componentwise curl-bound inputs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

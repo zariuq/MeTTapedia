@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceConditionalSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedOnceQueryRegion
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceConditionalSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedOnceQueryRegion
 
 /-!
 # First-witness realization of a source presence conditional
@@ -10,6 +12,9 @@ paid source-control prefix, then resumes the ordinary source machine. A
 partial scan, unavailable domain or unavailable capacity declines without
 publication. No physical cost bound follows from the source step accounting.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

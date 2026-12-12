@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingSpec
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingSpec
 
 /-!
 # Independent rules for runtime-call error recovery
@@ -9,6 +11,8 @@ completed answers; the call boundary returns that prefix and retains its
 caller. These rules mention no recovery algorithm.
 The actual source helper and fault transition preserve and reflect them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

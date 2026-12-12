@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.AtomsReduce.Hosting
+module
+
+public import Mettapedia.Logic.HostingStyles.AtomsReduce.Hosting
 
 /-!
 # A right side with a variable that the left side does not bind
@@ -13,6 +15,9 @@ space of that rule has at most one transition by the rule, and it has none by
 beta (`constant_run_stepAt_inv`).  Two steps of `c` with results that are
 apart are therefore not both steps of the image (`freeRule_not_preserved`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

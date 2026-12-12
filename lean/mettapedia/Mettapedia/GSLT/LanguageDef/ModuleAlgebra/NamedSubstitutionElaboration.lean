@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Substitution
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.UpstreamTheoryQuotation
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.UpstreamTheoryQuotation
 
 /-!
 # Named substitution as an authored language-definition layer
@@ -21,6 +23,9 @@ the target binder of a captured schema variable, and validating its sort against
 an assembled language are separate admission obligations. No byte-parser or
 native-runtime correspondence is inferred from the result here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

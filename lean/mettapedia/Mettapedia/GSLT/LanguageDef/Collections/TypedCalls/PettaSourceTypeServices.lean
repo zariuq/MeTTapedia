@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSourceTypeRows
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OrderedTypeRelation
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSourceTypeRows
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OrderedTypeRelation
 
 /-!
 # Live-world services for the occurrence-wise typed source owner
@@ -10,6 +12,9 @@ total unifier. No supplied row list, answer list, or body-evaluation oracle is
 needed. Native registry loading and carrier/binding readback are separate
 implementation correspondences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

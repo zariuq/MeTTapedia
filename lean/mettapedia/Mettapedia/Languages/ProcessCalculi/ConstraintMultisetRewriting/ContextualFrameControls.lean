@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrame
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrame
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Contextual holes, symbolic aliases and rigid object variables
@@ -9,6 +11,8 @@ repeated and compound arguments are legal. Repetition can lose inverse
 uniqueness. A hole may refer to a bound variable through a declared argument;
 a nullary hole cannot capture it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

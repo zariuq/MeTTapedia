@@ -1,9 +1,18 @@
-import Mettapedia.GSLT.Compilation.EvaluationStructuralControls
-import Mettapedia.GSLT.Compilation.EvaluationStructuralAvoidance
-import Mettapedia.GSLT.Compilation.EvaluationNativeRuleTable
-import Mettapedia.GSLT.Compilation.EvaluationLayoutRegisterCoverage
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralControls
+public meta import Mettapedia.GSLT.Compilation.EvaluationStructuralControls
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralAvoidance
+public meta import Mettapedia.GSLT.Compilation.EvaluationStructuralAvoidance
+public import Mettapedia.GSLT.Compilation.EvaluationNativeRuleTable
+public meta import Mettapedia.GSLT.Compilation.EvaluationNativeRuleTable
+public import Mettapedia.GSLT.Compilation.EvaluationLayoutRegisterCoverage
+public meta import Mettapedia.GSLT.Compilation.EvaluationLayoutRegisterCoverage
 
 /-! # Public qualification for values, reductions, branching and failed paths -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues.Physical.Controls
 open Mettapedia.OSLF.MeTTaIL Syntax

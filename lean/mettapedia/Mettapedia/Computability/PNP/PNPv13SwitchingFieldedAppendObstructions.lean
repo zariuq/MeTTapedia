@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.PNPv13SwitchingFieldedEquivalences
+module
+
+public import Mettapedia.Computability.PNP.PNPv13SwitchingFieldedEquivalences
 
 /-!
 # PNP v13 fielded switching: append-position matching obstructions
 
 Later-position extraction of same-cell matching obligations and positive-success blockers for success-determining supplied fields.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

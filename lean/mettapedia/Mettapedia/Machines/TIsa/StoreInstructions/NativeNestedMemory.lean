@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeNestedPlaced
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeNestedPlaced
 
 /-!
 # Immutable snapshot and branch-local data during indexed search
@@ -9,6 +11,9 @@ equation prefix. Deeper levels can reuse the remaining
 arena space but cannot overwrite what the parent will
 use on return.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2200000

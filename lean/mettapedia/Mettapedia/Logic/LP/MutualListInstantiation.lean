@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.MutualInstantiation
+module
+
+public import Mettapedia.Logic.LP.MutualInstantiation
 
 /-!
 # Mutual instances of a finite term interface differ by lossless names
@@ -7,6 +9,8 @@ One pair of substitutions acts on the entire list. Consequently variable
 sharing between different interface terms is retained, not just the shape of
 each term separately.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

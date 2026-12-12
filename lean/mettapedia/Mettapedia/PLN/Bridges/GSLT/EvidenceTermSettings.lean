@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.GSLT.LedgerTermSemantics
-import Mettapedia.ProbabilityTheory.FiniteConditionalStability
+module
+
+public import Mettapedia.PLN.Bridges.GSLT.LedgerTermSemantics
+public import Mettapedia.ProbabilityTheory.FiniteConditionalStability
 
 /-!
 # Recursive sample, likelihood and population settings
@@ -13,6 +15,9 @@ A likelihood judgment additionally requires that both the hypothesis and its
 negation have positive mass. Population requests distinguish `probability q`
 from `conditional a b`, independently of the syntax of the queries themselves.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.GSLT.EvidenceTermSettings
 

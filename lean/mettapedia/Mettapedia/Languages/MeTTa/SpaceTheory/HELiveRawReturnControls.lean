@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturns
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedRawTypeReturnOnTransform
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturns
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedRawTypeReturnOnTransform
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
 
 /-!
 # HE live return schedule controls
@@ -10,6 +12,8 @@ returns, so the most recently issued one reaches the saved continuation
 first. An independent scope transfer makes an older queued child keep a
 binding that a premature scope exit would have lost.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 1600
@@ -35,30 +39,49 @@ open HELiveRawReturns
 open HERawTypedPreparation (ReturnTo CastReads Returned Presents)
 open ScheduledAlternatives (Offer)
 
-private def visible := snapshot c 1 [upper a b]
-private def label := visible.visible.node.toSpace visible.visible.source
-private def env := HEReachedRawTypeReturnOnTransform.environment
-private def limits : HEPullRawCast.Limits := ⟨16,20⟩
-private def reads : CastReads Unit := ⟨TypeSubst,source,limits,fun _ => visible.read,none⟩
-private def operator : Value := .symbol "f"
-private def saved : Value := .symbol "earlier"
-private def target : ReturnTo := .operand
+protected def visible := snapshot c 1 [upper a b]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (visible)
+protected def label := visible.visible.node.toSpace visible.visible.source
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (label)
+protected def env := HEReachedRawTypeReturnOnTransform.environment
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (env)
+protected def limits : HEPullRawCast.Limits := ⟨16,20⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (limits)
+protected def reads : CastReads Unit := ⟨TypeSubst,source,limits,fun _ => visible.read,none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (reads)
+protected def operator : Value := .symbol "f"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (operator)
+protected def saved : Value := .symbol "earlier"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (saved)
+protected def target : ReturnTo := .operand
   ⟨⟨[], [], .active, operator, [.ofAtom x], Atom.undefinedType⟩, signature c⟩
   operator [saved] ⟨.ofAtom x, .ofAtom c⟩ []
-private def site : Site Space Nat := ⟨0,target,label,[.argumentTail saved],[],none,none⟩
-private def start : Session Unit Nat := { ambient := (), names := thread, parentScope := fun _ => some [] }
-private def reached := (run visible.read (HEPullRawCast.plan source limits (target.requestAt Bindings.empty []) 40 thread)).answer.2
-private def resumed := {start with names := reached}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (target)
+protected def site : Site Space Nat := ⟨0,target,label,[.argumentTail saved],[],none,none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (site)
+protected def start : Session Unit Nat := { ambient := (), names := thread, parentScope := fun _ => some [] }
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (start)
+protected def reached := (run visible.read (HEPullRawCast.plan source limits (target.requestAt Bindings.empty []) 40 thread)).answer.2
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (reached)
+protected def resumed := {start with names := reached}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (resumed)
 
-private def diagnostic (actual : Atom) : Value := .ofAtom (mkError x (.badType c actual))
-private def raw (actual : Atom) : HEPullRawCast.Result := (diagnostic actual, Bindings.empty)
-private def result (actual : Atom) : Result := (diagnostic actual, Frame.empty)
+protected def diagnostic (actual : Atom) : Value := .ofAtom (mkError x (.badType c actual))
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (diagnostic)
+protected def raw (actual : Atom) : HEPullRawCast.Result := (diagnostic actual, Bindings.empty)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (raw)
+protected def result (actual : Atom) : Result := (diagnostic actual, Frame.empty)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (result)
 
-private abbrev Task := Work Space Nat
-private abbrev State := Session Unit Nat
-private abbrev Source := ScheduledAlternatives.Source State Task Result
-private def instruction : ScheduledAlternatives.Instruction State Task Result := Instruction env .ready (fun _ => reads)
-private abbrev Path := Relation.ReflTransGen (ScheduledAlternatives.SourceStep instruction)
+protected abbrev Task := Work Space Nat
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (Task)
+protected abbrev State := Session Unit Nat
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (State)
+protected abbrev Source := ScheduledAlternatives.Source State Task Result
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (Source)
+protected def instruction : ScheduledAlternatives.Instruction State Task Result := Instruction env .ready (fun _ => reads)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (instruction)
+protected abbrev Path := Relation.ReflTransGen (ScheduledAlternatives.SourceStep instruction)
 
 private theorem pop {before after : State} {work : Task} {offers : List (Offer Task Result)}
     (ran : instruction work before offers after) (older : List Task) (history : List Result) :
@@ -101,7 +124,7 @@ private theorem saved_argument_preserves_diagnostic (actual : Atom) (history : L
   simpa only [List.map_cons, List.map_nil, unchanged] using one
 
 private theorem branch (actual : Atom) (older : List Task) (history : List Result) :
-    Path ⟨resumed, older ++ [.returnToParent site (raw actual)], history⟩
+    HELiveRawReturnControls.Path ⟨resumed, older ++ [.returnToParent site (raw actual)], history⟩
       ⟨resumed, older, history ++ [result actual]⟩ := by
   let returned := target.deliver (diagnostic actual) []
   have first := pop (work := .returnToParent site (raw actual)) (after := resumed)
@@ -119,10 +142,12 @@ private theorem branch (actual : Atom) (older : List Task) (history : List Resul
   exact (Relation.ReflTransGen.single first).trans ((Relation.ReflTransGen.single second).trans
     (third.tail last))
 
-private def beforeCast : Source := ⟨start,[.cast site Bindings.empty],[]⟩
-private def afterCast : Source := ⟨resumed,[],[result b,result a]⟩
+protected def beforeCast : Source := ⟨start,[.cast site Bindings.empty],[]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (beforeCast)
+protected def afterCast : Source := ⟨resumed,[],[result b,result a]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (afterCast)
 
-theorem imported_diagnostics_run_newest_pending_first : Path beforeCast afterCast := by
+theorem imported_diagnostics_run_newest_pending_first : HELiveRawReturnControls.Path beforeCast afterCast := by
   have ready := pop (work := .cast site Bindings.empty)
     (Instruction.cast (before := start) rfl entered observed) [] []
   have tail := (branch b [.returnToParent site (raw a)] []).trans (branch a [] [result b])
@@ -141,15 +166,24 @@ theorem the_cast_runs_through_scope_and_ordinary_HE_to_publication :
 /-! A younger chain transfer updates the parent of an older pending raw
 return. The logical record in the raw occurrence is not changed. -/
 
-private def key : String := "inherited"
-private def payload : Value := .symbol "Known"
-private def value : Value := .expression .held [.var key]
-private def aliases : RawBindingScopeExit.Frame := [⟨[key],key,some payload⟩]
-private def bound : HEPullRawCast.Result := (value, Bindings.empty.assign key payload.erase)
-private def retained : Returned := target.deliver value aliases
-private def tooEarly : Returned := target.deliver (.expression .held [payload]) []
-private def inherited : State := start.inherit site.parent [key]
-private def done : Task := .ordinary label (.returning []) []
+protected def key : String := "inherited"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (key)
+protected def payload : Value := .symbol "Known"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (payload)
+protected def value : Value := .expression .held [.var key]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (value)
+protected def aliases : RawBindingScopeExit.Frame := [⟨[key],key,some payload⟩]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (aliases)
+protected def bound : HEPullRawCast.Result := (value, Bindings.empty.assign key payload.erase)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (bound)
+protected def retained : Returned := target.deliver value aliases
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (retained)
+protected def tooEarly : Returned := target.deliver (.expression .held [payload]) []
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (tooEarly)
+protected def inherited : State := start.inherit site.parent [key]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (inherited)
+protected def done : Task := .ordinary label (.returning []) []
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (done)
 
 private theorem bound_presents : Presents bound.2 aliases := by
   have graph : RawBindingReadout.ofRecord bound.2 = RawBindingScopeExit.graph aliases := by cbv
@@ -166,7 +200,7 @@ theorem static_parent_would_expose_the_name : target.ExitsAt [] bound tooEarly :
     (RawBindingScopeExit.exit_exact ..).mpr (by cbv), rfl⟩
 
 theorem sibling_transfer_is_seen_by_the_older_return :
-    Path ⟨start,[.returnToParent site bound,.installedChain site.parent [key] done],[]⟩
+    HELiveRawReturnControls.Path ⟨start,[.returnToParent site bound,.installedChain site.parent [key] done],[]⟩
       ⟨inherited,[.resumeParent site retained],[]⟩ := by
   have lookup : inherited.parentScope site.parent = some [key] := rfl
   have first := pop (Instruction.inherit (env := env) (policy := .ready) (reads := fun _ => reads) (before := start)
@@ -190,10 +224,13 @@ theorem a_frozen_parent_would_drop_a_live_binding :
 /-! A native operation updates the actual space used by the imported
 type cursor. An older cast that has not yet opened must see that edit. -/
 
-private abbrev Store := HEImportedSymbolTypes.Snapshot
-private def assignment : Atom := .expression [.symbol ":",x,c]
-private def edited := addLocal visible assignment
-private def editEnv : WorldEnvironment Space Store where
+protected abbrev Store := HEImportedSymbolTypes.Snapshot
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (Store)
+protected def assignment : Atom := .expression [.symbol ":",x,c]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (assignment)
+protected def edited := addLocal visible assignment
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (edited)
+protected def editEnv : WorldEnvironment Space Store where
   view world _ := world.visible.node.toSpace world.visible.source
   services := {
     contextPayload := fun _ => .int 0
@@ -202,15 +239,22 @@ private def editEnv : WorldEnvironment Space Store where
         outcomes = [] ∧ after = addLocal before arg }
   dispatch := env.dispatch
   lookup := scopedLookup
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (editEnv)
 
-private def editReads : CastReads Store := ⟨TypeSubst,source,limits,HEImportedSymbolTypes.Snapshot.read,none⟩
-private def editor : Task := .ordinary label
+protected def editReads : CastReads Store := ⟨TypeSubst,source,limits,HEImportedSymbolTypes.Snapshot.read,none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (editReads)
+protected def editor : Task := .ordinary label
   (.work (.minimal [] [] none (.expression .active [.symbol "call-native", .symbol "type-space", .symbol "declare",
     .ofAtom assignment]) Frame.empty)) []
-private def cold : Session Store Nat := { ambient := visible, names := thread, parentScope := start.parentScope }
-private def warm : Session Store Nat := { cold with ambient := edited }
-private def advanced := (run edited.read (HEPullRawCast.plan source limits (target.requestAt Bindings.empty []) 40 thread)).answer.2
-private def accepted : HEPullRawCast.Result := (.ofAtom x, Bindings.empty)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (editor)
+protected def cold : Session Store Nat := { ambient := visible, names := thread, parentScope := start.parentScope }
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (cold)
+protected def warm : Session Store Nat := { cold with ambient := edited }
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (warm)
+protected def advanced := (run edited.read (HEPullRawCast.plan source limits (target.requestAt Bindings.empty []) 40 thread)).answer.2
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (advanced)
+protected def accepted : HEPullRawCast.Result := (.ofAtom x, Bindings.empty)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReturnControls (accepted)
 
 private theorem edited_read : editReads.ReadAt edited target [] Bindings.empty thread advanced [accepted] := by
   apply (HEPullRawCast.read_exact _ _ _ _ _ _ _).mpr

@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.AttentionEconomyResourceControl
-import Mettapedia.GSLT.Dynamics.ContextualControlSurface
+module
+
+public import Mettapedia.CognitiveArchitecture.AttentionEconomyResourceControl
+public import Mettapedia.GSLT.Dynamics.ContextualControlSurface
 
 /-!
 # Attention-guided foreground/background mind-agent waves
@@ -16,6 +18,9 @@ serializability certificate and two independently funded ECAN accounts.
 Changing guidance preserves the certified batch and its activation plan;
 failure of either attention account prevents construction of the wave.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

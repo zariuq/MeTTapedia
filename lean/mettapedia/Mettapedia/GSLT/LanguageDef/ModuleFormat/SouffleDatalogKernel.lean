@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
 
 /-! The operational rules below are read from the authored Core.module.
 Grounding, source admission and the saturation driver are separate layers. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -41,10 +46,10 @@ def result (identifier : String) (grounding : List Pattern) (head : Pattern)
 def targets (depth : Nat) (source : Pattern) : List Pattern :=
   (ReferenceStep.stepsAt Engine.RelationEnv.empty language depth source).map Prod.snd
 
-private def a : Pattern := fact "A" [.fvar "value"]
-private def b : Pattern := fact "B" [.fvar "value"]
-private def c : Pattern := fact "C" [.fvar "value"]
-private def d : Pattern := fact "D" [.fvar "value"]
+def a : Pattern := fact "A" [.fvar "value"]
+def b : Pattern := fact "B" [.fvar "value"]
+def c : Pattern := fact "C" [.fvar "value"]
+def d : Pattern := fact "D" [.fvar "value"]
 
 theorem authored_kernel_nonempty : language.rewrites.length = 2 := by decide +kernel
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Erlang.ClauseDispatch
+module
+
+public import Mettapedia.Languages.Erlang.ClauseDispatch
 
 /-!
 # Controls for Erlang clause selection as dispatch
@@ -15,6 +17,9 @@ parameter and every other guard `true`.
   whichever side it is on.
 * The lowered rules answer the decided outcomes and nothing on the pending one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

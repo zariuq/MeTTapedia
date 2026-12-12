@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBatchPublication
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedSymbolicKnowledge
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaRecords
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBatchPublication
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedSymbolicKnowledge
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaRecords
 
 /-!
 # Publish occurrences, index, and residual knowledge together
@@ -10,6 +12,9 @@ the occurrence/index projection of its catalog. The selected
 knowledge is a held equation tape, not the scratch agenda
 where the solver tried instances of those equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.Evaluation
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.Evaluation
 
 /-!
 # Controls for the evaluation semantics
@@ -37,6 +39,8 @@ against every element answers once per matching element
 converted under HE's rule, which evaluates a native's output, and keeps it
 under the candidate (`he_runs_converted_data`, `once_keeps_converted_data`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

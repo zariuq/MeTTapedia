@@ -1,9 +1,11 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyContinuationBridge
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPeriodizationLattice
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPeriodizationSeries
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPeriodizationLimit
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPeriodizationProblemData
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPeriodizationLocalConvergence
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyContinuationBridge
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPeriodizationLattice
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPeriodizationSeries
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPeriodizationLimit
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPeriodizationProblemData
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPeriodizationLocalConvergence
 
 /-!
 # Boxed Periodization Local-Existence Prerequisites
@@ -14,6 +16,8 @@ constructing an `ExplicitFiniteTimeRegularityWitness`: the missing field is the
 Navier-Stokes momentum equation, which requires an actual local PDE existence
 construction rather than the time-independent compatibility seed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

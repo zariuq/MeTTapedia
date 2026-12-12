@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeExecutionBytes
-import Mettapedia.GSLT.LanguageDef.NativeOpsExternal
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeExecutionBytes
+public import Mettapedia.GSLT.LanguageDef.NativeOpsExternal
 
 /-!
 The six typed arguments and immutable post-state of the execution-matches
@@ -10,6 +12,9 @@ This instance covers this one external operation and grants no logical
 authority. Its target name is the admitted interface name; symbol binding to
 the C external belongs to artifact admission.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -180,14 +185,14 @@ theorem undeclared_operation_has_no_call (name : String) (different : name ≠ "
   intro called
   exact different called.1
 
-private def emptyMemory : TargetMemory := ⟨fun _ _ => none, fun _ => none⟩
-private def scopeAddress : Address := ⟨1, 0, []⟩
-private def observationAddress : Address := ⟨2, 0, []⟩
-private def emptyObservation : NativeExecutionScope.Observation :=
+def emptyMemory : TargetMemory := ⟨fun _ _ => none, fun _ => none⟩
+def scopeAddress : Address := ⟨1, 0, []⟩
+def observationAddress : Address := ⟨2, 0, []⟩
+def emptyObservation : NativeExecutionScope.Observation :=
   ⟨⟨⟨[], [], []⟩, 0⟩, []⟩
-private def world : World :=
+def world : World :=
   ⟨[⟨scopeAddress, [⟨observationAddress, emptyObservation⟩]⟩]⟩
-private def emptyBytes : TargetValue := .array .byte none 0
+def emptyBytes : TargetValue := .array .byte none 0
 
 theorem owned_empty_receipt_has_typed_true_result :
     targetCall emptyMemory world

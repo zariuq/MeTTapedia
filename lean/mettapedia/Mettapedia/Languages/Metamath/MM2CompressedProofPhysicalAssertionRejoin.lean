@@ -1,7 +1,22 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalNormalResult
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionResumeCapability
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionResumeContinuous
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalNormalResult
+import all Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalNormalResult
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionResumeCapability
+import all Mettapedia.Languages.Metamath.MM2CompressedProofAssertionResumeCapability
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionResumeContinuous
+import all Mettapedia.Languages.Metamath.MM2CompressedProofAssertionResumeContinuous
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
+import all Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mettapedia.Languages.Metamath.MM2CompressedProofNormalResultRejoin
+import all Mettapedia.Languages.Metamath.MM2Transformation
+@[expose] public section
 
 /-!
 # Physical compressed-assertion rejoin
@@ -2101,3 +2116,5 @@ theorem physical_normal_result_rejoin_segment
 #print axioms physical_normal_result_rejoin_segment
 
 end Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionRejoin
+
+end

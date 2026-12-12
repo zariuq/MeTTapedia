@@ -1,6 +1,10 @@
-import Mettapedia.Languages.VibeITP.CheckingMachineV2
-import Mettapedia.Languages.VibeITP.Native.ProtocolV2LogicalControls
-import Mettapedia.Languages.VibeITP.Presentation.KernelControls
+module
+
+public import Mettapedia.Languages.VibeITP.CheckingMachineV2
+public import Mettapedia.Languages.VibeITP.Native.ProtocolV2LogicalControls
+public import Mettapedia.Languages.VibeITP.Presentation.KernelControls
+
+@[expose] public section
 
 /-! Closed and separating controls for the definition-derived crossing fixture.
 The mathematical article coverage is existential. The accompanying untrusted
@@ -174,3 +178,5 @@ theorem actual_byte_run_has_presented_article :
 #print axioms sequential_traversal_refused
 
 end Mettapedia.Languages.VibeITP.Presentation.SimultaneousPresentation.Controls
+
+end

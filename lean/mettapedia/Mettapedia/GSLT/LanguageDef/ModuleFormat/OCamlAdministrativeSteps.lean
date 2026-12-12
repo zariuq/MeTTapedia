@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlAdministrativePreservation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCanonicalState
-import Mettapedia.OSLF.MeTTaIL.GeneralRootReceiptReadout
-import Mettapedia.OSLF.MeTTaIL.Complete.Run
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlAdministrativePreservation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCanonicalState
+public import Mettapedia.OSLF.MeTTaIL.GeneralRootReceiptReadout
+public import Mettapedia.OSLF.MeTTaIL.Complete.Run
 
 /-! Equation-saturated prepared steps preserve administrative source control.
 The actual receipt supplies its selected root row; O0's empty authored
 equation table removes representative changes without assuming them away.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

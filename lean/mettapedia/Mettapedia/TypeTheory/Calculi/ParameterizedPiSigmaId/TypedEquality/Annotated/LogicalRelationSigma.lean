@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationAdequacy
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.PairTokens
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationAdequacy
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.PairTokens
 
 /-!
 # The relation at dependent pair types: η and the compatibility of the pair rules
@@ -28,6 +30,8 @@ dependent pair type is adequacy of the components:
 * **η** (`AdequateEq.etaSigma`): the typed tokens of the left term are component
   tokens, at which the equations of the projections relate the two terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

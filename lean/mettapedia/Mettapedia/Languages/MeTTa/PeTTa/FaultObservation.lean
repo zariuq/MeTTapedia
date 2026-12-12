@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.OperationalGSLT
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.OperationalGSLT
 
 /-!
 # A fault keeps what happened before it
@@ -19,6 +21,9 @@ missing cell, and another that only reads the missing cell. Both fault for the
 same reason. The first keeps the printed atom and the changed cell, the second
 keeps neither, so the two outcomes differ.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -64,7 +69,7 @@ theorem fault_keeps_effects (program : Program) (fuel : Nat) (source : Configura
 
 def program : Program := { equations := [], declarations := [] }
 
-private def call (head : String) (arguments : List Atom) : Atom :=
+def call (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
 
 /-- Reading a cell that was never set faults. -/

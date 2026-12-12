@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingInstrumentTheory
-import Mettapedia.OSLF.Framework.SortedInstrumentCongruenceSystem
-import Mettapedia.GSLT.Logic.HennessyMilnerTransport
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingInstrumentTheory
+public import Mettapedia.OSLF.Framework.SortedInstrumentCongruenceSystem
+public import Mettapedia.GSLT.Logic.HennessyMilnerTransport
 
 /-!
 # Binding instruments on original scoped terms and arguments
@@ -11,6 +13,9 @@ binder context. A variable probe retains its position and returns an empty
 list. Authored steps remain separately labelled. The independently constructed
 context-indexed encoding preserves and reflects every instrument step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

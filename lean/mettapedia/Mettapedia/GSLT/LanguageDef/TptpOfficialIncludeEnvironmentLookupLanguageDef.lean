@@ -1,12 +1,59 @@
-import Mettapedia.GSLT.LanguageDef.BaseSortDeclarations
-import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeResolutionResultCarrier
-import Mettapedia.GSLT.LanguageDef.PatternEqualityDecision
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificateExtension
-import Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.GSLT.LanguageDef.RewriteValidationVocabulary
+module
+
+public import Mettapedia.GSLT.LanguageDef.BaseSortDeclarations
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeResolutionResultCarrier
+public import Mettapedia.GSLT.LanguageDef.PatternEqualityDecision
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificateExtension
+public import Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationVocabulary
+
+public meta import Mettapedia.GSLT.LanguageDef.BaseSortDeclarations
+import all Mettapedia.GSLT.LanguageDef.BaseSortDeclarations
+public meta import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeResolutionResultCarrier
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeResolutionResultCarrier
+public meta import Mettapedia.GSLT.LanguageDef.PatternEqualityDecision
+import all Mettapedia.GSLT.LanguageDef.PatternEqualityDecision
+public meta import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+import all Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+public meta import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificateExtension
+import all Mettapedia.GSLT.LanguageDef.RewriteValidationCertificateExtension
+public meta import Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
+import all Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
+public meta import Mettapedia.GSLT.LanguageDef.CanonicalWire
+import all Mettapedia.GSLT.LanguageDef.CanonicalWire
+public meta import Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Mettapedia.OSLF.MeTTaIL.ContextualStep
+public meta import Mettapedia.GSLT.LanguageDef.RewriteValidationVocabulary
+import all Mettapedia.GSLT.LanguageDef.RewriteValidationVocabulary
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Declared lookup for TPTP include environments
@@ -407,20 +454,20 @@ def bindingRules : List RewriteRule := [
 
 def rewrites : List RewriteRule := documentRules ++ bindingRules
 
-private def addedTypes : List TypeDecl :=
+def addedTypes : List TypeDecl :=
   PatternEqualityDecision.language.types ++ supportTypes
 
-private def addedTerms : List GrammarRule :=
+def addedTerms : List GrammarRule :=
   PatternEqualityDecision.language.terms ++ supportTerms
 
-private def signatureBase : CalculusLanguageDef :=
+def signatureBase : CalculusLanguageDef :=
   CalculusLanguageDef.extend Carrier.language {}
 
-private def signatureExtension : CalculusLanguageExtension :=
+def signatureExtension : CalculusLanguageExtension :=
   ConstructorSignatureExtension.ofLists addedTypes addedTerms
     (some "TptpOfficialIncludeEnvironmentLookupV1")
 
-private def signatureCalculusLanguage : CalculusLanguageDef :=
+def signatureCalculusLanguage : CalculusLanguageDef :=
   signatureExtension.apply signatureBase
 
 def signatureLanguage : LanguageDef :=
@@ -792,3 +839,5 @@ def encodeBindingRequest (environment : SourceEnvironment)
 #print axioms language_supported
 
 end Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeEnvironmentLookupLanguageDef
+
+end

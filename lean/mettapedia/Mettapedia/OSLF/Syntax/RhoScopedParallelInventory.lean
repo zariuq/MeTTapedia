@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoIntrinsicCanonicalBag
-import Mathlib.Data.Multiset.MapFold
+module
+
+public import Mettapedia.OSLF.Syntax.RhoIntrinsicCanonicalBag
+public import Mathlib.Data.Multiset.MapFold
 
 /-!
 # Typed parallel inventories of the complete scoped rho equation quotient
@@ -9,6 +11,9 @@ inventory carriers are independently converted in both directions. Their
 readouts identify all process classes, including open terms and input bodies.
 Parallel composition and null become multiset addition and the empty bag.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

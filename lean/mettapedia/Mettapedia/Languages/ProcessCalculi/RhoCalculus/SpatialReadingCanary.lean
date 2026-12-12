@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.StructuralModal.EquationInvariance
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedEquationCompleteness
+module
+
+public import Mettapedia.OSLF.StructuralModal.EquationInvariance
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedEquationCompleteness
 
 /-!
 # Rho canaries for the spatial reading
@@ -11,6 +13,9 @@ singleton parallel wrapper and the quote/drop respelling of a name.  The same
 observations read modulo the equations are invariant, as is the behavioural
 observation "can step".
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

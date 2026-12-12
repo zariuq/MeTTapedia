@@ -1,9 +1,11 @@
-import Mettapedia.PLN.Evidence.EvidenceSTVBridge
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
-import Mettapedia.PLN.TruthValues.PLNWeightTV
+module
+
+public import Mettapedia.PLN.Evidence.EvidenceSTVBridge
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+public import Mettapedia.PLN.TruthValues.PLNWeightTV
 
 /-!
 # PLN Inference Sequent Calculus
@@ -50,6 +52,8 @@ The Multiple Derivation Rule enables **anytime deduction**:
 - Frisch & Haddawy "Anytime Deduction for Probabilistic Logic" (1994)
 - MeTTa PLN: metta/common/formula/
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus
 

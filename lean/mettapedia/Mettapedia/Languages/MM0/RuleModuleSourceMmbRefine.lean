@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MM0.RuleModuleSourceMmbDefs
-import Mettapedia.Languages.MM0.RuleModuleSourceSemRefine
-import Mettapedia.Languages.MM0.RuleModuleSoundness
+module
+
+public import Mettapedia.Languages.MM0.RuleModuleSourceMmbDefs
+public import Mettapedia.Languages.MM0.RuleModuleSourceSemRefine
+public import Mettapedia.Languages.MM0.RuleModuleSoundness
+
+@[expose] public section
 
 /-!
 # Phase A MMB Strict-Mode Refinement (`MM0Kernel.module` → `RuleModuleSoundness`)
@@ -3961,3 +3965,5 @@ theorem mmbSourceVerify_strict_theorem_derives
     (mmbSourceVerify_refines_kmVerify accepted)
 
 end Mettapedia.Languages.MM0.RuleModuleSourceMmbRefine
+
+end

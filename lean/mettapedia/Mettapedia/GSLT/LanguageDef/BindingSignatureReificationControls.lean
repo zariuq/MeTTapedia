@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.BindingSignatureReification
-import Mettapedia.GSLT.LanguageDef.BindingSignatureEquationPresentation
-import Mettapedia.GSLT.LanguageDef.BindingSignatureNotation
+module
+
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureReification
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureEquationPresentation
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureNotation
 
 /-!
 # Controls for closed first-order reification
@@ -12,6 +14,9 @@ contains a mistyped closed left side, exposing the validator/typing boundary
 without changing admission or firing semantics.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.BindingSyntax.Reification.Controls
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -21,31 +26,31 @@ open Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
 
 set_option autoImplicit false
 
-private def truthRule : GrammarRule where
+def truthRule : GrammarRule where
   label := "Truth"
   category := "Bool"
   params := []
   syntaxPattern := [.terminal "truth"]
 
-private def countRule : GrammarRule where
+def countRule : GrammarRule where
   label := "Count"
   category := "Nat"
   params := []
   syntaxPattern := [.terminal "count"]
 
-private def flagRule : GrammarRule where
+def flagRule : GrammarRule where
   label := "Flag"
   category := "Result"
   params := [.simple "value" (.base "Bool")]
   syntaxPattern := [.nonTerminal "value"]
 
-private def boxRule : GrammarRule where
+def boxRule : GrammarRule where
   label := "Box"
   category := "Result"
   params := [.simple "value" (.base "Nat")]
   syntaxPattern := [.nonTerminal "value"]
 
-private def pairRule : GrammarRule where
+def pairRule : GrammarRule where
   label := "Pair"
   category := "Result"
   params := [.simple "first" (.base "Bool"), .simple "second" (.base "Nat")]
@@ -58,7 +63,7 @@ def box : Pattern := .apply "Box" [count]
 def pair : Pattern := .apply "Pair" [truth, count]
 def wrongInput : Pattern := .apply "Box" [truth]
 
-private def mistypedRewrite : RewriteRule where
+def mistypedRewrite : RewriteRule where
   name := "MistypedClosedInput"
   typeContext := []
   premises := []
@@ -221,13 +226,13 @@ theorem binding_and_free_schema_survive_notation :
   ⟨Notation.untransport_transport proseTokens boundBox,
     Notation.untransport_transport proseTokens compiledBox.left⟩
 
-private def illShapedBinderRule : GrammarRule where
+def illShapedBinderRule : GrammarRule where
   label := "IllShapedBinder"
   category := "Bool"
   params := [.abstractionNamed none "body" (.collection .vec (.base "Bool"))]
   syntaxPattern := [.nonTerminal "body"]
 
-private def illShapedBinderLanguage : LanguageDef :=
+def illShapedBinderLanguage : LanguageDef :=
   LanguageDef.ofCore "IllShapedBinderControl" ["Bool"] [illShapedBinderRule] [] []
 
 theorem validation_does_not_supply_parameter_shape :

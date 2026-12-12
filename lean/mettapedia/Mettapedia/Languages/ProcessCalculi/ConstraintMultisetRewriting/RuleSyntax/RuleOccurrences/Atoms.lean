@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Plain
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Plain
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
 
 /-!
 # Tools for examples of the candidate at one frame
@@ -14,6 +16,8 @@ Three facts used by the examples and controls of this folder.
   substitution fixes is opened freshly by any opening (the tree's `Examples.fresh_of_ground`, for the
   candidate).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

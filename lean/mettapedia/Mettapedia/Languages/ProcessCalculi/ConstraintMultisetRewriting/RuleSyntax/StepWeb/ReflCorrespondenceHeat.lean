@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceReflect
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceReflect
 
 /-!
 # The REFL correspondence at the name frame: reflection of heating at the child
@@ -16,6 +18,9 @@ at the child (every admitted `heatChild` that reads the child's token), in every
 The parts must heat as written (`Heatable`): binary compositions of parts that no substitution makes a binary
 composition modulo the name laws (inputs, `0`, reflections; not bare variables).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

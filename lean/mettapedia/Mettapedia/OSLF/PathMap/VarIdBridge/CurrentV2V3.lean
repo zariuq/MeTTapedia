@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.PathMap.VarIdBridge.Core
+module
+
+public import Mettapedia.OSLF.PathMap.VarIdBridge.Core
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.VarIdBridge
 

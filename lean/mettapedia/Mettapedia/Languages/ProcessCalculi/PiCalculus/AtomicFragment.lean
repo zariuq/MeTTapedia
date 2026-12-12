@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredStepReflection
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredSemantics
-import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
-import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredStepReflection
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredSemantics
+public import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
 
 /-!
 # Atomic names in the authored pi operational fragment
@@ -12,6 +14,8 @@ They retain the ambient binder depth and canonical binder metadata. The
 operational closure theorem concerns actual internal execution; closure under
 the raw equation relation is a separate obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.LambdaContextualRung
+module
+
+public import Mettapedia.OSLF.Syntax.LambdaContextualRung
 
 /-!
 # Lambda terms with lexical quotation and explicit activation
@@ -10,6 +12,8 @@ quotation: code becomes executable through the explicit activation rule.
 Beta reduction remains the unrestricted contextual relation of the original
 lambda profile; this is not a call-by-need strategy or an effects semantics.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,7 +1,9 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.GHZ.OfficialDefinitions
-import Mettapedia.Combinatorics.Matching.GHZ.MatchingSum
-import Mettapedia.Combinatorics.Matching.GHZ.Gauge
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.GHZ.OfficialDefinitions
+public import Mettapedia.Combinatorics.Matching.GHZ.MatchingSum
+public import Mettapedia.Combinatorics.Matching.GHZ.Gauge
 
 /-!
 # The official statement, at every vertex count
@@ -19,6 +21,8 @@ reading it in the direction its vertices prescribe.  And the official recursion
 peels the head of a list, which is the deletion recursion at the smallest
 remaining vertex.
 -/
+
+@[expose] public section
 
 namespace GHZ.OfficialBridge
 

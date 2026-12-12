@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceAdjacencyTracking
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceAdjacencyTracking
 
 /-!
 # Complete bidirectional equation adjacency after saturation
@@ -7,6 +9,9 @@ The queue invariant accounts for edges published before or after their source
 representatives are visited. Draining the actual queue discharges the pending
 neighbors and earns the adjacency part of the retained certificate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.GrammarConstructorActions
+module
+
+public import Mettapedia.GSLT.Parsing.GrammarConstructorActions
 
 /-!
 # Native action-compiler controls from typed constructor routes
@@ -8,6 +10,9 @@ ParserPack executors. They are not a TPTP grammar or a corpus qualification.
 Expected results come from typed route evaluation, independently of native
 action decoding and bytecode execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

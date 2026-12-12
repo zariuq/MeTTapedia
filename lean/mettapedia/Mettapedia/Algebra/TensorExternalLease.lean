@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.TensorOwnership
-import Mettapedia.Algebra.TensorStrides
+module
+
+public import Mettapedia.Algebra.TensorOwnership
+public import Mettapedia.Algebra.TensorStrides
 
 /-!
 # An external owner lease shared by immutable tensor views
@@ -15,6 +17,8 @@ obligations. Tensor-handle aliases, atomic/refcount overflow, pointer identity,
 allocation, callback behavior, immutability and NumPy lifetime remain native.
 The module does not introduce another heap or a general ownership framework.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Algebra.TensorExternalLease

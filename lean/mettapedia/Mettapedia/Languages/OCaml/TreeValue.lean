@@ -1,9 +1,13 @@
-import Mettapedia.Languages.OCaml.ExpressionTree
+module
+
+public import Mettapedia.Languages.OCaml.ExpressionTree
 
 /-! Values for expression-tree evaluation. Closures retain source bodies or
 recursive definitions, with no code-arena address. Primitive operands expose
 data structure and the presence of a function, which is exactly what the
 shared primitive profile observes. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -30,8 +30,12 @@ For probability theories, this becomes:
 - Stay & Wells, "Generating Hypercubes of Type Systems"
 - Knuth & Skilling, Appendix A
 -/
+module
 
-import Mettapedia.ProbabilityTheory.Hypercube.Basic
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.ProbabilityTheory.Hypercube.Basic
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube.OperationalSemantics
 
@@ -137,7 +141,8 @@ inductive KSTerm where
   | ident : KSTerm                   -- Identity element 0
   | op : KSTerm → KSTerm → KSTerm    -- x ⊕ y
   | iterate : KSTerm → Nat → KSTerm  -- x^n (n-fold operation)
-  deriving Inhabited, Repr
+  deriving Inhabited
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.OperationalSemantics.KSTerm
 
 /-- The K&S associativity rewrite: (x ⊕ y) ⊕ z ⇝ x ⊕ (y ⊕ z) -/
 def ksAssocRewrite : String × KSTerm × KSTerm :=
@@ -167,7 +172,7 @@ Following Stay-Wells, each rewrite has subterm positions (slots).
 structure ProbSlot where
   name : String
   carrier : String  -- The type of values at this slot
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.OperationalSemantics.ProbSlot
 
 /-- Slots for the product rule:
     P(A∧B|C) = P(A|C) · P(B|A∧C)
@@ -209,7 +214,8 @@ Different sort assignments to slots give different type systems.
 inductive ProbSort where
   | star : ProbSort  -- ∗ = concrete values
   | box : ProbSort   -- □ = type-level only
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.OperationalSemantics.ProbSort
 
 /-- A sort assignment maps slots to sorts. -/
 def SortAssignment := List (ProbSlot × ProbSort)
@@ -244,7 +250,7 @@ structure ProbModalType where
   context : List ProbSlot
   /-- Result type -/
   resultCarrier : String
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.OperationalSemantics.ProbModalType
 
 /-- Generate modal types for the product rule. -/
 def productRuleModalTypes : List ProbModalType :=

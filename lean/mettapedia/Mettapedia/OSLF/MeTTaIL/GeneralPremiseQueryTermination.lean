@@ -1,6 +1,8 @@
-import Mettapedia.Logic.StableIteration
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQuery
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineTermination
+module
+
+public import Mettapedia.Logic.StableIteration
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQuery
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineTermination
 
 /-!
 # Structural drainage of interrupted finite queries
@@ -10,6 +12,9 @@ independently proved cursor cost. The existing lexicographic expansion rank
 and finite task-tree cost then establish drainage for the actual retained
 query machine, including dynamic input and acquired-row frames.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -31,7 +36,7 @@ def Task.rank (cost : matcher.CursorCost) (environment : Environment) (request :
   | .dynamicRows frame => (3, frame.rows.length - frame.cursor, 0)
   | .arguments frame => (2, 2 * frame.schemas.length + 1, 0)
   | .matcher frame => (2, 2 * frame.schemas.length + 2,
-      cost.debt frame.query frame.state frame.cursor)
+      cost.debt frame.query frame.state frame.cursor frame.scope)
 
 abbrev RankSmaller : Rank → Rank → Prop :=
   Prod.Lex ((· < ·) : Nat → Nat → Prop)

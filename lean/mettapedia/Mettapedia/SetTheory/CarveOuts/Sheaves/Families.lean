@@ -1,9 +1,11 @@
-import Mettapedia.SetTheory.CarveOuts.Sheaves.LocalIsos
-import Mettapedia.SetTheory.CarveOuts.Sites.SiteProjections
-import Mathlib.CategoryTheory.Sites.Spaces
-import Mathlib.CategoryTheory.Sites.LocallySurjective
-import Mathlib.CategoryTheory.Sites.LocallyInjective
-import Mathlib.CategoryTheory.Sites.LeftExact
+module
+
+public import Mettapedia.SetTheory.CarveOuts.Sheaves.LocalIsos
+public import Mettapedia.SetTheory.CarveOuts.Sites.SiteProjections
+public import Mathlib.CategoryTheory.Sites.Spaces
+public import Mathlib.CategoryTheory.Sites.LocallySurjective
+public import Mathlib.CategoryTheory.Sites.LocallyInjective
+public import Mathlib.CategoryTheory.Sites.LeftExact
 
 /-!
 # Families over the contexts, valued in sheaves on a space
@@ -27,6 +29,8 @@ locally surjective in the sense of `Sheaves.LocalIsos` (`sheafUnit_locallyInject
 `sheafUnit_locallySurjective`), from Mathlib's local injectivity and surjectivity of
 `toSheafify`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeDemandLibrary
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeDemandLibrary
 
 /-! Body execution at actual numeric argument values composes through
 the checked mixed-demand library bridge. No runtime demand is altered.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

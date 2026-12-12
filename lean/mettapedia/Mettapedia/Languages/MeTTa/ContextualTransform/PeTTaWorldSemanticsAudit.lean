@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaResumptionSemantics
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStagedSemantics
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaCallGrain
-import Mettapedia.Languages.Prolog.SWI.StockSnapshotObstruction
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaResumptionSemantics
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStagedSemantics
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaCallGrain
+public import Mettapedia.Languages.Prolog.SWI.StockSnapshotObstruction
+
+
+@[expose] public section
 
 open Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaWorldSemantics
 

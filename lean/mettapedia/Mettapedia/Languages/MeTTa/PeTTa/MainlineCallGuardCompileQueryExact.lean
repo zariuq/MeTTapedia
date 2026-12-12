@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
 
 /-!
 # Exact query interfaces for the PeTTa call-guard compiler
@@ -9,6 +12,9 @@ the rule's existing bindings.  Keeping these reverse-adequacy interfaces out
 of the source presentation avoids making ordinary language validation depend
 on their proof elaboration.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
 

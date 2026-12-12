@@ -1,5 +1,7 @@
-import Mettapedia.Machines.BranchLocalNeed.Representation
-import Mettapedia.Machines.BranchLocalNeed.LocalSteps
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.Representation
+public import Mettapedia.Machines.BranchLocalNeed.LocalSteps
 
 /-!
 # Representation transport for actual local Need transitions
@@ -8,6 +10,9 @@ The existing reference specification compatibility is extended by one local
 equation for silent transitions. This yields an exact ordered-successor law;
 heap, ownership, receipt and work behavior comes from the existing maps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

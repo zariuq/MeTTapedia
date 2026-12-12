@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStructuralBoundary
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStructuralBoundary
 
 /-!
 # Open structural formals retain their caller's type constraints
@@ -8,6 +10,9 @@ by rechecking the same written formal independently at its next activation.
 The existing HE applicability checker distinguishes retained caller bindings
 from an empty record. The controls below exercise that checker directly.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

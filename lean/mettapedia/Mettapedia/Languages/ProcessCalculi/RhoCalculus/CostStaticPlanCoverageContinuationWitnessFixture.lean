@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanCoverageNameWitnessFixture
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanCoverageNameWitnessFixture
 
 /-! # Boundary-content changed-site witness for breadth coverage -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanCoverageCanary
 

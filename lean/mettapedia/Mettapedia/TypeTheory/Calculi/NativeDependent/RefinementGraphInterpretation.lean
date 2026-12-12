@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeEqualityComparison
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementRenamingEvaluation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeEqualityComparison
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementRenamingEvaluation
 
 /-!
 # Exact graph comprehension in the native dependent evaluator
@@ -9,6 +11,9 @@ computes the independent diagonal between the generic candidate and the
 weakened supplied operation section. Its comprehension therefore retains
 exactly the original carrier inhabitants satisfying that graph.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

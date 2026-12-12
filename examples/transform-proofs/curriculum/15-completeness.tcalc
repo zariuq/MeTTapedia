@@ -1,0 +1,3 @@
+; Kalmár gives a signed derivation under an arbitrary valuation. Validity
+; fixes its sign. Remove the signed assumptions to close the derivation.
+(prove complete (from (valid A) (nd empty A)) (eliminate-atoms kalmar))

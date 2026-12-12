@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.ScopedFrames
-import Mettapedia.Logic.TierZero.WitnessGraph
+module
+
+public import Mettapedia.Logic.TierZero.ScopedFrames
+public import Mettapedia.Logic.TierZero.WitnessGraph
 
 /-! # Scoped proofs in the shared derivation graph
 
@@ -8,6 +10,8 @@ parent addresses, and an arbitrary origin. Import vertices have no parents and
 are checked against the selected library. The metagraph can carry any provenance
 type. Only the finite derivation subgraph participates in proof replay.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Scoped.Metagraph

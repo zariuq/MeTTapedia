@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSuccessorUniverse
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSuccessorUniverse
 
 /-!
 # Two constructed cumulative successors
@@ -15,6 +17,9 @@ successor at any fixed universe expression is possible; this construction
 does not posit a universe level indexed by a term-level natural number or
 an internally small or transfinite universe.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

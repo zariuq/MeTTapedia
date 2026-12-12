@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.GrammarReadDependencies
-import Mettapedia.Machines.ReadCertifiedQueryReuse
+module
+
+public import Mettapedia.GSLT.Parsing.GrammarReadDependencies
+public import Mettapedia.Machines.ReadCertifiedQueryReuse
 
 /-!
 # Grammar evolution with read-validated parse caches
@@ -14,6 +16,9 @@ The parser algorithm and guard meanings are fixed by this module. Native
 artifacts, changing lexer profiles, interpretation changes and imported cache
 bytes require their own authority and representation contracts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

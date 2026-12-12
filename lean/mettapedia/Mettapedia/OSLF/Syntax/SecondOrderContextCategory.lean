@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.BindingSignature
-import Mathlib.CategoryTheory.Category.Basic
-import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts
-import Mathlib.CategoryTheory.Limits.Constructions.FiniteProductsOfBinaryProducts
+module
+
+public import Mettapedia.OSLF.Syntax.BindingSignature
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts
+public import Mathlib.CategoryTheory.Limits.Constructions.FiniteProductsOfBinaryProducts
 
 /-!
 # Second-order contexts and metavariable instantiation
@@ -17,6 +19,8 @@ This is the second-order syntactic context category. Authored equations,
 operational firing evidence, and categorical closed structure require
 further relative constructions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -106,13 +110,13 @@ def productObject (left right : Object S) : Object S :=
 
 /-- A context-indexed assignment, with every component's dependency list
 and result sort taken from that exact position. -/
-private abbrev Assign (source : Object S) (arities : List (MetaArity S)) : Type :=
+abbrev Assign (source : Object S) (arities : List (MetaArity S)) : Type :=
   (i : Fin arities.length) →
     Term (withMetas S source.arities) (arities.get i).1 (arities.get i).2
 
 /-- Dependent assignments split over concatenation. The proof recurses on
 the first context, so it never identifies two equal-arity metavariables. -/
-private def appendAssignments (source : Object S) :
+def appendAssignments (source : Object S) :
     (left right : List (MetaArity S)) →
       Assign S source (left ++ right) ≃
         Assign S source left × Assign S source right
@@ -161,7 +165,7 @@ private def appendAssignments (source : Object S) :
 /-- Any pointwise relation on contextual terms is preserved when two
 assignment vectors are joined. The relation need not be decidable or a
 congruence; the proof follows the actual declaration positions. -/
-private theorem appendAssignments_symm_pointwise (source : Object S)
+theorem appendAssignments_symm_pointwise (source : Object S)
     (R : ∀ (Γ : Ctx S) (sort : S.Srt),
       Term (withMetas S source.arities) Γ sort →
       Term (withMetas S source.arities) Γ sort → Prop) :
@@ -188,7 +192,7 @@ private theorem appendAssignments_symm_pointwise (source : Object S)
 
 /-- Splitting a dependent assignment commutes with interpreting all of its
 terms along a second-order substitution. -/
-private theorem appendAssignments_natural
+theorem appendAssignments_natural
     {source' source : Object S} (substitution : source' ⟶ source) :
     ∀ (left right : List (MetaArity S))
       (assignment : Assign S source (left ++ right)),

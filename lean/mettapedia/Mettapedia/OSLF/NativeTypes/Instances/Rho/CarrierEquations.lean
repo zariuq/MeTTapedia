@@ -1,5 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedEquationCompleteness
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalStepperCompleteness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedEquationCompleteness
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalStepperCompleteness
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

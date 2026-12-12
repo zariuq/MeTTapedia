@@ -1,6 +1,8 @@
-import Mettapedia.Data.Fin.OptionSequence
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeDeclarationSpineSubstitution
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Contextual.NativeCheckedJudgmentPresheaf
+module
+
+public import Mettapedia.Data.Fin.OptionSequence
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeDeclarationSpineSubstitution
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Contextual.NativeCheckedJudgmentPresheaf
 
 /-!
 # Checked assignments assembled from recovered argument certificates
@@ -10,6 +12,9 @@ The argument/domain description is compared with the instantiated lookup of
 the existing schema context. This earns the original dependent-argument
 checker, retaining exactly the selected certificates and their positions.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

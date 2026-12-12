@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ReferenceStep
-import Mettapedia.OSLF.MeTTaIL.LinearMatch
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStep
+public import Mettapedia.OSLF.MeTTaIL.LinearMatch
 
 /-!
 # Constructors their host evaluates
@@ -16,6 +18,9 @@ meets every external relation, in the relation environment it is asked with.
 - **Without a host nothing is evaluated** (`no_hostStep_of_empty`), and a language with no host-evaluated constructor
   is unchanged (`withHost_of_none`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -199,6 +204,18 @@ binder. -/
 theorem hostRule_leftByCapture (rule : GrammarRule) : leftByCapture (hostRule rule) = true :=
   leftByCapture_of_binderFree rfl (binderFreeList_fvars (argumentNames rule))
 
+theorem binderFreeList_append : ∀ first second : List Pattern,
+    binderFreeList (first ++ second) = (binderFreeList first && binderFreeList second)
+  | [], _ => by simp [binderFreeList]
+  | _ :: patterns, second => by simp [binderFreeList, binderFreeList_append patterns second, Bool.and_assoc]
+
+/-- A host rule's binding sites have no binder, so its result is used where it is captured. -/
+theorem hostRule_keepsCaptures (rule : GrammarRule) :
+    keepsCaptures (captureSites (hostRule rule)) (hostRule rule).right = true :=
+  keepsCaptures_of_binderFree (by
+    simp [captureSites, captureSitesOf, premiseSites, hostRule, binderFree, binderFreeList, binderFreeList_append,
+      binderFreeList_fvars]) _
+
 /-- What matching a host rule's left side says: the source is the constructor applied to as many arguments as it
 takes, and the bindings are those arguments at their metavariables, nothing else. -/
 theorem matchPattern_hostRule {rule : GrammarRule} {source : Pattern} {initial : Bindings}
@@ -246,7 +263,7 @@ theorem hostStep_iff (relEnv : RelationEnv) (language : LanguageDef) {index : �
     cases valid with
     | rule found' matched premises reduced =>
       obtain rfl := Option.some.inj (found'.symm.trans found)
-      rw [ruleReduct?_of_undeclared rfl] at reduced
+      rw [ruleReduct?_of_undeclared rfl (hostRule_keepsCaptures rule)] at reduced
       cases reduced
       rw [matchRule_eq_matchPattern (hostRule_leftByCapture rule)] at matched
       obtain ⟨arguments, rfl, lengths, names, nodup, pairs⟩ := matchPattern_hostRule matched
@@ -296,7 +313,7 @@ theorem hostStep_iff (relEnv : RelationEnv) (language : LanguageDef) {index : �
           (fun pair member => lookup_of_mem nodup (pairs pair member)) _ _).mpr ⟨target, rfl, rfl⟩
       · simp [mergeBindings, find?_of_not_mem absent]
     have valid := StepValid.rule (relEnv := relEnv) found matchedRule
-      (PremisesValid.cons (PremiseValid.base rfl member) (PremisesValid.nil _)) (ruleReduct?_of_undeclared rfl _)
+      (PremisesValid.cons (PremiseValid.base rfl member) (PremisesValid.nil _)) (ruleReduct?_of_undeclared rfl (hostRule_keepsCaptures rule) _)
     have reached : applyBindingsScoped (captureSites (hostRule rule)) ((resultName, target) :: initial) 0
         (hostRule rule).right = target := by
       simp [hostRule, applyBindings]

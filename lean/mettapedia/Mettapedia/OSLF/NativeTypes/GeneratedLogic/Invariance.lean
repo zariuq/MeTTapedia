@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
 
 /-!
 # Native types do not depend on the representative
@@ -16,6 +18,9 @@ object terms equivalent modulo the equations that are both closed or both open
 (`referenceStructure_saturated`). So a closed generated formula holds alike at equivalent states: it is
 a native type of the language modulo its equations (`sat_respects_equivalent`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

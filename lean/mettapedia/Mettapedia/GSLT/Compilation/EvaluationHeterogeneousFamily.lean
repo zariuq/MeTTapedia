@@ -1,7 +1,43 @@
-import Mettapedia.GSLT.Compilation.EvaluationSortedQueries
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.ReaderAdequacy
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationSortedQueries
+public meta import Mettapedia.GSLT.Compilation.EvaluationSortedQueries
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.ReaderAdequacy
+public meta import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.ReaderAdequacy
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
+
+import all Mettapedia.GSLT.Compilation.EvaluationSortedQueries
+import all Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.ReaderAdequacy
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! # A source-defined family of heterogeneous choice presentations
 
@@ -17,7 +53,7 @@ open LanguageDef.ModuleSource (Module Theory withEntry)
 inductive Fields | testFirst | resultFirst deriving DecidableEq, Repr
 inductive Demand | test | resultThenTest deriving DecidableEq, Repr
 
-private def fields {α : Type} : Fields → α → α → List α
+def fields {α : Type} : Fields → α → α → List α
   | .testFirst, b, t => [b,t]
   | .resultFirst, b, t => [t,b]
 
@@ -76,7 +112,7 @@ private theorem guest_inferred (o : Fields) :
 theorem guest_read (o : Fields) : readings (source o) = some (guest o,[]) := by
   rw [readings_staged,guest_represented,Option.bind_some,guest_inferred]
 
-private def positions : Fields → Demand → List Nat
+def positions : Fields → Demand → List Nat
   | .testFirst,.test => [0]
   | .resultFirst,.test => [1]
   | .testFirst,.resultThenTest => [1,0]
@@ -86,7 +122,7 @@ def declaration (o : Fields) (d : Demand) : Spec where
   values := ["Open","Closed","Answer"]
   orders := [⟨"Gate",positions o d⟩]
 
-private theorem admitted (o : Fields) (d : Demand) : RuleScanClass (guest o) (declaration o d) := by
+theorem admitted (o : Fields) (d : Demand) : RuleScanClass (guest o) (declaration o d) := by
   constructor
   · cases o <;> decide_cbv
   · apply (Control.AuthoredEvaluation.issues_iff ..).mp
@@ -218,3 +254,5 @@ theorem emitted (o : Fields) (d : Demand) : emit (machine o d) = .ok (generated 
   | ok code => rfl
 
 end Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SortedExecution.HeterogeneousChoice
+
+end

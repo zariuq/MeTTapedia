@@ -1,9 +1,11 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
-import Mettapedia.PLN.Evidence.EvidenceClass
-import Mettapedia.PLN.TruthValues.PLNConfidenceWeight
-import Mettapedia.PLN.TruthValues.PLNWeightTV
-import KnuthSkilling.Additive.Main
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
+public import Mettapedia.PLN.Evidence.EvidenceClass
+public import Mettapedia.PLN.TruthValues.PLNConfidenceWeight
+public import Mettapedia.PLN.TruthValues.PLNWeightTV
+public import KnuthSkilling.Additive.Main
 
 /-!
 # Indefinite Truth Values: Core PLN Record and Constructor Semantics
@@ -24,6 +26,8 @@ intervals keep credibility fixed by the evidence concentration `w / (w + κ)`
 independently of the credible-interval backend and level
 (`fromBayesCredibleWithBackend_credibility_independent_of_backend_level`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PLNIndefiniteTruth
 
@@ -190,7 +194,7 @@ noncomputable def fromBayesCredible95ExactInvCDF (e : BinaryEvidence) (ctx : Bin
 noncomputable def fromBayesCredible90ExactInvCDF (e : BinaryEvidence) (ctx : BinaryContext) : ITV :=
   fromBayesCredibleExactInvCDF e ctx 0.90 ⟨by norm_num, by norm_num⟩
 
-private theorem walley_denom_pos (e : BinaryEvidence) {s : ℝ} (hs : 0 < s) :
+theorem walley_denom_pos (e : BinaryEvidence) {s : ℝ} (hs : 0 < s) :
     0 < e.pos.toReal + e.neg.toReal + s := by
   have h1 : 0 ≤ e.pos.toReal := ENNReal.toReal_nonneg
   have h2 : 0 ≤ e.neg.toReal := ENNReal.toReal_nonneg
@@ -271,13 +275,13 @@ theorem fromWalleyIDMPredictive_width_eq_one_sub_credibility
 
 /-! ## Conversion to/from WTV -/
 
-private theorem c2w_nonneg_of_unit {c : ℝ} (hc : c ∈ Set.Icc 0 1) : 0 ≤ c2w c := by
+theorem c2w_nonneg_of_unit {c : ℝ} (hc : c ∈ Set.Icc 0 1) : 0 ≤ c2w c := by
   unfold c2w
   split_ifs with h
   · exact div_nonneg hc.1 (by linarith)
   · norm_num
 
-private theorem c2w_mul_credibility_in_unit (itv1 itv2 : ITV) :
+theorem c2w_mul_credibility_in_unit (itv1 itv2 : ITV) :
     w2c (c2w itv1.credibility * c2w itv2.credibility) ∈ Set.Icc 0 1 :=
   Mettapedia.PLN.TruthValues.PLNWeightTV.WTV.w2c_bounds _
     (mul_nonneg (c2w_nonneg_of_unit itv1.credibility_in_unit) (c2w_nonneg_of_unit itv2.credibility_in_unit))

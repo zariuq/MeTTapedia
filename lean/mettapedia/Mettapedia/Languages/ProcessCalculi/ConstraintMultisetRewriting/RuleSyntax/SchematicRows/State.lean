@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Schema
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Schema
 
 /-!
 # A state with a binder on each datum
@@ -13,6 +15,8 @@ labels. This reuses the single-firing freshness predicate without requiring an
 arbitrary padding term at an empty ambient frame. It is a scope view, not an
 additional executed firing or a quotient of physical resources.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

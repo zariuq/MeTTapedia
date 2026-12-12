@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86RegisterRefinement
+module
+
+public import Mettapedia.Machines.TIsa.X86RegisterRefinement
 
 /-!
 # Ordinary sequential memory for the Sail x86 fragment
@@ -8,6 +10,9 @@ library's byte map. The separate write-address announcement has no state
 effect in this sequential profile, as in sail2_prompt_monad.lem. Other memory
 kinds are refused. Atomic and concurrent memory interpretations are separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Amplitude.TransferOperator
-import Mathlib.Data.Fintype.Perm
+module
+
+public import Mettapedia.GSLT.Amplitude.TransferOperator
+public import Mathlib.Data.Fintype.Perm
+
+@[expose] public section
 
 /-!
 # Causal histories, not interleavings
@@ -116,3 +120,5 @@ theorem inflation_on_rotation (n : ℕ) :
   norm_num [sqNorm, rotation, Fin.sum_univ_two, Complex.normSq_apply]
 
 end Mettapedia.GSLT.Amplitude
+
+end

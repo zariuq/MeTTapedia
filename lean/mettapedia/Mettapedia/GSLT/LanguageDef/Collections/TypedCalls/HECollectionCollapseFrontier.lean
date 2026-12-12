@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionCollapseFunction
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionCollapseFunction
 
 /-!
 # Fresh source selection of the authored collapse equation
@@ -7,6 +9,8 @@ The complete physical frontier is derived from the extended source space.
 Matching captures the held square/range syntax, not its evaluated answers.
 The unused local binders remain fresh in the reached frame's full support.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -83,9 +87,8 @@ theorem complete_frame_scoped (policy : Policy) (live : List Atom) (before : Fra
     rw [←encodeModelAtom_applyTypeValuation, ←encodeModelAtom_applyTypeValuation]
     exact congrArg encodeModelAtom equation
   obtain ⟨matched, matching, matchedModel⟩ := Spec.Match.Completeness.exists_specMatch_of_solution modelEquation
-  have merged := LogicalMergeRel.append_of_common_model
+  obtain ⟨output, merged⟩ := (Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps.HEMergeRel.exists_iff_common_model matched before.bindings).mpr
     ⟨valuation, (specTypeBindingSatisfied_iff_heBindingSatisfied_translated valuation matched).mpr matchedModel, incoming⟩
-  let output : Bindings := ⟨matched.assignments ++ before.bindings.assignments, matched.equalities ++ before.bindings.equalities⟩
   have candidate : UnifyCandidateRel (call lower upper).erase (Entry.Value.ofAtom chosen.1).erase before.bindings output := by
     simpa only [Entry.Value.erase_ofAtom] using
       (show UnifyCandidateRel (call lower upper).erase chosen.1 before.bindings output from ⟨matched, matching, merged⟩)
@@ -117,7 +120,7 @@ theorem complete_frame_scoped (policy : Policy) (live : List Atom) (before : Fra
         apply HERangeEquationFrontiers.different_head_miss
         decide
   have support (name : String) : name ∈ specBindingVars output ↔ name = rename "atom" ∨ name ∈ specBindingVars before.bindings := by
-    rw [mem_specBindingVars_append matched before.bindings name, QueryBindingProjection.SourceSupport.match_support matching name,
+    rw [merged.support name, QueryBindingProjection.SourceSupport.match_support matching name,
       call_closed, patternShape]
     simp [CollectionStdlibSource.collapsePattern, CollectionStdlibSource.app, renameTypeVars,
       TypeSubst.typeVars, TypeSubst.typeVarsList]

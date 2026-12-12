@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Gluing
-import Mettapedia.OSLF.Syntax.SignatureMorphism
-import Mettapedia.OSLF.Syntax.BindingCloneAlgebra
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Gluing
+public import Mettapedia.OSLF.Syntax.SignatureMorphism
+public import Mettapedia.OSLF.Syntax.BindingCloneAlgebra
 
 /-!
 # Gluing independently declared binding operators
@@ -16,6 +18,8 @@ target signature. Semantic model gluing here retains the source sorts and
 a shared substitution algebra; it does not amalgamate independently chosen
 carriers or substitution structures along sort identifications.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

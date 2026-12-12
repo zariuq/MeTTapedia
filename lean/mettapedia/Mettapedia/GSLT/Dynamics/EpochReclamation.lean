@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.StoreReachability
+module
+
+public import Mettapedia.GSLT.Dynamics.StoreReachability
 
 /-!
 # Epoch reclamation of decoded copies
@@ -48,6 +50,8 @@ an owner's set is a word with one bit per unfreed epoch.  Agreement between
 its C visitors and these operations is checked by poisoned reclamation and
 growth tests, not by this model.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.EpochReclamation
 

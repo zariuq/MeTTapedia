@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.IndexedOperational
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.Language
+module
+
+public import Mettapedia.GSLT.Core.IndexedOperational
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.Language
 
 /-!
 # A two-dimensional coherence witness for candidate evaluation
@@ -18,6 +20,9 @@ This is deliberately a finite two-dimensional nucleus.  It is not a claim
 that all bicategorical coherence laws, much less an `(infinity,2)`-completion,
 have already been constructed.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.EvaluationCoherence
 

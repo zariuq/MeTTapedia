@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.AmbientSpace.Hosting
+module
+
+public import Mettapedia.Logic.HostingStyles.AmbientSpace.Hosting
 
 /-!
 # The root step of the ambient presentation types no subject
@@ -23,6 +25,9 @@ presentation that excludes it would give the root step a left side that only
 an atom matches, which the constructors of this presentation do not provide
 without a constructor that marks the subject.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

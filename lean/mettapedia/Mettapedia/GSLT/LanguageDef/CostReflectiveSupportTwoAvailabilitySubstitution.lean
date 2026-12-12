@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CostCanonicalOccurrenceTraceRecursive
-import Mettapedia.GSLT.LanguageDef.CostReflectiveSupportOccurrenceSubstitutionComposition
-import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalOccurrenceTraceRecursive
+public import Mettapedia.GSLT.LanguageDef.CostReflectiveSupportOccurrenceSubstitutionComposition
+public import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
 
 /-!
 # Reflective substitution with two availabilities
@@ -11,6 +13,9 @@ The first controls the result's support certificate. The second controls the
 de Bruijn shift and is justified by a support certificate for the assignment's
 typing support.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

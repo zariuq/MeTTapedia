@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ContextOperations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ContextOperations
 
 /-!
 # A typed view of the interpreter's existing context stack data
@@ -8,6 +10,9 @@ maps to an existing ComputationSyntax.Context, and its code agrees with the
 previous contextCode. It introduces neither a source term grammar nor a new
 operational reduction relation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

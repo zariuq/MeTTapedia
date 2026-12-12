@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.Kernel.AdmissibleSubstitution
-import Mathlib.Data.Finset.Option
-import Mathlib.Data.Finset.Union
+module
+
+public import Mettapedia.Languages.MM0.Kernel.AdmissibleSubstitution
+public import Mathlib.Data.Finset.Option
+public import Mathlib.Data.Finset.Union
 
 /-!
 # MM0 binder-sensitive free variables
@@ -19,6 +21,8 @@ This computation differs from complete occurrence support. A bound argument
 does not contribute merely because it occurs, and a bound formal does not bind
 an occurrence in a regular argument unless that argument declares the dependency.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

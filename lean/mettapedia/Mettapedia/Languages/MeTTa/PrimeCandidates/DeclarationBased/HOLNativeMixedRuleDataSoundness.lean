@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedRuleDataShapes
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedRuleDataShapes
 
 /-!
 # Reverse adequacy of mixed HOL/native rule-data execution
@@ -7,6 +9,9 @@ Canonical rule-data execution cannot leave the image of native terms.  Every
 result returned from a canonical source decodes to a native term and is
 authorized by the independently defined computational step relation.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,0 +1,10 @@
+(alias state (to N N))
+(define empty () (to N N) (fn ((x N)) zero))
+(define update ((st (to N N)) (x N) (v N)) (to N N)
+  (fn ((y N)) (ifN (eqn x y) v (st y))))
+(fold aeval ((st (to N N)) (a A)) N a
+ ((ANum n) n) ((AVar x) (st x)) ((APlus x y) (add (rec-x st) (rec-y st)))
+ ((AMinus x y) (minus (rec-x st) (rec-y st))) ((AMult x y) (times (rec-x st) (rec-y st))))
+(fold beval ((st (to N N)) (b BExp)) Bit b
+ (BTrue true) (BFalse false) ((BEq x y) (eqn (aeval st x) (aeval st y)))
+ ((BLe x y) (le (aeval st x) (aeval st y))) ((BNot p) (notb (rec-p st))) ((BAnd p q) (andb (rec-p st) (rec-q st))))

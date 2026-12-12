@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.ContextualTypeReindexingCoherence
+module
+
+public import Mettapedia.GSLT.Core.ContextualTypeReindexingCoherence
 
 /-!
 # Complete comprehension readouts of equal type presentations
@@ -7,6 +9,8 @@ The canonical equality comparison of source types carries the original
 context, type and term readouts coherently. These heterogeneous equations
 retain equality adjustments without identifying distinct type codes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

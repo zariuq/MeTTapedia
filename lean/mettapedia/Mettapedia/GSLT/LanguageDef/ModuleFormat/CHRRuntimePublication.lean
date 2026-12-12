@@ -1,12 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRRuntimeEndToEnd
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRRuntimeCompilerLaws
-import Mettapedia.Languages.CHR.MachineSeedIds
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRRuntimeEndToEnd
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRRuntimeCompilerLaws
+public import Mettapedia.Languages.CHR.MachineSeedIds
 
 /-! The publication is exact. For a bounded run from captured occurrences and
 query constraints, the transform the observer reports (consume the captured
 ordinals whose identifiers left the store, add the occurrences that are new)
 turns the captured occurrences into exactly the final store, as a multiset;
 for a completed run that is the final store of a completed refined CHR run. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

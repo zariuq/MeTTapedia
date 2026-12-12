@@ -1,12 +1,16 @@
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Algebra.Order.GroupWithZero.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Data.ENNReal.Real
-import Mathlib.Data.NNReal.Defs
-import Mathlib.Data.Real.Basic
-import Mettapedia.PLN.Bridges.ProbabilityTheory.ConjugateEvidenceCore
-import Mettapedia.PLN.Evidence.EvidenceClass
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
+module
+
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Algebra.Order.GroupWithZero.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Data.ENNReal.Real
+public import Mathlib.Data.NNReal.Defs
+public import Mathlib.Data.Real.Basic
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.ConjugateEvidenceCore
+public import Mettapedia.PLN.Evidence.EvidenceClass
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceWeightedNormalGamma
 

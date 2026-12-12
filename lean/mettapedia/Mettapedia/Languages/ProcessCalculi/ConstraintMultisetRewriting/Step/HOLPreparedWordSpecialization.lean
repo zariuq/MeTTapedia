@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLPreparedWordReadback
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLPreparedWordPackets
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLRunSpecialization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLPreparedWordReadback
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLPreparedWordPackets
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLRunSpecialization
 
 /-!
 # The loaded prepared-word operators on native indexed packets
@@ -10,6 +12,9 @@ Preparation and permission are interpreted independently, and the target
 operation agrees even on refused proposals. The domain is equivalent to
 existence of a native event path with the complete specified word.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

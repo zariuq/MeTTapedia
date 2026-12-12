@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualImageFactorization
+module
+
+public import Mettapedia.TypeTheory.ContextualImageFactorization
 
 /-!
 # Constructed fixed-bound contextual fibre operations
@@ -14,6 +16,8 @@ Pointwise existence is not used to select that function. The optional host
 comparison is kept in a separate module. These finite constructions do not
 assert all small-map axioms or internal Collection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

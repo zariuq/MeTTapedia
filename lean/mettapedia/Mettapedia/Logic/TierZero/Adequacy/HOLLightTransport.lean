@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.ProofRelevantGSLT
-import Mettapedia.Logic.TierZero.ScopedFlat
-import Mettapedia.Logic.TierZero.ScopedFrames
-import Mettapedia.Languages.HOLLight.ProofSystem
+module
+
+public import Mettapedia.GSLT.Core.ProofRelevantGSLT
+public import Mettapedia.Logic.TierZero.ScopedFlat
+public import Mettapedia.Logic.TierZero.ScopedFrames
+public import Mettapedia.Languages.HOLLight.ProofSystem
 
 /-! # Transporting HOL Light proof receipts through Tier-0
 
@@ -11,6 +13,9 @@ request, ordered parent occurrences, claimed theorem, and origin. The scoped
 walk checks the request against the claim and discharges its actual parent
 addresses. The flat machine specializes the same applications to finite rows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLLightTransport
@@ -316,11 +321,11 @@ def targetSystem (b : Backend) : ProofRelevantGSLT where
     Evidence := fun s t => {r : Receipt // TargetEvent policy b s t r}
     erases_iff := fun _ _ => nonempty_subtype }
 
-private def receiptEquiv (b : Backend) (s t : ProofExecution.State) :
+def receiptEquiv (b : Backend) (s t : ProofExecution.State) :
     (sourceSystem policy).steps.Evidence s t ≃ (targetSystem policy b).steps.Evidence (states s) (states t) :=
   Equiv.subtypeEquivRight (event_iff policy b s t)
 
-private def exactArrow {X Y : ProofRelevantGSLT} (e : X.theory.Term ≃ Y.theory.Term)
+def exactArrow {X Y : ProofRelevantGSLT} (e : X.theory.Term ≃ Y.theory.Term)
     (congruent : ∀ {s t}, X.theory.Equiv s t → Y.theory.Equiv (e s) (e t))
     (events : ∀ s t, X.steps.Evidence s t ≃ Y.steps.Evidence (e s) (e t)) : ExactTranslation X Y where
   mapTerm := e

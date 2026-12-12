@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.TaggedAssignments
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.TaggedAssignments
 
 /-!
 # Observations, environments and physical identities in one actual action
@@ -11,6 +13,8 @@ captured assignment, rather than a finite selection of its values.
 Rigid values carry physical occurrence identities. They are kept separate
 from the contextual information that matching those occurrences produces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

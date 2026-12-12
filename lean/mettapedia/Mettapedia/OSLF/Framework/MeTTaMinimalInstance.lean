@@ -1,10 +1,12 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.OSLF.Framework.BeckChevalleyOSLF
-import Mettapedia.OSLF.Formula
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.OSLF.Framework.BeckChevalleyOSLF
+public import Mettapedia.OSLF.Formula
 
 /-!
 # MeTTa Minimal State Client (OSLF)
@@ -22,6 +24,9 @@ spec-facing minimal instruction set:
 This is intentionally minimal and executable in the current `LanguageDef`
 pipeline, so it can serve as the starting point for fuller MeTTa/OSLF lifting.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.MeTTaMinimalInstance
 
@@ -483,7 +488,7 @@ def mettaSpecAtomCheck : AtomCheck
 
 /-- Raw classifier meaning used to construct the equation-respecting atomic
 semantics. -/
-private def mettaSpecAtomRawSem : AtomSem :=
+def mettaSpecAtomRawSem : AtomSem :=
   fun a p => mettaSpecAtomCheck a p = true
 
 /-- Equation-respecting semantics for spec-facing state atoms.  Since this

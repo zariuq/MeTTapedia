@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.MetaMo.Main
-import Mettapedia.NARS.Control.ONA
+module
+
+public import Mettapedia.CognitiveArchitecture.MetaMo.Main
+public import Mettapedia.NARS.Control.ONA
 
 /-!
 # ONA control observations in MetaMo
@@ -24,6 +26,9 @@ References:
 * B. Goertzel and Y. Lian, *Weakness and Its Quantale: Plausibility Theory from
   First Principles*.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.NARS.Bridges.CognitiveArchitecture.MetaMo
 

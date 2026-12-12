@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ActiveFrontierSettling
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.DeepErrorCoordinateAcceleration
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ActiveFrontierSettling
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.DeepErrorCoordinateAcceleration
 
 /-!
 # Contraction from captured active-frontier mass
@@ -18,6 +20,9 @@ It then instantiates the active certificate with the existing two-rate
 error-coordinate block.  No convergence claim is inferred from a sparse mask
 or from a one-point curvature observation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

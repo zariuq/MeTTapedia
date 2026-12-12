@@ -1,3 +1,5 @@
+module
+
 /-!
 # Code blocks: the layout of a concatenation
 
@@ -16,6 +18,8 @@ equivalent to installation of the whole sequence (`placed_iff_flatten`).
 * Positive control: a seven-block sequence of lengths 3, 3, 4, 3, 4, 21 and 3 has its last block at 38.
 * Negative control: a predicate that only constrains total length does not split, and the conclusion fails for it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

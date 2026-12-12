@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostHereditaryTreeNormalization
-import Mettapedia.GSLT.LanguageDef.CostSemanticAtomAlignment
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryTreeNormalization
+public import Mettapedia.GSLT.LanguageDef.CostSemanticAtomAlignment
 
 /-!
 # Root-aware semantic alignment of hereditary Cost trees
@@ -14,6 +16,9 @@ The relation is independent of any particular language's occurrence
 classifier.  A language instance must still construct its bridges from exact
 authored generator occurrences.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

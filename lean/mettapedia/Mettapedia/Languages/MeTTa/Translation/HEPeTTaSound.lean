@@ -1,16 +1,19 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.Languages.MeTTa.Translation.HEPeTTaNativeLoweringContracts
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
-import Mettapedia.Languages.MeTTa.HE.BindingComposition
-import Mettapedia.Languages.MeTTa.HE.EvalSpec
-import Mettapedia.Languages.MeTTa.HE.Properties
-import Mettapedia.Languages.MeTTa.PeTTa.MeTTaEval
-import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.OSLF.Framework.PredFiniteSufficient
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+import all Mettapedia.Languages.MeTTa.PeTTa.Eval
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.Languages.MeTTa.Translation.HEPeTTaNativeLoweringContracts
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
+public import Mettapedia.Languages.MeTTa.HE.BindingComposition
+public import Mettapedia.Languages.MeTTa.HE.EvalSpec
+public import Mettapedia.Languages.MeTTa.HE.Properties
+public import Mettapedia.Languages.MeTTa.PeTTa.MeTTaEval
+public import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.OSLF.Framework.PredFiniteSufficient
 
 /-!
 # HE and PeTTa source comparisons
@@ -53,6 +56,9 @@ independent recursive source judgment.
 * X. Leroy, "Formal Verification of a Realistic Compiler", *Communications of the ACM*
   52(7):107–115, 2009 — forward/backward simulation and exactness of operational translations.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Translation
 
@@ -399,7 +405,7 @@ def appendSuffixHeadBinder : Atom → Atom
   | _ => .var "$__tr_head_elem"
 
 /-- Shared deconstruction step for append-suffix head-pattern and `let`-pattern extensions. -/
-private def appendSuffixStep (prefixAtom actual : Atom) (binder : Atom × Atom) (inner : Atom) : Atom :=
+def appendSuffixStep (prefixAtom actual : Atom) (binder : Atom × Atom) (inner : Atom) : Atom :=
   let pairVar := binder.1
   let headVar := appendSuffixHeadBinder pairVar
   let tailBind := Atom.var (match binder.2 with | .var v => v | _ => "$__tr_head_tail")
@@ -5131,10 +5137,10 @@ theorem duplicate_recursive_he (n : Nat) (policy : HE.Spec.Eval.Completed.Policy
     (call_code "fork" ordinary_fork n)
     (by simp only [HE.Spec.Eval.Entry.Value.erase_ofAtom,MORK.applySubst_nil])
 
-private def nestedQuery (n : Nat) : Atom := .expression
+def nestedQuery (n : Nat) : Atom := .expression
   [.symbol "Box",.expression [.symbol "fork",numeral n],.expression [.symbol "fork",numeral n]]
 
-private def nestedAnswer : Atom := .expression [.symbol "Box",boxed,boxed]
+def nestedAnswer : Atom := .expression [.symbol "Box",boxed,boxed]
 
 private theorem nested_value : Value program nestedAnswer := by
   apply Value.constructor passive_box
@@ -5248,11 +5254,11 @@ namespace PassiveCallControls
 open HE.Spec.Eval HE.Spec.Eval.Completed HE.Spec.Eval.Steps
 open HE.Spec.Match.Merge HE.Spec.Bindings.ScopeObservation
 
-private def datum : Atom := .expression [.symbol "Box",.symbol "Z"]
-private def query : Atom := .expression [.symbol "emit"]
-private def equation : Equation := ⟨"emit",[],datum⟩
-private def program : Program := {equations := [equation,equation],declarations := []}
-private def work (bindings : HE.Bindings) (position : Nat) : EquationWork :=
+def datum : Atom := .expression [.symbol "Box",.symbol "Z"]
+def query : Atom := .expression [.symbol "emit"]
+def equation : Equation := ⟨"emit",[],datum⟩
+def program : Program := {equations := [equation,equation],declarations := []}
+def work (bindings : HE.Bindings) (position : Nat) : EquationWork :=
   ⟨position,query,datum,query,datum,bindings⟩
 
 private theorem datum_value : Value program datum := by
@@ -5272,7 +5278,7 @@ private theorem datum_safe : NoErrorSymbol datum :=
 
 private theorem frontier (frame : HE.Spec.Eval.Completed.Frame) (live : List Atom) :
     EquationFrontierRel (equationSpace program) live query frame.bindings
-      [work frame.bindings 0,work frame.bindings 1] := by
+      [work (HE.Spec.Type.Presentation.BindingTheory.aliasConstraints frame.bindings) 0,work (HE.Spec.Type.Presentation.BindingTheory.aliasConstraints frame.bindings) 1] := by
   have variant : AlphaVariantRel live query frame.bindings query datum query datum := by
     refine ⟨id,Function.injective_id,.expression (.cons (.symbol _) .nil),
       .expression (.cons (.symbol _) (.cons (.symbol _) .nil)),?_⟩
@@ -5285,23 +5291,25 @@ private theorem frontier (frame : HE.Spec.Eval.Completed.Frame) (live : List Ato
   have matched : MatchRel equalityGroundedSemantic query query HE.Bindings.empty :=
     .expression (.cons (.symSym _ semanticLoopFree_empty)
       (.mk (order := []) (List.Perm.refl _) .nil) .nil) semanticLoopFree_empty
-  have merged : LogicalMergeRel HE.Bindings.empty frame.bindings frame.bindings :=
-    ⟨by simpa only [HE.Bindings.empty,List.nil_append] using HE.BindingSourceAgreement.refl frame.bindings,
-      frame.certified.satisfiable⟩
+  have merged : HE.Spec.Eval.Steps.HEMergeRel HE.Bindings.empty frame.bindings
+      (HE.Spec.Type.Presentation.BindingTheory.aliasConstraints frame.bindings) :=
+    HE.Spec.Eval.Steps.HEMergeRel.empty_left frame.certified.satisfiable
   have hit (position : Nat) : EquationRowResultsRel live query frame.bindings position equation.toAtom
-      [work frame.bindings position] := .hit _ _ _ _ _ _ _ variant matched merged
-  apply EquationFrontierRel.completed (blocks := [[work frame.bindings 0],[work frame.bindings 1]])
+      [work (HE.Spec.Type.Presentation.BindingTheory.aliasConstraints frame.bindings) position] := .hit _ _ _ _ _ _ _ variant matched merged
+  apply EquationFrontierRel.completed (blocks := [[work (HE.Spec.Type.Presentation.BindingTheory.aliasConstraints frame.bindings) 0],[work (HE.Spec.Type.Presentation.BindingTheory.aliasConstraints frame.bindings) 1]])
   exact .cons (hit 0) (.cons (hit 1) .nil)
 
 /-- A real completed source call retains two equal physical clauses and
 their result frames for every certified caller, including alias-bearing
-nonempty callers. No identity decoder or supplied evaluation reply is used. -/
+nonempty callers, whose record each result frame holds in HE's form (a
+variable value becomes an equality). No identity decoder or supplied
+evaluation reply is used. -/
 theorem duplicate_call (frame : HE.Spec.Eval.Completed.Frame) (live : List Atom) (scope : List String) (policy : Policy) :
     ∃ results, CallRel (equationSpace program) noForeign rawLookup live scope
         (Entry.Value.ofAtom query) Atom.undefinedType frame results (policy := policy) ∧
       results.map (fun result => result.1.erase) = [datum,datum] ∧
       List.Forall₂ (fun work result => result.2.bindings = work.bindings)
-        [work frame.bindings 0,work frame.bindings 1] results := by
+        [work (HE.Spec.Type.Presentation.BindingTheory.aliasConstraints frame.bindings) 0,work (HE.Spec.Type.Presentation.BindingTheory.aliasConstraints frame.bindings) 1] results := by
   apply passive_equation_call policy live scope (Entry.Value.ofAtom query) frame
   · have ordinary : OrdinaryHead "emit" := by unfold OrdinaryHead; decide +kernel
     simpa only [Entry.Value.erase_ofAtom,query] using ordinary.he_non_grounded []
@@ -5309,15 +5317,15 @@ theorem duplicate_call (frame : HE.Spec.Eval.Completed.Frame) (live : List Atom)
   · simpa only [Entry.Value.erase_ofAtom] using frontier frame (Atom.undefinedType::live)
   · simp
   · have admitted (position : Nat) : Value program datum ∧ NoErrorSymbol datum ∧
-        ∀ valuation, HE.Spec.Type.RuntimeRefinement.TypeBindingSatisfied valuation (work frame.bindings position).bindings →
-          HE.Spec.Type.RuntimeRefinement.applyTypeValuation valuation (work frame.bindings position).body = datum :=
+        ∀ valuation, HE.Spec.Type.RuntimeRefinement.TypeBindingSatisfied valuation (work (HE.Spec.Type.Presentation.BindingTheory.aliasConstraints frame.bindings) position).bindings →
+          HE.Spec.Type.RuntimeRefinement.applyTypeValuation valuation (work (HE.Spec.Type.Presentation.BindingTheory.aliasConstraints frame.bindings) position).body = datum :=
       ⟨datum_value,datum_safe,fun _ _ => by simp [work,datum,HE.Spec.Type.RuntimeRefinement.applyTypeValuation]⟩
     exact .cons (admitted 0) (.cons (admitted 1) .nil)
 
-private def bindingRule : Equation :=
+def bindingRule : Equation :=
   ⟨"pack",[.var "x"],.expression [.symbol "Box",.var "x",.var "x"]⟩
-private def bindingProgram : Program := {equations := [bindingRule,bindingRule],declarations := []}
-private def bindingDatum : Atom := .expression [.symbol "Box",.symbol "A",.symbol "A"]
+def bindingProgram : Program := {equations := [bindingRule,bindingRule],declarations := []}
+def bindingDatum : Atom := .expression [.symbol "Box",.symbol "A",.symbol "A"]
 private abbrev bindingSelected : List ClauseWork :=
   [(0,[("x",.symbol "A")],bindingRule.body),(1,[("x",.symbol "A")],bindingRule.body)]
 
@@ -5396,9 +5404,9 @@ namespace MarkerHeadControls
 
 open HE.Spec.Eval HE.Spec.Eval.Completed
 
-private def program : Program := {equations := [],declarations := []}
-private def expression : Atom := .expression [.symbol "Empty",.symbol "A"]
-private def contextual : Entry.Value := Entry.Value.ofAtom expression
+def program : Program := {equations := [],declarations := []}
+def expression : Atom := .expression [.symbol "Empty",.symbol "A"]
+def contextual : Entry.Value := Entry.Value.ofAtom expression
 
 /-- The common passive-value grammar excludes an active control-marker head. -/
 theorem marker_not_passive : ¬Value program expression := by
@@ -5487,9 +5495,9 @@ theorem no_atom_only_ready_evaluator :
   have same := active.symm.trans held
   simp [expression,Atom.empty] at same
 
-private def errorTailInput : Atom :=
+def errorTailInput : Atom :=
   .expression [.symbol "Box",.symbol "Error",.symbol "A"]
-private def errorTail : Entry.Value := .expression .active [.symbol "Error",.symbol "A"]
+def errorTail : Entry.Value := .expression .active [.symbol "Error",.symbol "A"]
 
 /-- The prospective constructor fragment admits this program. Its PeTTa
 connection is valid, but the unrestricted HE comparison would be false. -/
@@ -5611,10 +5619,10 @@ end MarkerHeadControls
 
 namespace StorageControls
 
-private def left : Equation := ⟨"pick",[],.symbol "A"⟩
-private def right : Equation := ⟨"pick",[],.symbol "B"⟩
-private def program : Program := {equations := [left,right,left],declarations := []}
-private def reordered : Program := {equations := [right,left,left],declarations := []}
+def left : Equation := ⟨"pick",[],.symbol "A"⟩
+def right : Equation := ⟨"pick",[],.symbol "B"⟩
+def program : Program := {equations := [left,right,left],declarations := []}
+def reordered : Program := {equations := [right,left,left],declarations := []}
 
 private theorem ordinary : OrdinaryHead "pick" := by
   unfold OrdinaryHead
@@ -6277,13 +6285,13 @@ theorem OpenSpine.call_frontier
 
 namespace Controls
 
-private def active : Control :=
+def active : Control :=
   {bindings := [],goals := [.evaluate (.var "x") (.var "result")],destination := .var "caller"}
 
-private def saved : Control :=
+def saved : Control :=
   {bindings := [],goals := [.equate (.var "caller") (.symbol "saved")],destination := .var "caller"}
 
-private def initial : SourcePoint Unit :=
+def initial : SourcePoint Unit :=
   {toCursor := ⟨⟨PeTTa.Effects.empty,[],[]⟩,active,()⟩,
     supply := Mettapedia.Languages.MeTTa.MetavariableFrameStore.Shared.Allocator.empty 0 0,
     scope := ⟨[(active,(),[0]),(saved,(),[1])],[],none⟩,
@@ -6333,10 +6341,10 @@ theorem variable_pair_keeps_correlation (policy : HE.Spec.Eval.Completed.Policy)
     have impossible : (Atom.symbol "A") = .symbol "B" := first.symm.trans second
     exact (by decide +kernel : ("A" : String) ≠ "B") (Atom.symbol.inj impossible)
 
-private def passiveProgram : PeTTa.SpaceSemantics.Program := {equations := [],declarations := []}
-private def openConstructor : Entry.Value := .expression .held [.symbol "Box",.var "y"]
+def passiveProgram : PeTTa.SpaceSemantics.Program := {equations := [],declarations := []}
+def openConstructor : Entry.Value := .expression .held [.symbol "Box",.var "y"]
 
-private def openFrame : Frame :=
+def openFrame : Frame :=
   ⟨⟨[("x",openConstructor.erase)],[]⟩,[("x",openConstructor)],by
     apply HE.Spec.Type.Presentation.BindingTheory.ReadoutCertificate.of_normal_theory
     · simp [Entry.Value.eraseEnvironment,openConstructor,Entry.Value.erase,
@@ -6346,10 +6354,10 @@ private def openFrame : Frame :=
       simp [Entry.Value.eraseEnvironment,
         HE.Spec.Type.Presentation.Theory.TypeSubstSatisfied,HE.Spec.Type.RuntimeRefinement.TypeBindingSatisfied]⟩
 
-private def openControl : Control :=
+def openControl : Control :=
   {active with bindings := HE.Spec.Type.Presentation.BindingTheory.bindingAtomEquations openFrame.bindings}
 
-private def openInitial : SourcePoint Unit :=
+def openInitial : SourcePoint Unit :=
   {toCursor := ⟨initial.world,openControl,()⟩,supply := initial.supply,
     scope := ⟨[(openControl,(),[0]),(saved,(),[1])],[],none⟩,
     parents := [],origins := [0],pending := [(saved,(),[1])],frontier := rfl}
@@ -6410,14 +6418,14 @@ open PureConstructor
 open HE.Spec.Type.Presentation HE.Spec.Type.RuntimeRefinement
 open HE.Spec.Type.Presentation.BindingTheory
 
-private def call : Atom := .expression [.symbol "f"]
-private def callValue : Entry.Value := .expression .active [.symbol "f"]
-private def rule : PeTTa.SpaceSemantics.Equation := ⟨"f",[],.symbol "A"⟩
-private def sampleProgram : PeTTa.SpaceSemantics.Program := {equations := [rule],declarations := []}
-private def bindings : HE.Bindings := ⟨[("x",call)],[]⟩
-private def environment : Entry.Value.Environment := [("x",callValue)]
+def call : Atom := .expression [.symbol "f"]
+def callValue : Entry.Value := .expression .active [.symbol "f"]
+def rule : PeTTa.SpaceSemantics.Equation := ⟨"f",[],.symbol "A"⟩
+def sampleProgram : PeTTa.SpaceSemantics.Program := {equations := [rule],declarations := []}
+def bindings : HE.Bindings := ⟨[("x",call)],[]⟩
+def environment : Entry.Value.Environment := [("x",callValue)]
 
-private theorem certified : ReadoutCertificate bindings (Entry.Value.eraseEnvironment environment) := by
+theorem certified : ReadoutCertificate bindings (Entry.Value.eraseEnvironment environment) := by
   apply ReadoutCertificate.of_normal_theory
   · simp [environment,callValue,Entry.Value.eraseEnvironment,Entry.Value.erase,
       TypeSubst.Normal,TypeSubst.keys,TypeSubst.typeVars,TypeSubst.typeVarsList]
@@ -6425,7 +6433,7 @@ private theorem certified : ReadoutCertificate bindings (Entry.Value.eraseEnviro
     simp [HE.Spec.Type.Presentation.Theory.TypeSubstSatisfied,TypeBindingSatisfied,
       bindings,environment,call,callValue,Entry.Value.eraseEnvironment,Entry.Value.erase]
 
-private def frame : Frame := ⟨bindings,environment,certified⟩
+def frame : Frame := ⟨bindings,environment,certified⟩
 
 private theorem ordinary : OrdinaryHead "f" := by
   unfold OrdinaryHead
@@ -6467,14 +6475,14 @@ private theorem call_code : CodeRel sampleProgram [] callValue := by
   intro child member
   cases member
 
-private def incoming : Equations := [(.var "x",call)]
-private def completedBindings : Equations := incoming ++ [(.var "x",.var "out")]
-private def before : Cursor Unit :=
+def incoming : Equations := [(.var "x",call)]
+def completedBindings : Equations := incoming ++ [(.var "x",.var "out")]
+def before : Cursor Unit :=
   ⟨⟨PeTTa.Effects.empty,[],[]⟩,
     {bindings := incoming,goals := [.evaluate (.var "x") (.var "out")],destination := .var "out"},()⟩
-private def middle : Cursor Unit :=
+def middle : Cursor Unit :=
   {before with control := {before.control with goals := [.equate (.var "x") (.var "out")]}}
-private def after : Cursor Unit :=
+def after : Cursor Unit :=
   {before with control := {before.control with bindings := completedBindings,goals := []}}
 
 private theorem source_steps (sourcePolicy : PeTTa.EagerDFS.Destination.Policy) :

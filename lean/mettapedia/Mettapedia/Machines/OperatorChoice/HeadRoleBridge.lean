@@ -1,5 +1,7 @@
-import Mettapedia.Machines.OperatorChoice.HeadDispatchDesigns
-import Mettapedia.Machines.SourceRoleElaboration
+module
+
+public import Mettapedia.Machines.OperatorChoice.HeadDispatchDesigns
+public import Mettapedia.Machines.SourceRoleElaboration
 
 /-!
 # Head selection consumes existing occurrence authority
@@ -13,6 +15,9 @@ held parameter is later forced by a dialect's body semantics.
 The classifier's value-origin input is established evidence. Neither this
 module nor SourceRoleElaboration proves a native producer has supplied it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

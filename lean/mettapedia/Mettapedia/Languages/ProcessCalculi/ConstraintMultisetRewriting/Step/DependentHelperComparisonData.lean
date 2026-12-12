@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullRaceHelpers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullRaceHelpers
 
 /-!
 # Helper comparisons retaining the original block projections
@@ -8,6 +10,8 @@ the comparison retains both pullback legs, and its result comparison uses
 that same data. This supports coherence statements even when a firing's
 payload does not observe every helper.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

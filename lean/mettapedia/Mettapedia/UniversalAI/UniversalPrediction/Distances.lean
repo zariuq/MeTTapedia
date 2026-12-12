@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.UniversalPrediction.PrefixMeasure
-import Mettapedia.UniversalAI.UniversalPrediction.Entropy
+module
+
+public import Mettapedia.UniversalAI.UniversalPrediction.PrefixMeasure
+public import Mettapedia.UniversalAI.UniversalPrediction.Entropy
 
 /-!
 # Binary Prediction Distances (Hutter 2005, Chapter 3)
@@ -16,6 +18,8 @@ In particular, it defines (for a prefix `x`) the next-bit probability
 and proves the pointwise inequality `s ≤ d` under the mild hypothesis that
 `Pξ(true | x) ∈ (0,1)`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInferenceConstants
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInferenceConstants
 
 /-! Literal dispatch infers its capture sorts from the authored O0 grammar.
 Source code and literal payloads remain opaque closed constants.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

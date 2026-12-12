@@ -1,6 +1,8 @@
-import Mettapedia.Logic.EvidenceKinds.Instances
-import Mettapedia.PLN.Bridges.KR.RevisionStampedWitnessBridge
-import Mettapedia.PLN.WorldModel.PLNWorldModelAdditiveNoGo
+module
+
+public import Mettapedia.Logic.EvidenceKinds.Instances
+public import Mettapedia.PLN.Bridges.KR.RevisionStampedWitnessBridge
+public import Mettapedia.PLN.WorldModel.PLNWorldModelAdditiveNoGo
 
 /-!
 # Believed results: PLN evidence with the observations it rests on
@@ -55,6 +57,9 @@ judgment `LinearJudgment` uses each listed state exactly once (`LinearJudgment.e
 (`LinearJudgment.singleton`). Two genuinely distinct observations with equal values are listed
 twice and may be added.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

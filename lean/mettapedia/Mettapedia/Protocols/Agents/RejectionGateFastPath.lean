@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # The provider-rejection gate's fast path
@@ -26,6 +28,8 @@ This is an abstract contract. It models the host's corrective-state
 comparison as one `correct` event; it is not a refinement proof of
 provider_rejection, of cognitive_health or of the MeTTa gate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

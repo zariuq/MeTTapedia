@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedRuleDataOSLFConnection
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.IntrinsicNativeListMapExecutionPath
-import Mettapedia.GSLT.Core.OperationalPathFibration
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedRuleDataOSLFConnection
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.IntrinsicNativeListMapExecutionPath
+public import Mettapedia.GSLT.Core.OperationalPathFibration
 
 /-!
 # The native computation system as an exact executable driver
@@ -21,6 +23,9 @@ particular, mapping a route neither contracts nor expands its primitive-step
 sequence; interpreter work performed inside one request remains distinct from
 the native transition count.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

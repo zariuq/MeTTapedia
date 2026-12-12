@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.CarveOuts.Sheaves.Representability
-import Mettapedia.SetTheory.CarveOuts.Sheaves.Naturals
-import Mettapedia.SetTheory.CarveOuts.Sheaves.PowerClasses
+module
+
+public import Mettapedia.SetTheory.CarveOuts.Sheaves.Representability
+public import Mettapedia.SetTheory.CarveOuts.Sheaves.Naturals
+public import Mettapedia.SetTheory.CarveOuts.Sheaves.PowerClasses
 
 /-!
 # Identifications of options about small maps of sheaves
@@ -19,6 +21,8 @@ stated here as one statement.
 Host choice enters through the encoding of small fibres (`Shrink`), Mathlib's limits and
 sheafification, and the choice of the classifying map from its unique existence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

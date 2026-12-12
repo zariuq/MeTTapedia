@@ -1,7 +1,12 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessTypes
-import Mettapedia.Languages.OpenTheory.CanonicalTyping
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessTypes
+public import Mettapedia.Languages.OpenTheory.CanonicalTyping
 
 /-! # Emission of typed source terms into the executable native graph -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness
 open Mettapedia.Languages.OpenTheory HOLNativeTermGraph Compiler

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SortedCommutativeValues
-import Mettapedia.CategoryTheory.MixedResidueRelativePushout
+module
+
+public import Mettapedia.OSLF.Syntax.SortedCommutativeValues
+public import Mettapedia.CategoryTheory.MixedResidueRelativePushout
 
 /-!
 # Genuine sorted frames acting on independently formed equation classes
@@ -10,6 +12,8 @@ and selected coordinate earns frame cancellation. Parallel cancellation is
 earned from the separate inventory theorem, yielding actual mixed-context
 RPOs on these closed equation classes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

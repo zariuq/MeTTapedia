@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
-import Mettapedia.OSLF.MeTTaIL.ContextRuleExtension
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
+public import Mettapedia.OSLF.MeTTaIL.ContextRuleExtension
 
 /-!
 # Premise-free root firings under additional constructors
@@ -11,6 +13,9 @@ binder operation do not read the grammar. The environment of an explicitly exten
 reflection profile, so a premise-free firing of the compiled plan is a firing of the
 extended one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Computability.KolmogorovComplexity.NaturalWordEncoding
-import Mettapedia.Computability.BinaryWordAddition
-import Mettapedia.Machines.ConditionalSourceMachine
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.NaturalWordEncoding
+public import Mettapedia.Computability.BinaryWordAddition
+public import Mettapedia.Machines.ConditionalSourceMachine
 
 /-!
 # Linear physical conversion of exact words into compiler natural fields
@@ -10,6 +12,9 @@ dense word codec. The original word and temporary result remain on stacks.
 A second physical pass emits the compiler's canonical natural digits and
 their delimiter. Leading zero bits in the source are not discarded.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

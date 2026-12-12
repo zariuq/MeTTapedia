@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicatePolymorphismBoundary
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicatePolymorphismBoundary
 
 /-!
 # Polymorphism and explicit specialization controls
@@ -8,6 +10,8 @@ type and its function type. A fixed-carrier lexical reading cannot read both
 applications. The two separately specialized identities do have readings in
 the same lexical environment, at their distinct simple function types.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.AnnotatedPredicatePolymorphism

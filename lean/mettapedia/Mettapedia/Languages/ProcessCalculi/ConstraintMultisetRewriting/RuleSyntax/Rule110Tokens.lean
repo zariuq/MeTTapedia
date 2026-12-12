@@ -1,4 +1,6 @@
-import Mettapedia.Computability.CellularAutomata
+module
+
+public import Mettapedia.Computability.CellularAutomata
 
 /-!
 # Erasing the one-use tokens from a generation-stamped cellular automaton
@@ -9,6 +11,8 @@ rules a missing destination enables production. In the flat rules the token
 enables it, and producing the destination consumes the token. These two
 tests agree on reachable stores. The local rule is arbitrary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

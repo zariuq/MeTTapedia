@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RegionQueryAdapters
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.OccurrenceCorePlacement
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchemaPublicationAuthority
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PublicationAuthorityControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RegionQueryAdapters
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.OccurrenceCorePlacement
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchemaPublicationAuthority
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PublicationAuthorityControls
 
 /-!
 # Joined qualification: checked inference is an authority restriction of the one-frame step
@@ -25,6 +27,9 @@ may fire. The restriction is proper, and it is what carries logical validity:
   an admitted firing of the one-frame step, and no step of the client's process reaches its result.
   Operational admission alone does not confer the right to publish a judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

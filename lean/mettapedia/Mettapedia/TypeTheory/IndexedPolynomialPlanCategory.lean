@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.IndexedPolynomialInterpretation
-import Mathlib.CategoryTheory.Category.Basic
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialInterpretation
+public import Mathlib.CategoryTheory.Category.Basic
 
 /-!
 # The category of indexed method systems and composite interpretations
@@ -9,6 +11,8 @@ target plan and preserve typed hole substitution. The instance is scoped:
 this category of interpretations does not replace other notions of polynomial
 morphism. Its composition and equations are the proved free-plan operations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

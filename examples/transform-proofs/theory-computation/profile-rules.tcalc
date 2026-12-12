@@ -1,0 +1,30 @@
+; The same positive rules serve all receivers. Only theory declarations vary.
+(step every)
+(store set)
+(observe outcomes)
+
+(rule by-identity (read (typed $ctx $p $t))
+  (make (converts $ctx $t $p $p identity)))
+(rule by-proof-irrelevance (read (context $ctx $w) (allows $w (proof-irrelevance $sort))
+     (sorted $ctx $t $sort) (typed $ctx $p $t) (typed $ctx $q $t))
+  (make (converts $ctx $t $p $q (proof-irrelevance $sort))))
+(rule reflexivity (read (context $ctx $w) (request $ctx $id (= $p $q) (refl $a))
+     (converts $ctx $t $a $p $lp) (converts $ctx $t $a $q $rp))
+  (make (checked $w $ctx $id (= $p $q) (refl $a) (conversions $lp $rp))))
+
+; The neutral equality variable p has type x = y. In the J telescope the
+; endpoint y is an independent index. Unification may solve y := x. With
+; two fixed x indices, splitting p instead needs the reflexive-deletion law.
+(rule solve-index (read (path $ctx $p $a $x $y) (independent-index $ctx $y $x)
+     (typed $ctx $x $a) (typed $ctx $y $a))
+  (make (split $ctx $p $x $y (solve $y $x))))
+(rule delete-index (read (context $ctx $w) (allows $w delete-reflexive-index)
+     (path $ctx $p $a $x $x) (fixed-index $ctx $x) (typed $ctx $x $a))
+  (make (split $ctx $p $x $x (delete $x))))
+(rule refl-clause (read (context $ctx $w)
+     (request $ctx $id (fiber $f $y $p) (case-refl $p $b))
+     (path $ctx $p $a $x $y) (motive $ctx $f $a $x $y $p)
+     (typed $ctx $b (fiber $f $x reflexivity)) (split $ctx $p $x $y $why))
+  (make (checked $w $ctx $id (fiber $f $y $p) (case-refl $p $b) $why)))
+(rule citation (read (context $ctx $w) (request $ctx $id $goal (use $h)) (typed $ctx $h $goal))
+  (make (checked $w $ctx $id $goal (use $h) hypothesis)))

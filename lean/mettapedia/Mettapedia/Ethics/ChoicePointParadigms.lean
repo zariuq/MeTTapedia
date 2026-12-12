@@ -1,11 +1,13 @@
-import Mettapedia.Languages.ChoicePoints.LanguageDef
-import Mettapedia.Ethics.HostVirtuePossession
-import Mettapedia.Ethics.MoralParadigmEquivalence
-import Mettapedia.Ethics.ChoicePoint
-import Mettapedia.Ethics.DeonticValueDivergence
-import Mettapedia.Ethics.NormativeGrades
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.Ethics.MetaEthicsOntology
+module
+
+public import Mettapedia.Languages.ChoicePoints.LanguageDef
+public import Mettapedia.Ethics.HostVirtuePossession
+public import Mettapedia.Ethics.MoralParadigmEquivalence
+public import Mettapedia.Ethics.ChoicePoint
+public import Mettapedia.Ethics.DeonticValueDivergence
+public import Mettapedia.Ethics.NormativeGrades
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.Ethics.MetaEthicsOntology
 
 /-!
 # Ethical paradigms over authored choice points
@@ -67,6 +69,9 @@ hand.
   all three equal the rescue judgment of `MoralParadigmEquivalence`
   (`rescue_paradigms_agree_over_language`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

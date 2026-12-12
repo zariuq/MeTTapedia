@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Fundamental
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.TowerModel
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Fundamental
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.TowerModel
 
 /-!
 # The fundamental lemma at the conversion model of the universe tower
@@ -24,6 +26,8 @@ constant. Read through the fundamental lemma:
   `U₁`, and read with the generic `bot` by `bot`, which does not
   (`Tower.holds_not_realsRenamed`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

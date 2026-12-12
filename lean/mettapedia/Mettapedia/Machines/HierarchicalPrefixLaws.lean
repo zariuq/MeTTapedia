@@ -1,4 +1,6 @@
-import Mettapedia.Machines.HierarchicalPrefixSearch
+module
+
+public import Mettapedia.Machines.HierarchicalPrefixSearch
 
 /-!
 # Sound histories and explicit cumulative weights for hierarchical search
@@ -7,6 +9,8 @@ Every local state in a sound search is a real finite prefix of its worker.
 Every published child has a real worker readout and a sound retained child
 search. This invariant covers all branches, not only a selected witness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

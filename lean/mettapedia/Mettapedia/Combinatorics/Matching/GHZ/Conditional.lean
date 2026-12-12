@@ -1,7 +1,9 @@
-import Mettapedia.Combinatorics.Matching.GHZ.OfficialBridge
-import Mettapedia.Combinatorics.Matching.GHZ.NoCancellation
-import Mettapedia.Combinatorics.Matching.GHZ.StarNormalForm
-import Mettapedia.Combinatorics.Matching.GHZ.TightCut
+module
+
+public import Mettapedia.Combinatorics.Matching.GHZ.OfficialBridge
+public import Mettapedia.Combinatorics.Matching.GHZ.NoCancellation
+public import Mettapedia.Combinatorics.Matching.GHZ.StarNormalForm
+public import Mettapedia.Combinatorics.Matching.GHZ.TightCut
 
 /-!
 # The conditional results, in the official formulation
@@ -11,6 +13,8 @@ The library's `solvable` is identified with the official equation system in
 them where the conjecture is actually posed, rather than in a paraphrase of it -- and without
 the six-vertex base case, which the uniform argument does not use.
 -/
+
+@[expose] public section
 
 open MonochromaticQuantumGraph GHZ.OfficialBridge
 

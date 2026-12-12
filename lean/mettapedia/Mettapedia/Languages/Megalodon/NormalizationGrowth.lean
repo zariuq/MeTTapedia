@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Megalodon.ConversionElaboration
-import Mettapedia.GSLT.LanguageDef.CertificateDataEncoding
-import Mettapedia.Computability.StackMachineSpaceGrowth
+module
+
+public import Mettapedia.Languages.Megalodon.ConversionElaboration
+public import Mettapedia.GSLT.LanguageDef.CertificateDataEncoding
+public import Mettapedia.Computability.StackMachineSpaceGrowth
 
 /-!
 # Expanded output growth in a Mathdata normalization pass
@@ -18,6 +20,9 @@ a checker can avoid expansion in particular cases, and shared representations
 have different storage contracts. The pass-based Lean model is not a verified
 execution of Megalodon's source normalizer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

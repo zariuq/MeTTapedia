@@ -1,6 +1,8 @@
-import Mettapedia.InformationTheory.ConditionalMutualInformation
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+module
+
+public import Mettapedia.InformationTheory.ConditionalMutualInformation
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 
 /-!
 # Finite risks and quantitative decision comparison
@@ -10,6 +12,8 @@ minimizing its own expected loss; evaluation uses the actual outcome law.
 The analytic loss/KL certificate uses exponential convexity and a Gaussian
 bound on `cosh`, without identifying general loss with prediction error.
 -/
+
+@[expose] public section
 
 noncomputable section
 

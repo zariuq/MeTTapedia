@@ -1,8 +1,13 @@
-import Mettapedia.Languages.Maude.ConditionalMaxBoolConservativity
+module
+
+public import Mettapedia.Languages.Maude.ConditionalMaxBoolConservativity
 
 /-! Separating controls for imported Boolean contexts, actual equality hooks,
 and sorting. The positive examples use operations outside the retained
 runtime signature; the negatives are statements about the whole import. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

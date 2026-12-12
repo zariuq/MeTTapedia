@@ -1,11 +1,24 @@
-import Mettapedia.GSLT.LanguageDef.ScopedBindingElaboration
-import Mettapedia.OSLF.NativeTypes.Generation.BindingSemanticAdmission
-import Mettapedia.OSLF.Syntax.SignatureMorphismReadback
-import Mettapedia.OSLF.NativeTypes.Certificates.Shared.Rules
-import Mathlib.Data.List.Nodup
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFlow
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalFlow
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQuantifierTotality
+module
+
+public import Mettapedia.GSLT.LanguageDef.ScopedBindingElaboration
+public meta import Mettapedia.GSLT.LanguageDef.ScopedBindingElaboration
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingSemanticAdmission
+public meta import Mettapedia.OSLF.NativeTypes.Generation.BindingSemanticAdmission
+public import Mettapedia.OSLF.Syntax.SignatureMorphismReadback
+public meta import Mettapedia.OSLF.Syntax.SignatureMorphismReadback
+public import Mettapedia.OSLF.NativeTypes.Certificates.Shared.Rules
+public meta import Mettapedia.OSLF.NativeTypes.Certificates.Shared.Rules
+public import Mathlib.Data.List.Nodup
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFlow
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFlow
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalFlow
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalFlow
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQuantifierTotality
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQuantifierTotality
+import all Init.Data.Repr
+public meta import Mathlib.Data.List.Nodup
+
+@[expose] public section
 
 /-!
 # Source capture support, selected interfaces and exact readback
@@ -1124,47 +1137,47 @@ open Mettapedia.OSLF.MeTTaIL.RuleBinding
 open Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
 open SchemaElaboration NamedBodies
 
-private inductive PairOp : Bool → Type where
+inductive PairOp : Bool → Type where
   | pair : PairOp false
   deriving DecidableEq
-private def emptySortSignature : Signature where
+def emptySortSignature : Signature where
   Srt := Bool
   Op := PairOp
   arity := fun operator => match operator with | .pair => [([], false), ([], false)]
-private instance : DecidableEq emptySortSignature.Srt := inferInstanceAs (DecidableEq Bool)
-private def pairOpEq : {sort : Bool} → DecidableEq (PairOp sort)
+instance : DecidableEq emptySortSignature.Srt := inferInstanceAs (DecidableEq Bool)
+def pairOpEq : {sort : Bool} → DecidableEq (PairOp sort)
   | _, .pair, .pair => isTrue rfl
-private def metaOpEq (metas : List (MetaArity emptySortSignature)) (sort : Bool) :
+def metaOpEq (metas : List (MetaArity emptySortSignature)) (sort : Bool) :
     DecidableEq (MetaOp (S := emptySortSignature) metas sort) := fun first second =>
   if same : MetaSelection.ordinal first = MetaSelection.ordinal second then
     isTrue (MetaSelection.ordinal_injective same)
   else isFalse (fun equal => same (congrArg MetaSelection.ordinal equal))
-private instance (metas : List (MetaArity emptySortSignature)) :
+instance (metas : List (MetaArity emptySortSignature)) :
     DecidableEq ((withMetas emptySortSignature metas).Srt) := inferInstanceAs (DecidableEq Bool)
-private instance (metas : List (MetaArity emptySortSignature)) :
+instance (metas : List (MetaArity emptySortSignature)) :
     (sort : (withMetas emptySortSignature metas).Srt) → DecidableEq ((withMetas emptySortSignature metas).Op sort) :=
   fun sort => @instDecidableEqSum (PairOp sort) (MetaOp (S := emptySortSignature) metas sort)
     pairOpEq (metaOpEq metas sort)
 
-private def interface : List (MetaArity emptySortSignature) := [([], true), ([false], false)]
-private def onlyUsed : List (Fin interface.length) := [⟨1, by decide⟩]
-private def usedSchema : Term (withMetas emptySortSignature interface) [false] false :=
+def interface : List (MetaArity emptySortSignature) := [([], true), ([false], false)]
+def onlyUsed : List (Fin interface.length) := [⟨1, by decide⟩]
+def usedSchema : Term (withMetas emptySortSignature interface) [false] false :=
   .op (.inr (.mk ⟨1, by decide⟩)) (.cons (.var .zero) .nil)
-private def sharedSchema : Term (withMetas emptySortSignature interface) [false] false :=
+def sharedSchema : Term (withMetas emptySortSignature interface) [false] false :=
   .op (.inl .pair) (.cons usedSchema (.cons usedSchema .nil))
-private def unusedSchema : Term (withMetas emptySortSignature interface) [] true :=
+def unusedSchema : Term (withMetas emptySortSignature interface) [] true :=
   .op (.inr (.mk ⟨0, by decide⟩)) .nil
-private def lowerUsed : Term (withMetas emptySortSignature (MetaSelection.rows onlyUsed)) [false] false :=
+def lowerUsed : Term (withMetas emptySortSignature (MetaSelection.rows onlyUsed)) [false] false :=
   .op (.inr (.mk ⟨0, by decide⟩)) (.cons (.var .zero) .nil)
 
-private def fixtureTermEq (metas : List (MetaArity emptySortSignature)) :
+def fixtureTermEq (metas : List (MetaArity emptySortSignature)) :
     {context : List Bool} → {sort : Bool} → DecidableEq (Term (withMetas emptySortSignature metas) context sort) :=
   @decEqTerm (withMetas emptySortSignature metas)
     (fun sort => @instDecidableEqSum (PairOp sort) (MetaOp (S := emptySortSignature) metas sort)
       pairOpEq (metaOpEq metas sort))
-private instance : DecidableEq (Term (withMetas emptySortSignature interface) [false] false) :=
+instance : DecidableEq (Term (withMetas emptySortSignature interface) [false] false) :=
   fixtureTermEq interface
-private instance : DecidableEq (Term (withMetas emptySortSignature (MetaSelection.rows onlyUsed)) [false] false) :=
+instance : DecidableEq (Term (withMetas emptySortSignature (MetaSelection.rows onlyUsed)) [false] false) :=
   fixtureTermEq (MetaSelection.rows onlyUsed)
 
 /-- This fixture genuinely has no object term at the unused result sort in
@@ -1180,32 +1193,32 @@ example : MetaSelection.embed onlyUsed lowerUsed = usedSchema := by decide +kern
 example : Function.Injective (MetaSelection.embed onlyUsed (context := [false]) (sort := false)) :=
   MetaSelection.embed_injective onlyUsed (by decide)
 
-private def a : TypeExpr := .base "A"
-private def e : TypeExpr := .base "Empty"
-private def language : LanguageDef where
+def a : TypeExpr := .base "A"
+def e : TypeExpr := .base "Empty"
+def language : LanguageDef where
   name := "selected-original-captures"
   types := [{ name := "A" }, { name := "Empty" }]
   terms := []
   equations := []
   rewrites := []
-private def rule : RewriteRule where
+def rule : RewriteRule where
   name := "source-row-one"
   typeContext := [("unused", e), ("P", a)]
   premises := []
   left := .fvar "P"
   right := .fvar "P"
-private def spec : RuleBindingSpec where
+def spec : RuleBindingSpec where
   dependencies := [("unused", []), ("P", [])]
-private def entries : List (String × TypeExpr) := [("z", a)]
-private def original : ContextualValue := ⟨[], 0, .fvar "z"⟩
-private def assignment : Assignment := [("P", original)]
-private def originalIndex : Fin (metaArities (language := language) rule spec).length := ⟨1, by decide⟩
-private def ordinals : List (Fin (metaArities (language := language) rule spec).length) := [originalIndex]
+def entries : List (String × TypeExpr) := [("z", a)]
+def original : ContextualValue := ⟨[], 0, .fvar "z"⟩
+def assignment : Assignment := [("P", original)]
+def originalIndex : Fin (metaArities (language := language) rule spec).length := ⟨1, by decide⟩
+def ordinals : List (Fin (metaArities (language := language) rule spec).length) := [originalIndex]
 private theorem originalOrdinals : captureOrdinals language rule spec = ordinals := by cbv
-private def term : Term (signatureOf language) [a] a := .var .zero
-private def evidence := (Wire.termCodec language [a] a).put term
-private def submitted : List (Nat × WireCodec.Data) := [(1, evidence)]
-private def captured : SelectedFamily language rule spec entries [] assignment ordinals :=
+def term : Term (signatureOf language) [a] a := .var .zero
+def evidence := (Wire.termCodec language [a] a).put term
+def submitted : List (Nat × WireCodec.Data) := [(1, evidence)]
+def captured : SelectedFamily language rule spec entries [] assignment ordinals :=
   (selectedFamily? language rule spec entries [] assignment submitted ordinals).get (by cbv)
 private def noArguments : DependencyArguments (language := language)
     ((metaArities rule spec).get (MetaSelection.sourceIndex ordinals ⟨0, by cbv⟩)).1
@@ -1222,7 +1235,7 @@ example : (lookup assignment "P").bind (fun value => instantiateValue? value 0 0
 example : selectedFamily? language rule spec entries [] assignment captured.submitted ordinals = some captured :=
   selectedFamily?_replay captured (by decide)
 
-private def fullRule : RewriteRule where
+def fullRule : RewriteRule where
   name := "all-operational-fields"
   typeContext := [("unused", e), ("P", a), ("guard", a), ("atom", a),
     ("items", .collection .vec a), ("local", a), ("child", a), ("tail", .collection .vec a)]
@@ -1234,7 +1247,7 @@ private def fullRule : RewriteRule where
     .scopedStep ⟨[a], a, .fvar "child", .fvar "P"⟩,
     .forAll "items" "local" (.relationQuery "inside" [.fvar "local", .fvar "P"]),
     .congruence (.collection .vec [.fvar "P"] (some "tail")) (.fvar "P")]
-private def shadowed : Premise :=
+def shadowed : Premise :=
   .forAll "items" "local" (.forAll "local" "inner"
     (.relationQuery "inside" [.fvar "local", .fvar "inner", .fvar "guard"]))
 private def sourceView : RewriteRule := captureView fullRule
@@ -1247,23 +1260,23 @@ example : RuleReads fullRule "child" :=
   sitePattern?_reads fullRule (.premise 2 0 0) (.fvar "child") [] (by decide) (by decide)
     "child" (by simp [Pattern.freeFvarNames]) (by simp)
 
-private def typedRule : RewriteRule := { rule with typeContext := [("unused", a), ("P", a)] }
-private def typedAssignment : Assignment := [("unused", original), ("P", original)]
-private def typedSpec : RuleBindingSpec := { spec with dependencies := [("unused", []), ("P", [])] }
-private def changedName : Assignment := [("P", ⟨[], 0, .fvar "w"⟩)]
-private def wrongAmbient : Assignment := [("P", ⟨[], 1, .fvar "z"⟩)]
-private def wrongDependency : Assignment := [("P", ⟨[a], 0, .fvar "z"⟩)]
-private def invalidScope : Assignment := [("P", ⟨[], 0, .bvar 0⟩)]
+def typedRule : RewriteRule := { rule with typeContext := [("unused", a), ("P", a)] }
+def typedAssignment : Assignment := [("unused", original), ("P", original)]
+def typedSpec : RuleBindingSpec := { spec with dependencies := [("unused", []), ("P", [])] }
+def changedName : Assignment := [("P", ⟨[], 0, .fvar "w"⟩)]
+def wrongAmbient : Assignment := [("P", ⟨[], 1, .fvar "z"⟩)]
+def wrongDependency : Assignment := [("P", ⟨[a], 0, .fvar "z"⟩)]
+def invalidScope : Assignment := [("P", ⟨[], 0, .bvar 0⟩)]
 
-private def rawRule : RewriteRule where
+def rawRule : RewriteRule where
   name := "rest-source-operation"
   typeContext := [("unused", e), ("tail", .collection .vec a)]
   premises := []
   left := .collection .vec [] (some "tail")
   right := .collection .vec [] (some "tail")
-private def rawSpec : RuleBindingSpec where
+def rawSpec : RuleBindingSpec where
   dependencies := [("unused", []), ("tail", [])]
-private def rawAssignment : Assignment := [("tail", ⟨[], 0, .collection .vec [.fvar "z", .fvar "z"] none⟩)]
+def rawAssignment : Assignment := [("tail", ⟨[], 0, .collection .vec [.fvar "z", .fvar "z"] none⟩)]
 
 /-- Exact source operations agree even for a raw rest shape that the compact
 output parser currently refuses. Source evidence retains that distinction. -/
@@ -1272,7 +1285,7 @@ example : instantiateAt? (captureView rawRule) rawSpec 0 .right [] 0 rawAssignme
   instantiateAt?_captureView rawRule rawSpec 0 .right [] 0 rawAssignment rawRule.right
 
 /-- The existing parser and proof are reused at the internal selected view. -/
-private def compiled : OutputSchema language (captureView rule) spec [] rule.right a :=
+def compiled : OutputSchema language (captureView rule) spec [] rule.right a :=
   ((outputLocalAssembly language (captureView rule) spec .right).walk (sourceHeight rule.right) [] [] rule.right a).get
     (by
       have view : captureView rule = { rule with typeContext := [("P", a)] } := by cbv
@@ -1281,15 +1294,15 @@ private def compiled : OutputSchema language (captureView rule) spec [] rule.rig
 private def selectedBodies : ContextualAssignment (signatureOf language)
     (MetaSelection.rows ordinals) [a] := captured.bodies
 
-private def admittedRule : RewriteRule := { rule with bindings := some spec }
-private def originalView : AmbientCorrespondence.AmbientBodies language (captureView rule) spec [a] := by
+def admittedRule : RewriteRule := { rule with bindings := some spec }
+def originalView : AmbientCorrespondence.AmbientBodies language (captureView rule) spec [a] := by
   change ContextualAssignment (signatureOf language) (metaArities (captureView rule) spec) [a]
   have rows : metaArities (language := language) (captureView rule) spec = [([], a)] := by cbv
   rw [rows]
   exact fun position => Fin.cases (.var .zero) (fun impossible => Fin.elim0 impossible) position
-private def closedAssignment : Assignment := [("P", ⟨[], 1, .bvar 0⟩)]
+def closedAssignment : Assignment := [("P", ⟨[], 1, .bvar 0⟩)]
 
-private def checks : List (String × Bool) := [
+def checks : List (String × Bool) := [
   ("selected-primitive-original-index", (MetaSelection.sourceIndex onlyUsed ⟨0, by decide⟩).val == 1),
   ("selected-head-lowers", (MetaSelection.lower? onlyUsed usedSchema).isSome),
   ("repeated-occurrences-lower", (MetaSelection.lower? onlyUsed sharedSchema).isSome),
@@ -2372,56 +2385,56 @@ open Mettapedia.OSLF.MeTTaIL.RuleBinding
 open Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
 open SchemaElaboration SchemaElaboration.NamedBodies
 
-private def a : TypeExpr := .base "A"
-private def emptySort : TypeExpr := .base "Empty"
-private def language : LanguageDef where
+def a : TypeExpr := .base "A"
+def emptySort : TypeExpr := .base "Empty"
+def language : LanguageDef where
   name := "named-output"
   types := [{ name := "A" }, { name := "Empty" }]
   terms := [{ label := "triple", category := "A", params := [.simple "x" a, .simple "y" a, .simple "z" a], syntaxPattern := [] }]
   equations := []
   rewrites := []
-private def spec : RuleBindingSpec where
+def spec : RuleBindingSpec where
   dependencies := [("unused", []), ("f", [a])]
   occurrences := [
     { name := "f", site := .left, path := [0], arguments := [.bvar 0] },
     { name := "f", site := .right, path := [0, 0], arguments := [.bvar 0] }]
-private def rule : RewriteRule where
+def rule : RewriteRule where
   name := "named-beta"
   typeContext := [("unused", emptySort), ("f", a)]
   premises := []
   left := .lambda none (.fvar "f")
   right := .lambda none (.subst (.fvar "f") (.bvar 0))
   bindings := some spec
-private def entries : List (String × TypeExpr) := [("external", a)]
-private def body : Pattern := .apply "triple" [.fvar "external", .bvar 0, .bvar 1]
-private def value : ContextualValue := ⟨[a], 1, body⟩
-private def raw : ScopedRuleMatching.Assignment := [("f", value)]
-private def parsed : Parsed language entries [a, a] body a :=
+def entries : List (String × TypeExpr) := [("external", a)]
+def body : Pattern := .apply "triple" [.fvar "external", .bvar 0, .bvar 1]
+def value : ContextualValue := ⟨[a], 1, body⟩
+def raw : ScopedRuleMatching.Assignment := [("f", value)]
+def parsed : Parsed language entries [a, a] body a :=
   (parse? language rule spec .right entries [a, a] body a).get (by decide +kernel)
-private def evidence : Data :=
+def evidence : Data :=
   (Wire.termCodec language ([a, a] ++ NamedFreeContext.contextSorts entries) a).put parsed.term
-private def submitted : List (Nat × Data) := [(1, evidence)]
-private def originalIndex : Fin (metaArities (language := language) rule spec).length := ⟨1, by decide +kernel⟩
-private def ordinals := [originalIndex]
-private theorem selectionEq : captureOrdinals language rule spec = ordinals := by cbv
-private def selected : SelectedEvidence language rule spec entries [a] raw originalIndex :=
+def submitted : List (Nat × Data) := [(1, evidence)]
+def originalIndex : Fin (metaArities (language := language) rule spec).length := ⟨1, by decide +kernel⟩
+def ordinals := [originalIndex]
+theorem selectionEq : captureOrdinals language rule spec = ordinals := by cbv
+def selected : SelectedEvidence language rule spec entries [a] raw originalIndex :=
   (selectEvidence? language rule spec entries [a] raw submitted originalIndex).get (by decide +kernel)
-private def literalFamily : SelectedFamily language rule spec entries [a] raw ordinals :=
+def literalFamily : SelectedFamily language rule spec entries [a] raw ordinals :=
   fun position => Fin.cases selected (fun rest => Fin.elim0 rest) position
-private def family : SelectedFamily language rule spec entries [a] raw
+def family : SelectedFamily language rule spec entries [a] raw
     (captureOrdinals language rule spec) :=
   Eq.mp (congrArg (fun chosen => SelectedFamily language rule spec entries [a] raw chosen)
     selectionEq.symm) literalFamily
-private def selectedRule : RewriteRule := { rule with typeContext := [("f", a)] }
-private theorem viewEq : captureView rule = selectedRule := by
+def selectedRule : RewriteRule := { rule with typeContext := [("f", a)] }
+theorem viewEq : captureView rule = selectedRule := by
   have rowsEq : usedRows rule = [⟨1, by decide +kernel⟩] := by cbv
   unfold captureView selectedRule
   rw [rowsEq]
   rfl
-private def literalCompiled : OutputSchema language selectedRule spec [] rule.right (.arrow a a) :=
+def literalCompiled : OutputSchema language selectedRule spec [] rule.right (.arrow a a) :=
   ((outputLocalAssembly language selectedRule spec .right).walk
     (sourceHeight rule.right) [] [] rule.right (.arrow a a)).get (by decide +kernel)
-private def compiled : OutputSchema language (captureView rule) spec [] rule.right (.arrow a a) :=
+def compiled : OutputSchema language (captureView rule) spec [] rule.right (.arrow a a) :=
   Eq.mp (congrArg (fun current => OutputSchema language current spec [] rule.right (.arrow a a))
     viewEq.symm) literalCompiled
 private theorem compiledFound :
@@ -2439,9 +2452,9 @@ private theorem compiledFound :
     cases same
     exact found
   exact transport _ _ viewEq literalCompiled (Option.some_get _).symm
-private def expected : Pattern :=
+def expected : Pattern :=
   .lambda none (.apply "triple" [.fvar "external", .bvar 0, .bvar 1])
-private def closedResult : Pattern :=
+def closedResult : Pattern :=
   erase (outputInstantiation (captureBodies family.bodies) compiled.term)
 
 example : instantiateAt? rule spec 1 .right [] 0 raw rule.right =
@@ -2450,18 +2463,18 @@ example : instantiateAt? rule spec 1 .right [] 0 raw rule.right =
     (by decide +kernel) (depthCoherent_right rule) (by decide +kernel) compiled
     compiledFound family
 
-private def tailSpec : RuleBindingSpec where
+def tailSpec : RuleBindingSpec where
   dependencies := [("tail", [])]
-private def tailRule : RewriteRule where
+def tailRule : RewriteRule where
   name := "named-rest"
   typeContext := [("tail", .collection .hashBag a)]
   premises := []
   left := .fvar "tail"
   right := .collection .hashBag [.apply "unit" []] (some "tail")
   bindings := some tailSpec
-private def tailRaw : ScopedRuleMatching.Assignment :=
+def tailRaw : ScopedRuleMatching.Assignment :=
   [("tail", ⟨[], 0, .collection .hashBag [.fvar "external", .fvar "external"] none⟩)]
-private def closedTail : Pattern :=
+def closedTail : Pattern :=
   .collection .hashBag [.apply "unit" [], .bvar 0, .bvar 0] none
 
 example : instantiateAt? tailRule tailSpec 0 .right [] 0 tailRaw tailRule.right =
@@ -2470,7 +2483,7 @@ example : instantiateAt? tailRule tailSpec 0 .right [] 0 tailRaw tailRule.right 
     tailRaw .right tailRule.right [] 0 (depthCoherent_right tailRule) (by decide +kernel)
     closedTail (by decide +kernel)).2
 
-private def evaluate (assignment : ScopedRuleMatching.Assignment) : Option Pattern :=
+def evaluate (assignment : ScopedRuleMatching.Assignment) : Option Pattern :=
   instantiateAt? rule spec 1 .right [] 0 assignment rule.right
 
 def checks : List (String × Bool) := [
@@ -2517,23 +2530,23 @@ open Mettapedia.OSLF.MeTTaIL
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open RuleBinding ScopedRuleMatching GeneralPremise
 
-private def a : TypeExpr := .base "A"
-private def schemas : List Pattern := [.fvar "input", .fvar "output"]
-private def spec : RuleBindingSpec :=
+def a : TypeExpr := .base "A"
+def schemas : List Pattern := [.fvar "input", .fvar "output"]
+def spec : RuleBindingSpec :=
   { dependencies := [("input", []), ("output", []), ("local", [])] }
-private def rule : RewriteRule where
+def rule : RewriteRule where
   name := "input-output"
   typeContext := [("input", a), ("output", a), ("local", a)]
   premises := [.relationQuery "relation" schemas]
   left := .fvar "input"
   right := .fvar "input"
   bindings := some spec
-private def provider : ProviderSnapshot :=
+def provider : ProviderSnapshot :=
   { signatures := [⟨"relation", [a, a], [.input, .output]⟩], rows := [],
     dynamicRelations := ["relation"] }
-private def value : ContextualValue := ⟨[], 0, .fvar "external"⟩
-private def raw : Assignment := [("input", value)]
-private def context : Context :=
+def value : ContextualValue := ⟨[], 0, .fvar "external"⟩
+def raw : Assignment := [("input", value)]
+def context : Context :=
   { rule := rule, spec := spec, bound := [], premiseIndex := 0, quantifierDepth := 0, ruleIndex := 0 }
 
 example : DynamicInputs context 0 raw schemas [.input, .output]
@@ -2545,11 +2558,11 @@ example : BoundNames raw (queryInputNames schemas [.input, .output]) :=
     [.fvar "external", .fvar "output"] from
     .input (by decide +kernel) (.output .nil)).inputs_bound
 
-private def before : Assignment := raw ++ [("local", ⟨[], 0, .fvar "saved"⟩)]
-private def firstLocal := localValue [] (.fvar "first")
-private def secondLocal := localValue [] (.fvar "second")
-private def shadowed := bindParameter "local" firstLocal before
-private def nested := bindParameter "local" secondLocal shadowed
+def before : Assignment := raw ++ [("local", ⟨[], 0, .fvar "saved"⟩)]
+def firstLocal := localValue [] (.fvar "first")
+def secondLocal := localValue [] (.fvar "second")
+def shadowed := bindParameter "local" firstLocal before
+def nested := bindParameter "local" secondLocal shadowed
 
 def checks : List (String × Bool) := [
   ("selected-signature-input-rows", (queryCaptureRows? provider rule "relation" schemas).map
@@ -2918,33 +2931,33 @@ open Syntax RuleBinding ScopedRuleMatching GeneralExecutionAdmission
 open Mettapedia.GSLT.LanguageDef.BindingSyntax
 open ScopedElaboration SchemaElaboration NamedBodies
 
-private def a : TypeExpr := .base "A"
-private def e : TypeExpr := .base "Empty"
-private def spec : RuleBindingSpec where
+def a : TypeExpr := .base "A"
+def e : TypeExpr := .base "Empty"
+def spec : RuleBindingSpec where
   dependencies := [("unused", []), ("P", [])]
-private def source : RewriteRule where
+def source : RewriteRule where
   name := "original-source-rule"
   typeContext := [("unused", e), ("P", a)]
   premises := []
   left := .fvar "P"
   right := .fvar "P"
   bindings := some spec
-private def language : LanguageDef where
+def language : LanguageDef where
   name := "original-source-snapshot"
   types := [{ name := "A" }, { name := "Empty" }]
   terms := []
   equations := []
   rewrites := [source]
-private def snapshot : Snapshot := ⟨language, [("z", a)], { signatures := [], rows := [] }⟩
-private def assignment : Assignment := [("P", ⟨[], 0, .fvar "z"⟩)]
-private def body : Term (signatureOf language) [a] a := .var .zero
-private def evidence : Data := (Wire.termCodec language [a] a).put body
-private def submitted : List (Nat × Data) := [(1, evidence)]
-private def result := readCapturedEnvironment? snapshot 0 [] assignment submitted
-private def absentSource : Snapshot := { snapshot with language := { language with rewrites := [] } }
-private def invalidSource : Snapshot :=
+def snapshot : Snapshot := ⟨language, [("z", a)], { signatures := [], rows := [] }⟩
+def assignment : Assignment := [("P", ⟨[], 0, .fvar "z"⟩)]
+def body : Term (signatureOf language) [a] a := .var .zero
+def evidence : Data := (Wire.termCodec language [a] a).put body
+def submitted : List (Nat × Data) := [(1, evidence)]
+def result := readCapturedEnvironment? snapshot 0 [] assignment submitted
+def absentSource : Snapshot := { snapshot with language := { language with rewrites := [] } }
+def invalidSource : Snapshot :=
   { snapshot with language := { language with rewrites := [{ source with bindings := some { dependencies := [] } }] } }
-private def badFreeNames : Snapshot := { snapshot with freeTypes := [("z", a), ("z", a)] }
+def badFreeNames : Snapshot := { snapshot with freeTypes := [("z", a), ("z", a)] }
 
 def checks : List (String × Bool) := [
   ("actual-original-plan-and-captures", (readCapturedEnvironment? snapshot 0 [] assignment submitted).isSome),
@@ -2966,3 +2979,5 @@ def run : IO Unit := do
   IO.println s!"{checks.length} actual authored capture-environment controls"
 
 end Mettapedia.GSLT.LanguageDef.BindingSyntax.SourceMetadata.CapturedEnvironment.Controls
+
+end

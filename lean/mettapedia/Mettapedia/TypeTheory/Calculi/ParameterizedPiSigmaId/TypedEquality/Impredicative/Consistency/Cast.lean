@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.DecoderComputation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.DecoderComputation
 
 /-!
 # Identity elimination on every path
@@ -19,6 +21,8 @@ package keeps its own. In the model a path is irrelevant and exists only
 between equal points, so returning the method gives a value at the type the
 method already has.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceLowering
-import Mettapedia.Languages.OCaml.NamedPatternCompleteness
-import Mettapedia.Languages.OCaml.NamedPatternCounts
-import Mettapedia.Data.List.NamedEnvironment
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceLowering
+public import Mettapedia.Languages.OCaml.NamedPatternCompleteness
+public import Mettapedia.Languages.OCaml.NamedPatternCounts
+public import Mettapedia.Data.List.NamedEnvironment
 
 /-! The actual source pattern elaborator retains one named pattern before
 erasure. Every anonymous matcher answer reconstructs its source name/value
 bindings; pushing them agrees with the compiler's name-index lookup. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

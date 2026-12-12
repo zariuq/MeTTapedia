@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxPresentedEqualizers
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxRawOperations
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxPresentedEqualizers
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxRawOperations
 
 /-!
 # Pullbacks of independently authored raw arrows
@@ -9,6 +11,8 @@ Its complete raw projections, lifts and uniqueness earn the actual pullback
 universal property. The comparison with the chosen pullback retains both
 projections and does not identify the two raw object presentations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -77,17 +81,19 @@ private theorem matchingDerivation {context : Object signature}
       pairing_first, pairing_second] using matching
   exact classOf_eq_iff.mp same
 
-def lift {context : Object signature} (before : RawHom left target) (after : RawHom right target)
-    (left : RawHom context left) (right : RawHom context right)
-    (matching : classOf (left.compose before) = classOf (right.compose after)) :
+def lift {context : Object signature} (before : RawHom left target) (after : RawHom right target) :
+    (left : RawHom context left) → (right : RawHom context right) →
+    (matching : classOf (left.compose before) = classOf (right.compose after)) →
     RawHom context (object before after) :=
-  ⟨.equalizerLift (product _ _).code target.code
+  fun leftMap rightMap matching =>
+  ⟨.equalizerLift (product left right).code target.code
       (PresentedPullback.before before after).code (PresentedPullback.after before after).code
-      context.code (RawHom.pair left right).code,
-    ⟨.equalizerLift (product _ _).formed.some target.formed.some context.formed.some
-      (PresentedPullback.before before after).admitted.some
-      (PresentedPullback.after before after).admitted.some (RawHom.pair left right).admitted.some
-      (matchingDerivation before after left right matching).some⟩⟩
+      context.code (RawHom.pair leftMap rightMap).code,
+    by
+      exact ⟨.equalizerLift (product left right).formed.some target.formed.some context.formed.some
+        (PresentedPullback.before before after).admitted.some
+        (PresentedPullback.after before after).admitted.some (RawHom.pair leftMap rightMap).admitted.some
+        (matchingDerivation before after leftMap rightMap matching).some⟩⟩
 
 @[simp] theorem lift_inclusion {context : Object signature}
     (before : RawHom left target) (after : RawHom right target)
@@ -132,9 +138,14 @@ theorem joint_cancel {context : Object signature}
       Category.assoc] using right
 
 def isLimit (before : RawHom left target) (after : RawHom right target) :
-    IsLimit (PullbackCone.mk (classOf (first before after)) (classOf (second before after))
+    IsLimit (@PullbackCone.mk (Object signature) (category signature) left right target
+      (classOf before) (classOf after) (object before after)
+      (classOf (first before after)) (classOf (second before after))
       (by simpa only [classOf_compose] using condition before after)) :=
-  PullbackCone.IsLimit.mk _
+  @PullbackCone.IsLimit.mk (Object signature) (category signature) left right target
+    (classOf before) (classOf after) (object before after)
+    (classOf (first before after)) (classOf (second before after))
+    (by simpa only [classOf_compose] using condition before after)
     (fun cone => classOf (lift before after (representative cone.fst) (representative cone.snd)
       (by simpa only [classOf_compose, classOf_representative] using cone.condition)))
     (fun cone => by

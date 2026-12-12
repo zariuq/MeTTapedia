@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ArrayInvariants.UpdateTrace
+module
+
+public import Mettapedia.Logic.ArrayInvariants.UpdateTrace
 
 /-!
 # Quantified invariants for array partitioning
@@ -16,6 +18,8 @@ paper's iteration semantics. It is not a bounded-memory or machine-integer model
 The invariants are verified here; the paper's automatic discovery algorithm is
 not implemented in this module.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

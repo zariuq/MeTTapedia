@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedImageReadback
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedSignatureStability
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedImageReadback
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedSignatureStability
 
 /-!
 # Normalization closure of the actual generated parser image
@@ -8,6 +10,9 @@ The wrapped quote/drop operation stays inside the existing parser domain.
 Normalized code is read back by the actual parser. The result need not be the
 literal original cost term; no operational step is inferred from normalization.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

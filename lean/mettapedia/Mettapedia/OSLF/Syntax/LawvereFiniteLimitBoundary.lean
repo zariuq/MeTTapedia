@@ -1,10 +1,12 @@
-import Mettapedia.OSLF.Syntax.TermCloneCategoryComparison
-import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
-import Mathlib.CategoryTheory.Limits.Shapes.FiniteLimits
-import Mathlib.CategoryTheory.Limits.Constructions.FiniteProductsOfBinaryProducts
-import Mathlib.CategoryTheory.Yoneda
-import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
-import Mathlib.CategoryTheory.Limits.Types.Limits
+module
+
+public import Mettapedia.OSLF.Syntax.TermCloneCategoryComparison
+public import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
+public import Mathlib.CategoryTheory.Limits.Shapes.FiniteLimits
+public import Mathlib.CategoryTheory.Limits.Constructions.FiniteProductsOfBinaryProducts
+public import Mathlib.CategoryTheory.Yoneda
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
+public import Mathlib.CategoryTheory.Limits.Types.Limits
 
 /-!
 # Finite products do not give the finite limits of a classifying theory
@@ -20,6 +22,8 @@ a concrete object that a finite-limit completion must add. It does not claim
 that the whole presheaf category is the free finite-limit or cartesian-closed
 completion of the authored theory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

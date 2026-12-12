@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationMetagraphValues
-import Mettapedia.GSLT.Control.ReferenceEvaluationMachine
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LocatedStep
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMetagraphValues
+public import Mettapedia.GSLT.Control.ReferenceEvaluationMachine
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LocatedStep
 
 /-! # Evaluation at a licensed port of a live occurrence
 
@@ -8,6 +10,9 @@ The authored declaration determines which operand may be reduced. The
 positioned graph relation supplies the edit at that port. The root occurrence
 and path remain explicit throughout realization and reflection.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.PositionedEvaluation
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
@@ -20,7 +25,7 @@ open Control.AuthoredEvaluation (Spec Root SourceStep)
 open EvaluationMetagraphValues (tree trees tag tree_injective)
 variable (d : Declaration TermView.ofPattern)
 
-private def surround {k : d.signature.Kind} : Context d.signature () k → Shell → Shell
+def surround {k : d.signature.Kind} : Context d.signature () k → Shell → Shell
   | .nil,inner => inner
   | .cons rest f,inner => surround rest (.underLink (tag f.1.con) (trees f.1.before) inner (trees f.1.after))
 

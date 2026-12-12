@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.JoinMeetSolver
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.GlbMeet
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.JoinMeetSolver
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.GlbMeet
 
 /-!
 # The glb join: incomparable codomains together with incomparable domains
@@ -24,6 +26,9 @@ has each domain below the other side's codomain too. It reads no join and no mee
   (`crossAt_of_crossOK`), and so does one codomain (`crossAt_same`); a position whose domain exceeds its codomain
   satisfies it vacuously, where the crossing fails.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

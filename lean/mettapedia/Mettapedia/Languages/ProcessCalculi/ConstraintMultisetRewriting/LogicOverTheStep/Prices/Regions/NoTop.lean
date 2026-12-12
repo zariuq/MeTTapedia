@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Prices.Regions.Ambient
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Prices.Regions.Ambient
 
 /-!
 # Bounded regions have no top, and what happens to the bound
@@ -28,6 +30,9 @@ bounded region (`soundChecker_boundedOn`). Conversely the certified part of a bo
 checker accepting exactly that part (`soundChecker_of_boundedRegion`). A bounded region also answers
 no: it decides the property on all its instances, certified or not.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

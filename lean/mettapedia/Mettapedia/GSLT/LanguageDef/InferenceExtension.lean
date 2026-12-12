@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Extension
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+meta import Lean.Elab.Command
+meta import all Lean.Elab.PreDefinition.Eqns
+public import Mettapedia.GSLT.LanguageDef.Extension
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Proof calculi as a coGSLT-authored language-definition extension
@@ -20,6 +25,8 @@ Those are staged realizations of the elaborated `ProofCalculus`, not
 components of either language definition.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.InferenceExtension
 
 open Mettapedia.GSLT
@@ -27,12 +34,43 @@ open Mettapedia.GSLT.Core.NonFactorization
 open Mettapedia.GSLT.LanguageDef.Extension
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
+section
+open Lean Lean.Meta Lean.Elab.Command
+
+private meta def relabelEquation : Expr → List Name → Option Expr
+  | .forallE _ domain body binder, name :: names =>
+    (relabelEquation body names).map (fun revised => .forallE name domain revised binder)
+  | .forallE .., [] | _, _ :: _ => none
+  | body, [] => some body
+
+/-- Generate the kernel's ordinary equations with the supplied argument names.
+The number of equations and the binder count of every equation must agree. -/
+@[noinline] private meta def retainEquationArgumentNames (definition : Name) (labels : Array (List Name)) : MetaM Unit := do
+  let info ← getConstInfoDefn definition
+  unless (← getEnv).hasExposedBody definition do
+    throwError "expected an exposed definition: {definition}"
+  let names ← if (← isRecursiveDefinition definition) then pure info.all.toArray else pure #[]
+  let key : Lean.Elab.Eqns.EqnTypesKey := ⟨definition, names⟩
+  let equations ← realizeValue definition key (Lean.Elab.Eqns.realizeEqnTypes key)
+  unless equations.types.size == labels.size do
+    throwError "equation count changed for {definition}"
+  let types ← equations.types.zipIdx.mapM fun (type, index) =>
+    match relabelEquation type labels[index]! with
+    | some revised => pure revised
+    | none => throwError "equation {index + 1} of {definition} has a different binder count"
+  for (type, index) in types.zipIdx do
+    let name := mkEqLikeNameFor (← getEnv) definition s!"eq_{index + 1}"
+    if (← getEnv).contains name then throwError "equation already generated: {name}"
+    realizeConst definition name (Lean.Elab.Eqns.realizeEqn definition name type)
+end
+
 /-- The proof-definition payload attached to a term language. -/
 structure ProofCalculus where
   judgments : List JudgmentDecl := []
   rules : List RuleSchema := []
   conversion : Option ConversionDecl := none
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.InferenceExtension.ProofCalculus
+deriving instance DecidableEq for _root_.Mettapedia.GSLT.LanguageDef.InferenceExtension.ProofCalculus
 
 namespace ProofCalculus
 
@@ -118,7 +156,7 @@ inductive PatternSyntax where
   | subst (body replacement : PatternSyntax)
   | collection (collectionType : CollType) (elements : List PatternSyntax)
       (rest : Option String)
-deriving Repr
+derive_repr_matchers _root_.Mettapedia.GSLT.LanguageDef.InferenceExtension.PatternSyntax
 
 mutual
 
@@ -167,6 +205,10 @@ def decodePatternList : List PatternSyntax → List Pattern
 termination_by patterns => sizeOf patterns
 
 end
+
+open Lean.Elab.Command in
+run_cmd liftTermElabM do
+  retainEquationArgumentNames ``decodePattern #[[`a], [`a], [`a, `a_1], [`a, `a_1], [`a, `a_1, `a_2], [`a, `a_1], [`a, `a_1, `a_2]]
 
 
 mutual
@@ -246,7 +288,8 @@ inductive RuleSideConditionSyntax where
       (ambientDepth bodyArgument replacementArgument resultArgument : Nat)
   | unusedBinderElimination
       (ambientDepth bodyArgument resultArgument : Nat)
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.InferenceExtension.RuleSideConditionSyntax
+deriving instance DecidableEq for _root_.Mettapedia.GSLT.LanguageDef.InferenceExtension.RuleSideConditionSyntax
 
 def encodeRuleSideCondition : RuleSideCondition → RuleSideConditionSyntax
   | .explicitSubstitution ambientDepth bodyArgument replacementArgument resultArgument =>
@@ -279,7 +322,7 @@ structure RuleSchemaSyntax where
   premises : List PatternSyntax
   conclusion : PatternSyntax
   sideConditions : List RuleSideConditionSyntax := []
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.InferenceExtension.RuleSchemaSyntax
 
 def encodeRuleSchema (schema : RuleSchema) : RuleSchemaSyntax :=
   { id := schema.id.value
@@ -309,12 +352,14 @@ def decodeRuleSchema (code : RuleSchemaSyntax) : RuleSchema :=
 structure JudgmentSyntax where
   head : String
   arity : Nat
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.InferenceExtension.JudgmentSyntax
+deriving instance DecidableEq for _root_.Mettapedia.GSLT.LanguageDef.InferenceExtension.JudgmentSyntax
 
 structure ConversionSyntax where
   judgmentHead : String
   version : String
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.InferenceExtension.ConversionSyntax
+deriving instance DecidableEq for _root_.Mettapedia.GSLT.LanguageDef.InferenceExtension.ConversionSyntax
 
 def encodeJudgment (declaration : JudgmentDecl) : JudgmentSyntax :=
   ⟨declaration.head, declaration.arity⟩
@@ -353,14 +398,14 @@ inductive CanonicalDeclaration where
   | judgment (declaration : JudgmentSyntax)
   | rule (schema : RuleSchemaSyntax)
   | conversion (declaration : ConversionSyntax)
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.InferenceExtension.CanonicalDeclaration
 
 /-- Atomic syntax of the proof-definition language.  `axiom` is syntax sugar
 for an ordinary rule with no metavariables, premises, or side conditions. -/
 inductive CalculusDeclarationSyntax where
   | canonical (declaration : CanonicalDeclaration)
   | axiom (id : String) (conclusion : PatternSyntax)
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.InferenceExtension.CalculusDeclarationSyntax
 
 /-- The one primitive rewrite of the atomic calculus-syntax GSLT. -/
 inductive CalculusDeclarationStep :
@@ -409,6 +454,10 @@ def elaborateCanonical : CanonicalDeclaration → ProofCalculus
   | .rule schema => { rules := [decodeRuleSchema schema] }
   | .conversion declaration => { conversion := some (decodeConversion declaration) }
 
+open Lean.Elab.Command in
+run_cmd liftTermElabM do
+  retainEquationArgumentNames ``elaborateCanonical #[[`a], [`a], [`a]]
+
 /-- Elaborate one atomic declaration. -/
 def elaborateDeclaration : CalculusDeclarationSyntax → ProofCalculus
   | .canonical declaration => elaborateCanonical declaration
@@ -419,6 +468,10 @@ def elaborateDeclaration : CalculusDeclarationSyntax → ProofCalculus
              premises := []
              conclusion := decodePattern conclusion
              sideConditions := [] }] }
+
+open Lean.Elab.Command in
+run_cmd liftTermElabM do
+  retainEquationArgumentNames ``elaborateDeclaration #[[`a], [`a, `a_1]]
 
 /-- Elaborate a calculus document by folding its declarations through the
 partial append operation.  Multiple rooted conversion declarations fail
@@ -638,23 +691,16 @@ def layer : CoGSLTLayer LanguageDef where
 /-! ## Positive and negative canaries -/
 
 private def canaryLanguage : LanguageDef := LanguageDef.empty "inference-layer-canary"
-private def canaryJudgment : JudgmentDecl := ⟨"Canary", 1⟩
-private def emptyAttached : layer.Total :=
-  layer.attach canaryLanguage .empty
-private def judgmentAttached : layer.Total :=
-  layer.attach canaryLanguage { judgments := [canaryJudgment] }
-
 /-- One term language supports distinct authored proof calculi. -/
 def inferenceLayerNonTrivialFiber :
     NonTrivialFiber layer.erase (fun attached => attached.2) where
-  left := emptyAttached
-  right := judgmentAttached
+  left := layer.attach (LanguageDef.empty "inference-layer-canary") .empty
+  right := layer.attach (LanguageDef.empty "inference-layer-canary") { judgments := [⟨"Canary", 1⟩] }
   sameShadow := rfl
   differentValue := by
     intro equality
     have judgmentEquality := congrArg ProofCalculus.judgments equality
-    simp [emptyAttached, judgmentAttached, ProofCalculus.empty,
-      canaryJudgment, layer, ExtensionLayer.attach] at judgmentEquality
+    simp [ProofCalculus.empty, layer, ExtensionLayer.attach] at judgmentEquality
 
 /-- An authored proof calculus is not generally derivable from the five-field
 term-language base. -/

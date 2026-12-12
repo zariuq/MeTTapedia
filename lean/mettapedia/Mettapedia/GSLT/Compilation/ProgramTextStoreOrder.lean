@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.ProgramTextRounds
+module
+
+public import Mettapedia.GSLT.Compilation.ProgramTextRounds
 
 /-! # The order of a positive set store is invisible even to its work meter
 
@@ -7,6 +9,9 @@ different repetitions. All synchronous snapshots have the same support.
 This preserves both tests made by the paid inspector, hence its first
 terminal cost and the complete outcome as a set.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ProgramText.Execution
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

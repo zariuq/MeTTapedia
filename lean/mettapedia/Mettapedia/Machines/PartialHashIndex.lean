@@ -1,5 +1,7 @@
-import Mettapedia.Util.LinearHash
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Util.LinearHash
+public import Mathlib.Tactic
 
 /-!
 # A partial hash index with permanent equality fallback
@@ -16,6 +18,8 @@ the comparison accepts. Concrete examples separate finite representations
 from equal graph views. Native structural-fact admission, word hashing,
 open-addressed storage, compaction and pointer lifetimes remain C obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawEquationEntry
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawEquationEntry
+
+@[expose] public section
 
 /-!
 # Saved head and operand continuations for raw HE calls
@@ -154,3 +158,5 @@ theorem completed_operand_names_stay_live (job : Job) (operator : Value) (comple
 #print axioms completed_operand_names_stay_live
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HERawCallContinuation
+
+end

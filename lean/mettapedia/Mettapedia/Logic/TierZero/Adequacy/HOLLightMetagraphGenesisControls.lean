@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightMetagraphGenesis
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightMetagraphGenesis
 
 /-! # Positive end-to-end genesis chain and backwards-only negative discriminators
 
@@ -20,6 +22,9 @@ refused:
   D7. Backwards `importGrant` referencing a forged grant certificate at valid slot `0`
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLLightMetagraphGenesis.Controls
@@ -31,7 +36,7 @@ open Mettapedia.Languages.HOLLight.DefinitionAdapters.ContextControls
 open Mettapedia.Languages.HOLLight.ProofExecution.Registered.Controls
 open Mettapedia.Logic.TierZero.Adequacy.HOLLightMetagraph (Grant marks)
 
-private def worldKey : String := "HOL.genesis.core"
+def worldKey : String := "HOL.genesis.core"
 
 /-- Certified receiver grant library containing one genuine axiom-free proof of
 `identityExistence` (`⊢ (λx:bool. x) = (λx:bool. x)`). -/
@@ -92,7 +97,7 @@ def v3ImportGrant : GenesisVertex :=
       [.worldRef 0, .grantRef 0, .alternative 2,
        .evidence (.grant 0 (some "refl-identity"))] }
 
-private def transReq : RuleRequest :=
+def transReq : RuleRequest :=
   .inference (.trans identityExistence identityExistence)
 
 /-- Vertex 4: downstream `TRANS` proof in evolved `worldRef 2` combining

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedBoundary
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedBoundary
 
 /-!
 # A retained region machine with same-step canonical handoff
@@ -11,6 +13,9 @@ Erasing the mode and flattening local contexts gives the exact host run for
 every finite budget, including ordered packets and retained requests. This is
 an operational model theorem, not an instruction-count or native-code theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

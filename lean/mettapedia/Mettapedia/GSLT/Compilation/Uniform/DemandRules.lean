@@ -1,23 +1,27 @@
-import Mettapedia.GSLT.Compilation.Uniform.DemandTransformation
-import Mettapedia.GSLT.Compilation.Uniform.StepPremises
-import Mettapedia.GSLT.Compilation.Uniform.Requests
-import Mettapedia.GSLT.Compilation.Uniform.CollectionMatching
-import Mettapedia.GSLT.Compilation.Uniform.DataClauses
-import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.DemandTransformation
+public import Mettapedia.GSLT.Compilation.Uniform.StepPremises
+public import Mettapedia.GSLT.Compilation.Uniform.Requests
+public import Mettapedia.GSLT.Compilation.Uniform.CollectionMatching
+public import Mettapedia.GSLT.Compilation.Uniform.DataClauses
+public import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
 
 /-!
 # Rules as clauses
 
 An authored rule is one clause of the relation of steps (`tripleClause`): its left side is matched, its premises are
-goals, and its right side is instantiated scope-correctly at depth zero, from the rule's binding sites. A bag or a set
+goals, and its right side is instantiated by the capture convention at depth zero, from the rule's binding sites: each
+value moves from the depth of its capture to the depth of its use, lifted where it is used deeper and lowered where it
+is used shallower, and there is no instance where a value would leave a binder it uses. A bag or a set
 on the left side is matched by picking its elements from its list, in turn; one on the right side is instantiated from
 the lists its rests hold. Every input is read as the source reads it, at the names bound before it: the variable of a
 name nothing has bound yet is replaced by the name itself (`literalize`). A query asks its relation for the rows of its
 arguments read so (`Requests.requestRows?`): a bag or set rest nothing has bound yet is carried as an open tail, and
 the elements of one bound before are spliced in, its list read off it by unwrapping. Its arguments are matched against
 the row it gets, picking the elements of their bags and sets; a step premise
-instantiates its source scope-correctly at the premise's depth, asks the relation of steps, and matches its target
-against the answer the same way; a freshness condition is decided by the source's own freshness check. A name of the
+instantiates its source by the capture convention at the premise's depth, as the reference reads it, asks the relation
+of steps, and matches its target against the answer the same way; a freshness condition is decided by the source's own freshness check. A name of the
 right side that nothing binds is read as itself too. A rest of the right side that is a vector rest of the left side is
 spliced in by its list; every other rest, of a vector, a bag or a set, by unwrapping the value of its name
 (`CollectionMatching.unwrapRelation`, the list of a collection of a kind), so the clause fires only where that value is
@@ -43,17 +47,26 @@ read back by the converses of the instantiation's goals (lowering for a lift, wr
 is every term the left side matches. It relates exactly the instances of the triple taken back (`converse_sound`,
 `converse_complete`).
 
-The compiler checks the shape a triple needs, by name (`tripleChecked`, `ruleClause`): every left occurrence must
-read the encountered subterm directly (`DirectLeftMatching.admits`), and the right side must be constructible
-at its capture sites (`ReferenceStep.readsByCapture`). Failure of the left check is reported as `contextualMatch`
-when the right check succeeds. Other requirements are a right side without binder names, every rest of the right side a
-rest of the left side of its kind or a name bound before it that can be spliced in (`spliceable`), and premises of
-the shapes they are read in (`flows?`). A rest of a query bound before it, of any
+A left side whose free-variable occurrences sit off their capture depths is read as the reference reads it
+(`readTriple`): the clause matches each such occurrence under a fresh name and reads the name against the value of its
+metavariable, lowered across the binders between them; an occurrence above its capture reads nothing
+(`readTriple_sound`, `readTriple_complete`).
+The compiler checks the shape a triple needs, by name (`tripleChecked`, `ruleClause`). A rule whose left occurrences
+read the encountered subterms directly (`DirectLeftMatching.admits`), and whose right side, under a binding
+declaration, is constructible at its capture sites (`ReferenceStep.readsByCapture`), has the triple's clause
+(`StepPremises.captureCompatible`). A rule without a binding declaration whose rests sit at their capture depths has
+the clause read at its capture depths (`StepPremises.captureReadable`). Any other rule is refused, as
+`contextualMatch` when its right side reads by capture. Other requirements are a right side without binder names,
+every rest of the right side a rest of the left side of its kind or a name bound before it that can be spliced in
+(`spliceable`), and premises of the shapes they are read in (`flows?`). A rest of a query bound before it, of any
 kind and however it was bound, is spliced into the request by unwrapping its value, and is matched again against the
 row the query gets, so wherever the query holds it is a closed collection of its kind. A rest of a step premise's source
 or of a freshness term is one the left side or an earlier premise bound to a closed collection of its kind, or a vector
 rest of the left side.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -70,7 +83,7 @@ open NamesOnTheStep (Expr)
 open RuleSyntax
 open RuleSyntax.Presentation.Schematic
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (StepValid PremisesValid Witness Step stepDepth stepEndpoints
-  ruleReduct?_of_readsByCapture readsByCapture
+  ruleReduct?_of_readsByCapture readsByCapture applyBindingsMoved?
   captureSitesOf bindParameter bodySites)
 open RootRewritesOnTheStep (labelCode labelCode_injective symTerm appTerm encode encodeList encode_injective
   encodeList_inj optionRow)
@@ -393,9 +406,10 @@ def contextRow : List String → Tm
   | [] => symTerm 0
   | name :: names => appTerm (.var (labelCode name)) (contextRow names)
 
-/-- **The goals of a step premise**: its source instantiated scope-correctly at the premise's depth, with the names not
-bound before it read as themselves, a goal asking the relation of steps for what the source steps to, and its target
-matched against that, picking the elements of its bags and sets from fresh lists; with the next fresh unknown. -/
+/-- **The goals of a step premise**: its source instantiated by the capture convention at the premise's depth, as the
+reference reads it, with the names not bound before it read as themselves, a goal asking the relation of steps for what
+the source steps to, and its target matched against that, picking the elements of its bags and sets from fresh lists;
+with the next fresh unknown. -/
 def stepGoals (rests avoid : List String) (sites : Pattern) (bound : List String) (next : ℕ) (premise : Premise)
     (source target : Pattern) : Option (List Goal × ℕ) :=
   (buildRow rests avoid sites (stepDepth sites premise) next source).bind fun built =>
@@ -651,8 +665,8 @@ def rightUnbound (left right : Pattern) (premises : List Premise) : List String 
   unboundIn (boundAfter (names left) premises) (names right)
 
 /-- **The clause of a triple**: the left side is matched, the premises are goals, and the right side is
-instantiated scope-correctly at depth zero, from the binding sites of the left side and the premises, a name nothing
-binds read as itself. -/
+instantiated by the capture convention at depth zero, from the binding sites of the left side and the premises, a name
+nothing binds read as itself. -/
 def tripleClause (relation : ℕ) (left right : Pattern) (premises : List Premise) : Option Clause :=
   (matchRow (vectorRests left) (tripleNames left right premises) 0 left).bind fun matched =>
     (premiseGoals (vectorRests left) (tripleNames left right premises) (captureSitesOf left premises)
@@ -680,8 +694,8 @@ def freeGoal (left : Pattern) (name : String) : Goal :=
 /-- The goals choosing the names a converse chooses. -/
 def freeGoals (left right : Pattern) : List Goal := (freeNames left right).map (freeGoal left)
 
-/-- **The converse clause of a triple**: the right side instantiated scope-correctly, a name nothing binds read as
-itself, is the input, read back by the converses of its instantiation's goals; the names of the left side the right side
+/-- **The converse clause of a triple**: the right side instantiated by the capture convention, a name nothing binds
+read as itself, is the input, read back by the converses of its instantiation's goals; the names of the left side the right side
 does not hold are chosen over the supply; the premises are goals; and the left side is the output, read back from its
 matching goals. The clause relates an instance of the right side to the terms that the left side matches. -/
 def converseClause (relation : ℕ) (left right : Pattern) (premises : List Premise) : Option Clause :=
@@ -1133,10 +1147,8 @@ theorem goals_sound (collections : CollectionProgram program) (build : BuildClau
           (goals (literalGoal (unboundIn bound (names source)) g) (by
             simp only [List.mem_append, List.mem_map]
             exact .inl (.inl ⟨g, inside, rfl⟩))))
-      have sourceIs : inst (literalValues θ (unboundIn bound (names source))) sourceRow =
-          encode (applyBindingsScoped sites (restrict witness bound) (stepDepth sites premise) source) :=
-        buildRow_sound build source sourceLowered (fun name inside => holds_restrict restsBound holds inside)
-          sourceHold
+      obtain ⟨instantiated, moved, sourceIs⟩ := buildRow_sound build source sourceLowered
+          (fun name inside => holds_restrict restsBound holds inside) sourceHold
       have asked := goals (.ask stepRelation (literalize (unboundIn bound (names source)) sourceRow) targetRow)
         (by simp)
       simp only [goalHolds, inst_literalize] at asked
@@ -1152,15 +1164,15 @@ theorem goals_sound (collections : CollectionProgram program) (build : BuildClau
       obtain ⟨larger, largerHolds, hold⟩ := goals_sound collections build forAlls lift unfold steps
         (fun name inside => List.mem_append_left _ (restsBound name inside)) flows laterLowered
         (fun g inside => goals g (by simp [inside])) nextWitness nextHolds
-      have sourceLarger : applyBindingsScoped sites (restrict larger bound) (stepDepth sites premise) source =
-          applyBindingsScoped sites (restrict witness bound) (stepDepth sites premise) source :=
-        encode_injective ((buildRow_sound build source sourceLowered (fun name inside => holds_restrict restsBound
+      obtain ⟨instantiatedLarger, movedLarger, sourceLarger⟩ := buildRow_sound build source sourceLowered
+          (fun name inside => holds_restrict restsBound
           (fun other member => largerHolds other (Flows.bound_last flows other (List.mem_append_left _ member)))
-          inside) sourceHold).symm.trans sourceIs)
+          inside) sourceHold
+      have sameInstance : instantiatedLarger = instantiated := encode_injective (sourceLarger.symm.trans sourceIs)
       obtain ⟨found, foundMatched, foundValued, -⟩ := matching larger fun name inside =>
         largerHolds name (Flows.bound_last flows name (List.mem_append_right _ inside))
       refine ⟨larger, largerHolds, (StepPremises.premiseHolds_step endpoints).mpr
-        ⟨v, by rw [sourceLarger]; exact stepped, found, foundMatched, foundValued⟩,
+        ⟨instantiated, sameInstance ▸ movedLarger, v, stepped, found, foundMatched, foundValued⟩,
         by rw [StepPremises.nextBound_step endpoints]; exact hold⟩
   | bound, _, _, next, _, _, restsBound, .fresh (condition := condition) _ _ flows, lowered, goals, witness,
       holds => by
@@ -1516,25 +1528,24 @@ theorem goals_complete (collections : CollectionProgram program) (build : BuildC
         sourceNamed name (mem_unboundIn.mp inside).1
       have boundHolds : ∀ name ∈ bound, Holds rests θ witness name := fun name inside =>
         agree name (named name (List.mem_append_right _ inside))
-      obtain ⟨candidate, stepped, found, foundMatched, foundValued⟩ :=
+      obtain ⟨instantiated, moved, candidate, stepped, found, foundMatched, foundValued⟩ :=
         (StepPremises.premiseHolds_step endpoints).mp hold.1
-      have sourceData : isData (applyBindingsScoped sites (restrict witness bound) (stepDepth sites premise) source) =
-          true :=
-        Instantiation.scoped_data (StepPremises.dataOn_restrict dataOn bound) sites _ source sourceCanonical
+      have sourceData : isData instantiated = true :=
+        Instantiation.moved_instance_data (StepPremises.dataOn_restrict dataOn bound) sites _ source sourceCanonical
           (StepPremises.settled_restrict
             (fun rest inside => (restsSettled rest inside).elim (settledOn rest) (bagsOn (rest, .vec)))
             fun rest inside => (restsSettled rest inside).elim (settledBound rest) (bagsBound (rest, .vec)))
           (StepPremises.bagSettled_restrict (fun pair inside => bagsOn pair (bagsWithin pair inside))
-            fun pair inside => bagsBound pair (bagsWithin pair inside))
+            fun pair inside => bagsBound pair (bagsWithin pair inside)) moved
       -- the source, instantiated at the names bound before
-      obtain ⟨θ₀, agree₀, sourceIs, sourceHold⟩ := buildRow_complete (θ := literalValues θ (unboundIn bound (names source)))
-        build source sourceLowered sourceNamed
+      obtain ⟨θ₀, agree₀, sourceIs, sourceHold⟩ := buildRow_complete
+        (θ := literalValues θ (unboundIn bound (names source))) build source sourceLowered sourceNamed
         (StepPremises.settled_restrict
           (fun rest inside => (restsSettled rest inside).elim (settledOn rest) (bagsOn (rest, .vec)))
           fun rest inside => (restsSettled rest inside).elim (settledBound rest) (bagsBound (rest, .vec)))
         (StepPremises.bagSettled_restrict (fun pair inside => bagsOn pair (bagsWithin pair inside))
           fun pair inside => bagsBound pair (bagsWithin pair inside))
-        (fun name inside => holds_restrict restsBound boundHolds inside)
+        (fun name inside => holds_restrict restsBound boundHolds inside) moved
       obtain ⟨θ₁, agree₁, literalIs⟩ := literal_reconcile unboundNamed agree₀
       -- the target, matched against what the source steps to
       obtain ⟨θt, agreeT, targetIs, targetHold⟩ := matchRow_complete collections.included target targetLowered
@@ -1936,7 +1947,7 @@ theorem triple_sound (collections : CollectionProgram program) (build : BuildCla
     (goals : ∀ g ∈ c.body, goalHolds (premiseRelations relEnv language) D θ g) :
     ∃ t, inst θ c.output = encode t ∧ ∃ initial final witnesses, MatchRel left s initial ∧
       PremisesValid relEnv language (captureSitesOf left premises) initial premises witnesses final ∧
-      applyBindingsScoped (captureSitesOf left premises) final 0 right = t ∧
+      applyBindingsMoved? (captureSitesOf left premises) final 0 right = some t ∧
         BagSettled final (kindedRests right) := by
   simp only [tripleClause, Option.bind_eq_some_iff, Option.map_eq_some_iff] at lowered
   obtain ⟨⟨inputRow, matchGoals, next⟩, inputLowered, ⟨body, middle⟩, bodyLowered,
@@ -1955,11 +1966,12 @@ theorem triple_sound (collections : CollectionProgram program) (build : BuildCla
     fun g inside => DemandTransformation.goalHolds_mono lift ((goalHolds_literal g).mp
       (goals (literalGoal (rightUnbound left right premises) g)
         (List.mem_append_right _ (List.mem_map.mpr ⟨g, inside, rfl⟩))))
-  have outputIs := buildRow_sound (witness := final) build right outputLowered
+  obtain ⟨t, instance_, outputIs⟩ := buildRow_sound (witness := final) build right outputLowered
     (fun name inside => holds_reading restsLast lastHolds reads inside) buildHold
   have closesHere := bagSettled_kindedRests.mpr (buildRow_closes (witness := final) build right outputLowered
     (fun name inside => holds_reading restsLast lastHolds reads inside) buildHold)
-  exact ⟨_, by rw [inst_literalize]; exact outputIs, initial, final, witnesses, matched, passed, rfl, closesHere⟩
+  exact ⟨t, by rw [inst_literalize]; exact outputIs, initial, final, witnesses, matched, passed, instance_,
+    closesHere⟩
 
 /-- **The left side and the premises of a triple instance at data are a clause instance whose matching and premise
 goals hold**, which every later change at the right side's own fresh lists keeps. -/
@@ -2041,9 +2053,9 @@ theorem triple_complete (collections : CollectionProgram program) (build : Build
       ∀ u v, StepValid relEnv language u step v → S u v)
     (matched : MatchRel left s initial)
     (passed : PremisesValid relEnv language (captureSitesOf left premises) initial premises witnesses final)
-    (closesHere : BagSettled final (kindedRests right)) :
-    ∃ θ : ℕ → Expr, inst θ c.input = encode s ∧
-      inst θ c.output = encode (applyBindingsScoped (captureSitesOf left premises) final 0 right) ∧
+    (closesHere : BagSettled final (kindedRests right)) {t : Pattern}
+    (instance_ : applyBindingsMoved? (captureSitesOf left premises) final 0 right = some t) :
+    ∃ θ : ℕ → Expr, inst θ c.input = encode s ∧ inst θ c.output = encode t ∧
       ∀ g ∈ c.body, goalHolds (premiseRelations relEnv language) (Derives (premiseRelations relEnv language) program)
         θ g := by
   simp only [tripleClause, Option.bind_eq_some_iff, Option.map_eq_some_iff] at lowered
@@ -2061,13 +2073,12 @@ theorem triple_complete (collections : CollectionProgram program) (build : Build
     exact (mem_unboundIn.mp inside).2 this
   obtain ⟨θ, inputIs, firstHold, outputIs, buildHold⟩ := matched_complete collections build forAlls dataRows
     shape rows present inputLowered bodyLowered keeps steps data nested matched passed closesHere
-    (P := fun θ₃ => inst θ₃ (literalize (rightUnbound left right premises) outputRow) =
-        encode (applyBindingsScoped (captureSitesOf left premises) final 0 right) ∧
+    (P := fun θ₃ => inst θ₃ (literalize (rightUnbound left right premises) outputRow) = encode t ∧
       ∀ g ∈ buildGoals, goalHolds (premiseRelations relEnv language)
         (Derives (premiseRelations relEnv language) program) θ₃ (literalGoal (rightUnbound left right premises) g))
     fun θ₂ rightHolds => by
       obtain ⟨θ₃, agree₃, rowIs, goalsHold⟩ := buildRow_complete build right outputLowered rightNamed
-        (bagSettled_kindedRests.mp closesHere).1 (bagSettled_kindedRests.mp closesHere).2 rightHolds
+        (bagSettled_kindedRests.mp closesHere).1 (bagSettled_kindedRests.mp closesHere).2 rightHolds instance_
       have literal : literalValues θ₃ (rightUnbound left right premises) = θ₃ := by
         refine literalValues_eq fun name inside => ?_
         have inRight := (mem_unboundIn.mp inside).1
@@ -2134,7 +2145,7 @@ its other side lacks, and the values its other side substitutes, which reading t
 def TripleWithin (supply : List String) (left right : Pattern) (premises : List Premise) (s t : Pattern) : Prop :=
   ∃ initial final witnesses, MatchRel left s initial ∧
     PremisesValid relEnv language (captureSitesOf left premises) initial premises witnesses final ∧
-    applyBindingsScoped (captureSitesOf left premises) final 0 right = t ∧
+    applyBindingsMoved? (captureSitesOf left premises) final 0 right = some t ∧
     (∀ name ∈ freeNames left right, ∀ label ∈ DataClauses.labelsOf (lookupOrFvar initial name), label ∈ supply) ∧
     ∀ v ∈ Instantiation.substValues (captureSitesOf left premises) final 0 right,
       ∀ label ∈ DataClauses.labelsOf v, label ∈ supply
@@ -2238,9 +2249,9 @@ theorem converse_sound (collections : CollectionProgram program) (build : BuildC
       unfold OrderedRows.Holds
       rw [ite_eq_right notRest, literalValues_of_mem literal, StepPremises.lookupOrFvar_absent absent]
     · exact holds name (List.mem_append_left _ (List.mem_filter.mpr ⟨inRight, by simpa using literal⟩))
-  have sourceIs := buildRow_sound build right inputLowered rightHolds buildHold
-  have sIs : s = applyBindingsScoped (captureSitesOf left premises) witness 0 right :=
-    encode_injective (input.symm.trans sourceIs)
+  obtain ⟨source, sourceInstance, sourceIs⟩ := buildRow_sound build right inputLowered rightHolds buildHold
+  have sIs : applyBindingsMoved? (captureSitesOf left premises) witness 0 right = some s := by
+    rw [sourceInstance, encode_injective (input.symm.trans sourceIs)]
   -- the premises
   obtain ⟨lastNames, flows⟩ := shape.flows
   have leftWitness : ∀ name ∈ names left, Holds (vectorRests left) θ witness name :=
@@ -2315,7 +2326,7 @@ theorem converse_sound (collections : CollectionProgram program) (build : BuildC
       rw [StepPremises.lookupOrFvar_absent fun v member => inLast (finalKeys name v member),
         StepPremises.lookupOrFvar_absent absent]
   refine ⟨t, outputIs, tData, initial, final, witnesses, matched, passed,
-    by rw [sIs]; exact Instantiation.applyBindingsScoped_agree _ 0 right agreeRight,
+    by rw [← sIs]; exact Instantiation.applyBindingsMoved?_agree _ 0 right agreeRight,
     fun name free label inside => ?_, fun v inside label member => ?_⟩
   · obtain ⟨value, valueIs, -, valueSupplied⟩ := chosenValue name free
     rw [lookup_of_valued valued covered (mem_freeNames.mp free).1, valueIs] at inside
@@ -2352,9 +2363,9 @@ theorem converse_complete (collections : CollectionProgram program) (build : Bui
     (supplied : ∀ name ∈ freeNames left right, ∀ label ∈ DataClauses.labelsOf (lookupOrFvar initial name),
       label ∈ supply)
     (substituted : ∀ v ∈ Instantiation.substValues (captureSitesOf left premises) final 0 right,
-      ∀ label ∈ DataClauses.labelsOf v, label ∈ supply) :
-    ∃ θ : ℕ → Expr, inst θ c.input = encode (applyBindingsScoped (captureSitesOf left premises) final 0 right) ∧
-      inst θ c.output = encode t ∧
+      ∀ label ∈ DataClauses.labelsOf v, label ∈ supply) {s : Pattern}
+    (instance_ : applyBindingsMoved? (captureSitesOf left premises) final 0 right = some s) :
+    ∃ θ : ℕ → Expr, inst θ c.input = encode s ∧ inst θ c.output = encode t ∧
       ∀ g ∈ c.body, goalHolds (premiseRelations relEnv language) (Derives (premiseRelations relEnv language) program)
         θ g := by
   simp only [converseClause, Option.bind_eq_some_iff, Option.map_eq_some_iff] at lowered
@@ -2373,7 +2384,8 @@ theorem converse_complete (collections : CollectionProgram program) (build : Bui
   have premisesNamed : ∀ name ∈ premiseNames premises ++ names left, name ∈ tripleNames left right premises :=
     fun name inside => by simp only [tripleNames, List.mem_append] at inside ⊢; tauto
   obtain ⟨θ₁, agree₁, inputIs, buildHold⟩ := buildRow_complete build right inputLowered rightNamed
-    (bagSettled_kindedRests.mp closesHere).1 (bagSettled_kindedRests.mp closesHere).2 fun name _ => agree name
+    (bagSettled_kindedRests.mp closesHere).1 (bagSettled_kindedRests.mp closesHere).2 (fun name _ => agree name)
+    instance_
   have rightHeld : ∀ name ∈ names right, Holds (vectorRests left) θ₁ final name :=
     fun name inside => holds_congr (agree₁ _ (untouched_name (rightNamed name inside) _ _)) (agree name)
   have chosen : ∀ value, Goal.ask DataClauses.datumRelation DataClauses.unitTerm value ∈ inverse →
@@ -2898,19 +2910,661 @@ theorem quantifiedPremiseClauses_relation {rules : List RewriteRule} {c : Clause
   obtain ⟨q, -, cs, clausesAre, cIn⟩ := quantifiedClauses_origin member
   exact ⟨⟨rule, ruleIn, member⟩, quantified_relation clausesAre c cIn⟩
 
+/-! ## A left side read at its capture depths
+
+A left side whose free-variable occurrences sit off their capture depths is read as the reference reads it
+(`ReferenceStep.captureReading`): the clause matches each such occurrence under a fresh name
+(`StepPremises.readLeft`), and a goal relates the fresh name to the value of its metavariable (`readGoal`). An
+occurrence below its capture holds the value lifted across the binders between them, so the value is the occurrence
+lowered across them (`ScopeClauses.lower_iff`); an occurrence above its capture reads nothing, so its goal asks a bound
+that never holds (`ScopeClauses.atMost_sound`). A left side with no such occurrence has the triple's clause. -/
+
+section ReadTriple
+
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (captureReading)
+open Mettapedia.OSLF.MeTTaIL.Substitution (liftBVars)
+open Mettapedia.OSLF.MeTTaIL.MatchSpec (BindingsExtends)
+
+/-- The row of a name's value, as the match of a left side reads it: a vector rest's list as a vector, any other
+name's unknown. -/
+def nameRow (rests : List String) (name : String) : Tm :=
+  if name ∈ rests then OrderedRows.vectorTerm (.var (labelCode name)) else .var (labelCode name)
+
+theorem lower?_fvar (rests : List String) (name : String) : lower? rests (.fvar name) = some (nameRow rests name) := by
+  simp [lower?, nameRow]
+
+theorem inst_nameRow {rests : List String} {θ : ℕ → Expr} {witness : Bindings} {name : String}
+    (holds : Holds rests θ witness name) : inst θ (nameRow rests name) = encode (lookupOrFvar witness name) :=
+  inst_lower (.fvar name) (lower?_fvar rests name) fun other inside => by
+    simp only [names, List.mem_singleton] at inside
+    subst inside
+    exact holds
+
+theorem find?_append_of_absent {first second : Bindings} {name : String} (absent : ∀ value, (name, value) ∉ first) :
+    (first ++ second).find? (·.1 == name) = second.find? (·.1 == name) := by
+  have nothing : first.find? (·.1 == name) = none := List.find?_eq_none.mpr fun entry inside same => absent entry.2 (by
+    have equal : entry.1 = name := by simpa using same
+    rw [← equal]
+    exact inside)
+  simp [List.find?_append, nothing]
+
+theorem lookupOrFvar_append_of_absent {first second : Bindings} {name : String}
+    (absent : ∀ value, (name, value) ∉ first) : lookupOrFvar (first ++ second) name = lookupOrFvar second name := by
+  simp only [lookupOrFvar, applyBindings, find?_append_of_absent absent]
+
+theorem lookupOrFvar_of_find? {bindings : Bindings} {name key : String} {value : Pattern}
+    (found : bindings.find? (·.1 == name) = some (key, value)) : lookupOrFvar bindings name = value := by
+  simp only [lookupOrFvar, applyBindings, found]
+
+theorem lookupOrFvar_append_of_fvar {first second : Bindings} {name : String}
+    (outside : lookupOrFvar second name = .fvar name) :
+    lookupOrFvar (first ++ second) name = lookupOrFvar first name := by
+  cases found : first.find? (·.1 == name) with
+  | none =>
+      have absent : ∀ value, (name, value) ∉ first := fun value inside => by
+        have refused := List.find?_eq_none.mp found _ inside
+        simp at refused
+      rw [lookupOrFvar_append_of_absent absent, outside]
+      simp only [lookupOrFvar, applyBindings, found]
+  | some entry =>
+      obtain ⟨key, value⟩ := entry
+      rw [lookupOrFvar_of_find? found]
+      simp only [lookupOrFvar, applyBindings, List.find?_append, found, Option.some_or]
+
+/-- Bindings whose values a witness's lookups give, at names the witness binds, are extended by the witness. -/
+theorem extends_of_valued {found witness : Bindings} (valued : BindingsValued found (lookupOrFvar witness))
+    (keyed : ∀ x v, (x, v) ∈ found → ∃ w, witness.find? (·.1 == x) = some (x, w)) :
+    BindingsExtends found witness := by
+  intro x v present
+  have inside := List.mem_of_find?_eq_some present
+  obtain ⟨w, located⟩ := keyed x v inside
+  rw [located, valued x v inside, lookupOrFvar_of_find? located]
+
+/-- **What a premise states is kept by bindings of other names**, which it neither sees nor mentions. -/
+theorem premiseHolds_append {S : Pattern → Pattern → Prop} {sites : Pattern} {good : Bindings → Prop}
+    {visible : List String} {extra bindings : Bindings} {premise : Premise}
+    (outside : ∀ x v, (x, v) ∈ extra → x ∉ visible ∧ x ∉ premiseNamesOf premise)
+    (holds : StepPremises.PremiseHolds relEnv language S sites good visible bindings premise) :
+    StepPremises.PremiseHolds relEnv language S sites good visible (extra ++ bindings) premise := by
+  have restricted : restrict (extra ++ bindings) visible = restrict bindings visible := by
+    simp only [restrict, List.filter_append]
+    rw [List.filter_eq_nil_iff.mpr fun entry inside => by simpa using (outside entry.1 entry.2 inside).1,
+      List.nil_append]
+  have looked : ∀ name ∈ premiseNamesOf premise, lookupOrFvar (extra ++ bindings) name = lookupOrFvar bindings name :=
+    fun name named => lookupOrFvar_append_of_absent fun v inside => (outside name v inside).2 named
+  have seen : ∀ name ∈ visible, lookupOrFvar (extra ++ bindings) name = lookupOrFvar bindings name :=
+    fun name inVisible => lookupOrFvar_append_of_absent fun v inside => (outside name v inside).1 inVisible
+  cases premise with
+  | relationQuery relation arguments =>
+      obtain ⟨row, rowIn, found, matched, valued⟩ := holds
+      refine ⟨row, by rw [restricted]; exact rowIn, found, matched, fun x v inside => ?_⟩
+      rw [looked x ((MatchesAndInstances.matchList_functional arguments matched).2 x v inside)]
+      exact valued x v inside
+  | freshness condition =>
+      show StepPremises.FreshHolds _ condition
+      rw [restricted]
+      exact holds
+  | congruence source target =>
+      obtain ⟨instantiated, built, candidate, stepped, found, matched, valued⟩ := holds
+      refine ⟨instantiated, by rw [restricted]; exact built, candidate, stepped, found, matched, fun x v inside => ?_⟩
+      rw [looked x (List.mem_append_right _ ((MatchesAndInstances.match_functional target matched).2 x v inside))]
+      exact valued x v inside
+  | scopedStep step =>
+      obtain ⟨instantiated, built, candidate, stepped, found, matched, valued⟩ := holds
+      refine ⟨instantiated, by rw [restricted]; exact built, candidate, stepped, found, matched, fun x v inside => ?_⟩
+      rw [looked x (List.mem_append_right _ ((MatchesAndInstances.match_functional step.target matched).2 x v inside))]
+      exact valued x v inside
+  | forAll collection parameter body =>
+      obtain ⟨kind, elements, collected, each⟩ := holds
+      refine ⟨kind, elements, by rw [restricted]; exact collected, fun element inside => ?_⟩
+      obtain ⟨result, isGood, agree, bodyHolds⟩ := each element inside
+      refine ⟨result, isGood, fun name named => ?_, bodyHolds⟩
+      rw [agree name named, StepPremises.lookupOrFvar_bindParameter, StepPremises.lookupOrFvar_bindParameter]
+      by_cases same : name = parameter
+      · rw [ite_eq_left same, ite_eq_left same]
+      · rw [ite_eq_right same, ite_eq_right same]
+        exact (seen name ((List.mem_cons.mp named).resolve_left same)).symm
+
+/-- **What premises state is kept by bindings of other names**, which none of them sees or mentions. -/
+theorem hold_append {S : Pattern → Pattern → Prop} {sites : Pattern} {good : Bindings → Prop}
+    {extra bindings : Bindings} :
+    ∀ {bound : List String} {premises : List Premise},
+      (∀ x v, (x, v) ∈ extra → x ∉ bound ∧ x ∉ premiseNames premises) →
+      Hold relEnv language S sites good bindings bound premises →
+      Hold relEnv language S sites good (extra ++ bindings) bound premises
+  | _, [], _, _ => trivial
+  | _, premise :: _, outside, held => by
+      have apart : ∀ x v, (x, v) ∈ extra → x ∉ premiseNamesOf premise ∧ x ∉ premiseNames _ := fun x v inside => by
+        have named := (outside x v inside).2
+        simp only [premiseNames, List.flatMap_cons, List.mem_append, not_or] at named
+        exact named
+      exact ⟨premiseHolds_append (fun x v inside => ⟨(outside x v inside).1, (apart x v inside).1⟩) held.1,
+        hold_append (fun x v inside => ⟨fun inNext => (mem_nextBound inNext).elim (outside x v inside).1
+          (apart x v inside).1, (apart x v inside).2⟩) held.2⟩
+
+theorem inputsBound_of_inputs : ∀ {bound : List ℕ} {goals : List Goal},
+    (∀ g ∈ goals, ∀ x ∈ goalInputs g, x ∈ bound) → InputsBound bound goals
+  | bound, [], _ => .nil bound
+  | _, g :: _, inside => .cons (inside g List.mem_cons_self) (inputsBound_of_inputs fun g' member x inX =>
+      List.mem_append_left _ (inside g' (List.mem_cons_of_mem _ member) x inX))
+
+theorem mem_names_of_offPairs {left : Pattern} {pair : String × ℕ} (inside : pair ∈ StepPremises.offPairs left) :
+    pair.1 ∈ names left := by
+  obtain ⟨entry, member, -, -, rfl⟩ := StepPremises.mem_offPairs.mp inside
+  rw [StepPremises.names_eq_occurrences (StepPremises.captureAt left) .left [] 0 left]
+  exact List.mem_map.mpr ⟨entry, member, StepPremises.entryName_self entry⟩
+
+/-- **The goal reading a left occurrence off its capture depth**, under its fresh name: at or below its capture the
+value of its metavariable is the occurrence lowered across the binders between them; above it, a bound that never
+holds. -/
+def readGoal (rests : List String) (left : Pattern) (avoid : List String) (pair : String × ℕ) : Goal :=
+  if StepPremises.captureAt left pair.1 ≤ pair.2 then
+    .ask ScopeClauses.lowerRelation
+      (triple (RootRewritesOnTheStep.numeralTerm 0)
+        (RootRewritesOnTheStep.numeralTerm (pair.2 - StepPremises.captureAt left pair.1))
+        (.var (labelCode (StepPremises.readName avoid pair.1 pair.2))))
+      (nameRow rests pair.1)
+  else
+    .ask ScopeClauses.atMostRelation
+      (appTerm (RootRewritesOnTheStep.numeralTerm (StepPremises.captureAt left pair.1))
+        (RootRewritesOnTheStep.numeralTerm pair.2)) (symTerm 0)
+
+/-- The names a triple read at its capture depths mentions: those of its read left side, then the triple's. -/
+def readNames (left right : Pattern) (premises : List Premise) : List String :=
+  names (StepPremises.readLeft left (tripleNames left right premises)) ++ tripleNames left right premises
+
+/-- **The clause of a triple read at its capture depths.** A left side with every free-variable occurrence at its
+capture depth has the triple's clause. Otherwise the clause matches the read left side, whose occurrences off their
+capture depths carry fresh names, and reads each fresh name against its metavariable before the premises' goals. -/
+def readTriple (relation : ℕ) (left right : Pattern) (premises : List Premise) : Option Clause :=
+  if StepPremises.offPairs left = [] then tripleClause relation left right premises
+  else
+    (matchRow (vectorRests left) (readNames left right premises) 0
+        (StepPremises.readLeft left (tripleNames left right premises))).bind fun matched =>
+      (premiseGoals (vectorRests left) (readNames left right premises) (captureSitesOf left premises)
+          (names left) matched.2.2 premises).bind fun body =>
+        (buildRow (vectorRests left) (readNames left right premises) (captureSitesOf left premises) 0 body.2
+            right).map fun built =>
+          { relation, input := matched.1, output := literalize (rightUnbound left right premises) built.1,
+            body := matched.2.1 ++
+              (StepPremises.offPairs left).map (readGoal (vectorRests left) left (tripleNames left right premises)) ++
+              body.1 ++ built.2.1.map (literalGoal (rightUnbound left right premises)) }
+
+/-- A left side with no occurrence off its capture depth is read by the triple's clause. -/
+theorem readTriple_of_offPairs {relation : ℕ} {left right : Pattern} {premises : List Premise}
+    (off : StepPremises.offPairs left = []) :
+    readTriple relation left right premises = tripleClause relation left right premises := by
+  rw [readTriple, ite_eq_left off]
+
+theorem readTriple_relation {relation : ℕ} {left right : Pattern} {premises : List Premise} {c : Clause}
+    (lowered : readTriple relation left right premises = some c) : c.relation = relation := by
+  unfold readTriple at lowered
+  split at lowered
+  · exact tripleClause_relation lowered
+  · simp only [Option.bind_eq_some_iff, Option.map_eq_some_iff] at lowered
+    obtain ⟨_, _, _, _, _, _, rfl⟩ := lowered
+    rfl
+
+theorem readTriple_moded {relation : ℕ} {left right : Pattern} {premises : List Premise} {c : Clause}
+    (shape : TripleShape left right premises) (lowered : readTriple relation left right premises = some c) :
+    DemandTransformation.Moded c := by
+  unfold readTriple at lowered
+  split at lowered
+  · exact tripleClause_moded shape lowered
+  simp only [Option.bind_eq_some_iff, Option.map_eq_some_iff] at lowered
+  obtain ⟨⟨inputRow, matchGoals, next⟩, inputLowered, ⟨body, middle⟩, bodyLowered,
+    ⟨outputRow, buildGoals, last⟩, outputLowered, rfl⟩ := lowered
+  dsimp only at bodyLowered outputLowered ⊢
+  obtain ⟨lastNames, flows⟩ := shape.flows
+  obtain ⟨matchFlows, leftNamed⟩ := matchRow_moded _ inputLowered (bound := unknowns inputRow) fun _ inside => inside
+  have readFlows : InputsBound (unknowns inputRow ++ matchGoals.flatMap goalUnknowns)
+      ((StepPremises.offPairs left).map (readGoal (vectorRests left) left (tripleNames left right premises))) := by
+    refine inputsBound_of_inputs fun g inside x inX => ?_
+    obtain ⟨pair, member, rfl⟩ := List.mem_map.mp inside
+    unfold readGoal at inX
+    split at inX
+    · simp only [goalInputs, triple, RootRewritesOnTheStep.unknowns_appTerm,
+        RootRewritesOnTheStep.unknowns_numeralTerm, DemandTransformation.unknowns_unknown, List.nil_append,
+        List.mem_singleton] at inX
+      subst inX
+      exact leftNamed _ (StepPremises.readName_mem_names member)
+    · simp [goalInputs] at inX
+  have grow : ∀ u ∈ unknowns inputRow ++ matchGoals.flatMap goalUnknowns, u ∈ unknowns inputRow ++
+      (matchGoals ++ (StepPremises.offPairs left).map
+        (readGoal (vectorRests left) left (tripleNames left right premises))).flatMap goalUnknowns := by
+    intro u inside
+    simp only [List.flatMap_append, List.mem_append] at inside ⊢
+    tauto
+  obtain ⟨premiseFlows, lastBound⟩ := goals_moded (fun name inside => MatchesAndInstances.vectorRests_names left inside)
+    flows bodyLowered
+    (unknowns inputRow ++ (matchGoals ++ (StepPremises.offPairs left).map
+      (readGoal (vectorRests left) left (tripleNames left right premises))).flatMap goalUnknowns)
+    fun name inside => grow _ (leftNamed name (StepPremises.mem_names_readLeft_of_mem inside))
+  obtain ⟨buildFlows, outputBound⟩ := buildRow_moded right outputLowered
+    (bound := unknowns inputRow ++ (matchGoals ++ (StepPremises.offPairs left).map
+      (readGoal (vectorRests left) left (tripleNames left right premises))).flatMap goalUnknowns ++
+        body.flatMap goalUnknowns ++ (rightUnbound left right premises).map labelCode)
+    fun name inside => by
+      by_cases inLast : name ∈ boundAfter (names left) premises
+      · rw [← StepPremises.Flows.last_eq flows] at inLast
+        exact List.mem_append_left _ (lastBound name inLast)
+      · exact List.mem_append_right _ (List.mem_map.mpr ⟨name, mem_unboundIn.mpr ⟨inside, inLast⟩, rfl⟩)
+  refine DemandTransformation.moded_of_inputsBound (((matchFlows.append readFlows).append premiseFlows).append ?_)
+    fun x inside => ?_
+  · simpa [List.flatMap_append, List.append_assoc] using inputsBound_literal buildFlows
+  · obtain ⟨found, outside⟩ := unknowns_literalize _ outputRow inside
+    have here := outputBound x found
+    have literalOut : x ∉ (rightUnbound left right premises).map labelCode := fun literal => by
+      obtain ⟨name, member, rfl⟩ := List.mem_map.mp literal
+      exact absurd rfl (outside name member)
+    have buildIn : x ∈ buildGoals.flatMap goalUnknowns →
+        x ∈ (buildGoals.map (literalGoal (rightUnbound left right premises))).flatMap goalUnknowns :=
+      fun inBuild => by
+        obtain ⟨g, gIn, inG⟩ := List.mem_flatMap.mp inBuild
+        exact List.mem_flatMap.mpr
+          ⟨literalGoal _ g, List.mem_map.mpr ⟨g, gIn, rfl⟩, goalUnknowns_literal_of g inG outside⟩
+    simp only [List.flatMap_append, List.mem_append] at here ⊢
+    tauto
+
+/-- **The left side and the premises of an instance of a read clause whose goals hold**: the source is read at the
+left side's capture depths, and the premises have witnesses, under bindings the instantiation determines. -/
+theorem readMatched_sound (collections : CollectionProgram program) (build : BuildClauses program)
+    (forAlls : ForAllClauses program)
+    {left right : Pattern} {premises : List Premise} (shape : TripleShape left right premises)
+    (rests : StepPremises.restsAtCapture left = true)
+    {next middle : ℕ} {inputRow : Tm} {matchGoals body : List Goal}
+    (inputLowered : matchRow (vectorRests left) (readNames left right premises) 0
+      (StepPremises.readLeft left (tripleNames left right premises)) = some (inputRow, matchGoals, next))
+    (bodyLowered : premiseGoals (vectorRests left) (readNames left right premises)
+      (captureSitesOf left premises) (names left) next premises = some (body, middle))
+    {D : ℕ → Expr → Expr → Prop}
+    (lift : ∀ r x y, D r x y → Derives (premiseRelations relEnv language) program r x y)
+    (unfold : Unfolds (premiseRelations relEnv language) program D)
+    (steps : ∀ (u : Pattern) (w : Expr), D stepRelation (encode u) w → ∃ v, w = encode v ∧ Step relEnv language u v)
+    {θ : ℕ → Expr} {s : Pattern} (input : inst θ inputRow = encode s)
+    (matchHold : ∀ g ∈ matchGoals, goalHolds (premiseRelations relEnv language) D θ g)
+    (readHold : ∀ g ∈ (StepPremises.offPairs left).map
+        (readGoal (vectorRests left) left (tripleNames left right premises)),
+      goalHolds (premiseRelations relEnv language) D θ g)
+    (bodyHold : ∀ g ∈ body, goalHolds (premiseRelations relEnv language) D θ g) :
+    ∃ larger initial final witnesses,
+      (∀ name ∈ boundAfter (names left) premises, Holds (vectorRests left) θ larger name) ∧
+      initial ∈ matchPatternReading (· == ·) (captureReading left) [] 0 left s ∧
+      PremisesValid relEnv language (captureSitesOf left premises) initial premises witnesses final ∧
+      ∀ name, lookupOrFvar final name =
+        if name ∈ boundAfter (names left) premises then lookupOrFvar larger name else .fvar name := by
+  obtain ⟨captured, matching⟩ := matchRow_sound collections.sound _ inputLowered input
+    fun g inside => DemandTransformation.goalHolds_mono lift (matchHold g inside)
+  obtain ⟨last, flows⟩ := shape.flows
+  obtain ⟨witness, holds⟩ := exists_witness (rests := vectorRests left) (θ := θ) (names left)
+    fun name inside => captured name (StepPremises.mem_names_readLeft_of_mem inside)
+  obtain ⟨larger, largerHolds, hold⟩ := goals_sound collections build forAlls lift unfold steps
+    (fun name inside => MatchesAndInstances.vectorRests_names left inside) flows bodyLowered bodyHold witness holds
+  have leftHolds : ∀ name ∈ names left, Holds (vectorRests left) θ larger name :=
+    fun name inside => largerHolds name (Flows.bound_last flows name inside)
+  obtain ⟨extra, extraHolds, extraKeys⟩ := exists_witness_keys (rests := vectorRests left) (θ := θ)
+    ((StepPremises.offPairs left).map fun pair => StepPremises.readName (tripleNames left right premises) pair.1 pair.2)
+    fun name inside => by
+      obtain ⟨pair, member, rfl⟩ := List.mem_map.mp inside
+      exact captured _ (StepPremises.readName_mem_names member)
+  have fresh : ∀ {name : String}, name ∈ names left → ∀ pair : String × ℕ,
+      StepPremises.readName (tripleNames left right premises) pair.1 pair.2 ≠ name := fun inside pair same =>
+    StepPremises.readName_not_mem _ pair.1 pair.2 (by rw [same]; simp [tripleNames, inside])
+  have leftAgree : ∀ name ∈ names left,
+      lookupOrFvar (extra ++ restrict larger (names left)) name = lookupOrFvar larger name := fun name inside => by
+    rw [lookupOrFvar_append_of_absent fun v member => ?_, StepPremises.lookupOrFvar_restrict, ite_eq_left inside]
+    obtain ⟨pair, -, same⟩ := List.mem_map.mp (extraKeys name v member)
+    exact fresh inside pair same
+  have readAgree : ∀ pair : String × ℕ,
+      lookupOrFvar (extra ++ restrict larger (names left))
+          (StepPremises.readName (tripleNames left right premises) pair.1 pair.2) =
+        lookupOrFvar extra (StepPremises.readName (tripleNames left right premises) pair.1 pair.2) := fun pair => by
+    refine lookupOrFvar_append_of_fvar ?_
+    rw [StepPremises.lookupOrFvar_restrict, ite_eq_right fun inside => fresh inside pair rfl]
+  have jointHolds : ∀ name ∈ names (StepPremises.readLeft left (tripleNames left right premises)),
+      Holds (vectorRests left) θ (extra ++ restrict larger (names left)) name := fun name inside => by
+    rcases StepPremises.mem_names_readLeft inside with inLeft | ⟨pair, member, rfl⟩
+    · exact holds_of_agree (leftHolds name inLeft) (leftAgree name inLeft)
+    · exact holds_of_agree (extraHolds _ (List.mem_map.mpr ⟨pair, member, rfl⟩)) (readAgree pair)
+  obtain ⟨found, matchedRead, foundValued, -⟩ := matching _ jointHolds
+  have reads : ∀ pair ∈ StepPremises.offPairs left, StepPremises.captureAt left pair.1 ≤ pair.2 ∧
+      lookupOrFvar (extra ++ restrict larger (names left))
+          (StepPremises.readName (tripleNames left right premises) pair.1 pair.2) =
+        liftBVars 0 (pair.2 - StepPremises.captureAt left pair.1)
+          (lookupOrFvar (extra ++ restrict larger (names left)) pair.1) := by
+    intro pair member
+    have held := readHold _ (List.mem_map.mpr ⟨pair, member, rfl⟩)
+    unfold readGoal at held
+    split at held
+    · rename_i below
+      refine ⟨below, ?_⟩
+      have readHolds := jointHolds _ (StepPremises.readName_mem_names (avoid := tripleNames left right premises) member)
+      unfold OrderedRows.Holds at readHolds
+      rw [ite_eq_right fun inRests => fresh (MatchesAndInstances.vectorRests_names left inRests) pair rfl] at readHolds
+      simp only [goalHolds, triple, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_numeralTerm,
+        DemandTransformation.inst_unknown, readHolds,
+        inst_nameRow (jointHolds _ (StepPremises.mem_names_readLeft_of_mem (mem_names_of_offPairs member)))] at held
+      obtain ⟨lowered, loweredIs, same⟩ := (ScopeClauses.lower_iff build.lowers 0 _ _).mp (lift _ _ _ held)
+      rw [← encode_injective same] at loweredIs
+      exact (Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars?_eq_some_iff.mp loweredIs).symm
+    · rename_i above
+      simp only [goalHolds, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_numeralTerm] at held
+      obtain ⟨depth, derived⟩ := lift _ _ _ held
+      exact absurd (ScopeClauses.atMost_sound build.scope depth _ _ _ derived) above
+  obtain ⟨initial, matched, initialValued⟩ := StepPremises.read_sound rests reads matchedRead foundValued
+  obtain ⟨covered, -, -⟩ := ReferenceRestMatching.matchPatternReading_binds
+    (ReferenceRestMatching.captureReading_preservesClosedCollections left) left matched
+  obtain ⟨-, facts⟩ := StepPremises.reading_facts (StepPremises.captureReading_keeps left) left s [] 0 initial matched
+  have settled : Settled larger (vectorRests left) := fun rest inside =>
+    holds_settled (leftHolds rest (MatchesAndInstances.vectorRests_names left inside)) inside
+  obtain ⟨final, witnesses, passed, finalCovered, finalKeys, finalValued⟩ :=
+    StepPremises.premises_complete larger settled
+      (fun rest inside => MatchesAndInstances.vectorRests_names left inside) flows covered
+      (fun x v inside => (facts x v inside).1)
+      (fun x v inside => (initialValued x v inside).trans (leftAgree x (facts x v inside).1)) hold
+  rw [← StepPremises.Flows.last_eq flows]
+  exact ⟨larger, initial, final, witnesses, largerHolds, matched, passed, fun name =>
+    (StepPremises.lookupOrFvar_point finalKeys (fun _ member => lookup_of_valued finalValued finalCovered member)
+      name).trans (StepPremises.lookupOrFvar_restrict larger last name)⟩
+
+/-- **An instance of a read clause is an instance of the triple, read at its capture depths, that closes its
+splices**, at every term. -/
+theorem readTriple_sound (collections : CollectionProgram program) (build : BuildClauses program)
+    (forAlls : ForAllClauses program) {relation : ℕ} {left right : Pattern} {premises : List Premise} {c : Clause}
+    (shape : TripleShape left right premises) (rests : StepPremises.restsAtCapture left = true)
+    (lowered : readTriple relation left right premises = some c)
+    {D : ℕ → Expr → Expr → Prop}
+    (lift : ∀ r x y, D r x y → Derives (premiseRelations relEnv language) program r x y)
+    (unfold : Unfolds (premiseRelations relEnv language) program D)
+    (steps : ∀ (u : Pattern) (w : Expr), D stepRelation (encode u) w → ∃ v, w = encode v ∧ Step relEnv language u v)
+    {θ : ℕ → Expr} {s : Pattern} (input : inst θ c.input = encode s)
+    (goals : ∀ g ∈ c.body, goalHolds (premiseRelations relEnv language) D θ g) :
+    ∃ t, inst θ c.output = encode t ∧ ∃ initial final witnesses,
+      initial ∈ matchPatternReading (· == ·) (captureReading left) [] 0 left s ∧
+      PremisesValid relEnv language (captureSitesOf left premises) initial premises witnesses final ∧
+      applyBindingsMoved? (captureSitesOf left premises) final 0 right = some t ∧
+        BagSettled final (kindedRests right) := by
+  unfold readTriple at lowered
+  split at lowered
+  · rename_i off
+    obtain ⟨t, outputIs, initial, final, witnesses, matched, passed, built, closes⟩ :=
+      triple_sound collections build forAlls shape lowered lift unfold steps input goals
+    refine ⟨t, outputIs, initial, final, witnesses, ?_, passed, built, closes⟩
+    rw [StepPremises.captureReading_match_of_atCapture (StepPremises.atCapture_of_offPairs rests off)]
+    exact Mettapedia.OSLF.MeTTaIL.MatchSpec.matchPattern_iff_matchRel.mpr matched
+  simp only [Option.bind_eq_some_iff, Option.map_eq_some_iff] at lowered
+  obtain ⟨⟨inputRow, matchGoals, next⟩, inputLowered, ⟨body, middle⟩, bodyLowered,
+    ⟨outputRow, buildGoals, last⟩, outputLowered, rfl⟩ := lowered
+  dsimp only at input goals bodyLowered outputLowered ⊢
+  obtain ⟨larger, initial, final, witnesses, lastHolds, matched, passed, reads⟩ :=
+    readMatched_sound collections build forAlls shape rests inputLowered bodyLowered lift unfold steps input
+      (fun g inside => goals g (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ inside))))
+      (fun g inside => goals g (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ inside))))
+      (fun g inside => goals g (List.mem_append_left _ (List.mem_append_right _ inside)))
+  have restsLast : ∀ name ∈ vectorRests left, name ∈ boundAfter (names left) premises := by
+    obtain ⟨last, flows⟩ := shape.flows
+    rw [← StepPremises.Flows.last_eq flows]
+    exact fun name inside => Flows.bound_last flows name (MatchesAndInstances.vectorRests_names left inside)
+  have buildHold : ∀ g ∈ buildGoals, goalHolds (premiseRelations relEnv language)
+      (Derives (premiseRelations relEnv language) program) (literalValues θ (rightUnbound left right premises)) g :=
+    fun g inside => DemandTransformation.goalHolds_mono lift ((goalHolds_literal g).mp
+      (goals (literalGoal (rightUnbound left right premises) g)
+        (List.mem_append_right _ (List.mem_map.mpr ⟨g, inside, rfl⟩))))
+  obtain ⟨t, instance_, outputIs⟩ := buildRow_sound (witness := final) build right outputLowered
+    (fun name inside => holds_reading restsLast lastHolds reads inside) buildHold
+  have closesHere := bagSettled_kindedRests.mpr (buildRow_closes (witness := final) build right outputLowered
+    (fun name inside => holds_reading restsLast lastHolds reads inside) buildHold)
+  exact ⟨t, by rw [inst_literalize]; exact outputIs, initial, final, witnesses, matched, passed, instance_,
+    closesHere⟩
+
+/-- **The left side, read at its capture depths, and the premises of a triple instance at data are an instance of the
+read clause whose matching, reading and premise goals hold**, which every later change at the right side's own fresh
+lists keeps. -/
+theorem readMatched_complete (collections : CollectionProgram program) (build : BuildClauses program)
+    (forAlls : ForAllClauses program)
+    (dataRows : DataRows relEnv language) {left right : Pattern} {premises : List Premise}
+    (shape : TripleShape left right premises) (rests : StepPremises.restsAtCapture left = true)
+    (rows : OpenRows relEnv language (names left) premises)
+    (present : QuantifiedPresent program
+      (premisesQuantified (vectorRests left) (captureSitesOf left premises) (names left) premises))
+    {next middle : ℕ} {inputRow : Tm} {matchGoals body : List Goal}
+    (inputLowered : matchRow (vectorRests left) (readNames left right premises) 0
+      (StepPremises.readLeft left (tripleNames left right premises)) = some (inputRow, matchGoals, next))
+    (bodyLowered : premiseGoals (vectorRests left) (readNames left right premises)
+      (captureSitesOf left premises) (names left) next premises = some (body, middle))
+    {S : Pattern → Pattern → Prop} (keeps : ∀ u v, isData u = true → S u v → isData v = true)
+    (steps : ∀ u v, isData u = true → S u v →
+      Derives (premiseRelations relEnv language) program stepRelation (encode u) (encode v))
+    {s : Pattern} (data : isData s = true) {initial final : Bindings} {witnesses : List Witness}
+    (nested : ∀ step, (∃ witness ∈ witnesses, StepPremises.StepWithin step witness) →
+      ∀ u v, StepValid relEnv language u step v → S u v)
+    (matched : initial ∈ matchPatternReading (· == ·) (captureReading left) [] 0 left s)
+    (passed : PremisesValid relEnv language (captureSitesOf left premises) initial premises witnesses final)
+    (closesHere : BagSettled final (kindedRests right))
+    {last : ℕ} {P : (ℕ → Expr) → Prop}
+    (later : ∀ θ₂ : ℕ → Expr, (∀ name ∈ names right, Holds (vectorRests left) θ₂ final name) →
+      ∃ θ₃, AgreeOutside (readNames left right premises) middle last θ₂ θ₃ ∧ P θ₃) :
+    ∃ θ₃ : ℕ → Expr, inst θ₃ inputRow = encode s ∧
+      (∀ g ∈ matchGoals ++ (StepPremises.offPairs left).map
+          (readGoal (vectorRests left) left (tripleNames left right premises)) ++ body,
+        goalHolds (premiseRelations relEnv language) (Derives (premiseRelations relEnv language) program) θ₃ g) ∧
+      P θ₃ := by
+  obtain ⟨above, finalData, hold, -, -⟩ :=
+    StepPremises.readTriple_data dataRows shape rows keeps data nested matched passed closesHere
+  obtain ⟨covered, settledLeft, bagsLeft⟩ := ReferenceRestMatching.matchPatternReading_binds
+    (ReferenceRestMatching.captureReading_preservesClosedCollections left) left matched
+  obtain ⟨functional, facts⟩ :=
+    StepPremises.reading_facts (StepPremises.captureReading_keeps left) left s [] 0 initial matched
+  obtain ⟨lastNames, flows⟩ := shape.flows
+  have leftIn : ∀ name ∈ names left, name ∈ tripleNames left right premises :=
+    fun name inside => by simp [tripleNames, inside]
+  have offOut : ∀ {name : String}, name ∈ tripleNames left right premises → ∀ v,
+      (name, v) ∉ StepPremises.offValues left (tripleNames left right premises) (lookupOrFvar final) :=
+    fun inside v member => by
+      obtain ⟨pair, -, same⟩ := StepPremises.mem_offValues member
+      exact StepPremises.readName_not_mem _ pair.1 pair.2 (same ▸ inside)
+  have oldFind : ∀ name ∈ tripleNames left right premises,
+      (StepPremises.offValues left (tripleNames left right premises) (lookupOrFvar final) ++ final).find?
+        (·.1 == name) = final.find? (·.1 == name) := fun name inside => find?_append_of_absent (offOut inside)
+  have oldAgree : ∀ name ∈ tripleNames left right premises,
+      lookupOrFvar (StepPremises.offValues left (tripleNames left right premises) (lookupOrFvar final) ++ final)
+        name = lookupOrFvar final name := fun name inside => lookupOrFvar_append_of_absent (offOut inside)
+  have readFind : ∀ pair ∈ StepPremises.offPairs left,
+      (StepPremises.offValues left (tripleNames left right premises) (lookupOrFvar final) ++ final).find?
+          (·.1 == StepPremises.readName (tripleNames left right premises) pair.1 pair.2) =
+        some (StepPremises.readName (tripleNames left right premises) pair.1 pair.2,
+          liftBVars 0 (pair.2 - StepPremises.captureAt left pair.1) (lookupOrFvar final pair.1)) :=
+    fun pair member => by rw [List.find?_append, StepPremises.find?_offValues member, Option.some_or]
+  have finalFind : ∀ name ∈ names left, ∃ value, final.find? (·.1 == name) = some (name, value) :=
+    fun name inside => (covered name inside).imp fun value found => above name value found
+  have initialValued : BindingsValued initial
+      (lookupOrFvar (StepPremises.offValues left (tripleNames left right premises) (lookupOrFvar final) ++ final)) :=
+    fun x v inside => by
+      rw [oldAgree x (leftIn x (facts x v inside).1)]
+      exact (lookupOrFvar_of_find? (above x v (functional x v inside))).symm
+  obtain ⟨⟨found, matchedRead, foundValued⟩, below⟩ := StepPremises.read_complete
+    (avoid := tripleNames left right premises) rests (fun pair member => by
+      rw [lookupOrFvar_of_find? (readFind pair member), oldAgree pair.1 (leftIn _ (mem_names_of_offPairs member))])
+    matched initialValued
+  have extendsW : BindingsExtends found
+      (StepPremises.offValues left (tripleNames left right premises) (lookupOrFvar final) ++ final) :=
+    extends_of_valued foundValued fun x v inside => by
+      rcases StepPremises.mem_names_readLeft ((MatchesAndInstances.match_functional _ matchedRead).2 x v inside) with
+        inLeft | ⟨pair, member, rfl⟩
+      · obtain ⟨value, located⟩ := finalFind x inLeft
+        exact ⟨value, (oldFind x (leftIn x inLeft)).trans located⟩
+      · exact ⟨_, readFind pair member⟩
+  have settledW : Settled (StepPremises.offValues left (tripleNames left right premises) (lookupOrFvar final) ++ final)
+      (vectorRests left) := fun rest inside => by
+    rw [oldFind rest (leftIn rest (MatchesAndInstances.vectorRests_names left inside))]
+    exact settledLeft.extends_ above rest inside
+  have bagsW : BagSettled (StepPremises.offValues left (tripleNames left right premises) (lookupOrFvar final) ++ final)
+      (bagRests left) := fun pair inside => by
+    rw [oldFind pair.1 (leftIn _ (MatchesAndInstances.bagRests_names left inside))]
+    exact bagsLeft.extends_ above pair inside
+  have dataW : DataOn (StepPremises.offValues left (tripleNames left right premises) (lookupOrFvar final) ++ final) :=
+    fun name value located => by
+      rw [List.find?_append] at located
+      cases here : (StepPremises.offValues left (tripleNames left right premises) (lookupOrFvar final)).find?
+          (·.1 == name) with
+      | none =>
+          rw [here, Option.none_or] at located
+          exact finalData name value located
+      | some entry =>
+          rw [here, Option.some_or, Option.some.injEq] at located
+          subst located
+          obtain ⟨pair, member, same⟩ := List.mem_map.mp (List.mem_of_find?_eq_some here)
+          simp only [Prod.mk.injEq] at same
+          rw [← same.2, MatchesAndInstances.isData_liftBVars]
+          obtain ⟨w, wFound⟩ := finalFind pair.1 (mem_names_of_offPairs member)
+          rw [lookupOrFvar_of_find? wFound]
+          exact finalData _ _ wFound
+  have agree := holds_valuesOf settledW
+  obtain ⟨θ₁, agree₁, inputIs, matchHold⟩ := matchRow_complete collections.included _ inputLowered
+    (fun name inside => List.mem_append_left _ inside) matchedRead data extendsW fun name _ => agree name
+  have holdW := hold_append (extra := StepPremises.offValues left (tripleNames left right premises) (lookupOrFvar final))
+    (fun x v inside => by
+      obtain ⟨pair, -, rfl⟩ := StepPremises.mem_offValues inside
+      exact ⟨fun inLeft => StepPremises.readName_not_mem (tripleNames left right premises) pair.1 pair.2
+          (leftIn _ inLeft),
+        fun inPremises => StepPremises.readName_not_mem (tripleNames left right premises) pair.1 pair.2
+          (List.mem_append_right _ inPremises)⟩) hold
+  have named : ∀ name ∈ tripleNames left right premises, name ∈ readNames left right premises :=
+    fun name inside => List.mem_append_right _ inside
+  have premisesNamed : ∀ name ∈ premiseNames premises ++ names left, name ∈ readNames left right premises :=
+    fun name inside => named name (by simp only [tripleNames, List.mem_append] at inside ⊢; tauto)
+  obtain ⟨θ₂, agree₂, premisesHold⟩ := goals_complete collections build forAlls dataRows steps keeps dataW
+    settledW bagsW flows bodyLowered
+    (fun name inside => MatchesAndInstances.vectorRests_names left inside)
+    (fun pair inside => MatchesAndInstances.bagRests_names left inside)
+    (fun name inside => MatchesAndInstances.vectorRests_names left inside)
+    present premisesNamed rows holdW
+    fun name inside => holds_congr (agree₁ _ (untouched_name inside _ _)) (agree name)
+  have rightNamed : ∀ name ∈ names right, name ∈ readNames left right premises :=
+    fun name inside => named name (by simp [tripleNames, inside])
+  obtain ⟨θ₃, agree₃, holdsLater⟩ := later θ₂ fun name inside =>
+    holds_of_agree (holds_congr ((agree₂ _ (untouched_name (rightNamed name inside) _ _)).trans
+      (agree₁ _ (untouched_name (rightNamed name inside) _ _))) (agree name))
+      (oldAgree name (by simp [tripleNames, inside])).symm
+  obtain ⟨matchOrdered, matchScope⟩ := matchRow_scope _ inputLowered
+  obtain ⟨bodyOrdered, bodyScope⟩ := premiseGoals_scope bodyLowered
+  have leftNamed : ∀ name ∈ names (StepPremises.readLeft left (tripleNames left right premises)),
+      name ∈ readNames left right premises := fun name inside => List.mem_append_left _ inside
+  have matchStays : ∀ u ∈ unknowns inputRow ++ matchGoals.flatMap goalUnknowns, θ₃ u = θ₁ u := fun u inside =>
+    (agree₃ u ((matchScope u inside).untouched leftNamed (.inl bodyOrdered))).trans
+      (agree₂ u ((matchScope u inside).untouched leftNamed (.inl le_rfl)))
+  have bodyStays : ∀ u ∈ body.flatMap goalUnknowns, θ₃ u = θ₂ u := fun u inside =>
+    agree₃ u ((bodyScope u inside).untouched premisesNamed (.inl le_rfl))
+  have labelsIn := (matchRow_moded _ inputLowered (bound := unknowns inputRow) fun _ inside => inside).2
+  have stays : ∀ name ∈ names (StepPremises.readLeft left (tripleNames left right premises)),
+      Holds (vectorRests left) θ₃
+        (StepPremises.offValues left (tripleNames left right premises) (lookupOrFvar final) ++ final) name :=
+    fun name inside => holds_congr ((matchStays _ (labelsIn name inside)).trans
+      (agree₁ _ (untouched_name (leftNamed name inside) _ _))) (agree name)
+  refine ⟨θ₃, ?_, fun g inside => ?_, holdsLater⟩
+  · rw [← inputIs]
+    exact DemandTransformation.inst_agree inputRow fun u inU => matchStays u (List.mem_append_left _ inU)
+  · rcases List.mem_append.mp inside with inside | inBody
+    · rcases List.mem_append.mp inside with inMatch | inRead
+      · exact goals_agree (fun u inU => matchStays u (List.mem_append_right _ inU)) matchHold g inMatch
+      · obtain ⟨pair, member, rfl⟩ := List.mem_map.mp inRead
+        unfold readGoal
+        rw [ite_eq_left (below pair member)]
+        have readHolds := stays _ (StepPremises.readName_mem_names (avoid := tripleNames left right premises) member)
+        unfold OrderedRows.Holds at readHolds
+        rw [ite_eq_right fun inRests => StepPremises.readName_not_mem _ _ _
+          (leftIn _ (MatchesAndInstances.vectorRests_names left inRests)),
+          lookupOrFvar_of_find? (readFind pair member)] at readHolds
+        simp only [goalHolds, triple, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_numeralTerm,
+          DemandTransformation.inst_unknown, readHolds,
+          inst_nameRow (stays _ (StepPremises.mem_names_readLeft_of_mem (mem_names_of_offPairs member))),
+          oldAgree pair.1 (leftIn _ (mem_names_of_offPairs member))]
+        exact (ScopeClauses.lower_iff build.lowers 0 _ _).mpr
+          ⟨_, Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars?_liftBVars 0 _ _, rfl⟩
+    · exact goals_agree bodyStays premisesHold g inBody
+
+/-- **At data, an instance of a triple read at its capture depths is an instance of its read clause.** -/
+theorem readTriple_complete (collections : CollectionProgram program) (build : BuildClauses program)
+    (forAlls : ForAllClauses program)
+    (dataRows : DataRows relEnv language) {relation : ℕ} {left right : Pattern} {premises : List Premise}
+    {c : Clause} (shape : TripleShape left right premises) (rests : StepPremises.restsAtCapture left = true)
+    (rows : OpenRows relEnv language (names left) premises)
+    (present : QuantifiedPresent program
+      (premisesQuantified (vectorRests left) (captureSitesOf left premises) (names left) premises))
+    (lowered : readTriple relation left right premises = some c)
+    {S : Pattern → Pattern → Prop} (keeps : ∀ u v, isData u = true → S u v → isData v = true)
+    (steps : ∀ u v, isData u = true → S u v →
+      Derives (premiseRelations relEnv language) program stepRelation (encode u) (encode v))
+    {s : Pattern} (data : isData s = true) {initial final : Bindings} {witnesses : List Witness}
+    (nested : ∀ step, (∃ witness ∈ witnesses, StepPremises.StepWithin step witness) →
+      ∀ u v, StepValid relEnv language u step v → S u v)
+    (matched : initial ∈ matchPatternReading (· == ·) (captureReading left) [] 0 left s)
+    (passed : PremisesValid relEnv language (captureSitesOf left premises) initial premises witnesses final)
+    (closesHere : BagSettled final (kindedRests right)) {t : Pattern}
+    (instance_ : applyBindingsMoved? (captureSitesOf left premises) final 0 right = some t) :
+    ∃ θ : ℕ → Expr, inst θ c.input = encode s ∧ inst θ c.output = encode t ∧
+      ∀ g ∈ c.body, goalHolds (premiseRelations relEnv language) (Derives (premiseRelations relEnv language) program)
+        θ g := by
+  unfold readTriple at lowered
+  split at lowered
+  · rename_i off
+    rw [StepPremises.captureReading_match_of_atCapture (StepPremises.atCapture_of_offPairs rests off)] at matched
+    exact triple_complete collections build forAlls dataRows shape rows present lowered keeps steps data nested
+      (matchPattern_sound matched) passed closesHere instance_
+  simp only [Option.bind_eq_some_iff, Option.map_eq_some_iff] at lowered
+  obtain ⟨⟨inputRow, matchGoals, next⟩, inputLowered, ⟨body, middle⟩, bodyLowered,
+    ⟨outputRow, buildGoals, last⟩, outputLowered, rfl⟩ := lowered
+  dsimp only at bodyLowered outputLowered ⊢
+  have finalKeys :=
+    (StepPremises.readTriple_data dataRows shape rows keeps data nested matched passed closesHere).2.2.2.1
+  have rightNamed : ∀ name ∈ names right, name ∈ readNames left right premises :=
+    fun name inside => List.mem_append_right _ (by simp [tripleNames, inside])
+  have restsOut : ∀ name ∈ rightUnbound left right premises, name ∉ vectorRests left := by
+    intro name inside inRests
+    obtain ⟨last, flows⟩ := shape.flows
+    have := Flows.bound_last flows name (MatchesAndInstances.vectorRests_names left inRests)
+    rw [StepPremises.Flows.last_eq flows] at this
+    exact (mem_unboundIn.mp inside).2 this
+  obtain ⟨θ, inputIs, firstHold, outputIs, buildHold⟩ := readMatched_complete collections build forAlls dataRows
+    shape rests rows present inputLowered bodyLowered keeps steps data nested matched passed closesHere
+    (P := fun θ₃ => inst θ₃ (literalize (rightUnbound left right premises) outputRow) = encode t ∧
+      ∀ g ∈ buildGoals, goalHolds (premiseRelations relEnv language)
+        (Derives (premiseRelations relEnv language) program) θ₃ (literalGoal (rightUnbound left right premises) g))
+    fun θ₂ rightHolds => by
+      obtain ⟨θ₃, agree₃, rowIs, goalsHold⟩ := buildRow_complete build right outputLowered rightNamed
+        (bagSettled_kindedRests.mp closesHere).1 (bagSettled_kindedRests.mp closesHere).2 rightHolds instance_
+      have literal : literalValues θ₃ (rightUnbound left right premises) = θ₃ := by
+        refine literalValues_eq fun name inside => ?_
+        have inRight := (mem_unboundIn.mp inside).1
+        have held := rightHolds name inRight
+        unfold OrderedRows.Holds at held
+        rw [ite_eq_right (restsOut name inside)] at held
+        rw [agree₃ _ (untouched_name (rightNamed name inRight) _ _), held,
+          StepPremises.lookupOrFvar_absent fun v member => (mem_unboundIn.mp inside).2 (finalKeys name v member)]
+      exact ⟨θ₃, agree₃, by rw [inst_literalize, literal]; exact rowIs,
+        fun g inside => (goalHolds_literal g).mpr (by rw [literal]; exact goalsHold g inside)⟩
+  refine ⟨θ, inputIs, outputIs, fun g inside => ?_⟩
+  rcases List.mem_append.mp inside with inFirst | inBuild
+  · exact firstHold g inFirst
+  · obtain ⟨g₀, g₀In, rfl⟩ := List.mem_map.mp inBuild
+    exact buildHold g₀ g₀In
+
+end ReadTriple
+
 /-! ## The rules as clauses -/
 
 /-- **The clauses of a language's rules** in a program: the program has the collection clauses and the clauses an
-instantiation asks, every rule has the shape and its clause, and every clause of the relation of steps is a rule's. -/
+instantiation asks, every rule is read at its capture depths and has the shape and its read clause, and every clause
+of the relation of steps is a rule's. -/
 structure RuleClauses (language : LanguageDef) (program : List Clause) : Prop where
   collections : CollectionProgram program
   build : BuildClauses program
-  byCapture : ∀ rule ∈ language.rewrites, StepPremises.captureCompatible rule = true
+  byCapture : ∀ rule ∈ language.rewrites, StepPremises.captureReadable rule = true
   shape : ∀ rule ∈ language.rewrites, TripleShape rule.left rule.right rule.premises
   clause : ∀ rule ∈ language.rewrites, ∃ c ∈ program,
-    tripleClause stepRelation rule.left rule.right rule.premises = some c
+    readTriple stepRelation rule.left rule.right rule.premises = some c
   onlyRules : ∀ c ∈ program, c.relation = stepRelation → ∃ rule ∈ language.rewrites,
-    tripleClause stepRelation rule.left rule.right rule.premises = some c
+    readTriple stepRelation rule.left rule.right rule.premises = some c
   forAlls : ForAllClauses program
   quantified : ∀ rule ∈ language.rewrites, QuantifiedPresent program
     (premisesQuantified (vectorRests rule.left) (captureSitesOf rule.left rule.premises) (names rule.left)
@@ -2921,24 +3575,28 @@ goal of each bag or set rest its right side splices reads the rest as a closed c
 theorem closedInstance_of_derivesAt (clauses : RuleClauses language program) :
     ∀ (depth : ℕ) {s : Pattern} {w : Expr},
       DerivesAt (premiseRelations relEnv language) program depth stepRelation (encode s) w →
-        ∃ t, w = encode t ∧ ∃ rule ∈ language.rewrites, ∃ initial final witnesses, MatchRel rule.left s initial ∧
+        ∃ t, w = encode t ∧ ∃ rule ∈ language.rewrites, ∃ initial final witnesses,
+          initial ∈ Mettapedia.OSLF.MeTTaIL.ReferenceStep.matchRule rule s ∧
           PremisesValid relEnv language (captureSitesOf rule.left rule.premises) initial rule.premises witnesses
             final ∧
-          applyBindingsScoped (captureSitesOf rule.left rule.premises) final 0 rule.right = t ∧
+          applyBindingsMoved? (captureSitesOf rule.left rule.premises) final 0 rule.right = some t ∧
           BagSettled final (kindedRests rule.right)
   | 0, _, _, derived => derived.elim
   | depth + 1, _, _, derived => by
       obtain ⟨c, member, isStep, θ, input, output, goals⟩ := derived
       obtain ⟨rule, ruleIn, lowered⟩ := clauses.onlyRules c member isStep
-      obtain ⟨t, outputIs, closed⟩ := triple_sound clauses.collections clauses.build clauses.forAlls
-        (clauses.shape rule ruleIn) lowered (fun _ _ _ asked => ⟨depth, asked⟩) (derivesAt_unfolds depth)
+      obtain ⟨t, outputIs, initial, final, witnesses, matched, closed⟩ := readTriple_sound clauses.collections
+        clauses.build clauses.forAlls (clauses.shape rule ruleIn)
+        (StepPremises.restsAtCapture_of_captureReadable (clauses.byCapture rule ruleIn)) lowered
+        (fun _ _ _ asked => ⟨depth, asked⟩) (derivesAt_unfolds depth)
         (fun _ _ asked => by
           obtain ⟨v, rfl, other, otherIn, initial, final, witnesses, matched, passed, built, -⟩ :=
             closedInstance_of_derivesAt clauses depth asked
-          exact ⟨v, rfl, (StepPremises.step_iff clauses.byCapture).mpr ⟨other, otherIn, initial, final, witnesses,
-            matched, passed,
-            built⟩⟩) input goals
-      exact ⟨t, output.symm.trans outputIs, rule, ruleIn, closed⟩
+          rw [StepPremises.matchRule_of_captureReadable (clauses.byCapture other otherIn)] at matched
+          exact ⟨v, rfl, (StepPremises.step_iff_read clauses.byCapture).mpr ⟨other, otherIn, initial, final,
+            witnesses, matched, passed, built⟩⟩) input goals
+      rw [← StepPremises.matchRule_of_captureReadable (clauses.byCapture rule ruleIn)] at matched
+      exact ⟨t, output.symm.trans outputIs, rule, ruleIn, initial, final, witnesses, matched, closed⟩
 
 /-- **Every derivation of the relation of steps is a reference step.** -/
 theorem step_of_derivesAt (clauses : RuleClauses language program) (depth : ℕ) {s : Pattern} {w : Expr}
@@ -2946,8 +3604,9 @@ theorem step_of_derivesAt (clauses : RuleClauses language program) (depth : ℕ)
     ∃ t, w = encode t ∧ Step relEnv language s t := by
   obtain ⟨t, rfl, rule, ruleIn, initial, final, witnesses, matched, passed, built, -⟩ :=
     closedInstance_of_derivesAt clauses depth derived
-  exact ⟨t, rfl, (StepPremises.step_iff clauses.byCapture).mpr ⟨rule, ruleIn, initial, final, witnesses, matched,
-    passed, built⟩⟩
+  rw [StepPremises.matchRule_of_captureReadable (clauses.byCapture rule ruleIn)] at matched
+  exact ⟨t, rfl, (StepPremises.step_iff_read clauses.byCapture).mpr ⟨rule, ruleIn, initial, final, witnesses,
+    matched, passed, built⟩⟩
 
 /-- **Every reference step of data that closes its splices is a derivation of the relation of steps**, by the size of
 its witness. -/
@@ -2964,12 +3623,13 @@ theorem derives_of_stepValid (dataRows : DataRows relEnv language)
         rename_i index rule initial final witnesses
         obtain ⟨top, nested⟩ := (closes_rule_iff found passed).mp closed
         have ruleIn := List.mem_iff_getElem?.mpr ⟨index, found⟩
-        rw [StepPremises.captureCompatible_match (clauses.byCapture rule ruleIn)] at matched
-        rw [ruleReduct?_of_readsByCapture (StepPremises.captureCompatible_reduct (clauses.byCapture rule ruleIn))] at reduced
-        cases reduced
+        rw [StepPremises.matchRule_of_captureReadable (clauses.byCapture rule ruleIn)] at matched
+        rw [StepPremises.ruleReduct?_of_captureReadable (clauses.byCapture rule ruleIn)] at reduced
         obtain ⟨c, member, lowered⟩ := clauses.clause rule ruleIn
-        obtain ⟨θ, input, output, goals⟩ := triple_complete clauses.collections clauses.build clauses.forAlls
-          dataRows (clauses.shape rule ruleIn) (rows rule ruleIn) (clauses.quantified rule ruleIn) lowered
+        obtain ⟨θ, input, output, goals⟩ := readTriple_complete clauses.collections clauses.build clauses.forAlls
+          dataRows (clauses.shape rule ruleIn)
+          (StepPremises.restsAtCapture_of_captureReadable (clauses.byCapture rule ruleIn)) (rows rule ruleIn)
+          (clauses.quantified rule ruleIn) lowered
           (S := fun u v => ∃ w, sizeOf w < n ∧ StepValid relEnv language u w v ∧ closes language w = true)
           (fun _ _ uData ⟨_, wSmall, wValid, wClosed⟩ =>
             StepPremises.stepValid_data dataRows clauses.byCapture clauses.shape rows n wSmall uData wValid wClosed)
@@ -2978,9 +3638,9 @@ theorem derives_of_stepValid (dataRows : DataRows relEnv language)
           data (fun step inside u v stepped =>
             ⟨step, by have := StepPremises.nested_lt (index := index) (initial := initial) inside; omega, stepped,
               nested step inside⟩)
-          (matchPattern_sound matched) passed top
+          matched passed top reduced
         have clause := DemandTransformation.derives_of_clause member θ goals
-        rw [tripleClause_relation lowered, input, output] at clause
+        rw [readTriple_relation lowered, input, output] at clause
         exact clause
 
 /-- **At data whose steps close their splices, the least model of the rules' clauses is the reference step
@@ -3113,9 +3773,10 @@ closes when that value is a closed collection of the rest's kind. -/
 def spliceable (left : Pattern) (bound : List String) (pair : String × CollType) : Bool :=
   (kindedRests left).contains pair || (bound.contains pair.1 && !(kindedRests left).any (·.1 == pair.1))
 
-/-- A rule can require contextual matching of its left occurrences (`contextualMatch`), or a produced-side
-reading outside the plain clause compiler (`declaredBinding`). Equations can also require a binding reading
-outside their declared renaming and preimage clauses. An equation
+/-- A rule can require a left reading no clause gives (`contextualMatch`): a rule with a binding declaration whose
+left occurrences do not read the encountered subterms directly, or a rule without one with a rest off its capture
+depth. It can also require a produced-side reading outside the clause compiler (`declaredBinding`). Equations can
+also require a binding reading outside their declared renaming and preimage clauses. An equation
 is refused with `equationSort` when neither of its sides determines the sort it is read at, so no finite set of typed
 generators reads it, with `equationUntyped` when no orientation of it is typed at the sorts its sides determine, and
 with `equationUnbound` when each orientation typed there leaves a variable of its instances unbound: in both cases its
@@ -3158,20 +3819,29 @@ theorem tripleChecked_spec {lower : ℕ → Pattern → Pattern → List Premise
     · cases checked
   · cases checked
 
-/-- Compile a rule whose left match and right instantiation both agree with the capture convention.
-A conflicting reading is reported with the name of the source rule. -/
+/-- Compile a rule: by the triple's clause when its left occurrences read the encountered subterms directly and its
+right side agrees with the capture convention, and by the clause of the triple read at its capture depths when it has
+no binding declaration and its rests sit at their capture depths. Any other rule is refused with its name. -/
 def ruleClause (rule : RewriteRule) : Except Refusal Clause :=
   if StepPremises.captureCompatible rule then tripleChecked tripleClause stepRelation rule.name rule.left rule.right rule.premises
+  else if StepPremises.captureReadable rule then
+    tripleChecked readTriple stepRelation rule.name rule.left rule.right rule.premises
   else .error (if readsByCapture rule then .contextualMatch rule.name else .declaredBinding rule.name)
 
 theorem ruleClause_spec {rule : RewriteRule} {c : Clause} (checked : ruleClause rule = .ok c) :
-    StepPremises.captureCompatible rule = true ∧ TripleShape rule.left rule.right rule.premises ∧
-      tripleClause stepRelation rule.left rule.right rule.premises = some c := by
+    StepPremises.captureReadable rule = true ∧ TripleShape rule.left rule.right rule.premises ∧
+      readTriple stepRelation rule.left rule.right rule.premises = some c := by
   unfold ruleClause at checked
   split at checked
-  · rename_i byCapture
-    exact ⟨byCapture, tripleChecked_spec checked⟩
-  · cases checked
+  · rename_i compatible
+    obtain ⟨shape, lowered⟩ := tripleChecked_spec checked
+    refine ⟨StepPremises.captureReadable_of_captureCompatible compatible, shape, ?_⟩
+    rw [readTriple, ite_eq_left (StepPremises.offPairs_eq_nil_of_captureCompatible compatible)]
+    exact lowered
+  · split at checked
+    · rename_i readable
+      exact ⟨readable, tripleChecked_spec checked⟩
+    · cases checked
 
 /-- The clauses of some rules, in their order. -/
 def ruleClauses : List RewriteRule → Except Refusal (List Clause)
@@ -3183,9 +3853,9 @@ def ruleClauses : List RewriteRule → Except Refusal (List Clause)
       | .ok _, .error reason => .error reason
 
 theorem ruleClauses_spec : ∀ {rules : List RewriteRule} {cs : List Clause}, ruleClauses rules = .ok cs →
-    (∀ rule ∈ rules, StepPremises.captureCompatible rule = true ∧ TripleShape rule.left rule.right rule.premises ∧
-      ∃ c ∈ cs, tripleClause stepRelation rule.left rule.right rule.premises = some c) ∧
-      ∀ c ∈ cs, ∃ rule ∈ rules, tripleClause stepRelation rule.left rule.right rule.premises = some c
+    (∀ rule ∈ rules, StepPremises.captureReadable rule = true ∧ TripleShape rule.left rule.right rule.premises ∧
+      ∃ c ∈ cs, readTriple stepRelation rule.left rule.right rule.premises = some c) ∧
+      ∀ c ∈ cs, ∃ rule ∈ rules, readTriple stepRelation rule.left rule.right rule.premises = some c
   | [], cs, computed => by
       simp only [ruleClauses, Except.ok.injEq] at computed
       subst computed
@@ -3209,14 +3879,63 @@ theorem ruleClauses_spec : ∀ {rules : List RewriteRule} {cs : List Clause}, ru
       · cases computed
       · cases computed
 
-/-- The right side of this undeclared rule reads by capture. Its two left
-occurrences of `x` need different indices under the binder, so its plain
-clause would both accept a captured term and miss a genuine instance. -/
-theorem acrossBinder_requires_contextual_match :
-    let rule := Mettapedia.OSLF.MeTTaIL.ReferenceStep.AcrossBinderControls.acrossBinder
-    readsByCapture rule = true ∧ ruleClause rule = .error (.contextualMatch rule.name) :=
-  ⟨by decide +kernel, rfl⟩
+/-! ## A rule read across a binder
+
+`f(x, λ. x) ⟶ x` uses its metavariable outside a binder and under it, so its two occurrences of `x` need different
+indices under the binder: the plain clause would accept the captured term `f(#0, λ. #0)` and miss the instance
+`f(#0, λ. #1)`. Read at its capture depths, the rule steps on the instance and not on the capture. -/
+
+section AcrossBinder
+
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.AcrossBinderControls (acrossBinder capturedSource instanceSource
+  reference_refuses_capture reference_reads_instance)
+
+/-- **`f(x, λ. x) ⟶ x` compiles through its reading at its capture depths**: the triple's own clause refuses it, the
+read clause accepts it. -/
+theorem acrossBinder_compiles : StepPremises.captureCompatible acrossBinder = false ∧
+    StepPremises.captureReadable acrossBinder = true ∧ ∃ c, ruleClause acrossBinder = .ok c :=
+  ⟨by decide +kernel, by decide +kernel, ⟨_, rfl⟩⟩
+
+/-- **`f(#0, λ. #1)` steps to `#0`** in every program of the clauses of a language whose one rule is `f(x, λ. x) ⟶ x`:
+its occurrence under the binder lowers across it to the value of the first. -/
+theorem acrossBinder_steps (dataRows : DataRows relEnv language) (rules : language.rewrites = [acrossBinder])
+    (clauses : RuleClauses language program) :
+    Derives (premiseRelations relEnv language) program stepRelation (encode instanceSource) (encode (.bvar 0)) := by
+  refine (derives_step_iff dataRows (fun rule inside => ?_) clauses ?_ (by decide +kernel)).mpr ⟨.bvar 0, rfl, ?_⟩
+  · rw [rules, List.mem_singleton] at inside
+    subst inside
+    exact StepPremises.openRows_of_closed rfl
+  · exact StepPremises.splicesClose_of_within (fun rule inside pair member => by
+      rw [rules, List.mem_singleton] at inside
+      subst inside
+      rw [show kindedRests acrossBinder.right = [] from rfl] at member
+      exact absurd member List.not_mem_nil) instanceSource
+  · refine (StepPremises.step_iff_read clauses.byCapture).mpr ⟨acrossBinder, by simp [rules], [("x", .bvar 0)],
+      [("x", .bvar 0)], [], ?_, .nil _, by decide +kernel⟩
+    rw [← StepPremises.matchRule_of_captureReadable (by decide +kernel), reference_reads_instance]
+    exact List.mem_singleton_self _
+
+/-- **`f(#0, λ. #0)` has no step** in any program of the clauses of a language whose one rule is `f(x, λ. x) ⟶ x`:
+its second `#0` is the binder's own variable, which no lowering reads. -/
+theorem acrossBinder_refuses_capture (rules : language.rewrites = [acrossBinder])
+    (clauses : RuleClauses language program) (w : Expr) :
+    ¬ Derives (premiseRelations relEnv language) program stepRelation (encode capturedSource) w := by
+  rintro ⟨depth, derived⟩
+  obtain ⟨t, -, rule, ruleIn, initial, final, witnesses, matched, -⟩ :=
+    closedInstance_of_derivesAt clauses depth derived
+  rw [rules, List.mem_singleton] at ruleIn
+  subst ruleIn
+  rw [reference_refuses_capture] at matched
+  exact List.not_mem_nil matched
+
+end AcrossBinder
 
 end Mettapedia.GSLT.Compilation.Uniform.DemandRules
 
 #print axioms Mettapedia.GSLT.Compilation.Uniform.DemandRules.derives_step_iff
+#print axioms Mettapedia.GSLT.Compilation.Uniform.DemandRules.readTriple_sound
+#print axioms Mettapedia.GSLT.Compilation.Uniform.DemandRules.readTriple_complete
+#print axioms Mettapedia.GSLT.Compilation.Uniform.DemandRules.readTriple_moded
+#print axioms Mettapedia.GSLT.Compilation.Uniform.DemandRules.acrossBinder_compiles
+#print axioms Mettapedia.GSLT.Compilation.Uniform.DemandRules.acrossBinder_steps
+#print axioms Mettapedia.GSLT.Compilation.Uniform.DemandRules.acrossBinder_refuses_capture

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
 
 /-!
 # Exact precedence for named runtime type refinements
@@ -19,6 +21,9 @@ mentioning an executable type service:
   each applicable function candidate;
 * `%Undefined%` is emitted only when that scan has no result.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeExact
 
@@ -166,10 +171,10 @@ end
 
 /-! ## Precedence canaries -/
 
-private def exactStateValue : Atom :=
+def exactStateValue : Atom :=
   .expression [.symbol "StateValue", .grounded (.int 1)]
 
-private def exactStatePackage : RuntimeTypePackage :=
+def exactStatePackage : RuntimeTypePackage :=
   publishedPackage (.expression [.symbol "StateMonad", .symbol "Number"])
 
 /-- Positive R3 precedence: the wrapper has exactly one state-monad package. -/
@@ -215,7 +220,7 @@ theorem stateValue_not_published_fallback :
   simp [publishedPackage, RuntimeTypePackage.published,
     Atom.undefinedType] at hterm
 
-private def exactR1Space : Space :=
+def exactR1Space : Space :=
   Space.ofList [
     .expression [.symbol ":", .symbol "id",
       .expression [.symbol "->", .var "t", .var "t"]],
@@ -228,12 +233,12 @@ private def exactIdOperator : RuntimeTypePackage :=
 private def exactAArgument : RuntimeTypePackage :=
   publishedPackage (.symbol "A")
 
-private def exactATheory : RuntimeTypeTheory where
+def exactATheory : RuntimeTypeTheory where
   Holds := fun valuation => valuation "t" = .symbol "A"
   satisfiable :=
     ⟨fun name => if name = "t" then .symbol "A" else .var name, by simp⟩
 
-private def exactIdResult : RuntimeTypePackage :=
+def exactIdResult : RuntimeTypePackage :=
   ⟨exactATheory, .var "t"⟩
 
 private theorem exact_id_function :

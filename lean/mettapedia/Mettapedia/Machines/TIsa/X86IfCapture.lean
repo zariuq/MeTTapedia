@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.X86CompareCapture
-import Mettapedia.Machines.TIsa.X86NativeJcc
+module
+
+public import Mettapedia.Machines.TIsa.X86CompareCapture
+public import Mettapedia.Machines.TIsa.X86NativeJcc
+
+@[expose] public section
 
 /-!
 # Actual t-ISA IF-FLAGS and the joined LOAD/comparison/control prefix
@@ -278,11 +282,11 @@ theorem load_compare_if (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandl
 
 namespace Controls
 
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def cells : List (Nat × BitVec 8) :=
+def cells : List (Nat × BitVec 8) :=
   (List.range 6).map (fun index => (4096 + index, BitVec.ofNat 8 ((code[index]?).getD 0)))
 
 private theorem distinct : cells.Pairwise (fun left right => (left.1 == right.1) = false) := by
@@ -291,7 +295,7 @@ private theorem distinct : cells.Pairwise (fun left right => (left.1 == right.1)
     decide
   simpa only [List.nodup_iff_pairwise_ne, List.pairwise_map, beq_eq_false_iff_ne] using keys
 
-private noncomputable def before (flags : BitVec 32) : State :=
+noncomputable def before (flags : BitVec 32) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl
@@ -401,14 +405,14 @@ private theorem byte_bound (index : Nat) (within : index < 647) :
     Lean.RArray.get X86LoadCapture.propImage.data index ≤ 255 := by
   exact of_decide_eq_true (List.all_eq_true.mp byte_bounds index (List.mem_range.mpr within))
 
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def controls : Vector (BitVec 64) 17 := Vector.replicate 17 (0#64)
-private def visible : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
+def controls : Vector (BitVec 64) 17 := Vector.replicate 17 (0#64)
+def visible : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
 
-private noncomputable def cells (value : BitVec 32) : List (Nat × BitVec 8) :=
+noncomputable def cells (value : BitVec 32) : List (Nat × BitVec 8) :=
   (List.range 647).map (fun index =>
     (4096 + index, BitVec.ofNat 8 (Lean.RArray.get X86LoadCapture.propImage.data index))) ++
   (List.range 8).map (fun index => (8192 + index, (12288#64).extractLsb' (8 * index) 8)) ++
@@ -444,7 +448,7 @@ private theorem distinct (value : BitVec 32) :
     all_goals exact range_apart _ _ _ _ (by decide)
   simpa only [List.nodup_iff_pairwise_ne, List.pairwise_map, beq_eq_false_iff_ne] using keys
 
-private noncomputable def before (value : BitVec 32) (old : Word) : State :=
+noncomputable def before (value : BitVec 32) (old : Word) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl
@@ -478,7 +482,7 @@ private theorem positive_address (base offset : Nat) (within : base + offset < 2
   rw [signed] at unsigned
   exact_mod_cast unsigned.symm
 
-private theorem image (value : BitVec 32) (old : Word) :
+theorem image (value : BitVec 32) (old : Word) :
     X86LoadCapture.Loaded X86LoadCapture.propImage (before value old) 4096 := by
   intro index within
   have bounded : index < 647 := by simpa only [X86LoadCapture.byte_extent] using within
@@ -495,7 +499,7 @@ private theorem image (value : BitVec 32) (old : Word) :
     Nat.ble_eq.mpr (byte_bound index bounded)]
   rfl
 
-private def origin (value : BitVec 32) (old : Word) : X86LegacyFetch.Basis (before value old) where
+def origin (value : BitVec 32) (old : Word) : X86LegacyFetch.Basis (before value old) where
   address := 4120#48
   opcodeAddress := 4121#48
   modrmAddress := 4122#48
@@ -514,7 +518,7 @@ private def origin (value : BitVec 32) (old : Word) : X86LegacyFetch.Basis (befo
   application := by simp [before, Std.ExtDHashMap.get?_insert]
   rip := by simp [before, Std.ExtDHashMap.get?_insert]
 
-private def facts (value : BitVec 32) (old : Word) :
+def facts (value : BitVec 32) (old : Word) :
     X86LoadBounds.Facts (before value old) (origin value old) 623 where
   upper := by change (4120#48).toInt + 623 < (2 ^ 47 : Int); decide
   frame := 8192#64
@@ -564,7 +568,7 @@ private def facts (value : BitVec 32) (old : Word) :
     apply List.mem_append_right
     exact List.mem_map.mpr ⟨index, List.mem_range.mpr within, rfl⟩
 
-private def readable (value : BitVec 32) (old : Word) :
+def readable (value : BitVec 32) (old : Word) :
     X86LoadBounds.Readable (before value old) (12288#64) value where
   dataAddress := 12288#48
   effective := by decide
@@ -651,3 +655,5 @@ theorem different_tag (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandler
 end PrefixControls
 
 end Mettapedia.Machines.TIsa.X86IfCapture
+
+end

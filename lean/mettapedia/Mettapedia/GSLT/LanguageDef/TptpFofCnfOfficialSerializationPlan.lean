@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.TptpFofCnfAllocatedBatchLanguageDef
-import Mettapedia.GSLT.LanguageDef.TptpOfficialAbstractSyntax
-import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpFofCnfAllocatedBatchLanguageDef
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialAbstractSyntax
+public import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
 
 /-!
 # Finite lexical plans for official TPTP CNF serialization
@@ -15,6 +17,9 @@ The plan is data, not a second serializer.  Its rows feed ordinary
 checks the source and target sorts, duplicate keys, duplicate targets, and the
 disjointness of generated Skolem and definition-symbol namespaces.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -86,7 +91,7 @@ def skolemFunctorRelation : String :=
 def definitionFunctorRelation : String :=
   "tptp-cnf-official-serialization:definition-functor"
 
-private def rowsForQuery (table : Table) (arguments : List Pattern) :
+def rowsForQuery (table : Table) (arguments : List Pattern) :
     List (List Pattern) :=
   match arguments with
   | source :: _ =>

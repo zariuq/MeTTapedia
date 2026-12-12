@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedOperationalReadout
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedOperationalSchemaSemantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedOperationalReadout
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedOperationalSchemaSemantics
 
 /-!
 # Authored beta and fetch premise images in the generated target
@@ -10,6 +12,9 @@ unit context is compared with the ordinary beta evidence input. Fetch keeps
 the name and stored continuation separately. Both actual target firings have
 these complete program endpoints.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyIdentity
-import Mettapedia.TypeTheory.ContextualSmallFamilyWTypes
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualWTypes
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassContextualMaterialization
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyIdentity
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWTypes
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualWTypes
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassContextualMaterialization
 
 /-!
 # Material dictionaries for small families over wider parameters
@@ -18,6 +20,9 @@ contextual W construction. All its worlds, shapes and branches retain their
 complete future arrows. The native parameter is not replaced by its present
 support, nor reconstructed from an authored label.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 800000

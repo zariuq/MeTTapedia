@@ -1,4 +1,31 @@
-import Mettapedia.Languages.Metamath.MM2SourceObjectLookup
+module
+
+public import Mettapedia.Languages.Metamath.MM2SourceObjectLookup
+public import Mettapedia.Languages.ProcessCalculi.MORK.ExecutableSchemaFixedHeadSafety
+
+public meta import Mettapedia.Languages.Metamath.MM2SourceObjectLookup
+import all Mettapedia.Languages.Metamath.MM2SourceObjectLookup
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # Source-derived constant declaration in ordinary MM2
@@ -923,6 +950,16 @@ def constantDeclarationOwnDirectives : List SourceExecFact :=
 def constantDeclarationRules : List Atom :=
   constantDeclarationOwnRules ++ lookupRules
 
+/-- No constant-declaration rule is a normal body cursor. -/
+theorem constantDeclarationRules_no_normal_body_carrier :
+    constantDeclarationRules.all (fun a => !isNormalBodyCarrierShape a) = true := by
+  decide +kernel
+
+/-- No constant-declaration rule contains a variable-headed expression. -/
+theorem constantDeclarationRules_fixedExpressionHeads :
+    constantDeclarationRules.all fixedExpressionHeads = true := by
+  decide +kernel
+
 def constantDeclarationDirectives : List SourceExecFact :=
   constantDeclarationOwnDirectives ++ lookupDirectives
 
@@ -940,6 +977,16 @@ def constantLookupStaticRows : List Atom :=
 
 def constantDeclarationStaticRows : List Atom :=
   constantLookupStaticRows ++ [sourceReloadRuleCaptureRow]
+
+/-- No constant-declaration static row is a normal body cursor. -/
+theorem constantDeclarationStaticRows_no_normal_body_carrier :
+    constantDeclarationStaticRows.all (fun a => !isNormalBodyCarrierShape a) = true := by
+  decide +kernel
+
+/-- No constant-declaration static row contains a variable-headed expression. -/
+theorem constantDeclarationStaticRows_fixedExpressionHeads :
+    constantDeclarationStaticRows.all fixedExpressionHeads = true := by
+  decide +kernel
 
 theorem constantLookupStaticRows_not_proofNeutral
     {row : Atom} (member : row ∈ constantLookupStaticRows) :
@@ -961,25 +1008,25 @@ theorem constantDeclarationRules_extract_exact :
 
 /-! ## Bounded rule controls -/
 
-private def fixtureSite : LocatedByteSpan :=
+def fixtureSite : LocatedByteSpan :=
   { fileId := "constant.mm", start := 0, stop := 2 }
 
-private def fixtureTerminator : LocatedByteSpan :=
+def fixtureTerminator : LocatedByteSpan :=
   { fileId := "constant.mm", start := 8, stop := 10 }
 
-private def fixtureName : LocatedName :=
+def fixtureName : LocatedName :=
   { span := { fileId := "constant.mm", start := 3, stop := 6 }
     name := "wff" }
 
-private def fixtureStatement : RawStatement :=
+def fixtureStatement : RawStatement :=
   .constDecl fixtureSite [fixtureName] fixtureTerminator
 
-private def fixtureOwner : Atom := .symbol "constant-source"
+def fixtureOwner : Atom := .symbol "constant-source"
 
 def fixtureEntry : ObjectOccurrence :=
   { kind := .constant, occurrence := fixtureName }
 
-private def duplicatePrior : ObjectOccurrence :=
+def duplicatePrior : ObjectOccurrence :=
   { kind := .variable
     occurrence :=
       { span := { fileId := "earlier.mm", start := 1, stop := 4 }
@@ -991,17 +1038,17 @@ def duplicateRejectedAtom : Atom :=
       rawStatementAtom fixtureStatement, .symbol "occupied-object-name",
       objectOccurrenceAtom duplicatePrior]
 
-private def nestedFixtureEnvironment : Atom :=
+def nestedFixtureEnvironment : Atom :=
   sourceEnvironmentAtom fixtureOwner
     (listAtom id [.symbol "scope-checkpoint"]) 0 0
 
-private def nestedFixtureRejectedAtom : Atom :=
+def nestedFixtureRejectedAtom : Atom :=
   .expression
     [.symbol "mm-source-statement-rejected", fixtureOwner, natAtom 0,
       rawStatementAtom fixtureStatement, .symbol "constant-not-top-level",
       locatedByteSpanAtom fixtureSite]
 
-private def nestedCanaryProgram : List Atom :=
+def nestedCanaryProgram : List Atom :=
   [constantNestedRule,
    sourceCurrentAtom fixtureOwner 0 1 fixtureStatement,
    nestedFixtureEnvironment]
@@ -1013,13 +1060,13 @@ theorem nestedCanary_rejects_without_advancing :
       sourceControlAtom fixtureOwner 1 ∉ final := by
   decide +kernel
 
-private def startCanaryAtoms : List Atom :=
+def startCanaryAtoms : List Atom :=
   [constantStartRule,
    sourceCurrentAtom fixtureOwner 0 1 fixtureStatement,
    sourceInitialEnvironmentAtom fixtureOwner,
    objectFrontierAtom fixtureOwner objectRootKey]
 
-private def startCanarySpace : Space := startCanaryAtoms.toFinset
+def startCanarySpace : Space := startCanaryAtoms.toFinset
 
 private theorem startCanaryAtoms_nodup : startCanaryAtoms.Nodup := by
   decide +kernel
@@ -1052,23 +1099,23 @@ private def finishCanaryRequest : Atom :=
       .symbol "dispatch-input", .symbol "dispatch-output",
       listAtom locatedNameAtom []]
 
-private def fixtureTransactionOwner : Atom :=
+def fixtureTransactionOwner : Atom :=
   constantTransactionOwner fixtureOwner (natAtom 0)
 
-private def fixtureCommitControl (cursor frontier : Atom) : Atom :=
+def fixtureCommitControl (cursor frontier : Atom) : Atom :=
   .expression
     [.symbol "mm-source-constant-commit", fixtureOwner, natAtom 0,
       natAtom 1, rawStatementAtom fixtureStatement,
       .symbol "dispatch-input", .symbol "dispatch-output", cursor, frontier]
 
-private def commitCanaryAtoms : List Atom :=
+def commitCanaryAtoms : List Atom :=
   [constantCommitRule,
    fixtureCommitControl objectRootKey (locatedNameAtom fixtureName),
    objectLinkAtom fixtureTransactionOwner objectRootKey
      (locatedNameAtom fixtureName) fixtureEntry,
    objectFrontierAtom fixtureOwner objectRootKey]
 
-private def commitCanarySpace : Space := commitCanaryAtoms.toFinset
+def commitCanarySpace : Space := commitCanaryAtoms.toFinset
 
 private theorem commitCanaryAtoms_nodup : commitCanaryAtoms.Nodup := by
   decide +kernel
@@ -1105,7 +1152,7 @@ theorem commitCanary_appends_exact_occurrence :
   rw [← commitCanary_fire_agreement]
   exact List.mem_toFinset.mpr (by decide +kernel)
 
-private def finishCanaryAtoms : List Atom :=
+def finishCanaryAtoms : List Atom :=
   [constantCommitFinishRule,
    fixtureCommitControl (locatedNameAtom fixtureName)
      (locatedNameAtom fixtureName),
@@ -1113,7 +1160,7 @@ private def finishCanaryAtoms : List Atom :=
      (locatedNameAtom fixtureName),
    sourceReloadRuleCaptureRow]
 
-private def finishCanarySpace : Space := finishCanaryAtoms.toFinset
+def finishCanarySpace : Space := finishCanaryAtoms.toFinset
 
 private theorem finishCanaryAtoms_nodup : finishCanaryAtoms.Nodup := by
   decide +kernel
@@ -1175,21 +1222,21 @@ theorem finishCanary_releases_source_reloader :
   rw [← finishCanary_fire_agreement]
   exact List.mem_toFinset.mpr (by decide +kernel)
 
-private def occupiedCanaryRequest : Atom :=
+def occupiedCanaryRequest : Atom :=
   .expression
     [.symbol "mm-source-constant-request", fixtureOwner, natAtom 0,
       natAtom 1, rawStatementAtom fixtureStatement,
       .symbol "dispatch-input", .symbol "dispatch-output",
       listAtom locatedNameAtom []]
 
-private def stagedPriorName : LocatedName :=
+def stagedPriorName : LocatedName :=
   { span := { fileId := "constant.mm", start := 11, stop := 14 }
     name := "setvar" }
 
-private def stagedPriorEntry : ObjectOccurrence :=
+def stagedPriorEntry : ObjectOccurrence :=
   { kind := .constant, occurrence := stagedPriorName }
 
-private def occupiedCanaryAtoms : List Atom :=
+def occupiedCanaryAtoms : List Atom :=
   [constantOccupiedRule,
    lookupFoundAtom fixtureOwner occupiedCanaryRequest fixtureName
      duplicatePrior,
@@ -1198,7 +1245,7 @@ private def occupiedCanaryAtoms : List Atom :=
    objectFrontierAtom fixtureTransactionOwner
      (locatedNameAtom stagedPriorName)]
 
-private def occupiedCanarySpace : Space := occupiedCanaryAtoms.toFinset
+def occupiedCanarySpace : Space := occupiedCanaryAtoms.toFinset
 
 private theorem occupiedCanaryAtoms_nodup : occupiedCanaryAtoms.Nodup := by
   decide +kernel
@@ -1266,12 +1313,12 @@ theorem occupiedCanary_inhabits_target_native_type :
 
 /-! ## Scanner/consumer reinstallation -/
 
-private def continuationReloadCanaryAtoms : List Atom :=
+def continuationReloadCanaryAtoms : List Atom :=
   [objectLookupReloadRule,
    objectLookupReloadTriggerAtom fixtureOwner] ++
     objectLookupStaticRows ++ constantLookupStaticRows
 
-private def continuationReloadCanarySpace : Space :=
+def continuationReloadCanarySpace : Space :=
   continuationReloadCanaryAtoms.toFinset
 
 private theorem continuationReloadCanaryAtoms_nodup :
@@ -1359,3 +1406,5 @@ theorem continuationReloadCanary_inhabits_target_native_type :
 #print axioms continuationReloadCanary_inhabits_target_native_type
 
 end Mettapedia.Languages.Metamath.MM2SourceConstantDeclaration
+
+end

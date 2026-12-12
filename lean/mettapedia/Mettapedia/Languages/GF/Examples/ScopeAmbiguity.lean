@@ -1,11 +1,13 @@
-import Mettapedia.Languages.GF.HandCrafted.Abstract
-import Mettapedia.Languages.GF.OSLFBridge_handcrafted
-import Mettapedia.Languages.GF.Typing
-import Mettapedia.Languages.GF.VisibleLayer
-import Mettapedia.Languages.GF.VisibleLayerGFInstance
-import Mettapedia.Languages.GF.StoreToLogicalForm
-import Mettapedia.Languages.GF.WorldModelVisibleBridge
-import Mettapedia.OSLF.QuantifiedFormula2
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.Abstract
+public import Mettapedia.Languages.GF.OSLFBridge_handcrafted
+public import Mettapedia.Languages.GF.Typing
+public import Mettapedia.Languages.GF.VisibleLayer
+public import Mettapedia.Languages.GF.VisibleLayerGFInstance
+public import Mettapedia.Languages.GF.StoreToLogicalForm
+public import Mettapedia.Languages.GF.WorldModelVisibleBridge
+public import Mettapedia.OSLF.QuantifiedFormula2
 
 /-!
 # End-to-End Example: "Every man loves a woman" (Scope Ambiguity)
@@ -29,6 +31,9 @@ The two readings are ordered: inverse ≤ surface (by `scope_ordering_qsemE2`).
 4. **Store → QFormula2**: Two distinct logical forms
 5. **BinaryEvidence ordering**: `∃∀ ≤ ∀∃`
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.Examples.ScopeAmbiguity
 

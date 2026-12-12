@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEContextOnTransform
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEContextOnTransform
 
 /-! The tag and payload of a local request, independently of its surrounding state. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

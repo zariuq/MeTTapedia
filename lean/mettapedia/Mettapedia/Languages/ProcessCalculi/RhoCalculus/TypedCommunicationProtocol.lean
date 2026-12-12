@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ReductionProtocolComparison
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Soundness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ReductionProtocolComparison
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Soundness
 
 /-!
 # A typed strict-core communication protocol for rho
@@ -16,6 +18,9 @@ The source is typed exactly.  The live semantic contractum is typed up to
 predicate.  This is the strongest theorem supplied by the existing native
 typing development without an additional agreement hypothesis.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

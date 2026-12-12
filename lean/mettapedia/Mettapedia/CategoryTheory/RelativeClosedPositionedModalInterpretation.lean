@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.RelativeClosedPositionedModalExpressions
-import Mettapedia.CategoryTheory.RelativeClosedRawFunctionReadout
-import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicNativeMeaning
-import Mettapedia.CategoryTheory.PositionedRewritePredicatePower
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedPositionedModalExpressions
+public import Mettapedia.CategoryTheory.RelativeClosedRawFunctionReadout
+public import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicNativeMeaning
+public import Mettapedia.CategoryTheory.PositionedRewritePredicatePower
 
 /-!
 # Independent readings of the complete positioned-modal expression
@@ -12,6 +14,9 @@ In a native higher-order doctrine the resulting complete arrow equals the
 independently constructed positioned-modal operation. This comparison is
 earned from classification and the quantified supplied-input readouts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CanonicalScopedRuleExecution
-import Mettapedia.OSLF.Syntax.ScopedOperationalCertification
+module
+
+public import Mettapedia.OSLF.Syntax.CanonicalScopedRuleExecution
+public import Mettapedia.OSLF.Syntax.ScopedOperationalCertification
 
 /-!
 # Canonical scoped execution and certified free rule evidence
@@ -11,6 +13,9 @@ actual executions. This comparison is conditional on successful compilation
 in the stated ambient context; nested calls use the already established
 scoped executor and require their own contextual compilation judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

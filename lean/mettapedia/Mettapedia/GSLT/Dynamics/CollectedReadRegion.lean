@@ -1,5 +1,7 @@
-import Mettapedia.Machines.RegionReadCollection
-import Mettapedia.GSLT.Dynamics.RegionPortfolio
+module
+
+public import Mettapedia.Machines.RegionReadCollection
+public import Mettapedia.GSLT.Dynamics.RegionPortfolio
 
 /-!
 # Root-derived operation collection as an observation-qualified route
@@ -13,6 +15,8 @@ The capacity is a logical root-entry budget, not an allocator byte estimate.
 Collection itself uses the finite-heap model; native tracing, allocation and
 concurrency require their own refinements.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

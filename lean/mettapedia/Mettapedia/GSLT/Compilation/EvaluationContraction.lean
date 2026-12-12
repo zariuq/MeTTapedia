@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationAdministration
-import Mettapedia.OSLF.MeTTaIL.BindingAgreement
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAdministration
+public import Mettapedia.OSLF.MeTTaIL.BindingAgreement
 
 /-! # Forward and inverse execution of the emitted contraction wrapper
 
@@ -9,6 +11,9 @@ and substitution take place on the guest operand, and the fresh continuation
 cannot change any old variable's lookup. Guest operands themselves may
 contain binders.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 namespace Administration
@@ -34,7 +39,7 @@ theorem FlatRule.instances {rule : RewriteRule} (h : FlatRule rule) (s t : Patte
   have matcher := matchRule_eq_matchPattern (leftByCapture_of_binderFree h.ordinary
     (binderFree_of_isMatchCorrectAux _ h.left)) s
   have builder (bs : Bindings) : ruleReduct? rule bs = some (applyBindings bs rule.right) := by
-    rw [ruleReduct?_of_undeclared h.ordinary]
+    rw [ruleReduct?_of_undeclared h.ordinary (keepsCaptures_of_premiseFree h.plain (binderFree_of_isMatchCorrectAux _ h.left))]
     exact congrArg some (applyBindingsScoped_zero_of_binderFree _ _ _ (binderFree_of_isMatchCorrectAux _ h.right))
   simp only [Fires,h.plain,eq_self,true_and,matcher,builder,Option.some.injEq]
   constructor

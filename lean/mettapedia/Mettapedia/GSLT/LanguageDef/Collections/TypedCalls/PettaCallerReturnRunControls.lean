@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnRunFixtures
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnOrdinaryRuns
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnRefusalRuns
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnMultiplicityRuns
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnSuspensionRuns
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnRunFixtures
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnOrdinaryRuns
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnRefusalRuns
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnMultiplicityRuns
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnSuspensionRuns
+
+@[expose] public section
 
 /-! # Kernel-checked executions of the live-source typed return fixtures -/
 
@@ -52,3 +56,5 @@ theorem restarting_from_the_old_body_repeats_an_effect :
   PettaCallerReturnRuns.Replayed.execution
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnRunControls
+
+end

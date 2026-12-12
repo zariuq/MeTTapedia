@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyEnclosure
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyProducts
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyIdentity
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyW
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualAuthoredGeneratedFamilies
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyEnclosure
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyProducts
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyIdentity
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyW
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualAuthoredGeneratedFamilies
 
 /-!
 # Generated dependent families in the varying untyped graph model
@@ -20,6 +22,9 @@ retains literal receipt values. Material equality can identify those
 values, so this does not assert faithful extensional encoding of every
 native type or closure under all upper-level families.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

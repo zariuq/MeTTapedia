@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Compilation.EvaluationSourceInventory
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationSourceInventory
 
 /-! # Unique evaluator entry rows in the source-generated inventory -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -13,11 +18,12 @@ theorem ret_ne_eval (n : Layout) (a b : String) : n.ret a ≠ n.eval b := by
   have impossible := congrArg (fun s : String => s.toList.head?) rest
   simp at impossible
 
-private theorem reduce_ne_eval (n : Layout) (a b : String) : n.reduce a ≠ n.eval b := by
+protected theorem reduce_ne_eval (n : Layout) (a b : String) : n.reduce a ≠ n.eval b := by
   intro eq
   have rest : "Reduce_" ++ a = "Eval_" ++ b := (String.append_right_inj n.stem).mp (by simpa only [Layout.reduce,Layout.eval,String.append_assoc] using eq)
   have impossible := congrArg (fun s : String => s.toList.head?) rest
   simp at impossible
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (reduce_ne_eval)
 
 theorem source_entry {n : Layout} (s : Spec) (g : GrammarRule) (ps : List OperandSlot) :
     ∃ r, (controlRules n s g ps).take 1 = [r] ∧ ∃ xs k,

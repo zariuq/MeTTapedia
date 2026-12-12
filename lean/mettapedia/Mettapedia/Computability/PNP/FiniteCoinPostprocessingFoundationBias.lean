@@ -1,11 +1,13 @@
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactCore
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactInjective
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactObservedLeftInverse
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactObservedInjective
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactTolerance
-import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactCollision
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+module
+
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactCore
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactInjective
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactObservedLeftInverse
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactObservedInjective
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactTolerance
+public import Mettapedia.Computability.PNP.FiniteCoinPostprocessingFoundationExactCollision
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Finite-coin postprocessing: signed-bias accounting
@@ -13,6 +15,8 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 Signed fiber-bias, preimage-sum, collision, and opposite-bias accounting lemmas
 for deterministic postprocessing.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -8,8 +8,11 @@ structural elaborability derivation recording the successful bounded match at
 each deterministic spine boundary; semantic soundness is discharged
 separately through the declarative beta typing judgment.
 -/
+module
 
-import Mettapedia.GSLT.LanguageDef.Pure.BetaAtomicRefinement
+public import Mettapedia.GSLT.LanguageDef.Pure.BetaAtomicRefinement
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.PureBetaAtomicRoot
 

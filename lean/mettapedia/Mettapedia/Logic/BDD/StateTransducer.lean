@@ -1,4 +1,6 @@
-import Mettapedia.Logic.BDD.StatePredicates
+module
+
+public import Mettapedia.Logic.BDD.StatePredicates
 
 /-!
 # Guarded synchronous state transducers
@@ -10,6 +12,8 @@ An executable invariant check certifies that enabled transitions preserve a
 declared valid-state domain. Negation and predecessor operations retain that
 domain explicitly rather than introducing invalid encoded states.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

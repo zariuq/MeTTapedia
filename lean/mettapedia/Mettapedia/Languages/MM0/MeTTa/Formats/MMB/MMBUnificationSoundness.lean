@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBMachineSoundness
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBMachineSoundness
 
 /-!
 # MMB source slots and the retained unification machine
@@ -8,6 +10,9 @@ the existing kernel substitution judgment. Reserved source slots carry no
 completed substitution evidence. Source order and pointer identity are
 retained; this module does not introduce another unifier or expression checker.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -568,22 +573,22 @@ end
 
 namespace Controls
 
-private def declaration : TermDecl := ⟨[.regular 0 ∅], 0, ∅⟩
-private def signature : TermSignature := fun term => if term = 0 then some declaration else none
+def declaration : TermDecl := ⟨[.regular 0 ∅], 0, ∅⟩
+def signature : TermSignature := fun term => if term = 0 then some declaration else none
 private def context : Context := [.bound 0, .bound 0, .bound 0]
-private def variableType : ExprType := ⟨0, true, {2}⟩
-private def applicationType : ExprType := ⟨0, false, {2}⟩
-private def store : List Alloc :=
+def variableType : ExprType := ⟨0, true, {2}⟩
+def applicationType : ExprType := ⟨0, false, {2}⟩
+def store : List Alloc :=
   [⟨.var 2, variableType⟩, ⟨.app 0 [0], applicationType⟩, ⟨.app 0 [1], applicationType⟩]
-private def sourceInner : Preterm := .app (.term 0) (.var 0)
-private def sourceOuter : Preterm := .app (.term 0) sourceInner
-private def imageInner : Preterm := .app (.term 0) (.var 2)
-private def imageOuter : Preterm := .app (.term 0) imageInner
-private def arity : Nat → Option Nat := fun term => (signature term).map (·.arguments.length)
-private def savedSource : Statements.Decoding :=
+def sourceInner : Preterm := .app (.term 0) (.var 0)
+def sourceOuter : Preterm := .app (.term 0) sourceInner
+def imageInner : Preterm := .app (.term 0) (.var 2)
+def imageOuter : Preterm := .app (.term 0) imageInner
+def arity : Nat → Option Nat := fun term => (signature term).map (·.arguments.length)
+def savedSource : Statements.Decoding :=
   ⟨[some (.var 0), some sourceOuter, some sourceInner], []⟩
-private def before : Unifier := ⟨[2], [(0, false)], [], []⟩
-private def after : Unifier := ⟨[], [(0, false), (2, true), (1, true)], [], []⟩
+def before : Unifier := ⟨[2], [(0, false)], [], []⟩
+def after : Unifier := ⟨[], [(0, false), (2, true), (1, true)], [], []⟩
 private def commands : List UnifyCmd := [.termSave 0, .termSave 0, .ref 0]
 
 private theorem variable_decode : Soundness.decode store 0 = some (.var 2) := by

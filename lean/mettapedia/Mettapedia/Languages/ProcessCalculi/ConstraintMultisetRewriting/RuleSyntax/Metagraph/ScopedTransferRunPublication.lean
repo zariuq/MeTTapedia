@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferPublication
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferSchedules
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferPublication
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferSchedules
 
 /-! # Physical read/take/make witnesses for a whole admitted scoped run
 Each selected transfer contributes an actual ordinary firing on the
@@ -7,6 +9,9 @@ existing storage presentation. The emitted order, assignment and read
 observations are those of the source execution. This realization uses a
 writer restricted to the selected destination after the original writer
 has authorized the operation; it is not permission to bypass host seals. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransfers.Physical
 open Mettapedia.OSLF.Binding

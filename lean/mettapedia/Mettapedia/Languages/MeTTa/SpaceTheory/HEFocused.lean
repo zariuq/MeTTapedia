@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecution
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecution
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # The active scope of a live HE step
@@ -11,6 +13,9 @@ step, returning to a parent, and publishing to the observer. It is an exact
 reorganization of the contextual source judgment, including steps that
 change the world.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MM0.MeTTa.Kernel.BoundTyping
-import Mettapedia.Languages.MM0.MeTTa.Kernel.TypingResults
-import Mettapedia.Languages.MM0.MeTTa.Data.TableAccess
-import Mettapedia.Languages.MM0.MeTTa.Data.InferenceCache
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.BoundTyping
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.TypingResults
+public import Mettapedia.Languages.MM0.MeTTa.Data.TableAccess
+public import Mettapedia.Languages.MM0.MeTTa.Data.InferenceCache
 
 /-!
 # Inference paths in the retained MM0 program
@@ -11,6 +13,9 @@ the concrete cache. Term-table readings are stated explicitly: a cache handle
 does not establish a frozen signature. The recursive application branch is
 separate from the leaf paths below.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -28,7 +33,7 @@ open ListAccess (optionValue)
 open TableAccess (tableValue declarationRows)
 open Presentation.ComputationalTyping (signatureOf)
 
-private def equation : SpaceSemantics.Equation :=
+def equation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 133)[132]'(by decide +kernel)
 
 private theorem unique :
@@ -37,7 +42,7 @@ private theorem unique :
 private theorem formals :
     equation.arguments = [.var "table", .var "context", .var "expression"] := by decide
 
-private def environment (terms : Atom) (context : Context) (expression : Preterm) : Subst :=
+def environment (terms : Atom) (context : Context) (expression : Preterm) : Subst :=
   [("expression", Data.preterm expression), ("context", Data.context context), ("table", terms)]
 
 private def cases : SpaceSemantics.Cases :=
@@ -724,7 +729,7 @@ theorem refusal_iff_source_returns_none (handle cache : Handle) (entries : List 
 
 namespace Controls
 
-private def emptyState (cache : Handle) : State :=
+def emptyState (cache : Handle) : State :=
   { Effects.empty with
     next := 2,
     cells := fun name => if name = InferenceCache.cell then some (Effects.handleValue cache) else none }

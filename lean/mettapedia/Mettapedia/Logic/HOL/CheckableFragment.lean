@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ConversionTiers
+module
+
+public import Mettapedia.Logic.HOL.ConversionTiers
 
 /-!
 # Knowing the fragment: hinted raw certificates and a decidable fragment test
@@ -24,6 +26,8 @@ hint this is the only answer (`omega_outside`). Refusal outside the fragment is
 not a claim that the certificate is wrong: it says the certificate carries no
 evidence that conversion terminates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

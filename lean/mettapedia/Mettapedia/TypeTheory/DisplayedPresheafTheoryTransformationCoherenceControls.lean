@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafTheoryTransformationCoherence
-import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafTheoryTransformationCoherence
+public import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
 
 /-!
 # Witness-sensitive controls for theory transformations
@@ -9,6 +11,9 @@ increments the supplied witness and the other resets it. A nonidentity
 postcomposition exchanges those arrows. The canonical horizontal action
 therefore computes a different result while retaining its composition law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

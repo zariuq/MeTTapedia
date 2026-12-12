@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.M0GCFlatBodyLoaderCorrespondence
+module
+
+public import Mettapedia.GSLT.LanguageDef.M0GCFlatBodyLoaderCorrespondence
 
 /-!
 # Fixed-offset header-parser refinement for M0GC
@@ -16,6 +18,8 @@ loads implement these readers, or that a compiler preserves those operations.
 It also does not yet connect the original-body checksum to re-encoding of the
 decoded tables.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.M0GCFlatHeaderLoaderCorrespondence
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence
+module
+
+public import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence
 
 /-!
 # Checking a selected typed occurrence
@@ -8,6 +10,8 @@ of authored grammar declarations. Replay follows those choices directly. It
 does not enumerate the other source sites or discard alternative typings.
 Local typing is checked by the existing declaration-derived typing checker.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

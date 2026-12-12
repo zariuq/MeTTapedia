@@ -1,5 +1,11 @@
-import Mettapedia.Machines.IncrementalConformance.CallableForeignBoundary
+module
 
+public import Mettapedia.Machines.IncrementalConformance.CallableForeignBoundary
+import all Mettapedia.Machines.IncrementalConformance.CallableForeignBoundary
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
+import all Mettapedia.Machines.IncrementalConformance.CallableMatchingBoundary
+import all Mettapedia.Machines.IncrementalConformance.CallableObservationBoundary
 /-!
 # Authored names and generated callable identities
 
@@ -14,6 +20,9 @@ space does not supply that distinction. They do not certify a native repair.
 Exact representation recovery is stronger than preserving an alias-aware
 observer: deliberately equating a name and its callable is not prohibited.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

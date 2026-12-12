@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedBagWitnesses
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.DynamicCountRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedBagWitnesses
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.DynamicCountRuns
 
 /-! # A concrete walk of the guarded bag, with every take and read witness
 Rule data has meaning over atom values; physical selections use the supplied
 occurrence identities. Every guard is evaluated on entry. The list walk
 implements the occurrence semantics up to permutation, including repeats. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedBagSearch
 open CollectionMembers GuardedBagWitnesses
 open StableCountRuns (Law Full)

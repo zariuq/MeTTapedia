@@ -1,0 +1,3 @@
+(theorem lemK ((x tm) (t tm ()) (c tm ())) () (eq (app (lam x t) c) t) ()
+  (beta (x c t t) (sb_nf (x c t))))
+(theorem p9exchange ((x tm) (u tm) (v tm)) () (eq (app (lam x u) u) u) () (lemK (x v u)))

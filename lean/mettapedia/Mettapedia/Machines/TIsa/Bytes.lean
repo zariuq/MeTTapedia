@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.Scalar
-import Mettapedia.Machines.TIsa.Footprint
-import Mathlib.Tactic.IntervalCases
+module
+
+public import Mettapedia.Machines.TIsa.Scalar
+public import Mettapedia.Machines.TIsa.Footprint
+public import Mathlib.Tactic.IntervalCases
 
 /-!
 # Little-endian words at the native byte boundary
@@ -9,6 +11,8 @@ The resource semantics addresses bytes. This interface proves the concrete
 word packing used by load/store templates, including signed and unsigned
 32-bit reads. The proofs use bitwise extensionality and kernel reduction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

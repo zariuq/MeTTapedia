@@ -1,4 +1,10 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordSetStore
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordSetStore
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordPublicationRules
+public meta import Mettapedia.GSLT.Compilation.EvaluationLocalWordPublicationRules
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+public meta import Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
 /-! # Where a published value or pending redex came from
 
@@ -7,6 +13,9 @@ or contraction. Releasing one cannot publish an answer directly. A newly
 published answer has a matching return at halt in the preceding snapshot.
 The corresponding predecessor of a pending result has zero beta fuel.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.Publication
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -205,14 +214,14 @@ theorem load_supported (mode term fuel : Atom) :
 
 namespace Controls
 
-private def when_ : Atom := .grounded (.string "when")
+def when_ : Atom := .grounded (.string "when")
 private def select := form "rule" [.symbol "words.when.y",
   form "read" [form "w-choice" [.symbol "yes",when_,.var "on",.var "off"]],form "make" [.var "on"]]
 private theorem installed : select ∈ Protocol.rules := by decide
 
-private def value := form "fv" [.grounded (.string "a")]
-private def fabricated := form "w-done" [value,.symbol "nil"]
-private def seedChoice := form "w-choice" [.symbol "yes",when_,fabricated,.symbol "idle"]
+def value := form "fv" [.grounded (.string "a")]
+def fabricated := form "w-done" [value,.symbol "nil"]
+def seedChoice := form "w-choice" [.symbol "yes",when_,fabricated,.symbol "idle"]
 
 /-- Even the correct installed program will release a publication supplied
 as a continuation in a fabricated initial choice. There was no prior return

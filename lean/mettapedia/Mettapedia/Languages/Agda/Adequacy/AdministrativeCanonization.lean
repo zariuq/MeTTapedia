@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Agda.Adequacy.AdministrativeCanonizationCore
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.AdministrativeCanonizationCore
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

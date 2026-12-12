@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Atomspace
-import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslateStableCommon
-import Mettapedia.Languages.MeTTa.Translation.HEPeTTaSound
-import Mettapedia.Languages.MeTTa.HE.RecursiveExecution
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atomspace
+public import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslateStableCommon
+public import Mettapedia.Languages.MeTTa.Translation.HEPeTTaSound
+public import Mettapedia.Languages.MeTTa.HE.RecursiveExecution
 
 /-!
 # HE↔PeTTa Operational Bridge Fragments
@@ -39,6 +41,9 @@ below are therefore vacuous until a genuine common state contract is added.
   LICS 2002; P. W. O'Hearn, *Resources, Concurrency, and Local Reasoning*, TCS 375(1–3), 2007
   (store handle non-interference and fresh-handle disjointness).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Translation
 

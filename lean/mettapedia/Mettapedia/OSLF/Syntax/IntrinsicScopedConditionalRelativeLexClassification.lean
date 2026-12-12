@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IndexedRuleRelativeLexClassification
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalFiniteContextSemantics
+module
+
+public import Mettapedia.OSLF.Syntax.IndexedRuleRelativeLexClassification
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalFiniteContextSemantics
 
 /-!
 # Relative finite-limit semantics of authored scoped conditional rules
@@ -10,6 +12,8 @@ finite-list and relative finite-limit equivalences therefore apply to its
 actual rule polynomial. This is the fixed-binding-model operational layer of
 the larger classifying theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

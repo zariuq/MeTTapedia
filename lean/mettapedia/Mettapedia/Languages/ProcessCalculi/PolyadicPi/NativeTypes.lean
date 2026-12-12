@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingLambda
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredCommunication
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingLambda
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredCommunication
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # Native predicates of the supported name-passing interpretation
@@ -20,6 +22,8 @@ Proposition 32 are distinct comparisons. NamePassingSpine supplies two-sided
 returned-function reachability for the environment fragment; unrestricted
 logical preservation needs its own observer obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

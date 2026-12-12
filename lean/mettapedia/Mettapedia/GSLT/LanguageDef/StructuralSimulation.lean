@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.SymbolMapSimulation
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.GSLT.LanguageDef.SymbolMapSimulation
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # Structural simulation and its operational controls
@@ -20,6 +22,9 @@ The default evaluator requires that the built-in relation name `"eq"`
 remain fixed.  Renaming it would discard successful equality queries; the
 negative control checks that premise boundary explicitly.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.StructuralSimulation
 
@@ -125,14 +130,14 @@ A two-constructor source language with one premise-free rewrite, a genuine
 constructor renaming into a validated target that also carries one extra
 rule, and a concrete step transported by the headline theorem. -/
 
-private def sourceRuleAB : RewriteRule :=
+def sourceRuleAB : RewriteRule :=
   { name := "step-a-b"
     typeContext := []
     premises := []
     left := .apply "a" []
     right := .apply "b" [] }
 
-private def simulationSourceLanguage : LanguageDef :=
+def simulationSourceLanguage : LanguageDef :=
   { name := "simulation-source"
     types := [TypeDecl.plain "Proc"]
     terms :=
@@ -141,21 +146,21 @@ private def simulationSourceLanguage : LanguageDef :=
     equations := []
     rewrites := [sourceRuleAB] }
 
-private def targetRuleAB : RewriteRule :=
+def targetRuleAB : RewriteRule :=
   { name := "step-a-b"
     typeContext := []
     premises := []
     left := .apply "sim:a" []
     right := .apply "sim:b" [] }
 
-private def targetRuleCA : RewriteRule :=
+def targetRuleCA : RewriteRule :=
   { name := "step-c-a"
     typeContext := []
     premises := []
     left := .apply "sim:c" []
     right := .apply "sim:a" [] }
 
-private def simulationTargetLanguage : LanguageDef :=
+def simulationTargetLanguage : LanguageDef :=
   { name := "simulation-target"
     types := [TypeDecl.plain "Proc"]
     terms :=
@@ -167,7 +172,7 @@ private def simulationTargetLanguage : LanguageDef :=
 
 /-- Prefix-tagging symbol action on constructors; every other namespace is
 untouched, so the builtin relation name `"eq"` is fixed. -/
-private def taggingSymbols : LanguageDefSymbolMap where
+def taggingSymbols : LanguageDefSymbolMap where
   sort := _root_.id
   constructor := fun name => "sim:" ++ name
   relation := _root_.id
@@ -327,7 +332,7 @@ theorem simulation_is_one_way :
 /-- Constructor injectivity is load-bearing for matcher equivariance: a
 collapsing action makes distinct constructors match after mapping, so the
 mapped match set strictly exceeds the image of the source match set. -/
-private def collapseConstructors : LanguageDefSymbolMap :=
+def collapseConstructors : LanguageDefSymbolMap :=
   { LanguageDefSymbolMap.id with constructor := fun _ => "collapsed" }
 
 theorem matchPattern_equivariance_requires_injectivity :
@@ -341,7 +346,7 @@ theorem matchPattern_equivariance_requires_injectivity :
 /-- The `"eq"`-naming condition on `engineBasePremises_empty_maps_results` is
 required: an action that renames the builtin relation name silences the
 builtin equality tuples in the image, losing a source result. -/
-private def renameEqSymbols : LanguageDefSymbolMap :=
+def renameEqSymbols : LanguageDefSymbolMap :=
   { LanguageDefSymbolMap.id with
     relation := fun name => if name = "eq" then "builtin-eq" else name }
 

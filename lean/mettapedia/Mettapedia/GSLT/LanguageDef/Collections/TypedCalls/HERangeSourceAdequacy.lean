@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceComposition
 
 /-!
 # Authored recursive range source-to-frontier adequacy
@@ -12,6 +14,8 @@ One induction consumes earned local source ports, never a recursive result
 or a completed body oracle. Historical wrappers retain the stored-type
 profile; other checked type-service instances use the same induction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -44,7 +48,7 @@ theorem empty_range_world {World : Type} (ports : HERangeWorldProtocol.Ports Wor
   intro after
   apply HERangeSourceComposition.if_source_of_branch_world ports world policy after live scope lower upper expected demand [.symbol "Empty"]
   intro name frame
-  refine ⟨[(.symbol "Empty", frame)], ?_, ?_, rfl⟩
+  refine ⟨[(.symbol "Empty", HEAliasExplicitFrames.explicitFrame frame)], ?_, ?_, rfl⟩
   · simpa [branch, stopped, HERangeEquationFrontiers.emptyCall, HERangeSourceProgram.emptyPattern,
       HEIfSourceSelection.Range.yes] using
       HERangeWorldEntry.empty_atom ports world policy frame live scope (.var name)
@@ -311,12 +315,13 @@ theorem cut_recursion_source (minimal : Minimal.Services) (policy : Policy) (bef
     (live : List Atom) (scope : List String) (lower : Int) :
     Stateful.AtomRel (environment minimal) space () live scope
       (HERangeSuperposeSource.call [.grounded (.int lower), HERangeEquationFrontiers.emptyCall]) Atom.undefinedType before
-      [(.grounded (.int lower), before), (.symbol "Empty", before)] () (policy := policy) := by
+      [(.grounded (.int lower), before), (.symbol "Empty", HEAliasExplicitFrames.explicitFrame before)] ()
+      (policy := policy) := by
   have children : List.Forall₂ (fun item rows =>
       ¬FunctionPending policy item ∧ item.erase ≠ Atom.notReducible ∧ ¬IsEmptyOrErrorRel item.erase ∧
       Stateful.AtomRel (environment minimal) space () live scope item Atom.undefinedType before rows () (policy := policy))
       [.grounded (.int lower), HERangeEquationFrontiers.emptyCall]
-      [[(.grounded (.int lower), before)], [(.symbol "Empty", before)]] := by
+      [[(.grounded (.int lower), before)], [(.symbol "Empty", HEAliasExplicitFrames.explicitFrame before)]] := by
     refine .cons ⟨?_, ?_, ?_, HERangeSuperposeSource.number_undefined minimal policy before live scope lower⟩
       (.cons ⟨?_, ?_, ?_, HERangeUntypedEntry.empty_atom minimal policy before live scope Atom.undefinedType (by decide) (by decide)⟩ .nil)
     all_goals simp [HERangeEquationFrontiers.emptyCall, HERangeSourceProgram.emptyPattern,
@@ -325,7 +330,8 @@ theorem cut_recursion_source (minimal : Minimal.Services) (policy : Policy) (bef
   simpa only [List.flatten_cons, List.flatten_nil, List.append_nil, List.singleton_append] using
     HERangeSuperposeSource.source minimal policy before live scope
       [.grounded (.int lower), HERangeEquationFrontiers.emptyCall]
-      [[(.grounded (.int lower), before)], [(.symbol "Empty", before)]] Atom.undefinedType (by decide) (by decide)
+      [[(.grounded (.int lower), before)], [(.symbol "Empty", HEAliasExplicitFrames.explicitFrame before)]]
+      Atom.undefinedType (by decide) (by decide)
       (by simp [HERangeEquationFrontiers.emptyCall, HERangeSourceProgram.emptyPattern, Entry.Value.erase_ofAtom,
         Entry.Value.erase, TypeSubst.typeVarsList, TypeSubst.typeVars]) (by simp) children
       (by

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.SourceProducerCardinality
+module
+
+public import Mettapedia.Machines.SourceProducerCardinality
 
 /-!
 # Kernel-checked controls of the source producer cardinality development
@@ -7,6 +9,9 @@ Concrete runs, refusals and observations of the body/call worker, its admission,
 weighted, authored, handoff, publication and calling-mode layers. Each control is stated
 in the namespace of the layer it exercises.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -2105,7 +2110,7 @@ end BodyCallShared.Weighted.Authored.Handoff
 
 namespace PreparationControls
 
-private def constant (body : Code Nat) : Code Nat :=
+def constant (body : Code Nat) : Code Nat :=
   DecisionTree.code ⟨body, body, body, body⟩
 
 def committedPrefix : List (Equation Nat) :=
@@ -2269,11 +2274,11 @@ namespace Controls
 open _root_.Mettapedia.Machines.SourceProducerCardinality.BodyCallWeighted.Controls
   (build callback noFallback)
 
-private def encode (row : BodyCall.WeightedSource.Row Nat Nat) :
+def encode (row : BodyCall.WeightedSource.Row Nat Nat) :
     Cursor.Fold.OwnedSequence.Returned (BodyCall.WeightedSource.Row Nat Nat) Nat :=
   ⟨row, if row.2 = [2, 3] then 11 else 22, .completed, [row]⟩
 
-private def observation (_ : Compact.Attachment.Call build callback noFallback
+def observation (_ : Compact.Attachment.Call build callback noFallback
     (selection Authored.Controls.branches)
     (Context := List (BodyCall.WeightedSource.Row Nat Nat) × Unit)) :
     Cursor.Fold.OwnedSequence.Returned (BodyCall.WeightedSource.Row Nat Nat) Nat :=
@@ -2291,7 +2296,7 @@ theorem actual_closed_records_and_zero_bag :
       | .returned rows => some rows
       | _ => none) = some [] := by decide
 
-private def unfinished := Compact.Attachment.resumeCallSource build callback noFallback
+def unfinished := Compact.Attachment.resumeCallSource build callback noFallback
   (selection Authored.Controls.branches) 0 1
   (reader build callback noFallback Authored.Controls.branches (fun (_ : Unit) _ => (true, ())))
   (Compact.Attachment.openCall build callback noFallback (selection Authored.Controls.branches)
@@ -2304,10 +2309,10 @@ theorem zero_source_grant_is_neither_closed_nor_an_observation :
     Compact.Attachment.complete build callback noFallback (selection Authored.Controls.branches) unfinished = false := by
   decide
 
-private def handoffProgram : List (Equation Nat) :=
+def handoffProgram : List (Equation Nat) :=
   [⟨⟨.any, .any⟩, false, .singleton 7⟩, ⟨⟨.any, .any⟩, false, .unsupported⟩]
 
-private def handedOff := Authored.Controls.accepted Authored.Controls.branches handoffProgram []
+def handedOff := Authored.Controls.accepted Authored.Controls.branches handoffProgram []
 
 theorem actual_handoff_is_one_observation_with_earned_prefix :
     (match reply build callback noFallback Authored.Controls.branches encode observation handedOff with

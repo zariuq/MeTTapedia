@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpening
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpening
 
 /-!
 # Closing a single opened active private binder
@@ -9,6 +11,9 @@ Finite linear marking, together with absence from replicated active bodies,
 allows the opened name to be closed again without changing the supplied term.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpening
@@ -17,7 +22,7 @@ open Mettapedia.OSLF.Binding
 open Mettapedia.Languages.ProcessCalculi.PolyadicPi
 open Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarking
 
-private def usedNumber (occurrences : Nat) : Nat := if occurrences = 0 then 0 else 1
+def usedNumber (occurrences : Nat) : Nat := if occurrences = 0 then 0 else 1
 
 def contribution {Γ : Ctx sig} (selected : Bool) (body : Proc (.nm :: Γ)) : Nat :=
   if selected then usedNumber (countVar (Var.zero : Var (.nm :: Γ) .nm) body) else 0

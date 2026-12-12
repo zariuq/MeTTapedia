@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalAnnotatedReading
-import Mettapedia.Logic.HOL.CheckableFragment
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalAnnotatedReading
+public import Mettapedia.Logic.HOL.CheckableFragment
 
 /-!
 # A certifying reader for the annotated natural predicate fragment
@@ -11,6 +13,9 @@ their simple carrier types. Unsupported formers and mismatched applications
 return no reading. This is a fragment reader, not a dependent typechecker or
 a conversion search procedure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

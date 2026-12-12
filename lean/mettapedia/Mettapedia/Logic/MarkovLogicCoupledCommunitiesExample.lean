@@ -1,5 +1,7 @@
-import Mettapedia.Logic.MarkovLogicCoupledSubsystems
-import Mettapedia.Logic.MarkovLogicInfiniteVariableNeighborhoodWorldOfViews
+module
+
+public import Mettapedia.Logic.MarkovLogicCoupledSubsystems
+public import Mettapedia.Logic.MarkovLogicInfiniteVariableNeighborhoodWorldOfViews
 
 /-!
 # Worked Example: Two Communities Sharing a Protected Carrier
@@ -24,6 +26,9 @@ changes outside the carrier.
 carrier would no longer be interaction-closed and the exact theorem would
 fail.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicCoupledCommunitiesExample
 

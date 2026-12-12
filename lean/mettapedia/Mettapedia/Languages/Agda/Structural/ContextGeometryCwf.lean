@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.ContextGeometry
-import Mettapedia.OSLF.Syntax.BindingTelescopeCwf
+module
+
+public import Mettapedia.Languages.Agda.Structural.ContextGeometry
+public import Mettapedia.OSLF.Syntax.BindingTelescopeCwf
 
 /-!
 # The raw structural Agda telescope CwF
@@ -9,6 +11,8 @@ extension stores the actual annotated code, and substitution can change that
 code. A tagged term is not a typing derivation. No formation admission or
 Agda static adequacy is asserted by the raw CwF or its controls.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

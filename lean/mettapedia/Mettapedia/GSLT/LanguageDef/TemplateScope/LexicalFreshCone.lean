@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.SpectrumTheorems
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.SpectrumTheorems
 
 /-!
 # Template scope: the cone law, as an instance of the sequential binding discipline
@@ -27,6 +29,8 @@ introduces a new slot (another identity), and a shared or `unify` pattern
 refines.  Neither is the 8/07 shadow step (`shadowStep`), which this
 evaluator never performs.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

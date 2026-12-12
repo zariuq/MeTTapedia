@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResolutionTabling
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResolutionTabling
 
 /-!
 # Tabling modulo the knowledge
@@ -19,6 +21,8 @@ the one-frame step (`Observation.ModuloEquivalent.bisimulation`). For resolution
   variables (`ModuloVariant.answers`), so a table keyed by this equivalence answers every call it
   identifies.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

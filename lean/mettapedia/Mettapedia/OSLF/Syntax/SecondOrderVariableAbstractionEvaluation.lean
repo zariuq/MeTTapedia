@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SecondOrderVariableAbstractionNaturality
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderVariableAbstractionNaturality
 
 /-!
 # Evaluating fresh-parameter abstraction
@@ -8,6 +10,8 @@ can be supplied with actual parameter values. Instantiating the resulting
 closed body is the same operation as substituting those values into the
 original body, with the original metavariable assignment retained.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

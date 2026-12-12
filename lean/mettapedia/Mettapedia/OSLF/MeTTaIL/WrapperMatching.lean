@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.WrapperNormal
-import Mettapedia.OSLF.MeTTaIL.QuoteDropMatching
+module
+
+public import Mettapedia.OSLF.MeTTaIL.WrapperNormal
+public import Mettapedia.OSLF.MeTTaIL.QuoteDropMatching
 
 /-!
 # Matching at wrapper normal forms
@@ -12,6 +14,9 @@ form (`wrapperInner`): a rest of one element is still a collection of one elemen
 is never an ordinary metavariable of the same pattern, so a repeated metavariable stays repeated
 (`matches_wrapper`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

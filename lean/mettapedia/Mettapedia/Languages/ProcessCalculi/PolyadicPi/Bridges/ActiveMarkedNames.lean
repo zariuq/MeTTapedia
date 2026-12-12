@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarking
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarking
 
 /-!
 # Actual channel and payload keys for traced active prefixes
@@ -10,6 +12,9 @@ transports preserve target observation inclusion, including private-name
 exchange and extrusion. This constrains the names of recovered origins;
 constructor marks alone would not establish channel ownership.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

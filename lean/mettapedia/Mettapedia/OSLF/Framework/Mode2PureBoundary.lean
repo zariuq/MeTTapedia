@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.Mode2Skeleton
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Core
+module
+
+public import Mettapedia.OSLF.Framework.Mode2Skeleton
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Core
 
 /-!
 # Mode2PureBoundary
@@ -9,6 +11,9 @@ Conservative pure-mode boundary facts for the current mode skeleton:
 - no runtime/behavioral morphisms into or out of pure (yet)
 - specialization to `twoSortDependent` runtime/behavioral objects
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.Mode2PureBoundary
 

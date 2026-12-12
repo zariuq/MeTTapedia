@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalControls
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalControls
+public import Mathlib.Logic.Relation
 
 /-!
 # Control: rational trees as types break normalization
@@ -17,6 +19,8 @@ So normalization of typable terms, a theorem for simple types over finite trees 
 fails over rational types. Type syntax keeps its occurs check; the rational-tree fibre is a profile
 for object terms only.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

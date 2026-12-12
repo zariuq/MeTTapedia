@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.ContextualMetavariableAssignment
-import Mettapedia.OSLF.Syntax.PresentationSemantics
-import Mettapedia.OSLF.Syntax.RhoCommunicationSchema
-import Mettapedia.OSLF.Syntax.SyntacticTermPresheaf
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualMetavariableAssignment
+public import Mettapedia.OSLF.Syntax.PresentationSemantics
+public import Mettapedia.OSLF.Syntax.RhoCommunicationSchema
+public import Mettapedia.OSLF.Syntax.SyntacticTermPresheaf
 
 /-!
 # Root rule occurrences in an ambient context
@@ -12,6 +14,8 @@ same ambient context. Both are transported when that context is substituted.
 This gives the root-event part of the context-indexed operational graph. The
 one-hole contextual closure and equation-class graph require further work.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -270,7 +274,7 @@ namespace RhoExample
 
 open Mettapedia.OSLF.Binding.RhoSchema
 
-private abbrev openContext : Ctx sig := [Srt.pr]
+abbrev openContext : Ctx sig := [Srt.pr]
 
 /-- The communication continuation ignores its received name and returns
 the process variable from the surrounding context. -/

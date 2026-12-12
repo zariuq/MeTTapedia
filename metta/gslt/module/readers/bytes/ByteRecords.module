@@ -21,19 +21,8 @@ Module ByteRecords {
     }
   }
   Theory Carrier(s: scalars.Values) {
-    s Types { FieldKind; FieldLayout; Operand; WordList; Pair; PairList; Operands; Record; Records; Schema; Schemas; FoundLayout; }
+    SchemaData(s) Types { Operand; WordList; Pair; PairList; Operands; Record; Records; }
     Terms {
-      WordField . FieldKind ::= "word";
-      BytesField . FieldKind ::= "bytes";
-      WordsField . FieldKind ::= "words";
-      PairsField . FieldKind ::= "pairs";
-      FieldsEnd . FieldLayout ::= "fields_end";
-      FieldNext . FieldLayout ::= "field_next" "(" FieldKind "," FieldLayout ")";
-      RecordSchema . Schema ::= "schema" "(" Byte "," FieldLayout ")";
-      SchemasNil . Schemas ::= "schemas_nil";
-      SchemasCons . Schemas ::= "schemas_cons" "(" Schema "," Schemas ")";
-      NoLayout . FoundLayout ::= "no_layout";
-      FoundLayout . FoundLayout ::= "found_layout" "(" FieldLayout ")";
       BWord . Operand ::= "word_value" "(" Nat ")";
       BBytes . Operand ::= "bytes_value" "(" Bytes ")";
       BWords . Operand ::= "words_value" "(" WordList ")";
@@ -62,47 +51,16 @@ Module ByteRecords {
     }
   }
   Theory Data(a: scalars.Values) {
-    a Types { FieldKind; FieldLayout; Operand; WordList; Pair; PairList; Operands; Record; Records; Schema; Schemas; FoundLayout; }
-    Terms {
-      WordField . FieldKind ::= "word";
-      BytesField . FieldKind ::= "bytes";
-      WordsField . FieldKind ::= "words";
-      PairsField . FieldKind ::= "pairs";
-      FieldsEnd . FieldLayout ::= "fields_end";
-      FieldNext . FieldLayout ::= "field_next" "(" FieldKind "," FieldLayout ")";
-      RecordSchema . Schema ::= "schema" "(" Byte "," FieldLayout ")";
-      SchemasNil . Schemas ::= "schemas_nil";
-      SchemasCons . Schemas ::= "schemas_cons" "(" Schema "," Schemas ")";
-      NoLayout . FoundLayout ::= "no_layout";
-      FoundLayout . FoundLayout ::= "found_layout" "(" FieldLayout ")";
-      BWord . Operand ::= "word_value" "(" Nat ")";
-      BBytes . Operand ::= "bytes_value" "(" Bytes ")";
-      BWords . Operand ::= "words_value" "(" WordList ")";
-      BPairs . Operand ::= "pairs_value" "(" PairList ")";
-      WordsNil . WordList ::= "words_nil";
-      WordsCons . WordList ::= "words_cons" "(" Nat "," WordList ")";
-      BPair . Pair ::= "pair" "(" Nat "," Nat ")";
-      PairsNil . PairList ::= "pairs_nil";
-      PairsCons . PairList ::= "pairs_cons" "(" Pair "," PairList ")";
-      OperandsNil . Operands ::= "operands_nil";
-      OperandsCons . Operands ::= "operands_cons" "(" Operand "," Operands ")";
-      BRecord . Record ::= "record" "(" Byte "," Operands ")";
-      RecordsNil . Records ::= "records_nil";
-      RecordsCons . Records ::= "records_cons" "(" Record "," Records ")";
+    ReaderInterface(a) Terms {
       LookupSchema . FoundLayout ::= "lookup_schema" "(" Byte "," Schemas ")";
       SelectSchema . FoundLayout ::= "select_schema" "(" Ordering "," Byte "," FieldLayout "," Schemas ")";
-      ReadRecord . CodecState ::= "read_record" "(" Nat "," Schemas "," Bytes ")";
       SelectRecord . CodecState ::= "select_record" "(" Nat "," Byte "," Bytes "," FoundLayout ")";
       RecordFields . CodecState ::= "record_fields" "(" Byte "," CodecState ")";
-      RecordDecoded . CodecState ::= "record_decoded" "(" Record "," Bytes ")";
-      UnknownOpcode . CodecState ::= "unknown_opcode" "(" Byte ")";
       DecodeFields . CodecState ::= "decode_fields" "(" Nat "," FieldLayout "," Bytes ")";
       FieldCarry . CodecState ::= "field_carry" "(" Nat "," FieldLayout "," CodecState ")";
       FieldPush . CodecState ::= "field_push" "(" Operand "," CodecState ")";
-      FieldsDecoded . CodecState ::= "fields_decoded" "(" Operands "," Bytes ")";
       ReadOperand . CodecState ::= "read_operand" "(" Nat "," FieldKind "," Bytes ")";
       OperandWord . CodecState ::= "operand_word" "(" CodecState ")";
-      OperandDecoded . CodecState ::= "operand_decoded" "(" Operand "," Bytes ")";
       CountValues . CodecState ::= "count_values" "(" Nat "," FieldKind "," CodecState ")";
       CountValuesBound . CodecState ::= "count_values_bound" "(" Ordering "," FieldKind "," Nat "," Bytes ")";
       ReadValues . CodecState ::= "read_values" "(" FieldKind "," Nat "," Bytes ")";
@@ -112,12 +70,10 @@ Module ByteRecords {
       ReadWords . CodecState ::= "read_words" "(" Nat "," Bytes ")";
       WordsCarry . CodecState ::= "words_carry" "(" Nat "," CodecState ")";
       WordsPush . CodecState ::= "words_push" "(" Nat "," CodecState ")";
-      WordsDecoded . CodecState ::= "words_decoded" "(" WordList "," Bytes ")";
       ReadPairs . CodecState ::= "read_pairs" "(" Nat "," Bytes ")";
       PairsFirst . CodecState ::= "pairs_first" "(" Nat "," CodecState ")";
       PairsSecond . CodecState ::= "pairs_second" "(" Nat "," Nat "," CodecState ")";
       PairsPush . CodecState ::= "pairs_push" "(" Pair "," CodecState ")";
-      PairsDecoded . CodecState ::= "pairs_decoded" "(" PairList "," Bytes ")";
     }
   }
   Theory Records(r: Data) {

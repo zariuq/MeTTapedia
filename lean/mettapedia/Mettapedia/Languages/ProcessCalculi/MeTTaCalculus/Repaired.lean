@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedSubstitution
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedCongruence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedSubstitution
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedCongruence
 
 /-!
 # A proposed repaired interaction profile for the MeTTa calculus
@@ -16,6 +18,9 @@ action. Roles and physical Spaces are rigid. These are the store-operation
 and request laws of a proposed variant; quotation, binding permissions,
 recursive reflection and the complete language require their stated bridges.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

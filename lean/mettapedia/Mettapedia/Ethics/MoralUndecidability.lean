@@ -1,5 +1,7 @@
-import Mathlib.Computability.Halting
-import Mettapedia.Ethics.Core
+module
+
+public import Mathlib.Computability.Halting
+public import Mettapedia.Ethics.Core
 
 /-!
 # Rice's theorem for program-action classifiers
@@ -38,6 +40,8 @@ J. Stenseke, *On the computational complexity of ethics* (AI Review, 2024),
 and to the discussion of paradigm trade-offs in
 <https://gardenofminds.art/esowiki/main/ethical-conjectures/moral-paradigm-equivalence/>.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

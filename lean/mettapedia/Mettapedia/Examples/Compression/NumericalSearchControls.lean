@@ -1,8 +1,38 @@
-import Mettapedia.Algorithms.Compression.ParameterRegion
-import Mettapedia.Algorithms.Compression.OrderedScan
-import Mettapedia.Algorithms.Compression.ObservedSearch
-import Lean.Util.CollectAxioms
-import Lean.Data.Json.Printer
+module
+
+public import Mettapedia.Algorithms.Compression.ParameterRegion
+public import Mettapedia.Algorithms.Compression.OrderedScan
+public import Mettapedia.Algorithms.Compression.ObservedSearch
+public import Lean.Util.CollectAxioms
+public import Lean.Data.Json.Printer
+
+public meta import Mettapedia.Algorithms.Compression.ParameterRegion
+import all Mettapedia.Algorithms.Compression.ParameterRegion
+public meta import Mettapedia.Algorithms.Compression.OrderedScan
+import all Mettapedia.Algorithms.Compression.OrderedScan
+public meta import Mettapedia.Algorithms.Compression.ObservedSearch
+import all Mettapedia.Algorithms.Compression.ObservedSearch
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! Integration audit for finite parameter traversal, ordered partial scans
 and original-task artifact checking. Native correspondence is tested through
@@ -45,3 +75,5 @@ run_cmd do
     ("safeKernelDeclarations", toJson safe), ("theorems", toJson theorems),
     ("separateNonlogicalImplementations", toJson nonlogical),
     ("compilerOnlyNames", toJson compilerOnly)]).compress
+
+end

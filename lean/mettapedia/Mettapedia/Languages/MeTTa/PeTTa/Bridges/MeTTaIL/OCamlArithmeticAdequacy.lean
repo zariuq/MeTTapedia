@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlArithmeticPrimitive
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveRows
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlArithmeticPrimitive
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveRows
 
 /-! Exact completed public arithmetic observations preserve and reflect
 the independent source result, including its source result encoding.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

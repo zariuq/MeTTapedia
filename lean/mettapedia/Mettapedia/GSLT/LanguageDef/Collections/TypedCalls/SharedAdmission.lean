@@ -1,140 +1,142 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.BoundaryProtocol
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OrderedHEBoundary
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEExpressionBoundary
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RowAlphaInvariance
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ChainRegionAdmission
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStructuralBoundary
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.StampInference
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.UnifyingRegions
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RangeEvidence
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEOpenRangeTransport
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.GroundStampMatcher
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypedSquareCollection
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ReturnPolicySeparation
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.FirstSuccessBoundary
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ReadyConstructorBoundary
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESourceRegions
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERetainedConditional
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEBindingConsumers
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERawAdmission
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.CapturedUninterpretedRegions
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeViewsControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEInvocationFrontier
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeDemandControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeSymbolKeysControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OpenFrameCertificate
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESelectiveRangeGate
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEMatchedCursorBoundary
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ValueRowInstances
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TrustedAliasControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.GroundUninterpretedVersions
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConstructorRecordDelivery
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESelectedCallCompositionControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFunctionBranchControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESelectedBranchControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERetainedNativeBoundaryControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERetainedNativeShortcutControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.FirstSuccessCollectedRegions
-import Mettapedia.Machines.MutableObservationIdentity
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RetainedTypePayloads
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HELiteralWorkerDelivery
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.FirstSuccessSquareCollection
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ChainRegionSourceClosureControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.GroundProtectedRegions
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeDependencyClosure
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeNormalizationWorklist
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypingScopeCapture
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SourceCallAliasTransport
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SourceGroundEntryFacts
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SubtypeClosureRounds
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SourceGroundBindFacts
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypingScopeOverlays
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFiniteSourceCollector
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SourceContractReturns
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativePartialTypeWorldControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeRecursiveWorld
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeRecursiveControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SourceCallMetadata
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIfSourceActivation
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeFreshReadControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedWorldControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedReadVariants
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeFreshReadEquivalence
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeNormalizationNames
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceSourceLink
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceOverlayControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSourceTypeControls
-import Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaVariableFreshening
-import Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaCurrentFrameCodec
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceAdequacy
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEShownBuildCounterexample
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeRowFreshening
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeCacheFreshReads
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESelectedConstructorControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConstructorDeclarationGuard
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEClosedFieldProjectionControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypeQueryReplies
-import Mettapedia.Languages.MeTTa.PeTTa.StableTypeCallerBindingControls
-import Mettapedia.Languages.MeTTa.PeTTa.StableGroundGuardControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeReadWorlds
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeReadWorlds
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaEffectiveConstantAdmission
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaRecognizedSourceBoundary
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaEffectiveQueryLeaves
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEShownSlotReturnControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCurrentReader
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCurrentWorld
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeCurrentTypeReads
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeClosureReadControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedCurrentReturn
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFoldControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionCollapseControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionConsumerControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionHeldTypeRead
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionProbeControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionPreparedControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSurfaceReturnControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedUnifyingQueryContinuation
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryRecursiveControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryMemoControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadScopeMemoControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeEntryControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeEpochControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnRunFixtures
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnGuardEntry
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnPublication
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypedBodyControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypedReturnControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBodyFrameControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBodyRegionControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationContextControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckpointControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSeedEntryControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckpointBoundaryControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedResumptionControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedMixedControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedRootRuns.Bad
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaArgumentControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaArgumentReturnEntry
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaArgumentHostControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaProducedFrameEntry
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnScopeBoundary
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBodyEntryPolicy
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaHeldBodyControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundSelectedControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundScopeControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundSourceControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundRunControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedBodyControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaHeldFusionControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaHeldFusionWorldControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBoundMarkerControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.BoundaryProtocol
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OrderedHEBoundary
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEExpressionBoundary
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RowAlphaInvariance
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ChainRegionAdmission
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStructuralBoundary
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.StampInference
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.UnifyingRegions
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RangeEvidence
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEOpenRangeTransport
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.GroundStampMatcher
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypedSquareCollection
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ReturnPolicySeparation
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.FirstSuccessBoundary
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ReadyConstructorBoundary
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESourceRegions
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERetainedConditional
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEBindingConsumers
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERawAdmission
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.CapturedUninterpretedRegions
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeViewsControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEInvocationFrontier
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeDemandControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeSymbolKeysControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OpenFrameCertificate
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESelectiveRangeGate
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEMatchedCursorBoundary
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ValueRowInstances
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TrustedAliasControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.GroundUninterpretedVersions
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConstructorRecordDelivery
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESelectedCallCompositionControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFunctionBranchControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESelectedBranchControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERetainedNativeBoundaryControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERetainedNativeShortcutControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.FirstSuccessCollectedRegions
+public import Mettapedia.Machines.MutableObservationIdentity
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RetainedTypePayloads
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HELiteralWorkerDelivery
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.FirstSuccessSquareCollection
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ChainRegionSourceClosureControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.GroundProtectedRegions
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeDependencyClosure
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeNormalizationWorklist
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypingScopeCapture
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SourceCallAliasTransport
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SourceGroundEntryFacts
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SubtypeClosureRounds
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SourceGroundBindFacts
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypingScopeOverlays
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFiniteSourceCollector
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SourceContractReturns
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativePartialTypeWorldControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeRecursiveWorld
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeRecursiveControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SourceCallMetadata
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIfSourceActivation
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeFreshReadControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedWorldControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedReadVariants
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeFreshReadEquivalence
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeNormalizationNames
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceSourceLink
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceOverlayControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSourceTypeControls
+public import Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaVariableFreshening
+public import Mettapedia.Languages.MeTTa.Bridges.GSLT.CeTTaCurrentFrameCodec
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceAdequacy
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEShownBuildCounterexample
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeRowFreshening
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeCacheFreshReads
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESelectedConstructorControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConstructorDeclarationGuard
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEClosedFieldProjectionControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypeQueryReplies
+public import Mettapedia.Languages.MeTTa.PeTTa.StableTypeCallerBindingControls
+public import Mettapedia.Languages.MeTTa.PeTTa.StableGroundGuardControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeReadWorlds
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeReadWorlds
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaEffectiveConstantAdmission
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaRecognizedSourceBoundary
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaEffectiveQueryLeaves
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEShownSlotReturnControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCurrentReader
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCurrentWorld
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeCurrentTypeReads
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeClosureReadControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedCurrentReturn
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFoldControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionCollapseControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionConsumerControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionHeldTypeRead
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionProbeControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionPreparedControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSurfaceReturnControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedUnifyingQueryContinuation
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryRecursiveControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryMemoControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadScopeMemoControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeEntryControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeEpochControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnRunFixtures
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnGuardEntry
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnPublication
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypedBodyControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypedReturnControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBodyFrameControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBodyRegionControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationContextControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckpointControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSeedEntryControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckpointBoundaryControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedResumptionControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedMixedControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedRootRuns.Bad
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaArgumentControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaArgumentReturnEntry
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaArgumentHostControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaProducedFrameEntry
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnScopeBoundary
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBodyEntryPolicy
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaHeldBodyControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundSelectedControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundScopeControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundSourceControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundRunControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedBodyControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaHeldFusionControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaHeldFusionWorldControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBoundMarkerControls
 
 /-!
 # Shared typed admission: boundary algebra and checked instances
@@ -815,3 +817,5 @@ activation is insufficient for call admission. A shape-cache key must retain
 each observation used by inference: full inferred child types alone do not
 determine raw tuple-part annotations or literal-sensitive special-head typing.
 -/
+
+@[expose] public section

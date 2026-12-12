@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassPresheafProducts
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresheafIdentityWitness
-import Mettapedia.TypeTheory.ContextualIdentityTypes
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassPresheafProducts
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresheafIdentityWitness
+public import Mettapedia.TypeTheory.ContextualIdentityTypes
 
 /-!
 # Discrete identity elimination in actual displayed presheaf contexts
@@ -16,6 +18,9 @@ This is the discrete interpretation in set-valued presheaves. Its local
 proof irrelevance does not impose UIP, equality reflection, or an identity
 interpretation on another calculus.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

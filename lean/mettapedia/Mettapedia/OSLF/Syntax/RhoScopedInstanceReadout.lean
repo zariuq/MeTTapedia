@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.RhoScopedParallelEvents
-import Mettapedia.OSLF.Syntax.RhoIntrinsicReadbackConstructors
-import Mettapedia.OSLF.Syntax.BindingEquationQuotientSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedParallelEvents
+public import Mettapedia.OSLF.Syntax.RhoIntrinsicReadbackConstructors
+public import Mettapedia.OSLF.Syntax.BindingEquationQuotientSubstitution
 
 /-!
 # Original scoped rho root instances and their complete constructor readouts
@@ -10,6 +12,9 @@ the ambient context. Its result substitutes the actual quoted payload in the
 source equation quotient. Reflection retains the full process origin of the
 quotation, rather than replacing it by one chosen body.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,13 @@
-import Mettapedia.Logic.TierZero.Adequacy.DeduktiNativeBinding
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.DeduktiNativeBinding
 
 /-! Interpretation and source construction for a chronological Dedukti arena.
 Only the source encoder accepts a syntax tree. The execution-side operations
 locate and allocate rows by address. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.DeduktiNative
 open Mettapedia.GSLT.LanguageDef LF LFTyping
 open Mettapedia.GSLT.Dedukti (instantiate)

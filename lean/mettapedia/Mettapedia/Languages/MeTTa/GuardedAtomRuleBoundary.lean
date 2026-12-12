@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.MeTTaRevisionedQueryBindEval
-import Mettapedia.Languages.MeTTa.HE.Space
-import Mettapedia.Languages.MeTTa.PeTTa.ProfileBridge
+module
+
+public import Mettapedia.Languages.MeTTa.MeTTaRevisionedQueryBindEval
+public meta import Mettapedia.Languages.MeTTa.MeTTaRevisionedQueryBindEval
+public import Mettapedia.Languages.MeTTa.HE.Space
+public meta import Mettapedia.Languages.MeTTa.HE.Space
+public import Mettapedia.Languages.MeTTa.PeTTa.ProfileBridge
 
 /-!
 # Literal guarded atom-rule and unextended dialect boundaries
@@ -12,6 +16,9 @@ These are precise comparisons of those interfaces, not impossibility claims
 about extended dialects or compiler routes. Literal binder display erasure is
 separate from alpha-equivalence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,12 @@
-import Mettapedia.Languages.MeTTa.HE.ScopedInvocationSearch
-import Mettapedia.Languages.MeTTa.HE.CheckedApplicationReplay
-import Mettapedia.Languages.MeTTa.HE.EntryClassification
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECheckedApplicationPort
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedInvocationOrbits
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECoherentEquationReplay
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ScopedInvocationSearch
+public import Mettapedia.Languages.MeTTa.HE.CheckedApplicationReplay
+public import Mettapedia.Languages.MeTTa.HE.EntryClassification
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECheckedApplicationPort
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedInvocationOrbits
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECoherentEquationReplay
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusRenaming
 
 /-!
 # Executable scoped application offers
@@ -14,6 +16,8 @@ alphabet. Every offered reply is licensed by the unrestricted input world.
 Conversely, an unrestricted selection has a representative in the checked
 offers, with one adjustment fixing the retained names and live request.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -139,7 +143,7 @@ inductive Selection where
 
 variable {Context World : Type}
 
-private def selectRead (env : WorldEnvironment Context World) (profile : Profile)
+protected def selectRead (env : WorldEnvironment Context World) (profile : Profile)
     (role : env.arguments = profile.service) (lookup : env.lookup = scopedLookup) (world : World) (label : Context)
     (p : Policy) (request : Request) (retained : List String) (allowance : Nat)
     (active : request.action p .interpret) (status : Entry.Status) (head : Entry.Value) (arguments : List Entry.Value)
@@ -164,6 +168,7 @@ private def selectRead (env : WorldEnvironment Context World) (profile : Profile
       simpa only [Entry.Value.erase, List.map_cons, operands] using licensed
     return ⟨selectionReply head arguments selected.val,
       licensed_selection env.arguments space env.lookup p request head arguments active ⟨status, shape⟩ _ source⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedApplicationPort (selectRead)
 
 def select (env : WorldEnvironment Context World) (profile : Profile)
     (role : env.arguments = profile.service) (lookup : env.lookup = scopedLookup) (world : World) (label : Context)
@@ -270,7 +275,7 @@ theorem represents_tuple {names : List String} {profile : Profile} {space : Spac
 
 variable {Context World : Type}
 
-private theorem accepted (env : WorldEnvironment Context World) (profile : Profile)
+protected theorem accepted (env : WorldEnvironment Context World) (profile : Profile)
     (choice : env.arguments = profile.service) (lookup : env.lookup = scopedLookup)
     {world : World} {scope : Context} {names : List String} {p : Policy} {request : Request}
     (catalogue : Catalogue env.arguments (env.view world scope) p request (boundedLookup names))
@@ -278,6 +283,7 @@ private theorem accepted (env : WorldEnvironment Context World) (profile : Profi
     Licensed env.arguments (env.view world scope) env.lookup p request reply := by
   rw [lookup, choice]
   exact forget_reply profile catalogue.active (choice ▸ legal)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEScopedApplicationPort (accepted)
 
 def offers (code : Presentation Context World) (env : WorldEnvironment Context World) (profile : Profile)
     (choice : env.arguments = profile.service) (lookup : env.lookup = scopedLookup)

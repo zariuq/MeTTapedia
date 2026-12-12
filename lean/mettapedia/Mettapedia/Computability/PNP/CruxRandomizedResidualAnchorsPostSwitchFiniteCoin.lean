@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.PostSwitchRandomizedResidualObstruction
+module
+
+public import Mettapedia.Computability.PNP.PostSwitchRandomizedResidualObstruction
 
 /-!
 # PNP randomized-residual anchors: post-switch finite-coin residuals
 
 Exact post-switch finite-coin randomized-residual anchors over the invariant projection surface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

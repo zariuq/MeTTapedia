@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86Comparison
+module
+
+public import Mettapedia.Machines.TIsa.X86Comparison
 
 /-!
 # Original branch predicates after fetched comparisons
@@ -9,6 +11,9 @@ the precise frame and missing-register failure. These are flag-condition
 composition theorems; near-branch displacement reads, RIP updates and their
 full instruction-fetch proof remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096
@@ -156,8 +161,8 @@ theorem test_then_zero (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandl
 
 namespace Controls
 
-private def empty : State := ⟨∅, (), ∅, (), 0, #[]⟩
-private def before : State := { empty with regs := empty.regs.insert .rflags (0#32) }
+def empty : State := ⟨∅, (), ∅, (), 0, #[]⟩
+def before : State := { empty with regs := empty.regs.insert .rflags (0#32) }
 
 theorem above_equal_accepts :
     (Functions.jcc_cmovcc_setcc_spec (0x83#8)).run before = .ok true before :=

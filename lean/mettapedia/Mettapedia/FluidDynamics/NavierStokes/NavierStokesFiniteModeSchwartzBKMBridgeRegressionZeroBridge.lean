@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeSchwartzBKMBridgeCore
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeSchwartzBKMBridgeCore
 
 /-!
 # Zero and Two-Mode BKM Bridge Regressions
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeSchwartzBKMBr
 This module checks zero two-mode Schwartz bridge witnesses and the basic
 nonzero two-mode BKM premise regressions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

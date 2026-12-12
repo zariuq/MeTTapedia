@@ -1,10 +1,15 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceRules
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceMachine
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphNamedMeaning
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceRules
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceMachine
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphNamedMeaning
 
 /-! Binding guards and native result construction, with no tree in the
 executable path. In particular a shadowing same-type source binder cannot
 be substituted for the name checked by HOL Light's primitive BETA. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeInference
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight

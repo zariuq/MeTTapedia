@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationSubrepairLedger
-import Mettapedia.Computability.PNP.CruxResidualSideInformationCoverageV13
-import Mettapedia.Computability.PNP.CruxResidualSideInformationCoverageBroad
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationSubrepairLedger
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationCoverageV13
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationCoverageBroad
 
 /-!
 # Regression checks for residual-side-information subrepair ledgers
@@ -8,6 +10,8 @@ import Mettapedia.Computability.PNP.CruxResidualSideInformationCoverageBroad
 Subrepair-list and broad coverage-status wrappers extracted from the historical
 residual-side-information ledger regression module.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

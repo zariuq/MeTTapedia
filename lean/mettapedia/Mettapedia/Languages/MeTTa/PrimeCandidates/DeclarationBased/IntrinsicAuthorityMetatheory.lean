@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.IntrinsicReceiptMetatheory
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.IntrinsicReceiptMetatheory
+import all Init.Prelude
 
 /-!
 # Intrinsic authority values
@@ -14,6 +17,9 @@ positive and negative soundness maps.  The construction is universe
 stratified and guest-independent.  External Lean authorities are models of
 these values; they are not definitions of the object-language notion.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

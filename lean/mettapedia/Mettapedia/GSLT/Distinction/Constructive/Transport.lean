@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Distinction.Constructive.DepthBound
+module
+
+public import Mettapedia.GSLT.Distinction.Constructive.DepthBound
 
 /-!
 # Transport of depth-indexed values along observation maps, with errors
@@ -30,6 +32,8 @@ error `0`.
 A positive error bound gives no exact equality of values, and no exact
 dependent transport; `Controls` exhibits a composite whose error is attained.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

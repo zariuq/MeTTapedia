@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLLeibnizRules
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLLeibnizRules
 
 /-!
 # Constructive native equality operations
@@ -8,6 +10,9 @@ from the actual predicate equality proof. Beta conversion opens each chosen
 predicate. No new equality rule, proof constant or native identity equation
 is added to the presentation.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

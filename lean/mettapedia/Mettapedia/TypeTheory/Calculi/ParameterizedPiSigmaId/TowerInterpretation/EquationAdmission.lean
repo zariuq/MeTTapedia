@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.EquationAdmission
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.ConversionQuotient
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.EquationAdmission
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.ConversionQuotient
 
 /-!
 # Material values of checked computation equations
@@ -13,6 +15,8 @@ The selected rule package already includes the definition's checked witness.
 This comparison does not infer termination from equality or identify the native
 C elaborator with the symbolic checker.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
 
 /-!
 # Root-request-local reuse of structural conversion checking
@@ -13,6 +15,8 @@ policy, equality decisions, terms, and structural algorithms remain fixed.
 No whole-environment agreement or type-formation reuse is asserted. A changed
 decoder still needs independent qualification against its intended theory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

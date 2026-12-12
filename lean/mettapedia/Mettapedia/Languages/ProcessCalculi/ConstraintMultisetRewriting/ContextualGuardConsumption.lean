@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardedStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardedStep
 
 /-!
 # Selected schema instances justify exact absence transport
@@ -8,6 +10,8 @@ its captures. If a selected equation guarantees a row matches, asking for
 absence after that physical row is erased is exactly asking for count one
 before its consumption. The equation store remains in both conditions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

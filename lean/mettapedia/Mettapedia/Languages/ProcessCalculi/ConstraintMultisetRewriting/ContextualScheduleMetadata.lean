@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSourceSchedules
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSourceSchedules
 
 /-!
 # Inspectable source-schedule shapes, original guard cuts and production origins
@@ -8,6 +10,8 @@ without adding equations of later steps. A production keeps its own original
 declarations, conditions and value. Its transport is used for shared references;
 ordinary schema meaning remains attached to its birth prefix.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialLogicSoundness
-import Mathlib.CategoryTheory.Category.Preorder
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialLogicSoundness
+public import Mathlib.CategoryTheory.Category.Preorder
 
 /-!
 # Infinite contextual controls for first-order logic
@@ -10,6 +12,8 @@ model of the logical rules, not a proposed model of material set axioms.
 It distinguishes full future forcing from present truth and validates an
 actual equality-elimination derivation without making a classical rule valid.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

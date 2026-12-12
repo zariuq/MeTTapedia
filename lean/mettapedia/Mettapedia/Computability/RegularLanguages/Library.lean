@@ -1,8 +1,12 @@
-import Mettapedia.Computability.RegularLanguages.Repetition
-import Mettapedia.Computability.RegularLanguages.Literals
-import Mettapedia.Computability.RegularLanguages.Normalization
-import Mettapedia.Computability.RegularLanguages.LexerSemantics
-import Mettapedia.Computability.RegularLanguages.Replacement
+module
+
+public import Mettapedia.Computability.RegularLanguages.Repetition
+public import Mettapedia.Computability.RegularLanguages.Literals
+public import Mettapedia.Computability.RegularLanguages.Normalization
+public import Mettapedia.Computability.RegularLanguages.LexerSemantics
+public import Mettapedia.Computability.RegularLanguages.Replacement
+
+@[expose] public section
 
 /-!
 # Executable consumers of the proved regex language
@@ -187,3 +191,5 @@ theorem regexTokenize_refusal (rules : List (Regex α)) (input : List α) (posit
   tokenize_refusal (rules.map regexLexerRule) input position failed
 
 end Mettapedia.Computability.RegularLanguages
+
+end

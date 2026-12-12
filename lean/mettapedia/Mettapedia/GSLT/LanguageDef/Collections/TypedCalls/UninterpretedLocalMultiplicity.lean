@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.UninterpretedVersions
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RefinedUninterpreted
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.UninterpretedVersions
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RefinedUninterpreted
 
 /-!
 # Local multiplicity of uninterpreted values
@@ -10,6 +12,9 @@ the empty-signature record, even when the actual space is not functional.
 The empty signature is used only as a proved comparison on this footprint;
 the closed frame guards continue to use the actual declaration space.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

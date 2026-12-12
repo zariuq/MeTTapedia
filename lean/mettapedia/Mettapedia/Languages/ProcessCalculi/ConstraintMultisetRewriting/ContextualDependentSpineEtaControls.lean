@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpineEtaRound
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruneSolveControls
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpineEtaRound
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpineEtaRound
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruneSolveControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruneSolveControls
+import all Mathlib.Data.Multiset.Defs
 /-!
 # Controls for the flexible-base round
 
@@ -15,6 +19,9 @@ The first store is in the fragment and solvable by `X := A` (R99's `flexibleBase
 `ContextualDependentClassificationSolvable`). The second has the piece `Π A A ≐ Σ A A`, a clash of formers: the store has no
 solution, certified by the refutation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

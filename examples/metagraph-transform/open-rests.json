@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "moves": [
+    {"name":"outer reference crosses local binder","sourceDepth":2,"targetDepth":1,"capture":["(v 1)"],"supply":["(v 0)"],"kind":"bag","source":"(bag (lam (v 2)))","expected":"(bag (lam (v 1)))"},
+    {"name":"one escaping member refuses all","sourceDepth":2,"targetDepth":1,"capture":["(v 1)"],"supply":["(v 0)"],"kind":"seq","source":"(seq (v 1) (v 0))","expected":null},
+    {"name":"duplicates keep both occurrences","sourceDepth":1,"targetDepth":0,"capture":["(v 0)"],"supply":["a"],"kind":"bag","source":"(bag (v 0) (v 0))","expected":"(bag a a)"},
+    {"name":"swap the two binders","sourceDepth":2,"targetDepth":2,"capture":["(v 1)","(v 0)"],"supply":["(v 0)","(v 1)"],"kind":"seq","source":"(seq (v 0) (v 1))","expected":"(seq (v 1) (v 0))"},
+    {"name":"compound argument may be repeated","sourceDepth":2,"targetDepth":0,"capture":["(v 0)","(v 1)"],"supply":["(pair a b)","(pair a b)"],"kind":"seq","source":"(seq (v 1) (v 0))","expected":"(seq (pair a b) (pair a b))"},
+    {"name":"empty with legal declaration","sourceDepth":1,"targetDepth":0,"capture":["(v 0)"],"supply":["a"],"kind":"set","source":"(set)","expected":"(set)"},
+    {"name":"empty still rejects repeated capture","sourceDepth":1,"targetDepth":0,"capture":["(v 0)","(v 0)"],"supply":["a","a"],"kind":"set","source":"(set)","expected":null},
+    {"name":"unresolved is not empty","sourceDepth":1,"targetDepth":0,"capture":[],"supply":[],"kind":"bag","source":"(open bag r)","expected":null},
+    {"name":"unresolved inner rest is not object data","sourceDepth":0,"targetDepth":0,"capture":[],"supply":[],"kind":"bag","source":"(bag (open seq r a))","expected":null},
+    {"name":"wrong collection kind","sourceDepth":0,"targetDepth":0,"capture":[],"supply":[],"kind":"seq","source":"(bag)","expected":null},
+    {"name":"closed fill needs no dependencies","sourceDepth":1,"targetDepth":2,"capture":[],"supply":[],"kind":"bag","source":"(bag a)","expected":"(bag a)"},
+    {"name":"future member needs missing dependency","sourceDepth":1,"targetDepth":2,"capture":[],"supply":[],"kind":"bag","source":"(bag (v 0))","expected":null},
+    {"name":"rejected unscoped supplied argument","sourceDepth":1,"targetDepth":0,"capture":["(v 0)"],"supply":["(v 0)"],"kind":"bag","source":"(bag)","expected":null},
+    {"name":"free object name is not a bound index","sourceDepth":1,"targetDepth":0,"capture":["(v 0)"],"supply":["a"],"kind":"seq","source":"(seq x (v 0))","expected":"(seq x a)"}
+  ],
+  "edits": [
+    {"name":"alias through substitution","inputs":["(v 0)","a"],"substitution":["a"],"tail":[],"old":"(v 0)","newValue":"b","safe":false,"early":"(set a b)","late":"(set b)"},
+    {"name":"alias in residual","inputs":["a"],"substitution":[],"tail":["a"],"old":"a","newValue":"b","safe":false,"early":"(set b a)","late":"(set b)"},
+    {"name":"stuttering despite residual","inputs":["a"],"substitution":[],"tail":["a"],"old":"a","newValue":"a","safe":true,"early":"(set a)","late":"(set a)"},
+    {"name":"stuttering after substitution","inputs":["(v 0)","a"],"substitution":["a"],"tail":[],"old":"(v 0)","newValue":"a","safe":true,"early":"(set a)","late":"(set a)"},
+    {"name":"missing supplied by tail","inputs":["c"],"substitution":[],"tail":["a"],"old":"a","newValue":"b","safe":false,"early":null,"late":"(set c b)"},
+    {"name":"missing still absent","inputs":["c"],"substitution":[],"tail":["d"],"old":"a","newValue":"b","safe":true,"early":null,"late":null},
+    {"name":"duplicates of original class","inputs":["a","a","c"],"substitution":[],"tail":["d"],"old":"a","newValue":"b","safe":true,"early":"(set b c d)","late":"(set b c d)"},
+    {"name":"missing alias from known substitution","inputs":["a"],"substitution":["a"],"tail":[],"old":"(v 0)","newValue":"b","safe":false,"early":null,"late":"(set b)"},
+    {"name":"nested bag defines equal set members","inputs":["(bag a b)","(bag b a)"],"substitution":[],"tail":[],"old":"(bag a b)","newValue":"c","safe":true,"early":"(set c)","late":"(set c)"}
+  ],
+  "queries": [
+    {"name":"bag counts accepted suffix duplicate","kind":"bag","known":["a"],"tail":["a","b"],"accepted":["a"],"collected":["a","a"],"count":2,"exists_":true,"sameCollect":false,"sameExists":true},
+    {"name":"set absorbs duplicate","kind":"set","known":["a"],"tail":["a","c"],"accepted":["a"],"collected":["a"],"count":1,"exists_":true,"sameCollect":true,"sameExists":true},
+    {"name":"sequence order and copies","kind":"seq","known":["b","a"],"tail":["b"],"accepted":["a","b"],"collected":["b","a","b"],"count":3,"exists_":true,"sameCollect":false,"sameExists":true},
+    {"name":"formerly negative existential changes","kind":"set","known":[],"tail":["a"],"accepted":["a"],"collected":["a"],"count":1,"exists_":true,"sameCollect":false,"sameExists":false},
+    {"name":"unmatched suffix invisible","kind":"bag","known":[],"tail":["b"],"accepted":["a"],"collected":[],"count":0,"exists_":false,"sameCollect":true,"sameExists":true},
+    {"name":"nested set absorbs new representative","kind":"set","known":["(bag a b)"],"tail":["(bag b a)"],"accepted":["(bag a b)"],"collected":["(bag a b)"],"count":1,"exists_":true,"sameCollect":true,"sameExists":true},
+    {"name":"new set class changes count","kind":"set","known":["a"],"tail":["b","b"],"accepted":["a","b"],"collected":["a","b"],"count":2,"exists_":true,"sameCollect":false,"sameExists":true}
+  ],
+  "sites": [
+    {"name":"same depth different binder, correctly supplied","policy":"all","sourceBinder":"A","targetBinder":"B","targetElement":"A","members":["(v 0)","(v 0)"],"actual":["a"],"expected":["(bag a a)"]},
+    {"name":"same depth but wrong sort","policy":"all","sourceBinder":"A","targetBinder":"B","targetElement":"A","members":["(v 0)"],"actual":["(v 0)"],"expected":[]},
+    {"name":"replacement wrong destination element sort","policy":"all","sourceBinder":"A","targetBinder":"B","targetElement":"B","members":["(v 0)"],"actual":["a"],"expected":[]},
+    {"name":"both sites held","policy":"root","sourceBinder":"A","targetBinder":"A","targetElement":"A","members":["(v 0)"],"actual":["(v 0)"],"expected":[]},
+    {"name":"unbound source","policy":"all","sourceBinder":"A","targetBinder":"A","targetElement":"A","members":["(v 1)"],"actual":["(v 0)"],"expected":[]},
+    {"name":"legal lateral argument","policy":"all","sourceBinder":"B","targetBinder":"B","targetElement":"B","members":["(v 0)"],"actual":["(v 0)"],"expected":["(bag (v 0))"]}
+  ]
+}

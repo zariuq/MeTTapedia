@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.UnificationIdempotence
+module
+
+public import Mettapedia.Logic.LP.UnificationIdempotence
 
 /-!
 # Fresh cells through selected control-flow prefixes
@@ -12,6 +14,8 @@ The solver is the existing total Martelli--Montanari implementation. This
 proves a logical-store invariant, not correspondence of a native compiler's
 control-flow analysis or allocation of fresh frames.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourcePreservation
-import Mettapedia.GSLT.Compilation.EvaluationStrictQueries
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourcePreservation
+public import Mettapedia.GSLT.Compilation.EvaluationStrictQueries
 
 /-! # Subject reduction under the authored demand positions
 
@@ -7,6 +9,9 @@ The selected input sort and each sort reachable as a strict ordinary
 operand are checked on the guest grammar. A step at any depth in the
 evaluation context therefore preserves the full open-object judgment.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL

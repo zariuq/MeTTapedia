@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantHeadsProjections
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantHeadsProjections
 
 /-!
 # One reader of elimination spines
@@ -19,6 +21,9 @@ application spine, and reads nested and applied projections.
 * **Exactness at a base type** (`elim_exact`): two typed elimination spines of one local are equal at a base type
   exactly when the pieces hold.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

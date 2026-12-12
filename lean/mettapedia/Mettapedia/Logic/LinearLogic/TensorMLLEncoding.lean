@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LinearLogic.TensorSequent
-import Mettapedia.GSLT.Logic.PropositionalMLLBalance
+module
+
+public import Mettapedia.Logic.LinearLogic.TensorSequent
+public import Mettapedia.GSLT.Logic.PropositionalMLLBalance
 
 /-!
 # Tensor transition proofs compile into the existing closed MLL calculus
@@ -15,6 +17,8 @@ only multiset presentation. This is a proof-preserving forward translation. Arbi
 MLL proof reflection and the full exponential formula syntax are separate.
 Generic faithful reflection must exclude collisions in the atom encoding.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

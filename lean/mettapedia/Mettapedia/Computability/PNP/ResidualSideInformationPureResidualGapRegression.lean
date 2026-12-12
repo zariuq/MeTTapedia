@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationPureResidualGap
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationPureResidualGap
 
 /-!
 # Regression checks for the pure residual-side gap
@@ -7,6 +9,8 @@ These checks pin the stronger balanced counterexample showing that positive
 resolved mass and the full pure residual obstruction package still do not force
 any visible `(base, side)` classifier success.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.BalancedResidualCounterexampleRegression
 

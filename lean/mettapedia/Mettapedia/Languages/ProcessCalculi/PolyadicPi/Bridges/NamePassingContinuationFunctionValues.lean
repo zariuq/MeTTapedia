@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingContinuationValues
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingContinuationValues
 
 /-!
 # Complete abstraction receiver comparisons
@@ -7,6 +9,9 @@ A supplied argument-and-return function determines the entire binary
 receiver. Its ordered evaluation, change of stage and source abstraction
 readings use the closed adjunction on whole arrows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

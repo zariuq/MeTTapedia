@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.PrefixVerdicts
-import Mettapedia.Languages.PartrecMachine.UndecidableEquivalence
+module
+
+public import Mettapedia.GSLT.Core.PrefixVerdicts
+public import Mettapedia.Languages.PartrecMachine.UndecidableEquivalence
 
 /-! # A determined verdict can be uncomputable
 
@@ -9,6 +11,9 @@ truth value. Computing all those truth values would decide halting for the
 authored partial-recursive machine. Fuel here indexes the universal
 evaluator's observations.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.PrefixVerdicts.UniversalProbe
 

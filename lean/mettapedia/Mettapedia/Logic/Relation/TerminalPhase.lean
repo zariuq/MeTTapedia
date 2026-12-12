@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Relation.Normalization
+module
+
+public import Mettapedia.Logic.Relation.Normalization
 
 /-! # Confluence when a program can change without rewriting its data
 Each phase has its own data relation. Phase changes are available at
@@ -6,6 +8,8 @@ every data state and leave the data alone. If every phase can reach a
 terminal one, confluence of the combined relation is characterized by
 the terminal relation and the data steps that preceded it. There is no
 fairness requirement and no claim that every run takes a phase change. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Logic.Relation.TerminalPhase
 open _root_.Relation

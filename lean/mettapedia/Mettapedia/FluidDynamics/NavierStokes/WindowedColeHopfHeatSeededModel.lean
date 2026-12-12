@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatFoundationFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatFoundationFrontier
 
 /-!
 # Seeded Local Model for the Windowed Cole-Hopf Heat Candidate
@@ -14,6 +16,8 @@ It packages a local target with two genuinely nontrivial predicates:
 The route still leaves the actual NS PDE predicates abstract, but it now closes
 more than a boundedness-only target on the fixed windowed candidate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

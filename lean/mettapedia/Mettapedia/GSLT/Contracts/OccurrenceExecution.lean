@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Contracts.OccurrenceObservers
-import Mettapedia.GSLT.Core.OperationalPathFibration
+module
+
+public import Mettapedia.GSLT.Contracts.OccurrenceObservers
+public import Mettapedia.GSLT.Core.OperationalPathFibration
 
 /-!
 # Occurrence observations of executions
@@ -9,6 +11,8 @@ term. In particular, silent steps affect fuel, and a stopped or faulted
 path does not report absence. The path on the realizing side is read at
 every step, using a relation on terms rather than a relation on executions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -41,7 +45,7 @@ theorem path_of_chain {sys : GSLT} {start : sys.Term} {tail : List sys.Term}
     obtain ⟨finish, path, equals⟩ := ih rest
     exact ⟨finish, .cons ⟨first⟩ path, congrArg (start :: ·) equals⟩
 
-private def nextBatches {View : Type*} {Answer : Type}
+def nextBatches {View : Type*} {Answer : Type}
     (emit : View → View → List Answer) (previous : View) : List View → Trace Answer
   | [] => []
   | next :: rest => emit previous next :: nextBatches emit next rest

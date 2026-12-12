@@ -1,6 +1,8 @@
-import Mettapedia.Machines.ObserverLicence.Table
-import Mettapedia.Machines.PortfolioReach.Embedding
-import Mathlib.Data.Multiset.AddSub
+module
+
+public import Mettapedia.Machines.ObserverLicence.Table
+public import Mettapedia.Machines.PortfolioReach.Embedding
+public import Mathlib.Data.Multiset.AddSub
 
 /-!
 # Actual portfolio batches satisfy the unordered observer contract
@@ -15,6 +17,8 @@ The operational publication/existence results are imported from PortfolioReach.
 Native classification of quiet regions and source continuation boundaries
 remains an adapter obligation; class names alone are not evidence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

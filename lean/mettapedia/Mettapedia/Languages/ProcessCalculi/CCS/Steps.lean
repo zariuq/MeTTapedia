@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.CCS.Blocks
-import Mettapedia.Languages.ProcessCalculi.CCS.Reflection
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Reactions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.CCS.Blocks
+public import Mettapedia.Languages.ProcessCalculi.CCS.Reflection
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Reactions
 
 /-!
 # Steps through CCS's canonical form
@@ -14,6 +16,9 @@ a redex at its front (`step_block`), and the canonical form steps too, to a cont
 The summands of a canonical sum are sorted, so the selected summand stands anywhere in it: a redex records the
 summands before and after it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -477,11 +482,10 @@ theorem step_block {source target : Pattern} (step : CCSRawStep source target) :
       exact ⟨count, redex, _, stepBlock.inBag i hi typed objects⟩
   | @res binder source target inner recurse =>
       intro free bound context typed object
-      cases restriction_binder (block := ccsBlock) typed
       have bodyTyped := restriction_body (block := ccsBlock) typed
       have bodyObject : isObjectPattern source = true := by rwa [isObject_restriction] at object
       obtain ⟨count, redex, rest, stepBlock⟩ := recurse (context.cons "Name") bodyTyped bodyObject
-      exact ⟨count + 1, redex, rest, stepBlock.restrict⟩
+      exact ⟨count + 1, redex, rest, stepBlock.restrict_named binder bodyTyped⟩
 
 /-- Every constructor of CCS makes a process or a guard. -/
 theorem category_of_member {rule : GrammarRule} (member : rule ∈ ccsCalc.terms) :
@@ -560,7 +564,6 @@ theorem typed_of_raw {source target : Pattern} (step : CCSRawStep source target)
         · exact objects element (List.mem_of_mem_eraseIdx inRest)
   | @res binder source target inner recurse =>
       intro free bound typed object
-      cases restriction_binder (block := ccsBlock) typed
       have bodyObject : isObjectPattern source = true := by rwa [isObject_restriction] at object
       obtain ⟨innerTyped, innerObject⟩ := recurse (restriction_body (block := ccsBlock) typed) bodyObject
       exact ⟨ccsBlockLanguage.restrict_typed innerTyped, by rwa [isObject_restriction]⟩

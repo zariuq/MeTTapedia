@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ValueProgram
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.Completeness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ValueProgram
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.Completeness
 
 /-!
 # Exact successful value-worker runs of the compiled program
@@ -8,6 +10,9 @@ The actual program cannot continue after its done reply. Combined with phase
 isolation, this interprets every successful worker execution, including runs
 that were not selected by the forward compiler.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -19,6 +24,7 @@ open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Presentation
 open SourceLanguage.Elaboration
 open NativeTypesOnTheStep.Computing
+open SourceLanguage.HeadSeparation
 
 theorem no_step_at_done {dev : Definitions.Development} (built : Compiled dev)
     (datum next : MClosed) : ¬ ProgramBinders.Rewrites built.rules.get (doneC datum) next := by

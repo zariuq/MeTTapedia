@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
 public import Mettapedia.PLN.Evidence.BinaryEvidence
 

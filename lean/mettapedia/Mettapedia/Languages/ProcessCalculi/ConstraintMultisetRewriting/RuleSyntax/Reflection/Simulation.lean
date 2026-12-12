@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Interpreter
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Interpreter
 
 /-!
 # The interpreter simulates the stored-rule program, both ways, firing for firing
@@ -34,6 +36,8 @@ object values are the entries of the environment (`objectOf`); from the object s
 holds the object values (`uInst`).
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection
@@ -50,7 +54,7 @@ variable {O : Type*}
 /-- The firing of a stored rule with an opening, a selection and seen sets. -/
 def storedFiring {F : Set (Rule Tm)} {r : Rule Tm} (hr : r ∈ F) (a : PUnit.{1}) (opening : ℕ → Expr)
     (selection : Selection O) (seen : List (Finset O)) : Firing O Ext (Stored F) a :=
-  ⟨stored r, ⟨r, hr, rfl⟩, PUnit.unit, opening, selection, seen⟩
+  ⟨stored r, ⟨⟨r, hr⟩, rfl⟩, PUnit.unit, opening, selection, seen⟩
 
 /-- The firing of an interpreter rule with an opening, a selection and seen sets. -/
 def interpFiring (sh : Shape) (a : PUnit.{1}) (opening : ℕ → Expr) (selection : Selection O)
@@ -59,7 +63,7 @@ def interpFiring (sh : Shape) (a : PUnit.{1}) (opening : ℕ → Expr) (selectio
 
 theorem stored_cases {F : Set (Rule Tm)} {a : PUnit.{1}} (f : Firing O Ext (Stored F) a) :
     ∃ (r : Rule Tm) (hr : r ∈ F), f = storedFiring hr a f.opening f.selection f.seen := by
-  obtain ⟨rule, ⟨r, hr, rfl⟩, ext, opening, selection, seen⟩ := f
+  obtain ⟨rule, ⟨⟨r, hr⟩, rfl⟩, ext, opening, selection, seen⟩ := f
   exact ⟨r, hr, rfl⟩
 
 theorem interp_cases {a : PUnit.{1}} (g : Firing O Ext U a) :

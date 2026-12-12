@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.ProblemClasses
-import Mettapedia.UniversalAI.TimeBoundedAIXI.Core
+module
+
+public import Mettapedia.UniversalAI.ProblemClasses
+public import Mettapedia.UniversalAI.TimeBoundedAIXI.Core
 
 /-!
 # Chapter 6 ↔ Chapter 7 bridge (core-generic alphabets)
@@ -11,6 +13,8 @@ import Mettapedia.UniversalAI.TimeBoundedAIXI.Core
 over the same core API, so we can state “Chapter 7 implies computable ε-optimality” corollaries
 for these Chapter 6 environments.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.UniversalAIBridgeCore
 

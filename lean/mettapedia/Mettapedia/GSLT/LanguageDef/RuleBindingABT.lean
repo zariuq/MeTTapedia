@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.PatternABTCarrier
-import Mettapedia.OSLF.MeTTaIL.RuleBinding
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualMatcher
+module
+
+public import Mettapedia.GSLT.LanguageDef.PatternABTCarrier
+public import Mettapedia.OSLF.MeTTaIL.RuleBinding
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualMatcher
 
 /-!
 # Authored contextual interfaces lower to the common graft
@@ -10,6 +12,8 @@ context. The native parameter scope contains both. Occurrence arguments fill
 the prefix; the ambient tail is explicitly weakened past the local binders.
 This preserves the source operation, including all scope and arity refusals.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

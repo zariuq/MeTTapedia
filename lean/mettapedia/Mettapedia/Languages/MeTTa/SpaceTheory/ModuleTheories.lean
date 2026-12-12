@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.Modules
-import Mettapedia.Languages.MeTTa.SpaceTheory.AtomEquations
-import Mettapedia.Languages.MeTTa.SpaceTheory.Assignments
-import Mettapedia.Languages.MeTTa.SpaceTheory.NativeVocabulary
-import Mettapedia.GSLT.Core.IndexedOperational
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.Modules
+public import Mettapedia.Languages.MeTTa.SpaceTheory.AtomEquations
+public import Mettapedia.Languages.MeTTa.SpaceTheory.Assignments
+public import Mettapedia.Languages.MeTTa.SpaceTheory.NativeVocabulary
+public import Mettapedia.GSLT.Core.IndexedOperational
 
 /-!
 # Gluing native MeTTa declarations
@@ -13,6 +15,9 @@ callable atom stays data, or that an extending import preserves a
 negative observation. The two dialects choose their evaluation
 contexts separately.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -165,7 +170,7 @@ def inclusion (base : Atom → Atom → Prop) {first second : List Atom} (includ
     OperationalTranslation (theory base first) (theory base second) :=
   includeTheory included (fun _ _ h => h)
 
-private theorem map_joined_equations {base : Atom → Atom → Prop} {left right : List Atom} {destination : GSLT}
+theorem map_joined_equations {base : Atom → Atom → Prop} {left right : List Atom} {destination : GSLT}
     (f : OperationalTranslation (theory base left) destination)
     (g : OperationalTranslation (theory base right) destination)
     (same : ∀ atom : Atom, f.mapTerm atom = g.mapTerm atom)
@@ -262,14 +267,14 @@ theorem he_import_classes (store : ModuleStore) (before imported : ModuleNode) (
 
 section Controls
 
-private def a : Atom := .symbol "A"
-private def b : Atom := .symbol "B"
-private def c : Atom := .symbol "C"
-private def ok : Atom := .symbol "OK"
-private def first : List Atom := [(Content.equation .indifferent a b []).syntax]
-private def second : List Atom :=
+def a : Atom := .symbol "A"
+def b : Atom := .symbol "B"
+def c : Atom := .symbol "C"
+def ok : Atom := .symbol "OK"
+def first : List Atom := [(Content.equation .indifferent a b []).syntax]
+def second : List Atom :=
   [(Content.equation .rightward b c []).syntax, (Content.definition c ok).syntax]
-private def noBase : Atom → Atom → Prop := fun _ _ => False
+def noBase : Atom → Atom → Prop := fun _ _ => False
 
 /-- A joint declaration can use equations from both imported views.
 Neither local theory on its own has the combined congruence. -/

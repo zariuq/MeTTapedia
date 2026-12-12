@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardRegression
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRowAssemblyControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPredicateQueryAdmission
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardRegression
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRowAssemblyControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPredicateQueryAdmission
 
 /-!
 # Conditional rows participate in exact entry-world guard regression
@@ -10,6 +12,9 @@ reference. At caller 9 it cannot match box(7). One matching input is removed
 and a matching output is created. Count stays one; dropping the retained
 schema's condition invents a second match and breaks the required frame.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

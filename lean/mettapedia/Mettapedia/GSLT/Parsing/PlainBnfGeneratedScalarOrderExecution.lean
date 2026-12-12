@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.PlainBnfGeneratedScalarOrderSyntax
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaIntegerProviderDispatch
-import Mettapedia.GSLT.Parsing.PlainBnfScalarOrderSource
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfGeneratedScalarOrderSyntax
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaIntegerProviderDispatch
+public import Mettapedia.GSLT.Parsing.PlainBnfScalarOrderSource
 
 /-!
 # Executing the two actual scalar-order diagnostic equations
@@ -10,6 +12,9 @@ definition inventory. Their provider calls execute original Integer bodies;
 complementary comparisons select exactly one answer occurrence. The boundary
 is the finite ground execution model, not import execution or C adequacy.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfGeneratedScalarOrderExecution
 

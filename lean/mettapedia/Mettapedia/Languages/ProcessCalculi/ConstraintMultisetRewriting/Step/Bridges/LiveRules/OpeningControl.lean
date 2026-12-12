@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.LiveRules.OriginCards
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Doubling
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.LiveRules.OriginCards
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Doubling
 
 /-!
 # Infinite unused openings do not erase the canonical origin fibres
@@ -9,6 +11,9 @@ assignments. Its existing event bisimulation can identify one held copy with
 two by rearranging those assignments. Over a specified complete base run,
 the canonical projection still has one origin run versus `2 ^ count`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

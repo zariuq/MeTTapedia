@@ -1,5 +1,7 @@
-import Mettapedia.Coalgebra.StreamFinality
-import Mettapedia.GSLT.Core.GSLT
+module
+
+public import Mettapedia.Coalgebra.StreamFinality
+public import Mettapedia.GSLT.Core.GSLT
 
 /-!
 # Operational GSLT and final stream behavior
@@ -9,6 +11,8 @@ independently defined final-stream denotation. Operational steps denote tails;
 reflecting that semantics back to exact states requires behavioral faithfulness.
 The collapsed-state counterexample makes the reflection premise necessary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

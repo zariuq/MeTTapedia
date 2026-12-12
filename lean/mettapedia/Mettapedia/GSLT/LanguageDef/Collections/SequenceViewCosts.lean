@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.CellSequenceHosting
-import Mettapedia.GSLT.LanguageDef.Collections.DirectSequenceArray
-import Mettapedia.GSLT.Core.OperationalRealizationAccounts
-import Mettapedia.Machines.SharedPrependCost
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.CellSequenceHosting
+public import Mettapedia.GSLT.LanguageDef.Collections.DirectSequenceArray
+public import Mettapedia.GSLT.Core.OperationalRealizationAccounts
+public import Mettapedia.Machines.SharedPrependCost
 
 /-!
 # Operational costs are indexed by the sequence interface
@@ -18,6 +20,9 @@ Encoding, allocation,
 cache behavior and elapsed time are not included in that unit. Materializing
 a representation is a separate operation, accounted in SequenceViewSwitching.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

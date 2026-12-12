@@ -1,7 +1,9 @@
-import Mathlib.Data.Multiset.UnionInter
-import Mettapedia.Algebra.WorkSpan
-import Mettapedia.GSLT.Core.ObservationControlContract
-import Mettapedia.GSLT.Dynamics.IndexedEventValuation
+module
+
+public import Mathlib.Data.Multiset.UnionInter
+public import Mettapedia.Algebra.WorkSpan
+public import Mettapedia.GSLT.Core.ObservationControlContract
+public import Mettapedia.GSLT.Dynamics.IndexedEventValuation
 
 /-!
 # Resource-aware observation control
@@ -22,6 +24,8 @@ worker representation, or a surface syntax.  An unfunded batch remains
 pending with its exact occurrence multiplicity.  It is not converted into an
 empty semantic result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

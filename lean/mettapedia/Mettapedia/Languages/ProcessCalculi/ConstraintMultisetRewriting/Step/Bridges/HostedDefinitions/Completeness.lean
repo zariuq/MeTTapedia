@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.StepRewrites
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.DriverRewrites
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.StepRewrites
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.DriverRewrites
 
 /-!
 # Native value-reaching executions are implemented by the finite source program
@@ -8,6 +10,9 @@ This direction does not assume strong normalization of the input or choose a
 complete by-value strategy. Each actual directed reduction has an executable
 source route. Reverse successful-trace interpretation is a separate theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

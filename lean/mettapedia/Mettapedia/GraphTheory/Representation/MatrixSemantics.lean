@@ -1,7 +1,9 @@
-import Mettapedia.GraphTheory.Representation.MatrixBridge
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+module
+
+public import Mettapedia.GraphTheory.Representation.MatrixBridge
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 
 /-!
 # Relabelling and algorithmic semantics of operational adjacency matrices
@@ -21,6 +23,8 @@ Boolean query is correct for existence of walks up to its supplied fuel.
 These are exact mathematical matrices and finite sums, not a refinement theorem
 for row-major storage, machine arithmetic, memory ownership or physical runtime.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

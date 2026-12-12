@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.MatchStepMachine
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTStepAdequacyGeneral
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
-import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Space
+module
+
+public import Mettapedia.GSLT.LanguageDef.MatchStepMachine
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTStepAdequacyGeneral
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Space
 
 /-!
 # Match steps and `spaceMatch`
@@ -52,6 +54,9 @@ one-sided), templates with calls, MeTTaIL binders, explicit substitutions and
 collections (bags, sets and rest variables), and the stored `(= lhs rhs)` atoms
 of premise-free rules (`storedRuleAtoms`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

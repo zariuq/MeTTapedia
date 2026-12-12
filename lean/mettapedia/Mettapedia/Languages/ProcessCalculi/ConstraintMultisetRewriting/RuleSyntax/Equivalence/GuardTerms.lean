@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Separations
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.ProgramLaws
-import Mettapedia.Logic.LP.UnificationIdempotence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Separations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.ProgramLaws
+public import Mettapedia.Logic.LP.UnificationIdempotence
 
 /-!
 # Law 5 and the terms of the guard: which frames need which hypothesis
@@ -37,6 +39,8 @@ supply of unknowns apart from the state's.
   guard, does not move at the row `v` and moves at the row `7` (`AtOneUnknown.fresh_supply_needed`).
   The guard `v = v` only makes `v` a term of the rule.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -157,7 +161,7 @@ theorem entailedGuard_congruent_oneFrame {B : Type*} {obs : B → State Tm ℕ �
     (entailed : X.Entails (a := r.locals) r.body.tell (fun b h =>
       X.E (a := b) (X.act (a := r.locals) (b := b) h l) (X.act (a := r.locals) (b := b) h t)))
     (Q : Program Tm) (s : State Tm ℕ) :
-    Congruent X ℕ E obs ⟨Q ∪ {withGuard r l t}, s⟩ ⟨Q ∪ {r}, s⟩ := by
+    Congruent X ℕ E obs ⟨Q + {withGuard r l t}, s⟩ ⟨Q + {r}, s⟩ := by
   -- Along any opening, the guard holds at every solution of the opened tells.
   have guard : ∀ σ ι : Subst atoms,
       X.Models (a := PUnit.unit) (b := PUnit.unit) σ
@@ -176,10 +180,10 @@ theorem entailedGuard_congruent_oneFrame {B : Type*} {obs : B → State Tm ℕ �
     rwa [Subst.applyTerm_comp, Subst.applyTerm_comp] at holds
   -- A firing of the guarded rule is a firing of the rule, with the same result.
   have forward : Answers X ℕ E obs ({withGuard r l t} : Program Tm) {r} := by
-    rintro s ⟨rule, member, ext, ι, selection, seen⟩ admitted
-    have isRule : rule = withGuard r l t := member
+    rintro s ⟨rule, ⟨_, member⟩, ext, ι, selection, seen⟩ admitted
+    have isRule : rule = withGuard r l t := member.symm
     subst isRule
-    refine ⟨⟨r, Set.mem_singleton _, ext, ι, selection, seen⟩, ?_, fun _ => Congruent.refl _⟩
+    refine ⟨⟨r, Program.singletonOccurrence _, ext, ι, selection, seen⟩, ?_, fun _ => Congruent.refl _⟩
     obtain ⟨fresh, shapes, enabled, solvable, checks, collect⟩ := (admits_iff _).mp admitted
     refine (admits_iff _).mpr ⟨fun b g h => ?_, shapes, enabled, solvable,
       fun check inside => checks check (List.mem_cons_of_mem _ inside), collect⟩
@@ -187,8 +191,8 @@ theorem entailedGuard_congruent_oneFrame {B : Type*} {obs : B → State Tm ℕ �
     exact ⟨u, state, fun v inside => rule v ((mem_withGuard_terms r l t v).mpr (Or.inl inside))⟩
   -- A firing of the rule is answered by the guarded rule re-opened apart, with the same result.
   have backward : Answers X ℕ E obs ({r} : Program Tm) {withGuard r l t} := by
-    rintro s ⟨rule, member, ext, ι, selection, seen⟩ admitted
-    have isRule : rule = r := member
+    rintro s ⟨rule, ⟨_, member⟩, ext, ι, selection, seen⟩ admitted
+    have isRule : rule = r := member.symm
     subst rule
     obtain ⟨fresh, shapes, enabled, solvable, checks, collect⟩ := (admits_iff _).mp admitted
     let N := bound (s.knowledge.map Prod.fst ++ s.knowledge.map Prod.snd ++
@@ -210,7 +214,7 @@ theorem entailedGuard_congruent_oneFrame {B : Type*} {obs : B → State Tm ℕ �
       fun w outside => reopen_of_not_term outside
     obtain ⟨bodyEq, collectEq⟩ := map_congr_terms r onTerms
     let f : Firing ℕ E ({withGuard r l t} : Program Tm) s.frame :=
-      ⟨withGuard r l t, Set.mem_singleton _, ext, ι', selection, seen⟩
+      ⟨withGuard r l t, Program.singletonOccurrence _, ext, ι', selection, seen⟩
     -- The information and the result depend on the opening only through the opened body.
     let row : ℕ → Term atoms := fun o =>
       X.act (a := s.frame) (b := E.target ext) (E.weaken ext) (s.label o)
@@ -222,11 +226,11 @@ theorem entailedGuard_congruent_oneFrame {B : Type*} {obs : B → State Tm ℕ �
       ⟨E.target ext, info ρ, fire s.present (selection.commit (T := Unit)),
         relabel (a := E.target ext) row selection.made ρ.produce⟩
     have infoEq : f.information X s =
-        (⟨r, Set.mem_singleton r, ext, ι, selection, seen⟩ : Firing ℕ E ({r} : Program Tm)
+        (⟨r, Program.singletonOccurrence r, ext, ι, selection, seen⟩ : Firing ℕ E ({r} : Program Tm)
           s.frame).information X s :=
       @congrArg _ _ (r.body.map (Subst.applyTerm ι')) (r.body.map (Subst.applyTerm ι)) info bodyEq
     have resultEq : f.result X s =
-        (⟨r, Set.mem_singleton r, ext, ι, selection, seen⟩ : Firing ℕ E ({r} : Program Tm)
+        (⟨r, Program.singletonOccurrence r, ext, ι, selection, seen⟩ : Firing ℕ E ({r} : Program Tm)
           s.frame).result X s :=
       @congrArg _ _ (r.body.map (Subst.applyTerm ι')) (r.body.map (Subst.applyTerm ι)) after bodyEq
     -- The re-opening is fresh for the guarded rule.
@@ -277,13 +281,13 @@ theorem entailedGuard_congruent_oneFrame {B : Type*} {obs : B → State Tm ℕ �
     · rw [resultEq]
       exact Congruent.refl _
   have replaced := replace_congruent forward backward Q s
-  rw [Set.union_comm, Set.union_comm ({r} : Program Tm)] at replaced
-  exact replaced
+  exact ((congruent_of_support (by simp [Set.union_comm]) s).trans replaced).trans
+    (congruent_of_support (by simp [Set.union_comm]) s)
 
 /-- **An instance outside the hypothesis**: the guard `1 = 1` on `spawn` (make `5`) has a term that is
 not a term of `spawn`, is entailed, and may be dropped. -/
 theorem guard_outside_terms_example (Q : Program Tm) (s : State Tm ℕ) :
-    c 1 ∉ spawn.terms ∧ Cong ⟨Q ∪ {withGuard spawn (c 1) (c 1)}, s⟩ ⟨Q ∪ {spawn}, s⟩ :=
+    c 1 ∉ spawn.terms ∧ Cong ⟨Q + {withGuard spawn (c 1) (c 1)}, s⟩ ⟨Q + {spawn}, s⟩ :=
   ⟨by simp [spawn, Rule.terms, c],
     entailedGuard_congruent_oneFrame (fun b _ _ => (X.equivalence b).refl _) Q s⟩
 
@@ -448,7 +452,7 @@ theorem entailedGuard_congruent_firstOrder {B : Type*} {obs : B → State Tm ℕ
     (entailed : (X).Entails (a := r.locals) r.body.tell (fun b h =>
       (X).E (a := b) ((X).act (a := r.locals) (b := b) h l) ((X).act (a := r.locals) (b := b) h t)))
     (Q : Program Tm) (s : State Tm ℕ) :
-    Congruent X ℕ E obs ⟨Q ∪ {withGuard r l t}, s⟩ ⟨Q ∪ {r}, s⟩ := by
+    Congruent X ℕ E obs ⟨Q + {withGuard r l t}, s⟩ ⟨Q + {r}, s⟩ := by
   -- Along any opening, the guard holds at every solution of the opened tells.
   have guard : ∀ σ ι : Subst Sig,
       (X).Models (a := PUnit.unit) (b := PUnit.unit) σ
@@ -467,10 +471,10 @@ theorem entailedGuard_congruent_firstOrder {B : Type*} {obs : B → State Tm ℕ
     rwa [Subst.applyTerm_comp, Subst.applyTerm_comp] at holds
   -- A firing of the guarded rule is a firing of the rule, with the same result.
   have forward : Answers X ℕ E obs ({withGuard r l t} : Program Tm) {r} := by
-    rintro s ⟨rule, member, ext, ι, selection, seen⟩ admitted
-    have isRule : rule = withGuard r l t := member
+    rintro s ⟨rule, ⟨_, member⟩, ext, ι, selection, seen⟩ admitted
+    have isRule : rule = withGuard r l t := member.symm
     subst isRule
-    refine ⟨⟨r, Set.mem_singleton _, ext, ι, selection, seen⟩, ?_, fun _ => Congruent.refl _⟩
+    refine ⟨⟨r, Program.singletonOccurrence _, ext, ι, selection, seen⟩, ?_, fun _ => Congruent.refl _⟩
     obtain ⟨fresh, shapes, enabled, solvable, checks, collect⟩ := (admits_iff _).mp admitted
     refine (admits_iff _).mpr ⟨fun b g h => ?_, shapes, enabled, solvable,
       fun check inside => checks check (List.mem_cons_of_mem _ inside), collect⟩
@@ -478,8 +482,8 @@ theorem entailedGuard_congruent_firstOrder {B : Type*} {obs : B → State Tm ℕ
     exact ⟨u, state, fun v inside => rule v ((mem_withGuard_terms r l t v).mpr (Or.inl inside))⟩
   -- A firing of the rule is answered by the guarded rule re-opened apart, with the same result.
   have backward : Answers X ℕ E obs ({r} : Program Tm) {withGuard r l t} := by
-    rintro s ⟨rule, member, ext, ι, selection, seen⟩ admitted
-    have isRule : rule = r := member
+    rintro s ⟨rule, ⟨_, member⟩, ext, ι, selection, seen⟩ admitted
+    have isRule : rule = r := member.symm
     subst rule
     obtain ⟨fresh, shapes, enabled, solvable, checks, collect⟩ := (admits_iff _).mp admitted
     let N := bound (s.knowledge.map Prod.fst ++ s.knowledge.map Prod.snd ++
@@ -499,7 +503,7 @@ theorem entailedGuard_congruent_firstOrder {B : Type*} {obs : B → State Tm ℕ
       fun u inside => reopen_of_term inside
     obtain ⟨bodyEq, collectEq⟩ := map_congr_terms r onTerms
     let f : Firing ℕ E ({withGuard r l t} : Program Tm) s.frame :=
-      ⟨withGuard r l t, Set.mem_singleton _, ext, ι', selection, seen⟩
+      ⟨withGuard r l t, Program.singletonOccurrence _, ext, ι', selection, seen⟩
     -- The information and the result depend on the opening only through the opened body.
     let row : ℕ → Term Sig := fun o =>
       (X).act (a := s.frame) (b := (E).target ext) ((E).weaken ext) (s.label o)
@@ -511,11 +515,11 @@ theorem entailedGuard_congruent_firstOrder {B : Type*} {obs : B → State Tm ℕ
       ⟨(E).target ext, info ρ, fire s.present (selection.commit (T := Unit)),
         relabel (a := (E).target ext) row selection.made ρ.produce⟩
     have infoEq : f.information X s =
-        (⟨r, Set.mem_singleton r, ext, ι, selection, seen⟩ : Firing ℕ E ({r} : Program Tm)
+        (⟨r, Program.singletonOccurrence r, ext, ι, selection, seen⟩ : Firing ℕ E ({r} : Program Tm)
           s.frame).information X s :=
       @congrArg _ _ (r.body.map (Subst.applyTerm ι')) (r.body.map (Subst.applyTerm ι)) info bodyEq
     have resultEq : f.result X s =
-        (⟨r, Set.mem_singleton r, ext, ι, selection, seen⟩ : Firing ℕ E ({r} : Program Tm)
+        (⟨r, Program.singletonOccurrence r, ext, ι, selection, seen⟩ : Firing ℕ E ({r} : Program Tm)
           s.frame).result X s :=
       @congrArg _ _ (r.body.map (Subst.applyTerm ι')) (r.body.map (Subst.applyTerm ι)) after bodyEq
     -- The re-opening is fresh for the guarded rule.
@@ -577,8 +581,8 @@ theorem entailedGuard_congruent_firstOrder {B : Type*} {obs : B → State Tm ℕ
     · rw [resultEq]
       exact Congruent.refl _
   have replaced := replace_congruent forward backward Q s
-  rw [Set.union_comm, Set.union_comm ({r} : Program Tm)] at replaced
-  exact replaced
+  exact ((congruent_of_support (by simp [Set.union_comm]) s).trans replaced).trans
+    (congruent_of_support (by simp [Set.union_comm]) s)
 
 /-! ## An instance with a function symbol and a new unknown -/
 
@@ -602,8 +606,8 @@ theorem pair_guard_example (Q : Program (Terms (Term pairs))) (s : State (Terms 
       ¬ RuleUnknown joinRule 2 ∧
       Congruent (frames (FirstOrder.action pairs)) ℕ (ext (FirstOrder.action pairs))
         (MayBarb (frames (FirstOrder.action pairs)))
-        ⟨Q ∪ {withGuard joinRule (pair (unknown 0) (unknown 2)) (pair (unknown 1) (unknown 2))}, s⟩
-        ⟨Q ∪ {joinRule}, s⟩ := by
+        ⟨Q + {withGuard joinRule (pair (unknown 0) (unknown 2)) (pair (unknown 1) (unknown 2))}, s⟩
+        ⟨Q + {joinRule}, s⟩ := by
   refine ⟨?_, ?_, ?_, entailedGuard_congruent_firstOrder ?_ Q s⟩
   · simp [joinRule, Rule.terms, pair, unknown]
   · simp [joinRule, Rule.terms, pair, unknown]
@@ -671,9 +675,9 @@ def make : Rule Tm := ⟨PUnit.unit, ⟨[], [], [], [], [k 5]⟩, []⟩
 def rowV : State Tm ℕ := ⟨PUnit.unit, [], {0}, fun _ => v⟩
 
 /-- **The rule without the guard fires at the row `v`.** -/
-theorem make_moves : ∃ T, Reduces X ℕ E ⟨∅ ∪ {make}, rowV⟩ T := by
-  let f : Firing ℕ E (∅ ∪ {make}) rowV.frame :=
-    ⟨make, Or.inr (Set.mem_singleton _), PUnit.unit, Subst.id oneUnknown, ⟨[], [], [1]⟩, []⟩
+theorem make_moves : ∃ T, Reduces X ℕ E ⟨∅ + {make}, rowV⟩ T := by
+  let f : Firing ℕ E (∅ + {make}) rowV.frame :=
+    ⟨make, ⟨.inr PUnit.unit, rfl⟩, PUnit.unit, Subst.id oneUnknown, ⟨[], [], [1]⟩, []⟩
   have admitted : f.Admits X rowV := by
     refine (admits_iff f).mpr ⟨?_, ⟨List.nodup_nil, List.nodup_singleton _, rfl, rfl, rfl, rfl⟩, ?_,
       ⟨PUnit.unit, Subst.id oneUnknown, fun e inside => absurd inside List.not_mem_nil⟩,
@@ -695,11 +699,11 @@ theorem make_moves : ∃ T, Reduces X ℕ E ⟨∅ ∪ {make}, rowV⟩ T := by
 
 /-- **The guarded rule fires at no state that mentions the unknown**: its opening would have to send
 the guard's unknown apart from the unknown the state mentions, and there is no other. -/
-theorem guarded_stuck : ¬ ∃ T, Reduces X ℕ E ⟨∅ ∪ {withGuard make v v}, rowV⟩ T := by
+theorem guarded_stuck : ¬ ∃ T, Reduces X ℕ E ⟨∅ + {withGuard make v v}, rowV⟩ T := by
   rintro ⟨T, -, ⟨rule, member, ext, ι, selection, seen⟩, admitted, -⟩
-  rcases (Set.mem_union _ _ _).mp member with none | isRule
-  · exact Set.notMem_empty _ none
-  have same : rule = withGuard make v v := isRule
+  rcases Program.mem_add.mp ⟨member.1, member.2⟩ with none | isRule
+  · exact Program.notMem_empty none
+  have same : rule = withGuard make v v := Program.mem_singleton.mp isRule
   subst same
   obtain ⟨fresh, -⟩ := (admits_iff _).mp admitted
   have term : v ∈ (withGuard make v v).terms := by simp [Rule.terms, checkTerms]
@@ -731,7 +735,7 @@ theorem guard_terms_needed :
         (fun b h => X.E (a := b) (X.act (a := PUnit.unit) (b := b) h v)
           (X.act (a := PUnit.unit) (b := b) h v)) ∧
       v ∉ make.terms ∧
-      ¬ Congruent X ℕ E (MayBarb X) ⟨∅ ∪ {withGuard make v v}, rowV⟩ ⟨∅ ∪ {make}, rowV⟩ :=
+      ¬ Congruent X ℕ E (MayBarb X) ⟨∅ + {withGuard make v v}, rowV⟩ ⟨∅ + {make}, rowV⟩ :=
   ⟨fun b _ _ => (X.equivalence b).refl _, by simp [make, Rule.terms, v, k],
     fun related => guarded_stuck (related.symm.moves make_moves)⟩
 
@@ -764,11 +768,11 @@ def readAny : Rule Tm := ⟨PUnit.unit, ⟨[], [v], [], [], [k 5]⟩, []⟩
 theorem readAny_term : v ∈ readAny.terms := by simp [readAny, Rule.terms]
 
 /-- **At the row `v`, reading any row does not move**: no guard is involved. -/
-theorem readAny_stuck : ¬ ∃ T, Reduces X ℕ E ⟨∅ ∪ {readAny}, rowV⟩ T := by
+theorem readAny_stuck : ¬ ∃ T, Reduces X ℕ E ⟨∅ + {readAny}, rowV⟩ T := by
   rintro ⟨T, -, ⟨rule, member, ext, ι, selection, seen⟩, admitted, -⟩
-  rcases (Set.mem_union _ _ _).mp member with none | isRule
-  · exact Set.notMem_empty _ none
-  have same : rule = readAny := isRule
+  rcases Program.mem_add.mp ⟨member.1, member.2⟩ with none | isRule
+  · exact Program.notMem_empty none
+  have same : rule = readAny := Program.mem_singleton.mp isRule
   subst same
   obtain ⟨fresh, -⟩ := (admits_iff _).mp admitted
   exact not_fresh_of_mentioned _ readAny_term
@@ -778,9 +782,9 @@ theorem readAny_stuck : ¬ ∃ T, Reduces X ℕ E ⟨∅ ∪ {readAny}, rowV⟩ 
 def rowSeven : State Tm ℕ := ⟨PUnit.unit, [], {0}, fun _ => k 7⟩
 
 /-- **At the row `7`, reading any row moves.** -/
-theorem readAny_moves_ground : ∃ T, Reduces X ℕ E ⟨∅ ∪ {readAny}, rowSeven⟩ T := by
-  let f : Firing ℕ E (∅ ∪ {readAny}) rowSeven.frame :=
-    ⟨readAny, Or.inr (Set.mem_singleton _), PUnit.unit, Subst.id oneUnknown, ⟨[], [0], [1]⟩, []⟩
+theorem readAny_moves_ground : ∃ T, Reduces X ℕ E ⟨∅ + {readAny}, rowSeven⟩ T := by
+  let f : Firing ℕ E (∅ + {readAny}) rowSeven.frame :=
+    ⟨readAny, ⟨.inr PUnit.unit, rfl⟩, PUnit.unit, Subst.id oneUnknown, ⟨[], [0], [1]⟩, []⟩
   have info : f.information X rowSeven = [(v, k 7)] := rfl
   have admitted : f.Admits X rowSeven := by
     refine (admits_iff f).mpr ⟨?_, ⟨List.nodup_nil, List.nodup_singleton _, rfl, rfl, rfl, rfl⟩,
@@ -807,8 +811,8 @@ the row `7`. -/
 theorem fresh_supply_needed :
     (∀ {P : Program Tm} {s : State Tm ℕ} (f : Firing ℕ E P s.frame), v ∈ f.rule.terms →
       s.Mentions v → ¬ f.Fresh X s) ∧
-      readAny.body.checks = [] ∧ (¬ ∃ T, Reduces X ℕ E ⟨∅ ∪ {readAny}, rowV⟩ T) ∧
-      ∃ T, Reduces X ℕ E ⟨∅ ∪ {readAny}, rowSeven⟩ T :=
+      readAny.body.checks = [] ∧ (¬ ∃ T, Reduces X ℕ E ⟨∅ + {readAny}, rowV⟩ T) ∧
+      ∃ T, Reduces X ℕ E ⟨∅ + {readAny}, rowSeven⟩ T :=
   ⟨fun f term mentioned => not_fresh_of_mentioned f term mentioned, rfl, readAny_stuck,
     readAny_moves_ground⟩
 

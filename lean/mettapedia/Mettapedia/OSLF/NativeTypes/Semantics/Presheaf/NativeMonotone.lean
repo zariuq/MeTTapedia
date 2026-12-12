@@ -1,9 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneGeneration
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneTransport
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneCertificateTransport
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneCertificateControls
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneExecutionControls
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotonePredicateReadout
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneGeneration
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneTransport
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneCertificateTransport
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneCertificateControls
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneExecutionControls
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotonePredicateReadout
 
 /-!
 # Full native monotone operator generation and fixed-point qualification
@@ -13,3 +15,5 @@ actual arbitrary native operator application, independently proved least
 and greatest fixed-point meanings, capture-avoiding syntax transport,
 arbitrary presheaf reindexing, and positive and negative certificate controls.
 -/
+
+@[expose] public section

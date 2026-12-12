@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Transfer
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Contextual
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Transfer
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Contextual
 
 /-!
 # Native template matching by a fixed contextual transform rule
@@ -11,6 +13,9 @@ the hosting translation. This fixed-space adapter materializes one
 selected row's private information;
 different alternatives never share that information by conjunction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -60,7 +65,8 @@ def rule : Rule Tm :=
   ⟨locals, ⟨[observe (task (slot 0) (slot 1))], [observe (slot 0)], [], [], [observe (slot 1)]⟩, []⟩
 def program : RuleSyntax.Program Tm := {rule}
 
-theorem program_finite : program.Finite := Set.finite_singleton _
+theorem program_finite : program.support.Finite := by
+  simp [program]
 
 def observedStore {S : Signature} {κ : Keys S} {Γ : Ctx S} {star : S.Srt}
     (store : List (Constraint κ Γ star)) : EquationStore (Observation S (fam κ)) :=
@@ -96,7 +102,7 @@ def initial (store : List (Constraint mkeys [] ()))
 def firing (store : List (Constraint mkeys [] ()))
     (pattern template : MData) (row : Row mkeys [] ()) :
     RuleSyntax.Firing Nat E program (initial store pattern template row).frame :=
-  Contextual.canonical (S := MSig) rule (Set.mem_singleton _) ⟨[0], [1], [2]⟩ []
+  Contextual.canonical (S := MSig) rule (RuleSyntax.Program.singletonOccurrence _) ⟨[0], [1], [2]⟩ []
 
 theorem information_eq (store : List (Constraint mkeys [] ()))
     (pattern template : MData) (row : Row mkeys [] ()) :
@@ -435,20 +441,20 @@ def rule : Rule ReadTerm :=
     [observe (fact N (unk .first) (unk .pattern)), observe (revision N (unk .first))],
     [], [], [observe (returned N (unk .datum) (unk .stack))]⟩, []⟩
 
-def firing (N : Nodes S Γ star) {P : RuleSyntax.Program ReadTerm} (member : rule N ∈ P)
+def firing (N : Nodes S Γ star) {P : RuleSyntax.Program ReadTerm} (site : P.Occurrences (rule N))
     (state : State ReadTerm Nat) (control selected stamp output : Nat) : Firing Nat ReadExtensions P state.frame :=
-  canonical (rule N) member ⟨[control], [selected, stamp], [output]⟩ []
+  canonical (rule N) site ⟨[control], [selected, stamp], [output]⟩ []
 
-private abbrev after (N : Nodes S Γ star) {P : RuleSyntax.Program ReadTerm} (member : rule N ∈ P)
+abbrev after (N : Nodes S Γ star) {P : RuleSyntax.Program ReadTerm} (site : P.Occurrences (rule N))
     (state : State ReadTerm Nat) (control selected stamp output : Nat) :=
-  (firing N member state control selected stamp output).result ReadFrames state
+  (firing N site state control selected stamp output).result ReadFrames state
 
 variable {P : RuleSyntax.Program (Contextual.Terms S)}
-  (member : rule (S := S) (Γ := Γ) (star := star) N ∈ P)
+  (site : P.Occurrences (rule (S := S) (Γ := Γ) (star := star) N))
   (state : State (Contextual.Terms S) Nat) (control selected stamp output : Nat)
 
-theorem shapes : (firing N member state control selected stamp output).Shapes ReadFrames state :=
-  ⟨canonical_fresh state _ member _ _, List.nodup_singleton _, List.nodup_singleton _,
+theorem shapes : (firing N site state control selected stamp output).Shapes ReadFrames state :=
+  ⟨canonical_fresh state _ site _ _, List.nodup_singleton _, List.nodup_singleton _,
     rfl, rfl, rfl, rfl⟩
 
 private theorem copair_restrict (caller : Assignment F.arity B.arity)
@@ -461,7 +467,7 @@ private theorem copair_restrict (caller : Assignment F.arity B.arity)
 private theorem information {B : Interface.Frames.Frame S}
     (caller : Assignment state.frame.arity B.arity) (localPoint : Assignment (RuleFrame).arity B.arity) :
     (ReadFrames).Models (copair S (F := state.frame) (N := RuleFrame) (B := B) caller localPoint)
-        (after N member state control selected stamp output).knowledge ↔
+        (after N site state control selected stamp output).knowledge ↔
       (ReadFrames).Models caller state.knowledge ∧
       instantiateObservation localPoint (observe (request N (unk .first) (unk .pattern) (unk .datum) (unk .stack))) =
         instantiateObservation caller (state.label control) ∧
@@ -507,25 +513,25 @@ theorem models {B : Interface.Frames.Frame S}
       instantiate caller space = instantiate caller epoch ∧
       instantiate caller pattern = instantiate caller datum ∧
       observe (returned N (instantiate caller template) (instantiate caller stack)) = value) ↔
-    ∃ point : Assignment (after N member state control selected stamp output).frame.arity B.arity,
+    ∃ point : Assignment (after N site state control selected stamp output).frame.arity B.arity,
       Assignment.compose point (weakenNames S state.frame RuleFrame) = caller ∧
-      (ReadFrames).Models point (after N member state control selected stamp output).knowledge ∧
-      instantiateObservation point ((after N member state control selected stamp output).label output) = value := by
-  have make := (firing N member state control selected stamp output).result_label_made (X := ReadFrames)
-    (shapes N member state control selected stamp output)
+      (ReadFrames).Models point (after N site state control selected stamp output).knowledge ∧
+      instantiateObservation point ((after N site state control selected stamp output).label output) = value := by
+  have make := (firing N site state control selected stamp output).result_label_made (X := ReadFrames)
+    (shapes N site state control selected stamp output)
     (show (output, instantiateObservation (canonicalOpening S state.frame RuleFrame)
       (observe (returned N (unk .datum) (unk .stack)))) ∈
-        (firing N member state control selected stamp output).selection.made.zip
-          ((firing N member state control selected stamp output).opened ReadFrames).produce from List.mem_singleton_self _)
+        (firing N site state control selected stamp output).selection.made.zip
+          ((firing N site state control selected stamp output).opened ReadFrames).produce from List.mem_singleton_self _)
   have equations (h : Assignment (RuleFrame).arity B.arity) :
       (ReadFrames).Models (copair S (F := state.frame) (N := RuleFrame) (B := B) caller h)
-        (after N member state control selected stamp output).knowledge ↔
+        (after N site state control selected stamp output).knowledge ↔
       (ReadFrames).Models caller state.knowledge ∧
       request N (h .first) (h .pattern) (h .datum) (h .stack) =
         request N (instantiate caller space) (instantiate caller pattern) (instantiate caller template) (instantiate caller stack) ∧
       fact N (h .first) (h .pattern) = fact N (instantiate caller address) (instantiate caller datum) ∧
       revision N (h .first) = revision N (instantiate caller epoch) := by
-    rw [information N member state control selected stamp output, waiting, borrowed, version]
+    rw [information N site state control selected stamp output, waiting, borrowed, version]
     change ((ReadFrames).Models caller state.knowledge ∧
       observe (instantiate h (request N (unk .first) (unk .pattern) (unk .datum) (unk .stack))) =
         observe (instantiate caller (request N space pattern template stack)) ∧
@@ -537,7 +543,7 @@ theorem models {B : Interface.Frames.Frame S}
     simp only [unk, instantiate_generator, observe_eq]
   have result (h : Assignment (RuleFrame).arity B.arity) :
       instantiateObservation (copair S (F := state.frame) (N := RuleFrame) (B := B) caller h)
-        ((after N member state control selected stamp output).label output) =
+        ((after N site state control selected stamp output).label output) =
           observe (returned N (h .datum) (h .stack)) := by
     rw [make, copair_opening]
     change observe (instantiate h (returned N (unk .datum) (unk .stack))) = _
@@ -572,13 +578,13 @@ theorem models {B : Interface.Frames.Frame S}
     exact ⟨old, sp.symm.trans loc, sp.symm.trans curr, pattern'.symm.trans fit, made⟩
 
 theorem admitted_iff :
-    (firing N member state control selected stamp output).Admits ReadFrames state ↔
+    (firing N site state control selected stamp output).Admits ReadFrames state ↔
       Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Enabled
         (fun _ : Nat => ()) state.present (⟨[control], [selected, stamp], [output]⟩ : Selection Nat).commit ∧
-      (ReadFrames).Solvable (after N member state control selected stamp output).knowledge := by
+      (ReadFrames).Solvable (after N site state control selected stamp output).knowledge := by
   refine ⟨fun admitted => ⟨admitted.2.1, admitted.2.2.1⟩, ?_⟩
   rintro ⟨enabled, live⟩
-  refine ⟨shapes N member state control selected stamp output, enabled, live, fun _ _ _ => ?_⟩
+  refine ⟨shapes N site state control selected stamp output, enabled, live, fun _ _ _ => ?_⟩
   constructor
   · intro _ none
     exact False.elim (List.not_mem_nil none)
@@ -586,7 +592,7 @@ theorem admitted_iff :
     exact False.elim (List.not_mem_nil none)
 
 theorem stale_refused (stale : stamp ∉ state.present) :
-    ¬ (firing N member state control selected stamp output).Admits ReadFrames state := by
+    ¬ (firing N site state control selected stamp output).Admits ReadFrames state := by
   intro admitted
   apply stale
   apply admitted.2.1.kept_subset
@@ -594,7 +600,7 @@ theorem stale_refused (stale : stamp ∉ state.present) :
   simp
 
 theorem present_result :
-    (after N member state control selected stamp output).present = insert output (state.present.erase control) := by
+    (after N site state control selected stamp output).present = insert output (state.present.erase control) := by
   ext id
   simp [after, firing, canonical, Firing.result, Selection.commit,
     Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.fire, and_comm]

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.LambdaExponentialComparison
-import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
-import Mathlib.CategoryTheory.Monoidal.Closed.Types
+module
+
+public import Mettapedia.OSLF.Syntax.LambdaExponentialComparison
+public import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
+public import Mathlib.CategoryTheory.Monoidal.Closed.Types
 
 /-!
 # The Chapter 7 binder body as the chosen presheaf internal hom
@@ -11,6 +13,8 @@ is natural in every test presheaf and gives inverse maps. Transporting chosen
 evaluation agrees with capture-avoiding body application. Authored beta
 remains an operational reduction, rather than equality of raw syntax.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

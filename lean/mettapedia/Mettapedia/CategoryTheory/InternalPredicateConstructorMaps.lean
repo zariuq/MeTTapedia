@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.InternalPredicateQuantifiedCoherence
-import Mettapedia.CategoryTheory.InternalPredicateQuantifiedObjectMaps
+module
+
+public import Mettapedia.CategoryTheory.InternalPredicateQuantifiedCoherence
+public import Mettapedia.CategoryTheory.InternalPredicateQuantifiedObjectMaps
 
 /-!
 # Structural image action through independently compared constructors
@@ -11,6 +13,8 @@ operation square and every supplied predicate family, including future
 parameters. The theorem concerns constructor images; disjoint parse-tree
 roots require the additional syntax and equation admission conditions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

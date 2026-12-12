@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.DistributiveLaws
+module
+
+public import Mettapedia.OSLF.MeTTaIL.DistributiveLaws
 
 /-!
 # One step modulo composition distributing over an idempotent sum
@@ -19,6 +21,9 @@ products `r + d` all lie in `S`, and `R` is any set of those products, the ones 
   process: the unrefined members and the kept ones, summed with the redex composed with a sum of the
   remainders, which fires once for all of them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

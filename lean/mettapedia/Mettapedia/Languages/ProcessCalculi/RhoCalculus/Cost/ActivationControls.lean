@@ -1,5 +1,37 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Activation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Path
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Activation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Path
+
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Activation
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Activation
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Path
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Path
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Actual activation, copying and discard controls
@@ -82,7 +114,7 @@ def transmittedPurse : RawCostTerm := .purse innerChannel [["b"]]
 def authorityDuplication : RawCostTerm :=
   .par (outerCode duplicateBody transmittedPurse) outerFunding
 
-private theorem activation_terms_wellFormed :
+theorem activation_terms_wellFormed :
     activationUnfunded.wellFormed = true ∧ activationFunded.wellFormed = true ∧
       (duplicationFunded 1).wellFormed = true ∧
       (duplicationFunded 2).wellFormed = true ∧ discardFunded.wellFormed = true ∧
@@ -193,3 +225,5 @@ theorem declarative_authority_payload_is_duplicated :
       {"a"} (by simp [CostSig.RuntimeValid]) .empty
 
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationControls
+
+end

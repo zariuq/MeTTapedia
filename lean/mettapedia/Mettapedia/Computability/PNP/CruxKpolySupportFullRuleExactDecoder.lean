@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleUniformSection
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleUniformSection
 
 /-!
 # PNP `Kpoly` support/full-rule anchors: exact decoders
 
 Observed-rule factorization, injectivity, and exact-decoder-to-surjectivity anchors.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

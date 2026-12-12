@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCallGraph
-import Mettapedia.Machines.ReadOnlyQuerySafety
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCallGraph
+public import Mettapedia.Machines.ReadOnlyQuerySafety
 
 /-! # Resource closure of the actual adaptive type plans -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

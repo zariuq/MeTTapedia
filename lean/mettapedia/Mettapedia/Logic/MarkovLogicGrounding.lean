@@ -1,4 +1,6 @@
-import Mettapedia.Logic.MarkovLogicClauseWorldModel
+module
+
+public import Mettapedia.Logic.MarkovLogicClauseWorldModel
 
 /-!
 # First-Order MLN Template Grounding
@@ -30,6 +32,9 @@ there exists a witness assignment satisfying the body.
 - `∏ i : support.attach` gives `i : { x // x ∈ support }`, so `i.1` is the element.
 - `DecidableEq` on function types requires classical; mark instances `noncomputable`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicGrounding
 
@@ -303,16 +308,16 @@ open Mettapedia.PLN.WorldModel
 /-! ### Local Fintype for grounded smoke atoms -/
 
 /-- A Fintype instance for the 2-element type `SmokePred 1`. -/
-private instance : Fintype (SmokePred 1) :=
+instance : Fintype (SmokePred 1) :=
   ⟨{.smokes, .cancer}, fun p => by cases p <;> simp⟩
 
 /-- Every `SmokePred n` value witnesses `n = 1` (since both constructors target arity 1). -/
-private theorem smokePredArityOne (predicate : SmokePred n) : n = 1 := by
+theorem smokePredArityOne (predicate : SmokePred n) : n = 1 := by
   cases predicate <;> rfl
 
 /-- Canonical equivalence: every ground smoke atom has arity 1,
 so the type is in bijection with `SmokePred 1 × Person`. -/
-private noncomputable def smokeGroundAtomEquiv :
+noncomputable def smokeGroundAtomEquiv :
     GroundAtom SmokePred Person ≃ SmokePred 1 × Person where
   toFun a :=
     let hn := smokePredArityOne a.pred
@@ -329,15 +334,15 @@ private noncomputable def smokeGroundAtomEquiv :
   right_inv p := by simp
 
 /-- Local Fintype instance for `GroundAtom SmokePred Person` (4 elements). -/
-private noncomputable instance : Fintype (GroundAtom SmokePred Person) :=
+noncomputable instance : Fintype (GroundAtom SmokePred Person) :=
   Fintype.ofEquiv (SmokePred 1 × Person) smokeGroundAtomEquiv.symm
 
 /-! ### Named ground atoms, full support, queries -/
 
-private def smokesAliceAtom : GroundAtom SmokePred Person := ⟨1, .smokes, fun _ => .alice⟩
-private def smokesBobAtom   : GroundAtom SmokePred Person := ⟨1, .smokes, fun _ => .bob⟩
-private def cancerAliceAtom : GroundAtom SmokePred Person := ⟨1, .cancer, fun _ => .alice⟩
-private def cancerBobAtom   : GroundAtom SmokePred Person := ⟨1, .cancer, fun _ => .bob⟩
+def smokesAliceAtom : GroundAtom SmokePred Person := ⟨1, .smokes, fun _ => .alice⟩
+def smokesBobAtom   : GroundAtom SmokePred Person := ⟨1, .smokes, fun _ => .bob⟩
+def cancerAliceAtom : GroundAtom SmokePred Person := ⟨1, .cancer, fun _ => .alice⟩
+def cancerBobAtom   : GroundAtom SmokePred Person := ⟨1, .cancer, fun _ => .bob⟩
 
 /-- The full grounding support: all (template, substitution) pairs. -/
 noncomputable def smokeFullSupport : Finset (GroundingIdx Unit X Person) := Finset.univ
@@ -946,18 +951,18 @@ instance : Fintype XY where
 
 /-! ### Named ground atoms -/
 
-private def relAAAtom : GroundAtom RelPred Elem := ⟨2, .rel, ![.a, .a]⟩
-private def relABAtom : GroundAtom RelPred Elem := ⟨2, .rel, ![.a, .b]⟩
-private def relBAAtom : GroundAtom RelPred Elem := ⟨2, .rel, ![.b, .a]⟩
-private def relBBAtom : GroundAtom RelPred Elem := ⟨2, .rel, ![.b, .b]⟩
+def relAAAtom : GroundAtom RelPred Elem := ⟨2, .rel, ![.a, .a]⟩
+def relABAtom : GroundAtom RelPred Elem := ⟨2, .rel, ![.a, .b]⟩
+def relBAAtom : GroundAtom RelPred Elem := ⟨2, .rel, ![.b, .a]⟩
+def relBBAtom : GroundAtom RelPred Elem := ⟨2, .rel, ![.b, .b]⟩
 
 /-! ### Fintype instance for GroundAtom RelPred Elem -/
 
-private theorem relPredArityTwo (predicate : RelPred n) : n = 2 := by
+theorem relPredArityTwo (predicate : RelPred n) : n = 2 := by
   cases predicate
   rfl
 
-private noncomputable def existGroundAtomEquiv :
+noncomputable def existGroundAtomEquiv :
     GroundAtom RelPred Elem ≃ Elem × Elem where
   toFun a :=
     have hn : a.n = 2 := relPredArityTwo a.pred
@@ -971,7 +976,7 @@ private noncomputable def existGroundAtomEquiv :
     funext i; fin_cases i <;> rfl
   right_inv p := by simp [Matrix.cons_val_zero, Matrix.cons_val_one]
 
-private noncomputable instance : Fintype (GroundAtom RelPred Elem) :=
+noncomputable instance : Fintype (GroundAtom RelPred Elem) :=
   Fintype.ofEquiv (Elem × Elem) existGroundAtomEquiv.symm
 
 /-! ### Ground MLN: two coupled hard-constraint clauses
@@ -984,7 +989,7 @@ ground MLN with the two clauses that existential grounding produces:
 Then we prove that `groundExistTemplate` produces exactly these clauses. -/
 
 /-- Ground clause for x=a: `Rel(a,a) ∨ Rel(a,b)`. -/
-private noncomputable def existClauseA : WeightedGroundClause (GroundAtom RelPred Elem) where
+noncomputable def existClauseA : WeightedGroundClause (GroundAtom RelPred Elem) where
   clause := ({.pos relAAAtom, .pos relABAtom} : Finset (Literal _))
   satisfiedPotential := 1
   unsatisfiedPotential := 0
@@ -992,7 +997,7 @@ private noncomputable def existClauseA : WeightedGroundClause (GroundAtom RelPre
   unsatisfied_ne_top := by norm_num
 
 /-- Ground clause for x=b: `Rel(b,a) ∨ Rel(b,b)`. -/
-private noncomputable def existClauseB : WeightedGroundClause (GroundAtom RelPred Elem) where
+noncomputable def existClauseB : WeightedGroundClause (GroundAtom RelPred Elem) where
   clause := ({.pos relBAAtom, .pos relBBAtom} : Finset (Literal _))
   satisfiedPotential := 1
   unsatisfiedPotential := 0

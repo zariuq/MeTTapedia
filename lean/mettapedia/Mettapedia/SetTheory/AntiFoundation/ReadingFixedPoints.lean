@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.AntiFoundation.ReadingStep
+module
+
+public import Mettapedia.SetTheory.AntiFoundation.ReadingStep
 
 /-!
 # Least and greatest readings
@@ -6,6 +8,8 @@ import Mettapedia.SetTheory.AntiFoundation.ReadingStep
 The greatest fixed point of the child-class step is bisimilarity, on every graph.
 The least fixed point is equality exactly when the graph is weakly extensional.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

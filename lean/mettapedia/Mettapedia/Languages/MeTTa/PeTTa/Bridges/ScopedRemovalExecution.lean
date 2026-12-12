@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedRemovalSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedNestedQueryExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedRemovalSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedNestedQueryExecution
 
 /-!
 # Checked removal leaves with actual packet publication
@@ -11,6 +13,9 @@ source step. Collector
 copying is separate: this leaf spends no allocator identities. Refusal keeps
 the exact entrance, before any source effect is consumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

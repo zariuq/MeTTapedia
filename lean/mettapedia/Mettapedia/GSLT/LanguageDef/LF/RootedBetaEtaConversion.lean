@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ConversionCertificate
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
+module
+
+public import Mettapedia.GSLT.LanguageDef.ConversionCertificate
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
 
 /-!
 # Rooted beta-eta conversion for LF terms
@@ -17,6 +19,9 @@ by two directed certificates to one explicit common reduct, avoiding an
 independently authored symmetry procedure.  Typing clients must still establish
 that both compared LF terms are well formed at the selected PTS profile.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFRootedBetaEtaConversion
 

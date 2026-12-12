@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.RuntimeListAppend
-import Mettapedia.Logic.LP.RuntimeTermAcyclic
+module
+
+public import Mettapedia.Logic.LP.RuntimeListAppend
+public import Mettapedia.Logic.LP.RuntimeTermAcyclic
 
 /-!
 # The returned-data clause of PeTTa's reached reducer
@@ -9,6 +11,9 @@ head and supplied tail. Only then does it test the result for cycles. The
 destination may occur in the inputs, so a pre-test of the input graph is
 not a valid substitute for this rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
 
 /-!
 # Enumerations of relation rows on the machine: what every enumeration shares
@@ -16,6 +18,9 @@ not depend on which relation is enumerated.
   only what the program reports**: every completed run of the machine is read off a completed run of
   the program. Completeness is not needed for this direction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

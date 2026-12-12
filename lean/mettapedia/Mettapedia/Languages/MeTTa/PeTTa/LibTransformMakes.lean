@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransformResolved
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransformResolved
 
 /-!
 # A transform that makes atoms is a run of the first-order step
@@ -36,6 +38,8 @@ closed in the kernel.
 Examples: `Controls.take_p_make_q` (computed by the kernel), `take_p_make_q_closed`, and
 the negative `make_unbound_not_closed`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PredicateQueryAdmission
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MeTTaOperationsExec
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PredicateQueryAdmission
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MeTTaOperationsExec
 
 /-!
 # MM2's complete snapshot and set update in one admitted firing
@@ -16,6 +18,8 @@ smaller sufficient region only with the corresponding source-locality proof.
 This does not require copying rows, choose a storage layout, or turn all
 spaces in an agent into a single observation domain.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

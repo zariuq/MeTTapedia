@@ -1,7 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.DerivationWordMachineNTT
-import Mettapedia.GSLT.LanguageDef.DerivationWordMachineRelationEnv
-import Mettapedia.GSLT.LanguageDef.DerivationWordMachineSimulation
-import Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionWordMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.DerivationWordMachineNTT
+public import Mettapedia.GSLT.LanguageDef.DerivationWordMachineRelationEnv
+public import Mettapedia.GSLT.LanguageDef.DerivationWordMachineSimulation
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionWordMachine
+import Std.Data.String.ToNat
 
 /-!
 # Official ground resolution through the authored word-machine LanguageDef
@@ -20,6 +23,8 @@ word host only decodes arena references and implements calculus-neutral graph
 bookkeeping.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionWordLanguageExecution
@@ -30,12 +35,12 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.GSLT.LanguageDef.CarrierWellSorted
 open Mettapedia.GSLT.LanguageDef.DerivationCheckMachine
 open Mettapedia.GSLT.LanguageDef.DerivationCheckMachineBinary
-open Mettapedia.GSLT.LanguageDef.DerivationWordMachineLanguageDef
-open Mettapedia.GSLT.LanguageDef.DerivationWordMachineRelationEnv
+open Mettapedia.GSLT.LanguageDef.DerivationWordMachineLanguageDef hiding a
+open Mettapedia.GSLT.LanguageDef.DerivationWordMachineRelationEnv hiding a
 open Mettapedia.GSLT.LanguageDef.TptpGroundResolutionCheckService
 open Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionWordMachine
 
-private def a (label : String) (arguments : List Pattern := []) : Pattern :=
+protected def a (label : String) (arguments : List Pattern := []) : Pattern :=
   .apply label arguments
 
 namespace Canary
@@ -74,37 +79,38 @@ def semanticPrefix :
 def semanticPrefixNodes : List (DerivationCheckMachine.Node Formula) :=
   validPrefixNodes
 
-private def encodedNode (id formulaIndex : Nat)
+protected def encodedNode (id formulaIndex : Nat)
     (relevance : RelevanceWitness) (linked : Bool) : Pattern :=
-  a "dcm:node"
+  TptpOfficialGroundResolutionWordLanguageExecution.a "dcm:node"
     [indexPattern id, formulaRef formulaIndex, relevancePattern relevance,
-     if linked then a "dcm:linked" else a "dcm:unlinked"]
+     if linked then TptpOfficialGroundResolutionWordLanguageExecution.a "dcm:linked" else TptpOfficialGroundResolutionWordLanguageExecution.a "dcm:unlinked"]
+open Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionWordLanguageExecution.Canary (encodedNode)
 
 def expectedNodes : Pattern :=
-  a "dcm:nodes-cons" [
+  TptpOfficialGroundResolutionWordLanguageExecution.a "dcm:nodes-cons" [
     encodedNode 4 4 ⟨0, none⟩ false,
-    a "dcm:nodes-cons" [
+    TptpOfficialGroundResolutionWordLanguageExecution.a "dcm:nodes-cons" [
       encodedNode 3 3 ⟨1, some 4⟩ true,
-      a "dcm:nodes-cons" [
+      TptpOfficialGroundResolutionWordLanguageExecution.a "dcm:nodes-cons" [
         encodedNode 2 2 ⟨1, some 4⟩ true,
-        a "dcm:nodes-cons" [
+        TptpOfficialGroundResolutionWordLanguageExecution.a "dcm:nodes-cons" [
           encodedNode 1 1 ⟨2, some 3⟩ true,
-          a "dcm:nodes-cons" [
+          TptpOfficialGroundResolutionWordLanguageExecution.a "dcm:nodes-cons" [
             encodedNode 0 0 ⟨2, some 3⟩ true,
-            a "dcm:nodes-nil"]]]]]
+            TptpOfficialGroundResolutionWordLanguageExecution.a "dcm:nodes-nil"]]]]]
 
 def expectedHalted? : Option Pattern := do
   let formula ← encodeFormula? host validRoot.formula
   let obligation ← encodeObligation? host validRoot.obligation
   let nodes ← nodesPattern? host semanticPrefixNodes
   some (halted
-    (a "dcm:outcome-verified"
+    (TptpOfficialGroundResolutionWordLanguageExecution.a "dcm:outcome-verified"
       [indexPattern validRoot.id, formula, obligation])
     nodes)
 
 def expectedHalted : Pattern :=
   halted
-    (a "dcm:outcome-verified"
+    (TptpOfficialGroundResolutionWordLanguageExecution.a "dcm:outcome-verified"
       [indexPattern 4, formulaRef 4, obligationRef 0])
     expectedNodes
 
@@ -169,7 +175,7 @@ theorem expected_nodes_encode :
   simp [validPrefixNodes, expectedNodes, encodedNode, nodesPattern?,
     nodePattern?, formula_zero_encodes, formula_one_encodes,
     formula_two_encodes, formula_three_encodes, formula_four_encodes,
-    linkPattern, DerivationWordMachineRelationEnv.a, a]
+    linkPattern, DerivationWordMachineRelationEnv.a, TptpOfficialGroundResolutionWordLanguageExecution.a]
 
 theorem semantic_prefix_is_running :
     ∃ state, semanticPrefix = .running state := by
@@ -218,14 +224,14 @@ theorem expected_halted_encodes :
   refine ⟨validPrefixNodes, ⟨?_⟩⟩
   simp [haltedPattern?, outcomePattern?, validRoot, expectedHalted,
     formula_four_encodes, obligation_zero_encodes, expected_nodes_encode,
-    DerivationWordMachineRelationEnv.a, a]
+    DerivationWordMachineRelationEnv.a, TptpOfficialGroundResolutionWordLanguageExecution.a]
 
 theorem verified_target_irreducible :
     rewriteAt (engineBasePremises relations) language 1 expectedHalted = [] := by
   simpa [relations, expectedHalted] using
     Mettapedia.GSLT.LanguageDef.DerivationWordMachineSimulation.halted_rewriteAt_exact
       host
-      (a "dcm:outcome-verified"
+      (TptpOfficialGroundResolutionWordLanguageExecution.a "dcm:outcome-verified"
         [indexPattern 4, formulaRef 4, obligationRef 0])
       expectedNodes
 
@@ -237,8 +243,8 @@ def malformedRuleRecord : Pattern :=
 
 theorem out_of_arena_rule_decodes_rejected :
     relations.tuples "DWMDecodeRecord"
-      [malformedRuleRecord, a "dwm:decode-rejected"] =
-      [[malformedRuleRecord, a "dwm:decode-rejected"]] := by
+      [malformedRuleRecord, TptpOfficialGroundResolutionWordLanguageExecution.a "dwm:decode-rejected"] =
+      [[malformedRuleRecord, TptpOfficialGroundResolutionWordLanguageExecution.a "dwm:decode-rejected"]] := by
   have recordDecoded :
       decodeWords? malformedRuleRecord =
         some [opcodeInfer, 3, 1, 0, 3, 1, 5, 2, 0, 1] := by
@@ -250,16 +256,16 @@ theorem out_of_arena_rule_decodes_rejected :
     simpa [host, TptpOfficialGroundResolutionWordMachine.Canary.decoders]
       using TptpOfficialGroundResolutionWordMachine.Canary.out_of_arena_rule_rejected
   simp [relations, relationEnv, relationTuples, decodeDecision,
-    recordDecoded, instructionRejected, DerivationWordMachineRelationEnv.a, a]
+    recordDecoded, instructionRejected, DerivationWordMachineRelationEnv.a, TptpOfficialGroundResolutionWordLanguageExecution.a]
 
 theorem mismatched_input_is_rejected_at_exact_node :
     relations.tuples "DCMInputDecision"
       [indexPattern 0, serviceStateRef 0, provenanceRef 0, formulaRef 1,
-       a "dcm:decision-fault"
-         [a "dcm:fault-input-rejected" [indexPattern 0]]] =
+       TptpOfficialGroundResolutionWordLanguageExecution.a "dcm:decision-fault"
+         [TptpOfficialGroundResolutionWordLanguageExecution.a "dcm:fault-input-rejected" [indexPattern 0]]] =
       [[indexPattern 0, serviceStateRef 0, provenanceRef 0, formulaRef 1,
-        a "dcm:decision-fault"
-          [a "dcm:fault-input-rejected" [indexPattern 0]]]] := by
+        TptpOfficialGroundResolutionWordLanguageExecution.a "dcm:decision-fault"
+          [TptpOfficialGroundResolutionWordLanguageExecution.a "dcm:fault-input-rejected" [indexPattern 0]]]] := by
   have formulaDecoded :
       decodeFormula? host (formulaRef 1) =
         some (.clause secondClause.literals) := by
@@ -281,16 +287,16 @@ theorem mismatched_input_is_rejected_at_exact_node :
   simp [relations, relationEnv, relationTuples, formulaDecoded,
     provenanceDecoded, stateDecoded, inputDecision,
     inputRejected, decisionFault, faultPattern,
-    DerivationWordMachineRelationEnv.a, a]
+    DerivationWordMachineRelationEnv.a, TptpOfficialGroundResolutionWordLanguageExecution.a]
 
 theorem wrong_final_obligation_is_rejected_at_exact_root :
     relations.tuples "DCMFinalDecision"
       [indexPattern 4, serviceStateRef 0, formulaRef 3, obligationRef 0,
-       a "dcm:decision-fault"
-         [a "dcm:fault-root-rejected" [indexPattern 4]]] =
+       TptpOfficialGroundResolutionWordLanguageExecution.a "dcm:decision-fault"
+         [TptpOfficialGroundResolutionWordLanguageExecution.a "dcm:fault-root-rejected" [indexPattern 4]]] =
       [[indexPattern 4, serviceStateRef 0, formulaRef 3, obligationRef 0,
-        a "dcm:decision-fault"
-          [a "dcm:fault-root-rejected" [indexPattern 4]]]] := by
+        TptpOfficialGroundResolutionWordLanguageExecution.a "dcm:decision-fault"
+          [TptpOfficialGroundResolutionWordLanguageExecution.a "dcm:fault-root-rejected" [indexPattern 4]]]] := by
   have formulaDecoded :
       decodeFormula? host (formulaRef 3) = some (.clause [.positive q]) := by
     simpa [decodeFormula?, formulaRef, host]
@@ -309,7 +315,7 @@ theorem wrong_final_obligation_is_rejected_at_exact_root :
     simpa [host] using wrong_root_obligation_rejected
   simp [relations, relationEnv, relationTuples, formulaDecoded,
     obligationDecoded, stateDecoded, finalDecision, rootRejected,
-    decisionFault, faultPattern, DerivationWordMachineRelationEnv.a, a]
+    decisionFault, faultPattern, DerivationWordMachineRelationEnv.a, TptpOfficialGroundResolutionWordLanguageExecution.a]
 
 end Canary
 

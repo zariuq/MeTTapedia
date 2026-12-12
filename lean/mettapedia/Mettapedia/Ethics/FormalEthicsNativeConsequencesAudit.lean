@@ -1,5 +1,7 @@
-import Mettapedia.Tools.AuditStandardAxioms
-import Mettapedia.Ethics.FormalEthicsNativeConsequences
+module
+
+public import Mettapedia.Tools.AuditStandardAxioms
+public import Mettapedia.Ethics.FormalEthicsNativeConsequences
 
 /-!
 # Axiom audit for native Formal Ethics consequences
@@ -10,5 +12,7 @@ umbrella so ordinary builds do not print the audit.
 
 Formerly `Mettapedia.Ethics.FormalEthicsNativeNIKAudit`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 -/
+
+@[expose] public section
 
 #audit_standard_axioms [Mettapedia.Ethics.FormalEthicsNativeConsequences]

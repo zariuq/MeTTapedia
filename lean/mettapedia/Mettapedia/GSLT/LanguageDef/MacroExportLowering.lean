@@ -1,4 +1,7 @@
-import Mathlib.Data.List.Perm.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Perm.Basic
 
 /-!
 # Lowering macro uses to readable C
@@ -29,6 +32,8 @@ does not model C memory, C types beyond the conversion example, or the native
 compiler; native differential tests check the generated C.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.MacroExportLowering
 
 set_option autoImplicit false
@@ -40,7 +45,8 @@ inductive Exp where
   | var (name : String)
   | effect (tag : Nat) (inner : Exp)
   | add (left right : Exp)
-  deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.MacroExportLowering.Exp
+deriving instance DecidableEq for _root_.Mettapedia.GSLT.LanguageDef.MacroExportLowering.Exp
 
 abbrev Env := String → Int
 
@@ -115,7 +121,8 @@ def source (env : Env) (rule : Rule) (args : List Exp) : Int × List Nat :=
 
 inductive Stmt where
   | declare (name : String) (init : Exp)
-  deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.MacroExportLowering.Stmt
+deriving instance DecidableEq for _root_.Mettapedia.GSLT.LanguageDef.MacroExportLowering.Stmt
 
 def runStmts (env : Env) : List Stmt → Env × List Nat
   | [] => (env, [])
@@ -246,7 +253,7 @@ theorem acquisitions_bind (env : Env) (params names : List String) (args : List 
                 have step := ih (update env n (eval env e).1) ns es (by simpa using params_length)
                   (by simpa using names_length) (List.nodup_cons.mp params_distinct).2
                   (List.nodup_cons.mp names_distinct).2 restUnread inRest
-                simp only [acquire, if_neg hx, acquisitions, runStmts, evalArgs, bindParams]
+                simp only [acquire, ite_eq_right hx, acquisitions, runStmts, evalArgs, bindParams]
                 rw [step, same]
                 have lengths : ps.length = (evalArgs env es).1.length := by
                   rw [evalArgs_length]; simpa using params_length
@@ -318,7 +325,8 @@ theorem call_order_observable :
 
 inductive Ty where
   | u32 | u64
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.MacroExportLowering.Ty
 
 /-- The exact contract admits an argument only at its declared type. -/
 def exactAdmits (declared actual : Ty) : Bool := declared == actual

@@ -1,5 +1,8 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeBoundRelationEvidence
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompilePremiseProfile
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeBoundRelationEvidence
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompilePremiseProfile
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
 
 /-!
 # Exact PeTTa call-guard premise evidence
@@ -15,6 +18,9 @@ exactly when ordinary premise evaluation succeeds, and success preserves the
 binding environment.  The relation environment remains the only authority
 for the answer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

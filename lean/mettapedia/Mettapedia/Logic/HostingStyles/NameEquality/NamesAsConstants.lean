@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HostingStyles.NameEquality.DataEquality
-import Mettapedia.Logic.HostingStyles.NameEquality.Renaming
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Running
+module
+
+public import Mettapedia.Logic.HostingStyles.NameEquality.DataEquality
+public import Mettapedia.Logic.HostingStyles.NameEquality.Renaming
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Running
 
 /-!
 # The equality of data over the test, with names as constants
@@ -43,6 +45,9 @@ with itself one hundred and sixty (`letters_eleven_steps`,
 (`letters_four_steps`).  The counts are those of the leftmost innermost
 strategy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

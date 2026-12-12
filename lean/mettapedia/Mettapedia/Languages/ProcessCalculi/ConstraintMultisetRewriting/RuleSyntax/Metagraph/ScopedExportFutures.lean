@@ -1,11 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportPublication
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidual
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportPublication
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidual
 
 /-! # Later equations observe aliases, not an export's private spelling
 Transport all pending equations and the caller's later observations using
 one scope permutation. A bijection of assignments into *every* later
 declaration family preserves and reflects models. It is not a statement
 about running an arbitrary host constraint solver or its search order. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedOpening.Export
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs

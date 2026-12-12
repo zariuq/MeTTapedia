@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.Services
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.Services
 
 /-!
 # Space operations over a chosen key representation
@@ -8,6 +10,8 @@ keys, and reindexing transports the live rows and both update
 operations. A key collision between distinct handles would break
 the source law for insertion, even in an empty table.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -21,7 +25,7 @@ variable {S : Signature} {κ : Keys S} {Γ : Ctx S} {star : S.Srt}
 abbrev ListStorage (κ : Keys S) (Γ : Ctx S) (star : S.Srt) :=
   Term S Γ star → List (Row κ Γ star)
 
-private def takeFirst {A : Type} (test : A → Bool) (items : List A) : Option (A × List A) :=
+def takeFirst {A : Type} (test : A → Bool) (items : List A) : Option (A × List A) :=
   match findFirst test items with
   | .found before item after _ _ => some (item, before ++ after)
   | .absent _ => none

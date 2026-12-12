@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.TypeSubstitutionSemantics
-import Mettapedia.Logic.HOL.Syntax.TypeSubstitutionComposition
-import Mettapedia.Logic.HOL.TypeSubstitutionDerivation
+module
+
+public import Mettapedia.Logic.HOL.TypeSubstitutionSemantics
+public import Mettapedia.Logic.HOL.Syntax.TypeSubstitutionComposition
+public import Mettapedia.Logic.HOL.TypeSubstitutionDerivation
 
 /-!
 # Satisfaction coherence for successive type interpretations
@@ -14,6 +16,8 @@ satisfaction law against the original model; no converse is asserted.
 These are satisfaction laws and carrier equivalences, not a new category of
 Henkin models or a claim of model expansion along every type interpretation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

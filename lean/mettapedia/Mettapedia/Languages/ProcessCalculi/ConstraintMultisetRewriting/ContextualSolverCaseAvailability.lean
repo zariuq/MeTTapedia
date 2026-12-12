@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverPatterns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidNormalForm
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverPatterns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidNormalForm
 
 /-!
 # Availability of the actual contextual solver recognizers
@@ -8,6 +10,8 @@ The lemmas expose the implemented alternatives of the selector and connect
 them to the same variable-spine recognizer and partial inverse used by its
 runtime binding, imitation and flexible-pair cases.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

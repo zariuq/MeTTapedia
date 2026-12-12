@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorInitial
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorInitial
 
 /-!
 # A zoned reading of a step, and its theorem
@@ -25,6 +27,8 @@ transport, so it is asked only of the last knowledge.
 The step, its frames and the zoned system are arbitrary. The first-order step and the binding-aware
 helper step are instances (`KnowledgeTensorCoreReadingInstances`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

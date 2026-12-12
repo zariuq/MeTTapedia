@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Basic
 
 /-!
 # Seeds: allocating fresh names by position
@@ -44,6 +46,8 @@ of it.
 - F1R3FLY.io research note, *Name-Free Combinators for the Rho Calculus*,
   draft 3, 2026, whose seed discipline and freshness lemma these follow.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

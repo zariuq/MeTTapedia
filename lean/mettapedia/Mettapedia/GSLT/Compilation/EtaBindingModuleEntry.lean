@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.ModuleProgram
-import Mettapedia.GSLT.LanguageDef.ModuleSource.EtaBindingModuleRows
+module
+
+public import Mettapedia.GSLT.Compilation.ModuleProgram
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.EtaBindingModuleRows
 
 /-! # An opt-in module entry for compatible raw binder addresses
 
@@ -8,6 +10,9 @@ failure can be recovered only at the same selected module value, with its
 actual inferred relation program and a checked output for every rewrite and
 equation. Unresolved modules keep the original diagnostic.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EtaBindingModuleEntry
 open Mettapedia.OSLF.MeTTaIL
@@ -19,13 +24,13 @@ def addressDiagnostic : Error → Bool
   | .binding (.notAdmitted _) | .binding (.misdeclared _) => true
   | _ => false
 
-private structure ValueResult (key : String) (v : Value) where
+structure ValueResult (key : String) (v : Value) where
   total : LanguageDef.LogicExtension.layer.Total
   evidence : ∃ typed : LanguageDef.LogicExtension.layer.Total,
     BinderArity.first? (flattenRaw key v) = none ∧ inferSorts (represent key v) = .ok typed ∧
     Installed (preEta key v) typed.1 typed.2.1.relationDeclarations total.1 ∧ total.2.1 = typed.2.1
 
-private def onOk {E A B : Type} (source : Except E A) (useValue : ∀ a, source = .ok a → Option B) : Option B :=
+def onOk {E A B : Type} (source : Except E A) (useValue : ∀ a, source = .ok a → Option B) : Option B :=
   match source with | .error _ => none | .ok a => useValue a rfl
 
 private theorem onOk_success {E A B : Type} {source : Except E A} {a : A} (eq : source = .ok a)
@@ -33,7 +38,7 @@ private theorem onOk_success {E A B : Type} {source : Except E A} {a : A} (eq : 
   subst source
   rfl
 
-private def recoveredValue? (key : String) (v : Value) : Option (ValueResult key v) :=
+def recoveredValue? (key : String) (v : Value) : Option (ValueResult key v) :=
   if arity : BinderArity.first? (flattenRaw key v) = none then
     onOk (inferSorts (represent key v)) fun input hs =>
       let program := input.2.1
@@ -52,10 +57,10 @@ private theorem total_eq {x y : LanguageDef.LogicExtension.layer.Total} (lang : 
 private theorem value_eq {k : String} {v : Value} {x y : ValueResult k v} (h : x.total = y.total) : x = y := by
   cases x; cases y; cases h; rfl
 
-private def selected (lib : ModuleProgram.Library) (src : Module) (policy : ApplicationPolicy) :=
+def selected (lib : ModuleProgram.Library) (src : Module) (policy : ApplicationPolicy) :=
   withEntry lib src (fun key value => .ok (key,value)) policy
 
-private def recovered? (lib : ModuleProgram.Library) (src : Module) (policy : ApplicationPolicy) :
+def recovered? (lib : ModuleProgram.Library) (src : Module) (policy : ApplicationPolicy) :
     Option ModuleProgram.Entry := do
   let (key,v) ← (selected lib src policy).toOption
   let result ← recoveredValue? key v

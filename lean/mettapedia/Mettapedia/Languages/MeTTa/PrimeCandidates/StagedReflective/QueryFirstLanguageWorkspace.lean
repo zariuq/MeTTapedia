@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.LanguageDef
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.LanguageDef
 
 /-!
 # Query-first candidate as a first-class language workspace
@@ -10,6 +12,8 @@ retains the route's compilation license.  As with `LanguageWorkspace` itself,
 the association is data: these results do not assert semantic adequacy between
 the query-first dynamics and the route program.
 -/
+
+@[expose] public section
 
 
 open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased

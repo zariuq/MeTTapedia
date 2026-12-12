@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Junk
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Composition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Junk
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Composition
 
 /-!
 # What switches a system off when composition asks for solvable joint knowledge
@@ -58,6 +60,9 @@ doubled identity), and its result is again beside `t` (`replayResult`). A may-ba
 `u` is a may-barb of `w` when `t`'s knowledge is solvable (`Beside.mayBarb`).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings
@@ -75,6 +80,7 @@ open ByInstantiation (sig G Closed Similar ObsSimilar Grounding GroundSolves rea
   knowledge groundFrame someGrounding)
 open Interface.Frames (Frame)
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT (RhoProcess)
+open RuleSyntax.Equivalence (SameRules)
 
 /-- The programs of the step at the twin-binder frames. -/
 abbrev Prog := RuleSyntax.Program (RuleSyntax.Contextual.Terms sig)
@@ -307,8 +313,8 @@ def evenSelection (selection : Selection ℕ) : Selection ℕ :=
 /-- **A firing at `u`, replayed at `w`**: the same rule and new names, the opening carried along the
 replay of the frame, and the selection with every identity doubled. -/
 abbrev Beside.replayFiring (b : Beside t u w) {P : Prog} (Q : Prog)
-    (f : RuleSyntax.Firing ℕ decl P u.frame) : RuleSyntax.Firing ℕ decl (P ∪ Q) w.frame :=
-  ⟨f.rule, Set.mem_union_left Q f.member, moveExt f.ext, Assignment.compose (b.replay f.ext) f.opening,
+    (f : RuleSyntax.Firing ℕ decl P u.frame) : RuleSyntax.Firing ℕ decl (P + Q) w.frame :=
+  ⟨f.rule, ⟨Sum.inl f.site, f.rule_site⟩, moveExt f.ext, Assignment.compose (b.replay f.ext) f.opening,
     evenSelection f.selection, f.seen⟩
 
 variable (b : Beside t u w) {P : Prog} (Q : Prog) (f : RuleSyntax.Firing ℕ decl P u.frame)
@@ -611,7 +617,7 @@ the renaming the tensor does. -/
 theorem Beside.runs {t : ByInstantiation.State} (solvable : knowledge.Solvable t.knowledge) {P : Prog}
     (monotone : ∀ r ∈ P, MonotoneRule r) (Q : Prog) {u u' : ByInstantiation.State}
     (run : Relation.ReflTransGen (ProgramMoves P) u u') {w : ByInstantiation.State} (b : Beside t u w) :
-    ∃ w', Relation.ReflTransGen (ProgramMoves (P ∪ Q)) w w' ∧ Nonempty (Beside t u' w') := by
+    ∃ w', Relation.ReflTransGen (ProgramMoves (P + Q)) w w' ∧ Nonempty (Beside t u' w') := by
   induction run with
   | refl => exact ⟨w, .refl, ⟨b⟩⟩
   | tail _ last ih =>
@@ -630,7 +636,7 @@ renaming the tensor does; the program may have other rules. -/
 theorem Beside.positiveRuns {t : ByInstantiation.State} (solvable : knowledge.Solvable t.knowledge)
     {P : Prog} (Q : Prog) {u u' : ByInstantiation.State} (run : Relation.ReflTransGen (PositiveMoves P) u u')
     {w : ByInstantiation.State} (b : Beside t u w) :
-    ∃ w', Relation.ReflTransGen (ProgramMoves (P ∪ Q)) w w' ∧ Nonempty (Beside t u' w') := by
+    ∃ w', Relation.ReflTransGen (ProgramMoves (P + Q)) w w' ∧ Nonempty (Beside t u' w') := by
   induction run with
   | refl => exact ⟨w, .refl, ⟨b⟩⟩
   | tail _ last ih =>
@@ -676,7 +682,7 @@ theorem reaches_barb_beside {t : ByInstantiation.State} (solvable : knowledge.So
     {p : RuleSyntax.Equivalence.Pattern (RuleSyntax.Contextual.Terms sig)}
     (reaches : ∃ s', Relation.ReflTransGen (ProgramMoves P) s s' ∧
       RuleSyntax.Equivalence.MayBarb knowledge p s') :
-    ∃ w', Relation.ReflTransGen (ProgramMoves (P ∪ Q)) (tensor s t) w' ∧
+    ∃ w', Relation.ReflTransGen (ProgramMoves (P + Q)) (tensor s t) w' ∧
       RuleSyntax.Equivalence.MayBarb knowledge p w' := by
   obtain ⟨s', run, barb⟩ := reaches
   obtain ⟨w', run', ⟨b⟩⟩ := Beside.runs solvable monotone Q run (besideTensor s t)
@@ -716,7 +722,7 @@ theorem succeeds_beside {ω : G [] .nm} {S T : System}
   obtain ⟨_, states⟩ := systemRuns_states run
   obtain ⟨w', run', shows'⟩ := reaches_barb_beside ((tensor_solvable_iff _ _).mp composable).2
     monotone T.program ⟨S'.state, states, shows⟩
-  exact ⟨⟨P ∪ T.program, w'⟩, systemRuns_of_states run', shows'⟩
+  exact ⟨⟨P + T.program, w'⟩, systemRuns_of_states run', shows'⟩
 
 /-- **The dividing line.** If a composable neighbour switches a system off, the system's program has
 a rule with an absence check, a count check or a collect pattern. -/
@@ -748,7 +754,7 @@ theorem switched_every_run_guarded {ω : G [] .nm} {S T : System}
   rintro ⟨s', run, shows⟩
   obtain ⟨w', run', ⟨b⟩⟩ := Beside.positiveRuns ((tensor_solvable_iff _ _).mp composable).2 T.program run
     (besideTensor S.state T.state)
-  exact blocked ⟨⟨S.program ∪ T.program, w'⟩, systemRuns_of_states run',
+  exact blocked ⟨⟨S.program + T.program, w'⟩, systemRuns_of_states run',
     b.mayBarb ((tensor_solvable_iff _ _).mp composable).2 shows⟩
 
 /-- The same for the calculus: every switching pair has such a rule in its first system. -/
@@ -803,16 +809,16 @@ theorem positive_beside_guarded {ω : G [] .nm} (closed : Closed ω) :
 /-! ## The calculus of positive systems -/
 
 /-- **The calculus of positive systems**: systems whose rules have only equation checks and no collect query
-pattern, composed and observed as in `stepParallelSolvable`; the union of two positive programs is
+pattern, composed and observed as in `stepParallelSolvable`; the sum of two positive programs is
 positive. -/
-def positiveParallel (ω : G [] .nm) : ParallelCalculus.{1} where
+def positiveParallel (ω : G [] .nm) : ParallelCalculus.{2} where
   Term := {S : System // ∀ r ∈ S.program, RuleSyntax.Scope.Positive r}
   step S T := SystemReduces S.1 T.1
   par S T := ⟨(stepParallelSolvable ω).par S.1 T.1, fun r member =>
-    ((Set.mem_union r S.1.program T.1.program).mp member).elim (S.2 r) (T.2 r)⟩
+    (RuleSyntax.Program.mem_add.mp member).elim (S.2 r) (T.2 r)⟩
   composable S T := (stepParallelSolvable ω).composable S.1 T.1
   success S := OutBarb ω S.1.state
-  same := Eq
+  same S T := SameRules S.1 T.1
 
 theorem positive_succeeds_iff (ω : G [] .nm) (S : (positiveParallel ω).Term) :
     (positiveParallel ω).Succeeds S ↔ (stepParallelSolvable ω).Succeeds S.1 := by
@@ -860,8 +866,8 @@ theorem positiveParallel_not_persistent {ω : G [] .nm} (closed : Closed ω) :
     ¬ (positiveParallel ω).Persistent := by
   intro persistent
   have shows := persistent.persists
-    ⟨⟨∅, single (outputT ω zeroT)⟩, fun r member => absurd member (Set.notMem_empty r)⟩
-    ⟨⟨∅, junk⟩, fun r member => absurd member (Set.notMem_empty r)⟩ (single_output_barb closed)
+    ⟨⟨∅, single (outputT ω zeroT)⟩, fun _ member => absurd member RuleSyntax.Program.notMem_empty⟩
+    ⟨⟨∅, junk⟩, fun _ member => absurd member RuleSyntax.Program.notMem_empty⟩ (single_output_barb closed)
   exact RuleSyntax.Equivalence.not_mayBarb_of_unsolvable (X := knowledge) (tensor_junk_unsolvable _) shows
 
 #print axioms besideTensor

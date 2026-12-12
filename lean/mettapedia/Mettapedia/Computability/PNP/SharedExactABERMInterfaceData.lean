@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedExactABERMRouteRecovery
+module
+
+public import Mettapedia.Computability.PNP.SharedExactABERMRouteRecovery
 
 /-!
 # Shared exact `(a,b)` ERM interface data
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.SharedExactABERMRouteRecovery
 This module contains the final manuscript-facing recovery-data structure for
 the shared-basis raw exact `(a,b)` ERM route.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DeclarationInclusion
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeclarationInclusion
 
 /-! # Checking an identity interpretation of a positive rewrite interface
 
@@ -7,6 +9,8 @@ supplied language may add rules. Every required row must occur literally.
 A required interface with equations or implicit collection laws needs
 corresponding evidence for its equational moves.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.PositiveInterface
 open Mettapedia.OSLF.MeTTaIL.Syntax

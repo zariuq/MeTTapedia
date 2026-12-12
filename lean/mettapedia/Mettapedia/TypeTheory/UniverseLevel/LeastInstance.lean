@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.UniverseLevel.Bounded
+module
+
+public import Mettapedia.TypeTheory.UniverseLevel.Bounded
 
 /-!
 # Least instances of level parameters
@@ -44,6 +46,8 @@ an equation that is not among the constraints can lose every solution
 (`trial_step_loses_solution`), so a search tries no comparison that the judgment can do
 without.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

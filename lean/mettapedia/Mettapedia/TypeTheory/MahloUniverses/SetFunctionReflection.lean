@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MahloUniverses.MahloCardinals
+module
+
+public import Mettapedia.TypeTheory.MahloUniverses.MahloCardinals
 
 /-!
 # Mahlo cardinals reflect functions on sets
@@ -11,6 +13,8 @@ Mahlo cardinals read on sets instead of ordinals. It is the form in which a Mahl
 stated in higher-order Tarski–Grothendieck set theory, where closed transitive sets play the
 role of inaccessible cardinals.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

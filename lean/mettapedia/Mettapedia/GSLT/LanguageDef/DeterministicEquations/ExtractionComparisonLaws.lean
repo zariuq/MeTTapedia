@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ExtractionEliminationLaws
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.DataEquality
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ExtractionEliminationLaws
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.DataEquality
 
 /-! # Checked comparisons and lazy Boolean composition
 
@@ -8,6 +10,8 @@ the actual source encoder has been proved. Branch composition runs the selected
 body; the unselected body is not an evaluated operand. Existing primitive
 computations transport through explicit agreement on the retained program.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

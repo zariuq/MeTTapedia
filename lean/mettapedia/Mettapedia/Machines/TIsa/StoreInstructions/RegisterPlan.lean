@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.RegisterDispatchTIsa
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.RegisterDispatchTIsa
 
 /-!
 # A finite prepared register program
@@ -8,6 +10,9 @@ operands of each instruction. It stops at the first open choice. The
 next record's input handle must be the previous instruction's actual
 reply; terminal results are not copied into dispatch code.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

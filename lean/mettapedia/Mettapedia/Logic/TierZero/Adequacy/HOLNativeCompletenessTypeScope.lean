@@ -1,11 +1,16 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessTypeAction
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTypeTermTotal
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessTypeAction
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTypeTermTotal
 
 /-! # Simultaneous type instantiation preserves physical binding
 
 Variable slots and binder declarations must select the very same transformed
 type handle. Each traced bound occurrence carries its actual map entry, even
 though the independent de Bruijn syntax erases that annotation. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight HOLNativeTermGraph HOLNativeInference Compiler
 open HOLNativeInference.TypeInstantiation
@@ -28,7 +33,7 @@ private theorem typeLive {g : Graph} (h : Healthy g) (older : TypeOrder g) (node
     cases Option.some.inj touch
     exact lt_trans (older _ _ _ arr _ List.mem_cons_self) live
 
-private abbrev ScopeImage (es : Maplets) (g : Graph) := List.Forall₂ fun i j => TyImage es g i j ∧ j < g.types.size
+abbrev ScopeImage (es : Maplets) (g : Graph) := List.Forall₂ fun i j => TyImage es g i j ∧ j < g.types.size
 
 private theorem readScope {pos : Nat} {ctx newCtx : List Id} (s : ScopeImage es g ctx newCtx) (slot : ctx[pos]? = some ty) :
     ∃ j, newCtx[pos]? = some j ∧ TyImage es g ty j ∧ j < g.types.size := by

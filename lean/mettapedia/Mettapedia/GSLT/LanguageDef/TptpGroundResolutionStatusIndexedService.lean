@@ -1,5 +1,33 @@
-import Mettapedia.GSLT.LanguageDef.TptpGroundResolutionCheckService
-import Mettapedia.GSLT.LanguageDef.TptpOfficialStatusIndexedService
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpGroundResolutionCheckService
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialStatusIndexedService
+
+public meta import Mettapedia.GSLT.LanguageDef.TptpGroundResolutionCheckService
+import all Mettapedia.GSLT.LanguageDef.TptpGroundResolutionCheckService
+public meta import Mettapedia.GSLT.LanguageDef.TptpOfficialStatusIndexedService
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialStatusIndexedService
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Ground resolution as a status-indexed TSTP calculus service
@@ -132,3 +160,5 @@ end Canary
 #print axioms Canary.accepted_edge_has_theorem_meaning
 
 end Mettapedia.GSLT.LanguageDef.TptpGroundResolutionStatusIndexedService
+
+end

@@ -1,8 +1,42 @@
-import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelRuntimeBridge
-import Mettapedia.Languages.MeTTa.HE.HELanguageDef
-import Mettapedia.Languages.MeTTa.HE.CoreFragment
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelRuntimeBridge
+public import Mettapedia.Languages.MeTTa.HE.HELanguageDef
+public import Mettapedia.Languages.MeTTa.HE.CoreFragment
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+
+public meta import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelRuntimeBridge
+import all Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelRuntimeBridge
+public meta import Mettapedia.Languages.MeTTa.HE.HELanguageDef
+import all Mettapedia.Languages.MeTTa.HE.HELanguageDef
+public meta import Mettapedia.Languages.MeTTa.HE.CoreFragment
+import all Mettapedia.Languages.MeTTa.HE.CoreFragment
+public meta import Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Mettapedia.OSLF.MeTTaIL.ContextualStep
+public meta import Mettapedia.OSLF.MeTTaIL.MatchSpec
+import all Mettapedia.OSLF.MeTTaIL.MatchSpec
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # HE Authored Language Step -> WM Obligation Bridge
@@ -68,15 +102,15 @@ def toRuntimeJudgmentWMInterface
 
 @[simp] theorem toRuntimeJudgmentWMInterface_spec
     (I : HEJudgmentWMInterface State Query) :
-    I.toRuntimeJudgmentWMInterface.spec = heRuntimeSpec := rfl
+    I.toRuntimeJudgmentWMInterface.spec = heRuntimeSpec := by rfl
 
 @[simp] theorem toRuntimeJudgmentWMInterface_encode
     (I : HEJudgmentWMInterface State Query) :
-    I.toRuntimeJudgmentWMInterface.encode = I.encode := rfl
+    I.toRuntimeJudgmentWMInterface.encode = I.encode := by rfl
 
 @[simp] theorem toRuntimeJudgmentWMInterface_side
     (I : HEJudgmentWMInterface State Query) :
-    I.toRuntimeJudgmentWMInterface.side = I.side := rfl
+    I.toRuntimeJudgmentWMInterface.side = I.side := by rfl
 
 /-- Any authored HE language step transports to a WM strength obligation. -/
 theorem languageStep_to_wmStrengthObligation
@@ -137,3 +171,5 @@ def wmConsequenceRuleOn_of_rule
 end HEJudgmentWMInterface
 
 end Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelHERuntimeBridge
+
+end

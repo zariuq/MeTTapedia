@@ -1,5 +1,7 @@
-import Mettapedia.InformationTheory.MarkovProjection
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+module
+
+public import Mettapedia.InformationTheory.MarkovProjection
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
 
 /-!
 # Chain loss: what pairwise, local chaining costs, and when relative order survives
@@ -39,6 +41,8 @@ consequences.
 Double counting of shared evidence is a separate failure mode; its finite-source canary is
 `Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision.revisionMany_duplicate_positiveUnitEvidence_ne_singleton`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Comparisons.ChainLoss
 

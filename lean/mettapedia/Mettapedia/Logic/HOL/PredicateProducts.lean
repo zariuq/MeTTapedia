@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.ContextualTrinity
-import Mettapedia.Logic.HOL.PredicateFixedPoint
-import Mettapedia.Logic.HOL.ProofSyntaxCongruence
+module
+
+public import Mettapedia.Logic.HOL.ContextualTrinity
+public import Mettapedia.Logic.HOL.PredicateFixedPoint
+public import Mettapedia.Logic.HOL.ProofSyntaxCongruence
 
 /-!
 # Dependent products of HOL predicate families
@@ -12,6 +14,8 @@ does not assume that either the domain or any codomain fibre is inhabited.
 The constructions retain the ambient context and use the existing binder
 substitution operations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

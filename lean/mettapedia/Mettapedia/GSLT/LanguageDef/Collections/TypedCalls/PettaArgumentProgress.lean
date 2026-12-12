@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceBinding
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceBinding
 
 /-!
 # Argument indices earned by the actual typed-call phases
@@ -11,6 +13,9 @@ therefore earns the existence of every in-range ready argument.
 These are metadata and operand-position facts. They do not assert that a
 typing observation remains valid after later bindings or world changes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

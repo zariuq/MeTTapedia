@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.IntegerMemoryModel
+module
+
+public import Mettapedia.Languages.C11.IntegerMemoryModel
 
 /-!
 # Integer assignment conversion joined to typed byte stores
@@ -17,6 +19,8 @@ states. This is the conversion/store component; operand evaluation, pending
 modification sequencing, full expression contexts and host publication
 authority are not supplied by this component.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

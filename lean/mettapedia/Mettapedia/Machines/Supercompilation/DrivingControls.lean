@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Supercompilation.Driving
+module
+
+public import Mettapedia.Machines.Supercompilation.Driving
 
 /-!
 # Controls for guarded driving
@@ -7,15 +9,17 @@ The example has an authored order, a repeated successor, a loop, a late
 input, an absent lookup, and a change of program authority.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.Supercompilation.Controls
 
 open ReadOnlyQuery
 
-private abbrev StoreValue := Option (List Nat)
+abbrev StoreValue := Option (List Nat)
 
-private def describe (revised : Bool) : Description Nat Nat StoreValue (List Nat)
+def describe (revised : Bool) : Description Nat Nat StoreValue (List Nat)
   | 0 => if revised then .pure ⟨false, [6], []⟩ else
       .read 0 (fun choices => .pure ⟨false, choices.getD [4], []⟩)
   | 1 => .pure ⟨false, [1, 3], []⟩
@@ -23,24 +27,24 @@ private def describe (revised : Bool) : Description Nat Nat StoreValue (List Nat
       .pure ⟨true, [], (choices.getD []).take 1 ++ inputs.getD []⟩
   | answer + 3 => .pure ⟨true, [], [answer + 3]⟩
 
-private def original : Nat → StoreValue
+def original : Nat → StoreValue
   | 0 => some [1, 2, 1]
   | 1 => some [5]
   | _ => none
 
-private def lateInput : Nat → StoreValue
+def lateInput : Nat → StoreValue
   | 1 => some [11, 11]
   | key => original key
 
-private def reordered : Nat → StoreValue
+def reordered : Nat → StoreValue
   | 0 => some [2, 1, 1]
   | key => original key
 
-private def missing : Nat → StoreValue := fun _ => none
+def missing : Nat → StoreValue := fun _ => none
 
-private def static (key : Nat) : Bool := key == 0
+def static (key : Nat) : Bool := key == 0
 
-private def compiled := Graph.compile (describe false) static original 2 12 [0]
+def compiled := Graph.compile (describe false) static original 2 12 [0]
 
 theorem loop_folds_and_repeats_survive :
     compiled.map Block.config = [2, 3, 1, 0] ∧
@@ -95,10 +99,10 @@ theorem capture_still_checks_values :
     (restore [(0, some [2, 1, 1])] (describe false 0)).map
       (fun plan => plan.tryRun original) = some none := rfl
 
-private def record : ScopedCommit.Body Nat (List Nat) :=
+def record : ScopedCommit.Body Nat (List Nat) :=
   .effect (fun state history => (state, history ++ [state])) .done
 
-private def hostGuard (memory : Nat → StoreValue) : ScopedCommit.Body Nat (List Nat) :=
+def hostGuard (memory : Nat → StoreValue) : ScopedCommit.Body Nat (List Nat) :=
   OrderedGuardPipeline.guard
     (fun site => (dispatch describe false compiled false memory site).answer.successors) record
 

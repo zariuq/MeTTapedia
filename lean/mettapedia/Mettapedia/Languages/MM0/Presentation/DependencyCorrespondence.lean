@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Presentation.DependencyProgram
+module
+
+public import Mettapedia.Languages.MM0.Presentation.DependencyProgram
 
 /-!
 # Computational correspondence for MM0 dependency pairs
@@ -8,6 +10,9 @@ binder and expression. With a supported target expression, its Boolean answer
 is exactly the declarative independence condition. That support premise is
 supplied by argument typing in the complete admissible-substitution check.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -62,7 +67,7 @@ theorem depends_computes (binder : Kernel.Binder) (position index : Nat) :
         ("position", natural position), ("index", natural index)]) (by rfl) (by rfl) ?_
     refine Evaluates.call (by simp [Special])
       (.cons (.variable (by rfl)) (.cons (.variable (by rfl)) .nil)) ?_
-    simpa only [encodeDependencies, Kernel.Binder.DependsOn, Finset.mem_sort] using
+    simpa only [encodeDependencies_eq_sort, Kernel.Binder.DependsOn, Finset.mem_sort] using
       membership_reused index (dependencies.sort (· ≤ ·))
 
 private theorem negate_computes (value : Bool) :

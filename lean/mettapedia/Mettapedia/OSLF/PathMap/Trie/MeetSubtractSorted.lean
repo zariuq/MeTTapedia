@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
-import Mettapedia.OSLF.PathMap.Trie.TrieRefinement
+module
+
+public import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
+public import Mettapedia.OSLF.PathMap.Trie.TrieRefinement
 
 /-!
 # Meet / Subtract Sortedness Preservation
@@ -8,6 +10,8 @@ This file strengthens the finite-trie algebra tower by proving that `meet` and
 `subtract` preserve the `Sorted` invariant used throughout the concrete
 PathMap refinement story.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.Trie
 

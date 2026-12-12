@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+public import Mathlib.Data.List.Forall2
 
 /-! # Tracking declared occurrences through binder-slot eta expansion
 
@@ -7,6 +9,9 @@ The same metavariables occur in the same order on each side before and
 after eta expansion. Their child addresses can move and their local binder
 depths can increase. Collection rekinding preserves each occurrence name.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.EtaOccurrenceAddresses
 open Mettapedia.OSLF.MeTTaIL
@@ -15,8 +20,8 @@ open Syntax CoreReduction CaptureBindingSpec
 def tracks (a b : SpineOccurrence) : Prop :=
   a.occurrence.name = b.occurrence.name ∧ a.depth ≤ b.depth
 
-private abbrev stream (site : RulePatternSite) := spineOccurrences (fun _ => 0) site
-private abbrev streams (site : RulePatternSite) := spineOccurrencesList (fun _ => 0) site
+abbrev stream (site : RulePatternSite) := spineOccurrences (fun _ => 0) site
+abbrev streams (site : RulePatternSite) := spineOccurrencesList (fun _ => 0) site
 
 private theorem wrapped (site : RulePatternSite) (x : String) (slot : Nat) (path : List Nat) (depth : Nat) :
     stream site path depth (wrapBinders slot (.fvar x)) =

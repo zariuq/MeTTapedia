@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+import all Batteries.Data.Except
 
 /-!
 # Controls: the sorts of relation arguments, read off their positions
@@ -33,6 +37,9 @@ premises query, with the sorts of the variables, and reads every query at them
   built-in `eq` answers with the asked arguments themselves, so a signature declaring `eq` makes the empty
   environment unsorted (`eqDeclared_not_sorted`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -314,9 +321,14 @@ theorem outputPetri_typesRedexes :
   rw [single, List.mem_singleton] at member
   subst member
   have noRests : restNames chooseA.right = [] := by decide +kernel
+  have depths : chooseA.premises.all (fun premise =>
+      (Mettapedia.OSLF.MeTTaIL.ReferenceStep.premiseStepDepth?
+        (Mettapedia.OSLF.MeTTaIL.ReferenceStep.captureSites chooseA) premise).all
+        (([] : List TypeExpr).length == ·)) = true := by decide +kernel
   have sorted : MatchSorted outputPetriSignatures outputPetri FreeTypeContext.empty Set.univ chooseA
       BinderScope.empty workflowSort :=
-    ⟨chooseA_typed.1, fun premise inside => ⟨[], chooseA_typed.2 premise inside, fun _ inContext => inContext⟩,
+    ⟨chooseA_typed.1, fun premise inside => ⟨[], chooseA_typed.2 premise inside, fun _ inContext => inContext,
+        atStepDepth_of_check (List.all_eq_true.mp depths premise inside)⟩,
       by decide +kernel, by decide_cbv, by decide_cbv,
       fun _ inside => (by rw [noRests] at inside; cases inside)⟩
   exact @ruleTypesRedexes_of_headed outputPetriSignatures outputPetri outputPetri_valid FreeTypeContext.empty

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
-import Mettapedia.Data.String.Utf8
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+public import Mettapedia.Data.String.Utf8
 
 /-!
 # Canonical byte-string images in the existing Atom datatype
@@ -13,6 +15,8 @@ This is a wire image for native strings, separate from reader execution and
 filesystem effects. It adds no Atom constructor or evaluation rule.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.OSLFCore.ByteString
@@ -20,21 +24,21 @@ namespace Mettapedia.Languages.MeTTa.OSLFCore.ByteString
 open Mettapedia.Data.String
 
 /-- Reserved for byte sequences which have no ordinary UTF-8 String image. -/
-def tag : String := "NativeStringBytesV1"
+@[expose] def tag : String := "NativeStringBytesV1"
 
 private def payload (bytes : List UInt8) : String :=
   String.ofList (bytes.map Char.ofUInt8)
 
-private def readPayloadChars : List Char → Option (List UInt8)
+protected def readPayloadChars : List Char → Option (List UInt8)
   | [] => some []
   | character :: rest =>
       if character.toNat < 256 then do
-        let bytes ← readPayloadChars rest
+        let bytes ← ByteString.readPayloadChars rest
         pure (UInt8.ofNat character.toNat :: bytes)
       else none
 
-private def readPayload (value : String) : Option (List UInt8) :=
-  readPayloadChars value.toList
+def readPayload (value : String) : Option (List UInt8) :=
+  ByteString.readPayloadChars value.toList
 
 private theorem byte_character (byte : UInt8) :
     (Char.ofUInt8 byte).toNat = byte.toNat := by
@@ -47,27 +51,27 @@ private theorem character_byte (character : Char) (bounded : character.toNat < 2
   simp [Nat.mod_eq_of_lt bounded]
 
 private theorem readPayloadChars_map (bytes : List UInt8) :
-    readPayloadChars (bytes.map Char.ofUInt8) = some bytes := by
+    ByteString.readPayloadChars (bytes.map Char.ofUInt8) = some bytes := by
   induction bytes with
   | nil => rfl
   | cons byte bytes ih =>
-      simp [readPayloadChars, byte_character, byte.toNat_lt_size, ih]
+      simp [ByteString.readPayloadChars, byte_character, byte.toNat_lt_size, ih]
 
 private theorem readPayloadChars_reflects (characters : List Char) (bytes : List UInt8)
-    (decoded : readPayloadChars characters = some bytes) :
+    (decoded : ByteString.readPayloadChars characters = some bytes) :
     bytes.map Char.ofUInt8 = characters := by
   induction characters generalizing bytes with
-  | nil => simpa [readPayloadChars] using decoded.symm
+  | nil => simpa [ByteString.readPayloadChars] using decoded.symm
   | cons character characters ih =>
       by_cases bounded : character.toNat < 256
-      · cases tail : readPayloadChars characters with
-        | none => simp [readPayloadChars, bounded, tail] at decoded
+      · cases tail : ByteString.readPayloadChars characters with
+        | none => simp [ByteString.readPayloadChars, bounded, tail] at decoded
         | some remaining =>
             have same : UInt8.ofNat character.toNat :: remaining = bytes := by
-              simpa [readPayloadChars, bounded, tail] using decoded
+              simpa [ByteString.readPayloadChars, bounded, tail] using decoded
             subst bytes
             simp only [List.map_cons, character_byte character bounded, ih remaining tail]
-      · simp [readPayloadChars, bounded] at decoded
+      · simp [ByteString.readPayloadChars, bounded] at decoded
 
 private theorem readPayload_payload (bytes : List UInt8) :
     readPayload (payload bytes) = some bytes := by
@@ -80,13 +84,18 @@ private theorem payload_readPayload (value : String) (bytes : List UInt8)
   exact readPayloadChars_reflects value.toList bytes decoded
 
 /-- The unique image of a native string's complete explicit-length byte buffer. -/
-def encode (bytes : List UInt8) : Atom :=
+@[expose] def encode (bytes : List UInt8) : Atom :=
   match Utf8.decode ⟨bytes.toArray⟩ with
   | .ok characters => .grounded (.string (String.ofList characters.toList))
-  | .error _ => .grounded (.custom tag (payload bytes))
+  | .error _ => .grounded (.custom tag (String.ofList (bytes.map Char.ofUInt8)))
 
 /-- Decode native String images only; custom payloads must be canonical. -/
-def decode : Atom → Option (List UInt8)
+theorem encode_is_grounded (bytes : List UInt8) :
+    ∃ value, encode bytes = .grounded value := by
+  unfold encode
+  split <;> exact ⟨_, rfl⟩
+
+@[expose] def decode : Atom → Option (List UInt8)
   | .grounded (.string value) => some value.toUTF8.data.toList
   | .grounded (.custom name value) =>
       if name = tag then do
@@ -98,7 +107,7 @@ def decode : Atom → Option (List UInt8)
   | _ => none
 
 /-- Native text arguments also accept a symbol's exact UTF-8 spelling. -/
-def text (atom : Atom) : Option (List UInt8) :=
+@[expose] def text (atom : Atom) : Option (List UInt8) :=
   match atom with
   | .symbol name => some name.toUTF8.data.toList
   | _ => decode atom
@@ -124,7 +133,9 @@ def text (atom : Atom) : Option (List UInt8) :=
           congrArg (fun array : ByteArray => array.data.toList) exactBytes
       simp only [encode, decoded, decode, exactList]
   | error offset =>
-      simp [encode, decoded, decode, readPayload_payload]
+      have read : readPayload (String.ofList (bytes.map Char.ofUInt8)) = some bytes :=
+        readPayload_payload bytes
+      simp [encode, decoded, decode, read]
 
 theorem encode_injective : Function.Injective encode := by
   intro first second same
@@ -154,7 +165,9 @@ theorem encode_decoded (atom : Atom) (bytes : List UInt8)
                     have same : remaining = bytes := by
                       simpa [decode, read, valid] using decoded
                     subst bytes
-                    simp [encode, valid, payload_readPayload value remaining read]
+                    have encoded : String.ofList (remaining.map Char.ofUInt8) = value :=
+                      payload_readPayload value remaining read
+                    simp [encode, valid, encoded]
           · simp [decode, named] at decoded
 
 theorem decode_iff (atom : Atom) (bytes : List UInt8) :

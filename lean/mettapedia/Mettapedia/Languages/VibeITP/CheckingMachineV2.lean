@@ -1,7 +1,11 @@
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousCompleteness
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingCategory
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTBorrowedCursor
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousCompleteness
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingCategory
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTBorrowedCursor
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
+
+@[expose] public section
 
 /-! Realizations of the static v2 calculus through the existing portable
 calculus reader, proof category and retained graph checker. The selected
@@ -91,3 +95,5 @@ theorem finished_iff_licensed (T : Theory) (allocated : Nat)
 #print axioms checked_root_derives
 
 end Mettapedia.Languages.VibeITP.CheckingMachineV2
+
+end

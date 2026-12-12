@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStickyPublication
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedWholeProgram
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStickyPublication
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedWholeProgram
 
 /-!
 # The concrete constructor trace uses only faithful publication cases
@@ -10,6 +12,8 @@ exactly the two cases where ready publication agrees with mark-if-unchanged
 and preserve-existing publication. This local agreement is separate from a
 global evaluator-policy or current type-reader correspondence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

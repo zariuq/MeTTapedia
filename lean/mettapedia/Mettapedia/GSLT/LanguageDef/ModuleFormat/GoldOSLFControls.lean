@@ -1,11 +1,19 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldOSLF
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProgramCompilation
-import Mettapedia.Languages.OCaml.Examples
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldOSLF
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldOSLF
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProgramCompilation
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProgramCompilation
+public import Mettapedia.Languages.OCaml.Examples
+public meta import Mettapedia.Languages.OCaml.Examples
 
 /-! Independent front-door checks of the actual indexed machine LanguageDef.
 These ask the reference operational relation, not the emitted runner. More
 language instances are installed with their operational IRs, not their source
 grammars. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

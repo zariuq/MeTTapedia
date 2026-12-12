@@ -1,12 +1,22 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLModelsBody
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedReadback
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLModelsBody
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLModelsBody
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedReadback
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedReadback
+import all Mathlib.Data.Multiset.Defs
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedBooleans
+import all Mettapedia.Languages.HOLLight.ExactFormulaReadback
+import all Mettapedia.Languages.HOLLight.ExactReadbackCache
 /-! # Meaning of the actual loaded tc_models definition
 
 The independent typed body must pass exact readback against the received
 defining equation. Its denotation then follows from the constructed cache
 model and the Boolean meanings earned from that same cache.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

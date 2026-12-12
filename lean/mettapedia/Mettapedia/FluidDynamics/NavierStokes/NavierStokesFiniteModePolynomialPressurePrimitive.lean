@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeReconstructionCore
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeReconstructionCore
 
 /-!
 # Finite-mode polynomial pressure primitives
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -188,28 +192,9 @@ theorem finiteModeFiniteHomogeneousPolynomialPressurePrimitive_pderiv_of_sum
 used for finite-mode pressure algebra. -/
 theorem finiteModePolynomial_coeff_pderiv
     (i : Fin 3) (d : Fin 3 →₀ ℕ) (φ : MvPolynomial (Fin 3) ℝ) :
-    MvPolynomial.coeff d (MvPolynomial.pderiv i φ) =
-      MvPolynomial.coeff (d + Finsupp.single i 1) φ *
-        ((d i + 1 : ℕ) : ℝ) := by
-  induction φ using MvPolynomial.induction_on' with
-  | monomial u a =>
-      rw [MvPolynomial.pderiv_monomial]
-      simp only [MvPolynomial.coeff_monomial]
-      by_cases h : u = d + Finsupp.single i 1
-      · subst u
-        simp [add_comm]
-      · simp [h]
-        intro hsub
-        have hui : u i = 0 := by
-          by_contra hne
-          have hadd : u = d + Finsupp.single i 1 := by
-            rw [← hsub]
-            exact (Finsupp.sub_add_single_one_cancel hne).symm
-          exact h hadd
-        simp [hui]
-  | add p q hp hq =>
-      rw [map_add]
-      simp [MvPolynomial.coeff_add, hp, hq, add_mul]
+    (MvPolynomial.pderiv i φ).coeff d =
+      φ.coeff (d + Finsupp.single i 1) * ((d i + 1 : ℕ) : ℝ) := by
+  simpa only [Nat.cast_add, Nat.cast_one] using (MvPolynomial.coeff_pderiv (i := i) φ d)
 
 /-- Formal partial derivatives commute with homogeneous projection, with the
 expected degree shift. -/
@@ -311,14 +296,7 @@ theorem finiteModePolynomial_pderiv_comm
     (i j : Fin 3) (p : MvPolynomial (Fin 3) ℝ) :
     MvPolynomial.pderiv i (MvPolynomial.pderiv j p) =
       MvPolynomial.pderiv j (MvPolynomial.pderiv i p) := by
-  ext d
-  repeat rw [finiteModePolynomial_coeff_pderiv]
-  by_cases hij : i = j
-  · subst j
-    ring
-  · have hji : j ≠ i := Ne.symm hij
-    simp [Finsupp.single_eq_of_ne, hij, hji, Finsupp.add_apply,
-      add_comm, add_left_comm, mul_assoc, mul_comm, mul_left_comm]
+  exact MvPolynomial.pderiv_comm i j p
 
 /-- Polynomial Helmholtz/Poincare exactness in coefficient form: a polynomial
 vector field is a formal gradient exactly when its mixed partials commute. -/

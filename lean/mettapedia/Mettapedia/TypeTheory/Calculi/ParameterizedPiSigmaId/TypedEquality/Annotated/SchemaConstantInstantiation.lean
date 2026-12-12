@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ConstantInstantiation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Schemas
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ConstantInstantiation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Schemas
 
 /-!
 # Constant interpretations through annotated schemas and their premises
@@ -13,6 +15,8 @@ The resulting self-interpretation additionally checks original constant values
 and their complete declared types. No search, new evaluator or computation
 admission is introduced.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

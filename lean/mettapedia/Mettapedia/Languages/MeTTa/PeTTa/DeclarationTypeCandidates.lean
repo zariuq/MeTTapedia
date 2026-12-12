@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.SchematicCallTyping
-import Mettapedia.Logic.LP.IndependentOutputUnification
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.SchematicCallTyping
+public import Mettapedia.Logic.LP.IndependentOutputUnification
 
 /-!
 # Declaration instances as constrained PeTTa type candidates
@@ -19,6 +21,8 @@ does not establish the SWI reader, its allocation of those scopes, intrinsic
 classification, application synthesis, closures or gradual-hole readback.
 The source controls are also exercised by the SWI typing constraint tests.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

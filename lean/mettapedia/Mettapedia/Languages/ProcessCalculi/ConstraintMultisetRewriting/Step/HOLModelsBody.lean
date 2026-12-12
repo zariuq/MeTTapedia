@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedBooleans
-import Mettapedia.Languages.HOLLight.ExactFormulaReadback
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedBooleans
+public import Mettapedia.Languages.HOLLight.ExactFormulaReadback
 
 /-! # Typed operational body for the loaded solution predicate
 
@@ -7,6 +9,9 @@ The target term is written independently using typed variables and the
 source Boolean symbols. Exact source readback must match it against the
 actual cached defining equation before its semantic meaning is used.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

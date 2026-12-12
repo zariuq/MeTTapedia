@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ScopedSource
-import Lean.Elab.Tactic.Cbv
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ScopedSource
+public import Lean.Elab.Tactic.Cbv
 
 /-!
 # Runtime match preserves bindings without repeating template evaluation
@@ -8,6 +10,9 @@ Written matching schedules its body after selection. Runtime dispatch has
 already evaluated the template argument, so it returns that value under each
 row's unifier. The independent SWI fixture distinguishes those boundaries.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 800000

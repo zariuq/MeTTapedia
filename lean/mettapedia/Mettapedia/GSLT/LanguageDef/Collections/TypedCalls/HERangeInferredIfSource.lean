@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredArithmetic
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeConditionalActivation
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredArithmetic
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeConditionalActivation
 
 /-!
 # Fresh conditional activation through inferred ports
@@ -8,6 +10,8 @@ Selection and operator casting are different read occurrences. Each obtains
 its real fresh arrow; the operator cast joins the two private result names.
 The actual comparison runs once and both source branches remain held.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

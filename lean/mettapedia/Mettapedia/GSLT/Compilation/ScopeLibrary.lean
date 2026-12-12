@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.ClauseText
+module
+
+public import Mettapedia.GSLT.Compilation.ClauseText
 
 /-!
 # Lifting and instantiating, as a library of a program text
@@ -11,6 +13,9 @@ In any program that contains their rules, whatever else it contains:
 * a question about written terms gets the written answer, and no other (`clauses_sound`);
 * every such question is answered (`lifts`, `instantiates`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -27,9 +32,9 @@ open EvaluationLocalWords.PortRules (str cells)
 /-! ## The clauses -/
 
 /-- The names of the variables, as they are written in a text. -/
-private def name : ℕ → String
+def name : ℕ → String
   | 0 => "v0" | 1 => "v1" | 2 => "v2" | 3 => "v3" | 4 => "v4" | 5 => "v5" | _ => "v6"
-private def v (i : ℕ) : Atom := .var (name i)
+def v (i : ℕ) : Atom := .var (name i)
 /-- The number zero. -/
 def zero : Atom := .symbol "z"
 /-- The next number. -/

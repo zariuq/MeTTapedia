@@ -1,6 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayContext
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeReplay
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetTraceUniverseInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayContext
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeReplay
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetTraceUniverseInterpretation
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Replay agreement requires a valid environment
@@ -15,6 +19,9 @@ even with no conversion payloads and identical subject, context and displayed
 type. This is not a counterexample to agreement on valid environments, nor a
 proof of that agreement for arbitrary certificates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -34,10 +41,10 @@ open ZFSetTraceProducts (traceLam traceApp traceApp_graph_beta)
 
 universe u
 
-private abbrev zero : Tower.Head := .sort Tower.zero
-private abbrev one : Tower.Head := .sort (.succ Tower.zero)
-private abbrev two : Tower.Head := .sort (.succ (.succ Tower.zero))
-private abbrev ground {n : Nat} : Tower.Tm n := .head .legacyGround
+abbrev zero : Tower.Head := .sort Tower.zero
+abbrev one : Tower.Head := .sort (.succ Tower.zero)
+abbrev two : Tower.Head := .sort (.succ (.succ Tower.zero))
+abbrev ground {n : Nat} : Tower.Tm n := .head .legacyGround
 
 def context : Tower.Ctx 2 := .snoc (.snoc .nil ground) (.head zero)
 def contextCode : ContextCode Tower.Head NoConversion 2 :=

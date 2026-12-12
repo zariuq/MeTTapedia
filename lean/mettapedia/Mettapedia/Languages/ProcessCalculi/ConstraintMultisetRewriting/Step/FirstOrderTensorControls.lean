@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderContextRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CoexistenceRunBoundaries
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderContextRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CoexistenceRunBoundaries
 
 /-!
 # Native consumers and refusal controls for the shared tensor contract
@@ -8,6 +10,9 @@ The original taker/reader example runs through the generic implementation.
 Inconsistent joint tells are rejected. A separate example executes a permitted
 consumption of a shared resource, but cannot claim an unchanged context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

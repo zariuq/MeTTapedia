@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Checking
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Checking
 
 /-! # Exact conclusions of erased native certificates -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

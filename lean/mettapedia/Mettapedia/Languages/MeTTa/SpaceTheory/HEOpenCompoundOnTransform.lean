@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullOpenCompoundControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERecursivePullControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.HEMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullOpenCompoundControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERecursivePullControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.HEMachine
+
+@[expose] public section
 
 /-!
 # An open compound cast on Transform
@@ -151,3 +155,5 @@ theorem open_compound_cast_publishes_its_reached_frame :
 #print axioms open_compound_cast_publishes_its_reached_frame
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HEOpenCompoundOnTransform
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.BubbleTypingRuns
+module
+
+public import Mettapedia.TypeTheory.BubbleTypingRuns
 
 /-!
 # The conversion rule at every node, and the run rule that replaces it
@@ -36,6 +38,8 @@ Scope: the comparison core of `SimpleSliceOfDependent`. Uniqueness of types up t
 bubble's conversion. Assumed equations are raw rewrite rules; they are the frame's knowledge at
 positions outside binders (`KnowledgeUnderBinders`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

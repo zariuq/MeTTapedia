@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ProgramHeads
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RuntimeSubstitutionHeads
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ProgramHeads
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RuntimeSubstitutionHeads
 
 /-!
 # The finite source program compiled from an actual checked development
@@ -11,6 +13,9 @@ The compilation certificate records construction, not an operational theorem;
 operation correspondence is established separately.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.HostedDefinitions
@@ -19,6 +24,7 @@ open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Presentation
 open SourceLanguage SourceLanguage.Elaboration
 open NativeTypesOnTheStep.Computing
+open SourceLanguage.TerminalAnswers
 
 structure Compiled (dev : Definitions.Development) where
   nativeRows : AlgebraicSchema.SchemaTable Tower.Head

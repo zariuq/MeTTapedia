@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingMorphism
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.BackwardNormalization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingMorphism
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.BackwardNormalization
 
 /-!
 # Backward Admin Reflection (π→ρ, Derived Layer)
@@ -23,6 +25,9 @@ encoding:
 - D. Sangiorgi, *Introduction to Bisimulation and Coinduction*,
   Cambridge University Press, 2011.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus.BackwardAdminReflection
 
@@ -1178,7 +1183,7 @@ theorem weak_backward_reflection_star_encodedSC_partition_of_obsSuperset
 private theorem subset_pair_left (a b : String) : ({ a } : Finset String) ⊆ { a, b } := by
   intro x hx; simp at hx ⊢; exact Or.inl hx
 
-private abbrev canaryCommProc : Process :=
+abbrev canaryCommProc : Process :=
   Process.par (Process.input "alpha" "u" .nil) (Process.output "alpha" "w")
 
 private theorem canaryComm_rf : ForwardSimulation.RestrictionFree canaryCommProc := by
@@ -1334,7 +1339,7 @@ theorem weak_backward_outcome_admin_and_piStep_obs_superset_regression
     hcomm.mono (subset_pair_left "a" "aux")⟩
 
 /-- Backward outcomes for the three admitted administrative source shapes. -/
-private abbrev NonRFAdminBackwardOutcomes (N : Finset String)
+abbrev NonRFAdminBackwardOutcomes (N : Finset String)
     (x : Name) (P : Process) (nuListenerBody seedListenerBody : Pattern)
     (xr yr : Name) (Pr : Process) (n v : String) : Prop :=
   WeakBackwardOutcome N

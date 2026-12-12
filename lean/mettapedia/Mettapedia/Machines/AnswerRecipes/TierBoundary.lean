@@ -1,4 +1,6 @@
-import Mettapedia.Machines.AnswerRecipes.Recipes
+module
+
+public import Mettapedia.Machines.AnswerRecipes.Recipes
 
 /-!
 # The compiled tier's boundary: one cell per identity, kinds by provenance, exports by kind
@@ -43,6 +45,8 @@ each answer-local cell by the export's own fresh variable for that cell:
 * retained for every host arrival exports the producer's variable, the same in every
   export (`hostRetained_shares`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

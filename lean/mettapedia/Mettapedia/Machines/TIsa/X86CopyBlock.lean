@@ -1,8 +1,10 @@
-import Mettapedia.Machines.TIsa.NativeRefinement
-import Mettapedia.Machines.TIsa.X86MovCapture
-import Mettapedia.Machines.TIsa.X86FuelPrefix
-import Mettapedia.Machines.TIsa.X86StateFrame
-import Mettapedia.Machines.TIsa.ScalarInstructions
+module
+
+public import Mettapedia.Machines.TIsa.NativeRefinement
+public import Mettapedia.Machines.TIsa.X86MovCapture
+public import Mettapedia.Machines.TIsa.X86FuelPrefix
+public import Mettapedia.Machines.TIsa.X86StateFrame
+public import Mettapedia.Machines.TIsa.ScalarInstructions
 
 /-!
 # Existing resource/WP programs compiled to captured x86 copy blocks
@@ -24,6 +26,9 @@ real loaded code. The block ends at its fallthrough PC, before a public return.
 Other instruction families, native control/loops, typed source admission,
 control-token hosting and the complete emitter/ABI theorem remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -455,16 +460,16 @@ end Machine
 
 namespace Controls
 
-private def first : Copy := ⟨1, 2, by decide⟩
-private def second : Copy := ⟨2, 3, by decide⟩
-private def selfCopy : Copy := ⟨3, 3, by decide⟩
-private def program : Program := do
+def first : Copy := ⟨1, 2, by decide⟩
+def second : Copy := ⟨2, 3, by decide⟩
+def selfCopy : Copy := ⟨3, 3, by decide⟩
+def program : Program := do
   let _ ← Prog.prim first
   let _ ← Prog.prim second
   Prog.prim selfCopy
 
-private def value : Word := 0xfedcba9876543210#64
-private def values (register : Fin 12) : Word :=
+def value : Word := 0xfedcba9876543210#64
+def values (register : Fin 12) : Word :=
   if register = 0 then (8192#64) else if register = 1 then value else 0
 private def firstValues : Fin 12 → Word := Function.update values first.destination (values first.source)
 private def secondValues : Fin 12 → Word := Function.update firstValues second.destination (firstValues second.source)
@@ -473,14 +478,14 @@ private def finalValues : Fin 12 → Word := Function.update secondValues selfCo
 theorem compiled_bytes : code program = [0x48,0x89,0xf2,0x48,0x89,0xd1] := by kernel_reflexivity
 theorem compiled_steps : steps program = 2 := rfl
 
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def cells : List (Nat × BitVec 8) :=
+def cells : List (Nat × BitVec 8) :=
   [(4096,0x48#8),(4097,0x89#8),(4098,0xf2#8),(4099,0x48#8),(4100,0x89#8),(4101,0xd1#8)]
 
-private noncomputable def before : State :=
+noncomputable def before : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl

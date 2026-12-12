@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.CommonRankJoin
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.GlbGroups
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.CommonRankJoin
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.GlbGroups
 
 /-!
 # The rules of the glb groups lower the common rank
@@ -11,6 +13,9 @@ orientations. Every rule but delete sends one unknown `G` to `λ x. F x` and re-
 only, so they keep the weight (`weight_lowerHom`, `Miller.weight_lowered`). So every round lowers the weight, or deletes
 an equation (`glbGroupRound_commonRank`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

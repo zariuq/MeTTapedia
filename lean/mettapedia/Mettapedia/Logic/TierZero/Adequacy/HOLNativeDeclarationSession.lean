@@ -1,10 +1,15 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDeclarationMachine
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeOccurrence
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeHistory
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDeclarationMachine
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeOccurrence
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeHistory
 
 /-! Conservative extensions and primitive inferences share a chronological
 address space. A type definition resolves its existence proof by address
 and commits its two outputs in a single transition. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeDeclarationSession
 open Mettapedia.Languages.OpenTheory (Name)
 open HOLNativeTermGraph HOLNativeInference HOLNativePreservation HOLNativeDeclarations

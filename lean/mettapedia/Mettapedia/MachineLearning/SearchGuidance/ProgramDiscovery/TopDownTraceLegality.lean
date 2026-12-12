@@ -1,4 +1,7 @@
-import Mathlib
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib
 
 /-!
 # Top-down TGAD traces and current-state legality
@@ -8,6 +11,8 @@ postfix token stream.  Valid traces are isomorphic, but their online legality
 states are not interchangeable.  This module makes both facts explicit.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery
 
 /-- A small ranked action signature sufficient to expose traversal order and
@@ -16,7 +21,8 @@ inductive TGADAction where
   | atom (token : Nat)
   | unary (token : Nat)
   | binary (token : Nat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.TGADAction
 
 namespace TGADAction
 
@@ -35,14 +41,16 @@ inductive TopDownTrace where
   | atom (token : Nat)
   | unary (token : Nat) (child : TopDownTrace)
   | binary (token : Nat) (left right : TopDownTrace)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.TopDownTrace
 
 /-- A valid postfix trace.  Children occur structurally before their parent. -/
 inductive PostfixTrace where
   | atom (token : Nat)
   | unary (child : PostfixTrace) (token : Nat)
   | binary (left right : PostfixTrace) (token : Nat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.PostfixTrace
 
 def TopDownTrace.toPostfix : TopDownTrace → PostfixTrace
   | .atom token => .atom token
@@ -104,7 +112,8 @@ theorem TopDownTrace.actions_toPostfix_perm (trace : TopDownTrace) :
 inductive HoleRole where
   | term
   | atomOnly
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.HoleRole
 
 /-- One live construction obligation. -/
 structure OpenHole where
@@ -112,13 +121,15 @@ structure OpenHole where
   parentToken : Option Nat
   argumentId : Nat
   depth : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.OpenHole
 
 /-- The online state used by top-down search. -/
 structure TGADConstructionState where
   openHoles : List OpenHole
   position : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.TGADConstructionState
 
 /-- Role-sensitive legality.  An atom-only hole cannot be filled by a
 compound action. -/
@@ -133,7 +144,7 @@ def actionLegalAt (state : TGADConstructionState) (action : TGADAction) : Bool :
   | [] => false
   | hole :: _ => actionLegalForRole hole.role action
 
-private def childHoles (hole : OpenHole) (action : TGADAction) : List OpenHole :=
+def childHoles (hole : OpenHole) (action : TGADAction) : List OpenHole :=
   let parent := some action.token
   let depth := hole.depth + 1
   match action with
@@ -174,7 +185,8 @@ structure RetrievedActionEvidence where
   sourceState : TGADConstructionState
   action : TGADAction
   weight : ℚ
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.RetrievedActionEvidence
 
 def transportedActionWeight
     (current : TGADConstructionState) (evidence : RetrievedActionEvidence) : ℚ :=

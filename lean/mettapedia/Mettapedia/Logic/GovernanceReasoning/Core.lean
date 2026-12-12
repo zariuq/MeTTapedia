@@ -1,5 +1,8 @@
-import Mettapedia.Logic.ModalMuCalculus
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Logic.ModalMuCalculus
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # Governance Reasoning: Core Types and Deontic Traditional Scheme
@@ -23,6 +26,8 @@ and the Deontic Traditional Scheme (DTS), based on the governance-reasoning-engi
 - von Wright, G.H. (1951). "Deontic Logic"
 - governance-reasoning-engine (Formal-Methods-Group)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.GovernanceReasoning.Core
 
@@ -52,7 +57,9 @@ inductive ThematicRole where
   | manner      -- How the eventuality occurs
   | purpose     -- Intended objective
   | condition   -- Precondition or constraint
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Logic.GovernanceReasoning.Core.ThematicRole
+deriving instance Inhabited for _root_.Mettapedia.Logic.GovernanceReasoning.Core.ThematicRole
 
 /-! ## §2 Eventuality, ct-triple, meta-triple
 
@@ -112,7 +119,7 @@ structure CTTriple (Entity Pred : Type*) where
   subject : Entity
   predicate : Pred
   object : Entity
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.Logic.GovernanceReasoning.Core.CTTriple
 
 /-- Meta-triple: reified assertion with an identity tag for higher-order reasoning.
     Matches `(meta-triple $id $a $b $c)` from `governance-reasoning-engine/base/triple.metta`. -/
@@ -121,7 +128,7 @@ structure MetaTriple (Id Entity Pred : Type*) where
   subject : Entity
   predicate : Pred
   object : Entity
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.Logic.GovernanceReasoning.Core.MetaTriple
 
 namespace MetaTriple
 
@@ -151,7 +158,9 @@ inductive DeonticModality where
   | permitted
   | forbidden
   | optional
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Logic.GovernanceReasoning.Core.DeonticModality
+deriving instance Inhabited for _root_.Mettapedia.Logic.GovernanceReasoning.Core.DeonticModality
 
 /-- The Deontic Traditional Scheme over a proposition type `P`.
 
@@ -298,7 +307,9 @@ inductive DeonticAct where
   | permitted
   | forbidden
   | optional
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Logic.GovernanceReasoning.Core.DeonticAct
+deriving instance Inhabited for _root_.Mettapedia.Logic.GovernanceReasoning.Core.DeonticAct
 
 /-- Obligation formula: □_OB φ ("in all deontically ideal worlds, φ holds"). -/
 def obFormula (φ : Formula DeonticAct 0) : Formula DeonticAct 0 :=

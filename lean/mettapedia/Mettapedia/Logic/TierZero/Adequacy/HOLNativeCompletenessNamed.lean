@@ -1,10 +1,15 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessRules
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessRules
 
 /-! # Source authority for named BETA and selected AXIOM
 
 A name row has its own source spelling and a typed canonical handle. All
 edges and canonical residents can be inspected before asking for a BETA.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight HOLNativeTermGraph HOLNativeInference Compiler

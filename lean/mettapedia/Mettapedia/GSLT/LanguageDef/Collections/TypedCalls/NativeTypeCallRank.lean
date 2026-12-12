@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCallGraph
-import Mettapedia.Machines.ReadOnlyQueryRelation
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCallGraph
+public import Mettapedia.Machines.ReadOnlyQueryRelation
 
 /-!
 # Structural rank of the actual adaptive inference call graph
@@ -12,6 +14,9 @@ signatures and normalized output sizes do not alter that input-side descent.
 The query invariant restricts keys only. Every possible reply is covered,
 including malformed replies, so this is not a completed-oracle assumption.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

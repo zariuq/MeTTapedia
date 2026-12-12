@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Perm.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.Perm.Basic
+public import Mathlib.Tactic
 
 /-!
 # Nested queries over a store their bodies may write
@@ -23,6 +25,8 @@ answer answers 16 times on the source schedule, 4 times with its prefix fused
 and twice fully fused, and twice on the source schedule over its rows in
 reverse order.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.NestedQuerySchedule
 

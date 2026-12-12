@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofDecoding
-import Mettapedia.TypeTheory.ContextualTypeOperations
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofDecoding
+public import Mettapedia.TypeTheory.ContextualTypeOperations
 
 /-!
 # Contextual identity with actual set-coded proof fibres
@@ -14,6 +16,9 @@ This is an extensional set model of identity.  It does not assert that every
 native identity proof is definitionally equal, erase retained native paths, or
 identify object equality with kernel conversion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -53,7 +58,7 @@ noncomputable def reflexivitySubstitution {Γ : Type (u + 1)} (a : SetFamily Γ)
     ⟨⟨⟨point.1, point.2⟩, point.2⟩,
       ⟨∅, (mem_truthCode _ ∅).mpr ⟨rfl, rfl⟩⟩⟩
 
-private theorem witness_eq_refl {P : Prop} (witness : Elements (truthCode.{u} P))
+theorem witness_eq_refl {P : Prop} (witness : Elements (truthCode.{u} P))
     (proof : P) : witness = ⟨∅, (mem_truthCode P ∅).mpr ⟨rfl, proof⟩⟩ := by
   apply Subtype.ext
   exact (mem_truthCode P witness.1).mp witness.2 |>.1

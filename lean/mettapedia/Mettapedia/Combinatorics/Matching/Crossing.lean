@@ -1,4 +1,6 @@
-import Mettapedia.Combinatorics.Matching.Sum
+module
+
+public import Mettapedia.Combinatorics.Matching.Sum
 
 /-!
 # Crossing identities for weighted perfect-matching sums
@@ -8,6 +10,8 @@ crossing term. This module packages the two-pivot expansion, the forced crossing
 its finite descent, and the sharp obstruction at the empty crowd. All statements
 are independent of any particular matching problem.
 -/
+
+@[expose] public section
 
 namespace MatchingCrossing
 

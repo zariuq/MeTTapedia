@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessEvent
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservationPrimitives
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessEvent
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservationPrimitives
 
 /-! # Constructive completeness for finite prepared HOL proof histories
 
@@ -8,6 +10,9 @@ link describes syntax, provenance, ordered citations and grant identity at
 the initial graph. Every theorem handle, including all intermediate handles
 and repeated references, is constructed during native replay.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight Mettapedia.Logic.DerivationGraph

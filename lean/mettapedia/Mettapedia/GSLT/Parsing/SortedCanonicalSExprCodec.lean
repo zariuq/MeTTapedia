@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.CanonicalGrammarLowering
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
-import Mettapedia.GSLT.LanguageDef.ExtensionComposition
+module
+
+public import Mettapedia.GSLT.Parsing.CanonicalGrammarLowering
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+public import Mettapedia.GSLT.LanguageDef.ExtensionComposition
 
 /-!
 # Sort-directed canonical trees in MeTTa data
@@ -18,6 +20,9 @@ It is neither a byte `.module` reader nor C name/type elaboration. The historica
 distinct source boundaries. The schema is the index of the admission fibre;
 the codec does not establish origin-sensitive module joins or native execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RhoScopedReactionReadout
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedReactionReadout
 
 /-!
 # Channel agreement from an actual original communication
@@ -8,6 +10,9 @@ reaction only when their complete name classes agree. The proof reads the
 full original root inventory, including the bound continuation, rather than
 assuming a channel-matching decision procedure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LinearLogic.TensorStructural
-import Mettapedia.Logic.LinearHorn.Derivation
+module
+
+public import Mettapedia.Logic.LinearLogic.TensorStructural
+public import Mettapedia.Logic.LinearHorn.Derivation
 
 /-!
 # Exact equivalence of tensor sequents and multiplicative Horn diagrams
@@ -14,6 +16,8 @@ This is the positive tensor/transition-axiom fragment. It is not an
 identification with arbitrary MLL formulas, exponential syntax, quantified
 unification or a Bibel mating correctness criterion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

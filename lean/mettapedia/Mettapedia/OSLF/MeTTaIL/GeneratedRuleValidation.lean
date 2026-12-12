@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.UnaryNumerals
+module
+
+public import Mettapedia.OSLF.MeTTaIL.UnaryNumerals
 
 /-!
 # Validating rules generated from data
@@ -10,6 +12,8 @@ constructor check is the only component that inspects every node of a
 pattern; this module restates it as a condition on the pattern's list of
 constructor references, which is where the numeral lemmas apply.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

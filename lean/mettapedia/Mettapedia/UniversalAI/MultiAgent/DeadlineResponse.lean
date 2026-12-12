@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAI.MultiAgent.BestResponse
+module
+
+public import Mettapedia.UniversalAI.MultiAgent.BestResponse
 
 /-!
 # Best response to a fixed terminal cycle
@@ -9,6 +11,8 @@ must still factor through the player's view; a clock cannot recover hidden infor
 The finite evaluation ends at the deadline; the total policy then uses a zero-horizon choice.
 The selector is mathematical and real-valued, without an effectiveness claim.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

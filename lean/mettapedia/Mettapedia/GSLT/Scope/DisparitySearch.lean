@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Scope.HolonomyCover
-import Mettapedia.TypeTheory.Authority
+module
+
+public import Mettapedia.GSLT.Scope.HolonomyCover
+public import Mettapedia.TypeTheory.Authority
 
 /-!
 # Disparity search: fundamental cycles, a decision procedure and fair enumeration
@@ -118,6 +120,8 @@ give another (`SemiApartness.streams`).
   (`FlipStream.searchVerdict_stages`).  Three turns around the loop reduce to its fundamental
   cycle without decidable equality of streams (`FlipStream.thrice_reduces`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

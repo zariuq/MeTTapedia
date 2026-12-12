@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.InferenceAssertionApplication
-import Mettapedia.Languages.Metamath.InferenceProjectionInvariants
+module
+
+public import Mettapedia.Languages.Metamath.InferenceAssertionApplication
+public import Mettapedia.Languages.Metamath.InferenceProjectionInvariants
 
 /-!
 # Projection invariants for instantiated Metamath assertions
@@ -9,6 +11,9 @@ generated assertion node.  This module proves that its keys are exactly the
 authored floating-variable names, in source order, and transfers the
 projector's distinct-name invariant to `SubstitutionKeysUnique`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceProjection.AssertionApplication
 

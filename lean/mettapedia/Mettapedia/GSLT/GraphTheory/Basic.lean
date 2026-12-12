@@ -1,8 +1,11 @@
-import Mettapedia.GSLT.Core.Web
-import Mettapedia.GSLT.Core.LambdaTheoryCategory
-import Mathlib.Data.Set.Basic
-import Mathlib.Data.Set.Lattice
-import Mathlib.Logic.Relation
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.Core.Web
+public import Mettapedia.GSLT.Core.LambdaTheoryCategory
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Data.Set.Lattice
+public import Mathlib.Logic.Relation
 
 /-!
 # Graph Lambda Theories
@@ -40,6 +43,8 @@ the proof is in `Solvability`.
 - Barendregt, "The Lambda Calculus: Its Syntax and Semantics"
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.GraphTheory
 
 open Mettapedia.GSLT.Core
@@ -59,7 +64,8 @@ inductive LambdaTerm : Type where
   | lam : LambdaTerm → LambdaTerm
   /-- Application -/
   | app : LambdaTerm → LambdaTerm → LambdaTerm
-  deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.GraphTheory.LambdaTerm
+deriving instance DecidableEq for _root_.Mettapedia.GSLT.GraphTheory.LambdaTerm
 
 namespace LambdaTerm
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentPayloadIPOSystem
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentCombinedReconstruction
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentPayloadIPOSystem
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentCombinedReconstruction
 
 /-!
 # Complete heterogeneous reconstruction in the payload-sensitive fixed point
@@ -15,6 +17,8 @@ arbitrary native syntax at the same original sort. Administrative origins
 are explicitly inhabited; no source-sort inhabitance, total erasure,
 unique-get-target or current-view converse is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

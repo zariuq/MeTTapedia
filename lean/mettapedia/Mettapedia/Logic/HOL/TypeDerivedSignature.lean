@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.HenkinInstitution
-import Mettapedia.Logic.HOL.Syntax.TypeSubstitutionComposition
-import Mettapedia.Logic.HOL.TypeSubstitutionDerivation
-import Mettapedia.Logic.HOL.CanonicalTheory
+module
+
+public import Mettapedia.Logic.HOL.HenkinInstitution
+public import Mettapedia.Logic.HOL.Syntax.TypeSubstitutionComposition
+public import Mettapedia.Logic.HOL.TypeSubstitutionDerivation
+public import Mettapedia.Logic.HOL.CanonicalTheory
 
 /-!+# Type-derived HOL signature morphisms
 
@@ -11,6 +13,8 @@ its constant map must have the resulting type. This extends constant-only
 signature translation without changing the fixed-base Henkin institution or
 asserting model reducts for arbitrary Henkin domains.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

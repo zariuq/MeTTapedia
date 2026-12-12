@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CandidateSupersetVerificationAlgebra
-import Mettapedia.GSLT.LanguageDef.MatchDecisionContract
+module
+
+public import Mettapedia.GSLT.LanguageDef.CandidateSupersetVerificationAlgebra
+public import Mettapedia.GSLT.LanguageDef.MatchDecisionContract
 
 /-!
 # Monotone partial-observation decisions
@@ -25,6 +27,8 @@ Moving ready occurrences ahead of suspended ones is proved only as a list
 permutation, making that scheduling freedom available to occurrence-bag
 observers but not to exact-stream observers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

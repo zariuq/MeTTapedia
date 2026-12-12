@@ -1,4 +1,6 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassingEnvironment
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassingEnvironment
 
 /-!
 # Application scope laws for the nonrecursive name-passing fragment
@@ -16,6 +18,8 @@ environment transitions; no source rule is defined by target execution.
 This is the stated nonrecursive fragment, not the full recursive Blue
 Calculus or its complete structural theory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

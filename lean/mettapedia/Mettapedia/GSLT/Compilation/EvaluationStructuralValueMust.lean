@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationStructuralValueRuns
-import Mettapedia.GSLT.Core.InevitableObservation
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralValueRuns
+public import Mettapedia.GSLT.Core.InevitableObservation
 
 /-! # Length and inevitability of returned-value executions
 
@@ -7,6 +9,9 @@ The count is in generated evaluator transitions. The statement covers every
 maximal trace and rules out an infinite avoiding trace without a fairness
 assumption.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues.Physical
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
@@ -61,12 +66,13 @@ theorem must_value_iff {p : Program} {n : Layout} {l : LanguageDef} (env : Engin
     (checked : check p n l sort = true) {t : Pattern}
     (val : Control.StructuralValues.Value (V := Control.TermView.ofPattern) p.code.fields t)
     {free : LanguageDef.WellSorted.FreeTypeContext} {bound} (typed : LanguageDef.WellSorted.HasType p.language free bound t (.base sort))
-    (v : Pattern) : Inevitable (Step env l) (fun u => u = value n sort v) (load n sort t) ↔ v = t := by
+    (canonical : t.hasCanonicalBinderMetadata = true) (v : Pattern) :
+    Inevitable (Step env l) (fun u => u = value n sort v) (load n sort t) ↔ v = t := by
   constructor
   · intro all
     obtain ⟨_,path,rfl⟩ := may_of_must all
-    exact (published_iff env checked val typed v).mp path
+    exact (published_iff env checked val typed canonical v).mp path
   · rintro rfl
-    exact (loaded_value env checked val typed).must rfl
+    exact (loaded_value env checked val typed canonical).must rfl
 
 end Mettapedia.GSLT.Compilation.EvaluationStructuralValues.Physical

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.C11.ValueSequencing
-import Mettapedia.Languages.C11.SequencingData
-import Mettapedia.Languages.C11.ScheduledObjects
-import Mettapedia.Languages.C11.ObjectControls
+module
+
+public import Mettapedia.Languages.C11.ValueSequencing
+public import Mettapedia.Languages.C11.SequencingData
+public import Mettapedia.Languages.C11.ScheduledObjects
+public import Mettapedia.Languages.C11.ObjectControls
 
 /-!
 # Sequencing, occurrence and retained-memory controls
@@ -12,6 +14,8 @@ The object plans exercise actual memory transitions and exact residuals;
 they are already constructed primitive plans, not a complete C source
 frontend or an authority to publish external effects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

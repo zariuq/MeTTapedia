@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledExecution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledExecution
 
 /-!
 # Equations of the scheduled descent machine's delivery
@@ -7,6 +9,9 @@ import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledExecution
 an indexed family, which `simp` does not reduce; these equations state each case directly, by
 definition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

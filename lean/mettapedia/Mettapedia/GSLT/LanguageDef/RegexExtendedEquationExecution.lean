@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.RegexExtendedAuthoring
-import Mettapedia.GSLT.LanguageDef.RegexExtendedCompilerSemantics
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ConstructorEvaluation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.RegexExtendedAuthoring
+public import Mettapedia.GSLT.LanguageDef.RegexExtendedCompilerSemantics
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ConstructorEvaluation
+
+@[expose] public section
 
 /-!
 # Executing the authored selection compiler equations
@@ -416,3 +420,5 @@ theorem emit_completed (pattern : Pattern) (continuation origin : Address) (fuel
 
 end Mettapedia.GSLT.LanguageDef.RegexExtendedEquationExecution
 
+
+end

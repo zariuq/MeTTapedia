@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeBranchActivity
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFamilyConstructors
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFamilyTransport
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeBranchActivity
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFamilyConstructors
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFamilyTransport
 
 /-!
 # The original solved constructor introduces the derived family
@@ -10,6 +12,9 @@ an empty existential. Constant-bottom children discharge the complete child
 contract, including inactive padding. The original answer predicate supplies
 the only field premise; no child-contract or whole-membership premise is used.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -61,7 +66,7 @@ theorem payload_rename (rho : Rename Base Γ Ξ) (field : Term Const Γ E) :
   simpa only [payload, mapped, subst_ofRename] using
     encode_subst (Subst.ofRename rho) (VectorTreeFieldEmbedding.storedSignature N E) occurrence (field,PUnit.unit)
 
-@[irreducible] private def raisedInactive (field : Term Const Γ E) :
+@[irreducible] def raisedInactive (field : Term Const Γ E) :
     ProofSyntax Const (weakenHyps (σ := N) Δ)
       (.not (.app (.app (weaken (signature given source numbers zero one successor tags bottom).active)
         (weaken (payload field))) (.var .vz))) :=
@@ -82,7 +87,7 @@ private theorem raisedInactive_free (field : Term Const Γ E) :
   apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
   exact inactive_free _ _ _ _ _ _ _ _ _
 
-@[irreducible] private def paddingAt {B : Type u} {C : Ty B → Type v} {Ω : Ctx B}
+@[irreducible] def paddingAt {B : Type u} {C : Ty B → Type v} {Ω : Ctx B}
     {number element : Ty B} {assumptions : List (Formula C Ω)}
     (bottom : Term C Ω element) (slot : Term C Ω number) :
     ProofSyntax C assumptions (.eq (.app (.lam (weaken bottom)) slot) bottom) :=
@@ -131,7 +136,7 @@ def value (field : Term Const Γ E) : Term Const Γ E :=
   IndexedVectorTreeStoredFamilyConstructors.value given source numbers zero one tags (children bottom)
     occurrence (arguments one field)
 
-private def fieldEvidence (field : Term Const Γ E)
+def fieldEvidence (field : Term Const Γ E)
     (present : ProofSyntax Const Δ (.app (given.predicate source) field)) :
     (IndexedVectorTreeStoredFieldGuards.guards given source numbers zero one).Evidence Δ
       (IndexedVectorTreeStoredFamilyConstructors.originalCode (occurrence (N := N) (E := E))) Subst.id (arguments one field) := by

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86QwordLoad
-import Mettapedia.Machines.TIsa.X86FetchEntry
+module
+
+public import Mettapedia.Machines.TIsa.X86QwordLoad
+public import Mettapedia.Machines.TIsa.X86FetchEntry
 
 /-!
 # Width-parameterized original-model data loads
@@ -9,6 +11,9 @@ alignment, arbitrary signed displacement and partial register initialization.
 Both widths share one interface; the dword result is explicitly zero-extended.
 Capability checks are composed separately with this actual fetched execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86DataLoad

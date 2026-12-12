@@ -1,0 +1,33 @@
+Module PrivateCallPublication {
+  Theory Data() {
+    Types { Term; }
+    Terms {
+      "Start" . |- "start" : Term;
+      "Box" . child:Term |- "box" child : Term;
+      "Ready" . |- "ready" : Term;
+      "Fast" . |- "fast" : Term;
+      "Open" . |- "open" : Term;
+      "Loop" . |- "loop" : Term;
+      "Leaf" . |- "leaf" : Term;
+      "Join" . left:Term, right:Term |- "join" left right : Term;
+    }
+    Equations {}
+    Rewrites {
+      First : "Start" ~> "Box"("Box"("Ready"));
+      Second : "Start" ~> "Fast";
+      Third : "Start" ~> "Fast";
+      OpenDeep : "Open" ~> "Start";
+      OpenFast : "Open" ~> "Fast";
+      OpenLoop : "Open" ~> "Loop";
+      Repeat : "Loop" ~> "Loop";
+      LeafFirst : "Leaf" ~> "Ready";
+      LeafSecond : "Leaf" ~> "Ready";
+      Merge : if x ~> "Ready", y ~> "Ready" then "Join"(x,y) ~> "Fast";
+    }
+  }
+  Strategy Publish for Data {
+    Value { Ready; Fast; Box(Value); }
+    Eval { seq Box(child); }
+  }
+  theory Data()
+}

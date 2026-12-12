@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.WeightedFeatureFiberMarginBalanced
+module
+
+public import Mettapedia.Computability.PNP.WeightedFeatureFiberMarginBalanced
 
 /-!
 # Weighted feature-fiber margin: majority sum forms
 
 Single-sum correct and incorrect mass formulas for classifiers over visible fibers.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

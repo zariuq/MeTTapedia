@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobFiniteWork
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFinishReadout
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobFiniteWork
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFinishReadout
 
 /-!
 # Resolution readouts of actual rule-occurrence jobs
@@ -8,6 +10,9 @@ The outer rule job drains the actual root evaluator, preserving every inner
 unresolved reason. A proved resolution theorem for that root computation
 therefore gives the complete outer job without erasing withheld work.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

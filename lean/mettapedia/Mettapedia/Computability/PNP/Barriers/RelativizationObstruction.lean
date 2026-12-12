@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.Barriers.Basic
+module
+
+public import Mettapedia.Computability.PNP.Barriers.Basic
 
 /-!
 # PNP relativization obstruction
@@ -8,6 +10,8 @@ first-class: the route is locally stop-grade, but it supplies neither the
 oracle challenge-world interface nor the nonrelativizing escape witness needed
 before a global PNP route could claim to pass relativization.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

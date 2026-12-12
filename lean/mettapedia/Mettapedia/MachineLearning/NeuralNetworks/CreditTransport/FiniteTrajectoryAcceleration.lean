@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FiniteSolverSubstitution
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FiniteSolverSubstitution
 
 /-!
 # Fixed-point-free finite-trajectory acceleration
@@ -15,6 +17,8 @@ tail.  The tail is controlled by a finite geometric sum times the observable
 first cold residual.  Local versions require both initializers to lie in one
 explicit invariant neighborhood, making the same-basin obligation visible.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

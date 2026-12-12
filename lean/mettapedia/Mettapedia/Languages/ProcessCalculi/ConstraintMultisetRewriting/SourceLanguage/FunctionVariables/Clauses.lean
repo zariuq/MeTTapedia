@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.FunctionVariables.Views
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Laws
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.FunctionVariables.Views
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Laws
 
 /-!
 # A call through a function variable: the clauses
@@ -31,6 +33,8 @@ clause as a parameter.
   reading by value (`passOf_byValue`). A function that holds a parameter is outside this law: the
   control is `ExampleHolding`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

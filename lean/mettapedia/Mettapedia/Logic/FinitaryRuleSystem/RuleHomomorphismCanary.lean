@@ -1,5 +1,7 @@
-import Mettapedia.Logic.FinitaryRuleSystem.FiniteModelCanary
-import Mettapedia.Logic.FinitaryRuleSystem.RuleHomomorphism
+module
+
+public import Mettapedia.Logic.FinitaryRuleSystem.FiniteModelCanary
+public import Mettapedia.Logic.FinitaryRuleSystem.RuleHomomorphism
 
 /-!
 # Rule-homomorphism positive and negative controls
@@ -14,6 +16,8 @@ source rejection into a target acceptance when the queried claim changes.
 This isolates injectivity as a necessary condition for exact replay
 translation rather than for one-way proof preservation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

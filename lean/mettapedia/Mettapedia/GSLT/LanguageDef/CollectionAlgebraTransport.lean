@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
+module
+
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
 
 /-!
 # Constructor references in collection algebra declarations
@@ -8,6 +10,8 @@ its collection metadata. Flattening remains unchanged. These laws concern
 metadata transport; existence and sorting of the renamed unit must still be
 proved in the actual generated language.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

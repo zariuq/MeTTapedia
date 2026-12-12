@@ -1,6 +1,8 @@
-import Mettapedia.CognitiveArchitecture.ForegroundChainingPremiseService
-import Mettapedia.CognitiveArchitecture.CognitiveSchematicAttentionEconomy
-import Mettapedia.GSLT.Core.AgePrioritySchedule
+module
+
+public import Mettapedia.CognitiveArchitecture.ForegroundChainingPremiseService
+public import Mettapedia.CognitiveArchitecture.CognitiveSchematicAttentionEconomy
+public import Mettapedia.GSLT.Core.AgePrioritySchedule
 
 /-!
 # Scheduled and attention-funded background premise selection
@@ -17,6 +19,9 @@ Scheduling, attention payment, store admission, and proof success remain
 different objects.  The attention transfer is not an engine cost meter, and a
 scheduled funded but unavailable service still has no fulfillment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

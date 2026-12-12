@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.ProofLookup
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.ProofLookup
 
 /-!
 # Actual receipt-key inspection in the authored HOL checker
@@ -7,6 +9,9 @@ The guard walks the retained receipt sequence and compares complete keys.
 Requests and ordered premise occurrences remain in the data. The guard does
 not justify their derivations; it prevents a command from reusing an address.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

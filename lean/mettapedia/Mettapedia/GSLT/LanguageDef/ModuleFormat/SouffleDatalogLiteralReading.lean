@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogLiteralMeaning
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogLiteralMeaning
 
 /-! The executable literal normalization preserves and reflects the
 independent character, escape and positional-number source meaning. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

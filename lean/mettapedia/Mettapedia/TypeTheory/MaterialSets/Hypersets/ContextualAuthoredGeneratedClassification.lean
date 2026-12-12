@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualAuthoredGeneratedEnclosure
-import Mettapedia.TypeTheory.ContextualSmallFamilyUniverseCoherence
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualAuthoredGeneratedEnclosure
+public import Mettapedia.TypeTheory.ContextualSmallFamilyUniverseCoherence
 
 /-!
 # Generated material members classified by the actual future-family universe
@@ -14,6 +16,9 @@ The classifier describes a whole native family. Its material dictionary
 and generation recipe remain explicit additional data; neither is
 reconstructed from a bare present carrier or a mere smallness assertion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

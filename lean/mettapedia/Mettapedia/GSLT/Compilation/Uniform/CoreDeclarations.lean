@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ReferenceStep
-import Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStep
+public import Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution
 
 /-!
 # Equations carrying the declarations of their core rows
@@ -13,6 +15,9 @@ carry the canonical declarations of their core rows (`withCoreDeclarations`) kee
 of its equations; once each equation carries the canonical declaration of its core row, it is that presentation
 (`withCoreDeclarations_self`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

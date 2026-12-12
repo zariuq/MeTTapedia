@@ -1,4 +1,6 @@
-import Mettapedia.Machines.NamesOverStores
+module
+
+public import Mettapedia.Machines.NamesOverStores
 
 /-!
 # Canonical admission while routing policies change
@@ -12,6 +14,8 @@ already cataloged term a second published identity.
 The catalog is a logical partial map. Theorems do not supply a constant-time
 lookup, hash-collision policy, concurrency linearization, or persistent codec.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

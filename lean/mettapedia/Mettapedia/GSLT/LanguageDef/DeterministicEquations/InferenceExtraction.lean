@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.EliminationExtraction
-import Mettapedia.Languages.MM0.Kernel.TheoryAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.EliminationExtraction
+public import Mettapedia.Languages.MM0.Kernel.TheoryAdmission
+public meta import Mettapedia.GSLT.LanguageDef.DeterministicEquations.LeanExtractionProof
 
 /-! # Complete MM0 inference from its checked source definition
 
@@ -7,6 +10,8 @@ The finite table is the actual association-list signature used by a theory.
 The only new guest metadata is the existing injective declaration codec. The
 algorithm and universal computation proof are produced from `Preterm.infer`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

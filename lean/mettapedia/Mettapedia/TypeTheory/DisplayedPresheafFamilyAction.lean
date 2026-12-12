@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.DisplayedPresheafSliceSubstitution
-import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
-import Mathlib.CategoryTheory.Bicategory.Functor.Cat
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafSliceSubstitution
+public import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
+public import Mathlib.CategoryTheory.Bicategory.Functor.Cat
 
 /-!
 # The native family action on contexts
@@ -10,6 +12,9 @@ maps of evidence. The existing category-of-elements substitution gives a
 strict contravariant action and hence a pseudofunctor. Comprehension remains
 related to the chosen slice pullbacks by the canonical substitution isomorphism.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

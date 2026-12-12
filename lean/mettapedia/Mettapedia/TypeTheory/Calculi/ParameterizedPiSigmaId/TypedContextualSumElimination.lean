@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualSums
-import Mettapedia.TypeTheory.ContextualSumComprehension
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualSums
+public import Mettapedia.TypeTheory.ContextualSumComprehension
 
 /-!
 # Full-motive sum elimination in the typed contextual quotient
@@ -10,6 +12,9 @@ typed quotient families, including families over the complete pair context.
 The context-substitution square compares the independently selected sum and
 tuple lifts, and elimination recovers the complete supplied body class.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.DistinctionGraph
+module
+
+public import Mettapedia.OSLF.Framework.DistinctionGraph
 
 /-!
 # Theorem-1-Style Substitutability Endpoint
@@ -12,6 +14,9 @@ This file packages a paper-facing form of OSLF Theorem 1:
 The first nontrivial proved direction is exported here (`forward`), with an
 image-finite scoped iff theorem as the first full equivalence instance.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 

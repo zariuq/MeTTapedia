@@ -1,5 +1,7 @@
-import Algorithms.MeTTa.Simple.Parser
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Algorithms.MeTTa.Simple.Parser
+public import Batteries.Tactic.OpenPrivate
 
 /-!
 Composition rules for checked transitions of the existing MeTTa lexer.
@@ -7,11 +9,13 @@ The remaining input stays arbitrary in each transition, so segment boundaries
 preserve the lexer's handling of tokens spanning more than one segment.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Parsing.SourceLexSegments
 
-open private tokenizeAux tokenizeWith parserDialectOf from Algorithms.MeTTa.Simple.Parser
+open Algorithms.MeTTa.Simple.Parser (tokenizeAux tokenizeWith parserDialectOf)
 
 def lex (input currentRev : List Char) (tokensRev : List String) : List String :=
   tokenizeAux (some ';') '(' ')' '"' '\\' input false false currentRev tokensRev

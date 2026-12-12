@@ -1,4 +1,6 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureShortMaps
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureShortMaps
 
 /-!
 # Residual selection with effective constraints
@@ -13,6 +15,8 @@ The generic guard is explicitly effective. Rational compression factors supply
 a concrete guard without assuming that comparison with an arbitrary real is
 computable. Constants are chosen before the feature, source and length budget.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

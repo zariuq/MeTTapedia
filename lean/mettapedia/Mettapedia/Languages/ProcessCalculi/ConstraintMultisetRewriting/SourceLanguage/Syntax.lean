@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.ContextualRigidReflection
-import Mettapedia.OSLF.Syntax.ContextualFamilyComposition
-import Mettapedia.OSLF.Syntax.ContextualFamilySupport
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualRigidReflection
+public import Mettapedia.OSLF.Syntax.ContextualFamilyComposition
+public import Mettapedia.OSLF.Syntax.ContextualFamilySupport
 
 /-!
 # A higher-order source language with explicit holding and running: syntax
@@ -31,6 +33,8 @@ computation) and a reading of text as code. Declarations, strategies and reading
 positions are not here: they are what an elaboration consults to produce these explicit forms
 (`SourceLanguage.Elaboration`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

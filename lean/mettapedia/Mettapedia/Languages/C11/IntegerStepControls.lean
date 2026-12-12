@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.IntegerStep
-import Mettapedia.Languages.C11.IntegerControls
+module
+
+public import Mettapedia.Languages.C11.IntegerStep
+public import Mettapedia.Languages.C11.IntegerControls
 
 /-!
 # Represented integer step and resumption controls
@@ -8,6 +10,8 @@ The accepted numeric configuration, invalid representation, conversion signal
 and undefined arithmetic outcome remain four distinct cases. These controls
 exercise the decoder, semantic step and labelled prefix/residual driver.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

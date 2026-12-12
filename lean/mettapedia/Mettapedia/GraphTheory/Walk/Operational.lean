@@ -1,6 +1,8 @@
-import Mettapedia.GraphTheory.Walk.LanguageDef
-import Mettapedia.GSLT.Dynamics.PathIntegral
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.GraphTheory.Walk.LanguageDef
+public import Mettapedia.GSLT.Dynamics.PathIntegral
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # Exact execution of the finite-graph walk LanguageDef
@@ -15,6 +17,9 @@ states.  The correspondence therefore establishes that the LanguageDef
 performs the operations, rather than merely comparing a hidden implementation
 with the final answer.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Walk.Operational
 
@@ -808,7 +813,7 @@ private theorem append_scan_endpoint {n : Nat}
       right) = left.append right := by
   simp [Walk.reverseAux_eq_reverse_append]
 
-private theorem rewritePath_length_cast_endpoint
+theorem rewritePath_length_cast_endpoint
     {S : GSLT} {start finish otherFinish : S.Term}
     (endpoint : finish = otherFinish) (path : S.RewritePath start finish) :
     (cast (congrArg (S.RewritePath start) endpoint) path).length =

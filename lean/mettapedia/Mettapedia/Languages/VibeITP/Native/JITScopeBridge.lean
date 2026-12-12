@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeExecutionScope
-import Mettapedia.Languages.VibeITP.Native.JITRequest
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeExecutionScope
+public import Mettapedia.Languages.VibeITP.Native.JITRequest
 
 /-!
 Scope-owned native observations authorize the independent guarded execution
@@ -8,6 +10,8 @@ length checks. Scope validity follows from completed calls and release; it
 is not a caller-provided receipt. The native function-body and pointer-memory
 bridges establish these concrete checks for deployed execution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

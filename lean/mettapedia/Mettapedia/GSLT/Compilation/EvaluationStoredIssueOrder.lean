@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationWireDeclarations
-import Mettapedia.GSLT.Control.EvaluationMachineQueries
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationWireDeclarations
+import all Mettapedia.GSLT.Compilation.EvaluationWireDeclarations
+public import Mettapedia.GSLT.Control.EvaluationMachineQueries
 
 /-! # The ordered successor list at a held stored evaluator root
 
@@ -7,6 +10,9 @@ Projection retains the author’s rule order and the full output sequence of
 each individual match. Equal results remain present at their original list
 positions.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationWirePaths
 open Mettapedia.OSLF.MeTTaIL

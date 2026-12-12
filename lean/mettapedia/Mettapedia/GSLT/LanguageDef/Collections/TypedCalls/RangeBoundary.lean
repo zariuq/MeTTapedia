@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Protocol
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Protocol
 
 /-!
 # Transport of open ranges across a call boundary
@@ -12,6 +14,9 @@ when that formal contains every variable of the range.
 These laws state the missing obligation for open-range elision. They do not
 assert that a native call-site analysis already establishes it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

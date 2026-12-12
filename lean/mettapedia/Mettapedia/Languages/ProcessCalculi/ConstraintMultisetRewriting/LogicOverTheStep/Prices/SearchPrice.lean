@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ModalMuCalculus
-import Mettapedia.Logic.ReverseMathematics.Omniscience
+module
+
+public import Mettapedia.Logic.ModalMuCalculus
+public import Mettapedia.Logic.ReverseMathematics.Omniscience
 
 /-!
 # The price of search: least and greatest fixpoints
@@ -33,6 +35,8 @@ by an unbounded search, and not decided, is **groundable**: its logical name is 
 that lets a checker trust "it cannot fail forever" is Markov's principle. No theorem here uses
 `Classical.choice`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

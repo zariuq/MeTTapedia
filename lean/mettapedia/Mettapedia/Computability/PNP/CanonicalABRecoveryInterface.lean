@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CanonicalABCodeWitness
+module
+
+public import Mettapedia.Computability.PNP.CanonicalABCodeWitness
 
 /-!
 # P vs NP grassroots: final recovery interface for the canonical raw `(a, b)` route
@@ -13,6 +15,8 @@ weighted exact-recovery lower bound follow automatically.  So instantiating this
 interface is the last candidate-specific burden before the route leaves generic
 background theory and enters the actual switched-family theorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

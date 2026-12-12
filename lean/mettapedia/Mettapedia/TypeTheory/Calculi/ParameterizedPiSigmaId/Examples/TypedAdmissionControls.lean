@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTypedAdmission
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualYoneda
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.TypedContextQuotientControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTypedAdmission
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualYoneda
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.TypedContextQuotientControls
 
 /-!+# From supplied formation evidence to native sections
 
@@ -11,6 +13,9 @@ computes the type variable before admitting its dependent component. The
 comparison is faithful on typed arrows and injective on typed fibres; these
 facts do not provide an inverse recovering unquotiented syntax.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

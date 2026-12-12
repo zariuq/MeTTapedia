@@ -1,8 +1,12 @@
-import Mettapedia.OSLF.Framework.StructuralProbeAssays
+module
+
+public import Mettapedia.OSLF.Framework.StructuralProbeAssays
 
 /-!
 # Structural probe controls with actual delivery and inspection histories
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

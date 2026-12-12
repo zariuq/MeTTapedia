@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MM0.Upstream.Lean3Conversion
-import Mettapedia.Languages.MM0.Presentation.SpecificationCorrespondence
+module
+
+public import Mettapedia.Languages.MM0.Upstream.Lean3Conversion
+public import Mettapedia.Languages.MM0.Presentation.SpecificationCorrespondence
+
+@[expose] public section
 
 /-!
 # Upstream-style MM0 proofs and checked declaration streams
@@ -531,19 +535,19 @@ namespace Controls
 
 open Kernel
 
-private def claim : TheoremDecl := ⟨[], [], .term 0⟩
-private def foldedClaim : TheoremDecl := ⟨[], [], .term 1⟩
-private def foldWitness : ProofWitness :=
+def claim : TheoremDecl := ⟨[], [], .term 0⟩
+def foldedClaim : TheoremDecl := ⟨[], [], .term 1⟩
+def foldWitness : ProofWitness :=
   .conversion (.symm (.unfold 1 [] [])) (.theoremApp 10 [] [])
-private def history : List Admission := [
+def history : List Admission := [
   .sort 0 {}, .sort 1 { provable := true }, .term 0 ⟨[], 1, ∅⟩,
   .definition 1 ⟨[], 1, ∅⟩ ⟨[], .term 0⟩, .axiomDecl 10 claim,
   .theoremDecl 11 foldedClaim [] foldWitness]
-private def theory : Theory := history.foldl (fun state declaration => declaration.insert state) {}
-private def specification : List SpecificationEntry := [
+def theory : Theory := history.foldl (fun state declaration => declaration.insert state) {}
+def specification : List SpecificationEntry := [
   .sort 0 {}, .sort 1 { provable := true }, .term 0 ⟨[], 1, ∅⟩,
   .definition 1 ⟨[], 1, ∅⟩ none, .axiomDecl 10 claim, .theoremDecl 11 foldedClaim]
-private def declarations : List ProofDeclaration := history.map (fun admission => ⟨admission, false⟩)
+def declarations : List ProofDeclaration := history.map (fun admission => ⟨admission, false⟩)
 
 theorem actual_specification_run_succeeds :
     SpecificationAdmission.verify? specification declarations = some theory := by
@@ -603,9 +607,9 @@ theorem preceding_empty_theory_cannot_use_the_later_theorem :
     ProofWitness.proof? ({} : Theory).termSignature ({} : Theory).definitionSignature
       ({} : Theory).theoremSignature [] [] (.theoremApp 11 [] []) = none := by decide +kernel
 
-private def auxiliary : Decl := .defn 7 [] (1, ∅) (some ([], .term 0))
-private def opaqueDefinition : Decl := .defn 8 [] (1, ∅) none
-private def filled : Decl := .defn 8 [] (1, ∅) (some ([], .term 0))
+def auxiliary : Decl := .defn 7 [] (1, ∅) (some ([], .term 0))
+def opaqueDefinition : Decl := .defn 8 [] (1, ∅) none
+def filled : Decl := .defn 8 [] (1, ∅) (some ([], .term 0))
 
 theorem specified_fill_keeps_the_original_source_prefix :
     Reference.SpecifiedExtends [opaqueDefinition] [auxiliary, filled] :=
@@ -620,11 +624,11 @@ theorem structural_extension_does_not_check_undefined_bodies :
       Theory.step? {} (.definition 0 ⟨[], 0, ∅⟩ ⟨[], .var 99⟩) = none := by
   exact ⟨.definitionSkip .nil, by decide +kernel⟩
 
-private def repeatedClaim : TheoremDecl := ⟨[.bound 0, .regular 1 {0}], [.var 1, .var 1], .var 1⟩
-private def repeatedHistory : List Admission := [
+def repeatedClaim : TheoremDecl := ⟨[.bound 0, .regular 1 {0}], [.var 1, .var 1], .var 1⟩
+def repeatedHistory : List Admission := [
   .sort 0 {}, .sort 1 { provable := true }, .axiomDecl 10 repeatedClaim]
-private def repeatedTheory : Theory := repeatedHistory.foldl (fun state declaration => declaration.insert state) {}
-private def repeatedTarget : Kernel.Context := [.bound 0, .regular 1 {0}]
+def repeatedTheory : Theory := repeatedHistory.foldl (fun state declaration => declaration.insert state) {}
+def repeatedTarget : Kernel.Context := [.bound 0, .regular 1 {0}]
 
 theorem dependent_repeated_premises_are_admitted : Theory.run? {} repeatedHistory = some repeatedTheory := by
   apply (Theory.run_eq_some_iff _ _ _).mpr
@@ -646,9 +650,9 @@ theorem a_missing_repeated_premise_is_refused :
       repeatedTheory.theoremSignature repeatedTarget [.var 1]
       (.theoremApp 10 [.var 0, .var 1] [.hyp 0]) = none := by decide +kernel
 
-private def duplicateHistory : List Admission :=
+def duplicateHistory : List Admission :=
   [.axiomDecl 10 claim, .theoremDecl 10 foldedClaim [] (.hyp 0)]
-private def duplicateTheory : Theory := { theorems := [(10, foldedClaim), (10, claim)] }
+def duplicateTheory : Theory := { theorems := [(10, foldedClaim), (10, claim)] }
 
 theorem raw_duplicate_history_retains_the_shadowed_payload :
     Reference.getTheorem (projectRun duplicateHistory) [] [] (.term 0) := by
@@ -671,3 +675,5 @@ theorem raw_duplicate_payloads_are_not_coherent :
 end Controls
 
 end Mettapedia.Languages.MM0.Upstream.Lean3ProofAdmission
+
+end

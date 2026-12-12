@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-! Indexed code for the sequential Core Erlang component. Code bodies live
 in an immutable arena; closures carry a reference and an environment, not a
@@ -8,6 +10,8 @@ is pushed in reverse source order, so its last variable has index zero.
 Return vectors are distinct from tuple values. This matters for Core's
 multi-value lets and the two results of recv_peek_message. Source lowering,
 formation and machine realization are separate interfaces. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

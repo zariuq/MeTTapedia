@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ErrorBoundaryContracts.BranchOutcomes
+module
+
+public import Mettapedia.Machines.ErrorBoundaryContracts.BranchOutcomes
 
 /-!
 # Required inputs versus alternative witnesses
@@ -7,6 +9,8 @@ A map promises a result for every input position. Its continuation
 therefore depends on each element's result. This differs from a search
 whose alternatives independently produce whole witnesses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

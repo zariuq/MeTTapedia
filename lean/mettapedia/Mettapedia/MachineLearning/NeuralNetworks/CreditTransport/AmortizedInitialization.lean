@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.PrimalDualContinuation
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.PrimalDualContinuation
 
 /-!
 # Amortized initialization and tracking for contractive credit solvers
@@ -10,6 +12,8 @@ initializer-error decay, an adaptive residual certificate, and a moving-target
 tracking budget.  A direct head with no corrective solve is outside this warm-
 start guarantee.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

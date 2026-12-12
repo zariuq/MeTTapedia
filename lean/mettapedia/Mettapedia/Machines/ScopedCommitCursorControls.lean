@@ -1,6 +1,11 @@
-import Mettapedia.Machines.ScopedCommitCursor
+module
+
+public import Mettapedia.Machines.ScopedCommitCursor
 
 /-! # Selection, irreversible effects and retained-continuation controls -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

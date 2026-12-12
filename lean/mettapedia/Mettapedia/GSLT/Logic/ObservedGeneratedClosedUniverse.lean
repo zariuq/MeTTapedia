@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.ObservedGeneratedFamilyDescent
-import Mettapedia.GSLT.Logic.ObservedGeneratedModelControls
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualClosedUniverseCodes
+module
+
+public import Mettapedia.GSLT.Logic.ObservedGeneratedFamilyDescent
+public import Mettapedia.GSLT.Logic.ObservedGeneratedModelControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualClosedUniverseCodes
 
 /-!
 # Constructor-closed codes of observed dependent material families
@@ -16,6 +18,9 @@ apply to quotient codes, including genuinely argument-dependent bodies.
 The enclosure retains external family codes and dictionaries; its bare
 present carrier is not a universe presheaf.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 800000
@@ -83,7 +88,7 @@ theorem decode_w :
       (decode profile worlds arrows graphs transport domain).w (decode profile worlds arrows graphs transport body) arrows :=
   ContextualClosedUniverseCodes.decode_binary _ _ _ .w domain body
 
-private def sectionEquality {first second : MaterialFamily declared} (same : first = second) :
+def sectionEquality {first second : MaterialFamily declared} (same : first = second) :
     first.family.sections ≃ second.family.sections :=
   Mettapedia.TypeTheory.DependentFamilySectionDescent.equalityEquiv
     (congrArg (fun family : MaterialFamily declared => ↥family.family.sections) same)
@@ -100,7 +105,7 @@ private theorem sectionEquality_symm {first second : MaterialFamily declared} (s
   cases same
   rfl
 
-private def objectEquality {first second : MaterialFamily declared} (same : first = second)
+def objectEquality {first second : MaterialFamily declared} (same : first = second)
     (point : declared.base.Elements) : first.family.obj point ≃ second.family.obj point :=
   Mettapedia.TypeTheory.DependentFamilySectionDescent.equalityEquiv
     (congrArg (fun family : MaterialFamily declared => family.family.obj point) same)

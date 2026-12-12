@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotRegistrySemantics
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotRegistrySemantics
 
 /-!
 # Rooted validity and exact theorem publication through the coupled interaction
@@ -8,6 +10,9 @@ canonical rooted registry and every earned source route. Independent theorem
 validity comes from the selected protected reads and original local checker;
 all prior immutable contexts remain available to existing clients and proofs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

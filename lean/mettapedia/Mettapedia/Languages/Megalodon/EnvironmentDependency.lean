@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Megalodon.NativeSupport
+module
+
+public import Mettapedia.Languages.Megalodon.NativeSupport
 
 /-!
 # Native computation depends on a closed set of environment lookups
@@ -11,6 +13,8 @@ declarations may be added without renaming the old terms.
 These are frame theorems for the existing native operations, not an additional
 evaluator or an assertion that new declarations are logically sound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,40 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceCertificates.LabelRanks
-import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceCertificates.Blocks
-import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticBridgeInputs
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceCertificates.LabelRanks
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceCertificates.LabelRanks
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceCertificates.Blocks
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceCertificates.Blocks
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticBridgeInputs
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticBridgeInputs
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceCertificates.LabelRanks
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceCertificates.Blocks
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.StaticBridgeInputs
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
+
 set_option autoImplicit false
 set_option maxHeartbeats 14000000
 set_option cbv.maxSteps 16000000
@@ -46,3 +80,5 @@ def allKeys := (((FreshJoinCertificate.keys argument.1 ++ written.types.map Fres
 private def index : LabelRanks.Table := module_label_ranks% allKeys
 theorem distinct : allKeys.Nodup := module_distinct_labels% allKeys using index
 end Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterface.Controls.MeTTaToLeanView.Certificate
+
+end

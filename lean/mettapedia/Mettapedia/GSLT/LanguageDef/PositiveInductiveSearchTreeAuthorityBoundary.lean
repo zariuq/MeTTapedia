@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveSearchTreeGuestControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyChecking
+module
+
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveSearchTreeGuestControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyChecking
+import all Init.Prelude
 
 /-!
 # Receipt-only and raw-authority boundary for the nested SearchTree guest
@@ -9,6 +12,9 @@ iota witness family is intentionally broader: it can be instantiated with
 untyped terms.  This module exhibits that separation and defines the safe
 receipt-only profile, whose judgmental root relation is empty.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

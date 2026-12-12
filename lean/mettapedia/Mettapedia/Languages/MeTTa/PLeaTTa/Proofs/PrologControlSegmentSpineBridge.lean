@@ -11,7 +11,12 @@ Main exports:
   TaskSpinePayloadAgrees,
   TaskSpinePayloadAgrees.activateLocalCall
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologTaskContinuationBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologTaskContinuationBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologControlSegmentSpineBridge
 

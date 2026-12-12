@@ -1,8 +1,20 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalFieldTransport
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
-import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalFieldTransport
+public meta import Mettapedia.GSLT.Compilation.EvaluationLocalFieldTransport
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+public meta import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+public import Mettapedia.GSLT.Control.NamedStrategyFieldTransport
+public meta import Mettapedia.GSLT.Control.NamedStrategyFieldTransport
+public import Mettapedia.GSLT.Control.NamedEvaluationStrategy
+public meta import Mettapedia.GSLT.Control.NamedEvaluationStrategy
 
 /-! # Two real imported signatures give different field addresses -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAddressedClauses.FieldControls
 open Control.AuthoredEvaluation.Named (rebind)
@@ -33,8 +45,8 @@ private def both (key : String) := do
   let l ← LocalArgumentOrders.language.toOption
   return (rebind l l ⟨["Missing"],[]⟩).isNone) == some true
 
-private def ps : List TermParam := [.simple "function" (.base "Term"),.simple "argument" (.base "Term")]
-private def qs : List TermParam := [.simple "argument" (.base "Term"),.simple "function" (.base "Term")]
+def ps : List TermParam := [.simple "function" (.base "Term"),.simple "argument" (.base "Term")]
+def qs : List TermParam := [.simple "argument" (.base "Term"),.simple "function" (.base "Term")]
 
 /-- Concrete nonidentity layout witness. The same two lists are read from
 the two original theory entries in the executable control below. -/

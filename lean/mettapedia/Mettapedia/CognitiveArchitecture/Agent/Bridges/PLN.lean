@@ -1,4 +1,6 @@
-import Mettapedia.CognitiveArchitecture.Agent.Bridges.PLN.WorldStateEvidence
+module
+
+public import Mettapedia.CognitiveArchitecture.Agent.Bridges.PLN.WorldStateEvidence
 
 /-!
 # PLN bridges for general agent architecture

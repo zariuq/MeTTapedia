@@ -1,4 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenElaborationPlan
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenElaborationPlan
+
+@[expose] public section
 
 /-!
 # Canonical wire for the MM2 syntax-tree elaboration plan
@@ -67,14 +71,14 @@ theorem instruction_names_nodup :
     (allInstructions.map instructionName).Nodup := by
   decide +kernel
 
-private def quoteLabel (label : String) : String :=
+def quoteLabel (label : String) : String :=
   "\"" ++ label ++ "\""
 
 def renderRow (planRow : PlanRow) : String :=
   "(MM2ElaborationRowV1 " ++ quoteLabel planRow.label ++ " " ++
     toString planRow.arity ++ " " ++ instructionName planRow.instruction ++ ")"
 
-private def renderRows : List PlanRow -> String
+def renderRows : List PlanRow -> String
   | [] => "LNil"
   | planRow :: rest =>
       "(LCons " ++ renderRow planRow ++ " " ++ renderRows rest ++ ")"
@@ -104,3 +108,5 @@ def writeWire (path : System.FilePath) : IO Unit :=
 #print axioms removing_last_row_breaks_inventory
 
 end Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenElaborationPlanWire
+
+end

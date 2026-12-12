@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableSchemaMatching
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableSchemaMatching
 
 /-!
 # Transport of computed equation matches
@@ -7,6 +9,8 @@ A successful match commutes with contextual substitution, including repeated
 slots and right-side coverage. Failed matching has no corresponding reflection
 law: substitution can connect previously distinct variables.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

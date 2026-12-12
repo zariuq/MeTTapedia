@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeHeaderRanks
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeHeaderRanks
 
 /-!
 # Full native certificates and fair search for cube-enriched declarations
@@ -8,6 +10,9 @@ signature consume the generated cube signature. Every emitted primitive tree
 has its independently formed contextual header, ordered substitution and
 selected result. Certificate failure is not a semantic absence claim.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -19,7 +24,12 @@ open Mettapedia.OSLF.Framework.ModalHypercube (HSort)
 open Mettapedia.OSLF.NativeTypes.Certificates
 open CubeEnrichment
 
-deriving instance Encodable for HSort
+@[no_expose] instance instEncodableHSort : Encodable HSort :=
+  Encodable.ofEquiv Bool
+    { toFun := fun | .star => false | .box => true
+      invFun := fun | false => .star | true => .box
+      left_inv := fun | .star => rfl | .box => rfl
+      right_inv := fun | false => rfl | true => rfl }
 
 def typeAlphabet (D : CubeEnrichment.Signature) : TypeSymbol D ≃ (D.Carrier ⊕ D.Carrier) where
   toFun symbol := match symbol with | .code carrier => .inl carrier | .typing carrier => .inr carrier

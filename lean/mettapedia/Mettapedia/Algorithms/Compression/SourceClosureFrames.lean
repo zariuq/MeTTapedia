@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.Compression.SourceFrame
-import Mettapedia.Algorithms.Compression.DeferredArguments
+module
+
+public import Mettapedia.Algorithms.Compression.SourceFrame
+public import Mettapedia.Algorithms.Compression.DeferredArguments
 
 /-!
 # Source frames for lexical helper closures
@@ -14,6 +16,8 @@ ports therefore denote the same incoming values even when the helper body has
 effects, choice or failure. This does not admit arbitrary argument computations
 as values, prove the source-role admission checker, or verify a C evaluator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

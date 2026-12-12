@@ -1,7 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.CettaWireEquality
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.NativeSubstitution
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableWrittenChecking
+module
+
+public import Mettapedia.GSLT.LanguageDef.CettaWireEquality
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.NativeSubstitution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableWrittenChecking
+import all Init.Prelude
 
 /-!
 # Exact wire decoding of annotated dependent sources
@@ -17,6 +20,9 @@ The carrier is the existing physical S-expression carrier. These theorems do
 not assert a parser/rendering round trip, integer-representation bounds, or
 the correctness of the C implementation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

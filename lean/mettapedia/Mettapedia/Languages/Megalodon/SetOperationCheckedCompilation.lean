@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.SetOperationCompilerAcceptance
-import Mathlib.Data.Nat.Find
+module
+
+public import Mettapedia.Languages.Megalodon.SetOperationCompilerAcceptance
+public import Mathlib.Data.Nat.Find
+
+@[expose] public section
 
 /-!
 # Executable checking budgets for complete material HOL compilation
@@ -60,3 +64,5 @@ theorem checkingBudget_le (source : ProofSyntax Symbol assumptions conclusion) {
 #print axioms checkingBudget_le
 
 end Mettapedia.Languages.Megalodon.SetOperationCheckedCompilation
+
+end

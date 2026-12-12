@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedTerms.Build
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedTerms.Build
 
 /-!
 # Operations on shared terms: shift, lift, open, view
@@ -19,6 +21,8 @@ a value (`openRef`).
 * **Viewing a reference** (`view_spec`) gives its head and fields, the edge's shift pushed into
   the fields, or the index it stands for.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,0 +1,55 @@
+Module GuardedFrames {
+  Theory Framed() {
+    Types { Term; Item; }
+    Terms {
+      "Alpha" . |- "alpha" : Item;
+      "Beta" . |- "beta" : Item;
+      "One" . |- "one" : Item;
+      "Two" . |- "two" : Item;
+      "Choose" . |- "choose" : Item;
+      "Loop" . |- "loop" : Item;
+      "Stuck" . |- "stuck" : Item;
+      "Lift" . item:Item |- "lift" item : Term;
+      "Pair" . left:Item, right:Item |- "pair" left right : Term;
+      "Envelope" . body:Term |- "envelope" body : Term;
+      "Result" . item:Item |- "result" item : Term;
+    }
+    Equations {}
+    Rewrites {
+      AlphaProof : "Alpha" ~> "One";
+      AnotherProof : "Alpha" ~> "One";
+      BetaProof : "Beta" ~> "Two";
+      ChooseValue : "Choose" ~> "Alpha";
+      ChooseLoop : "Choose" ~> "Loop";
+      Repeat : "Loop" ~> "Loop";
+      LiftProof : if x ~> y then "Lift"(x) ~> "Result"(y);
+      SharedProof : if x ~> y, z ~> y then "Pair"(x,z) ~> "Result"(y);
+    }
+  }
+  Strategy RightFirst for Framed {
+    Value { Alpha; Beta; One; Two; Lift(Value); Pair(Value,Value); Envelope(Value); Result(_); }
+    Alpha: ; Beta: ;
+    Lift: item, root;
+    Pair: right, left, root;
+    Envelope: body;
+  }
+  Strategy LeftFirst for Framed {
+    Value { Alpha; Beta; One; Two; Lift(Value); Pair(Value,Value); Envelope(Value); Result(_); }
+    Alpha: ; Beta: ;
+    Lift: item, root;
+    Pair: left, right, root;
+    Envelope: body;
+  }
+  Strategy RootBeforeFields for Framed {
+    Pair: root, right, left;
+  }
+  Strategy KeepItem for Framed {
+    Value { Alpha; Beta; One; Two; }
+    Alpha: ; Beta: ;
+  }
+  Strategy GuardedSubsidiary for Framed {
+    Pair: right@KeepItem, left unless right is Alpha, root;
+    Envelope: body when body is Lift;
+  }
+  theory Framed()
+}

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyNodes
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyRepresentation
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyNodes
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyRepresentation
 
 /-!
 # Contextual families with actual attached material bodies
@@ -11,6 +13,9 @@ used to construct the entire diagram action; no material representative
 or small section carrier is selected. Receipt tags and material matching
 remain distinct.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

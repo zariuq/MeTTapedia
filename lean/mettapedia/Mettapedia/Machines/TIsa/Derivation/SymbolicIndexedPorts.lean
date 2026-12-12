@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.Derivation.SymbolicIndex
-import Mettapedia.Machines.TIsa.Derivation.SymbolicSelectionSearch
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.OneAfterAnother
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicIndex
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicSelectionSearch
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.OneAfterAnother
 
 /-!
 # Enumerating symbolic ports from postings
@@ -10,6 +12,9 @@ patterns. Indexed enumeration leaves the unifier and all-solutions
 test unchanged. In particular, its filtering does not treat the
 current knowledge as the only possible source of bindings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -24,10 +29,10 @@ open SymbolicIndex (compatible)
 
 variable {σ : LPSignature} {K : Type*} [BEq K] [Hashable K]
 
-private def snapshot (label : ℕ → Term σ) (available : List ℕ) : List (ℕ × Term σ) :=
+def snapshot (label : ℕ → Term σ) (available : List ℕ) : List (ℕ × Term σ) :=
   available.map fun i => (i, label i)
 
-private def hits (encode : Head σ → K) (width : ℕ) (index : SymbolicIndex.Index σ K)
+def hits (encode : Head σ → K) (width : ℕ) (index : SymbolicIndex.Index σ K)
     (p : Term σ) : List ℕ := (SymbolicIndex.lookup p encode width index).map Prod.fst
 
 def ports (encode : Head σ → K) (width : ℕ) (label : ℕ → Term σ) (available : List ℕ)
@@ -167,7 +172,7 @@ theorem admitted_ports_found (encode : Head σ → K) (width : ℕ) (opened : Pr
 
 namespace Examples
 
-private abbrev atoms : LPSignature where
+abbrev atoms : LPSignature where
   constants := ℕ
   vars := ℕ
   relationSymbols := Empty
@@ -175,16 +180,16 @@ private abbrev atoms : LPSignature where
   functionSymbols := Empty
   functionArity := nofun
 
-private def key : Head atoms → ℕ
+def key : Head atoms → ℕ
   | .inl c => c
   | .inr f => nomatch f
 
-private def labels : ℕ → Term atoms
+def labels : ℕ → Term atoms
   | 1 => .const 7
   | 2 => .var 4
   | _ => .const 8
 
-private def seven : Term atoms := .const 7
+def seven : Term atoms := .const 7
 
 theorem an_unknown_is_available_to_both_read_ports :
     (([1], [2, 2]) : List ℕ × List ℕ) ∈ ports key 0 labels [1, 2, 3] [seven] [seven, seven] := by

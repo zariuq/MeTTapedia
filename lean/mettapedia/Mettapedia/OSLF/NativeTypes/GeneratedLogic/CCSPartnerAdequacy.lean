@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSCanonicalForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ForwardEquivalence
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ContextLabels
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSCanonicalForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ForwardEquivalence
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ContextLabels
 
 /-!
 # CCS's parallel partners at the front door
@@ -19,6 +21,9 @@ parallel partners: the context `{□, Q}` with a process `Q` beside the hole, th
 - **That bisimilarity is CCS's saturated reduction bisimilarity** (`forwardBisimilar_iff_saturated`), so the front
   door's partner-labelled native types characterize it (`agree_iff_saturated`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

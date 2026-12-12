@@ -1,5 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryNodeCommonAssignment
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryForeignResidualSpine
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryNodeCommonAssignment
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryForeignResidualSpine
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

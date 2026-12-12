@@ -2,8 +2,10 @@
 Copyright (c) 2026 Mettapedia Authors. All rights reserved.
 SPDX-License-Identifier: MIT
 -/
-import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
-import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
+public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 
 /-!
 # Mycielski's construction
@@ -21,6 +23,8 @@ keeps triangle-freeness and raises the chromatic number by exactly one.
   `SimpleGraph.mycielskiGraph_colorable_succ`: `χ(M(G)) = χ(G) + 1`, as two bounds.
 * `SimpleGraph.exists_cliqueFree_three_chromaticNumber_eq`: Mycielski's theorem.
 -/
+
+@[expose] public section
 
 namespace SimpleGraph
 

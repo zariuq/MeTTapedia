@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.Full
-import Mettapedia.Languages.ProcessCalculi.Ambient.MobileAmbientsReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.Full
+public import Mettapedia.Languages.ProcessCalculi.Ambient.MobileAmbientsReflection
 
 /-!
 # The rule firings of mobile ambients with restriction, by occurrence
@@ -11,6 +13,9 @@ Occurrence indices tell equal components apart. The authored rules fire exactly
 as the specification says (`step_iff_raw`), so the specification can stand in
 for the matcher in proofs about the calculus.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

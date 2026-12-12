@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureIncrementalInformation
-import Mathlib.Data.Nat.Dist
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureIncrementalInformation
+public import Mathlib.Data.Nat.Dist
 
 /-!
 # Uniform orthogonality of incremental shortest features
@@ -13,6 +15,8 @@ cost does not supply either minimum-program premise.
 Arthur Franz, Oleksandr Antonenko and Roman Soletskyi, "A theory of
 incremental compression" (2020), doi:10.1016/j.ins.2020.08.035.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

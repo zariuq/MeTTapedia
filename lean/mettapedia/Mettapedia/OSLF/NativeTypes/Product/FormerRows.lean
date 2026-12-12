@@ -1,7 +1,40 @@
-import Mettapedia.OSLF.NativeTypes.Product.LanguageRows
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.JudgmentControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ManySortedControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ExploredControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Product.LanguageRows
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.JudgmentControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ManySortedControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ExploredControls
+
+import all Mettapedia.OSLF.NativeTypes.Product.LanguageRows
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.JudgmentControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.ManySortedControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.ExploredControls
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # The acceptance matrix grown to formers × languages
@@ -126,3 +159,5 @@ def coverage : List (String × ℕ × ℕ × ℕ) :=
 #eval (formerRows.length, coverage)
 
 end Mettapedia.OSLF.NativeTypes.Product
+
+end

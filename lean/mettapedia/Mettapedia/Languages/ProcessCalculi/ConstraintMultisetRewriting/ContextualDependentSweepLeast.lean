@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWide
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentLeastFamily
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWide
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentLeastFamily
 
 /-!
 # The family that reads every equation at its least annotation, as a compiled program, and its sweep
@@ -10,6 +12,9 @@ The round of `leastFamily` restated with the rank fixed in the types (`leastRoun
 (`endingLeast`), which is the ending of the family's run at every budget and number of rounds (`endingLeast_run`);
 and the verdict of a problem under the family (`Problem.verdictLeast`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

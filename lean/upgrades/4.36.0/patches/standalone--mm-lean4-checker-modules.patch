@@ -1,0 +1,1876 @@
+--- /dev/null
++++ b/Metamath/Tools/DerivedObservers.lean
+@@ -0,0 +1,32 @@
++module
++
++public meta import Lean.Elab.Deriving.Repr
++
++/-! Derive a `Repr` whose formatter is a reducible part of the public interface. -/
++
++public meta section
++
++namespace Metamath.Tools
++open Lean Elab Command Deriving
++
++/-- Use Lean's `Repr` derivation for a public inductive and expose its total formatter.
++This also exposes the matchers that reduction of the formatter can require. -/
++elab "derive_exposed_repr " id:ident : command => do
++  let decl ← liftCoreM (realizeGlobalConstNoOverloadWithInfo id)
++  let cmds ← liftTermElabM do
++    let ctx ← mkContext ``_root_.Repr "repr" decl
++    if ctx.typeInfos.any (fun t => isPrivateName t.name || t.ctors.any isPrivateName) then
++      throwErrorAt id "the representation requires public constructors"
++    if ctx.usePartial then
++      throwErrorAt id "the derived formatter is partial and has no public reduction rule"
++    let block ← Repr.mkMutualBlock ctx
++    let exposed ← block.replaceM fun stx => do
++      if stx matches `(Parser.Term.attrInstance| no_expose) then
++        return some (← `(Parser.Term.attrInstance| expose)).raw
++      return none
++    if exposed == block then
++      throwErrorAt id "unrecognized visibility of the derived formatter"
++    return #[exposed] ++ (← mkInstanceCmds ctx ``_root_.Repr #[decl])
++  withScope (fun sc => { sc with isPublic := true }) (cmds.forM elabCommand)
++
++end Metamath.Tools
+--- a/Metamath/ArrayListExt.lean
++++ b/Metamath/ArrayListExt.lean
+@@ -9,9 +9,12 @@
+ - Several axioms were eliminated using Batteries-provided lemmas
+ - Remaining axioms have documented proof strategies in AXIOMS.md
+ -/
+-
+-import Batteries.Data.List.Lemmas
+-import Batteries.Data.Array.Lemmas
++module
++
++public import Batteries.Data.List.Lemmas
++public import Batteries.Data.Array.Lemmas
++
++@[expose] public section
+ set_option linter.unnecessarySimpa false
+ set_option linter.unusedSimpArgs false
+ 
+--- a/Metamath/Bridge/Basics.lean
++++ b/Metamath/Bridge/Basics.lean
+@@ -11,9 +11,12 @@
+ 
+ **Status:** Phase 3 - Core infrastructure
+ -/
+-
+-import Metamath.Spec
+-import Metamath.Verify
++module
++
++public import Metamath.Spec
++public import Metamath.Verify
++
++@[expose] public section
+ 
+ namespace Metamath.Bridge
+ 
+--- a/Metamath/ByteSliceCompat.lean
++++ b/Metamath/ByteSliceCompat.lean
+@@ -1,4 +1,6 @@
+-import Batteries.Data.ByteSlice
++module
++
++public import Batteries.Data.ByteSlice
+ 
+ /-!
+ # ByteSlice Compatibility Layer
+@@ -12,6 +14,8 @@
+ Note: ByteSlice is now an abbreviation for `Std.Slice Internal.ByteSliceData`.
+ The type is already exported from Std, so we only add compatibility methods here.
+ -/
++
++@[expose] public section
+ 
+ -- ByteSlice is already available from Std (via Batteries)
+ -- We just add the old API methods as extensions
+--- a/Metamath/CounterexampleInsertError.lean
++++ b/Metamath/CounterexampleInsertError.lean
+@@ -14,9 +14,12 @@
+ 
+ Then `insert` will call `mkError` again, creating a new error? with a different message.
+ -/
++module
+ 
+-import Metamath.Verify
+-import Metamath.Verify.DB
++public import Metamath.Verify
++public import Metamath.Verify.DB
++
++@[expose] public section
+ 
+ namespace Metamath.CounterexampleInsertError
+ 
+--- a/Metamath/DBCaseAnalysis.lean
++++ b/Metamath/DBCaseAnalysis.lean
+@@ -11,12 +11,15 @@
+ **Solution**: We provide lemmas that pre-split these cases and tactics to
+ automate the analysis.
+ -/
+-
+-import Metamath.Verify
+-import Metamath.WellFormedness
+-import Metamath.CounterexampleInsertError
+-import Metamath.HashMapLemmas
+-import Metamath.ArrayListExt
++module
++
++public import Metamath.Verify
++public import Metamath.WellFormedness
++public import Metamath.CounterexampleInsertError
++public import Metamath.HashMapLemmas
++public import Metamath.ArrayListExt
++
++@[expose] public section
+ set_option linter.unnecessarySimpa false
+ set_option linter.unusedSimpArgs false
+ 
+@@ -868,6 +871,12 @@
+     | some (Object.hyp false f _) => floatVarMatches f v
+     | _ => false
+ 
++/-- Test whether the labeled hypothesis binds the specified floating variable. -/
++def floatLabelMatches (db : DB) (v h : String) : Bool :=
++  match db.find? h with
++  | some (Object.hyp false f _) => floatVarMatches f v
++  | _ => false
++
+ /-- Classify insertHyp outcome -/
+ def classifyInsertHyp (db : DB) (_ : Pos) (label : String) (ess : Bool) (f : Formula) : InsertHypOutcome :=
+   if db.error then
+@@ -905,7 +914,7 @@
+ -/
+ 
+ /-- Helper: Tail-recursive float check loop for reasoning -/
+-private def floatCheckLoopAux (db : DB) (pos : Pos) (v : String) (hyps : List String) : DB :=
++def floatCheckLoopAux (db : DB) (pos : Pos) (v : String) (hyps : List String) : DB :=
+   match hyps with
+   | [] => db
+   | h :: rest =>
+@@ -918,7 +927,7 @@
+     | _ => floatCheckLoopAux db pos v rest
+ 
+ /-- Helper: The loop body as a pure function for forIn -/
+-private def floatLoopBody (pos : Pos) (v : String) : String → DB → Id (ForInStep DB) :=
++def floatLoopBody (pos : Pos) (v : String) : String → DB → Id (ForInStep DB) :=
+   fun h db' =>
+     match db'.find? h with
+     | some (.hyp false prevF _) =>
+@@ -1122,12 +1131,9 @@
+     (h_no_dup : hasFloatBinding db v = false) :
+     (floatCheckLoop db pos v).error = db.error := by
+   rw [floatCheckLoop_eq_aux]
+-  let pred := fun h =>
+-    match db.find? h with
+-    | some (Object.hyp false f _) => floatVarMatches f v
+-    | _ => false
++  let pred := floatLabelMatches db v
+   have h_any : db.frame.hyps.toList.any pred = false := by
+-    simpa [hasFloatBinding, pred] using h_no_dup
++    simpa [hasFloatBinding, pred, floatLabelMatches] using h_no_dup
+   have h_all : ∀ h ∈ db.frame.hyps.toList, pred h = false := by
+     intro h h_mem
+     have h_not_true : ¬ pred h = true := (List.any_eq_false).1 h_any h h_mem
+@@ -1155,7 +1161,7 @@
+             | hyp ess prevF lbl =>
+                 cases ess
+                 · have h_match : floatVarMatches prevF v = false := by
+-                    simpa [pred, h_find] using h_this
++                    simpa [pred, floatLabelMatches, h_find] using h_this
+                   simp [floatCheckLoopAux, h_find, h_match, ih h_rest]
+                 · simp [floatCheckLoopAux, h_find, ih h_rest]
+             | _ =>
+@@ -1171,12 +1177,9 @@
+     (floatCheckLoop db pos v).error = true := by
+   have _ := h_no_err
+   rw [floatCheckLoop_eq_aux]
+-  let pred := fun h =>
+-    match db.find? h with
+-    | some (Object.hyp false f _) => floatVarMatches f v
+-    | _ => false
++  let pred := floatLabelMatches db v
+   have h_any : db.frame.hyps.toList.any pred = true := by
+-    simpa [hasFloatBinding, pred] using h_dup
++    simpa [hasFloatBinding, pred, floatLabelMatches] using h_dup
+   have h_aux :
+       ∀ hyps, hyps.any pred = true →
+         (floatCheckLoopAux db pos v hyps).error = true := by
+@@ -1189,13 +1192,13 @@
+         | true =>
+             cases h_find : db.find? h with
+             | none =>
+-                simp [pred, h_find] at h_pred
++                simp [pred, floatLabelMatches, h_find] at h_pred
+             | some obj =>
+                 cases obj with
+                 | hyp ess prevF lbl =>
+                     cases ess
+                     · have h_match : floatVarMatches prevF v = true := by
+-                        simpa [pred, h_find] using h_pred
++                        simpa [pred, floatLabelMatches, h_find] using h_pred
+                       have h_err_set :
+                           (db.mkError pos s!"variable {v} already has $f hypothesis").error = true := by
+                         exact
+@@ -1206,9 +1209,9 @@
+                           (db := db.mkError pos s!"variable {v} already has $f hypothesis")
+                           (pos := pos) (v := v) (hyps := rest) h_err_set
+                       simpa [floatCheckLoopAux, h_find, h_match] using h_pres
+-                    · simp [pred, h_find] at h_pred
++                    · simp [pred, floatLabelMatches, h_find] at h_pred
+                 | _ =>
+-                    simp [pred, h_find] at h_pred
++                    simp [pred, floatLabelMatches, h_find] at h_pred
+         | false =>
+             have h_any_rest : rest.any pred = true := by
+               obtain ⟨a, ha_mem, ha_pred⟩ := (List.any_eq_true).1 h_any
+@@ -1229,7 +1232,7 @@
+                 | hyp ess prevF lbl =>
+                     cases ess
+                     · have h_match : floatVarMatches prevF v = false := by
+-                        simpa [pred, h_find] using h_pred
++                        simpa [pred, floatLabelMatches, h_find] using h_pred
+                       simp [floatCheckLoopAux, h_find, h_match, ih h_any_rest]
+                     · simp [floatCheckLoopAux, h_find, ih h_any_rest]
+                 | _ =>
+@@ -1936,18 +1939,15 @@
+       have h_vj : (match fj[1]! with | .var v' => v' | _ => "") = v := by
+         simp [h_fj, h_f1]
+       have h_pred_false : floatVarMatches fi v = false := by
+-        let pred := fun h =>
+-          match db.find? h with
+-          | some (Object.hyp false f' _) => floatVarMatches f' v
+-          | _ => false
++        let pred := floatLabelMatches db v
+         have h_any : db.frame.hyps.toList.any pred = false := by
+-          simpa [hasFloatBinding, pred] using h_no_dup_bool
++          simpa [hasFloatBinding, pred, floatLabelMatches] using h_no_dup_bool
+         have h_mem : db.frame.hyps[i] ∈ db.frame.hyps.toList := by
+           exact Array.getElem_mem_toList (xs := db.frame.hyps) (i := i) hi_old
+         have h_not_true : ¬ pred (db.frame.hyps[i]'hi_old) = true :=
+           (List.any_eq_false).1 h_any _ h_mem
+         have h_not_true' : ¬ floatVarMatches fi v = true := by
+-          simpa [pred, h_fi_old] using h_not_true
++          simpa [pred, floatLabelMatches, h_fi_old] using h_not_true
+         cases h_match : floatVarMatches fi v with
+         | true =>
+             exact (h_not_true' h_match).elim
+@@ -1963,6 +1963,7 @@
+           _ = v := h_vj
+       have h_match : floatVarMatches fi v = true := by
+         simp [floatVarMatches, h_sizei, h_eq']
++        cases hs : fi[1]! <;> simp [hs] at h_eq' ⊢ <;> assumption
+       rw [h_pred_false] at h_match
+       cases h_match
+   · -- i new
+@@ -2000,18 +2001,15 @@
+       have h_vi : (match fi[1]! with | .var v' => v' | _ => "") = v := by
+         simp [h_fi, h_f1]
+       have h_pred_false : floatVarMatches fj v = false := by
+-        let pred := fun h =>
+-          match db.find? h with
+-          | some (Object.hyp false f' _) => floatVarMatches f' v
+-          | _ => false
++        let pred := floatLabelMatches db v
+         have h_any : db.frame.hyps.toList.any pred = false := by
+-          simpa [hasFloatBinding, pred] using h_no_dup_bool
++          simpa [hasFloatBinding, pred, floatLabelMatches] using h_no_dup_bool
+         have h_mem : db.frame.hyps[j] ∈ db.frame.hyps.toList := by
+           exact Array.getElem_mem_toList (xs := db.frame.hyps) (i := j) hj_old
+         have h_not_true : ¬ pred (db.frame.hyps[j]'hj_old) = true :=
+           (List.any_eq_false).1 h_any _ h_mem
+         have h_not_true' : ¬ floatVarMatches fj v = true := by
+-          simpa [pred, h_fj_old] using h_not_true
++          simpa [pred, floatLabelMatches, h_fj_old] using h_not_true
+         cases h_match : floatVarMatches fj v with
+         | true =>
+             exact (h_not_true' h_match).elim
+@@ -2027,6 +2025,7 @@
+           _ = v := h_vi
+       have h_match : floatVarMatches fj v = true := by
+         simp [floatVarMatches, h_sizej, h_eq']
++        cases hs : fj[1]! <;> simp [hs] at h_eq' ⊢ <;> assumption
+       rw [h_pred_false] at h_match
+       cases h_match
+     · -- both new: impossible
+--- a/Metamath/DBLemmas.lean
++++ b/Metamath/DBLemmas.lean
+@@ -4,9 +4,12 @@
+ Supporting lemmas for database operations that are used throughout the verification.
+ These lemmas establish basic properties of mkError, find?, withHyps, etc.
+ -/
+-
+-import Metamath.Verify
+-import Metamath.Verify.DB
++module
++
++public import Metamath.Verify
++public import Metamath.Verify.DB
++
++@[expose] public section
+ 
+ namespace Metamath.DBLemmas
+ 
+--- a/Metamath/DeclarativeSpec.lean
++++ b/Metamath/DeclarativeSpec.lean
+@@ -1,3 +1,5 @@
++module
++
+ /-!
+ # Declarative Specification
+ 
+@@ -47,6 +49,8 @@
+ frame. `Spec/Completeness.lean` proves that `Statement.Provable` holds exactly
+ when some extended frame of the statement (Metamath book §4.2.7) has a proof.
+ -/
++
++@[expose] public section
+ 
+ namespace Metamath
+ 
+--- a/Metamath/HashMapLemmas.lean
++++ b/Metamath/HashMapLemmas.lean
+@@ -8,12 +8,15 @@
+ **Key insight**: Most HashMap proofs reduce to showing that after a sequence
+ of insertions, we can find what we inserted. This module provides the machinery.
+ -/
+-
+-import Batteries.Data.HashMap
+-import Metamath.Verify
+-import Metamath.Verify.DB
+-import Metamath.ParserInvariants
+-import Metamath.WellFormedness
++module
++
++public import Batteries.Data.HashMap
++public import Metamath.Verify
++public import Metamath.Verify.DB
++public import Metamath.ParserInvariants
++public import Metamath.WellFormedness
++
++@[expose] public section
+ 
+ namespace Metamath.HashMapLemmas
+ 
+--- a/Metamath/IncludeInterpretation.lean
++++ b/Metamath/IncludeInterpretation.lean
+@@ -47,7 +47,12 @@
+ claimed by an `rfl` equality here.  It is checked by the all-corpus
+ differential gate.
+ -/
+-import Metamath.Verify
++module
++
++meta import Metamath.Tools.DerivedObservers
++public import Metamath.Verify
++
++@[expose] public section
+ 
+ namespace Metamath.Verify
+ 
+@@ -61,7 +66,8 @@
+   /-- Filesystem canonicalization (`realPath`): every spelling of one file is
+   one file. -/
+   | canonicalPath
+-  deriving DecidableEq, Repr
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Verify.FileIdentity
+ 
+ /-- The base against which an include string is resolved.  The specification
+ declares this "currently unspecified". -/
+@@ -70,7 +76,8 @@
+   | invocationDir
+   /-- The directory of the including file. -/
+   | includerDir
+-  deriving DecidableEq, Repr
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Verify.PathBase
+ 
+ /-- What a mode does with a reference to a file whose first reference is
+ still being expanded. -/
+@@ -84,7 +91,8 @@
+   /-- Hard error (`cycleDetected`).  Available to embedders via
+   `ModeConfig.rejectIncludeCycles`; no shipped mode selects it. -/
+   | reject
+-  deriving DecidableEq, Repr
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Verify.CyclePolicy
+ 
+ /-- A mode's complete include interpretation. -/
+ structure IncludeInterpretation where
+@@ -92,7 +100,8 @@
+   base : PathBase
+   onCycle : CyclePolicy
+   childBoundary : ChildFileBoundaryPolicy
+-  deriving DecidableEq, Repr
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Verify.IncludeInterpretation
+ 
+ /-- Include behavior derived from the `metamath.exe` source and executable.
+ The record is a requirement for the `exe` mirror, not evidence that the mirror
+@@ -166,7 +175,8 @@
+   invalidBytes : CompressedInvalidBytePolicy
+   savePlacement : CompressedSavePlacement
+   headerHypotheses : CompressedHeaderHypothesisPolicy
+-  deriving DecidableEq, Repr
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Verify.ModeConfig.CompressedProofInterpretation
+ 
+ /-- Knife's decoder silently ignores bytes outside `A`--`Z` and `?`; this is
+ visible in its source as the absence of a fallback branch. -/
+@@ -230,7 +240,8 @@
+   ignoreCommentText : Bool
+   includes : IncludeInterpretation
+   compressedProofs : CompressedProofInterpretation
+-  deriving DecidableEq, Repr
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Verify.ModeConfig.AcceptanceInterpretation
+ 
+ /-- Project a runtime configuration onto its declarative acceptance policy. -/
+ def acceptanceInterpretation (c : ModeConfig) : AcceptanceInterpretation :=
+--- a/Metamath/KernelCorrectness.lean
++++ b/Metamath/KernelCorrectness.lean
+@@ -10,22 +10,25 @@
+ 
+ Goal: eliminate sorries without introducing axioms.
+ -/
+-
+-import Metamath.Spec
+-import Metamath.Spec.Equivalence
+-import Metamath.Verify
+-import Metamath.Verify.DB
+-import Metamath.KernelExtras
+-import Metamath.HashMapLemmas
+-import Metamath.Bridge.Basics
+-import Metamath.AllM
+-import Metamath.WellFormedness
+-import Metamath.DBLemmas
+-import Metamath.ArrayListExt
+-import Metamath.ParserCorrectness
+-import Metamath.ParserInvariantPreservation
+-import Batteries.Data.List.Basic
+-import Std.Data.HashMap.Lemmas
++module
++
++public import Metamath.Spec
++public import Metamath.Spec.Equivalence
++public import Metamath.Verify
++public import Metamath.Verify.DB
++public import Metamath.KernelExtras
++public import Metamath.HashMapLemmas
++public import Metamath.Bridge.Basics
++public import Metamath.AllM
++public import Metamath.WellFormedness
++public import Metamath.DBLemmas
++public import Metamath.ArrayListExt
++public import Metamath.ParserCorrectness
++public import Metamath.ParserInvariantPreservation
++public import Batteries.Data.List.Basic
++public import Std.Data.HashMap.Lemmas
++
++@[expose] public section
+ set_option linter.unnecessarySimpa false
+ set_option linter.unusedSimpArgs false
+ 
+@@ -1258,6 +1261,11 @@
+       pure (Spec.Hyp.essential e)
+   | _ => none  -- Label not found or not a hypothesis
+ 
++private theorem convertHyp_essential_eq (db : Verify.DB) (label : String)
++    (f : Verify.Formula) (tag : String) (found : db.find? label = some (.hyp true f tag)) :
++    convertHyp db label = (toExprOpt f).map Spec.Hyp.essential := by
++  cases h : toExprOpt f <;> simp [convertHyp, found, h]
++
+ /-- When a floating hypothesis is well-formed, convertHyp produces a Variable
+     that came from toSym applied to Sym.var (not Sym.const).
+ 
+@@ -1273,52 +1281,12 @@
+     (h_conv : convertHyp db label = some (Spec.Hyp.floating c v)) :
+     ∃ v_str : String, f[1]! = Verify.Sym.var v_str ∧
+       v = Spec.Variable.mk (toSym (Verify.Sym.var v_str)) := by
+-  -- From WellFormedFloat: f[1]! = Sym.var v_str for some v_str
+-  rcases h_float with ⟨h_size, c_str, v_str, h_c, h_v⟩
+-
+-  -- Trace through convertHyp to extract how v is constructed
+-  unfold convertHyp at h_conv
+-  simp [h_find] at h_conv
+-
+-  -- h_conv now has form: (do let e ← toExprOpt f; match e with | ⟨c, [v]⟩ => ...) = some (...)
+-  have h_size_pos : 0 < f.size := by omega
+-  simp [h_size_pos] at h_conv
+-
+-  -- Build the explicit equality using our proven lemma
+-  have h_tail : f.toList.tail = [f[1]!] := array_size2_tail_is_second_elem h_size
+-
+-  -- Now show syms = [toSym (Sym.var v_str)]
+-  have h_syms : f.toList.tail.map toSym = [toSym (Verify.Sym.var v_str)] := by
+-    rw [h_tail, h_v]
+-    simp [List.map]
+-
+-  -- After simplification, h_conv has form: (match toExpr f with | ⟨c, [v]⟩ => some (floating c ⟨v⟩)) = some (floating c v)
+-  -- The key: toExpr f has syms field = f.toList.tail.map toSym = [toSym (Sym.var v_str)]
+-
+-  refine ⟨v_str, h_v, ?_⟩
+-
+-  -- Unfold toExpr to expose the syms field
+-  unfold toExpr at h_conv
+-  simp [h_size_pos] at h_conv
+-
+-  -- Bridge: (List.map f xs).tail = xs.tail.map f
+-  have tail_map_commute : (f.toList.map toSym).tail = f.toList.tail.map toSym := by
+-    cases f.toList <;> rfl
+-
+-  -- Now rewrite the syms field using our proven equality
+-  rw [tail_map_commute, h_syms] at h_conv
+-
+-  -- Now h_conv is: (match Expr.mk ⟨f[0].value⟩ [toSym (Sym.var v_str)] with | ⟨c, [s]⟩ => ...) = some (floating c v)
+-  -- The match reduces by rfl since we have [toSym (Sym.var v_str)] matching [s]
+-  -- This gives: some (floating ⟨f[0].value⟩ ⟨toSym (Sym.var v_str)⟩) = some (floating c v)
+-  simp only at h_conv
+-  -- Now apply Option.some injectivity to get the Hyp equality
+-  have h_hyp_eq := Option.some.inj h_conv
+-  -- h_hyp_eq: Hyp.floating ⟨f[0].value⟩ ⟨toSym (Sym.var v_str)⟩ = Hyp.floating c v
+-  -- Apply Hyp.floating injectivity on second argument
+-  have h_var_eq : Spec.Variable.mk (toSym (Verify.Sym.var v_str)) = v := by
+-    injection h_hyp_eq with _ h
+-  exact h_var_eq.symm
++  obtain ⟨size, _, name, _, var⟩ := h_float
++  refine ⟨name, var, ?_⟩
++  have positive : 0 < f.size := by omega
++  have tail := array_size2_tail_is_second_elem size
++  simp [convertHyp, h_find, toExprOpt, positive, tail, var] at h_conv
++  exact h_conv.2.symm
+ 
+ /-- Convert DV pair to spec variables. -/
+ def convertDV (dv : String × String) : Spec.Variable × Spec.Variable :=
+@@ -1865,8 +1833,8 @@
+         | true =>
+           -- If ess = true, convertHyp produces Hyp.essential, not Hyp.floating
+           -- Derive contradiction: unfold convertHyp and substitute h_find
+-          unfold convertHyp at h_convertHyp
+-          simp [h_find] at h_convertHyp
++          rw [convertHyp_essential_eq _ _ _ _ h_find] at h_convertHyp
++          cases h : toExprOpt f <;> simp [h] at h_convertHyp
+         | false =>
+           -- ess = false, done
+           rfl
+@@ -2028,7 +1996,7 @@
+           · -- Essential hypothesis: ess = true
+             -- Essential: convertHyp succeeds, but floatVarOfHyp returns none
+             -- floatVarOfLabel also returns none
+-            simp []
++            cases h : toExprOpt f <;> simp [h]
+       | assert _ _ _ =>
+           -- Not a hypothesis
+           simp []
+@@ -4180,9 +4148,7 @@
+     refine ⟨i, Nat.lt_succ_self i, f, lbl, h_find, h_size, ?_, h_val⟩
+     -- f[1]!.value is the key (float shape ensures f[1]! is var)
+     obtain ⟨_c_i, v_i, _h0_i, h1_i⟩ := (wellFormedFloat_of_isFloatShape h_shape).2
+-    have h_var_i : (match f[1]! with | .var v => v | _ => "") = f[1]!.value := by
+-      exact (float_var_value_eq f v_i h1_i).symm
+-    simp [h_var_i]
++    simp [h1_i, Verify.Sym.value]
+   · -- Existing key: use prefix on σ
+     have h_lookup' : σ[key]? = some val := by
+       classical
+@@ -4263,11 +4229,8 @@
+       -- Extract variable names
+       obtain ⟨_c_i, v_i, _h0_i, h1_i⟩ := (wellFormedFloat_of_isFloatShape h_shape).2
+       obtain ⟨_c_j, v_j, _h0_j, h1_j⟩ := (wellFormedFloat_of_isFloatShape h_shape_j).2
+-      have h_var_i : (match f[1]! with | .var v => v | _ => "") = f[1]!.value := by
+-        exact (float_var_value_eq f v_i h1_i).symm
+-      have h_var_j : (match f_j[1]! with | .var v => v | _ => "") = f_j[1]!.value := by
+-        exact (float_var_value_eq f_j v_j h1_j).symm
+-      exact h_neq (by simpa [h_var_i, h_var_j] using h_eq_key)
++      apply h_neq
++      simpa [h1_i, h1_j, Verify.Sym.value] using h_eq_key
+     by_cases hbeq : (f[1]!.value == f_j[1]!.value)
+     · have h_eq_key : f[1]!.value = f_j[1]!.value := LawfulBEq.eq_of_beq hbeq
+       exact (hne h_eq_key).elim
+@@ -9739,9 +9702,14 @@
+ 
+       -- Extract toExpr relationship from convertHyp
+       have h_toExpr : toExpr f = e := by
+-        unfold convertHyp at h_conv
+-        simp [h_find_f] at h_conv
+-        exact h_conv.2
++        rw [convertHyp_essential_eq _ _ _ _ h_find_f] at h_conv
++        have encoded : toExprOpt f = some e := by
++          cases h : toExprOpt f with
++          | none => simp [h] at h_conv
++          | some value =>
++            have eq : value = e := by simpa [h] using h_conv
++            rw [eq]
++        exact ((toExprOpt_some_iff_toExpr f e).mp encoded).2
+ 
+       -- f respects the frame (from WellScopedDB: hypotheses respect db.frame)
+       have h_f_respects : Verify.DB.formulaSymsRespectFrame db f db.frame = true := by
+--- a/Metamath/KernelExtras.lean
++++ b/Metamath/KernelExtras.lean
+@@ -8,13 +8,16 @@
+ - Array/List infrastructure centralized in ArrayListExt.lean
+ - KernelExtras focuses on kernel-specific helpers
+ -/
+-
+-import Metamath.Spec
+-import Metamath.Verify
+-import Metamath.ArrayListExt
+-import Std.Data.HashMap.Lemmas
+-import Batteries.Data.List.Lemmas
+-import Batteries.Data.Array.Lemmas
++module
++
++public import Metamath.Spec
++public import Metamath.Verify
++public import Metamath.ArrayListExt
++public import Std.Data.HashMap.Lemmas
++public import Batteries.Data.List.Lemmas
++public import Batteries.Data.Array.Lemmas
++
++@[expose] public section
+ 
+ -- Re-export array/list infrastructure for backward compatibility
+ export List (dropLastN dropLastN_eq_take take_eq_dropLastN)
+--- a/Metamath/ModeInterpretationOrder.lean
++++ b/Metamath/ModeInterpretationOrder.lean
+@@ -1,4 +1,7 @@
+-import Metamath.IncludeInterpretation
++module
++
++meta import Metamath.Tools.DerivedObservers
++public import Metamath.IncludeInterpretation
+ 
+ /-!
+ # Order and agreement of Metamath verifier interpretations
+@@ -11,6 +14,8 @@
+ path identity and resolution.  The latter depend on an external file world
+ and are compared separately.
+ -/
++
++@[expose] public section
+ 
+ namespace Metamath.ModeInterpretationOrder
+ 
+@@ -32,7 +37,8 @@
+   mandatoryHypothesisInHeader : Bool := false
+   verticalTabWhitespace : Bool := false
+   forbiddenCommentText : Bool := false
+-  deriving DecidableEq, Repr
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.ModeInterpretationOrder.LocalFeatures
+ 
+ /-- Declarative local acceptance for one feature profile. -/
+ def LocalAccepted (policy : AcceptanceInterpretation)
+--- a/Metamath/ParserAnyFormatEquivalence.lean
++++ b/Metamath/ParserAnyFormatEquivalence.lean
+@@ -12,8 +12,11 @@
+ 3. `compressed_acceptance_implies_normal_acceptance` — compressed ⊂ normal at DB level
+ 4. `proofChecker_anyFormat_acceptance_iff_specProvable_in_parsedDB` — proof runs in either mode ↔ `Spec.Provable`, in a fixed parsed database
+ -/
+-
+-import Metamath.PrefixTraceCompressed
++module
++
++public import Metamath.PrefixTraceCompressed
++
++@[expose] public section
+ 
+ set_option autoImplicit false
+ 
+@@ -31,8 +34,6 @@
+   verify_parser_accepts_of_spec_provable
+   parser_construction_wf_scoped)
+ 
+--- Re-establish Formula to resolve ambiguity with Kernel.Formula
+-private abbrev Formula := Metamath.Verify.Formula
+ 
+ /-! ## Step 1: finishProof stack extraction
+ 
+@@ -156,7 +157,7 @@
+ conditions from `h_finish` instead of requiring them as hypotheses. -/
+ 
+ theorem compressed_proof_provable_from_prefix_tight
+-    (s : ParserState) (label : String) (fmla : Formula)
++    (s : ParserState) (label : String) (fmla : Verify.Formula)
+     (tk_open : ByteSlice) (preload_toks : List ByteSlice)
+     (tk_close : ByteSlice) (comp_toks : List ByteSlice)
+     (all_acts : List ParserState.CompressedAction)
+@@ -193,11 +194,11 @@
+ any-mode biconditional to reduce the compressed forward branch to normal. -/
+ 
+ theorem compressed_acceptance_implies_normal_acceptance
+-    (db : DB) (label : String) (f' : Formula) (stack : Array Formula)
++    (db : DB) (label : String) (f' : Verify.Formula) (stack : Array Verify.Formula)
+     (h_reach : ProofReachableZ db label f' stack)
+     (h_wf : WellFormedDB db)
+     (h_size : stack.size = 1) (h_fmla : stack[0]? = some f') :
+-    ∃ (proof : Array String) (pr_final : ProofState) (f'' : Formula),
++    ∃ (proof : Array String) (pr_final : ProofState) (f'' : Verify.Formula),
+       proof.foldlM (fun pr step => db.stepNormal pr step)
+         ⟨⟨0,0⟩, label, f', db.frame, #[], #[], .normal, false⟩ = .ok pr_final ∧
+       pr_final.stack.size = 1 ∧ pr_final.stack[0]? = some f'' ∧
+@@ -266,7 +267,7 @@
+ normal constructor; no compressed proof is constructed from a normal one. -/
+ 
+ theorem ProofReachableZ_iff_NormalProofReachable
+-    (db : DB) (label : String) (fmla : Formula) (stack : Array Formula)
++    (db : DB) (label : String) (fmla : Verify.Formula) (stack : Array Verify.Formula)
+     (h_wf : WellFormedDB db)
+     (h_size : stack.size = 1) (h_fmla : stack[0]? = some fmla) :
+     ProofReachableZ db label fmla stack ↔ NormalProofReachable db label fmla stack :=
+--- a/Metamath/ParserBasics.lean
++++ b/Metamath/ParserBasics.lean
+@@ -4,9 +4,12 @@
+ Super simple, obviously correct properties about the parser that are easy warm-up proofs.
+ These establish basic facts about DB operations that are useful building blocks.
+ -/
++module
+ 
+-import Metamath.Verify
+-import Metamath.Verify.DB
++public import Metamath.Verify
++public import Metamath.Verify.DB
++
++@[expose] public section
+ 
+ namespace Metamath.ParserBasics
+ 
+--- a/Metamath/ParserCorrectness.lean
++++ b/Metamath/ParserCorrectness.lean
+@@ -20,13 +20,16 @@
+ 
+ We prove properties at each layer using only properties from layers below.
+ -/
+-
+-import Metamath.Verify
+-import Metamath.Verify.DBPredicate
+-import Metamath.Verify.Stability
+-import Metamath.WellFormedness
+-import Metamath.ParserBasics
+-import Std.Data.HashMap.Lemmas
++module
++
++public import Metamath.Verify
++public import Metamath.Verify.DBPredicate
++public import Metamath.Verify.Stability
++public import Metamath.WellFormedness
++public import Metamath.ParserBasics
++public import Std.Data.HashMap.Lemmas
++
++@[expose] public section
+ set_option linter.unnecessarySimpa false
+ set_option linter.unusedSimpArgs false
+ 
+@@ -1129,6 +1132,40 @@
+       StructurePreservingOp db (fun db' => db'.withFrame f)
+   | id : StructurePreservingOp db id
+ 
++/-- Truncating a scope retains the hypotheses and uniqueness facts for every remaining index. -/
++theorem structure_preserving_maintains_wf.wf_frame_shrink
++    {db : DB} {fr : Frame}
++    (h : WF.WellFormedFrame db fr) (sizes : Nat × Nat) :
++    WF.WellFormedFrame db (fr.shrink sizes) := by
++  classical
++  rcases fr with ⟨dj, hyps⟩
++  rcases sizes with ⟨x, y⟩
++  simp [Frame.shrink] at h ⊢
++  rcases h with ⟨h_hyp, h_unique⟩
++  constructor
++  · intro i hi
++    have hi_min : i < min y hyps.size := by
++      simpa [Array.size_shrink] using hi
++    have hi_y : i < y := Nat.lt_of_lt_of_le hi_min (Nat.min_le_left _ _)
++    have hi_orig : i < hyps.size := Nat.lt_of_lt_of_le hi_min (Nat.min_le_right _ _)
++    have h_label := h_hyp i hi_orig
++    simpa [Array.size_shrink, Array.getElem_shrink, hi_y, hi_orig] using h_label
++  · intro i j hi hj h_ne fi fj lbli lblj h_fi h_fj h_sz_i h_sz_j
++    have hi_min : i < min y hyps.size := by
++      simpa [Array.size_shrink] using hi
++    have hj_min : j < min y hyps.size := by
++      simpa [Array.size_shrink] using hj
++    have hi_y : i < y := Nat.lt_of_lt_of_le hi_min (Nat.min_le_left _ _)
++    have hj_y : j < y := Nat.lt_of_lt_of_le hj_min (Nat.min_le_left _ _)
++    have hi_orig : i < hyps.size := Nat.lt_of_lt_of_le hi_min (Nat.min_le_right _ _)
++    have hj_orig : j < hyps.size := Nat.lt_of_lt_of_le hj_min (Nat.min_le_right _ _)
++    have h_unique' := h_unique i j hi_orig hj_orig h_ne fi fj lbli lblj
++    have h_fi' := by
++      simpa [Array.size_shrink, Array.getElem_shrink, hi_y, hi_orig] using h_fi
++    have h_fj' := by
++      simpa [Array.size_shrink, Array.getElem_shrink, hj_y, hj_orig] using h_fj
++    exact h_unique' h_fi' h_fj' h_sz_i h_sz_j
++
+ /-- **Main Theorem**: Structure-preserving operations maintain WellFormedDB.
+ 
+ If an operation doesn't raise an error and is structure-preserving,
+@@ -1727,7 +1764,7 @@
+             exact h_err (by simpa [DB.popScope, h_scope] using h_no_err_after)
+           exact this.elim
+       | some sc =>
+-          have h_frame := wf_frame_shrink h_frame_wf sc
++          have h_frame := structure_preserving_maintains_wf.wf_frame_shrink h_frame_wf sc
+           refine ⟨?_, ?_⟩
+           · simp only [DB.popScope, h_scope]
+             exact h_frame
+@@ -1794,39 +1831,6 @@
+       -- Case: identity operation
+       exact ⟨h_frame_wf, h_objs_wf⟩
+ 
+-where
+-  wf_frame_shrink
+-      {db : DB} {fr : Frame}
+-      (h : WF.WellFormedFrame db fr) (sizes : Nat × Nat) :
+-      WF.WellFormedFrame db (fr.shrink sizes) := by
+-    classical
+-    rcases fr with ⟨dj, hyps⟩
+-    rcases sizes with ⟨x, y⟩
+-    simp [Frame.shrink] at h ⊢
+-    rcases h with ⟨h_hyp, h_unique⟩
+-    constructor
+-    · intro i hi
+-      have hi_min : i < min y hyps.size := by
+-        simpa [Array.shrink] using hi
+-      have hi_y : i < y := Nat.lt_of_lt_of_le hi_min (Nat.min_le_left _ _)
+-      have hi_orig : i < hyps.size := Nat.lt_of_lt_of_le hi_min (Nat.min_le_right _ _)
+-      have h_label := h_hyp i hi_orig
+-      simpa [Array.shrink, hi_y, hi_orig] using h_label
+-    · intro i j hi hj h_ne fi fj lbli lblj h_fi h_fj h_sz_i h_sz_j
+-      have hi_min : i < min y hyps.size := by
+-        simpa [Array.shrink] using hi
+-      have hj_min : j < min y hyps.size := by
+-        simpa [Array.shrink] using hj
+-      have hi_y : i < y := Nat.lt_of_lt_of_le hi_min (Nat.min_le_left _ _)
+-      have hj_y : j < y := Nat.lt_of_lt_of_le hj_min (Nat.min_le_left _ _)
+-      have hi_orig : i < hyps.size := Nat.lt_of_lt_of_le hi_min (Nat.min_le_right _ _)
+-      have hj_orig : j < hyps.size := Nat.lt_of_lt_of_le hj_min (Nat.min_le_right _ _)
+-      have h_unique' := h_unique i j hi_orig hj_orig h_ne fi fj lbli lblj
+-      have h_fi' := by
+-        simpa [Array.shrink, hi_y, hi_orig] using h_fi
+-      have h_fj' := by
+-        simpa [Array.shrink, hj_y, hj_orig] using h_fj
+-      exact h_unique' h_fi' h_fj' h_sz_i h_sz_j
+ 
+ /-! ## Composition of Structure-Preserving Operations
+ 
+--- a/Metamath/ParserEquivalence.lean
++++ b/Metamath/ParserEquivalence.lean
+@@ -31,8 +31,9 @@
+ 11. `proofChecker_normal_implies_declarative_provable_in_parsedDB`, `proofChecker_anyFormat_implies_declarative_provable_in_parsedDB` — proof runs → Mario's `Provable` in the frame context
+ 12. `parser_frameDerivable_to_operational(_total)`, `parser_operational_to_frameDerivable(_total)`, `parser_operational_to_declarative(_total)` — parser-specialized bridges
+ -/
+-
+-import Metamath.ParserAnyFormatEquivalence
++module
++
++public import Metamath.ParserAnyFormatEquivalence
+ 
+ /-!
+ ## Theorem Map: Trust Chain Layers
+@@ -124,6 +125,8 @@
+ - `Metamath.Legacy.FrontendBridge` hosts two-pass compatibility wrappers.
+ -/
+ 
++@[expose] public section
++
+ set_option autoImplicit false
+ 
+ namespace Metamath.ParserEquivalence
+@@ -192,8 +195,6 @@
+ open Metamath.ParserAnyFormatEquivalence (finishProof_success_stack_conditions
+   compressed_proof_provable_from_prefix_tight)
+ 
+--- Resolve Formula ambiguity (Kernel.Formula vs Verify.Formula)
+-private abbrev Formula := Metamath.Verify.Formula
+ 
+ /-- Normal-mode trace acceptance: the parser processed proof tokens one-by-one
+     via `feedProof` in normal mode, producing a successful `finishProof`.
+@@ -226,7 +227,7 @@
+ 
+     Stack conditions are NOT included — they are derived from `finish_ok`
+     via `finishProof_success_stack_conditions`. -/
+-structure CompressedTraceAccepts (s : ParserState) (label : String) (fmla : Formula)
++structure CompressedTraceAccepts (s : ParserState) (label : String) (fmla : Verify.Formula)
+     (tk_open : ByteSlice) (preload_toks : List ByteSlice)
+     (tk_close : ByteSlice) (comp_toks : List ByteSlice)
+     (all_acts : List ParserState.CompressedAction)
+@@ -275,7 +276,7 @@
+ /-- Compressed-mode trace soundness: if the parser processed a 4-phase compressed
+     proof and `finishProof` succeeded, then the proved formula is `Spec.Provable`. -/
+ theorem compressed_trace_sound
+-    (s : ParserState) (label : String) (fmla : Formula)
++    (s : ParserState) (label : String) (fmla : Verify.Formula)
+     (tk_open : ByteSlice) (preload_toks : List ByteSlice)
+     (tk_close : ByteSlice) (comp_toks : List ByteSlice)
+     (all_acts : List ParserState.CompressedAction)
+@@ -339,7 +340,7 @@
+     proof and `finishProof` succeeded, then the proved formula is `Spec.Provable`
+     in the **pre-insertion** database (`toDatabase s.db`). -/
+ theorem compressed_trace_prefix_provable
+-    (s : ParserState) (label : String) (fmla : Formula)
++    (s : ParserState) (label : String) (fmla : Verify.Formula)
+     (tk_open : ByteSlice) (preload_toks : List ByteSlice)
+     (tk_close : ByteSlice) (comp_toks : List ByteSlice)
+     (all_acts : List ParserState.CompressedAction)
+--- a/Metamath/ParserInvariantPreservation.lean
++++ b/Metamath/ParserInvariantPreservation.lean
+@@ -14,17 +14,20 @@
+ 
+ This bridges parser implementation → StructurePreservingOp → WellFormedDB.
+ -/
+-
+-import Metamath.Verify
+-import Metamath.Verify.ParserPost
+-import Metamath.Verify.ParserState
+-import Metamath.ParserCorrectness
+-import Metamath.WellFormedness
+-import Metamath.DBCaseAnalysis
+-import Metamath.ArrayListExt
+-import Metamath.ParserLoopInduction
+-import Std.Data.HashSet.Lemmas
+-import Batteries.Data.String.Lemmas
++module
++
++public import Metamath.Verify
++public import Metamath.Verify.ParserPost
++public import Metamath.Verify.ParserState
++public import Metamath.ParserCorrectness
++public import Metamath.WellFormedness
++public import Metamath.DBCaseAnalysis
++public import Metamath.ArrayListExt
++public import Metamath.ParserLoopInduction
++public import Std.Data.HashSet.Lemmas
++public import Batteries.Data.String.Lemmas
++
++@[expose] public section
+ set_option linter.unnecessarySimpa false
+ set_option linter.unusedSimpArgs false
+ set_option linter.unusedVariables false
+@@ -2328,7 +2331,16 @@
+           if vars.contains v0 then acc.insert v0 else acc
+       | _ => acc
+   have h_mem' : v ∈ ls.foldl step ∅ := by
+-    simpa [collectFloatVarsFromHypsList, step] using h_mem
++    suffices folded : collectFloatVarsFromHypsList db vars ls = ls.foldl step ∅ by
++      rwa [← folded]
++    unfold collectFloatVarsFromHypsList
++    apply congrArg (fun f : HashSet String → String → HashSet String => ls.foldl f ∅)
++    funext acc l
++    cases h : db.find? l with
++    | none => simp [step, h]
++    | some obj =>
++      cases obj <;> simp [step, h]
++      case hyp essential formula label => cases essential <;> rfl
+   have h_aux :
+       ∀ (ls : List String) (acc : HashSet String),
+         v ∈ ls.foldl step acc →
+--- a/Metamath/ParserInvariants.lean
++++ b/Metamath/ParserInvariants.lean
+@@ -38,11 +38,14 @@
+ - ✅ Proofs are mechanically verifiable code analysis
+ - ✅ Keeps specification clean and implementation reasoning local
+ -/
+-
+-import Metamath.Verify
+-import Metamath.Spec
+-import Metamath.WellFormedness
+-import Metamath.ParserLoopInduction
++module
++
++public import Metamath.Verify
++public import Metamath.Spec
++public import Metamath.WellFormedness
++public import Metamath.ParserLoopInduction
++
++@[expose] public section
+ 
+ namespace Metamath.ParserInvariants
+ 
+--- a/Metamath/ParserLoopInduction.lean
++++ b/Metamath/ParserLoopInduction.lean
+@@ -10,10 +10,13 @@
+ **Solution**: We provide structured induction principles and invariant lemmas
+ that make these proofs tractable for Sonnet 4.5.
+ -/
+-
+-import Metamath.Verify
+-import Metamath.ParserCorrectness
+-import Batteries.Data.Array.Lemmas
++module
++
++public import Metamath.Verify
++public import Metamath.ParserCorrectness
++public import Batteries.Data.Array.Lemmas
++
++@[expose] public section
+ 
+ namespace Metamath.ParserLoopInduction
+ 
+--- a/Metamath/PrefixProvenance.lean
++++ b/Metamath/PrefixProvenance.lean
+@@ -27,11 +27,14 @@
+ in the pre-insertion database, and is the one to cite for what acceptance
+ guarantees.
+ -/
+-
+-import Metamath.Verify
+-import Metamath.Verify.DB
+-import Metamath.KernelCorrectness
+-import Metamath.ParserInvariantPreservation
++module
++
++public import Metamath.Verify
++public import Metamath.Verify.DB
++public import Metamath.KernelCorrectness
++public import Metamath.ParserInvariantPreservation
++
++@[expose] public section
+ 
+ set_option autoImplicit false
+ 
+--- a/Metamath/PrefixTraceCompressed.lean
++++ b/Metamath/PrefixTraceCompressed.lean
+@@ -20,9 +20,12 @@
+ - ParserInvariantPreservation.lean: parser correctness lemmas
+ - Verify.lean: parser implementation
+ -/
+-
+-import Metamath.PrefixProvenance
+-import Metamath.Verify.ParserState
++module
++
++public import Metamath.PrefixProvenance
++public import Metamath.Verify.ParserState
++
++@[expose] public section
+ 
+ set_option autoImplicit false
+ 
+@@ -43,9 +46,6 @@
+   feedProof_go_ok_preserves_core)
+ open Metamath.ParserLoopInduction
+   (ParserState_mkErrorFromEvidence_sets_error withAt_preserves_error)
+-
+--- Re-establish Formula to resolve ambiguity with Kernel.Formula
+-private abbrev Formula := Metamath.Verify.Formula
+ 
+ /-! ## Step 1: feedProof.go Extraction Lemmas
+ 
+@@ -362,7 +362,7 @@
+ 
+ /-- `stepAssert` does not read the `ptp` field: the result with modified ptp
+     equals the original result with ptp adjusted. -/
+-private theorem stepAssert_ptp_ok (db : DB) (pr : ProofState) (f : Formula) (fr : Frame)
++private theorem stepAssert_ptp_ok (db : DB) (pr : ProofState) (f : Verify.Formula) (fr : Frame)
+     (ptp : ProofTokenParser) (result : ProofState)
+     (h_ok : db.stepAssert pr f fr = .ok result) :
+     db.stepAssert {pr with ptp := ptp} f fr = .ok {result with ptp := ptp} := by
+@@ -586,7 +586,7 @@
+ 
+ /-- `stepAssert` preserves `label`. Same case analysis as `stepAssert_ok_preserves_core`
+     in ParserInvariantPreservation.lean, but extracting the label field. -/
+-private theorem stepAssert_preserves_label (db : DB) (pr : ProofState) (f : Formula) (fr : Frame)
++private theorem stepAssert_preserves_label (db : DB) (pr : ProofState) (f : Verify.Formula) (fr : Frame)
+     (result : ProofState) (h_ok : db.stepAssert pr f fr = .ok result) :
+     result.label = pr.label := by
+   cases fr with
+@@ -739,7 +739,7 @@
+     3. `tk_close` = ")" → .compressed 0
+     4. `comp_toks` → decode + applyCompressedActions -/
+ theorem compressed_proof_provable_from_prefix
+-    (s : ParserState) (label : String) (fmla : Formula)
++    (s : ParserState) (label : String) (fmla : Verify.Formula)
+     (tk_open : ByteSlice) (preload_toks : List ByteSlice)
+     (tk_close : ByteSlice) (comp_toks : List ByteSlice)
+     (all_acts : List ParserState.CompressedAction)
+@@ -857,7 +857,7 @@
+     This is the key bridge from operational execution to spec-level provability
+     without going through `finishProof`. -/
+ theorem NormalProofReachable_same_db_provable
+-    (db : DB) (label : String) (fmla : Formula) (stack : Array Formula)
++    (db : DB) (label : String) (fmla : Verify.Formula) (stack : Array Verify.Formula)
+     (h : NormalProofReachable db label fmla stack)
+     (h_ok : db.error? = none) (h_wf : WellFormedDB db)
+     (h_size : stack.size = 1) (h_fmla : stack[0]? = some fmla) :
+@@ -883,7 +883,7 @@
+     All three modes (normal, compressed, z-compressed) reduce to
+     `NormalProofReachable` via existing PrefixProvenance bridges. -/
+ theorem ProofReachableZ_same_db_provable
+-    (db : DB) (label : String) (fmla : Formula) (stack : Array Formula)
++    (db : DB) (label : String) (fmla : Verify.Formula) (stack : Array Verify.Formula)
+     (h_reach : ProofReachableZ db label fmla stack)
+     (h_ok : db.error? = none) (h_wf : WellFormedDB db)
+     (h_size : stack.size = 1) (h_fmla : stack[0]? = some fmla) :
+@@ -904,7 +904,7 @@
+     `Spec.Provable` against the **same** database, not post-insertion.
+     This is the operational-level integration theorem for compressed proofs. -/
+ theorem verify_compressed_impl_sound
+-    (db : DB) (label : String) (fmla : Formula)
++    (db : DB) (label : String) (fmla : Verify.Formula)
+     (pr_init pr_mand pr_preload pr_final : ProofState)
+     (user_preloads : List String)
+     (all_cacts : List ParserState.CompressedAction)
+@@ -932,7 +932,7 @@
+     implies the existence of an equivalent normal `stepNormal` fold producing the
+     same result on the stack. -/
+ theorem compressed_implies_normal_fold
+-    (db : DB) (label : String) (fmla : Formula) (stack : Array Formula)
++    (db : DB) (label : String) (fmla : Verify.Formula) (stack : Array Verify.Formula)
+     (h_reach : ProofReachableZ db label fmla stack)
+     (h_wf : WellFormedDB db)
+     (h_size : stack.size = 1) (h_fmla : stack[0]? = some fmla) :
+@@ -948,7 +948,7 @@
+     This is the audit-facing integration theorem: both proof modes are now part
+     of the verified pipeline with same-DB provability. -/
+ theorem verify_anyFormat_sound
+-    (db : DB) (label : String) (fmla : Formula)
++    (db : DB) (label : String) (fmla : Verify.Formula)
+     (h_ok : db.error? = none) (h_wf : WellFormedDB db) :
+     -- Normal mode: stepNormal fold succeeds with singleton stack
+     (∃ (proof : Array String) (pr_final : ProofState),
+@@ -957,7 +957,7 @@
+       pr_final.stack.size = 1 ∧ pr_final.stack[0]? = some fmla)
+     ∨
+     -- Compressed mode: ProofReachableZ witnessed
+-    (∃ (stack : Array Formula),
++    (∃ (stack : Array Verify.Formula),
+       ProofReachableZ db label fmla stack ∧
+       stack.size = 1 ∧ stack[0]? = some fmla) →
+     ∃ (Γ : Spec.Database) (fr : Spec.Frame),
+@@ -979,7 +979,7 @@
+     Follows `compressed_proof_provable_from_prefix` exactly but applies
+     `ProofReachableZ_same_db_provable` instead of `postInsert_provable_any_proof_z`. -/
+ theorem compressed_proof_prefix_provable
+-    (s : ParserState) (label : String) (fmla : Formula)
++    (s : ParserState) (label : String) (fmla : Verify.Formula)
+     (tk_open : ByteSlice) (preload_toks : List ByteSlice)
+     (tk_close : ByteSlice) (comp_toks : List ByteSlice)
+     (all_acts : List ParserState.CompressedAction)
+--- a/Metamath/Spec.lean
++++ b/Metamath/Spec.lean
+@@ -1,5 +1,7 @@
+-import Metamath.Spec.Core
+-import Metamath.Spec.Operational
+-import Metamath.Spec.Frontend
++module
++
++public import Metamath.Spec.Core
++public import Metamath.Spec.Operational
++public import Metamath.Spec.Frontend
+ 
+ /-! Metamath specification — umbrella import for Core, Operational, and Frontend. -/
+--- a/Metamath/Spec/Bridge.lean
++++ b/Metamath/Spec/Bridge.lean
+@@ -10,9 +10,12 @@
+ 4. DeclarativeDJ structure vs List (Variable × Variable)
+ 5. DeclarativeContext vs Frame (DJ vs plain list)
+ -/
+-
+-import Metamath.DeclarativeSpec
+-import Metamath.Spec.Core
++module
++
++public import Metamath.DeclarativeSpec
++public import Metamath.Spec.Core
++
++@[expose] public section
+ 
+ namespace Metamath.Spec.Bridge
+ 
+--- a/Metamath/Spec/Completeness.lean
++++ b/Metamath/Spec/Completeness.lean
+@@ -1,5 +1,7 @@
+-import Metamath.Spec.DummyExtension
+-import Metamath.Spec.DeclarativeOriginal
++module
++
++public import Metamath.Spec.DummyExtension
++public import Metamath.Spec.DeclarativeOriginal
+ 
+ /-!
+ # Completeness of Metamath proofs for the declarative semantics
+@@ -25,6 +27,8 @@
+ At one fixed frame the two notions differ: a proof may need more dummy
+ variables than the frame declares (`Metamath.Spec.FixedFrameCounterexample`).
+ -/
++
++@[expose] public section
+ 
+ namespace Metamath.Spec.Completeness
+ 
+--- a/Metamath/Spec/Core.lean
++++ b/Metamath/Spec/Core.lean
+@@ -12,6 +12,10 @@
+ - §4.2.4: Disjoint variable constraints
+ - §4.2.2, §4.1.4: Substitutions
+ -/
++module
++
++meta import Metamath.Tools.DerivedObservers
++@[expose] public section
+ 
+ namespace Metamath.Spec
+ 
+@@ -31,7 +35,8 @@
+ 
+ structure Constant where
+   c : Sym
+-  deriving DecidableEq, Repr
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Spec.Constant
+ 
+ @[simp] theorem beq_const_true_iff {c₁ c₂ : Constant} :
+   (c₁ == c₂) = true ↔ c₁ = c₂ := by
+@@ -45,7 +50,8 @@
+ 
+ structure Variable where
+   v : Sym
+-  deriving DecidableEq, Repr
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Spec.Variable
+ 
+ /-- Extensionality for Variables: two variables are equal iff their symbol fields are equal. -/
+ theorem Variable.ext (v w : Variable) : v.v = w.v → v = w := by
+@@ -65,7 +71,8 @@
+ structure Expr where
+   typecode : Constant
+   syms : List Sym
+-  deriving Repr, DecidableEq
++derive_exposed_repr _root_.Metamath.Spec.Expr
++deriving instance DecidableEq for _root_.Metamath.Spec.Expr
+ 
+ /-! ## Hypotheses and Frames
+ 
+@@ -78,7 +85,8 @@
+ inductive Hyp where
+   | floating : Constant → Variable → Hyp
+   | essential : Expr → Hyp
+-  deriving Repr, DecidableEq
++derive_exposed_repr _root_.Metamath.Spec.Hyp
++deriving instance DecidableEq for _root_.Metamath.Spec.Hyp
+ 
+ structure Frame where
+   /-- Hypotheses in appearance order.
+@@ -87,7 +95,8 @@
+   hyps : List Hyp
+   /-- Disjoint variable constraints (spec §4.2.4) -/
+   dv : List (Variable × Variable)
+-  deriving Repr, DecidableEq
++derive_exposed_repr _root_.Metamath.Spec.Frame
++deriving instance DecidableEq for _root_.Metamath.Spec.Frame
+ 
+ /-- Extract the set of variables from a frame's floating hypotheses.
+     Per §4.2.5: floating hypotheses declare variables. -/
+--- a/Metamath/Spec/Declarative.lean
++++ b/Metamath/Spec/Declarative.lean
+@@ -1,7 +1,11 @@
+-import Metamath.DeclarativeSpec
++module
++
++public import Metamath.DeclarativeSpec
+ 
+ /-! Re-exports the declarative Metamath specification of `DeclarativeSpec.lean` (Mario Carneiro's,
+ with the `ax` typing premise restricted to the applied statement's variables) into `Spec.Declarative`. -/
++
++@[expose] public section
+ 
+ namespace Metamath.Spec.Declarative
+ 
+--- a/Metamath/Spec/DeclarativeOriginal.lean
++++ b/Metamath/Spec/DeclarativeOriginal.lean
+@@ -1,4 +1,6 @@
+-import Metamath.Spec.Derivable
++module
++
++public import Metamath.Spec.Derivable
+ 
+ /-!
+ # Mario Carneiro's original `ax` rule
+@@ -13,6 +15,8 @@
+ (`provable_iff`). Every assertion of `dbToAxioms Γ` is trimmed
+ (`Metamath.Spec.Equivalence.dbToAxioms_trimmed`).
+ -/
++
++@[expose] public section
+ 
+ namespace Metamath.Spec.DeclarativeOriginal
+ 
+--- a/Metamath/Spec/Derivable.lean
++++ b/Metamath/Spec/Derivable.lean
+@@ -1,4 +1,6 @@
+-import Metamath.DeclarativeSpec
++module
++
++public import Metamath.DeclarativeSpec
+ 
+ /-!
+ # Pre-statements and their closure (Metamath book, Appendix C)
+@@ -29,6 +31,8 @@
+ both in the hypothesis list and as members of `T`; the book's closure contains `T ∪ H`, so the
+ duplication does not change it.
+ -/
++
++@[expose] public section
+ 
+ namespace Metamath
+ 
+--- a/Metamath/Spec/DummyExtension.lean
++++ b/Metamath/Spec/DummyExtension.lean
+@@ -1,4 +1,6 @@
+-import Metamath.Spec.StoredStatement
++module
++
++public import Metamath.Spec.StoredStatement
+ 
+ /-!
+ # Dummy variables for a frame
+@@ -18,6 +20,8 @@
+   dummies `ds`. There is one dummy per distinct variable outside `fr` that some derivation uses,
+   typed by the conclusion's typecode or by a typecode the database's assertions use in premises.
+ -/
++
++@[expose] public section
+ 
+ namespace Metamath.Spec.DummyExtension
+ 
+--- a/Metamath/Spec/Equivalence.lean
++++ b/Metamath/Spec/Equivalence.lean
+@@ -14,12 +14,15 @@
+ than the verifier (`Metamath.Spec.FixedFrameCounterexample`). The two agree up to
+ extending the frame by dummy variables (`Metamath.Spec.Completeness`).
+ -/
+-
+-import Metamath.Spec.Core
+-import Metamath.Spec.Operational
+-import Metamath.Spec.Declarative
+-import Metamath.Spec.Bridge
+-import Metamath.Spec.Derivable
++module
++
++public import Metamath.Spec.Core
++public import Metamath.Spec.Operational
++public import Metamath.Spec.Declarative
++public import Metamath.Spec.Bridge
++public import Metamath.Spec.Derivable
++
++@[expose] public section
+ set_option linter.unnecessarySimpa false
+ set_option linter.unusedSimpArgs false
+ set_option linter.unusedVariables false
+--- a/Metamath/Spec/FixedFrameCounterexample.lean
++++ b/Metamath/Spec/FixedFrameCounterexample.lean
+@@ -1,4 +1,6 @@
+-import Metamath.Spec.Completeness
++module
++
++public import Metamath.Spec.Completeness
+ 
+ /-!
+ # Metamath proofs in one fixed frame are incomplete for the declarative semantics
+@@ -32,6 +34,8 @@
+    has a proof (`not_specProvable_of_no_dv`); some extended frame with an optional
+    `$d` statement has one (`exists_extendedFrame_with_dv`).
+ -/
++
++@[expose] public section
+ 
+ namespace Metamath.Spec.FixedFrameCounterexample
+ 
+--- a/Metamath/Spec/Frontend.lean
++++ b/Metamath/Spec/Frontend.lean
+@@ -1,3 +1,8 @@
++module
++
++meta import Metamath.Tools.DerivedObservers
++@[expose] public section
++
+ namespace Metamath.Spec.Frontend
+ 
+ /-- Abstract parser-side state for `$d` symbol admissibility. -/
+@@ -9,7 +14,9 @@
+ /-- Structured `$d`-gate errors used by the front-end spec layer. -/
+ inductive DjvarsScopeError where
+   | tokenNotVariable (sym : String)
+-  deriving DecidableEq, Repr, Inhabited
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Spec.Frontend.DjvarsScopeError
++deriving instance Inhabited for _root_.Metamath.Spec.Frontend.DjvarsScopeError
+ 
+ /-- Front-end `$d` admissibility rule (SS4.2.4): the symbol is an active
+ variable.  `$d` requires an active `$v` declaration, NOT an active `$f`
+@@ -69,7 +76,9 @@
+ inductive MathSymbolError where
+   | tokenNotConstantOrVariable (sym : String) (isSymWitness : Bool)
+   | inactiveMathSymbol (sym : String)
+-  deriving DecidableEq, Repr, Inhabited
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Spec.Frontend.MathSymbolError
++deriving instance Inhabited for _root_.Metamath.Spec.Frontend.MathSymbolError
+ 
+ /-- Front-end formula/math-symbol admissibility (`$f/$e/$a/$p` tails): an active
+ constant or an active variable. -/
+@@ -134,7 +143,9 @@
+ structure IncludePolicy where
+   allowIncludeInnerScope : Bool
+   allowTokenSplicing : Bool
+-  deriving DecidableEq, Repr, Inhabited
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Spec.Frontend.IncludePolicy
++deriving instance Inhabited for _root_.Metamath.Spec.Frontend.IncludePolicy
+ 
+ /-- Structured include gate errors at the front-end spec layer. -/
+ inductive IncludeDirectiveError where
+@@ -142,7 +153,9 @@
+       (allowIncludeInnerScopeWitness : Bool)
+   | insideStatement (pos : Nat) (scopeDepth : Nat) (inStatement : Bool)
+       (allowTokenSplicingWitness : Bool)
+-  deriving DecidableEq, Repr, Inhabited
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Spec.Frontend.IncludeDirectiveError
++deriving instance Inhabited for _root_.Metamath.Spec.Frontend.IncludeDirectiveError
+ 
+ /-- Front-end include admissibility predicate. -/
+ def IncludeDirectiveAdmissible
+@@ -191,7 +204,9 @@
+ /-- Structured top-level `$e` front-end error. -/
+ inductive TopLevelEssError where
+   | topLevelEssentialNotAllowed (rejectToplevelEssWitness : Bool) (scopeDepthWitness : Nat)
+-  deriving DecidableEq, Repr, Inhabited
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Spec.Frontend.TopLevelEssError
++deriving instance Inhabited for _root_.Metamath.Spec.Frontend.TopLevelEssError
+ 
+ /-- Front-end top-level `$e` admissibility. -/
+ def TopLevelEssentialAdmissible (st : TopLevelEssState) : Prop :=
+--- a/Metamath/Spec/Operational.lean
++++ b/Metamath/Spec/Operational.lean
+@@ -12,8 +12,11 @@
+ This is the "small-step" operational semantics, as opposed to the "big-step"
+ semantic Provable in Mario's DeclarativeSpec.lean (which we'll bridge to).
+ -/
+-
+-import Metamath.Spec.Core
++module
++
++public import Metamath.Spec.Core
++
++@[expose] public section
+ 
+ namespace Metamath.Spec
+ 
+--- a/Metamath/Spec/StoredStatement.lean
++++ b/Metamath/Spec/StoredStatement.lean
+@@ -1,4 +1,6 @@
+-import Metamath.Spec.Equivalence
++module
++
++public import Metamath.Spec.Equivalence
+ 
+ /-!
+ # Stored statements
+@@ -17,6 +19,8 @@
+ - `replaceDerivedAxioms` eliminates earlier derived statements from an axiom
+   set.
+ -/
++
++@[expose] public section
+ 
+ 
+ set_option autoImplicit false
+--- a/Metamath/Verify.lean
++++ b/Metamath/Verify.lean
+@@ -1,6 +1,11 @@
+-import Std.Data.HashMap
+-import Std.Data.HashSet
+-import Metamath.ByteSliceCompat
++module
++
++meta import Metamath.Tools.DerivedObservers
++public import Std.Data.HashMap
++public import Std.Data.HashSet
++public import Metamath.ByteSliceCompat
++
++@[expose] public section
+ set_option linter.unnecessarySimpa false
+ set_option linter.unusedSimpArgs false
+ 
+@@ -55,7 +60,9 @@
+ inductive CompressedInvalidBytePolicy where
+   | reject
+   | ignore
+-  deriving DecidableEq, Repr, Inhabited
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Verify.CompressedInvalidBytePolicy
++deriving instance Inhabited for _root_.Metamath.Verify.CompressedInvalidBytePolicy
+ 
+ /-- Placement policy for the postfix compressed-proof save marker.
+ 
+@@ -65,7 +72,9 @@
+ inductive CompressedSavePlacement where
+   | immediatelyAfterUse
+   | repeatableAfterUse
+-  deriving DecidableEq, Repr, Inhabited
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Verify.CompressedSavePlacement
++deriving instance Inhabited for _root_.Metamath.Verify.CompressedSavePlacement
+ 
+ /-- Admission policy for hypothesis labels in the explicit parenthesized
+ header of a compressed proof.
+@@ -77,7 +86,9 @@
+ inductive CompressedHeaderHypothesisPolicy where
+   | nonmandatoryOnly
+   | anyActive
+-  deriving DecidableEq, Repr, Inhabited
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Verify.CompressedHeaderHypothesisPolicy
++deriving instance Inhabited for _root_.Metamath.Verify.CompressedHeaderHypothesisPolicy
+ 
+ /-- Finality policy at the physical end of an included file.
+ 
+@@ -89,7 +100,9 @@
+   | strict
+   | spliceExceptComments
+   | spliceAll
+-  deriving DecidableEq, Repr, Inhabited
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Verify.ChildFileBoundaryPolicy
++deriving instance Inhabited for _root_.Metamath.Verify.ChildFileBoundaryPolicy
+ 
+ /-- Configuration flags for spec interpretation choices.
+     Each flag represents an independent policy decision.
+@@ -133,7 +146,8 @@
+   -- modes instead canonicalize (realPath) and resolve relative to the
+   -- including file.
+   literalIncludePaths    : Bool := false
+-  deriving DecidableEq, Repr
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Verify.ModeConfig
+ 
+ instance : Inhabited ModeConfig := ⟨{}⟩
+ 
+@@ -214,7 +228,9 @@
+   | exe
+   | permissive
+   | sound
+-  deriving DecidableEq, Repr, Inhabited
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Verify.VerifierMode
++deriving instance Inhabited for _root_.Metamath.Verify.VerifierMode
+ 
+ namespace VerifierMode
+ 
+@@ -317,7 +333,8 @@
+ inductive Sym
+   | const (c : String)
+   | var (v : String)
+-  deriving Inhabited, DecidableEq, Repr
++  deriving Inhabited, DecidableEq
++derive_exposed_repr _root_.Metamath.Verify.Sym
+ 
+ def Sym.isVar : Sym → Bool
+   | .const _ => false
+@@ -441,7 +458,9 @@
+   | betweenSteps
+   | openIndex (accumulator : Nat)
+   | justCompletedStep
+-  deriving DecidableEq, Repr, Inhabited
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Verify.CompressedPhase
++deriving instance Inhabited for _root_.Metamath.Verify.CompressedPhase
+ 
+ def CompressedPhase.accumulator : CompressedPhase → Nat
+   | .openIndex accumulator => accumulator
+@@ -490,7 +509,9 @@
+ /-- Structured payload for compressed-proof save errors. -/
+ inductive CompressedSaveError where
+   | cantSaveEmptyStack (stackSize : Nat)
+-  deriving DecidableEq, Repr, Inhabited
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Verify.CompressedSaveError
++deriving instance Inhabited for _root_.Metamath.Verify.CompressedSaveError
+ 
+ namespace ProofState
+ 
+@@ -581,7 +602,9 @@
+   | mandatoryHypothesisInCompressedHeader
+   | commentDelimiterInToken
+   | commentIllegalByte
+-  deriving DecidableEq, Repr, Inhabited
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Verify.ParseErrorCode
++deriving instance Inhabited for _root_.Metamath.Verify.ParseErrorCode
+ /-- Reviewer-facing alias: verifier diagnostics include parse and proof-check phases. -/
+ abbrev VerifyErrorCode := ParseErrorCode
+ 
+@@ -611,7 +634,9 @@
+   include-resolution budget), not a Metamath source-conformance clause: the
+   spec imposes no such limits. -/
+   | impl_resourceBound
+-  deriving DecidableEq, Repr, Inhabited
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Verify.SpecClause
++deriving instance Inhabited for _root_.Metamath.Verify.SpecClause
+ 
+ namespace ParseErrorCode
+ 
+@@ -909,7 +934,9 @@
+   | unclosedAx
+   | unclosedThm
+   | unclosedProof
+-  deriving DecidableEq, Repr, Inhabited
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Verify.DoneModeError
++deriving instance Inhabited for _root_.Metamath.Verify.DoneModeError
+ 
+ namespace DoneModeError
+ 
+@@ -948,7 +975,9 @@
+   | nestedCommentDelimiter
+   | commentDelimiterInToken
+   | commentIllegalByte (byte : UInt8)
+-  deriving DecidableEq, Repr, Inhabited
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Verify.TokenFormError
++deriving instance Inhabited for _root_.Metamath.Verify.TokenFormError
+ 
+ namespace TokenFormError
+ 
+@@ -992,7 +1021,9 @@
+   | tokenNotVariable (sym : String)
+   | tokenNotConstantOrVariable (sym : String)
+   | topLevelEssentialNotAllowed
+-  deriving DecidableEq, Repr, Inhabited
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Verify.ScopeDeclError
++deriving instance Inhabited for _root_.Metamath.Verify.ScopeDeclError
+ 
+ namespace ScopeDeclError
+ 
+@@ -1062,7 +1093,9 @@
+   | mandatoryHypothesisNotFoundInDatabase (label : String)
+   | hypothesisNotFound (label : String)
+   | mandatoryHypothesisInCompressedHeader (label : String)
+-  deriving DecidableEq, Repr, Inhabited
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Verify.ProofCheckError
++deriving instance Inhabited for _root_.Metamath.Verify.ProofCheckError
+ 
+ namespace ProofCheckError
+ 
+@@ -1113,7 +1146,9 @@
+ inductive TheoremFinalityError where
+   | theoremMoreThanOneStackElement (stackSize : Nat)
+   | theoremClaimMismatch (claim : Formula) (top : Formula)
+-  deriving DecidableEq, Repr, Inhabited
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Verify.TheoremFinalityError
++deriving instance Inhabited for _root_.Metamath.Verify.TheoremFinalityError
+ 
+ namespace TheoremFinalityError
+ 
+@@ -1148,7 +1183,9 @@
+   | emptyPathBeforeNormalization (file : String)
+   | pathEmptyAfterNormalization (origPath file : String)
+   | readFailure (name path err : String)
+-  deriving DecidableEq, Repr, Inhabited
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Verify.IncludeError
++deriving instance Inhabited for _root_.Metamath.Verify.IncludeError
+ 
+ namespace IncludeError
+ 
+@@ -1210,7 +1247,9 @@
+   | theoremFinality (err : TheoremFinalityError)
+   | compressedSave (err : CompressedSaveError)
+   | internalGate (allowDup : Bool) (wellFormed : Bool) (assertDv : Bool)
+-  deriving DecidableEq, Repr, Inhabited
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Verify.ErrorEvidence
++deriving instance Inhabited for _root_.Metamath.Verify.ErrorEvidence
+ 
+ namespace ErrorEvidence
+ 
+@@ -1243,7 +1282,9 @@
+   | scopeDecl (err : ScopeDeclError)
+   | proofCheck (err : ProofCheckError)
+   | compressedSave (err : CompressedSaveError)
+-  deriving DecidableEq, Repr, Inhabited
++  deriving DecidableEq
++derive_exposed_repr _root_.Metamath.Verify.ProofCheckFail
++deriving instance Inhabited for _root_.Metamath.Verify.ProofCheckFail
+ 
+ namespace ProofCheckFail
+ 
+--- a/Metamath/Verify/Clause.lean
++++ b/Metamath/Verify/Clause.lean
+@@ -1,4 +1,8 @@
+-import Metamath.Verify
++module
++
++public import Metamath.Verify
++
++@[expose] public section
+ 
+ namespace Metamath
+ namespace Verify
+--- a/Metamath/Verify/Conformance.lean
++++ b/Metamath/Verify/Conformance.lean
+@@ -1,6 +1,10 @@
+-import Metamath.Verify
+-import Metamath.Verify.Clause
+-import Metamath.Verify.DB
++module
++
++public import Metamath.Verify
++public import Metamath.Verify.Clause
++public import Metamath.Verify.DB
++
++@[expose] public section
+ 
+ namespace Metamath
+ namespace Verify
+--- a/Metamath/Verify/DB.lean
++++ b/Metamath/Verify/DB.lean
+@@ -1,9 +1,13 @@
+-import Metamath.Verify
+-import Metamath.Verify.DBConfig
+-import Metamath.Verify.DBCheckHyp
+-import Metamath.Verify.DBPredicate
+-import Metamath.Verify.DBSemantic
+-import Metamath.Verify.DBPayload
++module
++
++public import Metamath.Verify
++public import Metamath.Verify.DBConfig
++public import Metamath.Verify.DBCheckHyp
++public import Metamath.Verify.DBPredicate
++public import Metamath.Verify.DBSemantic
++public import Metamath.Verify.DBPayload
++
++@[expose] public section
+ 
+ namespace Metamath
+ namespace Verify
+--- a/Metamath/Verify/DBCheckHyp.lean
++++ b/Metamath/Verify/DBCheckHyp.lean
+@@ -1,4 +1,8 @@
+-import Metamath.Verify
++module
++
++public import Metamath.Verify
++
++@[expose] public section
+ 
+ namespace Metamath
+ namespace Verify
+--- a/Metamath/Verify/DBConfig.lean
++++ b/Metamath/Verify/DBConfig.lean
+@@ -1,4 +1,8 @@
+-import Metamath.Verify
++module
++
++public import Metamath.Verify
++
++@[expose] public section
+ 
+ namespace Metamath
+ namespace Verify
+--- a/Metamath/Verify/DBPayload.lean
++++ b/Metamath/Verify/DBPayload.lean
+@@ -1,4 +1,8 @@
+-import Metamath.Verify.DBSemantic
++module
++
++public import Metamath.Verify.DBSemantic
++
++@[expose] public section
+ 
+ namespace Metamath
+ namespace Verify
+--- a/Metamath/Verify/DBPredicate.lean
++++ b/Metamath/Verify/DBPredicate.lean
+@@ -1,4 +1,8 @@
+-import Metamath.Verify
++module
++
++public import Metamath.Verify
++
++@[expose] public section
+ 
+ namespace Metamath
+ namespace Verify
+--- a/Metamath/Verify/DBSemantic.lean
++++ b/Metamath/Verify/DBSemantic.lean
+@@ -1,4 +1,8 @@
+-import Metamath.Verify
++module
++
++public import Metamath.Verify
++
++@[expose] public section
+ 
+ namespace Metamath
+ namespace Verify
+--- a/Metamath/Verify/ParserPost.lean
++++ b/Metamath/Verify/ParserPost.lean
+@@ -1,5 +1,9 @@
+-import Metamath.Verify
+-import Metamath.Verify.ParserState
++module
++
++public import Metamath.Verify
++public import Metamath.Verify.ParserState
++
++@[expose] public section
+ 
+ namespace Metamath
+ namespace Verify
+--- a/Metamath/Verify/ParserState.lean
++++ b/Metamath/Verify/ParserState.lean
+@@ -1,5 +1,9 @@
+-import Metamath.Verify
+-import Metamath.Verify.DB
++module
++
++public import Metamath.Verify
++public import Metamath.Verify.DB
++
++@[expose] public section
+ 
+ set_option linter.unusedSimpArgs false
+ set_option linter.unnecessarySimpa false
+--- a/Metamath/Verify/Stability.lean
++++ b/Metamath/Verify/Stability.lean
+@@ -1,5 +1,9 @@
+-import Metamath.Verify
+-import Metamath.Verify.ParserPost
++module
++
++public import Metamath.Verify
++public import Metamath.Verify.ParserPost
++
++@[expose] public section
+ 
+ namespace Metamath
+ namespace Verify
+--- a/Metamath/WellFormedness.lean
++++ b/Metamath/WellFormedness.lean
+@@ -2,9 +2,13 @@
+ # Metamath.WellFormedness
+ Foundational well-formedness predicates that capture parser guarantees.
+ -/
+-import Std.Data.HashMap.Lemmas
+-import Metamath.Verify
+-import Metamath.ArrayListExt
++module
++
++public import Std.Data.HashMap.Lemmas
++public import Metamath.Verify
++public import Metamath.ArrayListExt
++
++@[expose] public section
+ set_option linter.unnecessarySimpa false
+ set_option linter.unusedSimpArgs false
+ 

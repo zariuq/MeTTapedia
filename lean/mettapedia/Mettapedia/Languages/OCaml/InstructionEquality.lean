@@ -1,4 +1,6 @@
-import Mettapedia.Languages.OCaml.PatternEquality
+module
+
+public import Mettapedia.Languages.OCaml.PatternEquality
 
 /-!
 # Exact executable equality for indexed OCaml instructions
@@ -7,6 +9,8 @@ The reflection theorem retains patterns, constructor identities, literal
 kinds, code references and authored clause order. This is a source-reading
 check for handler reuse, not a hash or an alpha-equivalence approximation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

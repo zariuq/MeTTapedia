@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeRecursiveRootComputation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeBranchReturnExecution
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeRecursiveRootComputation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeBranchReturnExecution
 
 /-!
 # Checked certificate execution for every declared native root
@@ -13,6 +15,9 @@ This executes selected declared roots, not arbitrary contextual steps or a
 normalization strategy. The raw source/target decoder remains the authority
 for the selected computation's endpoints.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

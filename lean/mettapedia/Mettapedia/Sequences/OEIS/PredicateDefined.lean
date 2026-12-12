@@ -1,8 +1,10 @@
-import Mathlib.Data.Nat.Factorial.Basic
-import Mathlib.NumberTheory.PrimeCounting
-import Mettapedia.Sequences.OEIS.Elementary49
-import Mettapedia.Sequences.OEIS.OrderedPredicate
-import Mettapedia.Sequences.OEIS.QuadraticFormSeven
+module
+
+public import Mathlib.Data.Nat.Factorial.Basic
+public import Mathlib.NumberTheory.PrimeCounting
+public import Mettapedia.Sequences.OEIS.Elementary49
+public import Mettapedia.Sequences.OEIS.OrderedPredicate
+public import Mettapedia.Sequences.OEIS.QuadraticFormSeven
 
 /-!
 # Predicate-defined OEIS specifications
@@ -12,6 +14,8 @@ They are independent of candidate programs.  `OrderedPredicate.spec` makes the
 domain explicit when it is not yet known whether a predicate has infinitely
 many witnesses.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Sequences.OEIS.PredicateDefined
 

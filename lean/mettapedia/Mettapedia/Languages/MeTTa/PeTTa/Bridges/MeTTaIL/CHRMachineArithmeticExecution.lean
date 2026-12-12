@@ -1,11 +1,16 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachineValueExecution
-import Mathlib.Algebra.Order.Group.Int
-import Mathlib.Tactic.Ring
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachineValueExecution
+public import Mathlib.Algebra.Order.Group.Int
+public import Mathlib.Tactic.Ring
 
 /-! The CHR machine source executes as `Mettapedia.Languages.CHR.Machine`:
 integer arithmetic. Quotient and remainder come from the long division of
 the magnitudes and truncate toward zero; modulo is the target's floor
 remainder; expressions evaluate as `CHR.IntExpr.eval`. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

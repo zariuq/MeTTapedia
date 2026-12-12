@@ -1,7 +1,9 @@
-import Mettapedia.Machines.TIsa.X86SubByteImmediate
-import Mettapedia.Machines.TIsa.X86MaskedFlags
-import Mettapedia.Machines.TIsa.X86SignExtension
-import Mettapedia.Machines.TIsa.ScalarInstructions
+module
+
+public import Mettapedia.Machines.TIsa.X86SubByteImmediate
+public import Mettapedia.Machines.TIsa.X86MaskedFlags
+public import Mettapedia.Machines.TIsa.X86SignExtension
+public import Mettapedia.Machines.TIsa.ScalarInstructions
 
 /-!
 # Original fetched 64-bit immediate SHL, SHR and SAR
@@ -11,6 +13,9 @@ This module proves its C1 /4, /5 and /7 register cases through the original fetc
 and dispatch, including immediate reads, masked counts, flags and frames.
 Narrow widths and complete source-template joins remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

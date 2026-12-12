@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
 
 /-! # Authored Lean, MeTTa and Megalodon bridge sources -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterface.Controls
 

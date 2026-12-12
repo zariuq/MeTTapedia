@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationClosed
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationEqualizers
-import Mettapedia.GSLT.Core.RelativeClosedInterpretationPreservationControls
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationClosed
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationEqualizers
+public import Mettapedia.GSLT.Core.RelativeClosedInterpretationPreservationControls
 
 /-!
 # Complete witnesses through a weak closed presentation
@@ -10,6 +12,8 @@ images of products have an outer wrapper, while products of its images have
 two separately wrapped components. Canonical comparisons retain both values.
 Normalization also retains the independently supplied negation arrow.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

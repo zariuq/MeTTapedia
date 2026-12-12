@@ -1,5 +1,9 @@
-import Mettapedia.Ethics.Core
-import Mettapedia.Ethics.Theory
+module
+
+public import Mettapedia.Ethics.Core
+public import Mettapedia.Ethics.Theory
+
+@[expose] public section
 
 set_option autoImplicit false
 

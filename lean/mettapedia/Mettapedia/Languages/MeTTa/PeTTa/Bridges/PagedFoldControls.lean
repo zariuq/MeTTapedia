@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PagedFoldSourceBoundary
-import Mettapedia.Languages.MeTTa.PeTTa.PagedFoldLedger
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PagedFoldSourceBoundary
+public import Mettapedia.Languages.MeTTa.PeTTa.PagedFoldLedger
 
 /-! Actual callback pages, source debits, prefixes and pre-execution refusals. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

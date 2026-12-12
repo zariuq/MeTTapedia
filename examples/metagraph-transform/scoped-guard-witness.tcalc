@@ -1,0 +1,7 @@
+(store set)
+(step every)
+(guard-check a b)
+(guard-check b b)
+(rule apart (read (guard-check $left $right)) (check (/= $left $right)) (make (kept $left $right)))
+(rule good (read (kept a b)) (make (reached 1)))
+(rule bad (read (kept b b)) (make (reached 2)))

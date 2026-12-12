@@ -1,7 +1,9 @@
-import Mathlib.Algebra.Group.Basic
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.Distinction.CausalGluing
+module
+
+public import Mathlib.Algebra.Group.Basic
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.Distinction.CausalGluing
 
 /-!
 # Compositional valuations of proof-relevant events
@@ -13,6 +15,8 @@ events in a `PartialMonoid`; chronological histories fold through that
 algebra.  Independent valuations combine by product, and valuations pull back
 along event encodings.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.IndexedEventValuation
 

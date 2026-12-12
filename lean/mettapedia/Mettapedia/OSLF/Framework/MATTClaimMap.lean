@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.Framework.MATTProvableNow
-import Mettapedia.OSLF.Framework.MATTFragment
-import Mettapedia.OSLF.Framework.Mode2SkeletonLaws
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.LanguageMorphism
+module
+
+public import Mettapedia.OSLF.Framework.MATTProvableNow
+public import Mettapedia.OSLF.Framework.MATTFragment
+public import Mettapedia.OSLF.Framework.Mode2SkeletonLaws
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.LanguageMorphism
 
 /-!
 # MATTClaimMap
@@ -11,6 +13,9 @@ Conservative claim map for currently formalized MaTT-style structure in OSLF.
 Scope is intentionally restricted to runtime/behavioral indexed doctrine,
 morphism transport, and mode-skeleton coherence.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.MATTClaimMap
 

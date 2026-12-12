@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Causality.HistoryCover
-import Mettapedia.GSLT.Causality.EventConcurrency
-import Mathlib.Algebra.FreeMonoid.Basic
+module
+
+public import Mettapedia.GSLT.Causality.HistoryCover
+public import Mettapedia.GSLT.Causality.EventConcurrency
+public import Mathlib.Algebra.FreeMonoid.Basic
 
 /-!
 # The history construction
@@ -34,6 +36,8 @@ that precise and proves what it buys.
   descends through an erasure exactly when the erasure lies below the
   valuation's own erasure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

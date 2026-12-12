@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.Query
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.SourceCompleteness
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.Query
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.SourceCompleteness
 
 /-!
 # Complete automatic finite contextual native membership
@@ -13,6 +15,9 @@ A semantic counterexample retains a particular admitted input and proves
 that no source firing can answer it. Failed evidence before settlement has
 no such force.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

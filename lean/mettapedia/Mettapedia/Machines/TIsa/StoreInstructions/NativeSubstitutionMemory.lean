@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionCommit
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionCommit
 
 /-!
 # Physical separation for staging one native remap
@@ -6,6 +8,9 @@ import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionCommit
 Disjoint canonical ranges, rather than assumed effects of a
 rewrite, justify retaining the other initialized views.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

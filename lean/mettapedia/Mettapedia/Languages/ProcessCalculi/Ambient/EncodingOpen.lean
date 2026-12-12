@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingMoves
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingMoves
 
 /-!
 # Opening in located form
@@ -8,6 +10,9 @@ block of the ambient's location: the capability and the ambient's marker. The ca
 it stood, and the marker is left opened (`openedForm`): what stands at the ambient's location then stands where the
 ambient stood, which is how an opened marker reads back (`decode_opened`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

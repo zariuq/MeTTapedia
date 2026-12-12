@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.Derivation.Machine
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Machine
 
 /-!
 # The instruction set of the transform calculus
@@ -49,6 +51,8 @@ loop's simulation. Against t-ISA (`TIsa/SEMANTICS.txt`):
   determinate goals over bindings and the store (`TEST`), opening a rule's match (`OPEN`), and
   publication (`TAKE`, `MAKE`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaTemplateInstantiation
-import Mettapedia.GSLT.Parsing.SourceIntegerProviderNativeType
+module
+
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaTemplateInstantiation
+public import Mettapedia.GSLT.Parsing.SourceIntegerProviderNativeType
 
 /-!
 # Selected generated PeTTa ground conditions
@@ -10,6 +12,9 @@ instantiation boundary. A value supplied through a variable is not revisited
 as expression syntax. Mathematical Int is explicit; no fixed-width C
 arithmetic, whole PeTTa evaluator or provider-body interpreter is asserted.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.GeneratedPeTTaGroundCondition
 

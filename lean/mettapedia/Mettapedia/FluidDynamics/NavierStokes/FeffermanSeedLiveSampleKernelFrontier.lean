@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.FeffermanSeedLiveOperatorFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.FeffermanSeedLiveOperatorFrontier
 
 /-!
 # Seed/Live Sample-Kernel Pressure-Seeded Frontier
@@ -7,6 +9,8 @@ This file specializes the non-pointwise operator shell to a finite sampled
 kernel family.  The candidate at `x` is a finite linear combination of seeded
 and live samples taken at anchor maps.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

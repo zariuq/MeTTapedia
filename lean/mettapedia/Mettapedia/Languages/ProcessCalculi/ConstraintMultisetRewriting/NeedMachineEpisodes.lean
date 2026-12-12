@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachineInvariant
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachineInvariant
 
 /-!
 # One source instruction as an actual transform episode
@@ -8,6 +10,9 @@ job's copy rules, and its matching commit. It is defined entirely using
 ordinary firings, without a source-instruction or decoding premise. The
 source comparison is then proved using the global running/waiting invariant.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

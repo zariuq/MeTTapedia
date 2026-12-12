@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ChannelSeparation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ChannelSeparation
 
 /-!
 # Channel separation by any structural observation
@@ -9,6 +11,8 @@ natural-valued channel observation invariant under structural congruence,
 including closed reflective names. A zero count proves quiescence even when
 structural congruence can rearrange the process.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.StrategySyntax
-import Mettapedia.GSLT.Control.EvaluationStrategyExpressivity
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.StrategySyntax
+public import Mettapedia.GSLT.Control.EvaluationStrategyExpressivity
 
 /-! # Recovering sequential demand from an unordered family of one-hole clauses -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.AuthoredEvaluation.Focus
 open Declaration (FieldContext fieldContexts)
@@ -15,10 +20,10 @@ def shape (r : FieldContext) : Shape := (r.hole,r.prerequisites)
 def Represents (rows : List FieldContext) (order : List Nat) : Prop :=
   order.Nodup ∧ (rows.map shape).Perm ((fieldContexts [] order).map shape)
 
-private def atRank (rows : List Shape) (rank : Nat) : List Nat :=
+def atRank (rows : List Shape) (rank : Nat) : List Nat :=
   rows.filterMap fun row => if row.2.card = rank then some row.1 else none
 
-private def candidate (rows : List FieldContext) := (List.finRange rows.length).flatMap fun (i : Fin rows.length) => atRank (rows.map shape) i.val
+def candidate (rows : List FieldContext) := (List.finRange rows.length).flatMap fun (i : Fin rows.length) => atRank (rows.map shape) i.val
 
 /-- Rank determines the only possible sequence. Checking the actual
 prerequisites also catches gaps and cycles with the right rank counts. -/

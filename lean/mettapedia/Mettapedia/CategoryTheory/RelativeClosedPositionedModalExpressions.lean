@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicPresentation
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicPresentation
 
 /-!
 # Authored complete-input expressions for positioned modalities
@@ -13,6 +15,8 @@ These expressions are reusable raw constituents. A modality declaration
 must additionally retain an authored rewrite and selected position; an
 arbitrary collection of arrows does not itself supply those origins.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

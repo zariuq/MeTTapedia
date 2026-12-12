@@ -1,7 +1,9 @@
-import Mettapedia.UniversalAI.ReflectiveOracles.FixedPoints
-import Mathlib.Topology.Algebra.Monoid
-import Mathlib.Topology.Algebra.Order.Field
-import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+module
+
+public import Mettapedia.UniversalAI.ReflectiveOracles.FixedPoints
+public import Mathlib.Topology.Algebra.Monoid
+public import Mathlib.Topology.Algebra.Order.Field
+public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 
 /-!
 # Nash equilibria of games with two actions, from reflective oracles
@@ -37,6 +39,8 @@ who is indifferent may be answered at random.
 * Fallenstein, Taylor & Christiano (2015). "Reflective Oracles: A Foundation
   for Classical Game Theory", Section 4
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

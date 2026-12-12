@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeIdleTransition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeIdleTransition
 
 /-!
 # A real idle firing activates a guarded private tuple offer
@@ -7,6 +9,9 @@ The input guard allocates a private call channel only after receiving its
 original unary datum. Its real lowered step and the original source step
 admit a reconstructed runtime witness with no pending private debt.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationOrbitPort
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEContinuationSupport
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECoherentTraceNames
-import Mettapedia.Languages.MeTTa.HE.EquationFrontierAgreement
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSequence
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationOrbitPort
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEContinuationSupport
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECoherentTraceNames
+public import Mettapedia.Languages.MeTTa.HE.EquationFrontierAgreement
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSequence
 
 /-!
 # An equation lookup under a retained name correspondence
@@ -12,6 +14,9 @@ its suspended parents. Add the published trace and any externally visible names.
 are fixed by the orbit choice, not added to the query's exclusion set. In particular a
 source choice may still share a name with an earlier answer that a local query cannot see.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionLaunchScheduledStep
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionLaunchScheduledStep
 
 /-!
 # Selection of the compressed assertion launcher
@@ -6,6 +8,9 @@ import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionLaunchScheduledS
 The scheduler calculation is inherited from the generic cursor inventory
 after the assembled space's supported directives have been identified.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

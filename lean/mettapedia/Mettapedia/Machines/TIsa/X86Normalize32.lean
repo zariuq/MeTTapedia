@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86Extend32
-import Mettapedia.Machines.TIsa.X86FetchEntry
+module
+
+public import Mettapedia.Machines.TIsa.X86Extend32
+public import Mettapedia.Machines.TIsa.X86FetchEntry
 
 /-!
 # One-instruction normalization of 32-bit carriers
@@ -8,6 +10,9 @@ MOV32 zero extension and MOVSXD sign extension use their original fetched
 instruction contracts. Each code list has its exact length, without padding.
 Only the source value needs a physical readback; the destination may alias it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86Normalize32

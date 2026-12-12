@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.Specialize
-import Mettapedia.Machines.VersionedValidation.Versions
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.Specialize
+public import Mettapedia.Machines.VersionedValidation.Versions
 
 /-!
 # Retaining compiled conditions across theory edits
@@ -10,6 +12,9 @@ preserves the question's full ordered list, including an empty list. An invalid 
 before the machine uses it; the ordinary question runs at the current snapshot. None of these
 operations publishes a firing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

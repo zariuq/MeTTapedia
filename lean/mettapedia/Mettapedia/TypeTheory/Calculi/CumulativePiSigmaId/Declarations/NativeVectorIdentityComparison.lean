@@ -1,11 +1,16 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllParameterInterpretation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeIdentityCongruence
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeIdentity
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListMaps
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllUniverseMaps
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllUniverseMapPrograms
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.DeclarationConstantTransport
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.HeadMorphism
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllParameterInterpretation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeIdentityCongruence
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeIdentity
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListMaps
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllUniverseMaps
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllUniverseMapPrograms
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.DeclarationConstantTransport
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.HeadMorphism
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # Compatible native Vector and identity declarations
@@ -79,7 +84,7 @@ theorem identityInclusion : (extendRules Tower.rules identitySignature).Morphism
   extensionMorphism Tower.rules (Signature.merge_right compatible)
 
 /-- The Vector package by itself has no identity-eliminator declaration. -/
-theorem identity_absent_from_vector : vectorSignature.entries Intrinsic.identityEliminateName = none := rfl
+theorem identity_absent_from_vector : vectorSignature.entries Intrinsic.identityEliminateName = none := by rfl
 
 theorem forward_formed : FormationSensitive.Judgment rules NativeVectorAll.Universes.context
     NativeVectorAll.Universes.CumulativeElimination.EvidenceMaps.forward
@@ -750,3 +755,5 @@ theorem upper_equal : Equal rules context
 end AllComputation.Cons
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeVectorIdentityComparison
+
+end

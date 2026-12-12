@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Stores
+module
+
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Stores
 
 /-!
 # Tables: stores that list their rows
@@ -15,6 +17,9 @@ its complement: asked about the complement, it answers a first-order tuple it do
 - Tables plug in together (`tablesEnv`). A name declared by one table only is answered by that table alone
   (`mem_tablesEnv_tuples_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

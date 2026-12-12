@@ -1,6 +1,10 @@
-import Mettapedia.Languages.GF.GFRealSyntaxNTTDiagnostics
-import Mettapedia.Languages.GF.GeneratedBridgeConformance
-import Mettapedia.OSLF.Framework.CategoryBridge
+module
+
+public import Mettapedia.Languages.GF.GFRealSyntaxNTTDiagnostics
+public import Mettapedia.Languages.GF.GeneratedBridgeConformance
+public import Mettapedia.OSLF.Framework.CategoryBridge
+
+@[expose] public section
 
 /-!
 # Real GFCore OSLF → NTT Diagnostics
@@ -147,3 +151,5 @@ theorem paperPresentSentenceOrbitFiber_contains_seed :
   exact ⟨paperSSort, SortPath.nil, by simp [paperSId, pathSem]⟩
 
 end Mettapedia.Languages.GF.GFCoreNTTDiagnostics
+
+end

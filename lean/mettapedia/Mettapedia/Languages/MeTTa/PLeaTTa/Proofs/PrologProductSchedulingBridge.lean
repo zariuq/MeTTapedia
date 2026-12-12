@@ -10,7 +10,12 @@ Main exports:
   SegmentedRepresentativeProductActivation.segmentedActiveProductRelates,
   SegmentedActiveProductRelates.afterBodyAnswer
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivatedProductStepBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivatedProductStepBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologProductSchedulingBridge
 

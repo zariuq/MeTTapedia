@@ -1,7 +1,11 @@
-import Mettapedia.Tools.AuditStandardAxioms
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SharedAdmission
+module
+
+public import Mettapedia.Tools.AuditStandardAxioms
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SharedAdmission
 
 /-! # Axiom audit for the shared-admission development -/
+
+@[expose] public section
 
 #audit_standard_axioms [
   Mettapedia.GSLT.LanguageDef.Collections.TypedCalls,

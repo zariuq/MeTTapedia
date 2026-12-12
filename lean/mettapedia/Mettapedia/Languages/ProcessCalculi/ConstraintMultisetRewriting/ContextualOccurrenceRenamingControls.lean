@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseOccurrenceRenaming
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleCutRenaming
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualAtomicIdentityControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseOccurrenceRenaming
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleCutRenaming
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualAtomicIdentityControls
 
 /-!
 # Renamed conditional rows retain multiplicity, pending equations and old cuts
@@ -11,6 +13,9 @@ Injective allocation names preserve their count; collapsing both names does
 not. A computed clause retains both pending row uses and has an actual
 native firing. A conflicting read and a previously false guard stay refused.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

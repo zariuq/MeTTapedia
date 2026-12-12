@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.InternalPredicateFunctionObjectMaps
-import Mettapedia.CategoryTheory.InternalPredicateLogicalUniqueness
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers
+module
+
+public import Mettapedia.CategoryTheory.InternalPredicateFunctionObjectMaps
+public import Mettapedia.CategoryTheory.InternalPredicateLogicalUniqueness
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers
 
 /-!
 # Quantifier preservation derived from finite-limit closed maps
@@ -12,6 +14,8 @@ and the two unit/counit diagrams then construct both target quantifiers.
 Their independently earned uniqueness determines the complete operation
 arrows; quantifier preservation is a consequence, not an input field.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

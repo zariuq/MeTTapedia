@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyBKMBridge
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyBKMBridge
 
 /-!
 # Navier-Stokes scaling status
@@ -8,6 +10,8 @@ promote finite-energy or BKM-style evidence into a global regularity claim.  A
 route is not scaling-cleared until its critical-norm, supercritical-upgrade,
 and averaged-equation compatibility checks have explicit Lean evidence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

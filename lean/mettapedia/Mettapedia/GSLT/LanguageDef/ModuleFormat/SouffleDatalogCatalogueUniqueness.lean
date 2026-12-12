@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogCatalogueCoverage
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogCatalogueCoverage
+
+@[expose] public section
 
 /-! The compiler's unique-result admission is justified against the original
 source semantics once the forest and complete catalogue checks succeed.
@@ -44,3 +48,5 @@ theorem checked_empty_has_no_source {input : String} {forestBytes identityBytes 
 #print axioms checked_empty_has_no_source
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog.CatalogueCoverage
+
+end

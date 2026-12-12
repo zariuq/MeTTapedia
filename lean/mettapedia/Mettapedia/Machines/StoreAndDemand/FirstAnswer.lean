@@ -1,4 +1,7 @@
-import Mettapedia.Machines.Cursor.Protocol
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Machines.Cursor.Protocol
 
 /-!
 # First-answer demand over a resumable producer
@@ -9,6 +12,8 @@ terminal reply. The existing cursor scheduler retains live state when its inspec
 budget ends, so neither finite production nor eventual success is assumed.
 One charged unit below counts a producer request, not a language fuel unit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -27,14 +32,16 @@ inductive Reply (Answer Fault : Type) where
   | exhausted
   | raised (fault : Fault)
   | interrupted
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.StoreAndDemand.FirstAnswer.Reply
 
 inductive Result (Answer Fault : Type) where
   | answer (value : Answer)
   | exhausted
   | raised (fault : Fault)
   | interrupted
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.StoreAndDemand.FirstAnswer.Result
 
 def protocol : IndexedPolynomial Unit (fun _ => Unit) where
   Shape _ _ := Unit

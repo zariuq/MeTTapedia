@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.NamedValueContexts
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentPublicContext
+module
+
+public import Mettapedia.TypeTheory.NamedValueContexts
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentPublicContext
 
 /-!
 # Named environments for the existing admitted service programs
@@ -14,6 +16,9 @@ These laws qualify one candidate interface. They do not choose a default
 reference mode, require a context copy or retained history, or assert that a
 lexical snapshot freezes mutable handles reachable through its bindings.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

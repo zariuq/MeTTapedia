@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CartesianModelLexTarget
-import Mettapedia.OSLF.Syntax.FiniteLimitShapes
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelLexTarget
+public import Mettapedia.OSLF.Syntax.FiniteLimitShapes
 
 /-!
 # Uniqueness of left-exact transformations on generated objects
@@ -10,6 +12,8 @@ contexts. This proves the uniqueness induction step for the relative
 finite-limit universal property. The separate assertion that every object
 of the relative presentation belongs to this closure is not assumed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

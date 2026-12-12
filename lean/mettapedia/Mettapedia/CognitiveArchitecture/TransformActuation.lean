@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.GroundFirings
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.GroundFirings
 
 /-! # Actuation at the Transform step
 
@@ -9,6 +11,9 @@ withdrawal and renewal with the actual Transform step, retaining independent
 occurrences for two grants bearing the same label. The source of a grant is
 a boundary of the modeled protocol.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.CognitiveArchitecture.TransformActuation
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
@@ -44,10 +49,10 @@ theorem veto_missing {A : SubstitutionAction T V} {label : O → T} {cmd : Propo
 namespace Visit
 open NamesOnTheStep NamesOnTheStep.IssuingControls
 open FragmentsOfTheStep.GroundFirings (ground_valid)
-private def slot : Occ := (.sym 0,0)
-private def grant (issue : ℕ) : Occ := (.sym 1,issue)
-private def receipt : Occ := (.sym 2,0)
-private def renewOrder : Occ := (.sym 3,0)
+def slot : Occ := (.sym 0,0)
+def grant (issue : ℕ) : Occ := (.sym 1,issue)
+def receipt : Occ := (.sym 2,0)
+def renewOrder : Occ := (.sym 3,0)
 
 def visit : RuleInstance Expr := ⟨[.sym 0],[.sym 1],[],[],[.sym 2]⟩
 /-- Passive deferral records a decision while retaining the open slot. -/
@@ -59,8 +64,8 @@ def withdraw : RuleInstance Expr := ⟨[.sym 1],[],[],[],[]⟩
 def renew : RuleInstance Expr := ⟨[.sym 3],[],[],[],[.sym 1]⟩
 
 def book (issue : ℕ) : Proposal Expr Occ := ⟨visit,⟨[slot],[grant issue],[receipt]⟩⟩
-private def cancel : Selection Occ := ⟨[grant 0],[],[]⟩
-private def reissue : Selection Occ := ⟨[renewOrder],[],[grant 1]⟩
+def cancel : Selection Occ := ⟨[grant 0],[],[]⟩
+def reissue : Selection Occ := ⟨[renewOrder],[],[grant 1]⟩
 
 def before : Conf := ⟨[],{slot,grant 0,renewOrder}⟩
 def cancelled := cancel.result Prod.fst withdraw before

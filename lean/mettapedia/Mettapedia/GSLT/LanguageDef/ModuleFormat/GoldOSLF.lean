@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorParts
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ContextLabels
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.StaticDecider
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Hints
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProvider
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorParts
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ContextLabels
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.StaticDecider
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Hints
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProvider
 
 /-! Executable native-type questions about operational compiler inputs. Finite
 provider rows are read in their frozen environment. Equation-free languages
@@ -10,6 +12,9 @@ use the existing certified front-door deciders; other equation theories use
 general certificate search or a supplied canonical-form interface. An unknown
 answer is retained as unknown.
 This is not a source-language or compiler adequacy theorem. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

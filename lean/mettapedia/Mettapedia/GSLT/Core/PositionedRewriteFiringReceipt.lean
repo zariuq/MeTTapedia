@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.PositionedRewriteFrameTransport
+module
+
+public import Mettapedia.GSLT.Core.PositionedRewriteFrameTransport
 
 /-!
 # Indexed authored firing receipts and their actual transported events
@@ -9,6 +11,8 @@ pullback and hence the authored event. Transport retains this data and
 recovers the entire supplied instance and event, including future inputs.
 Equality of event endpoints does not identify receipt origins.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

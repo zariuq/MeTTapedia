@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyed
-import Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax
-import Mettapedia.GSLT.LanguageDef.WellSorted
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyed
+public import Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax
+public import Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-!
 # Typing preservation for keyed reflective canonicalization
@@ -10,6 +12,9 @@ This file proves that the choice of key is irrelevant to the derived
 name/process sorting judgment: splicing, unit removal, permutation, and
 collapse all remain inside the authored process fiber.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 

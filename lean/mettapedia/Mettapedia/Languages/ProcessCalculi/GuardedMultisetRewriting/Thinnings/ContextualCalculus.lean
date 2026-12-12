@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualSharedStep
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.TierZeroKernel
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualSharedStep
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.TierZeroKernel
 
 /-!
 # Contextual reference execution uses the guarded rewriting calculus and its authority
@@ -9,6 +11,9 @@ alpha-only profile. The reference implementation preserves and reflects its
 process steps. The existing rights and theorem-space theorems consequently
 apply to this implementation without introducing a proof interpreter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

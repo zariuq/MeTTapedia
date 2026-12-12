@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.CodomainReading
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.CodomainReading
 
 /-!
 # Flex–rigid stores with unknowns at codomain positions, decided
@@ -16,6 +18,9 @@ narrows the misfit unknowns to greatest lower bounds and solves (`codNarrowSolve
 heads of the solved code. **Never stuck** on a nonempty store of the fragment, for a total greatest lower bound.
 **Decided** (`flexCod_decided`): from some budget on, a principal answer or a certified refutation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

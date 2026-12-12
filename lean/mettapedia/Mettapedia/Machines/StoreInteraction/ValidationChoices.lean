@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ValidationPolicies
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ValidationPolicies
 
 /-!
 # Validation choices form a diamond, not only an isolation ladder
@@ -8,6 +10,8 @@ takes and predicate observations, while allowing positive witnesses to remain
 historical. This is not serializable in general. The positive-witness and
 predicate-observation checks are independent requirements.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

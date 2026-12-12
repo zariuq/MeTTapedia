@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
 
 /-!
 # Stateful composition of flat calculus-language extensions
@@ -14,6 +16,9 @@ and applies its accumulated extension.  `Interchange` is an explicit
 certificate for the exceptional case where two stateful stages may be
 reordered without changing either their final state or emitted extension.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -162,10 +167,10 @@ theorem apply_comp_comm_of_interchange
 
 namespace Canary
 
-private def addType : StatefulCalculusExtension Unit Unit where
+def addType : StatefulCalculusExtension Unit Unit where
   run _ := ((), { newTypes := [TypeDecl.plain "stateful-extension:T"] })
 
-private def addTerm : StatefulCalculusExtension Unit Unit where
+def addTerm : StatefulCalculusExtension Unit Unit where
   run _ :=
     ((), { newTerms :=
       [{ label := "stateful-extension:c"
@@ -180,10 +185,10 @@ theorem type_and_term_interchange : Interchange addType addTerm := by
   · cases state
     simp [addType, addTerm, comp, CalculusLanguageExtension.comp]
 
-private def addFirstType : StatefulCalculusExtension Unit Unit where
+def addFirstType : StatefulCalculusExtension Unit Unit where
   run _ := ((), { newTypes := [TypeDecl.plain "stateful-extension:first"] })
 
-private def addSecondType : StatefulCalculusExtension Unit Unit where
+def addSecondType : StatefulCalculusExtension Unit Unit where
   run _ := ((), { newTypes := [TypeDecl.plain "stateful-extension:second"] })
 
 /-- Two stages writing distinct rows in the same ordered family do not admit

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.ProofSystem
-import Mathlib.Data.Nat.Size
+module
+
+public import Mettapedia.Languages.HOLLight.ProofSystem
+public import Mathlib.Data.Nat.Size
 
 /-!
 # Chronological HOL Light graph expansion
@@ -13,6 +15,9 @@ The correctness theorem establishes exact root theorems, shared references,
 ordered witnesses and origins. Physical-node and payload-size bounds are
 separate from an operational running-time bound for a complete translator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

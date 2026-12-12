@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMData
-import Mettapedia.Computability.PNP.ActualSwitchedLocalStructure
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMData
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalStructure
 
 /-!
 # P vs NP route bridge: actual switched-local point-block sparse-threshold ERM bit code
@@ -18,6 +20,8 @@ So exact-family identification alone closes the actual-local bounded-code
 interface, and therefore the finite predictor-image and clocked `Kpoly`
 payloads, even before any recovery argument is supplied.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

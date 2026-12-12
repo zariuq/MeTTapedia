@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveAddressedSchedules
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.InterchangeControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveAddressedSchedules
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.InterchangeControls
 
 /-! # Two guarded edits to different children of one occurrence
 The rule data, occurrence selections, count/collect premises, output
 placements and tells come from the original guarded-diamond fixture.
 Only the demand and permission observations vary. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveAddressedControls
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
@@ -17,7 +22,7 @@ local instance : DecidableEq Tree := Interchange.Ground.structuralEq
 inductive Profile where | structural | coarse | sibling | indirect | writer | unusedValue | missing | idleConfig
   deriving DecidableEq, Repr
 
-private def consult (a : Address Nat) (k : Option Tree → Q Nat Bool) : Q Nat Bool :=
+def consult (a : Address Nat) (k : Option Tree → Q Nat Bool) : Q Nat Bool :=
   Mettapedia.Machines.ReadOnlyQuery.bind (TracedFiringPolicy.full a) k
 
 /-- A saved continuation record chooses its next dependency. Its address

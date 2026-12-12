@@ -1,10 +1,15 @@
-import Mettapedia.Languages.VibeITP.Spec.ProtocolV2
+module
+
+import all Batteries.Data.Except
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolV2
 
 /-!
 Complete certificate controls for the versioned protocol. The source theorem
 comes from an admitted definition with two free parameters; no axiom instruction
 is used. The same encoded files are exported for independent native replay.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.VibeITP.Spec.ProtocolV2.Controls

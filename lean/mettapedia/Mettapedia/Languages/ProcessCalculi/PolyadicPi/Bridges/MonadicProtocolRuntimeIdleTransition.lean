@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeActivation
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeIdleUpdate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeActivation
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeIdleUpdate
 
 /-!
 # Reconstructing a mixed runtime after a selected ordinary communication
@@ -9,6 +11,9 @@ Only that activated body is normalized; the exact residual idle occurrences,
 retained servers and all pending tuple owners pass through the activation
 equations. The supplied target stays fixed and no private debt is spent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

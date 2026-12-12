@@ -1,9 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FinitePortWaiting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FinitePortWaiting
 
 /-! # Separating controls and a prefix-sharing cost family
 Independent possibility of the individual asks is not joint possibility.
 A failed catalogue search is not an impossibility certificate unless the
 needed constructors are covered. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PortChoiceControls
 open Mettapedia.Logic.LP ConjunctiveUnification PrincipalPart JointPartRequests SharedPortSkeleton
 open PortEquationPlans PortChoiceSearch
@@ -42,8 +47,8 @@ def want (o a : Nat) : Request S Nat := ⟨o,[0],.const a⟩
 
 theorem two_heads : ∀ f : S.functionSymbols, f ∈ fs := by intro f; cases f <;> simp [fs]
 
-private def need : Edge Nat := ((0,[]),0)
-private def menu (ns : List (Edge Nat)) (a : Addr Nat) := options (σ := S) fs ns a
+def need : Edge Nat := ((0,[]),0)
+def menu (ns : List (Edge Nat)) (a : Addr Nat) := options (σ := S) fs ns a
 
 private theorem both_heads (n : Nat) (a : Addr Nat) :
     (menu (List.replicate n need) a).length = 2 := by
@@ -106,8 +111,8 @@ theorem sharing_separates :
     rw [hit] at other; cases other
   · simp [JointPartWaiting.Satisfies,Holds,want,w,root,Subst.applyTerm,follow,value,S]
 
-private def anchored : Request S Nat := ⟨0,[],.app false (fun _ => .const 2)⟩
-private def one : FinitePortWaiting.Supply S :=
+def anchored : Request S Nat := ⟨0,[],.app false (fun _ => .const 2)⟩
+def one : FinitePortWaiting.Supply S :=
   FinitePortWaiting.fromIndex (σ := S) [true] (PortPossibility.maximal_covers (σ := S) true (fun _ => Nat.le_refl _))
 
 /-- Arity alone does not license a literal-head replacement. A single
@@ -137,8 +142,8 @@ theorem named_head_boundary :
     have bad := sat anchored (.head _)
     simp [Holds,anchored,w,root,follow,Subst.applyTerm_id] at bad
 
-private abbrev EmptySig : LPSignature := ⟨Bool,Unit,Empty,Empty.elim,Empty,Empty.elim⟩
-private def noHeads : FinitePortWaiting.Supply EmptySig where
+abbrev EmptySig : LPSignature := ⟨Bool,Unit,Empty,Empty.elim,Empty,Empty.elim⟩
+def noHeads : FinitePortWaiting.Supply EmptySig where
   head _ := none
   enough _ f := nomatch f
   absent _ _ f := nomatch f

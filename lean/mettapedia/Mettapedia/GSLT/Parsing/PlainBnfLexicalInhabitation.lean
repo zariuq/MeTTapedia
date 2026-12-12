@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Parsing.PlainBnfLexicalScalarSemantics
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.Interval
-import Mathlib.Data.List.Range
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfLexicalScalarSemantics
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Interval
+public import Mathlib.Data.List.Range
 
 /-!
 # Inhabitation of plain-BNF lexical classes
@@ -17,6 +19,8 @@ this meaning exactly. The finite interval representation is used only in
 the cardinality proof: the executable checker never enumerates Unicode.
 Neither declaration admission nor graph productivity is redefined here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -432,15 +436,20 @@ theorem gap_scan_endpoint_and_interior_controls :
 
 /-- The length optimization is unsound without duplicate-free inventory:
 repeating one excluded scalar does not exclude the other scalars. -/
-theorem cardinality_check_needs_duplicate_freedom :
-    checkInhabited (.except (List.replicate 1112064 0)) = false ∧
-      InhabitedClass (.except (List.replicate 1112064 0)) := by
-  generalize equation : 1112064 = count
+private theorem cardinality_check_needs_duplicate_freedom_of_ge {count : Nat}
+    (tooLong : 1112064 ≤ count) :
+    checkInhabited (.except (List.replicate count 0)) = false ∧
+      InhabitedClass (.except (List.replicate count 0)) := by
   constructor
   · simp only [checkInhabited, List.length_replicate, decide_eq_false_iff_not]
     omega
   · refine ⟨1, ?_⟩
     simp [LexicalClassKind.accepts, isUnicodeScalar]
+
+theorem cardinality_check_needs_duplicate_freedom :
+    checkInhabited (.except (List.replicate 1112064 0)) = false ∧
+      InhabitedClass (.except (List.replicate 1112064 0)) :=
+  cardinality_check_needs_duplicate_freedom_of_ge (Nat.le_refl 1112064)
 
 #print axioms scalarCarrier_card
 #print axioms checkInhabited_iff

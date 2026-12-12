@@ -1,9 +1,11 @@
-import Mettapedia.Machines.TIsa.X86LogicalWord
-import Mettapedia.Machines.TIsa.X86QwordLoad
-import Mettapedia.Machines.TIsa.X86DataStore
-import Mettapedia.Machines.TIsa.X86OutcomeLoad
-import Mettapedia.Machines.TIsa.X86Stack
-import Mettapedia.Machines.TIsa.JsonImport
+module
+
+public import Mettapedia.Machines.TIsa.X86LogicalWord
+public import Mettapedia.Machines.TIsa.X86QwordLoad
+public import Mettapedia.Machines.TIsa.X86DataStore
+public import Mettapedia.Machines.TIsa.X86OutcomeLoad
+public import Mettapedia.Machines.TIsa.X86Stack
+public import Mettapedia.Machines.TIsa.JsonImport
 
 /-!
 # Native U64 binary producer bodies for the sealed function registry
@@ -23,6 +25,9 @@ body slice are checked, but the execution theorem starts at body offset four.
 The pinned Sail model rejects opcode0F1E, so a full registered-entry execution
 theorem remains open. No landing-pad execution or CET enforcement is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -464,15 +469,15 @@ theorem artifact_body_exact (index : Fin 5) :
   fin_cases index <;> decide
 
 namespace Controls
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def controls : Vector (BitVec 64) 17 := Vector.replicate 17 0
-private def visible : Vector (BitVec 16) 6 := Vector.replicate 6 0
-private def inputByte (left right : Word) (offset : Nat) : BitVec 8 :=
+def controls : Vector (BitVec 64) 17 := Vector.replicate 17 0
+def visible : Vector (BitVec 16) 6 := Vector.replicate 6 0
+def inputByte (left right : Word) (offset : Nat) : BitVec 8 :=
   (if offset < 8 then left else right).extractLsb' (8 * (offset % 8)) 8
-private def cells (operation : Operation) (left right : Word) : List (Nat × BitVec 8) :=
+def cells (operation : Operation) (left right : Word) : List (Nat × BitVec 8) :=
   (List.range 30).map (fun offset => (X86WriteWords.physicalAddress (4096#48) offset,
     BitVec.ofNat 8 (((code operation)[offset]?).getD 0))) ++
   ((List.range 16).map (fun offset => (X86WriteWords.physicalAddress (12288#48) offset,inputByte left right offset)) ++
@@ -493,7 +498,7 @@ private theorem distinct (operation : Operation) (left right : Word) :
     decide
   exact List.pairwise_map.mp mapped
 
-private def before (operation : Operation) (left right : Word) : State :=
+def before (operation : Operation) (left right : Word) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl

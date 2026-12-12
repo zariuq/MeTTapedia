@@ -1,5 +1,7 @@
-import Mathlib.Data.Fintype.Pi
-import Mettapedia.Computability.PNP.PNPv13AppendixDLockedCore
+module
+
+public import Mathlib.Data.Fintype.Pi
+public import Mettapedia.Computability.PNP.PNPv13AppendixDLockedCore
 
 /-!
 # PNP v13: finite identity-readout locked-core family
@@ -10,6 +12,8 @@ readout predicate is the concrete identity predicate `M = z`: every fixed
 readout state has a unique message, but different accepted states over the same
 public lock carry different messages.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

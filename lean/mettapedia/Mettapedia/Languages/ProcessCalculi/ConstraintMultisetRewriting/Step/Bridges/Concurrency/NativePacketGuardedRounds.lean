@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketGuardedAdmission
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketGuardedAdmission
 
 /-!
 # Guarded native families at their actual own and pair information
@@ -8,6 +10,9 @@ whole family. Only the selected members contribute equations at an own or
 pair cut. Equation guards remain ordinary checks; the other observations
 use the concrete decoded regions, without collecting a fixed seen set.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

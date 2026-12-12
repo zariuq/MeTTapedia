@@ -20,9 +20,11 @@ as part of the QED project to formalize all possible mathematical knowledge.
 -/
 
 -- Live AutoBooks interface
-import Mettapedia.AutoBooks.Codex.SevenSketches
-import Mettapedia.AutoBooks.Codex.Jacobs
-import Mettapedia.AutoBooks.Codex.ModalHoTT
+module
+
+public import Mettapedia.AutoBooks.Codex.SevenSketches
+public import Mettapedia.AutoBooks.Codex.Jacobs
+public import Mettapedia.AutoBooks.Codex.ModalHoTT
 
 -- Archived exploratory work lives under `Mettapedia/AutoBooks/_archive`.
 -- The native Codex intuitionistic branch is currently under active repair and

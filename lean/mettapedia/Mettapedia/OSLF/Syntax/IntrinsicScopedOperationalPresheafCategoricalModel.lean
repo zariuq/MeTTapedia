@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafRuleSubstitution
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafProgramModel
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalCarrierTransportProjections
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafRuleSubstitution
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafProgramModel
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalCarrierTransportProjections
 
 /-!
 # The actual categorical operational model in clone presheaves
@@ -10,6 +12,9 @@ substitution actions and ordered rule actions in the clone presheaf category.
 Full contextual equation satisfaction of the chosen clone supplies its program
 interpretation. Arbitrary maps of presheaf stages preserve both actual actions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

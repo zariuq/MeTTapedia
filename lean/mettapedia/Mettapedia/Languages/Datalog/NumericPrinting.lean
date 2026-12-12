@@ -1,8 +1,12 @@
-import Mettapedia.Languages.Datalog.NumericSpelling
-import Std.Data.String.ToInt
-import Init.Omega
+module
+
+public import Mettapedia.Languages.Datalog.NumericSpelling
+public import Std.Data.String.ToInt
+public import Init.Omega
 
 /-! Canonical decimal printing is an inverse of the positional source reader. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Contexts.Controls.Hosting
-import Mettapedia.OSLF.Framework.PredFiniteSufficient
+module
+
+public import Mettapedia.GSLT.LanguageDef.Contexts.Controls.Hosting
+public import Mettapedia.OSLF.Framework.PredFiniteSufficient
 
 /-!
 # Preserving reduction bisimilarity is not enough
@@ -27,6 +29,9 @@ context `Join(In([-]), Out(Nil))` the image of `A` reaches `X`, and the image
 of `B` reaches `Y` or `Join(B, Nil)`; under the image of `Join([-], Nil)`,
 `X` moves and neither of the other two does.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

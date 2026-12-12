@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.V13FaithfulQuantitativeFrontiers
+module
+
+public import Mettapedia.Computability.PNP.V13FaithfulQuantitativeFrontiers
+
+@[expose] public section
 
 /-!
 # PNP v13: D.8 and full-syntax recovery
@@ -71,3 +75,5 @@ theorem not_fullPublicSyntaxReadoutHiding_of_D7_D8
 end AppendixDLockedCore
 
 end Mettapedia.Computability.PNP
+
+end

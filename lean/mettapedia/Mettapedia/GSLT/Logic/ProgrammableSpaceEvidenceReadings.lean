@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.ProgrammableSpaceEvidence
-import Mathlib.Data.List.OfFn
+module
+
+public import Mettapedia.GSLT.Logic.ProgrammableSpaceEvidence
+public import Mathlib.Data.List.OfFn
 
 /-!
 # Actual proof production and the counted Horn reading
@@ -14,6 +16,8 @@ Fact support and input-origin support are different readings of the same
 retained batch. Counts of derivations count proof choices, not independent
 observations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

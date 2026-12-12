@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.MeTTa.Formats.Textual.TextualProjection
-import Mettapedia.Languages.MM0.Kernel.VacuousDummies
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formats.Textual.TextualProjection
+public import Mettapedia.Languages.MM0.Kernel.VacuousDummies
 
 /-!
 # Structural MM0 declaration projection
@@ -16,6 +18,9 @@ A definition body enters in canonical form: its dummies are exactly those its
 expression uses, in declared order (`Kernel.Definition.Body.canonical`). A
 vacuous dummy changes no unfolding (`Kernel.Definition.unfold?_canonical`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1128,39 +1133,39 @@ theorem decoded_declaration_projects_to_existing_codec (sorts : List SortEntry) 
 
 /-! ## Scoped positive and negative controls -/
 
-private def setSort : SortEntry := ⟨"set", {}, 0⟩
-private def propSort : SortEntry := ⟨"prop", ⟨false, false, true, false⟩, 2⟩
-private def sorts : List SortEntry := [setSort, propSort]
-private def setName : Atom := TextualData.nameValue "set"
-private def propName : Atom := TextualData.nameValue "prop"
+def setSort : SortEntry := ⟨"set", {}, 0⟩
+def propSort : SortEntry := ⟨"prop", ⟨false, false, true, false⟩, 2⟩
+def sorts : List SortEntry := [setSort, propSort]
+def setName : Atom := TextualData.nameValue "set"
+def propName : Atom := TextualData.nameValue "prop"
 
-private def anonymousRegular : SourceBinder := ⟨false, none, ⟨"set", []⟩⟩
-private def boundX : SourceBinder := ⟨true, some "x", ⟨"set", []⟩⟩
-private def regularU : SourceBinder := ⟨false, some "u", ⟨"set", ["x"]⟩⟩
-private def dummyY : SourceBinder := ⟨true, some "y", ⟨"set", []⟩⟩
-private def dummyZ : SourceBinder := ⟨true, some "z", ⟨"set", []⟩⟩
-private def publicBinders : List SourceBinder := [anonymousRegular, boundX, regularU]
-private def publicSignature : SourceTermSignature := ⟨publicBinders, ⟨"set", ["x"]⟩⟩
+def anonymousRegular : SourceBinder := ⟨false, none, ⟨"set", []⟩⟩
+def boundX : SourceBinder := ⟨true, some "x", ⟨"set", []⟩⟩
+def regularU : SourceBinder := ⟨false, some "u", ⟨"set", ["x"]⟩⟩
+def dummyY : SourceBinder := ⟨true, some "y", ⟨"set", []⟩⟩
+def dummyZ : SourceBinder := ⟨true, some "z", ⟨"set", []⟩⟩
+def publicBinders : List SourceBinder := [anonymousRegular, boundX, regularU]
+def publicSignature : SourceTermSignature := ⟨publicBinders, ⟨"set", ["x"]⟩⟩
 
-private def bindEntry : SourceTermEntry :=
+def bindEntry : SourceTermEntry :=
   ⟨"bind", ⟨[⟨true, some "a", ⟨"set", []⟩⟩, ⟨false, none, ⟨"set", ["a"]⟩⟩], ⟨"set", []⟩⟩,
     4, .symbol "MM0RuntimeTextualSourceV1"⟩
-private def truthEntry : SourceTermEntry :=
+def truthEntry : SourceTermEntry :=
   ⟨"truth", ⟨[], ⟨"prop", []⟩⟩, 8, .symbol "MM0RuntimeTextualSourceV1"⟩
-private def dummyBody : Atom :=
+def dummyBody : Atom :=
   termApplicationValue "bind" [variableValue "y" setName, variableValue "x" setName] setName
-private def definedEntry : SourceTermEntry :=
+def definedEntry : SourceTermEntry :=
   ⟨"defined", publicSignature, 14, definitionSourceValue ⟨[dummyY], some dummyBody⟩⟩
-private def futureEntry : SourceTermEntry :=
+def futureEntry : SourceTermEntry :=
   ⟨"future", ⟨[], ⟨"set", []⟩⟩, 18, .symbol "MM0RuntimeTextualSourceV1"⟩
-private def truthExpression : Atom := termApplicationValue "truth" [] propName
-private def seedEntry : SourceAssertionEntry :=
+def truthExpression : Atom := termApplicationValue "truth" [] propName
+def seedEntry : SourceAssertionEntry :=
   ⟨false, "seed", ⟨publicBinders, [(some "h", truthExpression)], truthExpression⟩,
     10, .symbol "MM0RuntimeTextualSourceV1"⟩
-private def theoremEntry : SourceAssertionEntry :=
+def theoremEntry : SourceAssertionEntry :=
   ⟨true, "later", ⟨publicBinders, [(some "h1", truthExpression), (some "h2", truthExpression)], truthExpression⟩,
     20, .symbol "MM0RuntimeTextualSourceV1"⟩
-private def declarations : List SourceDeclaration :=
+def declarations : List SourceDeclaration :=
   [.term bindEntry, .term truthEntry, .assertion seedEntry, .term definedEntry,
     .term futureEntry, .assertion theoremEntry]
 

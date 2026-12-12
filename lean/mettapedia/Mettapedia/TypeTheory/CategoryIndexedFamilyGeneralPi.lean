@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.CategoryIndexedFamilyCwf
-import Mathlib.CategoryTheory.Functor.KanExtension.Pointwise
-import Mathlib.CategoryTheory.Functor.KanExtension.Adjunction
-import Mathlib.CategoryTheory.Limits.Types.Limits
+module
+
+public import Mettapedia.TypeTheory.CategoryIndexedFamilyCwf
+public import Mathlib.CategoryTheory.Functor.KanExtension.Pointwise
+public import Mathlib.CategoryTheory.Functor.KanExtension.Adjunction
+public import Mathlib.CategoryTheory.Limits.Types.Limits
 
 /-!
 # General semantic dependent products for indexed families
@@ -16,6 +18,8 @@ arbitrary substitution stability. The construction is semantic and
 noncomputable; it does not provide authored Prime syntax or executable
 conversion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

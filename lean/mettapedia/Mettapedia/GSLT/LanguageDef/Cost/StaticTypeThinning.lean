@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Cost.StaticTypeImage
-import Mettapedia.GSLT.LanguageDef.ContextRenamingTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.StaticTypeImage
+public import Mettapedia.GSLT.LanguageDef.ContextRenamingTyping
 
 /-!
 # Binder insertion in an exact static type image
@@ -8,6 +10,9 @@ The target context is partitioned by executable type decoding. Retained
 positions are exact mapped source types; rejected positions remain explicit
 foreign binders. Pattern action reuses the shared ambient-renaming traversal.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 open Mettapedia.OSLF.MeTTaIL.Syntax StructuralMorphism WellSorted

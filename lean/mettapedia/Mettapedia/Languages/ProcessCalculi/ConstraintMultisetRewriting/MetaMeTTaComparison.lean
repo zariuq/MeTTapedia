@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
-import Mettapedia.Languages.MeTTa.OSLFCore.MetaMeTTa
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
+public import Mettapedia.Languages.MeTTa.OSLFCore.MetaMeTTa
 
 /-!
 # Source answer families need separate instances in a joint constraint step
@@ -11,6 +13,8 @@ query variable, and construct an actual two-answer occurrence firing with
 private variables. They are not a uniform compiler or a whole-language
 adequacy theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

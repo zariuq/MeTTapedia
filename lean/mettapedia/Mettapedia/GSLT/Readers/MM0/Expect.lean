@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Readers.MM0.Math
-import Mettapedia.GSLT.Readers.MM0.Load
+module
+
+public import Mettapedia.GSLT.Readers.MM0.Math
+public import Mettapedia.GSLT.Readers.MM0.Load
 
 /-!
 # What an `.mm0` specification says each statement must be
@@ -21,6 +23,9 @@ renaming. A definition without a value in the `.mm0` gives only its header; a de
 variables are numbered after its arguments in order of first occurrence, with their sorts listed.
 Input and output statements are refused (not supported).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

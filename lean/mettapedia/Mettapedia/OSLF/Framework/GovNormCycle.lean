@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.GovernanceInstance
+module
+
+public import Mettapedia.OSLF.Framework.GovernanceInstance
 
 /-!
 # Governance Norm Cycle: A Proper Reactive Loop Language
@@ -32,6 +34,9 @@ def myBundle (gf : GovFrame { p : Pattern // govNormLive p }) : GovernanceDDLBun
   { acc := govNormCycleAccessibility, frame := gf }
 ```
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.GovNormCycle
 

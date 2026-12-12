@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.PresheafPosetRestriction
-import Mettapedia.OSLF.PresheafNativeType.TheoryTranslationCounterexample
+module
+
+public import Mettapedia.GSLT.Topos.PresheafPosetRestriction
+public import Mettapedia.OSLF.PresheafNativeType.TheoryTranslationCounterexample
 
 /-!
 # Positive and negative controls for native theory restriction
@@ -9,6 +11,8 @@ from preservation of predicate implication. A proper context subset closed
 under restriction preserves implication; a different singleton subset does not.
 The counterexample is reused from `TheoryTranslationCounterexample`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentProgramSchemas
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CandidateReindexing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentProgramSchemas
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CandidateReindexing
 
 /-!
 # Dependent schema programs as actual transform executions
@@ -12,6 +14,8 @@ existing dependent full step, with an independent permission predicate.
 
 The program does not select an evaluation strategy or a principal solution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

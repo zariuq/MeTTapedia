@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dedukti.GroundACU
-import Mettapedia.GSLT.Dedukti.PureTypeSystem
-import Mettapedia.GSLT.Contracts.ACGroundMatching
+module
+
+public import Mettapedia.GSLT.Dedukti.GroundACU
+public import Mettapedia.GSLT.Dedukti.PureTypeSystem
+public import Mettapedia.Algebra.Collections.ACGroundMatching
 
 /-!
 # Open homogeneous LF rules at ground ACU subjects
@@ -15,13 +17,15 @@ This extends ground rule declarations to open patterns, not the
 calculus of dependent conversion or higher-order matching.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Dedukti.GroundACU
 
 open Mettapedia.GSLT.LanguageDef.LF (Term)
 open Mettapedia.GSLT.LanguageDef.LFTyping (Ctx ctxLookup lift)
-open Mettapedia.GSLT.Contracts
+open Mettapedia.Algebra.Collections
 open ACUReplacement.GroundMatching (Template Schema)
 
 namespace Declaration
@@ -56,7 +60,7 @@ def schemaTheory (r : Schema (Fin n) d.Atom) : Theory :=
 
 theorem lookup_homogeneous (v : Fin n) :
     ctxLookup (List.replicate n d.carrierType) v.val = some d.carrierType := by
-  rw [ctxLookup_eq_getElem?, List.getElem?_replicate, if_pos v.isLt]
+  rw [ctxLookup_eq_getElem?, List.getElem?_replicate, ite_eq_left v.isLt]
   rfl
 
 theorem renderTemplate_typed (rule : Schema (Fin n) d.Atom)

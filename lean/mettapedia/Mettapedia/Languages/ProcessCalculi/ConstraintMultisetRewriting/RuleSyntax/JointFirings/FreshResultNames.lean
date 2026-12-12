@@ -1,5 +1,7 @@
-import Mathlib.Data.Finset.Basic
-import Mathlib.Logic.Equiv.List
+module
+
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Logic.Equiv.List
 
 /-!
 # Fresh CMR result identities can be aligned without moving the source
@@ -9,6 +11,8 @@ resource lemma is independent of bag/set labels, guard timing and firing
 discipline. Positions in the produced list, not arbitrary cardinalities,
 determine the correspondence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mathlib.Algebra.Group.Defs
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mathlib.Algebra.Group.Defs
 
 /-!
 # Orientation: a group acting on the data of a language
@@ -23,6 +25,8 @@ which is why the action is computed rather than declared by equations.
 The action itself is frame-normal and defers at variables (`OrientationFrame`); data words with
 variables have their normal form in `OrientationWords`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

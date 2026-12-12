@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Megalodon.ComparisonRecordingWork
+module
+
+public import Mettapedia.Languages.Megalodon.ComparisonRecordingWork
+
+@[expose] public section
 
 /-! # What the primitive equations of a finite comparison imply
 

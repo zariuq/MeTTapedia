@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.BubbleSubjectReduction
+module
+
+public import Mettapedia.TypeTheory.BubbleSubjectReduction
 
 /-!
 # The β step: when it keeps types, and why computation has to be conversion under dependency
@@ -30,6 +32,8 @@ So confluence of the rules enters typing at one place only: it gives the injecti
   typed at `Vec ((λ m. m) 0)`. A computation that types depend on has to be a conversion of the
   bubble, or the positions that types depend on have to hold terms that do not compute.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

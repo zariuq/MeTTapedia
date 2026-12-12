@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedFocus
-import Mettapedia.OSLF.Syntax.ContextualFamilyABTInstantiation
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedFocus
+public import Mettapedia.OSLF.Syntax.ContextualFamilyABTInstantiation
 
 /-! # One object representation shared by the module's scoped rules
 
@@ -8,6 +10,9 @@ empty variable context gives the same canonical object as reifying it in
 a rule's schema. With one installed symbol table its physical bytes do
 not depend on the rule's local metavariable ordinals or arities.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule.WorldObjects
 open Mettapedia.OSLF.Binding
@@ -21,7 +26,7 @@ open Mettapedia.GSLT.LanguageDef
 
 /-- A submitted object has no free schema names. This record supplies
 that empty declaration to the existing reifier. It is never executed. -/
-private def closedInput (p : Pattern) : RewriteRule := ⟨"",[],[],p,p,none⟩
+def closedInput (p : Pattern) : RewriteRule := ⟨"",[],[],p,p,none⟩
 
 def object? (l : LanguageDef) (ty : TypeExpr) (p : Pattern) :=
   reifiedObject? l (closedInput p) ⟨[],[]⟩ [] p ty

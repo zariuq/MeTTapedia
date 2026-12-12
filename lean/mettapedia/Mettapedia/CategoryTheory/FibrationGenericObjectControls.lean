@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.FibrationGenericObject
-import Mathlib.CategoryTheory.SingleObj
-import Mathlib.Data.Bool.Basic
-import Mathlib.GroupTheory.Perm.Basic
+module
+
+public import Mettapedia.CategoryTheory.FibrationGenericObject
+public import Mathlib.CategoryTheory.SingleObj
+public import Mathlib.Data.Bool.Basic
+public import Mathlib.GroupTheory.Perm.Basic
 
 /-!
 # Genericity does not force a unique total classification arrow
@@ -12,6 +14,8 @@ classifier is unique and a Cartesian arrow exists. Identity and swapping
 the points are distinct Cartesian total arrows to that same generic
 object, so the stronger total-arrow uniqueness property fails.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanFormationCorrect
-import Mettapedia.Data.List.OptionMapMReflection
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanFormationCorrect
+public import Mettapedia.Data.List.OptionMapMReflection
 
 /-!
 # Equation and program formation for result-passing compilation
@@ -10,6 +12,8 @@ the recursive expression rules. Compilation preserves and reflects these
 rules without silently dropping an equation or directive. This remains
 formation correctness, not a whole-source execution theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

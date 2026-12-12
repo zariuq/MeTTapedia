@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.TypeDefinitionPublication
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.TypeDefinitionPublication
 
 /-!
 # Execution of the three source type-definition equations
@@ -10,6 +12,9 @@ formulas then enter the actual publication tail with all live bindings intact.
 This law starts after the helper's sequential declarations; logical admission
 and execution of those preceding declarations are separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -23,7 +28,7 @@ open Effects (State)
 open Representation (registeredOperatorAtom termAtom)
 open TypeDefinitionFormation (command)
 
-private def equation : SpaceSemantics.Equation :=
+def equation : SpaceSemantics.Equation :=
   (definitionsSource.program.equations.filter (fun row => row.head == "hol-light:extend-type"))[0]'(by decide)
 
 /-- The actual source after its sequential declaration construction. -/
@@ -32,21 +37,21 @@ def sourceBody : Atom :=
   | .expression [_, _, body] => body
   | _ => .symbol "None"
 
-private def application (function argument : Atom) : Atom :=
+def application (function argument : Atom) : Atom :=
   .expression [.symbol "HOL:App", function, argument]
 
-private def firstCall : Atom := .expression [.symbol "hol-light:equation",
+def firstCall : Atom := .expression [.symbol "hol-light:equation",
   application (.var "abs") (application (.var "rep") (.var "a")), .var "a"]
-private def retractionCall : Atom := .expression [.symbol "hol-light:equation",
+def retractionCall : Atom := .expression [.symbol "hol-light:equation",
   application (.var "rep") (application (.var "abs") (.var "r")), .var "r"]
-private def secondCall : Atom := .expression [.symbol "hol-light:equation",
+def secondCall : Atom := .expression [.symbol "hol-light:equation",
   application (.var "predicate") (.var "r"), .var "retraction"]
-private def secondCases : SpaceSemantics.Cases :=
+def secondCases : SpaceSemantics.Cases :=
   [(.expression [.symbol "Some", .var "second"], TypeDefinitionPublication.sourceTail),
    (.var "malformed", .symbol "None")]
-private def secondBody : Atom := .expression [.symbol "case", secondCall,
+def secondBody : Atom := .expression [.symbol "case", secondCall,
   .expression (secondCases.map fun row => .expression [row.1, row.2])]
-private def firstCases : SpaceSemantics.Cases :=
+def firstCases : SpaceSemantics.Cases :=
   [(.expression [.expression [.symbol "Some", .var "first"],
       .expression [.symbol "Some", .var "retraction"]], secondBody),
    (.var "malformed", .symbol "None")]

@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationPayloads
-import Mettapedia.GSLT.LanguageDef.PatternABTCarrier
-import Mettapedia.GSLT.LanguageDef.SignatureIndexedABTHeadMap
-import Mathlib.Logic.Equiv.List
-import Mathlib.Tactic.DeriveEncodable
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationPayloads
+public import Mettapedia.GSLT.LanguageDef.PatternABTCarrier
+public import Mettapedia.GSLT.LanguageDef.SignatureIndexedABTHeadMap
+public import Mathlib.Logic.Equiv.List
+public import Mathlib.Tactic.DeriveEncodable
 
 /-! # Authored binding patterns in the transform head representation
 
@@ -11,6 +13,9 @@ free names use the distinct hole tag; object variables remain ABT indices.
 Encoding a name does not assign it a value. A runtime symbol table may use a
 different representation after proving its own correspondence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -21,17 +26,59 @@ open Mettapedia.GSLT.LanguageDef
 open InferenceSupportIndexedABTLowering (PatternABTHead)
 open SignatureIndexedABT
 
-private def scalarCode (text : String) : List Nat := text.toList.map Char.toNat
-private def scalarRead (points : List Nat) : Option String := some (String.ofList (points.map Char.ofNat))
+def scalarCode (text : String) : List Nat := text.toList.map Char.toNat
+def scalarRead (points : List Nat) : Option String := some (String.ofList (points.map Char.ofNat))
 
-private theorem scalarRead_code (text : String) : scalarRead (scalarCode text) = some text := by
+theorem scalarRead_code (text : String) : scalarRead (scalarCode text) = some text := by
   simp [scalarRead, scalarCode, List.map_map, Function.comp_def]
 
-private instance stringEncoding : Encodable String :=
+instance stringEncoding : Encodable String :=
   Encodable.ofLeftInjection scalarCode scalarRead scalarRead_code
 
-deriving instance Encodable for CollType
-deriving instance Encodable for PatternABTHead
+@[no_expose] instance : Encodable CollType :=
+  Encodable.ofEquiv (Fin 3)
+    { toFun := fun | .vec => 0 | .hashBag => 1 | .hashSet => 2
+      invFun := fun
+        | ⟨0, _⟩ => .vec
+        | ⟨1, _⟩ => .hashBag
+        | ⟨2, _⟩ => .hashSet
+      left_inv := fun | .vec => rfl | .hashBag => rfl | .hashSet => rfl
+      right_inv := fun
+        | ⟨0, _⟩ => rfl
+        | ⟨1, _⟩ => rfl
+        | ⟨2, _⟩ => rfl }
+
+@[no_expose] instance : Encodable PatternABTHead :=
+  Encodable.ofEquiv
+    (String ⊕ (String ⊕ (Option String ⊕ ((Nat × List String) ⊕ (Unit ⊕ (CollType × Option String))))))
+    { toFun := fun
+        | .free s => .inl s
+        | .apply s => .inr (.inl s)
+        | .lambda o => .inr (.inr (.inl o))
+        | .multiLambda n bs => .inr (.inr (.inr (.inl (n, bs))))
+        | .subst => .inr (.inr (.inr (.inr (.inl ()))))
+        | .collection ct r => .inr (.inr (.inr (.inr (.inr (ct, r)))))
+      invFun := fun
+        | .inl s => .free s
+        | .inr (.inl s) => .apply s
+        | .inr (.inr (.inl o)) => .lambda o
+        | .inr (.inr (.inr (.inl (n, bs)))) => .multiLambda n bs
+        | .inr (.inr (.inr (.inr (.inl ())))) => .subst
+        | .inr (.inr (.inr (.inr (.inr (ct, r))))) => .collection ct r
+      left_inv := fun
+        | .free _ => rfl
+        | .apply _ => rfl
+        | .lambda _ => rfl
+        | .multiLambda _ _ => rfl
+        | .subst => rfl
+        | .collection _ _ => rfl
+      right_inv := fun
+        | .inl _ => rfl
+        | .inr (.inl _) => rfl
+        | .inr (.inr (.inl _)) => rfl
+        | .inr (.inr (.inr (.inl (_, _)))) => rfl
+        | .inr (.inr (.inr (.inr (.inl ())))) => rfl
+        | .inr (.inr (.inr (.inr (.inr (_, _))))) => rfl }
 
 def encodeHead : PatternABTHead → Payloads.Head
   | .free name => .hole (Encodable.encode name)

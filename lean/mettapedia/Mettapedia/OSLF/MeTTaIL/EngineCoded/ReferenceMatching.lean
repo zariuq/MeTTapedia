@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.EngineCoded.DeclaredInstantiation
-import Mettapedia.OSLF.MeTTaIL.ReferenceMatching
+module
+
+public import Mettapedia.OSLF.MeTTaIL.EngineCoded.DeclaredInstantiation
+public import Mettapedia.OSLF.MeTTaIL.ReferenceMatching
 
 /-!
 # The reference match computed on codes
@@ -17,6 +19,9 @@ the occurrence's arguments and instantiates it at the binding occurrence (`decla
 down to finitely many occurrences, at each of which it is computable, is computable on codes in all its arguments
 (`restrictReading_computable`). Hence the reference match of a rule is computable on codes (`matchRule_computable`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

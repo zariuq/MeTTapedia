@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.BindingResponses
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FocusMeaningLaws
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.BindingResponses
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FocusMeaningLaws
 
 /-!
 # Original event fibres and installed pointwise response membership
@@ -11,6 +13,9 @@ universal may assertion about those event fibres. Future-sensitive
 classifiers additionally quantify over restrictions; this comparison does
 not identify the two quantifiers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEBodyOffers
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECastPresentationPort
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEPresentationReplay
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEBodyOffers
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECastPresentationPort
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEPresentationReplay
 
 /-! A completed typed producer can be resumed with a different annotated
 frame presentation. Keep needs no type scan. A cast uses the entries of
 the reached view and the same finite name adjustment as atom entry. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

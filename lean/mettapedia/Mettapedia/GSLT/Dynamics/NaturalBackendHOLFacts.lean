@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Dynamics.NaturalBackendAdmission
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLFacts
-import Mettapedia.GSLT.LanguageDef.IntegerRepresentationExternalCall
-import Mathlib.Data.FinEnum
+module
+
+public import Mettapedia.GSLT.Dynamics.NaturalBackendAdmission
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLFacts
+public import Mettapedia.GSLT.LanguageDef.IntegerRepresentationExternalCall
+public import Mathlib.Data.FinEnum
 
 /-!
 # Guarded word execution at the selected HOL natural carrier
@@ -15,6 +17,9 @@ observation to the selected HOL natural carrier while retaining that boundary.
 These theorems concern Lean's word backend contract.  They do not verify a C or
 GMP implementation and make no performance claim.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedOnceQueryRegion
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedOnceQueryRegion
 
 /-!
 # Actual Atom extraction for a closed first-witness region
@@ -8,6 +10,9 @@ the source control operations and literal two-integer row pattern, retaining
 the exact source Atom in its certificate. The source matcher's special cons
 view is excluded. Other shapes remain ordinary source execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

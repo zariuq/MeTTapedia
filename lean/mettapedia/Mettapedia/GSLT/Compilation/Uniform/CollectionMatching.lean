@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.Uniform.DemandTransformation
-import Mettapedia.GSLT.Compilation.Uniform.OrderedRows
-import Mettapedia.GSLT.Compilation.Uniform.MatchesAndInstances
-import Mettapedia.GSLT.Compilation.Uniform.PatternRows
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.DemandTransformation
+public import Mettapedia.GSLT.Compilation.Uniform.OrderedRows
+public import Mettapedia.GSLT.Compilation.Uniform.MatchesAndInstances
+public import Mettapedia.GSLT.Compilation.Uniform.PatternRows
 
 /-!
 # Matching bags and sets by clauses
@@ -23,6 +25,9 @@ Read the other way, `insert` and `unwrap` turn a match into an instantiation of 
 instantiation the list of a rest it splices (`Instantiation.buildRow`), and a quantified premise the list of its
 collection, whatever its kind.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

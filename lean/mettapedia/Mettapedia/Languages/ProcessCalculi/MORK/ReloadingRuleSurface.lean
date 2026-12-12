@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
 
 /-!
 # Reloading transformation for finite MM2 rule surfaces
@@ -13,6 +15,9 @@ This file is deliberately only the strict surface transformation.  The
 dispatcher and the semantic adequacy argument remain independent, so a caller
 cannot confuse a successfully decorated rule list with an execution proof.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -374,15 +379,15 @@ theorem buildRearm?_sourceRules
     appendAddSink? reload (.symbol "not-an-exec") = none := by
   rfl
 
-private def canaryReload : Atom :=
+def canaryReload : Atom :=
   .expression [.symbol "reload", .var "owner"]
 
-private def canaryRearmCaptureRow : Atom :=
+def canaryRearmCaptureRow : Atom :=
   .expression [.symbol "rearm-code", .var "code"]
 
-private def canaryRearmCode : Atom := .var "code"
+def canaryRearmCode : Atom := .var "code"
 
-private def canaryRule : Atom :=
+def canaryRule : Atom :=
   .expression
     [.symbol "exec", .expression [.symbol "03", .symbol "canary"],
       .expression [.symbol ",", .expression [.symbol "ready", .var "owner"]],
@@ -390,7 +395,7 @@ private def canaryRule : Atom :=
         .expression [.symbol "-", .expression [.symbol "ready", .var "owner"]],
         .expression [.symbol "+", .expression [.symbol "done", .var "owner"]]]]
 
-private def decoratedCanaryRule : Atom :=
+def decoratedCanaryRule : Atom :=
   .expression
     [.symbol "exec", .expression [.symbol "03", .symbol "canary"],
       .expression [.symbol ",", .expression [.symbol "ready", .var "owner"]],
@@ -399,10 +404,10 @@ private def decoratedCanaryRule : Atom :=
         .expression [.symbol "+", .expression [.symbol "done", .var "owner"]],
         .expression [.symbol "+", canaryReload]]]
 
-private def canaryCaptureRow : Atom :=
+def canaryCaptureRow : Atom :=
   .expression [.symbol "owned-rule", .var "captured"]
 
-private def captureDecoratedCanaryRule : Atom :=
+def captureDecoratedCanaryRule : Atom :=
   .expression
     [.symbol "exec", .expression [.symbol "03", .symbol "canary"],
       .expression [.symbol ",",
@@ -412,7 +417,7 @@ private def captureDecoratedCanaryRule : Atom :=
         .expression [.symbol "+", .expression [.symbol "done", .var "owner"]],
         .expression [.symbol "+", .var "captured"]]]
 
-private def rearmedCanaryRule : Atom :=
+def rearmedCanaryRule : Atom :=
   .expression
     [.symbol "exec", .expression [.symbol "03", .symbol "canary"],
       .expression [.symbol ",",
@@ -423,7 +428,7 @@ private def rearmedCanaryRule : Atom :=
         .expression [.symbol "+", canaryReload],
         .expression [.symbol "+", canaryRearmCode]]]
 
-private def guardedCanaryRule : Atom :=
+def guardedCanaryRule : Atom :=
   .expression
     [.symbol "exec", .expression [.symbol "04", .symbol "guarded-canary"],
       .expression
@@ -436,7 +441,7 @@ private def guardedCanaryRule : Atom :=
       .expression [.symbol "O",
         .expression [.symbol "+", .expression [.symbol "fault", .var "owner"]]]]
 
-private def capturedGuardedCanaryRule : Atom :=
+def capturedGuardedCanaryRule : Atom :=
   .expression
     [.symbol "exec", .expression [.symbol "04", .symbol "guarded-canary"],
       .expression
@@ -451,13 +456,13 @@ private def capturedGuardedCanaryRule : Atom :=
         .expression [.symbol "+", .expression [.symbol "fault", .var "owner"]],
         .expression [.symbol "+", .var "captured"]]]
 
-private def canaryMirrorRow : Atom :=
+def canaryMirrorRow : Atom :=
   .expression [.symbol "mirror", .var "owner", .var "value"]
 
-private def canaryMirrorEvidence : Atom :=
+def canaryMirrorEvidence : Atom :=
   .expression [.symbol "evidence", .var "value"]
 
-private def consumingCanaryRule : Atom :=
+def consumingCanaryRule : Atom :=
   .expression
     [.symbol "exec", .expression [.symbol "03", .symbol "canary"],
       .expression [.symbol ",",
@@ -583,7 +588,7 @@ theorem capture_replacement_missing_rejected :
     replaceMatching? canaryRule decoratedCanaryRule [.symbol "untouched"] = none := by
   rfl
 
-private def faultCanaryRule : Atom :=
+def faultCanaryRule : Atom :=
   .expression
     [.symbol "exec", .symbol "fault-location",
       .expression [.symbol ",", .expression [.symbol "trigger"]],
@@ -591,17 +596,17 @@ private def faultCanaryRule : Atom :=
         .expression [.symbol "+",
           .expression [.symbol "mm-proof-fault", .symbol "reason"]]]]
 
-private def nonfaultCanaryRule : Atom :=
+def nonfaultCanaryRule : Atom :=
   .expression
     [.symbol "exec", .symbol "ordinary-location",
       .expression [.symbol ",", .expression [.symbol "trigger"]],
       .expression [.symbol "O",
         .expression [.symbol "+", .expression [.symbol "ordinary"]]]]
 
-private def faultCaptureCanaryRow : Atom :=
+def faultCaptureCanaryRow : Atom :=
   .expression [.symbol "fault-capture", .var "captured"]
 
-private def faultCaptureDecoratedCanaryRule : Atom :=
+def faultCaptureDecoratedCanaryRule : Atom :=
   (appendCapturedRuleSink? faultCaptureCanaryRow (.var "captured")
     faultCanaryRule).get (by decide)
 

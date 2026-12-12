@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveNatVec
-import Mettapedia.Logic.HOL.SevenVirtues.Peano
-import Mettapedia.Logic.HOL.NaturalFacts
-import Mettapedia.Languages.HOLLight.NaturalFacts
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveNatVec
+public import Mettapedia.Logic.HOL.SevenVirtues.Peano
+public import Mettapedia.Logic.HOL.NaturalFacts
+public import Mettapedia.Languages.HOLLight.NaturalFacts
 
 /-!
 # The authored natural carrier in the existing HOL Peano interpretation
@@ -18,6 +20,9 @@ separate qualification gate. Full polymorphic definition-history refinement,
 Mathdata/MM0 translation and executable carrier representations retain their
 own obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

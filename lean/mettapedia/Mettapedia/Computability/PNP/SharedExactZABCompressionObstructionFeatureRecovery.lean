@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.SharedExactZABCompressionObstructionFeatureTargets
-import Mettapedia.Computability.PNP.SharedExactZABRecoveryInterfaceData
-import Mettapedia.Computability.PNP.SharedExactZABRecoveryInterfaceAffineFeature
-import Mettapedia.Computability.PNP.SharedExactZABRecoveryInterfaceSparseThreshold
+module
+
+public import Mettapedia.Computability.PNP.SharedExactZABCompressionObstructionFeatureTargets
+public import Mettapedia.Computability.PNP.SharedExactZABRecoveryInterfaceData
+public import Mettapedia.Computability.PNP.SharedExactZABRecoveryInterfaceAffineFeature
+public import Mettapedia.Computability.PNP.SharedExactZABRecoveryInterfaceSparseThreshold
 
 /-!
 # P vs NP crux: shared exact ZAB feature recovery obstruction
@@ -10,6 +12,8 @@ This module lifts the shared exact `(zfeat(z), a, b)` feature target
 surface-cardinality obstructions through the affine-feature and
 sparse-threshold recovery interfaces on `BitVec n`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

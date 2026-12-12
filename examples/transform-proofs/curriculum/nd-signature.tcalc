@@ -1,0 +1,14 @@
+(prop P) (prop Q) (prop R)
+; Taken from the ten constructors of Coq/ICL13_nd_soundness.v. An under
+; premise describes exactly which formula the subderivation may assume.
+(signature nd (cell ax (cell impI (cell impE (cell andI (cell andE1 (cell andE2 (cell orI1 (cell orI2 (cell orE (cell botE nil)))))))))))
+(inference ax   (cell P nil) (cell (member P) nil) P)
+(inference impI (cell P (cell Q nil)) (cell (under P Q) nil) (implies P Q))
+(inference impE (cell P (cell Q nil)) (cell (same (implies P Q)) (cell (same P) nil)) Q)
+(inference andI (cell P (cell Q nil)) (cell (same P) (cell (same Q) nil)) (and P Q))
+(inference andE1 (cell P (cell Q nil)) (cell (same (and P Q)) nil) P)
+(inference andE2 (cell P (cell Q nil)) (cell (same (and P Q)) nil) Q)
+(inference orI1 (cell P (cell Q nil)) (cell (same P) nil) (or P Q))
+(inference orI2 (cell P (cell Q nil)) (cell (same Q) nil) (or P Q))
+(inference orE (cell P (cell Q (cell R nil))) (cell (same (or P Q)) (cell (under P R) (cell (under Q R) nil))) R)
+(inference botE (cell P nil) (cell (same bottom) nil) P)

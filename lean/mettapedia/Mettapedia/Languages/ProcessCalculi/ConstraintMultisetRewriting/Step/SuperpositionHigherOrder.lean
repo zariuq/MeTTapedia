@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionGuarded
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchOutcome
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionGuarded
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchOutcome
 
 /-!
 # λ-superposition on the step: the unifier interface and the readings of a side condition
@@ -51,6 +53,8 @@ told problem (`readings_complete`):
 The single firing of the step is admitted only when all of them are; when unification is unitary
 the readings coincide.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

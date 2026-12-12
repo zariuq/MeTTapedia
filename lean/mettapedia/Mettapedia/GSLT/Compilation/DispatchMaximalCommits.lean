@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.Compilation.DispatchBranchingRefinement
-import Mettapedia.GSLT.Compilation.EvaluationCommitMust
+module
+
+public import Mettapedia.GSLT.Compilation.DispatchBranchingRefinement
+public import Mettapedia.GSLT.Compilation.EvaluationCommitMust
 
 /-! # Universal dispatch observations over actual Transform commits -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchBranchingRefinement
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CongruenceOpen
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CongruenceOpen
 
 /-!
 # Minimal trigger sets: a context-labelled step for triggered programs
@@ -41,6 +43,9 @@ trigger set of a triggered program is empty or the label's trigger.
   bisimilar, for the triggered race pair, and beside the atom `a`, disjoint from both and not a
   port, they become the race pair, which is not.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.Parsing.PlainBnfScheduleSourceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfHeapCombineSourceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfTwoHeapWorklist
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfScheduleSourceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfHeapCombineSourceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfTwoHeapWorklist
+import all Batteries.Data.PairingHeap
 
 /-!
 # Authored scheduling preserves the two-heap worklist observation
@@ -16,6 +19,9 @@ enumeration must establish coordinates. In particular, scheduling alone does
 not suppress a duplicate name, and the persistent scheduled trie is not just
 the pending queue. This module does not claim whole-loop or native adequacy.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfScheduleWorklistBridge
 

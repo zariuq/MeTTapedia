@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetInfinity
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialIdentityObservation
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HypersetLogicalStrength
-import Mettapedia.TypeTheory.ContextualKernelQuotients
-import Mettapedia.TypeTheory.IdentityObservationComparison
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetInfinity
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialIdentityObservation
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HypersetLogicalStrength
+public import Mettapedia.TypeTheory.ContextualKernelQuotients
+public import Mettapedia.TypeTheory.IdentityObservationComparison
 
 /-!
 # Consumers and presentation identities in the contextual set model
@@ -23,6 +25,9 @@ The context and graph bound is `u`; final sets and literal members live in
 `Type (u+1)`. External host Choice is inherited from finality. This comparison
 does not assert native equality reflection, UIP, univalence or internal Choice.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

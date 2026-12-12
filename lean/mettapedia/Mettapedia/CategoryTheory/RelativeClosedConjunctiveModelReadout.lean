@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedConjunctiveUniversal
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxRawOperations
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedConjunctiveUniversal
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxRawOperations
 
 /-!
 # Complete local readings of the independent conjunctive interpretation
@@ -10,6 +12,9 @@ come from successful object evaluations; projection and operation readings
 come from successful arrow evaluations. Together they earn a genuine local
 declaration-preserving map into the supplied target operations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

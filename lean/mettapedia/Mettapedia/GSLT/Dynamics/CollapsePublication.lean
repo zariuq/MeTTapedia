@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.CollapseAlgebra
+module
+
+public import Mettapedia.GSLT.Dynamics.CollapseAlgebra
 
 /-!
 # Receipt erasure at a materialized collection boundary
@@ -12,6 +14,8 @@ needed to resolve an answer, delayed goal or owned resource.
 These are finite observation-stream laws. They do not establish the C
 materializer's correctness, resource lifetime or continuation correspondence.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.Collapse.Publication
 

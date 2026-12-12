@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
 
 /-!
 # Parallel Wave: Serializability for Disjoint COMMs in the ρ-Calculus
@@ -41,6 +43,8 @@ positions, so neither disables the other.
 - Meredith & Radestock (2005), "A Reflective Higher-Order Calculus" (COMM).
 - Meredith & Stay, "Operational Semantics in Logical Form".
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -147,7 +151,7 @@ def res2 (q₁ p₁ q₂ p₂ : Pattern) (rest : List Pattern) : Pattern :=
   bag (commRes p₁ q₁ :: commRes p₂ q₂ :: rest)
 
 /-- Order 1, step 1: fire COMM₁ at the head. -/
-private def order1_step1 (n₁ q₁ p₁ n₂ q₂ p₂ : Pattern) (rest : List Pattern) :
+def order1_step1 (n₁ q₁ p₁ n₂ q₂ p₂ : Pattern) (rest : List Pattern) :
     Reduces (srcBag n₁ q₁ p₁ n₂ q₂ p₂ rest)
             (bag (commRes p₁ q₁ :: commOut n₂ q₂ :: commIn n₂ p₂ :: rest)) := by
   have h := @Reduces.comm n₁ q₁ p₁ (commOut n₂ q₂ :: commIn n₂ p₂ :: rest)
@@ -155,7 +159,7 @@ private def order1_step1 (n₁ q₁ p₁ n₂ q₂ p₂ : Pattern) (rest : List 
 
 /-- Order 1, step 2: fire COMM₂ on the now-shifted redex (positions 1,2),
     reached by permuting it to the head. Residual: `r₂ :: r₁ :: rest`. -/
-private def order1_step2 (_n₁ q₁ p₁ n₂ q₂ p₂ : Pattern) (rest : List Pattern) :
+def order1_step2 (_n₁ q₁ p₁ n₂ q₂ p₂ : Pattern) (rest : List Pattern) :
     Reduces (bag (commRes p₁ q₁ :: commOut n₂ q₂ :: commIn n₂ p₂ :: rest))
             (bag (commRes p₂ q₂ :: commRes p₁ q₁ :: rest)) := by
   -- Move `o₂, i₂` to the front so COMM fires; rest' = r₁ :: rest.
@@ -169,7 +173,7 @@ private def order1_step2 (_n₁ q₁ p₁ n₂ q₂ p₂ : Pattern) (rest : List
 
 /-- Order 2, step 1: fire COMM₂ first, by permuting `o₂, i₂` to the head.
     Residual: `r₂ :: o₁ :: i₁ :: rest`. -/
-private def order2_step1 (n₁ q₁ p₁ n₂ q₂ p₂ : Pattern) (rest : List Pattern) :
+def order2_step1 (n₁ q₁ p₁ n₂ q₂ p₂ : Pattern) (rest : List Pattern) :
     Reduces (srcBag n₁ q₁ p₁ n₂ q₂ p₂ rest)
             (bag (commRes p₂ q₂ :: commOut n₁ q₁ :: commIn n₁ p₁ :: rest)) := by
   -- o₁ :: i₁ :: o₂ :: i₂ :: rest  ~  o₂ :: i₂ :: o₁ :: i₁ :: rest
@@ -185,7 +189,7 @@ private def order2_step1 (n₁ q₁ p₁ n₂ q₂ p₂ : Pattern) (rest : List 
 
 /-- Order 2, step 2: fire COMM₁ on the shifted redex (positions 1,2),
     by permuting it to the head. Residual: `r₁ :: r₂ :: rest`. -/
-private def order2_step2 (n₁ q₁ p₁ _n₂ q₂ p₂ : Pattern) (rest : List Pattern) :
+def order2_step2 (n₁ q₁ p₁ _n₂ q₂ p₂ : Pattern) (rest : List Pattern) :
     Reduces (bag (commRes p₂ q₂ :: commOut n₁ q₁ :: commIn n₁ p₁ :: rest))
             (bag (commRes p₁ q₁ :: commRes p₂ q₂ :: rest)) := by
   -- r₂ :: ([o₁, i₁] ++ rest)  ~  [o₁, i₁] ++ (r₂ :: rest)
@@ -324,7 +328,7 @@ makes the wave sound. No prepend-under-a-head lemma is needed. -/
 def CommClaim.comp (c : CommClaim) : Pattern := bag [c.out, c.inp]
 
 /-- A claim's own component reduces to its residual in one step. -/
-private def claim_comp_step (c : CommClaim) :
+def claim_comp_step (c : CommClaim) :
     Reduces c.comp c.residual := by
   -- COMM on `bag [out, in]` (rest = []) gives `bag [residual]`, then drop the
   -- singleton bag via `par_singleton`.
@@ -337,7 +341,7 @@ private def claim_comp_step (c : CommClaim) :
 
 /-- A claim's component reduces to its residual at *any* position of a bag,
     leaving every other component untouched. -/
-private noncomputable def claim_par_any (c : CommClaim) (before after : List Pattern) :
+noncomputable def claim_par_any (c : CommClaim) (before after : List Pattern) :
     ReducesStar (bag (before ++ [c.comp] ++ after))
                 (bag (before ++ [c.residual] ++ after)) :=
   ReducesStar.par_any_pos (ReducesStar.single (claim_comp_step c))
@@ -355,7 +359,7 @@ def waveSourceComp (claims : List CommClaim) (rest : List Pattern) : Pattern :=
     `claim_par_any` (it sits at position `before.length`, with everything else
     fixed), then the prefix grows by that residual and we recurse. No claim ever
     touches a component owned by another — disjointness made literal. -/
-private noncomputable def waveFrom :
+noncomputable def waveFrom :
     (before : List Pattern) → (claims : List CommClaim) → (rest : List Pattern) →
     ReducesStar (bag (before ++ claims.map CommClaim.comp ++ rest))
                 (bag (before ++ claims.map CommClaim.residual ++ rest))

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementModelMapChosenComparison
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementModelMapChosenComparison
 
 /-!
 # Natural comparison retaining authored mixed contexts
@@ -9,6 +11,9 @@ presentation isomorphisms gives a natural isomorphism on every retained raw
 context and every admitted guarded substitution. No equality quotient of
 raw context objects is introduced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

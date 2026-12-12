@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ExecutionRectanglePaths
-import Mathlib.CategoryTheory.Category.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ExecutionRectanglePaths
+public import Mathlib.CategoryTheory.Category.Basic
 
 /-!
 # Interchange for interpretations of execution rectangles
@@ -8,6 +10,8 @@ An interpretation that identifies each elementary square identifies every
 interleaving. Equality of complete boundaries alone need not imply the local
 equations. No equation on raw paths is imposed by equal endpoints.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

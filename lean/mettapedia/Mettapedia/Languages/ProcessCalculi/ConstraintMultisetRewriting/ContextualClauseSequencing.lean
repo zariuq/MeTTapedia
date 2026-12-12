@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseAdmissionViews
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseRealizationRefinement
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseAdmissionViews
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseRealizationRefinement
 
 /-!
 # A subsequent resolved clause sees the same source and compiled state
@@ -9,6 +11,8 @@ shared references and test absence or counts. Its selected occurrences and
 guard world are preserved. The rule's captured variables travel through
 the actual previous compiler frame; its query variables remain private.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

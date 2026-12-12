@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedKnowledgeInterchange
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedKnowledgeInterchange
 
 /-! # A guarded diamond with both addressed writes and live constraints
 Disjoint data writes are insufficient. Preserve the actual reads used to
 extract matching constraints, tells and checks, and require a common
 solution of both requests. The two equivalent final theories need not be
 identical lists or yield equal work at finite solver budgets. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveKnowledge.Firings
 open Mettapedia.OSLF.Binding

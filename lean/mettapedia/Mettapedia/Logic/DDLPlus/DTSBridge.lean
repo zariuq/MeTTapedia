@@ -1,6 +1,8 @@
-import Mettapedia.Logic.DDLPlus.Core
-import Mettapedia.Logic.DDLPlus.Theorems
-import Mettapedia.Logic.GovernanceReasoning.Core
+module
+
+public import Mettapedia.Logic.DDLPlus.Core
+public import Mettapedia.Logic.DDLPlus.Theorems
+public import Mettapedia.Logic.GovernanceReasoning.Core
 
 /-!
 # DDL+ ↔ DTS Bridge and Foundation KD Correspondence
@@ -40,6 +42,8 @@ independent axiomatisation, not derived from DDL+.
 - Foundation/Modal/Entailment/Basic.lean (class KD = K + axiomD)
 - Foundation/Modal/Kripke/Logic/KD.lean (KD ↔ serial frames)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.DDLPlus.DTSBridge
 

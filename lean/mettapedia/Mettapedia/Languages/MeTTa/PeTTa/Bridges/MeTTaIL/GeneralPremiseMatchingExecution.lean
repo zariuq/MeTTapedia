@@ -1,8 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
-import Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseEnvironmentExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ScopedRuleInstantiationExecution
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionCoverage
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
+public import Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseEnvironmentExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ScopedRuleInstantiationExecution
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionCoverage
+
+
+@[expose] public section
 
 attribute [local simp]
   Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseSchedulerExecution.schedulerExpansionTerm
@@ -2064,7 +2069,7 @@ namespace Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseOperationsExec
 open SpaceSemantics (Program)
 open Eval
 
-private def MatchingTypedPrepared_preparedTail : Program where
+def MatchingTypedPrepared_preparedTail : Program where
   equations := premiseRuntimeProgram.equations.drop RuleExecutionProgram.program.equations.length
   declarations := premiseRuntimeProgram.declarations.drop RuleExecutionProgram.program.declarations.length
   initializers := premiseRuntimeProgram.initializers.drop RuleExecutionProgram.program.initializers.length
@@ -2073,7 +2078,7 @@ private def MatchingTypedPrepared_preparedTail : Program where
 
 theorem base_append_prepared : RuleExecutionProgram.program.append MatchingTypedPrepared_preparedTail = premiseRuntimeProgram := by rfl
 
-private def MatchingTypedPrepared_preparedHeads : List String :=
+def MatchingTypedPrepared_preparedHeads : List String :=
   ["gslt:premise:type-context-lookup", "gslt:premise:check-assignment",
     "gslt:premise:context-next", "gslt:premise:context-quantified", "gslt:premise:machine-deliver",
     "gslt:premise:machine-evaluate", "gslt:premise:machine-expand", "gslt:premise:constructor-declarations",

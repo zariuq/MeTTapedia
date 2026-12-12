@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.InternalCategoryFunctorCategory
+module
+
+public import Mettapedia.CategoryTheory.InternalCategoryFunctorCategory
 
 /-!
 # Internal category isomorphisms from actual invertible components
@@ -8,6 +10,8 @@ operations are derived from an actual internal functor. Invertibility of
 its vertex and edge components therefore gives an isomorphism of internal
 categories, including the chosen-pullback composition operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

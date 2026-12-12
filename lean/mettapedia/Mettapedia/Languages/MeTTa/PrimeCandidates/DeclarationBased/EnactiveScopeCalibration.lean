@@ -1,7 +1,12 @@
-import Mettapedia.Enactive.ScopedGeneration
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.OutcomeContract
+module
+
+public import Mettapedia.Enactive.ScopedGeneration
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.OutcomeContract
 
 /-! # Task-generation comparison for the declared candidate profiles -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.EnactiveScopeCalibration
 

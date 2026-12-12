@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HMLResidualEvidence
-import Mettapedia.OSLF.Framework.FundedNuAssays
+module
+
+public import Mettapedia.Logic.HMLResidualEvidence
+public import Mettapedia.OSLF.Framework.FundedNuAssays
 
 /-!
 # Received-state assays with actual paid modal instruction prefixes
@@ -16,6 +18,8 @@ charge and every successfully executed instruction. This account does not
 identify machine instructions with physical time or compiler implementation
 work, nor authenticate externally supplied offers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

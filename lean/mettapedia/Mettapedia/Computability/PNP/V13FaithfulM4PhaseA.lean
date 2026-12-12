@@ -1,5 +1,9 @@
-import Mettapedia.Computability.PNP.V13EvidenceSpine
-import Mettapedia.Computability.PNP.V13FaithfulM4ExecutionTrace
+module
+
+public import Mettapedia.Computability.PNP.V13EvidenceSpine
+public import Mettapedia.Computability.PNP.V13FaithfulM4ExecutionTrace
+
+@[expose] public section
 
 /-!
 # Faithful Phase A on the regioned scaffold
@@ -337,3 +341,5 @@ noncomputable def v13M4ScaffoldFaithfulPhaseA {m t : Nat}
     rw [v13M4ScaffoldOneStep_separation_eq_derivativeSum]
 
 end Mettapedia.Computability.PNP
+
+end

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.DeclarationFormation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypingGeneration
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.DeclarationFormation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypingGeneration
 
 /-!
 # Formation and conversion are distinct admission obligations
@@ -18,6 +20,8 @@ self-application loops, so formation alone does not qualify conversion or
 prove normalization. This computation package is a counterexample, not an
 extension installed into the parameterized calculus.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

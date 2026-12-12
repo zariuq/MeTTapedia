@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.Model
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.Model
+import all Init.Prelude
 
 /-!
 # The executable package as equations of the program
@@ -19,6 +22,9 @@ The equations are equations of the linearized program and the package's declared
 types are the program's, so the package is a sub-package of the linearized
 program: its typing derivations and steps are the program's.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -299,9 +305,9 @@ def system : System Tower.Head where
   linear := equation_linear
   covered := equation_covered
   determined := Presentation.ConstructorSystem.determined_of_disjoint
-    (fun rule => by
-      obtain ⟨name, _, _, side⟩ := equation_left rule
-      exact ⟨name, _, side⟩)
+    (fun rule =>
+      let ⟨name, _, _, side⟩ := equation_left rule
+      ⟨name, _, side⟩)
     equation_covered equation_disjoint
 
 /-- The package, as a definition by constructor patterns. -/

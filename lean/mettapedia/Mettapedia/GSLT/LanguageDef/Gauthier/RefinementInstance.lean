@@ -6,10 +6,13 @@ sealed `SkeletonMask` state, legal-token set, step function, recognizer, and
 bounded viability predicate behind the root-parametric refinement interface.
 The equivalence theorems at the end expose that delegation explicitly.
 -/
+module
 
-import Mathlib.Tactic
-import Mettapedia.GSLT.LanguageDef.RefinementInterface
-import Mettapedia.GSLT.LanguageDef.Gauthier.SkeletonTrace
+public import Mathlib.Tactic
+public import Mettapedia.GSLT.LanguageDef.RefinementInterface
+public import Mettapedia.GSLT.LanguageDef.Gauthier.SkeletonTrace
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierRefinement
 

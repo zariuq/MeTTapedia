@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Protocol
-import Mathlib.Logic.Equiv.Fintype
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Protocol
+public import Mathlib.Logic.Equiv.Fintype
+public import Std.Data.String.ToNat
+import all Init.Data.Repr
 
 /-!
 # Canonical declaration names and semantic renaming
@@ -11,6 +14,9 @@ of all names. Consequently equal canonical forms justify the existing
 derivation-by-derivation transport of type counts; this is not merely an
 idempotence property of the declaration index.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

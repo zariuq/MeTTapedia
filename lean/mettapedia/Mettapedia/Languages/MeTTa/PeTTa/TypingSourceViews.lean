@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.SynthesisCandidateComposition
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.SynthesisCandidateComposition
 
 /-!
 # Source views used by relational typing
@@ -14,6 +16,8 @@ SWI's tests also exercise open Prolog spines, which this finite expression
 encoding does not represent. Attributed readiness and the source reader
 remain separate realization obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

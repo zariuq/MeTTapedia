@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0Sound
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0Sound
 
 /-!
 # MM0 adequacy, completeness: what MM0 derives, the kernel derives
@@ -14,6 +16,9 @@ Every MM0 judgment has a derivation in the presentation of its environment:
   argument whose binder does not depend on it.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.TierZero.Adequacy.MM0
@@ -22,7 +27,7 @@ open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
 open Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings
 open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Sources
 open Mettapedia.Logic.TierZero
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.MM0.Kernel
 
 variable {E : MM0Env} {Γ : Context} {H : List Preterm} {fr : Frame}

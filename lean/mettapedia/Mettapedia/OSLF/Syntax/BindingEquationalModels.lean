@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.FreeBindingClone
+module
+
+public import Mettapedia.OSLF.Syntax.FreeBindingClone
 
 /-!
 # Semantic metavariables for binding equations
@@ -14,6 +16,8 @@ metavariable operation with one such semantic body. This is the interface
 needed to formulate the equation-model condition over all semantic values,
 rather than only over syntactic instances.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

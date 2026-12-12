@@ -1,10 +1,14 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PropCoherence
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PropCoherence
 
 /-!
 Increasing the semantic bound preserves the same predicates. This is a law
 of the finite semantic table; source type annotations and typing derivations
 are unchanged, and no cumulative source rule is introduced.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

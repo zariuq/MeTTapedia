@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Reducibility
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Reducibility
 
 /-!
 # Scope-aware candidates for regular two-sort normalization
@@ -11,6 +13,9 @@ dependent function construction.  The module still stops short of a full
 candidate model for contexts: substitution naturality, semantic environments,
 and the fundamental lemma are supplied by later layers.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular
 

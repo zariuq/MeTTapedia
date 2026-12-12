@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.AdmittedContainerGenerated
-import Mettapedia.Logic.HOL.ContextualRecursiveSpacePredicate
-import Mettapedia.Logic.HOL.IndexedContainerInventoryPredicate
+module
+
+public import Mettapedia.GSLT.LanguageDef.AdmittedContainerGenerated
+public import Mettapedia.Logic.HOL.ContextualRecursiveSpacePredicate
+public import Mettapedia.Logic.HOL.IndexedContainerInventoryPredicate
 
 /-!
 # Compiled recursive predicates for admitted constructor families
@@ -12,6 +14,9 @@ These are semantic Henkin correspondences. Retained constructor and induction
 programs for complete membership and external native checking remain separate
 consumers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mathlib.Order.Lattice
-import Mettapedia.Logic.LinearLogic.TensorHornEquivalence
+module
+
+public import Mathlib.Order.Lattice
+public import Mettapedia.Logic.LinearLogic.TensorHornEquivalence
 
 /-!
 # Tensor proofs over a knowledge zone
@@ -36,6 +38,8 @@ proof calculus mentions no run.
 * `derivesUpTo_iff_run`, `DerivesUpTo.cut`: a conclusion may forget knowledge. Such a proof
   exists exactly when a run reaches knowledge at least as strong, and these proofs compose.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SourceContractReturns
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SourceContractReturns
 
 /-! # Compound source return realization: complete theorem audit -/
+
+
+@[expose] public section
 
 #print axioms Mettapedia.Languages.MeTTa.PeTTa.Unifying.ReturnsVariable.control_or_variable
 #print axioms Mettapedia.Languages.MeTTa.PeTTa.Unifying.checksReturnVariable_sound

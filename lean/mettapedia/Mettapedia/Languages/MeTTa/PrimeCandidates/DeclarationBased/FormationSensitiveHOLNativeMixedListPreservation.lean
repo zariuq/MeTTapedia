@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveHOLNativeMixedSchemas
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveHOLNativeMixedSchemas
+import all Init.Prelude
 
 /-!
 # Native List and identity preservation in the mixed proof environment
@@ -7,6 +10,9 @@ The canonical native schemas are transported through the actual level
 substitution. The arguments and result adjustments are recovered from the
 caller's joint-system derivation, not assumed to belong to a smaller system.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

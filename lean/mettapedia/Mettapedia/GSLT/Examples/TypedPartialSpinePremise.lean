@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.TypedOrderedPremiseExecution
-import Mettapedia.GSLT.Examples.TypedPartialSpineCapture
-import Mettapedia.GSLT.Examples.ScopedLamCongExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedOrderedPremiseExecution
+public import Mettapedia.GSLT.Examples.TypedPartialSpineCapture
+public import Mettapedia.GSLT.Examples.ScopedLamCongExecution
 
 /-!
 # Authored nested lambda congruence with a partial occurrence spine
@@ -11,6 +13,9 @@ supplies an open result, and the executor retains its event history. A result
 depending on the omitted outer binder is rejected. The ordered-premise type
 action is instantiated for this authored rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -26,7 +31,7 @@ open Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
 open Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
 open Mettapedia.OSLF.MeTTaIL.Engine
 
-private def term : TypeExpr := .base "Term"
+def term : TypeExpr := .base "Term"
 
 def step : ScopedStepPremise :=
   { binders := [term, term], resultType := term,
@@ -50,10 +55,10 @@ def rule : RewriteRule :=
 def language : LanguageDef :=
   { lambdaScoped with «rewrites» := [rule] }
 
-private def spec : RuleBindingSpec :=
+def spec : RuleBindingSpec :=
   rule.bindings.getD { dependencies := [] }
 
-private def free : FreeTypeContext :=
+def free : FreeTypeContext :=
   FreeTypeContext.ofList rule.typeContext
 
 theorem authored_language_valid : language.validate = [] := by

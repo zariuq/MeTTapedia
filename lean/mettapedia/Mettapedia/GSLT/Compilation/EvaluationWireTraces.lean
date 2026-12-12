@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationWireFiring
-import Mettapedia.GSLT.Core.ComputationQuotient
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationWireFiring
+public import Mettapedia.GSLT.Core.ComputationQuotient
 
 /-! # Witnessed evaluation traces on direct and compiled object layouts
 
@@ -8,6 +10,9 @@ matcher output and the rule witness. Different occurrences in the output
 keep distinct choices even when both their results and their witnesses
 coincide. Physical ports in the compiled world follow the argument cells.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationWirePaths
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

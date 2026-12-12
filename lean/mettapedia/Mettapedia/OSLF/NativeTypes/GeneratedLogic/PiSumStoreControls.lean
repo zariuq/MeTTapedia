@@ -1,6 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSumStore
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSumPrenexControls
+module
 
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSumStore
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSumStore
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSumPrenexControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSumPrenexControls
 /-!
 # Controls: the store of the π-calculus with sums
 
@@ -18,6 +21,9 @@ generic store plan instantiated with the calculus's keys and firing (`SumsStore.
 - **Copies with a restriction**: `!(νa)[x⟨a⟩.0]` copies a block with a restriction, so the store gives no list and
   the decider no answer (`restricted_copies_unanswered`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

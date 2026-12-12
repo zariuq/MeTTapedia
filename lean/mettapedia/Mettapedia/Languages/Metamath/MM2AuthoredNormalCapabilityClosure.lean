@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Metamath.MM2NormalProofCapabilityClosure
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
+module
+
+public import Mettapedia.Languages.Metamath.MM2NormalProofCapabilityClosure
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
+-- Kernel evaluation in this file renders numerals, whose core body Init.Data.Repr keeps private.
+import all Init.Data.Repr
 
 /-!
 # Capability closure for the complete authored normal verifier
@@ -10,6 +14,8 @@ physical workspace requires an outer executable inventory containing both
 families.  This module establishes that outer boundary without weakening the
 normal-only closure theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

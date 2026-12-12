@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.PresheafNativePredicateLogicalRestriction
-import Mettapedia.GSLT.Topos.PresheafPredicateQuantifierBaseChangeControls
+module
+
+public import Mettapedia.TypeTheory.PresheafNativePredicateLogicalRestriction
+public import Mettapedia.GSLT.Topos.PresheafPredicateQuantifierBaseChangeControls
 
 /-!
 # Object coverage without future-arrow coverage
@@ -10,6 +12,9 @@ world and acquires an inhabitant after a genuine target restriction.
 The actual native universal judgment is false before restriction and true
 after the future arrow has been omitted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

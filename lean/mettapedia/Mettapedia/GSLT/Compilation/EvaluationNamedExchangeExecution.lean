@@ -1,4 +1,24 @@
-import Mettapedia.GSLT.Compilation.EvaluationNamedExchangeTables
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationNamedExchangeTables
+-- decide evaluates runner proof-head names with String.startsWith (string slicing and patterns)
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+-- decide_cbv reduces String.Slice.Pos.prevn and Array.extract.loop
+import all Init.Data.String.FindPos
+import all Init.Data.Array.Basic
+-- decide_cbv reduces ByteArray/UInt8 equality on String
+import all Init.Data.ByteArray.Basic
+import all Init.Data.UInt.Basic
 
 /-! # The named public exchange and its canonical evaluator
 
@@ -6,6 +26,9 @@ The authored display names and the canonical declarations yield the same
 ordered Transform program. Equality includes every possible fuel and
 depth observation of the public value query.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedPublicControls
 open Mettapedia.OSLF.MeTTaIL
@@ -13,20 +36,23 @@ open Syntax
 open Control.AuthoredEvaluation (Spec Machine deriveModule deriveModule_iff issues issues_iff read_iff)
 open LanguageDef.ModuleSource
 open Uniform.DeclaredRewriteRules (compileAt_spec)
-open private guest named strategy raw_read named_read guest_read source_gate
-  from Mettapedia.GSLT.Compilation.EvaluationMixedForwardControls
-open private staticOK conditions named_ok guest_ok from Mettapedia.GSLT.Compilation.EvaluationNamedExchangeTables
-open private text from Mettapedia.GSLT.Compilation.EvaluationMixedPublicControls
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedForwardControls (guest named strategy raw_read named_read guest_read source_gate)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedPublicControls (staticOK conditions named_ok guest_ok)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedPublicControls (text)
 
-private abbrev authored := DeclaredRewriteRuleControls.PermutingRule.module
-private def asMachine (l : LanguageDef) (ok : staticOK l = true) (order : issues l strategy = []) : Machine :=
+protected abbrev authored := DeclaredRewriteRuleControls.PermutingRule.module
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedPublicControls (authored)
+protected def asMachine (l : LanguageDef) (ok : staticOK l = true) (order : issues l strategy = []) : Machine :=
   ⟨l,strategy,by
     obtain ⟨valid,_,_,_,quiet,_,_⟩ := conditions ok
     have free := (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp
       (Bool.and_eq_true_iff.mp ok).1).1).1).2
     exact ⟨valid,(issues_iff ..).mp order,free,fun r h p k => by rw [quiet r h] at k; cases k⟩⟩
-private def surface := asMachine named named_ok (by decide_cbv)
-private def core := asMachine guest guest_ok (by decide_cbv)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedPublicControls (asMachine)
+protected def surface := asMachine named named_ok (by decide_cbv)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedPublicControls (surface)
+protected def core := asMachine guest guest_ok (by decide_cbv)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedPublicControls (core)
 
 private theorem derived_from {src : Module} {m : Machine} (s : m.spec = strategy)
     (source : (elaborate [] src).toOption = some m.language) : deriveModule [] src text = .ok m := by
@@ -35,13 +61,15 @@ private theorem derived_from {src : Module} {m : Machine} (s : m.spec = strategy
   · cases h : elaborate [] src with
     | error err => rw [h] at source; contradiction
     | ok l => rw [h] at source; exact congrArg Except.ok (Option.some.inj source)
-  · rw [s,←read_iff]; decide_cbv
+  · rw [s,←read_iff]; cbv
 
-private theorem names_derived : deriveModule [] authored text = .ok surface :=
+protected theorem names_derived : deriveModule [] authored text = .ok surface :=
   derived_from rfl (CheckedViews.of_rows raw_read named_read).1
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedPublicControls (names_derived)
 
-private theorem core_derived : deriveModule [] coreModule text = .ok core :=
+protected theorem core_derived : deriveModule [] coreModule text = .ok core :=
   derived_from rfl (core_read.trans guest_read)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedPublicControls (core_derived)
 
 private theorem layouts : layout named = layout guest := by decide_cbv
 
@@ -87,8 +115,8 @@ theorem named_public_outputs (supply : List String) (interface : AuthoredDispatc
   obtain ⟨valid,empty,present⟩ := mixed_static_gates (m := core) covered cert.emitted b.read
   obtain ⟨rows,witness⟩ := mixed_forward_table (m := core) mixed
     (fun r mem => (directionalRowCheck_iff r).mp (List.all_eq_true.mp directions r mem))
-    (by change ∃ r ∈ guest.rewrites, ReferenceStep.readsByCapture r = false
-        simpa only [List.any_eq_true,Bool.not_eq_true'] using genuine) cert.emitted b.read
+    (by change ∃ r ∈ guest.rewrites, r.bindings.isSome = true ∧ ReferenceStep.readsByCapture r = false
+        simpa only [List.any_eq_true,Bool.and_eq_true,Bool.not_eq_true'] using genuine) cert.emitted b.read
   obtain ⟨installed,selected,back,target⟩ := selects_directional e c.sort supply (lang ▸ valid) (lang ▸ empty)
     (by rwa [lang,sort]) (lang ▸ rows) (lang ▸ witness)
   let a : DerivedEvaluator.Output := ⟨.term,c,supply,e,read,installed⟩

@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedLiveOperatorObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedLiveOperatorObstruction
 
 /-!
 # Seed-Only Operator Obstruction Core
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedLiveOperato
 Operator-level consequences for a seed/live candidate whose operator ignores the
 live slice on the windowed Cole-Hopf heat route.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

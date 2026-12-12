@@ -1,5 +1,7 @@
-import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel
-import Mettapedia.PLN.Core.PLNCanonicalAPI
+module
+
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel
+public import Mettapedia.PLN.Core.PLNCanonicalAPI
 
 /-!
 # Chapter 12 Intensional-Inheritance Canaries
@@ -10,6 +12,9 @@ Executable fixture theorems for Chapter-12 mixed-channel behavior:
 2. Positive: ASSOC-projection mixed policy returns ASSOC evidence.
 3. Negative: these two projections are not equivalent on a split-evidence fixture.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalCanary
 

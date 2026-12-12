@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkSurface
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkSurface
 
 /-!
 # Real primitive and equation invocations keep deterministic marks
@@ -7,6 +9,9 @@ The source dispatcher supplies complete selected frontiers. Parsed values,
 primitive answers, empty replies and duplicate equation occurrences keep
 their real positions and world. No callee result specification is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

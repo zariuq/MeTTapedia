@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.SequenceViewCosts
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.SequenceViewCosts
 
 /-!
 # Changing sequence views while retaining meaning, position and cost
@@ -14,6 +16,9 @@ metadata. It is not an online policy with foreknowledge of future requests.
 Transition counts do not establish the cost of a native allocator, array
 growth, cache behavior or C dispatch.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

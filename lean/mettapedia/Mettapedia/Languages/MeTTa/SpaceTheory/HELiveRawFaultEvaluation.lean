@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEvaluation
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEvaluation
+
+@[expose] public section
 
 /-!
 # Returning a reached HE primitive diagnostic
@@ -157,12 +161,13 @@ theorem rejected_wrapper_step_exact {env : Environment Context World} {policy : 
   · rintro ⟨_,malformed,displayed,rfl,rfl⟩
     exact .finishRejectedWrapper malformed displayed
 
-private theorem malformed_has_function_head {value : Value}
+protected theorem malformed_has_function_head {value : Value}
     (malformed : HERawFunctionFrames.opening value = .malformed .function) : functionHead value := by
   unfold HERawFunctionFrames.opening at malformed
   split at malformed <;> cases malformed
   rename_i _status tail _wrong
   exact ⟨tail.map Value.erase,by simp [Value.erase]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies (malformed_has_function_head)
 
 theorem rejected_function_emission_exact {env : Environment Context World} {policy : Policy}
     {casts : Context → CastReads World} {bounds : Nat} {site : Site Context Parent} {demand : ReturnDemand}
@@ -187,3 +192,5 @@ theorem rejected_function_emission_exact {env : Environment Context World} {poli
     exact .rejectedFunction bad visible displayed exposed
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
+
+end

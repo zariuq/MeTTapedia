@@ -1,6 +1,8 @@
-import Mettapedia.Cybernetics.ObservedVariety
-import Mathlib.Data.Set.Card
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Cybernetics.ObservedVariety
+public import Mathlib.Data.Set.Card
+public import Mathlib.Tactic
 
 /-!
 # Fixed-vocabulary reparameterization and observer-relative weakness
@@ -22,6 +24,8 @@ parameter space; the proof uses only the function-preservation equation, which
 is isolated here.  The observer-relative comparison uses the distinction and
 variety discipline developed from F. Heylighen's work.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

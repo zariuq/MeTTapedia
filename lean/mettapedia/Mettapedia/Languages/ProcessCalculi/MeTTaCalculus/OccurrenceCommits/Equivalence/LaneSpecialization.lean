@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceCompilation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceCompilation
 
 /-!
 # What "lane L's operation equals this transform instance" means
@@ -36,6 +38,8 @@ matcher; the matcher obligations of the sources module (sound, complete, minimal
 compiled rows the meaning of the pattern, so they are what makes this a statement about patterns
 rather than about one matcher.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

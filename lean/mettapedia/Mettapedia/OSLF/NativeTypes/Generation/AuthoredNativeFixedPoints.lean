@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeSemantics
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneGeneration
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotonePredicateReadout
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeSemantics
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneGeneration
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotonePredicateReadout
 
 /-!
 # Checked fixed points in an authored native installation
@@ -9,6 +11,9 @@ The installed signature and selected vocabulary govern the original operator,
 its full quantified monotonicity certificate and both emitted formulas.
 Rejected evidence and refused vocabulary have distinct results.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

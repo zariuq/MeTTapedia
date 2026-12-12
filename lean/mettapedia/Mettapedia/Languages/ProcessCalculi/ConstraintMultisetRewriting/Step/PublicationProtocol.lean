@@ -1,4 +1,6 @@
-import Mettapedia.Machines.PreparedStoreProtocol
+module
+
+public import Mettapedia.Machines.PreparedStoreProtocol
 
 /-!
 # Prepared publication realizes the existing ordered transform step
@@ -8,6 +10,8 @@ admission, including the complete region observed by removal. Its publication
 has the same ordered result and preserves arbitrary ambient knowledge.
 Ticket and recording bookkeeping are not extra store mutations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

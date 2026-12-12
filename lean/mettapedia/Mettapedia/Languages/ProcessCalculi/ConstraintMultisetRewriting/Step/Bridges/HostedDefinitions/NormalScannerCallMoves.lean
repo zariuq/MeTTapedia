@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerCertificates
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalReachableProbes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerCertificates
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalReachableProbes
 
 /-!
 # Preservation at the scanner's actual source calls
@@ -10,6 +12,9 @@ unmatched probe earns root normality through the existing fresh-copy law.
 Freshness is supplied by the reached source configuration, separately from
 the certificate of its typed continuation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.ABDecisionListRoute
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetFiniteCovers
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetLowerBounds
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetExactVisible
+module
+
+public import Mettapedia.Computability.PNP.ABDecisionListRoute
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetFiniteCovers
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetLowerBounds
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetExactVisible
 
 /-!
 # P vs NP crux: raw `(a, b)` factorization alone does not rescue compression
@@ -16,6 +18,8 @@ realization budget for the exact family already induces the same budget for the
 reduced `(a, b)` family.  So if that reduced family is still fully expressive
 on `ABVisibleState k`, the truth-table threshold `2^(2k)` is unavoidable.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.VibeITP.Presentation.ShiftSignature
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.ShiftSignature
 
 /-!
 # Boundary controls for authored Vibe shifting
@@ -11,6 +13,9 @@ The guard mutation changes only the authored strict word comparison. The
 unchanged equation engine then returns a result the original equations refuse.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.VibeITP.Presentation.ComputationalShift.Controls
@@ -21,11 +26,11 @@ open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 local notation "P" => shiftProgram
 local notation "H" => computationalHost
 
-private def s : Spec.SymId := .fresh 13
-private def t : Spec.SymId := .fresh 14
-private def oneBinder : SignatureTable := [(s, ⟨.constant, [1]⟩)]
-private def twoPositions : SignatureTable := [(s, ⟨.constant, [1, 0]⟩)]
-private def nestedBinders : SignatureTable := [(s, ⟨.constant, [1]⟩), (t, ⟨.constant, [2]⟩)]
+def s : Spec.SymId := .fresh 13
+def t : Spec.SymId := .fresh 14
+def oneBinder : SignatureTable := [(s, ⟨.constant, [1]⟩)]
+def twoPositions : SignatureTable := [(s, ⟨.constant, [1, 0]⟩)]
+def nestedBinders : SignatureTable := [(s, ⟨.constant, [1]⟩), (t, ⟨.constant, [2]⟩)]
 
 theorem free_variable_shifts :
     Applies P H "vibe:shift" [encodeTable [], encode (.bvar 0), natural 2, natural 0]
@@ -158,14 +163,14 @@ theorem original_strict_word_guard_rejects_boundary_result :
   have wrong := encodeResult_injective (invented.deterministic exact_word_boundary_refuses)
   cases wrong
 
-private def relaxedGuard : Equation :=
+def relaxedGuard : Equation :=
   { (shiftProgram[26]) with body := .expr [.sym "vibe:shift-bvar-word",
       .expr [.sym "nik:nat-le",
         .expr [.sym "nik:nat-add", .expr [.sym "nik:nat-add", .var "i", .var "amount"], natural 1],
         natural Spec.wordBound],
       .expr [.sym "nik:nat-add", .var "i", .var "amount"]] }
 
-private def relaxedProgram : Program := shiftProgram.set 26 relaxedGuard
+def relaxedProgram : Program := shiftProgram.set 26 relaxedGuard
 
 local notation "R" => relaxedProgram
 

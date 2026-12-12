@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Execution and declaration closure criteria
@@ -23,6 +25,8 @@ definition.  Authored declaration closure belongs to a coGSLT extension
 layer; this file supplies the execution and factorization obligations used to
 audit such layers and their hosts.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Core.ClosureCriteria
 
@@ -374,11 +378,13 @@ def HostedDriver.canonicalControlReification {theory : GSLT}
 
 /-! ## A private-state obstruction -/
 
-private inductive ForkStep : Nat → Nat → Prop
-  | left : ForkStep 0 1
-  | right : ForkStep 0 2
+protected inductive ForkStep : Nat → Nat → Prop
+  | left : Mettapedia.GSLT.Core.ClosureCriteria.ForkStep 0 1
+  | right : Mettapedia.GSLT.Core.ClosureCriteria.ForkStep 0 2
 
-@[reducible] private def forkTheory : GSLT where
+open Mettapedia.GSLT.Core.ClosureCriteria (ForkStep)
+
+@[reducible] protected def forkTheory : GSLT where
   Term := Nat
   equations := ⟨Eq, ⟨Eq.refl, Eq.symm, Eq.trans⟩⟩
   rewrites := ForkStep
@@ -391,7 +397,9 @@ private inductive ForkStep : Nat → Nat → Prop
     subst target'
     exact step
 
-@[reducible] private def forkDriver : HostedDriver forkTheory where
+open Mettapedia.GSLT.Core.ClosureCriteria (forkTheory)
+
+@[reducible] protected def forkDriver : HostedDriver forkTheory where
   State := Bool
   step := fun term state =>
     match term with
@@ -406,8 +414,12 @@ private inductive ForkStep : Nat → Nat → Prop
         | true => cases moved; exact ForkStep.left
     | succ _ => simp at moved
 
-private def allForkStates : forkTheory.Term → forkDriver.State → Prop :=
+open Mettapedia.GSLT.Core.ClosureCriteria (forkDriver)
+
+protected def allForkStates : forkTheory.Term → forkDriver.State → Prop :=
   fun _ _ => True
+
+open Mettapedia.GSLT.Core.ClosureCriteria (allForkStates)
 
 /-- Private state can change a declared observation even though every chosen
 move is sound. -/
@@ -483,16 +495,20 @@ theorem vocabulary_hostInvariant
 
 end DeclaredRealizationBoundary
 
-private inductive SolverHost where
+protected inductive SolverHost where
   | withSolver
   | withoutSolver
 deriving DecidableEq
 
-private inductive SolverDeclaration where
+open Mettapedia.GSLT.Core.ClosureCriteria (SolverHost)
+
+protected inductive SolverDeclaration where
   | solve
 deriving DecidableEq
 
-private def solverBoundary :
+open Mettapedia.GSLT.Core.ClosureCriteria (SolverDeclaration)
+
+protected def solverBoundary :
     DeclaredRealizationBoundary Unit SolverHost SolverDeclaration Unit where
   declared := fun _ _ => True
   realize? := fun _ host _ =>
@@ -503,9 +519,13 @@ private def solverBoundary :
     intro _ _ _ _ _
     trivial
 
-private def solverAvailable : Unit × SolverHost → Bool
+open Mettapedia.GSLT.Core.ClosureCriteria (solverBoundary)
+
+protected def solverAvailable : Unit × SolverHost → Bool
   | (_, .withSolver) => true
   | (_, .withoutSolver) => false
+
+open Mettapedia.GSLT.Core.ClosureCriteria (solverAvailable)
 
 private def solverAvailabilityFiber :
     NonTrivialFiber (fun pair : Unit × SolverHost => pair.1)
@@ -550,25 +570,33 @@ def vocabularyInvariant {theory : GSLT} {driver : HostedDriver theory}
 
 end HostedLanguageAudit
 
-@[reducible] private def inertTheory : GSLT :=
+@[reducible] protected def inertTheory : GSLT :=
   GSLT.stepFree (Nat)
 
-@[reducible] private def statelessDriver : HostedDriver inertTheory where
+open Mettapedia.GSLT.Core.ClosureCriteria (inertTheory)
+
+@[reducible] protected def statelessDriver : HostedDriver inertTheory where
   State := Unit
   step := fun _ _ => none
   sound := by simp
 
-private def stateIndependentHostDependentAudit :
+open Mettapedia.GSLT.Core.ClosureCriteria (statelessDriver)
+
+protected def stateIndependentHostDependentAudit :
     HostedLanguageAudit statelessDriver Unit SolverHost Bool Nat where
   admissible := fun _ _ => True
   observe := BoundedRunReport.term
   vocabulary := solverAvailable
 
-private def stateDependentHostIndependentAudit :
+open Mettapedia.GSLT.Core.ClosureCriteria (stateIndependentHostDependentAudit)
+
+protected def stateDependentHostIndependentAudit :
     HostedLanguageAudit forkDriver Unit Unit Unit Nat where
   admissible := allForkStates
   observe := BoundedRunReport.term
   vocabulary := fun _ => ()
+
+open Mettapedia.GSLT.Core.ClosureCriteria (stateDependentHostIndependentAudit)
 
 /-- Private-state observation invariance does not imply host-invariant
 vocabulary. -/

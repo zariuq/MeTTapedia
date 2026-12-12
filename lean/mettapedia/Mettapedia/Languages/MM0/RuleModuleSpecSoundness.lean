@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Kernel.SpecificationChecking
-import Mettapedia.Languages.MM0.Formats.MMB.Statements
+module
+
+public import Mettapedia.Languages.MM0.Kernel.SpecificationChecking
+public import Mettapedia.Languages.MM0.Formats.MMB.Statements
 
 /-!
 # Soundness of `MM0Spec.module` (Phase C Specification Reader)
@@ -45,6 +47,8 @@ independent MM0 kernel specification checker in
    (`declarationAxioms = specificationAxioms`), and `Step.axiom_from_specification`.
 6. **Whole-file positive and negative controls (`by decide` / `by decide +kernel`)**.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -970,7 +974,7 @@ def checkExpr (nargs : Nat) (vs : Nat → Option Nat) (ucmds : List UnifyCmd)
 
 /-- Invariant tracking that `drev` contains exactly the dummy variables stored in `uh[nargs..]`,
 with no duplicates. -/
-private def DummyHeapInv (nargs : Nat) (uh : List SExpr) (drev : List Nat) : Prop :=
+def DummyHeapInv (nargs : Nat) (uh : List SExpr) (drev : List Nat) : Prop :=
   drev.Nodup ∧
   (∀ v ∈ drev, nargs ≤ v) ∧
   (∀ v, v ∈ drev ↔ ∃ i, nargs ≤ i ∧ i < uh.length ∧ uh[i]? = some (.var v))
@@ -2544,7 +2548,7 @@ theorem ctrl_stage1_refuses_io_import :
 
 -- 3. Stage 2 coercion DAG controls (positive chain + negative cycle & diamond)
 
-private def coeSig : TermSignature
+def coeSig : TermSignature
   | 0 => some ⟨[.regular 0 ∅], 1, ∅⟩
   | 1 => some ⟨[.regular 1 ∅], 2, ∅⟩
   | 2 => some ⟨[.regular 0 ∅], 2, ∅⟩
@@ -2571,7 +2575,7 @@ theorem ctrl_stage2_coercion_dag :
 
 -- 4. Lockstep unify-stream & injective dummy controls
 
-private def dummyVs : Nat → Option Nat
+def dummyVs : Nat → Option Nat
   | 1 => some 0
   | 2 => some 0
   | _ => none
@@ -2594,12 +2598,12 @@ theorem ctrl_unify_term_save_ref :
 
 -- 5. Closed whole-file positive & negative controls through `specMachineVerify?`
 
-private def exBytes : List UInt8 :=
+def exBytes : List UInt8 :=
   [0x70, 0x72, 0x6F, 0x76, 0x61, 0x62, 0x6C, 0x65, 0x20, 0x73, 0x6F, 0x72, 0x74, 0x20, 0x77, 0x3B, 0x0A]
 
-private def exClaim : TheoremDecl := ⟨[], [], .term 0⟩
+def exClaim : TheoremDecl := ⟨[], [], .term 0⟩
 
-private def exSpecStmts : List SpecStmt :=
+def exSpecStmts : List SpecStmt :=
   [ .sort "wff" [.provable]
   , .term "p" ⟨[], 0, ∅⟩
   , .defDecl "d_abs" ⟨[], 0, ∅⟩ none
@@ -2609,7 +2613,7 @@ private def exSpecStmts : List SpecStmt :=
   , .theoremDecl "th0" exClaim
   , .notationDecl ]
 
-private def exProofDecls : List ProofDeclaration :=
+def exProofDecls : List ProofDeclaration :=
   [ ⟨.sort 0 { provable := true }, false⟩
   , ⟨.term 0 ⟨[], 0, ∅⟩, false⟩
   , ⟨.definition 1 ⟨[], 0, ∅⟩ ⟨[], .term 0⟩, false⟩

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsScalarProfiles
-import Mettapedia.GSLT.LanguageDef.NativeOpsScalarExpressionLowering
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsScalarProfiles
+public import Mettapedia.GSLT.LanguageDef.NativeOpsScalarExpressionLowering
 
 /-!
 # Recursive scalar lowering with explicit numeric guards
@@ -9,6 +11,8 @@ short-circuit operators, memory reads and calls have separate composition
 obligations. Actual guards may return the enclosing function's typed zero;
 successful paths retain a fresh private result temporary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

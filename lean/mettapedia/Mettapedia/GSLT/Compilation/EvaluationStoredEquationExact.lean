@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Compilation.EvaluationStoredEquationLiveness
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStoredEquationLiveness
 
 /-! # Exact source steps and finite runs with a fixed table of live equations -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStoredEquation
 open Mettapedia.OSLF.MeTTaIL

@@ -1,10 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.MatchDecisionContract
+module
+
+public import Mettapedia.GSLT.LanguageDef.MatchDecisionContract
 
 /-!
 An observed expression arity does not determine its head identity. Lift a
 concrete candidate policy over the remaining identity completions. This models
 the C selector's policy adapter; it does not verify the C implementation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.MatchDecisionPartialIdentity
 

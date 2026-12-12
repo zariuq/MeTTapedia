@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.PresheafNativeClosedSubstitution
-import Mettapedia.CategoryTheory.CartesianClosedFunctorCoherence
+module
+
+public import Mettapedia.TypeTheory.PresheafNativeClosedSubstitution
+public import Mettapedia.CategoryTheory.CartesianClosedFunctorCoherence
 
 /-!
 # Closed native substitution and its canonical comparisons
@@ -10,6 +12,9 @@ and exponential comparison isomorphisms. Its natural substitution square
 therefore earns closedness of native reindexing itself. Evaluation, unit
 and composition retain the chosen product and exponential comparisons.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

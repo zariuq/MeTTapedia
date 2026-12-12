@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LinearHornAdequacy
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PositiveResourceProjectionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LinearHornAdequacy
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PositiveResourceProjectionControls
 
 /-!
 # Linear proof controls: genuine generation, no contraction and physical lifting
@@ -10,6 +12,8 @@ both copying and dropping context atoms. A genuine ordinary CMR receipt then
 passes through the independent logical proof type and back to a fresh actual
 schedule under the same shared substitution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

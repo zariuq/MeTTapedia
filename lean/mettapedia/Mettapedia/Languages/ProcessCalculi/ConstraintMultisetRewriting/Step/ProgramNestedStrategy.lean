@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNestedSource
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNestedSource
 
 /-!
 # The evaluation strategy is a strategy: unique decomposition
@@ -14,6 +16,8 @@ left side is data, or in a call's argument. A redex is a pair of data or a call 
   context, are determined by the expression. The only choices of a reference step are the
   equation and the most general unifier, and the fresh scope.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

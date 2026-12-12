@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ExactNormal
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.FreshnessCore
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ExactNormal
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.FreshnessCore
 
 /-!
 # Freshness preservation for finite type presentations
@@ -14,6 +16,9 @@ this property structurally.  Consequently an alpha-freshened empty-seed
 argument fold cannot capture a caller variable, while an arbitrary seeded
 fold receives no such theorem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.TypeSubst
 
@@ -170,21 +175,21 @@ private theorem atomsAvoid_cons_iff
     · exact headAvoids name member
     · exact tailAvoids name member
 
-private def AppliedReducedFreshMotive (forbidden : List String)
+def AppliedReducedFreshMotive (forbidden : List String)
     (substitution : TypeSubst) (left right : Atom)
     (output : TypeSubst)
     (_ : AppliedReducedTypeMatchRel substitution left right output) : Prop :=
   substitution.Avoids forbidden → AtomAvoids left forbidden →
     AtomAvoids right forbidden → output.Avoids forbidden
 
-private def AppliedPresentationFreshMotive (forbidden : List String)
+def AppliedPresentationFreshMotive (forbidden : List String)
     (substitution : TypeSubst) (left right : Atom)
     (output : TypeSubst)
     (_ : AppliedTypePresentationMatchRel substitution left right output) : Prop :=
   substitution.Avoids forbidden → AtomAvoids left forbidden →
     AtomAvoids right forbidden → output.Avoids forbidden
 
-private def AppliedReducedListFreshMotive (forbidden : List String)
+def AppliedReducedListFreshMotive (forbidden : List String)
     (substitution : TypeSubst) (left right : List Atom)
     (output : TypeSubst)
     (_ : AppliedReducedTypeListMatchRel substitution left right output) : Prop :=
@@ -340,14 +345,14 @@ theorem appliedTypePresentationMatch_output_avoids
     (appliedFresh_nil forbidden)
     (appliedFresh_cons forbidden) derivation
 
-private def ReducedFreshMotive (forbidden : List String)
+def ReducedFreshMotive (forbidden : List String)
     (substitution : TypeSubst) (left right : Atom)
     (output : TypeSubst)
     (_ : ReducedTypePresentationMatchRel substitution left right output) : Prop :=
   substitution.Avoids forbidden → AtomAvoids left forbidden →
     AtomAvoids right forbidden → output.Avoids forbidden
 
-private def ReducedListFreshMotive (forbidden : List String)
+def ReducedListFreshMotive (forbidden : List String)
     (substitution : TypeSubst) (left right : List Atom)
     (output : TypeSubst)
     (_ : ReducedTypePresentationListMatchRel

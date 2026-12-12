@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.PromotionAdmission.Admission
-import Mathlib.Data.Set.Finite.Lattice
+module
+
+public import Mettapedia.TypeTheory.PromotionAdmission.Admission
+public import Mathlib.Data.Set.Finite.Lattice
 
 /-!
 # With a checked certificate, the admission check decides
@@ -16,6 +18,8 @@ critical pair is then either joined or refuted at that budget.
 * So, for requests with a checked certificate, the check is a decision procedure for
   convergence, and "incomplete" only marks a budget that was too small.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

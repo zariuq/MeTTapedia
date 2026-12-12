@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.DisplayedPresheafSliceSubstitution
-import Mettapedia.TypeTheory.CategoryIndexedFamilyGeneralPi
-import Mathlib.CategoryTheory.Adjunction.Unique
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafSliceSubstitution
+public import Mettapedia.TypeTheory.CategoryIndexedFamilyGeneralPi
+public import Mathlib.CategoryTheory.Adjunction.Unique
 
 /-!
 # Dependent products on presheaf slices
@@ -15,6 +17,9 @@ Dependent sums are the existing slice composition functors. Together the
 two adjunctions give `Sigma_f ⊣ f* ⊣ Pi_f`, retaining arbitrary type-valued
 fibres rather than replacing them by predicates of inhabitation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionReference
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionRules
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionReference
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionRules
 
 /-! Input and output directives retain their relation syntax and prepend one
 statement to the supplied program suffix. Layout fields have no output effect. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOperationalSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOperationalSubstitution
 
 /-!
 # The actual internal occurrence functor of the open compiler
@@ -14,6 +16,8 @@ actual chosen pullback and maps arbitrary retained occurrence paths. This is
 an operational diagram comparison; it does not assert that free path objects
 are a finite-limit or closed classifying presentation of either guest theory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

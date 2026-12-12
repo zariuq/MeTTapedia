@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.MultiSortedClone
-import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts
+module
+
+public import Mettapedia.GSLT.LanguageDef.MultiSortedClone
+public import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts
 
 /-!
 # Finite products of contexts in a multisorted clone
@@ -9,6 +11,8 @@ establishes the universal property of the empty context and concatenation in
 that category. Operations and their occurrences remain in the hom-sets; no
 quotient by extensional semantics is taken.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

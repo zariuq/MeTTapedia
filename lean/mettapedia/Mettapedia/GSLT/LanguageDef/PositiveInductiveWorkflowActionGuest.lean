@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.MutualWorkflowActionLowering
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveBlockBridge
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestPackageControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.MutualWorkflowActionLowering
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveBlockBridge
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestPackageControls
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # Typed object guest for the textual Workflow/Action block
@@ -123,7 +128,7 @@ theorem library_admitted :
     DeclarationAdmissionReplay.Admitted Tower.rules [] library :=
   IndexedInductive.Guest.DeclarationControls.accepted_sound _ _ libraryAccepted
 
-private theorem prior_opaque : ∀ item ∈ prior, item.2.value? = none := by
+theorem prior_opaque : ∀ item ∈ prior, item.2.value? = none := by
   intro item member
   simp only [prior, NativeNaturalVectorFamilies.declarations,
     List.take_succ_cons, List.take_zero, List.mem_append, List.mem_cons,
@@ -133,13 +138,13 @@ private theorem prior_opaque : ∀ item ∈ prior, item.2.value? = none := by
   · rcases permissionMember with rfl
     rfl
 
-private theorem indices_free : Types.IndexFree indices names.family := by
+theorem indices_free : Types.IndexFree indices names.family := by
   intro context n expression environment free
   cases expression <;> unfold indices tag
   · exact .const (by decide)
   · exact .app (.const (by decide)) (.const (by decide))
 
-private theorem data_free : ∀ sort, FreeOf names.family (parameters.dataType sort) := by
+theorem data_free : ∀ sort, FreeOf names.family (parameters.dataType sort) := by
   intro sort
   cases sort
   exact .const (by decide)
@@ -267,3 +272,5 @@ section AxiomAudit
 end AxiomAudit
 
 end Mettapedia.GSLT.LanguageDef.PositiveInductiveWorkflowActionGuest
+
+end

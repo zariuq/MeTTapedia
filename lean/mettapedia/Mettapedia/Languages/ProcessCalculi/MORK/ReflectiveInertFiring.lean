@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
 
 /-!
 # Inert reflective firing
@@ -6,6 +8,9 @@ import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
 A supported directive with no input match consumes only its own scheduler
 shell.  The result is independent of the number or kinds of authored sinks.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

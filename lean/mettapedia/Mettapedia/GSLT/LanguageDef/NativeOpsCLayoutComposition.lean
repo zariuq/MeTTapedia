@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCHeader
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCHeader
 
 /-!
 # Compositional native declaration checks
@@ -6,6 +8,9 @@ import Mettapedia.GSLT.LanguageDef.NativeOpsCHeader
 Individual declaration certificates compose into the same complete header
 condition. No declaration, include, alias or ordering check is omitted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

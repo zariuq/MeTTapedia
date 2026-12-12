@@ -1,6 +1,8 @@
-import Mettapedia.Machines.RelationalBuiltinModes
-import Mettapedia.GSLT.Dynamics.WeightedBranchingResumption
-import Mathlib.Algebra.FreeMonoid.Basic
+module
+
+public import Mettapedia.Machines.RelationalBuiltinModes
+public import Mettapedia.GSLT.Dynamics.WeightedBranchingResumption
+public import Mathlib.Algebra.FreeMonoid.Basic
 
 /-!
 # Prepared relational reads through weighted resumptions
@@ -15,6 +17,9 @@ It does not specialize unknown equations, execute effectful coefficient services
 authorize force, merge worlds, or provide a native C realization. Pending and
 effectful coefficient work requires the existing nested owned handlers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -296,15 +301,15 @@ theorem compiled_checked_frontier (domain : List Value) (operation : Value → V
 
 namespace Controls
 
-private def unbound : Store Nat Nat := fun _ => none
+def unbound : Store Nat Nat := fun _ => none
 
-private def leftFactor (_before : Store Nat Nat) (_value : Nat) (_after : Store Nat Nat) :
+def leftFactor (_before : Store Nat Nat) (_value : Nat) (_after : Store Nat Nat) :
     FreeMonoid String := FreeMonoid.of "left"
 
-private def rightFactor (_first : Nat) (_before : Store Nat Nat) (_value : Nat)
+def rightFactor (_first : Nat) (_before : Store Nat Nat) (_value : Nat)
     (_after : Store Nat Nat) : FreeMonoid String := FreeMonoid.of "right"
 
-private def observeWords
+def observeWords
     (leaves : Contributions
       (Packet Nat Nat Nat (FreeMonoid String) ⊕ Control Nat Nat Nat (FreeMonoid String))
       (FreeMonoid String)) : List (Nat × List Nat × List String) :=

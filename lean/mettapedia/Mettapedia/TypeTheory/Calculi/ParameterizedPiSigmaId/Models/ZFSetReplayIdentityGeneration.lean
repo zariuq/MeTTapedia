@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayInterpretation
 
 /-!
 # The interpreted identity fibre of an accepted replay certificate
@@ -9,6 +11,8 @@ Their exact assembled values determine the resulting truth code. No semantic
 coherence premise, erased-term reconstruction or equality reflection for an
 arbitrary heterogeneous relation is used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

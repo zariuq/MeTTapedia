@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCore
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCore
 
 /-!
 # Markov de Finetti Fortini Bridge: Crux Layer (Internal)
@@ -10,6 +12,8 @@ For canonical theorem work, import:
 `Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridge`
 or `Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCanonical`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

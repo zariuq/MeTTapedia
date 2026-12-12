@@ -1,4 +1,6 @@
-import Mettapedia.Languages.VibeITP.Native.BuiltinArityCorrespondence
+module
+
+public import Mettapedia.Languages.VibeITP.Native.BuiltinArityCorrespondence
 
 /-!
 # Whole-function signature controls
@@ -7,6 +9,9 @@ These statements construct actual target executions and rule out extra return
 values, altered states, and malformed argument counts. Every builtin is covered,
 with marker and largest-word default cases, as well as fault-entry short circuit.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

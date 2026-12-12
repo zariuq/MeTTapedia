@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FinitePortWaiting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FiringPartProfile
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FinitePortWaiting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FiringPartProfile
 
 /-! # Joint path observations at a selected firing
 Ask against the selected input equations either before or after its tells,
 as the discipline specifies. The query may inspect paths not captured by
 the rule. Only for the recognized capture profile does entailment replace
 the original checks; it does not replace shape, viability or take authority. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FiringPortWaiting
 open Mettapedia.Logic.LP ConjunctiveUnification JointPartRequests FiringPartRequests
 open OneFrame (frames Terms)

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperContextPlacement
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperContextPlacement
 
 /-!
 # Context-enabled guards, scope separation and a fresh-output refusal
@@ -8,6 +10,8 @@ shared context supplies this fact and enables the candidate. An isolated copy
 supplies the fact about a different variable and does not enable it. Reusing
 an occupied output identity is refused even with the shared guard satisfied.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

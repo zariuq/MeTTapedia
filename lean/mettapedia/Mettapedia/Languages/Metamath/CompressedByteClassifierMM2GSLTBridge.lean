@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.CompressedByteClassifierMM2Adapter
+module
+
+public import Mettapedia.Languages.Metamath.CompressedByteClassifierMM2Adapter
 
 /-!
 # Compact compressed-byte classifier to the existing MM2 scanner GSLT
@@ -27,6 +29,9 @@ This is a semantic GSLT-to-GSLT bridge.  It does not claim that the resulting
 row has fired in an assembled flat MM2 program; owner/cursor/scheduler
 execution is a later realization boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -296,14 +301,14 @@ theorem realizationToMM2ReachabilityNTT_comp :
   exact OperationalRealization.closureOSLFPullback_comp
     sourceRealization scannerRealization
 
-private def terminalARequest : Request Atom where
+def terminalARequest : Request Atom where
   occurrence :=
     { owner := .symbol "mm-compressed-bridge-unit"
       position := 0
       byte := UInt8.ofNat 65 }
   phase := .between
 
-private def invalidRequest : Request Atom where
+def invalidRequest : Request Atom where
   occurrence :=
     { owner := .symbol "mm-compressed-bridge-unit"
       position := 1

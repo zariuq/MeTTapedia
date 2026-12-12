@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ListViewByCells
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingPatternDecides
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ListViewByCells
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingPatternDecides
 
 /-!
 # The model's pattern unifier means the cell reading, on values with no unknowns
@@ -37,6 +39,9 @@ proper lists and open spines into first-order terms and preserve unifiers. This 
 `ListViewByCells` state the cell reading for the PeTTa model's own `Atom` and its own
 unifier. No map between the three term types is proved here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

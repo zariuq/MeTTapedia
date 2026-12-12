@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingClosedSchemaReadout
+module
+
+public import Mettapedia.OSLF.Syntax.BindingClosedSchemaReadout
 
 /-!
 # Complete schema interpretation at every categorical stage
@@ -8,6 +10,8 @@ fold. The comparison covers supplied function-valued metavariables, ambient
 variables and arbitrary ordered binder lists. No whole-schema interpretation
 is included among the primitive realization assumptions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

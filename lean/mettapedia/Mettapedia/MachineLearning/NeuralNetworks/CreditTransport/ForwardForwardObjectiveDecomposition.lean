@@ -1,6 +1,8 @@
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Tactic
 
 /-!
 # Forward-Forward objective decomposition
@@ -34,6 +36,8 @@ convergence, biological plausibility, or memory superiority.
 Source artifact SHA-256:
 `fe1b1bb78ff557c9d1ad64f91d608989d88f4dbfdd5da06af7228b6dcb91017b`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

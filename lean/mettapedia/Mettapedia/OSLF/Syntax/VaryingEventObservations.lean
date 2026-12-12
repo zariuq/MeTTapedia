@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.CategoricalEventObservations
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalEventObservations
 
 /-!
 # Chosen reduction observations over varying event interpretations
@@ -12,6 +14,9 @@ map and preserve the chosen reduction predicate by factorization.
 This is the target-side interface available even without images. Requiring
 the reduction mono to be the image is a separate extension of this doctrine.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

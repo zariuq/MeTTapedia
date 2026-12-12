@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SortedCommutativeHereditaryWeight
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentContextSupport
+module
+
+public import Mettapedia.OSLF.Syntax.SortedCommutativeHereditaryWeight
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentContextSupport
 
 /-!
 # Actual hereditary support selected by a many-sorted instrument kit
@@ -13,6 +15,8 @@ weight, which descends through the actual local equations.
 No inhabitant is supplied at an arbitrary source sort. Argument bundles and
 fresh probes are supported only when their own instrument head is opened.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

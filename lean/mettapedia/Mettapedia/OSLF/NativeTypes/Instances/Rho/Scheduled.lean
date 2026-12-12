@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Decision.Structural.Matching
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.DecisionBackend
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.Structural.Matching
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.DecisionBackend
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

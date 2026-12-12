@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Catalog
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Catalog
 
 /-!
 # Dependency linking against an explicit registry snapshot
@@ -9,6 +11,8 @@ the parsed reference and the recorded commitment, and retains the matched
 module declaration for every dependency in authored order. File references
 do not grant filesystem access.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

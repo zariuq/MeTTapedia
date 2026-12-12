@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Megalodon.TheoryAdmissionKernel
+module
+
+public import Mettapedia.Languages.Megalodon.TheoryAdmissionKernel
 
 /-!
 # Retained articles for ordered theory admission
@@ -11,6 +13,9 @@ step's output environment. Concatenation uses that exact environment, including
 its assumptions and definitions; it is not weakening or replay under a revised
 theory. No truth assertion is made about admitted axioms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -39,9 +44,9 @@ def items : List Step → Pattern
 /-- Compute the complete article, retaining every supplied admission proof. -/
 def article : Pattern → List Step → RawProof
   | initial, [] =>
-      .node ⟨ruleId "megalodon-theory-checks-nil", [initial]⟩ []
+      .node ⟨TheoryAdmissionKernel.ruleId "megalodon-theory-checks-nil", [initial]⟩ []
   | initial, step :: rest =>
-      .node ⟨ruleId "megalodon-theory-checks-cons",
+      .node ⟨TheoryAdmissionKernel.ruleId "megalodon-theory-checks-cons",
         [initial, step.item, items rest, step.next,
           finalEnvironment step.next rest]⟩
         [step.evidence, article step.next rest]
@@ -89,7 +94,7 @@ private theorem check_nil (initial : Pattern)
     (initialValid : argumentValidAt 0 initial = true) :
     checkRaw validated (checks initial (items []) initial) (article initial []) = true := by
   simp [article, items, checkRaw, instantiateRule?, validated, lookup_checksNilRule,
-    checksNilRule, rule, ruleId, checks, a, m, checkRawChildren,
+    checksNilRule, rule, TheoryAdmissionKernel.ruleId, checks, a, m, checkRawChildren,
     instantiateSchemas?, instantiateSchema?, instantiateSchemasAt?,
     instantiateSchemaAt?, lookupArgumentAt?, argumentsValidAt, initialValid]
 
@@ -102,7 +107,7 @@ private theorem check_cons (initial : Pattern) (step : Step) (rest : List Step)
         checkRaw validated (checks step.next (items rest) (finalEnvironment step.next rest))
           (article step.next rest)) := by
   simp only [article, items, finalEnvironment, checkRaw, instantiateRule?, validated]
-  simp [lookup_checksConsRule, checksConsRule, rule, ruleId, checks, admits, a, m,
+  simp [lookup_checksConsRule, checksConsRule, rule, TheoryAdmissionKernel.ruleId, checks, admits, a, m,
     instantiateSchemas?, instantiateSchema?, instantiateSchemasAt?,
     instantiateSchemaAt?, lookupArgumentAt?, checkRawChildren, argumentsValidAt,
     initialValid, scopeValid.1, scopeValid.2.1, items_valid rest scopeValid.2.2,
@@ -204,7 +209,7 @@ theorem unresolved_environment_rejected :
       (checks (.fvar "unresolved") (items []) (.fvar "unresolved"))
       (article (.fvar "unresolved") []) = false := by
   simp [article, items, checkRaw, instantiateRule?, validated,
-    checksNilRule, rule, ruleId, argumentsValidAt, argumentValidAt,
+    checksNilRule, rule, TheoryAdmissionKernel.ruleId, argumentsValidAt, argumentValidAt,
     Pattern.isGroundAt]
 
 end Controls

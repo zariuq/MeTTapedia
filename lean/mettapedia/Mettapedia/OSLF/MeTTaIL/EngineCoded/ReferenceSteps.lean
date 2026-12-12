@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.EngineCoded.ReferencePremises
-import Mettapedia.OSLF.MeTTaIL.EngineCoded.Rewriting
-import Mettapedia.OSLF.MeTTaIL.EngineCoded.ReferenceMatching
-import Mettapedia.Computability.CodedRelations
+module
+
+public import Mettapedia.OSLF.MeTTaIL.EngineCoded.ReferencePremises
+public import Mettapedia.OSLF.MeTTaIL.EngineCoded.Rewriting
+public import Mettapedia.OSLF.MeTTaIL.EngineCoded.ReferenceMatching
+public import Mettapedia.Computability.CodedRelations
 
 /-!
 # The reference relation computed on codes
@@ -18,6 +20,9 @@ So the reference executor is computable on codes when the relation environment i
 (`stepsAt_computable`), and **the reference relation of every language is recursively enumerable on
 codes** when its relation environment is computable on codes (`referenceStep_enumerable`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -38,12 +43,20 @@ theorem questionsOf_computable (sites : Pattern) :
     ∀ premise : Premise, CodeComputable fun bindings : Bindings => questionsOf sites bindings premise
   | .freshness _ => (const []).of_eq fun _ => rfl
   | .relationQuery _ _ => (const []).of_eq fun _ => rfl
-  | .congruence source target =>
-      (list_cons (applyBindingsScoped_computable.comp (pair (pair (const sites) (pair id (const _))) (const source)))
-        (const [])).of_eq fun _ => rfl
-  | .scopedStep step =>
-      (list_cons (applyBindingsScoped_computable.comp (pair (pair (const sites) (pair id (const _)))
-        (const step.source))) (const [])).of_eq fun _ => rfl
+  | .congruence source target => by
+      have single : CodeComputable₂ fun (_ : Bindings) (instantiated : Pattern) => [instantiated] :=
+        list_cons snd (const [])
+      refine (option_casesOn (applyBindingsMoved?_computable sites (stepDepth sites (.congruence source target)) source)
+        (const []) single).of_eq fun bindings => ?_
+      simp only [questionsOf]
+      cases applyBindingsMoved? sites bindings (stepDepth sites (.congruence source target)) source <;> rfl
+  | .scopedStep step => by
+      have single : CodeComputable₂ fun (_ : Bindings) (instantiated : Pattern) => [instantiated] :=
+        list_cons snd (const [])
+      refine (option_casesOn (applyBindingsMoved?_computable sites (stepDepth sites (.scopedStep step)) step.source)
+        (const []) single).of_eq fun bindings => ?_
+      simp only [questionsOf]
+      cases applyBindingsMoved? sites bindings (stepDepth sites (.scopedStep step)) step.source <;> rfl
   | .forAll collection parameter body => by
       have inner := questionsOf_computable (bodySites sites collection parameter) body
       have each : CodeComputable₂ fun (bindings : Bindings) (elements : List Pattern) =>

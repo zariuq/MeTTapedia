@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.PNPv13AtomicEvidenceBudget
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.FinCases
+module
+
+public import Mettapedia.Computability.PNP.PNPv13AtomicEvidenceBudget
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.FinCases
 
 /-!
 # PNP v13 atomic evidence budget exactness characterization
@@ -12,6 +14,8 @@ positive-cost atom is not charged at all, the coordinate-summed cost can fall
 strictly below the once-per-atom budget.  Exact budget reuse therefore needs
 both sides: no positive-cost double counting and no positive-cost omission.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

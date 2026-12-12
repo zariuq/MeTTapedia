@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.EffectiveKernelSearch
+module
+
+public import Mettapedia.GSLT.LanguageDef.EffectiveKernelSearch
 
 /-!
 # A concrete boundary beyond effective complete checking
@@ -12,6 +14,8 @@ not to sound proofs of particular nonhalting claims. A regular infinitary
 proof language with a decidable global condition remains effective and must
 retain its explicitly stated semantic scope.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

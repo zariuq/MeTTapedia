@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.Compression.CompactDag
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.Algorithms.Compression.CompactDag
+public import Mathlib.Data.List.Forall2
 
 /-!
 # Checked sorts along chronological DAG execution
@@ -15,6 +17,8 @@ inference supplies every operand contract when a kernel is actually invoked.
 This is an algorithm-level interface, not verification of a particular decoder,
 physical tensor observer, shape policy or C kernel.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

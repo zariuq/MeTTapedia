@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CanonicalSourceGSLT
-import Mettapedia.GSLT.Parsing.BinaryRecordCodec
-import Init.Data.List.Sort.Lemmas
+module
+
+public import Mettapedia.GSLT.LanguageDef.CanonicalSourceGSLT
+public import Mettapedia.GSLT.Parsing.BinaryRecordCodec
+public import Init.Data.List.Sort.Lemmas
 
 /-!
 # Binary definitions in canonical GSLT source
@@ -12,6 +14,9 @@ uniquely named operands. The guest-package projection retains its complete
 binary component; operational-source admission is a separate boundary.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Parsing.BinaryRecordSource
@@ -20,7 +25,7 @@ open Algorithms.MeTTa.Simple.Parser (SExpr)
 open Mettapedia.GSLT.Parsing.BinaryRecordCodec
 open Mettapedia.GSLT.LanguageDef.CanonicalSourceGSLT (Source Rewrite Operator)
 
-private def natural? : SExpr → Option Nat
+def natural? : SExpr → Option Nat
   | .atom token => token.toNat?
   | _ => none
 

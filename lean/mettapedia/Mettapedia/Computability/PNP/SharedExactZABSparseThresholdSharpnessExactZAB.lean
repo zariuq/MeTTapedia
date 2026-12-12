@@ -1,11 +1,15 @@
-import Mettapedia.Computability.PNP.SharedExactZABSparseThresholdSharpnessRawRealization
-import Mettapedia.Computability.PNP.SharedExactZABAffineDecisionListStructuralObstructionExactZAB
+module
+
+public import Mettapedia.Computability.PNP.SharedExactZABSparseThresholdSharpnessRawRealization
+public import Mettapedia.Computability.PNP.SharedExactZABAffineDecisionListStructuralObstructionExactZAB
 
 /-!
 # P vs NP route sharpness: exact ZAB lifting
 
 Lift the raw BitVec point-block sparse-threshold realization to the exact ZAB visible surface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 section ExactZAB

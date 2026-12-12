@@ -1,4 +1,6 @@
-import Mettapedia.Languages.FiniteChoice.ZeroObserverExpressibility
+module
+
+public import Mettapedia.Languages.FiniteChoice.ZeroObserverExpressibility
 
 /-!
 # Reification and superposition as universal operators
@@ -41,6 +43,8 @@ It does not characterize matching, spaces, or typing.  Those need structure
 this module does not have, and no claim is made that the language's whole
 operator set is settled by these arguments.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.FiniteChoice.Universality
 

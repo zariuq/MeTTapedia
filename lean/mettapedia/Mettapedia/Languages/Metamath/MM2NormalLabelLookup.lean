@@ -1,6 +1,16 @@
-import Mettapedia.Languages.Metamath.MM2NormalLabelInventory
-import Mettapedia.Languages.Metamath.MM2SourceActionExecution
+module
 
+public import Mettapedia.Languages.Metamath.MM2NormalLabelInventory
+import all Mettapedia.Languages.Metamath.MM2NormalLabelInventory
+public import Mettapedia.Languages.Metamath.MM2SourceActionExecution
+import all Mettapedia.Languages.Metamath.MM2SourceActionExecution
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mathlib.Data.Finset.Defs
 /-!
 # Finite normal-label lookup in ordinary MM2
 
@@ -16,6 +26,9 @@ The inventory and its termination theorem come from
 realization and its extraction boundary.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.Metamath.MM2NormalLabelLookup
@@ -30,52 +43,52 @@ open Mettapedia.Languages.ProcessCalculi.MORK.MM2Surface
 open Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveComputable
 open Mettapedia.Languages.ProcessCalculi.MORK.WQComputable
 
-private def normalLabelLookupStartLocation : Atom :=
+def normalLabelLookupStartLocation : Atom :=
   .expression [.symbol "34", .symbol "mm-normal-label-lookup-start"]
 
-private def normalLabelLookupHitLocation : Atom :=
+def normalLabelLookupHitLocation : Atom :=
   .expression [.symbol "00", .symbol "mm-normal-label-lookup-hit"]
 
-private def normalLabelLookupMissingLocation : Atom :=
+def normalLabelLookupMissingLocation : Atom :=
   .expression [.symbol "01", .symbol "mm-normal-label-lookup-missing"]
 
-private def normalLabelLookupAdvanceLocation : Atom :=
+def normalLabelLookupAdvanceLocation : Atom :=
   .expression [.symbol "02", .symbol "mm-normal-label-lookup-advance"]
 
-private def normalLabelLookupReloadLocation : Atom :=
+def normalLabelLookupReloadLocation : Atom :=
   .expression [.symbol "35", .symbol "mm-normal-label-lookup-reload"]
 
-private def normalControlTemplate : Atom :=
+def normalControlTemplate : Atom :=
   .expression
     [.symbol "mm-normal-control", .var "scope", .var "proof",
       .var "pc", .var "top"]
 
-private def normalProofLabelTemplate : Atom :=
+def normalProofLabelTemplate : Atom :=
   .expression
     [.symbol "mm-linked-row", stringAtom "normal-proof-label",
       .var "proof", .var "pc", .var "next-pc", .var "label"]
 
-private def normalLabelFrontierTemplate : Atom :=
+def normalLabelFrontierTemplate : Atom :=
   .expression
     [.symbol "mm-normal-label-frontier", .var "proof", .var "frontier"]
 
-private def normalLabelLookupTemplate : Atom :=
+def normalLabelLookupTemplate : Atom :=
   .expression
     [.symbol "mm-normal-label-lookup", .var "scope", .var "proof",
       .var "pc", .var "next-pc", .var "top", .var "label",
       .var "cursor", .var "frontier"]
 
-private def normalLabelLookupInitialTemplate : Atom :=
+def normalLabelLookupInitialTemplate : Atom :=
   .expression
     [.symbol "mm-normal-label-lookup", .var "scope", .var "proof",
       .var "pc", .var "next-pc", .var "top", .var "label",
       natAtom 0, .var "frontier"]
 
-private def normalLabelLookupReloadTriggerTemplate : Atom :=
+def normalLabelLookupReloadTriggerTemplate : Atom :=
   .expression
     [.symbol "mm-reload-normal-label-lookup", .var "proof"]
 
-private def normalLabelCandidateTemplate : Atom :=
+def normalLabelCandidateTemplate : Atom :=
   .expression
     [.symbol "mm-linked-row", stringAtom "normal-label-candidate",
       .var "proof", .var "cursor", .var "next-cursor",
@@ -83,7 +96,7 @@ private def normalLabelCandidateTemplate : Atom :=
         [.symbol "mm-normal-label-entry", .var "candidate-label",
           .var "candidate-kind"]]
 
-private def normalLabelMatchingCandidateTemplate : Atom :=
+def normalLabelMatchingCandidateTemplate : Atom :=
   .expression
     [.symbol "mm-linked-row", stringAtom "normal-label-candidate",
       .var "proof", .var "cursor", .var "next-cursor",
@@ -91,7 +104,7 @@ private def normalLabelMatchingCandidateTemplate : Atom :=
         [.symbol "mm-normal-label-entry", .var "label",
           .var "candidate-kind"]]
 
-private def normalLabelLookupNextTemplate : Atom :=
+def normalLabelLookupNextTemplate : Atom :=
   .expression
     [.symbol "mm-normal-label-lookup", .var "scope", .var "proof",
       .var "pc", .var "next-pc", .var "top", .var "label",
@@ -99,18 +112,18 @@ private def normalLabelLookupNextTemplate : Atom :=
 
 /-! ## Fallback activation -/
 
-private def normalLabelLookupStartPatternAtoms : List Atom :=
+def normalLabelLookupStartPatternAtoms : List Atom :=
   [normalControlTemplate, normalProofLabelTemplate, normalLabelFrontierTemplate]
 
-private def normalLabelLookupStartInput : Atom :=
+def normalLabelLookupStartInput : Atom :=
   .expression (.symbol "," :: normalLabelLookupStartPatternAtoms)
 
-private def normalLabelLookupStartSinks : List Sink :=
+def normalLabelLookupStartSinks : List Sink :=
   [.remove normalControlTemplate,
    .add normalLabelLookupInitialTemplate,
    .add normalLabelLookupReloadTriggerTemplate]
 
-private def normalLabelLookupStartOutput : Atom :=
+def normalLabelLookupStartOutput : Atom :=
   .expression
     [.symbol "O",
       .expression [.symbol "-", normalControlTemplate],
@@ -141,16 +154,16 @@ theorem extract_normalLabelLookupStartRule_exact :
 
 /-! ## Exact hit and explicit missing observations -/
 
-private def normalLabelLookupHitPatternAtoms : List Atom :=
+def normalLabelLookupHitPatternAtoms : List Atom :=
   [normalLabelLookupTemplate, normalLabelMatchingCandidateTemplate]
 
-private def normalLabelLookupHitFaultTemplate : Atom :=
+def normalLabelLookupHitFaultTemplate : Atom :=
   .expression
     [.symbol "mm-proof-fault", .var "scope", .var "proof", .var "pc",
       .symbol "normal-label-catalog-dispatch-mismatch", .var "label",
       .var "label", .var "candidate-kind"]
 
-private def normalLabelLookupHitSinks : List Sink :=
+def normalLabelLookupHitSinks : List Sink :=
   [.remove normalLabelLookupTemplate,
    .add normalLabelLookupHitFaultTemplate]
 
@@ -181,22 +194,22 @@ theorem extract_normalLabelLookupHitRule_exact :
       some normalLabelLookupHitDirective := by
   rfl
 
-private def normalLabelLookupAtFrontierTemplate : Atom :=
+def normalLabelLookupAtFrontierTemplate : Atom :=
   .expression
     [.symbol "mm-normal-label-lookup", .var "scope", .var "proof",
       .var "pc", .var "next-pc", .var "top", .var "label",
       .var "frontier", .var "frontier"]
 
-private def normalLabelLookupMissingFaultTemplate : Atom :=
+def normalLabelLookupMissingFaultTemplate : Atom :=
   .expression
     [.symbol "mm-proof-fault", .var "scope", .var "proof", .var "pc",
       .symbol "undefined-label", .var "label", .var "label",
       .var "frontier"]
 
-private def normalLabelLookupMissingPatternAtoms : List Atom :=
+def normalLabelLookupMissingPatternAtoms : List Atom :=
   [normalLabelLookupAtFrontierTemplate]
 
-private def normalLabelLookupMissingSinks : List Sink :=
+def normalLabelLookupMissingSinks : List Sink :=
   [.remove normalLabelLookupAtFrontierTemplate,
    .add normalLabelLookupMissingFaultTemplate]
 
@@ -228,10 +241,10 @@ theorem extract_normalLabelLookupMissingRule_exact :
 
 /-! ## Cursor advance and finite rule reinstallation -/
 
-private def normalLabelLookupAdvancePatternAtoms : List Atom :=
+def normalLabelLookupAdvancePatternAtoms : List Atom :=
   [normalLabelLookupTemplate, normalLabelCandidateTemplate]
 
-private def normalLabelLookupAdvanceSinks : List Sink :=
+def normalLabelLookupAdvanceSinks : List Sink :=
   [.remove normalLabelLookupTemplate,
    .add normalLabelLookupNextTemplate,
    .add normalLabelLookupReloadTriggerTemplate]
@@ -266,22 +279,22 @@ theorem extract_normalLabelLookupAdvanceRule_exact :
 def normalLabelLookupRuleRow (rule : Atom) : Atom :=
   .expression [.symbol "mm-internal-normal-label-lookup-rule", rule]
 
-private def normalLabelLookupReloadSelfTemplate : Atom :=
+def normalLabelLookupReloadSelfTemplate : Atom :=
   .expression
     [.symbol "exec", normalLabelLookupReloadLocation,
       .var "lookup-reload-input", .var "lookup-reload-output"]
 
-private def normalLabelLookupReloadRuleTemplate : Atom :=
+def normalLabelLookupReloadRuleTemplate : Atom :=
   .expression
     [.symbol "mm-internal-normal-label-lookup-rule",
       .var "lookup-rule"]
 
-private def normalLabelLookupReloadPatternAtoms : List Atom :=
+def normalLabelLookupReloadPatternAtoms : List Atom :=
   [normalLabelLookupReloadSelfTemplate,
    normalLabelLookupReloadTriggerTemplate,
    normalLabelLookupReloadRuleTemplate]
 
-private def normalLabelLookupReloadSinks : List Sink :=
+def normalLabelLookupReloadSinks : List Sink :=
   [.add normalLabelLookupReloadSelfTemplate,
    .remove normalLabelLookupReloadTriggerTemplate,
    .add (.var "lookup-rule")]
@@ -340,22 +353,22 @@ theorem normalLabelLookupRules_extract_exact :
 
 /-! ## Bounded positive and negative realization controls -/
 
-private def missingCanaryState : Atom :=
+def missingCanaryState : Atom :=
   .expression
     [.symbol "mm-normal-label-lookup", .symbol "scope", .symbol "proof",
       natAtom 0, natAtom 1, natAtom 0, stringAtom "absent", natAtom 2,
       natAtom 2]
 
-private def missingCanaryFault : Atom :=
+def missingCanaryFault : Atom :=
   .expression
     [.symbol "mm-proof-fault", .symbol "scope", .symbol "proof", natAtom 0,
       .symbol "undefined-label", stringAtom "absent", stringAtom "absent",
       natAtom 2]
 
-private def missingCanaryAtoms : List Atom :=
+def missingCanaryAtoms : List Atom :=
   [normalLabelLookupMissingRule, missingCanaryState]
 
-private def missingCanarySpace : Space := missingCanaryAtoms.toFinset
+def missingCanarySpace : Space := missingCanaryAtoms.toFinset
 
 private theorem missingCanaryAtoms_nodup : missingCanaryAtoms.Nodup := by
   decide +kernel
@@ -404,7 +417,7 @@ theorem missingCanary_inhabits_target_native_type :
   exact reflective_event_inhabits_exact_target
     (reflectiveEventOfSelected missingCanary_selects_directive)
 
-private def notAtFrontierCanaryState : Atom :=
+def notAtFrontierCanaryState : Atom :=
   .expression
     [.symbol "mm-normal-label-lookup", .symbol "scope", .symbol "proof",
       natAtom 0, natAtom 1, natAtom 0, stringAtom "absent", natAtom 1,

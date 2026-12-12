@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.WMCalculusBNBridge
-import Mettapedia.OSLF.Framework.WMCalculusCombinedConcreteReading
-import Mettapedia.OSLF.Framework.WMCalculusCombinedSortedBoundary
-import Mettapedia.OSLF.Framework.WMCalculusCheckedScopeRelationProvider
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusBNBridge
+public import Mettapedia.OSLF.Framework.WMCalculusCombinedConcreteReading
+public import Mettapedia.OSLF.Framework.WMCalculusCombinedSortedBoundary
+public import Mettapedia.OSLF.Framework.WMCalculusCheckedScopeRelationProvider
 
 /-!
 # A checked outside-scope relation provider for the counting WM reading
@@ -13,6 +15,9 @@ after decoding both handles and checking the scope predicate. Its soundness is
 relative to that explicit handle table; the table is not an interpretation of
 all raw patterns or a new constructor grammar.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.WMCalculusCountScopeRelationProvider
 
@@ -114,7 +119,7 @@ def demoTable : HandleTable where
   scopes := [(scopeHandle, singletonX)]
   queries := [(insideHandle, "x"), (outsideHandle, "y")]
 
-private def handleTypeContext : FreeTypeContext :=
+def handleTypeContext : FreeTypeContext :=
   FreeTypeContext.ofList
     [("scope:X", .base "Scope"), ("world:W", .base "State"),
       ("query:x", .base "Query"), ("query:y", .base "Query")]

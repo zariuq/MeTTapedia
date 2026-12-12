@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfile
-import Mettapedia.OSLF.Framework.FiniteEquationCoverage
+module
+
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfile
+public import Mettapedia.OSLF.Framework.FiniteEquationCoverage
 
 /-!
 # Complete equation and occurrence coverage for the binder family
@@ -10,6 +12,9 @@ The independent event relation retains authored declarations and provider-row
 origins; endpoint and modal readouts are obtained only after both independent
 coverage proofs have been earned.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

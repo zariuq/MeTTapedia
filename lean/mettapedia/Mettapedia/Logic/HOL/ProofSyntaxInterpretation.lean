@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ProofSyntaxTypeSubstitution
-import Mettapedia.Logic.HOL.ProofSyntaxConstantSubstitution
+module
+
+public import Mettapedia.Logic.HOL.ProofSyntaxTypeSubstitution
+public import Mettapedia.Logic.HOL.ProofSyntaxConstantSubstitution
 
 /-!
 # Retained interpretation by simple types and closed terms
@@ -9,6 +11,8 @@ terms rather than single symbols. The interpretation reuses type substitution
 and constant expansion. It retains the supplied inference tree and hypothesis
 occurrences. No injectivity, reflection or arbitrary model reduct is asserted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

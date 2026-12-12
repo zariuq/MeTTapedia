@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Compact.Supported
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Compact.Family
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Compact.Supported
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Compact.Family
 
 /-!
 # Supported certificates: measured
@@ -15,6 +17,9 @@ The same claims as the incumbent's certificates, with supports added, checked on
   (`blowSupported_work_one`, `_two`), at most a quarter of the products and additions of **every**
   accepted prefixpoint certificate (`supported_four_times_cheaper_one`, `_two`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

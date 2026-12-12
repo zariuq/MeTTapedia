@@ -1,0 +1,3 @@
+; At beta, use substitution preservation. In the two congruence branches
+; retain the untouched operand's typing and transport the changed one.
+(prove preservation (preserves empty typing step) (induct step))

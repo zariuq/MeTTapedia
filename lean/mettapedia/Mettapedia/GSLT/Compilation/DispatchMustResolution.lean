@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.Compilation.DispatchSourceResolution
-import Mettapedia.GSLT.Compilation.FiniteServiceReplies
+module
+
+public import Mettapedia.GSLT.Compilation.DispatchSourceResolution
+public import Mettapedia.GSLT.Compilation.FiniteServiceReplies
 
 /-! # Universal publication at the source of a dispatch -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchSourceResolution
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

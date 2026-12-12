@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureRecoveryFormation
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureRecoveryFormation
 
 /-!
 # Finite-stage reconstruction of structural equations
@@ -7,6 +9,9 @@ Shared endpoints and intermediate arrows are aligned by whole-code equality
 reflection. A declared equation is recovered at its actual stage of birth;
 both independently supplied admission trees are retained in that local rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Freshness
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ApplicationEquivariance
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Freshness
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ApplicationEquivariance
 
 /-!
 # Exact ordered selection for type presentations
@@ -18,6 +20,9 @@ remain available as latent diagnostics; later argument blocks precede
 earlier blocks while each block retains declaration order.
 No relation here mentions an evaluator state, a runtime environment, or fuel.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Selection
 
@@ -1287,10 +1292,10 @@ theorem branch_scan_distinct_symbol_has_no_success
 
 /-! ## Complete-path commitment controls -/
 
-private def callerPresentation : TypeSubst := [("caller", .symbol "Held")]
-private def firstPresentation : TypeSubst :=
+def callerPresentation : TypeSubst := [("caller", .symbol "Held")]
+def firstPresentation : TypeSubst :=
   [("t", .symbol "A"), ("caller", .symbol "Held")]
-private def laterPresentation : TypeSubst :=
+def laterPresentation : TypeSubst :=
   [("t", .symbol "B"), ("caller", .symbol "Held")]
 
 private theorem caller_variable_matches (typeName : String)

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CausalNetworksStep
-import Mettapedia.GSLT.Causality.DoCalculus.DoRules
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CausalNetworksStep
+public import Mettapedia.GSLT.Causality.DoCalculus.DoRules
 
 /-!
 # The network's graph read off the step
@@ -20,6 +22,9 @@ rule 1 of the do-calculus, the d-separation premise read off the step licenses G
 independence in the intervened network (`rule1_on_step`); the premises of rules 2 and 3 are graph
 surgeries of the same graph, and `premise_on_step` carries them alike.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

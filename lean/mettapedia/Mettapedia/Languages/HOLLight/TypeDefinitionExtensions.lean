@@ -1,5 +1,9 @@
-import Mettapedia.Languages.HOLLight.TypeDefinitionModels
-import Mettapedia.Languages.HOLLight.UniformTypeDefinitionExtensions
+module
+
+public import Mettapedia.Languages.HOLLight.TypeDefinitionModels
+public import Mettapedia.Languages.HOLLight.UniformTypeDefinitionExtensions
+
+@[expose] public section
 
 /-!
 # Fresh ambient operators after actual mixed witnessed definitions

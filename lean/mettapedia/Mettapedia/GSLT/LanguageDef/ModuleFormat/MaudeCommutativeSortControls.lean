@@ -1,8 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeAlgebraRows
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeAlgebraRows
+public import Mettapedia.Languages.Maude.Syntax
+public meta import Mettapedia.Languages.Maude.Syntax
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeCompilation
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeCompilation
 
 /-! Commutativity swaps equal-domain arguments while retaining the result
 sort. Associativity and an identity require the stronger closed-operation
 shape. The generated equation uses domain-sorted variables. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

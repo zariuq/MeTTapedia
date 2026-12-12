@@ -1,7 +1,9 @@
-import Mettapedia.Logic.TheoryModel.ArrowIdentification
-import Mettapedia.OSLF.Syntax.CategoricalBindingGroupoid
-import Mettapedia.OSLF.Syntax.EquationTransport
-import Mettapedia.OSLF.Syntax.MonoidEquationRung
+module
+
+public import Mettapedia.Logic.TheoryModel.ArrowIdentification
+public import Mettapedia.OSLF.Syntax.CategoricalBindingGroupoid
+public import Mettapedia.OSLF.Syntax.EquationTransport
+public import Mettapedia.OSLF.Syntax.MonoidEquationRung
 
 /-!
 # Theories and models of a binding signature, through the classifying category
@@ -44,6 +46,9 @@ Controls over the monoid signature: commutativity of two variables is not
 derivable from no equations, is derivable once it is an axiom, and its term
 arrows are related by the commutative presentation only.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

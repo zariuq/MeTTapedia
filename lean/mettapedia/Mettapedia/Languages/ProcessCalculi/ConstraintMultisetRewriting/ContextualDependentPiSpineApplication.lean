@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPiSpineReindex
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPiSpineReindex
 
 /-!
 # Applying a dependent Pi spine to a typed argument map
@@ -9,6 +11,8 @@ dependent result type. For a reindexed source function this agrees with
 opening and then substituting; applying an abstraction recovers the supplied
 body by typed beta equality.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

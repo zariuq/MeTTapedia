@@ -1,5 +1,38 @@
-import Mettapedia.GSLT.LanguageDef.RegexUnicodeProjection
-import Mettapedia.GSLT.LanguageDef.RegexExtendedCompilerSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexUnicodeProjection
+public import Mettapedia.GSLT.LanguageDef.RegexExtendedCompilerSemantics
+
+public meta import Mettapedia.GSLT.LanguageDef.RegexUnicodeProjection
+import all Mettapedia.GSLT.LanguageDef.RegexUnicodeProjection
+public meta import Mettapedia.GSLT.LanguageDef.RegexExtendedCompilerSemantics
+import all Mettapedia.GSLT.LanguageDef.RegexExtendedCompilerSemantics
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Attributed projection of context-dependent regex syntax
@@ -452,11 +485,11 @@ theorem maximal_reference_cannot_split_before_digit {input : List Nat} {tree : T
 
 namespace Controls
 
-private def catalog : Catalog := ⟨"fixture", fun _ => none, []⟩
-private def literal (value : Nat) : Term := cst "re-src:literal" [cst "re-src:lex-scalar" [cp value]]
-private def name (value : Nat) : Term := cst "re-src:name-one" [cst "re-src:lex-name" [cp value]]
-private def numeric (value : Nat) : Term := cst "re-src:digits-one" [cst "re-src:lex-digit" [cp value]]
-private def selected := view? catalog 20 .writtenForward
+def catalog : Catalog := ⟨"fixture", fun _ => none, []⟩
+def literal (value : Nat) : Term := cst "re-src:literal" [cst "re-src:lex-scalar" [cp value]]
+def name (value : Nat) : Term := cst "re-src:name-one" [cst "re-src:lex-name" [cp value]]
+def numeric (value : Nat) : Term := cst "re-src:digits-one" [cst "re-src:lex-digit" [cp value]]
+def selected := view? catalog 20 .writtenForward
 
 theorem look_allocates_without_leaking_flags :
     project selected 20 {} (cst "re-src:lookahead" [cst "re-src:capture" [literal 97]]) =
@@ -520,3 +553,5 @@ theorem lexical_reference_end_distinguishes_nd_from_superscript :
 end Controls
 
 end Mettapedia.GSLT.LanguageDef.RegexDependentProjection
+
+end

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualInteractionFactors
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExecutionPaths
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualComputedFrameAsks
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualInteractionFactors
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExecutionPaths
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualComputedFrameAsks
 
 /-!
 # Guard-retaining data certificates for heterogeneous contextual schedules
@@ -17,6 +19,9 @@ constructs the existing source path with its exact terminal endpoint.
 This is a conditional execution certificate, not arbitrary rule installation
 or an anti-unification algorithm.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -203,7 +208,7 @@ def observations {A : Type*}
   | _, .nil _ => []
   | _, .snoc past next => past.observations observe ++ observe next
 
-private def observationsWithSuffix {A : Type*}
+def observationsWithSuffix {A : Type*}
     (observe : ∀ {before : Endpoint locals O Γ sort}, Prepared locals before → List A)
     {source : Endpoint locals O Γ sort} : {target : Endpoint locals O Γ sort} →
     Certificate locals source target → List A → List A
@@ -219,7 +224,7 @@ private theorem observationsWithSuffix_eq {A : Type*}
   | snoc past next earlier =>
       simp only [observationsWithSuffix, observations, earlier, List.append_assoc]
 
-private def collectObservations {A : Type*}
+def collectObservations {A : Type*}
     (observe : ∀ {before : Endpoint locals O Γ sort}, Prepared locals before → List A)
     {source target : Endpoint locals O Γ sort}
     (certificate : Certificate locals source target) : List A :=

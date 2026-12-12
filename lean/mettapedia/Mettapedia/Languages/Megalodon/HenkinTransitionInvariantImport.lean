@@ -1,6 +1,10 @@
-import Mettapedia.Languages.Megalodon.HenkinTransitionInvariantProof
-import Mettapedia.Languages.Megalodon.HenkinProofSoundness
-import Mettapedia.Logic.HOL.TypeSubstitutionSemantics
+module
+
+public import Mettapedia.Languages.Megalodon.HenkinTransitionInvariantProof
+public import Mettapedia.Languages.Megalodon.HenkinProofSoundness
+public import Mettapedia.Logic.HOL.TypeSubstitutionSemantics
+
+@[expose] public section
 
 /-!
 # Native proof acceptance used by the call-guard operational model
@@ -261,3 +265,5 @@ theorem altered_model_refutes_hypotheses :
 #print axioms altered_model_refutes_hypotheses
 
 end Mettapedia.Languages.Megalodon.HenkinTransitionInvariantImport
+
+end

@@ -1,8 +1,12 @@
-import Mettapedia.Languages.Erlang.ActorIdentity
+module
+
+public import Mettapedia.Languages.Erlang.ActorIdentity
 
 /-! The actual actor transition functions preserve the canonical pid store.
 The result holds after every finite supplied schedule, including prefixes
 with outstanding messages and processes waiting at mailbox operations. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

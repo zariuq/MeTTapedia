@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.SurrealProgramContracts
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
+module
+
+public import Mettapedia.GSLT.Causality.SurrealProgramContracts
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
 
 /-!
 # An authored recursive program with rank and exact cost contracts
@@ -15,6 +17,8 @@ path from input `n` costs `(n + 1)` half-units, independently of the numerical
 representation. This charge is for equation firings, not evaluator overhead.
 The ordinal rank proves termination; the budget proof retains the receipts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

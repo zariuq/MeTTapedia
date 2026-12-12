@@ -1,0 +1,2 @@
+; A number past 64 bits equals itself: refl proves it, and the claim is shown with the number as written.
+(claim huge-refl (= 99999999999999999999 99999999999999999999) refl)

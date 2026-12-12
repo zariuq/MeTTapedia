@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TypedSideOccurrenceAdmission
-import Mettapedia.GSLT.LanguageDef.RestAwareChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedSideOccurrenceAdmission
+public import Mettapedia.GSLT.LanguageDef.RestAwareChecker
 
 /-!
 # Sorted occurrence arguments from authored declarations
@@ -10,6 +12,8 @@ ordered row list with its dependency sorts in the binder context extracted
 from the authored occurrence address. Its soundness is relative to the
 rest-aware schema checker; no completeness of that checker is asserted.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RestAwareTyping
 

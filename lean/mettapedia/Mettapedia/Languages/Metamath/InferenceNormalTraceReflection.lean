@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.InferenceNormalFoldReflection
-import Mettapedia.Languages.Metamath.InferenceNormalParserTrace
+module
+
+public import Mettapedia.Languages.Metamath.InferenceNormalFoldReflection
+public import Mettapedia.Languages.Metamath.InferenceNormalParserTrace
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

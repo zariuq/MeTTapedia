@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.FamilyNaming
-import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.Vectors
-import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.Readout
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.FamilyNaming
+public import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.Vectors
+public import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.Readout
 
 /-!
 # Constructor classifiers are images of the authored operations
@@ -9,6 +11,9 @@ The argument predicate reads all ordered classifier arguments. Its image
 under the original constructor gives exactly the output's inhabitants.
 The carrier action retains future contexts and constructor naturality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceReadoutsTraces
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceReadoutsTraces
 
 /-!
 # Control: raw multiplicities differ, class sets agree, reduction counts trace classes
@@ -18,6 +20,8 @@ Both end at the configuration `End` with no occurrences.
   (`keyLaws`, `sound`): the canonical complete runs of `a | b` are `fa fb` alone
   (`canonicalTo_PAR`), so the reduced count is one, the number of trace classes (`traces_PAR`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

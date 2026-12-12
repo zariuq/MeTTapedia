@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafEquations
-import Mettapedia.OSLF.Syntax.BindingEquationQuotientModel
-import Mettapedia.OSLF.Syntax.CategoricalBindingEquationEquivalence
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafEquations
+public import Mettapedia.OSLF.Syntax.BindingEquationQuotientModel
+public import Mettapedia.OSLF.Syntax.CategoricalBindingEquationEquivalence
 
 /-!
 # Equation models in the operational presheaf target
@@ -9,6 +11,9 @@ The constructed binding interpretation is packaged with its full contextual
 equation law. The canonical instance uses the actual authored equation quotient
 and its proved contextual satisfaction theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

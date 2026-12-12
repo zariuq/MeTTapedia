@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedOnceQueryExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedQueryAdmission
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PureCallExtraction
-import Mettapedia.GSLT.Dynamics.RegionPortfolio
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedOnceQueryExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedQueryAdmission
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PureCallExtraction
+public import Mettapedia.GSLT.Dynamics.RegionPortfolio
 
 /-!
 # An observation-qualified first-witness source region
@@ -16,6 +18,9 @@ Source-control fuel and row-probe budget are separate. Exact-page observers
 are not admitted. The live closed-candidate check is conservative; no cost or
 native unification claim follows from that semantic gate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

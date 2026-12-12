@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.DispatchErrorScope
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
-import Mettapedia.Machines.ErrorBoundaryContracts.ScopedCollection
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.DispatchErrorScope
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+public import Mettapedia.Machines.ErrorBoundaryContracts.ScopedCollection
 
 /-!
 # PeTTa's bounded collections and dispatch scope
@@ -10,6 +12,9 @@ A normal returned atom is data even when its head is `Error`.
 Scope-wide cutoff and branch-local recovery are different laws;
 the raise-free case identifies their answer observations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -78,9 +83,9 @@ namespace Examples
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 
-private def datum := Atom.error (.symbol "message") (.symbol "data")
-private def seven : Atom := .grounded (.int 7)
-private def paths : List (Path Atom String) :=
+def datum := Atom.error (.symbol "message") (.symbol "data")
+def seven : Atom := .grounded (.int 7)
+def paths : List (Path Atom String) :=
   [.answer datum, .raise "raised", .answer seven, .answer seven]
 
 theorem literal_error_uses_a_slot_but_a_recovered_raise_does_not :

@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Analysis.Convex.Cone.Extension
-public import Mathlib.Data.Real.Pointwise
+public import Mathlib.Basic.Real.Pointwise
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Algebra.Order.Archimedean.Basic
 public import Mathlib.Topology.Order.Basic

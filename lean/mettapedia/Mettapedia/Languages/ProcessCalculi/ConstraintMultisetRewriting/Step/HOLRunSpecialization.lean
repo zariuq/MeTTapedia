@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLPreparedRunEncoding
-import Mettapedia.Languages.HOLLight.RunSourceReadback
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLPreparedRunEncoding
+public import Mettapedia.Languages.HOLLight.RunSourceReadback
 
 /-!
 # The loaded path operation on native admitted-event packets
@@ -8,6 +10,9 @@ State and event carrier conversions turn the source path operation into the
 raw prepared-event relation. The finite-run equivalence retains the entire
 candidate/preparation word and fixes the admission profile throughout a run.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

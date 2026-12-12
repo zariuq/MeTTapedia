@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.RegexLiteralGraphPlan
-import Mettapedia.GSLT.Parsing.TrieLiteralSelection
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexLiteralGraphPlan
+public import Mettapedia.GSLT.Parsing.TrieLiteralSelection
+
+@[expose] public section
 
 /-!
 # Exact extraction of literal alternatives from an admitted graph
@@ -229,3 +233,5 @@ theorem table_trace_iff {State : Type u} {length : Nat}
       evaluate_complete graph probe eligible plan valid first entry bits points last trace, rfl⟩
 
 end Mettapedia.GSLT.LanguageDef.RegexLiteralTable
+
+end

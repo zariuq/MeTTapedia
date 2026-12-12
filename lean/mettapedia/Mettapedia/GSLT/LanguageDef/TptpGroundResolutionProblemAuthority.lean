@@ -1,5 +1,33 @@
-import Mettapedia.GSLT.LanguageDef.TptpGroundResolutionCalculus
-import Mettapedia.Languages.TPTP.GroundCNFAuthority
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpGroundResolutionCalculus
+public import Mettapedia.Languages.TPTP.GroundCNFAuthority
+
+public meta import Mettapedia.GSLT.LanguageDef.TptpGroundResolutionCalculus
+import all Mettapedia.GSLT.LanguageDef.TptpGroundResolutionCalculus
+public meta import Mettapedia.Languages.TPTP.GroundCNFAuthority
+import all Mettapedia.Languages.TPTP.GroundCNFAuthority
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Whole-problem ground resolution through an authored calculus GSLT
@@ -118,16 +146,9 @@ theorem evidenceCheck_sound (key : RuleKey)
     (GroundCNFAuthority.Formula.semantics
       (Atom := Pattern)).commonStatusMeaning.Meaning
       key.status claim := by
-  have parts :
-      decide (key = resolutionKey) = true /\
-        (match claim.parents, claim.inferred with
-         | [.clause left, .clause right], .clause result =>
-             TptpGroundResolutionCalculus.semanticAuthority.check
-               (resolutionClaim evidence.pivot evidence.positiveLeft
-                 left right result)
-               evidence.article
-         | _, _ => false) = true := by
-    simpa only [evidenceCheck, Bool.and_eq_true] using accepted
+  -- the conjunction keeps evidenceCheck's own matcher (a restated match would be a new one)
+  have parts := accepted
+  simp only [evidenceCheck, Bool.and_eq_true] at parts
   have keyShape : key = resolutionKey := of_decide_eq_true parts.1
   subst key
   cases claim with
@@ -176,7 +197,7 @@ theorem ruleChecker_authority (key : RuleKey) :
   · intro claim certified
     exact certified
 
-def ruleFamily : RuleAuthorityFamily SemanticFormula
+@[expose] def ruleFamily : RuleAuthorityFamily SemanticFormula
     (GroundCNFAuthority.Formula.semantics
       (Atom := Pattern)).commonStatusMeaning where
   Certificate := fun _ => ResolutionEvidence
@@ -197,7 +218,7 @@ def ruleFamily : RuleAuthorityFamily SemanticFormula
 abbrev ParsedProblem := GroundCNFAuthority.ParsedProblem Pattern
 abbrev Submission := ProblemAuthority.Submission ParsedProblem SemanticFormula
 
-def globalAuthority : ProblemAuthority.GlobalAuthority ParsedProblem
+@[expose] def globalAuthority : ProblemAuthority.GlobalAuthority ParsedProblem
     SemanticFormula := GroundCNFAuthority.globalAuthority
 
 def Objective (submission : Submission) : Prop :=
@@ -284,7 +305,7 @@ def parsedProblem : ParsedProblem where
      { id := 2, name := "not_q", role := .negatedConjecture,
        literals := negativeQ }]
 
-private def articleNode (id : Nat) (rule : String)
+protected def articleNode (id : Nat) (rule : String)
     (arguments : List Pattern) (children : List Nat := []) : OpenDAGNode := {
   id := id
   ruleInstance := { ruleId := ⟨rule⟩, arguments := arguments }
@@ -294,17 +315,17 @@ private def articleNode (id : Nat) (rule : String)
 def singletonRefutationArticle (atom : Pattern) : WireArticle :=
   { version := wireArticleVersion
     nodes :=
-      [articleNode 0 "ground-resolution:remove-positive-head"
+      [Canary.articleNode 0 "ground-resolution:remove-positive-head"
           [atom, encodeClause []],
-       articleNode 1 "ground-resolution:remove-negative-head"
+       Canary.articleNode 1 "ground-resolution:remove-negative-head"
           [atom, encodeClause []],
-       articleNode 2 "ground-resolution:append-nil" [encodeClause []],
-       articleNode 3 "ground-resolution:literals-nil" [],
-       articleNode 4 "ground-resolution:literals-positive"
+       Canary.articleNode 2 "ground-resolution:append-nil" [encodeClause []],
+       Canary.articleNode 3 "ground-resolution:literals-nil" [],
+       Canary.articleNode 4 "ground-resolution:literals-positive"
           [atom, encodeClause []] [3],
-       articleNode 5 "ground-resolution:literals-negative"
+       Canary.articleNode 5 "ground-resolution:literals-negative"
           [atom, encodeClause []] [3],
-       articleNode 6 "ground-resolution:resolve-positive-left"
+       Canary.articleNode 6 "ground-resolution:resolve-positive-left"
           [atom, encodeClause [.positive atom],
            encodeClause [.negative atom],
            encodeClause [], encodeClause [], encodeClause []]
@@ -318,22 +339,22 @@ def singletonRefutationArticle (atom : Pattern) : WireArticle :=
 def firstResolutionArticle : WireArticle :=
   { version := wireArticleVersion
     nodes :=
-      [articleNode 0 "ground-resolution:remove-positive-head"
+      [Canary.articleNode 0 "ground-resolution:remove-positive-head"
           [atomP, encodeClause positiveQ],
-       articleNode 1 "ground-resolution:remove-negative-head"
+       Canary.articleNode 1 "ground-resolution:remove-negative-head"
           [atomP, encodeClause []],
-       articleNode 2 "ground-resolution:append-nil" [encodeClause []],
-       articleNode 3 "ground-resolution:append-cons"
+       Canary.articleNode 2 "ground-resolution:append-nil" [encodeClause []],
+       Canary.articleNode 3 "ground-resolution:append-cons"
           [encodeLiteral (.positive atomQ), encodeClause [], encodeClause [],
            encodeClause []] [2],
-       articleNode 4 "ground-resolution:literals-nil" [],
-       articleNode 5 "ground-resolution:literals-positive"
+       Canary.articleNode 4 "ground-resolution:literals-nil" [],
+       Canary.articleNode 5 "ground-resolution:literals-positive"
           [atomQ, encodeClause []] [4],
-       articleNode 6 "ground-resolution:literals-positive"
+       Canary.articleNode 6 "ground-resolution:literals-positive"
           [atomP, encodeClause positiveQ] [5],
-       articleNode 7 "ground-resolution:literals-negative"
+       Canary.articleNode 7 "ground-resolution:literals-negative"
           [atomP, encodeClause []] [4],
-       articleNode 8 "ground-resolution:resolve-positive-left"
+       Canary.articleNode 8 "ground-resolution:resolve-positive-left"
           [atomP, encodeClause disjunction, encodeClause negativeP,
            encodeClause positiveQ, encodeClause [], encodeClause positiveQ]
           [0, 1, 3, 6, 7, 5]]
@@ -468,3 +489,5 @@ end Canary
 #print axioms Canary.invented_result_rejected
 
 end Mettapedia.GSLT.LanguageDef.TptpGroundResolutionProblemAuthority
+
+end

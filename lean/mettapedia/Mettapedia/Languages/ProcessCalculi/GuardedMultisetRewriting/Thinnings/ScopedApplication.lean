@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualMatching
-import Mettapedia.GSLT.LanguageDef.ScopedABTApplication
-import Mettapedia.TypeTheory.ScopeDependencies
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualMatching
+public import Mettapedia.GSLT.LanguageDef.ScopedABTApplication
+public import Mettapedia.TypeTheory.ScopeDependencies
 
 /-!
 # One scoped application action and inferred dependency interfaces
@@ -16,6 +18,8 @@ the existing contextual-hole matcher accepts. Explicit closed bounds and the
 inferred minimum are compared by the same inclusion law. No annotation is
 required from an ordinary program, and no logical promotion theorem is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccursPrefix
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedSubstitution
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccursPrefix
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedSubstitution
 
 /-!
 # Detecting changed application edges without copying
@@ -9,6 +11,9 @@ is necessary in this representation exactly when some position
 has a different handle. The first differing handle suffices to
 decide this; the unchanged case needs no replacement array.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

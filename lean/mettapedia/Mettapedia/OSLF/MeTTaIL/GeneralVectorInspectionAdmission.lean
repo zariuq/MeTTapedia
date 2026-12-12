@@ -1,9 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralNullarySpecificationAdmission
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralNullarySpecificationAdmission
 
 /-! Successful inspection of both constructor/vector sides supplies the
 physical occurrence checks required by the original binding admission.
 Capture-context uniqueness and coverage remain explicit here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

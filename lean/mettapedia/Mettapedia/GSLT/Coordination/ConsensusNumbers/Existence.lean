@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.Framework
+module
+
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.Framework
 
 /-!
 # Which objects have a consensus number
@@ -30,6 +32,8 @@ is a different question, not settled here.
 * `Controls.restrict_keeps_agreement`: the first process of a two-process protocol, run alone, is a
   one-process protocol (positive control for `restrict`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

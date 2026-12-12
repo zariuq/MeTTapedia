@@ -1,4 +1,6 @@
-import Mathlib.Logic.Embedding.Basic
+module
+
+public import Mathlib.Logic.Embedding.Basic
 
 /-!
 # Proof-relevant problem-solving-method registries
@@ -20,6 +22,8 @@ the definition below is not Omega-specific.  In particular, a tool
 authorization broker is not a PSM registry merely because both mention named
 capabilities; a bridge must provide the evidence-preserving maps below.
 -/
+
+@[expose] public section
 
 -- Admission and realization coordinates keep independent universe levels.
 set_option linter.checkUnivs false
@@ -138,19 +142,19 @@ inductive ToyMethod where
   | invented
   deriving DecidableEq
 
-private def beforeAdmission : ToyMethod → Type
+def beforeAdmission : ToyMethod → Type
   | .inherited => Unit
   | .invented => Empty
 
-private def afterAdmission : ToyMethod → Type
+def afterAdmission : ToyMethod → Type
   | .inherited => Unit
   | .invented => Unit
 
-private def beforeRealization : ToyMethod → Unit → Bool → Type
+def beforeRealization : ToyMethod → Unit → Bool → Type
   | .inherited, _, _ => Unit
   | .invented, _, _ => Empty
 
-private def afterRealization (_ : ToyMethod) (_ : Unit) (_ : Bool) : Type := Unit
+def afterRealization (_ : ToyMethod) (_ : Unit) (_ : Bool) : Type := Unit
 
 def beforeRegistry : Registry Unit Bool ToyMethod where
   Admission := beforeAdmission

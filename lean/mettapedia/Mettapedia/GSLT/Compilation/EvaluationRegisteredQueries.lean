@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.Compilation.EvaluationWireInstallation
-import Mettapedia.GSLT.Compilation.EvaluationSourcePortTyping
-import Mettapedia.GSLT.Compilation.EvaluationPreparedMust
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationWireInstallation
+public import Mettapedia.GSLT.Compilation.EvaluationSourcePortTyping
+public import Mettapedia.GSLT.Compilation.EvaluationPreparedMust
+
+@[expose] public section
 
 /-! # Public queries on live stored equation occurrences
 
@@ -116,3 +120,5 @@ theorem stored_must_commits {lib src text sort supply pol} (p : Prepared lib src
       input seed reads).symm
 
 end Mettapedia.GSLT.Compilation.EvaluationWirePaths
+
+end

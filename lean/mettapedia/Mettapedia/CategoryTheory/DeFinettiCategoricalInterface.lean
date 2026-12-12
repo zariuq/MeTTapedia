@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.DeFinetti
-import Mettapedia.CategoryTheory.DeFinettiHausdorffBridge
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.DeFinetti
+public import Mettapedia.CategoryTheory.DeFinettiHausdorffBridge
 
 /-!
 # Categorical Interface for de Finetti Factorization
@@ -9,6 +11,8 @@ exchangeability yields a latent Bernoulli-mixture factorization of finite-prefix
 
 No quantitative rates are involved here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

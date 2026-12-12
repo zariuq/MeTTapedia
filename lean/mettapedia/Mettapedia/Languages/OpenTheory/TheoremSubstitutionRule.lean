@@ -1,4 +1,6 @@
-import Mettapedia.Languages.OpenTheory.BindingRules
+module
+
+public import Mettapedia.Languages.OpenTheory.BindingRules
 
 /-!
 # OpenTheory theorem substitution
@@ -12,6 +14,9 @@ available as syntax, but a wrong-typed map cannot inhabit the primitive rule's
 input.  Hypothesis sets are mapped extensionally, so two substituted alpha
 classes may lawfully collapse to one.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.OpenTheory
 

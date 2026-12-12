@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.RhoScopeWhereNativeReceipts
-import Mettapedia.OSLF.Framework.RhoGroundedScopeGuardControls
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopeWhereErasureControls
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopeWhereNativeReceipts
+public import Mettapedia.OSLF.Framework.RhoGroundedScopeGuardControls
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopeWhereErasureControls
 
 /-!
 # Actual positive and negative native scope receptions
@@ -12,6 +14,9 @@ captured specimen. Its dependent receipt has least depth on confirmation
 and genuine future exclusion on refutation. Erasing the guard admits the
 opposite answer on these same specimens.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

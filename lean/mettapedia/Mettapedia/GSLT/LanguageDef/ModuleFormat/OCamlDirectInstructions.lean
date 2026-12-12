@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInstructionCoverage
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInstructionSource
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternPool
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInstructionCoverage
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInstructionSource
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternPool
 
 /-! Direct source instructions perform one structural machine transition.
 Variable lookup and argument construction retain their separate lookup and
 administrative paths. No source instruction is silently reclassified.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

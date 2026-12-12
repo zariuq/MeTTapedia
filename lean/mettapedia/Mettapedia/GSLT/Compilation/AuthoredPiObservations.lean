@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.CommittedStoppingControls
-import Mettapedia.GSLT.Compilation.ElaboratedOperationalCorrespondence
+module
+
+public import Mettapedia.GSLT.Compilation.CommittedStoppingControls
+public import Mettapedia.GSLT.Compilation.ElaboratedOperationalCorrespondence
 
 /-! # Observable physical commits of the authored π calculus
 
@@ -7,6 +9,9 @@ The module elaborator writes the core binding declarations onto its
 actual output. Transport along that theorem places the physical swap
 and communication word at the unmodified public compiler entry.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.AuthoredPiObservations
 
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)

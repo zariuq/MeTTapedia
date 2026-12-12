@@ -1,6 +1,23 @@
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMU.MMUResolution
-import Mettapedia.Languages.MM0.MeTTa.Session.SessionProtocol
-import Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMU.MMUResolution
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMU.MMUResolution
+public import Mettapedia.Languages.MM0.MeTTa.Session.SessionProtocol
+import all Mettapedia.Languages.MM0.MeTTa.Session.SessionProtocol
+public import Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef
+import all Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+@[expose] public section
 
 /-!
 # MMU submission through the existing admission session
@@ -549,3 +566,5 @@ theorem loaded_generated_acceptance (specification : List Kernel.SpecificationEn
   exact specified
 
 end Mettapedia.Languages.MM0.MeTTa.MMUSubmission
+
+end

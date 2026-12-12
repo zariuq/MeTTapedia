@@ -1,8 +1,15 @@
-import Mettapedia.Languages.Maude.Semantics
+module
+
+public import Mettapedia.Languages.Maude.Semantics
+public import Mettapedia.Languages.Maude.Syntax
+public meta import Mettapedia.Languages.Maude.Syntax
 
 /-! Prepared first-order theories for the fixed M0 reference programs.
 The two modules in the bag file stay separate theories. These fixtures do
 not assert that ordinary-source lowering or equation certificates are done. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

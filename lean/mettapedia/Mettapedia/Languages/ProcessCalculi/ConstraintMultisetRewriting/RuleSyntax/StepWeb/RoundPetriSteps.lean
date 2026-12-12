@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.RoundTwoPresentations
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceSteps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.RoundTwoPresentations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceSteps
 
 /-!
 # Multi-firing steps of the base layer are rounds
@@ -25,6 +27,9 @@ The static fragment is strictly smaller than the rounds: a teller and a firing w
 ignores the tell form a round and are not statically independent
 (`AnnotatedRuns.RoundControls.contextual_strictly_coarser`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

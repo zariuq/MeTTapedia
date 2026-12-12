@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.CollectionLiteralPresentation
-import Mettapedia.Algebra.Collections.CanonicalForm
+module
+
+public import Mettapedia.GSLT.Parsing.CollectionLiteralPresentation
+public import Mettapedia.Algebra.Collections.CanonicalForm
 
 /-!
 # Reader modes for collection literals
@@ -38,6 +40,9 @@ the abstract syntax; after reading, nothing depends on the mode.
   strict acceptance implies lenient acceptance of the same value
   (`canonicalValues_strict_le_lenient`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

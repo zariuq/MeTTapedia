@@ -1,11 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryPairRecursion
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryRestorationClosure
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalReachableDomain
-import Mettapedia.GSLT.LanguageDef.CostCanonicalStructuralAlignment
-import Mettapedia.GSLT.LanguageDef.CostStaticRootView
-import Mettapedia.GSLT.LanguageDef.ReflectiveCanonicalFreeRenaming
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalRootDichotomy
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalOrderAgnosticDepths
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryPairRecursion
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryRestorationClosure
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalReachableDomain
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalStructuralAlignment
+public import Mettapedia.GSLT.LanguageDef.CostStaticRootView
+public import Mettapedia.GSLT.LanguageDef.ReflectiveCanonicalFreeRenaming
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalRootDichotomy
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalOrderAgnosticDepths
 
 /-!
 # Static-to-structural hereditary closure for rho Cost
@@ -16,6 +18,9 @@ a structural tree: Quote/Drop can reveal a free name, and parallel singleton
 collapse can reveal a neutral process application.  The bridge below covers
 both forms without inspecting the atom's compact shape.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

@@ -1,6 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatFrozenGateCoefficients
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatFrozenGateRigidity
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatFrozenGateBridgeObstructions
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatFrozenGateCoefficients
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatFrozenGateRigidity
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatFrozenGateBridgeObstructions
 
 /-!
 # Frozen-Gate Same-Route Obstruction on the Windowed Cole-Hopf Heat Route

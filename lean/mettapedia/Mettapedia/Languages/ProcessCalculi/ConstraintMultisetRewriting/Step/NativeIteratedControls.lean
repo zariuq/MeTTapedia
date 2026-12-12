@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeIteratedAgreement
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeIteratedAgreement
 
 /-!
 # Controls for iterated native residuals
@@ -23,6 +25,8 @@ So the residual of a pairwise clear family need not be pairwise clear, and the c
 without inner causal dependence (`Sequential.jointly`), and together with pairwise clearness it is
 sufficient (`every_order_admitted`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

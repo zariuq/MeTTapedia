@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedQuerySource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedQueryAdmission
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedQuerySource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedQueryAdmission
 
 /-!
 # Source-level insertion-on-absence with an explicit success observation
@@ -15,6 +17,8 @@ not claim that the CeTTa extended set-space constructor is already modeled.
 The theorem uses the existing evaluator's matcher; runtime conformance for
 open stored facts is not inferred from it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMConcreteEnvelopes
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMConcreteEnvelopes
 
 /-!
 # Uniform-candidate to BKM-candidate repackaging
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ContextualLinearSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualLinearSubstitution
 
 /-!
 # The context-indexed lambda reduction rung
@@ -9,6 +11,8 @@ context extended by the abstraction's bound variable. The existing closed
 `Step` relation cannot itself state that premise; this relation records the
 context in its index and reuses the intrinsic binder-aware substitution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

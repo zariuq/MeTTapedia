@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.ClassAwareParserPackCorrespondence
-import Mettapedia.GSLT.LanguageDef.ConstructionProvenance.ManySorted
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareParserPackCorrespondence
+public import Mettapedia.GSLT.LanguageDef.ConstructionProvenance.ManySorted
 
 /-!
 # Exact-span construction routes for lexical and structural grammars
@@ -11,6 +13,9 @@ existing class-recognition evidence; structural constructors carry an exact
 terminal layout. The child indices enforce both category and contiguous
 source positions. No language-specific recognition or name dispatch is added.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

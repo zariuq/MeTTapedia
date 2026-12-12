@@ -1,4 +1,6 @@
-import Mettapedia.Computability.RegularLanguages.RegexPikeVM
+module
+
+public import Mettapedia.Computability.RegularLanguages.RegexPikeVM
 
 /-!
 # Logical reset of reusable regex storage
@@ -9,6 +11,8 @@ first-visit memo supply the same input to the existing ordered executor as
 fresh storage. This is a representation/initialization law, not C verification
 or a proof about allocator success and pointer aliasing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

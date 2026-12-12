@@ -1,3 +1,6 @@
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
 /-!
 # Demand-Driven Backward Activation Demo: Mammal(Lassie)
 
@@ -36,6 +39,8 @@ File: literature/Probabilistic_Logic/Goertzel_2026_PLN_Backward_Chaining_Factor_
 0 sorry.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Examples.PLN.WMDemandDemo
 
 /-! ## §1: Simple Truth Values (× 1000 encoding) -/
@@ -43,7 +48,8 @@ namespace Mettapedia.Examples.PLN.WMDemandDemo
 structure STV1k where
   s : Nat  -- strength × 1000
   c : Nat  -- confidence × 1000
-  deriving DecidableEq, BEq, Repr
+  deriving DecidableEq, BEq
+derive_exposed_repr _root_.Mettapedia.Examples.PLN.WMDemandDemo.STV1k
 
 /-! ## §2: The factor graph nodes
 

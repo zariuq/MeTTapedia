@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.FiniteOperationTheory
-import Mettapedia.GSLT.Dynamics.ResumptionCategory
+module
+
+public import Mettapedia.CategoryTheory.FiniteOperationTheory
+public import Mettapedia.GSLT.Dynamics.ResumptionCategory
 
 /-!
 # Operation theories of weighted resumption handlers
@@ -13,6 +15,8 @@ This construction describes the algebraic substitution boundary. It does
 not identify parallel execution with cartesian copying, nor identify a
 non-additive readout with a change of coefficient algebra.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

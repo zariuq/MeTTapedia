@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClauseReading
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRReferenceCodec
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClauseReading
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRReferenceCodec
 
 /-! The executable reference dictionary commutes with compiled atom
 instantiation. This connects source atom readings to actual native carrier
 references, without interpreting a source syntax tree at runtime. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

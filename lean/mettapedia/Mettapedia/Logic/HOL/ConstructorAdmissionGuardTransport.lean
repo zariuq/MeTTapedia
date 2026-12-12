@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ConstructorGuardSubstitution
-import Mettapedia.Logic.HOL.ContextualConstructorAdmissionTransport
+module
+
+public import Mettapedia.Logic.HOL.ConstructorGuardSubstitution
+public import Mettapedia.Logic.HOL.ContextualConstructorAdmissionTransport
 
 /-!
 # Transported constructor admission and retained payload guards
@@ -10,6 +12,9 @@ the corresponding data guard at the same payload. The substitution and
 hypothesis-occurrence transports remain explicit, and each construction
 preserves freedom from function extensionality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

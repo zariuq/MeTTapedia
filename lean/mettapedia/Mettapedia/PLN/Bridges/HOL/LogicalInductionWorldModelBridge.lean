@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.Logic.HOL.LogicalInduction.Market
-import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.Logic.HOL.LogicalInduction.Market
+public import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore
 
 /-!
 # Dynamic WM-Facing View of HOL Belief Days
@@ -19,6 +21,8 @@ Accordingly:
 - this file only interprets a *belief day* as WM-facing evidence/strength about
   closed HOL formula codes.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.LogicalInductionWorldModelBridge
 

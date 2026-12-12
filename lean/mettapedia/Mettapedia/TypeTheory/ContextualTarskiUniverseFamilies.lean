@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualModalCapabilities
-import Mettapedia.TypeTheory.TarskiUniverseCapabilities
+module
+
+public import Mettapedia.TypeTheory.ContextualModalCapabilities
+public import Mettapedia.TypeTheory.TarskiUniverseCapabilities
 
 /-!
 # Level-indexed Tarski universes over contextual structure
@@ -15,6 +17,8 @@ Lean type.  `externalizeAt` therefore takes an explicit interpretation of
 internal type objects before producing a semantic `TarskiCodeFamily`.  This
 keeps syntax, hierarchy policy, and model interpretation distinct.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

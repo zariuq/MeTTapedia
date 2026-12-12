@@ -1,4 +1,6 @@
-import Mettapedia.Logic.FinitaryRuleSystem.DirectedUnion
+module
+
+public import Mettapedia.Logic.FinitaryRuleSystem.DirectedUnion
 
 /-!
 # Cross-stage semantic qualification of finitary rule systems
@@ -14,6 +16,8 @@ self-soundness.  The positive canary shows the indexing laws on a growing
 family of bounded axioms; the negative canary shows that a direct-bottom rule
 cannot be hidden inside a qualification record.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

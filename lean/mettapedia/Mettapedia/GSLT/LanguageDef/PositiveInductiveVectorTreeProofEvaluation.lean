@@ -1,6 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeGuestAdmission
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationComponents
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearchProjection
+module
+
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeGuestAdmission
+import all Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeGuestAdmission
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationComponents
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationComponents
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearchProjection
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearchProjection
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Exact candidate projection for VectorTree evaluation proofs
@@ -13,6 +19,9 @@ input; all other fields, including conversion production, are retained.
 This equality is used to check the original endpoint Booleans. It changes
 neither the source producer nor the independent publication replay.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

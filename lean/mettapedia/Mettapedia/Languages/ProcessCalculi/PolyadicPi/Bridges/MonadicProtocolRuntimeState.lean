@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolPublicReflection
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolPrivateUpdate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolPublicReflection
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolPrivateUpdate
 
 /-!
 # Offered, committed and released tuple occurrences
@@ -11,6 +13,9 @@ lowering. Releasing the final field removes both private names from the actual
 continuation. These are states of the existing authored protocol, not an
 alternative transition relation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

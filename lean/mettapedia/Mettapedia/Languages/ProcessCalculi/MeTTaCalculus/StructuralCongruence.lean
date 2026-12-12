@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Syntax
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Syntax
 
 /-!
 # MeTTa-Calculus Structural Congruence
@@ -17,6 +19,8 @@ including:
 - `P | 0 ≡ P`
 - commutativity/associativity of parallel composition.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MeTTaCalculus
 

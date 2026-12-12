@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.RelationalCardinality
-import Mettapedia.GSLT.Dynamics.CollapseObservationContract
-import Mettapedia.Machines.ResumableRegion
+module
+
+public import Mettapedia.GSLT.Dynamics.RelationalCardinality
+public import Mettapedia.GSLT.Dynamics.CollapseObservationContract
+public import Mettapedia.Machines.ResumableRegion
 
 /-!
 # Retained cardinality commits and complete publication
@@ -16,6 +18,8 @@ dialect evaluation fuel. Establishing the navigator's assignment domain and
 refining its individual range phases remain separate obligations. The model
 does not assert that a native cursor materializes this list of weights.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -87,7 +91,7 @@ theorem checked_product_exact (maximum total : Nat) (factors : List Nat)
         have one := positive_product rest tailPositive
         simpa using Nat.mul_le_mul_left (total * factor) one
       by_cases within : total * factor ≤ maximum
-      · simp only [checkedProduct, BoundedCount.multiply?, if_pos within]
+      · simp only [checkedProduct, BoundedCount.multiply?, ite_eq_left within]
         rw [ih (total * factor) within tailPositive]
         simp only [List.prod_cons, Nat.mul_assoc]
         rfl

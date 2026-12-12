@@ -1,5 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Scheduled
-import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Controls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Scheduled
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Scheduled
+public import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Controls
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Controls
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

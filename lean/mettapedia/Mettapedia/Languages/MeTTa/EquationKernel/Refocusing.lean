@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.EquationKernel.Judgment
-import Mettapedia.Languages.MeTTa.ContextualTransform.OperandPositions
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.EquationRefocus
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CataloguePublication
+module
+
+public import Mettapedia.Languages.MeTTa.EquationKernel.Judgment
+public import Mettapedia.Languages.MeTTa.ContextualTransform.OperandPositions
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.EquationRefocus
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CataloguePublication
 
 /-! # A strategy-selected user equation: plugging versus one addressed edit
 
@@ -11,6 +13,9 @@ An application engine whose operand paths omit the head must translate
 those ports; the two coordinate systems are not silently identified here.
 Selection and the comparison of the RHS are distinct: a strategy may
 choose one redex without choosing among its matching equations. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.EquationKernel
 open OSLFCore (Atom)

@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationWireDemand
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationWireDemand
+public import Batteries.Tactic.OpenPrivate
+import all Mettapedia.GSLT.Compilation.EvaluationWirePaths
 
 /-! # Address depth and separation in compiled argument lists
 
@@ -7,13 +10,20 @@ Looking up operand i crosses i+2 public ports of the object encoding:
 one list field, i tails, one selected item. Distinct operand occurrences
 remain apart. With unbounded constructor arity there is no uniform bound
 on physical path depth for a single source descent. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationWirePaths
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph
 open EvaluationMetagraphValues (tag)
-open private form cell sym text tag_inj from Mettapedia.GSLT.Compilation.EvaluationWirePaths
+open private tag_inj from Mettapedia.GSLT.Compilation.EvaluationWirePaths
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths (text)
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths (sym)
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths (cell)
+open Mettapedia.GSLT.Compilation.EvaluationWirePaths (form)
 
 @[simp] theorem item_length (i : Nat) : (itemPort i).length = i+1 := by induction i <;> simp_all [itemPort]
 
@@ -72,8 +82,8 @@ theorem apart_iff (p q : Path) : Apart (route p) (route q) ↔ Apart p q := by
       · exact ⟨fun _ => .branch eq,fun _ => .underPart 1 (separate_cells eq _ _)⟩
 
 namespace FarOperand
-private def work := Pattern.apply "Work" []
-private def done_ := Pattern.apply "Done" []
+def work := Pattern.apply "Work" []
+def done_ := Pattern.apply "Done" []
 def source (n : Nat) := Pattern.apply "Box" (List.replicate n work ++ [done_])
 
 private theorem leaf_misses (bits : List Bool) (p : Path) :

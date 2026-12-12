@@ -1,13 +1,15 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedGenericEvent
-import Mettapedia.OSLF.Syntax.CategoricalBindingPreservation
-import Mettapedia.GSLT.Topos.PresheafPredicateProjection
-import Mettapedia.GSLT.Topos.ConstructivePresheafFunctions
-import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
-import Mathlib.CategoryTheory.Subfunctor.Subobject
-import Mathlib.CategoryTheory.Adjunction.Basic
-import Mathlib.CategoryTheory.Adjunction.Limits
-import Mathlib.CategoryTheory.Limits.Preserves.Yoneda
-import Mathlib.CategoryTheory.Limits.Yoneda
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedGenericEvent
+public import Mettapedia.OSLF.Syntax.CategoricalBindingPreservation
+public import Mettapedia.GSLT.Topos.PresheafPredicateProjection
+public import Mettapedia.GSLT.Topos.ConstructivePresheafFunctions
+public import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
+public import Mathlib.CategoryTheory.Subfunctor.Subobject
+public import Mathlib.CategoryTheory.Adjunction.Basic
+public import Mathlib.CategoryTheory.Adjunction.Limits
+public import Mathlib.CategoryTheory.Limits.Preserves.Yoneda
+public import Mathlib.CategoryTheory.Limits.Yoneda
 
 /-!
 # Presheaves and predicates on the authored operational classifier
@@ -21,6 +23,9 @@ Finite limits and internal function objects belong to the entire presheaf
 category. Identifying a particular representable with a binder function object
 requires a further comparison of the authored term and assignment arrows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

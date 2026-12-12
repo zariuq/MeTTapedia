@@ -1,4 +1,6 @@
-import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureInheritanceBridge
+module
+
+public import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureInheritanceBridge
 
 /-!
 # Algorithmic features as formed concepts
@@ -17,6 +19,8 @@ formal concepts is exactly strict feature implication.  This supplies a
 concept-formation semantics without turning learned compression scores into
 proof or PLN evidence.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureConceptFormation
 

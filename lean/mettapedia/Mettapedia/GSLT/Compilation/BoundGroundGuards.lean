@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreSyntax
-import Mettapedia.Machines.SemiNaiveInsertSaturation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreSyntax
+public import Mettapedia.Machines.SemiNaiveInsertSaturation
 
 /-!
 # Already-bound guards filter ground propagations
@@ -11,6 +13,8 @@ comparisons use the declared literal reading and refuse a non-integer.
 The finite ground theorem reuses the existing delta engine; it does not
 assert that any particular native loader has been verified.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

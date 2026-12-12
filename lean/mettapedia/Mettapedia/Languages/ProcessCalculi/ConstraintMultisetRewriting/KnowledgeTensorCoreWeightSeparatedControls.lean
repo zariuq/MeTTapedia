@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreWeightChanceControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreWeightChanceControls
 
 /-!
 # Control: separated runs whose survivals are correlated
@@ -18,6 +20,9 @@ Probabilistic independence of survivals is therefore not the absence of a need f
 The probabilistic face of separation is another independence: what one run writes is independent
 of the other's survival (`write_read_eq_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Semantics
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Semantics
 
 /-!
 # Generated formulas along homomorphisms
@@ -19,6 +21,8 @@ A finite structure that a language maps into therefore refutes existential formu
 universal ones for it. This is the reach of a finite-model certificate. The hom formers belong to
 neither fragment: they quantify over all arguments, which a homomorphism need not reach.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

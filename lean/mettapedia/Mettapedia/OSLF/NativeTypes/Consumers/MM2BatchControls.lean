@@ -1,6 +1,13 @@
-import Mettapedia.OSLF.NativeTypes.Consumers.MM2Batch
-import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2ResumableControls
-import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2RowMajorControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Consumers.MM2Batch
+public meta import Mettapedia.OSLF.NativeTypes.Consumers.MM2Batch
+public import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2ResumableControls
+public import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2RowMajorControls
+public meta import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2ResumableControls
+public meta import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2RowMajorControls
+
+@[expose] public section
 
 /-!
 # A real two-path MM2 publication query
@@ -208,3 +215,5 @@ def summary (result : CheckResult) : Verdict × Nat × Nat :=
 #eval summary (check .sinkMajor .leaveInert rowSource rowTarget rowCheckpoint 100)
 
 end Mettapedia.OSLF.NativeTypes.Consumers.MM2BatchControls
+
+end

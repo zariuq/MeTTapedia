@@ -1,5 +1,11 @@
-import Mettapedia.OSLF.Syntax.BindingScopePullbackFinite
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshAnswerControls
+module
+
+public import Mettapedia.OSLF.Syntax.BindingScopePullbackFinite
+import all Mettapedia.OSLF.Syntax.BindingScopePullbackFinite
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshAnswerControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFreshAnswerControls
+import all Mathlib.Data.List.Sort
+import all Init.Data.List.Sort.Impl
 
 /-!
 # Executed finite-scope intersection controls
@@ -9,6 +15,9 @@ sorts, and repeated parameter slots. Equal declared sorts do not identify
 different ambient variables. Repeated slots remain distinct when their pair
 identities differ, even if one projection shares a variable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

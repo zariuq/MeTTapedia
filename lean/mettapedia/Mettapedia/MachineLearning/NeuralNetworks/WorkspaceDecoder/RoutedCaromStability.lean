@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromCommutation
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromCommutation
+public import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # Routed CAROM: switched stability boundary
@@ -17,6 +19,9 @@ uniform geometric energy bound for every finite schedule.  Pairwise
 commutation is kept separate: it controls command order, while the common
 Lyapunov certificate controls schedule stability.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

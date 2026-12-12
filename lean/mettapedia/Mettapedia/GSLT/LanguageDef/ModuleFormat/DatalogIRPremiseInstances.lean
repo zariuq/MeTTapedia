@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRCompilationFlow
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRCompilationFlow
 
 /-! The source body's typed queries compose in their actual rule order.
 Positive outputs retain all source-variable bindings needed by subsequent
 guards. Comparison queries preserve the completed assignment. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

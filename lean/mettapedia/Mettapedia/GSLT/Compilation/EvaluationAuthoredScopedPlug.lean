@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationScopedFocusReadback
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedTrace
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationScopedFocusReadback
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedTrace
 
 /-! # Physical result readback in the original evaluation context
 
@@ -7,6 +9,9 @@ A successful sort check at the port selects the same typed context as the
 source traversal. Filling that context with the contracted body therefore
 restores the very source frames that chose the operand.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule
 open Mettapedia.OSLF.Binding

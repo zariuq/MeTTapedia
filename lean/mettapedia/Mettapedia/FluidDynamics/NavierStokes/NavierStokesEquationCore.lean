@@ -1,10 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.FeffermanTargetBack
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.InnerProductSpace.Laplacian
-import Mathlib.Analysis.Calculus.FDeriv.Basic
-import Mathlib.Analysis.Calculus.Gradient.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.FeffermanTargetBack
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.InnerProductSpace.Laplacian
+public import Mathlib.Analysis.Calculus.FDeriv.Basic
+public import Mathlib.Analysis.Calculus.Gradient.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 /-!
 # Concrete Navier-Stokes Equation Core
@@ -13,6 +15,8 @@ This module fixes the concrete time/space domains, field types, smoothness
 predicates, differential operators, kinetic-energy predicates, and abstract
 differential kit used by the Navier-Stokes route-audit surface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

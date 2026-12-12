@@ -1,7 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxIO
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxIO
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxIO
 
 /-! Shared admission, ambiguity and source-readback controls over an
 independently declared grammar. No language-specific frontend is involved. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

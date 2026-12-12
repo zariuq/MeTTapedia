@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.NullSeparations
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StoreComposition
-import Mettapedia.OSLF.Syntax.RhoScopedParallelEvents
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.NullSeparations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StoreComposition
+public import Mettapedia.OSLF.Syntax.RhoScopedParallelEvents
 
 /-!
 # Absence is not compositional
@@ -60,6 +62,9 @@ owns a store and answers absence queries about it, or a translation into other p
 them. Absence is meaningful on owned stores read as a whole, which is what the step's guard reads
 (`absence_admits`, `guarded_union_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

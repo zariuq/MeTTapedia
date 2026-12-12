@@ -1,4 +1,7 @@
-import Mathlib.Algebra.Ring.Defs
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Algebra.Ring.Defs
 
 /-!
 # BinEvNat — Nat-valued Binary Evidence Counts
@@ -12,12 +15,15 @@ The laws do not authorize revising dependent observations; provenance and
 independence remain separate admission conditions.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Evidence
 
 structure BinEvNat where
   pos : Nat
   neg : Nat
-  deriving DecidableEq, BEq, Repr
+  deriving DecidableEq, BEq
+derive_exposed_repr _root_.Mettapedia.PLN.Evidence.BinEvNat
 
 instance : Add BinEvNat := ⟨fun a b => ⟨a.pos + b.pos, a.neg + b.neg⟩⟩
 instance : Zero BinEvNat := ⟨⟨0, 0⟩⟩

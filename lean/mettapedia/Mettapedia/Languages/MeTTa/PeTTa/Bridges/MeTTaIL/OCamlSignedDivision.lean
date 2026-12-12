@@ -1,13 +1,17 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlDivisionRecovery
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SignedMagnitudeExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlIntegerAgreement
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlIntegerDecode
-import Mettapedia.Languages.OCaml.SignedDivision
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlDivisionRecovery
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SignedMagnitudeExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlIntegerAgreement
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlIntegerDecode
+public import Mettapedia.Languages.OCaml.SignedDivision
 
 /-! The signed division branch follows the loaded helper: reject zero as
 an ordinary source fault, divide exact magnitudes, recover signs, then wrap
 and encode the source result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

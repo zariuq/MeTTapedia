@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadMixedSourceResults
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadMixedSourceResults
 
 /-!
 # The arbitrary mixed-source correspondence has an actual held execution
@@ -8,6 +10,8 @@ admission constructs an admitted two-firing run on the actual encoded source;
 the returned decoder agrees on the whole live view and never merges two live
 resource identities. This does not identify the raw one- and two-event words.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

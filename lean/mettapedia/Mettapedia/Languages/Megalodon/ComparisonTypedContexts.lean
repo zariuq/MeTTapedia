@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Megalodon.ComparisonTypedSearch
+module
+
+public import Mettapedia.Languages.Megalodon.ComparisonTypedSearch
+
+@[expose] public section
 
 /-! # Transporting a recorded source derivation through an evaluation context
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Presentation.ArgumentProgram
-import Mettapedia.Languages.MM0.Presentation.TypingCorrespondence
+module
+
+public import Mettapedia.Languages.MM0.Presentation.ArgumentProgram
+public import Mettapedia.Languages.MM0.Presentation.TypingCorrespondence
 
 /-!
 # Computational correspondence for MM0 argument typing
@@ -9,6 +11,9 @@ Boundness, saturation, sort equality and the order of the formal context are
 retained. Successful checking is equivalent to the independent typing judgment;
 no proof search is used to supply an argument or fill a missing premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

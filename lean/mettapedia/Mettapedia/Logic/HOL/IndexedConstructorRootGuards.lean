@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ConstructorPrograms
+module
+
+public import Mettapedia.Logic.HOL.ConstructorPrograms
 
 /-!
 # Root-index predicates over constructor encodings
@@ -9,6 +11,8 @@ index and the actual constructor equation. The same data witness supplies all
 three observations. Recursive validity of children belongs to the separate
 least-predicate operator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

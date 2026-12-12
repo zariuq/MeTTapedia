@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationNative
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationNative
 
 /-!
 # Complete evaluation and abstraction of a normalized closed functor
@@ -8,6 +10,8 @@ currying. Applying the constructor comparisons retains the context, the
 argument and the supplied body. The right-oriented authored evaluation is
 recovered through the actual exchange map of the Cartesian structure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

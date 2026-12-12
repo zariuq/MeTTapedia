@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.SortedCommutativeSeparatedRootIPO
-import Mettapedia.OSLF.Framework.SortedCommutativeSourceFiringComparison
-import Mettapedia.OSLF.Framework.SortedCommutativeProbeReconstructionReadout
+module
+
+public import Mettapedia.OSLF.Syntax.SortedCommutativeSeparatedRootIPO
+public import Mettapedia.OSLF.Framework.SortedCommutativeSourceFiringComparison
+public import Mettapedia.OSLF.Framework.SortedCommutativeProbeReconstructionReadout
 
 /-!
 # A source unit reaction competing with a complete administrative assay
@@ -12,6 +14,8 @@ The two distinct outer context shapes earn actual IPO minimality, rather
 than merely a matching equation. The complete firing retains its supplied
 origin and the additional source reactum beside the whole original assay.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

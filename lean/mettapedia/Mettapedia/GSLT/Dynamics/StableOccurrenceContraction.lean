@@ -1,5 +1,7 @@
-import Mathlib.Data.List.GetD
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.GetD
+public import Mathlib.Tactic
 
 /-!
 # Stable contraction of ordered occurrence families
@@ -20,6 +22,8 @@ explicit target array, exactness fixes the number of target-row writes.  It
 does not claim a lower bound for persistent, compressed, or symbolic
 realizations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -42,7 +46,7 @@ structure Result (Row : Type uRow) where
   sourceToTarget : List (Option Nat)
 deriving DecidableEq, Repr
 
-private def shiftCoordinate : Option Nat → Option Nat :=
+def shiftCoordinate : Option Nat → Option Nat :=
   Option.map Nat.succ
 
 /-- Compile a stable contraction and its coordinate transport in one pass. -/

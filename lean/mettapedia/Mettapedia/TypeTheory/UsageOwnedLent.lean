@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.BubbleTypingAdmission
+module
+
+public import Mettapedia.TypeTheory.BubbleTypingAdmission
 
 /-!
 # Owned and lent hypotheses on the comparison core: what a term uses, and what its type mentions
@@ -31,6 +33,8 @@ takes and reads on the hypotheses of a context, is not defined here.
 * `Controls.read_twice_doubles`, `Controls.unread_discards`: a binder used twice doubles what its
   argument uses, and a binder not used discards it; in both cases the β step changes the uses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13FieldRefinementRouteObstruction
+module
+
+public import Mettapedia.Computability.PNP.PNPv13FieldRefinementRouteObstruction
 
 /-!
 # Regression checks for the PNP v13 field-refinement route obstruction
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.PNPv13FieldRefinementRouteObstruction
 These wrappers pin the strengthened refinement blocker that lifts a bad coarse
 field cell all the way to the whole fielded switching route.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PNPv13FieldRefinementRouteObstructionRegression
 

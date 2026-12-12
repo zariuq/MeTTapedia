@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.RavenAbduction
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNAlgorithmicAbductionBridge
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.RavenAbduction
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNAlgorithmicAbductionBridge
 
 /-!
 # Raven Abduction as Prior-Weighted Explanation Scoring
@@ -12,6 +14,8 @@ the unnormalized hypothesis score is exactly `priorWeightedPoint`.  It does not
 claim interval tightness for the Raven example; the robust interval-ranking
 discipline remains in `PLNAlgorithmicAbductionBridge`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder
 

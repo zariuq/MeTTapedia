@@ -1,12 +1,14 @@
-import Mettapedia.Logic.HostingStyles.JudgmentsAsTypes
-import Mettapedia.Logic.HostingStyles.Universality
-import Mettapedia.Logic.HostingStyles.ProofNodes
-import Mettapedia.Logic.HostingStyles.TermsAloneHosting
-import Mathlib.Logic.Encodable.Basic
-import Mathlib.Data.Nat.Pairing
-import Mathlib.Logic.Function.Basic
-import Mathlib.Data.Countable.Basic
-import Mathlib.Tactic.DeriveCountable
+module
+
+public import Mettapedia.Logic.HostingStyles.JudgmentsAsTypes
+public import Mettapedia.Logic.HostingStyles.Universality
+public import Mettapedia.Logic.HostingStyles.ProofNodes
+public import Mettapedia.Logic.HostingStyles.TermsAloneHosting
+public import Mathlib.Logic.Encodable.Basic
+public import Mathlib.Data.Nat.Pairing
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Data.Countable.Basic
+public import Mathlib.Tactic.DeriveCountable
 
 /-!
 # Proof systems whose derivations are numbered, and what hosts them on terms
@@ -38,6 +40,8 @@ signature (`hostsEvery_countableFrameworkTerms_of_inertData`).
 With all contexts none of the three holds for a host whose contexts have a
 linear size or that has no context of two holes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

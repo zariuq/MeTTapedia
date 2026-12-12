@@ -1,9 +1,14 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Formation
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Signature
-import Mettapedia.Languages.OpenTheory.DerivedRulesEquality
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Formation
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Signature
+public import Mettapedia.Languages.OpenTheory.DerivedRulesEquality
 
 /-! Local rule instances and proof walks for the nonbinding article fragment.
 Set-valued intermediates are ordinary, explicit given children of the kernel. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.ArticleCore
 
@@ -11,7 +16,7 @@ open Mettapedia.Logic.TierZero
 open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
 open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Sources
 open Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 
 abbrev Provable (fr : Frame) (hs : List Tm) (j : Tm) :=
   Derivable (presOf (articleEnv 4) fr) hs j
@@ -87,7 +92,7 @@ conclusion. A frozen axiom grant enters as a library hypothesis. -/
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.ArticleCore
 
-open Mettapedia.Logic Mettapedia.Logic.TierZero Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic Mettapedia.Logic.TierZero Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.OpenTheory
 
 def Projects (fr : Frame) (label : String) (children : List Tm) (goal : Tm) : Prop :=
@@ -123,7 +128,7 @@ theorem source_derives {policy : AxiomPolicy} {req : PrimitiveRequest} {out : Th
   .node req.premises out ⟨req,rfl,step⟩ parents
 
 /-- A policy-authorized source axiom imports its complete sequent. Its one-element
-    axiom ledger is preserved separately from the Kernel2 judgment. -/
+    axiom ledger is preserved separately from the LogicalFramework judgment. -/
 theorem axiom_grant {policy : AxiomPolicy} {sq : Sequent} {out : Theorem} (fr : Frame)
     (step : PolicyQualifiedPrimitiveStep policy (.core (.axiom sq)) out)
     (g : Tm) (hg : EncSet g sq.hyp) :
@@ -227,7 +232,7 @@ theorem app {a b out : Theorem} (fr : Frame) (g d u : Tm)
   rw [app_instance,(encSet_union_iff hg hd u).2 hu]
   rfl
 
-/-- Kernel2 TRANS is one primitive instruction. On the OpenTheory side,
+/-- LogicalFramework TRANS is one primitive instruction. On the OpenTheory side,
     its two *derived* source premises compose by the derived equality rule.
     This sequent-level crossing preserves the union of hypotheses. -/
 theorem trans_cross (policy : AxiomPolicy) {a b : Theorem} {ty : Ty} {x y z : DBTerm}

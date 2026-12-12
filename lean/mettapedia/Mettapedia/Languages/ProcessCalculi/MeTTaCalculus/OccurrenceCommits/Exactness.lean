@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Commits
-import Mettapedia.GSLT.Causality.DiscreteDoublePushout
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Commits
+public import Mettapedia.GSLT.Causality.DiscreteDoublePushout
 
 /-!
 # Exactness of occurrence-level independence with predicate queries
@@ -57,6 +59,8 @@ taker first blocks the reader. Two takers clash (`Controls.takers_clash`). Two r
 independent (`Controls.readers_independent`). An absence read is spoiled by a commit that makes
 inside its region (`Controls.maker_spoils_absence`), and not by a commit that takes outside it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

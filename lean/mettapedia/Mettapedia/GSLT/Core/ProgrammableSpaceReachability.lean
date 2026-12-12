@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.ProgrammableSpace
+module
+
+public import Mettapedia.GSLT.Core.ProgrammableSpace
 
 /-!
 # Admitted origins and reachable programmable spaces
@@ -10,6 +12,8 @@ of the recorded source/policy events follow from this reachability condition.
 The stored list may change; admission remains attached to its original source
 occurrence rather than being silently reinterpreted at a later store.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

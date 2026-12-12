@@ -1,9 +1,11 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalFamily
-import Mettapedia.Computability.PNP.ExactVisibleCompressionObstruction
-import Mettapedia.Computability.PNP.FiniteIIDAgreement
-import Mettapedia.Computability.PNP.SharedExactZABSparseThresholdSharpnessRawBitVec
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
-import Mathlib.Probability.Distributions.Uniform
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalFamily
+public import Mettapedia.Computability.PNP.ExactVisibleCompressionObstruction
+public import Mettapedia.Computability.PNP.FiniteIIDAgreement
+public import Mettapedia.Computability.PNP.SharedExactZABSparseThresholdSharpnessRawBitVec
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mettapedia.Computability.PNP.FinitePMFPointMassBound
 
 /-!
 # Regression checks for concrete PNP Kpoly bridge examples
@@ -13,6 +15,8 @@ sparse-recovery regression anchors from the decomposed PNP crux synthesis
 harness.  It keeps the historical `CruxSynthesisRegression` theorem namespace
 while isolating the concrete example layer from packet-status bookkeeping.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 
@@ -195,7 +199,7 @@ local instance exactVisiblePostSwitchSurfaceBitVec1k1NonemptyBridge :
 
 noncomputable def bitVec1k1UniformMeasureActualSparseRecoveryCardinalityBridge :
     PMF (ExactVisiblePostSwitchData (BitVec 1) 1) :=
-  PMF.uniformOfFintype _
+  Mettapedia.Computability.PNP.PMF.uniformPMF _
 
 def constFalseActualSwitchedLocalInterfaceBitVec1k1ActualSparseRecoveryInjectiveBridge :
     ActualSwitchedLocalInterface
@@ -262,6 +266,6 @@ local instance exactVisiblePostSwitchSurfaceBitVec3k0NonemptyThresholdVisibleBud
 
 noncomputable def bitVec3k0UniformMeasureActualSparseRecoveryThresholdVisibleBudgetBridge :
     PMF (ExactVisiblePostSwitchData (BitVec 3) 0) :=
-  PMF.uniformOfFintype _
+  Mettapedia.Computability.PNP.PMF.uniformPMF _
 
 end Mettapedia.Computability.PNP.CruxSynthesisRegression

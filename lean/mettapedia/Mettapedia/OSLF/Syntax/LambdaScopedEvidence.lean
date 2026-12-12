@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.ScopedOperationalEvidenceExponential
-import Mettapedia.OSLF.Syntax.ScopedPremiseEvidenceComparison
-import Mettapedia.OSLF.Syntax.IntrinsicLambdaScopedConditionalExample
-import Mettapedia.OSLF.Syntax.ClosedBindingControl
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedOperationalEvidenceExponential
+public import Mettapedia.OSLF.Syntax.ScopedPremiseEvidenceComparison
+public import Mettapedia.OSLF.Syntax.IntrinsicLambdaScopedConditionalExample
+public import Mettapedia.OSLF.Syntax.ClosedBindingControl
 
 /-!
 # A genuine beta firing as a contextual premise value
@@ -11,6 +13,9 @@ context. Here that retained firing, with its distinct endpoints, becomes a
 contextual function. Its value is still the actual constructor tree; no
 endpoint-existence predicate or program equation replaces it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -27,9 +32,9 @@ open Mettapedia.OSLF.Binding.ScopedPremiseEvidenceComparison
 open Mettapedia.OSLF.Binding.MultiBinderPresheaf
 open Mettapedia.OSLF.Binding.IntrinsicScopedConditionalPresheaf
 
-private abbrev A := BindingCloneAlgebra.terms LambdaContextualRung.sig
-private noncomputable abbrev Y := SubstitutionModel.free betaAndLamCong A
-private abbrev emptyContext := ContextObject.ofList A.substitution.toClone []
+abbrev A := BindingCloneAlgebra.terms LambdaContextualRung.sig
+noncomputable abbrev Y := SubstitutionModel.free betaAndLamCong A
+abbrev emptyContext := ContextObject.ofList A.substitution.toClone []
 
 /-- The open beta constructor is individual evidence at the child judgment
 requested by the actual LamCong occurrence. -/
@@ -95,7 +100,7 @@ theorem localBetaFunction_endpoints_distinct :
 
 /-- The actual LamCong rule receives the beta firing as its one contextual
 premise, with the binder available to that child. -/
-private def lamCongChildren :
+def lamCongChildren :
     ∀ position : Fin (betaAndLamCong.get lamOccurrence.index).premises.length,
       Y.evidence.carrier ()
         (IntrinsicScopedConditionalPolynomial.childJudgment

@@ -1,5 +1,9 @@
-import MettaHyperonFull.Core.Bindings
-import Mettapedia.Data.List.FirstOccurrence
+module
+
+public import MettaHyperonFull.Core.Bindings
+public import Mettapedia.Data.List.FirstOccurrence
+
+@[expose] public section
 
 /-! The chronological endpoint stream is an ordered observation of a binding
 frame. Its first occurrences determine the representative scan. -/
@@ -10,13 +14,11 @@ namespace Mettapedia.Languages.MeTTa.LeaTTa
 
 open Metta
 
-private def relationEndpoints : BindingRel → List VarName
-  | .eq left right => [right, left]
-  | .val _ _ => []
-
 /-- Every alias endpoint in chronological order, including its repeated occurrences. -/
 def aliasChronology (bindings : Bindings) : List VarName :=
-  bindings.reverse.flatMap relationEndpoints
+  bindings.reverse.flatMap fun
+    | .eq left right => [right, left]
+    | .val _ _ => []
 
 theorem aliasChronology_append (front rear : Bindings) :
     aliasChronology (front ++ rear) = aliasChronology rear ++ aliasChronology front := by
@@ -31,7 +33,7 @@ theorem eqVarsInOrder_eq_firstOccurrences (bindings : Bindings) :
   rw [aliasChronology, ← firsts, Bindings.eqVarsInOrder]
   apply congrArg (fun step => bindings.reverse.foldl step [])
   funext seen relation
-  cases relation <;> simp only [relationEndpoints, List.foldl_cons, List.foldl_nil, List.contains_iff_mem]
+  cases relation <;> simp only [List.foldl_cons, List.foldl_nil, List.contains_iff_mem]
 
 /-- A filtered representative scan depends on the selected subsequence of endpoints. -/
 theorem filter_eqVarsInOrder (bindings : Bindings) (select : VarName → Bool) :
@@ -45,7 +47,7 @@ theorem vars_mem_of_mem_aliasChronology {bindings : Bindings} {name : VarName}
   refine ⟨relation, List.mem_reverse.mp occurs, ?_⟩
   cases relation with
   | val _ _ => exact (List.not_mem_nil endpoint).elim
-  | eq left right => simpa [relationEndpoints, or_comm] using endpoint
+  | eq left right => simpa [or_comm] using endpoint
 
 theorem filter_aliasChronology_eq_nil {bindings : Bindings} {select : VarName → Bool}
     (outside : ∀ name ∈ bindings.vars, select name = false) :

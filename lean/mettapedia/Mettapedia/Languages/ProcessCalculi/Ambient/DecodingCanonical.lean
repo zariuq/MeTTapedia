@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingStep
 
 /-!
 # Reading back canonical blocks
@@ -20,6 +22,9 @@ This file holds:
 - M. Merro and F. Zappa Nardelli, *Behavioral Theory for Mobile Ambients*, Journal of the ACM 52(6), 961–1023, 2005.
 - L. G. Meredith and M. Radestock, *A Reflective Higher-Order Calculus*, ENTCS 141(5), 49–67, 2005.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -645,7 +650,7 @@ theorem decode_recanon {bound : List TypeExpr} {isLoc : Pattern → Prop} {outer
       (∃ index, at' = .bvar index) ∧
         WellLocated (underName (insideLoc isLoc count components)) (liftBVars 0 1 at') (decompose locatedBlock body) ∧
         NormalFacts free (decompose locatedBlock body) ∧
-        (∃ sort, (label, sort) ∈ [("LInName", "Name"), ("LInCap", "Cap")] ∧ binder = none ∧
+        (∃ sort, (label, sort) ∈ [("LInName", "Name"), ("LInCap", "Cap")] ∧
           HasType locatedCalc free (.base sort :: (List.replicate count nameType ++ bound)) body procType) ∧
         3 * innerWeight c + 3 ≤ low := by
     intro c hc label at' binder body isInput listed
@@ -654,9 +659,9 @@ theorem decode_recanon {bound : List TypeExpr} {isLoc : Pattern → Prop} {outer
     have hL : NormalFacts free _ := normalBelow _ (lighterOf body hc (by rw [isInput]; simp only [size, sizeList]; omega))
     have bodyWell := well.bodies c hc label at' binder body isInput listed
     subst isInput
-    obtain ⟨-, ⟨sort, body', sorted, same, bodyTyped⟩ | ⟨sort, sorted, -⟩⟩ := pair_inv (members _ hc)
+    obtain ⟨-, ⟨sort, binder', body', sorted, same, bodyTyped⟩ | ⟨sort, sorted, -⟩⟩ := pair_inv (members _ hc)
     · simp only [Pattern.lambda.injEq] at same; obtain ⟨rfl, rfl⟩ := same
-      exact ⟨hAt, bodyWell, hL, ⟨sort, sorted, rfl, bodyTyped⟩, hW⟩
+      exact ⟨hAt, bodyWell, hL, ⟨sort, sorted, bodyTyped⟩, hW⟩
     · exfalso; apply not_output_of_input listed
       simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at sorted
       rcases sorted with ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> simp
@@ -778,7 +783,7 @@ theorem decode_recanon {bound : List TypeExpr} {isLoc : Pattern → Prop} {outer
         · cases isIn
         · simp only [Pattern.apply.injEq, List.cons.injEq, Pattern.lambda.injEq, and_true] at isIn
           obtain ⟨rfl, rfl, rfl, rfl⟩ := isIn
-          obtain ⟨⟨idx, rfl⟩, bodyWell, bodyNormal, ⟨sort, -, -, bodyTyped⟩, -⟩ := bodyFacts _ ho _ _ _ _ rfl l'Mem
+          obtain ⟨⟨idx, rfl⟩, bodyWell, bodyNormal, ⟨sort, -, bodyTyped⟩, -⟩ := bodyFacts _ ho _ _ _ _ rfl l'Mem
           obtain ⟨bodyMembers, -⟩ := decompose_sound (language := locatedCalc) (block := locatedBlock) bodyTyped
           have placeIs : liftBVars 0 1 (Pattern.bvar idx) = .bvar (idx + 1) := by simp [liftBVars]
           rw [placeIs] at bodyWell ⊢; rw [decompose_canonicalOf fresh restrictFresh]
@@ -832,7 +837,7 @@ theorem decode_recanon {bound : List TypeExpr} {isLoc : Pattern → Prop} {outer
       exact acap_fill messageTyped
         ((innerNormal innerWell insideVariables innerContext innerMembers).2 fuel' (by omega) (by omega))
     · rw [placeAt_input listed, Option.some.injEq] at placed; subst placed
-      obtain ⟨⟨idx, rfl⟩, bodyWell, bodyNormal, ⟨sort, sorted, rfl, bodyTyped⟩, weight⟩ :=
+      obtain ⟨⟨idx, rfl⟩, bodyWell, bodyNormal, ⟨sort, sorted, bodyTyped⟩, weight⟩ :=
         bodyFacts _ member _ _ _ _ rfl listed
       obtain ⟨bodyMembers, -⟩ := decompose_sound (language := locatedCalc) (block := locatedBlock) bodyTyped
       simp only [innerWeight] at weight
@@ -842,7 +847,7 @@ theorem decode_recanon {bound : List TypeExpr} {isLoc : Pattern → Prop} {outer
       rw [placeIs] at bodyWell ⊢
       exact input_fill (ambientInput_listed sorted)
         ((bodyNormal bodyWell (underName_locVariables _) (innerContext.cons sort) bodyMembers).2 fuel'
-          (by omega) (by omega))
+          (by omega) (by omega)) _
 
 /-! ## The canonical block -/
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.GuardedReplication
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedSubstitutionInert
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoEndpointOperational
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LiteralQuotationFiber
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.GuardedReplication
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedSubstitutionInert
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoEndpointOperational
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LiteralQuotationFiber
 
 /-!
 # Request-dependent persistent servers in the authored rho core
@@ -19,6 +21,9 @@ proved from these data. Literal quotation makes each compiled communication
 exactly the paper-facing one; every channel and handler built in this
 development satisfies it by construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

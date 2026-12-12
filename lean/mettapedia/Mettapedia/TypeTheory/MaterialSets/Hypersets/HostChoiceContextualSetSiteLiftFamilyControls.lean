@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftWAlgebra
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftAbstraction
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftIdentity
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualHypersetFamilyClosureControls
-import Mettapedia.TypeTheory.ContextualSmallFamilyWiderControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftWAlgebra
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftAbstraction
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftIdentity
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualHypersetFamilyClosureControls
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWiderControls
 
 /-!
 # Nonconstant and separating controls for actual upper type formers
@@ -13,6 +15,9 @@ present answers from future availability. W trees retain every future
 branch across the universe lift; infinitely many original trees remain
 distinct even where every present branch agrees.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

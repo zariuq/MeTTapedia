@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.ContextualEquationClassEvents
-import Mettapedia.OSLF.Syntax.RhoEventMultiplicity
-import Mathlib.CategoryTheory.Subfunctor.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualEquationClassEvents
+public import Mettapedia.OSLF.Syntax.RhoEventMultiplicity
+public import Mathlib.CategoryTheory.Subfunctor.Basic
 
 /-!
 # The endpoint image of a contextual operational graph
@@ -14,6 +16,8 @@ model without identifying the subobject with the event object itself.
 This model is not asserted to be the free finite-limit cartesian-closed
 classifying theory of the presentation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Checkpoints.ReverseInvolution
+module
+
+public import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Checkpoints.ReverseInvolution
+
+@[expose] public section
 
 /-!
 # Self-interpreter reverse involution checks

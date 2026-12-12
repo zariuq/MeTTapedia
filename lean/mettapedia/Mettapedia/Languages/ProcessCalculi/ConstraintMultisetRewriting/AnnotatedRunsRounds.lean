@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CheckStability
-import Mettapedia.GSLT.Causality.SiteValuationDescent
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CheckStability
+public import Mettapedia.GSLT.Causality.SiteValuationDescent
 
 /-!
 # Rounds: parallel firing of the candidate step
@@ -44,6 +46,8 @@ Joint consistency is a property of the configuration, never of the firings: two 
 `X = 1` and `X = 2` are each admitted and cannot both fire. Hence this independence is not a
 Mazurkiewicz independence of letters; the static one is `AnnotatedRuns.StaticIndependent`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

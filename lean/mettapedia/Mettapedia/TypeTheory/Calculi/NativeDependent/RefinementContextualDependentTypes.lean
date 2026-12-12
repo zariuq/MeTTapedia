@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualComprehensionSyntax
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualComprehensionSyntax
 
 /-!
 # Mixed dependent formation and annotation transport
@@ -8,6 +10,8 @@ generated congruence rules compare different domain and body annotations.
 Substitution uses the complete lifted authored substitution; instantiation
 retains both the body comparison and the supplied argument equation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

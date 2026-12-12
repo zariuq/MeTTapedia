@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Readers.Metamath.Syntax
-import Mettapedia.GSLT.Readers.SLR
+module
+
+public import Mettapedia.GSLT.Readers.Metamath.Syntax
+public meta import Mettapedia.GSLT.Readers.Metamath.Syntax
+public import Mettapedia.GSLT.Readers.SLR
+public meta import Mettapedia.GSLT.Readers.SLR
 
 /-!
 # The Metamath reader's tables, computed from the `.module` ahead of time
@@ -13,6 +17,9 @@ engine contains a Metamath rule.
 Executable controls, checked when this file is checked: the automaton has no SLR conflict and no
 token conflict (no token can be two terminals that ask for different actions in one state).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

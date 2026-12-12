@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.RevisionedOccurrenceReturnedFibre
-import Mettapedia.GSLT.Core.RelationPresentation
+module
+
+public import Mettapedia.GSLT.Dynamics.RevisionedOccurrenceReturnedFibre
+public import Mettapedia.GSLT.Core.RelationPresentation
 
 /-!
 # Exact-image interpretation of revisioned occurrence flow in GSLT-IL
@@ -21,6 +23,9 @@ the theorem package, and the premises needed for the larger theorem remain a
 machine-visible nonempty list.
 -/
 
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.RevisionedOccurrenceExactImage
 

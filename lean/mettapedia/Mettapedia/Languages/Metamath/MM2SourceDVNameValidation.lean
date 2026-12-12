@@ -1,5 +1,64 @@
-import Mettapedia.Languages.Metamath.MM2SourceDVPairCommit
-import Mettapedia.Languages.Metamath.MM2SourceVariableDeclaration
+module
+
+public import Mettapedia.Languages.Metamath.MM2SourceDVPairCommit
+public import Mettapedia.Languages.Metamath.MM2SourceVariableDeclaration
+
+import all Mettapedia.Languages.Metamath.MM2SourceDVPairCommit
+import all Mettapedia.Languages.Metamath.MM2SourceScopeExecution
+import all Mettapedia.Languages.Metamath.MM2SourceObjectLookup
+import all Mettapedia.Languages.Metamath.MM2SourceDVOccurrenceLookup
+import all Mettapedia.GSLT.Core.FiniteOccurrenceLookup
+import all Mettapedia.Languages.Metamath.MM2OrderedEventVerifier
+import all Mettapedia.Languages.Metamath.MM2SourceActionPlan
+import all Mettapedia.Languages.Metamath.MM2DataEncoding
+import all Mettapedia.Languages.Metamath.MM2SourceEventTransformation
+import all Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
+import all Mettapedia.GSLT.LanguageDef.InferenceLanguageWireFormat
+import all Mettapedia.Languages.ProcessCalculi.MORK.MM2Surface
+import all Mettapedia.Languages.Metamath.MM2NormalLabelInventory
+import all Mettapedia.Languages.Metamath.SourceGSLTRawSourceComposition
+import all Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Mettapedia.OSLF.MeTTaIL.DerivedContexts
+import all Mettapedia.GSLT.Core.ClosureCriteria
+import all Mettapedia.Languages.ProcessCalculi.MORK.GSLTSemantics
+import all Mettapedia.GSLT.LanguageDef.CertificateGSLTWireFormat
+import all Mettapedia.Languages.Metamath.SourceGSLTIncludeDAG
+import all Mettapedia.Languages.Metamath.SourceGSLTStatementPlan
+import all Mettapedia.Languages.Metamath.InferenceProjectionInvariants
+import all Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical
+import all Mettapedia.Languages.ProcessCalculi.MORK.MeTTaILBridge
+import all Mettapedia.OSLF.MeTTaIL.Engine
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.GSLT.Core.Composition
+import all Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
+import all Mettapedia.Languages.ProcessCalculi.MORK.Conformance
+import all Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+import all Mettapedia.GSLT.Parsing.ClassAwareParserPackCorrespondence
+import all Mettapedia.GSLT.Parsing.LanguageDefSyntaxCorrespondence
+import all Mettapedia.GSLT.Parsing.PresentationExprSemantics
+import all Mettapedia.Languages.Metamath.InferenceOneShotByteLog
+import all Mettapedia.GSLT.Parsing.SeparatorPlanCorrespondence
+import all Mettapedia.OSLF.MeTTaIL.Match
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+import all Mettapedia.OSLF.MeTTaIL.Substitution
+import all Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+import all Mettapedia.Util.LinearHash
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.Tools.ConstructorMatcher
+import all Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenDAG
+import all Mettapedia.Languages.ProcessCalculi.MORK.Space
+import all Mettapedia.GSLT.LanguageDef.CalculusAsLanguage
+import all Mettapedia.GSLT.LanguageDef.EquationSemantics
+import all Mettapedia.GSLT.LanguageDef.WellSortedChecker
+import all Mettapedia.GSLT.LanguageDef.GrammarInferenceExtraction
+import all Mettapedia.OSLF.MeTTaIL.ScopedPattern
+import all Mettapedia.OSLF.MeTTaIL.PatternCode
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+import all Mettapedia.Data.List.EraseDups
+import all Mettapedia.Languages.Metamath.SourceInferenceOperationalAdequacy
+import all Mettapedia.OSLF.Formula
+@[expose] public section
 
 /-!
 # Active-name validation for Metamath `$d` statements in ordinary MM2
@@ -75,111 +134,111 @@ def dvNameValidationFaultAtom (owner : Atom) (statementPosition : Nat)
 
 /-! ## Exact active-ledger scan -/
 
-private def location (priority name : String) : Atom :=
+protected def location (priority name : String) : Atom :=
   .expression [.symbol priority, .symbol name]
 
-private def startLocation :=
-  location "02" "mm-source-dv-name-validation-start"
-private def arityEmptyLocation :=
-  location "02" "mm-source-dv-name-validation-arity-empty"
-private def aritySingleLocation :=
-  location "02" "mm-source-dv-name-validation-arity-single"
-private def foundMoreLocation :=
-  location "03" "mm-source-dv-name-validation-found-more"
-private def foundLastLocation :=
-  location "03" "mm-source-dv-name-validation-found-last"
-private def missingLocation :=
-  location "03" "mm-source-dv-name-validation-missing"
-private def constantLocation :=
-  location "03" "mm-source-dv-name-validation-constant"
-private def labelLocation :=
-  location "03" "mm-source-dv-name-validation-label"
-private def reloadLocation :=
-  location "36" "mm-source-dv-name-validation-reload"
+protected def startLocation :=
+  MM2SourceDVNameValidation.location "02" "mm-source-dv-name-validation-start"
+protected def arityEmptyLocation :=
+  MM2SourceDVNameValidation.location "02" "mm-source-dv-name-validation-arity-empty"
+protected def aritySingleLocation :=
+  MM2SourceDVNameValidation.location "02" "mm-source-dv-name-validation-arity-single"
+protected def foundMoreLocation :=
+  MM2SourceDVNameValidation.location "03" "mm-source-dv-name-validation-found-more"
+protected def foundLastLocation :=
+  MM2SourceDVNameValidation.location "03" "mm-source-dv-name-validation-found-last"
+protected def missingLocation :=
+  MM2SourceDVNameValidation.location "03" "mm-source-dv-name-validation-missing"
+protected def constantLocation :=
+  MM2SourceDVNameValidation.location "03" "mm-source-dv-name-validation-constant"
+protected def labelLocation :=
+  MM2SourceDVNameValidation.location "03" "mm-source-dv-name-validation-label"
+protected def reloadLocation :=
+  MM2SourceDVNameValidation.location "36" "mm-source-dv-name-validation-reload"
 
-private def nilTemplate : Atom := .expression [.symbol "mm-nil"]
+protected def nilTemplate : Atom := .expression [.symbol "mm-nil"]
 
-private def locatedNameTemplate (stem : String) : Atom :=
+protected def locatedNameTemplate (stem : String) : Atom :=
   .expression
     [.symbol "mm-source-name", .var (stem ++ "-span"),
       .var (stem ++ "-name")]
 
-private def candidateTemplate : Atom := locatedNameTemplate "candidate"
-private def nextTemplate : Atom := locatedNameTemplate "next"
+protected def candidateTemplate : Atom := MM2SourceDVNameValidation.locatedNameTemplate "candidate"
+protected def nextTemplate : Atom := MM2SourceDVNameValidation.locatedNameTemplate "next"
 
-private def validNamesTemplate : Atom :=
+protected def validNamesTemplate : Atom :=
   .expression
-    [.symbol "mm-cons", candidateTemplate,
-      .expression [.symbol "mm-cons", nextTemplate, .var "after-next"]]
+    [.symbol "mm-cons", MM2SourceDVNameValidation.candidateTemplate,
+      .expression [.symbol "mm-cons", MM2SourceDVNameValidation.nextTemplate, .var "after-next"]]
 
-private def emptyStatementTemplate : Atom :=
+protected def emptyStatementTemplate : Atom :=
   .expression
-    [.symbol "mm-source-dv", .var "declaration-site", nilTemplate,
+    [.symbol "mm-source-dv", .var "declaration-site", MM2SourceDVNameValidation.nilTemplate,
       .var "declaration-terminator"]
 
-private def singleStatementTemplate : Atom :=
+protected def singleStatementTemplate : Atom :=
   .expression
     [.symbol "mm-source-dv", .var "declaration-site",
-      .expression [.symbol "mm-cons", candidateTemplate, nilTemplate],
+      .expression [.symbol "mm-cons", MM2SourceDVNameValidation.candidateTemplate, MM2SourceDVNameValidation.nilTemplate],
       .var "declaration-terminator"]
 
-private def validStatementTemplate : Atom :=
+protected def validStatementTemplate : Atom :=
   .expression
-    [.symbol "mm-source-dv", .var "declaration-site", validNamesTemplate,
+    [.symbol "mm-source-dv", .var "declaration-site", MM2SourceDVNameValidation.validNamesTemplate,
       .var "declaration-terminator"]
 
-private def currentTemplate (statement : Atom) : Atom :=
+protected def currentTemplate (statement : Atom) : Atom :=
   .expression
     [.symbol "mm-source-current", .var "source",
       .var "statement-position", .var "next-statement-position", statement,
       .var "dispatch-input", .var "dispatch-output"]
 
-private def requestTemplate : Atom :=
+protected def requestTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-name-validation-request",
       .var "source", .var "statement-position"]
 
-private def activeOwnerTemplate : Atom :=
+protected def activeOwnerTemplate : Atom :=
   .expression [.symbol "mm-source-active-variable-ledger", .var "source"]
 
-private def activeFrontierTemplate : Atom :=
+protected def activeFrontierTemplate : Atom :=
   .expression
-    [.symbol "mm-source-object-frontier", activeOwnerTemplate,
+    [.symbol "mm-source-object-frontier", MM2SourceDVNameValidation.activeOwnerTemplate,
       .var "active-frontier"]
 
-private def controlTemplate (candidate remaining : Atom) : Atom :=
+protected def controlTemplate (candidate remaining : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-name-validation", .var "source",
       .var "statement-position", candidate, remaining,
       .var "active-frontier"]
 
-private def initialControlTemplate : Atom :=
-  controlTemplate candidateTemplate
+protected def initialControlTemplate : Atom :=
+  MM2SourceDVNameValidation.controlTemplate MM2SourceDVNameValidation.candidateTemplate
     (.expression
-      [.symbol "mm-cons", nextTemplate, .var "after-next"])
+      [.symbol "mm-cons", MM2SourceDVNameValidation.nextTemplate, .var "after-next"])
 
-private def moreControlTemplate : Atom :=
-  controlTemplate candidateTemplate
+protected def moreControlTemplate : Atom :=
+  MM2SourceDVNameValidation.controlTemplate MM2SourceDVNameValidation.candidateTemplate
     (.expression
-      [.symbol "mm-cons", nextTemplate, .var "remaining-after-next"])
+      [.symbol "mm-cons", MM2SourceDVNameValidation.nextTemplate, .var "remaining-after-next"])
 
-private def lastControlTemplate : Atom :=
-  controlTemplate candidateTemplate nilTemplate
+protected def lastControlTemplate : Atom :=
+  MM2SourceDVNameValidation.controlTemplate MM2SourceDVNameValidation.candidateTemplate MM2SourceDVNameValidation.nilTemplate
 
-private def nextControlTemplate : Atom :=
-  controlTemplate nextTemplate (.var "remaining-after-next")
+protected def nextControlTemplate : Atom :=
+  MM2SourceDVNameValidation.controlTemplate MM2SourceDVNameValidation.nextTemplate (.var "remaining-after-next")
 
-private def anyControlTemplate : Atom :=
-  controlTemplate candidateTemplate (.var "remaining-names")
+protected def anyControlTemplate : Atom :=
+  MM2SourceDVNameValidation.controlTemplate MM2SourceDVNameValidation.candidateTemplate (.var "remaining-names")
 
-private def lookupTemplate (control candidate : Atom) : Atom :=
+protected def lookupTemplate (control candidate : Atom) : Atom :=
   .expression
-    [.symbol "mm-source-object-lookup", activeOwnerTemplate, control,
+    [.symbol "mm-source-object-lookup", MM2SourceDVNameValidation.activeOwnerTemplate, control,
       candidate, objectRootKey, .var "active-frontier"]
 
-private def foundTemplate (control candidate kind : Atom) : Atom :=
+protected def foundTemplate (control candidate kind : Atom) : Atom :=
   .expression
-    [.symbol "mm-source-object-found", activeOwnerTemplate, control,
+    [.symbol "mm-source-object-found", MM2SourceDVNameValidation.activeOwnerTemplate, control,
       candidate,
       .expression
         [.symbol "mm-source-object-entry", kind,
@@ -187,53 +246,53 @@ private def foundTemplate (control candidate kind : Atom) : Atom :=
             [.symbol "mm-source-name", .var "active-span",
               .var "candidate-name"]]]
 
-private def missingTemplate (control candidate : Atom) : Atom :=
+protected def missingTemplate (control candidate : Atom) : Atom :=
   .expression
-    [.symbol "mm-source-object-missing", activeOwnerTemplate, control,
+    [.symbol "mm-source-object-missing", MM2SourceDVNameValidation.activeOwnerTemplate, control,
       candidate]
 
-private def validatedTemplate : Atom :=
+protected def validatedTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-name-validated", .var "source",
-      .var "statement-position", candidateTemplate]
+      .var "statement-position", MM2SourceDVNameValidation.candidateTemplate]
 
-private def completeTemplate : Atom :=
+protected def completeTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-name-validation-complete",
       .var "source", .var "statement-position"]
 
-private def faultTemplate (reason : String) : Atom :=
+protected def faultTemplate (reason : String) : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-name-validation-fault",
       .var "source", .var "statement-position", .symbol reason]
 
-private def objectReloadTemplate : Atom :=
-  .expression [.symbol "mm-reload-source-object-lookup", activeOwnerTemplate]
+protected def objectReloadTemplate : Atom :=
+  .expression [.symbol "mm-reload-source-object-lookup", MM2SourceDVNameValidation.activeOwnerTemplate]
 
-private def reloadTriggerTemplate : Atom :=
+protected def reloadTriggerTemplate : Atom :=
   .expression [.symbol "mm-reload-source-dv-name-validation", .var "source"]
 
 def dvNameValidationReloadTriggerAtom (owner : Atom) : Atom :=
   .expression [.symbol "mm-reload-source-dv-name-validation", owner]
 
-private def selfTemplate (loc : Atom) (stem : String) : Atom :=
+protected def selfTemplate (loc : Atom) (stem : String) : Atom :=
   .expression
     [.symbol "exec", loc, .var (stem ++ "-input"),
       .var (stem ++ "-output")]
 
-private def sinkAtom : Sink → Atom
+protected def sinkAtom : Sink → Atom
   | .add atom => .expression [.symbol "+", atom]
   | .remove atom => .expression [.symbol "-", atom]
   | .head count atom => .expression [.symbol "head", natAtom count, atom]
   | .tail count atom => .expression [.symbol "tail", natAtom count, atom]
 
-private def mkRule (loc : Atom) (patterns : List Atom)
+protected def mkRule (loc : Atom) (patterns : List Atom)
     (sinks : List Sink) : Atom :=
   .expression
     [.symbol "exec", loc, .expression (.symbol "," :: patterns),
-      .expression (.symbol "O" :: sinks.map sinkAtom)]
+      .expression (.symbol "O" :: sinks.map MM2SourceDVNameValidation.sinkAtom)]
 
-private def mkCompatDirective (atom loc : Atom) (priority : Nat)
+protected def mkCompatDirective (atom loc : Atom) (priority : Nat)
     (name : String) (patterns : List Atom) (sinks : List Sink) :
     SourceExecFact :=
   { atom
@@ -245,114 +304,114 @@ private def mkCompatDirective (atom loc : Atom) (priority : Nat)
         guards := []
         tmpl := mkTemplate sinks } }
 
-private def startSelf : Atom :=
-  selfTemplate startLocation "dv-name-validation-start"
-private def startPatterns : List Atom :=
-  [startSelf, requestTemplate, currentTemplate validStatementTemplate,
-    activeFrontierTemplate]
-private def startSinks : List Sink :=
-  [.add startSelf, .remove requestTemplate,
-    .add (lookupTemplate initialControlTemplate candidateTemplate),
-    .add objectReloadTemplate, .add reloadTriggerTemplate]
+protected def startSelf : Atom :=
+  MM2SourceDVNameValidation.selfTemplate MM2SourceDVNameValidation.startLocation "dv-name-validation-start"
+protected def startPatterns : List Atom :=
+  [MM2SourceDVNameValidation.startSelf, MM2SourceDVNameValidation.requestTemplate, MM2SourceDVNameValidation.currentTemplate MM2SourceDVNameValidation.validStatementTemplate,
+    MM2SourceDVNameValidation.activeFrontierTemplate]
+protected def startSinks : List Sink :=
+  [.add MM2SourceDVNameValidation.startSelf, .remove MM2SourceDVNameValidation.requestTemplate,
+    .add (MM2SourceDVNameValidation.lookupTemplate MM2SourceDVNameValidation.initialControlTemplate MM2SourceDVNameValidation.candidateTemplate),
+    .add MM2SourceDVNameValidation.objectReloadTemplate, .add MM2SourceDVNameValidation.reloadTriggerTemplate]
 
-def validationStartRule : Atom := mkRule startLocation startPatterns startSinks
+def validationStartRule : Atom := MM2SourceDVNameValidation.mkRule MM2SourceDVNameValidation.startLocation MM2SourceDVNameValidation.startPatterns MM2SourceDVNameValidation.startSinks
 def validationStartDirective : SourceExecFact :=
-  mkCompatDirective validationStartRule startLocation 2
-    "mm-source-dv-name-validation-start" startPatterns startSinks
+  MM2SourceDVNameValidation.mkCompatDirective validationStartRule MM2SourceDVNameValidation.startLocation 2
+    "mm-source-dv-name-validation-start" MM2SourceDVNameValidation.startPatterns MM2SourceDVNameValidation.startSinks
 
-private def arityRuleFor (loc : Atom) (stem : String) (statement : Atom)
+protected def arityRuleFor (loc : Atom) (stem : String) (statement : Atom)
     (reason : String) : Atom × SourceExecFact :=
-  let self := selfTemplate loc stem
-  let patterns := [self, requestTemplate, currentTemplate statement]
+  let self := MM2SourceDVNameValidation.selfTemplate loc stem
+  let patterns := [self, MM2SourceDVNameValidation.requestTemplate, MM2SourceDVNameValidation.currentTemplate statement]
   let sinks : List Sink :=
-    [.add self, .remove requestTemplate, .add (faultTemplate reason)]
-  let atom := mkRule loc patterns sinks
-  (atom, mkCompatDirective atom loc 2 stem patterns sinks)
+    [.add self, .remove MM2SourceDVNameValidation.requestTemplate, .add (MM2SourceDVNameValidation.faultTemplate reason)]
+  let atom := MM2SourceDVNameValidation.mkRule loc patterns sinks
+  (atom, MM2SourceDVNameValidation.mkCompatDirective atom loc 2 stem patterns sinks)
 
 def validationArityEmptyRule : Atom :=
-  (arityRuleFor arityEmptyLocation
-    "mm-source-dv-name-validation-arity-empty" emptyStatementTemplate
+  (MM2SourceDVNameValidation.arityRuleFor MM2SourceDVNameValidation.arityEmptyLocation
+    "mm-source-dv-name-validation-arity-empty" MM2SourceDVNameValidation.emptyStatementTemplate
     "arity").1
 def validationArityEmptyDirective : SourceExecFact :=
-  (arityRuleFor arityEmptyLocation
-    "mm-source-dv-name-validation-arity-empty" emptyStatementTemplate
+  (MM2SourceDVNameValidation.arityRuleFor MM2SourceDVNameValidation.arityEmptyLocation
+    "mm-source-dv-name-validation-arity-empty" MM2SourceDVNameValidation.emptyStatementTemplate
     "arity").2
 
 def validationAritySingleRule : Atom :=
-  (arityRuleFor aritySingleLocation
-    "mm-source-dv-name-validation-arity-single" singleStatementTemplate
+  (MM2SourceDVNameValidation.arityRuleFor MM2SourceDVNameValidation.aritySingleLocation
+    "mm-source-dv-name-validation-arity-single" MM2SourceDVNameValidation.singleStatementTemplate
     "arity").1
 def validationAritySingleDirective : SourceExecFact :=
-  (arityRuleFor aritySingleLocation
-    "mm-source-dv-name-validation-arity-single" singleStatementTemplate
+  (MM2SourceDVNameValidation.arityRuleFor MM2SourceDVNameValidation.aritySingleLocation
+    "mm-source-dv-name-validation-arity-single" MM2SourceDVNameValidation.singleStatementTemplate
     "arity").2
 
-private def foundRuleFor (loc : Atom) (stem : String) (control : Atom)
+protected def foundRuleFor (loc : Atom) (stem : String) (control : Atom)
     (more : Bool) : Atom × SourceExecFact :=
-  let self := selfTemplate loc stem
-  let found := foundTemplate control candidateTemplate
+  let self := MM2SourceDVNameValidation.selfTemplate loc stem
+  let found := MM2SourceDVNameValidation.foundTemplate control MM2SourceDVNameValidation.candidateTemplate
     (.symbol "mm-source-object-variable")
   let patterns := [self, found]
   let sinks : List Sink :=
     if more then
-      [.add self, .remove found, .add validatedTemplate,
-        .add (lookupTemplate nextControlTemplate nextTemplate),
-        .add objectReloadTemplate, .add reloadTriggerTemplate]
+      [.add self, .remove found, .add MM2SourceDVNameValidation.validatedTemplate,
+        .add (MM2SourceDVNameValidation.lookupTemplate MM2SourceDVNameValidation.nextControlTemplate MM2SourceDVNameValidation.nextTemplate),
+        .add MM2SourceDVNameValidation.objectReloadTemplate, .add MM2SourceDVNameValidation.reloadTriggerTemplate]
     else
-      [.add self, .remove found, .add validatedTemplate,
-        .add completeTemplate]
-  let atom := mkRule loc patterns sinks
-  (atom, mkCompatDirective atom loc 3 stem patterns sinks)
+      [.add self, .remove found, .add MM2SourceDVNameValidation.validatedTemplate,
+        .add MM2SourceDVNameValidation.completeTemplate]
+  let atom := MM2SourceDVNameValidation.mkRule loc patterns sinks
+  (atom, MM2SourceDVNameValidation.mkCompatDirective atom loc 3 stem patterns sinks)
 
 def validationFoundMoreRule : Atom :=
-  (foundRuleFor foundMoreLocation
-    "mm-source-dv-name-validation-found-more" moreControlTemplate true).1
+  (MM2SourceDVNameValidation.foundRuleFor MM2SourceDVNameValidation.foundMoreLocation
+    "mm-source-dv-name-validation-found-more" MM2SourceDVNameValidation.moreControlTemplate true).1
 def validationFoundMoreDirective : SourceExecFact :=
-  (foundRuleFor foundMoreLocation
-    "mm-source-dv-name-validation-found-more" moreControlTemplate true).2
+  (MM2SourceDVNameValidation.foundRuleFor MM2SourceDVNameValidation.foundMoreLocation
+    "mm-source-dv-name-validation-found-more" MM2SourceDVNameValidation.moreControlTemplate true).2
 
 def validationFoundLastRule : Atom :=
-  (foundRuleFor foundLastLocation
-    "mm-source-dv-name-validation-found-last" lastControlTemplate false).1
+  (MM2SourceDVNameValidation.foundRuleFor MM2SourceDVNameValidation.foundLastLocation
+    "mm-source-dv-name-validation-found-last" MM2SourceDVNameValidation.lastControlTemplate false).1
 def validationFoundLastDirective : SourceExecFact :=
-  (foundRuleFor foundLastLocation
-    "mm-source-dv-name-validation-found-last" lastControlTemplate false).2
+  (MM2SourceDVNameValidation.foundRuleFor MM2SourceDVNameValidation.foundLastLocation
+    "mm-source-dv-name-validation-found-last" MM2SourceDVNameValidation.lastControlTemplate false).2
 
-private def failureRuleFor (loc : Atom) (stem reason : String)
+protected def failureRuleFor (loc : Atom) (stem reason : String)
     (observation : Atom) : Atom × SourceExecFact :=
-  let self := selfTemplate loc stem
+  let self := MM2SourceDVNameValidation.selfTemplate loc stem
   let patterns := [self, observation]
   let sinks : List Sink :=
-    [.add self, .remove observation, .add (faultTemplate reason)]
-  let atom := mkRule loc patterns sinks
-  (atom, mkCompatDirective atom loc 3 stem patterns sinks)
+    [.add self, .remove observation, .add (MM2SourceDVNameValidation.faultTemplate reason)]
+  let atom := MM2SourceDVNameValidation.mkRule loc patterns sinks
+  (atom, MM2SourceDVNameValidation.mkCompatDirective atom loc 3 stem patterns sinks)
 
 def validationMissingRule : Atom :=
-  (failureRuleFor missingLocation "mm-source-dv-name-validation-missing"
+  (MM2SourceDVNameValidation.failureRuleFor MM2SourceDVNameValidation.missingLocation "mm-source-dv-name-validation-missing"
     "inactive-variable"
-    (missingTemplate anyControlTemplate candidateTemplate)).1
+    (MM2SourceDVNameValidation.missingTemplate MM2SourceDVNameValidation.anyControlTemplate MM2SourceDVNameValidation.candidateTemplate)).1
 def validationMissingDirective : SourceExecFact :=
-  (failureRuleFor missingLocation "mm-source-dv-name-validation-missing"
+  (MM2SourceDVNameValidation.failureRuleFor MM2SourceDVNameValidation.missingLocation "mm-source-dv-name-validation-missing"
     "inactive-variable"
-    (missingTemplate anyControlTemplate candidateTemplate)).2
+    (MM2SourceDVNameValidation.missingTemplate MM2SourceDVNameValidation.anyControlTemplate MM2SourceDVNameValidation.candidateTemplate)).2
 
-private def wrongKindRuleFor (loc : Atom) (stem : String)
+protected def wrongKindRuleFor (loc : Atom) (stem : String)
     (kind : ObjectKind) : Atom × SourceExecFact :=
-  failureRuleFor loc stem "wrong-active-kind"
-    (foundTemplate anyControlTemplate candidateTemplate (objectKindAtom kind))
+  MM2SourceDVNameValidation.failureRuleFor loc stem "wrong-active-kind"
+    (MM2SourceDVNameValidation.foundTemplate MM2SourceDVNameValidation.anyControlTemplate MM2SourceDVNameValidation.candidateTemplate (objectKindAtom kind))
 
 def validationConstantRule : Atom :=
-  (wrongKindRuleFor constantLocation
+  (MM2SourceDVNameValidation.wrongKindRuleFor MM2SourceDVNameValidation.constantLocation
     "mm-source-dv-name-validation-constant" .constant).1
 def validationConstantDirective : SourceExecFact :=
-  (wrongKindRuleFor constantLocation
+  (MM2SourceDVNameValidation.wrongKindRuleFor MM2SourceDVNameValidation.constantLocation
     "mm-source-dv-name-validation-constant" .constant).2
 
 def validationLabelRule : Atom :=
-  (wrongKindRuleFor labelLocation
+  (MM2SourceDVNameValidation.wrongKindRuleFor MM2SourceDVNameValidation.labelLocation
     "mm-source-dv-name-validation-label" .label).1
 def validationLabelDirective : SourceExecFact :=
-  (wrongKindRuleFor labelLocation
+  (MM2SourceDVNameValidation.wrongKindRuleFor MM2SourceDVNameValidation.labelLocation
     "mm-source-dv-name-validation-label" .label).2
 
 theorem extract_validationStartRule_exact :
@@ -400,23 +459,23 @@ def validationRuleRow (rule : Atom) : Atom :=
 def validationStaticRows : List Atom :=
   validationStepRules.map validationRuleRow
 
-private def reloadSelf : Atom :=
-  selfTemplate reloadLocation "dv-name-validation-reload"
-private def reloadRuleTemplate : Atom :=
+protected def reloadSelf : Atom :=
+  MM2SourceDVNameValidation.selfTemplate MM2SourceDVNameValidation.reloadLocation "dv-name-validation-reload"
+protected def reloadRuleTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-name-validation-rule",
       .var "dv-name-validation-rule"]
-private def reloadPatterns : List Atom :=
-  [reloadSelf, reloadTriggerTemplate, reloadRuleTemplate]
-private def reloadSinks : List Sink :=
-  [.add reloadSelf, .remove reloadTriggerTemplate,
+protected def reloadPatterns : List Atom :=
+  [MM2SourceDVNameValidation.reloadSelf, MM2SourceDVNameValidation.reloadTriggerTemplate, MM2SourceDVNameValidation.reloadRuleTemplate]
+protected def reloadSinks : List Sink :=
+  [.add MM2SourceDVNameValidation.reloadSelf, .remove MM2SourceDVNameValidation.reloadTriggerTemplate,
     .add (.var "dv-name-validation-rule")]
 
 def validationReloadRule : Atom :=
-  mkRule reloadLocation reloadPatterns reloadSinks
+  MM2SourceDVNameValidation.mkRule MM2SourceDVNameValidation.reloadLocation MM2SourceDVNameValidation.reloadPatterns MM2SourceDVNameValidation.reloadSinks
 def validationReloadDirective : SourceExecFact :=
-  mkCompatDirective validationReloadRule reloadLocation 36
-    "mm-source-dv-name-validation-reload" reloadPatterns reloadSinks
+  MM2SourceDVNameValidation.mkCompatDirective validationReloadRule MM2SourceDVNameValidation.reloadLocation 36
+    "mm-source-dv-name-validation-reload" MM2SourceDVNameValidation.reloadPatterns MM2SourceDVNameValidation.reloadSinks
 
 theorem extract_validationReloadRule_exact :
     extractSupportedSourceExecFact validationReloadRule =
@@ -439,18 +498,18 @@ theorem validationRules_extract_exact :
 
 /-! ## Complete active-name trace and negative controls -/
 
-private def fixtureOwner : Atom := .symbol "dv-name-validation-source"
-private def fixtureSpan (start stop : Nat) : LocatedByteSpan :=
+protected def fixtureOwner : Atom := .symbol "dv-name-validation-source"
+protected def fixtureSpan (start stop : Nat) : LocatedByteSpan :=
   { fileId := "dv-name-validation.mm", start, stop }
-private def fixtureName (name : String) (start : Nat) : LocatedName :=
-  { span := fixtureSpan start (start + 1), name }
-private def xName : LocatedName := fixtureName "x" 3
-private def yName : LocatedName := fixtureName "y" 5
-private def zName : LocatedName := fixtureName "z" 7
-private def fixtureStatement : RawStatement :=
-  .djDecl (fixtureSpan 0 2) [xName, yName, zName] (fixtureSpan 9 11)
-private def fixtureRequest : Atom :=
-  dvNameValidationRequestAtom fixtureOwner 0
+protected def fixtureName (name : String) (start : Nat) : LocatedName :=
+  { span := MM2SourceDVNameValidation.fixtureSpan start (start + 1), name }
+protected def xName : LocatedName := MM2SourceDVNameValidation.fixtureName "x" 3
+protected def yName : LocatedName := MM2SourceDVNameValidation.fixtureName "y" 5
+protected def zName : LocatedName := MM2SourceDVNameValidation.fixtureName "z" 7
+protected def fixtureStatement : RawStatement :=
+  .djDecl (MM2SourceDVNameValidation.fixtureSpan 0 2) [MM2SourceDVNameValidation.xName, MM2SourceDVNameValidation.yName, MM2SourceDVNameValidation.zName] (MM2SourceDVNameValidation.fixtureSpan 9 11)
+protected def fixtureRequest : Atom :=
+  dvNameValidationRequestAtom MM2SourceDVNameValidation.fixtureOwner 0
 
 def dvNameValidationControlAtom (owner : Atom) (statementPosition : Nat)
     (candidate : LocatedName) (remaining : List LocatedName)
@@ -460,267 +519,267 @@ def dvNameValidationControlAtom (owner : Atom) (statementPosition : Nat)
       natAtom statementPosition, locatedNameAtom candidate,
       listAtom locatedNameAtom remaining, activeFrontier]
 
-private def fixtureActiveEntries : List ObjectOccurrence :=
-  [activeOccurrenceEntry xName, activeOccurrenceEntry yName,
-    activeOccurrenceEntry zName]
+protected def fixtureActiveEntries : List ObjectOccurrence :=
+  [activeOccurrenceEntry MM2SourceDVNameValidation.xName, activeOccurrenceEntry MM2SourceDVNameValidation.yName,
+    activeOccurrenceEntry MM2SourceDVNameValidation.zName]
 
-private def fixtureActiveFrontier : Atom :=
-  objectFrontierKey fixtureActiveEntries
+protected def fixtureActiveFrontier : Atom :=
+  objectFrontierKey MM2SourceDVNameValidation.fixtureActiveEntries
 
-private def xControl : Atom :=
-  dvNameValidationControlAtom fixtureOwner 0 xName [yName, zName]
-    fixtureActiveFrontier
+protected def xControl : Atom :=
+  dvNameValidationControlAtom MM2SourceDVNameValidation.fixtureOwner 0 MM2SourceDVNameValidation.xName [MM2SourceDVNameValidation.yName, MM2SourceDVNameValidation.zName]
+    MM2SourceDVNameValidation.fixtureActiveFrontier
 
-private def yControl : Atom :=
-  dvNameValidationControlAtom fixtureOwner 0 yName [zName]
-    fixtureActiveFrontier
+protected def yControl : Atom :=
+  dvNameValidationControlAtom MM2SourceDVNameValidation.fixtureOwner 0 MM2SourceDVNameValidation.yName [MM2SourceDVNameValidation.zName]
+    MM2SourceDVNameValidation.fixtureActiveFrontier
 
-private def zControl : Atom :=
-  dvNameValidationControlAtom fixtureOwner 0 zName [] fixtureActiveFrontier
+protected def zControl : Atom :=
+  dvNameValidationControlAtom MM2SourceDVNameValidation.fixtureOwner 0 MM2SourceDVNameValidation.zName [] MM2SourceDVNameValidation.fixtureActiveFrontier
 
-private def startCanaryAtoms : List Atom :=
-  [validationStartRule, fixtureRequest,
-    sourceCurrentAtom fixtureOwner 0 1 fixtureStatement,
-    objectFrontierAtom (activeVariableLedgerOwner fixtureOwner)
-      fixtureActiveFrontier]
+protected def startCanaryAtoms : List Atom :=
+  [validationStartRule, MM2SourceDVNameValidation.fixtureRequest,
+    sourceCurrentAtom MM2SourceDVNameValidation.fixtureOwner 0 1 MM2SourceDVNameValidation.fixtureStatement,
+    objectFrontierAtom (activeVariableLedgerOwner MM2SourceDVNameValidation.fixtureOwner)
+      MM2SourceDVNameValidation.fixtureActiveFrontier]
 
-private def startCanarySpace : Space := startCanaryAtoms.toFinset
+protected def startCanarySpace : Space := MM2SourceDVNameValidation.startCanaryAtoms.toFinset
 
-private theorem startCanaryAtoms_nodup : startCanaryAtoms.Nodup := by
+private theorem startCanaryAtoms_nodup : MM2SourceDVNameValidation.startCanaryAtoms.Nodup := by
   decide +kernel
 
 private theorem startCanaryAtoms_supported :
-    cSupportedSourceExecFacts startCanaryAtoms =
+    cSupportedSourceExecFacts MM2SourceDVNameValidation.startCanaryAtoms =
       [validationStartDirective] := by
   rfl
 
 theorem startCanary_selects_directive :
-    selectNextScheduled (supportedSourceExecFactsOfSpace startCanarySpace) =
+    selectNextScheduled (supportedSourceExecFactsOfSpace MM2SourceDVNameValidation.startCanarySpace) =
       some validationStartDirective := by
   exact reflective_selects_of_computable_supported_singleton
-    startCanaryAtoms validationStartDirective startCanaryAtoms_nodup
+    MM2SourceDVNameValidation.startCanaryAtoms validationStartDirective startCanaryAtoms_nodup
     startCanaryAtoms_supported
 
 theorem startCanary_inhabits_target_native_type :
     (Mettapedia.OSLF.Framework.GSLTTypeSynthesis.gsltOSLF
-        (reflectiveSourceExecGSLT .leaveInert)).satisfies startCanarySpace
+        (reflectiveSourceExecGSLT .leaveInert)).satisfies MM2SourceDVNameValidation.startCanarySpace
       (reflectiveSourceExecExactTargetNativeType
-        (fireReflectiveSourceExecFact startCanarySpace
+        (fireReflectiveSourceExecFact MM2SourceDVNameValidation.startCanarySpace
           validationStartDirective)).pred := by
   exact reflective_event_inhabits_exact_target
     (reflectiveEventOfSelected startCanary_selects_directive)
 
 private theorem startCanary_fire_agreement :
-    (cFireReflectiveSourceExecFact startCanaryAtoms
+    (cFireReflectiveSourceExecFact MM2SourceDVNameValidation.startCanaryAtoms
         validationStartDirective).toFinset =
-      fireReflectiveSourceExecFact startCanarySpace
+      fireReflectiveSourceExecFact MM2SourceDVNameValidation.startCanarySpace
         validationStartDirective := by
   exact reflectiveSourceFiringAgreement_of_supportAlignment
-    startCanaryAtoms validationStartDirective startCanaryAtoms_nodup
+    MM2SourceDVNameValidation.startCanaryAtoms validationStartDirective startCanaryAtoms_nodup
     ((all_reflectiveSupportSetSinkB_eq_true_iff
       validationStartDirective.rule.tmpl).1 (by decide +kernel))
     (reflectiveSourceRowSupportAlignment_of_nodup
-      startCanaryAtoms validationStartDirective startCanaryAtoms_nodup)
+      MM2SourceDVNameValidation.startCanaryAtoms validationStartDirective startCanaryAtoms_nodup)
 
 theorem startCanary_emits_exact_first_lookup :
-    lookupAtom (activeVariableLedgerOwner fixtureOwner) xControl xName
-        objectRootKey fixtureActiveFrontier ∈
-      fireReflectiveSourceExecFact startCanarySpace
+    lookupAtom (activeVariableLedgerOwner MM2SourceDVNameValidation.fixtureOwner) MM2SourceDVNameValidation.xControl MM2SourceDVNameValidation.xName
+        objectRootKey MM2SourceDVNameValidation.fixtureActiveFrontier ∈
+      fireReflectiveSourceExecFact MM2SourceDVNameValidation.startCanarySpace
         validationStartDirective := by
   rw [← startCanary_fire_agreement]
   exact List.mem_toFinset.mpr (by decide +kernel)
 
-private def foundMoreCanaryAtoms : List Atom :=
+protected def foundMoreCanaryAtoms : List Atom :=
   [validationFoundMoreRule,
-    lookupFoundAtom (activeVariableLedgerOwner fixtureOwner) xControl xName
-      (activeOccurrenceEntry xName)]
+    lookupFoundAtom (activeVariableLedgerOwner MM2SourceDVNameValidation.fixtureOwner) MM2SourceDVNameValidation.xControl MM2SourceDVNameValidation.xName
+      (activeOccurrenceEntry MM2SourceDVNameValidation.xName)]
 
-private def foundMoreCanarySpace : Space := foundMoreCanaryAtoms.toFinset
+protected def foundMoreCanarySpace : Space := MM2SourceDVNameValidation.foundMoreCanaryAtoms.toFinset
 
 private theorem foundMoreCanaryAtoms_nodup :
-    foundMoreCanaryAtoms.Nodup := by decide +kernel
+    MM2SourceDVNameValidation.foundMoreCanaryAtoms.Nodup := by decide +kernel
 
 private theorem foundMoreCanaryAtoms_supported :
-    cSupportedSourceExecFacts foundMoreCanaryAtoms =
+    cSupportedSourceExecFacts MM2SourceDVNameValidation.foundMoreCanaryAtoms =
       [validationFoundMoreDirective] := by rfl
 
 theorem foundMoreCanary_selects_directive :
     selectNextScheduled
-        (supportedSourceExecFactsOfSpace foundMoreCanarySpace) =
+        (supportedSourceExecFactsOfSpace MM2SourceDVNameValidation.foundMoreCanarySpace) =
       some validationFoundMoreDirective := by
   exact reflective_selects_of_computable_supported_singleton
-    foundMoreCanaryAtoms validationFoundMoreDirective
+    MM2SourceDVNameValidation.foundMoreCanaryAtoms validationFoundMoreDirective
     foundMoreCanaryAtoms_nodup foundMoreCanaryAtoms_supported
 
 private theorem foundMoreCanary_fire_agreement :
-    (cFireReflectiveSourceExecFact foundMoreCanaryAtoms
+    (cFireReflectiveSourceExecFact MM2SourceDVNameValidation.foundMoreCanaryAtoms
         validationFoundMoreDirective).toFinset =
-      fireReflectiveSourceExecFact foundMoreCanarySpace
+      fireReflectiveSourceExecFact MM2SourceDVNameValidation.foundMoreCanarySpace
         validationFoundMoreDirective := by
   exact reflectiveSourceFiringAgreement_of_supportAlignment
-    foundMoreCanaryAtoms validationFoundMoreDirective
+    MM2SourceDVNameValidation.foundMoreCanaryAtoms validationFoundMoreDirective
     foundMoreCanaryAtoms_nodup
     ((all_reflectiveSupportSetSinkB_eq_true_iff
       validationFoundMoreDirective.rule.tmpl).1 (by decide +kernel))
     (reflectiveSourceRowSupportAlignment_of_nodup
-      foundMoreCanaryAtoms validationFoundMoreDirective
+      MM2SourceDVNameValidation.foundMoreCanaryAtoms validationFoundMoreDirective
       foundMoreCanaryAtoms_nodup)
 
 theorem foundMoreCanary_marks_current_and_requests_next :
-    dvNameValidatedAtom fixtureOwner 0 xName ∈
-        fireReflectiveSourceExecFact foundMoreCanarySpace
+    dvNameValidatedAtom MM2SourceDVNameValidation.fixtureOwner 0 MM2SourceDVNameValidation.xName ∈
+        fireReflectiveSourceExecFact MM2SourceDVNameValidation.foundMoreCanarySpace
           validationFoundMoreDirective ∧
-      lookupAtom (activeVariableLedgerOwner fixtureOwner) yControl yName
-          objectRootKey fixtureActiveFrontier ∈
-        fireReflectiveSourceExecFact foundMoreCanarySpace
+      lookupAtom (activeVariableLedgerOwner MM2SourceDVNameValidation.fixtureOwner) MM2SourceDVNameValidation.yControl MM2SourceDVNameValidation.yName
+          objectRootKey MM2SourceDVNameValidation.fixtureActiveFrontier ∈
+        fireReflectiveSourceExecFact MM2SourceDVNameValidation.foundMoreCanarySpace
           validationFoundMoreDirective := by
   rw [← foundMoreCanary_fire_agreement]
   decide +kernel
 
-private def foundLastCanaryAtoms : List Atom :=
+protected def foundLastCanaryAtoms : List Atom :=
   [validationFoundLastRule,
-    lookupFoundAtom (activeVariableLedgerOwner fixtureOwner) zControl zName
-      (activeOccurrenceEntry zName)]
+    lookupFoundAtom (activeVariableLedgerOwner MM2SourceDVNameValidation.fixtureOwner) MM2SourceDVNameValidation.zControl MM2SourceDVNameValidation.zName
+      (activeOccurrenceEntry MM2SourceDVNameValidation.zName)]
 
-private def foundLastCanarySpace : Space := foundLastCanaryAtoms.toFinset
+protected def foundLastCanarySpace : Space := MM2SourceDVNameValidation.foundLastCanaryAtoms.toFinset
 
 private theorem foundLastCanaryAtoms_nodup :
-    foundLastCanaryAtoms.Nodup := by decide +kernel
+    MM2SourceDVNameValidation.foundLastCanaryAtoms.Nodup := by decide +kernel
 
 private theorem foundLastCanaryAtoms_supported :
-    cSupportedSourceExecFacts foundLastCanaryAtoms =
+    cSupportedSourceExecFacts MM2SourceDVNameValidation.foundLastCanaryAtoms =
       [validationFoundLastDirective] := by rfl
 
 private theorem foundLastCanary_fire_agreement :
-    (cFireReflectiveSourceExecFact foundLastCanaryAtoms
+    (cFireReflectiveSourceExecFact MM2SourceDVNameValidation.foundLastCanaryAtoms
         validationFoundLastDirective).toFinset =
-      fireReflectiveSourceExecFact foundLastCanarySpace
+      fireReflectiveSourceExecFact MM2SourceDVNameValidation.foundLastCanarySpace
         validationFoundLastDirective := by
   exact reflectiveSourceFiringAgreement_of_supportAlignment
-    foundLastCanaryAtoms validationFoundLastDirective
+    MM2SourceDVNameValidation.foundLastCanaryAtoms validationFoundLastDirective
     foundLastCanaryAtoms_nodup
     ((all_reflectiveSupportSetSinkB_eq_true_iff
       validationFoundLastDirective.rule.tmpl).1 (by decide +kernel))
     (reflectiveSourceRowSupportAlignment_of_nodup
-      foundLastCanaryAtoms validationFoundLastDirective
+      MM2SourceDVNameValidation.foundLastCanaryAtoms validationFoundLastDirective
       foundLastCanaryAtoms_nodup)
 
 theorem foundLastCanary_marks_current_and_completes :
-    dvNameValidatedAtom fixtureOwner 0 zName ∈
-        fireReflectiveSourceExecFact foundLastCanarySpace
+    dvNameValidatedAtom MM2SourceDVNameValidation.fixtureOwner 0 MM2SourceDVNameValidation.zName ∈
+        fireReflectiveSourceExecFact MM2SourceDVNameValidation.foundLastCanarySpace
           validationFoundLastDirective ∧
-      dvNameValidationCompleteAtom fixtureOwner 0 ∈
-        fireReflectiveSourceExecFact foundLastCanarySpace
+      dvNameValidationCompleteAtom MM2SourceDVNameValidation.fixtureOwner 0 ∈
+        fireReflectiveSourceExecFact MM2SourceDVNameValidation.foundLastCanarySpace
           validationFoundLastDirective := by
   rw [← foundLastCanary_fire_agreement]
   decide +kernel
 
-private def inactiveCanaryAtoms : List Atom :=
+protected def inactiveCanaryAtoms : List Atom :=
   [validationMissingRule,
-    lookupMissingAtom (activeVariableLedgerOwner fixtureOwner) zControl zName]
+    lookupMissingAtom (activeVariableLedgerOwner MM2SourceDVNameValidation.fixtureOwner) MM2SourceDVNameValidation.zControl MM2SourceDVNameValidation.zName]
 
-private def inactiveCanarySpace : Space := inactiveCanaryAtoms.toFinset
+protected def inactiveCanarySpace : Space := MM2SourceDVNameValidation.inactiveCanaryAtoms.toFinset
 
 private theorem inactiveCanaryAtoms_nodup :
-    inactiveCanaryAtoms.Nodup := by decide +kernel
+    MM2SourceDVNameValidation.inactiveCanaryAtoms.Nodup := by decide +kernel
 
 private theorem inactiveCanaryAtoms_supported :
-    cSupportedSourceExecFacts inactiveCanaryAtoms =
+    cSupportedSourceExecFacts MM2SourceDVNameValidation.inactiveCanaryAtoms =
       [validationMissingDirective] := by rfl
 
 private theorem inactiveCanary_fire_agreement :
-    (cFireReflectiveSourceExecFact inactiveCanaryAtoms
+    (cFireReflectiveSourceExecFact MM2SourceDVNameValidation.inactiveCanaryAtoms
         validationMissingDirective).toFinset =
-      fireReflectiveSourceExecFact inactiveCanarySpace
+      fireReflectiveSourceExecFact MM2SourceDVNameValidation.inactiveCanarySpace
         validationMissingDirective := by
   exact reflectiveSourceFiringAgreement_of_supportAlignment
-    inactiveCanaryAtoms validationMissingDirective inactiveCanaryAtoms_nodup
+    MM2SourceDVNameValidation.inactiveCanaryAtoms validationMissingDirective inactiveCanaryAtoms_nodup
     ((all_reflectiveSupportSetSinkB_eq_true_iff
       validationMissingDirective.rule.tmpl).1 (by decide +kernel))
     (reflectiveSourceRowSupportAlignment_of_nodup
-      inactiveCanaryAtoms validationMissingDirective inactiveCanaryAtoms_nodup)
+      MM2SourceDVNameValidation.inactiveCanaryAtoms validationMissingDirective inactiveCanaryAtoms_nodup)
 
 theorem inactiveCanary_emits_fault_not_completion :
-    dvNameValidationFaultAtom fixtureOwner 0 "inactive-variable" ∈
-        fireReflectiveSourceExecFact inactiveCanarySpace
+    dvNameValidationFaultAtom MM2SourceDVNameValidation.fixtureOwner 0 "inactive-variable" ∈
+        fireReflectiveSourceExecFact MM2SourceDVNameValidation.inactiveCanarySpace
           validationMissingDirective ∧
-      dvNameValidationCompleteAtom fixtureOwner 0 ∉
-        fireReflectiveSourceExecFact inactiveCanarySpace
+      dvNameValidationCompleteAtom MM2SourceDVNameValidation.fixtureOwner 0 ∉
+        fireReflectiveSourceExecFact MM2SourceDVNameValidation.inactiveCanarySpace
           validationMissingDirective := by
   rw [← inactiveCanary_fire_agreement]
   decide +kernel
 
-private def wrongKindCanaryAtoms : List Atom :=
+protected def wrongKindCanaryAtoms : List Atom :=
   [validationConstantRule,
-    lookupFoundAtom (activeVariableLedgerOwner fixtureOwner) zControl zName
-      { kind := .constant, occurrence := zName }]
+    lookupFoundAtom (activeVariableLedgerOwner MM2SourceDVNameValidation.fixtureOwner) MM2SourceDVNameValidation.zControl MM2SourceDVNameValidation.zName
+      { kind := .constant, occurrence := MM2SourceDVNameValidation.zName }]
 
-private def wrongKindCanarySpace : Space := wrongKindCanaryAtoms.toFinset
+protected def wrongKindCanarySpace : Space := MM2SourceDVNameValidation.wrongKindCanaryAtoms.toFinset
 
 private theorem wrongKindCanaryAtoms_nodup :
-    wrongKindCanaryAtoms.Nodup := by decide +kernel
+    MM2SourceDVNameValidation.wrongKindCanaryAtoms.Nodup := by decide +kernel
 
 private theorem wrongKindCanaryAtoms_supported :
-    cSupportedSourceExecFacts wrongKindCanaryAtoms =
+    cSupportedSourceExecFacts MM2SourceDVNameValidation.wrongKindCanaryAtoms =
       [validationConstantDirective] := by rfl
 
 private theorem wrongKindCanary_fire_agreement :
-    (cFireReflectiveSourceExecFact wrongKindCanaryAtoms
+    (cFireReflectiveSourceExecFact MM2SourceDVNameValidation.wrongKindCanaryAtoms
         validationConstantDirective).toFinset =
-      fireReflectiveSourceExecFact wrongKindCanarySpace
+      fireReflectiveSourceExecFact MM2SourceDVNameValidation.wrongKindCanarySpace
         validationConstantDirective := by
   exact reflectiveSourceFiringAgreement_of_supportAlignment
-    wrongKindCanaryAtoms validationConstantDirective
+    MM2SourceDVNameValidation.wrongKindCanaryAtoms validationConstantDirective
     wrongKindCanaryAtoms_nodup
     ((all_reflectiveSupportSetSinkB_eq_true_iff
       validationConstantDirective.rule.tmpl).1 (by decide +kernel))
     (reflectiveSourceRowSupportAlignment_of_nodup
-      wrongKindCanaryAtoms validationConstantDirective
+      MM2SourceDVNameValidation.wrongKindCanaryAtoms validationConstantDirective
       wrongKindCanaryAtoms_nodup)
 
 theorem wrongKindCanary_emits_fault_not_completion :
-    dvNameValidationFaultAtom fixtureOwner 0 "wrong-active-kind" ∈
-        fireReflectiveSourceExecFact wrongKindCanarySpace
+    dvNameValidationFaultAtom MM2SourceDVNameValidation.fixtureOwner 0 "wrong-active-kind" ∈
+        fireReflectiveSourceExecFact MM2SourceDVNameValidation.wrongKindCanarySpace
           validationConstantDirective ∧
-      dvNameValidationCompleteAtom fixtureOwner 0 ∉
-        fireReflectiveSourceExecFact wrongKindCanarySpace
+      dvNameValidationCompleteAtom MM2SourceDVNameValidation.fixtureOwner 0 ∉
+        fireReflectiveSourceExecFact MM2SourceDVNameValidation.wrongKindCanarySpace
           validationConstantDirective := by
   rw [← wrongKindCanary_fire_agreement]
   decide +kernel
 
-private def singletonStatement : RawStatement :=
-  .djDecl (fixtureSpan 0 2) [xName] (fixtureSpan 5 7)
+protected def singletonStatement : RawStatement :=
+  .djDecl (MM2SourceDVNameValidation.fixtureSpan 0 2) [MM2SourceDVNameValidation.xName] (MM2SourceDVNameValidation.fixtureSpan 5 7)
 
-private def singletonCanaryAtoms : List Atom :=
-  [validationAritySingleRule, fixtureRequest,
-    sourceCurrentAtom fixtureOwner 0 1 singletonStatement]
+protected def singletonCanaryAtoms : List Atom :=
+  [validationAritySingleRule, MM2SourceDVNameValidation.fixtureRequest,
+    sourceCurrentAtom MM2SourceDVNameValidation.fixtureOwner 0 1 MM2SourceDVNameValidation.singletonStatement]
 
-private def singletonCanarySpace : Space := singletonCanaryAtoms.toFinset
+protected def singletonCanarySpace : Space := MM2SourceDVNameValidation.singletonCanaryAtoms.toFinset
 
 private theorem singletonCanaryAtoms_nodup :
-    singletonCanaryAtoms.Nodup := by decide +kernel
+    MM2SourceDVNameValidation.singletonCanaryAtoms.Nodup := by decide +kernel
 
 private theorem singletonCanaryAtoms_supported :
-    cSupportedSourceExecFacts singletonCanaryAtoms =
+    cSupportedSourceExecFacts MM2SourceDVNameValidation.singletonCanaryAtoms =
       [validationAritySingleDirective] := by rfl
 
 private theorem singletonCanary_fire_agreement :
-    (cFireReflectiveSourceExecFact singletonCanaryAtoms
+    (cFireReflectiveSourceExecFact MM2SourceDVNameValidation.singletonCanaryAtoms
         validationAritySingleDirective).toFinset =
-      fireReflectiveSourceExecFact singletonCanarySpace
+      fireReflectiveSourceExecFact MM2SourceDVNameValidation.singletonCanarySpace
         validationAritySingleDirective := by
   exact reflectiveSourceFiringAgreement_of_supportAlignment
-    singletonCanaryAtoms validationAritySingleDirective
+    MM2SourceDVNameValidation.singletonCanaryAtoms validationAritySingleDirective
     singletonCanaryAtoms_nodup
     ((all_reflectiveSupportSetSinkB_eq_true_iff
       validationAritySingleDirective.rule.tmpl).1 (by decide +kernel))
     (reflectiveSourceRowSupportAlignment_of_nodup
-      singletonCanaryAtoms validationAritySingleDirective
+      MM2SourceDVNameValidation.singletonCanaryAtoms validationAritySingleDirective
       singletonCanaryAtoms_nodup)
 
 theorem singletonCanary_emits_arity_fault :
-    dvNameValidationFaultAtom fixtureOwner 0 "arity" ∈
-      fireReflectiveSourceExecFact singletonCanarySpace
+    dvNameValidationFaultAtom MM2SourceDVNameValidation.fixtureOwner 0 "arity" ∈
+      fireReflectiveSourceExecFact MM2SourceDVNameValidation.singletonCanarySpace
         validationAritySingleDirective := by
   rw [← singletonCanary_fire_agreement]
   exact List.mem_toFinset.mpr (by decide +kernel)
@@ -753,3 +812,5 @@ section AxiomAudit
 end AxiomAudit
 
 end Mettapedia.Languages.Metamath.MM2SourceDVNameValidation
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Program
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Exec
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Program
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Exec
 
 /-!
 # A store of linear rules that make no rule is used up
@@ -22,6 +24,8 @@ Each hypothesis is needed. A persistent occurrence is kept by its own firing
 (`RFiring.kept_persistent`), and a code that makes itself again holds the rule again after each
 firing (`Exec.loop_reemits`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -75,7 +79,7 @@ theorem linear_used_up (f : RFiring O R E codes s) (none : codes.MakesNone) (lin
   have left : f.left = s.rules.erase ρ := by
     unfold RFiring.left
     rw [use]
-    exact if_pos (linear ρ held)
+    exact ite_eq_left (linear ρ held)
   have rules : (f.result X).rules = f.kept := by
     show f.kept ∪ f.madeRules.toFinset = f.kept
     rw [made, List.toFinset_nil, Finset.union_empty]

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseAdmission
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseAdmission
 
 /-!
 # Source-head coverage for declaration-derived step strata
@@ -7,6 +9,9 @@ Scoped instantiation does not change an authored constructor head. Independent
 matching can match that head only with the same constructor or a metavariable.
 Thus the conservative child classifier covers every actual child firing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

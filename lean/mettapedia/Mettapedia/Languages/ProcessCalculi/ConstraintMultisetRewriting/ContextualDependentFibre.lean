@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaLongReflection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaBridge
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TranslationReflection
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Constants
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaLongReflection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaBridge
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TranslationReflection
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Constants
 
 /-!
 # The second-order step as the η-long fibre: translated terms are η-long
@@ -22,6 +24,9 @@ is every type code (`entry_long`, `type_long`):
 
 No universe or ground head occurs in a translation (`entry_headFree`, `type_headFree`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

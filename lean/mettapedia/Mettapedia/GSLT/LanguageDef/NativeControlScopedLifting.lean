@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeControlOnce
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeControlOnce
 
 /-!
 # Scope-transparent entry into local code
@@ -15,6 +17,8 @@ for step, so this result applies to programs already extended with host goals or
 local `once` delimiters.  It neither constructs a free-variable capture layout
 nor proves source-language elaboration or a C implementation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

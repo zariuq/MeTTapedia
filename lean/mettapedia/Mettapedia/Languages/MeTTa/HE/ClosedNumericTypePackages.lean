@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Exact
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Exact
 
 /-!
 # Independent closed numeric application packages
@@ -8,6 +10,9 @@ declarations, freshening contract and argument-matching matrix. It contains
 no executable reader equality. Direct expression annotations are explicitly
 excluded; this does not identify internal inference with public get-type.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -160,10 +165,10 @@ theorem WrittenNumeric.rejects_symbol (space : Space) (name : String) :
   intro written
   cases written
 
-private def numericSpace : Space :=
+def numericSpace : Space :=
   Space.ofList [.expression [.symbol ":", .symbol "+", arrow "Number"]]
 
-private def nestedAddition : Atom :=
+def nestedAddition : Atom :=
   callAtoms "+" (call "+" 3 4) (.grounded (.int 5))
 
 theorem nested_addition_written_packages :
@@ -187,10 +192,10 @@ theorem rejects_replaced_range {head : String} {arity : Nat} {atoms : List Atom}
   exact (by decide : ("Number" : String) ≠ "String")
     (Atom.symbol.inj (List.singleton_inj.mp ranges))
 
-private def numericFunctionSpace : Space :=
+def numericFunctionSpace : Space :=
   Space.ofList [.expression [.symbol ":", .symbol "g", numberArrow 1 "Number"]]
 
-private def unary (operand : Atom) : Atom := .expression [.symbol "g", operand]
+def unary (operand : Atom) : Atom := .expression [.symbol "g", operand]
 
 theorem nested_unary_written_packages :
     RuntimeTypePackagesRel numericFunctionSpace (unary (unary (.grounded (.int 2))))

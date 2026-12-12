@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.CodomainForcing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.CodomainForcing
 
 /-!
 # Flex–rigid equations with unknowns at codomain positions: narrowing to greatest lower bounds and solving, exact
@@ -18,6 +20,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Unificati
 * **The rule** (`codNarrowSolveUpdate`, `codNarrowSolve_exact`): the misfit unknowns declared again at their greatest
   lower bounds with `U_u`, and `X := t`; exact.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

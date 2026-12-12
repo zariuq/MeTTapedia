@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.Contexts.TermsAlone
-import Mettapedia.GSLT.Dedukti.TableEvaluator
-import Mettapedia.Logic.HostingStyles.Framework
-import Mettapedia.Logic.HostingStyles.ProofTheory
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Fintype.BigOperators
+module
+
+public import Mettapedia.GSLT.Contexts.TermsAlone
+public import Mettapedia.GSLT.Dedukti.TableEvaluator
+public import Mettapedia.Logic.HostingStyles.Framework
+public import Mettapedia.Logic.HostingStyles.ProofTheory
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Fintype.BigOperators
 
 /-!
 # What the shape of contexts decides before any computation
@@ -34,6 +36,9 @@ discard, and the first three copy.  So none of them maps into a theory with
 a linear size, nor into a theory given by its terms alone: a statement that
 such a target hosts them has to take them by their terms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.dupNamespace false

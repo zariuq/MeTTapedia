@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.BayesianInference.Basic
-import Mettapedia.InformationTheory.ConditionalMutualInformation
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianInference.Basic
+public import Mettapedia.InformationTheory.ConditionalMutualInformation
 
 /-!
 # Variational inference on a finite state space
@@ -12,6 +14,8 @@ at zero is not used to disguise an infinite divergence.
 References: Da Costa et al., *Active inference on discrete state-spaces: a
 synthesis* (2020), equation (2).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianInference
 

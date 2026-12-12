@@ -1,4 +1,13 @@
-import Mettapedia.Languages.Metamath.InferenceProjection
+module
+
+public import Mettapedia.Languages.Metamath.InferenceProjection
+public meta import Mettapedia.Languages.Metamath.InferenceProjection
+public import Metamath.Verify
+public meta import Metamath.Verify
+public import Mettapedia.Languages.Metamath.InferenceSideConditions.RuleKernel
+public meta import Mettapedia.Languages.Metamath.InferenceSideConditions.RuleKernel
+public import Mettapedia.Languages.Metamath.InferenceEncoding
+public meta import Mettapedia.Languages.Metamath.InferenceEncoding
 
 /-!
 # Real Metamath disjoint-variable projection fixture
@@ -15,6 +24,9 @@ real mutation `wy wy th.1 ax-yz`; all of its non-DV computations target the
 substituted result `|- y`, and its explicit DV subtree fails only when it tries
 to establish the absent self-pair `(y,y)`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceProjectionDVFixture
 
@@ -105,14 +117,14 @@ def fullFixtureDB : RuntimeDB :=
 
 /-! ## Generated source-rule inspection -/
 
-private def rid (value : String) : RuleId := { value }
+def rid (value : String) : RuleId := { value }
 
 def axYZRule? : Option RuleSchema := do
   let presentation ← rawDefinition? prefixDB
   presentation.lookupRule? (rid "ax-yz")
 
-private def name (value : String) : Pattern := encodeString value
-private def bodyVar (value : String) : Pattern :=
+def name (value : String) : Pattern := encodeString value
+def bodyVar (value : String) : Pattern :=
   Builder.cons (Builder.varSym (name value)) Builder.nil
 
 def expectedAxYZProvesPremises : List Pattern :=
@@ -139,58 +151,58 @@ def axYZRuleShapeMatches : Bool :=
 def proofTokens : List String := ["wy", "wz", "th.1", "ax-yz"]
 def mutatedProofTokens : List String := ["wy", "wy", "th.1", "ax-yz"]
 
-private def proofNode (rule : String) (arguments : List Pattern)
+def proofNode (rule : String) (arguments : List Pattern)
     (children : List RawProof := []) : RawProof :=
   .node { ruleId := rid rule, arguments } children
 
-private def tcWff : Pattern := name "wff"
-private def tcProvable : Pattern := name "|-"
-private def yName : Pattern := name "y"
-private def zName : Pattern := name "z"
-private def ySymbol : Pattern := Builder.varSym yName
-private def zSymbol : Pattern := Builder.varSym zName
-private def bodyY : Pattern := bodyVar "y"
-private def bodyZ : Pattern := bodyVar "z"
+def tcWff : Pattern := name "wff"
+def tcProvable : Pattern := name "|-"
+def yName : Pattern := name "y"
+def zName : Pattern := name "z"
+def ySymbol : Pattern := Builder.varSym yName
+def zSymbol : Pattern := Builder.varSym zName
+def bodyY : Pattern := bodyVar "y"
+def bodyZ : Pattern := bodyVar "z"
 
-private def formulaWffY : Pattern := Builder.formula tcWff bodyY
+def formulaWffY : Pattern := Builder.formula tcWff bodyY
 private def formulaWffZ : Pattern := Builder.formula tcWff bodyZ
-private def formulaProvableY : Pattern := Builder.formula tcProvable bodyY
-private def formulaProvableZ : Pattern := Builder.formula tcProvable bodyZ
+def formulaProvableY : Pattern := Builder.formula tcProvable bodyY
+def formulaProvableZ : Pattern := Builder.formula tcProvable bodyZ
 
-private def bindingY : Pattern := Builder.binding yName formulaWffY
-private def bindingZWith (imageBody : Pattern) : Pattern :=
+def bindingY : Pattern := Builder.binding yName formulaWffY
+def bindingZWith (imageBody : Pattern) : Pattern :=
   Builder.binding zName (Builder.formula tcWff imageBody)
-private def bindingsTailWith (zImageBody : Pattern) : Pattern :=
+def bindingsTailWith (zImageBody : Pattern) : Pattern :=
   Builder.cons (bindingZWith zImageBody) Builder.nil
-private def bindingsWith (zImageBody : Pattern) : Pattern :=
+def bindingsWith (zImageBody : Pattern) : Pattern :=
   Builder.cons bindingY (bindingsTailWith zImageBody)
-private def substitutionWith (zImageBody : Pattern) : Pattern :=
+def substitutionWith (zImageBody : Pattern) : Pattern :=
   Builder.substitution (bindingsWith zImageBody)
 
-private def positiveSubstitution : Pattern := substitutionWith bodyZ
-private def mutatedSubstitution : Pattern := substitutionWith bodyY
+def positiveSubstitution : Pattern := substitutionWith bodyZ
+def mutatedSubstitution : Pattern := substitutionWith bodyY
 
-private def wyProof : RawProof := proofNode "wy" []
-private def wzProof : RawProof := proofNode "wz" []
-private def thEssentialProof : RawProof := proofNode "th.1" []
+def wyProof : RawProof := proofNode "wy" []
+def wzProof : RawProof := proofNode "wz" []
+def thEssentialProof : RawProof := proofNode "th.1" []
 
-private def appendSingletonProof (symbol : Pattern) : RawProof :=
+def appendSingletonProof (symbol : Pattern) : RawProof :=
   proofNode "$mm.append.cons"
     [symbol, Builder.nil, Builder.nil, Builder.nil]
     [proofNode "$mm.append.nil" [Builder.nil]]
 
-private def lookupYProof (zImageBody : Pattern) : RawProof :=
+def lookupYProof (zImageBody : Pattern) : RawProof :=
   proofNode "$mm.lookup.here"
     [yName, tcWff, bodyY, bindingsTailWith zImageBody]
 
-private def lookupZProof (zImageBody : Pattern) : RawProof :=
+def lookupZProof (zImageBody : Pattern) : RawProof :=
   proofNode "$mm.lookup.there"
     [ bindingsTailWith zImageBody, zName, tcWff, zImageBody
     , yName, tcWff, bodyY ]
     [proofNode "$mm.lookup.here"
       [zName, tcWff, zImageBody, Builder.nil]]
 
-private def substBodyYProof (zImageBody : Pattern) : RawProof :=
+def substBodyYProof (zImageBody : Pattern) : RawProof :=
   let substitution := substitutionWith zImageBody
   proofNode "$mm.subst-body.var"
     [ substitution, yName, tcWff, bodyY
@@ -199,7 +211,7 @@ private def substBodyYProof (zImageBody : Pattern) : RawProof :=
     , proofNode "$mm.subst-body.nil" [substitution]
     , appendSingletonProof ySymbol ]
 
-private def substBodyZProof (zImageBody imageSymbol : Pattern) : RawProof :=
+def substBodyZProof (zImageBody imageSymbol : Pattern) : RawProof :=
   let substitution := substitutionWith zImageBody
   proofNode "$mm.subst-body.var"
     [ substitution, zName, tcWff, zImageBody
@@ -208,49 +220,49 @@ private def substBodyZProof (zImageBody imageSymbol : Pattern) : RawProof :=
     , proofNode "$mm.subst-body.nil" [substitution]
     , appendSingletonProof imageSymbol ]
 
-private def applyYProof (zImageBody : Pattern) : RawProof :=
+def applyYProof (zImageBody : Pattern) : RawProof :=
   let substitution := substitutionWith zImageBody
   proofNode "$mm.apply-subst.formula"
     [substitution, tcProvable, bodyY, bodyY]
     [substBodyYProof zImageBody]
 
-private def applyZProof (zImageBody imageSymbol : Pattern) : RawProof :=
+def applyZProof (zImageBody imageSymbol : Pattern) : RawProof :=
   let substitution := substitutionWith zImageBody
   proofNode "$mm.apply-subst.formula"
     [substitution, tcProvable, bodyZ, zImageBody]
     [substBodyZProof zImageBody imageSymbol]
 
-private def pairXY : Pattern := Builder.dvPair (name "x") yName
-private def pairXZ : Pattern := Builder.dvPair (name "x") zName
-private def pairYZ : Pattern := Builder.dvPair yName zName
-private def pairYY : Pattern := Builder.dvPair yName yName
+def pairXY : Pattern := Builder.dvPair (name "x") yName
+def pairXZ : Pattern := Builder.dvPair (name "x") zName
+def pairYZ : Pattern := Builder.dvPair yName zName
+def pairYY : Pattern := Builder.dvPair yName yName
 
-private def singleton (value : Pattern) : Pattern :=
+def singleton (value : Pattern) : Pattern :=
   Builder.cons value Builder.nil
 
-private def callerDVTailAfterXY : Pattern :=
+def callerDVTailAfterXY : Pattern :=
   Builder.cons pairXZ (singleton pairYZ)
-private def callerDVTailAfterXZ : Pattern := singleton pairYZ
-private def callerDV : Pattern :=
+def callerDVTailAfterXZ : Pattern := singleton pairYZ
+def callerDV : Pattern :=
   Builder.cons pairXY callerDVTailAfterXY
-private def calleeDV : Pattern := singleton pairYZ
+def calleeDV : Pattern := singleton pairYZ
 
-private def callerHyps : Pattern :=
+def callerHyps : Pattern :=
   encodeListWith encodeString expectedCallerHyps.toList
-private def calleeHyps : Pattern :=
+def calleeHyps : Pattern :=
   encodeListWith encodeString expectedAxYZHyps.toList
 
-private def varsSingletonProof (variableName : Pattern) : RawProof :=
+def varsSingletonProof (variableName : Pattern) : RawProof :=
   proofNode "$mm.vars.var"
     [variableName, Builder.nil, Builder.nil]
     [proofNode "$mm.vars.nil" []]
 
-private def memberYZProof : RawProof :=
+def memberYZProof : RawProof :=
   proofNode "$mm.member.there" [pairYZ, pairXY, callerDVTailAfterXY]
     [proofNode "$mm.member.there" [pairYZ, pairXZ, callerDVTailAfterXZ]
       [proofNode "$mm.member.here" [pairYZ, Builder.nil]]]
 
-private def allPairsYZProof : RawProof :=
+def allPairsYZProof : RawProof :=
   proofNode "$mm.all-pairs.cons"
     [callerDV, yName, Builder.nil, singleton zName]
     [ proofNode "$mm.all-with.cons"
@@ -260,7 +272,7 @@ private def allPairsYZProof : RawProof :=
         , proofNode "$mm.all-with.nil" [callerDV, yName] ]
     , proofNode "$mm.all-pairs.nil" [callerDV, singleton zName] ]
 
-private def positiveDVListsProof : RawProof :=
+def positiveDVListsProof : RawProof :=
   proofNode "$mm.dv-lists.cons"
     [ positiveSubstitution, callerDV, yName, zName, Builder.nil
     , tcWff, bodyY, tcWff, bodyZ, singleton yName, singleton zName ]
@@ -271,7 +283,7 @@ private def positiveDVListsProof : RawProof :=
     , allPairsYZProof
     , proofNode "$mm.dv-lists.nil" [positiveSubstitution, callerDV] ]
 
-private def positiveDVProof : RawProof :=
+def positiveDVProof : RawProof :=
   proofNode "$mm.dv-ok.frames"
     [positiveSubstitution, callerDV, callerHyps, calleeDV, calleeHyps]
     [positiveDVListsProof]
@@ -304,18 +316,18 @@ def checkWithProjectedPrefix (goal : Pattern) (proof : RawProof) : Bool :=
 
 /-- This candidate `member.here` instance would prove membership only in a
 singleton whose head really is `(y,y)`. -/
-private def failedMemberYYHereProof : RawProof :=
+def failedMemberYYHereProof : RawProof :=
   proofNode "$mm.member.here" [pairYY, Builder.nil]
 
 /-- This deliberately traverses the real caller-DV list and finally supplies
 `failedMemberYYHereProof` where the remaining stored head is `(y,z)`.  That
 last child-goal mismatch is the precise failure; no DV child is omitted. -/
-private def failedMemberYYProof : RawProof :=
+def failedMemberYYProof : RawProof :=
   proofNode "$mm.member.there" [pairYY, pairXY, callerDVTailAfterXY]
     [proofNode "$mm.member.there" [pairYY, pairXZ, callerDVTailAfterXZ]
       [failedMemberYYHereProof]]
 
-private def failedAllPairsYYProof : RawProof :=
+def failedAllPairsYYProof : RawProof :=
   proofNode "$mm.all-pairs.cons"
     [callerDV, yName, Builder.nil, singleton yName]
     [ proofNode "$mm.all-with.cons"
@@ -325,7 +337,7 @@ private def failedAllPairsYYProof : RawProof :=
         , proofNode "$mm.all-with.nil" [callerDV, yName] ]
     , proofNode "$mm.all-pairs.nil" [callerDV, singleton yName] ]
 
-private def mutatedDVListsProof : RawProof :=
+def mutatedDVListsProof : RawProof :=
   proofNode "$mm.dv-lists.cons"
     [ mutatedSubstitution, callerDV, yName, zName, Builder.nil
     , tcWff, bodyY, tcWff, bodyY, singleton yName, singleton yName ]

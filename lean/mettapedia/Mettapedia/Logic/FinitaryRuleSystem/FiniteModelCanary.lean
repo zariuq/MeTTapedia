@@ -1,4 +1,6 @@
-import Mettapedia.Logic.FinitaryRuleSystem.FiniteModel
+module
+
+public import Mettapedia.Logic.FinitaryRuleSystem.FiniteModel
 
 /-!
 # Finite-model positive and adversarial controls
@@ -9,6 +11,8 @@ negative control extends exactly the same rule system with a direct bottom
 axiom.  Replay then accepts a bottom certificate and no bottom-refuting model
 of the extended rules can exist.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

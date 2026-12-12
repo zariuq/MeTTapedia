@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotActivation
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightFiniteCommandControls
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotActivation
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightFiniteCommandControls
 
 /-!
 # Actual snapshot installation and immediately usable original source catalog
@@ -8,6 +10,9 @@ The existing source type declaration supplies the control. It retains the
 old context, creates canonical metadata once, publishes both exact outputs,
 and installs an entry that the actual later catalog activation executes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

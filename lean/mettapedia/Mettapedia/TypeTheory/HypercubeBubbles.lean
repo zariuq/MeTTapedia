@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dedukti.PureTypeSystem
-import Mettapedia.GSLT.Dedukti.TypeInTypeParadox
-import Mettapedia.GSLT.Dedukti.ConstructionsConsistency
+module
+
+public import Mettapedia.GSLT.Dedukti.PureTypeSystem
+public import Mettapedia.GSLT.Dedukti.TypeInTypeParadox
+public import Mettapedia.GSLT.Dedukti.ConstructionsConsistency
 
 /-!
 # Hypercube vertices and conversion bubbles are independent axes
@@ -75,6 +77,9 @@ So the hypercube is not a family of bubbles: its vertices differ in formation,
 bubbles in conversion. A kernel is a pair, and the weakness order of bubbles
 (fewer conversions, more models) acts within each vertex.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

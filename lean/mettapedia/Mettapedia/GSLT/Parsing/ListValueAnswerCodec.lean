@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.ListValueSourceCodec
-import Mettapedia.GSLT.Dynamics.AnswerDisplay
+module
+
+public import Mettapedia.GSLT.Parsing.ListValueSourceCodec
+public import Mettapedia.GSLT.Dynamics.AnswerDisplay
 
 /-!
 # List-aware answer payloads in the framed display protocol
@@ -12,6 +14,8 @@ support views can be taken afterwards; no universal answer effect is imposed.
 The payload representation here is lexical tokens. It does not change a CLI
 format or establish byte-level escaping or generated native-reader correctness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

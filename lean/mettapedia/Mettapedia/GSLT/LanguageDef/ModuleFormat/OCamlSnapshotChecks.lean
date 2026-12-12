@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedValidation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedLanguage
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedValidation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedLanguage
 
 /-! The fixed O0 profile has an empty ambient context, a well-formed
 initial provider, no reflective declarations and no set decomposition.
 These are actual snapshot checks, independent of generated-rule admission.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

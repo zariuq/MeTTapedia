@@ -1,6 +1,10 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-! # Literal inclusions of language declarations -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef
 open Mettapedia.OSLF.MeTTaIL.Syntax

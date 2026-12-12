@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Adequacy.StaticReflectionData
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.StaticReflectionData
 
 /-!
 # Source interpretation of the structural static rule table
@@ -8,6 +10,9 @@ equations align their dependent boundaries; they never supply a typing premise.
 The algebra below is independent of the recursive proof family in which these
 eighteen rule shapes are used.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

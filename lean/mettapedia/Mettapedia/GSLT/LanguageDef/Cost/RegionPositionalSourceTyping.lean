@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Cost.RegionPlanAbstractionTyping
-import Mettapedia.GSLT.LanguageDef.Cost.RegionOccurrenceRestoration
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.RegionPlanAbstractionTyping
+public import Mettapedia.GSLT.LanguageDef.Cost.RegionOccurrenceRestoration
 
 /-!
 # Typed source skeletons with independent occurrence tokens
@@ -10,6 +12,9 @@ proved from finite lookup. Target-fiber compatibility uses the type-image law
 already constructed by the actual retained plan; it imposes no equality on
 current values at repeated keys.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

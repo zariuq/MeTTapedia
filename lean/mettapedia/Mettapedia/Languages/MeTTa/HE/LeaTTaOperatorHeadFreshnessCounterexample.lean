@@ -1,6 +1,9 @@
-import MettaHyperonFull.Proofs.TypeSoundness
-import MettaHyperonFull.Proofs.BindingLaws
-import MettaHyperonFull.Proofs.Substitution
+module
+
+import all Init.Data.Repr
+public import MettaHyperonFull.Proofs.TypeSoundness
+public import MettaHyperonFull.Proofs.BindingLaws
+public import MettaHyperonFull.Proofs.Substitution
 
 /-!
 # Operator-head type-cast freshness counterexample
@@ -16,37 +19,39 @@ not be able to spell the generated name: generated identities can re-enter
 later evaluator calls through live atoms and bindings.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.HE.LeaTTaOperatorHeadFreshnessCounterexample
 
 open Metta Metta.Minimal
 
-private def earlierArrow : Atom :=
+def earlierArrow : Atom :=
   .expr [.sym "->", .sym "A", .var "u"]
 
-private def selectedArrow : Atom :=
+def selectedArrow : Atom :=
   .expr [.sym "->", .sym "%Undefined%", .sym "C"]
 
-private def argumentArrow : Atom :=
+def argumentArrow : Atom :=
   .expr [.sym "->", .sym "%Undefined%", .sym "B"]
 
-private def env : MinEnv :=
+def env : MinEnv :=
   MinEnv.ofAtomsGT
     [ .expr [.sym ":", .sym "f", earlierArrow]
     , .expr [.sym ":", .sym "f", selectedArrow]
     , .expr [.sym ":", .sym "g", argumentArrow] ]
     []
 
-private def headAvoid : List VarName :=
+def headAvoid : List VarName :=
   typeCastInferenceAvoid env (.sym "f") (.sym "f") selectedArrow []
     (getTypes env (.sym "f"))
 
-private def collision : VarName :=
+def collision : VarName :=
   captureAvoidingName headAvoid 0 "u"
 
-private def collidingArgument : Atom :=
+def collidingArgument : Atom :=
   .expr [.sym "g", .var collision]
 
-private def safeArgument : Atom :=
+def safeArgument : Atom :=
   .expr [.sym "g", .var "safe"]
 
 private theorem functionTypes :
@@ -76,14 +81,14 @@ theorem collision_eq : collision = "###u#0" := by
   rw [collision, headAvoid_eq]
   rfl
 
-private def protectedHeadScope : List VarName :=
+def protectedHeadScope : List VarName :=
   expectedApplicationVisibleScope
     (.expr [.sym "f", collidingArgument]) (.sym "C")
 
-private def protectedHeadAvoid : List VarName :=
+def protectedHeadAvoid : List VarName :=
   protectedHeadScope ++ headAvoid
 
-private def protectedFresh : VarName :=
+def protectedFresh : VarName :=
   captureAvoidingName protectedHeadAvoid 0 "u"
 
 private theorem protectedHeadScope_eq : protectedHeadScope = [collision] := by

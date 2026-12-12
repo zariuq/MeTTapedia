@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.ForegroundBackgroundParallelWave
-import Mettapedia.GSLT.Core.AtomicCertifiedBatchFamily
+module
+
+public import Mettapedia.CognitiveArchitecture.ForegroundBackgroundParallelWave
+public import Mettapedia.GSLT.Core.AtomicCertifiedBatchFamily
 
 /-!
 # Atomic foreground/background mind-agent wave
@@ -15,6 +17,9 @@ remain untouched, and both work occurrences stay pending.  The intrusive
 background rewinder cannot enter this boundary because it never earned the
 underlying certified batch.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

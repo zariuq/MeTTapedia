@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.ContextualAdmission
-import Mettapedia.Logic.HOL.Embedding.ContextualStructure
-import Mettapedia.Logic.HOL.Syntax.ConstMap
+module
+
+public import Mettapedia.GSLT.Core.ContextualAdmission
+public import Mettapedia.Logic.HOL.Embedding.ContextualStructure
+public import Mettapedia.Logic.HOL.Syntax.ConstMap
 
 /-!
 # Admitted HOL syntax in the image of a constant signature map
@@ -17,6 +19,8 @@ then forgets which source was supplied, while the retained fibre does not.
 This qualifies structural signature admission, not logical theorem transport
 or a raw-byte checker.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

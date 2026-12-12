@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ContextualFamilyComposition
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualFamilyComposition
 
 /-!
 # Context and sort metadata on existing contextual terms
@@ -8,6 +10,8 @@ An observation packages precisely those indices with the existing binding
 term. Instantiation preserves the metadata and uses the same contextual
 operation. No additional term constructors are introduced.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,7 @@
-import Std
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Std
 
 /-!
 # Native provider admission deadlines
@@ -13,19 +16,23 @@ receipt publication are separate obligations. These laws describe the pure
 deadline decision; they do not prove the interpreter or native storage.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.NativeProviderAdmission
 
 inductive Profile where
   | managed | upstream
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NativeProviderAdmission.Profile
 
 inductive Decision where
   | eligible
   | deferred (remaining : Int)
   | invalidMaximum
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NativeProviderAdmission.Decision
 
 def decide (profile : Profile) (now : Int) (deadline : Option Int)
     (maximumOutput : Nat) : Decision :=

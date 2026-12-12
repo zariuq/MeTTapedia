@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.InstrumentCutKitCategory
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentCutKitCategory
 
 /-!
 # Complete transition reflection on the supported context grammar
@@ -10,6 +12,8 @@ independently. The same retained rule, occurrence origin and target witness
 therefore give an old transition; no fresh-label or target-closure assumption
 is supplied.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

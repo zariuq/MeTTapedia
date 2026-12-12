@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordControlReaders
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordControlReaders
 
 /-! # Exact outputs of native entry, predicates and guest budget decisions
 
 These results quantify over every firing that reads the indicated state.
 They do not require a caller to identify a matching rule in advance.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.ControlReaders
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

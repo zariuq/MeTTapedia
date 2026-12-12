@@ -1,10 +1,13 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerNumbers
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursionComputation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.DeclaredComputations
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ScrutineeFirstEquations
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CallReordering
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursorDerivation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RootReflection
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerNumbers
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursionComputation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.DeclaredComputations
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ScrutineeFirstEquations
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CallReordering
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursorDerivation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RootReflection
+import all Init.Prelude
 
 /-!
 # Recursion over lists with an accumulator in the cumulative tower
@@ -29,6 +32,9 @@ follows a field that is not recursive. Every hypothesis of the normalization
 model holds, and all four authored equations hold as typed equalities, with
 their authored right-hand sides.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -206,19 +212,19 @@ def roles : Roles Tower.Head := fun name =>
   else if name = run then .computes (1 + 1 + 0) .leaf
   else TowerNumbersModel.roles name
 
-theorem roles_num : roles num = .inductive ctors := rfl
-theorem roles_zero : roles zero = .constructor 0 := rfl
-theorem roles_succ : roles succ = .constructor 1 := rfl
-theorem roles_numRec : roles numRec = .computes 4 (.split 3 .constructor fun _ => .leaf) := rfl
-theorem roles_list : roles list = .inductive listCtors := rfl
-theorem roles_nil : roles nil = .constructor 0 := rfl
-theorem roles_cons : roles cons = .constructor 2 := rfl
-theorem roles_listRec : roles listRec = .computes 4 (.split 3 .constructor fun _ => .leaf) := rfl
-theorem roles_revFirst : roles revOntoFirst = .computes (0 + 1 + (1 + 0)) (.split 0 .constructor fun _ => .leaf) := rfl
-theorem roles_revOnto : roles revOnto = .computes (1 + 1 + 0) .leaf := rfl
-theorem roles_runFirst : roles runFirst = .computes (0 + 1 + (1 + 0)) (.split 0 .constructor fun _ => .leaf) := rfl
-theorem roles_run : roles run = .computes (1 + 1 + 0) .leaf := rfl
-theorem roles_step : roles step = .rigid := rfl
+theorem roles_num : roles num = .inductive ctors := by rfl
+theorem roles_zero : roles zero = .constructor 0 := by rfl
+theorem roles_succ : roles succ = .constructor 1 := by rfl
+theorem roles_numRec : roles numRec = .computes 4 (.split 3 .constructor fun _ => .leaf) := by rfl
+theorem roles_list : roles list = .inductive listCtors := by rfl
+theorem roles_nil : roles nil = .constructor 0 := by rfl
+theorem roles_cons : roles cons = .constructor 2 := by rfl
+theorem roles_listRec : roles listRec = .computes 4 (.split 3 .constructor fun _ => .leaf) := by rfl
+theorem roles_revFirst : roles revOntoFirst = .computes (0 + 1 + (1 + 0)) (.split 0 .constructor fun _ => .leaf) := by rfl
+theorem roles_revOnto : roles revOnto = .computes (1 + 1 + 0) .leaf := by rfl
+theorem roles_runFirst : roles runFirst = .computes (0 + 1 + (1 + 0)) (.split 0 .constructor fun _ => .leaf) := by rfl
+theorem roles_run : roles run = .computes (1 + 1 + 0) .leaf := by rfl
+theorem roles_step : roles step = .rigid := by rfl
 
 /-- The inductive types are `num` and `list`. -/
 theorem roles_inductive {T : DeclName} {cs : List (DeclName × List (Field Tower.Head))}

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoScopeAssayReceipts
-import Mettapedia.OSLF.Framework.RhoScopeDecisionControls
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopeAssayReceipts
+public import Mettapedia.OSLF.Framework.RhoScopeDecisionControls
 
 /-!
 # Actual current-context refutation and a supplied future confirmation
@@ -9,6 +11,9 @@ two-output name changes its verdict and constructs a confirmation receipt.
 The actual substitution readout is retained. Current complement guards and
 their negative receipts therefore do not supply future-stable negation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

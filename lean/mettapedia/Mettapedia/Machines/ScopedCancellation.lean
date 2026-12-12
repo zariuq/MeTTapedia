@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Count
-import Lean.Elab.Tactic.Omega
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Count
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Scoped owner and query cancellation
@@ -20,6 +23,8 @@ It introduces no purse representation or source price. Cancellation can be
 observed before any physical allowance and leaves that supplied ledger intact.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Machines.ScopedCancellation
 
@@ -38,7 +43,8 @@ structure Environment (Token : Type u) where
   owner : Option Token
   queries : List Token
   rooted : Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ScopedCancellation.Reference.Environment
 
 def enterEngine [DecidableEq Token] (token : Option Token) (env : Environment Token) : Environment Token :=
   ⟨token, false, token,
@@ -63,13 +69,15 @@ namespace Native
 structure Pair (Token : Type u) where
   owner : Option Token
   query : Option Token
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ScopedCancellation.Native.Pair
 
 structure Environment (Token : Type u) where
   legacy : Option Token
   observed : Bool
   chain : List (Pair Token)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ScopedCancellation.Native.Environment
 
 def ownerOf : List (Pair Token) → Option Token
   | [] => none
@@ -241,7 +249,8 @@ inductive Event (Token : Type u) where
   | left
   | unmatchedLeave
   | polled (cancelled firstObservation : Bool)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ScopedCancellation.Event
 
 structure Transition (State : Type u) (Token : Type v) where
   next : State
@@ -252,7 +261,8 @@ namespace Reference
 structure State (Token : Type u) where
   current : Environment Token
   saved : List (Environment Token)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ScopedCancellation.Reference.State
 
 def step [DecidableEq Token] (state : State Token) : Action Token → Transition (State Token) Token
   | .enterEngine token =>
@@ -274,7 +284,8 @@ namespace Native
 structure State (Token : Type u) where
   current : Environment Token
   saved : List (Environment Token)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ScopedCancellation.Native.State
 
 def State.Valid (state : State Token) : Prop :=
   Uniform state.current ∧ ∀ env ∈ state.saved, Uniform env
@@ -433,7 +444,8 @@ inductive SliceStatus where
   | paused
   | advanced
   | refused
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ScopedCancellation.SliceStatus
 
 structure SliceResult (Environment : Type u) (Ledger : Type v) where
   environment : Environment

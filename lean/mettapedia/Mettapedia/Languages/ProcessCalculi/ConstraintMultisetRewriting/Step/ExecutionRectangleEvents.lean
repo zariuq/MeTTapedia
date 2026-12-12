@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ExecutionRectanglePaths
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PreparedEventRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ExecutionRectanglePaths
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PreparedEventRuns
 
 /-!
 # Native executions of prepared rectangles
@@ -8,6 +10,8 @@ Every proposed interleaving is a unique native run exactly when all proposed
 edges are admitted. This is a criterion for a given prepared rectangle; it
 does not assert that arbitrary local runs have a compatible rectangle.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

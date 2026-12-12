@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.SealedCode.Syntax
-import Mettapedia.TypeTheory.Calculi.SealedCode.Reduction
-import Mettapedia.TypeTheory.Calculi.SealedCode.Confluence
-import Mettapedia.TypeTheory.Calculi.SealedCode.Freshness
-import Mettapedia.TypeTheory.Calculi.SealedCode.Boundary
+module
+
+public import Mettapedia.TypeTheory.Calculi.SealedCode.Syntax
+public import Mettapedia.TypeTheory.Calculi.SealedCode.Reduction
+public import Mettapedia.TypeTheory.Calculi.SealedCode.Confluence
+public import Mettapedia.TypeTheory.Calculi.SealedCode.Freshness
+public import Mettapedia.TypeTheory.Calculi.SealedCode.Boundary
 
 /-!
 # Lambda terms with sealed names
@@ -23,6 +25,8 @@ enters and which becomes a name once its code is closed and normal, and
 * `fill_church_rosser`, `fill_quine`: filling a sealed template with a value as
   written is confluent, and a program built from it steps to its own name.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.SealedCode
 

@@ -1,8 +1,35 @@
-import Mettapedia.Languages.MM0.Translation.FirstOrderCertificates
-import Mettapedia.Languages.MM0.Translation.FirstOrderModules
-import Mettapedia.Languages.MM0.Translation.FirstOrderPrinting
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SortedFirstOrderAuthoring
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.UpstreamTheoryQuotation
+module
+
+public import Mettapedia.Languages.MM0.Translation.FirstOrderCertificates
+import all Mettapedia.Languages.MM0.Translation.FirstOrderCertificates
+public import Mettapedia.Languages.MM0.Translation.FirstOrderModules
+import all Mettapedia.Languages.MM0.Translation.FirstOrderModules
+public import Mettapedia.Languages.MM0.Translation.FirstOrderPrinting
+import all Mettapedia.Languages.MM0.Translation.FirstOrderPrinting
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SortedFirstOrderAuthoring
+import all Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SortedFirstOrderAuthoring
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.UpstreamTheoryQuotation
+import all Mettapedia.GSLT.LanguageDef.ModuleAlgebra.UpstreamTheoryQuotation
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Init.Data.ByteArray.Basic
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
+import all Mathlib.Data.Finset.Defs
+@[expose] public section
 
 /-!
 # First-order MM0 translation controls
@@ -735,3 +762,5 @@ theorem theory_printed : (FirstOrderPrinting.theory? presentation).isSome = true
 end Definitions
 
 end Mettapedia.Languages.MM0.Translation.FirstOrderControls
+
+end

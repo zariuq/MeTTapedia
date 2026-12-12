@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.RelativeClosedPositionedModalRealization
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedPositionedModalRealization
 
 /-!
 # Native classifier meanings of generated positioned modalities
@@ -9,6 +11,9 @@ earns the local declaration admission, and hence an actual interpretation of
 the generated equation category. The empty-context possibility uses the
 actual source and target of the supplied event relation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

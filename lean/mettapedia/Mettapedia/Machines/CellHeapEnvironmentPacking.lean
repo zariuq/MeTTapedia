@@ -1,5 +1,7 @@
-import Mettapedia.Machines.CellHeapControlState
-import Mettapedia.Machines.CellHeapCollection
+module
+
+public import Mettapedia.Machines.CellHeapControlState
+public import Mettapedia.Machines.CellHeapCollection
 
 /-!
 # Collection transports a finite environment
@@ -8,6 +10,8 @@ Compact only the retained keys of the reference map and rename its direct
 readings. The physical collector instead packs cells and moves alias edges.
 Closure of the retained set is what makes these operations agree.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

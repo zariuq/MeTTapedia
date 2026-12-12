@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ThreePhaseExec
-import Mettapedia.Languages.ProcessCalculi.MQCalculus.CommRule
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ThreePhaseExec
+public import Mettapedia.Languages.ProcessCalculi.MQCalculus.CommRule
 
 /-!
 # MORK ↔ MQ-Calculus COMM Bridge
@@ -51,6 +53,8 @@ is made deterministic.
 `canary_comm_reduction_matches_mork_outcome` — for each MORK binary outcome,
 there is a MQ `CommReduction` with the same branch selection.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 

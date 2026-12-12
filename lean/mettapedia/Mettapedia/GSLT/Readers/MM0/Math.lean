@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.Readers.TreeCheck
+module
+
+public import Mettapedia.GSLT.Readers.TreeCheck
+public meta import Mettapedia.GSLT.Readers.TreeCheck
+import all Init.Data.Repr
 
 /-!
 # MM0 math strings: the secondary lexer, the notation grammar, elaboration
@@ -30,6 +34,9 @@ The declarations are checked as MM0 requires (`Env.addPrefix`, `Env.addInfix`,
 constants), infix precedences below `max`, `(` and `)` never declared, the coercion graph acyclic
 as an undirected graph and reaching at most one provable sort from each sort.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -618,7 +625,7 @@ theorem lexer_control :
     mathTokens [40, 42] [41, 42] "a*b(**{}) c" = ["a", "*", "b(", "*", "*", "{}", ")", "c"] := by
   decide +kernel
 
-private def demo0 : Env :=
+def demo0 : Env :=
   { sorts := [("wff", true), ("nat", false)],
     terms := [⟨"im", [("wff", false), ("wff", false)], "wff"⟩, ⟨"not", [("wff", false)], "wff"⟩,
               ⟨"al", [("nat", true), ("wff", false)], "wff"⟩, ⟨"z", [], "nat"⟩,
@@ -626,27 +633,27 @@ private def demo0 : Env :=
 
 /-- `->` right-associative at 25, `~` prefix at 40, `A.` prefix at 41 (a bound variable, then a
 formula at 41), `=` left-associative at 50. -/
-private def demo : Env :=
+def demo : Env :=
   let env := demo0
   let env := (env.addInfix true "im" "->" (.num 25)).toOption.getD env
   let env := (env.addPrefix "not" "~" (.num 40)).toOption.getD env
   let env := (env.addPrefix "al" "A." (.num 41)).toOption.getD env
   (env.addInfix false "eq" "=" (.num 50)).toOption.getD env
 
-private def scope : List Var := [⟨"a", "wff", false⟩, ⟨"b", "wff", false⟩, ⟨"x", "nat", true⟩]
+def scope : List Var := [⟨"a", "wff", false⟩, ⟨"b", "wff", false⟩, ⟨"x", "nat", true⟩]
 
-private def names : List String := ["a", "b", "x"]
+def names : List String := ["a", "b", "x"]
 
 /-- `~ a -> b` as the grammar derives it: `->` (right-associative at 25) takes `~ a` (level 40,
 lifted to its left slot 26) and `b` (lifted from `max` to its right slot 25). -/
-private def tildeFirst : Tree :=
+def tildeFirst : Tree :=
   .node "lift.0.25" [.node "infix.->" [
     .node "lift.26.40" [.node "nota.~" [.node "lift.40.max" [.node "var" [.leaf "var" "a"]]]],
     .node "lift.25.max" [.node "var" [.leaf "var" "b"]]]]
 
 /-- The other grouping, `~ (a -> b)` without the parentheses: `->` at 25 is below the slot of `~`
 (40), and no production lowers a level. -/
-private def tildeLast : Tree :=
+def tildeLast : Tree :=
   .node "lift.0.40" [.node "nota.~" [.node "lift.40.25" [.node "infix.->" [
     .node "lift.26.max" [.node "var" [.leaf "var" "a"]],
     .node "lift.25.max" [.node "var" [.leaf "var" "b"]]]]]]
@@ -676,7 +683,7 @@ theorem declaration_refusals :
     (demo.addPrefix "not" "~" (.num 40)).toOption.isNone = true := by
   decide +kernel
 
-private def coeEnv : Env :=
+def coeEnv : Env :=
   { sorts := [("s", false), ("t", false), ("u", false), ("p", true), ("q", true)],
     terms := [⟨"st", [("s", false)], "t"⟩, ⟨"tu", [("t", false)], "u"⟩, ⟨"us", [("u", false)], "s"⟩,
               ⟨"sp", [("s", false)], "p"⟩, ⟨"uq", [("u", false)], "q"⟩] }

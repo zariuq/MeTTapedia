@@ -1,9 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Numbers.Tower
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Data.Finset.Max
-import Mathlib.Algebra.Order.Ring.Cast
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Tactic.Ring
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Numbers.Tower
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Algebra.Order.Ring.Cast
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Tactic.Ring
 
 /-!
 # Coherence of silent conversions: the condition, its converse, and which conversions may be silent
@@ -61,6 +63,8 @@ error bound rather than an equation. A nearest rounding exists onto every nonemp
 the exact sum is representable (`roundedAdd_exact_iff`); elsewhere only the distance to the nearest
 representable value bounds the error. No floating-point arithmetic is modelled.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

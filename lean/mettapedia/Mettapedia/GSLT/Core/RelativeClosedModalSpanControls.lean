@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.InternalPredicateModalSpanComparison
-import Mettapedia.CategoryTheory.ElementaryTypePredicateReadout
-import Mettapedia.CategoryTheory.PositionedRewritePredicatePower
-import Mettapedia.GSLT.Core.RelativeClosedPositionedModalNativeMeaning
+module
+
+public import Mettapedia.CategoryTheory.InternalPredicateModalSpanComparison
+public import Mettapedia.CategoryTheory.ElementaryTypePredicateReadout
+public import Mettapedia.CategoryTheory.PositionedRewritePredicatePower
+public import Mettapedia.GSLT.Core.RelativeClosedPositionedModalNativeMeaning
 
 /-!
 # Exact event comparisons and a larger reduction relation
@@ -13,6 +15,9 @@ parameterized postcondition separates their global modal operators. A
 nonidentity relabelling of the event carrier instead preserves the full
 operator, including future parameter substitutions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

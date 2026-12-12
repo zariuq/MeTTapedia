@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Prolog.SWI.SupervisorV1
+module
+
+public import Mettapedia.Languages.Prolog.SWI.SupervisorV1
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 

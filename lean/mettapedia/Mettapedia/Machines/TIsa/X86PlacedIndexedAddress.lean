@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86PlacedFrameAddress
+module
+
+public import Mettapedia.Machines.TIsa.X86PlacedFrameAddress
 
 /-! # Placed scale-one indexed addresses
 
@@ -7,6 +9,9 @@ no data memory. The base and index encodings that mean "absent" are
 excluded. Capability and initialization facts belong to the consuming
 load or store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -89,7 +94,7 @@ private theorem effective (before : State) (pointer : BitVec 48) (prefixes : Bit
   rw [show (Functions.rgfi (index.val.val : Int)).run before = .ok right before from
     rgfi_exact before (physical index.val) right indexRead]
   dsimp only
-  rw [if_neg (by decide : ¬ ((103#8) == (0#8)) = true)]
+  rw [ite_eq_right (by decide : ¬ ((103#8) == (0#8)) = true)]
   have scaled : Functions.ash_left_int right.toInt (Int.toNat 0) = right.toInt := by
     change right.toInt * (1 : Int) = right.toInt
     exact Int.mul_one _
@@ -114,7 +119,7 @@ private theorem handler (before : State) (start next : BitVec 48) (prefixes : Bi
     X86PrefixRead.add_pointer_checked before next (0#48) next (by simp)
   rw [show Sail.BitVec.zeroExtend (Functions.bits_of_int 0 3) 48 = (0#48) from rfl, zeroStep]
   dsimp only
-  rw [length, if_neg (by decide : ¬ Functions.is_some (none : Option Int) = true)]
+  rw [length, ite_eq_right (by decide : ¬ Functions.is_some (none : Option Int) = true)]
   have roundtrip : Functions.sail_mask 64 (Functions.trunc_signed (Int.toNat 8) (left + right)) = left + right := by
     unfold Functions.trunc_signed Functions.sail_mask Functions.sail_mask_signed
     simp [Sail.BitVec.truncate]

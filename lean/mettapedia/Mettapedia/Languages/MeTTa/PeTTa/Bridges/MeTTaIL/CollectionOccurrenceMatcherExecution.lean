@@ -1,7 +1,30 @@
-import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionStateExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionContextExecution
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceMatcher
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionStateExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionContextExecution
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceMatcher
+
+public meta import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
+import all Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionStateExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionStateExecution
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionContextExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionContextExecution
+public meta import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceMatcher
+import all Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceMatcher
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+public section
 
 /-!
 # Native retained matcher lanes at licensed collection occurrences
@@ -26,12 +49,13 @@ open scoped ProgramQuotation
 variable {plan : GeneralExecutionAdmission.Plan} {bound : List TypeExpr}
     {expected : TypeExpr} {sourcePattern : Pattern}
 
-def source : ProgramQuotation.QuotedProgram :=
+-- Importers decide the matcher's proof heads in the kernel, so the source and metadata bodies are exposed.
+@[expose] def source : ProgramQuotation.QuotedProgram :=
   petta_source_file%
     "../../../../../../../../metta/gslt/lib/gslt_collection_match_lanes.metta"
     sha256 "e03684e60d567dd54beecd15074f74a4c9a8eb25ac36038112f6f1ff638e077c"
 
-def library : BridgeKit.Library :=
+@[expose] def library : BridgeKit.Library :=
   RetainedMatchingWire.interpretedLibrary
 
 theorem checked : library.check = true := RetainedMatchingWire.interpreted_checked
@@ -41,7 +65,7 @@ section ProofMetadata
 private local instance matcherEquationEq : DecidableEq SpaceSemantics.Equation :=
   SpaceSemantics.Equation.decideEq
 
-def matcherProofInheritedHeads : List String := ["gslt:recursive-collection:start",
+@[expose] def matcherProofInheritedHeads : List String := ["gslt:recursive-collection:start",
   "gslt:recursive-collection:run", "gslt:automata:length", "gslt:complete:drop"]
 
 theorem matcherProofInheritedHeads_derived :
@@ -49,16 +73,16 @@ theorem matcherProofInheritedHeads_derived :
       (fun head => head.startsWith "gslt:" && !(source.program.equations.map (·.head)).contains head)).eraseDups =
       matcherProofInheritedHeads := by decide +kernel
 
-private def matcherMetadataBase : SpaceSemantics.Program :=
+@[expose] def matcherMetadataBase : SpaceSemantics.Program :=
   ((RuleExecutionProgram.callFragment ["gslt:automata:length"] RuleExecutionProgram.scopedProgram).append
     (RuleExecutionProgram.callFragment ["gslt:complete:drop"]
       (RuleExecutionProgram.interpretedPremiseSupportSources[2]'(by decide +kernel)).program)).append
     (RuleExecutionProgram.callFragment ["gslt:recursive-collection:start", "gslt:recursive-collection:run"]
       (RuleExecutionProgram.interpretedPremiseSupportSources[10]'(by decide +kernel)).program)
 
-def matcherProofLibrary : Library := ⟨matcherMetadataBase, source.program, ["gslt:occurrence-matcher:"]⟩
+@[expose] def matcherProofLibrary : Library := ⟨matcherMetadataBase, source.program, ["gslt:occurrence-matcher:"]⟩
 
-def matcherProofHeads (head : String) : Bool :=
+@[expose] def matcherProofHeads (head : String) : Bool :=
   !head.startsWith "gslt:" || matcherProofLibrary.owns head || matcherProofInheritedHeads.contains head
 
 theorem matcherProof_checked : matcherProofLibrary.check = true := by decide +kernel
@@ -77,17 +101,17 @@ theorem matcherProof_agreement : ProgramAgreementOn matcherProofHeads matcherPro
 
 end ProofMetadata
 
-def originTerm (job : CollectionOccurrenceHandoff.Job) : Term :=
+@[expose] def originTerm (job : CollectionOccurrenceHandoff.Job) : Term :=
   .application "RecursiveOccurrenceJob"
     [ScopedRuleJobReadoutExecution.jobTerm job.origin, CollectionContextExecution.variantTerm job.variant]
 
-def laneTerm (lane : Lane plan bound expected sourcePattern) : Term :=
+@[expose] def laneTerm (lane : Lane plan bound expected sourcePattern) : Term :=
   .application "RecursiveOccurrenceLane"
     [originTerm lane.job,
       RuleInstantiationExecution.GeneralExecution.matcherRequestTerm lane.job.request,
       RecursiveCollectionExecution.stateTerm lane.state, .natural lane.spent]
 
-def advancedTerm (lane : Lane plan bound expected sourcePattern) : Term :=
+@[expose] def advancedTerm (lane : Lane plan bound expected sourcePattern) : Term :=
   .application "RecursiveOccurrenceMatches"
     [laneTerm (lane.resume 1), encodeList RecursiveCollectionExecution.answerTerm lane.fresh]
 
@@ -158,3 +182,5 @@ theorem advance_returns (host : Effects.State) (names : List String)
 #print axioms advance_returns
 
 end Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceMatcherExecution
+
+end

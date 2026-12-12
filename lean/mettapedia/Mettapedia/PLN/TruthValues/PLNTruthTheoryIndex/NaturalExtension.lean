@@ -1,4 +1,9 @@
-import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex.AmplitudePhase
+module
+
+public import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex.AmplitudePhase
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionTakes
-import Mathlib.CategoryTheory.Filtered.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RegionTakes
+public import Mathlib.CategoryTheory.Filtered.Basic
 
 /-!
 # Finite positive occurrence observations under growth
@@ -15,6 +17,8 @@ maps retain occurrence identities. A named original stage has an explicit
 route to a witnessing stage. Exact counts, exhaustive selections and absence
 are snapshot observations and are not asserted to have this extension.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

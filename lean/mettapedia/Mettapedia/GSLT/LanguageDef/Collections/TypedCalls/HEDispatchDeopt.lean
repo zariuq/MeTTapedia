@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEExpressionBoundary
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEExpressionBoundary
 
 /-!
 # Per-call deoptimization at HE's dispatch step
@@ -63,6 +65,9 @@ through: the call is made with `Empty` as an argument
 machine that drops `Empty` alternatives must leave such a call to the
 canonical evaluator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

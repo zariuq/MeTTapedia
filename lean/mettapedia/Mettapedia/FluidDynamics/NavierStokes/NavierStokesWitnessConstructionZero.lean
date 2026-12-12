@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPeriodizationLocalExistencePrerequisites
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityZeroWitness
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPeriodizationLocalExistencePrerequisites
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityZeroWitness
 
 /-!
 # Concrete Navier-Stokes Witness Construction
@@ -10,6 +12,8 @@ the seed becomes a finite-time witness exactly when the stationary momentum
 balance is supplied on the slab.  Thus the boxed seed is not a local existence
 theorem for general data; the missing step is an evolved solution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

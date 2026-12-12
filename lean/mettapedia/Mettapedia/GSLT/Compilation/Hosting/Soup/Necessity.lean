@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Criteria
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Derivation
-import Mettapedia.GSLT.Compilation.Hosting.Soup.BagLaws
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Criteria
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Derivation
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.BagLaws
 
 /-!
 # The conditions of the class cannot be dropped
@@ -32,6 +34,9 @@ the one instance some rule of the program takes, with a term of the set among wh
 and every finite run of the program is a run under one solution of its last knowledge, so a run that does not end
 is not available as the obstruction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -131,7 +136,8 @@ theorem Presentation.recurrent_step (P : Presentation S) (R : Set (ClosedTerm S 
         x.take.map (instantiate h) = [w] ∧ P.Similar w v ∧ ∃ v' ∈ R, v' ∈ x.make.map (instantiate h))
     (s : SoupState S) (holds : P.HoldsOneOf R s) : ∃ s', P.HoldsOneOf R s' ∧ (soupTarget P).Step s s' := by
   obtain ⟨g₀, known, o, present, v, inR, labelled⟩ := holds
-  obtain ⟨x, h, w, member, take, similar, v', inR', made'⟩ := recurs v inR
+  obtain ⟨x, h, w, ⟨i, atSite⟩, take, similar, v', inR', made'⟩ := recurs v inR
+  let site : (compile P).Occurrences (P.former.reactionRule x) := ⟨i, atSite⟩
   obtain ⟨t, takeEq, atTake⟩ := List.map_eq_singleton_iff.mp take
   obtain ⟨made, madeLen, madeNodup, madeFresh⟩ := exists_fresh s.present x.make.length
   have matched : List.Forall₂ (fun t o => P.similarity.similar (P.former.obs (instantiate h t))
@@ -140,15 +146,15 @@ theorem Presentation.recurrent_step (P : Presentation S) (R : Set (ClosedTerm S 
     refine List.Forall₂.cons ?_ List.Forall₂.nil
     rw [atTake]
     exact P.similarity.equivalence.trans similar (P.similarity.equivalence.symm labelled)
-  have admitted := reactionFiring_admits P.similarity P.former x member known h (List.nodup_singleton o)
+  have admitted := reactionFiring_admits P.similarity P.former x site known h (List.nodup_singleton o)
     (fun o' inside => by rw [List.mem_singleton.mp inside]; exact present) matched madeNodup madeFresh madeLen
-  have labels := (reactionFiring_labels P.similarity P.former x member g₀ h admitted.1).2
+  have labels := (reactionFiring_labels P.similarity P.former x site g₀ h admitted.1).2
   obtain ⟨u, inMake, atMake⟩ := List.mem_map.mp made'
   have inMap := (congrArg (fun l => P.former.obs (instantiate h u) ∈ l) labels).mpr
     (List.mem_map.mpr ⟨u, inMake, rfl⟩)
   obtain ⟨o', inMade, labelAt⟩ := List.mem_map.mp inMap
   refine ⟨_, ⟨firingGrounding P.former x g₀ h,
-    reactionFiring_solves P.similarity P.former x member known h made matched, o',
+    reactionFiring_solves P.similarity P.former x site known h made matched, o',
     Finset.mem_union_right _ (List.mem_toFinset.mpr inMade), v', inR', ?_⟩,
     (soupTarget_step P).mpr ⟨_, admitted, rfl⟩⟩
   exact (congrArg (fun z => P.similarity.similar z (P.former.obs v'))
@@ -181,9 +187,9 @@ theorem Presentation.diverges_of_empty_sort (P : Presentation S) {e : S.Srt} (em
   refine not_acc_of_closed (fun s : SoupState S => s.present.Nonempty) ?_ s accessible occupied
   rintro s ⟨o, present⟩
   obtain ⟨made, madeLen, madeNodup, madeFresh⟩ := exists_fresh s.present P.former.heat.make.length
-  have admitted : (reactionFiring P.former s P.former.heat P.heat_mem [o] made).Admits
+  have admitted : (reactionFiring P.former s P.former.heat P.heatSite [o] made).Admits
       (knowledgeOf P.similarity) s :=
-    canonical_admits P.similarity (s := s) (P.former.reactionRule P.former.heat) P.heat_mem ⟨[o], [], made⟩
+    canonical_admits P.similarity (s := s) (P.former.reactionRule P.former.heat) P.heatSite ⟨[o], [], made⟩
       rfl rfl rfl (List.nodup_singleton o) madeNodup rfl rfl (by simpa using madeLen.symm)
       (fun o' inside => by rw [List.mem_singleton.mp inside]; exact present) madeFresh
       (P.similarity.solvable_of_empty_sort empty _)
@@ -706,19 +712,21 @@ theorem undecided_of_fires {s : SoupState sig} (x : Reaction sig former.proc)
     rw [takeEq]
     exact List.Forall₂.cons same List.Forall₂.nil
   obtain ⟨g₁, h₁, known₁, same₁, -⟩ := every cT
-  have admitted := reactionFiring_admits (syntactic sig) former x member known₁ h₁ (List.nodup_singleton o)
+  obtain ⟨i, atSite⟩ := member
+  let site : (compile makesUnknown).Occurrences (former.reactionRule x) := ⟨i, atSite⟩
+  have admitted := reactionFiring_admits (syntactic sig) former x site known₁ h₁ (List.nodup_singleton o)
     (fun o'' inside => by rw [List.mem_singleton.mp inside]; exact present) (matched g₁ h₁ same₁) madeNodup
     madeFresh madeLen
   refine ⟨_, ⟨o', Finset.mem_union_right _ (List.mem_toFinset.mpr (List.mem_singleton_self o')), fun v => ?_⟩,
     (soupTarget_step makesUnknown).mpr ⟨_, admitted, rfl⟩⟩
   obtain ⟨g₀, h, known, same, value⟩ := every v
-  have labels := (reactionFiring_labels (syntactic sig) former x member g₀ h admitted.1).2
+  have labels := (reactionFiring_labels (syntactic sig) former x site g₀ h admitted.1).2
   have inMap := (congrArg (fun l => former.obs (instantiate h u) ∈ l) labels).mpr
     (List.mem_map.mpr ⟨u, by rw [makeEq]; exact List.mem_singleton_self u, rfl⟩)
   obtain ⟨o'', inMade, labelAt⟩ := List.mem_map.mp inMap
   obtain rfl := List.mem_singleton.mp inMade
   exact ⟨firingGrounding former x g₀ h,
-    reactionFiring_solves (syntactic sig) former x member known h [o''] (matched g₀ h same),
+    reactionFiring_solves (syntactic sig) former x site known h [o''] (matched g₀ h same),
     labelAt.trans (congrArg former.obs value)⟩
 
 /-- **The program has a run from `c` that does not end**: `spawn` leaves an undecided occurrence, and `shrink`

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.Megalodon.HenkinErasureInversion
-import Mettapedia.Languages.Megalodon.HenkinTermSubstitution
-import Mettapedia.Languages.Megalodon.HenkinTermStrengthening
-import Mettapedia.Logic.HOL.ContextualTrinity
+module
+
+public import Mettapedia.Languages.Megalodon.HenkinErasureInversion
+public import Mettapedia.Languages.Megalodon.HenkinTermSubstitution
+public import Mettapedia.Languages.Megalodon.HenkinTermStrengthening
+public import Mettapedia.Logic.HOL.ContextualTrinity
 
 /-!
 # Retained HOL evidence for Megalodon's beta/eta normalization
@@ -17,6 +19,9 @@ they are left unchanged by this pass. All correspondence claims require a
 successful native erasure. Definition unfolding and prefix polymorphism are
 separate from this beta/eta pass.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -55,17 +60,17 @@ def etaHead (body : Term (Constant environment) (σ :: Γ) τ) (stable : Bool) :
               (weaken_of_rename?_drop lowered)) (.eta function')⟩
   | other => unchanged (.lam other) stable
 
-private theorem instantiateLeft (left right : Formula (Constant environment) Γ) :
+theorem instantiateLeft (left right : Formula (Constant environment) Γ) :
     instantiate left (.imp (.var .vz) (weaken right)) = .imp left right := by
   change Term.imp left (instantiate left (weaken right)) = _
   rw [instantiate_weaken]
 
-private theorem instantiateRight (left right : Formula (Constant environment) Γ) :
+theorem instantiateRight (left right : Formula (Constant environment) Γ) :
     instantiate right (.imp (weaken left) (.var .vz)) = .imp left right := by
   change Term.imp (instantiate right (weaken left)) right = _
   rw [instantiate_weaken]
 
-private def implicationCongr {left left' right right' : Formula (Constant environment) Γ}
+def implicationCongr {left left' right right' : Formula (Constant environment) Γ}
     (first : ProofSyntax (Constant environment) [] (.eq left left'))
     (second : ProofSyntax (Constant environment) [] (.eq right right')) :
     ProofSyntax (Constant environment) [] (.eq (.imp left right) (.imp left' right')) :=

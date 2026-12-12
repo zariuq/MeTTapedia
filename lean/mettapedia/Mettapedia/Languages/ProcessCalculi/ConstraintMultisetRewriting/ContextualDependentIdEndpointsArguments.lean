@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantHeadsProjectionsRound
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantHeadsProjectionsRound
 
 /-!
 # The occurs check at spine arguments
@@ -21,6 +23,9 @@ decomposition does.
 The **arguments round** is the projections round, and when that round is stuck, this occurs check, read
 under the leading abstractions of each equation, on the prepared store with homogeneous twins.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

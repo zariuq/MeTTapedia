@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SourceAssociatedLocatedExecution
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationExecutablePath
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SourceAssociatedLocatedExecution
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationExecutablePath
 
 /-!
 # One physical cell bounds all admitted code continuations
@@ -9,6 +11,9 @@ source and exactly one physical purse cell. Every actual execution from that
 configuration has at most one funded firing. Receiver substitution may copy
 or discard signed code; it cannot create the authority for a second firing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

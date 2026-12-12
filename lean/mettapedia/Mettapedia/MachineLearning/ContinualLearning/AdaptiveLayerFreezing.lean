@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.ScaledDotProductAttention
-import Mathlib.Tactic
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.ScaledDotProductAttention
+public import Mathlib.Tactic
 
 /-!
 # Compute-budgeted adaptive layer freezing and replay
@@ -35,6 +37,8 @@ that it equals future knowledge, that a saved FLOP can always be reinvested at
 the anticipated rate, or that the paper's empirical accuracy and run-time
 comparisons hold for another implementation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

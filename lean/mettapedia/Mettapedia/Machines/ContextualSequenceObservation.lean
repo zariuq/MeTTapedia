@@ -1,6 +1,8 @@
-import Mettapedia.Machines.SubstitutionFold
-import Mettapedia.Machines.ReadOnlyQuery
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.SubstitutionFold
+public import Mettapedia.Machines.ReadOnlyQuery
+public import Mathlib.Tactic
 
 /-!
 # Structural projection through a lexical value
@@ -15,6 +17,8 @@ ownership and compiler correspondence remain implementation obligations.
 Private counted collections, cells and rational values retain their own
 interpreters; this sequence observation does not reinterpret their fields.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

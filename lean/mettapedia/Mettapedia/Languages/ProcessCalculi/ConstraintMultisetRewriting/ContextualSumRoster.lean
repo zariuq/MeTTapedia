@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActiveSupport
-import Mettapedia.OSLF.Syntax.ContextualFamilyDeclarations
-import Mathlib.Data.Finset.Sum
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActiveSupport
+public import Mettapedia.OSLF.Syntax.ContextualFamilyDeclarations
+public import Mathlib.Data.Finset.Sum
 
 /-!
 # Finite active rosters at a distinguished declaration port
@@ -9,6 +11,8 @@ Splitting a selected declaration from the others also splits its finite
 active-image sum. The remaining carrier can be infinite. These equalities
 connect local fresh-helper progress laws to the roster of an actual queue.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

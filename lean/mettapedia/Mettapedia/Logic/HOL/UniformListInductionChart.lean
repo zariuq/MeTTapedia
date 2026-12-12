@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.GroundUnaryEquationalChart
-import Mettapedia.Logic.HOL.UniformListInduction
+module
+
+public import Mettapedia.Logic.HOL.Embedding.GroundUnaryEquationalChart
+public import Mettapedia.Logic.HOL.UniformListInduction
 
 /-!
 # Equational replay inside the uniform HOL list-induction proof
@@ -8,6 +10,8 @@ The base normalizes a mapped empty list's length to zero. The cons step uses
 four locally licensed equations and successor congruence. The original HOL
 predicate, quantified function, and induction principle remain available.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.UniformListInductionChart
 
@@ -93,7 +97,7 @@ def stepSystem : UniversalAlgebra.EquationSystem (stepChart Γ).signature :=
     (atom (stepChart Γ) 2, atom (stepChart Γ) 3),
     (atom (stepChart Γ) 4, unary (stepChart Γ) 0 (atom (stepChart Γ) 3))]⟩
 
-private def stepGiven (i : Fin 4) : Certificate (stepChart Γ) (stepSystem Γ) :=
+def stepGiven (i : Fin 4) : Certificate (stepChart Γ) (stepSystem Γ) :=
   .node ((stepSystem Γ).equations.get i) (.systemInstance i .var) 0 Fin.elim0
 
 def stepCertificate : Certificate (stepChart Γ) (stepSystem Γ) :=

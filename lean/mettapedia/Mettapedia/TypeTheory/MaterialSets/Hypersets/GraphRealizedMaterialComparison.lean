@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphFormulaRealization
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedIdentityBoundary
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialCoalgebra
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphFormulaRealization
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedIdentityBoundary
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialCoalgebra
 
 /-!
 # Positive formula realization and actual material truth
@@ -20,6 +22,9 @@ and negation are outside the positive preservation theorem: converting a
 material premise into matching or witness data needs a separate argument.
 The matching-transport control refutes faithful evidence recovery.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

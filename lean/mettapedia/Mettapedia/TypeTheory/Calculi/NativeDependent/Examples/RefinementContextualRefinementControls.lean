@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualRefinementModel
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPropositions
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.RefinementInterpretationControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualRefinementModel
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPropositions
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.RefinementInterpretationControls
 
 /-!
 # Distinct generated refinement values with the same logical guard
@@ -12,6 +14,9 @@ values satisfy the same refinement guard; recording only that guard would
 erase their distinction. A supplied context extension also exercises the
 complete refinement introduction and forgetting substitution equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

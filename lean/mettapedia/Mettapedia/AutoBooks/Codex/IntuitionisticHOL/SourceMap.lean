@@ -1,10 +1,14 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Completeness
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Completeness
 
 /-!
 On 2026-10-20 the `awodey_butz_completeness*` theorems used here were renamed
 to `awodey_butz_not_derivable_of_*`, since they state soundness; the mapping is
 recorded in `AwodeyButzCompletenessBridge`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

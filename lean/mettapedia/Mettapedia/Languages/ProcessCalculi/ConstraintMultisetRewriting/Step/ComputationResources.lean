@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFull
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFull
 
 /-!
 # Linear publication used by computational firings
@@ -8,6 +10,8 @@ occurrence. The only new equation is the reflexive match of the consumed row
 with itself. This module establishes the actual full-step resource operation;
 the source computational rule and its scope are supplied by a separate profile.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

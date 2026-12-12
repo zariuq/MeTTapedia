@@ -1,0 +1,9 @@
+import "RecursiveSteps.module" as guest
+
+Module MustRecursivePremises {
+  Strategy AtRoot for guest.Context {
+    Value { Ok; Wrap(_); }
+    Wrap: root;
+  }
+  theory guest.Context()
+}

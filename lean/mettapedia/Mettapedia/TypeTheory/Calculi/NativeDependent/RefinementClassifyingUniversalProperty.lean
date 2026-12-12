@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementClassifyingPredicateCoherence
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementClassifyingPredicateCoherence
 
 /-!
 # Coherent classifying property of the generated predicate model
@@ -15,6 +17,9 @@ class has strict chosen dependent operations and local comparison laws;
 arbitrary pseudo logical maps and identification of definable predicates with
 all target subobjects are not asserted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

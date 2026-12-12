@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.DependentSum
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.DependentSum
 
 /-!
 # Guarded dependent pairs on an existing pairing carrier
@@ -8,6 +10,8 @@ the existing projections; re-encoding recovers every admitted code. The
 weaker projection predicate preserves inhabitance but may admit extra codes.
 No global surjectivity, inhabited fibre or disjoint unit tag is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

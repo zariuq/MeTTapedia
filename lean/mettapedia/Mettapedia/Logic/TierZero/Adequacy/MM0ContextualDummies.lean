@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0ContextualSubstitution
-import Mettapedia.Languages.MM0.Kernel.FreshDummies
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0ContextualSubstitution
+public import Mettapedia.Languages.MM0.Kernel.FreshDummies
 
 /-!
 # MM0 fresh dummy images checked by native support masks
@@ -10,6 +12,8 @@ declared sort of each bound image. Earlier dummy images are added to the
 argument set before checking the next image, so freshness includes pairwise
 distinctness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

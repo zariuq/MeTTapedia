@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.IndexedPolynomialCoalgebra
-import Mettapedia.Logic.ProofSearch.Refinement
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialCoalgebra
+public import Mettapedia.Logic.ProofSearch.Refinement
 
 /-!
 # Existing proof refinements as indexed polynomial algebras
@@ -10,6 +12,8 @@ search policy, or proof authority. The free polynomial tree retains nested
 method applications and typed holes. Partial replay uses `tryRebuild` from
 the same refinements; no missing proof is inserted by the plan construction.
 -/
+
+@[expose] public section
 
 
 set_option autoImplicit false

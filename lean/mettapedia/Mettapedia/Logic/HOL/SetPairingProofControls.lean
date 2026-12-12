@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetPairingProofInterpretation
-import Mettapedia.Logic.HOL.SetPairingSchemas
-import Mettapedia.Logic.HOL.SetPairingOperationProofs
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetPairingProofInterpretation
+public import Mettapedia.Logic.HOL.SetPairingSchemas
+public import Mettapedia.Logic.HOL.SetPairingOperationProofs
 
 /-!
 # Pairing controls with an independently interpreted selection failure
@@ -11,6 +13,9 @@ but drops the second member of the proposed pair. The selection law is thus
 material to this functional-image presentation; no claim that all pairing
 constructions need choice follows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -66,7 +71,7 @@ theorem secondSeparationProof_free : secondSeparationProof.FunctionExtensionalit
 abbrev membershipSchema : ClosedFormula ChoiceSymbol :=
   SetPairingSchemas.membershipStatement core epsilon
 
-private def schemaRules {assumptions : List (ClosedFormula ChoiceSymbol)}
+def schemaRules {assumptions : List (ClosedFormula ChoiceSymbol)}
     (proof : ProofSyntax ChoiceSymbol assumptions membershipSchema) :
     MembershipRules core epsilon assumptions :=
   SetPairingSchemas.rulesFromSchema core epsilon

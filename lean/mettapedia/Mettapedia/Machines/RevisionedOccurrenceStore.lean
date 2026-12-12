@@ -1,6 +1,8 @@
-import Mettapedia.Machines.OccurrenceMachine
-import Mathlib.Data.List.Perm.Basic
-import Mettapedia.GSLT.Dynamics.StableOccurrenceContraction
+module
+
+public import Mettapedia.Machines.OccurrenceMachine
+public import Mathlib.Data.List.Perm.Basic
+public import Mettapedia.GSLT.Dynamics.StableOccurrenceContraction
 
 /-!
 # Revision-scoped occurrence identities
@@ -19,6 +21,8 @@ ordered equality.
 The definitions are a mathematical contract for a checked native boundary;
 they are not by themselves a refinement proof for a particular runtime.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines
 
@@ -497,7 +501,7 @@ theorem origins_unique [DecidableEq StoreId] [DecidableEq Revision]
 
 namespace Controls
 
-private def source : RevisionedStoreView Nat Nat Nat := ⟨1, 7, [42, 42, 99]⟩
+def source : RevisionedStoreView Nat Nat Nat := ⟨1, 7, [42, 42, 99]⟩
 
 /-- Removing one equal input retains the other original; equal outputs get
 new distinct names rather than borrowing the removed occurrence's name. -/
@@ -859,8 +863,8 @@ theorem run_from_initial [DecidableEq StoreId] (requests : List (Request StoreId
 
 namespace Controls
 
-private def source : RevisionedStoreView Nat Nat Nat := ⟨1, 7, [42, 42, 99]⟩
-private def requests : List (Request Nat Nat) :=
+def source : RevisionedStoreView Nat Nat Nat := ⟨1, 7, [42, 42, 99]⟩
+def requests : List (Request Nat Nat) :=
   [(⟨1, 7⟩, [0], [42], 8), (⟨1, 8⟩, [0], [42, 42], 9), (⟨1, 9⟩, [1], [], 10)]
 
 /-- Three real publications shift addresses twice. The second old equal input

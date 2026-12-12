@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.ReaderLogCost
+module
+
+public import Mettapedia.Machines.Cursor.ReaderLogCost
 
 /-!
 # Nested short readers: a scan counterexample and a nonpersistent index
@@ -17,6 +19,8 @@ The metrics count Boolean visibility-cell probes and scalar index-field loads.
 They do not model arbitrary deletion, arbitrary patterns, payload mutation,
 multicore synchronization, arithmetic bit complexity or CPU instructions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -85,7 +89,7 @@ theorem current_index_correct (store : Interval) (valid : Valid store) :
   by_cases present : store.lower < store.upper
   · have split : store.upper - store.lower = (store.upper - store.lower - 1) + 1 := by omega
     change (if store.lower < store.upper then some store.lower else none) = _
-    rw [if_pos present, visibility, split, List.replicate_succ, scan_dead_prefix]
+    rw [ite_eq_left present, visibility, split, List.replicate_succ, scan_dead_prefix]
   · have same : store.upper = store.lower := by unfold Valid at valid; omega
     simp [firstIndexed, loadLower, loadUpper, visibility, same, scan_all_dead]
 

@@ -1,6 +1,10 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryThresholdWidthObstruction
-import Mathlib.Probability.Distributions.Uniform
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryThresholdWidthObstruction
+public import Mettapedia.Computability.PNP.FinitePMFPointMassBound
+public import Mathlib.Tactic.NormNum
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 
@@ -14,7 +18,7 @@ local instance exactVisiblePostSwitchSurfaceBitVec1k1NonemptyThresholdWidth :
 
 noncomputable def bitVec1k1UniformMeasureActualSparseRecoveryThresholdWidth :
     PMF (ExactVisiblePostSwitchData (BitVec 1) 1) :=
-  PMF.uniformOfFintype _
+  Mettapedia.Computability.PNP.PMF.uniformPMF _
 
 private theorem half_lt_one_sub_pow_inv_of_two_lt_pow {p : ℕ}
     (hp : (2 : ℝ≥0∞) < 2 ^ p) :

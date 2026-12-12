@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Generation.CertifiedExecution
-import Mettapedia.OSLF.NativeTypes.Generation.BindingControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.CertifiedExecution
+public meta import Mettapedia.OSLF.NativeTypes.Generation.CertifiedExecution
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingControls
+public meta import Mettapedia.OSLF.NativeTypes.Generation.BindingControls
 
 /-!
 # Safe readout controls on original authored presentations
@@ -8,6 +12,9 @@ The same replay-certified session executes original lambda, partial-recursive
 machine and let/case declarations. A genuine independent beta firing also
 shows why an empty raw scheduler state cannot establish absence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

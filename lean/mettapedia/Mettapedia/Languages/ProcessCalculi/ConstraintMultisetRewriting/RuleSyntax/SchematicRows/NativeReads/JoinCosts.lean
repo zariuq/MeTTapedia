@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.Enumeration
-import Mettapedia.Machines.Cursor.EntryQueryTree
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Algorithms.Search.Enumeration
+public import Mettapedia.Machines.Cursor.EntryQueryTree
+public import Mathlib.Tactic
 
 /-!
 # Indexed joins preserve results; independent joins still have product output
@@ -10,6 +12,8 @@ exclusions remove only matcher calls known to return no result. The result
 word, not just a set, is preserved. Fully independent read legs have the
 stated product number of explicit results; a compressed observer may differ.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,22 @@
-import Mettapedia.GraphTheory.Representation.MatrixSemantics
-import Mettapedia.Algebra.MatrixAffineSummary
+module
 
+public import Mettapedia.GraphTheory.Representation.MatrixSemantics
+import all Mettapedia.GraphTheory.Representation.MatrixSemantics
+public import Mettapedia.Algebra.MatrixAffineSummary
+import all Mettapedia.Algebra.MatrixAffineSummary
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mathlib.Data.Finset.Defs
+import all Init.Data.List.Scan.Basic
 /-!
 # Graph frontiers as ordered affine actions
 
@@ -20,6 +36,9 @@ These statements concern exact semiring arithmetic and mathematical lists.
 They assert neither a running-time improvement nor a physical implementation
 of matrix storage, parallel execution, or machine arithmetic.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.CTLUntilCandidateBag
+module
+
+public import Mettapedia.Machines.CTLUntilCandidateBag
 
 /-!
 # EU frontier termination from finite input support
@@ -8,6 +10,8 @@ finite holds list. Every productive round removes at least one vertex from
 the not-yet-known part of that support. No finite ambient vertex type is
 needed, and the final quiet round remains part of the returned counter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

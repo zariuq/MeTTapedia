@@ -1,4 +1,6 @@
-import Mettapedia.Protocols.Agents.InputSettlement
+module
+
+public import Mettapedia.Protocols.Agents.InputSettlement
 
 /-!
 # Evidence-first handoffs
@@ -38,6 +40,8 @@ not the current state of what was observed: provenance names the observed source
 and its version. Versions are assumed to name contents, as digests and commits
 do; the model does not cover a source whose content changes under one version.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

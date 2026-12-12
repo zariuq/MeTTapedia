@@ -1,4 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeReadCoordinates
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeReadCoordinates
+import all Mettapedia.Languages.MeTTa.HE.EquationFreshening
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-!
 # Ordered subtype reads under extended private coordinates
@@ -8,6 +14,9 @@ Failed rows still advance the supply. Successful rows retain their exact
 result before the next row is read. Coordinate extension fixes that retained
 prefix, preserving duplicate and shared-variable occurrences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -113,8 +122,7 @@ theorem rows_coordinates (world : ExternalView) (sourceRows : List Atom)
       rw [show row :: rest = [row] ++ rest from rfl, rows_append, rows_append]
       exact joined
 
-open private atomVariables_eq_typeVars
-  from Mettapedia.Languages.MeTTa.HE.EquationFreshening
+open Mettapedia.Languages.MeTTa.HE.EquationFreshening (atomVariables_eq_typeVars)
 
 /-- The real query first captures its input, then allocates the result name,
 then scans candidate rows. None of those allocations is a fixed-key lookup. -/

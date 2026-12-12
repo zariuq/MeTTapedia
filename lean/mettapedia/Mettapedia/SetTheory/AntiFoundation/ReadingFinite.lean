@@ -1,10 +1,12 @@
-import Mettapedia.SetTheory.AntiFoundation.Graphs
-import Mettapedia.SetTheory.AntiFoundation.ReadingFixedPoints
-import Mathlib.Data.Fintype.Prod
-import Mettapedia.Order.FiniteSetFixedPoints
-import Mathlib.Data.Set.Card
-import Mathlib.Logic.Function.Iterate
-import Mathlib.SetTheory.Cardinal.Finite
+module
+
+public import Mettapedia.SetTheory.AntiFoundation.Graphs
+public import Mettapedia.SetTheory.AntiFoundation.ReadingFixedPoints
+public import Mathlib.Data.Fintype.Prod
+public import Mettapedia.Order.FiniteSetFixedPoints
+public import Mathlib.Data.Set.Card
+public import Mathlib.Logic.Function.Iterate
+public import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
 # Computable readings on a finite carrier
@@ -21,6 +23,8 @@ graph is `Profiles.ProfileGraphReadout.FiniteBoolean.equivalent`, and
 `Profiles.ProfileFiniteReadings` states it for the greatest reading. On the pictures the
 greatest reading is read off `gfp_eq_bisimilar` and the bisimulations of `Graphs.lean`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

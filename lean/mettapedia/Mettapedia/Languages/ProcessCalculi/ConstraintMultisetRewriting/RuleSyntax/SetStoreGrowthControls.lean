@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreOutcomes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreOutcomes
 
 /-! # One constructor rule grows forever from one ground input row -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -27,7 +31,7 @@ theorem rule_propagates : Propagates rule := by
 
 theorem program_pure : ∀ r ∈ program, Propagates r := by
   intro r member
-  obtain rfl := Set.mem_singleton_iff.mp member
+  obtain rfl := Program.mem_singleton.mp member
   exact rule_propagates
 
 theorem tower_ground (n : ℕ) : (tower n).isGround := by
@@ -48,7 +52,7 @@ theorem tower_injective : Function.Injective tower := by
 
 def matchAt (n : ℕ) : GroundMatch program where
   rule := rule
-  member := rfl
+  occurrence := Program.singletonOccurrence _
   propagates := rule_propagates
   assignment := fun _ => tower n
   groundReads term inside := by

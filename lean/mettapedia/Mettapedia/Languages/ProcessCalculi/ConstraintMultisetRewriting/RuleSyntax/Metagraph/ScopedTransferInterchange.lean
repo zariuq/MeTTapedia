@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedOccurrenceEdits
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedRuleUse
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedOccurrenceEdits
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedRuleUse
 
 /-! # Interchange of two selected contextual pattern transfers
 Both original matches and both original instantiations survive an admitted
@@ -7,6 +9,8 @@ exchange. The two captures may read the same part. A writer must stay away
 from the other capture and destination. This test concerns pure scoped
 transfers; externally consulted permissions or effects require their own
 checks. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransfers
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs

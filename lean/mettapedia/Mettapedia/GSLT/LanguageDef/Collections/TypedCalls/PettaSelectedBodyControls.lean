@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedBodyExecution
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaHeldBodyControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedBodyExecution
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaHeldBodyControls
 
 /-!
 # Actual clause-frontier body-mode controls
@@ -9,6 +11,9 @@ oracle. A foreign-arity Atom row must not suppress an effect; held syntax
 must not execute it. The actual predicate delimiter and duplicate equation
 occurrences survive the lowered entry. Native installation remains separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000

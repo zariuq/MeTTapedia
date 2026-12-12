@@ -1,9 +1,11 @@
-import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
-import Mettapedia.GSLT.Core.IndexedOperational
-import Mettapedia.GSLT.LanguageDef.ExtendedLanguageDef
-import Mettapedia.GSLT.LanguageDef.LogicExtension
-import Mettapedia.GSLT.LanguageDef.TotalGSLT
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
+public import Mettapedia.GSLT.Core.IndexedOperational
+public import Mettapedia.GSLT.LanguageDef.ExtendedLanguageDef
+public import Mettapedia.GSLT.LanguageDef.LogicExtension
+public import Mettapedia.GSLT.LanguageDef.TotalGSLT
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # The authored command core of GSLT-ML
@@ -38,6 +40,9 @@ with an independently specified fibre is a separate qualification obligation.
 Unsupported commands remain inert.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.GSLTIL
 
 open Mettapedia.GSLT
@@ -62,7 +67,7 @@ def routeType : TypeDecl := TypeDecl.plain "Route"
 def stateType : TypeDecl := TypeDecl.plain "State"
 def commandType : TypeDecl := TypeDecl.plain "Command"
 
-private def constructor (label category : String)
+def constructor (label category : String)
     (parameters : List (String × TypeExpr)) : GrammarRule :=
   { label
     category

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.BDD.StatePredicates
+module
+
+public import Mettapedia.Logic.BDD.StatePredicates
 
 /-!
 # A checked topological decision table
@@ -13,6 +15,8 @@ two parents can read one earlier result without re-evaluating its subtree.
 The counted work is record visits, not list lookup time or native CPU cost.
 Hash-consing construction, collection and native pointers are separate duties.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

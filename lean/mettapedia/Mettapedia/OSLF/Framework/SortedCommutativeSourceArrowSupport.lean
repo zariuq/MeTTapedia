@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SortedCommutativeSourceSupport
+module
+
+public import Mettapedia.OSLF.Syntax.SortedCommutativeSourceSupport
 
 /-!
 # Pure arrow and apex reconstruction for the source inclusion
@@ -9,6 +11,8 @@ independently earned faithfulness. A zero-support arrow out of a source
 object also forces its target to be a source object. These are local image
 theorems, rather than a false fullness claim about the observer extension.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

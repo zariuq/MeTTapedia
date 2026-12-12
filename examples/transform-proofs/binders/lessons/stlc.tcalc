@@ -1,0 +1,18 @@
+; The simply typed lambda-calculus, with the engine's binder for lambda (a theory: trusted declarations).
+; Terms: (app F E), (abs A (lam BODY)). Types: base, (arrow A R).
+; There is no rule for a variable and no context. The typing rule for an abstraction has a premise that assumes
+; a new variable and its type: for every x, if x has type A then the body at x has type R. The step for an
+; applied abstraction is the body at the argument; the engine computes it.
+(native-binder lam)
+(family value (more v_abs end))
+(family step (more ST_AppAbs (more ST_App1 (more ST_App2 end))))
+(family typed (more T_App (more T_Abs end)))
+(family eq (more refl end))
+(constructor v_abs value end (value (abs $a (lam (@apply $B ^0)))))
+(constructor ST_AppAbs step (more (value $v) end) (step (app (abs $a (lam (@apply $B ^0))) $v) (@apply $B $v)))
+(constructor ST_App1 step (more (step $f $f1) end) (step (app $f $e) (app $f1 $e)))
+(constructor ST_App2 step (more (value $v) (more (step $e $e1) end)) (step (app $v $e) (app $v $e1)))
+(constructor T_App typed (more (typed $f (arrow $a $r)) (more (typed $e $a) end)) (typed (app $f $e) $r))
+(constructor T_Abs typed (more (forall (lam (implies (typed ^0 $a) (typed (@apply $B ^0) $r)))) end)
+  (typed (abs $a (lam (@apply $B ^0))) (arrow $a $r)))
+(constructor refl eq end (eq $x $x))

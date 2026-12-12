@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaResultBinding
-import Mettapedia.GSLT.Parsing.IntegerProviderNativeTypeCodec
+module
+
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaResultBinding
+public import Mettapedia.GSLT.Parsing.IntegerProviderNativeTypeCodec
 
 /-!
 # Consuming source completion types at the generated result-binding boundary
@@ -10,6 +12,9 @@ moving the selected `once` across ground result binding and preserve every
 existing caller binding. The complete generated equation/body execution and
 machine-Integer correspondence remain separate obligations.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.GeneratedPeTTaNativeTypeBinding
 

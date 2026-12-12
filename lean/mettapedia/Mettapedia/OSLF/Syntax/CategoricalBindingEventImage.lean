@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingEventEquivalence
-import Mathlib.CategoryTheory.Limits.Shapes.Images
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingEventEquivalence
+public import Mathlib.CategoryTheory.Limits.Shapes.Images
 
 /-!
 # The reduction observation of retained events
@@ -12,6 +14,8 @@ also supplies maps of images for such squares, the reduction observation
 transports forward. Neither image existence nor image-map structure is
 inferred from finite limits alone.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

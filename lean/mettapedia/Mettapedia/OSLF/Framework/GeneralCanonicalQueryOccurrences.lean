@@ -1,10 +1,13 @@
-import Mettapedia.OSLF.Framework.GeneralCanonicalCongruenceAgreement
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionOrder
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryTotality
-import Mettapedia.OSLF.Syntax.CanonicalRelationQueryEvents
-import Mettapedia.GSLT.Distinction.OrderedAdministration
-import Mettapedia.GSLT.Distinction.OrderedSimulationSpans
+module
+
+public import Mettapedia.OSLF.Framework.GeneralCanonicalCongruenceAgreement
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionOrder
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryTotality
+public import Mettapedia.OSLF.Syntax.CanonicalRelationQueryEvents
+public import Mettapedia.GSLT.Distinction.OrderedAdministration
+public import Mettapedia.GSLT.Distinction.OrderedSimulationSpans
+import all Mettapedia.OSLF.MeTTaIL.Engine
 
 /-!
 # Query occurrences in the general and canonical semantics
@@ -33,6 +36,9 @@ terminals, which admitted queries never reach. One canonical query step is
 therefore one saturated step of the machine (`admitted_query_saturated`), the
 first instance of the ordered-administration theory on an actual interpreter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1186,7 +1192,7 @@ end Admitted
 
 /-! ## Rule firings, in order -/
 
-open private resolveFreshVarName from Mettapedia.OSLF.MeTTaIL.Engine
+open Mettapedia.OSLF.MeTTaIL.Engine (resolveFreshVarName)
 
 theorem matchArgs_nodup {patterns : List Pattern}
     (each : ∀ pattern ∈ patterns, ∀ value, ∀ bindings ∈ matchPattern pattern value,

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.RawUnitypedPatternBoundary
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.RawUnitypedPatternBoundary
 
 /-!
 # Simultaneous substitution on the exact canonical Pattern image
@@ -17,6 +19,9 @@ reflects every successful result to an intrinsic substitution.  Failure means
 that an input lies outside the declared scoped image; it is not refutation of
 the represented computation.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

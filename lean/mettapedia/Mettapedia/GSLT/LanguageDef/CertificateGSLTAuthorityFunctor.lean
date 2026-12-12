@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertifiedTheoryCategory
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTInterpretation
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertifiedTheoryCategory
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTInterpretation
 
 /-!
 # Functorial SemanticService authority generation for semantic CertificateGSLTs
@@ -24,6 +26,9 @@ The claim representation is fixed to ground `Pattern`s in this first theorem.
 Syntax-translating interpretations require an additional claim map and are a
 strict later generalization.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

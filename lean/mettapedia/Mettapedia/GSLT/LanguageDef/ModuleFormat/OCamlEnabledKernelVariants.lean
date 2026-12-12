@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEnabledFamilies
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlStateEncoding
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveReturn
-import Mettapedia.OSLF.MeTTaIL.GeneralRootFirstConstructor
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEnabledFamilies
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlStateEncoding
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveReturn
+public import Mettapedia.OSLF.MeTTaIL.GeneralRootFirstConstructor
 
 /-! An actual request's first constructor selects its kernel declaration.
 Wrong construction, clause-list and primitive-result variants cannot fire.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

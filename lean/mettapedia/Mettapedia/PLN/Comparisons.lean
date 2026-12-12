@@ -1,19 +1,21 @@
-import Mettapedia.PLN.Comparisons.EnsembleIncompatibility
-import Mettapedia.PLN.Comparisons.DeductionStability
-import Mettapedia.PLN.Comparisons.DeductionStabilityControls
-import Mettapedia.PLN.Comparisons.EnsembleAveraging
-import Mettapedia.PLN.Comparisons.BalancedScreeningInformationError
-import Mettapedia.PLN.Comparisons.ModelErrorControls
-import Mettapedia.PLN.Comparisons.ScreeningInformationError
-import Mettapedia.PLN.Comparisons.ModelErrorBounds
-import Mettapedia.PLN.Comparisons.ScreeningErrorBounds
-import Mettapedia.PLN.Comparisons.ChainLoss
-import Mettapedia.PLN.Comparisons.ErrorCharacterization
-import Mettapedia.PLN.Comparisons.OptimalityTheorems
-import Mettapedia.PLN.Comparisons.PeTTa
-import Mettapedia.PLN.Comparisons.SemanticsDecisionTree
-import Mettapedia.PLN.Comparisons.StructuralAdvantages
-import Mettapedia.NARS.Bridges.PLN
+module
+
+public import Mettapedia.PLN.Comparisons.EnsembleIncompatibility
+public import Mettapedia.PLN.Comparisons.DeductionStability
+public import Mettapedia.PLN.Comparisons.DeductionStabilityControls
+public import Mettapedia.PLN.Comparisons.EnsembleAveraging
+public import Mettapedia.PLN.Comparisons.BalancedScreeningInformationError
+public import Mettapedia.PLN.Comparisons.ModelErrorControls
+public import Mettapedia.PLN.Comparisons.ScreeningInformationError
+public import Mettapedia.PLN.Comparisons.ModelErrorBounds
+public import Mettapedia.PLN.Comparisons.ScreeningErrorBounds
+public import Mettapedia.PLN.Comparisons.ChainLoss
+public import Mettapedia.PLN.Comparisons.ErrorCharacterization
+public import Mettapedia.PLN.Comparisons.OptimalityTheorems
+public import Mettapedia.PLN.Comparisons.PeTTa
+public import Mettapedia.PLN.Comparisons.SemanticsDecisionTree
+public import Mettapedia.PLN.Comparisons.StructuralAdvantages
+public import Mettapedia.NARS.Bridges.PLN
 
 /-!
 # PLN comparisons
@@ -21,3 +23,5 @@ import Mettapedia.NARS.Bridges.PLN
 PLN-centered comparison modules.  NARS itself is a sibling room; only its
 explicit PLN bridges are imported here.
 -/
+
+@[expose] public section

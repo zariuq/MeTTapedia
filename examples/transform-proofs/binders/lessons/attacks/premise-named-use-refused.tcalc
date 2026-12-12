@@ -1,0 +1,7 @@
+; A premise of a case named use, a word of the proof language: (ih (use s)) then read as the whole derivation s.
+; Refused: a name a proof binds is no word a theory file mentions. (w11, 2026-12-05.)
+(theorem use-atom-false ((s (step $t $u))) (eq base (arrow base base))
+  (induct s
+    (ST_AppAbs (use) (ih (use s)))
+    (ST_App1 (s1) (ih s1))
+    (ST_App2 (v s2) (ih s2))))

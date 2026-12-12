@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
 
 /-!
 # A terminal reflective add survives an arbitrary sink prefix
@@ -8,6 +10,9 @@ last sink of a directive publishes the observation of interest.  Earlier
 sinks may add or remove unrelated atoms; the final add still inserts every
 successful instantiation into the resulting finite support.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

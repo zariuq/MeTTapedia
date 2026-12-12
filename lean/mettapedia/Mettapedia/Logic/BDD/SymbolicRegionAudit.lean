@@ -1,9 +1,13 @@
-import Mettapedia.Logic.BDD.SymbolicCTLControls
-import Mettapedia.Logic.BDD.RelationalImage
-import Mettapedia.Machines.PrivateScalarFold
-import Mettapedia.Logic.KernelFoundationManifest
+module
+
+public import Mettapedia.Logic.BDD.SymbolicCTLControls
+public import Mettapedia.Logic.BDD.RelationalImage
+public import Mettapedia.Machines.PrivateScalarFold
+public import Mettapedia.Logic.KernelFoundationManifest
 
 /-! Owned-module audit for symbolic state regions and private fold attempts. -/
+
+@[expose] public section
 
 #print axioms Mettapedia.Logic.BDDCore.StatePredicates.equivalent_iff
 #print axioms Mettapedia.Logic.BDDCore.StateTransducer.checkRule_iff

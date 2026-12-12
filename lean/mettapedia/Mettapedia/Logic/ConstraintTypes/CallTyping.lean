@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ConstraintTypes.ConstructorTyping
-import Mettapedia.Logic.ConstraintTypes.Execution
+module
+
+public import Mettapedia.Logic.ConstraintTypes.ConstructorTyping
+public import Mettapedia.Logic.ConstraintTypes.Execution
 
 /-!
 # Staged call contracts with shared symbolic witnesses
@@ -14,6 +16,8 @@ the number of declarations or type witnesses.
 The executable checker here is the closed-value specialization. Open values
 retain residual predicates, whose normalization is covered by SymbolicTypes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

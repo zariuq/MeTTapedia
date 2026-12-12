@@ -1,12 +1,16 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerTickInvariant
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlAdvanceStep
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlAdvanceStopped
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlBeginExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerTickInvariant
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlAdvanceStep
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlAdvanceStopped
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlBeginExecution
 
 /-! Actual loaded advance pages preserve the source relation across any
 number of running ticks, service restarts and terminal completion. The
 initial relation is derived from an independent source evaluation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

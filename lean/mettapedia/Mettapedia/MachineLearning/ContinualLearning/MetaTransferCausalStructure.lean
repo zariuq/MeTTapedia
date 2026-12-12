@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Meta-transfer signals for causal structure
@@ -29,6 +31,8 @@ Mechanisms*.  They do not establish sparse mechanism shifts, identify a causal
 graph from observational data, or prove the stochastic convergence and sample
 complexity claims in the source.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

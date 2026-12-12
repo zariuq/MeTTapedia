@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.OrientationSettle
-import Mettapedia.OSLF.MeTTaIL.DistributiveLaws
+module
+
+public import Mettapedia.OSLF.MeTTaIL.OrientationSettle
+public import Mettapedia.OSLF.MeTTaIL.DistributiveLaws
 
 /-!
 # The combined normal form of oriented processes
@@ -17,6 +19,9 @@ invariant under the last two on well-formed terms:
 - `combinedNormal_settle`: a term and its settled form have one combined normal form, since settling is
   idempotent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

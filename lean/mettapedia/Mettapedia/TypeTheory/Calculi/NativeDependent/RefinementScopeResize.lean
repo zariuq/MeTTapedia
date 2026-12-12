@@ -1,6 +1,11 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSubstitutionInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSubstitutionInterpretation
 
 /-! # Relabelling the length of a native context preserves its actual space -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

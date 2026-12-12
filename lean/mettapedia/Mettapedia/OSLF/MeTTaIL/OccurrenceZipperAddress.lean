@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.RuleBinding
-import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+module
+
+public import Mettapedia.OSLF.MeTTaIL.RuleBinding
+public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
 
 /-!
 # Executable occurrence addresses and one-hole contexts
@@ -9,6 +11,8 @@ a collection rest. An ordinary variable has an existing one-hole context; a
 rest is metadata on a collection and is not a term hole. This decoder retains
 the exact child address while using the established context representation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.OccurrenceZipperAddress
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Topos.PresheafPredicateTotalProducts
-import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
-import Mathlib.CategoryTheory.Limits.Types.Colimits
+module
+
+public import Mettapedia.GSLT.Topos.PresheafPredicateTotalProducts
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
+public import Mathlib.CategoryTheory.Limits.Types.Colimits
 
 /-!
 # Completeness and cocompleteness of the total predicate category
@@ -15,6 +17,8 @@ exists. In particular, all small limits and colimits exist, and the projection
 preserves them. This is Proposition 18 of Williams and Stay's Native Type
 Theory (2021), with the diagram sizes explicit in the Lean universes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

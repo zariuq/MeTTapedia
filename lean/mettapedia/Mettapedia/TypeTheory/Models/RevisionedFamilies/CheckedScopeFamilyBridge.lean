@@ -1,9 +1,45 @@
-import Mettapedia.Logic.Bridges.WMCheckedScopeGSLTIL
-import Mettapedia.TypeTheory.Models.RevisionedFamilies.CapabilityPiRepresentability
-import Mettapedia.OSLF.Framework.WMCalculusCombinedIntrinsicTransport
-import Mettapedia.OSLF.Framework.WMCalculusCheckedExecutableOccurrence
-import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
-import Mettapedia.GSLT.LanguageDef.MultiRewriteSchematic
+module
+
+public import Mettapedia.Logic.Bridges.WMCheckedScopeGSLTIL
+public import Mettapedia.TypeTheory.Models.RevisionedFamilies.CapabilityPiRepresentability
+public import Mettapedia.OSLF.Framework.WMCalculusCombinedIntrinsicTransport
+public import Mettapedia.OSLF.Framework.WMCalculusCheckedExecutableOccurrence
+public import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
+public import Mettapedia.GSLT.LanguageDef.MultiRewriteSchematic
+
+public meta import Mettapedia.Logic.Bridges.WMCheckedScopeGSLTIL
+import all Mettapedia.Logic.Bridges.WMCheckedScopeGSLTIL
+public meta import Mettapedia.TypeTheory.Models.RevisionedFamilies.CapabilityPiRepresentability
+import all Mettapedia.TypeTheory.Models.RevisionedFamilies.CapabilityPiRepresentability
+public meta import Mettapedia.OSLF.Framework.WMCalculusCombinedIntrinsicTransport
+import all Mettapedia.OSLF.Framework.WMCalculusCombinedIntrinsicTransport
+public meta import Mettapedia.OSLF.Framework.WMCalculusCheckedExecutableOccurrence
+import all Mettapedia.OSLF.Framework.WMCalculusCheckedExecutableOccurrence
+public meta import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
+import all Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
+public meta import Mettapedia.GSLT.LanguageDef.MultiRewriteSchematic
+import all Mettapedia.GSLT.LanguageDef.MultiRewriteSchematic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Checked WM guards in the staged observable dependent families
@@ -435,3 +471,5 @@ theorem counting_scope_no_total_receipt_pi :
 #print axioms counting_scope_no_total_receipt_pi
 
 end Mettapedia.TypeTheory.Models.RevisionedFamilies.CheckedScopeFamilyBridge
+
+end

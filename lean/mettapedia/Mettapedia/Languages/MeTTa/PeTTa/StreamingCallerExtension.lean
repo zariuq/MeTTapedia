@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingDemand
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingRegionPreservation
-import Mettapedia.Data.List.FirstSelectionTransport
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingDemand
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingRegionPreservation
+public import Mettapedia.Data.List.FirstSelectionTransport
 
 /-!
 # Extending actual streaming work by a caller and older alternatives
@@ -10,6 +12,8 @@ code. Saved collection callers receive the same outer continuation as tasks.
 The outer answer history is retained independently of a producer's history.
 This is a map on the existing machine state, not another evaluator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

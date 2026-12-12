@@ -7,10 +7,13 @@ Predication → rel(verb, [subject, object]).
 
 Attr(X, P) is Rel(P, [X]) — use Atom.attr smart constructor.
 -/
+module
 
-import GFCore.Atom
-import GFCore.NormClause
-import GFCore.TermExtract
+public import GFCore.Atom
+public import GFCore.NormClause
+public import GFCore.TermExtract
+
+@[expose] public section
 
 namespace GFCore
 
@@ -18,7 +21,7 @@ namespace GFCore
 -- in NormClause, which guarantees copular(semantic_subject, complement)
 
 /-- Check if a complement indicates "is a kind of" (inheritance). -/
-private partial def isKindOfComplement : RGLView → Option Term
+partial def isKindOfComplement : RGLView → Option Term
   | .kindOf _ ofView => some (extractTerm ofView)
   | .adjMod _ cn => isKindOfComplement cn
   | .det _ _ cn => isKindOfComplement cn

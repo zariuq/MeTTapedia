@@ -1,8 +1,13 @@
-import Mettapedia.OSLF.NativeTypes.Consumers.MeTTaSpaceSpatial
-import Mettapedia.OSLF.NativeTypes.Consumers.MeTTaSpaceControls
-import Mettapedia.OSLF.NativeTypes.Executable
+module
+
+public import Mettapedia.OSLF.NativeTypes.Consumers.MeTTaSpaceSpatial
+public import Mettapedia.OSLF.NativeTypes.Consumers.MeTTaSpaceControls
+public import Mettapedia.OSLF.NativeTypes.Executable
 
 /-! Shared-runtime controls for completed MeTTa answer observations. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

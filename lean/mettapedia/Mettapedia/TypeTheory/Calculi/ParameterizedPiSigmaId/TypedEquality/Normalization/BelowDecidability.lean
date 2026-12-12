@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Synthesis
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Synthesis
 
 /-!
 # Deciding whether a type is usable at another
@@ -18,6 +20,8 @@ Each clause is a characterization theorem below. The recursion follows the
 algorithmic derivation of the left type's reflexivity, which exists by
 completeness, so it terminates wherever the equality algorithm does.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

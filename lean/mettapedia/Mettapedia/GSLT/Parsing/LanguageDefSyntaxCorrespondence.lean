@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCompiler
+module
+
+public import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCompiler
 
 /-!
 # `LanguageDef` structural syntax compiler correspondence
@@ -14,6 +16,9 @@ The proof covers the terminal/nonterminal fragment admitted by
 after lexical admission has produced an ordered token ledger, this theorem
 states exactly what the structural compiler preserves.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.BindingPureContextualInterpretation
-import Mettapedia.OSLF.Syntax.BindingCloneEquationTransport
-import Mettapedia.OSLF.Syntax.SecondOrderEquationContext
-import Mettapedia.OSLF.Syntax.BindingEquationFamilyModel
+module
+
+public import Mettapedia.OSLF.Syntax.BindingPureContextualInterpretation
+public import Mettapedia.OSLF.Syntax.BindingCloneEquationTransport
+public import Mettapedia.OSLF.Syntax.SecondOrderEquationContext
+public import Mettapedia.OSLF.Syntax.BindingEquationFamilyModel
 
 /-!
 # Canonical instances and full ordinary equation families
@@ -14,6 +16,9 @@ an assertion that target environment values come from the source.
 
 Equations with arbitrary target metavariable bodies are outside this result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

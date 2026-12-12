@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeHOLLeibnizDenotation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLLeibnizRepresentation
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeHOLLeibnizDenotation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLLeibnizRepresentation
 
 /-!
 # Source adequacy of the predicate-equality representation
@@ -11,6 +13,9 @@ expansion preserves extensional meaning on admissible valuations. Together
 these facts interpret complete represented formulas, not just one equality
 application. No full-domain or native proof-term model is asserted.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

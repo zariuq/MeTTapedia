@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.CanonicalHistories
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.HostedCanonicalHistories
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.HostedAnswerReadings
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Worlds.HostedAnswers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.CanonicalHistories
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.HostedCanonicalHistories
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.HostedAnswerReadings
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Worlds.HostedAnswers
 
 /-!
 # The existing source answer classes have actual native reading witnesses
@@ -15,6 +17,9 @@ conditional-row matching semantics.
 The source names remain in the history certificate. Forgetting those names
 is a separate projection and does not count alternative equation origins.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -116,7 +121,7 @@ theorem native_shows_world {P : SourceLanguage.Program κ Γ star D.Ty}
   refine ⟨replay,port,presented,members,final,last,held,named,length,nativeRun,same,read,
     origins,endpoint,worldEndpoint,historyLength,?_⟩
   rw [worldEndpoint]
-  exact (Worlds.singleton_shows (Hosting.controlRules N) (RuleSyntax.StepWeb.Counted.equationRules N P)
+  exact (Worlds.singleton_shows (Hosting.controlRules N) (RuleSyntax.StepWeb.Counted.equationRules N P).support
     replay (fun actual => value ∈ stateAnswer N actual port)).mpr answer
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.Concurrency.SourceNativeReadouts

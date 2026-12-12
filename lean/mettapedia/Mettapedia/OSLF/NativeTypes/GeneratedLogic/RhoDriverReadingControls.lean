@@ -1,8 +1,16 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoDriverReading
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoPresentations
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorAgreement
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.CanonicalControls
+module
 
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoDriverReading
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoDriverReading
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoPresentations
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoPresentations
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorAgreement
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorAgreement
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.CanonicalControls
+import all Mettapedia.OSLF.NativeTypes.Instances.Rho.CanonicalControls
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
 /-!
 # Controls: the ρ-calculus through both front doors
 
@@ -50,6 +58,9 @@ and equivalent-channel communications stay open.
 With the runtime as its first strategy, the one front door (`FrontDoorAgreement.askThrough`) answers by the runtime
 where it decides and by ρ's canonical regions elsewhere.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

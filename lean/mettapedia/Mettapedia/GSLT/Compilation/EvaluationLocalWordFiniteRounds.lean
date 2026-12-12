@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordGroundJoin
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordPublication
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordGroundJoin
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordPublication
 
 /-! # Computing simultaneous Transform rounds on the actual emitted rules
 
@@ -8,6 +10,9 @@ the optional apart check after matching, collects all made ground rows and
 unites them with the starting set. The guard and the output must use
 variables established by the reads.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.FiniteRounds
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -19,11 +24,11 @@ open SetExecution (round rounds Firing Instruction consequence)
 def covered (c : Cmd) := (atomFreeVars c.syntax).all ((atomFreeVars (.expression c.reads)).contains ·)
 def checked (code : List Atom) := code.all fun r => (Publication.parse r).any covered
 
-private def allowed : Cmd → Bool
+def allowed : Cmd → Bool
   | .apart _ _ _ a b => decide (a ≠ b)
   | _ => true
 
-private def effects (a : Atom) : Option (List Atom × Atom) := do
+def effects (a : Atom) : Option (List Atom × Atom) := do
   let c ← Publication.parse a
   if allowed c then some (c.reads,c.output) else none
 

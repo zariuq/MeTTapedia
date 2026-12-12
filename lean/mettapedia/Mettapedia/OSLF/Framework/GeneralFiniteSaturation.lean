@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.ResumableEquationCoverage
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+public import Mettapedia.OSLF.Framework.ResumableEquationCoverage
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # Earned finite saturation of the actual resumable queue
@@ -10,6 +12,8 @@ once. A newly scanned representative pays for all of its discoveries; a
 repeated queue entry consumes one pending slot. This proves termination without
 assuming a globally complete frontier or supplying a hand-written bound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

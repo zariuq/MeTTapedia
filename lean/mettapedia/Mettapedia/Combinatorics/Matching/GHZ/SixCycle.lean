@@ -1,5 +1,7 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.GHZ.ColorPerMatching
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.GHZ.ColorPerMatching
 
 /-!
 # Six vertices carry a two-colour solution
@@ -26,6 +28,8 @@ only three matchings, here a subgraph is chosen with only two.  Together they sh
 the construction is not confined to the exceptional count, and that the conjecture's
 bound of two colours is attained rather than merely permitted.
 -/
+
+@[expose] public section
 
 namespace GHZ.SixCycle
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStandingEvents
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.FairRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStandingEvents
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.FairRuns
 
 /-!
 # Scheduling actual contextual source invocations across declaration families
@@ -17,6 +19,8 @@ public firing, using the strictly increasing allocation ledger. It supplies
 a correctness baseline, not a chosen native wait-index or cost claim. Other
 indexes enter through their explicit no-lost-wakeup proof.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

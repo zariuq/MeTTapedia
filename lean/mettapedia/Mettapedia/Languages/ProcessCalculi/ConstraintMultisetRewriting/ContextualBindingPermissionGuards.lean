@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingPermissions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingPermissions
 
 /-!
 # Binding footprints of contextual absence and count observations
@@ -12,6 +14,8 @@ The world and row inventory are held fixed in these information-locality
 laws. Physical removal, publication or replacement of watched occurrences
 has a separate footprint condition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

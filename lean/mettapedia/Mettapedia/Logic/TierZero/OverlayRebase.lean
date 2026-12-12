@@ -1,9 +1,13 @@
-import Mettapedia.Logic.TierZero.OverlayCommitGuard
+module
+
+public import Mettapedia.Logic.TierZero.OverlayCommitGuard
 
 /-! A selected overlay may acquire a different ancestor chain. Every read
 edge is determined by the two versioned fields of its source vertex. A
 retained guard pins the starting vertex through its outer lifetime/revision.
 The two separately traversed snapshots may have different footprints. -/
+
+@[expose] public section
 namespace Mettapedia.Logic.TierZero.OverlayRebase
 open OverlayEpoch OverlayCommitGuard
 

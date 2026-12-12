@@ -1,9 +1,13 @@
-import Mettapedia.Util.StableCandidatePostings
+module
+
+public import Mettapedia.Util.StableCandidatePostings
 
 /-! # Work saved before the first declined occurrence
 An index can prune many entries and save no matching at all if the
 reference stops before them. Count the visited prefix, including the
 decline itself; charge preparation, probing, and merging separately. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Util.StableCandidateWork

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopedVariables
-import Mettapedia.Logic.LP.UnificationIdempotence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopedVariables
+public import Mettapedia.Logic.LP.UnificationIdempotence
 
 /-!
 # One global solution is a compatible family of per-use solutions, when uses are renamed apart
@@ -14,6 +16,8 @@ equations, renamed into scope `scopeOf i`.
 * Without distinct scopes the gluing fails: two uses of `p(X)` at `p(a)` and `p(b)` in the same
   scope have per-use solutions but no global one.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

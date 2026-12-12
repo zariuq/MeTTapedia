@@ -1,8 +1,10 @@
-import GFCore.Syntax
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.Formula
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.MeTTaIL.Engine
+module
+
+public import GFCore.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.Formula
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.MeTTaIL.Engine
 
 /-!
 # GF Real Syntax → OSLF Bridge
@@ -22,6 +24,9 @@ overlay remains in `lean/mettapedia/Mettapedia/Languages/GF/OSLFBridge.lean`
 for explicitly legacy modules, but trust-critical GF imports should prefer this
 file.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.GFCoreOSLFBridge
 

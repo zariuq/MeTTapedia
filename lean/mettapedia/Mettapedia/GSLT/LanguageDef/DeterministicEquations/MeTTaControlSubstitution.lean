@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaControlCorrespondence
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaDataBindings
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaExpressionScope
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaControlCorrespondence
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaDataBindings
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaExpressionScope
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -850,3 +854,5 @@ theorem local_control_capture_changes_code :
   simp [substituteName, call, freshName]
 
 end Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaEmit.Control
+
+end

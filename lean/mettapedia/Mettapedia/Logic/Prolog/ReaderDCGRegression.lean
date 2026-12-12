@@ -1,19 +1,26 @@
-import Mettapedia.Logic.Prolog.ReaderProgram
-import Mettapedia.Logic.Prolog.SourceRuntimeRegression
+module
+
+public import Mettapedia.Logic.Prolog.ReaderProgram
+public meta import Mettapedia.Logic.Prolog.ReaderProgram
+public import Mettapedia.Logic.Prolog.SourceRuntimeRegression
+public meta import Mettapedia.Logic.Prolog.SourceRuntimeRegression
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.ReaderDCGRegression
 
 open ReaderOperator SourceSignature
 
-private def emptyImports : ReaderDirective.ImportProfile Unit :=
+def emptyImports : ReaderDirective.ImportProfile Unit :=
   fun _ => .ok []
 
-private def load (source : String) : Option SourceSignature.Program :=
+def load (source : String) : Option SourceSignature.Program :=
   (ReaderProgram.loadSourceWith
     (ReaderDirective.effectWith emptyImports) defaults source).toOption.map
       (fun result => result.program)
 
-private def succeeds (source : String) (goal : SourceSignature.Goal) : Bool :=
+def succeeds (source : String) (goal : SourceSignature.Goal) : Bool :=
   match load source with
   | none => false
   | some program =>

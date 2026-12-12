@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.BinaryRecordCodec
-import Mettapedia.Languages.VibeITP.Spec.Instr
-import Mettapedia.Languages.VibeITP.Native.GeneratedBinarySource
+module
+
+public import Mettapedia.GSLT.Parsing.BinaryRecordCodec
+public import Mettapedia.Languages.VibeITP.Spec.Instr
+public import Mettapedia.Languages.VibeITP.Native.GeneratedBinarySource
 
 /-!
 # Independent Vibe certificate decoder correspondence
@@ -11,6 +13,9 @@ and constructs instructions directly. Correspondence retains both decoded
 values and exact unconsumed suffixes, including malformed and non-shortest
 word spellings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

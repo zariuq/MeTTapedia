@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostKeyedFixedPointFalsifier
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostKeyedFixedPointFalsifier
+import all Init.Data.List.Sort.Basic
 
 /-!
 # A typed mixed-colour boundary for common restoration
@@ -11,6 +14,9 @@ must therefore use the actual same-colour static-region decomposition, which
 makes a foreign-colour static subtree opaque before ordering its parent.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
 open Mettapedia.GSLT.LanguageDef
@@ -22,7 +28,7 @@ open Mettapedia.GSLT.LanguageDef.CostStaticAtomKeyCospan
 
 namespace CostTypedMixedColorApexCounterexample
 
-private def processType : TypeExpr := .base (costBaseSortName "Proc")
+def processType : TypeExpr := .base (costBaseSortName "Proc")
 
 /-- Target context used to type the depth-stable restored atom. -/
 def typedApexTargetFree : FreeTypeContext :=
@@ -147,7 +153,7 @@ theorem typedApexRaw_typed :
   · exact .cons typedApexFirstAtom_typed
       (.cons typedApexSecondAtom_typed (.nil [] _))
 
-private def wrappedDeclaration : ReflectivePresentationDecl :=
+def wrappedDeclaration : ReflectivePresentationDecl :=
   costStaticReflectivePresentationDecl rhoCIGSLT .wrapped
     rhoReflectivePresentation.toReflectivePresentationDecl
 
@@ -262,7 +268,7 @@ theorem typedApex_sorted_three :
         (typedApexCospan.commonSemanticPatternKeyAt rhoCIGSLT 3)
         [typedApexFirstAtom, typedApexSecondAtom] =
       [typedApexSecondAtom, typedApexFirstAtom] := by
-  simp [Mettapedia.OSLF.MeTTaIL.PatternCode.sortPatternsBy, List.mergeSort,
+  simp [Mettapedia.OSLF.MeTTaIL.PatternCode.sortPatternsBy,
     typedApex_key_three_first, typedApex_key_three_second]
 
 @[simp] theorem typedApex_canonicalize_first (depth : Nat) :
@@ -360,7 +366,7 @@ def typedApexSelectedQuoteDrop : Pattern :=
   .apply (costWrappedConstructorName "NQuote")
     [.apply (costWrappedConstructorName "PDrop") [typedApexForeignQuote]]
 
-private def nameType : TypeExpr := .base (costBaseSortName "Name")
+def nameType : TypeExpr := .base (costBaseSortName "Name")
 
 private def typedApexDropConstructor :
     StructuralMorphism.DeclaredConstructor rhoIGSLT.presentation.presentation :=

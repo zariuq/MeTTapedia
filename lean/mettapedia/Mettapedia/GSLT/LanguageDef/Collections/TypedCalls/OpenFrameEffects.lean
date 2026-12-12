@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.UnifyingFrames
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.UnifyingFrames
 
 /-!
 # Source support and current-substitution effects
@@ -8,6 +10,9 @@ the variables its unifiers may update. Current substitutions must be closed
 on that finite scope. Retained observations are tested after substitution,
 so differently named recipes that alias are not mistaken for disjoint data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

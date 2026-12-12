@@ -1,11 +1,15 @@
-import Mettapedia.Ethics.Theory
-import Mettapedia.Ethics.Translation
-import Mettapedia.Ethics.StructuredSentence
-import Mettapedia.Ethics.StructuredParadigms
-import Mettapedia.Ethics.ChoicePoint
-import Mettapedia.Ethics.UtilitarianToValue
-import Mettapedia.Ethics.UtilitarianToVirtue
-import Mettapedia.Ethics.VirtueToValue
+module
+
+public import Mettapedia.Ethics.Theory
+public import Mettapedia.Ethics.Translation
+public import Mettapedia.Ethics.StructuredSentence
+public import Mettapedia.Ethics.StructuredParadigms
+public import Mettapedia.Ethics.ChoicePoint
+public import Mettapedia.Ethics.UtilitarianToValue
+public import Mettapedia.Ethics.UtilitarianToVirtue
+public import Mettapedia.Ethics.VirtueToValue
+
+@[expose] public section
 
 set_option autoImplicit false
 

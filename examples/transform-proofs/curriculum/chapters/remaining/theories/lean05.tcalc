@@ -1,0 +1,4 @@
+(signature M Type MyNat) (signature mz M MyNat.zero) (signature ms (-> M M) MyNat.succ)
+(signature mrec (-> M (-> M M M) M M) (@MyNat.rec (fun _ => MyNat)))
+(signature L (-> Type Type) MyList)
+(signature lrec (forall ((A Type)) (-> N (-> A (L A) N N) (L A) N)) (fun A => @MyList.rec A (fun _ => Nat)))

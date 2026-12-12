@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalEvaluatorGrounding
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.StepRewrites
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalEvaluatorGrounding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.StepRewrites
 
 /-!
 # Actual source executions of the normal evaluator
@@ -8,6 +10,9 @@ Original compiler rows execute inside the enlarged source program. Every
 selected step keeps the full incoming store as a prefix and retains all
 siblings, source worlds, pending frames and obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

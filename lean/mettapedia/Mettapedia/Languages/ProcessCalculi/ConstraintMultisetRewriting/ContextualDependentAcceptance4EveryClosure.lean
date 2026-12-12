@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance4Every
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance4Final
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance4Every
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance4Final
 
 /-!
 # Closure of the every-rule round, and a conditional decision for the every-rule family from firing
@@ -21,6 +23,9 @@ tower firing fails: the conclusion would decide `crossStore`, solvable and witho
 wherever the dead-binder round fires (`everyRound_not_stuck_of_dead`), and also on the pattern equation behind a dead
 binder (`ContextualDependentAcceptance4.deadPattern_every_committed`), where the dead-binder round does not.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

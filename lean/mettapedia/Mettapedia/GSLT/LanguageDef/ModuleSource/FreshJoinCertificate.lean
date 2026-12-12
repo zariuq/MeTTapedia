@@ -1,6 +1,9 @@
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedJoinCertificate
-import Std.Data.TreeSet.Lemmas
+module
+
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedJoinCertificate
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedJoinCertificate
+public import Std.Data.TreeSet.Lemmas
 /-! # Checking ordered joins of fresh declarations
 
 When both origin keys and exposed labels are distinct, the ordered join
@@ -8,14 +11,19 @@ is the original concatenation. This certificate checks two sets of keys
 without storing declaration bodies in either set. Shared declarations
 and conflicts use the general checked join and its original diagnostic.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.FreshJoinCertificate
 
 open Mettapedia.GSLT.LanguageDef.ModuleAlgebra
 open Std
 attribute [local instance] lexOrd
-open private kindCode originKey labelKey from Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedJoinCertificate
-private def freshScan {α : Type} [Ord α] : TreeSet α → List α → Bool
+open Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedJoinCertificate (labelKey)
+open Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedJoinCertificate (originKey)
+open Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedJoinCertificate (kindCode)
+def freshScan {α : Type} [Ord α] : TreeSet α → List α → Bool
   | _, [] => true
   | seen,a::rest => !seen.contains a && freshScan (seen.insert a) rest
 private theorem fresh_sound {α : Type} [Ord α] [TransOrd α] [LawfulEqOrd α] {l : List α} {seen : TreeSet α}
@@ -75,7 +83,7 @@ private theorem key_unique {α β γ : Type} {rows : List α} (f : α → β) (g
     (h : (rows.map (g ∘ f)).Nodup) : (rows.map f).Nodup := by
   rw [← List.map_map] at h
   exact h.of_map _
-private def distinctKeys (xs ys : List Item) : Bool :=
+def distinctKeys (xs ys : List Item) : Bool :=
   freshScan ∅ ((xs ++ ys).map originKey) && freshScan ∅ ((xs ++ ys).map labelKey)
 private theorem distinct_sound (xs ys : List Item) (h : distinctKeys xs ys = true) : joinEntries xs ys = .ok (xs ++ ys) := by
   obtain ⟨ho,hl⟩ := Bool.and_eq_true_iff.mp h

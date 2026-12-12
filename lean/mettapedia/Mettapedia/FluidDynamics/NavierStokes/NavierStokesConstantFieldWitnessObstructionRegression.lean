@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesConstantFieldWitnessObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesConstantFieldWitnessObstruction
 
 /-!
 # Regression tests for the constant-field finite-time witness obstruction
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

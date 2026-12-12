@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.PublicInvariant
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.PublicInvariant
 
 /-!
 # Actual public source answers are exactly reached done payloads
@@ -9,6 +11,9 @@ bind and final return. Reflection follows every branch of the actual public
 source execution. It does not select only successful internal search paths.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
@@ -18,6 +23,8 @@ open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs
 open Mettapedia.OSLF.Binding.ContextualFamily
 open SourceLanguage SourceLanguage.Elaboration
 open PublicQuery (rows keys result site query frame)
+open SourceLanguage.HeadSeparation
+open SourceLanguage.TerminalAnswers
 
 local instance msigClosed : ProgramBinders.ClosedTerms MSig where
   closed := fun | () => csym "unused"

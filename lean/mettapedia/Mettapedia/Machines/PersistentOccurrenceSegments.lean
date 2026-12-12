@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Domain-qualified occurrences across segments, delta and compaction
@@ -14,6 +16,8 @@ not silently change mappings or resurrect retired records. Payload/reference
 recoding is supplied explicitly by the plan; byte codecs, allocator freshness,
 atomic publication, crash recovery and reclamation are not verified here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

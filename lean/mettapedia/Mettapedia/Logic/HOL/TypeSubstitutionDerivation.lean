@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.Syntax.TypeSubstitution
-import Mettapedia.Logic.HOL.Soundness
-import Mettapedia.Logic.HOL.Semantics.ModelProperties
+module
+
+public import Mettapedia.Logic.HOL.Syntax.TypeSubstitution
+public import Mettapedia.Logic.HOL.Soundness
+public import Mettapedia.Logic.HOL.Semantics.ModelProperties
 
 /-!
 # Derivation transport under substitution of simple types
@@ -15,6 +17,8 @@ negative example identifies two base types: the target proves the translated
 sentence, but a standard source model refutes the original sentence.  No
 constants are identified in this example; there are no constants.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Rules
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Rules
 
 /-!
 # What a firing does to the solutions of the knowledge
@@ -16,6 +18,8 @@ The second direction is the step's freshness (`Firing.Fresh`, an amalgamation pr
 opening) and nothing else, so it holds for every admitted firing, whatever the extension and the
 opening. `simple_label_made`, `simple_label_other` and `simple_present` say where the rows go.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

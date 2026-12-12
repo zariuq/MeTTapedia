@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSubstitutionEvaluation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSubstitutionEvaluation
 
 /-!
 # Context and binder readouts of authored substitutions
@@ -8,6 +10,9 @@ supplied component evaluations. Opening a binder is the actual comprehension
 section. Context lookup interprets each authored variable type in the model
 telescope, including its successive weakenings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

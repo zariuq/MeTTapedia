@@ -1,10 +1,14 @@
-import Mettapedia.Languages.Maude.Examples
-import Mettapedia.Languages.Maude.EquationReduction
+module
+
+public import Mettapedia.Languages.Maude.Examples
+public import Mettapedia.Languages.Maude.EquationReduction
 
 /-! Exact source equality evidence for the conditional max equations.
 Comparison of Peano numerals uses the authored recursive <= equations;
 max's guard is justified by that complete equality derivation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.DisplayedPresheafPiSubstitution
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafPiSubstitution
 
 /-!
 # Coherence of native dependent function substitution
@@ -8,6 +10,9 @@ canonical formation comparison. This file checks identity and composite
 substitution on every natural function term, without replacing that
 comparison by an equality of selected type objects.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

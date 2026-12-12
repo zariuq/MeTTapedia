@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ParameterizedDatatypes
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ParameterizedDatatypes
 
 /-!
 # The package that declares a parameterized datatype
@@ -22,6 +24,9 @@ known still builds the simple package from `Datatype.ctors`.
 The type constant does not mention the datatype. Closing a formed parameter
 telescope over its universe is a type of the base package (`typeConstant_isType`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

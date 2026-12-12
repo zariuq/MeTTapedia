@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+module
+
+public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
 
 /-!
 # Raw retained Cost boundary data
@@ -7,6 +9,8 @@ The boundary keeps all source/target type and support coordinates and its
 content. Occurrence contexts remain separate traversal evidence. These are
 the shared data types of both finite profiles and their continued specialization.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 open Mettapedia.OSLF.MeTTaIL.Syntax Mettapedia.OSLF.MeTTaIL.DerivedContexts

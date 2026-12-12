@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.OperationalIntensionalExtensionalModes
-import Mettapedia.TypeTheory.UnivalentUniverseTransport
+module
+
+public import Mettapedia.TypeTheory.OperationalIntensionalExtensionalModes
+public import Mettapedia.TypeTheory.UnivalentUniverseTransport
 
 /-!
 # Erasure and dependent transport
@@ -32,6 +34,8 @@ The transport of the impredicative value model is an instance, with the
 relation of the target type's pack as the relation between the two sides
 (`ValueSide.TransportReadout`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Mettapedia.GraphTheory.Kempe
+module
+
+public import Mettapedia.GraphTheory.Kempe
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.KempeRegression
 

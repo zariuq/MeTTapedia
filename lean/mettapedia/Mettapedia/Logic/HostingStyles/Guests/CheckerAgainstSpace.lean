@@ -1,5 +1,33 @@
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.SpaceExtension
-import Mettapedia.Logic.HostingStyles.Guests.MM0Checker
+module
+
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.SpaceExtension
+public import Mettapedia.Logic.HostingStyles.Guests.MM0Checker
+
+public meta import Mettapedia.Logic.HostingStyles.PrimeCandidate.SpaceExtension
+import all Mettapedia.Logic.HostingStyles.PrimeCandidate.SpaceExtension
+public meta import Mettapedia.Logic.HostingStyles.Guests.MM0Checker
+import all Mettapedia.Logic.HostingStyles.Guests.MM0Checker
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # The candidate with a space as a term, and the check with its contexts
@@ -89,3 +117,5 @@ theorem space_mm0CheckerWithContexts_row (base : BasePremiseEvaluator) (T : Kern
 #print axioms space_mm0CheckerWithContexts_row
 
 end Mettapedia.Logic.HostingStyles.Guests
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Certificates.Search
+module
+
+public import Mettapedia.OSLF.NativeTypes.Certificates.Search
 
 /-!
 # Checked finite prefixes of fair certificate search
@@ -8,6 +10,8 @@ checked against the requested independent judgment before it is accepted. The
 complete raw-code stream follows the prefix; adding seeds preserves fairness.
 A paused cursor retains the position in both phases and conclusive results stop.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

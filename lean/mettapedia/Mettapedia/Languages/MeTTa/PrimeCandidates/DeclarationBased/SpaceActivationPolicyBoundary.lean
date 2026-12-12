@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.SpaceActivationPolicy
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SpaceOperationalViewBoundary
+module
+
+public import Mettapedia.GSLT.Dynamics.SpaceActivationPolicy
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SpaceOperationalViewBoundary
 
 /-!
 # Operational views as explicit-trigger capability fragments
@@ -13,6 +15,9 @@ no binary communication transitions; communication must be supplied as a
 separate authored capability.
 -/
 
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

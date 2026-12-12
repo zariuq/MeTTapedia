@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Weighting.ConfiguredFundingRates
-import Mettapedia.GSLT.Weighting.DynamicWeights
+module
+
+public import Mettapedia.GSLT.Weighting.ConfiguredFundingRates
+public import Mettapedia.GSLT.Weighting.DynamicWeights
 
 /-!
 # Actual configuration funding distinguishes rates from prices
@@ -9,6 +11,9 @@ Both supplied events have an actual paid history under a common unit price.
 A map-sensitive price admits just one of them at budget three. A zero rate
 does not remove the paid history, while an empty purse removes its funding.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

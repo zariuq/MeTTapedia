@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
 
 /-!
 # A held argument used twice, with a choice inside, under two readings
@@ -24,6 +26,8 @@ The elaborations are the two readings of one surface program (`elaborate_stays`,
 they differ only in the explicit forms the elaboration inserts at the two uses (`ret $x` against
 `run $x`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

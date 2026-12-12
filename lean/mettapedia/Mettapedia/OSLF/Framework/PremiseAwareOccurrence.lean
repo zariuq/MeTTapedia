@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.WeightedOccurrence
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.OSLF.Framework.WeightedOccurrence
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # Occurrences of premise-aware contextual rewriting
@@ -10,6 +12,9 @@ fuel-indexed `rewriteAt` engine. Its rule and alternative indices describe
 each executable result at one fixed fuel; they are not stable semantic names
 and do not expose the recursive premise derivation itself.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionComposition
+module
+
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionComposition
 
 /-!
 # World-Model Profiles: The Categorical Spine
@@ -28,6 +30,8 @@ into it via evidence extraction.
 
 0 sorry.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.WorldModelProfiles
 

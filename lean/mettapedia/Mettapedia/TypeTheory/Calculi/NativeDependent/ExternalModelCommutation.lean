@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalConstructorInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalConstructorInterpretation
 
 /-!
 # Model substitution for checked logical constructors
@@ -7,6 +9,9 @@ The model operations act on actual supplied sections. Their separate local
 substitution laws earn commutation of each constructor's checked readout.
 No commutation law for a complete source evaluator is assumed here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

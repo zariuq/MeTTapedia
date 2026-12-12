@@ -1,7 +1,11 @@
-import Mettapedia.Languages.Datalog.FactInputCorrespondence
+module
+
+public import Mettapedia.Languages.Datalog.FactInputCorrespondence
 
 /-! Fact-file controls distinguish empty streams, empty fields, nullary
 facts, optional final terminators and source/file numeric profiles. -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Datalog.FactInput.Controls
 

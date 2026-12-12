@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveBeta
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveBeta
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
 
 /-!
 # Formation-sensitive preservation for transparent definitions
@@ -9,6 +11,8 @@ constant at every displayed type reached by the original derivation. The
 proof replays the original cumulative and conversion tail, retaining every
 target-formation premise. It does not assume general subject reduction.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

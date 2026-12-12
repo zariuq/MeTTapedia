@@ -1,14 +1,18 @@
-import Mettapedia.Languages.HOLLight.RuleModuleSourceSlice01
-import Mettapedia.Languages.HOLLight.RuleModuleSourceSlice02
-import Mettapedia.Languages.HOLLight.RuleModuleSourceSlice03
-import Mettapedia.Languages.HOLLight.RuleModuleSourceSlice04
-import Mettapedia.Languages.HOLLight.RuleModuleSourceSlice05
-import Mettapedia.Languages.HOLLight.RuleModuleSourceSlice06
-import Mettapedia.Languages.HOLLight.RuleModuleSourceSlice07
-import Mettapedia.Languages.HOLLight.RuleModuleSourceSlice08
-import Mettapedia.Languages.HOLLight.RuleModuleSourceSlice09
-import Mettapedia.Languages.HOLLight.RuleModuleSourceSlice10
-import Mettapedia.Languages.HOLLight.RuleModuleStandardSoundness
+module
+
+public import Mettapedia.Languages.HOLLight.RuleModuleSourceSlice01
+public import Mettapedia.Languages.HOLLight.RuleModuleSourceSlice02
+public import Mettapedia.Languages.HOLLight.RuleModuleSourceSlice03
+public import Mettapedia.Languages.HOLLight.RuleModuleSourceSlice04
+public import Mettapedia.Languages.HOLLight.RuleModuleSourceSlice05
+public import Mettapedia.Languages.HOLLight.RuleModuleSourceSlice06
+public import Mettapedia.Languages.HOLLight.RuleModuleSourceSlice07
+public import Mettapedia.Languages.HOLLight.RuleModuleSourceSlice08
+public import Mettapedia.Languages.HOLLight.RuleModuleSourceSlice09
+public import Mettapedia.Languages.HOLLight.RuleModuleSourceSlice10
+public import Mettapedia.Languages.HOLLight.RuleModuleStandardSoundness
+
+@[expose] public section
 
 /-!
 # End-to-End Source-Bound Soundness of `HOLLightKernel.module` (All 792 Rows, All 318 Heads)

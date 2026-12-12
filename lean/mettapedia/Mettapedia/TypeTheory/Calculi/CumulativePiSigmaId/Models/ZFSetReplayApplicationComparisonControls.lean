@@ -1,8 +1,12 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayApplicationComparison
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayNeutral
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayContext
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeReplay
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetTraceUniverseInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayApplicationComparison
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayNeutral
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayContext
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeReplay
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetTraceUniverseInterpretation
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Comparing applications with different retained lambda domains
@@ -12,6 +16,9 @@ certificates: the lambda can bind an element of `U₀` or of `U₁`. Both displa
 the dependent result type `Σ z : U₁, Id U₁ z z`. The result retains the actual
 input set, rather than ignoring the argument across the universe boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -32,15 +39,15 @@ open ZFSetTraceProofDecoding (truthCode mem_truthCode)
 
 universe u
 
-private abbrev zero : Tower.Head := .sort Tower.zero
-private abbrev one : Tower.Head := .sort (.succ Tower.zero)
-private abbrev two : Tower.Head := .sort (.succ (.succ Tower.zero))
-private abbrev pairLevel : Tower.Head := .sort (.max (.succ (.succ Tower.zero)) (.succ (.succ Tower.zero)))
-private abbrev lowerLevel : Tower.Head :=
+abbrev zero : Tower.Head := .sort Tower.zero
+abbrev one : Tower.Head := .sort (.succ Tower.zero)
+abbrev two : Tower.Head := .sort (.succ (.succ Tower.zero))
+abbrev pairLevel : Tower.Head := .sort (.max (.succ (.succ Tower.zero)) (.succ (.succ Tower.zero)))
+abbrev lowerLevel : Tower.Head :=
   .sort (.max (.succ Tower.zero) (.max (.succ (.succ Tower.zero)) (.succ (.succ Tower.zero))))
-private abbrev upperLevel : Tower.Head :=
+abbrev upperLevel : Tower.Head :=
   .sort (.max (.succ (.succ Tower.zero)) (.max (.succ (.succ Tower.zero)) (.succ (.succ Tower.zero))))
-private abbrev Replay (n : Nat) := Code Tower.Head NoConversion n
+abbrev Replay (n : Nat) := Code Tower.Head NoConversion n
 
 def context : Tower.Ctx 1 := .snoc .nil (.head zero)
 def contextCode : ContextCode Tower.Head NoConversion 1 := .snoc .nil one .headType

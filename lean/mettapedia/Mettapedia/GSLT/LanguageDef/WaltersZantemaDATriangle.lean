@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.WaltersZantemaDAMultiplication
-import Mettapedia.GSLT.LanguageDef.PeanoExactArithmeticAddBridge
+module
+
+public import Mettapedia.GSLT.LanguageDef.WaltersZantemaDAMultiplication
+public import Mettapedia.GSLT.LanguageDef.PeanoExactArithmeticAddBridge
 
 /-!
 # Peano, radix, and native addition triangle
@@ -13,6 +15,9 @@ The three presentations below are independently authored:
 Their complete addition graphs coincide.  This is deliberately stronger than
 agreement on selected examples or operation names.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.WaltersZantemaDA
 

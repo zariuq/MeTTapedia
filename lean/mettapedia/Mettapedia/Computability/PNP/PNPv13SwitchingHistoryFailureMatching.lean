@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.PNPv13SwitchingHistoryFieldPrefix
+module
+
+public import Mettapedia.Computability.PNP.PNPv13SwitchingHistoryFieldPrefix
 
 /-!
 # PNP v13 switching: same-cell failure matching
 
 Success/failure fibers, same-cell matching, and the equivalence between fixed-field prefix certificates and constructive failure matching.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

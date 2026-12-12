@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILSyntax
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILSyntax
 
 /-!
 # Executable canaries for the finite GSLT-IL boundary
@@ -12,6 +14,9 @@ The negative fixtures show that an unregistered route at a quiescent state is
 inert and that repeated catalog rows remain repeated executor occurrences.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.GSLTIL.Canary
 
 open Mettapedia.GSLT
@@ -19,27 +24,27 @@ open Mettapedia.GSLT.LanguageDef.GSLTIL
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine
 
-private def symbol (name : String) : Pattern := .apply name []
+def symbol (name : String) : Pattern := .apply name []
 
-private def stage0 := symbol "stage-0"
-private def stage1 := symbol "stage-1"
-private def ready := symbol "ready"
-private def done := symbol "done"
-private def mappedReady := symbol "mapped-ready"
-private def mappedDone := symbol "mapped-done"
-private def exactKind := symbol "exact"
-private def growthRoute := symbol "grow-0-1"
-private def missingRoute := symbol "missing-route"
+def stage0 := symbol "stage-0"
+def stage1 := symbol "stage-1"
+def ready := symbol "ready"
+def done := symbol "done"
+def mappedReady := symbol "mapped-ready"
+def mappedDone := symbol "mapped-done"
+def exactKind := symbol "exact"
+def growthRoute := symbol "grow-0-1"
+def missingRoute := symbol "missing-route"
 
-private def sourceRevision : FibreRow :=
+def sourceRevision : FibreRow :=
   { occurrence := symbol "source-revision"
     stage := stage0, source := ready, target := done }
 
-private def targetRevision : FibreRow :=
+def targetRevision : FibreRow :=
   { occurrence := symbol "target-revision"
     stage := stage1, source := mappedReady, target := mappedDone }
 
-private def readyTransport : TransportRow :=
+def readyTransport : TransportRow :=
   { occurrence := symbol "ready-transport"
     kind := exactKind
     route := growthRoute
@@ -48,7 +53,7 @@ private def readyTransport : TransportRow :=
     source := ready
     target := mappedReady }
 
-private def doneTransport : TransportRow :=
+def doneTransport : TransportRow :=
   { occurrence := symbol "done-transport"
     kind := exactKind
     route := growthRoute
@@ -74,7 +79,7 @@ private theorem readyTransport_mem : readyTransport ∈ catalog.transportRows :=
 private theorem doneTransport_mem : doneTransport ∈ catalog.transportRows := by
   simp [catalog]
 
-private def start : Pattern :=
+def start : Pattern :=
   viaPattern exactKind growthRoute stage0 stage1 ready
 
 private def revisedBeforeTransport : Pattern :=
@@ -83,7 +88,7 @@ private def revisedBeforeTransport : Pattern :=
 private def transportedBeforeRevision : Pattern :=
   atPattern stage1 mappedReady
 
-private def joined : Pattern :=
+def joined : Pattern :=
   atPattern stage1 mappedDone
 
 private theorem step_source_revision :
@@ -165,40 +170,40 @@ open Mettapedia.GSLT.LanguageDef.GSLTIL
 open Mettapedia.GSLT.LanguageDef.GSLTIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-private def atom (name : String) : Pattern := .apply name []
+def atom (name : String) : Pattern := .apply name []
 
-private def space0 := atom "space-0"
-private def space1 := atom "space-1"
-private def ready := atom "ready"
-private def done := atom "done"
-private def mappedReady := atom "mapped-ready"
-private def mappedDone := atom "mapped-done"
+def space0 := atom "space-0"
+def space1 := atom "space-1"
+def ready := atom "ready"
+def done := atom "done"
+def mappedReady := atom "mapped-ready"
+def mappedDone := atom "mapped-done"
 
-private def sourceRule : SpaceRule :=
+def sourceRule : SpaceRule :=
   { occurrence := atom "source-rule"
     space := space0
     source := ready
     target := done }
 
-private def targetRule : SpaceRule :=
+def targetRule : SpaceRule :=
   { occurrence := atom "target-rule"
     space := space1
     source := mappedReady
     target := mappedDone }
 
-private def growth : RouteDecl :=
+def growth : RouteDecl :=
   { occurrence := atom "growth-declaration"
     name := "grow"
     sourceSpace := space0
     targetSpace := space1 }
 
-private def readyMap : RouteRule :=
+def readyMap : RouteRule :=
   { occurrence := atom "ready-map"
     name := "grow"
     source := ready
     target := mappedReady }
 
-private def doneMap : RouteRule :=
+def doneMap : RouteRule :=
   { occurrence := atom "done-map"
     name := "grow"
     source := done
@@ -238,24 +243,24 @@ theorem public_two_axis_steps_refine :
   ⟨step_preserved_by_authored_gslt program computeBeforeRoute,
     step_preserved_by_authored_gslt program applyRouteBeforeCompute⟩
 
-private def a := atom "a"
-private def b := atom "b"
-private def c := atom "c"
-private def wrong := atom "wrong"
+def a := atom "a"
+def b := atom "b"
+def c := atom "c"
+def wrong := atom "wrong"
 
-private def ruleAB : SpaceRule :=
+def ruleAB : SpaceRule :=
   { occurrence := atom "rule-a-b"
     space := space0
     source := a
     target := b }
 
-private def ruleBC : SpaceRule :=
+def ruleBC : SpaceRule :=
   { occurrence := atom "rule-b-c"
     space := space0
     source := b
     target := c }
 
-private def chainProgram : Program :=
+def chainProgram : Program :=
   { spaceRules := [ruleAB, ruleBC]
     routes := []
     routeRules := [] }
@@ -286,56 +291,56 @@ theorem chaining_is_derived_not_primitive :
         rule.space = space0 ∧ rule.source = a ∧ rule.target = c :=
   ⟨⟨chainRun⟩, no_direct_chaining_rule⟩
 
-private def space2 := atom "space-2"
+def space2 := atom "space-2"
 
-private def firstRoute : RouteDecl :=
+def firstRoute : RouteDecl :=
   { occurrence := atom "first-declaration"
     name := "first"
     sourceSpace := space0
     targetSpace := space1 }
 
-private def secondRoute : RouteDecl :=
+def secondRoute : RouteDecl :=
   { occurrence := atom "second-declaration"
     name := "second"
     sourceSpace := space1
     targetSpace := space2 }
 
-private def compositeRoute : RouteDecl :=
+def compositeRoute : RouteDecl :=
   { occurrence := atom "composite-declaration"
     name := "composite"
     sourceSpace := space0
     targetSpace := space2 }
 
-private def firstMap : RouteRule :=
+def firstMap : RouteRule :=
   { occurrence := atom "first-map"
     name := "first"
     source := a
     target := b }
 
-private def secondMap : RouteRule :=
+def secondMap : RouteRule :=
   { occurrence := atom "second-map"
     name := "second"
     source := b
     target := c }
 
-private def compositeMap : RouteRule :=
+def compositeMap : RouteRule :=
   { occurrence := atom "composite-map"
     name := "composite"
     source := a
     target := c }
 
-private def wrongCompositeMap : RouteRule :=
+def wrongCompositeMap : RouteRule :=
   { occurrence := atom "wrong-composite-map"
     name := "composite"
     source := a
     target := wrong }
 
-private def compositionProgram : Program :=
+def compositionProgram : Program :=
   { spaceRules := []
     routes := [firstRoute, secondRoute, compositeRoute]
     routeRules := [firstMap, secondMap, compositeMap] }
 
-private def noncommutingProgram : Program :=
+def noncommutingProgram : Program :=
   { spaceRules := []
     routes := [firstRoute, secondRoute, compositeRoute]
     routeRules := [firstMap, secondMap, wrongCompositeMap] }

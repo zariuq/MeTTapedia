@@ -1,5 +1,7 @@
-import Mathlib.Data.Nat.Basic
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mathlib.Data.Nat.Basic
+public import Lean.Elab.Tactic.Omega
 
 /-! Collection thresholds shared by concurrent workers and their coordinator.
 
@@ -7,6 +9,8 @@ The threshold is not an allocation limit: a live object graph can exceed it.
 The floor permits progress with a small configured budget, so the unconditional
 bound includes that floor. These arithmetic laws do not bound process RSS.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.IncrementalConformance.ResourceShares
 

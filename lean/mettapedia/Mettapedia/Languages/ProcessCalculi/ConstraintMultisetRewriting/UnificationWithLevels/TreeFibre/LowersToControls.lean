@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.GlbControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.TrueMeetControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.GlbControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.TrueMeetControls
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # The domain condition of the greatest-lower-bound rule is needed
@@ -20,6 +23,9 @@ the condition `LowersTo`: each unknown's codomain is `g`, or its domain is the a
 
 The cross store has no principal answer at all (the tree's `cross_no_principal`), so no exact rule commits on it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

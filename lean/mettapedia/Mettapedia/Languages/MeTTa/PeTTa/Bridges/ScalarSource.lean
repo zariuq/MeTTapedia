@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TypedScalar
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ScalarEqualityExecution
+module
+
+public import Mettapedia.Machines.TypedScalar
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ScalarEqualityExecution
 
 /-!
 # Typed extraction of scalar source expressions
@@ -11,6 +13,8 @@ their source result type; Boolean-to-integer erasure is not a value encoding.
 The explicit PeTTa model owns primitive semantics. C recognition, signed-word
 layout and whole-fold invocation are separate implementation bridges.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

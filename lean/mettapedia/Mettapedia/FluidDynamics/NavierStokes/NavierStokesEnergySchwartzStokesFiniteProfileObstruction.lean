@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzNoUniformDissipation
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzNoUniformDissipation
 
 /-!
 # Slice-Schwartz Stokes Finite-Profile Obstruction
@@ -14,6 +16,8 @@ slice.
 The result is an obstruction for that generator class.  It does not construct
 or claim a positive-viscosity nonzero slice-Schwartz solution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Disequality
+module
+
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Disequality
 
 /-!
 # Membership and non-membership in a closed collection
@@ -18,6 +20,9 @@ Take the signature's equality and disequality rules, and no other rule applying 
 - so the pair is complemented there (`membership_complemented`): an element missing from a collection is witnessed by
   a derivation, not only by the lack of one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -230,12 +235,12 @@ theorem applyBindings_asked (element collection value : Pattern) :
 /-- The body of non-membership at one element is a disequality judgment between it and the element asked about. -/
 theorem nonMemberBody_source {sites : Pattern} {depth : Nat} {element value : Pattern} (collection : Pattern)
     (elementFirst : FirstOrder element) (valueFirst : FirstOrder value) :
-    applyBindingsScoped sites (bindParameter (nonMemberBindings element collection) "x" value) depth
-        (.apply unequalJudgment [.fvar "x", .fvar "p"]) = .apply unequalJudgment [value, element] := by
-  rw [applyBindingsScoped_apply]
-  simp only [List.map_cons, List.map_nil]
-  rw [applyBindingsScoped_fvar valueFirst (applyBindings_parameter element collection value),
-    applyBindingsScoped_fvar elementFirst (applyBindings_asked element collection value)]
+    applyBindingsMoved? sites (bindParameter (nonMemberBindings element collection) "x" value) depth
+        (.apply unequalJudgment [.fvar "x", .fvar "p"]) = some (.apply unequalJudgment [value, element]) := by
+  rw [applyBindingsMoved?_apply, applyBindingsMovedList?_cons, applyBindingsMovedList?_cons,
+    applyBindingsMovedList?_nil, applyBindingsMoved?_fvar valueFirst (applyBindings_parameter element collection value),
+    applyBindingsMoved?_fvar elementFirst (applyBindings_asked element collection value)]
+  rfl
 
 /-- Disequality at every element gives the quantified premise of non-membership. -/
 theorem forAllValid_of_unequal {sites element collection : Pattern} (elementFirst : FirstOrder element) :
@@ -249,16 +254,12 @@ theorem forAllValid_of_unequal {sites element collection : Pattern} (elementFirs
         (fun other member => firstOrder other (List.mem_cons_of_mem _ member))
         (fun other member => unequal other (List.mem_cons_of_mem _ member))
       obtain ⟨witness, step⟩ := unequal value (List.mem_cons_self ..)
-      have stepped : StepValid relEnv language
-          (applyBindingsScoped sites (bindParameter (nonMemberBindings element collection) "x" value)
-            (stepDepth sites (.congruence (.apply unequalJudgment [.fvar "x", .fvar "p"]) yes))
-            (.apply unequalJudgment [.fvar "x", .fvar "p"])) witness yes := by
-        rw [nonMemberBody_source collection elementFirst (firstOrder value (List.mem_cons_self ..))]
-        exact step
       have matchedYes : ([] : Bindings) ∈ matchPattern yes yes := by
         rw [matchPattern_firstOrder yes_firstOrder yes]
         simp
-      exact ⟨_ :: witnesses, .cons (.step rfl stepped matchedYes (mergeBindings_nil_right _)) rest⟩
+      exact ⟨_ :: witnesses, .cons (.step rfl
+        (nonMemberBody_source collection elementFirst (firstOrder value (List.mem_cons_self ..))) step matchedYes
+        (mergeBindings_nil_right _)) rest⟩
 
 /-- The quantified premise of non-membership gives disequality at every element. -/
 theorem unequal_of_forAllValid {sites element collection : Pattern} {witnesses : List Witness}
@@ -276,12 +277,14 @@ theorem unequal_of_forAllValid {sites element collection : Pattern} {witnesses :
           rcases List.mem_cons.mp member with rfl | later
           · cases premise with
             | base isBaseTrue _ => simp [isBase] at isBaseTrue
-            | step endpoints stepped matchedYes _ =>
+            | step endpoints moved stepped matchedYes _ =>
                 simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
                 obtain ⟨rfl, rfl⟩ := endpoints
                 have candidateYes := eq_yes_of_mem_matchPattern matchedYes
                 subst candidateYes
-                rw [nonMemberBody_source collection elementFirst (firstOrder other (List.mem_cons_self ..))] at stepped
+                rw [nonMemberBody_source collection elementFirst (firstOrder other (List.mem_cons_self ..)),
+                  Option.some.injEq] at moved
+                subst moved
                 exact ⟨_, stepped⟩
           · exact inner rest (fun item itemMember => firstOrder item (List.mem_cons_of_mem _ itemMember)) other
               later

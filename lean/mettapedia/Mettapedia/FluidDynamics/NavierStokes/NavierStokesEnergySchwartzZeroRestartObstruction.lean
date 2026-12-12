@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzStokesKernel
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzStokesKernel
 
 /-!
 # Slice-Schwartz Zero-Restart Obstruction
@@ -10,6 +12,8 @@ energy on a Schwartz slice forces the velocity slice itself to vanish.  Hence a
 candidate cannot pass from a zero slice to a later nonzero slice inside the
 current concrete solution interface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

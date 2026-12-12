@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.ComparisonRecordedRows
-import Mettapedia.Languages.Megalodon.ComparisonRecordedSearch
+module
+
+public import Mettapedia.Languages.Megalodon.ComparisonRecordedEvents
+public import Mettapedia.Languages.Megalodon.ComparisonRecordedSearch
+
+@[expose] public section
 
 /-! # From recorded wire occurrences to object-level proof steps
 

@@ -1,23 +1,25 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Basic
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredCommunication
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingLambda
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingLambdaControls
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.NativeTypes
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.NativeTypeControls
-import Mettapedia.Languages.LambdaCalculus.NamePassingEnvironmentControls
-import Mettapedia.Languages.LambdaCalculus.NamePassingEnvironmentEventsControls
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentControls
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentNativeControls
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentOrigins
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolControls
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingMonadicControls
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingChannelRolesControls
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingSpineControls
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryDefinitionalExtension
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingObserverControls
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingObserverFunctor
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingMetricControls
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingSpatialControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Basic
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredCommunication
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingLambda
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingLambdaControls
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.NativeTypes
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.NativeTypeControls
+public import Mettapedia.Languages.LambdaCalculus.NamePassingEnvironmentControls
+public import Mettapedia.Languages.LambdaCalculus.NamePassingEnvironmentEventsControls
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentControls
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentNativeControls
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentOrigins
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolControls
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingMonadicControls
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingChannelRolesControls
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingSpineControls
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryDefinitionalExtension
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingObserverControls
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingObserverFunctor
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingMetricControls
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingSpatialControls
 
 /-!
 # The supported unary/binary pi interpretation
@@ -41,3 +43,5 @@ including duplicates; unrestricted resource extensions do not lift.
 Dependent evidence and unrestricted reflective contextual equivalence need
 their own comparisons.
 -/
+
+@[expose] public section

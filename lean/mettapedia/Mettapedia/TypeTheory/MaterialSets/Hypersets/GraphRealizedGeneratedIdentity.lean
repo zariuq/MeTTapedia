@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedGeneratedUniverse
-import Mettapedia.TypeTheory.ContextualSmallFamilyIdentityExt
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedGeneratedUniverse
+public import Mettapedia.TypeTheory.ContextualSmallFamilyIdentityExt
 
 /-!
 # Discrete dependent identity through the actual graph receipt decoder
@@ -13,6 +15,9 @@ diagram, with computation and parameter substitution.
 This is the discrete set-valued identity interpretation. Graph matching
 realizers are not its identity witnesses and do not supply dependent J.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1200000

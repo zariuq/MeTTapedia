@@ -1,9 +1,11 @@
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.MeasureTheory.Constructions.Polish.Basic
-import Mathlib.Probability.ProbabilityMassFunction.Monad
-import Mettapedia.GSLT.Causality.DoCalculus.ExchangeDelete
-import Mettapedia.GSLT.Causality.DoCalculus.RegimeGraph
+module
+
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.MeasureTheory.Constructions.Polish.Basic
+public import Mathlib.Probability.ProbabilityMassFunction.Monad
+public import Mettapedia.GSLT.Causality.DoCalculus.ExchangeDelete
+public import Mettapedia.GSLT.Causality.DoCalculus.RegimeGraph
 
 /-!
 # Regime variables carry the do-calculus
@@ -34,6 +36,8 @@ conditional masses of `Y` given `C`.
   Stochastic Systems*, Chapman & Hall/CRC, 2001 (augmented-DAG conditional
   independence characterization of interventional invariance).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

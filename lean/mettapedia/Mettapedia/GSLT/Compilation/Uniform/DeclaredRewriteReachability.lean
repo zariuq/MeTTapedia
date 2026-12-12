@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Uniform.DeclaredRewriteRules
-import Mettapedia.GSLT.Compilation.ModuleReachability
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.DeclaredRewriteRules
+public import Mettapedia.GSLT.Compilation.ModuleReachability
 
 /-! # Reachability under forward declared rewrites
 
@@ -7,6 +9,9 @@ Every intermediate installed move from a place stays at that place and decodes
 to a forward source step. Starting with data, the converse holds along an
 entire finite reference path because declared renamings preserve data.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.Uniform.DeclaredRewriteRules
 open Mettapedia.OSLF.MeTTaIL.Syntax

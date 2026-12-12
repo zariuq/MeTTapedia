@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.Compression.FairSearch
+module
+
+public import Mettapedia.Algorithms.Compression.FairSearch
 
 /-!
 # Retained distinct evidence samples under bounded cooperative scanning
@@ -13,6 +15,8 @@ This is the cursor algorithm over a logical input suffix. Packed observation,
 physical cursor validation, scalar decoding and the no-observation default are
 separate interfaces, not assumed implementations of these definitions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

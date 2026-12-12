@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Contracts.PaperRhoAdequacy
-import Mettapedia.GSLT.Contracts.RefinedStateExploration
-import Mettapedia.GSLT.Contracts.RhoHereditaryLayout
+module
+
+public import Mettapedia.GSLT.Contracts.PaperRhoAdequacy
+public import Mettapedia.GSLT.Equations.RefinedStateExploration
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Paper.RhoHereditaryLayout
 
 /-!
 # State keys for the paper-facing rho transition graph
@@ -11,18 +13,21 @@ finer than its process equations. Two serializers can therefore
 use different orders while preserving all terminal observations
 of congruence classes.
 
-This is a contract for implementations of the paper-facing
-transition graph. An engine that implements only one-level syntactic
+This states what an implementation of the paper-facing
+transition graph must satisfy. An engine that implements only one-level syntactic
 COMM must separately prove completeness of matching on its chosen
 representation. No bounded budget or deterministic scheduler is
 claimed invariant here.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Contracts.PaperRho.OrderedSearch
 
-open Mettapedia.GSLT.Contracts.RefinedStateExploration
+open Mettapedia.GSLT.Equations.RefinedStateExploration
 open Relation (ReflTransGen)
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern rhoReflectivePresentation)
 open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical (canonicalize canonicalizeByDepths)
@@ -82,14 +87,14 @@ theorem keyed_paper_reduction_iff {Rank : Type} [LinearOrder Rank]
         RhoStep (canonicalizeByDepths rank rhoReflectivePresentation available scope (encodeProcess p)) result ∧
         canonicalize rhoReflectivePresentation result = canonicalize rhoReflectivePresentation (encodeProcess q) :=
   (Adequacy.reduction_iff_rhoStep closed).trans
-    (RhoHereditaryLayout.keyed_successors_iff rank available scope (encodeProcess p)
+    (Mettapedia.Languages.ProcessCalculi.RhoCalculus.Paper.RhoHereditaryLayout.keyed_successors_iff rank available scope (encodeProcess p)
       (canonicalize rhoReflectivePresentation (encodeProcess q))).symm
 
 namespace LayoutControls
 
 open Separation (base wrapped)
 
-private def aliasRedex : Process :=
+def aliasRedex : Process :=
   .par (.send wrapped .zero) (.receive base (.drop (.bound 0)))
 
 /-- Even a tie on every rank does not remove the alias COMM. -/

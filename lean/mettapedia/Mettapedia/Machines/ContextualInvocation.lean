@@ -1,6 +1,28 @@
-import Mettapedia.Machines.ContextualCBPV
-import Mathlib.Data.List.Nodup
-import Mettapedia.Languages.MeTTa.PeTTa.PartialApplicationExpansion
+module
+
+public import Mettapedia.Machines.ContextualCBPV
+import all Mettapedia.Machines.ContextualCBPV
+public import Mathlib.Data.List.Nodup
+public import Mettapedia.Languages.MeTTa.PeTTa.PartialApplicationExpansion
+import all Mettapedia.Languages.MeTTa.PeTTa.PartialApplicationExpansion
+import all Init.Data.Repr
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.UInt.Basic
 
 /-!
 # Contextual entry from borrowed invocation fields
@@ -21,6 +43,9 @@ semantics with reverse worklist assembly. The resulting kernel law preserves
 complete packets and every metered slice; concrete source-demand admission and
 the native worklist correspondence remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -373,7 +398,7 @@ def reference : List Code → (List Packet → Code) → Code
   | producer :: rest, finish =>
       .sequence producer (fun packet => reference rest (fun values => finish (packet :: values)))
 
-private def push (resume : List Packet → Code) (producer : Code) : List Packet → Code :=
+def push (resume : List Packet → Code) (producer : Code) : List Packet → Code :=
   fun reversed => .sequence producer (fun packet => resume (packet :: reversed))
 
 /-- A newest-first worklist is assembled backwards. Completed packets accumulate
@@ -988,12 +1013,12 @@ def sequenceSemantics : Engine :=
   {base with native := fun context world effect =>
     (world * 10 + effect, ⟨.one (.value .completed (.number effect)), context, 0⟩)}
 
-private def sequenceRun (code : Code (Argument := Argument) (Value := Value)
+def sequenceRun (code : Code (Argument := Argument) (Value := Value)
     (Effect := Nat) (Fault := String) (Delay := Unit) (Suspension := Nat)) :=
   ((ContextualCBPV.core sequenceSemantics 0 (0, 0)).runSlice 128
     (ContextualCBPV.initial 0 (0, 0) code)).1
 
-private def countArguments (packets : List (NativeCallReturn.Packet Value String Unit)) :
+def countArguments (packets : List (NativeCallReturn.Packet Value String Unit)) :
     Code (Argument := Argument) (Value := Value) (Effect := Nat)
       (Fault := String) (Delay := Unit) (Suspension := Nat) :=
   .returned (.number packets.length)

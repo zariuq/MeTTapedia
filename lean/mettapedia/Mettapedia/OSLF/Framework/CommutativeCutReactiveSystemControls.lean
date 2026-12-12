@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.CommutativeCutOccurrences
+module
+
+public import Mettapedia.OSLF.Framework.CommutativeCutOccurrences
 
 /-!
 # Retained payloads, duplicate occurrences and exact least labels
@@ -10,6 +12,8 @@ Different authored origins yield different receipts for the same transition.
 An actually enabling label with an extra spectator is not an IPO, and a changed
 acknowledgement payload cannot be the supplied complete result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

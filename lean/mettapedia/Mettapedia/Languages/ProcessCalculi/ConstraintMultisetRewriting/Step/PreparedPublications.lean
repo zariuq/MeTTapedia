@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EscapeEvents
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DisequalityFramesStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EscapeEvents
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DisequalityFramesStep
 
 /-! # Prepared publications and their profile-relative transport laws
 
@@ -11,6 +13,8 @@ separate obligation for the transport of the target profile.
 The compatibility certificate below constructs the existing escape layer; it
 does not infer its laws from the mere existence of publication data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

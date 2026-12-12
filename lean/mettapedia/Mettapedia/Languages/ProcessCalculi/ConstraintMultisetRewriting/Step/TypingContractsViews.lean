@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypingContracts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypingContracts
 
 /-!
 # Controls: entry evidence and the return view
@@ -12,6 +14,8 @@ separate (`Joint_d`).
   and the return view declaring only `new`.
 * `keep_refused_if_rechecked`: checking the input again in the return view refuses it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

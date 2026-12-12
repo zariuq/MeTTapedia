@@ -1,10 +1,14 @@
+module
+
 /-
 σ-canonical transfer: if a substitution σ identifies two atoms, then a
 canonical valuation χ also identifies them, provided variable-to-variable
 σ-steps are χ-identified and non-variable σ-images have compatible
 canonical picks.
 -/
-import Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 
@@ -181,3 +185,5 @@ theorem sigma_canonical_transfer
       exact hmain
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
+
+end

@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationContextTransport
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationContextTransport
 
 /-! # Actual source resumption must transport its saved caller -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

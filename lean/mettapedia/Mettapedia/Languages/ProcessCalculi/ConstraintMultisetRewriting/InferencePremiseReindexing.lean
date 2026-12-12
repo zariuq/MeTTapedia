@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceBoardReindexing
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceSelectedPremises
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceBoardReindexing
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceSelectedPremises
 
 /-!
 # Actual premise selection is invariant under board enumeration
@@ -9,6 +11,9 @@ addresses. The selected native read occurrences and the activated source
 rule stay fixed. Their classifying arrow commutes with the physical premise
 permutation, including repeated read ports.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

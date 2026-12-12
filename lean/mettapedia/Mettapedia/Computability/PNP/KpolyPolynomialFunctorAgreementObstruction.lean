@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.BadCodeAgreementObstruction
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetFiniteCovers
+module
+
+public import Mettapedia.Computability.PNP.BadCodeAgreementObstruction
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetFiniteCovers
 
 /-!
 # Kpoly polynomial-container agreement obstruction
@@ -9,6 +11,8 @@ polynomial-container presentation gives a finite predictor image, but it does
 not by itself supply the bad-code agreement bound needed by the finite recovery
 theorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

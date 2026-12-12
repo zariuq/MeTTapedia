@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccurrences
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccurrences
+
+@[expose] public section
 
 /-!
 # The prepared word-array effects of TAKE and MAKE
@@ -105,8 +109,7 @@ theorem pack_make {s : Store V} {memory : Layout} (formed : pack codes s = some 
 
 namespace Examples
 
-private def words : Codes Word := ⟨some, some, fun same => by cases same; rfl⟩
-private def original : Store Word := ⟨[(7, 42), (9, 42)], 12⟩
+def original : Store Word := ⟨[(7, 42), (9, 42)], 12⟩
 
 theorem take_then_make_preserves_the_other_equal_value :
     ((pack words original).bind (fun memory => make? words (take memory 7) 42)).map

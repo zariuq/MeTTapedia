@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Kernel.ProofTheoryRestriction
+module
+
+public import Mettapedia.Languages.MM0.Kernel.ProofTheoryRestriction
 
 /-!
 # Used and unused theorem entries in actual MM0 proof checking
@@ -9,22 +11,24 @@ the theorem policy independently. A local hypothesis is retained as an
 assumption rather than reported as an imported theorem dependency.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MM0.Kernel.ProofTheoryRestrictionControls
 open ProofWitness
 
-private def terms : TermSignature
+def terms : TermSignature
   | 0 | 1 => some ⟨[], 0, ∅⟩
   | _ => none
 
-private def theorems : TheoremSignature
+def theorems : TheoremSignature
   | 10 => some ⟨[], [], .term 0⟩
   | 11 => some ⟨[], [.term 0], .term 1⟩
   | 12 => some ⟨[], [], .term 1⟩
   | _ => none
 
-private def proof : ProofWitness := .theoremApp 11 [] [.theoremApp 10 [] []]
-private def policy (index : Nat) : Bool := index != 12
+def proof : ProofWitness := .theoremApp 11 [] [.theoremApp 10 [] []]
+def policy (index : Nat) : Bool := index != 12
 
 theorem exact_references : theoremReferences proof = [11, 10] := by decide +kernel
 
@@ -45,7 +49,7 @@ theorem denied_child_refused :
   disallowed_reference_refused (fun index => index != 10) proof (.term 1) (index := 10)
     (by simp [exact_references]) rfl
 
-private def changedUnused (index : Nat) : Option TheoremDecl :=
+def changedUnused (index : Nat) : Option TheoremDecl :=
   if index = 12 then some ⟨[], [], .term 0⟩ else theorems index
 
 theorem unused_change_preserves :
@@ -55,13 +59,13 @@ theorem unused_change_preserves :
     simp only [exact_references, List.mem_cons, List.not_mem_nil, or_false] at member
     rcases member with rfl | rfl <;> rfl)).mpr original_accepted
 
-private def changedUsed (index : Nat) : Option TheoremDecl :=
+def changedUsed (index : Nat) : Option TheoremDecl :=
   if index = 10 then some ⟨[], [], .term 1⟩ else theorems index
 
 theorem used_change_refused :
     check terms (fun _ => none) changedUsed [] [] proof (.term 1) = false := by decide +kernel
 
-private def fromAssumption : ProofWitness := .theoremApp 11 [] [.hyp 0]
+def fromAssumption : ProofWitness := .theoremApp 11 [] [.hyp 0]
 
 theorem local_assumption_retained :
     theoremReferences fromAssumption = [11] ∧

@@ -1,0 +1,238 @@
+(store set)
+(prefix "lesson_structural_")
+(store-map given)
+(store-map premise)
+(store-map proved)
+(notation (s $x) (succ $x))
+(signature
+  (ctor zero 0 :sort Nat :fields ())
+  (ctor succ 1 :sort Nat :fields (Nat))
+  (ctor nil 0 :sort List :fields ())
+  (ctor cons 2 :sort List :fields (Object List))
+  (ctor none 0 :sort Option :fields ())
+  (ctor some 1 :sort Option :fields (Object))
+  (ctor var 1 :sort Term :fields (Nat))
+  (ctor const 1 :sort Term :fields (Nat))
+  (ctor node 2 :sort Term :fields (Term Term))
+  (function + 2 :sort Nat :fields (Nat Nat))
+  (function len 1 :sort Nat :fields (List))
+  (function append 2 :sort List :fields (List List))
+  (function iterate 3 :sort Nat :fields (NatStep Nat Nat))
+  (function ap-id 1 :sort Term :fields (Term))
+  (function bind 2 :sort Option :fields (Option OptionStep)))
+
+(family Variable local-type)
+(family Smaller hypothesis)
+(mode local-type (in $name) (out $sort))
+(mode hypothesis (in $subterm) (out $motive))
+(mode neutral (in $term $type))
+(mode normal (in $term) (out $type $value))
+(mode append-value (in $left $right) (out $value))
+(mode length-value (in $list) (out $value))
+(mode add-value (in $left $right) (out $value))
+(mode step-function (in $function))
+(mode step-value (in $function $input) (out $value))
+(mode iterate-value (in $function $count $seed) (out $value))
+(mode option-function (in $function))
+(mode option-value (in $function $input) (out $value))
+(mode bind-value (in $option $function) (out $value))
+(mode ap-id-value (in $term) (out $value))
+(mode cite-smaller (in $fields $left $right) (out $position))
+(mode equality (in $fields $left $right) (out $proof))
+(mode close-case (in $equation $fields) (out $proof))
+(mode induction (in $sort $motive) (out $cases) export)
+(mode focus (in $name $before $after) (out $proof) nondet)
+(mode instantiate-equation (in $statement $arguments) (out $left $right))
+
+(induction Nat induction close-case Variable Smaller)
+(induction List induction close-case Variable Smaller)
+(induction Option induction close-case Variable Smaller)
+(induction Term induction close-case Variable Smaller)
+(congruence focus Nat)
+(congruence focus List)
+
+(infer neutral/local (local-type $x $type) --- (neutral $x $type))
+(infer neutral/parameter (given $x $type) --- (neutral $x $type))
+(infer neutral/append (neutral $a List) --- (neutral (append $a $b) List))
+(infer neutral/length (neutral $x List) --- (neutral (len $x) Nat))
+(infer neutral/add (neutral $a Nat) --- (neutral (+ $a $b) Nat))
+
+(infer normal/local (local-type $x $type) --- (normal $x $type $x))
+(infer normal/parameter (given $x $type) --- (normal $x $type $x))
+(infer normal/zero --- (normal zero Nat zero))
+(infer normal/zero-token --- (normal 0 Nat zero))
+(infer normal/nil --- (normal nil List nil))
+(infer normal/none --- (normal none Option none))
+(infer normal/some
+  (normal $x Object $value)
+  -------------------------------------------
+  (normal (some $x) Option (some $value)))
+(infer normal/successor
+  (normal $x Nat $a)
+  ----------------------------------------
+  (normal (succ $x) Nat (succ $a)))
+(infer normal/cons
+  (normal $x Object $a)
+  (normal $xs List $as)
+  ----------------------------------------
+  (normal (cons $x $xs) List (cons $a $as)))
+(infer normal/append
+  (normal $x List $a)
+  (normal $y List $b)
+  (append-value $a $b $v)
+  ----------------------------------------
+  (normal (append $x $y) List $v))
+(infer normal/length
+  (normal $x List $a)
+  (length-value $a $v)
+  ----------------------------------------
+  (normal (len $x) Nat $v))
+(infer normal/add
+  (normal $x Nat $a)
+  (normal $y Nat $b)
+  (add-value $a $b $v)
+  ----------------------------------------
+  (normal (+ $x $y) Nat $v))
+(infer normal/var (normal $x Nat $v) --- (normal (var $x) Term (var $v)))
+(infer normal/const (normal $x Nat $v) --- (normal (const $x) Term (const $v)))
+(infer normal/node
+  (normal $l Term $a)
+  (normal $r Term $b)
+  ---------------------------------------
+  (normal (node $l $r) Term (node $a $b)))
+(infer normal/ap-id
+  (normal $x Term $t)
+  (ap-id-value $t $v)
+  --------------------------------
+  (normal (ap-id $x) Term $v))
+
+(infer ap-id/var --- (ap-id-value (var $x) (var $x)))
+(infer ap-id/const --- (ap-id-value (const $x) (const $x)))
+(infer ap-id/node
+  (ap-id-value $l $a)
+  (ap-id-value $r $b)
+  ------------------------------------
+  (ap-id-value (node $l $r) (node $a $b)))
+(infer ap-id/neutral
+  (neutral $t Term)
+  --------------------------------
+  (ap-id-value $t (ap-id $t)))
+
+(infer append/nil --- (append-value nil $b $b))
+(infer append/cons (append-value $xs $b $v) --- (append-value (cons $x $xs) $b (cons $x $v)))
+(infer append/neutral (neutral $a List) --- (append-value $a $b (append $a $b)))
+(infer length/nil --- (length-value nil zero))
+(infer length/cons (length-value $xs $v) --- (length-value (cons $x $xs) (succ $v)))
+(infer length/neutral (neutral $a List) --- (length-value $a (len $a)))
+(infer add/zero --- (add-value zero $b $b))
+(infer add/successor (add-value $x $b $v) --- (add-value (succ $x) $b (succ $v)))
+(infer add/neutral (neutral $a Nat) --- (add-value $a $b (+ $a $b)))
+
+(infer successor/function --- (step-function s))
+(infer successor/value --- (step-value s $n (succ $n)))
+(infer iterate/base --- (iterate-value $f zero $seed $seed))
+(infer iterate/successor
+  (iterate-value $f $previous $seed $value)
+  (step-value $f $value $next)
+  ---------------------------------------------------
+  (iterate-value $f (succ $previous) $seed $next))
+(infer normal/iterate
+  (step-function $f)
+  (normal $seed Nat $initial)
+  (normal $n Nat $count)
+  (iterate-value $f $count $initial $value)
+  ---------------------------------------------------
+  (normal (iterate $f $seed $n) Nat $value))
+
+(infer pure/function --- (option-function pure))
+(infer pure/application --- (option-value pure $x (some $x)))
+(infer bind/none --- (bind-value none $f none))
+(infer bind/some (option-value $f $x $result) --- (bind-value (some $x) $f $result))
+(infer normal/bind
+  (option-function $f)
+  (normal $m Option $option)
+  (bind-value $option $f $value)
+  ---------------------------------------------------
+  (normal (bind $m $f) Option $value))
+
+(infer smaller/current
+  (hypothesis $x (= $a $b))
+  (normal $a $type $l)
+  (normal $b $type $r)
+  ---------------------------------------------------
+  (cite-smaller (cell $x $xs) $l $r first))
+(infer smaller/later
+  (cite-smaller $xs $a $b $i)
+  ---------------------------------------------------
+  (cite-smaller (cell $x $xs) $a $b (next $i)))
+(infer equality/refl --- (equality $fields $v $v refl))
+(infer equality/hypothesis
+  (check (/= $a $b))
+  (cite-smaller $fields $a $b $where)
+  -----------------------------------------
+  (equality $fields $a $b (ih $where)))
+(infer equality/successor
+  (check (/= $a $b))
+  (equality $fields $a $b $proof)
+  ---------------------------------------------------
+  (equality $fields (succ $a) (succ $b) (cong s $proof)))
+(infer equality/cons
+  (check (/= $as $bs))
+  (equality $fields $as $bs $proof)
+  --------------------------------------------------------
+  (equality $fields (cons $head $as) (cons $head $bs) (cong2 cons refl $proof)))
+(infer equality/node
+  (check (/= (node $l $r) (node $a $b)))
+  (equality $fields $l $a $p)
+  (equality $fields $r $b $q)
+  ----------------------------------------------------------------
+  (equality $fields (node $l $r) (node $a $b) (cong2 node $p $q)))
+
+(infer close
+  (normal $a $type $l)
+  (normal $b $type $r)
+  (equality $fields $l $r $p)
+  ---------------------------------------
+  (close-case (= $a $b) $fields $p))
+
+(admit check
+  (read (prove $name $sort $motive))
+  (induction $sort $motive $cases)
+  (absent (proved $name $_))
+  -------------------------------------------------------
+  (proved $name (certified (forall $sort $motive) $cases)))
+
+(infer cite-equation
+  (premise $h (= $a $b))
+  (normal $a $type $a0)
+  (normal $b $type $b0)
+  -------------------------------------------------------
+  (focus $h $a $b (citation $h)))
+(infer equation-instance
+  ---------------------------------------------------
+  (instantiate-equation (= $left $right) nil $left $right))
+(infer instantiate-formal
+  (normal $actual $type $value)
+  (instantiate-equation ($motive $actual) $rest $left $right)
+  -------------------------------------------------------------------------------
+  (instantiate-equation (forall $type (x. ($motive x))) (cell $actual $rest) $left $right))
+(infer cite-instance
+  (proved $name (certified $statement $certificate))
+  (instantiate-equation $statement $arguments $left $right)
+  --------------------------------------------------------------------------------------
+  (focus (instance $name $arguments) $left $right (theorem-use $name $arguments)))
+(admit check-focus
+  (read (rewrite $name (= $before $after) $h))
+  (normal $before $type $left)
+  (normal $after $type $right)
+  (focus $h $before $after $proof)
+  (absent (proved $name $_))
+  ----------------------------------------------------------------
+  (proved $name (certified (= $before $after) $proof)))
+(admit check-computation
+  (read (compute $name (= $before $after)))
+  (normal $before $type $value)
+  (normal $after $type $value)
+  (absent (proved $name $_))
+  ----------------------------------------------------------------
+  (proved $name (certified (= $before $after) (compute $value))))

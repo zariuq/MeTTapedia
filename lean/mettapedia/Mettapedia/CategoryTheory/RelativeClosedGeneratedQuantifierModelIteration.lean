@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierIteration
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierRealization
-import Mettapedia.CategoryTheory.InternalPredicateQuantifiedObject
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierIteration
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierRealization
+public import Mettapedia.CategoryTheory.InternalPredicateQuantifiedObject
 
 /-!
 # Arbitrary locally quantified models at every generated stage
@@ -12,6 +14,9 @@ new equation readings and successor realization. Structural evaluation
 then retains every old expression, including rejected reads, and the
 complete old quotient functor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

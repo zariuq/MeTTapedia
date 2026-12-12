@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardWire
-import Mettapedia.GSLT.Core.GSLT
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardWire
+public import Mettapedia.GSLT.Core.GSLT
 
 /-!
 # Ordered operational control for mainline PeTTa call guards
@@ -16,6 +18,9 @@ functions.  Exact correspondence theorems then recover `compileGuards` and
 `executeCompilation`, including fallback distinctions and ordered declaration
 occurrences.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardControl
 

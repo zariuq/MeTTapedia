@@ -1,20 +1,22 @@
-import Mettapedia.Machines.IncrementalConformance.ForeignState
-import Mettapedia.Machines.IncrementalConformance.ForeignStateHandles
-import Mettapedia.Machines.IncrementalConformance.ForeignStateTrace
-import Mettapedia.Machines.IncrementalConformance.ForeignStateRenaming
-import Mettapedia.Machines.IncrementalConformance.ForeignQueryLifecycle
-import Mettapedia.Machines.IncrementalConformance.ForeignRegionSlots
-import Mettapedia.Machines.IncrementalConformance.ForeignRegionCheckpoints
-import Mettapedia.Machines.IncrementalConformance.DependencyInvalidation
-import Mettapedia.Machines.IncrementalConformance.LiveResources
-import Mettapedia.Machines.IncrementalConformance.TransferAccounting
-import Mettapedia.Machines.IncrementalConformance.BindingPublication
-import Mettapedia.Machines.IncrementalConformance.BatchedTransfer
-import Mettapedia.Machines.IncrementalConformance.NominalCallables
-import Mettapedia.Machines.IncrementalConformance.CallableObservationBoundary
-import Mettapedia.Machines.IncrementalConformance.CallableMatchingBoundary
-import Mettapedia.Machines.IncrementalConformance.CallableForeignBoundary
-import Mettapedia.Machines.IncrementalConformance.CallableNameSeparation
+module
+
+public import Mettapedia.Machines.IncrementalConformance.ForeignState
+public import Mettapedia.Machines.IncrementalConformance.ForeignStateHandles
+public import Mettapedia.Machines.IncrementalConformance.ForeignStateTrace
+public import Mettapedia.Machines.IncrementalConformance.ForeignStateRenaming
+public import Mettapedia.Machines.IncrementalConformance.ForeignQueryLifecycle
+public import Mettapedia.Machines.IncrementalConformance.ForeignRegionSlots
+public import Mettapedia.Machines.IncrementalConformance.ForeignRegionCheckpoints
+public import Mettapedia.Machines.IncrementalConformance.DependencyInvalidation
+public import Mettapedia.Machines.IncrementalConformance.LiveResources
+public import Mettapedia.Machines.IncrementalConformance.TransferAccounting
+public import Mettapedia.Machines.IncrementalConformance.BindingPublication
+public import Mettapedia.Machines.IncrementalConformance.BatchedTransfer
+public import Mettapedia.Machines.IncrementalConformance.NominalCallables
+public import Mettapedia.Machines.IncrementalConformance.CallableObservationBoundary
+public import Mettapedia.Machines.IncrementalConformance.CallableMatchingBoundary
+public import Mettapedia.Machines.IncrementalConformance.CallableForeignBoundary
+public import Mettapedia.Machines.IncrementalConformance.CallableNameSeparation
 
 /-!
 # Incremental execution: state, dependencies, resources and transport
@@ -28,3 +30,5 @@ Each component states its admitted fragment and its native integration boundary.
 The collection is not a whole-language conformance theorem, a proof of a C
 allocator or Prolog FFI, or a wall-clock performance theorem.
 -/
+
+@[expose] public section

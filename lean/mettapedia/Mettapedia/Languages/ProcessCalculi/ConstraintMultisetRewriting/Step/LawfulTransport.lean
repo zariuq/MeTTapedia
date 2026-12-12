@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Independence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Independence
 
 /-!
 # Lawful transport: the laws that make independence intrinsic
@@ -43,6 +45,8 @@ state classes have the same independence** (`Transport.Lawful.independent_iff`);
 replacing the residual of a lawful transport by another lawful one changes nothing
 (`Transport.Lawful.independent_withResidual_iff`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

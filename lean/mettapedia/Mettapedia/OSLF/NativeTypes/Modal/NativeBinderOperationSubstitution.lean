@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeRuleOccurrenceScope
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeRuleOccurrenceScope
 
 /-!
 # Ambient naturality of ordinary binder elimination
@@ -7,6 +9,9 @@ The existing binder operation is compared to simultaneous substitution,
 including weakening beneath the eliminated variable. Reflection-specific
 binder operations require their own earned comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

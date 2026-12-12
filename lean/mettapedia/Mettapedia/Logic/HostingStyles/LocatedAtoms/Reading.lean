@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.LocatedAtoms.Spellings
+module
+
+public import Mettapedia.Logic.HostingStyles.LocatedAtoms.Spellings
 
 /-!
 # The class of the run of an atom, and its transitions
@@ -29,6 +31,9 @@ shows that they are its whole class, and reads the transitions of the class.
   transition for one step.  The run of an atom determines the term
   (`runAtom_related_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -143,18 +148,19 @@ theorem atom_cases {bound : List TypeExpr} {pattern : Pattern}
                 simp only [parameterType?, Option.some.injEq] at domainType bodyType
                 subst domainType
                 subst bodyType
-                obtain ⟨body, rfl⟩ :=
+                obtain ⟨label, body, rfl⟩ :=
                   (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
                 cases abstractionTyped with
                 | lambda bodyTyped =>
                     simp [Pattern.hasCanonicalBinderMetadata,
                       Pattern.hasCanonicalBinderMetadataList] at canonical
+                    obtain ⟨domainCanonical, rfl, bodyCanonical⟩ := canonical
                     simp [isObjectPattern, isObjectPatternList] at object
                     simp [ScopeSafeAt, Pattern.isWellScopedAt, Pattern.isWellScopedListAt]
                       at scope
                     exact .inr (.inr (.inr (.inl ⟨"Lam", _, body, .inl rfl, rfl,
-                      ⟨domainTyped, canonical.1, object.1, scope.1⟩,
-                      ⟨bodyTyped, canonical.2, object.2, scope.2⟩⟩)))
+                      ⟨domainTyped, domainCanonical, object.1, scope.1⟩,
+                      ⟨bodyTyped, bodyCanonical, object.2, scope.2⟩⟩)))
       · have typedArguments : ArgumentsHaveTypes located FreeTypeContext.empty bound arguments
             [.simple "a" (.base "Atom"), .abstractionNamed (some "x") "body" (.base "Atom")] :=
           argumentsTyped
@@ -166,18 +172,19 @@ theorem atom_cases {bound : List TypeExpr} {pattern : Pattern}
                 simp only [parameterType?, Option.some.injEq] at domainType bodyType
                 subst domainType
                 subst bodyType
-                obtain ⟨body, rfl⟩ :=
+                obtain ⟨label, body, rfl⟩ :=
                   (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
                 cases abstractionTyped with
                 | lambda bodyTyped =>
                     simp [Pattern.hasCanonicalBinderMetadata,
                       Pattern.hasCanonicalBinderMetadataList] at canonical
+                    obtain ⟨domainCanonical, rfl, bodyCanonical⟩ := canonical
                     simp [isObjectPattern, isObjectPatternList] at object
                     simp [ScopeSafeAt, Pattern.isWellScopedAt, Pattern.isWellScopedListAt]
                       at scope
                     exact .inr (.inr (.inr (.inl ⟨"Pi", _, body, .inr rfl, rfl,
-                      ⟨domainTyped, canonical.1, object.1, scope.1⟩,
-                      ⟨bodyTyped, canonical.2, object.2, scope.2⟩⟩)))
+                      ⟨domainTyped, domainCanonical, object.1, scope.1⟩,
+                      ⟨bodyTyped, bodyCanonical, object.2, scope.2⟩⟩)))
   | lambda _ => cases sameType
   | multiLambda _ => cases sameType
   | subst _ _ => simp [isObjectPattern] at object

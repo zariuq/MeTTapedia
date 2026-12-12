@@ -1,6 +1,10 @@
-import Mettapedia.ProbabilityTheory.Hypercube.Basic
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.Evidence.PLN_KS_Bridge
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.Basic
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.Evidence.PLN_KS_Bridge
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube.EvidenceQuantalePointer
 

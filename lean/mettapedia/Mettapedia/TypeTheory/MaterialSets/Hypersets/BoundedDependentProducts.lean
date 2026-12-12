@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.DependentProduct
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.DependentProduct
 
 /-!
 # Original-bound dependent products below a material codomain bound
@@ -17,6 +19,8 @@ carrier is an input. The construction uses the full proposition-valued
 separation and powerset operations of `HSet`; it does not establish an
 unrestricted original-bound Collection schema for unbounded bare families.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

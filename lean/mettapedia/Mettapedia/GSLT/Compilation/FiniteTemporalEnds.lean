@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.FiniteTemporalQueries
+module
+
+public import Mettapedia.GSLT.Compilation.FiniteTemporalQueries
 
 /-! # Temporal queries on maximal finite and infinite executions
 
@@ -8,6 +10,9 @@ a further live position; until must be discharged at a live position.
 This realizes finite-trace semantics as in De Giacomo and Vardi, IJCAI 2013,
 while allowing genuinely infinite executions of the same graph.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.FiniteTemporalEnds
@@ -305,9 +310,9 @@ theorem no_initial (graph : X → Finset X) (read : X → P → Bool) (f : Formu
   · exact (must_iff _ _ _ _).mpr (fun p ok => (noPath p ok).elim)
 
 namespace Controls
-private def terminal (_ : Unit) : Finset Unit := ∅
-private def loop (_ : Unit) : Finset Unit := {()}
-private def observed (_ _ : Unit) : Bool := true
+def terminal (_ : Unit) : Finset Unit := ∅
+def loop (_ : Unit) : Finset Unit := {()}
+def observed (_ _ : Unit) : Bool := true
 
 private theorem terminal_maximal : Maximal terminal {()} (.finite 0 (fun _ => ())) :=
   ⟨by simp,fun i => i.elim0,rfl⟩

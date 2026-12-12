@@ -1,11 +1,15 @@
-import Mettapedia.Languages.Datalog.Syntax
-import Mettapedia.Languages.Datalog.NumericSpelling
-import Mettapedia.Util.DelimitedRecords
+module
+
+public import Mettapedia.Languages.Datalog.Syntax
+public import Mettapedia.Languages.Datalog.NumericSpelling
+public import Mettapedia.Util.DelimitedRecords
 
 /-! The default tab-separated fact-file profile. Record framing preserves
 empty symbols and nullary facts; CRLF terminators are normalized. Columns
 past the declared arity are ignored, as in the reference's default reader.
 Source-language literals and fact-file numeric spellings are separate. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

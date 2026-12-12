@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.SearchControlProperties
+module
+
+public import Mettapedia.GSLT.Core.SearchControlProperties
 
 /-!
 # Observer-indexed stream productivity
@@ -23,6 +25,8 @@ The canaries establish all relevant separations:
   demand;
 * recurring selection of a silent occurrence supplies no productive output.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Core.SearchStreamProductivity
 

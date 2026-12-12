@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateInstantiation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateInstantiation
 
 /-!
 # Retained equality proofs over a lexical predicate reading
@@ -9,6 +11,8 @@ hypotheses are closed formulas transported uniformly into each context.
 Extensionality freedom is a property of a proof, not a restriction on this
 interface: different root theories may carry different explicit dependencies.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

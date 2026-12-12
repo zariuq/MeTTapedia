@@ -1,8 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardControl
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTStepAdequacyGeneral
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificateExtension
-import Mettapedia.OSLF.MeTTaIL.RelationQueryAdmission
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardControl
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTStepAdequacyGeneral
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificateExtension
+public import Mettapedia.OSLF.MeTTaIL.RelationQueryAdmission
+import all Init.Data.Repr
 
 /-!
 # Operational LanguageDef for the PeTTa mainline call-guard compiler
@@ -23,6 +26,9 @@ bridge below relates executions of the `LanguageDef` on encoded states to that
 micro-machine, whose denotation is the existing ordered PeTTa compiler.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -37,7 +43,7 @@ open Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardControl
 
 set_option autoImplicit false
 
-@[reducible] private def ctor (label category : String)
+@[expose, reducible] def ctor (label category : String)
     (parameters : List (String × String))
     (policy : Option TermEvalPolicy := none) : GrammarRule := {
   label := label
@@ -48,72 +54,72 @@ set_option autoImplicit false
   evalPolicy? := policy
 }
 
-@[reducible] private def typed (entries : List (String × String)) :
+@[expose, reducible] protected def typed (entries : List (String × String)) :
     List (String × TypeExpr) :=
   entries.map fun entry => (entry.1, .base entry.2)
 
-@[reducible] def v (name : String) : Pattern := .fvar name
-@[reducible] def a (label : String) (arguments : List Pattern := []) : Pattern :=
+@[expose, reducible] def v (name : String) : Pattern := .fvar name
+@[expose, reducible] def a (label : String) (arguments : List Pattern := []) : Pattern :=
   .apply label arguments
 
-@[reducible] def query
+@[expose, reducible] def query
     (relation : String) (arguments : List Pattern) : Premise :=
   .relationQuery relation arguments
 
 /-! ## Structural data encoding -/
 
-def natZero : Pattern := a "petta-call-guard:nat-zero"
-def natBitZero (value : Pattern) : Pattern :=
+@[expose] def natZero : Pattern := a "petta-call-guard:nat-zero"
+@[expose] def natBitZero (value : Pattern) : Pattern :=
   a "petta-call-guard:nat-bit-zero" [value]
-def natBitOne (value : Pattern) : Pattern :=
+@[expose] def natBitOne (value : Pattern) : Pattern :=
   a "petta-call-guard:nat-bit-one" [value]
 
 /-- Canonical little-endian binary naturals.  Identifiers and revisions occupy
 logarithmic rather than unary depth in the source presentation. -/
-def encodeNat : Nat → Pattern :=
+@[expose] def encodeNat : Nat → Pattern :=
   Nat.binaryRec' natZero fun bit _ _ encoded =>
     if bit then natBitOne encoded else natBitZero encoded
 
-def charPattern (value : Pattern) : Pattern :=
+@[expose] def charPattern (value : Pattern) : Pattern :=
   a "petta-call-guard:char" [value]
-def charsNil : Pattern := a "petta-call-guard:chars-nil"
-def charsCons (head tail : Pattern) : Pattern :=
+@[expose] def charsNil : Pattern := a "petta-call-guard:chars-nil"
+@[expose] def charsCons (head tail : Pattern) : Pattern :=
   a "petta-call-guard:chars-cons" [head, tail]
 
-def encodeChars : List Char → Pattern
+@[expose] def encodeChars : List Char → Pattern
   | [] => charsNil
   | head :: tail =>
       charsCons (charPattern (encodeNat head.toNat)) (encodeChars tail)
 
-def namePattern (characters : Pattern) : Pattern :=
+@[expose] def namePattern (characters : Pattern) : Pattern :=
   a "petta-call-guard:name" [characters]
 
-def encodeName (name : String) : Pattern :=
+@[expose] def encodeName (name : String) : Pattern :=
   namePattern (encodeChars name.toList)
 
-def termVariable (name : Pattern) : Pattern :=
+@[expose] def termVariable (name : Pattern) : Pattern :=
   a "petta-call-guard:term-variable" [name]
-def termNumber (lexeme : Pattern) : Pattern :=
+@[expose] def termNumber (lexeme : Pattern) : Pattern :=
   a "petta-call-guard:term-number" [lexeme]
-def termString (value : Pattern) : Pattern :=
+@[expose] def termString (value : Pattern) : Pattern :=
   a "petta-call-guard:term-string" [value]
-def termAtom (name : Pattern) : Pattern :=
+@[expose] def termAtom (name : Pattern) : Pattern :=
   a "petta-call-guard:term-atom" [name]
-def termList (elements : Pattern) : Pattern :=
+@[expose] def termList (elements : Pattern) : Pattern :=
   a "petta-call-guard:term-list" [elements]
-def termsNil : Pattern := a "petta-call-guard:terms-nil"
-def termsCons (head tail : Pattern) : Pattern :=
+@[expose] def termsNil : Pattern := a "petta-call-guard:terms-nil"
+@[expose] def termsCons (head tail : Pattern) : Pattern :=
   a "petta-call-guard:terms-cons" [head, tail]
 
 mutual
-  def encodeTerm : Term → Pattern
+  @[expose] def encodeTerm : Term → Pattern
     | .variable name => termVariable (encodeName name)
     | .number lexeme => termNumber (encodeName lexeme)
     | .string value => termString (encodeName value)
     | .atom name => termAtom (encodeName name)
     | .list elements => termList (encodeTerms elements)
 
-  def encodeTerms : List Term → Pattern
+  @[expose] def encodeTerms : List Term → Pattern
     | [] => termsNil
     | head :: tail => termsCons (encodeTerm head) (encodeTerms tail)
 end
@@ -187,35 +193,35 @@ end
     applyBindingsScoped lhs bindings depth (encodeTerm term) = encodeTerm term :=
   applyBindingsScoped_closedSkeleton (encodeTerm_closedSkeleton term) lhs bindings depth
 
-def declarationPattern (occurrence function inputs output : Pattern) : Pattern :=
+@[expose] def declarationPattern (occurrence function inputs output : Pattern) : Pattern :=
   a "petta-call-guard:declaration" [occurrence, function, inputs, output]
-def declarationsNil : Pattern := a "petta-call-guard:declarations-nil"
-def declarationsCons (head tail : Pattern) : Pattern :=
+@[expose] def declarationsNil : Pattern := a "petta-call-guard:declarations-nil"
+@[expose] def declarationsCons (head tail : Pattern) : Pattern :=
   a "petta-call-guard:declarations-cons" [head, tail]
 
-def encodeDeclaration (declaration : ArrowDeclaration) : Pattern :=
+@[expose] def encodeDeclaration (declaration : ArrowDeclaration) : Pattern :=
   declarationPattern (encodeNat declaration.occurrence)
     (encodeName declaration.function) (encodeTerms declaration.inputTypes)
     (encodeTerm declaration.outputType)
 
-def encodeDeclarations : List ArrowDeclaration → Pattern
+@[expose] def encodeDeclarations : List ArrowDeclaration → Pattern
   | [] => declarationsNil
   | head :: tail =>
       declarationsCons (encodeDeclaration head) (encodeDeclarations tail)
 
-def ownerPattern (token : Pattern) : Pattern :=
+@[expose] def ownerPattern (token : Pattern) : Pattern :=
   a "petta-call-guard:owner" [token]
-def encodeOwner (owner : SpaceOwner) : Pattern := ownerPattern (encodeNat owner.token)
+@[expose] def encodeOwner (owner : SpaceOwner) : Pattern := ownerPattern (encodeNat owner.token)
 
-def rawArgMode : Pattern := a "petta-call-guard:arg-raw"
-def uncheckedArgMode : Pattern := a "petta-call-guard:arg-unchecked"
-def checkedArgMode (expected : Pattern) : Pattern :=
+@[expose] def rawArgMode : Pattern := a "petta-call-guard:arg-raw"
+@[expose] def uncheckedArgMode : Pattern := a "petta-call-guard:arg-unchecked"
+@[expose] def checkedArgMode (expected : Pattern) : Pattern :=
   a "petta-call-guard:arg-checked" [expected]
-def argModesNil : Pattern := a "petta-call-guard:arg-modes-nil"
-def argModesSnoc (modes mode : Pattern) : Pattern :=
+@[expose] def argModesNil : Pattern := a "petta-call-guard:arg-modes-nil"
+@[expose] def argModesSnoc (modes mode : Pattern) : Pattern :=
   a "petta-call-guard:arg-modes-snoc" [modes, mode]
 
-def encodeArgMode : ArgMode → Pattern
+@[expose] def encodeArgMode : ArgMode → Pattern
   | .rawAtom => rawArgMode
   | .evalUnchecked => uncheckedArgMode
   | .evalSoftcutType expected => checkedArgMode (encodeTerm expected)
@@ -245,7 +251,7 @@ def encodeArgMode : ArgMode → Pattern
     applyBindingsScoped lhs bindings depth (encodeArgMode mode) = encodeArgMode mode :=
   applyBindingsScoped_closedSkeleton (encodeArgMode_closedSkeleton mode) lhs bindings depth
 
-def encodeArgModes (modes : List ArgMode) : Pattern :=
+@[expose] def encodeArgModes (modes : List ArgMode) : Pattern :=
   modes.foldl (fun encoded mode => argModesSnoc encoded (encodeArgMode mode))
     argModesNil
 
@@ -255,12 +261,12 @@ def encodeArgModes (modes : List ArgMode) : Pattern :=
       argModesSnoc (encodeArgModes modes) (encodeArgMode mode) := by
   simp [encodeArgModes, List.foldl_append]
 
-def uncheckedResultMode : Pattern :=
+@[expose] def uncheckedResultMode : Pattern :=
   a "petta-call-guard:result-unchecked"
-def checkedResultMode (expected : Pattern) : Pattern :=
+@[expose] def checkedResultMode (expected : Pattern) : Pattern :=
   a "petta-call-guard:result-checked" [expected]
 
-def encodeResultMode : ResultMode → Pattern
+@[expose] def encodeResultMode : ResultMode → Pattern
   | .resultUnchecked => uncheckedResultMode
   | .resultSoftcutType expected => checkedResultMode (encodeTerm expected)
 
@@ -289,18 +295,18 @@ def encodeResultMode : ResultMode → Pattern
     applyBindingsScoped lhs bindings depth (encodeResultMode mode) = encodeResultMode mode :=
   applyBindingsScoped_closedSkeleton (encodeResultMode_closedSkeleton mode) lhs bindings depth
 
-def planPattern (occurrence modes result declaration : Pattern) : Pattern :=
+@[expose] def planPattern (occurrence modes result declaration : Pattern) : Pattern :=
   a "petta-call-guard:plan" [occurrence, modes, result, declaration]
-def plansNil : Pattern := a "petta-call-guard:plans-nil"
-def plansSnoc (plans plan : Pattern) : Pattern :=
+@[expose] def plansNil : Pattern := a "petta-call-guard:plans-nil"
+@[expose] def plansSnoc (plans plan : Pattern) : Pattern :=
   a "petta-call-guard:plans-snoc" [plans, plan]
 
-def encodePlan (plan : GuardPlan) : Pattern :=
+@[expose] def encodePlan (plan : GuardPlan) : Pattern :=
   planPattern (encodeNat plan.declarationOccurrence)
     (encodeArgModes plan.argumentModes) (encodeResultMode plan.resultMode)
     (encodeDeclaration plan.declaration)
 
-def encodePlans (plans : List GuardPlan) : Pattern :=
+@[expose] def encodePlans (plans : List GuardPlan) : Pattern :=
   plans.foldl (fun encoded plan => plansSnoc encoded (encodePlan plan)) plansNil
 
 @[simp] theorem encodePlans_append_singleton
@@ -309,18 +315,18 @@ def encodePlans (plans : List GuardPlan) : Pattern :=
       plansSnoc (encodePlans plans) (encodePlan plan) := by
   simp [encodePlans, List.foldl_append]
 
-def familyPattern (owner revision head arity plans : Pattern) : Pattern :=
+@[expose] def familyPattern (owner revision head arity plans : Pattern) : Pattern :=
   a "petta-call-guard:family" [owner, revision, head, arity, plans]
-def compiledPattern (family : Pattern) : Pattern :=
+@[expose] def compiledPattern (family : Pattern) : Pattern :=
   a "petta-call-guard:compiled" [family]
-def outsideFragmentPattern : Pattern :=
+@[expose] def outsideFragmentPattern : Pattern :=
   a "petta-call-guard:outside-fragment"
 
-def encodeFamily (family : CompiledGuardFamily) : Pattern :=
+@[expose] def encodeFamily (family : CompiledGuardFamily) : Pattern :=
   familyPattern (encodeOwner family.owner) (encodeNat family.revision)
     (encodeName family.head) (encodeNat family.arity) (encodePlans family.plans)
 
-def encodeCompilationResult : CompilationResult → Pattern
+@[expose] def encodeCompilationResult : CompilationResult → Pattern
   | .compiled family => compiledPattern (encodeFamily family)
   | .outsideFragment => outsideFragmentPattern
 
@@ -345,14 +351,14 @@ inductive CompileLanguageControl where
   | halted (result : CompilationResult)
 deriving DecidableEq, Repr
 
-def compileLanguageStart (owned : OwnedSnapshot) (head : String) (arity : Nat) :
+@[expose] def compileLanguageStart (owned : OwnedSnapshot) (head : String) (arity : Nat) :
     CompileLanguageControl :=
   .running owned.owner owned.snapshot.revision head arity
     owned.snapshot.declarations []
 
 /-- One small compiler transition.  No branch receives a completed plan from
 an environment: modes are compiled and accumulated locally. -/
-def compileLanguageStep? : CompileLanguageControl → Option CompileLanguageControl
+@[expose] def compileLanguageStep? : CompileLanguageControl → Option CompileLanguageControl
   | .halted _ => none
   | .running owner revision head arity [] accepted =>
       some (.halted (.compiled ⟨owner, revision, head, arity, accepted⟩))
@@ -383,7 +389,7 @@ def compileLanguageStep? : CompileLanguageControl → Option CompileLanguageCont
           some (.running owner revision head arity remaining
             (accepted ++ [plan]))
 
-def compileLanguageGSLT : Mettapedia.GSLT.GSLT where
+@[expose] def compileLanguageGSLT : Mettapedia.GSLT.GSLT where
   Term := CompileLanguageControl
   equations := ⟨Eq, ⟨Eq.refl, Eq.symm, Eq.trans⟩⟩
   rewrites := fun source target => compileLanguageStep? source = some target
@@ -396,26 +402,26 @@ def compileLanguageGSLT : Mettapedia.GSLT.GSLT where
     subst target'
     exact step
 
-def compileRunning (owner revision head arity remaining accepted : Pattern) :
+@[expose] def compileRunning (owner revision head arity remaining accepted : Pattern) :
     Pattern :=
   a "petta-call-guard:compile-running"
     [owner, revision, head, arity, remaining, accepted]
 
-def compileArguments (owner revision head arity declaration remaining
+@[expose] def compileArguments (owner revision head arity declaration remaining
     inputCursor modes accepted : Pattern) : Pattern :=
   a "petta-call-guard:compile-arguments"
     [owner, revision, head, arity, declaration, remaining, inputCursor, modes,
       accepted]
 
-def compileResult (owner revision head arity declaration remaining modes
+@[expose] def compileResult (owner revision head arity declaration remaining modes
     accepted : Pattern) : Pattern :=
   a "petta-call-guard:compile-result"
     [owner, revision, head, arity, declaration, remaining, modes, accepted]
 
-def compileHalted (result : Pattern) : Pattern :=
+@[expose] def compileHalted (result : Pattern) : Pattern :=
   a "petta-call-guard:compile-halted" [result]
 
-def encodeCompileLanguageControl : CompileLanguageControl → Pattern
+@[expose] def encodeCompileLanguageControl : CompileLanguageControl → Pattern
   | .running owner revision head arity remaining accepted =>
       compileRunning (encodeOwner owner) (encodeNat revision) (encodeName head)
         (encodeNat arity) (encodeDeclarations remaining) (encodePlans accepted)
@@ -434,7 +440,7 @@ def encodeCompileLanguageControl : CompileLanguageControl → Pattern
 
 /-! ## Coherent narrow relation environment -/
 
-def decodeNat? : Pattern → Option Nat
+@[expose] def decodeNat? : Pattern → Option Nat
   | .apply "petta-call-guard:nat-zero" [] => some 0
   | .apply "petta-call-guard:nat-bit-zero" [value] =>
       (decodeNat? value).map (Nat.bit false)
@@ -442,12 +448,12 @@ def decodeNat? : Pattern → Option Nat
       (decodeNat? value).map (Nat.bit true)
   | _ => none
 
-def decodeChar? : Pattern → Option Char
+@[expose] def decodeChar? : Pattern → Option Char
   | .apply "petta-call-guard:char" [value] =>
       (decodeNat? value).map Char.ofNat
   | _ => none
 
-def decodeChars? : Pattern → Option (List Char)
+@[expose] def decodeChars? : Pattern → Option (List Char)
   | .apply "petta-call-guard:chars-nil" [] => some []
   | .apply "petta-call-guard:chars-cons" [head, tail] => do
       let decodedHead ← decodeChar? head
@@ -455,13 +461,13 @@ def decodeChars? : Pattern → Option (List Char)
       pure (decodedHead :: decodedTail)
   | _ => none
 
-def decodeName? : Pattern → Option String
+@[expose] def decodeName? : Pattern → Option String
   | .apply "petta-call-guard:name" [characters] =>
       (decodeChars? characters).map String.ofList
   | _ => none
 
 mutual
-  def decodeTerm? : Pattern → Option Term
+  @[expose] def decodeTerm? : Pattern → Option Term
     | .apply "petta-call-guard:term-variable" [name] =>
         (decodeName? name).map Term.variable
     | .apply "petta-call-guard:term-number" [lexeme] =>
@@ -474,7 +480,7 @@ mutual
         (decodeTerms? elements).map Term.list
     | _ => none
 
-  def decodeTerms? : Pattern → Option (List Term)
+  @[expose] def decodeTerms? : Pattern → Option (List Term)
     | .apply "petta-call-guard:terms-nil" [] => some []
     | .apply "petta-call-guard:terms-cons" [head, tail] => do
         let decodedHead ← decodeTerm? head
@@ -530,35 +536,35 @@ theorem encodeName_injective : Function.Injective encodeName := by
   have decoded := congrArg decodeName? equal
   simpa using decoded
 
-def notEqualRelation : String := "PeTTaCallGuardNotEqual"
-def arityMatchesRelation : String := "PeTTaCallGuardArityMatches"
-def arityDiffersRelation : String := "PeTTaCallGuardArityDiffers"
-def checkedInputRelation : String := "PeTTaCallGuardCheckedInput"
-def openInputRelation : String := "PeTTaCallGuardOpenInput"
-def checkedResultRelation : String := "PeTTaCallGuardCheckedResult"
-def openResultRelation : String := "PeTTaCallGuardOpenResult"
+@[expose] def notEqualRelation : String := "PeTTaCallGuardNotEqual"
+@[expose] def arityMatchesRelation : String := "PeTTaCallGuardArityMatches"
+@[expose] def arityDiffersRelation : String := "PeTTaCallGuardArityDiffers"
+@[expose] def checkedInputRelation : String := "PeTTaCallGuardCheckedInput"
+@[expose] def openInputRelation : String := "PeTTaCallGuardOpenInput"
+@[expose] def checkedResultRelation : String := "PeTTaCallGuardCheckedResult"
+@[expose] def openResultRelation : String := "PeTTaCallGuardOpenResult"
 
-def argumentModeClass : Pattern → Option (Option ArgMode)
+@[expose] def argumentModeClass : Pattern → Option (Option ArgMode)
   | pattern => (decodeTerm? pattern).map compileArgMode
 
-def resultModeClass : Pattern → Option (Option ResultMode)
+@[expose] def resultModeClass : Pattern → Option (Option ResultMode)
   | pattern => (decodeTerm? pattern).map compileResultMode
 
-def isCheckedArgumentClass : Option (Option ArgMode) → Bool
+@[expose] def isCheckedArgumentClass : Option (Option ArgMode) → Bool
   | some (some (.evalSoftcutType _)) => true
   | _ => false
 
-def isCheckedResultClass : Option (Option ResultMode) → Bool
+@[expose] def isCheckedResultClass : Option (Option ResultMode) → Bool
   | some (some (.resultSoftcutType _)) => true
   | _ => false
 
-def rowWhen (condition : Bool) (arguments : List Pattern) :
+@[expose] def rowWhen (condition : Bool) (arguments : List Pattern) :
     List (List Pattern) :=
   if condition then [arguments] else []
 
 /-- Canonical local predicates.  Each relation is a deterministic view of its
 arguments; supported and unsupported classifications cannot both be returned. -/
-def relationEnv : RelationEnv where
+@[expose] def relationEnv : RelationEnv where
   tuples relation arguments :=
     match relation, arguments with
     | relation, [left, right] =>
@@ -587,24 +593,24 @@ def relationEnv : RelationEnv where
 
 /-! ## Authored cold-compiler rewrite rules -/
 
-private def runningContext : List (String × TypeExpr) := typed [
+@[expose] protected def runningContext : List (String × TypeExpr) := MainlineCallGuardOperational.typed [
   ("owner", "CGOwner"), ("revision", "CGNat"), ("head", "CGName"),
   ("arity", "CGNat"), ("remaining", "CGDeclarations"),
   ("accepted", "CGPlans")]
 
-private def declarationContext : List (String × TypeExpr) :=
-  runningContext ++ typed [
+@[expose] protected def declarationContext : List (String × TypeExpr) :=
+  MainlineCallGuardOperational.runningContext ++ MainlineCallGuardOperational.typed [
     ("occurrence", "CGNat"), ("declarationHead", "CGName"),
     ("inputs", "CGTerms"), ("output", "CGTerm")]
 
-private def argumentContext : List (String × TypeExpr) :=
-  declarationContext ++ typed [
+@[expose] protected def argumentContext : List (String × TypeExpr) :=
+  MainlineCallGuardOperational.declarationContext ++ MainlineCallGuardOperational.typed [
     ("inputCursor", "CGTerms"), ("modes", "CGArgModes"),
     ("expected", "CGTerm")]
 
-def finishTransition : RewriteRule := {
+@[expose] def finishTransition : RewriteRule := {
   name := "petta-call-guard-compile-finish"
-  typeContext := runningContext
+  typeContext := MainlineCallGuardOperational.runningContext
   premises := []
   left := compileRunning (v "owner") (v "revision") (v "head") (v "arity")
     declarationsNil (v "accepted")
@@ -613,9 +619,9 @@ def finishTransition : RewriteRule := {
       (v "accepted")))
 }
 
-def skipHeadTransition : RewriteRule := {
+@[expose] def skipHeadTransition : RewriteRule := {
   name := "petta-call-guard-compile-skip-head"
-  typeContext := declarationContext
+  typeContext := MainlineCallGuardOperational.declarationContext
   premises := [query notEqualRelation [v "declarationHead", v "head"]]
   left := compileRunning (v "owner") (v "revision") (v "head") (v "arity")
     (declarationsCons
@@ -643,9 +649,9 @@ the private context-building abbreviations used by the operational module. -/
       , ("output", .base "CGTerm") ] := by
   rfl
 
-def skipArityTransition : RewriteRule := {
+@[expose] def skipArityTransition : RewriteRule := {
   name := "petta-call-guard-compile-skip-arity"
-  typeContext := declarationContext
+  typeContext := MainlineCallGuardOperational.declarationContext
   premises := [query arityDiffersRelation [v "inputs", v "arity"]]
   left := compileRunning (v "owner") (v "revision")
     (v "declarationHead") (v "arity")
@@ -657,9 +663,9 @@ def skipArityTransition : RewriteRule := {
     (v "declarationHead") (v "arity") (v "remaining") (v "accepted")
 }
 
-def beginDeclarationTransition : RewriteRule := {
+@[expose] def beginDeclarationTransition : RewriteRule := {
   name := "petta-call-guard-compile-begin-declaration"
-  typeContext := declarationContext
+  typeContext := MainlineCallGuardOperational.declarationContext
   premises := [query arityMatchesRelation [v "inputs", v "arity"]]
   left := compileRunning (v "owner") (v "revision")
     (v "declarationHead") (v "arity")
@@ -674,9 +680,9 @@ def beginDeclarationTransition : RewriteRule := {
     (v "remaining") (v "inputs") argModesNil (v "accepted")
 }
 
-def argumentsFinishedTransition : RewriteRule := {
+@[expose] def argumentsFinishedTransition : RewriteRule := {
   name := "petta-call-guard-compile-arguments-finished"
-  typeContext := argumentContext
+  typeContext := MainlineCallGuardOperational.argumentContext
   premises := []
   left := compileArguments (v "owner") (v "revision") (v "head")
     (v "arity")
@@ -690,10 +696,10 @@ def argumentsFinishedTransition : RewriteRule := {
     (v "remaining") (v "modes") (v "accepted")
 }
 
-def inputStepTransition (name : String) (expected mode : Pattern)
+@[expose] def inputStepTransition (name : String) (expected mode : Pattern)
     (premises : List Premise := []) : RewriteRule := {
   name := name
-  typeContext := argumentContext
+  typeContext := MainlineCallGuardOperational.argumentContext
   premises := premises
   left := compileArguments (v "owner") (v "revision") (v "head")
     (v "arity")
@@ -709,26 +715,26 @@ def inputStepTransition (name : String) (expected mode : Pattern)
     (argModesSnoc (v "modes") mode) (v "accepted")
 }
 
-def rawInputTransition : RewriteRule :=
+@[expose] def rawInputTransition : RewriteRule :=
   inputStepTransition "petta-call-guard-compile-input-raw"
     (encodeTerm atomType) rawArgMode
 
-def undefinedInputTransition : RewriteRule :=
+@[expose] def undefinedInputTransition : RewriteRule :=
   inputStepTransition "petta-call-guard-compile-input-undefined"
     (encodeTerm undefinedType) uncheckedArgMode
 
-def holeInputTransition : RewriteRule :=
+@[expose] def holeInputTransition : RewriteRule :=
   inputStepTransition "petta-call-guard-compile-input-hole"
     (encodeTerm holeType) uncheckedArgMode
 
-def checkedInputTransition : RewriteRule :=
+@[expose] def checkedInputTransition : RewriteRule :=
   inputStepTransition "petta-call-guard-compile-input-checked"
     (v "expected") (checkedArgMode (v "expected"))
     [query checkedInputRelation [v "expected"]]
 
-def openInputTransition : RewriteRule := {
+@[expose] def openInputTransition : RewriteRule := {
   name := "petta-call-guard-compile-input-open"
-  typeContext := argumentContext
+  typeContext := MainlineCallGuardOperational.argumentContext
   premises := [query openInputRelation [v "expected"]]
   left := compileArguments (v "owner") (v "revision") (v "head")
     (v "arity")
@@ -739,10 +745,10 @@ def openInputTransition : RewriteRule := {
   right := compileHalted outsideFragmentPattern
 }
 
-def resultStepTransition (name : String) (output resultMode : Pattern)
+@[expose] def resultStepTransition (name : String) (output resultMode : Pattern)
     (premises : List Premise := []) : RewriteRule := {
   name := name
-  typeContext := argumentContext
+  typeContext := MainlineCallGuardOperational.argumentContext
   premises := premises
   left := compileResult (v "owner") (v "revision") (v "head")
     (v "arity")
@@ -757,26 +763,26 @@ def resultStepTransition (name : String) (output resultMode : Pattern)
           (v "inputs") output)))
 }
 
-def undefinedResultTransition : RewriteRule :=
+@[expose] def undefinedResultTransition : RewriteRule :=
   resultStepTransition "petta-call-guard-compile-result-undefined"
     (encodeTerm undefinedType) uncheckedResultMode
 
-def holeResultTransition : RewriteRule :=
+@[expose] def holeResultTransition : RewriteRule :=
   resultStepTransition "petta-call-guard-compile-result-hole"
     (encodeTerm holeType) uncheckedResultMode
 
-def atomResultTransition : RewriteRule :=
+@[expose] def atomResultTransition : RewriteRule :=
   resultStepTransition "petta-call-guard-compile-result-atom"
     (encodeTerm atomType) uncheckedResultMode
 
-def checkedResultTransition : RewriteRule :=
+@[expose] def checkedResultTransition : RewriteRule :=
   resultStepTransition "petta-call-guard-compile-result-checked"
     (v "output") (checkedResultMode (v "output"))
     [query checkedResultRelation [v "output"]]
 
-def openResultTransition : RewriteRule := {
+@[expose] def openResultTransition : RewriteRule := {
   name := "petta-call-guard-compile-result-open"
-  typeContext := argumentContext
+  typeContext := MainlineCallGuardOperational.argumentContext
   premises := [query openResultRelation [v "output"]]
   left := compileResult (v "owner") (v "revision") (v "head")
     (v "arity")
@@ -786,7 +792,7 @@ def openResultTransition : RewriteRule := {
   right := compileHalted outsideFragmentPattern
 }
 
-def transitions : List RewriteRule := [
+@[expose] def transitions : List RewriteRule := [
   finishTransition,
   skipHeadTransition,
   skipArityTransition,
@@ -803,7 +809,7 @@ def transitions : List RewriteRule := [
   checkedResultTransition,
   openResultTransition]
 
-def terms : List GrammarRule := [
+@[expose] def terms : List GrammarRule := [
   ctor "petta-call-guard:nat-zero" "CGNat" [],
   ctor "petta-call-guard:nat-bit-zero" "CGNat" [("value", "CGNat")],
   ctor "petta-call-guard:nat-bit-one" "CGNat" [("value", "CGNat")],
@@ -868,7 +874,7 @@ def terms : List GrammarRule := [
 
 /-- The ordinary source presentation consumed by shared LanguageDef/OSLF
 transformations. -/
-def language : LanguageDef := {
+@[expose] def language : LanguageDef := {
   name := "PeTTaMainlineCallGuardOperational"
   types := [
     "CGNat", "CGChar", "CGChars", "CGName", "CGTerm", "CGTerms",
@@ -1333,8 +1339,8 @@ local macro "certify_transition" rule:Lean.Parser.Tactic.simpLemma : tactic =>
     premisesDeclaredCheck, allPatternsScopedCheck,
     fvarsAvoidConstructorsCheck, bindersAvoidConstructorsCheck,
     contextAvoidsConstructorsCheck, rightBoundCheck, declaredTypeNames,
-    constructorSignatures, constructorLabels, terms, runningContext,
-    declarationContext, argumentContext, typed, ctor, query, $rule,
+    constructorSignatures, constructorLabels, terms, MainlineCallGuardOperational.runningContext,
+    MainlineCallGuardOperational.declarationContext, MainlineCallGuardOperational.argumentContext, MainlineCallGuardOperational.typed, ctor, query, $rule,
     inputStepTransition, resultStepTransition, compileRunning,
     compileArguments, compileResult, compileHalted, declarationsNil,
     declarationsCons, declarationPattern, termsNil, termsCons, argModesNil,
@@ -1438,8 +1444,8 @@ local macro "certify_private_schema" rule:Lean.Parser.Tactic.simpLemma : tactic 
     argModesSnoc, rawArgMode, uncheckedArgMode, checkedArgMode,
     uncheckedResultMode, checkedResultMode, plansSnoc, planPattern,
     compiledPattern, familyPattern, outsideFragmentPattern,
-    atomType, undefinedType, holeType, runningContext, declarationContext,
-    argumentContext, typed, query, a, v,
+    atomType, undefinedType, holeType, MainlineCallGuardOperational.runningContext, MainlineCallGuardOperational.declarationContext,
+    MainlineCallGuardOperational.argumentContext, MainlineCallGuardOperational.typed, query, a, v,
     LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
     LanguageDef.patternBinderNames, LanguageDef.premiseFvarNames,
     LanguageDef.premiseForAllParams, Pattern.freeFvarNames]
@@ -3508,7 +3514,7 @@ theorem language_step_complete
 
 /-! ## Independent denotation and normalization of the typed micro-machine -/
 
-def finishPlan (declaration : ArrowDeclaration) (modes : List ArgMode) :
+@[expose] def finishPlan (declaration : ArrowDeclaration) (modes : List ArgMode) :
     Option GuardPlan := do
   let resultMode ← compileResultMode declaration.outputType
   pure {
@@ -3517,7 +3523,7 @@ def finishPlan (declaration : ArrowDeclaration) (modes : List ArgMode) :
     resultMode := resultMode
     declaration := declaration }
 
-def compileArgumentTail (declaration : ArrowDeclaration) :
+@[expose] def compileArgumentTail (declaration : ArrowDeclaration) :
     List Term → List ArgMode → Option GuardPlan
   | [], modes => finishPlan declaration modes
   | expected :: remaining, modes => do
@@ -3554,7 +3560,7 @@ theorem compileArgumentTail_start_exact (declaration : ArrowDeclaration) :
   | none => simp
   | some modes => simp
 
-def CompileLanguageControl.denote :
+@[expose] def CompileLanguageControl.denote :
     CompileLanguageControl → CompilationResult
   | .running owner revision head arity remaining accepted =>
       compileOrdered owner revision head arity accepted remaining
@@ -3634,12 +3640,12 @@ theorem compileLanguageStart_denote_exact (owned : OwnedSnapshot)
   simpa [compileStart, CompileControl.denote] using
     compileStart_denote_exact owned head arity
 
-def declarationsWork : List ArrowDeclaration → Nat
+@[expose] def declarationsWork : List ArrowDeclaration → Nat
   | [] => 1
   | declaration :: remaining =>
       declaration.inputTypes.length + 3 + declarationsWork remaining
 
-def CompileLanguageControl.stepBound : CompileLanguageControl → Nat
+@[expose] def CompileLanguageControl.stepBound : CompileLanguageControl → Nat
   | .running _ _ _ _ remaining _ => declarationsWork remaining
   | .arguments _ _ _ _ _ remaining inputCursor _ _ =>
       inputCursor.length + 2 + declarationsWork remaining

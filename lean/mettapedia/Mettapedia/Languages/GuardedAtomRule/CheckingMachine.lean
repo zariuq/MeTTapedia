@@ -1,7 +1,11 @@
-import Mettapedia.Languages.GuardedAtomRule.Evidence
-import Mettapedia.OSLF.NativeTypes.Certificates.DerivationGraph
-import Mettapedia.Machines.Cursor.ProofChecking
-import Mettapedia.GSLT.Distinction.SimulationComposition
+module
+
+public import Mettapedia.Languages.GuardedAtomRule.Evidence
+public import Mettapedia.OSLF.NativeTypes.Certificates.DerivationGraph
+public import Mettapedia.Machines.Cursor.ProofChecking
+public import Mettapedia.GSLT.Distinction.SimulationComposition
+
+@[expose] public section
 
 /-!
 # Checking realizations of the guarded atom-rule calculus
@@ -58,3 +62,5 @@ theorem meaning_iff_common_graph (rows : List OSLFCore.Atom) (judgment : Judgmen
     (PresentationGraph.nonempty_derivation_iff_graph (P := presentation rows) (0 : Nat) judgment)
 
 end Mettapedia.Languages.GuardedAtomRule.CheckingMachine
+
+end

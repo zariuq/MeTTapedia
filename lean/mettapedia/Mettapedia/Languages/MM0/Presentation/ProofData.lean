@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Kernel.ProofChecking
-import Mettapedia.Languages.MM0.Presentation.ConversionCorrespondence
+module
+
+public import Mettapedia.Languages.MM0.Kernel.ProofChecking
+public import Mettapedia.Languages.MM0.Presentation.ConversionCorrespondence
 
 /-!
 # MM0 supplied proofs and theorem declarations as data
@@ -8,6 +10,9 @@ The theorem store is an input to checking. Entries retain their formal
 context, ordered hypotheses and conclusion. Admission of that store is a
 separate operation; lookup never adds the requested conclusion to it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

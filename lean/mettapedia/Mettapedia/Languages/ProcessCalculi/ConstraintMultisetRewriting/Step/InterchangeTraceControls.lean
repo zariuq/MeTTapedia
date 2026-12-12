@@ -1,7 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.InterchangeTrace
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventTraceControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.InterchangeTrace
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventTraceControls
 
 /-! # Actual interchanges and an extra identification in the existing trace quotient -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

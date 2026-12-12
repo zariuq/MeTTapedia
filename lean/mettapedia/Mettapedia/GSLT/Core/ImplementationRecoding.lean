@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.SemanticImplementation
+module
+
+public import Mettapedia.GSLT.Core.SemanticImplementation
 
 /-!
 # Faithful implementations under a change of host representation
@@ -8,6 +10,8 @@ faithfulness, step soundness, and equation-class completeness. This is a
 mathematical change of representation, not a claim that arbitrary physical
 materials realize the supplied transition relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

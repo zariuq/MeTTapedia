@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSerializationReadback
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSerializationReadback
 
 /-!
 # Actual communication preserves serialized code admission
@@ -8,6 +10,9 @@ Closed communicated code retains its checked literal signatures. Quotations
 remain opaque and carry closed admitted code; eliminating a receiver binder
 therefore never opens a quoted scope or manufactures a purse.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

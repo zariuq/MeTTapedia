@@ -1,0 +1,3 @@
+; There are two ways to build a Boolean. Check the same equation at both.
+(given b Bool)
+(prove double-not (= (not (not b)) b) (cases b))

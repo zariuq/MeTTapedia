@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ProgressObservation
+module
+
+public import Mettapedia.Machines.ProgressObservation
 
 /-!
 # Boundaries of administrative progress
@@ -11,6 +13,8 @@ An infinitely branching countdown has well-founded administrative work but no
 natural-number potential. Empty event fibres and an unreachable erased loop
 separate progress of existing executions from existence and loaded-state claims.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

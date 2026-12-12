@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
+module
+
+public import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
 
 /-!
 # LanguageEqCategory
@@ -6,6 +8,9 @@ import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
 Conservative category-style packaging for the `Eq`-specialized language
 morphisms from `LanguageMorphism`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.LanguageEqCategory
 

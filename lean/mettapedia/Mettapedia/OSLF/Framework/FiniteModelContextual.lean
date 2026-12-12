@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.FiniteModels
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.OSLF.Framework.FiniteModels
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # Finite-model certificates for the contextual semantics
@@ -23,6 +25,9 @@ way (`outerValuation`). Premises other than congruences between metavariables ar
 language's evaluator; the verdicts hold for every evaluator that only adds bindings (`BaseExtends`), which
 is every evaluator when all premises are congruences (`baseExtends_of_congruencesOnly`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,11 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayGeneration
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeIntroductionComputationReplay
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeConvertedIntroductionComputation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Contextual.NativeCheckedJudgmentPresheaf
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayGeneration
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeIntroductionComputationReplay
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeConvertedIntroductionComputation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Contextual.NativeCheckedJudgmentPresheaf
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Native computation beneath result-conversion certificates
@@ -17,6 +21,9 @@ evidence. Direct introductions keep their previous output certificates;
 converted premises use computed component alignment. Declared native roots
 and reduction below term constructors remain separate execution obligations.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -243,9 +250,9 @@ namespace Controls
 
 open NativeRelatorConversionChecking.Examples (ground)
 
-private def zero : Tower.Head := .sort Tower.zero
-private def one : Tower.Head := .sort (.succ Tower.zero)
-private def two : Tower.Head := .sort (.succ (.succ Tower.zero))
+def zero : Tower.Head := .sort Tower.zero
+def one : Tower.Head := .sort (.succ Tower.zero)
+def two : Tower.Head := .sort (.succ (.succ Tower.zero))
 
 def universeApplication : Tower.Tm 0 := .app (.lam (.var 0)) ground
 

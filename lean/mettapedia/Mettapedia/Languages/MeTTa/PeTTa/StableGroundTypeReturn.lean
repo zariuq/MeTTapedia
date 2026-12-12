@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StableGroundTypeQueries
-import Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutputSpineRecursive
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StableGroundTypeQueries
+public import Mettapedia.Languages.MeTTa.PeTTa.IndependentTypeOutputSpineRecursive
 
 /-! Bound return queries for ground uninterpreted values. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

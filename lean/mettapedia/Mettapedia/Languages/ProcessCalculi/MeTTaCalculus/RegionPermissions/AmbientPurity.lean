@@ -1,5 +1,8 @@
-import Mathlib.Tactic
-import Mettapedia.Logic.LP.FiniteDependencyClosure
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Tactic
+public import Mettapedia.Logic.LP.FiniteDependencyClosure
 
 /-!
 # An effect gate kept as an ambient flag: what it guarantees, and what each entry point must keep
@@ -27,6 +30,8 @@ which installs or copies a flag must keep (`Covers` after the entry). Capabiliti
 guarantee local: a computation that was never given an effect capability cannot perform the effect,
 wherever and whenever it runs (`InteractionTypes.Facets`, `AuthorityRun.authority_mono`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -90,7 +95,8 @@ the observation from one borrowed from its current caller. -/
 structure BoundaryPurity where
   owned : Bool
   borrowed : Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.AmbientPurity.BoundaryPurity
 
 /-- The flag needed for effect admission forgets which boundary supplied it. -/
 def BoundaryPurity.combined (p : BoundaryPurity) : Bool := p.owned || p.borrowed
@@ -101,7 +107,8 @@ inductive BoundaryDecision where
   | admitted
   | ownedRefusal
   | callerRefusal
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.AmbientPurity.BoundaryDecision
 
 def BoundaryPurity.decision (p : BoundaryPurity) : BoundaryDecision :=
   if p.borrowed then .callerRefusal else if p.owned then .ownedRefusal else .admitted
@@ -321,10 +328,10 @@ theorem refusingScopes_controls :
     admits [true, false, true] true = false ∧
     refusingScopes [(1, false), (2, false)] = ([] : List Nat) := by decide
 
-private def branchParents (scope : Fin 3) : Finset (Fin 3) :=
+def branchParents (scope : Fin 3) : Finset (Fin 3) :=
   if scope = 0 then {1, 2} else ∅
 
-private def branchPure (scope : Fin 3) : Bool := scope == 1 || scope == 2
+def branchPure (scope : Fin 3) : Bool := scope == 1 || scope == 2
 
 /-- Two incomparable parents both deny; the unrestricted root cannot replace
 either one. -/

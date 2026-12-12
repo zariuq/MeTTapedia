@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceSemantics
-import Mettapedia.GSLT.Core.InteractionEvent
-import Mettapedia.TypeTheory.GuardEvidenceComprehension
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceSemantics
+public import Mettapedia.GSLT.Core.InteractionEvent
+public import Mettapedia.TypeTheory.GuardEvidenceComprehension
 
 /-!
 # Typed occurrence histories and native receipt families
@@ -9,6 +11,9 @@ Complete equation paths and primitive origins are retained beside target
 certificates. The interaction event is indexed by original declaration and
 typed occurrence address, rather than by a common target alone.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

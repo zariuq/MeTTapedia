@@ -1,19 +1,21 @@
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Algebra.Module.Rat
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.LinearAlgebra.Basis.Defs
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.NumberTheory.Real.Irrational
-import Mathlib.Topology.Algebra.Module.Basic
-import Mathlib.Topology.Algebra.Order.Archimedean
-import Mathlib.Topology.Constructions.SumProd
-import Mathlib.Topology.Instances.RealVectorSpace
-import Mathlib.Topology.Order.Basic
-import Mettapedia.ProbabilityTheory.Cox.Basic
+module
 
-import KnuthSkilling.Multiplicative.FunctionalEquation
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Algebra.Module.Rat
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.LinearAlgebra.Basis.Defs
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.NumberTheory.Real.Irrational
+public import Mathlib.Topology.Algebra.Module.Basic
+public import Mathlib.Topology.Algebra.Order.Archimedean
+public import Mathlib.Topology.Constructions.SumProd
+public import Mathlib.Topology.Instances.RealVectorSpace
+public import Mathlib.Topology.Order.Basic
+public import Mettapedia.ProbabilityTheory.Cox.Basic
+
+public import KnuthSkilling.Multiplicative.FunctionalEquation
 
 /-!
 # Algebraic nonuniqueness and the order boundary
@@ -24,6 +26,8 @@ unital, but omit range and monotonicity as well as continuity. They do not
 isolate continuity as a necessary Cox hypothesis. Their explicit range and
 order failures make that boundary observable.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Cox.DiscontinuousCounterexample
 
@@ -137,7 +141,7 @@ def standardUnitalRule : AssociativeUnitalRule where
 
 /-! ### Swap-based conjunction rules (explicit discontinuous models) -/
 
-private def swapF (b : ℝ) : ℝ → ℝ → ℝ := fun x y =>
+def swapF (b : ℝ) : ℝ → ℝ → ℝ := fun x y =>
   (Equiv.swap (0 : ℝ) b).symm ((Equiv.swap (0 : ℝ) b) x + (Equiv.swap (0 : ℝ) b) y - 1)
 
 private lemma swapF_assoc (b : ℝ) : ∀ x y z, swapF b (swapF b x y) z = swapF b x (swapF b y z) := by

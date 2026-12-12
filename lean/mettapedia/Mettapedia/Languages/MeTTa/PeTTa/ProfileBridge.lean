@@ -1,6 +1,8 @@
-import MeTTailCore
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.MeTTaIL.CoreSyntaxBridge
+module
+
+public import MeTTailCore
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.CoreSyntaxBridge
 
 /-!
 # PeTTa Pattern profile conversion
@@ -13,6 +15,8 @@ uses `OSLFCore.Atom` in the core modules.
 The round-trip theorems below cover the runtime format. Rule-local bindings
 and premises that the runtime format cannot retain are rejected.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.ProfileBridge
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CostCanonicalReachablePairAlignment
-import Mettapedia.GSLT.LanguageDef.CostCanonicalTypeRoute
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostFillDeterminism
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalReachablePairAlignment
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalTypeRoute
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostFillDeterminism
 
 /-!
 # The reachable recursive type domain of the generated rho Cost language
@@ -16,6 +18,9 @@ sole bare-collection rule is excluded by the recursion's own
 non-bare-collection hypothesis, and the fixed apparatus constructors are
 discharged by direct computation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

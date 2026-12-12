@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeRelatorCompatibility
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypingGeneration
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeRelatorCompatibility
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypingGeneration
 
 /-!
 # Typed substitutions do not recover their raw source context
@@ -14,6 +16,9 @@ Both source formation and target formation remain necessary indices for
 the formed-context interpretation interface. This obstruction changes no
 typing, conversion, declaration, universe or evaluation rule.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

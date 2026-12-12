@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.SourceGSLT
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLT
 
 /-!
 # Source-derived Metamath operation presentations
@@ -12,6 +14,9 @@ same literal and lexical tables that generate the parser.
 The exporter fails closed if a production, token reference, operation, or
 policy is missing or duplicated.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.SourceGSLTOperations
 
@@ -401,7 +406,7 @@ def allCheckerPolicies : List CheckerPolicy :=
 
 /-! ## Fail-closed composition audit -/
 
-private def duplicateFree [BEq α] (values : List α) : Bool :=
+def duplicateFree [BEq α] (values : List α) : Bool :=
   values.eraseDups == values
 
 def validateNodeSpecs (specs : List NodeSpec) : Bool :=
@@ -451,7 +456,7 @@ theorem sourceOperations_selected_once :
       allSourceOperations := by
   decide
 
-private def missingProductionSpec : NodeSpec :=
+def missingProductionSpec : NodeSpec :=
   { productionLabel := "statement_invented"
     operation := .declareConstants }
 
@@ -461,7 +466,7 @@ theorem missingProduction_rejected :
     compileNodeSpec? missingProductionSpec = none := by
   decide
 
-private def duplicateOperationSpecs : List NodeSpec :=
+def duplicateOperationSpecs : List NodeSpec :=
   nodeSpecs.dropLast ++
     [{ productionLabel := "statement_block",
        operation := .declareConstants }]
@@ -474,35 +479,35 @@ theorem duplicateOperation_rejected :
 
 /-! ## MeTTa GSLT rendering -/
 
-private def renderRule (name head : String) : String :=
+def renderRule (name head : String) : String :=
   s!"    (rule {name}\n      (head {head})\n      (body))"
 
-private def renderRole (role : FoldRole) : String :=
+def renderRole (role : FoldRole) : String :=
   renderRule ("mm-fold-role-" ++ role.ruleSuffix)
     s!"(source-fold-role {role.atom})"
 
-private def renderTokenRole (binding : TokenRoleBinding) : String :=
+def renderTokenRole (binding : TokenRoleBinding) : String :=
   renderRule ("mm-fold-token-" ++ binding.ruleSuffix)
     s!"(source-fold-token {binding.lexemeReference} {binding.role.atom})"
 
-private def renderShift (binding : ShiftBinding) : String :=
+def renderShift (binding : ShiftBinding) : String :=
   renderRule ("mm-fold-shift-" ++ binding.role.ruleSuffix)
     s!"(source-fold-shift {binding.role.atom} {binding.operation.atom})"
 
-private def renderNode (binding : NodeBinding) : String :=
+def renderNode (binding : NodeBinding) : String :=
   renderRule ("mm-fold-node-" ++ binding.operation.foldRuleSuffix) <|
     s!"(source-fold-node {binding.source.label} {binding.operation.atom} " ++
       s!"{binding.contract.render})"
 
-private def renderCheckerEffect (operation : SourceOperation) : String :=
+def renderCheckerEffect (operation : SourceOperation) : String :=
   renderRule ("mm-checker-" ++ operation.ruleSuffix)
     s!"(source-checker-effect {operation.atom} {operation.checkerEffect})"
 
-private def renderCheckerPolicy (policy : CheckerPolicy) : String :=
+def renderCheckerPolicy (policy : CheckerPolicy) : String :=
   renderRule ("mm-checker-policy-" ++ policy.ruleSuffix)
     s!"(source-checker-policy {policy.checkerAtom} {policy.valueAtom})"
 
-private def renderPresentation
+def renderPresentation
     (name : String) (rules : List String) : String :=
   s!"(gslt-presentation-v1 {name}\n" ++
     "  (signature)\n" ++

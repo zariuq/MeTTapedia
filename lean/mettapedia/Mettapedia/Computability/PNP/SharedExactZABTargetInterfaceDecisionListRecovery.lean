@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceDecisionList
+module
+
+public import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceDecisionList
 
 /-!
 # P vs NP grassroots: shared exact ZAB decision-list recovery interface
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceDecisionList
 This module packages the recovery wrapper for the shared exact ZAB
 decision-list route.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWords
-import Mettapedia.GSLT.Compilation.EvaluationSourceInventory
-import Mettapedia.GSLT.Compilation.EvaluationStructuralLowering
-import Mettapedia.GSLT.Control.LocalStrategyRootRestriction
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWords
+public import Mettapedia.GSLT.Compilation.EvaluationSourceInventory
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralLowering
+public import Mettapedia.GSLT.Control.LocalStrategyRootRestriction
 
 /-! # Root restrictions on executable, named evaluation contexts
 
@@ -9,6 +11,9 @@ A return from any successful field call rebuilds the same parent head. A
 value-root restriction therefore specializes throughout a finite frame run,
 including under binders. Candidate testing uses the actual reference matcher.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.ValueRoots
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep

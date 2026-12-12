@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
+module
+
+public import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
 
 /-!
 # Metavariables as slots in a finite frame
@@ -18,6 +20,8 @@ References: explicit substitutions (Abadi, Cardelli, Curien, Lévy);
 contextual metavariables (Nanevski, Pfenning, Pientka); Vampire banks
 generalised to one bank per goal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

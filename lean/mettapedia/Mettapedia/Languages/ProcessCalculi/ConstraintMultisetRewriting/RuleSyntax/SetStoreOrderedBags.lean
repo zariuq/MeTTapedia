@@ -1,8 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreCompletion
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.OrderedFinite
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Maximal
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreCompletion
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.OrderedFinite
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Maximal
 
 /-! # Complete ordered bags and the existing maximal discipline -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -36,22 +40,22 @@ theorem reopenBag_ordered_keys (slots : signature.vars ≃ ℕ) (firings : List 
 omit [DecidableEq signature.vars] [DecidableEq signature.constants] [DecidableEq signature.functionSymbols] in
 theorem symmetric_of_ordered (first second : F (P := P)) (same : firingKey first = firingKey second) :
     SymmetricMatches.identity.key first = SymmetricMatches.identity.key second := by
-  have rule := congrArg Prod.fst same
+  have site : first.site = second.site := congrArg Prod.fst same
+  have rule : first.rule = second.rule := by rw [← first.rule_site, ← second.rule_site, site]
   have takes := congrArg (fun key => key.2.1) same
   have reads := congrArg (fun key => key.2.2) same
   apply congrArg SymmetricMatches.Presentation.key
   simp only [SymmetricMatches.presentation]
-  change first.rule = second.rule at rule
   change first.selection.taken = second.selection.taken at takes
   change first.selection.read = second.selection.read at reads
   rw [rule, takes, reads]
 
 theorem exists_ordered_every_bag (slots : signature.vars ≃ ℕ) (rows : Finset (Term signature))
     (ground : GroundRows rows) (pure : ∀ rule ∈ P, Propagates rule)
-    (rules : List (Rule (Terms (Term signature)))) (covers : ∀ rule ∈ P, rule ∈ rules) :
-    ∃ bag : SetStore.Candidate P, bag.AdmitsEvery X (SetStore.represent rows) P := by
+    (sites : List P.Site) (covers : ∀ i, i ∈ sites) :
+    ∃ bag : SetStore.Candidate P, bag.AdmitsEvery X (SetStore.represent rows) P.support := by
   obtain ⟨representatives, distinct, admitted, complete⟩ :=
-    SymmetricMatches.finite_ordered_representatives (SetStore.represent rows) rules covers
+    SymmetricMatches.finite_ordered_representatives (SetStore.represent rows) sites covers
   refine ⟨reopenBag slots representatives, reopenBag_own slots rows ground pure representatives admitted,
     (fun m _ => m.member), ?_, ?_⟩
   · change ((reopenBag slots representatives).members.map Member.key).Nodup
@@ -62,7 +66,7 @@ theorem exists_ordered_every_bag (slots : signature.vars ≃ ℕ) (rows : Finset
     exact complete f yes
 
 theorem ordered_complete_is_symmetric_complete (rows : Finset (Term signature)) (bag : SetStore.Candidate P)
-    (complete : bag.Complete X (SetStore.represent rows) P) :
+    (complete : bag.Complete X (SetStore.represent rows) P.support) :
     bag.CompleteBy X (SetStore.represent rows) SymmetricMatches.identity (· ∈ (Set.univ : Set _)) := by
   intro f _ yes
   obtain ⟨member, inside, same⟩ := List.mem_map.mp (complete f f.member yes)
@@ -72,7 +76,7 @@ theorem ordered_complete_is_symmetric_complete (rows : Finset (Term signature)) 
 
 theorem ordered_every_is_maximal (rows : Finset (Term signature)) (ground : GroundRows rows)
     (pure : ∀ rule ∈ P, Propagates rule) (bag : SetStore.Candidate P)
-    (every : bag.AdmitsEvery X (SetStore.represent rows) P) :
+    (every : bag.AdmitsEvery X (SetStore.represent rows) P.support) :
     bag.AdmitsMaximal X (SetStore.represent rows) := by
   refine ⟨every.admits, every.2.2.1, ?_⟩
   intro other admitted _ _ key member
@@ -86,11 +90,11 @@ theorem ordered_every_is_maximal (rows : Finset (Term signature)) (ground : Grou
 
 theorem exists_maximal_complete_bag (slots : signature.vars ≃ ℕ) (rows : Finset (Term signature))
     (ground : GroundRows rows) (pure : ∀ rule ∈ P, Propagates rule)
-    (rules : List (Rule (Terms (Term signature)))) (covers : ∀ rule ∈ P, rule ∈ rules) :
+    (sites : List P.Site) (covers : ∀ i, i ∈ sites) :
     ∃ bag : SetStore.Candidate P,
       bag.AdmitsOwn X (SetStore.represent rows) ∧ bag.AdmitsMaximal X (SetStore.represent rows) ∧
         bag.CompleteBy X (SetStore.represent rows) SymmetricMatches.identity (· ∈ (Set.univ : Set _)) := by
-  obtain ⟨bag, every⟩ := exists_ordered_every_bag slots rows ground pure rules covers
+  obtain ⟨bag, every⟩ := exists_ordered_every_bag slots rows ground pure sites covers
   exact ⟨bag, every.1, ordered_every_is_maximal rows ground pure bag every,
     ordered_complete_is_symmetric_complete rows bag every.2.2.2⟩
 

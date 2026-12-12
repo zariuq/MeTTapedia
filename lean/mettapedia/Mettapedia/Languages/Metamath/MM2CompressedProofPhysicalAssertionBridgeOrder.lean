@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalNormalHandoff
+module
 
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalNormalHandoff
+import all Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalNormalHandoff
+import all Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalDecoratedAssertionLaunch
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeOrderedPresentation
 /-!
 # Scheduler order at the compressed assertion handoff
 
@@ -7,6 +11,9 @@ The normal-dispatch bridge must run before the dormant assertion rejoin.  This
 module records the exact physical MORK scheduler comparison independently of
 the surrounding assertion state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.M0GCIndexedBodyAddressByteMachineRealization
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.LanguageDef.M0GCIndexedBodyAddressByteMachineRealization
+public import Mathlib.Tactic
+import all Batteries.Data.Except
 
 /-!
 # On-demand M0GC body-record loads in the checked byte-machine
@@ -27,6 +30,9 @@ contents or cross-table references, compute the body checksum, replay a proof,
 emit C, or implement the official MM0/MMB format.  Register assignments are
 proof-oriented and not a claim of final allocation quality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

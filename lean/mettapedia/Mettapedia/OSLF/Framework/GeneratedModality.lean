@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RedexPosition
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.OSLF.Framework.RedexPosition
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # The generated rely-possibly modality and its soundness
@@ -29,6 +31,9 @@ indices of the authored elements but not those of anything beyond them.
 `StablePath` is exactly the condition under which the decomposition commutes
 with instantiation, and the rho communication redex satisfies it.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.GeneratedModality
 

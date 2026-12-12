@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.ScopedJudgments
+module
+
+public import Mettapedia.Logic.TierZero.ScopedJudgments
 
 /-! # Specializing scoped instances into a finite flat rule image
 
@@ -8,6 +10,8 @@ An installation may specialize any finite menu of rule witnesses and contexts.
 It can serve many certificates. A missing or malformed entry refuses that instruction.
 The general checker remains available for instances outside an installation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Scoped.Flat

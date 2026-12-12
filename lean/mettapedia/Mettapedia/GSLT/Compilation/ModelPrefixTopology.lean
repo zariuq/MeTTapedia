@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.PrefixTopology
-import Mettapedia.GSLT.Compilation.TemporalOpenWords
+module
+
+public import Mettapedia.GSLT.Core.PrefixTopology
+public import Mettapedia.GSLT.Compilation.TemporalOpenWords
 
 /-! # Finite evidence relative to a model's admissible streams
 
@@ -8,6 +10,9 @@ observation. Good and bad prefixes describe the open and closed sets
 of this subspace. Compactness of the admissible streams is sufficient
 for a uniform lookahead on a relatively clopen property.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ModelPrefixTopology

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelExecution.DuplicatorPrograms
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelExecution.DuplicatorPrograms
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
 
 /-!
 # Worker arenas grow with the COMMs; task regions hold what the live tasks need
@@ -34,6 +36,9 @@ builds (`Runtime.work`), while the task that found the match runs.
 The working memory of a COMM in progress lives in the finder's region until the COMM ends; it is
 `Runtime.work` of that COMM, a function of the COMM's two parties.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

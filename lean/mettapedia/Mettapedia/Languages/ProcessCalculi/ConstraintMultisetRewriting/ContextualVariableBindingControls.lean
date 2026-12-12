@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualVariableBinding
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRenamingInverseControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidSolver
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualVariableBinding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRenamingInverseControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidSolver
 
 /-!
 # Variable binding accepts ambient ports and rejects undeclared capture
@@ -12,6 +14,8 @@ projections solve the equation but cannot both factor through a single
 chosen projection; the completeness theorem must retain its injectivity
 hypothesis.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

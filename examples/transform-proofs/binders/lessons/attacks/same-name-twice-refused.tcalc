@@ -1,0 +1,3 @@
+; Two hypotheses of a theorem under one name. Refused.
+(theorem dup-first-ih ((h (typed $e $T)) (h (typed (app $x $y) $T2))) (eq base (arrow base base))
+  (induct h (T_App (f a) (ih f h))))

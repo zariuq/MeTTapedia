@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.ContinualLearning.ElasticWeightConsolidation
-import Mathlib.Analysis.InnerProductSpace.PiL2
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.ElasticWeightConsolidation
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Memory-aware synapses: online output sensitivity and its boundaries
@@ -21,6 +23,8 @@ comparisons: output sensitivity is parameterization-dependent.  A two-factor
 rescaling can preserve the represented function exactly while transferring
 importance between its factors.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 
@@ -249,10 +253,10 @@ theorem squaredNormSensitivity_smul
     real_inner_smul_right, abs_mul]
   ring
 
-private def firstAxis : EuclideanSpace ℝ (Fin 2) :=
+def firstAxis : EuclideanSpace ℝ (Fin 2) :=
   EuclideanSpace.single 0 1
 
-private def secondAxis : EuclideanSpace ℝ (Fin 2) :=
+def secondAxis : EuclideanSpace ℝ (Fin 2) :=
   EuclideanSpace.single 1 1
 
 private theorem secondAxis_ne_zero : secondAxis ≠ 0 := by

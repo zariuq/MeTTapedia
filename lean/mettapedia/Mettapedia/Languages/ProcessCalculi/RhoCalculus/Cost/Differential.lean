@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Encoding
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Encoding
 
 /-!
 # Executable cost-rho conformance boundary
@@ -7,6 +9,9 @@ The request and outcome types below are the versioned JSON boundary used by
 bounded differential tests.  Evaluation first decodes the wire term and then
 runs the independent raw-syntax causal-prefix machine.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

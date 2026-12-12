@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.SharedExactABCompressionObstructionFeatureRecovery
-import Mettapedia.Computability.PNP.SharedExactABFeatureERMInterfaceAffine
-import Mettapedia.Computability.PNP.SharedExactABFeatureERMInterfaceSparseThreshold
+module
+
+public import Mettapedia.Computability.PNP.SharedExactABCompressionObstructionFeatureRecovery
+public import Mettapedia.Computability.PNP.SharedExactABFeatureERMInterfaceAffine
+public import Mettapedia.Computability.PNP.SharedExactABFeatureERMInterfaceSparseThreshold
 
 /-!
 # BitVec surface bounds for shared exact feature ERM wrappers
@@ -8,6 +10,8 @@ import Mettapedia.Computability.PNP.SharedExactABFeatureERMInterfaceSparseThresh
 This module lifts the shared affine-feature and sparse-threshold obstructions to
 the final exact ERM recovery interfaces.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

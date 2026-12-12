@@ -1,7 +1,9 @@
-import Mettapedia.ProbabilityTheory.Hypercube.KnuthSkilling.Connection
-import Mettapedia.ProbabilityTheory.Hypercube.KnuthSkilling.Neighbors
-import Mettapedia.ProbabilityTheory.Hypercube.KnuthSkilling.Proofs
-import Mettapedia.ProbabilityTheory.Hypercube.KnuthSkilling.Theory
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.KnuthSkilling.Connection
+public import Mettapedia.ProbabilityTheory.Hypercube.KnuthSkilling.Neighbors
+public import Mettapedia.ProbabilityTheory.Hypercube.KnuthSkilling.Proofs
+public import Mettapedia.ProbabilityTheory.Hypercube.KnuthSkilling.Theory
 
 /-!
 # Hypercube ↔ Knuth–Skilling (aggregator)
@@ -18,3 +20,5 @@ standalone K&S external (`KnuthSkilling.Core.*`, `KnuthSkilling.Additive.*`) and
 the verified Hypercube core (`Hypercube.Basic`, `Hypercube.ThetaSemantics`,
 `Hypercube.ScaleDichotomy`).
 -/
+
+@[expose] public section

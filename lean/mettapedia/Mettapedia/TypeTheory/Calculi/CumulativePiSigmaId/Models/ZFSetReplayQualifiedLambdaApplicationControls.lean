@@ -1,6 +1,36 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayQualifiedApplicationControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedLambdaApplicationCoherence
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedHigherOrderApplication
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayQualifiedApplicationControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedLambdaApplicationCoherence
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedHigherOrderApplication
+
+public meta import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayQualifiedApplicationControls
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayQualifiedApplicationControls
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedLambdaApplicationCoherence
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedLambdaApplicationCoherence
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedHigherOrderApplication
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedHigherOrderApplication
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # Computed-argument controls for common-lambda application coherence
@@ -37,16 +67,13 @@ open ZFSetReplayComputedArgumentControls (program lowerCode upperCode lower_chec
 
 universe u
 
-private abbrev zero : Tower.Head := .sort Tower.zero
-private abbrev one : Tower.Head := .sort (.succ Tower.zero)
-private abbrev two : Tower.Head := .sort (.succ (.succ Tower.zero))
 private abbrev lowerLevel : Tower.Head :=
   .sort (.max (.succ Tower.zero) (.max (.succ (.succ Tower.zero)) (.succ (.succ Tower.zero))))
 private abbrev projectedLowerLevel : Tower.Head :=
   .sort (.max (.succ Tower.zero) (.succ (.succ Tower.zero)))
 private abbrev projectedUpperLevel : Tower.Head :=
   .sort (.max (.succ (.succ Tower.zero)) (.succ (.succ Tower.zero)))
-private abbrev Replay (m : Nat) := Code Tower.Head NoConversion m
+abbrev Replay (m : Nat) := Code Tower.Head NoConversion m
 
 /-- A depth-`k` computation and a depth-`k+1` computation are separately
 accepted as arguments to the dependent lambda, and their checked
@@ -65,8 +92,8 @@ theorem successive_computed_applications_agree (h : CofinalInaccessibles.{u})
       ∀ env, valid h env → left.value env = right.value env := by
   let heads := interpretHead h ∅ (twoCode h).1 (fun _ => 0)
   have formationChecked : check Tower.rules noConversionCheck context
-      (.pi (.head zero) pairType) (.head lowerLevel) lowerFormation = true := by decide
-  have bodyChecked : check Tower.rules noConversionCheck (.snoc context (.head zero))
+      (.pi (.head (.sort Tower.zero : Tower.Head)) pairType) (.head lowerLevel) lowerFormation = true := by decide
+  have bodyChecked : check Tower.rules noConversionCheck (.snoc context (.head (.sort Tower.zero : Tower.Head)))
       body pairType lowerBodyCode = true := by decide
   have bodyQualified : lowerBodyCode.neutralEliminations body pairType = true := by decide
   have levelUniverse : Tower.rules.isUniverse lowerLevel := by decide
@@ -75,7 +102,7 @@ theorem successive_computed_applications_agree (h : CofinalInaccessibles.{u})
       TowerDecisions.headTarget FormationSensitive.towerUniverseRegularity
       successor_qualified (universeModel h ∅ (twoCode h).1 (fun _ => 0) (twoCode h).2)
       (empty_constants_model heads constants) context contextCode context_checked
-      (context_assembles h constants) (.head zero) pairType body lowerLevel lowerLevel
+      (context_assembles h constants) (.head (.sort Tower.zero : Tower.Head)) pairType body lowerLevel lowerLevel
       levelUniverse levelUniverse lowerFormation lowerFormation (lowerCode depth)
       (lowerCode (depth + 1)) lowerBodyCode lowerBodyCode (program depth)
       (program (depth + 1)) (.var 0) .var .var formationChecked formationChecked
@@ -89,24 +116,24 @@ dependent pair. Projection was not in the former structural fragment. -/
 def projectedBody : Tower.Tm 2 := .fst body
 
 def projectedLowerBodyCode : Replay 2 :=
-  .fstElim (.id (.head one) (.var 0) (.var 0)) lowerBodyCode
+  .fstElim (.id (.head (.sort (.succ Tower.zero) : Tower.Head)) (.var 0) (.var 0)) lowerBodyCode
 
 def projectedUpperBodyCode : Replay 2 :=
-  .fstElim (.id (.head one) (.var 0) (.var 0)) upperBodyCode
+  .fstElim (.id (.head (.sort (.succ Tower.zero) : Tower.Head)) (.var 0) (.var 0)) upperBodyCode
 
-def projectedLowerFormation : Replay 1 := .piForm one two .headType .headType
-def projectedUpperFormation : Replay 1 := .piForm two two .headType .headType
+def projectedLowerFormation : Replay 1 := .piForm (.sort (.succ Tower.zero) : Tower.Head) (.sort (.succ (.succ Tower.zero)) : Tower.Head) .headType .headType
+def projectedUpperFormation : Replay 1 := .piForm (.sort (.succ (.succ Tower.zero)) : Tower.Head) (.sort (.succ (.succ Tower.zero)) : Tower.Head) .headType .headType
 
 def projectedProgram (depth : Nat) : Tower.Tm 1 :=
   .app (.lam projectedBody) (program depth)
 
 def projectedLowerCode (depth : Nat) : Replay 1 :=
-  .appElim (.head zero) (.head one)
+  .appElim (.head (.sort Tower.zero : Tower.Head)) (.head (.sort (.succ Tower.zero) : Tower.Head))
     (.lamIntro projectedLowerLevel projectedLowerFormation projectedLowerBodyCode)
     (lowerCode depth)
 
 def projectedUpperCode (depth : Nat) : Replay 1 :=
-  .appElim (.head one) (.head one)
+  .appElim (.head (.sort (.succ Tower.zero) : Tower.Head)) (.head (.sort (.succ Tower.zero) : Tower.Head))
     (.lamIntro projectedUpperLevel projectedUpperFormation projectedUpperBodyCode)
     (upperCode depth)
 
@@ -114,17 +141,17 @@ theorem projected_body_supported :
     ZFSetTypeExpressionInterpretation.supported projectedBody = true := by decide
 
 theorem projected_lower_checked (depth : Nat) :
-    check Tower.rules noConversionCheck context (projectedProgram depth) (.head one)
+    check Tower.rules noConversionCheck context (projectedProgram depth) (.head (.sort (.succ Tower.zero) : Tower.Head))
       (projectedLowerCode depth) = true := by
   change ((true && check Tower.rules noConversionCheck context (program depth)
-    (.head zero) (lowerCode depth)) && true) = true
+    (.head (.sort Tower.zero : Tower.Head)) (lowerCode depth)) && true) = true
   simpa only [Bool.true_and, Bool.and_true] using lower_checked depth
 
 theorem projected_upper_checked (depth : Nat) :
-    check Tower.rules noConversionCheck context (projectedProgram depth) (.head one)
+    check Tower.rules noConversionCheck context (projectedProgram depth) (.head (.sort (.succ Tower.zero) : Tower.Head))
       (projectedUpperCode depth) = true := by
   change ((true && check Tower.rules noConversionCheck context (program depth)
-    (.head one) (upperCode depth)) && true) = true
+    (.head (.sort (.succ Tower.zero) : Tower.Head)) (upperCode depth)) && true) = true
   simpa only [Bool.true_and, Bool.and_true] using upper_checked depth
 
 /-- A nontrivial dependent body first constructs a proof-carrying pair and
@@ -134,20 +161,20 @@ theorem projected_computed_applications_agree (h : CofinalInaccessibles.{u})
     (constants : DeclName → ZFSet.{u}) (depth : Nat) :
     ∃ lower upper : Meaning.{u} 1,
       assemble (interpretHead h ∅ (twoCode h).1 (fun _ => 0)) constants
-        (projectedLowerCode depth) (projectedProgram depth) (.head one) = some lower ∧
+        (projectedLowerCode depth) (projectedProgram depth) (.head (.sort (.succ Tower.zero) : Tower.Head)) = some lower ∧
       assemble (interpretHead h ∅ (twoCode h).1 (fun _ => 0)) constants
-        (projectedUpperCode depth) (projectedProgram depth) (.head one) = some upper ∧
+        (projectedUpperCode depth) (projectedProgram depth) (.head (.sort (.succ Tower.zero) : Tower.Head)) = some upper ∧
       ∀ env, valid h env → lower.value env = upper.value env := by
   let heads := interpretHead h ∅ (twoCode h).1 (fun _ => 0)
   exact qualified_cross_domain_lambda_applications_coherent heads constants Tower.rules
     TowerDecisions.headTarget FormationSensitive.towerUniverseRegularity
     successor_qualified (universeModel h ∅ (twoCode h).1 (fun _ => 0) (twoCode h).2)
     (empty_constants_model heads constants) context contextCode context_checked
-    (context_assembles h constants) (.head zero) (.head one) (.head one) (.head one)
+    (context_assembles h constants) (.head (.sort Tower.zero : Tower.Head)) (.head (.sort (.succ Tower.zero) : Tower.Head)) (.head (.sort (.succ Tower.zero) : Tower.Head)) (.head (.sort (.succ Tower.zero) : Tower.Head))
     projectedBody projectedLowerLevel projectedUpperLevel projectedLowerFormation
     projectedUpperFormation (lowerCode depth) (upperCode depth)
     projectedLowerBodyCode projectedUpperBodyCode (program depth) (program depth)
-    (.var 0) .var (.cumul zero .var) (projected_lower_checked depth)
+    (.var 0) .var (.cumul (.sort Tower.zero : Tower.Head) .var) (projected_lower_checked depth)
     (projected_upper_checked depth) (lower_argument_qualified depth)
     (upper_argument_qualified depth) (lower_argument_path depth)
     (upper_argument_path depth) rfl projected_body_supported
@@ -159,17 +186,17 @@ theorem projected_lower_returns_input (h : CofinalInaccessibles.{u})
     (constants : DeclName → ZFSet.{u}) (depth : Nat) :
     ∃ result : Meaning.{u} 1,
       assemble (interpretHead h ∅ (twoCode h).1 (fun _ => 0)) constants
-        (projectedLowerCode depth) (projectedProgram depth) (.head one) = some result ∧
+        (projectedLowerCode depth) (projectedProgram depth) (.head (.sort (.succ Tower.zero) : Tower.Head)) = some result ∧
       ∀ env, valid h env → result.value env = env 0 := by
   let heads := interpretHead h ∅ (twoCode h).1 (fun _ => 0)
   have formationChecked : check Tower.rules noConversionCheck context
-      (.pi (.head zero) (.head one)) (.head projectedLowerLevel)
+      (.pi (.head (.sort Tower.zero : Tower.Head)) (.head (.sort (.succ Tower.zero) : Tower.Head))) (.head projectedLowerLevel)
       projectedLowerFormation = true := by decide
-  have bodyChecked : check Tower.rules noConversionCheck (.snoc context (.head zero))
-      projectedBody (.head one) projectedLowerBodyCode = true := by decide
+  have bodyChecked : check Tower.rules noConversionCheck (.snoc context (.head (.sort Tower.zero : Tower.Head)))
+      projectedBody (.head (.sort (.succ Tower.zero) : Tower.Head)) projectedLowerBodyCode = true := by decide
   obtain ⟨formed, atFormation, product⟩ := accepted_assembles heads constants
     Tower.rules noConversionCheck projectedLowerFormation formationChecked
-  obtain ⟨domain, atDomain⟩ := product (.head zero) (.head one) rfl
+  obtain ⟨domain, atDomain⟩ := product (.head (.sort Tower.zero : Tower.Head)) (.head (.sort (.succ Tower.zero) : Tower.Head)) rfl
   obtain ⟨bodyMeaning, atBody, _⟩ := accepted_assembles heads constants
     Tower.rules noConversionCheck projectedLowerBodyCode bodyChecked
   obtain ⟨arg, atArg, _⟩ := accepted_assembles heads constants
@@ -182,12 +209,12 @@ theorem projected_lower_returns_input (h : CofinalInaccessibles.{u})
     TowerDecisions.headTarget FormationSensitive.towerUniverseRegularity
     successor_qualified (universeModel h ∅ (twoCode h).1 (fun _ => 0) (twoCode h).2)
     (empty_constants_model heads constants) context contextCode (valid h)
-    context_checked (context_assembles h constants) projectedLowerLevel (.head zero)
-    (.head one) projectedLowerFormation formed domain formationChecked atFormation
+    context_checked (context_assembles h constants) projectedLowerLevel (.head (.sort Tower.zero : Tower.Head))
+    (.head (.sort (.succ Tower.zero) : Tower.Head)) projectedLowerFormation formed domain formationChecked atFormation
     atDomain (program depth) (lowerCode depth) arg (lower_checked depth)
     (lower_argument_qualified depth) atArg env admitted
   have appValue := application_lambda_value heads constants projectedLowerLevel
-    (.head zero) (.head one) projectedBody (program depth) projectedLowerFormation
+    (.head (.sort Tower.zero : Tower.Head)) (.head (.sort (.succ Tower.zero) : Tower.Head)) projectedBody (program depth) projectedLowerFormation
     (lowerCode depth) projectedLowerBodyCode formed arg result bodyMeaning domain
     atFormation atDomain atBody atArg atResult env inside
   obtain ⟨terminalMeaning, atTerminal, pathValue⟩ := QualifiedBetaPath.values
@@ -197,10 +224,10 @@ theorem projected_lower_returns_input (h : CofinalInaccessibles.{u})
     (empty_constants_model heads constants) contextCode (lower_argument_path depth)
     context_checked (lower_checked depth) (context_assembles h constants) arg atArg
   have bodyValue := agrees_with_type_expressions heads constants projectedLowerBodyCode
-    projectedBody (.head one) bodyMeaning projected_body_supported atBody
+    projectedBody (.head (.sort (.succ Tower.zero) : Tower.Head)) bodyMeaning projected_body_supported atBody
     (ZFSetTypeExpressionInterpretation.extend env (arg.value env))
   have terminalValue := agrees_with_type_expressions heads constants
-    (.var : Replay 1) (.var 0) (.head zero) terminalMeaning rfl atTerminal env
+    (.var : Replay 1) (.var 0) (.head (.sort Tower.zero : Tower.Head)) terminalMeaning rfl atTerminal env
   change terminalMeaning.value env = env 0 at terminalValue
   calc
     result.value env = bodyMeaning.value
@@ -218,9 +245,9 @@ theorem projected_both_return_input (h : CofinalInaccessibles.{u})
     (constants : DeclName → ZFSet.{u}) (depth : Nat) :
     ∃ lower upper : Meaning.{u} 1,
       assemble (interpretHead h ∅ (twoCode h).1 (fun _ => 0)) constants
-        (projectedLowerCode depth) (projectedProgram depth) (.head one) = some lower ∧
+        (projectedLowerCode depth) (projectedProgram depth) (.head (.sort (.succ Tower.zero) : Tower.Head)) = some lower ∧
       assemble (interpretHead h ∅ (twoCode h).1 (fun _ => 0)) constants
-        (projectedUpperCode depth) (projectedProgram depth) (.head one) = some upper ∧
+        (projectedUpperCode depth) (projectedProgram depth) (.head (.sort (.succ Tower.zero) : Tower.Head)) = some upper ∧
       ∀ env, valid h env → lower.value env = env 0 ∧ upper.value env = env 0 := by
   obtain ⟨lower, upper, atLower, atUpper, equal⟩ :=
     projected_computed_applications_agree h constants depth
@@ -250,3 +277,5 @@ theorem different_bodies_same_argument_not_coherent :
 #print axioms different_bodies_same_argument_not_coherent
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.ZFSetReplayQualifiedLambdaApplicationControls
+
+end

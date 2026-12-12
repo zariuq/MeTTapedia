@@ -1,6 +1,10 @@
-import Mettapedia.Logic.HostingStyles.SpacesAndRegions.Candidate
-import Mettapedia.Logic.HostingStyles.AmbientSpace.Tokens
-import Mettapedia.OSLF.MeTTaIL.QuoteSafeOpening
+module
+
+public import Mettapedia.Logic.HostingStyles.SpacesAndRegions.Candidate
+public import Mettapedia.Logic.HostingStyles.AmbientSpace.Tokens
+public import Mettapedia.OSLF.MeTTaIL.QuoteSafeOpening
+
+@[expose] public section
 
 /-!
 # Sealed quotation and plain spaces, on patterns
@@ -1159,3 +1163,5 @@ theorem quotation_changed_when_not_sealed :
 #print axioms quotation_changed_when_not_sealed
 
 end Mettapedia.Logic.HostingStyles.SpacesAndRegions
+
+end

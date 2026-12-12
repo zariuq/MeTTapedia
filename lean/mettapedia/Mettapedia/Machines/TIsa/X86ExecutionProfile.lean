@@ -1,7 +1,12 @@
-import Mettapedia.Machines.TIsa.X86Alignment
-import Mettapedia.Machines.TIsa.X86ControlFlags
+module
+
+public import Mettapedia.Machines.TIsa.X86Alignment
+public import Mettapedia.Machines.TIsa.X86ControlFlags
 
 /-! Register, segment and alignment facts for native execution. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

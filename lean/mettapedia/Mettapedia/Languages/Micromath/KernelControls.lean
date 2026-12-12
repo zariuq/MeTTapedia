@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Micromath.Kernel
+module
+
+public import Mettapedia.Languages.Micromath.Kernel
 
 /-!
 # Static Micromath controls in a nontrivial Boolean model
@@ -8,6 +10,8 @@ permit a genuine new substitution consequence. A second control shows why
 the shared-input check matters: four individually valid equations would
 yield a false equation if the differing input were silently identified.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.Micromath.KernelControls

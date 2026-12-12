@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeCalculusCompiler
-import Mettapedia.OSLF.Framework.ContextualModalSignatureTransport
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeCalculusCompiler
+public import Mettapedia.OSLF.Framework.ContextualModalSignatureTransport
 
 /-!
 # Structural transport of profiled contextual calculus compilation
@@ -9,6 +11,9 @@ and local profile together. These laws concern the actual chronological
 compiler and its generated contextual rules. They do not assert a free
 extension universal property or select a local modal profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -514,18 +519,18 @@ namespace ProfiledCalculusTransportCanary
 open SelectedNativeTypeContextualCalculus
 open ContextualModalSignature.Canary
 
-private def symbols : LanguageDefSymbolMap where
+def symbols : LanguageDefSymbolMap where
   sort := fun name => "p:" ++ name
   constructor := fun name => "p:" ++ name
   relation := fun name => "p:" ++ name
   equation := fun name => "p:" ++ name
   rewrite := fun name => "p:" ++ name
 
-private def targetLanguage : LanguageDef :=
+def targetLanguage : LanguageDef :=
   StructuralCoproduct.renameLanguage "profiled-calculus-transport-target"
     symbols sourceLanguage
 
-private theorem target_valid : targetLanguage.validate = [] := by
+theorem target_valid : targetLanguage.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
   case hequations => rfl
   case htypes => decide +kernel
@@ -555,9 +560,9 @@ private theorem target_valid : targetLanguage.validate = [] := by
     intro name membership
     simpa [TypeExpr.baseNames] using membership
 
-private def target : ValidatedLanguageDef := ⟨targetLanguage, target_valid⟩
+def target : ValidatedLanguageDef := ⟨targetLanguage, target_valid⟩
 
-private def morphism : StructuralMorphism source target where
+def morphism : StructuralMorphism source target where
   symbols := symbols
   mapsTypes _ membership := List.mem_map_of_mem membership
   mapsTerms _ membership := List.mem_map_of_mem membership

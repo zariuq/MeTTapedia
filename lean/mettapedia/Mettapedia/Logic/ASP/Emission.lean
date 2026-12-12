@@ -1,4 +1,8 @@
-import Mettapedia.Logic.ASP.Certificate
+module
+
+public import Mettapedia.Logic.ASP.Certificate
+
+@[expose] public section
 
 /-!
 # The solver emits its certificate
@@ -476,3 +480,5 @@ end Program
 end Emission
 
 end Mettapedia.Logic.ASP
+
+end

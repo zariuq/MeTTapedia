@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedGuardedCandidateBatch
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilMixedCapture
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedMatchPreparation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedGuardedCandidateBatch
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilMixedCapture
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedMatchPreparation
 
 /-!
 # Actual satisfaction-query entry followed by guarded candidate execution
@@ -10,6 +12,9 @@ decoded mixed store. Its original body controls become the exact contiguous
 leaf batch. World updates remain live during that batch; later nested source
 work stays pending. No flattened all-round frontier is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

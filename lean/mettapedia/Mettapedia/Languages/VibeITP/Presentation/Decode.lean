@@ -1,4 +1,6 @@
-import Mettapedia.Languages.VibeITP.Presentation.Package
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.Package
 
 /-!
 # Vibe-ITP presentation: decoding data patterns
@@ -8,6 +10,9 @@ pattern (`decNat_unique`).  Data patterns (applications only) are valid rule
 arguments at depth zero.  This module also proves that the encoding of kernel
 terms is injective and can be inverted constructor by constructor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

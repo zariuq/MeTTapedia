@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.SetPairingProofs
-import Mettapedia.Logic.HOL.ConstantSubstitutionSemantics
+module
+
+public import Mettapedia.Logic.HOL.SetPairingProofs
+public import Mettapedia.Logic.HOL.ConstantSubstitutionSemantics
 
 /-!
 # The retained pairing programs denote actual set pairs
@@ -10,6 +12,9 @@ the constructed unordered pairs with Mathlib's unordered pairs, and their
 Kuratowski construction with `ZFSet.pair`. No constructor or injectivity law
 for those programs is a model premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
 
 /-!
 # Native SemanticService presentation wire
@@ -12,6 +14,9 @@ ordered rules, side conditions and conversion declarations.
 The round trip concerns the symbolic wire carrier. It does not establish
 correctness of the C text parser or generic C inference implementation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

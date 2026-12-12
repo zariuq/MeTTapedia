@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Atoms
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Protection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Atoms
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Protection
 
 /-!
 # A derived rule: each of its firings is a run of two firings of the rules it is derived from
@@ -27,6 +29,8 @@ later run is the subject of `DerivedCongruent`.
 the links from `1` to `2` and from `2` to `3`. In the program of those two links, no run from the
 token `1` ever has a row `4`; with the stray link one firing makes it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -56,7 +60,7 @@ def Agree (via : O) (u v : State (Terms T) O) : Prop :=
 /-- **Every firing of a derived link is a run of two firings.** -/
 theorem derived_firing {P : Program (Terms T)} {a m b : T} (groundA : ∀ σ : S, A.apply σ a = a)
     (groundM : ∀ σ : S, A.apply σ m = m) (groundB : ∀ σ : S, A.apply σ b = b)
-    (first : link a m ∈ P) (second : link m b ∈ P) (s : State (Terms T) O)
+    (first : P.Occurrences (link a m)) (second : P.Occurrences (link m b)) (s : State (Terms T) O)
     (g : Firing O (ext A) P s.frame) (fires : g.rule = link a b) (admitted : g.Admits (frames A) s)
     {via : O} (absent : via ∉ s.present) (other : via ∉ g.selection.made) :
     ∃ (g₁ : Firing O (ext A) P s.frame) (g₂ : Firing O (ext A) P (g₁.result (frames A) s).frame),
@@ -218,20 +222,20 @@ open _root_.Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Rule
 def chain : Program Tm := {link (c 1) (c 2), link (c 2) (c 3)}
 
 /-- The chain with the derived link from `1` to `3`. -/
-def withDerived : Program Tm := chain ∪ {link (c 1) (c 3)}
+def withDerived : Program Tm := chain + {link (c 1) (c 3)}
 
 /-- The chain with the link from `1` to `4`, which is not derived. -/
-def withStray : Program Tm := chain ∪ {link (c 1) (c 4)}
+def withStray : Program Tm := chain + {link (c 1) (c 4)}
 
 /-- A link of the given program takes the token at row `0` and makes row `1`. -/
-def tokenFiring {P : Program Tm} (made : ℕ) (member : link (c 1) (c made) ∈ P) :
+def tokenFiring {P : Program Tm} (made : ℕ) (site : P.Occurrences (link (c 1) (c made))) :
     Firing ℕ E P Examples.tokenState.frame :=
-  ⟨link (c 1) (c made), member, PUnit.unit, Subst.id atoms, ⟨[0], [], [1]⟩, []⟩
+  ⟨link (c 1) (c made), site, PUnit.unit, Subst.id atoms, ⟨[0], [], [1]⟩, []⟩
 
-theorem token_admitted {P : Program Tm} (made : ℕ) (member : link (c 1) (c made) ∈ P) :
-    (tokenFiring made member).Admits X Examples.tokenState := by
+theorem token_admitted {P : Program Tm} (made : ℕ) (site : P.Occurrences (link (c 1) (c made))) :
+    (tokenFiring made site).Admits X Examples.tokenState := by
   refine ⟨⟨?_, List.nodup_singleton 0, List.nodup_singleton 1, rfl, rfl, rfl, rfl⟩, ?_, ?_, ?_⟩
-  · apply Examples.fresh_of_ground action Examples.tokenState (tokenFiring made member)
+  · apply Examples.fresh_of_ground action Examples.tokenState (tokenFiring made site)
     intro t inside σ
     have terms : t ∈ [c 1, c made] := inside
     rcases List.mem_cons.mp terms with isTaken | rest
@@ -250,7 +254,7 @@ theorem token_admitted {P : Program Tm} (made : ℕ) (member : link (c 1) (c mad
 
 /-- **The derived link fires**: the hypothesis of `derived_firing` has an instance. -/
 theorem derived_admitted :
-    (tokenFiring (P := withDerived) 3 (Or.inr rfl)).Admits X Examples.tokenState :=
+    (tokenFiring (P := withDerived) 3 ⟨Sum.inr PUnit.unit, rfl⟩).Admits X Examples.tokenState :=
   token_admitted 3 _
 
 /-- **Its firing is a run of the chain**: `derived_firing` at the token, through the absent identity
@@ -261,17 +265,17 @@ theorem derived_is_run :
       g₁.rule = link (c 1) (c 2) ∧ g₁.Admits X Examples.tokenState ∧ g₂.rule = link (c 2) (c 3) ∧
         g₂.Admits X (g₁.result X Examples.tokenState) ∧
           Agree action 2 (g₂.result X (g₁.result X Examples.tokenState))
-            ((tokenFiring (P := withDerived) 3 (Or.inr rfl)).result X Examples.tokenState) ∧
+            ((tokenFiring (P := withDerived) 3 ⟨Sum.inr PUnit.unit, rfl⟩).result X Examples.tokenState) ∧
             (g₂.result X (g₁.result X Examples.tokenState)).knowledge =
-              ((tokenFiring (P := withDerived) 3 (Or.inr rfl)).result X Examples.tokenState).knowledge ++
+              ((tokenFiring (P := withDerived) 3 ⟨Sum.inr PUnit.unit, rfl⟩).result X Examples.tokenState).knowledge ++
                 [(c 2, c 2)] :=
-  derived_firing action (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) (Or.inl (Or.inl rfl))
-    (Or.inl (Or.inr rfl)) Examples.tokenState _ rfl derived_admitted (by decide) (by decide)
+  derived_firing action (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) ⟨Sum.inl none, rfl⟩
+    ⟨Sum.inl (some PUnit.unit), rfl⟩ Examples.tokenState _ rfl derived_admitted (by decide) (by decide)
 
 /-- **The stray link makes a row `4`.** -/
 theorem stray_makes_four :
-    (tokenFiring (P := withStray) 4 (Or.inr rfl)).Admits X Examples.tokenState ∧
-      ((tokenFiring (P := withStray) 4 (Or.inr rfl)).result X Examples.tokenState).label 1 = c 4 :=
+    (tokenFiring (P := withStray) 4 ⟨Sum.inr PUnit.unit, rfl⟩).Admits X Examples.tokenState ∧
+      ((tokenFiring (P := withStray) 4 ⟨Sum.inr PUnit.unit, rfl⟩).result X Examples.tokenState).label 1 = c 4 :=
   ⟨token_admitted 4 _, rfl⟩
 
 /-- No present row is labelled `4`. -/
@@ -293,7 +297,8 @@ theorem noFour_step {s t : State Tm ℕ} (none : NoFour s)
     have produced : t ∈ g.rule.body.produce.map (X.act g.opening) := (List.of_mem_zip zipped).2
     obtain ⟨original, member, rfl⟩ := List.mem_map.mp produced
     obtain ⟨r, inChain, e, ι, selection, seen⟩ := g
-    have rule : r = link (c 1) (c 2) ∨ r = link (c 2) (c 3) := inChain
+    have rule : r = link (c 1) (c 2) ∨ r = link (c 2) (c 3) :=
+      (Program.mem_insert.mp ⟨inChain.1, inChain.2⟩).imp id Program.mem_singleton.mp
     rcases rule with rfl | rfl
     · have made : original = c 2 := List.mem_singleton.mp member
       rw [made]

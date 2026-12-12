@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUpdateLifting
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableChecking
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUpdateLifting
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableChecking
 
 /-!+# Active equations under rigid local binders
 
@@ -10,6 +12,8 @@ at each outer substitution. Nested binders retain this interpretation.
 Heterogeneous equations remain in the ordinary residual store until their
 endpoint types can be compared.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

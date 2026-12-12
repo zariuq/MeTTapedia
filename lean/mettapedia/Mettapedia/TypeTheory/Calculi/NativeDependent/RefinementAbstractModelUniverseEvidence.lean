@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelUniverseReadout
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelUniverseReadout
 
 /-!
 # Retained dependent sections after changing the semantic carriers
@@ -8,6 +10,9 @@ section from the authored evaluator, before and after the carrier change.
 The supplied context and type are retained; no equality of certificate trees
 or choice of a new data witness is required.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

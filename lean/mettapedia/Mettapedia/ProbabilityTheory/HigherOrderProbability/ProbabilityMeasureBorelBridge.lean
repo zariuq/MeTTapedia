@@ -1,10 +1,12 @@
-import Mettapedia.ProbabilityTheory.HigherOrderProbability.DeFinettiConnection
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.MeasureTheory.Measure.Portmanteau
-import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
-import Mathlib.Topology.Defs.Filter
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+module
+
+public import Mettapedia.ProbabilityTheory.HigherOrderProbability.DeFinettiConnection
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.MeasureTheory.Measure.Portmanteau
+public import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
+public import Mathlib.Topology.Defs.Filter
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 
 /-!
 # ProbabilityMeasure Borel Bridge
@@ -12,6 +14,8 @@ import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 Local bridge lemmas to derive `BorelSpace (ProbabilityMeasure Ω)` from
 `BorelSpace (FiniteMeasure Ω)` via `ProbabilityMeasure.toFiniteMeasure`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

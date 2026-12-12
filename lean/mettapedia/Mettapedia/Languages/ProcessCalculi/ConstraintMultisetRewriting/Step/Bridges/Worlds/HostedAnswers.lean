@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Worlds.History
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.CountedClasses
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Worlds.History
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.CountedClasses
 
 /-!
 # Hosted answer classes on origin-fibred world histories
@@ -14,6 +16,9 @@ These laws do not identify distinct equation indices or erase the order of
 events inside a history. Delivered prefixes and complete source runs are
 treated separately.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -35,7 +40,7 @@ variable {S : Signature} {Γ : Ctx S} {star : S.Srt} (N : Nodes S Γ star)
 /-- The actual singleton world with ambient control rules and shared equation
 support. Indexed equation origins remain in the held execution. -/
 abbrev world (P : SourceLanguage.Program κ Γ star D.Ty) (state : HostState S) :=
-  singleton (controlRules N) (Counted.equationRules N P) state
+  singleton (controlRules N) (Counted.equationRules N P).support state
 
 /-- Actual counted executions of the existing held-rule step. -/
 abbrev Run (P : SourceLanguage.Program κ Γ star D.Ty) (q : Comp κ Γ star D.Ty) (count : Nat) :=
@@ -204,8 +209,8 @@ theorem named_move_world (q : Comp κ Γ star D.Ty) (plainP : PlainProgram P)
   have fired := Counted.firesNamed_of_heldFires held
   have ordinary := (Hosting.fires_iff_step N P state next).mp (firesNamed_fires N fired)
   exact ⟨next,held,
-    (one_world_bisimulation (X := Interface.Frames.contextual S)
-      (E := RuleSyntax.Contextual.declarations S) (O := ℕ) (controlRules N) (Counted.equationRules N P)).zig ordinary,
+    (OriginSupport.heldWorld (O := ℕ) (Interface.Frames.contextual S) (RuleSyntax.Contextual.declarations S)
+      (P := controlRules N) (Q := Counted.equationRules N P)).zig ordinary,
     .snoc named fired,rep⟩
 
 /-- A real source step replaces precisely the witnessed frontier entry.
@@ -300,8 +305,8 @@ theorem world_terminal_iff (state : HostState S) :
     (∀ next, ¬ RuleSyntax.Worlds.Fires
       (events (Interface.Frames.contextual S) ℕ (RuleSyntax.Contextual.declarations S)) (world N P state) next) ↔
       Terminal N P state := by
-  let comparison := one_world_bisimulation (X := Interface.Frames.contextual S)
-    (E := RuleSyntax.Contextual.declarations S) (O := ℕ) (controlRules N) (Counted.equationRules N P)
+  have comparison := OriginSupport.heldWorld (O := ℕ) (Interface.Frames.contextual S)
+    (RuleSyntax.Contextual.declarations S) (P := controlRules N) (Q := Counted.equationRules N P)
   constructor
   · intro stopped after moved
     exact stopped _ (comparison.zig ((Hosting.fires_iff_step N P state after).mp moved))
@@ -355,7 +360,7 @@ theorem complete_world_bag (spaces : Term S Γ star → Multiset (Row κ Γ star
   have positive : 0 < M.count word := Multiset.count_pos.mpr member
   have complete : Counted.CompleteHeldRun N P q (word.map (Counted.origin N)) := by
     by_contra missing
-    rw [counts,if_neg missing] at positive
+    rw [counts,ite_eq_right missing] at positive
     exact Nat.not_lt_zero _ positive
   exact complete_word_world N q plainP plainQ unopened complete
 

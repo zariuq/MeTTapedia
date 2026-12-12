@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.ScopedJudgments
+module
+
+public import Mettapedia.Logic.TierZero.ScopedJudgments
 
 /-! # A demand-driven machine for scoped proofs
 
@@ -7,6 +9,8 @@ child preserves the caller's pending siblings. Returning requires an empty frame
 This machine checks a proposed sequence of applications and returns. Its stack
 carries no theorem cache, so it may revisit a shared subproof.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Scoped.Frames

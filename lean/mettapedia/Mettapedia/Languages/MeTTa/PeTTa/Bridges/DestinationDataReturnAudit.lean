@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnControls
 
 /-!
 # Dependency audit for compound source-return components
@@ -8,6 +10,9 @@ fresh entry, all-budget packet and retained-state laws, and the effectful
 controls. Native control-plan authority and typed-host composition remain
 separate obligations.
 -/
+
+
+@[expose] public section
 
 open Lean Elab Command
 

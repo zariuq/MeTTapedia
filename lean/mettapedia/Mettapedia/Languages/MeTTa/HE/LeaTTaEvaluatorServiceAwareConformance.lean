@@ -1,5 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorBindingObservation
-import Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorSuccessPriorityConformance
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorBindingObservation
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorSuccessPriorityConformance
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -332,3 +337,5 @@ theorem replacement_result_not_extending
   simp [valuation, Spec.Match.SolutionTheory.applyClassSolution] at forced
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorServiceAwareConformance
+
+end

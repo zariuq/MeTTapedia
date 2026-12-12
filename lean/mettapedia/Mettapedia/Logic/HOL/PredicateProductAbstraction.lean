@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.PredicateProducts
+module
+
+public import Mettapedia.Logic.HOL.PredicateProducts
 
 /-!
 # Lambda membership in a guarded dependent product
@@ -7,6 +9,8 @@ The body is checked under its actual argument guard and arbitrary retained
 hypotheses. Abstraction discharges that guard using beta and dependent-product
 introduction; it does not require either the domain or its fibres inhabited.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

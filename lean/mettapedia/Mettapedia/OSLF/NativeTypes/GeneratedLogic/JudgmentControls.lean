@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.EntailmentHigherOrder
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SearchControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.EntailmentHigherOrder
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SearchControls
 
 /-!
 # Controls: judgments at the front door
@@ -18,6 +20,9 @@ The language `coins` has sides `H` and `T`, a coin `Toss` that steps to either s
 - **Σ and Π**: `Toss` steps to some side and to each side; `H` is not each side and steps to none; `S(Z)` is built from
   some number (witness `Z`), and is not different from each number (counter-value `S(Z)`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LocalDriverReading
-import Mettapedia.OSLF.NativeTypes.Instances.Normalized.Meaning
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LocalDriverReading
+public import Mettapedia.OSLF.NativeTypes.Instances.Normalized.Meaning
 
 /-!
 # The normalized driver, read at the front door
@@ -22,6 +24,9 @@ observations are predicates of normal forms. The front door reads a language thr
   semantics is the reference relation (`FirstOrderProfile.general_step_iff_reference`). Other profiles prove their
   agreement from their own semantics (`NormalizedAuthoredReading`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

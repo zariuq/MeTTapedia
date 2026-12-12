@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationReadsBase
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthBaseGap
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationReadsBase
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthBaseGap
 
 /-!
 # The classification rows at a Σ base
@@ -24,6 +26,9 @@ formers reading then reads a pair against a pair. R121 proved the step and its c
 Controls: the row holds on R121's Σ store (`sigma_row`) and fails at a base type that is an application
 (`applied_row_none`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

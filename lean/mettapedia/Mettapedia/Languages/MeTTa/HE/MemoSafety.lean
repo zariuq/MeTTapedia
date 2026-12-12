@@ -1,4 +1,6 @@
-import MeTTailCore
+module
+
+public import MeTTailCore
 
 /-!
 # HE Memo Safety Classification
@@ -13,6 +15,8 @@ transition metadata are rich enough to distinguish:
 - nondeterministic read-only rules (`MC_Equation`)
 - oracle-style rules that are not memo-safe (`MC_Collapse`)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.MemoSafety
 
@@ -77,7 +81,7 @@ def heTransitionEffectClass : TransitionEffectProfile
   | "advance_state" => some .pureStructural
   | _ => none
 
-private def summaryForPremises
+def summaryForPremises
     (premises : List Premise)
     (transitionEffect : EffectClass := .pureStructural) :
     Option RuleEffectSummary := do
@@ -92,7 +96,7 @@ private def mcEquationPremises : List Premise :=
   , .relationQuery "notExecutable" [.fvar "atom"]
   ]
 
-private def mcCollapsePremises : List Premise :=
+def mcCollapsePremises : List Premise :=
   [ .relationQuery "notExecutable" [.fvar "atom"]
   , .relationQuery "parseCollapseCall" [.fvar "atom", .fvar "expr"]
   , .relationQuery "collapseBind" [.fvar "expr", .fvar "ty", .fvar "packed"]

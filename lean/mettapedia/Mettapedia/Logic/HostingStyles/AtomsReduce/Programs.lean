@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.AtomsReduce.Hosting
+module
+
+public import Mettapedia.Logic.HostingStyles.AtomsReduce.Hosting
 
 /-!
 # Two programs as equations in a space of the candidate
@@ -51,6 +53,9 @@ transition to the run of `(S Z)`, by a step of addition beneath `S`
 (`mixed_partial_steps`), which has none (`mixed_final_normal`).  The run of
 the query also reaches the run of `Z`, which has none (`mixed_reaches_zero`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

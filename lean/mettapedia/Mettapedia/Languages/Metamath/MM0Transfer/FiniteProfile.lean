@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM0Transfer.ParsedFrames
+module
+
+public import Mettapedia.Languages.Metamath.MM0Transfer.ParsedFrames
 
 /-!
 # A finite check for the actual parsed source-axiom profile
@@ -14,6 +16,8 @@ Concrete source qualification still must tie the complete accepted `$a` event
 set to this finite input and check its exact source identity. No such whole
 database certificate is assumed or claimed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

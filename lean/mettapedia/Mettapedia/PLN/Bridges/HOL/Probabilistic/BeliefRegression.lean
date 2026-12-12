@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.HOL.Probabilistic.BeliefBridge
-import Mettapedia.PLN.Bridges.HOL.Probabilistic.HierarchicalRegression
+module
+
+public import Mettapedia.PLN.Bridges.HOL.Probabilistic.BeliefBridge
+public import Mettapedia.PLN.Bridges.HOL.Probabilistic.HierarchicalRegression
 
 /-!
 # Regression Interface for the Semantic-vs-Belief ProbHOL Bridge
@@ -15,6 +17,9 @@ Following Garrabrant, Benson-Tilsen, Critch, Soares, and Taylor,
 belief dynamics and semantic truth distinct while proving exact agreement on
 selected examples.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.Probabilistic
 

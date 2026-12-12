@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticQualification
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalRankedModelControls
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalContextualInterpretationControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticQualification
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalRankedModelControls
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalContextualInterpretationControls
 
 /-!
 # Complete source-model realization controls
@@ -12,6 +14,9 @@ exchange of two assumptions after normalization. The exchange is distinct
 from identity; partial realization of earlier declarations also cannot replace
 the complete local qualifier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

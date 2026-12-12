@@ -1,13 +1,18 @@
-import Mettapedia.GSLT.Compilation.FiniteHornRounds
-import Mettapedia.GSLT.Compilation.HornFactEncoding
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FlatQuerySourceExecution
-import Mettapedia.Languages.MeTTa.PeTTa.ReadSourceAfterRender
+module
+
+public import Mettapedia.GSLT.Compilation.FiniteHornRounds
+public import Mettapedia.GSLT.Compilation.HornFactEncoding
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FlatQuerySourceExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.ReadSourceAfterRender
 
 /-! # Compiling a finite Horn round to PeTTa matches
 
 The emitted PeTTa expressions match the supplied snapshot. Quotation
 publishes the instantiated head and keeps any constructors in it inert.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

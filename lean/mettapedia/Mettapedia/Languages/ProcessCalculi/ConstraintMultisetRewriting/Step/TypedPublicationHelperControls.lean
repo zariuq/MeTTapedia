@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationCodes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentParameterExchange
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentProgramBoundaryControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationCodes
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentParameterExchange
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentProgramBoundaryControls
 
 /-!
 # Publication under actual helper exchange and binder substitution
@@ -10,6 +12,9 @@ same base. Code and its environment travel along that real substitution.
 Exchanging twice recovers all source data. A lambda carrying an outer value
 provides a concrete capture-sensitive control.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

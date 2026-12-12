@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationReadsEta
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationReadsEta
 
 /-!
 # Distinct skeletons at any type
@@ -20,6 +22,9 @@ sound and complete (`skeletonClashAt_sound`, `skeletonClashAt_complete`), and **
 (`skeletonSearch`) refutes, with a certificate, every store with an equation of equal annotation codes whose sides
 clash (`skeletonSearch_isSome`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

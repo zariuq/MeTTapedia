@@ -1,25 +1,27 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Syntax
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.StructuralCongruence
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Reduction
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredSemantics
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredRFComparison
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredControls
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.ReflectionControls
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.StaticEquationFamily
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.PresentationBoundary
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.MultiStep
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.RhoEncoding
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.WeakBisim
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.WeakBisimDerived
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.WeakBisimOpenMapBridge
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.BranchingBisim
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.OpenMapBridgeRegression
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingMorphism
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.BackwardAdminReflection
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedControls
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedAllocationRunsControls
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedReplication
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Syntax
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.StructuralCongruence
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Reduction
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredSemantics
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredRFComparison
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredControls
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.ReflectionControls
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.StaticEquationFamily
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.PresentationBoundary
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.MultiStep
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.RhoEncoding
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.WeakBisim
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.WeakBisimDerived
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.WeakBisimOpenMapBridge
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.BranchingBisim
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.OpenMapBridgeRegression
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingMorphism
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.BackwardAdminReflection
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedControls
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedAllocationRunsControls
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedReplication
 
 /-!
 # π-Calculus Formalization
@@ -55,6 +57,9 @@ Main entry point that re-exports the core π-calculus modules plus open-map brid
 derived rho relation. They do not establish core-rho scoped compilation or
 reflection of arbitrary target endpoints. The core replacement blocks are
 available from the scoped bridges above, with their own stated observations. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus
 
@@ -120,14 +125,14 @@ abbrev CalcNonRFAdminFreshClause
     (_hfresh : EncodingFresh P) : Prop :=
   NonRFAdminOutcome N x P nuListenerBody seedListenerBody xr yr Pr n v
 
-private abbrev CalcBackwardStepBranchSensitiveClause (N : Finset String) : Prop :=
+abbrev CalcBackwardStepBranchSensitiveClause (N : Finset String) : Prop :=
   ∀ {src tgt : Pattern},
     EncodedSCStepSource N src →
     Nonempty (ReducesDerived src tgt) →
     AdminProgress N src ∨
     (Nonempty (RhoCalculus.Reduction.Reduces src tgt) ∧ ReflectedPiStep N src)
 
-private abbrev CalcBackwardStarBranchSensitiveClause (N : Finset String) : Prop :=
+abbrev CalcBackwardStarBranchSensitiveClause (N : Finset String) : Prop :=
   ∀ {src tgt : Pattern},
     EncodedSCStepSource N src →
     Nonempty (ReducesDerivedStar src tgt) →
@@ -136,7 +141,7 @@ private abbrev CalcBackwardStarBranchSensitiveClause (N : Finset String) : Prop 
       DerivedTraceHead src tgt (fun mid =>
         Nonempty (RhoCalculus.Reduction.Reduces src mid) ∧ ReflectedPiStep N src))
 
-private abbrev CalcBackwardStarOutcomeClause (N : Finset String) : Prop :=
+abbrev CalcBackwardStarOutcomeClause (N : Finset String) : Prop :=
   ∀ {src tgt : Pattern},
     EncodedSCStepSource N src →
     Nonempty (ReducesDerivedStar src tgt) →

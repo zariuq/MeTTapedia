@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.Eval
-import Mettapedia.Languages.MeTTa.HE.EvalSpec
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Eval
+public import Mettapedia.Languages.MeTTa.HE.EvalSpec
 
 /-!
 # Historical HE certificates and executable stability
@@ -10,6 +12,9 @@ stability alone does not construct the historical judgment. The independent
 source is `Spec.Eval`, and selected-frame retained execution is treated by its
 own constructed correspondence laws.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

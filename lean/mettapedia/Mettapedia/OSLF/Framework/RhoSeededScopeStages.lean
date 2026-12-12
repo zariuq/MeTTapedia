@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.RhoCanonicalNamePairs
-import Mettapedia.OSLF.Framework.RhoScopeSeedReadings
-import Mettapedia.OSLF.Framework.GeneratorLength
-import Mathlib.Data.Finset.Sym
+module
+
+public import Mettapedia.OSLF.Syntax.RhoCanonicalNamePairs
+public import Mettapedia.OSLF.Framework.RhoScopeSeedReadings
+public import Mettapedia.OSLF.Framework.GeneratorLength
+public import Mathlib.Data.Finset.Sym
 
 /-!
 # Actual finite strata of the seeded rho scope
@@ -12,6 +14,9 @@ from compound names. Their earned finite-set cardinality obeys the manuscript
 recurrence, including repeated unordered pairs. Arithmetic is read from these
 sets by proof; the large strata need not be enumerated to establish the counts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

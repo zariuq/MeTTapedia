@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.PredicateReification
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementRenamingEvaluation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.PredicateReification
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementRenamingEvaluation
 
 /-!
 # Actual bound predicate variables in generated native formulas
@@ -9,6 +11,9 @@ Typed casts use the earned product substitution law. Argument weakening is
 the original capture-avoiding syntax renaming and telescope substitution.
 The resulting application readout calls the one native evaluator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

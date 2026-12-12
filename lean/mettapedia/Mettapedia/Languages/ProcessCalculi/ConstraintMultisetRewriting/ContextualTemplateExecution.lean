@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualTemplatePublication
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualTemplatePublication
 
 /-!
 # Constructed templates in the actual publication endpoint
@@ -10,6 +12,9 @@ references; constructed templates install their private keys and explicit
 captures in that same final inventory. No second resource transition is
 introduced by installing the row metadata.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -44,12 +49,12 @@ def scope (firing : Firing locals inners before) :=
 def descriptor (firing : Firing locals inners before) :=
   firing.sourceRule.outputsFor locals inners before.declarations firing.selection.made
 
-private def ordinaryFlag (firing : Firing locals inners before) (occurrence : O) : Bool :=
+def ordinaryFlag (firing : Firing locals inners before) (occurrence : O) : Bool :=
   match firing.descriptor occurrence with
   | some (_, .ordinary _) => true
   | _ => false
 
-private def defaultPublication (firing : Firing locals inners before) :
+def defaultPublication (firing : Firing locals inners before) :
     ContextualPublication.Firing (before := before) :=
   ⟨firing.sourceTarget, firing.execution, ordinaryFlag firing⟩
 

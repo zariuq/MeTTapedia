@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MM0.Kernel.Support
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Languages.MM0.Kernel.Support
 
 /-!
 # Ordered MM0 contexts
@@ -10,6 +13,8 @@ theorem judgments elsewhere; the free-sort restriction on newly introduced
 dummies is likewise separate from admission of named parameters.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MM0.Kernel
@@ -19,7 +24,8 @@ structure SortInfo where
   strict : Bool := false
   provable : Bool := false
   free : Bool := false
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MM0.Kernel.SortInfo
 
 abbrev SortSignature := Nat → Option SortInfo
 

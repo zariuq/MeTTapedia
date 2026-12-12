@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAmplitudeMeasurement
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAmplitudeMeasurement
 
 /-!
 # Gathering a branch collection into a region: where the branch level meets the cut level
@@ -28,6 +30,9 @@ rows of a region at one cut. A gather firing joins the two: it publishes the bag
   a complete collection it fires exactly when the collection certifies the cancellation
   (`statusGather_complete_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.HenkinTermInterpretation
-import Mettapedia.Logic.HOL.Syntax.PartialRenaming
+module
+
+public import Mettapedia.Languages.Megalodon.HenkinTermInterpretation
+public import Mettapedia.Logic.HOL.Syntax.PartialRenaming
 
 /-!
 # Typed strengthening for native eta reduction
@@ -10,6 +12,8 @@ ordinary weakening gives back the original typed term exactly. Native erasure
 commutes with this operation, including below binders; no injectivity of the
 partial erasure or extensional model law is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

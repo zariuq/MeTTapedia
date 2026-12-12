@@ -1,4 +1,6 @@
-import Mettapedia.Machines.CellHeapCollection
+module
+
+public import Mettapedia.Machines.CellHeapCollection
 
 /-!
 # Detached answers outlive a backtrack
@@ -8,6 +10,8 @@ answer's reachable graph. Copy the entire batch together: repeated roots
 and references keep their identity within it. This is a snapshot contract;
 an observer of future mutations needs a live holder rather than this copy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

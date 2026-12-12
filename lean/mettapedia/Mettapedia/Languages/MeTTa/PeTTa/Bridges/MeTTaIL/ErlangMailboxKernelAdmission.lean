@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangMailboxKernelSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CanonicalEmissionSupport
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangMailboxKernelSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CanonicalEmissionSupport
 
 /-! The concrete mailbox module is admitted by the existing class emitter.
 Namespace freshness and the actual plan obligations are checked separately
 from the entry-body and linked-runtime execution proofs. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

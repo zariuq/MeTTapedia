@@ -1,5 +1,7 @@
-import Mettapedia.Computability.BinaryStackArithmetic
-import Mettapedia.Computability.WordEqualityMachine
+module
+
+public import Mettapedia.Computability.BinaryStackArithmetic
+public import Mettapedia.Computability.WordEqualityMachine
 
 /-!
 # Comparison of complete binary natural words
@@ -8,6 +10,8 @@ The finite machine compares two delimiter-framed, least-significant-bit-first
 words. Higher differing bits overwrite lower-bit comparisons. It scans the
 actual input bits and keeps all variable-sized values on stacks.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 

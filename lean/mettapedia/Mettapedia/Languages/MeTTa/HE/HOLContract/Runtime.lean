@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.HOLContract.Agreement
+module
+
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.Agreement
 
 /-!
 # What the contract licenses at run time
@@ -47,6 +49,9 @@ audit; nothing here asks a runtime to call it.
   has a derivation for every value of the variable (`Multiplicity.lenNil_one_skeleton_two_derivations`):
   there HE answers one principal scheme per skeleton, and a cache keeps the schemes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -453,7 +458,7 @@ theorem if_not_determined :
   have := determined "t" (by simp [TypeSubst.typeVars])
   simp [TypeSubst.typeVarsList, TypeSubst.typeVars] at this
 
-private theorem contract (name : String) (notReserved : name ∉ reservedTypeNames := by decide) :
+theorem contract (name : String) (notReserved : name ∉ reservedTypeNames := by decide) :
     ContractType (.symbol name) :=
   contractType_symbol notReserved
 
@@ -1260,7 +1265,7 @@ theorem groundDeclarations_ofList {atoms : List Atom}
 
 namespace Multiplicity
 
-private theorem contract (name : String) (notReserved : name ∉ reservedTypeNames := by decide) :
+theorem contract (name : String) (notReserved : name ∉ reservedTypeNames := by decide) :
     ContractType (.symbol name) :=
   contractType_symbol notReserved
 
@@ -1285,7 +1290,7 @@ theorem hSpace_ground : GroundDeclarations hSpace := by
   simp only [List.mem_cons, List.not_mem_nil, or_false] at member
   rcases member with equal | equal | equal | equal <;> cases equal <;> rfl
 
-private theorem arrowContract (parameter : String)
+theorem arrowContract (parameter : String)
     (notReserved : parameter ∉ reservedTypeNames := by decide) :
     ContractType (arrowAtom [.symbol parameter] rType) := by
   have parameterContract := contract parameter notReserved
@@ -1402,7 +1407,7 @@ def lenSpace : Space :=
 /-- `(len nil)`. -/
 abbrev lenNil : Atom := .expression [.symbol "len", .symbol "nil"]
 
-private theorem listContract (element : String)
+theorem listContract (element : String)
     (notReserved : element ∉ reservedTypeNames := by decide) :
     ContractType (.expression [.symbol "List", .symbol element]) := by
   refine contractType_of_groundFirstOrder ⟨?_, rfl⟩

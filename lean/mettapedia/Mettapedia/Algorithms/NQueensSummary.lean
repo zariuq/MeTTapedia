@@ -1,9 +1,11 @@
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Int.Basic
-import Mathlib.Algebra.Order.Group.Int
-import Mathlib.Algebra.Order.Group.Abs
-import Mathlib.Tactic.Tauto
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Int.Basic
+public import Mathlib.Algebra.Order.Group.Int
+public import Mathlib.Algebra.Order.Group.Abs
+public import Mathlib.Tactic.Tauto
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Exact column/diagonal summaries for the N-queens safety scan
@@ -18,6 +20,8 @@ The list-enumeration theorem preserves order and duplicate candidate
 occurrences. It is a mathematical representation result, not an executable
 MeTTa or C adequacy claim or a performance measurement.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.NQueensSummary
 

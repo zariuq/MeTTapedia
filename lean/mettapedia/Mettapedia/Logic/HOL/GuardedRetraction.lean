@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ProofSyntaxStructural
+module
+
+public import Mettapedia.Logic.HOL.ProofSyntaxStructural
 
 /-!
 # Retained HOL proofs for guarded retractions
@@ -11,6 +13,8 @@ semantic datatype law, choice or function-extensionality rule is inserted.
 The guards remain explicit. A datatype client must separately produce its
 actual retraction law and the representation of its valid source values.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.GuardedRetraction

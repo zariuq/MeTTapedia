@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationContext
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationContext
 
 /-!
 # What a raw instance of a replication law relates
@@ -8,6 +10,9 @@ other side is instantiated with those bindings. Each instance relates explicit s
 in either order), `!0` and `0`, `!!p` and `!p`, `!{p, q}` and `{!p, !q}`, `{!p, !p}` and `!p`
 (`replicationLaw_instance`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

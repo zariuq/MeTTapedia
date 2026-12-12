@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateRoots
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateContexts
-import Mettapedia.Logic.HOL.ProofSyntaxAppend
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateRoots
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateContexts
+public import Mettapedia.Logic.HOL.ProofSyntaxAppend
 
 /-!
 # Extending lexical readings and root-premise contexts
@@ -11,6 +13,8 @@ are transported through that occurrence map. Schema addresses, raw rows,
 endpoint codes and assignment values remain unchanged. Extending a table
 alone does not interpret any previously absent row.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

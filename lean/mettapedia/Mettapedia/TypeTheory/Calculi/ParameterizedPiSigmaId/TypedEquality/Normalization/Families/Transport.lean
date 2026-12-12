@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Families.Laws
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Families.Laws
 
 /-!
 # Inductive families: transport between readings
@@ -10,6 +12,8 @@ and recursive index functions, and whose types at equal indices are equal. Then 
 terms and reducible equalities carry over at the same indices (`FamRedTm.transport`,
 `FamEqTm.transport`), and, with `FamRedTm.transfer`, to reducibly equal indices.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

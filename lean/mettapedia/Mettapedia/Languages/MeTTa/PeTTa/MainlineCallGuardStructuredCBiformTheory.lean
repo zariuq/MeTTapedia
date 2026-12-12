@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardBiformTheory
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardStructuredCPass
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardBiformTheory
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardStructuredCPass
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 
@@ -305,3 +309,5 @@ theorem declinedLoweredMeaning_not_sound :
 #print axioms declinedLoweredMeaning_not_sound
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardStructuredCBiformTheory
+
+end

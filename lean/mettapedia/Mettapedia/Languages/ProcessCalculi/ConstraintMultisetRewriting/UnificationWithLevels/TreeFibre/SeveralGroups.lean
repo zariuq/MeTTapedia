@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.SeveralRules
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MeetGroups
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.SeveralRules
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MeetGroups
 
 /-!
 # Several parameters: progress by shape on meet groups of families
@@ -20,6 +22,9 @@ meet groups; it contains the fitting groups of several parameters.
   shape** (`meetGroupRoundK_ne_stuck`); decided (`meetGroupK_decided`); every store of the fragment has a principal
   answer (`principal_of_inMeetFragmentK`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

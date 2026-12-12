@@ -1,6 +1,11 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightLicensedPublication
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightLicensedPublication
 
 /-! # Private availability witnesses cannot be supplied or minted publicly -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesPressureGaugeRigidity
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesPressureGaugeRigidity
 
 /-!
 # Pressure Gauge Rigidity Regression
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesPressureGaugeRigidity
 Focused regression checks for slab-local and global pressure-gauge rigidity on
 the exact witness surfaces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

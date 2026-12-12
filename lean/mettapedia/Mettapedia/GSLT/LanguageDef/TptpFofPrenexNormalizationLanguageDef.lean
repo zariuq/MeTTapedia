@@ -1,11 +1,33 @@
-import Mettapedia.GSLT.LanguageDef.BaseSortOperatorRows
-import Mettapedia.GSLT.LanguageDef.BaseSortDeclarations
-import Mettapedia.GSLT.LanguageDef.RewriteValidationNameTraversal
-import Mettapedia.GSLT.LanguageDef.TptpFofNnfShiftLanguageDef
-import Mettapedia.GSLT.LanguageDef.TptpFofPrenexLanguageDef
-import Mettapedia.GSLT.LanguageDef.RewriteValidationTransport
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
+module
 
+public import Mettapedia.GSLT.LanguageDef.BaseSortOperatorRows
+import all Mettapedia.GSLT.LanguageDef.BaseSortOperatorRows
+public import Mettapedia.GSLT.LanguageDef.BaseSortDeclarations
+import all Mettapedia.GSLT.LanguageDef.BaseSortDeclarations
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationNameTraversal
+import all Mettapedia.GSLT.LanguageDef.RewriteValidationNameTraversal
+public import Mettapedia.GSLT.LanguageDef.TptpFofNnfShiftLanguageDef
+import all Mettapedia.GSLT.LanguageDef.TptpFofNnfShiftLanguageDef
+public import Mettapedia.GSLT.LanguageDef.TptpFofPrenexLanguageDef
+import all Mettapedia.GSLT.LanguageDef.TptpFofPrenexLanguageDef
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationTransport
+import all Mettapedia.GSLT.LanguageDef.RewriteValidationTransport
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+import all Mettapedia.GSLT.LanguageDef.StructuralCategory
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 /-!
 # Authored canonical-NNF to prenex normalization
 
@@ -24,6 +46,9 @@ The transformation language retains the complete reusable NNF shift language
 as a structural source prefix and adds the prenex target plus the four staged
 operations above.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

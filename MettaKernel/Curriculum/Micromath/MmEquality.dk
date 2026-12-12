@@ -1,0 +1,39 @@
+(; Micromath equations of binary operations, interpreted by Leibniz equality.
+   All five inference combinators and the rule for definitions have bodies. ;)
+D : Type.
+Prop : Type.
+eq : D -> D -> Prop.
+def prf : Prop -> Type.
+[x,y] prf (eq x y) --> P:(D -> Prop) -> prf (P x) -> prf (P y).
+def Op : Type := D -> D -> D.
+def first : Op := a => b => a.
+def second : Op := a => b => b.
+def compose (f:Op) (x:Op) (y:Op) : Op := a => b => f (x a b) (y a b).
+def holds (o:Op) (f:Op) (x:Op) (y:Op) : Type :=
+  a:D -> b:D -> prf (eq (o a b) (f (x a b) (y a b))).
+def identical (a:D) : prf (eq a a) := P => h => h.
+def reverse (a:D) (b:D) (e:prf (eq a b)) : prf (eq b a) :=
+  e (z => eq z a) (identical a).
+def proj1 (x:Op) (y:Op) : holds x first x y := a => b => identical (x a b).
+def proj2 (x:Op) (y:Op) : holds y second x y := a => b => identical (y a b).
+def refl (x:Op) : holds x x first second := a => b => identical (x a b).
+def definition (f:Op) (x:Op) (y:Op) : holds (compose f x y) f x y :=
+  a => b => identical (f (x a b) (y a b)).
+
+def sub1 (x:Op) (t:Op) (u:Op) (v:Op) (l:Op) (r:Op) (z:Op) (a:Op) (b:Op)
+  (m:holds x t u v) (p:holds l u a b) (q:holds r v a b) (s:holds z x a b) :
+  holds z t l r :=
+  i => j => P => h =>
+    reverse (r i j) (v (a i j) (b i j)) (q i j) (y => P (t (l i j) y))
+      (reverse (l i j) (u (a i j) (b i j)) (p i j)
+        (y => P (t y (v (a i j) (b i j))))
+        (m (a i j) (b i j) P (s i j P h))).
+
+def sub2 (x:Op) (t:Op) (u:Op) (v:Op) (l:Op) (r:Op) (z:Op) (a:Op) (b:Op)
+  (m:holds x t u v) (p:holds l u a b) (q:holds r v a b) (s:holds z t l r) :
+  holds z x a b :=
+  i => j => P => h =>
+    reverse (x (a i j) (b i j)) (t (u (a i j) (b i j)) (v (a i j) (b i j)))
+      (m (a i j) (b i j)) P
+      (q i j (y => P (t (u (a i j) (b i j)) y))
+        (p i j (y => P (t y (r i j))) (s i j P h))).

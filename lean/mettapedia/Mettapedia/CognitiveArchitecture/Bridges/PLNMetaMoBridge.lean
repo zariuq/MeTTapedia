@@ -29,8 +29,13 @@ The bridge shows that PLN truth values can parameterize MetaMo dynamics:
 - Goertzel et al., "OpenPsi"
 -/
 
-import Mettapedia.CognitiveArchitecture.MetaMo.Main
-import Mathlib.Data.Real.Basic
+module
+
+public import Mettapedia.CognitiveArchitecture.MetaMo.Main
+public import Mathlib.Data.Real.Basic
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Bridges
 

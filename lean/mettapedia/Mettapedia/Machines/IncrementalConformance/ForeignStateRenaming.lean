@@ -1,5 +1,7 @@
-import Mettapedia.Machines.IncrementalConformance.ForeignState
-import Mathlib.Data.Fintype.Sum
+module
+
+public import Mettapedia.Machines.IncrementalConformance.ForeignState
+public import Mathlib.Data.Fintype.Sum
 
 /-!
 # Stable renaming and adding fresh variables to finite foreign states
@@ -23,6 +25,8 @@ not a semantics of SWI attribute hooks, fresh runtime handle allocation or
 solver cost. The variable universe may grow at each proved extension boundary;
 no infinite valuation space is enumerated by this model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

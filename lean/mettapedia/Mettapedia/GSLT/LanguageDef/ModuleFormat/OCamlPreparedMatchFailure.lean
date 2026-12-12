@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlIndexedRequestTyping
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedInputQueries
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlRequestTyping
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderMeaning
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlIndexedRequestTyping
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedInputQueries
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlRequestTyping
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderMeaning
 
 /-! A cached failed source pattern authorizes the actual MatchOneFailure
 query step to the language fault. The failed body is never entered.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

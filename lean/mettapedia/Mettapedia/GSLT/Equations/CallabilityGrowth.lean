@@ -1,5 +1,7 @@
-import Mathlib.Logic.Relation
-import Mathlib.Data.Set.Lattice
+module
+
+public import Mathlib.Logic.Relation
+public import Mathlib.Data.Set.Lattice
 
 /-! # Closing an extended declaration without reopening settled keys
 
@@ -11,6 +13,8 @@ old outgoing edges is needed. This is about the closure of a relation; an
 implementation still needs to discover all new edges, including any new
 consequences of compound congruence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -189,7 +193,7 @@ theorem declared_append (equations more : List (Head × Head)) (heads added : Li
 
 namespace Examples
 
-private def pair (a b : Bool) : Prop := a = false ∧ b = true
+def pair (a b : Bool) : Prop := a = false ∧ b = true
 
 private theorem empty_path {a b : Bool}
     (path : ReflTransGen (undirected (fun _ _ => False)) a b) : a = b := by

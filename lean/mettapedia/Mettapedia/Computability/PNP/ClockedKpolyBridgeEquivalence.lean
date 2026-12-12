@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ClockedKpolyTargetInterface
+module
+
+public import Mettapedia.Computability.PNP.ClockedKpolyTargetInterface
 
 /-!
 # PNP clocked `Kpoly` bridge equivalence
@@ -13,6 +15,8 @@ renaming an exact visible compression target as a clocked decoder.  One still
 has to prove the strict-subclass / small-bit-budget theorem for the actual
 post-switch predictor family.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Families.Declaration
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Families.Declaration
 
 /-!
 # Index agreement at simple inductive index types
@@ -10,6 +12,8 @@ equal arguments (`ctorEq_inv`), and never to a variable (`not_varEq_ctor`). So a
 index the constructors of a family whose target is another closed index are excluded, and at
 a variable index every constructor whose target is a closed index is excluded.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

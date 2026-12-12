@@ -1,4 +1,9 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativePhysicalTrans
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativePhysicalTrans
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativePhysicalTrans
+import all Mathlib.Data.List.Sort
+import all Init.Data.List.Sort.Impl
 
 /-! # Ordinary Transform publication for REFL, MK_COMB, DEDUCT, and policy AXIOM
 
@@ -15,6 +20,9 @@ remaining core non-binder rules:
 
 No rule writes `grantRow` facts; the receiver's grant vector stays read-only.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativePhysicalCore
@@ -594,7 +602,7 @@ theorem deduct_wrong_candidate {g grants issued s pc i j c origin p q l' r'}
 
 /-! ## 5. Finite Realizable Store Construction -/
 
-private def indexed {α : Type} (a : Array α) (make : Id → α → CoreData) : List CoreData :=
+def indexed {α : Type} (a : Array α) (make : Id → α → CoreData) : List CoreData :=
   (List.range a.size).filterMap fun i => a[i]?.map (make i)
 
 private theorem indexed_mem {α : Type} (a : Array α) (make : Id → α → CoreData) (f : CoreData) :
@@ -667,13 +675,13 @@ Terms:
  17 : f a = g b : bool                       (app 16 15)
  18 : open bound 0 : bool                    (bound 0 0, need = 1)
 -/
-private def ka := TermKey.free (.global "a") 0
-private def kb := TermKey.free (.global "b") 0
-private def kx := TermKey.free (.global "x") 0
-private def kf := TermKey.free (.global "f") 1
-private def kg := TermKey.free (.global "g") 1
+def ka := TermKey.free (.global "a") 0
+def kb := TermKey.free (.global "b") 0
+def kx := TermKey.free (.global "x") 0
+def kf := TermKey.free (.global "f") 1
+def kg := TermKey.free (.global "g") 1
 
-private def coreGraph : Graph := {
+def coreGraph : Graph := {
   types := #[.op 1 [], .op 0 [0, 0], .op 0 [0, 1], .op 0 [1, 0], .op 0 [1, 3]]
   terms := #[
     ⟨ka, 0, 0⟩,           -- 0: a : bool
@@ -700,7 +708,7 @@ private def coreGraph : Graph := {
 
 /- Grants: slot 0 -> a (valid closed bool), slot 1 -> f (function, non-bool),
            slot 2 -> open bound 0 (not closed) -/
-private def coreGrants : Array Id := #[0, 3, 18]
+def coreGrants : Array Id := #[0, 3, 18]
 
 /- Issued theorems:
    0: {b} ⊢ a          (grants [8])
@@ -709,13 +717,13 @@ private def coreGrants : Array Id := #[0, 3, 18]
    3: {x} ⊢ f = g      (grants [5])
    4: {a} ⊢ a = b      (grants [1])
 -/
-private def thA  : Parts := ⟨[1], 0, [8]⟩
-private def thB  : Parts := ⟨[0, 2], 1, [2]⟩
-private def thAA : Parts := ⟨[0], 0, []⟩
-private def thFG : Parts := ⟨[2], 13, [5]⟩
-private def thAB : Parts := ⟨[0], 9, [1]⟩
-private def coreThms : Array Parts := #[thA, thB, thAA, thFG, thAB]
-private def tag : Origin := ("core", 0)
+def thA  : Parts := ⟨[1], 0, [8]⟩
+def thB  : Parts := ⟨[0, 2], 1, [2]⟩
+def thAA : Parts := ⟨[0], 0, []⟩
+def thFG : Parts := ⟨[2], 13, [5]⟩
+def thAB : Parts := ⟨[0], 9, [1]⟩
+def coreThms : Array Parts := #[thA, thB, thAA, thFG, thAB]
+def tag : Origin := ("core", 0)
 
 theorem canonical : PhysCanonical coreGraph :=
   ⟨uniqueKeys_of_nodup (by decide +kernel),

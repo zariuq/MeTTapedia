@@ -17,7 +17,11 @@ Main exports: Unify.decomposeEqWith, Unify.decomposeListWith,
   Unify.unifyRounds, Unify.unifyTop
 Open obligations: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Substitution
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Substitution
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.Source
 

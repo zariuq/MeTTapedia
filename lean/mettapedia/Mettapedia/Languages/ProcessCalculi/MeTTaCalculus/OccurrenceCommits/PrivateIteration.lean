@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ChannelAddressing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ChannelAddressing
 
 /-!
 # For-each as a persistent receive on a private channel
@@ -35,6 +37,9 @@ The iteration is a bag: decision §11 gives no order, and an ordered loop needs 
 counter or a linked list of elements) or an order observer. With the body's results kept off the
 channel, the loop cannot feed itself.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelMapComposition
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.RefinementAbstractModelMapControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelMapComposition
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.RefinementAbstractModelMapControls
 
 /-!
 # Composition readouts on a guarded varying native model
@@ -11,6 +13,9 @@ family and selected newer argument retain their complete readings. Replacing
 that selected argument by the older projection changes the result, and
 deleting the proper positivity guard still rejects introduction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

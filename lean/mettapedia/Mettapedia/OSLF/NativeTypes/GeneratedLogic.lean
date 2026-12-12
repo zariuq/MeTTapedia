@@ -1,259 +1,261 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Formula
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Semantics
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Substitution
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Transfer
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Invariance
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Generated
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Controls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Finite
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FiniteControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateEquations
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateFreshEquations
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateFreshEquationsControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Certificates
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.EquationControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Exploration
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BoundedMorphism
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ClosedExploration
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SearchControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ClosedControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Verdicts
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.VerdictControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Equivalence
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.EquivalenceControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.StructuralEquivalence
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.StructuralControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HigherOrder
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HigherOrderControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SyntacticEmbeddings
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.MuEmbedding
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorEmbeddings
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DriverBridge
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorAgreement
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SplitMorphism
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AnswerBagReading
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AnswerBagControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ObservationAtoms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ObservationAtomsControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LocalDriverReading
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PartrecDriverReading
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PartrecDriverReadingControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LambdaDriverReading
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LambdaDriverReadingControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoCanonicalForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoDriverReading
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoPresentations
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoDriverReadingControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.NormalizedDriverReading
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.NormalizedAuthoredReading
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.NormalizedAuthoredReadingControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.EmbeddingControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.VerdictCatalogue
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.VerdictCatalogueControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CountingControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Completeness
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CompletenessControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AcceptanceMatrix
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CompletenessModulo
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Resumption
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Persistence
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegionControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalUnwrapControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SubstitutionControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PetriControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ProtocolControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CalculusPresentation
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CalculusControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RegexControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.InstanceControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AlgebraCanonicalForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiCanonicalForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPrenexForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPrenexControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartnerAdequacy
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartnerControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiStore
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiStoreControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiNamedAdequacy
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiNamedControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSyncPrenexForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSyncPrenexControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSyncPartnerAdequacy
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSumPrenexForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSumPrenexControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSumStore
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSumStoreControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSCanonicalForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSPartnerAdequacy
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSPartnerControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRepForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRepControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRecForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRecControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRecPartners
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRecPartnerAdequacy
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRecPartnerControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ComputedNormalForm
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AlgebraTypedForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientNuForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientNuControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientCommForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientCommControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientContextLabels
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientContextControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Readings
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.GroundSetReadings
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.GroundSetForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HereditarySets
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembership
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RelationalTranslation
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipExtensional
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipKernel
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipTrinity
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSentences
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipDerivations
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipRegions
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipProofs
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipProofTerms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCertificateControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HypersetGraphs
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ExactMorphism
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipHFUniverse
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TwoLevelSetRules
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TwoLevelSetRuleControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.NestedSetRules
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.NestedSetRuleControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FeatureControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureSetRules
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureFreshness
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureSteps
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureModulo
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureModuloControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ManySorted
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ManySortedControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ManySortedHigherOrder
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ManySortedStructural
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PresheafReading
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.OpenTerms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Judgments
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.EntailmentHigherOrder
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.JudgmentControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PresheafControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DependentJudgments
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DependentJudgmentControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BackwardReach
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ExploredDecider
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ExploredControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCrossing
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCrossingControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Hints
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ScopedCongruences
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCountedTypes
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCountedFormers
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCountedFixedPoints
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCountedDecision
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCountedControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipRepresentatives
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPracticalStage
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetDriver
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoModelLanguage
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoModelEquality
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoModelSteps
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoModelAgreement
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoModelReading
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoModelReadingControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetDriverControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetDriverCertified
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.EngineAgreement
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ObservedSystems
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RelationalAnswerFrontDoor
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PathSystems
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SortWitnesses
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.StaticDecider
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ContextLabels
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TokenNets
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TokenNetAdequacy
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TokenNetDistinctions
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PresentedContexts
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PresentedContextControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ForwardEquivalence
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoPartnerAdequacy
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoPartnerControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoLeastPartners
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoLeastPartnerControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiLeastPartners
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiMoleculeSoundness
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiMoleculeHarmony
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiLeastPartnerControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiMoleculeCongruence
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiMoleculeLiftings
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiMoleculeRepresentation
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiRepresentationControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CarrierTyping
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CarrierControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HostEvaluation
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HostEvaluationControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ServedRelations
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ServedRelationControls
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RelationFreeReadings
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DeclaredReadings
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DeclaredReadingControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DeclaredHereditaryControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ContextLabelControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AnswerBagNames
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSplits
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSplitControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSomeDescriptions
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSplitProofs
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HypersetProofs
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HypersetProofControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HypersetMeaning
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipExcludedMiddle
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipExcludedMiddleControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipIndependence
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipKripkeSets
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipExtensionalIndependence
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipUpwardSplits
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipUpwardSplitControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalParts
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalParts
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorParts
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalPresentations
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PetriPartsControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.GroundSetParts
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.GroundSetPartsControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPartsControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastModalities
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastModalityControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipHFSentence
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPlainTypes
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPlainTypeProofs
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastSentences
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastVerdicts
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastProofs
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastProofControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPointTransport
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedTypes
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedVerdicts
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPastProofs
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPastControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipTwoWay
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipTwoWayControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipTypes
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipDetermined
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPoints
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPointDecision
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPointControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Formula
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Semantics
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Substitution
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Transfer
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Invariance
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Generated
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Controls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Finite
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FiniteControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateEquations
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateFreshEquations
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateFreshEquationsControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Certificates
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.EquationControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Exploration
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BoundedMorphism
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ClosedExploration
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SearchControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ClosedControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Verdicts
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.VerdictControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Equivalence
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.EquivalenceControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.StructuralEquivalence
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.StructuralControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HigherOrder
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HigherOrderControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SyntacticEmbeddings
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.MuEmbedding
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorEmbeddings
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DriverBridge
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorAgreement
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SplitMorphism
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AnswerBagReading
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AnswerBagControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ObservationAtoms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ObservationAtomsControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LocalDriverReading
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PartrecDriverReading
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PartrecDriverReadingControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LambdaDriverReading
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LambdaDriverReadingControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoCanonicalForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoDriverReading
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoPresentations
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoDriverReadingControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.NormalizedDriverReading
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.NormalizedAuthoredReading
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.NormalizedAuthoredReadingControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.EmbeddingControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.VerdictCatalogue
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.VerdictCatalogueControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CountingControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Completeness
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CompletenessControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AcceptanceMatrix
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CompletenessModulo
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Resumption
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Persistence
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegionControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalUnwrapControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SubstitutionControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PetriControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ProtocolControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CalculusPresentation
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CalculusControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RegexControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.InstanceControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AlgebraCanonicalForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiCanonicalForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPrenexForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPrenexControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartnerAdequacy
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartnerControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiStore
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiStoreControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiNamedAdequacy
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiNamedControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSyncPrenexForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSyncPrenexControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSyncPartnerAdequacy
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSumPrenexForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSumPrenexControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSumStore
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSumStoreControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSCanonicalForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSPartnerAdequacy
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSPartnerControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRepForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRepControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRecForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRecControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRecPartners
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRecPartnerAdequacy
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRecPartnerControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ComputedNormalForm
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AlgebraTypedForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientNuForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientNuControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientCommForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientCommControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientContextLabels
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientContextControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Readings
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.GroundSetReadings
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.GroundSetForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HereditarySets
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembership
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RelationalTranslation
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipExtensional
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipKernel
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipTrinity
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSentences
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipDerivations
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipRegions
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipProofs
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipProofTerms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCertificateControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HypersetGraphs
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ExactMorphism
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipHFUniverse
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TwoLevelSetRules
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TwoLevelSetRuleControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.NestedSetRules
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.NestedSetRuleControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FeatureControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureSetRules
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureFreshness
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureSteps
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureModulo
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureModuloControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ManySorted
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ManySortedControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ManySortedHigherOrder
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ManySortedStructural
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PresheafReading
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.OpenTerms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Judgments
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.EntailmentHigherOrder
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.JudgmentControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PresheafControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DependentJudgments
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DependentJudgmentControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BackwardReach
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ExploredDecider
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ExploredControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCrossing
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCrossingControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Hints
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ScopedCongruences
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCountedTypes
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCountedFormers
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCountedFixedPoints
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCountedDecision
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCountedControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipRepresentatives
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPracticalStage
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetDriver
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoModelLanguage
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoModelEquality
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoModelSteps
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoModelAgreement
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoModelReading
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoModelReadingControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetDriverControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetDriverCertified
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.EngineAgreement
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ObservedSystems
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RelationalAnswerFrontDoor
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PathSystems
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SortWitnesses
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.StaticDecider
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ContextLabels
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TokenNets
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TokenNetAdequacy
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TokenNetDistinctions
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PresentedContexts
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PresentedContextControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ForwardEquivalence
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoPartnerAdequacy
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoPartnerControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoLeastPartners
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoLeastPartnerControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiLeastPartners
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiMoleculeSoundness
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiMoleculeHarmony
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiLeastPartnerControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiMoleculeCongruence
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiMoleculeLiftings
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiMoleculeRepresentation
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiRepresentationControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CarrierTyping
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CarrierControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HostEvaluation
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HostEvaluationControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ServedRelations
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ServedRelationControls
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RelationFreeReadings
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DeclaredReadings
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DeclaredReadingControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DeclaredHereditaryControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ContextLabelControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AnswerBagNames
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSplits
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSplitControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSomeDescriptions
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSplitProofs
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HypersetProofs
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HypersetProofControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HypersetMeaning
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipExcludedMiddle
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipExcludedMiddleControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipIndependence
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipKripkeSets
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipExtensionalIndependence
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipUpwardSplits
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipUpwardSplitControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalParts
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalParts
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorParts
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalPresentations
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PetriPartsControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.GroundSetParts
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.GroundSetPartsControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPartsControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastModalities
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastModalityControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipHFSentence
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPlainTypes
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPlainTypeProofs
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastSentences
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastVerdicts
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastProofs
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastProofControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPointTransport
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedTypes
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedVerdicts
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPastProofs
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPastControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipTwoWay
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipTwoWayControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipTypes
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipDetermined
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPoints
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPointDecision
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPointControls
 
 /-!
 # The native type language a language generates
@@ -864,3 +866,5 @@ import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPointControl
   big-step derivative rules, with letters compared by a relation environment; the tree's λ-calculus and
   TinyML as written, where a closed region of one term proves that Ω runs forever.
 -/
+
+@[expose] public section

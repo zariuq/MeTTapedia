@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEntryCoordinates
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationDispatchRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEntryCoordinates
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationDispatchRenaming
 
 /-!
 # A typed equation lookup keeps its generated receiver
@@ -10,6 +12,8 @@ ordered results, including the distinction between an unfinished
 lookup and a completed empty lookup, use the same reached map as
 the waiting receiver and the earlier shared scopes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

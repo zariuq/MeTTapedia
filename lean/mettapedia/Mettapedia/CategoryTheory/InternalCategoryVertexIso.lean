@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.InternalCategoryLocalDiagrams
+module
+
+public import Mettapedia.CategoryTheory.InternalCategoryLocalDiagrams
 
 /-!
 # Transport of an internal category along its vertex isomorphism
@@ -8,6 +10,8 @@ are transported through the independently supplied vertex comparison.
 Composition uses an actual comparison of the two chosen matching pullbacks;
 its complete reading derives the category laws at every generalized stage.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

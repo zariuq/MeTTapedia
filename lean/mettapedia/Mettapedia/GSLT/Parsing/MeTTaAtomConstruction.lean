@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.GrammarConstructorActions
-import Mettapedia.GSLT.Parsing.ExactDecimalLexeme
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+module
+
+public import Mettapedia.GSLT.Parsing.GrammarConstructorActions
+public import Mettapedia.GSLT.Parsing.ExactDecimalLexeme
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
 /-!
 # Typed construction of ordinary MeTTa atoms
@@ -21,6 +23,9 @@ The operational theorem instantiates the existing many-sorted evaluation
 GSLT and its OSLF result type. No correspondence with C execution or complete
 language interpretation is asserted in this module.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualHypersetFamilyClosure
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualHypersetFamilyClosure
 
 /-!
 # Full-family generated contextual member codes over wider parameters
@@ -17,6 +19,9 @@ classifier. It neither identifies host type carriers with internal set
 values nor asserts that the recipe system is an internally small universe.
 External choice is inherited specifically through the member factory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

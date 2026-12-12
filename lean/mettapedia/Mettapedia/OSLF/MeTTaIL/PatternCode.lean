@@ -1,7 +1,9 @@
-import Mathlib.Data.List.Sort
-import Mathlib.Data.Nat.Pairing
-import Mathlib.Order.Basic
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mathlib.Data.List.Sort
+public import Mathlib.Data.Nat.Pairing
+public import Mathlib.Order.Basic
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Collision-free structural ordering for MeTTaIL patterns
@@ -11,6 +13,8 @@ This module supplies a computable, injective structural code for the shared
 equational compilers can use the same deterministic ordering without placing
 language-specific callbacks in the generic engine.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.PatternCode
 

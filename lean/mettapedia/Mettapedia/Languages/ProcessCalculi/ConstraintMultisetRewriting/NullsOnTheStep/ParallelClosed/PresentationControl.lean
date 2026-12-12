@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Separation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Separation
 
 /-!
 # Control: homomorphism modulo equations is satisfiable on a presentation
@@ -9,6 +11,9 @@ success term `ω` is homomorphic modulo equations and preserves reachable succes
 reflect it at the blocked composite (`constant_into_idempotent`). So the hypotheses of
 `no_uniformTranslation_presentation` other than reflection can all hold on a presentation target.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

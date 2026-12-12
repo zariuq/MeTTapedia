@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ResourceComputation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ResourceComputation
 
 /-!
 # Executed checking classes and the orientation of kernel comparison
@@ -17,6 +19,9 @@ properties. The concrete unary/binary certificate example refutes collapse
 of exact checker authority into a single certificate-size equivalence class.
 Its existing time accounts are declared accounts, not machine executions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

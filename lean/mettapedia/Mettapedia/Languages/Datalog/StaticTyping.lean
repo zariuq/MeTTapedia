@@ -1,10 +1,14 @@
-import Mettapedia.Languages.Datalog.RangeRestriction
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.Languages.Datalog.RangeRestriction
+public import Mathlib.Data.List.Forall2
 
 /-! Source typing for the finite primitive domain. Relation declarations and
 clause-local variable types are explicit inputs. The checker distinguishes
 an undeclared relation or variable from a refuted comparison; it performs no
 evaluation and makes no choice of numeric comparison interpretation. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

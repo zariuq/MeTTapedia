@@ -1,7 +1,14 @@
-import Mettapedia.OSLF.NativeTypes.Product.LanguageRows
-import Mettapedia.OSLF.NativeTypes.Product.Export
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-import Mettapedia.OSLF.NativeTypes.Product.OneCore
+module
+
+public import Mettapedia.OSLF.NativeTypes.Product.LanguageRows
+public import Mettapedia.OSLF.NativeTypes.Product.Export
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.OSLF.NativeTypes.Product.OneCore
+public meta import Mettapedia.OSLF.NativeTypes.Product.LanguageRows
+public meta import Mettapedia.OSLF.NativeTypes.Product.Export
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public meta import Mettapedia.OSLF.NativeTypes.Product.OneCore
+public meta import Lean
 
 /-!
 # The certified languages from their files
@@ -31,6 +38,8 @@ certified language, with its file read as elaboration reads it: its direct readi
 reading is another language, and both have the core of the file. Languages that differ have different cores.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.OSLF.NativeTypes.Product.FileRoundTrip
 
 open Lean Elab Command
@@ -38,7 +47,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.ModuleSource
 
 /-- The rows in which two languages differ, by field and label. -/
-def differences (reading original : LanguageDef) : List String :=
+meta def differences (reading original : LanguageDef) : List String :=
   let rows {α : Type} [DecidableEq α] (field : String) (label : α → String) (read written : List α) :
       List String :=
     (if read.length = written.length then [] else [s!"{field}: {read.length} rows for {written.length}"]) ++
@@ -53,7 +62,7 @@ def differences (reading original : LanguageDef) : List String :=
 and check that the reading is `L`. -/
 syntax (name := languageFileRoundtrip) "#language_file_roundtrip " ident : command
 
-@[command_elab languageFileRoundtrip] unsafe def elabLanguageFileRoundtrip : CommandElab := fun stx => do
+@[command_elab languageFileRoundtrip] meta unsafe def elabLanguageFileRoundtrip : CommandElab := fun stx => do
   match stx with
   | `(#language_file_roundtrip $language:ident) => do
       let constant ← liftCoreM (realizeGlobalConstNoOverload language)

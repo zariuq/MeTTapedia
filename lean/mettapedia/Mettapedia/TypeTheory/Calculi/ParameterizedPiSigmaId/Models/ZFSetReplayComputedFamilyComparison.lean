@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedComputation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayContextComparison
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedComputation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayContextComparison
 
 /-!
 # Dependent families of independently checked computed values
@@ -14,6 +16,8 @@ environments as an explicit premise. The beta specialization below derives
 that premise from two checked, qualified source certificates and a checked
 neutral reduct. No type conversion is added to the no-conversion checker.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

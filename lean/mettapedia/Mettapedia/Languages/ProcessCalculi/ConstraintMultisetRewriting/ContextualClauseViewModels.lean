@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseWitnesses
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseWitnesses
 
 /-!
 # Subsequent clause models across a capture frame
@@ -8,6 +10,8 @@ Private row banks may differ. The capture extension supplies a conservative
 future for the forward comparison; unused private arities are supplied by
 explicit assignments into actual captured declarations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

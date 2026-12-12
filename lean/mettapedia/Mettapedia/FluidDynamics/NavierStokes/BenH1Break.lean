@@ -1,5 +1,7 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic
 
 /-!
 # Fourier-mode obstruction to Ben Goertzel's H1 adjoint bound
@@ -21,6 +23,8 @@ while the chart radius stays fixed.
 This is a route refutation for that H1 hypothesis. It is not a proof of
 Navier-Stokes global regularity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.CollectionCopyReadout
-import Mettapedia.Languages.MeTTa.PeTTa.AnswerReadout
-import Mettapedia.Languages.ProcessCalculi.MORK.SubstitutionSupport
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.CollectionCopyReadout
+public import Mettapedia.Languages.MeTTa.PeTTa.AnswerReadout
+public import Mettapedia.Languages.ProcessCalculi.MORK.SubstitutionSupport
 
 /-!
 # The actual answer copier satisfies the independent source contract
@@ -10,6 +12,9 @@ different occurrences are apart, and retained caller bindings cannot capture
 new variables. Required caller freshness comes from the maintained allocation
 invariant, rather than a new validation pass or reserved source spelling.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

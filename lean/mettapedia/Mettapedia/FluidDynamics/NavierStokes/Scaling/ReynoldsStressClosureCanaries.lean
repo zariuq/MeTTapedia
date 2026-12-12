@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.Basic
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.Basic
 
 /-!
 # Navier-Stokes Reynolds-stress closure canaries
@@ -8,6 +10,8 @@ averaged-equation route.  The closure gate requires both a closure witness and
 componentwise equality between the represented Reynolds-stress divergence and
 the averaged momentum residual.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.PatternCodeRecursion
-import Mettapedia.OSLF.MeTTaIL.UnaryNumerals
+module
+
+public import Mettapedia.OSLF.MeTTaIL.PatternCodeRecursion
+public import Mettapedia.OSLF.MeTTaIL.UnaryNumerals
 
 /-!
 # Unary numerals on codes
@@ -9,6 +11,8 @@ of the number, and it is at least the number.  So the number that a code
 writes can be recovered by a search bounded by the code, and recovering it
 is primitive recursive.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

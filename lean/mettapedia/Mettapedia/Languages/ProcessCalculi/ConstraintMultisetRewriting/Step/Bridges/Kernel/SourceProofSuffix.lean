@@ -1,7 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.RegisteredProofBlocks
-import Mettapedia.Languages.HOLLight.SourceProfileModels
-import Mettapedia.Languages.HOLLight.ExactFormulaReadback
-import Mettapedia.Languages.HOLLight.ReferenceBooleanSemantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.RegisteredProofBlocks
+public import Mettapedia.Languages.HOLLight.SourceProfileModels
+public import Mettapedia.Languages.HOLLight.ExactFormulaReadback
+public import Mettapedia.Languages.HOLLight.ReferenceBooleanSemantics
+
+@[expose] public section
 
 /-!
 # One selected source interpretation through registered proof suffixes
@@ -36,7 +40,7 @@ theorem apply_proof_model {initial : TheoryContext} {policy : AxiomPolicy} [Deci
       frame.model other assignment := by
   unfold Frame.apply
   simp only [Frame.model, Frame.transfer_model, Frame.command]
-  all_goals rfl
+  rfl
 
 theorem receive_proof_model {before after : Registered.State} (profile : ProfileFrame.{w} before)
     (node : Receipt) (instances : InstanceWitnesses)

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.QuoteDropTyping
+module
+
+public import Mettapedia.OSLF.MeTTaIL.QuoteDropTyping
 
 /-!
 # Licensed sites at quote-drop normal forms
@@ -14,6 +16,9 @@ only a quote together with the drop below it.
 - `replacementRepresentations?_forward`: the replacement check survives forward chains;
 - `licensed_normal`: every licensed site has a licensed counterpart at the normal form.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

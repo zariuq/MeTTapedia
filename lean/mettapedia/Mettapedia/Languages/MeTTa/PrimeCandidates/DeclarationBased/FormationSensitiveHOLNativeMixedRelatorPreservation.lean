@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveHOLNativeMixedSchemas
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveHOLNativeMixedSchemas
+import all Init.Prelude
 
 /-!
 # Proof-relevant relator preservation in the actual mixed environment
@@ -7,6 +10,9 @@ All six cons payloads are recovered from the actual joint constructor
 declaration. Independently formed original schemas are level-instantiated
 and substituted; they retain both indices and both proof witnesses.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

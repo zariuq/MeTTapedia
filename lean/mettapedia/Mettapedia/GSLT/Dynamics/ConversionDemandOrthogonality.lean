@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.FreeConversion
-import Mettapedia.GSLT.Dynamics.ProofRelevantNeedOwnership
-import Mettapedia.GSLT.Dynamics.ProofRelevantNeedProfile
+module
+
+public import Mettapedia.TypeTheory.FreeConversion
+public import Mettapedia.GSLT.Dynamics.ProofRelevantNeedOwnership
+public import Mettapedia.GSLT.Dynamics.ProofRelevantNeedProfile
 
 /-!
 # Orthogonality of judgmental conversion and operational demand
@@ -26,6 +28,8 @@ coordinate whose mismatch prevents commit.
 No object-language syntax, universe hierarchy, evaluator, or distinguished
 calculus is selected here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

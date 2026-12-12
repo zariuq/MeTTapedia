@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMU.MMUResolution
-import Mettapedia.Languages.MM0.Formats.MMB.Decode
-import Mettapedia.Languages.MM0.Formats.MMB.Soundness
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMU.MMUResolution
+public import Mettapedia.Languages.MM0.Formats.MMB.Decode
+public import Mettapedia.Languages.MM0.Formats.MMB.Soundness
 
 /-!
 # Binary declaration metadata and execution correspondence
@@ -13,6 +15,9 @@ native witness elaborator use the same independent specification service.
 File and byte-string primitives are an explicit native boundary. The full MMB
 proof-machine soundness theorem is separate from these decoder laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096
@@ -484,21 +489,21 @@ theorem validated_return_initializes_arguments
     · exact count.trans newCount.symm
   exact argsLoaded.trans (congrArg some same)
 
-private def dummyTables : Tables where
+def dummyTables : Tables where
   sorts := [{ provable := true }, {}]
   terms := [
     ⟨0, [⟨1, false, ∅⟩, ⟨1, false, ∅⟩], ⟨0, false, ∅⟩, none⟩,
     ⟨0, [⟨1, true, {0}⟩, ⟨0, false, {0}⟩], ⟨0, false, ∅⟩, none⟩]
   thms := []
 
-private def twoDummyEntry : TermEntry :=
+def twoDummyEntry : TermEntry :=
   ⟨0, [], ⟨0, false, ∅⟩,
     some [.term 1, .dummy 1, .term 1, .dummy 1, .term 0, .ref 1, .ref 0]⟩
 
-private def twoDummyProof : List ProofCmd :=
+def twoDummyProof : List ProofCmd :=
   [.dummy 1, .dummy 1, .ref 1, .ref 0, .term 0, .term 1, .term 1]
 
-private def twoDummyResult : Option Formats.MMB.State := do
+def twoDummyResult : Option Formats.MMB.State := do
   let loaded ← loadArgs dummyTables.sorts (twoDummyEntry.args ++ [twoDummyEntry.ret])
   run dummyTables .definition (loaded.forTermProof twoDummyEntry.args.length) twoDummyProof
 
@@ -521,7 +526,7 @@ theorem unresolved_dummy_reference_rejected :
     checkTermDecl dummyTables twoDummyEntry
       [.dummy 1, .dummy 1, .ref 2, .ref 0, .term 0, .term 1, .term 1] = false := by decide
 
-private def localityBytes : ByteArray :=
+def localityBytes : ByteArray :=
   ⟨#[0x44, 2, 0x45, 2, 0x4D, 4, 0x10, 0, 0x4E, 5, 0x11, 0x14, 0, 0]⟩
 
 theorem explicit_local_flags_control :

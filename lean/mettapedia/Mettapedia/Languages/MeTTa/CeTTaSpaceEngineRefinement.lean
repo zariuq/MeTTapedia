@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.AbstractMachineBoundary
-import Mettapedia.Languages.MeTTa.HE.SpaceQuerySupport
-import Mettapedia.Languages.ProcessCalculi.MORK.ExecutionBoundary
+module
+
+public import Mettapedia.Languages.MeTTa.AbstractMachineBoundary
+public import Mettapedia.Languages.MeTTa.HE.SpaceQuerySupport
+public import Mettapedia.Languages.ProcessCalculi.MORK.ExecutionBoundary
 
 /-!
 # CeTTa Space-Engine Refinement
@@ -32,6 +34,9 @@ support alone yields this seam without being an atom engine
 (`seam_without_atom_refinement`).
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.CeTTaSpaceEngineRefinement
 
 open Mettapedia.Languages.MeTTa.AbstractMachineBoundary
@@ -42,7 +47,7 @@ open Mettapedia.Languages.MeTTa.ElaboratedCore
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
 
-private abbrev HESpace := Mettapedia.Languages.MeTTa.HE.Space
+abbrev HESpace := Mettapedia.Languages.MeTTa.HE.Space
 
 /-- The honest query-side refinement seam for a CeTTa backend.
 

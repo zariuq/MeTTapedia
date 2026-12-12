@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TranslationFrames
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TranslationFrames
 
 /-!
 # The Π/Σ/Id fragment as an object theory inside the second-order base
@@ -13,6 +15,9 @@ solution** in the second-order frames (`object_beta_unsolvable`): object convers
 frame equivalence, and must be run as rewriting. At dependent frames the same beta step is part of
 the equivalence itself (`native_beta`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,12 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RoundPrefixReplay
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderLicence
-import Mettapedia.Logic.LP.TotalUnificationStructural
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RoundPrefixReplay
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderLicence
+public import Mettapedia.Logic.LP.TotalUnificationStructural
 
 /-! # Current-solution coverage for open atoms on a round prefix
 A rigid outer constructor survives substitution even when its arguments
 are open. A variable at the root has no such key. A definite match and
 a still-possible match are different observations: absence requires
 ruling out the latter, not merely counting zero definite occurrences. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RoundPrefixUnification
 open Mettapedia.Logic.LP
 open RoundPrefixView

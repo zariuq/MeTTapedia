@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SetReading
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLHostedLinking
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SetReading
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLHostedLinking
 
 /-!
 # The set profile as a hosted profile
@@ -38,6 +40,9 @@ the set profile links from its published facts links to the same term in the
 profile with the definition, typed in the package with the definition
 (`linked_defined`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

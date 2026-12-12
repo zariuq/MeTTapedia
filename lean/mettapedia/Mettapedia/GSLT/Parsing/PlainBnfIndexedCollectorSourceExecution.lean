@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.PlainBnfTrieSourceExecution
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfTrieSourceExecution
 
 /-!
 # Authored indexed declaration collection
@@ -9,6 +11,9 @@ The same proofs cover Nat and signed Integer name components via the existing
 source codecs; no duplicate collector or name representation is introduced.
 Generated PeTTa execution and physical integer representation remain separate.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfIndexedCollectorSourceExecution
 
@@ -72,10 +77,10 @@ theorem source_rule_iff (rule : RewriteRule) : rule ∈ language.rewrites ↔
   simp only [language, List.mem_append, collector_rule_source_iff,
     PlainBnfTrieSourceExecution.source_rule_iff]
 
-private def observation (ruleName : String) (input output : SExpr) (premises : List Premise := []) :=
+def observation (ruleName : String) (input output : SExpr) (premises : List Premise := []) :=
   PlainBnfTrieSourceExecution.observedRule ruleName input output premises
 
-private def observedCollector : List RewriteRule := [
+def observedCollector : List RewriteRule := [
   observation "bnf-discovery-collect-definitions-v1"
     (metta_sexpr% petta "(BNFDiscoveryCollectDefinitionsV1 ?entries)")
     (metta_sexpr% petta "(?definitions ?diagnostics ?index)")

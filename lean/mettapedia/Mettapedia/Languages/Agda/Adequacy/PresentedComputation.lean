@@ -1,8 +1,10 @@
-import Mettapedia.Languages.Agda.Adequacy.Controls
-import Mettapedia.Languages.Agda.Structural.PresentationSoundness
-import Mettapedia.Languages.Agda.Structural.PresentationCompleteness
-import Mettapedia.Languages.Agda.Structural.PresentationCorrespondence
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalPaths
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.Controls
+public import Mettapedia.Languages.Agda.Structural.PresentationSoundness
+public import Mettapedia.Languages.Agda.Structural.PresentationCompleteness
+public import Mettapedia.Languages.Agda.Structural.PresentationCorrespondence
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalPaths
 
 /-!
 # Source computation as paths in the actual rule presentation
@@ -13,6 +15,9 @@ This combines the source simulation with the structural presentation maps.
 It retains ordered edges, rather than replacing a computation by endpoint
 reachability. It does not establish termination or source elaboration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.NativeRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.NativeRenaming
 
 /-!
 # A module reference separates instance from spelling
@@ -8,6 +10,9 @@ and signature, not on its identity or on the store that owns it.
 Instantiating a module is a different operation, interpreted by the
 host's fresh-space semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

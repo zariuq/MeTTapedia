@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.CCS.Bialgebraic
-import Mettapedia.OSLF.Bridges.TypeTheory.FiniteBranchingHypersetSemantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.CCS.Bialgebraic
+public import Mettapedia.OSLF.Bridges.TypeTheory.FiniteBranchingHypersetSemantics
 
 /-!
 # Material hyperset semantics of the finite-name CCS fragment
@@ -11,6 +13,9 @@ CCS bisimilarity. The comparison preserves parallel congruence and the bag
 laws, while still identifying distinct programs and omitting a silent-loop
 behaviour from the image of the finite process syntax.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

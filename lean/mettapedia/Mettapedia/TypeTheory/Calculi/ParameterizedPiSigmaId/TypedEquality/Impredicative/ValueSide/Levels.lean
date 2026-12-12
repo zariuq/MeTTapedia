@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.TypedReduction
-import Mettapedia.TypeTheory.UniverseLevel.Order
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.TypedReduction
+public import Mettapedia.TypeTheory.UniverseLevel.Order
 
 /-!
 # Universe levels in a level order
@@ -10,6 +12,8 @@ one successor up, cumulativity does not lower levels, equal heads have equal
 levels, and a join is a maximum. So a universe is strictly below every universe
 that types it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

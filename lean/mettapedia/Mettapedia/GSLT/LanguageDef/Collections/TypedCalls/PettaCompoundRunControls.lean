@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnEntry
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundSourceControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnEntry
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundSourceControls
 
 /-!
 # Source-produced compound contracts through actual retained host runs
@@ -10,6 +12,9 @@ produces the body entry; checked source syntax earns the marks for every
 retained continuation budget. Terminal controls separately distinguish guard
 retirement, refused publication and an unserved guard's retained mark.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

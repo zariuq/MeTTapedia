@@ -1,6 +1,8 @@
-import Mettapedia.Logic.LP.Stratification
-import Mettapedia.GSLT.OpenEnded.PrologContrasts
-import Mathlib.Order.WellFoundedSet
+module
+
+public import Mettapedia.Logic.LP.Stratification
+public import Mettapedia.GSLT.OpenEnded.PrologContrasts
+public import Mathlib.Order.WellFoundedSet
 
 /-!
 # Supported, stable and stratified ground-program models
@@ -14,6 +16,8 @@ establishes existence and uniqueness of a stable model independently of tightnes
 Reference: Babovich, Erdem and Lifschitz, *Fages' Theorem and Answer Set
 Programming*, https://arxiv.org/abs/cs/0003042.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

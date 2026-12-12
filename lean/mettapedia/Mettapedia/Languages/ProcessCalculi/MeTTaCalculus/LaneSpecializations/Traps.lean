@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.LaneSpecializations.BagInstances
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.LaneSpecializations.BagInstances
 
 /-!
 # Traps on the way from a lane's operation to its transform
@@ -25,6 +27,8 @@ not the instance it appears to be.
 The alpha-ambiguity of removal (two alpha-equal copies, nothing removed) is
 `BagInstances.Controls.two_alpha_copies`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

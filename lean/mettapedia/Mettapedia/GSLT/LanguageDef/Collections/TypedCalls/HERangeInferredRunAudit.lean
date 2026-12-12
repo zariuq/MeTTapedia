@@ -1,7 +1,11 @@
-import Mettapedia.Tools.AuditStandardAxioms
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredControls
+module
+
+public import Mettapedia.Tools.AuditStandardAxioms
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredControls
 
 /-! Principal checks for the inferred-reader range's complete source and worker run. -/
+
+@[expose] public section
 
 #audit_standard_axioms [
   Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEBinaryNumericSource,

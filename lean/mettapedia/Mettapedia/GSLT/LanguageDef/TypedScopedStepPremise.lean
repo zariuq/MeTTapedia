@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ContextSubstitution
-import Mettapedia.GSLT.LanguageDef.TypedBoundSubstitution
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
-import Mettapedia.OSLF.MeTTaIL.ScopedStepPremise
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContextSubstitution
+public import Mettapedia.GSLT.LanguageDef.TypedBoundSubstitution
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+public import Mettapedia.OSLF.MeTTaIL.ScopedStepPremise
 
 /-!
 # Sorted authored step premises under local binders
@@ -12,6 +14,8 @@ Its substitution theorem uses the existing typed free-variable assignment,
 which fixes the local binders while replacing schema variables in the ambient
 context. This is distinct from substitution of de Bruijn context variables.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProjectionMerge
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProjectionMerge
 
 /-! # Exact cost of the counted projection mover
 There is one merge visit per distinct key in the union. At a visit the
 unit-store adapter performs exactly the missing additions or the excess
 removals, never both. This realizes the lower bound for asymmetric
 per-value tariffs; it does not license replacing reads with writes. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProjectionMergeOptimal
 open ProjectionMoveCost (Op run removes adds cost)
 open ProjectionMerge (Row Form align contents before after ordered)

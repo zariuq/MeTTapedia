@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.ModuleTheories
-import Mettapedia.Languages.MeTTa.SpaceTheory.ModuleReferences
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.ModuleTheories
+public import Mettapedia.Languages.MeTTa.SpaceTheory.ModuleReferences
 
 /-!
 # Linked and local HE module extensions
@@ -9,6 +11,9 @@ atoms is repeated source addition to the destination's own space. The
 two can contribute the same authored equations without having the same
 mutation, listing, or first-answer behavior.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -80,9 +85,9 @@ theorem instantiate_keeps_prior_reference (store : ModuleStore) (fresh : ModId) 
 
 section Controls
 
-private def store (_ : ModId) : Space := Space.ofList [.symbol "template"]
-private def receiver : ModuleNode := ⟨Space.ofList [.symbol "local"], []⟩
-private def updated : Space := Space.ofList [.symbol "changed"]
+def store (_ : ModId) : Space := Space.ofList [.symbol "template"]
+def receiver : ModuleNode := ⟨Space.ofList [.symbol "local"], []⟩
+def updated : Space := Space.ofList [.symbol "changed"]
 
 theorem local_and_linked_edits_separate :
     ((receiver.importModule 1 []).view (Function.update store 1 updated)) = [.symbol "local", .symbol "changed"] ∧

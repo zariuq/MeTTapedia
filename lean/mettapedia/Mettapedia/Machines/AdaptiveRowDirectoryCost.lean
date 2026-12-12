@@ -1,5 +1,7 @@
-import Mathlib.Data.Finset.Max
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Tactic
 
 /-!
 Cost of a dense prefix with an ordered sparse overflow directory. Rows use
@@ -14,6 +16,8 @@ failure does not establish that maintenance invariant: the retained prefix
 must remain charged. This is a model for the proposed directory, not native
 implementation correspondence or a bound on whole-runtime RSS.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

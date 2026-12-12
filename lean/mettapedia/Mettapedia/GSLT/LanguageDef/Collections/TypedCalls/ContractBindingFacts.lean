@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OpenFrameCertificate
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OpenFrameCertificate
 
 /-!
 # Native bind-any facts and current-variable dependencies
@@ -21,6 +23,9 @@ current-support check for inherited claims in the arbitrary-value branch.
 Ground observations are always retained. Source lowering, native fact-table
 representation and hidden resource support remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

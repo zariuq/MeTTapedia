@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-import Mettapedia.GSLT.Readers.TokenProfileV2
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.GSLT.Readers.TokenProfileV2
+import all Batteries.Data.Except
 
 /-!
 # Megalodon's own record of a checked document, read from its `.module` presentation
@@ -24,6 +27,9 @@ Results:
   a space inside it; an unclosed string and a keyword are no strings.
 * `tokenize_controls`: a record line is cut into its tokens; a tab and a non-ASCII byte are faults.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

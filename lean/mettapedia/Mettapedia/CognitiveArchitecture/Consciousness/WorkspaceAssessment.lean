@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.Consciousness.InterpretationAssessment
-import Mettapedia.CognitiveArchitecture.Consciousness.PhenomenalRealization
+module
+
+public import Mettapedia.CognitiveArchitecture.Consciousness.InterpretationAssessment
+public import Mettapedia.CognitiveArchitecture.Consciousness.PhenomenalRealization
 
 /-!
 # Interpretation-relative assessment of workspace receipt currency
@@ -16,6 +18,9 @@ content keeps the historical receipt while invalidating its current authority.
 No live-host correspondence or experiential interpretation follows from these
 Lean model results.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

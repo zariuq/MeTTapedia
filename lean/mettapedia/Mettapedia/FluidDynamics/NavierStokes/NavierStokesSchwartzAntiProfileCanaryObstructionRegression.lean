@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzAntiProfileCanaryObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzAntiProfileCanaryObstruction
 
 /-!
 # Regression checks for anti-profile nonzero-canary obstruction
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

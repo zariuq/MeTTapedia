@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Triangle
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.EdgeQueries
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Triangle
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.EdgeQueries
+import all Init.Prelude
 
 /-!
 # One query with several answers: the three faces joined
@@ -43,6 +46,9 @@ variables; the space is fixed and its occurrences are named one by one. A call t
 rules, where two rules with one left side contribute each answer of the right side twice, is
 outside these six pieces. The typed statement of that doubling is `answersCallEquiv`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

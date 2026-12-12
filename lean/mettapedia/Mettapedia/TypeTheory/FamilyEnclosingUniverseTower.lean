@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.TarskiUniverseEmbedding
-import Mettapedia.TypeTheory.UniverseLevel.Order
+module
+
+public import Mettapedia.TypeTheory.TarskiUniverseEmbedding
+public import Mettapedia.TypeTheory.UniverseLevel.Order
 
 /-!
 # A conditional tower of family-enclosing universes
@@ -20,6 +22,8 @@ identity/composition equations. Decoding is preserved by equivalences, not
 definitional equality. Native syntax, level substitution, and contextual
 formation rules are downstream interfaces, not supplied by this construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

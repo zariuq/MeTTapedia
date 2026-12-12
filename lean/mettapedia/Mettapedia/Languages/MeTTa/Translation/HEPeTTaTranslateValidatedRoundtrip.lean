@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslateStableCommonPreservation
-import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslateStableCommon
+module
+
+public import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslateStableCommonPreservation
+public import Mettapedia.Languages.MeTTa.Translation.HEPeTTaTranslateStableCommon
 
 /-!
 # Validated HE↔PeTTa Roundtrip Theorems
@@ -8,6 +10,9 @@ Late validated-fragment roundtrip proofs extracted from
 `HEPeTTaTranslate.lean` so they can be checked separately under tighter
 resource limits.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Translation
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.Dispatch
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.RowProgram
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.Dispatch
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.RowProgram
 
 /-!
 # One table lookup and tape transition in canonical rho
@@ -14,6 +16,9 @@ they are not discarded or silently treated as zero.
 This is a one-shot controller, not a repeated machine encoding. Persistent
 control and reflection of every reachable target execution are separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

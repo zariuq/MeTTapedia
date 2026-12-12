@@ -1,4 +1,339 @@
-import Mettapedia.Languages.Lean.Lean4LeanDirectedReduction
+module
+
+public import Mettapedia.Languages.Lean.Lean4LeanDirectedReduction
+
+import all Mettapedia.Util.LinearHash
+import all Mettapedia.UniversalAI.UniversalPrediction.MarkovExchangeabilityBridge
+import all Mettapedia.UniversalAI.UniversalPrediction.MarkovDirichletPredictor
+import all Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.SolomonoffBridge
+import all Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.PrefixMeasure
+import all Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.HutterEnumerationTheoremSemimeasure
+import all Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.HutterEnumeration
+import all Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.FiniteHorizon
+import all Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.Basic
+import all Mettapedia.UniversalAI.UniversalPrediction
+import all Mettapedia.UniversalAI.SolomonoffPrior.Basic
+import all Mettapedia.UniversalAI.SolomonoffPrior
+import all Mettapedia.UniversalAI.SolomonoffMeasure
+import all Mettapedia.UniversalAI.SolomonoffInduction
+import all Mettapedia.UniversalAI.SolomonoffExchangeable
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.Tools.ConstructorMatcher
+import all Mettapedia.ProbabilityTheory.Moments.MomentSequences
+import all Mettapedia.ProbabilityTheory.Moments.HausdorffMoment
+import all Mettapedia.ProbabilityTheory.MarkovCategory.Kernels
+import all Mettapedia.ProbabilityTheory.MarkovCategory
+import all Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveFiniteWindowRealization
+import all Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveCredal
+import all Mettapedia.ProbabilityTheory.ImpreciseProbability.Basic
+import all Mettapedia.ProbabilityTheory.HigherOrderProbability.ProbabilityMeasureBorelBridge
+import all Mettapedia.ProbabilityTheory.HigherOrderProbability.LatentReuse
+import all Mettapedia.ProbabilityTheory.HigherOrderProbability.DeFinettiConnection
+import all Mettapedia.ProbabilityTheory.HigherOrderProbability.Basic
+import all Mettapedia.ProbabilityTheory.HiddenMarkovModels.FiniteHiddenMarkovModel
+import all Mettapedia.ProbabilityTheory.FiniteMeasureSupport
+import all Mettapedia.ProbabilityTheory.Exchangeability.MarkovExchangeability
+import all Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSuccessorDictionary
+import all Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSuccessorArrayPE
+import all Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSequenceKernelBorel
+import all Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSequenceKernel
+import all Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
+import all Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiQueueDecomposition
+import all Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiPEBridge
+import all Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiMomentProblem
+import all Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiMixtureRepresentation
+import all Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiKernelUniqueness
+import all Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHigherOrder
+import all Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardEulerTrails
+import all Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardEulerTrailFiber
+import all Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardEuler
+import all Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardCopyPerm
+import all Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardBase
+import all Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardBESTCore
+import all Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCrux
+import all Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCore
+import all Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCanonical
+import all Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridge
+import all Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFiberEventBridge
+import all Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiEvidenceBasis
+import all Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiCrossRowFactorization
+import all Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiCarrierTransportCore
+import all Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiCarrierTransport
+import all Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiAnchorAdapter
+import all Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinetti
+import all Mettapedia.ProbabilityTheory.Exchangeability.DiaconisFreedmanFinite
+import all Mettapedia.ProbabilityTheory.Exchangeability.DeFinettiProjectiveCredalBridge
+import all Mettapedia.ProbabilityTheory.Exchangeability.DeFinetti
+import all Mettapedia.ProbabilityTheory.Exchangeability.Core
+import all Mettapedia.ProbabilityTheory.Exchangeability.CategoricalMixture
+import all Mettapedia.ProbabilityTheory.Exchangeability
+import all Mettapedia.ProbabilityTheory.Distributions.BetaBernoulli
+import all Mettapedia.ProbabilityTheory.Distributions.Bernoulli
+import all Mettapedia.ProbabilityTheory.Basic
+import all Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
+import all Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionComposition
+import all Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
+import all Mettapedia.PLN.Evidence.EvidenceCounts
+import all Mettapedia.PLN.Evidence.EvidenceClass
+import all Mettapedia.PLN.Evidence.BinaryEvidence
+import all Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
+import all Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
+import all Mettapedia.PLN.Bridges.ProbabilityTheory.CategoricalNuPLNBridge
+import all Mettapedia.PLN.Bridges.CategoryTheory.EvidenceFibration
+import all Mettapedia.OSLF.Syntax.ObservationClosure
+import all Mettapedia.OSLF.PresheafNativeType.PresheafSemantics
+import all Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.OSLF.MeTTaIL.Substitution
+import all Mettapedia.OSLF.MeTTaIL.Semantics
+import all Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
+import all Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
+import all Mettapedia.OSLF.MeTTaIL.ScopedPattern
+import all Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution
+import all Mettapedia.OSLF.MeTTaIL.RuleBinding
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+import all Mettapedia.OSLF.MeTTaIL.ReflectionProfile
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStep
+import all Mettapedia.OSLF.MeTTaIL.ReferenceMatching
+import all Mettapedia.OSLF.MeTTaIL.PatternCode
+import all Mettapedia.OSLF.MeTTaIL.Match
+import all Mettapedia.OSLF.MeTTaIL.LogicSemantics
+import all Mettapedia.OSLF.MeTTaIL.Engine
+import all Mettapedia.OSLF.MeTTaIL.DerivedContexts
+import all Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation
+import all Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
+import all Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Mettapedia.OSLF.MeTTaIL.ContextSubstitution
+import all Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec
+import all Mettapedia.OSLF.Framework.TypeSynthesis
+import all Mettapedia.OSLF.Framework.ToposReduction
+import all Mettapedia.OSLF.Framework.RewriteSystem
+import all Mettapedia.OSLF.Framework.OSLFCertificateGSLTAuthority
+import all Mettapedia.OSLF.Framework.ModeTheory
+import all Mettapedia.OSLF.Framework.LanguageMorphism
+import all Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
+import all Mettapedia.OSLF.Framework.IndexedModalFunctor
+import all Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+import all Mettapedia.OSLF.Framework.GSLTQuotientCoherence
+import all Mettapedia.OSLF.Framework.DerivedModalities
+import all Mettapedia.OSLF.Framework.ConstructorFibration
+import all Mettapedia.OSLF.Framework.ConstructorCategory
+import all Mettapedia.OSLF.Framework.CategoryBridge
+import all Mettapedia.OSLF.Formula
+import all Mettapedia.Logic.Metaphysics.UltrainfinitismCore
+import all Mettapedia.Logic.LP.Substitution
+import all Mettapedia.Logic.LP.Semantics
+import all Mettapedia.Logic.LP.FunctionFree
+import all Mettapedia.Logic.LP.Core
+import all Mettapedia.Logic.GunkyMereology
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Types
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.SubjectEquiv
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.RhoOpening
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Engine
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
+import all Mettapedia.Languages.Lean.Lean4LeanEnvironmentGrowth
+import all Mettapedia.Languages.Lean.Lean4LeanDirectedReduction
+import all Mettapedia.GSLT.Topos.Yoneda
+import all Mettapedia.GSLT.Topos.SubobjectClassifier
+import all Mettapedia.GSLT.Topos.PredicateFibration
+import all Mettapedia.GSLT.Meredith.GSLT
+import all Mettapedia.GSLT.Meredith.Bisimulation
+import all Mettapedia.GSLT.LanguageDef.WellSorted
+import all Mettapedia.GSLT.LanguageDef.StructuralCategory
+import all Mettapedia.GSLT.LanguageDef.LogicExtension
+import all Mettapedia.GSLT.LanguageDef.InferenceExtension
+import all Mettapedia.GSLT.LanguageDef.InferenceCheckerDAG
+import all Mettapedia.GSLT.LanguageDef.InferenceChecker.Fixtures
+import all Mettapedia.GSLT.LanguageDef.InferenceChecker.Core
+import all Mettapedia.GSLT.LanguageDef.InferenceChecker
+import all Mettapedia.GSLT.LanguageDef.ExtensionComposition
+import all Mettapedia.GSLT.LanguageDef.Extension
+import all Mettapedia.GSLT.LanguageDef.EquationSemantics
+import all Mettapedia.GSLT.LanguageDef.CertificateGSLTWireFormat
+import all Mettapedia.GSLT.LanguageDef.CertificateGSLTUltrainfinite
+import all Mettapedia.GSLT.LanguageDef.CertificateGSLTSemantics
+import all Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenDAG
+import all Init.Prelude
+import all Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenChecker
+import all Mettapedia.GSLT.LanguageDef.CertificateGSLTOpen
+import all Mettapedia.GSLT.LanguageDef.CertificateGSLTJudgmentAuthority
+import all Mettapedia.GSLT.LanguageDef.CertificateGSLTInterpretation
+import all Mettapedia.GSLT.LanguageDef.CertificateGSLTIndexed
+import all Mettapedia.GSLT.LanguageDef.CertificateGSLTDAGTransport
+import all Mettapedia.GSLT.LanguageDef.CertificateGSLT
+import all Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
+import all Mettapedia.GSLT.LanguageDef.CalculusLanguageDef.Basic
+import all Mettapedia.GSLT.LanguageDef.CalculusExtension
+import all Mettapedia.GSLT.LanguageDef.CalculusAsLanguage
+import all Mettapedia.GSLT.Core.UltrainfiniteTransport
+import all Mettapedia.GSLT.Core.Ultrainfinite
+import all Mettapedia.GSLT.Core.StructuralIsomorphism
+import all Mettapedia.GSLT.Core.StepFree
+import all Mettapedia.GSLT.Core.ProofRelevantGSLT
+import all Mettapedia.GSLT.Core.NonFactorization
+import all Mettapedia.GSLT.Core.LooseRelationEquipment
+import all Mettapedia.GSLT.Core.LambdaTheoryCategory
+import all Mettapedia.GSLT.Core.IndexedOperational
+import all Mettapedia.GSLT.Core.GSLTConstructions
+import all Mettapedia.GSLT.Core.GSLT
+import all Mettapedia.GSLT.Core.FreeDocumentNormalization
+import all Mettapedia.GSLT.Core.FreeDocumentComposition
+import all Mettapedia.GSLT.Core.Composition
+import all Mettapedia.GSLT.Core.ClosureCriteria
+import all Mettapedia.GSLT.Core.ChangeOfBase
+import all Mettapedia.Data.List.EraseDups
+import all Mettapedia.Computability.KolmogorovComplexity.SelfDelimitingCode
+import all Mettapedia.Computability.KolmogorovComplexity.ReferenceMachine
+import all Mettapedia.Computability.KolmogorovComplexity.PrefixMass
+import all Mettapedia.Computability.KolmogorovComplexity.PrefixComplexity
+import all Mettapedia.Computability.KolmogorovComplexity.Prefix
+import all Mettapedia.Computability.KolmogorovComplexity.EffectiveConditionalPrefixInterpreter
+import all Mettapedia.Computability.KolmogorovComplexity.ConditionalProgramModel
+import all Mettapedia.Computability.KolmogorovComplexity.ConditionalInterpreter
+import all Mettapedia.Computability.KolmogorovComplexity.Conditional
+import all Mettapedia.Computability.KolmogorovComplexity.Basic
+import all Mettapedia.Computability.HutterComputability
+import all Mettapedia.CategoryTheory.PLNTerms
+import all Mettapedia.CategoryTheory.PLNInstance
+import all Mettapedia.CategoryTheory.ModalTypes
+import all Mettapedia.CategoryTheory.LambdaTheory
+import all Mettapedia.CategoryTheory.Hypercube
+import all Mettapedia.CategoryTheory.FuzzyFrame
+import all Mettapedia.CategoryTheory.FiniteHiddenMarkovDeFinettiBridge
+import all Mettapedia.CategoryTheory.DeFinettiUnrestrictedCounterexample
+import all Mettapedia.CategoryTheory.DeFinettiStableExports
+import all Mettapedia.CategoryTheory.DeFinettiSequenceKernelCone
+import all Mettapedia.CategoryTheory.DeFinettiPermutationCone
+import all Mettapedia.CategoryTheory.DeFinettiPerNDiagram
+import all Mettapedia.CategoryTheory.DeFinettiMarkovGiryBridge
+import all Mettapedia.CategoryTheory.DeFinettiMarkovCategoryBridge
+import all Mettapedia.CategoryTheory.DeFinettiLimitConePackage
+import all Mettapedia.CategoryTheory.DeFinettiKleisliGirySkeleton
+import all Mettapedia.CategoryTheory.DeFinettiKernelInterface
+import all Mettapedia.CategoryTheory.DeFinettiHigherOrderGiryBridge
+import all Mettapedia.CategoryTheory.DeFinettiHausdorffBridge
+import all Mettapedia.CategoryTheory.DeFinettiGlobalFinitaryDiagram
+import all Mettapedia.CategoryTheory.DeFinettiExternalBridge
+import all Mettapedia.CategoryTheory.DeFinettiExports
+import all Mettapedia.CategoryTheory.DeFinettiCategoricalInterface
+import all Mettapedia.CategoryTheory.CartesianClosedFunctorCoherence
+import all Mettapedia.Algebra.QuantaleWeakness
+import all MeTTailCore.Tools.ReprMatchers
+import all Lean4Lean.Theory.VLevel
+import all Lean4Lean.Theory.VExpr
+import all Lean4Lean.Theory.VEnv
+import all Lean4Lean.Theory.VDecl
+import all Lean4Lean.Theory.Typing.Lemmas
+import all Lean4Lean.Theory.Typing.Basic
+import all Lean4Lean.Std.VariableBang
+import all Lean4Lean.Std.Basic
+import all Batteries.Util.ProofWanted
+import all Batteries.Util.Panic
+import all Batteries.Util.LibraryNote
+import all Batteries.Util.ExtendedBinder
+import all Batteries.Util.Cache
+import all Batteries.Tactic.Unreachable
+import all Batteries.Tactic.Trans
+import all Batteries.Tactic.SeqFocus
+import all Batteries.Tactic.PermuteGoals
+import all Batteries.Tactic.Lint.TypeClass
+import all Batteries.Tactic.Lint.Simp
+import all Batteries.Tactic.Lint.Misc
+import all Batteries.Tactic.Lint.Frontend
+import all Batteries.Tactic.Lint.Basic
+import all Batteries.Tactic.Lint
+import all Batteries.Tactic.Init
+import all Batteries.Tactic.HelpCmd
+import all Batteries.Tactic.GeneralizeProofs
+import all Batteries.Tactic.Exact
+import all Batteries.Tactic.Congr
+import all Batteries.Tactic.Case
+import all Batteries.Tactic.Basic
+import all Batteries.Tactic.Alias
+import all Batteries.Logic
+import all Batteries.Linter.UnreachableTactic
+import all Batteries.Linter.UnnecessarySeqFocus
+import all Batteries.Linter
+import all Batteries.Lean.TagAttribute
+import all Batteries.Lean.Syntax
+import all Batteries.Lean.Position
+import all Batteries.Lean.PersistentHashSet
+import all Batteries.Lean.PersistentHashMap
+import all Batteries.Lean.NameMapAttribute
+import all Batteries.Lean.MonadBacktrack
+import all Batteries.Lean.Meta.UnusedNames
+import all Batteries.Lean.Meta.SavedState
+import all Batteries.Lean.Meta.InstantiateMVars
+import all Batteries.Lean.Meta.Inaccessible
+import all Batteries.Lean.Meta.Expr
+import all Batteries.Lean.Meta.DiscrTree
+import all Batteries.Lean.Meta.Basic
+import all Batteries.Lean.HashSet
+import all Batteries.Lean.HashMap
+import all Batteries.Lean.Expr
+import all Batteries.Lean.Except
+import all Batteries.Lean.AttributeExtra
+import all Batteries.Data.UnionFind.Basic
+import all Batteries.Data.UInt
+import all Batteries.Data.String.Lemmas
+import all Batteries.Data.String.Legacy
+import all Batteries.Data.String.Basic
+import all Batteries.Data.Nat.Lemmas
+import all Batteries.Data.Nat.Basic
+import all Batteries.Data.MLList.Basic
+import all Batteries.Data.List.Perm
+import all Batteries.Data.List.Pairwise
+import all Batteries.Data.List.Lemmas
+import all Batteries.Data.List.Count
+import all Batteries.Data.List.Basic
+import all Batteries.Data.HashMap.Basic
+import all Batteries.Data.Fin.Lemmas
+import all Batteries.Data.Fin.Basic
+import all Batteries.Data.Except
+import all Batteries.Data.Char.Basic
+import all Batteries.Data.Char.AsciiCasing
+import all Batteries.Data.Char
+import all Batteries.Data.BinomialHeap.Basic
+import all Batteries.Data.Array.Merge
+import all Batteries.Data.Array.Lemmas
+import all Batteries.Data.Array.Basic
+import all Batteries.Control.Nondet.Basic
+import all Batteries.Control.Lemmas
+import all Batteries.Control.ForInStep.Lemmas
+import all Batteries.Control.ForInStep.Basic
+import all Batteries.Control.AlternativeMonad
+import all Batteries.CodeAction.Misc
+import all Batteries.CodeAction.Match
+import all Batteries.CodeAction.Deprecated
+import all Batteries.CodeAction.Basic
+import all Batteries.CodeAction.Attr
+import all Batteries.CodeAction
+import all Batteries.Classes.RatCast
+import all Batteries.Classes.Order
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.Repr
+
+@[expose] public section
 
 /-!
 # Executable rung zero for the Lean GSLT family
@@ -527,35 +862,35 @@ theorem runBetaHead_result_inhabits_coreRaw_closure_ntt
 
 namespace Canary
 
-private def domain : VExpr := .sort .zero
-private def identityBody : VExpr := .bvar 0
-private def argument : VExpr := .const `rungZeroArgument []
-private def other : VExpr := .const `rungZeroOther []
+def domain : VExpr := .sort .zero
+def identityBody : VExpr := .bvar 0
+def argument : VExpr := .const `rungZeroArgument []
+def other : VExpr := .const `rungZeroOther []
 
-private def betaSource : VExpr :=
+def betaSource : VExpr :=
   .app (.lam domain identityBody) argument
 
-private def headContextSource : VExpr :=
+def headContextSource : VExpr :=
   .app betaSource other
 
-private def headContextTarget : VExpr :=
+def headContextTarget : VExpr :=
   .app argument other
 
-private theorem empty_has_no_delta (definition : VDefEq) :
+theorem empty_has_no_delta (definition : VDefEq) :
     Not (VEnv.empty.defeqs definition) := by
   exact id
 
-private def emptyCoreStepDecision :
+def emptyCoreStepDecision :
     EffectiveStructure.StepDecision (coreRawHeadGSLT VEnv.empty 0) :=
   coreRawStepDecisionOfNoDelta VEnv.empty 0 empty_has_no_delta
 
-private def omegaBody : VExpr :=
+def omegaBody : VExpr :=
   .app (.bvar 0) (.bvar 0)
 
-private def omegaFunction : VExpr :=
+def omegaFunction : VExpr :=
   .lam domain omegaBody
 
-private def omega : VExpr :=
+def omega : VExpr :=
   .app omegaFunction omegaFunction
 
 theorem beta_computes_with_root_receipt :
@@ -637,3 +972,5 @@ section AxiomAudit
 end AxiomAudit
 
 end Mettapedia.Languages.Lean.Lean4LeanRungZeroDecision
+
+end

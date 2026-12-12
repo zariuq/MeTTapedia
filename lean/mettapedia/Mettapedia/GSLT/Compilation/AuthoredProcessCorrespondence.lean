@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.AuthoredPiObservations
-import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsAmbients
-import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsReplicatedCCS
-import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsRecursiveCCS
+module
+
+public import Mettapedia.GSLT.Compilation.AuthoredPiObservations
+public import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsAmbients
+public import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsReplicatedCCS
+public import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsRecursiveCCS
 
 /-! # Compiling the authored CCS and ambient modules at Proc
 
@@ -9,6 +11,9 @@ The corpus certificates read each module from its actual text. Recursive
 CCS retains the sorted provider for its Body relation. All five results use
 the declarations written by elaboration and the ordinary public compiler.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.AuthoredProcessCorrespondence
 
 open Mettapedia.OSLF.MeTTaIL.Syntax

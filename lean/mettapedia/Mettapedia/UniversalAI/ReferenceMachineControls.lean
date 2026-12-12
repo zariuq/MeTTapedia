@@ -1,8 +1,10 @@
-import Mettapedia.Computability.HutterComputabilityRational
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalPrefixBridge
-import Mettapedia.UniversalAI.PredictivePrivilege
-import Mettapedia.UniversalAI.UniversalPrediction.HutterV3Kpf
-import Mettapedia.UniversalAI.SimplicityUncertainty
+module
+
+public import Mettapedia.Computability.HutterComputabilityRational
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalPrefixBridge
+public import Mettapedia.UniversalAI.PredictivePrivilege
+public import Mettapedia.UniversalAI.UniversalPrediction.HutterV3Kpf
+public import Mettapedia.UniversalAI.SimplicityUncertainty
 
 /-!
 # Inhabited controls for effective reference-machine bounds
@@ -19,6 +21,8 @@ dominate it with positive weights, and the latter has a finite-horizon
 relative-entropy bound. Negative controls distinguish effective universality
 from unrestricted simulation and output completeness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

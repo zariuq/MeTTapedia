@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.KeyedImprovementRows
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.KeyedImprovementControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.KeyedImprovementRows
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.KeyedImprovementControls
 
 /-! Functional distance rows, source totality and the order boundary. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

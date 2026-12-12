@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerCertificates
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalScannerCertificates
 
 /-!
 # Non-call source moves preserve scanner certificates
@@ -9,6 +11,9 @@ of the actual source move is retained. Parent fields and their outer stack
 are transported through the bind's real appended constraint store; completing
 a child advances the canonical native prefix. Call admission is separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceControls
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Reflection.HigherOrderFootprints
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceControls
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Reflection.HigherOrderFootprints
 
 /-!
 # Rules as data: installing, uninstalling and reading rules, with exact commutation
@@ -68,6 +70,9 @@ region (`Exactness`); otherwise MM2's priority order decides the outcome
   uninstall leaves no firing; with two, a firing remains. The law "a persistent rule equals two
   copies of itself" holds only for contexts that do not take rules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

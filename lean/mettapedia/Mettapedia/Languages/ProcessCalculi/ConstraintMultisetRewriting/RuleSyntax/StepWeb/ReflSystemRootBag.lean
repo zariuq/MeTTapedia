@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflSystemRoot
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflSystemRoot
 
 /-!
 # Whole-system root bag readout, non-root isolation, and root `COMM`/`PAR`/`EQUIV`/depth-1 `REFL`
@@ -24,6 +26,9 @@ This module completes milestone P3 at the name frame `QN`:
   `rootCells_closeRoot`) on mixed configurations carrying concurrent child rows/tokens, under both
   **Interface N** and **Interface C**.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionAccounting
-import Mettapedia.OSLF.MeTTaIL.EquationalScopedMatchingControls
+module
+
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionAccounting
+public meta import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionAccounting
+public import Mettapedia.OSLF.MeTTaIL.EquationalScopedMatchingControls
+public meta import Mettapedia.OSLF.MeTTaIL.EquationalScopedMatchingControls
 
 /-! Nonvacuous retained-matcher controls with explicit expected answer counts. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

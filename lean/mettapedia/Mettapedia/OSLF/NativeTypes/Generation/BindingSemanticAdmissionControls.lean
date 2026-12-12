@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Generation.BindingSemanticAdmission
-import Mettapedia.OSLF.NativeTypes.Generation.BindingArrowCounterexample
-import Mettapedia.OSLF.NativeTypes.Generation.BindingControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingSemanticAdmission
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingArrowCounterexample
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingControls
 
 /-!
 # Semantic parameter admission controls
@@ -10,6 +12,9 @@ algorithm. The ordinary-arrow counterexample passes native formation but is
 refused by semantic admission. Mixed-sort nested binders retain their exact
 innermost-first context order and complete source metadata.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

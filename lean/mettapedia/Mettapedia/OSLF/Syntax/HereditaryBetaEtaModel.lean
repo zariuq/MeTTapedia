@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.HereditaryBetaEtaObject
+module
+
+public import Mettapedia.OSLF.Syntax.HereditaryBetaEtaObject
 
 /-!
 # The standard model of the admitted object conversion
@@ -22,6 +24,8 @@ Soundness concerns one model. Whether every equation valid in the full set
 model is derivable (completeness for this model class) is a separate
 question and is not addressed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

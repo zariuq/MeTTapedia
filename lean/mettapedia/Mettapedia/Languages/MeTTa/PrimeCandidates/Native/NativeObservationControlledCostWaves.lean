@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ResourceAwareControl
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionFamilyFibration
+module
+
+public import Mettapedia.GSLT.Core.ResourceAwareControl
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionFamilyFibration
 
 /-!
 # Observation-controlled Cost waves
@@ -18,6 +20,9 @@ cannot acquire a wave certificate merely because a desirable WorkSpan value
 exists.  Exact receipts and WorkSpan remain observations of the already
 licensed Cost schedule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

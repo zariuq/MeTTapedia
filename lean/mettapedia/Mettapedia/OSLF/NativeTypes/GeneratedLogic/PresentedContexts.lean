@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ContextLabels
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LocalDriverReading
-import Mettapedia.GSLT.LanguageDef.Contexts.Structural
-import Mettapedia.GSLT.Contexts.ContextHennessyMilner
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ContextLabels
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LocalDriverReading
+public import Mettapedia.GSLT.LanguageDef.Contexts.Structural
+public import Mettapedia.GSLT.Contexts.ContextHennessyMilner
 
 /-!
 # The presented context theory's transitions are the front door's context steps
@@ -21,6 +23,9 @@ that the term placed in it steps. The front door's context labels place a term i
 The presented theory's bisimilarity, as any probe sees it, is characterized by the probe's modal formulas when steps are
 finitely many up to the equations (`ContextTheory.bisimilar_iff_agree`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

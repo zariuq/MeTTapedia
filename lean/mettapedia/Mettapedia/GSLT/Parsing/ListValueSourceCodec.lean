@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Unification.ListSpliceTerms
+module
+
+public import Mettapedia.Logic.Unification.ListSpliceTerms
 
 /-!
 # Structural list/expression tokens and profile dispatch
@@ -16,6 +18,8 @@ absence of list-delimiter tokens preserves the entire stack computation. Neither
 theorem claims correspondence with generated native code, UTF-8 decoding, string
 escaping, or every rule of the HE, PeTTa, and Prime lexical presentations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

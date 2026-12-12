@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Intrinsically sorted generated constructor signatures
@@ -13,6 +15,8 @@ duplicate-free.
 The result is still the ordinary five-field `LanguageDef`; this is an authored
 schema for generating it, not a second checker or runtime representation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -128,15 +132,15 @@ theorem language_validate
 
 namespace Canary
 
-private def types : List TypeDecl := ["indexed:A", "indexed:B"]
+def types : List TypeDecl := ["indexed:A", "indexed:B"]
 
-private def first : Constructor types := {
+def first : Constructor types := {
   label := "indexed:first"
   categoryIndex := ⟨0, by decide⟩
   params := [{ name := "value", typeIndex := ⟨1, by decide⟩ }]
 }
 
-private def second : Constructor types := {
+def second : Constructor types := {
   label := "indexed:second"
   categoryIndex := ⟨1, by decide⟩
   params := []
@@ -158,7 +162,7 @@ theorem duplicate_constructor_rejected :
   simp [duplicateConstructorLanguage, language, first,
     Constructor.toGrammarRule] at nodup
 
-private def duplicateTypes : List TypeDecl := ["indexed:A", "indexed:A"]
+def duplicateTypes : List TypeDecl := ["indexed:A", "indexed:A"]
 
 def duplicateTypeLanguage : LanguageDef :=
   language "indexed-duplicate-type" duplicateTypes []

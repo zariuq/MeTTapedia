@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.NaturalRecursionProofs
+module
+
+public import Mettapedia.Logic.HOL.NaturalRecursionProofs
 
 /-!
 # Prepending to a natural-indexed function array
@@ -8,6 +10,8 @@ previous result and reads the supplied suffix at the predecessor index.
 Both equations retain selection and recursion at the element result type.
 No array equation, predecessor function or number no-confusion law is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

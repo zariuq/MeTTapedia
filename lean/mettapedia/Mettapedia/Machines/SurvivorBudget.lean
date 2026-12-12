@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Survival-sensitive nursery headroom
@@ -15,6 +17,8 @@ bound process RSS, an unbounded instruction's allocation burst, or allocations
 whose owners have no collection boundary. Semantic collection obligations are
 separate from this scheduling arithmetic.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

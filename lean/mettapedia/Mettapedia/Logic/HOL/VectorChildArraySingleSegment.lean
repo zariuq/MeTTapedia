@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.VectorChildArrayBoundary
-import Mettapedia.Logic.HOL.IndexedVectorLookupCoverage
-import Mettapedia.Logic.HOL.SuccessorOrderOffsetWitnesses
+module
+
+public import Mettapedia.Logic.HOL.VectorChildArrayBoundary
+public import Mettapedia.Logic.HOL.IndexedVectorLookupCoverage
+public import Mettapedia.Logic.HOL.SuccessorOrderOffsetWitnesses
 
 /-!
 # One open vector as a complete child array
@@ -12,6 +14,9 @@ predicate under one existential. Outside the vector, natural comparison and
 the original suffix equations establish padding. No supplied array law or
 global choice of lookup witnesses replaces these proofs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

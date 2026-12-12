@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Strong
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Strong
 
 /-!
 # The congruence is the largest relation closed under contexts with the same identities
@@ -17,6 +19,8 @@ which makes transitivity immediate for every identity type.
 * For finitely many identities the equality is not claimed: a middle system may hold every identity a
   context could use.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

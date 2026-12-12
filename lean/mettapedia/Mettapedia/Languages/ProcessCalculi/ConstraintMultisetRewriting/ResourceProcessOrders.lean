@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResourceProcess
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResourceProcess
 
 /-!
 # The resource-word criterion meets the existing process-order theorem
@@ -12,6 +14,8 @@ per-identity words characterize exactly the producer/use and read/take orders.
 This comparison retains physical identities and compares equation stores by
 their models. It does not quotient proof histories, counts or scheduler weights.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

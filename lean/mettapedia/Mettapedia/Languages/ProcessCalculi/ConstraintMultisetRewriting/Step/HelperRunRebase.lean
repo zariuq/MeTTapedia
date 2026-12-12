@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperContextInterpretation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperContextInterpretation
 
 /-!
 # Complete local helper runs placed in a native context
@@ -8,6 +10,8 @@ The actual native execution follows the source candidates, transports its
 continuation along the proved result isomorphism and preserves event count.
 The plan domain is equivalent to the independently stated checks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

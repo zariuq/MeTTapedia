@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordBeta
-import Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfTree
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordBeta
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfTree
 
 /-! # Checking installed field plans and physical root selection
 
@@ -8,17 +10,20 @@ constructor plan occurs once per selected strategy. The root rule may
 rename its registers, but it must test the actual function field and
 retain the entire application, stack, fuel and history on both branches.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.Inventory
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Control.LocalStrategy (Item Word)
-private abbrev sym := Atom.symbol
-private abbrev var_ := Atom.var
-private def str (s : String) : Atom := .grounded (.string s)
-private def form (tag : String) (xs : List Atom) : Atom := .expression (.symbol tag :: xs)
-private def cell (x xs : Atom) := form "cell" [x,xs]
-private def tag : Atom → String
+abbrev sym := Atom.symbol
+abbrev var_ := Atom.var
+def str (s : String) : Atom := .grounded (.string s)
+def form (tag : String) (xs : List Atom) : Atom := .expression (.symbol tag :: xs)
+def cell (x xs : Atom) := form "cell" [x,xs]
+def tag : Atom → String
   | .expression (.symbol h :: _) => h
   | _ => ""
 def ruleName : Atom → Option String
@@ -47,7 +52,7 @@ structure Registers where
   history : String
   deriving DecidableEq, Repr
 
-private def Registers.all (r : Registers) := [r.mode,r.first,r.second,r.rest,r.stack,r.fuel,r.history]
+def Registers.all (r : Registers) := [r.mode,r.first,r.second,r.rest,r.stack,r.fuel,r.history]
 
 /-- The nonempty root instruction. The true branch preserves the redex for
 guest contraction, and the negative branch resumes after this root. -/
@@ -60,7 +65,7 @@ def rootRule (n : Beta.Names) (r : Registers) : Atom :=
   form "rule" [sym "words.try",form "read" [cursor (cell (sym "root") (var_ r.rest))],
     form "make" [form "w-test" [subject,str n.abstraction,str "when",yes,cursor (var_ r.rest)]]]
 
-private def readRegisters : Atom → Option Registers
+def readRegisters : Atom → Option Registers
   | .expression [.symbol "rule",.symbol "words.try",
       .expression [.symbol "read",.expression [.symbol "w-run",.var mode,
         .expression [.symbol "ap",_,.expression [.symbol "cell",.var x,.expression [.symbol "cell",.var y,.symbol "nil"]]],

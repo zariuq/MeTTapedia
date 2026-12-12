@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.Agent.WorldState
-import Mettapedia.Logic.WorldModel.Basic
+module
+
+public import Mettapedia.CognitiveArchitecture.Agent.WorldState
+public import Mettapedia.Logic.WorldModel.Basic
 
 /-!
 # Codex-Style Operational State as a World Model
@@ -18,6 +20,8 @@ separate projection of the larger typed agent state may still instantiate
 `AdditiveWorldModel` for WM-PLN evidence.  These are nested world-model views,
 not competing definitions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Agent.ChronologicalWorldModel
 

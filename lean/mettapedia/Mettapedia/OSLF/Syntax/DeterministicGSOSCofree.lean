@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.PartialActionTreeCofree
-import Mettapedia.OSLF.Syntax.DeterministicGSOSBehaviour
+module
+
+public import Mettapedia.CategoryTheory.PartialActionTreeCofree
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSBehaviour
 
 /-!
 # Actual cofree behavior for deterministic GSOS
@@ -10,6 +12,8 @@ trees. It retains every enabled finite path and the complete supplied
 colour at that path. This construction adds no finiteness restriction on
 the action carriers or the set of enabled actions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

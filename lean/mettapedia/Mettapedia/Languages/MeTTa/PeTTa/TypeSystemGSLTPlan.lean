@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTDecision
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTDecision
 
 /-!
 # The typed decision plan (specialization IR, stage 1)
@@ -19,6 +21,9 @@ what compile-time specialization exploits); the generic compiler from an
 arbitrary validated presentation to a plan, the byte-level pack with its
 decode theorem, and the C executor are the next stages of the arc.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTPlan
 

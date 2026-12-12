@@ -1,4 +1,18 @@
-import Mettapedia.GSLT.Compilation.EvaluationMixedPublicControls
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMixedPublicControls
+-- Kernel evaluation in this file needs these upstream bodies (found by the hidden-body walk).
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.String.Defs
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.TakeDrop
+-- decide_cbv of the row tables also reaches Nat.repr, string append and slice prefix tests
+import all Init.Data.Repr
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Slice
 
 /-! # The complete canonical evaluator table for the two exchange readings
 
@@ -6,6 +20,9 @@ Only seven instructions are generated for this example. Their agreement
 can be checked one instruction at a time, before the Transform lowerer
 constructs any clauses.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedPublicControls
 open Mettapedia.OSLF.MeTTaIL
@@ -13,8 +30,9 @@ open Syntax CoreReduction
 open Control.AuthoredEvaluation (Spec)
 open LanguageDef.ModuleSource
 open SourceInventory
-open private named guest strategy from Mettapedia.GSLT.Compilation.EvaluationMixedForwardControls
-open private parameter_of_constructor hasRoot has_root from Mettapedia.GSLT.Compilation.EvaluationMixedReaderCheck
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedForwardControls (named guest strategy)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource (has_root)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource (parameter_of_constructor)
 
 private def image (l : LanguageDef) (r : RewriteRule) :=
   (readInstruction? l strategy r).map RewriteRule.eraseBinderMetadata
@@ -32,14 +50,17 @@ private def signature (l : LanguageDef) := withRows (rowPresentation l strategy)
 private def expected (l : LanguageDef) : Option (LanguageDef × List LogicRelationDecl) :=
   ((images l).mapM id).map fun rs => (withRows (signature l) [] rs,[])
 
-private def staticOK (l : LanguageDef) :=
+protected def staticOK (l : LanguageDef) :=
   l.validate.isEmpty && l.isEquationFree && (BinderArity.first? l).isNone &&
     l.terms.all constructorCheck && l.rewrites.all (fun r => r.premises.isEmpty && hasRoot l r)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedPublicControls (staticOK)
 
-private theorem named_ok : staticOK named = true := by decide_cbv
-private theorem guest_ok : staticOK guest = true := by decide_cbv
+protected theorem named_ok : staticOK named = true := by decide_cbv
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedPublicControls (named_ok)
+protected theorem guest_ok : staticOK guest = true := by decide_cbv
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedPublicControls (guest_ok)
 
-private theorem conditions {l : LanguageDef} (ok : staticOK l = true) :
+protected theorem conditions {l : LanguageDef} (ok : staticOK l = true) :
     l.validate = [] ∧ l.equations = [] ∧ BinderArity.first? l = none ∧
     (∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p) ∧
     (∀ r ∈ l.rewrites, r.premises = []) ∧ BaseSlotsFor l strategy ∧ LocatedRootsFor l := by
@@ -51,6 +72,7 @@ private theorem conditions {l : LanguageDef} (ok : staticOK l = true) :
   intro g _ i requested
   change i ∈ ([] : List Nat) at requested
   cases requested
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedPublicControls (conditions)
 
 private theorem table {l : LanguageDef} (ok : staticOK l = true) {c : Code} (em : emitFor l strategy false = .ok c) :
     (ModuleProgram.read [] c.module_).toOption.map (fun e => (e.language.eraseBinderMetadata,e.signatures)) = expected l := by

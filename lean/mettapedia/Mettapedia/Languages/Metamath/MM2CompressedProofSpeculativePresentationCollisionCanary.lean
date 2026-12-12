@@ -1,5 +1,8 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativePresentation
+module
 
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativePresentation
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativePresentation
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookup
 /-!
 # Fail-closed collision controls for the speculative compressed verifier
 
@@ -7,6 +10,9 @@ These controls exercise the concrete adapter with hostile physical
 inventories.  They are isolated from the compiler module so ordinary users do
 not pay for their closed evaluations.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativePresentationCollisionCanary
 

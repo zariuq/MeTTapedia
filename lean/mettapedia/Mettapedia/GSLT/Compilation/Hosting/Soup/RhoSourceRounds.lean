@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoChannelCapacity
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoChannelCapacity
 
 /-! # Realizing whole direct bag rounds after one common heating prefix
 
 The source specifies ground communications and leaves a multiset of
 unmatched primes. Occurrence identifiers are allocated from the heated
 inventory, without assuming the existence of compiled selections. -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.Hosting.Soup.RhoOccurrenceAlignment
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus

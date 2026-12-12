@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalContinuation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachineRunSegments
-import Mettapedia.Machines.OccurrenceObservation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalContinuation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachineRunSegments
+public import Mettapedia.Machines.OccurrenceObservation
 
 /-!
 # Primitive invocation observations and independent source event folds
@@ -10,6 +12,9 @@ This separate observation records a call when its actual input control is
 stepped. Source event lists are folded independently over existing natural
 derivations; no machine path appears in that definition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.PrivateArrayPlan
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.PrivateArrayPlan
 
 /-!
 # One private successor for a batch of takes and makes
@@ -8,6 +10,9 @@ from its original coordinates, once, and newly made values
 retain their order. The index is computed on the final snapshot,
 never on a partially updated store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -158,7 +163,7 @@ theorem assembled {V : Type*} {keys : ℕ} (codes : Codes V) (classify : V → F
 
 namespace Examples
 
-private def old : Layout := ⟨3, #[(5, 20), (6, 30), (7, 20)], 8⟩
+def old : Layout := ⟨3, #[(5, 20), (6, 30), (7, 20)], 8⟩
 
 theorem an_equal_successor_keeps_its_own_source :
     (survivors old [5, 6]).map Prod.snd = [2] ∧

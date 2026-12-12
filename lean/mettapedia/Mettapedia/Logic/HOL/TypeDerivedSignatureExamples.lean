@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.TypeDerivedSignature
+module
+
+public import Mettapedia.Logic.HOL.TypeDerivedSignature
 
 /-!+# Concrete type-derived interpretations
 
@@ -6,6 +8,8 @@ The composition specimen changes both types and constant symbols, carries a
 beta derivation through two arrows, and rejects an incorrectly ordered symbol
 map. A separate sort-collapse arrow preserves proofs but fails to reflect them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

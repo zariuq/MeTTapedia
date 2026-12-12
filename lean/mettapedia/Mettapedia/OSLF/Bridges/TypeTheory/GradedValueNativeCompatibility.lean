@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Bridges.TypeTheory.GradedValueNativeDescent
+module
+
+public import Mettapedia.OSLF.Bridges.TypeTheory.GradedValueNativeDescent
 
 /-!
 # Legacy bundled native-satisfaction endpoint
@@ -9,6 +11,8 @@ same result through the existing bundled `gsltOSLF` satisfaction interface.
 Its type inherits the classical dependency of that interface's categorical
 frame construction; the underlying formula comparison remains constructive.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

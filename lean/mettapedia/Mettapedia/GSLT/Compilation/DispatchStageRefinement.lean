@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.DispatchStageInvariant
+module
+
+public import Mettapedia.GSLT.Compilation.DispatchStageInvariant
 
 /-! # Exact single-step readback of generated dispatch controls
 
@@ -7,6 +9,9 @@ module uses its own ordinary evaluator strategy at every term, including
 the constructor that keeps the saved store beside the service expression.
 The static checks are independent of an invocation or its duration.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchStageMachine
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

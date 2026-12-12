@@ -1,4 +1,6 @@
-import Mettapedia.Machines.NamedStoreModel
+module
+
+public import Mettapedia.Machines.NamedStoreModel
 
 /-!
 # Store-aware navigation and a zipper over named shapes
@@ -12,6 +14,8 @@ sibling and restore the same denotation, even when the parent had a name.
 The checked oracle uses the constructed recursive body model. A native reader
 must realize its exposure contract and preserve frame lifetimes separately.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

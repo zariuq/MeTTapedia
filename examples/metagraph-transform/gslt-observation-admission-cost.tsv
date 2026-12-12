@@ -1,0 +1,14 @@
+workload	dialect	search	trial	order	repeated_check_instructions_u	reused_check_instructions_u
+clock	petta	raw	1	repeat-first	13808153740	13804237668
+clock	petta	raw	2	reuse-first	13806224401	13801064948
+clock	petta	raw	3	repeat-first	13805947796	13803774797
+clock	petta	raw	4	reuse-first	13806294836	13802751784
+clock	petta	raw	5	repeat-first	13805532362	13803900349
+clock	petta	default	1	repeat-first	17077421756	15846413674
+clock	petta	default	2	reuse-first	17075933253	15845473549
+clock	petta	default	3	repeat-first	17071177907	15846831743
+clock	petta	default	4	reuse-first	17079659646	15846683306
+clock	petta	default	5	repeat-first	17078065949	15844480819
+clock	he	default	1	repeat-first	248223131635	171100614012
+clock	he	default	2	reuse-first	248359778082	171148602773
+clock	he	default	3	repeat-first	248453564613	171235994675

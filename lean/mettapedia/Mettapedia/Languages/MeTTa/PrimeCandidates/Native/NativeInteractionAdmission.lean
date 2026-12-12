@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.IndexedExecutionAdmission
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionBoundary
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedExecutionAdmission
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionBoundary
 
 /-!
 # Operational admission for intrinsic candidate interaction executions
@@ -25,6 +27,9 @@ after semantic adequacy has been established.
 Formerly `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeInteractionNIKAdmission`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeInteractionNIKAdmission`; it is now `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeInteractionAdmission`.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.NativeInteractionAdmission

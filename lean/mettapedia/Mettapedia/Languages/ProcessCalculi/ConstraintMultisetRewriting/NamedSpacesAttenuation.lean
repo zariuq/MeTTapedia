@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamedSpacesAuthority
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PublicationAuthority
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamedSpacesAuthority
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PublicationAuthority
 
 /-!
 # Attenuation as a program
@@ -44,6 +46,9 @@ Two attenuated handles are written as rules over fresh space names, with no righ
   primitive read and for the server's read alike (`peek_binds_owner_variable`): read-only access
   in the two-way step is not read-only on the store unless stored rows are ground.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

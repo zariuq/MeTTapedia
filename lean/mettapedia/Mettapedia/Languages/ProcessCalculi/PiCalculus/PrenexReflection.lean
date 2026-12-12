@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexSteps
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.ReadBackCanonical
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexSteps
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.ReadBackCanonical
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationReflection
 
 /-!
 # π's canonical presentations, reflected into a process's own guards
@@ -14,6 +16,9 @@ copies of its own servers' inputs, to an equivalent contractum (`reflect_present
 - The canonical guards of a block come from its guards (`replication_reflection`), and a communication of canonical
   guards is one of the guards they read, the continuations equivalent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -64,14 +69,15 @@ theorem decompose_server (input : Pattern) :
     (fun _ _ equal listed => by simp at listed)
 
 /-- **An input with a canonical continuation reads canonically as itself.** -/
-theorem canonicalOf_input {channel body : Pattern}
+theorem canonicalOf_input {channel body : Pattern} {binder : Option String}
     (channelName : (∃ index, channel = .bvar index) ∨ ∃ name', channel = .fvar name')
     (canonical : canonicalOf piRepBlock body = body) :
-    canonicalOf piRepBlock (.apply "PiInp" [channel, .lambda none body]) = .apply "PiInp" [channel, .lambda none body] := by
-  rw [canonicalOf_atom (decompose_input channel none body), recanon_apply]
+    canonicalOf piRepBlock (.apply "PiInp" [channel, .lambda binder body]) =
+      .apply "PiInp" [channel, .lambda binder body] := by
+  rw [canonicalOf_atom (decompose_input channel binder body), recanon_apply]
   simp only [List.map_cons, List.map_nil, partOf]
   rw [ite_eq_right (by decide), ite_eq_right (by decide)]
-  rw [canonicalOf_atom (decompose_lambda none body), recanon_lambda, canonical]
+  rw [canonicalOf_atom (decompose_lambda binder body), recanon_lambda, canonical]
   rcases channelName with ⟨index, rfl⟩ | ⟨name', rfl⟩
   · rw [canonicalOf_atom (decompose_bvar index), recanon_bvar]
   · rw [canonicalOf_atom (decompose_fvar name'), recanon_fvar]
@@ -93,8 +99,7 @@ theorem canonP_guard {free : FreeTypeContext} {bound : List TypeExpr} {guard : P
     (isGuardHere : isGuard guard = true) : canonP piRepBlock guard = Prenex.atom (canonGuard guard) := by
   rcases guard_cases isGuardHere with ⟨channel, binder, body, rfl⟩ | ⟨channel, binder, body, rfl⟩ |
     ⟨channel, datum, rfl⟩
-  · cases binder_of_typed typed object
-    obtain ⟨channelTyped, -⟩ := listener_parts typed
+  · obtain ⟨channelTyped, -⟩ := listener_parts typed
     have channelObject : isObjectPattern channel = true := by
       simp only [isObjectPattern, isObjectPatternList, Bool.and_eq_true] at object
       exact object.1
@@ -104,7 +109,6 @@ theorem canonP_guard {free : FreeTypeContext} {bound : List TypeExpr} {guard : P
   · have inputTyped := replicate_argument_typed (block := piRepBlock) typed
     have inputObject : isObjectPattern (.apply "PiInp" [channel, .lambda binder body]) = true := by
       simpa [isObjectPattern, isObjectPatternList] using object
-    cases binder_of_typed inputTyped inputObject
     obtain ⟨channelTyped, bodyTyped⟩ := listener_parts inputTyped
     have channelObject : isObjectPattern channel = true := by
       simp only [isObjectPattern, isObjectPatternList, Bool.and_eq_true] at inputObject
@@ -113,12 +117,12 @@ theorem canonP_guard {free : FreeTypeContext} {bound : List TypeExpr} {guard : P
       simp only [isObjectPattern, isObjectPatternList, Bool.and_eq_true] at inputObject
       exact inputObject.2.1
     have channelName := name_cases channelTyped channelObject
-    have inputCanon : canonP piRepBlock (.apply "PiInp" [channel, .lambda none body]) =
-        Prenex.atom (.apply "PiInp" [channel, .lambda none (canonR piRepBlock body)]) := by
+    have inputCanon : canonP piRepBlock (.apply "PiInp" [channel, .lambda binder body]) =
+        Prenex.atom (.apply "PiInp" [channel, .lambda binder (canonR piRepBlock body)]) := by
       rw [canonP_pair]
       simp [canonsP, canonP_name channelName, canonP, argumentOf]
       rfl
-    have canonicalInput := canonicalOf_input channelName (canonicalOf_canonR bodyTyped bodyObject)
+    have canonicalInput := canonicalOf_input (binder := binder) channelName (canonicalOf_canonR bodyTyped bodyObject)
     rw [canonP_replicate (fun _ _ equal => by simp at equal), inputCanon, replicatedOf_input, canonicalInput]
     show Mettapedia.GSLT.LanguageDef.RestrictionBlocks.normal piRepBlock (Prenex.atom _) = _
     rw [normal_atom fresh_pi restrictFresh_pi (decompose_server _), recanon_apply]
@@ -388,11 +392,7 @@ theorem reflect_presented {free : FreeTypeContext} {bound : List TypeExpr} (cont
     exact (canonicalFacts guard inForm).2.1)
   obtain ⟨first, firstInside, second, secondInside, channel, binder, body, datum, inputAt, outputAt, nextIs⟩ :=
     rawStep_guards unfolded.count uGuards stepped
-  have inputTyped := uMembers _ (List.getElem_mem firstInside)
-  have inputObject := uObjects _ (List.getElem_mem firstInside)
-  rw [inputAt] at inputTyped inputObject
-  cases binder_of_typed inputTyped inputObject
-  let redex : Redex := ⟨channel, body, datum⟩
+  let redex : Redex := ⟨channel, binder, body, datum⟩
   have split : unfolded.components.Perm (piReactions.parts redex ++ (unfolded.components.eraseIdx first).eraseIdx second) := by
     have twoPerm := perm_two unfolded.components first firstInside second secondInside
     rw [inputAt, outputAt] at twoPerm
@@ -491,7 +491,6 @@ theorem reflect_presented {free : FreeTypeContext} {bound : List TypeExpr} (cont
   have inputTyped' := vMembers _ (List.getElem_mem hiV)
   have inputObject' := vObjects _ (List.getElem_mem hiV)
   rw [inputV] at inputTyped' inputObject'
-  cases binder_of_typed inputTyped' inputObject'
   obtain ⟨-, bodyVTyped⟩ := listener_parts inputTyped'
   have bodyVObject : isObjectPattern bodyV = true := by
     simp only [isObjectPattern, isObjectPatternList, Bool.and_eq_true] at inputObject'

@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.PrimalDualContinuation
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.PrimalDualContinuation
 
 /-!
 # Task-loss bounds for released constraints
@@ -10,6 +12,8 @@ lower bound controls the residual, repair regularity converts residual into
 state displacement, and task regularity converts displacement into a feasible
 task-loss bound.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

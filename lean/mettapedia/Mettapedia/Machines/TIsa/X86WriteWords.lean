@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86ReadWords
-import Mettapedia.Machines.TIsa.X86StateFrame
+module
+
+public import Mettapedia.Machines.TIsa.X86ReadWords
+public import Mettapedia.Machines.TIsa.X86StateFrame
 
 /-!
 # Bytewise writes in the original Sail memory path
@@ -11,6 +13,9 @@ and the remaining state. Eight-byte readback and store-helper alignment
 checks are proved from those implementations. Native instruction handlers,
 capability ownership and address-model linkage remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096
@@ -285,11 +290,11 @@ theorem store_word_unaligned (state : State) (base : BitVec 48) (baseRegister : 
 
 namespace Controls
 
-private def attributes : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
-private def value : Word := 0x123456789abcdef0#64
-private def base : BitVec 48 := 0x1000#48
+def attributes : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
+def value : Word := 0x123456789abcdef0#64
+def base : BitVec 48 := 0x1000#48
 
-private def before : State :=
+def before : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .app_view true
   let registers := registers.insert .rip (0x2000#64)
   let registers := registers.insert .seg_hidden_attrs attributes
@@ -299,7 +304,7 @@ private def before : State :=
   let memory := (List.range 8).foldl (fun memory index => memory.insert (4096 + index) (0xaa#8)) memory
   ⟨registers, (), memory, (), 0, #[]⟩
 
-private def after : State := storeBytes 8 before base value
+def after : State := storeBytes 8 before base value
 
 theorem word_store_executes :
     (Functions.store_bytes_to_ea .Mode_64bit 8 8 (0x1000#64) none 3 value true false).run before = .ok () after := by

@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawSpaceQuery
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawSpaceQuery
+
+@[expose] public section
 
 /-!
 # Authored grounding spaces for live equation controls
@@ -25,3 +29,5 @@ def authored (initial : List Atom) : OrderedSpaceReads.Reader :=
     OrderedSpaceReads.editedReader keys snapshot RawBindingNarrowing.supportOrder profile depth target
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEquationFixtures
+
+end

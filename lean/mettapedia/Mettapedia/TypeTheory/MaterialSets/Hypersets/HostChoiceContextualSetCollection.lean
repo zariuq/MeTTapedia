@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetPowers
-import Mettapedia.TypeTheory.HostChoiceContextualCollection
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetPowers
+public import Mettapedia.TypeTheory.HostChoiceContextualCollection
 
 /-!
 # Internal Collection from the constructed contextual covering diagram
@@ -15,6 +17,9 @@ a natural witness function on the original parameter family. Set values stay
 at the successor bound; collected witness receipts remain at the original
 context bound.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

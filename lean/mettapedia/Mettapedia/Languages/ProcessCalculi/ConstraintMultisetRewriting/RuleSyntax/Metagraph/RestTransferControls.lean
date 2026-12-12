@@ -1,9 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TypedRestFiring
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RestDependencyAdmission
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RestInstantiationLaws
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OpenCollectionQueries
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TypedRestFiring
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RestDependencyAdmission
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RestInstantiationLaws
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OpenCollectionQueries
 
 /-! # Controls for residuals, aliases and lateral binder transfer -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RestTransferControls
 open Mettapedia.OSLF.MeTTaIL.Syntax Mettapedia.OSLF.MeTTaIL.GeneralTypedSites
 open Mettapedia.GSLT.LanguageDef.WellSorted
@@ -36,9 +41,9 @@ theorem one_escape_refuses_all :
 theorem empty_checks_declaration :
     ScopedRestReadback.transfer 1 1 [.bvar 0,.bvar 0] [.bvar 0,.bvar 0] .hashBag (.collection .hashBag [] none) = none := by decide +kernel
 
-private def decl : Ren patSig (ctxOf 1) (ctxOf 1) := fun _ v => v
-private def keep : PartTransfer.Spine patSig (ctxOf 1) (ctxOf 1) := .cons (.var .zero) .nil
-private def drop : PartTransfer.Spine patSig (ctxOf 0) (ctxOf 1) := .nil
+def decl : Ren patSig (ctxOf 1) (ctxOf 1) := fun _ v => v
+def keep : PartTransfer.Spine patSig (ctxOf 1) (ctxOf 1) := .cons (.var .zero) .nil
+def drop : PartTransfer.Spine patSig (ctxOf 0) (ctxOf 1) := .nil
 
 theorem pending_distinction :
     RestDependencyAdmission.admits keep decl = true ∧ RestDependencyAdmission.admits drop decl = false ∧

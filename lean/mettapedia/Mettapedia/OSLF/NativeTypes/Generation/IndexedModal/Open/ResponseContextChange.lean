@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.FutureResponses
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.FutureResponses
 
 /-!
 # Substitution of universal response classifiers by actual pullbacks
@@ -8,6 +10,8 @@ event fibres. The classifier assembled from those changed carriers equals
 inverse image of the original classifier. The squares are constructed
 pullbacks, not assumptions about a pair of commuting readouts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

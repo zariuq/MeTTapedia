@@ -1,7 +1,10 @@
-import Mettapedia.OSLF.Syntax.RhoQuoteSafeCommComparison
-import Mettapedia.OSLF.Syntax.RhoPayloadExecutorComparison
-import Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.ScopedRepresentation
-import Mettapedia.GSLT.LanguageDef.SemanticServiceInvocation
+module
+
+public import Mettapedia.OSLF.Syntax.RhoQuoteSafeCommComparison
+public import Mettapedia.OSLF.Syntax.RhoPayloadExecutorComparison
+public import Mettapedia.Languages.MeTTa.PrimeComparisons.Rho.ScopedRepresentation
+public import Mettapedia.GSLT.LanguageDef.SemanticServiceInvocation
+import all Init.Prelude
 
 /-!
 # Services for the declared scoped rho profile
@@ -25,6 +28,9 @@ native execution use distinct service faces.
   Proc. 14th IEEE LICS, 1999, pp. 193–202.
 - G. C. Necula, *Proof-Carrying Code*, Proc. 24th ACM POPL, 1997, pp. 106–119.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

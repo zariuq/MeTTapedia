@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.AdjunctionTwoCategory
-import Mettapedia.CategoryTheory.FibrationCodomainCoherence
-import Mettapedia.CategoryTheory.MonoArrowImageCartesian
-import Mettapedia.CategoryTheory.ElementaryTopos
+module
+
+public import Mettapedia.CategoryTheory.AdjunctionTwoCategory
+public import Mettapedia.CategoryTheory.FibrationCodomainCoherence
+public import Mettapedia.CategoryTheory.MonoArrowImageCartesian
+public import Mettapedia.CategoryTheory.ElementaryTopos
 
 /-!
 # The adjunction-object target for fibrations
@@ -13,6 +15,8 @@ topos images, and both complete triangle identities use the original
 image adjunction. Higher-order and closed-comprehension profiles are
 additional object structure, rather than part of the ambient morphism type.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

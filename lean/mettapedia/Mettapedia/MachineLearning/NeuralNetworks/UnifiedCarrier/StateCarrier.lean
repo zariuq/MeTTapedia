@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.CarrierInstances.Recurrent
-import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.Core
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.CarrierDecisionPipeline
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.CarrierInstances.Recurrent
+public import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.Core
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.CarrierDecisionPipeline
 
 /-!
 # Unified fixed-address product carrier
@@ -21,6 +23,9 @@ The routed precision scalars in `IndexedCommand` are an ideal-real interface.
 Relating them to a concrete tensor evidence chart remains a source and
 finite-precision conformance obligation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 
@@ -255,14 +260,14 @@ theorem workspaceEndpoint_policyTrajectories_eq
 
 /-! ## Strict separation and support fixtures -/
 
-private noncomputable def zeroLedger : EvidenceLedger := ⟨0, 0⟩
+noncomputable def zeroLedger : EvidenceLedger := ⟨0, 0⟩
 
-private noncomputable def unitState (control : ℝ) : IndexedState Unit where
+noncomputable def unitState (control : ℝ) : IndexedState Unit where
   content := fun _slot => 0
   evidence := fun _slot => zeroLedger
   control := control
 
-private noncomputable def unitCommand : IndexedCommand Unit where
+noncomputable def unitCommand : IndexedCommand Unit where
   contentProposal := fun _slot => 1
   learnedGate := fun _slot => 1
   routedOldPrecision := fun _slot => 1
@@ -271,7 +276,7 @@ private noncomputable def unitCommand : IndexedCommand Unit where
   freshEvidence := fun _slot => 0
   controlInput := 0
 
-private def unitFullMode : IndexedMode Unit where
+def unitFullMode : IndexedMode Unit where
   useBayesGain := true
   readSlot := ()
   controlRetention := 1

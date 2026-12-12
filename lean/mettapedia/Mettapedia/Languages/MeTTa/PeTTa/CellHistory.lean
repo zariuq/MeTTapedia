@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.NamedSpaces
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.NamedSpaces
 
 /-!
 # Latest-value observation of an ordered state-cell history
@@ -12,6 +14,8 @@ This is a representation law for the value observer. It does not equate row
 allocation, history exposure, uninitialized-cell faults or the execution of
 an authored adapter. Those require their own qualified execution connection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

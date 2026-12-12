@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedDispatchReplay
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedDispatchReplay
 
 /-!
 # A completed empty equation read returns without a new check
@@ -8,6 +10,8 @@ receiver restores the invocation as the value for its saved readback;
 its projections can still read and release bindings. Neither a type
 check nor another call is needed, and the name supply is unchanged.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -34,8 +38,8 @@ open Spec.Eval.Entry (Value)
 open Spec.Type.RuntimeRefinement (renameTypeVars)
 open ScheduledAlternatives (EvalWork SourceStep)
 open TypeReadSupply (Supply)
-open private projected_symbol decode_installed_symbol from Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedReceiverSymbolRange
-open private opened_function_flag from Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEquationDispatch
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies (projected_symbol decode_installed_symbol)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies (opened_function_flag)
 
 variable {Context Parent World : Type} [DecidableEq Parent]
 

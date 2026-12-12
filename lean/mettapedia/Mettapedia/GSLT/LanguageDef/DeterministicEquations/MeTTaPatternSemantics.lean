@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaBindingCorrespondence
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.BindingTheory
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaBindingCorrespondence
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.BindingTheory
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -275,8 +280,8 @@ theorem unify_iff_common_model (target source : Atom) (incoming : Bindings)
         HEBindingSatisfied valuation incoming := by
   constructor
   · rintro ⟨output, matched, matchProof, mergeProof⟩
-    obtain ⟨valuation, satisfies⟩ := Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.LogicalMergeRel.he_model mergeProof
-    have inputSatisfied := (Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.LogicalMergeRel.he_solutions mergeProof valuation).mp satisfies
+    obtain ⟨valuation, satisfies⟩ := Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.LogicalMergeRel.he_model mergeProof.logical
+    have inputSatisfied := (Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.LogicalMergeRel.he_solutions mergeProof.logical valuation).mp satisfies
     exact ⟨valuation,
       (Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory.matchRel_solution_iff
         matchProof valuation).mp inputSatisfied.1, inputSatisfied.2⟩
@@ -286,9 +291,9 @@ theorem unify_iff_common_model (target source : Atom) (incoming : Bindings)
     obtain ⟨output, merged, outputSatisfied, outputValues⟩ :=
       Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness.exists_specMerge_of_solution
         satisfies (specMatch_assignmentsNonVariable matchProof) incomingSatisfied values
-    exact ⟨output, matched, matchProof, merged.logicalMerge
+    exact ⟨output, matched, matchProof, ⟨merged.logicalMerge
       ⟨_, Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.ModelTransport.specTypeBindingSatisfied_of_heBindingSatisfied
-        outputSatisfied⟩⟩
+        outputSatisfied⟩, outputValues⟩⟩
 
 /-- Empty frames impose no extra constraint on the atom equation. -/
 theorem unify_empty_iff_model (target source : Atom) :
@@ -334,7 +339,7 @@ theorem pattern_unify_binding_observation (source value : Term) (first : Nat)
     ∃ environment, matchTerm source value = some environment ∧
       ValuationFor valuation first environment := by
   obtain ⟨matched, matchProof, mergeProof⟩ := viable
-  have inputSatisfied := (Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.LogicalMergeRel.he_solutions mergeProof valuation).mp satisfies
+  have inputSatisfied := (Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.LogicalMergeRel.he_solutions mergeProof.logical valuation).mp satisfies
   have same :=
     (Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory.matchRel_solution_iff
       matchProof valuation).mp inputSatisfied.1
@@ -348,7 +353,7 @@ theorem patterns_unify_binding_observation (source values : List Term) (first : 
     ∃ environment, matchTerms source values = some environment ∧
       ValuationFor valuation first environment := by
   obtain ⟨matched, matchProof, mergeProof⟩ := viable
-  have inputSatisfied := (Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.LogicalMergeRel.he_solutions mergeProof valuation).mp satisfies
+  have inputSatisfied := (Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.LogicalMergeRel.he_solutions mergeProof.logical valuation).mp satisfies
   have same :=
     (Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory.matchRel_solution_iff
       matchProof valuation).mp inputSatisfied.1

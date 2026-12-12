@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLambdaClassifiedInstance
-import Mettapedia.OSLF.Syntax.LambdaDerivationGraph
-import Mettapedia.OSLF.Syntax.FreePresheafEventImage
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLambdaClassifiedInstance
+public import Mettapedia.OSLF.Syntax.LambdaDerivationGraph
+public import Mettapedia.OSLF.Syntax.FreePresheafEventImage
 
 /-!
 # Distinct actual classified Lambda histories with equal endpoints
@@ -11,6 +13,9 @@ shared-to-local adapter, the canonical equation quotient, and the actual
 categorical event objects. Doubling that operational graph adds retained
 events while preserving its endpoint image.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section
@@ -32,7 +37,7 @@ open FreePresheafEventImage (endpointMap endpointImage endpointImage_graphSum)
 
 universe u
 
-private def localRoot {S : Signature} (R : List (LocalRule S))
+def localRoot {S : Signature} (R : List (LocalRule S))
     {A : BindingCloneAlgebra.Algebra.{u} S} {j : Judgment A} (tree : Tree R A j) : Nat :=
   (Mettapedia.TypeTheory.IndexedPolynomial.Fix.out
     (IntrinsicScopedLocalPolynomial.rules R A) tree).1.1.index.val
@@ -85,36 +90,36 @@ def omegaJudgment : Judgment rawAlgebra := ⟨[], Srt.term, omega, omega⟩
 def doubleOmega : Term sig [] Srt.term := appT omega omega
 def doubleJudgment : Judgment rawAlgebra := ⟨[], Srt.term, doubleOmega, doubleOmega⟩
 
-private def betaValuation :=
+def betaValuation :=
   IntrinsicLambdaFourRulePresentation.valuationOf [] duplicateBody duplicateBody
     omegaFunction omegaFunction omegaFunction
 
-private def appValuation :=
+def appValuation :=
   IntrinsicLambdaFourRulePresentation.valuationOf [] duplicateBody duplicateBody omega omega omega
 
-private def betaOccurrence :=
+def betaOccurrence :=
   IntrinsicLambdaFourRulePresentation.betaOccurrence [] betaValuation
-private def leftOccurrence :=
+def leftOccurrence :=
   IntrinsicLambdaFourRulePresentation.appCongLOccurrence [] appValuation
-private def rightOccurrence :=
+def rightOccurrence :=
   IntrinsicLambdaFourRulePresentation.appCongROccurrence [] appValuation
 
-private theorem beta_conclusion :
+theorem beta_conclusion :
     IntrinsicScopedConditionalPolynomial.conclusionJudgment
       IntrinsicLambdaFourRulePresentation.rules rawAlgebra betaOccurrence = omegaJudgment :=
   IntrinsicLambdaFourRulePresentation.betaConclusion [] betaValuation
 
-private theorem left_conclusion :
+theorem left_conclusion :
     IntrinsicScopedConditionalPolynomial.conclusionJudgment
       IntrinsicLambdaFourRulePresentation.rules rawAlgebra leftOccurrence = doubleJudgment :=
   IntrinsicLambdaFourRulePresentation.appCongLConclusion [] appValuation
 
-private theorem right_conclusion :
+theorem right_conclusion :
     IntrinsicScopedConditionalPolynomial.conclusionJudgment
       IntrinsicLambdaFourRulePresentation.rules rawAlgebra rightOccurrence = doubleJudgment :=
   IntrinsicLambdaFourRulePresentation.appCongRConclusion [] appValuation
 
-private theorem left_child
+theorem left_child
     (position : Fin (IntrinsicLambdaFourRulePresentation.rules.get leftOccurrence.index).premises.length) :
     IntrinsicScopedConditionalPolynomial.childJudgment
       IntrinsicLambdaFourRulePresentation.rules rawAlgebra leftOccurrence position = omegaJudgment := by
@@ -126,7 +131,7 @@ private theorem left_child
   subst position
   exact IntrinsicLambdaFourRulePresentation.appCongLChild [] appValuation
 
-private theorem right_child
+theorem right_child
     (position : Fin (IntrinsicLambdaFourRulePresentation.rules.get rightOccurrence.index).premises.length) :
     IntrinsicScopedConditionalPolynomial.childJudgment
       IntrinsicLambdaFourRulePresentation.rules rawAlgebra rightOccurrence position = omegaJudgment := by
@@ -204,7 +209,7 @@ def rightEvent : EventSection :=
   (eventAtEquiv evidenceModel.toAction [] Srt.term closedStage).symm
     ⟨(projection.raw.map doubleOmega, projection.raw.map doubleOmega), rightTree⟩
 
-private def eventRoot (event : EventSection) : Nat :=
+def eventRoot (event : EventSection) : Nat :=
   localRoot rules (eventAtEquiv evidenceModel.toAction [] Srt.term closedStage event).2
 
 theorem leftEvent_root : eventRoot leftEvent = 1 := leftTree_root

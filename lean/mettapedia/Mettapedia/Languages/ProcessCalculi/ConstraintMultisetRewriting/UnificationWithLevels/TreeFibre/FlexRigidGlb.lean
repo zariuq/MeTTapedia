@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.FlexRigidSolver
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.GlbMeet
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.FlexRigidSolver
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.GlbMeet
 
 /-!
 # Flex-rigid equations without the chain: narrowing to greatest lower bounds
@@ -20,6 +22,9 @@ chain, `u` and `w` may be incomparable, as two level variables are. Every soluti
 * **Decided** (`flexRigidGlb_decided`), when every two universes have a greatest lower bound (`total`): the chain
   is dropped.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ContextualCBPV
+module
+
+public import Mettapedia.Machines.ContextualCBPV
 
 /-!
 # Joint physical and source admission of contextual execution
@@ -15,6 +17,8 @@ connects unit-transition resumption to explicit source accounting. It does not
 assign charges to arbitrary source syntax or verify native pointer storage;
 the complete C elaboration and worker-internal charge laws remain obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

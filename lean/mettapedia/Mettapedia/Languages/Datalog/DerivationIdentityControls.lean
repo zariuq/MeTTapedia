@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Datalog.DerivationIdentity
-import Mettapedia.Languages.Datalog.GroundingControls
+module
+
+public import Mettapedia.Languages.Datalog.DerivationIdentity
+public import Mettapedia.Languages.Datalog.GroundingControls
+
+@[expose] public section
 
 set_option autoImplicit false
 

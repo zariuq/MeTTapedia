@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.IndexedJoinRegions
-import Mettapedia.Machines.Cursor.IndexedCyclicEntry
+module
+
+public import Mettapedia.GSLT.Dynamics.IndexedJoinRegions
+public import Mettapedia.Machines.Cursor.IndexedCyclicEntry
 
 /-!
 # Arbitrary finite joins through rotating indexed cursors
@@ -14,6 +16,8 @@ and provenance. Ground-key navigation does not establish an open-term
 unification cost bound. Index construction, leaf provenance evaluation and
 physical result publication remain separate accounts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

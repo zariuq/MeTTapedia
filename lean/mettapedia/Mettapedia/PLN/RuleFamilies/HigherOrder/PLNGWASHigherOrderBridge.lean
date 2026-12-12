@@ -1,6 +1,8 @@
-import Mathlib.Tactic
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderDecisionTheorems
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderPosteriorUpdate
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderDecisionTheorems
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderPosteriorUpdate
 
 /-!
 # GWAS Higher-Order Bridge
@@ -18,6 +20,9 @@ The key idea is to make the latent coordinates explicit:
 and then reuse the certified higher-order chaining / decision theory on top of
 those latent coordinates.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder
 

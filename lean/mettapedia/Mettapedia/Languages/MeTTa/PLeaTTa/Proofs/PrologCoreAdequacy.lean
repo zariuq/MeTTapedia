@@ -6,11 +6,16 @@ Purpose: Relate independently specified pure Prolog behavior to compiled
   PLeaTTa goals and the sealed small-step machine.
 Trusted boundary: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerAdequacy
-import Mettapedia.Languages.MeTTa.PLeaTTa.Semantics
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologSemantics
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.BarrierCache
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Unification
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerAdequacy
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Semantics
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologSemantics
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.BarrierCache
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Unification
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologCoreAdequacy
 

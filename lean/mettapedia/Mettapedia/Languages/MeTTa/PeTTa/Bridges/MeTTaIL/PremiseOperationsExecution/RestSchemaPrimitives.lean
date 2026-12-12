@@ -1,9 +1,18 @@
-import Mettapedia.GSLT.LanguageDef.RestAwareChecker
-import Mettapedia.GSLT.LanguageDef.SchemaTyping
-import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
-import Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeCoverage
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestAwareChecker
+public import Mettapedia.GSLT.LanguageDef.SchemaTyping
+public import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
+public import Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeCoverage
+-- Kernel evaluation of String.startsWith needs Init String bodies that are not exposed to modules.
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -26,15 +35,16 @@ def source : ProgramQuotation.QuotedProgram :=
   petta_source_file% "../../../../../../../../../metta/gslt/lib/gslt_schema_typing.metta"
     sha256 "c40fdf2157964f17f4a68c399a80e706c711eaf5b2a1991b54980bfdd493a994"
 
-private def sharedSource : ProgramQuotation.QuotedProgram :=
+protected def sharedSource : ProgramQuotation.QuotedProgram :=
   petta_source_file% "../../../../../../../../../metta/gslt/lib/gslt_scoped_execution.metta"
-    sha256 "01978e71dedad9a468f39fe1ec54f3acc6851a07ff62b34595e6e534c8fa71e4"
+    sha256 "d2bccceac0e437e82597481ee110ff3238427de4a41259e1fe93546cdba8db38"
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseOperationsExecution.RestSchema (sharedSource)
 
 private def inheritedHeads : List String :=
   ["gslt:automata:binding", "gslt:rule:row-at",
    "gslt:premise:parameter-type", "gslt:premise:parameter-representation"]
 
-private def inherited : SpaceSemantics.Program where
+protected def inherited : SpaceSemantics.Program where
   equations := [sharedSource.program.equations[32]'(by decide +kernel),
     sharedSource.program.equations[65]'(by decide +kernel),
     sharedSource.program.equations[134]'(by decide +kernel),
@@ -43,6 +53,7 @@ private def inherited : SpaceSemantics.Program where
     sharedSource.program.declarations[65]'(by decide +kernel),
     sharedSource.program.declarations[134]'(by decide +kernel),
     sharedSource.program.declarations[135]'(by decide +kernel)]
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.PremiseOperationsExecution.RestSchema (inherited)
 
 
 private theorem inherited_equations_selected :
@@ -596,18 +607,35 @@ theorem collections_returns_of (host : Effects.State) (language : LanguageDef)
                               schema_eval using (agreement) [induction] unfolding
                                 [List.any_cons,bareCollectionElementType?,GrammarRule.bareParams,typingDeclarationTerm,typeTerm]
                           | base sort =>
-                              have elementsChecked := elements_returns_of program agreement host language free bound elementType elements children
-                              have restChecked := rest_returns program agreement host free kind elementType rest
-                              by_cases categorySame : category = sort <;>
-                                cases actual <;> cases kind <;>
-                                  cases elementsResult : checkSchemaElements language (FreeTypeContext.ofList free) bound elements elementType <;>
-                                    rw [elementsResult] at elementsChecked <;>
-                                    cases restResult : checkRestHasType (FreeTypeContext.ofList free) _ elementType rest <;>
-                                      rw [restResult] at restChecked <;>
-                                      schema_eval using (agreement) [elementsChecked,restChecked,induction] unfolding
+                              by_cases categorySame : category = sort
+                              · subst sort
+                                have elementsChecked := elements_returns_of program agreement host language free bound elementType elements children
+                                have restChecked := rest_returns program agreement host free kind elementType rest
+                                by_cases kindSame : actual = kind
+                                · subst kind
+                                  cases actual <;>
+                                    (cases elementsResult : checkSchemaElements language (FreeTypeContext.ofList free) bound elements elementType
+                                     · rw [elementsResult] at elementsChecked
+                                       schema_eval using (agreement) [elementsChecked,induction] unfolding
+                                         [List.any_cons,bareCollectionElementType?,GrammarRule.bareParams,typingDeclarationTerm,typeTerm,
+                                          elementsResult,and_self,ite_true,ite_false,false_and,and_false,true_and,and_true]
+                                     · rw [elementsResult] at elementsChecked
+                                       cases restResult : checkRestHasType (FreeTypeContext.ofList free) _ elementType rest <;>
+                                         rw [restResult] at restChecked <;>
+                                         schema_eval using (agreement) [elementsChecked,restChecked,induction] unfolding
+                                           [List.any_cons,bareCollectionElementType?,GrammarRule.bareParams,typingDeclarationTerm,typeTerm,
+                                            elementsResult,restResult,and_self,ite_true,ite_false,
+                                            false_and,and_false,true_and,and_true])
+                                · cases actual <;> cases kind <;>
+                                    first
+                                    | contradiction
+                                    | schema_eval using (agreement) [induction] unfolding
                                         [List.any_cons,bareCollectionElementType?,GrammarRule.bareParams,typingDeclarationTerm,typeTerm,
-                                         categorySame,elementsResult,restResult,and_self,ite_true,ite_false,
-                                         false_and,and_false,true_and,and_true]
+                                         and_self,ite_true,ite_false,false_and,and_false,true_and,and_true]
+                              · schema_eval using (agreement) [induction] unfolding
+                                  [List.any_cons,bareCollectionElementType?,GrammarRule.bareParams,typingDeclarationTerm,typeTerm,
+                                   categorySame,Ne.symm categorySame,and_self,ite_true,ite_false,
+                                   false_and,and_false,true_and,and_true]
 
 #print axioms collections_returns_of
 

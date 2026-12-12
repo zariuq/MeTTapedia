@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedNestedQueryExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedNestedQueryExecution
 
 /-!
 # Named guarded leaves in live nested queries
@@ -9,6 +11,9 @@ Reading a payload proposes admission; the named checker still verifies the
 actual guard operands and source declaration. Refusal never substitutes the
 read value into executable source or discards the current continuation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

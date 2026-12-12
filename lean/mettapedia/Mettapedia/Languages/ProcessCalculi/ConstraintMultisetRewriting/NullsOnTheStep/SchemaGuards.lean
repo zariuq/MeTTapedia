@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.NullKinds
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.CodeOnlyLoading
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventEvaluation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.NullKinds
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.CodeOnlyLoading
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventEvaluation
 
 /-!
 # Guards with three outcomes, and absence over stored schemas
@@ -40,6 +42,8 @@ pattern, and keeps every verdict of `evalRef` (`head_refines_reference`).
 * `unresolved_then_admitted`: a firing guarded by the absence of `B(7)` is unresolved under the
   reference evaluation and admitted under the evaluation by shape.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

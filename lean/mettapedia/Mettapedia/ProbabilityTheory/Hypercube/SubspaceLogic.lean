@@ -1,7 +1,9 @@
-import Mettapedia.ProbabilityTheory.Hypercube.OrthomodularVertex
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.LinearAlgebra.UnitaryGroup
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.OrthomodularVertex
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
 # Subspace logic: the quantum vertex in Hilbert space
@@ -45,6 +47,8 @@ squared length of a projection on the subspace lattice. Which assignments of wei
 amplitudes are forced to be Born weights, and why a qubit alone does not force them (Gleason,
 1957), is the subject of `Mettapedia.ProbabilityTheory.QuantumProbability.BornRule`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

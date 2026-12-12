@@ -1,4 +1,6 @@
-import Mettapedia.Languages.OpenTheory.PrimitiveRules
+module
+
+public import Mettapedia.Languages.OpenTheory.PrimitiveRules
 
 /-!
 # Axiom policies for the pinned OpenTheory primitive kernel
@@ -13,6 +15,9 @@ input-provenance obligation, and every primitive evidence constructor is
 proved to preserve the selected policy.  No particular HOL axiom set,
 definition package, article machine, or semantic model is selected here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

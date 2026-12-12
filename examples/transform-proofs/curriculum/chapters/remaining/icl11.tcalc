@@ -1,0 +1,18 @@
+(define Neg ((a Form)) Form (Imp a Bot))
+(fold eval ((v Val) (f Form)) Bit f
+  ((FVar n) (v n)) (Bot false)
+  ((Imp p q) (implb (rec-p v) (rec-q v)))
+  ((And p q) (andb (rec-p v) (rec-q v))) ((Or p q) (orb (rec-p v) (rec-q v))))
+(define valid ((f Form)) prop (all ((v Val)) (bit-eq (eval v f) true)))
+(define sat ((g Ctx) (v Val)) prop (all ((f Form)) (implies (member f g) (bit-eq (eval v f) true))))
+(validity lem_valid ((n N)) (Or (FVar n) (Neg (FVar n))) true)
+(validity dni_valid ((f Form)) (Imp f (Neg (Neg f))) true)
+(validity dne_valid ((f Form)) (Imp (Neg (Neg f)) f) true)
+(incompatible contra_no_model ((f Form)) f (Neg f))
+(validity and_neg_unsat ((n N)) (And (FVar n) (Neg (FVar n))) false)
+(define closed ((g Ctx)) prop (some ((f Form)) (and (member f g) (member (Neg f) g))))
+(prove closed_unsat (forall ((g G)) (-> (closed g) (forall ((v V)) (-> (sat g v) absurd))))
+ (intro (g shut v model)
+   (use-ex (fn ((x F)) (pairP (inF x g) (inF (Neg x) g))) absurd
+     (intro (x both) (contra x v (model x (leftP (inF x g) (inF (Neg x) g) both))
+                              (model (Neg x) (rightP (inF x g) (inF (Neg x) g) both)))) shut)))

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.SetFamilyUnionProofs
-import Mettapedia.Logic.HOL.SetGraphProofs
+module
+
+public import Mettapedia.Logic.HOL.SetFamilyUnionProofs
+public import Mettapedia.Logic.HOL.SetGraphProofs
 
 /-!
 # Retained dependent sums built from indexed unions
@@ -8,6 +10,9 @@ The sum is the union, over the domain, of images of each fibre under ordered
 pairing. Its pair-membership law derives both the index guard and the fibre
 guard. The same set construction is the trace of a functional graph.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

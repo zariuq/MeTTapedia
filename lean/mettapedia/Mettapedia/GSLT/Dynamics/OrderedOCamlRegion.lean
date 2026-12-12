@@ -1,8 +1,10 @@
-import Mettapedia.Languages.OCaml.CompiledDispatch
-import Mettapedia.Languages.OCaml.LiveCompiledDispatch
-import Mettapedia.Languages.OCaml.MachineCompleteness
-import Mettapedia.Languages.OCaml.TreeEvaluationEquivalence
-import Mettapedia.GSLT.Dynamics.RegionPortfolio
+module
+
+public import Mettapedia.Languages.OCaml.CompiledDispatch
+public import Mettapedia.Languages.OCaml.LiveCompiledDispatch
+public import Mettapedia.Languages.OCaml.MachineCompleteness
+public import Mettapedia.Languages.OCaml.TreeEvaluationEquivalence
+public import Mettapedia.GSLT.Dynamics.RegionPortfolio
 
 /-!
 # Ordered OCaml/CEK regions in the generic portfolio
@@ -16,6 +18,8 @@ Finite completion connects to the independent source evaluation and expression
 tree judgments. The imported LanguageDef/emitted realization is a separate
 implementation of those judgments, not the definition of their meaning.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

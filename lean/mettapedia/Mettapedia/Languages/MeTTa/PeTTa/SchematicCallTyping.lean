@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.JointSchemeContracts
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.JointSchemeContracts
 
 /-!
 # Generating joint constraints for schematic call typing
@@ -16,6 +18,8 @@ be discarded merely because the candidate's visible type is ground. This
 does not assert a correspondence for SWI's full candidate enumerator,
 classifier interpreter or gradual-hole coordinate allocation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.InternalConjunctiveObjectMaps
+module
+
+public import Mettapedia.CategoryTheory.InternalConjunctiveObjectMaps
 
 /-!
 # Predicate maps through an independent functor comparison
@@ -8,6 +10,8 @@ the target predicate carrier. Naturality at truth, conjunction and both
 projections earns the new primitive squares. No operation preservation is
 added as a separate hypothesis for the new functor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

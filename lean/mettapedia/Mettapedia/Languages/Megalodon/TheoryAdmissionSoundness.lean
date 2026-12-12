@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Megalodon.RuleModuleHoleSoundness
+module
+
+public import Mettapedia.Languages.Megalodon.RuleModuleHoleSoundness
 
 /-!
 # Soundness of Theory Admission (`MegalodonKernel.module`) and Closed Headline Theorems
@@ -40,6 +42,9 @@ reachability from an empty theory with closed primitives (`PrimsClosed`):
        `ThmCheckLazy` accepts the closed proof `(fun h:X => h h) (fun h:D => h h)` of
        `False = forall p:prop, p` with empty `KnownTrie` (zero axioms).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -621,17 +626,17 @@ inductive AdmitDefRealizeStep (Identity : Name → Tp → Tm → Prop) : IdxThy 
 
 namespace KernelFinding
 
-private def nameX : Name := .o .nil
-private def nameD : Name := .i .nil
-private def nameY : Name := .o (.o .nil)
-private def tmX : Tm := .named nameX
-private def tmD : Tm := .named nameD
-private def tmY : Tm := .named nameY
-private def falseProp : Tm := .all .prop (.db .z)
-private def cyclicBody : Tm := .imp tmD falseProp
+def nameX : Name := .o .nil
+def nameD : Name := .i .nil
+def nameY : Name := .o (.o .nil)
+def tmX : Tm := .named nameX
+def tmD : Tm := .named nameD
+def tmY : Tm := .named nameY
+def falseProp : Tm := .all .prop (.db .z)
+def cyclicBody : Tm := .imp tmD falseProp
 
 /-- Russell/Curry self-application proof `(fun h:X => h h) (fun h:D => h h)`. -/
-private def russellPf : Pf :=
+def russellPf : Pf :=
   .proofApp
     (.proofLam tmX (.proofApp (.hyp .z) (.hyp .z)))
     (.proofLam tmD (.proofApp (.hyp .z) (.hyp .z)))

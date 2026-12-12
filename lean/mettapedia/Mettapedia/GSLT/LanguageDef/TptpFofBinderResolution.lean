@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TptpFofNormalizationSemantics
-import Mettapedia.GSLT.LanguageDef.TptpFofSymbolIdentity
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpFofNormalizationSemantics
+public import Mettapedia.GSLT.LanguageDef.TptpFofSymbolIdentity
 
 /-!
 # Binder resolution for semantic FOF
@@ -14,6 +16,9 @@ a closed FOF formula are rejected.  This module does not parse the official
 grammar-shaped AST; that preceding elaboration remains a separate,
 source-preserving transformation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

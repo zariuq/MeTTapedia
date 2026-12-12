@@ -1,6 +1,8 @@
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILLearnedProofRelevantAdmission
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticContextualCategory
-import Mettapedia.GSLT.LanguageDef.InferenceCheckedNativeWaist
+module
+
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILLearnedProofRelevantAdmission
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticContextualCategory
+public import Mettapedia.GSLT.LanguageDef.InferenceCheckedNativeWaist
 
 /-!
 # Checked MIL derivations as intrinsic cumulative-tower candidate programs
@@ -16,6 +18,9 @@ the learned calculus language.  It is not a special grandparent evaluator, and i
 does not claim that every cumulative-tower candidate typing judgment is already presented to the
 generic checker.  A formed native context is required explicitly.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

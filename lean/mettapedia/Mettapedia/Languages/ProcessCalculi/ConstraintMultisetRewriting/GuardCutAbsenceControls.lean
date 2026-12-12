@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardCutFamilies
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardedProcessCounterexamples
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardCutFamilies
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardedProcessCounterexamples
 
 /-!
 # An absence process needs two cut families, not one partial order
@@ -8,6 +10,9 @@ The checker may run before a physical token is made or after it is consumed,
 but cannot run between those two events. Both valid orders are obtained from
 the actual Kahn result and original all-future guard, not an assumed run.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.Ultrainfinite
+module
+
+public import Mettapedia.GSLT.Core.Ultrainfinite
 
 /-!
 # The stage--perspective profunctor
@@ -27,6 +29,8 @@ element says that the stages or shadows reconstruct the ambient object;
 reconstruction remains the separate colimit/limit obligation declared in
 `Ultrainfinite.lean`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Ultrainfinite
 
@@ -119,7 +123,7 @@ theorem stageToShadow_natural_perspective
 
 /-- The terminal-valued profunctor used to express a coherent chosen element
 of every stage--perspective hom-set. -/
-private def terminalProfunctor : Jᵒᵖ ⥤ I ⥤ Type vC :=
+def terminalProfunctor : Jᵒᵖ ⥤ I ⥤ Type vC :=
   (Functor.const Jᵒᵖ).obj
     ((Functor.const I).obj (ULift.{vC} PUnit))
 

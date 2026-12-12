@@ -1,0 +1,23 @@
+import "ShortCircuit.module" as bools
+import "FairAlternatives.module" as search
+import "EffectfulDispatch.module" as trials
+
+Module ConvergenceStrategies {
+  Strategy Short for bools.Bool {
+    Value { True; False; Boom; }
+    Eval { seq And(left); }
+  }
+  Strategy Eager for bools.Bool {
+    Value { True; False; Boom; }
+    Eval { seq And(left, right); }
+  }
+  Strategy Search for search.Search {
+    Value { Answer; }
+    Eval {}
+  }
+  Strategy TrialResult for trials.Trials {
+    Value { ReadClean; ReadWritten; Clean; Written; Miss(Value); Hit(Value, Value); }
+    Eval { seq Miss(w); seq Hit(a, w); }
+  }
+  theory bools.Bool()
+}

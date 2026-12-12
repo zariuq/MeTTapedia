@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Naturals
+module
+
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Naturals
 
 /-!
 # Lists as cells, with the list view and the list former as rules
@@ -16,6 +18,9 @@ Each agrees with the host on all data (`lists_realized`).  The three rules
 are orthogonal (`listRules_orthogonal`).  Negative: the list former on a tail
 that is no list value has no step, where the host faults (`listCons_stuck`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

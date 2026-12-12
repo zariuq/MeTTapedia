@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ComputabilityClasses
-import Mettapedia.GSLT.Compilation.Hosting.Measures
+module
+
+public import Mettapedia.GSLT.Core.ComputabilityClasses
+public import Mettapedia.GSLT.Compilation.Hosting.Measures
 
 /-!
 # A computable weak hosting decides its source
@@ -35,6 +37,9 @@ successors of the states `host a` are listed.
 Each hypothesis is needed: for each, a weak correspondence meets the others and its source has a one-step relation
 that is not decidable (`Hosting.Limits.Controls`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MatchValueExtension
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MatchValueExtension
 
 /-! # Which coordinates of a PeTTa value can a stored head discriminate?
 Index coordinates may come from another clause. Each occurrence must
 justify the *entire* path before storing a key at that coordinate.
 Ordinary expression ports are not the authored operands of binary cons.
 Logical first/rest probes are a separate optional observation. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.PeTTa.ValuePatternProbes
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

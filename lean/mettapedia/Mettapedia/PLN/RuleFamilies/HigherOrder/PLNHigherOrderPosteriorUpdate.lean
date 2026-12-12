@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderVarianceUpdate
+module
+
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderVarianceUpdate
 
 /-!
 # Higher-Order Posterior Update
@@ -7,6 +9,8 @@ This module adds a theorem-facing Bayesian update rule for regime weights.
 The point is not to formalize a particular estimator, but to formalize the
 state transition that reveal actions are supposed to induce.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder
 

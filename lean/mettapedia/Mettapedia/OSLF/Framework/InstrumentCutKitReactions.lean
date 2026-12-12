@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.InstrumentCutSourceReactions
-import Mettapedia.OSLF.Framework.InstrumentSourceTransitions
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentCutSourceReactions
+public import Mettapedia.OSLF.Framework.InstrumentSourceTransitions
 
 /-!
 # Actual instrument-kit rule families and complete minimal firing receipts
@@ -9,6 +11,8 @@ administrative rule retains its authored origin and complete arguments. The
 selected probe transition is characterized using its genuine IPO witness;
 proper rules cannot supply a different firing behind that label.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

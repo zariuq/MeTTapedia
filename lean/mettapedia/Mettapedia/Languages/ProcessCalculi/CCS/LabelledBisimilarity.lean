@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.CCS.LabelledCongruence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.CCS.LabelledCongruence
 
 /-!
 # Strong bisimilarity of CCS with recursion
@@ -14,6 +16,9 @@ source's. A call's body has no free name of its own, and its parameters are put 
 **A fresh sentinel cancels** (`bisimilar_cancel`): two processes bisimilar beside the sentinel `k.0`, with `k` free in
 neither, are bisimilar. The sentinel's transition is an action on `k`, which neither process performs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

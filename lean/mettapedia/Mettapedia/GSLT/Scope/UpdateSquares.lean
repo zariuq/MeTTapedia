@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.NonFactorization
-import Mettapedia.GSLT.Core.PolicyFamilyOperationClosure
-import Mettapedia.GSLT.Logic.EliminatorObservers
-import Mettapedia.Cybernetics.DistinctionCalculus.PreservationGrade
+module
+
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mettapedia.GSLT.Core.PolicyFamilyOperationClosure
+public import Mettapedia.GSLT.Logic.EliminatorObservers
+public import Mettapedia.Cybernetics.DistinctionCalculus.PreservationGrade
 
 /-!
 # Update squares: exact, approximate and improving
@@ -86,6 +88,8 @@ approximates within `1` (`Folding.dropIncrement_approximates`) and changes the
 answer of `x₀ + 1`, so it is not an improvement
 (`Folding.dropIncrement_not_improves`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,12 @@
-import Mettapedia.Algorithms.QuantitativeCheckers
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Algorithms.QuantitativeCheckers
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 noncomputable section
 
@@ -190,14 +194,14 @@ end RebuildPath
 
 section LocalDemo
 
-private def demoPatternSet : Finset (Fin 1) := {0}
-private def demoWrMass : Fin 1 → ℝ := fun _ => (1 / 3 : ℚ)
+def demoPatternSet : Finset (Fin 1) := {0}
+def demoWrMass : Fin 1 → ℝ := fun _ => (1 / 3 : ℚ)
 private def demoQ : Fin 1 → ℝ := fun _ => (1 / 3 : ℚ)
-private def demoWorMass : Fin 1 → ℝ := fun _ => (1 / 3 : ℚ)
+def demoWorMass : Fin 1 → ℝ := fun _ => (1 / 3 : ℚ)
 private def demoF : Fin 1 → ℚ := fun _ => (1 / 3 : ℚ)
 private def demoG : Fin 1 → ℚ := fun _ => (1 / 3 : ℚ)
-private def demoBadF : Fin 1 → ℚ := fun _ => (1 : ℚ)
-private def demoBadG : Fin 1 → ℚ := fun _ => (0 : ℚ)
+def demoBadF : Fin 1 → ℚ := fun _ => (1 : ℚ)
+def demoBadG : Fin 1 → ℚ := fun _ => (0 : ℚ)
 
 private lemma demo_hwr_q :
     (∑ p ∈ demoPatternSet, |demoWrMass p - demoQ p|) ≤ (0 : ℝ) := by

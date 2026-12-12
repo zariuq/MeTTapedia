@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentServiceInterpretation
-import Mettapedia.GSLT.LanguageDef.SemanticServiceFamily
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentServiceInterpretation
+public import Mettapedia.GSLT.LanguageDef.SemanticServiceFamily
 
 /-!
 # Required services on one candidate interpretation
@@ -24,6 +26,9 @@ Its proof and certificate witnesses retain the actual head and arguments, and
 its native operation constructs a new application. It is not a realization of
 general theorem proving, a full native model, or a selection of draft services.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

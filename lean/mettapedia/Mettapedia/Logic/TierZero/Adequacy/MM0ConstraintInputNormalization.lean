@@ -1,4 +1,8 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintCatalog
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintCatalog
+
+@[expose] public section
 
 /-!
 # Finite source inputs are recovered from actual MM0 catalog metadata
@@ -159,3 +163,5 @@ theorem assignment_is_finite_input {theory : Theory} (wellFormed : theory.WellFo
     simp [expressionAssignment, List.getElem?_eq_none (by omega : arguments.length ≤ index)]
 
 end Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintInputNormalization
+
+end

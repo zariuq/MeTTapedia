@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualRetainedIdentityOperations
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveQuotientRetainedIdentity
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveQuotientIdentityNativeReindexing
+module
+
+public import Mettapedia.TypeTheory.ContextualRetainedIdentityOperations
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveQuotientRetainedIdentity
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveQuotientIdentityNativeReindexing
 
 /-!
 # The retained based eliminator on its semantic interpretation image
@@ -11,6 +13,9 @@ of motives. Membership contains no desired output or computation premise.
 The function is an actual typed semantic term; no source identifier is
 part of the input.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

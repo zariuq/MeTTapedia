@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.EssentialImage
-import Mettapedia.TypeTheory.ResponseIndexedResultFamily
+module
+
+public import Mathlib.CategoryTheory.EssentialImage
+public import Mettapedia.TypeTheory.ResponseIndexedResultFamily
 
 /-!
 # Essential images of constant families
@@ -14,6 +16,9 @@ constant-family inclusion: its unit-result and Boolean-result fibres cannot
 both be equivalent to one simple type.  The conclusion is invariant under
 changing the displayed-family representation by isomorphism.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

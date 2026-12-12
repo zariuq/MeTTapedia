@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86ScalarLibrary
-import Mettapedia.Machines.TIsa.LibraryLowering
+module
+
+public import Mettapedia.Machines.TIsa.X86ScalarLibrary
+public import Mettapedia.Machines.TIsa.LibraryLowering
 
 /-!
 # Three-register logical operations from certified native components
@@ -13,6 +15,9 @@ Library expansion preserves both outcomes and definedness. Native compilation
 retains the existing code-placement, readiness, frame and exact-count
 contracts. Admission and the public call boundary remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86LogicalRecipes

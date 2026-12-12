@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCommonSelection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCommonEndpointControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCommonSelection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCommonEndpointControls
 
 /-!
 # Dependency-closed selection and total common-endpoint recovery
@@ -9,6 +11,9 @@ refuses to retain x while deleting A, and has no checker-budget argument.
 The common-context operation reconstructs that same context from actual
 variable inclusions, then recovers a witnessed endpoint including its type.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

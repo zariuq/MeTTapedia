@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRhoBinding
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRhoBinding
 
 /-!
 # Contextual COMM capture and readout for arbitrary source bodies
@@ -8,6 +10,9 @@ context. A received input body remains the exact original syntax together
 with its Name dependency. Matching records both physical parallel choices;
 the residual retains all unmatched components in their actual order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

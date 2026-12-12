@@ -1,0 +1,838 @@
+; Binder-native HOL Light / OpenTheory kernel on tcalc/reference.
+;
+; Hosts HOL's 19 primitive rules plus OpenTheory's signature & definitional
+; extensions (declareTypeOp, declareConst, defineConst, defineTypeOp) on the
+; exact same (store set) + (native-binder lam) Transform step used for Megalodon.
+;
+; Declaration soundness enforced directly on the step (zero outside-kernel guards):
+;   - Primitives (g "bool") [arity 0], (g "->") [arity 2], (g "=") pre-seeded.
+;   - No "->" <-> "fun" string aliasing: user type operators "fun" and "var"
+;     are ordinary names distinct from primitive (g "->") and (tyvar ...).
+;   - Single-use definition names enforced via native TR_G_ABSENT guards
+;     (absent (const-taken $n)) and (absent (tyop-taken $op)).
+;   - Type-operator arity consistency enforced on the step (mismatch refused).
+;   - Atomic single-firing commit for defineConst and defineTypeOp (zero partial
+;     orphan rules possible).
+;   - Variables restricted to global names (g $n) on the step (qualified rejected).
+;
+; Locally nameless binder representation:
+;   Names:  (g STR) | (q STR)
+;   Types:  (tyvar NM) | (tyapp OP ARGS)     [ARGS = tnil | (tcons T TS)]
+;   Terms:  (var (g STR) TY) | (const NM TY) | (comb F X) | (abs TY (lam BODY))
+;   Bound variables inside (lam BODY) are native de Bruijn indices ^0, ^1, ...
+;   -> Alpha-equivalence is exact structural term equality.
+;   -> BETA is 1-step native (@apply $b $u).
+;   -> Polymorphic scheme instantiation is 2-rule native (@apply $s $t).
+;   -> INST and INST_TYPE are capture-avoiding with ZERO renaming and ZERO shifting.
+;   -> All term traversals (abs, tsub, tysub-tm, nfv, closed, tyin-tm, tyocc-tm,
+;      tyabs) use O(|t|) linear (lam (@text $b)) with ZERO HO Cartesian joins.
+
+(store set)
+(native-binder lam)
+
+; Base bound-variable witness for linear @text traversal
+(is-bvar ^0)
+
+; Pre-seeded HOL / OpenTheory primitives on the signature board
+(tyop-taken (g "bool"))
+(tyop-arity (g "bool") z)
+(tyop-status (g "bool") prim)
+
+(tyop-taken (g "->"))
+(tyop-arity (g "->") (s (s z)))
+(tyop-status (g "->") prim)
+
+(const-taken (g "="))
+(const-status (g "=") prim)
+(const-scheme (g "=")
+  (sch-lam (lam (sch-body
+    (tyapp (g "->") (tcons ^0 (tcons (tyapp (g "->") (tcons ^0 (tcons (tyapp (g "bool") tnil) tnil))) tnil)))))))
+
+; ============================================================================
+; 1. Native de Bruijn index lifting & O(|t|) linear @text abstraction (11 rules)
+; ============================================================================
+(rule lift/step
+  (read (ask-lift $r))
+  (make (lifted-wrap $r (lam $r))))
+(rule lift/unwrap
+  (read (lifted-wrap $r (lam (@text $r1))))
+  (make (val-lift $r $r1) (is-bvar $r1)))
+
+(rule abs/hit
+  (read (ask-abs $v $r $v))
+  (make (val-abs $v $r $v $r)))
+(rule abs/var-miss
+  (read (ask-abs $v $r (var $n $ty))) (check (/= $v (var $n $ty)))
+  (make (val-abs $v $r (var $n $ty) (var $n $ty))))
+(rule abs/const
+  (read (ask-abs $v $r (const $n $ty)))
+  (make (val-abs $v $r (const $n $ty) (const $n $ty))))
+(rule abs/bvar
+  (read (ask-abs $v $r $b) (is-bvar $b))
+  (make (val-abs $v $r $b $b)))
+(rule abs/comb-ask
+  (read (ask-abs $v $r (comb $f $x)))
+  (make (ask-abs $v $r $f) (ask-abs $v $r $x)))
+(rule abs/comb-ret
+  (read (ask-abs $v $r (comb $f $x))
+        (val-abs $v $r $f $f2) (val-abs $v $r $x $x2))
+  (make (val-abs $v $r (comb $f $x) (comb $f2 $x2))))
+(rule abs/abs-ask1
+  (read (ask-abs $v $r (abs $ty (lam (@text $b)))))
+  (make (ask-lift $r)))
+(rule abs/abs-ask2
+  (read (ask-abs $v $r (abs $ty (lam (@text $b)))) (val-lift $r $r1))
+  (make (ask-abs $v $r1 $b)))
+(rule abs/abs-ret
+  (read (ask-abs $v $r (abs $ty (lam (@text $b))))
+        (val-lift $r $r1) (val-abs $v $r1 $b $b2))
+  (make (val-abs $v $r (abs $ty (lam (@text $b))) (abs $ty (lam (@text $b2))))))
+
+; ============================================================================
+; 2. Capture-avoiding term substitution (INST; ZERO shifting, ZERO renaming) (14 rules)
+; ============================================================================
+(rule tlookup/nil
+  (read (ask-tlookup snil $v))
+  (make (val-tlookup snil $v miss)))
+(rule tlookup/hit
+  (read (ask-tlookup (scons $v $u $rest) $v))
+  (make (val-tlookup (scons $v $u $rest) $v (hit $u))))
+(rule tlookup/miss-ask
+  (read (ask-tlookup (scons $k $u $rest) $v)) (check (/= $k $v))
+  (make (ask-tlookup $rest $v)))
+(rule tlookup/miss-ret
+  (read (ask-tlookup (scons $k $u $rest) $v) (val-tlookup $rest $v $res)) (check (/= $k $v))
+  (make (val-tlookup (scons $k $u $rest) $v $res)))
+
+(rule tsub/var-ask
+  (read (ask-tsub $s $r (var $n $ty)))
+  (make (ask-tlookup $s (var $n $ty))))
+(rule tsub/var-hit
+  (read (ask-tsub $s $r (var $n $ty)) (val-tlookup $s (var $n $ty) (hit $u)))
+  (make (val-tsub $s $r (var $n $ty) $u)))
+(rule tsub/var-miss
+  (read (ask-tsub $s $r (var $n $ty)) (val-tlookup $s (var $n $ty) miss))
+  (make (val-tsub $s $r (var $n $ty) (var $n $ty))))
+(rule tsub/const
+  (read (ask-tsub $s $r (const $n $ty)))
+  (make (val-tsub $s $r (const $n $ty) (const $n $ty))))
+(rule tsub/bvar
+  (read (ask-tsub $s $r $b) (is-bvar $b))
+  (make (val-tsub $s $r $b $b)))
+(rule tsub/comb-ask
+  (read (ask-tsub $s $r (comb $f $x)))
+  (make (ask-tsub $s $r $f) (ask-tsub $s $r $x)))
+(rule tsub/comb-ret
+  (read (ask-tsub $s $r (comb $f $x))
+        (val-tsub $s $r $f $f2) (val-tsub $s $r $x $x2))
+  (make (val-tsub $s $r (comb $f $x) (comb $f2 $x2))))
+(rule tsub/abs-ask1
+  (read (ask-tsub $s $r (abs $ty (lam (@text $b)))))
+  (make (ask-lift $r)))
+(rule tsub/abs-ask2
+  (read (ask-tsub $s $r (abs $ty (lam (@text $b)))) (val-lift $r $r1))
+  (make (ask-tsub $s $r1 $b)))
+(rule tsub/abs-ret
+  (read (ask-tsub $s $r (abs $ty (lam (@text $b))))
+        (val-lift $r $r1) (val-tsub $s $r1 $b $b2))
+  (make (val-tsub $s $r (abs $ty (lam (@text $b))) (abs $ty (lam (@text $b2))))))
+
+; ============================================================================
+; 3. Capture-avoiding type substitution on types and terms (INST_TYPE) (22 rules)
+; ============================================================================
+(rule tylookup/nil
+  (read (ask-tylookup snil $a))
+  (make (val-tylookup snil $a miss)))
+(rule tylookup/hit
+  (read (ask-tylookup (scons $a $tau $rest) $a))
+  (make (val-tylookup (scons $a $tau $rest) $a (hit $tau))))
+(rule tylookup/miss-ask
+  (read (ask-tylookup (scons $k $tau $rest) $a)) (check (/= $k $a))
+  (make (ask-tylookup $rest $a)))
+(rule tylookup/miss-ret
+  (read (ask-tylookup (scons $k $tau $rest) $a) (val-tylookup $rest $a $res)) (check (/= $k $a))
+  (make (val-tylookup (scons $k $tau $rest) $a $res)))
+
+(rule tysub/var-ask
+  (read (ask-tysub $s (tyvar $a)))
+  (make (ask-tylookup $s $a)))
+(rule tysub/var-hit
+  (read (ask-tysub $s (tyvar $a)) (val-tylookup $s $a (hit $tau)))
+  (make (val-tysub $s (tyvar $a) $tau)))
+(rule tysub/var-miss
+  (read (ask-tysub $s (tyvar $a)) (val-tylookup $s $a miss))
+  (make (val-tysub $s (tyvar $a) (tyvar $a))))
+(rule tysub/app-ask
+  (read (ask-tysub $s (tyapp $op $args)))
+  (make (ask-tysub-l $s $args)))
+(rule tysub/app-ret
+  (read (ask-tysub $s (tyapp $op $args)) (val-tysub-l $s $args $args2))
+  (make (val-tysub $s (tyapp $op $args) (tyapp $op $args2))))
+(rule tysub-l/nil
+  (read (ask-tysub-l $s tnil))
+  (make (val-tysub-l $s tnil tnil)))
+(rule tysub-l/cons-ask
+  (read (ask-tysub-l $s (tcons $t $ts)))
+  (make (ask-tysub $s $t) (ask-tysub-l $s $ts)))
+(rule tysub-l/cons-ret
+  (read (ask-tysub-l $s (tcons $t $ts))
+        (val-tysub $s $t $t2) (val-tysub-l $s $ts $ts2))
+  (make (val-tysub-l $s (tcons $t $ts) (tcons $t2 $ts2))))
+
+(rule tysub-tm/var-ask
+  (read (ask-tysub-tm $s $r (var $n $ty)))
+  (make (ask-tysub $s $ty)))
+(rule tysub-tm/var-ret
+  (read (ask-tysub-tm $s $r (var $n $ty)) (val-tysub $s $ty $ty2))
+  (make (val-tysub-tm $s $r (var $n $ty) (var $n $ty2))))
+(rule tysub-tm/const-ask
+  (read (ask-tysub-tm $s $r (const $n $ty)))
+  (make (ask-tysub $s $ty)))
+(rule tysub-tm/const-ret
+  (read (ask-tysub-tm $s $r (const $n $ty)) (val-tysub $s $ty $ty2))
+  (make (val-tysub-tm $s $r (const $n $ty) (const $n $ty2))))
+(rule tysub-tm/bvar
+  (read (ask-tysub-tm $s $r $b) (is-bvar $b))
+  (make (val-tysub-tm $s $r $b $b)))
+(rule tysub-tm/comb-ask
+  (read (ask-tysub-tm $s $r (comb $f $x)))
+  (make (ask-tysub-tm $s $r $f) (ask-tysub-tm $s $r $x)))
+(rule tysub-tm/comb-ret
+  (read (ask-tysub-tm $s $r (comb $f $x))
+        (val-tysub-tm $s $r $f $f2) (val-tysub-tm $s $r $x $x2))
+  (make (val-tysub-tm $s $r (comb $f $x) (comb $f2 $x2))))
+(rule tysub-tm/abs-ask1
+  (read (ask-tysub-tm $s $r (abs $ty (lam (@text $b)))))
+  (make (ask-tysub $s $ty) (ask-lift $r)))
+(rule tysub-tm/abs-ask2
+  (read (ask-tysub-tm $s $r (abs $ty (lam (@text $b)))) (val-lift $r $r1))
+  (make (ask-tysub-tm $s $r1 $b)))
+(rule tysub-tm/abs-ret
+  (read (ask-tysub-tm $s $r (abs $ty (lam (@text $b))))
+        (val-tysub $s $ty $ty2) (val-lift $r $r1) (val-tysub-tm $s $r1 $b $b2))
+  (make (val-tysub-tm $s $r (abs $ty (lam (@text $b))) (abs $ty2 (lam (@text $b2))))))
+
+; ============================================================================
+; 4. Linear @text free-var absence, closedness, tyvar checks & scheme builder
+; ============================================================================
+; nfv: variable $v does not occur free in term (linear @text, zero HO joins)
+(rule nfv/var
+  (read (ask-nfv $v $r (var $n $ty))) (check (/= $v (var $n $ty)))
+  (make (ok-nfv $v $r (var $n $ty))))
+(rule nfv/const
+  (read (ask-nfv $v $r (const $n $ty)))
+  (make (ok-nfv $v $r (const $n $ty))))
+(rule nfv/bvar
+  (read (ask-nfv $v $r $b) (is-bvar $b))
+  (make (ok-nfv $v $r $b)))
+(rule nfv/comb-ask
+  (read (ask-nfv $v $r (comb $f $x)))
+  (make (ask-nfv $v $r $f) (ask-nfv $v $r $x)))
+(rule nfv/comb-ret
+  (read (ask-nfv $v $r (comb $f $x)) (ok-nfv $v $r $f) (ok-nfv $v $r $x))
+  (make (ok-nfv $v $r (comb $f $x))))
+(rule nfv/abs-ask1
+  (read (ask-nfv $v $r (abs $ty (lam (@text $b)))))
+  (make (ask-lift $r)))
+(rule nfv/abs-ask2
+  (read (ask-nfv $v $r (abs $ty (lam (@text $b)))) (val-lift $r $r1))
+  (make (ask-nfv $v $r1 $b)))
+(rule nfv/abs-ret
+  (read (ask-nfv $v $r (abs $ty (lam (@text $b)))) (val-lift $r $r1) (ok-nfv $v $r1 $b))
+  (make (ok-nfv $v $r (abs $ty (lam (@text $b))))))
+
+(rule nfv-set/nil
+  (read (ask-nfv-set $v hnil))
+  (make (ok-nfv-set $v hnil)))
+(rule nfv-set/cons-ask
+  (read (ask-nfv-set $v (hcons $h $hs)))
+  (make (ask-nfv $v ^0 $h) (ask-nfv-set $v $hs)))
+(rule nfv-set/cons-ret
+  (read (ask-nfv-set $v (hcons $h $hs)) (ok-nfv $v ^0 $h) (ok-nfv-set $v $hs))
+  (make (ok-nfv-set $v (hcons $h $hs))))
+
+; closed: term has NO free variables (var ...) (linear @text)
+(rule closed/const
+  (read (ask-closed $r (const $n $ty)))
+  (make (ok-closed $r (const $n $ty))))
+(rule closed/bvar
+  (read (ask-closed $r $b) (is-bvar $b))
+  (make (ok-closed $r $b)))
+(rule closed/comb-ask
+  (read (ask-closed $r (comb $f $x)))
+  (make (ask-closed $r $f) (ask-closed $r $x)))
+(rule closed/comb-ret
+  (read (ask-closed $r (comb $f $x)) (ok-closed $r $f) (ok-closed $r $x))
+  (make (ok-closed $r (comb $f $x))))
+(rule closed/abs-ask1
+  (read (ask-closed $r (abs $ty (lam (@text $b)))))
+  (make (ask-lift $r)))
+(rule closed/abs-ask2
+  (read (ask-closed $r (abs $ty (lam (@text $b)))) (val-lift $r $r1))
+  (make (ask-closed $r1 $b)))
+(rule closed/abs-ret
+  (read (ask-closed $r (abs $ty (lam (@text $b)))) (val-lift $r $r1) (ok-closed $r1 $b))
+  (make (ok-closed $r (abs $ty (lam (@text $b))))))
+
+; Name-list membership, distinctness, length, and tyvar list construction
+(rule nmem/hit  (read (ask-nmem $x (ncons $x $r))) (make (ok-nmem $x (ncons $x $r))))
+(rule nmem/ask  (read (ask-nmem $x (ncons $y $r))) (check (/= $x $y)) (make (ask-nmem $x $r)))
+(rule nmem/ret  (read (ask-nmem $x (ncons $y $r)) (ok-nmem $x $r)) (check (/= $x $y))
+  (make (ok-nmem $x (ncons $y $r))))
+
+(rule nnotin/nil (read (ask-nnotin $x nnil)) (make (ok-nnotin $x nnil)))
+(rule nnotin/ask (read (ask-nnotin $x (ncons $y $r))) (check (/= $x $y)) (make (ask-nnotin $x $r)))
+(rule nnotin/ret (read (ask-nnotin $x (ncons $y $r)) (ok-nnotin $x $r)) (check (/= $x $y))
+  (make (ok-nnotin $x (ncons $y $r))))
+
+(rule ndist/nil (read (ask-ndist nnil)) (make (ok-ndist nnil)))
+(rule ndist/ask (read (ask-ndist (ncons $x $r))) (make (ask-nnotin $x $r) (ask-ndist $r)))
+(rule ndist/ret (read (ask-ndist (ncons $x $r)) (ok-nnotin $x $r) (ok-ndist $r))
+  (make (ok-ndist (ncons $x $r))))
+
+(rule nlen/nil (read (ask-nlen nnil)) (make (val-nlen nnil z)))
+(rule nlen/ask (read (ask-nlen (ncons $x $r))) (make (ask-nlen $r)))
+(rule nlen/ret (read (ask-nlen (ncons $x $r)) (val-nlen $r $k))
+  (make (val-nlen (ncons $x $r) (s $k))))
+
+(rule ntyvars/nil (read (ask-ntyvars nnil)) (make (val-ntyvars nnil tnil)))
+(rule ntyvars/ask (read (ask-ntyvars (ncons $x $r))) (make (ask-ntyvars $r)))
+(rule ntyvars/ret (read (ask-ntyvars (ncons $x $r)) (val-ntyvars $r $ts))
+  (make (val-ntyvars (ncons $x $r) (tcons (tyvar $x) $ts))))
+
+; tyin: every type variable occurring in a type or term belongs to $allowed
+(rule tyin-ty/var-ask (read (ask-tyin-ty $al (tyvar $a))) (make (ask-nmem $a $al)))
+(rule tyin-ty/var-ret (read (ask-tyin-ty $al (tyvar $a)) (ok-nmem $a $al))
+  (make (ok-tyin-ty $al (tyvar $a))))
+(rule tyin-ty/app-ask (read (ask-tyin-ty $al (tyapp $op $args))) (make (ask-tyin-l $al $args)))
+(rule tyin-ty/app-ret (read (ask-tyin-ty $al (tyapp $op $args)) (ok-tyin-l $al $args))
+  (make (ok-tyin-ty $al (tyapp $op $args))))
+(rule tyin-l/nil (read (ask-tyin-l $al tnil)) (make (ok-tyin-l $al tnil)))
+(rule tyin-l/cons-ask (read (ask-tyin-l $al (tcons $t $ts)))
+  (make (ask-tyin-ty $al $t) (ask-tyin-l $al $ts)))
+(rule tyin-l/cons-ret (read (ask-tyin-l $al (tcons $t $ts)) (ok-tyin-ty $al $t) (ok-tyin-l $al $ts))
+  (make (ok-tyin-l $al (tcons $t $ts))))
+
+(rule tyin-tm/bvar
+  (read (ask-tyin-tm $al $r $b) (is-bvar $b))
+  (make (ok-tyin-tm $al $r $b)))
+(rule tyin-tm/var-ask
+  (read (ask-tyin-tm $al $r (var $n $ty)))
+  (make (ask-tyin-ty $al $ty)))
+(rule tyin-tm/var-ret
+  (read (ask-tyin-tm $al $r (var $n $ty)) (ok-tyin-ty $al $ty))
+  (make (ok-tyin-tm $al $r (var $n $ty))))
+(rule tyin-tm/const-ask
+  (read (ask-tyin-tm $al $r (const $n $ty)))
+  (make (ask-tyin-ty $al $ty)))
+(rule tyin-tm/const-ret
+  (read (ask-tyin-tm $al $r (const $n $ty)) (ok-tyin-ty $al $ty))
+  (make (ok-tyin-tm $al $r (const $n $ty))))
+(rule tyin-tm/comb-ask
+  (read (ask-tyin-tm $al $r (comb $f $x)))
+  (make (ask-tyin-tm $al $r $f) (ask-tyin-tm $al $r $x)))
+(rule tyin-tm/comb-ret
+  (read (ask-tyin-tm $al $r (comb $f $x)) (ok-tyin-tm $al $r $f) (ok-tyin-tm $al $r $x))
+  (make (ok-tyin-tm $al $r (comb $f $x))))
+(rule tyin-tm/abs-ask1
+  (read (ask-tyin-tm $al $r (abs $ty (lam (@text $b)))))
+  (make (ask-tyin-ty $al $ty) (ask-lift $r)))
+(rule tyin-tm/abs-ask2
+  (read (ask-tyin-tm $al $r (abs $ty (lam (@text $b)))) (val-lift $r $r1))
+  (make (ask-tyin-tm $al $r1 $b)))
+(rule tyin-tm/abs-ret
+  (read (ask-tyin-tm $al $r (abs $ty (lam (@text $b))))
+        (ok-tyin-ty $al $ty) (val-lift $r $r1) (ok-tyin-tm $al $r1 $b))
+  (make (ok-tyin-tm $al $r (abs $ty (lam (@text $b))))))
+
+; Positive type-variable occurrence check (on types for defineConst, on terms for defineTypeOp)
+(rule tyocc-ty/hit (read (ask-tyocc-ty $a (tyvar $a))) (make (ok-tyocc-ty $a (tyvar $a))))
+(rule tyocc-ty/app-ask (read (ask-tyocc-ty $a (tyapp $op $args))) (make (ask-tyocc-l $a $args)))
+(rule tyocc-ty/app-ret (read (ask-tyocc-ty $a (tyapp $op $args)) (ok-tyocc-l $a $args))
+  (make (ok-tyocc-ty $a (tyapp $op $args))))
+(rule tyocc-l/ask (read (ask-tyocc-l $a (tcons $t $ts))) (make (ask-tyocc-ty $a $t) (ask-tyocc-l $a $ts)))
+(rule tyocc-l/hd (read (ask-tyocc-l $a (tcons $t $ts)) (ok-tyocc-ty $a $t)) (make (ok-tyocc-l $a (tcons $t $ts))))
+(rule tyocc-l/tl (read (ask-tyocc-l $a (tcons $t $ts)) (ok-tyocc-l $a $ts)) (make (ok-tyocc-l $a (tcons $t $ts))))
+
+(rule all-tyocc-ty/nil (read (ask-all-tyocc-ty nnil $ty)) (make (ok-all-tyocc-ty nnil $ty)))
+(rule all-tyocc-ty/ask (read (ask-all-tyocc-ty (ncons $a $as) $ty))
+  (make (ask-tyocc-ty $a $ty) (ask-all-tyocc-ty $as $ty)))
+(rule all-tyocc-ty/ret (read (ask-all-tyocc-ty (ncons $a $as) $ty) (ok-tyocc-ty $a $ty) (ok-all-tyocc-ty $as $ty))
+  (make (ok-all-tyocc-ty (ncons $a $as) $ty)))
+
+(rule tyocc-tm/var-ask (read (ask-tyocc-tm $a $r (var $n $ty))) (make (ask-tyocc-ty $a $ty)))
+(rule tyocc-tm/var-ret (read (ask-tyocc-tm $a $r (var $n $ty)) (ok-tyocc-ty $a $ty))
+  (make (ok-tyocc-tm $a $r (var $n $ty))))
+(rule tyocc-tm/const-ask (read (ask-tyocc-tm $a $r (const $n $ty))) (make (ask-tyocc-ty $a $ty)))
+(rule tyocc-tm/const-ret (read (ask-tyocc-tm $a $r (const $n $ty)) (ok-tyocc-ty $a $ty))
+  (make (ok-tyocc-tm $a $r (const $n $ty))))
+(rule tyocc-tm/comb-ask (read (ask-tyocc-tm $a $r (comb $f $x)))
+  (make (ask-tyocc-tm $a $r $f) (ask-tyocc-tm $a $r $x)))
+(rule tyocc-tm/comb-l (read (ask-tyocc-tm $a $r (comb $f $x)) (ok-tyocc-tm $a $r $f))
+  (make (ok-tyocc-tm $a $r (comb $f $x))))
+(rule tyocc-tm/comb-r (read (ask-tyocc-tm $a $r (comb $f $x)) (ok-tyocc-tm $a $r $x))
+  (make (ok-tyocc-tm $a $r (comb $f $x))))
+(rule tyocc-tm/abs-ask1 (read (ask-tyocc-tm $a $r (abs $ty (lam (@text $b)))))
+  (make (ask-tyocc-ty $a $ty) (ask-lift $r)))
+(rule tyocc-tm/abs-ask2 (read (ask-tyocc-tm $a $r (abs $ty (lam (@text $b)))) (val-lift $r $r1))
+  (make (ask-tyocc-tm $a $r1 $b)))
+(rule tyocc-tm/abs-ty (read (ask-tyocc-tm $a $r (abs $ty (lam (@text $b)))) (ok-tyocc-ty $a $ty))
+  (make (ok-tyocc-tm $a $r (abs $ty (lam (@text $b))))))
+(rule tyocc-tm/abs-b (read (ask-tyocc-tm $a $r (abs $ty (lam (@text $b)))) (val-lift $r $r1) (ok-tyocc-tm $a $r1 $b))
+  (make (ok-tyocc-tm $a $r (abs $ty (lam (@text $b))))))
+
+(rule all-tyocc-tm/nil (read (ask-all-tyocc-tm nnil $tm)) (make (ok-all-tyocc-tm nnil $tm)))
+(rule all-tyocc-tm/ask (read (ask-all-tyocc-tm (ncons $a $as) $tm))
+  (make (ask-tyocc-tm $a ^0 $tm) (ask-all-tyocc-tm $as $tm)))
+(rule all-tyocc-tm/ret (read (ask-all-tyocc-tm (ncons $a $as) $tm) (ok-tyocc-tm $a ^0 $tm) (ok-all-tyocc-tm $as $tm))
+  (make (ok-all-tyocc-tm (ncons $a $as) $tm)))
+
+; Polymorphic scheme construction on the step: (ask-mk-sch $al $ty) -> (val-mk-sch $al $ty $sch)
+(rule tyabs/hit
+  (read (ask-tyabs $a $r (tyvar $a)))
+  (make (val-tyabs $a $r (tyvar $a) $r)))
+(rule tyabs/miss
+  (read (ask-tyabs $a $r (tyvar $b))) (check (/= $a $b))
+  (make (val-tyabs $a $r (tyvar $b) (tyvar $b))))
+(rule tyabs/bvar
+  (read (ask-tyabs $a $r $bv) (is-bvar $bv))
+  (make (val-tyabs $a $r $bv $bv)))
+(rule tyabs/app-ask
+  (read (ask-tyabs $a $r (tyapp $op $args)))
+  (make (ask-tyabs-l $a $r $args)))
+(rule tyabs/app-ret
+  (read (ask-tyabs $a $r (tyapp $op $args)) (val-tyabs-l $a $r $args $args2))
+  (make (val-tyabs $a $r (tyapp $op $args) (tyapp $op $args2))))
+(rule tyabs-l/nil
+  (read (ask-tyabs-l $a $r tnil))
+  (make (val-tyabs-l $a $r tnil tnil)))
+(rule tyabs-l/cons-ask
+  (read (ask-tyabs-l $a $r (tcons $t $ts)))
+  (make (ask-tyabs $a $r $t) (ask-tyabs-l $a $r $ts)))
+(rule tyabs-l/cons-ret
+  (read (ask-tyabs-l $a $r (tcons $t $ts)) (val-tyabs $a $r $t $t2) (val-tyabs-l $a $r $ts $ts2))
+  (make (val-tyabs-l $a $r (tcons $t $ts) (tcons $t2 $ts2))))
+
+(rule sch-abs/body-ask
+  (read (ask-sch-abs $a $r (sch-body $ty)))
+  (make (ask-tyabs $a $r $ty)))
+(rule sch-abs/body-ret
+  (read (ask-sch-abs $a $r (sch-body $ty)) (val-tyabs $a $r $ty $ty2))
+  (make (val-sch-abs $a $r (sch-body $ty) (sch-body $ty2))))
+(rule sch-abs/lam-ask1
+  (read (ask-sch-abs $a $r (sch-lam (lam (@text $s)))))
+  (make (ask-lift $r)))
+(rule sch-abs/lam-ask2
+  (read (ask-sch-abs $a $r (sch-lam (lam (@text $s)))) (val-lift $r $r1))
+  (make (ask-sch-abs $a $r1 $s)))
+(rule sch-abs/lam-ret
+  (read (ask-sch-abs $a $r (sch-lam (lam (@text $s)))) (val-lift $r $r1) (val-sch-abs $a $r1 $s $s2))
+  (make (val-sch-abs $a $r (sch-lam (lam (@text $s))) (sch-lam (lam (@text $s2))))))
+
+(rule mk-sch/nil
+  (read (ask-mk-sch nnil $ty))
+  (make (val-mk-sch nnil $ty (sch-body $ty))))
+(rule mk-sch/cons-ask1
+  (read (ask-mk-sch (ncons $a $as) $ty))
+  (make (ask-mk-sch $as $ty)))
+(rule mk-sch/cons-ask2
+  (read (ask-mk-sch (ncons $a $as) $ty) (val-mk-sch $as $ty $inner))
+  (make (ask-sch-abs $a ^0 $inner)))
+(rule mk-sch/cons-ret
+  (read (ask-mk-sch (ncons $a $as) $ty) (val-mk-sch $as $ty $inner) (val-sch-abs $a ^0 $inner $inner2))
+  (make (val-mk-sch (ncons $a $as) $ty (sch-lam (lam (@text $inner2))))))
+
+; ============================================================================
+; 5. Hypothesis-set algebra (deduplicated hnil/hcons lists; exact set equality)
+; ============================================================================
+(rule hmem/hit (read (ask-hmem $x (hcons $x $r))) (make (ok-hmem $x (hcons $x $r))))
+(rule hmem/ask (read (ask-hmem $x (hcons $y $r))) (check (/= $x $y)) (make (ask-hmem $x $r)))
+(rule hmem/ret (read (ask-hmem $x (hcons $y $r)) (ok-hmem $x $r)) (check (/= $x $y))
+  (make (ok-hmem $x (hcons $y $r))))
+
+(rule hnotin/nil (read (ask-hnotin $x hnil)) (make (ok-hnotin $x hnil)))
+(rule hnotin/ask (read (ask-hnotin $x (hcons $y $r))) (check (/= $x $y)) (make (ask-hnotin $x $r)))
+(rule hnotin/ret (read (ask-hnotin $x (hcons $y $r)) (ok-hnotin $x $r)) (check (/= $x $y))
+  (make (ok-hnotin $x (hcons $y $r))))
+
+(rule hdist/nil (read (ask-hdist hnil)) (make (ok-hdist hnil)))
+(rule hdist/ask (read (ask-hdist (hcons $x $r))) (make (ask-hnotin $x $r) (ask-hdist $r)))
+(rule hdist/ret (read (ask-hdist (hcons $x $r)) (ok-hnotin $x $r) (ok-hdist $r))
+  (make (ok-hdist (hcons $x $r))))
+
+(rule hsub/nil (read (ask-hsub hnil $b)) (make (ok-hsub hnil $b)))
+(rule hsub/ask (read (ask-hsub (hcons $x $r) $b)) (make (ask-hmem $x $b) (ask-hsub $r $b)))
+(rule hsub/ret (read (ask-hsub (hcons $x $r) $b) (ok-hmem $x $b) (ok-hsub $r $b))
+  (make (ok-hsub (hcons $x $r) $b)))
+
+(rule hadd/ask (read (ask-hadd $x $s)) (make (ask-hmem $x $s) (ask-hnotin $x $s)))
+(rule hadd/in  (read (ask-hadd $x $s) (ok-hmem $x $s)) (make (val-hadd $x $s $s)))
+(rule hadd/out (read (ask-hadd $x $s) (ok-hnotin $x $s)) (make (val-hadd $x $s (hcons $x $s))))
+
+(rule hunion/nil (read (ask-hunion hnil $b)) (make (val-hunion hnil $b $b)))
+(rule hunion/ask1 (read (ask-hunion (hcons $x $r) $b)) (make (ask-hunion $r $b)))
+(rule hunion/ask2 (read (ask-hunion (hcons $x $r) $b) (val-hunion $r $b $u)) (make (ask-hadd $x $u)))
+(rule hunion/ret  (read (ask-hunion (hcons $x $r) $b) (val-hunion $r $b $u) (val-hadd $x $u $res))
+  (make (val-hunion (hcons $x $r) $b $res)))
+
+(rule hrem/nil (read (ask-hrem $x hnil)) (make (val-hrem $x hnil hnil)))
+(rule hrem/hit-ask (read (ask-hrem $x (hcons $x $r))) (make (ask-hrem $x $r)))
+(rule hrem/hit-ret (read (ask-hrem $x (hcons $x $r)) (val-hrem $x $r $r2))
+  (make (val-hrem $x (hcons $x $r) $r2)))
+(rule hrem/miss-ask (read (ask-hrem $x (hcons $y $r))) (check (/= $x $y)) (make (ask-hrem $x $r)))
+(rule hrem/miss-ret (read (ask-hrem $x (hcons $y $r)) (val-hrem $x $r $r2)) (check (/= $x $y))
+  (make (val-hrem $x (hcons $y $r) (hcons $y $r2))))
+
+(rule hmap-tm/nil (read (ask-hmap-tm $s hnil)) (make (val-hmap-tm $s hnil hnil)))
+(rule hmap-tm/ask1 (read (ask-hmap-tm $s (hcons $h $r)))
+  (make (ask-tsub $s ^0 $h) (ask-hmap-tm $s $r)))
+(rule hmap-tm/ask2 (read (ask-hmap-tm $s (hcons $h $r)) (val-tsub $s ^0 $h $h2) (val-hmap-tm $s $r $r2))
+  (make (ask-hadd $h2 $r2)))
+(rule hmap-tm/ret (read (ask-hmap-tm $s (hcons $h $r)) (val-tsub $s ^0 $h $h2)
+                        (val-hmap-tm $s $r $r2) (val-hadd $h2 $r2 $res))
+  (make (val-hmap-tm $s (hcons $h $r) $res)))
+
+(rule hmap-ty/nil (read (ask-hmap-ty $s hnil)) (make (val-hmap-ty $s hnil hnil)))
+(rule hmap-ty/ask1 (read (ask-hmap-ty $s (hcons $h $r)))
+  (make (ask-tysub-tm $s ^0 $h) (ask-hmap-ty $s $r)))
+(rule hmap-ty/ask2 (read (ask-hmap-ty $s (hcons $h $r)) (val-tysub-tm $s ^0 $h $h2) (val-hmap-ty $s $r $r2))
+  (make (ask-hadd $h2 $r2)))
+(rule hmap-ty/ret (read (ask-hmap-ty $s (hcons $h $r)) (val-tysub-tm $s ^0 $h $h2)
+                        (val-hmap-ty $s $r $r2) (val-hadd $h2 $r2 $res))
+  (make (val-hmap-ty $s (hcons $h $r) $res)))
+
+; ============================================================================
+; 6. HOL Light's 19 Kernel Rules + Polymorphic Scheme Instantiation
+; ============================================================================
+(rule tylist/nil
+  (read (ask-tylist tnil z))
+  (make (ok-tylist tnil z)))
+(rule tylist/cons-ask
+  (read (ask-tylist (tcons $t $ts) (s $k)) (hol-ty $t))
+  (make (ask-tylist $ts $k)))
+(rule tylist/cons-ret
+  (read (ask-tylist (tcons $t $ts) (s $k)) (hol-ty $t) (ok-tylist $ts $k))
+  (make (ok-tylist (tcons $t $ts) (s $k))))
+
+; 1-3: hol:ty.var, hol:ty.bool, hol:ty.fun, and all admitted type operators
+(rule hol/ty.var
+  (read (cmd-tyvar $n))
+  (make (hol-ty (tyvar $n)) (out-ty (tyvar $n))))
+
+(rule hol/ty.op-ask
+  (read (cmd-tyop $op $args) (tyop-arity $op $k))
+  (make (ask-tylist $args $k)))
+(rule hol/ty.op-ok
+  (read (cmd-tyop $op $args) (tyop-arity $op $k) (ok-tylist $args $k))
+  (make (hol-ty (tyapp $op $args)) (out-ty (tyapp $op $args))))
+
+; Polymorphic constant type-scheme instantiation via native @apply (2 rules!)
+(rule sch/step
+  (read (ask-sch $tag (sch-lam (lam (@apply $s ^0))) (tcons $t $ts)) (hol-ty $t))
+  (make (ask-sch $tag (@apply $s $t) $ts)))
+(rule sch/done
+  (read (ask-sch $tag (sch-body $ty) tnil))
+  (make (val-sch $tag $ty)))
+
+; 4-7: hol:tm.var (global names only!), hol:tm.const, hol:tm.comb, hol:tm.abs
+(rule hol/tm.var
+  (read (cmd-var (g $n) $ty) (hol-ty $ty))
+  (make (hol-tm (var (g $n) $ty) $ty) (out-tm (var (g $n) $ty) $ty)))
+
+(rule hol/tm.const-ask
+  (read (cmd-const $n $ty $tyargs) (const-scheme $n $sch) (hol-ty $ty))
+  (make (ask-sch (const-chk $n $ty) $sch $tyargs)))
+(rule hol/tm.const-ok
+  (read (cmd-const $n $ty $tyargs) (val-sch (const-chk $n $ty) $ty))
+  (make (hol-tm (const $n $ty) $ty) (out-tm (const $n $ty) $ty)))
+
+(rule hol/tm.comb
+  (read (cmd-comb $f $x)
+        (hol-tm $f (tyapp (g "->") (tcons $a (tcons $b tnil))))
+        (hol-tm $x $a))
+  (make (hol-tm (comb $f $x) $b) (out-tm (comb $f $x) $b)))
+
+(rule hol/tm.abs-ask
+  (read (cmd-abs (var (g $n) $a) $b) (hol-tm (var (g $n) $a) $a) (hol-tm $b $tb))
+  (make (ask-abs (var (g $n) $a) ^0 $b)))
+(rule hol/tm.abs-ok
+  (read (cmd-abs (var (g $n) $a) $b) (hol-tm (var (g $n) $a) $a) (hol-tm $b $tb)
+        (val-abs (var (g $n) $a) ^0 $b $b2))
+  (make (hol-tm (abs $a (lam (@text $b2))) (tyapp (g "->") (tcons $a (tcons $tb tnil))))
+        (out-tm (abs $a (lam (@text $b2))) (tyapp (g "->") (tcons $a (tcons $tb tnil))))))
+
+; 8: hol:REFL
+(rule hol/REFL
+  (read (cmd-refl $t) (hol-tm $t $ty))
+  (make (out-thm hnil
+          (comb (comb (const (g "=") (tyapp (g "->") (tcons $ty (tcons (tyapp (g "->") (tcons $ty (tcons (tyapp (g "bool") tnil) tnil))) tnil)))) $t) $t))))
+
+; 9: hol:TRANS
+(rule hol/TRANS-ask
+  (read (cmd-trans $g1 $p1 $g2 $p2)
+        (hol-thm $g1 (comb (comb (const (g "=") (tyapp (g "->") (tcons $ty (tcons (tyapp (g "->") (tcons $ty (tcons (tyapp (g "bool") tnil) tnil))) tnil)))) $l) $m))
+        (hol-thm $g2 (comb (comb (const (g "=") (tyapp (g "->") (tcons $ty (tcons (tyapp (g "->") (tcons $ty (tcons (tyapp (g "bool") tnil) tnil))) tnil)))) $m) $r)))
+  (make (ask-hunion $g1 $g2)))
+(rule hol/TRANS-ok
+  (read (cmd-trans $g1 $p1 $g2 $p2)
+        (hol-thm $g1 (comb (comb (const (g "=") (tyapp (g "->") (tcons $ty (tcons (tyapp (g "->") (tcons $ty (tcons (tyapp (g "bool") tnil) tnil))) tnil)))) $l) $m))
+        (hol-thm $g2 (comb (comb (const (g "=") (tyapp (g "->") (tcons $ty (tcons (tyapp (g "->") (tcons $ty (tcons (tyapp (g "bool") tnil) tnil))) tnil)))) $m) $r))
+        (val-hunion $g1 $g2 $g))
+  (make (out-thm $g (comb (comb (const (g "=") (tyapp (g "->") (tcons $ty (tcons (tyapp (g "->") (tcons $ty (tcons (tyapp (g "bool") tnil) tnil))) tnil)))) $l) $r))))
+
+; 10: hol:MK_COMB
+(rule hol/MK_COMB-ask
+  (read (cmd-mkcomb $g1 $p1 $g2 $p2)
+        (hol-thm $g1 (comb (comb (const (g "=") (tyapp (g "->") (tcons (tyapp (g "->") (tcons $a (tcons $b tnil))) (tcons (tyapp (g "->") (tcons (tyapp (g "->") (tcons $a (tcons $b tnil))) (tcons (tyapp (g "bool") tnil) tnil))) tnil)))) $f) $f2))
+        (hol-thm $g2 (comb (comb (const (g "=") (tyapp (g "->") (tcons $a (tcons (tyapp (g "->") (tcons $a (tcons (tyapp (g "bool") tnil) tnil))) tnil)))) $x) $y)))
+  (make (ask-hunion $g1 $g2)))
+(rule hol/MK_COMB-ok
+  (read (cmd-mkcomb $g1 $p1 $g2 $p2)
+        (hol-thm $g1 (comb (comb (const (g "=") (tyapp (g "->") (tcons (tyapp (g "->") (tcons $a (tcons $b tnil))) (tcons (tyapp (g "->") (tcons (tyapp (g "->") (tcons $a (tcons $b tnil))) (tcons (tyapp (g "bool") tnil) tnil))) tnil)))) $f) $f2))
+        (hol-thm $g2 (comb (comb (const (g "=") (tyapp (g "->") (tcons $a (tcons (tyapp (g "->") (tcons $a (tcons (tyapp (g "bool") tnil) tnil))) tnil)))) $x) $y))
+        (val-hunion $g1 $g2 $g))
+  (make (out-thm $g (comb (comb (const (g "=") (tyapp (g "->") (tcons $b (tcons (tyapp (g "->") (tcons $b (tcons (tyapp (g "bool") tnil) tnil))) tnil)))) (comb $f $x)) (comb $f2 $y)))))
+
+; 11: hol:ABS
+(rule hol/ABS-ask
+  (read (cmd-absthm (var (g $n) $a) $g $p)
+        (hol-tm (var (g $n) $a) $a)
+        (hol-thm $g (comb (comb (const (g "=") (tyapp (g "->") (tcons $b (tcons (tyapp (g "->") (tcons $b (tcons (tyapp (g "bool") tnil) tnil))) tnil)))) $l) $r)))
+  (make (ask-nfv-set (var (g $n) $a) $g)
+        (ask-abs (var (g $n) $a) ^0 $l)
+        (ask-abs (var (g $n) $a) ^0 $r)))
+(rule hol/ABS-ok
+  (read (cmd-absthm (var (g $n) $a) $g $p)
+        (hol-tm (var (g $n) $a) $a)
+        (hol-thm $g (comb (comb (const (g "=") (tyapp (g "->") (tcons $b (tcons (tyapp (g "->") (tcons $b (tcons (tyapp (g "bool") tnil) tnil))) tnil)))) $l) $r))
+        (ok-nfv-set (var (g $n) $a) $g)
+        (val-abs (var (g $n) $a) ^0 $l $l2)
+        (val-abs (var (g $n) $a) ^0 $r $r2))
+  (make (out-thm $g
+          (comb (comb (const (g "=") (tyapp (g "->") (tcons (tyapp (g "->") (tcons $a (tcons $b tnil))) (tcons (tyapp (g "->") (tcons (tyapp (g "->") (tcons $a (tcons $b tnil))) (tcons (tyapp (g "bool") tnil) tnil))) tnil))))
+                      (abs $a (lam (@text $l2))))
+                (abs $a (lam (@text $r2)))))))
+
+; 12: hol:BETA (1-step native @apply beta-reduction for any well-typed redex!)
+(rule hol/BETA
+  (read (cmd-beta (comb (abs $a (lam (@apply $b ^0))) $u))
+        (hol-tm (comb (abs $a (lam (@apply $b ^0))) $u) $tb))
+  (make (out-thm hnil
+          (comb (comb (const (g "=") (tyapp (g "->") (tcons $tb (tcons (tyapp (g "->") (tcons $tb (tcons (tyapp (g "bool") tnil) tnil))) tnil))))
+                      (comb (abs $a (lam (@apply $b ^0))) $u))
+                (@apply $b $u)))))
+
+; 13: hol:ASSUME
+(rule hol/ASSUME
+  (read (cmd-assume $p) (hol-tm $p (tyapp (g "bool") tnil)))
+  (make (out-thm (hcons $p hnil) $p)))
+
+; 14: hol:EQ_MP
+(rule hol/EQ_MP-ask
+  (read (cmd-eqmp $g1 $p1 $g2 $p2)
+        (hol-thm $g1 (comb (comb (const (g "=") (tyapp (g "->") (tcons (tyapp (g "bool") tnil) (tcons (tyapp (g "->") (tcons (tyapp (g "bool") tnil) (tcons (tyapp (g "bool") tnil) tnil))) tnil)))) $p) $q))
+        (hol-thm $g2 $p))
+  (make (ask-hunion $g1 $g2)))
+(rule hol/EQ_MP-ok
+  (read (cmd-eqmp $g1 $p1 $g2 $p2)
+        (hol-thm $g1 (comb (comb (const (g "=") (tyapp (g "->") (tcons (tyapp (g "bool") tnil) (tcons (tyapp (g "->") (tcons (tyapp (g "bool") tnil) (tcons (tyapp (g "bool") tnil) tnil))) tnil)))) $p) $q))
+        (hol-thm $g2 $p)
+        (val-hunion $g1 $g2 $g))
+  (make (out-thm $g $q)))
+
+; 15: hol:DEDUCT_ANTISYM_RULE
+(rule hol/DEDUCT-ask1
+  (read (cmd-deduct $g1 $p1 $g2 $p2) (hol-thm $g1 $p1) (hol-thm $g2 $p2))
+  (make (ask-hrem $p2 $g1) (ask-hrem $p1 $g2)))
+(rule hol/DEDUCT-ask2
+  (read (cmd-deduct $g1 $p1 $g2 $p2) (hol-thm $g1 $p1) (hol-thm $g2 $p2)
+        (val-hrem $p2 $g1 $d1) (val-hrem $p1 $g2 $d2))
+  (make (ask-hunion $d1 $d2)))
+(rule hol/DEDUCT-ok
+  (read (cmd-deduct $g1 $p1 $g2 $p2) (hol-thm $g1 $p1) (hol-thm $g2 $p2)
+        (val-hrem $p2 $g1 $d1) (val-hrem $p1 $g2 $d2) (val-hunion $d1 $d2 $g))
+  (make (out-thm $g
+          (comb (comb (const (g "=") (tyapp (g "->") (tcons (tyapp (g "bool") tnil) (tcons (tyapp (g "->") (tcons (tyapp (g "bool") tnil) (tcons (tyapp (g "bool") tnil) tnil))) tnil)))) $p1) $p2))))
+
+; 16-17: hol:inst-pair & hol:INST
+(rule inst-list/nil (read (ask-inst-list snil)) (make (ok-inst-list snil)))
+(rule inst-list/cons-ask
+  (read (ask-inst-list (scons (var (g $n) $ty) $u $rest))
+        (hol-tm (var (g $n) $ty) $ty) (hol-tm $u $ty))
+  (make (ask-inst-list $rest)))
+(rule inst-list/cons-ret
+  (read (ask-inst-list (scons (var (g $n) $ty) $u $rest))
+        (hol-tm (var (g $n) $ty) $ty) (hol-tm $u $ty)
+        (ok-inst-list $rest))
+  (make (ok-inst-list (scons (var (g $n) $ty) $u $rest))))
+
+(rule hol/INST-ask
+  (read (cmd-inst $s $g $p) (hol-thm $g $p))
+  (make (ask-inst-list $s) (ask-hmap-tm $s $g) (ask-tsub $s ^0 $p)))
+(rule hol/INST-ok
+  (read (cmd-inst $s $g $p) (hol-thm $g $p)
+        (ok-inst-list $s) (val-hmap-tm $s $g $g2) (val-tsub $s ^0 $p $p2))
+  (make (out-thm $g2 $p2)))
+
+; 18-19: hol:type-pair & hol:INST_TYPE
+(rule type-list/nil (read (ask-type-list snil)) (make (ok-type-list snil)))
+(rule type-list/cons-ask
+  (read (ask-type-list (scons $a $tau $rest)) (hol-ty $tau))
+  (make (ask-type-list $rest)))
+(rule type-list/cons-ret
+  (read (ask-type-list (scons $a $tau $rest)) (hol-ty $tau) (ok-type-list $rest))
+  (make (ok-type-list (scons $a $tau $rest))))
+
+(rule hol/INST_TYPE-ask
+  (read (cmd-inst-type $s $g $p) (hol-thm $g $p))
+  (make (ask-type-list $s) (ask-hmap-ty $s $g) (ask-tysub-tm $s ^0 $p)))
+(rule hol/INST_TYPE-ok
+  (read (cmd-inst-type $s $g $p) (hol-thm $g $p)
+        (ok-type-list $s) (val-hmap-ty $s $g $g2) (val-tysub-tm $s ^0 $p $p2))
+  (make (out-thm $g2 $p2)))
+
+; ============================================================================
+; 7. Kernel-Enforced Signature Declarations & Definitional Extensions
+; ============================================================================
+; Undefined type-operator declaration (arity-checked on the step!)
+(rule hol/DECL_TYOP-fresh
+  (read (cmd-decl-tyop $op $k))
+  (absent (tyop-taken $op))
+  (make (tyop-taken $op) (tyop-arity $op $k) (tyop-status $op undef) (out-decl-tyop $op $k)))
+(rule hol/DECL_TYOP-existing
+  (read (cmd-decl-tyop $op $k) (tyop-arity $op $k))
+  (make (out-decl-tyop $op $k)))
+
+; Undefined constant declaration (polymorphic scheme \A. A)
+(rule hol/DECL_CONST-fresh
+  (read (cmd-decl-const $n))
+  (absent (const-taken $n))
+  (make (const-taken $n) (const-status $n undef)
+        (const-scheme $n (sch-lam (lam (sch-body ^0))))
+        (out-decl-const $n)))
+(rule hol/DECL_CONST-existing
+  (read (cmd-decl-const $n) (const-taken $n))
+  (make (out-decl-const $n)))
+
+; defineConst: one definition per name enforced on the step via (absent (const-taken $n)),
+; closed rhs, FTV(rhs) <= al == FTV(ty), polymorphic scheme built on step, atomic commit.
+; Exact identical re-definition (matching sealed def-const-rec) is idempotent (zero new rows).
+(rule hol/DEF_CONST-ask
+  (read (cmd-def-const $cid $n $rhs $ty $al) (hol-tm $rhs $ty))
+  (absent (const-taken $n))
+  (make (ask-closed ^0 $rhs) (ask-ndist $al)
+        (ask-tyin-tm $al ^0 $rhs) (ask-tyin-ty $al $ty) (ask-all-tyocc-ty $al $ty)
+        (ask-mk-sch $al $ty)))
+(rule hol/DEF_CONST-ok
+  (read (cmd-def-const $cid $n $rhs $ty $al) (hol-tm $rhs $ty)
+        (ok-closed ^0 $rhs) (ok-ndist $al)
+        (ok-tyin-tm $al ^0 $rhs) (ok-tyin-ty $al $ty) (ok-all-tyocc-ty $al $ty)
+        (val-mk-sch $al $ty $sch))
+  (absent (const-taken $n))
+  (make (const-taken $n) (const-status $n def) (const-scheme $n $sch)
+        (def-const-rec $n $rhs $ty)
+        (out-def-const $cid $n $sch
+          (comb (comb (const (g "=") (tyapp (g "->") (tcons $ty (tcons (tyapp (g "->") (tcons $ty (tcons (tyapp (g "bool") tnil) tnil))) tnil))))
+                      (const $n $ty))
+                $rhs))))
+(rule hol/DEF_CONST-same
+  (read (cmd-def-const $cid $n $rhs $ty $al) (hol-tm $rhs $ty)
+        (def-const-rec $n $rhs $ty) (const-scheme $n $sch))
+  (make (out-def-const $cid $n $sch
+          (comb (comb (const (g "=") (tyapp (g "->") (tcons $ty (tcons (tyapp (g "->") (tcons $ty (tcons (tyapp (g "bool") tnil) tnil))) tnil))))
+                      (const $n $ty))
+                $rhs))))
+
+; defineTypeOp: one definition per op/abs/rep enforced on the step, abs /= rep,
+; P : RTY -> bool closed, FTV(P) == al (distinct), |- P X (no hyps), atomic commit.
+; Exact identical re-definition (matching sealed def-typeop-rec + fresh witness) is idempotent.
+(rule hol/DEF_TYPEOP-ask1
+  (read (cmd-def-typeop $cid $op $abs $rep $al $pred $rty $x)
+        (hol-tm $pred (tyapp (g "->") (tcons $rty (tcons (tyapp (g "bool") tnil) tnil))))
+        (hol-thm hnil (comb $pred $x)))
+  (check (/= $abs $rep))
+  (absent (tyop-taken $op)) (absent (const-taken $abs)) (absent (const-taken $rep))
+  (make (ask-closed ^0 $pred) (ask-ndist $al) (ask-nlen $al) (ask-ntyvars $al)
+        (ask-tyin-tm $al ^0 $pred) (ask-all-tyocc-tm $al $pred)))
+(rule hol/DEF_TYPEOP-ask2
+  (read (cmd-def-typeop $cid $op $abs $rep $al $pred $rty $x)
+        (hol-tm $pred (tyapp (g "->") (tcons $rty (tcons (tyapp (g "bool") tnil) tnil))))
+        (hol-thm hnil (comb $pred $x))
+        (val-ntyvars $al $tyargs))
+  (check (/= $abs $rep))
+  (absent (tyop-taken $op)) (absent (const-taken $abs)) (absent (const-taken $rep))
+  (make (ask-mk-sch $al (tyapp (g "->") (tcons $rty (tcons (tyapp $op $tyargs) tnil))))
+        (ask-mk-sch $al (tyapp (g "->") (tcons (tyapp $op $tyargs) (tcons $rty tnil))))))
+(rule hol/DEF_TYPEOP-ok
+  (read (cmd-def-typeop $cid $op $abs $rep $al $pred $rty $x)
+        (hol-tm $pred (tyapp (g "->") (tcons $rty (tcons (tyapp (g "bool") tnil) tnil))))
+        (hol-thm hnil (comb $pred $x))
+        (ok-closed ^0 $pred) (ok-ndist $al) (val-nlen $al $k) (val-ntyvars $al $tyargs)
+        (ok-tyin-tm $al ^0 $pred) (ok-all-tyocc-tm $al $pred)
+        (val-mk-sch $al (tyapp (g "->") (tcons $rty (tcons (tyapp $op $tyargs) tnil))) $abs-sch)
+        (val-mk-sch $al (tyapp (g "->") (tcons (tyapp $op $tyargs) (tcons $rty tnil))) $rep-sch))
+  (check (/= $abs $rep))
+  (absent (tyop-taken $op)) (absent (const-taken $abs)) (absent (const-taken $rep))
+  (make (tyop-taken $op) (tyop-arity $op $k) (tyop-status $op def)
+        (const-taken $abs) (const-status $abs def) (const-scheme $abs $abs-sch)
+        (const-taken $rep) (const-status $rep def) (const-scheme $rep $rep-sch)
+        (def-typeop-rec $op $abs $rep $al $pred $rty (tyapp $op $tyargs))
+        (out-typeop $cid $op $k (tyapp $op $tyargs) $abs-sch $rep-sch
+          (comb (comb (const (g "=") (tyapp (g "->") (tcons (tyapp $op $tyargs) (tcons (tyapp (g "->") (tcons (tyapp $op $tyargs) (tcons (tyapp (g "bool") tnil) tnil))) tnil))))
+                      (comb (const $abs (tyapp (g "->") (tcons $rty (tcons (tyapp $op $tyargs) tnil))))
+                            (comb (const $rep (tyapp (g "->") (tcons (tyapp $op $tyargs) (tcons $rty tnil))))
+                                  (var (g "a") (tyapp $op $tyargs)))))
+                (var (g "a") (tyapp $op $tyargs)))
+          (comb (comb (const (g "=") (tyapp (g "->") (tcons (tyapp (g "bool") tnil) (tcons (tyapp (g "->") (tcons (tyapp (g "bool") tnil) (tcons (tyapp (g "bool") tnil) tnil))) tnil))))
+                      (comb $pred (var (g "r") $rty)))
+                (comb (comb (const (g "=") (tyapp (g "->") (tcons $rty (tcons (tyapp (g "->") (tcons $rty (tcons (tyapp (g "bool") tnil) tnil))) tnil))))
+                            (comb (const $rep (tyapp (g "->") (tcons (tyapp $op $tyargs) (tcons $rty tnil))))
+                                  (comb (const $abs (tyapp (g "->") (tcons $rty (tcons (tyapp $op $tyargs) tnil))))
+                                        (var (g "r") $rty))))
+                      (var (g "r") $rty))))))
+(rule hol/DEF_TYPEOP-same
+  (read (cmd-def-typeop $cid $op $abs $rep $al $pred $rty $x)
+        (hol-tm $pred (tyapp (g "->") (tcons $rty (tcons (tyapp (g "bool") tnil) tnil))))
+        (hol-thm hnil (comb $pred $x))
+        (def-typeop-rec $op $abs $rep $al $pred $rty $aty)
+        (tyop-arity $op $k) (const-scheme $abs $abs-sch) (const-scheme $rep $rep-sch))
+  (make (out-typeop $cid $op $k $aty $abs-sch $rep-sch
+          (comb (comb (const (g "=") (tyapp (g "->") (tcons $aty (tcons (tyapp (g "->") (tcons $aty (tcons (tyapp (g "bool") tnil) tnil))) tnil))))
+                      (comb (const $abs (tyapp (g "->") (tcons $rty (tcons $aty tnil))))
+                            (comb (const $rep (tyapp (g "->") (tcons $aty (tcons $rty tnil))))
+                                  (var (g "a") $aty))))
+                (var (g "a") $aty))
+          (comb (comb (const (g "=") (tyapp (g "->") (tcons (tyapp (g "bool") tnil) (tcons (tyapp (g "->") (tcons (tyapp (g "bool") tnil) (tcons (tyapp (g "bool") tnil) tnil))) tnil))))
+                      (comb $pred (var (g "r") $rty)))
+                (comb (comb (const (g "=") (tyapp (g "->") (tcons $rty (tcons (tyapp (g "->") (tcons $rty (tcons (tyapp (g "bool") tnil) tnil))) tnil))))
+                            (comb (const $rep (tyapp (g "->") (tcons $aty (tcons $rty tnil))))
+                                  (comb (const $abs (tyapp (g "->") (tcons $rty (tcons $aty tnil))))
+                                        (var (g "r") $rty))))
+                      (var (g "r") $rty))))))
+
+; ============================================================================
+; 8. Sequent / Axiom / Export Verification (all-bool + distinct hyps + exact set)
+; ============================================================================
+(rule all-bool/nil (read (ask-all-bool hnil)) (make (ok-all-bool hnil)))
+(rule all-bool/cons-ask
+  (read (ask-all-bool (hcons $h $hs)) (hol-tm $h (tyapp (g "bool") tnil)))
+  (make (ask-all-bool $hs)))
+(rule all-bool/cons-ret
+  (read (ask-all-bool (hcons $h $hs)) (hol-tm $h (tyapp (g "bool") tnil)) (ok-all-bool $hs))
+  (make (ok-all-bool (hcons $h $hs))))
+
+(rule hol/AXIOM-ask
+  (read (cmd-axiom $hs $p) (hol-tm $p (tyapp (g "bool") tnil)))
+  (make (ask-all-bool $hs) (ask-hdist $hs)))
+(rule hol/AXIOM-ok
+  (read (cmd-axiom $hs $p) (hol-tm $p (tyapp (g "bool") tnil))
+        (ok-all-bool $hs) (ok-hdist $hs))
+  (make (out-thm $hs $p)))
+
+(rule hol/EXPORT-ask
+  (read (cmd-export $g $p $stated) (hol-thm $g $p) (hol-tm $p (tyapp (g "bool") tnil)))
+  (make (ask-all-bool $stated) (ask-hdist $stated) (ask-hsub $g $stated) (ask-hsub $stated $g)))
+(rule hol/EXPORT-ok
+  (read (cmd-export $g $p $stated) (hol-thm $g $p) (hol-tm $p (tyapp (g "bool") tnil))
+        (ok-all-bool $stated) (ok-hdist $stated) (ok-hsub $g $stated) (ok-hsub $stated $g))
+  (make (out-export $stated $p)))

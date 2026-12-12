@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedMixedReplyAgenda
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedMixedReplyAgenda
 
 /-!
 # Replaying the word actually issued by typed dispatch
@@ -8,6 +10,8 @@ change the ambient world or extend the name supply. The waiting word
 runs from those reached states, using the very receiver that dispatch
 installed and without moving the pre-existing stack or report prefix.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

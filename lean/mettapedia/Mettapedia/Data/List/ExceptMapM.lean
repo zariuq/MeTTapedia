@@ -1,8 +1,12 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-! A successful ordered exception traversal retains an input origin for
 every output occurrence. No injectivity or distinctness is required.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -39,6 +43,24 @@ theorem mapM_success_origin {α β ε : Type} (emit : α → Except ε β) (inpu
     · exact ⟨first, List.mem_cons_self, computed⟩
     · obtain ⟨input, present, result⟩ := ih later
       exact ⟨input, List.mem_cons_of_mem first present, result⟩
+
+theorem mapM_narrow {A B E : Type} {first second : A → Except E B}
+    {rawScope : A → Bool} {decodedScope : B → Bool} {inputs : List A} {outputs : List B}
+    (read : inputs.mapM first = .ok outputs)
+    (localProof : ∀ a b, first a = .ok b → rawScope a = decodedScope b ∧
+      (decodedScope b = true → second a = .ok b)) :
+    inputs.all rawScope = outputs.all decodedScope ∧
+      (outputs.all decodedScope = true → inputs.mapM second = .ok outputs) := by
+  have pair := Mettapedia.Data.List.mapM_success_forall₂ first inputs outputs read
+  clear read
+  induction pair with
+  | nil => exact ⟨rfl,fun _ => rfl⟩
+  | @cons a b xs ys read rest ih =>
+    obtain ⟨same,narrow⟩ := localProof a b read
+    refine ⟨by simp only [List.all_cons,same,ih.1],?_⟩
+    intro stable
+    obtain ⟨first,tail⟩ := Bool.and_eq_true_iff.mp stable
+    simp only [List.mapM_cons,narrow first,ih.2 tail,bind,Except.bind,pure,Except.pure]
 
 #print axioms mapM_success_forall₂
 #print axioms mapM_success_origin

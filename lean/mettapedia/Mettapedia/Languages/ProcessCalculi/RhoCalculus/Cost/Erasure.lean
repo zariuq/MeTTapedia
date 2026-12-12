@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Basic
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureBoundary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Basic
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PureBoundary
 
 /-!
 # Erasing cost decorations to pure rho syntax
@@ -16,6 +18,8 @@ uses the named-variable behavior of the runtime and therefore agrees directly
 on the matched-drop case, while a global de-Bruijn commutation theorem needs a
 scoping/elaboration invariant.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

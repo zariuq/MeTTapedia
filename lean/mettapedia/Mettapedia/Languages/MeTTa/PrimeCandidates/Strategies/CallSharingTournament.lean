@@ -1,6 +1,8 @@
-import Mettapedia.Machines.DemandBoundary
-import Mettapedia.Machines.BranchLocalNeed.Worlds
-import Mathlib.Data.Finset.Card
+module
+
+public import Mettapedia.Machines.DemandBoundary
+public import Mettapedia.Machines.BranchLocalNeed.Worlds
+public import Mathlib.Data.Finset.Card
 
 /-!
 # Equation-call sharing policies
@@ -29,6 +31,8 @@ argument is forced first.  The executable runtime tournament must decide the
 operational policy; these definitions only make the alternatives and their
 discriminators precise.
 -/
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

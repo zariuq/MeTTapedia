@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.FiniteConstructorInterpretation
-import Mettapedia.Logic.HOL.ConstructorDataPredicates
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorInterpretation
+public import Mettapedia.Logic.HOL.ConstructorDataPredicates
 
 /-!
 # Constructor-image guards under closed-term interpretation
@@ -8,6 +10,8 @@ The translation preserves the constructor ordinal, original ordered fields,
 field conditions and payload equation. The result is a syntactic equality of
 generated guards; no semantic truth or whole-guard agreement is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

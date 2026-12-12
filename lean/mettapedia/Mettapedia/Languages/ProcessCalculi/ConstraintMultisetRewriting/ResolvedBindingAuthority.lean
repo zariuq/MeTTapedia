@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingAuthority
-import Mettapedia.Logic.LP.UnificationIdempotence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingAuthority
+public import Mettapedia.Logic.LP.UnificationIdempotence
 
 /-!
 # Binding authority on resolved observations
@@ -15,6 +17,8 @@ application of that raw table is not full resolution. The idempotence lemma
 states an explicit sufficient boundary. These laws do not assert that native
 publication already checks binding authority.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryForeignReachedPairApex
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryForeignReachedPairApex
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

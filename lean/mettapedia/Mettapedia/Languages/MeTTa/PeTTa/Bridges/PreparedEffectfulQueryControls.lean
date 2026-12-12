@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PreparedEffectfulQuery
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PreparedEffectfulQuery
 
 /-! Nested source reads may share a mutable destination only under their
 query-relative frame law. Producer counts remain separate from row growth. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

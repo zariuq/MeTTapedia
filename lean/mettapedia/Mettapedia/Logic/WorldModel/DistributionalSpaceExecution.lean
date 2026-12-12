@@ -1,7 +1,10 @@
-import Mettapedia.Logic.WorldModel.DistributionalSpace
-import Mettapedia.Logic.WorldModel.GSLTRealization
-import Mettapedia.Logic.WorldModel.Observation
-import Mettapedia.ProbabilityTheory.BayesianNetworks.ExecutableFactorTable
+module
+
+import all Batteries.Data.Except
+public import Mettapedia.Logic.WorldModel.DistributionalSpace
+public import Mettapedia.Logic.WorldModel.GSLTRealization
+public import Mettapedia.Logic.WorldModel.Observation
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.ExecutableFactorTable
 
 /-!
 # An exact table machine for distributional queries
@@ -12,6 +15,8 @@ normalizes. A running state is distinct from a completed impossible query.
 The arithmetic is rational; the interpretation into real-valued probability
 is a separate theorem. A context is an immutable model snapshot.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Logic.WorldModel.DistributionalSpaceExecution

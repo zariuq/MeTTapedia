@@ -1,6 +1,8 @@
-import Mettapedia.PLN.RuleFamilies.Temporal.PLNTemporal
-import Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus
-import Mettapedia.PLN.RuleFamilies.Temporal.PLNTemporalCausalInference
+module
+
+public import Mettapedia.PLN.RuleFamilies.Temporal.PLNTemporal
+public import Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus
+public import Mettapedia.PLN.RuleFamilies.Temporal.PLNTemporalCausalInference
 
 /-!
 # Temporal PLN Rule Families
@@ -8,3 +10,5 @@ import Mettapedia.PLN.RuleFamilies.Temporal.PLNTemporalCausalInference
 Temporal predicates, probabilistic event calculus, and Chapter-14 temporal /
 causal inference interfaces for PLN.
 -/
+
+@[expose] public section

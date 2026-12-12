@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualPresentationEquality
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticModel
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalRegularityControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualPresentationEquality
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticModel
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalRegularityControls
 
 /-!
 # Selected context equality with distinct higher-order family annotations
@@ -11,6 +13,9 @@ contexts and finite native telescopes coincide. At least one normalization
 must change its annotation, so an identity presentation cannot satisfy this
 comparison. The context maps preserve every original variable position.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

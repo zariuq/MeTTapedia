@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntax
-import Mettapedia.TypeTheory.ContextualPredicateModel
-import Mettapedia.TypeTheory.ContextualPredicateModelScopes
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntax
+public import Mettapedia.TypeTheory.ContextualPredicateModel
+public import Mettapedia.TypeTheory.ContextualPredicateModelScopes
 
 /-!
 # Independent declarations in local predicate models
@@ -10,6 +12,9 @@ scope. Its semantic meaning is an actual local family, dependent section or
 predicate at that scope. The semantic scopes are built from local operations;
 no complete interpreter or generated-rule soundness is a field.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

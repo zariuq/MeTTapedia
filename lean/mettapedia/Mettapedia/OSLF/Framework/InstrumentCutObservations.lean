@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.InstrumentCutSourceReactions
-import Mettapedia.OSLF.Framework.InstrumentMonotonicity
-import Mettapedia.OSLF.Framework.PartialStructuralObservers
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentCutSourceReactions
+public import Mettapedia.OSLF.Framework.InstrumentMonotonicity
+public import Mettapedia.OSLF.Framework.PartialStructuralObservers
 
 /-!
 # Independent partial observations realized by actual typed probe IPOs
@@ -13,6 +15,8 @@ partial views. The support comparison explicitly requires inhabited origins.
 This samples probe labels; it does not equate full interactive bisimulation
 with a structural-view kernel.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

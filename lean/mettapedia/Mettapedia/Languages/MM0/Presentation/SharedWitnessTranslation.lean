@@ -1,5 +1,45 @@
-import Mettapedia.Languages.MM0.Presentation.SharedCertificates
-import Mettapedia.Languages.MM0.Presentation.CalculusWitness
+module
+
+public import Mettapedia.Languages.MM0.Presentation.SharedCertificates
+import all Mettapedia.Languages.MM0.Presentation.SharedCertificates
+public import Mettapedia.Languages.MM0.Presentation.CalculusWitness
+import all Mettapedia.Languages.MM0.Presentation.CalculusWitness
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Init.WF
+import all Init.WFTactics
+import all Init.SizeOf
+import all Init.Data.Nat.Basic
+import all Init.Data.List.Sort.Basic
+import all Init.Data.List.Sort.Impl
+import all Init.Data.List.Erase
+import all Init.Data.List.Find
+import all Init.Control.Except
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Char.Basic
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.DataEquality
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalTableData
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramExtension
+import all Mettapedia.Languages.MM0.Presentation.AdmissionData
+import all Mettapedia.Languages.MM0.Presentation.DefinitionAdmissionCorrespondence
+import all Mettapedia.Languages.MM0.Kernel.TheoryAdmission
+import all Mettapedia.Languages.MM0.Kernel.SpecificationChecking
+@[expose] public section
 
 /-!
 # Supplied shared witnesses in the MM0 service
@@ -126,3 +166,5 @@ theorem shared_witness_iff (theory : Theory) (fuel : Nat) (declaration : Theorem
   rw [SharedProof.Checks, translated_store_iff, translated_witness_iff, ProofWitness.check_iff]
 
 end Mettapedia.Languages.MM0.Presentation.SharedCertificates
+
+end

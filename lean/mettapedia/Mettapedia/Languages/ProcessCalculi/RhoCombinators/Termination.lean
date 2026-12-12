@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Occupancy
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.NormalForm
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Occupancy
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.NormalForm
 
 /-!
 # Termination without the opener, and the weight the bound needs
@@ -29,6 +31,8 @@ occupancy check is itself the certificate that reduction from the checked term
 terminates — and, being a bound rather than an abstract finiteness claim, it
 says in how many steps.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

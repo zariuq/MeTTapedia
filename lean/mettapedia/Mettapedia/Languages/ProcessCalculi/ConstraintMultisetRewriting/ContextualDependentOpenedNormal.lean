@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance3DeadBinder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance3DeadBinder
 
 /-!
 # Normal reducts of opened sides, from strong normalization
@@ -14,6 +16,9 @@ So on such a package the corrected class `PermutedNormal` is the permuted Miller
 (`keepsPermutedNormal_iff`). Strong normalization is the property a package must supply; the tower supplies it
 (`ContextualDependentAcceptance4.tower_stronglyNormalizing`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

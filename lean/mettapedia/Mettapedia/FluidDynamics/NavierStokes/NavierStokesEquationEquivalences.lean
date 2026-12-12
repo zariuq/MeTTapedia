@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationFiniteEnergy
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationFiniteEnergy
 
 /-!
 # Concrete and Explicit Navier-Stokes Target Equivalences
@@ -7,6 +9,8 @@ This module proves equivalences and implications between structured concrete
 problem-data clauses, explicit clauses, repaired finite-energy targets, and
 restricted input classes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

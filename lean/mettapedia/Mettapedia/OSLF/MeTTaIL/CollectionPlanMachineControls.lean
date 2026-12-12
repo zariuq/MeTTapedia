@@ -1,5 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionPlanMachine
-import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMatchingControls
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionPlanMachine
+public import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMatchingControls
+import all Mathlib.Data.List.Sort
 
 /-!
 # Collection-plan publication controls
@@ -11,6 +14,9 @@ already visible result of a later job.  `Complete.Explore` requires prefix
 growth, so its collection integration must retain a chronological log rather
 than expose this derived readout directly.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

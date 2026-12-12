@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.MatchDirectionCover
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.MatchDirectionCover
 
 /-!
 # Template scope: the scope corpus under both sides
@@ -15,6 +17,8 @@ with its equations).
   under lexical fresh: what a renaming per result predicts.  This is a check of
   80 programs, not the renaming theorem for both sides.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope.MatchDirectionCorpus
 

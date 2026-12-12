@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatAnchoredShiftKernelObstructionSelfCompatibility
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatAnchoredShiftKernelObstructionSelfCompatibility
 
 /-!
 # Anchored Shift-Kernel Top-Down Bridge Coefficient Laws
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatAnchoredShiftKe
 This layer lifts the self-compatibility coefficient laws to top-down bridge
 witnesses for the anchored spatial shift route.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.Parsing.PlainBnfScalarOperandTransport
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaNativeTypeBinding
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaSemidetLet
-import Mettapedia.GSLT.Parsing.PlainBnfGeneratedScalarListExecution
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfScalarOperandTransport
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaNativeTypeBinding
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaSemidetLet
+public import Mettapedia.GSLT.Parsing.PlainBnfGeneratedScalarListExecution
+import all Init.Data.Repr
+import all Init.Data.Nat.ToString
 
 /-!
 # Connected selected Integer NativeType refinement
@@ -17,6 +21,9 @@ exact occurrence premises do not establish the C packet decoder, arbitrary
 edited wire normalization, dynamic program extension, or native first-answer
 execution adequacy. Mathematical Integer operands include negative values.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfSelectedNativeTypeRefinement
 

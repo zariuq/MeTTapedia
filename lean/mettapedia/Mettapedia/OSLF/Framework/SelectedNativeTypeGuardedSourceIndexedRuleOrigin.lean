@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeGuardedSourceIndexedValidation
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeGuardedSourceIndexedValidation
 
 /-!
 # Generator origins for guarded source-indexed rules
@@ -9,6 +11,9 @@ enumerating the completed rule table.  This module gives every stored rule an
 exact family origin and lifts that classification to arbitrary checker
 applications.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,89 +1,91 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
-import Mettapedia.PLN.Core.CompletePLN
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
-import Mettapedia.PLN.WorldModel.WorldModelCalculus
-import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelTwoSortBridge
-import Mettapedia.PLN.WorldModel.WorldModelInstitution
-import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelHyperdoctrine
-import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelCategoricalBridge
-import Mettapedia.PLN.Evidence.PLNJointEvidence
-import Mettapedia.PLN.Evidence.PLNJointEvidenceProbability
-import Mettapedia.PLN.WorldModel.BayesNet.PLNBayesNetWorldModel
-import Mettapedia.PLN.WorldModel.BayesNet.PLNBayesNetInference
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculusSoundness
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNBayesNetFastRules
-import Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNCompilation
-import Mettapedia.PLN.InferenceControl.PremiseSelection.KNN
-import Mettapedia.PLN.InferenceControl.PremiseSelection.KNN_PLNBridge
-import Mettapedia.PLN.InferenceControl.PremiseSelection.Fusion
-import Mettapedia.PLN.InferenceControl.PremiseSelection.Optimality
-import Mettapedia.PLN.InferenceControl.PremiseSelection.Coverage
-import Mettapedia.PLN.InferenceControl.PremiseSelection.ExternalBayesianity
-import Mettapedia.PLN.InferenceControl.PremiseSelection.LocalMixtureBridge
-import Mettapedia.PLN.InferenceControl.PremiseSelection.OperatorRoles
-import Mettapedia.PLN.InferenceControl.PremiseSelection.PriorNB
-import Mettapedia.PLN.InferenceControl.PremiseSelection.PUCalibration
-import Mettapedia.PLN.InferenceControl.PremiseSelection.RankingStability
-import Mettapedia.PLN.InferenceControl.PremiseSelection.SelectorSpec
-import Mettapedia.PLN.InferenceControl.PremiseSelection.PartitionedPriorNB
-import Mettapedia.PLN.InferenceControl.PremiseSelection.BestPLNDraft
-import Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlCore
-import Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlAlgorithms
-import Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlChainer
-import Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlExamples
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNGuardedHigherOrderSemantics
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNMixedModeChainComposition
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProbHOLPlannerBridge
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNRegimeMixtureBenchmarkBridge
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNRegimeMixtureRegression
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderChainingTheorems
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderChainingRegression
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderCertifiedEstimates
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNUntrustedOracleAdapters
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderChainBounds
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderDecisionTheorems
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNGWASHigherOrderBridge
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderCertifiedChainingRegression
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNUntrustedOracleAdapterRegression
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNTopologyCPTNoGo
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNVarianceChainNoGo
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderNoGoBridge
-import Mettapedia.Logic.MarkovLogicRegression
-import Mettapedia.Logic.MarkovLogicClauseSemantics
-import Mettapedia.Logic.MarkovLogicClauseFactorGraph
-import Mettapedia.Logic.MarkovLogicClauseWorldModel
-import Mettapedia.Logic.MarkovLogicClauseRegression
-import Mettapedia.PLN.Core.SoundnessCompleteness
-import Mettapedia.PLN.Bridges.Languages.PLNErrorMagnificationGrounding
-import Mettapedia.PLN.Core.PLNCanonicalAPI
-import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalAssocPatClosure
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.InfiniteRegression
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierRegressionInf
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.ChoquetQuantifierRegression
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyDomainQuantifierRegression
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzySyllogismRegressionFin
-import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLSetBridge
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLRegression
-import Mettapedia.PLN.WorldModel.SufficientStatisticEncoder
-import Mettapedia.PLN.WorldModel.GenericWorldModelForgetting
-import Mettapedia.PLN.WorldModel.Semitopology.PLNSemitopology
-import Mettapedia.PLN.WorldModel.Semitopology.PLNSemitopologyProvenanceBridge
-import Mettapedia.PLN.WorldModel.Audit.PLNWorldModelAudit
-import Mettapedia.PLN.WorldModel.WorldModelPreorder
-import Mettapedia.PLN.Bridges.ProbabilityTheory.PLNGaussianEMExtension
-import Mettapedia.PLN.Bridges.ProbabilityTheory.PLNKyburgReduction
-import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel
-import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.IntensionalInheritanceSolomonoffBridge
-import Mettapedia.NARS.Bridges.PLN.RuleCorrespondence
-import Mettapedia.PLN.RuleFamilies.Temporal.PLNTemporalCausalInference
-import Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus
-import Mettapedia.PLN.Comparisons.SemanticsDecisionTree
-import Mettapedia.PLN.InferenceControl.Counterexamples.PLNLargeScaleInferenceCounterexamples
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNMultideductionResidual
-import Mettapedia.PLN.InferenceControl.ProtocolDynamics.PLNTrailFreeDampedConvergence
-import Mettapedia.PLN.InferenceControl.PremiseSelection.BRGI
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+public import Mettapedia.PLN.Core.CompletePLN
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
+public import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelTwoSortBridge
+public import Mettapedia.PLN.WorldModel.WorldModelInstitution
+public import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelHyperdoctrine
+public import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelCategoricalBridge
+public import Mettapedia.PLN.Evidence.PLNJointEvidence
+public import Mettapedia.PLN.Evidence.PLNJointEvidenceProbability
+public import Mettapedia.PLN.WorldModel.BayesNet.PLNBayesNetWorldModel
+public import Mettapedia.PLN.WorldModel.BayesNet.PLNBayesNetInference
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculusSoundness
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNBayesNetFastRules
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNCompilation
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.KNN
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.KNN_PLNBridge
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.Fusion
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.Optimality
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.Coverage
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.ExternalBayesianity
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.LocalMixtureBridge
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.OperatorRoles
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.PriorNB
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.PUCalibration
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.RankingStability
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.SelectorSpec
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.PartitionedPriorNB
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.BestPLNDraft
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlCore
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlAlgorithms
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlChainer
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlExamples
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNGuardedHigherOrderSemantics
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNMixedModeChainComposition
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProbHOLPlannerBridge
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNRegimeMixtureBenchmarkBridge
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNRegimeMixtureRegression
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderChainingTheorems
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderChainingRegression
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderCertifiedEstimates
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNUntrustedOracleAdapters
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderChainBounds
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderDecisionTheorems
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNGWASHigherOrderBridge
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderCertifiedChainingRegression
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNUntrustedOracleAdapterRegression
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNTopologyCPTNoGo
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNVarianceChainNoGo
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderNoGoBridge
+public import Mettapedia.Logic.MarkovLogicRegression
+public import Mettapedia.Logic.MarkovLogicClauseSemantics
+public import Mettapedia.Logic.MarkovLogicClauseFactorGraph
+public import Mettapedia.Logic.MarkovLogicClauseWorldModel
+public import Mettapedia.Logic.MarkovLogicClauseRegression
+public import Mettapedia.PLN.Core.SoundnessCompleteness
+public import Mettapedia.PLN.Bridges.Languages.PLNErrorMagnificationGrounding
+public import Mettapedia.PLN.Core.PLNCanonicalAPI
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalAssocPatClosure
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.InfiniteRegression
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierRegressionInf
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.ChoquetQuantifierRegression
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyDomainQuantifierRegression
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzySyllogismRegressionFin
+public import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLSetBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLRegression
+public import Mettapedia.PLN.WorldModel.SufficientStatisticEncoder
+public import Mettapedia.PLN.WorldModel.GenericWorldModelForgetting
+public import Mettapedia.PLN.WorldModel.Semitopology.PLNSemitopology
+public import Mettapedia.PLN.WorldModel.Semitopology.PLNSemitopologyProvenanceBridge
+public import Mettapedia.PLN.WorldModel.Audit.PLNWorldModelAudit
+public import Mettapedia.PLN.WorldModel.WorldModelPreorder
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.PLNGaussianEMExtension
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.PLNKyburgReduction
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel
+public import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.IntensionalInheritanceSolomonoffBridge
+public import Mettapedia.NARS.Bridges.PLN.RuleCorrespondence
+public import Mettapedia.PLN.RuleFamilies.Temporal.PLNTemporalCausalInference
+public import Mettapedia.PLN.RuleFamilies.Temporal.PLNProbabilisticEventCalculus
+public import Mettapedia.PLN.Comparisons.SemanticsDecisionTree
+public import Mettapedia.PLN.InferenceControl.Counterexamples.PLNLargeScaleInferenceCounterexamples
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNMultideductionResidual
+public import Mettapedia.PLN.InferenceControl.ProtocolDynamics.PLNTrailFreeDampedConvergence
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.BRGI
 
 /-!
 # PLN Core (Curated, theorem-complete entrypoint)
@@ -248,6 +250,9 @@ All are fully proved (0 sorry).
 Files with active proof debt are intentionally *not* re-exported here; those are grouped in
 `PLNExperimental`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Core.PLNCore
 

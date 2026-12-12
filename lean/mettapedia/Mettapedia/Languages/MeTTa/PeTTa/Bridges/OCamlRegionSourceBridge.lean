@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.OrderedOCamlRegion
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlFiniteEvaluationExecution
+module
+
+public import Mettapedia.GSLT.Dynamics.OrderedOCamlRegion
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlFiniteEvaluationExecution
 
 /-!
 # Prepared OCaml regions and the actual loaded PeTTa controller
@@ -13,6 +15,8 @@ This is a completed-result bridge. A CEK step is not a controller search tick,
 and the theorem does not identify their intermediate page counts or receipts.
 Prepared LanguageDef admission remains an explicit checked prerequisite.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedFunctionPassing
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.PolarizedNeedInferenceFunction
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.MILNativeMaterialization
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedFunctionPassing
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.PolarizedNeedInferenceFunction
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.MILNativeMaterialization
 
 /-!
 # Higher-order checker use and executable native materialization
@@ -16,6 +18,9 @@ separate executable Lean operation, not a newly installed machine primitive.
 The statements do not claim a C realization, learning or proof-search
 termination, a union of native rule packages, or totality at every fuel.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

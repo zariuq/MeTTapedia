@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeWitness
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolActivationMerge
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeWitness
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolActivationMerge
 
 /-!
 # Runtime metadata after a real continuation is released
@@ -9,6 +11,9 @@ to the retained registry; pending readouts of other calls stay suspended.
 Both endpoint equations, the opened channel roles, literal frame occurrences,
 and all old occurrence indices are carried through the new source telescope.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

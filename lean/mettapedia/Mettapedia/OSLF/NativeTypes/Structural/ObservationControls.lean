@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Generation.Checking
-import Mettapedia.OSLF.Framework.SortedInstrumentCongruenceLogic
-import Mathlib.Tactic.FinCases
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.Checking
+public import Mettapedia.OSLF.Framework.SortedInstrumentCongruenceLogic
+public import Mathlib.Tactic.FinCases
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 
@@ -185,7 +190,7 @@ def signature : Signature where
 def declaration (constructor : signature.Constructor) : GrammarRule :=
   language.terms[constructor.val]'constructor.isLt
 
-private theorem arity_zero (constructor : signature.Constructor) : signature.arity constructor = 0 := by
+theorem arity_zero (constructor : signature.Constructor) : signature.arity constructor = 0 := by
   change Fin 2 at constructor
   fin_cases constructor <;> rfl
 

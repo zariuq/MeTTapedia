@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Uniform.DemandTransformation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreClosure
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.DemandTransformation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreClosure
 
 /-!
 # The demand rules saturate on the set store
@@ -24,6 +26,9 @@ that holds each row once, the same rules saturate:
 * `Controls`: for the one-clause program `p(x, x)`, the set-store run from a demand terminates holding exactly the
   derived answer, while the bag store from the same demand never stops.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

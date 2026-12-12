@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceContextual
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceContextual
 
 /-!
 # Strict truth-code decoding in the trace contextual model
@@ -10,6 +12,8 @@ Consequently arbitrary dependent families over these codes can consume the
 same witness using equality transport. No native identity or proof-erasure
 rule is added, and a full native syntax interpretation is a separate result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

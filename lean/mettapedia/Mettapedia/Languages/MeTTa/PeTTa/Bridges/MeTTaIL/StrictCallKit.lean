@@ -1,11 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeKit
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.WireKit
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeKit
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.WireKit
 
 /-! Call-by-value evaluation in bridge proofs. An ordinary source passes
 evaluated arguments: each argument returns one value and keeps the state,
 and an owned head of one equation of distinct variables runs its body under
 its formals bound to those values. Inert constructors evaluate their
 arguments the same way. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

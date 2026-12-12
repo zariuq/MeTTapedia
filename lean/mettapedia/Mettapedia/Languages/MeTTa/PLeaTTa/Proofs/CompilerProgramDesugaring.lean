@@ -1,7 +1,8 @@
 -- SPDX-License-Identifier: Apache-2.0
+module
 
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerAdequacy
-import Mathlib.Data.List.Induction
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerAdequacy
+public import Mathlib.Data.List.Induction
 
 /-!
 # Program-level binder desugaring
@@ -18,6 +19,8 @@ closure value that exposed the original bug.
 
 [SPEC filereader.pl:13-24, translator.pl:59-61,244-261]
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.CompilerProgramDesugaring
 

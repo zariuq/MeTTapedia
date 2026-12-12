@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawCast
-import Mettapedia.Languages.MeTTa.HE.RawBindingReadout
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawCast
+public import Mettapedia.Languages.MeTTa.HE.RawBindingReadout
+
+@[expose] public section
 
 /-!
 # First applicable HE declaration on a raw binding record
@@ -105,3 +109,5 @@ theorem empty_comparison_rules_out_raw_matches {Inference : Type} (snapshot : HE
 #print axioms empty_comparison_rules_out_raw_matches
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawApplicability
+
+end

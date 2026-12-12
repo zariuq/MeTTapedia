@@ -1,14 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ReflectiveNormalizationTyping
-import Mettapedia.GSLT.LanguageDef.TwoDepthRestorationApex
-import Mettapedia.GSLT.LanguageDef.CostRestorationRelationQuoteArm
-import Mettapedia.GSLT.LanguageDef.CostRestorationCut
-import Mettapedia.GSLT.LanguageDef.CostStaticHereditaryTyping
-import Mettapedia.GSLT.LanguageDef.CostStaticRootView
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalReachableDomain
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalLaws
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostEquationEndpointShape
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticRootClassification
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalOrderAgnostic
+module
+
+public import Mettapedia.GSLT.LanguageDef.ReflectiveNormalizationTyping
+public import Mettapedia.GSLT.LanguageDef.TwoDepthRestorationApex
+public import Mettapedia.GSLT.LanguageDef.CostRestorationRelationQuoteArm
+public import Mettapedia.GSLT.LanguageDef.CostRestorationCut
+public import Mettapedia.GSLT.LanguageDef.CostStaticHereditaryTyping
+public import Mettapedia.GSLT.LanguageDef.CostStaticRootView
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalReachableDomain
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalLaws
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostEquationEndpointShape
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticRootClassification
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalOrderAgnostic
 
 /-!
 # Typed common-restoration apex for rho Cost
@@ -19,6 +21,9 @@ the exact generated name fibre, while the only base-typed bare collection is
 the generated parallel constructor.  This module combines those typed facts
 with the common-restoration relation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

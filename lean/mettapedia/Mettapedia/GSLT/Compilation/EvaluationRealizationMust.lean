@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationStrictProgress
-import Mettapedia.GSLT.Compilation.EvaluationCommitMust
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStrictProgress
+public import Mettapedia.GSLT.Compilation.EvaluationCommitMust
+import all Mettapedia.GSLT.Compilation.EvaluationStrictTransitions
 
 /-! # Universal eventual values of a realized evaluation machine
 
@@ -8,6 +11,9 @@ At a contraction the unique decomposition gives all and only the successors
 of the plugged source term. These facts transport a universal value query
 for any predicate, including on infinite-state and branching systems.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.StrictExecution
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern TypeExpr)

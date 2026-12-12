@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.LeanMinusLevelValues
+module
+
+public import Mettapedia.GSLT.Dedukti.LeanMinusLevelValues
 
 /-!
 # The computed sets of sublevels are canonical: Theorems 2 and 3 for all levels
@@ -52,6 +54,9 @@ comparison of a key of natural numbers (`cmpSub_eq_cmpList_key`,
   applies, with the valuation `1` everywhere in the place of the indicator of a
   guard.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

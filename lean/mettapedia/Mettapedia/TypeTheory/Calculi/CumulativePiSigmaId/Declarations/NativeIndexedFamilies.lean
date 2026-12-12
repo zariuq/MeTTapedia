@@ -1,8 +1,11 @@
-import Mettapedia.TypeTheory.IndexedPolynomial
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.RelationalInternalLanguage
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyDeclaration
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConversionCoherence
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ProofRelevantSubstitutionCoherence
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomial
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.RelationalInternalLanguage
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyDeclaration
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConversionCoherence
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ProofRelevantSubstitutionCoherence
+import all Init.Prelude
 
 /-!
 # Polynomial lists and identity declarations for the cumulative presentation
@@ -21,6 +24,9 @@ The declaration-aware syntactic realization is a separate layer below this
 semantic seam. Consequently changing the presentation's authored notation or runtime
 representation cannot change what strictly-positive indexed families mean.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlSettledServiceExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlSettledServiceExecution
 
 /-! Actual successful service dispatch has one exact operational result:
 the target evaluator cannot complete that call with a different state,
 answer, input or output history.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

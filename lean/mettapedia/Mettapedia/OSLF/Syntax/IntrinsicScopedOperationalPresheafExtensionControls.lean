@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafFoldComparison
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafCategoricalControls
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafFoldComparison
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafCategoricalControls
 
 /-!
 # The actual extension of the categorical LamCong firing
@@ -8,6 +10,9 @@ The genuine Kan extension is evaluated at the adapted original Boolean
 occurrence and its retained binder-local child. The result is the implemented
 categorical firing, with the same original evidence and distinct endpoints.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

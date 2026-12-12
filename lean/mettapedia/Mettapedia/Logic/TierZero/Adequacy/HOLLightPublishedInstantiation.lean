@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextInstallation
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextInstallation
 
 /-!
 # Every source-admitted instance of an actually published HOL theorem
@@ -11,6 +13,9 @@ exact context-formation checks; it does not replay the original run or its
 proof graph. Hypotheses and axiom dependencies are retained by those source
 operations, including for conclusions with no free term variables.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,15 @@
-import Mettapedia.GSLT.Meredith.InteractiveGSLT
-import Mettapedia.GSLT.Meredith.Bisimulation
-import Mettapedia.GSLT.Meredith.AgentPopulation
+module
+
+public import Mettapedia.GSLT.Meredith.InteractiveGSLT
+public import Mettapedia.GSLT.Meredith.Bisimulation
+public import Mettapedia.GSLT.Meredith.AgentPopulation
 
 /-! # Interaction Metrics
 
 Quantitative measures of interaction structure in agent populations.
 All definitions are List-based to avoid Finset decidability issues. -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Meredith
 

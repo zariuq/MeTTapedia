@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingScopedBodies
-import Mettapedia.OSLF.NativeTypes.Modal.NativeAuthoredEventAction
-import Mettapedia.OSLF.NativeTypes.Generation.NativeModalParameters
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalFlow
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingScopedBodies
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeAuthoredEventAction
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeModalParameters
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalFlow
 
 /-!
 # Ordered authored captures over varying program contexts
@@ -11,6 +13,9 @@ declaration index. Its completed captures obtain scope, sorting, object
 shape and canonical metadata from independent matching and premise proofs.
 Reindexing keeps each slot name and origin, and transports its actual body.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

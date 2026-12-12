@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingConstraintRefusal
-import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanGate
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingConstraintRefusal
+public import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanGate
 
 /-!
 # The actual result gate and destination-source constraint admission
@@ -10,6 +12,9 @@ substitution. A local source step and the actual four-transition target gate
 share that model relation and retain their reached worlds and continuations.
 This does not yet prove simulation of all producer/control transitions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

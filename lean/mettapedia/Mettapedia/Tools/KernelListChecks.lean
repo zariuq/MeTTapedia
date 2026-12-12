@@ -10,7 +10,7 @@ The leaves are checked by the existing closed equality tactic. The
 concatenation law proves the same Boolean assertion for the original list.
 -/
 
-public section
+@[expose] public section
 
 set_option autoImplicit false
 

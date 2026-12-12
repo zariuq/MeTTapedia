@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.Surreal.IntegerArithmetic
-import Mathlib.Data.Set.Finite.Lemmas
+module
+
+public import Mettapedia.SetTheory.Surreal.IntegerArithmetic
+public import Mathlib.Data.Set.Finite.Lemmas
 
 /-!
 # Numbers born by day `n` form a finite set
@@ -21,6 +23,8 @@ so this file proves the sharper statement available at finite days.
 * `exists_max_leftOptions`, `exists_min_rightOptions` — so the option families
   attain their bounds.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

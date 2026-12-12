@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
 
 /-!
 # `check`, `fail`, and shared cells (`delay`, `force`)
@@ -12,6 +14,8 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLan
   (let $z (force $c) (pair $y $z))))` has the bag `{(pair 1 1), (pair 2 2)}`: both demands see the one
   choice the first demand made.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedApplicationSpines
-import Mettapedia.Logic.HOL.PredicateContextInstantiation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedApplicationSpines
+public import Mettapedia.Logic.HOL.PredicateContextInstantiation
 
 /-!
 # Retained source proofs in independently represented target contexts
@@ -10,6 +12,9 @@ proofs of the variable guards and closed root occurrences earn the target
 membership proof. Existential elimination opens a fresh guarded value only
 inside its continuation; no global witness is selected.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -26,7 +31,7 @@ variable {Head : Type} {Base : Type u} {Const : HOL.Ty Base → Type v}
 
 namespace GuardedContext
 
-private def rootImages (images : HOL.Subst Const Γ Ξ)
+def rootImages (images : HOL.Subst Const Γ Ξ)
     (rootProofs : HOL.ProofSyntax.HypothesisSubstitution (assumptions roots Ξ) target) :
     HOL.ProofSyntax.HypothesisSubstitution ((assumptions roots Γ).map (HOL.subst images)) target :=
   fun occurrence => by
@@ -73,7 +78,7 @@ theorem realizeProof_free (context : GuardedContext P lex Γ) (images : HOL.Subs
   · exact HOL.ProofSyntax.HypothesisSubstitution.append_free _ _ _ _ _
       (rootImages_free images rootProofs rootsFree) (Telescope.Realizes.hypotheses_free guards guardsFree)
 
-private def weakenRoots {carrier : HOL.Ty Base}
+def weakenRoots {carrier : HOL.Ty Base}
     (rootProofs : HOL.ProofSyntax.HypothesisSubstitution (assumptions roots Ξ) target)
     (guard : HOL.Formula Const (carrier :: Ξ)) :
     HOL.ProofSyntax.HypothesisSubstitution (assumptions roots (carrier :: Ξ))

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.NaturalModelCategoricity
-import Mettapedia.Languages.HOLLight.ExactFormulaReadback
+module
+
+public import Mettapedia.Languages.HOLLight.NaturalModelCategoricity
+public import Mettapedia.Languages.HOLLight.ExactFormulaReadback
 
 /-!
 # Addition interpreted from retained source equations
@@ -9,6 +11,9 @@ Together with the received Peano facts they determine its action through the
 existing natural-carrier equivalence. No correctness law for an entire source
 expression evaluator is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.HOLLight.NaturalModelArithmetic

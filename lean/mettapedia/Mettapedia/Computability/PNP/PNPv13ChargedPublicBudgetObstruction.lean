@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.PNPv13NeutralSyntaxCouplingObstruction
+module
+
+public import Mettapedia.Computability.PNP.PNPv13NeutralSyntaxCouplingObstruction
+
+@[expose] public section
 
 /-!
 # PNP v13: charged-public budget obstruction
@@ -263,3 +267,5 @@ theorem v13D48_chargedPublicDisagreementTotal_not_subunit
   nlinarith
 
 end Mettapedia.Computability.PNP
+
+end

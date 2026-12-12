@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalEvidenceExtraction
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualCwf
-import Mettapedia.GSLT.Core.ContextualLadderBaseCategory
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalEvidenceExtraction
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualCwf
+public import Mettapedia.GSLT.Core.ContextualLadderBaseCategory
 
 /-!
 # Interpretation of generated contextual equation classes
@@ -14,6 +16,9 @@ authored contextual quotient; the evaluator readouts retain the witnesses.
 The construction admits independently sized target carriers. No global
 interpretation or classifying property is included in the model data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

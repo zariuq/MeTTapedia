@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.DividingLineControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.DividingLineControls
 
 /-!
 # A collect query over a ground pattern is switched off, by a neighbour whose row has an unknown of its own
@@ -18,6 +20,9 @@ at all (`groundCollectSpawn`: its frame is the frame with no unknowns): no check
 So what switches a collect query off is that the neighbour can make the set of rows it matches depend on the
 solution; the unknown that does it may be the neighbour's.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -75,8 +80,8 @@ theorem free_value (v : G [] .pr) :
 
 abbrev groundCollectFiring (ω : G [] .nm) :
     RuleSyntax.Firing ℕ decl ({groundCollectSpawn ω} : Prog) emptyState.frame :=
-  RuleSyntax.Contextual.canonical (F := emptyState.frame) (groundCollectSpawn ω) (Set.mem_singleton _)
-    ⟨[], [], [0]⟩ [∅]
+  RuleSyntax.Contextual.canonical (F := emptyState.frame) (groundCollectSpawn ω)
+    (RuleSyntax.Program.singletonOccurrence _) ⟨[], [], [0]⟩ [∅]
 
 theorem groundCollect_information (ω : G [] .nm) :
     (groundCollectFiring ω).information knowledge emptyState = [] := rfl
@@ -148,13 +153,13 @@ theorem free_no_barb (ω : G [] .nm) : ¬ OutBarb ω (tensor emptyState freeStat
 solves it; one that sends `z` to `0` makes the row match `*@0`, one that sends `z` to `*@0` does not,
 and no report holds at both. -/
 theorem groundCollect_blocked_free (ω : G [] .nm)
-    (f : RuleSyntax.Firing ℕ decl (({groundCollectSpawn ω} : Prog) ∪ ∅) (tensor emptyState freeState).frame) :
+    (f : RuleSyntax.Firing ℕ decl (({groundCollectSpawn ω} : Prog) + ∅) (tensor emptyState freeState).frame) :
     ¬ f.Admits knowledge (tensor emptyState freeState) := by
   obtain ⟨rule, member, ext, opening, selection, seen⟩ := f
   have isCollect : rule = groundCollectSpawn ω := by
-    rcases member with inside | inside
-    · exact inside
-    · exact inside.elim
+    obtain ⟨i | i, atSite⟩ := member
+    · exact atSite.symm
+    · exact nomatch i
   subst isCollect
   rintro ⟨⟨fresh, _, _, _, _, _, collectLength⟩, _, _, entails⟩
   obtain ⟨reported, rfl⟩ : ∃ reported, seen = [reported] := by
@@ -243,9 +248,9 @@ theorem groundCollect_switched_by_free (ω : G [] .nm) :
 /-! ## Control: beside a ground row, the ground collect query still fires -/
 
 abbrev besideGroundFiring (ω : G [] .nm) :
-    RuleSyntax.Firing ℕ decl (({groundCollectSpawn ω} : Prog) ∪ ∅) (tensor emptyState (single blockerRow)).frame :=
+    RuleSyntax.Firing ℕ decl (({groundCollectSpawn ω} : Prog) + ∅) (tensor emptyState (single blockerRow)).frame :=
   RuleSyntax.Contextual.canonical (F := (tensor emptyState (single blockerRow)).frame) (groundCollectSpawn ω)
-    (Set.mem_union_left _ (Set.mem_singleton _)) ⟨[], [], [0]⟩ [{1}]
+    ⟨Sum.inl PUnit.unit, rfl⟩ ⟨[], [], [0]⟩ [{1}]
 
 theorem besideGround_information (ω : G [] .nm) :
     (besideGroundFiring ω).information knowledge (tensor emptyState (single blockerRow)) = [] := rfl
@@ -298,7 +303,7 @@ determined, the rule reports the row and makes `ω!(0)`. -/
 theorem groundCollect_beside_ground (ω : G [] .nm) :
     (stepParallelSolvable ω).composable (groundCollectSystem ω) blockerSystem ∧
       (stepParallelSolvable ω).Succeeds ((stepParallelSolvable ω).par (groundCollectSystem ω) blockerSystem) := by
-  refine ⟨?_, ⟨⟨{groundCollectSpawn ω} ∪ ∅, (besideGroundFiring ω).result knowledge
+  refine ⟨?_, ⟨⟨{groundCollectSpawn ω} + ∅, (besideGroundFiring ω).result knowledge
       (tensor emptyState (single blockerRow))⟩,
     .single ⟨rfl, besideGroundFiring ω, besideGround_admitted ω, rfl⟩, ?_⟩⟩
   · refine (ByInstantiation.solvable_iff _).mpr ⟨someGrounding _, ?_⟩

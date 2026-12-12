@@ -1,10 +1,14 @@
-import Mettapedia.QuantumTheory.YangMills.ExtractionProjection
+module
+
+public import Mettapedia.QuantumTheory.YangMills.ExtractionProjection
 
 /-!
 # Yang-Mills Extraction Projection Regression
 
 Small regression wrappers for the algebraic extraction-projection surface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

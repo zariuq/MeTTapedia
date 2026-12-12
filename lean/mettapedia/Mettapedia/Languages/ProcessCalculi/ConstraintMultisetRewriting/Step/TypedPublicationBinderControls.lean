@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationExecution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationConservativity
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentSchemaPolymorphismControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationExecution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationConservativity
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentSchemaPolymorphismControls
 
 /-!
 # A dependent schema retains its type and value alternatives
@@ -10,6 +12,9 @@ publication is embedded by the identity residual route, retaining both the
 Ground-valued and function-valued interpretations. A source execution and
 its native run keep the rule origin and the full published state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

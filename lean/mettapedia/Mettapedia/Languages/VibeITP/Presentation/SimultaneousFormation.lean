@@ -1,5 +1,7 @@
-import Mettapedia.Languages.VibeITP.Spec.SimultaneousInstantiation
-import Mettapedia.Languages.VibeITP.Presentation.SignatureExtensionOperations
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.SimultaneousInstantiation
+public import Mettapedia.Languages.VibeITP.Presentation.SignatureExtensionOperations
 
 /-!
 # Formation through simultaneous substitution
@@ -9,6 +11,9 @@ Successful traversal preserves the existing structural term profile; arithmetic
 and closure guards remain in the source operation. These laws supply the
 formation premises needed by derivability and later theory extension.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.VibeITP.Presentation.SimultaneousFormation

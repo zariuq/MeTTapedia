@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeRecordAccess
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeRecordAccess
 
 /-!
 The whole native record-opcode call, including its raw zero return and reader
@@ -7,6 +9,9 @@ flag was already set. This interface never reads or clears that flag. Source
 and target calls use their independent typed reads and preserve the complete
 operational post-state; undefined pointer reads are not converted to faults.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -131,15 +136,15 @@ theorem null_opcode_return_is_exact {World : Type} (state post : SourceState Wor
   cases called
   exact ⟨rfl, rfl⟩
 
-private def view : Address := ⟨4, 0, []⟩
-private def record : Address := ⟨9, 0, []⟩
-private def validMemory : NativeOps.SourceMemory :=
+def view : Address := ⟨4, 0, []⟩
+def record : Address := ⟨9, 0, []⟩
+def validMemory : NativeOps.SourceMemory :=
   ⟨fun storage element => if element = 0 then
       if storage = 4 then some (.record "RecordView" [.reference (some record), .bool true])
       else if storage = 9 then some (.record "BinaryRecord"
         [.byte 255, .reference none, .reference none, .word 0, .word 0, .word 0]) else none
     else none, fun _ => none⟩
-private def emptyMemory : NativeOps.SourceMemory :=
+def emptyMemory : NativeOps.SourceMemory :=
   ⟨fun storage element => if storage = 4 ∧ element = 0 then
     some (.record "RecordView" [.reference none, .bool false]) else none, fun _ => none⟩
 

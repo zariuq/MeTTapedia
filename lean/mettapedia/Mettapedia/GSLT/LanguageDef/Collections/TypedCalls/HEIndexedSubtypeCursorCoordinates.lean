@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedSubtypePullCoordinates
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawCastCoordinates
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedSubtypePullCoordinates
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawCastCoordinates
 
 /-!
 # A live type cursor opens and advances under an extending name map
@@ -9,6 +11,8 @@ reached module service. Already returned names remain paired even when
 the next probe allocates a different spelling. Completed absence,
 semantic limit, and an unavailable source are separate observations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -27,7 +31,7 @@ open HEPullApplicability (Pull)
 open TypeReadSupply (Supply remember remember_old)
 open SubtypeClosureRounds (Comparisons)
 open SubtypeClosureCoordinates (AlphaEquivariant)
-open private atomVariables_eq_typeVars from Mettapedia.Languages.MeTTa.HE.EquationFreshening
+open Mettapedia.Languages.MeTTa.HE.EquationFreshening (atomVariables_eq_typeVars)
 
 def inferredNames : Inferred → List String
   | .type value => atomVariables value

@@ -1,0 +1,2 @@
+; An index below 0 is no variable. This claim is refused.
+(prove negative-index (= (shift 1 (var -1)) (var -1)) compute)

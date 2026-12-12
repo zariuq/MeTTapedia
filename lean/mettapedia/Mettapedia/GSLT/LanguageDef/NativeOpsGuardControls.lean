@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsMemoryGuards
-import Mettapedia.GSLT.LanguageDef.NativeOpsTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsMemoryGuards
+public import Mettapedia.GSLT.LanguageDef.NativeOpsTyping
+import all Batteries.Data.Except
 
 /-! Concrete storage refusal order and lexical admission controls. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -9,7 +14,7 @@ namespace Mettapedia.GSLT.LanguageDef.NativeOpsGuardControls
 
 open NativeWord64 NativeOpsMemoryGuards NativeOps
 
-private def w (n : Nat) : Word := bounded 64 n
+def w (n : Nat) : Word := bounded 64 n
 
 theorem zero_width_refuses_even_empty :
     targetExtent (encode (w 0)) (encode (w 0)) = .error .invalidRequest := by decide +kernel
@@ -81,7 +86,7 @@ theorem prior_fault_precedes_invalid_allocator :
     targetChecked (some .divisionByZero) false false (fun _ => .ok (w 7)) =
       .error .divisionByZero := rfl
 
-private def pairInterface : Interface :=
+def pairInterface : Interface :=
   { records := [{ name := "Pair", fields := [{name := "n", type := .word}] }]
     opaques := []
     functions := [{name := "make", parameters := [], result := .named "Pair"}]

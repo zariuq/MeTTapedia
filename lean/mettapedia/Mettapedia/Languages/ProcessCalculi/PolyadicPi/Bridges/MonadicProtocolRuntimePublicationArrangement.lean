@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeIdleUpdate
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimePublicSelection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeIdleUpdate
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimePublicSelection
 
 /-!
 # Exposing the chosen public occurrence without changing its frame
@@ -10,6 +12,9 @@ Constructor transports carry their existing labels in both directions. All
 other occurrences remain in the same computed residual lists, including equal
 messages and persistent listeners on the same public channel.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

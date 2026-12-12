@@ -1,6 +1,8 @@
-import Mathlib.Data.List.Lex
-import Mathlib.Data.Prod.Lex
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.Lex
+public import Mathlib.Data.Prod.Lex
+public import Mathlib.Tactic
 
 /-!
 # Ordered ground-front ranges
@@ -15,6 +17,8 @@ Native numeric equality and private values must stop a rigid front when its
 identity/order interpretation is unavailable. Candidate ranges are a sound
 overapproximation; the original matcher still decides an answer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

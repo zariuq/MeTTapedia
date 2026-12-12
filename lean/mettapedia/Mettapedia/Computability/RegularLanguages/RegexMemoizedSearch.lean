@@ -1,4 +1,6 @@
-import Mettapedia.Computability.RegularLanguages.RegexSelectionCorrespondence
+module
+
+public import Mettapedia.Computability.RegularLanguages.RegexSelectionCorrespondence
 
 /-!+# Global point-memoized depth-first regex search
 
@@ -7,6 +9,8 @@ negative-reachability invariant relative to the current ancestor barrier. This
 is separate from the ordered Pike frontier machine and does not identify the
 two evaluation schedules.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -528,18 +532,18 @@ theorem taggedSearch_absent_iff [DecidableEq State] [Fintype State]
 
 namespace Controls
 
-private def probe (length : Nat) : Probe Unit Unit length :=
+def probe (length : Nat) : Probe Unit Unit length :=
   ⟨fun _ position => position.val < length, fun _ _ => false⟩
 
-private def initial {count : Nat} (state : Fin count) (length : Nat) : Thread (Fin count) length :=
+def initial {count : Nat} (state : Fin count) (length : Nat) : Thread (Fin count) length :=
   ⟨(state, 0), fun _ => none, []⟩
 
-private def observed {State : Type} {Tag : Type} {Key : Type} {length : Nat} :
+def observed {State : Type} {Tag : Type} {Key : Type} {length : Nat} :
     Result (Thread State length) Tag Key → Option (Nat × Option Nat × List Bool)
   | .incomplete | .absent _ => none
   | .found thread _ => some (thread.point.2.val, (thread.registers 0).map Fin.val, thread.choices)
 
-private def nullableRotation : Fin 5 → Node (Fin 5) Unit Unit Unit := fun state =>
+def nullableRotation : Fin 5 → Node (Fin 5) Unit Unit Unit := fun state =>
   match state.val with
   | 0 => .choice 1 4
   | 1 => .save 0 2
@@ -551,7 +555,7 @@ theorem nullable_rotation_selects_the_simple_capture_path :
     observed (taggedSearch nullableRotation (probe 0) (fun _ => true) 8 (initial 0 0)) =
       some (0, some 0, [false, true]) := by decide
 
-private def failedSharing : Fin 7 → Node (Fin 7) Unit Unit Unit := fun state =>
+def failedSharing : Fin 7 → Node (Fin 7) Unit Unit Unit := fun state =>
   match state.val with
   | 0 => .choice 1 4
   | 1 => .choice 2 3
@@ -565,7 +569,7 @@ theorem failed_preferred_branch_reuses_its_global_memo_without_losing_captures :
     observed (taggedSearch failedSharing (probe 0) (fun _ => true) 10 (initial 0 0)) =
       some (0, some 0, [true, true]) := by decide
 
-private def consumingReentry : Fin 5 → Node (Fin 5) Unit Unit Unit := fun state =>
+def consumingReentry : Fin 5 → Node (Fin 5) Unit Unit Unit := fun state =>
   match state.val with
   | 0 => .choice 1 4
   | 1 => .save 0 2
@@ -577,7 +581,7 @@ theorem a_different_position_is_not_a_repeated_point :
     observed (taggedSearch consumingReentry (probe 2) (fun point => point.2.val == 2) 18 (initial 0 2)) =
       some (2, some 2, [false, false, false, true]) := by decide
 
-private def fullAction (thread : Thread (Fin 5) 2) : Action (Thread (Fin 5) 2) Unit :=
+def fullAction (thread : Thread (Fin 5) 2) : Action (Thread (Fin 5) 2) Unit :=
   match action consumingReentry (probe 2) thread with
   | .accept tag => if thread.point.2.val == 2 then .accept tag else .dead
   | other => other

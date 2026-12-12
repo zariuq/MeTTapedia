@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Kernel.EpochLedger
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.Kernel.EpochLedger
+public import Mathlib.Tactic
 
 /-!
 # Keyed memory transitions in the bounded epoch ledger
@@ -9,6 +11,8 @@ binding, and cleanup retires a same-subject, same-key list atomically. Other
 frames retain both live and retired state. Checked commits combine these
 permission boundaries with the bounded, sealed epoch ledger.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

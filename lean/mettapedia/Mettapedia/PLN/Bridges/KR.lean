@@ -1,8 +1,10 @@
-import Mettapedia.PLN.Bridges.KR.ConceptClosure
-import Mettapedia.PLN.Bridges.KR.ConceptFormationControlCanary
-import Mettapedia.PLN.Bridges.KR.ConceptFormationDeFinettiBridge
-import Mettapedia.PLN.Bridges.KR.ConceptFormationITVBridge
-import Mettapedia.PLN.Bridges.KR.RevisionStampedWitnessBridge
+module
+
+public import Mettapedia.PLN.Bridges.KR.ConceptClosure
+public import Mettapedia.PLN.Bridges.KR.ConceptFormationControlCanary
+public import Mettapedia.PLN.Bridges.KR.ConceptFormationDeFinettiBridge
+public import Mettapedia.PLN.Bridges.KR.ConceptFormationITVBridge
+public import Mettapedia.PLN.Bridges.KR.RevisionStampedWitnessBridge
 
 /-!
 # PLN ↔ KR bridges
@@ -10,6 +12,9 @@ import Mettapedia.PLN.Bridges.KR.RevisionStampedWitnessBridge
 Interfaces between PLN-native closure machinery and knowledge-representation
 concept structures.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.KR
 

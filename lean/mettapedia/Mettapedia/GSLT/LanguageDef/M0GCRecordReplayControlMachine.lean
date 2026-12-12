@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.M0GCCoreLoopCorrespondence
+module
+
+public import Mettapedia.GSLT.LanguageDef.M0GCCoreLoopCorrespondence
 
 /-!
 # Chronological proof-record replay machine for M0GC
@@ -16,6 +18,9 @@ Pancake or Clight program, verified object code, OS, or hardware model.  Those
 later representations must refine this chronology rather than replace it with
 an unconnected implementation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

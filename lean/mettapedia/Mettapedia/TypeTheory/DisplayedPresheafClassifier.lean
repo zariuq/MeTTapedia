@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafSliceSubstitution
-import Mettapedia.GSLT.Topos.SubobjectClassifier
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafSliceSubstitution
+public import Mettapedia.GSLT.Topos.SubobjectClassifier
 
 /-!
 # The native truth object in a presheaf slice
@@ -9,6 +11,9 @@ Natural maps into this family classify subfunctors of the actual total
 space. Substitution along a presheaf map retains the truth family exactly
 and takes inverse images of its classified predicates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Megalodon.RealizationSource
-import Mettapedia.Languages.Megalodon.KernelReachabilityAndPrims
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridge
+module
+
+public import Mettapedia.Languages.Megalodon.RealizationSource
+public import Mettapedia.Languages.Megalodon.KernelReachabilityAndPrims
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridge
 
 /-!
 # Full Source-Bound Value Decoder and Head Specifications for `MegalodonKernel.module`
@@ -17,6 +19,9 @@ Also provides exact bridge theorems specializing polymorphic `MThy` judgments on
 (`MThy.idx T`) to `TmDeltaTT`, `TmNormTT`, `TmInferEnv`, `TmIsPropEnv`, `PfRefIdx`, `ThmCheckIdx`,
 `PfLazy`, `ThmCheckLazy`, `IndexedReachabilityGuard.Checks`, and `SearchFullAdmitStep`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

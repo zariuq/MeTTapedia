@@ -1,11 +1,13 @@
-import Mettapedia.Algebra.ConcurrentCostValuation
-import Mettapedia.Computability.DependentEvidenceComparison
-import Mettapedia.GSLT.Dynamics.IndexedEvidenceNeedPullback
-import Mettapedia.GSLT.Dynamics.ProofRelevantNeedOwnershipValuation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ProtocolModuloEquationsBridge
-import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
-import Mettapedia.TypeTheory.GuardedTimeModeTheory
-import Mettapedia.TypeTheory.ExactCodeFamilyRepresentation
+module
+
+public import Mettapedia.Algebra.ConcurrentCostValuation
+public import Mettapedia.Computability.DependentEvidenceComparison
+public import Mettapedia.GSLT.Dynamics.IndexedEvidenceNeedPullback
+public import Mettapedia.GSLT.Dynamics.ProofRelevantNeedOwnershipValuation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ProtocolModuloEquationsBridge
+public import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
+public import Mettapedia.TypeTheory.GuardedTimeModeTheory
+public import Mettapedia.TypeTheory.ExactCodeFamilyRepresentation
 
 /-!
 # Revisioned demand for typed rho communication
@@ -33,6 +35,9 @@ This is a semantic integration theorem for one proved fragment.  It does not
 select a product calculus, force demand into conversion, or assign a runtime
 cost to rho communication itself.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

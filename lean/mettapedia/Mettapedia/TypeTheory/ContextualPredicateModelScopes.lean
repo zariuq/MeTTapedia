@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualPredicateAssumptions
-import Mettapedia.TypeTheory.ContextualModelTelescopes
+module
+
+public import Mettapedia.TypeTheory.ContextualPredicateAssumptions
+public import Mettapedia.TypeTheory.ContextualModelTelescopes
 
 /-!
 # Mixed dependent scopes in local predicate models
@@ -10,6 +12,8 @@ by substitution. The data arity does not count assumption positions.
 Complete arguments are checked against both their dependent types and their
 actual assumption guards, then assembled uniquely into a model map.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

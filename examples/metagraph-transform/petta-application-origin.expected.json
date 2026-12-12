@@ -1,0 +1,61 @@
+[
+  {
+    "query": "word-one",
+    "edit": 5,
+    "issued": [
+      {
+        "slot": 1,
+        "schema": "(= (port-origin $x $x) (quote (same $x)))",
+        "value": "(same a)"
+      },
+      {
+        "slot": 3,
+        "schema": "(= (port-origin $x $x) (quote (same $x)))",
+        "value": "(same a)"
+      },
+      {
+        "slot": 4,
+        "schema": "(= (port-origin $x $y) (quote (pair $x $y)))",
+        "value": "(pair a a)"
+      }
+    ]
+  },
+  {
+    "query": "word-two",
+    "edit": 5,
+    "issued": [
+      {
+        "slot": 4,
+        "schema": "(= (port-origin $x $y) (quote (pair $x $y)))",
+        "value": "(pair a b)"
+      }
+    ]
+  },
+  {
+    "query": "limited",
+    "edit": 5,
+    "issued": [
+      {
+        "slot": 1,
+        "schema": "(= (port-origin $x $x) (quote (same $x)))",
+        "value": "(same a)"
+      }
+    ]
+  },
+  {
+    "query": "word-edited",
+    "edit": 7,
+    "issued": [
+      {
+        "slot": 3,
+        "schema": "(= (port-origin $x $y) (quote (pair $x $y)))",
+        "value": "(pair miss z)"
+      },
+      {
+        "slot": 4,
+        "schema": "(= (port-origin miss $x) (quote (ignored $x)))",
+        "value": "(ignored z)"
+      }
+    ]
+  }
+]

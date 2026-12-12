@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.AtomEquations
-import Mettapedia.Languages.MeTTa.SpaceTheory.ModuleTheories
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.AtomEquations
+public import Mettapedia.Languages.MeTTa.SpaceTheory.ModuleTheories
+public import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # An obstruction to interpreting finite written equations as schemes
@@ -15,6 +17,9 @@ Variables in a written equation contribute their literal spelling to
 this calculation. That is the equation interpretation, in contrast to
 the metavariables of function definitions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -152,10 +157,10 @@ section ContextControl
 open Mettapedia.Languages.MeTTa.OSLFCore.Bridge
 open Mettapedia.OSLF.MeTTaIL.Match (matchPattern)
 
-private def left : Atom := .symbol "A"
-private def right : Atom := .symbol "B"
-private def rule : Atom := (Content.definition left right).syntax
-private def hold (atom : Atom) : Atom := .expression [.symbol "held", atom]
+def left : Atom := .symbol "A"
+def right : Atom := .symbol "B"
+def rule : Atom := (Content.definition left right).syntax
+def hold (atom : Atom) : Atom := .expression [.symbol "held", atom]
 
 /-- A ground definition at the root introduces no rule for a new
 rewriting context. This contrasts with equations, which do have

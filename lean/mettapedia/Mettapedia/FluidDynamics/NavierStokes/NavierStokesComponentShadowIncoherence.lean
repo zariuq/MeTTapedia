@@ -1,7 +1,9 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionZero
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionTimeIndependent
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionPressureGauge
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionBoxed
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionZero
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionTimeIndependent
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionPressureGauge
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionBoxed
 
 /-!
 # Component Shadow Incoherence on the Concrete Navier-Stokes Surface
@@ -17,6 +19,8 @@ to nonzero constant initial data with one zero component yields a direct gap:
 the scalar component clause is true while the full concrete vector clause is
 false.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

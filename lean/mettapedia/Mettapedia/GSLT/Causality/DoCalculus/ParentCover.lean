@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.DoCalculus.CheckerRules
-import Mettapedia.GSLT.Causality.DoCalculus.IdentifyDeriv
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.CheckerRules
+public import Mettapedia.GSLT.Causality.DoCalculus.IdentifyDeriv
 
 /-!
 # The parent test is rule 2 under a wider checker
@@ -15,6 +17,9 @@ the outcome is already in the conditioning. That instance is
 `gap_identify_doFree_is_deriv`. It does not prove the quantifier over every
 `.doFree` answer of `identify`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

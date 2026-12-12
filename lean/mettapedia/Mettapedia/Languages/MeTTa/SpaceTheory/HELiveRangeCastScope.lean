@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastRenaming
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedRawCastCoordinates
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCastRenaming
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedRawCastCoordinates
 
 /-!
 # A growing cast returns through the reached caller
@@ -9,6 +11,8 @@ extend the map, but the saved readback and the reached outer visibility
 remain the same. The existing agenda runs every offered occurrence,
 last first, through the two source scopes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.WiderContextualWAlgebras
-import Mettapedia.TypeTheory.ContextualWLocalChange
+module
+
+public import Mettapedia.TypeTheory.WiderContextualWAlgebras
+public import Mettapedia.TypeTheory.ContextualWLocalChange
 
 /-!
 # Wider W algebra values through constructed future inverses
@@ -9,6 +11,9 @@ independent result universe. Both branch inverses, algebra naturality and
 fold comparison are proved while the raw and natural tree carriers remain
 exactly the existing original-bound ones.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

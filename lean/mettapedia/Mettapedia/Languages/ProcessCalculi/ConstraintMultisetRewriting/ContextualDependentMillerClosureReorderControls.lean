@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance3Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance3Controls
 
 /-!
 # A store of the Miller class that R86's in-place step reorders out of it
@@ -21,6 +23,9 @@ identity (`…MillerClosureReorderOutside.reorder_leaves_class`). The run is sus
 
 So the order of the store matters to the class, and R86's separation does not keep it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

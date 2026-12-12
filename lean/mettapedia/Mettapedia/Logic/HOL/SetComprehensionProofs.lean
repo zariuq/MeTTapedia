@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetHenkinInterpretation
-import Mettapedia.Logic.HOL.ProofSyntaxConstantSubstitution
-import Mettapedia.Logic.HOL.ProofSyntaxCongruence
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetHenkinInterpretation
+public import Mettapedia.Logic.HOL.ProofSyntaxConstantSubstitution
+public import Mettapedia.Logic.HOL.ProofSyntaxCongruence
 
 /-!
 # Retained proofs for material-set comprehension
@@ -12,6 +14,9 @@ extensions, and retain their supplied axiom proofs. In particular, the
 singleton truth code has proof-producing introduction and reflection rules;
 no semantic validity oracle is used to construct a proof.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -25,19 +30,19 @@ abbrev Core (Const : Ty Unit → Type v) := ∀ {type}, ZFSetHenkinInterpretatio
 variable (core : Core Const)
 variable {Γ : Ctx Unit} {Δ : List (Formula Const Γ)}
 
-private theorem substVariables {type : Ty Unit} (term : Term Const Γ type) :
+theorem substVariables {type : Ty Unit} (term : Term Const Γ type) :
     HOL.subst (fun {_} index => Term.var index) term = term := subst_id term
 
-private theorem substSuccessors {type added : Ty Unit} (term : Term Const Γ type) :
+theorem substSuccessors {type added : Ty Unit} (term : Term Const Γ type) :
     HOL.subst (fun {_} index => Term.var (Var.vs (σ := added) index)) term =
       HOL.rename Rename.weaken term := subst_ofRename Rename.weaken term
 
-private theorem instantiateRenamed {type added : Ty Unit}
+theorem instantiateRenamed {type added : Ty Unit}
     (point : Term Const Γ added) (term : Term Const Γ type) :
     HOL.subst (Subst.single point) (HOL.rename Rename.weaken term) = term :=
   instantiate_weaken point term
 
-private theorem liftDropsSecond {type added outer : Ty Unit}
+theorem liftDropsSecond {type added outer : Ty Unit}
     (point : Term Const Γ added) (term : Term Const Γ type) :
     HOL.subst (Subst.lift (σ := outer) (Subst.single point))
       (HOL.subst (fun {_} index => Term.var (Var.vs (Var.vs index))) term) =

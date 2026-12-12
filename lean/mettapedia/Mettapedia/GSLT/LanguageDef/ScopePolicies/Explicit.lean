@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ScopePolicies.Policies
+module
+
+public import Mettapedia.GSLT.LanguageDef.ScopePolicies.Policies
 
 /-!
 # The explicit form: what the ownership policies have in common
@@ -43,6 +45,8 @@ carries a crossing set of its own; and under rule M it reorders the own list
 that the rule infers.  `ownList_order_witness` is the smallest instance:
 the two own lists `[a, b]` and `[b, a]`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

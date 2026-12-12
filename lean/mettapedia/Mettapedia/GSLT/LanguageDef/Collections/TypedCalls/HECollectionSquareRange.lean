@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionSquareBatches
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionSquareBatches
 
 /-! The actual typed square call evaluates its authored range operand.
 Static admission sees the raw producer's Undefined type; dynamic argument
 delivery executes range at Number and retains each resulting frame. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

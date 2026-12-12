@@ -1,4 +1,6 @@
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceInstructions
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceInstructions
 
 /-!
 # Executed controls for the explicit call-time-choice instructions
@@ -8,6 +10,8 @@ lists. They distinguish one shared suspension, independent suspensions,
 repeated evaluation, inert code and residual activation. The original natural
 semantics is unchanged and is connected by `source_iff_executable`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

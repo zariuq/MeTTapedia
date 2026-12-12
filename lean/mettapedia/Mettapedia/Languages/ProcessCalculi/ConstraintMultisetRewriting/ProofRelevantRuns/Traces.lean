@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofRelevantRuns.Interchange
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofRelevantRuns.Interchange
 
 /-!
 # Models that respect interchange
@@ -14,6 +16,8 @@ module says when that map is constant along interchange cells.
 * `weights_respectSwaps`: a commutative monoid of weights respects swaps. The free monoid does not
   (`InterchangeControls.free_weights_separate`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

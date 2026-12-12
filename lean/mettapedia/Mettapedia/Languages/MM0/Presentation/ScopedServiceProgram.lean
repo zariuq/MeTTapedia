@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.Presentation.SharedWitnessTranslation
-import Mettapedia.Languages.MM0.Presentation.MeTTaExecution
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ComputationLists
+module
+
+public import Mettapedia.Languages.MM0.Presentation.SharedWitnessTranslation
+public import Mettapedia.Languages.MM0.Presentation.MeTTaExecution
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ComputationLists
 
 /-!
 # Sequential local certificates in the authored MM0 service
@@ -10,6 +12,8 @@ after acceptance, and continue in that scope. Logical checking calls the
 existing calculus program. The same equation emitter handles this component.
 Each saved entry is data containing its claim and its supplied certificate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -21,41 +25,44 @@ open ComputationalTyping ComputationalDefinitions
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 open Mettapedia.GSLT.LanguageDef.InferenceComputedLeaves
 
-private def c (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
-private def v (name : String) : Term := .var name
-private def theory : List Term := [v "terms", v "definitions", v "theorems"]
-private def scope : List Term := theory ++ [v "context", v "hypotheses"]
-private def root : List Term := [v "root", v "certificate"]
+protected def c (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
+protected def v (name : String) : Term := .var name
+protected def theory : List Term := [Mettapedia.Languages.MM0.Presentation.ScopedService.v "terms", Mettapedia.Languages.MM0.Presentation.ScopedService.v "definitions", Mettapedia.Languages.MM0.Presentation.ScopedService.v "theorems"]
+protected def scope : List Term := ScopedService.theory ++ [Mettapedia.Languages.MM0.Presentation.ScopedService.v "context", Mettapedia.Languages.MM0.Presentation.ScopedService.v "hypotheses"]
+open Mettapedia.Languages.MM0.Presentation.ScopedService (scope)
+protected def root : List Term := [Mettapedia.Languages.MM0.Presentation.ScopedService.v "root", Mettapedia.Languages.MM0.Presentation.ScopedService.v "certificate"]
+open Mettapedia.Languages.MM0.Presentation.ScopedService (root)
 
 /-- The claim built from the current variable and local hypothesis scope. -/
 def goal (context hypotheses expression : Term) : Term :=
   .expr [.sym "Pattern:Apply", .lit "mm0:derives",
     .list [dataCode context, dataCode hypotheses, dataCode expression]]
 
-private def goalBody : Term :=
-  c "Pattern:Apply" [.lit "mm0:derives",
-    .list [c "Pattern:Data" [v "context"], c "Pattern:Data" [v "hypotheses"],
-      c "Pattern:Data" [v "expression"]]]
+protected def goalBody : Term :=
+  Mettapedia.Languages.MM0.Presentation.ScopedService.c "Pattern:Apply" [.lit "mm0:derives",
+    .list [Mettapedia.Languages.MM0.Presentation.ScopedService.c "Pattern:Data" [Mettapedia.Languages.MM0.Presentation.ScopedService.v "context"], Mettapedia.Languages.MM0.Presentation.ScopedService.c "Pattern:Data" [ScopedService.v "hypotheses"],
+      Mettapedia.Languages.MM0.Presentation.ScopedService.c "Pattern:Data" [ScopedService.v "expression"]]]
+open Mettapedia.Languages.MM0.Presentation.ScopedService (goalBody)
 
 def equations : Program := [
-  ⟨"scoped-certificate", "mm0:scoped-certificate", scope ++ [v "expression", v "certificate"],
-    c "mm0:certificate" (theory ++ [goalBody, v "certificate"])⟩,
-  ⟨"scoped-run", "mm0:scoped-run", scope ++ [v "saved"] ++ root,
-    c "mm0:scoped-view" ([c "nik:list-view" [v "saved"]] ++ scope ++ root)⟩,
+  ⟨"scoped-certificate", "mm0:scoped-certificate", scope ++ [Mettapedia.Languages.MM0.Presentation.ScopedService.v "expression", Mettapedia.Languages.MM0.Presentation.ScopedService.v "certificate"],
+    Mettapedia.Languages.MM0.Presentation.ScopedService.c "mm0:certificate" (ScopedService.theory ++ [goalBody, ScopedService.v "certificate"])⟩,
+  ⟨"scoped-run", "mm0:scoped-run", scope ++ [Mettapedia.Languages.MM0.Presentation.ScopedService.v "saved"] ++ root,
+    Mettapedia.Languages.MM0.Presentation.ScopedService.c "mm0:scoped-view" ([Mettapedia.Languages.MM0.Presentation.ScopedService.c "nik:list-view" [Mettapedia.Languages.MM0.Presentation.ScopedService.v "saved"]] ++ scope ++ root)⟩,
   ⟨"scoped-empty", "mm0:scoped-view", [.sym "List:Nil"] ++ scope ++ root,
-    c "mm0:scoped-certificate" (scope ++ root)⟩,
+    Mettapedia.Languages.MM0.Presentation.ScopedService.c "mm0:scoped-certificate" (scope ++ root)⟩,
   ⟨"scoped-next", "mm0:scoped-view",
-    [c "List:Cons" [.list [v "expression", v "initializer"], v "remaining"]] ++ scope ++ root,
-    c "mm0:scoped-continue"
-      ([c "mm0:scoped-certificate" (scope ++ [v "expression", v "initializer"])] ++
-        scope ++ [v "expression", v "remaining"] ++ root)⟩,
+    [Mettapedia.Languages.MM0.Presentation.ScopedService.c "List:Cons" [.list [Mettapedia.Languages.MM0.Presentation.ScopedService.v "expression", Mettapedia.Languages.MM0.Presentation.ScopedService.v "initializer"], ScopedService.v "remaining"]] ++ scope ++ root,
+    Mettapedia.Languages.MM0.Presentation.ScopedService.c "mm0:scoped-continue"
+      ([Mettapedia.Languages.MM0.Presentation.ScopedService.c "mm0:scoped-certificate" (scope ++ [Mettapedia.Languages.MM0.Presentation.ScopedService.v "expression", ScopedService.v "initializer"])] ++
+        scope ++ [Mettapedia.Languages.MM0.Presentation.ScopedService.v "expression", Mettapedia.Languages.MM0.Presentation.ScopedService.v "remaining"] ++ root)⟩,
   ⟨"scoped-refused", "mm0:scoped-continue",
-    [.sym "False"] ++ scope ++ [v "expression", v "remaining"] ++ root, .sym "False"⟩,
+    [.sym "False"] ++ scope ++ [Mettapedia.Languages.MM0.Presentation.ScopedService.v "expression", Mettapedia.Languages.MM0.Presentation.ScopedService.v "remaining"] ++ root, .sym "False"⟩,
   ⟨"scoped-accepted", "mm0:scoped-continue",
-    [.sym "True"] ++ scope ++ [v "expression", v "remaining"] ++ root,
-    c "mm0:scoped-run" (theory ++ [v "context",
-      c "nik:list-append" [v "hypotheses", .list [v "expression"]],
-      v "remaining"] ++ root)⟩]
+    [.sym "True"] ++ scope ++ [Mettapedia.Languages.MM0.Presentation.ScopedService.v "expression", Mettapedia.Languages.MM0.Presentation.ScopedService.v "remaining"] ++ root,
+    Mettapedia.Languages.MM0.Presentation.ScopedService.c "mm0:scoped-run" (ScopedService.theory ++ [ScopedService.v "context",
+      Mettapedia.Languages.MM0.Presentation.ScopedService.c "nik:list-append" [ScopedService.v "hypotheses", .list [Mettapedia.Languages.MM0.Presentation.ScopedService.v "expression"]],
+      Mettapedia.Languages.MM0.Presentation.ScopedService.v "remaining"] ++ root)⟩]
 
 def program : Program := Service.program ++ equations
 

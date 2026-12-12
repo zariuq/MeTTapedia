@@ -1,5 +1,7 @@
-import Mettapedia.Machines.RunContracts.FilesystemObservation
-import Mettapedia.Data.String.Utf8
+module
+
+public import Mettapedia.Machines.RunContracts.FilesystemObservation
+public import Mettapedia.Data.String.Utf8
 
 /-!
 # Chunk-independent Unicode line observation
@@ -17,6 +19,8 @@ An executable scanner is related to independently presented transitions. Its
 append law states exact ordered output/state agreement across chunk boundaries.
 These results do not assert correspondence with native C or the MeTTa adapter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

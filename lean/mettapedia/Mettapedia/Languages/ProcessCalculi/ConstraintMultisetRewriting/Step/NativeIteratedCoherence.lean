@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeUpToDead
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeUpToDead
 
 /-!
 # The cube is coherent: the joint state's inclusions commute with the swap of the two firings
@@ -16,6 +18,8 @@ copies is an inclusion of one joint state in the other (`swapInclusion`), and:
   of `jointState g f`. The two cubes (`NativeIterated.cube` for `f, g` and for `g, f`) fit along the swap,
   rather than being two separate diamonds.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Machines.ObserverLicence.Presentations
-import Mettapedia.Machines.BoundedSearchPortfolio
-import Mettapedia.Machines.ObserverLicence.WeightedCounts
+module
+
+public import Mettapedia.Machines.ObserverLicence.Presentations
+public import Mettapedia.Machines.BoundedSearchPortfolio
+public import Mettapedia.Machines.ObserverLicence.WeightedCounts
 
 /-!
 # Observer requirements and the distinction between equality and choice
@@ -12,6 +14,8 @@ raises, unstable reads, incomplete inner aggregates and an unlicensed
 continuation boundary prevent speculative admission. A native classifier must
 establish those properties; this table does not infer them from a call's name.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

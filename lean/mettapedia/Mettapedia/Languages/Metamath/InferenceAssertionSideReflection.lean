@@ -1,6 +1,11 @@
-import Mettapedia.Languages.Metamath.InferenceAssertionLeadingProvesReflection
-import Mettapedia.Languages.Metamath.InferenceProjectionSideConservativity
-import Mettapedia.Languages.Metamath.InferenceSideConditionsSemantics
+module
+
+public import Mettapedia.Languages.Metamath.InferenceAssertionLeadingProvesReflection
+public import Mettapedia.Languages.Metamath.InferenceProjectionSideConservativity
+public import Mettapedia.Languages.Metamath.InferenceSideConditionsSemantics
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTStoneGunkSemanticAuthority
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTUltrafilterSemanticAuthority
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTStoneGunkSemanticAuthority
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTUltrafilterSemanticAuthority
 
 /-!
 # Ordinary Stone meaning and ultrafilter-relative meaning share one checker
@@ -20,6 +22,9 @@ The underlying CertificateGSLT object, certificate representation, and
 checker are unchanged throughout.  This is a basis-comparison theorem, not a
 claim that either semantic basis is uniquely foundational.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

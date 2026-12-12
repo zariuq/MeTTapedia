@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.SealedCode.Reduction
-import Mettapedia.TypeTheory.Calculi.ContextualCode.Reduction
+module
+
+public import Mettapedia.TypeTheory.Calculi.SealedCode.Reduction
+public import Mettapedia.TypeTheory.Calculi.ContextualCode.Reduction
 
 /-!
 # The sealed-code calculus inside contextual code
@@ -11,6 +13,8 @@ steps: the sealed-code calculus is exactly the fragment of contextual code
 without parameters and without matching, and that fragment is closed under
 reduction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

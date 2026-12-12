@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.InferenceProofMaterialization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RelationComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceProofMaterialization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RelationComposition
 
 /-! # Checked proofs from relation composition
 
@@ -8,6 +10,8 @@ checker its actual rule instance and ordered premise proofs. The instance
 may arrange or supplement its arguments as required by the declaration.
 Its applicability is checked against the calculus language.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

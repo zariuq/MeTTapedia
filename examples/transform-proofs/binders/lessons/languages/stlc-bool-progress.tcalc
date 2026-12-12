@@ -1,0 +1,22 @@
+; StlcProp.v, Theorem progress: a closed, well-typed term is a value or takes a step.
+; The two lemmas look at what the theorem says of the parts: the source does that with destruct.
+(theorem progress-app ((rf (ready $f)) (re (ready $e)) (tf (typed $f (arrow $a $r)))) (ready (app $f $e))
+  (induct rf
+    (done (vf) (induct re
+      (done (ve) (invert vf () (invert tf (body) (moves (ST_AppAbs ve)))))
+      (moves (se) (moves (ST_App2 vf se)))))
+    (moves (sf) (moves (ST_App1 sf)))))
+(theorem progress-test ((rc (ready $c)) (tc (typed $c bool))) (ready (test $c $t $e))
+  (induct rc
+    (done (vc) (induct vc
+      (v_abs () (invert tc () (moves (ST_TestTru))))
+      (v_tru () (moves (ST_TestTru)))
+      (v_fls () (moves (ST_TestFls)))))
+    (moves (sc) (moves (ST_Test sc)))))
+(theorem progress ((d (typed $t $T))) (ready $t)
+  (induct d
+    (arm T_App (f a) (progress-app (ih f) (ih a) f)
+    (arm T_Abs (body) (done (v_abs))
+    (arm T_Tru () (done (v_tru))
+    (arm T_Fls () (done (v_fls))
+    (arm T_Test (c t e) (progress-test (ih c) c) end)))))))

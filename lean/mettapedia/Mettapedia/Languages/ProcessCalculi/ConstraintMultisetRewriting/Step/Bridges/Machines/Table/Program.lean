@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Machines.Table.Driver
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Machines.PartialRecursive
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Machines.Table.Driver
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Machines.PartialRecursive
 
 /-!
 # Executing the actual nineteen-schema table
@@ -8,6 +10,9 @@ The runtime functions here are `Table.applySchema`, `successors`, `next?`
 and `drive`. They read the compiled table and use the existing matcher.
 The source machine's successor function appears only in proofs of agreement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.ContextualModalProfile
-import Mettapedia.OSLF.Framework.SelectedNativeTypeFoundationTransport
+module
+
+public import Mettapedia.OSLF.Framework.ContextualModalProfile
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeFoundationTransport
 
 /-!
 # Intrinsically aligned vertices for sparse native-type generation
@@ -13,6 +15,9 @@ list or a post-hoc length check.
 This is generator input, not a second language representation.  The generated
 artifact remains one flat calculus GSLT.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 

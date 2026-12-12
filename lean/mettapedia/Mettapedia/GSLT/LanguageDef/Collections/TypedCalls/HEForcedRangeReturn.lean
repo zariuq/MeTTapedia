@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEAliasExplicitFrames
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEAssignedRangeReturn
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEAliasExplicitFrames
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEAssignedRangeReturn
 
 /-!
 # Source casts at a semantically retained numeric range
@@ -10,6 +12,8 @@ publication earns the non-variable assignment invariant used below. The raw
 source matcher may append a redundant constraint; its complete theory and
 annotated environment are preserved rather than asserting raw record identity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

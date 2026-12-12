@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Poly.CollectionIndexedEquiv
+module
+
+public import Mettapedia.GSLT.Poly.CollectionIndexedEquiv
 
 /-!
 # Printing the indexed tree congruence
@@ -7,6 +9,9 @@ Permutation of one bag or set parameter, and deletion of one duplicate set
 child, print as the same steps on patterns. The pattern quotient and the tree
 quotient are therefore the same once both directions are proved.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

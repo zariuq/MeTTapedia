@@ -1,6 +1,8 @@
-import Mettapedia.UniversalAlgebra.Instances.MonoidInterpretation
-import Mettapedia.UniversalAlgebra.Instances.MonoidSyntacticCategory
-import Mettapedia.UniversalAlgebra.SyntacticFunctor
+module
+
+public import Mettapedia.UniversalAlgebra.Instances.MonoidInterpretation
+public import Mettapedia.UniversalAlgebra.Instances.MonoidSyntacticCategory
+public import Mettapedia.UniversalAlgebra.SyntacticFunctor
 
 /-!
 # The monoid-to-commutative-monoid syntactic functor
@@ -10,6 +12,9 @@ not consequence-reflecting: its syntactic functor identifies the two orders
 of a binary product.  This is a concrete positive/negative control for the
 distinction between an interpretation and a conservative interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

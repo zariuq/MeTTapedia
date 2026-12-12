@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleObserved
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleObserved
 
 /-!
 # CruxSynthesisRegressionKpolySupportRuleObserved
 
 Observed-output and non-cover support/full-rule regressions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

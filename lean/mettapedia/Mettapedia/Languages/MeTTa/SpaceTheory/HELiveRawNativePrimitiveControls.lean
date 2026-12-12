@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawNativePrimitive
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawNativePrimitive
+
+@[expose] public section
 
 /-!
 # Explicit native return frames on the shared scheduler
@@ -33,26 +37,26 @@ open HERawFunctionFrames (Cursor Chain Finish WrapperFrame)
 open HERawNativePrimitive (Invocation Ready Result Emission)
 open ScheduledAlternatives (EvalAgenda EvalWork Offer Source SourceStep)
 
-private def hook : GroundedValue := .custom "Native" "shared-call"
-private def label : Value := .expression .held [.symbol "producer"]
-private def args : Value := .expression .held [.symbol "argument"]
-private def call : Invocation := ⟨.held,label,hook,args⟩
-private def terminal : Value := .expression .held [.symbol "no-explicit-return"]
-private def function : Value := .expression .held [.symbol "function",terminal]
-private def key := "newLocal"
-private def sibling : Value := .var key
-private def kept : Value := .expression .held
+def hook : GroundedValue := .custom "Native" "shared-call"
+def label : Value := .expression .held [.symbol "producer"]
+def args : Value := .expression .held [.symbol "argument"]
+def call : Invocation := ⟨.held,label,hook,args⟩
+def terminal : Value := .expression .held [.symbol "no-explicit-return"]
+def function : Value := .expression .held [.symbol "function",terminal]
+def key := "newLocal"
+def sibling : Value := .var key
+def kept : Value := .expression .held
   [.symbol "function",.expression .held [.symbol "return",.symbol "not-executed"]]
-private def siblingFrame : RawBindingScopeExit.Frame := [⟨[key],key,some kept⟩]
-private def child : Value := .expression .held [.symbol "left",sibling]
-private def template : Value := .expression .held [.symbol "pair",.var "result",sibling]
-private def entry : Value := .expression .held [.symbol "chain",child,.var "result",template]
-private def results : List Result := [(function,[]),(sibling,siblingFrame),(entry,[])]
-private def emissions : List (Emission Nat) := results.map (fun result => ⟨1,result⟩)
-private def filled := HERawFunctionFrames.fill "result" child template
-private def diagnostic := HERawFunctionFrames.noReturn call.saved
+def siblingFrame : RawBindingScopeExit.Frame := [⟨[key],key,some kept⟩]
+def child : Value := .expression .held [.symbol "left",sibling]
+def template : Value := .expression .held [.symbol "pair",.var "result",sibling]
+def entry : Value := .expression .held [.symbol "chain",child,.var "result",template]
+def results : List Result := [(function,[]),(sibling,siblingFrame),(entry,[])]
+def emissions : List (Emission Nat) := results.map (fun result => ⟨1,result⟩)
+def filled := HERawFunctionFrames.fill "result" child template
+def diagnostic := HERawFunctionFrames.noReturn call.saved
 
-private def env : Environment Unit Nat where
+def env : Environment Unit Nat where
   view _ _ := Space.empty
   services := { contextPayload := fun _ => .custom "Space" "home"
                 nativeCall := fun _ _ _ _ _ _ _ _ => False }
@@ -66,54 +70,54 @@ private def env : Environment Unit Nat where
   callNative _ before token operand binding word after :=
     token = hook ∧ operand = args ∧ binding = [] ∧ word = emissions ∧ after = before + 1
 
-private def typeSource : HEImportedPullApplicability.TypeSource TypeSubst where
+def typeSource : HEImportedPullApplicability.TypeSource TypeSubst where
   external := fun kind name => .grounded (.custom kind name)
   freshName := "subtype"
   comparisons := .structural (· == ·)
   probes := 2
   matcher := HEInferenceFamilies.Matcher.ofTotal [] (fun frame actual expected => if actual = expected then [frame] else []) TypeSubst.apply
 
-private def snapshot : HEImportedSymbolTypes.Snapshot := ⟨⟨⟨Space.empty,[]⟩,fun _ => Space.empty⟩,1⟩
-private def views : Unit → CastReads Nat := fun _ => ⟨TypeSubst,typeSource,⟨10,10⟩,fun _ => snapshot.read,none⟩
-private def depth := 10
-private def signature : SelectedTypePolicy := ⟨.expression [.symbol "->",Atom.atomType],[],Atom.atomType,rfl⟩
-private def site : Site Unit Nat :=
+def snapshot : HEImportedSymbolTypes.Snapshot := ⟨⟨⟨Space.empty,[]⟩,fun _ => Space.empty⟩,1⟩
+def views : Unit → CastReads Nat := fun _ => ⟨TypeSubst,typeSource,⟨10,10⟩,fun _ => snapshot.read,none⟩
+def depth := 10
+def signature : SelectedTypePolicy := ⟨.expression [.symbol "->",Atom.atomType],[],Atom.atomType,rfl⟩
+def site : Site Unit Nat :=
   ⟨0,.head ⟨⟨[],[],.active,.symbol "authored",[],Atom.atomType⟩,signature⟩,(),[],[],none,none⟩
 
-private abbrev State := Session Nat Nat
-private abbrev Task := Work Unit Nat
-private abbrev Job := ExpressionCollection.Job Task Atom Answer
-private abbrev Conf := Source State Job Answer
-private def start : State :=
+abbrev State := Session Nat Nat
+abbrev Task := Work Unit Nat
+abbrev Job := ExpressionCollection.Job Task Atom Answer
+abbrev Conf := Source State Job Answer
+def start : State :=
   { ambient := 0, names := ⟨[],0⟩, parentScope := fun _ => none, sharedScopes := [["unrelated"]] }
-private def issued : State := {start with ambient := 1, sharedScopes := [["unrelated"],[]]}
-private def grown : State := {issued with sharedScopes := [["unrelated"],[key]]}
-private def root : Cursor := ⟨call.atom,[],[],.root⟩
-private def demand := ReturnDemand.atRoot call.atom
-private def receiver : Receiver := .minimal demand root []
-private def nativeFinish : Finish := .callResult call.saved 1
-private def nativeParents : LocalParents := [(demand,root)]
+def issued : State := {start with ambient := 1, sharedScopes := [["unrelated"],[]]}
+def grown : State := {issued with sharedScopes := [["unrelated"],[key]]}
+def root : Cursor := ⟨call.atom,[],[],.root⟩
+def demand := ReturnDemand.atRoot call.atom
+def receiver : Receiver := .minimal demand root []
+def nativeFinish : Finish := .callResult call.saved 1
+def nativeParents : LocalParents := [(demand,root)]
 private def chain : Chain := ⟨"result",template,[key],.held⟩
 private def chainCursor : Cursor := ⟨child,[],[chain],nativeFinish⟩
 private def nextCursor : Cursor := ⟨filled,[],[],nativeFinish⟩
-private def siblingCursor : Cursor := ⟨sibling,[],[],nativeFinish⟩
+def siblingCursor : Cursor := ⟨sibling,[],[],nativeFinish⟩
 private def functionCursor : Cursor := ⟨terminal,[],[],.functionResult .held⟩
-private def saved : Cursor := ⟨(WrapperFrame.function .held []).savedAtom,[],[],nativeFinish⟩
+def saved : Cursor := ⟨(WrapperFrame.function .held []).savedAtom,[],[],nativeFinish⟩
 private def functionDemand : ReturnDemand := {demand with savedParent := some (.fixed call.saved)}
 private def functionParents : LocalParents := (demand,saved) :: nativeParents
 private def functionWork : Task := .functionBody site functionDemand functionCursor [] functionParents
 private def siblingWork : Task := .functionBody site demand siblingCursor siblingFrame nativeParents
 private def chainWork : Task := .functionBody site demand chainCursor [] nativeParents
-private def first : Answer := .raw (filled,[])
-private def second : Answer := .raw (sibling,siblingFrame)
-private def third : Answer := .raw (diagnostic,[])
+def first : Answer := .raw (filled,[])
+def second : Answer := .raw (sibling,siblingFrame)
+def third : Answer := .raw (diagnostic,[])
 
 private abbrev core := Instruction (Parent := Nat) env .ready views depth
-private abbrev machine := machineInstruction (Parent := Nat) env .ready views depth
+abbrev machine := machineInstruction (Parent := Nat) env .ready views depth
 private abbrev Step := SourceStep machine
 private abbrev Path := Relation.ReflTransGen Step
 
-private def atWork (state : State) (waiting : List Job) (work : Task) (past : List Answer) : Conf :=
+def atWork (state : State) (waiting : List Job) (work : Task) (past : List Answer) : Conf :=
   ⟨state,waiting ++ [.ordinary work],past⟩
 
 private theorem queued {before after : State} {work next : Task}
@@ -244,15 +248,15 @@ theorem a_native_variable_is_installed_before_its_public_read :
     startsFunction (RawBindingReadout.materialize (RawBindingScopeExit.graph siblingFrame) sibling) = true := by
   exact ⟨by cbv,by cbv⟩
 
-private def bad : Value := .expression .held [.symbol "function",.symbol "not-a-body"]
-private def badCursor : Cursor := ⟨bad,[],[],nativeFinish⟩
-private def displays : Nat → String
+def bad : Value := .expression .held [.symbol "function",.symbol "not-a-body"]
+def badCursor : Cursor := ⟨bad,[],[],nativeFinish⟩
+def displays : Nat → String
   | 0 => "earlier"
   | _ => "later"
-private def badWork (world : Nat) : Task :=
+def badWork (world : Nat) : Task :=
   .functionValue site demand badCursor (HERawFunctionFrames.WrapperKind.function.diagnostic bad (displays world))
     [] nativeParents
-private def badEmissions : List (Emission Nat) := [⟨0,(bad,[])⟩,⟨1,(bad,[])⟩]
+def badEmissions : List (Emission Nat) := [⟨0,(bad,[])⟩,⟨1,(bad,[])⟩]
 
 theorem each_emission_is_installed_in_its_own_reached_world :
     nativePrimitiveOffers (fun world _ => some (displays world)) 1 site receiver demand call [] badEmissions =
@@ -269,10 +273,10 @@ theorem each_emission_is_installed_in_its_own_reached_world :
     simp [HERawFunctionFrames.WrapperKind.diagnostic,HERawFunctionFrames.WrapperKind.expected,Value.erase] at erased
   exact unequal _ _ rfl rfl (Work.functionValue.inj same).2.2.2.1
 
-private def emptyEnv : Environment Unit Nat :=
+def emptyEnv : Environment Unit Nat :=
   {env with callNative := fun _ before token operand frame word after =>
     token = hook ∧ operand = args ∧ frame = [] ∧ word = [] ∧ after = before + 1}
-private def emptyAfter : State := {start with ambient := 1}
+def emptyAfter : State := {start with ambient := 1}
 
 theorem a_completed_empty_word_has_no_answer_and_keeps_its_effect :
     ExpressionCollection.CompletedCall (Instruction emptyEnv .ready views depth) expression (Opens .ready emptyEnv.dispatch)
@@ -318,7 +322,7 @@ theorem eval_can_enter_the_same_explicit_native_primitive :
     EvalWork.fire (ExpressionCollection.Instruction.ordinary evaluates) (EvalAgenda.singleton_iff.mpr completedInvoke)
   exact .direct enters (EvalAgenda.singleton_iff.mpr completedBody)
 
-private def unavailableEnv : Environment Unit Nat := {env with callNative := fun _ _ _ _ _ _ _ => False}
+def unavailableEnv : Environment Unit Nat := {env with callNative := fun _ _ _ _ _ _ _ => False}
 
 theorem an_unavailable_native_callback_does_not_complete_empty {offers : List (Offer Task Answer)} {reached : State} :
     ¬Instruction unavailableEnv .ready views depth (.functionBody site demand root []) start offers reached := by
@@ -336,3 +340,5 @@ theorem an_unavailable_native_callback_does_not_complete_empty {offers : List (O
 #print axioms an_unavailable_native_callback_does_not_complete_empty
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawNativePrimitiveControls
+
+end

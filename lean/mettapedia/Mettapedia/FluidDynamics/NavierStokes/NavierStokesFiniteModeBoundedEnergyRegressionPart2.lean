@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyRegressionPart1
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyRegressionPart1
 
 /-!
 # Navier-Stokes Finite-Mode Bounded-Energy Regression
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergy
 Regression checks for the positive bounded-energy two-mode Schwartz finite-mode
 construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.FiniteRuleIndexCompilation
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.FiniteRuleIndexCompilation
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
 
 /-!
 # Deriving rule-index admission from inference-definition validity
@@ -14,6 +16,8 @@ The optimization therefore follows from an authored local property.  A
 runtime need not recognize particular judgment names, and an unvalidated
 headless rule receives no fallback meaning.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.InferenceRuleIndexCompilation
 

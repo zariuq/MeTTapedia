@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RhoIntrinsicReadbackConstructors
+module
+
+public import Mettapedia.OSLF.Syntax.RhoIntrinsicReadbackConstructors
 
 /-!
 # Canonical readback for the complete intrinsic rho carrier
@@ -10,6 +12,9 @@ earns equality reflection of the canonical encoding on every source equation
 class. The intrinsic carrier still differs from the separately sealed authored
 carrier; this theorem introduces no quotation-scope restriction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

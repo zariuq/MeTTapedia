@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.FiniteSupportBitVecCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.FiniteSupportBitVecCompilation
 
 /-!
 # Certified lazy caching of finite-support summaries
@@ -14,6 +16,8 @@ separate bound proves that lazy construction performs at most one support
 computation per distinct requested slot and never more computations than the
 source request stream contains.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.FiniteSupportSummaryCacheCompilation
 

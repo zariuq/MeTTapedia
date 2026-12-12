@@ -1,9 +1,13 @@
+module
+
 /-!
 # PNP v13 crux ledger: one-bit product obstruction
 
 A single half-mass event reused against itself is not a product-small-success
 argument.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

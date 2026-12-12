@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationSourceEntries
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationSourceEntries
 
 /-! # Continuation keys of arbitrary emitted evaluator programs
 
@@ -7,6 +9,9 @@ entirely from the original declarations. A second strict operand of another
 sort is recorded at that operand's own continuation sort. The module reader
 can be considered separately from this result about the real emitter.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -57,12 +62,13 @@ theorem emitted_return_keys {l : LanguageDef} {s : Spec} {c : Code} (emitted : e
   rw [List.nil_append,List.filterMap_append,List.filterMap_append,wrappers_drop,List.append_nil,List.filterMap_flatMap]
   simp [returnKeys,constructor_keys,List.filterMap_map,Function.comp_def,haltRule,controlRule,returnKey]
 
-private theorem reduce_ne_ret (n : Layout) (a b : String) : n.reduce a ≠ n.ret b := by
+protected theorem reduce_ne_ret (n : Layout) (a b : String) : n.reduce a ≠ n.ret b := by
   intro eq
   have rest : "Reduce_" ++ a = "Apply_" ++ b := (String.append_right_inj n.stem).mp (by
     simpa only [Layout.reduce,Layout.ret,String.append_assoc] using eq)
   have different := congrArg (fun s : String => s.toList.head?) rest
   simp at different
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (reduce_ne_ret)
 
 private theorem select_key (l : LanguageDef) (s : Spec) (r : RewriteRule) (member : r ∈ rows l s false)
     (ty label : String) :

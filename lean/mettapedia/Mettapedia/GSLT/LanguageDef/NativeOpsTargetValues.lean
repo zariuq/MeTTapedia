@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsIR
-import Mettapedia.GSLT.LanguageDef.NativeOpsStack
-import Mettapedia.GSLT.LanguageDef.NativeOpsDataHelpers
-import Mettapedia.GSLT.LanguageDef.NativeOpsZero
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsIR
+public import Mettapedia.GSLT.LanguageDef.NativeOpsStack
+public import Mettapedia.GSLT.LanguageDef.NativeOpsDataHelpers
+public import Mettapedia.GSLT.LanguageDef.NativeOpsZero
 
 /-!
 # Values and checked storage calls of the native target
@@ -12,6 +14,8 @@ live cells. The numeric operation itself is undefined when its explicit C
 division or shift guard was skipped; a guard refusal is a separate context
 effect. Raw helper results and sticky faults are retained independently.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

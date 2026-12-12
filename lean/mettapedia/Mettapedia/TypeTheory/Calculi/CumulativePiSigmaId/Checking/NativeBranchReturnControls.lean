@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeBranchReturnExecution
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeStructuralCertificateProposal
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeBranchReturnExecution
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeStructuralCertificateProposal
+import all Init.Prelude
 
 /-!
 # Native branch-return certificate execution controls
@@ -9,6 +12,9 @@ the existing complete checker. It does not supply a typing authority or a
 general inference theorem. The tests independently replay source contexts,
 source certificates, recovered arguments and computed result certificates.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -109,12 +115,12 @@ theorem malformed_source_certificate_rejected :
            Intrinsic.nilIotaResultType .var NativeRelatorRootConversionCode.Examples.listNilCode).isNone) = true := by
   decide +kernel
 
-private def branchRedex : Tower.Tm 4 := .app (.lam (.var 0)) (.var 1)
+def branchRedex : Tower.Tm 4 := .app (.lam (.var 0)) (.var 1)
 
-private def branchSubstitution : Sub Tower.Head 4 4 :=
+def branchSubstitution : Sub Tower.Head 4 4 :=
   fun index => if index = 1 then branchRedex else .var index
 
-private def branchImageCodes : Option (Fin 4 → Code 4) := do
+def branchImageCodes : Option (Fin 4 → Code 4) := do
   let (.head (.sort level), formation) ←
     CertificateProposal.term 64 Intrinsic.contextAPZS Intrinsic.nilIotaResultType | none
   let type := Intrinsic.nilIotaResultType

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableChecking
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableChecking
 
 /-!
 # Constructed primitive choices for cumulative levels
@@ -9,6 +11,8 @@ maximum of the two formation levels. These are constructions over every level
 order, including its symbolic parameters. No successor, join or universe
 recognition certificate is supplied by the caller.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

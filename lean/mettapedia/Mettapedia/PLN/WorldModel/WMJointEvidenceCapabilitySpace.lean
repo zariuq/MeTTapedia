@@ -1,6 +1,8 @@
-import Mettapedia.PLN.WorldModel.WMCalculusJointEvidenceNative
-import Mettapedia.OSLF.Framework.WMCalculusCapabilityCategory
-import Mettapedia.Logic.Bridges.WMNativeCapabilityGSLTIL
+module
+
+public import Mettapedia.PLN.WorldModel.WMCalculusJointEvidenceNative
+public import Mettapedia.OSLF.Framework.WMCalculusCapabilityCategory
+public import Mettapedia.Logic.Bridges.WMNativeCapabilityGSLTIL
 
 /-!
 # A partial PLN mass space in the WM capability category
@@ -12,6 +14,9 @@ is genuinely partial: zero-mass requests have no receipt, whereas a
 normalized ProbLog full event has one with mass one.
 -/
 
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

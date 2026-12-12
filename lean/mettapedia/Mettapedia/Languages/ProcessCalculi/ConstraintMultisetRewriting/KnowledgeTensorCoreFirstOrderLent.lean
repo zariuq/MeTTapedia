@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreFirstOrderIdentities
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreFirstOrderIdentities
 
 /-!
 # What a run does not take may be lent
@@ -19,6 +21,9 @@ them, its checks see them, and it leaves them.
 * `native_tensor_is_zoned_proof_on_identities`: the native tensor of two runs is a graded proof
   of the tensor sequent, with the firings of the first run and then those of the second.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

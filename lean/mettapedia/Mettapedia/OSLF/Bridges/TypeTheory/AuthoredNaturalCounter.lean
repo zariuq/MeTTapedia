@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Examples.NativeNaturalCounter
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorFamilies
+module
+
+public import Mettapedia.GSLT.LanguageDef.Examples.NativeNaturalCounter
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorFamilies
 
 /-!
 # The authored natural fragment in the existing dependent signature
@@ -10,6 +12,9 @@ evidence and computation steps. The interpretation is parameterized by the
 meaning of open leaves; no dependent formation judgment is inferred from raw
 root execution. A concrete negative example preserves this distinction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

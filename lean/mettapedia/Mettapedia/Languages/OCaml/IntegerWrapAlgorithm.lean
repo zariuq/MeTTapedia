@@ -1,8 +1,12 @@
-import Mettapedia.Languages.OCaml.Primitives
+module
+
+public import Mettapedia.Languages.OCaml.Primitives
 
 /-! Arithmetic correspondence for the runtime's magnitude-based wrap.
 It agrees with the independent signed-integer profile on every integer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

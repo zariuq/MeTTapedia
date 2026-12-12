@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.TypeInterfaceOptimization
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypeInterfaceOptimization
 
 /-!
 # Metatype discriminators for HE source demand
@@ -9,6 +11,9 @@ the existing relational policy for every subject, expected type and list
 recognition service. This is a representation law, not a native allocation
 bound or a correspondence proof for the C evaluator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

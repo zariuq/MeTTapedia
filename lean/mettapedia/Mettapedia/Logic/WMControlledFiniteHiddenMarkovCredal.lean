@@ -1,10 +1,12 @@
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
-import Mettapedia.ProbabilityTheory.HiddenMarkovModels.ControlledFiniteHiddenMarkovObservedInference
-import Mettapedia.PLN.TruthValues.PLNIndefiniteTruth
-import Mettapedia.PLN.TruthValues.PLNIndefiniteTruthBridge
-import Mettapedia.PLN.TruthValues.PLNWeightTV
-import Mettapedia.UniversalAI.ControlledFiniteHiddenMarkovBridge
-import Mettapedia.UniversalAI.BayesianAgents.Core
+module
+
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mettapedia.ProbabilityTheory.HiddenMarkovModels.ControlledFiniteHiddenMarkovObservedInference
+public import Mettapedia.PLN.TruthValues.PLNIndefiniteTruth
+public import Mettapedia.PLN.TruthValues.PLNIndefiniteTruthBridge
+public import Mettapedia.PLN.TruthValues.PLNWeightTV
+public import Mettapedia.UniversalAI.ControlledFiniteHiddenMarkovBridge
+public import Mettapedia.UniversalAI.BayesianAgents.Core
 
 /-!
 # Controlled-HMM posterior intervals and trace-mass value envelopes
@@ -26,6 +28,9 @@ Model persistence and order of play also matter for robust POMDP semantics:
 https://www.ijcai.org/proceedings/2024/740
 The normalized conditional planning interface is a separate extension.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1121,7 +1126,7 @@ end RecursiveEnvelopeSingletonCollapse
 section LabelSwapWitness
 
 /-- Tiny local Dirac helper for the credal witness models. -/
-private def diracPM {α : Type*} [MeasurableSpace α] [MeasurableSingletonClass α]
+def diracPM {α : Type*} [MeasurableSpace α] [MeasurableSingletonClass α]
     (a : α) : MeasureTheory.ProbabilityMeasure α :=
   ⟨MeasureTheory.Measure.dirac a, MeasureTheory.Measure.dirac.isProbabilityMeasure⟩
 
@@ -1271,11 +1276,11 @@ end LabelSwapWitness
 
 section ReselectionControl
 
-private def quarterWeight (high : Bool) (y : Fin 2) : ℝ≥0 :=
+def quarterWeight (high : Bool) (y : Fin 2) : ℝ≥0 :=
   if y = 1 then (if high then 3 / 4 else 1 / 4)
   else (if high then 1 / 4 else 3 / 4)
 
-private def quarterCoin (high : Bool) : MeasureTheory.ProbabilityMeasure (Fin 2) := by
+def quarterCoin (high : Bool) : MeasureTheory.ProbabilityMeasure (Fin 2) := by
   let p : PMF (Fin 2) := PMF.ofFintype (fun y => (quarterWeight high y : ℝ≥0∞))
     (by
       rw [Fin.sum_univ_two, ← ENNReal.coe_add, ← ENNReal.coe_one, ENNReal.coe_inj]
@@ -1334,7 +1339,7 @@ theorem alternatingReward_all_traces_possible (i : Fin 2) (zs : List (CycleObser
   unfold quarterWeight at hh
   split_ifs at hh <;> norm_num at hh
 
-private def unitPolicy : Agent Unit (Fin 2) where
+def unitPolicy : Agent Unit (Fin 2) where
   policy := fun _ _ => 1
   policy_sum_one := by intros; simp
 
@@ -1343,7 +1348,7 @@ local instance : PerceptReward (Fin 2) where
   reward_nonneg y := by split_ifs <;> norm_num
   reward_le_one y := by split_ifs <;> norm_num
 
-private def undiscounted : DiscountFactor := ⟨1, by norm_num, by norm_num⟩
+def undiscounted : DiscountFactor := ⟨1, by norm_num, by norm_num⟩
 
 private theorem inf_fin_two (f : Fin 2 → ℝ) :
     Finset.univ.inf' Finset.univ_nonempty f = min (f 0) (f 1) := by

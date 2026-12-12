@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Validity
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Validity
 
 /-!
 # Independent typed contexts in one ambient context
@@ -8,6 +10,8 @@ all younger binders. Types in each block are renamed with the corresponding
 placement, so formation and typed judgments embed without identifying any
 of the two blocks' variables.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation.TypedEquality.Annotated

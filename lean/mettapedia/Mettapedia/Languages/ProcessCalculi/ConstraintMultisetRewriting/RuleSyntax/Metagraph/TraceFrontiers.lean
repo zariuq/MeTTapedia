@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceProjections
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointRoundCheck
-import Std.Data.HashSet.Lemmas
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceProjections
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointRoundCheck
+public import Std.Data.HashSet.Lemmas
 
 /-! # One representative per trace class at each finite frontier
 
@@ -9,6 +11,8 @@ prefixes are extended at the next depth. The hash table checks full key
 equality, not just a hash value. No history is identified by its endpoint.
 Histories here are successful executions of the given length, not an ordered
 answer stream and not all unsuccessful attempts. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceFrontiers
 open TraceProjections
 

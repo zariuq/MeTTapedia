@@ -1,7 +1,29 @@
-import Mettapedia.Languages.Metamath.MMLean4Bridge
-import Mettapedia.Languages.Metamath.GroundedSemantics
-import Mettapedia.Languages.Metamath.Simulation
-import Mettapedia.Languages.Metamath.Fixtures
+module
+
+public import Mettapedia.Languages.Metamath.MMLean4Bridge
+public import Mettapedia.Languages.Metamath.GroundedSemantics
+public import Mettapedia.Languages.Metamath.Simulation
+public import Mettapedia.Languages.Metamath.Fixtures
+-- Kernel evaluation of the verifier fixtures needs these upstream bodies (byte slices, hash maps, string slicing, arrays, Nat printing).
+import all Batteries.Data.ByteSlice
+import all Init.Data.Array.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Defs
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Std.Data.ByteSlice
+import all Std.Data.DHashMap.Basic
+import all Init.Data.Nat.Power2.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Pattern.Basic
+import all Std.Data.DHashMap.Internal.AssocList.Basic
+import all Std.Data.DHashMap.Internal.Index
+import all Std.Data.DHashMap.RawDef
 
 /-!
 # Metamath Acceptance Equivalence Scaffold
@@ -9,6 +31,8 @@ import Mettapedia.Languages.Metamath.Fixtures
 This module exposes local aliases for implementation acceptance and
 spec provability, then reuses `mm-lean4`'s proved biconditional directly.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.AcceptanceEquivalence
 
@@ -348,16 +372,18 @@ def EngineAcceptanceComplete
     Metamath.Kernel.toExpr f' = Metamath.Kernel.toExpr f →
     ∃ start finish, LanguageDefAccepts start finish
 
-private def trivialEnginePattern : Pattern :=
+protected def trivialEnginePattern : Pattern :=
   .fvar "__engine_acceptance_dummy"
+open Mettapedia.Languages.Metamath.AcceptanceEquivalence (trivialEnginePattern)
 
-private def trivialLabeledEngineTraceWitness :
+protected def trivialLabeledEngineTraceWitness :
     LabeledLanguageDefEngineTraceWitness trivialEnginePattern trivialEnginePattern where
   trace := [trivialEnginePattern]
   labels := []
   head_eq := by simp [trivialEnginePattern]
   last_eq := by simp [trivialEnginePattern]
   reduces := by simp [LabeledReducesAlong]
+open Mettapedia.Languages.Metamath.AcceptanceEquivalence (trivialLabeledEngineTraceWitness)
 
 /-- Honest weak completeness is always inhabitable via reflexive declarative
 engine acceptance.
@@ -1151,10 +1177,12 @@ theorem wph_not_authoredRewriteLabel : ¬ DeclaredRewriteLabel "wph" := by
   have hFalse : hasRewriteByName "wph" = false := by decide +kernel
   exact Bool.false_ne_true (hFalse.trans hTrue)
 
-private def minimalAxiom_wfph : Metamath.Verify.Formula :=
+protected def minimalAxiom_wfph : Metamath.Verify.Formula :=
   #[Metamath.Verify.Sym.const "wff", Metamath.Verify.Sym.var "ph"]
+open Mettapedia.Languages.Metamath.AcceptanceEquivalence (minimalAxiom_wfph)
 
-private def minimalAxiom_ax1Trace : Array String := #["wph", "ax1"]
+protected def minimalAxiom_ax1Trace : Array String := #["wph", "ax1"]
+open Mettapedia.Languages.Metamath.AcceptanceEquivalence (minimalAxiom_ax1Trace)
 
 private def minimalAxiom_ax1Run :
     Except Metamath.Verify.ProofCheckFail Metamath.Verify.ProofState :=

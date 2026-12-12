@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ProofSearch.PlanCost
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.PolynomialHOLExpansionControls
+module
+
+public import Mettapedia.Logic.ProofSearch.PlanCost
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.PolynomialHOLExpansionControls
 
 /-!
 # Declared accounting controls on retained HOL proof plans
@@ -10,6 +12,9 @@ measurements of C execution. A macro may instead declare one charge for its
 whole reconstruction; that account differs after expansion even though the
 exact reconstructed proof is unchanged.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Logic
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

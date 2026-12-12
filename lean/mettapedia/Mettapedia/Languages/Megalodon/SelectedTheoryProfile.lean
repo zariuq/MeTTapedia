@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TheoryProfileView
-import Mettapedia.Languages.Megalodon.IntrinsicProofChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.TheoryProfileView
+public import Mettapedia.Languages.Megalodon.IntrinsicProofChecker
 
 /-!
 # Megalodon selected theories as SemanticService authority profiles
@@ -20,6 +22,9 @@ Egal, Mizar, HF, and HOAS theories.  Such claims require source-theory
 admission and semantic adequacy theorems.  Here the exact scope is only native
 Mathdata theoremhood in the selected finite environment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

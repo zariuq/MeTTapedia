@@ -1,0 +1,1596 @@
+--- a/MeTTaIL/Semantics/Context.lean
++++ b/MeTTaIL/Semantics/Context.lean
+@@ -20,7 +20,11 @@
+ Open obligations: completeness (that `oneStep` finds a redex whenever one exists) holds for left-normal
+   orthogonal systems; the general normalizing strategy (parallel-outermost) is future work.
+ -/
+-import MeTTaIL.Semantics.Relation
++module
++
++public import MeTTaIL.Semantics.Relation
++
++@[expose] public section
+ 
+ namespace MeTTaIL
+ 
+--- a/MeTTaIL/Semantics/Eval.lean
++++ b/MeTTaIL/Semantics/Eval.lean
+@@ -19,7 +19,11 @@
+ Open obligations: completeness (that the normalizer finds a normal form whenever one exists) needs a
+   normalizing strategy (parallel-outermost) and is future work.
+ -/
+-import MeTTaIL.Semantics.Context
++module
++
++public import MeTTaIL.Semantics.Context
++
++@[expose] public section
+ 
+ namespace MeTTaIL
+ 
+--- a/MeTTaIL/Semantics/Reduce.lean
++++ b/MeTTaIL/Semantics/Reduce.lean
+@@ -17,7 +17,11 @@
+ Open obligations: the equations are stored on the presentation but are not yet reflected in any
+   reduction relation.
+ -/
+-import MeTTaIL.Theory.Ops
++module
++
++public import MeTTaIL.Theory.Ops
++
++@[expose] public section
+ 
+ namespace MeTTaIL
+ 
+--- a/MeTTaIL/Semantics/Relation.lean
++++ b/MeTTaIL/Semantics/Relation.lean
+@@ -21,7 +21,11 @@
+ Open obligations: the converse of the soundness theorem (completeness, that every reduction is produced
+   by the matcher) is not proved.
+ -/
+-import MeTTaIL.Semantics.Reduce
++module
++
++public import MeTTaIL.Semantics.Reduce
++
++@[expose] public section
+ 
+ namespace MeTTaIL
+ 
+--- a/MeTTaIL/Syntax.lean
++++ b/MeTTaIL/Syntax.lean
+@@ -17,6 +17,10 @@
+ Main exports: DottedPath, Cat, Label, Item, Rule, AST, Equation, Hyp, Rewrite, RewriteDecl, Presentation
+ Open obligations: none
+ -/
++module
++
++meta import MeTTailCore.Tools.ReprMatchers
++@[expose] public section
+ 
+ namespace MeTTaIL
+ 
+@@ -25,7 +29,8 @@
+ inductive DottedPath where
+   | base (ident : String)
+   | qualified (ident : String) (rest : DottedPath)
+-deriving Inhabited, BEq, DecidableEq, Repr
++deriving Inhabited, BEq, DecidableEq
++derive_exposed_repr _root_.MeTTaIL.DottedPath
+ 
+ /-- A sort / category, i.e. an arity expression. The arity language is the generating shapes closed
+     under lists, exponentials (`arrow`), and products. Mirrors BNFC `Cat`
+--- a/MeTTaIL/Theory/Ops.lean
++++ b/MeTTaIL/Theory/Ops.lean
+@@ -19,7 +19,11 @@
+   Presentation.union, Presentation.inter, Presentation.diff, DottedPath.baseName, Rewrite.premises
+ Open obligations: none
+ -/
+-import MeTTaIL.Syntax
++module
++
++public import MeTTaIL.Syntax
++
++@[expose] public section
+ 
+ namespace MeTTaIL
+ 
+--- a/MeTTaILProofs/DecEq.lean
++++ b/MeTTaILProofs/DecEq.lean
+@@ -18,8 +18,12 @@
+   AST.eq_of_beq, Presentation.beq_refl, Presentation.eq_of_beq.
+ Open obligations: none
+ -/
+-import MeTTaIL.Syntax
+-import Mathlib.Tactic
++module
++
++public import MeTTaIL.Syntax
++public import Mathlib.Tactic
++
++@[expose] public section
+ 
+ namespace MeTTaIL
+ 
+--- a/MettaHyperonFull.lean
++++ b/MettaHyperonFull.lean
+@@ -18,41 +18,43 @@
+ -/
+ 
+ -- Faithful foundation: the object language the assembly is built on.
+-import MettaHyperonFull.Core.Atom
+-import MettaHyperonFull.Core.Pretty
+-import MettaHyperonFull.Core.Result
+-import MettaHyperonFull.Core.Bindings
+-import MettaHyperonFull.Core.Substitution
+-import MettaHyperonFull.Core.Alpha
+-import MettaHyperonFull.Core.FreeVars
+-import MettaHyperonFull.Core.Unification
+-import MettaHyperonFull.Core.Matching
+-import MettaHyperonFull.Core.Space
+-import MettaHyperonFull.Core.QueryBackend
+-import MettaHyperonFull.Core.MorkCodec
+-import MettaHyperonFull.Core.MorkCompactCodec
+-import MettaHyperonFull.Core.MorkEncodedSpace
+-import MettaHyperonFull.Core.MorkNamespace
+-import MettaHyperonFull.Core.MorkDecodedBindings
+-import MettaHyperonFull.Core.MorkPrepared
+-import MettaHyperonFull.Core.MorkSharded
+-import MettaHyperonFull.Core.MorkNamedSpaces
+-import MettaHyperonFull.Core.MorkGroundedFilter
+-import MettaHyperonFull.Core.MorkGroundedRegistry
+-import MettaHyperonFull.Core.MorkMM2
+-import MettaHyperonFull.Core.MorkMM2Lowering
+-import MettaHyperonFull.Core.MorkMM2Resources
+-import MettaHyperonFull.Core.Types
+-import MettaHyperonFull.Core.Grounding
+-import MettaHyperonFull.Core.HostLaws
+-import MettaHyperonFull.Core.Builtins
++module
++
++public import MettaHyperonFull.Core.Atom
++public import MettaHyperonFull.Core.Pretty
++public import MettaHyperonFull.Core.Result
++public import MettaHyperonFull.Core.Bindings
++public import MettaHyperonFull.Core.Substitution
++public import MettaHyperonFull.Core.Alpha
++public import MettaHyperonFull.Core.FreeVars
++public import MettaHyperonFull.Core.Unification
++public import MettaHyperonFull.Core.Matching
++public import MettaHyperonFull.Core.Space
++public import MettaHyperonFull.Core.QueryBackend
++public import MettaHyperonFull.Core.MorkCodec
++public import MettaHyperonFull.Core.MorkCompactCodec
++public import MettaHyperonFull.Core.MorkEncodedSpace
++public import MettaHyperonFull.Core.MorkNamespace
++public import MettaHyperonFull.Core.MorkDecodedBindings
++public import MettaHyperonFull.Core.MorkPrepared
++public import MettaHyperonFull.Core.MorkSharded
++public import MettaHyperonFull.Core.MorkNamedSpaces
++public import MettaHyperonFull.Core.MorkGroundedFilter
++public import MettaHyperonFull.Core.MorkGroundedRegistry
++public import MettaHyperonFull.Core.MorkMM2
++public import MettaHyperonFull.Core.MorkMM2Lowering
++public import MettaHyperonFull.Core.MorkMM2Resources
++public import MettaHyperonFull.Core.Types
++public import MettaHyperonFull.Core.Grounding
++public import MettaHyperonFull.Core.HostLaws
++public import MettaHyperonFull.Core.Builtins
+ 
+ -- Parser: text to atoms.
+-import MettaHyperonFull.Runtime.Parser
++public import MettaHyperonFull.Runtime.Parser
+ 
+ -- The faithful core: minimal MeTTa interpreter (assembly) plus the stdlib written over it.
+-import MettaHyperonFull.Minimal.Interpreter
+-import MettaHyperonFull.Minimal.Stdlib
+-import MettaHyperonFull.Minimal.Observation
++public import MettaHyperonFull.Minimal.Interpreter
++public import MettaHyperonFull.Minimal.Stdlib
++public import MettaHyperonFull.Minimal.Observation
+ 
+ -- `Operational.*` is its own verified `lean_lib «Operational»` target; see the header above.
+--- a/MettaHyperonFull/Core/Alpha.lean
++++ b/MettaHyperonFull/Core/Alpha.lean
+@@ -14,7 +14,11 @@
+   instance for AlphaEquivalent
+ Open obligations: none
+ -/
+-import MettaHyperonFull.Core.Substitution
++module
++
++public import MettaHyperonFull.Core.Substitution
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+--- a/MettaHyperonFull/Core/Atom.lean
++++ b/MettaHyperonFull/Core/Atom.lean
+@@ -1,7 +1,9 @@
+ -- SPDX-FileCopyrightText: 2026 MesTTo
+ -- SPDX-License-Identifier: Apache-2.0
++module
+ 
+-import MeTTailCore.MeTTaSyntax.Atom
++meta import MeTTailCore.Tools.ReprMatchers
++public import MeTTailCore.MeTTaSyntax.Atom
+ 
+ /-!
+ # LeaTTa atom operations and runtime profile
+@@ -11,6 +13,8 @@
+ meta-type classification and grounded-operation outcomes. Those operations
+ are an implementation profile, not the authority for HE source judgments.
+ -/
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+@@ -47,7 +51,8 @@
+ /-- Coarse meta-types from the current Hyperon specification. -/
+ inductive MetaType where
+   | atom | symbol | variable | expression | grounded | typeType | undefined | errorType
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.MetaType
++deriving instance BEq, Inhabited for _root_.Metta.MetaType
+ 
+ /-- Runtime outcomes returned by grounded operations. -/
+ inductive ReduceResult where
+@@ -55,7 +60,8 @@
+   | noReduce : ReduceResult
+   | incorrectArgument : String → ReduceResult
+   | runtimeError : String → ReduceResult
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.ReduceResult
++deriving instance BEq, Inhabited for _root_.Metta.ReduceResult
+ 
+ namespace Atom
+ 
+--- a/MettaHyperonFull/Core/Bindings.lean
++++ b/MettaHyperonFull/Core/Bindings.lean
+@@ -18,8 +18,13 @@
+   Bindings.hasLoop, Bindings.addValRaw, Bindings.addEqRaw
+ Open obligations: none
+ -/
+-import MettaHyperonFull.Core.Atom
+-import MettaHyperonFull.Core.Pretty
++module
++
++meta import MeTTailCore.Tools.ReprMatchers
++public import MettaHyperonFull.Core.Atom
++public import MettaHyperonFull.Core.Pretty
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+@@ -27,7 +32,8 @@
+ inductive BindingRel where
+   | val : VarName → Atom → BindingRel
+   | eq : VarName → VarName → BindingRel
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.BindingRel
++deriving instance BEq, Inhabited for _root_.Metta.BindingRel
+ 
+ /-- A binding set: a conjunction of variable-binding relations, comprising value bindings `$x ← a`
+ and `$x = $y` aliases (Hyperon's `Bindings`, the output of matching/unification). -/
+--- a/MettaHyperonFull/Core/Builtins.lean
++++ b/MettaHyperonFull/Core/Builtins.lean
+@@ -18,7 +18,11 @@
+   Builtins.minMaxAtom, Builtins.indexAtom, Builtins.table
+ Open obligations: none
+ -/
+-import MettaHyperonFull.Core.Grounding
++module
++
++public import MettaHyperonFull.Core.Grounding
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+--- a/MettaHyperonFull/Core/FreeVars.lean
++++ b/MettaHyperonFull/Core/FreeVars.lean
+@@ -12,7 +12,11 @@
+ Main exports: freeVars, isGround, isGround_sym
+ Open obligations: none
+ -/
+-import MettaHyperonFull.Core.Atom
++module
++
++public import MettaHyperonFull.Core.Atom
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+--- a/MettaHyperonFull/Core/Grounding.lean
++++ b/MettaHyperonFull/Core/Grounding.lean
+@@ -13,14 +13,20 @@
+ Main exports: GroundMode, Grounding, GroundingTable, GroundingTable.lookup, callGrounded
+ Open obligations: none
+ -/
+-import MettaHyperonFull.Core.Types
++module
++
++meta import MeTTailCore.Tools.ReprMatchers
++public import MettaHyperonFull.Core.Types
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+ /-- Grounding modes: evaluate arguments first, or quote them literally. -/
+ inductive GroundMode where
+   | evalArgs | quoteArgs
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.GroundMode
++deriving instance BEq, Inhabited for _root_.Metta.GroundMode
+ 
+ /-- Contract for an external or built-in grounded symbol. -/
+ structure Grounding where
+--- a/MettaHyperonFull/Core/HostLaws.lean
++++ b/MettaHyperonFull/Core/HostLaws.lean
+@@ -14,8 +14,12 @@
+ Open obligations: concrete builtin law instances can be added beside the builtin proofs that need
+   them; external callbacks should pass these law records as explicit theorem parameters.
+ -/
+-import MettaHyperonFull.Core.Grounding
+-import MettaHyperonFull.Core.Matching
++module
++
++public import MettaHyperonFull.Core.Grounding
++public import MettaHyperonFull.Core.Matching
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+--- a/MettaHyperonFull/Core/Matching.lean
++++ b/MettaHyperonFull/Core/Matching.lean
+@@ -17,8 +17,12 @@
+   matchAtomsWith, matchAll, matchAtoms, bindingsToSubst, instantiate
+ Open obligations: none
+ -/
+-import MettaHyperonFull.Core.Unification
+-import MettaHyperonFull.Core.Bindings
++module
++
++public import MettaHyperonFull.Core.Unification
++public import MettaHyperonFull.Core.Bindings
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+--- a/MettaHyperonFull/Core/MorkCodec.lean
++++ b/MettaHyperonFull/Core/MorkCodec.lean
+@@ -16,7 +16,12 @@
+   identity, live-value filtering, NewVar/VarRef prefix-extension proofs, and encoded-backend query
+   refinement are stated above this layer.
+ -/
+-import MettaHyperonFull.Core.Atom
++module
++
++meta import MeTTailCore.Tools.ReprMatchers
++public import MettaHyperonFull.Core.Atom
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+@@ -34,13 +39,15 @@
+   | gnd : Ground → Code
+   | var : Nat → Code
+   | expr : List Code → Code
+-  deriving Repr, BEq, Inhabited
++derive_repr_matchers _root_.Metta.MorkCodec.Code
++deriving instance BEq, Inhabited for _root_.Metta.MorkCodec.Code
+ 
+ /-- An encoded atom plus the side table used to recover source variable names. -/
+ structure EncodedAtom where
+   code : Code
+   vars : List VarName
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.MorkCodec.EncodedAtom
++deriving instance BEq, Inhabited for _root_.Metta.MorkCodec.EncodedAtom
+ 
+ /-- Total list lookup used by the codec model. -/
+ def getAt? {α : Type} : List α → Nat → Option α
+--- a/MettaHyperonFull/Core/MorkCompactCodec.lean
++++ b/MettaHyperonFull/Core/MorkCompactCodec.lean
+@@ -13,7 +13,12 @@
+ Open obligations: this models the compact variable trace. Concrete byte values and long tags remain
+   below this proof-facing representation.
+ -/
+-import MettaHyperonFull.Core.MorkCodec
++module
++
++meta import MeTTailCore.Tools.ReprMatchers
++public import MettaHyperonFull.Core.MorkCodec
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+@@ -26,13 +31,15 @@
+   | newVar : Code
+   | varRef : Nat → Code
+   | expr : List Code → Code
+-  deriving Repr, BEq, Inhabited
++derive_repr_matchers _root_.Metta.MorkCompactCodec.Code
++deriving instance BEq, Inhabited for _root_.Metta.MorkCompactCodec.Code
+ 
+ /-- Compact encoded atom plus its first-occurrence variable side table. -/
+ structure EncodedAtom where
+   code : Code
+   vars : List VarName
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.MorkCompactCodec.EncodedAtom
++deriving instance BEq, Inhabited for _root_.Metta.MorkCompactCodec.EncodedAtom
+ 
+ mutual
+ 
+--- a/MettaHyperonFull/Core/MorkDecodedBindings.lean
++++ b/MettaHyperonFull/Core/MorkDecodedBindings.lean
+@@ -14,7 +14,12 @@
+ Open obligations: string rendering is deliberately outside this layer. A later runtime boundary may
+   add an injective renderer if a `VarName`-only API requires it.
+ -/
+-import MettaHyperonFull.Core.MorkNamespace
++module
++
++meta import MeTTailCore.Tools.ReprMatchers
++public import MettaHyperonFull.Core.MorkNamespace
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+@@ -24,7 +29,8 @@
+ inductive DecodedBindingRel where
+   | val : MorkNamespace.DecodedVar → Atom → DecodedBindingRel
+   | eq : MorkNamespace.DecodedVar → MorkNamespace.DecodedVar → DecodedBindingRel
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.MorkDecodedBindings.DecodedBindingRel
++deriving instance BEq, Inhabited for _root_.Metta.MorkDecodedBindings.DecodedBindingRel
+ 
+ abbrev DecodedBindings := List DecodedBindingRel
+ 
+--- a/MettaHyperonFull/Core/MorkEncodedSpace.lean
++++ b/MettaHyperonFull/Core/MorkEncodedSpace.lean
+@@ -14,8 +14,13 @@
+ Open obligations: concrete PathMap lookup, prepared queries, sharding, mutable grounded post-filters,
+   and MM2 exec effects are later layers over this decoded-observation model.
+ -/
+-import MettaHyperonFull.Core.QueryBackend
+-import MettaHyperonFull.Core.MorkCodec
++module
++
++meta import MeTTailCore.Tools.ReprMatchers
++public import MettaHyperonFull.Core.QueryBackend
++public import MettaHyperonFull.Core.MorkCodec
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+@@ -24,7 +29,8 @@
+ /-- An encoded-space state. Invalid encoded atoms decode to no observable atom. -/
+ structure EncodedSpace where
+   atoms : List MorkCodec.EncodedAtom
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.MorkEncodedSpace.EncodedSpace
++deriving instance BEq, Inhabited for _root_.Metta.MorkEncodedSpace.EncodedSpace
+ 
+ namespace EncodedSpace
+ 
+--- a/MettaHyperonFull/Core/MorkGroundedFilter.lean
++++ b/MettaHyperonFull/Core/MorkGroundedFilter.lean
+@@ -14,7 +14,12 @@
+ Open obligations: connecting this abstract filter to concrete grounded host handles is a runtime
+   integration layer.
+ -/
+-import MettaHyperonFull.Core.Matching
++module
++
++meta import MeTTailCore.Tools.ReprMatchers
++public import MettaHyperonFull.Core.Matching
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+@@ -24,13 +29,15 @@
+ structure MutableGrounded where
+   id : Nat
+   snapshot : Atom
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.MorkGroundedFilter.MutableGrounded
++deriving instance BEq, Inhabited for _root_.Metta.MorkGroundedFilter.MutableGrounded
+ 
+ /-- A live-value check captured through a wildcard variable during byte-level matching. -/
+ structure LiveRef where
+   var : VarName
+   current : Atom
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.MorkGroundedFilter.LiveRef
++deriving instance BEq, Inhabited for _root_.Metta.MorkGroundedFilter.LiveRef
+ 
+ /-- A row passes one live-value check when the captured value equals the current value. -/
+ def passesLiveRef (row : Bindings) (ref : LiveRef) : Bool :=
+--- a/MettaHyperonFull/Core/MorkGroundedRegistry.lean
++++ b/MettaHyperonFull/Core/MorkGroundedRegistry.lean
+@@ -15,7 +15,12 @@
+ Open obligations: actual host mutation is outside Lean. This model only states the pure lookup/filter
+   contract at the boundary.
+ -/
+-import MettaHyperonFull.Core.MorkGroundedFilter
++module
++
++meta import MeTTailCore.Tools.ReprMatchers
++public import MettaHyperonFull.Core.MorkGroundedFilter
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+@@ -24,7 +29,8 @@
+ /-- Stable runtime handle for a mutable grounded atom. -/
+ structure HostHandle where
+   id : Nat
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.MorkGroundedRegistry.HostHandle
++deriving instance BEq, Inhabited for _root_.Metta.MorkGroundedRegistry.HostHandle
+ 
+ /-- Pure read view of the host registry. -/
+ structure Registry where
+--- a/MettaHyperonFull/Core/MorkMM2.lean
++++ b/MettaHyperonFull/Core/MorkMM2.lean
+@@ -13,7 +13,12 @@
+ Open obligations: concrete encoded priority order, `I`/`,` and `O`/`,` parsing, and add/remove
+   template effects are implementation layers above this semantic model.
+ -/
+-import MettaHyperonFull.Core.QueryBackend
++module
++
++meta import MeTTailCore.Tools.ReprMatchers
++public import MettaHyperonFull.Core.QueryBackend
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+@@ -24,13 +29,15 @@
+   loc : Nat
+   patterns : List Atom
+   templates : List Atom
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.MorkMM2.ExecRule
++deriving instance BEq, Inhabited for _root_.Metta.MorkMM2.ExecRule
+ 
+ /-- MM2 state split into ordinary facts and pending exec rules. -/
+ structure ExecState where
+   space : Space
+   execs : List ExecRule
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.MorkMM2.ExecState
++deriving instance BEq, Inhabited for _root_.Metta.MorkMM2.ExecState
+ 
+ /-- Rows produced by the serial conjunctive query for a rule. -/
+ def rows (space : Space) (rule : ExecRule) : List Bindings :=
+--- a/MettaHyperonFull/Core/MorkMM2Lowering.lean
++++ b/MettaHyperonFull/Core/MorkMM2Lowering.lean
+@@ -15,7 +15,12 @@
+ Open obligations: external non-ACT source and sink resources and the byte-level path ordering used by
+   the concrete MORK trie remain implementation refinements above this pure model.
+ -/
+-import MettaHyperonFull.Core.MorkMM2
++module
++
++meta import MeTTailCore.Tools.ReprMatchers
++public import MettaHyperonFull.Core.MorkMM2
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+@@ -25,7 +30,8 @@
+ inductive ListSide where
+   | source
+   | template
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.MorkMM2Lowering.ListSide
++deriving instance BEq, Inhabited for _root_.Metta.MorkMM2Lowering.ListSide
+ 
+ /-- Recognized list heads in MM2 source and template positions. -/
+ inductive ListMode where
+@@ -33,7 +39,8 @@
+   | sourceList
+   | outputList
+   | other : Atom → ListMode
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.MorkMM2Lowering.ListMode
++deriving instance BEq, Inhabited for _root_.Metta.MorkMM2Lowering.ListMode
+ 
+ /-- A lowered source factor. Path-like sources contribute reference `Space` query patterns. -/
+ inductive SourceKind where
+@@ -43,7 +50,8 @@
+   | equation : Atom → Atom → SourceKind
+   | inequality : Atom → Atom → SourceKind
+   | other : Atom → SourceKind
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.MorkMM2Lowering.SourceKind
++deriving instance BEq, Inhabited for _root_.Metta.MorkMM2Lowering.SourceKind
+ 
+ /-- A lowered template effect. Other effects are recorded but do not mutate the reference `Space`. -/
+ inductive TemplateEffect where
+@@ -51,14 +59,16 @@
+   | remove : Atom → TemplateEffect
+   | act : Atom → Atom → TemplateEffect
+   | other : Atom → TemplateEffect
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.MorkMM2Lowering.TemplateEffect
++deriving instance BEq, Inhabited for _root_.Metta.MorkMM2Lowering.TemplateEffect
+ 
+ /-- One source factor with its position in the source list. -/
+ structure LoweredSource where
+   index : Nat
+   term : Atom
+   kind : SourceKind
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.MorkMM2Lowering.LoweredSource
++deriving instance BEq, Inhabited for _root_.Metta.MorkMM2Lowering.LoweredSource
+ 
+ /-- One template effect with the metadata used by the MORK planner. -/
+ structure LoweredEffect where
+@@ -68,7 +78,8 @@
+   bindingSensitive : Bool
+   addsExec : Bool
+   laterStepOutput : Bool
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.MorkMM2Lowering.LoweredEffect
++deriving instance BEq, Inhabited for _root_.Metta.MorkMM2Lowering.LoweredEffect
+ 
+ /-- Summary counters for one lowered `exec` atom. -/
+ structure ExecSummary where
+@@ -82,7 +93,8 @@
+   bindingInsensitiveEffects : Nat
+   addedExecs : Nat
+   laterStepOutputs : Nat
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.MorkMM2Lowering.ExecSummary
++deriving instance BEq, Inhabited for _root_.Metta.MorkMM2Lowering.ExecSummary
+ 
+ /-- Lowered view of one MM2 `exec` atom. -/
+ structure ExecPlan where
+@@ -93,13 +105,15 @@
+   sources : List LoweredSource
+   effects : List LoweredEffect
+   summary : ExecSummary
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.MorkMM2Lowering.ExecPlan
++deriving instance BEq, Inhabited for _root_.Metta.MorkMM2Lowering.ExecPlan
+ 
+ /-- A reference-space mutation induced by a lowered template effect. -/
+ inductive SpaceOp where
+   | add : Atom → SpaceOp
+   | remove : Atom → SpaceOp
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.MorkMM2Lowering.SpaceOp
++deriving instance BEq, Inhabited for _root_.Metta.MorkMM2Lowering.SpaceOp
+ 
+ /-- Classify a source or template list head. -/
+ def listMode (side : ListSide) (head : Atom) : ListMode :=
+--- a/MettaHyperonFull/Core/MorkMM2Resources.lean
++++ b/MettaHyperonFull/Core/MorkMM2Resources.lean
+@@ -14,7 +14,11 @@
+ Open obligations: concrete ACT mmap loading/dumping, resource locking, Z3/WASM/native resources, and
+   resource error/cancellation behavior remain host-runtime refinements.
+ -/
+-import MettaHyperonFull.Core.MorkMM2Lowering
++module
++
++public import MettaHyperonFull.Core.MorkMM2Lowering
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+--- a/MettaHyperonFull/Core/MorkNamedSpaces.lean
++++ b/MettaHyperonFull/Core/MorkNamedSpaces.lean
+@@ -13,7 +13,11 @@
+ Open obligations: this is the backend-level visibility model. The minimal interpreter's `World`
+   remains the executable runtime model for `&self`, tokens, imports, and state cells.
+ -/
+-import MettaHyperonFull.Core.MorkEncodedSpace
++module
++
++public import MettaHyperonFull.Core.MorkEncodedSpace
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+--- a/MettaHyperonFull/Core/MorkNamespace.lean
++++ b/MettaHyperonFull/Core/MorkNamespace.lean
+@@ -13,7 +13,12 @@
+ Open obligations: rendering these structured variables back to concrete `VarName` strings with an
+   injective printer is a later integration layer.
+ -/
+-import MettaHyperonFull.Core.MorkCodec
++module
++
++meta import MeTTailCore.Tools.ReprMatchers
++public import MettaHyperonFull.Core.MorkCodec
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+@@ -23,7 +28,8 @@
+ inductive DecodedVar where
+   | query : VarName → DecodedVar
+   | data : Nat → Nat → Nat → DecodedVar
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.MorkNamespace.DecodedVar
++deriving instance BEq, Inhabited for _root_.Metta.MorkNamespace.DecodedVar
+ 
+ /-- Decode one variable key from a MORK query result.
+ 
+--- a/MettaHyperonFull/Core/MorkPrepared.lean
++++ b/MettaHyperonFull/Core/MorkPrepared.lean
+@@ -14,7 +14,12 @@
+ Open obligations: this models the semantic contract of snapshots and prepared queries, not the
+   concrete byte buffer reuse in the Rust runtime.
+ -/
+-import MettaHyperonFull.Core.MorkEncodedSpace
++module
++
++meta import MeTTailCore.Tools.ReprMatchers
++public import MettaHyperonFull.Core.MorkEncodedSpace
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+@@ -23,12 +28,14 @@
+ /-- A read-only view of an encoded space. -/
+ structure Snapshot where
+   state : MorkEncodedSpace.EncodedSpace
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.MorkPrepared.Snapshot
++deriving instance BEq, Inhabited for _root_.Metta.MorkPrepared.Snapshot
+ 
+ /-- A query whose pattern has been prepared for repeated use. -/
+ structure PreparedQuery where
+   pattern : Atom
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.MorkPrepared.PreparedQuery
++deriving instance BEq, Inhabited for _root_.Metta.MorkPrepared.PreparedQuery
+ 
+ /-- Freeze the current encoded-space state for read-only querying. -/
+ def snapshot (s : MorkEncodedSpace.EncodedSpace) : Snapshot :=
+--- a/MettaHyperonFull/Core/MorkSharded.lean
++++ b/MettaHyperonFull/Core/MorkSharded.lean
+@@ -14,7 +14,12 @@
+ Open obligations: this models finite shard semantics. Hash-prefix routing and parallel scheduling are
+   implementation layers above it.
+ -/
+-import MettaHyperonFull.Core.MorkEncodedSpace
++module
++
++meta import MeTTailCore.Tools.ReprMatchers
++public import MettaHyperonFull.Core.MorkEncodedSpace
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+@@ -23,7 +28,8 @@
+ /-- A finite family of encoded-space shards. -/
+ structure ShardedSpace where
+   shards : List MorkEncodedSpace.EncodedSpace
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.MorkSharded.ShardedSpace
++deriving instance BEq, Inhabited for _root_.Metta.MorkSharded.ShardedSpace
+ 
+ namespace ShardedSpace
+ 
+--- a/MettaHyperonFull/Core/Pretty.lean
++++ b/MettaHyperonFull/Core/Pretty.lean
+@@ -13,7 +13,11 @@
+ Main exports: Pretty.joinSep, Pretty.ground, Pretty.atom, Pretty.atoms, the ToString Atom instance
+ Open obligations: none
+ -/
+-import MettaHyperonFull.Core.Atom
++module
++
++public import MettaHyperonFull.Core.Atom
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+--- a/MettaHyperonFull/Core/QueryBackend.lean
++++ b/MettaHyperonFull/Core/QueryBackend.lean
+@@ -15,7 +15,12 @@
+ Open obligations: codec refinement, transaction laws, prepared-query equivalence, and sharding laws
+   are stated in the roadmap and live above this core interface.
+ -/
+-import MettaHyperonFull.Core.Space
++module
++
++meta import MeTTailCore.Tools.ReprMatchers
++public import MettaHyperonFull.Core.Space
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+@@ -26,7 +31,8 @@
+   transactions : Bool := false
+   generations : Bool := false
+   streaming : Bool := false
+-  deriving BEq, Inhabited, Repr
++  deriving BEq, Inhabited
++derive_exposed_repr _root_.Metta.Capabilities
+ 
+ namespace Capabilities
+ 
+@@ -49,7 +55,8 @@
+   generation : Nat
+   rows : List Bindings
+   complete : Bool := true
+-  deriving BEq, Inhabited, Repr
++  deriving BEq, Inhabited
++derive_exposed_repr _root_.Metta.QueryResult
+ 
+ namespace QueryResult
+ 
+@@ -115,7 +122,8 @@
+ structure VersionedSpace where
+   space : Space
+   generation : Nat
+-  deriving BEq, Inhabited, Repr
++  deriving BEq, Inhabited
++derive_exposed_repr _root_.Metta.VersionedSpace
+ 
+ namespace VersionedSpace
+ 
+--- a/MettaHyperonFull/Core/Result.lean
++++ b/MettaHyperonFull/Core/Result.lean
+@@ -13,7 +13,12 @@
+ Main exports: EvalStatus, EvalStatus.toAtom
+ Open obligations: none
+ -/
+-import MettaHyperonFull.Core.Atom
++module
++
++meta import MeTTailCore.Tools.ReprMatchers
++public import MettaHyperonFull.Core.Atom
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+@@ -25,7 +30,8 @@
+   | empty : EvalStatus
+   | notReducible : Atom → EvalStatus
+   | error : Atom → String → EvalStatus
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.EvalStatus
++deriving instance BEq, Inhabited for _root_.Metta.EvalStatus
+ 
+ /-- Reify an `EvalStatus` back into the atom that represents it: a value as itself, `empty` as the
+     `Empty` symbol, `notReducible` as its atom, and `error` as `(Error a "msg")`. -/
+--- a/MettaHyperonFull/Core/Space.lean
++++ b/MettaHyperonFull/Core/Space.lean
+@@ -14,7 +14,12 @@
+   Space.removeOne, Space.query, Space.transform, Space.typeAssignments, Space.equalityRules
+ Open obligations: none
+ -/
+-import MettaHyperonFull.Core.Matching
++module
++
++meta import MeTTailCore.Tools.ReprMatchers
++public import MettaHyperonFull.Core.Matching
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+@@ -24,7 +29,8 @@
+       match twice, as in Hyperon, which is why `removeOne` removes a single copy. The list is
+       stored in insertion order, but that order is not semantically significant. -/
+   atoms : List Atom
+-  deriving BEq, Inhabited, Repr
++  deriving BEq, Inhabited
++derive_exposed_repr _root_.Metta.Space
+ 
+ namespace Space
+ 
+--- a/MettaHyperonFull/Core/Substitution.lean
++++ b/MettaHyperonFull/Core/Substitution.lean
+@@ -14,7 +14,11 @@
+   Subst.compose
+ Open obligations: none
+ -/
+-import MettaHyperonFull.Core.Bindings
++module
++
++public import MettaHyperonFull.Core.Bindings
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+--- a/MettaHyperonFull/Core/Types.lean
++++ b/MettaHyperonFull/Core/Types.lean
+@@ -16,7 +16,11 @@
+ Open obligations: subtyping is fuel-bounded, with `inherits` using a depth budget of 64, so very deep
+   inheritance chains are not followed past that bound.
+ -/
+-import MettaHyperonFull.Core.Space
++module
++
++public import MettaHyperonFull.Core.Space
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+--- a/MettaHyperonFull/Core/Unification.lean
++++ b/MettaHyperonFull/Core/Unification.lean
+@@ -15,7 +15,11 @@
+   Unify.aliasConstraints, Unify.aliasTrace, Unify.unifyRounds, Unify.unifyTop
+ Open obligations: none
+ -/
+-import MettaHyperonFull.Core.Substitution
++module
++
++public import MettaHyperonFull.Core.Substitution
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+--- a/MettaHyperonFull/Minimal/CaptureAvoidingFreshening.lean
++++ b/MettaHyperonFull/Minimal/CaptureAvoidingFreshening.lean
+@@ -17,7 +17,11 @@
+ string, so alpha-renaming must explicitly avoid every live spelling to implement the same
+ capture-avoiding intent.
+ -/
+-import MettaHyperonFull.Core.Matching
++module
++
++public import MettaHyperonFull.Core.Matching
++
++@[expose] public section
+ 
+ namespace Metta.Minimal
+ open Metta
+--- a/MettaHyperonFull/Minimal/Interpreter.lean
++++ b/MettaHyperonFull/Minimal/Interpreter.lean
+@@ -20,10 +20,15 @@
+   deplete the outer budget; on exhaustion, unfinished items surface as `StackOverflow` rather than
+   resumable partial results.
+ -/
+-import MettaHyperonFull.Minimal.CaptureAvoidingFreshening
+-import MettaHyperonFull.Core.Space
+-import MettaHyperonFull.Core.Builtins
+-import Std.Data.HashMap
++module
++
++meta import MeTTailCore.Tools.ReprMatchers
++public import MettaHyperonFull.Minimal.CaptureAvoidingFreshening
++public import MettaHyperonFull.Core.Space
++public import MettaHyperonFull.Core.Builtins
++public import Std.Data.HashMap
++
++@[expose] public section
+ 
+ namespace Metta.Minimal
+ open Metta
+@@ -33,7 +38,8 @@
+   | none_
+   | chain
+   | function
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.Minimal.Ret
++deriving instance BEq, Inhabited for _root_.Metta.Minimal.Ret
+ 
+ /-- One stack frame: the atom being interpreted (or, when `fin`, the value being returned),
+     its return handler, its variable scope, and a flag marking it finished. -/
+--- a/MettaHyperonFull/Minimal/Observation.lean
++++ b/MettaHyperonFull/Minimal/Observation.lean
+@@ -16,7 +16,11 @@
+ Open obligations: richer trace-sensitive observations can extend this record when a theorem needs
+   step-by-step evidence.
+ -/
+-import MettaHyperonFull.Minimal.Stdlib
++module
++
++public import MettaHyperonFull.Minimal.Stdlib
++
++@[expose] public section
+ 
+ namespace Metta.Minimal
+ open Metta
+--- a/MettaHyperonFull/Minimal/Stdlib.lean
++++ b/MettaHyperonFull/Minimal/Stdlib.lean
+@@ -16,10 +16,14 @@
+   evalSequential, collectImports, collectModuleRoots, runMinimalSource, oracleReport
+ Open obligations: none
+ -/
+-import MettaHyperonFull.Minimal.Interpreter
+-import MettaHyperonFull.Runtime.Parser
+-import MettaHyperonFull.Core.Pretty
+-import MettaHyperonFull.Core.Alpha
++module
++
++public import MettaHyperonFull.Minimal.Interpreter
++public import MettaHyperonFull.Runtime.Parser
++public import MettaHyperonFull.Core.Pretty
++public import MettaHyperonFull.Core.Alpha
++
++@[expose] public section
+ 
+ namespace Metta.Minimal
+ open Metta Metta.Runtime
+--- a/MettaHyperonFull/Operational/Properties.lean
++++ b/MettaHyperonFull/Operational/Properties.lean
+@@ -18,7 +18,11 @@
+   resourceStep?_energy_nonincreasing
+ Open obligations: none
+ -/
+-import MettaHyperonFull.Operational.ResourceBounded
++module
++
++public import MettaHyperonFull.Operational.ResourceBounded
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+--- a/MettaHyperonFull/Operational/ResourceBounded.lean
++++ b/MettaHyperonFull/Operational/ResourceBounded.lean
+@@ -14,7 +14,12 @@
+ Main exports: transitionCost, affordable, debit, ResourceState, resourceStep?
+ Open obligations: none
+ -/
+-import MettaHyperonFull.Operational.Semantics
++module
++
++meta import MeTTailCore.Tools.ReprMatchers
++public import MettaHyperonFull.Operational.Semantics
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+@@ -30,7 +35,8 @@
+ structure ResourceState where
+   state : State
+   tokens : List ResourceToken
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.ResourceState
++deriving instance BEq, Inhabited for _root_.Metta.ResourceState
+ 
+ /-- One resource-guarded step. Consumes the head input atom and debits the head token, but only if
+     the token can afford the atom's syntactic cost. Returns `none` if input is empty, there are no
+--- a/MettaHyperonFull/Operational/Semantics.lean
++++ b/MettaHyperonFull/Operational/Semantics.lean
+@@ -17,15 +17,21 @@
+   the equality-rule case; on fuel exhaustion, `runFuel` returns the state with no halt-versus-cutoff
+   signal.
+ -/
+-import MettaHyperonFull.Operational.State
+-import MettaHyperonFull.Core.Builtins
++module
++
++meta import MeTTailCore.Tools.ReprMatchers
++public import MettaHyperonFull.Operational.State
++public import MettaHyperonFull.Core.Builtins
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+ /-- Labels for the rules of the small-step semantics, one per transition. -/
+ inductive StepKind where
+   | query | chain | addAtom | remAtom | output
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.StepKind
++deriving instance BEq, Inhabited for _root_.Metta.StepKind
+ 
+ /-- Find all equality-rule reductions of `a` in `space`. For each rule `(= lhs rhs)` in the space,
+     each unifier of `lhs` against `a` produces one reduct `instantiate b rhs`. -/
+--- a/MettaHyperonFull/Operational/State.lean
++++ b/MettaHyperonFull/Operational/State.lean
+@@ -14,9 +14,14 @@
+   State.trace, ResourceToken, RuntimeConfig
+ Open obligations: none
+ -/
+-import MettaHyperonFull.Core.Space
+-import MettaHyperonFull.Core.Grounding
+-import MettaHyperonFull.Core.Builtins
++module
++
++meta import MeTTailCore.Tools.ReprMatchers
++public import MettaHyperonFull.Core.Space
++public import MettaHyperonFull.Core.Grounding
++public import MettaHyperonFull.Core.Builtins
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+@@ -30,7 +35,8 @@
+   work : Space
+   output : Space
+   history : List Atom := []
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.State
++deriving instance BEq, Inhabited for _root_.Metta.State
+ 
+ namespace State
+ 
+@@ -54,7 +60,8 @@
+ structure ResourceToken where
+   principalHash : String
+   energy : Int
+-  deriving Repr, BEq, Inhabited
++derive_exposed_repr _root_.Metta.ResourceToken
++deriving instance BEq, Inhabited for _root_.Metta.ResourceToken
+ 
+ structure RuntimeConfig where
+   fuel : Nat := 256
+--- a/MettaHyperonFull/Proofs/Alpha.lean
++++ b/MettaHyperonFull/Proofs/Alpha.lean
+@@ -13,7 +13,9 @@
+ Main exports: AlphaEq, alphaEq_equivalence, alphaSetoid, AlphaEq.size_eq, alphaEq_iff_eq_of_closed
+ Open obligations: none
+ -/
+-import MettaHyperonFull.Proofs.Basic
++module
++
++public import MettaHyperonFull.Proofs.Basic
+ 
+ /-!
+ # Metatheory: α-equivalence
+@@ -43,6 +45,8 @@
+ propositional relation is an equivalence relation unconditionally. Hyperon inherits the same
+ host-float behavior, so the propositional form is faithful to the implementation.
+ -/
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+--- a/MettaHyperonFull/Proofs/Basic.lean
++++ b/MettaHyperonFull/Proofs/Basic.lean
+@@ -14,9 +14,11 @@
+   size_renameVars
+ Open obligations: none
+ -/
+-import Mathlib.Algebra.Order.BigOperators.Group.List
+-import Mathlib.Algebra.Order.Group.Nat
+-import MettaHyperonFull
++module
++
++public import Mathlib.Algebra.Order.BigOperators.Group.List
++public import Mathlib.Algebra.Order.Group.Nat
++public import MettaHyperonFull
+ 
+ /-!
+ # Metatheory infrastructure
+@@ -29,6 +31,8 @@
+ case one may assume the motive for every immediate sub-atom. It is tagged
+ `@[induction_eliminator]` so plain `induction a` uses it everywhere downstream.
+ -/
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+--- a/MettaHyperonFull/Proofs/BindingLaws.lean
++++ b/MettaHyperonFull/Proofs/BindingLaws.lean
+@@ -27,8 +27,12 @@
+ Open obligations: semantic permutation invariance and the general matcher transport theorem live at
+   the representation-independent conformance layer.
+ -/
+-import Mathlib.Tactic.NormNum
+-import MettaHyperonFull.Proofs.Substitution
++module
++
++public import Mathlib.Tactic.NormNum
++public import MettaHyperonFull.Proofs.Substitution
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+--- a/MettaHyperonFull/Proofs/CaptureAvoidingFreshening.lean
++++ b/MettaHyperonFull/Proofs/CaptureAvoidingFreshening.lean
+@@ -12,7 +12,12 @@
+   freshenRuleAvoiding_vars_fresh, legacyFreshening_capture_drops_candidate_canary
+ Open obligations: none
+ -/
+-import MettaHyperonFull.Proofs.BindingLaws
++module
++
++import all Init.Data.Repr
++public import MettaHyperonFull.Proofs.BindingLaws
++
++@[expose] public section
+ 
+ namespace Metta.Minimal
+ open Metta
+@@ -120,18 +125,18 @@
+ /-! The following two canaries expose the capability change directly. The first records the old
+ counter-suffix collision; the second requires the repaired operation to reject that visible name. -/
+ 
+-private def freshnessCollisionPattern : Atom :=
++def freshnessCollisionPattern : Atom :=
+   .expr [.sym "f", .var "x"]
+ 
+-private def freshnessCollisionIncoming : Bindings :=
++def freshnessCollisionIncoming : Bindings :=
+   [BindingRel.val "x#0" (.sym "b")]
+ 
+-private def freshnessCollisionQuery : Atom :=
++def freshnessCollisionQuery : Atom :=
+   .expr [.sym "f", .sym "a"]
+ 
+ /-- The candidate operation used before capture-avoiding freshening was introduced. Kept locally so
+ the negative canary states the former runtime failure without keeping that behavior in production. -/
+-private def legacyQueryOpItemsOfRule (prev : Stack) (toEval : Atom)
++def legacyQueryOpItemsOfRule (prev : Stack) (toEval : Atom)
+     (b : Bindings) (counter : Nat) (p : Atom × Atom) : List Item :=
+   let (lhs', rhs') := freshenRule counter p.1 p.2
+   (matchAtoms lhs' toEval).flatMap fun mb =>
+--- a/MettaHyperonFull/Proofs/Correspondence.lean
++++ b/MettaHyperonFull/Proofs/Correspondence.lean
+@@ -20,9 +20,11 @@
+   rule-variable freshening, ambient-binding merge, and loop-pruning are abstracted out of KernelStep
+   by design, and runtime additions to &self are outside its scope, as the scope note records.
+ -/
+-import MettaHyperonFull.Proofs.IndexingComplete
+-import MettaHyperonFull.Operational.Properties
+-import Mathlib.Logic.Relation
++module
++
++public import MettaHyperonFull.Proofs.IndexingComplete
++public import MettaHyperonFull.Operational.Properties
++public import Mathlib.Logic.Relation
+ 
+ /-!
+ # Interpreter ↔ specification correspondence for the QUERY step
+@@ -65,6 +67,8 @@
+ (`world.selfExtra`, consulted by `candidatesW`) are outside the scope of `KernelStep`. The
+ barbed bisimulation of the 4-register state machine is in `Operational/Bisimulation.lean`.
+ -/
++
++@[expose] public section
+ 
+ namespace Metta
+ open Metta.Minimal
+--- a/MettaHyperonFull/Proofs/Gradual.lean
++++ b/MettaHyperonFull/Proofs/Gradual.lean
+@@ -17,7 +17,9 @@
+   Consistent.not_transitive, matchType_number_string_none, matchType_not_transitive
+ Open obligations: none
+ -/
+-import MettaHyperonFull.Proofs.TypeSoundness
++module
++
++public import MettaHyperonFull.Proofs.TypeSoundness
+ 
+ /-!
+ # Metatheory: gradual type consistency
+@@ -41,6 +43,8 @@
+ preorder. That is what makes the `%Undefined%`/`Atom` escape hatch sound without collapsing the
+ whole type discipline.
+ -/
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+--- a/MettaHyperonFull/Proofs/Indexing.lean
++++ b/MettaHyperonFull/Proofs/Indexing.lean
+@@ -15,7 +15,9 @@
+ Open obligations: none. The syntactic companion characterising MinEnv.candidates is in
+   IndexingComplete.lean.
+ -/
+-import MettaHyperonFull.Proofs.Basic
++module
++
++public import MettaHyperonFull.Proofs.Basic
+ 
+ /-!
+ # Metatheory: first-argument rule indexing is sound
+@@ -45,6 +47,8 @@
+ why the kernel uses a hand-written structural `BEq Atom` (`Core/Atom.lean`) rather than the
+ derived one (the derived instance is well-founded and opaque even to `decide`).
+ -/
++
++@[expose] public section
+ 
+ namespace Metta
+ open Metta.Minimal
+--- a/MettaHyperonFull/Proofs/IndexingComplete.lean
++++ b/MettaHyperonFull/Proofs/IndexingComplete.lean
+@@ -14,7 +14,9 @@
+ Main exports: foldl_idx, ruleIndex_getD, ofAtomsGT_varRules, candidates_sound, candidates_complete
+ Open obligations: none
+ -/
+-import MettaHyperonFull.Proofs.Indexing
++module
++
++public import MettaHyperonFull.Proofs.Indexing
+ 
+ /-!
+ # Metatheory: first-argument rule indexing is SOUND and COMPLETE
+@@ -44,6 +46,8 @@
+ under-counts atoms in this same-head regime (open issue #1079); here completeness is a
+ machine-checked theorem.
+ -/
++
++@[expose] public section
+ 
+ namespace Metta
+ open Metta.Minimal Std
+--- a/MettaHyperonFull/Proofs/MultipleSignatureSelection.lean
++++ b/MettaHyperonFull/Proofs/MultipleSignatureSelection.lean
+@@ -9,9 +9,11 @@
+   selected_signature_owns_argument_mask, mettaEval_uses_first_applicable_signature
+ Open obligations: none
+ -/
+-import MettaHyperonFull.Proofs.TypeSoundness
+-import MettaHyperonFull.Proofs.Substitution
+-import Std.Data.HashMap.Lemmas
++module
++
++public import MettaHyperonFull.Proofs.TypeSoundness
++public import MettaHyperonFull.Proofs.Substitution
++public import Std.Data.HashMap.Lemmas
+ 
+ /-!
+ # Ordered multiple-signature selection
+@@ -21,24 +23,26 @@
+ retention, tuple eligibility, selected-signature masks, and the repaired observable result.
+ -/
+ 
++@[expose] public section
++
+ namespace Metta
+ open Metta.Minimal
+ 
+-private def arrowA : Atom :=
++def arrowA : Atom :=
+   .expr [.sym "->", .sym "A", .sym "RA"]
+ 
+-private def arrowB : Atom :=
++def arrowB : Atom :=
+   .expr [.sym "->", .sym "B", .sym "RB"]
+ 
+-private def applicationA : Atom :=
++def applicationA : Atom :=
+   .expr [.sym "f", .sym "a"]
+ 
+-private def multiSignatureAtoms : List Atom := [
++def multiSignatureAtoms : List Atom := [
+   .expr [.sym ":", .sym "f", arrowA],
+   .expr [.sym ":", .sym "f", arrowB],
+   .expr [.sym ":", .sym "a", .sym "A"]]
+ 
+-private def multiSignatureEnv : MinEnv :=
++def multiSignatureEnv : MinEnv :=
+   MinEnv.ofAtomsGT multiSignatureAtoms []
+ 
+ private theorem typePrep_empty_symbol (name : String) :
+@@ -101,7 +105,7 @@
+   refine ⟨⟨arrowA, [.sym "A"], .sym "RA", []⟩, ?_, rfl⟩
+   exact multiSignature_selection
+ 
+-private def reverseSignatureEnv : MinEnv :=
++def reverseSignatureEnv : MinEnv :=
+   MinEnv.ofAtomsGT [
+     .expr [.sym ":", .sym "f", arrowB],
+     .expr [.sym ":", .sym "f", arrowA],
+@@ -157,7 +161,7 @@
+     reverse_check_B_detailed, reverse_check_A_detailed,
+     FunctionTypeScanOutcome.prependErrors]
+ 
+-private def allFailedEnv : MinEnv :=
++def allFailedEnv : MinEnv :=
+   MinEnv.ofAtomsGT [
+     .expr [.sym ":", .sym "f", arrowA],
+     .expr [.sym ":", .sym "f", arrowB],
+@@ -215,7 +219,7 @@
+     FunctionTypeScanOutcome.prependErrors,
+     TypeCheckArgsError.toFunctionTypeError]
+ 
+-private def atomMaskEnv : MinEnv :=
++def atomMaskEnv : MinEnv :=
+   MinEnv.ofAtomsGT [
+     .expr [.sym ":", .sym "hold", .expr [.sym "->", .sym "Atom", .sym "Atom"]],
+     .expr [.sym ":", .sym "hold", .expr [.sym "->", .sym "A", .sym "Atom"]],
+@@ -260,7 +264,7 @@
+   · have hquoted : ((.sym "Atom" : Atom) != .sym "Atom") = false := by rfl
+     simp [argMask, instantiate_nil, hquoted]
+ 
+-private def mixedTupleEnv : MinEnv :=
++def mixedTupleEnv : MinEnv :=
+   MinEnv.ofAtomsGT [
+     .expr [.sym ":", .sym "f", .sym "Data"],
+     .expr [.sym ":", .sym "f", arrowB],
+--- a/MettaHyperonFull/Proofs/Preservation.lean
++++ b/MettaHyperonFull/Proofs/Preservation.lean
+@@ -16,7 +16,9 @@
+ Open obligations: none. Preservation holds over a fixed signature, so reflective programs that
+   rewrite their own :/<: facts are out of scope, as the scope note records.
+ -/
+-import MettaHyperonFull.Proofs.Substitution
++module
++
++public import MettaHyperonFull.Proofs.Substitution
+ 
+ /-!
+ # Metatheory: subject reduction (type preservation) for user-defined rewriting
+@@ -56,6 +58,8 @@
+ * The gradual wildcards `%Undefined%` and `Atom` enter through `WT.sub`, since both are universal
+   supertypes under `TypeEnv.inherits`.
+ -/
++
++@[expose] public section
+ 
+ namespace Metta
+ open Metta
+--- a/MettaHyperonFull/Proofs/Results.lean
++++ b/MettaHyperonFull/Proofs/Results.lean
+@@ -15,8 +15,10 @@
+   interpretFuel_nil, interpretFuel_zero_cons, interpretFuel_done, cartesian_cons, cartesian_length
+ Open obligations: none
+ -/
+-import Mathlib.Algebra.Group.Action.Defs
+-import MettaHyperonFull.Proofs.Basic
++module
++
++public import Mathlib.Algebra.Group.Action.Defs
++public import MettaHyperonFull.Proofs.Basic
+ 
+ /-!
+ # Metatheory: the abstract machine is deterministic
+@@ -37,6 +39,8 @@
+ the law governing `cartesian`, the helper that forms the product of the (nondeterministic)
+ argument-evaluation results in `mettaEval`.
+ -/
++
++@[expose] public section
+ 
+ namespace Metta
+ open Metta.Minimal
+--- a/MettaHyperonFull/Proofs/SpaceLaws.lean
++++ b/MettaHyperonFull/Proofs/SpaceLaws.lean
+@@ -15,7 +15,11 @@
+   Space.equalityRules_insert_visible
+ Open obligations: named-space and state-cell visibility are proved at the interpreter/world layer.
+ -/
+-import MettaHyperonFull.Proofs.Basic
++module
++
++public import MettaHyperonFull.Proofs.Basic
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+--- a/MettaHyperonFull/Proofs/Substitution.lean
++++ b/MettaHyperonFull/Proofs/Substitution.lean
+@@ -15,7 +15,9 @@
+   Subst.apply_compose
+ Open obligations: none
+ -/
+-import MettaHyperonFull.Proofs.Basic
++module
++
++public import MettaHyperonFull.Proofs.Basic
+ 
+ /-!
+ # Metatheory: substitution and instantiation
+@@ -29,6 +31,8 @@
+ variable-free atoms substitution is the identity, and the empty substitution is the identity
+ everywhere.
+ -/
++
++@[expose] public section
+ 
+ namespace Metta
+ 
+--- a/MettaHyperonFull/Proofs/TypeInferenceFreshening.lean
++++ b/MettaHyperonFull/Proofs/TypeInferenceFreshening.lean
+@@ -1,5 +1,7 @@
+-import Std.Data.String.ToNat
+-import MettaHyperonFull.Proofs.CaptureAvoidingFreshening
++module
++
++public import Std.Data.String.ToNat
++public import MettaHyperonFull.Proofs.CaptureAvoidingFreshening
+ 
+ /-!
+ # Capture-avoiding type-inference candidates
+@@ -15,6 +17,8 @@
+ name, and cannot share a private variable with the argument candidates against
+ which they are matched.
+ -/
++
++@[expose] public section
+ 
+ namespace Metta.Minimal
+ open Metta
+@@ -249,7 +253,7 @@
+     functionPosition functionType name hname
+   exact hfresh (List.mem_append_right _ harguments)
+ 
+-private def repeatedAnnotationArguments : List Atom :=
++def repeatedAnnotationArguments : List Atom :=
+   freshenArgumentTypes ["t"] 0 [.var "t", .var "t"]
+ 
+ /-- Capability canary: two independent argument annotations using the same
+--- a/MettaHyperonFull/Proofs/TypeSoundness.lean
++++ b/MettaHyperonFull/Proofs/TypeSoundness.lean
+@@ -18,7 +18,9 @@
+   numCmp_isBool, eqAtom_isBoolOrError
+ Open obligations: none. Subject reduction over user-defined =-rewriting is proved in Preservation.lean.
+ -/
+-import MettaHyperonFull.Proofs.Basic
++module
++
++public import MettaHyperonFull.Proofs.Basic
+ 
+ /-!
+ # Metatheory: gradual type system, permissiveness and faithful error reporting
+@@ -55,6 +57,8 @@
+ `=`-rewriting, with a context-indexed typing judgment for rule variables, is proved in
+ `Proofs/Preservation.lean` (`WT.subst`, `reduction_preserves_type`).
+ -/
++
++@[expose] public section
+ 
+ namespace Metta
+ open Metta.Minimal
+--- a/MettaHyperonFull/Proofs/WorldLaws.lean
++++ b/MettaHyperonFull/Proofs/WorldLaws.lean
+@@ -13,7 +13,11 @@
+ Open obligations: instruction-level add-atom/change-state visibility can cite these world laws and
+   the corresponding `interpretStack1` cases.
+ -/
+-import MettaHyperonFull.Proofs.SpaceLaws
++module
++
++public import MettaHyperonFull.Proofs.SpaceLaws
++
++@[expose] public section
+ 
+ namespace Metta
+ open Metta.Minimal
+--- a/MettaHyperonFull/Runtime/Parser.lean
++++ b/MettaHyperonFull/Runtime/Parser.lean
+@@ -15,7 +15,11 @@
+ Open obligations: float literals are IEEE 64-bit doubles, so values like `0.1` carry the usual binary
+   rounding.
+ -/
+-import MettaHyperonFull.Core.Atom
++module
++
++public import MettaHyperonFull.Core.Atom
++
++@[expose] public section
+ 
+ namespace Metta.Runtime
+ open Metta

@@ -1,5 +1,9 @@
-import Mettapedia.Logic.HostingStyles.AmbientRegions.AllHeaded
-import Mettapedia.Logic.HostingStyles.AmbientRegions.HeadedNested
+module
+
+public import Mettapedia.Logic.HostingStyles.AmbientRegions.AllHeaded
+public import Mettapedia.Logic.HostingStyles.AmbientRegions.HeadedNested
+
+@[expose] public section
 
 /-!
 # Every root step headed: what the presentation hosts, and what it pays
@@ -428,3 +432,5 @@ theorem allHeaded_weak_contained_static :
 #print axioms allHeaded_weak_contained_static
 
 end Mettapedia.Logic.HostingStyles.AmbientRegions
+
+end

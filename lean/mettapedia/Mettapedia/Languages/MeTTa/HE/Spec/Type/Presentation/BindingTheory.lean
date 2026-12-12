@@ -1,9 +1,15 @@
-import Mettapedia.Languages.MeTTa.MetavariableFrameStore
-import Mathlib.Data.Nat.Pairing
-import Std.Data.String.ToNat
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Completeness
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.PrincipalAlpha
-import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
+module
+
+public import Mettapedia.Languages.MeTTa.MetavariableFrameStore
+public import Mathlib.Data.Nat.Pairing
+public import Std.Data.String.ToNat
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Completeness
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.PrincipalAlpha
+public import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
+import all Init.Data.Repr
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.ModelTransport
 
@@ -2988,7 +2994,7 @@ open Mettapedia.Languages.MeTTa.HE
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.ModelTransport
 open Spec.Type RuntimeRefinement Theory
 
-private abbrev read (valuation : String → Metta.Atom) (atom : Atom) : Metta.Atom :=
+abbrev read (valuation : String → Metta.Atom) (atom : Atom) : Metta.Atom :=
   applyClassSolution valuation (encodeModelAtom atom)
 
 /-- A structural valuation satisfying a finite table absorbs its application.
@@ -3199,8 +3205,8 @@ theorem Spec.Bindings.ScopeObservation.LogicalMergeRel.he_model
 
 namespace Spec.Type.Presentation.BindingTheory.StructuralModelControls
 
-private def variableAlias : Bindings := ⟨[("left", .var "right")], []⟩
-private def equalityAlias : Bindings := ⟨[], [("left", "right")]⟩
+def variableAlias : Bindings := ⟨[("left", .var "right")], []⟩
+def equalityAlias : Bindings := ⟨[], [("left", "right")]⟩
 
 /-- The conservative lift includes values which have no native HE ground
 constructor. This control uses the structural unit payload explicitly. -/

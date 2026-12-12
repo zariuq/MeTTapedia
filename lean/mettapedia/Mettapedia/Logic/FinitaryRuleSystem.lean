@@ -1,19 +1,21 @@
-import Mettapedia.Logic.Derivation
-import Mettapedia.Logic.FinitaryRuleSystem.Tree
-import Mettapedia.Logic.FinitaryRuleSystem.FiniteModel
-import Mettapedia.Logic.FinitaryRuleSystem.FiniteModelCanary
-import Mettapedia.Logic.FinitaryRuleSystem.RuleHomomorphism
-import Mettapedia.Logic.FinitaryRuleSystem.RuleHomomorphismCanary
-import Mettapedia.Logic.FinitaryRuleSystem.RuleSystemOrder
-import Mettapedia.Logic.FinitaryRuleSystem.RuleSystemOrderCanary
-import Mettapedia.Logic.FinitaryRuleSystem.Initiality
-import Mettapedia.Logic.FinitaryRuleSystem.ListBranchedDerivation
-import Mettapedia.Logic.FinitaryRuleSystem.ListBranchedDerivationCanary
-import Mettapedia.Logic.FinitaryRuleSystem.BoundedConsistency
-import Mettapedia.Logic.FinitaryRuleSystem.ReplayPermutation
-import Mettapedia.Logic.FinitaryRuleSystem.ReplayPermutationCanary
-import Mettapedia.Logic.RuleConservativeExtension
-import Mettapedia.Logic.CertificateConservativeExtension
+module
+
+public import Mettapedia.Logic.Derivation
+public import Mettapedia.Logic.FinitaryRuleSystem.Tree
+public import Mettapedia.Logic.FinitaryRuleSystem.FiniteModel
+public import Mettapedia.Logic.FinitaryRuleSystem.FiniteModelCanary
+public import Mettapedia.Logic.FinitaryRuleSystem.RuleHomomorphism
+public import Mettapedia.Logic.FinitaryRuleSystem.RuleHomomorphismCanary
+public import Mettapedia.Logic.FinitaryRuleSystem.RuleSystemOrder
+public import Mettapedia.Logic.FinitaryRuleSystem.RuleSystemOrderCanary
+public import Mettapedia.Logic.FinitaryRuleSystem.Initiality
+public import Mettapedia.Logic.FinitaryRuleSystem.ListBranchedDerivation
+public import Mettapedia.Logic.FinitaryRuleSystem.ListBranchedDerivationCanary
+public import Mettapedia.Logic.FinitaryRuleSystem.BoundedConsistency
+public import Mettapedia.Logic.FinitaryRuleSystem.ReplayPermutation
+public import Mettapedia.Logic.FinitaryRuleSystem.ReplayPermutationCanary
+public import Mettapedia.Logic.RuleConservativeExtension
+public import Mettapedia.Logic.CertificateConservativeExtension
 
 /-!
 # Finitary rule systems

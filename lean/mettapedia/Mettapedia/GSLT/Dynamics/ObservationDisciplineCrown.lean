@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Dynamics.CompositeObservationPolicy
-import Mettapedia.GSLT.Dynamics.ObservationSchedulerSufficiency
-import Mettapedia.GSLT.Dynamics.ObservationTransport
-import Mettapedia.GSLT.LanguageDef.GradedObservationDiscipline
+module
+
+public import Mettapedia.GSLT.Dynamics.CompositeObservationPolicy
+public import Mettapedia.GSLT.Dynamics.ObservationSchedulerSufficiency
+public import Mettapedia.GSLT.Dynamics.ObservationTransport
+public import Mettapedia.GSLT.LanguageDef.GradedObservationDiscipline
 
 /-!
 # Collection capabilities and reachable policy support
@@ -17,6 +19,9 @@ boundary. Maximum-score selection uses the same reachable information
 criterion. Neither support nor compositionality is inferred from a readout's
 existence alone.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics
 

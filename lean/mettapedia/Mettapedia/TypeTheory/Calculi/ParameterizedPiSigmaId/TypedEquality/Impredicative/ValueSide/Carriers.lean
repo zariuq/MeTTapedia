@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Reading
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Denotation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Reading
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Denotation
 
 /-!
 # Carriers in the value model
@@ -21,6 +23,8 @@ carrier the pack of a non-dependent function type.
   the realizers of the function's meaning (`carrierPi_real`, C2). No
   membership is read.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSourceBridge
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSourceBridge
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-!
 # Parametric compressed-byte semantics bridge
@@ -9,6 +14,9 @@ Appendix-B numeric accumulator.  These theorems relate the two representations
 for complete byte families; they do not expand a compressed proof into a
 normal-label trace.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

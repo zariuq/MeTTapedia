@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.BiformTheoryGraph
-import Mettapedia.GSLT.LanguageDef.InstitutionConsequence
-import Mettapedia.TypeTheory.SimpleDependentInstitutionBridge
+module
+
+public import Mettapedia.GSLT.LanguageDef.BiformTheoryGraph
+public import Mettapedia.GSLT.LanguageDef.InstitutionConsequence
+public import Mettapedia.TypeTheory.SimpleDependentInstitutionBridge
+
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 

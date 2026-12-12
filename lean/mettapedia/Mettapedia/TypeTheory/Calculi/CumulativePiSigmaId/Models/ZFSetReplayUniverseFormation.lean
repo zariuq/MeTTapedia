@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayFormation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeReplay
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetTraceUniverseInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayFormation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeReplay
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetTraceUniverseInterpretation
 
 /-!
 # Universe formation for cumulative replay interpretation
@@ -12,6 +14,9 @@ identity codes are small at every level. Cumulativity gives inclusion, not
 equality of universe sets. These are the primitive/formation cases, not a
 global conversion or whole-derivation soundness assumption.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.Sets
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.ClosedChains
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetEliminators
-import Mettapedia.Logic.HOL.Embedding.ZFSetLiftedUniverseClosure
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.Sets
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.ClosedChains
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetEliminators
+public import Mettapedia.Logic.HOL.Embedding.ZFSetLiftedUniverseClosure
 
 /-!
 # The set model of the tower inside the sets
@@ -52,6 +54,9 @@ Lemmas that belong with the universe lift (`lift_insert`, `lift_numeral`, `lift_
 `range_mem_carrierCode`), with the closed universes (`Closed.insert_mem`) and with the
 universe models (`UniverseModel.headTyping_asymm`) are stated here under their names.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

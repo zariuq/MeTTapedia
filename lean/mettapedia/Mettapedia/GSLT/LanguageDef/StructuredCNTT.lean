@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.StructuredC
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.OSLF.StructuralModal.Formula
+module
+
+public import Mettapedia.GSLT.LanguageDef.StructuredC
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.OSLF.StructuralModal.Formula
 
 /-!
 # OSLF and native-type diagnostics for StructuredC
@@ -11,6 +13,9 @@ explicit primitive relation environment.  The positive and faulting examples
 exercise distinct operational fibres; the negative example confirms that a
 missing primitive fact cannot invent execution.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.StructuredCNTT
 
@@ -38,21 +43,21 @@ theorem no_value_statement_crossing :
       unaryCrossings language := by
   decide
 
-private def token (name : String) : Pattern := a name
-private def environmentZero : Pattern := a "structured-c:environment-empty"
-private def receiptZero : Pattern := a "structured-c:receipt-ready"
-private def demoVariable : Pattern :=
+def token (name : String) : Pattern := a name
+def environmentZero : Pattern := a "structured-c:environment-empty"
+def receiptZero : Pattern := a "structured-c:receipt-ready"
+def demoVariable : Pattern :=
   a "structured-c:identifier" [token "structured-c:demo-variable-name"]
-private def value : Pattern := a "structured-c:value-unit"
-private def environmentOne : Pattern :=
+def value : Pattern := a "structured-c:value-unit"
+def environmentOne : Pattern :=
   a "structured-c:environment-bind" [demoVariable, value, environmentZero]
-private def expression : Pattern :=
+def expression : Pattern :=
   a "structured-c:expression-constant" [value]
-private def statement : Pattern :=
+def statement : Pattern :=
   a "structured-c:assign" [demoVariable, expression]
-private def statementList : Pattern :=
+def statementList : Pattern :=
   consStatement statement nilStatements
-private def fault : Pattern :=
+def fault : Pattern :=
   a "structured-c:fault-engine" [token "structured-c:demo-fault-message"]
 
 /-- A finite adequate primitive handler for one successful assignment. -/

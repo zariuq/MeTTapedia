@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.InteractionCut
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.GSLT.LanguageDef.InteractionCut
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # A free constructor keeps its position
@@ -24,6 +26,9 @@ nowhere in an authored equation.  It is neither weaker nor stronger: it does
 not exclude a collapsing equation or a collection law, and it does exclude
 equations that mention the constructor below their head.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Chaitin.TuringInterpreter.Prefixes
-import Mettapedia.Languages.TuringMachine.MathlibBridge
+module
+
+public import Mettapedia.Languages.Chaitin.TuringInterpreter.Prefixes
+public import Mettapedia.Languages.TuringMachine.MathlibBridge
 
 /-!
 # Termination and output correspondence for the historical Lisp interpreter
@@ -10,6 +12,9 @@ strictly decreasing successful Lisp execution budget, so divergence cannot
 be replaced by a timeout or by a spurious returned value. All outer input
 and output observations are retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

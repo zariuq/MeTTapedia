@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiNamedAdequacy
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartnerControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiNamedAdequacy
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartnerControls
 
 /-!
 # Controls: named π at the front door
@@ -12,6 +14,9 @@ import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartnerControls
 - **A partner separates what has no step of its own**: `x(y).0` and `0` are not saturated reduction bisimilar in the
   named calculus (`receiver_not_inaction`), decided at the front door beside the named output `x⟨w⟩`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFamilySolved
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFamilyBranch
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFamilyTransport
-import Mettapedia.Logic.HOL.PredicateProductAbstraction
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFamilySolved
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFamilyBranch
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFamilyTransport
+public import Mettapedia.Logic.HOL.PredicateProductAbstraction
 
 /-!
 # Constructor function programs for the derived Vector-tree family
@@ -11,6 +13,9 @@ membership is constructed from their original field and Vector evidence.
 This is a HOL program and guard interface, not a source DTT substitution or
 a global source-universe interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -86,7 +91,7 @@ def solvedGuard : Term Const Γ ((E ⇒ E) ⇒ .prop) :=
   PredicateProducts.pi (given.predicate source)
     (weaken (IndexedVectorTreeStoredFamily.family given source numbers zero one successor tags bottom))
 
-private def solvedField : ProofSyntax Const
+def solvedField : ProofSyntax Const
     (.app (weaken (given.predicate source)) (.var .vz) :: weakenHyps (σ := E) Δ)
     (.app ((given.substitute (Subst.ofRename (Rename.weaken (σ := E)))).predicate (weaken source)) (.var .vz)) :=
   .castIndices rfl (congrArg (fun predicate => Term.app predicate (.var .vz))
@@ -96,7 +101,7 @@ private theorem solvedField_free :
     (solvedField given source (Δ := Δ)).FunctionExtensionalityFree :=
   (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr True.intro
 
-@[irreducible] private def solvedBodyMember : ProofSyntax Const
+@[irreducible] def solvedBodyMember : ProofSyntax Const
     (.app (weaken (given.predicate source)) (.var .vz) :: weakenHyps (σ := E) Δ)
     (.app (weaken (IndexedVectorTreeStoredFamily.family given source numbers zero one successor tags bottom))
       (solvedBody given source numbers zero one tags bottom)) :=
@@ -163,7 +168,7 @@ private theorem vectorCode_rename (rho : Rename Base Γ Ξ)
       NativeVectorAll.Reading.vectorCode original selection (HOL.rename rho predicate) (HOL.rename rho index) := by
   simp only [NativeVectorAll.Reading.vectorCode,HOL.rename,rename_weakenCtx]
 
-private def raiseTwo {X Y : Ty Base} : Rename Base Γ (Y :: X :: Γ) :=
+def raiseTwo {X Y : Ty Base} : Rename Base Γ (Y :: X :: Γ) :=
   fun {_type} index => .vs (.vs index)
 
 private theorem weakenTwice {X Y T : Ty Base} (term : Term Const Γ T) :
@@ -262,17 +267,17 @@ def branchGuard : Term Const Γ ((original.number ⇒ original.vector ⇒ origin
     (PredicateProducts.pi (vectorPredicate original selection input answer natural unitCode ordinals padding)
       (weaken (weaken (branchFamily original input answer natural unitCode ordinals padding))))
 
-private def numberArgument : Formula Const (original.number :: Γ) :=
+def numberArgument : Formula Const (original.number :: Γ) :=
   .app (PredicateProducts.full original.number) (.var .vz)
 
-private def vectorArgument : Formula Const (original.vector :: original.number :: Γ) :=
+def vectorArgument : Formula Const (original.vector :: original.number :: Γ) :=
   .app (weaken (vectorPredicate original selection input answer natural unitCode ordinals padding)) (.var .vz)
 
-private def numberHypotheses := numberArgument original :: weakenHyps (σ := original.number) Δ
-private def vectorHypotheses := vectorArgument original selection input answer natural unitCode ordinals padding ::
+def numberHypotheses := numberArgument original :: weakenHyps (σ := original.number) Δ
+def vectorHypotheses := vectorArgument original selection input answer natural unitCode ordinals padding ::
   weakenHyps (σ := original.vector) (numberHypotheses original (Δ := Δ))
 
-private def raiseProof {B : Type u} {C : Ty B → Type v} {Ω : Ctx B} {T : Ty B}
+def raiseProof {B : Type u} {C : Ty B → Type v} {Ω : Ctx B} {T : Ty B}
     {assumptions : List (Formula C Ω)} {claim : Formula C Ω}
     (proof : ProofSyntax C assumptions claim) (guard : Formula C (T :: Ω)) :
     ProofSyntax C (guard :: weakenHyps assumptions) (weaken claim) :=
@@ -285,7 +290,7 @@ private theorem raiseProof_free {B : Type u} {C : Ty B → Type v} {Ω : Ctx B} 
   simpa only [raiseProof,ProofSyntax.prepend,ProofSyntax.functionExtensionalityFree_mono,
     ProofSyntax.renameShared_eq,ProofSyntax.functionExtensionalityFree_rename] using free
 
-private def allGuardAt {B : Type u} {C : Ty B → Type v} {Ω : Ctx B} {T : Ty B}
+def allGuardAt {B : Type u} {C : Ty B → Type v} {Ω : Ctx B} {T : Ty B}
     {assumptions : List (Formula C Ω)} (predicate : Term C Ω (T ⇒ .prop)) (argument : Term C Ω T)
     (proof : ProofSyntax C assumptions (.all (.app (weaken predicate) (.var .vz)))) :
     ProofSyntax C assumptions (.app predicate argument) :=
@@ -300,7 +305,7 @@ private theorem allGuardAt_free {B : Type u} {C : Ty B → Type v} {Ω : Ctx B} 
   unfold allGuardAt
   exact (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr free
 
-private def numeric (recognition : ProofSyntax Const Δ (numberRecognition natural)) :
+def numeric (recognition : ProofSyntax Const Δ (numberRecognition natural)) :
     ProofSyntax Const (vectorHypotheses original selection input answer natural unitCode ordinals padding (Δ := Δ))
       (.app (HOL.rename raiseTwo natural) (.var (.vs .vz))) :=
   allGuardAt (HOL.rename raiseTwo natural) (.var (.vs .vz))
@@ -318,7 +323,7 @@ private theorem numeric_free (recognition : ProofSyntax Const Δ (numberRecognit
   apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
   exact raiseProof_free _ _ (raiseProof_free _ _ free)
 
-private theorem familyAtTwo :
+theorem familyAtTwo :
     weaken (σ := original.vector) (weaken (σ := original.number)
       (branchFamily original input answer natural unitCode ordinals padding)) =
     IndexedVectorTreeStoredFamily.family (input.substitute (Subst.ofRename raiseTwo))
@@ -327,7 +332,7 @@ private theorem familyAtTwo :
   (weakenTwice _).trans (IndexedVectorTreeStoredFamilyTransport.family_rename
     input answer natural original.zero unitCode original.successor ordinals padding raiseTwo)
 
-@[irreducible] private def vectorEvidence : ProofSyntax Const
+@[irreducible] def vectorEvidence : ProofSyntax Const
     (vectorHypotheses original selection input answer natural unitCode ordinals padding (Δ := Δ))
     (.app (NativeVectorAll.Reading.vectorCode original selection
       (IndexedVectorTreeStoredFamily.family (input.substitute (Subst.ofRename raiseTwo))
@@ -356,7 +361,7 @@ private theorem vectorEvidence_free :
   simp only [ProofSyntax.functionExtensionalityFree_castIndices]
   trivial
 
-@[irreducible] private def branchBodyMember
+@[irreducible] def branchBodyMember
     (recognition : ProofSyntax Const Δ (numberRecognition natural))
     (premises : (arrays original elementSelection arraySelection).ComputationPremises Δ)
     (arithmetic : SuccessorOrder.PeanoEvidence original.successor original.zero Δ) :

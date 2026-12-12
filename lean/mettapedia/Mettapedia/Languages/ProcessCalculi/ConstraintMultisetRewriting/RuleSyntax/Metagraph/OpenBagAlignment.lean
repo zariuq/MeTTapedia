@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OpenBagProfiles
-import Mettapedia.Logic.LP.TermEquality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OpenBagProfiles
+public import Mettapedia.Logic.LP.TermEquality
 
 /-! # Exact relative variants without enumerating root permutations
 Cache a list of compatible target names for each source name. At a search
 prefix, mark *all* aligned names together and reject incompatible bags.
 At a leaf, validate the actual whole-bag renaming. Neither matching unary
 profiles nor matching a hash is an acceptance certificate. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OpenBagAlignment
 open Mettapedia.Logic.LP UnificationRenaming NameAlignment OpenBagVariants OpenBagProfiles
 variable {σ : LPSignature} [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
@@ -28,7 +33,7 @@ theorem job_candidates {F : Finset σ.vars} {xs ys : List (Term σ)} {e : Equiv.
   exact ⟨_,List.mem_filter.mpr ⟨List.mem_map_of_mem (f := fun y => (y,incidence F ys y)) avail,
     decide_eq_true (incidence_transport h x)⟩,rfl⟩
 
-private def finish (F : Finset σ.vars) (xs ys : List (Term σ)) (as_ bs : List σ.vars) :
+def finish (F : Finset σ.vars) (xs ys : List (Term σ)) (as_ bs : List σ.vars) :
     Option (Word σ.vars) := do
   let ms ← align F as_ bs
   if (xs.map (rename (perm ms))).Perm ys then some ms else none

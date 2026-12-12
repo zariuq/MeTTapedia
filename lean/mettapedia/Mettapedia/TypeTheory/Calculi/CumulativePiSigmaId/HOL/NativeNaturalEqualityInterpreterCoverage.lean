@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalEqualityInterpreter
-import Mettapedia.Logic.DerivationList
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalEqualityInterpreter
+public import Mettapedia.Logic.DerivationList
 
 /-!
 # Compositional coverage of annotated equality instructions
@@ -9,6 +11,9 @@ recursive premises are successful readings of the indicated child
 certificates; source formation and local-rule validity are separately checked
 by the admission program. Natural and beta leaves use their proved readers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

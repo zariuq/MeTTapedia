@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxRawOperations
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationReadout
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxRawOperations
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationReadout
 
 /-!
 # Complete native readings of raw closed operations
@@ -8,6 +10,8 @@ The local object and body readings compute the complete arrow produced by
 currying or function application. The comparison includes both function
 arguments and the ambient stage, before passing to the generated quotient.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.Attention
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.RoutingExpansion
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.Attention
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.RoutingExpansion
 
 /-!
 # Prefix-prompt attention and its exact preservation boundary
@@ -23,6 +25,9 @@ The source's learned general and expert prompts, task-key matching, prompt
 placement across transformer layers, and empirical rehearsal-free
 continual-learning claims are outside this scalar attention theorem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

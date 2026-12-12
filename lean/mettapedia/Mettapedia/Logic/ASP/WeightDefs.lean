@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ASP.WeightRules
-import Mettapedia.Logic.ASP.HallStep
+module
+
+public import Mettapedia.Logic.ASP.WeightRules
+public import Mettapedia.Logic.ASP.HallStep
 
 /-!
 # Programs with weight definitions
@@ -40,6 +42,8 @@ on its positive literals (`DefProgram.PosDep`, `DefProgram.Acyclic`).
 The correspondence with the normalization by sequential weight counters is in
 `WeightDefsNormalize`; acyclicity is exactly what it needs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

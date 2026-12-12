@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.SevenVirtues.Completeness
-import Mettapedia.Logic.HOL.SevenVirtues.Expressiveness
-import Mathlib.GroupTheory.Perm.Basic
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import Mettapedia.Logic.HOL.SevenVirtues.Completeness
+public import Mettapedia.Logic.HOL.SevenVirtues.Expressiveness
+public import Mathlib.GroupTheory.Perm.Basic
+public import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # Virtue 6: one sentence separates standard from general validity
@@ -40,6 +42,8 @@ model every admissible injection of the atoms is onto: the sentence `finite ι`
 holds although there are infinitely many atoms
 (`permutationModel_finite_but_infinite`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

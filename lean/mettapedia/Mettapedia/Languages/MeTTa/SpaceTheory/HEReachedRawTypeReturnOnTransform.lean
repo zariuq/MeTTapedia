@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReachedRawTypeReturn
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.HEMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReachedRawTypeReturn
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.HEMachine
+
+@[expose] public section
 
 /-!
 # The reached late argument diagnostic on Transform
@@ -30,15 +34,15 @@ open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsS
 open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits (labels)
 open Mettapedia.Machines.ProgressObservation (observePath)
 
-private def noNative : Spec.Eval.GroundedDispatch where
+def noNative : Spec.Eval.GroundedDispatch where
   executable := fun _ => False
   outcome := fun _ _ _ => False
 
 def environment : WorldEnvironment Space Unit :=
   .readOnly ⟨fun _ => .int 0, fun _ => .int 0, fun _ _ _ _ _ => False⟩ noNative scopedLookup
 
-private def operand : Entry.Value := .symbol "b"
-private def diagnostic : Result := (.ofAtom laterDiagnostic, Frame.empty)
+def operand : Entry.Value := .symbol "b"
+def diagnostic : Result := (.ofAtom laterDiagnostic, Frame.empty)
 
 def reported : Result := publishResult .ready call (readResult .ready diagnostic)
 
@@ -152,3 +156,5 @@ theorem the_demand_from_scope_exit_publishes_the_late_diagnostic
 #print axioms the_demand_from_scope_exit_publishes_the_late_diagnostic
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedRawTypeReturnOnTransform
+
+end

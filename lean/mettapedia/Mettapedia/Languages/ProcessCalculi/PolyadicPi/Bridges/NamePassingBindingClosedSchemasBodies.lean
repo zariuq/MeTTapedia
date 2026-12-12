@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedComparison
-import Mathlib.CategoryTheory.Monoidal.Closed.InternalCurrying
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedComparison
+public import Mathlib.CategoryTheory.Monoidal.Closed.InternalCurrying
 
 /-!
 # Complete function-valued schema bodies
@@ -11,6 +13,9 @@ two-binder program object. The first raw binder is the return name and the
 second is the reference name. Both positions and every future arrow remain
 in the comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

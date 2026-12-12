@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ContextualRecursiveSpaceProofs
+module
+
+public import Mettapedia.Logic.HOL.ContextualRecursiveSpaceProofs
 
 /-!
 # Instantiating a constructor's three retained scope variables
@@ -7,6 +9,9 @@ The tag, payload and child array replace their original bound variables.
 Ambient variables follow the supplied substitution. Every constructor-frame
 substitution factors through this construction without an injectivity premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

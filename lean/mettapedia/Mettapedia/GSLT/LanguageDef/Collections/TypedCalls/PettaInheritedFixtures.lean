@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedBoundary
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckpointFixtures
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedBoundary
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckpointFixtures
 
 /-!
 # Source-reached body regions with older work and a real collection parent
@@ -10,6 +12,9 @@ the host frontier. The nested variant starts that first call through collapse,
 so its typed activation and inherited handoff genuinely occur at scope depth
 two. Ready states below are obtained by running the actual named-call entry.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

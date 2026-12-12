@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthFamily
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance4UnderControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthFamily
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance4UnderControls
 
 /-!
 # Abstraction depth: gap witnesses and controls
@@ -25,6 +27,9 @@ fragment, and the η-depth family is stuck in its first round at budgets 16 and 
 and `x` have distinct skeletons, but the clash reader reads skeletons only at a rigid base type, and the flexible-base
 readers only spines of one local.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

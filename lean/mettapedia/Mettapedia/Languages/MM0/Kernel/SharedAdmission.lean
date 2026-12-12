@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Kernel.ProofSharing
-import Mettapedia.Languages.MM0.Kernel.SpecificationChecking
+module
+
+public import Mettapedia.Languages.MM0.Kernel.ProofSharing
+public import Mettapedia.Languages.MM0.Kernel.SpecificationChecking
 
 /-!
 # Admitting MM0 theorems with checked local sharing
@@ -12,6 +14,8 @@ the runtime need not construct an expanded proof tree.
 
 This module does not establish a byte decoder or MeTTa execution theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

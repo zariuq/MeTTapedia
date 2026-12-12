@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.PlainBnfStructuredDenotation
-import Mettapedia.GSLT.LanguageDef.CettaWireTerm
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfStructuredDenotation
+public import Mettapedia.GSLT.LanguageDef.CettaWireTerm
+public import Mathlib.Tactic
 
 /-!
 # Exact physical codec for structured plain-BNF values
@@ -16,6 +18,8 @@ scalar validity must all agree.  Grammar admission remains separate from wire
 decoding, so properties such as unique definitions and resolved references do
 not appear here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

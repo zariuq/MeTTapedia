@@ -1,6 +1,11 @@
-import Mettapedia.PLN.Bridges.GSLT.BayesianInferenceController
+module
+
+public import Mettapedia.PLN.Bridges.GSLT.BayesianInferenceController
 
 /-! # Learning search-action preferences and paying for useful computation -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

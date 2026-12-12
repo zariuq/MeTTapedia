@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.Core.ProgrammableSpace
-import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2Matching
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxUTF8
+module
+
+public import Mettapedia.GSLT.Core.ProgrammableSpace
+public import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2Matching
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxUTF8
+
+@[expose] public section
 
 /-!
 # A source-bound MM2 language for programmable spaces
@@ -225,3 +229,5 @@ theorem rendered_bytes_load_exactly {program : List Atom} {rendered : String}
   exact ⟨parsed, exactAtoms, congrArg load exactAtoms⟩
 
 end Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2
+
+end

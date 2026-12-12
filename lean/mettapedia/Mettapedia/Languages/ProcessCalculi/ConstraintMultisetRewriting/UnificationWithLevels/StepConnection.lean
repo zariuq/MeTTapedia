@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.PatternSolverControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.PatternSolverControls
 
 /-!
 # Postponed constraints in the step's knowledge, and what admission's `solvable` means
@@ -44,6 +46,8 @@ proposition the core never computes. With an exact run it is `Solvable` of the r
 The third verdict is not a default for either of the others: a postponed run can start from a
 solvable store (`undecided_solvable`) or from an unsolvable one (`undecided_unsolvable`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

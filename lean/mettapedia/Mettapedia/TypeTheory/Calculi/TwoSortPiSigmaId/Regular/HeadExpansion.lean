@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.CandidateCoherence
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.CandidateCoherence
 
 /-!
 # Exact head expansion for regular reducibility
@@ -10,6 +12,9 @@ exact expansion principles required by the beta and pair-projection rules.  Each
 principle carries accessibility of every component whose internal reductions can
 still be chosen before the head step.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Agda.Structural.StaticSubstitution
-import Mettapedia.Languages.Agda.Structural.StaticConstructors
-import Mettapedia.OSLF.Syntax.BindingTelescopeRenaming
+module
+
+public import Mettapedia.Languages.Agda.Structural.StaticSubstitution
+public import Mettapedia.Languages.Agda.Structural.StaticConstructors
+public import Mettapedia.OSLF.Syntax.BindingTelescopeRenaming
 
 /-!
 # Renaming actual static rule trees
@@ -11,6 +13,9 @@ reuse it without replacing their recursive evidence by canonical-only trees.
 The variable boundary requires compatible telescope lookups and a formed
 target context. No arbitrary raw substitution is declared type preserving.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -37,12 +42,12 @@ def RenamingAction (D : Judgment → Type) : Judgment → Type
         D (termEqual Δ (bind ρ.asSub t.code) (bind ρ.asSub u.code) (bind ρ.asSub A))
   | .substitution _ _ _ => Empty
 
-private theorem bind_lift_projection {n m : Nat} (σ : RawSub n m) (t : RawTm n) :
+theorem bind_lift_projection {n m : Nat} (σ : RawSub n m) (t : RawTm n) :
     bind (Telescope.lift σ) (bind (Telescope.projection (S := sig) .term n) t) =
       bind (Telescope.projection (S := sig) .term m) (bind σ t) :=
   (TermBody.open_substitute σ (.noBind t)).symm
 
-private theorem bind_lift_zero {n m : Nat} (σ : RawSub n m) :
+theorem bind_lift_zero {n m : Nat} (σ : RawSub n m) :
     bind (Telescope.lift σ) (.var .zero : RawTm (n + 1)) =
       (.var .zero : RawTm (m + 1)) := rfl
 

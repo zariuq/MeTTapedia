@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentWorklistFamily
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentWorklistFamily
 
 /-!
 # Preparation leaves a stopped store unchanged
@@ -15,6 +17,9 @@ normalizer returns a stopped code itself, at every budget at which it returns an
 On such a store the fragment round is the decomposition round followed by rotation
 (`fragmentRound_view_stopped`): preparation adds nothing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -34,7 +34,11 @@ The seam laws proved here:
 Together: **`?Unknown` preserves execution without licensing typed
 optimization** (`unknown_preserves_execution_without_license`).
 -/
-import Mettapedia.Languages.MeTTa.PeTTa.TypecheckV3Core
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.TypecheckV3Core
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.TypecheckV3Seam
 

@@ -1,0 +1,516 @@
+--- a/native/tcalc/tcalc_core.h
++++ b/native/tcalc/tcalc_core.h
+@@ -333,6 +333,25 @@
+  * every over a set store, of a program that propagates, from atoms of fixed
+  * terms; tcalc_core.c, section 7), rather than state by state. */
+ bool tc_explore_by_delta(TcProgram *program, const TcInterpretation *how);
++/* An append-only host for the existing delta runner. A successful append
++ * installs its distinct, fresh terms in the supplied order. Scan offers
++ * their ordinals in [lo, hi), at most once each. Head zero selects any atom;
++ * otherwise the relation and the positional keys restrict the scan.
++ * Candidates may overapproximate; the tcalc plan still unifies each one.
++ * The host is empty at entry and private to this exploration. */
++typedef struct {
++    void *store;
++    bool (*append)(void *store, const TcTerms *terms, const TcTerm *atoms, size_t count);
++    bool (*scan)(void *store, const TcTerms *terms, TcTerm head, uint32_t length,
++                 const uint32_t *paths, const TcTerm *keys, uint32_t key_count,
++                 uint32_t lo, uint32_t hi,
++                 bool (*offer)(void *context, uint32_t position), void *context);
++} TcDeltaHost;
++
++/* The same delta run and observer on the host's append and scan operations.
++ * NULL for an unsupported interpretation. */
++TcOutcomes *tc_explore_delta_host(TcProgram *program, const TcInterpretation *how,
++                                 const TcDeltaHost *host);
+ /* One step instead of an exploration: the states that one step of the
+  * interpretation's discipline reaches from the state `atoms` (atoms of the
+  * program's terms, with unknowns of that state), each once, read with the
+--- a/native/tcalc/tcalc_core.c
++++ b/native/tcalc/tcalc_core.c
+@@ -805,6 +805,7 @@
+      * it makes to `next` */
+     bool delta;
+     DeltaStore delta_store;
++    const TcDeltaHost *delta_host;
+     /* while a rule's plan runs: whether its steps decide its checks (the
+      * protocol then asks none) */
+     bool plan_checked;
+@@ -1077,6 +1078,9 @@
+  * lo .. hi-1 (tcalc_delta.c). */
+ static bool delta_probe(Explorer *x, uint32_t probe, uint32_t base, uint32_t lo, uint32_t hi, DeltaCursor *c);
+ static uint32_t delta_next(const Explorer *x, DeltaCursor *c);
++static void delta_close_cursor(DeltaCursor *c) {
++    if (c->hosted) free(c->positions);
++}
+ static inline TcTerm delta_atom(const DeltaStore *s, size_t i) { return s->atom[i]; }
+ 
+ /* Whether a check holds at every solution of what the solver now holds, over
+@@ -1227,8 +1231,11 @@
+             x->solver.failed = true;
+             return false;
+         }
+-        for (uint32_t at; (at = delta_next(x, &atoms)) != UINT32_MAX;)
+-            if (!check_atom(x, c, base, pattern, delta_atom(&x->delta_store, at), &equal)) return false;
++        bool holds = true;
++        for (uint32_t at; holds && (at = delta_next(x, &atoms)) != UINT32_MAX;)
++            holds = check_atom(x, c, base, pattern, delta_atom(&x->delta_store, at), &equal);
++        delta_close_cursor(&atoms);
++        if (!holds) return false;
+     } else {
+         Candidates atoms;
+         if (!cand_probe(x, probe, base, NO_OCCURRENCE, &atoms)) {
+@@ -2006,10 +2013,11 @@
+     if (x->delta) {   /* the one store's atoms in the window */
+         DeltaCursor atoms;
+         if (!delta_probe(x, probe, 0, lo, hi, &atoms)) { x->solver.failed = true; return false; }
+-        for (uint32_t at; (at = delta_next(x, &atoms)) != UINT32_MAX;)
+-            if (!plan_atom(x, run, k, pattern, pattern_k, occurrence(delta_atom(&x->delta_store, at), 0)))
+-                return false;
+-        return true;
++        bool ok = true;
++        for (uint32_t at; ok && (at = delta_next(x, &atoms)) != UINT32_MAX;)
++            ok = plan_atom(x, run, k, pattern, pattern_k, occurrence(delta_atom(&x->delta_store, at), 0));
++        delta_close_cursor(&atoms);
++        return ok;
+     }
+     Candidates atoms;
+     if (!cand_probe(x, probe, 0, bound, &atoms)) { x->solver.failed = true; return false; }
+@@ -2709,6 +2717,12 @@
+     return true;
+ }
+ 
++bool tc_explore_by_delta(TcProgram *program, const TcInterpretation *how) {
++    if (!program || !how) return false;
++    Explorer x = {.terms = program->terms, .program = program_view(program), .how = *how};
++    return delta_admits(&x, program->atom, program->atoms);
++}
++
+ /* The successors of state q, matched at its view.  False when memory ran
+  * out. */
+ static bool expand(Explorer *x, uint32_t q, Successors *next) {
+@@ -2937,17 +2951,17 @@
+  * The run of a program that propagates, by delta (above), is tcalc_delta.c. */
+ #include "tcalc_delta.c"
+ 
+-TcOutcomes *tc_explore(TcProgram *program, const TcInterpretation *how) {
++static TcOutcomes *explore(TcProgram *program, const TcInterpretation *how, const TcDeltaHost *host) {
+     TcOutcomes *o = calloc(1, sizeof *o);
+     if (!o) return NULL;
+     *o = (TcOutcomes){0};
+     o->memory_ok = true;
+     if (how->backend==TC_BACKEND_C && how->step==TC_STEP_ONE && how->shortcuts!=TC_SHORTCUTS_NONE) resident_prepare(program);
+     bool planned = plans_prepare(program);   /* the rules' plans, chosen once (tcalc_plan.c) */
+-    Explorer x = {.terms = program->terms, .program = program_view(program),
++    Explorer x = {.terms = program->terms, .program = program_view(program), .delta_host = host,
+                   .how = *how, .budget = {.limit = how->budget}};
+     bool ok = planned && explorer_start(&x), finished = false;
+-    if (ok && delta_admits(&x, program->atom, program->atoms)) {   /* one store, by delta */
++    if (ok && (host || delta_admits(&x, program->atom, program->atoms))) {   /* one store, by delta */
+         ok = delta_run(&x, program->atom, program->atoms, o, &finished);
+         o->finished = ok && finished;
+         o->disagreed = x.disagreed;
+@@ -3022,6 +3036,16 @@
+     }
+ }
+ 
++TcOutcomes *tc_explore(TcProgram *program, const TcInterpretation *how) {
++    return explore(program, how, NULL);
++}
++
++TcOutcomes *tc_explore_delta_host(TcProgram *program, const TcInterpretation *how,
++                                 const TcDeltaHost *host) {
++    if (!host || !host->append || !host->scan || !tc_explore_by_delta(program, how)) return NULL;
++    return explore(program, how, host);
++}
++
+ TcOutcomes *tc_successors(TcProgram *program, const TcInterpretation *how,
+                           const TcTerm *atoms, size_t n) {
+     if (n) {
+--- a/native/tcalc/tcalc_store.c
++++ b/native/tcalc/tcalc_store.c
+@@ -1253,6 +1253,9 @@
+     bool scan;          /* every position                                 */
+     uint32_t at;        /* scan: the next position + 1                    */
+     uint32_t entry;     /* the list's next entry + 1, 0 when none is left */
++    bool hosted;
++    uint32_t *positions;
++    size_t positions_len, positions_cap;
+ } DeltaCursor;
+ 
+ static void delta_free(DeltaStore *s) {
+--- a/native/tcalc/tcalc_delta.c
++++ b/native/tcalc/tcalc_delta.c
+@@ -258,6 +258,7 @@
+     size_t mask = s->member_cap - 1, h = place_hash(atom, 0) & mask;
+     while (s->member[h]) h = (h + 1) & mask;
+     s->member[h] = atom;
++    if (x->delta_host) return true;   /* the host supplies probes; keep only the ordinal log */
+     TcNode rn = term_node(x->terms, atom);
+     if (!rn.head || rn.kind != TC_EXPRESSION) return true;
+     uint32_t run = run_of_atom(&x->places, x->terms, atom, true);
+@@ -270,6 +271,17 @@
+     return delta_add_indexes(x, run, atom, position);
+ }
+ 
++static bool delta_offer_position(void *context, uint32_t position) {
++    DeltaCursor *c = context;
++    return c->lo <= position && position < c->hi &&
++        tc_push_u32(realloc, &c->positions, &c->positions_len, &c->positions_cap, position);
++}
++
++static int delta_position_order(const void *p, const void *q) {
++    uint32_t a = *(const uint32_t *)p, b = *(const uint32_t *)q;
++    return (a < b) - (a > b);
++}
++
+ /* ---- The atoms a probe meets ---------------------------------------------------
+  * A probe (section 5) over the one store: its relation's list, or the list of
+  * its index's key node of its keys, at positions lo .. hi-1, the latest
+@@ -288,6 +300,24 @@
+     } else
+         for (uint32_t l = 0; l < probe_level(v, probe); l++, keys++)
+             if (!term_node(t, key[l] = walk(t, &x->solver, probe_key(v, probe, l), base)).ground) break;
++    if (x->delta_host) {
++        uint32_t path[INDEX_PATHS] = {0};
++        if (head && keys) {
++            uint32_t index = probe_index(v, probe);
++            IndexShape shape = index_shape(v, index);
++            keys = shape_kept(&shape, keys);
++            for (uint32_t i = 0; i < keys; i++) path[i] = index_path_at(v, index, i);
++        }
++        c->hosted = true;
++        if (!x->delta_host->scan(x->delta_host->store, t, head, length, path, key, keys,
++                                 lo, hi, delta_offer_position, c)) {
++            delta_close_cursor(c);
++            return false;
++        }
++        if (c->positions_len > 1)
++            qsort(c->positions, c->positions_len, sizeof *c->positions, delta_position_order);
++        return true;
++    }
+     if (!head) {   /* a relation of no symbol head: every position */
+         c->scan = true;
+         c->at = hi;
+@@ -314,6 +344,12 @@
+  * them. */
+ static uint32_t delta_next(const Explorer *x, DeltaCursor *c) {
+     const DeltaStore *s = &x->delta_store;
++    if (c->hosted) {
++        if (c->at >= c->positions_len) return UINT32_MAX;
++        uint32_t next = c->positions[c->at++];
++        while (c->at < c->positions_len && c->positions[c->at] == next) c->at++;
++        return next;
++    }
+     if (c->scan) return c->at > c->lo ? --c->at : UINT32_MAX;
+     while (c->entry) {
+         uint32_t position = entry_position(s, c->entry - 1);
+@@ -551,6 +587,8 @@
+         for (size_t i = 0; i < initials; i++)
+             if (!delta_has(&x->delta_store, initial[i]) && !delta_add(x, initial[i])) return false;
+     }
++    if (x->delta_host && !x->delta_host->append(x->delta_host->store, x->terms,
++            x->delta_store.atom, x->delta_store.atoms)) return false;
+     if (!delta_joins(x)) return false;
+     uint32_t delta_lo = 0;
+     for (;;) {
+@@ -586,6 +624,8 @@
+             break;
+         }
+         delta_lo = (uint32_t)x->delta_store.atoms;
++        if (x->delta_host && !x->delta_host->append(x->delta_host->store, x->terms,
++                x->next, x->next_len)) return false;
+         for (size_t i = 0; i < x->next_len; i++)
+             if (!delta_add(x, x->next[i])) return false;
+         states++;
+--- a/native/tcalc/tcalc_space.c
++++ b/native/tcalc/tcalc_space.c
+@@ -22,10 +22,9 @@
+  *     moved to each state it expands: the atoms it lacks are added and the
+  *     atoms it does not hold are removed, through the space's own add and
+  *     remove, and its hash is kept with each.
+- * Run here: step one over a multiset store, its outcomes observed, on the C
+- * backend, from atoms without unknowns whose firings make atoms without
+- * unknowns.  Any other interpretation is refused before anything is printed;
+- * a firing that makes an atom with unknowns refuses the run. */
++ * Step one uses the state explorer below. Propagating every/set uses the
++ * core's delta runner with one append-only native set. Neither route reads
++ * an interpretation it cannot implement. */
+ #define _POSIX_C_SOURCE 200809L
+ 
+ #include "tcalc_space.h"
+@@ -724,6 +723,131 @@
+     return sp_intern(r, hash, r->built, len);
+ }
+ 
++/* ---- The native set for the core's delta runner --------------------------
++ * The ordinal log and the semi-naive windows belong to the core. Native
++ * occurrence slots have the same order as that log. We check the new suffix
++ * after publication; no cursor is live while it is written. */
++static bool sp_delta_append(void *store, const TcTerms *terms, const TcTerm *atoms, size_t count) {
++    SpRun *r = store;
++    if (terms != r->terms) return false;
++    if (!count) return true;
++    CettaIndex before = space_length64(&r->space);
++    if (before > UINT32_MAX || count > UINT32_MAX - before ||
++        count > SIZE_MAX / sizeof(AtomId)) return false;
++    AtomId *ids = malloc(count * sizeof *ids);
++    if (!ids) return false;
++    bool ok = true;
++    for (size_t i = 0; ok && i < count; i++)
++        ok = (ids[i] = sp_atom(r, atoms[i])) != CETTA_ATOM_ID_NONE;
++    if (ok) ok = space_add_alpha_keys_batch(&r->space, ids, count);
++    if (ok) {
++        space_dense_settle(&r->space, SYMBOL_ID_NONE);
++        ok = space_length64(&r->space) == before + count;
++        for (size_t i = 0; ok && i < count; i++)
++            ok = space_get_atom_id_at64(&r->space, before + i) == ids[i];
++        if (!ok) r->refusal = "the native delta store did not preserve append order";
++    }
++    if (ok) cetta_runtime_stats_add(CETTA_RUNTIME_COUNTER_TCALC_SPACE_OCCURRENCE_ADD, count);
++    free(ids);
++    return ok;
++}
++
++/* The plan's path is packed as argument | (item+1)<<10 | (item+1)<<20. */
++static AtomId sp_delta_key(const TermUniverse *u, AtomId atom, uint32_t path) {
++    for (uint32_t depth = 0; depth < 3; depth++, path >>= 10) {
++        uint32_t i = path & 1023u;
++        if (depth && !i) break;
++        if (depth) i--;
++        if (tu_kind(u, atom) != ATOM_EXPR || i >= tu_arity(u, atom)) return CETTA_ATOM_ID_NONE;
++        atom = tu_child(u, atom, i);
++    }
++    return atom;
++}
++
++static bool sp_delta_meets(const TermUniverse *u, AtomId atom, AtomId head, uint32_t length,
++                            const uint32_t *paths, const AtomId *keys, uint32_t nkeys) {
++    if (tu_kind(u, atom) != ATOM_EXPR || tu_arity(u, atom) != length ||
++        tu_child(u, atom, 0) != head) return false;
++    for (uint32_t k = 0; k < nkeys; k++)
++        if (sp_delta_key(u, atom, paths[k]) != keys[k]) return false;
++    return true;
++}
++
++/* A typical delta is a short suffix. For a small window, walking just its
++ * slots costs less than opening the index and discarding older positions. */
++enum { SP_DELTA_SHORT_WINDOW = 8 };
++
++static bool sp_delta_scan(void *store, const TcTerms *terms, TcTerm head, uint32_t length,
++                          const uint32_t *paths, const TcTerm *keys, uint32_t nkeys,
++                          uint32_t lo, uint32_t hi,
++                          bool (*offer)(void *, uint32_t), void *context) {
++    SpRun *r = store;
++    CettaIndex count = space_length64(&r->space);
++    if (terms != r->terms || lo > hi || hi > count || nkeys > TC_PLAN_KEYS) return false;
++    cetta_runtime_stats_inc(CETTA_RUNTIME_COUNTER_TCALC_SPACE_PROBE);
++    if (!head) {
++        for (uint32_t i = lo; i < hi; i++)
++            if (space_get_atom_id_at64(&r->space, i) == CETTA_ATOM_ID_NONE ||
++                !offer(context, i)) return false;
++        cetta_runtime_stats_add(CETTA_RUNTIME_COUNTER_TCALC_SPACE_CANDIDATE, hi - lo);
++        return true;
++    }
++    if (!length) return false;
++    AtomId head_id = sp_atom(r, head);
++    if (head_id == CETTA_ATOM_ID_NONE) return false;
++    AtomId key_ids[TC_PLAN_KEYS];
++    for (uint32_t k = 0; k < nkeys; k++)
++        if ((key_ids[k] = sp_atom(r, keys[k])) == CETTA_ATOM_ID_NONE) return false;
++    if (hi - lo <= SP_DELTA_SHORT_WINDOW) {
++        for (uint32_t i = lo; i < hi; i++) {
++            AtomId atom = space_get_atom_id_at64(&r->space, i);
++            if (atom == CETTA_ATOM_ID_NONE ||
++                (sp_delta_meets(&r->universe, atom, head_id, length, paths, key_ids, nkeys) &&
++                 !offer(context, i))) return false;
++        }
++        cetta_runtime_stats_add(CETTA_RUNTIME_COUNTER_TCALC_SPACE_CANDIDATE, hi - lo);
++        return true;
++    }
++    ArenaMark mark = arena_mark(&r->scratch);
++    Atom **items = arena_alloc(&r->scratch, (size_t)length * sizeof *items);
++    bool ok = items != NULL;
++    for (uint32_t i = 0; ok && i < length; i++) {
++        AtomId fixed = i == 0 ? head_id : CETTA_ATOM_ID_NONE;
++        for (uint32_t k = 0; i && k < nkeys; k++)
++            if (paths[k] == i) fixed = key_ids[k];   /* nested keys are tested below */
++        items[i] = fixed != CETTA_ATOM_ID_NONE ? term_universe_get_atom(&r->universe, fixed)
++                         : atom_var_with_id(&r->scratch, "tcalc", fresh_var_id());
++        ok = items[i] != NULL;
++    }
++    Atom *selector = ok ? atom_expr(&r->scratch, items, length) : NULL;
++    SpaceMatchScan scan;
++    space_match_scan_init_empty(&scan);
++    ok = selector && space_match_scan_open(&scan, &r->space, &r->scratch, selector,
++                                           SPACE_MATCH_SCAN_INDEX_ORDER, NULL) == SPACE_MATCH_CURSOR_READY;
++    if (selector && !ok) r->refusal = "the native delta space could not open the probe";
++    uint64_t candidates = 0;
++    while (ok) {
++        SpaceMatchScanOccurrence atom = {0};
++        SpaceMatchScanStep step = space_match_scan_next_occurrence(&scan, &atom);
++        if (step == SPACE_MATCH_SCAN_END) break;
++        if (step != SPACE_MATCH_SCAN_OCCURRENCE || atom.index >= count ||
++            atom.id == CETTA_ATOM_ID_NONE ||
++            space_get_atom_id_at64(&r->space, atom.index) != atom.id) {
++            r->refusal = "the native delta cursor lost its occurrence position";
++            ok = false;
++            break;
++        }
++        candidates++;
++        if (atom.index < lo || atom.index >= hi) continue;
++        if (sp_delta_meets(&r->universe, atom.id, head_id, length, paths, key_ids, nkeys))
++            ok = offer(context, (uint32_t)atom.index);
++    }
++    cetta_runtime_stats_add(CETTA_RUNTIME_COUNTER_TCALC_SPACE_CANDIDATE, candidates);
++    space_match_scan_release(&scan);
++    arena_reset(&r->scratch, mark);
++    return ok;
++}
++
+ /* ---- The explorer tcalc_cli.c runs ---------------------------------------------- */
+ 
+ typedef struct {
+@@ -733,6 +857,9 @@
+ 
+ static const char *sp_refusal(void *env, TcProgram *program, const TcInterpretation *how) {
+     SpEnv *e = env;
++    if (how->step == TC_STEP_EVERY && how->store == TC_STORE_SET && how->backend == TC_BACKEND_C)
++        return tc_explore_by_delta(program, how) ? NULL :
++            "set/every on this space requires ground propagation; takes, tells and store-dependent checks are not admitted";
+     const char *axis = NULL;
+     if (how->step != TC_STEP_ONE) axis = "step";
+     else if (how->store != TC_STORE_MULTISET) axis = "store";
+@@ -761,13 +888,7 @@
+     *report = (TcalcReport){0};
+ }
+ 
+-static bool sp_explore(void *env, TcProgram *program, const TcInterpretation *how, TcalcReport *report,
+-                       const char **why) {
+-    SpEnv *e = env;
+-    *why = NULL;
+-    *report = (TcalcReport){0};
+-    SpRun *r = calloc(1, sizeof *r);
+-    if (!r) return false;
++static bool sp_setup(SpRun *r, SpEnv *e, TcProgram *program, const TcInterpretation *how, bool set) {
+     r->program = program;
+     r->terms = tc_program_terms(program);
+     r->how = *how;
+@@ -782,8 +903,43 @@
+     term_universe_set_persistent_arena(&r->universe, &r->arena);
+     space_init_with_universe(&r->space, &r->universe);
+     r->space_live = true;
+-    bool ok = space_match_backend_try_set(&r->space, r->engine) &&
+-              (r->rooted = term_universe_add_root_provider(&r->universe, sp_roots, r));
++    if (set) {
++        r->space.kind = SPACE_KIND_SET;
++        space_set_strict(&r->space, false);
++    }
++    return space_match_backend_try_set(&r->space, r->engine) &&
++           (r->rooted = term_universe_add_root_provider(&r->universe, sp_roots, r));
++}
++
++static TcOutcomes *sp_explore_delta(void *env, TcProgram *program, const TcInterpretation *how,
++                                    const char **why) {
++    *why = NULL;
++    SpRun *r = calloc(1, sizeof *r);
++    if (!r) return NULL;
++    TcOutcomes *o = NULL;
++    if (sp_setup(r, env, program, how, true)) {
++        const TcDeltaHost host = {.store = r, .append = sp_delta_append, .scan = sp_delta_scan};
++        term_universe_collection_inhibit_enter(&r->universe);
++        o = tc_explore_delta_host(program, how, &host);
++        term_universe_collection_inhibit_leave(&r->universe);
++    }
++    if (r->refusal) {
++        *why = r->refusal;
++        tc_outcomes_free(o);
++        o = NULL;
++    }
++    sp_release(r);
++    free(r);
++    return o;
++}
++
++static bool sp_explore(void *env, TcProgram *program, const TcInterpretation *how, TcalcReport *report,
++                       const char **why) {
++    *why = NULL;
++    *report = (TcalcReport){0};
++    SpRun *r = calloc(1, sizeof *r);
++    if (!r) return false;
++    bool ok = sp_setup(r, env, program, how, false);
+     size_t halts = 0;
+     const TcTerm *halt = tc_program_halts(program, &halts);
+     if (ok && halts) {
+@@ -853,7 +1009,8 @@
+     }
+     SpEnv env = {.engine = engine};
+     TcalcExplorer explorer = {.refusal = sp_refusal, .explore = sp_explore,
+-                              .report_free = sp_report_free, .env = &env};
++                              .report_free = sp_report_free, .env = &env,
++                              .explore_delta = sp_explore_delta};
+     int status = cetta_tcalc_run_file_with(path, profile, version, syntax, &explorer);
+     if (own_symbols) {
+         g_symbols = NULL;
+--- a/native/tcalc/tcalc_cli.h
++++ b/native/tcalc/tcalc_cli.h
+@@ -53,6 +53,10 @@
+                     TcalcReport *report, const char **why);
+     void (*report_free)(void *env, TcalcReport *report);
+     void *env;
++    /* Optional hosted propagation. Its observer and shortcut counters
++     * are the core's, so the ordinary outcome printer consumes them. */
++    TcOutcomes *(*explore_delta)(void *env, TcProgram *program, const TcInterpretation *how,
++                                 const char **why);
+ } TcalcExplorer;
+ 
+ /* As cetta_tcalc_run_file, each interpretation explored by EXPLORER. */
+--- a/native/tcalc/tcalc_cli.c
++++ b/native/tcalc/tcalc_cli.c
+@@ -227,11 +227,10 @@
+     }
+ }
+ 
+-/* Runs one interpretation and prints it.  Returns false when memory ran out. */
+-static bool run_one(TcProgram *program, const TcInterpretation *how, TcNotation notation,
+-                    FILE *out) {
+-    print_interpretation(program, how, out);
+-    TcOutcomes *o = tc_explore(program, how);
++/* The observation owns the outcome package regardless of which store
++ * answered its probes. Returns false when memory ran out. */
++static bool print_core_outcomes(TcProgram *program, const TcInterpretation *how,
++                                TcNotation notation, TcOutcomes *o, FILE *out) {
+     if (!o) return false;
+     if (cetta_tcalc_note_stored_atoms) cetta_tcalc_note_stored_atoms(tc_outcomes_atoms_stored(o));
+     const TcTerms *terms = tc_program_terms(program);
+@@ -274,13 +273,29 @@
+     return ok && complete;
+ }
+ 
++static bool run_one(TcProgram *program, const TcInterpretation *how, TcNotation notation,
++                    FILE *out) {
++    print_interpretation(program, how, out);
++    return print_core_outcomes(program, how, notation, tc_explore(program, how), out);
++}
++
+ /* Runs one interpretation over another store (TcalcExplorer) and prints it
+  * as run_one does.  1 when the store refused a firing it met (the reason on
+  * err, nothing printed for it), 0 when printed, -1 when memory ran out. */
+ static int run_one_with(const TcalcExplorer *explorer, TcProgram *program,
+                         const TcInterpretation *how, TcNotation notation, FILE *out, FILE *err) {
+-    TcalcReport r = {0};
+     const char *why = NULL;
++    if (explorer->explore_delta && how->step == TC_STEP_EVERY && how->store == TC_STORE_SET) {
++        TcOutcomes *o = explorer->explore_delta(explorer->env, program, how, &why);
++        if (!o) {
++            if (!why) return -1;
++            fprintf(err, "error: tcalc on a CeTTa space: %s\n", why);
++            return 1;
++        }
++        print_interpretation(program, how, out);
++        return print_core_outcomes(program, how, notation, o, out) ? 0 : -1;
++    }
++    TcalcReport r = {0};
+     if (!explorer->explore(explorer->env, program, how, &r, &why)) {
+         if (explorer->report_free) explorer->report_free(explorer->env, &r);
+         if (!why) return -1;

@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.Profiles.CommonCoreSubstitution
+module
+
+public import Mettapedia.SetTheory.Profiles.CommonCoreSubstitution
 
 /-!
 # Profile-indexed material deductions and their retained declarations
@@ -14,6 +16,8 @@ Hypothesis substitution acts on the complete natural-deduction tree. Its
 quantifier cases weaken the substituted proofs through the variable binder;
 its case-analysis cases protect the newly introduced local hypothesis.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

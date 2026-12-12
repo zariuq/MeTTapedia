@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationDerivations
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractSoundness
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationDerivations
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractSoundness
 
 /-!
 # Sound theory-equation extensions in arbitrary local predicate models
@@ -10,6 +12,9 @@ not a whole-rule or whole-derivation interpretation premise. The extended
 rule fold interprets every original native rule and every added occurrence.
 Context, substitution, type, term and predicate carrier sizes are independent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

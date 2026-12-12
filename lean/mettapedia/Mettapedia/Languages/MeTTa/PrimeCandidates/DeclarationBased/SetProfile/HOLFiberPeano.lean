@@ -1,7 +1,14 @@
-import Mettapedia.TypeTheory.HOLFiber.Fiber
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.LinkedEquality
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ConvRecursor
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SetProfile.Models
+module
+
+public import Mettapedia.TypeTheory.HOLFiber.Fiber
+import all Mettapedia.TypeTheory.HOLFiber.Fiber
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.LinkedEquality
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.LinkedEquality
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ConvRecursor
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ConvRecursor
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SetProfile.Models
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SetProfile.Models
+@[expose] public section
 
 /-!
 # Large elimination in `objectRules` vs. the three-axiom `zeroAddAssumptions` fixture
@@ -572,3 +579,5 @@ theorem injectivity_holds_naturals : Holds naturals injectivityStatement := by
 #print axioms injectivity_holds_naturals
 
 end Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SetProfile.HOLFiberPeano
+
+end

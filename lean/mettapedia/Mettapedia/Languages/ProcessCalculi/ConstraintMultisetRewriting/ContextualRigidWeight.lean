@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualEquationWeight
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidSupport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualInterfacePotential
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualEquationWeight
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidSupport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualInterfacePotential
 
 /-!
 # Rigid normalization cannot increase structural solver measures
@@ -10,6 +12,8 @@ existing term size cannot exceed the source size. Active image and interface
 potentials cannot increase either. These bounds hold for arbitrary flexible
 applications, without treating residual equations as already solved.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

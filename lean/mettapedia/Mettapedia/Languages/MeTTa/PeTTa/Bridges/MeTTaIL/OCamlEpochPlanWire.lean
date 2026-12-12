@@ -1,5 +1,24 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlProviderPlanWire
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderEpoch
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlProviderPlanWire
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderEpoch
+
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlProviderPlanWire
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlProviderPlanWire
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderEpoch
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderEpoch
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+@[expose] public section
 
 /-! The wire table update is the exact emitted plan of the new provider
 epoch. Rule and equation metadata remain unchanged; the provider is the
@@ -56,3 +75,5 @@ theorem epoch_plan_exact (prepared : Prepared) (first second : GeneralPremise.Pr
 #print axioms epoch_plan_exact
 
 end Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlEpochPlanWire
+
+end

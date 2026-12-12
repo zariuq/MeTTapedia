@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Coordination.ReplicaMerge
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ChannelAddressing
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Finset.Union
+module
+
+public import Mettapedia.GSLT.Coordination.ReplicaMerge
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ChannelAddressing
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Finset.Union
 
 /-!
 # One home per occurrence: takes route to the owner
@@ -42,6 +44,9 @@ travels.
 * `Controls.reply_travels`: a commit that takes at its home and replies to another location is an
   atomic commit, and the reply arrives later without changing the atomic store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

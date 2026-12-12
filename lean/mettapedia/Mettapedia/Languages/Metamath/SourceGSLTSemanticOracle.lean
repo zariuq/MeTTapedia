@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MMLean4SemanticView
+module
+
+public import Mettapedia.Languages.Metamath.MMLean4SemanticView
 
 /-!
 # Semantic oracle for checked Metamath source ledgers
@@ -9,17 +11,20 @@ source bytes through the verified `mm-lean4` reader and retaining its final
 declaration database.  It does not construct a second syntax ledger.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.Metamath.SourceGSLTSemanticOracle
 
 open Mettapedia.Languages.Metamath.MMLean4SemanticView
 
-private def readCheckedDatabase (sourcePath : String) : IO Metamath.Verify.DB := do
+def readCheckedDatabase (sourcePath : String) : IO Metamath.Verify.DB := do
   let sourceBytes ← IO.FS.readBinFile sourcePath
   pure <|
     Metamath.Verify.checkBytes sourceBytes
       Metamath.Verify.ModeConfig.sound
 
-private def runRejectedSources (paths : List String) : IO UInt32 := do
+def runRejectedSources (paths : List String) : IO UInt32 := do
   if paths.isEmpty then
     IO.eprintln "usage: SourceGSLTSemanticOracle --reject <source.mm>+"
     return 2

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Prolog.Core
+module
+
+public import Mettapedia.Languages.Prolog.Core
 
 /-!
 # Prolog Runtime-Error Specification (ISO Boundary Layer)
@@ -11,6 +13,8 @@ directly representable inside `PrologEval`.
 This file formalizes the expected runtime-error classes for those boundary IDs so
 the adaptation is explicit and theorem-level, instead of being implicit comments.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Prolog
 

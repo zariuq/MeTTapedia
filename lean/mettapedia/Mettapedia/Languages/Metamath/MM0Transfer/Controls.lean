@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM0Transfer.Identification
+module
+
+public import Mettapedia.Languages.Metamath.MM0Transfer.Identification
 
 /-!
 # Source distinctness projection and identification controls
@@ -9,6 +11,8 @@ retain mixed/bound exclusions and expose the necessity of the axiom and
 essential-hypothesis profiles. These are source-judgment controls, not a
 concrete database or Haskell-converter qualification.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

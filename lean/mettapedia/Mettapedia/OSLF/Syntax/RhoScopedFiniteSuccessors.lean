@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoScopedFiniteReactions
-import Mettapedia.OSLF.Syntax.RhoScopedParallelModalMetric
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedFiniteReactions
+public import Mettapedia.OSLF.Syntax.RhoScopedParallelModalMetric
 
 /-!
 # Exact finite successor catalogues of original scoped rho least labels
@@ -10,6 +12,9 @@ Both directions compare it with the original root-instance IPO transitions.
 This earns the finite-successor hypothesis of finitary modal adequacy on the
 complete source quotient at every ambient scope and for either rule profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaApplicationContexts
-import Mettapedia.Languages.MeTTa.ContextualTransform.HEArgumentContexts
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ContextHosting
-import Mettapedia.GSLT.Compilation.EvaluationMetagraphValues
-import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaApplicationContexts
+public import Mettapedia.Languages.MeTTa.ContextualTransform.HEArgumentContexts
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ContextHosting
+public import Mettapedia.GSLT.Compilation.EvaluationMetagraphValues
+public import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
 
 /-! # Operand positions are not evaluation permissions
 
@@ -11,6 +13,9 @@ positions. Entering an operand in PeTTa still requires the source frame
 compiler to select it. HE consults demand and the occurrence's evaluation
 status; an observable child does not force its interpretation. These are
 operand-entry laws, not reductions of whole effectful runs to tree edits. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.ContextualTransform.OperandPositions
 open OSLFCore (Atom)
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

@@ -1,5 +1,9 @@
-import Mettapedia.Languages.HOLLight.MixedDefinitionModelFamily
-import Mettapedia.Languages.HOLLight.TypeDefinitionModels
+module
+
+public import Mettapedia.Languages.HOLLight.MixedDefinitionModelFamily
+public import Mettapedia.Languages.HOLLight.TypeDefinitionModels
+
+@[expose] public section
 
 /-!
 # Installed original source symbols over a constructed mixed predecessor

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.KernelFlipInvolution
+module
+
+public import Mettapedia.Computability.PNP.KernelFlipInvolution
 
 /-!
 # PNP v13: affine lock rigidity characterization
@@ -14,6 +16,8 @@ locked-CSP mechanism.
 
 The theorem is a candidate-class boundary, not an Appendix-D construction.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

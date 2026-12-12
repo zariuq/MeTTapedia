@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Semantics
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNestedSource
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNeedSource
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Semantics
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNestedSource
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNeedSource
 
 /-!
 # The nested-calls core: its embedding, and the first lemmas of its correspondence
@@ -31,6 +33,8 @@ gives an idempotent most general solution of the translated store (`IsMGU` to `P
 `bindTo` frames). The core's versions and redefinition (`ver`, `redefTo`) have no counterpart: the
 language's programs are static, so the embedding covers the programs of one version.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

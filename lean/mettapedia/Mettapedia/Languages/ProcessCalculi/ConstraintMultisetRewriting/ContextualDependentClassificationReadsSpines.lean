@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationReadsPieces
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationReadsPieces
 
 /-!
 # Spines of one local are always read along the reducts of the instantiated types
@@ -26,6 +28,9 @@ The normality hypothesis is needed: the executable reading takes the local's typ
 is a redex is not read at any budget, although it has a relational reading
 (`ContextualDependentEtaDepth.SpineControls`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

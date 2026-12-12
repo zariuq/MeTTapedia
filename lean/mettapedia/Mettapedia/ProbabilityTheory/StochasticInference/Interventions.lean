@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.StochasticInference.Binary
+module
+
+public import Mettapedia.ProbabilityTheory.StochasticInference.Binary
 
 /-!
 # Executable interventions on ordered binary mechanisms
@@ -7,6 +9,9 @@ Each variable has one conditional table and all parents precede the
 variable. An intervention replaces that variable's table by a point
 mass. Evidence can be supplied to the resulting model as usual.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -22,7 +27,7 @@ structure Mechanism (child : Fin n) where
   earlier : ∀ parent ∈ parents, parent < child
   probability : LocalConfig (BinaryDomains n) parents → UnitProbability
 
-private theorem child_absent {child : Fin n} (mechanism : Mechanism child) :
+theorem child_absent {child : Fin n} (mechanism : Mechanism child) :
     child ∉ mechanism.parents := fun member => (lt_irrefl _ (mechanism.earlier child member))
 
 def Mechanism.factor {child : Fin n} (mechanism : Mechanism child) : Potential (BinaryDomains n) :=

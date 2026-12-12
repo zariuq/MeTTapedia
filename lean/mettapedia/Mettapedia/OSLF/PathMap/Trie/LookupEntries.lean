@@ -1,10 +1,14 @@
-import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
+module
+
+public import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
 
 /-!
 # Lookup → Entries Bridge
 
 Proves: if `lookup p = some v` then `(p, v) ∈ entries`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.Trie
 

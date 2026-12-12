@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingSnapshotEquality
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingSnapshotEquality
+
+@[expose] public section
 
 /-!
 # The snapshot reads of a recursive payload comparison
@@ -66,7 +70,7 @@ theorem retained_payloads_compare (ordinary : GroundDecision) (before after : St
       load? after token = load? before token) : compare ordinary after depth left right = compare ordinary before depth left right :=
   retained_footprint_replays ordinary before after depth _ preserved
 
-private def pairHandle : Value → Option GroundedValue
+def pairHandle : Value → Option GroundedValue
   | .expression _ [_,.grounded token] => some token
   | _ => none
 
@@ -116,16 +120,19 @@ theorem retained_packet_decodes (before after : Store) (packet : Value)
 
 namespace Controls
 
-private def ordinary : GroundDecision := fun l r => some ((Value.grounded l).erase == (Value.grounded r).erase)
-private def single (name : String) (value : Value) : Frame := [⟨[name],name,some value⟩]
-private def oldLeaf : Frame := single "x" (.symbol "A")
-private def otherLeaf : Frame := single "x" (.symbol "B")
-private def nested (index : Nat) : Frame := single "inside" (.expression .held [.grounded (handle index)])
-private def first : Value := .grounded (handle 2)
-private def second : Value := .grounded (handle 3)
-private def full : Store := [oldLeaf,oldLeaf,nested 0,nested 1,single "unused" (.symbol "old")]
-private def elsewhere : Store := [oldLeaf,oldLeaf,nested 0,nested 1,[]]
-private def damaged : Store := [oldLeaf,otherLeaf,nested 0,nested 1,[]]
+attribute [local cbv_opaque] handle
+attribute [local cbv_eval] Equality.load_issued_handle Equality.handle_has_snapshot_tag
+
+def ordinary : GroundDecision := fun l r => some ((Value.grounded l).erase == (Value.grounded r).erase)
+def single (name : String) (value : Value) : Frame := [⟨[name],name,some value⟩]
+def oldLeaf : Frame := single "x" (.symbol "A")
+def otherLeaf : Frame := single "x" (.symbol "B")
+def nested (index : Nat) : Frame := single "inside" (.expression .held [.grounded (handle index)])
+def first : Value := .grounded (handle 2)
+def second : Value := .grounded (handle 3)
+def full : Store := [oldLeaf,oldLeaf,nested 0,nested 1,single "unused" (.symbol "old")]
+def elsewhere : Store := [oldLeaf,oldLeaf,nested 0,nested 1,[]]
+def damaged : Store := [oldLeaf,otherLeaf,nested 0,nested 1,[]]
 
 theorem reads_include_nested_occurrences_but_not_the_unused_slot :
     visited ordinary full 24 (.values first second) =
@@ -147,7 +154,7 @@ theorem keeping_the_outer_handles_does_not_keep_the_nested_decision :
       compare ordinary full 24 first second = some true ∧
       compare ordinary damaged 24 first second = some false := by cbv
 
-private def heldPacket : Value := .expression .active [pair (.symbol "kept") (handle 2)]
+def heldPacket : Value := .expression .active [pair (.symbol "kept") (handle 2)]
 
 theorem a_decodable_packet_can_still_lose_a_nested_dependency :
     readPacket damaged heldPacket = some [(.symbol "kept",nested 0)] ∧

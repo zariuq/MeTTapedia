@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.TotalVariation
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.HistoryFiltration
+module
+
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.TotalVariation
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.HistoryFiltration
 
 /-!
 # Value Continuity on Finite Prefix Spaces
@@ -8,6 +10,8 @@ This file provides small, reusable “bounded function” corollaries for the `l
 from `TotalVariation.lean`, specialized to the interaction prefix types used in the Leike-style
 Thompson sampling development.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.ValueContinuity
 

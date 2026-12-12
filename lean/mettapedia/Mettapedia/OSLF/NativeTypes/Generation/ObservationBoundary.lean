@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Generation.Checking
-import Mettapedia.OSLF.NativeTypes.Modal.Counterexamples
-import Mettapedia.OSLF.NativeTypes.Structural.Controls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.Checking
+public import Mettapedia.OSLF.NativeTypes.Modal.Counterexamples
+public import Mettapedia.OSLF.NativeTypes.Structural.Controls
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

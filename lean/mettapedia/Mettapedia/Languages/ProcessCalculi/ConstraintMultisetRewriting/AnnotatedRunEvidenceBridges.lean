@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunEvidence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualTemplateExecution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStandingEvents
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunEvidence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualTemplateExecution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStandingEvents
 
 /-!
 # Contextual firing bridges into evidence-rich histories
@@ -17,6 +19,9 @@ Predicate-collect observations are not invented by these bridges.  Their thin
 projection therefore has an empty `queries` field.  A source compiler that has
 actual collect observations must attach them in its own evidence adapter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

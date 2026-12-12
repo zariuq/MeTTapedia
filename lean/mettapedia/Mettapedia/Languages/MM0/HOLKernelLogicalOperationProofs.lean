@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MM0.HOLKernelLogicalOperations
-import Mettapedia.Languages.MM0.HOLKernelTypingRules
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelLogicalOperations
+public import Mettapedia.Languages.MM0.HOLKernelTypingRules
+
+@[expose] public section
 
 /-!
 # Checked logical function typing and constructor unfolding in MM0 HOL
@@ -154,9 +158,10 @@ def equalityUnfolding (signature : Signature sorts terms)
     apply Preterm.substitute_sound
     simp [Operator.body, Definition.substitutionValues, applySymbol, Preterm.applyArgs,
       Preterm.substitute, Substitution.ofList]
-  have operatorSorted : Preterm.HasType terms context (.app (.term (profile.reference .equality)) domain) [] signature.ids.object :=
-    .regular (by simpa [Operator.declaration] using Preterm.HasType.term (profile.declared .equality))
-      domainSorted
+  have operatorSorted : Preterm.HasType terms context (.app (.term (profile.reference .equality)) domain) [] signature.ids.object := by
+    have hTerm := @Preterm.HasType.term terms context _ _ (profile.declared .equality)
+    simp only [Operator.declaration] at hTerm
+    exact .regular hTerm domainSorted
   have partialSorted := signature.application context .app [(.app (.term (profile.reference .equality)) domain), first]
     (.cons (.regular operatorSorted) (.cons (.regular firstSorted) .nil))
   have expandedSorted := signature.application context .app [(applySymbol signature.symbol .app [(.app (.term (profile.reference .equality)) domain), first]), second]
@@ -278,9 +283,10 @@ def universalUnfolding (signature : Signature sorts terms)
     apply Preterm.substitute_sound
     simp [Operator.body, Definition.substitutionValues, applySymbol, Preterm.applyArgs,
       Preterm.substitute, Substitution.ofList]
-  have operatorSorted : Preterm.HasType terms context (.app (.term (profile.reference .universal)) domain) [] signature.ids.object :=
-    .regular (by simpa [Operator.declaration] using Preterm.HasType.term (profile.declared .universal))
-      domainSorted
+  have operatorSorted : Preterm.HasType terms context (.app (.term (profile.reference .universal)) domain) [] signature.ids.object := by
+    have hTerm := @Preterm.HasType.term terms context _ _ (profile.declared .universal)
+    simp only [Operator.declaration] at hTerm
+    exact .regular hTerm domainSorted
   have argumentSorted := signature.application context .lam
     [.var boundIndex, domain, body]
     (.cons (.bound bound) (.cons (.regular domainSorted) (.cons (.regular bodySorted) .nil)))
@@ -306,9 +312,10 @@ def existentialUnfolding (signature : Signature sorts terms)
     apply Preterm.substitute_sound
     simp [Operator.body, Definition.substitutionValues, applySymbol, Preterm.applyArgs,
       Preterm.substitute, Substitution.ofList]
-  have operatorSorted : Preterm.HasType terms context (.app (.term (profile.reference .existential)) domain) [] signature.ids.object :=
-    .regular (by simpa [Operator.declaration] using Preterm.HasType.term (profile.declared .existential))
-      domainSorted
+  have operatorSorted : Preterm.HasType terms context (.app (.term (profile.reference .existential)) domain) [] signature.ids.object := by
+    have hTerm := @Preterm.HasType.term terms context _ _ (profile.declared .existential)
+    simp only [Operator.declaration] at hTerm
+    exact .regular hTerm domainSorted
   have argumentSorted := signature.application context .lam
     [.var boundIndex, domain, body]
     (.cons (.bound bound) (.cons (.regular domainSorted) (.cons (.regular bodySorted) .nil)))
@@ -341,3 +348,5 @@ theorem unfolding_refused_without_body (signature : Signature sorts terms)
 #print axioms existentialUnfolding
 
 end Mettapedia.Languages.MM0.HOLKernelLogicalOperationProofs
+
+end

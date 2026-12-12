@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Dynamics.CollapseObservationContract
-import Mettapedia.GSLT.LanguageDef.GSLTILObservationControlContract
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Dynamics.CollapseObservationContract
+public import Mettapedia.GSLT.LanguageDef.GSLTILObservationControlContract
 
 /-!
 # Collapse contracts along represented GSLT-IL routes
@@ -16,6 +18,9 @@ observer implementation and proofs remain valid.  This is the formal seam
 between a language-specific syntax or abstract machine and a generic direct
 fold over observations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

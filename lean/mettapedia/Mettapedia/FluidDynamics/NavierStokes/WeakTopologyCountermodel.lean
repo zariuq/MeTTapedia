@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.ColeHopfTopology
-import Mathlib.Topology.Order
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ColeHopfTopology
+public import Mathlib.Topology.Order
 
 /-!
 # Weak Topology Countermodel for the NS Grassroots Lane
@@ -9,6 +11,8 @@ topological countermodel. The ambient topology only sees the first coordinate,
 while the cutoff datum depends on the second coordinate. This yields explicit
 non-continuity of both the cutoff potential and its Cole-Hopf transform.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

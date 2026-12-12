@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeSortedBindings
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeSortedBindings
 
 /-! Instantiating a source term commutes with its compilation. Coverage is
 explicit: the finite binding map must contain every variable of the term.
 The statement permits open values and repeated source variables. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

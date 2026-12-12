@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.X86PlacedInstruction
-import Mettapedia.Machines.TIsa.X86PreparedCompare
-import Mettapedia.Machines.TIsa.X86Immediate32
+module
+
+public import Mettapedia.Machines.TIsa.X86PlacedInstruction
+public import Mettapedia.Machines.TIsa.X86PreparedCompare
+public import Mettapedia.Machines.TIsa.X86Immediate32
 
 /-!
 # Checked dispatch gates on a placed x86 image
@@ -10,6 +12,9 @@ a sign-extended immediate. An unsigned key outside that range first loads
 the zero-extended immediate into the emitter's scratch register. Both
 templates use the inverse Jcc to the false successor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

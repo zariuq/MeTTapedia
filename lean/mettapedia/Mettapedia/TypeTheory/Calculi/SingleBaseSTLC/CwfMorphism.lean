@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.Cwf
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.SubstitutionTranslation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ContextualLadderBridge
-import Mettapedia.GSLT.Core.ContextualStrictCwfMorphism
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.Cwf
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.SubstitutionTranslation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ContextualLadderBridge
+public import Mettapedia.GSLT.Core.ContextualStrictCwfMorphism
 
 /-!
 # A strict CwF morphism from simple syntax to the cumulative tower
@@ -12,6 +14,8 @@ a natural map of type-and-term families, preserving terminal context and
 comprehension.  Strictness concerns this structure; it does not assert
 injectivity of erased terms or conservativity of the target calculus.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

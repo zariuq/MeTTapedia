@@ -1,9 +1,11 @@
-import Mettapedia.Machines.RationalTermGraph
-import Mettapedia.Logic.LP.FiniteDependencyClosure
-import Mathlib.Data.List.Shortlex
-import Mathlib.Order.PiLex
-import Mathlib.Order.WithBot
-import Mathlib.Order.Prod.Lex.Basic
+module
+
+public import Mettapedia.Machines.RationalTermGraph
+public import Mettapedia.Logic.LP.FiniteDependencyClosure
+public import Mathlib.Data.List.Shortlex
+public import Mathlib.Order.PiLex
+public import Mathlib.Order.WithBot
+public import Mathlib.Order.Prod.Lex.Basic
 
 /-!
 # Comparing ordered term graphs
@@ -18,6 +20,8 @@ The closure computation here is a reference calculation over a finite carrier.
 It does not assert that its saturation cost is the native reverse-edge worklist
 cost, or that these proofs verify compiled C memory operations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

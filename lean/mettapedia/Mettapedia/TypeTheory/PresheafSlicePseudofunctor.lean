@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.PresheafSliceLogicalAction
-import Mettapedia.CategoryTheory.CanonicalSlicePullbackCoherence
+module
+
+public import Mettapedia.TypeTheory.PresheafSliceLogicalAction
+public import Mettapedia.CategoryTheory.CanonicalSlicePullbackCoherence
 
 /-!
 # The contravariant logical pseudofunctor of presheaf slices
@@ -9,6 +11,9 @@ pullbacks. The unit and associative pasting equations therefore concern
 the same substitution functors that carry the classifier and exponential
 comparisons.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

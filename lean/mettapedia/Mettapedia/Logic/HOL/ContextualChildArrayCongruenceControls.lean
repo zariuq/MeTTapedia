@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ContextualChildArrayCongruence
-import Mettapedia.Logic.HOL.FiniteConstructorEncodingControls
+module
+
+public import Mettapedia.Logic.HOL.ContextualChildArrayCongruence
+public import Mettapedia.Logic.HOL.FiniteConstructorEncodingControls
 
 /-!
 # Pointwise child-contract controls with active and inactive slots
@@ -12,6 +14,9 @@ equality. The original contract premise is independently realized. Constant
 true and false arrays respectively violate padding and active obligations.
 This is a child-contract model, not a natural-number or datatype model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

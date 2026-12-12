@@ -1,6 +1,8 @@
-import Mettapedia.Algebra.SupportTensor
-import Mathlib.Data.List.Range
-import Mathlib.Data.List.TakeDrop
+module
+
+public import Mettapedia.Algebra.SupportTensor
+public import Mathlib.Data.List.Range
+public import Mathlib.Data.List.TakeDrop
 
 /-!
 # Compressed-row realization of support-aware tensors
@@ -14,6 +16,8 @@ gives the corresponding compressed-column realization.
 These are representation/algorithm laws. They do not identify a list model
 with a native buffer implementation or assert IEEE reassociation laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPiSpineReindex
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentTypedInversion
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruning
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPiSpineReindex
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentTypedInversion
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruning
 
 /-!
 # Variable maps through complete dependent Pi spines
@@ -11,6 +13,8 @@ exactly when the original map does. The outer-context inclusion is also
 computed, and the spine map's action on outer variables is proved for every
 typed substitution, including substitutions by compound terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

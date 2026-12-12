@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.Strengthening
+module
+
+public import Mettapedia.OSLF.Syntax.Strengthening
 
 /-!
 # Recognition of injective typed variable arguments
@@ -9,6 +11,8 @@ the selected renaming, its existing `Strengthener`, and its actual reading by
 `argsToSub`. Repeated variables are outside this injective profile, not
 necessarily outside the set of solvable instantiation problems.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

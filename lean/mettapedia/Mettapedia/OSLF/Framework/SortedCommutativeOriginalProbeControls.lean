@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeOriginalProbeExclusion
-import Mettapedia.OSLF.Framework.SortedCommutativeCombinedObserverSeparation
-import Mettapedia.OSLF.Framework.SortedCommutativeOriginalAskControls
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeOriginalProbeExclusion
+public import Mettapedia.OSLF.Framework.SortedCommutativeCombinedObserverSeparation
+public import Mettapedia.OSLF.Framework.SortedCommutativeOriginalAskControls
 
 /-!
 # Actual nonunit original rules beside complete administrative probes
@@ -13,6 +15,8 @@ prefix gives a commuting square which fails IPO minimality by the earned
 factorization. Empty origins and the actual excluded unit-rule competition
 separate the two necessary qualifications.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,6 +1,8 @@
-import Mettapedia.Evidence.SourceScoped
-import Mettapedia.KR.ConceptGeometry.AbstractInheritanceWitness
-import Mettapedia.NARS.Bridges.PLN.InheritanceEvidence
+module
+
+public import Mettapedia.Evidence.SourceScoped
+public import Mettapedia.KR.ConceptGeometry.AbstractInheritanceWitness
+public import Mettapedia.NARS.Bridges.PLN.InheritanceEvidence
 
 /-!
 # Stamp-Aware Witness Aggregation for Abstract Inheritance
@@ -12,6 +14,8 @@ This module equips finite inheritance witnesses with provenance stamps:
 - positive/negative and extensional/intensional witness channels carry tagged stamps
 - aggregated inheritance evidence is built by revising disjoint stamped fragments
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptGeometry.AbstractInheritance
 

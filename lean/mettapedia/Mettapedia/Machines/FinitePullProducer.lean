@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Collection pull/fold representation refinement
@@ -27,6 +29,8 @@ still provide evidence that each admitted weak-head execution realizes a
 unobserved executions are outside this deterministic producer model and must
 decline to the authoritative evaluator.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.FinitePullProducer
 

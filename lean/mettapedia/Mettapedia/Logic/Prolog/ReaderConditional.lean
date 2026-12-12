@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Prolog.ReaderDirective
+module
+
+public import Mettapedia.Logic.Prolog.ReaderDirective
 
 /-!
 # Conditional Prolog source loading
@@ -15,6 +17,9 @@ unknown conditions fail closed.  This is intentionally stricter than SWI's
 recovery for repeated `else` or `elif` after `else`: such malformed regions
 are rejected rather than tolerated.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.ReaderConditional
 
@@ -44,21 +49,21 @@ deriving DecidableEq, Repr
 
 abbrev State := List Frame
 
-private def active : State -> Bool
+def active : State -> Bool
   | [] => true
   | frame :: _ => frame.active
 
-private def arguments (atom : SourceSignature.Atom) :
+def arguments (atom : SourceSignature.Atom) :
     List SourceSignature.Term :=
   List.ofFn atom.args
 
-private inductive Control where
+inductive Control where
   | ifThen (condition : SourceSignature.Goal)
   | elif (condition : SourceSignature.Goal)
   | else
   | endif
 
-private def decodeControl : ReaderSource.Form ->
+def decodeControl : ReaderSource.Form ->
     Except (Error epsilon rho) (Option Control)
   | .directive (.call atom) =>
       match atom.symbol.name, arguments atom with
@@ -79,12 +84,12 @@ private def decodeControl : ReaderSource.Form ->
       | _, _ => .ok none
   | _ => .ok none
 
-private def evaluateWhenActive (profile : ConditionProfile rho)
+def evaluateWhenActive (profile : ConditionProfile rho)
     (parentActive : Bool) (condition : SourceSignature.Goal) :
     Except (Error epsilon rho) Bool :=
   if parentActive then (profile condition).mapError .condition else .ok false
 
-private def enterIf (profile : ConditionProfile rho) (condition : SourceSignature.Goal)
+def enterIf (profile : ConditionProfile rho) (condition : SourceSignature.Goal)
     (state : State) : Except (Error epsilon rho) State := do
   let parentActive := active state
   let selected <- evaluateWhenActive profile parentActive condition
@@ -96,7 +101,7 @@ private def enterIf (profile : ConditionProfile rho) (condition : SourceSignatur
   }
   pure (frame :: state)
 
-private def enterElif (profile : ConditionProfile rho)
+def enterElif (profile : ConditionProfile rho)
     (condition : SourceSignature.Goal) : State ->
     Except (Error epsilon rho) State
   | [] => .error (.noIf "elif")
@@ -109,7 +114,7 @@ private def enterElif (profile : ConditionProfile rho)
           active := eligible && selected
         } :: rest)
 
-private def enterElse : State -> Except (Error epsilon rho) State
+def enterElse : State -> Except (Error epsilon rho) State
   | [] => .error (.noIf "else")
   | frame :: rest =>
       if frame.elseSeen then .error .duplicateElse else
@@ -119,7 +124,7 @@ private def enterElse : State -> Except (Error epsilon rho) State
           elseSeen := true
         } :: rest)
 
-private def leaveIf : State -> Except (Error epsilon rho) State
+def leaveIf : State -> Except (Error epsilon rho) State
   | [] => .error (.noIf "endif")
   | _ :: rest => .ok rest
 

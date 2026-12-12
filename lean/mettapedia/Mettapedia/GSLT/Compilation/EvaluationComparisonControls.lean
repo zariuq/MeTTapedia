@@ -1,5 +1,11 @@
-import Mettapedia.GSLT.Compilation.EvaluationComparisonStrategy
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationComparisonStrategy
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public import Mettapedia.GSLT.Compilation.EvaluationComparison
+public meta import Mettapedia.GSLT.Compilation.EvaluationComparison
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWords
+public meta import Mettapedia.GSLT.Compilation.EvaluationLocalWords
 
 /-!
 # Controls: the comparison derived from an authored theory of pairs
@@ -11,6 +17,9 @@ The comparison evaluates exactly as a strategy does when the strategy visits fie
 one rewrite fires at a root (`Theory.Single`). Two other authored theories show a strategy and a rewrite table that do
 not.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

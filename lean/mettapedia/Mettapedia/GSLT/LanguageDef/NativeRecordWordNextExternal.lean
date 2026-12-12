@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeRecordWordBodyBackward
-import Mettapedia.GSLT.LanguageDef.NativeRecordSelectorsExternal
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeRecordWordBodyBackward
+public import Mettapedia.GSLT.LanguageDef.NativeRecordSelectorsExternal
 
 /-!
 The complete four-argument record-next-word interface at its declared codec
@@ -10,6 +12,8 @@ and reflection retain every state component. The non-shortest policy used by
 the pinned guest is a codec condition, not a theorem or consistency premise.
 Concrete record/union/pointer and size_t realization remain ABI obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

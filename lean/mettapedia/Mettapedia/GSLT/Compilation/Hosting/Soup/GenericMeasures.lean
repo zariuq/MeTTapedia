@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Criteria
-import Mettapedia.GSLT.Compilation.Hosting.Soup.BagLaws
-import Mettapedia.GSLT.Compilation.Hosting.Measures
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Criteria
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.BagLaws
+public import Mettapedia.GSLT.Compilation.Hosting.Measures
 
 /-!
 # The measures of the hosting, for every presentation
@@ -21,6 +23,9 @@ of `soupHosting`: a state hosts the class of a closed term when it holds the ter
   is held so (`Presentation.Admissible.held_without_residue`). Control: the initial state of the unit holds residue
   (`Presentation.unit_holds_residue`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

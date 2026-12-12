@@ -1,7 +1,9 @@
-import Mettapedia.Languages.Metamath.GroundedSemantics
-import Mettapedia.Languages.Metamath.LanguageDefDSL
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.Languages.Metamath.GroundedSemantics
+public import Mettapedia.Languages.Metamath.LanguageDefDSL
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # Metamath Simulation Scaffold
@@ -9,6 +11,8 @@ import Mettapedia.OSLF.MeTTaIL.ContextualStep
 First bridge lemmas connecting language-labeled transitions to
 `StateCorresponds`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.Simulation
 

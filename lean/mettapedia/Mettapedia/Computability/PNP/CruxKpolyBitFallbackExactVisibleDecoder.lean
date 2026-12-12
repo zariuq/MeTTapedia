@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackZeroSampleEquivalences
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackZeroSampleEquivalences
 
 /-!
 # PNP `Kpoly` bit-fallback exact-visible decoder anchors
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.CruxKpolyBitFallbackZeroSampleEquivalences
 This module contains the canonical exact-visible truth-table decoder wrappers
 for arbitrary sample bounds and the resulting clocked-payload obstruction.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

@@ -1,11 +1,15 @@
-import Mettapedia.Computability.PNP.CruxSynthesisRegressionKpolyBridgeExamplesData
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdRegions
+module
+
+public import Mettapedia.Computability.PNP.CruxSynthesisRegressionKpolyBridgeExamplesData
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdRegions
 
 /-!
 # Kpoly bridge example region anchors
 
 Regression anchors for proper-region mass and heavy-region trace-card obstructions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 
@@ -17,7 +21,7 @@ universe u v w z
 noncomputable local instance : DecidableEq (ExactVisiblePostSwitchData (BitVec 1) 0) :=
   Classical.decEq _
 
-private noncomputable def fin3ThreeQuartersActualSparseRecoveryHeavyRegionTraceBridge :
+noncomputable def fin3ThreeQuartersActualSparseRecoveryHeavyRegionTraceBridge :
     ℝ≥0∞ :=
   (3 : ℝ≥0∞) / 4
 

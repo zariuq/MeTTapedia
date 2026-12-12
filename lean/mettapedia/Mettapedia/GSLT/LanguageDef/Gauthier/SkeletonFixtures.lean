@@ -6,7 +6,12 @@ bounded mask, postfix parser, and role trace.  `write` refreshes the shared
 artifact; `check` reads that artifact and rejects any byte-level drift.
 -/
 
-import Mettapedia.GSLT.LanguageDef.Gauthier.SkeletonTrace
+module
+
+public import Mettapedia.GSLT.LanguageDef.Gauthier.SkeletonTrace
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierSkeletonFixtures
 
@@ -15,7 +20,7 @@ open Mettapedia.GSLT.LanguageDef.GauthierSkeleton
 open Mettapedia.GSLT.LanguageDef.GauthierSkeletonMask
 open Mettapedia.GSLT.LanguageDef.GauthierSkeletonTrace
 
-private def jsonEscapeChar : Char → String
+def jsonEscapeChar : Char → String
   | '"' => "\\\""
   | '\\' => "\\\\"
   | '\n' => "\\n"
@@ -23,30 +28,30 @@ private def jsonEscapeChar : Char → String
   | '\t' => "\\t"
   | c => c.toString
 
-private def jsonString (value : String) : String :=
+def jsonString (value : String) : String :=
   "\"" ++ String.join (value.toList.map jsonEscapeChar) ++ "\""
 
-private def jsonBool (value : Bool) : String :=
+def jsonBool (value : Bool) : String :=
   if value then "true" else "false"
 
-private def jsonArray (values : List String) : String :=
+def jsonArray (values : List String) : String :=
   "[" ++ String.intercalate "," values ++ "]"
 
-private def renderNatArray (values : List Nat) : String :=
+def renderNatArray (values : List Nat) : String :=
   jsonArray (values.map toString)
 
-private def renderIntArray (values : List Int) : String :=
+def renderIntArray (values : List Int) : String :=
   jsonArray (values.map toString)
 
-private def roleName : ChildRole → String
+def roleName : ChildRole → String
   | .code => "code"
   | .value => "value"
 
-private def boundedCanComplete (state : MaskState) : Bool :=
+def boundedCanComplete (state : MaskState) : Bool :=
   state.tokensEmitted ≤ state.maxLen &&
     canComplete orgMemoSignature state.depth (state.maxLen - state.tokensEmitted)
 
-private def fixtureStatesAt (maxLen : Nat) : List MaskState :=
+def fixtureStatesAt (maxLen : Nat) : List MaskState :=
   (List.range (maxLen + 2)).flatMap fun tokensEmitted =>
     (List.range (maxLen + 3)).map fun depth =>
       { depth := depth, tokensEmitted := tokensEmitted, maxLen := maxLen }
@@ -55,7 +60,7 @@ def maskFixtureStates : List MaskState :=
   ((List.range 8).flatMap fixtureStatesAt) ++
     [{ depth := 5, tokensEmitted := 5, maxLen := 9 }]
 
-private def renderTransition (state : MaskState) (token : PyToken) : String :=
+def renderTransition (state : MaskState) (token : PyToken) : String :=
   match step? orgMemoSignature state token with
   | none =>
       "{" ++
@@ -70,7 +75,7 @@ private def renderTransition (state : MaskState) (token : PyToken) : String :=
         "\"next_tokens_emitted\":" ++ toString next.tokensEmitted ++
       "}"
 
-private def renderMaskFixture (state : MaskState) : String :=
+def renderMaskFixture (state : MaskState) : String :=
   let legal := legalTokens orgMemoSignature state
   let transitions := legal.map (renderTransition state)
   "{" ++
@@ -97,7 +102,7 @@ def traceFixtures : List TraceFixture :=
   , { name := "unknown_operator", tokens := [99] }
   ]
 
-private def renderRoleRecord (record : RoleRecord) : String :=
+def renderRoleRecord (record : RoleRecord) : String :=
   "{" ++
     "\"op_id\":" ++ toString record.opId ++ "," ++
     "\"arity\":" ++ toString record.arity ++ "," ++
@@ -106,7 +111,7 @@ private def renderRoleRecord (record : RoleRecord) : String :=
       jsonArray (record.childRoles.map (jsonString ∘ roleName)) ++
   "}"
 
-private def renderTraceFixture (fixture : TraceFixture) : String :=
+def renderTraceFixture (fixture : TraceFixture) : String :=
   let header :=
     "{" ++
       "\"kind\":\"trace\"," ++
@@ -126,7 +131,7 @@ private def renderTraceFixture (fixture : TraceFixture) : String :=
         "\"nodes\":" ++ jsonArray ((roleRecords orgMemoSignature program).map renderRoleRecord) ++
       "}"
 
-private def metaFixture : String :=
+def metaFixture : String :=
   "{" ++
     "\"kind\":\"meta\"," ++
     "\"schema\":\"gslt.skeleton.parity.v1\"," ++

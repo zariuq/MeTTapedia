@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.Formation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementClassifyingEvidence
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelMapComposition
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.Formation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementClassifyingEvidence
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelMapComposition
 
 /-!
 # Classifying the full authored open native signature
@@ -13,6 +15,9 @@ contextual cells. This is the dependent classifying property for the declared
 signature; it does not identify that model with the bare closed logical
 extension or all subobjects of the semantic presheaf category.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -39,12 +44,12 @@ def coreHeaders : HeaderFormation (SourceModel.coreSignature installed) :=
     (Declarations.headerFormation installed.indexed.classifierVertex
       (CurriedInterfaces.interface installed.indexed))
 
-private def carry {judgment : Judgment _}
+def carry {judgment : Judgment _}
     (tree : Derivation (SourceModel.coreSignature installed) judgment) :
     Derivation (SourceModel.signature installed) (SignatureSum.judgmentLeft judgment) :=
   SignatureExtension.derivation _ _ (Formation.preservesCore installed) tree
 
-private def sourceCarrierFormed (carrier : (SourceModel.D installed).Carrier) :
+def sourceCarrierFormed (carrier : (SourceModel.D installed).Carrier) :
     Derivation (SourceModel.signature installed)
       (.type .nil (SourceInjection.sourceType installed.indexed carrier)) :=
   carry installed
@@ -53,17 +58,17 @@ private def sourceCarrierFormed (carrier : (SourceModel.D installed).Carrier) :
         (CurriedInterfaces.interface installed.indexed))
       ((NativeCubeProfile.sourceCarriers installed.indexed.operational).formed carrier))
 
-private def emptyFormed : Derivation (SourceModel.signature installed) (.context .nil) :=
+def emptyFormed : Derivation (SourceModel.signature installed) (.context .nil) :=
   deriveList .contextNil .nil
 
-private def injectionContextFormed (carrier : (SourceModel.D installed).Carrier) :
+def injectionContextFormed (carrier : (SourceModel.D installed).Carrier) :
     Derivation (SourceModel.signature installed)
       (.context (SourceInjection.injectionContext installed.indexed carrier)) :=
   deriveList (.contextExtend .nil (SourceInjection.sourceType installed.indexed carrier))
     (.cons (emptyFormed installed)
       (.cons (sourceCarrierFormed installed carrier) .nil))
 
-private def codeFormed (carrier : (SourceModel.D installed).Carrier) {n : Nat}
+def codeFormed (carrier : (SourceModel.D installed).Carrier) {n : Nat}
     {context : ContextExpr (SourceInjection.symbols installed.indexed) n}
     (formed : Derivation (SourceModel.signature installed) (.context context)) :
     Derivation (SourceModel.signature installed)
@@ -234,14 +239,14 @@ variable (tree : Derivation (SourceModel.signature installed) (.term context ter
     (typeRead : (Interpretation.model installed).evaluateType scope type = some meaning)
 
 include contextRead in
-private theorem abstract_context_read :
+theorem abstract_context_read :
     (qualified installed).data.evaluateContext context =
       some (NativeAbstractScope.toGeneric scope) :=
   ((Interpretation.model installed).evaluateContext_compare context).trans
     (congrArg (Option.map NativeAbstractScope.toGeneric) contextRead)
 
 include typeRead in
-private theorem abstract_type_read :
+theorem abstract_type_read :
     (qualified installed).data.evaluateType (NativeAbstractScope.toGeneric scope) type = some meaning :=
   ((Interpretation.model installed).evaluateType_compare type scope).trans typeRead
 

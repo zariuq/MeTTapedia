@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Local.Backend
-import Mettapedia.Languages.PartrecMachine.LanguageDef
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Local.Backend
+public import Mettapedia.Languages.PartrecMachine.LanguageDef
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

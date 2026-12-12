@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionContextVariants
-import Mettapedia.OSLF.MeTTaIL.CollectionMatcherCompatibility
-import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceContextShape
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionContextVariants
+public import Mettapedia.OSLF.MeTTaIL.CollectionMatcherCompatibility
+public import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceContextShape
 
 /-!
 # Canonical residual coverage for collection occurrences
@@ -9,6 +11,9 @@ An original physical occurrence can disappear when a set presentation is
 canonicalized. The canonical source still supplies a selected member and a
 consume-or-retain residual representing every original remaining context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

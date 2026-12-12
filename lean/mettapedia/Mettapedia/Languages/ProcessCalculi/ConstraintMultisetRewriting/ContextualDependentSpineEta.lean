@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEliminationsUnder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentStrengthening
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEliminationsUnder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentStrengthening
 
 /-!
 # Elimination spines at every type, through η
@@ -15,6 +17,9 @@ The reader commutes with such renamings (`elimParts_rename`), and the equality o
 **two elimination spines of one local are equal at any type exactly when their pieces hold** (`elim_exact_any`). No
 condition on the type is needed: a base type that a solution instantiates with a Π or Σ type is covered.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

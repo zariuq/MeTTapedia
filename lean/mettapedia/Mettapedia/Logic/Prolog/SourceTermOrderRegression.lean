@@ -1,6 +1,14 @@
-import Mettapedia.Logic.Prolog.SourceRuntime
+module
+
+public import Mettapedia.Logic.Prolog.SourceRuntime
+public meta import Mettapedia.Logic.Prolog.SourceRuntime
+public import Mettapedia.Logic.Prolog.SourceTermOrder
+public meta import Mettapedia.Logic.Prolog.SourceTermOrder
 
 /-! Executable discriminators for finite SWI standard order and sorting. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.SourceTermOrderRegression
 
@@ -9,7 +17,7 @@ open SourceSignature
 
 abbrev Sigma := SourceSignature.signature
 
-private def answerTermFor? (identity : SourceSignature.Variable)
+def answerTermFor? (identity : SourceSignature.Variable)
     (answer : LP.RuntimeQuery.Answer Sigma) : Option (LP.Term Sigma.scoped) :=
   match answer.queryVarMap.find? fun entry =>
       decide (entry.1 = LP.ScopedVar.at 0 identity) with
@@ -19,17 +27,17 @@ private def answerTermFor? (identity : SourceSignature.Variable)
       | .ok term => some term
       | .error _ => none
 
-private def runOne (goal : SourceSignature.Goal)
+def runOne (goal : SourceSignature.Goal)
     (identity : SourceSignature.Variable) : Option (LP.Term Sigma.scoped) := do
   let session ← SourceRuntime.openEmpty [] goal |>.toOption
   match SourceRuntime.pullSession 1024 session with
   | .answer answer _ => answerTermFor? identity answer
   | _ => none
 
-private def x : SourceSignature.Term := var "X" 0
-private def xId : SourceSignature.Variable := { spelling := "X", occurrence := 0 }
+def x : SourceSignature.Term := var "X" 0
+def xId : SourceSignature.Variable := { spelling := "X", occurrence := 0 }
 
-private inductive Shape where
+inductive Shape where
   | variable (scope : Nat) (spelling : String) (occurrence : Nat)
   | nil
   | atom (name : String)
@@ -40,7 +48,7 @@ private inductive Shape where
   | compound (name : String) (arguments : List Shape)
 deriving BEq, Repr
 
-private def renderFloat (bits : UInt64) : String :=
+def renderFloat (bits : UInt64) : String :=
   let raw := toString (Float.ofBits bits)
   if raw.contains 'e' || raw.contains 'E' then raw
   else
@@ -52,7 +60,7 @@ private def renderFloat (bits : UInt64) : String :=
     if normalized.endsWith "." then normalized ++ "0" else normalized
 
 mutual
-  private def Shape.render : Shape → String
+  def Shape.render : Shape → String
     | .variable scope spelling occurrence =>
         s!"_{spelling}_{scope}_{occurrence}"
     | .nil => "[]"
@@ -68,17 +76,17 @@ mutual
     | .compound name arguments =>
         s!"{name}({String.intercalate "," (arguments.map Shape.render)})"
 
-  private def Shape.renderListTail : Shape → String
+  def Shape.renderListTail : Shape → String
     | .nil => ""
     | .compound "[|]" [head, tail] =>
         s!",{head.render}{Shape.renderListTail tail}"
     | tail => s!"|{tail.render}"
 end
 
-private def rendered (value : Option Shape) : Option String :=
+def rendered (value : Option Shape) : Option String :=
   value.map Shape.render
 
-private def shape : LP.Term Sigma.scoped → Shape
+def shape : LP.Term Sigma.scoped → Shape
   | .var identity =>
       .variable identity.scope identity.name.spelling identity.name.occurrence
   | .const .nil => .nil
@@ -90,11 +98,11 @@ private def shape : LP.Term Sigma.scoped → Shape
   | .app indicator arguments =>
       .compound indicator.name (List.ofFn fun index => shape (arguments index))
 
-private def runSort (name : String) (input : SourceSignature.Term) :
+def runSort (name : String) (input : SourceSignature.Term) :
     Option Shape :=
   (runOne (call name [input, x]) xId).map shape
 
-private def pair (key value : SourceSignature.Term) : SourceSignature.Term :=
+def pair (key value : SourceSignature.Term) : SourceSignature.Term :=
   compound "-" [key, value]
 
 def sortMixed : Option Shape :=

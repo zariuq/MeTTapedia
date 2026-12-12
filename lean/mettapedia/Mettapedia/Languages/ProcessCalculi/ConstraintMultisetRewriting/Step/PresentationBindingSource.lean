@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationBindingApplication
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationSourceRecovery
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationBindingApplication
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationSourceRecovery
 
 /-! # Contextual application prepares an authored occurrence candidate
 
@@ -11,6 +13,9 @@ the operation to complete parsed source events and canonical recovery.
 This is a contextual-application consumer, not a claim that arbitrary schema
 activation or reflective language execution has been qualified.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

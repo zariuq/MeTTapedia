@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipKernel
-import Mettapedia.Logic.HOL.ImpredicativeProofModulo
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipKernel
+public import Mettapedia.Logic.HOL.ImpredicativeProofModulo
 
 /-!
 # Native types of the membership language as core sentences of set theory
@@ -31,6 +33,9 @@ so that proofs can be built for them (`SetMembershipProofs`).
 - **Substitution** commutes with all of them (`subst_describes`, `subst_typedFormula`, `subst_countWith`,
   `subst_nativeFormula_regional`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

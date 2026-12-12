@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Program
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Program
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
 
 /-!
 # Ordinary row observations do not recover linear rule resources
@@ -12,6 +14,8 @@ An explicit row-materialization policy may intentionally select persistent
 schemas. This counterexample instead rules out recovering arbitrary live-rule
 availability from the ordinary projection alone.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

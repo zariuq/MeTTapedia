@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ModelHenkin
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
-import Mettapedia.Logic.LP.FirstOrderBridge
-import Mettapedia.Logic.LP.Matching
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ModelHenkin
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
+public import Mettapedia.Logic.LP.FirstOrderBridge
+public import Mettapedia.Logic.LP.Matching
 
 /-!
 # The first-order run layer in set models
@@ -29,6 +31,8 @@ substitution lemma.
 * Set models in general realize every admitted firing (`setModel_realized`); they are not sound for
   asks, and a store can have a set point without being solvable (`ModelControls`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

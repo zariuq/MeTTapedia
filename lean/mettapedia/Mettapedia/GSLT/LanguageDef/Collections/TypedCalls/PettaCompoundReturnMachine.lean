@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnStep
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnBoundary
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaMarkedRuns
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnStep
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnBoundary
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaMarkedRuns
 
 /-!
 # Complete retained host runs preserve compound selected returns
@@ -9,6 +11,9 @@ The full actual step law discharges the shared finite-run theorem. A reached
 selected terminal then supplies the original guard's current input read,
 without assuming a successful body or replacing a compound destination.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

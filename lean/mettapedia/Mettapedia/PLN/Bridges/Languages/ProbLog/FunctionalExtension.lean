@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Bridges.Languages.ProbLog.Compilation
-import Mettapedia.PLN.Bridges.Languages.ProbLog.MassSemantics
-import Mettapedia.ProbabilityTheory.BayesianNetworks.FunctionalExtension
+module
+
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.Compilation
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.MassSemantics
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.FunctionalExtension
 
 /-!
 # Least-model observations as deterministic factor extensions
@@ -15,6 +17,8 @@ semantics. This is a semantic construction, not an executable saturation or
 knowledge-compilation algorithm. The auxiliary consistency factor can have an
 arbitrarily large table. It does not assert independence among derived atoms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

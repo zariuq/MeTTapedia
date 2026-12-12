@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLDefinitionPrefix
-import Mettapedia.Logic.HOL.DefinitionHistorySemantics
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLDefinitionPrefix
+public import Mettapedia.Logic.HOL.DefinitionHistorySemantics
 
 /-!
 # Expansion of actual checked HOL/native definition prefixes
@@ -10,6 +12,9 @@ history. Expansion is therefore available for terms containing newly admitted
 names as well as for embedded old terms. The retained proof translation keeps
 hypothesis positions and ordered rule occurrences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

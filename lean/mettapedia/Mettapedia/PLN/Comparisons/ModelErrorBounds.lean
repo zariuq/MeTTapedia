@@ -1,7 +1,9 @@
-import Mettapedia.PLN.Bridges.ProbabilityTheory.FiniteJointDistribution
-import Mettapedia.PLN.Bridges.ProbabilityTheory.FiniteJointInformation
-import Mettapedia.PLN.Comparisons.DeductionStability
-import Mettapedia.PLN.Comparisons.ScreeningErrorBounds
+module
+
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.FiniteJointDistribution
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.FiniteJointInformation
+public import Mettapedia.PLN.Comparisons.DeductionStability
+public import Mettapedia.PLN.Comparisons.ScreeningErrorBounds
 
 /-!
 # Model discrepancy and PLN approximation are separate errors
@@ -11,6 +13,8 @@ PLN applies a screening approximation. Their full world-weight discrepancy
 controls the first error. The working table's dependence or credal bounds
 control the second. The resulting budget retains both contributions.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 open Mettapedia.PLN.Core.CompletePLN

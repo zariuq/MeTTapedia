@@ -7,9 +7,12 @@ Preserves PP modifiers, adjective modifiers, possessives.
 "the most common element in stars" →
   Term.entity(element, the, sg, [adj:common, prep:in(star)])
 -/
+module
 
-import GFCore.Term
-import GFCore.RGLView
+public import GFCore.Term
+public import GFCore.RGLView
+
+@[expose] public section
 
 namespace GFCore
 

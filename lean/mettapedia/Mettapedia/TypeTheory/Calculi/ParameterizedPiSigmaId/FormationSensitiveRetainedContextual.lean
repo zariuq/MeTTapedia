@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRuleSubstitution
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveCwf
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRuleSubstitution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveCwf
 
 /-!
 # Contextual structure with supplied formation and typing trees
@@ -13,6 +15,8 @@ This construction concerns substitution and context comprehension. It does
 not impose semantic computation equations on the retained histories or
 assert arbitrary-model interpretation or classifying initiality.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

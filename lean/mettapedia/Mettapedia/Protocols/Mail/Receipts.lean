@@ -1,4 +1,6 @@
-import Mettapedia.Protocols.Mail.Mailbox
+module
+
+public import Mettapedia.Protocols.Mail.Mailbox
 
 /-!
 # Receipts: none for a receipt, one for each fact
@@ -36,6 +38,8 @@ The theorems:
 Not modelled: delays and failures (`DeliveryStatus`), forwarding, the
 recipient's consent, and transport.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

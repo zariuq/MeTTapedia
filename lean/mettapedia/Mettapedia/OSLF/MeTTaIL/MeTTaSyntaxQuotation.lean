@@ -1,6 +1,11 @@
-import Algorithms.MeTTa.Simple.Parser
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mathlib.Data.Multiset.Defs
+module
+
+public import Algorithms.MeTTa.Simple.Parser
+public meta import Algorithms.MeTTa.Simple.Parser
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public meta import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mathlib.Data.Multiset.Defs
+public meta import Lean
 
 /-!
 # Compile-time quotations for MeTTa expressions
@@ -33,10 +38,13 @@ Scope:
   error.
 -/
 
+public section
+
 namespace Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
 
 open Lean
 
+@[expose] section
 abbrev CoreCollType := MeTTailCore.MeTTaIL.Syntax.CollType
 abbrev CorePattern := MeTTailCore.MeTTaIL.Syntax.Pattern
 abbrev Pattern := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
@@ -89,6 +97,9 @@ def parsePeTTaPattern (source : String) : Except ParseError Pattern :=
 def parseHEPattern (source : String) : Except ParseError Pattern :=
   parsePatternWith MeTTailCore.MeTTaSyntax.he source
 
+end
+
+public meta section
 private def mkStringTerm (value : String) : TSyntax `term :=
   ⟨Syntax.mkStrLit value⟩
 
@@ -146,6 +157,8 @@ private def expandQuotation (spec : SyntaxSpec) (source : TSyntax `str) :
       Macro.throwErrorAt source
         s!"MeTTa expression parse failed: {error.render}"
 
+end
+
 scoped syntax (name := mettaPatternQuotation)
   "metta% " (&"petta" <|> &"he") str : term
 
@@ -154,6 +167,8 @@ scoped macro_rules
       expandQuotation MeTTailCore.MeTTaSyntax.petta source
   | `(metta% he $source:str) =>
       expandQuotation MeTTailCore.MeTTaSyntax.he source
+
+@[expose] section
 
 /-! ## Complete authored programs -/
 
@@ -349,6 +364,9 @@ def parsePeTTaProgram (source : String) : Except String (Program Pattern) :=
 def parseHEProgram (source : String) : Except String (Program Pattern) :=
   parseProgramWith MeTTailCore.MeTTaSyntax.he source
 
+end
+
+public meta section
 private def quoteProgramCommand :
     CoreProgramCommand → MacroM (TSyntax `term)
   | .empty =>
@@ -416,6 +434,8 @@ private def expandProgramQuotation (spec : SyntaxSpec)
     (source : TSyntax `str) : MacroM (TSyntax `term) :=
   expandProgramSource spec source.getString source
 
+end
+
 scoped syntax (name := mettaProgramQuotation)
   "metta_program% " (&"petta" <|> &"he") str : term
 
@@ -429,6 +449,8 @@ scoped syntax (name := mettaProgramFileQuotation)
   "metta_program_file% " (&"petta" <|> &"he") str : term
 
 open Lean.Elab Term
+
+public meta section
 
 /-- Read and expand a complete authored program relative to the Lean file that
 quotes it.  Expansion emits only `ProgramCommand` and `Pattern` constructors;
@@ -467,8 +489,11 @@ private def expandSExprSource (spec : SyntaxSpec) (contents : String)
   | .error error =>
       Macro.throwErrorAt origin s!"MeTTa S-expression parse failed: {error.render}"
 
+end
+
 /-- Quote the existing reader's S-expression without erasing list structure.
 Unlike pattern quotation, `name` and `(name)` remain distinguishable. -/
+
 scoped syntax "metta_sexpr% " (&"petta" <|> &"he") str : term
 
 scoped macro_rules
@@ -479,6 +504,7 @@ scoped macro_rules
 
 scoped syntax "metta_sexpr_file% " (&"petta" <|> &"he") str : term
 
+public meta section
 private def elaborateSExprFile (spec : SyntaxSpec) (path : TSyntax `str)
     (expectedType : Expr) : TermElabM Expr := do
   let context ← readThe Lean.Core.Context
@@ -495,11 +521,16 @@ elab_rules : term <= expectedType
   | `(metta_sexpr_file% he $path:str) =>
       elaborateSExprFile MeTTailCore.MeTTaSyntax.he path expectedType
 
+end
+
 /-- Quote all top-level S-expressions with their physical starting lines.
 This is the existing program scanner before lossy pattern lowering, not the
 line-oriented answer-stream reader below. Parsing remains an executable
 boundary, not a kernel theorem about source bytes. -/
+
 scoped syntax "metta_sexpr_program_file% " (&"petta" <|> &"he") str : term
+
+public meta section
 
 /-- Balanced list construction keeps whole-program quotation depth logarithmic
 in the number of top-level forms without changing their order or carrier. -/
@@ -547,14 +578,18 @@ elab_rules : term <= expectedType
 #guard (Algorithms.MeTTa.Simple.Parser.parseSExprProgramWithDetailed
   MeTTailCore.MeTTaSyntax.petta "(quote \"; (still a string)\")\n(empty)\n").isOk = true
 
+end
+
 /-- Whole source commands, retaining the evaluation-prefix bit separately
 from the raw expression. This does not execute imports or assert queries. -/
+
 scoped syntax "metta_sexpr_commands_file% " (&"petta" <|> &"he") str : term
 
 /-- The same complete command stream, stored in ordinary finite list chunks.
 Flattening is its ordered list view; no command or subtree is filtered. -/
 scoped syntax "metta_sexpr_command_chunks_file% " (&"petta" <|> &"he") str : term
 
+public meta section
 private def sourceListExpr (type : Expr) (elements : List Expr) : Expr :=
   elements.foldr (fun value rest => mkAppN (Lean.mkConst ``List.cons [.zero]) #[type, value, rest])
     (mkApp (Lean.mkConst ``List.nil [.zero]) type)
@@ -638,11 +673,15 @@ elab_rules : term
   | `(metta_sexpr_command_chunks_file% he $path:str) =>
       elaborateSExprCommandsFile MeTTailCore.MeTTaSyntax.he path true
 
+end
+
+@[expose] section
+
 /-- Read a line-oriented sequence through the existing single-expression
 reader. Blank lines are skipped; each other line must contain exactly one
 complete expression. Neither list structure nor repeated rows are erased.
 The first malformed row fails the entire read with its physical line number. -/
-def parseSExprLinesWithDetailed (spec : SyntaxSpec) (contents : String) :
+meta def parseSExprLinesWithDetailed (spec : SyntaxSpec) (contents : String) :
     Except ParseError (List Algorithms.MeTTa.Simple.Parser.SExpr) := do
   let rows := (contents.splitOn "\n").zipIdx 1
   let rows := rows.filter fun row => !row.1.trimAscii.isEmpty
@@ -650,17 +689,23 @@ def parseSExprLinesWithDetailed (spec : SyntaxSpec) (contents : String) :
     (Algorithms.MeTTa.Simple.Parser.parseSExprWithDetailed spec line).mapError
       fun error => { error with line := some number }
 
+end
+
 /-- Qualification quotation for a line-oriented structured answer stream.
 This reuses the existing dialect reader; it does not define a new production
 grammar or assert correctness of that reader's byte-level implementation. -/
+
 scoped syntax "metta_sexpr_lines_file% " (&"petta" <|> &"he") str : term
 
+public meta section
 private def expandSExprLinesSource (spec : SyntaxSpec) (contents : String)
     (origin : Syntax) : MacroM (TSyntax `term) := do
   match parseSExprLinesWithDetailed spec contents with
   | .ok rows => rows.mapM quoteSExpr >>= mkTermList
   | .error error =>
       Macro.throwErrorAt origin s!"MeTTa S-expression stream parse failed: {error.render}"
+
+end
 
 scoped syntax "metta_sexpr_lines% " (&"petta" <|> &"he") str : term
 
@@ -670,6 +715,7 @@ scoped macro_rules
   | `(metta_sexpr_lines% he $source:str) =>
       expandSExprLinesSource MeTTailCore.MeTTaSyntax.he source.getString source
 
+public meta section
 private def elaborateSExprLinesFile (spec : SyntaxSpec) (path : TSyntax `str)
     (expectedType : Expr) : TermElabM Expr := do
   let context ← readThe Lean.Core.Context
@@ -685,6 +731,10 @@ elab_rules : term <= expectedType
       elaborateSExprLinesFile MeTTailCore.MeTTaSyntax.petta path expectedType
   | `(metta_sexpr_lines_file% he $path:str) =>
       elaborateSExprLinesFile MeTTailCore.MeTTaSyntax.he path expectedType
+
+end
+
+@[expose] section
 
 /-! ## Executable and elaborated controls -/
 
@@ -763,4 +813,6 @@ corresponding `metta%` form fails during elaboration. -/
 def malformedPeTTaRejected : Bool :=
   !(parsePeTTaPattern "(request $channel").isOk
 
+end
 end Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
+end

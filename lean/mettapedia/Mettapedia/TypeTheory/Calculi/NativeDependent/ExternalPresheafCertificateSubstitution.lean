@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalPresheafCertificates
-import Mettapedia.TypeTheory.DisplayedPresheafSliceSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalPresheafCertificates
+public import Mettapedia.TypeTheory.DisplayedPresheafSliceSubstitution
 
 /-!
 # Interface substitution for complete generated native certificates
@@ -14,6 +16,9 @@ This is substitution within one presheaf category. It does not assert
 that a change of indexing theory preserves native products, or that the
 attached certificate is a dependent typing derivation for a guest program.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

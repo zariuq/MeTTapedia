@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedHistoryConstructionBridge
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedHistoryConstructionBridge
 
 /-!
 # Regression checks for switched-history construction bridges
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ActualSwitchedHistoryConstructionBridge
 These checks keep the positive switched-history route tied to the direct exact
 ZAB ERM construction already formalized in Lean.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

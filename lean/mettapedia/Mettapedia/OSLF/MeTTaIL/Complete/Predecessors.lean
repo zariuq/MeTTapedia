@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.Inversion
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobs
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalCaptures
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationMatcherWork
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.Inversion
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobs
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalCaptures
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationMatcherWork
 
 /-!
 # The terms that step into a term by an equation
@@ -18,6 +20,9 @@ erased.
 equation rebuilt is among the predecessors of its target. The list is a complete candidate set, not an exact one: a
 caller keeps a candidate only after its own forward equation search reaches the target.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

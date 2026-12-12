@@ -1,11 +1,16 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.TableRecipeGuard
-import Mettapedia.Machines.TIsa.Derivation.Conditions.ScopedTableExamples
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.TableRecipeGuard
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.ScopedTableExamples
 
 /-!
 Two executed conditions share a grounded argument but write their result
 into different unknowns. The second condition admits the table only at
 the same scope and within the stated price cap.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -17,20 +22,20 @@ open NamesOnTheStep (Expr)
 open Mettapedia.Machines.MachineCore.ObservedPrefix (initial)
 open ScopedTableExamples
 
-private def enteredPair : State rowSig Nat Expr :=
+def enteredPair : State rowSig Nat Expr :=
   .solve 1 store [.condition entered, .condition (query 6 9)] started .fire .quiescent
 
-private def sameView (_ : State rowSig Nat Expr) : Nat := 5
+def sameView (_ : State rowSig Nat Expr) : Nat := 5
 
-private def laterView : State rowSig Nat Expr → Nat
+def laterView : State rowSig Nat Expr → Nat
   | .solve _ _ (.condition condition :: _) _ _ _ => if condition.value = .var 9 then 6 else 5
   | _ => 5
 
-private def reached (scope : State rowSig Nat Expr → Nat) (fuel : Nat) :
+def reached (scope : State rowSig Nat Expr → Nat) (fuel : Nat) :
     Calls Rows.matcher source [] scope enteredPair :=
   (initial (machine := core Rows.matcher source []) (observe := asked scope) (entry := enteredPair)).run fuel
 
-private def cheap : Budget := ⟨⟨12, 3, 1, 1, 1, 32, 12, 4⟩, 2, 2⟩
+def cheap : Budget := ⟨⟨12, 3, 1, 1, 1, 32, 12, 4⟩, 2, 2⟩
 
 theorem the_first_entered_call_is_not_a_repeat :
     eligible cheap .count (reached sameView 0) = false := by decide +kernel

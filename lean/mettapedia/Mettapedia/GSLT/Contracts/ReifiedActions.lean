@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Contracts.FrameUpdate
-import Mettapedia.GSLT.Logic.SeparationProduct
-import Mettapedia.GSLT.Core.LooseRelationEquipment
-import Mettapedia.Machines.CMemory.Fractional
-import Mettapedia.Machines.RevisionDependencySet
+module
+
+public import Mettapedia.GSLT.Contracts.FrameUpdate
+public import Mettapedia.GSLT.Logic.SeparationProduct
+public import Mettapedia.GSLT.Core.LooseRelationEquipment
+public import Mettapedia.Machines.CMemory.Fractional
+public import Mettapedia.Machines.RevisionDependencySet
 
 /-!
 # Reified authority and frame-preserving actions
@@ -46,6 +48,8 @@ On two exclusively owned cells (`TwoCells`):
   (`writeSecond_not_preserves`).  A check of the thread's own view alone is not
   frame preservation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

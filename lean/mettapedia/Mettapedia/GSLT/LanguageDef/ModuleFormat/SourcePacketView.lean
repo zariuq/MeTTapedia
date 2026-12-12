@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacket
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacket
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
 
 /-! Grammar-aware access to retained source packets. Field erasure is an
 explicit interpretation policy; it does not change the packet or certify an
 IR. Binding, literal interpretation and runtime admission remain downstream. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

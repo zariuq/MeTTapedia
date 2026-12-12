@@ -1,4 +1,7 @@
-import Mathlib.Data.Fin.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Fin.Basic
 
 /-!
 # Binary Decision Diagrams — Core Definitions
@@ -23,6 +26,8 @@ This mirrors the BDD data structure from ProbMeTTa's `lib_bdd.metta`:
 0 sorry.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Logic.BDDCore
 
 /-- A Binary Decision Diagram over `n` Boolean variables.
@@ -40,7 +45,8 @@ inductive BDD (n : ℕ) where
       Corresponds to ProbMeTTa's `(bdd-node $id $var $lo $hi)`.
       Convention: `lo` = low child (variable false), `hi` = high child (variable true). -/
   | node (v : Fin n) (lo hi : BDD n) : BDD n
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Logic.BDDCore.BDD
 
 /-- Denotational semantics: evaluate a BDD under a variable assignment.
     This maps each BDD to the Boolean function it represents.

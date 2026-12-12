@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
+module
+
+public import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
 
 /-!
 # `LanguageDefMacro` Compatibility Alias
@@ -7,6 +9,8 @@ import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
 syntax macros and small language/rule builders. This module exists so callers
 that prefer "Macro" naming can import an equivalent interface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.LanguageDefMacro
 

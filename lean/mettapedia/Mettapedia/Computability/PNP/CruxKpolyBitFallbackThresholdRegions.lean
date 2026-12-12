@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdVisibleWidth
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackThresholdVisibleWidth
 
 /-!
 # PNP `Kpoly` agreement and region-mass threshold anchors
@@ -7,6 +9,8 @@ This module isolates the agreement-mass, lightest-point, and heavy-region
 obstructions for manuscript-facing sparse-threshold recovery packets on
 actual-local endpoints.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeArenaGeometry
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeCandidateLookup
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeArenaGeometry
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeCandidateLookup
 
 /-!
 # Placed word access in a contiguous arena
@@ -9,6 +11,9 @@ arena or in any of its spans. The caller establishes the bound
 on the original index. The byte code contains no selected pointer
 or word. R10 is the calculated address and RAX is the data word.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelCommutation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalRenaming
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelCommutation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalRenaming
 
 /-!
 # Model maps for actual scoped renamings
@@ -8,6 +10,9 @@ A model renaming retains its actual substitution and the readout of every
 variable occurrence. Identity, composition, weakening and binder lifting
 are derived from the CwF laws and telescope variables.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

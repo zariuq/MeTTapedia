@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentDecidedIdentity
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentDecidedIdentity
 
 /-!
 # The identity round is eventually constant
@@ -11,6 +13,9 @@ the **identity round** are eventually constant on every store. The identity fami
 settles on every class where, from some budget on, its round is not stuck and keeps its residual
 stores in the class (`identitySettledOfConst`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

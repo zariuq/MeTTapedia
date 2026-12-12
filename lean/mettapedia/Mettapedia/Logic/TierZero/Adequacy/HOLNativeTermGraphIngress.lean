@@ -1,7 +1,12 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphScopeCheck
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphNamedCheck
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphScopeCheck
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphNamedCheck
 
 /-! # Joint cold admission of the addressed HOL syntax banks -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraph
 open Mettapedia.Languages.OpenTheory
 

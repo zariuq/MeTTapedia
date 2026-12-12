@@ -1,8 +1,13 @@
-import Mettapedia.Languages.MM0.Presentation.TypingCorrespondence
-import Mettapedia.Languages.MM0.Kernel.TheoryInvariant
-import Mettapedia.Languages.MM0.Kernel.SignatureExtension
+module
+
+public import Mettapedia.Languages.MM0.Presentation.TypingCorrespondence
+public import Mettapedia.Languages.MM0.Kernel.TheoryInvariant
+public import Mettapedia.Languages.MM0.Kernel.SignatureExtension
 
 /-! # Authored typing on the actual admitted MM0 theory store -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

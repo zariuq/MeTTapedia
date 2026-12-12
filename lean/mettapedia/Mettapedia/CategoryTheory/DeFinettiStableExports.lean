@@ -1,9 +1,11 @@
-import Mettapedia.CategoryTheory.DeFinettiPerNDiagram
-import Mettapedia.CategoryTheory.DeFinettiGlobalFinitaryDiagram
-import Mettapedia.CategoryTheory.DeFinettiKleisliGirySkeleton
-import Mettapedia.CategoryTheory.DeFinettiSequenceKernelCone
-import Mettapedia.CategoryTheory.DeFinettiMarkovCategoryBridge
-import Mettapedia.CategoryTheory.DeFinettiUnrestrictedCounterexample
+module
+
+public import Mettapedia.CategoryTheory.DeFinettiPerNDiagram
+public import Mettapedia.CategoryTheory.DeFinettiGlobalFinitaryDiagram
+public import Mettapedia.CategoryTheory.DeFinettiKleisliGirySkeleton
+public import Mettapedia.CategoryTheory.DeFinettiSequenceKernelCone
+public import Mettapedia.CategoryTheory.DeFinettiMarkovCategoryBridge
+public import Mettapedia.CategoryTheory.DeFinettiUnrestrictedCounterexample
 
 /-!
 # Stable Export Interface for Categorical de Finetti
@@ -16,6 +18,9 @@ This module re-exports the stable theorem chain by providing lightweight alias
 theorems. Canonical endpoints, adapters, and migration notes are documented in
 `DeFinettiExports`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

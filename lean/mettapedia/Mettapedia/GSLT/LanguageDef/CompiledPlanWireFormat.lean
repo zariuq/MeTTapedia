@@ -1,4 +1,7 @@
-import Mathlib.Data.BitVec
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.BitVec
 
 /-!
 # Exact wire format for compiled finite-Horn plans
@@ -18,6 +21,8 @@ semantics.  Full node-forest and rule-forest admission remain properties of the
 compiled-plan validator; the local shape check here is named narrowly so it
 cannot be mistaken for that stronger result.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CompiledPlanWireFormat
 
@@ -135,7 +140,8 @@ structure Node where
   integerValue : Int64
   variableSlot : UInt32
   text : List UInt8
-  deriving DecidableEq, Inhabited, Repr
+  deriving DecidableEq, Inhabited
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.CompiledPlanWireFormat.Node
 
 structure Rule where
   head : UInt32
@@ -143,7 +149,8 @@ structure Rule where
   bodyCount : UInt32
   variableCount : UInt32
   name : List UInt8
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.CompiledPlanWireFormat.Rule
 
 def encodeNode (node : Node) : List UInt8 :=
   [node.kind] ++
@@ -201,7 +208,8 @@ structure Program where
   children : List UInt32
   rules : List Rule
   bodies : List UInt32
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.CompiledPlanWireFormat.Program
 
 def readMany (read : Reader alpha) : Nat -> Reader (List alpha)
   | 0, input => some ([], input)

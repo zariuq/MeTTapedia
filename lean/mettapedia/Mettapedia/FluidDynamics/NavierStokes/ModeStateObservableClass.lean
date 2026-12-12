@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.ModeStateProductTopologyObstruction
-import Mathlib.Analysis.Normed.Group.FunctionSeries
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ModeStateProductTopologyObstruction
+public import Mathlib.Analysis.Normed.Group.FunctionSeries
 
 /-!
 # Summable Observable Class on the Shared Mode State
@@ -10,6 +12,8 @@ convergence. Zero padding represents a partial sum only when each response
 vanishes at zero. Weighted magnitudes, squares, and linear observations are
 instances; no computability or floating-point claim is made.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -180,7 +184,9 @@ def absModeObservable (W : SummableModeWeights) : SummableCoordinateObservable w
 def squareModeObservable (W : SummableModeWeights) : SummableCoordinateObservable where
   envelope := W
   response n t := t ^ 2 * W.weight n
-  continuous_response n := ((continuous_id.pow 2).mul continuous_const).continuousOn
+  continuous_response n := by
+    have hp : Continuous (fun t : ℝ => t ^ 2) := continuous_pow 2
+    exact (hp.mul (continuous_const : Continuous (fun _ : ℝ => W.weight n))).continuousOn
   norm_response_le n t ht := by
     rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (sq_nonneg _) (W.weight_nonneg n))]
     simpa using mul_le_mul_of_nonneg_right

@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.Profiles.Foundation
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ZFSet
+module
+
+public import Mettapedia.SetTheory.Profiles.Foundation
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ZFSet
 
 /-!
 # Membership induction in existing carriers
@@ -9,6 +11,8 @@ are exactly those `ZFSet`s, by `wellFoundedPartEquivZFSet`, and membership
 induction transports along that equivalence. The hyperset carrier has Aczel's
 Quine atom `Ω = {Ω}`, so membership induction fails there.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

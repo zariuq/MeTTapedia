@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.RankRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.RankRuns
 
 /-!
 # The unifier's rank: the round count is the least sufficient budget
@@ -16,6 +18,9 @@ computed with no budget by structural recursion on the rank (`TreeFibre.driveRan
 
 Control: budget `0` never finishes (`drive_zero_not_finished`), since every run takes a round.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

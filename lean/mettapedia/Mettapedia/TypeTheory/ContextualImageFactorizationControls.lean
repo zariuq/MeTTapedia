@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualQuotientPullback
-import Mathlib.CategoryTheory.Category.Preorder
+module
+
+public import Mettapedia.TypeTheory.ContextualQuotientPullback
+public import Mathlib.CategoryTheory.Category.Preorder
 
 /-!
 # Infinite varying image and provenance controls
@@ -13,6 +15,8 @@ The quotient has a constructed position decoder and transports whole
 natural sections. Provenance is a natural operation of the source, but it
 cannot descend through the declared reading, including after pullback.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

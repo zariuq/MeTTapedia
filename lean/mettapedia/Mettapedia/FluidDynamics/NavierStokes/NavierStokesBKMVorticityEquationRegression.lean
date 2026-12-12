@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMVorticityEquation
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMVorticityEquation
 
 /-!
 # Regression checks for the BKM vorticity-equation surface
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

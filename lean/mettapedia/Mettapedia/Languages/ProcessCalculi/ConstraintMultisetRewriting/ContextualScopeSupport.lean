@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStoredRows
-import Mettapedia.OSLF.Syntax.ContextualSupportSubstitution
-import Mettapedia.OSLF.Syntax.ContextualFamilyObservations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStoredRows
+public import Mettapedia.OSLF.Syntax.ContextualSupportSubstitution
+public import Mettapedia.OSLF.Syntax.ContextualFamilyObservations
 
 /-!
 # Finite scope footprints of contextual binding terms
@@ -13,6 +15,8 @@ allocated scope and retains that interpretation on older captures.
 Private template keys have no live scope before opening. The same key used
 inside an already live term is not private and must be accounted for.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

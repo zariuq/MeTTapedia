@@ -1,9 +1,11 @@
-import Mettapedia.Languages.MeTTa.MeTTaSupportIndexedABTWire
-import Mettapedia.Languages.MeTTa.MeTTaZeroLanguageAdequacy
-import Mettapedia.Languages.MeTTa.MeTTaZeroStagedAdequacy
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceCoreFragment
-import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Space
+module
+
+public import Mettapedia.Languages.MeTTa.MeTTaSupportIndexedABTWire
+public import Mettapedia.Languages.MeTTa.MeTTaZeroLanguageAdequacy
+public import Mettapedia.Languages.MeTTa.MeTTaZeroStagedAdequacy
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceCoreFragment
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Space
 
 /-!
 # PeTTa interprets and extends the query-first MeTTa Zero kernel
@@ -28,6 +30,9 @@ The existing MORK/MM2 theorem then receives the same arbitrary-atom query
 fragment.  Its workspace is set-valued, so that bridge preserves query
 support, not occurrence multiplicity.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.MeTTaZeroExtension
 

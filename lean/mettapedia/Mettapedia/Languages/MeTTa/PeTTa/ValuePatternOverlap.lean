@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ValuePatternMatching
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ValuePatternMatching
 
 /-! # A concrete common call for two stored value-pattern heads
 Unify independent copies of their argument patterns, then ask whether
 the most general answer admits a proper value reading. A successful
 reading is an actual argument vector for both original source matchers.
 Failure excludes every finite value vector, not just a bounded test set. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.PeTTa.ValuePatternLanguage
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

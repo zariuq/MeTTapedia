@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.LocatedSteps
-import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingCanonForm
-import Mettapedia.Languages.ProcessCalculi.Ambient.Plain
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.LocatedSteps
+public import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingCanonForm
+public import Mettapedia.Languages.ProcessCalculi.Ambient.Plain
 
 /-!
 # Reactions of the canonical block of a plain block
@@ -20,6 +22,9 @@ The reflection runs through the reactions of the calculus with replication (`rep
 marker reactions alone (`MarkerStep`), whose steps under restrictions are told by their redex
 (`MarkerStep.of_restricts`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

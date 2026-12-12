@@ -1,13 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ProofSystemExecution
-import Mettapedia.OSLF.Syntax.BindingWireBinary
-import Mettapedia.Logic.DerivationGraph
-import Mettapedia.Computability.WordTemplateMachine
-import Mettapedia.Computability.WordHomomorphismMachine
-import Mettapedia.Computability.RetainedWordExecution
-import Mettapedia.Computability.WordEqualityMachine
-import Mettapedia.Computability.BinaryStackArithmetic
-import Mettapedia.Computability.BinaryWordComparison
-import Mettapedia.Computability.BinaryWordAddition
+module
+
+public import Mettapedia.GSLT.LanguageDef.ProofSystemExecution
+public import Mettapedia.OSLF.Syntax.BindingWireBinary
+public import Mettapedia.Logic.DerivationGraph
+public import Mettapedia.Computability.WordTemplateMachine
+public import Mettapedia.Computability.WordHomomorphismMachine
+public import Mettapedia.Computability.RetainedWordExecution
+public import Mettapedia.Computability.WordEqualityMachine
+public import Mettapedia.Computability.BinaryStackArithmetic
+public import Mettapedia.Computability.BinaryWordComparison
+public import Mettapedia.Computability.BinaryWordAddition
+
+@[expose] public section
 
 /-!
 # Finite-machine resolution of shared binary references
@@ -466,16 +470,21 @@ def search_run (rows : List (List Bool × List Bool)) (query : List Bool) (state
       rcases row with ⟨key, value⟩
       have first := SymbolMapMachine.oneStep (start_row state (field key ++ 2 :: field value ++ 2 :: table rest) (field query))
       have compared := compare_key_run key query [] (field value ++ 2 :: table rest) (some 3, none, true)
-      have compareJoined := EvalsToInTime.trans _ 1 (key.length + 2 * query.length + 0 + 3) _ _ _ first (by simpa [List.append_assoc] using compared)
+      have compareJoined := EvalsToInTime.trans _ 1 (key.length + 2 * query.length + 0 + 3) _ _
+        (some (config (some .scanValue) (none, none, decide (query = key))
+          (field value ++ 2 :: table rest) (field query) [] [])) first (by simpa [List.append_assoc] using compared)
       by_cases matched : query = key
       · have values := value_run value (table rest) (field query) [] none none true
         have accepted := accepted_run (table rest) (field query) (field value).reverse (some 2, none, true)
         have branch := EvalsToInTime.trans _ (value.length + 1)
-          ((table rest).length + (field query).length + (field value).reverse.length + 3) _ _ _ values (by simpa using accepted)
+          ((table rest).length + (field query).length + (field value).reverse.length + 3) _ _
+          (some (config none initial (1 :: (field value ++ [2])) [] [] [])) values
+          (by simpa using accepted)
         have joined := EvalsToInTime.trans _
           ((key.length + 2 * query.length + 0 + 3) + 1)
           (((table rest).length + (field query).length + (field value).reverse.length + 3) + (value.length + 1))
-          _ _ _ compareJoined (by simpa [matched] using branch)
+          _ _ (some (config none initial (1 :: (field value ++ [2])) [] [] []))
+          compareJoined (by simpa [matched] using branch)
         have simplified : EvalsToInTime machine.step
             (config (some .startRow) state (table ((key, value) :: rest)) (field query) [] [])
             (some (config none initial (output (lookup query ((key, value) :: rest))) [] [] []))
@@ -489,10 +498,13 @@ def search_run (rows : List (List Bool × List Bool)) (query : List Bool) (state
         omega
       · have values := value_run value (table rest) (field query) [] none none false
         have remaining := ih (some 2, none, false)
-        have branch := EvalsToInTime.trans _ (value.length + 1) (searchBudget query rest) _ _ _ values (by simpa using remaining)
+        have branch := EvalsToInTime.trans _ (value.length + 1) (searchBudget query rest) _ _
+          (some (config none initial (output (lookup query rest)) [] [] [])) values (by simpa using remaining)
         have joined := EvalsToInTime.trans _
           ((key.length + 2 * query.length + 0 + 3) + 1)
-          ((searchBudget query rest) + (value.length + 1)) _ _ _ compareJoined (by simpa [matched] using branch)
+          ((searchBudget query rest) + (value.length + 1)) _ _
+          (some (config none initial (output (lookup query rest)) [] [] []))
+          compareJoined (by simpa [matched] using branch)
         have simplified : EvalsToInTime machine.step
             (config (some .startRow) state (table ((key, value) :: rest)) (field query) [] [])
             (some (config none initial (output (lookup query ((key, value) :: rest))) [] [] []))
@@ -1252,6 +1264,17 @@ private theorem recovered_length {A : Type} (codec : Codec A) (values : Array A)
       rw [encoded_length]
       omega
 
+/-- The encoded lookup reply is exactly the recovery input. The packet
+bounds the encoded reply, which in turn bounds the recovered word. -/
+theorem response_contract {A : Type} (codec : Codec A) (values : Array A) (query : Nat) :
+    output (values[query]?.map (value codec)) =
+        Triples.Recovery.response (values[query]?.map (encodeWith codec)) ∧
+      (output (values[query]?.map (value codec))).length ≤ (queryPacket codec values query).length + 2 ∧
+      ((values[query]?.map (encodeWith codec)).getD []).length ≤
+        (output (values[query]?.map (value codec))).length :=
+  ⟨encodedResponse_eq codec values[query]?, response_length codec values query,
+    recovered_length codec values query⟩
+
 /-- Resolver, physical transfer and triple recovery execute as one machine.
 Missing or future rows remain a refused response; successful rows contain the
 complete original codec word. -/
@@ -1262,7 +1285,8 @@ def decodedReferenceOutputs {A : Type} (codec : Codec A) (values : Array A) (que
         30 * (queryPacket codec values query).length + 50) := by
   have first := referenceOutputs codec values query
   have second := Triples.Recovery.responseOutputs (values[query]?.map (encodeWith codec))
-  rw [← encodedResponse_eq codec values[query]?] at second
+  have contract := response_contract codec values query
+  rw [← contract.1] at second
   have copied : (output (values[query]?.map (value codec))).map (Equiv.refl Alphabet) =
       output (values[query]?.map (value codec)) := by simp
   rw [← copied] at second
@@ -1270,8 +1294,8 @@ def decodedReferenceOutputs {A : Type} (codec : Codec A) (values : Array A) (que
     machine Triples.Recovery.machine (Equiv.refl Alphabet)
     (queryPacket codec values query) (output (values[query]?.map (value codec)))
     (decodedOutput codec values[query]?) _ _ first second
-  have middle := response_length codec values query
-  have recovered := recovered_length codec values query
+  have middle := contract.2.1
+  have recovered := contract.2.2
   change EvalsToInTime _ _ _ _
   refine ⟨joined.toEvalsTo,joined.steps_le_m.trans ?_⟩
   omega

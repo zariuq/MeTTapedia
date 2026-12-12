@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.Correctness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.Correctness
 
 /-!
 # T2: the functional licence
@@ -13,6 +15,8 @@ to the same call agree on the left side's variables; a call premise's arguments 
 substitutions ask the same call, whose value is unique by induction, so they agree on the target's
 variables; a query binds nothing new. They agree on the right side's variables at the end.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

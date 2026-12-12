@@ -1,10 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonicalSyntax
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesGenerator
-import Mettapedia.OSLF.MeTTaIL.ScopedReflectiveExecution
-import Mettapedia.OSLF.MeTTaIL.SetFree
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonicalSyntax
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseScopedTyping
+public import Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesGenerator
+public import Mettapedia.OSLF.MeTTaIL.ScopedReflectiveExecution
+public import Mettapedia.OSLF.MeTTaIL.SetFree
 
 /-!
 # Admission plans compiled from authored language snapshots
@@ -14,6 +17,9 @@ for witnessed execution while its finite-coverage requirement remains open.
 The compiler contains no supplied completeness proof or external stratum.
 Typing, provider and binding checks use the actual immutable snapshot data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -103,12 +109,27 @@ def checkFreeContext (snapshot : Snapshot) : Bool :=
   decide (snapshot.freeTypes.map Prod.fst).Nodup &&
     snapshot.freeTypes.all fun entry => declaredType snapshot.language entry.2
 
+/-- Check dependency arguments before the matched closures can erase their use. -/
+def scopedPremisesChecked (language : LanguageDef) (rule : RewriteRule)
+    (binding : GeneralRuleBindingInference.BindingPlan) : Bool :=
+  let elaborated := binding.elaborate rule
+  GeneralPremise.SchemaTyping.scopedTelescopesChecked language
+    (GeneralPremise.SchemaTyping.declaredDomains language elaborated) elaborated binding.spec
+
+theorem scopedPremisesChecked_of_noScopedStep (language : LanguageDef) (rule : RewriteRule)
+    (binding : GeneralRuleBindingInference.BindingPlan)
+    (noScoped : rule.premises.flatMap LanguageDef.premiseStepTypeExprs = []) :
+    scopedPremisesChecked language rule binding = true :=
+  GeneralPremise.SchemaTyping.scopedTelescopesChecked_of_noScopedStep language _ _ _
+    (by simpa only [GeneralRuleBindingInference.BindingPlan.elaborate] using noScoped)
+
 def rulePlan? (snapshot : Snapshot) (index : Nat) (rule : RewriteRule) : Option RulePlan := do
   let binding ← GeneralRuleBindingInference.compile? snapshot.language rule
   if GeneralPremise.rulePremisesAdmitted snapshot.language snapshot.provider
       (binding.elaborate rule) binding.spec &&
       GeneralEquationCanonicalTemplates.checkRule rule &&
-      GeneralEquationCanonicalTemplates.checkBinding binding.spec then
+      GeneralEquationCanonicalTemplates.checkBinding binding.spec &&
+      scopedPremisesChecked snapshot.language rule binding then
     some ⟨index, rule, binding⟩
   else none
 
@@ -119,8 +140,10 @@ def ruleObligations (snapshot : Snapshot) (index : Nat) (rule : RewriteRule) : L
       if GeneralEquationCanonicalTemplates.checkRule rule &&
           GeneralEquationCanonicalTemplates.checkBinding binding.spec then
         if GeneralPremise.rulePremisesAdmitted snapshot.language snapshot.provider
-            (binding.elaborate rule) binding.spec
-          then [] else [.rulePremises index]
+            (binding.elaborate rule) binding.spec then
+          if scopedPremisesChecked snapshot.language rule binding then []
+          else [.ruleBinding index]
+        else [.rulePremises index]
       else [.ruleCanonical index]
 
 def equationPlan? (snapshot : Snapshot) (index : Nat) (equation : Equation)
@@ -130,7 +153,8 @@ def equationPlan? (snapshot : Snapshot) (index : Nat) (equation : Equation)
   if GeneralPremise.rulePremisesAdmitted snapshot.language snapshot.provider
       (binding.elaborate rule) binding.spec &&
       GeneralEquationCanonicalTemplates.checkRule rule &&
-      GeneralEquationCanonicalTemplates.checkBinding binding.spec then
+      GeneralEquationCanonicalTemplates.checkBinding binding.spec &&
+      scopedPremisesChecked snapshot.language rule binding then
     some ⟨index, equation, direction, binding,
       GeneralEquationAdmission.checkRule (binding.elaborate rule) binding.spec⟩
   else none
@@ -145,8 +169,10 @@ def equationObligations (snapshot : Snapshot) (index : Nat) (equation : Equation
           GeneralEquationCanonicalTemplates.checkBinding binding.spec then
         if GeneralPremise.rulePremisesAdmitted snapshot.language snapshot.provider
             (binding.elaborate rule) binding.spec then
-          if GeneralEquationAdmission.checkRule (binding.elaborate rule) binding.spec then []
-          else [.equationBound index direction]
+          if scopedPremisesChecked snapshot.language rule binding then
+            if GeneralEquationAdmission.checkRule (binding.elaborate rule) binding.spec then []
+            else [.equationBound index direction]
+          else [.equationBinding index direction]
         else [.equationPremises index direction]
       else [.equationCanonical index direction]
 
@@ -225,8 +251,8 @@ theorem rulePlan_readout {snapshot : Snapshot} {index : Nat} {rule : RewriteRule
   next supported =>
     cases Option.some.inj compiled
     have admitted := GeneralRuleBindingInference.compile_admitted checked
-    exact ⟨rfl, rfl, checked, admitted.1, admitted.2,
-      (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp supported).1).1⟩
+    simp only [Bool.and_eq_true] at supported
+    exact ⟨rfl, rfl, checked, admitted.1, admitted.2, supported.1.1.1⟩
   next => contradiction
 
 theorem compiled_rule_origin {snapshot : Snapshot} {permissions : Permissions} {plan : RulePlan}
@@ -253,8 +279,32 @@ theorem equationPlan_readout {snapshot : Snapshot} {index : Nat} {equation : Equ
   next supported =>
     cases Option.some.inj compiled
     have admitted := GeneralRuleBindingInference.compile_admitted checked
-    exact ⟨rfl, rfl, rfl, admitted.1, admitted.2,
-      (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp supported).1).1, rfl⟩
+    simp only [Bool.and_eq_true] at supported
+    exact ⟨rfl, rfl, rfl, admitted.1, admitted.2, supported.1.1.1, rfl⟩
+  next => contradiction
+
+theorem rulePlan_scopedPremises {snapshot : Snapshot} {index : Nat} {rule : RewriteRule}
+    {plan : RulePlan} (compiled : rulePlan? snapshot index rule = some plan) :
+    scopedPremisesChecked snapshot.language plan.authored plan.binding = true := by
+  simp only [rulePlan?, Option.bind_eq_bind, Option.bind_eq_some_iff] at compiled
+  obtain ⟨binding, _, compiled⟩ := compiled
+  split at compiled
+  next supported =>
+    cases Option.some.inj compiled
+    exact (Bool.and_eq_true_iff.mp supported).2
+  next => contradiction
+
+theorem equationPlan_scopedPremises {snapshot : Snapshot} {index : Nat} {equation : Equation}
+    {direction : ScopedEquationExecution.Orientation} {plan : EquationPlan}
+    (compiled : equationPlan? snapshot index equation direction = some plan) :
+    scopedPremisesChecked snapshot.language
+      (ScopedEquationExecution.orientedRule plan.authored plan.direction) plan.binding = true := by
+  simp only [equationPlan?, Option.bind_eq_bind, Option.bind_eq_some_iff] at compiled
+  obtain ⟨binding, _, compiled⟩ := compiled
+  split at compiled
+  next supported =>
+    cases Option.some.inj compiled
+    exact (Bool.and_eq_true_iff.mp supported).2
   next => contradiction
 
 theorem rulePlan_canonical {snapshot : Snapshot} {index : Nat} {rule : RewriteRule}
@@ -267,7 +317,7 @@ theorem rulePlan_canonical {snapshot : Snapshot} {index : Nat} {rule : RewriteRu
   next supported =>
     cases Option.some.inj compiled
     simp only [Bool.and_eq_true] at supported
-    exact ⟨supported.1.2, supported.2⟩
+    exact ⟨supported.1.1.2, supported.1.2⟩
   next => contradiction
 
 theorem equationPlan_canonical {snapshot : Snapshot} {index : Nat} {equation : Equation}
@@ -281,7 +331,7 @@ theorem equationPlan_canonical {snapshot : Snapshot} {index : Nat} {equation : E
   next supported =>
     cases Option.some.inj compiled
     simp only [Bool.and_eq_true] at supported
-    exact ⟨supported.1.2, supported.2⟩
+    exact ⟨supported.1.1.2, supported.1.2⟩
   next => contradiction
 
 theorem rule_canonical_rejection {snapshot : Snapshot} {index : Nat} {rule : RewriteRule}
@@ -341,7 +391,7 @@ theorem ruleObligations_empty_iff (snapshot : Snapshot) (index : Nat) (rule : Re
           (binding.elaborate rule) binding.spec <;>
         cases canonical : GeneralEquationCanonicalTemplates.checkRule rule <;>
           cases spines : GeneralEquationCanonicalTemplates.checkBinding binding.spec <;>
-            simp_all
+            cases scopeChecked : scopedPremisesChecked snapshot.language rule binding <;> simp_all
 
 theorem equationObligations_empty_iff (snapshot : Snapshot) (index : Nat) (equation : Equation)
     (direction : ScopedEquationExecution.Orientation) :
@@ -360,7 +410,8 @@ theorem equationObligations_empty_iff (snapshot : Snapshot) (index : Nat) (equat
           cases canonical : GeneralEquationCanonicalTemplates.checkRule
             (ScopedEquationExecution.orientedRule equation direction) <;>
             cases spines : GeneralEquationCanonicalTemplates.checkBinding binding.spec <;>
-              simp_all
+              cases scopeChecked : scopedPremisesChecked snapshot.language
+                (ScopedEquationExecution.orientedRule equation direction) binding <;> simp_all
 
 theorem complete_rule_coverage {snapshot : Snapshot} {permissions : Permissions}
     (complete : (compile snapshot permissions).complete = true)

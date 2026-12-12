@@ -1,6 +1,10 @@
-import Mettapedia.Machines.TIsa.X86BranchCompiler
-import Mettapedia.Machines.TIsa.X86MemoryFieldLoad
-import Mettapedia.Machines.TIsa.X86IfCapture
+module
+
+public import Mettapedia.Machines.TIsa.X86BranchCompiler
+public import Mettapedia.Machines.TIsa.X86MemoryFieldLoad
+public import Mettapedia.Machines.TIsa.X86IfCapture
+
+@[expose] public section
 
 /-!
 # Generated source branches with logical continuation names
@@ -27,8 +31,8 @@ theorem assembled (shared : Bool) :
     assemble (first shared ++ (lower branch 11 ++ tail shared)) = some (emission shared) := by
   cases shared <;> decide
 
-private noncomputable abbrev seed := X86MemoryFieldLoad.entryFixture
-private def cells (shared : Bool) : List (Nat × Byte) :=
+noncomputable abbrev seed := X86MemoryFieldLoad.entryFixture
+def cells (shared : Bool) : List (Nat × Byte) :=
   (List.finRange (emission shared).bytes.length).map (fun index =>
     (4096 + index.val,(emission shared).bytes[index.val]'index.isLt))
 
@@ -36,14 +40,14 @@ private theorem distinct (shared : Bool) :
     (cells shared).Pairwise (fun left right => (left.1 == right.1) = false) := by
   cases shared <;> decide
 
-private noncomputable def before (shared : Bool) (value : Word) : State :=
+noncomputable def before (shared : Bool) (value : Word) : State :=
   let native := X86Move.putPointer (put seed.native 11 value) (address 4096 (width (first shared)))
   { native with mem := Std.ExtHashMap.ofList (cells shared) }
 
 private theorem physical (index : Nat) (within : index < 14) :
     ((address 4096 index).signExtend 52).toNat = 4096 + index := by interval_cases index <;> decide
 
-private theorem loaded (shared : Bool) (value : Word) :
+theorem loaded (shared : Bool) (value : Word) :
     X86CodePlacement.Placed (before shared value) 4096 (X86Assembler.view (emission shared).bytes) := by
   intro index byte present
   change (emission shared).bytes[index]? = some byte at present
@@ -59,7 +63,7 @@ private theorem loaded (shared : Bool) (value : Word) :
   simp only [before]
   exact Std.ExtHashMap.getElem?_ofList_of_mem (by simp) (distinct shared) member
 
-private noncomputable def origin (shared : Bool) (value : Word) : X86LegacyFetch.Basis (before shared value) where
+noncomputable def origin (shared : Bool) (value : Word) : X86LegacyFetch.Basis (before shared value) where
   address := address 4096 (width (first shared))
   opcodeAddress := address 4096 (width (first shared) + 1)
   modrmAddress := address 4096 (width (first shared) + 2)
@@ -78,7 +82,7 @@ private noncomputable def origin (shared : Bool) (value : Word) : X86LegacyFetch
   application := by simpa [before,put,X86Move.putPointer,key,Std.ExtDHashMap.get?_insert] using seed.origin.application
   rip := by simp [before,X86Move.putPointer]
 
-private noncomputable def entry (shared : Bool) (value : Word) : Entry 11 (width (first shared)) (emission shared) (before shared value) where
+noncomputable def entry (shared : Bool) (value : Word) : Entry 11 (width (first shared)) (emission shared) (before shared value) where
   base := 4096
   origin := origin shared value
   lower := by decide
@@ -218,3 +222,5 @@ theorem image_branch_is_fused :
   refine ⟨by decide, by decide, ?_, ?_⟩ <;> kernel_reflexivity
 
 end Mettapedia.Machines.TIsa.X86BranchCompiler.Controls
+
+end

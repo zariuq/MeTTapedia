@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Programs.Chain
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.FairRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Programs.Chain
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.FairRuns
 
 /-!
 # A program is a process
@@ -66,6 +68,9 @@ Continuations are occurrences at an agenda name, and acting on them is acting on
   cancellation needs `receive` at the agenda name, and if no process holds or is carried that facet
   there, no run of formed, attenuating steps ever cancels (`InteractionTypes.AuthorityRun`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

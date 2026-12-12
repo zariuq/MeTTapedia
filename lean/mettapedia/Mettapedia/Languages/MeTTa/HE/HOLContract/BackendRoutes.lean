@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.HOLContract.Backend
-import Mettapedia.Logic.InstitutionBorrowing
+module
+
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.Backend
+public import Mettapedia.Logic.InstitutionBorrowing
 
 /-!
 # Replaceable backends are conservative routes
@@ -27,6 +29,9 @@ it is a route, but it is not conservative.  It certifies `⊤` at a base type
 (`acceptAll_certifies_wrong_type`), which the contract refutes: preservation without reflection
 adds commitments.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

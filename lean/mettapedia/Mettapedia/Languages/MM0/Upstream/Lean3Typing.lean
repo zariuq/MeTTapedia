@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Presentation.TypingTheory
+module
+
+public import Mettapedia.Languages.MM0.Presentation.TypingTheory
 
 /-!
 # The common typing fragment of the pinned MM0 Lean 3 specification
@@ -19,6 +21,9 @@ conversion or proof relations. Their recorded differences require separate
 bridges. In particular, absence of an explicit transitivity constructor in
 the old conversion relation is not asserted to separate its semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -491,18 +496,18 @@ theorem admitted_authored_refusal_iff {theory : Kernel.Theory} {admissions : Lis
 
 namespace Controls
 
-private def profile : Kernel.TermDecl := ⟨[.bound 0, .regular 1 {0}], 1, {0}⟩
-private def claim : Kernel.TheoremDecl := ⟨[], [], .term 9⟩
+def profile : Kernel.TermDecl := ⟨[.bound 0, .regular 1 {0}], 1, {0}⟩
+def claim : Kernel.TheoremDecl := ⟨[], [], .term 9⟩
 
 /-- The fixture exercises every actual checked admission constructor. -/
-private def history : List Kernel.Admission :=
+def history : List Kernel.Admission :=
   [.sort 0 {}, .sort 1 { provable := true }, .term 8 ⟨[], 1, ∅⟩,
     .term 7 profile, .definition 9 ⟨[], 1, ∅⟩ ⟨[], .term 8⟩,
     .axiomDecl 10 claim, .theoremDecl 11 claim [] (.theoremApp 10 [] [])]
 
-private def theory : Kernel.Theory := (Kernel.Theory.run? {} history).getD {}
-private def context : Kernel.Context := [.bound 0, .regular 1 {0}]
-private def full : Kernel.Preterm := .app (.app (.term 7) (.var 0)) (.var 1)
+def theory : Kernel.Theory := (Kernel.Theory.run? {} history).getD {}
+def context : Kernel.Context := [.bound 0, .regular 1 {0}]
+def full : Kernel.Preterm := .app (.app (.term 7) (.var 0)) (.var 1)
 
 theorem actual_run_succeeds : Kernel.Theory.run? {} history = some theory := by
   have success : (Kernel.Theory.run? {} history).isSome = true := by decide +kernel
@@ -571,8 +576,8 @@ theorem wrong_claimed_result_refuses :
 theorem checked_redeclaration_refuses :
     (Kernel.Theory.run? {} (history ++ [.term 7 ⟨[], 0, ∅⟩])).isNone = true := by decide +kernel
 
-private def duplicateEnvironment : Reference.Env := [.term 7 [] (0, ∅), .term 7 [] (1, ∅)]
-private def firstKeyTheory : Kernel.Theory := { terms := [(7, ⟨[], 0, ∅⟩)] }
+def duplicateEnvironment : Reference.Env := [.term 7 [] (0, ∅), .term 7 [] (1, ∅)]
+def firstKeyTheory : Kernel.Theory := { terms := [(7, ⟨[], 0, ∅⟩)] }
 
 /-- Raw upstream membership alone permits incompatible declarations. -/
 theorem raw_duplicate_has_second_type : Reference.Typed duplicateEnvironment [] (.term 7) [] 1 :=

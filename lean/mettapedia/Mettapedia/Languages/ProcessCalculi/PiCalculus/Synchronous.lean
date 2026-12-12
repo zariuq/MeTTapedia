@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Interaction
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Interaction
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # The synchronous pi calculus as an interactive GSLT
@@ -22,6 +24,9 @@ into the body of the input, and the process after the output is released as it
 was.  The contraction is wrappable with that process as the environment
 continuation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

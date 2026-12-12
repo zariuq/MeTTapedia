@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ContextSupport
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContextSupport
 
 /-!
 # Proof-relevant reflective support under substitution
@@ -8,6 +10,8 @@ core context-support definitions.  It aligns lexical typing support with
 reflective availability, preserves arbitrary binder interpretations, and
 composes independently selected input and output coeffects.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

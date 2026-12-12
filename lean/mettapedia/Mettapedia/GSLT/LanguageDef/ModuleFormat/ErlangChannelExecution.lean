@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangChannel
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangChannel
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-! Arbitrary queue enqueue and head-delivery paths through the actual
 authored rules. Payloads are parameters, not source syntax trees. The
 network transfer theorem joins the independent per-channel FIFO judgment to
 this operational component; the full actor scheduler remains separate. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

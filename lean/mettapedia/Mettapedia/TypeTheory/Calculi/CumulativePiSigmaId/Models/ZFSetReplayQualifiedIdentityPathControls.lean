@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayQualifiedBetaPathControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedIdentityPaths
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedIdentityImages
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayQualifiedBetaPathControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedIdentityPaths
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedIdentityImages
 
 /-!
 # Distinct computed endpoints in checked identity fibres
@@ -11,6 +13,9 @@ The raw identity subjects and their retained endpoint certificates differ.
 Four bounded searches recover the retained endpoint paths; their set-valued
 identity fibres then agree on the valid context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -29,20 +34,20 @@ open ZFSetUniverseClosure (CofinalInaccessibles)
 open ZFSetInterpretation
 open ZFSetTraceUniverseInterpretation (interpretHead)
 
-private abbrev functionLevel : Tower.Head :=
+protected abbrev functionLevel : Tower.Head :=
   .sort (.max (.succ Tower.zero) (.succ Tower.zero))
 
 def firstIdentity : Tower.Tm 0 := .id functionType nestedFunction computedFunction
 def firstIdentityCode : Code Tower.Head NoConversion 0 :=
-  .idForm functionLevel functionFormation nestedFunctionCode computedFunctionCode
+  .idForm ZFSetReplayQualifiedIdentityPathControls.functionLevel functionFormation nestedFunctionCode computedFunctionCode
 def secondIdentity : Tower.Tm 0 := .id functionType computedFunction identity
 def secondIdentityCode : Code Tower.Head NoConversion 0 :=
-  .idForm functionLevel functionFormation computedFunctionCode identityCode
+  .idForm ZFSetReplayQualifiedIdentityPathControls.functionLevel functionFormation computedFunctionCode identityCode
 
 theorem identities_checked :
-    check Tower.rules noConversionCheck .nil firstIdentity (.head functionLevel)
+    check Tower.rules noConversionCheck .nil firstIdentity (.head ZFSetReplayQualifiedIdentityPathControls.functionLevel)
       firstIdentityCode = true ∧
-      check Tower.rules noConversionCheck .nil secondIdentity (.head functionLevel)
+      check Tower.rules noConversionCheck .nil secondIdentity (.head ZFSetReplayQualifiedIdentityPathControls.functionLevel)
         secondIdentityCode = true := by
   decide +kernel
 
@@ -66,9 +71,9 @@ theorem computed_identity_fibres_agree
     (groundTyped : ground ∈ universeSet h seed 0) (constants : DeclName → ZFSet.{u}) :
     ∃ first second,
       assemble (interpretHead h seed ground valuation) constants firstIdentityCode
-        firstIdentity (.head functionLevel) = some first ∧
+        firstIdentity (.head ZFSetReplayQualifiedIdentityPathControls.functionLevel) = some first ∧
       assemble (interpretHead h seed ground valuation) constants secondIdentityCode
-        secondIdentity (.head functionLevel) = some second ∧
+        secondIdentity (.head ZFSetReplayQualifiedIdentityPathControls.functionLevel) = some second ∧
       ∀ env : Environment.{u} 0, first.value env = second.value env := by
   obtain ⟨first, atFirst, _⟩ := accepted_assembles
     (interpretHead h seed ground valuation) constants Tower.rules noConversionCheck
@@ -83,7 +88,7 @@ theorem computed_identity_fibres_agree
     TowerDecisions.headTarget FormationSensitive.towerUniverseRegularity
     successor_qualified (universeModel h seed ground valuation groundTyped)
     (empty_constants_model _ constants) .nil firstIdentityCode secondIdentityCode
-    functionLevel functionLevel functionFormation nestedFunctionCode computedFunctionCode
+    ZFSetReplayQualifiedIdentityPathControls.functionLevel ZFSetReplayQualifiedIdentityPathControls.functionLevel functionFormation nestedFunctionCode computedFunctionCode
     functionFormation computedFunctionCode identityCode .hole .hole
     identityCode identityCode identityCode identityCode
     3 2 2 1 nested_search_endpoint (by rfl) (by rfl) (by rfl)
@@ -97,9 +102,9 @@ theorem computed_identity_fibres_inhabited
     (groundTyped : ground ∈ universeSet h seed 0) (constants : DeclName → ZFSet.{u}) :
     ∃ first second,
       assemble (interpretHead h seed ground valuation) constants firstIdentityCode
-        firstIdentity (.head functionLevel) = some first ∧
+        firstIdentity (.head ZFSetReplayQualifiedIdentityPathControls.functionLevel) = some first ∧
       assemble (interpretHead h seed ground valuation) constants secondIdentityCode
-        secondIdentity (.head functionLevel) = some second ∧
+        secondIdentity (.head ZFSetReplayQualifiedIdentityPathControls.functionLevel) = some second ∧
       ∀ env : Environment.{u} 0, ∅ ∈ first.value env ∧ ∅ ∈ second.value env := by
   obtain ⟨first, second, atFirst, atSecond, equal⟩ :=
     computed_identity_fibres_agree h seed ground valuation groundTyped constants
@@ -107,8 +112,8 @@ theorem computed_identity_fibres_inhabited
     computed_functions_return_identity h seed ground valuation groundTyped constants
   obtain ⟨left, right, atLeft, atRight, secondValue⟩ :=
     assemble_identity_endpoints (interpretHead h seed ground valuation) constants
-      secondIdentityCode functionType computedFunction identity (.head functionLevel)
-      functionLevel functionFormation computedFunctionCode identityCode .hole second rfl atSecond
+      secondIdentityCode functionType computedFunction identity (.head ZFSetReplayQualifiedIdentityPathControls.functionLevel)
+      ZFSetReplayQualifiedIdentityPathControls.functionLevel functionFormation computedFunctionCode identityCode .hole second rfl atSecond
   rw [atComputed] at atLeft
   cases Option.some.inj atLeft
   rw [atNormal] at atRight

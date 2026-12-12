@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.ResidualTransport
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.ResidualTransport
 
 /-!
 # Fixup scale and the first live residual update
@@ -23,6 +25,8 @@ The positive-homogeneity definition and composition theorem recover
 Definition 1 and Proposition 1 of the source independently of the scalar
 branch calculation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

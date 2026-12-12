@@ -1,6 +1,38 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.CheckedPlacedSearch
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.TypedPlacesControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.InductiveElaboration
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.CheckedPlacedSearch
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.TypedPlacesControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.InductiveElaboration
+
+import all Mettapedia.GSLT.LanguageDef.DependentSignatures.CheckedPlacedSearch
+import all Mettapedia.GSLT.LanguageDef.DependentSignatures.TypedPlacesControls
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.InductiveElaboration
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! # Executable binder and identity-place controls
 
@@ -32,7 +64,7 @@ def named : Authority Tower.rules
   | 3,Γ,0 => if same : pointsContext = Γ then some (same ▸ reflexivity) else none
   | _,_,_ => none
 
-private def checkedSort {n : Nat} (Γ : Tower.Ctx n) (a : Tower.Tm n) (u : Tower.Head) :
+def checkedSort {n : Nat} (Γ : Tower.Ctx n) (a : Tower.Tm n) (u : Tower.Head) :
     Option (ReceiptCodecs.ContextData Tower.Head decoder.Code n × SortCode decoder n) := do
   let c ← FormationSensitiveElaboration.elaborate Tower.rules decoder (InductiveElaborationControls.choices decoder.Code)
     48 Γ a (.head u)
@@ -104,3 +136,5 @@ theorem no_identity_path (authority : Authority Tower.rules) :
   exact indexed_target_changes_type.2 (inv path)
 
 end Mettapedia.GSLT.LanguageDef.DependentSignatures.CheckedPlacedControls
+
+end

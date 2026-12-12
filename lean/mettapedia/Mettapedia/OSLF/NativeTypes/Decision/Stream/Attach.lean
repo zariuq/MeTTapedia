@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Decision.Stream
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.Stream
 
 /-!
 # Dependent receipt maps on suspended work
@@ -7,6 +9,8 @@ The membership proof follows the suspended stream. Mapping does not enumerate
 its answers or advance any pending job. The exhaustive list and work bound
 are used only to state the comparison laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

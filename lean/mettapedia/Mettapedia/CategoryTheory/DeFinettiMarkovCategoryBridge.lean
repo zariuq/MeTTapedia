@@ -1,7 +1,9 @@
-import Mettapedia.ProbabilityTheory.MarkovCategory.Kernels
-import Mettapedia.CategoryTheory.DeFinettiKernelInterface
-import Mettapedia.CategoryTheory.DeFinettiPerNDiagram
-import Mettapedia.CategoryTheory.DeFinettiGlobalFinitaryDiagram
+module
+
+public import Mettapedia.ProbabilityTheory.MarkovCategory.Kernels
+public import Mettapedia.CategoryTheory.DeFinettiKernelInterface
+public import Mettapedia.CategoryTheory.DeFinettiPerNDiagram
+public import Mettapedia.CategoryTheory.DeFinettiGlobalFinitaryDiagram
 
 /-!
 # De Finetti Bridge to Markov-Category Core
@@ -9,6 +11,8 @@ import Mettapedia.CategoryTheory.DeFinettiGlobalFinitaryDiagram
 Packages the existing kernel-level de Finetti universal-mediator theorem under
 the kernel `MarkovCategoryCore` viewpoint.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

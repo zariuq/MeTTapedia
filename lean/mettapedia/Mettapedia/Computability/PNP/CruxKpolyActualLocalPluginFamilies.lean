@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginSampleMajoritySparseThresholdERMObstruction
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginSampleMajoritySparseThresholdERMObstruction
 
 
 /-!
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginSampleMajoritySpars
 
 Plug-in lookup, plug-in majority, and sample-majority surjectivity and exact-visible budget obstructions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

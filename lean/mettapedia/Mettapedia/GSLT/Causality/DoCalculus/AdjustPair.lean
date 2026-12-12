@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.DoCalculus.Identification
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.Identification
 
 /-!
 # Two observed forks into one treatment
@@ -7,6 +9,9 @@ import Mettapedia.GSLT.Causality.DoCalculus.Identification
 Neither `{Z}` nor `{W}` blocks both forks. The identified form of `P(Y | do(X))`
 is the back-door sum `Σ_{z,w} P(Y | X, z, w) P(z, w)`, which is `backDoorShape`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -101,22 +106,22 @@ theorem adjust_identify_sums :
     split
     · rename_i hzero
       cases hzero
-    · rw [if_neg hparents, if_neg hdelete, if_pos (rfl : (∅ : Finset AdjustV) = ∅)]
+    · rw [ite_eq_right hparents, ite_eq_right hdelete, ite_eq_left (rfl : (∅ : Finset AdjustV) = ∅)]
       rw [adjust_no_front_mediator, adjust_no_napkin, adjust_no_singleton_backdoor]
       have hmiss :
           ¬ missesForward adjustGraph adjustX (adjustY ∪ (∅ : Finset AdjustV)) = true := by
         rw [adjust_misses_forward]
         decide
-      rw [if_neg hmiss, adjust_no_bow]
+      rw [ite_eq_right hmiss, adjust_no_bow]
       unfold identifyRest
-      rw [if_neg hmiss, if_pos (rfl : (∅ : Finset AdjustV) = ∅)]
+      rw [ite_eq_right hmiss, ite_eq_left (rfl : (∅ : Finset AdjustV) = ∅)]
       have hready :
           backDoorReady adjustGraph adjustX
             (covariateSet (∅ : Finset AdjustV) adjustY adjustX (∅ : Finset AdjustV))
             adjustY = true := by
         rw [adjust_covariates]
         exact adjust_backdoor_ready
-      rw [if_pos hready, adjust_covariates]
+      rw [ite_eq_left hready, adjust_covariates]
   · intro h
     cases h
 

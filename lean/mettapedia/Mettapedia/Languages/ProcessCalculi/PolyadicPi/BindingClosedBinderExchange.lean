@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedStructuralLaws
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedBinaryValues
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedStructuralLaws
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedBinaryValues
 
 /-!
 # Whole private-binder exchange from the independent target schema
@@ -10,6 +12,9 @@ for every supplied body arrow, with arbitrary ambient parameters. The
 comparison exchanges precisely the two bound positions and preserves the
 complete ambient projection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

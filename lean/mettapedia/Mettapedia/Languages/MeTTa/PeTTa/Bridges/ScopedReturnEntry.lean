@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnSyntax
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedClosedEquationSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnSyntax
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedClosedEquationSource
 
 /-!
 # Protected return recipes at actual fresh clause entry
@@ -10,6 +12,9 @@ fixed read; other arguments may be open or interpreted. The return syntax
 certificate is transported by the actual common clause renamer, not rebuilt
 under an unrelated formal-only environment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

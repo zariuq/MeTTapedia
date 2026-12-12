@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CompiledPlanWireFormat
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanWireFormat
 
 /-!
 # Structural admission for compiled finite-Horn plans
@@ -15,6 +17,8 @@ and malformed table slices.  The admitted result retains the reconstructed
 terms, so later semantic refinements do not need to reason about unchecked
 indices.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CompiledPlanAdmission
 

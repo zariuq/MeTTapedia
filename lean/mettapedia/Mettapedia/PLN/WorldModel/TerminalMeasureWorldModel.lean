@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
-import Mathlib.MeasureTheory.Measure.Dirac
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
+public import Mathlib.MeasureTheory.Measure.Dirac
 
 /-!
 # Terminal Measure-Valued World Model (Step A: Finite Query Spaces)
@@ -38,6 +40,8 @@ Step C (future): measurable queries via σ-algebras.
 - Giry monad: `MeasureTheory.Measure` as the probability monad
 - WM-PLN book, Ch 19 (Future Directions), §Measure-Theoretic Grounding
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.TerminalMeasureWorldModel
 

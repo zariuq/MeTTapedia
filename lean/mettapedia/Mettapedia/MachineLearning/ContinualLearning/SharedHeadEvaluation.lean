@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Shared-head and task-oracle evaluation
@@ -22,6 +24,8 @@ vacuously "correct".
 The order-based predicates deliberately allow ties.  No theorem claims that a
 particular tie-breaking implementation selects the true label.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

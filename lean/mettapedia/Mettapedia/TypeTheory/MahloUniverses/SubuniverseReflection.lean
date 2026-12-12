@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.UniverseClosureProfiles
+module
+
+public import Mettapedia.TypeTheory.UniverseClosureProfiles
 
 /-!
 # Whole-subuniverse closure against growth
@@ -16,6 +18,8 @@ drawn from the subuniverse instead, and asks that the result be equivalent to an
 from it. Its definition and finite controls are part of `UniverseClosureProfiles`; its model on the
 universe of `V_κ` is `MahloReflectionModel`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

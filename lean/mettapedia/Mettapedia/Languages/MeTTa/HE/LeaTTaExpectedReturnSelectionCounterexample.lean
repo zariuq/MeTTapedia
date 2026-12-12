@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ApplicationEquivariance
-import MettaHyperonFull.Minimal.Interpreter
-import MettaHyperonFull.Proofs.Substitution
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ApplicationEquivariance
+public import MettaHyperonFull.Minimal.Interpreter
+public import MettaHyperonFull.Proofs.Substitution
+
+@[expose] public section
 
 /-!
 # Expected-return selection counterexample
@@ -29,22 +33,22 @@ open Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Exact
 open Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ApplicationEquivariance
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 
-private def arrowA : Metta.Atom :=
+def arrowA : Metta.Atom :=
   .expr [.sym "->", .sym "A", .sym "RA"]
 
-private def arrowB : Metta.Atom :=
+def arrowB : Metta.Atom :=
   .expr [.sym "->", .sym "A", .sym "RB"]
 
-private def application : Metta.Atom :=
+def application : Metta.Atom :=
   .expr [.sym "f", .sym "a"]
 
-private def env : Metta.Minimal.MinEnv :=
+def env : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT [
     .expr [.sym ":", .sym "f", arrowA],
     .expr [.sym ":", .sym "f", arrowB],
     .expr [.sym ":", .sym "a", .sym "A"]] []
 
-private def selectedFunctionType : Option Metta.Atom :=
+def selectedFunctionType : Option Metta.Atom :=
   match Metta.Minimal.selectFunctionType env Metta.Minimal.World.empty
       (.sym "f") [.sym "a"] with
   | .selected selected => some selected.functionType
@@ -128,22 +132,22 @@ theorem inner_selector_keeps_earlier_return :
   rw [selectedFunctionType, Metta.Minimal.selectFunctionType, hprepF, hf]
   simp [Metta.Minimal.scanFunctionTypeCandidates, arrowA, hcheck]
 
-private def specArrowA : Atom :=
+def specArrowA : Atom :=
   .expression [.symbol "->", .symbol "A", .symbol "RA"]
 
-private def specArrowB : Atom :=
+def specArrowB : Atom :=
   .expression [.symbol "->", .symbol "A", .symbol "RB"]
 
-private def specPolicyA : SelectedTypePolicy :=
+def specPolicyA : SelectedTypePolicy :=
   ⟨specArrowA, [.symbol "A"], .symbol "RA", rfl⟩
 
-private def specPolicyB : SelectedTypePolicy :=
+def specPolicyB : SelectedTypePolicy :=
   ⟨specArrowB, [.symbol "A"], .symbol "RB", rfl⟩
 
-private def specApplication : Atom :=
+def specApplication : Atom :=
   .expression [.symbol "f", .symbol "a"]
 
-private def specSpace : Space :=
+def specSpace : Space :=
   Space.ofList [
     .expression [.symbol ":", .symbol "f", specArrowA],
     .expression [.symbol ":", .symbol "f", specArrowB],
@@ -317,7 +321,7 @@ theorem expected_return_policy_selection_diverges :
   ⟨inner_selector_keeps_earlier_return,
     published_scan_selects_later_expected_return⟩
 
-private def selectedExpectedFunctionType : Option Metta.Atom :=
+def selectedExpectedFunctionType : Option Metta.Atom :=
   match Metta.Minimal.selectFunctionTypeForExpected env Metta.Minimal.World.empty
       (.sym "f") [.sym "a"] (.sym "RB") with
   | .selected selected => some selected.functionType
@@ -382,18 +386,18 @@ return syntax under the threaded theory, so only the former is a wildcard.
 The first repair-#11 implementation instead instantiated the return before
 the wildcard test and therefore accepted the latter incorrectly. -/
 
-private def dependentArrow : Metta.Atom :=
+def dependentArrow : Metta.Atom :=
   .expr [.sym "->", .expr [.sym "P", .var "t"], .var "t"]
 
-private def dependentArgumentType : Metta.Atom :=
+def dependentArgumentType : Metta.Atom :=
   .expr [.sym "P", .sym "Atom"]
 
-private def dependentEnv : Metta.Minimal.MinEnv :=
+def dependentEnv : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT [
     .expr [.sym ":", .sym "dependent-f", dependentArrow],
     .expr [.sym ":", .sym "dependent-a", dependentArgumentType]] []
 
-private def preinstantiatedReturnGate
+def preinstantiatedReturnGate
     (bindings : Metta.Bindings) (expected returnType : Metta.Atom) :
     Option Metta.Bindings :=
   Metta.Minimal.matchType bindings expected

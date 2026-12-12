@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.LambdaTheory
-import Mettapedia.CategoryTheory.PLNInstance
-import Mettapedia.CategoryTheory.PLNTerms
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mettapedia.CategoryTheory.LambdaTheory
+public import Mettapedia.CategoryTheory.PLNInstance
+public import Mettapedia.CategoryTheory.PLNTerms
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # Modal Types: Predicate-First Semantics
@@ -13,6 +15,8 @@ reduction witnesses.
 No meet-fold/scalar modal summary is used as a semantic source of truth in this
 module.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CategoryTheory.ModalTypes
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBitFallbackZeroSampleImage
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBitFallbackZeroSampleImage
 
 /-!
 # Regression checks for zero-sample bit fallback image equivalence
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ActualSwitchedLocalBitFallbackZeroSampleImag
 These wrappers keep the stronger radius-zero predictor-image equivalence
 available as a small route-facing interface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.BitFallbackZeroSampleImageRegression
 

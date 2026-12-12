@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.ParametricFamilies
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstructorSystemDevelopment
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.ParametricFamilies
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstructorSystemDevelopment
+import all Init.Prelude
 
 /-!
 # The decoders of the level names
@@ -52,6 +55,9 @@ Scope: the annotated judgment. At a λ-bound name the decoders are neutral, so t
 written with decoders at such a name are equal only when they are the same term up to the
 equality of the terms in them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

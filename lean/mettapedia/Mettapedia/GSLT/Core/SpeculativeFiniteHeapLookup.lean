@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.FiniteHeapLookupRealization
+module
+
+public import Mettapedia.GSLT.Core.FiniteHeapLookupRealization
 
 /-!
 # Speculative finite heap lookup
@@ -14,6 +16,9 @@ must separately prove that its direct-hit rule is exhausted before it enables
 the fallback rule.  Reserved representation capacity is retained in the state
 but never changes the live frontier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

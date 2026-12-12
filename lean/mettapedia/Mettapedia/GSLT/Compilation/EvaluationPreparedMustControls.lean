@@ -1,7 +1,17 @@
-import Mettapedia.GSLT.Compilation.EvaluationPreparedMust
-import Mettapedia.GSLT.Control.EvaluationMustControls
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationPreparedMust
+public import Mettapedia.GSLT.Control.EvaluationMustControls
+public meta import Mettapedia.GSLT.Compilation.EvaluationBindingQueries
+public meta import Mettapedia.GSLT.Compilation.EvaluationSortedQueries
+public meta import Mettapedia.GSLT.Control.EvaluationMust
+public meta import Mettapedia.GSLT.Control.EvaluationMustControls
+public meta import Mettapedia.GSLT.Compilation.EvaluationPreparedMust
 
 /-! # A divergent alternative and a terminating alternative on the same authored fork -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SortedExecution.MustControls
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
@@ -12,11 +22,13 @@ open Mettapedia.GSLT.Control.AuthoredEvaluation.Examples
 open Mettapedia.GSLT.InevitableObservation (Inevitable)
 open RootExecution (valueReport)
 open StrictExecution (initial)
-open private trial live doneStrategy from Mettapedia.GSLT.Control.EvaluationMustControls
+open Mettapedia.GSLT.Control.AuthoredEvaluation.Must.Controls (trial live doneStrategy)
 
-private abbrev Profile (strategy : String) := SortedExecution.Prepared [] FairAlternatives.module strategy "Goal" [] .nominal
-private def typedStart {text : String} (p : Profile text) := LanguageDef.WellSorted.checkOpenPatternWellSorted
+protected abbrev Profile (strategy : String) := SortedExecution.Prepared [] FairAlternatives.module strategy "Goal" [] .nominal
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SortedExecution.MustControls (Profile)
+protected def typedStart {text : String} (p : Profile text) := LanguageDef.WellSorted.checkOpenPatternWellSorted
   p.machine.language LanguageDef.WellSorted.FreeTypeContext.empty [] (.base "Goal") (node "Start")
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SortedExecution.MustControls (typedStart)
 
 -- Both queries run on profiles returned by the public evaluator compiler.
 #guard (prepare? [] FairAlternatives.module live "Goal" []).any typedStart

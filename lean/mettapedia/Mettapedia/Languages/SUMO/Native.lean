@@ -1,8 +1,10 @@
-import Mettapedia.Languages.SUMO.Native.CheckerAuthority
-import Mettapedia.Languages.SUMO.Native.DomainGuardElaboration
-import Mettapedia.Languages.SUMO.Native.SignatureSemantics
-import Mettapedia.Languages.SUMO.Native.SignatureInference
-import Mettapedia.Languages.SUMO.Native.SourceTheory
+module
+
+public import Mettapedia.Languages.SUMO.Native.CheckerAuthority
+public import Mettapedia.Languages.SUMO.Native.DomainGuardElaboration
+public import Mettapedia.Languages.SUMO.Native.SignatureSemantics
+public import Mettapedia.Languages.SUMO.Native.SignatureInference
+public import Mettapedia.Languages.SUMO.Native.SourceTheory
 
 /-!
 # Native SUMO logical core
@@ -20,3 +22,5 @@ Source-signature inference additionally derives declared argument-domain facts
 from true ground relation applications under an explicit domain-respecting
 model law, while retaining the original ontology context in its SemanticService claim.
 -/
+
+@[expose] public section

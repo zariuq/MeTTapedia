@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.GrammarDerives
-import Mathlib.Data.List.Basic
+module
+
+public import Mettapedia.OSLF.Framework.GrammarDerives
+public import Mathlib.Data.List.Basic
 
 /-! # Routing syntax occurrences to declared constructor parameters
 
@@ -9,6 +11,8 @@ of one parameter must agree. A missing value or wrong occurrence count is not
 filled by a default. Binding-name interpretation is a separate layer; equality
 here is equality of the supplied values, after any required normalization.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

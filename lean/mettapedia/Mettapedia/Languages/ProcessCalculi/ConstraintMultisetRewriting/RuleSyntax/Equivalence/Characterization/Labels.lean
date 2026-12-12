@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.Instances
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.Instances
 
 /-!
 # Why minimal enabling contexts fail as labels for absence
@@ -26,6 +28,8 @@ every enabling tell entails `x = 5` (`models_five_of_enablesRead`), since the op
 solution of the context extends to the opened read variable; hence a least enabling tell context
 (`least_enabling_tell_read`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -83,7 +87,7 @@ theorem solves_pinX_nine {e : Equation (Term atoms)}
 theorem enables_bound {k : ℕ} (different : k ≠ 9) : Enables [(x, c k)] := by
   let s := tellState rowX [(x, c k)]
   let f : Firing ℕ E ({spawnGuarded} : Program Tm) s.frame :=
-    ⟨spawnGuarded, Set.mem_singleton _, PUnit.unit, Subst.id atoms, ⟨[], [], [1]⟩, []⟩
+    ⟨spawnGuarded, Program.singletonOccurrence _, PUnit.unit, Subst.id atoms, ⟨[], [], [1]⟩, []⟩
   have info : f.information X s = X.applyStore (a := PUnit.unit) (b := PUnit.unit)
       (E.weaken f.ext) s.knowledge := information_of_empty f rfl rfl rfl
   have admitted : f.Admits X s := by
@@ -122,7 +126,7 @@ theorem not_enables_of_entailed {L : EquationStore (Term atoms)}
     (five : X.Models (a := PUnit.unit) (b := PUnit.unit) (pinX 5) L)
     (six : X.Models (a := PUnit.unit) (b := PUnit.unit) (pinX 6) L) : ¬ Enables L := by
   rintro ⟨T, -, ⟨rule, member, ext, ι, selection, seen⟩, admitted, -⟩
-  have isRule : rule = spawnGuarded := member
+  have isRule : rule = spawnGuarded := member.2.symm
   subst isRule
   obtain ⟨-, -, -, -, checks, -⟩ := (admits_iff _).mp admitted
   have info : (⟨spawnGuarded, member, ext, ι, selection, seen⟩ :
@@ -175,7 +179,7 @@ def EnablesRead (L : EquationStore (Term atoms)) : Prop := Moves ⟨{readFive}, 
 theorem enablesRead_five : EnablesRead [(x, c 5)] := by
   let s := tellState rowX [(x, c 5)]
   let f : Firing ℕ E ({readFive} : Program Tm) s.frame :=
-    ⟨readFive, Set.mem_singleton _, PUnit.unit, fun v => .var (8 + v), ⟨[], [0], [1]⟩, []⟩
+    ⟨readFive, Program.singletonOccurrence _, PUnit.unit, fun v => .var (8 + v), ⟨[], [0], [1]⟩, []⟩
   have info : f.information X s = [(x, c 5), (.var 8, x)] := rfl
   have admitted : f.Admits X s := by
     refine (admits_iff f).mpr ⟨?_, ⟨List.nodup_nil, List.nodup_singleton _, rfl, rfl, rfl, rfl⟩, ?_,
@@ -222,7 +226,7 @@ theorem models_five_of_enablesRead {L : EquationStore (Term atoms)} (enables : E
     (σ : Subst atoms) (solves : X.Models (a := PUnit.unit) (b := PUnit.unit) σ L) :
     X.Models (a := PUnit.unit) (b := PUnit.unit) σ [(x, c 5)] := by
   obtain ⟨T, -, ⟨rule, member, ext, ι, ⟨taken, read, made⟩, seen⟩, admitted, -⟩ := enables
-  have isRule : rule = readFive := member
+  have isRule : rule = readFive := member.2.symm
   subst isRule
   obtain ⟨fresh, ⟨-, -, -, readLength, -, -⟩, -, -, checks, -⟩ := (admits_iff _).mp admitted
   obtain ⟨o, rest, rfl⟩ : ∃ o rest, read = o :: rest := by

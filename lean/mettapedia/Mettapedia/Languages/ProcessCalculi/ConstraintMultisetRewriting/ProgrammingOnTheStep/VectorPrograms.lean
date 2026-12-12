@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.VectorPackage
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.VectorPackage
+import all Init.Prelude
 
 /-!
 # Vector programs on the dependent full step
@@ -28,6 +31,9 @@ recursion equation `add (succ 0) 1 ≐ succ (add 0 1)` (`add_equation_not_in_kno
 that mention a function evaluated by firings never meet the types of its values: a type-level
 function must compute in conversion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

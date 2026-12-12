@@ -7,8 +7,13 @@ Purpose: Retain Type-valued construction provenance for locally scheduled
 Trusted boundary: none
 Main exports: ScheduledHistoryBuild, ScheduledHistoryBuild.cells
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledAnswerPropagationBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerSourceCatchupBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledAnswerPropagationBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerSourceCatchupBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologScheduledHistoryBuildBridge
 

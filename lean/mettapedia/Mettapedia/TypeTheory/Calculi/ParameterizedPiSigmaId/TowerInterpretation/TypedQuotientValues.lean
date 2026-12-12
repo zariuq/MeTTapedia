@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTypedQuotient
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.ConversionQuotient
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTypedQuotient
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.ConversionQuotient
 
 /-!
 # Actual model values of typed equality classes
@@ -15,6 +17,8 @@ class. The operational qualification, annotation lifting and local model
 laws remain explicit. This is a qualified set-model interpretation, not an
 arbitrary native CwF interpreter or a classifying universal property.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

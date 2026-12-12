@@ -1,0 +1,3 @@
+(given P Predicate) (given x Element)
+(hyp witness (P x))
+(show selected (P (choose P)) (choice witness))

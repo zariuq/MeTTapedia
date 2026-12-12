@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetCodeDefinitions
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetCodeDefinitions
 
 /-!
 # Retained source application and reflexivity over expanded set codes
@@ -8,6 +10,9 @@ argument judgments. It retains their context guard, derives dependent
 application typing and returns the exact substituted source result type.
 Reflexivity reuses the expanded truth-code body and ordinary set-law proofs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

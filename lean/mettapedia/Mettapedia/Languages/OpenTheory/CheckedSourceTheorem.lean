@@ -1,4 +1,6 @@
-import Mettapedia.Languages.OpenTheory.NominalProvenanceBoundary
+module
+
+public import Mettapedia.Languages.OpenTheory.NominalProvenanceBoundary
 
 /-!
 # Checked source representatives for OpenTheory theorem state
@@ -11,6 +13,8 @@ It first constructs source-backed sequents and theorems, then proves an exact
 commuting square for constant-definition checking.  Type-operator definitions
 and the remaining named primitive operations are later closure obligations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.OpenTheory
 

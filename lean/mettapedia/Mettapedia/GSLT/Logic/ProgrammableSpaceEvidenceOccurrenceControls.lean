@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.ProgrammableSpaceEvidenceMaterialControls
+module
+
+public import Mettapedia.GSLT.Logic.ProgrammableSpaceEvidenceMaterialControls
 
 /-!
 # Equal authored clauses and repeated premise occurrences
@@ -8,6 +10,9 @@ identical facts and leaf-origin traces, but remain distinct actual proofs.
 A third clause uses the same input occurrence twice. Its two premise positions
 remain present in the proof while origin support still contains only one item.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

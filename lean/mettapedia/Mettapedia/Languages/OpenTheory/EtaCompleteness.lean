@@ -1,6 +1,8 @@
-import Mettapedia.Languages.OpenTheory.EtaCompletenessRules
-import Mettapedia.Languages.OpenTheory.EtaCompletenessExpansion
-import Mettapedia.Logic.InstitutionBorrowing
+module
+
+public import Mettapedia.Languages.OpenTheory.EtaCompletenessRules
+public import Mettapedia.Languages.OpenTheory.EtaCompletenessExpansion
+public import Mettapedia.Logic.InstitutionBorrowing
 
 /-!
 # Completeness of the OpenTheory kernel with eta
@@ -61,6 +63,9 @@ and without eta the route adds a commitment
   the target, is the translation of no OpenTheory term, so the correspondence
   is with the image of the translation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

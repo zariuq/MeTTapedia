@@ -1,9 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.EquationRefocusCursor
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.EquationRefocusCursor
 
 /-! # Exact redex inspection tariffs and limits of a saved focus
 The unary contraction is `S x → x`, at the innermost authorized site.
 Include initial discovery and the final failed search. Building the edits
 and materializing paths are not free; neither is in this tariff. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.EquationRefocusCost
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
@@ -89,12 +94,12 @@ theorem chain_cursor (parents : List EquationRefocusCursor.Layer) :
   change 1+go.checks=2 ∧ 1+go.pops=1 ∧ go.hit=some (parents,nest 1,[])
   dsimp only [go]; rw [EquationRefocusCursor.continueAt]; exact ⟨rfl,rfl,rfl⟩
 
-private def red : Tree := .leaf [true]
-private def isRed : Tree → Bool | .leaf [true] => true | _ => false
+def red : Tree := .leaf [true]
+def isRed : Tree → Bool | .leaf [true] => true | _ => false
 /-- The first child opens only after its sibling becomes a value. -/
-private def sibling : Policy := fun _ xs i =>
+def sibling : Policy := fun _ xs i =>
   if i=0 then match xs[1]? with | some (Tree.leaf []) => true | _ => false else true
-private def pair : Shell := .underLink [] [red] .hole []
+def pair : Shell := .underLink [] [red] .hole []
 
 theorem stale_focus :
     (seek sibling isRed (pair.fill red)).found=some [1] ∧

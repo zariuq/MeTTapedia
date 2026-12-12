@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.Predictive
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.PredictionStepStability
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.Predictive
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.PredictionStepStability
 
 /-!
 # Simultaneous state--parameter stability for incremental predictive coding
@@ -27,6 +29,8 @@ refinement proving that all layerwise operations in a phase execute in
 parallel.  The dynamical theorems below do not assume that refinement or turn
 abstract critical-path counts into wall-clock claims.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

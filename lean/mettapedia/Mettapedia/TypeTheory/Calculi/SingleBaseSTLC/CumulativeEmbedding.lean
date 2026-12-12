@@ -1,8 +1,12 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.Presentation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedBetaSubjectReduction
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.SchemaElaboration
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.Presentation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedBetaSubjectReduction
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.SchemaElaboration
 
 /-! # Simple types embedded in the cumulative Pi/Sigma/identity presentation -/
+
+@[expose] public section
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation

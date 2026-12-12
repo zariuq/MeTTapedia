@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerSiteLift
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualPowerBaseChange
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseLift
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerSiteLift
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualPowerBaseChange
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseLift
 
 /-!
 # Material full-future power comparison across the successor site
@@ -14,6 +16,9 @@ Fresh upper labels still provide the semantic decoder comparison, but
 literal material value equality is asserted only for transported labels.
 This concerns translated interpreted families, not all successor families.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.CwfYonedaComparisonControls
-import Mettapedia.TypeTheory.CwfYonedaProductSectionComparison
+module
+
+public import Mettapedia.TypeTheory.CwfYonedaComparisonControls
+public import Mettapedia.TypeTheory.CwfYonedaProductSectionComparison
 
 /-!
 # Empty present arguments and complete future functions
@@ -10,6 +12,9 @@ zero, while their complete future sections remain different. A separate
 everywhere-empty family has one complete function section, including all
 future contexts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

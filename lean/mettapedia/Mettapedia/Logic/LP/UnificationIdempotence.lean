@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.TotalUnification
+module
+
+public import Mettapedia.Logic.LP.TotalUnification
 
 /-!
 # Martelli--Montanari unifiers are relevant and idempotent
@@ -22,6 +24,8 @@ free variables, the free variables of a substituted term, and absorption
 `δ.Absorbs θ` (`δ ∘ θ = δ`), which for an idempotent `θ` says exactly that `δ`
 is an instance of `θ`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

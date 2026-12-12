@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSubtypeReplay
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentStrengthening
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSubtypeReplay
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentStrengthening
 
 /-!
 # Checking certificates for independently typed normal inputs
@@ -11,6 +13,8 @@ is excluded by normality, rather than by narrowing the original typed input.
 Normal body recovery can therefore transport a checking certificate through
 an exact context inclusion without a second bounded checker search.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.PLNWMHypercubeBasis
-import Mettapedia.ProbabilityTheory.Hypercube.Taxonomy
+module
+
+public import Mettapedia.OSLF.Framework.PLNWMHypercubeBasis
+public import Mettapedia.ProbabilityTheory.Hypercube.Taxonomy
 
 /-!
 # WM ↔ Probability-Hypercube Embedding/Projection
@@ -19,6 +21,9 @@ The bridge is intentionally explicit:
 5. Monotonicity: WM axis-steps and WM cube paths transport to the probability
    strength order (`≤`) on `ProbabilityVertex`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.WMProbabilityEmbedding
 

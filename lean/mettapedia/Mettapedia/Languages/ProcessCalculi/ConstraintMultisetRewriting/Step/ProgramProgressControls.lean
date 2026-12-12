@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramProgress
-import Mettapedia.Machines.ProgressSearch
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramProgress
+public import Mettapedia.Machines.ProgressSearch
 
 /-!
 # A live recursive program and a resumable administrative prefix
@@ -10,6 +12,9 @@ infinite source execution and, through the proved lifting, an infinite execution
 of admitted occurrence firings. A lexical-binding prefix has two erased steps;
 search suspends after those steps and resumes at the semantic binding event.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

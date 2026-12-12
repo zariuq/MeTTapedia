@@ -1,0 +1,3 @@
+; The same proof with the inner binder named x. The witness x is the outer x; below the inner binder, x is
+; the inner one, so the body asks for outer x = inner x. Lean refuses  fun x => ⟨x, fun x => rfl⟩  the same way.
+(claim witness-captured (forall x (exists y (forall x (= y x)))) (intro x (witness x (intro x refl))))

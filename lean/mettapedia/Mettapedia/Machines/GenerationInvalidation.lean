@@ -1,4 +1,6 @@
-import Mettapedia.Machines.RevisionedQueryFacts
+module
+
+public import Mettapedia.Machines.RevisionedQueryFacts
 
 /-!
 # Generation invalidation refines physical cache clearing
@@ -15,6 +17,8 @@ and fact-soundness laws apply downstream. Native mutation coverage, stamp
 completeness, thread confinement and machine-integer correspondence remain
 separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,11 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Fintype.Basic
-import Mettapedia.Logic.FinitaryRuleSystem.Tree
-import Mettapedia.Logic.RuleConservativeExtension
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Fintype.Basic
+public import Mettapedia.Logic.FinitaryRuleSystem.Tree
+public import Mettapedia.Logic.RuleConservativeExtension
 
 /-!
 # Certificate elimination for conservative rule extensions
@@ -14,6 +16,8 @@ expandable into an accepted certificate over the base rule interface.  This
 file defines that data, compiles complete extended certificates, and records a
 compositional node budget for the expansion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

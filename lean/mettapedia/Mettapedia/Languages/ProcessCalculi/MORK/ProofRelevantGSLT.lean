@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ProofRelevantGSLT
-import Mettapedia.Languages.ProcessCalculi.MORK.GSLTSemantics
+module
+
+public import Mettapedia.GSLT.Core.ProofRelevantGSLT
+public import Mettapedia.Languages.ProcessCalculi.MORK.GSLTSemantics
 
 /-!
 # Proof-relevant MM2 work-queue events
@@ -13,6 +15,9 @@ This module equips the existing open-world MM2 execution profile with exactly
 that evidence.  It introduces neither a new MM2 dialect nor an intermediate
 runtime language.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK.ProofRelevantGSLT
 

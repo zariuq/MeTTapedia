@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNarrowUpdateRank
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesCumulativeRun
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNarrowUpdateRank
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesCumulativeRun
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Controls of the narrowing update
@@ -12,6 +15,9 @@ a domain.
 and `U0` is not equal to a type of `U0`: the hypothesis of the update fails, and the store over the narrowed context
 would lose the solution. So the narrowing is an update only where it is forced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

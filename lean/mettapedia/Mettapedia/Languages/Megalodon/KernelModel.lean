@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.KernelExactAdmission
-import Mettapedia.Logic.HOL.EtaConversion
+module
+
+public import Mettapedia.Languages.Megalodon.KernelExactAdmission
+public import Mettapedia.Logic.HOL.EtaConversion
 
 /-!
 # Constructed Standard HOL Model for Acyclic Megalodon Theories
@@ -28,6 +30,9 @@ any model or definition equations:
      * `buildModel_defn`: every definition `n := b` has the exact denotation of its body `b`,
        and therefore `ModelSatisfiesDefs env henv (buildModel ...)`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -287,11 +292,11 @@ private theorem toHolVar_heq_theta (θ₁ θ₂ : Nat → Ty UNat) (ts : TpList)
 
 /-! ## Section 2: Constant-Preserving Translation `toHolTmSem` -/
 
-private def getArrDomainSem : Option Tp → Option Tp
+def getArrDomainSem : Option Tp → Option Tp
   | some (.arr a _) => some a
   | _ => none
 
-private def getAllBodySem : Option Tp → Option Tp
+def getAllBodySem : Option Tp → Option Tp
   | some (.all b) => some b
   | _ => none
 

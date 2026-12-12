@@ -1,4 +1,6 @@
-import Mettapedia.Computability.ComputationalTrinity
+module
+
+public import Mettapedia.Computability.ComputationalTrinity
 
 /-!
 # Triangles of three faces over the one-point context
@@ -24,6 +26,8 @@ directly as `2 * n` (`doubling`). Negative examples: three maps that disagree gi
 triangle (`successor_disagrees`), and the triangle that forgets the second component of a
 pair loses program information (`secondForgotten_loses`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

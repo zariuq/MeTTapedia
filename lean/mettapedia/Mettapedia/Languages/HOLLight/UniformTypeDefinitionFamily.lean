@@ -1,5 +1,9 @@
-import Mettapedia.Languages.HOLLight.ConstantHistoryInstanceCoherence
-import Mettapedia.Languages.HOLLight.ProofSystem
+module
+
+public import Mettapedia.Languages.HOLLight.ConstantHistoryInstanceCoherence
+public import Mettapedia.Languages.HOLLight.ProofSystem
+
+@[expose] public section
 
 /-!
 # Uniform source type families from admitted witnessed predicates
@@ -401,15 +405,78 @@ def polymorphicRequest : TypeOperatorDefinitionRequest :=
     predicateSource := polymorphicPredicateSource
     existence := polymorphicExistence }
 
+theorem polymorphic_parameter_names :
+    polymorphicRequest.typeVariables = [TypeFamilySemantics.Controls.alpha] := by
+  simp [polymorphicRequest, sortedParameters, polymorphicPredicateSource,
+    ModelInterpretation.Controls.polymorphicIdentitySource,
+    ModelInterpretation.Controls.polymorphicIdentityTerm,
+    SourceTerm.toDB, boundIndex, sourceVarSame, DBTerm.typeVariables,
+    Ty.typeVariables, Ty.typeVariablesList, Ty.equality, Ty.function, Ty.bool,
+    Finset.sort_singleton]
+
 def polymorphicCertificates : InstanceWitnesses := fun _ _ =>
   ⟨[(equalityParameter, ModelInterpretation.Controls.polymorphicIdentityTerm.ty)]⟩
+
+private def polymorphicPredicate : CanonicalTerm :=
+  let witness := ModelInterpretation.Controls.polymorphicIdentityTerm
+  CanonicalTerm.applicationOfFunction
+    (CanonicalTerm.constant Const.equality (Ty.equality witness.ty))
+    witness (.function witness.ty Ty.bool) (Ty.destFunction?_function _ _)
+
+private theorem polymorphic_application :
+    CanonicalTerm.ApplicationSemantics polymorphicPredicate
+      ModelInterpretation.Controls.polymorphicIdentityTerm polymorphicRequest.existence.sequent.concl := by
+  let witness := ModelInterpretation.Controls.polymorphicIdentityTerm
+  refine ⟨witness.ty, Ty.bool, Ty.destFunction?_function _ _, rfl, ?_⟩
+  rfl
 
 /-- The parameter-bearing type request is admitted after the genuine
 dependency-bearing original polymorphic constant history. -/
 theorem polymorphic_admitted :
     (admitSourceTypeInTheory DefinitionHistoryModels.Controls.polymorphicAliasResult.context
       polymorphicCertificates polymorphicRequest).isSome = true := by
-  decide +kernel
+  let witness := ModelInterpretation.Controls.polymorphicIdentityTerm
+  let predicate := polymorphicPredicate
+  have app : CanonicalTerm.ApplicationSemantics predicate witness
+      polymorphicRequest.existence.sequent.concl := polymorphic_application
+  rw [admitSourceTypeInTheory_isSome_eq, admitTypeInTheory_eq_fromApplication _ _ _ _ _ app,
+    admitTypeInTheoryFromApplication_isSome_iff]
+  have included := DefinitionHistoryModels.Controls.polymorphicDefinitions.includes
+  have inheritedBase := core_includes.trans included
+  have functionArity := inheritedBase.1 _ _ function_registered
+  have booleanArity := inheritedBase.1 _ _ boolean_registered
+  have equalityDecl := included.2 _ _ ConstantHistoryInstanceCoherence.Controls.core_equality_registered
+  refine ⟨?_, ?_, TypeFormed.function _ functionArity (by simp [TypeFormed])
+    (by simp [TypeFormed]), functionArity, ?_⟩
+  · simp [predicate, polymorphicPredicate, ModelInterpretation.Controls.polymorphicIdentityTerm,
+      CanonicalTerm.applicationOfFunction, CanonicalTerm.constant, annotationsFormedB,
+      typeFormedB, constantInstanceB, equalityDecl, functionArity, booleanArity,
+      polymorphicCertificates, TypeSubst.lookup, Ty.equality, Ty.function, Ty.bool]
+  · simp [witness, ModelInterpretation.Controls.polymorphicIdentityTerm, annotationsFormedB, typeFormedB]
+  · refine ⟨?_, ⟨predicate, witness, app, ?_, rfl, rfl, .app .const (.abs .bound), ?_, ?_⟩, rfl⟩
+    · have first : ModelInterpretation.Controls.polymorphicIdentityResult.context.names =
+          insert (.constant (Name.global "polymorphicIdentity")) coreContext.names :=
+        (admitConstantInTheory_result
+          (result := ModelInterpretation.Controls.polymorphicIdentityResult)
+          (Option.some_get ModelInterpretation.Controls.polymorphicIdentity_definition_admitted).symm).2.2.2.1
+      have second : DefinitionHistoryModels.Controls.polymorphicAliasResult.context.names =
+          insert (.constant (Name.global "polymorphicAlias"))
+            ModelInterpretation.Controls.polymorphicIdentityResult.context.names :=
+        (admitConstantInTheory_result (result := DefinitionHistoryModels.Controls.polymorphicAliasResult)
+          (Option.some_get DefinitionHistoryModels.Controls.polymorphic_alias_admission).symm).2.2.2.1
+      simp [TypeNamesFresh, polymorphicRequest, second, first, coreContext, baseContext, booleanContext,
+        TheoryContext.addConstant, TheoryContext.addTypeOperator, TheoryContext.empty,
+        constantName, operatorName, Const.equality, TypeOp.bool, TypeOp.function, Name.global]
+    · rw [SourceTerm.check_eq_some_iff]
+      have body := (SourceTerm.check_eq_some_iff _ _).mp
+        ModelInterpretation.Controls.polymorphicIdentitySource_checked
+      simp only [polymorphicRequest, polymorphicPredicateSource, SourceTerm.toDB, body,
+        predicate, polymorphicPredicate, CanonicalTerm.applicationOfFunction, CanonicalTerm.constant]
+    · rw [polymorphic_parameter_names]
+      exact List.nodup_singleton _
+    · simp [polymorphic_parameter_names, predicate, polymorphicPredicate,
+        ModelInterpretation.Controls.polymorphicIdentityTerm, CanonicalTerm.applicationOfFunction, CanonicalTerm.constant, DBTerm.typeVariables,
+        Ty.equality, Ty.function, Ty.bool, Ty.typeVariables, Ty.typeVariablesList]
 
 def polymorphicResult : SourceTypeDefinitionResult :=
   (admitSourceTypeInTheory DefinitionHistoryModels.Controls.polymorphicAliasResult.context
@@ -420,8 +487,17 @@ theorem polymorphic_result_admitted :
       polymorphicCertificates polymorphicRequest = some polymorphicResult :=
   (Option.some_get polymorphic_admitted).symm
 
+/-- Registration retains the same canonical witness that enters the
+primitive existence application. The executable proof is not unfolded. -/
+theorem polymorphic_result_witness :
+    polymorphicResult.core.witness = ModelInterpretation.Controls.polymorphicIdentityTerm := by
+  have core := (admitSourceTypeInTheory_result polymorphic_result_admitted).2.1
+  rw [admitTypeInTheory_eq_fromApplication _ _ _ _ _ polymorphic_application] at core
+  exact (admitTypeInTheoryFromApplication_result core).2.1
+
 theorem polymorphic_parameter_arity : polymorphicRequest.typeVariables.length = 1 := by
-  decide +kernel
+  rw [polymorphic_parameter_names]
+  rfl
 
 /-- The exact stored source existence theorem has an original primitive
 derivation. No model-truth premise or fabricated theorem record is used. -/
@@ -460,6 +536,7 @@ theorem excess_parameter_refused (other : OperatorFamilies.{w}) :
   family?_wrong_arity _ _ _ _ _ (by simp [polymorphic_parameter_arity])
 
 theorem unused_parameter_absent : Name.global "unused" ∉ polymorphicRequest.typeVariables := by
+  rw [polymorphic_parameter_names]
   decide +kernel
 
 /-- Changing an unused assignment cannot change the constructed subtype or

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Soundness
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.ChurchLawsControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Soundness
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.ChurchLawsControls
 
 /-!
 # Controls for the soundness of the annotated calculus
@@ -36,6 +38,8 @@ ground type (`ctlReading`), and satisfy the conditions on heads of a valid readi
   (`cdReading_constants`), and the derivable equation `c ≡ d` is not sound
   (`cdReading_unsound`), so the reading is not valid (`cdReading_not_valid`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

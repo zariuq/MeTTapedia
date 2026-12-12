@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Contracts.CanonicalSuccessorClasses
-import Mettapedia.GSLT.Contracts.PaperRhoOrderedSearch
-import Mettapedia.GSLT.Contracts.PaperRhoParallel
+module
+
+public import Mettapedia.GSLT.Contracts.CanonicalSuccessorClasses
+public import Mettapedia.GSLT.Contracts.PaperRhoOrderedSearch
+public import Mettapedia.GSLT.Contracts.PaperRhoParallel
 
 /-!
 # Forwarding and its observers
@@ -16,6 +18,9 @@ Binder display metadata and the identity of unresolved free variables
 are different. The paper embedding already has canonical binder
 metadata, so a second alpha-erasure pass on its output is redundant.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -53,8 +58,8 @@ theorem substitute_payload_congruent {p q : Process} (equivalent : Congruence p 
   | drop n =>
       unfold substitute
       by_cases selected : binderIndex n = some depth
-      · simpa only [if_pos selected] using equivalent
-      · simp only [if_neg selected]
+      · simpa only [ite_eq_left selected] using equivalent
+      · simp only [ite_eq_right selected]
         exact .refl _
 termination_by structural body
 
@@ -127,9 +132,9 @@ namespace Controls
 
 open Separation (base)
 
-private def forwardingBody : Process := .send (.bound 0) .zero
-private def payload : Process := .drop base
-private def anotherSpelling : Process := .par payload .zero
+def forwardingBody : Process := .send (.bound 0) .zero
+def payload : Process := .drop base
+def anotherSpelling : Process := .par payload .zero
 
 theorem paper_forwarding_agrees_literal_print_can_differ :
     Congruence (substitute payload 0 forwardingBody) (substitute anotherSpelling 0 forwardingBody) ∧

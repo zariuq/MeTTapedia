@@ -1,0 +1,82 @@
+(store set)
+(prefix "lesson_typed_")
+(store-map proved)
+
+(mode type (in $ty))
+(mode variable (in $name) (out $ty))
+(family Variables variable)
+(mode typed (in $term) (out $ty $proof))
+(mode fresh-binding (in $context $name))
+(mode under (in $context $term) (out $ty $proof))
+(mode value (in $term))
+(mode step (in $term) (out $result $evidence))
+(mode written (in $proof $actual))
+(mode demonstrate (in $goal $request) (out $evidence))
+
+(infer type/unit --- (type unit))
+(infer type/arrow (type $a) (type $b) --- (type (arrow $a $b)))
+
+(infer T_Var
+  (variable $x $a)
+  --- (typed $x $a (T_Var $x)))
+(infer T_Abs
+  (type $a)
+  (fresh $x (with (Variables $x $a) (typed ($body $x) $b ($proof $x))))
+  --- (typed (abs $a (y. ($body y))) (arrow $a $b) (T_Abs (y. ($proof y)))))
+(infer T_App
+  (typed $fn (arrow $a $b) $left)
+  (typed $arg $a $right)
+  --- (typed (ap $fn $arg) $b (T_App $left $right)))
+
+(infer distinct/empty --- (fresh-binding nil $x))
+(infer distinct/next
+  (check (/= $x $other))
+  (fresh-binding $rest $x)
+  --- (fresh-binding (decl $other $a $rest) $x))
+
+(infer context/empty
+  (typed $term $ty $proof)
+  --- (under nil $term $ty $proof))
+(infer context/extend
+  (type $a)
+  (fresh-binding $rest $x)
+  (with (Variables (var $x) $a) (under $rest $term $ty $proof))
+  --- (under (decl $x $a $rest) $term $ty $proof))
+
+(infer V_Abs --- (value (abs $a $body)))
+(infer ST_AppAbs
+  (value $arg)
+  --- (step (ap (abs $a (x. ($body x))) $arg) ($body $arg) ST_AppAbs))
+(infer ST_App1
+  (step $left $target $premise)
+  --- (step (ap $left $arg) (ap $target $arg) (ST_App1 $premise)))
+(infer ST_App2
+  (value $left)
+  (step $arg $target $premise)
+  --- (step (ap $left $arg) (ap $left $target) (ST_App2 $premise)))
+
+(infer written/derive --- (written derive $actual))
+(infer written/exact --- (written $proof $proof))
+
+; A weakening certificate preserves the named typing proof as well as its type.
+(infer replay-weakening
+  (under $context $term $ty $original)
+  (under (decl $x $fresh-type $context) $term $ty $original)
+  (written $proof $original)
+  --- (demonstrate (weaken $context $x $fresh-type $term $ty) $proof $original))
+
+; A concrete preservation certificate records the checked step and both
+; typing derivations. The indexed induction exercise gives the general theorem.
+(infer replay-preservation
+  (under $context $term $ty $original)
+  (step $term $target $stepped)
+  (under $context $target $ty $result)
+  (written $proof $stepped)
+  --- (demonstrate (preserve $context $term $target $ty) $proof
+    (preservation $original $stepped $result)))
+
+(admit check
+  (read (show $name $goal $proof))
+  (demonstrate $goal $proof $checked)
+  (absent (proved $name $_))
+  --- (proved $name (certified $goal $checked)))

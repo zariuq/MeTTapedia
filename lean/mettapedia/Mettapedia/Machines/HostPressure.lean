@@ -1,3 +1,5 @@
+module
+
 /-!
 # Host memory pressure: caps, incident alerts, readout injection and alert delivery
 
@@ -57,6 +59,8 @@ Results:
 - `no_retry_at_most_once`, `stopping_loses`, `fresh_ids_duplicate`: sending once never duplicates
   but can lose the alert, and fresh ids per retry duplicate even against a deduplicating receiver.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

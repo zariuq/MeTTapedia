@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.ForgettingEvidenceLaws
-import Mettapedia.PLN.WorldModel.EvidenceContracts
+module
+
+public import Mettapedia.PLN.WorldModel.ForgettingEvidenceLaws
+public import Mettapedia.PLN.WorldModel.EvidenceContracts
 
 /-!
 # Retraction on a ledger of identified observations: causal deletion
@@ -28,6 +30,9 @@ of identified observations form an additive world model of claims (`claimWorldMo
   inside the bag and the forgotten identities as footprints, undoing every supported revision on
   every base would make a single observation zero.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

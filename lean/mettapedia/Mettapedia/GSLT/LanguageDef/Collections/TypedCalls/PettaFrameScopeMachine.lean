@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaFrameScopeSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaFrameScopeSource
 
 /-!
 # All typed overlay phases preserve scope-owned call frames
@@ -8,6 +10,9 @@ creates frames at the actual current depth; argument preparation and guards
 retain that depth, and body return pops only its own frame. No invariant of
 arbitrary caller-supplied frames is assumed at initialization.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

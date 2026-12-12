@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalPrefixBridge
-import Mettapedia.Computability.KolmogorovComplexity.SelfDelimitingCode
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalPrefixBridge
+public import Mettapedia.Computability.KolmogorovComplexity.SelfDelimitingCode
 
 /-!
 # Conditional prefix-complexity chain rules
@@ -14,6 +16,8 @@ The lower rule remains a distinct interface.  Combining a proved upper rule
 with a lower-rule witness yields the strong two-sided chain rule consumed by
 algorithmic-containment arguments.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 

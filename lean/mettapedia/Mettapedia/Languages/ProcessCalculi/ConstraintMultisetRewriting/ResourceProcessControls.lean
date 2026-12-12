@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResourceProcess
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResourceProcess
 
 /-!
 # Source-execution controls for the resource factorization
@@ -8,6 +10,8 @@ aliased reads, distinct produced occurrences, double consumption and a causal
 cycle that cannot bootstrap itself. Separate controls show why equality of
 partial resource operators is weaker than history or process equivalence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

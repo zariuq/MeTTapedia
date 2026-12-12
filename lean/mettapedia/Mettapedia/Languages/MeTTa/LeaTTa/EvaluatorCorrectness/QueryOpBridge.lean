@@ -1,9 +1,13 @@
-import MettaHyperonFull.Minimal.Stdlib
-import MettaHyperonFull.Proofs.Correspondence
-import MettaHyperonFull.Proofs.Substitution
-import MettaHyperonFull.Proofs.BindingLaws
-import MettaHyperonFull.Proofs.CaptureAvoidingFreshening
-import Mettapedia.Languages.MeTTa.HE.CanonAbsorbsFreshening
+module
+
+import Mettapedia.Data.ScopedString
+public meta import MettaHyperonFull.Core.Matching
+public import MettaHyperonFull.Minimal.Stdlib
+public import MettaHyperonFull.Proofs.Correspondence
+public import MettaHyperonFull.Proofs.Substitution
+public import MettaHyperonFull.Proofs.BindingLaws
+public import MettaHyperonFull.Proofs.CaptureAvoidingFreshening
+public import Mettapedia.Languages.MeTTa.HE.CanonAbsorbsFreshening
 
 /-!
 # Reusable `queryOp` candidate-fold bridge
@@ -19,6 +23,8 @@ counter, that item is present in the real `queryOp` output. The lemma does not
 claim full `mettaEval` scheduler correctness; it is one layer closer to the
 running evaluator.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.QueryOpBridge
 
@@ -590,12 +596,9 @@ def counterSuffix (counter : Nat) (v : String) : String :=
 
 theorem counterSuffix_injective (counter : Nat) :
     Function.Injective (counterSuffix counter) := by
-  intro x y h
-  apply String.ext
-  have h' : x.toList ++ ("#" ++ toString counter).toList =
-      y.toList ++ ("#" ++ toString counter).toList := by
-    simpa [counterSuffix, String.toList_append, List.append_assoc] using congrArg String.toList h
-  exact (List.append_left_inj (("#" ++ toString counter).toList)).mp h'
+  intro x y same
+  change ScopedString.encode counter x = ScopedString.encode counter y at same
+  exact ((ScopedString.encode_equal_iff counter counter x y).mp same).2
 
 private theorem counterSubst_lookup
     (counter : Nat) :

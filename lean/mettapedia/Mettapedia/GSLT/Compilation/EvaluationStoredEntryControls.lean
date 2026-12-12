@@ -1,9 +1,19 @@
-import Mettapedia.GSLT.Compilation.EvaluationStoredAnswerOrder
-import Mettapedia.GSLT.Compilation.EvaluationStoredEquationControls
-import Mettapedia.GSLT.Compilation.EvaluationWireHeapReadback
-import Mettapedia.GSLT.Compilation.EvaluationWirePermission
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStoredAnswerOrder
+public import Mettapedia.GSLT.Compilation.EvaluationStoredEquationControls
+public import Mettapedia.GSLT.Compilation.EvaluationWireHeapReadback
+public import Mettapedia.GSLT.Compilation.EvaluationWirePermission
+public meta import Mettapedia.GSLT.Compilation.EvaluationStoredEquationControls
+public meta import Mettapedia.GSLT.Compilation.EvaluationStoredSearch
+public meta import Mettapedia.GSLT.Compilation.EvaluationWirePermission
+public meta import Mettapedia.GSLT.Compilation.EvaluationStoredAnswerOrder
+public meta import Mettapedia.GSLT.Compilation.EvaluationWireHeapReadback
 
 /-! # The public evaluator, the installed heap and the path written by its stored rule -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationWirePaths.StoredEntryControls
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

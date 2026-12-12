@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.HenkinTermTypeSubstitution
-import Mettapedia.Languages.Megalodon.HenkinEqualityInterpretation
+module
+
+public import Mettapedia.Languages.Megalodon.HenkinTermTypeSubstitution
+public import Mettapedia.Languages.Megalodon.HenkinEqualityInterpretation
 
 /-!
 # A native polymorphic equality declaration and its checked instances
@@ -12,6 +14,8 @@ claims. The native definition and reflexivity proof need no object-theory set
 or choice axiom and no dependent object types. Their Lean metatheoretic axiom
 footprints are printed separately.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

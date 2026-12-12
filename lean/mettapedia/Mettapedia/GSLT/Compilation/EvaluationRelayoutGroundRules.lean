@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Compilation.EvaluationRelayoutQueries
-import Mettapedia.GSLT.Compilation.EvaluationStructuralConvergence
-import Mettapedia.GSLT.Control.StructuralTermRelayout
-import Mettapedia.GSLT.Control.StructuralRelayoutFrontiers
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Stores
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationRelayoutQueries
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralConvergence
+public import Mettapedia.GSLT.Control.StructuralTermRelayout
+public import Mettapedia.GSLT.Control.StructuralRelayoutFrontiers
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Stores
 
 /-! # Transport of a complete table of ground guest rewrites
 
@@ -11,6 +13,9 @@ initial substitution and each premise word. Related left and right sides
 at the same rule ordinals preserve these proof-relevant contractions.
 Duplicate rules keep their separate ordinals.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues.Relayout
 open Control.StructuralValues
@@ -18,7 +23,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
 open LanguageDef.DecidableRelations (FirstOrder isFirstOrder isFirstOrder_iff matchPattern_firstOrder)
 abbrev Layouts := Layout.Slots Control.TermView.ofPattern
 
-private def literal (r : RewriteRule) : Option Pattern := do
+def literal (r : RewriteRule) : Option Pattern := do
   guard (r.premises.isEmpty && isFirstOrder r.left && isFirstOrder r.right && leftByCapture r)
   ruleReduct? r []
 
@@ -30,7 +35,7 @@ private theorem literal_spec {r : RewriteRule} {out} (read : literal r = some ou
   simp only [Bool.and_eq_true,List.isEmpty_iff,isFirstOrder_iff] at h
   exact ⟨h.1.1.1,h.1.1.2,h.2,read⟩
 
-private def groundRow (p : Layouts) (a b : RewriteRule) : Bool :=
+def groundRow (p : Layouts) (a b : RewriteRule) : Bool :=
   match literal a,literal b with
   | some t,some u => Layout.aligned p a.left b.left && Layout.aligned p t u
   | _,_ => false

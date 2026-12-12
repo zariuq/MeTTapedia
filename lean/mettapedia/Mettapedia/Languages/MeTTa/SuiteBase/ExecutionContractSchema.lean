@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.RuntimeKernel
-import MeTTailCore.MeTTaIL.LookupPlan
+module
+
+public import Mettapedia.Languages.MeTTa.RuntimeKernel
+public import MeTTailCore.MeTTaIL.LookupPlan
 
 /-!
 # MeTTa Execution Contract Schema
@@ -7,6 +9,9 @@ import MeTTailCore.MeTTaIL.LookupPlan
 Shared schema and permission vocabulary for MeTTa-family execution contracts.
 This internal module is backend-neutral and does not import `Algorithms`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.ExecutionContract
 

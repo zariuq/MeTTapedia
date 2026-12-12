@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Settling an acknowledged activity batch at its source
@@ -25,6 +27,8 @@ source when a later id turns out invalid.
 This is an abstract contract, not a refinement proof of
 `src/activity_source_cetta.metta`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -84,7 +88,7 @@ theorem settled_again (s : Source) (batch : List Id)
     settle (settle s batch true true).2 batch true true = (1, (settle s batch true true).2) := by
   unfold settle at h ⊢
   split_ifs at h ⊢ with h1 h2
-  all_goals simp_all [Finset.union_assoc]
+  all_goals simp_all
 
 theorem retry_converges (s : Source) (batch : List Id) (r m : Bool)
     (h : (settle s batch true true).1 = 1) :
@@ -93,7 +97,7 @@ theorem retry_converges (s : Source) (batch : List Id) (r m : Bool)
   have h2 : ∀ n ∈ runtimes batch, n ∈ s.committed := by
     by_contra hc; simp [settle, h1, hc] at h
   have h3 : ¬ ∃ n ∈ runtimes batch, n ∉ s.committed := fun ⟨n, hn, hc⟩ => hc (h2 n hn)
-  cases r <;> cases m <;> simp [settle, h1, h3, Finset.union_assoc]
+  cases r <;> cases m <;> simp [settle, h1, h3]
 
 /-! ## Counterexample: settling while validating -/
 

@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedComputation
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedComputation
 
 /-!
 # Scoped native computations with separate suspension references
@@ -12,6 +15,8 @@ The structural laws do not execute suspended code, allocate cells, or establish
 memoization. They support a scoped suspension/need fragment, not full
 first-class CBPV value/computation types or a surface evaluation default.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 
@@ -37,7 +42,8 @@ inductive Code (Head Operation Effect : Type) : Nat → Nat → Type where
   | letNeed {n k : Nat} (suspended : Code Head Operation Effect n k)
       (body : Code Head Operation Effect n (k + 1)) : Code Head Operation Effect n k
   | force {n k : Nat} (reference : Fin k) : Code Head Operation Effect n k
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation.ScopedNeedComputation.Code
 
 namespace Code
 

@@ -14,8 +14,13 @@ Main exports:
   SpinedExhaustedPayloadResourceRelatesAt.catchupTerminal,
   SpinedExhaustedPayloadResourceRelatesAt.catchupClassified
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionFailurePayloadTransitionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetainedPayloadCatchupBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionFailurePayloadTransitionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetainedPayloadCatchupBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologCurrentSessionExhaustedPayloadCatchupBridge
 

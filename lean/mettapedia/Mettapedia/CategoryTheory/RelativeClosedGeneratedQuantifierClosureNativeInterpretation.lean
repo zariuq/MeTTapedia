@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureNativeAssignment
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureQuantifiers
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationClosed
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureNativeAssignment
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureQuantifiers
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationClosed
 
 /-!
 # Earned independent classifier interpretation of quantifier closure
@@ -12,6 +14,9 @@ Truth, conjunction and the single proposition retain the initial meanings.
 Finite-limit preservation holds at independent target size levels; the
 canonical closed-map comparison uses the explicit common hom universe.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

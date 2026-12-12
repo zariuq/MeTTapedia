@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.DeclaredOccurrences
-import Mettapedia.GSLT.LanguageDef.DeclaredSchemaTypingCheck
-import Mettapedia.OSLF.MeTTaIL.ReferenceMatching
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeclaredOccurrences
+public import Mettapedia.GSLT.LanguageDef.DeclaredSchemaTypingCheck
+public import Mettapedia.OSLF.MeTTaIL.ReferenceMatching
 
 /-! # When a declared pattern can use the plain left matcher
 
@@ -9,6 +11,9 @@ occurrence reads it at the binding depth through that same permutation,
 recovering and reinstantiating the contextual value returns the encountered
 subterm. The right side can still use a different permutation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.Uniform.DirectLeftMatching

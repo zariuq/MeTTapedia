@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.RoundEveryOrder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.RoundPetriSteps
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Runs
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.RoundEveryOrder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.RoundPetriSteps
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Runs
 
 /-!
 # Where the two presentations of a round part, and where they do not
@@ -35,6 +37,9 @@ one, at the one-frame action on first-order terms over numerals (`RuleSyntax.Con
   images is a runtime round (`runtimeRound_of_round`), and a runtime round is a bag admitted on its own
   (`admitsOwn_of_runtimeRound`); this control and `absence_separates` show both inclusions strict.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -91,11 +96,11 @@ def unlessNine : Program Tm := {Synchronous.addUnless 1 9, Synchronous.addUnless
 
 /-- Make a `1` as identity `10`, unless a `9` is present. -/
 def oneUnlessNine : OneMember action ℕ unlessNine :=
-  ⟨Synchronous.addUnless 1 9, Or.inl rfl, Subst.id atoms, ⟨[], [], [10]⟩, []⟩
+  ⟨Synchronous.addUnless 1 9, ⟨none, rfl⟩, Subst.id atoms, ⟨[], [], [10]⟩, []⟩
 
 /-- Make a `2` as identity `11`, unless a `9` is present. -/
 def twoUnlessNine : OneMember action ℕ unlessNine :=
-  ⟨Synchronous.addUnless 2 9, Or.inr rfl, Subst.id atoms, ⟨[], [], [11]⟩, []⟩
+  ⟨Synchronous.addUnless 2 9, ⟨some PUnit.unit, rfl⟩, Subst.id atoms, ⟨[], [], [11]⟩, []⟩
 
 /-- The two. -/
 abbrev ninePair : List (OneMember action ℕ unlessNine) := [oneUnlessNine, twoUnlessNine]
@@ -169,7 +174,7 @@ def readAny : Rule Tm := ⟨PUnit.unit, ⟨[], [x], [], [], []⟩, []⟩
 def readers : Program Tm := {readAny}
 
 /-- Read the row `0`, the rule's unknown opened as `x₁`. -/
-def twin : OneMember action ℕ readers := ⟨readAny, rfl, Examples.shift, ⟨[], [0], []⟩, []⟩
+def twin : OneMember action ℕ readers := ⟨readAny, ⟨PUnit.unit, rfl⟩, Examples.shift, ⟨[], [0], []⟩, []⟩
 
 /-- Every row is the constant `1`. -/
 abbrev onesLabel : ℕ → Term atoms := fun _ => c 1
@@ -237,7 +242,7 @@ theorem twins_round :
 theorem opens_as_twin (m : OneMember action ℕ readers)
     (same : baseFiring action m = baseFiring action twin) : m.opening 0 = .var 1 := by
   obtain ⟨rule, member, opening, selection, seen⟩ := m
-  have isRead : rule = readAny := member
+  have isRead : rule = readAny := member.2.symm
   subst isRead
   have reads : [Subst.applyTerm opening x] = [(Term.var 1 : Term atoms)] :=
     congrArg (fun f : AnnotatedRuns.Firing (Term atoms) (Subst atoms) ℕ => f.rule.read) same
@@ -256,8 +261,8 @@ theorem twins_not_image (l : List (OneMember action ℕ readers))
   have afterOne := (realized_cons X m₁ (m₂ :: rest') _).mp realized (fun _ => c 1)
   have afterTwo := (realized_cons X m₂ rest' _).mp afterOne (fun _ => c 2)
   obtain ⟨u, ⟨-, atOne⟩, atTwo⟩ := Realized.exists X (fun _ => ⟨Subst.id atoms⟩) rest' afterTwo
-  have rule₁ : m₁.rule = readAny := m₁.member
-  have rule₂ : m₂.rule = readAny := m₂.member
+  have rule₁ : m₁.rule = readAny := Program.mem_singleton.mp m₁.member
+  have rule₂ : m₂.rule = readAny := Program.mem_singleton.mp m₂.member
   have term₁ : x ∈ m₁.rule.terms := by
     rw [rule₁]
     exact List.mem_singleton_self x
@@ -274,7 +279,7 @@ theorem twins_not_image (l : List (OneMember action ℕ readers))
 
 /-- Read the row and tell it is `5`, the rule's unknown opened as `x₂`. -/
 def fiveAgain : OneMember action ℕ SharedUnknown.program :=
-  ⟨Examples.answer, Or.inl rfl, SharedUnknown.shiftBy 2, ⟨[], [0], []⟩, []⟩
+  ⟨Examples.answer, ⟨none, rfl⟩, SharedUnknown.shiftBy 2, ⟨[], [0], []⟩, []⟩
 
 /-- Two matches that tell the row is `5`. -/
 abbrev fives : List (OneMember action ℕ SharedUnknown.program) := [SharedUnknown.five, fiveAgain]
@@ -451,11 +456,11 @@ def refreshing : Program Tm := {refresh, countOne}
 
 /-- Refresh the `1` at `0`, making `10`. -/
 def refreshAt : OneMember action ℕ refreshing :=
-  ⟨refresh, Or.inl rfl, Subst.id atoms, ⟨[0], [], [10]⟩, []⟩
+  ⟨refresh, ⟨none, rfl⟩, Subst.id atoms, ⟨[0], [], [10]⟩, []⟩
 
 /-- Count the `1`s, making `11`. -/
 def countAt : OneMember action ℕ refreshing :=
-  ⟨countOne, Or.inr rfl, Subst.id atoms, ⟨[], [], [11]⟩, []⟩
+  ⟨countOne, ⟨some PUnit.unit, rfl⟩, Subst.id atoms, ⟨[], [], [11]⟩, []⟩
 
 /-- The two. -/
 abbrev refreshPair : List (OneMember action ℕ refreshing) := [refreshAt, countAt]

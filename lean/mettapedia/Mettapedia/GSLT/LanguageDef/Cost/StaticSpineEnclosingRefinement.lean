@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Cost.RetainedBoundaryOriginTransport
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.RetainedBoundaryOriginTransport
 
 /-!
 # Enclosing a refined retained spine
@@ -9,6 +11,9 @@ preserve all earlier certificates and current semantic subtrees, and attach
 the supplied refined tail.  Argument and collection spines use their existing
 indexed planners and exact finite child forests.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

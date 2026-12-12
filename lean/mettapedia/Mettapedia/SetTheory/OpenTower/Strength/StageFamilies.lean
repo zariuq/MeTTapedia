@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.OpenTower.Strength.ClosedLevels
-import Mettapedia.SetTheory.OpenTower.ExternalTower
-import Mettapedia.SetTheory.CarveOuts.HereditarilyFinite
+module
+
+public import Mettapedia.SetTheory.OpenTower.Strength.ClosedLevels
+public import Mettapedia.SetTheory.OpenTower.ExternalTower
+public import Mettapedia.SetTheory.CarveOuts.HereditarilyFinite
 
 /-!
 # Families of stages: one model, a tower, the class of all stages
@@ -45,6 +47,8 @@ single model.
 fails to exist exactly when every closed set is a member of another
 (`not_exists_greatest_iff`). That is implied by the named hypothesis and does not use it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

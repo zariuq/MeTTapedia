@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeFixedPressureExactClassification
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeVorticity
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeFixedPressureExactClassification
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeVorticity
 
 /-!
 # Finite-Mode Fixed-Pressure BKM Classification
@@ -13,6 +15,8 @@ velocity/pressure pair is already an exact finite-time witness, equivalently
 when the pressure gradient supplies the viscous Laplacian residual on the
 certified slab.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedNestedQuerySource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilPublicationSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedNestedQuerySource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilPublicationSource
 
 /-!
 # Typed refinement of actual completed guarded leaves
@@ -9,6 +11,9 @@ actual membership test selects held/fresh, and actual insertion receipts
 derive the final store and its decoding. No final decoder or predicted
 post-state is assumed. Target aliasing and old occurrences are preserved.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

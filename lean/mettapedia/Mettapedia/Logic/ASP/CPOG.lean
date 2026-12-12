@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ASP.Circuits
-import Mathlib.Algebra.Field.Basic
+module
+
+public import Mettapedia.Logic.ASP.Circuits
+public import Mathlib.Algebra.Field.Basic
 
 /-!
 # CPOG certificates: certified knowledge compilation, checked
@@ -70,6 +72,8 @@ Reverse unit propagation reuses the propagation of `CNF` (`Clause.openLits`,
   values of the older nodes (`values`), and is proved equal to the algebraic
   model count of the reading, hence to the (weighted) count of the input.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceSyntax
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceSyntax
 
 /-!
 # Unique readback of an actual numbered source node
@@ -8,6 +10,9 @@ symbol table and fixed input rows. The result applies to different licensed
 caches, rather than merely repeating one decoder call. It does not identify
 different symbol histories or equate syntax with theorem authority.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

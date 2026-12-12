@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.StoredPrograms.NormalForms
+module
+
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.NormalForms
 
 /-!
 # Firing a rule of a table
@@ -12,6 +14,9 @@ Tables are joined by appending their rule lists.  A theory that holds the
 rules of a list holds those of each part (`Holds`), and a primitive realized
 by a part is realized by the whole.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

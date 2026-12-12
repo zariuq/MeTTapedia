@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceTraceClassifying
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenApplicationControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceTraceClassifying
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenApplicationControls
 
 /-!
 # Controls for protected occurrence projection and real-trace cut
@@ -10,6 +12,9 @@ two different source judgments. An actual client/server run followed by a
 second client/server run composes the original source rules over the initial
 protected assumption.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

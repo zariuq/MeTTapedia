@@ -1,7 +1,9 @@
-import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
-import Mettapedia.OSLF.Syntax.SemanticAccountSignature
-import Mettapedia.OSLF.Syntax.SecondOrderBindingModelRestriction
-import Mettapedia.OSLF.Syntax.BindingFirstOrderFamilyTransport
+module
+
+public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
+public import Mettapedia.OSLF.Syntax.SemanticAccountSignature
+public import Mettapedia.OSLF.Syntax.SecondOrderBindingModelRestriction
+public import Mettapedia.OSLF.Syntax.BindingFirstOrderFamilyTransport
 
 /-!
 # Full binding models with a semantic Mark operation
@@ -18,6 +20,9 @@ not by assuming that arbitrary target values are generator images.
 These are semantic model categories after a signature has been supplied.
 They do not construct a language transformer, retained authority, or funding.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

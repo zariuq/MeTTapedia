@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeWitness
-import Mettapedia.GSLT.Core.OperationalRealizationOSLF
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeWitness
+public import Mettapedia.GSLT.Core.OperationalRealizationOSLF
 
 /-!
 # Completing the actual private work of a mixed tuple registry
@@ -10,6 +12,9 @@ result is structurally the unary lowering of the retained source readout, with
 exactly the registry's outstanding communication debt. Source continuations are
 not executed while completing this administrative work.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -12,9 +12,12 @@ This includes:
 - GF Tutorial: http://www.grammaticalframework.org/
 - ResCze.gf: gf-rgl/src/czech/ResCze.gf (Czech resource)
 -/
+module
 
-import Mettapedia.Languages.GF.HandCrafted.Core
-import Mettapedia.Languages.GF.HandCrafted.Abstract
+public import Mettapedia.Languages.GF.HandCrafted.Core
+public import Mettapedia.Languages.GF.HandCrafted.Abstract
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.Concrete
 

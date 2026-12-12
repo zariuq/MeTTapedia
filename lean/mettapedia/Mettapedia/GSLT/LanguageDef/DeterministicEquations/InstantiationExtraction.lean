@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.InstantiationAdmissibilityExtraction
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.InstantiationAdmissibilityExtraction
+public meta import Mettapedia.GSLT.LanguageDef.DeterministicEquations.LeanExtractionProof
 
 /-! # Actual MM0 theorem instantiation through extracted dependencies
 
 Declaration codecs retain the ordered premises and conclusion. The admission,
 substitution and result construction are extracted from the existing kernel.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -56,7 +61,13 @@ run_cmd Lean.Elab.Command.liftTermElabM do
 
 extract_specialized_candidate instantiateProgram from MM0.Kernel.TheoremDecl.instantiate?
   using Inference.termTable
+-- As for `admissibleProgram`: the selection facts decide equality of long extracted heads with a shared
+-- prefix in `whnf` byte by byte, which exceeds the default budgets.
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 20000000 in
 prepare_extraction instantiateProgram
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 20000000 in
 certify_specialized_extraction instantiateProgram from MM0.Kernel.TheoremDecl.instantiate?
   using Inference.termTable as instantiate_computes
 
@@ -80,8 +91,9 @@ theorem instantiate_accepts_iff (entries : List (Nat × MM0.Kernel.TermDecl))
     have source := (encodeOption_injective encodeTheoremInstance_injective same).symm
     exact (MM0.Kernel.TheoremDecl.instantiate_eq_some_iff _ _ _ _ _).mp source
   · intro instantiated
+    change _ = encodeOption encodeTheoremInstance
+      (MM0.Kernel.TheoremDecl.instantiate? (Inference.termTable entries) target declaration arguments)
     rw [instantiated.eval]
-    rfl
 
 theorem instantiate_refuses_iff (entries : List (Nat × MM0.Kernel.TermDecl))
     (target : MM0.Kernel.Context) (declaration : MM0.Kernel.TheoremDecl)

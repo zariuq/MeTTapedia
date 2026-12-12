@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.IndexedOperational
+module
+
+public import Mettapedia.GSLT.Core.IndexedOperational
 
 /-!
 # Occurrence-preserving heap protocol
@@ -12,6 +14,8 @@ The protocol is owner-scoped, has explicit missing-index and wrong-owner
 faults, and exposes the intermediate holding state.  That state is the seam
 through which a caller may request a save after a successful lookup.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

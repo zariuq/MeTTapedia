@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.SpaceChannelBoundary
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Reduction
-import Mettapedia.GSLT.Core.GSLT
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.SpaceChannelBoundary
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Reduction
+public import Mettapedia.GSLT.Core.GSLT
 
 /-!
 # Located space/channel interaction
@@ -25,6 +27,9 @@ the principal unifier of their patterns), `TransactionResources.correctedContact
 It concerns the direct rule shape; contextual and structural closure are the
 corrected relational semantics `Corrected.Step`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.SpaceInteraction
 

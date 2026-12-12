@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.WeakHeadTransport
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.WeakHeadTransport
 
 /-!
 Typed renaming worlds for a subsequent source logical relation. Worlds retain
@@ -6,6 +8,8 @@ their context derivations and act on actual typing, equality and contraction
 evidence. No reducibility, normalization or injectivity law is postulated.
 Composition here does not assert equality of retained context receipts.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.Kripke
 open Mettapedia.Languages.Agda.StaticSpecification

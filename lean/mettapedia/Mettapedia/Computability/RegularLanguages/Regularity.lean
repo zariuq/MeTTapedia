@@ -1,6 +1,8 @@
-import Mettapedia.Computability.RegularLanguages.Regex
-import Mathlib.Data.Finite.Prod
-import Mathlib.Data.Set.Finite.Powerset
+module
+
+public import Mettapedia.Computability.RegularLanguages.Regex
+public import Mathlib.Data.Finite.Prod
+public import Mathlib.Data.Set.Finite.Powerset
 
 /-!
 # Regular languages from finite derivative-closed families
@@ -15,6 +17,8 @@ These constructions prove regularity of literal/wildcard expressions over any
 alphabet and of Mathlib's expressions. Balanced Boolean words separate these
 languages from a nonregular language with infinitely many distinct residuals.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

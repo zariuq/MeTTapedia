@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ConstructorDataPredicates
+module
+
+public import Mettapedia.Logic.HOL.ConstructorDataPredicates
 
 /-!
 # Retained introduction at an identified constructor payload
@@ -7,6 +9,8 @@ The original payload need not be syntactically an encoding. Its actual
 encoding equation and the selected row's field proof introduce the original
 guard directly, retaining both pieces of evidence and the occurrence index.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

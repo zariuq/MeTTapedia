@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HETypedRuleControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEErrorProtocol
+module
 
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HETypedRuleControls
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HETypedRuleControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEErrorProtocol
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEErrorProtocol
+import all Mathlib.Data.Finset.Defs
 /-!
 # Binder scopes in the prepared machine against HE's bindings
 
@@ -51,6 +55,9 @@ comparison the admission rejects, where a guard read before `e` rewrites it
 rewrite `2`). CeTTa's compile now reads the guard after `e` (`admRule8C`), and its
 admission is the source's (`rule8_c_order_exact`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

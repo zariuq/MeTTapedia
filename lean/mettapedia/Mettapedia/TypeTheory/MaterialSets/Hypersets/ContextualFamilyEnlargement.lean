@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseEnlargement
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualAuthoredMaterialFamilies
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseEnlargement
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualAuthoredMaterialFamilies
 
 /-!
 # Whole-family decoding at larger material bounds
@@ -13,6 +15,9 @@ The comparison works over an arbitrary category of parameters and is
 stable under precomposition. It concerns an enlarged interpretation of a
 given family; independent upper formation is a separate comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

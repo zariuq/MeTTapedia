@@ -1,7 +1,9 @@
-import Mettapedia.CognitiveArchitecture.Agent.ChronologicalWorldModel
-import Mettapedia.CognitiveArchitecture.Agent.MultiAgentFusionNoGo
-import Mettapedia.Logic.WorldModel.Basic
-import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
+module
+
+public import Mettapedia.CognitiveArchitecture.Agent.ChronologicalWorldModel
+public import Mettapedia.CognitiveArchitecture.Agent.MultiAgentFusionNoGo
+public import Mettapedia.Logic.WorldModel.Basic
+public import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
 
 /-!
 # Separation of Operational, Additive, and Contextual World Models
@@ -21,6 +23,8 @@ state.  This file records three regimes needed by an autonomous coding agent:
 The regimes may coexist as typed projections of one agent state.  They should
 not be silently collapsed into one revision algebra.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Agent.WorldModelRegimeSeparation
 

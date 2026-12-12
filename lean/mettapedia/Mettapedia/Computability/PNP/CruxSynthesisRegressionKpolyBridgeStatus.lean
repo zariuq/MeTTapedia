@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.CruxKpolySubrepairCoverage
-import Mettapedia.Computability.PNP.CruxKpolyCoverageClockedBridge
-import Mettapedia.Computability.PNP.CruxKpolyCoverageSwitchedHistoryWrappers
-import Mettapedia.Computability.PNP.CruxKpolyActualLocalExactZAB
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolySubrepairCoverage
+public import Mettapedia.Computability.PNP.CruxKpolyCoverageClockedBridge
+public import Mettapedia.Computability.PNP.CruxKpolyCoverageSwitchedHistoryWrappers
+public import Mettapedia.Computability.PNP.CruxKpolyActualLocalExactZAB
 
 /-!
 # Regression checks for PNP Kpoly bridge status
@@ -11,6 +13,8 @@ anchor regressions from the decomposed PNP crux synthesis harness.  It keeps
 the historical `CruxSynthesisRegression` theorem namespace while isolating the
 status layer from concrete examples and packet-status bookkeeping.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

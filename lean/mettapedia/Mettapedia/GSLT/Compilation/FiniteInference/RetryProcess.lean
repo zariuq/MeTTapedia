@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.FiniteInference.RegularSupportSemantics
+module
+
+public import Mettapedia.GSLT.Compilation.FiniteInference.RegularSupportSemantics
 
 /-! # A retry process with two absorbing outcomes
 
@@ -7,6 +9,9 @@ The type checker, compiler, physical commit monitor and exact probability
 calculation all use the same presentation. A probability is assigned to
 each existing successor, including the retry self-loop.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.FiniteInference.RetryProcess
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -20,12 +25,12 @@ open Mettapedia.GSLT.LanguageDef.SortedRewriting
 open Mettapedia.GSLT.Compilation.Uniform
 open Mettapedia.InformationTheory
 
-private def label (i : Fin 3) := if i = 0 then "Retry" else if i = 1 then "Arrived" else "Trap"
-private def term (i : Fin 3) : Pattern := .apply (label i) []
-private def state : TypeExpr := .base "State"
-private def links : List (Fin 3 × Fin 3) := [(0,0),(0,1),(0,2),(1,1),(2,2)]
+def label (i : Fin 3) := if i = 0 then "Retry" else if i = 1 then "Arrived" else "Trap"
+def term (i : Fin 3) : Pattern := .apply (label i) []
+def state : TypeExpr := .base "State"
+def links : List (Fin 3 × Fin 3) := [(0,0),(0,1),(0,2),(1,1),(2,2)]
 
-private def rewrite (edge : Fin 3 × Fin 3) : RewriteRule where
+def rewrite (edge : Fin 3 × Fin 3) : RewriteRule where
   name := label edge.1 ++ "To" ++ label edge.2
   typeContext := []
   premises := []
@@ -107,12 +112,12 @@ open DemandTransformation (current runRules)
 open RegularFirstPassage.Controls (ordered accepted)
 open ExactFirstPassage.Controls (retry valid)
 
-private def row (i : Fin 3) := CompiledMoveObservations.Language.row language [] state (object i)
-private def letter (x : Expr) : Fin 3 := if x = row 0 then 0 else if x = row 1 then 1 else 2
+def row (i : Fin 3) := CompiledMoveObservations.Language.row language [] state (object i)
+def letter (x : Expr) : Fin 3 := if x = row 0 then 0 else if x = row 1 then 1 else 2
 
 private theorem letter_row : ∀ i : Fin 3, letter (row i) = i := by decide +kernel
 
-private def observe (first second : Fin 3) : DFA (Fin 3) (Fin 3) where
+def observe (first second : Fin 3) : DFA (Fin 3) (Fin 3) where
   step := ordered first second
   start := 0
   accept := {q | q = 2}

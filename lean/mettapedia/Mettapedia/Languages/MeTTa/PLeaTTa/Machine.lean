@@ -12,20 +12,28 @@ its tagged barrier; builtins delay until ground (bounded by fuel); world
 mutations are immediate, sequenced, and NOT undone on backtracking; an open
 space match sees a snapshot (logical update view).
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Types
-import Mettapedia.Languages.MeTTa.PLeaTTa.OrderedIndex
-import Mettapedia.Languages.MeTTa.PLeaTTa.PersistentSubstCore
-import Mettapedia.Languages.MeTTa.PLeaTTa.Chain
-import Mettapedia.Languages.MeTTa.PLeaTTa.Builtins
-import Mettapedia.Languages.MeTTa.PLeaTTa.HostProtocol
-import Mettapedia.Languages.MeTTa.PLeaTTa.Specialize
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Reader
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Unification
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.FreeVars
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Grounding
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Builtins
-import Std.Data.HashSet.Lemmas
-import Batteries.Data.List.Perm
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Types
+public import Mettapedia.Languages.MeTTa.PLeaTTa.OrderedIndex
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PersistentSubstCore
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Chain
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Builtins
+public import Mettapedia.Languages.MeTTa.PLeaTTa.HostProtocol
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Specialize
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Reader
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Unification
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.FreeVars
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Grounding
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Builtins
+public import Std.Data.HashSet.Lemmas
+public import Batteries.Data.List.Perm
+import all Std.Data.HashMap.Basic
+import all Std.Data.DHashMap.Basic
+meta import Mettapedia.Tools.ExposedRepr
+meta import Mettapedia.Languages.MeTTa.PLeaTTa.Chain
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 
@@ -92,7 +100,9 @@ structure PWorld where
   tableCache : List (Atom × List Atom) := []
   /-- Type declarations `(: subject T)` (surface form). -/
   typeDecls : List (Atom × Atom) := []
-deriving Repr, Inhabited
+deriving Inhabited
+
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PLeaTTa.PWorld
 
 def PWorld.atomsOf (w : PWorld) (sp : Atom) : List Atom :=
   if sp == selfSpace then w.selfAtoms.reverse
@@ -814,7 +824,9 @@ structure CatchFrame (Binding : Type := Subst) where
   result : Atom
   rest : List Goal
   entry : Binding
-deriving Repr, Inhabited
+deriving Inhabited
+
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PLeaTTa.CatchFrame
 
 /-- Backtrackable metadata for one streaming `softcut` activation.
 Persistent world and allocation state are deliberately absent.  The frame
@@ -826,7 +838,9 @@ structure SoftcutFrame (Binding : Type := Subst) where
   elseGoals : List Goal
   rest : List Goal
   entry : Binding
-deriving Repr, Inhabited
+deriving Inhabited
+
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PLeaTTa.SoftcutFrame
 
 /-- One pending alternative or typed control marker.
 
@@ -852,7 +866,9 @@ inductive Alt (Binding : Type := Subst) where
   | softcutActive (frame : SoftcutFrame Binding) (seenSuccess : Bool)
   | softcutDormant (frame : SoftcutFrame Binding)
       (protectedAlts : List (Alt Binding))
-deriving Repr, Inhabited
+deriving Inhabited
+
+derive_partial_repr_matchers _root_.Mettapedia.Languages.MeTTa.PLeaTTa.Alt
 
 def nilExactKey : PersistentSubst.AtomExactKey :=
   mixHash 7 (mixHash (hash "Mettapedia.Languages.MeTTa.PLeaTTa.internal") (hash "nil"))
@@ -919,7 +935,9 @@ structure Conf (Binding : Type := Subst) where
   reference path and derives the count from `alts`; executable entry points
   seed `some 0` and preserve an exact count without rescanning the stack. -/
   barriers : Option Nat := none
-deriving Repr, Inhabited
+deriving Inhabited
+
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PLeaTTa.Conf
 
 @[ext] theorem Conf.ext {Binding : Type} {left right : Conf Binding}
     (cur : left.cur = right.cur) (alts : left.alts = right.alts)
@@ -1331,7 +1349,7 @@ theorem subst_subst_of_lookupDenotes (runtime binding : Subst)
 mutual
 
 /-- Lossless Atom encoding of compiled goals for whole-clause α-comparison. -/
-private def goalAlphaAtom : Goal → Atom
+def goalAlphaAtom : Goal → Atom
   | .call f args res =>
       Atom.expr [Atom.sym "goal.call", Atom.sym f, Atom.expr args, res]
   | .bin op args res =>
@@ -1370,14 +1388,14 @@ private def goalAlphaAtom : Goal → Atom
   | .wact op args res =>
       Atom.expr [Atom.sym "goal.wact", Atom.sym op, Atom.expr args, res]
 
-private def goalsAlphaAtom : List Goal → Atom
+def goalsAlphaAtom : List Goal → Atom
   | [] => Atom.expr []
   | goal :: rest =>
       match goalsAlphaAtom rest with
       | Atom.expr encoded => Atom.expr (goalAlphaAtom goal :: encoded)
       | other => Atom.expr [goalAlphaAtom goal, other]
 
-private def branchesAlphaAtom : List (Atom × List Goal) → Atom
+def branchesAlphaAtom : List (Atom × List Goal) → Atom
   | [] => Atom.expr []
   | (tmpl, goals) :: rest =>
       match branchesAlphaAtom rest with
@@ -1671,7 +1689,9 @@ structure BuiltSpecClause where
   source : Atom
   sourceClause : Clause
   provenance : SpecClauseProvenance
-deriving Repr, Inhabited
+deriving Inhabited
+
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PLeaTTa.BuiltSpecClause
 
 /-- Whether a public name is already live or reserved by the current atomic
     specialization transaction.  Public for constructional frame proofs. -/
@@ -1989,7 +2009,7 @@ end
 
 mutual
 
-private def calledGoalHeads : Goal → List String
+def calledGoalHeads : Goal → List String
   | .call f _ _ => [f]
   | .catchg _ sub _ => calledGoalsHeads sub
   | .softcut _ sub thn els =>
@@ -2001,11 +2021,11 @@ private def calledGoalHeads : Goal → List String
   | .ite _ thn els _ => calledGoalsHeads thn.2 ++ calledGoalsHeads els.2
   | _ => []
 
-private def calledGoalsHeads : List Goal → List String
+def calledGoalsHeads : List Goal → List String
   | [] => []
   | goal :: rest => calledGoalHeads goal ++ calledGoalsHeads rest
 
-private def calledBranchHeads : List (Atom × List Goal) → List String
+def calledBranchHeads : List (Atom × List Goal) → List String
   | [] => []
   | (_, goals) :: rest => calledGoalsHeads goals ++ calledBranchHeads rest
 
@@ -2024,7 +2044,7 @@ def PWorld.specializationChildren (w : PWorld) (parent : String) :
   let committedNames := w.specializations.map (·.name)
   (registered ++ generatedCalls.filter committedNames.contains).eraseDups
 
-private def specializationClosure (w : PWorld) : Nat → List String →
+def specializationClosure (w : PWorld) : Nat → List String →
     List String → List String
   | 0, _, seen => seen
   | _ + 1, [], seen => seen
@@ -2049,13 +2069,13 @@ theorem PWorld.specializationDescendants_eq_nil_of_children_eq_nil
     w.specializationDescendants parent = [] := by
   simp [PWorld.specializationDescendants, h, specializationClosure]
 
-private def visibleArtifactHead? (a : Atom) : Option String :=
+def visibleArtifactHead? (a : Atom) : Option String :=
   match unchainify 10000 a with
   | Atom.expr [Atom.sym ":", Atom.sym name, _] => some name
   | Atom.expr [Atom.sym "=", Atom.expr (Atom.sym name :: _), _] => some name
   | _ => none
 
-private def tableCallHead? : Atom → Option String
+def tableCallHead? : Atom → Option String
   | Atom.expr (Atom.sym name :: _) => some name
   | _ => none
 
@@ -2102,11 +2122,11 @@ def PWorld.invalidateSpecializations (w : PWorld) (parent : String) : PWorld :=
     retainedWorld.replaceProgClauses
       (retainedClauses.map (fun entry => entry.1))
 
-private def chainHead? : Atom → Option Atom
+def chainHead? : Atom → Option Atom
   | Atom.expr [Atom.sym "#c", h, _] => some h
   | _ => none
 
-private def shallowRuleChain? : Atom → Bool
+def shallowRuleChain? : Atom → Bool
   | Atom.expr [Atom.sym "#c", Atom.sym "=", Atom.expr
       [Atom.sym "#c", head, Atom.expr
         [Atom.sym "#c", _, Atom.gnd
@@ -2122,7 +2142,7 @@ def typeProducts : List (List Atom) → List (List Atom)
       (typeProducts rest).flatMap (fun suffix =>
         ts.map (fun t => t :: suffix))
 
-private def arrowTypeParts? (a : Atom) : Option (List Atom) :=
+def arrowTypeParts? (a : Atom) : Option (List Atom) :=
   match chainListM a with
   | some (Atom.sym "->" :: ts) => some ts
   | _ =>
@@ -2239,7 +2259,7 @@ def addFreshAtomVars (state : VarSet × VarSet) : Atom → VarSet × VarSet
   | _ => state
 
 mutual
-private def goalVarsFuel : Nat → Goal → VarSet → VarSet
+def goalVarsFuel : Nat → Goal → VarSet → VarSet
   | 0, _, acc => acc
   | _ + 1, .call _ args res, acc =>
       args.foldl addAtomVars (addAtomVars acc res)
@@ -2276,12 +2296,12 @@ private def goalVarsFuel : Nat → Goal → VarSet → VarSet
   | _ + 1, .wact _ args res, acc =>
       args.foldl addAtomVars (addAtomVars acc res)
 
-private def goalsVarsFuel : Nat → List Goal → VarSet → VarSet
+def goalsVarsFuel : Nat → List Goal → VarSet → VarSet
   | 0, _, acc => acc
   | _ + 1, [], acc => acc
   | k + 1, g :: gs, acc => goalsVarsFuel k gs (goalVarsFuel k g acc)
 
-private def branchVarsFuel : Nat → List (Atom × List Goal) → VarSet → VarSet
+def branchVarsFuel : Nat → List (Atom × List Goal) → VarSet → VarSet
   | 0, _, acc => acc
   | _ + 1, [], acc => acc
   | k + 1, (t, gs) :: rest, acc =>
@@ -2289,7 +2309,7 @@ private def branchVarsFuel : Nat → List (Atom × List Goal) → VarSet → Var
 end
 
 mutual
-private def goalFuel : Goal → Nat
+def goalFuel : Goal → Nat
   | .call _ _ _ => 1
   | .bin _ _ _ => 1
   | .callDyn _ _ _ => 1
@@ -2312,11 +2332,11 @@ private def goalFuel : Goal → Nat
   | .smatch _ => 1
   | .wact _ _ _ => 1
 
-private def goalsFuel : List Goal → Nat
+def goalsFuel : List Goal → Nat
   | [] => 1
   | g :: gs => Nat.max (goalFuel g) (goalsFuel gs) + 1
 
-private def branchFuel : List (Atom × List Goal) → Nat
+def branchFuel : List (Atom × List Goal) → Nat
   | [] => 1
   | (_, gs) :: rest => Nat.max (goalsFuel gs) (branchFuel rest) + 1
 end
@@ -2328,7 +2348,7 @@ def substIndex (b : Subst) : SubstIndex :=
   b.foldl (fun index (x, a) => index.insertIfNew x a)
     (Std.HashMap.emptyWithCapacity b.length)
 
-private theorem foldl_substIndex_getElem? (entries : Subst)
+theorem foldl_substIndex_getElem? (entries : Subst)
     (index : SubstIndex) (name : String) :
     (entries.foldl (fun current (x, a) => current.insertIfNew x a)
       index)[name]? =
@@ -2460,7 +2480,7 @@ structure SubstTopological (b : Subst) where
       Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup b dependency ≠ none →
       order.idxOf dependency < order.idxOf source
 
-private theorem idxOf_filter_lt_of_idxOf_lt (predicate : String → Bool)
+theorem idxOf_filter_lt_of_idxOf_lt (predicate : String → Bool)
     (items : List String) (earlier later : String)
     (hearlier : earlier ∈ items) (hlater : later ∈ items)
     (hkeepEarlier : predicate earlier = true)
@@ -3508,32 +3528,6 @@ private theorem closeSubstVars_closed_of_topological (b : Subst)
     have hlength := topological.order_length_le b
     omega
 
-private theorem foldl_lookup_eq_self_of_stable (index : SubstIndex)
-    (stable : ∀ x a state, index.get? x = some a →
-      addFreshAtomVars state a = state)
-    (xs : List String) (state : VarSet × VarSet) :
-    xs.foldl
-      (fun acc x =>
-        match index.get? x with
-        | some a => addFreshAtomVars acc a
-        | none => acc)
-      state = state := by
-  induction xs generalizing state with
-  | nil => rfl
-  | cons x rest ih =>
-      simp only [List.foldl_cons]
-      cases hx : index.get? x with
-      | none => exact ih state
-      | some a =>
-          change rest.foldl
-            (fun acc x =>
-              match index.get? x with
-              | some a => addFreshAtomVars acc a
-              | none => acc)
-            (addFreshAtomVars state a) = state
-          rw [stable x a state hx]
-          exact ih state
-
 private theorem foldl_lookup_eq_fixed_state (index : SubstIndex)
     (state : VarSet × VarSet)
     (stable : ∀ x a, index.get? x = some a →
@@ -3579,8 +3573,10 @@ private theorem closeSubstVars_eq_live_of_initial_stable
   simp only [closeSubstVars]
   split
   · rfl
-  · rw [foldl_lookup_eq_fixed_state index _ stable]
-    exact closeSubstVars_empty_frontier index fuel live
+  · have next := foldl_lookup_eq_fixed_state index
+      (live, Std.HashSet.emptyWithCapacity live.size) stable live.toList
+    exact (congrArg (fun state : VarSet × VarSet => closeSubstVars index fuel state.1 state.2) next).trans
+      (closeSubstVars_empty_frontier index fuel live)
 
 private theorem closeSubstVars_eq_live_of_stable (index : SubstIndex)
     (stable : ∀ x a state, index.get? x = some a →
@@ -3593,8 +3589,11 @@ private theorem closeSubstVars_eq_live_of_stable (index : SubstIndex)
       simp only [closeSubstVars]
       split
       · rfl
-      · rw [foldl_lookup_eq_self_of_stable index stable]
-        exact ih live (Std.HashSet.emptyWithCapacity frontier.size)
+      · have next := foldl_lookup_eq_fixed_state index
+          (live, Std.HashSet.emptyWithCapacity frontier.size)
+          (fun x a found => stable x a _ found) frontier.toList
+        exact (congrArg (fun state : VarSet × VarSet => closeSubstVars index fuel state.1 state.2) next).trans
+          (ih live (Std.HashSet.emptyWithCapacity frontier.size))
 
 def filterLiveSubst (live : VarSet) : VarSet → Subst → Subst
   | _, [] => []
@@ -4829,7 +4828,8 @@ theorem renameAtomSuffixShared_eq (suffix : String) (atom : Atom) :
 structure FindallAtomCopy where
   value : Atom
   counter : Nat
-deriving Repr
+
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PLeaTTa.FindallAtomCopy
 
 /-- Copy one materialized solution at collection time.  A non-ground value is
 renamed by one common fresh suffix, preserving every sharing occurrence inside
@@ -4847,7 +4847,8 @@ def copyFindallAtom (counter : Nat) (value : Atom) : FindallAtomCopy :=
 structure FindallBagCopy where
   values : List Atom
   counter : Nat
-deriving Repr
+
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PLeaTTa.FindallBagCopy
 
 /-- Copy every materialized solution once, in discovery order, threading the
 same global allocator between solutions. -/
@@ -5246,7 +5247,9 @@ structure CatchSplit (Binding : Type) where
   frame : CatchFrame Binding
   protectedAlts : List (Alt Binding)
   outer : List (Alt Binding)
-deriving Repr, Inhabited
+deriving Inhabited
+
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PLeaTTa.CatchSplit
 
 def splitCatchActive {Binding : Type} :
     List (Alt Binding) → Option (CatchSplit Binding)
@@ -5311,7 +5314,9 @@ structure SoftcutSplit (Binding : Type) where
   seenSuccess : Bool
   protectedAlts : List (Alt Binding)
   outer : List (Alt Binding)
-deriving Repr, Inhabited
+deriving Inhabited
+
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PLeaTTa.SoftcutSplit
 
 def splitSoftcutActive {Binding : Type} :
     List (Alt Binding) → Option (SoftcutSplit Binding)
@@ -5375,7 +5380,9 @@ inductive PullTarget (Binding : Type) where
   | softcutExhausted (frame : SoftcutFrame Binding) (seenSuccess : Bool)
   | softcutResume (frame : SoftcutFrame Binding)
       (protectedAlts : List (Alt Binding))
-deriving Repr, Inhabited
+deriving Inhabited
+
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PLeaTTa.PullTarget
 
 def pullAux {Binding : Type} :
     List (Alt Binding) →
@@ -5505,7 +5512,7 @@ theorem pull_of_two_barriers {Binding : Type} (c : Conf Binding)
 /-- Recognize a Prolog call into a named MeTTa space. `Predicate/2` in pinned
     PeTTa constructs exactly such a callable term from an expression whose
     head is a space name. -/
-private def prologSpaceCall? : PrologTerm → Option (Atom × Atom)
+def prologSpaceCall? : PrologTerm → Option (Atom × Atom)
   | .compound "Predicate" [.compound space args] =>
       if space.startsWith "&" then
         some (.sym space, chainOf (args.map PrologTerm.toAtom))
@@ -5524,7 +5531,7 @@ private def prologSpaceCall? : PrologTerm → Option (Atom × Atom)
     by the `catch(Predicate(...), _, fail)` idiom emitted by `lib_spaces`.
     The latter catches only exceptions; ordinary space-match failure remains
     ordinary failure. -/
-private def localSpaceCall? (functor : String) (args : List PrologTerm) :
+def localSpaceCall? (functor : String) (args : List PrologTerm) :
     Option (Atom × Atom) :=
   match functor, args with
   | "catch", [predicate, _, .atom "fail"] => prologSpaceCall? predicate
@@ -5692,14 +5699,14 @@ def wactRun (w : PWorld) (op : String) (args : List Atom) :
   | _, _ => none
 
 /-- Remove one source-level `Predicate` wrapper. -/
-private def unwrapPredicate : Atom → Atom
+def unwrapPredicate : Atom → Atom
   | .expr [.sym "Predicate", body] => body
   | other => other
 
 /-- Decode only a value produced by the owned runtime `Predicate` builtin.
 Unlike `unchainify`, this retains the proof-relevant distinction between a
 Prolog compound and an ordinary quoted MeTTa list. -/
-private def predicateCompoundParts? (atom : Atom) :
+def predicateCompoundParts? (atom : Atom) :
     Option (String × List Atom) := do
   let (functor, encodedArguments) ← prologCompoundView? atom
   let arguments ← chainListM encodedArguments
@@ -5707,7 +5714,7 @@ private def predicateCompoundParts? (atom : Atom) :
 
 /-- Read the function-convention shape `p(inputs..., output)` used by PeTTa's
     Prolog interoperability layer. -/
-private def predicateCallParts? (atom : Atom) :
+def predicateCallParts? (atom : Atom) :
     Option (String × List Atom × Atom) :=
   let splitOutput (functor : String) (args : List Atom) :=
       match args.reverse with
@@ -5736,7 +5743,7 @@ def predicateRelationGoal (gt : GroundingTable) (functor : String)
 
 /-- Translate the right-hand value of Prolog `is/2` into the same relation IR
     used by compiled MeTTa expressions. -/
-private def predicateValueGoals? (gt : GroundingTable) (target : Atom) :
+def predicateValueGoals? (gt : GroundingTable) (target : Atom) :
     Atom → Option (List Goal)
   | .expr [.sym "Predicate", value] => predicateValueGoals? gt target value
   | .expr [.gnd (.external "Mettapedia.Languages.MeTTa.PLeaTTa.internal" "prolog-compound"),
@@ -5752,7 +5759,7 @@ private def predicateValueGoals? (gt : GroundingTable) (target : Atom) :
 /-- Translate the supported definite-clause body: ordered conjunction,
     `is/2`, and function-convention predicate calls.  Unsupported syntax is
     rejected instead of being silently reinterpreted. -/
-private def predicateBodyGoals? (gt : GroundingTable) :
+def predicateBodyGoals? (gt : GroundingTable) :
     Atom → Option (List Goal)
   | .expr [.sym "Predicate", body] => predicateBodyGoals? gt body
   | .expr [.sym ",", left, right] => do
@@ -5917,7 +5924,9 @@ inductive RetractClauseScanOutcome (Binding : Type) where
       (after : List RetractClauseCandidate)
       (binding : Binding) (nextCounter : Nat)
   | missing (nextCounter : Nat)
-deriving Repr, BEq
+deriving BEq
+
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PLeaTTa.RetractClauseScanOutcome
 
 namespace RetractClauseScanOutcome
 
@@ -6165,7 +6174,9 @@ inductive RetractPredicateOutcome (Binding : Type) where
       (after : List RetractClauseCandidate)
       (binding : Binding) (nextCounter : Nat)
   | missing (nextCounter : Nat)
-deriving Repr, BEq
+deriving BEq
+
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PLeaTTa.RetractPredicateOutcome
 
 namespace RetractPredicateOutcome
 
@@ -6410,13 +6421,13 @@ def retractPredicateClause (w : PWorld) (functor : String)
     let keys := dropped.1.map (fun entry => entry.2)
     some { base.replaceProgClauses clauses with progClauseKeys := keys }
 
-private def dynamicRuleSource? : Atom →
+def dynamicRuleSource? : Atom →
     Option (String × List Atom × Atom)
   | .expr [.sym "=", .expr (.sym functor :: params), rhs] =>
       some (functor, params, rhs)
   | _ => none
 
-private def compileDynamicRules (env : CEnv) : Nat → List Atom →
+def compileDynamicRules (env : CEnv) : Nat → List Atom →
     Option (List (Atom × String × Clause) × Nat)
   | counter, [] => some ([], counter)
   | counter, source :: rest =>
@@ -6432,7 +6443,7 @@ private def compileDynamicRules (env : CEnv) : Nat → List Atom →
     markers are deliberately rejected here: installing definitions is a world
     transition, while executing nested top-level queries requires its own
     continuation semantics. -/
-private def installDynamicSource (w : PWorld) : List Atom →
+def installDynamicSource (w : PWorld) : List Atom →
     List (Atom × String × Clause) → Option PWorld
   | [], [] => some w
   | [], _ :: _ => none
@@ -6463,7 +6474,7 @@ private def installDynamicSource (w : PWorld) : List Atom →
     program.  Compilation sees both the new source heads and the existing
     world, so recursion and references to prior definitions use the ordinary
     compiler rather than a second evaluator. -/
-private def processMettaString? (w : PWorld) (gt : GroundingTable)
+def processMettaString? (w : PWorld) (gt : GroundingTable)
     (counter : Nat) (source : String) : Option (PWorld × Nat) := do
   let atoms ← (Mettapedia.Languages.MeTTa.PLeaTTa.Source.Runtime.parseFile source).toOption
   let newRules := atoms.filterMap dynamicRuleSource?
@@ -6489,7 +6500,7 @@ the Step relation.  Binding-producing `retractPredicate/2` is deliberately
 absent: its dedicated dispatcher returns the MGU and selected occurrence as
 one value.  Assertions, rule-form add/remove-atom, and plain `wactRun` ops
 remain here; `none` means branch failure. -/
-private def wactDispatchRaw (w : PWorld) (gt : GroundingTable) (counter : Nat)
+def wactDispatchRaw (w : PWorld) (gt : GroundingTable) (counter : Nat)
     (op : String) (av : List Atom) : Option (Atom × PWorld × Nat) :=
   let predicateAction : Option (Atom × PWorld × Nat) :=
     match op, av with
@@ -6808,7 +6819,7 @@ def resolveAlts (cs : List Clause) (argsv args : List Atom) (res : Atom)
     ([], counter)
   (revAlts.reverse, counter')
 
-private def catchErrorAtom (kind msg : String) : Atom :=
+def catchErrorAtom (kind msg : String) : Atom :=
   chainOf [Atom.sym "Error", Atom.sym kind, Atom.gnd (Mettapedia.Languages.MeTTa.PLeaTTa.Source.Ground.str msg)]
 
 /-- Exact finite-tree error reified by pinned PeTTa when `=../2` cannot infer
@@ -6856,7 +6867,7 @@ def exactBinErrorAtom? (op : String) (args : List Atom) : Option Atom :=
 /-- SWI arithmetic exceptions reified by PeTTa's one-argument `catch`.
     The final context variable is intentionally free, matching Prolog's
     implementation-supplied context message modulo alpha-renaming. -/
-private def zeroDivisorErrorAtom (predicate : String) : Atom :=
+def zeroDivisorErrorAtom (predicate : String) : Atom :=
   chainOf [Atom.sym "Error",
     chainOf [Atom.sym "evaluation_error", Atom.sym "zero_divisor"],
     chainOf [Atom.sym "context",
@@ -6865,7 +6876,7 @@ private def zeroDivisorErrorAtom (predicate : String) : Atom :=
 
 /-- SWI's error term for an undefined arithmetic result such as
     `sqrt(-1.0)`, reified by PeTTa's one-argument `catch`. -/
-private def undefinedEvaluationErrorAtom : Atom :=
+def undefinedEvaluationErrorAtom : Atom :=
   chainOf [Atom.sym "Error",
     chainOf [Atom.sym "evaluation_error", Atom.sym "undefined"],
     chainOf [Atom.sym "context",
@@ -6876,13 +6887,13 @@ private def undefinedEvaluationErrorAtom : Atom :=
 /-- PeTTa `sread/2` and its `parse/2` alias raise
     `error(syntax_error('Parse error in form: ...'), none)` when their
     whole-input grammar rejects the source. -/
-private def syntaxErrorAtom (source : String) : Atom :=
+def syntaxErrorAtom (source : String) : Atom :=
   chainOf [Atom.sym "Error",
     chainOf [Atom.sym "syntax_error",
       Atom.sym s!"Parse error in form: {source}"],
     Atom.sym "none"]
 
-private def runtimeErrorAtom (op msg : String) : Atom :=
+def runtimeErrorAtom (op msg : String) : Atom :=
   if op == "sread" || op == "parse" then
     syntaxErrorAtom msg
   else if msg == "undefined" then
@@ -6901,7 +6912,9 @@ private def runtimeErrorAtom (op msg : String) : Atom :=
 inductive CatchResult where
   | answers (xs : List Atom)
   | error (err : Atom)
-deriving Repr, Inhabited
+deriving Inhabited
+
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PLeaTTa.CatchResult
 
 /-- Operations whose result belongs to the typed host protocol cannot be
     precomputed by catch's direct grounded-builtin shortcut.  Streaming them
@@ -6912,7 +6925,7 @@ def binRequiresHostExecutor : String → Bool
   | "translatePredicate" => true
   | op => importedPrologHostBacked op
 
-private def caughtBin? (gt : GroundingTable) (b : Subst) (tmpl : Atom) :
+def caughtBin? (gt : GroundingTable) (b : Subst) (tmpl : Atom) :
     String → List Atom → Atom → Option CatchResult
   | op, args, r =>
       let av := args.map (subst b)
@@ -7363,14 +7376,18 @@ inductive StepOutcome where
   | progressed (c : Conf)
   | exhausted (c : Conf)
   | errored (c : Conf) (err : Atom)
-deriving Repr, Inhabited
+deriving Inhabited
+
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PLeaTTa.StepOutcome
 
 inductive RunOutcome where
   | done (c : Conf)
   | limited (c : Conf)
   | exhausted (c : Conf)
   | errored (c : Conf) (err : Atom)
-deriving Repr, Inhabited
+deriving Inhabited
+
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PLeaTTa.RunOutcome
 
 def Conf.isTerminalB (c : Conf) : Bool :=
   c.cur.isNone && c.alts.isEmpty

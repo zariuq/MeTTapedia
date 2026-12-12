@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextualCategory
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ContextualLadderBridge
-import Mettapedia.GSLT.Core.ContextualStrictCwfMorphism
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextualCategory
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ContextualLadderBridge
+public import Mettapedia.GSLT.Core.ContextualStrictCwfMorphism
 
 /-!
 # The formation-sensitive source in the shared CwF interface
@@ -17,6 +19,8 @@ models retain raw syntax; conversion classes are a separate interpretation.
 The shared CwF and its general interpretation laws remain in the independent
 contextual/type-theory library.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

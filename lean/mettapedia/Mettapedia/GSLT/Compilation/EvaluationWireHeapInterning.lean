@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationWireHeapAllocation
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationWireHeapAllocation
+import all Mettapedia.GSLT.Compilation.EvaluationWireHeapAllocation
+
+@[expose] public section
 
 /-! # Exact structural sharing for the executable metagraph allocator
 
@@ -104,3 +109,5 @@ theorem handles_iff {rows : List Tree} (i j : Fin rows.length) :
 
 #print axioms handles_iff
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ForestAllocation
+
+end

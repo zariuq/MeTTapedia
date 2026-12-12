@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ContextualLadder
-import Mathlib.Logic.Equiv.Basic
+module
+
+public import Mettapedia.GSLT.Core.ContextualLadder
+public import Mathlib.Logic.Equiv.Basic
 
 /-!
 # Function objects in a simply typed contextual theory
@@ -11,6 +13,8 @@ contextual theory, independently of a particular lambda syntax or target
 category. Cartesian products and a free universal property are separate
 structures.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

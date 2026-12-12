@@ -1,17 +1,22 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEnabledBooleanReturn
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEnabledGather
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPoint
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnTerminal
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnSource
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnBranches
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnCons
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlClauseDispatch
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCallFiring
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEnabledBooleanReturn
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEnabledGather
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPoint
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnTerminal
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnSource
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnBranches
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnCons
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlClauseDispatch
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCallFiring
 
 /-! Every actual prepared return firing enters a source control point. The
 continuation and returned Boolean select their authored rows; construction,
 application, pattern entry and clause selection retain administrative work.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

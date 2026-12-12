@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualProductComparison
+module
+
+public import Mettapedia.TypeTheory.ContextualProductComparison
 
 /-!
 # Simple products and dependent sums over contextual structure
@@ -13,6 +15,8 @@ The second projection law is heterogeneous because its result type depends
 on the first projection.  No eta, surjective pairing, proof irrelevance, or
 identity reflection is included.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

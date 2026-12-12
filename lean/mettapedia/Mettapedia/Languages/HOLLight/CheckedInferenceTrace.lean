@@ -1,5 +1,11 @@
-import Mettapedia.Languages.HOLLight.ProofSystem
-import Lean.Elab.Command
+module
+
+public import Mettapedia.Languages.HOLLight.ProofSystem
+public import Lean.Elab.Command
+public meta import Mettapedia.Languages.HOLLight.ProofSystem
+public meta import Lean.Elab.Command
+
+@[expose] public section
 
 /-!
 # Checked HOL Light inference traces
@@ -51,7 +57,7 @@ private structure RowProof where
   accepted : Ident
   formed : Ident
 
-private def named (site : Syntax) (stem : Ident) (field : String) (index : Nat) : Ident :=
+private meta def named (site : Syntax) (stem : Ident) (field : String) (index : Nat) : Ident :=
   mkIdentFrom site (stem.getId.appendAfter ("_" ++ field ++ toString index))
 
 declare_syntax_cat checkedHolRow
@@ -140,3 +146,5 @@ elab_rules : command
         checked := proof
 
 end Mettapedia.Languages.HOLLight.CheckedInferenceTrace
+
+end

@@ -1,7 +1,14 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.ExecutionResponses
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Consumers
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.ExecutionResponses
+public meta import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.ExecutionResponses
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Consumers
+public meta import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Consumers
 
 /-! # Operational production controls on authored language installations -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

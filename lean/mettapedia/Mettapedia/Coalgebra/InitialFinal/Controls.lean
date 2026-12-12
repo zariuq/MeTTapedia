@@ -1,5 +1,7 @@
-import Mettapedia.Coalgebra.InitialFinal.Recursive
-import Mathlib.Data.QPF.Univariate.Basic
+module
+
+public import Mettapedia.Coalgebra.InitialFinal.Recursive
+public import Mathlib.Data.QPF.Univariate.Basic
 
 /-!
 # Controls for the meeting of initial algebras and final coalgebras
@@ -23,6 +25,8 @@ presentation is not uniform, and the support of the point is not that child
 image. Every tree is identified with the childless tree, so the meeting map
 remains injective.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

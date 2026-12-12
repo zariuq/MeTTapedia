@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
 
 /-! # Reindexing the family of candidates
 
@@ -6,6 +8,8 @@ A map into a step's firing family pulls back its effects and admission.
 Restriction to a program is a special case. No guard, literal-store or
 exactness profile is required; each such certificate is inherited separately.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

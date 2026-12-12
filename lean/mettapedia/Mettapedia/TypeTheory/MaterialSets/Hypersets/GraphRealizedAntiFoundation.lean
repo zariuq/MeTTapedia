@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphSetRealization
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphSetRealization
 
 /-!
 # Graph anti-foundation with realized equality
@@ -13,6 +15,8 @@ child; it does not replace their actual matching data with erased
 propositional existence. Equality here is realized graph equality, not
 literal identity of graph presentations or native higher identity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

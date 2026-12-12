@@ -1,7 +1,11 @@
-import Mettapedia.OSLF.MeTTaIL.LawNormalTyping
-import Mettapedia.GSLT.LanguageDef.BindingSignature
-import Mettapedia.GSLT.LanguageDef.EquationOccurrence
-import Mettapedia.OSLF.Syntax.BindingEquationFamilyModel
+module
+
+public import Mettapedia.OSLF.MeTTaIL.LawNormalTyping
+public import Mettapedia.GSLT.LanguageDef.BindingSignature
+public import Mettapedia.GSLT.LanguageDef.EquationOccurrence
+public import Mettapedia.OSLF.Syntax.BindingEquationFamilyModel
+
+@[expose] public section
 
 /-!
 # Collection equations from actual authored declaration witnesses
@@ -245,7 +249,7 @@ def nullary {language : LanguageDef} (rule : GrammarRule) (member : rule ∈ lan
     Term (signatureOf language) Γ (.base rule.category) :=
   .op (.constructor rule member
     (by simp only [UsesBareCollection, GrammarRule.bareParams_cons_iff, empty]; simp)
-    (by rw [empty]; exact ParameterScopes.nil)) .nil
+    (arity := []) (by rw [empty]; exact ParameterScopes.nil)) .nil
 
 theorem eraseConstructorArguments_empty {language : LanguageDef} {Γ : List TypeExpr}
     {parameters : List TermParam} (scopes : ParameterScopes parameters []) :
@@ -646,26 +650,24 @@ open _root_.Mettapedia.OSLF.MeTTaIL.Syntax
 open CollectionLaws CanonicalBags.RoleAware
 open Mettapedia.GSLT.LanguageDef.WellSorted EquationSemantics
 
-private def checkSourceAlgebraRow (laws : List Laws) (language : LanguageDef) (rule : GrammarRule) : Bool :=
-  match rule.bareParams with
-  | [.simple parameter (.collection kind (.base category))] =>
-      if category = rule.category then
-        match lawFor laws kind with
-        | none => true
-        | some law => (checkedAlgebra? language rule kind ⟨true, law.unit⟩ parameter).isSome
-      else true
-  | _ => true
-
 /-- Check all actual base-result algebra choices of the role-aware traversal.
 Each nonempty request is discharged by the existing literal-row and unit checker. -/
 def checkSourceAlgebras (laws : List Laws) (language : LanguageDef) : Bool :=
-  language.terms.all (checkSourceAlgebraRow laws language)
+  language.terms.all fun rule =>
+    match rule.bareParams with
+    | [.simple parameter (.collection kind (.base category))] =>
+        if category = rule.category then
+          match lawFor laws kind with
+          | none => true
+          | some law => (checkedAlgebra? language rule kind ⟨true, law.unit⟩ parameter).isSome
+        else true
+    | _ => true
 
 theorem checkSourceAlgebras_sound {laws : List Laws} {language : LanguageDef}
     (accepted : checkSourceAlgebras laws language = true) : SourceAlgebras laws language := by
   intro rule member kind parameter law shape found
   have rowChecked := List.all_eq_true.mp accepted rule member
-  simp only [checkSourceAlgebraRow, shape, ite_true, found] at rowChecked
+  simp only [shape, ite_true, found] at rowChecked
   obtain ⟨receipt, _⟩ := Option.isSome_iff_exists.mp rowChecked
   exact receipt.down
 
@@ -673,7 +675,6 @@ theorem checkSourceAlgebras_complete {laws : List Laws} {language : LanguageDef}
     (authorized : SourceAlgebras laws language) : checkSourceAlgebras laws language = true := by
   apply List.all_eq_true.mpr
   intro rule member
-  unfold checkSourceAlgebraRow
   split
   next parameter kind category shape =>
     by_cases same : category = rule.category

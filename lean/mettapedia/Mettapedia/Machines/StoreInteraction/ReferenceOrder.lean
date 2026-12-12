@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
 
 /-!
 # Erasing and restoring copies is not an ordered one-occurrence take
@@ -8,6 +10,8 @@ to the end. A stable single deletion has the same payload bag in this control
 but a different subsequent enumeration. This does not judge a native adapter
 without inspecting its ordering contract.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

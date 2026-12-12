@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.Surreal.SignExpansion
+module
+
+public import Mettapedia.SetTheory.Surreal.SignExpansion
 
 /-!
 # Ordinal ranks on the surreal number line
@@ -8,6 +10,8 @@ It preserves and reflects order, so a decrease of this reading is precisely
 an ordinal decrease. The ordinal carrier supplies well-foundedness; the full
 surreal order does not.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

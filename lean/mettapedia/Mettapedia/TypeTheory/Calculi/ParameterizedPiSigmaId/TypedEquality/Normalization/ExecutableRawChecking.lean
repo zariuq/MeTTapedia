@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableWrittenChecking
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.NativeSyntax
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableWrittenChecking
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.NativeSyntax
 
 /-!
 # Scope decoding joined to executable annotated checking
@@ -9,6 +11,8 @@ the exact annotated source, and the checking procedure reconstructs its typed
 interpretation. This symbolic boundary does not assert a C implementation
 refinement or decide typing when it finds no derivation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

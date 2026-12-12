@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphReceiptFamilies
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerClassifier
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraBisimulation
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphReceiptFamilies
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerClassifier
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraBisimulation
 
 /-!
 # Authored observed coalgebras in the varying graph universe
@@ -18,6 +20,9 @@ them here. Retained future matching entails the source's propositional
 bisimilarity; no selection of a matching strategy from that proposition
 is made.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

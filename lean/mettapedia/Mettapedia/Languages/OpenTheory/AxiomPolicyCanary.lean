@@ -1,5 +1,7 @@
-import Mettapedia.Languages.OpenTheory.AxiomPolicy
-import Mettapedia.Languages.OpenTheory.CoreRulesFixtures
+module
+
+public import Mettapedia.Languages.OpenTheory.AxiomPolicy
+public import Mettapedia.Languages.OpenTheory.CoreRulesFixtures
 
 /-!
 # Canaries for the OpenTheory kernel/object-theory boundary
@@ -9,6 +11,9 @@ selecting only one of their sequents admits exactly that request.  This is a
 concrete discriminator between a pinned inference kernel and an object theory
 built over it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

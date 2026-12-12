@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ReadOnlyQueryExtraction
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ReadOnlyQueryExtraction
 
 /-!
 # Composing source-certified regions through ordinary source contexts
@@ -10,6 +12,8 @@ consumers. There is no function-name whitelist and no raw-query enumeration
 fallback in this driver. A leaf compiler may implement its own qualified query
 algorithm; failure to cover a productive alternative refuses the wrapper.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

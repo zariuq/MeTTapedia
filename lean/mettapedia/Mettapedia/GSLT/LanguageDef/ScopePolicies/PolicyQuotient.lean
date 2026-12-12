@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.GSLTConstructions
-import Mettapedia.GSLT.LanguageDef.ScopePolicies.Policies
+module
+
+public import Mettapedia.GSLT.Core.GSLTConstructions
+public import Mettapedia.GSLT.LanguageDef.ScopePolicies.Policies
 
 /-!
 # Presentation (B) is the quotient of presentation (A)
@@ -30,6 +32,8 @@ respects.
 * `total_not_coarsening` — negative: no coarsening of (A) identifies every
   two authored terms, because a program steps and an observation does not.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.dupNamespace false

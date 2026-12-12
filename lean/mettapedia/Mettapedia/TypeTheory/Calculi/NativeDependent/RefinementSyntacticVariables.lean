@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticScopes
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticScopes
 
 /-!
 # Mixed source variables retain authored positions
@@ -8,6 +10,9 @@ variable classes at their original data positions. Data weakening and
 assumption inclusion both preserve the actual dependent annotation. Assumption
 nodes restrict the scope without introducing an additional data position.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

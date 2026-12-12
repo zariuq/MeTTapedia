@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeSourcePorts
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeRecursiveDriver
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeSourcePorts
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeRecursiveDriver
 
 /-!
 # Recursive source results and reached primitive dependencies
@@ -11,6 +13,9 @@ request has resource-free seeds, including when some later request is
 unfinished. No extra blanket purity assertion or eager child traversal is
 used to establish these invariants.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

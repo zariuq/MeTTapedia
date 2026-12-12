@@ -1,8 +1,10 @@
-import Mettapedia.Languages.Calculator.Interaction
-import Mettapedia.GSLT.LanguageDef.CanonicalSection
-import Mettapedia.GSLT.LanguageDef.ClosedEquivalence
-import Mettapedia.GSLT.LanguageDef.ClosedTermForms
-import Mettapedia.GSLT.LanguageDef.EquationInvariant
+module
+
+public import Mettapedia.Languages.Calculator.Interaction
+public import Mettapedia.GSLT.LanguageDef.CanonicalSection
+public import Mettapedia.GSLT.LanguageDef.ClosedEquivalence
+public import Mettapedia.GSLT.LanguageDef.ClosedTermForms
+public import Mettapedia.GSLT.LanguageDef.EquationInvariant
 
 /-!
 # The calculator has a normal form, and nothing else
@@ -24,6 +26,9 @@ equivalence, the numerals are its normal forms, and the equivalence is
 decidable.  The calculator is a theory with a normal form and no interaction:
 it admits no interactive presentation, because it has no rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

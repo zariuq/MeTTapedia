@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.GSLTDataPatterns
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.GSLTDataPatterns
 
 /-! # Data-pattern controls over constructor, scalar and open-value boundaries -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

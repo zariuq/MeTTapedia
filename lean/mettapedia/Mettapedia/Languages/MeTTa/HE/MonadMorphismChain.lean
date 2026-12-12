@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.BagSupportBridge
+module
+
+public import Mettapedia.Languages.MeTTa.HE.BagSupportBridge
 
 /-!
 # Monad Morphism Chain: List →ₘ Multiset →ₘ Finset
@@ -27,6 +29,9 @@ List ResultPair  ──toBag──▶  Multiset ResultPair  ──support──�
 - NondeterminismCarrier.lean: `toBag_flatMap`
 - BagSupportBridge.lean: `support_bind`, `support_toBag`
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

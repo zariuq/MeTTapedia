@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeDependencyAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeDependencyAdmission
 
 /-!
 # Complete source-scope closure for an executable conservative gate
@@ -20,6 +22,9 @@ the existing total atom unifier. It therefore also detects why headless rows
 cannot simply be discarded by a declaration collector. These are primitive
 source-query laws, not a second whole-language type inference service.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

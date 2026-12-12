@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Readers.MM0.Syntax
-import Mettapedia.GSLT.Readers.Export
+module
+
+public import Mettapedia.GSLT.Readers.MM0.Syntax
+public meta import Mettapedia.GSLT.Readers.MM0.Syntax
+public import Mettapedia.GSLT.Readers.Export
+public meta import Mettapedia.GSLT.Readers.Export
 
 /-!
 # The `.mmu` reader's tables, computed from the `.module` ahead of time
@@ -9,6 +13,9 @@ generic `Export`. The control below is checked when this file is checked: no SLR
 token two terminals could both read with different actions in one state (MM0's keywords are also
 identifiers, so this is the check that they never compete).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

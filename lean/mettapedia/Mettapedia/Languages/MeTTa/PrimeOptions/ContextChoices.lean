@@ -1,7 +1,44 @@
-import Mettapedia.GSLT.Distinction.OptionGraph
-import Mettapedia.GSLT.Causality.ContextChoicePoints
-import Mettapedia.GSLT.Causality.UniqueSolution
-import Mettapedia.GSLT.Causality.AdaptiveExpressibility
+module
+
+public import Mettapedia.GSLT.Distinction.OptionGraph
+public import Mettapedia.GSLT.Causality.ContextChoicePoints
+public import Mettapedia.GSLT.Causality.UniqueSolution
+public import Mettapedia.GSLT.Causality.AdaptiveExpressibility
+
+public meta import Mettapedia.GSLT.Distinction.OptionGraph
+import all Mettapedia.GSLT.Distinction.OptionGraph
+public meta import Mettapedia.GSLT.Causality.ContextChoicePoints
+import all Mettapedia.GSLT.Causality.ContextChoicePoints
+public meta import Mettapedia.GSLT.Causality.UniqueSolution
+import all Mettapedia.GSLT.Causality.UniqueSolution
+public meta import Mettapedia.GSLT.Causality.AdaptiveExpressibility
+import all Mettapedia.GSLT.Causality.AdaptiveExpressibility
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # The choice points of the context operators, placed in the option graph
@@ -491,3 +528,5 @@ theorem upgrades_replace_arguments :
   decide +kernel
 
 end Mettapedia.Languages.MeTTa.PrimeOptions.ContextChoices
+
+end

@@ -1,14 +1,16 @@
-import Mettapedia.Machines.ResourceOwnership
-import Mettapedia.Machines.ResourceOwnershipOpenExtension
-import Mettapedia.Machines.ResourceOwnershipOptimality
-import Mettapedia.Machines.ExclusiveSequenceMutation
-import Mettapedia.Machines.Cursor.OwnedLifecycle
-import Mettapedia.Machines.Cursor.AdaptiveBudget
-import Mettapedia.Machines.Cursor.RelationalTransfer
-import Mettapedia.GSLT.LanguageDef.NativeControlBoundedCursor
-import Mettapedia.GSLT.LanguageDef.NativeControlTwoStackCut
-import Mettapedia.GSLT.LanguageDef.NativeControlOwnedCursor
-import Mettapedia.GSLT.LanguageDef.NativeControlOwnedCollection
+module
+
+public import Mettapedia.Machines.ResourceOwnership
+public import Mettapedia.Machines.ResourceOwnershipOpenExtension
+public import Mettapedia.Machines.ResourceOwnershipOptimality
+public import Mettapedia.Machines.ExclusiveSequenceMutation
+public import Mettapedia.Machines.Cursor.OwnedLifecycle
+public import Mettapedia.Machines.Cursor.AdaptiveBudget
+public import Mettapedia.Machines.Cursor.RelationalTransfer
+public import Mettapedia.GSLT.LanguageDef.NativeControlBoundedCursor
+public import Mettapedia.GSLT.LanguageDef.NativeControlTwoStackCut
+public import Mettapedia.GSLT.LanguageDef.NativeControlOwnedCursor
+public import Mettapedia.GSLT.LanguageDef.NativeControlOwnedCollection
 
 /-!
 # Owned, resumable native control
@@ -40,3 +42,5 @@ rollback, relocation, concurrency, and effectful cleanup require corresponding
 implementation proofs. Semantic preservation supplies no profitability claim
 for a representation switch or policy.
 -/
+
+@[expose] public section

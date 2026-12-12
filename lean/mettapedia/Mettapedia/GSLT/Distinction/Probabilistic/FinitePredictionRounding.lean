@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.Probabilistic.FinitePredictionArray
-import Mettapedia.ProbabilityTheory.FiniteApproximateLumpability
+module
+
+public import Mettapedia.GSLT.Distinction.Probabilistic.FinitePredictionArray
+public import Mettapedia.ProbabilityTheory.FiniteApproximateLumpability
 
 /-!
 # Numerical error budgets for finite prediction
@@ -14,6 +16,9 @@ No structure here asserts that a particular C operation satisfies these
 bounds. That concrete IEEE-754 obligation requires round-to-nearest execution,
 finite normal intermediates and a separately qualified native correspondence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

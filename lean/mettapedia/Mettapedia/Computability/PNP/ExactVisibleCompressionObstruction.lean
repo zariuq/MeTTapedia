@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ExactSwitchedFamily
+module
+
+public import Mettapedia.Computability.PNP.ExactSwitchedFamily
 
 /-!
 # P vs NP crux: exact post-switch compression still needs a real small-class theorem
@@ -16,6 +18,8 @@ data domain somehow."  One must prove that the actual switched family lands in a
 strictly smaller subclass than the full Boolean function space on
 `ExactVisiblePostSwitchData Z k`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

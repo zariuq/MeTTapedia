@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingRenamingInverse
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameSelectionControls
+module
+
+public import Mettapedia.OSLF.Syntax.BindingRenamingInverse
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameSelectionControls
 
 /-!
 # Scope inversion accepts permutations and refuses undeclared dependence
@@ -9,6 +11,8 @@ under a binder. Repeated arguments remain legal applications, but cannot have
 a left inverse. A compound application also remains available even though it
 is outside the variable-spine recognizer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

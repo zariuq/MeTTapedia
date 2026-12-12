@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.CertifiedFiniteChoice
+module
+
+public import Mettapedia.Algorithms.CertifiedFiniteChoice
 
 /-!
 # Checked resumable finite interval comparisons
@@ -8,6 +10,8 @@ validates that it covers the original candidates in order, and rechecks the
 prefix against the current interval data. Budget exhaustion retains pending
 work. Establishment requires an empty remainder and enclosing real scores.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.ResumableComparison
 

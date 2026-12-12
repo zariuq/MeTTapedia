@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.RhoWrappers
-import Mettapedia.OSLF.MeTTaIL.Complete.RhoReference
-import Mettapedia.OSLF.MeTTaIL.GeneralRhoDepthOne
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalStepperCompleteness
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.RhoWrappers
+public import Mettapedia.OSLF.MeTTaIL.Complete.RhoReference
+public import Mettapedia.OSLF.MeTTaIL.GeneralRhoDepthOne
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalStepperCompleteness
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
 
 /-!
 # Every step of the established rho calculus is a step of the model
@@ -21,6 +23,9 @@ Conversely, object terms equal in the model are structurally congruent (`sc_of_m
 step of the model from an object term is a reduction of the reference rho calculus
 (`model_step_reduces`): a model step fires a primitive receipt between two model equalities.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

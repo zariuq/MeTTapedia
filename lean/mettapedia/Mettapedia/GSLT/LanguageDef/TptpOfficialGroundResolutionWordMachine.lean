@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.DerivationCheckMachineBinary
-import Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionSelectedRoot
+module
+
+public import Mettapedia.GSLT.LanguageDef.DerivationCheckMachineBinary
+import all Mettapedia.GSLT.LanguageDef.DerivationCheckMachineBinary
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionSelectedRoot
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionSelectedRoot
+@[expose] public section
 
 /-!
 # Official ground-resolution TSTP through finite word arenas
@@ -241,3 +246,5 @@ end Canary
 #print axioms Canary.malformed_parent_count_rejected
 
 end Mettapedia.GSLT.LanguageDef.TptpOfficialGroundResolutionWordMachine
+
+end

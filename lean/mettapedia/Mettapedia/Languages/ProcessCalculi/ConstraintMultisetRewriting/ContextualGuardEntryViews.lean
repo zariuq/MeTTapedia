@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProductionAllocation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardRegression
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualOccurrenceViews
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProductionAllocation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardRegression
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualOccurrenceViews
 
 /-!
 # Source-prefix guards become observations of entry rows and compiled changes
@@ -16,6 +18,8 @@ equations without replacing the original occurrence world by a later one.
 Native guard-expression admission and the complete binding-problem embedding
 remain separate from these constructed observation formulas.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

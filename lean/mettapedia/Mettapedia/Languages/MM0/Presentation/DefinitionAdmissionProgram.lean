@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Presentation.DeclarationCorrespondence
-import Mettapedia.Languages.MM0.Presentation.FreeVariablesCorrespondence
+module
+
+public import Mettapedia.Languages.MM0.Presentation.DeclarationCorrespondence
+public import Mettapedia.Languages.MM0.Presentation.FreeVariablesCorrespondence
 
 /-!
 # Authored MM0 definition-body admission
@@ -8,6 +10,9 @@ The program checks dummy sorts, infers the body at its declared result sort,
 and computes its residual free variables. Every residual variable must occur
 in the declared return dependencies. No body is published by these equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2048
@@ -21,8 +26,8 @@ open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 
 def bodyBase : Program := declarationProgram ++ (naturalDifferenceEquations ++ freeVariablesEquations)
 
-private def c (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
-private def v (name : String) : Term := .var name
+def c (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
+def v (name : String) : Term := .var name
 
 def bodyEquations : Program := [
   ⟨"dummy-context", "mm0:dummy-context", [v "sorts"], c "mm0:dummy-context-view" [c "nik:list-view" [v "sorts"]]⟩,
@@ -58,13 +63,13 @@ theorem free_addition_disjoint :
     ∀ equation ∈ naturalDifferenceEquations ++ freeVariablesEquations,
       equation.head ∉ declarationProgram.calledHeads := by
   simp only [declarationProgram, proofProgram, conversionProgram, unfoldingProgram,
-    ComputationalFreshDummies.freshEquations, encodeBinder, encodeDependencies, encodeNaturals, Finset.sort_empty]
+    ComputationalFreshDummies.freshEquations, encodeBinder, encodeDependencies_eq_sort, encodeNaturals, Finset.sort_empty]
   decide
 
 theorem bodyEquations_disjoint :
     ∀ equation ∈ bodyEquations, equation.head ∉ bodyBase.calledHeads := by
   simp only [bodyBase, declarationProgram, proofProgram, conversionProgram, unfoldingProgram,
-    ComputationalFreshDummies.freshEquations, encodeBinder, encodeDependencies, encodeNaturals, Finset.sort_empty]
+    ComputationalFreshDummies.freshEquations, encodeBinder, encodeDependencies_eq_sort, encodeNaturals, Finset.sort_empty]
   decide
 
 theorem bodyProgram_leftLinear : LeftLinear bodyProgram := by
@@ -129,7 +134,7 @@ theorem free_reused (head : String) (used : head ∈ freeVariablesProgram.called
     simpa only [freeVariablesProgram, freeVariablesBase, List.append_assoc] using used
   have run := (Applies.insert_iff argumentProgram (naturalDifferenceEquations ++ freeVariablesEquations)
     inserted dataEqualityHost (by
-      simp only [inserted, ComputationalFreshDummies.freshEquations, encodeBinder, encodeDependencies,
+      simp only [inserted, ComputationalFreshDummies.freshEquations, encodeBinder, encodeDependencies_eq_sort,
         encodeNaturals, Finset.sort_empty]
       decide) head sourceUsed arguments result).mpr (by
         simpa only [freeVariablesProgram, freeVariablesBase, List.append_assoc] using original)

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.OperationalColimitStageEquality
-import Mathlib.CategoryTheory.Functor.OfSequence
+module
+
+public import Mettapedia.GSLT.Core.OperationalColimitStageEquality
+public import Mathlib.CategoryTheory.Functor.OfSequence
 
 /-!
 # Filtered stage controls
@@ -8,6 +10,8 @@ A noninjective transport identifies two distinct stage terms. A separate
 growing diagram adds a reduction later: absence at its first stage does
 not imply absence at the shared ambient image.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

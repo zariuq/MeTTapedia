@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Erlang.Syntax
+module
+
+public import Mettapedia.Languages.Erlang.Syntax
 
 /-! Sequential Erlang primitive results. Integer arithmetic is unbounded;
 quotient and remainder truncate toward zero. Comparisons of data use Erlang
@@ -12,17 +14,19 @@ Data equality (`sameData`) is the one comparison that `==`, literal patterns
 and pinned variables read, so all three read the profile alike.
 It is not yet a complete E0 primitive admission certificate. -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.Erlang
 
-private def compareInt (left right : Int) : Ordering :=
+def compareInt (left right : Int) : Ordering :=
   if left < right then .lt else if left = right then .eq else .gt
 
-private def compareNat (left right : Nat) : Ordering :=
+def compareNat (left right : Nat) : Ordering :=
   if left < right then .lt else if left = right then .eq else .gt
 
-private def rank : Value → Nat
+def rank : Value → Nat
   | .literal (.integer _) => 0
   | .literal (.atom _) => 1
   | .closure _ _ _ => 2

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraBisimulation
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Streams
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraBisimulation
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Streams
 
 /-!
 # Labelled graphs of small contextual coalgebras
@@ -16,6 +18,9 @@ The deterministic transport edges recover contextual stability.
 Contexts, arrows and argument fibres all inhabit the same graph universe.
 There is no selected branch enumeration or quotient representative.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

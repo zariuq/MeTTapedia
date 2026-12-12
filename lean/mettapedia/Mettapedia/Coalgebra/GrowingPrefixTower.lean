@@ -1,4 +1,6 @@
-import Mettapedia.Coalgebra.CoherentPrefixTower
+module
+
+public import Mettapedia.Coalgebra.CoherentPrefixTower
 
 /-!
 # Growing words as coherent finite observations
@@ -6,6 +8,8 @@ import Mettapedia.Coalgebra.CoherentPrefixTower
 Extension preserves already published positions. Coverage makes every position
 readable at a supplied stage; the tower is built from those words directly.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Coalgebra.CoherentPrefixTower
 

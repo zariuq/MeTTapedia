@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorInterchange
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorPlanData
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorInterchange
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorPlanData
 
 /-!
 # Exact composition domain of the two native tensor stages
@@ -9,6 +11,8 @@ equivalent to the aggregate domain of the two concatenated local programs.
 Consequently four-block interchange needs no separately assumed whole-tensor
 plan: that plan is constructed from the two admitted stages.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

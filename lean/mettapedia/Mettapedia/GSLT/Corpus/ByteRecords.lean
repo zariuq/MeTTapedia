@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
-import Mettapedia.GSLT.Corpus.ByteValues
-import Mettapedia.GSLT.Corpus.ByteArithmetic
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+public import Mettapedia.GSLT.Corpus.ByteValues
+public meta import Mettapedia.GSLT.Corpus.ByteValues
+public import Mettapedia.GSLT.Corpus.ByteArithmetic
+public meta import Mettapedia.GSLT.Corpus.ByteArithmetic
 
 /-!
 # Byte records: the certified view of `ByteRecords.module`
@@ -12,6 +16,9 @@ elaborated value (`byteRecords_loaded`), with the relation signatures elaboratio
 (`byteRecordsSignatures`, `byteRecords_signatures`); its binders carry no display names, so it is its own canonical
 presentation (`byteRecords_canonical`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

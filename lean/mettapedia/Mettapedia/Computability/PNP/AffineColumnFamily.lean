@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ExactSwitchedFamily
-import Mathlib.Data.Finset.Card
+module
+
+public import Mettapedia.Computability.PNP.ExactSwitchedFamily
+public import Mathlib.Data.Finset.Card
 
 /-!
 # P vs NP grassroots: affine GF(2)-style predictors on the VV column view
@@ -15,6 +17,8 @@ predictors land in this class.  It proves the next conditional:
 So a real algebraic rescue can now target a specific small class rather than the
 full Boolean rule space on the post-switch data domain.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

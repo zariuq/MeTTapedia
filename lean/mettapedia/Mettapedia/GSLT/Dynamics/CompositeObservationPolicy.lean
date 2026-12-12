@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.CompositeObservationDiscipline
-import Mettapedia.GSLT.Dynamics.ObservationPolicyFactorization
+module
+
+public import Mettapedia.GSLT.Dynamics.CompositeObservationDiscipline
+public import Mettapedia.GSLT.Dynamics.ObservationPolicyFactorization
 
 /-!
 # Policies over composite observation disciplines
@@ -10,6 +12,8 @@ therefore pair into a supported joint policy on that synchronized container.
 Conversely, adding an observation axis that is constant on the relevant
 collision cannot repair information already erased by another axis.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics
 

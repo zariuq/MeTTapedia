@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ContextualSequenceObservation
+module
+
+public import Mettapedia.Machines.ContextualSequenceObservation
 
 /-!
 # Nested argument observations through caller bindings
@@ -14,6 +16,8 @@ implementation of bidirectional unification on open terms. Native callers
 must establish the argument's syntax, frame, current store and lifetime;
 sharing a C pointer alone does not establish this representation relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

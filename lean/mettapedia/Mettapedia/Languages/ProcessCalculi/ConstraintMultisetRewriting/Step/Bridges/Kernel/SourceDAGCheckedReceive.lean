@@ -1,7 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.CheckedRequestIngress
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.CheckedRequestIngress
 
 /-! Numbered-source reception with one checked inference result reused.
 The complete parser is proved equal to SourceDAGReceive.receiveEvent. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,19 @@
-import Mettapedia.Languages.OCaml.Assembly
-import Mettapedia.Languages.OCaml.Machine
-import Mettapedia.Languages.OCaml.Scope
+module
+
+public import Mettapedia.Languages.OCaml.Assembly
+public meta import Mettapedia.Languages.OCaml.Assembly
+public import Mettapedia.Languages.OCaml.Machine
+public meta import Mettapedia.Languages.OCaml.Machine
+public import Mettapedia.Languages.OCaml.Scope
+public meta import Mettapedia.Languages.OCaml.Scope
+public import Mettapedia.Languages.OCaml.Primitives
+public meta import Mettapedia.Languages.OCaml.Primitives
 
 /-! Prepared indexed programs corresponding to the six ordinary OCaml
 examples. Expected data values are independent fixtures, also observed in
 OCaml. Reading their ordinary source and proving lowering remain separate. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768
@@ -14,20 +23,20 @@ namespace Mettapedia.Languages.OCaml.Examples
 
 open Assembly
 
-private def v := Assembly.variableRef
-private def n := Assembly.integer
-private def b := Assembly.boolean
-private def app := Assembly.apply
-private def lam (body : Expression) := Assembly.lambda .bind body
-private def bin (operator : Primitive) (left right : Expression) := primitive operator [left, right]
-private def add := bin .add
-private def sub := bin .subtract
-private def mul := bin .multiply
-private def eq := bin .equal
-private def lt := bin .less
-private def le := bin .lessEqual
-private def lst := Assembly.integers
-private def matchList (scrutinee empty nonempty : Expression) :=
+def v := Assembly.variableRef
+def n := Assembly.integer
+def b := Assembly.boolean
+def app := Assembly.apply
+def lam (body : Expression) := Assembly.lambda .bind body
+def bin (operator : Primitive) (left right : Expression) := primitive operator [left, right]
+def add := bin .add
+def sub := bin .subtract
+def mul := bin .multiply
+def eq := bin .equal
+def lt := bin .less
+def le := bin .lessEqual
+def lst := Assembly.integers
+def matchList (scrutinee empty nonempty : Expression) :=
   matchValue scrutinee [(.literal .nil, empty), (.cons .bind .bind, nonempty)]
 
 def recursion : Program := assemble <|
@@ -37,19 +46,19 @@ def recursion : Program := assemble <|
     (add (app (v 1) (sub (v 0) (n 1))) (app (v 1) (sub (v 0) (n 2)))))] <|
   tuple [app (v 1) (n 6), app (v 0) (n 10)]
 
-private def mapFunction : Expression := lam <| lam <|
+def mapFunction : Expression := lam <| lam <|
   matchList (v 0) nil <|
     cons (app (v 3) (v 1)) (app (app (v 4) (v 3)) (v 0))
 
-private def foldFunction : Expression := lam <| lam <| lam <|
+def foldFunction : Expression := lam <| lam <| lam <|
   matchList (v 0) (v 1) <|
     app (app (app (v 5) (v 4)) (app (app (v 4) (v 3)) (v 1))) (v 0)
 
-private def appendFunction : Expression := lam <| lam <|
+def appendFunction : Expression := lam <| lam <|
   matchList (v 1) (v 0) <|
     cons (v 1) (app (app (v 4) (v 0)) (v 2))
 
-private def reverseFunction : Expression := lam <| lam <|
+def reverseFunction : Expression := lam <| lam <|
   matchList (v 0) (v 1) <|
     app (app (v 4) (cons (v 1) (v 3))) (v 0)
 
@@ -69,13 +78,13 @@ def mutualRecursion : Program := assemble <|
 
 def exprConstructors : List Constructor := [⟨0, 0, 1⟩, ⟨0, 1, 2⟩, ⟨0, 2, 2⟩, ⟨0, 3, 1⟩]
 
-private def evaluationFunction : Expression := lam <| matchValue (v 0)
+def evaluationFunction : Expression := lam <| matchValue (v 0)
   [(.variant 0 0 [.bind], v 0),
    (.variant 0 1 [.bind, .bind], add (app (v 3) (v 1)) (app (v 3) (v 0))),
    (.variant 0 2 [.bind, .bind], mul (app (v 3) (v 1)) (app (v 3) (v 0))),
    (.variant 0 3 [.bind], sub (n 0) (app (v 2) (v 0)))]
 
-private def simplifyFunction : Expression := lam <| matchValue (v 0)
+def simplifyFunction : Expression := lam <| matchValue (v 0)
   [(.variant 0 1 [.variant 0 0 [.literal (.integer 0)], .bind], v 0),
    (.variant 0 1 [.bind, .variant 0 0 [.literal (.integer 0)]], v 0), (.bind, v 0)]
 
@@ -96,12 +105,12 @@ def closures : Program := assemble <|
   tuple [app (v 2) (n 4), app (v 0) (n 5),
     app (app (app (v 4) (v 0)) (app (v 5) (n 10))) (n 1)]
 
-private def insertFunction : Expression := lam <| lam <|
+def insertFunction : Expression := lam <| lam <|
   matchList (v 0) (cons (v 1) nil) <|
     branch (le (v 3) (v 1)) (cons (v 3) (v 2))
       (cons (v 1) (app (app (v 4) (v 3)) (v 0)))
 
-private def sortFunction : Expression := lam <|
+def sortFunction : Expression := lam <|
   matchList (v 0) nil (app (app (v 4) (v 1)) (app (v 3) (v 0)))
 
 def sorting : Program := assemble <|
@@ -114,7 +123,7 @@ def priority : Program := assemble <|
 
 def matchFailure : Program := assemble <| matchValue nil [(.cons .bind .bind, n 1)]
 
-private def loopFunction : Expression := lam (app (v 1) (v 0))
+def loopFunction : Expression := lam (app (v 1) (v 0))
 
 def looping : Program := assemble <| letRecursive [loopFunction] <| app (v 0) (n 0)
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.FreeBindingTerms
-import Mettapedia.OSLF.Syntax.ContextualEquationClassEvents
+module
+
+public import Mettapedia.OSLF.Syntax.FreeBindingTerms
+public import Mettapedia.OSLF.Syntax.ContextualEquationClassEvents
 
 /-!
 # The terms-only JSON rung
@@ -10,6 +12,8 @@ nullary operators; value and field lists have their own constructors. The
 independent four-sorted data type below is used to test the claim that the
 closed, equation-free terms are exactly algebraic data values.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

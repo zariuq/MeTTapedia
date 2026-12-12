@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.DepthScalingRepair
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.DepthScalingRepair
 
 /-!
 # Executable correspondence for the depth-scaling repairs
@@ -22,6 +24,8 @@ The remaining bridges identify the four executable mechanisms used by the
 code: stored `h0` forward references, auxiliary delay buffers on residual
 paths, and frozen BatchNorm statistics during the inner inference loop.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.RegionReadStability
+module
+
+public import Mettapedia.Machines.RegionReadStability
 
 /-!
 # Necessary information for retained-handle read regions
@@ -15,6 +17,8 @@ This is relative to the existing heap/cell representation and observer. It
 does not prove minimum physical bytes under compression, relocation,
 recomputation, or a weaker observation contract.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

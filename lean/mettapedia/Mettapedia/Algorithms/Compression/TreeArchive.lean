@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.Compression.FramedTree
-import Mettapedia.Algorithms.Compression.TemplateMatching
+module
+
+public import Mettapedia.Algorithms.Compression.FramedTree
+public import Mettapedia.Algorithms.Compression.TemplateMatching
 
 /-!
 # Byte-payload trees in the ranked template representation
@@ -14,6 +16,8 @@ uses chronological DAG records. Its construction is checked separately. These
 laws connect the resulting indexed representation to actual template matching,
 without granting binder transformations or certifying a native implementation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.Compression.TreeArchive
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessAuthored
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessAuthored
 
 /-! # Constructing the native image of an accepted source proof history
 
@@ -6,6 +8,9 @@ The domain contains only source judgments, the selected symbol vocabulary
 and a finite receiver grant manifest. It has no graph addresses, native
 instruction success, warmed tables, or target-side proof obligations.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight Mettapedia.Logic.DerivationGraph
 open Mettapedia.OSLF.Binding.WireCodec.Binary

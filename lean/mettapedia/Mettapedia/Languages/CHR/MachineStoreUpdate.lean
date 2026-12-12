@@ -1,8 +1,12 @@
-import Mettapedia.Languages.CHR.MachineFire
+module
+
+public import Mettapedia.Languages.CHR.MachineFire
 
 /-! Store updates and the operational contents. Up to permutation, a store's
 contents are the other keys' contents followed by one key's slot, and `put`
 replaces exactly that slot. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataCompilationExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataCompilationExecution
 
 /-!
 # The retained bottom-up matcher executes its finite state transitions
@@ -8,6 +10,9 @@ inventory membership, constructor tests and counters are related to the
 independent bottom-up machine. Data encoding does not evaluate the contents
 of a captured constructor head.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -23,11 +28,11 @@ open MatchAutomataSourceExecution (listValue)
 open MatchAutomataCompilationExecution (shapeTerm subjectTerm)
 open MatchAutomataDerivativeExecution (positionTerm locationTerm)
 
-private abbrev a (head : String) (arguments : List Atom) : Atom :=
+abbrev a (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
 private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (value : Term) : Atom := CettaWireAtom.encode value
-private abbrev shapesValue (patterns : List (Pattern Term)) : Atom :=
+abbrev encoded (value : Term) : Atom := CettaWireAtom.encode value
+abbrev shapesValue (patterns : List (Pattern Term)) : Atom :=
   listValue (patterns.map shapeTerm)
 
 mutual
@@ -55,19 +60,19 @@ end
         .natural reads, .natural (reads * inventorySize)] := by
   simp [stateTerm]
 
-private abbrev statesValue (inventorySize : Nat) (states : List (StateTree Term)) : Atom :=
+abbrev statesValue (inventorySize : Nat) (states : List (StateTree Term)) : Atom :=
   listValue (states.map (stateTerm inventorySize))
 
-private inductive Helper where | child | accept | transition | counts | states
+inductive Helper where | child | accept | transition | counts | states
 
-private def Helper.head : Helper → String
+def Helper.head : Helper → String
   | .child => "gslt:automata:child-accept"
   | .accept => "gslt:automata:accept"
   | .transition => "gslt:automata:transition"
   | .counts => "gslt:automata:state-counts"
   | .states => "gslt:automata:bottom-states"
 
-private def Helper.names : Helper → List String
+def Helper.names : Helper → List String
   | .child => ["patterns", "states"]
   | .accept => ["head", "states", "pattern"]
   | .transition => ["inventory", "head", "states"]
@@ -76,10 +81,10 @@ private def Helper.names : Helper → List String
 
 attribute [local simp] a v encoded shapesValue statesValue Helper.head Helper.names
 
-private def equation (helper : Helper) : SpaceSemantics.Equation :=
+def equation (helper : Helper) : SpaceSemantics.Equation :=
   (equations helper.head)[0]'(by cases helper <;> decide +kernel)
 
-private def environment (helper : Helper) (values : List Term) : Subst :=
+def environment (helper : Helper) (values : List Term) : Subst :=
   (helper.names.zip (values.map encoded)).reverse
 
 private theorem helper_clause (helper : Helper) (values : List Term)
@@ -413,7 +418,7 @@ theorem transition_completed_iff (state : State) (inventorySize : Nat)
   pure_returns_derivation_iff program [] state state _ _
     (transition_returns state inventorySize patterns head states) after answers input output
 
-private abbrev number (value : Nat) : Atom := encoded (.natural value)
+abbrev number (value : Nat) : Atom := encoded (.natural value)
 
 private theorem addition_returns (bindings : Subst) (state : State)
     (left right : Nat) (leftName rightName : String)
@@ -511,9 +516,9 @@ theorem state_counts_returns (state : State) (inventorySize : Nat) (states : Lis
   apply helper_call .counts [] state [encodeList (stateTerm inventorySize) states] _ _
     (by simp) rfl (counts_body_returns state inventorySize states)
 
-private def bottomStateEquation : SpaceSemantics.Equation :=
+def bottomStateEquation : SpaceSemantics.Equation :=
   (equations "gslt:automata:bottom-state")[0]'(by decide +kernel)
-private def bottomStateEnv (patterns : List (Pattern Term)) (head : Term)
+def bottomStateEnv (patterns : List (Pattern Term)) (head : Term)
     (children : List (Subject Term)) : Subst :=
   [("children", listValue (children.map subjectTerm)), ("head", encoded head),
     ("inventory", shapesValue patterns)]
@@ -729,16 +734,16 @@ theorem bottom_states_returns (state : State) (patterns : List (Pattern Term)) (
   exact helper_call .states [] state [encodeList shapeTerm patterns, encodeList subjectTerm subjects]
     _ _ (by simp) rfl (bottom_states_body_returns state patterns subjects)
 
-private inductive CounterHelper where | select | locations
-private def CounterHelper.head : CounterHelper → String
+inductive CounterHelper where | select | locations
+def CounterHelper.head : CounterHelper → String
   | .select => "gslt:automata:select"
   | .locations => "gslt:automata:bottom-locations-list"
-private def CounterHelper.names : CounterHelper → List String
+def CounterHelper.names : CounterHelper → List String
   | .select => ["patterns", "matches", "path", "next"]
   | .locations => ["patterns", "children", "path", "next"]
-private def counterEquation (helper : CounterHelper) : SpaceSemantics.Equation :=
+def counterEquation (helper : CounterHelper) : SpaceSemantics.Equation :=
   (equations helper.head)[0]'(by cases helper <;> decide +kernel)
-private def counterEnvironment (helper : CounterHelper) (values : List Term) : Subst :=
+def counterEnvironment (helper : CounterHelper) (values : List Term) : Subst :=
   (helper.names.zip (values.map encoded)).reverse
 
 private theorem counter_call (helper : CounterHelper) (bindings : Subst) (state : State)
@@ -776,7 +781,7 @@ private theorem increment_returns (bindings : Subst) (state : State) (next : Nat
   · simpa [captured] using variable_returns program bindings state "next"
   · simpa [number, CettaWireAtom.encode, Int.natCast_add] using StdLib.integer_addition state (next : Int) 1
 
-private abbrev locationsValue (locations : List SubtermMatching.Location) : Atom :=
+abbrev locationsValue (locations : List SubtermMatching.Location) : Atom :=
   listValue (locations.map locationTerm)
 private def selectCons : Atom :=
   a "let" [v "tail", a "gslt:automata:select" [v "ps", v "matches", v "path", a "+" [v "next", number 1]],
@@ -869,13 +874,13 @@ theorem select_returns (state : State) (patterns matchedPatterns : List (Pattern
     (positionTerm path) next _ _ _ _ _ (by simp) (grounded_returns program [] state (.int next))
     (select_body_returns state patterns matchedPatterns path next)
 
-private def locationsAt (patterns : List (Pattern Term)) (tree : StateTree Term)
+def locationsAt (patterns : List (Pattern Term)) (tree : StateTree Term)
     (path : SubtermMatching.Position) : List SubtermMatching.Location :=
   (SubtermMatching.positions tree).flatMap fun entry =>
     (SubtermMatching.select (fun pattern => decide (pattern ∈ BottomUpMatchAutomaton.state entry.2)) 0 patterns).map
       (fun occurrence => ⟨path ++ entry.1, occurrence⟩)
 
-private def locationsBelow (patterns : List (Pattern Term)) (children : List (StateTree Term))
+def locationsBelow (patterns : List (Pattern Term)) (children : List (StateTree Term))
     (path : SubtermMatching.Position) (next : Nat) : List SubtermMatching.Location :=
   (SubtermMatching.positionsList next children).flatMap fun entry =>
     (SubtermMatching.select (fun pattern => decide (pattern ∈ BottomUpMatchAutomaton.state entry.2)) 0 patterns).map
@@ -906,9 +911,9 @@ private theorem append_captured (bindings : Subst) (state : State) (left right :
     rcases small with rfl | rfl <;> decide +kernel
   · simpa using captured.symm
 
-private def locationsEquation : SpaceSemantics.Equation :=
+def locationsEquation : SpaceSemantics.Equation :=
   (equations "gslt:automata:bottom-locations")[0]'(by decide +kernel)
-private def locationsEnv (inventorySize : Nat) (patterns matchedPatterns : List (Pattern Term))
+def locationsEnv (inventorySize : Nat) (patterns matchedPatterns : List (Pattern Term))
     (reads : Nat) (children : List (StateTree Term)) (path : SubtermMatching.Position) : Subst :=
   [("path", encoded (positionTerm path)), ("tests", number (reads * inventorySize)), ("reads", number reads),
     ("children", statesValue inventorySize children), ("matches", shapesValue matchedPatterns),

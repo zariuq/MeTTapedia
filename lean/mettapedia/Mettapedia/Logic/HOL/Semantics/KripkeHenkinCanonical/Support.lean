@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCanonical.Recursive
+module
+
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCanonical.Recursive
 
 /-!
 # Parameter-support tower for canonical truth bridges
@@ -18,6 +20,9 @@ accessibility relation `R` unifies the `Le` and `LevelLe` monotonicity,
 contravariant restriction, and structural truth-bridge induction theorems.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Logic.HOL
 
 universe u v w
@@ -32,13 +37,7 @@ namespace SupportedCanonicalFrame
 
 open ClosedTheorySet
 
-private abbrev World (Const : Ty Base → Type v) :=
-  ClosedTheorySet.SupportedPresentedIntuitionisticWorld Const
 
-private abbrev singleEnv {σ : Ty Base} (t : ClosedTerm (WithParams Const) σ) :
-    ClosedEnv (Base := Base) (Const := WithParams Const) [σ] :=
-  ClosedEnv.extend (Base := Base) (Const := WithParams Const)
-    (ClosedEnv.empty (Base := Base) (Const := WithParams Const)) t
 
 /-! ## Preorder-parametric support predicates -/
 

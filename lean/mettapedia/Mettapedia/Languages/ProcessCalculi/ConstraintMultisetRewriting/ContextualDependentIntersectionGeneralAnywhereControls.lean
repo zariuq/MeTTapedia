@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralAnywhere
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance3ControlsRest
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentMillerClosureReorderControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralAnywhere
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance3ControlsRest
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentMillerClosureReorderControls
 
 /-!
 # Controls for intersection anywhere in the store
@@ -19,6 +21,9 @@ equation, which makes the twin's annotations equal.
 Wherever the last family decides, the anywhere family decides the same way (`anywhere_of_final`), so the classification
 results of `ContextualDependentAcceptance3Controls` hold for it as well.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

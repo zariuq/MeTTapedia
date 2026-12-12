@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Soundness
-import Mettapedia.Logic.HOL.Semantics.ModelProperties
+module
+
+public import Mettapedia.Logic.HOL.Soundness
+public import Mettapedia.Logic.HOL.Semantics.ModelProperties
 
 /-!
 # A uniform induction principle with equational obligations
@@ -12,6 +14,8 @@ discharged; it is not replaced by the backend's language.
 The signature below is an abstract list interface, not a choice of programming
 language or proof kernel. Its count sort has only the displayed equations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.UniformListInduction
 

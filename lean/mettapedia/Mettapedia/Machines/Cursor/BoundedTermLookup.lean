@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
 /-!
 # Bounded structural lookup with a general fallback
@@ -17,6 +19,8 @@ Primitive table readers are supplied functions. Native stability admission,
 registered pointer-cache validity, scalar encodings and memory ownership retain
 their separate correspondence obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.Cursor.BoundedTermLookup

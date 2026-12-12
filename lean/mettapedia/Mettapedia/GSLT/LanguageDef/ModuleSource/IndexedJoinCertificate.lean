@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
-import Std.Data.TreeMap.Lemmas
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+public import Std.Data.TreeMap.Lemmas
 
 /-! # Certificates for ordered joins of authored declarations
 
@@ -7,6 +9,9 @@ Index the two keys on which a declaration can collide. A successful pass
 has the exact first-occurrence order of the ordinary module join. A
 failed pass leaves the original detailed collision diagnostic available.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -16,17 +21,17 @@ open Std
 
 attribute [local instance] lexOrd
 
-private def kindCode : Kind → Nat
+def kindCode : Kind → Nat
   | .sort => 0
   | .term => 1
   | .equation => 2
   | .rewrite => 3
 
-private def originKey (e : Item) := (e.origin.inst, kindCode e.origin.kind, e.origin.name)
-private def labelKey (e : Item) := (kindCode e.label.1,e.label.2)
+def originKey (e : Item) := (e.origin.inst, kindCode e.origin.kind, e.origin.name)
+def labelKey (e : Item) := (kindCode e.label.1,e.label.2)
 
-private abbrev Origins := TreeMap (Nat × Nat × String) Item
-private abbrev Labels := TreeMap (Nat × String) Item
+abbrev Origins := TreeMap (Nat × Nat × String) Item
+abbrev Labels := TreeMap (Nat × String) Item
 
 private def Index {K : Type} [Ord K] (key : Item → K) (m : TreeMap K Item) (rows : List Item) : Prop :=
   ∀ k row, m[k]? = some row ↔ row ∈ rows ∧ key row = k
@@ -83,7 +88,7 @@ private theorem insertResult {rows : List Item} {a : Item}
     ((List.insertCompatible?_isSome_iff _ _ _ hrows).2 compatible)
   rw [found,List.insertCompatible?_order _ _ _ _ found]
 
-private def scan (o : Origins) (l : Labels) (rev : List Item) : List Item → Option (List Item)
+def scan (o : Origins) (l : Labels) (rev : List Item) : List Item → Option (List Item)
   | [] => some rev.reverse
   | a :: rest =>
     match o[originKey a]?, l[labelKey a]? with

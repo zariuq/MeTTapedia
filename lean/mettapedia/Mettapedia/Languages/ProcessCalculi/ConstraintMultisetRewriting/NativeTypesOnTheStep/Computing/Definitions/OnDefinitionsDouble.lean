@@ -1,4 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.OnDefinitions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.OnDefinitions
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.OnDefinitions
+import all Init.Prelude
+import all Mathlib.Data.Multiset.Defs
 
 /-!
 # Definitions on definitions: doubling a vector, over the append of step two
@@ -15,6 +20,9 @@ parameter: the row checker and the validation then see a variable, not the earli
   theorem at the instance `app := appendRTerm` (`doubleOnAppend_row`):
   `double A n xs ≡ append A n n xs xs`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

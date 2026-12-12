@@ -1,5 +1,7 @@
-import Mettapedia.Machines.SourceWordAdmission
-import Mettapedia.Machines.ExecutionControl
+module
+
+public import Mettapedia.Machines.SourceWordAdmission
+public import Mettapedia.Machines.ExecutionControl
 
 /-!
 # Borrowed branch entry and canonical source visits
@@ -13,6 +15,9 @@ branch entry, not a price for arbitrary selected computations: those need their
 own word refinement or ordinary execution. Native plan identity, substitution
 and pointer lifetime remain correspondence obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

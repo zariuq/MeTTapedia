@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementModelScope
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModel
-import Mettapedia.TypeTheory.PresheafNativePredicateModel
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementModelScope
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModel
+public import Mettapedia.TypeTheory.PresheafNativePredicateModel
 
 /-!
 # Native mixed scopes as actual local-model scopes
@@ -11,6 +13,9 @@ directions, retains their actual contexts and dependent variable sections,
 and compares guarded argument assembly through its factorization property.
 No interpreter agreement is assumed by the scope comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

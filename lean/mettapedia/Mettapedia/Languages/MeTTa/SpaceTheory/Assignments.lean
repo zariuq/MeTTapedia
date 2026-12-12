@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.Atoms
-import Mettapedia.Languages.MeTTa.SpaceTheory.Observation
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.Atoms
+public import Mettapedia.Languages.MeTTa.SpaceTheory.Observation
+public import Mathlib.Logic.Relation
 
 /-!
 # Type assignments at a snapshot
@@ -11,6 +13,8 @@ assignments and the base theory. This is the assignment-generated part
 of typing; a dialect's intrinsic types, application judgments, and
 undefined-type behavior remain distinct.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -96,12 +100,12 @@ theorem duplicate_removal_type_iff (baseType baseSubtype : Atom → Atom → Pro
 
 section Examples
 
-private def noBase (_ _ : Atom) : Prop := False
-private def matcha : Atom := .symbol "Matcha"
-private def tea : Atom := .symbol "Tea"
-private def drink : Atom := .symbol "Drink"
-private def assigned : Atom := (Content.assignment matcha tea).syntax
-private def sub : Atom := (Content.subtype tea drink).syntax
+def noBase (_ _ : Atom) : Prop := False
+def matcha : Atom := .symbol "Matcha"
+def tea : Atom := .symbol "Tea"
+def drink : Atom := .symbol "Drink"
+def assigned : Atom := (Content.assignment matcha tea).syntax
+def sub : Atom := (Content.subtype tea drink).syntax
 
 theorem assigned_tea_is_a_drink : HasType noBase noBase ([assigned, sub] : List Atom) matcha drink := by
   exact subsumes (type_assignment (show assigned ∈ ([assigned, sub] : Multiset Atom) by simp))

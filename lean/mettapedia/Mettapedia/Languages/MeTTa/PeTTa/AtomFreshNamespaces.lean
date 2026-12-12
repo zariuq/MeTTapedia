@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransformRenaming
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.OneAfterAnother
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransformRenaming
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.OneAfterAnother
 
 /-!
 # Independent Atom openings beside retained caller variables
@@ -13,6 +15,8 @@ only existing tagged names need a bound. Terms and local answers may be open.
 The conclusion is the existing joint-firing freshness predicate. It does not
 assert matching, guard admission or a native runtime correspondence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.DeclarationFormation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.SignatureExtensions
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.DeclarationFormation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.SignatureExtensions
+public import Mettapedia.Logic.HOL.Soundness
 
 /-!
 # A declared logical interface for the actual HOL syntax
@@ -21,6 +23,9 @@ substitution law. This is neither a semantics of arbitrary presentation terms
 nor a translation of HOL derivations into dependent inhabitants. The choice of
 symbols and proposition carrier is parameterized, not a selected the cumulative Π/Σ/Id profile profile.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -173,7 +178,7 @@ theorem context_formed (signature : LogicalSignature Base Const) (gamma : HOL.Ct
   | nil => exact .nil
   | cons a gamma ih => exact .snoc ih (typeAt_formed signature a _) (.sort Tower.zero)
 
-private def apply? {n : Nat} (function argument : Option (Tower.Tm n)) : Option (Tower.Tm n) := do
+def apply? {n : Nat} (function argument : Option (Tower.Tm n)) : Option (Tower.Tm n) := do
   let f ← function
   let a ← argument
   pure (.app f a)

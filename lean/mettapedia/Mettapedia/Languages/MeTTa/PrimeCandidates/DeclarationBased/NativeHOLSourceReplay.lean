@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.MeTTa.InferenceSchedule
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativePeTTaConfigurations
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.InferenceSchedule
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativePeTTaConfigurations
 
 /-!
 # Complete authored HOL inference plans have native typed execution paths
@@ -8,6 +10,9 @@ The actual quoted replay loop is transported into the existing configuration
 graph. This certifies execution of the retained program, separately from a
 native term inhabiting the guest's proposition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

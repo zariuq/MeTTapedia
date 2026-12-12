@@ -1,5 +1,7 @@
-import Mettapedia.Machines.OrderedProtocol
-import Mettapedia.Languages.MeTTa.PeTTa.CallGuardOptimization
+module
+
+public import Mettapedia.Machines.OrderedProtocol
+public import Mettapedia.Languages.MeTTa.PeTTa.CallGuardOptimization
 
 /-!
 # Lowering complete PeTTa typed-call protocols
@@ -15,6 +17,8 @@ Whole-scheme hygiene is supplied by TypeSchemeActivation. This proves protocol
 lowering, not implementation of get-type, C allocation, or machine/OEM copying.
 Partial and dependent-profile calls are outside this full-call theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

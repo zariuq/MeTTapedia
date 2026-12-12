@@ -1,5 +1,10 @@
-import Mettapedia.Languages.MeTTa.MetavariableFrameStore
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.Languages.MeTTa.MetavariableFrameStore
+public import Batteries.Tactic.OpenPrivate
+import all Mettapedia.Languages.MeTTa.MetavariableFrameStore
+
+@[expose] public section
 
 /-!
 # Escape law for captured frame images
@@ -30,8 +35,7 @@ namespace Mettapedia.Languages.MeTTa.MetavariableFrameStore.Shared
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.Languages.MeTTa.MetavariableFrame (Frame FrameEnv)
-open private put put_other changeOwners? changeOwners_success live_witness
-  from Mettapedia.Languages.MeTTa.MetavariableFrameStore
+open private put_other changeOwners? changeOwners_success live_witness from Mettapedia.Languages.MeTTa.MetavariableFrameStore
 
 /-! ## Steps on other handles leave a live token untouched -/
 
@@ -197,9 +201,6 @@ theorem retainAll?_held {allocator next : Allocator} {tokens : List Token}
 
 /-! The complete capture's two-frame control follows actual source-owner releases. -/
 
-open private twoFrameImage twoWholeCapture twoWholeReleasedFirst twoWholeReleasedSecond
-  twoFirstAllocation twoSecondAllocation twoContextualPayload twoLexicalPayload
-  from Mettapedia.Languages.MeTTa.MetavariableFrameStore
 
 theorem canary_whole_capture_source_releases_hold_every_token :
     ∀ token ∈ twoFrameImage.inventory,
@@ -240,45 +241,45 @@ theorem canary_whole_capture_escape_observes_payload_and_context :
 section Canary
 
 /-- Two handles, generations bounded by 4. -/
-private def canaryAllocator : Allocator := Allocator.empty 2 4
+def canaryAllocator : Allocator := Allocator.empty 2 4
 
-private def canaryFirst : Allocator × Token :=
+def canaryFirst : Allocator × Token :=
   (allocate? canaryAllocator 1).getD (canaryAllocator, ⟨0, 0⟩)
 
-private def canaryToken : Token := canaryFirst.2
+def canaryToken : Token := canaryFirst.2
 
-private def canaryFrame : Frame := ["x"]
+def canaryFrame : Frame := ["x"]
 
-private def canaryEnv : FrameEnv canaryFrame := fun _ => some (Atom.symbol "captured")
+def canaryEnv : FrameEnv canaryFrame := fun _ => some (Atom.symbol "captured")
 
-private def canaryPublished : Image :=
+def canaryPublished : Image :=
   ((Image.empty 2).publish? canaryFirst.1 canaryToken canaryFrame canaryEnv).getD (Image.empty 2)
 
-private def canaryCaptured : Allocator × Image :=
+def canaryCaptured : Allocator × Image :=
   (canaryPublished.capture? canaryFirst.1 canaryToken).getD (canaryFirst.1, canaryPublished)
 
 /-- Another frame is allocated, retained, and released after the capture. -/
-private def canaryOtherAllocated : Allocator × Token :=
+def canaryOtherAllocated : Allocator × Token :=
   (allocate? canaryCaptured.1 0).getD (canaryCaptured.1, ⟨0, 0⟩)
 
-private def canaryOtherRetained : Allocator :=
+def canaryOtherRetained : Allocator :=
   (retain? canaryOtherAllocated.1 canaryOtherAllocated.2).getD canaryOtherAllocated.1
 
-private def canaryOtherReleasedOnce : Allocator :=
+def canaryOtherReleasedOnce : Allocator :=
   (release? canaryOtherRetained canaryOtherAllocated.2).getD canaryOtherRetained
 
-private def canaryOtherReleasedTwice : Allocator :=
+def canaryOtherReleasedTwice : Allocator :=
   (release? canaryOtherReleasedOnce canaryOtherAllocated.2).getD canaryOtherReleasedOnce
 
 /-- The source image is written after the capture. -/
-private def canaryWrittenSource : Image :=
+def canaryWrittenSource : Image :=
   (canaryPublished.write? (canaryToken.ref 0) (some (Atom.symbol "later"))).getD canaryPublished
 
 /-- The holder (capture) and the publisher each hold one count; two releases end authority. -/
-private def canaryOwnReleasedOnce : Allocator :=
+def canaryOwnReleasedOnce : Allocator :=
   (release? canaryOtherReleasedTwice canaryToken).getD canaryOtherReleasedTwice
 
-private def canaryOwnReleasedTwice : Allocator :=
+def canaryOwnReleasedTwice : Allocator :=
   (release? canaryOwnReleasedOnce canaryToken).getD canaryOwnReleasedOnce
 
 theorem canary_capture_succeeded :
@@ -318,8 +319,6 @@ theorem canary_own_release_ends_authority :
 
 end Canary
 
-open private lineageProjected lineageCapture firstAllocation oneReleased allReleased
-  from Mettapedia.Languages.MeTTa.MetavariableFrameStore
 
 theorem canary_unbound_lineage_source_release_is_held :
     HeldTrace firstAllocation.2 lineageCapture.1 oneReleased := by
@@ -341,3 +340,5 @@ theorem canary_final_release_revokes_lineage_readback :
       lineageCapture.2.readSlotOwned? allReleased (firstAllocation.2.ref 1) = none := by decide
 
 end Mettapedia.Languages.MeTTa.MetavariableFrameStore.Shared
+
+end

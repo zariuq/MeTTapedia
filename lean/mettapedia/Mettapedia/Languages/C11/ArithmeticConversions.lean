@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.UsualIntegerConversions
-import Mettapedia.Languages.C11.IntegerProfiles
+module
+
+public import Mettapedia.Languages.C11.UsualIntegerConversions
+public import Mettapedia.Languages.C11.IntegerProfiles
 
 /-!
 # C11 usual arithmetic conversions with floating and complex operands
@@ -29,6 +31,8 @@ against these definitions.
 Bit-field operands promote by their width; that adapter belongs to the source
 types and is outside these canonical types.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

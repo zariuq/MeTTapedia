@@ -1,4 +1,21 @@
-import Mettapedia.Languages.Metamath.MM2NormalAddressSegment
+module
+
+public import Mettapedia.Languages.Metamath.MM2NormalAddressSegment
+import all Mettapedia.Languages.Metamath.MM2NormalAddressSegment
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mathlib.Data.Finset.Defs
+import all Mettapedia.Languages.Metamath.MM2Transformation
+@[expose] public section
 
 /-!
 # Address-parametric normal assertion body construction
@@ -1652,3 +1669,5 @@ section AxiomAudit
 end AxiomAudit
 
 end Mettapedia.Languages.Metamath.MM2NormalBodyBuildAddressed
+
+end

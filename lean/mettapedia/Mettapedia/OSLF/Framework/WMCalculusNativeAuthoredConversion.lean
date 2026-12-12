@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.WMCalculusStructuralPresentation
-import Mettapedia.OSLF.Framework.WMCalculusEvidenceConversionSorted
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusStructuralPresentation
+public import Mettapedia.OSLF.Framework.WMCalculusEvidenceConversionSorted
 
 /-!
 # Typed replay of WM evidence conversion through the authored presentation
@@ -10,6 +12,9 @@ equation and computation steps. The resulting native open-pattern path is
 one-way completeness evidence. The raw authored relation may contain other
 steps, and no reverse semantic-soundness claim is made for all of them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

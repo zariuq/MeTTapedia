@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardConsumption
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardConsumption
 
 /-!
 # Actual guarded firings retain conditions beyond a closed output
@@ -9,6 +11,8 @@ the binding it asks for, even when the output no longer mentions the capture.
 The same guard fires when the incoming equation store already supplies that
 binding. A schema-count guard uses its all-future local-instantiation ask.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModePolynomialPressureClosure
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModePressureClosureBridge
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModePolynomialPressureClosure
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModePressureClosureBridge
 
 /-!
 # Finite-mode polynomial-pressure momentum closure criteria.
@@ -7,6 +9,9 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModePressureClosu
 This module connects polynomial Helmholtz pressure closure to the reconstructed
 finite-mode Navier-Stokes momentum equation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

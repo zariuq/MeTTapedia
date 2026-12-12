@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryContinuation
-import Mettapedia.Languages.MeTTa.PeTTa.DestinationMatchSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryContinuation
+public import Mettapedia.Languages.MeTTa.PeTTa.DestinationMatchSource
 
 /-!
 # Two-way query selection with a retained source caller
@@ -9,6 +11,9 @@ query frontier, including rejected rows. Caller protection makes the row
 allocator identical, so open stored variables cannot capture a saved name.
 This extends the existing captured-query owner; it is not another scheduler.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

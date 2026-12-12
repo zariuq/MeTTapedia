@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.WordLiveness
+module
+
+public import Mettapedia.Machines.TIsa.WordLiveness
 
 /-! # Continuations after an early-loop body
 
@@ -6,6 +8,9 @@ The t-ISA loop fixes its iteration count at entry. The remaining count is
 related to the unsigned distance between its live index and bound at a
 latch. The finished body may also clear the Boolean continuation register.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.DeclaredBindingActivation
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CommutativeMatching
+module
+
+public import Mettapedia.OSLF.Syntax.DeclaredBindingActivation
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CommutativeMatching
 
 /-!
 # Declared binders agree with `match`
@@ -73,6 +75,9 @@ After `let $f 1`, on `&t = {(holds a 1), (holds b 2)}`:
 * with the crossing set `{$f}` the outer `$f` is shared on purpose: again only `(a, 1)`
   (`crossing_one_answer`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

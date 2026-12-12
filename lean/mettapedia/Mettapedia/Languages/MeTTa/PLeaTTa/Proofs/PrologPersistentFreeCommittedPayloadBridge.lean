@@ -10,9 +10,14 @@ Main exports:
   PersistentFreeCommittedPayloadState,
   RepresentativePersistentFreeCommittedPayloadState
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeActivePayloadBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionAdministrativeTransitionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionPayloadTransitionBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeActivePayloadBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionAdministrativeTransitionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionPayloadTransitionBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologPersistentFreeCommittedPayloadBridge
 

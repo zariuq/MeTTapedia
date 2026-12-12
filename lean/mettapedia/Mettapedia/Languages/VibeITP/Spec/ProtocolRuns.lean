@@ -1,6 +1,11 @@
-import Mettapedia.Languages.VibeITP.Spec.ProtocolChallengePreservation
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolChallengePreservation
 
 /-! Finite observation-bearing protocol runs and their reached-state invariants. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

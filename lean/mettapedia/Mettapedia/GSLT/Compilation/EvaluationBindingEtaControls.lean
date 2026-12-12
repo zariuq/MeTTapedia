@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.EtaBindingReader
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.EtaBindingReader
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.EtaBindingReader
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadControls
+public meta import Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadControls
 
 /-! # Public reader boundaries for moved and unchanged occurrence declarations
 
@@ -8,6 +12,9 @@ binder and a continuation sibling keep their original addresses. An explicit
 empty dependency list and inference from the anonymous binder accept
 different bodies, even when both pass the public row installer.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.EtaControls
 open Mettapedia.OSLF.MeTTaIL

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.DeclarationTypeCandidates
-import Mettapedia.Languages.MeTTa.PeTTa.PartialApplicationExpansion
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.DeclarationTypeCandidates
+public import Mettapedia.Languages.MeTTa.PeTTa.PartialApplicationExpansion
 
 /-!
 # Type evidence at a PeTTa call
@@ -8,6 +10,8 @@ These two corpus fragments concern the evidence carried by a call. The same
 declaration can relate a compound subject to its type, and evidence already
 selected for a supplied argument belongs to the returned partial value.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -19,7 +23,7 @@ open DeclarationTypeCandidates (Request compile)
 open JointSchemeContracts (Coordinate guard)
 open SchematicCallTyping (Scheme)
 
-private abbrev sig : LPSignature where
+abbrev sig : LPSignature where
   constants := String
   vars := Coordinate
   relationSymbols := Unit
@@ -27,21 +31,21 @@ private abbrev sig : LPSignature where
   functionSymbols := Bool
   functionArity _ := 1
 
-private def number : Term sig := .const "Number"
-private def typeA : Term sig := .const "A"
-private def result (value : String) : Request sig :=
+def number : Term sig := .const "Number"
+def typeA : Term sig := .const "A"
+def result (value : String) : Request sig :=
   ⟨.const value, [⟨0, .const value, number⟩]⟩
 
-private def wrap (x : Term sig) : Term sig := .app false fun _ => x
-private def wrapType (x : Term sig) : Term sig := .app true fun _ => x
-private def shared : Term sig := .var (.scheme 0 0)
-private def supplied : Term sig := .var (.observation 0)
+def wrap (x : Term sig) : Term sig := .app false fun _ => x
+def wrapType (x : Term sig) : Term sig := .app true fun _ => x
+def shared : Term sig := .var (.scheme 0 0)
+def supplied : Term sig := .var (.observation 0)
 
-private def wrapClaim (slot : Nat) (value : Term sig) : Request sig :=
+def wrapClaim (slot : Nat) (value : Term sig) : Request sig :=
   let declared := Term.var (σ := sig) (.scheme slot 0)
   ⟨wrap value, [⟨slot, wrap declared, wrapType declared⟩]⟩
 
-private def sameWrap : List (Scheme sig) :=
+def sameWrap : List (Scheme sig) :=
   [⟨0, [.typed (wrapType shared), .typed (wrapType shared)], .typed number⟩,
    ⟨1, [.typed (.const "String"), .typed (.const "String")], .typed number⟩]
 
@@ -55,14 +59,14 @@ theorem same_wrap_binding :
       guard alternatives [(supplied, .const "bad")] = false := by
   cbv
 
-private def partScheme : List (Scheme sig) :=
+def partScheme : List (Scheme sig) :=
   [⟨0, [.typed shared, .typed shared, .typed number], .typed number⟩]
 
-private def mark : Request sig := ⟨.const "part-mark", [⟨0, .const "part-mark", typeA⟩]⟩
-private def witness : Request sig := ⟨.const "part-witness", [⟨1, .const "part-witness", typeA⟩]⟩
-private def absentMark : Request sig := { mark with declarations := [] }
+def mark : Request sig := ⟨.const "part-mark", [⟨0, .const "part-mark", typeA⟩]⟩
+def witness : Request sig := ⟨.const "part-witness", [⟨1, .const "part-witness", typeA⟩]⟩
+def absentMark : Request sig := { mark with declarations := [] }
 
-private def anchoredPartial : PartialApplicationExpansion.Partial (Request sig) :=
+def anchoredPartial : PartialApplicationExpansion.Partial (Request sig) :=
   ⟨⟨.const "part-evidence-three", []⟩, [mark]⟩
 
 /-- The type evidence captured with the first argument survives completion

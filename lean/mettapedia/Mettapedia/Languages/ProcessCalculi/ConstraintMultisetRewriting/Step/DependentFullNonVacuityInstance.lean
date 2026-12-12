@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullNonVacuity
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullNonVacuity
 
 /-!
 # A multi-frame second-order instance of the fibre join, without the endomorphism condition
@@ -23,6 +25,9 @@ translated telescopes, with no helpers (`translateLocal`, `translateEquationFiri
 dependent full step, with the decision read off the solver's run (`take_translated_admitted`); the
 take `F(x)` on the row `y` is refused by it (`outside_translated_refused`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

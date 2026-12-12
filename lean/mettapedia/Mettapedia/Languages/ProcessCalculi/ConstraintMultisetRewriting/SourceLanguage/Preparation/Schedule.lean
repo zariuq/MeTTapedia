@@ -1,4 +1,34 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.Continuations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.Continuations
+
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.Continuations
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! # Checking schedulable moves in agenda order -/
 
@@ -28,7 +58,7 @@ theorem advanceAt_none_iff (state : State κ Γ star D.Ty Storage) (position : F
 variable (decides : (state : State κ Γ star D.Ty Storage) → (position : Fin state.agenda.length) →
   Decidable (strategy.chooses (state.source machine.spaces) (state.agenda.get position)))
 
-private def attempt (state : State κ Γ star D.Ty Storage) (position : Fin state.agenda.length) :
+def attempt (state : State κ Γ star D.Ty Storage) (position : Fin state.agenda.length) :
     Option (Transition κ Γ star D.Ty Storage) :=
   match decides state position with
   | .isTrue _ => advanceAt machine strategy state position
@@ -92,3 +122,5 @@ theorem quiescent_of_firstReady_none (state : State κ Γ star D.Ty Storage)
     (permits _ present) live next replies moved
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.Machine
+
+end

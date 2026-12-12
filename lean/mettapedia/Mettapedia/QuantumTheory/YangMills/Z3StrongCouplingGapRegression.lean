@@ -1,4 +1,6 @@
-import Mettapedia.QuantumTheory.YangMills.Roadmap
+module
+
+public import Mettapedia.QuantumTheory.YangMills.Roadmap
 
 /-!
 # Regression checks for the finite `Z3` strong-coupling gap
@@ -6,6 +8,8 @@ import Mettapedia.QuantumTheory.YangMills.Roadmap
 These checks keep the non-vacuous finite lattice canary and the half-scale
 refinement diagnostic exposed through the public Yang-Mills roadmap.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

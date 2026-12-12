@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Strict UTF-16 scalar arithmetic and explicit byte order
@@ -9,6 +11,8 @@ The laws cover supplementary-plane arithmetic, invalid input and byte order.
 They do not assert native pointer safety or the correctness of a C lowering.
 NUL and U+FEFF are data; stream BOM policy is deliberately not part of a codec.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -73,19 +77,19 @@ theorem decode_represents {first second available scalar width : Nat}
       (width = 2 ∧ Represents scalar [first, second]) := by
   unfold decode at decoded
   by_cases invalid : available = 0 ∨ 65535 < first
-  · simp only [if_pos invalid] at decoded
+  · simp only [ite_eq_left invalid] at decoded
     cases decoded
-  simp only [if_neg invalid] at decoded
+  simp only [ite_eq_right invalid] at decoded
   by_cases single : first < 55296 ∨ 57343 < first
-  · simp only [if_pos single, Option.some.injEq, Prod.mk.injEq] at decoded
+  · simp only [ite_eq_left single, Option.some.injEq, Prod.mk.injEq] at decoded
     obtain ⟨rfl, rfl⟩ := decoded
     have valid : IsScalar first := ⟨by omega, single⟩
     exact Or.inl ⟨rfl, Represents.bmp valid (by omega)⟩
-  simp only [if_neg single] at decoded
+  simp only [ite_eq_right single] at decoded
   by_cases invalidPair : available < 2 ∨ 56319 < first ∨ second < 56320 ∨ 57343 < second
-  · simp only [if_pos invalidPair] at decoded
+  · simp only [ite_eq_left invalidPair] at decoded
     cases decoded
-  simp only [if_neg invalidPair, Option.some.injEq, Prod.mk.injEq] at decoded
+  simp only [ite_eq_right invalidPair, Option.some.injEq, Prod.mk.injEq] at decoded
   obtain ⟨rfl, rfl⟩ := decoded
   exact Or.inr ⟨rfl, Represents.pair (by omega) (by omega) (by omega) (by omega) rfl⟩
 
@@ -103,7 +107,7 @@ theorem Represents.decode_units {scalar first second : Nat}
     have available : ¬(2 = 0 ∨ 65535 < first) := by omega
     have single : ¬(first < 55296 ∨ 57343 < first) := by omega
     have pair : ¬(2 < 2 ∨ 56319 < first ∨ second < 56320 ∨ 57343 < second) := by omega
-    simp only [decode, if_neg available, if_neg single, if_neg pair]
+    simp only [decode, ite_eq_right available, ite_eq_right single, ite_eq_right pair]
 
 theorem encode_decode_bmp {scalar : Nat} (valid : IsScalar scalar) (small : scalar < 65536)
     (second : Nat) :

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SequentialComposition
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Waves
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SequentialComposition
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Waves
 
 /-!
 # Finite conditional composition of occurrence schedules
@@ -12,6 +14,8 @@ The result contains no callback that executes the original schedule.
 The theorem concerns executability and the final occurrence store. It does not
 identify event traces or enumerate overlaps of open rule schemas.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

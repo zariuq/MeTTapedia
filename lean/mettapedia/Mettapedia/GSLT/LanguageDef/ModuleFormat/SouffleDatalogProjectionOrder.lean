@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionReference
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionReference
 
 /-! Source-order and accumulator laws for structural ProgramData projection.
 The laws quantify over arbitrary tails and preserve the complete source
 literal subtrees. They do not interpret numeric values or source aliases. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

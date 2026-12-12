@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ScopeObservation
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationSelectionConformance
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ScopeObservation
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationSelectionConformance
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -2529,3 +2533,5 @@ theorem branch_local_no_arguments_canary
   .noArguments [.symbol "A"] 0 Metta.Bindings.empty
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaBranchLocalTypeScanConformance
+
+end

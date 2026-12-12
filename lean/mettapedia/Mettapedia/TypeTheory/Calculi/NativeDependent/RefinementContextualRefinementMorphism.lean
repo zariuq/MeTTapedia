@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualLogicalMorphism
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPredicateMorphism
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractSoundnessLogic
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualLogicalMorphism
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPredicateMorphism
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractSoundnessLogic
 
 /-!
 # Retained refinement comparisons of contextual interpretation
@@ -10,6 +12,9 @@ compared with the independently supplied target operations. The guard follows
 the actual contextual section square and semantic predicate substitution.
 The complete supplied inhabitant survives the comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseMachineExecution.Core
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseMachineExecution.Core
 
 /-!
 # Collection source inventory in the common runtime
@@ -7,6 +9,9 @@ The four collection source artifacts are already included in the shared
 interpreted program. This owner records their inventory and exposes the same
 checked runtime without loading their clauses a second time.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.GroundUnaryEquationalChart
-import Mettapedia.Logic.HOL.ProofSyntax
+module
+
+public import Mettapedia.Logic.HOL.Embedding.GroundUnaryEquationalChart
+public import Mettapedia.Logic.HOL.ProofSyntax
 
 /-!
 # Retained reconstruction of an accepted equational chart certificate
@@ -12,6 +14,8 @@ HOL proof constructors. The existing chart checker remains unchanged.
 This is structural elaboration, not an injective serialization of every backend
 witness field: indexed source leaves expand and nullary congruence is reflexivity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

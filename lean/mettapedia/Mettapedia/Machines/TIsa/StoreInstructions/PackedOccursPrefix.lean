@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccurs
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccurs
 
 /-!
 # An occurrence check need only visit through the target
@@ -7,6 +9,9 @@ Appending to a completed prefix cannot change an earlier mark.
 The target's readout can therefore use the prefix ending at its
 handle, with storage proportional to that prefix's length.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -128,7 +133,7 @@ theorem find_prefix_exact (symbols : UnifierHeaders.Symbols σ) (arena : Arena) 
 
 namespace Examples
 
-private def separated : Arena :=
+def separated : Arena :=
   ⟨#[⟨⟨0, 9⟩, 0, 0⟩, ⟨⟨2, 1⟩, 0, 1⟩, ⟨⟨2, 1⟩, 1, 1⟩], #[0, 2]⟩
 
 theorem the_target_needs_no_later_marks : findPrefix 9 separated 1 = some true := by decide +kernel

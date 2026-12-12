@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.PNPv13TraceCapture
+module
+
+public import Mettapedia.Computability.PNP.PNPv13TraceCapture
 
 /-!
 # Regression checks for the PNP v13 trace-capture boundary
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PNPv13TraceCaptureRegression
 

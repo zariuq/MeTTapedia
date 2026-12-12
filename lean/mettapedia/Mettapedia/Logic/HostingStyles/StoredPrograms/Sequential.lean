@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Comparison
-import Mettapedia.Logic.HostingStyles.StoredPrograms.SeparatedTables
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Restriction
+module
+
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Comparison
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.SeparatedTables
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Restriction
 
 /-!
 # The first match, by rules
@@ -33,6 +35,9 @@ their order, one question at a time (`chain_reduces`).
 
 Names are written in letters, because the question compares names.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

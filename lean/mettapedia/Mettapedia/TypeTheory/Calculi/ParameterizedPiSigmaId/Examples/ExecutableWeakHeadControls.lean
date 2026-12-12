@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ExecutableWrittenCheckingControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.ExecutableTowerNumbersWeakHead
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ExecutableWrittenCheckingControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.ExecutableTowerNumbersWeakHead
+import all Init.Prelude
 
 /-!
 # Inspection, budget and checking controls
@@ -9,6 +12,9 @@ constructors and binders. A recursor forces its scrutinee but does not force an
 unused method. The successful dependent judgments are reconstructed using the
 weak-head procedure itself.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

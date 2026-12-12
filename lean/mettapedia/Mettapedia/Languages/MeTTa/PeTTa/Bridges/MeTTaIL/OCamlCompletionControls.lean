@@ -1,11 +1,17 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlFiniteEvaluationExecution
-import Mettapedia.Languages.OCaml.EvaluationControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlFiniteEvaluationExecution
+public import Mettapedia.Languages.OCaml.EvaluationControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlFiniteEvaluationExecution
+public meta import Mettapedia.Languages.OCaml.EvaluationControls
 
 /-! Finite source fixtures exercise recursive execution, failed-clause
 fallthrough and a language fault through loaded controller completion.
 Negative controls forbid a successful-pattern failure cache and the body
 of a failed first clause as a completed public observation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

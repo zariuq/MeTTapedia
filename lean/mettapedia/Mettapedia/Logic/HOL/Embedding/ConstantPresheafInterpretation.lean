@@ -1,8 +1,10 @@
-import Mettapedia.Logic.HOL.Soundness
-import Mettapedia.Logic.HOL.ProofSyntax
-import Mettapedia.Logic.HOL.Semantics.ModelProperties
-import Mettapedia.TypeTheory.ContextualPresheafExactness
-import Mathlib.CategoryTheory.Functor.Const
+module
+
+public import Mettapedia.Logic.HOL.Soundness
+public import Mettapedia.Logic.HOL.ProofSyntax
+public import Mettapedia.Logic.HOL.Semantics.ModelProperties
+public import Mettapedia.TypeTheory.ContextualPresheafExactness
+public import Mathlib.CategoryTheory.Functor.Const
 
 /-!
 # HOL as a constant fragment of a presheaf interpretation
@@ -17,6 +19,9 @@ This embeds a specified interpretation into one presheaf category. It does
 not assert that every ambient stable predicate is a HOL proposition, or turn
 the ambient subobject classifier into a constant Boolean object.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.DeclarationFaces.Controls
+module
+
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.Controls
 
 /-!
 # Types are sets for the programmable fragment: sorts, comprehensions and subset domains
@@ -25,6 +27,8 @@ fragment (here: typing decidable by evaluation); a program outside it (membershi
 semi-decidable, typing undecidable in general); a proposition (typing needs a proof, the
 `type:prove` route). Only the first is formalized here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

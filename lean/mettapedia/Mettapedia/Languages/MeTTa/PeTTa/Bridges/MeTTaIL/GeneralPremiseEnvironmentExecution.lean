@@ -1,9 +1,30 @@
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseMachineExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralScopedMatchExecution
-import Mettapedia.Tools.KernelReflexivity
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseMachineExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralScopedMatchExecution
+public import Mettapedia.Tools.KernelReflexivity
+meta import Mettapedia.Tools.KernelReflexivity
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseMachineExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralScopedMatchExecution
+import all Mettapedia.Tools.KernelReflexivity
 
 /-! Source clauses and admission for the original finite premise environment. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -27,7 +48,7 @@ theorem source_head_inventory : sourceProgram.equations.map (·.head) =
     ["gslt:premise:admission-keys", "gslt:premise:admission-occurrence-keys", "gslt:premise:admission-nodup",
       "gslt:premise:admission-context-covered", "gslt:premise:admission-occurrences", "gslt:premise:binding-admitted",
       "gslt:premise:query-obligations", "gslt:premise:machine-deliver-in", "gslt:premise:machine-evaluate-in",
-      "gslt:premise:machine-expand-in"] := by decide +kernel
+      "gslt:premise:machine-expand-in"] := by kernel_reflexivity
 
 #print axioms source_head_inventory
 
@@ -193,7 +214,7 @@ theorem data_template (program : Program) (agreement : ProgramAgreementOn ownedH
     have checked : dataHeads.all (fun name => decide
         ((ioHead name || StdLib.known name || runtime.equations.any (·.head == name)) = false ∧
           name ∉ ["let", "let*", "case", "if", "collapse", "superpose", "empty", "quote", "unique", "match"])) = true := by
-      decide +kernel
+      kernel_reflexivity
     have row := List.all_eq_true.mp checked head member
     rw [decide_eq_true_eq] at row
     exact row.1
@@ -268,14 +289,14 @@ def environmentPattern : Atom := a "PremiseEnvironment" [v "declarations", v "re
   a "PremiseProvider" [v "signatures", v "rows"], v "reflection", v "free"]
 
 theorem expand_environment_shape : (equation .expand).body =
-    caseData (v "environment") (environmentCases .expand) := by decide +kernel
+    caseData (v "environment") (environmentCases .expand) := by kernel_reflexivity
 theorem evaluate_environment_shape : (equation .evaluate).body =
-    caseData (v "environment") (environmentCases .evaluate) := by decide +kernel
+    caseData (v "environment") (environmentCases .evaluate) := by kernel_reflexivity
 
 theorem expand_environment_cases : environmentCases .expand =
-    [(environmentPattern, caseData (v "task") taskCases), (v "badEnvironment", .symbol "None")] := by decide +kernel
+    [(environmentPattern, caseData (v "task") taskCases), (v "badEnvironment", .symbol "None")] := by kernel_reflexivity
 theorem evaluate_environment_cases : environmentCases .evaluate =
-    [(environmentPattern, caseData (v "goal") goalCases), (v "badEnvironment", .symbol "None")] := by decide +kernel
+    [(environmentPattern, caseData (v "goal") goalCases), (v "badEnvironment", .symbol "None")] := by kernel_reflexivity
 
 theorem task_cases_syntax : taskCases =
   [(a "PremiseEvaluate" [v "goal", v "continuation"], taskBody 0),
@@ -284,7 +305,7 @@ theorem task_cases_syntax : taskCases =
     (a "PremiseRootMatch" [v "bound", v "type", v "source", v "index", v "rule", v "spec", v "matcher", v "cursor", v "continuation"], taskBody 3),
     (a "PremiseTargetMatch" [v "call", v "index", v "trace", v "captured", v "completed", v "history", v "target", v "matcher", v "cursor", v "continuation"], taskBody 4),
     (a "PremiseScanChildren" [v "bound", v "type", v "source", v "limit", v "cursor", v "continuation"], taskBody 5),
-    (v "badTask", .symbol "None")] := by decide +kernel
+    (v "badTask", .symbol "None")] := by kernel_reflexivity
 
 theorem goal_cases_syntax : goalCases =
   [(a "PremiseGoal" [v "context", v "premise", v "initial"], goalBody 0),
@@ -292,7 +313,7 @@ theorem goal_cases_syntax : goalCases =
     (a "PremisesGoal" [v "context", v "premises", v "initial"], goalBody 2),
     (a "QuantifiedGoal" [v "context", v "parameter", v "body", v "index", v "elements", v "initial"], goalBody 3),
     (a "StepsGoal" [v "bound", v "type", v "source", v "limit"], goalBody 4),
-    (v "badGoal", .symbol "None")] := by decide +kernel
+    (v "badGoal", .symbol "None")] := by kernel_reflexivity
 
 def environmentCaller (helper : Helper) (environment : Environment) (free : List (String × TypeExpr))
     (values : List Atom) : Subst :=
@@ -394,13 +415,13 @@ private def keysCases : SpaceSemantics.Cases :=
     (a "LCons" [a "TypeBinding" [v "name", v "type"], v "rest"], keysCons),
     (a "LCons" [a "RuleDependency" [v "name", v "types"], v "rest"], keysCons),
     (v "bad", .symbol "None")]
-private theorem keys_shape : (equation .keys).body = caseData (v "rows") keysCases := by decide +kernel
+private theorem keys_shape : (equation .keys).body = caseData (v "rows") keysCases := by kernel_reflexivity
 
-private def keyTag (dependency : Bool) : String := if dependency then "RuleDependency" else "TypeBinding"
+def keyTag (dependency : Bool) : String := if dependency then "RuleDependency" else "TypeBinding"
 private def payloadName (dependency : Bool) : String := if dependency then "types" else "type"
-private def keyRowsTerm (dependency : Bool) (rows : List (String × Term)) : Term :=
+def keyRowsTerm (dependency : Bool) (rows : List (String × Term)) : Term :=
   encodeList (fun row => .application (keyTag dependency) [.string row.1, row.2]) rows
-private def keyNamesTerm (rows : List (String × Term)) : Term := encodeList Term.string (rows.map Prod.fst)
+def keyNamesTerm (rows : List (String × Term)) : Term := encodeList Term.string (rows.map Prod.fst)
 
 theorem admission_keys_returns (program : Program) (agreement : ProgramAgreementOn ownedHeads runtime program)
     (state : State) (dependency : Bool) (rows : List (String × Term)) :
@@ -503,7 +524,7 @@ private def occurrenceKeysCases : SpaceSemantics.Cases :=
     (a "LCons" [a "RuleOccurrence" [v "name", v "site", v "path", v "arguments"], v "rest"], occurrenceKeysCons),
     (v "bad", .symbol "None")]
 private theorem occurrence_keys_shape : (equation .occurrenceKeys).body = caseData (v "rows") occurrenceKeysCases := by
-  decide +kernel
+  kernel_reflexivity
 
 theorem admission_occurrence_keys_returns (program : Program) (agreement : ProgramAgreementOn ownedHeads runtime program)
     (state : State) (rows : List MetavariableOccurrence) :
@@ -569,7 +590,7 @@ private def nodupCons : Atom := a "if" [a "gslt:automata:member" [v "key", v "re
 private def nodupCases : SpaceSemantics.Cases :=
   [(.symbol "LNil", Effects.boolean true), (a "LCons" [v "key", v "rest"], nodupCons),
     (v "bad", Effects.boolean false)]
-private theorem nodup_shape : (equation .nodup).body = caseData (v "keys") nodupCases := by decide +kernel
+private theorem nodup_shape : (equation .nodup).body = caseData (v "keys") nodupCases := by kernel_reflexivity
 
 theorem admission_nodup_returns (program : Program) (agreement : ProgramAgreementOn ownedHeads runtime program)
     (memberReturns : MemberReturns program) (state : State) (keys : List Term) :
@@ -610,7 +631,7 @@ private def coveredCons : Atom := a "if" [a "gslt:automata:member" [v "name", v 
 private def coveredCases : SpaceSemantics.Cases :=
   [(.symbol "LNil", Effects.boolean true), (a "LCons" [v "name", v "rest"], coveredCons),
     (v "bad", Effects.boolean false)]
-private theorem covered_shape : (equation .contextCovered).body = caseData (v "context") coveredCases := by decide +kernel
+private theorem covered_shape : (equation .contextCovered).body = caseData (v "context") coveredCases := by kernel_reflexivity
 
 theorem admission_context_covered_returns (program : Program) (agreement : ProgramAgreementOn ownedHeads runtime program)
     (memberReturns : MemberReturns program) (state : State) (context dependencies : List Term) :
@@ -790,7 +811,7 @@ theorem ground_list_eq_all (depth : Nat) (arguments : List Pattern) :
   | nil => rfl
   | cons argument arguments ih => simp only [Pattern.isGroundListAt, List.all_cons, ih]
 
-private def occurrenceValid (rule : RewriteRule) (spec : RuleBindingSpec) (row : MetavariableOccurrence) : Bool :=
+def occurrenceValid (rule : RewriteRule) (spec : RuleBindingSpec) (row : MetavariableOccurrence) : Bool :=
   occurrenceDeclared rule row &&
     match dependencies? spec row.name, occurrenceDepthAtSite? rule row.site row.path with
     | some dependencies, some depth =>
@@ -818,7 +839,7 @@ private def occurrencesCases : SpaceSemantics.Cases :=
     (a "LCons" [a "RuleOccurrence" [v "name", v "site", v "path", v "arguments"], v "rest"], occurrencesCons),
     (v "bad", Effects.boolean false)]
 private theorem occurrences_shape : (equation .occurrences).body = caseData (v "rows") occurrencesCases := by
-  decide +kernel
+  kernel_reflexivity
 
 theorem admission_occurrences_returns (program : Program) (agreement : ProgramAgreementOn ownedHeads runtime program)
     (lower : AdmissionOperations program) (state : State) (rule : RewriteRule) (spec : RuleBindingSpec)
@@ -1022,7 +1043,7 @@ private def specBody : Atom := caseData (v "spec") specCases
 private def ruleCases : SpaceSemantics.Cases :=
   [(a "ScopedRewriteRuleV1" [v "label", v "context", v "premises", v "left", v "right", v "bindings"], specBody),
     (v "badRule", Effects.boolean false)]
-private theorem admitted_shape : (equation .admitted).body = caseData (v "rule") ruleCases := by decide +kernel
+private theorem admitted_shape : (equation .admitted).body = caseData (v "rule") ruleCases := by kernel_reflexivity
 
 theorem binding_admitted_returns (program : Program) (agreement : ProgramAgreementOn ownedHeads runtime program)
     (lower : AdmissionOperations program) (state : State) (rule : RewriteRule) (spec : RuleBindingSpec) :
@@ -1206,7 +1227,7 @@ private def queryReasonsCases : SpaceSemantics.Cases :=
   [(.symbol "LNil", .symbol "LNil"),
     (a "LCons" [v "reason", v "rest"], queryReasonsCons), (v "badReasons", .symbol "None")]
 private theorem query_reasons_shape : (equation .queryObligations).body = caseData (v "reasons") queryReasonsCases := by
-  decide +kernel
+  kernel_reflexivity
 
 theorem query_obligations_returns (program : Program) (agreement : ProgramAgreementOn ownedHeads runtime program)
     (state : State) (reasons : List Query.Obligation) :
@@ -1309,22 +1330,22 @@ def acceptedBody : Atom := a "let*"
   [.expression (rootPairs.map fun pair => .expression [pair.1, pair.2]), rootData]
 
 theorem lookup_shape : goalBody 1 = caseData (a "gslt:rule:row-at" [v "index", v "rewrites"]) lookupCases := by
-  decide +kernel
+  kernel_reflexivity
 theorem lookup_cases_syntax : lookupCases =
     [(.symbol "None", refusedData "PremiseRuleUnavailable"),
-     (a "Some" [v "rule"], foundBody), (v "badLookup", .symbol "None")] := by decide +kernel
-theorem found_shape : foundBody = caseData (v "rule") ruleCases := by decide +kernel
+     (a "Some" [v "rule"], foundBody), (v "badLookup", .symbol "None")] := by kernel_reflexivity
+theorem found_shape : foundBody = caseData (v "rule") ruleCases := by kernel_reflexivity
 theorem rule_cases_syntax : ruleCases =
     [(a "ScopedRewriteRuleV1" [v "ruleName", v "ruleTypes", v "premises", v "left", v "right", v "bindings"], ruleBody),
-     (v "badRule", .symbol "None")] := by decide +kernel
+     (v "badRule", .symbol "None")] := by kernel_reflexivity
 theorem rule_shape : ruleBody =
-    caseData (a "gslt:premise:specification" [v "index", v "specifications"]) specificationCases := by decide +kernel
+    caseData (a "gslt:premise:specification" [v "index", v "specifications"]) specificationCases := by kernel_reflexivity
 theorem specification_cases_syntax : specificationCases =
     [(.symbol "None", refusedData "PremiseBindingUnavailable"),
-     (a "Some" [v "spec"], admittedBody), (v "badSpec", .symbol "None")] := by decide +kernel
+     (a "Some" [v "spec"], admittedBody), (v "badSpec", .symbol "None")] := by kernel_reflexivity
 theorem admitted_shape : admittedBody = a "if" [a "gslt:premise:binding-admitted" [v "rule", v "spec"],
     a "if" [a "gslt:premise:open-well-sorted" [v "declarations", v "free", v "bound", v "type", v "source"],
-      acceptedBody, refusedData "PremiseSourceRejected"], refusedData "PremiseBindingRejected"] := by decide +kernel
+      acceptedBody, refusedData "PremiseSourceRejected"], refusedData "PremiseBindingRejected"] := by kernel_reflexivity
 
 def rootCaller (environment : Environment) (outer : Execution.Goal) (bound : List TypeExpr)
     (type : TypeExpr) (source : Pattern) (index : Nat)
@@ -1382,11 +1403,11 @@ open Mettapedia.Languages.ProcessCalculi.MORK (Subst matchAtom)
 open SpaceSemantics (Program)
 open Eval
 
-theorem evaluate_shape : taskBody 0 = a Helper.evaluate.head [v "environment", v "goal", v "continuation"] := by decide +kernel
-theorem deliver_shape : taskBody 1 = a Helper.deliver.head [v "environment", v "result", v "continuation"] := by decide +kernel
-theorem root_shape : taskBody 3 = a "gslt:premise:root-match-expand-in" [v "environment", v "task"] := by decide +kernel
-theorem target_shape : taskBody 4 = a "gslt:premise:target-match-expand-in" [v "environment", v "task"] := by decide +kernel
-theorem scan_shape : taskBody 5 = a "gslt:premise:machine-expand" [v "declarations", v "free", v "task"] := by decide +kernel
+theorem evaluate_shape : taskBody 0 = a Helper.evaluate.head [v "environment", v "goal", v "continuation"] := by kernel_reflexivity
+theorem deliver_shape : taskBody 1 = a Helper.deliver.head [v "environment", v "result", v "continuation"] := by kernel_reflexivity
+theorem root_shape : taskBody 3 = a "gslt:premise:root-match-expand-in" [v "environment", v "task"] := by kernel_reflexivity
+theorem target_shape : taskBody 4 = a "gslt:premise:target-match-expand-in" [v "environment", v "task"] := by kernel_reflexivity
+theorem scan_shape : taskBody 5 = a "gslt:premise:machine-expand" [v "declarations", v "free", v "task"] := by kernel_reflexivity
 
 def evaluateCaller (environment : Environment) (outer goal : Execution.Goal)
     (tail : Execution.Continuation environment goal outer) (free : List (String × TypeExpr)) : Subst :=
@@ -1861,18 +1882,18 @@ def premiseContextBody : Atom := (premiseContextCases.head!).2
 def premiseCases : SpaceSemantics.Cases := sourceCases premiseContextBody
 def premiseBody (index : Nat) : Atom := ((premiseCases[index]?).map Prod.snd).getD (.symbol "None")
 
-theorem premise_goal_shape : goalBody 0 = caseData (v "context") premiseContextCases := by decide +kernel
-theorem premise_context_shape : premiseContextBody = caseData (v "premise") premiseCases := by decide +kernel
+theorem premise_goal_shape : goalBody 0 = caseData (v "context") premiseContextCases := by kernel_reflexivity
+theorem premise_context_shape : premiseContextBody = caseData (v "premise") premiseCases := by kernel_reflexivity
 theorem premise_context_cases : premiseContextCases =
     [(a "PremiseContext" [v "ruleIndex", v "rule", v "spec", v "bound", v "premiseIndex", v "quantifiers"], premiseContextBody),
-      (v "badContext", .symbol "None")] := by decide +kernel
+      (v "badContext", .symbol "None")] := by kernel_reflexivity
 theorem premise_cases : premiseCases =
     [(a "RelationQuery" [v "relation", v "arguments"], premiseBody 0),
       (a "Freshness" [v "name", v "subjectSchema"], premiseBody 1),
       (a "ForAll" [v "collection", v "parameter", v "body"], premiseBody 2),
       (a "Congruence" [v "sourceSchema", v "targetSchema"], premiseBody 3),
       (a "ScopedStep" [v "binders", v "type", v "sourceSchema", v "targetSchema"], premiseBody 4),
-      (v "badPremise", .symbol "None")] := by decide +kernel
+      (v "badPremise", .symbol "None")] := by kernel_reflexivity
 
 def premiseGoalCaller (environment : Environment) (outer : Execution.Goal) (context : Context)
     (premise : Premise) (initial : Assignment)

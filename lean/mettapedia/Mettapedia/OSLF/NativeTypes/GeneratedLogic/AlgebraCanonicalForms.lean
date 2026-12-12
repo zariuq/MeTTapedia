@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateEquations
-import Mettapedia.GSLT.LanguageDef.BagNormalFormSection
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateEquations
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormSection
 
 /-!
 # Canonical forms for a bag algebra
@@ -26,6 +28,9 @@ Outside the domain the normal form can meet a term it is not equivalent to. A ba
 has the normal form `λx. P`, but no law applies to it, since that bag is not sorted. So the canonical form
 leaves terms outside the domain as they are.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -281,11 +286,12 @@ theorem derived_hasType_back (laws : BareBagTheory language bag unit) (sorted : 
     cases parameter with
     | simple => trivial
     | abstractionNamed binder bodyName parameterType =>
-      obtain ⟨body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp matched
-      exact absurd rfl (notLambda none body)
+      obtain ⟨label, body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp matched
+      exact absurd rfl (notLambda label body)
     | multiAbstractionNamed binders bodyName parameterType =>
-      cases target <;> simp [MatchesParameterRepresentation] at matched
-      exact absurd rfl (notMulti _ _ _)
+      obtain ⟨arity, labels, body, rfl⟩ :=
+        (matchesParameterRepresentation_multiAbstractionNamed_iff _ _ _ _).mp matched
+      exact absurd rfl (notMulti arity labels body)
   | unitElim algebraRule unitIs _ =>
     obtain ⟨rfl, rfl, -⟩ := laws.toBagTheory.algebraRule algebraRule
     obtain ⟨-, rfl, elementsTyped⟩ := bag_typing laws.toBareBagPresentation typed collectionless

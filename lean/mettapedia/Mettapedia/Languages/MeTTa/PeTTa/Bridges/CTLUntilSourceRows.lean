@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLPreimageSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryScanStability
-import Mettapedia.Machines.CTLUntilCandidateBag
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLPreimageSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryScanStability
+public import Mettapedia.Machines.CTLUntilCandidateBag
 
 /-!
 # Ordered EU row enumeration through the source matcher
@@ -10,6 +12,9 @@ atoms. The scans keep physical row positions, including duplicate literal
 satisfaction witnesses which introduce no new binding. Projection to the
 candidate bag is separate from source-body execution and fresh insertion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -6,10 +6,13 @@ checker expands it into the sealed hole/head/spine transition triple.  Lambda
 introduction, telescope order, dependent substitution, and terminal checking
 remain deterministic elaborator work.
 -/
+module
 
-import Mathlib.Tactic
-import Mettapedia.GSLT.LanguageDef.AtomicRefinement
-import Mettapedia.GSLT.LanguageDef.Pure.Refinement
+public import Mathlib.Tactic
+public import Mettapedia.GSLT.LanguageDef.AtomicRefinement
+public import Mettapedia.GSLT.LanguageDef.Pure.Refinement
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.PureAtomicRefinement
 

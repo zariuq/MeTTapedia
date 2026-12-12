@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.SharedExactZABSparseThresholdSharpnessRawBitVec
+module
+
+public import Mettapedia.Computability.PNP.SharedExactZABSparseThresholdSharpnessRawBitVec
 
 /-!
 # P vs NP route sharpness: raw sparse-threshold realization
 
 Threshold code construction and raw sparse-threshold realization on the explicit point-block basis.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 section RawRealization

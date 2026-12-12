@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.Hypercube.SubspaceLogic
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.SubspaceLogic
 
 /-!
 # The Born rule: what amplitudes do and do not fix
@@ -59,6 +61,8 @@ unconstrained from one pair to the next (`isSubspaceMeasure_iff_of_finrank_eq_tw
 The subspace lattice and its embedding of the hypercube's quantum vertex are in
 `Mettapedia.ProbabilityTheory.Hypercube.SubspaceLogic`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

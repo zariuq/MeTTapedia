@@ -1,12 +1,17 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceCoverage
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointRoundRuns
-import Mathlib.Data.List.Permutation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceCoverage
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointRoundRuns
+public import Mathlib.Data.List.Permutation
 
 /-! # Signed-off prefix reduction for the two consumers and the guarded alarm
 
 Only the two distinct takes commute unconditionally. The alarm may lose its
 last witness. All complete successful orders finish in the same occurrence
 set, yet three distinct prefix classes must survive. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceFiringExplorer
 open TraceProjections TraceFrontiers JointRound JointRound.Model
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

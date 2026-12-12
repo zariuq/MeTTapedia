@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Disequality
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Disequality
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
 
 /-!
 # Disequality tells over first-order terms: controls
@@ -29,6 +31,8 @@ knowledge has no equations and whose disequations are `X ≠ a`, the binding `X 
 solutions (`no_presenting_answer`). In the frames it has a principal answer, the identity with the
 residual `X ≠ a` (`identity_principal_at_apart`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

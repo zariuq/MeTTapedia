@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Lists
+module
+
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Lists
 
 /-!
 # The shared host as rules, and the table of a program that calls it
@@ -21,6 +23,9 @@ equations followed by these rules (`sharedTable`).  It **stores** the program
 Both conditions are computed on the program.  Then the three statements of
 `Candidate.lean` hold of every call that the engine answers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

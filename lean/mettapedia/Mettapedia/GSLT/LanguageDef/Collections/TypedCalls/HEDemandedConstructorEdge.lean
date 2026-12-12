@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERepeatedFormalSource
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedReads
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConstructorDeclarationGuard
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshSyntaxBinding
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERepeatedFormalSource
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedReads
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConstructorDeclarationGuard
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshSyntaxBinding
 
 /-!
 # A typed constructor result is not a fresh query of its final syntax
@@ -19,6 +21,8 @@ so the late-cast-error controls are historical regressions, not claims about
 the repaired native reader. No universal native-reader correspondence or
 termination for arbitrary queries is asserted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

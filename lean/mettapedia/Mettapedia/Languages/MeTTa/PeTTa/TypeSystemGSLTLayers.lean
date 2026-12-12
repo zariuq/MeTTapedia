@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLT
-import Mettapedia.GSLT.LanguageDef.CalculusExtension
-import Mettapedia.GSLT.LanguageDef.ExtensionGluing
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLT
+public import Mettapedia.GSLT.LanguageDef.CalculusExtension
+public import Mettapedia.GSLT.LanguageDef.ExtensionGluing
 
 /-!
 # The PeTTa type system, composed out of four interacting layers
@@ -45,6 +47,9 @@ Its elaboration is exactly the live calculus, its admitted total object erases
 to the unchanged PeTTa term language, and derivability in that calculus is
 equivalent to reachability in its derived proof-search GSLT.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTLayers
 

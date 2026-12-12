@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.ResourceProduct
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Parallel
+module
+
+public import Mettapedia.GSLT.Causality.ResourceProduct
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Parallel
 
 /-!
 # Funded rho communication is communication and purses fired together
@@ -35,6 +37,8 @@ The funded events are the communications with a permitted choice of purses:
 every top cell a valid signature, and the top cells summing to the demand of
 the communication.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

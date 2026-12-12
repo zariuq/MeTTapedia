@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ContextSubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContextSubstitution
 
 /-!
 # Instantiating closed schemas in an ambient context
@@ -8,6 +10,8 @@ Its local binders remain fixed when it is placed in a larger ambient context;
 typed parameter substitution may then introduce terms from that context.
 These laws use the existing capture-avoiding substitution and typing judgment.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.WellSorted
 

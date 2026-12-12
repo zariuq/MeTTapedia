@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.CategoryBridge
-import Mettapedia.OSLF.Framework.ToposReduction
-import Mettapedia.OSLF.Framework.BeckChevalleyOSLF
-import Mettapedia.OSLF.PresheafNativeType.PresheafSemantics
+module
+
+public import Mettapedia.OSLF.Framework.CategoryBridge
+public import Mettapedia.OSLF.Framework.ToposReduction
+public import Mettapedia.OSLF.Framework.BeckChevalleyOSLF
+public import Mettapedia.OSLF.PresheafNativeType.PresheafSemantics
 
 /-!
 # Topos/Internal-Language and TOGL Graph Bridge Endpoints
@@ -13,6 +15,9 @@ Canonical packaged bridges that expose:
 2. Graph-theoretic reduction views (TOGL-style edge semantics) as equivalent
    presentations of OSLF `◇`/`□` semantics.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.ToposTOGLBridge
 

@@ -1,4 +1,6 @@
-import Mettapedia.Protocols.Mail.Mailbox
+module
+
+public import Mettapedia.Protocols.Mail.Mailbox
 
 /-!
 # Automatic mail is not answered automatically
@@ -47,6 +49,8 @@ The theorems:
 Not modelled: timing, a responder's memory (RFC 3834 §2's once-per-period rule
 for personal responders), several envelope recipients, and message content.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

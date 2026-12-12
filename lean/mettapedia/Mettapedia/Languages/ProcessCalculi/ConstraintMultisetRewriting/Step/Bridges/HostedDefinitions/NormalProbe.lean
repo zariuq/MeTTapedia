@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.GroundCall
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.GroundCall
 
 /-!
 # Pattern-only source probes for the normal-form profile
@@ -8,6 +10,9 @@ under a distinct literal head, and returns a fixed held marker on a match.
 No reduction helper runs in the probe. Matching the wrapped terms has exactly
 the original solvability condition, including the actual branch constraints.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

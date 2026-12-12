@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.StructuralFundedAssays
+module
+
+public import Mettapedia.OSLF.Framework.StructuralFundedAssays
 
 /-!
 # Funded structural verdicts and retained payload distinctions
@@ -9,6 +11,8 @@ trees and origins are retained, and an underfunded successful predicate is
 distinguished from an actual refutation. A family of depth-zero tests
 exercises the traversal-price boundary independently of verdict truth.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

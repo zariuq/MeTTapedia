@@ -1,0 +1,4 @@
+; If X is a subset of Y, an element of X belongs to Y.
+(given X Set) (given Y Set) (given e Set)
+(hyp h (subset X Y)) (hyp member (in e X))
+(show subset-use (in e Y) (subset-elim h member))

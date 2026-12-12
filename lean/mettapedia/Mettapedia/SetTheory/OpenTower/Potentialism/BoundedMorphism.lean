@@ -1,9 +1,11 @@
-import Mettapedia.SetTheory.OpenTower.InternalTower
-import Mettapedia.SetTheory.OpenTower.Strength.StageFamilies
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Data.Nat.Find
-import Mathlib.SetTheory.Ordinal.Arithmetic
-import Mathlib.SetTheory.Ordinal.Principal
+module
+
+public import Mettapedia.SetTheory.OpenTower.InternalTower
+public import Mettapedia.SetTheory.OpenTower.Strength.StageFamilies
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.Nat.Find
+public import Mathlib.SetTheory.Ordinal.Arithmetic
+public import Mathlib.SetTheory.Ordinal.Principal
 
 /-!
 # Surjective bounded morphisms from the closed sets
@@ -18,6 +20,8 @@ each cluster but the last occupies one ω-block of closed sets, and the last clu
 occupies the remaining unbounded tail. The value at a closed set is the cluster element
 whose index is the position in that block, modulo the size of the cluster.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

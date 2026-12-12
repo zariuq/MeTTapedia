@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogFrontend
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogFrontend
 
 /-! Literal meaning is specified by source constructor spellings and
 character/escape derivations. Positional signed and unsigned literals denote
 their mathematical values within the declared 64-bit profile. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

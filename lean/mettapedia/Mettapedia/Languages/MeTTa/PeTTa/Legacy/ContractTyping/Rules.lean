@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Forall2
+module
+
+public import Mathlib.Data.List.Forall2
 
 /-!
 # Contract typing for PeTTa: values, types and the static rules
@@ -18,6 +20,8 @@ lists of conflicting atoms share only `()`; arrows conflict in a component (and 
 Not modelled: intersections from occurrence typing, partial applications as values, foreign
 values, metatypes, and `get-type` rules of the program.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

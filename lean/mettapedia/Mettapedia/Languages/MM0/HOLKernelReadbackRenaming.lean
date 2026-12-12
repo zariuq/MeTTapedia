@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MM0.HOLKernelLogicalFunctionReadback
-import Mettapedia.Logic.HOL.Syntax.DecidableEq
-import Mettapedia.Languages.MM0.HOLKernelJudgmentReadback
-import Mettapedia.Languages.MM0.HOLKernelRuleReadback
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelLogicalFunctionReadback
+public import Mettapedia.Logic.HOL.Syntax.DecidableEq
+public import Mettapedia.Languages.MM0.HOLKernelJudgmentReadback
+public import Mettapedia.Languages.MM0.HOLKernelRuleReadback
 
 /-!
 # Renaming and fresh-frame extension for native HOL readback
@@ -24,6 +26,8 @@ This law deliberately does not preserve failed readings; the bounded exact-map
 law above retains that stronger conclusion under its stronger hypotheses. Whole
 proof-tree admission through context-changing binding steps is separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MM0.HOLKernelTermReadback

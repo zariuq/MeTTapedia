@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.GraphTheory.BohmObservations
-import Mettapedia.GSLT.GraphTheory.HeadSearchAdequacy
+module
+
+public import Mettapedia.GSLT.GraphTheory.BohmObservations
+public import Mettapedia.GSLT.GraphTheory.HeadSearchAdequacy
 
 /-!
 # Bounded search as information about the mathematical Böhm tree
@@ -11,6 +13,8 @@ budget eventually recovers the uncapped mathematical observation exactly.
 Information is a partial order on finite trees, so an exact observation stays
 exact under every larger budget.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory
 

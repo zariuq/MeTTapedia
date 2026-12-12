@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedExecution
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternPlanCoverage
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedExecution
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternPlanCoverage
 
 /-! Exact positive pattern entry in every prepared provider epoch. The
 source program supplies its own actual selected row and admission proof;
 every publication recovers the source bindings and full continuation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

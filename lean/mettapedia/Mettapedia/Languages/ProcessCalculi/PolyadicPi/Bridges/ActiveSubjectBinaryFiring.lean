@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveSubjectFiring
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveSubjectFiring
 
 /-!
 # Actual endpoints of linear binary communications
@@ -9,6 +11,9 @@ guard suspended. It commutes with all static equations. Consequently a
 supplied communication on a subject with two nonpersistent active offers
 has exactly the endpoint obtained by updating the original process.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

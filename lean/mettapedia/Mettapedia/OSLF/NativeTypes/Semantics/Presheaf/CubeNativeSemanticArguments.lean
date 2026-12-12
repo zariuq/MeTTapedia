@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeSemanticOperations
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeSemanticOperations
 
 /-!
 # Native parameter substitution reads the actual code arguments
@@ -7,6 +9,9 @@ The two family arguments and all generated constructor arguments use the
 ordinary native telescope variable/readout protocol. Their ordered sections
 are compared to the independently constructed code maps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

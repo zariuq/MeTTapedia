@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Semantics.ModelProperties
-import Mettapedia.Logic.HOL.Embedding.ContextualHenkinSemantics
+module
+
+public import Mettapedia.Logic.HOL.Semantics.ModelProperties
+public import Mettapedia.Logic.HOL.Embedding.ContextualHenkinSemantics
 
 /-!
 # Isomorphism invariance of full-domain Henkin models
@@ -17,6 +19,8 @@ quantifiers of both models range over whole carriers, so the lifted
 equivalences need no admissibility condition. Standard models have full
 domains (`HenkinModel.fullDomains_standard`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

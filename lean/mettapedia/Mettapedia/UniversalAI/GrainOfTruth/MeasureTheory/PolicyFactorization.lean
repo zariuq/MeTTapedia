@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.MixtureMeasure
-import Mathlib.Topology.Algebra.InfiniteSum.Basic
+module
+
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.MixtureMeasure
+public import Mathlib.Topology.Algebra.InfiniteSum.Basic
 
 /-!
 # On-Policy Cylinder Factorization
@@ -16,6 +18,8 @@ It also gives the corresponding factorization for the on-policy Bayes mixture me
 
 These lemmas are the main algebraic input for the “posterior is a martingale under ξ^π” proof.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.PolicyFactorization
 

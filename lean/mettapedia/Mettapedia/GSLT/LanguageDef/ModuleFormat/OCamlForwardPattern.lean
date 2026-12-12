@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternControlStep
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternControlStep
 
 /-! Successful pattern and clause requests enable their actual prepared row
 at the retained pool occurrence, including repeated identical patterns.
 No first-occurrence lookup premise replaces that occurrence identity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

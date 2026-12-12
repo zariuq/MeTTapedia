@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.JsonImport
+module
+
+public import Mettapedia.Machines.TIsa.JsonImport
 
 /-!
 # The actual native 23-rule table
@@ -7,6 +9,9 @@ The elaborator imports the native export as literal constructors. The kernel
 checks every coordinate compiler certificate. The theorem concerns matching
 and conclusion production, with privileged C leaf publishers kept explicit.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096
@@ -39,15 +44,15 @@ theorem all_publishers_accounted (entry : Entry) (member : entry ∈ entries)
   entry.publish_reflects_source arguments output
     (checkedKernelTable_member entries table_checked entry member) published
 
-private def removeGuard (entry : Entry) : Entry :=
+def removeGuard (entry : Entry) : Entry :=
   if entry.id = 22 then {entry with plan := entry.plan.map fun plan => {plan with guards := plan.guards.drop 1}}
   else entry
 
-private def changeSpace (entry : Entry) : Entry :=
+def changeSpace (entry : Entry) : Entry :=
   if entry.id = 14 then {entry with plan := entry.plan.map fun plan => {plan with outputTag := plan.outputTag + 2}}
   else entry
 
-private def removeOutput (entry : Entry) : Entry :=
+def removeOutput (entry : Entry) : Entry :=
   if entry.id = 20 then {entry with plan := entry.plan.map fun plan => {plan with outputFields := plan.outputFields.drop 1}}
   else entry
 

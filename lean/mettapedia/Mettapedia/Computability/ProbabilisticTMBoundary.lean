@@ -1,5 +1,7 @@
-import Mettapedia.Computability.ProbabilisticTM
-import Mettapedia.Computability.ProbabilisticTMRefined
+module
+
+public import Mettapedia.Computability.ProbabilisticTM
+public import Mettapedia.Computability.ProbabilisticTMRefined
 
 /-!
 # Where the bounded experiments fail
@@ -14,6 +16,8 @@ and the constant machine has output probability one although its diagonal is
 empty. The prefix law that lets the budget grow is satisfied by the constant
 machine and fails for the projection code.
 -/
+
+@[expose] public section
 
 open MeasureTheory Measure Filter
 open scoped ENNReal NNReal

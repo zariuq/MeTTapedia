@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.X86ArithmeticCore
-import Mettapedia.Machines.TIsa.X86Normalize32
-import Mettapedia.Machines.TIsa.ScalarInstructions
+module
+
+public import Mettapedia.Machines.TIsa.X86ArithmeticCore
+public import Mettapedia.Machines.TIsa.X86Normalize32
+public import Mettapedia.Machines.TIsa.ScalarInstructions
 
 /-!
 # Complete t-ISA ADD/SUB templates with typed carrier normalization
@@ -9,6 +11,9 @@ Aliasing selects the actual core template. U32Z and I32S append their proved
 normalizers; U64 keeps the core result. The source operation remains the
 existing ScalarInstructions recipe, with protected-frame and supported-tag checks.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86TypedArithmetic

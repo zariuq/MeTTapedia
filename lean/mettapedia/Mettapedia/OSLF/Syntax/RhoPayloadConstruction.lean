@@ -1,4 +1,34 @@
-import Mettapedia.OSLF.Syntax.RhoPayloadExecutorComparison
+module
+
+public import Mettapedia.OSLF.Syntax.RhoPayloadExecutorComparison
+
+import all Mettapedia.OSLF.Syntax.RhoPayloadExecutorComparison
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Constructing names from open code
@@ -154,15 +184,14 @@ open Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep (RhoStep)
 
-private def zeroP : Pattern := .apply "PZero" []
 /-- `@0`, the parent's channel. -/
-private def parentChannel : Pattern := .apply "NQuote" [zeroP]
+def parentChannel : Pattern := .apply "NQuote" [zeroP]
 /-- `@{@0!(0)}`, the channel carrying the child's code. -/
-private def codeChannel : Pattern :=
+def codeChannel : Pattern :=
   .apply "NQuote" [.apply "POutput" [parentChannel, zeroP]]
 
 /-- `for(g <- code){*g} | code!(m!(0))` beneath the parent's input binding `m`. -/
-private def parentBody : Pattern :=
+def parentBody : Pattern :=
   .collection .hashBag
     [.apply "PInput" [codeChannel, .lambda none (.apply "PDrop" [.bvar 0])],
      .apply "POutput" [codeChannel, .apply "POutput" [.bvar 0, zeroP]]] none
@@ -267,3 +296,5 @@ end Birth
 #print axioms birth_presented
 
 end Mettapedia.OSLF.Binding.RhoPayloadPresentation
+
+end

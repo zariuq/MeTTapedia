@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ConstructorSupport
-import Mettapedia.OSLF.MeTTaIL.PatternCodeRecursion
+module
+
+public import Mettapedia.GSLT.LanguageDef.ConstructorSupport
+public import Mettapedia.OSLF.MeTTaIL.PatternCodeRecursion
 
 /-!
 # The action of a map of symbols, on codes
@@ -14,6 +16,8 @@ recursive on codes.
 So the term map of any map of declarations is tracked, on the terms of its
 source, by a primitive recursive function on codes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

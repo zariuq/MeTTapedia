@@ -1,0 +1,19 @@
+{
+  "clauses": ["gone","twin","twin","left","right","pair"],
+  "source": {
+    "gone":"(= (port-origin gone $z) (quote (remove-me $z)))",
+    "twin":"(= (port-origin $x $x) (quote (twin $x)))",
+    "left":"(= (port-origin a $y) (quote (left $y)))",
+    "right":"(= (port-origin $x b) (quote (right $x)))",
+    "pair":"(= (port-origin $x $y) (quote (pair $x $y)))"
+  },
+  "matches": {
+    "a a":{"twin":"(twin a)","left":"(left a)","pair":"(pair a a)"},
+    "a b":{"left":"(left b)","right":"(right a)","pair":"(pair a b)"},
+    "b b":{"twin":"(twin b)","right":"(right b)","pair":"(pair b b)"},
+    "z a":{"pair":"(pair z a)"},
+    "a z":{"left":"(left z)","pair":"(pair a z)"},
+    "b a":{"pair":"(pair b a)"},
+    "gone b":{"gone":"(remove-me b)","right":"(right gone)","pair":"(pair gone b)"}
+  }
+}

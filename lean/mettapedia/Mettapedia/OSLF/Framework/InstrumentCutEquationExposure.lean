@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.InstrumentCutReactions
-import Mettapedia.OSLF.Syntax.SortedConstructorPaddingRelativePushout
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentCutReactions
+public import Mettapedia.OSLF.Syntax.SortedConstructorPaddingRelativePushout
 
 /-!
 # Equation-class exposure by the original-cut probe contexts
@@ -10,6 +12,8 @@ property and complete target readout. Normalization transports that judgment
 through the earned based equivalence; root matching is equality of authored
 term classes, rather than a raw root inspection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

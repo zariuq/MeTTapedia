@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.SideChannelResolutionObstruction
-import Init.Omega
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+module
+
+public import Mettapedia.Computability.PNP.SideChannelResolutionObstruction
+public import Init.Omega
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # P vs NP crux: weighted advantage algebra
@@ -8,6 +10,8 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 This module isolates the raw doubled-advantage definition and its exact
 relationship with weighted correctness on the support.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

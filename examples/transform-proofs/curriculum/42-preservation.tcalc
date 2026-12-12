@@ -1,0 +1,7 @@
+; Every induction hypothesis names the smaller step and supplies its typing.
+(theorem preservation ()
+  ((s (step ?t ?u)) (h (typed empty ?t ?T))) (typed empty ?u ?T)
+  (induct s
+    (ST_AppAbs (val) (invert h (fn arg) (invert fn (body) (substitution body arg))))
+    (ST_App1 (left) (invert h (fn arg) (T_App (ih left fn) arg)))
+    (ST_App2 (val right) (invert h (fn arg) (T_App fn (ih right arg))))))

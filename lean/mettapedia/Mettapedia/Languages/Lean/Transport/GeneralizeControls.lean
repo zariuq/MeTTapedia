@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Lean.Transport.Generalize
+module
+
+public import Mettapedia.Languages.Lean.Transport.Generalize
+public meta import Mettapedia.Languages.Lean.Transport.Generalize
+
+public meta section
 
 /-!
 # Controls for the least general generalization of Lean terms
@@ -92,3 +97,5 @@ def forgedRefused : MetaM Bool := do
 #eval forgedRefused
 
 end Mettapedia.Languages.Lean.Transport.GeneralizeControls
+
+end

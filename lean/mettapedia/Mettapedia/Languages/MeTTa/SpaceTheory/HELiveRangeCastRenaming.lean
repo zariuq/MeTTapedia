@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawCastReplay
-import Mettapedia.Languages.MeTTa.HE.RawBindingRecordReadoutCoordinates
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeEntry
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawCastReplay
+public import Mettapedia.Languages.MeTTa.HE.RawBindingRecordReadoutCoordinates
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeEntry
 
 /-!
 # Corresponding cast occurrences return through both scopes
@@ -10,6 +12,8 @@ reads and membership. The correspondence does not require finite
 renewal of the record. Its replies still visit the inner check scope
 and the live outer caller in order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

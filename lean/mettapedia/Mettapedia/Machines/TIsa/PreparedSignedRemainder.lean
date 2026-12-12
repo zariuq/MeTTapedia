@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.PreparedLiteralRemainder
+module
+
+public import Mettapedia.Machines.TIsa.PreparedLiteralRemainder
 
 /-!
 # Signed and floor remainder of a prepared literal divisor
@@ -8,6 +10,8 @@ lowest signed input. The truncating remainder uses the dividend's sign.
 Floor remainder adds the divisor exactly when a nonzero truncating
 remainder has the opposite sign. A zero divisor declines.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -26,7 +30,7 @@ theorem magnitude_exact (word : Word) : (magnitude word).toNat = word.toInt.natA
   simp only [Comparison.evaluate, BitVec.slt_eq_decide, show (0 : Word).toInt = 0 by decide,
     decide_eq_true_eq, Binary.evaluate]
   by_cases negative : word.toInt < 0
-  · rw [if_pos negative]
+  · rw [ite_eq_left negative]
     have lower := BitVec.toInt_neg_iff.mp negative
     have positive : (0#64) < word := by
       change 0 < word.toNat
@@ -34,10 +38,10 @@ theorem magnitude_exact (word : Word) : (magnitude word).toNat = word.toInt.natA
     change ((0#64) - word).toNat = word.toInt.natAbs
     rw [BitVec.zero_sub, BitVec.toNat_neg_of_pos positive]
     have signed : word.toInt = (word.toNat : Int) - (2^64 : Nat) := by
-      rw [BitVec.toInt_eq_toNat_cond, if_neg (by omega)]
+      rw [BitVec.toInt_eq_toNat_cond, ite_eq_right (by omega)]
     rw [signed]
     omega
-  · rw [if_neg negative]
+  · rw [ite_eq_right negative]
     have upper : 2 * word.toNat < 2^64 := by
       have outside := mt BitVec.toInt_neg_iff.mpr negative
       omega
@@ -71,10 +75,10 @@ private theorem restore_magnitude (dividend divisor remainder : Word)
   simp only [Comparison.evaluate, Binary.evaluate, BitVec.slt_eq_decide,
     show (0 : Word).toInt = 0 by decide, decide_eq_true_eq]
   by_cases negative : dividend.toInt < 0
-  · rw [if_pos negative, negated, exactRemainder]
-    simpa only [if_pos negative] using fromAbs dividend.toInt divisor.toInt
-  · rw [if_neg negative, signed, exactRemainder]
-    simpa only [if_neg negative] using fromAbs dividend.toInt divisor.toInt
+  · rw [ite_eq_left negative, negated, exactRemainder]
+    simpa only [ite_eq_left negative] using fromAbs dividend.toInt divisor.toInt
+  · rw [ite_eq_right negative, signed, exactRemainder]
+    simpa only [ite_eq_right negative] using fromAbs dividend.toInt divisor.toInt
 
 def floorAdjustment (remainder divisor : Word) : Bool :=
   Comparison.notEqual.evaluate remainder 0 &&
@@ -100,14 +104,14 @@ private theorem floor_from_truncating (a d : Int) :
     simp [Int.fmod_eq_tmod, divides, zero]
   · have nonzero : a.tmod d ≠ 0 := mt Int.dvd_iff_tmod_eq_zero.mpr divides
     have signMatches : a.tmod d < 0 ↔ a < 0 := by
-      rw [← Int.sign_eq_neg_one_iff_neg, Int.sign_tmod, if_neg divides,
+      rw [← Int.sign_eq_neg_one_iff_neg, Int.sign_tmod, ite_eq_right divides,
         Int.sign_eq_neg_one_iff_neg]
     by_cases nonnegA : 0 ≤ a <;> by_cases nonnegD : 0 ≤ d <;>
       have trA : (a < 0) = (¬ 0 ≤ a) := propext (by omega) <;>
       have trD : (d < 0) = (¬ 0 ≤ d) := propext (by omega) <;>
       simp only [nonzero, true_and, signMatches, trA, trD, nonnegA, nonnegD,
-        not_true_eq_false, not_false_eq_true, iff_self, iff_true, iff_false, if_true, if_false,
-        Int.fmod_eq_tmod, if_neg divides, Int.add_zero]
+        not_true_eq_false, not_false_eq_true, iff_self, iff_true, iff_false, ite_true, ite_false,
+        Int.fmod_eq_tmod, ite_eq_right divides, Int.add_zero]
     · rw [Int.ofNat_natAbs_of_nonneg nonnegD]
     · have zero : d.toNat = 0 := by omega
       simp [zero]
@@ -141,14 +145,14 @@ theorem remainder_exact (flooring : Bool) (dividend divisor : Word) :
   rw [magnitude_exact divisor, magnitude_exact dividend] at absolute
   unfold remainder
   by_cases zero : divisor.toInt = 0
-  · rw [if_pos zero]
-    simp only [zero, Int.natAbs_zero, if_true] at absolute
+  · rw [ite_eq_left zero]
+    simp only [zero, Int.natAbs_zero, ite_true] at absolute
     cases done : PreparedLiteralRemainder.remainder (magnitude divisor) (magnitude dividend) with
     | none => rfl
     | some word => simp [done] at absolute
   · have natNonzero : divisor.toInt.natAbs ≠ 0 := by omega
-    rw [if_neg zero]
-    rw [if_neg natNonzero] at absolute
+    rw [ite_eq_right zero]
+    rw [ite_eq_right natNonzero] at absolute
     cases done : PreparedLiteralRemainder.remainder (magnitude divisor) (magnitude dividend) with
     | none => simp [done] at absolute
     | some word =>
@@ -160,19 +164,19 @@ theorem remainder_exact (flooring : Bool) (dividend divisor : Word) :
       change (if flooring && floorAdjustment truncated divisor then some (truncated + divisor)
         else some truncated).map BitVec.toInt = _
       cases flooring
-      · simp only [Bool.false_and, Bool.false_eq_true, if_false, Option.map_some, decoded]
-      · simp only [Bool.true_and, if_true, floor_adjustment_exact, decoded]
+      · simp only [Bool.false_and, Bool.false_eq_true, ite_false, Option.map_some, decoded]
+      · simp only [Bool.true_and, ite_true, floor_adjustment_exact, decoded]
         have math := floor_from_truncating dividend.toInt divisor.toInt
         dsimp at math
         split
         next adjust =>
           have result : dividend.toInt.tmod divisor.toInt + divisor.toInt =
-              dividend.toInt.fmod divisor.toInt := by simpa only [if_pos adjust] using math
+              dividend.toInt.fmod divisor.toInt := by simpa only [ite_eq_left adjust] using math
           have inRange := decode_in_range _ (floor_fits dividend divisor zero)
           simp only [Option.map_some, BitVec.toInt_add, decoded, result, Option.some.injEq]
           simpa only [BitVec.toInt_ofInt] using inRange
         next noAdjustment =>
           simp only [Option.map_some, decoded]
-          exact congrArg some (by simpa only [if_neg noAdjustment] using math)
+          exact congrArg some (by simpa only [ite_eq_right noAdjustment] using math)
 
 end Mettapedia.Machines.TIsa.PreparedSignedRemainder

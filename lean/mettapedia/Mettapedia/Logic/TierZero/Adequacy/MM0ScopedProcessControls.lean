@@ -1,6 +1,50 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0ScopedProcess
-import Mettapedia.Logic.TierZero.Adequacy.MM0ScopedArgumentControls
-import Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintReachesControls
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0ScopedProcess
+public import Mettapedia.Logic.TierZero.Adequacy.MM0ScopedArgumentControls
+public import Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintReachesControls
+
+public meta import Mettapedia.Logic.TierZero.Adequacy.MM0ScopedProcess
+import all Mettapedia.Logic.TierZero.Adequacy.MM0ScopedProcess
+public meta import Mettapedia.Logic.TierZero.Adequacy.MM0ScopedArgumentControls
+import all Mettapedia.Logic.TierZero.Adequacy.MM0ScopedArgumentControls
+public meta import Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintReachesControls
+import all Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintReachesControls
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Termination
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Actual natural request activation and full-catalog reachability controls
@@ -76,3 +120,5 @@ theorem constructor_congruence_activates_without_theorem_independence :
       (.congruence 0) congruenceArguments).isSome = true := by decide +kernel
 
 end Mettapedia.Logic.TierZero.Adequacy.MM0ScopedProcessControls
+
+end

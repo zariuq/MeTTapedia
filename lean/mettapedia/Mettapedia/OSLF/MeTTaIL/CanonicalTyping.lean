@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.CanonicalMatching
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CanonicalMatching
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
 
 /-!
 # Canonical forms keep typing
@@ -13,6 +15,9 @@ canonical captures of a typed assignment are typed.
 - `openPatternWellSorted_canon`: canonical forms keep well-sortedness;
 - `typedAssignment_canon`: canonical captures keep the declared sorts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -43,16 +48,12 @@ theorem matchesParameterRepresentation_bagStep {parameter : TermParam} {left rig
   cases parameter with
   | simple => trivial
   | abstractionNamed binder name type =>
-    obtain ⟨body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp matched
+    obtain ⟨_, body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp matched
     cases step with
-    | lambda _ => exact (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mpr ⟨_, rfl⟩
+    | lambda _ => exact (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mpr ⟨_, _, rfl⟩
   | multiAbstractionNamed binders name type =>
     cases step with
-    | multiLambda _ =>
-      rename_i binders' _ _ _
-      cases binders' with
-      | nil => trivial
-      | cons => simp [MatchesParameterRepresentation] at matched
+    | multiLambda _ => trivial
     | _ => simp [MatchesParameterRepresentation] at matched
 
 private theorem argumentsHaveTypes_middle {bound : List TypeExpr} {argument changed : Pattern}

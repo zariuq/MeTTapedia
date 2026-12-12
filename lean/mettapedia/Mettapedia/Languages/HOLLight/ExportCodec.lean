@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.ExportReplay
-import Mettapedia.Languages.HOLLight.ModelInterpretation
+module
+
+public import Mettapedia.Languages.HOLLight.ExportReplay
+public import Mettapedia.Languages.HOLLight.ModelInterpretation
 
 /-!
 # Structured source exports through the registered HOL calculus
@@ -9,6 +11,9 @@ Receiving those requests calls `ExportReplay.apply`; syntax decoding itself
 does not authorize a theorem. Constants and type operators are resolved to
 the actual provenance-bearing declarations produced by earlier admissions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

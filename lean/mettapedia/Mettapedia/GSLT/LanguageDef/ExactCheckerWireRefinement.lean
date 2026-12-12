@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
+module
+
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
 
 /-!
 # Exact refinement of encoded certificate checkers
@@ -14,6 +16,8 @@ Agreement only on encoder-produced inputs is deliberately weaker.  The
 negative control exhibits an implementation that agrees on every canonical
 input while accepting malformed input.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

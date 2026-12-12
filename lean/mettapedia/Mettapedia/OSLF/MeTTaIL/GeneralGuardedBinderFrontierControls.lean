@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderFrontierComparison
-import Mathlib.Tactic.FinCases
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderFrontierComparison
+public import Mathlib.Tactic.FinCases
 
 /-!
 # Actual frontier controls for the original guarded binder language
@@ -15,6 +17,9 @@ specified witnesses; they do not assert the lengths of the complete answer
 lists. Equation evidence remains separate from primitive firing origins. The
 two-tick control checks an actual suspended matcher before universe scanning.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

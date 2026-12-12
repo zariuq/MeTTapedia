@@ -1,6 +1,21 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualAntiFoundationComparison
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraQuotientControls
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetInterpretationControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualAntiFoundationComparison
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraQuotientControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetInterpretationControls
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualAntiFoundationComparison
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraQuotientControls
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetInterpretationControls
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Infinite and varying controls for contextual profile comparisons
@@ -328,3 +343,5 @@ theorem rooted_unfolding_criterion_does_not_supply_injective_actual_decoration (
 end AlternativeIdentification
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualProfileComparisonControls
+
+end

@@ -1,6 +1,8 @@
-import Mettapedia.Machines.Cursor.IndexedIntersection
-import Mettapedia.Machines.PolyCursor
-import Mathlib.Data.List.MinMax
+module
+
+public import Mettapedia.Machines.Cursor.IndexedIntersection
+public import Mettapedia.Machines.PolyCursor
+public import Mathlib.Data.List.MinMax
 
 /-!
 # Minimum-projection probing as an indexed intersection route
@@ -15,6 +17,8 @@ Index preparation, constant-time reader access and range lifetime must be
 justified by the caller. The comparison ledger includes every binary probe;
 it does not hide projection construction inside a unit-cost operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativePresheaf
-import Mettapedia.OSLF.Syntax.BindingTelescopeConstructorPresheaf
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativePresheaf
+public import Mettapedia.OSLF.Syntax.BindingTelescopeConstructorPresheaf
 
 /-!
 # Constructor-derived predicates over formed Agda contexts
@@ -13,6 +15,9 @@ These structural predicates and the static typing predicate are distinct.
 A constructor predicate alone supplies no typing derivation or declaration
 admission. The base remains the admitted raw context category.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -62,8 +67,9 @@ theorem constructor_preimage_image {s : Srt} (operator : Op s)
     preimage (constructorMap operator) (constructorPredicate operator predicate) = predicate := by
   apply Subfunctor.ext
   funext X
-  funext args
-  exact propext (constructor_member_iff operator predicate X args)
+  apply Set.ext
+  intro args
+  exact constructor_member_iff operator predicate X args
 
 theorem constructor_predicate_restrict {s : Srt} (operator : Op s)
     (predicate : Subfunctor (arguments (sig.arity operator)))

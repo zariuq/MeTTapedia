@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternPreservation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameSelectionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternPreservation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameSelectionControls
 
 /-!
 # Structural-fragment controls keep application more general than recovery
@@ -9,6 +11,8 @@ Repeated and compound arguments still graft correctly but lie outside the
 distinct-variable fragment. Noninjective renaming and unrestricted hole
 images provide two concrete failures of fragment preservation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.CachedSourceProfileTransport
-import Mettapedia.Languages.HOLLight.CachedSourceExpansionControls
+module
+
+public import Mettapedia.Languages.HOLLight.CachedSourceProfileTransport
+public import Mettapedia.Languages.HOLLight.CachedSourceExpansionControls
 
 /-!
 # Source-profile composition and refusal controls
@@ -9,6 +11,9 @@ truth and then reverses the equation by retained symmetry. A second retained
 symmetry composes through the same profile interface. Exact syntax checks
 refuse missing definitions, insufficient depth and derived-connective aliases.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

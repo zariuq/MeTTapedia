@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.CategoryOfElementsBaseChange
-import Mettapedia.TypeTheory.CategoryIndexedFamilyTypeFormers
+module
+
+public import Mettapedia.TypeTheory.CategoryOfElementsBaseChange
+public import Mettapedia.TypeTheory.CategoryIndexedFamilyTypeFormers
 
 /-!
 # Agreement with category-indexed CwF substitution
@@ -9,6 +11,8 @@ existing chosen substitution lift of the indexed-family CwF on their
 shared small-universe fragment. This prevents two different notions of
 dependent substitution from becoming independent authorities.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mathlib.Data.List.FinRange
-import Mathlib.Logic.Relation
-import Mettapedia.Logic.FinitaryRuleSystem.Tree
+module
+
+public import Mathlib.Data.List.FinRange
+public import Mathlib.Logic.Relation
+public import Mettapedia.Logic.FinitaryRuleSystem.Tree
 
 /-!
 # Premise permutations and replay invariance
@@ -15,6 +17,8 @@ The construction preserves arity, multiplicity, witnesses, conclusions, and
 node count.  It does not license exchange for order-sensitive rules and does
 not identify sharing graphs with duplicated trees.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

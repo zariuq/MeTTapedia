@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.WMCalculusNativeSpace
-import Mettapedia.OSLF.MeTTaIL.Match
+module
+
+public import Mettapedia.PLN.WorldModel.WMCalculusNativeSpace
+public import Mettapedia.OSLF.MeTTaIL.Match
 
 /-!
 # Binding-valued additive space observations
@@ -14,6 +16,9 @@ This result assumes the candidate list supplied with a query. It does not
 prove that a storage index enumerates all matching atoms or that every
 candidate is well scoped for a particular MeTTa dialect.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -41,7 +46,7 @@ abbrev BindingQuery := Pattern × List Pattern
 /-- Evidence is a bag of matcher-produced binding maps. -/
 abbrev BindingBag := Bindings → ℕ
 
-private abbrev wmLanguage : LanguageDef :=
+protected abbrev wmLanguage : LanguageDef :=
   wmExtVertexLanguageDefWithCong wmExtVertexMinimal
 
 /-- Multiplicity of one binding map in the matcher results for a candidate. -/
@@ -94,10 +99,10 @@ def bindingBagRewriteTransport
     (world : String → MSpace Pattern)
     (queryName : String → BindingQuery)
     (query : BindingQuery) (answers : BindingBag)
-    {Γ : languagePresheafObj wmLanguage}
-    {p q : Γ ⟶ languageProgramObj wmLanguage}
-    (step : (languageOperationalLambdaTheory wmLanguage).rewriteRel p q) :
-    FullPresheafGrothendieckHom wmLanguage
+    {Γ : languagePresheafObj WMCalculusNativeBindingSpace.wmLanguage}
+    {p q : Γ ⟶ languageProgramObj WMCalculusNativeBindingSpace.wmLanguage}
+    (step : (languageOperationalLambdaTheory WMCalculusNativeBindingSpace.wmLanguage).rewriteRel p q) :
+    FullPresheafGrothendieckHom WMCalculusNativeBindingSpace.wmLanguage
       (observationInContext
         (additiveReading (Ev := BindingBag) world queryName) .state
         (fun state => bindingAnswers state query = answers) Γ p)

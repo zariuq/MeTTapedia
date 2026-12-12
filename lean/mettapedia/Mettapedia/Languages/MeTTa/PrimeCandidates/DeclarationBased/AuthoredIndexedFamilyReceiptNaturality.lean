@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeIndexedFamilySource
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeNaturalVectorFamilySource
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeIndexedFamilySource
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeNaturalVectorFamilySource
 
 /-!
 # Substitution-natural authored/native indexed-family receipts
@@ -16,6 +18,9 @@ typed context morphisms and their native receipts agree exactly with direct
 transport in the native computation.  No checker or global conversion
 algorithm is introduced.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

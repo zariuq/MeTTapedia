@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Control.Dispatch
-import Mettapedia.GSLT.Control.PatternTerms
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangPrimitivesAnswers
-import Mettapedia.Languages.Erlang.Supervaluation
+module
+
+public import Mettapedia.GSLT.Control.Dispatch
+public import Mettapedia.GSLT.Control.PatternTerms
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangPrimitivesAnswers
+public import Mettapedia.Languages.Erlang.Supervaluation
 
 /-!
 # Erlang clause selection as a dispatch group
@@ -27,6 +29,9 @@ order-free combination of premises is the order-free combination of matches (`Ou
 Erlang's clause selection, for any verdicts of the guards. `lowered_iff_select`: the lowered positive rules answer
 exactly its decided outcomes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

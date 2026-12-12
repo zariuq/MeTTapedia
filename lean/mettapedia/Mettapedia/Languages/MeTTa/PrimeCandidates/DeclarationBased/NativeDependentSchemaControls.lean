@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeDependentSchemaInstantiation
-import Mettapedia.TypeTheory.UniverseLevel.AssignmentResolution
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeDependentSchemaInstantiation
+public import Mettapedia.TypeTheory.UniverseLevel.AssignmentResolution
 
 /-!
 # Constructed schema formation and capture controls
@@ -9,6 +11,8 @@ computing number model. Every tuple of levels yields a formed annotated
 instance. The physical controls distinguish simultaneous arguments, recursive
 assignments, argument permutations and the lowest default instance.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

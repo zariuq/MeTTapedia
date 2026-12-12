@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.AmbientQuotientSearch
-import Mettapedia.OSLF.MeTTaIL.PatternTokens
-import Mathlib.Logic.Encodable.Basic
+module
+
+public import Mettapedia.GSLT.Compilation.AmbientQuotientSearch
+public import Mettapedia.OSLF.MeTTaIL.PatternTokens
+public import Mathlib.Logic.Encodable.Basic
 
 /-! # Rule and congruence-site labels across ambient static equivalence
 
@@ -14,6 +16,9 @@ A finite supplied set gives sound positive answers. Enumerating the syntax
 and increasing the premise depth makes every finite labelled path visible in
 the limit. Failure at one budget is compatible with success at a larger one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.AmbientQuotientSearch.Labels

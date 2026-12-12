@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RuleInitiality
-import Mettapedia.TypeTheory.JudgmentEquationInitiality
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RuleInitiality
+public import Mettapedia.TypeTheory.JudgmentEquationInitiality
 
 /-!
 # Computation equations for the native quantifier rule grammar
@@ -14,6 +16,9 @@ Primitive declaration origins survive this quotient. This is equation-
 qualified rule-algebra initiality for the fixed-object-sort quantifier
 fragment, not initiality of a category with arbitrary type comprehension.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.SuccessorOrderArithmetic
+module
+
+public import Mettapedia.Logic.HOL.SuccessorOrderArithmetic
 
 /-!
 # Retained zero-or-successor coverage from natural induction
@@ -8,6 +10,9 @@ point. Coverage alone does not assert disjointness, injectivity or uniqueness.
 The retained construction is used when a vector lookup splits its position
 into the head case and a successor position in the tail.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

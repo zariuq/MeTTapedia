@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Bridges.HOL.BinaryEvidenceReadout
-import Mettapedia.PLN.Bridges.HOL.PLNHeytingHOLWorldModelBridge
-import Mettapedia.PLN.InferenceControl.CertifiedChaining.EstimatorEnvelope
+module
+
+public import Mettapedia.PLN.Bridges.HOL.BinaryEvidenceReadout
+public import Mettapedia.PLN.Bridges.HOL.PLNHeytingHOLWorldModelBridge
+public import Mettapedia.PLN.InferenceControl.CertifiedChaining.EstimatorEnvelope
 
 /-!
 # Tree-witness introspection for HOL/PLN bridges
@@ -11,6 +13,8 @@ numeric exactness needs, and cost readouts separate while reusing the already
 proved provenance, BinaryEvidence, estimator-envelope, and Heyting readout
 interfaces.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.Introspection
 

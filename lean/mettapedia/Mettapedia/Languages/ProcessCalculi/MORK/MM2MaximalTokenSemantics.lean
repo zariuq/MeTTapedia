@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.Parsing.ClassAwareParserPackEnumeration
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenHeightBound
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenSyntax
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2Surface
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareParserPackEnumeration
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenHeightBound
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenSyntax
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2Surface
+
+@[expose] public section
 
 /-!
 # Exact semantics of maximal-token MM2 syntax trees
@@ -1112,7 +1116,7 @@ theorem successful_render_has_exact_parser_square
     derivation := derivation
     lowering := elaborateCanonicalProgram program 0 safe }, rfl⟩
 
-private def pDollarXTree : CST :=
+def pDollarXTree : CST :=
   node "mm2:program-open" 0 3
     [node "mm2:open-atom-bare" 0 3
       [lexical "mm2:lex-bare-head" 'p' 0,
@@ -1127,7 +1131,7 @@ theorem pDollarX_is_one_symbol :
     elaborateRootCST pDollarXTree = .program [.symbol "p$x"] := by
   decide +kernel
 
-private def quotedRawTree : CST :=
+def quotedRawTree : CST :=
   node "mm2:program-closed" 0 6
     [node "mm2:closed-atom-quoted" 0 6
       [node "mm2:quoted-symbol" 0 6
@@ -1147,7 +1151,7 @@ theorem quoted_token_preserves_raw_spelling :
       .program [.symbol "\"a\\\"b\""] := by
   decide +kernel
 
-private def malformedOpenAtomTree : CST :=
+def malformedOpenAtomTree : CST :=
   node "mm2:program-open" 0 3
     [node "mm2:open-atom-bare" 0 1 [],
      node "mm2:program-after-open-end" 1 1]
@@ -1170,3 +1174,5 @@ theorem malformed_open_atom_tree_rejected :
 #print axioms malformed_open_atom_tree_rejected
 
 end Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenSemantics
+
+end

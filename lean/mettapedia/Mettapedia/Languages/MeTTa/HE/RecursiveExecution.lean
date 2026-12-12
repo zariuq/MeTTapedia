@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.RecursiveCorrectness
-import Mettapedia.Languages.MeTTa.HE.ModuleSpace
-import Mettapedia.GSLT.Distinction.SpanTransport
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RecursiveCorrectness
+public import Mettapedia.Languages.MeTTa.HE.ModuleSpace
+public import Mettapedia.GSLT.Distinction.SpanTransport
 
 /-!
 # Ordered execution and exact residuals of retained HE control
@@ -12,6 +14,9 @@ the first profile is pure and read-only. The contextual extension below
 also relates completed stateful source phases to retained world transitions.
 Local host completion remains separate from executing a host-service protocol.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -982,7 +987,7 @@ theorem binding_chain_function_retains_stack (space : Space) (dispatch : Spec.Ev
     Steps dispatch lookup policy
       ⟨space,.work (.minimal live scope caller (.expression .active [.symbol "function",Completed.Controls.bindingChainBody])
         Completed.Controls.argumentAliasFrame),stack,emitted⟩
-      ⟨space,.returning [(.symbol "B",Completed.Controls.argumentCastFrame)],stack,emitted⟩ :=
+      ⟨space,.returning [(.symbol "B",Completed.Controls.argumentUnifyFrame)],stack,emitted⟩ :=
   local_steps_lift (minimal_complete (Completed.Controls.binding_chain_function space dispatch lookup policy live scope caller) stack) emitted
 
 theorem chain_slot_write_refused
@@ -1115,11 +1120,11 @@ theorem saved_context_reads_reached_world {Context World : Type}
 
 namespace WorldIdentityControls
 
-private def initial : ModuleStore := fun _ => Space.empty
-private def marker : Atom := .symbol "seen-in-left"
-private def changed : ModuleStore := Function.update initial 0 (Space.empty.add marker)
+def initial : ModuleStore := fun _ => Space.empty
+def marker : Atom := .symbol "seen-in-left"
+def changed : ModuleStore := Function.update initial 0 (Space.empty.add marker)
 
-private def pendingAt (world : ModuleStore) (context : ModId) (task : Task) :
+def pendingAt (world : ModuleStore) (context : ModId) (task : Task) :
     WorldConfiguration ModId ModuleStore := ⟨world, context, .work task, [], []⟩
 
 /-- Equal current snapshots are possible for two distinct retained identities. -/
@@ -1205,7 +1210,7 @@ namespace WorldIdentityControls
 /-- A model host operation writes only the currently selected context and
 returns a logical acknowledgment. Its contract is a concrete store update;
 no evaluator or future result is supplied. This is not a native plugin claim. -/
-private def writer : WorldServices ModId ModuleStore where
+def writer : WorldServices ModId ModuleStore where
   contextPayload label := .int label
   nativeCall label before name function argument activation results after :=
     name = .symbol "world-test" ∧ function = .symbol "add" ∧
@@ -1864,23 +1869,23 @@ open Spec.Eval
 open Spec.Eval.Completed (Policy Result WorldEnvironment Frame)
 open RecursiveTasks.Contextual RecursiveMachine.Contextual
 
-private def environment (dispatch : Spec.Eval.GroundedDispatch) (lookup : Completed.CastLookup) :
+def environment (dispatch : Spec.Eval.GroundedDispatch) (lookup : Completed.CastLookup) :
     WorldEnvironment ModId ModuleStore :=
   ⟨fun world label => world label,writer,dispatch,lookup,.historical⟩
 
-private def writeFirst : Entry.Value :=
+def writeFirst : Entry.Value :=
   .expression .active [.symbol "call-native",.symbol "world-test",.symbol "add",.symbol "First"]
 
-private def writeSecond : Entry.Value :=
+def writeSecond : Entry.Value :=
   .expression .active [.symbol "call-native",.symbol "world-test",.symbol "add",.symbol "Second"]
 
-private def twoWrites : Entry.Value :=
+def twoWrites : Entry.Value :=
   .expression .active [.symbol "chain",writeFirst,.var "ignored",writeSecond]
 
-private def afterFirst (world : ModuleStore) (label : ModId) : ModuleStore :=
+def afterFirst (world : ModuleStore) (label : ModId) : ModuleStore :=
   Function.update world label ((world label).add (.symbol "First"))
 
-private def afterSecond (world : ModuleStore) (label : ModId) : ModuleStore :=
+def afterSecond (world : ModuleStore) (label : ModId) : ModuleStore :=
   Function.update (afterFirst world label) label (((afterFirst world label) label).add (.symbol "Second"))
 
 private theorem second_write_boundary (dispatch : Spec.Eval.GroundedDispatch) (lookup : Completed.CastLookup)
@@ -1911,7 +1916,7 @@ theorem two_writes_source (dispatch : Spec.Eval.GroundedDispatch) (lookup : Comp
   refine .chain ?_ (second_write_boundary dispatch lookup policy (afterFirst world label) label)
   exact .native (by simp [environment,writer,afterFirst,Entry.Value.erase])
 
-private def paused (world : ModuleStore) (label : ModId) : WorldConfiguration ModId ModuleStore :=
+def paused (world : ModuleStore) (label : ModId) : WorldConfiguration ModId ModuleStore :=
   ⟨afterFirst world label,label,.returning [(.symbol "ack",Frame.empty)],
     [.boundaryBatch [] [] none (.chain "ignored" writeSecond)],[]⟩
 
@@ -2270,7 +2275,7 @@ theorem binding_chain_retained (space : Space) (dispatch : Spec.Eval.GroundedDis
       ⟨space,.work (.minimal live scope caller
         (.expression .active [.symbol "function",Completed.Controls.bindingChainBody])
         Completed.Controls.argumentAliasFrame),stack,emitted⟩ []
-      (.exhausted ⟨space,.returning [(.symbol "B",Completed.Controls.argumentCastFrame)],stack,emitted⟩) := by
+      (.exhausted ⟨space,.returning [(.symbol "B",Completed.Controls.argumentUnifyFrame)],stack,emitted⟩) := by
   obtain ⟨fuel, events, path, history⟩ := steps_exhausted
     (Controls.binding_chain_function_retains_stack space dispatch lookup policy live scope caller stack emitted)
   have eventsNil : events = [] := List.append_cancel_left
@@ -2286,8 +2291,8 @@ theorem binding_chain_completed (space : Space) (dispatch : Spec.Eval.GroundedDi
       ⟨space,.work (.minimal live scope caller
         (.expression .active [.symbol "function",Completed.Controls.bindingChainBody])
         Completed.Controls.argumentAliasFrame),[],emitted⟩
-      [(.symbol "B",Completed.Controls.argumentCastFrame)]
-      (.finished (emitted ++ [(.symbol "B",Completed.Controls.argumentCastFrame)])) := by
+      [(.symbol "B",Completed.Controls.argumentUnifyFrame)]
+      (.finished (emitted ++ [(.symbol "B",Completed.Controls.argumentUnifyFrame)])) := by
   obtain ⟨fuel, path⟩ := binding_chain_retained space dispatch lookup policy live scope caller [] emitted
   refine ⟨fuel + 2, ?_⟩
   simpa only [List.nil_append, List.append_nil] using
@@ -2407,14 +2412,14 @@ theorem binding_chain_keeps_duplicate (space : Space) (dispatch : Spec.Eval.Grou
     ∃ fuel, Derivation (Rule dispatch lookup policy) fuel
       ⟨space,.work (.minimal live scope caller
         (.expression .active [.symbol "function",Completed.Controls.bindingChainBody])
-        Completed.Controls.argumentAliasFrame),[],[(.symbol "B",Completed.Controls.argumentCastFrame)]⟩
-      [(.symbol "B",Completed.Controls.argumentCastFrame)]
-      (.finished [(.symbol "B",Completed.Controls.argumentCastFrame),
-        (.symbol "B",Completed.Controls.argumentCastFrame)]) ∧
-      (publicAnswers publicScope [(.symbol "B",Completed.Controls.argumentCastFrame),
-        (.symbol "B",Completed.Controls.argumentCastFrame)]).card = 2 := by
+        Completed.Controls.argumentAliasFrame),[],[(.symbol "B",Completed.Controls.argumentUnifyFrame)]⟩
+      [(.symbol "B",Completed.Controls.argumentUnifyFrame)]
+      (.finished [(.symbol "B",Completed.Controls.argumentUnifyFrame),
+        (.symbol "B",Completed.Controls.argumentUnifyFrame)]) ∧
+      (publicAnswers publicScope [(.symbol "B",Completed.Controls.argumentUnifyFrame),
+        (.symbol "B",Completed.Controls.argumentUnifyFrame)]).card = 2 := by
   obtain ⟨fuel, path⟩ := binding_chain_completed space dispatch lookup policy live scope caller
-    [(.symbol "B",Completed.Controls.argumentCastFrame)]
+    [(.symbol "B",Completed.Controls.argumentUnifyFrame)]
   exact ⟨fuel, path, publicAnswers_card publicScope _⟩
 
 /-- Replacing duplicate occurrences by their support set is not this observer. -/

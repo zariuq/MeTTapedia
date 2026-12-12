@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredOperationalProfile
-import Mettapedia.OSLF.Syntax.IntrinsicScopedAuthoredClassifiedReduction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredOperationalProfile
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedAuthoredClassifiedReduction
 
 /-!
 # The scoped polyadic runtime in the existing operational classification
@@ -11,6 +13,9 @@ the runtime's equation closure makes the choice irrelevant. This supplies
 the comparison with the existing classifying-model construction, rather than
 postulating a new operational interpretation as its own specification.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

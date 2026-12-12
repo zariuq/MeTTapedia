@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardState
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardTrial
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardState
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardTrial
+
+@[expose] public section
 
 /-!
 # One native scan of normalized guard occurrences
@@ -311,7 +315,7 @@ theorem Plan.of_all (q : Query) {size : ℕ} (tag : Fin size → Observation) (f
     (all : ∀ i, fits i) (ordinal count : ℕ) (bound : ordinal ≤ size) : Plan q tag fits ordinal count := by
   generalize eq : size - ordinal = distance
   induction distance using Nat.strong_induction_on generalizing ordinal count with
-  | h n ih =>
+  | ind n ih =>
     by_cases ended : ordinal = size
     · subst ordinal; exact .exhausted
     · let i : Fin size := ⟨ordinal, by omega⟩
@@ -428,3 +432,5 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     exact bit.trans (congrArg (fun ok => some (booleanWord ok)) said.symm)
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardLoop
+
+end

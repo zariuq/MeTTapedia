@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.RetractionDependentDescent
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeSubstitution
+module
+
+public import Mettapedia.TypeTheory.RetractionDependentDescent
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeSubstitution
 
 /-!
 # Dependent access through an actual rho quotation
@@ -13,6 +15,9 @@ admits an origin satisfying the predicate and retains that origin in its
 receipt. Reflecting a particular supplied origin additionally requires
 compatibility with all processes quoting to the same name.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

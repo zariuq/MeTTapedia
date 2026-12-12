@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Presentation.ContextData
+module
+
+public import Mettapedia.Languages.MM0.Presentation.ContextData
 
 /-!
 # Occurrence lists representing MM0 support
@@ -9,6 +11,8 @@ the independently specified support. Undefined variables cause refusal;
 an empty, successfully computed support is a different outcome. This is
 occurrence support, not the binder-sensitive free-variable calculation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

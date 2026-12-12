@@ -1,8 +1,13 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeEnergyObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeEnergyObstruction
 
 /-!
 # Regression Checks for Finite-Mode Energy Obstructions
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

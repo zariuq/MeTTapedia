@@ -1,5 +1,7 @@
-import Mettapedia.Logic.AnytimeEvidence
-import Mettapedia.TypeTheory.CertificateGSLTSearchAuthorityBoundary
+module
+
+public import Mettapedia.Logic.AnytimeEvidence
+public import Mettapedia.TypeTheory.CertificateGSLTSearchAuthorityBoundary
 
 /-!
 # Monotone evidence from replayed certificate-GSLT search
@@ -20,6 +22,9 @@ Thus finite search accelerates discovery without becoming the definition of
 the underlying logic.  No Horn, first-order, higher-order, global finiteness,
 or termination assumption is made.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

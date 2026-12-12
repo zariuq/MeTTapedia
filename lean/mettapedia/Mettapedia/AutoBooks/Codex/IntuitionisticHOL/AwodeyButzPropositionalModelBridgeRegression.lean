@@ -1,5 +1,9 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzPropositionalModelBridge
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.LowerBoundExtensionRegression
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzPropositionalModelBridge
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.LowerBoundExtensionRegression
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

@@ -1,5 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.ModelTheory
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.ModelTheory
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.ModelTransport
 

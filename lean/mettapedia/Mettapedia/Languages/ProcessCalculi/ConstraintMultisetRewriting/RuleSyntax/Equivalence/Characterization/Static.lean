@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.Atoms
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.Atoms
 
 /-!
 # The static part of the congruence, at one frame: exactly the static equivalence of states
@@ -39,6 +41,8 @@ A program that mentions every constant could answer the probe by itself; `Absorp
 bound is then needed, even for positive programs. The clauses are spelled out in `static_iff_clauses`.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization
@@ -63,7 +67,7 @@ def Bounded (P : Program Tm) : Prop :=
   ∃ B : ℕ, ∀ r ∈ P, ∀ t ∈ r.terms, ∀ k : ℕ, t = .const k → k < B
 
 theorem bounded_empty : Bounded (∅ : Program Tm) :=
-  ⟨0, fun r member => absurd member (Set.notMem_empty r)⟩
+  ⟨0, fun _ member => absurd member Program.notMem_empty⟩
 
 /-- **Statically equivalent states are congruent with every program.** -/
 theorem congruent_of_static (P : Program Tm) {s t : State Tm ℕ} (static : Static s t) :
@@ -142,10 +146,10 @@ theorem models_of_congruent {P P' : Program Tm} {s t : State Tm ℕ} (related : 
     have two := agree e.2 (mem_mentioned.mpr (Or.inr (Or.inl (List.mem_map_of_mem member))))
     have equated : Subst.applyTerm τ e.1 = Subst.applyTerm τ e.2 := knownT e member
     exact separated (one.symm.trans (equated.trans two))
-  have told : Cong ⟨P ∪ {idle}, tellState s T⟩ ⟨P' ∪ {idle}, tellState t T⟩ :=
+  have told : Cong ⟨P + {idle}, tellState s T⟩ ⟨P' + {idle}, tellState t T⟩ :=
     (related.tell fun _ => T).addRules {idle}
-  exact stuck_of_unsolvable (S := ⟨P' ∪ {idle}, tellState t T⟩) right
-    (told.moves (idle_moves (Set.mem_union_right _ (Set.mem_singleton _)) _ left))
+  exact stuck_of_unsolvable (S := ⟨P' + {idle}, tellState t T⟩) right
+    (told.moves (idle_moves (Program.mem_add.mpr (.inr (Program.mem_singleton.mpr rfl))) _ left))
 
 /-- **Congruent states have knowledges with the same solutions**, beside any programs. -/
 theorem equivalent_of_congruent {P P' : Program Tm} {s t : State Tm ℕ}
@@ -287,7 +291,7 @@ theorem matchesAt_pinned {s : State Tm ℕ} {σ₀ τ : Subst atoms}
 
 /-- **The probe fires** at a state whose rows a solution pins, with the count at that solution. -/
 theorem probe_admitted {P : Program Tm} {k z : ℕ} {u : State Tm ℕ} {σ₀ : Subst atoms}
-    (member : probe k (countAt σ₀ u k) z ∈ P) (solvable : X.Solvable (a := PUnit.unit) u.knowledge)
+    (member : P.Occurrences (probe k (countAt σ₀ u k) z)) (solvable : X.Solvable (a := PUnit.unit) u.knowledge)
     (pinned : ∀ τ : Subst atoms, X.Models (a := PUnit.unit) (b := PUnit.unit) τ u.knowledge →
       ∀ o ∈ u.present, Subst.applyTerm τ (u.label o) = Subst.applyTerm σ₀ (u.label o))
     {m : ℕ} (fresh : m ∉ u.present) :
@@ -357,7 +361,7 @@ theorem count_of_probe {P : Program Tm} {k n z : ℕ} {v : State Tm ℕ}
 
 /-- The left result of the probe shows the barb of its row. -/
 theorem probe_barb {P : Program Tm} {k z : ℕ} {u : State Tm ℕ} {σ₀ : Subst atoms}
-    (member : probe k (countAt σ₀ u k) z ∈ P) {m : ℕ}
+    (member : P.Occurrences (probe k (countAt σ₀ u k) z)) {m : ℕ}
     (admitted : (⟨probe k (countAt σ₀ u k) z, member, PUnit.unit, Subst.id atoms, ⟨[], [], [m]⟩, []⟩ :
       Firing ℕ E P u.frame).Admits X u) :
     MayBarb X (pat (c z)) ((⟨probe k (countAt σ₀ u k) z, member, PUnit.unit, Subst.id atoms,
@@ -373,7 +377,7 @@ theorem probe_barb {P : Program Tm} {k z : ℕ} {u : State Tm ℕ} {σ₀ : Subs
 
 /-- The left result of the probe shows no barb of a constant above every pinned value. -/
 theorem probe_no_barb {P : Program Tm} {k z z' : ℕ} {u : State Tm ℕ} {σ₀ : Subst atoms}
-    (member : probe k (countAt σ₀ u k) z ∈ P) {m : ℕ}
+    (member : P.Occurrences (probe k (countAt σ₀ u k) z)) {m : ℕ}
     (pinned : ∀ τ : Subst atoms, X.Models (a := PUnit.unit) (b := PUnit.unit) τ u.knowledge →
       ∀ o ∈ u.present, Subst.applyTerm τ (u.label o) = Subst.applyTerm σ₀ (u.label o))
     (below : ∀ o ∈ u.present, Subst.applyTerm σ₀ (u.label o) ≠ c z') (different : z ≠ z') :

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.PaidProbeCampaign
+module
+
+public import Mettapedia.GSLT.Causality.PaidProbeCampaign
 
 /-!
 # Extra funding for supplied paid probe histories
@@ -10,6 +12,8 @@ unchanged. Sequential campaign replay threads the enlarged remaining purse
 through those same supplied rounds. This does not select a new schedule or
 claim that arbitrary executions become more informative with more funding.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

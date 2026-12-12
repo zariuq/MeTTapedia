@@ -1,11 +1,13 @@
-import Mathlib.CategoryTheory.Elements
-import Mathlib.CategoryTheory.FiberedCategory.Cocartesian
-import Mathlib.CategoryTheory.Monad.Products
-import Mettapedia.GSLT.LanguageDef.SemanticService
-import Mettapedia.GSLT.LanguageDef.IndexedCheckerOperational
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.IndexedLanguageChange
+module
+
+public import Mathlib.CategoryTheory.Elements
+public import Mathlib.CategoryTheory.FiberedCategory.Cocartesian
+public import Mathlib.CategoryTheory.Monad.Products
+public import Mettapedia.GSLT.LanguageDef.SemanticService
+public import Mettapedia.GSLT.LanguageDef.IndexedCheckerOperational
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.IndexedLanguageChange
 
 /-!
 # Data indexed by validated language presentations
@@ -25,6 +27,9 @@ Raw syntax admission is not the comonad counit.  SemanticService's checking mode
 entry into an admitted Data fibre; the counit then exposes an already-admitted
 payload without an interior replay.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.DataFibration
 

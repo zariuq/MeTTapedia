@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaLongExistence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaLongExistence
 
 /-!
 # η-long normal forms under renaming and weakening
@@ -18,6 +20,8 @@ reflected.
 With uniqueness (R88), the normal form of a renamed term is the renamed normal form, up to heads
 (`normalForm_rename_unique`, `long_type_rename_unique`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

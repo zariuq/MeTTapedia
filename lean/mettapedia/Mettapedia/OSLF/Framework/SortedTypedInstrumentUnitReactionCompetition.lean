@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentOriginalProbeTargetSupport
-import Mettapedia.OSLF.Syntax.SortedCommutativeSeparatedRootIPO
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentOriginalProbeTargetSupport
+public import Mettapedia.OSLF.Syntax.SortedCommutativeSeparatedRootIPO
 
 /-!
 # Actual typed unit-rule competition with a complete get assay
@@ -10,6 +12,8 @@ places it beside the entire typed get assay. The frame-versus-parallel IPO
 universal property proves the competing firing, retaining its supplied
 origin, full heterogeneous bundle, whole assay and original reactum.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

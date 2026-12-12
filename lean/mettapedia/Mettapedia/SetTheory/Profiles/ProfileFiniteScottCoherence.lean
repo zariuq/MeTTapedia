@@ -1,4 +1,8 @@
-import Mettapedia.SetTheory.Profiles.ProfileFiniteScottCollapse
+module
+
+public import Mettapedia.SetTheory.Profiles.ProfileFiniteScottCollapse
+
+@[expose] public section
 
 /-!
 # Coherent finite quotient comparisons
@@ -645,3 +649,5 @@ theorem recount_padding_identifies :
 end Controls
 
 end Mettapedia.SetTheory.Profiles.ProfileFiniteScottCoherence
+
+end

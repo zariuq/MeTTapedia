@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.RuntimeExec
-import Mettapedia.Languages.MeTTa.PeTTa.MinimalInstructions
-import Mettapedia.Languages.MeTTa.PeTTa.LPSoundness
+module
+
+public import Mettapedia.Languages.MeTTa.RuntimeExec
+public import Mettapedia.Languages.MeTTa.PeTTa.MinimalInstructions
+public import Mettapedia.Languages.MeTTa.PeTTa.LPSoundness
 
 /-!
 # PeTTa Core Fragment
@@ -24,14 +26,17 @@ Negative example:
   excludes `.subst`-driven runtime reduction.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.PeTTa.CoreFragment
 
 open Mettapedia.Languages.MeTTa.RuntimeExec
 open Mettapedia.Languages.ProcessCalculi.MORK
 
-private abbrev ILPattern := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
-private abbrev ILRewriteRule := Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule
-private abbrev ILBindings := Mettapedia.OSLF.MeTTaIL.Match.Bindings
+protected abbrev ILPattern := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
+abbrev ILRewriteRule := Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule
+abbrev ILBindings := Mettapedia.OSLF.MeTTaIL.Match.Bindings
 
 /-- A PeTTa rule belongs to the current core fragment exactly when:
 - it satisfies the existing safe/runtime-side fragment check, and
@@ -47,15 +52,15 @@ This is the maximal low-risk fragment that already aligns with the current
 claim coverage for substitution-heavy runtime steps.
 -/
 inductive PeTTaCoreStep (s : Mettapedia.Languages.MeTTa.PeTTa.PeTTaSpace) :
-    ILPattern → ILPattern → Prop where
-  | evalStep (r : ILRewriteRule) (bs : ILBindings) (p q : ILPattern)
+    CoreFragment.ILPattern → CoreFragment.ILPattern → Prop where
+  | evalStep (r : ILRewriteRule) (bs : ILBindings) (p q : CoreFragment.ILPattern)
       (hr : r ∈ s.rules)
       (hprem : r.premises = [])
       (hm : bs ∈ Mettapedia.OSLF.MeTTaIL.Match.matchPattern r.left p)
       (hq : Mettapedia.OSLF.MeTTaIL.Match.applyBindings bs r.right = q)
       (hcore : pettaCoreRule r) :
       PeTTaCoreStep s (.apply "eval" [p]) q
-  | evalcStep (r : ILRewriteRule) (bs : ILBindings) (p q : ILPattern)
+  | evalcStep (r : ILRewriteRule) (bs : ILBindings) (p q : CoreFragment.ILPattern)
       (hr : r ∈ s.rules)
       (hprem : r.premises = [])
       (hm : bs ∈ Mettapedia.OSLF.MeTTaIL.Match.matchPattern r.left p)
@@ -98,7 +103,7 @@ no-premise rule-application fragment. -/
 /-- Forget the core-fragment restriction back to the full PeTTa small-step
 relation. -/
 theorem toMeTTaStep {s : Mettapedia.Languages.MeTTa.PeTTa.PeTTaSpace}
-    {p q : ILPattern} (h : PeTTaCoreStep s p q) :
+    {p q : CoreFragment.ILPattern} (h : PeTTaCoreStep s p q) :
     Mettapedia.Languages.MeTTa.PeTTa.MeTTaStep s p q := by
   cases h with
   | evalStep r bs p q hr hprem hm hq _ =>
@@ -109,7 +114,7 @@ theorem toMeTTaStep {s : Mettapedia.Languages.MeTTa.PeTTa.PeTTaSpace}
 /-- Star closure in the core fragment forgets to star closure in the full PeTTa
 runtime relation. -/
 theorem toMeTTaStepStar {s : Mettapedia.Languages.MeTTa.PeTTa.PeTTaSpace}
-    {p q : ILPattern} (h : PeTTaCoreStepStar s p q) :
+    {p q : CoreFragment.ILPattern} (h : PeTTaCoreStepStar s p q) :
     Relation.ReflTransGen (Mettapedia.Languages.MeTTa.PeTTa.MeTTaStep s) p q := by
   induction h with
   | refl =>
@@ -121,7 +126,7 @@ theorem toMeTTaStepStar {s : Mettapedia.Languages.MeTTa.PeTTa.PeTTaSpace}
 firing boundary. -/
 theorem evalStep_toMorkSourceFire
     {s : Mettapedia.Languages.MeTTa.PeTTa.PeTTaSpace}
-    {r : ILRewriteRule} {bs : ILBindings} {p q : ILPattern}
+    {r : ILRewriteRule} {bs : ILBindings} {p q : CoreFragment.ILPattern}
     (hr : r ∈ s.rules)
     (hprem : r.premises = [])
     (hm : bs ∈ Mettapedia.OSLF.MeTTaIL.Match.matchPattern r.left p)
@@ -161,7 +166,7 @@ firing boundary.  Operationally this is the same source-rule application shape
 as `eval`; the difference is only the outer control symbol. -/
 theorem evalcStep_toMorkSourceFire
     {s : Mettapedia.Languages.MeTTa.PeTTa.PeTTaSpace}
-    {r : ILRewriteRule} {bs : ILBindings} {p q : ILPattern}
+    {r : ILRewriteRule} {bs : ILBindings} {p q : CoreFragment.ILPattern}
     (hr : r ∈ s.rules)
     (hprem : r.premises = [])
     (hm : bs ∈ Mettapedia.OSLF.MeTTaIL.Match.matchPattern r.left p)

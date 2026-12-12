@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Exact
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Exact
 
 /-!
 # Alpha-exact observations for runtime type packages
@@ -13,6 +15,9 @@ The relation is structural and executable-independent.  In particular, it
 does not choose a canonical private spelling.  Candidate scans may use it
 under negation only after proving their match and arrow-skeleton invariance.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Alpha
 

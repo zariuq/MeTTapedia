@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceDisplayedTerms
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.NativeTraceReductionBoundary
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceDisplayedTerms
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.NativeTraceReductionBoundary
 
 /-!
 # Equal HOL set codes do not identify object derivations
@@ -13,6 +15,9 @@ not preserve the smaller object judgment.
 The controls concern the existing semantic relation, not formed native
 typing, conversion, source HOL typing, or a runtime checker.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

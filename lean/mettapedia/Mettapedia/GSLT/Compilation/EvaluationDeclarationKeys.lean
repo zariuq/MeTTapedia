@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationSourceTraversal
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationSourceTraversal
 
 /-! # Declaration keys used by the evaluator emitter
 
@@ -6,6 +8,9 @@ The tag before the first underscore identifies a control family. A frame's
 decimal suffix identifies its stage; a contraction's decimal prefix identifies
 its source-rule occurrence, even if a guest label or sort contains underscores.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 namespace DeclarationKeys

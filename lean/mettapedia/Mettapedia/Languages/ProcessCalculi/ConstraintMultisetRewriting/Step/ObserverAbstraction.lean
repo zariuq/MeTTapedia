@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverFirstOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverFirstOrder
 
 /-!
 # Equivalence relative to a record, and which probes it needs
@@ -27,6 +29,8 @@ occurrences of one configuration to the other.
   (`Observation.pointwiseEquivalent_iff_supported`); for sighted sets the probe class must also
   count inside the recorded sets.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

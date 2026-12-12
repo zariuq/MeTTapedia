@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotReadExecution
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotReadExecution
 
 /-!
 # Original context weakening through the actual canonical private snapshot
@@ -9,6 +11,9 @@ adds the actual private snapshot read and consults its finite context and
 canonical inclusion lookups. It never decides derivability or replays source
 admissions. Old immutable context IDs remain usable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.MathdataKernel
-import Mettapedia.Languages.Megalodon.MathdataTypeFormation
+module
+
+public import Mettapedia.Languages.Megalodon.MathdataKernel
+public import Mettapedia.Languages.Megalodon.MathdataTypeFormation
 
 /-!
 # Ordinary hypotheses and prefix-polymorphic propositions
@@ -20,6 +22,8 @@ environment admits a raw proof whose inferred proposition is unformed. The
 source document admission boundary separately checks its declared proposition;
 these controls distinguish that boundary from raw proof comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

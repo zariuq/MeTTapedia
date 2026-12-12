@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Cost.RegionBoundaryEvidence
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.RegionBoundaryEvidence
 
 /-!
 # Typed pullback along retained occurrence origins
@@ -9,6 +11,9 @@ entire immutable key. Pullback constructs the target current-value vector,
 including its actual typing and reflective scope witnesses. This does not
 infer an origin function from compact patterns or establish a source rewrite.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

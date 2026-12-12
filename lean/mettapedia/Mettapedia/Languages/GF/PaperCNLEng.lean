@@ -7,8 +7,12 @@ PaperCNLLatex.lean.
 
 Phase D of the GF-aligned English plan.
 -/
+module
 
-import Mettapedia.Languages.GF.PaperCNL
+public import Mettapedia.Languages.GF.PaperCNL
+public meta import Mettapedia.Languages.GF.PaperCNL
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.PaperCNLEng
 
@@ -16,17 +20,17 @@ open Mettapedia.Languages.GF.PaperCNL
 
 /-! ## Atom Linearization -/
 
-private def linCitation (c : Citation) : String :=
+def linCitation (c : Citation) : String :=
   c.author ++ " (" ++ toString c.year ++ ")"
 
-private def linLeanRef (r : LeanRef) : String :=
+def linLeanRef (r : LeanRef) : String :=
   if r.theorem_.isEmpty then r.file
   else r.file ++ ":" ++ r.theorem_
 
-private def linMathExpr (m : MathExpr) : String :=
+def linMathExpr (m : MathExpr) : String :=
   m.tex
 
-private def linEnvKind : EnvKind → String
+def linEnvKind : EnvKind → String
   | .theorem_ => "Theorem"
   | .lemma_ => "Lemma"
   | .proposition => "Proposition"
@@ -38,7 +42,7 @@ private def linEnvKind : EnvKind → String
 
 /-! ## Claim Linearization -/
 
-private def linClaim : Claim → String
+def linClaim : Claim → String
   | .text s => s
   | .withMath before m after => before ++ linMathExpr m ++ after
   | .leanProven stmt ref =>
@@ -48,7 +52,7 @@ private def linClaim : Claim → String
 
 /-! ## Environment Linearization -/
 
-private def linTheoremEnv (e : TheoremEnv) : String :=
+def linTheoremEnv (e : TheoremEnv) : String :=
   let header := linEnvKind e.kind ++
     (if e.name.isEmpty then "" else " (" ++ e.name ++ ")")
   let stmt := e.statement ++

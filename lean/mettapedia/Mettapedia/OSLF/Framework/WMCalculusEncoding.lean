@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.WMCalculusOSLFBridge
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusOSLFBridge
 
 /-!
 # WM Calculus — Encoding Faithfulness on Image
@@ -27,6 +29,9 @@ concrete `Pattern` representation via the `wmCoreLanguageDef`.
 - `TypeSynthesis.lean` — `langReduces`
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.OSLF.Framework.WMCalculusEncoding
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -38,7 +43,7 @@ open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 open Mettapedia.OSLF.Framework.WMCalculusLanguageDef
 open Mettapedia.OSLF.Framework.WMCalculusOSLFBridge
 
-private def wmCoreEquationPredicate (predicate : Pattern → Prop) :
+def wmCoreEquationPredicate (predicate : Pattern → Prop) :
     EquationPredicate (langGSLT wmCoreLanguageDef) :=
   equationPredicateOfEquationFree (by rfl) predicate
 

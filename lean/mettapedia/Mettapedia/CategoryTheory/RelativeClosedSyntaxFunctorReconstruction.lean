@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorReconstructionConstructors
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorReconstructionConstructors
 
 /-!
 # Reconstruction of every generated relative closed expression
@@ -9,6 +11,8 @@ normalized functor image. Equation cases use their genuine typed source
 quotient classes, so equalizer guards are reconstructed from the retained
 commutativity trees. Declaration realization is a later consequence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

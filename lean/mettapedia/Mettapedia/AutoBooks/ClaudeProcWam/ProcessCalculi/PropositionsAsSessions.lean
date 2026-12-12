@@ -35,8 +35,11 @@ A complete CP metatheory requires an appropriately constrained relation.
 - Wadler (2012): Propositions as Sessions
 - Caires & Pfenning (2010): Session Types as Intuitionistic Linear Propositions
 -/
+module
 
-import Mettapedia.AutoBooks.ClaudeProcWam.ProcessCalculi.SessionTypes
+public import Mettapedia.AutoBooks.ClaudeProcWam.ProcessCalculi.SessionTypes
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.ClaudeProcWam.ProcessCalculi
 

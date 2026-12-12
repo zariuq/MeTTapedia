@@ -3,15 +3,24 @@ Copyright (c) 2026 Mettapedia Authors. All rights reserved.
 SPDX-License-Identifier: MIT
 Authors: Mettapedia Project
 -/
-import Mathlib.MeasureTheory.Measure.MeasureSpace
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.MeasureTheory.Integral.IntegrableOn
-import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.Probability.Independence.Basic
-import Mathlib.Probability.IdentDistrib
-import Mathlib.Probability.Moments.Variance
-import Mathlib.Probability.StrongLaw
-import Mathlib.Analysis.SpecialFunctions.Bernstein
+module
+
+public import Mathlib.MeasureTheory.Measure.Basic
+public import Mathlib.MeasureTheory.Measure.CompleteLattice
+public import Mathlib.MeasureTheory.Measure.Continuity
+public import Mathlib.MeasureTheory.Measure.Filter
+public import Mathlib.MeasureTheory.Measure.Interval
+public import Mathlib.MeasureTheory.Measure.Module
+public import Mathlib.MeasureTheory.Measure.OuterMeasure
+public import Mathlib.MeasureTheory.Measure.Sum
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.Probability.Independence.Basic
+public import Mathlib.Probability.IdentDistrib
+public import Mathlib.Probability.Moments.Variance
+public import Mathlib.Probability.StrongLaw
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
 
 /-!
 # Billingsley Chapter 1, Section 6: The Law of Large Numbers
@@ -41,6 +50,8 @@ The WLLN is a direct consequence of Chebyshev's inequality and variance addition
 
 * [Billingsley, *Probability and Measure* (3rd ed.), Section 6][billingsley1995]
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -145,11 +156,11 @@ theorem weak_law_of_large_numbers {X : ℕ → Ω → ℝ}
     have heq : (fun ω => partialSum X n ω) = fun ω => ∑ i ∈ Finset.range n, X i ω := by
       funext ω; simp [partialSum]
     rw [show (fun ω => partialSum X n ω) = fun ω => ∑ i ∈ Finset.range n, X i ω from heq]
-    rw [integral_finset_sum (Finset.range n) (fun i _ => h_int i)]
+    rw [integral_finsetSum (Finset.range n) (fun i _ => h_int i)]
     simp [hm, Finset.sum_const, Finset.card_range]
   -- Sₙ ∈ L² for each n
   have hSn_mlp : ∀ n, MemLp (partialSum X n) 2 μ := fun n => by
-    rw [hSumEq n]; exact memLp_finset_sum' _ (fun i _ => hX_mlp i)
+    rw [hSumEq n]; exact memLp_finsetSum' _ (fun i _ => hX_mlp i)
   -- Upper-bound sequence σ²/(n·ε²) → 0 in ℝ≥0∞
   have hub_tendsto : Filter.Tendsto (fun n : ℕ => ENNReal.ofReal (σ2 / ((n : ℝ) * ε^2)))
       Filter.atTop (nhds 0) := by
@@ -189,7 +200,7 @@ theorem weak_law_of_large_numbers {X : ℕ → Ω → ℝ}
       have hrw2 : (n : ℝ)⁻¹ * |partialSum X n ω - (n : ℝ) * m|
                 = |(n : ℝ)⁻¹ * partialSum X n ω - m| := by
         rw [← habs_ninv, mul_sub, ← mul_assoc, inv_mul_cancel₀ hn_ne, one_mul]
-      simp only [Set.mem_setOf_eq, partialAverage, hE_Sn]
+      simp only [Set.mem_ofPred_eq, partialAverage, hE_Sn]
       constructor
       · intro h
         have := mul_le_mul_of_nonneg_left h hn_pos.le
@@ -280,7 +291,7 @@ theorem bernoulli_strong_law {X : ℕ → Ω → ℝ} {p : ℝ}
         rw [heqUniv n, heqUniv m]
       · have heq0 : ∀ i, (X i ⁻¹' S) = {ω | X i ω = 0} := by
           intro i; ext ω
-          simp only [Set.mem_preimage, Set.mem_setOf_eq]
+          simp only [Set.mem_preimage, Set.mem_ofPred_eq]
           refine ⟨fun hω => ?_, fun hω => ?_⟩
           · rcases (h_bern i).2.2 ω with hz | ho
             · exact hz
@@ -290,7 +301,7 @@ theorem bernoulli_strong_law {X : ℕ → Ω → ℝ} {p : ℝ}
     · by_cases h1 : (1 : ℝ) ∈ S
       · have heq1 : ∀ i, (X i ⁻¹' S) = {ω | X i ω = 1} := by
           intro i; ext ω
-          simp only [Set.mem_preimage, Set.mem_setOf_eq]
+          simp only [Set.mem_preimage, Set.mem_ofPred_eq]
           refine ⟨fun hω => ?_, fun hω => ?_⟩
           · rcases (h_bern i).2.2 ω with hz | ho
             · rw [hz] at hω; exact absurd hω h0
@@ -313,7 +324,7 @@ theorem bernoulli_strong_law {X : ℕ → Ω → ℝ} {p : ℝ}
     have h_eq_indic : (fun ω => X n ω) =ᵐ[μ]
         ({ω' | X n ω' = 1}).indicator (fun _ => (1 : ℝ)) := by
       filter_upwards with ω
-      simp only [Set.indicator_apply, Set.mem_setOf_eq]
+      simp only [Set.indicator_apply, Set.mem_ofPred_eq]
       split_ifs with h_mem
       · exact h_mem
       · rcases (h_bern n).2.2 ω with h0 | h1
@@ -355,7 +366,7 @@ theorem variance_sum_independent {X : ℕ → Ω → ℝ} (n : ℕ)
   -- Key step: E[Sₙ] = ∑ᵢ E[Xᵢ]
   have hE_sum : ∫ ω', partialSum X n ω' ∂μ = ∑ i ∈ Finset.range n, ∫ ω', X i ω' ∂μ := by
     unfold partialSum
-    rw [integral_finset_sum (Finset.range n) (fun i _ => h_int i)]
+    rw [integral_finsetSum (Finset.range n) (fun i _ => h_int i)]
   -- Let Yᵢ = Xᵢ - E[Xᵢ] be the centered variables
   set Y := fun i ω => X i ω - ∫ ω', X i ω' ∂μ with hY_def
   -- Each Yᵢ is integrable
@@ -377,7 +388,7 @@ theorem variance_sum_independent {X : ℕ → Ω → ℝ} (n : ℕ)
       ∑ i ∈ Finset.range n, Y i ω := by
     intro ω
     simp only [partialSum, hY_def]
-    rw [integral_finset_sum (Finset.range n) (fun i _ => h_int i)]
+    rw [integral_finsetSum (Finset.range n) (fun i _ => h_int i)]
     simp only [Finset.sum_sub_distrib]
   -- Rewrite the LHS
   conv_lhs =>

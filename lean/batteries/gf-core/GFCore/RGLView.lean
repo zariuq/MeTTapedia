@@ -15,8 +15,12 @@ Output: RGLView.pred "produce_6_V2"
 This is Layer 3 of the architecture: reusable across RGL-based grammars.
 Only handles ~30 structural constructors; lexical leaves pass through as names.
 -/
+module
 
-import GFCore.Syntax
+meta import GFCore.Tools.ReprMatchers
+public import GFCore.Syntax
+
+@[expose] public section
 
 namespace GFCore
 
@@ -26,19 +30,25 @@ inductive DetKind where
   | indefinite
   | mass        -- no determiner (mass noun)
   | possessive (owner : String)
-  deriving Repr, DecidableEq, BEq, Inhabited
+  deriving DecidableEq, BEq, Inhabited
+
+derive_gf_repr _root_.GFCore.DetKind
 
 /-- Number extracted from RGL. -/
 inductive NumKind where
   | singular
   | plural
-  deriving Repr, DecidableEq, BEq, Inhabited
+  deriving DecidableEq, BEq, Inhabited
+
+derive_gf_repr _root_.GFCore.NumKind
 
 /-- Polarity extracted from RGL. -/
 inductive Polarity where
   | positive
   | negative
-  deriving Repr, DecidableEq, BEq, Inhabited
+  deriving DecidableEq, BEq, Inhabited
+
+derive_gf_repr _root_.GFCore.Polarity
 
 /-- Tense extracted from RGL. -/
 inductive Tense where
@@ -46,7 +56,9 @@ inductive Tense where
   | past
   | future
   | conditional
-  deriving Repr, DecidableEq, BEq, Inhabited
+  deriving DecidableEq, BEq, Inhabited
+
+derive_gf_repr _root_.GFCore.Tense
 
 /-- Which copular-form constructor produced this view.
     Preserved so NormClause can decide argument order. -/
@@ -55,7 +67,9 @@ inductive CopulaOrigin where
   | predVPSMkVPS
   | focusComp
   | advIsNP
-  deriving Repr, DecidableEq, BEq, Inhabited
+  deriving DecidableEq, BEq, Inhabited
+
+derive_gf_repr _root_.GFCore.CopulaOrigin
 
 /-- Semantic view of an RGL parse tree — readable, structural.
     Lexical items are represented by their GF function name (e.g., "star_2_N").
@@ -83,7 +97,9 @@ inductive RGLView where
   | coordOr  (xs : List RGLView)
   | kindOf  (kind : RGLView) (of_ : RGLView)  -- "X is a kind of Y"
   | opaque  (funName : String) (args : List RGLView)  -- fallback for unhandled constructors
-  deriving Repr, Inhabited
+  deriving Inhabited
+
+derive_gf_repr _root_.GFCore.RGLView
 
 /-- Extract a semantic view from a CheckedExpr by pattern-matching
     on known RGL constructor names. Unknown constructors become `opaque`. -/

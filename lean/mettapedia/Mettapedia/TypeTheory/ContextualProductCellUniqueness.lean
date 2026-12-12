@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualLogicalMorphism
+module
+
+public import Mettapedia.TypeTheory.ContextualLogicalMorphism
 
 /-!
 # Dependent-product context components are determined by evaluation
@@ -8,6 +10,9 @@ substitution into the codomain's display context. Product eta and local
 substitution make these readings determine the function-context component.
 The comparisons retain the supplied strict contextual and product action.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

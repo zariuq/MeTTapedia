@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.GSLT.ProbabilityDisplayedDischarge
-import Mettapedia.PLN.WorldModel.DisplayedConsequence
+module
+
+public import Mettapedia.PLN.Bridges.GSLT.ProbabilityDisplayedDischarge
+public import Mettapedia.PLN.WorldModel.DisplayedConsequence
 
 /-!
 # Checked probability assumptions licensing world-model rules
@@ -20,6 +22,9 @@ checked derivation.  Its thin observer says only that the rule is presently
 licensed.  Source non-reuse remains a distinct provenance property and is
 not accepted as a stochastic-independence certificate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

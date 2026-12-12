@@ -1,5 +1,9 @@
-import Mettapedia.Languages.HOLLight.DefinitionSchemaClosure
-import Mettapedia.Logic.HOL.PublishedFacts
+module
+
+public import Mettapedia.Languages.HOLLight.DefinitionSchemaClosure
+public import Mettapedia.Logic.HOL.PublishedFacts
+
+@[expose] public section
 
 /-!
 # Source-licensed universal schema instance semantics
@@ -268,7 +272,20 @@ theorem second_type_images (other : OperatorFamilies.{w}) (assignment : Assignme
 admissible to the original source signature. -/
 theorem malformed_second_carrier_refused : typeFormedB secondResult.context.signature
     (sourceCarrierType secondRequest UniformTypeDefinitionModels.Controls.malformedInstance) = false := by
-  decide +kernel
+  apply Bool.eq_false_iff.mpr
+  intro checked
+  have parameters : secondRequest.typeVariables = [TypeFamilySemantics.Controls.alpha] := by
+    simp [secondRequest, DefinitionAdapters.sortedParameters, secondPredicateSource, secondWitnessSource,
+      secondWitness, SourceTerm.toDB, boundIndex, sourceVarSame, DBTerm.typeVariables, Ty.typeVariables,
+      Ty.typeVariablesList, Ty.equality, Ty.function, Ty.bool,
+      sourceCarrierType, UniformTypeDefinitionFamily.Controls.polymorphic_parameter_names, Finset.sort_singleton]
+  have formed := (typeFormedB_eq_true_iff _ _).mp checked
+  rw [sourceCarrierType, parameters, TypeFormed] at formed
+  have malformed : TypeFormed secondResult.context.signature (.op TypeOp.function []) :=
+    formed.2 _ (by simp [UniformTypeDefinitionModels.Controls.malformedInstance, TypeSubst.lookup])
+  have functionArity := (DefinitionAdapters.ContextControls.core_includes.trans twoTypesHistory.includes).1
+    _ _ DefinitionAdapters.ContextControls.function_registered
+  simp [TypeFormed, functionArity] at malformed
 
 end Controls
 

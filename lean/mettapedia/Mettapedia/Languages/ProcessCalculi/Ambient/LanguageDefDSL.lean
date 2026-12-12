@@ -1,6 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
-import Mettapedia.OSLF.MeTTaIL.Export
-import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+module
+
+public import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
+public import Mettapedia.OSLF.MeTTaIL.Export
+public meta import Mettapedia.OSLF.MeTTaIL.Export
+public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
 
 /-!
 # Ambient Calculus in `languageDef!` Form
@@ -21,6 +24,9 @@ The kernel checks the equation indices and the shapes of the authored equations.
 exported text are checked by evaluation (`#guard`): the gate reads binder names through functions defined by
 well-founded recursion, and the text checks search strings, neither of which the kernel unfolds.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.Ambient.LanguageDefDSL
 

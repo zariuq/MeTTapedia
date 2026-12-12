@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreDisciplines
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreDisciplines
 
 /-!
 # Least outcomes and termination for the positive set-store disciplines
@@ -7,6 +9,8 @@ The outcome observer is a completed terminal set. For `unique`, determinacy
 is required at every reachable state, including the final one. Finite input
 and a finite program do not replace the separate finite closed-carrier premise.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -34,20 +38,20 @@ theorem disciplined_run_is_run {discipline : Discipline} {timing : SetStore.AskT
 
 theorem discipline_terminal_iff_closed (slots : signature.vars ≃ ℕ) (discipline : Discipline)
     (timing : SetStore.AskTiming) (rows : Finset (Term signature)) (ground : GroundRows rows)
-    (pure : ∀ rule ∈ P, Propagates rule) (rules : List (Rule (Terms (Term signature))))
-    (covers : ∀ rule ∈ P, rule ∈ rules) (uniquePolicy : discipline = .unique → Determinate (P := P) rows) :
+    (pure : ∀ rule ∈ P, Propagates rule) (sites : List P.Site)
+    (covers : ∀ i, i ∈ sites) (uniquePolicy : discipline = .unique → Determinate (P := P) rows) :
     TerminalWith discipline timing P rows ↔ SetStoreClosure.Closed (consequence (P := P)) rows := by
   constructor
   · intro terminal
     by_contra notClosed
-    obtain ⟨after, step⟩ := discipline_progress slots discipline timing rows ground pure rules covers uniquePolicy notClosed
+    obtain ⟨after, step⟩ := discipline_progress slots discipline timing rows ground pure sites covers uniquePolicy notClosed
     exact terminal after step
   · intro closed after step
     exact closed_ground_terminal pure rows ground closed after (disciplined_is_step step)
 
 theorem discipline_terminal_eq_closure (slots : signature.vars ≃ ℕ) (discipline : Discipline)
     (timing : SetStore.AskTiming) (pure : ∀ rule ∈ P, Propagates rule)
-    (rules : List (Rule (Terms (Term signature)))) (covers : ∀ rule ∈ P, rule ∈ rules)
+    (sites : List P.Site) (covers : ∀ i, i ∈ sites)
     {seed after : Finset (Term signature)} (ground : GroundRows seed)
     (run : Relation.ReflTransGen (DisciplinedStep discipline timing P) seed after)
     (terminal : TerminalWith discipline timing P after)
@@ -55,7 +59,7 @@ theorem discipline_terminal_eq_closure (slots : signature.vars ≃ ℕ) (discipl
     (after : Set (Term signature)) = SetStoreClosure.closure (consequence (P := P)) seed := by
   have raw := disciplined_run_is_run run
   have afterGround := actual_reachable_ground timing pure ground raw
-  have closed := (discipline_terminal_iff_closed slots discipline timing after afterGround pure rules covers uniquePolicy).mp terminal
+  have closed := (discipline_terminal_iff_closed slots discipline timing after afterGround pure sites covers uniquePolicy).mp terminal
   exact actual_terminal_eq_closure timing pure ground raw (closed_ground_terminal pure after afterGround closed)
 
 theorem discipline_no_infinite_run (discipline : Discipline) (timing : SetStore.AskTiming)
@@ -105,7 +109,7 @@ theorem discipline_exists_terminal (discipline : Discipline) (timing : SetStore.
 /-- All seven declared disciplines have one completed outcome under their stated hypotheses. -/
 theorem discipline_has_least_outcome (slots : signature.vars ≃ ℕ) (discipline : Discipline)
     (timing : SetStore.AskTiming) (pure : ∀ rule ∈ P, Propagates rule)
-    (rules : List (Rule (Terms (Term signature)))) (covers : ∀ rule ∈ P, rule ∈ rules)
+    (sites : List P.Site) (covers : ∀ i, i ∈ sites)
     (carrier seed : Finset (Term signature)) (closed : SetStoreClosure.Closed (consequence (P := P)) carrier)
     (inside : seed ⊆ carrier) (ground : GroundRows seed)
     (uniquePolicy : discipline = .unique → ∀ rows,
@@ -116,11 +120,11 @@ theorem discipline_has_least_outcome (slots : signature.vars ≃ ℕ) (disciplin
       ∀ other, Relation.ReflTransGen (DisciplinedStep discipline timing P) seed other →
         TerminalWith discipline timing P other → other = after := by
   obtain ⟨after, run, terminal⟩ := discipline_exists_terminal discipline timing pure carrier seed closed inside ground
-  have result := discipline_terminal_eq_closure slots discipline timing pure rules covers ground run terminal
+  have result := discipline_terminal_eq_closure slots discipline timing pure sites covers ground run terminal
     (fun unique => uniquePolicy unique after run)
   refine ⟨after, run, terminal, result, ?_⟩
   intro other otherRun otherTerminal
-  have otherResult := discipline_terminal_eq_closure slots discipline timing pure rules covers ground otherRun otherTerminal
+  have otherResult := discipline_terminal_eq_closure slots discipline timing pure sites covers ground otherRun otherTerminal
     (fun unique => uniquePolicy unique other otherRun)
   apply Finset.coe_injective
   exact otherResult.trans result.symm
@@ -128,7 +132,7 @@ theorem discipline_has_least_outcome (slots : signature.vars ≃ ℕ) (disciplin
 /-- Cross-discipline equality is equality of completed outcomes, not equality of executions. -/
 theorem completed_outcomes_agree (slots : signature.vars ≃ ℕ) (first second : Discipline)
     (firstTiming secondTiming : SetStore.AskTiming) (pure : ∀ rule ∈ P, Propagates rule)
-    (rules : List (Rule (Terms (Term signature)))) (covers : ∀ rule ∈ P, rule ∈ rules)
+    (sites : List P.Site) (covers : ∀ i, i ∈ sites)
     {seed left right : Finset (Term signature)} (ground : GroundRows seed)
     (leftRun : Relation.ReflTransGen (DisciplinedStep first firstTiming P) seed left)
     (rightRun : Relation.ReflTransGen (DisciplinedStep second secondTiming P) seed right)
@@ -136,7 +140,7 @@ theorem completed_outcomes_agree (slots : signature.vars ≃ ℕ) (first second 
     (leftUnique : first = .unique → Determinate (P := P) left)
     (rightUnique : second = .unique → Determinate (P := P) right) : left = right := by
   apply Finset.coe_injective
-  exact (discipline_terminal_eq_closure slots first firstTiming pure rules covers ground leftRun leftEnd leftUnique).trans
-    (discipline_terminal_eq_closure slots second secondTiming pure rules covers ground rightRun rightEnd rightUnique).symm
+  exact (discipline_terminal_eq_closure slots first firstTiming pure sites covers ground leftRun leftEnd leftUnique).trans
+    (discipline_terminal_eq_closure slots second secondTiming pure sites covers ground rightRun rightEnd rightUnique).symm
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreSyntax

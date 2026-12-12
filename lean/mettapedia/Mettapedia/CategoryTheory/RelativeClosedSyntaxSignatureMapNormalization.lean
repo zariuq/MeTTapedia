@@ -1,8 +1,10 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapClosed
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapComposition
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationReadout
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationClosed
-import Mettapedia.CategoryTheory.CartesianClosedFunctorCoherence
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapClosed
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapComposition
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationReadout
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationClosed
+public import Mettapedia.CategoryTheory.CartesianClosedFunctorCoherence
 
 /-!
 # Native closed shapes through declaration maps
@@ -17,6 +19,9 @@ fresh objects, arbitrary products and arbitrary function objects.
 No assertion about a generated equalizer's selected representative is needed
 for this closed-shape comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -145,7 +150,7 @@ variable [PreservesFiniteLimits before] [MonoidalClosedFunctor before]
 private instance composite_finite : PreservesFiniteLimits (before ⋙ mapping.functor) :=
   comp_preservesFiniteLimits _ _
 
-private instance composite_closed : MonoidalClosedFunctor (before ⋙ mapping.functor) :=
+instance composite_closed : MonoidalClosedFunctor (before ⋙ mapping.functor) :=
   CartesianClosedFunctorCoherence.closed_composition _ _
 
 /-- Map both the complete chosen object and its actual comparison. -/

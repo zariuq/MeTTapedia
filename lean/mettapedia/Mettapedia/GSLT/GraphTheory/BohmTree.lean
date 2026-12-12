@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.GraphTheory.Basic
-import Mathlib.Data.List.Basic
-import Mathlib.Data.Set.Finite.Basic
+module
+
+public import Mettapedia.GSLT.GraphTheory.Basic
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Set.Finite.Basic
 
 /-!
 # Böhm Trees
@@ -33,6 +35,8 @@ The **Böhm theory** B consists of all equations M = N such that BT(M) = BT(N).
 - Bucciarelli & Salibra, "Graph Lambda Theories" (2008), §§2.2, 6
 - Barendregt, "The Lambda Calculus", Chapter 10
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory
 

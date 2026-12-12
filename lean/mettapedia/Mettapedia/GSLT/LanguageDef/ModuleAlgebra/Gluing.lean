@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Presentation
-import Mettapedia.GSLT.Logic.RelativePushout
-import Mathlib.CategoryTheory.Limits.Types.Pushouts
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Presentation
+public import Mettapedia.GSLT.Logic.RelativePushout
+public import Mathlib.CategoryTheory.Limits.Types.Pushouts
 
 /-!
 # The universal property of a compatible declaration join
@@ -11,6 +13,8 @@ pushout theory. Maps agreeing on the overlap have a unique extension. These
 declaration-set laws are not conservativity theorems for models or rewriting.
 Origin compatibility ensures that shared origins have identical representatives.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ModuleAlgebra
 

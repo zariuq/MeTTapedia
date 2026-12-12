@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.IndexedPolynomialDataRepresentation
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveNatVec
-import Mettapedia.Languages.HOLLight.RecursiveSpaceSemantics
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialDataRepresentation
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveNatVec
+public import Mettapedia.Languages.HOLLight.RecursiveSpaceSemantics
 
 /-!
 # Constructor-data and parameter-context controls
@@ -11,6 +13,8 @@ index is refused. A parameter-indexed Boolean family uses one fixed target
 algebra across two environments; its data tuple agrees while the required
 index changes. The context remains part of the validity contract.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.IndexedInductive.ConstructorDataControls

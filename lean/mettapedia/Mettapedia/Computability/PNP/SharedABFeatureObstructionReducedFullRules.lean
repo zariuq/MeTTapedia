@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ABDecisionListObstruction
-import Mettapedia.Computability.PNP.SharedABFeatureRoutesExactPullback
+module
+
+public import Mettapedia.Computability.PNP.ABDecisionListObstruction
+public import Mettapedia.Computability.PNP.SharedABFeatureRoutesExactPullback
 
 /-!
 # Shared `(a,b)` feature obstructions: reduced full-rule lower bounds
@@ -7,6 +9,8 @@ import Mettapedia.Computability.PNP.SharedABFeatureRoutesExactPullback
 This module isolates truth-table lower bounds for the full raw `(a,b)` rule
 family under shared affine, sparse-threshold, and decision-list feature routes.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

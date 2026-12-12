@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.GeneratedUniverseSubstitution
+module
+
+public import Mettapedia.TypeTheory.GeneratedUniverseSubstitution
 
 /-!
 # Constructed cumulative comparisons for generated universes
@@ -10,6 +12,8 @@ decoding equivalences compare these routes. Iterating the actual successor
 construction gives a second embedding and coherent decoding, without a
 supplied small enclosing operator or an internal reflection principle.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

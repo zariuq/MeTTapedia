@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.FreshAllocationPool
-import Mettapedia.ProbabilityTheory.FiniteGuessing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.FreshAllocationPool
+public import Mettapedia.ProbabilityTheory.FiniteGuessing
 
 /-! # Guessing an allocated ρ name by structural equality
 
@@ -8,6 +10,9 @@ Fix the visible world, pool and observer strategy. A probe is an arbitrary
 the hidden atom modulo the established structural congruence. All negative
 replies are identical, so a strategy determines one all-misses branch.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.FreshAllocation.Pool

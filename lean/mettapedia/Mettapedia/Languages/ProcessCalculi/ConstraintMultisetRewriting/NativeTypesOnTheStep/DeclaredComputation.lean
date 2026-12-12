@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.MatchAdmission
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Fundamental
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.MatchAdmission
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Fundamental
 
 /-!
 # Declared computing rules: conversion extended in the style of λΠ-modulo
@@ -29,6 +31,9 @@ rules with β, and termination is what makes conversion decidable. `RootDetermin
 decidable part of the check that the vector instance runs: no term has two different declared
 reducts at its root.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

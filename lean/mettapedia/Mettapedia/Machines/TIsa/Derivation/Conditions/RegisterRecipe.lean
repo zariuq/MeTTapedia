@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.ConditionRegion
-import Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterCode
-import Mettapedia.GSLT.Dynamics.RegionRecipes
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.ConditionRegion
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterCode
+public import Mettapedia.GSLT.Dynamics.RegionRecipes
 
 /-!
 # A register recipe for one entered segment
@@ -9,6 +11,9 @@ The syntax check uses the existing register compiler. A realized zero or
 singleton is a valid local report; an open choice, even two equal replies,
 is a decline. The original machine state accompanies every result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

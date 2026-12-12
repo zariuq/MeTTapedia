@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentNativeBooleanRegion
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListRelator
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConversionCoherence
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConversionConservativeExtension
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ConservativeConversion
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentNativeBooleanRegion
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListRelator
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConversionCoherence
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConversionConservativeExtension
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ConservativeConversion
 
 /-!
 # Conversion-coherent completion with native Boolean elimination
@@ -12,6 +14,9 @@ seven-root package. This auxiliary proof presentation does not add runtime
 rules: every completed contraction is proved convertible by the authored
 rules, and every authored root is included on its exact diagonal.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

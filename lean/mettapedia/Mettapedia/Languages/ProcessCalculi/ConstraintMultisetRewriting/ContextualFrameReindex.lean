@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidual
-import Mettapedia.OSLF.Syntax.ContextualFamilyReindex
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidual
+public import Mettapedia.OSLF.Syntax.ContextualFamilyReindex
 
 /-!
 # Reindexing a solver frame preserves every residual solution
@@ -9,6 +11,8 @@ of a contextual equation queue. The actual reindexing assignment and mapped
 equations form a sound and complete residual transformation. No equation is
 solved or discarded by this change of frame.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

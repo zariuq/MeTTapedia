@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.MapLanguageDef
-import Mettapedia.GSLT.LanguageDef.StructuralRenamingSemantics
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.GSLT.LanguageDef.MapLanguageDef
+public import Mettapedia.GSLT.LanguageDef.StructuralRenamingSemantics
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # Reduction along an arbitrary map of symbols
@@ -29,6 +31,9 @@ So one-step reduction is preserved along every structural presentation
 morphism that fixes the built-in relation name.  The statements with an
 injective constructor map are the special case.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

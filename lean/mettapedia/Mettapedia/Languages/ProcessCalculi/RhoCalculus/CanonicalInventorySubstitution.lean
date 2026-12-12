@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalInventorySupport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalInventorySupport
 
 /-!
 # Source substitution laws from the rho declaration inventory
@@ -8,6 +10,9 @@ asserted for arbitrary generated mixed-color Cost syntax, where it is false.
 Extra source process constructors, including synchronous output, remain in
 the inventory and the typing domain.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

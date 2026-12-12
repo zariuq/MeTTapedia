@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxSteps
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxSteps
 
 /-! The authored mailbox rules realize the independent queue operations.
 Finite completion and completed-answer reflection are proved for arbitrary
 queue lengths and payloads. Rotation and prefix restoration are internal
 paths, not additional source queue operations. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

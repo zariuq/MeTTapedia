@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PredicateQuerySourceCompilation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ConditionalSchedule
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PredicateQuerySourceCompilation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ConditionalSchedule
 
 /-!
 # Computed-source effects retain their cuts until one public commit
@@ -26,6 +28,8 @@ family-changing episodes and returned-value bindings keep their own source
 compilation obligations. Pure `Source.letBind` remains the existing read-only
 computed-value constructor; this module supplies the separate staged path.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

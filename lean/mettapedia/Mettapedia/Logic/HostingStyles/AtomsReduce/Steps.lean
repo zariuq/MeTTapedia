@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.AtomsReduce.Rules
-import Mettapedia.Logic.HostingStyles.AtomsReduce.Matching
+module
+
+public import Mettapedia.Logic.HostingStyles.AtomsReduce.Rules
+public import Mettapedia.Logic.HostingStyles.AtomsReduce.Matching
 
 /-!
 # The steps of the candidate on the atoms of λΠ terms
@@ -21,6 +23,9 @@ Two statements, each at every depth and each in both directions.
 
 One step of the term is one step of the candidate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

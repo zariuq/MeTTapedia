@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Rename
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceMatching
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Rename
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceMatching
 
 /-!
 # Gather patterns over binding trees, and the matcher on trees
@@ -23,6 +25,8 @@ alpha-equivalence.
 Example: `(app $f $f)` matches `(app t t)` and not `(app t u)` for `t ≠ u`; `(lam (app 0 $x))`
 matches `λy. (y c)` with `$x := c`, whatever the bound variable was called.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.StochasticInference.Finite
-import Mettapedia.ProbabilityTheory.BayesianNetworks.EliminationCache
-import Mettapedia.ProbabilityTheory.BayesianNetworks.SeparatorFactorization
+module
+
+public import Mettapedia.ProbabilityTheory.StochasticInference.Finite
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.EliminationCache
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.SeparatorFactorization
 
 /-!
 # Scope-directed elimination and retained messages
@@ -10,6 +12,9 @@ complete elimination order. A retained elimination can serve every later
 payoff on its remaining scope. An accepted factor replacement reuses the
 existing dependency-aware cache on the same factor slots.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -22,13 +27,13 @@ variable {n m : Nat} {domains : Fin n → Nat}
 
 namespace Schedule
 
-private def bucket (scopes : List (List (Fin n))) (v : Fin n) : List (Fin n) :=
+def bucket (scopes : List (List (Fin n))) (v : Fin n) : List (Fin n) :=
   (scopes.filter fun scope => decide (v ∈ scope)).flatten.dedup
 
-private def exchange (scopes : List (List (Fin n))) (v : Fin n) : List (List (Fin n)) :=
+def exchange (scopes : List (List (Fin n))) (v : Fin n) : List (List (Fin n)) :=
   (bucket scopes v).erase v :: scopes.filter (fun scope => !decide (v ∈ scope))
 
-private def preferred (domains : Fin n → Nat) (scopes : List (List (Fin n)))
+def preferred (domains : Fin n → Nat) (scopes : List (List (Fin n)))
     (first : Fin n) (rest : List (Fin n)) : Fin n :=
   let index := scopes.foldl (fun index scope =>
     scope.foldl (fun index v =>
@@ -39,7 +44,7 @@ private def preferred (domains : Fin n → Nat) (scopes : List (List (Fin n)))
     let size := cost v
     if size < best.2 then (v, size) else best) (first, cost first)).1
 
-private def greedyOrder (domains : Fin n → Nat) (scopes : List (List (Fin n)))
+def greedyOrder (domains : Fin n → Nat) (scopes : List (List (Fin n)))
     (pending : List (Fin n)) : Nat → List (Fin n)
   | 0 => pending
   | fuel + 1 =>
@@ -49,7 +54,7 @@ private def greedyOrder (domains : Fin n → Nat) (scopes : List (List (Fin n)))
       let chosen := preferred domains scopes first rest
       chosen :: greedyOrder domains (exchange scopes chosen) (pending.erase chosen) fuel
 
-private theorem greedy_covers (domains : Fin n → Nat) (scopes : List (List (Fin n)))
+theorem greedy_covers (domains : Fin n → Nat) (scopes : List (List (Fin n)))
     (pending : List (Fin n)) (fuel : Nat) (v : Fin n) (member : v ∈ pending) :
     v ∈ greedyOrder domains scopes pending fuel := by
   induction fuel generalizing scopes pending with

@@ -1,7 +1,14 @@
-import Mettapedia.Languages.VibeITP.Presentation.OSLFBridge
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingCategory
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTBorrowedCursor
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.OSLFBridge
+import all Mettapedia.Languages.VibeITP.Presentation.OSLFBridge
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingCategory
+import all Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingCategory
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTBorrowedCursor
+import all Mettapedia.GSLT.LanguageDef.CertificateGSLTBorrowedCursor
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
+@[expose] public section
 
 /-!
 # Checking realizations of the VibeITP presentation
@@ -111,11 +118,11 @@ theorem kernel_finished_iff_licensed (T : Theory) (n : Nat)
 
 namespace CursorControls
 
-private def source : CertificateGSLT.BorrowedCursor.Source :=
+def source : CertificateGSLT.BorrowedCursor.Source :=
   ⟨0, fun address => if address = 0 then
     some ⟨0, ⟨⟨"vibe-psucc-1"⟩, []⟩, []⟩ else none⟩
 
-private def completed (schedule : List Nat) : Option Bool :=
+def completed (schedule : List Nat) : Option Bool :=
   Mettapedia.Machines.Cursor.ProofChecking.completedVerdict
     ((CertificateGSLT.BorrowedCursor.checkingObject kernelFixedValidated source).machine.run
       (schedule.length + 2) (Mettapedia.Machines.Cursor.ProofChecking.start
@@ -142,3 +149,5 @@ def verdicts : List (String × Bool) :=
 end CursorControls
 
 end Mettapedia.Languages.VibeITP.CheckingMachine
+
+end

@@ -1,7 +1,12 @@
-import Mettapedia.Machines.TIsa.Core
-import Mettapedia.Machines.TIsa.FoundationAudit
+module
+
+public import Mettapedia.Machines.TIsa.Core
+public import Mettapedia.Machines.TIsa.FoundationAudit
 
 /-! Kernel dependency audit for the native-profile interfaces. -/
+
+
+@[expose] public section
 
 #print axioms Mettapedia.Machines.TIsa.RuleTable.Plan.run_eq_some_iff
 #print axioms Mettapedia.Machines.TIsa.RuleTable.Rule.compile_iff

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.Semantics
+module
+
+public import Mettapedia.Logic.LP.Semantics
 
 /-!
 # Range Restriction and Unit Program LP Soundness
@@ -43,6 +45,8 @@ depends on `SLD.lean` having an induction-compatible proof strategy.
 - Lloyd, *Foundations of Logic Programming*, §2.3 (range restriction)
 - van Emden & Kowalski, 1976 (T_P fixpoint semantics)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

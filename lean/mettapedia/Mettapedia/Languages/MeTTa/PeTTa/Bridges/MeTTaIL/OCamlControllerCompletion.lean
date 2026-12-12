@@ -1,14 +1,18 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlRunningPage
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlServiceProgress
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlSourceTerminalAdvance
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSearchEvent
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlNormalizedProgress
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlRunningPage
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlServiceProgress
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlSourceTerminalAdvance
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSearchEvent
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlNormalizedProgress
 
 /-! Finite independent source evaluation reaches a complete loaded O0
 controller result. Positive search quanta suffice: finite searches settle,
 service installation enables a step, and committed transitions decrease
 source work or administrative rank. Every page is an actual MeTTa call.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

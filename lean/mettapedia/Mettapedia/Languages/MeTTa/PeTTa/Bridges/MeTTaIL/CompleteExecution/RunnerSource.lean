@@ -1,5 +1,17 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Source
+module
 
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Source
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Source
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 /-!
 # The common runner on the selected native program
 
@@ -7,6 +19,9 @@ The physical runner is loaded once. Its bounded source view supplies body and
 argument metadata; primitive execution facts move through the checked lower
 program closure. Operational conclusions use the selected shared runtime.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -32,9 +47,9 @@ def runnerLibrary : Library := CollectionOccurrenceSearchExecution.SelectedNativ
 
 def runnerProofInheritedHeads : List String := ["gslt:laws:standard", "gslt:canon:canonical", "gslt:rule:scope-reflective-normalize", "gslt:canon:model-normal", "gslt:classes:begin", "gslt:classes:rounds", "gslt:collection-search:run-plan", "gslt:occurrence-search:run", "gslt:collection-search:resume-run", "gslt:occurrence-search:resume", "gslt:collection-search:publication", "gslt:occurrence-search:publication", "gslt:classes:entries-complete", "gslt:collection-search:status", "gslt:occurrence-search:status", "gslt:canon:canon", "gslt:occurrence-search:target", "gslt:automata:length", "gslt:complete:drop", "gslt:automata:append", "gslt:collection-machine:publication", "gslt:collection-backend:ordinary-target", "gslt:deep:nodes", "gslt:collection-backend:frame-begin", "gslt:premise:open-well-sorted", "gslt:collection-search:requests-for-source", "gslt:collection-plan:start", "gslt:collection-plan:complete", "gslt:collection-backend:state-begin", "gslt:collection-plan:resume", "gslt:collection-backend:state-run", "gslt:collection-backend:state-settled"]
 
-private def runnerProofSource : Program := (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[21]'(by decide +kernel)).program
+def runnerProofSource : Program := (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[21]'(by decide +kernel)).program
 
-private def runnerOwns (head : String) : Bool :=
+def runnerOwns (head : String) : Bool :=
   ["gslt:search:", "gslt:runner:", "gslt:explore:", "gslt:collection-root:"].any (·.isPrefixOf head)
 
 def runnerProofHeads (head : String) : Bool :=
@@ -48,7 +63,7 @@ theorem runnerProofInheritedHeads_derived :
 
 theorem runnerProof_source_quote : runnerProofSource = runnerSource.program := by rfl
 
-private def runnerScoped_equations_rows := [RuleExecutionProgram.scopedProgram.equations[0]'(by decide +kernel), RuleExecutionProgram.scopedProgram.equations[1]'(by decide +kernel), RuleExecutionProgram.scopedProgram.equations[146]'(by decide +kernel), RuleExecutionProgram.scopedProgram.equations[181]'(by decide +kernel)]
+def runnerScoped_equations_rows := [RuleExecutionProgram.scopedProgram.equations[0]'(by decide +kernel), RuleExecutionProgram.scopedProgram.equations[1]'(by decide +kernel), RuleExecutionProgram.scopedProgram.equations[146]'(by decide +kernel), RuleExecutionProgram.scopedProgram.equations[181]'(by decide +kernel)]
 
 private theorem runnerScoped_equations_indices :
     (List.finRange RuleExecutionProgram.scopedProgram.equations.length).filter (fun index => (fun row => runnerProofHeads row.head) (RuleExecutionProgram.scopedProgram.equations.get index)) =
@@ -58,7 +73,7 @@ private theorem runnerScoped_equations : RuleExecutionProgram.scopedProgram.equa
   rw [source_filter_indices, runnerScoped_equations_indices]
   rfl
 
-private def runnerScoped_declarations_rows := [RuleExecutionProgram.scopedProgram.declarations[0]'(by decide +kernel), RuleExecutionProgram.scopedProgram.declarations[1]'(by decide +kernel), RuleExecutionProgram.scopedProgram.declarations[146]'(by decide +kernel), RuleExecutionProgram.scopedProgram.declarations[181]'(by decide +kernel)]
+def runnerScoped_declarations_rows := [RuleExecutionProgram.scopedProgram.declarations[0]'(by decide +kernel), RuleExecutionProgram.scopedProgram.declarations[1]'(by decide +kernel), RuleExecutionProgram.scopedProgram.declarations[146]'(by decide +kernel), RuleExecutionProgram.scopedProgram.declarations[181]'(by decide +kernel)]
 
 private theorem runnerScoped_declarations_indices :
     (List.finRange RuleExecutionProgram.scopedProgram.declarations.length).filter (fun index => (retainedCallDeclaration runnerProofHeads) (RuleExecutionProgram.scopedProgram.declarations.get index)) =
@@ -68,7 +83,7 @@ private theorem runnerScoped_declarations : RuleExecutionProgram.scopedProgram.d
   rw [source_filter_indices, runnerScoped_declarations_indices]
   rfl
 
-private def runnerPart0_equations_rows : List Equation := []
+def runnerPart0_equations_rows : List Equation := []
 
 private theorem runnerPart0_equations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[0]'(by decide +kernel)).program.equations.length).filter (fun index => (fun row => runnerProofHeads row.head) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[0]'(by decide +kernel)).program.equations.get index)) =
@@ -78,7 +93,7 @@ private theorem runnerPart0_equations : (CollectionOccurrenceSearchExecution.Sel
   rw [source_filter_indices, runnerPart0_equations_indices]
   rfl
 
-private def runnerPart0_declarations_rows : List Atom := []
+def runnerPart0_declarations_rows : List Atom := []
 
 private theorem runnerPart0_declarations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[0]'(by decide +kernel)).program.declarations.length).filter (fun index => (retainedCallDeclaration runnerProofHeads) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[0]'(by decide +kernel)).program.declarations.get index)) =
@@ -88,7 +103,7 @@ private theorem runnerPart0_declarations : (CollectionOccurrenceSearchExecution.
   rw [source_filter_indices, runnerPart0_declarations_indices]
   rfl
 
-private def runnerPart1_equations_rows : List Equation := []
+def runnerPart1_equations_rows : List Equation := []
 
 private theorem runnerPart1_equations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[1]'(by decide +kernel)).program.equations.length).filter (fun index => (fun row => runnerProofHeads row.head) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[1]'(by decide +kernel)).program.equations.get index)) =
@@ -98,7 +113,7 @@ private theorem runnerPart1_equations : (CollectionOccurrenceSearchExecution.Sel
   rw [source_filter_indices, runnerPart1_equations_indices]
   rfl
 
-private def runnerPart1_declarations_rows : List Atom := []
+def runnerPart1_declarations_rows : List Atom := []
 
 private theorem runnerPart1_declarations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[1]'(by decide +kernel)).program.declarations.length).filter (fun index => (retainedCallDeclaration runnerProofHeads) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[1]'(by decide +kernel)).program.declarations.get index)) =
@@ -108,7 +123,7 @@ private theorem runnerPart1_declarations : (CollectionOccurrenceSearchExecution.
   rw [source_filter_indices, runnerPart1_declarations_indices]
   rfl
 
-private def runnerPart2_equations_rows := [(CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[2]'(by decide +kernel)).program.equations[0]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[2]'(by decide +kernel)).program.equations[12]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[2]'(by decide +kernel)).program.equations[73]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[2]'(by decide +kernel)).program.equations[80]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[2]'(by decide +kernel)).program.equations[81]'(by decide +kernel)]
+def runnerPart2_equations_rows := [(CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[2]'(by decide +kernel)).program.equations[0]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[2]'(by decide +kernel)).program.equations[12]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[2]'(by decide +kernel)).program.equations[73]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[2]'(by decide +kernel)).program.equations[80]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[2]'(by decide +kernel)).program.equations[81]'(by decide +kernel)]
 
 private theorem runnerPart2_equations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[2]'(by decide +kernel)).program.equations.length).filter (fun index => (fun row => runnerProofHeads row.head) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[2]'(by decide +kernel)).program.equations.get index)) =
@@ -118,7 +133,7 @@ private theorem runnerPart2_equations : (CollectionOccurrenceSearchExecution.Sel
   rw [source_filter_indices, runnerPart2_equations_indices]
   rfl
 
-private def runnerPart2_declarations_rows := [(CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[2]'(by decide +kernel)).program.declarations[0]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[2]'(by decide +kernel)).program.declarations[12]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[2]'(by decide +kernel)).program.declarations[73]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[2]'(by decide +kernel)).program.declarations[80]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[2]'(by decide +kernel)).program.declarations[81]'(by decide +kernel)]
+def runnerPart2_declarations_rows := [(CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[2]'(by decide +kernel)).program.declarations[0]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[2]'(by decide +kernel)).program.declarations[12]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[2]'(by decide +kernel)).program.declarations[73]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[2]'(by decide +kernel)).program.declarations[80]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[2]'(by decide +kernel)).program.declarations[81]'(by decide +kernel)]
 
 private theorem runnerPart2_declarations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[2]'(by decide +kernel)).program.declarations.length).filter (fun index => (retainedCallDeclaration runnerProofHeads) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[2]'(by decide +kernel)).program.declarations.get index)) =
@@ -128,7 +143,7 @@ private theorem runnerPart2_declarations : (CollectionOccurrenceSearchExecution.
   rw [source_filter_indices, runnerPart2_declarations_indices]
   rfl
 
-private def runnerPart3_equations_rows := [(CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[3]'(by decide +kernel)).program.equations[10]'(by decide +kernel)]
+def runnerPart3_equations_rows := [(CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[3]'(by decide +kernel)).program.equations[10]'(by decide +kernel)]
 
 private theorem runnerPart3_equations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[3]'(by decide +kernel)).program.equations.length).filter (fun index => (fun row => runnerProofHeads row.head) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[3]'(by decide +kernel)).program.equations.get index)) =
@@ -138,7 +153,7 @@ private theorem runnerPart3_equations : (CollectionOccurrenceSearchExecution.Sel
   rw [source_filter_indices, runnerPart3_equations_indices]
   rfl
 
-private def runnerPart3_declarations_rows := [(CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[3]'(by decide +kernel)).program.declarations[10]'(by decide +kernel)]
+def runnerPart3_declarations_rows := [(CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[3]'(by decide +kernel)).program.declarations[10]'(by decide +kernel)]
 
 private theorem runnerPart3_declarations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[3]'(by decide +kernel)).program.declarations.length).filter (fun index => (retainedCallDeclaration runnerProofHeads) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[3]'(by decide +kernel)).program.declarations.get index)) =
@@ -148,7 +163,7 @@ private theorem runnerPart3_declarations : (CollectionOccurrenceSearchExecution.
   rw [source_filter_indices, runnerPart3_declarations_indices]
   rfl
 
-private def runnerPart4_equations_rows := [(CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[4]'(by decide +kernel)).program.equations[17]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[4]'(by decide +kernel)).program.equations[27]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[4]'(by decide +kernel)).program.equations[29]'(by decide +kernel)]
+def runnerPart4_equations_rows := [(CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[4]'(by decide +kernel)).program.equations[17]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[4]'(by decide +kernel)).program.equations[27]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[4]'(by decide +kernel)).program.equations[29]'(by decide +kernel)]
 
 private theorem runnerPart4_equations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[4]'(by decide +kernel)).program.equations.length).filter (fun index => (fun row => runnerProofHeads row.head) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[4]'(by decide +kernel)).program.equations.get index)) =
@@ -158,7 +173,7 @@ private theorem runnerPart4_equations : (CollectionOccurrenceSearchExecution.Sel
   rw [source_filter_indices, runnerPart4_equations_indices]
   rfl
 
-private def runnerPart4_declarations_rows := [(CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[4]'(by decide +kernel)).program.declarations[17]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[4]'(by decide +kernel)).program.declarations[27]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[4]'(by decide +kernel)).program.declarations[29]'(by decide +kernel)]
+def runnerPart4_declarations_rows := [(CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[4]'(by decide +kernel)).program.declarations[17]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[4]'(by decide +kernel)).program.declarations[27]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[4]'(by decide +kernel)).program.declarations[29]'(by decide +kernel)]
 
 private theorem runnerPart4_declarations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[4]'(by decide +kernel)).program.declarations.length).filter (fun index => (retainedCallDeclaration runnerProofHeads) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[4]'(by decide +kernel)).program.declarations.get index)) =
@@ -168,7 +183,7 @@ private theorem runnerPart4_declarations : (CollectionOccurrenceSearchExecution.
   rw [source_filter_indices, runnerPart4_declarations_indices]
   rfl
 
-private def runnerPart5_equations_rows : List Equation := []
+def runnerPart5_equations_rows : List Equation := []
 
 private theorem runnerPart5_equations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[5]'(by decide +kernel)).program.equations.length).filter (fun index => (fun row => runnerProofHeads row.head) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[5]'(by decide +kernel)).program.equations.get index)) =
@@ -178,7 +193,7 @@ private theorem runnerPart5_equations : (CollectionOccurrenceSearchExecution.Sel
   rw [source_filter_indices, runnerPart5_equations_indices]
   rfl
 
-private def runnerPart5_declarations_rows : List Atom := []
+def runnerPart5_declarations_rows : List Atom := []
 
 private theorem runnerPart5_declarations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[5]'(by decide +kernel)).program.declarations.length).filter (fun index => (retainedCallDeclaration runnerProofHeads) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[5]'(by decide +kernel)).program.declarations.get index)) =
@@ -188,7 +203,7 @@ private theorem runnerPart5_declarations : (CollectionOccurrenceSearchExecution.
   rw [source_filter_indices, runnerPart5_declarations_indices]
   rfl
 
-private def runnerPart6_equations_rows := [(CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[6]'(by decide +kernel)).program.equations[6]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[6]'(by decide +kernel)).program.equations[9]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[6]'(by decide +kernel)).program.equations[10]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[6]'(by decide +kernel)).program.equations[11]'(by decide +kernel)]
+def runnerPart6_equations_rows := [(CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[6]'(by decide +kernel)).program.equations[6]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[6]'(by decide +kernel)).program.equations[9]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[6]'(by decide +kernel)).program.equations[10]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[6]'(by decide +kernel)).program.equations[11]'(by decide +kernel)]
 
 private theorem runnerPart6_equations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[6]'(by decide +kernel)).program.equations.length).filter (fun index => (fun row => runnerProofHeads row.head) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[6]'(by decide +kernel)).program.equations.get index)) =
@@ -198,7 +213,7 @@ private theorem runnerPart6_equations : (CollectionOccurrenceSearchExecution.Sel
   rw [source_filter_indices, runnerPart6_equations_indices]
   rfl
 
-private def runnerPart6_declarations_rows := [(CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[6]'(by decide +kernel)).program.declarations[6]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[6]'(by decide +kernel)).program.declarations[9]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[6]'(by decide +kernel)).program.declarations[10]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[6]'(by decide +kernel)).program.declarations[11]'(by decide +kernel)]
+def runnerPart6_declarations_rows := [(CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[6]'(by decide +kernel)).program.declarations[6]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[6]'(by decide +kernel)).program.declarations[9]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[6]'(by decide +kernel)).program.declarations[10]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[6]'(by decide +kernel)).program.declarations[11]'(by decide +kernel)]
 
 private theorem runnerPart6_declarations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[6]'(by decide +kernel)).program.declarations.length).filter (fun index => (retainedCallDeclaration runnerProofHeads) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[6]'(by decide +kernel)).program.declarations.get index)) =
@@ -208,7 +223,7 @@ private theorem runnerPart6_declarations : (CollectionOccurrenceSearchExecution.
   rw [source_filter_indices, runnerPart6_declarations_indices]
   rfl
 
-private def runnerPart7_equations_rows := [(CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[7]'(by decide +kernel)).program.equations[3]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[7]'(by decide +kernel)).program.equations[18]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[7]'(by decide +kernel)).program.equations[19]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[7]'(by decide +kernel)).program.equations[21]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[7]'(by decide +kernel)).program.equations[22]'(by decide +kernel)]
+def runnerPart7_equations_rows := [(CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[7]'(by decide +kernel)).program.equations[3]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[7]'(by decide +kernel)).program.equations[18]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[7]'(by decide +kernel)).program.equations[19]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[7]'(by decide +kernel)).program.equations[21]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[7]'(by decide +kernel)).program.equations[22]'(by decide +kernel)]
 
 private theorem runnerPart7_equations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[7]'(by decide +kernel)).program.equations.length).filter (fun index => (fun row => runnerProofHeads row.head) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[7]'(by decide +kernel)).program.equations.get index)) =
@@ -218,7 +233,7 @@ private theorem runnerPart7_equations : (CollectionOccurrenceSearchExecution.Sel
   rw [source_filter_indices, runnerPart7_equations_indices]
   rfl
 
-private def runnerPart7_declarations_rows := [(CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[7]'(by decide +kernel)).program.declarations[3]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[7]'(by decide +kernel)).program.declarations[18]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[7]'(by decide +kernel)).program.declarations[19]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[7]'(by decide +kernel)).program.declarations[21]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[7]'(by decide +kernel)).program.declarations[22]'(by decide +kernel)]
+def runnerPart7_declarations_rows := [(CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[7]'(by decide +kernel)).program.declarations[3]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[7]'(by decide +kernel)).program.declarations[18]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[7]'(by decide +kernel)).program.declarations[19]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[7]'(by decide +kernel)).program.declarations[21]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[7]'(by decide +kernel)).program.declarations[22]'(by decide +kernel)]
 
 private theorem runnerPart7_declarations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[7]'(by decide +kernel)).program.declarations.length).filter (fun index => (retainedCallDeclaration runnerProofHeads) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[7]'(by decide +kernel)).program.declarations.get index)) =
@@ -228,7 +243,7 @@ private theorem runnerPart7_declarations : (CollectionOccurrenceSearchExecution.
   rw [source_filter_indices, runnerPart7_declarations_indices]
   rfl
 
-private def runnerPart8_equations_rows := [(CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[8]'(by decide +kernel)).program.equations[0]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[8]'(by decide +kernel)).program.equations[8]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[8]'(by decide +kernel)).program.equations[15]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[8]'(by decide +kernel)).program.equations[17]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[8]'(by decide +kernel)).program.equations[19]'(by decide +kernel)]
+def runnerPart8_equations_rows := [(CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[8]'(by decide +kernel)).program.equations[0]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[8]'(by decide +kernel)).program.equations[8]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[8]'(by decide +kernel)).program.equations[15]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[8]'(by decide +kernel)).program.equations[17]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[8]'(by decide +kernel)).program.equations[19]'(by decide +kernel)]
 
 private theorem runnerPart8_equations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[8]'(by decide +kernel)).program.equations.length).filter (fun index => (fun row => runnerProofHeads row.head) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[8]'(by decide +kernel)).program.equations.get index)) =
@@ -238,7 +253,7 @@ private theorem runnerPart8_equations : (CollectionOccurrenceSearchExecution.Sel
   rw [source_filter_indices, runnerPart8_equations_indices]
   rfl
 
-private def runnerPart8_declarations_rows := [(CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[8]'(by decide +kernel)).program.declarations[0]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[8]'(by decide +kernel)).program.declarations[8]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[8]'(by decide +kernel)).program.declarations[15]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[8]'(by decide +kernel)).program.declarations[17]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[8]'(by decide +kernel)).program.declarations[19]'(by decide +kernel)]
+def runnerPart8_declarations_rows := [(CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[8]'(by decide +kernel)).program.declarations[0]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[8]'(by decide +kernel)).program.declarations[8]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[8]'(by decide +kernel)).program.declarations[15]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[8]'(by decide +kernel)).program.declarations[17]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[8]'(by decide +kernel)).program.declarations[19]'(by decide +kernel)]
 
 private theorem runnerPart8_declarations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[8]'(by decide +kernel)).program.declarations.length).filter (fun index => (retainedCallDeclaration runnerProofHeads) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[8]'(by decide +kernel)).program.declarations.get index)) =
@@ -248,7 +263,7 @@ private theorem runnerPart8_declarations : (CollectionOccurrenceSearchExecution.
   rw [source_filter_indices, runnerPart8_declarations_indices]
   rfl
 
-private def runnerPart9_equations_rows : List Equation := []
+def runnerPart9_equations_rows : List Equation := []
 
 private theorem runnerPart9_equations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[9]'(by decide +kernel)).program.equations.length).filter (fun index => (fun row => runnerProofHeads row.head) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[9]'(by decide +kernel)).program.equations.get index)) =
@@ -258,7 +273,7 @@ private theorem runnerPart9_equations : (CollectionOccurrenceSearchExecution.Sel
   rw [source_filter_indices, runnerPart9_equations_indices]
   rfl
 
-private def runnerPart9_declarations_rows : List Atom := []
+def runnerPart9_declarations_rows : List Atom := []
 
 private theorem runnerPart9_declarations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[9]'(by decide +kernel)).program.declarations.length).filter (fun index => (retainedCallDeclaration runnerProofHeads) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[9]'(by decide +kernel)).program.declarations.get index)) =
@@ -268,7 +283,7 @@ private theorem runnerPart9_declarations : (CollectionOccurrenceSearchExecution.
   rw [source_filter_indices, runnerPart9_declarations_indices]
   rfl
 
-private def runnerPart10_equations_rows : List Equation := []
+def runnerPart10_equations_rows : List Equation := []
 
 private theorem runnerPart10_equations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[10]'(by decide +kernel)).program.equations.length).filter (fun index => (fun row => runnerProofHeads row.head) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[10]'(by decide +kernel)).program.equations.get index)) =
@@ -278,7 +293,7 @@ private theorem runnerPart10_equations : (CollectionOccurrenceSearchExecution.Se
   rw [source_filter_indices, runnerPart10_equations_indices]
   rfl
 
-private def runnerPart10_declarations_rows : List Atom := []
+def runnerPart10_declarations_rows : List Atom := []
 
 private theorem runnerPart10_declarations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[10]'(by decide +kernel)).program.declarations.length).filter (fun index => (retainedCallDeclaration runnerProofHeads) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[10]'(by decide +kernel)).program.declarations.get index)) =
@@ -288,7 +303,7 @@ private theorem runnerPart10_declarations : (CollectionOccurrenceSearchExecution
   rw [source_filter_indices, runnerPart10_declarations_indices]
   rfl
 
-private def runnerPart11_equations_rows : List Equation := []
+def runnerPart11_equations_rows : List Equation := []
 
 private theorem runnerPart11_equations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[11]'(by decide +kernel)).program.equations.length).filter (fun index => (fun row => runnerProofHeads row.head) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[11]'(by decide +kernel)).program.equations.get index)) =
@@ -298,7 +313,7 @@ private theorem runnerPart11_equations : (CollectionOccurrenceSearchExecution.Se
   rw [source_filter_indices, runnerPart11_equations_indices]
   rfl
 
-private def runnerPart11_declarations_rows : List Atom := []
+def runnerPart11_declarations_rows : List Atom := []
 
 private theorem runnerPart11_declarations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[11]'(by decide +kernel)).program.declarations.length).filter (fun index => (retainedCallDeclaration runnerProofHeads) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[11]'(by decide +kernel)).program.declarations.get index)) =
@@ -308,7 +323,7 @@ private theorem runnerPart11_declarations : (CollectionOccurrenceSearchExecution
   rw [source_filter_indices, runnerPart11_declarations_indices]
   rfl
 
-private def runnerPart12_equations_rows : List Equation := []
+def runnerPart12_equations_rows : List Equation := []
 
 private theorem runnerPart12_equations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[12]'(by decide +kernel)).program.equations.length).filter (fun index => (fun row => runnerProofHeads row.head) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[12]'(by decide +kernel)).program.equations.get index)) =
@@ -318,7 +333,7 @@ private theorem runnerPart12_equations : (CollectionOccurrenceSearchExecution.Se
   rw [source_filter_indices, runnerPart12_equations_indices]
   rfl
 
-private def runnerPart12_declarations_rows : List Atom := []
+def runnerPart12_declarations_rows : List Atom := []
 
 private theorem runnerPart12_declarations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[12]'(by decide +kernel)).program.declarations.length).filter (fun index => (retainedCallDeclaration runnerProofHeads) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[12]'(by decide +kernel)).program.declarations.get index)) =
@@ -328,7 +343,7 @@ private theorem runnerPart12_declarations : (CollectionOccurrenceSearchExecution
   rw [source_filter_indices, runnerPart12_declarations_indices]
   rfl
 
-private def runnerPart13_equations_rows : List Equation := []
+def runnerPart13_equations_rows : List Equation := []
 
 private theorem runnerPart13_equations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[13]'(by decide +kernel)).program.equations.length).filter (fun index => (fun row => runnerProofHeads row.head) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[13]'(by decide +kernel)).program.equations.get index)) =
@@ -338,7 +353,7 @@ private theorem runnerPart13_equations : (CollectionOccurrenceSearchExecution.Se
   rw [source_filter_indices, runnerPart13_equations_indices]
   rfl
 
-private def runnerPart13_declarations_rows : List Atom := []
+def runnerPart13_declarations_rows : List Atom := []
 
 private theorem runnerPart13_declarations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[13]'(by decide +kernel)).program.declarations.length).filter (fun index => (retainedCallDeclaration runnerProofHeads) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[13]'(by decide +kernel)).program.declarations.get index)) =
@@ -348,7 +363,7 @@ private theorem runnerPart13_declarations : (CollectionOccurrenceSearchExecution
   rw [source_filter_indices, runnerPart13_declarations_indices]
   rfl
 
-private def runnerPart14_equations_rows : List Equation := []
+def runnerPart14_equations_rows : List Equation := []
 
 private theorem runnerPart14_equations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[14]'(by decide +kernel)).program.equations.length).filter (fun index => (fun row => runnerProofHeads row.head) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[14]'(by decide +kernel)).program.equations.get index)) =
@@ -358,7 +373,7 @@ private theorem runnerPart14_equations : (CollectionOccurrenceSearchExecution.Se
   rw [source_filter_indices, runnerPart14_equations_indices]
   rfl
 
-private def runnerPart14_declarations_rows : List Atom := []
+def runnerPart14_declarations_rows : List Atom := []
 
 private theorem runnerPart14_declarations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[14]'(by decide +kernel)).program.declarations.length).filter (fun index => (retainedCallDeclaration runnerProofHeads) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[14]'(by decide +kernel)).program.declarations.get index)) =
@@ -368,7 +383,7 @@ private theorem runnerPart14_declarations : (CollectionOccurrenceSearchExecution
   rw [source_filter_indices, runnerPart14_declarations_indices]
   rfl
 
-private def runnerPart15_equations_rows : List Equation := []
+def runnerPart15_equations_rows : List Equation := []
 
 private theorem runnerPart15_equations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[15]'(by decide +kernel)).program.equations.length).filter (fun index => (fun row => runnerProofHeads row.head) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[15]'(by decide +kernel)).program.equations.get index)) =
@@ -378,7 +393,7 @@ private theorem runnerPart15_equations : (CollectionOccurrenceSearchExecution.Se
   rw [source_filter_indices, runnerPart15_equations_indices]
   rfl
 
-private def runnerPart15_declarations_rows : List Atom := []
+def runnerPart15_declarations_rows : List Atom := []
 
 private theorem runnerPart15_declarations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[15]'(by decide +kernel)).program.declarations.length).filter (fun index => (retainedCallDeclaration runnerProofHeads) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[15]'(by decide +kernel)).program.declarations.get index)) =
@@ -388,7 +403,7 @@ private theorem runnerPart15_declarations : (CollectionOccurrenceSearchExecution
   rw [source_filter_indices, runnerPart15_declarations_indices]
   rfl
 
-private def runnerPart16_equations_rows : List Equation := []
+def runnerPart16_equations_rows : List Equation := []
 
 private theorem runnerPart16_equations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[16]'(by decide +kernel)).program.equations.length).filter (fun index => (fun row => runnerProofHeads row.head) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[16]'(by decide +kernel)).program.equations.get index)) =
@@ -398,7 +413,7 @@ private theorem runnerPart16_equations : (CollectionOccurrenceSearchExecution.Se
   rw [source_filter_indices, runnerPart16_equations_indices]
   rfl
 
-private def runnerPart16_declarations_rows : List Atom := []
+def runnerPart16_declarations_rows : List Atom := []
 
 private theorem runnerPart16_declarations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[16]'(by decide +kernel)).program.declarations.length).filter (fun index => (retainedCallDeclaration runnerProofHeads) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[16]'(by decide +kernel)).program.declarations.get index)) =
@@ -408,7 +423,7 @@ private theorem runnerPart16_declarations : (CollectionOccurrenceSearchExecution
   rw [source_filter_indices, runnerPart16_declarations_indices]
   rfl
 
-private def runnerPart17_equations_rows : List Equation := []
+def runnerPart17_equations_rows : List Equation := []
 
 private theorem runnerPart17_equations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[17]'(by decide +kernel)).program.equations.length).filter (fun index => (fun row => runnerProofHeads row.head) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[17]'(by decide +kernel)).program.equations.get index)) =
@@ -418,7 +433,7 @@ private theorem runnerPart17_equations : (CollectionOccurrenceSearchExecution.Se
   rw [source_filter_indices, runnerPart17_equations_indices]
   rfl
 
-private def runnerPart17_declarations_rows : List Atom := []
+def runnerPart17_declarations_rows : List Atom := []
 
 private theorem runnerPart17_declarations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[17]'(by decide +kernel)).program.declarations.length).filter (fun index => (retainedCallDeclaration runnerProofHeads) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[17]'(by decide +kernel)).program.declarations.get index)) =
@@ -428,7 +443,7 @@ private theorem runnerPart17_declarations : (CollectionOccurrenceSearchExecution
   rw [source_filter_indices, runnerPart17_declarations_indices]
   rfl
 
-private def runnerPart18_equations_rows : List Equation := []
+def runnerPart18_equations_rows : List Equation := []
 
 private theorem runnerPart18_equations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[18]'(by decide +kernel)).program.equations.length).filter (fun index => (fun row => runnerProofHeads row.head) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[18]'(by decide +kernel)).program.equations.get index)) =
@@ -438,7 +453,7 @@ private theorem runnerPart18_equations : (CollectionOccurrenceSearchExecution.Se
   rw [source_filter_indices, runnerPart18_equations_indices]
   rfl
 
-private def runnerPart18_declarations_rows : List Atom := []
+def runnerPart18_declarations_rows : List Atom := []
 
 private theorem runnerPart18_declarations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[18]'(by decide +kernel)).program.declarations.length).filter (fun index => (retainedCallDeclaration runnerProofHeads) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[18]'(by decide +kernel)).program.declarations.get index)) =
@@ -448,7 +463,7 @@ private theorem runnerPart18_declarations : (CollectionOccurrenceSearchExecution
   rw [source_filter_indices, runnerPart18_declarations_indices]
   rfl
 
-private def runnerPart19_equations_rows : List Equation := []
+def runnerPart19_equations_rows : List Equation := []
 
 private theorem runnerPart19_equations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[19]'(by decide +kernel)).program.equations.length).filter (fun index => (fun row => runnerProofHeads row.head) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[19]'(by decide +kernel)).program.equations.get index)) =
@@ -458,7 +473,7 @@ private theorem runnerPart19_equations : (CollectionOccurrenceSearchExecution.Se
   rw [source_filter_indices, runnerPart19_equations_indices]
   rfl
 
-private def runnerPart19_declarations_rows : List Atom := []
+def runnerPart19_declarations_rows : List Atom := []
 
 private theorem runnerPart19_declarations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[19]'(by decide +kernel)).program.declarations.length).filter (fun index => (retainedCallDeclaration runnerProofHeads) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[19]'(by decide +kernel)).program.declarations.get index)) =
@@ -468,7 +483,7 @@ private theorem runnerPart19_declarations : (CollectionOccurrenceSearchExecution
   rw [source_filter_indices, runnerPart19_declarations_indices]
   rfl
 
-private def runnerPart20_equations_rows := [(CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[20]'(by decide +kernel)).program.equations[0]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[20]'(by decide +kernel)).program.equations[1]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[20]'(by decide +kernel)).program.equations[5]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[20]'(by decide +kernel)).program.equations[10]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[20]'(by decide +kernel)).program.equations[11]'(by decide +kernel)]
+def runnerPart20_equations_rows := [(CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[20]'(by decide +kernel)).program.equations[0]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[20]'(by decide +kernel)).program.equations[1]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[20]'(by decide +kernel)).program.equations[5]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[20]'(by decide +kernel)).program.equations[10]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[20]'(by decide +kernel)).program.equations[11]'(by decide +kernel)]
 
 private theorem runnerPart20_equations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[20]'(by decide +kernel)).program.equations.length).filter (fun index => (fun row => runnerProofHeads row.head) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[20]'(by decide +kernel)).program.equations.get index)) =
@@ -478,7 +493,7 @@ private theorem runnerPart20_equations : (CollectionOccurrenceSearchExecution.Se
   rw [source_filter_indices, runnerPart20_equations_indices]
   rfl
 
-private def runnerPart20_declarations_rows := [(CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[20]'(by decide +kernel)).program.declarations[0]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[20]'(by decide +kernel)).program.declarations[1]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[20]'(by decide +kernel)).program.declarations[5]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[20]'(by decide +kernel)).program.declarations[10]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[20]'(by decide +kernel)).program.declarations[11]'(by decide +kernel)]
+def runnerPart20_declarations_rows := [(CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[20]'(by decide +kernel)).program.declarations[0]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[20]'(by decide +kernel)).program.declarations[1]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[20]'(by decide +kernel)).program.declarations[5]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[20]'(by decide +kernel)).program.declarations[10]'(by decide +kernel), (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[20]'(by decide +kernel)).program.declarations[11]'(by decide +kernel)]
 
 private theorem runnerPart20_declarations_indices :
     (List.finRange (CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[20]'(by decide +kernel)).program.declarations.length).filter (fun index => (retainedCallDeclaration runnerProofHeads) ((CollectionOccurrenceSearchExecution.SelectedNativeSource.sources[20]'(by decide +kernel)).program.declarations.get index)) =
@@ -508,7 +523,7 @@ private theorem runnerPart21_declarations : (CollectionOccurrenceSearchExecution
   rw [source_filter_indices, runnerPart21_declarations_indices]
   rfl
 
-private def runnerMetadataBase : Program where
+def runnerMetadataBase : Program where
   equations := runnerScoped_equations_rows ++ runnerPart0_equations_rows ++ runnerPart1_equations_rows ++ runnerPart2_equations_rows ++ runnerPart3_equations_rows ++ runnerPart4_equations_rows ++ runnerPart5_equations_rows ++ runnerPart6_equations_rows ++ runnerPart7_equations_rows ++ runnerPart8_equations_rows ++ runnerPart9_equations_rows ++ runnerPart10_equations_rows ++ runnerPart11_equations_rows ++ runnerPart12_equations_rows ++ runnerPart13_equations_rows ++ runnerPart14_equations_rows ++ runnerPart15_equations_rows ++ runnerPart16_equations_rows ++ runnerPart17_equations_rows ++ runnerPart18_equations_rows ++ runnerPart19_equations_rows ++ runnerPart20_equations_rows
   declarations := runnerScoped_declarations_rows ++ runnerPart0_declarations_rows ++ runnerPart1_declarations_rows ++ runnerPart2_declarations_rows ++ runnerPart3_declarations_rows ++ runnerPart4_declarations_rows ++ runnerPart5_declarations_rows ++ runnerPart6_declarations_rows ++ runnerPart7_declarations_rows ++ runnerPart8_declarations_rows ++ runnerPart9_declarations_rows ++ runnerPart10_declarations_rows ++ runnerPart11_declarations_rows ++ runnerPart12_declarations_rows ++ runnerPart13_declarations_rows ++ runnerPart14_declarations_rows ++ runnerPart15_declarations_rows ++ runnerPart16_declarations_rows ++ runnerPart17_declarations_rows ++ runnerPart18_declarations_rows ++ runnerPart19_declarations_rows ++ runnerPart20_declarations_rows
 
@@ -517,7 +532,7 @@ def runnerProofLibrary : Library :=
 
 theorem runnerProof_checked : runnerProofLibrary.check = true := by decide +kernel
 
-private def runnerPhysicalProgram : Program :=
+def runnerPhysicalProgram : Program :=
   CollectionOccurrenceSearchExecution.SelectedNativeSource.sources.foldl (fun loaded part => loaded.append part.program) RuleExecutionProgram.scopedProgram
 
 private theorem runnerSupport_equations :

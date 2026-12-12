@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
-import Mettapedia.GSLT.Examples.ScopedPremiseAuthoring
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
+public import Mettapedia.GSLT.Examples.ScopedPremiseAuthoring
 
 /-!
 # Executing an authored lambda congruence premise below its binder
@@ -9,6 +11,9 @@ variable. A conditional LamCong rule consumes that event, recovers its open
 result in the declared dependency context, and instantiates the enclosing
 lambda. Two equal oracle endpoints retain distinct occurrence histories.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -21,7 +26,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.GSLT.Examples.ScopedPremiseAuthoring
 open Mettapedia.GSLT.LanguageDef.CanonicalScopedPremise
 
-private def term : TypeExpr := .base "Term"
+def term : TypeExpr := .base "Term"
 
 /-- The body metavariable depends on the beta lambda's bound argument. -/
 def betaRule : RewriteRule :=

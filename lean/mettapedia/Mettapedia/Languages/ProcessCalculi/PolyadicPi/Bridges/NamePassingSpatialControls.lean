@@ -1,5 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingSpine
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnarySpatial
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingSpine
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnarySpatial
+
+@[expose] public section
 
 /-!
 # Spatial readout of actual lambda-compiler prefixes
@@ -58,3 +62,5 @@ theorem duplicate_activity_components {Γ : Ctx sig}
   rfl
 
 end Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingSpatialControls
+
+end

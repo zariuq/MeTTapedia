@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2OEISFragment
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.TypedFrontier
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2OEISFragment
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.TypedFrontier
+public import Mathlib.Tactic
 
 /-!
 # Experiment controls for GSLT-derived typed graph decoding
@@ -17,6 +19,9 @@ The hard-mask model uses `Option` support.  `none` means absent, rather than a
 large finite score.  A negative fixture records why a finite sentinel alone
 cannot serve as a proof that an illegal action is absent from beam search.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -377,7 +382,7 @@ theorem checkpoint_rejects_changed_cursor (checkpoint : CheckpointBinding)
   exact changedCursor
     (congrArg DecoderSemanticVersion.cursorIdentity compatible)
 
-private def versionFixture : DecoderSemanticVersion := {
+def versionFixture : DecoderSemanticVersion := {
   languageSourceIdentity := "mm2-language-v1"
   profileIdentity := "oeis-reflective-v1"
   contextIdentity := "oeis-context-v1"
@@ -387,12 +392,12 @@ private def versionFixture : DecoderSemanticVersion := {
   carrierFeatureIdentity := "reference-events-v1"
 }
 
-private def checkpointFixture : CheckpointBinding := {
+def checkpointFixture : CheckpointBinding := {
   checkpointIdentity := "checkpoint-a"
   semanticVersion := versionFixture
 }
 
-private def changedMaskFixture : DecoderSemanticVersion :=
+def changedMaskFixture : DecoderSemanticVersion :=
   { versionFixture with maskIdentity := "mm2-mask-v2" }
 
 theorem changed_mask_fixture_is_incompatible :

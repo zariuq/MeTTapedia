@@ -1,24 +1,26 @@
-import Mettapedia.Languages.MeTTa.WeightedAnswerAlgebra
-import Mettapedia.Languages.MeTTa.LayerEffects
-import Mettapedia.GSLT.Contracts.CoordinationFreedom
-import Mettapedia.GSLT.Contracts.AbsenceFrontier
-import Mettapedia.Machines.Cursor.GapObservation
-import Mettapedia.GSLT.Logic.KnowledgeBasedPrograms
-import Mettapedia.PLN.WorldModel.EvidenceSpaces
-import Mettapedia.CategoryTheory.NondeterminismProbability
-import Mettapedia.Languages.MeTTa.Seal.ClosedResolver
-import Mettapedia.GSLT.Dynamics.PriorityFairness
-import Mettapedia.Languages.MeTTa.Seal.Eliminability
-import Mettapedia.Languages.MeTTa.MeTTaZeroAnswerAlgebra
-import Mettapedia.Languages.MeTTa.AnnotationCapabilities
-import Mettapedia.Languages.MeTTa.SpecRunObserver
-import Mettapedia.PLN.WorldModel.EvidenceContracts
-import Mettapedia.PLN.WorldModel.PairedSampleDispersion
-import Mettapedia.GSLT.Contracts.FrontierNegation
-import Mettapedia.GSLT.Contracts.ConsumptionArbitration
-import Mettapedia.CategoryTheory.SchedulerResolution
-import Mettapedia.GSLT.Dynamics.BoundedOvertaking
-import Mettapedia.GSLT.Logic.RankedDecision
+module
+
+public import Mettapedia.Languages.MeTTa.WeightedAnswerAlgebra
+public import Mettapedia.Languages.MeTTa.LayerEffects
+public import Mettapedia.GSLT.Coordination.CoordinationFreedom
+public import Mettapedia.GSLT.Logic.AbsenceFrontier
+public import Mettapedia.Machines.Cursor.GapObservation
+public import Mettapedia.GSLT.Logic.KnowledgeBasedPrograms
+public import Mettapedia.PLN.WorldModel.EvidenceSpaces
+public import Mettapedia.CategoryTheory.NondeterminismProbability
+public import Mettapedia.Languages.MeTTa.Seal.ClosedResolver
+public import Mettapedia.GSLT.Dynamics.PriorityFairness
+public import Mettapedia.Languages.MeTTa.Seal.Eliminability
+public import Mettapedia.Languages.MeTTa.MeTTaZeroAnswerAlgebra
+public import Mettapedia.Languages.MeTTa.AnnotationCapabilities
+public import Mettapedia.Languages.MeTTa.SpecRunObserver
+public import Mettapedia.PLN.WorldModel.EvidenceContracts
+public import Mettapedia.PLN.WorldModel.PairedSampleDispersion
+public import Mettapedia.GSLT.Logic.FrontierNegation
+public import Mettapedia.GSLT.Contracts.ConsumptionArbitration
+public import Mettapedia.CategoryTheory.SchedulerResolution
+public import Mettapedia.GSLT.Dynamics.BoundedOvertaking
+public import Mettapedia.GSLT.Logic.RankedDecision
 
 /-!
 # An atlas of layer and feature combinations
@@ -74,6 +76,9 @@ that owns the concept.
 | consumption × arbitration | first commit wins; exclusive authority restores confluence | `cell_consumption_arbitration` |
 | knowledge × well-founded tests | ranked programs are decided and have one implementation | `cell_knowledge_ranked` |
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -204,7 +209,7 @@ theorem cell_absence_state :
 
 /-! ## Presence, absence and coordination -/
 
-open Mettapedia.GSLT.Contracts.Coordination in
+open Mettapedia.GSLT.Coordination.CoordinationFreedom in
 /-- **Presence × concurrency (CALM)**: presence-only programs compute their
 closure without coordination, and an inflationary program that computes a
 function without coordination computes a monotone one. -/
@@ -219,7 +224,7 @@ theorem cell_presence_coordination :
     fun _ _ _ _ inflationary terminates _ free =>
       monotone_of_coordinationFree inflationary terminates free⟩
 
-open Mettapedia.GSLT.Contracts.Coordination in
+open Mettapedia.GSLT.Coordination.CoordinationFreedom in
 /-- **Absence × concurrency**: an absence rule makes two schedules disagree, is
 not monotone, and makes replicas agree on a store no single node reaches; a
 frontier between strata restores determinacy, and is necessary. -/
@@ -242,7 +247,7 @@ theorem cell_absence_concurrency :
       stratified_determinate stratified start events respects quietLow quietHigh,
     Controls.frontier_necessary.2.1⟩
 
-open Mettapedia.GSLT.Contracts.Coordination in
+open Mettapedia.GSLT.Coordination.CoordinationFreedom in
 /-- **Absence × absence**: the presence bubble and the stratified bubble over
 fixed strata are closed under joins; joining stratified programs with opposite
 strata gives a cycle through absence with two quiescent outcomes. -/
@@ -261,7 +266,7 @@ theorem cell_absence_joins :
     fun _ _ _ _ _ _ _ _ _ _ _ _ first second => stratified_join first second,
     Controls.cycle_through_absence⟩
 
-open Mettapedia.GSLT.Contracts.Coordination in
+open Mettapedia.GSLT.Coordination.CoordinationFreedom in
 /-- **Consumption × concurrency**: two consumers of one token are not
 confluent. -/
 theorem cell_consumption : ¬ Confluent Controls.consumers :=
@@ -287,7 +292,7 @@ theorem cell_absence_cursors :
     fun _ _ _ _ space program => SeekProgram.valid_self space program,
     ⟨Controls.probe_controls.1, Controls.probe_controls.2.1⟩⟩
 
-open Mettapedia.GSLT.Contracts.AbsenceFrontier in
+open Mettapedia.GSLT.Logic.AbsenceFrontier in
 /-- **Absence × self-modification**: in a space whose executables create
 executables, absence at a frontier is final, and a frontier is exactly a
 closed region without matches; a pending producer flips a snapshot absence. -/
@@ -306,7 +311,7 @@ theorem cell_absence_selfModification :
     fun _ _ model pattern space => frontier_iff_closedRegion model pattern space,
     ⟨Controls.snapshot_absence_flips.1, Controls.snapshot_absence_flips.2.1⟩⟩
 
-open Mettapedia.GSLT.Contracts.AbsenceFrontier in
+open Mettapedia.GSLT.Logic.AbsenceFrontier in
 /-- **Absence × evidence**: negative evidence read at a frontier is never
 contradicted; read from a snapshot it can be. -/
 theorem cell_absence_evidence :
@@ -320,7 +325,7 @@ theorem cell_absence_evidence :
   ⟨fun _ _ model _ _ absent frontier => negative_evidence_sound_at_frontier model absent frontier,
     Controls.negative_evidence_unsound_without_frontier⟩
 
-open Mettapedia.GSLT.Contracts.AbsenceFrontier in
+open Mettapedia.GSLT.Logic.AbsenceFrontier in
 /-- **Absence × failures × time**: without a delay bound no complete detector
 is accurate; a delay bound is a frontier in time that makes one perfect. -/
 theorem cell_absence_failures :
@@ -639,7 +644,7 @@ theorem cell_pln_deduction :
   ⟨fun _ bag A B C sB sNB hA hB hNB => deduction_exact_of_screening bag A B C sB sNB hA hB hNB,
     Controls.deduction_fails_without_screening.1⟩
 
-open Mettapedia.GSLT.Contracts.AbsenceFrontier Mettapedia.GSLT.Contracts.FrontierNegation in
+open Mettapedia.GSLT.Logic.AbsenceFrontier Mettapedia.GSLT.Logic.FrontierNegation in
 /-- **Absence × intuitionistic negation**: under the over-approximation of
 firing, absence at a frontier is exactly intuitionistic negation over reachable
 states; it is sound for every refinement and not complete for them. -/
@@ -647,13 +652,13 @@ theorem cell_absence_intuitionistic :
     (∀ (Atom Pattern : Type) (model : SpaceModel Atom Pattern) (pattern : Pattern) (space : Set Atom),
         knot (Step model) (fun later => ¬ Absent model pattern later) space ↔
           Absent model pattern space ∧ Frontier model pattern space) ∧
-      (knot Mettapedia.GSLT.Contracts.FrontierNegation.Controls.neverFires (fun later => ¬ Absent Mettapedia.GSLT.Contracts.AbsenceFrontier.Controls.items () later)
+      (knot Mettapedia.GSLT.Logic.FrontierNegation.Controls.neverFires (fun later => ¬ Absent Mettapedia.GSLT.Logic.AbsenceFrontier.Controls.items () later)
           {.producer, .fact} ∧
-        ¬ Frontier Mettapedia.GSLT.Contracts.AbsenceFrontier.Controls.items () {.producer, .fact}) :=
+        ¬ Frontier Mettapedia.GSLT.Logic.AbsenceFrontier.Controls.items () {.producer, .fact}) :=
   ⟨fun _ _ model pattern space => knot_iff_absent_frontier model pattern space,
-    Mettapedia.GSLT.Contracts.FrontierNegation.Controls.refinement_incomplete⟩
+    Mettapedia.GSLT.Logic.FrontierNegation.Controls.refinement_incomplete⟩
 
-open Mettapedia.GSLT.Contracts.AbsenceFrontier Mettapedia.GSLT.Contracts.FrontierNegation in
+open Mettapedia.GSLT.Logic.AbsenceFrontier Mettapedia.GSLT.Logic.FrontierNegation in
 /-- **Absence × ownership**: a module that owns a pattern's head certifies a
 frontier by a check on its own atoms; atoms of other modules never revoke it;
 the owner revokes it by installing a producer. -/
@@ -664,13 +669,13 @@ theorem cell_absence_ownership :
         FrozenAt model head owner module pattern atoms →
         (∀ atom ∈ space, owner (head atom) = some module → atom ∈ atoms) →
         Absent model pattern space ∧ Frontier model pattern space) ∧
-      ((Absent Mettapedia.GSLT.Contracts.AbsenceFrontier.Controls.items () {.fact} ∧
-          Frontier Mettapedia.GSLT.Contracts.AbsenceFrontier.Controls.items () {.fact}) ∧
-        ∃ later, Reaches (Step Mettapedia.GSLT.Contracts.AbsenceFrontier.Controls.items) {.producer, .fact} later ∧
-          ¬ Absent Mettapedia.GSLT.Contracts.AbsenceFrontier.Controls.items () later) :=
+      ((Absent Mettapedia.GSLT.Logic.AbsenceFrontier.Controls.items () {.fact} ∧
+          Frontier Mettapedia.GSLT.Logic.AbsenceFrontier.Controls.items () {.fact}) ∧
+        ∃ later, Reaches (Step Mettapedia.GSLT.Logic.AbsenceFrontier.Controls.items) {.producer, .fact} later ∧
+          ¬ Absent Mettapedia.GSLT.Logic.AbsenceFrontier.Controls.items () later) :=
   ⟨fun _ _ _ _ model _ _ _ _ _ _ disciplined owned frozen within =>
       ownership_certifies_frontier model disciplined owned frozen within,
-    Mettapedia.GSLT.Contracts.FrontierNegation.Controls.owner_revokes⟩
+    Mettapedia.GSLT.Logic.FrontierNegation.Controls.owner_revokes⟩
 
 open Mettapedia.CategoryTheory.SchedulerResolution in
 /-- **Choice × probability × schedulers**: without choice all schedulers agree;
@@ -706,7 +711,7 @@ theorem cell_priority_overtaking :
   ⟨fun _ _ run _ _ pending B budget => run.fires_within_overtaking pending B budget,
     fun _ _ run _ _ pending k rate stamped => deadline_fires_within run pending k rate stamped⟩
 
-open Mettapedia.GSLT.Contracts.Arbitration Mettapedia.GSLT.Contracts.Coordination
+open Mettapedia.GSLT.Contracts.Arbitration Mettapedia.GSLT.Coordination.CoordinationFreedom
   Mettapedia.GSLT.SeparationAlgebra in
 /-- **Consumption × arbitration**: the first commit takes the token in every
 schedule; exclusive consume authority makes the consuming program confluent,

@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.RewriteValidationNameTraversal
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
-import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
-import Mettapedia.GSLT.LanguageDef.DerivationCheckMachineLanguageDef
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationNameTraversal
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+public import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+public import Mettapedia.GSLT.LanguageDef.DerivationCheckMachineLanguageDef
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # A compact word-stream presentation derived from the derivation-check machine
@@ -20,6 +22,9 @@ This separation is intentional.  A native backend may fuse decoding with the
 retained transition, while the presentation still exposes which source
 instruction and which semantic premises determine every target step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -572,7 +577,7 @@ theorem wire_isSome : (CanonicalWire.renderLanguage? language).isSome := by
 def wire : String :=
   (CanonicalWire.renderLanguage? language).getD ""
 
-private def wordLiftSymbols : LanguageDefSymbolMap :=
+def wordLiftSymbols : LanguageDefSymbolMap :=
   { LanguageDefSymbolMap.id with
     sort := fun name => if name = "Instructions" then "Records" else name
     constructor := fun label =>

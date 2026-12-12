@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
-import Mettapedia.Machines.ProductiveCoreAdapters
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+public import Mettapedia.Machines.ProductiveCoreAdapters
 
 /-!
 # Pausing and resuming the retained PeTTa configuration machine
@@ -10,6 +12,9 @@ observation and a primitive fault are terminal; only exhaustion is resumable.
 The budget counts source-machine transitions. It is not a bound on the cost
 of a primitive operation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -310,7 +315,7 @@ theorem no_stuck (program : Program) (fuel : Nat) (source residual : Configurati
 
 namespace Controls
 
-private def program : Program := { equations := [], declarations := [] }
+def program : Program := { equations := [], declarations := [] }
 
 /-- The older alternative is saved in a sequence frame while the first one
 runs. It is not scheduled by interpreting a successor list as DFS. -/
@@ -323,13 +328,13 @@ theorem first_alternative_keeps_older_work (state : Effects.State)
     (source := ⟨state, .sequence (first :: remaining) answers, older, input, output⟩)
     (.sequence_enter rfl)
 
-private def printing (value : Atom) : Control :=
+def printing (value : Atom) : Control :=
   .arguments [] (.function "println!") [] [value] 0
 
-private def beforePrint (state : Effects.State) : Configuration :=
+def beforePrint (state : Effects.State) : Configuration :=
   ⟨state, printing (.symbol "first"), [], [.symbol "pending-input"], [.symbol "earlier"]⟩
 
-private def afterPrint (state : Effects.State) : Configuration :=
+def afterPrint (state : Effects.State) : Configuration :=
   ⟨state, .returned [Effects.boolean true], [], [.symbol "pending-input"],
     [.symbol "earlier", .symbol "first"]⟩
 
@@ -349,7 +354,7 @@ theorem ordered_alternative_effects (state : Effects.State) :
       .finished (.complete state [Effects.boolean true, Effects.boolean true]
         [.symbol "pending-input"] [.symbol "earlier", .symbol "first", .symbol "second"]) := rfl
 
-private def committed (state : Effects.State) : Configuration :=
+def committed (state : Effects.State) : Configuration :=
   ⟨state, .returned [.symbol "value"],
     [.select [] [(.var "x", .expression [.symbol "empty"]), (.var "x", .symbol "fallback")]],
     [.symbol "pending-input"], [.symbol "earlier"]⟩

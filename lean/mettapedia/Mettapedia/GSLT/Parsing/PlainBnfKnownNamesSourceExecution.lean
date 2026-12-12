@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.PlainBnfIndexedCollectorSourceExecution
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfIndexedCollectorSourceExecution
 
 /-!
 # Authored discovery known-name history
@@ -8,6 +10,9 @@ existing sparse trie and ordinary name history. Lookup returns the stored
 payload; interpreting it as membership requires an explicit index invariant.
 The source-contextual result is not a generated or native-runtime theorem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfKnownNamesSourceExecution
 

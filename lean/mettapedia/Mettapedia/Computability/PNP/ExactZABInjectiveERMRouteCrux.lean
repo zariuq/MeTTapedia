@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.ExactZABInjectiveBranchObstructionExactDecisionList
-import Mettapedia.Computability.PNP.ExactZABInjectiveBranchObstructionSharedAffineFeature
-import Mettapedia.Computability.PNP.ExactZABInjectiveBranchObstructionSharedDecisionList
-import Mettapedia.Computability.PNP.ProductSuccessKpolyBridgeObstructionClockedObstructions
+module
+
+public import Mettapedia.Computability.PNP.ExactZABInjectiveBranchObstructionExactDecisionList
+public import Mettapedia.Computability.PNP.ExactZABInjectiveBranchObstructionSharedAffineFeature
+public import Mettapedia.Computability.PNP.ExactZABInjectiveBranchObstructionSharedDecisionList
+public import Mettapedia.Computability.PNP.ProductSuccessKpolyBridgeObstructionClockedObstructions
 
 /-!
 # P vs NP crux: widened injective exact-ZAB ERM routes still miss the full rule class
@@ -15,6 +17,8 @@ named target family `fullExactVisibleRuleFamily`.  Below the verified lower
 bounds, there is no choice of samples that makes the ERM-selected family equal
 to the full exact-visible Boolean rule class.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

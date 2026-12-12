@@ -1,10 +1,12 @@
-import Mettapedia.Logic.HOL.Semantics.KripkeFrameModel
-import Mettapedia.Logic.HOL.CanonicalTheory
-import Mettapedia.Logic.HOL.ClassicalExcludedMiddle
-import Mettapedia.Logic.HOL.Soundness
-import Mettapedia.Logic.HOL.Semantics.ModelProperties
-import Foundation.Propositional.Kripke.Logic.Cl
-import Foundation.Propositional.ClassicalSemantics.Hilbert
+module
+
+public import Mettapedia.Logic.HOL.Semantics.KripkeFrameModel
+public import Mettapedia.Logic.HOL.CanonicalTheory
+public import Mettapedia.Logic.HOL.ClassicalExcludedMiddle
+public import Mettapedia.Logic.HOL.Soundness
+public import Mettapedia.Logic.HOL.Semantics.ModelProperties
+public import Foundation.Propositional.Kripke.Logic.Cl
+public import Foundation.Propositional.ClassicalSemantics.Hilbert
 
 /-!
 # The propositional slice of HOL
@@ -36,6 +38,8 @@ these models then carries a propositional countermodel to a HOL
 countermodel, and the completeness theorems of propositional logic close the
 circle.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

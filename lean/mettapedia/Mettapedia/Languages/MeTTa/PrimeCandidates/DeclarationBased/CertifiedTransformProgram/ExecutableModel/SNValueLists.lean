@@ -1,6 +1,9 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueLevelControls
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectListsAdequacy
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectChurchProgress
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueLevelControls
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectListsAdequacy
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectChurchProgress
+import all Init.Prelude
 
 /-!
 # Strong normalization, canonicity and weak-head forms at every declared datatype
@@ -78,6 +81,9 @@ so canonicity needs closed terms (`appendVarNil_not_canonical`); and a recursor 
 `cons` recurses on the same list types a term that is not strongly normalizing, so strong
 normalization rests on the rules being structural (`loopRules_not_sn`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

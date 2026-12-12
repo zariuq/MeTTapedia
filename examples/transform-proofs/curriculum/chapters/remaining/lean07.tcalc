@@ -1,0 +1,13 @@
+(define addRec (-> N N N) (intro (m n) (NatRec m (fn ((k N) (r N)) (s r)) n)))
+(prove addRec_zero (forall ((m N)) (Eq N (addRec m z) m)) refl)
+(prove addRec_succ (forall ((m N) (n N)) (Eq N (addRec m (s n)) (s (addRec m n))))
+  refl)
+(prove conv_add_zero (Eq (-> N N) (fn ((x N)) (plus x z)) (fn ((x N)) x)) refl)
+(have halfStep Step
+ (intro (n smaller) (small-case n (intro (_) z) (intro (large) (s (smaller (half n) (div-decreases n (positive n large) two-big)))))))
+(define log2 (-> N N) (fixN halfStep))
+(prove log2_one (Eq N (log2 (s z)) z)
+ (trans N (log2 (s z)) (halfStep (s z) (fn ((k N) (h (lt k (s z)))) (log2 k))) z
+   (unfold-fix halfStep (s z))
+   (small-left (s z) (intro (_) z)
+     (intro (large) (s (log2 (half (s z))))) le-one)))

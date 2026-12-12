@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+module
+
+public import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
 
 /-!
 # Extending a declared carrier signature
@@ -7,6 +9,8 @@ A typing proof reads the constructor declarations and the literal
 carriers. Adding declarations preserves the proof, without a hypothesis
 about directed rewrites or equations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

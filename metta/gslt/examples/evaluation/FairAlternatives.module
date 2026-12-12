@@ -1,0 +1,18 @@
+Module FairAlternatives {
+  Theory Search() {
+    Types { Goal; }
+    Terms {
+      "Start" . |- "start" : Goal;
+      "Spin" . |- "spin" : Goal;
+      "Answer" . |- "answer" : Goal;
+    }
+    Equations {}
+    Rewrites {
+      First : "Start" ~> "Spin";
+      Second : "Start" ~> "Answer";
+      Third : "Start" ~> "Answer";
+      Forever : "Spin" ~> "Spin";
+    }
+  }
+  theory Search()
+}

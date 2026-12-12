@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.NormalizationBoundary
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.NormalizationBoundary
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # A constructor-faithful skeleton for tower conversion
@@ -14,6 +16,9 @@ negative facts: two tower terms whose erased constructor skeletons are distinct
 normal forms cannot be convertible.  It makes no claim that erasure reflects
 typing or universe equality.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

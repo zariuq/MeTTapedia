@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceOverlay
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryBinding
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceOverlay
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryBinding
 
 /-!
 # Source-owned publication under the typed occurrence overlay
@@ -8,6 +10,9 @@ The overlay never invents a body result. This module derives every published
 packet from the actual Destination source terminal and its solved equations.
 It does not identify this source profile with the native PeTTa evaluator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

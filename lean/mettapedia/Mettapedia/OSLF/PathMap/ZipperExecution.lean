@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.PathMap.Zipper
-import Mettapedia.OSLF.PathMap.RelationBridge
+module
+
+public import Mettapedia.OSLF.PathMap.Zipper
+public import Mettapedia.OSLF.PathMap.RelationBridge
 
 /-!
 # Zipper Execution Model — ZAM Soundness
@@ -33,6 +35,9 @@ future implementation.
 - PathMap crate docs: https://docs.rs/pathmap/latest/pathmap/zipper/
 - McBride, "The Derivative of a Regular Type is its Type of One-Hole Contexts" (2001)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.ZipperExecution
 

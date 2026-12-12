@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.BroadcastProxy
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.BroadcastProxy
 
 /-!
 # Feedback-alignment dynamics
@@ -20,6 +22,8 @@ The results complement the existing one-step DFA credit-transport instance:
 they explain when a fixed broadcast weight becomes a useful direction, without
 identifying feedback alignment with backpropagation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

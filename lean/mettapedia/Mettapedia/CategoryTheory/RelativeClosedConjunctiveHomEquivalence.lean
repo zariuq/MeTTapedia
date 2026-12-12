@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.ConjunctiveClosedTheory
-import Mettapedia.CategoryTheory.RelativeClosedConjunctiveModelReadout
+module
+
+public import Mettapedia.CategoryTheory.ConjunctiveClosedTheory
+public import Mettapedia.CategoryTheory.RelativeClosedConjunctiveModelReadout
 
 /-!
 # The complete free conjunctive hom correspondence
@@ -11,6 +13,9 @@ derive a compatible natural isomorphism on every generated object and arrow.
 Both hom-set roundtrips follow; neither global interpretation nor a desired
 universal property is supplied as model data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

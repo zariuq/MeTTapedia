@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FoldRegionEntry
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ExtremumFoldSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FoldRegionEntry
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ExtremumFoldSource
 
 /-!
 # Multiple source-certified algebras for one captured fold
@@ -16,6 +18,9 @@ at the larger mode/readout boundary.
 This dispatcher observes completed pure folds. Source pages, callback effects
 and prefix observers continue through their unchanged reference interfaces.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

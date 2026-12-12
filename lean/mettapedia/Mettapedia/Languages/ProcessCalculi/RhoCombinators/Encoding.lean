@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Gate
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.NormalForm
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Gate
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.NormalForm
 
 /-!
 # Encoding an input prefix, verified on the worked cases
@@ -60,6 +62,8 @@ encoding here includes it and is verified.
 - F1R3FLY.io research note, *Name-Free Combinators for the Rho Calculus*,
   draft 3, 2026, whose translation clauses and worked examples these follow.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

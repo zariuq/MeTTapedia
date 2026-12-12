@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualCwfUniverseLift
-import Mettapedia.TypeTheory.ContextualSumComprehension
-import Mettapedia.TypeTheory.ContextualPiEta
+module
+
+public import Mettapedia.TypeTheory.ContextualCwfUniverseLift
+public import Mettapedia.TypeTheory.ContextualSumComprehension
+public import Mettapedia.TypeTheory.ContextualPiEta
 
 /-!
 # Dependent products and sums on the lifted contextual carriers
@@ -10,6 +12,9 @@ through the external carrier lift. Their beta, eta and strict substitution
 laws are derived from the corresponding local equations of the original
 model. The change of carrier sizes assumes no internal universe operation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

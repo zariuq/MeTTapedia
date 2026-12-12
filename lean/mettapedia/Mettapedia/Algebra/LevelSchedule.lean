@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Work, span, and the waves of a level schedule
@@ -30,6 +32,8 @@ scheduling overhead**.  The ideal bounds say nothing about overhead, and
 making the parallel schedule slower than the serial one.  Elapsed time is a
 measurement of a realisation, not a consequence of these bounds.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

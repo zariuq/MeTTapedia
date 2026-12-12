@@ -5,9 +5,11 @@ LLM primer:
 - `categorical_pln_sufficiency` : the theorem to cite for categorical PLN
 - `Fin.prod_univ_two` expands ∏ over Fin 2 into f 0 * f 1
 -/
-import Mettapedia.ProbabilityTheory.Exchangeability.CategoricalMixture
-import Mettapedia.ProbabilityTheory.Exchangeability.DeFinetti
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.CategoricalMixture
+public import Mettapedia.ProbabilityTheory.Exchangeability.DeFinetti
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
 
 /-!
 # Categorical ↔ νPLN Bridge
@@ -30,6 +32,8 @@ connecting the categorical generalization back to the binary PLN master chain
 (`nupln_master_chain` in DeFinetti.lean) and the k-ary evidence aggregation
 (`EvidenceDirichlet.lean`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

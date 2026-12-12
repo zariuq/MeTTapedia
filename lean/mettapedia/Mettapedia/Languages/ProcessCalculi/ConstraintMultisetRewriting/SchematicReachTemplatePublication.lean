@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachRealization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualTemplateExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachRealization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualTemplateExecution
 
 /-!
 # Located reach admission constructs selectively captured template outputs
@@ -10,6 +12,9 @@ the same admission obligations; constructing a template adds no permission
 primitive or forwarding transition. Private declaration-bank extension is
 an inventory reindexing with unchanged configurations and old row meanings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

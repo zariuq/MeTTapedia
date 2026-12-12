@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.OperationalColimits
-import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
+module
+
+public import Mettapedia.GSLT.Core.OperationalColimits
+public import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
 
 /-!
 # An operational coequalizer inherits a step at an identified inert term
@@ -12,6 +14,8 @@ This is a nonfiltered control of the constructed forward colimit. It also
 shows why reflection of normality, covered translations and behavioral
 colimits cannot be inferred from the forward construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

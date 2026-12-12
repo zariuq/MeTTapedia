@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Semantics.StandardTransport
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ZFSetModel
+module
+
+public import Mettapedia.Logic.HOL.Semantics.StandardTransport
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ZFSetModel
 
 /-!
 # Full HOL interpretation in well-founded hypersets
@@ -15,6 +17,9 @@ replacement retains that model's classical host dependency. Neither this model
 nor its full-domain semantics selects a conversion policy or an axiom package
 for a source calculus.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -69,7 +74,7 @@ theorem functionsRespectEqv (p : HSet.Presentation.{u}) :
 def baseEquiv (_ : Unit) : carrier.{u} () ≃ ZFSetHenkinInterpretation.carrier.{u} () :=
   HSet.wellFoundedPartEquivZFSet
 
-private abbrev toSet : WellFoundedPart.{u} ≃ ZFSet.{u} :=
+abbrev toSet : WellFoundedPart.{u} ≃ ZFSet.{u} :=
   HSet.wellFoundedPartEquivZFSet
 
 theorem toSet_empty : toSet WellFoundedPart.empty = (∅ : ZFSet.{u}) := by

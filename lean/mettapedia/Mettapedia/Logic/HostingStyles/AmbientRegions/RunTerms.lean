@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.AmbientRegions.Hosting
+module
+
+public import Mettapedia.Logic.HostingStyles.AmbientRegions.Hosting
 
 /-!
 # A run as a term, and its class of the static equivalence
@@ -20,6 +22,9 @@ These are the statements `eq_run_of_contract`, `run_parts_wellSorted` and
 `eq_of_related_of_dropFree` of the earlier modules, for every language with
 the stated declarations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

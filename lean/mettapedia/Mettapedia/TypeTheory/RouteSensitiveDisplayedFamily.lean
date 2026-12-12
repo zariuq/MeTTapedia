@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
-import Mettapedia.TypeTheory.DisplayedPresheafTransport
+module
+
+public import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
+public import Mettapedia.TypeTheory.DisplayedPresheafTransport
 
 /-!
 # Route-sensitive displayed families over open terms
@@ -20,6 +22,9 @@ not prescribe whether a language should permit route-sensitive types.  It
 states the exact extra information such types require.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.TypeTheory.RouteSensitiveDisplayedFamily
@@ -38,7 +43,7 @@ def routeFibre {Context : Type} (term : Context → Bool × Bool)
 
 /-- Substitution preserves the selected route fibre because a morphism in
 the category of elements preserves the open term. -/
-private theorem routeFibre_natural
+theorem routeFibre_natural
     {source target : valueRouteTerms.Elements}
     (substitution : source ⟶ target)
     (point : target.obj.unop.val) :
@@ -93,7 +98,7 @@ noncomputable def routeSensitiveRoundtrip :
 
 /-! ## The value-only factorization boundary at the unit context -/
 
-private def unitContext : SetFamilyContextᵒᵖ :=
+def unitContext : SetFamilyContextᵒᵖ :=
   Opposite.op ⟨PUnit⟩
 
 /-- The value coordinate at the unit context. -/

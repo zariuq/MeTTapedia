@@ -11,8 +11,13 @@ Main exports:
   PayloadPath,
   PayloadPath.cell
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallChainBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledHistoryBuildBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallChainBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledHistoryBuildBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologScheduledPayloadPathBridge
 

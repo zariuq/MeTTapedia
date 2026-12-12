@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFramesCoding
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFramesCoding
 
 /-! # Quantification over encoded valid morphisms
 
@@ -6,6 +8,9 @@ A valid outgoing map determines an actual target frame and an inhabitant
 of its indexed hom fibre. This extracts data from validity evidence; it
 does not require every fibre to have a map.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

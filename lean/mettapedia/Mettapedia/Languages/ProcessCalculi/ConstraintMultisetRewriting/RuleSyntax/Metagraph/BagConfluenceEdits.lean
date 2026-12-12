@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagJoinSearch
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagJoinSearch
 
 /-! # Incremental confluence checks under catalogue edits
 Use an old, independently validated joining witness when both of its
 rule words remain available. On a miss search the *current* catalogue:
 losing a witness does not mean losing joinability. A newly added rule
 can also repair a previously unjoinable fork. The rank gate is separate. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagConfluenceEdits
 open GroundBagConfluence BagJoinWitnesses Relation

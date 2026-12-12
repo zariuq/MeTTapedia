@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.CapabilityGeneratedObservationDomain
+module
+
+public import Mettapedia.GSLT.Dynamics.CapabilityGeneratedObservationDomain
 
 /-!
 # Universal property of capability-generated observation domains
@@ -13,6 +15,9 @@ The authorization carried by a parallel node remains load-bearing.  Closure
 under a commutative container operation alone cannot manufacture an
 independence witness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

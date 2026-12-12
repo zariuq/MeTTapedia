@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.IndexedOperational
-import Mettapedia.GSLT.Scope.UpdateSquares
-import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Finality
+module
+
+public import Mettapedia.GSLT.Core.IndexedOperational
+public import Mettapedia.GSLT.Scope.UpdateSquares
+public import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Finality
 
 /-!
 # Simulations and bisimulations as scope changes
@@ -64,6 +66,8 @@ F. Tapparo, ESOP 2004).  On the collecting semantics:
   bisimulation (`forwardCompletePre_iff_kernelBisimulation`), the partition
   case of strong preservation read as completeness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

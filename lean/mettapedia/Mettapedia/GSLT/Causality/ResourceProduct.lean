@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.Causality.ResourceExploration
-import Mettapedia.GSLT.Causality.TraceCostValuation
-import Mettapedia.GSLT.Core.GSLTConstructions
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
-import Mathlib.Data.Multiset.Filter
-import Mathlib.Data.Multiset.Sum
+module
+
+public import Mettapedia.GSLT.Causality.ResourceExploration
+public import Mettapedia.GSLT.Causality.TraceCostValuation
+public import Mettapedia.GSLT.Core.GSLTConstructions
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
+public import Mathlib.Data.Multiset.Filter
+public import Mathlib.Data.Multiset.Sum
 
 /-!
 # Two resource systems fired together, and paying as a product
@@ -61,6 +63,8 @@ So paying is a monad graded by prices: the unit pays nothing, the
 multiplication pours two purses together, and the laws are equalities of
 systems.  Paying twice costs twice.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.SignatureMorphismMetas
-import Mettapedia.OSLF.Syntax.VariablePosition
-import Mettapedia.OSLF.Syntax.BindingWireCodec
+module
+
+public import Mettapedia.OSLF.Syntax.SignatureMorphismMetas
+public import Mettapedia.OSLF.Syntax.VariablePosition
+public import Mettapedia.OSLF.Syntax.BindingWireCodec
 
 /-!
 # Executable partial inverses of binding-signature morphisms
@@ -16,6 +18,9 @@ not a transition count or a polynomial-time implementation theorem. Binding
 arities come from the existing signature map; no second binding grammar is
 introduced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -210,7 +215,7 @@ namespace SigMor.OperatorReader
 
 variable (F : SigMor T S) (reader : F.OperatorReader)
 
-private theorem arity_eq {sort : T.Srt}
+theorem arity_eq {sort : T.Srt}
     (original : S.Op (F.sortMap sort)) (selected : T.Op sort)
     (found : reader.read original = some selected) :
     S.arity original = mapArities F.sortMap (T.arity selected) :=

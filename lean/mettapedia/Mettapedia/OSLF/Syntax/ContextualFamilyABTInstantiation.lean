@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ContextualFamily
-import Mettapedia.OSLF.Syntax.BindingSignatureABTSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualFamily
+public import Mettapedia.OSLF.Syntax.BindingSignatureABTSubstitution
 
 /-! # Contextual schema application through physical ABT grafting
 
@@ -10,6 +12,8 @@ supplied bodies with the existing scoped graft, including recursively
 instantiated arguments. This is not substitution of object-variable indices
 for schematic identities.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

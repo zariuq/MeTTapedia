@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.MeTTa.Kernel.Resumption
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativePeTTaConfigurations
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.Resumption
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativePeTTaConfigurations
 
 /-!
 # The actual authored MM0 checker on native typed configuration data
@@ -13,6 +15,9 @@ These are operational paths over typed data, not dependent conversion paths
 or native proof terms inhabiting the represented MM0 proposition. Execution
 of the translated C program is a separate qualification boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,38 @@
-import Mettapedia.Logic.TierZero.Adequacy.MegalodonNativeControls
-import Mettapedia.Languages.Megalodon.PublicationSHA256
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MegalodonNativeControls
+public import Mettapedia.Languages.Megalodon.PublicationSHA256
+
+public meta import Mettapedia.Logic.TierZero.Adequacy.MegalodonNativeControls
+import all Mettapedia.Logic.TierZero.Adequacy.MegalodonNativeControls
+public meta import Mettapedia.Languages.Megalodon.PublicationSHA256
+import all Mettapedia.Languages.Megalodon.PublicationSHA256
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Content-hash licensing correspondence for live native Megalodon / HOTG
@@ -1919,3 +1952,5 @@ theorem licensed_authority_refusals_preserved :
   exact ⟨hdupDef, hdupPub, hopen, hwrong⟩
 
 end Mettapedia.Logic.TierZero.Adequacy.MegalodonNativeContentHash
+
+end

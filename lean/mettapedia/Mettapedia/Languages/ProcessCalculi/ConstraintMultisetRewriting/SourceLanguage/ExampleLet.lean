@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
 
 /-!
 # `let` shadows, and `let` crosses
@@ -13,6 +15,8 @@ run, unless they are written as crossing an outer name).
 * **Crossing that refines a variable of the query**: `(let {$x} $x 7 (pair ok $x))`; the query's own
   `$x` is bound by the arrow. One answer, `(pair ok 7)` (`cross_refine_example`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

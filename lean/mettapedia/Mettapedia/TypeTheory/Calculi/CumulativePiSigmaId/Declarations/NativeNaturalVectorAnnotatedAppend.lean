@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorAnnotatedPrograms
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LaterArguments
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorAnnotatedPrograms
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LaterArguments
+import all Init.Prelude
 
 /-!
 # Typed indexed-vector operations over the original declaration library
@@ -8,6 +11,9 @@ The constructor and eliminator applications consume independently typed
 arguments along their original dependent telescopes. The natural index
 computation is the existing annotated addition used by the M1 program.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,13 @@
-import Mettapedia.GSLT.Control.EvaluationAnswerDemand
-import Mettapedia.GSLT.Compilation.EvaluationRootDivergence
-import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+module
+
+public import Mettapedia.GSLT.Control.EvaluationAnswerDemand
+public meta import Mettapedia.GSLT.Control.EvaluationAnswerDemand
+public import Mettapedia.GSLT.Compilation.EvaluationRootDivergence
+public meta import Mettapedia.GSLT.Compilation.EvaluationRootDivergence
+public import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+public meta import Mettapedia.GSLT.Control.AuthoredEvaluationExamples
+public import Mettapedia.GSLT.Core.PrefixVerdicts
+public meta import Mettapedia.GSLT.Core.PrefixVerdicts
 
 /-! # Public root-only runs and an incomplete contraction table
 
@@ -9,6 +16,9 @@ value. Removing both answer-producing clauses makes the real emitted program
 exclude that value. A second module returns a matched subtree, which then
 takes another root step.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.RootExecution.Controls
 open Mettapedia.OSLF.MeTTaIL.Syntax

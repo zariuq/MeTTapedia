@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofExecution
-import Mettapedia.Languages.ProcessCalculi.MORK.SpeculativeLookupRuleSurface
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofExecution
+public import Mettapedia.Languages.ProcessCalculi.MORK.SpeculativeLookupRuleSurface
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-!
 # Speculative compressed-heap lookup in the generated MM2 verifier
@@ -19,6 +24,9 @@ The compact source-data transform is unchanged.  In particular, no compressed
 proof is decompressed or verified by the translator.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option maxRecDepth 100000
 
@@ -32,36 +40,36 @@ open Mettapedia.Languages.ProcessCalculi.MORK.SpeculativeLookupRuleSurface
 
 /-! ## Target surface profile -/
 
-private def exactCursorLookupPremise : Atom :=
+def exactCursorLookupPremise : Atom :=
   .expression
     [.symbol "mm-compressed-heap-lookup", .var "scope-owner",
       .var "proof-owner", .var "word-position", .var "remaining-bytes",
       .var "compressed-index", .var "compressed-index"]
 
-private def directLookupPremise : Atom :=
+def directLookupPremise : Atom :=
   .expression
     [.symbol "mm-compressed-heap-lookup", .var "scope-owner",
       .var "proof-owner", .var "word-position", .var "remaining-bytes",
       .var "compressed-index", .var "speculative-cursor"]
 
-private def directProofLocation : Atom :=
+def directProofLocation : Atom :=
   .expression [.symbol "00", .symbol "mm-compressed-direct-0-proof"]
 
-private def directAssertionLocation : Atom :=
+def directAssertionLocation : Atom :=
   .expression [.symbol "00", .symbol "mm-compressed-direct-1-assertion"]
 
-private def directProofCaptureVariable : Atom :=
+def directProofCaptureVariable : Atom :=
   .var "compressed-direct-proof-handler"
 
-private def directAssertionCaptureVariable : Atom :=
+def directAssertionCaptureVariable : Atom :=
   .var "compressed-direct-assertion-handler"
 
-private def directProofCaptureRow : Atom :=
+def directProofCaptureRow : Atom :=
   .expression
     [.symbol "mm-compressed-owned-speculative-lookup-handler",
       .symbol "proof", directProofCaptureVariable]
 
-private def directAssertionCaptureRow : Atom :=
+def directAssertionCaptureRow : Atom :=
   .expression
     [.symbol "mm-compressed-owned-speculative-lookup-handler",
       .symbol "assertion", directAssertionCaptureVariable]

@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.PLNWorldModelCrispSpecialization
-import Foundation.FirstOrder.Basic
+module
+
+public import Mettapedia.PLN.WorldModel.PLNWorldModelCrispSpecialization
+public import Foundation.FirstOrder.Basic
 
 /-!
 # First-Order (Foundation Sentence) Instance for the WM Calculus
@@ -12,6 +14,8 @@ This module instantiates `BinaryWorldModel` on Foundation first-order semantics:
 
 Singleton states recover crisp 0/1 query strength.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelFOL
 

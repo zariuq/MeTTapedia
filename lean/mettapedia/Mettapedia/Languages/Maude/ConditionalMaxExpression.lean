@@ -1,9 +1,13 @@
-import Mettapedia.Languages.Maude.ConditionalMaxValue
-import Mathlib.Data.List.Nodup
+module
+
+public import Mettapedia.Languages.Maude.ConditionalMaxValue
+public import Mathlib.Data.List.Nodup
 
 /-! Every successful closed max-expression observation is justified by
 the actual source equations. The observer is not the emitted executor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3000000

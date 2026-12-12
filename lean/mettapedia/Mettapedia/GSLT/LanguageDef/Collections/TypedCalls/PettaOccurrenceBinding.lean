@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceOverlay
-import Mettapedia.Languages.MeTTa.PeTTa.DestinationScopeRefinement
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryBinding
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceOverlay
+public import Mettapedia.Languages.MeTTa.PeTTa.DestinationScopeRefinement
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryBinding
 
 /-!
 # Reached branch contracts through the actual typed occurrence overlay
@@ -12,6 +14,9 @@ module joins those two facts through the actual overlay step, keeping older
 siblings and collection callers distinct. It does not supply a replacement
 body evaluator or erase the adapter's type-store obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

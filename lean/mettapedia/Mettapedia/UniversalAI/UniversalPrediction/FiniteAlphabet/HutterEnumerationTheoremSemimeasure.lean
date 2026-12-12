@@ -1,5 +1,7 @@
-import Mathlib.Computability.PartrecCode
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.HutterEnumeration
+module
+
+public import Mathlib.Computability.PartrecCode
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.HutterEnumeration
 
 /-!
 # Levin/Hutter Enumeration Theorem (Lower-Semicomputable Semimeasures, Finite Alphabet)
@@ -20,6 +22,8 @@ Key idea (same as the binary development):
 This is the “mixture-route” level needed for the Chapter‑3 dominance→regret theorems:
 once the enumeration exists, the universal mixture `xi` is definable without any toy axioms.
 -/
+
+@[expose] public section
 
 noncomputable section
 

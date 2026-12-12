@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CheckedBytes
+module
+
+public import Mettapedia.GSLT.LanguageDef.CheckedBytes
 
 /-!
 # Admission of recorded byte-buffer permission plans
@@ -12,6 +14,8 @@ Native signatures are conditional contracts. This checker does not establish
 their implementations, scalar typing, the source-to-plan projection or C
 printing fidelity. Those are separate boundaries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

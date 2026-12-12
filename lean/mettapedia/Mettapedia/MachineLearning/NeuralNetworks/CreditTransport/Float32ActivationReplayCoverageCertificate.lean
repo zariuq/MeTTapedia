@@ -1,4 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32ActivationReplayBatchCertificate
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32ActivationReplayBatchCertificate
+
+@[expose] public section
 
 /-!
 # Complete coverage by binary32 activation replay batches
@@ -297,3 +301,5 @@ end
 end Float32ActivationReplayCoverageCertificate
 
 end Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
+
+end

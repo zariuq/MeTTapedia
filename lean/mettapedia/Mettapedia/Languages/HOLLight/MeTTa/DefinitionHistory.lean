@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.DefinitionEvents
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.DefinitionEvents
 
 /-!
 # Earned definition evidence in the actual source history
@@ -7,6 +9,9 @@ A successful definition event extends the registered declaration table,
 retains earlier proof records, and publishes its own derived equation. The
 source cache and receipt carry the exact definition command and identity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

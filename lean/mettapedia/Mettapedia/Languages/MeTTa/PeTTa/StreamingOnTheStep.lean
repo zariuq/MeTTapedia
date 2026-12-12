@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingPrefixes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.FramedMachines
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingPrefixes
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.FramedMachines
 
 /-!
 # PeTTa's streaming machine on the step: one transition, one firing
@@ -46,6 +48,8 @@ Not here: that the machine's text-level evaluation (`Streaming.enter`, parsing) 
 the adequacy of `Unifying.step`, which this machine calls for each source phase and which
 stays one firing here whatever it computes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

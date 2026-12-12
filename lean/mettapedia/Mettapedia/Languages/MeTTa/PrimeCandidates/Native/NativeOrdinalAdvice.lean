@@ -1,6 +1,38 @@
-import Mettapedia.Algorithms.OrdinalPriority
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeCandidateGrades
+module
+
+public import Mettapedia.Algorithms.OrdinalPriority
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeCandidateGrades
+
+import all Mettapedia.Algorithms.OrdinalPriority
+import all Mettapedia.Languages.MeTTa.OSLFCore.Atom
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeCandidateGrades
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Native ordinal advice: checked atom decoding and comparison
@@ -184,3 +216,5 @@ theorem other_constructor_refused :
   decide +kernel
 
 end Mettapedia.Languages.MeTTa.PrimeCandidates.NativeOrdinalAdvice
+
+end

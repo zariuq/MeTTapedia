@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.X86Sub1Output
-import Mettapedia.Machines.TIsa.X86FailureHandler
+module
+
+public import Mettapedia.Machines.TIsa.X86Sub1Output
+public import Mettapedia.Machines.TIsa.X86FailureHandler
+
+@[expose] public section
 
 /-!
 # Returns in the allowance-bearing Micromath sub1 image
@@ -604,3 +608,5 @@ end Mettapedia.Machines.TIsa.X86Sub1Exit
 #print axioms Mettapedia.Machines.TIsa.X86Sub1Exit.completed_after_checks
 #print axioms Mettapedia.Machines.TIsa.X86Sub1Exit.capacity_stops_after_checks
 #print axioms Mettapedia.Machines.TIsa.X86Sub1Exit.premise_refuses
+
+end

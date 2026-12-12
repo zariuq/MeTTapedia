@@ -1,4 +1,6 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassingActiveForm
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassingActiveForm
 
 /-!
 # Calling a lambda under nonrecursive environments
@@ -9,6 +11,8 @@ using the independently authored application equations and then performs one
 ordinary source beta event. Its result retains every enclosing declaration
 and the correct shifted argument beneath each definition binder.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

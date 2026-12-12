@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCandidateBatchSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilPublicationSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCandidateBatchSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilPublicationSource
 
 /-!
 # Guarded EU candidates constructed from nested query frames
@@ -13,6 +15,9 @@ The two-capture algebra below does not erase or commute intervening query
 preparation. Complete source composition must also retain its handle-slot
 equations, as in `ScopedMatchPreparation` and the authored inner-query bridge.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

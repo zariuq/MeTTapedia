@@ -1,4 +1,6 @@
-import Mettapedia.Machines.BranchLocalNeed.RepresentationRelation
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.RepresentationRelation
 
 /-!
 # Occurrence paths beneath the two Need frontier schedules
@@ -9,6 +11,9 @@ path. The converse for a fixed depth-first schedule is deliberately absent:
 an earlier divergent alternative can prevent a later finite path from being
 visited. No evaluator or scheduling policy is introduced here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

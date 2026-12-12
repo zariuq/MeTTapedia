@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionFrame
-import Mettapedia.Languages.Metamath.MM2CompressedProofNormalBridgeCapability
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionFrame
+public import Mettapedia.Languages.Metamath.MM2CompressedProofNormalBridgeCapability
 
 /-!
 # Normal-bridge capability in the canonical assertion frame
@@ -7,6 +9,9 @@ import Mettapedia.Languages.Metamath.MM2CompressedProofNormalBridgeCapability
 Exactly one canonical carrier has the normal-dispatch bridge shape, and its
 payload is the bridge authored by the ordered verifier presentation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

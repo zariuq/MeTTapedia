@@ -1,16 +1,20 @@
-import Mettapedia.GSLT.Readers.Metamath.Load
+module
+
+public import Mettapedia.GSLT.Readers.Metamath.Load
+public import Mettapedia.Logic.TierZero.LogicalFramework.Protocol
 
 /-!
-# Loading an MM0 proof file (`.mmu`) into kernel version 2
+# Loading an MM0 proof file (`.mmu`) into the logical framework
 
 The generated `.mmu` reader turns a file into checked statement trees. This module is MM0's
 loading semantics as an executable definition. It walks the statements in order, checks each
 declaration (sorts and modifiers, binders and dependencies, the typing of every statement
 expression, provable sorts for hypotheses and conclusions, a definition's dummies and free
-variables), and prints kernel-version-2 messages. With a specification (`loadSpec`) every
+variables), and prints messages of the logical framework (`programText` makes them a program, after
+the judgments and rules every load shares). With a specification (`loadSpec`) every
 statement that is not local must also match the `.mm0` file (`MM0.Expect`).
 
-Encoding (MM0 → kernel version 2):
+Encoding (MM0 → the logical framework):
 * a sort `s` is the unary judgment `mm0.s` ("an expression of sort `s`"); `mm0.pf E` is "`E` is
   proved"; `mm0.cv E F` is "`E` and `F` are convertible";
 * bound variables: `mm0.bv.s x` ("`x` is a bound variable of sort `s`") for a sort that is not
@@ -39,11 +43,14 @@ Encoding (MM0 → kernel version 2):
   subproofs; an argument term is built once per claim; `(:let h P Q)` names P's node.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Readers.MM0.Load
 
-open Mettapedia.GSLT.Readers.Metamath.Load (SX parseSX readItems leafText)
+open Mettapedia.GSLT.Readers.Metamath.Load (SX parseSX readItems leafText proofCells)
+open Mettapedia.Logic.TierZero.LogicalFramework (sendAdmissionSrc sendClaimSrc programSrc)
 
 /-! ## The statements -/
 
@@ -232,7 +239,7 @@ def j (s : String) : String := "mm0." ++ s
 def c (s : String) : String := "mm0:" ++ s
 
 def admit (st : State) (msg : String) : State :=
-  { st with out := st.out.push s!"!(transform &admit () (add-atom &admit {msg}))", admitted := st.admitted + 1 }
+  { st with out := st.out.push (sendAdmissionSrc msg), admitted := st.admitted + 1 }
 
 def prems (ps : List String) : String := ps.foldr (fun p acc => s!"(prem {p} {acc})") "no-prem"
 
@@ -575,18 +582,6 @@ partial def proofNode (st : State) (k : PCtx) (heap : List (String × String)) :
 
 /-! ## The fold -/
 
-def chunkNodes : Nat := 50
-
-def proofCells (nodes : List String) (tail : String) : String :=
-  String.join (nodes.map fun nd => "(node " ++ nd ++ " ") ++ tail ++
-    String.ofList (List.replicate nodes.length ')')
-
-def proofChunks (nodes : List String) : List String :=
-  let parts := nodes.toChunks chunkNodes
-  let parts := if parts.isEmpty then [[]] else parts
-  parts.zipIdx.map fun (p, k) =>
-    proofCells p (if k + 1 < parts.length then s!"(more {k + 1})" else "no-node")
-
 def stop (st : State) (k : Nat) (label why : String) : State :=
   { st with stopped := some s!"statement {k} {label}: {why}" }
 
@@ -668,17 +663,13 @@ def step (st : State) (k : Nat) : Stmt → State
           match (proofNode st pctx [] proof).run {} with
           | .error e => stop st k n e
           | .ok (root, ps') =>
-              let chains := proofChunks ps'.nodes.toList
               let dvars := (List.range ds.length).map fun i => s!"$w{i + 1}"
               let locals := ds.zip dvars |>.map fun ((_, s), w) => s!"(mm0.dbv.{s} {w})"
               let msg := s!"(claim {c n} {root} (" ++ " ".intercalate (args.map (vn ·.name)) ++ ") (" ++
                 " ".intercalate dvars ++ ") " ++ prems (assertPrems args vn (hyps.map (·.2))) ++
                 " (" ++ " ".intercalate locals ++ s!") () (mm0.pf {exprMetta vn concl}) () " ++
-                chains.headD "no-node" ++ ")"
-              let first := s!"!(transform &submit () (add-atom &submit {msg}))"
-              let rest := (chains.drop 1).zipIdx.map fun (ch, i) =>
-                s!"!(transform &submit () (add-atom &submit (chunk {c n} {i + 1} {ch})))"
-              { st with out := (st.out.push first) ++ rest.toArray,
+                proofCells ps'.nodes.toList "no-node" ++ ")"
+              { st with out := st.out.push (sendClaimSrc msg),
                         asserts := st.asserts.insert n ⟨args, hyps.length, nfPairs args⟩, claims := st.claims + 1 }
   | .io kind => { st with skipped := st.skipped.push s!"statement {k}: ({kind}) input/output is not checked" }
 where
@@ -765,6 +756,11 @@ def prelude : List String :=
    "(admit-rule mm0:cv-trans ($a $b $c) (prem (mm0.cv $a $b) (prem (mm0.cv $b $c) no-prem)) (mm0.cv $a $c))",
    "(admit-rule mm0:conv ($e $f) (prem (mm0.cv $e $f) (prem (mm0.pf $f) no-prem)) (mm0.pf $e))",
    "(admit-judgment mm0.nf 2)"]
+
+/-- **The program of a load**, importing the MeTTa logical framework from `kernelDir`: the shared
+judgments and rules, then the load's messages, each followed by a run (`programSrc`). -/
+def programText (kernelDir : String) (st : State) : String :=
+  programSrc kernelDir (prelude.map sendAdmissionSrc ++ st.out.toList)
 
 /-! ## Matching the specification
 

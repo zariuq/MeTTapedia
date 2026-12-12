@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # General heads, activation and scope are separate dispatch decisions
@@ -14,6 +16,8 @@ The finite design family has three independent Boolean choices. Its separating
 controls and exact law characterization concern this family only. The selected
 lists denote observations, not a native instruction to gather all candidates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

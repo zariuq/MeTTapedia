@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginMajorityObstruction
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoverySurjectiveHeavyRegionCharacterization
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginMajorityObstruction
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoverySurjectiveHeavyRegionCharacterization
 
 /-!
 # PNP crux: counted plug-in majority does not escape the lightest-point
@@ -19,6 +21,8 @@ forces
 So the route cannot rescue unrestricted counted-majority local rules by moving
 from visible-budget contradictions to a later recovery-only threshold claim.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

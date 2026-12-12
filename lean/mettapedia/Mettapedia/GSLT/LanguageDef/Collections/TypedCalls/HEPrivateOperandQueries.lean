@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HENormalFormMetatype
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HENormalFormMetatype
 
 /-!
 # Completed inferred reads for active private-formal operands
@@ -8,6 +10,8 @@ literal. Its query follows the actual recursive type reader to that child's
 declared result without evaluating its body. Every closed declaration read
 still advances the actual occurrence supply.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

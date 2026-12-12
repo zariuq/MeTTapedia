@@ -1,4 +1,6 @@
-import Mettapedia.Machines.MovingCollectionHolders
+module
+
+public import Mettapedia.Machines.MovingCollectionHolders
 
 /-!
 # Moving a region while retaining shared targets
@@ -9,6 +11,8 @@ the region boundary. A single address map serves roots and children, and a cell 
 one inhabited placement. The immovable holders' part is unchanged when no edge out of it
 needs forwarding.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

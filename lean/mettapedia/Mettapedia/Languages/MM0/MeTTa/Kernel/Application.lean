@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.MeTTa.Data.Data
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Data.Data
 
 /-!
 # Ordered argument application in the retained MM0 source
@@ -6,6 +8,9 @@ import Mettapedia.Languages.MM0.MeTTa.Data.Data
 The source folds the supplied argument list into applications. Order and
 repeated arguments are retained, and no inference or proof search is involved.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -19,10 +24,10 @@ open Effects (State)
 open Kernel (Preterm)
 open ListAccess (listValue viewValue)
 
-private def argumentsValue (arguments : List Preterm) : Atom := listValue (arguments.map Data.preterm)
-private def equation : SpaceSemantics.Equation := (kernelSource.program.equations.take 156)[155]'(by decide +kernel)
+def argumentsValue (arguments : List Preterm) : Atom := listValue (arguments.map Data.preterm)
+def equation : SpaceSemantics.Equation := (kernelSource.program.equations.take 156)[155]'(by decide +kernel)
 private def viewEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 157)[156]'(by decide +kernel)
-private def environment (function : Preterm) (arguments : List Preterm) : Subst :=
+def environment (function : Preterm) (arguments : List Preterm) : Subst :=
   [("arguments", argumentsValue arguments), ("function", Data.preterm function)]
 private def viewEnvironment (function : Preterm) (arguments : List Preterm) : Subst :=
   [("valueInput", viewValue (arguments.map Data.preterm)), ("function", Data.preterm function)]

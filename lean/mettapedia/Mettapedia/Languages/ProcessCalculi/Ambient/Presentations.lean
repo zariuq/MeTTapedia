@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingUnfold
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingUnfold
 
 /-!
 # Presentations of an ambient process
@@ -8,6 +10,9 @@ canonical block within a depth, each read back at the root, the root dropped, ev
 (`presentBlock`). A presentation is a closed object process equivalent to the process (`presentation_facts`): an
 unfolding reads back as the block, the read-back does not use the root, and padding keeps the process.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

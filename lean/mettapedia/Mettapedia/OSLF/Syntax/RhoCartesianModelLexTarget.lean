@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.CartesianModelLexTarget
-import Mettapedia.OSLF.Syntax.CartesianModelLexUniqueness
-import Mettapedia.OSLF.Syntax.RhoCartesianModelLexRestriction
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelLexTarget
+public import Mettapedia.OSLF.Syntax.CartesianModelLexUniqueness
+public import Mettapedia.OSLF.Syntax.RhoCartesianModelLexRestriction
 
 /-!
 # Presheaf-valued interpretations of authored rho contexts
@@ -10,6 +12,9 @@ presheaf category. Its restriction is a product-preserving interpretation
 of the actual two-sorted rho context category, exercising the general
 arbitrary-target restriction on a non-set-valued example.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

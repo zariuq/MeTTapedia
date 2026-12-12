@@ -1,5 +1,34 @@
-import Mettapedia.GSLT.LanguageDef.TypedOrderedRootPremiseActions
-import Mettapedia.GSLT.Examples.TypedPartialSpinePremise
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedOrderedRootPremiseActions
+public import Mettapedia.GSLT.Examples.TypedPartialSpinePremise
+
+import all Mettapedia.GSLT.LanguageDef.TypedOrderedRootPremiseActions
+import all Mettapedia.GSLT.Examples.TypedPartialSpinePremise
+import all Mettapedia.GSLT.Examples.ScopedLamCongExecution
+import all Mettapedia.GSLT.Examples.TypedPartialSpineCapture
+import all Mettapedia.GSLT.LanguageDef.TypedOrderedPremiseExecution
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # A root query followed by a scoped reduction
@@ -24,7 +53,7 @@ open Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
 open Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
 open Mettapedia.OSLF.MeTTaIL.Engine
 
-private def term : TypeExpr := .base "Term"
+def term : TypeExpr := .base "Term"
 
 def closedIdentity : Pattern :=
   .apply "Lam" [.lambda none (.bvar 0)]
@@ -48,10 +77,10 @@ def mixedRule : RewriteRule :=
 def mixedLanguage : LanguageDef :=
   { language with «rewrites» := [mixedRule] }
 
-private def free : FreeTypeContext :=
+def free : FreeTypeContext :=
   FreeTypeContext.ofList mixedRule.typeContext
 
-private theorem declared_dependencies (metaname : String)
+theorem declared_dependencies (metaname : String)
     (dependencies : List TypeExpr)
     (found : dependencies? mixedSpec metaname = some dependencies) :
     dependencies = [term] := by
@@ -62,7 +91,7 @@ private theorem declared_dependencies (metaname : String)
       simp [Ne.symm named]
     simp [dependencies?, mixedSpec, no] at found
 
-private theorem typed_projection_empty
+theorem typed_projection_empty
     (initial : Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.Assignment)
     (root : Mettapedia.OSLF.MeTTaIL.Match.Bindings)
     (before : AssignmentHasTypes mixedLanguage free mixedSpec [] initial)
@@ -139,7 +168,7 @@ theorem root_output_action :
   intro metaname result member
   simp at member
 
-private theorem beta_outputs_typed (instantiated : Pattern)
+theorem beta_outputs_typed (instantiated : Pattern)
     (evidence : Unit) (candidate : Pattern)
     (member : (evidence, candidate) ∈ localBetaOracle 2 instantiated) :
     HasType mixedLanguage free [term, term] candidate term := by
@@ -177,7 +206,7 @@ theorem exact_firings :
         [firstFiring, secondFiring] := by
   decide +kernel
 
-private theorem empty_assignment_typed :
+theorem empty_assignment_typed :
     AssignmentHasTypes mixedLanguage free mixedSpec [] [] := by
   intro metaname value member
   simp at member
@@ -254,3 +283,5 @@ theorem histories_are_distinct : firstFiring ≠ secondFiring := by
 #print axioms histories_are_distinct
 
 end Mettapedia.GSLT.Examples.TypedMixedPremiseHistory
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.BoundedSearchPortfolio
+module
+
+public import Mettapedia.Machines.BoundedSearchPortfolio
 
 /-!
 # Two resumable strategies over one world, served in slices
@@ -23,6 +25,8 @@ under `4 * b` only when `q ≤ b` (`doubling_under_four`,
 A unit is one `step` of a strategy. It is a count of steps, not of time: a
 step's own cost is whatever the strategy's step costs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.PNPv13FieldRefinementFailedPrefixObstruction
-import Mettapedia.Computability.PNP.PNPv13ForcedStepObstruction
+module
+
+public import Mettapedia.Computability.PNP.PNPv13FieldRefinementFailedPrefixObstruction
+public import Mettapedia.Computability.PNP.PNPv13ForcedStepObstruction
 
 /-!
 # Regression checks for refined failed-prefix obstructions
@@ -9,6 +11,8 @@ Boolean-square refinement witness used in the earlier refinement files, but
 with the premise reduced to the genuinely minimal route-facing statement:
 the coarse prefix already fails.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PNPv13FieldRefinementFailedPrefixObstructionRegression
 

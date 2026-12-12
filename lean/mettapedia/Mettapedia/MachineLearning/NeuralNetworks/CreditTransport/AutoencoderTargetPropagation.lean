@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Normed.Module.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.Normed.Module.Basic
+public import Mathlib.Tactic
 
 /-!
 # Autoencoder-mediated target propagation
@@ -36,6 +38,8 @@ network.
 Source artifact SHA-256:
 `057169c28f576962098436325de05c6bdc5c296501acd846f2de63ab8be6f104`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

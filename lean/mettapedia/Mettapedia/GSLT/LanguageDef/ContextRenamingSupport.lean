@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ContextRenamingTyping
-import Mettapedia.GSLT.LanguageDef.ContextSupport
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContextRenamingTyping
+public import Mettapedia.GSLT.LanguageDef.ContextSupport
 
 /-!
 # Fixed-support ambient renaming
@@ -8,6 +10,8 @@ The common typed ambient action preserves reflective free-parameter support
 at the same available target context. This theorem does not change boundary
 values or assert that their dependency suffixes survive a new availability.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 open Mettapedia.OSLF.MeTTaIL.Syntax

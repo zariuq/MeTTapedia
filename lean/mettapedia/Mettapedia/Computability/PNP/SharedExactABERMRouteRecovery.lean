@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedExactABERMRouteTarget
+module
+
+public import Mettapedia.Computability.PNP.SharedExactABERMRouteTarget
 
 /-!
 # Shared exact `(a,b)` decision-list ERM recovery
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.SharedExactABERMRouteTarget
 This module packages recovery data and exact-recovery lower bounds for the
 shared decision-list ERM family.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

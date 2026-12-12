@@ -1,8 +1,12 @@
-import Mettapedia.Languages.Erlang.Actors
+module
+
+public import Mettapedia.Languages.Erlang.Actors
 
 /-! Source observations at actor mailbox requests. A local infinite wait
 has no actor transition when its unread suffix is empty; queued network
 messages still prevent a global blocked observation. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentContextSupport
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentFiring
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentContextSupport
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentFiring
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Complete heterogeneous probe support and fresh-context rigidity
@@ -11,6 +13,8 @@ the actual hole. The proof retains every declared sibling sort and uses no
 inhabitant of an original sort. Probe labels have two auxiliary heads;
 complete administrative redex counts include every supplied coordinate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

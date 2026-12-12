@@ -1,5 +1,7 @@
-import Mettapedia.Computability.FragmentwiseComputationalTrinity
-import Mathlib.CategoryTheory.Discrete.Basic
+module
+
+public import Mettapedia.Computability.FragmentwiseComputationalTrinity
+public import Mathlib.CategoryTheory.Discrete.Basic
 
 /-!
 # Open-ended computational trinity
@@ -21,6 +23,8 @@ to a Boolean trinity: the old point remains represented, while the new point
 is not licensed by old coverage.  Thus open development does not silently
 install a closed-world assumption.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.OpenComputationalTrinity
 
@@ -215,7 +219,7 @@ namespace Canary
 
 abbrev CanaryContext := Discrete Unit
 
-private def here : CanaryContextᵒᵖ :=
+def here : CanaryContextᵒᵖ :=
   Opposite.op (Discrete.mk Unit.unit)
 
 def unitFace : Face CanaryContext :=

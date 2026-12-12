@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedJudgmentActionPresheaf
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalSubstitutionModel
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedJudgmentActionPresheaf
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalSubstitutionModel
 
 /-!
 # Retained event presheaves of rule-local substitution models
@@ -10,6 +12,9 @@ holds exactly when that model retains an indexed witness. No global telescope
 is introduced. Comparisons with a shared telescope require an actual evidence
 map; reverse support is proved here under actual target-witness coverage.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

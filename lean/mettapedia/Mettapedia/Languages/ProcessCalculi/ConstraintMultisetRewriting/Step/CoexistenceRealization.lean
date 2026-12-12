@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CoexistenceSystems
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CoexistenceSystems
 
 /-!
 # Placing a finite coexistence family in a native frame
@@ -8,6 +10,8 @@ chosen original frame; no common-frame existence law is assumed. Realization
 uses the original equation-store transport and occurrence union. Its solutions
 are exactly the shared-frame solutions of the complete family.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

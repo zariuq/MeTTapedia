@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.CommRuns
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedResidual
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.CommRuns
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedResidual
 
 /-!
 # The manuscript's COMM on the one-match step by a finite program
@@ -73,6 +75,9 @@ representation is not shown: the control `FiniteControls.undotted_misreads` show
 does.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteProgram
@@ -131,9 +136,28 @@ theorem commRule_mem : commRule ∈ program := mem_program.mpr (.inl rfl)
 theorem heatRule_mem : heatRule ∈ program := mem_program.mpr (.inr (.inl rfl))
 theorem clearRule_mem : clearRule ∈ program := mem_program.mpr (.inr (.inr rfl))
 
-/-- **The program is finite.** -/
-theorem program_finite : program.Finite :=
-  ((Set.finite_singleton clearRule).insert heatRule).insert commRule
+/-- The occurrence of the comm rule in the program: its first site. -/
+abbrev commOccurrence : program.Occurrences commRule := ⟨none, rfl⟩
+/-- The occurrence of the heating rule in the program: its second site. -/
+abbrev heatOccurrence : program.Occurrences heatRule := ⟨some none, rfl⟩
+/-- The occurrence of the clearing rule in the program: its third site. -/
+abbrev clearOccurrence : program.Occurrences clearRule := ⟨some (some PUnit.unit), rfl⟩
+
+/-- **The three rules are distinct**: the program's sites hold different rules. -/
+theorem program_rule_injective : Function.Injective program.rule := by
+  rintro (_ | (_ | ⟨⟩)) (_ | (_ | ⟨⟩)) same <;> first
+    | rfl
+    | (have sizes := congrArg (fun r : Rule Tm => (r.body.take.length, r.body.produce.length)) same
+       simp [program, commRule, heatRule, clearRule] at sizes)
+
+/-- **Each rule occurs at most once** in the program, so the occurrence a firing uses is determined by its
+rule. -/
+instance (r : Rule Tm) : Subsingleton (program.Occurrences r) :=
+  ⟨fun ⟨_, first⟩ ⟨_, second⟩ => Subtype.ext (program_rule_injective (first.trans second.symm))⟩
+
+/-- **The program is finite**: it has three sites, one per rule. -/
+theorem program_finite : Finite program.Site :=
+  inferInstanceAs (Finite (Option (Option PUnit)))
 
 /-! ## Pre-dotting -/
 
@@ -265,10 +289,10 @@ theorem mem_pvars_dotted {vs : List String} {p : Pattern} {x : String} :
   constructor
   · rintro ⟨w, inside, occurs⟩
     by_cases quoted : w ∈ vs
-    · simp only [quoteOn, if_pos quoted, Option.getD_some] at occurs
+    · simp only [quoteOn, ite_eq_left quoted, Option.getD_some] at occurs
       have same : x = w := by simpa [nQuote, pvars, MeTTaOperationsComm.pvars.pvarsList] using occurs
       exact same ▸ inside
-    · simp only [quoteOn, if_neg quoted, Option.getD_none] at occurs
+    · simp only [quoteOn, ite_eq_right quoted, Option.getD_none] at occurs
       have same : x = w := by simpa [pvars] using occurs
       exact same ▸ inside
   · intro inside
@@ -361,12 +385,12 @@ theorem dotted_psubst_comm_of_images {τ : PSubst} (vs : List String)
   | some v =>
       have notIn : x ∉ vs := fun inside => by rw [apart x inside] at found; cases found
       have fixed : psubst (quoteOn vs) v = v := stable x v found
-      simp only [pcomp, found, quoteOn, if_neg notIn, fixed]
+      simp only [pcomp, found, quoteOn, ite_eq_right notIn, fixed]
   | none =>
       by_cases inside : x ∈ vs
-      · simp only [pcomp, found, quoteOn, if_pos inside, Option.getD_some, psubst_nQuote, psubst,
+      · simp only [pcomp, found, quoteOn, ite_eq_left inside, Option.getD_some, psubst_nQuote, psubst,
           Option.getD_none]
-      · simp only [pcomp, found, quoteOn, if_neg inside]
+      · simp only [pcomp, found, quoteOn, ite_eq_right inside]
 
 /-- The ground specialization, for which every dot fixes the images. -/
 theorem dotted_psubst_comm {τ : PSubst} (ground : GroundValued τ) (vs : List String)
@@ -395,8 +419,8 @@ theorem predot_psubst {τ : PSubst} (ground : GroundValued τ) (p : Pattern)
       rw [psubstApply, predot_apply, predot_apply, psubstApply]
       congr 1
       by_cases isFor : c = "MFor"
-      · rw [if_pos isFor, if_pos isFor]
-        rw [binders_apply, if_pos isFor] at outside
+      · rw [ite_eq_left isFor, ite_eq_left isFor]
+        rw [binders_apply, ite_eq_left isFor] at outside
         match args, ih, outside with
         | t :: x :: k :: rest, ih, outside =>
             rw [bindersFor_cons3] at outside
@@ -425,8 +449,8 @@ theorem predot_psubst {τ : PSubst} (ground : GroundValued τ) (p : Pattern)
             have pSame := ih p (by simp) fun y inside => outside y (by simp [inside])
             have qSame := ih q (by simp) fun y inside => outside y (by simp [inside])
             simp only [List.map_cons, List.map_nil, predotFor, pSame, qSame]
-      · rw [binders_apply, if_neg isFor] at outside
-        simp only [if_neg isFor, List.map_map]
+      · rw [binders_apply, ite_eq_right isFor] at outside
+        simp only [ite_eq_right isFor, List.map_map]
         exact List.map_congr_left fun q member =>
           ih q member fun y inside => outside y (List.mem_flatMap.mpr ⟨q, member, inside⟩)
   | lambda nm body ih =>
@@ -501,12 +525,12 @@ theorem dotted_reads_view {bs : Bindings} {keys vs : List String}
   by_cases inKeys : x ∈ keys
   · have inVs := reads x (freeVariables occurs) inKeys
     obtain ⟨v, found, closed⟩ := bound x inKeys
-    simp only [pcomp, quoteOn, if_pos inVs, Option.getD_some, psubst_nQuote, found, Option.map_some]
+    simp only [pcomp, quoteOn, ite_eq_left inVs, Option.getD_some, psubst_nQuote, found, Option.map_some]
     rw [psubst_of_pvars_nil σ v closed]
     exact quoted x inKeys v found
   · have notVs : x ∉ vs := fun inVs => inKeys (sub x inVs)
     have look : bs.lookup x = none := lookup_eq_none_of_keys keysOf inKeys
-    simp only [pcomp, quoteOn, if_neg notVs, look, Option.map_none]
+    simp only [pcomp, quoteOn, ite_eq_right notVs, look, Option.map_none]
     exact reflexive _
 
 /-- **A solution that agrees with a ground binding list reads a pre-dotted continuation as the
@@ -531,7 +555,7 @@ variable {O : Type*}
 /-- **The COMM firing**: the comm rule opened by `ρ`, taking `first` and `second`, making `made₁` and
 `made₂`. -/
 def commAt (ρ : PSubst) (first second made₁ made₂ : O) : Firing O E program PUnit.unit :=
-  ⟨commRule, commRule_mem, PUnit.unit, ρ, commSelection first second made₁ made₂, []⟩
+  ⟨commRule, commOccurrence, PUnit.unit, ρ, commSelection first second made₁ made₂, []⟩
 
 /-- The instance of the comm rule's unknowns. -/
 def commInstance (t u channel left right : Pattern) : PSubst := fun v =>
@@ -592,13 +616,13 @@ theorem commAt_label₁ (label : O → Pattern) (C : Configuration Pattern O) (�
     (first second made₁ made₂ : O) :
     ((commAt ρ first second made₁ made₂).result X (embed label C)).label made₁ = psubst ρ firstBody := by
   show (if made₁ = made₁ then psubst ρ firstBody else _) = _
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 theorem commAt_label₂ (label : O → Pattern) (C : Configuration Pattern O) (ρ : PSubst)
     (first second : O) {made₁ made₂ : O} (madeDistinct : made₁ ≠ made₂) :
     ((commAt ρ first second made₁ made₂).result X (embed label C)).label made₂ = psubst ρ secondBody := by
   show (if made₂ = made₁ then _ else if made₂ = made₂ then psubst ρ secondBody else _) = _
-  rw [if_neg (Ne.symm madeDistinct), if_pos rfl]
+  rw [ite_eq_right (Ne.symm madeDistinct), ite_eq_left rfl]
 
 omit [DecidableEq O] in
 /-- **A solution of the COMM firing's information that agrees with a unifying solution of the

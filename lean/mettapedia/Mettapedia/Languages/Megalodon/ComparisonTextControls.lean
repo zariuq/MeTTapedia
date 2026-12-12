@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Megalodon.ComparisonTextAdequacy
+module
+
+public import Mettapedia.Languages.Megalodon.ComparisonTextAdequacy
+
+@[expose] public section
 
 /-!
 # Controls: what a run of the emitted program finds
@@ -19,12 +23,12 @@ open AuthoredTerms
 open AuthoredConversion (Places authored definitions)
 
 /-- The letters of a name. -/
-private def letters : Name → List Char
+def letters : Name → List Char
   | .nil => []
   | .o n => 'o' :: letters n
   | .i n => 'i' :: letters n
 
-private theorem letters_injective : Function.Injective letters := by
+theorem letters_injective : Function.Injective letters := by
   intro m
   induction m with
   | nil => intro n same; cases n <;> simp_all [letters]

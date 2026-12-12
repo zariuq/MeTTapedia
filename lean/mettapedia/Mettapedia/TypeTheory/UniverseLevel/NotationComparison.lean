@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.UniverseLevel.Notation
-import Mettapedia.TypeTheory.UniverseLevel.NotationArithmetic
-import Mathlib.Algebra.Order.SuccPred
-import Mathlib.SetTheory.Ordinal.Notation
+module
+
+public import Mettapedia.TypeTheory.UniverseLevel.Notation
+public import Mettapedia.TypeTheory.UniverseLevel.NotationArithmetic
+public import Mathlib.Algebra.Order.SuccPred
+public import Mathlib.SetTheory.Ordinal.Notation
 
 /-!
 # Levels below ε₀ against Mathlib's ordinal notations
@@ -23,6 +25,8 @@ only for the natural numbers and for `ω` as bases.
 Positive examples: the order and the operations agree with the ordinals denoted. Negative
 example: off normal forms the comparison disagrees with the ordinals denoted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

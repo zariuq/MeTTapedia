@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.HornEquationContextual
+module
+
+public import Mettapedia.GSLT.Parsing.HornEquationContextual
 
 /-!
 # Contextual execution of the authored BNF text-append equations
@@ -12,6 +14,9 @@ The path records the recursive calls under `bnf-v1:text-cons`. Its result
 is compared with ordinary list append, independently of source rewriting.
 It supplies a helper law for denotation, not the whole denotation theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

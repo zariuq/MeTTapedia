@@ -1,0 +1,512 @@
+--- a/native/tcalc/tcalc_cetta_module.c
++++ b/native/tcalc/tcalc_cetta_module.c
+@@ -373,6 +373,14 @@
+     uint32_t distinct_keys;
+ } TcalcKeyIndex;
+ 
++#ifdef CETTA_TCALC_RESIDENT_FACT_PROBE
++typedef struct {
++    TermUniverse *owner;
++    uint64_t instance, storage, collection;
++    AtomId *roots;
++} TcalcResidentFacts;
++#endif
++
+ typedef struct {
+     SymbolId rel_sym;
+     TcTerm rel_tc;
+@@ -390,6 +398,9 @@
+     bool col_has_nested_float[TCALC_DATA_IDX_COLS];
+     TcalcKeyIndex pair12_idx;
+     bool pair12_has_float;
++#ifdef CETTA_TCALC_RESIDENT_FACT_PROBE
++    TcalcResidentFacts resident;
++#endif
+ } TcalcDataRelIndex;
+ 
+ typedef struct {
+@@ -510,6 +521,10 @@
+ 
+ static void tcalc_data_rel_free_payload(TcalcDataRelIndex *rel) {
+     if (!rel) return;
++#ifdef CETTA_TCALC_RESIDENT_FACT_PROBE
++    free(rel->resident.roots);
++    rel->resident = (TcalcResidentFacts){0};
++#endif
+     free(rel->atoms);
+     rel->atoms = NULL;
+     rel->atom_len = rel->atom_cap = 0u;
+@@ -2528,6 +2543,270 @@
+     return true;
+ }
+ 
++#ifdef CETTA_TCALC_RESIDENT_FACT_PROBE
++typedef enum {
++    TCALC_RESIDENT_OFF,
++    TCALC_RESIDENT_FIELDS,
++    TCALC_RESIDENT_EAGER
++} TcalcResidentMode;
++
++typedef struct {
++    TcalcResidentMode mode;
++    TermUniverse *owner;
++} TcalcResidentRead;
++
++static TcalcResidentRead tcalc_resident_read(Space *space) {
++    const char *opt = getenv("CETTA_TCALC_RESIDENT_FACTS");
++    if (!opt || !space->native.universe || space->match_backend.kind != SPACE_ENGINE_NATIVE ||
++        CETTA_COORDINATION_ACTIVE())
++        return (TcalcResidentRead){0};
++    TcalcResidentMode mode = strcmp(opt, "1") == 0 ? TCALC_RESIDENT_FIELDS
++        : strcmp(opt, "eager") == 0 ? TCALC_RESIDENT_EAGER : TCALC_RESIDENT_OFF;
++    return (TcalcResidentRead){mode, mode ? space->native.universe : NULL};
++}
++
++static bool tcalc_resident_current(const TcalcResidentFacts *facts,
++                                   const TermUniverse *u) {
++    return !facts->owner || (u && facts->owner == u &&
++        facts->instance == u->instance_id &&
++        facts->storage == u->storage_epoch &&
++        facts->collection == u->collection_epoch);
++}
++
++enum { TCALC_FACT_CHECK_CACHE = 256 };
++typedef struct {
++    AtomId atom;
++    unsigned height_plus_one;
++} TcalcFactCheck;
++
++/* The certified height of a supported value, including HE's inertness
++ * checks. A reused part still pays for its depth in this occurrence.
++ * The table lives only while an unchanged source is being checked. */
++static unsigned tcalc_resident_height(Space *space, const TermUniverse *u,
++                                       AtomId id, bool he, unsigned limit,
++                                       TcalcFactCheck *checked) {
++    TcalcFactCheck *slot = &checked[tcalc_mix64(id) & (TCALC_FACT_CHECK_CACHE - 1)];
++    if (slot->height_plus_one && slot->atom == id)
++        return slot->height_plus_one <= limit + 1u ? slot->height_plus_one : 0u;
++    const CettaTermHdr *hdr = tu_hdr(u, id);
++    if (!hdr) return 0u;
++    unsigned height = 1u;
++    if (hdr->tag == ATOM_SYMBOL) {
++        SymbolId sym = hdr->sym_or_head;
++        if (he && (sym == g_builtin_syms.empty || sym == g_builtin_syms.self ||
++                   is_grounded_op(sym) || tcalc_space_symbol_has_bare_rule(space, sym)))
++            return 0u;
++    } else if (hdr->tag == ATOM_GROUNDED) {
++        switch (tu_ground_kind(u, id)) {
++        case GV_INT:
++        case GV_BOOL:
++            break;
++        case GV_FLOAT:
++            if (!isfinite(tu_float(u, id))) return 0u;
++            break;
++        case GV_STRING: {
++            size_t len = tu_string_len(u, id);
++            const char *bytes = tu_string_cstr(u, id);
++            if (!bytes || memchr(bytes, '\0', len)) return 0u;
++            break;
++        }
++        default:
++            return 0u;
++        }
++    } else if (hdr->tag == ATOM_EXPR) {
++        CettaExprLen arity = hdr->aux32 & CETTA_TERM_HDR_DATA_MASK;
++        SymbolId head = hdr->sym_or_head;
++        if (arity && !limit) return 0u;
++        CettaExprLen first = 0u;
++        if (arity && he && head != SYMBOL_ID_NONE) {
++            if (space_equations_may_match_known_head(space, head) ||
++                tcalc_space_head_is_reserved_op(head, CETTA_LANGUAGE_HE))
++                return 0u;
++            first = 1u;
++            height = 2u;  /* the named operator still occupies a port */
++        }
++        for (CettaExprLen i = first; i < arity; i++) {
++            unsigned child = tcalc_resident_height(space, u, tu_child(u, id, i),
++                                                   he, limit - 1u, checked);
++            if (!child) return 0u;
++            if (child + 1u > height) height = child + 1u;
++        }
++    } else {
++        return 0u;
++    }
++    *slot = (TcalcFactCheck){id, height};
++    return height;
++}
++
++/* Transfer only a requested value (for a posting key or a local binding).
++ * The cursor and the caller's read scope already attest its source. */
++static TcTerm tcalc_resident_value(TcalcSpaceCacheEntry *entry,
++                                    const TermUniverse *u, AtomId id) {
++    const CettaTermHdr *hdr = tu_hdr(u, id);
++    if (!hdr) return 0u;
++    TcTerms *terms = entry->terms;
++    switch (hdr->tag) {
++    case ATOM_SYMBOL:
++        return tcalc_intern_symbol(terms, hdr->sym_or_head);
++    case ATOM_GROUNDED:
++        switch (tu_ground_kind(u, id)) {
++        case GV_INT: return tc_integer(terms, tu_int(u, id));
++        case GV_BOOL: return tcalc_encode_bool(terms, entry->bool_sym, tu_bool(u, id));
++        case GV_FLOAT: return tcalc_encode_float(terms, entry->float_sym, tu_float(u, id));
++        case GV_STRING: return tc_string(terms, tu_string_cstr(u, id), tu_string_len(u, id));
++        default: return 0u;
++        }
++    case ATOM_EXPR: {
++        CettaExprLen arity = hdr->aux32 & CETTA_TERM_HDR_DATA_MASK;
++        TcTerm stack_items[16];
++        TcTerm *items = arity <= 16u ? stack_items : malloc((size_t)arity * sizeof(*items));
++        if (!items) return 0u;
++        bool ok = true;
++        for (CettaExprLen i = 0u; ok && i < arity; i++)
++            ok = (items[i] = tcalc_resident_value(entry, u, tu_child(u, id, i))) != 0u;
++        TcTerm term = ok ? tc_expression(terms, items, arity) : 0u;
++        if (items != stack_items) free(items);
++        return term;
++    }
++    default:
++        return 0u;
++    }
++}
++
++#ifdef CETTA_TCALC_RESIDENT_FACT_OBSERVER
++enum { TCALC_FACT_CAPTURE, TCALC_FACT_DECLINE, TCALC_FACT_FIELDS, TCALC_FACT_EAGER,
++       TCALC_FACT_RETIRED, TCALC_FACT_REUSED_SLOT };
++void cetta_tcalc_resident_fact_event(unsigned event, uint32_t count);
++#define TCALC_FACT_EVENT(tag, count) cetta_tcalc_resident_fact_event(tag, count)
++
++/* Exercise the exact cached-word check with a live reclaimed and reused ID.
++ * The universe here is private to the test, not the evaluator's live one. */
++bool cetta_tcalc_resident_fact_reuse_control(void) {
++    Arena arena;
++    arena_init(&arena);
++    TermUniverse u;
++    term_universe_init(&u);
++    term_universe_set_persistent_arena(&u, &arena);
++    term_universe_set_collection_mode(&u, TERM_UNIVERSE_COLLECTION_RECLAIM);
++    AtomId ids[32];
++    bool ok = true;
++    for (uint32_t i = 0u; ok && i < 32u; i++)
++        ok = (ids[i] = tu_intern_int(&u, 10000 + (int64_t)i)) != CETTA_ATOM_ID_NONE;
++    TcalcResidentFacts old = {.owner = &u, .instance = u.instance_id,
++        .storage = u.storage_epoch, .collection = u.collection_epoch, .roots = ids};
++    term_universe_collection_inhibit_enter(&u);
++    ok = ok && tcalc_resident_current(&old, &u) && !term_universe_collect(&u, NULL);
++    term_universe_collection_inhibit_leave(&u);
++    for (uint32_t n = 0u; ok && n < 3u; n++)
++        ok = term_universe_collect(&u, NULL);
++    uint32_t reused = 0u;
++    for (uint32_t i = 0u; ok && i < 32u; i++) {
++        int64_t value = 20000 + (int64_t)i;
++        AtomId id = tu_intern_int(&u, value);
++        ok = id != CETTA_ATOM_ID_NONE && tu_int(&u, id) == value;
++        for (uint32_t j = 0u; j < 32u; j++)
++            if (id == ids[j]) reused++;
++    }
++    ok = ok && reused != 0u && !tcalc_resident_current(&old, &u);
++    if (ok) TCALC_FACT_EVENT(TCALC_FACT_REUSED_SLOT, reused);
++    term_universe_free(&u);
++    arena_free(&arena);
++    return ok;
++}
++#else
++#define TCALC_FACT_EVENT(tag, count) ((void)0)
++#endif
++
++static bool tcalc_resident_capture(TcalcSpaceCacheEntry *entry, Space *space,
++                                   TcalcDataRelIndex *rel,
++                                   const SpaceHeadSnapshot *snap, TcalcResidentRead read) {
++    SpaceOccurrenceCursor cur;
++    space_occurrence_cursor_init_empty(&cur);
++    bool ok = space_head_snapshot_select(snap, &rel->rel_sym, 1u, &cur);
++    TermUniverse *u = read.owner;
++    if (ok) ok = space_occurrence_cursor_universe(&cur) == u;
++    TcalcFactCheck checked[TCALC_FACT_CHECK_CACHE] = {0};
++    while (ok) {
++        AtomId id = CETTA_ATOM_ID_NONE;
++        SpaceOccurrenceCursorStep step = space_occurrence_cursor_next_id(&cur, NULL, &id);
++        if (step == SPACE_OCCURRENCE_CURSOR_END) break;
++        if (step != SPACE_OCCURRENCE_CURSOR_ITEM) { ok = false; break; }
++        const CettaTermHdr *hdr = tu_hdr(u, id);
++        if (!hdr) { ok = false; break; }
++        if (hdr->tag != ATOM_EXPR || hdr->sym_or_head != rel->rel_sym) continue;
++        CettaExprLen arity = hdr->aux32 & CETTA_TERM_HDR_DATA_MASK;
++        if (arity == 0u ||
++            space_theory_classify_head_arity(rel->rel_sym, arity) != SPACE_THEORY_ATOM_DATA)
++            continue;
++        const bool he = entry->language_id == CETTA_LANGUAGE_HE;
++        for (CettaExprLen i = 1u; ok && i < arity; i++)
++            ok = tcalc_resident_height(space, u, tu_child(u, id, i), he,
++                                       TCALC_SPACE_MAX_DEPTH - 1u, checked) != 0u;
++        if (!ok) break;
++        if (rel->atom_len == rel->atom_cap) {
++            uint32_t next = rel->atom_cap ? rel->atom_cap * 2u : 16u;
++            AtomId *roots = next > rel->atom_cap
++                ? realloc(rel->resident.roots, (size_t)next * sizeof(*roots)) : NULL;
++            if (!roots) { ok = false; break; }
++            rel->resident.roots = roots;
++            rel->atom_cap = next;
++        }
++        rel->resident.roots[rel->atom_len++] = id;
++        if (arity < rel->min_arity) rel->min_arity = arity;
++        if (arity > rel->max_arity) rel->max_arity = arity;
++    }
++    space_occurrence_cursor_release(&cur);
++    if (!ok) {
++        TCALC_FACT_EVENT(TCALC_FACT_DECLINE, rel->atom_len);
++        tcalc_data_rel_free_payload(rel);
++        return false;
++    }
++    rel->resident.owner = u;
++    rel->resident.instance = u->instance_id;
++    rel->resident.storage = u->storage_epoch;
++    rel->resident.collection = u->collection_epoch;
++    TCALC_FACT_EVENT(TCALC_FACT_CAPTURE, rel->atom_len);
++    if (read.mode == TCALC_RESIDENT_EAGER && rel->atom_len) {
++        rel->atoms = malloc((size_t)rel->atom_len * sizeof(*rel->atoms));
++        ok = rel->atoms != NULL;
++        for (uint32_t i = 0u; ok && i < rel->atom_len; i++)
++            ok = (rel->atoms[i] = tcalc_resident_value(entry, u,
++                                                        rel->resident.roots[i])) != 0u;
++        if (!ok) {
++            tcalc_data_rel_free_payload(rel);
++            return false;
++        }
++        TCALC_FACT_EVENT(TCALC_FACT_EAGER, rel->atom_len);
++        free(rel->resident.roots);
++        rel->resident = (TcalcResidentFacts){0};
++    }
++    return true;
++}
++
++static inline uint32_t tcalc_data_arity(TcTerms *terms, const TcalcDataRelIndex *rel,
++                                        uint32_t i) {
++    return rel->resident.owner ? tu_arity(rel->resident.owner, rel->resident.roots[i])
++                               : tc_length(terms, rel->atoms[i]);
++}
++
++static inline TcTerm tcalc_data_arg(TcalcSpaceCacheEntry *entry, const TcalcDataRelIndex *rel,
++                                    uint32_t i, uint32_t port) {
++    if (rel->resident.owner)
++        return tcalc_resident_value(entry, rel->resident.owner,
++                                     tu_child(rel->resident.owner, rel->resident.roots[i], port));
++    return tc_item(entry->terms, rel->atoms[i], port);
++}
++#else
++static inline uint32_t tcalc_data_arity(TcTerms *terms, const TcalcDataRelIndex *rel,
++                                        uint32_t i) {
++    return tc_length(terms, rel->atoms[i]);
++}
++static inline TcTerm tcalc_data_arg(TcalcSpaceCacheEntry *entry, const TcalcDataRelIndex *rel,
++                                    uint32_t i, uint32_t port) {
++    return tc_item(entry->terms, rel->atoms[i], port);
++}
++#endif
++
+ /* Exact term ids are not an HE key for compounds containing floats:
+  * (key 1) and (key 1.0) can compare equal. Inspect only compound keys in
+  * the columns the planner actually indexes. */
+@@ -2563,10 +2842,10 @@
+         bool any_key = false;
+         bool has_float = false;
+         for (uint32_t i = 0u; i < n; i++) {
+-            TcTerm at = rel->atoms[i];
+-            uint32_t ar = tc_length(terms, at);
++            uint32_t ar = tcalc_data_arity(terms, rel, i);
+             if (p + 1u < ar) {
+-                TcTerm arg = tc_item(terms, at, p + 1u);
++                TcTerm arg = tcalc_data_arg(entry, rel, i, p + 1u);
++                if (!arg) goto out_of_memory;
+                 double fv = 0.0;
+                 if (tcalc_term_as_float(terms, entry->float_sym, arg, &fv))
+                     has_float = true;
+@@ -2595,11 +2874,11 @@
+         bool has_float = rel->col_has_float[0] || rel->col_has_float[1];
+         bool scan_float = !has_float && ((mask & 3u) != 3u);
+         for (uint32_t i = 0u; i < n; i++) {
+-            TcTerm at = rel->atoms[i];
+-            uint32_t ar = tc_length(terms, at);
++            uint32_t ar = tcalc_data_arity(terms, rel, i);
+             if (ar >= 3u) {
+-                TcTerm a1 = tc_item(terms, at, 1u);
+-                TcTerm a2 = tc_item(terms, at, 2u);
++                TcTerm a1 = tcalc_data_arg(entry, rel, i, 1u);
++                TcTerm a2 = tcalc_data_arg(entry, rel, i, 2u);
++                if (!a1 || !a2) goto out_of_memory;
+                 if (scan_float && !has_float) {
+                     double fv = 0.0;
+                     if (tcalc_term_as_float(terms, entry->float_sym, a1, &fv) ||
+@@ -2621,6 +2900,10 @@
+     }
+     free(kbuf);
+     return true;
++out_of_memory:
++    free(kbuf);
++    snprintf(err, err_cap, "out of memory");
++    return false;
+ }
+ 
+ /* Order conjunctive match legs using bound-variable connectivity, pure-filter
+@@ -2723,7 +3006,11 @@
+ 
+ static bool tcalc_space_refresh_data_facts(TcalcSpaceCacheEntry *entry,
+                                            Space *space, char *err,
+-                                           size_t err_cap) {
++                                           size_t err_cap
++#ifdef CETTA_TCALC_RESIDENT_FACT_PROBE
++                                           , TcalcResidentRead read
++#endif
++                                           ) {
+     if (entry->data_dep_len == 0u) return true;
+     uint64_t eq_rev = entry->language_id == CETTA_LANGUAGE_HE
+         ? space_equation_revision(space) : 0u;
+@@ -2736,6 +3023,12 @@
+             (entry->language_id != CETTA_LANGUAGE_HE || rel->he_eq_rev == eq_rev) &&
+             space_theory_head_set_clock_current(
+                 space, &rel->rel_sym, 1u, &rel->head_stamp);
++#ifdef CETTA_TCALC_RESIDENT_FACT_PROBE
++        if (cur && !tcalc_resident_current(&rel->resident, read.owner)) {
++            TCALC_FACT_EVENT(TCALC_FACT_RETIRED, rel->atom_len);
++            cur = false;
++        }
++#endif
+         stale_flags[r] = !cur;
+         if (!cur) stale_count++;
+     }
+@@ -2760,6 +3053,10 @@
+         for (uint32_t r = 0u; ok && r < entry->data_dep_len; r++) {
+             if (!stale_flags[r]) continue;
+             TcalcDataRelIndex *rel = &entry->data_rels[r];
++#ifdef CETTA_TCALC_RESIDENT_FACT_PROBE
++            if (read.owner && tcalc_resident_capture(entry, space, rel, &snap, read))
++                continue;
++#endif
+             SpaceOccurrenceCursor cur;
+             space_occurrence_cursor_init_empty(&cur);
+             if (!space_head_snapshot_select(&snap, &rel->rel_sym, 1u, &cur)) {
+@@ -4357,7 +4654,16 @@
+     if (tcalc_entry_auto_eligible(entry, language_id, observation)) {
+         if (was_already_compiled)
+             entry->hit_count++;
+-        if (tcalc_space_refresh_data_facts(entry, space, message, sizeof message)) {
++#ifdef CETTA_TCALC_RESIDENT_FACT_PROBE
++        TcalcResidentRead resident = entry->data_dep_len
++            ? tcalc_resident_read(space) : (TcalcResidentRead){0};
++        if (resident.owner) term_universe_collection_inhibit_enter(resident.owner);
++        bool refreshed = tcalc_space_refresh_data_facts(entry, space, message,
++                                                         sizeof message, resident);
++#else
++        bool refreshed = tcalc_space_refresh_data_facts(entry, space, message, sizeof message);
++#endif
++        if (refreshed) {
+             TcTerm call_tc = 0u;
+             if (tcalc_ground_atom_to_tc(entry->terms, entry->bool_sym,
+                                         entry->float_sym, ready_call, 0u,
+@@ -4366,6 +4672,9 @@
+                                                language_id, presence_only, a, out);
+             }
+         }
++#ifdef CETTA_TCALC_RESIDENT_FACT_PROBE
++        if (resident.owner) term_universe_collection_inhibit_leave(resident.owner);
++#endif
+     }
+     pthread_mutex_unlock(&cache->lock);
+     g_tcalc_space_eval_depth--;
+--- a/native/tcalc/tcalc_space_slg.inc
++++ b/native/tcalc/tcalc_space_slg.inc
+@@ -132,6 +132,64 @@
+     return true;
+ }
+ 
++#ifdef CETTA_TCALC_RESIDENT_FACT_PROBE
++/* Match through the native coordinates without constructing the fact in
++ * the planner's store. Bindings and mixed-kind comparisons still use
++ * the ordinary value path and the dialect's equality. */
++static bool tcalc_slg_match_resident(TcalcSpaceCacheEntry *entry,
++                                      const TermUniverse *u, TcTerm pat,
++                                      AtomId id, TcTerm *locals,
++                                      uint32_t depth, bool *fallback) {
++    const CettaTermHdr *hdr = tu_hdr(u, id);
++    if (!hdr || depth > TCALC_SPACE_MAX_DEPTH) {
++        *fallback = true;
++        return false;
++    }
++    TcTerms *terms = entry->terms;
++    TcKind kind = tc_kind(terms, pat);
++    if (kind == TC_SYMBOL && hdr->tag == ATOM_SYMBOL) {
++        size_t n = 0u;
++        const char *literal = tc_bytes(terms, pat, &n);
++        SymbolId sym = hdr->sym_or_head;
++        return n == symbol_len(g_symbols, sym) &&
++            (!n || memcmp(literal, symbol_bytes(g_symbols, sym), n) == 0);
++    }
++    if (kind == TC_INTEGER && hdr->tag == ATOM_GROUNDED &&
++        tu_ground_kind(u, id) == GV_INT)
++        return tc_value(terms, pat) == tu_int(u, id);
++    if (kind == TC_EXPRESSION && hdr->tag == ATOM_EXPR &&
++        !(tc_length(terms, pat) == 2u && tc_item(terms, pat, 0u) == entry->float_sym)) {
++        CettaExprLen arity = hdr->aux32 & CETTA_TERM_HDR_DATA_MASK;
++        if (tc_length(terms, pat) != arity) return false;
++        for (CettaExprLen i = 0u; i < arity; i++)
++            if (!tcalc_slg_match_resident(entry, u, tc_item(terms, pat, i),
++                                         tu_child(u, id, i), locals, depth + 1u, fallback))
++                return false;
++        return true;
++    }
++    TcTerm value = tcalc_resident_value(entry, u, id);
++    if (!value) {
++        *fallback = true;
++        return false;
++    }
++    return tcalc_slg_match(terms, entry, pat, value, locals, depth, fallback);
++}
++#endif
++
++static inline bool tcalc_slg_match_data(TcalcSpaceCacheEntry *entry,
++                                         const TcalcDataRelIndex *rel,
++                                         uint32_t occ, TcTerm pat, TcTerm *locals,
++                                         bool *fallback) {
++#ifdef CETTA_TCALC_RESIDENT_FACT_PROBE
++    if (rel->resident.owner) {
++        TCALC_FACT_EVENT(TCALC_FACT_FIELDS, 1u);
++        return tcalc_slg_match_resident(entry, rel->resident.owner, pat,
++                                         rel->resident.roots[occ], locals, 0u, fallback);
++    }
++#endif
++    return tcalc_slg_match(entry->terms, entry, pat, rel->atoms[occ], locals, 0u, fallback);
++}
++
+ static TcTerm tcalc_slg_inst(TcTerms *terms, TcTerm pat, const TcTerm *locals,
+                              uint32_t depth, bool *fallback) {
+     if (!pat || depth > TCALC_SPACE_MAX_DEPTH) {
+@@ -949,11 +1007,10 @@
+     if (use_idx) {
+         for (uint32_t occ = chain_head; occ != UINT32_MAX && !st->fallback;
+              occ = use_idx->next_occ[occ]) {
+-            TcTerm atom_tc = rel->atoms[occ];
+-            if (tc_length(terms, atom_tc) != arity) continue;
++            if (tcalc_data_arity(terms, rel, occ) != arity) continue;
+             memcpy(trial, locals, (size_t)cl->nlocals * sizeof(*trial));
+-            if (tcalc_slg_match(terms, entry, pat_tc, atom_tc,
+-                                trial, 0u, &st->fallback) && !st->fallback) {
++            if (tcalc_slg_match_data(entry, rel, occ, pat_tc,
++                                     trial, &st->fallback) && !st->fallback) {
+                 uint32_t bo = (sub_len == 0u) ? ++st->branch_seq : branch_ord;
+                 if (more_legs) {
+                     const TcalcJoinLeg *nl = &join->legs[next_leg_idx];
+@@ -969,11 +1026,10 @@
+         }
+     } else {
+         for (uint32_t occ = 0u; occ < rel->atom_len && !st->fallback; occ++) {
+-            TcTerm atom_tc = rel->atoms[occ];
+-            if (tc_length(terms, atom_tc) != arity) continue;
++            if (tcalc_data_arity(terms, rel, occ) != arity) continue;
+             memcpy(trial, locals, (size_t)cl->nlocals * sizeof(*trial));
+-            if (tcalc_slg_match(terms, entry, pat_tc, atom_tc,
+-                                trial, 0u, &st->fallback) && !st->fallback) {
++            if (tcalc_slg_match_data(entry, rel, occ, pat_tc,
++                                     trial, &st->fallback) && !st->fallback) {
+                 uint32_t bo = (sub_len == 0u) ? ++st->branch_seq : branch_ord;
+                 if (more_legs) {
+                     const TcalcJoinLeg *nl = &join->legs[next_leg_idx];

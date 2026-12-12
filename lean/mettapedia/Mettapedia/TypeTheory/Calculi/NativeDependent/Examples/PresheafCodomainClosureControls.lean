@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.PresheafClosedComprehension
-import Mettapedia.TypeTheory.NativeLocalParameterControls
+module
+
+public import Mettapedia.TypeTheory.PresheafClosedComprehension
+public import Mettapedia.TypeTheory.NativeLocalParameterControls
 
 /-!
 # Actual function specification in the total codomain category
@@ -9,6 +11,9 @@ index. The function exchanges that value. Abstraction and evaluation in
 the actual arrow category recover this commuting square on every argument.
 Two such functions differ even though their codomain program maps agree.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

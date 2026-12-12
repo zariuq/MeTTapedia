@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRReferenceCodec
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRReferenceCodec
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderTyping
 
 /-! Physical references are object free names with their actual registered
 sorts. Their typing uses the prepared provider context, never an empty one. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

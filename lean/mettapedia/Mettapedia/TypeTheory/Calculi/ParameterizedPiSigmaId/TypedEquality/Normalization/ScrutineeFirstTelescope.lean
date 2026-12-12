@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ScrutineeFirstDefinition
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ScrutineeFirstDefinition
 
 /-!
 # The scrutinee-first telescope of a dependent telescope
@@ -15,6 +17,8 @@ whenever the authored type is, and its equations are typed wherever the
 authored ones are. It is built from exchanges of adjacent entries, `t` passing
 each `xᵢ` because `T` mentions none of them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

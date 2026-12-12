@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.FirstOrderFreshFamily
-import Mettapedia.Logic.LP.UnificationIdempotence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.FirstOrderFreshFamily
+public import Mettapedia.Logic.LP.UnificationIdempotence
 
 /-!
 # Independent private namespaces above a retained source prefix
@@ -9,6 +11,8 @@ Pairing separates each independently opened rule or datum above that prefix.
 A single substitution realizes all requested private assignments while keeping
 the caller's values on every term whose variables lie below the bound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

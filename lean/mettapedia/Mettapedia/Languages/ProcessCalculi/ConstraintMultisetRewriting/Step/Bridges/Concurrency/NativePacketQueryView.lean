@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.CardinalityQueries
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketRounds
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.CardinalityQueries
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketRounds
 
 /-!
 # Querying the actual row closure in a context packet
@@ -14,6 +16,9 @@ Exact membership and cardinality observations share this region. No source
 row dictionary, guard marker or native admission predicate is consulted.
 The existing fixed-collect query round profile is unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -219,7 +224,7 @@ theorem own_region {s : NativeState S O Γ sort} (f : LiveFiring s) (base use : 
   · intro occurrence present
     have unmade : occurrence ∉ f.selection.made := fun made =>
       Finset.disjoint_left.mp enabled.fresh (List.mem_toFinset.mpr made) present
-    exact if_neg unmade
+    exact ite_eq_right unmade
   · rfl
   · exact NativePacketStep.model_reads_capture f base use substitution model
 
@@ -539,7 +544,7 @@ theorem made_label {s : NativeState S O Γ sort} (members : List (LiveFiring s))
       NativePacketStep.outputRow members[writer] (NativePacketRounds.useTag writer) occurrence := by
   have unpresent : occurrence ∉ s.state.present := fun present =>
     Finset.disjoint_left.mp enabled.fresh (List.mem_toFinset.mpr made) present
-  simp only [NativePacketRounds.label,if_neg unpresent,
+  simp only [NativePacketRounds.label,ite_eq_right unpresent,
     NativePacketRounds.owner_unique members occurrence writer made unique]
 
 theorem family_count_ignoresWrites_iff {s : NativeState S O Γ sort} (members : List (LiveFiring s))

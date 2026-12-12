@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CodedFamilies
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FamilyCwf
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CodedFamilies
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FamilyCwf
 
 /-!
 # Contextual dependent types on valid hyperset codes
@@ -14,6 +16,8 @@ membership remains well-founded; it is not the interpreted membership used
 by this contextual model. The existing code construction retains its
 classical host dependency and the graph presentation for replacement.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

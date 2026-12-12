@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Prolog.SourceRuntime
+module
+
+public import Mettapedia.Logic.Prolog.SourceRuntime
 
 /-!
 # Source loader goals on the canonical persistent runtime
@@ -18,6 +20,9 @@ deliberately abandoned, matching the once-like execution policy of a source
 directive.  Ordering policy across multiple source units remains a separate
 loader responsibility.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.ReaderLoadRuntime
 

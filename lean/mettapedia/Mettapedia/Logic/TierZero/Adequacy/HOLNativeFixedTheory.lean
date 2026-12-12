@@ -1,8 +1,13 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeManifestSource
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeManifestSource
 
 /-! The public manifest-directed LCF receiver, from source-side premises.
 Compilation, graph admission and licensing of every fresh row appear in the
 proof. A user of the theorem supplies only facts about the source domain. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeFixedTheory
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
 open HOLNativeInference HOLNativeCompleteness Compiler HOLNativeManifestSignature

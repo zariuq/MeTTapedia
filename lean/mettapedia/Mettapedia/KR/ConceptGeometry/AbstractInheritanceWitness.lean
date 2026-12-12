@@ -1,5 +1,7 @@
-import Mettapedia.NARS.Logic.Inheritance
-import Mettapedia.NARS.Bridges.PLN.InheritanceEvidence
+module
+
+public import Mettapedia.NARS.Logic.Inheritance
+public import Mettapedia.NARS.Bridges.PLN.InheritanceEvidence
 
 /-!
 # Witness Geometry for Abstract Inheritance
@@ -13,6 +15,8 @@ This module adds a shared witness layer to `AbstractInheritance`:
 It then proves that the concrete NARS witness-count semantics is exactly the
 finite evidence semantics of the abstract interpretation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptGeometry.AbstractInheritance
 

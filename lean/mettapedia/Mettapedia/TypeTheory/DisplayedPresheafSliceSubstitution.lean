@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.DisplayedPresheafSlice
-import Mathlib.CategoryTheory.Comma.Over.Pullback
-import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
-import Mathlib.CategoryTheory.Limits.Types.Pullbacks
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafSlice
+public import Mathlib.CategoryTheory.Comma.Over.Pullback
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
+public import Mathlib.CategoryTheory.Limits.Types.Pullbacks
 
 /-!
 # Substitution through the family--slice equivalence
@@ -10,6 +12,9 @@ Precomposition of displayed families along a natural context map corresponds
 to the actual pullback functor on presheaf slices. The comparison is natural
 in all maps of families, and is specified by both pullback projections.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

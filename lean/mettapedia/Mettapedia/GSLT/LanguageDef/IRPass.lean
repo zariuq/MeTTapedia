@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.Core.SemanticImplementation
-import Mettapedia.GSLT.Core.OperationalRealization
-import Mettapedia.GSLT.Logic.HennessyMilnerTransport
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
-import Mettapedia.GSLT.LanguageDef.MeTTaILPatternMatrixCompilationCanary
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.GSLT.Core.SemanticImplementation
+public import Mettapedia.GSLT.Core.OperationalRealization
+public import Mettapedia.GSLT.Logic.HennessyMilnerTransport
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+public import Mettapedia.GSLT.LanguageDef.MeTTaILPatternMatrixCompilationCanary
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # Passes between language-definition-presented GSLTs
@@ -26,6 +28,9 @@ escaping target step permits no pass at all.  The lax variant, a forward pass,
 keeps only step preservation and is what a stage map that adds behaviour can
 still be.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

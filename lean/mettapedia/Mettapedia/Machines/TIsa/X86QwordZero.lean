@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86AddImmediate
-import Mettapedia.Machines.TIsa.X86BranchCondition
+module
+
+public import Mettapedia.Machines.TIsa.X86AddImmediate
+public import Mettapedia.Machines.TIsa.X86BranchCondition
 
 /-!
 # Original fetched full-word comparison against zero
@@ -9,6 +11,9 @@ signed immediate decoding, arithmetic flags and RIP advancement. Its zero
 flag tests all 64 bits. Operand preservation and Boolean materialization
 are composed by the consumer-side span proof.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -103,6 +108,7 @@ theorem handler (state : State) (start immediateAddress next : BitVec 48)
   rw [X86Flags.putFlags_other _ _ .log_register_writes (by decide)]
   exact quiet
 
+set_option maxRecDepth 8192 in
 theorem dispatch (other : OtherOpcodeHandlers) (start immediateAddress : BitVec 48) :
     letI : OtherOpcodeHandlers := X86FrameIncrement.linkedHandlers other
     Functions.one_byte_opcode_execute .Mode_64bit start immediateAddress (X86LegacyFetch.packet (0x81#8))

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardSemantics
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActivatedStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualInteractionFactors
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardSemantics
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActivatedStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualInteractionFactors
 
 /-!
 # Activated occurrence firings retain their scoped guard asks
@@ -18,6 +20,8 @@ Execution uses the formation/resources/information admission. The original
 fieldwise validity judgment remains its proved specification. The resource
 component runs the occupation operator and retains source freshness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

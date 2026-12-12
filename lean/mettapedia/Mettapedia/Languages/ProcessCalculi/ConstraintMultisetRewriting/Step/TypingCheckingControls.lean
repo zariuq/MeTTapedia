@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypingChecking
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypingChecking
 
 /-!
 # Controls for checking as firings
@@ -11,6 +13,8 @@ the variable. The run derives the goal (`identity_checked`).
 Negative control (`ground_not_function`): checking `λx.x` against `g` tells an obligation that does
 not hold, `g` reducing to a dependent function type, so that firing is not admitted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

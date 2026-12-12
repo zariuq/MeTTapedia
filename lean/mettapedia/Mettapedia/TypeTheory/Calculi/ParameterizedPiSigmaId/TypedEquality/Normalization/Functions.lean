@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Formation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Formation
 
 /-!
 # Validity of functions
@@ -9,6 +11,8 @@ in every world are reducible at the codomain; reducible functions are equal
 when their applications are, which is η in the model. From these: validity of
 λ-abstraction, application, β, η and their congruences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

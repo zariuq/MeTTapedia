@@ -6,9 +6,14 @@ Purpose: Inhabit rooted local-live answer coupling with a literal retained
   sibling selected by the actual executable pull
 Trusted boundary: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootRejectedPrefixRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootClosedLocalLiveBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledAnswerValueBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootRejectedPrefixRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootClosedLocalLiveBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledAnswerValueBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologRootClosedLocalLiveRegression
 

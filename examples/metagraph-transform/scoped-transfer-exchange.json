@@ -1,0 +1,135 @@
+{
+  "format": "scoped-transfer-exchange/1",
+  "layout": "Semantic child indices exclude the head. All four initial occurrences of (pair (v 0) (v 1)) below two binders are equal. v 0 denotes the nearest binder.",
+  "root": "(lam (lam (pair (pair (pair (v 0) (v 1)) (pair (v 0) (v 1))) (pair (pair (v 0) (v 1)) (pair (v 0) (v 1))))))",
+  "scopeDepth": 2,
+  "defaultCapture": [
+    0,
+    1
+  ],
+  "locations": {
+    "A": [0,0,0,0],
+    "B": [0,0,0,1],
+    "C": [0,0,1,0],
+    "D": [0,0,1,1],
+    "short": [0]
+  },
+  "events": {
+    "reverse": {"from":"A","to":"B","use":["(v 1)","(v 0)"]},
+    "repeat": {"from":"A","to":"D","use":["(v 0)","(v 0)"]},
+    "from-edited": {"from":"B","to":"D","use":["(v 0)","(v 1)"]},
+    "guard-repeat": {"from":"A","to":"D","use":["(v 0)","(v 0)"],"demand":"B.0-is-nearest"},
+    "grant-repeat": {"from":"A","to":"D","use":["(v 0)","(v 0)"],"writer":"B.0-is-nearest"},
+    "log-repeat": {"from":"A","to":"D","use":["(v 0)","(v 0)"],"demand":"observe-B.0"},
+    "in-place": {"from":"A","to":"A","use":["(v 1)","(v 0)"]},
+    "compound": {"from":"A","to":"C","use":["(pair (v 0) (v 1))","(v 0)"]},
+    "escape": {"from":"A","to":"D","capture":[0],"use":["(v 0)"]},
+    "nonpattern": {"from":"A","to":"D","capture":[0,0],"use":["(v 0)","(v 1)"]},
+    "wrong-scope": {"from":"short","to":"D","use":["(v 1)","(v 0)"]},
+    "adaptive-repeat": {"from":"A","to":"D","use":["(v 0)","(v 0)"],"demand":"if-B.0-is-outer-observe-C.0"}
+  },
+  "runs": [
+    {
+      "id": "shared-a-b",
+      "word": ["reverse","repeat"],
+      "expectedRoot": "(lam (lam (pair (pair (pair (v 0) (v 1)) (pair (v 1) (v 0))) (pair (pair (v 0) (v 1)) (pair (v 0) (v 0))))))",
+      "initialSwap": true
+    },
+    {
+      "id": "shared-b-a",
+      "word": ["repeat","reverse"],
+      "expectedRoot": "(lam (lam (pair (pair (pair (v 0) (v 1)) (pair (v 1) (v 0))) (pair (pair (v 0) (v 1)) (pair (v 0) (v 0))))))",
+      "initialSwap": true
+    },
+    {
+      "id": "depends-a-first",
+      "word": ["reverse","from-edited"],
+      "expectedRoot": "(lam (lam (pair (pair (pair (v 0) (v 1)) (pair (v 1) (v 0))) (pair (pair (v 0) (v 1)) (pair (v 1) (v 0))))))",
+      "initialSwap": false
+    },
+    {
+      "id": "depends-a-last",
+      "word": ["from-edited","reverse"],
+      "expectedRoot": "(lam (lam (pair (pair (pair (v 0) (v 1)) (pair (v 1) (v 0))) (pair (pair (v 0) (v 1)) (pair (v 0) (v 1))))))",
+      "initialSwap": false
+    },
+    {"id":"guard-a-first","word":["reverse","guard-repeat"],"expectedRoot":null,"initialSwap":false},
+    {
+      "id": "guard-a-last",
+      "word": ["guard-repeat","reverse"],
+      "expectedRoot": "(lam (lam (pair (pair (pair (v 0) (v 1)) (pair (v 1) (v 0))) (pair (pair (v 0) (v 1)) (pair (v 0) (v 0))))))",
+      "initialSwap": false
+    },
+    {"id":"writer-a-first","word":["reverse","grant-repeat"],"expectedRoot":null,"initialSwap":false},
+    {
+      "id": "writer-a-last",
+      "word": ["grant-repeat","reverse"],
+      "expectedRoot": "(lam (lam (pair (pair (pair (v 0) (v 1)) (pair (v 1) (v 0))) (pair (pair (v 0) (v 1)) (pair (v 0) (v 0))))))",
+      "initialSwap": false
+    },
+    {
+      "id": "read-order-1",
+      "word": ["reverse","log-repeat"],
+      "expectedRoot": "(lam (lam (pair (pair (pair (v 0) (v 1)) (pair (v 1) (v 0))) (pair (pair (v 0) (v 1)) (pair (v 0) (v 0))))))",
+      "initialSwap": false
+    },
+    {
+      "id": "read-order-2",
+      "word": ["log-repeat","reverse"],
+      "expectedRoot": "(lam (lam (pair (pair (pair (v 0) (v 1)) (pair (v 1) (v 0))) (pair (pair (v 0) (v 1)) (pair (v 0) (v 0))))))",
+      "initialSwap": false
+    },
+    {
+      "id": "self-at-part",
+      "word": ["in-place","repeat"],
+      "expectedRoot": "(lam (lam (pair (pair (pair (v 1) (v 0)) (pair (v 0) (v 1))) (pair (pair (v 0) (v 1)) (pair (v 0) (v 0))))))",
+      "initialSwap": false
+    },
+    {"id":"escape","word":["escape"],"expectedRoot":null,"initialSwap":null},
+    {"id":"bad-spine","word":["nonpattern"],"expectedRoot":null,"initialSwap":null},
+    {"id":"wrong-scope","word":["wrong-scope"],"expectedRoot":null,"initialSwap":null}
+  ],
+  "independentFamily": {
+    "word": ["reverse","repeat","compound"],
+    "targetOrder": ["compound","repeat","reverse"],
+    "adjacentSwaps": [1,0,1],
+    "expectedRoot": "(lam (lam (pair (pair (pair (v 0) (v 1)) (pair (v 1) (v 0))) (pair (pair (pair (v 0) (v 1)) (v 0)) (pair (v 0) (v 0))))))"
+  },
+  "prefixControl": {
+    "prefix": ["reverse"],
+    "pair": ["compound","adaptive-repeat"],
+    "initial": true,
+    "afterPrefix": false
+  },
+  "statePorts": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "nestedScopes": {
+    "root": "(pair (lam (lam (lam (pair (v 1) (v 2))))) (pair (lam (v 0)) (lam (lam (lam (v 0))))))",
+    "scopeDepth": 2,
+    "defaultCapture": [0,1],
+    "locations": {"source":[0,0,0],"shallow":[1,0,0],"deep":[1,1,0,0,0]},
+    "statePorts": ["source","shallow","deep"],
+    "events": {
+      "shallow": {"from":"source","to":"shallow","useDepth":1,"use":["(v 0)","(v 0)"]},
+      "deep": {"from":"source","to":"deep","useDepth":3,"use":["(v 2)","(v 0)"]}
+    },
+    "runs": [
+      {
+        "id": "shallow-then-deep",
+        "word": ["shallow","deep"],
+        "expectedRoot": "(pair (lam (lam (lam (pair (v 1) (v 2))))) (pair (lam (lam (pair (v 1) (v 1)))) (lam (lam (lam (lam (pair (v 3) (v 1))))))))",
+        "initialSwap": true
+      },
+      {
+        "id": "deep-then-shallow",
+        "word": ["deep","shallow"],
+        "expectedRoot": "(pair (lam (lam (lam (pair (v 1) (v 2))))) (pair (lam (lam (pair (v 1) (v 1)))) (lam (lam (lam (lam (pair (v 3) (v 1))))))))",
+        "initialSwap": true
+      }
+    ]
+  }
+}

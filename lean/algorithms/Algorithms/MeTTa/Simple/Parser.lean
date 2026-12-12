@@ -1,4 +1,11 @@
-import MeTTailCore
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+meta import MeTTailCore.MeTTaSyntax.CommandIR
+meta import MeTTailCore.MeTTaSyntax.Spec
+public import MeTTailCore
+
+public section
 
 namespace Algorithms.MeTTa.Simple.Parser
 
@@ -8,10 +15,10 @@ open MeTTailCore.MeTTaSyntax
 inductive SExpr where
   | atom : String → SExpr
   | list : List SExpr → SExpr
-deriving Repr
+derive_repr_matchers _root_.Algorithms.MeTTa.Simple.Parser.SExpr
 
 mutual
-  def SExpr.decEq : (left right : SExpr) → Decidable (left = right)
+  @[expose] def SExpr.decEq : (left right : SExpr) → Decidable (left = right)
     | .atom left, .atom right =>
         match (inferInstance : Decidable (left = right)) with
         | isTrue h => isTrue (by cases h; rfl)
@@ -24,7 +31,7 @@ mutual
     | .list _, .atom _ => isFalse (by intro h; cases h)
   termination_by left => sizeOf left
 
-  def SExpr.listDecEq : (left right : List SExpr) → Decidable (left = right)
+  @[expose] def SExpr.listDecEq : (left right : List SExpr) → Decidable (left = right)
     | [], [] => isTrue rfl
     | x :: xs, y :: ys =>
         match SExpr.decEq x y with
@@ -47,11 +54,12 @@ structure ParseError where
   line : Option Nat := none
   column : Option Nat := none
   near : Option String := none
-deriving Repr, DecidableEq, Inhabited
+derive_repr_matchers _root_.Algorithms.MeTTa.Simple.Parser.ParseError
+deriving instance @[expose] DecidableEq, Inhabited for _root_.Algorithms.MeTTa.Simple.Parser.ParseError
 
 namespace ParseError
 
-def render (e : ParseError) : String :=
+@[expose] def render (e : ParseError) : String :=
   let parts :=
     [ e.line.map (fun n => s!"line={n}")
     , e.column.map (fun n => s!"col={n}")
@@ -67,21 +75,21 @@ end ParseError
 instance : ToString ParseError where
   toString := ParseError.render
 
-private def mkParseError (message : String)
+@[expose] def mkParseError (message : String)
     (line : Option Nat := none) (column : Option Nat := none)
     (near : Option String := none) : ParseError :=
   { message := message, line := line, column := column, near := near }
 
-private structure ParserDialect where
+structure ParserDialect where
   syntaxSpec : SyntaxSpec
   grammarSpec : GrammarSpec
-deriving Repr
+derive_exposed_repr ParserDialect
 
-private def parserDialectOf (spec : SyntaxSpec) : ParserDialect :=
+@[expose] def parserDialectOf (spec : SyntaxSpec) : ParserDialect :=
   { syntaxSpec := spec
     grammarSpec := spec.toGrammarSpec }
 
-private def grammarLineCommentStartChar? (grammarSpec : GrammarSpec) : Option Char :=
+@[expose] def grammarLineCommentStartChar? (grammarSpec : GrammarSpec) : Option Char :=
   match grammarSpec.lineCommentStart with
   | none => none
   | some s =>
@@ -89,24 +97,24 @@ private def grammarLineCommentStartChar? (grammarSpec : GrammarSpec) : Option Ch
       | [c] => some c
       | _ => none
 
-private def grammarSExprOpenChar (grammarSpec : GrammarSpec) : Char :=
+@[expose] def grammarSExprOpenChar (grammarSpec : GrammarSpec) : Char :=
   grammarSpec.sexprOpen.toList.getD 0 '('
 
-private def grammarSExprCloseChar (grammarSpec : GrammarSpec) : Char :=
+@[expose] def grammarSExprCloseChar (grammarSpec : GrammarSpec) : Char :=
   grammarSpec.sexprClose.toList.getD 0 ')'
 
-private def flushToken (currRev : List Char) (accRev : List String) : List String :=
+@[expose] def flushToken (currRev : List Char) (accRev : List String) : List String :=
   if currRev.isEmpty then
     accRev
   else
     String.ofList currRev.reverse :: accRev
 
-private def isLineCommentStart (cfg : ParserDialect) (text : String) : Bool :=
+@[expose] def isLineCommentStart (cfg : ParserDialect) (text : String) : Bool :=
   match cfg.grammarSpec.lineCommentStart with
   | none => false
   | some tok => text.startsWith tok
 
-private def tokenizeAux (lineCommentStart? : Option Char)
+@[expose] def tokenizeAux (lineCommentStart? : Option Char)
     (sexprOpen : Char) (sexprClose : Char) (stringDelim : Char) (escapeChar : Char) :
     List Char → Bool → Bool → List Char → List String → List String
   | [], _inString, _escaped, currRev, accRev =>
@@ -135,7 +143,7 @@ private def tokenizeAux (lineCommentStart? : Option Char)
       else
         tokenizeAux lineCommentStart? sexprOpen sexprClose stringDelim escapeChar cs false false (c :: currRev) accRev
 
-private def tokenizeWith (cfg : ParserDialect) (input : String) : List String :=
+@[expose] def tokenizeWith (cfg : ParserDialect) (input : String) : List String :=
   tokenizeAux
     (grammarLineCommentStartChar? cfg.grammarSpec)
     (grammarSExprOpenChar cfg.grammarSpec)
@@ -148,7 +156,7 @@ mutual
   /-- Parse one tokenized S-expression with structurally decreasing fuel.
   Public expression entry points supply more fuel than there are tokens, so
   the fuel-exhausted branch is unreachable for their input. -/
-  private def parseSExprOneFuel : Nat → List String →
+  @[expose] def parseSExprOneFuel : Nat → List String →
       Except ParseError (SExpr × List String)
     | 0, _ => .error (mkParseError "S-expression parser fuel exhausted")
     | _ + 1, [] =>
@@ -159,7 +167,7 @@ mutual
     | _ + 1, tok :: rest => .ok (.atom tok, rest)
 
   /-- Parse a tokenized list body with the same decreasing fuel. -/
-  private def parseSExprListFuel (accRev : List SExpr) : Nat → List String →
+  @[expose] def parseSExprListFuel (accRev : List SExpr) : Nat → List String →
       Except ParseError (SExpr × List String)
     | 0, _ => .error (mkParseError "S-expression parser fuel exhausted")
     | _ + 1, [] => .error (mkParseError "unclosed list expression")
@@ -169,11 +177,31 @@ mutual
         parseSExprListFuel (x :: accRev) fuel rest
 end
 
-private def parseSExprOne (tokens : List String) :
+theorem parseSExprOneFuel_atom (fuel : Nat) (token : String) (rest : List String)
+    (notOpen : token ≠ "(") (notClose : token ≠ ")") :
+    parseSExprOneFuel (fuel + 1) (token :: rest) = .ok (.atom token, rest) :=
+  parseSExprOneFuel.eq_5 fuel token rest notOpen notClose
+
+theorem parseSExprOneFuel_open (fuel : Nat) (rest : List String) :
+    parseSExprOneFuel (fuel + 1) ("(" :: rest) = parseSExprListFuel [] fuel rest :=
+  parseSExprOneFuel.eq_3 fuel rest
+
+theorem parseSExprListFuel_close (accRev : List SExpr) (fuel : Nat) (rest : List String) :
+    parseSExprListFuel accRev (fuel + 1) (")" :: rest) = .ok (.list accRev.reverse, rest) :=
+  parseSExprListFuel.eq_3 accRev fuel rest
+
+theorem parseSExprListFuel_next (accRev : List SExpr) (fuel : Nat) (tokens : List String)
+    (nonempty : tokens ≠ []) (notClosing : ∀ rest, tokens ≠ ")" :: rest) :
+    parseSExprListFuel accRev (fuel + 1) tokens = (do
+      let (value, remaining) ← parseSExprOneFuel fuel tokens
+      parseSExprListFuel (value :: accRev) fuel remaining) := by
+  apply parseSExprListFuel.eq_4 <;> assumption
+
+@[expose] def parseSExprOne (tokens : List String) :
     Except ParseError (SExpr × List String) :=
   parseSExprOneFuel (tokens.length + 1) tokens
 
-private def parseSingleSExprWith (cfg : ParserDialect) (input : String) : Except ParseError SExpr := do
+@[expose] def parseSingleSExprWith (cfg : ParserDialect) (input : String) : Except ParseError SExpr := do
   let toks := tokenizeWith cfg input
   if toks.isEmpty then
     .error (mkParseError "empty input")
@@ -184,10 +212,10 @@ private def parseSingleSExprWith (cfg : ParserDialect) (input : String) : Except
     else
       .error (mkParseError s!"unexpected trailing tokens: {rest}" (near := rest.head?))
 
-private def parseSingleSExpr (input : String) : Except ParseError SExpr :=
+@[expose] def parseSingleSExpr (input : String) : Except ParseError SExpr :=
   parseSingleSExprWith (parserDialectOf MeTTailCore.MeTTaSyntax.petta) input
 
-private def atomToPattern (tok : String) : Pattern :=
+@[expose] def atomToPattern (tok : String) : Pattern :=
   if tok.startsWith "$" then
     let name := (tok.drop 1).toString
     if name.isEmpty then .fvar tok else .fvar name
@@ -195,7 +223,7 @@ private def atomToPattern (tok : String) : Pattern :=
     .apply tok []
 
 mutual
-  def sexprToPattern : SExpr → Except ParseError Pattern
+  @[expose] def sexprToPattern : SExpr → Except ParseError Pattern
     | .atom tok => .ok (atomToPattern tok)
     | .list [] => .ok (.apply "()" [])
     | .list (.atom ctor :: args) => do
@@ -207,7 +235,7 @@ mutual
   termination_by expression => sizeOf expression
   decreasing_by all_goals simp_wf <;> omega
 
-  def sexprsToPatterns : List SExpr → Except ParseError (List Pattern)
+  @[expose] def sexprsToPatterns : List SExpr → Except ParseError (List Pattern)
     | [] => .ok []
     | expression :: expressions => do
         let pattern ← sexprToPattern expression
@@ -217,18 +245,18 @@ mutual
   decreasing_by all_goals simp_wf <;> omega
 end
 
-private def parseNatToken (tok : String) : Except ParseError Nat :=
+@[expose] def parseNatToken (tok : String) : Except ParseError Nat :=
   match tok.toNat? with
   | some n => .ok n
   | none => .error (mkParseError s!"expected Nat token, found: {tok}" (near := some tok))
 
-private def arityAllowed (cmd : CommandHead) (n : Nat) : Bool :=
+@[expose] def arityAllowed (cmd : CommandHead) (n : Nat) : Bool :=
   n >= cmd.arityMin &&
     match cmd.arityMax with
     | some m => n <= m
     | none => true
 
-private def commandForHead? (cfg : ParserDialect) (head : String) : Option CommandHead :=
+@[expose] def commandForHead? (cfg : ParserDialect) (head : String) : Option CommandHead :=
   let canonical := cfg.syntaxSpec.canonicalHead head
   cfg.syntaxSpec.commandHeads.find? fun cmd => cmd.head == canonical
 
@@ -248,7 +276,7 @@ structure CommandConstructors (Value Command : Type) where
   addAtom : Value → Value → Command
   removeAtom : Value → Value → Command
 
-private def syntaxCommandConstructors : CommandConstructors Pattern Stmt where
+@[expose] def syntaxCommandConstructors : CommandConstructors Pattern Stmt where
   symbol name := .apply name []
   fact := .fact
   defineEq := .defineEq
@@ -262,7 +290,7 @@ private def syntaxCommandConstructors : CommandConstructors Pattern Stmt where
   addAtom := .addAtom
   removeAtom := .removeAtom
 
-private def fallbackFactOrError {Value Command : Type}
+@[expose] def fallbackFactOrError {Value Command : Type}
     (read : SExpr → Except ParseError Value) (constructors : CommandConstructors Value Command)
     (sexpr : SExpr)
     (allowFallback : Bool) (errMsg : String) (near : Option String := none) : Except ParseError Command := do
@@ -272,7 +300,7 @@ private def fallbackFactOrError {Value Command : Type}
   else
     .error (mkParseError errMsg (near := near))
 
-private def lowerCommandSExpr {Value Command : Type} (cfg : ParserDialect)
+@[expose] def lowerCommandSExpr {Value Command : Type} (cfg : ParserDialect)
     (read : SExpr → Except ParseError Value) (constructors : CommandConstructors Value Command)
     (sexpr : SExpr) : Except ParseError Command :=
   match sexpr with
@@ -349,21 +377,21 @@ private def lowerCommandSExpr {Value Command : Type} (cfg : ParserDialect)
 
 /-- Classify the intact source S-expression using the declared syntax policy.
 The reader and constructors are the only representation-specific pieces. -/
-def lowerSExprWith {Value Command : Type} (spec : SyntaxSpec)
+@[expose] def lowerSExprWith {Value Command : Type} (spec : SyntaxSpec)
     (read : SExpr → Except ParseError Value) (constructors : CommandConstructors Value Command)
     (sexpr : SExpr) : Except ParseError Command :=
   lowerCommandSExpr (parserDialectOf spec) read constructors sexpr
 
-private def stmtFromSExpr (cfg : ParserDialect) (sexpr : SExpr) : Except ParseError Stmt :=
+@[expose] def stmtFromSExpr (cfg : ParserDialect) (sexpr : SExpr) : Except ParseError Stmt :=
   lowerCommandSExpr cfg sexprToPattern syntaxCommandConstructors sexpr
 
-def parseExprDetailed (input : String) : Except ParseError Pattern := do
+@[expose] def parseExprDetailed (input : String) : Except ParseError Pattern := do
   sexprToPattern (← parseSingleSExpr input)
 
-def parseExprWithDetailed (spec : SyntaxSpec) (input : String) : Except ParseError Pattern := do
+@[expose] def parseExprWithDetailed (spec : SyntaxSpec) (input : String) : Except ParseError Pattern := do
   sexprToPattern (← parseSingleSExprWith (parserDialectOf spec) input)
 
-private def shouldTreatBangPrefixedWordAsSymbol (cfg : ParserDialect) (trimmed : String) : Bool :=
+@[expose] def shouldTreatBangPrefixedWordAsSymbol (cfg : ParserDialect) (trimmed : String) : Bool :=
   let openTok := cfg.grammarSpec.sexprOpen
   let stringTok := String.singleton cfg.syntaxSpec.lexer.stringDelimiter
   if !cfg.syntaxSpec.evalPrefix.bangPrefixedWordIsSymbol then
@@ -379,7 +407,7 @@ private def shouldTreatBangPrefixedWordAsSymbol (cfg : ParserDialect) (trimmed :
       !tail.startsWith stringTok &&
       !tail.startsWith cfg.grammarSpec.evalPrefixToken
 
-def parseStmtWithDetailed (spec : SyntaxSpec) (line : String) : Except ParseError Stmt := do
+@[expose] def parseStmtWithDetailed (spec : SyntaxSpec) (line : String) : Except ParseError Stmt := do
   let cfg := parserDialectOf spec
   let trimmed := line.trimAscii.toString
   let openTok := cfg.grammarSpec.sexprOpen
@@ -405,28 +433,28 @@ def parseStmtWithDetailed (spec : SyntaxSpec) (line : String) : Except ParseErro
   else
     stmtFromSExpr cfg (← parseSingleSExprWith cfg trimmed)
 
-def parseStmtWith (spec : SyntaxSpec) (line : String) : Except String Stmt :=
+@[expose] def parseStmtWith (spec : SyntaxSpec) (line : String) : Except String Stmt :=
   (parseStmtWithDetailed spec line).mapError ParseError.render
 
-def parseStmt (line : String) : Except String Stmt :=
+@[expose] def parseStmt (line : String) : Except String Stmt :=
   parseStmtWith MeTTailCore.MeTTaSyntax.petta line
 
-def parseLineWithDetailed (spec : SyntaxSpec) (line : String) : Except ParseError Stmt :=
+@[expose] def parseLineWithDetailed (spec : SyntaxSpec) (line : String) : Except ParseError Stmt :=
   parseStmtWithDetailed spec line
 
-def parseLineWith (spec : SyntaxSpec) (line : String) : Except String Stmt :=
+@[expose] def parseLineWith (spec : SyntaxSpec) (line : String) : Except String Stmt :=
   parseStmtWith spec line
 
-def parseLine (line : String) : Except String Stmt :=
+@[expose] def parseLine (line : String) : Except String Stmt :=
   parseStmtWith MeTTailCore.MeTTaSyntax.petta line
 
-def parseExpr (input : String) : Except String Pattern :=
+@[expose] def parseExpr (input : String) : Except String Pattern :=
   (parseExprDetailed input).mapError ParseError.render
 
-def parseExprWith (spec : SyntaxSpec) (input : String) : Except String Pattern :=
+@[expose] def parseExprWith (spec : SyntaxSpec) (input : String) : Except String Pattern :=
   (parseExprWithDetailed spec input).mapError ParseError.render
 
-private structure ProgramScanState where
+structure ProgramScanState where
   line : Nat := 1
   depth : Nat := 0
   inComment : Bool := false
@@ -437,18 +465,18 @@ private structure ProgramScanState where
   currRev : List Char := []
   formsRev : List (Nat × String) := []
   err : Option ParseError := none
-deriving Repr
+derive_exposed_repr ProgramScanState
 
-private def pushChar (st : ProgramScanState) (c : Char) : ProgramScanState :=
+@[expose] def pushChar (st : ProgramScanState) (c : Char) : ProgramScanState :=
   { st with currRev := c :: st.currRev }
 
-private def markStarted (st : ProgramScanState) : ProgramScanState :=
+@[expose] def markStarted (st : ProgramScanState) : ProgramScanState :=
   if st.started then
     st
   else
     { st with started := true, startLine := st.line }
 
-private def finalizeCurr (st : ProgramScanState) : ProgramScanState :=
+@[expose] def finalizeCurr (st : ProgramScanState) : ProgramScanState :=
   let txt := String.ofList st.currRev.reverse
   let trimmed := txt.trimAscii.toString
   if trimmed.isEmpty then
@@ -460,7 +488,7 @@ private def finalizeCurr (st : ProgramScanState) : ProgramScanState :=
       startLine := st.line
       formsRev := (st.startLine, trimmed) :: st.formsRev }
 
-private def stepScan (cfg : ParserDialect) (st : ProgramScanState) (c : Char) : ProgramScanState :=
+@[expose] def stepScan (cfg : ParserDialect) (st : ProgramScanState) (c : Char) : ProgramScanState :=
   let lineCommentStart? := grammarLineCommentStartChar? cfg.grammarSpec
   let stringDelim := cfg.syntaxSpec.lexer.stringDelimiter
   let escapeChar := cfg.syntaxSpec.lexer.escapeChar
@@ -518,7 +546,7 @@ private def stepScan (cfg : ParserDialect) (st : ProgramScanState) (c : Char) : 
     let st1 := if c.isWhitespace then st else markStarted st
     pushChar st1 c
 
-private def splitProgramForms (cfg : ParserDialect) (text : String) : Except ParseError (List (Nat × String)) :=
+@[expose] def splitProgramForms (cfg : ParserDialect) (text : String) : Except ParseError (List (Nat × String)) :=
   let st := text.toList.foldl (stepScan cfg) {}
   match st.err with
   | some e => .error e
@@ -530,31 +558,58 @@ private def splitProgramForms (cfg : ParserDialect) (text : String) : Except Par
       else
         .ok (finalizeCurr st).formsRev.reverse
 
+/-- Split source at form boundaries and keep each physical starting line. -/
+@[expose] def sourceForms (spec : SyntaxSpec) : String → Except ParseError (List (Nat × String)) :=
+  splitProgramForms (parserDialectOf spec)
+
+/-- Read one isolated form with the lexical conventions of the source specification. -/
+@[expose] def sourceForm (spec : SyntaxSpec) : String → Except ParseError SExpr :=
+  parseSingleSExprWith (parserDialectOf spec)
+
 /-- Read exactly one source S-expression using the existing program scanner
 for comments, balanced parentheses, and strings, before lowering to `Pattern`.
 Atoms and singleton lists remain distinct throughout this route. -/
-def parseSExprWithDetailed (spec : SyntaxSpec) (input : String) :
+@[expose] def parseSExprWithDetailed (spec : SyntaxSpec) (input : String) :
     Except ParseError SExpr := do
-  let cfg := parserDialectOf spec
-  match ← splitProgramForms cfg input with
-  | [(_, source)] => parseSingleSExprWith cfg source
-  | _ => .error (mkParseError "expected exactly one source S-expression")
+  let read := sourceForm spec
+  match ← sourceForms spec input with
+  | [(_, source)] => read source
+  | _ => .error { message := "expected exactly one source S-expression" }
+
+/-- Scanning one located form and reading that form suffice for single-form admission. -/
+theorem parseSExprWithDetailed_of_sourceForm {spec : SyntaxSpec} {input form : String} {line : Nat} {result : SExpr}
+    (scanned : sourceForms spec input = .ok [(line, form)])
+    (read : sourceForm spec form = .ok result) : parseSExprWithDetailed spec input = .ok result := by
+  unfold parseSExprWithDetailed
+  dsimp only
+  rw [scanned]
+  exact read
 
 /-- Read all source forms before statement/pattern lowering, retaining their
 physical starting lines. This uses the same comment/string/balancing scanner
 as `parseProgramWithDetailed`; it does not erase nullary list structure or
 duplicate forms. Each form must be an S-expression, not an evaluation-prefix
 command. -/
-def parseSExprProgramWithDetailed (spec : SyntaxSpec) (text : String) :
+@[expose] def parseSExprProgramWithDetailed (spec : SyntaxSpec) (text : String) :
     Except ParseError (List (Nat × SExpr)) := do
-  let cfg := parserDialectOf spec
-  let forms ← splitProgramForms cfg text
+  let read := sourceForm spec
+  let forms ← sourceForms spec text
   forms.mapM fun (line, form) => do
-    let expression ← (parseSingleSExprWith cfg form).mapError fun error =>
+    let expression ← (read form).mapError fun error =>
       if error.line.isNone then { error with line := some line } else error
     pure (line, expression)
 
-private def coalesceEvalPrefixForms (cfg : ParserDialect) (forms : List (Nat × String)) :
+/-- A singleton source program preserves the scanner's line and the reader's expression. -/
+theorem parseSExprProgramWithDetailed_singleton {spec : SyntaxSpec} {input form : String} {line : Nat} {result : SExpr}
+    (scanned : sourceForms spec input = .ok [(line, form)])
+    (read : sourceForm spec form = .ok result) : parseSExprProgramWithDetailed spec input = .ok [(line, result)] := by
+  unfold parseSExprProgramWithDetailed
+  dsimp only
+  rw [scanned]
+  simp only [bind, Except.bind, List.mapM_cons, List.mapM_nil, read]
+  rfl
+
+@[expose] def coalesceEvalPrefixForms (cfg : ParserDialect) (forms : List (Nat × String)) :
     List (Nat × String) :=
   let tok := cfg.grammarSpec.evalPrefixToken
   let rec go (accRev : List (Nat × String)) (pending? : Option (Nat × String))
@@ -570,10 +625,14 @@ private def coalesceEvalPrefixForms (cfg : ParserDialect) (forms : List (Nat × 
           go ((lineNo, text) :: accRev) (some (lineNo2, text2)) xs
   go [] none forms
 
-def parseProgramWithDetailed (spec : SyntaxSpec) (text : String) : Except ParseError (List (Nat × Stmt)) := do
-  let cfg := parserDialectOf spec
-  let forms ← splitProgramForms cfg text
-  let forms := coalesceEvalPrefixForms cfg forms
+/-- Attach a standalone evaluation prefix to the following source form when the dialect permits it. -/
+def commandForms (spec : SyntaxSpec) : List (Nat × String) → List (Nat × String) :=
+  coalesceEvalPrefixForms (parserDialectOf spec)
+
+@[expose] def parseProgramWithDetailed (spec : SyntaxSpec) (text : String) : Except ParseError (List (Nat × Stmt)) := do
+  let merge := commandForms spec
+  let forms ← sourceForms spec text
+  let forms := merge forms
   forms.mapM fun (lineNo, formText) => do
     let stmt ←
       match parseStmtWithDetailed spec formText with
@@ -588,7 +647,7 @@ def parseProgramWithDetailed (spec : SyntaxSpec) (text : String) : Except ParseE
 /-- Source-level commands before Pattern lowering. The Boolean records an
 evaluation prefix separately from the intact S-expression; it never turns a
 query into an asserted fact. Physical lines and duplicate forms are retained. -/
-def parseSExprCommandsWithDetailed (spec : SyntaxSpec) (text : String) :
+@[expose] def parseSExprCommandsWithDetailed (spec : SyntaxSpec) (text : String) :
     Except ParseError (List (Nat × Bool × SExpr)) := do
   let cfg := parserDialectOf spec
   let forms ← splitProgramForms cfg text
@@ -626,10 +685,10 @@ def parseSExprCommandsWithDetailed (spec : SyntaxSpec) (text : String) :
   | .ok rows => decide (rows = [(1, true, .list [.atom "f", .list [.atom "x"]])])
   | .error _ => false
 
-def parseProgramWith (spec : SyntaxSpec) (text : String) : Except String (List (Nat × Stmt)) :=
+@[expose] def parseProgramWith (spec : SyntaxSpec) (text : String) : Except String (List (Nat × Stmt)) :=
   (parseProgramWithDetailed spec text).mapError ParseError.render
 
-def parseProgram (text : String) : Except String (List (Nat × Stmt)) :=
+@[expose] def parseProgram (text : String) : Except String (List (Nat × Stmt)) :=
   parseProgramWith MeTTailCore.MeTTaSyntax.petta text
 
 -- ═══════════════════════════════════════════════════════════════════════

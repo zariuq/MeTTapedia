@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedJudgmentAction
-import Mettapedia.OSLF.Syntax.IndexedRuleAlgebraCategory
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedJudgmentAction
+public import Mettapedia.OSLF.Syntax.IndexedRuleAlgebraCategory
 
 /-!
 # Operational models carrying the contextual substitution action
@@ -15,6 +17,9 @@ any substitution model preserves the action. Hence the free model is initial
 among substitution models: firing evidence and term substitution are
 interpreted together, uniquely.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -400,7 +405,7 @@ def Hom.id (X : SubstitutionOperationalModel R E) : Hom X X where
     intro j value Δ σ target hs
     rfl
 
-private def composePulledAlgebraHom
+def composePulledAlgebraHom
     {I J K : Unit → Type}
     {P : IndexedPolynomial Unit I} {Q : IndexedPolynomial Unit J}
     {T : IndexedPolynomial Unit K}

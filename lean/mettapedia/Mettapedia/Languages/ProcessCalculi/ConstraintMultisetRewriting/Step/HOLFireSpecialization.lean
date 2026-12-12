@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedFire
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EffectCore
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLExactSpecialization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedFire
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EffectCore
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLExactSpecialization
 
 /-! # Loaded occurrence update agrees with the indexed finite-store operation
 
@@ -8,6 +10,9 @@ The equality covers the entire raw occurrence domain, including the invalid
 sentinel. Its result therefore supports equality reflection as well as
 pointwise membership. Admission remains independent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

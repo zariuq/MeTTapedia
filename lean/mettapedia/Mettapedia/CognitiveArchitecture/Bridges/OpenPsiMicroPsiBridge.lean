@@ -31,8 +31,13 @@ OpenPsi and MicroPsi cognitive architectures.
 - Bach, "MicroPsi 2: Modeling Motivation" (AGI 2015)
 -/
 
-import Mettapedia.CognitiveArchitecture.OpenPsi.Main
-import Mettapedia.CognitiveArchitecture.MicroPsi.Main
+module
+
+public import Mettapedia.CognitiveArchitecture.OpenPsi.Main
+public import Mettapedia.CognitiveArchitecture.MicroPsi.Main
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Bridges
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileExecution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfileExecution
 
 /-!
 # Complete runtime outcomes for guarded binder extrusion
@@ -7,6 +9,9 @@ These laws calculate whole interpreter outcomes over every ambient-indexed
 carrier and every finite provider snapshot, including repeated provider rows.
 They retain captures, ordered successful query positions and exact targets.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

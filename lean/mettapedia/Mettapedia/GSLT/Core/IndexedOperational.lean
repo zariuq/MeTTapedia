@@ -1,7 +1,9 @@
-import Mathlib.CategoryTheory.Presentable.Finite
-import Mettapedia.GSLT.Core.ClosureCriteria
-import Mettapedia.GSLT.Core.UltrainfiniteTransport
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mathlib.CategoryTheory.Presentable.Finite
+public import Mettapedia.GSLT.Core.ClosureCriteria
+public import Mettapedia.GSLT.Core.UltrainfiniteTransport
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # Indexed operational GSLTs
@@ -29,6 +31,8 @@ may either reduce in its source fibre or cross the selected map.  The two
 orders form a carried naturality square, so transport is visible control state
 rather than an implicit scheduler action.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.IndexedOperational
 

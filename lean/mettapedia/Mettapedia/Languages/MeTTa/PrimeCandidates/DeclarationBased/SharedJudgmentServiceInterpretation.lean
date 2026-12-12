@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentInterpretation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeWireDataDenotation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveContextSourceObstruction
-import Mettapedia.GSLT.LanguageDef.SemanticServiceInvocation
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentInterpretation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeWireDataDenotation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveContextSourceObstruction
+public import Mettapedia.GSLT.LanguageDef.SemanticServiceInvocation
 
 /-!
 # Raw service operations attached to the same native interpretation
@@ -30,6 +32,9 @@ for arbitrary external proof bytes. The wire interpretation is a constructor
 fragment, not a model of all native terms or universes. No service registry,
 global proof-irrelevance choice, full model or coverage closure is supplied.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

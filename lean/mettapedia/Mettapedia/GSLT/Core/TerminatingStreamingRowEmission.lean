@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.TerminatingStreamingClassifierLowering
+module
+
+public import Mettapedia.GSLT.Core.TerminatingStreamingClassifierLowering
 
 /-!
 # Reified rows for terminating streaming GSLT lowerings
@@ -20,6 +22,9 @@ The semantic realization and the reified row emission stay distinct on
 purpose: the former proves the GSLT path correspondence, while the latter is
 the inspectable data artifact that a standalone implementation may produce.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CanonicalMetadataRegistry
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Finset.Card
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CanonicalMetadataRegistry
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Finset.Card
 
 /-!
 # Canonical finite private rows follow actual registry creation and lookup
@@ -10,6 +12,8 @@ operation as the registry. A repeated key creates no row. New identities use
 the finite registry's actual prior length, and old identities and rows survive.
 Every successful metadata query therefore has exactly one physical witness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -39,7 +43,7 @@ theorem lookup_other_after_intern (registry : Registry K) (key other : K) (diffe
 def Represents (registry : Registry K) (rows : Finset (Nat × K)) : Prop :=
   ∀ index key, (index, key) ∈ rows ↔ registry.lookup key = some index
 
-private theorem rows_after_correct (registry : Registry K) (rows : Finset (Nat × K))
+theorem rows_after_correct (registry : Registry K) (rows : Finset (Nat × K))
     (represented : Represents registry rows) (key : K) :
     Represents (registry.intern key).1
       (if registry.lookup key = none then insert (registry.keys.length, key) rows else rows) := by

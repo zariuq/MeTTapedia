@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Cost.KeyObservation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditarySupportedIterationObstruction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCollapsingPlanStopRestoration
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.KeyObservation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditarySupportedIterationObstruction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCollapsingPlanStopRestoration
 
 /-!
 # The generated signature syntax does not impose the monoid unit law
@@ -9,6 +11,9 @@ Two closed signed zero programs in the selected first Cost layer distinguish
 the signature unit from its binary product with itself after canonicalization.
 Thus the monoid unit equation is not part of this generated equation theory.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SignatureAlgebraBoundary
 

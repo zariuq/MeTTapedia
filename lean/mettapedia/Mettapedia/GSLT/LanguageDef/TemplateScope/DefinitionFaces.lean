@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Evaluation
-import Mettapedia.Logic.HOL.DefinitionExtensionSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Evaluation
+public import Mettapedia.Logic.HOL.DefinitionExtensionSemantics
 
 /-!
 # Template scope, naming part 3: a definition has three faces
@@ -50,6 +52,8 @@ nor are definitions by structural recursion.
   the model answers `(succ (succ zero))`, and `f zero ≢ succ zero`
   (`f_zero_not_one`), refuted through soundness in the standard model of ℕ.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope.DefinitionFaces
 

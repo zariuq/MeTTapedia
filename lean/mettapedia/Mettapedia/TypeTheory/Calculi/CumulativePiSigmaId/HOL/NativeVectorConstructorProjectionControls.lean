@@ -1,5 +1,12 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorConstructorProjections
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorComputationControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorConstructorProjections
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorConstructorProjections
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorComputationControls
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorComputationControls
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # Constructed Vec selectors and original source-row controls
@@ -201,3 +208,5 @@ theorem exchanged_fields_refused :
 #print axioms head_implication_free
 #print axioms tail_implication_free
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeVectorComputationRows.SelectedProjections.Controls
+
+end

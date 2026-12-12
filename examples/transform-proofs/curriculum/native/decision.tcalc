@@ -1,0 +1,85 @@
+(store set)
+(prefix "lesson_decision_")
+(store-map prop)
+(store-map licensed)
+(store-map proved)
+
+(mode insert-atom (in $name $names) (out $result))
+(mode atoms (in $formula $names) (out $result))
+(mode member (in $context $formula) (out $position))
+(mode conjuncts (in $formula $suffix) (out $branch))
+(mode sequent-check (in $context $goal $proof) (out $witness))
+(mode justify (in $goal $proof) (out $certificate))
+
+(infer atom/new --- (insert-atom $a nil (cell $a nil)))
+(infer atom/old --- (insert-atom $a (cell $a $rest) (cell $a $rest)))
+(infer atom/later
+  (check (/= $a $b))
+  (insert-atom $a $rest $result)
+  --- (insert-atom $a (cell $b $rest) (cell $b $result)))
+
+(infer atoms/bottom --- (atoms bottom $names $names))
+(infer atoms/variable
+  (prop $a declared)
+  (insert-atom $a $names $result)
+  --- (atoms $a $names $result))
+(infer atoms/implication
+  (atoms $a $names $more) (atoms $b $more $result)
+  --- (atoms (implies $a $b) $names $result))
+(infer atoms/conjunction
+  (atoms $a $names $more) (atoms $b $more $result)
+  --- (atoms (and $a $b) $names $result))
+(infer atoms/disjunction
+  (atoms $a $names $more) (atoms $b $more $result)
+  --- (atoms (or $a $b) $names $result))
+
+(infer truth-table
+  (atoms $formula nil $names)
+  (all-valuations $names nil $formula $proof)
+  --- (justify (valid $formula) decide (table $names $proof)))
+
+(infer excluded-middle
+  (licensed excluded-middle yes)
+  (prop $a declared)
+  --- (justify (or $a (not $a)) classical (classical $a)))
+
+(infer member/first --- (member (cell $a $rest) $a here))
+(infer member/later
+  (check (/= $first $a))
+  (member $rest $a $position)
+  --- (member (cell $first $rest) $a (there $position)))
+
+(infer branch/positive (prop $a declared) --- (conjuncts $a $rest (cell $a $rest)))
+(infer branch/negative (prop $a declared) --- (conjuncts (not $a) $rest (cell (not $a) $rest)))
+(infer branch/and
+  (conjuncts $b $rest $middle) (conjuncts $a $middle $branch)
+  --- (conjuncts (and $a $b) $rest $branch))
+(infer close-tableau
+  (conjuncts $formula nil $branch)
+  (member $branch $atom $positive)
+  (member $branch (not $atom) $negative)
+  --- (justify (unsat $formula) (split $atom) (closed $branch $atom $positive $negative)))
+
+(infer sequent/axiom
+  (member $context $goal $position)
+  --- (sequent-check $context $goal ax (s_ax $position)))
+(infer sequent/right
+  (sequent-check (cell $a $context) $b $subproof $witness)
+  --- (sequent-check $context (implies $a $b) (right $subproof) (s_impR $witness)))
+(infer sequent/and-right
+  (sequent-check $context $a $left $wa)
+  (sequent-check $context $b $right $wb)
+  --- (sequent-check $context (and $a $b) (both $left $right) (s_andR $wa $wb)))
+(infer sequent/and-left
+  (sequent-check (cell $a (cell $b (cell (and $a $b) $rest))) $goal $subproof $witness)
+  --- (sequent-check (cell (and $a $b) $rest) $goal (open $subproof) (s_andL here $witness)))
+(infer sequent/closed
+  (atoms $goal nil $names)
+  (sequent-check nil $goal $proof $witness)
+  --- (justify (sequent nil $goal) $proof $witness))
+
+(admit check-proof
+  (read (show $name $goal $proof))
+  (justify $goal $proof $certificate)
+  (absent (proved $name $_))
+  --- (proved $name (certified $goal $certificate)))

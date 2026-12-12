@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.SharedExactZABAffineFeatureCharacterization
+module
+
+public import Mettapedia.Computability.PNP.SharedExactZABAffineFeatureCharacterization
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

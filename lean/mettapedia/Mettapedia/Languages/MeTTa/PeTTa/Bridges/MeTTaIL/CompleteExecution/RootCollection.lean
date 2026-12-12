@@ -1,12 +1,26 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionContinuationExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionRequestExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.CollectionPostMatch
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.SearchRunner
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Canonical
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.EquationLanes
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.StandardWire
-import Mettapedia.OSLF.MeTTaIL.CollectionRootSearch
-import Mettapedia.OSLF.MeTTaIL.Complete.ClassesFootprint
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionContinuationExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionRequestExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.CollectionPostMatch
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.SearchRunner
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Canonical
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.EquationLanes
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.StandardWire
+public import Mettapedia.OSLF.MeTTaIL.CollectionRootSearch
+public import Mettapedia.OSLF.MeTTaIL.Complete.ClassesFootprint
+-- decide evaluates runner proof-head names with String.startsWith (string slicing and patterns)
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 
 /-!
 # Root collections in the shared native runner
@@ -16,6 +30,8 @@ shared continuation for each raw allocation. The generic runner and explorer
 keep their existing search interface. These execution comparisons do not
 grant admission or equational coherence by themselves.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -111,6 +127,12 @@ theorem rounds_ready (footprint : List String)
   | zero => exact ready
   | succ work ih => exact ih _ (tick_ready footprint provider run ready)
 
+private theorem backendRawAgreement :
+    ProgramAgreementOn CollectionMatcherBackendExecution.backendProofHeads
+      CollectionMatcherBackendExecution.backendProofLibrary.runtime
+      RuleExecutionProgram.interpretedPremiseProgram :=
+  CollectionMatcherBackendExecution.backendProof_agreement
+
 syntax "root_eval" (" [" term,* "]")? (" unfolding" " [" term,* "]")? : tactic
 macro_rules
   | `(tactic| root_eval $[[$facts,*]]? $[unfolding [$extra,*]]?) => do
@@ -180,12 +202,14 @@ theorem frames_begin_returns (state : Effects.State) (footprint : List String)
       matched.val.request matched.val.receipt
     rw [CollectionMatcherBackendExecution.rawOrdinaryTarget_eq_of_valid
       matched.property.fixed matched.property.valid] at targetAtBase
-    have presented := postmatch_lifted% ["kind", "values", "residual"] targetAtBase
+    have presented := runner_from_base% ["kind", "values", "residual"] targetAtBase
+      using backendRawAgreement
     have size := complete_runner_lifted% ["pattern"]
       (nodes_returns state (CollectionMatcherCompatibility.ordinaryTarget matched.val.request matched.val.receipt))
-    have begun := postmatch_lifted% ["environment", "depth", "type", "index", "query", "receipt"]
+    have begun := runner_from_base% ["environment", "depth", "type", "index", "query", "receipt"]
       (CollectionContinuationExecution.frame_begin_returns state footprint matched.val matched.property
         typed (CollectionRootSearch.depth matched.val) inside)
+      using backendRawAgreement
     have later := frames_begin_returns state footprint typed inside matchedOrigins
     root_eval [presented, size, begun, later] unfolding [matchTerm, Retained.State.initial, Retained.State.begin,
       CollectionRootSearch.depth, ScopedCollectionExecution.requestTerm, ScopedCollectionMachine.Request.machine,
@@ -274,9 +298,10 @@ theorem tick_returns (state : Effects.State) (footprint : List String)
       have frames := frames_begin_returns state footprint typed inside matcher.matches
       rw [matching_encoding] at frames
       rw [show (GeneralPlanEnvironment.environment plan).free = plan.snapshot.free from rfl] at frames
-      have begun := postmatch_lifted% ["frames"]
+      have begun := runner_from_base% ["frames"]
         (CollectionContinuationExecution.state_begin_returns state
           (Retained.State.initial matcher.matches typed CollectionRootSearch.depth).frames)
+        using backendRawAgreement
       root_eval [complete, published, frames, begun] unfolding [planValue, CompletePlanWire.planTerm,
         runTerm, CollectionRootSearch.tick, done, CollectionSelectionExecution.booleanTerm,
         Retained.State.initial]
@@ -292,9 +317,10 @@ theorem tick_returns (state : Effects.State) (footprint : List String)
     have covered : CollectionContinuationExecution.StateReady footprint current := by
       cases ready
       assumption
-    have advanced := postmatch_lifted% ["environment", "work", "state"]
+    have advanced := runner_from_base% ["environment", "work", "state"]
       (CollectionContinuationExecution.state_run_returns state footprint profile.finiteProvider
         scope.provider 1 current covered)
+      using backendRawAgreement
     rw [show (GeneralPlanEnvironment.environment plan).free = plan.snapshot.free from rfl] at advanced
     root_eval [advanced] unfolding [planValue, CompletePlanWire.planTerm, runTerm,
       CollectionRootSearch.tick]
@@ -368,8 +394,9 @@ theorem status_returns (state : Effects.State)
   | rejected => root_eval unfolding [runTerm, CollectionRootSearch.status, SearchRunner.statusAtom]
   | matching => root_eval unfolding [runTerm, CollectionRootSearch.status, SearchRunner.statusAtom]
   | continuing typed current balanced =>
-    have settled := postmatch_lifted% ["state"]
+    have settled := runner_from_base% ["state"]
       (CollectionContinuationExecution.state_settled_returns state current)
+      using backendRawAgreement
     cases done : current.complete <;>
       root_eval [settled] unfolding [runTerm, CollectionRootSearch.status, done,
         CollectionSelectionExecution.booleanTerm, SearchRunner.statusAtom]

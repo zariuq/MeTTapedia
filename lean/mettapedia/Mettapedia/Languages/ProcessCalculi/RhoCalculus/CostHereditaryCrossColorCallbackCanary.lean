@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderBuilt
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderBuilt
 
 /-!
 # Callback-sufficiency canary
@@ -22,6 +24,9 @@ normal equality), the failure point here is isolated.
 Named after the audit directive of 2026-08-17
 (post-hinge construction roadmap, phase 1.1).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

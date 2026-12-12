@@ -1,7 +1,12 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextControls
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextExecution
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextControls
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextExecution
 
 /-! # An actual protected type-definition firing with two retained outputs -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

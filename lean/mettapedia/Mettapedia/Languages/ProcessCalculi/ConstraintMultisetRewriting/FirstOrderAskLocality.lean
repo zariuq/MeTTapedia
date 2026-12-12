@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CheckStability
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
-import Mettapedia.Logic.LP.UnificationIdempotence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CheckStability
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
+public import Mettapedia.Logic.LP.UnificationIdempotence
 
 /-!
 # First-order asks are local to closed store components
@@ -14,6 +16,8 @@ inspects. A closed query alone does not make such an observation independent of
 bindings. The conditions below are sufficient locality bounds, not a claim of
 minimal support or native incremental-index correctness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

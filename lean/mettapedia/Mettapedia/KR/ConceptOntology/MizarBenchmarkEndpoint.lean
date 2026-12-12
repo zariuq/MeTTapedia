@@ -1,5 +1,7 @@
-import Mettapedia.KR.ConceptOntology.MizarBenchmark
-import Mettapedia.KR.ConceptGeometry.Bridges.ProbabilityTheory.EmpiricalIntensionalFactorGraphBridge
+module
+
+public import Mettapedia.KR.ConceptOntology.MizarBenchmark
+public import Mettapedia.KR.ConceptGeometry.Bridges.ProbabilityTheory.EmpiricalIntensionalFactorGraphBridge
 
 /-!
 # Mizar Benchmark Crown 3 Endpoint
@@ -14,6 +16,8 @@ This module packages the current public Crown 3 endpoint at three scales:
 * the current narrow duality-ghost scan, again recorded as a Lean summary
   interface so the artifact-backed candidate list is part of the formal endpoint.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptOntology
 

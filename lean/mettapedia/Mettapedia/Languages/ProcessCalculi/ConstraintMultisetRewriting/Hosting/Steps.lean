@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Correspondence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Correspondence
 
 /-!
 # Every source step is one firing, and every firing is a source step
@@ -15,6 +17,8 @@ The unmatched call: admission of the fixed rule `unmatchedRule` (`absent eqn(T)`
 no equation of the program matches the call (`unmatched_guard` for the source's condition implying
 the check; `unmatched_none` for the converse).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -165,10 +169,10 @@ theorem unmatched_guard {n : ℕ} {K : List (Constraint κ Γ star)} {t : Data �
     {s : HostState S} {a : ℕ} (rep : Represents N P n ⟨K, .eval (.apply t), fs, ps⟩ s a)
     (none : ∀ e ∈ P.equations, ¬ Solvable (K ++ [(instantiate (copyAt κ n) e.lhs, t)])) :
     (Interface.Frames.contextual S).Entails
-      ((canonicalAt s (unmatchedRule N) (unmatchedRule_mem N P) a).information (Interface.Frames.contextual S) s)
-      (fun _ σ => (canonicalAt s (unmatchedRule N) (unmatchedRule_mem N P) a).Holds
+      ((canonicalAt s (unmatchedRule N) (unmatchedSite N P) a).information (Interface.Frames.contextual S) s)
+      (fun _ σ => (canonicalAt s (unmatchedRule N) (unmatchedSite N P) a).Holds
         (Interface.Frames.contextual S) s σ) := by
-  have simple := canonical_simple (s := s) (r := unmatchedRule N) (member := unmatchedRule_mem N P) (a := a)
+  have simple := canonical_simple (s := s) (r := unmatchedRule N) (site := unmatchedSite N P) (a := a)
     (pat := observe (altN N (evalN N (applyN N (unk .datum))) (unk .stack)))
     (out := observe (altN N (valueN N (unk .datum)) (unk .stack))) rfl rfl rfl
   intro B u solved
@@ -176,7 +180,7 @@ theorem unmatched_guard {n : ℕ} {K : List (Constraint κ Γ star)} {t : Data �
   refine ⟨?_, ?_⟩
   · intro c member
     change c ∈ [Check.predicate .none (instantiateObservation
-      (canonicalAt s (unmatchedRule N) (unmatchedRule_mem N P) a).opening (unmatchedCheck N))] at member
+      (canonicalAt s (unmatchedRule N) (unmatchedSite N P) a).opening (unmatchedCheck N))] at member
     rw [List.mem_singleton] at member
     subst member
     intro o present equal
@@ -185,7 +189,7 @@ theorem unmatched_guard {n : ℕ} {K : List (Constraint κ Γ star)} {t : Data �
     rw [instantiateObservation_comp, instantiateObservation_comp] at equal
     -- the alternative's reading
     have readsAlt : rowReads s a B (instantiateObservation (Assignment.compose u
-        (canonicalAt s (unmatchedRule N) (unmatchedRule_mem N P) a).opening)
+        (canonicalAt s (unmatchedRule N) (unmatchedSite N P) a).opening)
         (observe (altN N (evalN N (applyN N (unk .datum))) (unk .stack)))) := ⟨_, known, matched.symm⟩
     have readsB := (rep.reads B _).mp readsAlt
     change branchReads N _ B (observe (instantiate _ _)) at readsB
@@ -195,14 +199,14 @@ theorem unmatched_guard {n : ℕ} {K : List (Constraint κ Γ star)} {t : Data �
     subst focus
     have equal' : observe (eqnN N (instantiate σ t)) = instantiateObservation (Assignment.compose u
         ((RuleSyntax.Contextual.declarations S).weaken
-          (canonicalAt s (unmatchedRule N) (unmatchedRule_mem N P) a).ext)) (s.label o) := by
+          (canonicalAt s (unmatchedRule N) (unmatchedSite N P) a).ext)) (s.label o) := by
       rw [onCall, ← instantiate_eqnN]
       exact equal
     rw [rep.present, Finset.mem_insert, Finset.mem_range] at present
     rcases present with rfl | small
     · -- the alternative's own row is not an equation row
       have row : instantiateObservation (Assignment.compose u
-          (canonicalAt s (unmatchedRule N) (unmatchedRule_mem N P) o).opening)
+          (canonicalAt s (unmatchedRule N) (unmatchedSite N P) o).opening)
           (observe (altN N (evalN N (applyN N (unk .datum))) (unk .stack))) =
           observe (eqnN N (instantiate σ t)) := matched.trans equal'.symm
       change observe (instantiate _ (altN N _ _)) = _ at row
@@ -214,7 +218,7 @@ theorem unmatched_guard {n : ℕ} {K : List (Constraint κ Γ star)} {t : Data �
       exact (solvable_copy_iff _ rep.fresh.1 (rep.fresh.2.1 t (by simp [focusData, Comp.data]))).mpr
         ⟨_, _, σ, θ, solvedσ, sameCall.symm⟩
   · intro q member
-    have empty : (canonicalAt s (unmatchedRule N) (unmatchedRule_mem N P) a).collectOpened
+    have empty : (canonicalAt s (unmatchedRule N) (unmatchedSite N P) a).collectOpened
         (Interface.Frames.contextual S) = [] := rfl
     rw [empty] at member
     simp at member
@@ -224,7 +228,8 @@ is admitted, no equation of the program matches the call. -/
 theorem unmatched_none {n : ℕ} {K : List (Constraint κ Γ star)} {t : Data κ Γ star}
     {fs : List (SourceLanguage.Frame κ Γ star Ty)} {ps : List (Data κ Γ star × Comp κ Γ star Ty)}
     {s : HostState S} {a a' : ℕ} (rep : Represents N P n ⟨K, .eval (.apply t), fs, ps⟩ s a)
-    {member : unmatchedRule N ∈ translate N P} {ext : (RuleSyntax.Contextual.declarations S).Ext s.frame}
+    {member : (translate N P).Occurrences (unmatchedRule N)}
+    {ext : (RuleSyntax.Contextual.declarations S).Ext s.frame}
     {opening : Assignment (unmatchedRule N).locals.arity
       ((RuleSyntax.Contextual.declarations S).target ext).arity}
     {selection : Selection ℕ} {seen : List (Finset ℕ)}

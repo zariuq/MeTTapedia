@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginLookupObstruction
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginLookupObstruction
 
 /-!
 # Regression checks for the plug-in lookup obstruction
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginLookupObstruction
 These checks keep the manuscript-facing plug-in lookup endpoint attached to the
 full exact-visible family and to the negative small-image theorems.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

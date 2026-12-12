@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceUniversalCompletion
-import Mettapedia.OSLF.MeTTaIL.GeneralRhoExecution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceUniversalCompletion
+public import Mettapedia.OSLF.MeTTaIL.GeneralRhoExecution
 
 /-!
 # Original reflective COMM in an exhaustive general frontier
@@ -12,6 +14,9 @@ its quotations of drops resolved; on the literal-quotation fiber, into the body
 itself. The closed
 ambient comparison allows arbitrary intervening input binders in the body.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.M0GCWireFormat
+module
+
+public import Mettapedia.GSLT.LanguageDef.M0GCWireFormat
 
 /-!
 # Flat-table binary-loader refinement for M0GC
@@ -24,6 +26,8 @@ original-byte checksum boundary remain separate refinements.  Consequently,
 this module establishes binary-format parser refinement, not a verified C
 program.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.M0GCFlatBodyLoaderCorrespondence
 

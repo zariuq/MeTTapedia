@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.BubbleConversion
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventCategory
+module
+
+public import Mettapedia.TypeTheory.BubbleConversion
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventCategory
 
 /-!
 # Conversion evidence is a run
@@ -49,6 +51,8 @@ Scope: one bubble and one judgment fibre, with terms as the bubble presents them
 part is a single token; contexts, substitution and binding are those of the bubble's own step
 relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

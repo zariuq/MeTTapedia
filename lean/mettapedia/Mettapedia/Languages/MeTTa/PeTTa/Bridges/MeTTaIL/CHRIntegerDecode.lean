@@ -1,9 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRWordExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.IntegerWireExecution
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRScalarReading
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRWordExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.IntegerWireExecution
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRScalarReading
 
 /-! The loaded CHR decoder reads compiler-produced sign-and-magnitude
 values into exact target integers. No machine-width truncation is used. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

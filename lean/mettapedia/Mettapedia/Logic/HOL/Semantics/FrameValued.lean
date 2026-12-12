@@ -1,6 +1,8 @@
-import Mathlib.Order.CompleteBooleanAlgebra
-import Mettapedia.Logic.HOL.Semantics.FullTypeStructure
-import Mettapedia.Logic.HOL.Semantics.HeytingGeneral
+module
+
+public import Mathlib.Order.CompleteBooleanAlgebra
+public import Mettapedia.Logic.HOL.Semantics.FullTypeStructure
+public import Mettapedia.Logic.HOL.Semantics.HeytingGeneral
 
 /-!
 # Frame-valued models of the EM-free calculus
@@ -26,6 +28,8 @@ The point of a frame that is not completely distributive: a meet over an
 infinite family need not distribute over a binary join, so the
 constant-domain schema fails (`ConstantDomainCountermodel`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 namespace FrameValued

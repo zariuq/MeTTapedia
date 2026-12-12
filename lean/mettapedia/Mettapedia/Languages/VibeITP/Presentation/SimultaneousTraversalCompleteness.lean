@@ -1,9 +1,14 @@
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousEnvironmentCompleteness
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousEnvironmentCompleteness
 
 /-! Complete traversal certificates on the structural source profile.
 Declared arities match source argument vectors. Every actual source refusal
 guard remains part of the successful-operation premise; no new normalization
 or unbounded physical-machine claim follows. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.VibeITP.Presentation.SimultaneousPresentation

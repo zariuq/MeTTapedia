@@ -1,0 +1,2 @@
+; The empty list () is a list, not a name: intro does not bind it. Refused when the lesson is loaded.
+(theorem intro-empty ((p (implies (eq tru fls) (eq tru fls)))) (implies (eq tru fls) (eq tru fls)) (intro () ()))

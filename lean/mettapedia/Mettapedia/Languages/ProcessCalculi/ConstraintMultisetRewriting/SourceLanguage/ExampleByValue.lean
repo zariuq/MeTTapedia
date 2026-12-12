@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExampleHeld
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExampleLet
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExampleHeld
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExampleLet
 
 /-!
 # The held program without its declaration: by value, two answers
@@ -18,6 +20,8 @@ argument the bag is `{(pair (two) (two))}` when held text stays (`ExampleHeld.st
 four answers when held text runs (`ExampleHeldRuns.runs_example`): the three readings of the same text
 give three different bags.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

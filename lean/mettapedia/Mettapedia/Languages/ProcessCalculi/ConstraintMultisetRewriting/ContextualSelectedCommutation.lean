@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectedRenaming
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectedRenaming
 
 /-!
 # Actual selected reads and takes commute under exact resource independence
@@ -8,6 +10,8 @@ one-fuel solver returns. Different port counts use different scope maps.
 The endpoint relation keeps all rows and roots, and the full joint equation
 list up to permutation, including every duplicate equation from aliased reads.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

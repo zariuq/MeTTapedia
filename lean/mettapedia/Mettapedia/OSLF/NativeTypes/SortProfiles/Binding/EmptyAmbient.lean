@@ -1,4 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitution
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

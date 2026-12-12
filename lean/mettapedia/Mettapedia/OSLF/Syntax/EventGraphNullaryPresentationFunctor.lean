@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.EventGraphNullaryPolynomial
-import Mettapedia.OSLF.Syntax.IndexedRulePresentationCategory
-import Mettapedia.OSLF.Syntax.IndexedOperationalPresentationCategory
-import Mettapedia.OSLF.Syntax.RuleListEventEmbedding
+module
+
+public import Mettapedia.OSLF.Syntax.EventGraphNullaryPolynomial
+public import Mettapedia.OSLF.Syntax.IndexedRulePresentationCategory
+public import Mettapedia.OSLF.Syntax.IndexedOperationalPresentationCategory
+public import Mettapedia.OSLF.Syntax.RuleListEventEmbedding
 
 /-!
 # Retained event graphs as nullary rule presentations
@@ -15,6 +17,8 @@ The construction covers rule occurrences after their premises have been
 discharged into source firing events. A polynomial for open recursive premises
 needs additional premise positions and their binding-context action.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

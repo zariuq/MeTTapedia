@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedNameExchange
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedNameExchange
 
 /-! # Exact first-order freshness on the finite support of a firing
 The semantic definition quantifies over independently chosen substitutions
@@ -6,6 +8,9 @@ for the existing state and the rule. In a nontrivial free term algebra this
 is equivalent to a finite test: every *used* local opens to a different
 variable outside the state's support. Nothing is required of unused locals.
 A compound opening can align as a term without being a fresh opening. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FreshOpeningAdmission
 open Mettapedia.Logic.LP
 open FiniteOpeningObservation (FO)

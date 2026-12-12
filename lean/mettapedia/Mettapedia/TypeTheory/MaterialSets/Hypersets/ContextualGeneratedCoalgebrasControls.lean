@@ -1,6 +1,20 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedCoalgebras
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualPowerFamiliesControls
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseSizeObstructions
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedCoalgebras
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualPowerFamiliesControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseSizeObstructions
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedCoalgebras
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualPowerFamiliesControls
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseSizeObstructions
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Infinite material controls for small contextual generation
@@ -99,7 +113,7 @@ theorem actual_generated_family_varies :
 theorem generated_cyclic_future :
     ((ContextualGeneratedCoalgebras.generatedCoalgebra wide allCoalgebra branchEnumerations seed).app
       initialPoint rootReceipt).val.holds
-        ⟨⟨observedPoint model worldCoding futureRaw, futureArrow⟩, newCyclicReceipt⟩ := trivial
+        { obj := ⟨observedPoint model worldCoding futureRaw, futureArrow⟩, val := newCyclicReceipt } := trivial
 
 theorem actual_coalgebra_square :
     (ContextualGeneratedCoalgebras.generatedCoalgebra wide allCoalgebra branchEnumerations seed).comp
@@ -115,7 +129,7 @@ theorem contextHistory_injective : Function.Injective contextHistory := by
   have receipts := Sum.inl.inj
     (ContextualGeneratedCoalgebras.append_injective wide allCoalgebra branchEnumerations seed rootPath same)
   have history := congrArg
-    (fun move : Σ target : actualContext.base.Elements, initialPoint ⟶ target => move.2.val.unop.unop.val) receipts
+    (fun move : Σ target : actualContext.base.Elements, initialPoint ⟶ target => move.2.hom.unop.unop.val) receipts
   exact List.singleton_injective history
 
 def childHistory (label : Nat) : ContextualGeneratedCoalgebras.PathNode wide allCoalgebra branchEnumerations seed :=
@@ -221,3 +235,5 @@ theorem local_generation_does_not_shrink_ambient :
 end Ambient
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedCoalgebrasControls
+
+end

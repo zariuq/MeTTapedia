@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CaseTree
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursorDerivation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CaseTree
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursorDerivation
 
 /-!
 # Typed case trees
@@ -56,6 +58,8 @@ steps of that package do not preserve typing
 (`TowerCaseTreesModel.bad_not_preserving`). Both are in
 `Instances.TowerCaseTreesTyped`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

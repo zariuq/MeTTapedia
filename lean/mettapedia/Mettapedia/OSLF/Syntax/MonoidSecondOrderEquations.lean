@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SecondOrderEquationUniversal
-import Mettapedia.OSLF.Syntax.MonoidEquationRung
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderEquationUniversal
+public import Mettapedia.OSLF.Syntax.MonoidEquationRung
 
 /-!
 # The authored monoid equations in second-order contexts
@@ -10,6 +12,9 @@ second-order-context quotient. The equation-context universal property thus
 applies to the actual authored monoid presentation, not a replacement list.
 This does not yet classify the complete operational language.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Logic.ObserverPresheaf
-import Mettapedia.GSLT.Logic.ObserverPresheafControls
-import Mettapedia.GSLT.Logic.ObserverPresheafLimits
-import Mettapedia.OSLF.Framework.ObserverNativeTypes
+module
+
+public import Mettapedia.GSLT.Logic.ObserverPresheaf
+public import Mettapedia.GSLT.Logic.ObserverPresheafControls
+public import Mettapedia.GSLT.Logic.ObserverPresheafLimits
+public import Mettapedia.OSLF.Framework.ObserverNativeTypes
 
 /-!
 # The observer site
@@ -35,3 +37,5 @@ import Mettapedia.OSLF.Framework.ObserverNativeTypes
 The identity carve (`Logic.TheoryModel.IdentityCarve`) belongs to the theory–model
 modules and is imported from their aggregate.
 -/
+
+@[expose] public section

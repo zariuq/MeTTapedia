@@ -1,12 +1,16 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlRunnerBeginExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlInstallExecution
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochStateChecks
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCanonicalState
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlRunnerBeginExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlInstallExecution
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochStateChecks
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCanonicalState
 
 /-! The public controller begins from the ordinary encoded source entry,
 with the actual shared runner and empty epoch history. Canonical commitment
 keeps that source state exactly.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.QuoteDropLaws
+module
+
+public import Mettapedia.OSLF.MeTTaIL.QuoteDropLaws
 
 /-!
 # The declared collection algebra, completed by its wrapper laws
@@ -22,6 +24,9 @@ expose a quote-drop pair, `@{*@P}` to `@(*@P)` to `@P`, a removed unit can leave
 
 - `to_modelNormal`: every term is related to its normal form by model moves.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

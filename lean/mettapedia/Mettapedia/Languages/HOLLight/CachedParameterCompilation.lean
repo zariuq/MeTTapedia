@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.CachedSubstitution
-import Mettapedia.Languages.HOLLight.ParameterSchemaCompilation
-import Mettapedia.Languages.HOLLight.CertifiedBlockAppend
+module
+
+public import Mettapedia.Languages.HOLLight.CachedSubstitution
+public import Mettapedia.Languages.HOLLight.ParameterSchemaCompilation
+public import Mettapedia.Languages.HOLLight.CertifiedBlockAppend
 
 /-!
 # Typed parameter schemas installed once and reused from cache
@@ -11,6 +13,9 @@ inferences. Its exact typed hypothesis and conclusion images reuse the
 existing parameter-schema correspondence. These receipt counts do not bound
 substitution time or term sizes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

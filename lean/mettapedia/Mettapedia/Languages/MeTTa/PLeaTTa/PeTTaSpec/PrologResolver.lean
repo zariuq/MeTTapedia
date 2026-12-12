@@ -6,9 +6,13 @@ Trusted boundary: none
 Main exports: Database, LocalSession, CallRequest, PreparedCursor,
   semanticLocalClauseProtocol
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.OpenSubstitution
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologTraceSemantics
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologMgu
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.OpenSubstitution
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologTraceSemantics
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologMgu
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologCore.Resolver
 

@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullCastTrace
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawComparison
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullCastTrace
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawComparison
+
+@[expose] public section
 
 /-!
 # The HE cast cursor on raw binding presentations
@@ -140,3 +144,5 @@ theorem read_unique {Inference : Type} {store : Key → Reply} {source : TypeSou
 #print axioms read_unique
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawCast
+
+end

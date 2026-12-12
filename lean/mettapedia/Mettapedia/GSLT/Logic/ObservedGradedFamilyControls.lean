@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.ObservedDepthBudgetSpan
-import Mettapedia.GSLT.Distinction.Constructive.Controls
+module
+
+public import Mettapedia.GSLT.Logic.ObservedDepthBudgetSpan
+public import Mettapedia.GSLT.Distinction.Constructive.Controls
 
 /-!
 # Controls for finite-depth material descent and occurrence transport
@@ -14,6 +16,8 @@ lifting while incoming lifting fails. The self-loop and two-cycle agree at
 every finite depth, but the retained original event cannot be lifted from
 every state representative as that very same occurrence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

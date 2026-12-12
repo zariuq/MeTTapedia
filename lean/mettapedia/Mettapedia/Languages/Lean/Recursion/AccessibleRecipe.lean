@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.WellFoundedServices.InertRecursor
+module
+
+public import Mettapedia.Algorithms.WellFoundedServices.InertRecursor
 
 /-!
 # Exported measure recipes through Flower's accessible recursor
@@ -9,6 +11,8 @@ the two unfolding equations and accessibility induction. The exported
 functional and measure are inputs; the source function is not used to define
 the accessible interpretation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

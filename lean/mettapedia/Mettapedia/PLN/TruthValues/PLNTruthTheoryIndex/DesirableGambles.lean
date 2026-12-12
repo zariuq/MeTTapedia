@@ -1,4 +1,9 @@
-import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex.TypedITV
+module
+
+public import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex.TypedITV
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex
 

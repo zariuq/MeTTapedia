@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthBaseFamily
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthBaseFamily
 
 /-!
 # The base round as a compiled program
@@ -16,6 +18,9 @@ ending of the family's run at every budget and number of rounds (`ending_run`).
 
 The second round of `orElseW` is delayed, so a compiled round stops at the first layer that moves.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractInterpretation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementRenaming
-import Mettapedia.TypeTheory.ContextualTypePresentationCast
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractInterpretation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementRenaming
+public import Mettapedia.TypeTheory.ContextualTypePresentationCast
 
 /-!
 # Model maps for actual scoped renamings
@@ -9,6 +11,9 @@ A model renaming retains its actual substitution and the readout of every
 variable occurrence. Identity, composition, weakening and binder lifting
 are derived from the CwF laws and telescope variables.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

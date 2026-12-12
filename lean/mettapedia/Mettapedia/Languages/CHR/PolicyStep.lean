@@ -1,9 +1,14 @@
-import Mettapedia.Languages.CHR.PartnerSelection
+module
+
+public import Mettapedia.Languages.CHR.PartnerSelection
 
 /-! Refined steps under the declared partner policy. A rule occurrence fires
 with, or faults at, a selection that no other matching, fresh selection not
 rejected by its guards is newer than; every other step is the refined step.
 The policy only removes choices the refined relation leaves open. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsShortCircuitTarget
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsShortCircuitTarget
 
 /-!
 # Composable source-to-target child evidence
@@ -8,6 +10,8 @@ target relations, with actual successful compilation and exact state/frame
 observations. The guarded factory below proves these laws; no evidence is
 granted to an arbitrary heap operation or external call.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

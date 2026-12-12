@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardEuler
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardEuler
 
 /-!
 # Markov de Finetti (Hard Direction) — BEST Core (Phase A)
@@ -13,6 +15,8 @@ formalization.  It is intentionally finite and concrete:
 The lemmas here are bookkeeping identities that connect existing trajectory
 infrastructure (`stateFinset`, `flow_balance_stateOfTraj`) to the graph layer.
 -/
+
+@[expose] public section
 
 noncomputable section
 

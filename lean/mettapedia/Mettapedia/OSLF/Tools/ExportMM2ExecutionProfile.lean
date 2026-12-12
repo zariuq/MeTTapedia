@@ -1,4 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2ExecutionProfileWire
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2ExecutionProfileWire
+
+
+@[expose] public section
 
 def main (arguments : List String) : IO UInt32 := do
   match arguments with

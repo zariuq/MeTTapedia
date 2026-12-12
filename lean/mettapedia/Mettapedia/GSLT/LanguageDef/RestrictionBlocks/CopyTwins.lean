@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.CopyGroups
-import Mathlib.Data.Finset.Max
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.CopyGroups
+public import Mathlib.Data.Finset.Max
 
 /-!
 # Twin replicated components
@@ -9,6 +11,8 @@ holding both a copy or not when one of them is dropped from it are **twins** (`T
 exactly when the other is (`Twins.mem_copies_iff`), and removing one twin removes just it from the copies
 (`Twins.copies_erase`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

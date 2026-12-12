@@ -1,7 +1,9 @@
-import Mathlib.Data.List.Perm.Basic
-import Mathlib.Data.List.Dedup
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Finset.Lattice.Lemmas
+module
+
+public import Mathlib.Data.List.Perm.Basic
+public import Mathlib.Data.List.Dedup
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Finset.Lattice.Lemmas
 
 /-!
 # Streaming a step equals its batch
@@ -30,6 +32,8 @@ Example: the rows `σ₁ = {x ↦ a}` and `σ₂ = {x ↦ b}` of the source `(it
   two rows that each remove what the other reads leave one atom live, where the step removes
   both.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

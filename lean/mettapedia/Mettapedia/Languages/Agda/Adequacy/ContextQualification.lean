@@ -1,8 +1,10 @@
-import Mettapedia.Languages.Agda.Adequacy.Qualification
-import Mettapedia.Languages.Agda.Structural.ContextGeometryCwf
-import Mettapedia.Languages.Agda.StaticSpecification.Audit
-import Mettapedia.GSLT.Core.ContextualAdmissionMorphism
-import Mettapedia.Logic.HOL.Embedding.SignatureImageAdmission
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.Qualification
+public import Mettapedia.Languages.Agda.Structural.ContextGeometryCwf
+public import Mettapedia.Languages.Agda.StaticSpecification.Audit
+public import Mettapedia.GSLT.Core.ContextualAdmissionMorphism
+public import Mettapedia.Logic.HOL.Embedding.SignatureImageAdmission
 
 /-!
 # Axiom gate for raw contexts and conditional admission
@@ -16,6 +18,9 @@ These are distinct checked components. Their joint import does not establish
 static adequacy between the independent reference and the structural Agda
 presentation, a normalization theorem, or a native Agda checking algorithm.
 -/
+
+
+@[expose] public section
 
 open Lean Lean.Elab.Command
 

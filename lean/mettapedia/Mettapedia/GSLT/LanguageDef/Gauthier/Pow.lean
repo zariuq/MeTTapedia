@@ -15,13 +15,18 @@ Grounded (real, not invented) in the QSynt source:
       a size guard (folded into the abstract timer here); else `IntInf.pow (a, b)`.  `divi`/`modu` are
       SML `div`/`mod` (floor), guarded against a zero divisor.
 -/
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierPow
 
 /-- The `pow` operator vocabulary (12 ops, in `pow_execv` index order). -/
 inductive Op where
   | zero | one | two | addi | diff | mult | divi | modu | cond | pow | x | ten
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.GauthierPow.Op
 
 /-- Arity = number of child sub-programs. -/
 def Op.arity : Op → Nat
@@ -32,7 +37,7 @@ def Op.arity : Op → Nat
 /-- The term grammar `T`: operator trees (QSynt's `Ins (id, args)`). -/
 inductive Prog where
   | node : Op → List Prog → Prog
-  deriving Repr
+derive_repr_matchers _root_.Mettapedia.GSLT.LanguageDef.GauthierPow.Prog
 
 namespace Prog
 def z : Prog := .node .zero []

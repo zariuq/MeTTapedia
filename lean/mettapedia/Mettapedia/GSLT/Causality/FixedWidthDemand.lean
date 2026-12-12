@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.ResourceWaves
-import Mathlib.Data.BitVec
+module
+
+public import Mettapedia.GSLT.Causality.ResourceWaves
+public import Mathlib.Data.BitVec
 
 /-!
 # Deciding wave demand with fixed-width counters
@@ -18,6 +20,8 @@ whole reservation (`fits_iff_reserve_fits`), and an admitted update of the
 consumption and read words encodes the reserved demand
 (`reserve_encoded`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

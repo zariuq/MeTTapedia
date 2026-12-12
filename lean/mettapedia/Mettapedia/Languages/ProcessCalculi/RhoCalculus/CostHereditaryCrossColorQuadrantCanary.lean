@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderCrossColorReachedCanary
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderBuilt
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderCrossColorReachedCanary
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderBuilt
 
 /-!
 # Cross-colour application/application quadrant canary
@@ -18,6 +20,9 @@ Every fact is kernel-checked: by `decide` for the decidable patterns
 colours, table structure), and equationally by theorem for the frame shapes
 and the normalization equation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

@@ -1,7 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.EquationalScopedReceipts
-import Mettapedia.OSLF.MeTTaIL.EquationalScopedMatchingControls
+module
+
+public import Mettapedia.OSLF.MeTTaIL.EquationalScopedReceipts
+public import Mettapedia.OSLF.MeTTaIL.EquationalScopedMatchingControls
+-- Unfolding the canonical arrangement of the singleton target needs the upstream insertion-sort body.
+import all Mathlib.Data.List.Sort
 
 /-! Positive and corrupt-history controls for recursive collection receipts. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

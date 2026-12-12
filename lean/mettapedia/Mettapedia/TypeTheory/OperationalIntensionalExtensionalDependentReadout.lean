@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.DependentFamilyDescentNaturality
-import Mettapedia.TypeTheory.OperationalIntensionalExtensionalModes
-import Mettapedia.TypeTheory.QuotientDependentFamilyDescent
+module
+
+public import Mettapedia.TypeTheory.DependentFamilyDescentNaturality
+public import Mettapedia.TypeTheory.OperationalIntensionalExtensionalModes
+public import Mettapedia.TypeTheory.QuotientDependentFamilyDescent
 
 /-!
 # Dependent families at the intensional/extensional readout
@@ -21,6 +23,8 @@ class of route-invariant families, nor a separately justified pushforward.
 It rules out treating the identifying quotient as lossless descent for all
 dependent families.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

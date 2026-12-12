@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.Reading
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.Reading
 
 /-!
 # T1: the reading's closure holds exactly the demanded calls and their values
@@ -17,6 +19,8 @@ For a module `M`, relation rows `Rel` and a ground call `C₀`, the reading runs
 
 The hypotheses: every module rule is range-restricted, `C₀` is ground, and so are `Rel`'s rows.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -272,9 +276,10 @@ theorem fire {rule : Rule (Terms (Term (readingSignature σ L)))} (member : rule
       θ.applyTerm r ∈ SetStoreClosure.closure (consequence (P := reading M)) (seed C₀ Rel)) :
     ∀ x ∈ rule.body.produce,
       θ.applyTerm x ∈ SetStoreClosure.closure (consequence (P := reading M)) (seed C₀ Rel) := by
+  obtain ⟨i, atSite⟩ := id member
   let m : GroundMatch (reading M) :=
     { rule := rule
-      member := member
+      occurrence := ⟨i, atSite⟩
       propagates := reading_propagates rr rule member
       assignment := θ
       groundReads := fun r inside => closure_ground (reading M) ground _ (reads r inside)

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Firing
+module
+
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Firing
 
 /-!
 # Names in a finite alphabet
@@ -19,6 +21,9 @@ So `letterSpelling` identifies no two names (`letterSpelling_injective`), and
 what it writes is passive.  Positive: the name `ab` is two cells
 (`letterSpelling_example`).  Negative: `a` and `b` are written apart.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

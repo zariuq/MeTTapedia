@@ -1,4 +1,7 @@
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Tactic
 
 /-!
 # Eager versus deferred substitution: a crossover cost model
@@ -31,6 +34,8 @@ size together with the number of positions a consumer actually inspects, and is
 deliberately agnostic about what a "position" is.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Algebra.SubstitutionCostModel
@@ -42,7 +47,8 @@ structure CostParams where
   visit : ℕ
   deref : ℕ
   bind : ℕ
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Algebra.SubstitutionCostModel.CostParams
 
 /-- A consumer's demand on one substituted term: the term's size, how many of its
 positions are actually inspected, and how many bindings were created. -/
@@ -51,7 +57,7 @@ structure Workload where
   inspected : ℕ
   binds : ℕ
   inspected_le_size : inspected ≤ size
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.Algebra.SubstitutionCostModel.Workload
 
 namespace Workload
 

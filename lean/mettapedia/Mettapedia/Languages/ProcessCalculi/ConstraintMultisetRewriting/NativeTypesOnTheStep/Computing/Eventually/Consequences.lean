@@ -1,5 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Eventually.Instances
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaConversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Eventually.Instances
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaConversion
+
+@[expose] public section
 
 /-!
 # Consequences: the conversion budget of the round and of the converting step
@@ -194,9 +198,9 @@ theorem vecAdmits_eventually (sn : TypedSN Vectors.vecS.R) {families : List (Fam
   refine ⟨g, fun fuel le => ?_⟩
   unfold Vectors.vecAdmits?
   by_cases empty : (f.guards.isEmpty && f.queries.isEmpty) = true
-  · rw [if_pos empty, if_pos empty, settled]
+  · rw [ite_eq_left empty, ite_eq_left empty, settled]
     simp only [Vectors.vecAdmitsAt?, hg fuel le]
-  · rw [if_neg empty, if_neg empty]
+  · rw [ite_eq_right empty, ite_eq_right empty]
 
 end Vectors
 

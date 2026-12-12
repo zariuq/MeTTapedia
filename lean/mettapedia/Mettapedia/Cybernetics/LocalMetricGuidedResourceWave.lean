@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.GeometricGoalDirectedResourceWave
-import Mettapedia.GSLT.Dynamics.LocalMetricValueGeometry
+module
+
+public import Mettapedia.Cybernetics.GeometricGoalDirectedResourceWave
+public import Mettapedia.GSLT.Dynamics.LocalMetricValueGeometry
 
 /-!
 # Local-metric guidance under certified resource waves
@@ -15,6 +17,9 @@ local layer preserves the complete observation/effect/resource certificate.
 Conversely, no local tensor can recover a value coordinate hidden by the
 execution observer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

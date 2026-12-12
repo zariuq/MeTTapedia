@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceOverlayControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceOverlayControls
+public meta import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceOverlayControls
 
 /-!
 # Written match ownership at the typed-call boundary
@@ -8,6 +11,9 @@ does not select an ordinary grounded-function row protocol. Other arities
 remain ordinary calls, and authored ownership still retains the canonical
 source request before operands begin.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingClassification
-import Mettapedia.OSLF.Syntax.CategoricalBindingEquations
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingClassification
+public import Mettapedia.OSLF.Syntax.CategoricalBindingEquations
 
 /-!
 # Classification by models, with equations
@@ -12,6 +14,8 @@ With the reconstruction of preserving functors from their models, this
 classifies the structure-preserving interpretations of the equation-class
 context category by the models of the presentation, up to isomorphism.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

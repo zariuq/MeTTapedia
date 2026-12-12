@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchStep
 
 /-!
 # The staged-effects driver as a certificate search
@@ -16,6 +18,8 @@ valid, and the empty code is an answer when its equations are consistent.
 * With a smaller budget it may report suspended (zero budget always does,
   `Certifies.zero_suspended`); that report is not a refusal (`staged_suspended_not_refusal`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -69,7 +73,7 @@ theorem stagedSpace_reach : ∀ (code : List (Instruction T S O)) (c : Configura
         | cons k w =>
             rw [Space.item_inr_cons] at h
             by_cases valid : PredicateQueryAdmission.Valid action label i.rule i.observations c i.selection
-            · simp only [stagedSpace, valid, if_true, Option.bind_eq_some_iff] at h
+            · simp only [stagedSpace, valid, ite_true, Option.bind_eq_some_iff] at h
               obtain ⟨z, get, h⟩ := h
               cases k with
               | zero =>
@@ -104,7 +108,7 @@ theorem stagedSpace_state : ∀ (code : List (Instruction T S O)) (c : Configura
   | [], c, k :: w, t, h => by
       rw [Space.item_inr_cons] at h
       by_cases consistent : action.Consistent c.equations
-      · simp only [stagedSpace, consistent, if_true, Option.bind_eq_some_iff] at h
+      · simp only [stagedSpace, consistent, ite_true, Option.bind_eq_some_iff] at h
         obtain ⟨z, get, h⟩ := h
         cases k with
         | zero =>
@@ -116,7 +120,7 @@ theorem stagedSpace_state : ∀ (code : List (Instruction T S O)) (c : Configura
   | i :: rest, c, k :: w, t, h => by
       rw [Space.item_inr_cons] at h
       by_cases valid : PredicateQueryAdmission.Valid action label i.rule i.observations c i.selection
-      · simp only [stagedSpace, valid, if_true, Option.bind_eq_some_iff] at h
+      · simp only [stagedSpace, valid, ite_true, Option.bind_eq_some_iff] at h
         obtain ⟨z, get, h⟩ := h
         cases k with
         | zero =>

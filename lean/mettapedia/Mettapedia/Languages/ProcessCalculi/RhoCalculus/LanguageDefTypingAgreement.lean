@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax
 
 /-!
 # Agreement of generic LanguageDef sorting with rho sorting
@@ -9,6 +11,8 @@ of the established reflective-presentation judgment.  This is the first half
 of the carrier agreement: it shows that moving to the generic structural
 category loses none of the already formalized rho terms.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefTypingAgreement
 
@@ -341,7 +345,8 @@ mutual
                                 (languageDefHasType_to_procWellSorted bodyTyped
                                   rfl object.2 canonical.2)
                       | some binderName =>
-                          simp [MatchesParameterRepresentation] at bodyRepresentation
+                          simp [Pattern.hasCanonicalBinderMetadata,
+                            Pattern.hasCanonicalBinderMetadataList] at canonical
                   | bvar index =>
                       simp [MatchesParameterRepresentation] at bodyRepresentation
                   | fvar name =>

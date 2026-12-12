@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.WMCalculusNativeCapability
-import Mettapedia.OSLF.Framework.WMCalculusNativeContextExample
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusNativeCapability
+public import Mettapedia.OSLF.Framework.WMCalculusNativeContextExample
 
 /-!
 # A proper supported-query family
@@ -9,6 +11,9 @@ The supported dependent answer graph has a real inhabitant, but the false
 request has none and its Sigma-image is a proper native predicate. This
 separates partial capability from silently answering unsupported requests.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -32,10 +37,10 @@ def truthCapability : WMCapability booleanReading where
     subst second
     exact Iff.rfl
 
-private abbrev wmLanguage :=
+abbrev wmLanguage :=
   wmExtVertexLanguageDefWithCong wmExtVertexMinimal
 
-private def stage : Opposite (ConstructorObj wmLanguage) :=
+def stage : Opposite (ConstructorObj wmLanguage) :=
   Opposite.op (ConstructorObj.mk ⟨"State", by decide⟩)
 
 /-- A supported request has exactly its extracted answer. -/

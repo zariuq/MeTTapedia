@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EqualityOnTheStep.Options.RespectCoherence
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.BetaApplication
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EqualityOnTheStep.Options.RespectCoherence
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.BetaApplication
 
 /-!
 # Coherence of generated transport along transitivity
@@ -32,6 +34,9 @@ computes to `tr c S T E M` (`respOf_computes`), so it is the member along reflex
 `Ground` over `p p' : Ground`, `λS T e m. p` is a respect term, and along reflexivity it does not
 return the member `p'`, while the generated respect term does.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

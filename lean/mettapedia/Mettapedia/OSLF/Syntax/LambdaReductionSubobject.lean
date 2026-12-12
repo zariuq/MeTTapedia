@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.BinderLocalPremise
-import Mettapedia.OSLF.Syntax.StableRewriteRelationBoundary
-import Mathlib.CategoryTheory.Subfunctor.Subobject
+module
+
+public import Mettapedia.OSLF.Syntax.BinderLocalPremise
+public import Mettapedia.OSLF.Syntax.StableRewriteRelationBoundary
+public import Mathlib.CategoryTheory.Subfunctor.Subobject
 
 /-!
 # The least scoped reduction subobject for the Chapter 7 lambda rules
@@ -13,6 +15,9 @@ This is an operational subobject in the presheaf model, not the free finite-
 limit cartesian-closed classifying category of the whole presentation.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.Binding.LambdaReductionSubobject
@@ -21,10 +26,10 @@ open CategoryTheory
 open Mettapedia.OSLF.Binding.LambdaContextualRung
 open Mettapedia.OSLF.Binding.BinderLocalPremise
 
-private def ctx (Γ : Ctx sig) : (Syntactic.Ctxt sig)ᵒᵖ :=
+def ctx (Γ : Ctx sig) : (Syntactic.Ctxt sig)ᵒᵖ :=
   Opposite.op ⟨Γ⟩
 
-private def pair {Γ : Ctx sig}
+def pair {Γ : Ctx sig}
     (source target : Term sig Γ .term) : rootPairs sig Γ :=
   ⟨.term, source, target⟩
 

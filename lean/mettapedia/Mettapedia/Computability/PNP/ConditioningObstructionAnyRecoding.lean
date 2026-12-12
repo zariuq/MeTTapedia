@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ConditioningObstructionBoolRecoding
+module
+
+public import Mettapedia.Computability.PNP.ConditioningObstructionBoolRecoding
 
 /-!
 The previous Boolean-recoding theorem is not limited to Boolean output labels.
@@ -7,6 +9,8 @@ decidable codomain has an informative fiber.  If the two source-bit images are
 different, the fiber over the `true` image is just the original source bit, so
 conditional independence of that fiber has the same degenerate boundary.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

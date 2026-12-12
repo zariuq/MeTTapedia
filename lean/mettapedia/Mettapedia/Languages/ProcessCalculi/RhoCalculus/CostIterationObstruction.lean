@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Cost.Construction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalLaws
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.Construction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalLaws
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
 
 /-!
 # The compact Cost iteration obstruction for rho
@@ -16,6 +18,9 @@ does not assume a second-layer canonical law.  The first-layer normalizer is
 arbitrary except for one explicit representative fact: empty parallel remains
 rho's base unit in every boundary context used by the witness.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostIterationObstruction
 
@@ -98,7 +103,7 @@ def RhoEmptyParallelSourceRepresentative
       (configuration.source.openCanonical.normalize node.skeleton).1 =
         .apply (costBaseConstructorName "PZero") []
 
-private theorem rhoParallelRule_mem :
+theorem rhoParallelRule_mem :
     rhoCalc.terms[3] ∈
       rhoCIGSLT.theory.presentation.presentation.language.terms := by
   change rhoCalc.terms[3] ∈ rhoCalc.terms
@@ -130,7 +135,7 @@ private def rhoBaseEmptyPlan :
   .collection rhoParallelChoice rhoParallelChoice_mem .nil
 
 /-- The empty parallel in the first generated base-process fiber. -/
-private def rhoBaseEmpty :
+def rhoBaseEmpty :
     ReflectiveWellSorted.OpenTerm rhoCIGSLT.costWholeReflectionProfile
       rhoCIGSLT.costWholeLanguage FreeTypeContext.empty []
       (CostStaticColor.base.mapLangSort rhoCIGSLT rhoProc) := by
@@ -213,7 +218,7 @@ private theorem rhoCostNormalizeOpen_baseEmpty :
 
 /-- The base image of rho parallel composition, viewed as an authored rule of
 the first generated Cost object. -/
-private def baseParallelRule : GrammarRule :=
+def baseParallelRule : GrammarRule :=
   costBaseConstructor rhoCIGSLT.cut rhoCalc.terms[3]
 
 private theorem baseParallelRule_mem
@@ -254,7 +259,7 @@ private def sourceSort (configuration : RhoCostLayerConfiguration) :
       _ (configuration.source).theory.presentation.presentation.valid _
         (baseParallelRule_mem configuration)⟩
 
-private def parallelChoice : CostCollectionTypingChoice :=
+def parallelChoice : CostCollectionTypingChoice :=
   .bare baseParallelRule (.base (costBaseSortName "Proc"))
 
 /-- The same declaration-derived empty parallel choice occurs in both

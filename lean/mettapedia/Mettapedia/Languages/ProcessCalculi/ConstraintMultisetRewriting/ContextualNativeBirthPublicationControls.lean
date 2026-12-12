@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeBirthPublication
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeBirthPublication
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScheduleControls
 
 /-!
 # An earlier native birth keeps answers that a later caller binding excludes
@@ -9,6 +11,9 @@ X=1. Native input binding preserves the birth's box(2) instance. The same
 box(X) read through the current caller has only box(1), so replacing the
 birth block by the current block loses an observable answer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

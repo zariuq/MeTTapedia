@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Atoms
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Protection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Atoms
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Protection
 
 /-!
 # An equation as one rule occurrence: a small model over first-order atoms
@@ -31,6 +33,8 @@ What is proved.
   of equations guarded, the sealed step refuses the firing that adds the equation and admits the
   firing of the equation; the unrestricted step admits both (`add_admitted`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaArgumentOperations
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaArgumentOperations
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedMachine
 
 /-!
 # Actual finite typed runs earn their ready-argument bounds
@@ -8,6 +10,9 @@ The driver uses the existing source and typed operations. No producer reply,
 successful body or final answer is assumed. Every retained outcome preserves
 the argument alignment of each live frame and saved collection caller.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

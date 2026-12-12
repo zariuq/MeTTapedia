@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsMemory
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsMemory
 
 /-!
 Contents of typed borrowed byte views in the native memory profile. A byte
@@ -8,6 +10,8 @@ pointer dereference. Missing or incorrectly typed cells have no defined
 contents, rather than an invented runtime type fault. Concrete pointer and
 stride realization are separate ABI obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -177,10 +181,10 @@ theorem released_nonempty_view_unreadable (memory : TargetMemory) (address : Add
   | zero => simp [count] at positive
   | succ remaining => exact released_nonempty_block_unreadable memory address remaining
 
-private def emptySource : SourceMemory := ⟨fun _ _ => none, fun _ => none⟩
-private def emptyTarget : TargetMemory := ⟨fun _ _ => none, fun _ => none⟩
-private def base : Address := ⟨1, 0, []⟩
-private def byteSource : SourceMemory :=
+def emptySource : SourceMemory := ⟨fun _ _ => none, fun _ => none⟩
+def emptyTarget : TargetMemory := ⟨fun _ _ => none, fun _ => none⟩
+def base : Address := ⟨1, 0, []⟩
+def byteSource : SourceMemory :=
   ⟨fun storage index => if storage = 1 ∧ index = 0 then some (.byte 255) else none,
     fun _ => none⟩
 

@@ -1,4 +1,6 @@
-import Mettapedia.Hyperseed.Basic
+module
+
+public import Mettapedia.Hyperseed.Basic
 
 /-!
 # Hyperseed: Observation Traces
@@ -8,6 +10,8 @@ that accumulates observations into a WM state via the kernel's `ingest` function
 
 This is the basic "OpenClaw keeps exploring and appending observations" layer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Hyperseed
 

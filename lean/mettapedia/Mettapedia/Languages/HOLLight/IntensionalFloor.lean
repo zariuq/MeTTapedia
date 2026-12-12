@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.KernelAtlas
-import Mettapedia.Logic.HOL.ContextualTrinity
-import Mettapedia.Languages.HOLLight.RetainedElaboration
+module
+
+public import Mettapedia.Languages.HOLLight.KernelAtlas
+public import Mettapedia.Logic.HOL.ContextualTrinity
+public import Mettapedia.Languages.HOLLight.RetainedElaboration
 
 /-!
 # HOL Light graphs on the faces of the HOL kernel's trinity
@@ -28,6 +30,8 @@ polynomial. The extensional face is strictly larger than the image of the
 evidence: eta holds in the full model and has no axiom-free certificate
 (`extensional_beyond_evidence`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

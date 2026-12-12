@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.HOLLightBooleanDefinitions
-import Mettapedia.Logic.HOL.ProofSyntaxCongruence
-import Mettapedia.Logic.HOL.PredicateFixedPoint
+module
+
+public import Mettapedia.Logic.HOL.HOLLightBooleanDefinitions
+public import Mettapedia.Logic.HOL.ProofSyntaxCongruence
+public import Mettapedia.Logic.HOL.PredicateFixedPoint
 
 /-!
 # Retained proofs for HOL Light's equality-based truth and conjunction
@@ -12,6 +14,8 @@ These proofs connect the source definition to the logical conjunction used
 by the retained calculus, without identifying the two encodings by beta
 conversion or assuming a new equation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

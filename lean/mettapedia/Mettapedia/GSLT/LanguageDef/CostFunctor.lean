@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostConstruction
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostConstruction
 
 /-!
 # Functorial action of the declaration-derived Cost construction
@@ -10,6 +12,9 @@ are translated inside their tag; apparatus symbols and unrelated strings are
 fixed.  The action is total because `LanguageDefSymbolMap` is total, while its
 identity and composition laws hold on every string, not only on declarations.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

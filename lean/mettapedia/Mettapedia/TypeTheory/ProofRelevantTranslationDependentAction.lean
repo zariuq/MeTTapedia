@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ProofRelevantRouteFamilyBridge
+module
+
+public import Mettapedia.TypeTheory.ProofRelevantRouteFamilyBridge
 
 /-!
 # Proof-relevant translations act on dependent history families
@@ -22,6 +24,9 @@ change is exact on complete histories.  A state-collapsing translation is
 exact on every one-step evidence fibre but identifies two paths through
 different intermediate states.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

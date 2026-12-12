@@ -1,7 +1,11 @@
-import Mettapedia.Languages.VibeITP.Spec.ProtocolFrame
-import Mathlib.Data.Finset.Card
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolFrame
+public import Mathlib.Data.Finset.Card
 
 /-! Exact finite challenge-slot and phase-counter accounting. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeFunctionVectorFixture
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFamilySolved
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFamilyBranch
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeFunctionVectorFixture
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFamilySolved
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFamilyBranch
 
 /-!
 # Nonempty actual-family controls for the complete child contract
@@ -11,6 +13,9 @@ Vector contains them in that order. Its actual reader guard produces the
 full branch contract, including inactive padding. All displayed assumptions
 hold in the recursive-space/function-vector model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,19 +1,21 @@
-import Lean.Util.CollectAxioms
-import Mettapedia.Coalgebra.StreamFinality
-import Mettapedia.Coalgebra.StreamGSLT
-import Mettapedia.Coalgebra.FiniteViewObserver
-import Mettapedia.Coalgebra.CoherentPrefixTower
-import Mettapedia.Coalgebra.GrowingPrefixTower
-import Mettapedia.Coalgebra.CoherentFiniteViewSystem
-import Mettapedia.Coalgebra.ComputationalTrinity
-import Mettapedia.Coalgebra.FiniteViewComputationalTrinity
-import Mettapedia.Coalgebra.GuardedFinality
-import Mettapedia.Coalgebra.GuardedFiniteViewSystem
-import Mettapedia.Coalgebra.InitialFinal.WellFounded
-import Mettapedia.Coalgebra.InitialFinal.Recursive
-import Mettapedia.Coalgebra.InitialFinal.QPFMeet
-import Mettapedia.Coalgebra.InitialFinal.Instances
-import Mettapedia.Coalgebra.InitialFinal.Controls
+module
+
+public import Lean.Util.CollectAxioms
+public import Mettapedia.Coalgebra.StreamFinality
+public import Mettapedia.Coalgebra.StreamGSLT
+public import Mettapedia.Coalgebra.FiniteViewObserver
+public import Mettapedia.Coalgebra.CoherentPrefixTower
+public import Mettapedia.Coalgebra.GrowingPrefixTower
+public import Mettapedia.Coalgebra.CoherentFiniteViewSystem
+public import Mettapedia.Coalgebra.ComputationalTrinity
+public import Mettapedia.Coalgebra.FiniteViewComputationalTrinity
+public import Mettapedia.Coalgebra.GuardedFinality
+public import Mettapedia.Coalgebra.GuardedFiniteViewSystem
+public import Mettapedia.Coalgebra.InitialFinal.WellFounded
+public import Mettapedia.Coalgebra.InitialFinal.Recursive
+public import Mettapedia.Coalgebra.InitialFinal.QPFMeet
+public import Mettapedia.Coalgebra.InitialFinal.Instances
+public import Mettapedia.Coalgebra.InitialFinal.Controls
 
 /-!
 # Coalgebra
@@ -23,6 +25,9 @@ coalgebraic structures.
 -/
 
 -- Check the imported finite-observation core, including private proof dependencies.
+
+@[expose] public section
+
 open Lean Elab Command in
 run_cmd do
   let env ← getEnv

@@ -1,5 +1,9 @@
-import Mettapedia.GraphTheory.OrderedPlanarEmbeddingWithBoundary
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GraphTheory.OrderedPlanarEmbeddingWithBoundary
+public import Mathlib.Tactic
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory
 

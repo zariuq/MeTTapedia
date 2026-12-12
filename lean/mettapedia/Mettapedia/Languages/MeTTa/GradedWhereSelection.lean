@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.GradedWhere
-import Mathlib.Data.List.MinMax
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Fintype.BigOperators
+module
+
+public import Mettapedia.Languages.MeTTa.GradedWhere
+public import Mathlib.Data.List.MinMax
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Fintype.BigOperators
 
 /-!
 # Grades where matches consume: coefficient and selector
@@ -43,6 +45,9 @@ This module adds:
   (`best_first_not_optimal`): a firing of grade 3 that takes two rows excludes two firings of
   grade 2 that take one row each.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0LocatedInference
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0LocatedInference
+
+@[expose] public section
 
 /-!
 # Inspectable interfaces inferred from symbolic source schedules
@@ -108,3 +112,5 @@ theorem source_argument_parameters_retained {C X O : Type*} (formal : Context)
   exact (expression_variables_retained (by simp [used])).trans (used_parameters_retained formal _)
 
 end Mettapedia.Logic.TierZero.Adequacy.MM0SchemaInterface
+
+end

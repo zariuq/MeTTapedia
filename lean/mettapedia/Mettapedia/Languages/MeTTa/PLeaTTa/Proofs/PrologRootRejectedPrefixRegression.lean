@@ -6,8 +6,13 @@ Purpose: Exercise literal-root activation after two rigid source rejections,
   with one selected occurrence and one retained sibling.
 Trusted boundary: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootCallReadyBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledSuccessPrefixBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootCallReadyBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledSuccessPrefixBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologRootRejectedPrefixRegression
 
@@ -424,7 +429,7 @@ private theorem pCandidateBank :
         (.cons (head := selectedHead) selectedEncoding selectedBody
           (.cons (head := retainedHead) retainedEncoding retainedBody .nil)))
 
-private def pScan : List Mettapedia.Languages.MeTTa.PLeaTTa.Alt × Nat :=
+def pScan : List Mettapedia.Languages.MeTTa.PLeaTTa.Alt × Nat :=
   resolveAlts
     (initialOpenConf.persistent.world.resolutionCandidates "p" 0)
     [] [] queryAtom [] [] initialOpenConf.control.qterm
@@ -480,7 +485,7 @@ private theorem initialBelow :
     specializationGoalsVars, specializationGoalVars, resolutionSubstVars,
     queryAtom, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom.vars] at member
 
-private def selectedCopied : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
+def selectedCopied : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
   Mettapedia.Languages.MeTTa.PLeaTTa.freshenResolutionClause [] [] queryAtom [] [] queryAtom 0 1
     selectedExecutable
 
@@ -491,7 +496,7 @@ private def retainedCopied : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
 private def selectedAlt : Mettapedia.Languages.MeTTa.PLeaTTa.Alt :=
   resolutionAlt [] [] queryAtom [] [] queryAtom 1 0 selectedExecutable
 
-private def retainedAlt : Mettapedia.Languages.MeTTa.PLeaTTa.Alt :=
+def retainedAlt : Mettapedia.Languages.MeTTa.PLeaTTa.Alt :=
   resolutionAlt [] [] queryAtom [] [] queryAtom 1 1 retainedExecutable
 
 /-- The selected administrative wrapper compiles to no executable body. -/
@@ -549,16 +554,16 @@ private theorem pScanNonempty : pPending.branches ≠ [] := by
   rw [pPending, pScanExact]
   exact List.cons_ne_nil _ _
 
-private def firstPrepared : ClauseBranch :=
+def firstPrepared : ClauseBranch :=
   preparedBranchOf referenceDatabase.generation [queryTerm] [] 0 firstVersion
 
-private def secondPrepared : ClauseBranch :=
+def secondPrepared : ClauseBranch :=
   preparedBranchOf referenceDatabase.generation [queryTerm] [] 0 secondVersion
 
-private def selectedPrepared : ClauseBranch :=
+def selectedPrepared : ClauseBranch :=
   preparedBranchOf referenceDatabase.generation [queryTerm] [] 0 selectedVersion
 
-private def retainedPrepared : ClauseBranch :=
+def retainedPrepared : ClauseBranch :=
   preparedBranchOf referenceDatabase.generation [queryTerm] [] 0 retainedVersion
 
 private theorem pOpenedRemaining :
@@ -857,7 +862,7 @@ private theorem selectedFrontierShape
               subst entered₃
               exact False.elim (clash₃ ⟨[], selectedResolves⟩)
 
-private def rootScope : CutScopeId := 0
+def rootScope : CutScopeId := 0
 
 /-- A literal root call crosses two real rigid-clash occurrences, activates
 the first matching clause, and retains the duplicate matching sibling as a
@@ -1213,7 +1218,7 @@ private theorem candidateBank :
     .cons (head := selectedHead) selectedEncoding selectedBody
       (.cons (head := retainedHead) retainedEncoding retainedBody .nil)
 
-private def scan : List Mettapedia.Languages.MeTTa.PLeaTTa.Alt × Nat :=
+def scan : List Mettapedia.Languages.MeTTa.PLeaTTa.Alt × Nat :=
   resolveAlts
     (initialOpenConf.persistent.world.resolutionCandidates "cutp" 0)
     [] [] queryAtom [] [] initialOpenConf.control.qterm
@@ -1267,7 +1272,7 @@ private theorem initialBelow :
     specializationGoalsVars, specializationGoalVars, resolutionSubstVars,
     queryAtom, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom.vars] at member
 
-private def selectedCopied : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
+def selectedCopied : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
   Mettapedia.Languages.MeTTa.PLeaTTa.freshenResolutionClause [] [] queryAtom [] [] queryAtom 0 1
     selectedExecutable
 
@@ -1278,7 +1283,7 @@ private def retainedCopied : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
 private def selectedAlt : Mettapedia.Languages.MeTTa.PLeaTTa.Alt :=
   resolutionAlt [] [] queryAtom [] [] queryAtom 1 0 selectedExecutable
 
-private def retainedAlt : Mettapedia.Languages.MeTTa.PLeaTTa.Alt :=
+def retainedAlt : Mettapedia.Languages.MeTTa.PLeaTTa.Alt :=
   resolutionAlt [] [] queryAtom [] [] queryAtom 1 1 retainedExecutable
 
 /-- The selected executable occurrence carries the exact predicate-local cut
@@ -1323,11 +1328,11 @@ private theorem scanNonempty : pending.branches ≠ [] := by
   rw [pending, scanExact]
   exact List.cons_ne_nil _ _
 
-private def selectedPrepared : ClauseBranch :=
+def selectedPrepared : ClauseBranch :=
   preparedBranchOf referenceDatabase.generation [queryTerm] [] 0
     selectedVersion
 
-private def retainedPrepared : ClauseBranch :=
+def retainedPrepared : ClauseBranch :=
   preparedBranchOf referenceDatabase.generation [queryTerm] [] 0
     retainedVersion
 
@@ -1417,7 +1422,7 @@ private theorem selectedFrontierShape
       subst entered
       exact False.elim (clash ⟨[], selectedResolves⟩)
 
-private def rootScope : CutScopeId := 0
+def rootScope : CutScopeId := 0
 
 /-- A literal two-occurrence root program activates the first matching
 cut-headed clause while retaining the second matching occurrence as the exact

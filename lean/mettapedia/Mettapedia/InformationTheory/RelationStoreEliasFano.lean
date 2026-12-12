@@ -1,4 +1,6 @@
-import Mettapedia.InformationTheory.RelationStoreFloors
+module
+
+public import Mettapedia.InformationTheory.RelationStoreFloors
 
 /-!
 # Elias–Fano rows: sparse relations a few bits above the floor
@@ -15,6 +17,8 @@ bits each take `N · (L + 1) + B` bits.
   most `N · L + 3 · N` bits against a floor of at least
   `N · L - log₂ (M + 1)`: at most three bits an identifier above the floor.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.InformationTheory.RelationStoreFloors
 

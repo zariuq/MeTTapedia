@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ParallelRunExchange
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResidualRunClosingControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ParallelRunExchange
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResidualRunClosingControls
 
 /-!
 # A local parallel exchange in a system without global closing
@@ -8,6 +10,8 @@ The existing tell-dropping transport has no profile-wide closing operation.
 Two fresh resource-making events nevertheless have the required local square
 and compose through the general complete-run construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

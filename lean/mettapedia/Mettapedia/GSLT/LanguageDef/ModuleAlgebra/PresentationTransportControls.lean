@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.PresentationTransport
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SemanticGluingControls
-import Mettapedia.GSLT.Core.PresentationChange
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.PresentationTransport
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SemanticGluingControls
+public import Mettapedia.GSLT.Core.PresentationChange
 
 /-! # Controls for interface changes and semantic module transport -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

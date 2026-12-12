@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.Syntax
-import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Finset.Card
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.Syntax
+public import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Finset.Card
 
 /-!
 # MORK: Space Semantics
@@ -57,6 +59,8 @@ Computational canary tests are not `rfl`-based here because:
 Type-level canaries (`#check`) confirm the API is correctly typed.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -103,19 +107,21 @@ where
     | []      => []
     | a :: as => applySubst σ a :: applySubstList σ as
 
-/-- `applySubst` with empty substitution is the identity. -/
-theorem applySubst_nil : ∀ (a : Atom), applySubst [] a = a
-  | .var v => by simp [applySubst, Subst.lookup, List.find?]
-  | .symbol _ => rfl
-  | .grounded _ => rfl
-  | .expression es => by
-      simp only [applySubst]; congr 1
-      exact applySubstList_nil es
-where
-  applySubstList_nil : ∀ (es : List Atom), applySubst.applySubstList [] es = es
+mutual
+  /-- `applySubst` with empty substitution is the identity. -/
+  theorem applySubst_nil : ∀ (a : Atom), applySubst [] a = a
+    | .var v => by simp [applySubst, Subst.lookup, List.find?]
+    | .symbol _ => rfl
+    | .grounded _ => rfl
+    | .expression es => by
+        simp only [applySubst]; congr 1
+        exact applySubst_nil.applySubstList_nil es
+
+  theorem applySubst_nil.applySubstList_nil : ∀ (es : List Atom), applySubst.applySubstList [] es = es
     | [] => rfl
     | a :: as => by
-        simp [applySubst.applySubstList, applySubst_nil a, applySubstList_nil as]
+        simp [applySubst.applySubstList, applySubst_nil a, applySubst_nil.applySubstList_nil as]
+end
 
 /-! ## Binding tables and simultaneous substitution -/
 
@@ -500,42 +506,43 @@ theorem applySink_tail_mem (s : Space) (σ : Subst) (count : Nat) (a b : Atom)
 
 /-! ## Substitution extension -/
 
-/-- `matchAtom` only extends the substitution: existing bindings are preserved.
-    This is the key structural invariant of first-order pattern matching. -/
-theorem matchAtom_extends (σ : Subst) (pat conc : Atom) (σ' : Subst)
-    (h : matchAtom σ pat conc = some σ')
-    (v : String) (a : Atom) (hva : (v, a) ∈ σ) :
-    (v, a) ∈ σ' := by
-  match pat, conc with
-  | .var w, b =>
-    simp only [matchAtom] at h
-    cases heq : σ.lookup w with
-    | some a' =>
-      rw [heq] at h; simp only at h
+mutual
+  /-- `matchAtom` only extends the substitution: existing bindings are preserved.
+      This is the key structural invariant of first-order pattern matching. -/
+  theorem matchAtom_extends (σ : Subst) (pat conc : Atom) (σ' : Subst)
+      (h : matchAtom σ pat conc = some σ')
+      (v : String) (a : Atom) (hva : (v, a) ∈ σ) :
+      (v, a) ∈ σ' := by
+    match pat, conc with
+    | .var w, b =>
+      simp only [matchAtom] at h
+      cases heq : σ.lookup w with
+      | some a' =>
+        rw [heq] at h; simp only at h
+        split_ifs at h; simp_all
+      | none =>
+        rw [heq] at h; simp only at h
+        cases h; exact List.mem_cons_of_mem _ hva
+    | .symbol s, .symbol t =>
+      simp only [matchAtom] at h
       split_ifs at h; simp_all
-    | none =>
-      rw [heq] at h; simp only at h
-      cases h; exact List.mem_cons_of_mem _ hva
-  | .symbol s, .symbol t =>
-    simp only [matchAtom] at h
-    split_ifs at h; simp_all
-  | .grounded g, .grounded k =>
-    simp only [matchAtom] at h
-    split_ifs at h; simp_all
-  | .expression ps, .expression cs =>
-    simp only [matchAtom] at h
-    exact matchAtomList_extends σ ps cs σ' h v a hva
-  | .symbol _, .var _ => simp [matchAtom] at h
-  | .symbol _, .grounded _ => simp [matchAtom] at h
-  | .symbol _, .expression _ => simp [matchAtom] at h
-  | .grounded _, .var _ => simp [matchAtom] at h
-  | .grounded _, .symbol _ => simp [matchAtom] at h
-  | .grounded _, .expression _ => simp [matchAtom] at h
-  | .expression _, .var _ => simp [matchAtom] at h
-  | .expression _, .symbol _ => simp [matchAtom] at h
-  | .expression _, .grounded _ => simp [matchAtom] at h
-where
-  matchAtomList_extends (σ : Subst) (pats concs : List Atom) (σ' : Subst)
+    | .grounded g, .grounded k =>
+      simp only [matchAtom] at h
+      split_ifs at h; simp_all
+    | .expression ps, .expression cs =>
+      simp only [matchAtom] at h
+      exact matchAtom_extends.matchAtomList_extends σ ps cs σ' h v a hva
+    | .symbol _, .var _ => simp [matchAtom] at h
+    | .symbol _, .grounded _ => simp [matchAtom] at h
+    | .symbol _, .expression _ => simp [matchAtom] at h
+    | .grounded _, .var _ => simp [matchAtom] at h
+    | .grounded _, .symbol _ => simp [matchAtom] at h
+    | .grounded _, .expression _ => simp [matchAtom] at h
+    | .expression _, .var _ => simp [matchAtom] at h
+    | .expression _, .symbol _ => simp [matchAtom] at h
+    | .expression _, .grounded _ => simp [matchAtom] at h
+
+  theorem matchAtom_extends.matchAtomList_extends (σ : Subst) (pats concs : List Atom) (σ' : Subst)
       (h : matchAtom.matchAtomList σ pats concs = some σ')
       (v : String) (a : Atom) (hva : (v, a) ∈ σ) :
       (v, a) ∈ σ' := by
@@ -550,7 +557,8 @@ where
       | some σ'' =>
         rw [heq] at h
         have hext := matchAtom_extends σ p c σ'' heq v a hva
-        exact matchAtomList_extends σ'' ps cs σ' h v a hext
+        exact matchAtom_extends.matchAtomList_extends σ'' ps cs σ' h v a hext
+end
 
 /-! ## matchOneInSpace membership -/
 

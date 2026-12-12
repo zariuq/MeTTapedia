@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeWords
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeWords
 
 /-!
 # Placed stores from registers
@@ -8,6 +10,9 @@ operands. The emitted bytes depend on source registers and
 addresses, not on the words being written. Each word remains
 readable after the whole preparation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

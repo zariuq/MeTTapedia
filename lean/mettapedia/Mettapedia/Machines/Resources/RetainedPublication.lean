@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Resources.StateIndexed
+module
+
+public import Mettapedia.Machines.Resources.StateIndexed
 
 /-!
 # A bounded two-bank publication instance
@@ -13,6 +15,8 @@ An immutable observation is recorded in ghost history; dereferencing its former
 bank also requires a live retention handle. This history is specification state,
 not a requirement to allocate an unbounded runtime log.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

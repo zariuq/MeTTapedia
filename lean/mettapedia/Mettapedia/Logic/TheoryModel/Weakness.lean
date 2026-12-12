@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TheoryModel.Basic
-import Mathlib.Data.Set.Card
+module
+
+public import Mettapedia.Logic.TheoryModel.Basic
+public import Mathlib.Data.Set.Card
 
 /-!
 # Weakest theories and largest model classes
@@ -26,6 +28,8 @@ Two constraint shapes are then analysed:
   weakest admissible theory exists: the control exhibits two incomparable
   admissible theories of equal cardinal weakness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

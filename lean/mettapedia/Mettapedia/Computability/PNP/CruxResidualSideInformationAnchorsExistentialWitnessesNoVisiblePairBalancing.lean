@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentialWitnessesCore
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentialWitnessesCore
 
 /-!
 # PNP residual-side-information anchors: existential witnesses with visible-balancing blockers
 
 Resolving-witness boundaries sharpened by the absence of supportwise visible-pair balancing.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

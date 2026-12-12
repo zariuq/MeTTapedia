@@ -1,13 +1,34 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachineTickExecution
-import Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRenderPrograms
-import Mettapedia.Languages.CHR.MachineAdvance
-import Mettapedia.Languages.CHR.MachineTick
+module
 
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachineTickExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachineTickExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRenderPrograms
+import all Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRenderPrograms
+public import Mettapedia.Languages.CHR.MachineAdvance
+import all Mettapedia.Languages.CHR.MachineAdvance
+public import Mettapedia.Languages.CHR.MachineTick
+import all Mettapedia.Languages.CHR.MachineTick
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 /-! The package port of a prepared CHR program over the machine: three
 declarations and three equations under `lang:compiled`, whose bodies call
 the machine with the program's occurrence table and seeds. Loaded after the
 machine, `begin` starts the run, each `advance` runs one bounded unit, and
 `outcome` reports the machine's result. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

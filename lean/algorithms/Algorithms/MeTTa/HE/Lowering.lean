@@ -1,4 +1,6 @@
-import Algorithms.MeTTa.Simple.Relations
+module
+
+public import Algorithms.MeTTa.Simple.Relations
 
 /-
 Lowering from frozen HE atoms to the shared MeTTaIL runtime.
@@ -12,6 +14,9 @@ Semantics note:
 - This keeps the forward lowering path spec-driven while isolating the
   deprecated runtime bridge from the reusable lowering artifacts.
 -/
+
+
+@[expose] public section
 
 namespace Algorithms.MeTTa.HE
 
@@ -75,16 +80,16 @@ def toPremise : FrozenHEPremise → Premise
 
 end FrozenHEPremise
 
-private def tupleToCore (row : FrozenHERelationTuple) : RelationTuple :=
+def tupleToCore (row : FrozenHERelationTuple) : RelationTuple :=
   { relation := row.relation
     tuple := row.tuple.map FrozenHEAtom.toPattern }
 
-private def builtinsOfConfig (cfg : FrozenHEConfig) : BuiltinTable :=
+def builtinsOfConfig (cfg : FrozenHEConfig) : BuiltinTable :=
   mergeBuiltinTables
     coreIntrinsicBuiltins
     (builtinTableOfTuples (cfg.builtinFacts.map tupleToCore))
 
-private def mkRulesAux (idx : Nat) : List FrozenHEEquation → List RewriteRule
+def mkRulesAux (idx : Nat) : List FrozenHEEquation → List RewriteRule
   | [] => []
   | eqn :: rest =>
       let rule : RewriteRule := {

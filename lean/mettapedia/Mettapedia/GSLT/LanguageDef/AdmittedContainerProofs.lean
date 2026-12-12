@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.AdmittedContainerPredicate
-import Mettapedia.Logic.HOL.ContextualRecursiveSpaceProofs
-import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
-import Mettapedia.Logic.HOL.IndexedPredicateInduction
+module
+
+public import Mettapedia.GSLT.LanguageDef.AdmittedContainerPredicate
+public import Mettapedia.Logic.HOL.ContextualRecursiveSpaceProofs
+public import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
+public import Mettapedia.Logic.HOL.IndexedPredicateInduction
 
 /-!
 # Retained proofs of admitted recursive-family membership
@@ -11,6 +13,9 @@ constructor fields. Recursive children must supply their edge, least-member
 and inactive-padding conditions. The resulting proof proves the complete
 compiled member program, retaining its surrounding context and target index.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

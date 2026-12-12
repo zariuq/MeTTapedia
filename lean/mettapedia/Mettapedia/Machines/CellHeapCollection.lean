@@ -1,6 +1,8 @@
-import Mettapedia.Machines.CellHeapPacking
-import Mettapedia.Machines.CellHeapReachability
-import Mettapedia.Machines.MovingCollectionHolders
+module
+
+public import Mettapedia.Machines.CellHeapPacking
+public import Mettapedia.Machines.CellHeapReachability
+public import Mettapedia.Machines.MovingCollectionHolders
 
 /-!
 # Moving a collection of logical cells
@@ -11,6 +13,8 @@ They share the same order-preserving placement of cells and choice marks.
 Collection preserves a held answer at its relocated address. Survival
 across a later reset still requires ownership outside the reset interval.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

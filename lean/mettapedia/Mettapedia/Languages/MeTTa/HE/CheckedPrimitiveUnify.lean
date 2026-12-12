@@ -1,15 +1,21 @@
-import Mettapedia.Languages.MeTTa.HE.CheckedAnnotatedDecision
-import Mettapedia.Languages.MeTTa.HE.CheckedRawRecord
-import Mettapedia.Languages.MeTTa.HE.QueryBindingProjection
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CheckedAnnotatedDecision
+public import Mettapedia.Languages.MeTTa.HE.CheckedRawRecord
+public import Mettapedia.Languages.MeTTa.HE.QueryBindingProjection
 
 /-!
 # A checked primitive unification
 
 Run annotated unification once in the caller's frame. On success, an ordinary
 structural match supplies a record of the new constraints, including any
-reflexive aliases. No second merge or normalization of the caller is needed.
+reflexive aliases. The record joins the caller's in HE's form: a variable value
+becomes an equality.
 Running out of allowance in either operation supplies no branch.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -38,11 +44,12 @@ private theorem record_theory {target pattern : Atom} {record : Bindings} {allow
   rw [HEAtomEquationSatisfied, ← encodeModelAtom_applyTypeValuation, ← encodeModelAtom_applyTypeValuation,
     Spec.Match.SolutionTheory.encodeModelAtom_injective.eq_iff]
 
-private def renew (p : Policy) (before : Frame) (target pattern : Entry.Value) (output : Entry.Value.Environment)
+def renew (p : Policy) (before : Frame) (target pattern : Entry.Value) (output : Entry.Value.Environment)
     (annotated : Entry.Value.UnifyRel p.rebuilding before.environment target pattern output)
     (record : Bindings) {allowance : Nat} (selected : record ∈ matchAtoms target.erase pattern.erase allowance) :
     Decision p before target pattern :=
-  let combined : Bindings := ⟨record.assignments ++ before.bindings.assignments, record.equalities ++ before.bindings.equalities⟩
+  let combined : Bindings := Spec.Type.Presentation.BindingTheory.aliasConstraints
+    ⟨record.assignments ++ before.bindings.assignments, record.equalities ++ before.bindings.equalities⟩
   have candidate : UnifyCandidateRel target.erase pattern.erase before.bindings combined := by
     let model := presentedValuation (Entry.Value.eraseEnvironment output)
     have oldAndNew := (annotated.solutions before.certified.normal model).mp
@@ -62,7 +69,11 @@ private def renew (p : Policy) (before : Frame) (target pattern : Entry.Value) (
         rw [FreshPrivateMerge.match_support_iff selected name, match_support source name]
     have common := LogicalMergeRel.append_of_common_model
       ⟨model, (record_theory selected model).mpr oldAndNew.2, (before.certified.theory model).mp oldAndNew.1⟩
-    exact ⟨matched, source, (LogicalMergeRel.congr_inputs exactRecord (.refl before.bindings)).mp common⟩
+    have logical := (LogicalMergeRel.congr_inputs exactRecord (.refl before.bindings)).mp common
+    obtain ⟨valuation, satisfied⟩ := logical.2
+    exact ⟨matched, source, ⟨⟨(HEMergeRel.alias_agreement _).trans logical.1, valuation,
+        (Spec.Type.Presentation.BindingTheory.aliasConstraints_models _ valuation).mpr satisfied⟩,
+      HEMergeRel.alias_nonVariable _⟩⟩
   .matched ⟨combined, output, annotated.certifies before.certified candidate⟩ candidate annotated
 
 def check (p : Policy) (before : Frame) (target pattern : Entry.Value) (allowance : Nat) :
@@ -88,9 +99,10 @@ private theorem annotated_has_candidate {p : Policy} {before : Frame} {target pa
     rw [HEAtomEquationSatisfied, ← encodeModelAtom_applyTypeValuation, ← encodeModelAtom_applyTypeValuation,
       conditions.2]
   obtain ⟨matched, source, valid⟩ := Spec.Match.Completeness.exists_specMatch_of_solution equation
-  exact ⟨_, matched, source, LogicalMergeRel.append_of_common_model
+  obtain ⟨output, merged⟩ := (HEMergeRel.exists_iff_common_model matched before.bindings).mpr
     ⟨model, (specTypeBindingSatisfied_iff_heBindingSatisfied_translated model matched).mpr valid,
-      (before.certified.theory model).mp conditions.1⟩⟩
+      (before.certified.theory model).mp conditions.1⟩
+  exact ⟨output, matched, source, merged⟩
 
 /-- A source no-match verdict reaches the negative branch, rather than
 being inferred from exhaustion of the principal raw search. -/
@@ -141,16 +153,37 @@ theorem candidate_support {before : Frame} {target pattern : Entry.Value} {recor
   simp only [merged.support, match_support matched, resultSupport, List.mem_append]
   tauto
 
-private theorem source_of_checked {p : Policy} {before after : Frame} {target pattern : Entry.Value}
+/-- A record keeps HE's form when none of its values is a bare variable. -/
+def heForm (record : Bindings) : Bool :=
+  record.assignments.all fun entry => !Spec.Match.Merge.isVariableB entry.2
+
+theorem heForm_sound {record : Bindings} (checked : heForm record = true) :
+    Spec.Match.SolutionTheory.HEAssignmentsNonVariable record := by
+  intro key target stored
+  have value := List.all_eq_true.mp checked (key, .var target) stored
+  simp [Spec.Match.Merge.isVariableB] at value
+
+theorem heForm_complete {record : Bindings}
+    (shape : Spec.Match.SolutionTheory.HEAssignmentsNonVariable record) : heForm record = true := by
+  apply List.all_eq_true.mpr
+  rintro ⟨key, value⟩ stored
+  cases value with
+  | var target => exact (shape key target stored).elim
+  | symbol _ => rfl
+  | grounded _ => rfl
+  | expression _ => rfl
+
+theorem source_of_checked {p : Policy} {before after : Frame} {target pattern : Entry.Value}
     (annotated : Entry.Value.UnifyRel p.rebuilding before.environment target pattern after.environment)
-    (support : ∀ name, name ∈ specBindingVars after.bindings ↔ name ∈ resultSupport before target pattern) :
+    (support : ∀ name, name ∈ specBindingVars after.bindings ↔ name ∈ resultSupport before target pattern)
+    (shape : Spec.Match.SolutionTheory.HEAssignmentsNonVariable after.bindings) :
     UnifyCandidateRel target.erase pattern.erase before.bindings after.bindings := by
   obtain ⟨model, satisfies⟩ := after.certified.satisfiable
   have shared := (annotated.solutions before.certified.normal model).mp ((after.certified.theory model).mpr satisfies)
   have equation : HEAtomEquationSatisfied (fun name => encodeModelAtom (model name)) target.erase pattern.erase := by
     rw [HEAtomEquationSatisfied, ← encodeModelAtom_applyTypeValuation, ← encodeModelAtom_applyTypeValuation, shared.2]
   obtain ⟨record, matched, _⟩ := Spec.Match.Completeness.exists_specMatch_of_solution equation
-  refine ⟨record, matched, ⟨?_, ?_⟩, model, satisfies⟩
+  refine ⟨record, matched, ⟨⟨⟨?_, ?_⟩, model, satisfies⟩, shape⟩⟩
   · intro valuation
     rw [← after.certified.theory valuation, annotated.solutions before.certified.normal valuation,
       before.certified.theory valuation, Spec.Bindings.ScopeObservation.bindingSatisfied_append_iff]
@@ -179,8 +212,11 @@ def select (p : Policy) (before : Frame) (target pattern : Entry.Value) (record 
   let normal := actual.output_normal before.certified.normal
   let checked ← CheckedRawRecord.checkAgainst (Entry.Value.eraseEnvironment solved.val) normal
     (resultSupport before target pattern) record allowance
-  let reached : Frame := ⟨record, solved.val, checked.down.certified⟩
-  return ⟨reached, rfl, source_of_checked actual checked.down.support, actual⟩
+  if shape : heForm record = true then
+    let reached : Frame := ⟨record, solved.val, checked.down.certified⟩
+    return ⟨reached, rfl, source_of_checked actual checked.down.support (heForm_sound shape), actual⟩
+  else
+    none
 
 /-- Every finite source result can be selected with its exact raw
 bindings and annotated values, not just up to agreement of models. -/
@@ -199,6 +235,10 @@ theorem select_eventually {p : Policy} {before after : Frame} {target pattern : 
   rw [Option.attach_eq_some _ ⟨after.environment, solved allowance ((Nat.le_max_left ..).trans enough)⟩]
   dsimp only [Bind.bind, Option.bind]
   rw [checkedAt]
+  have shape : heForm after.bindings = true := by
+    obtain ⟨_, _, merged⟩ := licensed
+    exact heForm_complete merged.nonVariable
+  simp only [shape, dite_true]
   exact ⟨_, rfl, by cases after; rfl⟩
 
 theorem select_record_eventually (p : Policy) {before : Frame} {target pattern : Entry.Value} {record : Bindings}

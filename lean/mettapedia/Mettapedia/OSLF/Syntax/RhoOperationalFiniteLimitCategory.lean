@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedWithObjects
-import Mettapedia.OSLF.Syntax.RhoEventQuotientDescentBoundary
-import Mettapedia.OSLF.Syntax.RhoFreePresheafEvents
-import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
-import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Images
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedWithObjects
+public import Mettapedia.OSLF.Syntax.RhoEventQuotientDescentBoundary
+public import Mettapedia.OSLF.Syntax.RhoFreePresheafEvents
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Images
 
 /-!
 # A finite-limit setting for the authored rho operational graph
@@ -14,6 +16,9 @@ under finite limits places the actual graph and its image factorization in
 one finitely complete category. This is a concrete ambient construction; a
 free classifying property and cartesian closure require further work.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -176,7 +181,7 @@ def endpointMonoFactorisation : MonoFactorisation endpoints where
   e := incidence
   fac := endpoints_factorization
 
-private def ambientAlternative
+def ambientAlternative
     (alternative : MonoFactorisation endpoints) :
     MonoFactorisation
       (endpointsNatural rhoSourceWithDrop.toUnpositioned Srt.pr) where

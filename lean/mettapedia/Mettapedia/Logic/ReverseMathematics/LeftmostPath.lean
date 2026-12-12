@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ReverseMathematics.WeakKoenig
+module
+
+public import Mettapedia.Logic.ReverseMathematics.WeakKoenig
 
 /-!
 # Arithmetical comprehension proves weak König's lemma in Turing ideals
@@ -22,6 +24,8 @@ comprehension step and a computation step.
    from their code by primitive recursion with oracle queries
    (`leftmost_computableIn`), so it lies in the Turing ideal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TheoryProfileView
+module
+
+public import Mettapedia.GSLT.LanguageDef.TheoryProfileView
 
 /-!
 # Heterogeneous theory and authority translations
@@ -17,6 +19,9 @@ replay obligations.
 Formerly `Mettapedia.GSLT.LanguageDef.NIKHeterogeneousTheory`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKHeterogeneousTheory`; it is now `Mettapedia.GSLT.LanguageDef.HeterogeneousTheory`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

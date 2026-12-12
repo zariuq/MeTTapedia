@@ -1,3 +1,6 @@
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
 /-!
 # Exact Simulation Between `Machine.module` (CEK) and `Lower.module` (Structured C11 Control)
 
@@ -21,6 +24,8 @@ Negative control (`buggy_lower_skips_finally_breaks_sim`):
 Omitting `finally` execution on `break` provably breaks equivalence with `Machine.module`.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.Python.CoreLowerSimulation
@@ -37,7 +42,8 @@ inductive CoreExpr where
   | add (a b : CoreExpr)
   | sub (a b : CoreExpr)
   | lt (a b : CoreExpr)
-  deriving Repr, DecidableEq, BEq
+derive_exposed_repr _root_.Mettapedia.Languages.Python.CoreLowerSimulation.CoreExpr
+deriving instance DecidableEq, BEq for _root_.Mettapedia.Languages.Python.CoreLowerSimulation.CoreExpr
 
 /-- Core-IR statement waist shared by `Machine.module` and `Lower.module`. -/
 inductive CoreStmt where
@@ -54,7 +60,8 @@ inductive CoreStmt where
   | rethrow
   | tryCatch (body : CoreStmt) (excVar : Var) (handler : CoreStmt) (elseBody : CoreStmt)
   | tryFinally (body : CoreStmt) (fin : CoreStmt)
-  deriving Repr, DecidableEq, BEq
+derive_exposed_repr _root_.Mettapedia.Languages.Python.CoreLowerSimulation.CoreStmt
+deriving instance DecidableEq, BEq for _root_.Mettapedia.Languages.Python.CoreLowerSimulation.CoreStmt
 
 /-- Abrupt/normal completion carrier (mirrors `CettaCallOutcome` + `PY_PEND_*`). -/
 inductive Completion where
@@ -63,7 +70,8 @@ inductive Completion where
   | brk (l : Label)
   | cont (l : Label)
   | raise (e : Int)
-  deriving Repr, DecidableEq, BEq
+derive_exposed_repr _root_.Mettapedia.Languages.Python.CoreLowerSimulation.Completion
+deriving instance DecidableEq, BEq for _root_.Mettapedia.Languages.Python.CoreLowerSimulation.Completion
 
 /-- Runtime store: local variable environment + `vm->handled` active exception stack. -/
 structure State where

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.NaturalModelArithmetic
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLRealization
-import Mettapedia.Logic.HOL.BooleanFacts
+module
+
+public import Mettapedia.Languages.HOLLight.NaturalModelArithmetic
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLRealization
+public import Mettapedia.Logic.HOL.BooleanFacts
 
 /-!
 # Received primitive models for admitted constructor descriptions
@@ -10,6 +12,9 @@ index evaluation. Bool payloads use the proposition carrier through its two
 truth values. Empty payloads keep that ambient carrier with a false guard.
 These are semantic interpretations, not executable inverse adapters.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -116,7 +121,7 @@ variable (commands : List ProofExecution.Registered.Command) (after : ProofExecu
   (additionFacts : NaturalModelArithmetic.CachedFacts natural addition after)
   (other : OperatorFamilies.{w}) (assignment : Assignment.{w})
 
-private theorem cached_model {fact : Theorem} (known : fact ∈ after.cache)
+theorem cached_model {fact : Theorem} (known : fact ∈ after.cache)
     {formula : HOL.ClosedFormula Symbol}
     (translated : Translates [] fact.sequent.concl.term .prop formula) (closed : fact.sequent.hyp = ∅) :
     ((sourceReplayFrame commands after accepted).frame.model other assignment).models formula := by

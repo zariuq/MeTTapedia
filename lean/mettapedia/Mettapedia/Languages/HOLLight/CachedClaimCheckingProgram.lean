@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.ClaimCheckingProgram
-import Mettapedia.Languages.HOLLight.CachedClaimChecking
+module
+
+public import Mettapedia.Languages.HOLLight.ClaimCheckingProgram
+public import Mettapedia.Languages.HOLLight.CachedClaimChecking
 /-!
 # Computed instructions for original cached source-claim checking
 
@@ -11,6 +13,9 @@ bundled finiteness metadata during execution.
 The evaluator counts original transitions. Fuel and snapshot period are
 caller parameters, and snapshots preserve the complete configuration.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false

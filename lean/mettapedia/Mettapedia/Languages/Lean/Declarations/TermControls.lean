@@ -1,4 +1,7 @@
-import Mettapedia.Languages.Lean.Declarations.Terms
+module
+
+public import Mettapedia.Languages.Lean.Declarations.Terms
+public meta import Mettapedia.Languages.Lean.Declarations.Terms
 
 /-!
 # Controls for reading Lean terms
@@ -8,6 +11,8 @@ the case analysis it abbreviates: for an enumeration, for a recursive family
 and for a family with parameters.  A definition that only shares the name is
 read as itself.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -52,7 +57,7 @@ The same terms in both readings: a set reading refuses or erases what the Egal
 interpretation does not cover, a reading of syntax reads all of it. -/
 
 /-- The atom, with the proofs inside it, that a reading gives a closed term, or its refusal. -/
-def readWith (syntaxOnly : Bool) (e : Expr) : TermElabM String :=
+meta def readWith (syntaxOnly : Bool) (e : Expr) : TermElabM String :=
   withOptions (syntaxReading.set · syntaxOnly) do
     match ← (readTerm {} (← instantiateMVars e)).run with
     | .ok f => return f.atomWithProofs

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventMultiplicity
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
-import Mathlib.Logic.Equiv.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventMultiplicity
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
+public import Mathlib.Logic.Equiv.Basic
 
 /-!
 # Event-indexed execution and actual transform runs
@@ -9,6 +11,8 @@ An event choice is an admitted native candidate. The finite executions of
 this system are in bijection with the existing dependent runs, retaining their
 complete firing word and endpoint. This bridge makes no C refinement claim.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

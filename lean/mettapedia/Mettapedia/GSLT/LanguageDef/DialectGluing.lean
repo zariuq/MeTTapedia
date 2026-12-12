@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mathlib.Data.List.Nodup
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mathlib.Data.List.Nodup
 
 /-!
 # Gluing two extensions of one base presentation
@@ -18,6 +20,8 @@ A general obstruction is independent of the chosen operation: distinct
 constructors with the same label cannot both belong to a presentation with
 duplicate-free constructor labels.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.DialectGluing
 

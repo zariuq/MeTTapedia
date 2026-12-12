@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredRuleFamilyAlgebra
-import Mathlib.CategoryTheory.Limits.Shapes.Products
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredRuleFamilyAlgebra
+public import Mathlib.CategoryTheory.Limits.Shapes.Products
 
 /-!
 # A finite authored rule family as one event-graph polynomial
@@ -12,6 +14,8 @@ of every authored rule, including ordered premises under local binders.
 This identifies the general free-event problem with an initial-algebra
 problem. It does not assume that the target has such initial algebras.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

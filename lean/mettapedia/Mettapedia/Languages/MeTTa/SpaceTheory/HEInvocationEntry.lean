@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocused
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocused
 
 /-!
 # HE invocation and retained equation work
@@ -8,6 +10,9 @@ are different judgments. The first asks the current context. The
 second asks only the captured work and its activation. Grounded calls
 have a separate host authority and can change the world.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.StaticSpecification.Weakening
+module
+
+public import Mettapedia.Languages.Agda.StaticSpecification.Weakening
 
 /-!
 # Admissible substitution with retained typing evidence
@@ -8,6 +10,8 @@ for each image. Substitution on judgments is constructed by structural recursion
 on the given derivation; it is not added to the inductive inference rules.
 The composition functions do not assert equality of chosen derivation trees.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.StaticSpecification
 

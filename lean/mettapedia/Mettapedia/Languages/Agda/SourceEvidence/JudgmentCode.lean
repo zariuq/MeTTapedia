@@ -1,6 +1,10 @@
-import Mettapedia.Languages.Agda.SourceEvidence.RawCode
+module
+
+public import Mettapedia.Languages.Agda.SourceEvidence.RawCode
 
 /-! Scope-checked endpoints for the five frozen source judgment families. -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceEvidence.Codec
 open Mettapedia.Languages.Agda.StaticSpecification

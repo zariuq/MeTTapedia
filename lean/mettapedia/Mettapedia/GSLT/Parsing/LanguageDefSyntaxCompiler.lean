@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.GrammarInferenceExtraction
+module
+
+public import Mettapedia.GSLT.LanguageDef.GrammarInferenceExtraction
 
 /-!
 # Structural `LanguageDef` to scannerless syntax compilation
@@ -11,6 +13,9 @@ GSLT2Parse.  Concrete lexical classes and token spellings remain parameters.
 The principal integrity property is `compileItems_sourceSyntax`: successful
 compilation neither invents, drops, nor reorders an authored syntax item.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.LanguageDefSyntaxCompiler
 
@@ -75,7 +80,7 @@ def Presentation.literalCodepoints?
   let definition ← presentation.uniqueDefinition? name
   definition.body.literalCodepoints?
 
-private def literalLookupCanary : Presentation := {
+def literalLookupCanary : Presentation := {
   name := "LiteralLookupCanary"
   definitions := [{ name := "letter-a", body := .char 97 }]
   members := []
@@ -85,7 +90,7 @@ theorem literal_definition_lookup_positive :
     literalLookupCanary.literalCodepoints? "letter-a" = some [97] := by
   decide
 
-private def duplicateLiteralLookupCanary : Presentation := {
+def duplicateLiteralLookupCanary : Presentation := {
   name := "DuplicateLiteralLookupCanary"
   definitions := [
     { name := "letter-a", body := .char 97 },
@@ -207,7 +212,7 @@ theorem compileItems_sourceSyntax
                   ih rest restResult]
   exact mapM_preserves rule.syntaxPattern atoms compiled
 
-private def containsNonterminal : List StructuralAtom → Bool
+def containsNonterminal : List StructuralAtom → Bool
   | [] => false
   | .terminal _ _ :: rest => containsNonterminal rest
   | .nonterminal _ _ _ :: _ => true
@@ -245,7 +250,7 @@ def StructuralAtom.referenceAction : StructuralAtom → ReferenceAction
   | .terminal _ parserRef => { parserRef, retain := false }
   | .nonterminal _ _ parserRef => { parserRef, retain := true }
 
-private def hasRetainedAction (actions : List ReferenceAction) : Bool :=
+def hasRetainedAction (actions : List ReferenceAction) : Bool :=
   actions.any (fun action => action.retain)
 
 /-- Decode exactly the linear fragment emitted by `compileSequence`.
@@ -477,7 +482,7 @@ productions are intentionally absent. -/
 def grammarCategories (language : LanguageDef) : List String :=
   (language.terms.map (fun rule => rule.category)).eraseDups
 
-private def alternatives? : List Expr → Option Expr
+def alternatives? : List Expr → Option Expr
   | [] => none
   | [expression] => some expression
   | expression :: expressions => do
@@ -507,7 +512,7 @@ def CompiledRule.definition (binding : Binding)
   { name := binding.ruleRef rule.source.label
     body := rule.body }
 
-private def renderCodepoints : List Nat → String
+def renderCodepoints : List Nat → String
   | [] => "nil"
   | codepoint :: rest =>
       s!"(cons (cp {codepoint}) {renderCodepoints rest})"

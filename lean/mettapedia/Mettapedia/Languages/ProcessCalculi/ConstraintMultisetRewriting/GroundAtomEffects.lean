@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ProgramAdequacy
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Step
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ProgramAdequacy
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Step
 
 /-!
 # Exact bag effects of closed-atom rules
@@ -8,6 +10,8 @@ A rule takes distinct occurrences, reads from what it does not take, and
 tests the original population. Its effect does not depend on the addresses
 of the occurrences. Equal atoms are not identified with one another.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

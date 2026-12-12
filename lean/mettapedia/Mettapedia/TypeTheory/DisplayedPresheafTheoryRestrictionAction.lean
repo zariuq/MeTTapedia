@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.DisplayedPresheafTheoryRestriction
-import Mettapedia.TypeTheory.DisplayedPresheafSigmaFunctor
-import Mettapedia.TypeTheory.DependentProductRestrictionAction
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafTheoryRestriction
+public import Mettapedia.TypeTheory.DisplayedPresheafSigmaFunctor
+public import Mettapedia.TypeTheory.DependentProductRestrictionAction
 
 /-!
 # Natural dependent-type comparisons for theory restriction
@@ -10,6 +12,9 @@ Comprehension reassociation identifies the restricted dependent codomain.
 The sum comparison is invertible and the product comparison is colax; both
 are natural in the supplied maps of evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

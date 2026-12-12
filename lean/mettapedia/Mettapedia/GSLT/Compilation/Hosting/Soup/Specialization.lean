@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Compiler
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Compiler
 
 /-!
 # Specializing a taken unknown at the formers of members
@@ -17,6 +19,9 @@ made member, by each former of a member applied to fresh unknowns, one reaction 
 
 What specializing keeps (the same reactions of soups, every taken member headed) is in `SpecializationLaws`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

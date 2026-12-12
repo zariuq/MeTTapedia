@@ -1,5 +1,7 @@
-import Mettapedia.Languages.GF.WorldModelSemantics
-import Mettapedia.PLN.Evidence.IdentityEvidence
+module
+
+public import Mettapedia.Languages.GF.WorldModelSemantics
+public import Mettapedia.PLN.Evidence.IdentityEvidence
 
 /-!
 # GF Identity BinaryEvidence Semantics
@@ -10,6 +12,9 @@ The extension is conservative by design:
 - when `enabled = false`, atom/formula semantics coincide with the existing
   `WorldModelSemantics` definitions.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.IdentityEvidenceSemantics
 

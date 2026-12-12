@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSubstitutionReadout
-import Mettapedia.TypeTheory.ContextualSumReadout
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSubstitutionReadout
+public import Mettapedia.TypeTheory.ContextualSumReadout
 
 /-!
 # Interpreting the authored dependent-pair context map
@@ -9,6 +11,9 @@ component variables. Its authored packing substitution therefore evaluates
 to the independently constructed sum-comprehension comparison. Opening both
 component binders retains the supplied dependent second section.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

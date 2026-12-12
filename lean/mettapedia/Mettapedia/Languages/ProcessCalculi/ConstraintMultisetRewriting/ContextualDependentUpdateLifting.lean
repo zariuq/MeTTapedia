@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUpdate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUpdate
 
 /-!
 # Solver updates beneath later dependent declarations
@@ -9,6 +11,8 @@ solution factors through the lifted answer. Its newest component is retained
 and retyped by the equality of the prefix substitutions; no independence of
 A, closed inhabitant, or equality of raw solution codes is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

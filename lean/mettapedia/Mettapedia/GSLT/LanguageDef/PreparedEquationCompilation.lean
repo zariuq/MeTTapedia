@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ExactRuleSelectorCompilation
-import Mettapedia.GSLT.LanguageDef.FirstOrderFrameCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ExactRuleSelectorCompilation
+public import Mettapedia.GSLT.LanguageDef.FirstOrderFrameCompilation
 
 /-!
 # Prepared equation compilation
@@ -14,6 +16,8 @@ ordered parameter/argument relation.  The main theorem proves that slot
 execution agrees with template instantiation for every such model.  Missing
 body variables and repeated parameters fail closed during compilation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.PreparedEquationCompilation
 

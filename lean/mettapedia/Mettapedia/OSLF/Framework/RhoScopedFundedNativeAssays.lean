@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoScopedNativeRateHistory
-import Mettapedia.OSLF.Framework.RhoScopedReactionAssayReceipts
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopedNativeRateHistory
+public import Mettapedia.OSLF.Framework.RhoScopedReactionAssayReceipts
 
 /-!
 # Configured original reaction funding followed by paid target inspection
@@ -14,6 +16,9 @@ completed inspection; it does not follow from a native certificate or a funded
 reaction alone. These are the declared resource and instruction presentations,
 not an implementation cost claim or a covariance theorem for arbitrary tests.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

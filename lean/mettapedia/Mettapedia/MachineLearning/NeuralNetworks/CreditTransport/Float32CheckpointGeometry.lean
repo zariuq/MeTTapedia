@@ -1,7 +1,9 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32CheckpointMatrix
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32AffineReplayCertificate
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.SiLUTransitionBounds
-import Mathlib.Tactic
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32CheckpointMatrix
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32AffineReplayCertificate
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.SiLUTransitionBounds
+public import Mathlib.Tactic
 
 /-!
 # Checkpoint-bound affine and SiLU geometry
@@ -15,6 +17,9 @@ The entrywise sums are deliberately conservative.  Their role is to make the
 numeric certificate reducible to exact finite arithmetic, not to approximate
 a spectral computation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

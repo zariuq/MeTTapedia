@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingEditRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingEditRenaming
 
 /-!
 # Transporting an actual raw exit from a binding scope
@@ -7,6 +9,9 @@ The same map acts on the visibility test, the exposure order, and
 every removal preference. An exit transports the surviving classes
 and their refreshed payloads, not just the names in the returned term.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

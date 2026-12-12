@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.ObservedMaterialization
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraMaterialReadout
+module
+
+public import Mettapedia.GSLT.Logic.ObservedMaterialization
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraMaterialReadout
 
 /-!
 # Declared observations of actual contextual coalgebras
@@ -19,6 +21,9 @@ and formula interpretation are constructed without selecting presentations.
 Predecessor observations need a two-sided declared system; none are inferred
 from this future-only coalgebra.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.Instances.MeTTaFamily.Presentations
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Inhabitation
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.Languages.MeTTa.HE.HELanguageDef
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.MeTTaFamily.Presentations
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Inhabitation
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.Languages.MeTTa.HE.HELanguageDef
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

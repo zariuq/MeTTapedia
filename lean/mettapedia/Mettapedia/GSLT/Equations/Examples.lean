@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Equations
-import Mettapedia.InformationTheory.RelationStoreRentOrBuy
+module
+
+public import Mettapedia.GSLT.Equations
+public import Mettapedia.InformationTheory.RelationStoreRentOrBuy
 
 /-! # Examples for choosing an equation-aware layout
 
@@ -7,6 +9,9 @@ Each example uses the same operations as the proofs, not a second model of
 the examples. The numeric examples count postings, tuples, or encoded bits;
 they are not measurements in a particular runtime.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -21,19 +26,19 @@ inductive Symbol where
   | cold | warm | humid | pair | other
   deriving DecidableEq
 
-private def key : Symbol → Nat
+def key : Symbol → Nat
   | .cold | .warm => 0
   | .humid => 1
   | .pair => 2
   | .other => 3
 
-private def pattern : Atomic.Pattern Symbol Nat :=
+def pattern : Atomic.Pattern Symbol Nat :=
   .app (.app (.sym (.inl .pair)) (.sym (.inr 0))) (.sym (.inr 0))
 
-private def row (a b : Symbol) : GTerm Symbol :=
+def row (a b : Symbol) : GTerm Symbol :=
   .app (.app (.sym .pair) (.sym a)) (.sym b)
 
-private def readBack (a b : Symbol) : Option (GTerm Symbol) :=
+def readBack (a b : Symbol) : Option (GTerm Symbol) :=
   (matchFrom key pattern (row a b) (fun _ => none)).bind (fun env => env 0)
 
 /-- Cold and Warm match the same variable, but the first actual spelling
@@ -51,7 +56,7 @@ theorem plain_matching_does_not_assume_theory :
     (matchFrom id pattern (row .cold .warm) (fun _ => none)).isNone = true :=
   rfl
 
-private def seen (rs : List (GTerm Symbol)) : Nat :=
+def seen (rs : List (GTerm Symbol)) : Nat :=
   (rs.filter fun r => (matchFrom key pattern r (fun _ => none)).isSome).length
 
 /-- An occurrence count is not a count of classes or distinct payloads. -/
@@ -66,7 +71,7 @@ theorem candidate_wildcards_do_not_split_an_alias :
       (matchFrom key pattern (row .cold .warm) (fun _ => none)).isSome = true :=
   ⟨rfl, rfl, rfl⟩
 
-private def nestedLiterals : Nat → Atomic.Pattern Bool Unit
+def nestedLiterals : Nat → Atomic.Pattern Bool Unit
   | 0 => .sym (.inr ())
   | n + 1 => .app (.sym (.inl false)) (nestedLiterals n)
 
@@ -115,7 +120,7 @@ def index : Catalogue sig Id where
 
 def pattern : Term sig := .op .schema (fun _ => .op .range (fun i => .var i.val))
 
-private def supplied (i : Nat) : Id := if i = 0 then 2 else if i = 1 then 3 else 4
+def supplied (i : Nat) : Id := if i = 0 then 2 else if i = 1 then 3 else 4
 
 theorem inner_recipe_finds_the_aliased_row :
     index.roots supplied pattern = {0} := by decide +kernel
@@ -137,7 +142,7 @@ theorem a_head_bit_may_be_a_false_positive :
     decide +kernel
   exact missing ((index.mem_roots_iff _ _ _).mpr fake)
 
-private def withoutRange : Catalogue sig Id where
+def withoutRange : Catalogue sig Id where
   rows
     | .range => []
     | f => index.rows f
@@ -202,20 +207,20 @@ namespace CyclicRecipes
 
 open UniversalAlgebra RecipeMatching
 
-private def sig : Signature where
+def sig : Signature where
   Operation := Bool
   arity h := if h then 1 else 0
 
-private def a : Term sig := .op false Fin.elim0
-private def f (t : Term sig) : Term sig := .op true (fun _ => t)
-private def iter : Nat → Term sig
+def a : Term sig := .op false Fin.elim0
+def f (t : Term sig) : Term sig := .op true (fun _ => t)
+def iter : Nat → Term sig
   | 0 => a
   | n + 1 => f (iter n)
 
-private def graph : Catalogue sig (Fin 1) where
+def graph : Catalogue sig (Fin 1) where
   rows _ := [(0, fun _ => 0)]
 
-private def equations : EquationSystem sig := ⟨[(f a, a)]⟩
+def equations : EquationSystem sig := ⟨[(f a, a)]⟩
 
 /-- The cycle is finite storage for arbitrarily deep requested patterns.
 Recursion is on the request; it never enumerates the members of the class. -/
@@ -246,14 +251,14 @@ namespace Reconciliation
 
 open UniversalAlgebra RecipeMatching ClassChange
 
-private def sig : Signature where
+def sig : Signature where
   Operation := Unit
   arity _ := 1
 
-private def graph : Catalogue sig (Fin 4) where
+def graph : Catalogue sig (Fin 4) where
   rows _ := [(2, fun _ => 0), (3, fun _ => 1)]
 
-private def collapseInputs (old : Fin 4) : Fin 4 :=
+def collapseInputs (old : Fin 4) : Fin 4 :=
   if old = 1 then 0 else old
 
 /-- Before the merge, f(0) and f(1) may have different parents. After
@@ -287,8 +292,8 @@ theorem numeric_aliases_are_values :
   apply (consecutive_eq_clique _ _ _).mpr
   exact Relation.EqvGen.rel _ _ (by decide)
 
-private def separate : Bool → Bool → Prop := Eq
-private def terminal : Unit → Unit → Prop := Eq
+def separate : Bool → Bool → Prop := Eq
+def terminal : Unit → Unit → Prop := Eq
 
 private theorem no_bool_cross {x y : Bool} (p : Reach separate x y) : x = y := by
   induction p with
@@ -324,16 +329,16 @@ theorem binary_dimensions (n : Nat) :
   rw [length_products]
   simp
 
-private def sig : Signature where
+def sig : Signature where
   Operation := Unit
   arity _ := 2
 
-private def pair (x y : Fin 3) : Fin 2 → Fin 3 := fun i => if i.val = 0 then x else y
+def pair (x y : Fin 3) : Fin 2 → Fin 3 := fun i => if i.val = 0 then x else y
 
-private def diagonalTrap : Catalogue sig (Fin 3) where
+def diagonalTrap : Catalogue sig (Fin 3) where
   rows _ := [(2, pair 0 1), (2, pair 1 0)]
 
-private def query (v : Nat) : Term sig := .op () (fun i => .var (if i.val = 0 then 0 else v))
+def query (v : Nat) : Term sig := .op () (fun i => .var (if i.val = 0 then 0 else v))
 
 /-- Two unequal choices satisfy the linear pattern. Dropping the repeated
 variable equality wrongly counts two derivations of the diagonal pattern,
@@ -369,7 +374,7 @@ namespace Layout
 open SelectiveCursor PostingInformation OccurrenceRuns
 open scoped BigOperators
 
-private def alternating (n : Nat) (second : Bool) : List Nat :=
+def alternating (n : Nat) (second : Bool) : List Nat :=
   List.range' (if second then 1 else 0) n 2
 
 /-- Exactly two key requests for two raw labels, even if there are many
@@ -406,7 +411,7 @@ theorem distinct_label_churn (n : Nat) :
   rw [← count_eq_read (fun i => [i]) (fun _ => 1) (List.range (2*n)) (by simp)]
   simp [count]
 
-private def extraWork (materialize : Bool) (perRead setup reads : Nat) : Nat :=
+def extraWork (materialize : Bool) (perRead setup reads : Nat) : Nat :=
   if materialize then setup else reads * perRead
 
 /-- Same fanout and setup cost; changing how long the class lasts changes

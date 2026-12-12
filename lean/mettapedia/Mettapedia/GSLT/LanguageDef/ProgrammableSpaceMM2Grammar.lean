@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MatchingBatch
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MatchingBatch
 
 /-!
 # The admitted native MM2 input and sink grammar
@@ -19,6 +21,9 @@ syntax, not the MORK kernel.  Rows are matched one way and sinks are finalized i
 their authored order, as in the support model (`Space`); the kernel (`Mainline`)
 unifies patterns with stored atoms and writes the instances of every `+` sink first.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObservationEntry
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObservationEntry
 
 /-!
 # From encoded equations to one complete collection
@@ -9,6 +11,8 @@ resolution supplies the meaning and bounds of the physical
 occurrence window. The collection does not read or work around a
 failed resolution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4500000
@@ -168,7 +172,8 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
       intro byte read written
       obtain ⟨i, touched⟩ := rooted byte written
       exact Finset.disjoint_left.mp (outsideRoots i) read touched⟩)
-  change NativeObservationEntry.Routed symbols d rootRegion term map agenda trail image base start refused src.operands middle src.solution at arrived
+  change NativeObservationEntry.Routed symbols d rootRegion term map agenda trail image base start refused src.operands
+    problem.terms middle src.solution at arrived
   cases verdict : src.solution with
   | none =>
     rw [verdict] at arrived
@@ -180,7 +185,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     exact ⟨middle, first, scratch, rootWrites, ∅, ran, all, changed, rooted, Covered.empty _, source, arrived⟩
   | some answer =>
     rw [verdict] at arrived
-    obtain ⟨graph, roots, input, decoded, ⟨atBody⟩⟩ := arrived
+    obtain ⟨graph, roots, input, decoded, -, ⟨atBody⟩⟩ := arrived
     have shape : roots.size = src.patterns.length + src.atoms.length :=
       RootedObserverLayout.read_width symbols graph roots src.patterns src.atoms answer decoded
     let request := src.entered answer
@@ -199,3 +204,5 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
       all, .union changed (shared.symm ▸ writes), rooted, marked, source, outcome, test, endpoint⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeFirstCollect
+
+end

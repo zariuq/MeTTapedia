@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.KernelRoundsStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.KernelRoundsStep
 
 /-!
 # Finite stabilization depth and round optimality
@@ -8,6 +10,8 @@ maximum of minimum derivation depths. The result concerns completed set outcomes
 It is not a statement about bag termination, execution history or the cost of
 enumerating every match in a round.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -101,20 +105,20 @@ variable {signature : LPSignature} [DecidableEq signature.vars]
 
 theorem every_terminal_iff_depth (slots : signature.vars ≃ Nat) (timing : SetStore.AskTiming)
     (pure : ∀ rule ∈ P, Propagates rule)
-    (rules : List (Rule (Terms (Term signature)))) (covers : ∀ rule ∈ P, rule ∈ rules)
+    (sites : List P.Site) (covers : ∀ i, i ∈ sites)
     (execution : Nat → Finset (Term signature)) (ground : GroundRows (execution 0))
     (advances : ∀ n, EveryAdvance timing P (execution n) (execution (n + 1)))
     (finite : (SetStoreClosure.closure (consequence (P := P)) (execution 0)).Finite) (n : Nat) :
     TerminalWith .every timing P (execution n) ↔
       closureDepth (consequence (P := P)) (execution 0) finite ≤ n := by
-  have actual := every_run_stage slots timing pure rules covers execution ground advances n
-  rw [discipline_terminal_iff_closed slots .every timing _ actual.1 pure rules covers
+  have actual := every_run_stage slots timing pure sites covers execution ground advances n
+  rw [discipline_terminal_iff_closed slots .every timing _ actual.1 pure sites covers
     (by intro impossible; cases impossible), closed_iff_immediate, actual.2,
     closureDepth_le_iff, stage_eq_closure_iff_fixed]
 
 theorem every_steps_exactly (slots : signature.vars ≃ Nat) (timing : SetStore.AskTiming)
     (pure : ∀ rule ∈ P, Propagates rule)
-    (rules : List (Rule (Terms (Term signature)))) (covers : ∀ rule ∈ P, rule ∈ rules)
+    (sites : List P.Site) (covers : ∀ i, i ∈ sites)
     (execution : Nat → Finset (Term signature)) (ground : GroundRows (execution 0))
     (advances : ∀ n, EveryAdvance timing P (execution n) (execution (n + 1)))
     (finite : (SetStoreClosure.closure (consequence (P := P)) (execution 0)).Finite) :
@@ -122,11 +126,11 @@ theorem every_steps_exactly (slots : signature.vars ≃ Nat) (timing : SetStore.
         (execution (closureDepth (consequence (P := P)) (execution 0) finite)) ∧
       ∀ k, k < closureDepth (consequence (P := P)) (execution 0) finite →
         DisciplinedStep .every timing P (execution k) (execution (k + 1)) := by
-  refine ⟨(every_terminal_iff_depth slots timing pure rules covers execution ground advances finite _).mpr le_rfl, ?_⟩
+  refine ⟨(every_terminal_iff_depth slots timing pure sites covers execution ground advances finite _).mpr le_rfl, ?_⟩
   intro k earlier
   rcases advances k with transition | ⟨_, terminal⟩
   · exact transition
-  · have late := (every_terminal_iff_depth slots timing pure rules covers execution ground advances finite k).mp terminal
+  · have late := (every_terminal_iff_depth slots timing pure sites covers execution ground advances finite k).mp terminal
     omega
 
 theorem no_discipline_finishes_earlier (discipline : Discipline) (timing : SetStore.AskTiming)

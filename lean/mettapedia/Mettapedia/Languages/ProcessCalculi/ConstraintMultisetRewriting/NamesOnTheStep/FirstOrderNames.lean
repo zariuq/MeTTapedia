@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.IssuedNames
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.IssuedNames
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
 
 /-!
 # Names on the first-order step
@@ -19,6 +21,8 @@ firing's own terms, or from the label of an occurrence it selected, which was pr
 (`firstOrder_result_subset`). The issuing theory of `IssuedNames` therefore applies to the
 first-order step with every action, ground or not.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

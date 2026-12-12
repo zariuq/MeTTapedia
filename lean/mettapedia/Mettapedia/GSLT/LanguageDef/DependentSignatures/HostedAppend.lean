@@ -1,7 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.GroundProgram
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.CorpusSteps
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
+module
 
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.GroundProgram
+import all Mettapedia.GSLT.LanguageDef.DependentSignatures.GroundProgram
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.CorpusSteps
+import all Mettapedia.GSLT.LanguageDef.DependentSignatures.CorpusSteps
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mathlib.Data.Multiset.Defs
 /-! # Executable Transform replay of the authored AppendCons row
 
 Append a one-element vector of naturals to the empty vector.
@@ -9,6 +17,9 @@ The target exposes the recursive call before it reduces. Substituting
 a natural number for the second vector fails in the argument checker,
 even when the other evidence is copied from the accepted receipt.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

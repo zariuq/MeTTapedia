@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.CanonicalCompiledRuleShapeAdmission
-import Mettapedia.OSLF.Syntax.ResultSortedScopedFreeModel
-import Mettapedia.OSLF.Syntax.CanonicalScopedOperationalClassification
+module
+
+public import Mettapedia.OSLF.Syntax.CanonicalCompiledRuleShapeAdmission
+public import Mettapedia.OSLF.Syntax.ResultSortedScopedFreeModel
+public import Mettapedia.OSLF.Syntax.CanonicalScopedOperationalClassification
 
 /-!
 # One-fuel admission from whole-language compilation
@@ -11,6 +13,9 @@ endpoints also carry the authored result type, the whole tree lifts to the
 result-sorted free algebra and erases to precisely the original firing.
 This theorem does not infer endpoint typing from execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

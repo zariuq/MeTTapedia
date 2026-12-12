@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Injectivity
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Injectivity
 
 /-!
 # Weak-head normalization
@@ -9,6 +11,8 @@ the normal forms it admits (universes, neutral terms, heads, functions, pairs,
 reflexivity, constructor forms) do not reduce. By the fundamental lemma, every
 typed term and every type of a formed context is weakly head normalizing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

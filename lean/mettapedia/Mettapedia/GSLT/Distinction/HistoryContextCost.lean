@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.HistoryContextTwoSided
-import Mettapedia.GSLT.Distinction.HistoryCoverageControls
+module
+
+public import Mettapedia.GSLT.Distinction.HistoryContextTwoSided
+public import Mettapedia.GSLT.Distinction.HistoryCoverageControls
 
 /-!
 # Costs in context: the counterexample and two repairs
@@ -45,6 +47,9 @@ criterion is one of its own clauses.
 
 **Choice.**  Every declaration of this module is free of `Classical.choice`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

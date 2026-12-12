@@ -1,4 +1,7 @@
-import Mettapedia.Machines.DemandBoundary
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Machines.DemandBoundary
 
 /-!
 # candidate native context refinement
@@ -12,6 +15,8 @@ The result is a structural runtime refinement only.  It does not identify a
 runtime context with a typing context or establish Curry--Howard soundness.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.NativeContextRefinement
 
 open Mettapedia.Machines.DemandBoundary
@@ -22,7 +27,8 @@ inductive NativeContext (Name Ref : Type*) where
   | empty
   | frame (parent : NativeContext Name Ref) (key : Name) (ref : Ref)
       (storedDepth : Nat)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PrimeCandidates.NativeContextRefinement.NativeContext
 
 namespace NativeContext
 
@@ -78,13 +84,15 @@ def translateLookup (cellOf : Ref → Cell) (originOf : Ref → Origin)
 structure NativeViewEntry (Name Ref : Type*) where
   key : Name
   ref : Ref
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PrimeCandidates.NativeContextRefinement.NativeContext.NativeViewEntry
 
 structure NativeWindow (Name Ref : Type*) where
   shown : Nat
   total : Nat
   entries : List (NativeViewEntry Name Ref)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PrimeCandidates.NativeContextRefinement.NativeContext.NativeWindow
 
 /-- The native bounded view enumerates newest frames and retains references
 only until the explicit public interpretation below. -/

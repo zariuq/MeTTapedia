@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeDeclarationSpineReplay
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeDeclarationSpineReplay
 
 /-!
 # Substitution of declaration-spine descriptions
@@ -8,6 +10,9 @@ ordered argument/domain description does too. These statements transport
 successful descriptions; arbitrary substitution can expose additional spines
 where a free variable previously prevented declaration-rooted description.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

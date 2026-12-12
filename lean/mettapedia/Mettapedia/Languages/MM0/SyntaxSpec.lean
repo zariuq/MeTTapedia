@@ -1,5 +1,7 @@
-import Lean.Data.Json
-import MeTTailCore.Crypto.SHA256
+module
+
+public import Lean.Data.Json
+public import MeTTailCore.Crypto.SHA256
 
 /-!
 # MM0 Syntax Metadata Profile
@@ -19,6 +21,8 @@ proofs, or establish SemanticService hosting. Consequently these records are met
 a syntax authority. Those stronger claims require executable GSLT
 presentations and correspondence theorems to the upstream languages.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MM0.SyntaxMetadata
 

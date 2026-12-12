@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaIntegerProviderExecution
-import Mettapedia.GSLT.Parsing.PlainBnfGeneratedPeTTaDispatch
+module
+
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaIntegerProviderExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfGeneratedPeTTaDispatch
 
 /-!
 # Full-fixture dispatch for the actual generated Integer providers
@@ -10,6 +12,9 @@ Integer bindings. The existing body-execution theorem then applies to whole
 calls. Mathematical integers, the frozen fixture and selected execution model
 remain explicit; this is not installed-runtime or machine-overflow adequacy.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.GeneratedPeTTaIntegerProviderDispatch
 
@@ -31,7 +36,7 @@ theorem providerRows_count : providerRows.length = 4 := rfl
 def row (occurrence : Fin 4) : Nat × SExpr :=
   providerRows[occurrence.val]'(by rw [providerRows_count]; exact occurrence.isLt)
 
-private theorem row_is_equation (occurrence : Fin 4) : (equation? (row occurrence).2).isSome = true := by
+theorem row_is_equation (occurrence : Fin 4) : (equation? (row occurrence).2).isSome = true := by
   fin_cases occurrence <;> rfl
 
 def head (occurrence : Fin 4) : SExpr :=

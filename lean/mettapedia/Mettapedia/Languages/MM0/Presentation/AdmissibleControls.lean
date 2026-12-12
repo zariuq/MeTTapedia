@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MM0.Presentation.AdmissibleCorrespondence
+module
+
+public import Mettapedia.Languages.MM0.Presentation.AdmissibleCorrespondence
 
 /-! # Whole-computation controls for authored MM0 admissibility -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -12,10 +17,10 @@ open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 local notation "P" => admissibleProgram
 local notation "H" => computationalHost
 
-private def table : SignatureTable :=
+def table : SignatureTable :=
   [(0, ⟨[.regular 0 ∅], 1, ∅⟩), (1, ⟨[], 1, ∅⟩), (2, ⟨[.bound 0], 1, ∅⟩)]
-private def independent : Context := [.bound 0, .regular 1 ∅]
-private def dependent : Context := [.bound 0, .regular 1 {0}]
+def independent : Context := [.bound 0, .regular 1 ∅]
+def dependent : Context := [.bound 0, .regular 1 {0}]
 
 private theorem checked (formal target : Context) (expressions : List Preterm) (result : Bool)
     (calculation : Substitution.checkAdmissible (signatureOf table) formal target expressions = result) :

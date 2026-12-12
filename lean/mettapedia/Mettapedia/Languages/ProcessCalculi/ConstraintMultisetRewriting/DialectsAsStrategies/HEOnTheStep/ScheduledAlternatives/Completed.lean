@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.ScheduledAlternatives
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.ScheduledAlternatives
 
 /-!
 # Compositional completion of ordered alternatives
@@ -10,6 +12,8 @@ These are recursive evaluation judgments, not paths of the agenda
 machine. The correspondence recovers the boundary between a subtree and
 the older work from any complete agenda run.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

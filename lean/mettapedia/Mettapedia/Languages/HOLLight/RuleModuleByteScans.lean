@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.RuleModuleReader
+module
+
+public import Mettapedia.Languages.HOLLight.RuleModuleReader
 
 /-!
 # Generic byte-scan and word-conversion block bindings
@@ -23,6 +25,8 @@ representations (`rc_slices.h`, `rc_slices.c`, `rc_nat.h`, `rc_bytes.h`):
 Every theorem is parameterized by the generic byte/slice models in `RuleModuleReader` so any
 text or binary GSLT reader (MM0, Megalodon, TPTP, etc.) can bind these components directly.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.HOLLight.RuleModuleByteScans
 

@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzLocalizedStreamFunction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzLocalizedStreamFunction
 
 /-!
 # Regression checks for localized Schwartz stream-function data
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

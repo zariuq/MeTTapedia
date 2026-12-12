@@ -1,7 +1,9 @@
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.Basic
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.ReynoldsStressObstruction
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.EnergyInequalityObstruction
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.CriticalScalingObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.Basic
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.ReynoldsStressObstruction
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.EnergyInequalityObstruction
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.CriticalScalingObstruction
 
 /-!
 # Navier-Stokes averaged-equation obstruction packet
@@ -9,6 +11,8 @@ import Mettapedia.FluidDynamics.NavierStokes.Scaling.CriticalScalingObstruction
 This module consolidates the current finite-energy/BKM route's four
 averaged-equation compatibility obstructions into one route-level packet.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

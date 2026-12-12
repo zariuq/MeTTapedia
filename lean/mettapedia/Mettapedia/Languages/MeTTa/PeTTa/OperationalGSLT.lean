@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
-import Mettapedia.OSLF.NativeTypes.Semantics.Families
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+public import Mettapedia.OSLF.NativeTypes.Semantics.Families
 
 /-!
 # PeTTa execution as an OSLF-generating GSLT
@@ -15,6 +17,9 @@ transition. The selected-rewrite view, a GSLT built from the `CoreDecl` relation
 fragment simulation, not a renaming.
 -/
 
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.OperationalGSLT
 
@@ -287,22 +292,22 @@ theorem orderedOutput_forall_iff {α : Type*} (program : Program)
 
 namespace OrderedOutputControls
 
-private def readExpression (value : Atom) (values : List Atom) : Prop := value = .expression values
+def readExpression (value : Atom) (values : List Atom) : Prop := value = .expression values
 
-private theorem readExpression_functional (value : Atom) (first second : List Atom)
+theorem readExpression_functional (value : Atom) (first second : List Atom)
     (firstRead : readExpression value first) (secondRead : readExpression value second) : first = second :=
   Atom.expression.inj (firstRead.symm.trans secondRead)
 
-private def quotedConfiguration (state : Effects.State) (values : List Atom) : Configuration :=
+def quotedConfiguration (state : Effects.State) (values : List Atom) : Configuration :=
   {state, control := .evaluate [] (.expression [.symbol "quote", .expression values])}
 
-private def quotedWitness (program : Program) (state : Effects.State) (values : List Atom) :
+def quotedWitness (program : Program) (state : Effects.State) (values : List Atom) :
     (pureSingletonOutput program).Family (quotedConfiguration state values) :=
-  pureSingleton_of_returns program [] state _ _ (by
+  pureSingleton_of_returns program [] state (.expression [.symbol "quote", .expression values]) (.expression values) (by
     simpa only [Mettapedia.Languages.ProcessCalculi.MORK.applySubst_nil] using
       quote_returns program [] state (.expression values))
 
-private def quotedOccurrence (program : Program) (state : Effects.State)
+def quotedOccurrence (program : Program) (state : Effects.State)
     (values : List Atom) (index : Nat) (value : Atom) (present : values[index]? = some value) :
     (orderedOutput program readExpression).Family (quotedConfiguration state values) :=
   orderedOutputEquiv program readExpression readExpression_functional _

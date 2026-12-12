@@ -48,6 +48,41 @@ theorem live_prefix {s t : V} (h : Path start s) (k : Path s t) :
   | nil => exact id
   | cons _ _ ih => exact fun valid => ih valid.1
 
+/-- A policy for taking the first report along the selected history.
+The underlying policy still orders or permits competing occurrences. -/
+def stopAtReport : Policy start O where
+  permit h e := p.permit h e ∧ ¬ ∃ o, p.publish h o
+  publish h := p.publish h
+
+def noEarlierReport (p : Policy start O) : {s : V} → Path start s → Prop
+  | _, .nil => True
+  | _, .cons h _ => p.noEarlierReport h ∧ ¬ ∃ o, p.publish h o
+
+theorem live_stopAtReport {s : V} (h : Path start s) :
+    p.stopAtReport.Live h ↔ p.Live h ∧ p.noEarlierReport h := by
+  induction h with
+  | nil => simp [Live, noEarlierReport]
+  | cons h e ih =>
+    change (p.stopAtReport.Live h ∧ p.permit h e ∧ ¬ ∃ o, p.publish h o) ↔
+      (p.Live h ∧ p.permit h e) ∧ p.noEarlierReport h ∧ ¬ ∃ o, p.publish h o
+    rw [ih]
+    exact ⟨fun ⟨⟨live, quiet⟩, permit, silent⟩ => ⟨⟨live, permit⟩, quiet, silent⟩,
+      fun ⟨⟨live, permit⟩, quiet, silent⟩ => ⟨⟨live, quiet⟩, permit, silent⟩⟩
+
+/-- A report from this policy is a report of the underlying policy with
+no report at a proper prefix of its history. -/
+theorem reports_stopAtReport {s : V} (h : Path start s) (o : O) :
+    p.stopAtReport.Reports h o ↔ p.Reports h o ∧ p.noEarlierReport h := by
+  change (p.stopAtReport.Live h ∧ p.publish h o) ↔ (p.Live h ∧ p.publish h o) ∧ p.noEarlierReport h
+  rw [live_stopAtReport]
+  exact ⟨fun ⟨⟨live, quiet⟩, report⟩ => ⟨⟨live, report⟩, quiet⟩,
+    fun ⟨⟨live, report⟩, quiet⟩ => ⟨⟨live, quiet⟩, report⟩⟩
+
+theorem stopAtReport_blocks {s t : V} {h : Path start s} {o : O}
+    (reported : p.Reports h o) (following : s ⟶ t) : ¬ p.stopAtReport.Live (h.cons following) := by
+  intro advanced
+  exact advanced.2.2 ⟨o, reported.2⟩
+
 /-- Pull a policy back along any typed occurrence map. -/
 def pull {W : Type*} [Quiver W] (F : V ⥤q W) (q : Policy (F.obj start) O) :
     Policy start O where

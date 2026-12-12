@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.WellSortedOccurrence
-import Mettapedia.GSLT.LanguageDef.RestAwareTyping
-import Mettapedia.OSLF.MeTTaIL.OccurrenceZipperAddress
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSortedOccurrence
+public import Mettapedia.GSLT.LanguageDef.RestAwareTyping
+public import Mettapedia.OSLF.MeTTaIL.OccurrenceZipperAddress
 
 /-!
 # Authored types at executable occurrence addresses
@@ -11,6 +13,8 @@ context. The resulting binder prefix has exactly the depth counted by the
 runtime address reader; no first-occurrence depth is inferred or guessed.
 Collection-rest slots require a separate typed address construction.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.WellSorted
 

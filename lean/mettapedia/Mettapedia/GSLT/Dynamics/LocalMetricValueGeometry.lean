@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Dynamics.TypedValueGeometry
-import Mettapedia.PLN.TruthValues.PLNInformationGeometry
-import Mathlib.LinearAlgebra.BilinearMap
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.Dynamics.TypedValueGeometry
+public import Mettapedia.PLN.TruthValues.PLNInformationGeometry
+public import Mathlib.LinearAlgebra.BilinearMap
+public import Mathlib.Tactic
 
 /-!
 # Local metric geometry for typed value channels
@@ -25,6 +27,9 @@ This module supplies that second layer without privileging it in every value:
   coordinate directions.  It is an indefinite metric example, not a claim to
   implement general relativity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

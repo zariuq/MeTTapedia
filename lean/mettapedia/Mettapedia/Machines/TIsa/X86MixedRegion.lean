@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86DataPrimitive
+module
+
+public import Mettapedia.Machines.TIsa.X86DataPrimitive
 
 /-!
 # Word operations, shifts and branches in one checked resource region
@@ -8,6 +10,9 @@ Control.Branch recipes. The liveness certificate is checked at every edge;
 readbacks cover only the current live set. Source execution remains the
 existing resource system and its MultiStep relation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1166,7 +1171,7 @@ theorem terminates_at_first_exit (other : OtherOpcodeHandlers) (extra : OtherTwo
         X86BranchGraph.AtExit layout.labels base exits observed := by
     intro measure
     induction measure using Nat.strong_induction_on with
-    | h measure smaller =>
+    | ind measure smaller =>
       intro current before ranked readyBefore valid
       by_cases atEnd : current (.inl activation) ∈ exits
       · exact ⟨0, before, X86FuelPrefix.fetches_zero before,

@@ -1,4 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllResultDefinitions
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllResultDefinitions
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # Refined primitive judgments in the shared Vector result profile
@@ -76,3 +81,5 @@ end Controls
 #print axioms primitive_typed
 #print axioms primitive_type_formed
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeVectorAllResultComparison.Named.PrimitiveBase
+
+end

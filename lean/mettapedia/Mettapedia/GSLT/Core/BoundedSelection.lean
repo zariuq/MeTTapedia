@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.AgeProtectedSchedule
-import Mettapedia.GSLT.Core.BranchingTemporal
-import Mettapedia.GSLT.Core.ObservationDemandControl
+module
+
+public import Mettapedia.GSLT.Core.AgeProtectedSchedule
+public import Mettapedia.GSLT.Core.BranchingTemporal
+public import Mettapedia.GSLT.Core.ObservationDemandControl
 
 /-!
 # Bounded selection
@@ -19,6 +21,8 @@ schedule emits `k` answers whenever `k` emitting nodes are generated.
 An age-protected portfolio does the same for emitting roots.
 Depth-first scheduling on a recursive-first generator emits none.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Core.BoundedSelection
 

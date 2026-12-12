@@ -1,5 +1,7 @@
-import Mettapedia.Logic.RuleMulticategory
-import Mettapedia.Logic.DerivationGraph.Schedules
+module
+
+public import Mettapedia.Logic.RuleMulticategory
+public import Mettapedia.Logic.DerivationGraph.Schedules
 
 /-!
 # Kernel certificates as morphisms of the free multicategory
@@ -22,6 +24,8 @@ Sharing is a property of the representation: two graphs whose nodes unfold to
 the same term present the same morphism, while their sizes can differ
 exponentially (`Logic.ProofSharingBounds`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

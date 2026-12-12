@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.TheoryMorphism
+module
+
+public import Mettapedia.OSLF.Syntax.TheoryMorphism
 
 /-!
 # Splittings, locations, and the events available now
@@ -20,6 +22,8 @@ not locate, that a location is a point of a fibre and nothing else, that the
 fibre over a state is exactly the redex positions of that state, and that `Fire`
 is a proper sub-bundle -- most cuts are inert, and the sparseness is the content.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

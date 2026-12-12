@@ -1,5 +1,7 @@
-import Mettapedia.Languages.OpenTheory.StorageSize
-import Mettapedia.Languages.HOLLight.GraphExpansion
+module
+
+public import Mettapedia.Languages.OpenTheory.StorageSize
+public import Mettapedia.Languages.HOLLight.GraphExpansion
 
 /-!
 # Full payload size of actual HOL Light certificates
@@ -9,6 +11,9 @@ output theorem, axiom tag, origin string and binary numeric field. Physical
 parent indices use the existing binary graph account. The selected root is
 also included. Semantic proof fields are erased.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

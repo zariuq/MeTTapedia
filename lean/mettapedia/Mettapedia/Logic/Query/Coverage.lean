@@ -28,10 +28,15 @@ against a checked MeTTa-level reference.  Evidence-mode reporting
 (bounded coverage decorating INCOMPLETE with PLN readouts) is deliberately
 deferred to the evidence-fibration instance and stated only in prose.
 -/
-import Mathlib.Order.FixedPoints
-import Mathlib.Data.Multiset.Dedup
-import Mathlib.Data.Set.Lattice.Image
-import Mettapedia.Logic.LP.Semantics
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Order.FixedPoints
+public import Mathlib.Data.Multiset.Dedup
+public import Mathlib.Data.Set.Lattice.Image
+public import Mettapedia.Logic.LP.Semantics
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Query.Coverage
 
@@ -231,7 +236,8 @@ structure ClosureRecognizer (F : Set α →o Set α) (P : Set α) where
 inductive ClosureAttempt where
   | proved
   | incomplete
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Logic.Query.Coverage.ClosureAttempt
 
 def runClosureRecognizer (recognizer : ClosureRecognizer F P) : ClosureAttempt :=
   if recognizer.check then .proved else .incomplete

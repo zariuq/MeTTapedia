@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedBaseRealizationUniqueness
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionWeakInterpretation
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxSemanticModels
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedBaseRealizationUniqueness
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionWeakInterpretation
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxSemanticModels
 
 /-!
 # Recovery of independent native base-extension models
@@ -14,6 +16,9 @@ Both model-object roundtrips are proved from complete declaration values and
 the independent evaluators. This object equivalence does not assert a
 category equivalence on unrestricted primitive cells or a modal adjunction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

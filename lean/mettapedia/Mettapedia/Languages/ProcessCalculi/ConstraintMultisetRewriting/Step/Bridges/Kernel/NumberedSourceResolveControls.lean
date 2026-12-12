@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceResolve
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceRegistryControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceResolve
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceRegistryControls
+import all Lean.Data.Json.Basic
 
 /-!
 # Reference queries, actual cached syntax and registry changes
@@ -9,6 +12,8 @@ Transport consumes the checked registry extension. Missing cache data and
 signature-invalid annotations are distinguished from source-node decoding.
 The shadow control concerns metadata, not a new kernel derivation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessRecursiveProgress
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceReplies
+module
+
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessRecursiveProgress
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceReplies
+
+@[expose] public section
 
 /-!
 # Source and independent-specification join for retained raw arguments

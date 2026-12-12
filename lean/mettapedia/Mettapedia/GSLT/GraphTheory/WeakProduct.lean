@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.GraphTheory.FactorInterpretation
+module
+
+public import Mettapedia.GSLT.GraphTheory.FactorInterpretation
 
 /-!
 # Canonical weak products of graph models
@@ -15,6 +17,8 @@ of a proper partial pair; every weak product is (`WeakProduct.source_pair_proper
 The semisensibility theorem for stratified models (§3.2 Theorem 29) is not
 proved here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory
 

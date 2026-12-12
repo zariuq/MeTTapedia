@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.GraphTheory.PartialPairCompletion
-import Mettapedia.GSLT.GraphTheory.PartialPairFactorEmbedding
-import Mathlib.Data.Finset.Option
+module
+
+public import Mettapedia.GSLT.GraphTheory.PartialPairCompletion
+public import Mettapedia.GSLT.GraphTheory.PartialPairFactorEmbedding
+public import Mathlib.Data.Finset.Option
 
 /-!
 # Selected-factor flattening of an actual canonical completion
@@ -12,6 +14,8 @@ an injective encoding. Its coherent direct-limit lift defines the actual
 flattening into the completed model. No interpretation invariance or
 theory-intersection conclusion is assumed by this construction.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory.PartialPair.FactorFlattening
 

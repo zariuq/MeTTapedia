@@ -1,8 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
-import Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesFocus
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceCollectorExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceInstallationExecution
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceMachine
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
+public import Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesFocus
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceCollectorExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionOccurrenceInstallationExecution
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceMachine
+-- Kernel evaluation in this file decides string prefix tests, whose core bodies these modules keep private.
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
 
 /-!
 # Native joint retained occurrence transitions
@@ -12,6 +19,8 @@ frames, and advances the existing conditional batch. The comparison retains
 the complete matcher state, continuation frames and chronological log. Source
 job generation and selection of an emitted profile are separate interfaces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -43,7 +52,7 @@ section ProofMetadata
 private local instance machineEquationEq : DecidableEq SpaceSemantics.Equation :=
   SpaceSemantics.Equation.decideEq
 
-private def machineProofBase : Program :=
+def machineProofBase : Program :=
   (((RuleExecutionProgram.callFragment ["gslt:occurrence-batch:begin", "gslt:occurrence-batch:run",
       "gslt:occurrence-batch:publication"]
       (RuleExecutionProgram.interpretedPremiseSupportSources[14]'(by decide +kernel)).program).append

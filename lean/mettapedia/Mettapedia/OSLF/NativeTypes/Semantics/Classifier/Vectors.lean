@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.Arguments
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.Arguments
 
 /-!
 # Actual finite code arguments assemble native substitutions
@@ -7,6 +9,9 @@ Every ordered vector of natural code maps gives an actual map into the
 independently assembled parameter telescope. Its complete variable readout
 is the supplied vector, including repetitions and authored order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingEquationResources
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingEquationResources
 
 /-!
 # Event-sensitive prices and exact substitution admission
@@ -9,6 +11,8 @@ path. Preserving funding at every budget under a supplied substitution is
 equivalent to equality of the two event prices. A bound or a transported
 native certificate alone cannot replace this condition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

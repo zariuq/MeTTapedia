@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedQueryGrowth
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilMixedStore
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedQueryGrowth
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilMixedStore
 
 /-!
 # Decoded satisfaction-pair projection of completed query growth
@@ -8,6 +10,9 @@ Raw `sat` support becomes the distinct set of `(formula, node)` pairs on a
 successfully decoded mixed store. This counts all formula labels. Restricting
 the result to one EU output label requires the separate label-stability law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MM0.HOLKernelTermAssignments
-import Mettapedia.Languages.MM0.HOLKernelInferenceInterpretation
-import Mettapedia.Languages.MM0.HOLKernelBooleanEquality
-import Mettapedia.Logic.HOL.Syntax.DecidableEq
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelTermAssignments
+public import Mettapedia.Languages.MM0.HOLKernelInferenceInterpretation
+public import Mettapedia.Languages.MM0.HOLKernelBooleanEquality
+public import Mettapedia.Logic.HOL.Syntax.DecidableEq
 
 /-!
 # Reading licensed nonbinding MM0 rule applications
@@ -16,6 +18,8 @@ claim receives the logical reading of truth.
 The result is a local proof interpretation. It composes with supplied child
 proof readings; it does not infer those proofs from statement syntax.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

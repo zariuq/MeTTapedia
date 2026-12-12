@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MM0.HOLKernelTypingProofs
-import Mettapedia.Languages.MM0.HOLKernelAssumptions
-import Mettapedia.Languages.MM0.HOLKernelTermAssignments
-import Mettapedia.Logic.HOL.SetOperationSignature
-import Mettapedia.Logic.HOL.Syntax.Closed
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelTypingProofs
+public import Mettapedia.Languages.MM0.HOLKernelAssumptions
+public import Mettapedia.Languages.MM0.HOLKernelTermAssignments
+public import Mettapedia.Logic.HOL.SetOperationSignature
+public import Mettapedia.Logic.HOL.Syntax.Closed
 
 /-!
 # Native syntax and formation for the six material operations
@@ -12,6 +14,8 @@ common higher-order signature. Their object-level typings form the explicit
 formation antecedent. Source formulas remain ordered logical assumptions.
 The encoding uses a separate bank of bound names for typed object binders.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MM0.HOLKernelSetOperationInterpretation

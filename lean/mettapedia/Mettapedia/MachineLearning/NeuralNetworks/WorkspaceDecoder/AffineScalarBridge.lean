@@ -1,5 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.AffineCoreBridge
-import Mettapedia.Algebra.AffineMonoid
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.AffineCoreBridge
+public import Mettapedia.Algebra.AffineMonoid
+import all Init.Data.List.Scan.Basic
 
 /-!
 # Scalar state-space transitions are the scalar affine monoid
@@ -30,6 +33,9 @@ scalar comparison, and derives the neural scan theorem from the generic one.
 The neural representation keeps its continuity data where it is. Nothing
 here concerns floating-point execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

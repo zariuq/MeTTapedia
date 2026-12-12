@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantRenamingComputation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorChecking
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantRenamingComputation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorChecking
+import all Init.Prelude
 
 /-!
 # Renaming an actual native Vector iota decoder
@@ -10,6 +13,9 @@ refuses those same expected endpoints. The resulting raw root step is proved
 through the generic transport. Formation of a joint declaration signature is
 a separate construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -16,9 +16,14 @@ Ported from: gf-rgl/src/czech/ResCze.gf (lines 850-914)
 6. **invarNumeral** - invariable (sto, tisic)
 -/
 
-import Mettapedia.Languages.GF.HandCrafted.Czech.Morphology
-import Mettapedia.Languages.GF.HandCrafted.Czech.Adjectives
-import Mettapedia.Languages.GF.HandCrafted.Czech.Pronouns
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Morphology
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Adjectives
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Pronouns
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.Czech.Numerals
 

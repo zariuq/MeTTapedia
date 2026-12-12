@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CommutativeMatching
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CommutativeMatching
 
 /-!
 # Stored code is data: reading and taking never run it, and `eval` is a commit
@@ -61,6 +63,8 @@ The Data comonad of the Prime candidates is the product comonad with `eval` as c
 definitional there. The content in the commit basis is operational: effects of stored code occur
 only at an `eval` commit, and that is what keeps static footprints sound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

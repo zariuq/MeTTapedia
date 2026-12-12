@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedHeapFrames
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedHeapFrames
 
 /-!
 # Copy phases with a complete heap frame
@@ -7,6 +9,9 @@ The existing snapshot-copy invariant is extended with the allocation bound
 and the only permitted auxiliary occurrence. This excludes leftover requests
 and replies as well as forged cursors when successive edits compose.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

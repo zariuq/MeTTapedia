@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeCollectLoop
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeCollectLoop
+
+@[expose] public section
 
 /-!
 # Lowering the source collection TEST
@@ -174,3 +178,5 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     wrote, used, stable, observed, source_test state program level destination answer pattern resolved, done⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeCollectRegion
+
+end

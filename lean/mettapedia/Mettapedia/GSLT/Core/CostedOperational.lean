@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.GSLTConstructions
-import Mettapedia.GSLT.Core.IndexedOperational
-import Mettapedia.GSLT.Core.SemanticImplementation
-import Mettapedia.GSLT.Core.WriterGSLT
+module
+
+public import Mettapedia.GSLT.Core.GSLTConstructions
+public import Mettapedia.GSLT.Core.IndexedOperational
+public import Mettapedia.GSLT.Core.SemanticImplementation
+public import Mettapedia.GSLT.Core.WriterGSLT
 
 /-!
 # Functorial writer enrichment of operational GSLTs
@@ -22,6 +24,8 @@ the accumulator away and preserves every lifted step.  The construction is
 therefore not called an endofunctor on bare GSLTs: doing so would incorrectly
 claim that operational syntax determines its own resource model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

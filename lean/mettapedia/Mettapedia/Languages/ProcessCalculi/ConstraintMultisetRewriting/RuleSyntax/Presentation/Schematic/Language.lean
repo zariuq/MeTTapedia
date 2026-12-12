@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Terms
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Terms
 
 /-!
 # A program with unknowns as a language definition
@@ -29,6 +31,9 @@ What is proved here about the premises, for every relation environment that adds
   instantiation, or a read pattern's instance is a row of the rest, the premise has a result;
 * `premisesAt_sound`, `premisesAt_complete`: the same along a list of premises.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

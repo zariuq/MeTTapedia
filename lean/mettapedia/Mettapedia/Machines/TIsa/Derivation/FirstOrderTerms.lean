@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.Derivation.StepAdequacy
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreSyntax
-import Mettapedia.Logic.LP.Matching
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.StepAdequacy
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreSyntax
+public import Mettapedia.Logic.LP.Matching
 
 /-!
 # First-order terms: the existing matcher and its laws
@@ -16,6 +18,8 @@ bindings are lists of variables with ground terms.
 * `rangeRestricted_of_scoped`: a rule whose tells, checks, collect patterns and produced terms
   mention only variables of its premises is range restricted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

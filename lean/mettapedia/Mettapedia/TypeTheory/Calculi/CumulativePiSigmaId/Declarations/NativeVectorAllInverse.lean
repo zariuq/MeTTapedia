@@ -1,4 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllInverseMethods
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllInverseMethods
+
+@[expose] public section
 
 /-!
 # Object-level inverse of the All universe maps
@@ -128,3 +132,5 @@ theorem inverse_typed (direction : Direction) {n : Nat} {context : Tower.Ctx n}
 #print axioms inverse_typed
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeVectorAllInverse
+
+end

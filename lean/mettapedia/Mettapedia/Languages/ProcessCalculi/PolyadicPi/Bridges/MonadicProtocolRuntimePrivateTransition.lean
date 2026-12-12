@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeActivation
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimePrivateUpdate
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRetirement
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeActivation
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimePrivateUpdate
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRetirement
 
 /-!
 # Reconstructing the witness after a supplied private receipt
@@ -11,6 +13,9 @@ retires only its selected occurrence and activates that call's real guard.
 The supplied target remains fixed through the structural comparisons; the
 source readout is unchanged and exactly one unit of private debt is spent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

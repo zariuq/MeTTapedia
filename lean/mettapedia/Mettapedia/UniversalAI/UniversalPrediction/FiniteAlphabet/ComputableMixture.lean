@@ -1,6 +1,8 @@
-import Mettapedia.Computability.HutterComputabilityENNReal
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.HutterEnumeration
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.PrefixMeasure
+module
+
+public import Mettapedia.Computability.HutterComputabilityENNReal
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.HutterEnumeration
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.PrefixMeasure
 
 /-!
 # Computability of Countable Mixtures (Finite Alphabet)
@@ -13,6 +15,8 @@ finite, then the `xiPrefixMeasure` mixture is a lower-semicomputable prefix meas
 This isolates the boilerplate around `tsum`/`ENNReal.toReal` so individual models only need to
 prove lower-semicomputability for the component terms.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,0 +1,1 @@
+(signature bit-rec (forall ((A Type)) (-> A A B A)) (fun A (f t : A) (b : Bool) => @Bool.rec (fun _ => A) f t b))

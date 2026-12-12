@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RawScope
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RawScope
 
 /-!
 # Whole runtime scope through canonical normalization
@@ -7,6 +9,9 @@ These laws include purse locations and keep quotation opaque to surrounding
 binders. They provide the closed payload and literal name controls needed to
 compare communication before and after the existing raw normalizer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CapabilitySelection
+module
+
+public import Mettapedia.GSLT.LanguageDef.CapabilitySelection
 
 /-!
 # Profitability selection over the semantic maximal frontier
@@ -18,6 +20,9 @@ semantic premise.
 Formerly `Mettapedia.Languages.MeTTa.PrimeCandidates.NIKProfitabilityFrontierSelection`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.Languages.MeTTa.PrimeCandidates.NIKProfitabilityFrontierSelection`; it is now `Mettapedia.Languages.MeTTa.PrimeCandidates.ProfitabilityFrontierSelection`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.ProfitabilityFrontierSelection
 
@@ -136,7 +141,7 @@ open Mettapedia.GSLT.LanguageDef.CapabilitySelection
 
 abbrev Choice := NoGreatestCanary.Choice
 
-private theorem leftMaximal :
+theorem leftMaximal :
     NoGreatestCanary.neutralRequest.restrictedFamily.IsMaximalLicensed
       NoGreatestCanary.Choice.left := by
   constructor
@@ -145,7 +150,7 @@ private theorem leftMaximal :
   · intro candidate _ related
     exact related.symm
 
-private theorem rightMaximal :
+theorem rightMaximal :
     NoGreatestCanary.neutralRequest.restrictedFamily.IsMaximalLicensed
       NoGreatestCanary.Choice.right := by
   constructor

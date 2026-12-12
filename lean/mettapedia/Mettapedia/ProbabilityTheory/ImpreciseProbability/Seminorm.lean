@@ -37,12 +37,15 @@ have *positive* homogeneity. We work with `AddGroupSeminorm` which is more gener
 * [Walley, *Statistical Reasoning with Imprecise Probabilities*][walley1991]
 * Mathlib's `Analysis.Seminorm` and `Analysis.Normed.Group.Seminorm`
 -/
+module
 
-import Mathlib.Analysis.Normed.Group.Seminorm
-import Mathlib.Analysis.Convex.Cone.Extension
-import Mathlib.Data.Real.Pointwise
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.Basic
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.DesirableGambles
+public import Mathlib.Analysis.Normed.Group.Seminorm
+public import Mathlib.Analysis.Convex.Cone.Extension
+public import Mathlib.Data.Real.Pointwise
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.Basic
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.DesirableGambles
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.ImpreciseProbability
 

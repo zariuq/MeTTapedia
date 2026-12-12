@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Source.Formation
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Source.Laws
+module
+
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Source.Formation
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Source.Laws
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

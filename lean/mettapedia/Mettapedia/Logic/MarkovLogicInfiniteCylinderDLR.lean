@@ -1,6 +1,8 @@
-import Mettapedia.Logic.MarkovLogicInfiniteContent
-import Mettapedia.Logic.MarkovLogicInfiniteGlobalDLR
-import Mettapedia.Logic.MarkovLogicInfiniteCylinders
+module
+
+public import Mettapedia.Logic.MarkovLogicInfiniteContent
+public import Mettapedia.Logic.MarkovLogicInfiniteGlobalDLR
+public import Mettapedia.Logic.MarkovLogicInfiniteCylinders
 
 /-!
 # Infinite MLN Cylinder-Level DLR Consistency
@@ -16,6 +18,9 @@ corresponding convergence notion and connect it to:
 - the projective-limit candidate measure,
 - and the previously established local-query DLR consistency.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteCylinderDLR
 

@@ -1,6 +1,9 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueNumbers
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueRecursor
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueIterator
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueNumbers
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueRecursor
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueIterator
+import all Init.Prelude
 
 /-!
 # The transport value model on the skeleton-free value side: instances
@@ -41,6 +44,9 @@ its right-hand side. Identity elimination, `sucMove` and `sucStep` are valid
 through the typed step of identity elimination, and the whole object package is
 sound (`vmodel_soundS_objectRules`, in `SNValueSound`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

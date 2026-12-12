@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.BindingClosedContextSemantics
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingContinuationOperations
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingConstructorInterpretation
+module
+
+public import Mettapedia.OSLF.Syntax.BindingClosedContextSemantics
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingContinuationOperations
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingConstructorInterpretation
 
 /-!
 # Continuation primitives as genuine generated binding operation data
@@ -11,6 +13,8 @@ one-name functions are precomposed with the inverse right unitor. These
 canonical arrows convert the declared arity domains to the independently
 formed continuation constructor domains.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

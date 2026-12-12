@@ -1,6 +1,8 @@
-import Mettapedia.Computability.BoundedTapeRuns
-import Mettapedia.Computability.StreamingInput
-import Mettapedia.Computability.FiniteBitStrings
+module
+
+public import Mettapedia.Computability.BoundedTapeRuns
+public import Mettapedia.Computability.StreamingInput
+public import Mettapedia.Computability.FiniteBitStrings
 
 /-!
 # One-way probabilistic generators
@@ -12,6 +14,8 @@ Truncated runs retain the output already emitted, even if the run never
 returns. The independent streaming monitor stops as soon as it has read
 enough output to confirm the requested prefix.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -191,7 +195,7 @@ theorem countP_bitstrings_succ (accept : List Bool → Bool) (length : Nat) :
 
 variable [DecidableEq State]
 
-private def countPrefix [DecidableEq Symbol] (step : Transition State Symbol) :
+def countPrefix [DecidableEq Symbol] (step : Transition State Symbol) :
     Nat → Nat → State → List Symbol → Nat
   | _, bits, _, [] => 2 ^ bits
   | 0, _, _, _ :: _ => 0

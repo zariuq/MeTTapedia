@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.EquationalQuotient
+module
+
+public import Mettapedia.OSLF.Syntax.EquationalQuotient
 
 /-!
 # Executable, finite evidence for the existing binding-signature equations
@@ -19,6 +21,8 @@ parser and a HOL-emission refinement are separate obligations. In particular,
 no decision procedure for the existential equational theory is asserted.
 
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding.EqualityCertificates
 

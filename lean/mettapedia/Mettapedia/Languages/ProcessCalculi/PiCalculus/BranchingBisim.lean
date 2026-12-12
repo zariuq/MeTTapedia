@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.WeakBisimOpenMapBridge
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.WeakBisimOpenMapBridge
 
 /-!
 # Branching/Stuttering Layer via Generalized Open Maps
@@ -9,6 +11,8 @@ Minimal explicit layer naming the standard correspondences:
 - weak side ↔ path bisimulation
 - branching implies weak
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus
 

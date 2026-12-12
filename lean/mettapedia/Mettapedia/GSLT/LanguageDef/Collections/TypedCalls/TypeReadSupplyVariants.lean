@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadSupply
-import Mettapedia.Languages.MeTTa.HE.EquationFreshening
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadSupply
+public import Mettapedia.Languages.MeTTa.HE.EquationFreshening
 
 /-! # Scope allocation realizes the existing ordered alpha-variant judgment -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

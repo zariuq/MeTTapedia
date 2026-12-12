@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesTransportedShearResidualCurlObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesTransportedShearResidualCurlObstruction
 
 /-!
 # Regression tests for transported-shear residual-curl obstructions
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

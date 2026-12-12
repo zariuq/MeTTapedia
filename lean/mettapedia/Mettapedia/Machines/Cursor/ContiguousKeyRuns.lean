@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Sort
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Sort
+public import Mathlib.Tactic
 
 /-!
 # Linear grouping of adjacent equal-key occurrences
@@ -11,6 +14,8 @@ keys once and builds shared list spines; it does not filter the input again
 for each distinct key.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.Cursor.ContiguousKeyRuns
@@ -20,14 +25,16 @@ variable {Row Key : Type*}
 structure Bucket (Row : Type*) where
   first : Row
   rest : List Row
-  deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.Cursor.ContiguousKeyRuns.Bucket
+deriving instance DecidableEq for _root_.Mettapedia.Machines.Cursor.ContiguousKeyRuns.Bucket
 
 def Bucket.rows (bucket : Bucket Row) : List Row := bucket.first :: bucket.rest
 
 structure Result (Row : Type*) where
   buckets : List (Bucket Row)
   comparisons : Nat
-  deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.Cursor.ContiguousKeyRuns.Result
+deriving instance DecidableEq for _root_.Mettapedia.Machines.Cursor.ContiguousKeyRuns.Result
 
 def prepend [DecidableEq Key] (key : Row → Key) (row : Row) (result : Result Row) : Result Row :=
   match result.buckets with

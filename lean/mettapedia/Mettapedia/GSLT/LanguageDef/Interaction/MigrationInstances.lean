@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Interaction.Migration
-import Mettapedia.GSLT.LanguageDef.LambdaContinuedInteraction
+module
+
+public import Mettapedia.GSLT.LanguageDef.Interaction.Migration
+public import Mettapedia.GSLT.LanguageDef.LambdaContinuedInteraction
 
 /-!
 # Rho and lambda migrate by binding
@@ -13,6 +15,9 @@ The lambda calculus also shows what binding means for behaviour: one
 abstraction applied to two different arguments leaves two different
 residuals, so the residual of the program is not determined by the program.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

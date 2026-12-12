@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.RuntimeTerm
+module
+
+public import Mettapedia.Logic.LP.RuntimeTerm
 
 /-!
 # Runtime term graph regressions
@@ -12,6 +14,8 @@ and an untrailed destructive store:
 * unwinding the trail restores the exact unbound-variable heap; and
 * pointer-safe but arity-invalid cells are rejected at allocation.
 -/
+
+@[expose] public section
 
 -- Closed fixtures unfold their concrete signature projections during rewriting.
 set_option backward.isDefEq.respectTransparency false

@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalTreeSubstitution
-import Mettapedia.OSLF.Syntax.BindingCompatibleDerivations
-import Mettapedia.OSLF.Syntax.PositionEnumeration
-import Mettapedia.OSLF.Syntax.BoundPrefixProjection
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalTreeSubstitution
+public import Mettapedia.OSLF.Syntax.BindingCompatibleDerivations
+public import Mettapedia.OSLF.Syntax.PositionEnumeration
+public import Mettapedia.OSLF.Syntax.BoundPrefixProjection
 
 /-!
 # Constructor congruence with a rule-local output metavariable
@@ -15,6 +17,9 @@ The result metavariable is supplied by the premise, so matching the source
 alone does not determine an entire occurrence. Interpretation and compatible
 closure below do not assume otherwise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

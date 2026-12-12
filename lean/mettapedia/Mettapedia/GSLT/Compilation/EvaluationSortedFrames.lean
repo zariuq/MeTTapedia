@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.EquationSubstitution
-import Mettapedia.GSLT.LanguageDef.InferenceExtraction
-import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
-import Mettapedia.GSLT.Compilation.EvaluationSortedProfile
-import Mettapedia.GSLT.Compilation.EvaluationRefocusingKernel
+module
+
+public import Mettapedia.GSLT.LanguageDef.EquationSubstitution
+public import Mettapedia.GSLT.LanguageDef.InferenceExtraction
+public import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
+public import Mettapedia.GSLT.Compilation.EvaluationSortedProfile
+public import Mettapedia.GSLT.Compilation.EvaluationRefocusingKernel
 
 /-! # The sort of a suspended hole and its checked replacement
 
@@ -10,6 +12,9 @@ A frame's original typed constructor witnesses its sibling spine. The active
 parameter is recovered from the authored grammar at the number of preceding
 operands. Replacing just that operand reuses the two sibling derivations.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SortedExecution
 open Mettapedia.OSLF.MeTTaIL.Syntax

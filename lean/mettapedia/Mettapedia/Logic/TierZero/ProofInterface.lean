@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.ChildBound
-import Mettapedia.Logic.TierZero.Extension
+module
+
+public import Mettapedia.Logic.TierZero.ChildBound
+public import Mettapedia.Logic.TierZero.Extension
 
 /-!
 # The hypotheses actually reached by a checked proof
@@ -15,6 +17,8 @@ hypothesis occurrences by index, including equal judgments at different
 positions. It does not infer the free variables of judgments or discharge a
 logical assumption merely because the conclusion omits it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

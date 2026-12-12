@@ -1,9 +1,11 @@
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryMeaning
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryPresentation
-import Mettapedia.CategoryTheory.InternalCategoryLocalDiagrams
-import Mathlib.CategoryTheory.Discrete.Basic
-import Mathlib.CategoryTheory.Monoidal.Closed.Types
-import Mathlib.CategoryTheory.Limits.Types.Limits
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryMeaning
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryPresentation
+public import Mettapedia.CategoryTheory.InternalCategoryLocalDiagrams
+public import Mathlib.CategoryTheory.Discrete.Basic
+public import Mathlib.CategoryTheory.Monoidal.Closed.Types
+public import Mathlib.CategoryTheory.Limits.Types.Limits
 
 /-!
 # Retained weighted evidence and rejected endpoint behavior
@@ -14,6 +16,8 @@ endpoint diagrams and complete parser readings are computed independently.
 An incorrect unit is equally well formed but cannot satisfy the endpoint
 presentation. Equal endpoints do not recover an omitted evidence weight.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

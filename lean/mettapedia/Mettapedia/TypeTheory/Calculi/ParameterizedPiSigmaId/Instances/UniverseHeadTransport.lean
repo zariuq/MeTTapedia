@@ -4,7 +4,7 @@ public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Uni
 
 /-! # Transport of a typed universe head along semantic equality -/
 
-public section
+@[expose] public section
 
 open Mettapedia.TypeTheory.UniverseLevel
 

@@ -1,7 +1,9 @@
-import Mathlib.Data.Multiset.Count
-import Mettapedia.PLN.Bridges.ProbabilityTheory.ConjugateEvidenceCore
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
-import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
+module
+
+public import Mathlib.Data.Multiset.Count
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.ConjugateEvidenceCore
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
+public import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
 
 /-!
 # Sufficient Statistic Encoder
@@ -19,6 +21,8 @@ Normal-Gamma observations already share:
 
 It does **not** impose a common posterior parameter interface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel
 
@@ -1321,7 +1325,9 @@ private theorem bernoulliCountsOfEvidence_eq
         _ = (nNeg : ℝ≥0∞) := hneg
     exact_mod_cast hcast
 
-private noncomputable def bernoulliPosteriorFromEvidence
+/-- The posterior associated with the count pair read from evidence.
+Its implementation is not needed to use the evidence characterization. -/
+@[no_expose] noncomputable def bernoulliPosteriorFromEvidence
     (params : Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta.EvidenceBetaParams)
     (e : BinaryEvidence) :
     Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta.EvidenceBetaParams :=

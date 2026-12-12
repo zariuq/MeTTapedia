@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.ResourceFundingCompleteness
+module
+
+public import Mettapedia.GSLT.Causality.ResourceFundingCompleteness
 
 /-!
 # Nonconstant prices on an actual two-receive resource history
@@ -8,6 +10,8 @@ tokens, so funding needs three tokens while the firing count remains two.
 The exact comparison rejects budget two and accounts for every retained
 prefix. Prices in this example are a policy, not measured runtime work.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

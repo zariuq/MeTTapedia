@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeHeads
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRank
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPiShape
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeHeads
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRank
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPiShape
 
 /-!
 # The inclusion of one universe in the next is injective on codes
@@ -23,6 +25,9 @@ universe that holds both. The comparison does not depend on that choice.
 Reading: the universe written on an equation between two types carries no information beyond "both sides are types
 of it". The least universe that holds both sides is a normal form of the annotation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

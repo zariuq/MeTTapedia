@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHROccurrenceEncoding
-import Mettapedia.OSLF.MeTTaIL.CanonicalBags
-import Mathlib.Data.List.Perm.Basic
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHROccurrenceEncoding
+public import Mettapedia.OSLF.MeTTaIL.CanonicalBags
+public import Mathlib.Data.List.Perm.Basic
 
 /-! Canonical sorting preserves compact ground values and occurrence IDs.
 The physical store's order can change, and its source reading changes by the
 same permutation. Vectors used for tuple fields and environments keep order. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3000000

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
-import Mathlib.Data.List.Enum
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
+public import Mathlib.Data.List.Enum
 
 /-!
 # Independent scoped matching judgments
@@ -9,6 +11,8 @@ retain each contextual input occurrence and every multiset selection. Their
 definition does not enumerate executable matcher results. Capture constraints
 use the binding specification's checked local spine interpretation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.GeneralScopedMatch
 

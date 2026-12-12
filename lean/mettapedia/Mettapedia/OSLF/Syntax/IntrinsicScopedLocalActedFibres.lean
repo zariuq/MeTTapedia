@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedCoherence
-import Mettapedia.OSLF.Syntax.SecondOrderEquationModelNaturality
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedCoherence
+public import Mettapedia.OSLF.Syntax.SecondOrderEquationModelNaturality
 
 /-!
 # Rule-local event contexts vary functorially with the binding model
@@ -12,6 +14,9 @@ of an arrow translates the tree assigned to each variable. These translations
 form a functor from binding clones to categories, with identity and
 composition holding as equalities of functors.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

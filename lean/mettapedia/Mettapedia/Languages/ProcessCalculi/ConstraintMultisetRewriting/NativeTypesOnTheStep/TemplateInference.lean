@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.OlderUnknown
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalCheckingTower
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.OlderUnknown
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalCheckingTower
 
 /-!
 # Template inference for neutral codes
@@ -32,6 +34,9 @@ row's type.
 Row by row (`rowsTemplated?`) and with the computable settler (`templatingAdmits?`,
 `templatingAdmits?_sound`) this decides the templating step on its fragment (`decideTemplating`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

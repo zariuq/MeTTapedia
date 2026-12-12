@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruning
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruning
 
 /-!
 # The computed context selection has exact declaration compatibility
@@ -8,6 +10,8 @@ Its returned variable map therefore has the stronger CtxRen property used by
 comparison and checking reflection, rather than only a typed-substitution
 certificate. This property is proved from the actual computation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

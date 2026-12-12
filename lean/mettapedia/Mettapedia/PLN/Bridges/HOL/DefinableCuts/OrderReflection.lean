@@ -1,5 +1,9 @@
-import Mettapedia.PLN.Bridges.HOL.DefinableCuts.Core
-import Mettapedia.PLN.WorldModel.WMReadout
+module
+
+public import Mettapedia.PLN.Bridges.HOL.DefinableCuts.Core
+public import Mettapedia.PLN.WorldModel.WMReadout
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDefinableCuts
 

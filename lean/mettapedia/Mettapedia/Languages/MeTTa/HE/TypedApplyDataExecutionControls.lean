@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.TypedApplyDataExecution
-import Mettapedia.Languages.MeTTa.HE.TypedApplyReflectionControls
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypedApplyDataExecution
+public import Mettapedia.Languages.MeTTa.HE.TypedApplyReflectionControls
 
 /-!
 # Data execution and exact resumption controls
@@ -8,6 +10,9 @@ These controls execute the decoder and structural admission on each step.
 Saved data retains both the selected environment and pending alternatives;
 restarting the initial data repeats the prefix.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

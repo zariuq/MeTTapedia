@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelMapReadout
-import Mettapedia.TypeTheory.ContextualPredicateMorphismComposition
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelMapReadout
+public import Mettapedia.TypeTheory.ContextualPredicateMorphismComposition
 
 /-!
 # Composition of mixed predicate model maps
@@ -12,6 +14,9 @@ final complete values, including mixed satisfying assumption scopes.
 This is composition of strictly chosen logical maps. It makes no assertion
 about arbitrary pseudo logical maps or reflection of unsuccessful checks.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

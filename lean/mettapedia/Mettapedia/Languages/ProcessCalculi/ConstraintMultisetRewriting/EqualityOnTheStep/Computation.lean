@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EqualityOnTheStep.Run
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EqualityOnTheStep.Run
 
 /-!
 # Transport computes
@@ -14,6 +16,9 @@ is `p` in the knowledge, by β and pair η, so `refl p` proves `Id (S X) (swapBa
 What a univalent design would record as a path `S = T` is here a row together with round trips that
 the knowledge decides.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

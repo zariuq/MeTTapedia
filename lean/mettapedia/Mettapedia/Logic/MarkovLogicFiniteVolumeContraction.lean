@@ -1,4 +1,6 @@
-import Mettapedia.Logic.MarkovLogicInfiniteUniqueness
+module
+
+public import Mettapedia.Logic.MarkovLogicInfiniteUniqueness
 
 /-!
 # Finite-Volume Contraction (Restricted DLR Coupling)
@@ -20,6 +22,9 @@ region `Γ` shifts the Γ-marginal TV by at most `|Γ| · C^n`.  The standard
 event-disagreement coupling bridge then gives query oscillation
 `≤ |Γ| · C^n`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicFiniteVolumeContraction
 

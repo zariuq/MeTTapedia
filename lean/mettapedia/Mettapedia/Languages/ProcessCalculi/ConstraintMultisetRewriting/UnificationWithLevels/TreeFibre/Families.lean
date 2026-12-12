@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.PostponingFragments
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUniverseInjective
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.PostponingFragments
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUniverseInjective
 
 /-!
 # Universe families in the tree's own fibre: codes, η-long sides, and exact rules
@@ -30,6 +32,9 @@ No rule here reads a level valuation. The only comparison is `S.R.cumulative` be
 tower it is the order of level expressions **under every valuation**, so it is an entailment, not a reading of
 one valuation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

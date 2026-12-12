@@ -1,10 +1,12 @@
-import Mettapedia.Languages.MeTTa.HE.CheckedNativeOutcome
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
-import Mettapedia.Languages.MeTTa.HE.WorldNativeRenaming
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECheckedLookupPort
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecutablePorts
-import Mettapedia.Data.List.OptionMapM
-import Mettapedia.Algorithms.ExhaustiveSearch
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CheckedNativeOutcome
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
+public import Mettapedia.Languages.MeTTa.HE.WorldNativeRenaming
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECheckedLookupPort
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecutablePorts
+public import Mettapedia.Data.List.OptionMapM
+public import Mettapedia.Algorithms.ExhaustiveSearch
 
 /-!
 # Executable grounded invocation at the shared condition port
@@ -14,6 +16,9 @@ prepares each annotated binding conjunction, independently of evaluation
 of the emitted code. The checked catalogue makes no claim to enumerate
 the redundant syntactic presentations of a binding theory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -112,7 +117,7 @@ structure Call (dispatch : Spec.Eval.GroundedDispatch) (input : Input) (mode : M
   executable : dispatch.executable operator
   safe : mode.mayInvoke input
 
-private def compareMode (mode : Mode) (input : Input) : Decidable (mode.mayInvoke input) :=
+def compareMode (mode : Mode) (input : Input) : Decidable (mode.mayInvoke input) :=
   match mode with
   | .raw _ => .isTrue (fun _ impossible => by cases impossible)
   | .typed expected =>

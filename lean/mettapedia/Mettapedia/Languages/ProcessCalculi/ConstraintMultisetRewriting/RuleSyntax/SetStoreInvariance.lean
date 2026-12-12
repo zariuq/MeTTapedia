@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreStep
 
 /-! # Occurrence addresses do not affect the normalized row observation -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

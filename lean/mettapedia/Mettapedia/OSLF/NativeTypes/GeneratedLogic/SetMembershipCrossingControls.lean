@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCrossing
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCrossing
 
 /-!
 # Controls: fixed points that cross steps back
@@ -14,6 +16,9 @@ Evaluated by the kernel, among the hereditarily finite sets:
 - A fixed point under a step forward, `μX. (is ∅ ∨ ◇X)`, is not crossing; the guarded decision decides it, and the
   crossing decision does not answer (`guarded_not_crossing`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

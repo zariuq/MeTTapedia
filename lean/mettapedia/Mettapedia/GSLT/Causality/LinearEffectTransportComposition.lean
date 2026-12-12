@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.OperationalPathFibration
-import Mettapedia.GSLT.Causality.LinearEffectTransport
+module
+
+public import Mettapedia.GSLT.Core.OperationalPathFibration
+public import Mettapedia.GSLT.Causality.LinearEffectTransport
 
 /-!
 # Composition laws for linear-effect transport
@@ -14,6 +16,8 @@ These laws make resource separation stable under a pipeline of represented
 language routes.  They do not infer a target execution or a parallel schedule:
 those remain capabilities supplied by the target language.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Causality.LinearEffectTransportComposition
 

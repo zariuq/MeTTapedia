@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingCloneFoldSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.BindingCloneFoldSubstitution
 
 /-!
 # The free binding clone of a scoped signature
@@ -12,6 +14,8 @@ field or assumed from raw initiality.
 This is the free terms rung with substitution. Presented equations and
 operational rules still require their own freely generated constructions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

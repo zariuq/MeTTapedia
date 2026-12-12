@@ -1,5 +1,36 @@
-import Mettapedia.GSLT.LanguageDef.RegexDependentAuthored
-import Mettapedia.GSLT.LanguageDef.RegexObservationKernel
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexDependentAuthored
+public import Mettapedia.GSLT.LanguageDef.RegexObservationKernel
+
+import all Mettapedia.GSLT.LanguageDef.RegexDependentAuthored
+import all Mettapedia.GSLT.LanguageDef.RegexObservationKernel
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Earned ownership and relocation of dependent regex programs
@@ -630,7 +661,7 @@ theorem authored_outputs_admitted {layout : RegexSourceProjection.State}
 
 namespace Controls
 
-private def nested : Pattern := .seq (.look .ahead (.capture 1 (.literal 97)))
+def nested : Pattern := .seq (.look .ahead (.capture 1 (.literal 97)))
   (.look .reverseBehind (.backref 1 .exact))
 
 theorem nested_observation_targets_are_owned (row : Instruction)
@@ -650,3 +681,5 @@ theorem invented_outer_failure_is_not_authorized :
 end Controls
 
 end Mettapedia.GSLT.LanguageDef.RegexExtendedCompilerSemantics
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.PNPv13AtomicEvidenceBudgetCancellationObstruction
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.PNPv13AtomicEvidenceBudgetCancellationObstruction
+public import Mathlib.Tactic.NormNum
 
 /-!
 # PNP v13 atomic evidence budget equality sharpness
@@ -14,6 +16,8 @@ This file isolates the exact sharpness boundary.  If one side condition is known
 then budget equality forces the other.  Equivalently, on the equality surface,
 `NoDoubleCounting` and `AllPositiveCostAtomsCharged` are the same obligation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

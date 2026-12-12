@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeContextualCalculus
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeContextualCalculus
 
 /-!
 # Source-indexed decoding of generated selected-native syntax
@@ -15,6 +17,9 @@ uninterpreted.  Application decoding additionally checks the generated
 constructor arity without treating structural well-formedness as semantic
 truth.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

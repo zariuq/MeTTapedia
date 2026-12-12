@@ -1,9 +1,43 @@
-import Mettapedia.Logic.RuleMulticategoryGraphs
-import Mettapedia.Logic.DerivationGraph.TheoryRevalidation
-import Mettapedia.Logic.PropositionalExtension
-import Mettapedia.Logic.IntuitionisticDecision
-import Mettapedia.Logic.ProofSharingBounds
-import Mathlib.Tactic.FinCases
+module
+
+public import Mettapedia.Logic.RuleMulticategoryGraphs
+public import Mettapedia.Logic.DerivationGraph.TheoryRevalidation
+public import Mettapedia.Logic.PropositionalExtension
+public import Mettapedia.Logic.IntuitionisticDecision
+public import Mettapedia.Logic.ProofSharingBounds
+public import Mathlib.Tactic.FinCases
+
+import all Mettapedia.Logic.RuleMulticategoryGraphs
+import all Mettapedia.Logic.DerivationGraph.TheoryRevalidation
+import all Mettapedia.Logic.PropositionalExtension
+import all Mettapedia.Logic.IntuitionisticDecision
+import all Mettapedia.Logic.ProofSharingBounds
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Translations between native propositional kernels as multifunctors
@@ -429,3 +463,5 @@ end Controls
 end Revalidation
 
 end Mettapedia.Logic
+
+end

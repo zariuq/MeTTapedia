@@ -1,4 +1,6 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassingEnvironmentEquations
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassingEnvironmentEquations
 
 /-!
 # The pure fragment has no hidden environment equations
@@ -7,6 +9,8 @@ Environment scope equations cannot change a term made solely of variables,
 abstractions and applications. This gives small inversion lemmas for actual
 modulo-equation executions without normalizing the compiler or its runtime.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.ObservedStabilizedFamilyDescent
-import Mettapedia.GSLT.Logic.ObservedGradedFamilyControls
+module
+
+public import Mettapedia.GSLT.Logic.ObservedStabilizedFamilyDescent
+public import Mettapedia.GSLT.Logic.ObservedGradedFamilyControls
 
 /-!
 # Stabilized future readings still do not retain every past or occurrence
@@ -13,6 +15,8 @@ also prevents exact-occurrence lifting from every state representative.
 The cell control supplies a second actual stabilization proof and identifies
 a self-loop with a two-cycle while separating the half-valued observation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

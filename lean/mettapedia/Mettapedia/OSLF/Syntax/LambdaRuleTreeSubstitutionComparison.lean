@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.LambdaRuleTreeSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.LambdaRuleTreeSubstitution
 
 /-!
 # Comparing indexed-tree substitution with retained-event substitution
@@ -8,6 +10,8 @@ The equivalent event graph also has an action. The comparison is stated on
 the total space of endpoint-indexed trees, so both endpoints and the entire
 chosen firing occurrence must agree.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

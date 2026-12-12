@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupMissFaultSinkCanary
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchRemoval
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupMissFaultSinkCanary
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchRemoval
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

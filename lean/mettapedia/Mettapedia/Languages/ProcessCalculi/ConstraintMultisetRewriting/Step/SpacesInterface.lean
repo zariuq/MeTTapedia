@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Spaces
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullRace
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullIndependenceControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Spaces
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullRace
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullIndependenceControls
 
 /-!
 # Firings at different spaces are independent, in the interface's sense
@@ -46,6 +48,9 @@ The control `Spaces.Controls.shared_variable_crosses_spaces`, at dependent frame
 and telling `X ≐ Ground → Ground` are each admitted, at any two spaces, and the second is refused
 after the first. The `quiet` hypothesis is needed there too.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

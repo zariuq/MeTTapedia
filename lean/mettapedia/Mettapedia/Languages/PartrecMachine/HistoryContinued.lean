@@ -1,6 +1,8 @@
-import Mettapedia.Languages.PartrecMachine.HistoryCut
-import Mettapedia.GSLT.LanguageDef.Continued.NotContinued
-import Mettapedia.GSLT.LanguageDef.Continued.Effective
+module
+
+public import Mettapedia.Languages.PartrecMachine.HistoryCut
+public import Mettapedia.GSLT.LanguageDef.Continued.NotContinued
+public import Mettapedia.GSLT.LanguageDef.Continued.Effective
 
 /-!
 # The history theory is continued, and never effectively
@@ -23,6 +25,9 @@ headed by its first operand's constructor has no legacy non-principal
 retyping plan. That closure obstruction is independent of the section; it
 does not imply failure of a more general continuation decoration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

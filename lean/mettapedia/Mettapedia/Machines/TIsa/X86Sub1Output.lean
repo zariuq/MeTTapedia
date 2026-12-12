@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.X86Sub1Guards
-import Mettapedia.Machines.TIsa.X86BoundedStore
+module
+
+public import Mettapedia.Machines.TIsa.X86Sub1Guards
+public import Mettapedia.Machines.TIsa.X86BoundedStore
+
+@[expose] public section
 
 /-!
 # Output construction in the allowance-bearing Micromath sub1 image
@@ -472,3 +476,5 @@ end Mettapedia.Machines.TIsa.X86Sub1Output
 #print axioms Mettapedia.Machines.TIsa.X86Sub1Output.Stores.executes
 #print axioms Mettapedia.Machines.TIsa.X86Sub1Output.Stores.executes_prefix
 #print axioms Mettapedia.Machines.TIsa.X86Sub1Output.Stores.stores_after_checks
+
+end

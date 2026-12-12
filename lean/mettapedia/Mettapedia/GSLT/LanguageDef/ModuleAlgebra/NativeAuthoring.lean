@@ -1,12 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
-import Mettapedia.GSLT.LanguageDef.ExtensionComposition
-import Mettapedia.GSLT.LanguageDef.StructuralCoproduct
-import Mettapedia.GSLT.Parsing.GrammarPresentationTransport
-import Mettapedia.Data.List.FiniteLookup
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.OriginView
-import Mettapedia.GSLT.LanguageDef.CettaWireEquality
-import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+module
+
+public import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
+public import Mettapedia.GSLT.LanguageDef.ExtensionComposition
+public import Mettapedia.GSLT.LanguageDef.StructuralCoproduct
+public import Mettapedia.GSLT.Parsing.GrammarPresentationTransport
+public import Mettapedia.Data.List.FiniteLookup
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.OriginView
+public import Mettapedia.GSLT.LanguageDef.CettaWireEquality
+public import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
 
 /-!
 # Native authoring of composable, complete language fragments
@@ -24,6 +26,9 @@ validation. This module proves composition of the actual full row data and
 commutation with terminal-notation changes. It does not identify the Lean macro
 reader with a source lexer or a packed parser for `.module` or English.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -389,15 +394,15 @@ open Mettapedia.GSLT.LanguageDef.CettaWire (Term encodeList decodeList decodeLis
 open Mettapedia.GSLT.LanguageDef.InferenceCettaWire (encodePattern decodePattern)
 open Mettapedia.GSLT.LanguageDef.InferenceCettaWire.AuthoredRule
 
-private def string? : Term → Option String
+def string? : Term → Option String
   | .string value => some value
   | _ => none
 
-private def boolean : Bool → Term
+def boolean : Bool → Term
   | true => .symbol "True"
   | false => .symbol "False"
 
-private def boolean? : Term → Option Bool
+def boolean? : Term → Option Bool
   | .symbol "True" => some true
   | .symbol "False" => some false
   | _ => none

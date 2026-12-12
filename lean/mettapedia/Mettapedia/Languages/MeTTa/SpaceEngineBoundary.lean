@@ -1,4 +1,6 @@
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Space Engine Boundary: Native / PathMap / MORK Lane Separation
@@ -30,6 +32,8 @@ of queries. The theorems here make the seams explicit:
 | `SpaceEngine.mork` | MORK kernel `metta_calculus` over PathMap |
 | `ArtifactFormat.act` | `.act` precompiled file format |
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.SpaceEngineBoundary
 

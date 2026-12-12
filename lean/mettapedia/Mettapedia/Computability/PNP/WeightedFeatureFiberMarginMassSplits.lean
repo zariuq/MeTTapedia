@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.WeightedFeatureFiberMarginCore
+module
+
+public import Mettapedia.Computability.PNP.WeightedFeatureFiberMarginCore
 
 /-!
 # Weighted feature-fiber margin: mass splits
 
 Correct and incorrect weighted mass decompositions over predicted true and false visible fibers.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

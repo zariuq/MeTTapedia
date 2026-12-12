@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.HOLLightKernelSource
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridge
-import Mettapedia.Languages.HOLLight.RuleModuleKernelSyntax
+module
+
+public import Mettapedia.Languages.HOLLight.HOLLightKernelSource
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridge
+public import Mettapedia.Languages.HOLLight.RuleModuleKernelSyntax
 
 /-!
 # Source-Bound Base for `HOLLightKernel.module`
@@ -11,6 +13,9 @@ hand-copied rules), certifies all 792 rewrite rules against `ModuleReading.Sourc
 (`PilotVal`, `pilotEvalCon`) and head specifications (`PilotHeadSound`) for the 123-row
 call-closed pilot fragment covering data, string/nat primitives, and HOL Light types & terms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

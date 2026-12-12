@@ -1,5 +1,13 @@
-import Mettapedia.Languages.MeTTa.Seal.Capability
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.Languages.MeTTa.Seal.Capability
+import all Mettapedia.Languages.MeTTa.Seal.Capability
+public import Mathlib.Data.List.Forall2
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+
+public section
 
 /-!
 # Witness-checked inference through the seal operations
@@ -49,7 +57,7 @@ structure Delivery (J : Type) where
 
 /-- Check the capability that this kernel actually holds. This bounded service
 uses one private capability with both rights. -/
-private def ready (c : Config J) (kernel brand capability : Nat) : Bool :=
+def ready (c : Config J) (kernel brand capability : Nat) : Bool :=
   match c.held kernel capability with
   | some (.cap actual rights) => decide (actual = brand ∧ rights = Rights.both)
   | _ => false
@@ -64,7 +72,7 @@ private theorem ready_iff (c : Config J) (kernel brand capability : Nat) :
 
 /-- Read only the data produced by an actual unseal operation. A box containing
 another capsule or a capability is not a judgment premise. -/
-private def openPremise (kernel capability index : Nat) (c : Config J) :
+def openPremise (kernel capability index : Nat) (c : Config J) :
     Option (J × Config J) := do
   let next ← (Action.unsealBox capability index).run c kernel
   match next.held kernel (c.holds kernel).length with
@@ -89,7 +97,7 @@ private theorem openPremise_output {kernel capability index : Nat}
       obtain ⟨rfl, rfl⟩ := opened
       exact ⟨rfl, rfl⟩
 
-private def openPremises (kernel capability : Nat) :
+def openPremises (kernel capability : Nat) :
     List Nat → Config J → Option (List J × Config J)
   | [], c => some ([], c)
   | index :: rest, c => do
@@ -154,7 +162,7 @@ private theorem related_premises_held {kernel brand : Nat} {c : Config J}
       · exact ih judgment later
 
 /-- Only the checked request below calls this private sequence. -/
-private def finish (kernel capability recipient : Nat) (c : Config J) (conclusion : J) :
+def finish (kernel capability recipient : Nat) (c : Config J) (conclusion : J) :
     Option (Delivery J) := do
   let made ← (Action.make conclusion).run c kernel
   let boxed ← (Action.sealBox capability (c.holds kernel).length).run made kernel
@@ -543,3 +551,5 @@ theorem leaked_is_not_private_start : ¬ KernelStart rules 0 0 leaked := by
 end Controls
 
 end Mettapedia.Machines.Cursor.SealedInference
+
+end

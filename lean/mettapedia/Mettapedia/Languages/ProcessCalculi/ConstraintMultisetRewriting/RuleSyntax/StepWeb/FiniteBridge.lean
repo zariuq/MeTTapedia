@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteControls
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedCongruence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteControls
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedCongruence
 
 /-!
 # The bag presentation inside the tree's corrected semantics modulo the bag laws
@@ -24,6 +26,9 @@ What is not shown: the converse, that every `Corrected.BagCommStep` from such a 
 of its parts. Its equivalence compares closed forms, so the converse needs the dotted reducts of
 alpha-equivalent redexes to be alpha-equivalent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

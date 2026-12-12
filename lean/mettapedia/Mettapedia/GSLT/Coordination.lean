@@ -1,29 +1,31 @@
-import Mettapedia.GSLT.Coordination.ExactlyOnceTake
-import Mettapedia.GSLT.Coordination.CoordinatedAttack
-import Mettapedia.GSLT.Coordination.CrashConsensusImpossibility
-import Mettapedia.GSLT.Coordination.ReplicaMerge
-import Mettapedia.GSLT.Coordination.InvariantConfluence
-import Mettapedia.GSLT.Coordination.HomeLocation
-import Mettapedia.GSLT.Coordination.FencedLeases
-import Mettapedia.GSLT.Coordination.Escrow
-import Mettapedia.GSLT.Coordination.Deduplication
-import Mettapedia.GSLT.Coordination.MajorityEpochs
-import Mettapedia.GSLT.Coordination.AtomicCommitBlocking
-import Mettapedia.GSLT.Coordination.AuthorityRoles
-import Mettapedia.GSLT.Coordination.Declarations
-import Mettapedia.GSLT.Coordination.AtomicCommitClass
-import Mettapedia.GSLT.Coordination.Colocation
-import Mettapedia.GSLT.Coordination.DeterministicOrdering
-import Mettapedia.GSLT.Coordination.ExactClassifier
-import Mettapedia.GSLT.Coordination.LeaseHandover
-import Mettapedia.GSLT.Coordination.LocatedIdentities
-import Mettapedia.GSLT.Coordination.OwnerFailover
-import Mettapedia.GSLT.Coordination.OwnerFailoverFairness
-import Mettapedia.GSLT.Coordination.OwnerFailoverLiveness
-import Mettapedia.GSLT.Coordination.Sagas
-import Mettapedia.GSLT.Coordination.Liveness.EscrowProgress
-import Mettapedia.GSLT.Coordination.Liveness.FairLeaseService
-import Mettapedia.GSLT.Coordination.ConsensusNumbers
+module
+
+public import Mettapedia.GSLT.Coordination.ExactlyOnceTake
+public import Mettapedia.GSLT.Coordination.CoordinatedAttack
+public import Mettapedia.GSLT.Coordination.CrashConsensusImpossibility
+public import Mettapedia.GSLT.Coordination.ReplicaMerge
+public import Mettapedia.GSLT.Coordination.InvariantConfluence
+public import Mettapedia.GSLT.Coordination.HomeLocation
+public import Mettapedia.GSLT.Coordination.FencedLeases
+public import Mettapedia.GSLT.Coordination.Escrow
+public import Mettapedia.GSLT.Coordination.Deduplication
+public import Mettapedia.GSLT.Coordination.MajorityEpochs
+public import Mettapedia.GSLT.Coordination.AtomicCommitBlocking
+public import Mettapedia.GSLT.Coordination.AuthorityRoles
+public import Mettapedia.GSLT.Coordination.Declarations
+public import Mettapedia.GSLT.Coordination.AtomicCommitClass
+public import Mettapedia.GSLT.Coordination.Colocation
+public import Mettapedia.GSLT.Coordination.DeterministicOrdering
+public import Mettapedia.GSLT.Coordination.ExactClassifier
+public import Mettapedia.GSLT.Coordination.LeaseHandover
+public import Mettapedia.GSLT.Coordination.LocatedIdentities
+public import Mettapedia.GSLT.Coordination.OwnerFailover
+public import Mettapedia.GSLT.Coordination.OwnerFailoverFairness
+public import Mettapedia.GSLT.Coordination.OwnerFailoverLiveness
+public import Mettapedia.GSLT.Coordination.Sagas
+public import Mettapedia.GSLT.Coordination.Liveness.EscrowProgress
+public import Mettapedia.GSLT.Coordination.Liveness.FairLeaseService
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers
 
 /-!
 # Coordination across locations
@@ -87,3 +89,5 @@ and how a region declares the coordination it needs.
 The refinements here end in an `Executable` sequence of `OccurrenceCommits.Waves`, or for leases
 in an atomic take; `OccurrenceCommits.CommitProtocol` lists the runtime models that do.
 -/
+
+@[expose] public section

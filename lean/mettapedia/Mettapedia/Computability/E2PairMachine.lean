@@ -1,9 +1,11 @@
-import Mettapedia.Computability.BinaryCountdownMachine
-import Mettapedia.Computability.StackMachineRegisters
-import Mettapedia.Computability.StackMachineContextCall
-import Mettapedia.Computability.WordTemplateMachine
-import Mettapedia.Computability.FramedWordDecoding
-import Mettapedia.Computability.KolmogorovComplexity.FeatureDyadicSearch
+module
+
+public import Mettapedia.Computability.BinaryCountdownMachine
+public import Mettapedia.Computability.StackMachineRegisters
+public import Mettapedia.Computability.StackMachineContextCall
+public import Mettapedia.Computability.WordTemplateMachine
+public import Mettapedia.Computability.FramedWordDecoding
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureDyadicSearch
 
 /-!
 # Physical admission of the existing two-field E2 candidate record
@@ -13,6 +15,9 @@ delimiter-framed fields. Length headers are read into a fixed-width binary
 countdown, never expanded to a unary payload size. The output is the original
 three-word task. Rejection is a nonpublishing state, matching partial admission.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

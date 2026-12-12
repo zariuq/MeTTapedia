@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.ExpressionControls
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.BindingObservations
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.ExpressionControls
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.BindingObservations
 
 /-!
 # Independent singleton requests and source-event witnesses
@@ -9,6 +11,9 @@ defined before any successful response is selected. Membership forces an
 arbitrary native code to be precisely that operational value, including
 when the request telescope also admits nonoperational codes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

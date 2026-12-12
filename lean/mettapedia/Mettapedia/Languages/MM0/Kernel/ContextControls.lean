@@ -1,12 +1,16 @@
-import Mettapedia.Languages.MM0.Kernel.Context
+module
+
+public import Mettapedia.Languages.MM0.Kernel.Context
 
 /-! # Ordered dependencies and sort restrictions in MM0 contexts -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MM0.Kernel.ContextControls
 
-private def sorts : SortSignature
+def sorts : SortSignature
   | 0 => some { free := true }
   | 1 => some { provable := true }
   | 2 => some { strict := true }

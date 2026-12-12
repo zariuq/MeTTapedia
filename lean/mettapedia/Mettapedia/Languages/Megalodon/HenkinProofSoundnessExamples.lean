@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.HenkinProofSoundness
-import Mettapedia.Languages.Megalodon.NativeDefinitionModel
+module
+
+public import Mettapedia.Languages.Megalodon.HenkinProofSoundness
+public import Mettapedia.Languages.Megalodon.NativeDefinitionModel
+
+@[expose] public section
 
 /-!
 # Native proof soundness with real definition unfolding
@@ -166,3 +170,5 @@ theorem no_typed_unscoped_hypothesis
 #print axioms no_typed_unscoped_hypothesis
 
 end Mettapedia.Languages.Megalodon.HenkinProofSoundnessExamples
+
+end

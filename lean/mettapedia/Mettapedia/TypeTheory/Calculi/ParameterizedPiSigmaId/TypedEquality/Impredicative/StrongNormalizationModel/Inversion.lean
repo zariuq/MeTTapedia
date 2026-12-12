@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Fundamental
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Generation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Fundamental
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Generation
 
 /-!
 # Inverting typings in model SN
@@ -17,6 +19,8 @@ whose domain is included in the other's and whose codomains are included at
 every valid point of its domain. Together with generation, these read the types
 a derivation passes through, without a normalization argument.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

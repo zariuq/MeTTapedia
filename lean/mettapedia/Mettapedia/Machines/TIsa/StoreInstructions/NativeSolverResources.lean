@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSolverRun
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSolverRun
 
 /-!
 # Resource accounting on the packed reference run
@@ -8,6 +10,9 @@ records peak term and scratch sizes and the append-only agenda
 and trail extents. A small physical workspace is not evidence
 of an inconsistent system of equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -177,7 +182,7 @@ theorem fitted (symbols : UnifierHeaders.Symbols σ) (fuel a t : ℕ) (state : O
 
 namespace Examples
 
-private def atoms : PackedTerms.Arena := ⟨#[⟨⟨1, 1⟩, 0, 0⟩], #[]⟩
+def atoms : PackedTerms.Arena := ⟨#[⟨⟨1, 1⟩, 0, 0⟩], #[]⟩
 
 theorem exhausted_search_has_no_completed_resource_plan :
     planned 0 1 0 (.working ⟨atoms, [(0, 0)], []⟩) = none := rfl

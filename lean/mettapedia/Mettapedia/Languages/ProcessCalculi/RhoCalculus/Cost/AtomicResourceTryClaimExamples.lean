@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceTryClaim
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceTryClaim
 
 /-!
 # Speculative occurrence-claim examples
@@ -7,6 +9,9 @@ These closed examples distinguish a successful exact claim from two failed
 attempts.  In the contention case the first resource is individually
 claimable, but failure on the second resource exposes the original state.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

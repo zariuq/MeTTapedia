@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramEquations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramEquations
 
 /-!
 # Why a call is one firing only in the compiled form
@@ -25,6 +27,8 @@ data. This file proves the obstruction that separates the two.
   native lowering (`ContextualNativeBodies.Body.completed_control_absent`) in the first-order,
   guard-free case.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

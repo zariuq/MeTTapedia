@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingScopePullback
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameControls
+module
+
+public import Mettapedia.OSLF.Syntax.BindingScopePullback
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameControls
 
 /-!
 # Shared parameter interfaces beneath object binders
@@ -8,6 +10,8 @@ The left interface selects `x,y`; the right selects `y,z`. Their pullback
 contains exactly `y`. Concrete terms use that shared position under a fresh
 object binder, whose own local position must remain local.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

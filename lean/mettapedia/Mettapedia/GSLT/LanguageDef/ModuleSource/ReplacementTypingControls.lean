@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ReplacementTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ReplacementTyping
 
 /-! # Actual module replacement typing and representation controls -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.GeometricColeHopfSharedApproximation
-import Mathlib.Order.Filter.Tendsto
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.GeometricColeHopfSharedApproximation
+public import Mathlib.Order.Filter.Tendsto
 
 /-!
 # Concrete Package for the Geometric Cole-Hopf Shared Instance
@@ -8,6 +10,8 @@ This file turns the Cole-Hopf-shaped shared approximation instance into named
 concrete objects and direct consequence theorems.  The goal is to expose the
 package-level bounds without making readers chase the whole abstraction stack.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

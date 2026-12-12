@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.SortedFirstOrderConversion
-import Mettapedia.GSLT.LanguageDef.SortedFirstOrderAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.SortedFirstOrderConversion
+public import Mettapedia.GSLT.LanguageDef.SortedFirstOrderAdmission
 
 /-!
 # Certificates for deduction modulo definitions
@@ -14,6 +16,9 @@ The executable checker accepts exactly the trees of the checking relation,
 and a statement has an accepted tree exactly when it is derivable modulo the
 definitions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

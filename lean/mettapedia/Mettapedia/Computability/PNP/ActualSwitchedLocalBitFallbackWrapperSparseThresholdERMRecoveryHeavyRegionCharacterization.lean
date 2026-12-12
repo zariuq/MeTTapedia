@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBitFallbackWrapperObstruction
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoverySurjectiveHeavyRegionCharacterization
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBitFallbackWrapperObstruction
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoverySurjectiveHeavyRegionCharacterization
 
 /-!
 # PNP crux: a surjective fallback side channel does not escape the
@@ -22,6 +24,8 @@ So "majority plus a full-rule fallback decoder" does not avoid the later
 recovery threshold either; it is still just another surjective actual-local
 endpoint.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

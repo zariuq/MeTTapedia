@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLPreparedWordModel
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Reindex
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLPreparedWordModel
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Reindex
 
 /-!
 # Arbitrarily long native words and permission-sensitive loaded domains
@@ -11,6 +13,9 @@ Every finite Boolean label word yields an actual native run and changes the
 physical equation-list length. The same complete packets are refused under
 the false permission profile. No fixed run length or enumeration is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

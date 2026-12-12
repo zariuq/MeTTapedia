@@ -1,5 +1,10 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Atomspace
-import Mettapedia.Languages.MeTTa.OSLFCore.PatternMatch
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atomspace
+public meta import Mettapedia.Languages.MeTTa.OSLFCore.Atomspace
+public import Mettapedia.Languages.MeTTa.OSLFCore.PatternMatch
+public meta import Mettapedia.Languages.MeTTa.OSLFCore.PatternMatch
+import all Init.Data.Repr
 
 /-!
 # MeTTaCore Minimal Operations
@@ -20,6 +25,9 @@ These operations form the core of the MeTTa interpreter.
 * [Hyperon Experimental Spec](https://trueagi-io.github.io/hyperon-experimental/metta/)
 * Meta-MeTTa paper: rewrite rules
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.OSLFCore
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TranslationPrincipal
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TranslationPrincipal
 
 /-!
 # Translated terms observe metavariables only through applications
@@ -15,6 +17,9 @@ translated terms. Hence asks of translated equation guards are preserved and ref
 store (`pattern_entails_iff`), although no principal answer exists on all judged terms
 (`pattern_no_principal`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

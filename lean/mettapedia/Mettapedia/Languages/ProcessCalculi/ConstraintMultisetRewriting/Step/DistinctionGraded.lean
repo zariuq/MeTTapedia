@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionObserver
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionObserver
 
 /-!
 # Graded readings of actual transform programs
@@ -9,6 +11,8 @@ then produces a metric tolerance. Image finiteness licenses equality with
 the Hausdorff behavioural distance. This is nondeterministic grading, not a
 claim that erasing probabilities preserves stochastic distances.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DistinctionObserver

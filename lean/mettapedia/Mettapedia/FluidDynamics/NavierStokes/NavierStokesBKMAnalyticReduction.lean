@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMResidualCurlExpansion
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMLogSobolevControl
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMResidualCurlExpansion
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMLogSobolevControl
 
 /-!
 # BKM one-lemma analytic reduction
@@ -10,6 +12,8 @@ finite-energy smooth data, a finite-time witness, the pressure-free
 residual-curl vorticity equation, and an integrable vorticity envelope on a
 nonnegative slab yield the global output.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

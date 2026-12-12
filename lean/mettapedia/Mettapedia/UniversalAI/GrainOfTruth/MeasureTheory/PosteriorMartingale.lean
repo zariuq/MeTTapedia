@@ -1,7 +1,9 @@
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.PolicyFactorization
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.PosteriorProcess
-import Mathlib.Probability.Martingale.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.Set
+module
+
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.PolicyFactorization
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.PosteriorProcess
+public import Mathlib.Probability.Martingale.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 /-!
 # Posterior Martingale under the On-Policy Mixture Measure
@@ -16,6 +18,8 @@ Grain-of-Truth development:
 
 This is the backbone needed for Leike-style Chapter 7 proofs (Blackwell–Dubins / merging route).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.PosteriorMartingale
 

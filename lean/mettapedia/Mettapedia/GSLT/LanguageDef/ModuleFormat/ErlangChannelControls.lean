@@ -1,11 +1,19 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangChannel
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldOSLF
-import Mettapedia.Languages.Erlang.NetworkControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangChannel
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangChannel
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldOSLF
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldOSLF
+public import Mettapedia.Languages.Erlang.NetworkControls
+public meta import Mettapedia.Languages.Erlang.NetworkControls
 
 /-! The authored channel operations are asked about through the operational
 OSLF front door. Expected queues and mailboxes come from the independent
 network/mailbox model. This checks the selected-channel component, not the
 complete actor scheduler or the Core Erlang source compiler. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

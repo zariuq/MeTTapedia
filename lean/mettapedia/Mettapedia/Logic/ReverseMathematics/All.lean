@@ -1,13 +1,15 @@
-import Mettapedia.Logic.ReverseMathematics.RelativeComputability
-import Mettapedia.Logic.ReverseMathematics.Syntax
-import Mettapedia.Logic.ReverseMathematics.Systems
-import Mettapedia.Logic.ReverseMathematics.TuringIdeal
-import Mettapedia.Logic.ReverseMathematics.RCA0Models
-import Mettapedia.Logic.ReverseMathematics.Halting
-import Mettapedia.Logic.ReverseMathematics.WeakKoenig
-import Mettapedia.Logic.ReverseMathematics.LeftmostPath
-import Mettapedia.Logic.ReverseMathematics.Bubbles
-import Mettapedia.Logic.ReverseMathematics.Omniscience
+module
+
+public import Mettapedia.Logic.ReverseMathematics.RelativeComputability
+public import Mettapedia.Logic.ReverseMathematics.Syntax
+public import Mettapedia.Logic.ReverseMathematics.Systems
+public import Mettapedia.Logic.ReverseMathematics.TuringIdeal
+public import Mettapedia.Logic.ReverseMathematics.RCA0Models
+public import Mettapedia.Logic.ReverseMathematics.Halting
+public import Mettapedia.Logic.ReverseMathematics.WeakKoenig
+public import Mettapedia.Logic.ReverseMathematics.LeftmostPath
+public import Mettapedia.Logic.ReverseMathematics.Bubbles
+public import Mettapedia.Logic.ReverseMathematics.Omniscience
 
 /-!
 # Reverse mathematics
@@ -40,3 +42,5 @@ import Mettapedia.Logic.ReverseMathematics.Omniscience
   implications proved without axioms, and their computable reading (MP holds,
   LPO and WLPO fail).
 -/
+
+@[expose] public section

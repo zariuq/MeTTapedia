@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86Arithmetic
-import Mettapedia.Machines.TIsa.X86ResourceCopy
+module
+
+public import Mettapedia.Machines.TIsa.X86Arithmetic
+public import Mettapedia.Machines.TIsa.X86ResourceCopy
 
 /-!
 # Resource arithmetic and fetched x86 instructions
@@ -13,6 +15,9 @@ This is an instruction-level relation. X86BinBlock composes the captured
 copy/arithmetic/copy sequence. Fuel, ABI and whole-program refinement remain
 separate composition obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -109,7 +114,7 @@ theorem fetched_inplace_refines (other : OtherOpcodeHandlers) (vector : VectorOp
 
 namespace Controls
 
-private abbrev double : Cells.Action (Fin 1) := action .add 0 0
+abbrev double : Cells.Action (Fin 1) := action .add 0 0
 
 theorem alias_has_no_separate_read : double.readKeys = ∅ := by decide
 

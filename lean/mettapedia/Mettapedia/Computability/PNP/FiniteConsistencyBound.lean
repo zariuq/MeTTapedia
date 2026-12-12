@@ -1,8 +1,10 @@
-import Mettapedia.Computability.PNP.FiniteERM
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.List.OfFn
-import Mathlib.Logic.Equiv.Basic
+module
+
+public import Mettapedia.Computability.PNP.FiniteERM
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Logic.Equiv.Basic
 
 /-!
 # P vs NP background theory: finite consistency bounds
@@ -20,6 +22,8 @@ future finite-class generalization bound:
 * if the target function is realized by the family, then ERM recovers the target
   on every non-deceptive sample.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingSignature
-import Mettapedia.OSLF.Syntax.StepRelationCaptureWitness
+module
+
+public import Mettapedia.OSLF.Syntax.BindingSignature
+public import Mettapedia.OSLF.Syntax.StepRelationCaptureWitness
 
 /-!
 # Rest splicing is not substitution, and it declines silently
@@ -16,6 +18,8 @@ so *silently*, with no failure to observe.  And the result depends on data that
 substitution cannot see: the same rule, the same variable, values that differ
 only in collection kind, and one is spliced while the other is not.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

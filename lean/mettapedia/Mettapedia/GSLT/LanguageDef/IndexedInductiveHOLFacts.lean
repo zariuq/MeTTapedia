@@ -1,11 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveElimination
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveNatVec
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveNaturalHOL
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveExamples
-import Mettapedia.GSLT.LanguageDef.CettaWireEquality
-import Mettapedia.TypeTheory.NaturalRepresentations
-import Mettapedia.Logic.HOL.Semantics.ModelProperties
-import Mathlib.Data.Fintype.Card
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveElimination
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveNatVec
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveNaturalHOL
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveExamples
+public import Mettapedia.GSLT.LanguageDef.CettaWireEquality
+public import Mettapedia.TypeTheory.NaturalRepresentations
+public import Mettapedia.Logic.HOL.Semantics.ModelProperties
+public import Mathlib.Data.Fintype.Card
+import all Init.Data.Repr
 
 /-!
 # HOL structural facts selected from admitted indexed families
@@ -25,6 +28,9 @@ no-confusion facts, but cannot supply the infinity witness.  The formulas are
 ordinary HOL formulas interpreted in a full-domain model.  Native proof
 emission and per-constructor surface names are separate routes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

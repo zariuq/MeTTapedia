@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.CoalgebraMonadDistributive
-import Mathlib.CategoryTheory.Monad.Algebra
-import Mathlib.CategoryTheory.Limits.Shapes.Terminal
+module
+
+public import Mettapedia.CategoryTheory.CoalgebraMonadDistributive
+public import Mathlib.CategoryTheory.Monad.Algebra
+public import Mathlib.CategoryTheory.Limits.Shapes.Terminal
 
 /-!
 # Compatible algebras and a final behavior algebra
@@ -36,6 +38,8 @@ structural operational semantics: an introduction*, TCS 412(38), 2011.
 For a single endofunctor, `Coalgebra.InitialFinal.meeting_underlying_eq`
 records the corresponding identification of the algebra and coalgebra maps.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

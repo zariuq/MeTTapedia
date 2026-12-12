@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderConservativeExtension
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderConservativeExtension
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
 
 /-!
 # Redundant tells, independent tells and genuine new bindings
@@ -13,6 +15,8 @@ closed-component gluing construction.
 These are original occurrence steps over existing LP terms. They neither
 replace a caller's identity policy nor establish native enforcement.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

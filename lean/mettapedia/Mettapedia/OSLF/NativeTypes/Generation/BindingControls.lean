@@ -1,6 +1,13 @@
-import Mettapedia.OSLF.NativeTypes.Generation.BindingReadoutLaws
-import Mettapedia.OSLF.NativeTypes.Generation.NativeDeclarationControls
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingReadoutLaws
+public meta import Mettapedia.OSLF.NativeTypes.Generation.BindingReadoutLaws
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeDeclarationControls
+public meta import Mettapedia.OSLF.NativeTypes.Generation.NativeDeclarationControls
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledControls
+public meta import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledControls
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingPipeline
+public meta import Mettapedia.OSLF.NativeTypes.Generation.BindingPipeline
 
 /-!
 # Runnable generic authored-language controls
@@ -9,6 +16,9 @@ The same generator and retained execution function consume each original
 presentation. No language identifier chooses an implementation. Binding and
 recursive context execution come from the authored declaration data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

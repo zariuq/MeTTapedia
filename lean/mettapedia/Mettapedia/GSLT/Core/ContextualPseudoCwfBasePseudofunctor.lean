@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.ContextualPseudoCwfBicategory
+module
+
+public import Mettapedia.GSLT.Core.ContextualPseudoCwfBicategory
 
 /-!
 # The locally faithful base pseudofunctor
@@ -12,6 +14,8 @@ This projection is locally faithful.  The corrected comprehension square is
 exactly what makes the displayed component uniquely recoverable from its
 base natural transformation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

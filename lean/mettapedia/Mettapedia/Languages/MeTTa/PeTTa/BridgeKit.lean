@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.PureData
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.PureData
+public meta import Mettapedia.Languages.MeTTa.PeTTa.PureData
+public meta import Lean.Elab.Tactic
 
 /-!
 # A kit for proving that a MeTTa library computes its Lean model
@@ -18,6 +22,8 @@ The evaluator's forms with their side conditions discharged are in `BridgeForms`
 `metta_body` replaces `L.body head` in a goal by the literal body read from the quoted source,
 checked by the kernel.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -173,35 +179,33 @@ private theorem defined_parts (checked : L.check = true) {head : String} {equati
     simp only [argumentIsRaw, notNative, Bool.false_eq_true, ↓reduceIte] at fromSource ⊢
     simp only [runtime, SpaceSemantics.Program.append, List.any_append, fromSource, Bool.or_true]
 
+/-- A library's checked owned-head lookup supplies the row-local execution law. -/
+private theorem ready_named_row (checked : L.check = true) {head : String}
+    (ready : L.headReady head = true) :
+    ∃ equation, L.equationOf head = some equation ∧
+      PureData.NamedRawRow L.runtime head equation (L.formals head) := by
+  obtain ⟨equation, found⟩ : ∃ equation, L.equationOf head = some equation := by
+    cases found : L.equationOf head with
+    | none => simp [headReady, found] at ready
+    | some equation => exact ⟨equation, rfl⟩
+  obtain ⟨rows, arguments, distinct, ordinary, notIO, notNative, raw⟩ :=
+    defined_parts checked found ready
+  refine ⟨equation, found, rows, arguments, distinct, ?_, notIO, notNative, raw⟩
+  intro special
+  have : specialForms.contains head = true := by simpa [specialForms] using special
+  rw [this] at ordinary
+  cases ordinary
+
 /-- **Calling an owned head** evaluates its body under its formals. -/
 theorem call (checked : L.check = true) {head : String} (ready : L.headReady head = true)
     (caller : Subst) (before after : State) (arguments values : List Atom) (answer : Atom)
     (length : values.length = (L.formals head).length) (captured : arguments.map (applySubst caller) = values)
     (returned : PureReturns L.runtime (bind (L.formals head) values) before (L.body head) after answer) :
     PureReturns L.runtime caller before (.expression (.symbol head :: arguments)) after answer := by
-  obtain ⟨equation, found⟩ : ∃ equation, L.equationOf head = some equation := by
-    cases found : L.equationOf head with
-    | none => simp [headReady, found] at ready
-    | some equation => exact ⟨equation, rfl⟩
-  obtain ⟨rows, arguments', distinct, ordinary, notIO, notNative, raw⟩ := defined_parts checked found ready
+  obtain ⟨equation, found, row⟩ := ready_named_row checked ready
   have bodyEq : L.body head = equation.body := by simp [body, found]
   rw [bodyEq] at returned
-  apply PureData.raw_authored_call_return L.runtime caller (bind (L.formals head) values) before after head arguments
-    equation.body answer
-  · intro special
-    have : specialForms.contains head = true := by simpa [specialForms] using special
-    rw [this] at ordinary
-    cases ordinary
-  · exact notIO
-  · exact notNative
-  · have present : equation ∈ L.runtime.equations.filter (·.head == head) := by rw [rows]; simp
-    exact List.any_eq_true.mpr ⟨equation, (List.mem_filter.mp present).1, (List.mem_filter.mp present).2⟩
-  · intro index bounded
-    have same : arguments.length = values.length := by simpa using congrArg List.length captured
-    exact raw index (by omega)
-  · rw [captured]
-    exact PureData.named_equation_clause L.runtime head equation (L.formals head) values rows arguments' distinct length
-  · exact returned
+  exact row.returns caller before after arguments values answer length captured returned
 
 /-- **A call at evaluated arguments** behaves like the call at their values. -/
 theorem capture (checked : L.check = true) {head : String} (ready : L.headReady head = true)
@@ -209,29 +213,8 @@ theorem capture (checked : L.check = true) {head : String} (ready : L.headReady 
     (length : values.length = (L.formals head).length) (captured : arguments.map (applySubst caller) = values)
     (returned : PureReturns L.runtime [] before (.expression (.symbol head :: values)) after answer) :
     PureReturns L.runtime caller before (.expression (.symbol head :: arguments)) after answer := by
-  obtain ⟨equation, found⟩ : ∃ equation, L.equationOf head = some equation := by
-    cases found : L.equationOf head with
-    | none => simp [headReady, found] at ready
-    | some equation => exact ⟨equation, rfl⟩
-  obtain ⟨rows, _, _, ordinary, notIO, notNative, raw⟩ := defined_parts checked found ready
-  have present : equation ∈ L.runtime.equations.filter (·.head == head) := by rw [rows]; simp
-  apply PureData.raw_capture_returns L.runtime [] caller before after head values arguments answer
-  · have found := List.mem_filter.mp present
-    simp only [Bool.or_eq_true, List.any_eq_true, beq_iff_eq]
-    exact Or.inr ⟨equation, found.1, by simpa using found.2⟩
-  · intro index bounded
-    exact raw index (by omega)
-  · intro special
-    have : specialForms.contains head = true := by simpa [specialForms] using special
-    rw [this] at ordinary
-    cases ordinary
-  · have unchanged : values.map (applySubst []) = values := by
-      have identity : applySubst [] = id := by
-        funext value
-        exact Mettapedia.Languages.ProcessCalculi.MORK.applySubst_nil value
-      simp only [identity, List.map_id]
-    rw [unchanged, captured]
-  · exact returned
+  obtain ⟨_, _, row⟩ := ready_named_row checked ready
+  exact row.reuseClosed caller before after arguments values answer length captured returned
 
 /-- Unfold a small library's owned body while executing directly in an agreeing target program. -/
 theorem call_in {allowed : String → Bool} {program : Program}
@@ -328,11 +311,11 @@ theorem template_in_program {allowed : String → Bool} {first second : Program}
 
 /-! ## Literal bodies -/
 
-section Literal
+public meta section Literal
 
 open Lean Meta Elab Tactic
 
-private def groundedToExpr : GroundedValue → Expr
+def groundedToExpr : GroundedValue → Expr
   | .int value => mkApp (mkConst ``GroundedValue.int) (toExpr value)
   | .string value => mkApp (mkConst ``GroundedValue.string) (toExpr value)
   | .bool value => mkApp (mkConst ``GroundedValue.bool) (toExpr value)

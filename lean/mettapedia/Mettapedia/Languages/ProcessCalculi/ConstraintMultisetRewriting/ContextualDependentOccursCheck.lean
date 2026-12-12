@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaExpansion
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaLongExistence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaExpansion
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaLongExistence
 
 /-!
 # The occurs check at Π and Σ types, through η-long normal forms
@@ -24,6 +26,9 @@ The **occurs rule** refutes a store with an equation `X ≐ T` (or `T ≐ X`) at
 occurs rigidly along the domains of `T`, with a certificate. The **occurs round** extends the η
 round by it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

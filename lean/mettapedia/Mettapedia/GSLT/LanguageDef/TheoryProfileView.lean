@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+module
+
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
 
 /-!
 # Theory-profile views and their realizations
@@ -21,6 +23,9 @@ logic by itself.
 Formerly `Mettapedia.GSLT.LanguageDef.NIKTheoryProfileView`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKTheoryProfileView`; it is now `Mettapedia.GSLT.LanguageDef.TheoryProfileView`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineDeclarationRead
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenApplicationControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineDeclarationRead
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenApplicationControls
+-- Kernel decide/cbv reduction needs List.mergeSort body from Init.Data.List.Sort.Basic.
+import all Init.Data.List.Sort.Basic
 
 /-! Executed controls for raw declaration selection, head entry and free schemes. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

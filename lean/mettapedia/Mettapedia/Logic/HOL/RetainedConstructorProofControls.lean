@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.FiniteConstructorProgramReadout
-import Mettapedia.Logic.HOL.FiniteConstructorGuardElimination
-import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
-import Mettapedia.Logic.HOL.IndexedPredicateInduction
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorProgramReadout
+public import Mettapedia.Logic.HOL.FiniteConstructorGuardElimination
+public import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
+public import Mettapedia.Logic.HOL.IndexedPredicateInduction
 
 /-!
 # Controls for retained constructor readout and guard elimination
@@ -10,6 +12,9 @@ Different nullary occurrences remain distinct. Program readout retains both
 original fields. An existential telescope is eliminated using fresh field
 variables, and the indexed-motive consumer keeps its supplied target index.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

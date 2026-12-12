@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Reference-normalized continual-learning gaps
@@ -24,6 +26,8 @@ explicit:
 The results concern the finite metric itself.  They do not validate any
 particular continual-learning method or empirical upper bound.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

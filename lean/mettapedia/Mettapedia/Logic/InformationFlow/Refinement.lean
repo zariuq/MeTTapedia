@@ -1,4 +1,6 @@
-import Mettapedia.Logic.InformationFlow.ObservationalSecurity
+module
+
+public import Mettapedia.Logic.InformationFlow.ObservationalSecurity
 
 /-!
 # Security under refinement and finite scheduling
@@ -15,6 +17,8 @@ The finite source controls use `FiniteProgram.execute`; no result here asserts
 that arbitrary graph schedulers preserve timing, fairness, divergence, or
 unmodeled effects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.DialectTranslation
-import Mathlib.Data.Multiset.Basic
+module
+
+public import Mettapedia.GSLT.Dynamics.DialectTranslation
+public import Mathlib.Data.Multiset.Basic
 
 /-!
 # Dialect-translation boundaries under explicit observations
@@ -61,6 +63,8 @@ Rows 5–9 are the frontier a LeaTTa-grade operational model would formalize;
 claiming them here would overreach the denotational model, so they are
 census, not theorems.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.DialectTranslation
 

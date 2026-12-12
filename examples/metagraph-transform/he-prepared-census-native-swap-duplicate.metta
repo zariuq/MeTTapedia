@@ -1,0 +1,8 @@
+(= (swap-dups sample) same)
+(= (swap-dups sample) middle)
+(= (swap-dups sample) same)
+!(collapse (swap-dups sample))
+!(remove-atom &self (= (swap-dups sample) same))
+!(collapse (swap-dups sample))
+!(remove-atom &self (= (swap-dups sample) same))
+!(collapse (swap-dups sample))

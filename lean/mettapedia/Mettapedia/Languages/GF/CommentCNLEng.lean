@@ -7,8 +7,14 @@ references, and proof-oriented annotations.
 
 Phase C of the GF-aligned English plan.
 -/
+module
 
-import Mettapedia.Languages.GF.CommentCNL
+public import Mettapedia.Languages.GF.CommentCNL
+public meta import Mettapedia.Languages.GF.CommentCNL
+public import Mettapedia.Languages.GF.OntologyCNL
+public meta import Mettapedia.Languages.GF.OntologyCNL
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.CommentCNLEng
 
@@ -17,7 +23,7 @@ open Mettapedia.Languages.GF.OntologyCNL (SourceLoc)
 
 /-! ## Atom Linearization -/
 
-private def linPurpose : Purpose → String
+def linPurpose : Purpose → String
   | .computes what => "computes " ++ what
   | .proves what => "proves " ++ what
   | .checks what => "checks " ++ what
@@ -27,7 +33,7 @@ private def linPurpose : Purpose → String
   | .documents what => "documents " ++ what
   | .generic what => what
 
-private def linRef : Ref → String
+def linRef : Ref → String
   | .fileLine loc => loc.file ++ ":" ++ toString loc.line
   | .symbol name => "`" ++ name ++ "`"
   | .url u => u

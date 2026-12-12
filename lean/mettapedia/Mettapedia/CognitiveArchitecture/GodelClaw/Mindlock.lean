@@ -1,4 +1,6 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.PolicyKernel
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.PolicyKernel
 
 /-!
 # GodelClaw Mindlock: Artifact State Machine
@@ -11,6 +13,8 @@ The mindlock is the trust boundary for artifact movement:
 
 Terminal states (Promoted, Rejected) have no valid outgoing transitions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.GodelClaw.Mindlock
 

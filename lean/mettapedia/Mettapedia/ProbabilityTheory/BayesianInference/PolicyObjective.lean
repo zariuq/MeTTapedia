@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.BayesianInference.Information
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianInference.Information
 
 /-!
 # Expected free energy from joint densities
@@ -12,6 +14,8 @@ References: Da Costa et al. (2020), *Active inference on discrete state-spaces:
 a synthesis*, equations (13)--(16); Millidge, Tschantz and Buckley (2021),
 *Whence the expected free energy?*
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianInference
 

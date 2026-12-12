@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Dynamics.RegionObservations
-import Mettapedia.GSLT.Dynamics.PartialRegionPlan
-import Mathlib.Data.List.MinMax
-import Mathlib.Data.Prod.Lex
+module
+
+public import Mettapedia.GSLT.Dynamics.RegionObservations
+public import Mettapedia.GSLT.Dynamics.PartialRegionPlan
+public import Mathlib.Data.List.MinMax
+public import Mathlib.Data.Prod.Lex
 
 /-!
 # Observer-qualified portfolios of independently certified regions
@@ -16,6 +18,8 @@ The source and profile index the boundary before classification. Runtime
 dependency validation belongs to the prepared-region adapter. This layer is
 not a frontend, and no constructor here certifies arbitrary C code.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.DemandPremises
-import Mettapedia.GSLT.Compilation.DemandRunner
-import Mettapedia.GSLT.Compilation.Uniform.EquationRules
+module
+
+public import Mettapedia.GSLT.Compilation.DemandPremises
+public import Mettapedia.GSLT.Compilation.DemandRunner
+public import Mettapedia.GSLT.Compilation.Uniform.EquationRules
 
 /-!
 # Running a compiled language
@@ -9,6 +11,9 @@ The compiler and the reference runner share the same computed clauses.
 The runner uses the compiler's premise relation and the same selected move
 relations. A refusal from the compiler is returned to the caller.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

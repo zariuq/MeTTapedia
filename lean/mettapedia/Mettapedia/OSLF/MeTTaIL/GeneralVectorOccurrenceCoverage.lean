@@ -1,10 +1,15 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorLocationTyping
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingGrammarFirstOrder
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorLocationTyping
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingGrammarFirstOrder
 
 /-! Every free input name in a constructor/vector schema has an actual
 recorded inference address. Successful inspection retains its context and
 source occurrence rather than merely the inferred name table.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

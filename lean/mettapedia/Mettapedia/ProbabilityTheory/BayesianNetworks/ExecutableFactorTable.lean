@@ -1,15 +1,19 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.ValuationAlgebra
-import Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination
-import Mettapedia.GSLT.Dynamics.MemoizationObserver
-import Init.Data.Array.OfFn
-import Mathlib.Data.Rat.Defs
-import Mathlib.Tactic
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.ValuationAlgebra
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination
+public import Mettapedia.GSLT.Dynamics.MemoizationObserver
+public import Init.Data.Array.OfFn
+public import Mathlib.Data.Rat.Defs
+public import Mathlib.Tactic
 
 /-!
 Dense rational tables with mixed-radix rows. The computational operations
 tabulate only their declared scopes, then refine the existing valuation
 algebra. The table convention makes the rightmost coordinate vary fastest.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks.ExecutableFactorTable
 

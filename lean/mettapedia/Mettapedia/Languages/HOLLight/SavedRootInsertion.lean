@@ -1,7 +1,12 @@
-import Mettapedia.Languages.HOLLight.RelocatedCertificateInsertion
-import Mettapedia.Languages.HOLLight.GraphAddressAddition
-import Mettapedia.Languages.HOLLight.ChronologicalDriver
-import Mettapedia.GSLT.LanguageDef.SharedReferenceExecution
+module
+
+public import Mettapedia.Languages.HOLLight.RelocatedCertificateInsertion
+public import Mettapedia.Languages.HOLLight.GraphAddressAddition
+public import Mettapedia.Languages.HOLLight.ChronologicalDriver
+public import Mettapedia.GSLT.LanguageDef.SharedReferenceExecution
+meta import Mettapedia.Tools.IdentityHandoff
+
+@[expose] public section
 
 /-!
 # Physical insertion into the original saved-root table
@@ -18,6 +23,8 @@ set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
 namespace Mettapedia.Languages.HOLLight.SavedRootInsertion
+
+open scoped Mettapedia.Tools.IdentityHandoff
 
 open Turing Polynomial
 open Mettapedia.Computability Mettapedia.Computability.WordTemplateMachine
@@ -98,17 +105,11 @@ noncomputable def projectionOutputs {arity : Nat} (index : Fin arity)
     (Indexed.machine (selectTemplate index)) GraphAddressAddition.bitMachine
     (Equiv.refl Alphabet) (Indexed.argumentWire packet)
     (GraphAddressAddition.natWord value) (GraphAddressAddition.bits value)
-    _ _ selected (by
-      change TM2OutputsInTime GraphAddressAddition.bitMachine
-        ((GraphAddressAddition.natWord value).map id) _ _
-      simpa only [List.map_id] using GraphAddressAddition.bitOutputs value)
+    _ _ selected (identity_handoff% (GraphAddressAddition.bitOutputs value))
   have joined := StackMachineComposition.outputs (bitProjection index)
     GraphAddressAddition.digitMachine (Equiv.refl (Option Bool))
     (Indexed.argumentWire packet) (GraphAddressAddition.bits value)
-    (GraphAddressAddition.digitWord value) _ _ projected (by
-      change TM2OutputsInTime GraphAddressAddition.digitMachine
-        ((GraphAddressAddition.bits value).map id) _ _
-      simpa only [List.map_id] using GraphAddressAddition.digitOutputs value)
+    (GraphAddressAddition.digitWord value) _ _ projected (identity_handoff% (GraphAddressAddition.digitOutputs value))
   rw [digits_exact] at joined
   apply WordEqualityMachine.within joined
   have selectedLength := EmittedCertificateInsertion.field_length_le packet index
@@ -166,8 +167,9 @@ noncomputable def retainedProjectionOutputs {arity : Nat} (index : Fin arity)
     (projectionOutputs index packet value encoded)
   rw [retained_word] at retained
   apply WordEqualityMachine.within retained
-  have bound := (digits_length value).trans
-    (by simpa only [← encoded] using EmittedCertificateInsertion.field_length_le packet index)
+  have bound : (field (naturalKey value)).length ≤ (Indexed.argumentWire packet).length :=
+    (digits_length value).trans
+      (by simpa only [← encoded] using EmittedCertificateInsertion.field_length_le packet index)
   omega
 
 def fields (roots : Array Nat) (root : Nat) : Fin 3 → List Alphabet :=
@@ -217,10 +219,7 @@ noncomputable def projectionsOutputs (roots : Array Nat) (root : Nat) :
   have joined := StackMachineComposition.outputs (retainedProjection (1 : Fin 3))
     (retainedProjection (2 : Fin 4)) (Equiv.refl (Option Alphabet))
     (inputWire roots root) (Indexed.argumentWire (middleFields roots root))
-    (Indexed.argumentWire (finalFields roots root)) _ _ first (by
-      change TM2OutputsInTime (retainedProjection (2 : Fin 4))
-        ((Indexed.argumentWire (middleFields roots root)).map id) _ _
-      simpa only [List.map_id, finalFields] using second)
+    (Indexed.argumentWire (finalFields roots root)) _ _ first (identity_handoff% (second))
   apply WordEqualityMachine.within joined
   have bounded := (field_bounds roots root).1
   rw [middle_length]
@@ -262,10 +261,7 @@ noncomputable def routedOutputs (roots : Array Nat) (root : Nat) :
     (FramedFieldSelection.machine (Γ := Alphabet) route) (Equiv.refl (Option Alphabet))
     (inputWire roots root) (Indexed.argumentWire (finalFields roots root))
     (TableAppend.packet (indexed roots) (naturalKey roots.size) (naturalKey root)) _ _
-    (projectionsOutputs roots root) (by
-      change TM2OutputsInTime (FramedFieldSelection.machine (Γ := Alphabet) route)
-        ((Indexed.argumentWire (finalFields roots root)).map id) _ _
-      simpa only [List.map_id] using selected)
+    (projectionsOutputs roots root) (identity_handoff% (selected))
   apply WordEqualityMachine.within joined
   obtain ⟨firstBound, secondBound⟩ := field_bounds roots root
   simp only [route, List.length_cons, List.length_nil]
@@ -300,10 +296,7 @@ noncomputable def outputs (roots : Array Nat) (root : Nat) :
   have joined := StackMachineComposition.outputs routed TableAppend.machine
     (Equiv.refl (Option Alphabet)) (inputWire roots root)
     (TableAppend.packet (indexed roots) (naturalKey roots.size) (naturalKey root))
-    (table (indexed (roots.push root))) _ _ (routedOutputs roots root) (by
-      change TM2OutputsInTime TableAppend.machine
-        ((TableAppend.packet (indexed roots) (naturalKey roots.size) (naturalKey root)).map id) _ _
-      simpa only [List.map_id] using appended)
+    (table (indexed (roots.push root))) _ _ (routedOutputs roots root) (identity_handoff% (appended))
   apply WordEqualityMachine.within joined
   have size := packet_length roots root
   omega

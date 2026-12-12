@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableWrittenSchemaMatching
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableWrittenSchemaErasure
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableWrittenSchemaMatching
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableWrittenSchemaErasure
 
 /-!
 # Source-ordered equation selection with firing receipts
@@ -14,6 +16,8 @@ Source equality retains written domains even at repeated slots. Priority is
 an execution choice. No confluence or completeness claim about an
 arbitrary table is inferred from successful matching.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

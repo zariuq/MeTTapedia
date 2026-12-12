@@ -1,4 +1,98 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipProofTerms
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipProofTerms
+
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipProofTerms
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipProofs
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetProofs
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipRegions
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetLaws
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipDerivations
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.BoundedMorphism
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetTheory
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSentences
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.HereditarySets
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Transfer
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Invariance
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetsModel
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetsMetatheory
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipKernel
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Semantics
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
+import all Mettapedia.Logic.HOL.DerivationExtensionality
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.RelationalTranslation
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Formula
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplines
+import all Mettapedia.GSLT.LanguageDef.WellSorted
+import all Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted
+import all Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CarrierTyping
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.TypedInstances
+import all Mettapedia.Logic.TheoryModel.IdentityCarve
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetInductive
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseHeadTransport
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Finite
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalForms
+import all Mettapedia.OSLF.MeTTaIL.CanonicalBags
+import all Mettapedia.OSLF.MeTTaIL.MatchSpec
+import all Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+import all Mettapedia.GSLT.LanguageDef.WellSortedChecker
+import all Mettapedia.Tools.ConstructorMatcher
+import all Mettapedia.Util.LinearHash
+import all Mettapedia.OSLF.MeTTaIL.CollectionLaws
+import all Mettapedia.OSLF.MeTTaIL.DerivedContexts
+import all Mettapedia.OSLF.MeTTaIL.PatternLexOrder
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepPresented
+import all Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
+import all Mettapedia.OSLF.MeTTaIL.SetFree
+import all Mettapedia.Data.List.EraseDups
+import all Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Mettapedia.OSLF.MeTTaIL.Engine
+import all Mettapedia.OSLF.MeTTaIL.PatternTreeSize
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+import all Mettapedia.OSLF.MeTTaIL.ScopedPattern
+import all Mettapedia.OSLF.MeTTaIL.Substitution
+import all Mettapedia.GSLT.LanguageDef.StructuralCategory
+import all Mettapedia.OSLF.MeTTaIL.ContextSubstitution
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Generated
+import all Mettapedia.OSLF.MeTTaIL.PatternCode
+import all Mettapedia.OSLF.MeTTaIL.ReferenceMatching
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+import all Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.RhoOpening
+import all Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec
+import all Mettapedia.OSLF.MeTTaIL.DeclaredMatching
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+import all Mettapedia.GSLT.LanguageDef.CaptureDeclaredAgreement
+import all Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+import all Mettapedia.GSLT.LanguageDef.EquationSemantics
+import all Mettapedia.GSLT.LanguageDef.ReflectionExtension
+import all Mettapedia.GSLT.LanguageDef.SortedEquationInstance
+import all Mettapedia.OSLF.MeTTaIL.CanonicalMatching
+import all Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderTyping
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
+import all Mettapedia.GSLT.LanguageDef.BagNormalForm
+import all Mettapedia.GSLT.LanguageDef.CaptureScope
+import all Mettapedia.GSLT.LanguageDef.DeclaredSchemaTyping
+import all Mettapedia.GSLT.LanguageDef.Extension
+import all Mettapedia.GSLT.LanguageDef.ScopedSchemaTyping
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateEquations
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.HigherOrder
+import all Mettapedia.OSLF.Framework.HerbrandBridge
+import all Mettapedia.OSLF.Framework.FiniteModelContextual
+import all Mettapedia.Logic.HOL.Embedding.ZFSetInductive
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.PurePackages
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.SystemFNormalization
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Lifting
+import all Mettapedia.Logic.HOL.Syntax.Subst
+public section
 
 /-!
 # How much excluded middle the every-splits need
@@ -53,14 +147,14 @@ def emptyOrInhabited : Formula 0 := .everySplit .hashSet (.or (.empty .hashSet) 
 /-- **Every split has a first part that is empty or not empty.** -/
 def emptyOrNonEmpty : Formula 0 := .everySplit .hashSet (.or (.empty .hashSet) (.nonEmpty .hashSet)) .bot
 
-theorem emptyOrInhabited_regional : emptyOrInhabited.regional = true := rfl
+theorem emptyOrInhabited_regional : emptyOrInhabited.regional = true := by rfl
 
-theorem emptyOrNonEmpty_regional : emptyOrNonEmpty.regional = true := rfl
+theorem emptyOrNonEmpty_regional : emptyOrNonEmpty.regional = true := by rfl
 
 /-- Both lie outside the core profile's fragment. -/
-theorem emptyOrInhabited_not_core : emptyOrInhabited.regionalWith false = false := rfl
+theorem emptyOrInhabited_not_core : emptyOrInhabited.regionalWith false = false := by rfl
 
-theorem emptyOrNonEmpty_not_core : emptyOrNonEmpty.regionalWith false = false := rfl
+theorem emptyOrNonEmpty_not_core : emptyOrNonEmpty.regionalWith false = false := by rfl
 
 section Derivations
 
@@ -445,3 +539,5 @@ theorem emptyOrNonEmpty_weakMiddle_proofTerms {term : Pattern} (holds : IsHF ter
 end Package
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings
+
+end

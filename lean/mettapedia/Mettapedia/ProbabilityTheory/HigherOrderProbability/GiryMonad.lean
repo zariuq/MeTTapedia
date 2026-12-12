@@ -1,8 +1,10 @@
-import Mettapedia.ProbabilityTheory.HigherOrderProbability.Basic
-import Mettapedia.ProbabilityTheory.HigherOrderProbability.KyburgFlattening
-import Mettapedia.ProbabilityTheory.HigherOrderProbability.DeFinettiConnection
-import Mathlib.MeasureTheory.Measure.GiryMonad
-import Mathlib.Probability.Kernel.Basic
+module
+
+public import Mettapedia.ProbabilityTheory.HigherOrderProbability.Basic
+public import Mettapedia.ProbabilityTheory.HigherOrderProbability.KyburgFlattening
+public import Mettapedia.ProbabilityTheory.HigherOrderProbability.DeFinettiConnection
+public import Mathlib.MeasureTheory.Measure.GiryMonad
+public import Mathlib.Probability.Kernel.Basic
 
 /-!
 # Flattening and the Giry monad
@@ -16,6 +18,8 @@ latent information, evidence sufficiency, or a characterization of exchangeabili
 References: Giry (1982), *A categorical approach to probability theory*;
 Kyburg (1988), *Higher Order Probabilities*.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.HigherOrderProbability
 

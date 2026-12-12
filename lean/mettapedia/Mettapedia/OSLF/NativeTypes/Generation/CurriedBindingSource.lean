@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedBindingLanguage
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonical
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedBindingLanguage
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonical
 
 /-!
 # Independent source adequacy of computed curried binding signatures
@@ -9,6 +11,9 @@ nameless patterns are compared with the generated binding signature in every
 ambient base context. Noncanonical display names stay in the source receipt;
 their semantic comparison uses the separately defined alpha quotient.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

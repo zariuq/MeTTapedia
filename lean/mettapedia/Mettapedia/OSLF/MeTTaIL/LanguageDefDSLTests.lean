@@ -1,10 +1,27 @@
-import Init.Data.String.Lemmas.Pattern.Find.String
-import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
-import Mettapedia.OSLF.MeTTaIL.Export
-import Mettapedia.OSLF.MeTTaIL.Canonical
-import Mettapedia.OSLF.MeTTaIL.CoreSyntaxBridge
-import Mettapedia.GSLT.LanguageDef.LogicExtension
-import Mettapedia.GSLT.LanguageDef.OracleExtension
+module
+
+public import Init.Data.String.Lemmas.Pattern.Find.String
+public import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
+public import Mettapedia.OSLF.MeTTaIL.Export
+public import Mettapedia.OSLF.MeTTaIL.Canonical
+public import Mettapedia.OSLF.MeTTaIL.CoreSyntaxBridge
+public import Mettapedia.GSLT.LanguageDef.LogicExtension
+public import Mettapedia.GSLT.LanguageDef.OracleExtension
+-- the kernel decisions reduce canonical forms (names sorted with Array.qsort under the String
+-- order, which is ByteArray's lexicographic order; binding paths rendered with Nat.repr) and the
+-- String search and replace functions behind the rendering checks; none of these bodies is
+-- exposed upstream
+import all Init.Data.Array.QSort.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Repr
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.FindPos
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Search
+import all Init.Data.String.Slice
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.LanguageDefDSLTests
 
@@ -353,8 +370,9 @@ def smokeLang : LanguageDef :=
     }
   }
 
-private def smokeRelation : LogicRelationDecl :=
+protected def smokeRelation : LogicRelationDecl :=
   LogicRelationDecl.mk "knownSymbol" [.base "Expr"]
+open Mettapedia.OSLF.MeTTaIL.LanguageDefDSLTests (smokeRelation)
 
 def smokeLogic : AdmittedProgram smokeLang :=
   ⟨[LogicDeclaration.relation smokeRelation], by decide⟩

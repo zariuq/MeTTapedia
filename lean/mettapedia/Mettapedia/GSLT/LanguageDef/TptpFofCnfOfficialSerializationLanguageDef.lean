@@ -1,11 +1,33 @@
-import Mettapedia.GSLT.LanguageDef.BaseSortDeclarations
-import Mettapedia.GSLT.LanguageDef.TptpFofCnfOfficialSerializationSemantics
-import Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificateExtension
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
 
+public import Mettapedia.GSLT.LanguageDef.BaseSortDeclarations
+import all Mettapedia.GSLT.LanguageDef.BaseSortDeclarations
+public import Mettapedia.GSLT.LanguageDef.TptpFofCnfOfficialSerializationSemantics
+import all Mettapedia.GSLT.LanguageDef.TptpFofCnfOfficialSerializationSemantics
+public import Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
+import all Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+import all Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificateExtension
+import all Mettapedia.GSLT.LanguageDef.RewriteValidationCertificateExtension
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+import all Mettapedia.GSLT.LanguageDef.CanonicalWire
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 /-!
 # Authored allocated-CNF to official-TPTP serialization
 
@@ -19,6 +41,9 @@ The output retains the source clause identity, the selected official name,
 the source clause, and the official annotated formula.  Text rendering and
 file effects remain later, separate transformations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -873,28 +898,6 @@ private theorem addedTermsDisjoint :
     (List.all_eq_true.mp addedNames) label addedMembership
   simp [officialShape] at addedShape
 
-private theorem validateTerm_mono
-    (source target : LanguageDef) (term : GrammarRule)
-    (clean : source.validateTerm term = [])
-    (typesMonotone : ∀ name ∈ source.typeNames, name ∈ target.typeNames) :
-    target.validateTerm term = [] := by
-  simp only [LanguageDef.validateTerm, List.append_eq_nil_iff] at clean ⊢
-  refine ⟨⟨?_, ?_⟩, clean.2⟩
-  · have sourceCategory : term.category ∈ source.typeNames := by
-      by_contra missing
-      simp [missing] at clean
-    simp [typesMonotone term.category sourceCategory]
-  · rw [List.flatMap_eq_nil_iff]
-    intro parameter parameterMembership
-    apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames
-    intro name nameMembership
-    apply typesMonotone name
-    have sourceParameterClean :=
-      (List.flatMap_eq_nil_iff.mp clean.1.2) parameter parameterMembership
-    exact LanguageDef.baseName_mem_of_validateTypeExpr_eq_nil
-      source.typeNames s!"term {term.label}"
-      (TermParam.typeExpr parameter) sourceParameterClean nameMembership
-
 private theorem signatureLanguage_typeNames :
     signatureLanguage.typeNames =
       TptpOfficialAbstractSyntax.language.typeNames ++
@@ -1058,7 +1061,7 @@ private theorem addedTermsValid (term : GrammarRule)
     signatureLanguage.validateTerm term = [] := by
   simp only [List.mem_append] at membership
   rcases membership with sourceMembership | localMembership
-  · exact validateTerm_mono
+  · exact ConstructorSignatureExtension.validateTerm_mono
       TptpFofCnfAllocatedBatchLanguageDef.language signatureLanguage term
       (LanguageDef.validateTerm_eq_nil_of_validate_eq_nil
         TptpFofCnfAllocatedBatchLanguageDef.language
@@ -1091,7 +1094,7 @@ private def rewriteConstructorRefs (rewrite : RewriteRule) :
     List (String × Nat) :=
   (rewritePatterns rewrite).flatMap Pattern.constructorRefs
 
-private def referencedConstructorSignatures : List (String × Nat) :=
+private def referencedSignatureBlock0 : List (String × Nat) :=
   [
     ("tptp-cnf-official-serialization:term", 1),
     ("tptp-fof-skolem:term-variable", 1),
@@ -1102,7 +1105,11 @@ private def referencedConstructorSignatures : List (String × Nat) :=
     ("tptp-cnf-official-serialization:plain-term", 2),
     ("tptp92-ast:functor:alt-1", 1),
     ("tptp92-ast:atomic-word:alt-2", 1),
-    ("tptp92-ast:token:single-quoted", 1),
+    ("tptp92-ast:token:single-quoted", 1)
+  ]
+
+private def referencedSignatureBlock1 : List (String × Nat) :=
+  [
     ("tptp-fof-symbol:function-defined", 1),
     ("tptp-cnf-official-serialization:defined-term", 2),
     ("tptp92-ast:defined-functor:alt-1", 1),
@@ -1112,7 +1119,11 @@ private def referencedConstructorSignatures : List (String × Nat) :=
     ("tptp-cnf-official-serialization:system-term", 2),
     ("tptp92-ast:system-functor:alt-1", 1),
     ("tptp92-ast:atomic-system-word:alt-1", 1),
-    ("tptp92-ast:token:dollar-dollar-word", 1),
+    ("tptp92-ast:token:dollar-dollar-word", 1)
+  ]
+
+private def referencedSignatureBlock2 : List (String × Nat) :=
+  [
     ("tptp-fof-symbol:function-integer", 1),
     ("tptp-fof-skolem:terms-nil", 0),
     ("tptp92-ast:fof-term:alt-1", 1),
@@ -1122,7 +1133,11 @@ private def referencedConstructorSignatures : List (String × Nat) :=
     ("tptp92-ast:number:alt-1", 1),
     ("tptp92-ast:token:integer", 1),
     ("tptp-fof-symbol:function-rational", 1),
-    ("tptp92-ast:number:alt-2", 1),
+    ("tptp92-ast:number:alt-2", 1)
+  ]
+
+private def referencedSignatureBlock3 : List (String × Nat) :=
+  [
     ("tptp92-ast:token:rational", 1),
     ("tptp-fof-symbol:function-real", 1),
     ("tptp92-ast:number:alt-3", 1),
@@ -1132,7 +1147,11 @@ private def referencedConstructorSignatures : List (String × Nat) :=
     ("tptp92-ast:token:distinct-object", 1),
     ("tptp-fof-skolem:term-generated", 2),
     ("tptp-cnf-official-serialization:rendered-terms-nil", 0),
-    ("tptp-fof-skolem:terms-cons", 2),
+    ("tptp-fof-skolem:terms-cons", 2)
+  ]
+
+private def referencedSignatureBlock4 : List (String × Nat) :=
+  [
     ("tptp-cnf-official-serialization:rendered-terms-cons", 2),
     ("tptp-cnf-official-serialization:arguments", 1),
     ("tptp92-ast:fof-arguments:alt-1", 1),
@@ -1142,7 +1161,11 @@ private def referencedConstructorSignatures : List (String × Nat) :=
     ("tptp92-ast:constant:alt-1", 1),
     ("tptp92-ast:fof-plain-term:alt-2", 2),
     ("tptp92-ast:fof-defined-term:alt-2", 1),
-    ("tptp92-ast:fof-defined-atomic-term:alt-1", 1),
+    ("tptp92-ast:fof-defined-atomic-term:alt-1", 1)
+  ]
+
+private def referencedSignatureBlock5 : List (String × Nat) :=
+  [
     ("tptp92-ast:fof-defined-plain-term:alt-1", 1),
     ("tptp92-ast:defined-constant:alt-1", 1),
     ("tptp92-ast:fof-defined-plain-term:alt-2", 2),
@@ -1152,7 +1175,11 @@ private def referencedConstructorSignatures : List (String × Nat) :=
     ("tptp92-ast:fof-system-term:alt-2", 2),
     ("tptp-cnf-official-serialization:literal", 1),
     ("tptp-fof-named:ref-verum", 0),
-    ("tptp92-ast:cnf-literal:alt-1", 1),
+    ("tptp92-ast:cnf-literal:alt-1", 1)
+  ]
+
+private def referencedSignatureBlock6 : List (String × Nat) :=
+  [
     ("tptp92-ast:fof-atomic-formula:alt-2", 1),
     ("tptp92-ast:fof-defined-atomic-formula:alt-1", 1),
     ("tptp92-ast:fof-defined-plain-formula:alt-1", 1),
@@ -1162,7 +1189,11 @@ private def referencedConstructorSignatures : List (String × Nat) :=
     ("tptp-fof-named:ref-original-positive", 2),
     ("tptp-cnf-official-serialization:atomic", 2),
     ("tptp-fof-named:ref-original-negative", 2),
-    ("tptp92-ast:cnf-literal:alt-2", 1),
+    ("tptp92-ast:cnf-literal:alt-2", 1)
+  ]
+
+private def referencedSignatureBlock7 : List (String × Nat) :=
+  [
     ("tptp-fof-named:ref-equal", 2),
     ("tptp92-ast:fof-defined-atomic-formula:alt-2", 1),
     ("tptp92-ast:fof-defined-infix-formula:alt-1", 3),
@@ -1172,7 +1203,11 @@ private def referencedConstructorSignatures : List (String × Nat) :=
     ("tptp92-ast:cnf-literal:alt-4", 1),
     ("tptp92-ast:fof-infix-unary:alt-1", 3),
     ("tptp92-ast:infix-inequality:alt-1", 0),
-    ("tptp-fof-named:ref-defined-positive", 2),
+    ("tptp-fof-named:ref-defined-positive", 2)
+  ]
+
+private def referencedSignatureBlock8 : List (String × Nat) :=
+  [
     ("tptp-cnf-official-serialization:plain-atomic", 2),
     ("tptp-fof-named:ref-defined-negative", 2),
     ("tptp-fof-symbol:predicate-plain", 1),
@@ -1182,7 +1217,11 @@ private def referencedConstructorSignatures : List (String × Nat) :=
     ("tptp-fof-symbol:predicate-system", 1),
     ("tptp92-ast:fof-atomic-formula:alt-3", 1),
     ("tptp92-ast:fof-system-atomic-formula:alt-1", 1),
-    ("tptp-cnf-official-serialization:clause", 1),
+    ("tptp-cnf-official-serialization:clause", 1)
+  ]
+
+private def referencedSignatureBlock9 : List (String × Nat) :=
+  [
     ("tptp-fof-cnf:clause-nil", 0),
     ("tptp92-ast:cnf-formula:alt-1", 1),
     ("tptp92-ast:cnf-disjunction:alt-1", 1),
@@ -1192,7 +1231,11 @@ private def referencedConstructorSignatures : List (String × Nat) :=
     ("tptp-cnf-official-serialization:entries", 2),
     ("tptp-fof-cnf-allocated:entries-nil", 0),
     ("tptp-cnf-official-serialization:entries-nil", 0),
-    ("tptp-fof-batch:positive", 0),
+    ("tptp-fof-batch:positive", 0)
+  ]
+
+private def referencedSignatureBlock10 : List (String × Nat) :=
+  [
     ("tptp-fof-cnf-allocated:entries-cons", 2),
     ("tptp-fof-cnf-allocated:clause-entry", 3),
     ("tptp-fof-cnf-allocated:name", 1),
@@ -1202,7 +1245,11 @@ private def referencedConstructorSignatures : List (String × Nat) :=
     ("tptp92-ast:cnf-annotated:alt-1", 4),
     ("tptp92-ast:formula-role:alt-1", 1),
     ("tptp92-ast:token:lower-word", 1),
-    ("axiom", 0),
+    ("axiom", 0)
+  ]
+
+private def referencedSignatureBlock11 : List (String × Nat) :=
+  [
     ("tptp92-ast:annotations:alt-2", 0),
     ("tptp-fof-batch:negative", 0),
     ("negated_conjecture", 0),
@@ -1211,6 +1258,20 @@ private def referencedConstructorSignatures : List (String × Nat) :=
     ("tptp-fof-batch:output", 5),
     ("tptp-cnf-official-serialization:output", 3)
   ]
+
+private def referencedConstructorSignatures : List (String × Nat) :=
+  referencedSignatureBlock0 ++
+  referencedSignatureBlock1 ++
+  referencedSignatureBlock2 ++
+  referencedSignatureBlock3 ++
+  referencedSignatureBlock4 ++
+  referencedSignatureBlock5 ++
+  referencedSignatureBlock6 ++
+  referencedSignatureBlock7 ++
+  referencedSignatureBlock8 ++
+  referencedSignatureBlock9 ++
+  referencedSignatureBlock10 ++
+  referencedSignatureBlock11
 
 private def supportTerm (signature : String × Nat) : GrammarRule := {
   label := signature.1
@@ -1821,12 +1882,103 @@ private theorem schemaNamesRecordedAll :
     batchSchemaNamesRecorded]
 
 set_option maxRecDepth 10000 in
+private theorem referencedSignatureBlock0_declared :
+    referencedSignatureBlock0.all (RewriteValidationCertificate.constructorSignatures language).contains =
+      true := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem referencedSignatureBlock1_declared :
+    referencedSignatureBlock1.all (RewriteValidationCertificate.constructorSignatures language).contains =
+      true := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem referencedSignatureBlock2_declared :
+    referencedSignatureBlock2.all (RewriteValidationCertificate.constructorSignatures language).contains =
+      true := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem referencedSignatureBlock3_declared :
+    referencedSignatureBlock3.all (RewriteValidationCertificate.constructorSignatures language).contains =
+      true := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem referencedSignatureBlock4_declared :
+    referencedSignatureBlock4.all (RewriteValidationCertificate.constructorSignatures language).contains =
+      true := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem referencedSignatureBlock5_declared :
+    referencedSignatureBlock5.all (RewriteValidationCertificate.constructorSignatures language).contains =
+      true := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem referencedSignatureBlock6_declared :
+    referencedSignatureBlock6.all (RewriteValidationCertificate.constructorSignatures language).contains =
+      true := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem referencedSignatureBlock7_declared :
+    referencedSignatureBlock7.all (RewriteValidationCertificate.constructorSignatures language).contains =
+      true := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem referencedSignatureBlock8_declared :
+    referencedSignatureBlock8.all (RewriteValidationCertificate.constructorSignatures language).contains =
+      true := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem referencedSignatureBlock9_declared :
+    referencedSignatureBlock9.all (RewriteValidationCertificate.constructorSignatures language).contains =
+      true := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem referencedSignatureBlock10_declared :
+    referencedSignatureBlock10.all (RewriteValidationCertificate.constructorSignatures language).contains =
+      true := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+private theorem referencedSignatureBlock11_declared :
+    referencedSignatureBlock11.all (RewriteValidationCertificate.constructorSignatures language).contains =
+      true := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
 private theorem referencedConstructorsDeclaredAll :
     referencedConstructorSignatures.all (fun signature =>
       decide (signature ∈
         RewriteValidationCertificate.constructorSignatures language)) =
       true := by
-  decide +kernel
+  have checked :
+      referencedConstructorSignatures.all
+        (RewriteValidationCertificate.constructorSignatures language).contains = true := by
+    simp only [referencedConstructorSignatures, List.all_append, Bool.true_and,
+      referencedSignatureBlock0_declared,
+      referencedSignatureBlock1_declared,
+      referencedSignatureBlock2_declared,
+      referencedSignatureBlock3_declared,
+      referencedSignatureBlock4_declared,
+      referencedSignatureBlock5_declared,
+      referencedSignatureBlock6_declared,
+      referencedSignatureBlock7_declared,
+      referencedSignatureBlock8_declared,
+      referencedSignatureBlock9_declared,
+      referencedSignatureBlock10_declared,
+      referencedSignatureBlock11_declared]
+  apply List.all_eq_true.mpr
+  intro signature membership
+  exact decide_eq_true (List.contains_iff_mem.mp
+    (List.all_eq_true.mp checked signature membership))
 
 private theorem termSupportSignaturesCovered :
     termSupportSignatures.all (fun signature =>

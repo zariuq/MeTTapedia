@@ -1,13 +1,15 @@
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.HistoryFiltration
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.PolicyFactorization
-import Mathlib.Probability.Martingale.Basic
-import Mathlib.Probability.Martingale.Convergence
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.Data.Set.Finite.Range
-import Mathlib.Data.Set.Finite.Lattice
-import Mathlib.Order.Filter.AtTopBot.Basic
+module
+
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.HistoryFiltration
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.PolicyFactorization
+public import Mathlib.Probability.Martingale.Basic
+public import Mathlib.Probability.Martingale.Convergence
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.Data.Set.Finite.Range
+public import Mathlib.Data.Set.Finite.Lattice
+public import Mathlib.Order.Filter.AtTopBot.Basic
 
 /-!
 # Phase 2: Likelihood Ratio as Supermartingale
@@ -46,6 +48,8 @@ decrease our belief in P (on average), never increase it.
 - Williams (1991). "Probability with Martingales"
 - Leike (2016). PhD Thesis, Chapter 7
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.LikelihoodRatio
 

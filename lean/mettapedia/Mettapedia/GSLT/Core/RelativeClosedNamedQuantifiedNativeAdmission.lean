@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedExpressionReadout
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedExpressionReadout
 
 /-!
 # Earned admission of every combined named primitive
@@ -9,6 +11,9 @@ bodies are recovered by the earned predicate-expression comparison. This
 supplies all old primitive readings required by coherent classification;
 native inverse-arrow admission is then earned by the existing base theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightMetagraph
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightMetagraph
 
 /-! # Import edges in the HOL metagraph
 
@@ -6,6 +8,9 @@ The receiver selects an ordered library of named certificates. Every entry
 is checked under the selected world's signature and axiom policy before
 citations become available. A citation occupies its own scoped proof vertex;
 the checked grant edge identifies its address and its source name. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLLightMetagraph

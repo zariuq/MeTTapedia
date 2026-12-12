@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.CertifiedPlanning
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.EvaluationCoherence
+module
+
+public import Mettapedia.GSLT.Core.CertifiedPlanning
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.EvaluationCoherence
 
 /-!
 # Certified finite-support planning for candidate
@@ -26,6 +28,9 @@ This file deliberately separates two levels of commitment.
 Thus this module proves that the present candidate can be planned safely; it
 does not define the mathematical essence or a permanent runtime ABI of candidate.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.CertifiedPlanning
 
@@ -89,14 +94,14 @@ def candidateSelectorIdentityPlanV1 :
     · exact agreement .presentation (by simp)
     · exact agreement .compiler (by simp)
 
-private def zeroEnvironmentV1 : CandidatePlanningInputV1 → Nat := fun _ => 0
+def zeroEnvironmentV1 : CandidatePlanningInputV1 → Nat := fun _ => 0
 
-private def changeOccurrenceV1
+def changeOccurrenceV1
     (occurrence : Nat) : CandidatePlanningInputV1 → Nat :=
   fun dependency =>
     if dependency = .ruleOccurrence occurrence then 1 else 0
 
-private def changePresentationV1 : CandidatePlanningInputV1 → Nat :=
+def changePresentationV1 : CandidatePlanningInputV1 → Nat :=
   fun dependency => if dependency = .presentation then 1 else 0
 
 /-- Positive for V1: a revision confined to an unrelated rule occurrence

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Certificates.SeededSearch
+module
+
+public import Mettapedia.OSLF.NativeTypes.Certificates.SeededSearch
 
 /-!
 # Deferred finite prefixes of fair native certificate search
@@ -9,6 +11,8 @@ judgment. An absent candidate still consumes its ordered slot. After every
 prefix slot, the same fair certificate-code stream follows. The eager option
 specification retains these slots and independently specifies the comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

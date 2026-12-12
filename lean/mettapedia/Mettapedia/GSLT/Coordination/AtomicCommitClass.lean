@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Coordination.CrashConsensusImpossibility
+module
+
+public import Mettapedia.GSLT.Coordination.CrashConsensusImpossibility
 
 /-!
 # Every atomic commit protocol blocks: a theorem over the class of protocols
@@ -40,6 +42,8 @@ which decides the conjunction of the two votes and sends the decision back. It h
 (`Controls.coordinator_abortValidity`, `Controls.coordinator_commitValidity`), so the theorem
 applies to it: it blocks (`Controls.coordinator_blocks`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

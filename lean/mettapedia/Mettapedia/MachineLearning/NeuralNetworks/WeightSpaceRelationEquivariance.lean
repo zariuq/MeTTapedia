@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.EquivariantLinearKernel
-import Mettapedia.MachineLearning.NeuralNetworks.GridRelationSymmetry
-import Mettapedia.MachineLearning.NeuralNetworks.SumLabelSymmetry
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.EquivariantLinearKernel
+public import Mettapedia.MachineLearning.NeuralNetworks.GridRelationSymmetry
+public import Mettapedia.MachineLearning.NeuralNetworks.SumLabelSymmetry
 
 /-!
 # Relation-aware weight-space equivariance
@@ -28,6 +30,8 @@ permutations have separate executable counterexamples.
 The results do not formalize the source's complete multi-layer softmax
 attention equations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks
 

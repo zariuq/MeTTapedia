@@ -1,5 +1,7 @@
-import Mathlib.Data.Fintype.Basic
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTWireFormat
+module
+
+public import Mathlib.Data.Fintype.Basic
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTWireFormat
 
 /-!
 # Authority-bound finite-evidence applications for CertificateGSLT
@@ -28,6 +30,9 @@ The concrete `wireArticleAuthority` instantiates the first layer with the
 actual versioned `WireArticle` checker.  No new proof semantics or private
 article checker is introduced.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 
@@ -304,7 +309,7 @@ def ProgressMeasure.Valid
   controller.LocallyValid system root ∧
     measure.GloballyValid system controller
 
-private def locallyValidDecidable
+def locallyValidDecidable
     {State : Type uState} {Action : Type uAction}
     [Fintype State]
     (system : LabeledSystem State Action)
@@ -313,7 +318,7 @@ private def locallyValidDecidable
   unfold MemorylessController.LocallyValid
   infer_instance
 
-private def globallyValidDecidable
+def globallyValidDecidable
     {State : Type uState} {Action : Type uAction}
     [Fintype State]
     (system : LabeledSystem State Action)

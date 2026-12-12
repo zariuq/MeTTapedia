@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+import all Batteries.Data.Except
 
 /-!
 # Controls: the sorts of rule variables, read off their positions
@@ -21,6 +25,9 @@ premises (`ModuleSource.inferRuleSorts`, `SchemaSortInference.inferRuleTypeConte
   `Start`, determines: `y` is at `Nat` (`premiseSorts_inferred`), and the rule and its premise are typed
   (`settle_typed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

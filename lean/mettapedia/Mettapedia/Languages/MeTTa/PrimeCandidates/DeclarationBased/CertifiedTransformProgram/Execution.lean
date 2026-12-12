@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Package
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Package
 
 /-!
 # Runs of the certified-transform package
@@ -18,6 +20,9 @@ so a finite evaluation is a computation path `Runs`.
   Each step's evidence is the compiler's output for the source step,
   specialized at the computed value and the incoming evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

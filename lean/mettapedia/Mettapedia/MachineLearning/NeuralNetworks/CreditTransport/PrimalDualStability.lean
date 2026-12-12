@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.AmortizedInitialization
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.AmortizedInitialization
 
 /-!
 # Supervised scalar primal-dual stability
@@ -12,6 +14,8 @@ has all three Jury quantities positive while amplifying a witness in one step.
 
 The scalar analysis is not promoted to a nonlinear-network stability claim.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

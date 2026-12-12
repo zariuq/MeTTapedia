@@ -1,9 +1,13 @@
-import Mettapedia.Languages.Datalog.StaticTyping
+module
+
+public import Mettapedia.Languages.Datalog.StaticTyping
 
 /-! A clause's positive relation arguments determine its variable types.
 Inference retains the first declared type at each named occurrence; the
 separate checker rejects inconsistent later occurrences. Range restriction
 ensures that every head or guard variable has such a determining occurrence. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Gauthier.SchemaCredalBank
-import Mettapedia.GSLT.LanguageDef.Gauthier.GradeBActionEvidence
+module
+
+public import Mettapedia.GSLT.LanguageDef.Gauthier.SchemaCredalBank
+public import Mettapedia.GSLT.LanguageDef.Gauthier.GradeBActionEvidence
 
 /-!
 # Compiling promoted schemas to graded action evidence
@@ -14,6 +16,9 @@ certified match rather than supplied again by the caller.  Consequently the
 existing causal deduplication and three-way totality semantics are preserved
 definitionally at the compiler boundary.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierSchemaActionEvidence
 

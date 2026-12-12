@@ -1,6 +1,14 @@
-import Mettapedia.OSLF.NativeTypes.Decision.Reference.PublicEvidence
-import Mettapedia.OSLF.NativeTypes.Runtime.Atoms
-import Mettapedia.OSLF.NativeTypes.Runtime.Controls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.Reference.PublicEvidence
+public meta import Mettapedia.OSLF.NativeTypes.Decision.Reference.PublicEvidence
+public import Mettapedia.OSLF.NativeTypes.Runtime.Atoms
+public meta import Mettapedia.OSLF.NativeTypes.Runtime.Atoms
+public import Mettapedia.OSLF.NativeTypes.Runtime.Controls
+public meta import Mettapedia.OSLF.NativeTypes.Runtime.Controls
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

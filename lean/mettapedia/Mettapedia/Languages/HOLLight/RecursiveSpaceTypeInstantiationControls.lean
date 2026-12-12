@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.RecursiveSpaceFunctionPayload
-import Mettapedia.Languages.HOLLight.VectorContainerGuardSource
+module
+
+public import Mettapedia.Languages.HOLLight.RecursiveSpaceFunctionPayload
+public import Mettapedia.Languages.HOLLight.VectorContainerGuardSource
 
 /-!
 # Type-instance and root-readback controls
@@ -9,6 +11,9 @@ All six proof commands check, but their conclusions are deliberately not the
 recursive-space roots, so the combined root receiver refuses them. The full
 source-history control is run by `hol_light_indexed_export.lean`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

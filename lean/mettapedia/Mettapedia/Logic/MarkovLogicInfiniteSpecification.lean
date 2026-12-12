@@ -1,9 +1,11 @@
-import Mathlib.Data.ENNReal.Basic
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mettapedia.Logic.MarkovLogicClauseSemantics
-import Mettapedia.Logic.MarkovLogicClauseFactorGraph
+module
+
+public import Mathlib.Data.ENNReal.Basic
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mettapedia.Logic.MarkovLogicClauseSemantics
+public import Mettapedia.Logic.MarkovLogicClauseFactorGraph
 
 /-!
 # Infinite MLN Specification Layer
@@ -24,6 +26,9 @@ This is intentionally kept separate from the existing finite/countable MLN
 files so the infinite semantics can be built at the right abstraction layer and
 then connected back cleanly.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteSpecification
 

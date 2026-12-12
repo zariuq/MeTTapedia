@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.DeclarationFaces.Comprehension
+module
+
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.Comprehension
 
 /-!
 # The orthogonality alternative: overlaps whose results agree
@@ -29,6 +31,8 @@ makes root steps deterministic, and with termination the program is confluent
 (`confluent_of_agreeingCheck`). The parallel disjunction, written with disjoint variables, passes it
 (`or_agreeing`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierModelIteration
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureNativeInterpretation
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierModelIteration
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureNativeInterpretation
 
 /-!
 # Complete quantifier closure in arbitrary locally quantified targets
@@ -12,6 +14,9 @@ closure declaration. The resulting quotient functor preserves finite limits
 and, at the explicit common hom universe, the canonical exponential
 comparison. No final realization or whole-expression law is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

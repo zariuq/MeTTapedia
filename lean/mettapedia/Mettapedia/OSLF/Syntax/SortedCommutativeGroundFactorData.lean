@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.Syntax.SortedCommutativeContextCategory
-import Mathlib.Data.Multiset.Powerset
-import Mathlib.Data.Fintype.Sigma
-import Mathlib.Data.Finite.Sum
-import Mathlib.Data.Set.Finite.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.SortedCommutativeContextCategory
+public import Mathlib.Data.Multiset.Powerset
+public import Mathlib.Data.Fintype.Sigma
+public import Mathlib.Data.Finite.Sum
+public import Mathlib.Data.Set.Finite.Basic
 
 /-!
 # Complete typed ground factor data and bounded outer residues
@@ -13,6 +15,8 @@ value. Outer residues embed into the finite powerset of that value's inventory;
 no finiteness of the signature or faithfulness of its ground action is assumed.
 Selected free frames retain every sibling at its actual declared sort.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

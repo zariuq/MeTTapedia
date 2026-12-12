@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AlgebraCanonicalForms
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AlgebraCanonicalForms
 
 /-!
 # The bag normal form, computed
@@ -7,6 +9,9 @@ import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AlgebraCanonicalForms
 them by insertion on pattern codes (`sortByCode`) and recurses structurally, so the kernel evaluates it; it is the
 normal form (`fastNormalForm_eq`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

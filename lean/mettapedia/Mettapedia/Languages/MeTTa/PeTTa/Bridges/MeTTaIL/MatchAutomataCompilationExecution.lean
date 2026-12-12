@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataDerivativeExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataDerivativeExecution
 
 /-!
 # Compiling and observing through the retained matching source
@@ -8,6 +10,9 @@ execute their own equations. Their outputs agree with the independent
 position-derivative machine for arbitrary finite constructor trees and paths.
 Opaque wire heads remain captured data, including heads resembling calls.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -22,10 +27,10 @@ open Eval MatchAutomataProgram
 open MatchAutomataSourceExecution (listValue)
 open MatchAutomataDerivativeExecution (positionTerm keyTerm obligationTerm locationTerm goalTerm)
 
-private abbrev a (head : String) (arguments : List Atom) : Atom :=
+abbrev a (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
 private abbrev v (name : String) : Atom := .var name
-private abbrev number (value : Nat) : Atom := CettaWireAtom.encode (.natural value)
+abbrev number (value : Nat) : Atom := CettaWireAtom.encode (.natural value)
 
 mutual
   /-- The structural pattern wire used by the retained source compiler. -/
@@ -106,9 +111,9 @@ end
     subjectTerm (.node head children) = .application "MNode" [head, encodeList subjectTerm children] := by
   simp [subjectTerm]
 
-private def obligationsValue (obligations : List (TopDownMatchDerivatives.Obligation Term)) : Atom :=
+def obligationsValue (obligations : List (TopDownMatchDerivatives.Obligation Term)) : Atom :=
   listValue (obligations.map obligationTerm)
-private def programsValue (programs : List (List (TopDownMatchDerivatives.Obligation Term))) : Atom :=
+def programsValue (programs : List (List (TopDownMatchDerivatives.Obligation Term))) : Atom :=
   listValue (programs.map (encodeList obligationTerm))
 
 private theorem append_captured (bindings : Subst) (state : State) (left right : List Term)
@@ -218,7 +223,7 @@ private theorem let_three_returns (bindings : Subst) (state : State)
     state state state _ _ _ _ _ secondReturned secondMatch
   exact let_returns program _ _ state state state _ _ _ _ _ thirdReturned thirdMatch bodyReturned
 
-private def shiftEquation : SpaceSemantics.Equation :=
+def shiftEquation : SpaceSemantics.Equation :=
   (equations "gslt:automata:shift")[0]'(by decide +kernel)
 private def shiftCons : Atom :=
   a "let*" [.expression [.expression [v "position", a "gslt:automata:append" [v "root", v "path"]],
@@ -227,7 +232,7 @@ private def shiftCons : Atom :=
 private def shiftCases : SpaceSemantics.Cases :=
   [(.symbol "LNil", .symbol "LNil"),
     (a "LCons" [a "Observe" [v "path", v "key"], v "rest"], shiftCons)]
-private def shiftEnv (root : SubtermMatching.Position)
+def shiftEnv (root : SubtermMatching.Position)
     (pending : List (TopDownMatchDerivatives.Obligation Term)) : Subst :=
   [("obligations", obligationsValue pending), ("root", CettaWireAtom.encode (positionTerm root))]
 private theorem shift_shape : shiftEquation.body =
@@ -334,9 +339,9 @@ theorem shift_returns (state : State) (root : SubtermMatching.Position)
       (listValue ((TopDownMatchDerivatives.shift root pending).map obligationTerm)) :=
   shift_captured_returns [] state root pending _ _ (by simp) (by simp)
 
-private def compileEquation : SpaceSemantics.Equation :=
+def compileEquation : SpaceSemantics.Equation :=
   (equations "gslt:automata:compile")[0]'(by decide +kernel)
-private def compileChildrenEquation : SpaceSemantics.Equation :=
+def compileChildrenEquation : SpaceSemantics.Equation :=
   (equations "gslt:automata:compile-children")[0]'(by decide +kernel)
 private def compileNode : Atom :=
   a "let*" [.expression [.expression [v "arity", a "gslt:automata:length" [v "children"]],
@@ -353,9 +358,9 @@ private def traversalCons (childHead childrenHead : String) : Atom :=
 private def traversalCases (childHead childrenHead : String) : SpaceSemantics.Cases :=
   [(.symbol "LNil", .symbol "LNil"),
     (a "LCons" [v "child", v "rest"], traversalCons childHead childrenHead)]
-private def compileEnv (pattern : Pattern Term) (path : SubtermMatching.Position) : Subst :=
+def compileEnv (pattern : Pattern Term) (path : SubtermMatching.Position) : Subst :=
   [("path", CettaWireAtom.encode (positionTerm path)), ("pattern", CettaWireAtom.encode (shapeTerm pattern))]
-private def childrenEnv (children : List Term) (path : SubtermMatching.Position) (next : Nat) : Subst :=
+def childrenEnv (children : List Term) (path : SubtermMatching.Position) (next : Nat) : Subst :=
   [("next", number next), ("path", CettaWireAtom.encode (positionTerm path)), ("children", listValue children)]
 private theorem compile_shape : compileEquation.body =
     a "case" [v "pattern", .expression (compileCases.map fun row => .expression [row.1, row.2])] := by
@@ -569,15 +574,15 @@ theorem compile_children_returns (state : State) (children : List (Pattern Term)
   compile_children_call [] state children path next _ _ _ (by simp) (by simp)
     (grounded_returns program [] state (.int next)) (compile_children_body_returns state children path next)
 
-private def observeEquation : SpaceSemantics.Equation :=
+def observeEquation : SpaceSemantics.Equation :=
   (equations "gslt:automata:observe")[0]'(by decide +kernel)
-private def observeChildrenEquation : SpaceSemantics.Equation :=
+def observeChildrenEquation : SpaceSemantics.Equation :=
   (equations "gslt:automata:observe-children")[0]'(by decide +kernel)
 private def observeNode : Atom :=
   a "let*" [.expression [.expression [v "arity", a "gslt:automata:length" [v "children"]],
     .expression [v "tail", a "gslt:automata:observe-children" [v "children", v "path", number 0]]],
     a "LCons" [a "Observe" [v "path", a "MKey" [v "head", v "arity"]], v "tail"]]
-private def observeEnv : Subject Term → SubtermMatching.Position → Subst
+def observeEnv : Subject Term → SubtermMatching.Position → Subst
   | .node head children, path =>
       [("path", CettaWireAtom.encode (positionTerm path)),
         ("children", listValue (children.map subjectTerm)), ("head", CettaWireAtom.encode head)]
@@ -760,14 +765,14 @@ theorem observe_children_returns (state : State) (children : List (Subject Term)
   observe_children_call [] state children path next _ _ _ (by simp) (by simp)
     (grounded_returns program [] state (.int next)) (observe_children_body_returns state children path next)
 
-private def programsEquation : SpaceSemantics.Equation :=
+def programsEquation : SpaceSemantics.Equation :=
   (equations "gslt:automata:programs")[0]'(by decide +kernel)
 private def programsCons : Atom :=
   a "let*" [.expression [.expression [v "head", a "gslt:automata:compile" [v "p", .symbol "LNil"]],
     .expression [v "tail", a "gslt:automata:programs" [v "ps"]]], a "LCons" [v "head", v "tail"]]
 private def programsCases : SpaceSemantics.Cases :=
   [(.symbol "LNil", .symbol "LNil"), (a "LCons" [v "p", v "ps"], programsCons)]
-private def programsEnv (patterns : List (Pattern Term)) : Subst :=
+def programsEnv (patterns : List (Pattern Term)) : Subst :=
   [("patterns", listValue (patterns.map shapeTerm))]
 private theorem programs_shape : programsEquation.body =
     a "case" [v "patterns", .expression (programsCases.map fun row => .expression [row.1, row.2])] := by
@@ -852,7 +857,7 @@ theorem programs_returns (state : State) (patterns : List (Pattern Term)) :
       (listValue ((patterns.map TopDownMatchDerivatives.compile).map (encodeList obligationTerm))) :=
   programs_captured_returns [] state patterns _ (by simp)
 
-private def seedEquation : SpaceSemantics.Equation :=
+def seedEquation : SpaceSemantics.Equation :=
   (equations "gslt:automata:seed")[0]'(by decide +kernel)
 private def seedCons : Atom :=
   a "let*" [.expression [.expression [v "pending", a "gslt:automata:shift" [v "root", v "program"]],
@@ -860,7 +865,7 @@ private def seedCons : Atom :=
     a "LCons" [a "MGoal" [a "At" [v "root", v "next"], v "pending"], v "tail"]]
 private def seedCases : SpaceSemantics.Cases :=
   [(.symbol "LNil", .symbol "LNil"), (a "LCons" [v "program", v "rest"], seedCons)]
-private def seedEnv (root : SubtermMatching.Position)
+def seedEnv (root : SubtermMatching.Position)
     (programs : List (List (TopDownMatchDerivatives.Obligation Term))) (next : Nat) : Subst :=
   [("next", number next), ("programs", programsValue programs), ("root", CettaWireAtom.encode (positionTerm root))]
 private theorem seed_shape : seedEquation.body =
@@ -971,7 +976,7 @@ theorem seed_returns (state : State) (root : SubtermMatching.Position)
   seed_captured_returns [] state root programs next _ _ _ (by simp) (by simp)
     (grounded_returns program [] state (.int next))
 
-private def seedAllEquation : SpaceSemantics.Equation :=
+def seedAllEquation : SpaceSemantics.Equation :=
   (equations "gslt:automata:seed-all")[0]'(by decide +kernel)
 private def seedAllCons : Atom :=
   a "let*" [.expression [.expression [v "head", a "gslt:automata:seed" [v "root", v "programs", number 0]],
@@ -980,7 +985,7 @@ private def seedAllCons : Atom :=
 private def seedAllCases : SpaceSemantics.Cases :=
   [(.symbol "LNil", .symbol "LNil"),
     (a "LCons" [a "Observe" [v "root", v "key"], v "rest"], seedAllCons)]
-private def seedAllEnv (observations : List (TopDownMatchDerivatives.Observation Term))
+def seedAllEnv (observations : List (TopDownMatchDerivatives.Observation Term))
     (programs : List (List (TopDownMatchDerivatives.Obligation Term))) : Subst :=
   [("programs", programsValue programs), ("observations", obligationsValue observations)]
 private theorem seed_all_shape : seedAllEquation.body =

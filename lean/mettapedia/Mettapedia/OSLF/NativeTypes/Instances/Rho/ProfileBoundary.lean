@@ -1,4 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Derived
+module
+
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Derived
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

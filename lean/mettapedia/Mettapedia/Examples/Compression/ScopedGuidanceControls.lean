@@ -1,7 +1,11 @@
-import Mettapedia.Algorithms.Compression.ScopedChoices
-import Mettapedia.Examples.Compression.ScopedTemplateControls
+module
+
+public import Mettapedia.Algorithms.Compression.ScopedChoices
+public import Mettapedia.Examples.Compression.ScopedTemplateControls
 
 /-! Concrete generated binder patterns, depth boundaries and refused spines. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

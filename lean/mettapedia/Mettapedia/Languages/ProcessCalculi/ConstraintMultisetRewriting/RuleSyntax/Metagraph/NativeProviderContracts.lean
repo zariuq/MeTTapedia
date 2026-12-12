@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.StructuralBreadthFirst
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.StructuralBreadthFirst
 
 /-! # Native provider, packed-word, projection-move, and canonical-order contracts
 
@@ -22,6 +24,9 @@ provider and budgeted structural exploration (`StructuralBreadthFirst`):
    providers, and formalizes the `edge(a,b)` / `edge(b,b)` counterexample
    showing that raw term-ID tie-breaking produces final states inequivalent
    even modulo bijective vertex renaming. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

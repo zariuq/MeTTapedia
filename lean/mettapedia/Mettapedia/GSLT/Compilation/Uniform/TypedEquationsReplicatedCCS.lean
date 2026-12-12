@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi
-import Mettapedia.GSLT.Corpus.CCSRep
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi
+public import Mettapedia.GSLT.Corpus.CCSRep
+public meta import Mettapedia.GSLT.Corpus.CCSRep
+
+@[expose] public section
 
 /-!
 # The compiled run modulo the equations: CCS with replication

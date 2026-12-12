@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Causality.ResourceProduct
-import Mettapedia.GSLT.Causality.ResourceReads
-import Mettapedia.GSLT.Causality.ResourceWaves
-import Mettapedia.GSLT.Causality.HistoryMonad
+module
+
+public import Mettapedia.GSLT.Causality.ResourceProduct
+public import Mettapedia.GSLT.Causality.ResourceReads
+public import Mettapedia.GSLT.Causality.ResourceWaves
+public import Mettapedia.GSLT.Causality.HistoryMonad
 
 /-!
 # Runs of resource systems: firing lists and occurrence paths
@@ -27,6 +29,8 @@ their own, from the same bag, in the same order, ending with the same
 resources outside the kind; the two ends differ by what the second parts
 consumed and produced.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

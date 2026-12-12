@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Semantics.BethHenkin
-import Mettapedia.Logic.HOL.Semantics.KripkeVaryingCanonical
+module
+
+public import Mettapedia.Logic.HOL.Semantics.BethHenkin
+public import Mettapedia.Logic.HOL.Semantics.KripkeVaryingCanonical
 
 /-!
 # Frame-valued completeness through Beth structures
@@ -35,6 +37,9 @@ family is above `a`; it is not the MacNeille completion.  The quantifiers
 range over closed terms: these are substitutional frame-valued models, not
 frame-valued type structures with full function spaces.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

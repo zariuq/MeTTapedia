@@ -1,9 +1,11 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatPackage
-import Mettapedia.FluidDynamics.NavierStokes.FeffermanSeedLiveProfileFrontier
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatScaledSeededFrontier
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedBlendFrontier
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedFrontier
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatFrozenGateFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatPackage
+public import Mettapedia.FluidDynamics.NavierStokes.FeffermanSeedLiveProfileFrontier
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatScaledSeededFrontier
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedBlendFrontier
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedFrontier
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatFrozenGateFrontier
 
 /-!
 # Seed/Live Profile Frontier on the Windowed Cole-Hopf Heat Route
@@ -19,6 +21,8 @@ on the current windowed vorticity tendril, and records that the previously
 studied scaled, affine seed-blend, saturated, and frozen-gate descendants are
 all exact special cases of this same pointwise shell.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

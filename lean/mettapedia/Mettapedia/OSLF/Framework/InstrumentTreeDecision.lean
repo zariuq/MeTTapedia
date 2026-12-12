@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.InstrumentTestDecision
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentTestDecision
 
 /-!
 # Decidable equality of actual finite-arity instrument trees
@@ -7,6 +9,8 @@ Complete constructor equality compares the root and every finite child.
 It is independent of the observational policy: unopened constructors do not
 erase distinctions from the received payload or the retained event receipt.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.InevitableObservation
-import Mettapedia.GSLT.Core.PrefixVerdicts
-import Mettapedia.Logic.ASP.Checker
+module
+
+public import Mettapedia.GSLT.Core.InevitableObservation
+public import Mettapedia.GSLT.Core.PrefixVerdicts
+public import Mettapedia.Logic.ASP.Checker
 
 /-! # Universal reachability with partially known successor lists
 
@@ -10,6 +12,9 @@ moves, and any additional edge within the state space is possible. Two
 explicit completions suffice to decide which verdict follows from this
 information. Maximal executions include finite deadlocks and infinite runs.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Compilation.FiniteMustQuery
 

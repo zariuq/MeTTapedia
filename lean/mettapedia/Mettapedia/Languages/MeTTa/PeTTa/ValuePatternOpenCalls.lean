@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ValuePatternCallModels
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ValuePatternCallModels
 
 /-! # On completely open PeTTa calls, arity is the overlap boundary
 Independent alternatives may bind the caller's unknowns differently.
@@ -6,6 +8,9 @@ For any two same-length argument lists, choose fresh, distinct caller
 variables and use the actual cell unifier from its empty frame. Both
 original attempts accept that one open call, even if they have no
 common closed value. This does not merge their binding frames. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.PeTTa.ValuePatternLanguage.Cells
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransformReadsAtTheCall
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransformReadsAtTheCall
 
 /-!
 # Resuming transform from prepared proposals
@@ -7,6 +9,8 @@ A run keeps the entry proposals and performs each requested firing against the
 store left by the previous continuation. The trace law applies to routing
 callbacks that themselves change the store.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

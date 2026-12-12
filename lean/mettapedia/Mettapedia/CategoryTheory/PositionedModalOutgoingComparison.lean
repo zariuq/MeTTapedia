@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.InternalPredicatePositionedModalMaps
+module
+
+public import Mettapedia.CategoryTheory.InternalPredicatePositionedModalMaps
 
 /-!+# Positioned-modal operators with an independent outgoing presentation
 
@@ -8,6 +10,8 @@ retained. The conditional and quantified operator squares then follow from
 the exponential adjunction and the two inverse equations of the outgoing
 comparison; no whole-operator preservation assumption is supplied.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

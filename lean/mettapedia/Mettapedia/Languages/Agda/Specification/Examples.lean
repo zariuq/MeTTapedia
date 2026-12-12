@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Specification.SpineComposition
+module
+
+public import Mettapedia.Languages.Agda.Specification.SpineComposition
 
 /-!
 # Positive and negative controls for the Agda spine reference
@@ -8,6 +10,8 @@ variable under beta computation, exercise a lambda substituted at an applied
 variable, and preserve type sort annotations. The final control proves that a
 well-scoped self-application has no finite application derivation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.Specification
 

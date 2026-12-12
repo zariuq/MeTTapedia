@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.EqualityFamilyObserverFactorization
-import Mettapedia.TypeTheory.GuardedTimeModeTheory
+module
+
+public import Mettapedia.TypeTheory.EqualityFamilyObserverFactorization
+public import Mettapedia.TypeTheory.GuardedTimeModeTheory
 
 /-!
 # Finite revision horizons as split observations
@@ -18,6 +20,8 @@ cardinalities.
 This is a theorem about finite observation, not a claim that the underlying
 revision ground is finite or that finite views determine it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

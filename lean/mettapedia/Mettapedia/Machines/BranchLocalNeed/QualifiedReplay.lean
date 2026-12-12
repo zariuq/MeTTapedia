@@ -1,5 +1,7 @@
-import Mettapedia.Machines.BranchLocalNeed.WeightedResumption
-import Mettapedia.GSLT.Distinction.LevelAccounts
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.WeightedResumption
+public import Mettapedia.GSLT.Distinction.LevelAccounts
 
 /-!
 # Qualified replay of Need histories
@@ -20,6 +22,9 @@ The transition work of the same histories is a second, independent reading
 (`historyEventPath_length`); a replay may preserve the production account and
 change it, or keep it and change the production account.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

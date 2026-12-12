@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.EnvironmentDependency
-import Mettapedia.Logic.LP.FiniteDependencyClosure
+module
+
+public import Mettapedia.Languages.Megalodon.EnvironmentDependency
+public import Mettapedia.Logic.LP.FiniteDependencyClosure
 
 /-!
 # Executable checks for native environment dependency manifests
@@ -11,6 +13,8 @@ check validates the declarations as mathematical axioms or claims that the
 manifest is minimal. Together they decide sufficient premises for the existing
 native frame theorems, not a new evaluator or proof kernel.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -119,14 +123,14 @@ theorem normalize_eq_of_frameCheck {source target : Environment} {support : Supp
   obtain ⟨agreement, closed⟩ := (frameCheck_iff source target support).mp checked
   exact normalize_frame agreement closed supported
 
-private def termDeclarationsSupport : List TermDecl → Support
+def termDeclarationsSupport : List TermDecl → Support
   | [] => ∅
   | declaration :: rest =>
       (match declaration.definition with
         | none => ∅
         | some body => termSupport body) ∪ termDeclarationsSupport rest
 
-private def knownDeclarationsSupport : List KnownDecl → Support
+def knownDeclarationsSupport : List KnownDecl → Support
   | [] => ∅
   | declaration :: rest => termSupport declaration.proposition ∪ knownDeclarationsSupport rest
 

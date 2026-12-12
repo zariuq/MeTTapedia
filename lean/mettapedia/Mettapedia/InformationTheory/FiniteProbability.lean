@@ -1,5 +1,7 @@
-import Mettapedia.InformationTheory.Basic
-import Mathlib.Algebra.BigOperators.Fin
+module
+
+public import Mettapedia.InformationTheory.Basic
+public import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # Finite probability, prediction and observation
@@ -14,6 +16,8 @@ agrees with Mathlib's simplex map and with prediction by point-mass rows.
 These laws concern complete normalized distributions, not lists of sampled
 outcomes or sums of possibly overlapping explanations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.InformationTheory.FiniteRV
 

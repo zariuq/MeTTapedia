@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Observation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Observation
 
 /-!
 # Observer records: what an observer knows, and the renamings it cannot see
@@ -42,6 +44,8 @@ identities it saw together, in which relations. This module makes that structure
   relation on `5, 6, 7`, and the exchange of `5` and `6` is not, although both carry the set
   `{5, 6, 7}` to itself (`cycle_rotation`, `cycle_not_swap`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

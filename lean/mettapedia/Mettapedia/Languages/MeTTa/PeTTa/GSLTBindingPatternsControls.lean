@@ -1,4 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.GSLTBindingPatterns
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.GSLTBindingPatterns
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -9,7 +14,7 @@ open Mettapedia.Languages.MeTTa.PeTTa
 open Mettapedia.Languages.ProcessCalculi.MORK (Subst)
 open GSLTDataPatterns Unifying ListView
 
-private def consData : Atom :=
+def consData : Atom :=
   .expression [.symbol "cons", .symbol "a", .expression [.symbol "b"]]
 
 theorem literal_cons_data_accepts :

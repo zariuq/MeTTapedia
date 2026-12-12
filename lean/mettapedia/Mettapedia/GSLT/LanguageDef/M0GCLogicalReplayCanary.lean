@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.InferenceCompiledPlanLowering
-import Mettapedia.GSLT.LanguageDef.M0GCLogicalReplay
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceCompiledPlanLowering
+public import Mettapedia.GSLT.LanguageDef.M0GCLogicalReplay
 
 /-!
 # Discriminating examples for M0GC logical replay
@@ -12,6 +14,9 @@ examples independently exercise claim pinning, rule fingerprints, profile
 identity, term chronology and arity, explicit conclusions, and proof
 chronology.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.M0GCLogicalReplayCanary
 

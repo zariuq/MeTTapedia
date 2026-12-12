@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RationalUnaryWireCertificateChecker
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RationalRangeReducedActivationEnclosureCertificate
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RationalUnaryWireCertificateChecker
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RationalRangeReducedActivationEnclosureCertificate
 
 /-!
 # Recursive rational mixed-expression certificates
@@ -14,6 +16,8 @@ Binary32 provenance is intentionally separate.  A producer may decode traced
 words to the rational runtime fields here, but the word-to-rational binding is
 checked by `Float32ActivationReplayCertificate`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 
@@ -334,34 +338,34 @@ theorem MixedCertificate.check_sound {Variable : Type u}
 
 /-! ## Nested positive and negative fixtures -/
 
-private abbrev OneVariable := Fin 1
-private def environment : OneVariable → ℚ := fun _ => 1 / 2
-private def algebraicInput : WireCertificate OneVariable :=
+protected abbrev OneVariable := Fin 1
+protected def environment : RationalMixedExpressionCertificateChecker.OneVariable → ℚ := fun _ => 1 / 2
+protected def algebraicInput : WireCertificate RationalMixedExpressionCertificateChecker.OneVariable :=
   .var 0 (1 / 2) (1 / 2) 0
-private def algebraicZero : WireCertificate OneVariable :=
+protected def algebraicZero : WireCertificate RationalMixedExpressionCertificateChecker.OneVariable :=
   .constant 0 0 0 0
 
-private def input : MixedCertificate OneVariable := .algebraic algebraicInput
-private def zero : MixedCertificate OneVariable := .algebraic algebraicZero
+protected def input : MixedCertificate RationalMixedExpressionCertificateChecker.OneVariable := .algebraic RationalMixedExpressionCertificateChecker.algebraicInput
+protected def zero : MixedCertificate RationalMixedExpressionCertificateChecker.OneVariable := .algebraic RationalMixedExpressionCertificateChecker.algebraicZero
 
-private def mixedBody : MixedCertificate OneVariable :=
-  .add input zero (1 / 2) (1 / 2) 0 0
+protected def mixedBody : MixedCertificate RationalMixedExpressionCertificateChecker.OneVariable :=
+  .add RationalMixedExpressionCertificateChecker.input RationalMixedExpressionCertificateChecker.zero (1 / 2) (1 / 2) 0 0
 
-private def nestedSigmoid : MixedCertificate OneVariable :=
-  .unary .sigmoid mixedBody (.direct sigmoidHalf) 1 (1 / 100)
+protected def nestedSigmoid : MixedCertificate RationalMixedExpressionCertificateChecker.OneVariable :=
+  .unary .sigmoid RationalMixedExpressionCertificateChecker.mixedBody (.direct sigmoidHalf) 1 (1 / 100)
 
-private def nestedOuterAdd : MixedCertificate OneVariable :=
-  .add nestedSigmoid zero (5 / 8) 1 0 (1 / 100)
+protected def nestedOuterAdd : MixedCertificate RationalMixedExpressionCertificateChecker.OneVariable :=
+  .add RationalMixedExpressionCertificateChecker.nestedSigmoid RationalMixedExpressionCertificateChecker.zero (5 / 8) 1 0 (1 / 100)
 
 theorem nestedOuterAdd_is_accepted :
-    nestedOuterAdd.check environment = true := by
-  simp only [nestedOuterAdd, nestedSigmoid, mixedBody, input, zero,
+    RationalMixedExpressionCertificateChecker.nestedOuterAdd.check Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RationalMixedExpressionCertificateChecker.environment = true := by
+  simp only [RationalMixedExpressionCertificateChecker.nestedOuterAdd, RationalMixedExpressionCertificateChecker.nestedSigmoid, RationalMixedExpressionCertificateChecker.mixedBody, RationalMixedExpressionCertificateChecker.input, RationalMixedExpressionCertificateChecker.zero,
     MixedCertificate.check, ActivationCertificate.check,
     ActivationCertificate.operation, ActivationCertificate.argument,
     ActivationCertificate.localError]
   rw [sigmoidHalf_is_accepted]
   norm_num [
-    algebraicInput, algebraicZero, environment, MixedCertificate.check,
+    RationalMixedExpressionCertificateChecker.algebraicInput, RationalMixedExpressionCertificateChecker.algebraicZero, Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RationalMixedExpressionCertificateChecker.environment, MixedCertificate.check,
     MixedCertificate.runtimeValue, MixedCertificate.exactRadius,
     MixedCertificate.errorRadius, WireCertificate.check,
     WireCertificate.runtimeValue, WireCertificate.exactRadius,
@@ -372,25 +376,25 @@ theorem nestedOuterAdd_is_accepted :
 theorem nestedOuterAdd_sound :
     |((5 / 8 : ℚ) : ℝ) - (Real.sigmoid (1 / 2) + 0)| ≤
       (((1 / 100 : ℚ) : ℝ)) := by
-  simpa [nestedOuterAdd, nestedSigmoid, mixedBody, input, zero,
-    algebraicInput, algebraicZero, environment, MixedCertificate.runtimeValue,
+  simpa [RationalMixedExpressionCertificateChecker.nestedOuterAdd, RationalMixedExpressionCertificateChecker.nestedSigmoid, RationalMixedExpressionCertificateChecker.mixedBody, RationalMixedExpressionCertificateChecker.input, RationalMixedExpressionCertificateChecker.zero,
+    RationalMixedExpressionCertificateChecker.algebraicInput, RationalMixedExpressionCertificateChecker.algebraicZero, Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RationalMixedExpressionCertificateChecker.environment, MixedCertificate.runtimeValue,
     MixedCertificate.errorRadius, MixedCertificate.expression, WireCertificate.expression,
     ActivationCertificate.runtimeValue, ActivationCertificate.localError,
     RegisteredExpr.realEval, realEnvironment, RegisteredUnaryOp.realMap] using
-      nestedOuterAdd.check_sound nestedOuterAdd_is_accepted
+      RationalMixedExpressionCertificateChecker.nestedOuterAdd.check_sound nestedOuterAdd_is_accepted
 
-private def understatedNestedError : MixedCertificate OneVariable :=
-  .add nestedSigmoid zero (5 / 8) 1 0 0
+protected def understatedNestedError : MixedCertificate RationalMixedExpressionCertificateChecker.OneVariable :=
+  .add RationalMixedExpressionCertificateChecker.nestedSigmoid RationalMixedExpressionCertificateChecker.zero (5 / 8) 1 0 0
 
 theorem understatedNestedError_is_rejected :
-    understatedNestedError.check environment = false := by
-  simp only [understatedNestedError, nestedSigmoid, mixedBody, input, zero,
+    RationalMixedExpressionCertificateChecker.understatedNestedError.check Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RationalMixedExpressionCertificateChecker.environment = false := by
+  simp only [RationalMixedExpressionCertificateChecker.understatedNestedError, RationalMixedExpressionCertificateChecker.nestedSigmoid, RationalMixedExpressionCertificateChecker.mixedBody, RationalMixedExpressionCertificateChecker.input, RationalMixedExpressionCertificateChecker.zero,
     MixedCertificate.check, ActivationCertificate.check,
     ActivationCertificate.operation, ActivationCertificate.argument,
     ActivationCertificate.localError]
   rw [sigmoidHalf_is_accepted]
   norm_num [
-    algebraicInput, algebraicZero, environment, MixedCertificate.check,
+    RationalMixedExpressionCertificateChecker.algebraicInput, RationalMixedExpressionCertificateChecker.algebraicZero, Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RationalMixedExpressionCertificateChecker.environment, MixedCertificate.check,
     MixedCertificate.runtimeValue, MixedCertificate.exactRadius,
     MixedCertificate.errorRadius, WireCertificate.check,
     WireCertificate.runtimeValue, WireCertificate.exactRadius,
@@ -398,23 +402,23 @@ theorem understatedNestedError_is_rejected :
     registeredPairRateRat, ActivationCertificate.runtimeValue,
     sigmoidHalf, sigmoidHalf_is_accepted]
 
-private def rangeEnvironment : OneVariable → ℚ := fun _ => 2
-private def rangeAlgebraicInput : WireCertificate OneVariable :=
+protected def rangeEnvironment : RationalMixedExpressionCertificateChecker.OneVariable → ℚ := fun _ => 2
+protected def rangeAlgebraicInput : WireCertificate RationalMixedExpressionCertificateChecker.OneVariable :=
   .var 0 2 2 0
-private def rangeInput : MixedCertificate OneVariable :=
-  .algebraic rangeAlgebraicInput
+protected def rangeInput : MixedCertificate RationalMixedExpressionCertificateChecker.OneVariable :=
+  .algebraic RationalMixedExpressionCertificateChecker.rangeAlgebraicInput
 
 /-- A recursive unary leaf using the checked power-of-two range-reduction path. -/
-private def rangeReducedSigmoid : MixedCertificate OneVariable :=
-  .unary .sigmoid rangeInput (.rangeReduced sigmoidTwo) 1 (1 / 100)
+protected def rangeReducedSigmoid : MixedCertificate RationalMixedExpressionCertificateChecker.OneVariable :=
+  .unary .sigmoid RationalMixedExpressionCertificateChecker.rangeInput (.rangeReduced sigmoidTwo) 1 (1 / 100)
 
 theorem rangeReducedSigmoid_is_accepted :
-    rangeReducedSigmoid.check rangeEnvironment = true := by
-  simp only [rangeReducedSigmoid, rangeInput, MixedCertificate.check,
+    RationalMixedExpressionCertificateChecker.rangeReducedSigmoid.check RationalMixedExpressionCertificateChecker.rangeEnvironment = true := by
+  simp only [RationalMixedExpressionCertificateChecker.rangeReducedSigmoid, RationalMixedExpressionCertificateChecker.rangeInput, MixedCertificate.check,
     ActivationCertificate.check, ActivationCertificate.operation,
     ActivationCertificate.argument, ActivationCertificate.localError]
   rw [sigmoidTwo_is_accepted]
-  norm_num [rangeAlgebraicInput, rangeEnvironment, WireCertificate.check,
+  norm_num [RationalMixedExpressionCertificateChecker.rangeAlgebraicInput, RationalMixedExpressionCertificateChecker.rangeEnvironment, WireCertificate.check,
     WireCertificate.runtimeValue, WireCertificate.exactRadius,
     WireCertificate.errorRadius, MixedCertificate.runtimeValue,
     MixedCertificate.errorRadius, registeredOutputRadiusRat,
@@ -422,13 +426,13 @@ theorem rangeReducedSigmoid_is_accepted :
 
 theorem rangeReducedSigmoid_sound :
     |((7 / 8 : ℚ) : ℝ) - Real.sigmoid 2| ≤ (((1 / 100 : ℚ) : ℝ)) := by
-  simpa [rangeReducedSigmoid, rangeInput, rangeAlgebraicInput, rangeEnvironment,
+  simpa [RationalMixedExpressionCertificateChecker.rangeReducedSigmoid, RationalMixedExpressionCertificateChecker.rangeInput, RationalMixedExpressionCertificateChecker.rangeAlgebraicInput, RationalMixedExpressionCertificateChecker.rangeEnvironment,
     MixedCertificate.runtimeValue, MixedCertificate.errorRadius,
     MixedCertificate.expression, WireCertificate.expression,
     ActivationCertificate.runtimeValue, ActivationCertificate.localError,
     RegisteredExpr.realEval, realEnvironment, RegisteredUnaryOp.realMap,
     sigmoidTwo] using
-      rangeReducedSigmoid.check_sound rangeReducedSigmoid_is_accepted
+      RationalMixedExpressionCertificateChecker.rangeReducedSigmoid.check_sound rangeReducedSigmoid_is_accepted
 
 #print axioms MixedCertificate.check_eq_true_iff
 #print axioms MixedCertificate.valid_exactRangeCertificate

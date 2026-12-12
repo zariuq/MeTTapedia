@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRBindingContext
-import Mathlib.Data.List.Dedup
-import Mathlib.Data.List.Sigma
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRBindingContext
+public import Mathlib.Data.List.Dedup
+public import Mathlib.Data.List.Sigma
 
 /-! The actual generated declaration context has unique names. Pool slots,
 logical variables and anonymous occurrences occupy distinct name domains;
 anonymous occurrences retain both their body and argument positions. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

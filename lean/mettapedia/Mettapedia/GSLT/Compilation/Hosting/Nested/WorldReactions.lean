@@ -1,11 +1,24 @@
-import Mettapedia.GSLT.Compilation.Hosting.Nested.NamedReactions
-import Mettapedia.GSLT.Compilation.Hosting.Nested.BlockLaws
-import Mettapedia.GSLT.Compilation.Hosting.Nested.PlacedPositions
-import Mettapedia.GSLT.Compilation.Hosting.Nested.Heating
-import Mettapedia.GSLT.Compilation.Hosting.Nested.Placing
-import Mettapedia.GSLT.Compilation.Hosting.Nested.RedexOrigins
-import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingOpened
+module
 
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.NamedReactions
+import all Mettapedia.GSLT.Compilation.Hosting.Nested.NamedReactions
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.BlockLaws
+import all Mettapedia.GSLT.Compilation.Hosting.Nested.BlockLaws
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.PlacedPositions
+import all Mettapedia.GSLT.Compilation.Hosting.Nested.PlacedPositions
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.Heating
+import all Mettapedia.GSLT.Compilation.Hosting.Nested.Heating
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.Placing
+import all Mettapedia.GSLT.Compilation.Hosting.Nested.Placing
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.RedexOrigins
+import all Mettapedia.GSLT.Compilation.Hosting.Nested.RedexOrigins
+public import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingOpened
+import all Mettapedia.Languages.ProcessCalculi.Ambient.DecodingOpened
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Data.Multiset.Defs
 /-!
 # Reactions of the named block as world firings
 
@@ -39,6 +52,9 @@ block, reordered.
   restricted once more; dropping that unused restriction gives the reached named block, which reads back as the
   contractum.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

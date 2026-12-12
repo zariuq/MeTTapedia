@@ -1,4 +1,23 @@
-import Mettapedia.Logic.HostingStyles.NameEquality.KernelNames
+module
+
+public import Mettapedia.Logic.HostingStyles.NameEquality.KernelNames
+
+public meta import Mettapedia.Logic.HostingStyles.NameEquality.KernelNames
+import all Mettapedia.Logic.HostingStyles.NameEquality.KernelNames
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+@[expose] public section
 
 /-!
 # One refused verification, run with names as constants
@@ -23,6 +42,7 @@ Positive: the development that proves the theorem is verified, in 788 steps
 -/
 
 set_option autoImplicit false
+set_option maxHeartbeats 600000
 
 namespace Mettapedia.Logic.HostingStyles.NameEquality
 
@@ -53,7 +73,7 @@ theorem axiomSpecification_data :
     Mettapedia.Languages.MM0.Presentation.ComputationalDeclaration.encodeSort,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDeclaration,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeContext,
-    Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDependencies,
+    Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDependencies_eq_sort,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeNaturals,
     Mettapedia.Languages.MM0.Presentation.ComputationalProof.encodeTheorem,
     Mettapedia.Languages.MM0.Presentation.ComputationalArguments.encodeExpressions,
@@ -81,7 +101,7 @@ theorem secondAxiomDeclarations_data :
     Mettapedia.Languages.MM0.Presentation.ComputationalDeclaration.encodeSort,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDeclaration,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeContext,
-    Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDependencies,
+    Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeDependencies_eq_sort,
     Mettapedia.Languages.MM0.Presentation.ComputationalContext.encodeNaturals,
     Mettapedia.Languages.MM0.Presentation.ComputationalProof.encodeTheorem,
     Mettapedia.Languages.MM0.Presentation.ComputationalArguments.encodeExpressions,
@@ -227,3 +247,5 @@ theorem secondAxiomDeclarations_refused :
 #print axioms secondAxiomDeclarations_refused
 
 end Mettapedia.Logic.HostingStyles.NameEquality
+
+end

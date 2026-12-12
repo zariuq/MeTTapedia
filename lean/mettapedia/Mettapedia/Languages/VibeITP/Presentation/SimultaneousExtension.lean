@@ -1,6 +1,8 @@
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousFormation
-import Mettapedia.Languages.VibeITP.Presentation.SignatureExtensionDerivation
-import Mettapedia.Languages.VibeITP.Spec.DerivationV2
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousFormation
+public import Mettapedia.Languages.VibeITP.Presentation.SignatureExtensionDerivation
+public import Mettapedia.Languages.VibeITP.Spec.DerivationV2
 
 /-!
 # Simultaneous derivations under theory growth
@@ -10,6 +12,9 @@ Known source and replacement terms retain their operation results when the
 signature grows. Derived v2 statements therefore survive admissible theory and
 observation extension. No reflection or conservativity is asserted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.VibeITP.Presentation.SimultaneousExtension

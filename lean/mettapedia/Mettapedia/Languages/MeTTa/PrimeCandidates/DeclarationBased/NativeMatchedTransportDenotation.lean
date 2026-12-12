@@ -1,6 +1,9 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.MatchedIndexDependentTransport
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.OpaqueRelatorScopedComputation
-import Mettapedia.TypeTheory.ContextualIdentitySubstitution
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.MatchedIndexDependentTransport
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.OpaqueRelatorScopedComputation
+public import Mettapedia.TypeTheory.ContextualIdentitySubstitution
+import all Init.Prelude
 
 /-!
 # Constructor meanings for the actual matched-index dependent transport
@@ -21,6 +24,9 @@ substitution law is reused, not assumed. This equality model validates proof
 irrelevance; this fragment theorem does not select K/UIP for native syntax or
 interpret arbitrary motives, declarations, or universe heads.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -446,7 +452,7 @@ theorem consume_native_step
 
 /-! ## A genuinely open Data parameter over the same mixed context -/
 
-private def pointSchema (point : Tower.Tm n) : Sub Tower.Head 2 n :=
+def pointSchema (point : Tower.Tm n) : Sub Tower.Head 2 n :=
   consSub point (Intrinsic.elementSchemaSubstitution NativeWireData.dataType)
 
 private theorem pointSchema_typed {context : Tower.Ctx n} {point : Tower.Tm n}

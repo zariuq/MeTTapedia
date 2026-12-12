@@ -1,4 +1,6 @@
-import Mettapedia.Machines.RecursiveInsertObservations
+module
+
+public import Mettapedia.Machines.RecursiveInsertObservations
 
 /-!
 # Observation-qualified local plan selection
@@ -14,6 +16,8 @@ is a finite cost-model theorem, not a global optimality or native timing
 claim. In particular it supplies no source extraction theorem, probability
 semantics, subsumption/deletion loop, or permission to reorder outer effects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

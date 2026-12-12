@@ -1,7 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventObserver
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EffectStore
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventObserver
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EffectStore
 
 /-! # Success records and admission-domain controls -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ProjectionIndexedMonomorphismComprehension
+module
+
+public import Mettapedia.TypeTheory.ProjectionIndexedMonomorphismComprehension
 
 /-!
 
@@ -9,6 +11,8 @@ slice comparisons. Their reverse maps retain the independently constructed
 slice witnesses; their inverse equations use the earned monicity of the
 actual codomains. Thus the proof applies to the selected adjunction mates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

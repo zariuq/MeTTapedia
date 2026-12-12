@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.PositiveInductiveLowering
-import Mettapedia.TypeTheory.PositiveInductiveScenarios
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.PositiveInductiveLowering
+public import Mettapedia.TypeTheory.PositiveInductiveScenarios
 
 /-!
 # Registered-list search trees through `.module` syntax data
@@ -10,6 +12,8 @@ its erased admitted block with the existing nested search-tree semantics, and
 checks refusals for an unknown container, a negative field, a changed header,
 duplicate constructors and an extra module block.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

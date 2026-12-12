@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.GradedCheck
-import Mettapedia.Languages.Megalodon.TheoryAdmissionSoundness
+module
+
+public import Mettapedia.TypeTheory.GradedCheck
+public import Mettapedia.Languages.Megalodon.TheoryAdmissionSoundness
 
 /-!
 # Bounded `aby` Proof Search as a Graded Check over `MegalodonKernel.module`
@@ -40,6 +42,9 @@ lifting of Megalodon's bounded `aby` proof search over `MegalodonKernel.module`:
      `no_refutation_reading_of_flip` that depth-exhausted and step-exhausted failures
      flipping to `.established` at larger budgets cannot read `.refuted` of any `GradedCheck`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -575,28 +580,28 @@ theorem stepSchedule_mono (fixedDepth : ℕ) {m n : ℕ} (h : m ≤ n) :
 
 namespace Controls
 
-private def propA : Name := .o .nil
-private def propB : Name := .i .nil
-private def tmA : Tm := .named propA
-private def tmB : Tm := .named propB
-private def idProp : Tm := .imp tmA tmA
-private def idPf : Pf := .proofLam tmA (.hyp .z)
-private def peirceProp : Tm := .imp (.imp (.imp tmA tmB) tmA) tmA
+def propA : Name := .o .nil
+def propB : Name := .i .nil
+def tmA : Tm := .named propA
+def tmB : Tm := .named propB
+def idProp : Tm := .imp tmA tmA
+def idPf : Pf := .proofLam tmA (.hyp .z)
+def peirceProp : Tm := .imp (.imp (.imp tmA tmB) tmA) tmA
 
 /-- Reachable theory built from empty by admitting parameters `propA : prop` and `propB : prop`. -/
-private def ctrlT0 : IdxThy := IdxThy.empty .nil .nil
-private def ctrlT1 : IdxThy := { ctrlT0 with sp := stPutFn ctrlT0.sp propA (.param .prop) }
-private def ctrlT2 : IdxThy := { ctrlT1 with sp := stPutFn ctrlT1.sp propB (.param .prop) }
-private def ctrlT3 : IdxThy :=
+def ctrlT0 : IdxThy := IdxThy.empty .nil .nil
+def ctrlT1 : IdxThy := { ctrlT0 with sp := stPutFn ctrlT0.sp propA (.param .prop) }
+def ctrlT2 : IdxThy := { ctrlT1 with sp := stPutFn ctrlT1.sp propB (.param .prop) }
+def ctrlT3 : IdxThy :=
   { ctrlT2 with
     te := { ctrlT2.te with tt := ttPutFn ctrlT2.te.tt propA (.param .prop) ctrlT2.nseq }
     nseq := .s ctrlT2.nseq }
-private def ctrlT : IdxThy :=
+def ctrlT : IdxThy :=
   { ctrlT3 with
     te := { ctrlT3.te with tt := ttPutFn ctrlT3.te.tt propB (.param .prop) ctrlT3.nseq }
     nseq := .s ctrlT3.nseq }
 
-private theorem ctrlT_reachable : ReachableThy .nil .nil ctrlT := by
+theorem ctrlT_reachable : ReachableThy .nil .nil ctrlT := by
   have h1 : ThyAdmitStep ctrlT0 ctrlT1 := .selectParamNew .prop rfl
   have h2 : ThyAdmitStep ctrlT1 ctrlT2 := .selectParamNew .prop (by decide)
   have h3 : ThyAdmitStep ctrlT2 ctrlT3 := .admitParam ⟨rfl, rfl⟩ .prop (by decide)
@@ -610,7 +615,7 @@ private theorem idProp_lazy : ThmCheckLazy ctrlT.te ctrlT.kt idProp idPf := by
   exact ⟨rfl, rfl, hImp, idProp, .proofLam hA (.hyp .z), .mk (tmEq_iff.mpr rfl) .eq⟩
 
 /-- Concrete toy prover: proves `A -> A` once `depth ≥ 2` and `steps ≥ 2`; never proves `peirce`. -/
-private def sampleProver (enabled : Bool) : AbyProver ctrlT.te ctrlT.kt where
+def sampleProver (enabled : Bool) : AbyProver ctrlT.te ctrlT.kt where
   enabled := enabled
   kernelCheck P pf :=
     if hP : P = idProp then

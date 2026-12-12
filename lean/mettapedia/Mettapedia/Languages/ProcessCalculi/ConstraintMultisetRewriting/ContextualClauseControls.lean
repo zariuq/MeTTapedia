@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClausePublication
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClausePublication
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachControls
 
 /-!
 # Two stored-definition calls bind the body of one atomic clause
@@ -10,6 +12,8 @@ consumes a token and publishes the pair. Its second output deliberately
 retains a shared caller reference. A contradictory body guard rejects the
 whole compiled clause despite all its input occurrences being available.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

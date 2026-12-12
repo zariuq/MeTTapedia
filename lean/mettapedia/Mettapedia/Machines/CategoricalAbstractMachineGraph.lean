@@ -1,7 +1,39 @@
-import Mettapedia.Machines.CategoricalAbstractMachine
-import Mettapedia.Machines.RationalTermGraph
-import Mettapedia.Machines.BranchLocalNeed.CacheLaws
-import Mettapedia.GSLT.Distinction.SpanTransport
+module
+
+public import Mettapedia.Machines.CategoricalAbstractMachine
+public import Mettapedia.Machines.RationalTermGraph
+public import Mettapedia.Machines.BranchLocalNeed.CacheLaws
+public import Mettapedia.GSLT.Distinction.SpanTransport
+
+public meta import Mettapedia.Machines.CategoricalAbstractMachine
+import all Mettapedia.Machines.CategoricalAbstractMachine
+public meta import Mettapedia.Machines.RationalTermGraph
+import all Mettapedia.Machines.RationalTermGraph
+public meta import Mettapedia.Machines.BranchLocalNeed.CacheLaws
+import all Mettapedia.Machines.BranchLocalNeed.CacheLaws
+public meta import Mettapedia.GSLT.Distinction.SpanTransport
+import all Mettapedia.GSLT.Distinction.SpanTransport
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # The categorical abstract machine on a value graph
@@ -93,6 +125,9 @@ namespace Mettapedia.Machines.CategoricalAbstractMachine.Graph
 
 /-! ## Source grammar and independent judgment -/
 
+-- Controls decide equality of terms in the kernel, so the derived equality test is exposed.
+@[expose] public section
+
 /-- The source grammar of the value-graph machine: the constructs shared with
 the tree machine, strict primitives on a couple of integers, recursive
 functions `fix body` (CCM's `F(M)`) and frozen bodies. In `fix body`, index 0 is
@@ -112,6 +147,8 @@ inductive Term where
   | freeze (body : Term)
   deriving DecidableEq, Repr
 
+end
+
 /-- Source values. `recursive body environment` is the value of
 `fix body` in `environment`; `laze body environment` is a frozen body. -/
 inductive Value where
@@ -124,7 +161,7 @@ inductive Value where
   deriving DecidableEq, Repr
 
 /-- Values on which forcing performs no action. -/
-def Value.NotLaze : Value → Prop
+@[expose] def Value.NotLaze : Value → Prop
   | .laze _ _ => False
   | _ => True
 
@@ -254,16 +291,16 @@ end
 
 /-- CCM's `unfa` with its projections in place order: force the operator of
 the couple `(function, argument)` in the register and rebuild the couple. -/
-def forceOperator : Code := [.push, .first, .unfreeze, .swap, .second, .cons]
+@[expose] def forceOperator : Code := [.push, .first, .unfreeze, .swap, .second, .cons]
 
 /-- CCM's `unfb` with its projections in place order: force a couple, then its
 left and its right component, and rebuild the couple. -/
-def forceOperands : Code :=
+@[expose] def forceOperands : Code :=
   [.unfreeze, .push, .first, .unfreeze, .swap, .second, .unfreeze, .cons]
 
 /-- The compiler of Sections 4 and 5, with `unfreeze` before every strict
 instruction and none on environment access. -/
-def compile : Term → Code
+@[expose] def compile : Term → Code
   | .var index => List.replicate index .first ++ [.second]
   | .lam body => [.cur (compile body)]
   | .app operator argument =>
@@ -287,7 +324,7 @@ theorem compile_nonempty (term : Term) : compile term ≠ [] := by
 
 /-! ## Code readback -/
 
-private inductive Symbolic where
+protected inductive Symbolic where
   | environment (depth : Nat)
   | term (expression : Term)
   | forced (expression : Term)
@@ -296,130 +333,130 @@ private inductive Symbolic where
   | recursion
   | recursive (body : Term)
 
-private structure SymbolicState where
-  register : Symbolic
-  stack : List Symbolic
+protected structure SymbolicState where
+  register : Graph.Symbolic
+  stack : List Graph.Symbolic
 
 /-- Symbolically execute compiled code. The final canonical check in `decode`
 separates compiler output from any other instruction list. -/
-@[simp] private def decodeAux : Code → SymbolicState → Option SymbolicState
+@[expose, simp] protected def decodeAux : Code → Graph.SymbolicState → Option Graph.SymbolicState
   | [], state => some state
   | .first :: rest, ⟨.environment depth, stack⟩ =>
-      decodeAux rest ⟨.environment (depth + 1), stack⟩
+      Graph.decodeAux rest ⟨.environment (depth + 1), stack⟩
   | .first :: rest, ⟨.forced expression, stack⟩ =>
-      decodeAux rest ⟨.term (.first expression), stack⟩
-  | .first :: rest, ⟨.term couple, stack⟩ => decodeAux rest ⟨.operator couple, stack⟩
-  | .second :: rest, ⟨.environment depth, stack⟩ => decodeAux rest ⟨.term (.var depth), stack⟩
+      Graph.decodeAux rest ⟨.term (.first expression), stack⟩
+  | .first :: rest, ⟨.term couple, stack⟩ => Graph.decodeAux rest ⟨.operator couple, stack⟩
+  | .second :: rest, ⟨.environment depth, stack⟩ => Graph.decodeAux rest ⟨.term (.var depth), stack⟩
   | .second :: rest, ⟨.forced expression, stack⟩ =>
-      decodeAux rest ⟨.term (.second expression), stack⟩
-  | .second :: rest, ⟨.term couple, stack⟩ => decodeAux rest ⟨.operator couple, stack⟩
-  | .unfreeze :: rest, ⟨.term expression, stack⟩ => decodeAux rest ⟨.forced expression, stack⟩
-  | .unfreeze :: rest, ⟨.operator couple, stack⟩ => decodeAux rest ⟨.operator couple, stack⟩
+      Graph.decodeAux rest ⟨.term (.second expression), stack⟩
+  | .second :: rest, ⟨.term couple, stack⟩ => Graph.decodeAux rest ⟨.operator couple, stack⟩
+  | .unfreeze :: rest, ⟨.term expression, stack⟩ => Graph.decodeAux rest ⟨.forced expression, stack⟩
+  | .unfreeze :: rest, ⟨.operator couple, stack⟩ => Graph.decodeAux rest ⟨.operator couple, stack⟩
   | .cur body :: rest, ⟨.environment 0, stack⟩ =>
-      match decodeAux body ⟨.environment 0, []⟩ with
-      | some ⟨.term expression, []⟩ => decodeAux rest ⟨.term (.lam expression), stack⟩
+      match Graph.decodeAux body ⟨.environment 0, []⟩ with
+      | some ⟨.term expression, []⟩ => Graph.decodeAux rest ⟨.term (.lam expression), stack⟩
       | _ => none
   | .cur body :: rest, ⟨.recursion, stack⟩ =>
-      match decodeAux body ⟨.environment 0, []⟩ with
-      | some ⟨.term expression, []⟩ => decodeAux rest ⟨.recursive expression, stack⟩
+      match Graph.decodeAux body ⟨.environment 0, []⟩ with
+      | some ⟨.term expression, []⟩ => Graph.decodeAux rest ⟨.recursive expression, stack⟩
       | _ => none
   | .freeze body :: rest, ⟨.environment 0, stack⟩ =>
-      match decodeAux body ⟨.environment 0, []⟩ with
-      | some ⟨.term expression, []⟩ => decodeAux rest ⟨.term (.freeze expression), stack⟩
+      match Graph.decodeAux body ⟨.environment 0, []⟩ with
+      | some ⟨.term expression, []⟩ => Graph.decodeAux rest ⟨.term (.freeze expression), stack⟩
       | _ => none
-  | .push :: rest, ⟨value, stack⟩ => decodeAux rest ⟨value, value :: stack⟩
-  | .swap :: rest, ⟨value, saved :: stack⟩ => decodeAux rest ⟨saved, value :: stack⟩
+  | .push :: rest, ⟨value, stack⟩ => Graph.decodeAux rest ⟨value, value :: stack⟩
+  | .swap :: rest, ⟨value, saved :: stack⟩ => Graph.decodeAux rest ⟨saved, value :: stack⟩
   | .cons :: rest, ⟨.term right, .term left :: stack⟩ =>
-      decodeAux rest ⟨.term (.pair left right), stack⟩
-  | .cons :: rest, ⟨.forced _, .forced left :: stack⟩ => decodeAux rest ⟨.operands left, stack⟩
+      Graph.decodeAux rest ⟨.term (.pair left right), stack⟩
+  | .cons :: rest, ⟨.forced _, .forced left :: stack⟩ => Graph.decodeAux rest ⟨.operands left, stack⟩
   | .cons :: rest, ⟨.operator _, .operator couple :: stack⟩ =>
-      decodeAux rest ⟨.operator couple, stack⟩
+      Graph.decodeAux rest ⟨.operator couple, stack⟩
   | .cons :: rest, ⟨.term (.literal .unit), .environment 0 :: stack⟩ =>
-      decodeAux rest ⟨.recursion, stack⟩
+      Graph.decodeAux rest ⟨.recursion, stack⟩
   | .app :: rest, ⟨.operator (.pair operator argument), stack⟩ =>
-      decodeAux rest ⟨.term (.app operator argument), stack⟩
-  | .quote value :: rest, ⟨.environment 0, stack⟩ => decodeAux rest ⟨.term (.literal value), stack⟩
+      Graph.decodeAux rest ⟨.term (.app operator argument), stack⟩
+  | .quote value :: rest, ⟨.environment 0, stack⟩ => Graph.decodeAux rest ⟨.term (.literal value), stack⟩
   | .branch whenTrue whenFalse :: rest, ⟨.forced condition, .environment 0 :: stack⟩ =>
-      match decodeAux whenTrue ⟨.environment 0, []⟩, decodeAux whenFalse ⟨.environment 0, []⟩ with
+      match Graph.decodeAux whenTrue ⟨.environment 0, []⟩, Graph.decodeAux whenFalse ⟨.environment 0, []⟩ with
       | some ⟨.term left, []⟩, some ⟨.term right, []⟩ =>
-          decodeAux rest ⟨.term (.conditional condition left right), stack⟩
+          Graph.decodeAux rest ⟨.term (.conditional condition left right), stack⟩
       | _, _ => none
   | .operation operation :: rest, ⟨.operands (.first argument), stack⟩ =>
-      decodeAux rest ⟨.term (.primitive operation argument), stack⟩
-  | .wind :: rest, ⟨.recursive body, .recursion :: stack⟩ => decodeAux rest ⟨.term (.fix body), stack⟩
+      Graph.decodeAux rest ⟨.term (.primitive operation argument), stack⟩
+  | .wind :: rest, ⟨.recursive body, .recursion :: stack⟩ => Graph.decodeAux rest ⟨.term (.fix body), stack⟩
   | _, _ => none
 
-private theorem decodeAux_lookup (index depth : Nat) (rest : Code) (stack : List Symbolic) :
-    decodeAux (List.replicate index .first ++ .second :: rest) ⟨.environment depth, stack⟩ =
-      decodeAux rest ⟨.term (.var (depth + index)), stack⟩ := by
+private theorem decodeAux_lookup (index depth : Nat) (rest : Code) (stack : List Graph.Symbolic) :
+    Graph.decodeAux (List.replicate index .first ++ .second :: rest) ⟨.environment depth, stack⟩ =
+      Graph.decodeAux rest ⟨.term (.var (depth + index)), stack⟩ := by
   induction index generalizing depth with
-  | zero => simp [decodeAux]
+  | zero => simp [Graph.decodeAux]
   | succ index ih =>
-      simp only [List.replicate_succ, List.cons_append, decodeAux]
+      simp only [List.replicate_succ, List.cons_append, Graph.decodeAux]
       simpa only [Nat.add_assoc, Nat.add_comm 1 index] using ih (depth + 1)
 
-private theorem decodeAux_compile (expression : Term) (rest : Code) (stack : List Symbolic) :
-    decodeAux (compile expression ++ rest) ⟨.environment 0, stack⟩ =
-      decodeAux rest ⟨.term expression, stack⟩ := by
+private theorem decodeAux_compile (expression : Term) (rest : Code) (stack : List Graph.Symbolic) :
+    Graph.decodeAux (compile expression ++ rest) ⟨.environment 0, stack⟩ =
+      Graph.decodeAux rest ⟨.term expression, stack⟩ := by
   induction expression generalizing rest stack with
   | var index =>
       simpa only [compile, List.append_assoc, List.singleton_append, Nat.zero_add]
         using decodeAux_lookup index 0 rest stack
   | lam body ih =>
       have bodyDecoded := ih [] []
-      simp only [List.append_nil, decodeAux] at bodyDecoded
-      simp only [compile, List.singleton_append, decodeAux, bodyDecoded]
+      simp only [List.append_nil, Graph.decodeAux] at bodyDecoded
+      simp only [compile, List.singleton_append, Graph.decodeAux, bodyDecoded]
   | app operator argument operatorIH argumentIH =>
       simp only [compile, forceOperator, List.append_assoc, List.cons_append, List.nil_append,
-        decodeAux]
+        Graph.decodeAux]
       rw [operatorIH]
-      simp only [decodeAux]
+      simp only [Graph.decodeAux]
       rw [argumentIH]
-      simp only [decodeAux]
+      simp only [Graph.decodeAux]
   | pair left right leftIH rightIH =>
-      simp only [compile, List.append_assoc, List.cons_append, List.nil_append, decodeAux]
+      simp only [compile, List.append_assoc, List.cons_append, List.nil_append, Graph.decodeAux]
       rw [leftIH]
-      simp only [decodeAux]
+      simp only [Graph.decodeAux]
       rw [rightIH]
-      simp only [decodeAux]
+      simp only [Graph.decodeAux]
   | first term ih =>
       simp only [compile, List.append_assoc, List.cons_append, List.nil_append]
       rw [ih]
-      simp only [decodeAux]
+      simp only [Graph.decodeAux]
   | second term ih =>
       simp only [compile, List.append_assoc, List.cons_append, List.nil_append]
       rw [ih]
-      simp only [decodeAux]
-  | literal value => simp [compile, decodeAux]
+      simp only [Graph.decodeAux]
+  | literal value => simp [compile, Graph.decodeAux]
   | conditional condition whenTrue whenFalse conditionIH trueIH falseIH =>
-      simp only [compile, List.cons_append, List.append_assoc, decodeAux]
+      simp only [compile, List.cons_append, List.append_assoc, Graph.decodeAux]
       rw [conditionIH]
       have trueDecoded := trueIH [] []
       have falseDecoded := falseIH [] []
-      simp only [List.append_nil, decodeAux] at trueDecoded falseDecoded
-      simp [decodeAux, trueDecoded, falseDecoded]
+      simp only [List.append_nil, Graph.decodeAux] at trueDecoded falseDecoded
+      simp [Graph.decodeAux, trueDecoded, falseDecoded]
   | primitive operation argument ih =>
       simp only [compile, forceOperands, List.append_assoc, List.cons_append, List.nil_append]
       rw [ih]
-      simp only [decodeAux]
+      simp only [Graph.decodeAux]
   | fix body ih =>
       have bodyDecoded := ih [] []
-      simp only [List.append_nil, decodeAux] at bodyDecoded
-      simp only [compile, List.cons_append, List.nil_append, decodeAux, bodyDecoded]
+      simp only [List.append_nil, Graph.decodeAux] at bodyDecoded
+      simp only [compile, List.cons_append, List.nil_append, Graph.decodeAux, bodyDecoded]
   | freeze body ih =>
       have bodyDecoded := ih [] []
-      simp only [List.append_nil, decodeAux] at bodyDecoded
-      simp only [compile, List.singleton_append, decodeAux, bodyDecoded]
+      simp only [List.append_nil, Graph.decodeAux] at bodyDecoded
+      simp only [compile, List.singleton_append, Graph.decodeAux, bodyDecoded]
 
 /-- Code readback: symbolic execution followed by the canonical check. -/
-def decode (code : Code) : Option Term :=
-  match decodeAux code ⟨.environment 0, []⟩ with
+@[expose] def decode (code : Code) : Option Term :=
+  match Graph.decodeAux code ⟨.environment 0, []⟩ with
   | some ⟨.term expression, []⟩ => if compile expression = code then some expression else none
   | _ => none
 
 @[simp] theorem decode_compile (expression : Term) : decode (compile expression) = some expression := by
   have reconstructed := decodeAux_compile expression [] []
-  simp only [List.append_nil, decodeAux] at reconstructed
+  simp only [List.append_nil, Graph.decodeAux] at reconstructed
   simp [decode, reconstructed]
 
 theorem compile_decode {code : Code} {expression : Term} (decoded : decode code = some expression) :
@@ -440,6 +477,9 @@ theorem compile_injective : Function.Injective compile := by
 
 /-! ## The value graph and its machine -/
 
+-- Controls decide equality of words in the kernel, so the derived equality test is exposed.
+@[expose] public section
+
 /-- A machine word: the empty environment, a quoted constant, or the address of
 a heap cell. -/
 inductive Word where
@@ -448,6 +488,11 @@ inductive Word where
   | ref (address : Nat)
   deriving DecidableEq, Repr
 
+end
+
+-- Controls decide equality of heap cells in the kernel, so the derived equality test is exposed.
+@[expose] public section
+
 /-- Heap cells: couples, closures `C:s` and lazes `C.s` (Tables 1 and 7). -/
 inductive Cell where
   | pair (left right : Word)
@@ -455,8 +500,13 @@ inductive Cell where
   | laze (body : Code) (environment : Word)
   deriving DecidableEq, Repr
 
+end
+
 /-- The value graph. The address of a cell is its position; allocation appends. -/
 abbrev Heap := List Cell
+
+-- Controls decide equality of machine states in the kernel, so the derived equality test is exposed.
+@[expose] public section
 
 /-- A configuration: the term register, the code, the stack of words and the heap. -/
 structure State where
@@ -466,8 +516,10 @@ structure State where
   heap : Heap
   deriving DecidableEq, Repr
 
+end
+
 /-- The word addresses a laze cell. -/
-def LazeAt (heap : Heap) (word : Word) : Prop :=
+@[expose] def LazeAt (heap : Heap) (word : Word) : Prop :=
   ∃ address body environment, word = .ref address ∧ heap[address]? = some (.laze body environment)
 
 /-- The executable instruction table of the strict profile. `cur`, `cons`, `app`
@@ -476,7 +528,7 @@ body environment (Table 8). `wind` updates the couple addressed by the stack top
 and keeps the closure in the register (Table 6). `unfreeze` on a laze prefixes
 the laze code and itself to the code (Table 7); on any other term it is a skip.
 Projections, `app`, `branch` and `operation` have no rule on other terms. -/
-def step : State → Option State
+@[expose] def step : State → Option State
   | ⟨_, [], _, _⟩ => none
   | ⟨.ref address, .first :: code, stack, heap⟩ =>
       match heap[address]? with
@@ -990,7 +1042,7 @@ theorem Represents.recursive_cell {heap : Heap} {word : Word} {body : Term} {env
 
 /-- The heap after the recursion code of Section 4: the couple `(s, c)` and the
 closure `c = C:(s, c)` that addresses it. -/
-def windHeap (heap : Heap) (word : Word) (body : Code) : Heap :=
+@[expose] def windHeap (heap : Heap) (word : Word) (body : Code) : Heap :=
   heap ++ [.pair word (.ref (heap.length + 1)), .closure body (.ref heap.length)]
 
 theorem windHeap_eq (heap : Heap) (word : Word) (body : Code) :
@@ -1670,7 +1722,7 @@ theorem execution_represents_evaluation {term : Term} {environment value : Value
 
 /-- Lay a source value out by appending its cells. A recursive value becomes
 the cyclic couple and closure of Section 4. -/
-def place : Value → Heap → Word × Heap
+@[expose] def place : Value → Heap → Word × Heap
   | .unit, heap => (.unit, heap)
   | .literal value, heap => (.literal value, heap)
   | .pair left right, heap =>
@@ -1721,13 +1773,16 @@ open Mettapedia.GSLT.Distinction.ProductiveBlocks
 
 /-- Load a source question: lay out the environment in an empty heap and start
 the compiled code with an empty stack. -/
-def load (question : Term × Value) : State :=
+@[expose] def load (question : Term × Value) : State :=
   ⟨(place question.2 []).1, compile question.1, [], (place question.2 []).2⟩
 
-def core : MachineCore (Term × Value) where
+@[expose] def core : MachineCore (Term × Value) where
   State := State
   load := load
   step := step
+
+-- Controls decide equality of answers in the kernel, so the derived equality test is exposed.
+@[expose] public section
 
 /-- A completed answer: the root word with the value graph it addresses. -/
 structure Answer where
@@ -1735,8 +1790,10 @@ structure Answer where
   heap : Heap
   deriving DecidableEq, Repr
 
+end
+
 /-- Completed answers require empty code and an empty stack. -/
-def answer : State → Option Answer
+@[expose] def answer : State → Option Answer
   | ⟨root, [], [], heap⟩ => some ⟨root, heap⟩
   | _ => none
 
@@ -1751,7 +1808,7 @@ theorem answer_final (state : State) (completed : Answer) (observed : answer sta
   rw [(answer_iff state completed).mp observed]
   rfl
 
-def answerCore : AnswerMachineCore (Term × Value) Answer where
+@[expose] def answerCore : AnswerMachineCore (Term × Value) Answer where
   toMachineCore := core
   answer := answer
   answer_final := answer_final
@@ -1761,7 +1818,7 @@ abbrev Occurrence := ProductiveCoreAdapters.Occurrence State
 /-- The value-graph machine in the common finite-run interface. Each
 computational occurrence records its actual source and destination states,
 including the heap; there is no silent administration. -/
-def machine : Machine State Occurrence Answer Empty :=
+@[expose] def machine : Machine State Occurrence Answer Empty :=
   ProductiveCoreAdapters.answerMachine answerCore
 
 theorem core_steps_iff (state final : State) : core.Steps state final ↔ Steps state final := by
@@ -1900,7 +1957,7 @@ stream cannot supply or replace it. -/
 def decodeImage (image : Code × Value) : Option (Term × Value) :=
   (decode image.1).map fun term => (term, image.2)
 
-def compileImage (question : Term × Value) : Code × Value :=
+@[expose] def compileImage (question : Term × Value) : Code × Value :=
   (compile question.1, question.2)
 
 @[simp] theorem decodeImage_compileImage (question : Term × Value) :
@@ -1944,7 +2001,7 @@ theorem admitted_iff_evaluates (code : Code) (environment : Value) (term : Term)
 /-! ## The tree machine's extended source inside the graph source -/
 
 /-- The quotation/conditional source of the tree machine, constructor by constructor. -/
-def embed : Source true → Term
+@[expose] def embed : Source true → Term
   | .var index => .var index
   | .lam body => .lam (embed body)
   | .app operator argument => .app (embed operator) (embed argument)
@@ -1986,7 +2043,7 @@ theorem embed_ite (selected : Bool) (whenTrue whenFalse : Source true) :
 
 /-- Tree values without neutral nodes. The neutral projection and application
 values of Table 5 have no counterpart in the strict graph source. -/
-def embedValue : SourceValue true → Option Value
+@[expose] def embedValue : SourceValue true → Option Value
   | .unit => some .unit
   | .literal _ value => some (.literal value)
   | .pair left right =>
@@ -2371,7 +2428,7 @@ def reader (heap : Heap) : RationalTermGraph.LayerReader Word Label
 
 /-- Depth-bounded unfolding of source values. A recursive value unfolds as the
 closure over its environment couple, whose right component is the value again. -/
-def unfold : Nat → Value → RationalTermGraph.Observation Label
+@[expose] def unfold : Nat → Value → RationalTermGraph.Observation Label
   | 0, _ => .cut
   | _ + 1, .unit => .node .unit []
   | _ + 1, .literal value => .node (.literal value) []
@@ -3393,13 +3450,13 @@ abbrev Record := CellRecord Origin Word Empty
 
 /-- A graph address is a stable cell identity within this sequential arena.
 Branching hosts supply their own lineage/birth transport before sharing it. -/
-def cellId (address : Nat) : CellId := ⟨0, [], address, 0⟩
+@[expose] def cellId (address : Nat) : CellId := ⟨0, [], address, 0⟩
 
 theorem cellId_injective : Function.Injective cellId := by
   intro first second same
   exact congrArg CellId.slot same
 
-def laze? (heap : Graph.Heap) : Word → Option Origin
+@[expose] def laze? (heap : Graph.Heap) : Word → Option Origin
   | .ref address => match heap[address]? with
     | some (.laze body environment) => some (body, environment)
     | _ => none
@@ -3428,12 +3485,12 @@ structure State where
   updates : List Update := []
   nextOwner : Nat := 0
 
-def load (term : Term) : State :=
+@[expose] def load (term : Term) : State :=
   ⟨⟨.unit, compile term, [], []⟩, .empty, [], 0⟩
 
 /-- Allocation and ownership transfer are separate steps of the common Need
 lifecycle. An already evaluating cell has no successful force transition. -/
-def step (state : State) : Option State :=
+@[expose] def step (state : State) : Option State :=
   match state.graph with
   | ⟨word, [], [], heap⟩ =>
       match state.updates with
@@ -3681,7 +3738,7 @@ theorem Steps.no_second_production {before after : State} (run : Steps before af
 
 /-- Completion retains the cache and allocation/ownership counters as well as
 the returned graph. It cannot discard an outstanding producer update. -/
-def completed (state : State) : Option State :=
+@[expose] def completed (state : State) : Option State :=
   match state.graph.code, state.graph.stack, state.updates with
   | [], [], [] => some state
   | _, _, _ => none
@@ -3691,19 +3748,19 @@ theorem completed_final (state final : State) (observed : completed state = some
   rcases state with ⟨⟨word, code, stack, heap⟩, store, updates, owner⟩
   cases code <;> cases stack <;> cases updates <;> simp_all [completed, step]
 
-def core : MachineCore Term where
+@[expose] def core : MachineCore Term where
   State := State
   load := load
   step := step
 
-def answerCore : AnswerMachineCore Term State where
+@[expose] def answerCore : AnswerMachineCore Term State where
   toMachineCore := core
   answer := completed
   answer_final := completed_final
 
 abbrev Occurrence := ProductiveCoreAdapters.Occurrence State
 
-def machine : Machine State Occurrence State Empty :=
+@[expose] def machine : Machine State Occurrence State Empty :=
   ProductiveCoreAdapters.answerMachine answerCore
 
 theorem core_steps_iff (before after : State) : core.Steps before after ↔ Steps before after := by
@@ -3877,7 +3934,7 @@ def begin (world : World) (address : Nat) (origin : Origin) : World :=
 def commit (world : World) (address : Nat) (origin : Origin) (owner : Nat) (value : Word) : World :=
   { world with store := world.store.setKnownCache (cellId address) ⟨origin, .evaluating owner⟩ (.value value) }
 
-def config (world : World) (word : Word) (code : Code) (stack : List Word) (updates : List Update) : State :=
+@[expose] def config (world : World) (word : Word) (code : Code) (stack : List Word) (updates : List Update) : State :=
   ⟨⟨word, code, stack, world.heap⟩, world.store, updates, world.nextOwner⟩
 
 end World
@@ -4019,11 +4076,11 @@ end
 
 /-- A graph cell contains source code exactly when every stored body is an
 actual compilation. Pairs impose no additional code restriction. -/
-def SourceCell : Cell → Prop
+@[expose] def SourceCell : Cell → Prop
   | .pair _ _ => True
   | .closure body _ | .laze body _ => ∃ term, body = compile term
 
-def SourceHeap (heap : Graph.Heap) : Prop := ∀ cell ∈ heap, SourceCell cell
+@[expose] def SourceHeap (heap : Graph.Heap) : Prop := ∀ cell ∈ heap, SourceCell cell
 
 theorem SourceHeap.empty : SourceHeap [] := by simp [SourceHeap]
 
@@ -4754,3 +4811,5 @@ theorem Evaluation.unique {term : Term} {environment first second : Word}
 end Need
 
 end Mettapedia.Machines.CategoricalAbstractMachine.Graph
+
+end

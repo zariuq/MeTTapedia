@@ -1,6 +1,9 @@
-import Mathlib.Algebra.Group.Hom.End
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.LinearAlgebra.Matrix.Notation
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Algebra.Group.Hom.End
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.LinearAlgebra.Matrix.Notation
 
 /-!
 # Ordered affine summaries
@@ -14,6 +17,8 @@ Associativity licenses regrouping an ordered stream, not permuting it. These
 are laws of exact arithmetic; checked machine arithmetic needs a separate
 realization. No running-time or floating-point equivalence is asserted.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algebra
 
@@ -60,7 +65,9 @@ coefficients is fixed; their bit sizes need not be. -/
 @[ext] structure AffineSummary (R : Type*) where
   scale : R
   offset : R
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr AffineSummary
 
 namespace AffineSummary
 

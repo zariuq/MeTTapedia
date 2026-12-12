@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.StaticSpecification.Regularity
+module
+
+public import Mettapedia.Languages.Agda.StaticSpecification.Regularity
 
 /-!
 # Admissible renaming and weakening
@@ -6,6 +8,8 @@ import Mettapedia.Languages.Agda.StaticSpecification.Regularity
 The functions below recursively transform the retained derivation trees.
 Renaming is not an extra inference rule in the static specification.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.StaticSpecification
 

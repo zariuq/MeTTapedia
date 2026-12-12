@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.RegexSourceCorrespondence
-import Mettapedia.GSLT.LanguageDef.RegexRepetitionEquationExecution
-import Mettapedia.Computability.RegularLanguages.RegexPikeSimple
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexSourceCorrespondence
+public import Mettapedia.GSLT.LanguageDef.RegexRepetitionEquationExecution
+public import Mettapedia.Computability.RegularLanguages.RegexPikeSimple
+public import Std.Data.String.ToNat
+
+@[expose] public section
 
 /-!
 # Authored compiler results realize the independent source observation
@@ -255,3 +259,5 @@ theorem returned_program_cannot_erase_assertion :
 
 end Controls
 end Mettapedia.GSLT.LanguageDef.RegexSelection.Source.Authored
+
+end

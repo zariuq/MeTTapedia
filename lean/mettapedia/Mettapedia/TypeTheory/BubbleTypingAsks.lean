@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.BubbleTypingAlgorithmic
+module
+
+public import Mettapedia.TypeTheory.BubbleTypingAlgorithmic
 
 /-!
 # A typing is a skeleton and a list of asks
@@ -27,6 +29,8 @@ a frame or a store of conversions contributes to typing is answers to these asks
 * `Controls.application_answered`, `Controls.application_not_answered`: the recursion equations
   answer both asks, and with no declared step the second is not answered.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

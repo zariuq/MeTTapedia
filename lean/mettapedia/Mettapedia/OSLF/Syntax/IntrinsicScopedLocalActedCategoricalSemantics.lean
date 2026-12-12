@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedCategoricalModels
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedCategoricalModels
 
 /-!
 # The classifying functor of a model in a category
@@ -9,6 +11,9 @@ variables. Classifier arrows transport valuations by evaluating their firing
 trees; restaging along a map of stages commutes with this transport. The
 valuations therefore form a functor from the classifier to presheaves on `D`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

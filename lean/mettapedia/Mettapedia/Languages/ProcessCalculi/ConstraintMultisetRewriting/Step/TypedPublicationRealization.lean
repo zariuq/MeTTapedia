@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationSchemas
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUpdate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationSchemas
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUpdate
 
 /-!
 # Realization of typed schema publications
@@ -10,6 +12,9 @@ existing settled-state construction. Its output checks use retained declared
 types or the template filling conditions. Source publication is specified directly from schema
 rows, chosen occurrences and the supplied substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

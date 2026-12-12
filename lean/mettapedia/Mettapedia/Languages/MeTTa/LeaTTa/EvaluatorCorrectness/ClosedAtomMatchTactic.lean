@@ -1,7 +1,13 @@
-import Lean.Elab.Tactic.ElabTerm
-import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.ClosedAtomMatching
+module
+
+public import Lean.Elab.Tactic.ElabTerm
+public meta import Lean.Elab.Tactic.ElabTerm
+public import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.ClosedAtomMatching
+public meta import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.ClosedAtomMatching
 
 /-! # Elaborating an ordered closed match -/
+
+public meta section
 
 set_option autoImplicit false
 

@@ -1,19 +1,23 @@
-import Mettapedia.Languages.MM0.Kernel.AdmissibleSubstitution
+module
+
+public import Mettapedia.Languages.MM0.Kernel.AdmissibleSubstitution
 
 /-! # Separating dependency-sensitive MM0 substitution from raw replacement -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MM0.Kernel.AdmissibleSubstitutionControls
 
-private def signature : TermSignature
+def signature : TermSignature
   | 0 => some ⟨[.regular 0 ∅], 1, ∅⟩
   | 1 => some ⟨[], 1, ∅⟩
   | 2 => some ⟨[.bound 0], 1, ∅⟩
   | _ => none
 
-private def independent : Context := [.bound 0, .regular 1 ∅]
-private def dependent : Context := [.bound 0, .regular 1 {0}]
+def independent : Context := [.bound 0, .regular 1 ∅]
+def dependent : Context := [.bound 0, .regular 1 {0}]
 
 theorem closed_image_permitted :
     Substitution.checkAdmissible signature independent [.regular 1 ∅, .bound 0]

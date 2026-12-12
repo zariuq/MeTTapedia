@@ -1,6 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.LinkedExtraction
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.LinkedExtraction
+-- case analysis on natural encodings (natural n = .lit n.repr) needs Nat.repr
+import all Init.Data.Repr
 
 /-! # Generated-caller and dependency-capture controls -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -9,11 +15,13 @@ namespace Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Linked.C
 open Lean Meta Elab Command
 open Mettapedia.Languages
 
-private def listHead : String :=
+protected def listHead : String :=
   "nik:extracted:Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Linked.listProgram"
+open Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Linked.Controls (listHead)
 
-private def childHead : String :=
+protected def childHead : String :=
   "nik:extracted:Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Paired.substitutionProgram"
+open Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Linked.Controls (childHead)
 
 theorem empty_list_computes (values : List MM0.Kernel.Preterm) :
     Applies listProgram productDivisionHost listHead
@@ -75,7 +83,8 @@ theorem dependency_is_linked_once :
 theorem original_pair_sizes_remain :
     Paired.bytesProgram.length = 3 ∧ Paired.substitutionProgram.length = 12 := by decide
 
-private def override (head : String) : Program := [⟨"capture", head, [], .sym "changed"⟩]
+protected def override (head : String) : Program := [⟨"capture", head, [], .sym "changed"⟩]
+open Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Linked.Controls (override)
 
 theorem source_head_capture_refuses :
     avoidsCalls Paired.substitutionProgram (override childHead) = false := by decide

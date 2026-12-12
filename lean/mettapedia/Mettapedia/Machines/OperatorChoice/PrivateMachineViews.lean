@@ -1,5 +1,7 @@
-import Mettapedia.Machines.OperatorChoice.HeadDispatchDesigns
-import Mettapedia.Machines.QueryState
+module
+
+public import Mettapedia.Machines.OperatorChoice.HeadDispatchDesigns
+public import Mettapedia.Machines.QueryState
 
 /-!
 # Private interpreter state under arbitrary public adaptive clients
@@ -14,6 +16,8 @@ The API offers no operation naming the implementation store. This is a
 capability boundary assumption of the model, not C memory protection or an
 assertion that public numeric scope labels are unforgeable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

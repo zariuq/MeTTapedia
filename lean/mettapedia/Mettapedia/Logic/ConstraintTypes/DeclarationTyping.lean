@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ConstraintTypes.ConstructorTyping
-import Mettapedia.Logic.ConstraintTypes.ValuePatterns
+module
+
+public import Mettapedia.Logic.ConstraintTypes.ConstructorTyping
+public import Mettapedia.Logic.ConstraintTypes.ValuePatterns
 
 /-!
 # Closed-world typing from constructor and nominal declarations
@@ -10,6 +12,8 @@ requirements. Both forms feed the same scoped constraint compiler. Checking is
 proved sound and complete for this declaration judgment, rather than for a
 separately chosen membership oracle.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

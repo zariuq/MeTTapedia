@@ -1,7 +1,15 @@
-import Mettapedia.OSLF.NativeTypes.Modal.InstanceExecution
-import Mettapedia.OSLF.NativeTypes.Decision.Reference.ModalControls
-import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Comparison
-import Mettapedia.OSLF.NativeTypes.Instances.Local.CursorBackend
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.InstanceExecution
+public meta import Mettapedia.OSLF.NativeTypes.Modal.InstanceExecution
+public import Mettapedia.OSLF.NativeTypes.Decision.Reference.ModalControls
+public meta import Mettapedia.OSLF.NativeTypes.Decision.Reference.ModalControls
+public import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Comparison
+public import Mettapedia.OSLF.NativeTypes.Instances.Local.CursorBackend
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Local.CursorBackend
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

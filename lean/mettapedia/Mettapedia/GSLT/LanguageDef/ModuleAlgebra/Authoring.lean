@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Presentation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DependencyAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Presentation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DependencyAdmission
 
 /-!
 # Origin-sensitive composition in the existing coGSLT interface
@@ -11,6 +13,8 @@ identified. A conflicting declaration rejects the whole assembly.
 
 This structured authoring boundary does not parse the upstream `.module` surface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ModuleAlgebra
 

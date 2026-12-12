@@ -1,5 +1,7 @@
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceContextCompilation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.SourceCompositionalAdequacy
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceContextCompilation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.SourceCompositionalAdequacy
 
 /-!
 # Compiled source contexts in the actual shared-return machine
@@ -14,6 +16,9 @@ arbitrary computations having equal completed observations.
 Named lexical crossings, live revisions and external transactional effects
 remain outside this fixed-program source profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

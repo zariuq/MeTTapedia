@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MeTTaOperationsCollapse
-import Mathlib.Data.Set.Finite.List
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MeTTaOperationsCollapse
+public import Mathlib.Data.Set.Finite.List
 
 /-!
 # MM2 `exec` as one firing computed from a complete snapshot
@@ -31,6 +33,8 @@ The completeness of the row list is not certified by the firing:
 `MeTTaOperationsCollapse.validity_never_certifies_completeness` applies to it.
 The snapshot and the firing must be one atomic observation-and-commit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

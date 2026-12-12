@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.ExperimentControls
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2ExecutionProfileWire
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxNTT
+module
 
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.ExperimentControls
+import all Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.ExperimentControls
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2ExecutionProfileWire
+import all Mettapedia.Languages.ProcessCalculi.MORK.MM2ExecutionProfileWire
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxNTT
+import all Mettapedia.Languages.ProcessCalculi.MORK.MM2SyntaxNTT
+import all Init.Data.Repr
 /-!
 # Authored MM2 typed-graph decoder cursor wire
 
@@ -18,6 +23,9 @@ otherwise well-formed atom merely because it is not an executable directive
 or an OEIS worker.  It exports semantic observations for recognized forms;
 the syntax-derived atom/program frontier remains the admissibility authority.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -72,7 +80,7 @@ def presentation : CursorPresentation :=
     query := ⟨"query", 2, 1⟩
     result := ⟨"result", 3, 1⟩ }
 
-private def renderRelation (role : String)
+def renderRelation (role : String)
     (relation : AddressedRelation) : String :=
   "  (" ++ role ++ " " ++ relation.head ++ " " ++
     toString relation.arity ++ " " ++ toString relation.addressPosition ++ ")\n"
@@ -116,7 +124,7 @@ theorem relation_inventory_exact :
       presentation.result = ⟨"result", 3, 1⟩ := by
   decide +kernel
 
-private def cursorWithoutProducer := {
+def cursorWithoutProducer := {
   presentation with producer := ⟨"absent-producer", 5, 1⟩
 }
 

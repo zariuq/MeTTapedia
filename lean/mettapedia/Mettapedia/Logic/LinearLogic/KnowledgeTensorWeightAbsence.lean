@@ -1,9 +1,11 @@
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Tropical.Basic
-import Mathlib.Data.NNReal.Basic
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Linarith
-import Mettapedia.GSLT.Logic.GradedSupport
+module
+
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Tropical.Basic
+public import Mathlib.Basic.NNReal.Basic
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Linarith
+public import Mettapedia.GSLT.Logic.GradedSupport
 
 /-!
 # Absence needs a complement
@@ -37,6 +39,8 @@ question into the product (`UnionComplement`). For the semiring sum this is a `S
   zero test, and fails on `ℝ≥0` (`nnreal_monus_fails`): there `1 ∸ sum` is the absence of
   *exclusive* events, and the product is the absence of independent ones.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -127,25 +131,25 @@ theorem ring_isEmpty {R : Type u} [CommRing R] [Nontrivial R] : IsEmpty (SumComp
 /-- **The zero test** is a complement of the sum when weights do not cancel. -/
 def zeroTest [DecidableEq K] (noCancel : NoCancellation K) : SumComplement K where
   complement x := if x = 0 then 1 else 0
-  map_zero := if_pos rfl
+  map_zero := ite_eq_left rfl
   map_union x y := by
     show (if x + y = 0 then (1 : K) else 0) = (if x = 0 then (1 : K) else 0) * (if y = 0 then 1 else 0)
     by_cases hx : x = 0
     · subst hx
       simp
     · have sum : x + y ≠ 0 := fun zero => hx (noCancel.add_eq_zero x y zero)
-      rw [if_neg sum, if_neg hx, zero_mul]
-  map_one := if_neg noCancel.one_ne_zero
+      rw [ite_eq_right sum, ite_eq_right hx, zero_mul]
+  map_one := ite_eq_right noCancel.one_ne_zero
 
 /-- **On `ℕ` the only complement of the sum is the zero test.** -/
 theorem nat_eq_zeroTest (C : SumComplement ℕ) (n : ℕ) :
     C.complement n = if n = 0 then 1 else 0 := by
   cases n with
   | zero =>
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       exact C.map_zero
   | succ k =>
-      rw [if_neg (Nat.succ_ne_zero k)]
+      rw [ite_eq_right (Nat.succ_ne_zero k)]
       have killed := natCast_succ C k
       rwa [Nat.cast_id] at killed
 

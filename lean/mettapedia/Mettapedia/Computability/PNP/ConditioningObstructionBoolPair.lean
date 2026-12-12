@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ConditioningObstructionCountIndependence
+module
+
+public import Mettapedia.Computability.PNP.ConditioningObstructionCountIndependence
 
 /-!
 # Minimal diagonal conditioning countermodel
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ConditioningObstructionCountIndependence
 The two Boolean coordinates are independent before conditioning, but
 conditioning on the diagonal couples them and destroys independence.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

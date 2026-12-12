@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13ForcedStepObstruction
+module
+
+public import Mettapedia.Computability.PNP.PNPv13ForcedStepObstruction
 
 /-!
 # Regression checks for PNP v13 forced-step obstructions
@@ -7,6 +9,8 @@ These wrappers pin the distinction between literal repeated pivots and later
 success events that are only logically forced by the accumulated positive
 history.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PNPv13ForcedStepObstructionRegression
 

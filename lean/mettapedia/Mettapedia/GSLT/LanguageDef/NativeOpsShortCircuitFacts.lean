@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsGuardedExpressionCorrespondence
-import Mettapedia.GSLT.LanguageDef.NativeOpsInstructionComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsGuardedExpressionCorrespondence
+public import Mettapedia.GSLT.LanguageDef.NativeOpsInstructionComposition
 
 /-!
 # Authored boolean branch lowering and private-frame profiles
@@ -9,6 +11,8 @@ assigns the right operand only in the selected arm. Scope closure retains the
 outer copy and removes arm-local temporaries. These laws describe that exact
 fragment and the private-map invariant needed at its boundaries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

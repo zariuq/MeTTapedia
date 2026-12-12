@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeConstructorReadout
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeSourceFibres
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeModalReadout
-import Mettapedia.OSLF.NativeTypes.Generation.NativeStructuralTypes
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementGraphInterpretation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeConstructorReadout
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeSourceFibres
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeModalReadout
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeStructuralTypes
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementGraphInterpretation
 
 /-!
 # Exact inhabitants of generated authored structural types
@@ -13,6 +15,9 @@ equal to that operation at each complete contextual argument point. Binding
 arguments are interpreted by their earned full function-carrier comparison.
 The same meaning is retained in the common constructor-and-event model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

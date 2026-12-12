@@ -1,9 +1,13 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMConcreteEnvelopes
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityPressureGauge
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMConcreteEnvelopes
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityPressureGauge
 
 /-!
 # Witness-level BKM envelope operations
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

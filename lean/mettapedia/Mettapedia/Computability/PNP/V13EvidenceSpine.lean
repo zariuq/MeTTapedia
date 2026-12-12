@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # PNP v13 finite evidence spine
@@ -7,6 +9,8 @@ This module records the finite rational-probability part of the v13 conditional
 architecture.  It deliberately avoids measure theory: all probabilities are
 finite sums of rational weights over a `Fintype`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

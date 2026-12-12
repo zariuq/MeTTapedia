@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ContextualSequenceObservation
+module
+
+public import Mettapedia.Machines.ContextualSequenceObservation
 
 /-!
 # Root observations over globally named cells
@@ -14,6 +16,8 @@ cursor lifetime, cell-index validity, occurs checking and emitted C refinement
 remain implementation obligations. Constructor classification and its query
 bounds are provided by ContextualSequenceObservation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

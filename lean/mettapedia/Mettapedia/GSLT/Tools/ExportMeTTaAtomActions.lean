@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.MeTTaAtomActionCompiler
-import Mettapedia.GSLT.Tools.MeTTaAtomFixtureRender
+module
+
+public import Mettapedia.GSLT.Parsing.MeTTaAtomActionCompiler
+public import Mettapedia.GSLT.Tools.MeTTaAtomFixtureRender
 
 /-!
 # Native controls exported from typed atom construction actions
@@ -9,6 +11,9 @@ code are derived from the typed route; the expected atom is evaluated from
 that route rather than copied from native execution. These are compiler and
 executor controls for the generic atom-construction operations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

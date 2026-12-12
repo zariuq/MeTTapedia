@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.Stigmergy
-import Mettapedia.Languages.MeTTa.MeTTaRevisionedQueryBindEval
+module
+
+public import Mettapedia.Cybernetics.Stigmergy
+public import Mettapedia.Languages.MeTTa.MeTTaRevisionedQueryBindEval
 
 /-!
 # Revisioned MeTTa spaces as a stigmergic medium
@@ -14,6 +16,9 @@ This is a semantic instance, not a claim that every use of a MeTTa space is
 stigmergic.  It verifies that the persistent publication protocol has the
 required action, agent, medium, trace, and coordination structure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

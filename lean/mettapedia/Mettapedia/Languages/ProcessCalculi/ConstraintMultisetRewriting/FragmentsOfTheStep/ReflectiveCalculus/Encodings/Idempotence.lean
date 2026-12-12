@@ -1,24 +1,33 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.DividingLineControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.DividingLineControls
 
 /-!
-# Union of programs is idempotent, parallel composition of processes cancels: every uniform
-# translation into the reflective calculus with its equations forgets the program
+# The rules of a composite do not grow, parallel composition of processes cancels: every uniform
+# translation defined up to the same rules forgets the program
 
-Systems compose by the union of their programs, so `⟨P, ∅⟩ ∥ ⟨P, t⟩` and `⟨P, ∅⟩ ∥ ⟨∅, t⟩` are the
-same system (`P ∪ P = P ∪ ∅`). The equations of the reflective calculus are equality of canonical
-bags, and the bag of `A | B` is the sum of the bags (`fromProcess_par_bag`), which cancels. So a
-translation homomorphic up to the equations sends `⟨P, t⟩` and `⟨∅, t⟩` to equal processes, for
-every program `P` and every state `t` with solvable knowledge (`program_blind`). Success sensitivity
-then fails at one rule: take `*@0`, make `ω!(0)`, with the row `*@0` (`withRule_succeeds`,
-`blockerOnly_never`).
+Systems compose by the sum of their programs, so `⟨P, ∅⟩ ∥ ⟨P, t⟩` holds the rules of `P` twice and
+`⟨P, ∅⟩ ∥ ⟨∅, t⟩` once: they are different systems (`par_not_absorbs`) with the same rules and the
+same state (`par_same_rules`), and no run tells them apart (`sameRules_succeeds`). The equations of the
+reflective calculus are equality of canonical bags, and the bag of `A | B` is the sum of the bags
+(`fromProcess_par_bag`), which cancels. So a translation homomorphic up to the equations, and defined
+up to the same rules and state (`RespectsSameRules`), sends `⟨P, t⟩` and `⟨∅, t⟩` to equal processes,
+for every program `P` and every state `t` with solvable knowledge (`program_blind`). Success
+sensitivity then fails at one rule: take `*@0`, make `ω!(0)`, with the row `*@0`
+(`withRule_succeeds`, `blockerOnly_never`).
 
-* `step_not_into_rho_by_idempotence`: the negative half of `strict_separation_solvable`, with no
-  absence check and a finite program.
-* `positive_not_into_rho_by_idempotence`: the positive step does not embed either, with finite
-  programs.
+* `step_not_into_rho_by_idempotence`: no uniform translation of the step defined up to the same rules
+  and state goes into the reflective calculus, with no absence check and a finite program.
+* `positive_not_into_rho_by_idempotence`: the same for the positive step, with finite programs.
+* A translation that tells multiplicities of rules apart is not covered by this argument: for it the
+  separations are `strict_separation_solvable` (by absence) and the counting argument (with infinite
+  programs).
 * The argument needs the target's equivalence to cancel a common parallel component; it does not
   apply to barbed bisimilarity, for which only the counting argument is available.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -36,6 +45,7 @@ open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheS
   (ParallelCalculus UniformTranslation)
 open ByInstantiation (sig G Similar ObsSimilar Grounding knowledge groundFrame someGrounding zeroT dropqT)
 open Interface.Frames (Frame)
+open RuleSyntax.Equivalence (SameRules)
 
 /-! ## Cancellation in the reflective calculus -/
 
@@ -60,21 +70,40 @@ theorem succeeds_congr (ω : G [] .nm) {P P' : RhoProcess} (same : rhoProcessEqu
 theorem empty_solvable : knowledge.Solvable emptyState.knowledge :=
   (ByInstantiation.solvable_iff _).mpr ⟨someGrounding _, fun _ inside => absurd inside List.not_mem_nil⟩
 
-/-- `⟨P, ∅⟩ ∥ ⟨P, t⟩` and `⟨P, ∅⟩ ∥ ⟨∅, t⟩` are the same system. -/
-theorem par_absorbs (ω : G [] .nm) (P : Prog) (t : ByInstantiation.State) :
-    (stepParallelSolvable ω).par ⟨P, emptyState⟩ ⟨P, t⟩ = (stepParallelSolvable ω).par ⟨P, emptyState⟩ ⟨∅, t⟩ := by
-  show (⟨P ∪ P, tensor emptyState t⟩ : System) = ⟨P ∪ ∅, tensor emptyState t⟩
-  rw [Set.union_self, Set.union_empty]
+/-- `⟨P, ∅⟩ ∥ ⟨P, t⟩` and `⟨P, ∅⟩ ∥ ⟨∅, t⟩` have the same rules and state. -/
+theorem par_same_rules (ω : G [] .nm) (P : Prog) (t : ByInstantiation.State) :
+    SameRules ((stepParallelSolvable ω).par ⟨P, emptyState⟩ ⟨P, t⟩)
+      ((stepParallelSolvable ω).par ⟨P, emptyState⟩ ⟨∅, t⟩) := by
+  show SameRules ⟨P + P, tensor emptyState t⟩ ⟨P + ∅, tensor emptyState t⟩
+  exact ⟨by simp, rfl⟩
 
-/-- **Every uniform translation of the step into the reflective calculus forgets the program**: up to
-the equations, `⟨P, t⟩` and `⟨∅, t⟩` have the same image whenever `t`'s knowledge is solvable. -/
+/-- **They are different systems**: with one rule, the first holds it twice and the second once. -/
+theorem par_not_absorbs (ω : G [] .nm) (r : RuleSyntax.Rule (RuleSyntax.Contextual.Terms sig))
+    (t : ByInstantiation.State) :
+    (stepParallelSolvable ω).par ⟨{r}, emptyState⟩ ⟨{r}, t⟩ ≠
+      (stepParallelSolvable ω).par ⟨{r}, emptyState⟩ ⟨∅, t⟩ := by
+  intro same
+  have sites := congrArg (fun S : System => Nat.card S.program.Site) same
+  change Nat.card (PUnit ⊕ PUnit) = Nat.card (PUnit ⊕ PEmpty) at sites
+  simp at sites
+
+/-- **A translation defined up to the same rules and state**: two systems with the same rules and
+state have images equal up to the equations. -/
+def RespectsSameRules (map : System → RhoProcess) : Prop :=
+  ∀ S T, SameRules S T → rhoProcessEquations.r (map S) (map T)
+
+/-- **Every uniform translation of the step into the reflective calculus defined up to the same rules
+and state forgets the program**: up to the equations, `⟨P, t⟩` and `⟨∅, t⟩` have the same image
+whenever `t`'s knowledge is solvable. -/
 theorem program_blind {ω : G [] .nm} (τ : UniformTranslation (stepParallelSolvable ω) (rhoParallel ω))
+    (respects : RespectsSameRules τ.map)
     (P : Prog) (t : ByInstantiation.State) (solvable : knowledge.Solvable t.knowledge) :
     rhoProcessEquations.r (τ.map ⟨P, t⟩) (τ.map ⟨∅, t⟩) := by
   have one := τ.homomorphic ⟨P, emptyState⟩ ⟨P, t⟩ ((tensor_solvable_iff _ _).mpr ⟨empty_solvable, solvable⟩)
   have two := τ.homomorphic ⟨P, emptyState⟩ ⟨∅, t⟩ ((tensor_solvable_iff _ _).mpr ⟨empty_solvable, solvable⟩)
-  rw [par_absorbs] at one
-  exact cancel_par (rhoProcessEquations.iseqv.trans (rhoProcessEquations.iseqv.symm one) two)
+  have absorbs := respects _ _ (par_same_rules ω P t)
+  exact cancel_par (rhoProcessEquations.iseqv.trans (rhoProcessEquations.iseqv.symm one)
+    (rhoProcessEquations.iseqv.trans absorbs two))
 
 /-! ## One rule tells the difference -/
 
@@ -96,8 +125,8 @@ def blockerOnly : System := ⟨∅, single blockerRow⟩
 
 abbrev takeFiring (ω : G [] .nm) :
     RuleSyntax.Firing ℕ decl ({takeBlocker ω} : Prog) (single blockerRow).frame :=
-  RuleSyntax.Contextual.canonical (F := (single blockerRow).frame) (takeBlocker ω) (Set.mem_singleton _)
-    ⟨[0], [], [1]⟩ []
+  RuleSyntax.Contextual.canonical (F := (single blockerRow).frame) (takeBlocker ω)
+    (RuleSyntax.Program.singletonOccurrence _) ⟨[0], [], [1]⟩ []
 
 theorem takeFiring_information (ω : G [] .nm) :
     (takeFiring ω).information knowledge (single blockerRow) =
@@ -162,31 +191,34 @@ theorem single_blocker_no_barb (ω : G [] .nm) : ¬ OutBarb ω (single blockerRo
 
 /-- **Without the rule, it never does.** -/
 theorem blockerOnly_never (ω : G [] .nm) : ¬ (stepParallelSolvable ω).Succeeds blockerOnly :=
-  never_succeeds_of_stuck (fun f => absurd f.member (Set.notMem_empty _)) (single_blocker_no_barb ω)
+  never_succeeds_of_stuck (fun f => absurd f.member RuleSyntax.Program.notMem_empty) (single_blocker_no_barb ω)
 
 theorem single_solvable : knowledge.Solvable (single blockerRow).knowledge :=
   (ByInstantiation.solvable_iff _).mpr ⟨someGrounding _, fun _ inside => absurd inside List.not_mem_nil⟩
 
 /-! ## The separations -/
 
-/-- **The negative half of the separation, by idempotence**: no uniform translation of the step with
-restricted composition into the reflective calculus, with no absence check and a one-rule program. -/
-theorem step_not_into_rho_by_idempotence (ω : G [] .nm) :
-    IsEmpty (UniformTranslation (stepParallelSolvable ω) (rhoParallel ω)) :=
-  ⟨fun τ => blockerOnly_never ω (τ.reflects _ ((succeeds_congr ω
-    (program_blind τ {takeBlocker ω} (single blockerRow) single_solvable)).mp
-      (τ.preserves _ (withRule_succeeds ω))))⟩
+/-- **The negative half of the separation, by the rules of a composite**: no uniform translation of
+the step with restricted composition into the reflective calculus is defined up to the same rules and
+state; no absence check, and a one-rule program. -/
+theorem step_not_into_rho_by_idempotence (ω : G [] .nm)
+    (τ : UniformTranslation (stepParallelSolvable ω) (rhoParallel ω)) : ¬ RespectsSameRules τ.map :=
+  fun respects => blockerOnly_never ω (τ.reflects _ ((succeeds_congr ω
+    (program_blind τ respects {takeBlocker ω} (single blockerRow) single_solvable)).mp
+      (τ.preserves _ (withRule_succeeds ω))))
 
-/-- **The positive step, finite programs included, does not embed into the reflective calculus with
-its equations.** -/
-theorem positive_not_into_rho_by_idempotence (ω : G [] .nm) :
-    IsEmpty (UniformTranslation (positiveParallel ω) (rhoParallel ω)) := by
-  refine ⟨fun τ => ?_⟩
+/-- **The positive step, finite programs included, has no uniform translation into the reflective
+calculus with its equations that is defined up to the same rules and state.** -/
+theorem positive_not_into_rho_by_idempotence (ω : G [] .nm)
+    (τ : UniformTranslation (positiveParallel ω) (rhoParallel ω)) :
+    ¬ ∀ S T : (positiveParallel ω).Term, SameRules S.1 T.1 → rhoProcessEquations.r (τ.map S) (τ.map T) := by
+  intro respects
   let P : Prog := {takeBlocker ω}
   have positive : ∀ r ∈ P, RuleSyntax.Scope.Positive r := fun r member => by
-    rw [Set.mem_singleton_iff.mp member]
+    rw [RuleSyntax.Program.mem_singleton.mp member]
     exact takeBlocker_positive ω
-  have none : ∀ r ∈ (∅ : Prog), RuleSyntax.Scope.Positive r := fun r member => absurd member (Set.notMem_empty r)
+  have none : ∀ r ∈ (∅ : Prog), RuleSyntax.Scope.Positive r := fun _ member =>
+    absurd member RuleSyntax.Program.notMem_empty
   let S : (positiveParallel ω).Term := ⟨⟨P, emptyState⟩, positive⟩
   let T : (positiveParallel ω).Term := ⟨⟨P, single blockerRow⟩, positive⟩
   let T' : (positiveParallel ω).Term := ⟨⟨∅, single blockerRow⟩, none⟩
@@ -197,17 +229,18 @@ theorem positive_not_into_rho_by_idempotence (ω : G [] .nm) :
     exact (tensor_solvable_iff _ _).mpr ⟨empty_solvable, single_solvable⟩
   have one := τ.homomorphic S T (composable T rfl)
   have two := τ.homomorphic S T' (composable T' rfl)
-  have same : (positiveParallel ω).par S T = (positiveParallel ω).par S T' :=
-    Subtype.ext (par_absorbs ω P (single blockerRow))
-  rw [same] at one
-  have blind := cancel_par (rhoProcessEquations.iseqv.trans (rhoProcessEquations.iseqv.symm one) two)
+  have absorbs := respects ((positiveParallel ω).par S T) ((positiveParallel ω).par S T')
+    (par_same_rules ω P (single blockerRow))
+  have blind := cancel_par (rhoProcessEquations.iseqv.trans (rhoProcessEquations.iseqv.symm one)
+    (rhoProcessEquations.iseqv.trans absorbs two))
   have succeedsT : (positiveParallel ω).Succeeds T := (positive_succeeds_iff ω T).mpr (withRule_succeeds ω)
   exact blockerOnly_never ω ((positive_succeeds_iff ω T').mp
     (τ.reflects T' ((succeeds_congr ω blind).mp (τ.preserves T succeedsT))))
 
 #print axioms cancel_par
 #print axioms succeeds_congr
-#print axioms par_absorbs
+#print axioms par_same_rules
+#print axioms par_not_absorbs
 #print axioms program_blind
 #print axioms takeFiring_admitted
 #print axioms withRule_succeeds

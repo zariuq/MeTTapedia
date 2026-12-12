@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.V14PublicReadToy
+module
+
+public import Mettapedia.Computability.PNP.V14PublicReadToy
 
 /-!
 # Regression checks for the v14 construction-side public-read toy
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

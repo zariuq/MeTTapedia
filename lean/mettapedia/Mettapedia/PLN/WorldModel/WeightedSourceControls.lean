@@ -1,6 +1,8 @@
-import Mettapedia.PLN.WorldModel.WeightedSourceExecution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExampleByValue
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExampleHeldRuns
+module
+
+public import Mettapedia.PLN.WorldModel.WeightedSourceExecution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExampleByValue
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExampleHeldRuns
 
 /-!
 # Shared draws, scoring, and source-level sharing controls
@@ -10,6 +12,8 @@ also evaluate the actual source's native by-value let and by-name repeated
 execution specimens, under an explicitly uniform choice model. The source
 semantics supplies answer bags; probability is an additional valuation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

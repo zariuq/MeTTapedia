@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeFixedPointComparison
-import Mettapedia.OSLF.NativeTypes.Generation.NativeEquality
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeFixedPointComparison
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeEquality
 
 /-!
 # Exact diagonal meaning of generated Leibniz equality
@@ -8,6 +10,9 @@ The common formula quantifies actual native predicate functions. Its forward
 direction uses restriction of the two supplied sections. Its converse names
 the genuine singleton predicate in the same full predicate family.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

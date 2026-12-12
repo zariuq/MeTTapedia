@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.InferenceControl
-import Mettapedia.GSLT.Dynamics.CollapseAlgebra
+module
+
+public import Mettapedia.GSLT.Core.InferenceControl
+public import Mettapedia.GSLT.Dynamics.CollapseAlgebra
 
 /-!
 # Weighted occurrences and controller portfolios
@@ -17,6 +19,8 @@ readout combines weights belonging to equal answers.  In particular, a
 semantic weight does not replace occurrence multiplicity, and a priority is
 not a semantic weight.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Core.WeightedOccurrenceControl
 
@@ -443,10 +447,6 @@ theorem mapped_live_empty_iff {NextNode : Type*} (mapping : Node → NextNode)
     (snapshot.mapNodes mapping).frontier.live = [] ↔ snapshot.frontier.live = [] := by
   simp [mapNodes, PortfolioFrontier.map]
 
-private def eventFor (node : Node) : Option Answer → List (Emission Node Answer)
-  | none => []
-  | some answer => [⟨node, answer⟩]
-
 /-- One portfolio step selects from exactly one independent queue, removes the
 selected occurrence from all queues, and gives every lane the same authorized
 successor occurrences. -/
@@ -458,7 +458,7 @@ def tick [NeZero count] [DecidableEq Node]
   match snapshot.frontier.selected snapshot.cursor with
   | none => snapshot
   | some node =>
-      { events := snapshot.events ++ eventFor node (system.emit node)
+      { events := snapshot.events ++ BranchingTemporal.eventFor node (system.emit node)
         selections := snapshot.selections ++ [node]
         frontier := snapshot.frontier.advance disciplines node
           (system.successors node)
@@ -503,7 +503,7 @@ theorem tick_mapNodes (snapshot : PortfolioSnapshot Node Answer count) :
         Option.map_some, List.map_append, List.map_cons, List.map_nil]
       rw [advance]
       congr 1
-      cases emitted : source.emit node <;> simp [eventFor, ← emits node, emitted,
+      cases emitted : source.emit node <;> simp [BranchingTemporal.eventFor, ← emits node, emitted,
         Emission.mapOrigin]
 
 theorem run_mapNodes (fuel : Nat) (snapshot : PortfolioSnapshot Node Answer count) :
@@ -545,7 +545,7 @@ theorem events_prefix_tick [NeZero count] [DecidableEq Node]
   | none => simp [tick, selection]
   | some node =>
       cases emitted : system.emit node <;>
-        simp [tick, selection, emitted, eventFor]
+        simp [tick, selection, emitted, BranchingTemporal.eventFor]
 
 theorem selections_prefix_tick [NeZero count] [DecidableEq Node]
     (system : BranchingSystem Node Answer)
@@ -919,8 +919,8 @@ def account {system : BranchingSystem Node Answer}
 
 @[simp] private theorem eventBag_eventFor (node : Node)
     (answer : Option Answer) :
-    eventBag (eventFor node answer) = optionBag answer := by
-  cases answer <;> simp [eventFor, eventBag, optionBag]
+    eventBag (BranchingTemporal.eventFor node answer) = optionBag answer := by
+  cases answer <;> simp [BranchingTemporal.eventFor, eventBag, optionBag]
 
 /-- One independent-portfolio step preserves the completed answer bag.  This
 is the algebraic reason scorer queues may differ physically while none becomes

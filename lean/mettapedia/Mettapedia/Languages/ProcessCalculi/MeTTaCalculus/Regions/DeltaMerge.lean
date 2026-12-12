@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Policies
-import Mettapedia.GSLT.Dynamics.ContextualControlSurface
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Policies
+public import Mettapedia.GSLT.Dynamics.ContextualControlSurface
 
 /-!
 # The merge of independent proposals is an order-free merge of deltas
@@ -33,6 +35,9 @@ list with two deltas that are not independent, is an `AlternativeMerge`
   every merge is a function of the bag of outcomes
   (`Policy.ofResolution_merge_orderFree`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Machines.ScheduledRun.Replay
-import Mathlib.Algebra.GCDMonoid.Finset
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Order.Interval.Finset.Nat
+module
+
+public import Mettapedia.Machines.ScheduledRun.Replay
+public import Mathlib.Algebra.GCDMonoid.Finset
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Order.Interval.Finset.Nat
 
 /-!
 # Live-return and LCM licences for scheduled periodicity
@@ -12,6 +14,8 @@ time dependence. `return_mod_lcm_periodic` is the mathematical contract behind
 the shared runner's state/phase key; it does not prove its hash table, bounded
 counter arithmetic, memory behavior or interpretation of language states.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

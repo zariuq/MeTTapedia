@@ -1,4 +1,6 @@
-import Mettapedia.GraphTheory.Walk.NativeTypeTheory
+module
+
+public import Mettapedia.GraphTheory.Walk.NativeTypeTheory
 
 /-!
 # Reachability proofs certified by the graph-walk native type theory
@@ -16,6 +18,9 @@ The raw-pattern exactness theorem identifies every accepted native term with
 one unique Mathlib walk.  `NativeProof.acceptedEquiv` exposes this equivalence
 while retaining the existing proof carrier and its operations.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Walk.ProofTheory
 

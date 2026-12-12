@@ -1,5 +1,7 @@
-import Mathlib.Data.Fintype.Pi
-import Mettapedia.Computability.PNP.PNPv13AppendixDLockedCore
+module
+
+public import Mathlib.Data.Fintype.Pi
+public import Mettapedia.Computability.PNP.PNPv13AppendixDLockedCore
 
 /-!
 # PNP v13: local Boolean Appendix D locked cores
@@ -13,6 +15,8 @@ locked predicate, and the arity-two deterministic readout predicate `M = z`
 satisfies the local D.5/D.7 shape but has two locked completions with different
 messages.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

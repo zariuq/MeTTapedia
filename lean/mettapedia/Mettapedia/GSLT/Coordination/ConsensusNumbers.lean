@@ -1,18 +1,20 @@
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.Framework
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.Valence
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.Race
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.Registers
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.Spaces
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.StepSpace
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.Rho
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.WholeSpaceConditions
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.RemovalAnswers
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.Linearizability
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.Universal
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.Universality
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.Hierarchy
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.HierarchyGeneral
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.Existence
+module
+
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.Framework
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.Valence
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.Race
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.Registers
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.Spaces
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.StepSpace
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.Rho
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.WholeSpaceConditions
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.RemovalAnswers
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.Linearizability
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.Universal
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.Universality
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.Hierarchy
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.HierarchyGeneral
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.Existence
 
 /-!
 # Consensus numbers of spaces, steps and rho communication

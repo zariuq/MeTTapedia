@@ -3,10 +3,19 @@ Copyright (c) 2026 Mettapedia Authors. All rights reserved.
 SPDX-License-Identifier: MIT
 Authors: Mettapedia Project
 -/
-import Mathlib.MeasureTheory.Measure.MeasureSpace
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.MeasureTheory.Integral.IntegrableOn
-import Mathlib.Probability.Independence.Basic
+module
+
+public import Mathlib.MeasureTheory.Measure.Basic
+public import Mathlib.MeasureTheory.Measure.CompleteLattice
+public import Mathlib.MeasureTheory.Measure.Continuity
+public import Mathlib.MeasureTheory.Measure.Filter
+public import Mathlib.MeasureTheory.Measure.Interval
+public import Mathlib.MeasureTheory.Measure.Module
+public import Mathlib.MeasureTheory.Measure.OuterMeasure
+public import Mathlib.MeasureTheory.Measure.Sum
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.Probability.Independence.Basic
 
 /-!
 # Billingsley Chapter 1, Section 7: Gambling Systems
@@ -27,6 +36,8 @@ The closed forms of the gambler's-ruin problem in Section 7 of Billingsley's
 
 * [Billingsley, *Probability and Measure* (3rd ed.), Section 7][billingsley1995]
 -/
+
+@[expose] public section
 
 noncomputable section
 

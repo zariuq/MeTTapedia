@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedCoveredPowerBaseChange
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedCoveredPowerBaseChange
 
 /-!
 # Identity and composition for indexed covered-power base change
@@ -14,6 +16,9 @@ constructed comparisons. The identity case has independently constructed
 argument maps and a commuting power square. No argument is chosen from
 an image proof and no differently structured pullback is equated by fiat.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

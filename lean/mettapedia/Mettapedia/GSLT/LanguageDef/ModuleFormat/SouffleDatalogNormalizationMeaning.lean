@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogLiteralReading
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogNameMeaning
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogLiteralReading
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogNameMeaning
 
 /-! Meaning of the source-preserving program data at the independent IR
 boundary. Literals and names have declared interpretations; all other
 constructor fields and fixed vectors retain their order and multiplicity. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

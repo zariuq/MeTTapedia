@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayFormation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplaySubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayFormation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplaySubstitution
 
 /-!
 # Elimination into the actual extracted result type
@@ -12,6 +14,8 @@ The immediate semantic typing premises are explicit. This proves the
 elimination cases, not soundness of all premises, conversion profiles or
 independently chosen formation certificates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

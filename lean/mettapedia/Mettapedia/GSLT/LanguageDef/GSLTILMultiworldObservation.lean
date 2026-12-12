@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILEvidenceWorlds
-import Mettapedia.GSLT.Dynamics.ObservationPolicyFactorization
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILEvidenceWorlds
+public import Mettapedia.GSLT.Dynamics.ObservationPolicyFactorization
+
+@[expose] public section
 
 /-!
 # Capability-indexed observation of ambiguous GSLT-IL worlds

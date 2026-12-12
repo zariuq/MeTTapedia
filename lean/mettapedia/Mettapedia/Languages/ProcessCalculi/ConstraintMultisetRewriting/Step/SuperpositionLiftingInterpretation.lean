@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionGround
-import Mathlib.Data.Nat.Pairing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionGround
+public import Mathlib.Data.Nat.Pairing
 
 /-!
 # A ground simplification ordering for any countable signature: the pairing interpretation
@@ -17,6 +19,8 @@ function `⟨·, ·⟩` (`Nat.pair`).
 
 This ordering is neither the Knuth–Bendix nor the lexicographic path ordering.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -119,7 +123,7 @@ theorem interpOrder_lt_iff {s t : GroundTerm sig} :
   Iff.rfl
 
 theorem interpOrder_wellFounded : @WellFoundedLT (GroundTerm sig) (interpOrder κ).toLT :=
-  ⟨InvImage.wf (interp κ) wellFounded_lt⟩
+  ⟨fun term => (InvImage.wf (interp κ) wellFounded_lt).apply term⟩
 
 /-- **The interpretation ordering is a ground simplification ordering.** -/
 theorem interpOrder_simplification : @GroundSimplification sig (interpOrder κ) := by

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.FixedPointSyntax
-import Mettapedia.GSLT.Topos.NativePowerNativeReadout
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.FixedPointSyntax
+public import Mettapedia.GSLT.Topos.NativePowerNativeReadout
 
 /-!
 # Predicate Hom/reification in the one native grammar
@@ -9,6 +11,9 @@ classifier value. It adds no predicate oracle or special application rule.
 Actual evaluator readouts earn abstraction, application, and substitution
 of the complete native predicate body.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

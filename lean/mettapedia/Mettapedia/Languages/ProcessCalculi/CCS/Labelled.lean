@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.CCS.RecursiveSteps
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReactionPairs
+module
+
+public import Mettapedia.Languages.ProcessCalculi.CCS.RecursiveSteps
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReactionPairs
 
 /-!
 # The labelled transitions of CCS with recursion
@@ -25,6 +27,9 @@ front of a block (`StepBlock`), two blocks joined for a synchronization (`Reacts
 reductions up to the static theory**: the canonical form makes a reduction to a contractum with the target's
 canonical form (`harmony`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -317,7 +322,6 @@ theorem expose {definitions : List Definition} (admitted : admits definitions = 
       exact ⟨count + count', redex, _, ReactsAt.source_trans reordered paired⟩
   | @res binder source target action action' inner seen recurse =>
       intro free bound context typed object
-      cases restriction_binder (block := ccsBlock) typed
       have bodyTyped := restriction_body (block := ccsBlock) typed
       have bodyObject : isObjectPattern source = true := by rwa [isObject_restriction] at object
       obtain ⟨silent, visible⟩ := recurse (context.cons "Name") bodyTyped bodyObject
@@ -325,13 +329,13 @@ theorem expose {definitions : List Definition} (admitted : admits definitions = 
       refine ⟨fun isTau => ?_, fun notTau => ?_⟩
       · subst isTau
         obtain ⟨count, redex, rest, stepBlock⟩ := silent actionIs
-        exact ⟨count + 1, redex, rest, stepBlock.restrict⟩
+        exact ⟨count + 1, redex, rest, stepBlock.restrict_named binder bodyTyped⟩
       · have innerNotTau : action ≠ .tau := by
           rw [actionIs]
           intro isTau
           exact notTau (Action.lift_tau.mp isTau)
         obtain ⟨count, offer, continuation, rest, performs, reacts⟩ := visible innerNotTau
-        refine ⟨count + 1, offer, continuation, rest, ?_, reacts.restrict⟩
+        refine ⟨count + 1, offer, continuation, rest, ?_, reacts.restrict_named binder bodyTyped⟩
         rw [actionIs, Action.lift_lift, Nat.add_comm] at performs
         exact performs
 

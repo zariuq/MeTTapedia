@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaExecutionCorrespondence
-import Mettapedia.Languages.MM0.Presentation.ServiceProgram
-import Mettapedia.Languages.MM0.Kernel.ProofSharing
-import Mettapedia.Languages.MM0.Presentation.SpecificationCorrespondence
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaExecutionCorrespondence
+public import Mettapedia.Languages.MM0.Presentation.ServiceProgram
+public import Mettapedia.Languages.MM0.Kernel.ProofSharing
+public import Mettapedia.Languages.MM0.Presentation.SpecificationCorrespondence
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory

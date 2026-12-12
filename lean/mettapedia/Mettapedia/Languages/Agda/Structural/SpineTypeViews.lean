@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.SpineRenaming
-import Mettapedia.Languages.Agda.Structural.StaticTypeEquivalence
+module
+
+public import Mettapedia.Languages.Agda.Structural.SpineRenaming
+public import Mettapedia.Languages.Agda.Structural.StaticTypeEquivalence
 
 /-!
 # Finite type boundaries in the combined spine presentation
@@ -9,6 +11,9 @@ new formation or type-equality rule. Its finite-annotation views are therefore
 recovered by the same canonical rule algebra. The views retain actual combined
 typing and equality trees, including administrative terms in their premises.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

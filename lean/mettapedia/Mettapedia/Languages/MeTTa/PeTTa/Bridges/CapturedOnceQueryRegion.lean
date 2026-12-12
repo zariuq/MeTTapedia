@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedQueryOperands
-import Mettapedia.GSLT.Dynamics.RegionPortfolio
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedQueryOperands
+public import Mettapedia.GSLT.Dynamics.RegionPortfolio
 
 /-!
 # Exact prepared once-query pages from captured operands
@@ -15,6 +17,9 @@ refused result refinement decline at the exact entrance. No result is supplied
 by a semantic oracle. Capturing/validating the domain is not charged by the
 probe budget, and this is not a native performance or concurrent-use theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -45,7 +50,7 @@ def prepareReturn (before : Equations) (value destination : Atom) : Option (Retu
       | none => none
       | some environment => some ⟨bindings, environment, refined, resolved⟩
 
-private theorem no_events (events : List Empty) : events = [] := by
+theorem no_events (events : List Empty) : events = [] := by
   cases events with
   | nil => rfl
   | cons impossible _ => exact nomatch impossible

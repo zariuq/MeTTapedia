@@ -1,4 +1,6 @@
-import Mettapedia.Machines.PortfolioReach.Effects
+module
+
+public import Mettapedia.Machines.PortfolioReach.Effects
 
 /-!
 # The units deepening needs
@@ -14,6 +16,8 @@ The unit is one expansion of the search space or one change of bound. An
 arithmetic step and a read are expansions of the space they belong to, so
 they are counted; what one expansion costs in time is not part of this count.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

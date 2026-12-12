@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.Sequence
+module
+
+public import Mettapedia.Machines.Cursor.Sequence
 
 /-!
 # Demand-driven filtering of a retained array snapshot
@@ -15,6 +17,8 @@ concurrent publication are separate implementation obligations. One pull may
 inspect many rejected rows; its answer quota is not an internal work budget.
 The backing array is retained in full; this is not constant total retention.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,9 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofHeapProtocolCanary
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
+module
 
+public import Mettapedia.Languages.Metamath.MM2CompressedProofHeapProtocolCanary
+import all Mettapedia.Languages.Metamath.MM2CompressedProofHeapProtocolCanary
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
+import all Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
 /-!
 # One scheduled MM2 save step
 
@@ -9,6 +12,9 @@ lookup is covered by its own bounded modules, while their semantic composition
 is provided by the occurrence-heap protocol.  Keeping these checks separate
 avoids normalizing the combined compressed program.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

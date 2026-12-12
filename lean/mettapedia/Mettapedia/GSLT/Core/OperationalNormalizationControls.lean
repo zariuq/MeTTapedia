@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Core.OperationalNormalization
-import Mettapedia.GSLT.Core.GSLTConstructions
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Core.OperationalNormalization
+public import Mettapedia.GSLT.Core.GSLTConstructions
 
 /-!
 # Empty implementation blocks can hide a real infinite execution
@@ -11,6 +13,9 @@ That comparison meets finite operational correspondence while changing
 normalization. Finite correspondence therefore needs a further progress
 condition to reflect normalization; positive blocks supply such a condition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

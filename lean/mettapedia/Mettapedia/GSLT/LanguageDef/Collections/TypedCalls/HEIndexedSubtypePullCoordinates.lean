@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypePullCoordinates
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedRawTypeCoordinates
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypePullCoordinates
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedRawTypeCoordinates
 
 /-!
 # A live frontier probe is an ordered sequence of imported type reads
@@ -9,6 +11,8 @@ A failed lookup aborts the probe without presenting the discoveries
 already seen in that round. A completed probe compares against the
 same pre-round prefix, even as the scope grows between parent reads.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

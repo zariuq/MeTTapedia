@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Independent
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Isolation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderRoundTrace
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Independent
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Isolation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderRoundTrace
 
 /-!
 # One round, two presentations
@@ -68,6 +70,9 @@ asks that made identities already carry their made rows (`KeepsLabels`), the res
 * **`orders_equivalent_of_admitsOwn`**, **`native_traces_of_admitsOwn`**: hence for every bag of positive
   rules admitted on its own, at every state at the one frame, under the labels of its round.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

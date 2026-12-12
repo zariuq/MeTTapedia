@@ -1,6 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalStateAdmission
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalAnnotatedConversionControls
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorJudgmentControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalStateAdmission
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalAnnotatedConversionControls
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorJudgmentControls
+import all Init.Prelude
 
 /-!
 # Admission controls at the source-checking / HOL-reading boundary
@@ -10,6 +13,9 @@ Changing a binder domain cannot reuse a certificate with the same raw erasure.
 A well-typed pair passes the larger source checker but has no reading in the
 selected natural predicate fragment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

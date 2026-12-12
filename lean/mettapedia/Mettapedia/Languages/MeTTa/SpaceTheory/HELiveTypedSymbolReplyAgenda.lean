@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedReceiverSymbolRange
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedReplyCoordinates
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveIndexedRangeAgenda
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedReceiverSymbolRange
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedReplyCoordinates
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveIndexedRangeAgenda
 
 /-!
 # Ordered symbolic replies to an already installed typed call
@@ -10,6 +12,8 @@ hits. The receiver belongs to the invocation, while each reply has
 its own binding frame. A later cast may grow the name map without
 changing the receiver, previously published reports, or waiting jobs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

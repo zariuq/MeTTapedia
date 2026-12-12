@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.TraceResourceCorrespondence
-import Mettapedia.GSLT.Dynamics.ChoiceEffectDistributiveLaws
-import Mettapedia.GSLT.LanguageDef.GSLTILFiniteRevisionRouteBridge
+module
+
+public import Mettapedia.GSLT.Core.TraceResourceCorrespondence
+public import Mettapedia.GSLT.Dynamics.ChoiceEffectDistributiveLaws
+public import Mettapedia.GSLT.LanguageDef.GSLTILFiniteRevisionRouteBridge
 
 /-!
 # Displayed valuations over path-retaining GSLT-IL routes
@@ -25,6 +27,9 @@ family-relative boundary, and funding is a separate capability.  Physical
 effect authorization and receipts remain in `SemanticPhysicalRouteBinding`;
 none is reconstructed here from a grade.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

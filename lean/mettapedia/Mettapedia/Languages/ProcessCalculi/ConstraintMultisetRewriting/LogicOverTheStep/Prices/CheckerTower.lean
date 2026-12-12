@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.Budgets.Laws
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Prices.SearchPrice
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.Budgets.Laws
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Prices.SearchPrice
 
 /-!
 # Sound checkers form a directed family with no top: why a type discipline is a region
@@ -44,6 +46,9 @@ For a property given by a decidable certificate relation `R` (`Certified R q := 
 A type discipline is such a region: on it the proof is a computable function of the term, and outside
 it the ambient certificate search remains, sound and endless.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

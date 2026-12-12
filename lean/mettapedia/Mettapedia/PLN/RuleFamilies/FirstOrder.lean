@@ -1,36 +1,40 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNAlgorithmicAbductionBridge
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInductionAbductionProfile
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNBayesInversionBridge
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNBayesNetFastRules
-import Mettapedia.PLN.RuleFamilies.FirstOrder.BNTopologyRegression
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNConjunction
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionComposition
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionITVBridge
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDisjunction
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNFrechetBounds
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNHierarchicalRules
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNImplicantConjunction
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInclusionExclusionIdentifiability
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNIndependencePointApproximation
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInductionAbductionITVBridge
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculusSoundness
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNMultideductionResidual
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNMultiPathDependency
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNMultiPathFrechet
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNNegation
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNNoisyOr
-import Mettapedia.PLN.RuleFamilies.FirstOrder.RavenAbduction
-import Mettapedia.PLN.RuleFamilies.FirstOrder.RavenAsymmetricInduction
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRavenAbductionBridge
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRavenInductionBridge
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevisionProfile
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiDerivedBNRules
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiRuleRegistry
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
-import Mettapedia.PLN.RuleFamilies.FirstOrder.ResidualDeductionFormula
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNAlgorithmicAbductionBridge
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInductionAbductionProfile
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNBayesInversionBridge
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNBayesNetFastRules
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.BNTopologyRegression
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNConjunction
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionComposition
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionITVBridge
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDisjunction
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNFrechetBounds
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNHierarchicalRules
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNImplicantConjunction
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInclusionExclusionIdentifiability
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNIndependencePointApproximation
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInductionAbductionITVBridge
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceCalculus
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculus
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNLinkCalculusSoundness
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNMultideductionResidual
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNMultiPathDependency
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNMultiPathFrechet
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNNegation
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNNoisyOr
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.RavenAbduction
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.RavenAsymmetricInduction
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRavenAbductionBridge
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRavenInductionBridge
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevisionProfile
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiDerivedBNRules
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNXiRuleRegistry
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.ResidualDeductionFormula
+
+@[expose] public section

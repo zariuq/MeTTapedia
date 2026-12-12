@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Elements
-import Mathlib.CategoryTheory.Comma.Over.Basic
+module
+
+public import Mathlib.CategoryTheory.Elements
+public import Mathlib.CategoryTheory.Comma.Over.Basic
 
 /-!
 # Arrow lifting for substitutions of presheaf contexts
@@ -11,6 +13,8 @@ element. This property distinguishes presheaf context substitutions from
 arbitrary functors between indexing categories. It does not itself assert
 a Beck-Chevalley or dependent-product law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -75,7 +79,7 @@ theorem liftArrow_underlying (substitution : source ⟶ target)
     (arrow : substitution.mapElements.obj point ⟶ observed) :
     (liftArrow substitution point arrow).hom = arrow.hom := rfl
 
-private theorem eqToHom_underlying
+theorem eqToHom_underlying
     {family : Context ⥤ Type w} {first second : family.Elements}
     (same : first = second) :
     (eqToHom same : first ⟶ second).hom =

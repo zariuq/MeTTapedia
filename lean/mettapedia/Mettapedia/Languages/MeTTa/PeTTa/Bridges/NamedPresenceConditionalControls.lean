@@ -1,9 +1,19 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedPresenceAdmission
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilPublicationSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilMixedControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedPresenceAdmission
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedPresenceAdmission
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilPublicationSource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilPublicationSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilMixedControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilMixedControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedPresenceConditional
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedPresenceConditional
 
 /-! Executable admission and actual named conditional runs, including cut
 restoration, duplicate definitions, retained callers and allocation refusal. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 10000

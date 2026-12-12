@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Carriers
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Root
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Carriers
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Root
 
 /-!
 # Decodings in the value model
@@ -26,6 +28,8 @@ an interpreted code is interpreted by the code's pack (`decoder_interp`), and,
 a type having at most one pack at a level, a code and its decoding have one
 pack wherever both are interpreted (`decoder_coherent`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

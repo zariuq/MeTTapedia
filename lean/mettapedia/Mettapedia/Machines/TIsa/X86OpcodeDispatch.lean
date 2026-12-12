@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86Move
+module
+
+public import Mettapedia.Machines.TIsa.X86Move
 
 /-!
 # The MOV branch of the pinned Sail opcode dispatcher
@@ -9,6 +11,9 @@ laws or default implementations. The MOV and LOCK-fault theorems hold for
 every choice of those parameters. Importing/linking the other handlers and
 proving instruction fetch remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

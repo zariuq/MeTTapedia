@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationStoredQueryRows
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStoredQueryRows
 
 /-! # One addressed firing with an ordered list of persistent reads
 
@@ -6,6 +8,9 @@ Every selected occurrence must exist at entry with the value required by
 the rule. The same read can occur more than once. Only the single taken
 port is replaced; no read removes or publishes another occurrence.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStoredQuery
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
@@ -28,7 +33,7 @@ def prepareAt {I : Type} (address : I → Address O) (payload : I → Tree) (inp
   clause := literal (inputs.map payload) old value
   captures := []
   edits := [.put dst value]
-  event := ⟨(literal (inputs.map payload) old value).core,⟨literal (inputs.map payload) old value,rfl,[],rfl⟩,PUnit.unit,(),⟨[.site dst],inputs.map (fun x => .site (address x)),[.output dst]⟩,[]⟩
+  event := ⟨(literal (inputs.map payload) old value).core,⟨⟨(literal (inputs.map payload) old value,[]),rfl⟩,rfl⟩,PUnit.unit,(),⟨[.site dst],inputs.map (fun x => .site (address x)),[.output dst]⟩,[]⟩
   member := rfl
   specialized := rfl
   literals := by simp

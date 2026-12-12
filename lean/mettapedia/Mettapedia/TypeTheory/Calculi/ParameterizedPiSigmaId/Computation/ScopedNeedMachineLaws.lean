@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachine
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachine
 
 /-!
 # Exact source actions of the scoped Need instance
@@ -14,6 +16,9 @@ replacement for whole-program adequacy. Native Sigma pairing happens before
 an enclosing commit. Completed cache observations retain the current world and
 consumer, without calling the primitive handler or replaying an effect.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

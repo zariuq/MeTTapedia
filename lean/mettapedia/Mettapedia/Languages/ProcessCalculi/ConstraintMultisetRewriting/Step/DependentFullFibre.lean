@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFull
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFibreConservativity
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFull
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFibreConservativity
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
 
 /-!
 # The fibre join: the conflict-bearing second-order step inside the dependent full step
@@ -35,6 +37,9 @@ dependent full step at the translated telescope, with no helpers:
 * **results correspond** (`result_translate`): the dependent result of a translated firing is the
   translated first-order result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

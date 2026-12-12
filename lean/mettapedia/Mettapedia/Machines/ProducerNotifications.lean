@@ -1,7 +1,9 @@
-import Mettapedia.Machines.ProducerReadReuse
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.ProducerReadReuse
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Tactic
 
 /-!
 # Actual-read producer notifications
@@ -16,6 +18,8 @@ answer reads. An empty queue therefore establishes complete read agreement,
 which permits exact replay of pure adaptive programs. Purity, append-only
 answers, coherent capture and a fixed read region remain admission obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

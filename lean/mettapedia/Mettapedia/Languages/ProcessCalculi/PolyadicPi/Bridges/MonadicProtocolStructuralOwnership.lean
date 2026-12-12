@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveGuardedBodies
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveSyntaxMarking
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolSessionOwnership
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveGuardedBodies
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveSyntaxMarking
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolSessionOwnership
 
 /-!
 # Structural exposure cannot change a committed session's private partners
@@ -16,6 +18,9 @@ Fresh binder observations occupy a separate extra name position; they cannot
 collide with any registry-private capability. This argument does not identify
 names from equal origin tags, including tags copied by server unfolding.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionLetCapture
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionLetCapture
 
 /-!
 # The authored let instruction binds the collected tuple before evaluation
@@ -7,6 +9,8 @@ All four operands of unify enter at Atom, including the literal Empty arm.
 The local unifier earns the reached frame; the successful template then
 enters the actual typed numeric fold in that same frame and world.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,21 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralCompletedFrontierControls
-import Mettapedia.OSLF.NativeTypes.Instances.Normalized.Profile
-import Mettapedia.OSLF.NativeTypes.Runtime.Search
-import Mettapedia.OSLF.NativeTypes.Executable
-import Mettapedia.OSLF.NativeTypes.Instances.Normalized.Meaning
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralCompletedFrontierControls
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralCompletedFrontierControls
+public import Mettapedia.OSLF.NativeTypes.Instances.Normalized.Profile
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Normalized.Profile
+public import Mettapedia.OSLF.NativeTypes.Runtime.Search
+public import Mettapedia.OSLF.NativeTypes.Executable
+public meta import Mettapedia.OSLF.NativeTypes.Executable
+public import Mettapedia.OSLF.NativeTypes.Instances.Normalized.Meaning
+public import Mettapedia.OSLF.NativeTypes.Decision.ProfileAdmission
+public meta import Mettapedia.OSLF.NativeTypes.Decision.ProfileAdmission
+public import Mettapedia.OSLF.NativeTypes.Decision.Stream
+public meta import Mettapedia.OSLF.NativeTypes.Decision.Stream
+public import Mettapedia.OSLF.NativeTypes.Runtime.QuerySyntax
+public meta import Mettapedia.OSLF.NativeTypes.Runtime.QuerySyntax
+public import Mettapedia.OSLF.NativeTypes.Runtime.Description
+public meta import Mettapedia.OSLF.NativeTypes.Runtime.Description
 
 /-!
 # Authored conditional equations in a normalized native backend
@@ -11,6 +24,9 @@ The language, conditional equation and both declaration origins are the
 existing authored completion control. The normalizer collapses exactly the
 enabled equation; no declared equation is discarded by the runtime adapter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

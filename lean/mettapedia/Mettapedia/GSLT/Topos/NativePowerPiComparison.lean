@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Topos.NativePowerPredicates
-import Mettapedia.TypeTheory.NativeLocalTypeFormers
-import Mettapedia.TypeTheory.PresheafNativePropositionReadout
+module
+
+public import Mettapedia.GSLT.Topos.NativePowerPredicates
+public import Mettapedia.TypeTheory.NativeLocalTypeFormers
+public import Mettapedia.TypeTheory.PresheafNativePropositionReadout
 
 /-!
 # Ordinary native products and local function objects
@@ -10,6 +12,9 @@ context, with a constant argument presheaf and a constant codomain presheaf,
 recovers the complete local function object. The comparison retains every
 future argument and commutes with evaluation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

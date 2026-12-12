@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadCompatibleResourceLifting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadCompatibleResourceLifting
 
 /-! # Actual ordinary firings project to source-compatible resource instances -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

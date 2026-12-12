@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.SemiringFactStores
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreClosure
+module
+
+public import Mettapedia.GSLT.Causality.SemiringFactStores
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreClosure
 
 /-!
 # The graded store: rows annotated in a semiring, and every match of a keep-only rule fired at once
@@ -92,6 +94,9 @@ times the number of times the binding makes that row (`fireOn_apply`); the value
   buffers, are invisible to them and still use memory: being invisible to the logic does not remove a resource
   effect.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

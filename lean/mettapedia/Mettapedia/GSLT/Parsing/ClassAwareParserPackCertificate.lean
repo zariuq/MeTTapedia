@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.ClassAwareParserPackCorrespondence
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareParserPackCorrespondence
 
 /-!
 # Replayable class-aware ParserPack certificates
@@ -14,6 +16,9 @@ and scalar input.  The main equivalence proves that admitted certificates have
 exactly the same fibres as `ParserPackDerivesAt`.  In particular, two equal
 production payloads at different positions remain different certificates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLAdmissionTypes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLAdmissionTypes
 
 /-! # Independent typed bodies of the admission-profile constructors
 
@@ -6,6 +8,9 @@ Preparation requires readiness, a solution and the supplied witness relation.
 The guard constructor quantifies over solutions. Profile inclusion is required
 only on preparations admitted by the first profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

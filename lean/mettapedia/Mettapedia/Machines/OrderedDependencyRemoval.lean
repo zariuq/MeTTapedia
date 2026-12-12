@@ -1,4 +1,6 @@
-import Mettapedia.Machines.OrderedDependencyClassification
+module
+
+public import Mettapedia.Machines.OrderedDependencyClassification
 
 /-!
 # Classified removal with and without a tail move
@@ -8,6 +10,8 @@ When deciding whether a projected clock can stay fixed, the classifier
 must consider the erased occurrence and the one moved across intervening
 rows. The stable case considers only the erased occurrence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

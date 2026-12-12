@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilAdmissionFrame
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilAdmissionFrame
 
 /-!
 # Admission through actual live EU captures
@@ -8,6 +10,9 @@ retains the real handle-preparation equation, fresh output and temporary
 slots, and its collapse-child destination. No final execution or expected
 capture list is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingReconciliationReplay
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawSnapshotRestore
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawUnify
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingReconciliationReplay
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawSnapshotRestore
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawUnify
+-- Kernel cbv reduction needs Nat.repr body from Init.Data.Repr for RawBindingSnapshots.handle.
+import all Init.Data.Repr
 
 /-!
 # Completed HE binding primitives survive immutable history growth
@@ -9,6 +13,8 @@ An appended snapshot cannot revise a completed match or a completed
 restoration. Only completed words are covered by this law. More depth can
 resolve a comparison that did not previously have a result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -107,20 +113,29 @@ theorem completed_restore_survives_append (profile : Profile) (ordinary : Ground
 
 namespace Controls
 
-private def structural := RawBindingReconciliation.structural
-private def grounds : GroundDecision := fun l r => some ((Value.grounded l).erase == (Value.grounded r).erase)
-private def shared : Frame := [⟨["x","y"],"x",none⟩]
-private def apart : Frame := [⟨["y"],"y",none⟩,⟨["x"],"x",none⟩]
-private def history : Store := [shared,apart]
-private def lhs : Value := .grounded (RawBindingSnapshots.handle 0)
-private def rhs : Value := .grounded (RawBindingSnapshots.handle 1)
+protected def structural := RawBindingReconciliation.structural
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawPrimitiveReplay.Controls (structural)
+protected def grounds : GroundDecision := fun l r => some ((Value.grounded l).erase == (Value.grounded r).erase)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawPrimitiveReplay.Controls (grounds)
+protected def shared : Frame := [⟨["x","y"],"x",none⟩]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawPrimitiveReplay.Controls (shared)
+protected def apart : Frame := [⟨["y"],"y",none⟩,⟨["x"],"x",none⟩]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawPrimitiveReplay.Controls (apart)
+protected def history : Store := [shared,apart]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawPrimitiveReplay.Controls (history)
+protected def lhs : Value := .grounded (RawBindingSnapshots.handle 0)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawPrimitiveReplay.Controls (lhs)
+protected def rhs : Value := .grounded (RawBindingSnapshots.handle 1)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawPrimitiveReplay.Controls (rhs)
 
 theorem a_finished_payload_match_survives_more_history_and_fuel :
     HERawUnify.capture (structural.atSnapshots grounds (history ++ [[]]) 30) [] lhs rhs 14 = some [[]] :=
   completed_unify_survives_append structural grounds history [[]] 24 6 10 4 [] lhs rhs (by cbv)
 
-private def held : Value := .expression .held [.symbol "retained",.var "y"]
-private def saved := RawBindingSnapshots.capture history [(held,shared),(held,shared)]
+protected def held : Value := .expression .held [.symbol "retained",.var "y"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawPrimitiveReplay.Controls (held)
+protected def saved := RawBindingSnapshots.capture history [(held,shared),(held,shared)]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HERawPrimitiveReplay.Controls (saved)
 
 theorem retained_duplicates_restore_when_the_history_grows :
     HERawSnapshotRestore.restoreAt structural grounds 14 30 (saved.2 ++ [apart]) [] saved.1 =

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
-import Mettapedia.Tools.KernelReflexivity
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
+public import Mettapedia.Tools.KernelReflexivity
 
 /-!
 # Type-variable renaming by structural recursion
@@ -9,6 +11,9 @@ well-founded recursion and the kernel cannot evaluate it on closed atoms.
 `renameTypeVarsStructural` walks the nested list with its own structural
 companion; the two functions are equal.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
 

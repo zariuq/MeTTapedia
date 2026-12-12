@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Prolog.ReaderProfile
+module
+
+public import Mettapedia.Logic.Prolog.ReaderProfile
 
 /-!
 # Operator-aware Prolog term reader
@@ -12,6 +14,9 @@ The implementation follows the precedence discipline of SWI-Prolog V10.1.9
 are read below priority 1000, and each anonymous `_` receives a distinct
 source occurrence while repeated named variables share one occurrence.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.ReaderTerm
 
@@ -54,55 +59,55 @@ structure Error where
   kind : ErrorKind
 deriving DecidableEq, Repr
 
-private def errorPosition (state : State) : ReaderLexer.Position :=
+def errorPosition (state : State) : ReaderLexer.Position :=
   match state.remaining with
   | token :: _ => token.span.start
   | [] => .initial
 
-private def failAt (state : State) (kind : ErrorKind) : Except Error α :=
+def failAt (state : State) (kind : ErrorKind) : Except Error α :=
   .error { position := errorPosition state, kind }
 
-private def tokenStartsTerm : ReaderLexer.Kind -> Bool
+def tokenStartsTerm : ReaderLexer.Kind -> Bool
   | .atom _ | .quotedAtom _ | .variable _ | .number _
   | .string _ | .backQuoted _ => true
   | .punctuation .leftParen | .punctuation .leftBracket
   | .punctuation .leftBrace => true
   | _ => false
 
-private def adjacent (first second : ReaderLexer.Token) : Bool :=
+def adjacent (first second : ReaderLexer.Token) : Bool :=
   first.span.stop.offset = second.span.start.offset
 
-private def operatorName? (profile : ReaderProfile.Profile) : ReaderLexer.Kind -> Option String
+def operatorName? (profile : ReaderProfile.Profile) : ReaderLexer.Kind -> Option String
   | .atom name => some name
   | .quotedAtom name => if profile.quotedOperator name then some name else none
   | .punctuation .comma => some ","
   | .punctuation .bar => some "|"
   | _ => none
 
-private def eligible (maximum leftPrecedence : Nat)
+def eligible (maximum leftPrecedence : Nat)
     (declaration : Declaration) : Bool :=
   declaration.priority.value <= maximum &&
     match declaration.specifier.leftMaximum declaration.priority.value with
     | some leftMaximum => leftPrecedence <= leftMaximum
     | none => false
 
-private def eligiblePrefix (maximum : Nat)
+def eligiblePrefix (maximum : Nat)
     (declaration : Declaration) : Bool :=
   declaration.priority.value <= maximum && declaration.specifier.isPrefix
 
-private def firstEligiblePrefix (table : Table) (name : String)
+def firstEligiblePrefix (table : Table) (name : String)
     (maximum : Nat) : Option Declaration :=
   (prefixes table name).find? (eligiblePrefix maximum)
 
-private def firstEligiblePostfix (table : Table) (name : String)
+def firstEligiblePostfix (table : Table) (name : String)
     (maximum leftPrecedence : Nat) : Option Declaration :=
   (postfixes table name).find? (eligible maximum leftPrecedence)
 
-private def firstEligibleInfix (table : Table) (name : String)
+def firstEligibleInfix (table : Table) (name : String)
     (maximum leftPrecedence : Nat) : Option Declaration :=
   (infixes table name).find? (eligible maximum leftPrecedence)
 
-private def consumePunctuation (punctuation : ReaderLexer.Punctuation)
+def consumePunctuation (punctuation : ReaderLexer.Punctuation)
     (state : State) : Except Error State :=
   match state.remaining with
   | { kind := .punctuation actual, .. } :: rest =>
@@ -130,7 +135,7 @@ def internVariable (spelling : String) (state : State) :
           nextOccurrence := state.nextOccurrence + 1
         })
 
-private def negateConstant : SourceSignature.Constant ->
+def negateConstant : SourceSignature.Constant ->
     Option SourceSignature.Constant
   | .integer value => some (.integer (-value))
   | .floatBits bits => some (.floatBits (bits ^^^ 0x8000000000000000))
@@ -139,14 +144,14 @@ private def negateConstant : SourceSignature.Constant ->
 
 mutual
 
-  private def parseExpressionAux (profile : ReaderProfile.Profile) : Nat -> Table -> Nat -> State ->
+  def parseExpressionAux (profile : ReaderProfile.Profile) : Nat -> Table -> Nat -> State ->
       Except Error Parsed
     | 0, _, _, state => failAt state .exhaustedInputMeasure
     | fuel + 1, table, maximum, state => do
         let left <- parsePrefixOrPrimaryAux profile fuel table maximum state
         parseTailAux profile fuel table maximum left
 
-  private def parsePrefixOrPrimaryAux (profile : ReaderProfile.Profile) : Nat -> Table -> Nat -> State ->
+  def parsePrefixOrPrimaryAux (profile : ReaderProfile.Profile) : Nat -> Table -> Nat -> State ->
       Except Error Parsed
     | 0, _, _, state => failAt state .exhaustedInputMeasure
     | fuel + 1, table, maximum, state =>
@@ -191,7 +196,7 @@ mutual
               parsePrimaryAux profile fuel table state
         | _ => parsePrimaryAux profile fuel table state
 
-  private def parsePrefixAux (profile : ReaderProfile.Profile) (fuel : Nat) (table : Table) (maximum : Nat)
+  def parsePrefixAux (profile : ReaderProfile.Profile) (fuel : Nat) (table : Table) (maximum : Nat)
       (state : State) (name : String) : Except Error Parsed := do
     let declaration <- match firstEligiblePrefix table name maximum with
       | some declaration => pure declaration
@@ -208,7 +213,7 @@ mutual
       state := right.state
     }
 
-  private def parsePrimaryAux (profile : ReaderProfile.Profile) : Nat -> Table -> State -> Except Error Parsed
+  def parsePrimaryAux (profile : ReaderProfile.Profile) : Nat -> Table -> State -> Except Error Parsed
     | 0, _, state => failAt state .exhaustedInputMeasure
     | fuel + 1, table, state =>
         match state.remaining with
@@ -283,7 +288,7 @@ mutual
                     }
             | other => failAt state (.unexpectedToken other)
 
-  private def parseApplicationAux (profile : ReaderProfile.Profile) (fuel : Nat) (table : Table)
+  def parseApplicationAux (profile : ReaderProfile.Profile) (fuel : Nat) (table : Table)
       (name : String) (state : State) : Except Error Parsed :=
     match state.remaining with
     | { kind := .punctuation .rightParen, .. } :: rest =>
@@ -301,7 +306,7 @@ mutual
           state := after
         }
 
-  private def parseArgumentsAux (profile : ReaderProfile.Profile) : Nat -> Table -> State ->
+  def parseArgumentsAux (profile : ReaderProfile.Profile) : Nat -> Table -> State ->
       Except Error (List SourceSignature.Term × State)
     | 0, _, state => failAt state .exhaustedInputMeasure
     | fuel + 1, table, state => do
@@ -313,7 +318,7 @@ mutual
             pure (argument.term :: arguments, after)
         | _ => pure ([argument.term], argument.state)
 
-  private def parseListAux (profile : ReaderProfile.Profile) : Nat -> Table -> State -> Except Error Parsed
+  def parseListAux (profile : ReaderProfile.Profile) : Nat -> Table -> State -> Except Error Parsed
     | 0, _, state => failAt state .exhaustedInputMeasure
     | fuel + 1, table, state =>
         match state.remaining with
@@ -326,7 +331,7 @@ mutual
             let head <- parseExpressionAux profile fuel table 999 state
             parseListTailAux profile fuel table [head.term] head.state
 
-  private def parseListTailAux (profile : ReaderProfile.Profile) (fuel : Nat) (table : Table)
+  def parseListTailAux (profile : ReaderProfile.Profile) (fuel : Nat) (table : Table)
       (reversed : List SourceSignature.Term) (state : State) :
       Except Error Parsed :=
     match fuel with
@@ -353,7 +358,7 @@ mutual
           }
         | _ => failAt state (.expectedPunctuation .rightBracket)
 
-  private def parseTailAux (profile : ReaderProfile.Profile) : Nat -> Table -> Nat -> Parsed ->
+  def parseTailAux (profile : ReaderProfile.Profile) : Nat -> Table -> Nat -> Parsed ->
       Except Error Parsed
     | 0, _, _, parsed => failAt parsed.state .exhaustedInputMeasure
     | fuel + 1, table, maximum, left =>

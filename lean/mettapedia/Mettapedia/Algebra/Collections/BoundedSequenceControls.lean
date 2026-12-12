@@ -1,4 +1,6 @@
-import Mettapedia.Algebra.Collections.BoundedSequenceUnification
+module
+
+public import Mettapedia.Algebra.Collections.BoundedSequenceUnification
 
 /-!
 # Bounded symbolic sequence-family controls
@@ -9,6 +11,8 @@ parameter: instantiating it preserves the equation but can exceed that bound.
 These controls inspect the actual finite candidate filter and do not assert
 that all retained families form a minimal complete set.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

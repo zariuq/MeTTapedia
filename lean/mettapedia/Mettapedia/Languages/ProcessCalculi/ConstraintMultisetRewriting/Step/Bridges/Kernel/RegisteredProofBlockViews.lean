@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.RegisteredProofBlocksControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.ReplayCacheViews
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.RegisteredProofBlocksControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.ReplayCacheViews
 
 /-!
 # Shared Array views feed the existing registered block checker
@@ -10,6 +12,9 @@ only with equality to the actual ordered cache extension. The original
 formation, primitive replay, declaration context and command receipts are
 retained. No alternative proof checker or native receiver is introduced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

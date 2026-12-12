@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Commits
-import Mettapedia.Algebra.Collections.Rest
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Commits
+public import Mettapedia.Algebra.Collections.Rest
 
 /-!
 # Occurrences, bags and sets, and matching a bag pattern with a witness
@@ -46,6 +48,8 @@ Two occurrences of one label give two witnesses of one bag match (`Controls.two_
 one bag answer; a third copy is not there (`Controls.counts_refused`); one occurrence picked twice
 is refused for bags (`Controls.repeat_refused`) and allowed for sets (`Controls.set_repeat`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.DeclaredBindingTraceSemantics
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLProofCarryingPairTraceSemantics
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLIdentityEquality
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Presentation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.DeclaredBindingTraceSemantics
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLProofCarryingPairTraceSemantics
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLIdentityEquality
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Presentation
 
 /-!
 # Declared bindings consuming the retained HOL proof compiler
@@ -17,6 +19,9 @@ The retained source value contains the original assumptions and proof syntax;
 the term interpretation does not claim to recover them from a set value.
 The concrete semantic instance is the existing uniform-List trace model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

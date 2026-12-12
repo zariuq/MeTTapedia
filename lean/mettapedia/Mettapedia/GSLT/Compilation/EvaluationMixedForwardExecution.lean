@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.Compilation.EvaluationMixedForwardBackend
-import Mettapedia.GSLT.Compilation.EvaluationMixedBindingStatic
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMixedForwardBackend
+public import Mettapedia.GSLT.Compilation.EvaluationMixedBindingStatic
 
 /-! # Exact public reachability for the source-checked directional evaluator -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL
@@ -30,7 +35,7 @@ theorem mixed_forward_reach {m : Machine} (check : mixedForwardCheck m.language 
   have sort : (layout m.language).state ∈ e.language.eraseBinderMetadata.typeNames :=
     (Administration.emitted_rows_for (show emitFor m.language m.spec false = .ok c from em)).2.1 ▸ present
   obtain ⟨each,yes⟩ := mixed_forward_table src (fun r mem => (directionalRowCheck_iff r).mp (List.all_eq_true.mp directions r mem))
-    (by simpa only [List.any_eq_true,Bool.not_eq_true'] using genuine) em read
+    (by simpa only [List.any_eq_true,Bool.and_eq_true,Bool.not_eq_true'] using genuine) em read
   obtain ⟨installed,selected,back,forward⟩ := selects_directional e _ supply valid free sort each yes
   exact ⟨c,e,installed,em,read,selected,back,forward,fun env Γ _ _ _ typed => reach_exact forward env Γ typed⟩
 

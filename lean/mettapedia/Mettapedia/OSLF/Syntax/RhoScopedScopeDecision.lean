@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoScopedScopeDecomposition
-import Mettapedia.OSLF.Syntax.RhoFiniteQuotedParallel
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedScopeDecomposition
+public import Mettapedia.OSLF.Syntax.RhoFiniteQuotedParallel
 
 /-!
 # Validated scope readback and complete scope search
@@ -13,6 +15,9 @@ The second procedure searches the complete finite quotation-and-parallel
 catalogue. It is complete for arbitrary decidable process predicates and
 retains every admitted pair, including distinct origins of the same name.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

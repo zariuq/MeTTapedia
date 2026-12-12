@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.ProofExecution
-import Lean.Data.Json
+module
+
+public import Mettapedia.Languages.HOLLight.ProofExecution
+public import Lean.Data.Json
 
 /-!
 # Receiving exported HOL proof graphs
@@ -9,6 +11,9 @@ Every claimed sequent is compared with the actual output of the registered
 command. A type definition is one command with two separately addressable
 outputs. Printed theorem names do not authorize any inference.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

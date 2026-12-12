@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ClosureCriteria
-import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
+module
+
+public import Mettapedia.GSLT.Core.ClosureCriteria
+public import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
 
 /-!
 # MM2 as a graph-structured lambda theory
@@ -30,6 +32,9 @@ matching, sinks finalized in their authored order).  The kernel's step is
 sink precedes every `-` sink and the support queue's instances are ground
 (`MM2SupportKernelBridge`).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 
@@ -368,7 +373,7 @@ theorem unsupported_exec_separates_source_profiles
 
 /-! ### Closed policy canary -/
 
-private def supportedCanaryAtom : Atom :=
+def supportedCanaryAtom : Atom :=
   .expression
     [.symbol "exec", .symbol "0",
       .expression [.symbol ",", .symbol "seed"],
@@ -380,7 +385,7 @@ theorem supported_exec_canary_decodes :
     (extractSupportedSourceExecFact supportedCanaryAtom).isSome = true :=
   rfl
 
-private def malformedCanaryAtom : Atom :=
+def malformedCanaryAtom : Atom :=
   .expression
     [.symbol "exec", .symbol "0", .symbol "unknown-input",
       .expression [.symbol ","]]

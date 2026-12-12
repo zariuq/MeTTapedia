@@ -1,0 +1,197 @@
+--- a/native/tcalc/tcalc_cetta_module.c
++++ b/native/tcalc/tcalc_cetta_module.c
+@@ -443,6 +443,12 @@
+     AtomId shape_id[TCALC_BINDING_MEMO_SIZE];
+     /* Zero is unknown, one is nonplain, larger values encode height. */
+     uint32_t shape[TCALC_BINDING_MEMO_SIZE];
++    TcTerm assembled_tc[TCALC_BINDING_MEMO_SIZE];
++    AtomId assembled_id[TCALC_BINDING_MEMO_SIZE];
++    uint32_t assembled_depth[TCALC_BINDING_MEMO_SIZE];
++    AtomId spine[8];
++    AtomId spine_plus_one;
++    uint32_t spine_arity;
+ #endif
+ } TcalcBindingMemo;
+ #endif
+@@ -512,7 +518,9 @@
+ #endif
+ #ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
+     TermUniverse *assembly_owner;
++    TcalcBindingMemo *assembly_book;
+     bool native_calls;
++    bool wide_calls;
+ #endif
+ #ifdef CETTA_TCALC_BINDING_MEMO_PROBE
+     TcalcBindingMemo *binding_memo;
+@@ -2762,6 +2770,8 @@
+         book->nonplain_plus_one = 0u;
+ #ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
+         memset(book->shape, 0, sizeof(book->shape));
++        memset(book->assembled_tc, 0, sizeof(book->assembled_tc));
++        book->spine_plus_one = 0u;
+ #endif
+         book->owner = u;
+         book->instance = u->instance_id;
+@@ -4842,7 +4852,9 @@
+ #ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
+             const char *assembly = entry->binding_owner
+                 ? getenv("CETTA_TCALC_NATIVE_ASSEMBLY") : NULL;
+-            entry->native_calls = assembly && strcmp(assembly, "calls") == 0;
++            entry->wide_calls = assembly && strcmp(assembly, "wide") == 0;
++            entry->native_calls = entry->wide_calls ||
++                (assembly && strcmp(assembly, "calls") == 0);
+             entry->assembly_owner = entry->native_calls ||
+                 (assembly && strcmp(assembly, "values") == 0) ? resident.owner : NULL;
+ #endif
+@@ -4859,7 +4871,9 @@
+ #endif
+ #ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
+             entry->assembly_owner = NULL;
++            entry->assembly_book = NULL;
+             entry->native_calls = false;
++            entry->wide_calls = false;
+ #endif
+         }
+ #ifdef CETTA_TCALC_RESIDENT_FACT_PROBE
+--- a/native/tcalc/tcalc_space_slg.inc
++++ b/native/tcalc/tcalc_space_slg.inc
+@@ -384,13 +384,17 @@
+     return height;
+ }
+ 
++static TcalcBindingMemo *tcalc_slg_assembly_book(TcalcSpaceCacheEntry *entry) {
++    /* This borrowed pointer is reset before collection is released. */
++    if (!entry->assembly_book)
++        entry->assembly_book = tcalc_binding_memo_prepare(entry, entry->assembly_owner);
++    return entry->assembly_book;
++}
++
+ static bool tcalc_slg_certified_plain(TcalcSpaceCacheEntry *entry, AtomId atom) {
+     bool limited = false;
+-    const TermUniverse *u = entry->assembly_owner;
+-    TcalcBindingMemo *book = entry->binding_memo;
+-    if (!tcalc_binding_memo_current(book, u))
+-        book = tcalc_binding_memo_prepare(entry, u);
+-    return tcalc_slg_plain_height(u, atom, 0u, &limited, book) != 0u;
++    return tcalc_slg_plain_height(entry->assembly_owner, atom, 0u, &limited,
++                                  tcalc_slg_assembly_book(entry)) != 0u;
+ }
+ 
+ static bool tcalc_slg_recipe_borrows(TcTerms *terms, TcTerm pat,
+@@ -412,7 +416,11 @@
+  * and no borrowed header pointer crosses an allocation. */
+ static AtomId tcalc_slg_assemble(TcalcSpaceCacheEntry *entry, TcTerm pat,
+                                   const TcalcSlgLocal *locals, uint32_t depth,
+-                                  bool *failed) {
++                                  bool *failed);
++
++static AtomId tcalc_slg_assemble_uncached(TcalcSpaceCacheEntry *entry, TcTerm pat,
++                                           const TcalcSlgLocal *locals, uint32_t depth,
++                                           bool *failed) {
+     if (!pat || depth > TCALC_SPACE_MAX_DEPTH)
+         return CETTA_ATOM_ID_NONE;
+     TcTerms *terms = entry->terms;
+@@ -453,7 +461,20 @@
+         for (uint32_t i = 0u; complete && i < arity; i++)
+             complete = (ids[i] = tcalc_slg_assemble(entry, tc_item(terms, pat, i),
+                                       locals, depth + 1u, failed)) != CETTA_ATOM_ID_NONE;
+-        if (complete) atom = tu_expr_from_ids(u, ids, arity);
++        if (complete) {
++            TcalcBindingMemo *book = arity <= 8u ? tcalc_slg_assembly_book(entry) : NULL;
++            if (book && book->spine_plus_one && arity == book->spine_arity &&
++                (!arity || memcmp(book->spine, ids, (size_t)arity * sizeof(*ids)) == 0)) {
++                atom = book->spine_plus_one - 1u;
++            } else {
++                atom = tu_expr_from_ids(u, ids, arity);
++                if (book && atom != CETTA_ATOM_ID_NONE) {
++                    if (arity) memcpy(book->spine, ids, (size_t)arity * sizeof(*ids));
++                    book->spine_arity = arity;
++                    book->spine_plus_one = atom + 1u;
++                }
++            }
++        }
+         if (ids != short_ids) free(ids);
+         if (!complete) return CETTA_ATOM_ID_NONE;
+         break;
+@@ -465,6 +486,29 @@
+     return atom;
+ }
+ 
++static AtomId tcalc_slg_assemble(TcalcSpaceCacheEntry *entry, TcTerm pat,
++                                  const TcalcSlgLocal *locals, uint32_t depth,
++                                  bool *failed) {
++    /* Only closed syntax is independent of the current bindings.
++     * The same annotation may be used under a different nesting bound. */
++    if (pat && depth <= TCALC_SPACE_MAX_DEPTH && tc_ground(entry->terms, pat)) {
++        TcalcBindingMemo *book = tcalc_slg_assembly_book(entry);
++        if (book) {
++            size_t slot = tcalc_mix64(pat) & (TCALC_BINDING_MEMO_SIZE - 1u);
++            if (book->assembled_tc[slot] == pat && book->assembled_depth[slot] == depth)
++                return book->assembled_id[slot];
++            AtomId atom = tcalc_slg_assemble_uncached(entry, pat, locals, depth, failed);
++            if (atom != CETTA_ATOM_ID_NONE) {
++                book->assembled_tc[slot] = pat;
++                book->assembled_depth[slot] = depth;
++                book->assembled_id[slot] = atom;
++            }
++            return atom;
++        }
++    }
++    return tcalc_slg_assemble_uncached(entry, pat, locals, depth, failed);
++}
++
+ static TcalcSlgLocal tcalc_slg_assemble_borrowed(TcalcSpaceCacheEntry *entry, TcTerm pat,
+                                                  const TcalcSlgLocal *locals,
+                                                  bool *failed) {
+@@ -489,6 +533,31 @@
+     locals[slot] = built;
+     return true;
+ }
++
++/* Structural qualification, independent of which route supplied the
++ * argument. Excluded calls remain ordinary calls, including both routes
++ * to the same small value. The width is an experimental cost threshold. */
++enum { TCALC_NATIVE_WIDE_ARITY = 8 };
++
++static bool tcalc_slg_wide_recipe(TcalcSpaceCacheEntry *entry, TcTerm call,
++                                   const TcalcSlgLocal *locals) {
++    TcTerms *terms = entry->terms;
++    uint32_t arity = tc_length(terms, call);
++    for (uint32_t i = 1u; i < arity; i++) {
++        TcTerm arg = tc_item(terms, call, i);
++        if (locals && tc_kind(terms, arg) == TC_LOCAL) {
++            TcalcSlgLocal held = locals[tc_index(terms, arg)];
++            AtomId id = tcalc_slg_loan_id(held);
++            if (id != CETTA_ATOM_ID_NONE) {
++                if (tu_arity(entry->assembly_owner, id) >= TCALC_NATIVE_WIDE_ARITY) return true;
++                continue;
++            }
++            arg = (TcTerm)held;
++        }
++        if (arg && tc_length(terms, arg) >= TCALC_NATIVE_WIDE_ARITY) return true;
++    }
++    return false;
++}
+ #endif
+ 
+ static TcTerm tcalc_slg_eval_prim(TcalcSpaceCacheEntry *entry,
+@@ -934,7 +1003,8 @@
+     if (call_tc > st->max_term_seen) st->max_term_seen = call_tc;
+ #ifdef CETTA_TCALC_NATIVE_ASSEMBLY_PROBE
+     TcalcSpaceCacheEntry *entry = st->entry;
+-    if (entry->native_calls) {
++    if (entry->native_calls &&
++        (!entry->wide_calls || tcalc_slg_wide_recipe(entry, call_tc, NULL))) {
+ #ifdef CETTA_TCALC_RESIDENT_FACT_OBSERVER
+         /* Negative control only: pretend that representation determines
+          * the namespace. The normal call must not use a separate table. */
+@@ -958,7 +1028,8 @@
+ static uint32_t tcalc_slg_demand_recipe(TcalcSlgState *st, TcTerm recipe,
+                                           const TcalcSlgLocal *locals) {
+     TcalcSpaceCacheEntry *entry = st->entry;
+-    if (entry->native_calls) {
++    if (entry->native_calls &&
++        (!entry->wide_calls || tcalc_slg_wide_recipe(entry, recipe, locals))) {
+         TcalcSlgLocal loan = tcalc_slg_assemble_borrowed(entry, recipe,
+                                                             locals, &st->fallback);
+         if (st->fallback) return UINT32_MAX;

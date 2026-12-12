@@ -1,6 +1,10 @@
-import Lean.Data.Json.Parser
-import MeTTailCore.Crypto.SHA256
-import Mettapedia.GSLT.LanguageDef.M0GCIdentifierMatcherAdequacy
+module
+
+public import Lean.Data.Json.Parser
+public import MeTTailCore.Crypto.SHA256
+public import Mettapedia.GSLT.LanguageDef.M0GCIdentifierMatcherAdequacy
+import Mathlib.Data.List.Nodup
+public import Lean.Data.Json.Printer
 
 /-!
 # Qualification of one generated M0GC profile
@@ -19,6 +23,9 @@ fragment are not claimed to be an endgame-optimal or universal SemanticService f
 In particular, this module qualifies a custom M0GC artifact, not official MM0
 MMB bytes and not a terminal SemanticService host.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -61,12 +68,12 @@ def SourceRule.toRuleSchema (rule : SourceRule) : RuleSchema where
   premises := rule.premises.map SourceJudgment.toPattern
   conclusion := rule.conclusion.toPattern
 
-private def quoteJsonString (value : String) : String :=
+def quoteJsonString (value : String) : String :=
   (Json.str value).compress
 
 mutual
 
-private def canonicalTermJson : Pattern → String
+def canonicalTermJson : Pattern → String
   | .fvar name =>
       "{\"var\":" ++ quoteJsonString name ++ "}"
   | .apply head arguments =>
@@ -77,7 +84,7 @@ private def canonicalTermJson : Pattern → String
   | _ => "null"
 termination_by pattern => sizeOf pattern
 
-private def canonicalTermJsonList : List Pattern → List String
+def canonicalTermJsonList : List Pattern → List String
   | [] => []
   | pattern :: patterns =>
       canonicalTermJson pattern :: canonicalTermJsonList patterns
@@ -103,7 +110,7 @@ def SourceRule.canonicalJson (rule : SourceRule) : String :=
 def SourceRule.fingerprint (rule : SourceRule) : UInt64 :=
   fnv1a64 rule.canonicalJson.toUTF8.toList
 
-private def constructorDeclaration (entry : String × Nat) : GrammarRule where
+def constructorDeclaration (entry : String × Nat) : GrammarRule where
   label := entry.1
   category := "Datum"
   params := (List.range entry.2).map fun index =>
@@ -149,7 +156,7 @@ structure PhysicalArtifact where
   tables : RuleTables
 deriving DecidableEq, Repr
 
-private def templateLayoutCanonicalLoop (profile : RuntimeProfile)
+def templateLayoutCanonicalLoop (profile : RuntimeProfile)
     (children : List UInt32) : List TemplateNode → Nat → Nat → Bool
   | [], _, childOffset => childOffset == children.length
   | node :: nodes, nodeIndex, childOffset =>
@@ -177,7 +184,7 @@ def PhysicalArtifact.templateLayoutCanonical
   templateLayoutCanonicalLoop physical.profile
     physical.tables.templates.children physical.tables.templates.nodes.toList 0 0
 
-private def ruleLayoutCanonicalLoop (premiseRootCount : Nat) :
+def ruleLayoutCanonicalLoop (premiseRootCount : Nat) :
     List RuleProfile → List RuleLayout → Nat → Bool
   | [], [], offset => offset == premiseRootCount
   | rule :: rules, layout :: layouts, offset =>
@@ -390,49 +397,49 @@ theorem selected_physical_rule_qualifies
 
 /-! ## JSON parsers -/
 
-private def parseStringField (json : Json) (field : String) :
+def parseStringField (json : Json) (field : String) :
     Except String String :=
   json.getObjVal? field >>= Json.getStr?
 
-private def parseNatField (json : Json) (field : String) :
+def parseNatField (json : Json) (field : String) :
     Except String Nat :=
   json.getObjVal? field >>= Json.getNat?
 
-private def parseArrayField (json : Json) (field : String) :
+def parseArrayField (json : Json) (field : String) :
     Except String (Array Json) :=
   json.getObjVal? field >>= Json.getArr?
 
-private def parseStringArrayField (json : Json) (field : String) :
+def parseStringArrayField (json : Json) (field : String) :
     Except String (List String) := do
   let values ← parseArrayField json field
   values.toList.mapM Json.getStr?
 
-private def parseNatArrayField (json : Json) (field : String) :
+def parseNatArrayField (json : Json) (field : String) :
     Except String (List Nat) := do
   let values ← parseArrayField json field
   values.toList.mapM Json.getNat?
 
-private def toUInt8Checked (context : String) (value : Nat) :
+def toUInt8Checked (context : String) (value : Nat) :
     Except String UInt8 :=
   if value < UInt8.size then pure (UInt8.ofNat value)
   else throw s!"{context} exceeds UInt8"
 
-private def toUInt16Checked (context : String) (value : Nat) :
+def toUInt16Checked (context : String) (value : Nat) :
     Except String UInt16 :=
   if value < UInt16.size then pure (UInt16.ofNat value)
   else throw s!"{context} exceeds UInt16"
 
-private def toUInt32Checked (context : String) (value : Nat) :
+def toUInt32Checked (context : String) (value : Nat) :
     Except String UInt32 :=
   if value < UInt32.size then pure (UInt32.ofNat value)
   else throw s!"{context} exceeds UInt32"
 
-private def toUInt64Checked (context : String) (value : Nat) :
+def toUInt64Checked (context : String) (value : Nat) :
     Except String UInt64 :=
   if value < UInt64.size then pure (UInt64.ofNat value)
   else throw s!"{context} exceeds UInt64"
 
-private def parseArityObject (json : Json) :
+def parseArityObject (json : Json) :
     Except String (List (String × Nat)) := do
   let entries ← json.getObj?
   entries.toList.mapM fun entry => do
@@ -440,7 +447,7 @@ private def parseArityObject (json : Json) :
     if arity < UInt16.size then pure (entry.1, arity)
     else throw s!"arity for {entry.1} exceeds UInt16"
 
-private def parseSourceTermWithFuel : Nat → Json → Except String Pattern
+def parseSourceTermWithFuel : Nat → Json → Except String Pattern
   | 0, _ => throw "source term nesting exceeds JSON size bound"
   | fuel + 1, json => do
       match json.getObjVal? "var", json.getObjVal? "app" with
@@ -454,20 +461,20 @@ private def parseSourceTermWithFuel : Nat → Json → Except String Pattern
       | .ok _, .ok _ => throw "source term cannot be both variable and application"
       | .error _, .error _ => throw "source term requires var or app"
 
-private def parseSourceTerm (json : Json) : Except String Pattern :=
+def parseSourceTerm (json : Json) : Except String Pattern :=
   -- Qualification-path bound: JSON nesting is strictly smaller than its
   -- compressed textual length.  This deliberately favors a simple total
   -- parser over endgame parser efficiency; a production streaming reader may
   -- replace it while preserving `Candidate.Connected`.
   parseSourceTermWithFuel (json.compress.length + 1) json
 
-private def parseSourceJudgment (json : Json) :
+def parseSourceJudgment (json : Json) :
     Except String SourceJudgment := do
   let head ← parseStringField json "head"
   let arguments ← parseArrayField json "args"
   pure { head, arguments := ← arguments.toList.mapM parseSourceTerm }
 
-private def parseSourceRule (json : Json) : Except String SourceRule := do
+def parseSourceRule (json : Json) : Except String SourceRule := do
   let id ← parseStringField json "id"
   let formals ← parseStringArrayField json "formals"
   let premises ← parseArrayField json "premises"
@@ -478,7 +485,7 @@ private def parseSourceRule (json : Json) : Except String SourceRule := do
       premises := ← premises.toList.mapM parseSourceJudgment
       conclusion }
 
-private def semanticCoordinatesCanonical (json : Json) :
+def semanticCoordinatesCanonical (json : Json) :
     Except String String := do
   let constructors ← json.getObjVal? "constructors"
   let judgments ← json.getObjVal? "judgments"
@@ -506,7 +513,7 @@ def parseSourceArtifactJson (json : Json) : Except String SourceArtifact := do
       rules := ← ruleJson.toList.mapM parseSourceRule
       coordinatesCanonical := ← semanticCoordinatesCanonical json }
 
-private structure ParsedRuleRecord where
+structure ParsedRuleRecord where
   name : String
   argumentCount : UInt16
   premiseCount : UInt16
@@ -514,7 +521,7 @@ private structure ParsedRuleRecord where
   conclusion : UInt32
   fingerprint : UInt64
 
-private def parseRuleRecord (json : Json) :
+def parseRuleRecord (json : Json) :
     Except String ParsedRuleRecord := do
   pure
     { name := ← parseStringField json "name"
@@ -529,7 +536,7 @@ private def parseRuleRecord (json : Json) :
       fingerprint := ← toUInt64Checked "rule fingerprint"
         (← parseNatField json "fingerprint") }
 
-private def parseTemplateRecord (json : Json) :
+def parseTemplateRecord (json : Json) :
     Except String TemplateNode := do
   pure
     { kind := ← toUInt8Checked "template kind"
@@ -541,7 +548,7 @@ private def parseTemplateRecord (json : Json) :
       childStart := ← toUInt32Checked "template child_start"
         (← parseNatField json "child_start") }
 
-private def zipSymbols (names : List String) (arities : List Nat) :
+def zipSymbols (names : List String) (arities : List Nat) :
     Except String (List SymbolProfile) :=
   match names, arities with
   | [], [] => pure []
@@ -550,7 +557,7 @@ private def zipSymbols (names : List String) (arities : List Nat) :
       pure ({ name, arity := ← toUInt16Checked "symbol arity" arity } :: tail)
   | _, _ => throw "symbol name and arity arrays have different lengths"
 
-private def hexNibble? : Char → Option Nat
+def hexNibble? : Char → Option Nat
   | '0' => some 0 | '1' => some 1 | '2' => some 2 | '3' => some 3
   | '4' => some 4 | '5' => some 5 | '6' => some 6 | '7' => some 7
   | '8' => some 8 | '9' => some 9 | 'a' | 'A' => some 10
@@ -558,7 +565,7 @@ private def hexNibble? : Char → Option Nat
   | 'd' | 'D' => some 13 | 'e' | 'E' => some 14
   | 'f' | 'F' => some 15 | _ => none
 
-private def parseHexBytesAux : List Char → Except String (List UInt8)
+def parseHexBytesAux : List Char → Except String (List UInt8)
   | [] => pure []
   | high :: low :: characters => do
       let highValue ← highNibble? high
@@ -572,12 +579,12 @@ where
     | some value => pure value
     | none => throw s!"invalid hex digit: {character}"
 
-private def parseDigest (value : String) : Except String (List UInt8) := do
+def parseDigest (value : String) : Except String (List UInt8) := do
   let bytes ← parseHexBytesAux value.toList
   if bytes.length = 32 then pure bytes
   else throw "digest must contain exactly 32 bytes"
 
-private def profileObjectCanonical (json : Json) : Except String String := do
+def profileObjectCanonical (json : Json) : Except String String := do
   let format ← json.getObjVal? "format"
   let hostPackage ← json.getObjVal? "host_package"
   let componentSha256 ← json.getObjVal? "component_sha256"
@@ -693,7 +700,7 @@ def qualify (sourceText physicalText : String) (sourceBytes : ByteArray) :
 
 /-! ## Executable negative mutation -/
 
-private def flipFirstRuleFingerprint : List RuleProfile → List RuleProfile
+def flipFirstRuleFingerprint : List RuleProfile → List RuleProfile
   | [] => []
   | rule :: rules =>
       { rule with fingerprint := rule.fingerprint ^^^ 1 } :: rules

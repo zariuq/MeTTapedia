@@ -1,6 +1,10 @@
-import Mettapedia.Logic.HOL.IndexedPredicateInduction
-import Mettapedia.Logic.HOL.ContextualRecursiveSpaceProofs
-import Mettapedia.Logic.HOL.IndexedConstructorInduction
+module
+
+public import Mettapedia.Logic.HOL.IndexedPredicateInduction
+public import Mettapedia.Logic.HOL.ContextualRecursiveSpaceProofs
+public import Mettapedia.Logic.HOL.IndexedConstructorInduction
+
+public section
 
 /-!
 # A closed constructor method for reusable indexed induction
@@ -94,22 +98,7 @@ variable {Target : Type u'} {Symbols : Ty Target → Type v'}
 
 end Reading
 
-private theorem subst_variables {type : Ty Base} (term : Term Const Γ type) :
-    HOL.subst (fun index => .var index) term = term :=
-  ProofSyntax.term_subst_of_identity (fun _ => rfl) term
-
-private theorem subst_drop_shift {domain type : Ty Base}
-    (value : Term Const Γ domain) (term : Term Const Γ type) :
-    HOL.subst (Subst.comp (Subst.single value) (fun index => .var (.vs index))) term = term :=
-  ProofSyntax.term_subst_of_identity (fun _ => rfl) term
-
-private theorem subst_drop_two {first second type : Ty Base}
-    (a : Term Const Γ first) (b : Term Const Γ second) (term : Term Const Γ type) :
-    HOL.subst (Subst.comp (Subst.single b)
-      (Subst.comp (Subst.lift (Subst.single a)) (fun index => .var (.vs (.vs index))))) term = term :=
-  ProofSyntax.term_subst_of_identity (fun _ => rfl) term
-
-private theorem subst_drop_three {first second third type : Ty Base}
+private theorem subst_drop_three_local {first second third type : Ty Base}
     (a : Term Const Γ first) (b : Term Const Γ second) (c : Term Const Γ third)
     (term : Term Const Γ type) :
     HOL.subst (Subst.comp (Subst.single c)
@@ -122,7 +111,7 @@ private theorem subst_drop_three {first second third type : Ty Base}
     HOL.subst (fun index => .var (.vs (σ := domain) index)) term = HOL.rename Rename.weaken term :=
   subst_ofRename _ _
 
-@[simp] private theorem subst_drop_two_lifted {first second domain type : Ty Base}
+@[simp] private theorem subst_drop_two_local_lifted {first second domain type : Ty Base}
     (a : Term Const Γ first) (b : Term Const Γ second) (term : Term Const Γ type) :
     HOL.subst (Subst.comp (Subst.lift (σ := domain) (Subst.single b))
       (Subst.comp (Subst.lift (Subst.lift (Subst.single a)))
@@ -315,3 +304,5 @@ theorem indexedFromClosedMethod_free {index : Ty Base}
 #print axioms indexedFromClosedMethod_free
 
 end Mettapedia.Logic.HOL.RecursiveSpacePredicate.Contextual
+
+end

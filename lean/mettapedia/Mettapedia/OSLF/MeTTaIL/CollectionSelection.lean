@@ -1,6 +1,8 @@
-import Mathlib.Data.List.Perm.Basic
-import Mathlib.Data.List.Nodup
-import Mathlib.Data.List.Enum
+module
+
+public import Mathlib.Data.List.Perm.Basic
+public import Mathlib.Data.List.Nodup
+public import Mathlib.Data.List.Enum
 
 /-!
 # Residual collections for matching and contextual reduction
@@ -15,6 +17,8 @@ and membership equality for sets. Set completeness assumes a duplicate-free
 carrier, as supplied by canonicalization. It permits any presentation of the
 residual and returns an equivalent representative.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

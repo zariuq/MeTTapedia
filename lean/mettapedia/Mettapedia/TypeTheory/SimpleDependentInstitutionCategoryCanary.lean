@@ -1,5 +1,7 @@
-import Mettapedia.Logic.InstitutionCategory
-import Mettapedia.TypeTheory.SimpleDependentInstitutionBridge
+module
+
+public import Mettapedia.Logic.InstitutionCategory
+public import Mettapedia.TypeTheory.SimpleDependentInstitutionBridge
 
 /-!
 # Simple-to-dependent route in the category of institutions
@@ -9,6 +11,9 @@ objects whose native signature categories differ.  It cannot be inverted:
 a two-sided inverse would put every dependent family in the constant-family
 image, contradicting the checked varying-Boolean-family discriminator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

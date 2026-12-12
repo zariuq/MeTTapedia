@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFlexPair
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidual
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFlexPair
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidual
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # A flexible pair decreases the finite active model potential
@@ -12,6 +14,8 @@ Unrelated active declarations are preserved, and their carrier may be
 infinite. The selected equation supplies the factorization for the entire
 retained problem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

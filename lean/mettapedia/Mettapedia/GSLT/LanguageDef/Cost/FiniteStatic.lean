@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteInteractionValidation
-import Mettapedia.GSLT.LanguageDef.StructuralCoproduct
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteInteractionValidation
+public import Mettapedia.GSLT.LanguageDef.StructuralCoproduct
 
 /-!
 # Static equations over finite continuation decoration
@@ -12,6 +14,9 @@ generated namespaces; equation admission is not an assumed closure field.
 The output retains the selected funded interaction and all source equations.
 Coverage of other source rewrite rules is a separate obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

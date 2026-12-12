@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingVisit
-import Mettapedia.Machines.TIsa.StoreInstructions.IndexedPremisePostings
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingVisit
+public import Mettapedia.Machines.TIsa.StoreInstructions.IndexedPremisePostings
 
 /-!
 # Fetched enumeration of an entire posting window
@@ -9,6 +11,9 @@ order. A proof trace identifies the intermediate state of
 each observed occurrence; the program does not allocate
 that trace or rewrite the occurrence array.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionDerivation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionDerivation
 
 /-!
 # A complete generator for ground superposition, and the complete given-clause loop
@@ -21,6 +23,8 @@ The given-clause loop (`Loop`) is refutationally complete for any sound and comp
 
 The generator is classical: it lists conclusions by deciding the side conditions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

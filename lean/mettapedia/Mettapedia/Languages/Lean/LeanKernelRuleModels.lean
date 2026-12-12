@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Micromath.Kernel
+module
+
+public import Mettapedia.Languages.Micromath.Kernel
+
+@[expose] public section
 
 /-
 # LeanKernelRuleModels: Formal Admission Boundary, 20-Rule Abstract Judgment Calculus,

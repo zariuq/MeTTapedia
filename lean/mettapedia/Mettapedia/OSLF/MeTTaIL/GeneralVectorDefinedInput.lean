@@ -1,9 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorInstanceAgreement
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorInstanceAgreement
 
 /-! A constructor/vector instance with no free variables supplies every
 input capture. Missing substitutions remain visible free variables, so an
 encoded closed source cannot silently mask them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

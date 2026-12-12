@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.NamedStaticAdequacy
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.CongruenceKeys
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexSteps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.NamedStaticAdequacy
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.CongruenceKeys
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexSteps
 
 /-!
 # Reading π's patterns back as named processes
@@ -19,6 +21,9 @@ translation is the normal form, opened at the names of the variables free in it 
 - A. Charguéraud, *The Locally Nameless Representation*, Journal of Automated Reasoning
   49(3):363–408, 2012 (opening/closing correspondence between de Bruijn indices and fresh names).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -505,41 +510,46 @@ theorem piParList_equivalent {free : FreeTypeContext} {bound : List TypeExpr} : 
       exact .trans _ _ _ unflat (.trans _ _ _ firstPart (.trans _ _ _ restPart
         (piPar_equivalent_bag firstNormalTyped restTyped)))
 
-theorem binder_none {free : FreeTypeContext} {bound : List TypeExpr} {label : String} {arguments : List Pattern}
-    {binder : Option String} {body : Pattern} (typed : HasType piCalc free bound (.apply label arguments) (.base "Proc"))
-    (object : isObjectPattern (.apply label arguments) = true) (member : .lambda binder body ∈ arguments) :
-    binder = none := by
-  have canonical := (metadata_of_typed (block := piBlock) _ typed object).1 ⟨_, rfl⟩
+theorem binder_none {label : String} {arguments : List Pattern} {binder : Option String} {body : Pattern}
+    (canonical : (Pattern.apply label arguments).hasCanonicalBinderMetadata = true)
+    (member : .lambda binder body ∈ arguments) : binder = none := by
   simp only [Pattern.hasCanonicalBinderMetadata,
     Mettapedia.GSLT.LanguageDef.BagNormalForm.hasCanonicalBinderMetadataList_iff] at canonical
   have lambdaCanonical := canonical _ member
   simp only [Pattern.hasCanonicalBinderMetadata, Bool.and_eq_true, Option.isNone_iff_eq_none] at lambdaCanonical
   exact lambdaCanonical.1
 
-/-- **A named process of the process sort is equivalent to its normal form**, which has the process sort. -/
+/-- **A named process of the process sort without binder display names is equivalent to its normal form**, which
+has the process sort. The normal form names no binder; the static theory relates a restriction's display name to none
+(through scope extrusion), but not an input's, so a process with display names is not in general equivalent to it. -/
 theorem normal_equivalent {free : FreeTypeContext} : ∀ (size : Nat) {bound : List TypeExpr} {pattern : Pattern},
     sizeOf pattern < size → HasType piCalc free bound pattern (.base "Proc") → isObjectPattern pattern = true →
-    Named pattern = true →
+    pattern.hasCanonicalBinderMetadata = true → Named pattern = true →
       HasType piCalc free bound (normal pattern) (.base "Proc") ∧
         EquationEquiv (engineBasePremises RelationEnv.empty) piCalc pattern (normal pattern)
-  | 0, _, _, small, _, _, _ => absurd small (Nat.not_lt_zero _)
-  | size + 1, bound, pattern, small, typed, object, named => by
+  | 0, _, _, small, _, _, _, _ => absurd small (Nat.not_lt_zero _)
+  | size + 1, bound, pattern, small, typed, object, canonical, named => by
       have inputStep : ∀ {channel : Pattern} {binder : Option String} {body : Pattern},
           sizeOf body < size →
           HasType piCalc free bound (.apply "PiInp" [channel, .lambda binder body]) (.base "Proc") →
           isObjectPattern (.apply "PiInp" [channel, .lambda binder body]) = true →
+          (Pattern.apply "PiInp" [channel, .lambda binder body]).hasCanonicalBinderMetadata = true →
           Named body = true →
           binder = none ∧
             HasType piCalc free bound (.apply "PiInp" [channel, .lambda none (normal body)]) (.base "Proc") ∧
             EquationEquiv (engineBasePremises RelationEnv.empty) piCalc body (normal body) :=
-        fun {channel binder body} smaller inTyped inObj bodyNamed => by
-          have binderIs := binder_none (binder := binder) (body := body) inTyped inObj (by simp)
+        fun {channel binder body} smaller inTyped inObj inCanonical bodyNamed => by
+          have binderIs := binder_none (binder := binder) (body := body) inCanonical (by simp)
           subst binderIs
           obtain ⟨channelTyped, bodyTyped⟩ := listener_parts inTyped
           have bodyObject : isObjectPattern body = true := by
             simp only [isObjectPattern, isObjectPatternList, Bool.and_true, Bool.and_eq_true] at inObj
             exact inObj.2
-          obtain ⟨normalTyped, equivalent⟩ := normal_equivalent size smaller bodyTyped bodyObject bodyNamed
+          have bodyCanonical : body.hasCanonicalBinderMetadata = true := by
+            simp [Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList] at inCanonical
+            exact inCanonical.2
+          obtain ⟨normalTyped, equivalent⟩ := normal_equivalent size smaller bodyTyped bodyObject bodyCanonical
+            bodyNamed
           obtain ⟨_, member, labelIs, notBare, typeIs, _⟩ := hasType_apply_inversion inTyped
           have params := (params_of_label member).1 labelIs.symm
           have rebuilt := HasType.constructor (free := free) (bound := bound)
@@ -555,24 +565,27 @@ theorem normal_equivalent {free : FreeTypeContext} : ∀ (size : Nat) {bound : L
         have members := members_of_bag (block := piBlock) typed
         exact piParList_equivalent elements fun element member =>
           ⟨members element member, normal_equivalent size (sizeOf_lt_of_collection_mem small member)
-            (members element member) (bag_objects object element member)
+            (members element member) (bag_objects object element member) (canonical_member canonical member)
             (namedList_iff.mp elementsNamed element member)⟩
-      · have binderIs := restriction_binder (block := piBlock) typed
-        subst binderIs
+      · obtain rfl := binder_none_of_canonical (block := piBlock) canonical
         have bodyObject : isObjectPattern body = true := by rwa [isObject_restriction] at object
         obtain ⟨normalTyped, equivalent⟩ := normal_equivalent size (sizeOf_lt_of_nu small)
-          (restriction_typed typed) bodyObject bodyNamed
+          (restriction_typed typed) bodyObject (restriction_canonical (block := piBlock) canonical) bodyNamed
         simp only [normal]
         have filled := equationEquiv_fill (.apply "PiNu" [] (.lambda none .hole) []) equivalent
         exact ⟨restrict_typed (block := piBlock) normalTyped, by simpa [OneHoleContext.fill] using filled⟩
-      · obtain ⟨rfl, rebuilt, equivalent⟩ := inputStep (sizeOf_lt_of_inp small) typed object bodyNamed
+      · obtain ⟨rfl, rebuilt, equivalent⟩ := inputStep (sizeOf_lt_of_inp small) typed object canonical bodyNamed
         simp only [normal]
         have filled := equationEquiv_fill (.apply "PiInp" [channel] (.lambda none .hole) []) equivalent
         exact ⟨rebuilt, by simpa [OneHoleContext.fill] using filled⟩
       · have inputTyped := replicate_argument_typed (block := piRepBlock) typed
         have inputObject : isObjectPattern (.apply "PiInp" [channel, .lambda binder body]) = true := by
           simpa only [isObjectPattern, isObjectPatternList, Bool.and_true] using object
-        obtain ⟨rfl, rebuilt, equivalent⟩ := inputStep (sizeOf_lt_of_rep small) inputTyped inputObject bodyNamed
+        have inputCanonical : (Pattern.apply "PiInp" [channel, .lambda binder body]).hasCanonicalBinderMetadata =
+            true := by
+          simpa [Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList] using canonical
+        obtain ⟨rfl, rebuilt, equivalent⟩ := inputStep (sizeOf_lt_of_rep small) inputTyped inputObject inputCanonical
+          bodyNamed
         simp only [normal]
         have filled := equationEquiv_fill
           (.apply "PiRep" [] (.apply "PiInp" [channel] (.lambda none .hole) []) []) equivalent

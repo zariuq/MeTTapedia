@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.TypedApplyReflection
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypedApplyReflection
 
 /-!
 # Executing represented typed argument states
@@ -9,6 +11,9 @@ preserves the ordered event list and every retained outcome at the same
 transition budget. It is a constructed instance for the typed application
 component, with its finite leaf services still explicit.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,12 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingValueDeclaration
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadSorts
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingValueDeclaration
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadSorts
+import all Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadSorts
+import all Mettapedia.GSLT.Compilation.EvaluationArrowValue
+import all Mettapedia.GSLT.Compilation.EvaluationBindingSourceFrames
+import all Mettapedia.GSLT.Compilation.EvaluationBindingSourceReader
+import all Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 
 /-! # Sort inference for an administrative binding-value row
 
@@ -9,6 +16,9 @@ occurs outside the binder. Both controls have the same object and
 continuation signature. The public row sorter reconstructs their context
 using these source positions.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL
@@ -22,8 +32,11 @@ open LanguageDef.SchemaSortInference
 open private root_type find_decl complete_reading from Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadSorts
 open private represented_value params_found from Mettapedia.GSLT.Compilation.EvaluationBindingSourceFrames
 open private canonical extended from Mettapedia.GSLT.Compilation.EvaluationBindingSourceReader
-open private sortCtors from Mettapedia.GSLT.Compilation.EvaluationMachineLowering
-open private operand continuation apart rawArrowRule from Mettapedia.GSLT.Compilation.EvaluationArrowValue
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (sortCtors)
+open private apart from Mettapedia.GSLT.Compilation.EvaluationArrowValue
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.Administration (rawArrowRule)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.Administration (continuation)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.Administration (operand)
 
 namespace ValueSorts
 open ValueDeclaration (side context row)
@@ -81,13 +94,14 @@ def Exit.label (e : Exit) (n : Layout) (head : String) := match e with
   | .value => n.stem ++ "Value_" ++ head
   | .ready => n.stem ++ "Ready_" ++ head
 
-private theorem control_member (exit : Exit) {l : LanguageDef} (s : Spec) {sort : String} (decl : sort ∈ l.typeNames)
+protected theorem control_member (exit : Exit) {l : LanguageDef} (s : Spec) {sort : String} (decl : sort ∈ l.typeNames)
     {h : String} (inside : h ∈ [(layout l).eval sort,exit.target (layout l) sort]) :
     controlCtor (layout l) h sort ∈ (rowPresentation l s).terms := by
   apply fixed_member decl
   rcases List.mem_cons.mp inside with rfl | rest
   · simp [controlCtor,sortCtors]
   · obtain rfl := List.mem_singleton.mp rest; cases exit <;> simp [Exit.target,controlCtor,sortCtors]
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.ValueSorts (control_member)
 
 theorem control_lookup_for (exit : Exit) {l target : LanguageDef} (s : Spec) (valid : l.validate = [])
     (terms : target.terms = (rowPresentation l s).terms) {sort : String} (decl : sort ∈ l.typeNames)

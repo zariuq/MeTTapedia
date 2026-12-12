@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.TermModel.Domain
-import Mettapedia.Logic.HOL.Semantics.Henkin
+module
+
+public import Mettapedia.Logic.HOL.TermModel.Domain
+public import Mettapedia.Logic.HOL.Semantics.Henkin
 
 /-!
 # Realization relation for the canonical Henkin general model
@@ -18,6 +20,8 @@ fragment is cut out by `adm = representability`.  This file sets up:
 The denotational model (`constDen` at arrow types) and the fundamental lemma are
 built on top of these.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 namespace ClosedTheorySet

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.IssuedNames
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActivationScopes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.IssuedNames
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActivationScopes
 
 /-!
 # Activation scopes are issued names
@@ -25,6 +27,8 @@ For issued names, the ledger's obligation to account for every live name is the 
 can mention it. For scopes, that invariant is the remaining obligation, not a result of this
 module.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

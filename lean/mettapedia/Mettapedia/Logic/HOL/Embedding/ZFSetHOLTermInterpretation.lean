@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetSimpleTypeInterpretation
-import Mettapedia.Logic.HOL.Embedding.ZFSetLiftedUniverseClosure
-import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseInterpretation
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetSimpleTypeInterpretation
+public import Mettapedia.Logic.HOL.Embedding.ZFSetLiftedUniverseClosure
+public import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseInterpretation
 
 /-!
 # Original HOL terms interpreted by actual set operations
@@ -17,6 +19,8 @@ signatures below; no second Henkin model or assumed adequacy instance is
 introduced. The universe constant retains exactly its earlier lower-level
 cofinal-inaccessible hypothesis.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

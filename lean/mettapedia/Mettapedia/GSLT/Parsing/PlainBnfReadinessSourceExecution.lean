@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfProductiveSourceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfNullableSourceExecution
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfProductiveSourceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfNullableSourceExecution
 
 /-!
 # Authored discovery readiness
@@ -10,6 +12,9 @@ combined language is an ordered composition of translated source occurrences,
 not a provider returning a precomputed readiness answer. Exact bounded answer
 lists are the observation; physical generated/native agreement is separate.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfReadinessSourceExecution
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceMixedTermSemantics
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.NativeTraceBetaInstantiation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceMixedTermSemantics
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.NativeTraceBetaInstantiation
 
 /-!
 # Componentwise substitution into the existing mixed trace judgment
@@ -13,6 +15,9 @@ trace products by literal family equality and value equality.
 The beta result retains the supplied body and argument at their shared domain.
 It does not assert preservation for arbitrary raw denotation derivations.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

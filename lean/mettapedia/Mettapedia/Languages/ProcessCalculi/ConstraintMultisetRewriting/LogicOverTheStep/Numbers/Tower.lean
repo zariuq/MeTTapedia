@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.NumberLens
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.NumberLens
 
 /-!
 # The numeric tower as types of the value lens, and its closure table
@@ -51,6 +53,8 @@ are asked about their answers (`PreservesPartial`).
 The rationals column holds for every operation because every value is rational; the content of
 that column is the domain: the quotient and the remainder decline a value that is not whole.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

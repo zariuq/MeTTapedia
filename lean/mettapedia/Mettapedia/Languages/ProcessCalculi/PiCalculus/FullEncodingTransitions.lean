@@ -1,6 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingTransitions
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingNotSignatureMap
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingTransitions
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingNotSignatureMap
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation
 
 /-!
 # The full encoding does not follow a step under a restriction in one step
@@ -17,6 +20,9 @@ one step of the full encoding, even up to structural congruence: every term
 reached in one step has at least as many inputs and outputs as the source,
 and the full encoding of the reduct has fewer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

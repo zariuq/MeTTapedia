@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.CoreList.Contract
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.CoreList.Contract
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
 /-!
 # HE expressions manifest the core list
@@ -7,6 +9,8 @@ import Mettapedia.Languages.MeTTa.OSLFCore.Atom
 HE's sequence operators read the elements of an expression. Their list
 contract does not require another dialect's term representation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

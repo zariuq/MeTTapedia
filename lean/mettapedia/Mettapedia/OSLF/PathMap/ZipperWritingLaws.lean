@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.PathMap.Zipper
-import Mettapedia.OSLF.PathMap.Core
-import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
-import Mettapedia.OSLF.PathMap.Trie.TriePathMapInstance
+module
+
+public import Mettapedia.OSLF.PathMap.Zipper
+public import Mettapedia.OSLF.PathMap.Core
+public import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
+public import Mettapedia.OSLF.PathMap.Trie.TriePathMapInstance
 
 /-!
 # ZipperWriting Mutation Laws
@@ -21,6 +23,8 @@ Closes the Rust `write_zipper.rs` formalization gap.
 - PathMap crate: `write_zipper.rs`
 - Zipper.lean: `PathMapLatticeInPlace`, `AlgebraicStatus`
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap
 
@@ -56,7 +60,7 @@ class InPlaceMeetSubtractRestrict (α : Type*) where
 
 /-! ## §4: Concrete FTrie In-Place Instance -/
 
-private def ftrieInPlaceOp {V : Type*} [BEq V] (op : FTrie V → FTrie V → FTrie V)
+def ftrieInPlaceOp {V : Type*} [BEq V] (op : FTrie V → FTrie V → FTrie V)
     (a b : FTrie V) : FTrie V × AlgebraicStatus :=
   let result := op a b
   if result == a then (result, .identity)

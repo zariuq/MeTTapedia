@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingSortedReadout
-import Mettapedia.OSLF.Syntax.BindingEquationFamilyModel
-import Mettapedia.OSLF.Syntax.SortedConstructorCongruences
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingSortedReadout
+public import Mettapedia.OSLF.Syntax.BindingEquationFamilyModel
+public import Mettapedia.OSLF.Syntax.SortedConstructorCongruences
 
 /-!
 # Scoped binding equations in the context-indexed constructor algebra
@@ -11,6 +13,9 @@ constructor congruence. Both the equation relation and complete argument
 families are compared, without choosing representatives or imposing a size
 condition on the equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

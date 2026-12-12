@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MM0.HOLKernelBindingRules
-import Mettapedia.Languages.MM0.Kernel.RegularSubstitution
-import Mettapedia.Languages.MM0.Kernel.SingleBoundSubstitution
-import Mettapedia.Languages.MM0.Kernel.TwoBoundSubstitution
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelBindingRules
+public import Mettapedia.Languages.MM0.Kernel.RegularSubstitution
+public import Mettapedia.Languages.MM0.Kernel.SingleBoundSubstitution
+public import Mettapedia.Languages.MM0.Kernel.TwoBoundSubstitution
 
 /-!
 # Checked MM0 HOL binding and substitution applications
@@ -14,6 +16,8 @@ apart target names and both bodies. These are applications of the maintained
 rules; constructing source alpha and simultaneous-substitution proofs is a
 further step.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

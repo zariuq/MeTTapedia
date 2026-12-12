@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.PathMap.ZipperExecution
+module
+
+public import Mettapedia.OSLF.PathMap.ZipperExecution
 
 /-!
 # Flat Zipper Instance — Concrete ZipperIterationSound
@@ -12,6 +14,9 @@ root, always at leaf, no children), and `toNextVal` simply advances the list
 head.  This serves as a reference implementation for Codex's Rust PathMap
 zipper.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.FlatZipperInstance
 

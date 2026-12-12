@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentControls
 
 /-!
 # Closed solutions, separate from symbolic solvability
@@ -34,6 +36,8 @@ Control (`Consumer.copy`): at the frame `x : g → g`, which `λx.x` inhabits, a
 closed-admitted. The negative control over the candidate's universe tower is in
 `DependentClosedTower`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

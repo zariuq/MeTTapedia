@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.LaneSpecializations.BagInstances
-import Mathlib.Data.Set.Finite.List
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CommutativeMatching
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.LaneSpecializations.BagInstances
+public import Mathlib.Data.Set.Finite.List
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CommutativeMatching
 
 /-!
 # Unification against the matcher specification
@@ -44,6 +46,8 @@ unifier, not one per ground instance, so the bag of answers of a `match` against
 counts representatives. Two answers of one occurrence that are instances of each other would be
 counted twice; minimality up to instantiation (`MinimalFor`) is what forbids it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

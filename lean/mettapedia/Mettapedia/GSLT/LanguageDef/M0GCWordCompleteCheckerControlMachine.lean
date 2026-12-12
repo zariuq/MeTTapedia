@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.M0GCCompleteReplayControlMachine
-import Mettapedia.GSLT.LanguageDef.M0GCWordCheckerBoundaryMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.M0GCCompleteReplayControlMachine
+public import Mettapedia.GSLT.LanguageDef.M0GCWordCheckerBoundaryMachine
 
 /-!
 # Complete word-loaded certificate-checker control for M0GC
@@ -19,6 +21,9 @@ Pancake/Clight/C program, verified object code, OS, or hardware model.  A
 backend must replace these representations and the budget prepass by proved
 refinements while preserving this terminal observation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

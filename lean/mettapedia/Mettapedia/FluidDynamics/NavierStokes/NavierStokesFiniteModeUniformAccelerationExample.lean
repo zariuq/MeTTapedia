@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeShearPressureMomentumObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeShearPressureMomentumObstruction
 
 /-!
 # Positive uniform-acceleration finite-mode reconstruction example.
@@ -6,6 +8,9 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeShearPressure
 This module isolates the explicit constant-in-space acceleration mode whose
 coordinate pressure closes the reconstructed Navier-Stokes momentum equation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullCastTrace
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullCastTrace
 
 /-!
 # Pull casts on a complete family of valid types
@@ -9,6 +11,9 @@ ordered list of failed occurrences. The old single-presentation batch
 judgment is recovered in its domain; it does not account for a genuine
 multi-frame match family or a semantic limit.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

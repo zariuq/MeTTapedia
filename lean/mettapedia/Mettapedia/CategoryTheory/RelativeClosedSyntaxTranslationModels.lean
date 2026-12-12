@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationInterpretation
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationClosed
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxClosedModels
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationInterpretation
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationClosed
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxClosedModels
 
 /-!
 # Model restriction along complete expression translations
@@ -11,6 +13,9 @@ complete target expressions, and local declaration realization is earned.
 Complete model cells restrict by actual precomposition and the independently
 proved evaluator comparison. The comparison is natural on these whole cells.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

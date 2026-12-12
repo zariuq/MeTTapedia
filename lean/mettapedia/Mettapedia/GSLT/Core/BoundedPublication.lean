@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.DemandExecution
-import Mettapedia.Algorithms.CertifiedFiniteChoice
+module
+
+public import Mettapedia.GSLT.Core.DemandExecution
+public import Mettapedia.Algorithms.CertifiedFiniteChoice
 
 /-!
 # Certified publication from a partially explored weighted search
@@ -13,6 +15,8 @@ monotone along generated successors.  These imply bounds for every future
 answer, including answers on an infinite search.  A buffered minimum may be
 published when it beats all residual bounds, independently of expansion order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

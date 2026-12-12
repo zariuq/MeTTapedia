@@ -1,4 +1,6 @@
-import Mettapedia.CognitiveArchitecture.MetaMo.Dynamics
+module
+
+public import Mettapedia.CognitiveArchitecture.MetaMo.Dynamics
 
 /-!
 # MetaMo Autonomy-Floor Dynamics
@@ -16,6 +18,9 @@ Conceptual note:
   theorem available without introducing a separate stochastic perturbation
   calculus.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.MetaMo
 

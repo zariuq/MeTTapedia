@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.TemporalPrefixVerdicts
-import Mathlib.Computability.DFA
+module
+
+public import Mettapedia.GSLT.Compilation.TemporalPrefixVerdicts
+public import Mathlib.Computability.DFA
 
 /-! # Streaming a future-LTL verdict
 
@@ -8,6 +10,9 @@ tracks continuations satisfying the formula and the other tracks its
 negation. A new report advances each set once. A query policy can
 recognize any chosen subset of the four verdicts.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.TemporalVerdictMonitor
 
 open Mettapedia.Logic.FutureLTL
@@ -27,7 +32,7 @@ instance memoryDecidableEq (X : Type) [DecidableEq X] {P : Type} [DecidableEq P]
 def initial (start : Finset X) (f : Formula P) : Memory X f :=
   (productStarts start f,productStarts start (.neg f))
 
-private def advance (next : X → Finset X) (read : X → P → Bool) (g : Formula P)
+def advance (next : X → Finset X) (read : X → P → Bool) (g : Formula P)
     (current : Finset (X × State g)) (report : X → Bool) :=
   (current.filter (fun x => report x.1)).biUnion (productNext next read g)
 

@@ -5,10 +5,17 @@ Proofs for the compiler-profile specialization pass.  The base theorem is
 developed before the stateful specialization lifecycle: it relates the
 generic `callDyn` execution to the direct call emitted by the real IR rewrite.
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Specialize
-import Mettapedia.Languages.MeTTa.PLeaTTa.Semantics
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Unification
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Reachability
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Specialize
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Semantics
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Unification
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Reachability
+import all Init.Data.Repr
+meta import Mettapedia.Languages.MeTTa.PLeaTTa.Machine
+meta import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom
+
+@[expose] public section
 
 -- The closed machine fixtures expose semireducible state and signature fields.
 set_option backward.isDefEq.respectTransparency false
@@ -7097,7 +7104,6 @@ theorem attemptSpecializeCall_preserves_constructed
             simpa [committed] using hchecked
         simp [hrollback, hcondition]
         exact hconstructed
-  all_goals simp
   exact hconstructed
 
 /-- Two clauses have identical resolution heads and related bodies. -/
@@ -7405,7 +7411,7 @@ theorem ResolvedArgsAltRel.unify_eq
         unifyB_callHead_of_args_denote_same b leftArgs rightArgs res params
           result hargs⟩
 
-private def activateGoals (c : Conf) (goals : List Goal) (b : Subst) : Conf :=
+def activateGoals (c : Conf) (goals : List Goal) (b : Subst) : Conf :=
   { c with cur := some (goals, b) }
 
 /-- Once a paired resolution branch is activated against the same background
@@ -8154,7 +8160,8 @@ theorem runClean_callDyn_defined_eq_direct (prog : Prog)
       runClean prog gt (fuel + 1)
         { c with cur := some (Goal.call f args res :: rest, b) } none := by
   have hterminal : c.isTerminalB = false := by
-    simp [Conf.isTerminalB, hcur]
+    change (c.cur.isNone && c.alts.isEmpty) = false
+    simp [hcur]
   have hstep : step prog gt fuel c =
       { c with cur := some (Goal.call f args res :: rest, b) } := by
     unfold step
@@ -8162,8 +8169,10 @@ theorem runClean_callDyn_defined_eq_direct (prog : Prog)
     simp [hhead, hregistered]
   have hclean : stepClean prog gt (fuel + 1) c =
       .progressed { c with cur := some (Goal.call f args res :: rest, b) } := by
-    simp [stepClean, hcur, hstep]
-  simp [runClean, hterminal, Conf.limitReachedB, hclean]
+    unfold stepClean
+    simp [hcur, hstep]
+  conv_lhs => unfold runClean
+  simp [hterminal, Conf.limitReachedB, hclean]
 
 /-- Under a realized captured binding, the actual callable-head rewrite from
     `callDyn` to a defined direct call is one genuine generic-path step. -/
@@ -8235,7 +8244,8 @@ theorem runClean_callDyn_builtin_eq_direct (prog : Prog)
       runClean prog gt (fuel + 1)
         { c with cur := some (Goal.bin op args res :: rest, b) } none := by
   have hterminal : c.isTerminalB = false := by
-    simp [Conf.isTerminalB, hcur]
+    change (c.cur.isNone && c.alts.isEmpty) = false
+    simp [hcur]
   have hstep : step prog gt fuel c =
       { c with cur := some (Goal.bin op args res :: rest, b) } := by
     unfold step
@@ -8243,8 +8253,10 @@ theorem runClean_callDyn_builtin_eq_direct (prog : Prog)
     simp [hhead, hunregistered, hbuiltin]
   have hclean : stepClean prog gt (fuel + 1) c =
       .progressed { c with cur := some (Goal.bin op args res :: rest, b) } := by
-    simp [stepClean, hcur, hstep]
-  simp [runClean, hterminal, Conf.limitReachedB, hclean]
+    unfold stepClean
+    simp [hcur, hstep]
+  conv_lhs => unfold runClean
+  simp [hterminal, Conf.limitReachedB, hclean]
 
 /-- The builtin arm of the actual callable-head rewrite has the same
     one-step/fuel-shifted convergence property. -/
@@ -9960,7 +9972,8 @@ theorem runClean_callDyn_partial_eq_redispatch (prog : Prog)
             Goal.callDyn (Atom.sym base) (bound ++ args) res :: rest, b) }
           none := by
   have hterminal : c.isTerminalB = false := by
-    simp [Conf.isTerminalB, hcur]
+    change (c.cur.isNone && c.alts.isEmpty) = false
+    simp [hcur]
   have hstep : step prog gt fuel c =
       { c with cur := some (
           Goal.callDyn (Atom.sym base) (bound ++ args) res :: rest, b) } := by
@@ -9971,8 +9984,10 @@ theorem runClean_callDyn_partial_eq_redispatch (prog : Prog)
       .progressed
         { c with cur := some (
             Goal.callDyn (Atom.sym base) (bound ++ args) res :: rest, b) } := by
-    simp [stepClean, hcur, hstep]
-  simp [runClean, hterminal, Conf.limitReachedB, hclean]
+    unfold stepClean
+    simp [hcur, hstep]
+  conv_lhs => unfold runClean
+  simp [hterminal, Conf.limitReachedB, hclean]
 
 /-- The two generic dispatch steps for a partial-defined function converge
     to the same direct goal as profile lowering, with exact ordered execution
@@ -10105,7 +10120,7 @@ theorem runClean_denoted_callDyn_partial_builtin_eq_runtimeDirect
 
 /-! ## Executable base-case witness over the actual clause rewrite -/
 
-private structure WorldObservation where
+structure WorldObservation where
   answers : List Atom
   selfAtoms : List Atom
   spaceAtoms : List (Atom × List Atom)
@@ -10120,7 +10135,7 @@ private structure WorldObservation where
   typeDecls : List (Atom × Atom)
 deriving BEq
 
-private def observeRun (outcome : RunOutcome) : WorldObservation :=
+def observeRun (outcome : RunOutcome) : WorldObservation :=
   let c := runOutcomeConf outcome
   { answers := c.answers
     selfAtoms := c.world.selfAtoms
@@ -10135,22 +10150,22 @@ private def observeRun (outcome : RunOutcome) : WorldObservation :=
     tableCache := c.world.tableCache
     typeDecls := c.world.typeDecls }
 
-private def baseParentClause : Clause :=
+def baseParentClause : Clause :=
   { params := [Atom.var "hof", Atom.var "x"]
     result := Atom.var "result"
     body := [Goal.callDyn (Atom.var "hof") [Atom.var "x"]
       (Atom.var "result")] }
 
-private def baseSpecializedClause : Clause :=
+def baseSpecializedClause : Clause :=
   specializeClauseGuarded (fun name => name == "g") (fun _ => false)
     [("hof", Atom.sym "g")] baseParentClause
 
-private def baseTargetClause (answer : Int) (marker : String) : Clause :=
+def baseTargetClause (answer : Int) (marker : String) : Clause :=
   { params := [Atom.var "targetArg"]
     result := Atom.gnd (.int answer)
     body := [Goal.wact "add-atom" [Atom.sym marker] (Atom.var "effectResult")] }
 
-private def baseWorld : PWorld :=
+def baseWorld : PWorld :=
   { progClauses :=
       [("f", baseParentClause),
        ("f_Spec_[g]", baseSpecializedClause),
@@ -10159,7 +10174,7 @@ private def baseWorld : PWorld :=
     knownHeads := ["f", "f_Spec_[g]", "g"]
     knownArities := [("f", 2), ("f_Spec_[g]", 2), ("g", 1)] }
 
-private def baseConf (head : String) : Conf :=
+def baseConf (head : String) : Conf :=
   { cur := some
       ([Goal.call head [Atom.sym "g", Atom.sym "input"] (Atom.var "answer")], [])
     alts := []
@@ -10167,7 +10182,7 @@ private def baseConf (head : String) : Conf :=
     counter := 10
     qterm := Atom.var "answer" }
 
-private def baseProg : Prog :=
+def baseProg : Prog :=
   { clauses := [], facts := [], typeDecls := [] }
 
 -- Executable check over the actual guarded-head rewrite.  The two target
@@ -10178,12 +10193,12 @@ private def baseProg : Prog :=
 #guard observeRun (runClean baseProg [] 100 (baseConf "f") none) ==
   observeRun (runClean baseProg [] 100 (baseConf "f_Spec_[g]") none)
 
-private def finiteTargetClause (answer marker : String) : Clause :=
+def finiteTargetClause (answer marker : String) : Clause :=
   { params := [Atom.var "targetArg"]
     result := Atom.sym answer
     body := [Goal.wact "add-atom" [Atom.sym marker] (Atom.var "effectResult")] }
 
-private def finiteSpecializedClause (g : String) : Clause :=
+def finiteSpecializedClause (g : String) : Clause :=
   specializeClauseGuarded (fun name => name == g) (fun _ => false)
     [("hof", Atom.sym g)] baseParentClause
 
@@ -10197,7 +10212,7 @@ private theorem finiteSpecializedClause_eq (g : String) :
     specializationGuards, baseParentClause, specializeCallableHeadGoals,
     specializeCallableHeadGoal, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.apply, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup]
 
-private def finiteWorld (g answer marker : String) : PWorld :=
+def finiteWorld (g answer marker : String) : PWorld :=
   { progClauses :=
       [("f", baseParentClause),
        ("f_Spec", finiteSpecializedClause g),
@@ -10209,7 +10224,7 @@ private def finiteWorld (g answer marker : String) : PWorld :=
     (g answer marker : String) :
     (finiteWorld g answer marker).clauseIndexReady = false := rfl
 
-private def finiteConf (g input answer marker head : String) : Conf :=
+def finiteConf (g input answer marker head : String) : Conf :=
   { cur := some
       ([Goal.call head [Atom.sym g, Atom.sym input] (Atom.var "answer")], [])
     alts := []
@@ -10217,7 +10232,7 @@ private def finiteConf (g input answer marker head : String) : Conf :=
     counter := 10
     qterm := Atom.var "answer" }
 
-private def advance : Nat → Conf → Conf
+def advance : Nat → Conf → Conf
   | 0, c => c
   | n + 1, c => advance n (step baseProg [] 100 c)
 
@@ -10278,7 +10293,7 @@ private theorem generic_parent_resolution (g input answer marker : String)
     step baseProg [] 100 (finiteConf g input answer marker "f") =
       genericAfterParentResolution g input answer marker := by
   simp [finiteConf, finiteWorld, genericAfterParentResolution, prefixConf,
-    genericParentGoals, baseParentClause, finiteSpecializedClause_eq, step,
+    genericParentGoals, baseParentClause, finiteSpecializedClause_eq, step.eq_def,
     PWorld.clausesOf, PWorld.canTableCall, PWorld.isTabled,
     resolveAlts, prologMatchCompatList, prologMatchCompat,
     freshenResolutionClause, resolutionFreshSuffix,
@@ -10389,7 +10404,7 @@ private theorem generic_parent_binding (g input answer marker : String) :
       genericAfterParentBinding g input answer marker := by
   simp [genericAfterParentResolution, genericAfterParentBinding, prefixConf,
     genericParentGoals, finiteWorld, baseParentClause,
-    finiteSpecializedClause_eq, step, generic_parent_unify,
+    finiteSpecializedClause_eq, step.eq_def, generic_parent_unify,
     generic_parent_trim]
 
 private theorem specialized_parent_binding (g input answer marker : String) :
@@ -10397,7 +10412,7 @@ private theorem specialized_parent_binding (g input answer marker : String) :
       specializedAfterParentBinding g input answer marker := by
   simp [specializedAfterParentResolution, specializedAfterParentBinding,
     prefixConf, specializedParentGoals, finiteWorld, baseParentClause,
-    finiteSpecializedClause_eq, step, specialized_parent_unify,
+    finiteSpecializedClause_eq, step.eq_def, specialized_parent_unify,
     specialized_parent_trim]
 
 private theorem specialized_guard (g input answer marker : String) :
@@ -10405,7 +10420,7 @@ private theorem specialized_guard (g input answer marker : String) :
       specializedAfterGuard g input answer marker := by
   simp [specializedAfterParentBinding, specializedAfterGuard, prefixConf,
     specializedParentSubst, genericParentSubst, finiteWorld,
-    baseParentClause, finiteSpecializedClause_eq, step, unifyB, unifyTopExact,
+    baseParentClause, finiteSpecializedClause_eq, step.eq_def, unifyB, unifyTopExact,
     Atom.size,
     Mettapedia.Languages.MeTTa.PLeaTTa.Source.Unify.unifyTopWith, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Unify.unifyRoundsWith,
     Mettapedia.Languages.MeTTa.PLeaTTa.Source.Unify.decomposeAllWith, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Unify.decomposeEqWith,
@@ -10440,7 +10455,7 @@ private theorem specialized_parent_resolution (g input answer marker : String)
     step baseProg [] 100 (finiteConf g input answer marker "f_Spec") =
       specializedAfterParentResolution g input answer marker := by
   simp [finiteConf, finiteWorld, specializedAfterParentResolution, prefixConf,
-    specializedParentGoals, baseParentClause, finiteSpecializedClause_eq, step,
+    specializedParentGoals, baseParentClause, finiteSpecializedClause_eq, step.eq_def,
     PWorld.clausesOf, PWorld.canTableCall, PWorld.isTabled,
     resolveAlts, prologMatchCompatList, prologMatchCompat,
     freshenResolutionClause, resolutionFreshSuffix,
@@ -10454,7 +10469,7 @@ private theorem generic_dispatch (g input answer marker : String) :
       genericAfterDispatch g input answer marker := by
   simp [genericAfterParentBinding, genericAfterDispatch, prefixConf,
     genericParentSubst, finiteWorld, baseParentClause,
-    finiteSpecializedClause_eq, step, PWorld.isRegisteredHead,
+    finiteSpecializedClause_eq, step.eq_def, PWorld.isRegisteredHead,
     Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup]
 
 private theorem generic_target_resolution (g input answer marker : String)
@@ -10465,7 +10480,7 @@ private theorem generic_target_resolution (g input answer marker : String)
   have hfsg : "f_Spec" ≠ g := Ne.symm hgs
   simp [genericAfterDispatch, genericAfterTargetResolution, targetGoals,
     prefixConf, genericParentSubst, finiteWorld, baseParentClause,
-    finiteSpecializedClause_eq, finiteTargetClause, step, PWorld.clausesOf,
+    finiteSpecializedClause_eq, finiteTargetClause, step.eq_def, PWorld.clausesOf,
     PWorld.canTableCall, PWorld.isTabled, resolveAlts,
     prologMatchCompatList, prologMatchCompat, freshenResolutionClause,
     resolutionFreshSuffix, renameAtomSuffix,
@@ -10482,7 +10497,7 @@ private theorem specialized_target_resolution (g input answer marker : String)
   have hfsg : "f_Spec" ≠ g := Ne.symm hgs
   simp [specializedAfterGuard, specializedAfterTargetResolution,
     targetGoals, prefixConf, specializedParentSubst, finiteWorld,
-    baseParentClause, finiteSpecializedClause_eq, finiteTargetClause, step,
+    baseParentClause, finiteSpecializedClause_eq, finiteTargetClause, step.eq_def,
     PWorld.clausesOf, PWorld.canTableCall, PWorld.isTabled, resolveAlts,
     prologMatchCompatList, prologMatchCompat, freshenResolutionClause,
     resolutionFreshSuffix, renameAtomSuffix,
@@ -10535,7 +10550,7 @@ private theorem generic_target_binding (g input answer marker : String) :
       commonAfterTargetBinding g answer marker := by
   simp [genericAfterTargetResolution, commonAfterTargetBinding, targetGoals,
     prefixConf, finiteWorld, baseParentClause, finiteSpecializedClause_eq,
-    step, generic_target_unify, genericTargetSubst,
+    step.eq_def, generic_target_unify, genericTargetSubst,
     trimFor_target_effect_generic]
 
 private theorem specialized_target_binding (g input answer marker : String) :
@@ -10544,7 +10559,7 @@ private theorem specialized_target_binding (g input answer marker : String) :
       commonAfterTargetBinding g answer marker := by
   simp [specializedAfterTargetResolution, commonAfterTargetBinding,
     targetGoals, prefixConf, finiteWorld, baseParentClause,
-    finiteSpecializedClause_eq, step, specialized_target_unify,
+    finiteSpecializedClause_eq, step.eq_def, specialized_target_unify,
     specializedTargetSubst, trimFor_target_effect_specialized]
 
 /-- One-binding guarded-base simulation for arbitrary concrete function,
@@ -10574,7 +10589,7 @@ theorem baseCase_continuation_convergence (g input answer marker : String)
 
 /-! ## Ordered multiplicity for an arbitrary concrete target family -/
 
-private def orderedTargetClause (input answer : String) : Clause :=
+def orderedTargetClause (input answer : String) : Clause :=
   { params := [Atom.sym input]
     result := Atom.sym answer
     body := [] }
@@ -10583,7 +10598,7 @@ private def orderedTargetClause (input answer : String) : Clause :=
     (orderedTargetClause input answer).params.length = 1 := by
   rfl
 
-private def orderedWorld (g input : String) (answers : List String) : PWorld :=
+def orderedWorld (g input : String) (answers : List String) : PWorld :=
   { progClauses :=
       [("f", baseParentClause),
        ("f_Spec", finiteSpecializedClause g)] ++
@@ -10626,7 +10641,7 @@ private theorem orderedWorld_canTableCall_false (g input : String)
     (orderedWorld g input answers).canTableCall f args = false := by
   simp [orderedWorld, PWorld.canTableCall, PWorld.isTabled]
 
-private def orderedConf (g input head : String) (answers : List String) : Conf :=
+def orderedConf (g input head : String) (answers : List String) : Conf :=
   { cur := some
       ([Goal.call head [Atom.sym g, Atom.sym input] (Atom.var "answer")], [])
     alts := []
@@ -10684,7 +10699,7 @@ private theorem ordered_generic_parent_resolution (g input : String)
       orderedGenericAfterParentResolution g input answers := by
   simp [orderedConf, orderedGenericAfterParentResolution,
     orderedPrefixConf, genericParentGoals, baseParentClause,
-    step, orderedWorld_clauses_f,
+    step.eq_def, orderedWorld_clauses_f,
     orderedWorld_canTableCall_false, resolveAlts,
     prologMatchCompatList, prologMatchCompat, freshenResolutionClause,
     resolutionFreshSuffix, renameAtomSuffix,
@@ -10699,7 +10714,7 @@ private theorem ordered_specialized_parent_resolution (g input : String)
       orderedSpecializedAfterParentResolution g input answers := by
   simp [orderedConf, orderedSpecializedAfterParentResolution,
     orderedPrefixConf, specializedParentGoals,
-    finiteSpecializedClause_eq, step, orderedWorld_clauses_fSpec,
+    finiteSpecializedClause_eq, step.eq_def, orderedWorld_clauses_fSpec,
     orderedWorld_canTableCall_false, resolveAlts,
     prologMatchCompatList, prologMatchCompat, freshenResolutionClause,
     resolutionFreshSuffix, renameAtomSuffix,
@@ -10715,7 +10730,7 @@ private theorem ordered_generic_parent_binding (g input : String)
       orderedGenericAfterParentBinding g input answers := by
   simp [orderedGenericAfterParentResolution, orderedGenericAfterParentBinding,
     orderedPrefixConf, genericParentGoals, orderedWorld, baseParentClause,
-    finiteSpecializedClause_eq, step, generic_parent_unify,
+    finiteSpecializedClause_eq, step.eq_def, generic_parent_unify,
     generic_parent_trim]
 
 private theorem ordered_specialized_parent_binding (g input : String)
@@ -10726,7 +10741,7 @@ private theorem ordered_specialized_parent_binding (g input : String)
   simp [orderedSpecializedAfterParentResolution,
     orderedSpecializedAfterParentBinding, orderedPrefixConf,
     specializedParentGoals, orderedWorld, baseParentClause,
-    finiteSpecializedClause_eq, step, specialized_parent_unify,
+    finiteSpecializedClause_eq, step.eq_def, specialized_parent_unify,
     specialized_parent_trim]
 
 private theorem ordered_specialized_guard (g input : String)
@@ -10736,7 +10751,7 @@ private theorem ordered_specialized_guard (g input : String)
       orderedSpecializedAfterGuard g input answers := by
   simp [orderedSpecializedAfterParentBinding, orderedSpecializedAfterGuard,
     orderedPrefixConf, specializedParentSubst, genericParentSubst,
-    orderedWorld, baseParentClause, finiteSpecializedClause_eq, step, unifyB,
+    orderedWorld, baseParentClause, finiteSpecializedClause_eq, step.eq_def, unifyB,
     unifyTopExact, Atom.size, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Unify.unifyTopWith,
     Mettapedia.Languages.MeTTa.PLeaTTa.Source.Unify.unifyRoundsWith, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Unify.decomposeAllWith,
     Mettapedia.Languages.MeTTa.PLeaTTa.Source.Unify.decomposeEqWith,
@@ -10748,7 +10763,7 @@ private theorem ordered_generic_dispatch (g input : String)
     step baseProg [] 100 (orderedGenericAfterParentBinding g input answers) =
       orderedGenericAfterDispatch g input answers := by
   simp [orderedGenericAfterParentBinding, orderedGenericAfterDispatch,
-    orderedPrefixConf, genericParentSubst, step, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup,
+    orderedPrefixConf, genericParentSubst, step.eq_def, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup,
     orderedWorld, PWorld.isRegisteredHead, hgf, hgs]
 
 private def orderedTargetGoals (input answer : String) : List Goal :=
@@ -10844,6 +10859,9 @@ private def orderedChoiceConf (g input : String) (all : List String)
         qterm := Atom.var "answer"
         answers := found }
 
+private theorem barrierCount_body {Binding : Type} (alts : List (Alt Binding)) :
+    barrierCount alts = alts.foldl barrierCountStep 0 := rfl
+
 private theorem ordered_generic_target_resolution (g input answer : String)
     (rest : List String) (hgf : g ≠ "f") (hgs : g ≠ "f_Spec") :
     step baseProg [] 100
@@ -10853,9 +10871,9 @@ private theorem ordered_generic_target_resolution (g input answer : String)
   have hx : subst (genericParentSubst g input) (Atom.var "x#r10") =
       Atom.sym input := by
     simp [genericParentSubst, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup]
-  simp [orderedGenericAfterDispatch, orderedPrefixConf, step,
+  simp [orderedGenericAfterDispatch, orderedPrefixConf, step.eq_def,
     orderedWorld_canTableCall_false, orderedWorld_clauses_g, hgf, hgs,
-    orderedChoiceConf, orderedAlt, orderedTargetGoals, hx, barrierDepth, barrierCount]
+    orderedChoiceConf, orderedAlt, orderedTargetGoals, hx, barrierDepth, barrierCount_body]
   rw [show orderedTargetClause input answer ::
       rest.map (orderedTargetClause input) =
       (answer :: rest).map (orderedTargetClause input) by rfl]
@@ -10873,9 +10891,9 @@ private theorem ordered_specialized_target_resolution
   have hx : subst (specializedParentSubst input) (Atom.var "x#r10") =
       Atom.sym input := by
     simp [specializedParentSubst, Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup]
-  simp [orderedSpecializedAfterGuard, orderedPrefixConf, step,
+  simp [orderedSpecializedAfterGuard, orderedPrefixConf, step.eq_def,
     orderedWorld_canTableCall_false, orderedWorld_clauses_g, hgf, hgs,
-    orderedChoiceConf, orderedAlt, orderedTargetGoals, hx, barrierDepth, barrierCount]
+    orderedChoiceConf, orderedAlt, orderedTargetGoals, hx, barrierDepth, barrierCount_body]
   rw [show orderedTargetClause input answer ::
       rest.map (orderedTargetClause input) =
       (answer :: rest).map (orderedTargetClause input) by rfl]
@@ -10929,13 +10947,13 @@ private theorem ordered_choice_generic_two_steps (g input answer : String)
         (Atom.sym answer :: found) := by
   cases rest with
   | nil =>
-      simp [advance, orderedChoiceConf, orderedTargetGoals, step,
+      simp [advance, orderedChoiceConf, orderedTargetGoals, step.eq_def,
         ordered_generic_target_unify, orderedGenericTargetSubst,
         trimFor_ordered_target_generic,
         Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup]
       rw [pull_of_two_barriers (h := rfl) (hb := rfl)]
   | cons next tail =>
-      simp [advance, orderedChoiceConf, orderedTargetGoals, orderedAlt, step,
+      simp [advance, orderedChoiceConf, orderedTargetGoals, orderedAlt, step.eq_def,
         ordered_generic_target_unify, orderedGenericTargetSubst,
         trimFor_ordered_target_generic,
         Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup]
@@ -10950,13 +10968,13 @@ private theorem ordered_choice_specialized_two_steps
         (Atom.sym answer :: found) := by
   cases rest with
   | nil =>
-      simp [advance, orderedChoiceConf, orderedTargetGoals, step,
+      simp [advance, orderedChoiceConf, orderedTargetGoals, step.eq_def,
         ordered_specialized_target_unify, orderedSpecializedTargetSubst,
         trimFor_ordered_target_specialized,
         Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup]
       rw [pull_of_two_barriers (h := rfl) (hb := rfl)]
   | cons next tail =>
-      simp [advance, orderedChoiceConf, orderedTargetGoals, orderedAlt, step,
+      simp [advance, orderedChoiceConf, orderedTargetGoals, orderedAlt, step.eq_def,
         ordered_specialized_target_unify, orderedSpecializedTargetSubst,
         trimFor_ordered_target_specialized,
         Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup]

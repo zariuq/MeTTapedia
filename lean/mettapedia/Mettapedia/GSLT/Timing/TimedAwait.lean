@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Timing.ClockModels
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ScopeExtrusion
+module
+
+public import Mettapedia.GSLT.Timing.ClockModels
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ScopeExtrusion
 
 /-!
 # A timed `await` is a choice whose second arm is a deadline
@@ -54,6 +56,9 @@ clock model's business. The semantics of the `await` itself has no clock in it.
   takes. That is the late completion that `TimeoutUnknown` matches by identifier: a timeout
   resumes the continuation with "unknown", never with "failed".
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

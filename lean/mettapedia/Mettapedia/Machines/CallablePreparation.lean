@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Retained signatures do not certify missing workers
@@ -15,6 +17,8 @@ or native pointer safety. Exact identity/arity matching and immutable signature
 publication are separate laws in CallableArityCache; current execution
 authority and owned return transfer retain their existing obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

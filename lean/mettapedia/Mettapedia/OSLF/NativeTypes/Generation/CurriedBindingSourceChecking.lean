@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedBindingSourceCoverage
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedBindingSourceCoverage
 
 /-!
 # Executable decoding of authored binding inhabitants
@@ -7,6 +9,9 @@ The decoder reads original constructor indices, base sorts and declared binder
 spines. Successful values carry their exact original pattern readback. Coverage
 is proved from the independent scoped typing and canonical object judgments.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

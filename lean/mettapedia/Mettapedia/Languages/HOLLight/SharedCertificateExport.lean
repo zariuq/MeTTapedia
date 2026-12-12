@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.ProofExecution
-import Lean.Data.Json
+module
+
+public import Mettapedia.Languages.HOLLight.ProofExecution
+public import Lean.Data.Json
 
 /-!
 # Shared tables for native certificate export
@@ -15,6 +17,9 @@ Symbol provenance is supplied by the separately replayed declaration history,
 as in the existing native format. This projection is not a source identity or
 an independent declaration-admission procedure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.HOLLight.SharedCertificateExport
@@ -42,7 +47,7 @@ inductive NamedNode where
   | abstraction (name type body : Nat)
   deriving BEq, Hashable
 
-private def nums (values : List Nat) : Json := toJson values
+def nums (values : List Nat) : Json := toJson values
 
 def TypeNode.json : TypeNode → Json
   | .variable name => .arr #[toJson 0, toJson name]

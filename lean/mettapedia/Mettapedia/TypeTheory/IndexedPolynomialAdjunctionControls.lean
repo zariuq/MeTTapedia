@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.IndexedPolynomialAdjunction
-import Mettapedia.TypeTheory.IndexedPolynomialInterpretationControls
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialAdjunction
+public import Mettapedia.TypeTheory.IndexedPolynomialInterpretationControls
 
 /-!
 # Free-algebra adjunction on genuine indexed method plans
@@ -9,6 +11,8 @@ typed child. Multiplication substitutes an entire method plan into that child;
 the counit reconstructs both method steps. Different input evidence remains
 distinguishable, and erasing the method increments is not an algebra morphism.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

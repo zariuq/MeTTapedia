@@ -1,6 +1,50 @@
-import Mettapedia.GSLT.LanguageDef.RegexUnicodeProjection
-import Mettapedia.GSLT.LanguageDef.RegexTextIngress
-import Mettapedia.GSLT.LanguageDef.RegexSourceObservation
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexUnicodeProjection
+public import Mettapedia.GSLT.LanguageDef.RegexTextIngress
+public import Mettapedia.GSLT.LanguageDef.RegexSourceObservation
+
+public meta import Mettapedia.GSLT.LanguageDef.RegexUnicodeProjection
+import all Mettapedia.GSLT.LanguageDef.RegexUnicodeProjection
+public meta import Mettapedia.GSLT.LanguageDef.RegexTextIngress
+import all Mettapedia.GSLT.LanguageDef.RegexTextIngress
+public meta import Mettapedia.GSLT.LanguageDef.RegexSourceObservation
+import all Mettapedia.GSLT.LanguageDef.RegexSourceObservation
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Termination
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Raw pattern text, Unicode projection and winning source observations
@@ -84,7 +128,7 @@ theorem text_selected_valid {input : Term} {text : List Char}
 
 namespace Controls
 
-private def emptyCatalog : Catalog := ⟨"no-properties-needed", fun _ => none, []⟩
+def emptyCatalog : Catalog := ⟨"no-properties-needed", fun _ => none, []⟩
 
 theorem raw_unicode_literal_projects_to_its_source_pattern :
     RegexTextIngress.Parsed (['λ'].utf8Encode) (RegexScalarSyntax.Controls.rootLiteral 955) ∧
@@ -111,3 +155,5 @@ end Controls
 #print axioms text_selected_valid
 
 end Mettapedia.GSLT.LanguageDef.RegexUnicodePipeline
+
+end

@@ -16,7 +16,7 @@ results from Carmo & Jones (2002), pp. 293ff.
 - §3 Bridge relations (conditional ↔ actual/ideal obligation)
 -/
 
-public section
+@[expose] public section
 
 namespace Mettapedia.Logic.DDLPlus.Theorems
 

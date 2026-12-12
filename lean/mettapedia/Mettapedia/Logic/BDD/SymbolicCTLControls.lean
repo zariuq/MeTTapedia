@@ -1,8 +1,12 @@
-import Mettapedia.Logic.BDD.SymbolicCTL
-import Mettapedia.Logic.BDD.DecisionTable
+module
+
+public import Mettapedia.Logic.BDD.SymbolicCTL
+public import Mettapedia.Logic.BDD.DecisionTable
 
 /-! Executed symbolic CTL controls: least versus greatest iteration, pause
 versus false, deadlock policy, and shared decision-table interpretation. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -19,8 +23,8 @@ def emptyProgram : Certified 1 (truth 1) := ⟨[], by simp⟩
 def stutterProgram : Certified 1 (truth 1) :=
   ⟨totalize [], by intro rule _ state _ _; rfl⟩
 
-private def allStates : Diagram 1 := truth 1
-private def bitZero : Diagram 1 := bit 0
+def allStates : Diagram 1 := truth 1
+def bitZero : Diagram 1 := bit 0
 
 local macro "compute_ctl" : tactic => `(tactic|
   simp [untilRun, globallyRun, untilOp, globallyOp, advance, Result.frame, Result.finished,

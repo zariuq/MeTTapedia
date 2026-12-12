@@ -1,5 +1,7 @@
-import Mathlib.Order.CompleteLattice.Basic
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Tree
+module
+
+public import Mathlib.Order.CompleteLattice.Basic
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Tree
 
 /-!
 # The stores of a tree of worlds as a spatial constraint system
@@ -29,6 +31,8 @@ The constraints of the step are the stores of equations at a frame, read through
 `models_known_iff` says that what a world of a tree knows (`Tree.known`) is the join of the stores
 above it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

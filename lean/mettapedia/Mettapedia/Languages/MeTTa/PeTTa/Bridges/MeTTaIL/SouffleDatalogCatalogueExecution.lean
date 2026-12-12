@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SouffleDatalogFrontendExecution
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogCatalogueUniqueness
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSelectedSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SouffleDatalogFrontendExecution
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogCatalogueUniqueness
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSelectedSource
 
 /-! A checked complete singleton unfiltered catalogue fixes the raw grammar's
 program meaning. This theorem retains its explicit empty-filter premise;
 the declared reserved-word policy needs the selected-source adequacy join. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

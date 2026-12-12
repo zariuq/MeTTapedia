@@ -1,4 +1,6 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureJointInformation
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureJointInformation
 
 /-!
 # Uniform feature-information controls
@@ -8,6 +10,8 @@ machine premises. A fixed duplication program gives arbitrarily large
 compressible sources, so the shortest-feature family is not empty. Negative
 controls retain the shortest-feature and uniform-constant boundaries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

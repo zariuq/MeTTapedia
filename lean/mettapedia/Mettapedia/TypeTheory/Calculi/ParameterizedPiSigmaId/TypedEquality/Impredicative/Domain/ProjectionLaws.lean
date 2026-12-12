@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Families
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Families
 
 /-!
 # The η-laws of the projections, and the projection onto the universe of codes
@@ -46,6 +48,8 @@ through its typed observations are too (`typeGenerated_former`). So decoding a
 code by the function that projects onto the universe of codes returns the code
 (`app_churchId_codes`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

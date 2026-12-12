@@ -1,7 +1,9 @@
-import Mathlib.CategoryTheory.Functor.FullyFaithful
-import Mettapedia.GSLT.LanguageDef.CanonicalConstructorSupport
-import Mettapedia.GSLT.LanguageDef.CanonicalSection
-import Mettapedia.GSLT.LanguageDef.CostStatic
+module
+
+public import Mathlib.CategoryTheory.Functor.FullyFaithful
+public import Mettapedia.GSLT.LanguageDef.CanonicalConstructorSupport
+public import Mettapedia.GSLT.LanguageDef.CanonicalSection
+public import Mettapedia.GSLT.LanguageDef.CostStatic
 
 /-!
 # Wrappable and continued interactive GSLTs
@@ -20,6 +22,9 @@ retyping data.  Continued morphisms also commute with canonicalization and
 are injective on canonical keys.  The forgetful functors forget object
 structure but no morphism action.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

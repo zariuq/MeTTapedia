@@ -1,11 +1,17 @@
-import Mettapedia.GSLT.Compilation.ErlangOperandMachine
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.GSLT.Compilation.ErlangOperandMachine
+import all Mettapedia.GSLT.Compilation.ErlangOperandMachine
+public import Batteries.Tactic.OpenPrivate
 
 /-! # Operand-return evidence for the real subtraction arena
 
 Both literal instructions return a single lexical value at any pending
 continuation. They supply the child evidence of the general traversal law.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option maxRecDepth 8192
 set_option maxHeartbeats 6000000
@@ -17,12 +23,12 @@ open Mettapedia.GSLT.LanguageDef.ModuleFormat
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.OSLF.MeTTaIL.Match (Bindings applyBindings)
 open private instance_step checkRow from Mettapedia.GSLT.Compilation.ErlangOperandMachine
-private abbrev app (name : String) (args : List Pattern := []) : Pattern := .apply name args
+protected abbrev app (name : String) (args : List Pattern := []) : Pattern := .apply name args
 
 open OperandEvaluationOrder.Controls (independent)
 open ErlangCompilation (compileInstruction code literal)
 
-private def prepared : ErlangCompilation.Prepared := ⟨independent,0,{ErlangCompilation.baseLanguage with
+def prepared : ErlangCompilation.Prepared := ⟨independent,0,{ErlangCompilation.baseLanguage with
   name := "ErlangIndexedMachine"
   «rewrites» := ErlangCompilation.baseLanguage.rewrites ++
     [compileInstruction 0 (.literal (.integer 11)),compileInstruction 1 (.literal (.integer 4)),
@@ -41,7 +47,7 @@ theorem actual_subtraction_arena : ErlangCompilation.prepare independent = .ok p
   rw [subtraction_valid]
   rfl
 
-private abbrev compiled := ErlangContinuationRules.install prepared.compiled
+abbrev compiled := ErlangContinuationRules.install prepared.compiled
 
 /-- The public generator on the concrete subtraction arena succeeds at either
 order and preserves the reader's diagnostic on malformed text. -/
@@ -97,8 +103,8 @@ service is called. The child-return hypothesis is discharged by the two
 actual literal instruction rows. -/
 theorem subtraction_operands (o : Order) (base : BasePremiseEvaluator) (environment rest : Pattern) :
     ∃ original, Runs base o compiled
-      (start (app "ErBuildPrimitive" [app "ErSubtract"]) (codeList.encode [code 0,code 1]) environment rest)
-      (build (app "ErBuildPrimitive" [app "ErSubtract"])
+      (start (Controls.app "ErBuildPrimitive" [Controls.app "ErSubtract"]) (codeList.encode [code 0,code 1]) environment rest)
+      (build (Controls.app "ErBuildPrimitive" [Controls.app "ErSubtract"])
         (valueList.encode [literal (.integer 11),literal (.integer 4)]) environment original rest) := by
   let answer := fun c : Pattern => if c = code 0 then literal (.integer 11) else literal (.integer 4)
   have different : code 1 ≠ code 0 := by decide +kernel
@@ -110,6 +116,6 @@ theorem subtraction_operands (o : Order) (base : BasePremiseEvaluator) (environm
       simpa only [answer,ite_eq_right different] using Relation.ReflTransGen.single (literal_second o base environment frame)
   refine ⟨valueList.encode (((o.visit [code 0,code 1]).map answer).reverse),?_⟩
   simpa only [List.map_cons,List.map_nil,answer,ite_eq_left rfl,ite_true,ite_eq_right different] using
-    lexical_operands compiled base o (app "ErBuildPrimitive" [app "ErSubtract"]) environment rest answer
+    lexical_operands compiled base o (Controls.app "ErBuildPrimitive" [Controls.app "ErSubtract"]) environment rest answer
       [code 0,code 1] fire
 end Mettapedia.GSLT.Compilation.ErlangOperandMachine.Controls

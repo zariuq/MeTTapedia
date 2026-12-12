@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.ArrowDiagrams
-import Mathlib.CategoryTheory.Types.Basic
+module
+
+public import Mettapedia.CategoryTheory.ArrowDiagrams
+public import Mathlib.CategoryTheory.Types.Basic
 
 /-!
 # Both components matter in the arrow presentation
@@ -9,6 +11,8 @@ identical public codomain maps and different maps on the Boolean evidence.
 The length-one diagram comparison retains that difference and both
 endpoint maps; codomain projection alone loses it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

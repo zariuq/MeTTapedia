@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Megalodon.HenkinTermInterpretation
+module
+
+public import Mettapedia.Languages.Megalodon.HenkinTermInterpretation
 
 /-!
 # Inversion of successful native term erasure
@@ -9,6 +11,8 @@ proof irrelevant. These statements concern exact syntax, not normalization or
 semantic equality. The successful-erasure restriction matters because the
 additional HOL connectives intentionally have no native constructor image.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

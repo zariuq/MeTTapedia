@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Validity
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Reduction
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.AlgorithmSoundness
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Validity
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Reduction
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.AlgorithmSoundness
 
 /-!
 # Inversion for the annotated judgment, from injectivity of the type formers
@@ -25,6 +27,8 @@ From it, as for the unannotated judgment (`Normalization/Preservation.lean`):
 * a typed term is never stuck: no application of a non-abstraction and no
   projection of a non-pair is typed (`CStuck.not_typed`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.Parsing.ClassAwareCatalogueValidation
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareCatalogueValidation
 
 /-! Complete catalogues retain alternatives and repeated child choices.
 Missing results, substituted duplicates, and unfinished cyclic extraction
 remain distinguishable outcomes. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

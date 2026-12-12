@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.WiderContextualWPolynomialReindexing
+module
+
+public import Mettapedia.TypeTheory.WiderContextualWPolynomialReindexing
 
 /-!
 # Complete polynomial action between independent result universes
@@ -6,6 +8,9 @@ import Mettapedia.TypeTheory.WiderContextualWPolynomialReindexing
 A cross-universe natural map acts on every future branch. Its action
 commutes with all actual restriction and future-prefix readouts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayHigherOrderApplicationControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedHigherOrderFamily
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayIdentityFamilySubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayHigherOrderApplicationControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedHigherOrderFamily
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayIdentityFamilySubstitution
+import all Init.Prelude
 
 /-!
 # A dependent family after independently computed function and argument
@@ -12,6 +15,9 @@ environments. A checked identity family is then instantiated with each
 distinct raw application using its retained certificate. A forged function
 certificate remains rejected after family instantiation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -31,13 +37,13 @@ open ZFSetReplayHigherOrderApplicationControls
 
 universe u
 
-private abbrev u0 : Tower.Head := .sort Tower.zero
+abbrev u0 : Tower.Head := .sort Tower.zero
 private abbrev u1 : Tower.Head := .sort (.succ Tower.zero)
-private abbrev familyLevel : Tower.Head := .sort (.succ Tower.zero)
-private abbrev Replay (n : Nat) := Code Tower.Head NoConversion n
+abbrev familyLevel : Tower.Head := .sort (.succ Tower.zero)
+protected abbrev Replay (n : Nat) := Code Tower.Head NoConversion n
 
 def family : Tower.Tm 3 := .id (.head u0) (.var 0) (.var 0)
-def familyCode : Replay 3 := .idForm familyLevel .headType .var .var
+def familyCode : ZFSetReplayHigherOrderFamilyControls.Replay 3 := .idForm familyLevel .headType .var .var
 
 theorem family_checked :
     check Tower.rules noConversionCheck (.snoc context (.head u0)) family
@@ -148,10 +154,10 @@ theorem checked_higher_order_dependent_proofs
       family (.head familyLevel) originalApplication familyCode originalApplicationCode
     let leftProofCode := Code.instantiate noConversionRename noConversionSubstitute
       (.refl (.var 0)) family computedApplication
-      (.reflIntro (.head u0) (.var : Replay 3)) computedApplicationCode
+      (.reflIntro (.head u0) (.var : ZFSetReplayHigherOrderFamilyControls.Replay 3)) computedApplicationCode
     let rightProofCode := Code.instantiate noConversionRename noConversionSubstitute
       (.refl (.var 0)) family originalApplication
-      (.reflIntro (.head u0) (.var : Replay 3)) originalApplicationCode
+      (.reflIntro (.head u0) (.var : ZFSetReplayHigherOrderFamilyControls.Replay 3)) originalApplicationCode
     ∃ valid : Environment.{u} 2 → Prop,
       assembleContext heads constants contextCode context = some valid ∧
       check Tower.rules noConversionCheck context
@@ -208,10 +214,10 @@ theorem checked_higher_order_dependent_proofs
   exact ⟨by simpa only [leftSame, rightSame] using agree env admitted,
     leftMember env, rightMember env⟩
 
-def forgedFunctionApplicationCode : Replay 2 :=
+def forgedFunctionApplicationCode : ZFSetReplayHigherOrderFamilyControls.Replay 2 :=
   .appElim (.head u0) (.head u0) .headType computedArgumentCode
 
-def forgedFamilyInstance : Replay 2 :=
+def forgedFamilyInstance : ZFSetReplayHigherOrderFamilyControls.Replay 2 :=
   Code.instantiate noConversionRename noConversionSubstitute
     family (.head familyLevel) computedApplication familyCode forgedFunctionApplicationCode
 

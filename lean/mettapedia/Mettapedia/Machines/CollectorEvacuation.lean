@@ -1,6 +1,9 @@
-import Mettapedia.Logic.Relation.FiniteReachability
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.Finset.Sort
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Logic.Relation.FiniteReachability
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Finset.Sort
 
 /-!
 # Finite graph evacuation with separate tracing and relocation
@@ -18,6 +21,8 @@ publishes no target graph.  These are abstract collector contracts, not a
 verification claim about a particular memory allocator or C implementation.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.CollectorEvacuation
@@ -32,7 +37,8 @@ inductive AtomPayload where
   | spelledSymbol (spelling : String)
   | variable (identity : Nat)
   | expression
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.CollectorEvacuation.AtomPayload
 
 /-- Whether the atom has a non-payload field available for inline forwarding. -/
 def inlineAvailable : AtomPayload → Bool
@@ -41,7 +47,8 @@ def inlineAvailable : AtomPayload → Bool
 
 inductive ForwardingStorage where
   | inline | sideTable
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.CollectorEvacuation.ForwardingStorage
 
 def requiredStorage (payload : AtomPayload) : ForwardingStorage :=
   if inlineAvailable payload then .inline else .sideTable
@@ -55,13 +62,15 @@ structure SourceGraph (Source : Type u) (Label : Type v) where
 
 structure Target where
   index : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.CollectorEvacuation.Target
 
 structure Entry (Source : Type u) where
   source : Source
   target : Target
   storage : ForwardingStorage
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.CollectorEvacuation.Entry
 
 /-- The logical copy map ignores the physical forwarding representation. -/
 def lookup {Source : Type u} [DecidableEq Source] (source : Source) :
@@ -587,7 +596,8 @@ theorem mem_successors_of_mem_children (graph : SourceGraph Source Label)
 structure TargetNode (Label : Type v) where
   payload : AtomPayload
   children : List (Label × Target)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.CollectorEvacuation.TargetNode
 
 structure TargetGraph (Label : Type v) where
   nodes : List (Target × TargetNode Label)
@@ -792,7 +802,8 @@ theorem completeNode_children_map_relocatedOrZero (graph : SourceGraph Source La
 
 inductive EvacuationFailure where
   | allocation | incompleteRelocation
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.CollectorEvacuation.EvacuationFailure
 
 inductive EvacuationResult (Source : Type u) (Label : Type v) where
   | failed (failure : EvacuationFailure)

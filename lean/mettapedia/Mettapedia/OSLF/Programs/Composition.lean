@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Scope.Holonomy
-import Mettapedia.GSLT.Logic.ObserverPresheafControls
-import Mettapedia.OSLF.Programs.Completion
+module
+
+public import Mettapedia.GSLT.Scope.Holonomy
+public import Mettapedia.GSLT.Logic.ObserverPresheafControls
+public import Mettapedia.OSLF.Programs.Completion
 
 /-!
 # Composing partial programs: joint completions and global sections
@@ -53,6 +55,9 @@ exactly when W5's amalgamation holds (`jointlyRealisable_iff_amalgamates`), the
 Beck–Chevalley condition along forgetting.  Positive and negative instances:
 `Independent.jointlyRealisable`, `Incompatible.not_jointlyRealisable`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

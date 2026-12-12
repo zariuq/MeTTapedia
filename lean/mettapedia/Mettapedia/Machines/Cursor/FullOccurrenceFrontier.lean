@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Cursor.OccurrenceMerge
-import Mathlib.Order.Interval.Finset.Nat
+module
+
+public import Mettapedia.Machines.Cursor.OccurrenceMerge
+public import Mathlib.Order.Interval.Finset.Nat
 
 /-!
 # Full occurrence frontiers as bounded sequences
@@ -16,6 +18,8 @@ valid for overlapping leaves or stale coordinates; both have failing controls.
 These are transition and coverage laws, not a proof of the native index's
 representation invariant, C memory safety, or compiled instruction counts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -66,7 +70,7 @@ def referenceHom : Hom counterProvider OccurrenceMerge.referenceProvider where
     by_cases live : state.next < state.ceiling
     · have nonempty : (residual state).Nonempty := Finset.nonempty_Ico.mpr live
       simp only [counterProvider, OccurrenceMerge.referenceProvider, live,
-        nonempty, if_true, dite_true]
+        nonempty, ite_true, dite_true]
       rw [residual_min state live]
       congr 1
       exact Nat.Ico_succ_left_eq_erase_Ico

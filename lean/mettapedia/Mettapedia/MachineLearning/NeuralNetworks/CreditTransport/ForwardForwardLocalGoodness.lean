@@ -1,7 +1,9 @@
-import Mathlib.Analysis.SpecialFunctions.Sigmoid
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Tactic
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ForwardForwardObjectiveDecomposition
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Sigmoid
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Tactic
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ForwardForwardObjectiveDecomposition
 
 /-!
 # Forward-Forward local goodness
@@ -36,6 +38,8 @@ plausibility, memory superiority, or equivalence to backpropagation.
 Source artifact SHA-256:
 `059f700a44f78227bfd8f6219b5460484502985808ff1e23874be4f53b468e4f`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Syntax
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Syntax
 
 /-!
 # The reference small-step semantics of the core
@@ -43,6 +45,8 @@ alternative writes a space another one reads (`ExampleRace`): what a program ans
 the bags of its quiescent runs (`Outcomes`). A live alternative that cannot move waits; it is not an
 answer and not a failure, and `Observation.observe` shows it with its reason.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

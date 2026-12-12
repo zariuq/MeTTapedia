@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HostingStyles.SpacesAndRegions.Stored
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Check
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Admission
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Verification
+module
+
+public import Mettapedia.Logic.HostingStyles.SpacesAndRegions.Stored
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Check
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Admission
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Verification
 
 /-!
 # The candidate of spaces and regions runs MM0's kernel
@@ -31,6 +33,8 @@ with its proof, whose 343 steps are replayed in Lean's kernel
 whose sort is not declared reaches the refusal and no theory
 (`admission_refusal_atom`, `admission_refusal_atom_no_theory`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

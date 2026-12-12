@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.RhoScopePairReceipts
-import Mettapedia.OSLF.Framework.RhoScopeBoundedDecision
-import Mettapedia.OSLF.Syntax.RhoQuotedParallelLists
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopePairReceipts
+public import Mettapedia.OSLF.Framework.RhoScopeBoundedDecision
+public import Mettapedia.OSLF.Syntax.RhoQuotedParallelLists
 
 /-!
 # Complete constructed scope receipts at a supplied finite depth
@@ -11,6 +13,9 @@ data contain the actual source process premises and child certificates; a
 separate induction proves presence exactly at semantic bounded membership.
 The selection is a declared search order, not uniqueness of scope evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

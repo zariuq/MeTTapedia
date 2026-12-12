@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.DemandReachability
+module
+
+public import Mettapedia.GSLT.Compilation.DemandReachability
 
 /-! # Breadth-first expansion of newly discovered object rows
 
@@ -6,6 +8,9 @@ A positive reachability query at a fixed clause fuel has a fixed ordered
 successor list for each state. Every state that reached an earlier round
 has already contributed all its successors. Expanding just the new states
 produces the same list, including its order of first discovery. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DemandFrontier
 variable {X : Type} [DecidableEq X]

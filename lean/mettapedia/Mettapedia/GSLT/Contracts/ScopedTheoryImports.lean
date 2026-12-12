@@ -1,6 +1,8 @@
-import Mettapedia.Machines.ReadOnlyQuery
-import Mettapedia.GSLT.Contracts.TheoryViews
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mettapedia.Machines.ReadOnlyQuery
+public import Mettapedia.GSLT.Contracts.TheoryViews
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Scoped operations and protected imports
@@ -17,6 +19,9 @@ These are not necessarily the definitions written under one head.
 Authority evidence may be part of a reply; equality of the resulting
 reply alone does not mint authority to change an actual declaration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -140,14 +145,14 @@ inductive BindingTag where
   | number
   deriving DecidableEq
 
-private def top : Environment Port BindingTag :=
+def top : Environment Port BindingTag :=
   fun slot => if slot = .helper then none else some .literal
 
-private def child : Environment Port BindingTag
+def child : Environment Port BindingTag
   | .compare => some .number
   | _ => none
 
-private def asked : Program Port (Option BindingTag) Bool :=
+def asked : Program Port (Option BindingTag) Bool :=
   .read .compare fun response =>
     let one := Literal.integer 1
     let oneAgain := Literal.dyadic 2 1

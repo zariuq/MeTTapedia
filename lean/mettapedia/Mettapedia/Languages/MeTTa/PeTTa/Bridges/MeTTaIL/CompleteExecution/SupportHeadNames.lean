@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.RetainedHeadSupport
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleExecutionProgram
-import Mettapedia.Tools.KernelReflexivity
-import Mathlib.Tactic.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.RetainedHeadSupport
+public meta import Mettapedia.Languages.MeTTa.PeTTa.RetainedHeadSupport
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleExecutionProgram
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleExecutionProgram
+public import Mettapedia.Tools.KernelReflexivity
+public import Mathlib.Tactic.Eval
 
 /-! # Call heads of the interpreted premise support files
 
@@ -10,13 +14,16 @@ ties the compact table to the evaluator's actual row projection. Callers with
 different head predicates reuse the same checked table.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleExecutionProgram
 
 open Eval
 
-private def sourceHeadTables : List (List String) := eval%
+def sourceHeadTables : List (List String) := eval%
   interpretedPremiseSupportSources.map fun q => (callHeadNames q.program).eraseDups
 
 private theorem sourceHeadTables_selected :

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.RhoScopedInstrumentAssayReadout
-import Mettapedia.OSLF.Framework.RhoScopedFundedNativeAssayControls
-import Mettapedia.OSLF.Framework.RhoScopedPartialObserverControls
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopedInstrumentAssayReadout
+public import Mettapedia.OSLF.Framework.RhoScopedFundedNativeAssayControls
+public import Mettapedia.OSLF.Framework.RhoScopedPartialObserverControls
 
 /-!
 # Funded observer readouts on an actual original reflection target
@@ -10,6 +12,9 @@ observer certificate with the exact target and current native origin. Eight
 tokens retain the funded reaction and its same target, but return no answer
 and eliminate no candidate. The partial structural kit is unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

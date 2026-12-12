@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Specification.Syntax
+module
+
+public import Mettapedia.Languages.Agda.Specification.Syntax
 
 /-!
 # Finite hereditary application and substitution
@@ -33,6 +35,8 @@ focus and elimination stack and requiring finite reduction evidence. The
 beta computation only; this module makes no claim about that development's
 typing, universes, logical relation, or normalization theorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.Specification
 

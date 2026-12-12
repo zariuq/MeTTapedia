@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.Conversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversionSkeleton
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.Conversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversionSkeleton
 
 /-!
 # Intrinsic normal forms retain their typing information under erasure
@@ -10,6 +12,9 @@ its binder type. Consequently erasure is injective on beta-normal intrinsic
 terms at a fixed context and result type, although it is not injective on
 arbitrary intrinsic terms.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

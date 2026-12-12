@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderObligations
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryResidualSwitchboard
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderObligations
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryResidualSwitchboard
 
 /-!
 # What the proof-relevant recursive step buys the apex slice
@@ -29,6 +31,9 @@ compact `pair` field survives there.  So the step says nothing about the
 foreign-colour half of either obligation, which is retained as an explicit
 hypothesis in both reductions below.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

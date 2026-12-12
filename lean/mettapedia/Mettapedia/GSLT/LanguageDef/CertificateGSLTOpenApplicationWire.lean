@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenApplication
-import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenApplication
+public import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
 
 /-!
 # Open rule application through the established MeTTa carrier
@@ -10,6 +12,9 @@ authority: application checks the decoded template and ordered arguments.
 The theorems here concern this codec and checker; qualification of a particular
 native evaluator is a separate obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

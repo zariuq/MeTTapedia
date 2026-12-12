@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ConstructionProvenance.ManySorted
-import Mettapedia.OSLF.Framework.PathTypeSynthesis
+module
+
+public import Mettapedia.GSLT.LanguageDef.ConstructionProvenance.ManySorted
+public import Mettapedia.OSLF.Framework.PathTypeSynthesis
 
 /-!
 # Operational evaluation of many-sorted construction algebras
@@ -14,6 +16,8 @@ This supplies a semantic interface for admitted evaluators. It is not a
 correspondence theorem for a C implementation or a particular language's
 choice of interpretation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

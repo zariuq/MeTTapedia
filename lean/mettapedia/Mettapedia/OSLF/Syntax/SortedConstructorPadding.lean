@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SortedConstructorContexts
+module
+
+public import Mettapedia.OSLF.Syntax.SortedConstructorContexts
 
 /-!
 # A genuine unary-unit equation and its sorted term quotient
@@ -9,6 +11,8 @@ constructor congruence is proved equivalent to independently computed
 normalization. The quotient is compared bijectively with the original sorted
 constructor terms; an original binary cut remains an original constructor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Topos.NativePowerNativeReadout
+module
+
+public import Mettapedia.GSLT.Topos.NativePowerNativeReadout
 
 /-!
 # Native predicate application on a closed carrier
@@ -7,6 +9,9 @@ The carrier comparison transports the complete dependent evaluation body.
 The result is generic membership in the actual local power presheaf, pulled
 back through the actual native function and argument context maps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

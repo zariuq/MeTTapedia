@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.GuardedConstructorProjectionProofs
-import Mettapedia.Logic.HOL.ContinuationPayloadBoundaryControls
-import Mettapedia.Logic.HOL.HOLLightStandardTheory
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.Logic.HOL.GuardedConstructorProjectionProofs
+public import Mettapedia.Logic.HOL.ContinuationPayloadBoundaryControls
+public import Mettapedia.Logic.HOL.HOLLightStandardTheory
+public import Mettapedia.Logic.HOL.Soundness
 
 /-!
 # Guarded field recovery with a lawful adversarial selector
@@ -13,6 +15,9 @@ to that Boolean. The payload selector prefers an invalid raw continuation
 whenever its specification permits one, and otherwise uses ordinary Hilbert
 selection. Both choice principles and guarded field injectivity hold.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -122,10 +127,10 @@ theorem guarded_injectivity_holds : model.models (fieldInjective constructor dom
     intro equal
     exact ContinuationPayloadBoundary.Controls.invalid_not_represented (equal ▸ candidate.1)
   have pairSame : (readBoolean payload'.down,flag'.down) = (readBoolean payload.down,flag.down) := by
-    simpa only [make,if_neg originalValid,if_neg candidateValid] using congrArg ULift.down same
+    simpa only [make,ite_eq_right originalValid,ite_eq_right candidateValid] using congrArg ULift.down same
   have payloadSame := ContinuationPayloadBoundary.Controls.represented_reader_injective candidate.1 original.1
     (congrArg Prod.fst pairSame)
-  exact ⟨ULift.ext _ _ payloadSame,ULift.ext _ _ (congrArg Prod.snd pairSame)⟩
+  exact ⟨ULift.ext payloadSame, ULift.ext (congrArg Prod.snd pairSame)⟩
 
 theorem source_admitted (bit flag : Bool) : model.models (admitted domain (first flag) (second bit) (third flag)) := by
   exact ⟨⟨bit,rfl⟩,rfl⟩
@@ -199,7 +204,7 @@ theorem unguarded_projection_chooses_invalid :
   classical
   change biasedSelection _ = ULift.up invalid
   unfold biasedSelection
-  apply if_pos
+  apply ite_eq_left
   refine ⟨ULift.up 0,trivial,ULift.up true,trivial,?_⟩
   change make (.up 0) (.up invalid) (.up true) = make (.up 0) (.up (singletonPayload () false)) (.up false)
   simp [make,represented_ne_invalid,readBoolean,singletonPayload]
@@ -210,7 +215,7 @@ theorem unguarded_flag_projection_chooses_true :
   classical
   change biasedFlagSelection _ = ULift.up true
   unfold biasedFlagSelection
-  apply if_pos
+  apply ite_eq_left
   refine ⟨ULift.up 0,trivial,ULift.up invalid,trivial,?_⟩
   change make (.up 0) (.up invalid) (.up true) = make (.up 0) (.up (singletonPayload () false)) (.up false)
   simp [make,represented_ne_invalid,readBoolean,singletonPayload]

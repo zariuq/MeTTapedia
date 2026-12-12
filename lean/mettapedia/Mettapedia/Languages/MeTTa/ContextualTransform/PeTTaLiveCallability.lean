@@ -1,6 +1,8 @@
-import Mettapedia.Machines.CallabilityTranslation
-import Mettapedia.Machines.RegisteredArity
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
+module
+
+public import Mettapedia.Machines.CallabilityTranslation
+public import Mettapedia.Machines.RegisteredArity
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
 
 /-!
 # Live callability in PeTTa continuations
@@ -17,6 +19,8 @@ source is the executable fragment reached at that boundary. If another
 effect can precede a nested occurrence, that occurrence has its own entry
 boundary. Values in the fragment are opaque to translation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -74,16 +78,16 @@ theorem candidatesAtEntry_bind (select : World → List A) (body : A → Search 
 
 namespace Controls
 
-private def rows (entries : List Nat) (head : Nat) : List Nat :=
+def rows (entries : List Nat) (head : Nat) : List Nat :=
   if head = 7 then entries else []
 
-private def available (world : Nat → List Nat) (head : Nat) : Bool :=
+def available (world : Nat → List Nat) (head : Nat) : Bool :=
   !(world head).isEmpty
 
-private def occurrence : Source Nat Nat :=
+def occurrence : Source Nat Nat :=
   .apply 7 (.cons (.value 1) .nil)
 
-private def execute : Plan Nat Nat → Search (Nat → List Nat) (Sum Nat Nat)
+def execute : Plan Nat Nat → Search (Nat → List Nat) (Sum Nat Nat)
   | .value value => Search.superpose [.inl value]
   | .apply (false, head) _ => Search.superpose [.inl head]
   | .apply (true, head) _ => candidatesAtEntry fun world => (world head).map Sum.inr

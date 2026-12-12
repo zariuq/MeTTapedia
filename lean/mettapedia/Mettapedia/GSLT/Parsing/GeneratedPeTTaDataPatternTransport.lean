@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPatternExecution
+module
+
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaDataPatternExecution
 
 /-!
 # Variable transport and instantiation of native constructor code
@@ -13,6 +15,8 @@ existing machine. Their finite administrative prefixes can differ; all
 subsequent caller observations coincide after those prefixes. This does not
 identify equal initial fuel cutoffs or supply a theory-growth realization.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

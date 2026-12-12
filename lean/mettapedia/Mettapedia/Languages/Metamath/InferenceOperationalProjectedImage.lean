@@ -1,6 +1,11 @@
-import Mettapedia.Languages.Metamath.InferenceOperationalSpecStepInversion
-import Mettapedia.Languages.Metamath.InferenceOperationalProjectionReification
-import Mettapedia.Languages.Metamath.InferenceActiveHypothesisLeaf
+module
+
+public import Mettapedia.Languages.Metamath.InferenceOperationalSpecStepInversion
+public import Mettapedia.Languages.Metamath.InferenceOperationalProjectionReification
+public import Mettapedia.Languages.Metamath.InferenceActiveHypothesisLeaf
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

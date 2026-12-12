@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Disequality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Disequality
 
 /-!
 # Disequation frames over any category of frames
@@ -36,6 +38,8 @@ correspond (`OneFrame.ofOld`, `toOld`, `homOfOld`, `homToOld`), and so do solvab
 (`OneFrame.old_solvable_iff`, `old_entails_iff`, `old_principal`, `old_solvable_iff_separates`,
 `old_presents_iff`), each proved from its general form.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

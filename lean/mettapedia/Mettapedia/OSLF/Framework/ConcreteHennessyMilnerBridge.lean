@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Formula
-import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
+module
+
+public import Mettapedia.OSLF.Formula
+public import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
 
 /-!
 # The concrete OSLF formula syntax and the Hennessy--Milner fragment
@@ -17,6 +19,9 @@ forward Hennessy--Milner fragment.  A checked counterexample at the end shows
 that quantifying over every concrete formula, including predecessor `box`, can
 be strictly finer than forward bisimilarity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

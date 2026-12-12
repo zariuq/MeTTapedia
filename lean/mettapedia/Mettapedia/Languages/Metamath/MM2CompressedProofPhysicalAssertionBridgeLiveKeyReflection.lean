@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeAuthority
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgePublishedKeyReflection
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgeAuthority
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgePublishedKeyReflection
 
 /-!
 # Bridge-key reflection for the inherited live assertion workspace
@@ -7,6 +9,9 @@ import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionBridgePu
 After the selected launcher is removed, no inherited source row can occupy the
 normal-dispatch bridge key.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

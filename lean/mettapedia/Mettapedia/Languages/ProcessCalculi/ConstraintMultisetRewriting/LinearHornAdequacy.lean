@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PositiveResourceSchedules
-import Mettapedia.GSLT.Causality.ResourceLinearHorn
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PositiveResourceSchedules
+public import Mettapedia.GSLT.Causality.ResourceLinearHorn
 
 /-!
 # Pure constraint schedules and independent multiplicative Horn proofs
@@ -14,6 +16,8 @@ The comparison observes full bags, including the residual frame, and retains
 the raw rule-use list. It does not identify physical selections, ordered
 enumeration multiplicities, shared-read concurrency or connection matings.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

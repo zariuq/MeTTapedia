@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERecursivePullControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.HEMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERecursivePullControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.HEMachine
+
+@[expose] public section
 
 /-!
 # Recursive HE declaration and cast reads on Transform
@@ -74,18 +78,18 @@ theorem unavailable_child_has_no_completed_transform_readout
   cases controlled with
   | work source => exact unavailable_child_cannot_complete_the_tuple_tail ⟨current,childWorld,source⟩
 
-private def diagnostic (tag : String) : Atom := Atom.error parent.erase (.symbol tag)
-private def rawDiagnostic (tag : String) : Result := (Entry.Value.ofAtom (diagnostic tag), Frame.empty)
+def diagnostic (tag : String) : Atom := Atom.error parent.erase (.symbol tag)
+def rawDiagnostic (tag : String) : Result := (Entry.Value.ofAtom (diagnostic tag), Frame.empty)
 
-private def savedDiagnostics : List (CallOffer Frame) :=
+def savedDiagnostics : List (CallOffer Frame) :=
   [.diagnostic (diagnostic "BadArgType") Frame.empty,
    .diagnostic (diagnostic "BadArity") Frame.empty,
    .diagnostic (diagnostic "BadArgType") Frame.empty]
 
-private def diagnosticState : WorldConfiguration Unit Supply :=
+def diagnosticState : WorldConfiguration Unit Supply :=
   ⟨initial, (), .work (.offers parentSite savedDiagnostics), [.publish parent.erase], []⟩
 
-private def diagnosticWord : List Result :=
+def diagnosticWord : List Result :=
   ([rawDiagnostic "BadArgType", rawDiagnostic "BadArity", rawDiagnostic "BadArgType"].map
     (readResult .ready)).map (publishResult .ready parent.erase)
 
@@ -117,3 +121,5 @@ theorem diagnostic_queue_publishes_order_and_multiplicity :
 #print axioms diagnostic_queue_publishes_order_and_multiplicity
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HEPulledCallsOnTransform
+
+end

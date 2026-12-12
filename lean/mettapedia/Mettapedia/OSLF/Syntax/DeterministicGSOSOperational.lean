@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.DeterministicGSOSCorrespondence
+module
+
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSCorrespondence
 
 /-!
 # Operational extension of an actual deterministic GSOS law
@@ -9,6 +11,8 @@ one-step behavior from the natural law, flattening its supplied conclusion
 with the existing free-monad multiplication. Coalgebra-respecting typed
 substitution commutes with this operational extension.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

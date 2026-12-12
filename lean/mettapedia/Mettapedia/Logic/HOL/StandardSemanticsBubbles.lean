@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.ContextualTrinity
-import Mettapedia.Logic.Arithmetic.PresburgerHenkin
-import Mettapedia.Logic.PresburgerUniversal
+module
+
+public import Mettapedia.Logic.HOL.ContextualTrinity
+public import Mettapedia.Logic.Arithmetic.PresburgerHenkin
+public import Mettapedia.Logic.PresburgerUniversal
 
 /-!
 # Standard-semantics bubbles on the extensional face of the HOL kernel
@@ -39,6 +41,8 @@ wherever the bubble decides a translated claim its verdict is the checker's
 sentences, true or false (`affine_sentences_unprovable`): the one-point model
 refutes every one of them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

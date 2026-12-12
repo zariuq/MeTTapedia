@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Matching
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Matching
 
 /-!
 # HE′ (he_prime) — Dependent Telescope Extension for MeTTa
@@ -35,6 +37,9 @@ values bound by earlier domains.
 - Discrepancy: `tests/DISCREPANCIES.md` C4
 - Martin-Löf (1984), Pfenning (2001), McBride & McKinna (2004)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HEPrime
 
@@ -205,7 +210,7 @@ def simpleMatch : Atom → Atom → Nat → Option Bindings
 section Examples
 
 /-- Example type oracle for genomic proof rules. -/
-private def exGetTypes : Atom → List Atom
+def exGetTypes : Atom → List Atom
   | .symbol "eqtl_rs1_gene1" => [.expression [.symbol "eqtl", .symbol "rs1", .symbol "gene1"]]
   | .symbol "coreg_rs1_rs2" => [.expression [.symbol "coreg", .symbol "rs1", .symbol "rs2"]]
   | .symbol "target_rs2_gene1" => [.expression [.symbol "target", .symbol "rs2", .symbol "gene1"]]
@@ -213,19 +218,19 @@ private def exGetTypes : Atom → List Atom
   | _ => []
 
 /-- Example config using `simpleMatch`. -/
-private def exCfg : ElabConfig where
+def exCfg : ElabConfig where
   getTypes := exGetTypes
   matchFn := fun a b => simpleMatch a b 20
 
 /-- The unary `dt` rule type: `(-> (: $e (eqtl $snp $gene)) (target $snp $gene))` -/
-private def dtType : Atom :=
+def dtType : Atom :=
   .expression [.symbol "->",
     .expression [.symbol ":", .var "e",
       .expression [.symbol "eqtl", .var "snp", .var "gene"]],
     .expression [.symbol "target", .var "snp", .var "gene"]]
 
 /-- The binary `ct` rule type. -/
-private def ctType : Atom :=
+def ctType : Atom :=
   .expression [.symbol "->",
     .expression [.symbol ":", .var "e1",
       .expression [.symbol "coreg", .var "snp1", .var "snp2"]],

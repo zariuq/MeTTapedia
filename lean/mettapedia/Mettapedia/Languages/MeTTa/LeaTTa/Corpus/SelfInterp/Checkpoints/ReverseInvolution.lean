@@ -1,5 +1,10 @@
-import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Checkpoints.IndexedEvaluation
-import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Checkpoints.KernelEvalReplay
+module
+
+public import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Checkpoints.IndexedEvaluation
+public meta import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Checkpoints.IndexedEvaluation
+public import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Checkpoints.KernelEvalReplay
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Checkpoints.ReverseInvolution
 open MeTTaIL

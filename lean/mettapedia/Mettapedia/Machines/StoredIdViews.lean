@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ShapeScopedUnification
+module
+
+public import Mettapedia.Machines.ShapeScopedUnification
 
 /-!
 # Stored IDs with frames and lazy substitutions
@@ -12,6 +14,8 @@ representation boundary; a concrete shared ID table instantiates it below.
 This immutable reference does not model the native allocator, mutable cell
 trail, unsupported grounded equality, or C pointer lifetimes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

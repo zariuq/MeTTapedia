@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Distinction.HistoryContextCost
-import Mettapedia.GSLT.Distinction.HistoryCoverageProfiles
-import Mettapedia.GSLT.Logic.ContextualObservedMaterialFamily
-import Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormers
+module
+
+public import Mettapedia.GSLT.Distinction.HistoryContextCost
+public import Mettapedia.GSLT.Distinction.HistoryCoverageProfiles
+public import Mettapedia.GSLT.Logic.ContextualObservedMaterialFamily
+public import Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormers
 
 /-!
 # Controls for the contextual two-sided history model
@@ -48,6 +50,9 @@ material readout, and its descent and lifting criteria have failing cases.
 
 **Choice.**  Every declaration of this module is free of `Classical.choice`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

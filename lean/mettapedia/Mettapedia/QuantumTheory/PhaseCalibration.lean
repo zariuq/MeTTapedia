@@ -1,8 +1,10 @@
-import Mettapedia.QuantumTheory.AmplitudeSemantics
-import Mettapedia.ProbabilityTheory.Moments.PowerCalibration
-import Mettapedia.Analysis.CosinePowerIntegral
-import Mathlib.Analysis.Fourier.AddCircle
-import Mathlib.MeasureTheory.Integral.Prod
+module
+
+public import Mettapedia.QuantumTheory.AmplitudeSemantics
+public import Mettapedia.ProbabilityTheory.Moments.PowerCalibration
+public import Mettapedia.Analysis.CosinePowerIntegral
+public import Mathlib.Analysis.Fourier.AddCircle
+public import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
 # Uniform-phase calibration of a power-law observation
@@ -11,6 +13,9 @@ The sample space, probability measure, and complex amplitudes are specified
 independently of the Gamma expression used to evaluate their moments. The
 normalization result concerns this declared power-law and uniform-phase model.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.QuantumTheory
 

@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ScopedCollectionExecution
-import Mettapedia.OSLF.MeTTaIL.ScopedCollectionReplay
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ScopedCollectionExecution
+public import Mettapedia.OSLF.MeTTaIL.ScopedCollectionReplay
 
 /-! Exact decoding and independent validation of returned collection receipts. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -13,7 +18,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax RuleBinding ScopedRuleMatching
 open CollectionSelectionExecution ScopedCollectionExecution
 open RuleInstantiationExecution.GeneralExecution
 
-private def assignmentEntry? : Term → Option (String × ContextualValue)
+def assignmentEntry? : Term → Option (String × ContextualValue)
   | .application "Binding" [.string name, value] => do
       pure (name, ← InferenceCettaWire.AuthoredRule.decodeContextualValue? value)
   | _ => none
@@ -34,11 +39,11 @@ def assignment? (wire : Term) : Option Assignment := decodeList assignmentEntry?
   intro entry
   simp [assignmentEntry?]
 
-private def natural? : Term → Option Nat
+def natural? : Term → Option Nat
   | .natural value => some value
   | _ => none
 
-private def bagChoice? : Term → Option GeneralScopedMatchMachine.BagChoice
+def bagChoice? : Term → Option GeneralScopedMatchMachine.BagChoice
   | .application "BagChoice" [path, .natural selected] => do
       pure ⟨← decodeList natural? path, selected⟩
   | _ => none

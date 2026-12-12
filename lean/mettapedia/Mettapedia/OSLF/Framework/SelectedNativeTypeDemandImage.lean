@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeContextualCalculus
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeContextualCalculus
 
 /-!
 # Proof-relevant image of a selected native-type demand
@@ -11,6 +13,9 @@ rule identifiers, provenance, and proof obligations.
 This is a representation boundary, not a semantic completeness claim.  It
 says exactly which profiled rewrite occurrences were selected for generation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

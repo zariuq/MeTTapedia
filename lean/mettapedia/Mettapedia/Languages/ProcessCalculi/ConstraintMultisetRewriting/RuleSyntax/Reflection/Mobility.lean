@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Untagged
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Untagged
 
 /-!
 # Codes received in rows: outside every closed fragment, inside the tags of the knowledge
@@ -29,6 +31,8 @@ implies the tags (`runs_forward_of`, `runs_backward_of`).
 What travels is a row whose value the knowledge makes a code; the rules that can fire are still the
 rules of `Relaying`, gated by their codes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

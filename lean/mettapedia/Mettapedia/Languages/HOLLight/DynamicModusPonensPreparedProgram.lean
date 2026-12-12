@@ -1,5 +1,12 @@
-import Mettapedia.Languages.HOLLight.DynamicModusPonensTreeProgram
-import Mettapedia.Computability.TreeStackSnapshot
+module
+
+public import Mettapedia.Languages.HOLLight.DynamicModusPonensTreeProgram
+public import Mettapedia.Computability.TreeStackSnapshot
+import all Mathlib.Logic.Equiv.Defs
+import all Mettapedia.Languages.HOLLight.DynamicModusPonensTreeProgram
+import all Mettapedia.Computability.TreeStackSnapshot
+
+@[expose] public section
 
 /-!
 # Prepared original instructions for changing MP fields
@@ -77,9 +84,9 @@ def framingProgram {n : Nat} (sourceWords : Fin n → List Alphabet) (phase : Au
 
 
 theorem framingProgram_exact {n : Nat} (dictionary : Fin n → Mettapedia.OSLF.Binding.WireCodec.Data) :
-    framingProgram (AuthoredListFraming.words dictionary)=AuthoredListFraming.program dictionary := rfl
+    framingProgram (AuthoredListFraming.words dictionary)=AuthoredListFraming.program dictionary := by rfl
 
-private def framingCached {n : Nat} (sourceWords : Fin n → List Alphabet)
+def framingCached {n : Nat} (sourceWords : Fin n → List Alphabet)
     (cache : Snapshot (Fin n) (fun _ => List Alphabet)) (same : cache.read=sourceWords) :
     AuthoredListFraming.Phase → TM2.Stmt AuthoredListFraming.Cells AuthoredListFraming.Phase
       (Residuals sourceWords × Option Alphabet × Option (Option Alphabet)) :=
@@ -91,7 +98,7 @@ private theorem framingCached_exact {n : Nat} (sourceWords : Fin n → List Alph
   cases same
   rfl
 
-private def unionCached {n : Nat} (sourceWords : Fin n → List Alphabet)
+def unionCached {n : Nat} (sourceWords : Fin n → List Alphabet)
     (cache : Snapshot (Fin n) (fun _ => List Alphabet)) (same : cache.read=sourceWords) :
     (FiniteWordClassifier.Union.machine sourceWords (0 : Alphabet) 1).Λ →
       (FiniteWordClassifier.Union.machine sourceWords (0 : Alphabet) 1).Stmt :=
@@ -404,7 +411,7 @@ theorem instructions_original (basis : AuthoredAxiomUnion.Basis) :
     (prepare basis).body=(DynamicModusPonensProgram.target basis).m := by
   rw [prepare_exact,DynamicModusPonensProgram.instructions_exact]
 
-private def runBody (basis : AuthoredAxiomUnion.Basis) (compiled : Prepared basis) (period : Nat) :
+def runBody (basis : AuthoredAxiomUnion.Basis) (compiled : Prepared basis) (period : Nat) :
     Nat → Nat → (DynamicModusPonensProgram.target basis).Cfg →
       Option (Nat × (DynamicModusPonensProgram.target basis).Cfg)
   | 0,_,_ => none
@@ -451,3 +458,5 @@ theorem run_actual (basis : AuthoredAxiomUnion.Basis) (period fuel used : Nat)
   exact DynamicModusPonensTreeProgram.run_actual basis period fuel used before completed
 
 end Mettapedia.Languages.HOLLight.DynamicModusPonensPreparedProgram
+
+end

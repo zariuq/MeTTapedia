@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Compilation.RootRewritesOnTheStep
-import Mettapedia.OSLF.Framework.GeneralCanonicalAgreement
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentPlan
-import Mettapedia.OSLF.MeTTaIL.Complete.ClassesControls
-import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Backend
+module
+
+public import Mettapedia.GSLT.Compilation.RootRewritesOnTheStep
+public import Mettapedia.OSLF.Framework.GeneralCanonicalAgreement
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentPlan
+public import Mettapedia.OSLF.MeTTaIL.Complete.ClassesControls
+public import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Backend
 
 /-!
 # A root-only execution plan compiled to the transform step
@@ -29,6 +31,9 @@ structural descent, do not change it (`descentCorrespondence`).
 Negative control: a language whose rules lower, under permissions that allow
 rewriting inside a constructor, is refused (`Controls.inner_sites_refused`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,13 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalEqualityInterpreterCoverage
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.AnnotatedCertificateProducer
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorJudgmentControls
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalAnnotatedConversionControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalEqualityInterpreterCoverage
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.AnnotatedCertificateProducer
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorJudgmentControls
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalAnnotatedConversionControls
+
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorAnnotatedEvidence
+
+@[expose] public section
 
 /-!
 # Incoming natural and beta equality certificates
@@ -545,3 +551,5 @@ end Shared
 
 end AnnotatedConversion.CertificateInterpretation.Controls
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeNaturalPredicateReading
+
+end

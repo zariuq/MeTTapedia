@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
-import Mathlib.Data.List.Sections
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+public import Mathlib.Data.List.Sections
 
 /-!
 # Executing the reference relation through a presentation
@@ -17,6 +19,9 @@ witnesses, every derivation at most `fuel` rule layers deep, as `stepsAt` does f
   (`mem_presentedStepsAt_of_stepValid`), and every one is listed when the fuel is enough
   (`presentedEnough`, `mem_presentedStepsAt_of_enough`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -53,12 +58,13 @@ def presentedPremiseAt (recursive : Pattern → List (Witness × Pattern)) (site
         match stepEndpoints premise with
         | none => []
         | some (source, target) =>
-            (present (applyBindingsScoped sites bindings (stepDepth sites premise) source)).flatMap fun redex =>
-              (recursive redex).flatMap fun entry =>
-                (present entry.2).flatMap fun candidate =>
-                  (matchPattern target candidate).filterMap fun matched =>
-                    (mergeBindings bindings matched).map fun result =>
-                      (.premiseStep entry.1 candidate matched result, result)
+            (applyBindingsMoved? sites bindings (stepDepth sites premise) source).toList.flatMap fun instantiated =>
+              (present instantiated).flatMap fun redex =>
+                (recursive redex).flatMap fun entry =>
+                  (present entry.2).flatMap fun candidate =>
+                    (matchPattern target candidate).filterMap fun matched =>
+                      (mergeBindings bindings matched).map fun result =>
+                        (.premiseStep entry.1 candidate matched result, result)
 
 /-- Evaluate a list of premises through a presentation. -/
 def presentedPremisesAt (recursive : Pattern → List (Witness × Pattern)) (sites : Pattern) :
@@ -127,16 +133,16 @@ theorem presentedPremiseValid_of_mem {recursive : Pattern → List (Witness × P
     exact presentedPremiseValid_of_base rfl producedMember
   | .congruence source target, sites, bindings, result, witness, member => by
     simp only [presentedPremiseAt, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, List.mem_flatMap,
-      List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq] at member
-    obtain ⟨redex, redexMember, ⟨step, contractum⟩, stepMember, candidate, candidateMember, matched, matchedMember,
-      merged, mergedEq, rfl, rfl⟩ := member
-    exact .presentedStep rfl redexMember (recursiveSound stepMember) candidateMember matchedMember mergedEq
+      List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq, Option.mem_toList] at member
+    obtain ⟨instantiated, moved, redex, redexMember, ⟨step, contractum⟩, stepMember, candidate, candidateMember, matched,
+      matchedMember, merged, mergedEq, rfl, rfl⟩ := member
+    exact .presentedStep rfl moved redexMember (recursiveSound stepMember) candidateMember matchedMember mergedEq
   | .scopedStep premise, sites, bindings, result, witness, member => by
     simp only [presentedPremiseAt, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, List.mem_flatMap,
-      List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq] at member
-    obtain ⟨redex, redexMember, ⟨step, contractum⟩, stepMember, candidate, candidateMember, matched, matchedMember,
-      merged, mergedEq, rfl, rfl⟩ := member
-    exact .presentedStep rfl redexMember (recursiveSound stepMember) candidateMember matchedMember mergedEq
+      List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq, Option.mem_toList] at member
+    obtain ⟨instantiated, moved, redex, redexMember, ⟨step, contractum⟩, stepMember, candidate, candidateMember, matched,
+      matchedMember, merged, mergedEq, rfl, rfl⟩ := member
+    exact .presentedStep rfl moved redexMember (recursiveSound stepMember) candidateMember matchedMember mergedEq
 
 theorem presentedPremisesValid_of_mem {recursive : Pattern → List (Witness × Pattern)}
     (recursiveSound : ∀ {source witness target}, (witness, target) ∈ recursive source →
@@ -201,7 +207,7 @@ theorem mem_presentedPremiseAt_of_valid {recursive : Pattern → List (Witness �
         (witness, result) ∈ presentedPremiseAt relEnv language present recursive sites bindings premise
   | .forAll collection parameter body, sites, bindings, result, witness, valid, bounded => by
     cases valid with
-    | presentedStep endpoints _ _ _ _ _ => simp [stepEndpoints] at endpoints
+    | presentedStep endpoints _ _ _ _ _ _ => simp [stepEndpoints] at endpoints
     | @presentedForAll _ _ _ _ _ _ kind elements bodies found bodiesValid =>
       simp only [presentedPremiseAt, found]
       refine List.mem_map.mpr ⟨bodies, ?_, rfl⟩
@@ -214,31 +220,31 @@ theorem mem_presentedPremiseAt_of_valid {recursive : Pattern → List (Witness �
     | presentedFreshness member =>
       simp only [presentedPremiseAt, isBase, ↓reduceIte, List.mem_map, Prod.mk.injEq]
       exact ⟨_, member, rfl, rfl⟩
-    | presentedStep endpoints _ _ _ _ _ => simp [stepEndpoints] at endpoints
+    | presentedStep endpoints _ _ _ _ _ _ => simp [stepEndpoints] at endpoints
   | .relationQuery relation arguments, sites, bindings, result, witness, valid, _ => by
     cases valid with
     | presentedQuery member =>
       simp only [presentedPremiseAt, isBase, ↓reduceIte, List.mem_map, Prod.mk.injEq]
       exact ⟨_, member, rfl, rfl⟩
-    | presentedStep endpoints _ _ _ _ _ => simp [stepEndpoints] at endpoints
+    | presentedStep endpoints _ _ _ _ _ _ => simp [stepEndpoints] at endpoints
   | .congruence source target, sites, bindings, result, witness, valid, bounded => by
     cases valid with
-    | presentedStep endpoints redexMember stepped candidateMember matchedMember merged =>
+    | presentedStep endpoints moved redexMember stepped candidateMember matchedMember merged =>
       simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
       obtain ⟨rfl, rfl⟩ := endpoints
       simp only [presentedPremiseAt, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, List.mem_flatMap,
-        List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq]
-      exact ⟨_, redexMember, _, recursiveComplete stepped bounded, _, candidateMember, _, matchedMember, _, merged, rfl,
-        rfl⟩
+        List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq, Option.mem_toList]
+      exact ⟨_, moved, _, redexMember, _, recursiveComplete stepped bounded, _, candidateMember, _, matchedMember, _,
+        merged, rfl, rfl⟩
   | .scopedStep premise, sites, bindings, result, witness, valid, bounded => by
     cases valid with
-    | presentedStep endpoints redexMember stepped candidateMember matchedMember merged =>
+    | presentedStep endpoints moved redexMember stepped candidateMember matchedMember merged =>
       simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
       obtain ⟨rfl, rfl⟩ := endpoints
       simp only [presentedPremiseAt, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, List.mem_flatMap,
-        List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq]
-      exact ⟨_, redexMember, _, recursiveComplete stepped bounded, _, candidateMember, _, matchedMember, _, merged, rfl,
-        rfl⟩
+        List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq, Option.mem_toList]
+      exact ⟨_, moved, _, redexMember, _, recursiveComplete stepped bounded, _, candidateMember, _, matchedMember, _,
+        merged, rfl, rfl⟩
 
 theorem mem_presentedPremisesAt_of_valid {recursive : Pattern → List (Witness × Pattern)} {bound : ℕ}
     (recursiveComplete : ∀ {source witness target}, StepValid relEnv language source witness target (.presented present) →
@@ -299,7 +305,8 @@ def presentedPremiseEnough (check : Pattern → Bool) (sites : Pattern) : Bindin
         match stepEndpoints premise with
         | none => true
         | some (source, _) =>
-            (present (applyBindingsScoped sites bindings (stepDepth sites premise) source)).all check
+            (applyBindingsMoved? sites bindings (stepDepth sites premise) source).all fun instantiated =>
+              (present instantiated).all check
 
 /-- Whether every premise's presented step source is completely listed, under every bindings the listing
 produces for the premises before it. -/
@@ -352,7 +359,7 @@ theorem presentedDepth_le_of_premiseEnough {check : Pattern → Bool} {bound : �
         PremiseValid relEnv language sites bindings premise witness result (.presented present) → witness.depth ≤ bound
   | .forAll collection parameter body, sites, bindings, result, witness, checked, valid => by
     cases valid with
-    | presentedStep endpoints _ _ _ _ _ => simp [stepEndpoints] at endpoints
+    | presentedStep endpoints _ _ _ _ _ _ => simp [stepEndpoints] at endpoints
     | @presentedForAll _ _ _ _ _ _ kind elements bodies found bodiesValid =>
       simp only [presentedPremiseEnough, found, List.all_eq_true] at checked
       simp only [Witness.depth]
@@ -362,25 +369,27 @@ theorem presentedDepth_le_of_premiseEnough {check : Pattern → Bool} {bound : �
   | .freshness _, _, _, _, _, _, valid => by
     cases valid with
     | presentedFreshness _ => simp [Witness.depth]
-    | presentedStep endpoints _ _ _ _ _ => simp [stepEndpoints] at endpoints
+    | presentedStep endpoints _ _ _ _ _ _ => simp [stepEndpoints] at endpoints
   | .relationQuery _ _, _, _, _, _, _, valid => by
     cases valid with
     | presentedQuery _ => simp [Witness.depth]
-    | presentedStep endpoints _ _ _ _ _ => simp [stepEndpoints] at endpoints
+    | presentedStep endpoints _ _ _ _ _ _ => simp [stepEndpoints] at endpoints
   | .congruence source target, sites, bindings, result, witness, checked, valid => by
     cases valid with
-    | presentedStep endpoints redexMember stepped _ _ _ =>
+    | presentedStep endpoints moved redexMember stepped _ _ _ =>
       simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
       obtain ⟨rfl, rfl⟩ := endpoints
-      simp only [presentedPremiseEnough, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, List.all_eq_true] at checked
+      simp only [presentedPremiseEnough, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, moved, Option.all_some,
+        List.all_eq_true] at checked
       simp only [Witness.depth]
       exact checkBound (checked _ redexMember) stepped
   | .scopedStep premise, sites, bindings, result, witness, checked, valid => by
     cases valid with
-    | presentedStep endpoints redexMember stepped _ _ _ =>
+    | presentedStep endpoints moved redexMember stepped _ _ _ =>
       simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
       obtain ⟨rfl, rfl⟩ := endpoints
-      simp only [presentedPremiseEnough, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, List.all_eq_true] at checked
+      simp only [presentedPremiseEnough, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, moved, Option.all_some,
+        List.all_eq_true] at checked
       simp only [Witness.depth]
       exact checkBound (checked _ redexMember) stepped
 
@@ -531,8 +540,8 @@ theorem premiseValid_equational_of_presented {theory : Setoid Pattern}
         matched, merged⟩
   | .premiseStep step candidate _ _, _, _, _, _, valid => by
     cases valid with
-    | presentedStep endpoints redexMember stepped candidateMember matched merged =>
-      exact .equationalStep endpoints (related _ _ redexMember)
+    | presentedStep endpoints moved redexMember stepped candidateMember matched merged =>
+      exact .equationalStep endpoints moved (related _ _ redexMember)
         (stepValid_equational_of_presented related step stepped) (related _ _ candidateMember)
         (PresentedMatch.of_literal theory matched) merged
   | .forAll bodies, _, _, _, _, valid => by
@@ -606,13 +615,16 @@ def checkPresentedPremise (sites : Pattern) (bindings : Bindings) : Premise → 
       match stepEndpoints premise with
       | none => none
       | some (source, target) =>
-          if ((present (applyBindingsScoped sites bindings (stepDepth sites premise) source)).any fun redex =>
-                match checkPresentedStep redex step with
-                | some contractum => decide (candidate ∈ present contractum)
-                | none => false) = true ∧
-              matched ∈ matchPattern target candidate ∧ mergeBindings bindings matched = some result then
-            some result
-          else none
+          match applyBindingsMoved? sites bindings (stepDepth sites premise) source with
+          | none => none
+          | some instantiated =>
+              if ((present instantiated).any fun redex =>
+                    match checkPresentedStep redex step with
+                    | some contractum => decide (candidate ∈ present contractum)
+                    | none => false) = true ∧
+                  matched ∈ matchPattern target candidate ∧ mergeBindings bindings matched = some result then
+                some result
+              else none
   | .forAll collection parameter body, .forAll bodies =>
       match bindings.lookup collection with
       | some (.collection _ elements none) =>
@@ -686,16 +698,19 @@ theorem premiseValid_of_checkPresentedPremise : ∀ (witness : Witness) {sites :
     · cases checked
     · rename_i source target endpoints
       split at checked
-      · rename_i holds
-        cases checked
-        obtain ⟨tried, matchedMember, merged⟩ := holds
-        obtain ⟨redex, redexMember, succeeded⟩ := List.any_eq_true.mp tried
-        split at succeeded
-        · rename_i contractum stepped
-          exact .presentedStep endpoints redexMember (stepValid_of_checkPresentedStep step stepped)
-            (of_decide_eq_true succeeded) matchedMember merged
-        · cases succeeded
       · cases checked
+      · rename_i instantiated moved
+        split at checked
+        · rename_i holds
+          cases checked
+          obtain ⟨tried, matchedMember, merged⟩ := holds
+          obtain ⟨redex, redexMember, succeeded⟩ := List.any_eq_true.mp tried
+          split at succeeded
+          · rename_i contractum stepped
+            exact .presentedStep endpoints moved redexMember (stepValid_of_checkPresentedStep step stepped)
+              (of_decide_eq_true succeeded) matchedMember merged
+          · cases succeeded
+        · cases checked
   | .forAll bodies, sites, bindings, result, premise, checked => by
     cases premise with
     | forAll collection parameter body =>

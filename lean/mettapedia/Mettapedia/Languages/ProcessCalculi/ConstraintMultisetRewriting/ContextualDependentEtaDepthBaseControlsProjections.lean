@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthBaseGap
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthBaseFamily
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthBaseGap
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthBaseFamily
 
 /-!
 # Equal projections of two spines at a base type that is an application
@@ -10,6 +12,9 @@ sides are equal projections of two spines of the local `g`, at the base type `G 
 (`proj_sigma_stuck`); the decomposition at every base type reads the projected spines (`proj_spines_read`) and the
 base family commits (`proj_base_committed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

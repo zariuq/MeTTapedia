@@ -1,13 +1,17 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Congruence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Congruence
 
 /-!
 # Laws of programs: union, rules that never fire, entailed guards
 
 For every frame action, extensions and barb family.
 
-* **Union of rule sets is idempotent, commutative and associative** (`union_comm_congruent`,
-  `union_assoc_congruent`, `union_self_congruent`). A program is a set of rules, so these hold on the
-  nose; the step depends on a program only through which rules belong to it.
+* **The sum of programs is commutative, associative and idempotent up to the congruence**
+  (`add_comm_congruent`, `add_assoc_congruent`, `add_self_congruent`). A program is a bag of rule
+  occurrences, so these do not hold on the nose; they hold because the step depends on a program only
+  through which rules occur in it (`Congruence.congruent_of_support`). Idempotence is where the
+  congruence forgets multiplicities: `P + P` has twice the answers of `P` (`RuleSyntax.AnswerCounts`).
 * **A rule that never fires may be dropped** (`neverFires_congruent`). The condition is on the rule
   alone (`NeverFires`): every solution of its own tells falsifies one of its equation guards (this
   includes rules whose tells are unsolvable). Such a rule is admitted at no state
@@ -29,6 +33,8 @@ For every frame action, extensions and barb family.
   from everything the state mentions, and an entailed guard may be dropped whatever its terms).
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence
@@ -41,22 +47,19 @@ variable {Obj : Type uO} {Tm : Obj → Type uT} {Hom : Obj → Obj → Type uH}
   {X : Frames Tm Hom} {O : Type uOcc} [DecidableEq O] {E : Extensions.{uO, uH, uE} Hom}
   {B : Type uB} {obs : B → State Tm O → Prop}
 
-/-! ## Union of rule sets -/
+/-! ## The sum of programs -/
 
-theorem union_comm_congruent (P Q : Program Tm) (s : State Tm O) :
-    Congruent X O E obs ⟨P ∪ Q, s⟩ ⟨Q ∪ P, s⟩ := by
-  rw [Set.union_comm]
-  exact Congruent.refl _
+theorem add_comm_congruent (P Q : Program Tm) (s : State Tm O) :
+    Congruent X O E obs ⟨P + Q, s⟩ ⟨Q + P, s⟩ :=
+  congruent_of_support (by simp [Set.union_comm]) s
 
-theorem union_assoc_congruent (P Q R : Program Tm) (s : State Tm O) :
-    Congruent X O E obs ⟨(P ∪ Q) ∪ R, s⟩ ⟨P ∪ (Q ∪ R), s⟩ := by
-  rw [Set.union_assoc]
-  exact Congruent.refl _
+theorem add_assoc_congruent (P Q R : Program Tm) (s : State Tm O) :
+    Congruent X O E obs ⟨(P + Q) + R, s⟩ ⟨P + (Q + R), s⟩ :=
+  congruent_of_support (by simp [Set.union_assoc]) s
 
-theorem union_self_congruent (P : Program Tm) (s : State Tm O) :
-    Congruent X O E obs ⟨P ∪ P, s⟩ ⟨P, s⟩ := by
-  rw [Set.union_self]
-  exact Congruent.refl _
+theorem add_self_congruent (P : Program Tm) (s : State Tm O) :
+    Congruent X O E obs ⟨P + P, s⟩ ⟨P, s⟩ :=
+  congruent_of_support (by simp) s
 
 /-! ## A rule that never fires -/
 
@@ -90,12 +93,12 @@ theorem not_admits_of_neverFires {r : Rule Tm} (dead : NeverFires X r) {P : Prog
 
 /-- **A rule that never fires may be dropped**, beside every program and at every state. -/
 theorem neverFires_congruent {r : Rule Tm} (dead : NeverFires X r) (Q : Program Tm)
-    (s : State Tm O) : Congruent X O E obs ⟨Q ∪ {r}, s⟩ ⟨Q, s⟩ := by
+    (s : State Tm O) : Congruent X O E obs ⟨Q + {r}, s⟩ ⟨Q, s⟩ := by
   have replaced := replace_congruent (X := X) (E := E) (obs := obs) (P₁ := {r}) (P₂ := ∅)
-    (fun s f admitted => absurd admitted (not_admits_of_neverFires dead f f.member))
-    (fun _ f _ => absurd f.member (Set.notMem_empty _)) Q s
-  rw [Set.union_comm, Set.empty_union] at replaced
-  exact replaced
+    (fun s f admitted => absurd admitted (not_admits_of_neverFires dead f (Firing.singleton_rule f)))
+    (fun _ f _ => absurd f.member Program.notMem_empty) Q s
+  exact ((congruent_of_support (by simp [Set.union_comm]) s).trans replaced).trans
+    (congruent_of_support (by simp) s)
 
 /-! ## An entailed equation guard -/
 
@@ -116,7 +119,7 @@ program, at every state. -/
 theorem entailedGuard_congruent {r : Rule Tm} {l t : Tm r.locals}
     (entailed : X.Entails r.body.tell (fun _ h => X.E (X.act h l) (X.act h t)))
     (leftTerm : l ∈ r.terms) (rightTerm : t ∈ r.terms) (Q : Program Tm) (s : State Tm O) :
-    Congruent X O E obs ⟨Q ∪ {withGuard r l t}, s⟩ ⟨Q ∪ {r}, s⟩ := by
+    Congruent X O E obs ⟨Q + {withGuard r l t}, s⟩ ⟨Q + {r}, s⟩ := by
   -- Both rules have the same frame, takes, reads, tells, made rows and collect query.
   have terms : ∀ u : Tm r.locals, u ∈ (withGuard r l t).terms ↔ u ∈ r.terms := fun u => by
     rw [mem_withGuard_terms]
@@ -144,16 +147,16 @@ theorem entailedGuard_congruent {r : Rule Tm} {l t : Tm r.locals}
   have same : ∀ (s : State Tm O) (ext : E.Ext s.frame) (ι : Hom r.locals (E.target ext))
       (selection : Selection O) (seen : List (Finset O)),
       (step X O E ({withGuard r l t} : Program Tm)).Admits (s := s)
-          (⟨withGuard r l t, Set.mem_singleton _, ext, ι, selection, seen⟩ :
+          (⟨withGuard r l t, Program.singletonOccurrence _, ext, ι, selection, seen⟩ :
             Firing O E ({withGuard r l t} : Program Tm) s.frame) ↔
         (step X O E ({r} : Program Tm)).Admits (s := s)
-          (⟨r, Set.mem_singleton _, ext, ι, selection, seen⟩ :
+          (⟨r, Program.singletonOccurrence _, ext, ι, selection, seen⟩ :
             Firing O E ({r} : Program Tm) s.frame) := by
     intro s ext ι selection seen
     rw [admits_iff, admits_iff]
-    have fresh : (⟨withGuard r l t, Set.mem_singleton _, ext, ι, selection, seen⟩ :
+    have fresh : (⟨withGuard r l t, Program.singletonOccurrence _, ext, ι, selection, seen⟩ :
           Firing O E ({withGuard r l t} : Program Tm) s.frame).Fresh X s ↔
-        (⟨r, Set.mem_singleton _, ext, ι, selection, seen⟩ :
+        (⟨r, Program.singletonOccurrence _, ext, ι, selection, seen⟩ :
           Firing O E ({r} : Program Tm) s.frame).Fresh X s := by
       constructor
       · intro fresh b g h
@@ -174,24 +177,24 @@ theorem entailedGuard_congruent {r : Rule Tm} {l t : Tm r.locals}
         exact guard σ ι (fun e inside => solved e (List.mem_append_right _ inside))
       · exact checks c later
   have forward : Answers X O E obs ({withGuard r l t} : Program Tm) {r} := by
-    rintro s ⟨rule, member, ext, ι, selection, seen⟩ admitted
-    have isRule : rule = withGuard r l t := member
+    rintro s ⟨rule, ⟨_, member⟩, ext, ι, selection, seen⟩ admitted
+    have isRule : rule = withGuard r l t := member.symm
     subst rule
-    exact ⟨⟨r, Set.mem_singleton _, ext, ι, selection, seen⟩, (same s ext ι selection seen).mp admitted,
-      fun _ => Congruent.refl _⟩
+    exact ⟨⟨r, Program.singletonOccurrence _, ext, ι, selection, seen⟩,
+      (same s ext ι selection seen).mp admitted, fun _ => Congruent.refl _⟩
   have backward : Answers X O E obs ({r} : Program Tm) {withGuard r l t} := by
-    rintro s ⟨rule, member, ext, ι, selection, seen⟩ admitted
-    have isRule : rule = r := member
+    rintro s ⟨rule, ⟨_, member⟩, ext, ι, selection, seen⟩ admitted
+    have isRule : rule = r := member.symm
     subst rule
-    exact ⟨⟨withGuard r l t, Set.mem_singleton _, ext, ι, selection, seen⟩,
+    exact ⟨⟨withGuard r l t, Program.singletonOccurrence _, ext, ι, selection, seen⟩,
       (same s ext ι selection seen).mpr admitted, fun _ => Congruent.refl _⟩
   have replaced := replace_congruent forward backward Q s
-  rw [Set.union_comm, Set.union_comm ({r} : Program Tm)] at replaced
-  exact replaced
+  exact ((congruent_of_support (by simp [Set.union_comm]) s).trans replaced).trans
+    (congruent_of_support (by simp [Set.union_comm]) s)
 
-#print axioms union_comm_congruent
-#print axioms union_assoc_congruent
-#print axioms union_self_congruent
+#print axioms add_comm_congruent
+#print axioms add_assoc_congruent
+#print axioms add_self_congruent
 #print axioms not_admits_of_neverFires
 #print axioms neverFires_congruent
 #print axioms mem_withGuard_terms

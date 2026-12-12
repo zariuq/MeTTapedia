@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.CartesianMonoidAction
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
+module
+
+public import Mettapedia.CategoryTheory.CartesianMonoidAction
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
 
 /-!
 # Canonical transport of complete cartesian action diagrams
@@ -11,6 +13,8 @@ associativity diagrams commute with these choices. Thus local satisfaction
 of the original two diagrams is equivalent to the action laws on the
 independently chosen target products.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

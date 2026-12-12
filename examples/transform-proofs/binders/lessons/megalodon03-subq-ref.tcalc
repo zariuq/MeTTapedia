@@ -1,0 +1,4 @@
+; Megalodon/03_sets.mg: Theorem Subq_ref : forall X:set, X c= X.   let X x. assume H: x :e X. exact H.
+;   (X c= Y is forall x:set, x :e X -> x :e Y)
+(binary in)
+(claim Subq-ref (forall X (forall x (implies (in x X) (in x X)))) (intro X (intro x (intro H H))))

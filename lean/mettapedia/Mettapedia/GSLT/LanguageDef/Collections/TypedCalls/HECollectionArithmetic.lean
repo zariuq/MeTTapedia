@@ -1,11 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionWorld
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStatefulSelectedComposition
-import Mettapedia.Languages.MeTTa.HE.ScalarValueCasts
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionWorld
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStatefulSelectedComposition
+public import Mettapedia.Languages.MeTTa.HE.ScalarValueCasts
 
 /-! Typed arithmetic source leaves in the collection world. Admission,
 operator casts, argument delivery and the ordinary native return are earned
 from their local queries; no arithmetic evaluator replaces source control. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -18,7 +21,7 @@ open RetainedTypePayloads (ExternalView)
 open HECollectionWorld (World environment)
 open HEBinaryNumericSource (Operation)
 
-open private atomVariables_eq_typeVars from Mettapedia.Languages.MeTTa.HE.EquationFreshening
+open Mettapedia.Languages.MeTTa.HE.EquationFreshening (atomVariables_eq_typeVars)
 
 variable (minimal : Minimal.Services) (nativePolicy : Policy) (external : ExternalView)
   (active : String → Bool) (primitive : TypeNormalizationScope.Primitive) (subtypes : List Atom → List Atom)

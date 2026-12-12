@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.GSLT
-import Mettapedia.GSLT.LanguageDef.CanonicalSection
-import Mettapedia.GSLT.LanguageDef.TierLattice
+module
+
+public import Mettapedia.GSLT.Core.GSLT
+public import Mettapedia.GSLT.LanguageDef.CanonicalSection
+public import Mettapedia.GSLT.LanguageDef.TierLattice
 
 /-! # Searching raw representatives or normalized successors
 
@@ -9,6 +11,9 @@ laws permit successors of a different representative to be lifted back to
 the given start. A search can keep class-internal edges (counting them as
 moves), or erase them (preserving eventual class reachability).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Compilation.RepresentativeSearch
 
@@ -166,12 +171,12 @@ private abbrev activation : GSLT where
   rewrites_resp_left := fun {_ _ y} _ step => ⟨y, step, rfl⟩
   rewrites_resp_right := fun step eq => Eq.trans (Eq.symm eq) step
 
-private def representative : ComputableSetoidSection activation.Term activation.equations where
+private noncomputable def representative : ComputableSetoidSection activation.Term activation.equations where
   normalize s := (s.1, 0)
   equivalent _ := rfl
   complete eq := congrArg (fun b : Bool => (b, 0)) eq
 
-private def available (_ : activation.Term) : List activation.Term := [(true, 0)]
+private noncomputable def available (_ : activation.Term) : List activation.Term := [(true, 0)]
 
 private theorem covers_activation : CoversClasses representative available where
   sound _ y member := by

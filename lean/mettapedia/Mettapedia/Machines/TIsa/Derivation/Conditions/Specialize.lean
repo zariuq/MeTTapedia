@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.StaticAsk
-import Mettapedia.Machines.Supercompilation.Driving
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.StaticAsk
+public import Mettapedia.Machines.Supercompilation.Driving
 
 /-!
 # Specializing computed conditions of a rule
@@ -9,6 +11,9 @@ bindings on which it was specialized, not by a rule name or by an observed answe
 is compiled for an immutable condition service. A missing or live query returns to ordinary
 execution before it has done any of that query's work.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

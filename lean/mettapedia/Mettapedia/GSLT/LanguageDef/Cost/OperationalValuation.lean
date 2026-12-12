@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ControlInfluenceSeparation
-import Mettapedia.GSLT.LanguageDef.CostScheduleObservation
+module
+
+public import Mettapedia.GSLT.Core.ControlInfluenceSeparation
+public import Mettapedia.GSLT.LanguageDef.CostScheduleObservation
 
 /-!
 # Declared valuations of proof-relevant Cost execution
@@ -26,6 +28,9 @@ semantic filter, that change is explicit and agrees with the existing semantic
 filter operation.  Thus control advice does not silently acquire denotational
 authority.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

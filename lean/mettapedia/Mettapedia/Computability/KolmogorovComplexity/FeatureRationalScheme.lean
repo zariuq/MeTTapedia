@@ -1,6 +1,8 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureSchemeCodec
-import Mettapedia.Computability.KolmogorovComplexity.FeatureConstrainedSearch
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalPlainComposition
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureSchemeCodec
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureConstrainedSearch
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalPlainComposition
 
 /-!
 # Complete descriptions of rational-factor compression schemes
@@ -16,6 +18,8 @@ the declared factor. Existence is a mathematical statement about these ideal
 minima, not an algorithm deciding Kolmogorov complexity. Effective rational
 ratio checking supplies the uniform short-map compiler used in the upper bound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

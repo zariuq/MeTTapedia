@@ -1,6 +1,8 @@
-import Mettapedia.GSLT
-import Mettapedia.GraphTheory.Representation
-import Mettapedia.GraphTheory.Walk
+module
+
+public import Mettapedia.GSLT
+public import Mettapedia.GraphTheory.Representation
+public import Mettapedia.GraphTheory.Walk
 
 /-!
 # GSLT via Graph-Theoretic Facade
@@ -8,3 +10,5 @@ import Mettapedia.GraphTheory.Walk
 Organizational bridge module: exposes abstract GSLT and the finite graph-data
 representation portfolio from the graph-theory area.
 -/
+
+@[expose] public section

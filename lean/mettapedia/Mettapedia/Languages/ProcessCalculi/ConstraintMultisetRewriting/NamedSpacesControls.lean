@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamedSpacesComposition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamedSpacesComposition
 
 /-!
 # Named spaces: further controls and the axiom audit
@@ -14,6 +16,8 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamedSpac
   with a capability for space 7 posted at space 1 the board client reaches 7; without it, it does
   not.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.CallGuardNativeKernel
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineGroupedVariants
-import Mettapedia.Logic.ConstraintTypes.Execution
-import Mathlib.Data.Multiset.Filter
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.CallGuardNativeKernel
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineGroupedVariants
+public import Mettapedia.Logic.ConstraintTypes.Execution
+public import Mathlib.Data.Multiset.Filter
 
 /-!
 # Grouped PeTTa calls on resolved values
@@ -19,6 +21,9 @@ source adequacy for a call separately requires those decisions to agree
 with the reached queries. In particular, fresh metatype classification
 cannot decide a bound `Symbol` request for a registered symbol.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.ModeStateEnergyChartFork
-import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ModeStateEnergyChartFork
+public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
 # Generic Energy-Profile Fork on the Shared Mode State
@@ -15,6 +17,8 @@ example computes two distinct responses for different amplification levels.
 The concrete logarithmic formula is interpreted by this generic theory in
 `ModeStateLogEnergyChartFork`, keeping the dependency direction explicit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

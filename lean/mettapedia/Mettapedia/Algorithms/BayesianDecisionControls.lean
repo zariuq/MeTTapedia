@@ -1,9 +1,13 @@
-import Mettapedia.Algorithms.FiniteBayesianDecision
-import Mettapedia.Algorithms.ResumableLogChoice
-import Mettapedia.Algorithms.CompleteConstraintChoice
-import Mettapedia.Algorithms.ConstrainedBayesianDecision
+module
+
+public import Mettapedia.Algorithms.FiniteBayesianDecision
+public import Mettapedia.Algorithms.ResumableLogChoice
+public import Mettapedia.Algorithms.CompleteConstraintChoice
+public import Mettapedia.Algorithms.ConstrainedBayesianDecision
 
 /-! # Positive and negative raw planning certificates -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.BayesianDecisionControls
 

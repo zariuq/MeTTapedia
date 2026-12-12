@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Judgments
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Substitution
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Judgments
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Substitution
 
 /-!
 # Dependent and parametric types in the generated type system
@@ -43,6 +45,9 @@ every language:
   `askSortParam_refuted`), decided when each instance is (`askSortParam_decided`). A covariant type is decided at
   its least instance (`askCovariantParam`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

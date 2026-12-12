@@ -1,5 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.AllocationChildren
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.RetainedOperationControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.AllocationChildren
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.RetainedOperationControls
+-- `#guard` below evaluates the controls, which name these fixtures, at compile time.
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.RetainedOperationControls
+-- Kernel evaluation sorts residual occurrences with `List.mergeSort`, whose body core keeps private.
+import all Init.Data.List.Sort.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false

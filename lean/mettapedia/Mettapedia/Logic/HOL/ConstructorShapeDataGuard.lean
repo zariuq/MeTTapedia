@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.ConstructorDataPredicatePrograms
-import Mettapedia.Logic.HOL.IndexedConstructorInduction
-import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
-import Mettapedia.Logic.HOL.ContextualConstructorAdmission
+module
+
+public import Mettapedia.Logic.HOL.ConstructorDataPredicatePrograms
+public import Mettapedia.Logic.HOL.IndexedConstructorInduction
+public import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
+public import Mettapedia.Logic.HOL.ContextualConstructorAdmission
 
 /-!
 # Constructor-shape elimination into guarded payload membership
@@ -11,6 +13,9 @@ payload equation. A checked implication on that row introduces the target
 data guard at the same payload. Typed substitutions and hypothesis
 occurrences remain explicit throughout the elimination.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

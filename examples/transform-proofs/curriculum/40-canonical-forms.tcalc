@@ -1,0 +1,14 @@
+; Invert the value. In a numeric branch no typing constructor can return Bool.
+(theorem bool_canonical () ((v (value ?t)) (h (typed ?t Bool))) (bvalue ?t)
+  (cases v
+    (left (b) b)
+    (right (n) (cases n
+      (nv_zero () (cases h))
+      (nv_succ (smaller) (cases h))))))
+; The same signature supports the other canonical-forms theorem in PV03.
+(theorem nat_canonical () ((v (value ?t)) (h (typed ?t Nat))) (nvalue ?t)
+  (cases v
+    (right (n) n)
+    (left (b) (cases b
+      (bv_true () (cases h))
+      (bv_false () (cases h))))))

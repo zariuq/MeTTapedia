@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.Surreal.SignExpansion
-import Mathlib.Data.Nat.Size
+module
+
+public import Mettapedia.SetTheory.Surreal.SignExpansion
+public import Mathlib.Data.Nat.Size
 
 /-!
 # Birthday is position in the construction, not size and not description length
@@ -31,6 +33,8 @@ identification.
 construction, and `signAt` is exactly the record of the left/right choices made
 to get there.)
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

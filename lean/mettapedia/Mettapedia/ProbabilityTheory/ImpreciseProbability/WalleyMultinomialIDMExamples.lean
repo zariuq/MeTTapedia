@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.WalleyMultinomialIDM
+module
+
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.WalleyMultinomialIDM
 
 /-!
 # Worked Examples for Walley's Multinomial IDM
@@ -6,6 +8,8 @@ import Mettapedia.ProbabilityTheory.ImpreciseProbability.WalleyMultinomialIDM
 Small exact examples for the categorical IDM credal-set bridge.  These are
 reader-facing sanity checks for the theorem layer in `WalleyMultinomialIDM`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.ImpreciseProbability.WalleyMultinomialIDMExamples
 

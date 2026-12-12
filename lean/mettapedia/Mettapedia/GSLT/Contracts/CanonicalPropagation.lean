@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Contracts.CanonicalSuccessorClasses
-import Mettapedia.Machines.SemiNaiveInsertSaturation
+module
+
+public import Mettapedia.GSLT.Contracts.CanonicalSuccessorClasses
+public import Mettapedia.Machines.SemiNaiveInsertSaturation
 
 /-!
 # Set propagation through a change of representatives
@@ -14,6 +16,8 @@ Generating all correct ground instances is a separate matching
 obligation. This contract does not license reusing these keys after a
 tell has changed the quotient.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -118,10 +122,12 @@ theorem quotient_round {equations : Setoid Fact} (forms : NormalForms equations)
 
 namespace Controls
 
-private def flip : Bool ≃ Bool :=
+protected def flip : Bool ≃ Bool :=
   ⟨Bool.not, Bool.not, by decide, by decide⟩
+open Mettapedia.GSLT.Contracts.CanonicalPropagation.Controls (flip)
 
-private def follow : LP.PropRule Bool := ⟨{false}, true⟩
+protected def follow : LP.PropRule Bool := ⟨{false}, true⟩
+open Mettapedia.GSLT.Contracts.CanonicalPropagation.Controls (follow)
 
 theorem nontrivial_reencoding_keeps_delta :
     (round (keyProgram flip {follow}) (keyState flip ⟨{false}, {false}⟩)).delta = {false} := by

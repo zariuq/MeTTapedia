@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HeaderInversion
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParameterizedRewriteSystem
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HeaderInversion
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParameterizedRewriteSystem
 
 /-!
 # Actual authored execution receipts for sorted rho headers
@@ -9,6 +11,9 @@ proof generate a step in the existing parameterized authored theory. Both
 supplied endpoints may use other sorted structural representatives. This
 conversion is independent of any source compiler or scheduling invariant.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

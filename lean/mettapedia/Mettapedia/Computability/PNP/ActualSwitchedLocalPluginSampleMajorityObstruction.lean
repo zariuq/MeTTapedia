@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginMajorityObstruction
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginMajorityObstruction
 
 /-!
 # PNP grassroots: sample-level plug-in majority still permits full local rules
@@ -17,6 +19,8 @@ The small-image route therefore needs more than "finite alphabet plus empirical
 majority": it must prove that the samples/rules land in a bounded code class,
 such as the existing exact ZAB ERM or code constructors.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

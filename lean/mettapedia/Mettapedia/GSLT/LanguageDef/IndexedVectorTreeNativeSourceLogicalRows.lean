@@ -1,6 +1,38 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeSourceCaseApplication
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedContextLogicalClosure
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllExistence
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeSourceCaseApplication
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedContextLogicalClosure
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllExistence
+
+import all Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeSourceCaseApplication
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedContextLogicalClosure
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllExistence
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Logical case rows of the complete parsed Vector-tree contexts
@@ -32,7 +64,7 @@ def branchAmbient := branchLength.previous
 
 abbrev fieldCarrier : HOL.Ctx Base := V :: N :: IndexedVectorTreeNativeSourceReading.ambient
 
-private def variableAt (carrier : HOL.Ty Base) (index : Fin fieldCarrier.length)
+def variableAt (carrier : HOL.Ty Base) (index : Fin fieldCarrier.length)
     (same : fieldCarrier.get index = carrier) : HOL.Var fieldCarrier carrier :=
   same ▸ HOL.Var.ofFin fieldCarrier index
 
@@ -186,3 +218,5 @@ theorem field_context_size : fieldCarrier.length = 9 := by decide +kernel
 #print axioms closedBranchRowProof_free
 
 end Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeSourceLogicalRows
+
+end

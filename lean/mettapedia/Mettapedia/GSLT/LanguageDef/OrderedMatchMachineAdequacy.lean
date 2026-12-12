@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.OrderedMatchMachineExactness
-import Mettapedia.GSLT.LanguageDef.BindingDecisionAdequacy
-import Mettapedia.GSLT.Distinction.OrderedAdministration
-import Mettapedia.GSLT.Distinction.OrderedSimulationSpans
+module
+
+public import Mettapedia.GSLT.LanguageDef.OrderedMatchMachineExactness
+public import Mettapedia.GSLT.LanguageDef.BindingDecisionAdequacy
+public import Mettapedia.GSLT.Distinction.OrderedAdministration
+public import Mettapedia.GSLT.Distinction.OrderedSimulationSpans
 
 /-!
 # Adequacy of the ordered-match machine language for the fused evaluator
@@ -21,6 +23,9 @@ rank; complete frontier traversal and arbitrary fuel slices preserve the
 ordered observation and exact remaining control.  The phase interpretation
 used in this equality is independent of recursive machine execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -966,7 +971,7 @@ def runLeafEmissions (subject : Pattern) (leaf : Leaf) : List (RuleEmission Nat)
       ⟨leaf.occurrence, initial, final.bindings, final.choices,
         leaf.plan.template.instantiate final.bindings⟩
 
-private def finishPremiseReceipts (queries : List PremisePlan) (template : PatternPlan)
+def finishPremiseReceipts (queries : List PremisePlan) (template : PatternPlan)
     (bindings : Bindings) (context : FiringContext) : List (RuleEmission Nat) :=
   (runPremiseReceipts relations source queries bindings).flatMap fun final =>
     (ReceiptState.emission?
@@ -975,7 +980,7 @@ private def finishPremiseReceipts (queries : List PremisePlan) (template : Patte
           bindings := final.bindings
           choices := context.choices ++ final.choices }⟩).toList
 
-private def finishBindingReceipts (subject : Pattern) (context : FiringContext) :
+def finishBindingReceipts (subject : Pattern) (context : FiringContext) :
     List Frame → Bindings → List (RuleEmission Nat)
   | [], _ => []
   | .joinRight tail :: rest, headBindings =>
@@ -1697,27 +1702,27 @@ theorem localAdministrationSilent : (localTarget relations source).Administratio
 
 namespace ReceiptControls
 
-private def value : Pattern := .apply "Left" []
-private def other : Pattern := .apply "Right" []
-private def input : Pattern := .apply "Input" []
-private def fixtureLanguage : LanguageDef := LanguageDef.empty "ordered-receipts"
+def value : Pattern := .apply "Left" []
+def other : Pattern := .apply "Right" []
+def input : Pattern := .apply "Input" []
+def fixtureLanguage : LanguageDef := LanguageDef.empty "ordered-receipts"
 
-private def provider : RelationEnv where
+def provider : RelationEnv where
   tuples relation _ :=
     if relation = "pick" then
       [[.apply "Other" []], [.apply "Box" [value]], [.apply "Box" [value]]]
     else []
 
-private def query : PremisePlan :=
+def query : PremisePlan :=
   ⟨"pick", [.application "Box" [.metavariable "x"]]⟩
 
-private def providerLeaf : Leaf :=
+def providerLeaf : Leaf :=
   ⟨4, ⟨.succeed, [query], .metavariable "x"⟩⟩
 
-private def providerProgram : Program :=
+def providerProgram : Program :=
   .tryRule providerLeaf [.wildcard] .failure
 
-private def completed : OrderedCut :=
+def completed : OrderedCut :=
   runFrontier provider fixtureLanguage 15 (startFrontier providerProgram input)
 
 /-- Failed row zero does not emit; equal successful rows keep their original
@@ -1767,10 +1772,10 @@ theorem reversing_equal_receipts_changes_choices :
         (fun emission => emission.choices.map (fun choice => choice.rowIndex)) := by
   decide +kernel
 
-private def constantLeaf (origin : Nat) : Leaf :=
+def constantLeaf (origin : Nat) : Leaf :=
   ⟨origin, ⟨.succeed, [], .application "Same" []⟩⟩
 
-private def overlapProgram : Program :=
+def overlapProgram : Program :=
   .switch
     (.cons (subjectKey input)
       (.tryRule (constantLeaf 7) [] (.tryRule (constantLeaf 9) [] .failure)) .nil)
@@ -1786,14 +1791,14 @@ theorem equal_targets_do_not_deduplicate :
     (runFrontier provider fixtureLanguage 40 (startFrontier overlapProgram input)).emissions.length = 3 := by
   decide +kernel
 
-private def nonlinearPlan : RulePlan :=
+def nonlinearPlan : RulePlan :=
   { name := "Repeated"
     typeContext := []
     premises := []
     left := .application "Pair" [.metavariable "x", .metavariable "x"]
     right := .application "Accepted" [] }
 
-private def nonlinearProgram : Program :=
+def nonlinearProgram : Program :=
   .tryRule ⟨0, toMachinePlan nonlinearPlan⟩ [.wildcard] .failure
 
 /-- A conflicting nonlinear candidate has pending work initially and an empty
@@ -1814,11 +1819,11 @@ theorem nonlinear_failure_pending_then_completed :
   · apply List.eq_nil_of_length_eq_zero
     decide +kernel
 
-private def deepPlan : Nat → PatternPlan
+def deepPlan : Nat → PatternPlan
   | 0 => .metavariable "x"
   | depth + 1 => .application "Nest" [deepPlan depth]
 
-private def deepTerm (payload : Pattern) : Nat → Pattern
+def deepTerm (payload : Pattern) : Nat → Pattern
   | 0 => payload
   | depth + 1 => .apply "Nest" [deepTerm payload depth]
 
@@ -1860,7 +1865,7 @@ theorem callable_looking_literal :
     (runFrontier provider fixtureLanguage 20 (startFrontier program payload)).emissions.map
       RuleEmission.target = [payload] := by decide +kernel
 
-private def providerSettled : List ValidReceiptState :=
+def providerSettled : List ValidReceiptState :=
   (localTarget provider fixtureLanguage).settle localStable
     (machineRank (.run providerProgram input [input]) + 1) (localStart providerProgram input)
 

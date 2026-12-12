@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigid
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigid
 
 /-!
 # Decomposing dependent pairs: the second component is heterogeneous
@@ -12,6 +14,8 @@ equation and a **heterogeneous** second equation whose type equation is entailed
 treatment of dependent pairs and Gundry and McBride's twins. Rigid pair constructors are not
 compared with neutral pairs here: pair eta equates them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxForest
-import Mettapedia.GSLT.Parsing.LanguageDefScalarSyntax
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxForest
+public import Mettapedia.GSLT.Parsing.LanguageDefScalarSyntax
 
 /-! Native whole-input completeness reaches the original authored grammar,
 not just the compiled parser plan. Each source derivation retains its CST
 and its physical occurrence certificate in the checked native forest. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

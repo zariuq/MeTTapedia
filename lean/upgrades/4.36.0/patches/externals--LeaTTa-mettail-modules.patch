@@ -1,0 +1,115 @@
+--- a/MeTTaIL/Semantics/Context.lean
++++ b/MeTTaIL/Semantics/Context.lean
+@@ -20,7 +20,11 @@
+ Open obligations: completeness (that `oneStep` finds a redex whenever one exists) holds for left-normal
+   orthogonal systems; the general normalizing strategy (parallel-outermost) is future work.
+ -/
+-import MeTTaIL.Semantics.Relation
++module
++
++public import MeTTaIL.Semantics.Relation
++
++@[expose] public section
+ 
+ namespace MeTTaIL
+ 
+--- a/MeTTaIL/Semantics/Eval.lean
++++ b/MeTTaIL/Semantics/Eval.lean
+@@ -19,7 +19,11 @@
+ Open obligations: completeness (that the normalizer finds a normal form whenever one exists) needs a
+   normalizing strategy (parallel-outermost) and is future work.
+ -/
+-import MeTTaIL.Semantics.Context
++module
++
++public import MeTTaIL.Semantics.Context
++
++@[expose] public section
+ 
+ namespace MeTTaIL
+ 
+--- a/MeTTaIL/Semantics/Reduce.lean
++++ b/MeTTaIL/Semantics/Reduce.lean
+@@ -17,7 +17,11 @@
+ Open obligations: the equations are stored on the presentation but are not yet reflected in any
+   reduction relation.
+ -/
+-import MeTTaIL.Theory.Ops
++module
++
++public import MeTTaIL.Theory.Ops
++
++@[expose] public section
+ 
+ namespace MeTTaIL
+ 
+--- a/MeTTaIL/Semantics/Relation.lean
++++ b/MeTTaIL/Semantics/Relation.lean
+@@ -21,7 +21,11 @@
+ Open obligations: the converse of the soundness theorem (completeness, that every reduction is produced
+   by the matcher) is not proved.
+ -/
+-import MeTTaIL.Semantics.Reduce
++module
++
++public import MeTTaIL.Semantics.Reduce
++
++@[expose] public section
+ 
+ namespace MeTTaIL
+ 
+--- a/MeTTaIL/Syntax.lean
++++ b/MeTTaIL/Syntax.lean
+@@ -17,6 +17,10 @@
+ Main exports: DottedPath, Cat, Label, Item, Rule, AST, Equation, Hyp, Rewrite, RewriteDecl, Presentation
+ Open obligations: none
+ -/
++module
++
++meta import MeTTailCore.Tools.ReprMatchers
++@[expose] public section
+ 
+ namespace MeTTaIL
+ 
+@@ -25,7 +29,8 @@
+ inductive DottedPath where
+   | base (ident : String)
+   | qualified (ident : String) (rest : DottedPath)
+-deriving Inhabited, BEq, DecidableEq, Repr
++deriving Inhabited, BEq, DecidableEq
++derive_exposed_repr _root_.MeTTaIL.DottedPath
+ 
+ /-- A sort / category, i.e. an arity expression. The arity language is the generating shapes closed
+     under lists, exponentials (`arrow`), and products. Mirrors BNFC `Cat`
+--- a/MeTTaIL/Theory/Ops.lean
++++ b/MeTTaIL/Theory/Ops.lean
+@@ -19,7 +19,11 @@
+   Presentation.union, Presentation.inter, Presentation.diff, DottedPath.baseName, Rewrite.premises
+ Open obligations: none
+ -/
+-import MeTTaIL.Syntax
++module
++
++public import MeTTaIL.Syntax
++
++@[expose] public section
+ 
+ namespace MeTTaIL
+ 
+--- a/MeTTaILProofs/DecEq.lean
++++ b/MeTTaILProofs/DecEq.lean
+@@ -18,8 +18,12 @@
+   AST.eq_of_beq, Presentation.beq_refl, Presentation.eq_of_beq.
+ Open obligations: none
+ -/
+-import MeTTaIL.Syntax
+-import Mathlib.Tactic
++module
++
++public import MeTTaIL.Syntax
++public import Mathlib.Tactic
++
++@[expose] public section
+ 
+ namespace MeTTaIL
+ 

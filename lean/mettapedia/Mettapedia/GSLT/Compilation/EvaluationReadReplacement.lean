@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationStoredQueryFiring
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedCommit
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStoredQueryFiring
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedCommit
 
 /-! # One addressed replacement with any finite word of retained part reads
 
@@ -7,6 +9,9 @@ Reads can refer to different parts of the taken occurrence. Admission checks
 the actual addresses and matching values. Repeated reads keep their order and
 multiplicity. A denied grant produces no successor.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationReadReplacement
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

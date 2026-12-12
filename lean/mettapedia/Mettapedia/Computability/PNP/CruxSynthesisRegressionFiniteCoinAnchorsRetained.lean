@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxFiniteCoinPostprocessingAnchorsRetained
+module
+
+public import Mettapedia.Computability.PNP.CruxFiniteCoinPostprocessingAnchorsRetained
 
 /-!
 # Regression checks for PNP retained coin and side anchors
 
 Retained-surface regression wrappers for exact matching, zero-tolerance, and retained-side collapse anchors.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

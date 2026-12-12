@@ -1,12 +1,23 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeTermCodec
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeTyping
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NativeAuthoring
-import Mettapedia.Languages.Maude.Examples
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeTermCodec
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeTyping
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NativeAuthoring
+public import Mettapedia.Languages.Maude.Examples
+public meta import Mettapedia.Languages.Maude.Examples
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeCompilation
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeCompilation
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public meta import Mettapedia.GSLT.LanguageDef.WellSorted
+import all Init.Data.Repr
 
 /-! Static preparation, retained algebra and portable core controls. These
 do not supply executable equation certificates or claim a native Maude core.
 The source equation theory remains wider than any currently selected finite
 binding or equality-service profile. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

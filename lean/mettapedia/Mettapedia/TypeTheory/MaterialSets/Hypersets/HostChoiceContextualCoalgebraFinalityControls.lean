@@ -1,7 +1,23 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceIndexedCoalgebraFinality
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSliceRecipientControls
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialCoalgebra
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseSizeObstructions
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceIndexedCoalgebraFinality
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSliceRecipientControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialCoalgebra
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseSizeObstructions
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceIndexedCoalgebraFinality
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSliceRecipientControls
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialCoalgebra
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseSizeObstructions
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Material and infinite controls for optional full-covered finality
@@ -180,3 +196,5 @@ theorem behavioral_agreement_parameter_difference :
 end InfiniteMaterialPowers
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualCoalgebraFinalityControls
+
+end

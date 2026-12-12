@@ -1,6 +1,8 @@
-import Mathlib.Data.Finset.Basic
-import Mathlib.Logic.Function.Basic
-import Mettapedia.Machines.ResumableRegion
+module
+
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Logic.Function.Basic
+public import Mettapedia.Machines.ResumableRegion
 
 /-!
 # Lowering equation bodies to register code
@@ -48,6 +50,8 @@ shortcut of a fused comparison (taken to compute the operation's truth), and the
 walk over all activations (each activation owns its registers, so the per-call results apply
 to each).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1750,7 +1754,7 @@ namespace Controls
 
 /-- Optional payloads are explicit values. A refused operation is the outer
 failure of the primitive, distinct from a returned absent payload. -/
-private def sem : Sem (Option Nat) (Option Nat) Unit Unit Unit where
+def sem : Sem (Option Nat) (Option Nat) Unit Unit Unit where
   patReads _ := []
   patSlots _ := []
   lit := id
@@ -1761,10 +1765,10 @@ private def sem : Sem (Option Nat) (Option Nat) Unit Unit Unit where
   bindLet_local := by intro p value before after agree; exact Option.Rel.none
   enter _ _ := none
 
-private def noCall (_ : Unit) (_ : List (Option Nat)) : Option (Option Nat) := none
-private def blank : Regs (Option Nat) := fun _ => none
+def noCall (_ : Unit) (_ : List (Option Nat)) : Option (Option Nat) := none
+def blank : Regs (Option Nat) := fun _ => none
 
-private def valueCode : List (Instr (Option Nat) Unit Unit Unit) :=
+def valueCode : List (Instr (Option Nat) Unit Unit Unit) :=
   [.move 0 (.lit (some 7)), .ret (.reg 0)]
 
 theorem suspended_value_retains_the_written_slot :

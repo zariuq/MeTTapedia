@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCertified
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryCorrectness
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCertified
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryCorrectness
 
 /-!
 # Complete finite matching and provider-query services
@@ -9,6 +11,9 @@ It does not bound recursive rule calls; those are handled separately by
 structural descent. Every matcher alternative and every provider occurrence
 is retained with its independently checked semantic evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mathlib.CategoryTheory.Adjunction.Basic
-import Mathlib.CategoryTheory.Functor.FullyFaithful
-import Mettapedia.GSLT.Core.ContextualFamilyPresheaf
-import Mettapedia.TypeTheory.SetFamilyTypeOverEssentialImage
+module
+
+public import Mathlib.CategoryTheory.Adjunction.Basic
+public import Mathlib.CategoryTheory.Functor.FullyFaithful
+public import Mettapedia.GSLT.Core.ContextualFamilyPresheaf
+public import Mettapedia.TypeTheory.SetFamilyTypeOverEssentialImage
 
 /-!
 # Change of base for indexed set families
@@ -30,6 +32,9 @@ fixed-context fibre of the set-families CwF.  Thus the distinction is not an
 artifact of a weak family category: it is exactly a distinction between two
 source hom-sets.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
+-- Kernel cbv reduction needs Nat.repr body from Init.Data.Repr for RawBindingSnapshots.handle.
+import all Init.Data.Repr
 
 /-!
 # Reached raw HE unify
@@ -8,6 +12,8 @@ Only rebuilt ancestors reopen. A failed match returns its else template
 without a second read at the primitive boundary; entering by eval can
 already have read that template, along with the rest of the input.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 1600
@@ -33,7 +39,7 @@ open HERawFunctionFrames (Cursor)
 open HERawEquationEntry (Call)
 open ScheduledAlternatives (Source SourceStep)
 
-private def env : Environment Bool Unit where
+protected def env : Environment Bool Unit where
   view _ _ := Space.empty
   services := {
     contextPayload := fun name => .custom "Space" (toString name)
@@ -43,62 +49,87 @@ private def env : Environment Bool Unit where
   lookup := scopedLookup
   equations := fun _ _ _ _ _ => none
   classes := fun _ _ => RawBindingReconciliation.structural
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (env)
 
-private def typeSource : HEImportedPullApplicability.TypeSource TypeSubst where
+protected def typeSource : HEImportedPullApplicability.TypeSource TypeSubst where
   external := fun kind key => .grounded (.custom kind key)
   freshName := "subtype"
   comparisons := .structural (· == ·)
   probes := 2
   matcher := HEInferenceFamilies.Matcher.ofTotal [] (fun frame actual expected => if actual = expected then [frame] else []) TypeSubst.apply
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (typeSource)
 
-private def snapshot : HEImportedSymbolTypes.Snapshot := ⟨⟨⟨Space.empty,[]⟩,fun _ => Space.empty⟩,1⟩
-private def casts : CastReads Unit := ⟨TypeSubst,typeSource,⟨10,10⟩,fun _ => snapshot.read,none⟩
-private def sig : SelectedTypePolicy := ⟨.expression [.symbol "->",Atom.atomType],[],Atom.atomType,rfl⟩
-private def site : Site Bool Nat :=
+protected def snapshot : HEImportedSymbolTypes.Snapshot := ⟨⟨⟨Space.empty,[]⟩,fun _ => Space.empty⟩,1⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (snapshot)
+protected def casts : CastReads Unit := ⟨TypeSubst,typeSource,⟨10,10⟩,fun _ => snapshot.read,none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (casts)
+protected def sig : SelectedTypePolicy := ⟨.expression [.symbol "->",Atom.atomType],[],Atom.atomType,rfl⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (sig)
+protected def site : Site Bool Nat :=
   ⟨0,.head ⟨⟨[],[],.active,.symbol "caller",[],Atom.atomType⟩,sig⟩,false,[],[],none,none⟩
-private def access : HERawSnapshotRestore.Access :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (site)
+protected def access : HERawSnapshotRestore.Access :=
   ⟨RawBindingReconciliation.structural,
     fun l r => some ((Value.grounded l).erase == (Value.grounded r).erase),24,
     fun _ value => some (Atom.toString value.erase)⟩
-private def start : Session Unit Nat :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (access)
+protected def start : Session Unit Nat :=
   { ambient := ()
     names := ⟨[],0⟩
     parentScope := fun _ => some []
     snapshotAccess := some access }
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (start)
 private def activeProfile := access.profile.atSnapshots access.compareGround start.snapshots access.equalityDepth
-private def demand : ReturnDemand := ⟨.symbol "caller",.symbol "caller",Atom.atomType,[],none⟩
-private def bounds := 10
+def demand : ReturnDemand := ⟨.symbol "caller",.symbol "caller",Atom.atomType,[],none⟩
+protected def bounds := 10
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (bounds)
 
-private def key := "local"
-private def picked : Value := .symbol "picked"
-private def group : RawBindingScopeExit.Class := ⟨[key],key,some picked⟩
-private def classes : RawBindingScopeExit.Frame := [group]
-private def held : Value := .expression .held [.symbol "quoted"]
-private def template : Value := .expression .held [.symbol "return",.expression .held [.symbol "pair",.var key,held]]
-private def result : Value := .expression .active [.symbol "pair",picked,held]
+protected def key := "local"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (key)
+protected def picked : Value := .symbol "picked"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (picked)
+protected def group : RawBindingScopeExit.Class := ⟨[key],key,some picked⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (group)
+protected def classes : RawBindingScopeExit.Frame := [group]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (classes)
+protected def held : Value := .expression .held [.symbol "quoted"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (held)
+protected def template : Value := .expression .held [.symbol "return",.expression .held [.symbol "pair",.var key,held]]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (template)
+protected def result : Value := .expression .active [.symbol "pair",picked,held]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (result)
 private def returned : Value := .expression .active [.symbol "return",result]
-private def unused : Value := .symbol "unused"
-private def source : Value := .expression .active [.symbol "unify",.var key,picked,template,unused]
-private def cursor : Cursor := ⟨source,[],[],.functionResult⟩
+protected def unused : Value := .symbol "unused"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (unused)
+protected def source : Value := .expression .active [.symbol "unify",.var key,picked,template,unused]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (source)
+protected def cursor : Cursor := ⟨source,[],[],.functionResult⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (cursor)
 private def receiver : Receiver := .minimal demand cursor []
 private def exitLocal : RawBindingScopeExit.Schedule := ⟨[key],[⟨key,[]⟩]⟩
 
-private abbrev State := Session Unit Nat
-private abbrev Task := Work Bool Nat
-private abbrev Conf := Source State Task Answer
-private abbrev instruction : ScheduledAlternatives.Instruction State Task Answer :=
+protected abbrev State := Session Unit Nat
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (State)
+protected abbrev Task := Work Bool Nat
+protected abbrev Conf := Source State HELiveRawUnifyControls.Task Answer
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (Conf)
+protected abbrev instruction : ScheduledAlternatives.Instruction State HELiveRawUnifyControls.Task Answer :=
   Instruction env .ready (fun _ => casts) bounds
-private abbrev Step := SourceStep instruction
-private abbrev Path := Relation.ReflTransGen Step
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (instruction)
+protected abbrev Step := SourceStep instruction
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (Step)
+protected abbrev Path := Relation.ReflTransGen Step
 
-private def pending (work : Task) : Conf := ⟨start,[work],[]⟩
-private def finished (answer : Answer) : Conf := ⟨start,[],[answer]⟩
+protected def pending (work : HELiveRawUnifyControls.Task) : Conf := ⟨start,[work],[]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (pending)
+protected def finished (answer : Answer) : Conf := ⟨start,[],[answer]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (finished)
 
-private theorem move {work job : Task}
+private theorem move {work job : HELiveRawUnifyControls.Task}
     (stepped : instruction work start [.pending job] start) : Step (pending work) (pending job) :=
   SourceStep.pop (waiting := []) (past := []) stepped
 
-private theorem publish {work : Task} {answer : Answer}
+private theorem publish {work : HELiveRawUnifyControls.Task} {answer : Answer}
     (stepped : instruction work start [.finished answer] start) : Step (pending work) (finished answer) :=
   SourceStep.pop (waiting := []) (past := []) stepped
 
@@ -106,7 +137,7 @@ private theorem materialized : RawBindingReadout.materialize (RawBindingScopeExi
   cbv
 
 theorem a_local_consequent_reaches_the_parent_without_leaking_its_binding :
-    Path (pending (.functionBody site demand cursor [])) (finished (.raw (result,[]))) := by
+    HELiveRawUnifyControls.Path (pending (.functionBody site demand cursor [])) (finished (.raw (result,[]))) := by
   have entered : Step (pending (.functionBody site demand cursor []))
       (pending (.unifyOccurrence site receiver demand [] (.bound template classes))) := by
     apply move
@@ -147,18 +178,22 @@ theorem the_materialized_answer_is_an_actual_transform_publication :
       observePath (publication (ScheduledAlternatives.machine Unit instruction)) path = [.raw (result,[])] :=
   ScheduledAlternatives.source_run_fires Unit a_local_consequent_reaches_the_parent_without_leaking_its_binding
 
-private def missing : Value := .expression .active [.symbol "unify",.symbol "A",.symbol "B",unused,.var key]
-private def missingCursor : Cursor := ⟨missing,[key],[],.functionResult⟩
-private def missingCall : Call := ⟨missing,Atom.atomType,[],[key],classes⟩
-private def missingDemand := ReturnDemand.ofCall missingCall Atom.atomType
+protected def missing : Value := .expression .active [.symbol "unify",.symbol "A",.symbol "B",unused,.var key]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (missing)
+protected def missingCursor : Cursor := ⟨missing,[key],[],.functionResult⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (missingCursor)
+protected def missingCall : Call := ⟨missing,Atom.atomType,[],[key],classes⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (missingCall)
+protected def missingDemand := ReturnDemand.ofCall missingCall Atom.atomType
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (missingDemand)
 
 /-- The else branch is not an extra substitution pass. Direct body execution
 can still give a retained variable to its parent, whereas eval has already
 substituted that variable in its input. Both carry the very same frame. -/
 theorem else_keeps_the_frame_and_the_template_at_actual_entry :
-    Path (pending (.functionBody site demand missingCursor classes))
+    HELiveRawUnifyControls.Path (pending (.functionBody site demand missingCursor classes))
       (pending (.functionValue site demand missingCursor (.var key) classes)) ∧
-    Path (pending (.invoke site missingCall))
+    HELiveRawUnifyControls.Path (pending (.invoke site missingCall))
       (pending (.returned site missingDemand picked classes)) := by
   constructor
   · have first : Step (pending (.functionBody site demand missingCursor classes))
@@ -189,13 +224,15 @@ theorem a_cutoff_cannot_offer_the_else_template (word : List HERawUnify.Reply) :
   rw [HERawUnify.capture_at_zero] at covered
   cases covered
 
-private def malformed : Value := .expression .held [.symbol "unify",.symbol "A",.symbol "B",.symbol "C"]
-private def malformedCursor : Cursor := ⟨malformed,[key],[],.functionResult⟩
+protected def malformed : Value := .expression .held [.symbol "unify",.symbol "A",.symbol "B",.symbol "C"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (malformed)
+protected def malformedCursor : Cursor := ⟨malformed,[key],[],.functionResult⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (malformedCursor)
 
 /-- Malformed syntax gets the original structural error even with no
 matching budget; it is neither an empty query nor the else branch. -/
 theorem malformed_syntax_reports_a_structural_error_at_zero :
-    Relation.ReflTransGen (SourceStep (Instruction env .ready (fun _ => casts) 0 : ScheduledAlternatives.Instruction State Task Answer))
+    Relation.ReflTransGen (SourceStep (Instruction env .ready (fun _ => casts) 0 : ScheduledAlternatives.Instruction State HELiveRawUnifyControls.Task Answer))
       (pending (.functionBody site demand malformedCursor classes))
       (pending (.functionValue site demand malformedCursor (HERawUnify.arityError env.dispatch malformed) classes)) := by
   have reading : HERawUnify.Reads env.dispatch start.bindingProfile 0 classes malformed
@@ -205,14 +242,16 @@ theorem malformed_syntax_reports_a_structural_error_at_zero :
     (Instruction.functionUnify reading))).tail
     (SourceStep.pop (waiting := []) (past := []) (Instruction.unifyOccurrence (.unchanged _)))
 
-private def badArityText : String :=
+protected def badArityText : String :=
   "expected: (unify <atom> <pattern> <then> <else>), found: (unify A B C)"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (badArityText)
 
-private def checkingRenderer : Spec.Eval.GroundedDispatch :=
+protected def checkingRenderer : Spec.Eval.GroundedDispatch :=
   { env.dispatch with
     unifyBadArityMessage := fun atom =>
       if atom == .expression [.symbol "unify",.symbol "A",.symbol "B",.symbol "C"] then badArityText
       else "different source" }
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (checkingRenderer)
 
 theorem malformed_error_preserves_its_held_subject_without_a_profile :
     HERawUnify.Reads checkingRenderer none 0 classes malformed
@@ -224,16 +263,21 @@ theorem malformed_error_preserves_its_held_subject_without_a_profile :
   refine ⟨.badArity (by decide),by cbv,?_⟩
   exact HERawUnify.arity_error_erases env.dispatch malformed
 
-private def activeCaller : RawBindingScopeExit.Frame := [⟨[key],key,some (held.withStatus .active)⟩]
-private def heldMatch : RawBindingScopeExit.Frame := [⟨[key],key,some held⟩]
-private def markedTemplate : Value := .expression .held [.symbol "box",.var key]
-private def markedInput : Value := .expression .active [.symbol "unify",.var key,held,markedTemplate,unused]
-private def markedCursor : Cursor := ⟨markedInput,[key],[],.operandResult⟩
+protected def activeCaller : RawBindingScopeExit.Frame := [⟨[key],key,some (held.withStatus .active)⟩]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (activeCaller)
+protected def heldMatch : RawBindingScopeExit.Frame := [⟨[key],key,some held⟩]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (heldMatch)
+protected def markedTemplate : Value := .expression .held [.symbol "box",.var key]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (markedTemplate)
+protected def markedInput : Value := .expression .active [.symbol "unify",.var key,held,markedTemplate,unused]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (markedInput)
+protected def markedCursor : Cursor := ⟨markedInput,[key],[],.operandResult⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (markedCursor)
 private def markedReceiver : Receiver := .minimal demand markedCursor []
 
 theorem the_matched_mark_wins_over_the_callers_equal_erasure :
     held.erase = (held.withStatus .active).erase ∧
-      Path (pending (.functionBody site demand markedCursor activeCaller))
+      HELiveRawUnifyControls.Path (pending (.functionBody site demand markedCursor activeCaller))
         (pending (.functionValue site demand markedCursor (.expression .active [.symbol "box",held]) heldMatch)) := by
   refine ⟨(Value.erase_withStatus held .active).symm,?_⟩
   have compared : HERawUnify.capture activeProfile activeCaller (.var key) held bounds = some [heldMatch] := by cbv
@@ -251,20 +295,33 @@ theorem the_matched_mark_wins_over_the_callers_equal_erasure :
   rw [materializes] at returnIt
   exact (Relation.ReflTransGen.single enter).tail (move returnIt)
 
-private def innerShared : RawBindingScopeExit.Frame := [⟨["a","b"],"a",none⟩]
-private def innerApart : RawBindingScopeExit.Frame := [⟨["a"],"a",none⟩,⟨["b"],"b",none⟩]
-private def linkTo (position : Nat) : RawBindingScopeExit.Frame :=
+protected def innerShared : RawBindingScopeExit.Frame := [⟨["a","b"],"a",none⟩]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (innerShared)
+protected def innerApart : RawBindingScopeExit.Frame := [⟨["a"],"a",none⟩,⟨["b"],"b",none⟩]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (innerApart)
+protected def linkTo (position : Nat) : RawBindingScopeExit.Frame :=
   [⟨["link"],"link",some (.grounded (RawBindingSnapshots.handle position))⟩]
-private def history : RawBindingSnapshots.Store := [innerShared,innerApart,linkTo 0,linkTo 1]
-private def sourceHandle : Value := .grounded (RawBindingSnapshots.handle 2)
-private def targetHandle : Value := .grounded (RawBindingSnapshots.handle 3)
-private def samePayload : Value := .symbol "same-payload"
-private def addressInput : Value := .expression .active [.symbol "unify",sourceHandle,targetHandle,samePayload,unused]
-private def addressCursor : Cursor := ⟨addressInput,[key],[],.operandResult⟩
-private def addressReceiver : Receiver := .minimal demand addressCursor []
-private def addressedState : State := {start with snapshots := history}
-private def restrictedAccess : HERawSnapshotRestore.Access := {access with equalityDepth := 2}
-private def restrictedState : State := {addressedState with snapshotAccess := some restrictedAccess}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (linkTo)
+protected def history : RawBindingSnapshots.Store := [innerShared,innerApart,linkTo 0,linkTo 1]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (history)
+protected def sourceHandle : Value := .grounded (RawBindingSnapshots.handle 2)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (sourceHandle)
+protected def targetHandle : Value := .grounded (RawBindingSnapshots.handle 3)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (targetHandle)
+protected def samePayload : Value := .symbol "same-payload"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (samePayload)
+protected def addressInput : Value := .expression .active [.symbol "unify",sourceHandle,targetHandle,samePayload,unused]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (addressInput)
+protected def addressCursor : Cursor := ⟨addressInput,[key],[],.operandResult⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (addressCursor)
+protected def addressReceiver : Receiver := .minimal demand addressCursor []
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (addressReceiver)
+protected def addressedState : State := {start with snapshots := history}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (addressedState)
+protected def restrictedAccess : HERawSnapshotRestore.Access := {access with equalityDepth := 2}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (restrictedAccess)
+protected def restrictedState : State := {addressedState with snapshotAccess := some restrictedAccess}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawUnifyControls (restrictedState)
 private def addressProfile := access.profile.atSnapshots access.compareGround history access.equalityDepth
 private def restrictedProfile := restrictedAccess.profile.atSnapshots restrictedAccess.compareGround history restrictedAccess.equalityDepth
 

@@ -1,10 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionTypeReadApplications
-import Mettapedia.Languages.MeTTa.HE.ArgumentAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionTypeReadApplications
+public import Mettapedia.Languages.MeTTa.HE.ArgumentAdmission
 
 /-! Reached operator and argument queries for the collection program.
 The relation is bound to its actual source space. An undeclared range call
 is admitted through Undefined; its eventual numeric answers are not used
 as a fictitious type-query result. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

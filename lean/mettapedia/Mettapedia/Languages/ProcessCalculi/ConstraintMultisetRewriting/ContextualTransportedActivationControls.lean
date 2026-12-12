@@ -1,5 +1,31 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualTransportedActivation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardedStepControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualTransportedActivation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardedStepControls
+
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualTransportedActivation
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardedStepControls
+import all Mettapedia.OSLF.Syntax.BindingScopeEqualizer
+import all Mettapedia.OSLF.Syntax.BindingScopeEqualizerFinite
+import all Mettapedia.OSLF.Syntax.BindingScopeEqualizerSizes
+import all Init.WF
+import all Init.SizeOf
+import all Init.Data.List.Basic
+import all Init.Data.List.Impl
+
+import all Mathlib.Data.Finset.Sort
+import all Mathlib.Data.Multiset.Sort
+import all Mathlib.Data.List.Sort
+import all Mathlib.Data.Fintype.Fin
+import all Mathlib.Data.Finset.Card
+import all Mathlib.Data.Finset.Basic
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Data.Multiset.Basic
+import all Mettapedia.OSLF.Syntax.BindingContextRows
+import all Init.Data.List.Sort.Basic
+import all Init.Data.List.Sort.Impl
+
+@[expose] public section
 
 /-!
 # Fresh helpers supply a model absent from the original endomorphic frame
@@ -21,7 +47,7 @@ open Mettapedia.Logic.LP (ScopedVar)
 open ContextualResidual
 open ContextualTransportedActivation
 
-def base : Signature where
+@[expose] def base : Signature where
   Srt := Unit
   Op _ := Empty
   arity operator := nomatch operator
@@ -29,30 +55,30 @@ def base : Signature where
 local instance : DecidableEq base.Srt := inferInstanceAs (DecidableEq Unit)
 local instance (sort : base.Srt) : DecidableEq (base.Op sort) := inferInstanceAs (DecidableEq Empty)
 
-def locals : Empty → MetaArity base := fun impossible => nomatch impossible
-def captures (_ : Unit) : MetaArity base := ([(), ()], ())
-abbrev raw := ContextualActivatedStep.source locals captures
-abbrev active := ContextualActivatedStep.target locals captures
-abbrev RawTerm := Term (signature base raw) [(), ()] ()
-abbrev ActiveTerm := Term (signature base active) [(), ()] ()
+@[expose] def locals : Empty → MetaArity base := fun impossible => nomatch impossible
+@[expose] def captures (_ : Unit) : MetaArity base := ([(), ()], ())
+@[expose] abbrev raw := ContextualActivatedStep.source locals captures
+@[expose] abbrev active := ContextualActivatedStep.target locals captures
+@[expose] abbrev RawTerm := Term (signature base raw) [(), ()] ()
+@[expose] abbrev ActiveTerm := Term (signature base active) [(), ()] ()
 
-def identityMap : Ren base [(), ()] [(), ()] := fun _ position => position
-def swap : Ren base [(), ()] [(), ()]
+@[expose] def identityMap : Ren base [(), ()] [(), ()] := fun _ position => position
+@[expose] def swap : Ren base [(), ()] [(), ()]
   | _, .zero => .succ .zero
   | _, .succ .zero => .zero
 
-def rawFormal : RawTerm := generator raw (.inr ())
-def rawSwapped : RawTerm := rename (S := signature base raw) swap rawFormal
-def formal : ActiveTerm := generator active (.inr ())
-def swapped : ActiveTerm := rename (S := signature base active) swap formal
+@[expose] def rawFormal : RawTerm := generator raw (.inr ())
+@[expose] def rawSwapped : RawTerm := rename (S := signature base raw) swap rawFormal
+@[expose] def formal : ActiveTerm := generator active (.inr ())
+@[expose] def swapped : ActiveTerm := rename (S := signature base active) swap formal
 
-def occupied : Finset Nat := {0, 2}
-def selection : Selection Nat := ⟨[], [], []⟩
-def rule : RuleInstance RawTerm := ⟨[], [], [(rawFormal, rawSwapped)], [.equal rawFormal rawSwapped], []⟩
-def rows (_ : Nat) : ContextualStoredRows.Row locals captures [(), ()] () := .shared (.var .zero)
-def before : Configuration (Term (signature base captures) [(), ()] ()) Nat := ⟨[], ∅⟩
-def outputs (_ : Nat) : ActiveTerm := .var .zero
-def problem := ContextualActivatedStep.problem locals captures occupied selection rule rows before
+@[expose] def occupied : Finset Nat := {0, 2}
+@[expose] def selection : Selection Nat := ⟨[], [], []⟩
+@[expose] def rule : RuleInstance RawTerm := ⟨[], [], [(rawFormal, rawSwapped)], [.equal rawFormal rawSwapped], []⟩
+@[expose] def rows (_ : Nat) : ContextualStoredRows.Row locals captures [(), ()] () := .shared (.var .zero)
+@[expose] def before : Configuration (Term (signature base captures) [(), ()] ()) Nat := ⟨[], ∅⟩
+@[expose] def outputs (_ : Nat) : ActiveTerm := .var .zero
+@[expose] def problem := ContextualActivatedStep.problem locals captures occupied selection rule rows before
 
 theorem the_actual_prepared_problem_is_the_swapped_equation : problem = [(formal, swapped)] := by
   with_unfolding_all rfl
@@ -100,8 +126,8 @@ theorem the_original_small_frame_is_inconsistent :
   rintro ⟨candidate, solved⟩
   exact the_original_endomorphic_equation_has_no_model candidate solved
 
-def helpers (_ : Unit) : MetaArity base := ([], ())
-def helperModel : Assignment active helpers
+@[expose] def helpers (_ : Unit) : MetaArity base := ([], ())
+@[expose] def helperModel : Assignment active helpers
   | .inl ⟨_, impossible⟩ => nomatch impossible
   | .inr () => .op (.inr (.mk ())) .nil
 
@@ -113,7 +139,7 @@ theorem a_later_helper_supplies_an_independent_model : Models helperModel (obser
   subst equation
   with_unfolding_all rfl
 
-def pending {equations : Problem active} : ContextualFrameWorklist.Result equations → Option Nat
+@[expose] def pending {equations : Problem active} : ContextualFrameWorklist.Result equations → Option Nat
   | .refuted _ => none
   | .residual update => some update.remaining.length
 

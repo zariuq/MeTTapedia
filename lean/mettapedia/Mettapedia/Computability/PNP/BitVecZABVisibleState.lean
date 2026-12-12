@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ExactZABDecisionListFamily
-import Mathlib.Logic.Equiv.Fin.Basic
+module
+
+public import Mettapedia.Computability.PNP.ExactZABDecisionListFamily
+public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # P vs NP grassroots: the exact visible data domain when `z` is already bit-valued
@@ -12,6 +14,8 @@ This file records that concrete visible-data map and its cardinality.  It does
 not prove the switched family is small; it only removes one layer of
 abstraction from the optimistic route.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

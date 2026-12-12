@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunRearrangementPrefix
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullRaceHelpers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunRearrangementPrefix
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullRaceHelpers
 
 /-!
 # Witnessed rearrangements on the actual dependent helper step
@@ -10,6 +12,8 @@ full step and constructs a witnessed interchange from the existing telescope
 diamond. The closing map is the actual block exchange, with its knowledge,
 present occurrences and typed rows, rather than an arbitrary endpoint match.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

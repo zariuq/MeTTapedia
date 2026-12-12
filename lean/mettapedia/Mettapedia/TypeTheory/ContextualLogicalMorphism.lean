@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualComprehensionMorphism
-import Mettapedia.TypeTheory.ContextualPiEta
+module
+
+public import Mettapedia.TypeTheory.ContextualComprehensionMorphism
+public import Mettapedia.TypeTheory.ContextualPiEta
 
 /-!
 # Local logical preservation by contextual morphisms
@@ -10,6 +12,9 @@ dependent-sum constructors. Supplied image presentations retain their
 context, domain and codomain comparisons explicitly. They do not assume an
 action on all syntax, any judgment interpretation, or sum elimination.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

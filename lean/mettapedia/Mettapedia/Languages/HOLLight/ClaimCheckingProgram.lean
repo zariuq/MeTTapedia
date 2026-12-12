@@ -1,5 +1,9 @@
-import Mettapedia.Languages.HOLLight.ClaimCheckingMachine
-import Mettapedia.Languages.HOLLight.RuleArgumentProgram
+module
+
+public import Mettapedia.Languages.HOLLight.ClaimCheckingMachine
+public import Mettapedia.Languages.HOLLight.RuleArgumentProgram
+
+@[expose] public section
 
 /-!
 # Computed instructions for original source-claim checking
@@ -90,7 +94,7 @@ elab "claim_program_literal_endpoints " expression:term : tactic => do
   replaceMainGoal []
 
 open Lean Elab Tactic Meta in
-private partial def concreteKeyEquality (type : Expr) : MetaM Expr := do
+private meta partial def concreteKeyEquality (type : Expr) : MetaM Expr := do
   let type ← withTransparency .all (whnf type)
   match type.getAppFn.constName?, type.getAppArgs.toList with
   | some ``Option, [child] =>
@@ -410,13 +414,12 @@ theorem initial_exact (word : List (Option Alphabet)) : initial word = initList 
   by_cases same : key = inputKey
   · subst key
     have original : inputKey = target.k₀ := rfl
-    simp only [dite_eq_left original]
-    rfl
+    simp only [dite_eq_left original]; rfl
   · have original : key ≠ target.k₀ := same
     simp only [dite_eq_right same, dite_eq_right original]
 
 open Lean Elab Tactic Meta in
-private partial def concreteKeyValues (type : Expr) : MetaM (Array Expr) := do
+private meta partial def concreteKeyValues (type : Expr) : MetaM (Array Expr) := do
   let type ← withTransparency .reducible (whnf type)
   match type.getAppFn.constName?, type.getAppArgs.toList with
   | some ``Option, [child] =>

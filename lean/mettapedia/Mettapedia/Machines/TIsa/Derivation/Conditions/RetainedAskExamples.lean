@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.RetainedAsks
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.RetainedAsks
 
 /-!
 # Which edits affect a compiled question?
@@ -7,6 +9,9 @@ An undefined head is still a dependency. Here the question looks through one sco
 reading a definition. An unrelated edit keeps the cached failure; defining the head or giving it
 an alias to an existing definition invalidates that failure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

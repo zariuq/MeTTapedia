@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.RuntimeResource
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
-import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.DeclarativeSpec
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceCoreFragment
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceEffectFragment
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Commands
+module
+
+public import Mettapedia.Languages.MeTTa.RuntimeResource
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.DeclarativeSpec
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceCoreFragment
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceEffectFragment
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Commands
+
+@[expose] public section
 
 /-!
 # PeTTa Backend-Space Compatibility
@@ -35,24 +39,24 @@ open Mettapedia.Languages.MeTTa.RuntimeKernel
 open Mettapedia.Languages.MeTTa.RuntimeResource
 open Mettapedia.Languages.ProcessCalculi.MORK
 
-private abbrev ILPattern := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
+protected abbrev ILPattern := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
 
 /-- Backend-space references that normalize to the one currently proved default
 atomspace on the MORK/MM2 backend. This is intentionally narrower than generic
 named-space support. -/
-inductive DefaultBackendSpaceRef : ILPattern → Prop where
+inductive DefaultBackendSpaceRef : PeTTaBackendSpaceCompat.ILPattern → Prop where
   | self : DefaultBackendSpaceRef (.apply "&self" [])
   | mork : DefaultBackendSpaceRef (.apply "&mork" [])
 
 /-- Normalize the current backend's default-space compatibility aliases onto the
 single proved default atomspace interface, `&self`. -/
-def normalizeDefaultBackendSpaceRef : ILPattern → ILPattern
+def normalizeDefaultBackendSpaceRef : PeTTaBackendSpaceCompat.ILPattern → PeTTaBackendSpaceCompat.ILPattern
   | .apply "&mork" [] => .apply "&self" []
   | p => p
 
 /-- Normalize the currently supported default-space source forms. This is a
 backend compatibility translation, not a general PeTTa evaluator. -/
-def normalizeDefaultBackendSpaceExpr : ILPattern → ILPattern
+def normalizeDefaultBackendSpaceExpr : PeTTaBackendSpaceCompat.ILPattern → PeTTaBackendSpaceCompat.ILPattern
   | .apply "match" [spaceRef, pat, tmpl] =>
       .apply "match" [normalizeDefaultBackendSpaceRef spaceRef, pat, tmpl]
   | .apply "get-atoms" [spaceRef] =>
@@ -112,7 +116,7 @@ end ResourceFacts
 section NormalizationFacts
 
 theorem normalizeDefaultBackendSpaceRef_eq_self
-    {spaceRef : ILPattern} (hspace : DefaultBackendSpaceRef spaceRef) :
+    {spaceRef : PeTTaBackendSpaceCompat.ILPattern} (hspace : DefaultBackendSpaceRef spaceRef) :
     normalizeDefaultBackendSpaceRef spaceRef = .apply "&self" [] := by
   cases hspace <;> rfl
 
@@ -133,56 +137,56 @@ theorem not_defaultBackendSpaceRef_other
   | mork => exact hmork rfl
 
 theorem normalize_match_defaultBackendSpace
-    {spaceRef pat tmpl : ILPattern}
+    {spaceRef pat tmpl : PeTTaBackendSpaceCompat.ILPattern}
     (hspace : DefaultBackendSpaceRef spaceRef) :
     normalizeDefaultBackendSpaceExpr (.apply "match" [spaceRef, pat, tmpl]) =
       .apply "match" [.apply "&self" [], pat, tmpl] := by
   simp [normalizeDefaultBackendSpaceExpr, normalizeDefaultBackendSpaceRef_eq_self hspace]
 
 theorem normalize_getAtoms_defaultBackendSpace
-    {spaceRef : ILPattern}
+    {spaceRef : PeTTaBackendSpaceCompat.ILPattern}
     (hspace : DefaultBackendSpaceRef spaceRef) :
     normalizeDefaultBackendSpaceExpr (.apply "get-atoms" [spaceRef]) =
       .apply "get-atoms" [.apply "&self" []] := by
   simp [normalizeDefaultBackendSpaceExpr, normalizeDefaultBackendSpaceRef_eq_self hspace]
 
 theorem normalize_addAtom_defaultBackendSpace
-    {spaceRef p : ILPattern}
+    {spaceRef p : PeTTaBackendSpaceCompat.ILPattern}
     (hspace : DefaultBackendSpaceRef spaceRef) :
     normalizeDefaultBackendSpaceExpr (.apply "add-atom" [spaceRef, p]) =
       .apply "add-atom" [.apply "&self" [], p] := by
   simp [normalizeDefaultBackendSpaceExpr, normalizeDefaultBackendSpaceRef_eq_self hspace]
 
 theorem normalize_addAtomBang_defaultBackendSpace
-    {spaceRef p : ILPattern}
+    {spaceRef p : PeTTaBackendSpaceCompat.ILPattern}
     (hspace : DefaultBackendSpaceRef spaceRef) :
     normalizeDefaultBackendSpaceExpr (.apply "add-atom!" [spaceRef, p]) =
       .apply "add-atom!" [.apply "&self" [], p] := by
   simp [normalizeDefaultBackendSpaceExpr, normalizeDefaultBackendSpaceRef_eq_self hspace]
 
 theorem normalize_removeAtom_defaultBackendSpace
-    {spaceRef p : ILPattern}
+    {spaceRef p : PeTTaBackendSpaceCompat.ILPattern}
     (hspace : DefaultBackendSpaceRef spaceRef) :
     normalizeDefaultBackendSpaceExpr (.apply "remove-atom" [spaceRef, p]) =
       .apply "remove-atom" [.apply "&self" [], p] := by
   simp [normalizeDefaultBackendSpaceExpr, normalizeDefaultBackendSpaceRef_eq_self hspace]
 
 theorem normalize_removeAtomBang_defaultBackendSpace
-    {spaceRef p : ILPattern}
+    {spaceRef p : PeTTaBackendSpaceCompat.ILPattern}
     (hspace : DefaultBackendSpaceRef spaceRef) :
     normalizeDefaultBackendSpaceExpr (.apply "remove-atom!" [spaceRef, p]) =
       .apply "remove-atom!" [.apply "&self" [], p] := by
   simp [normalizeDefaultBackendSpaceExpr, normalizeDefaultBackendSpaceRef_eq_self hspace]
 
 theorem normalize_collapse_match_defaultBackendSpace
-    {spaceRef pat tmpl : ILPattern}
+    {spaceRef pat tmpl : PeTTaBackendSpaceCompat.ILPattern}
     (hspace : DefaultBackendSpaceRef spaceRef) :
     normalizeDefaultBackendSpaceExpr (.apply "collapse" [.apply "match" [spaceRef, pat, tmpl]]) =
       .apply "collapse" [.apply "match" [.apply "&self" [], pat, tmpl]] := by
   simp [normalizeDefaultBackendSpaceExpr, normalizeDefaultBackendSpaceRef_eq_self hspace]
 
 theorem normalize_match_removeAtomTemplate_defaultBackendSpace
-    {spaceRef pat payload : ILPattern}
+    {spaceRef pat payload : PeTTaBackendSpaceCompat.ILPattern}
     (hspace : DefaultBackendSpaceRef spaceRef) :
     normalizeDefaultBackendSpaceExpr
       (.apply "match"
@@ -192,7 +196,7 @@ theorem normalize_match_removeAtomTemplate_defaultBackendSpace
   simp [normalizeDefaultBackendSpaceExpr, normalizeDefaultBackendSpaceRef_eq_self hspace]
 
 theorem normalize_collapse_match_removeAtomTemplate_defaultBackendSpace
-    {spaceRef pat payload : ILPattern}
+    {spaceRef pat payload : PeTTaBackendSpaceCompat.ILPattern}
     (hspace : DefaultBackendSpaceRef spaceRef) :
     normalizeDefaultBackendSpaceExpr
       (.apply "collapse"
@@ -204,14 +208,14 @@ theorem normalize_collapse_match_removeAtomTemplate_defaultBackendSpace
   simp [normalizeDefaultBackendSpaceExpr, normalizeDefaultBackendSpaceRef_eq_self hspace]
 
 theorem normalize_collapse_getAtoms_defaultBackendSpace
-    {spaceRef : ILPattern}
+    {spaceRef : PeTTaBackendSpaceCompat.ILPattern}
     (hspace : DefaultBackendSpaceRef spaceRef) :
     normalizeDefaultBackendSpaceExpr (.apply "collapse" [.apply "get-atoms" [spaceRef]]) =
       .apply "collapse" [.apply "get-atoms" [.apply "&self" []]] := by
   simp [normalizeDefaultBackendSpaceExpr, normalizeDefaultBackendSpaceRef_eq_self hspace]
 
 theorem normalize_let_collapse_match_defaultBackendSpace
-    {varP bodyP spaceRef pat tmpl : ILPattern}
+    {varP bodyP spaceRef pat tmpl : PeTTaBackendSpaceCompat.ILPattern}
     (hspace : DefaultBackendSpaceRef spaceRef) :
     normalizeDefaultBackendSpaceExpr
       (.apply "let"
@@ -225,7 +229,7 @@ theorem normalize_let_collapse_match_defaultBackendSpace
   simp [normalizeDefaultBackendSpaceExpr, normalizeDefaultBackendSpaceRef_eq_self hspace]
 
 theorem normalize_chain_match_defaultBackendSpace
-    {spaceRef pat tmpl varP bodyP : ILPattern}
+    {spaceRef pat tmpl varP bodyP : PeTTaBackendSpaceCompat.ILPattern}
     (hspace : DefaultBackendSpaceRef spaceRef) :
     normalizeDefaultBackendSpaceExpr
       (.apply "chain"
@@ -239,7 +243,7 @@ theorem normalize_chain_match_defaultBackendSpace
   simp [normalizeDefaultBackendSpaceExpr, normalizeDefaultBackendSpaceRef_eq_self hspace]
 
 theorem normalize_letStar_singleton_collapse_match_defaultBackendSpace
-    {binder bodyP spaceRef pat tmpl : ILPattern}
+    {binder bodyP spaceRef pat tmpl : PeTTaBackendSpaceCompat.ILPattern}
     (hspace : DefaultBackendSpaceRef spaceRef) :
     normalizeDefaultBackendSpaceExpr
       (.apply "let*"
@@ -267,9 +271,9 @@ open Mettapedia.Languages.MeTTa.PeTTa.SpaceCoreFragment
 
 theorem defaultBackendSpace_anyFactMatch_query
     {s : PeTTaSpace}
-    {spaceRef : ILPattern}
+    {spaceRef : PeTTaBackendSpaceCompat.ILPattern}
     (hspace : DefaultBackendSpaceRef spaceRef)
-    {x : String} {tmpl fact q : ILPattern}
+    {x : String} {tmpl fact q : PeTTaBackendSpaceCompat.ILPattern}
     (hfact : fact ∈ s.storedAtoms)
     (htrans_tmpl : morkTranslatable tmpl = true)
     (hq : Mettapedia.OSLF.MeTTaIL.Match.applyBindings [(x, fact)] tmpl = q) :
@@ -281,9 +285,9 @@ theorem defaultBackendSpace_anyFactMatch_query
 
 theorem defaultBackendSpace_getAtoms_query
     {s : PeTTaSpace}
-    {spaceRef : ILPattern}
+    {spaceRef : PeTTaBackendSpaceCompat.ILPattern}
     (hspace : DefaultBackendSpaceRef spaceRef)
-    {fact : ILPattern}
+    {fact : PeTTaBackendSpaceCompat.ILPattern}
     (hfact : fact ∈ s.storedAtoms) :
     PeTTaSpaceCoreQuery s
       (normalizeDefaultBackendSpaceExpr (.apply "get-atoms" [spaceRef])) fact := by
@@ -292,7 +296,7 @@ theorem defaultBackendSpace_getAtoms_query
 
 theorem defaultBackendSpace_match_eval
     (s : PeTTaSpace)
-    {spaceRef pat tmpl : ILPattern}
+    {spaceRef pat tmpl : PeTTaBackendSpaceCompat.ILPattern}
     (hspace : DefaultBackendSpaceRef spaceRef) :
     PeTTaEval s
       (normalizeDefaultBackendSpaceExpr (.apply "match" [spaceRef, pat, tmpl]))
@@ -302,7 +306,7 @@ theorem defaultBackendSpace_match_eval
 
 theorem defaultBackendSpace_collapse_match_eval
     (s : PeTTaSpace)
-    {spaceRef pat tmpl : ILPattern}
+    {spaceRef pat tmpl : PeTTaBackendSpaceCompat.ILPattern}
     (hspace : DefaultBackendSpaceRef spaceRef) :
     PeTTaEval s
       (normalizeDefaultBackendSpaceExpr
@@ -327,7 +331,7 @@ instantiates the body, then the instantiated body itself re-enters the current
 certified backend slice rather than being left as a shallow template result. -/
 theorem defaultBackendSpace_instantiatedMatch_pettaEval
     (s : PeTTaSpace)
-    {spaceRef innerPat innerTmpl : ILPattern}
+    {spaceRef innerPat innerTmpl : PeTTaBackendSpaceCompat.ILPattern}
     (hspace : DefaultBackendSpaceRef spaceRef)
     (bs : Bindings) :
     PeTTaEval s
@@ -356,7 +360,7 @@ instantiated a nested `match` body, the resulting default-backend-space query is
 still a certified `MeTTaEval` query lane. -/
 theorem defaultBackendSpace_instantiatedMatch_meTTaEval
     (s : PeTTaSpace)
-    {spaceRef innerPat innerTmpl ty : ILPattern}
+    {spaceRef innerPat innerTmpl ty : PeTTaBackendSpaceCompat.ILPattern}
     {bindings : Bindings}
     (hspace : DefaultBackendSpaceRef spaceRef)
     (bs : Bindings) :
@@ -395,7 +399,7 @@ default-backend-space `collapse (match ...)` body evaluates through the current
 certified aggregation-over-query slice after backend-space normalization. -/
 theorem defaultBackendSpace_instantiatedCollapseMatch_pettaEval
     (s : PeTTaSpace)
-    {spaceRef innerPat innerTmpl : ILPattern}
+    {spaceRef innerPat innerTmpl : PeTTaBackendSpaceCompat.ILPattern}
     (hspace : DefaultBackendSpaceRef spaceRef)
     (bs : Bindings) :
     PeTTaEval s
@@ -428,7 +432,7 @@ backend expression stays inside the existing certified `MeTTaEval` aggregation
 lane. -/
 theorem defaultBackendSpace_instantiatedCollapseMatch_meTTaEval
     (s : PeTTaSpace)
-    {spaceRef innerPat innerTmpl ty : ILPattern}
+    {spaceRef innerPat innerTmpl ty : PeTTaBackendSpaceCompat.ILPattern}
     {bindings : Bindings}
     (hspace : DefaultBackendSpaceRef spaceRef)
     (bs : Bindings) :
@@ -472,7 +476,7 @@ open Mettapedia.Languages.MeTTa.PeTTa
 
 theorem defaultBackendSpace_getAtoms_coreDecl
     (s : EvalState)
-    {spaceRef : ILPattern}
+    {spaceRef : PeTTaBackendSpaceCompat.ILPattern}
     (hspace : DefaultBackendSpaceRef spaceRef) :
     CoreDecl s
       (normalizeDefaultBackendSpaceExpr (.apply "get-atoms" [spaceRef]))
@@ -488,7 +492,7 @@ section SpaceEffectCompatibility
 open Mettapedia.Languages.MeTTa.PeTTa.SpaceEffectFragment
 
 theorem defaultBackendSpace_addAtom_fireSourceRule_mem
-    {spaceRef p : ILPattern}
+    {spaceRef p : PeTTaBackendSpaceCompat.ILPattern}
     (hspace : DefaultBackendSpaceRef spaceRef)
     {workspace : Space}
     (hcmd_in :
@@ -502,7 +506,7 @@ theorem defaultBackendSpace_addAtom_fireSourceRule_mem
   simpa using addAtom_fireSourceRule_mem (p := p) (workspace := workspace) hcmd_self
 
 theorem defaultBackendSpace_removeAtom_fireSourceRule_mem
-    {spaceRef p : ILPattern}
+    {spaceRef p : PeTTaBackendSpaceCompat.ILPattern}
     (hspace : DefaultBackendSpaceRef spaceRef)
     {workspace : Space}
     (hcmd_in :
@@ -549,3 +553,5 @@ section AxiomAudit
 end AxiomAudit
 
 end Mettapedia.Conformance.PeTTaBackendSpaceCompat
+
+end

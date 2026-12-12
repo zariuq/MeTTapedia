@@ -1,4 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Renaming
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Renaming
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Context
 
@@ -9,7 +14,8 @@ open Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Renaming
 inductive Ctx : Nat → Type where
   | nil : Ctx 0
   | snoc : Ctx n → ScopedTerm n → Ctx (n + 1)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Context.Ctx
 
 def lookup : Ctx n → Fin n → ScopedTerm n
   | .nil, i => nomatch i

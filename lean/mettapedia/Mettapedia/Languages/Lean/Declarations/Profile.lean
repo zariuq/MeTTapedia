@@ -1,6 +1,10 @@
-import Mettapedia.Languages.Lean.Declarations.Reader
-import Mettapedia.Languages.Lean.Declarations.GuardSyntax
-import Mettapedia.GSLT.LanguageDef.IndexedInductive
+module
+
+public import Mettapedia.Languages.Lean.Declarations.Reading
+public import Mettapedia.Languages.Lean.Declarations.GuardSyntax
+public import Mettapedia.GSLT.LanguageDef.IndexedInductive
+
+@[expose] public section
 
 /-!
 # Lean declarations into indexed admission
@@ -368,16 +372,6 @@ def inventoryKept (reading : Reading) : Option (List (String × List Bool)) :=
         (constructor.name, withGuards (codeRelevance familyRelevant constructor.body) guardsHere))
   | _, _ => none
 
-/-- The fields the code-equation exporter keeps for a constructor: from the
-inventory of its family when the profile admits it, otherwise the Reader's
-erasure. -/
-def constructorFields (c : Lean.Name) : Lean.Meta.MetaM (List Bool) := do
-  let some (.ctorInfo info) := (← Lean.getEnv).find? c | keptConstructorFields c
-  match ← read info.induct with
-  | .error _ => keptConstructorFields c
-  | .ok reading =>
-    match (inventoryKept reading).bind (·.lookup c.toString) with
-    | some kept => return kept
-    | none => keptConstructorFields c
-
 end Mettapedia.Languages.Lean.Declarations.Profile
+
+end

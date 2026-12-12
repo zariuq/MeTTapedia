@@ -1,13 +1,15 @@
-import Mettapedia.PLN.Evidence.EvidenceProofSystem
-import Mettapedia.PLN.Evidence.KSEvidenceMeasureBridge
-import Mettapedia.PLN.WorldModel.WMHypercubeClassification
-import Mettapedia.PLN.Bridges.ProbabilityTheory.ModalProbabilityBridge
-import Mettapedia.PLN.Bridges.GSLT.WeightMapBridge
-import Mettapedia.PLN.WorldModel.WMCalculusSoundness
-import Mettapedia.PLN.Evidence.ComplexEvidenceCarrier
-import Mettapedia.PLN.WorldModel.UniversalEnsembleWM
-import Mettapedia.PLN.Evidence.SourceReliability
-import Mettapedia.Examples.PLN.ClassicExamples
+module
+
+public import Mettapedia.PLN.Evidence.EvidenceProofSystem
+public import Mettapedia.PLN.Evidence.KSEvidenceMeasureBridge
+public import Mettapedia.PLN.WorldModel.WMHypercubeClassification
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.ModalProbabilityBridge
+public import Mettapedia.PLN.Bridges.GSLT.WeightMapBridge
+public import Mettapedia.PLN.WorldModel.WMCalculusSoundness
+public import Mettapedia.PLN.Evidence.ComplexEvidenceCarrier
+public import Mettapedia.PLN.WorldModel.UniversalEnsembleWM
+public import Mettapedia.PLN.Evidence.SourceReliability
+public import Mettapedia.Examples.PLN.ClassicExamples
 
 /-!
 # PLN as a Proof System — Showcase
@@ -51,6 +53,8 @@ READ THIS FILE. It is the single entry point for the entire formalization.
 - Howard, "The Formulae-as-Types Notion of Construction" (1980)
 - WM-PLN book, Ch 7 (Natively Typed World Models)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Examples.PLN.ProofSystemShowcase
 

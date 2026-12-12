@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Replication.Measures
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Replication.Measures
 
 /-!
 # Replication as read occurrences: controls
@@ -24,6 +26,9 @@ Positive and negative controls for the measures of the placement of π with repl
   composition. Composition needs the ledgers apart: the one-atom stores of `(νn)n̄a` and `(νn)!n(y).0` both issued
   `n`, and their union serves on `n`, while the composition of the two processes is stuck.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

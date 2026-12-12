@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.RewriteFreeLanguage
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.GSLT.LanguageDef.TotalGSLT
-import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
+module
+
+public import Mettapedia.GSLT.LanguageDef.RewriteFreeLanguage
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.GSLT.LanguageDef.TotalGSLT
+public import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
 
 /-!
 # TPTP FOF/CNF syntax trees
@@ -18,6 +20,9 @@ The carrier has no reductions.  Parsing and transformations out of it are
 separate theories.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.TptpFofCnfSyntaxTree
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -28,7 +33,7 @@ open Mettapedia.OSLF.Framework.ConstructorCategory
 open Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
 open Mettapedia.GSLT.LanguageDef.TotalGSLT
 
-private def ctor (label category : String)
+def ctor (label category : String)
     (parameters : List (String × String) := []) : GrammarRule := {
   label := label
   category := category
@@ -53,7 +58,7 @@ def labels : List String := [
   "block-comment", "tptp-file", "line-comment", "negation", "paren",
   "upper-word", "variable-list"]
 
-private def labelCtor (label : String) : GrammarRule :=
+def labelCtor (label : String) : GrammarRule :=
   ctor ("tptp-cst:label-" ++ label) "NodeLabel"
 
 /-- Lossless closed carrier for the current FOF/CNF parser-tree vocabulary. -/

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
 
 /-!
 # Inverting the scoped matcher
@@ -7,6 +9,8 @@ What one capture of the scoped matcher says about the matched term, one pattern 
 matches a term with the same constructor and argument count, a binder matches a binder of any display name, and a
 metavariable captures through its declared occurrence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

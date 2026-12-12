@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingContexts
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingContexts
 
 /-!
 # Capture-avoiding substitution on complete binding-context paths
@@ -9,6 +11,8 @@ the resulting hole context, its complete variable substitution and the entire
 transformed path. Its filling square is proved from the independent term
 substitution and ordered-argument operations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

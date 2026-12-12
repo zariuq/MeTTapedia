@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86FrameStore
-import Mettapedia.Machines.TIsa.X86PlainFetch
+module
+
+public import Mettapedia.Machines.TIsa.X86FrameStore
+public import Mettapedia.Machines.TIsa.X86PlainFetch
 
 /-!
 # Fetched stack operations used by the public native wrapper
@@ -15,6 +17,9 @@ The rme16 definition is retained only as a dependency of the complete original
 RET body; no C2 coverage is claimed. Program saved-register layout, wrapper/ABI,
 OS placement and complete emitter refinement remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

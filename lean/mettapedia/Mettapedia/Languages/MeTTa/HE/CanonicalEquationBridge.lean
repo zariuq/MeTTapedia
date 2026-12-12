@@ -1,8 +1,14 @@
-import Mettapedia.Languages.MeTTa.HE.BindingRenamingResolution
-import Mettapedia.Languages.MeTTa.HE.CanonAbsorbsFreshening
-import Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
-import Mettapedia.Languages.MeTTa.HE.VariantQueryCorrectness
-import Provenance.Util.ValueTypeString
+module
+
+public import Mettapedia.Data.ScopedString
+public import Mettapedia.Languages.MeTTa.HE.BindingRenamingResolution
+public import Mettapedia.Languages.MeTTa.HE.CanonAbsorbsFreshening
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
+public import Mettapedia.Languages.MeTTa.HE.VariantQueryCorrectness
+public import Provenance.Util.ValueTypeString
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.QueryOpBridge
@@ -23,12 +29,9 @@ private def counterMapping (counter : Nat) (vars : List String) : List (String �
 
 private theorem counterSuffix_injective (counter : Nat) :
     Function.Injective (counterSuffix counter) := by
-  intro x y h
-  apply String.ext
-  have h' : x.toList ++ ("#" ++ toString counter).toList =
-      y.toList ++ ("#" ++ toString counter).toList := by
-    simpa [counterSuffix, String.toList_append, List.append_assoc] using congrArg String.toList h
-  exact (List.append_left_inj (("#" ++ toString counter).toList)).mp h'
+  intro x y same
+  change ScopedString.encode counter x = ScopedString.encode counter y at same
+  exact ((ScopedString.encode_equal_iff counter counter x y).mp same).2
 
 private theorem counterMapping_find?
     (counter : Nat) :
@@ -236,59 +239,6 @@ theorem freshenRule_alphaEq_snd
               rw [renameVars_counterMapping_eq_renBy_of_varsSubset counter (v :: vs) rhs hsubset]
         _ = canonicalizeVars rhs := canonicalizeVars_renBy_of_injective (counterSuffix_injective counter) rhs
 
-private def decodeFreshName (s : String) : String × Nat :=
-  let rs := s.toList.reverse
-  let revDigits := rs.takeWhile (fun c => c != '#')
-  let rest := rs.dropWhile (fun c => c != '#')
-  (String.ofList (rest.drop 1).reverse, natStringValue (String.ofList revDigits.reverse))
-
-private theorem digit_not_hash_of_mem_toDigits (n : Nat) :
-    ∀ a ∈ (Nat.toDigits 10 n).reverse, (a != '#') = true := by
-  intro a ha
-  have ha' : a ∈ Nat.toDigits 10 n := List.mem_reverse.mp ha
-  have hdig : a.isDigit = true :=
-    Nat.isDigit_of_mem_toDigits (b := 10) (n := n) (by omega) (by omega) ha'
-  have hneq : a ≠ '#' := by
-    intro h
-    simp [h] at hdig
-  simp [hneq]
-
-private theorem decodeFreshName_eq (v : String) (n : Nat) :
-    decodeFreshName (v ++ "#" ++ toString n) = (v, n) := by
-  unfold decodeFreshName
-  rw [String.toList_append, String.toList_append, List.reverse_append, List.reverse_append]
-  simp
-  have htake :=
-    List.takeWhile_append_of_pos
-      (l₁ := (Nat.toDigits 10 n).reverse)
-      (l₂ := '#' :: v.toList.reverse)
-      (p := fun c => c != '#')
-      (digit_not_hash_of_mem_toDigits n)
-  have hdrop :=
-    List.dropWhile_append_of_pos
-      (l₁ := (Nat.toDigits 10 n).reverse)
-      (l₂ := '#' :: v.toList.reverse)
-      (p := fun c => c != '#')
-      (digit_not_hash_of_mem_toDigits n)
-  rw [htake, hdrop]
-  have hnat : natStringValue (String.ofList (Nat.toDigits 10 n)) = n := by
-    simpa [natStringValue, Nat.toList_repr] using natStringValue_repr n
-  simp [hnat]
-
-private theorem freshName_injective :
-    Function.Injective (fun p : String × Nat => p.1 ++ "#" ++ toString p.2) := by
-  intro p q h
-  have hp : decodeFreshName (p.1 ++ "#" ++ toString p.2) =
-      decodeFreshName (q.1 ++ "#" ++ toString q.2) := congrArg decodeFreshName h
-  have hp' : decodeFreshName (p.1 ++ "#" ++ toString p.2) = p := by
-    simpa using (decodeFreshName_eq p.1 p.2)
-  have hq' : decodeFreshName (q.1 ++ "#" ++ toString q.2) = q := by
-    simpa using (decodeFreshName_eq q.1 q.2)
-  calc
-    p = decodeFreshName (p.1 ++ "#" ++ toString p.2) := hp'.symm
-    _ = decodeFreshName (q.1 ++ "#" ++ toString q.2) := hp
-    _ = q := hq'
-
 private def heFreshStep (st : List (String × String) × Nat) (v : String) :
     List (String × String) × Nat :=
   if st.1.any (fun p => p.1 == v) then st
@@ -464,12 +414,9 @@ private theorem freshMapping_applyRen_injOn_of_nodup
   intro u hu v hv huv
   rcases freshMapping_applyRen_of_mem_nodup hnd idx hu with ⟨ku, hku, hu'⟩
   rcases freshMapping_applyRen_of_mem_nodup hnd idx hv with ⟨kv, hkv, hv'⟩
-  have hpairs : (u, idx + ku) = (v, idx + kv) := by
-    apply freshName_injective
-    simpa [hu', hv'] using huv
-  have : u = v ∧ idx + ku = idx + kv := by
-    simpa using hpairs
-  exact this.1
+  have same : ScopedString.encode (idx + ku) u = ScopedString.encode (idx + kv) v := by
+    simpa [ScopedString.encode, hu', hv'] using huv
+  exact ((ScopedString.encode_equal_iff (idx + ku) (idx + kv) u v).mp same).2
 
 private theorem collectVars_eq_encodeModelAtom_vars_of_depth :
     ∀ fuel (a : OSLFCore.Atom), atomDepth a + 1 ≤ fuel →

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.InductiveDeclarations
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.InductiveDeclarations
 
 /-!
 # Semantics of simple inductive types
@@ -12,6 +14,8 @@ The constants of a declared simple inductive type are semantic.
   term of the type, in canonical form, so the constructor is semantic by
   passing from its full application to the constant one argument at a time.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

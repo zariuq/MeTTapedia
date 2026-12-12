@@ -1,9 +1,18 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.Tests
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.Families
-import Mettapedia.OSLF.MeTTaIL.GeneralCompletedFrontierControls
-import Mettapedia.OSLF.MeTTaIL.Complete.RhoPresented
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.Tests
+public meta import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.Tests
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.Families
+public meta import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.Families
+public import Mettapedia.OSLF.MeTTaIL.GeneralCompletedFrontierControls
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralCompletedFrontierControls
+public import Mettapedia.OSLF.MeTTaIL.Complete.RhoPresented
+public meta import Mettapedia.OSLF.MeTTaIL.Complete.RhoPresented
 
 /-! # Equation-profile response and collection-classifier controls -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

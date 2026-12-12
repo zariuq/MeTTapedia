@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.StampInference
-import Mettapedia.Machines.RevisionedQueryFacts
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.StampInference
+public import Mettapedia.Machines.RevisionedQueryFacts
 
 /-!
 # Question-qualified observations for native type inference
@@ -26,6 +28,9 @@ preserve every observation used by these services, and retained type payloads
 must remain valid under the scope. Neither property follows merely from an
 empty syntactic variable set, especially for opaque resource-valued types.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

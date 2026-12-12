@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingCanonical
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingCanonical
 
 /-!
 # Reading back molecules
@@ -14,6 +16,9 @@ A block whose components fall into parts using disjoint sets of its restrictions
 - Robin Milner, *Communicating and Mobile Systems: the π-Calculus*, Cambridge University Press (1999),
   Ch. 9 (structural congruence and replication distribution `!(P | Q) ≡ !P | !Q`, `!!P ≡ !P`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

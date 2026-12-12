@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
-import Mettapedia.Machines.RevisionDependencySet
-import Mettapedia.PLN.Bridges.KR.RevisionStampedWitnessBridge
-import Mettapedia.TypeTheory.ProofRelevantRouteFamilyBridge
+module
+
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
+public import Mettapedia.Machines.RevisionDependencySet
+public import Mettapedia.PLN.Bridges.KR.RevisionStampedWitnessBridge
+public import Mettapedia.TypeTheory.ProofRelevantRouteFamilyBridge
 
 /-!
 # Revision-pinned evidence execution across Space, PLN, and rho
@@ -23,6 +25,9 @@ Product, conditional-independence, exchangeability, and calibration claims
 require their own authorities (for example a Bayesian-network d-separation
 certificate or a credal bound).  The receipt keeps this boundary explicit.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

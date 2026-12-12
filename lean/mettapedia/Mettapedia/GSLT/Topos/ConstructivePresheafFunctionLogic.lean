@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.ConstructivePresheafFunctionPredicates
-import Mettapedia.GSLT.Topos.PresheafPredicateHeyting
+module
+
+public import Mettapedia.GSLT.Topos.ConstructivePresheafFunctionPredicates
+public import Mettapedia.GSLT.Topos.PresheafPredicateHeyting
 
 /-!
 # Internal logical description of the function predicate
@@ -10,6 +12,8 @@ under evaluation. Both implication and quantification inspect all future
 restrictions. This identifies the direct predicate with the internal logical
 formula used by the presheaf predicate construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -54,8 +58,8 @@ theorem functionPredicate_internal_formula (source : Subfunctor F) (target : Sub
           (preimage (evaluate F G) target)) := by
   apply Subfunctor.ext
   funext X
-  funext value
-  apply propext
+  apply Set.ext
+  intro value
   constructor
   · intro held Y restriction pair over Z further member
     change pair.2 = FunctionSection.restrict F G restriction value at over

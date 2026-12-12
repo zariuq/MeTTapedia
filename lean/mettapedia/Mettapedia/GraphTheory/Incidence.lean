@@ -1,5 +1,7 @@
-import Mathlib.Combinatorics.Graph.Basic
-import Mathlib.Combinatorics.SimpleGraph.Basic
+module
+
+public import Mathlib.Combinatorics.Graph.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Basic
 
 /-!
 # Incidence graphs and their simple support
@@ -9,6 +11,8 @@ multigraphs with explicit edge occurrences.  `SimpleGraph` is the right
 quotient when loops and multiplicity are irrelevant.  This module makes that
 loss of information explicit instead of silently identifying the two notions.
 -/
+
+@[expose] public section
 
 namespace Graph
 
@@ -47,36 +51,33 @@ namespace Mettapedia.GraphTheory
 
 namespace IncidenceCanary
 
-private def oneParallelEdge : Graph Bool (Fin 2) :=
-  Graph.banana false true {0}
-
-private def twoParallelEdges : Graph Bool (Fin 2) :=
-  Graph.banana false true {0, 1}
+local notation "oneParallelEdge" => (Graph.banana false true ({0} : Set (Fin 2)))
+local notation "twoParallelEdges" => (Graph.banana false true ({0, 1} : Set (Fin 2)))
 
 /-- Positive control: an explicit edge occurrence survives as adjacency in the
 simple support. -/
 theorem oneParallelEdge_adj :
-    oneParallelEdge.simpleSupport.Adj false true := by
-  simp [oneParallelEdge, Graph.simpleSupport]
+    (oneParallelEdge).simpleSupport.Adj false true := by
+  simp [Graph.simpleSupport]
 
 /-- Negative control: simple support cannot distinguish one parallel edge from
 two.  Algorithms sensitive to edge identity or multiplicity must remain over
 `Graph V E` (or another occurrence-preserving carrier). -/
 theorem simpleSupport_forgets_parallel_multiplicity :
-    oneParallelEdge.simpleSupport = twoParallelEdges.simpleSupport := by
+    (oneParallelEdge).simpleSupport = (twoParallelEdges).simpleSupport := by
   apply Graph.simpleSupport_eq_of_adj_iff
   intro u v
-  simp [oneParallelEdge, twoParallelEdges]
+  simp
 
 /-- The source incidence graphs in the negative control really are distinct. -/
 theorem parallel_edge_sources_ne : oneParallelEdge ≠ twoParallelEdges := by
   intro equal
-  have edgeSetsEqual : oneParallelEdge.edgeSet = twoParallelEdges.edgeSet :=
+  have edgeSetsEqual : (oneParallelEdge).edgeSet = (twoParallelEdges).edgeSet :=
     congrArg Graph.edgeSet equal
-  have : (1 : Fin 2) ∈ oneParallelEdge.edgeSet := by
+  have : (1 : Fin 2) ∈ (oneParallelEdge).edgeSet := by
     rw [edgeSetsEqual]
-    simp [twoParallelEdges]
-  simp [oneParallelEdge] at this
+    simp
+  simp at this
 
 end IncidenceCanary
 

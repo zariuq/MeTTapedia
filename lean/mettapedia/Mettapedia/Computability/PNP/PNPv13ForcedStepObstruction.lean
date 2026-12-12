@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13RouteSynthesis
+module
+
+public import Mettapedia.Computability.PNP.PNPv13RouteSynthesis
 
 /-!
 # Forced-step obstructions for the PNP v13 switching route
@@ -9,6 +11,8 @@ accumulated success history has positive mass, any next success event already
 forced by that history cannot be a conditional half-step.  This blocks
 renaming or refactoring a repeated pivot into a logically implied later event.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

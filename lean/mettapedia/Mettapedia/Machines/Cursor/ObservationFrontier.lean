@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.PartialViewIndex
+module
+
+public import Mettapedia.Machines.Cursor.PartialViewIndex
 
 /-!
 # A partial observation index retains its publication boundary
@@ -12,6 +14,8 @@ The source list is a semantic observer. The native state can retain source
 and posting end positions instead of copying that list. Capturing ends of
 append-only postings removes the replay without per-row revalidation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

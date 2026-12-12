@@ -1,6 +1,10 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessHosted
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessCertificate
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeMatchInstance
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessHosted
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessCertificate
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeMatchInstance
+
+@[expose] public section
 
 /-! # Source meaning of the fixed receiver manifest
 
@@ -205,3 +209,5 @@ theorem licensed {m : Manifest} (sync : Agreement sig m) (names : m.vocabulary.o
       (HOLNativeHosted.segment_iff ..).2 ⟨Nat.zero_le _,fun i _ => terms i⟩⟩⟩
 
 end Mettapedia.Logic.TierZero.Adequacy.HOLNativeManifestSignature
+
+end

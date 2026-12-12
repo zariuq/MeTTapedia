@@ -1,5 +1,7 @@
-import Mettapedia.Logic.MarkovLogicClauseFactorGraph
-import Mettapedia.ProbabilityTheory.BayesianNetworks.ValuationWorldModel
+module
+
+public import Mettapedia.Logic.MarkovLogicClauseFactorGraph
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.ValuationWorldModel
 
 /-!
 # Clause-Level MLN as a Valuation World Model
@@ -15,6 +17,9 @@ to the canonical factorized world model (`ValuationWorldModel`):
 This routes through the real factorized WM instance (VE-backed evidence),
 not the abstract `MassState` wrapper.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicClauseWorldModel
 
@@ -68,7 +73,7 @@ noncomputable instance clauseWorldModel
       List (Σ v, (compiledClauseFactorGraph M support).stateSpace v) := rfl
   this ▸ inferInstance
 
-private instance compiledClauseFactorGraph_stateSpace_nonempty
+instance compiledClauseFactorGraph_stateSpace_nonempty
     (M : GroundMLN Atom ClauseId)
     (support : Finset ClauseId) :
     ∀ v, Nonempty ((compiledClauseFactorGraph M support).stateSpace v) := by

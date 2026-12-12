@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingEquationSatisfaction
-import Mettapedia.OSLF.Syntax.CategoricalBindingFunctor
-import Mettapedia.OSLF.Syntax.SecondOrderEquationUniversal
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingEquationSatisfaction
+public import Mettapedia.OSLF.Syntax.CategoricalBindingFunctor
+public import Mettapedia.OSLF.Syntax.SecondOrderEquationUniversal
 
 /-!
 # Models of the equations interpret the equation-class classifier
@@ -16,6 +18,8 @@ the sense of the equation-context universal property, and so a functor on the
 equation-class classifier whose restriction to raw contexts is the classifying
 functor of the model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

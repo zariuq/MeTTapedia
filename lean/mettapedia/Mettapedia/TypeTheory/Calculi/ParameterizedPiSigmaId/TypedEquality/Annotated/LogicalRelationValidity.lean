@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationSigma
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationSub
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationSigma
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationSub
 
 /-!
 # Validity: the statement of the fundamental lemma of the relation
@@ -62,6 +64,8 @@ is valid at its declared type when it is adequate (`ConstAdequateAt`): related t
 its declared type, given that the declared type is an adequate type, which is the
 validity of the declared type's own formation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

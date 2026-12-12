@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.ConversionClauses
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.ConversionClauses
 
 /-!
 Reducible types related by semantic equality have the same predicates.
@@ -6,6 +8,8 @@ Both reducibility premises are genuine inputs; they are not inferred from
 arbitrary source conversion. Clause transport is derived recursively from
 this semantic comparison, without a Pi-injectivity assumption.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

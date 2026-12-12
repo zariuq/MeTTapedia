@@ -1,11 +1,15 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit
-import Mettapedia.Languages.MeTTa.HE.RawSingletonCast
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessRecursiveStrategy
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawApplicability
-import Mettapedia.Machines.ReadOnlyQueryExecution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.HEMachine
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.FramedPreparation
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit
+public import Mettapedia.Languages.MeTTa.HE.RawSingletonCast
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessRecursiveStrategy
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawApplicability
+public import Mettapedia.Machines.ReadOnlyQueryExecution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.HEMachine
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.FramedPreparation
+
+@[expose] public section
 
 /-!
 # Raw typed preparation under retained HE control
@@ -448,3 +452,5 @@ theorem source_of_ordered_cast_returns {ordinary : FramedMachine World (Recursiv
 #print axioms CastReads.selects_exact
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HERawTypedPreparation
+
+end

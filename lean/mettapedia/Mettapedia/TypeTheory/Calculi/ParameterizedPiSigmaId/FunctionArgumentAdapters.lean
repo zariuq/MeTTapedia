@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TelescopeAbstraction
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TelescopeAbstraction
 
 /-!
 # Typed adapters for curried function arguments
@@ -10,6 +12,8 @@ function in the same order. Slot types may depend on the ambient context;
 they do not depend on earlier slots. Explicit universe-product closure and
 the typings of the individual projections earn the complete adapter typing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

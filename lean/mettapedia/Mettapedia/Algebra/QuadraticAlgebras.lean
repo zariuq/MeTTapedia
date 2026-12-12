@@ -1,2 +1,6 @@
-import Mettapedia.Algebra.TwoDimClassification
-import Mettapedia.Algebra.QuadraticExecution
+module
+
+public import Mettapedia.Algebra.TwoDimClassification
+public import Mettapedia.Algebra.QuadraticExecution
+
+@[expose] public section

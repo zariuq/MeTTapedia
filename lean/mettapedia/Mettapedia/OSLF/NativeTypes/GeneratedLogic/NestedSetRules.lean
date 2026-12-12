@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TwoLevelSetRules
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TwoLevelSetRules
 
 /-!
 # Set rules nested at any depth
@@ -23,6 +25,9 @@ a set pattern at a depth has at most that depth's bound element patterns, counti
 Flat and two-level set rules are depths one and two, which `HereditarySets` and `TwoLevelSetRules` also decide with
 finer bounds on the copies at each level.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

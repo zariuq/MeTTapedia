@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.FiniteConstructorReadout
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorReadout
 
 /-!
 # Predicate observations of encoded index/value pairs
@@ -8,6 +10,8 @@ Its predicate observation computes both original fields, and equal pairs
 have equal components. The full function carrier also contains non-pairs;
 the always-false function is explicitly separated from every encoded pair.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

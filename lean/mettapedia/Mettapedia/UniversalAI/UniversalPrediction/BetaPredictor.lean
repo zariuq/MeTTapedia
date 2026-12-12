@@ -1,5 +1,7 @@
-import Mathlib.Tactic
-import Mettapedia.UniversalAI.UniversalPrediction.PrefixMeasure
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.UniversalAI.UniversalPrediction.PrefixMeasure
 
 /-!
 # Beta-Bernoulli Predictors as Prefix Measures
@@ -21,6 +23,8 @@ For `α=β=1/2` this is the Jeffreys/KT predictor.
 These predictors are useful as *computable competitors* in the universal-mixture
 (dominance/regret) story.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -61,7 +65,7 @@ def countFalse (x : BinString) : ℕ := (x.filter (· = false)).length
 @[simp] lemma countFalse_singleton_false : countFalse [false] = 1 := rfl
 
 /-- One-step predictive probabilities for the Beta(α,β) model from current counts. -/
-private def betaStepProb (α β : ℝ) (k m : ℕ) (b : Bool) : ℝ :=
+def betaStepProb (α β : ℝ) (k m : ℕ) (b : Bool) : ℝ :=
   let denom : ℝ := (k + m : ℝ) + α + β
   if b
     then ((k : ℝ) + α) / denom
@@ -92,7 +96,7 @@ private lemma betaStepProb_nonneg (α β : ℝ) (hα : 0 < α) (hβ : 0 < β) (k
 `betaPrefixAux α β k m xs` is the probability of observing `xs` next,
 starting from current counts `(k,m)`.
 -/
-private def betaPrefixAux (α β : ℝ) (hα : 0 < α) (hβ : 0 < β) (k m : ℕ) : BinString → ENNReal
+def betaPrefixAux (α β : ℝ) (hα : 0 < α) (hβ : 0 < β) (k m : ℕ) : BinString → ENNReal
   | [] => 1
   | b :: xs =>
       let p : ℝ := betaStepProb α β k m b
@@ -241,7 +245,7 @@ This is not a proper Beta prior; we implement it as a *limit-style* prefix
 measure with the convention that the empty history predicts `1/2`.
 -/
 
-private def haldaneStepProb (k m : ℕ) (b : Bool) : ℝ :=
+def haldaneStepProb (k m : ℕ) (b : Bool) : ℝ :=
   let denom : ℝ := k + m
   if _h : denom = 0 then
     (1 / 2 : ℝ)
@@ -293,7 +297,7 @@ private lemma haldaneStepProb_sum (k m : ℕ) :
       _ = 1 := by
             simp [hkm, hpos]
 
-private def haldanePrefixAux (k m : ℕ) : BinString → ENNReal
+def haldanePrefixAux (k m : ℕ) : BinString → ENNReal
   | [] => 1
   | b :: xs =>
       ENNReal.ofReal (haldaneStepProb k m b) *

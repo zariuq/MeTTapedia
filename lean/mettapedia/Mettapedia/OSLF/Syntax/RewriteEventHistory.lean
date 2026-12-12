@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.PathCategory.Basic
-import Mettapedia.OSLF.Syntax.PresentationSemantics
-import Mettapedia.OSLF.Syntax.RhoEventMultiplicity
+module
+
+public import Mathlib.CategoryTheory.PathCategory.Basic
+public import Mettapedia.OSLF.Syntax.PresentationSemantics
+public import Mettapedia.OSLF.Syntax.RhoEventMultiplicity
 
 /-!
 # Free histories of retained rewrite events
@@ -16,6 +18,8 @@ This construction covers closed, unconditional authored presentations at a
 chosen sort.  It is an event-history category, not the full classifying
 category for conditional GSLTs or their dependent internal languages.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -157,14 +161,14 @@ namespace RhoExample
 
 open Mettapedia.OSLF.Binding.RhoSchema
 
-private abbrev system : ProofRelevantGSLT :=
+abbrev system : ProofRelevantGSLT :=
   authoredSystem duplicatedCommunication Srt.pr
 
-private def source : State system := ⟨parT commInput commOutput⟩
-private def target : State system := ⟨commTarget⟩
+def source : State system := ⟨parT commInput commOutput⟩
+def target : State system := ⟨commTarget⟩
 
-private def firstEdge : source ⟶ target := firstCommunicationEvent
-private def secondEdge : source ⟶ target := secondCommunicationEvent
+def firstEdge : source ⟶ target := firstCommunicationEvent
+def secondEdge : source ⟶ target := secondCommunicationEvent
 
 /-- The two copies of COMM give different one-event histories. -/
 theorem distinct_authored_histories :

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Kernel.DeclarationAdmission
+module
+
+public import Mettapedia.Languages.MM0.Kernel.DeclarationAdmission
 
 /-!
 # Preservation of admitted MM0 payloads under signature extension
@@ -8,6 +10,8 @@ entries, but may not change the sorts, argument profiles or bodies on which
 earlier checks depended. This is one-way preservation: an earlier refusal can
 become accepted when a previously absent symbol is introduced.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

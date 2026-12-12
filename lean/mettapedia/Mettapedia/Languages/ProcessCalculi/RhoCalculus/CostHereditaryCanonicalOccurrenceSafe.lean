@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalOccurrenceAvailability
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalOccurrenceAvailability
 
 /-!
 # Exact reflective safety at canonical rho occurrences
@@ -7,6 +9,9 @@ The static-plan proof retains the authored occurrence that supplied each
 semantic atom.  This module first recovers its exact quote-local availability,
 then transports that evidence along the typed canonical occurrence trace.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

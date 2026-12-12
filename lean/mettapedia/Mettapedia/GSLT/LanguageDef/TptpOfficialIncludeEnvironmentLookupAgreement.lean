@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeEnvironmentLookupLanguageDef
-import Mettapedia.OSLF.MeTTaIL.ContextualRootDispatch
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeEnvironmentLookupLanguageDef
+public import Mettapedia.OSLF.MeTTaIL.ContextualRootDispatch
+-- decide +kernel compares Except results (Batteries' derived DecidableEq for Except and Nat.land are not exposed upstream)
+import all Batteries.Data.Except
+import all Init.Data.Nat.Bitwise.Basic
 
 /-!
 # Exact agreement for TPTP include-environment lookup
@@ -11,6 +16,8 @@ and distinguishes missing from ambiguous documents and parent-relative
 bindings.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeEnvironmentLookupAgreement
@@ -21,7 +28,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 open Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
-open Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeResolution
+open Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeResolution hiding a
 open Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeEnvironmentLookupLanguageDef
 
 namespace Carrier
@@ -185,8 +192,9 @@ theorem bindingOutcome_classification_eq_lookupBinding
   | nil => rfl
   | cons head tail => cases tail <;> rfl
 
-private abbrev base : BasePremiseEvaluator :=
+protected abbrev base : BasePremiseEvaluator :=
   engineBasePremises relations
+open Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeEnvironmentLookupAgreement (base)
 
 /-- Exact singleton results are stable above a finite contextual depth. -/
 def EventuallyExact (source result : Pattern) : Prop :=

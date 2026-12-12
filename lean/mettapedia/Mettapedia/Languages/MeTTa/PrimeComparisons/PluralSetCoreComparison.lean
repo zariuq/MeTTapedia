@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.CertifiedTheoryCategory
-import Mettapedia.Languages.MeTTa.PrimeComparisons.GuestAuthorityComparison
-import Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertifiedTheoryCategory
+public import Mettapedia.Languages.MeTTa.PrimeComparisons.GuestAuthorityComparison
+public import Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority
+
+@[expose] public section
 
 /-!
 # External set semantics in the candidate comparison
@@ -31,13 +35,13 @@ open Mettapedia.GSLT.LanguageDef.CheckerAuthorityFamily
 open Mettapedia.GSLT.LanguageDef.CertifiedTheoryCategory
 open Mettapedia.GSLT.LanguageDef.HeterogeneousTheory
 
-private abbrev primeTheory :=
+abbrev primeTheory :=
   Mettapedia.Languages.MeTTa.PrimeComparisons.GuestAuthorityComparison.theory
-private abbrev primeContract :=
+abbrev primeContract :=
   Mettapedia.Languages.MeTTa.PrimeComparisons.GuestAuthorityComparison.contract
-private abbrev setCoreTheory :=
+abbrev setCoreTheory :=
   Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.theory
-private abbrev setCoreContract :=
+abbrev setCoreContract :=
   Mettapedia.Languages.Megalodon.SetCoreSemanticAuthority.contract
 
 abbrev Kind :=
@@ -202,3 +206,5 @@ theorem no_replay_breaking_setCore_to_selected :
 #print axioms no_replay_breaking_setCore_to_selected
 
 end Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetCoreComparison
+
+end

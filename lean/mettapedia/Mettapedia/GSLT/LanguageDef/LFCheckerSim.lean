@@ -1,3 +1,5 @@
+module
+
 /-
 # LF checker simulation interface
 
@@ -5,10 +7,12 @@ This layer fixes the verdict relation used by E2c-2 and seals the composed
 parser-plus-checker corpus against the E2c-1 reference checker.  The universal
 fuel-existence theorem is the next proof layer over these definitions.
 -/
-import Mettapedia.GSLT.LanguageDef.GuardedReachability
-import Mettapedia.GSLT.LanguageDef.LFCheckerEncoding
-import Mettapedia.GSLT.LanguageDef.LFCheckerSim.Regression
-import MeTTaILProofs.DecEq
+public import Mettapedia.GSLT.LanguageDef.GuardedReachability
+public import Mettapedia.GSLT.LanguageDef.LFCheckerEncoding
+public import Mettapedia.GSLT.LanguageDef.LFCheckerSim.Regression
+public import MeTTaILProofs.DecEq
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFCheckerSim
 
@@ -4961,7 +4965,7 @@ theorem isnormal_encTerm_raw_tc : ∀ t : LF.Term, IsNormal pTC (encTerm t)
       isnormal_App_tc (encTerm f) (encTerm a)
         (isnormal_encTerm_raw_tc f) (isnormal_encTerm_raw_tc a)
 
-private theorem encTyCore_pi_bind (A B : LF.Term) :
+theorem encTyCore_pi_bind (A B : LF.Term) :
     encTyCore? (.pi A B) =
       (encTyCore? A).bind (fun value => (encTyCore? B).map (Pi value)) := by
   simp only [encTyCore?]
@@ -16431,11 +16435,12 @@ def LFCheckKSuccessInterface : Prop :=
     MatchesCheckVerdict (some (LFTyping.check checkerFuel LFTyping.corpusSig [] t A_spec))
       (eval pTC N (lfcheckK (encTy A_spec) (Ok (encTerm t))))
 
-private def LFPayloadChecking (build : AST → AST → AST)
+protected def LFPayloadChecking (build : AST → AST → AST)
     (Payload : AST → LF.Term → Prop) : Prop :=
   ∀ t A_spec raw, Payload raw t →
     ∃ N, MatchesCheckVerdict (some (LFTyping.check checkerFuel LFTyping.corpusSig [] t A_spec))
       (eval pTC N (build (encTy A_spec) raw))
+open Mettapedia.GSLT.LanguageDef.LFCheckerSim (LFPayloadChecking)
 
 def LFCheckKRawSuccessInterface : Prop :=
   LFPayloadChecking (fun A raw => lfcheckK A (Ok raw))
@@ -20071,3 +20076,5 @@ theorem regression_beta_discard_accepted_is_derivable :
 #print axioms regression_beta_discard_accepted_is_derivable
 
 end Mettapedia.GSLT.LanguageDef.LFCheckerSim
+
+end

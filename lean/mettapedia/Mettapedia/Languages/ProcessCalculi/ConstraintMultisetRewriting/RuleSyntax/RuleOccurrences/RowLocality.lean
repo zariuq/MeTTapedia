@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.UsedUp
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Locality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.UsedUp
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Locality
 
 /-!
 # The candidate reads the present rows only through the regions of its firing
@@ -23,6 +25,9 @@ refuses it (`RowLocality.row_inside_refused`).
 This is locality in the rows. Which rule occurrences a firing reads (the one it uses, those of the
 zones its rule queries name, those it removes) is not stated here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

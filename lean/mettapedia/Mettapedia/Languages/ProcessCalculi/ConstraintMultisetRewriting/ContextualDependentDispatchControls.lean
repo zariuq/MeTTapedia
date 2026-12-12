@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDispatch
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFlexWakeup
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalizationControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDispatch
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFlexWakeup
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalizationControls
 
 /-!
 # Queue selection, orientation, and heterogeneous wake-up controls
@@ -10,6 +12,9 @@ has its variable on the right. The computed dispatcher finds it, solves it,
 and revisits the earlier obligation. Separate controls retain an unrelated
 equation, a solvable non-pattern, and the whole store at zero budget.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

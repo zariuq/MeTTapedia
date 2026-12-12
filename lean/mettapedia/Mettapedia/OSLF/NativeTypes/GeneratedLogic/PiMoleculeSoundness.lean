@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiLeastPartners
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiLeastPartners
 
 /-!
 # π's molecules denote π processes, and their reactions are π reductions
@@ -13,6 +15,8 @@ order (`Denotes`), and a bag of molecules the parallel composition of what they 
   communication reduces under the molecule's restrictions, and a communication between two molecules extrudes their
   scopes into one before it reduces, so a restricted payload stays restricted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Generation.Occurrences.NameBridge
-import Mettapedia.OSLF.NativeTypes.Generation.ModalCodes
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.Occurrences.NameBridge
+public import Mettapedia.OSLF.NativeTypes.Generation.ModalCodes
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

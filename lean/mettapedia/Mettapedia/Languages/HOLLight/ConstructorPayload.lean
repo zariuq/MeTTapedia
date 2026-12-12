@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.FiniteConstructorEncoding
-import Mettapedia.Languages.HOLLight.RetainedCompilation
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorEncoding
+public import Mettapedia.Languages.HOLLight.RetainedCompilation
 
 /-!
 # Primitive beta receipts for constructor payload observations
@@ -9,6 +11,9 @@ selection and field readout produce retained beta proofs, which compile to
 primitive HOL Light graphs. The examples use Boolean fields; the encoder and
 its denotation theorem are polymorphic in the field types.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

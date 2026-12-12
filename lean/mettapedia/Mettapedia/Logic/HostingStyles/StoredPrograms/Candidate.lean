@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HostingStyles.StoredPrograms.NormalForms
-import Mettapedia.Logic.HostingStyles.AmbientSpace.Hosting
-import Mettapedia.GSLT.LanguageDef.AuthoredComputation
+module
+
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.NormalForms
+public import Mettapedia.Logic.HostingStyles.AmbientSpace.Hosting
+public import Mettapedia.GSLT.LanguageDef.AuthoredComputation
 
 /-!
 # The candidate runs a stored program
@@ -39,6 +41,9 @@ the plain atom of the call, with no run (`Stores.member_reaches`,
 `Stores.member_value_normal`, `Stores.member_unique`,
 `Stores.member_reaches_iff`, `Stores.authored_member_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

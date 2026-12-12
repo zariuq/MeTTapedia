@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenTypeGuard
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenTypeGuard
 
 /-!
 # Mode-sensitive PeTTa metatype requests
@@ -7,6 +9,8 @@ The requested term meets each clause's head before the clause's test and
 cut. In particular a registered symbol infers `Grounded` in a fresh query,
 but can pass a bound `Symbol` test by reaching a different clause.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

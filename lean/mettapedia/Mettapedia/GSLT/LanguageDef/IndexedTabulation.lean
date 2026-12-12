@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.IndexedOperations
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestDeclarations
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorPrograms
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedOperations
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestDeclarations
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorPrograms
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-! # A declared tabulation operator in the public module syntax
 
@@ -10,6 +14,9 @@ length. The position is unavailable at the result. The public file
 declares the usual finite-index family and the operation signature;
 the operation has no implementation or computational row in this file.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -52,7 +59,7 @@ def fin {n : Nat} (size : Tower.Tm n) := Tm.app (.const (qualify "Fin")) size
 
 /-- The selected type language already supplies Nat and Vec. The three
 new opaque declaration types are read from the indexed family itself. -/
-private def readEntries : Option (List (DeclName × Declaration.Entry Tower.Head)) := do
+def readEntries : Option (List (DeclName × Declaration.Entry Tower.Head)) := do
   let data ← select IndexedTabulate.module
   let rows ← ContextualOperationDeclarations.profiles globals (fun _ _ => none) qualify data.core.families []
   return rows.map (fun (entry : String × DependentSignatures.Profile Tower.Head) => (qualify entry.1, (⟨entry.2.type,none⟩ : Declaration.Entry Tower.Head)))

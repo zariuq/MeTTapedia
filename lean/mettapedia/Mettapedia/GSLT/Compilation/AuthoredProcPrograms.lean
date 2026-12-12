@@ -1,11 +1,48 @@
-import Mettapedia.GSLT.Compilation.ModuleProgram
-import Mettapedia.GSLT.Corpus.Rho
-import Mettapedia.GSLT.Corpus.Pi
-import Mettapedia.GSLT.Corpus.CCS
-import Mettapedia.GSLT.Corpus.CCSRec
-import Mettapedia.GSLT.Corpus.CCSRep
-import Mettapedia.GSLT.Corpus.AmbientNu
-import Mettapedia.GSLT.Corpus.AmbientComm
+module
+
+public import Mettapedia.GSLT.Compilation.ModuleProgram
+public import Mettapedia.GSLT.Corpus.Rho
+public import Mettapedia.GSLT.Corpus.Pi
+public import Mettapedia.GSLT.Corpus.CCS
+public import Mettapedia.GSLT.Corpus.CCSRec
+public import Mettapedia.GSLT.Corpus.CCSRep
+public import Mettapedia.GSLT.Corpus.AmbientNu
+public import Mettapedia.GSLT.Corpus.AmbientComm
+
+import all Mettapedia.GSLT.Compilation.ModuleProgram
+import all Mettapedia.GSLT.Corpus.Rho
+import all Mettapedia.GSLT.Corpus.Pi
+import all Mettapedia.GSLT.Corpus.CCS
+import all Mettapedia.GSLT.Corpus.CCSRec
+import all Mettapedia.GSLT.Corpus.CCSRep
+import all Mettapedia.GSLT.Corpus.AmbientNu
+import all Mettapedia.GSLT.Corpus.AmbientComm
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! # Public compiler admission for seven authored process calculi
 
@@ -81,3 +118,5 @@ theorem correct (c : Calculus) (env : RelationEnv)
   exact ⟨out,emitted,by simpa only [lang] using result⟩
 
 end Mettapedia.GSLT.Compilation.AuthoredProcPrograms
+
+end

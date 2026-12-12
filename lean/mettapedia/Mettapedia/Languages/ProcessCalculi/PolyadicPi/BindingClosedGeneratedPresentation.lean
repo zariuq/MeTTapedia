@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AllArityBinding
-import Mettapedia.OSLF.Syntax.BindingClosedGeneratedEquations
-import Mettapedia.OSLF.Syntax.BindingClosedAuthoredPresentation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AllArityBinding
+public import Mettapedia.OSLF.Syntax.BindingClosedGeneratedEquations
+public import Mettapedia.OSLF.Syntax.BindingClosedAuthoredPresentation
 
 /-!
 # The actual all-arity closed pi equation guest
@@ -15,6 +17,9 @@ The runtime unary/binary fragment is a separate signature. No operational
 edge generators, compiler map or native-execution theorem are implicit in
 this static presentation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

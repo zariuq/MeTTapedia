@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.SlidingWindowPrior
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.SlidingWindowPrior
 
 /-!
 # Finite class-balanced Bayes decision boundary
@@ -18,6 +20,8 @@ prior-weighted sample error.  Under a three-to-one class prior, the
 sample-optimal classifier is strictly worse for class-balanced error, while the
 class-balanced classifier is strictly worse for prior-weighted sample error.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

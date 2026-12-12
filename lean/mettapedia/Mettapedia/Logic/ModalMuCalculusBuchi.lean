@@ -1,7 +1,9 @@
-import Mettapedia.Logic.ModalQuantaleSemantics
-import Mettapedia.Logic.Arithmetic.BuchiAutomaton
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTUltrainfinite
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTMuCalculusBoundary
+module
+
+public import Mettapedia.Logic.ModalQuantaleSemantics
+public import Mettapedia.Logic.Arithmetic.BuchiAutomaton
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTUltrainfinite
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTMuCalculusBoundary
 
 /-!
 # Existential Büchi recurrence in the modal μ-calculus
@@ -17,6 +19,9 @@ legal recurrent path.  Its recurrence follows from the existing controller
 progress theorem.  Conversely, each accepting path gives a postfixed set by
 backwards induction from its next accepting visit.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

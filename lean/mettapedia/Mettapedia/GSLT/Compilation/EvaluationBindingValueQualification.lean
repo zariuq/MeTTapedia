@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.Compilation.EvaluationFormationSignature
-import Mettapedia.GSLT.Compilation.EvaluationBindingValueCore
-import Mettapedia.GSLT.Compilation.EvaluationBindingValueInventory
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationFormationSignature
+public import Mettapedia.GSLT.Compilation.EvaluationBindingValueCore
+public import Mettapedia.GSLT.Compilation.EvaluationBindingValueInventory
+import all Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadQualification
+import all Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadRepresentation
 
 /-! # Binding installation from the guest signature
 
@@ -9,6 +13,9 @@ evidence required by the named-row reader follows from the generated
 signature. Its proof works on the grammar actually passed to installation
 after sort inference.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL

@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi
-import Mettapedia.GSLT.Corpus.CCSRec
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi
+public import Mettapedia.GSLT.Corpus.CCSRec
+public meta import Mettapedia.GSLT.Corpus.CCSRec
 
 /-!
 # The compiled run modulo the equations: CCS with recursion
@@ -22,6 +25,9 @@ of `Body`.
   equations, the exchange read as the swap of the two binders. The controls of the exchange are in
   `DeclaredCalculiControls`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

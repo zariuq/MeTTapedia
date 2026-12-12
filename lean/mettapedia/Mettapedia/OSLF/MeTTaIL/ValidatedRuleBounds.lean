@@ -1,9 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.PlainRuleValidation
+module
+
+public import Mettapedia.OSLF.MeTTaIL.PlainRuleValidation
 
 /-! Successful source validation forbids a premise-free rewrite from
 inventing output captures. Constructor-label collisions and dangling
 variables are read from the original validator's distinct error lists.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

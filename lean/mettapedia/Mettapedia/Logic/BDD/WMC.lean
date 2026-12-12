@@ -1,5 +1,7 @@
-import Mettapedia.Logic.BDD.Core
-import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+module
+
+public import Mettapedia.Logic.BDD.Core
+public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 
 /-!
 # BDD Weighted Model Counting — Correctness
@@ -11,6 +13,8 @@ import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 - ProbMeTTa `lib_bdd.metta`, function `bdd-wmc`
 - Bryant (1986), "Graph-Based Algorithms for Boolean Function Manipulation"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.BDDCore
 

@@ -1,6 +1,8 @@
-import Mettapedia.Logic.ConstraintTypes.PatternControls
-import Mettapedia.Logic.ConstraintTypes.UnsharedParameters
-import Mettapedia.Logic.ConstraintTypes.CheckCost
+module
+
+public import Mettapedia.Logic.ConstraintTypes.PatternControls
+public import Mettapedia.Logic.ConstraintTypes.UnsharedParameters
+public import Mettapedia.Logic.ConstraintTypes.CheckCost
 
 /-!
 # Controls connecting the cost laws and unshared parameters to the checker
@@ -10,6 +12,8 @@ once, which is the element-wise check whose costs `CheckCost` counts. A
 declaration whose first input is an unshared parameter admits exactly the calls
 its waived form admits, both for an accepted and for a rejected call.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

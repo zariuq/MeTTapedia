@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedAuthoredTermsOnlyControls
-import Mettapedia.OSLF.Syntax.IntrinsicScopedEmptyEquationClassComparison
-import Mettapedia.OSLF.Syntax.JsonAuthoredComparison
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedAuthoredTermsOnlyControls
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedEmptyEquationClassComparison
+public import Mettapedia.OSLF.Syntax.JsonAuthoredComparison
 
 /-!
 # The authored JSON data presentation through operational classification
@@ -11,6 +13,9 @@ and rewrite inventories instantiate the same operational model and
 cocontinuous classification as the binding languages. All four original
 closed data carriers are recovered in the actual classified program objects.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.String.Basic
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.String.Basic
 
 /-!
 # MeTTa Tensor DSL Syntax
@@ -12,6 +14,8 @@ Provenance:
 - Index-variance UX direction inspired by RelativityToolkit v1.5.1 notes:
   https://github.com/rebcabin/RelativityToolkit/releases/tag/v1.5.1
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.TensorDSL
 

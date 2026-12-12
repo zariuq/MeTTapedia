@@ -1,6 +1,10 @@
-import Mathlib.Data.Set.Prod
-import Mathlib.Topology.Category.TopCat.Opens
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzSections
+module
+
+public import Mathlib.Data.Set.Prod
+public import Mathlib.Topology.Category.TopCat.Opens
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzSections
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

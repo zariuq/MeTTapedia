@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingStageCore
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingStageCore
 
 /-!
 # Reading substitution and metavariables at stage points
@@ -6,6 +8,8 @@ import Mettapedia.OSLF.Syntax.CategoricalBindingStageCore
 The point laws and their restaging hold before choosing any equation quotient
 or map between equation models.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

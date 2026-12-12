@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialUsefulInfo
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialUsefulInfo
 
 /-!
 # Principal-symbol extraction from the official TPTP AST
@@ -13,6 +15,9 @@ The traversal is shared by every TPTP family because the all-family grammar
 uses the same `functor` and `variable` constructors below FOF, TFF, TCF, THF,
 and NHF formula nodes.  A non-AST MeTTa pattern fails closed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -65,38 +70,38 @@ def principalSymbolSet? (formula : Pattern) : Option (Finset PrincipalSymbolId) 
 
 namespace Canary
 
-private def a (label : String) (arguments : List Pattern := []) : Pattern :=
+protected def a (label : String) (arguments : List Pattern := []) : Pattern :=
   .apply label arguments
 
 def word (name : String) : Pattern :=
-  a "tptp92-ast:atomic-word:alt-1" [
-    a "tptp92-ast:token:lower-word" [a name]]
+  Canary.a "tptp92-ast:atomic-word:alt-1" [
+    Canary.a "tptp92-ast:token:lower-word" [Canary.a name]]
 
 def functor (name : String) : Pattern :=
-  a "tptp92-ast:functor:alt-1" [word name]
+  Canary.a "tptp92-ast:functor:alt-1" [word name]
 
 def variableNode (name : String) : Pattern :=
-  a "tptp92-ast:variable:alt-1" [
-    a "tptp92-ast:token:upper-word" [a name]]
+  Canary.a "tptp92-ast:variable:alt-1" [
+    Canary.a "tptp92-ast:token:upper-word" [Canary.a name]]
 
 def constantTerm (name : String) : Pattern :=
-  a "tptp92-ast:fof-term:alt-1" [
-    a "tptp92-ast:fof-function-term:alt-1" [
-      a "tptp92-ast:fof-plain-term:alt-1" [
-        a "tptp92-ast:constant:alt-1" [functor name]]]]
+  Canary.a "tptp92-ast:fof-term:alt-1" [
+    Canary.a "tptp92-ast:fof-function-term:alt-1" [
+      Canary.a "tptp92-ast:fof-plain-term:alt-1" [
+        Canary.a "tptp92-ast:constant:alt-1" [functor name]]]]
 
 def variableTerm (name : String) : Pattern :=
-  a "tptp92-ast:fof-term:alt-2" [variableNode name]
+  Canary.a "tptp92-ast:fof-term:alt-2" [variableNode name]
 
 def arguments : Pattern :=
-  a "tptp92-ast:fof-arguments:alt-2" [
+  Canary.a "tptp92-ast:fof-arguments:alt-2" [
     constantTerm "a",
-    a "tptp92-ast:fof-arguments:alt-1" [variableTerm "X"]]
+    Canary.a "tptp92-ast:fof-arguments:alt-1" [variableTerm "X"]]
 
 def formula : Pattern :=
-  a "tptp92-ast:fof-atomic-formula:alt-1" [
-    a "tptp92-ast:fof-plain-atomic-formula:alt-1" [
-      a "tptp92-ast:fof-plain-term:alt-2" [
+  Canary.a "tptp92-ast:fof-atomic-formula:alt-1" [
+    Canary.a "tptp92-ast:fof-plain-atomic-formula:alt-1" [
+      Canary.a "tptp92-ast:fof-plain-term:alt-2" [
         functor "p", arguments]]]
 
 theorem formula_occurrences_preserve_kind_name_and_order :
@@ -115,7 +120,7 @@ theorem formula_symbol_set_is_exact :
 
 theorem malformed_functor_fails_closed :
     collectPrincipalSymbols?
-      (a "tptp92-ast:functor:alt-1" [a "not-an-atomic-word"]) = none := by
+      (Canary.a "tptp92-ast:functor:alt-1" [Canary.a "not-an-atomic-word"]) = none := by
   rfl
 
 theorem non_ast_pattern_fails_closed :

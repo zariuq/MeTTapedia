@@ -1,7 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.AtomicFusion
-import Mettapedia.Languages.MeTTa.TransformComposition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.AtomicFusion
+public import Mettapedia.Languages.MeTTa.TransformComposition
 
 /-! # Separating controls for overlap composition and transported conditions -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

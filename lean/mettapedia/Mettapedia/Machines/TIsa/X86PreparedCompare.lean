@@ -1,7 +1,9 @@
-import Mettapedia.Machines.TIsa.X86SignedCmpFlags
-import Mettapedia.Machines.TIsa.X86Comparison
-import Mettapedia.Machines.TIsa.X86FuelPrefix
-import Mettapedia.Machines.TIsa.X86CmpImmediate64
+module
+
+public import Mettapedia.Machines.TIsa.X86SignedCmpFlags
+public import Mettapedia.Machines.TIsa.X86Comparison
+public import Mettapedia.Machines.TIsa.X86FuelPrefix
+public import Mettapedia.Machines.TIsa.X86CmpImmediate64
 
 /-!
 # Conditions for the prepared emitter's 64-bit comparisons
@@ -10,6 +12,9 @@ The branch emitter uses the opposite condition for its jump to the
 false block. Both the materialized comparison and the fused branch
 read the same flags set by qword subtraction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.LocatedReacts
-import Mettapedia.Languages.ProcessCalculi.Ambient.CommSteps
-import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.LocatedReacts
+public import Mettapedia.Languages.ProcessCalculi.Ambient.CommSteps
+public import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingSubstitution
 
 /-!
 # Every step with communication is a located reaction
@@ -13,6 +15,9 @@ with the message received, which is the located form of the received body (`enco
 reached is the located form of the contractum itself (`located_comm`). Steps in a bag, under a restriction and inside
 an ambient react in context, as in the pure calculus.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -52,8 +57,8 @@ theorem LocatedReaches.toComm {source target : Pattern}
 and output at the place, leaving the located body with the located message received beside the others. -/
 theorem reacts_comm {bound : List TypeExpr} {relabel : Nat → Nat} {here : Pattern} {elements : List Pattern}
     {input output : String} (listed : (input, output) ∈ channels) {i j : Nat} (hi : i < elements.length)
-    (hj : j < (elements.eraseIdx i).length) {body message : Pattern}
-    (receiving : elements[i] = .apply input [.lambda none body])
+    (hj : j < (elements.eraseIdx i).length) {binder : Option String} {body message : Pattern}
+    (receiving : elements[i] = .apply input [.lambda binder body])
     (sending : (elements.eraseIdx i)[j] = .apply output [message]) (isMsg : isMessage message = true)
     (hereObject : isObjectPattern here = true) (objects : ∀ element ∈ elements, isObjectPattern element = true)
     (sourceTyped : HasType locatedCalc free bound (encode relabel here (.collection .hashBag elements none))
@@ -66,17 +71,18 @@ theorem reacts_comm {bound : List TypeExpr} {relabel : Nat → Nat} {here : Patt
   have signature : BlockSignature locatedCalc locatedBlock := locatedLanguage.toBlockSignature
   -- the channel
   obtain ⟨capability, inputIs, outputIs⟩ : ∃ capability : Bool,
-      encode relabel here (.apply input [.lambda none body]) =
-        LocComm.input ⟨capability, here, encode (liftIndex 1 relabel) (shiftName here) body, rename relabel message⟩ ∧
+      encode relabel here (.apply input [.lambda binder body]) =
+        LocComm.input ⟨capability, here, binder, encode (liftIndex 1 relabel) (shiftName here) body,
+          rename relabel message⟩ ∧
       encode relabel here (.apply output [message]) =
-        LocComm.output ⟨capability, here, encode (liftIndex 1 relabel) (shiftName here) body,
+        LocComm.output ⟨capability, here, binder, encode (liftIndex 1 relabel) (shiftName here) body,
           rename relabel message⟩ := by
     simp only [channels, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at listed
     rcases listed with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · exact ⟨false, by rw [encode_inName]; rfl, by rw [encode_outName _ _ (message_notLambda isMsg)]; rfl⟩
     · exact ⟨true, by rw [encode_inCap]; rfl, by rw [encode_outCap _ _ (message_notLambda isMsg)]; rfl⟩
   set comm : LocComm :=
-    ⟨capability, here, encode (liftIndex 1 relabel) (shiftName here) body, rename relabel message⟩ with commIs
+    ⟨capability, here, binder, encode (liftIndex 1 relabel) (shiftName here) body, rename relabel message⟩ with commIs
   set others := (elements.eraseIdx i).eraseIdx j with othersIs
   -- the reception, located, is the located received body
   have resultIs : comm.result = [encode relabel here (instantiateBVar message body)] := by
@@ -126,7 +132,7 @@ theorem located_comm (names : NameContext free) {elements : List Pattern} {tail 
   have outputTyped := members _ (List.mem_of_mem_eraseIdx (List.getElem_mem hj))
   have outputObject := objects _ (List.mem_of_mem_eraseIdx (List.getElem_mem hj))
   rw [sending] at outputTyped outputObject
-  obtain ⟨-, rfl, -, -, -, messageObject, -, -⟩ := comm_parts listed inputTyped inputObject outputTyped outputObject
+  obtain ⟨-, -, -, -, messageObject, -, -⟩ := comm_parts listed inputTyped inputObject outputTyped outputObject
   have isMsg : isMessage message = true := by
     simp only [channels, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at listed
     rcases listed with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩

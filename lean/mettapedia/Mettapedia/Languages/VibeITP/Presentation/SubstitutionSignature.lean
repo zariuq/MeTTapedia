@@ -1,4 +1,8 @@
-import Mettapedia.Languages.VibeITP.Presentation.SubstitutionCorrespondence
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SubstitutionCorrespondence
+
+@[expose] public section
 
 /-!
 # Sufficient signature snapshots for substitution
@@ -109,3 +113,5 @@ theorem substitution_signature_result_exact (signature : Spec.Sig) (count : Nat)
   rw [substitution_result_exact, snapshot_substitution]
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalSubstitution
+
+end

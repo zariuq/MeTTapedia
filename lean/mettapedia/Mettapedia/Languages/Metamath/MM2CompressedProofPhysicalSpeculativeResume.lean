@@ -1,6 +1,36 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionResume
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeScannerRuntime
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputableInputMonotonicity
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionResume
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeScannerRuntime
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputableInputMonotonicity
+
+public meta import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionResume
+import all Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalAssertionResume
+public meta import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeScannerRuntime
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeScannerRuntime
+public meta import Mettapedia.Languages.ProcessCalculi.MORK.ComputableInputMonotonicity
+import all Mettapedia.Languages.ProcessCalculi.MORK.ComputableInputMonotonicity
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Physical speculative compressed-assertion resume
@@ -1857,3 +1887,5 @@ theorem physical_speculative_resume_installs_terminal
 #print axioms physical_speculative_resume_installs_terminal
 
 end Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalSpeculativeResume
+
+end

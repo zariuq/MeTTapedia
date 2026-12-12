@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.FiniteIIDAgreement
+module
+
+public import Mettapedia.Computability.PNP.FiniteIIDAgreement
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.FiniteIIDAgreementRegression
 

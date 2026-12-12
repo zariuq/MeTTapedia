@@ -1,6 +1,10 @@
-import Mettapedia.Languages.Metamath.InferenceProjectionSideConservativity
-import Mettapedia.Languages.Metamath.InferenceProjectionInvariants
-import Mettapedia.Languages.Metamath.InferenceSideConditionsSemantics
+module
+
+public import Mettapedia.Languages.Metamath.InferenceProjectionSideConservativity
+public import Mettapedia.Languages.Metamath.InferenceProjectionInvariants
+public import Mettapedia.Languages.Metamath.InferenceSideConditionsSemantics
+
+@[expose] public section
 
 /-!
 # Independent Metamath assertion-application semantics
@@ -323,6 +327,24 @@ private theorem assertionHypothesisFormalNames_nodup_of_lookup
 
 /-! ## Exact assertion-schema instantiation -/
 
+/-- An item property lifts through the original ordered list encoding
+when the empty carrier and constructor preserve it. -/
+private theorem encodeListWith_preserves {A : Type} (P : Pattern → Prop)
+    (encode : A → Pattern) (nil : P Builder.nil)
+    (cons : ∀ head tail, P head → P tail → P (Builder.cons head tail))
+    (item : ∀ x, P (encode x)) (values : List A) : P (encodeListWith encode values) := by
+  induction values with
+  | nil => exact nil
+  | cons value rest ih => exact cons _ _ (item value) ih
+
+private theorem encodeListWith_ground {A : Type} (depth : Nat) (encode : A → Pattern)
+    (item : ∀ x, (encode x).isGroundAt depth = true) (values : List A) :
+    (encodeListWith encode values).isGroundAt depth = true := by
+  apply encodeListWith_preserves (fun p => p.isGroundAt depth = true) encode _ _ item
+  · rfl
+  · intro head tail headGround tailGround
+    simp [Builder.cons, Pattern.isGroundAt, Pattern.isGroundListAt, headGround, tailGround]
+
 @[simp] private theorem encodeSym_isGroundAt (depth : Nat)
     (symbol : RuntimeSym) :
     (encodeSym symbol).isGroundAt depth = true := by
@@ -330,25 +352,6 @@ private theorem assertionHypothesisFormalNames_nodup_of_lookup
     simp [encodeSym, encodeString, Builder.constSym, Builder.varSym,
       Builder.encodedString, Builder.rawString, Pattern.isGroundAt,
       Pattern.isGroundListAt]
-
-@[simp] private theorem formulaBodyPattern_isGroundAt (depth : Nat)
-    (formula : ConstantHeadedFormula) :
-    (formulaBodyPattern formula).isGroundAt depth = true := by
-  rcases formula with ⟨typecode, body⟩
-  induction body with
-  | nil =>
-      simp [formulaBodyPattern, encodeListWith, Builder.nil,
-        Pattern.isGroundAt, Pattern.isGroundListAt]
-  | cons symbol body ih =>
-      simp [formulaBodyPattern, encodeListWith, Builder.cons,
-        Pattern.isGroundAt, Pattern.isGroundListAt]
-
-@[simp] private theorem encodeFormula_isGroundAt (depth : Nat)
-    (formula : ConstantHeadedFormula) :
-    (encodeFormula formula).isGroundAt depth = true := by
-  rcases formula with ⟨typecode, body⟩
-  simp [encodeFormula, Builder.formula, Pattern.isGroundAt,
-    Pattern.isGroundListAt]
 
 @[simp] private theorem encodeString_isGroundAt (depth : Nat)
     (value : String) :
@@ -363,13 +366,25 @@ private theorem assertionHypothesisFormalNames_nodup_of_lookup
   simp [encodeDVPair, Builder.dvPair, Pattern.isGroundAt,
     Pattern.isGroundListAt]
 
-set_option backward.isDefEq.respectTransparency false in
+@[simp] private theorem formulaBodyPattern_isGroundAt (depth : Nat)
+    (formula : ConstantHeadedFormula) :
+    (formulaBodyPattern formula).isGroundAt depth = true :=
+  encodeListWith_ground depth encodeSym (encodeSym_isGroundAt depth) formula.body
+
+@[simp] private theorem encodeFormula_isGroundAt (depth : Nat)
+    (formula : ConstantHeadedFormula) :
+    (encodeFormula formula).isGroundAt depth = true := by
+  have bodyGround := formulaBodyPattern_isGroundAt depth formula
+  simpa only [encodeFormula, Builder.formula, Pattern.isGroundAt, Pattern.isGroundListAt,
+    encodeString_isGroundAt, Bool.true_and, Bool.and_true, formulaBodyPattern] using bodyGround
+
 @[simp] private theorem encodeFrame_isGroundAt (depth : Nat)
     (frame : RuntimeFrame) :
     (encodeFrame frame).isGroundAt depth = true := by
   rcases frame with ⟨dj, hyps⟩
-  simp [encodeFrame, Builder.frame, Pattern.isGroundAt,
-    Pattern.isGroundListAt]
+  have djGround := encodeListWith_ground depth encodeDVPair (encodeDVPair_isGroundAt depth) dj.toList
+  have hypsGround := encodeListWith_ground depth encodeString (encodeString_isGroundAt depth) hyps.toList
+  simp [encodeFrame, Builder.frame, Pattern.isGroundAt, Pattern.isGroundListAt, djGround, hypsGround]
 
 @[simp] private theorem encodeSym_hasCanonicalBinderMetadata
     (symbol : RuntimeSym) :
@@ -383,16 +398,12 @@ set_option backward.isDefEq.respectTransparency false in
 @[simp] private theorem formulaBodyPattern_hasCanonicalBinderMetadata
     (formula : ConstantHeadedFormula) :
     (formulaBodyPattern formula).hasCanonicalBinderMetadata = true := by
-  rcases formula with ⟨typecode, body⟩
-  induction body with
-  | nil =>
-      simp [formulaBodyPattern, encodeListWith, Builder.nil,
-        Pattern.hasCanonicalBinderMetadata,
-        Pattern.hasCanonicalBinderMetadataList]
-  | cons symbol body ih =>
-      simp [formulaBodyPattern, encodeListWith, Builder.cons,
-        Pattern.hasCanonicalBinderMetadata,
-        Pattern.hasCanonicalBinderMetadataList]
+  apply encodeListWith_preserves (fun p => p.hasCanonicalBinderMetadata = true)
+    encodeSym _ _ encodeSym_hasCanonicalBinderMetadata
+  · rfl
+  · intro head tail headMetadata tailMetadata
+    simp [Builder.cons, Pattern.hasCanonicalBinderMetadata,
+      Pattern.hasCanonicalBinderMetadataList, headMetadata, tailMetadata]
 
 private theorem assertionRule_argumentsValid_from_instances
     {hypotheses : List HypothesisView}
@@ -833,13 +844,11 @@ private theorem instantiate_assertionHypothesisProvesFrom_from_instances
           (argument := formulaBodyPattern actual)
       have htailFull := hweaken.trans (by
         simpa [instantiateSchemas?] using htail)
+      simp only [formulaBodyPattern] at htailFull
       simp [instantiateSchemas?, instantiateSchemasAt?, instantiateSchemaAt?,
         lookupArgumentAt?, proves, Builder.formula, encodeString,
         formulaBodyPattern, encodeFormula, typecode_eq,
-        assertionProvesPremises]
-      simpa [instantiateSchemas?, formulaBodyPattern,
-        assertionProvesPremises, proves, encodeFormula, encodeString]
-        using htailFull
+        assertionProvesPremises, htailFull]
   | @essential label formula actual hypotheses actuals substitution
       typecode_eq tail ih =>
       rw [show assertionHypothesisFormalsFrom index
@@ -871,13 +880,11 @@ private theorem instantiate_assertionHypothesisProvesFrom_from_instances
           (argument := formulaBodyPattern actual)
       have htailFull := hweaken.trans (by
         simpa [instantiateSchemas?] using htail)
+      simp only [formulaBodyPattern] at htailFull
       simp [instantiateSchemas?, instantiateSchemasAt?, instantiateSchemaAt?,
         lookupArgumentAt?, proves, Builder.formula, encodeString,
         formulaBodyPattern, encodeFormula, typecode_eq,
-        assertionProvesPremises]
-      simpa [instantiateSchemas?, formulaBodyPattern,
-        assertionProvesPremises, proves, encodeFormula, encodeString]
-        using htailFull
+        assertionProvesPremises, htailFull]
 
 /-! The next evidence records only instantiation of the ordered hypothesis-body
 metavariables.  It is internal plumbing for the essential side schemas; it is
@@ -1218,11 +1225,11 @@ private theorem instantiate_assertionBindingsList_from_instances
           (argument := formulaBodyPattern actual)
       have htailFull := hweaken.trans (by
         simpa [instantiateSchema?] using htail)
+      simp only [formulaBodyPattern] at htailFull
       simp [instantiateSchema?, instantiateSchemaAt?, instantiateSchemasAt?,
         lookupArgumentAt?, encodeListWith, encodeBinding, Builder.cons,
         Builder.binding, Builder.formula, encodeString, formulaBodyPattern,
-        encodeFormula, typecode_eq]
-      simpa [formulaBodyPattern] using htailFull
+        encodeFormula, typecode_eq, htailFull]
   | @essential label formula actual hypotheses actuals substitution
       typecode_eq tail ih =>
       rw [show assertionHypothesisFormalsFrom index
@@ -1265,8 +1272,9 @@ private theorem instantiate_assertionSubstitution_from_instances
       some (encodeSubstitution substitution) := by
   have hbindings := instantiate_assertionBindingsList_from_instances
     instances index result hformals
-  simpa [instantiateSchema?, Builder.substitution, encodeSubstitution,
-    instantiateSchemaAt?, instantiateSchemasAt?] using hbindings
+  simp only [instantiateSchema?] at hbindings
+  simp [instantiateSchema?, Builder.substitution, encodeSubstitution,
+    instantiateSchemaAt?, instantiateSchemasAt?, hbindings]
 
 /-- Exact forward local application: the generated schema consumes the
 ordered hypothesis bodies and conclusion body, and produces precisely the

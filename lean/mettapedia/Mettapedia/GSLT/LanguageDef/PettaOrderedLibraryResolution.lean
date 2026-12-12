@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+import all Batteries.Data.Except
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Ordered library-reference resolution for PeTTa
@@ -19,6 +22,8 @@ duplicate import opportunities.
 former records a policy or syntax rejection; the latter is ordinary
 exhaustion of an admitted nondeterministic relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

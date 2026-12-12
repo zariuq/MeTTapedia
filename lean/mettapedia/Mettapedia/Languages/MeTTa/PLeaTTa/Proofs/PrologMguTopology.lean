@@ -12,7 +12,12 @@ Main exports:
   TreesMgu.binding_topological,
   OrderedTreeMgu.binding_topological
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguOpenAgreement
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguOpenAgreement
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologMguTopology
 
@@ -1342,18 +1347,18 @@ theorem SharedAlphaEquationsAgree.orderedMgu_open_valuation_exists
 
 /-! ### Anti-vacuity: raw spelling does not certify cycles -/
 
-private def cycleLeft : LogicVar := .source "cycle-left"
+def cycleLeft : LogicVar := .source "cycle-left"
 
-private def cycleRight : LogicVar := .source "cycle-right"
+def cycleRight : LogicVar := .source "cycle-right"
 
-private def cycleAlpha : List (LogicVar × String) :=
+def cycleAlpha : List (LogicVar × String) :=
   [(cycleLeft, "cycle-x"), (cycleRight, "cycle-y")]
 
-private def cycleCanonical : TreeSubstitution :=
+def cycleCanonical : TreeSubstitution :=
   [(cycleLeft, .variable cycleRight),
     (cycleRight, .variable cycleLeft)]
 
-private def cycleRuntime : Subst :=
+def cycleRuntime : Subst :=
   [("cycle-x", .var "cycle-y"),
     ("cycle-y", .var "cycle-x")]
 

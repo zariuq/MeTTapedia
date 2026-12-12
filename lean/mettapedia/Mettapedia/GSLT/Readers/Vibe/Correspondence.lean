@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Readers.Vibe.Tables
-import Mettapedia.GSLT.Readers.GrammarCorrespondence
+module
+
+public import Mettapedia.GSLT.Readers.Vibe.Tables
+public import Mettapedia.GSLT.Readers.GrammarCorrespondence
 
 /-!
 # The reader of Vibe's checker input checks exactly the `.module` grammar, byte for byte
@@ -26,6 +28,9 @@ Not proved here: that the SLR engine finds a tree whenever one exists (the table
 and that the engines' scanners equal `BinaryTokens.Kind.scanLen?` (they are checked against each
 other and against the `.module`'s tables on files).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -108,7 +113,7 @@ theorem readB_iff (s : String) (bs : List Nat) (t : Tree) :
 
 /-! ## Controls -/
 
-private def leaf (c : String) (bs : List Nat) : Tree := .leaf c (strOf bs)
+def leaf (c : String) (bs : List Nat) : Tree := .leaf c (strOf bs)
 
 /-- Positive control: `5 2 104 105 7` is TERM_NEW_LITERAL of the two bytes `hi` into term slot 7. -/
 theorem control_literal :

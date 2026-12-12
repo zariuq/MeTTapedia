@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionLaunchContinuous
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionLaunchSelect
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionLaunchContinuous
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionLaunchSelect
 
 /-!
 # Scheduled and OSLF-classified compressed assertion launch
@@ -12,6 +14,9 @@ generated from the reflective MM2 execution GSLT.
 The subsequent normal assertion calculation and compressed rejoin are
 separate operational segments.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

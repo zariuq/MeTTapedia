@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CanonicalMetadataStoreData
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CanonicalMetadataStoreData
 
 /-! # Canonical-store data roundtrips and duplicate-key refusal -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2DataEncoding
+module
+
+public import Mettapedia.Languages.Metamath.MM2DataEncoding
 
 /-!
 # Source-derived rows for the MM2 normal-proof machine
@@ -8,6 +10,9 @@ transformer and source-action planning.  It contains only total encoders from
 an authored source state to inert MM2 rows; it contains no verifier rules,
 scheduler, proof checker, or target execution semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

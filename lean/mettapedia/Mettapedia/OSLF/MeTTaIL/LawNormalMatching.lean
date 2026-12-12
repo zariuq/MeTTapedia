@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.CanonicalSites
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CanonicalSites
 
 /-!
 # Matching at law-normal forms
@@ -9,6 +11,9 @@ commutes with every renaming of indices (`normalize_rename`); a capture recovere
 normalized subject is the normal form of the capture recovered from the original
 (`recoverValue?_normalize`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

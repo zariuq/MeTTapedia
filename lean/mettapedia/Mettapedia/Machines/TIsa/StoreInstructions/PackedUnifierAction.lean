@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedTermEdges
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccurs
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedTermEdges
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccurs
 
 /-!
 # Selecting every unifier action without expanding terms
@@ -10,6 +12,9 @@ packed occurs check and returns the variable symbol and term
 handle if it is safe. Malformed access remains separate from a
 logical conflict.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -179,7 +184,7 @@ theorem inspect_exact (symbols : Symbols σ) (arena : Arena) (left right : Word)
 
 namespace Examples
 
-private def arena : Arena :=
+def arena : Arena :=
   ⟨#[⟨⟨0, 7⟩, 0, 0⟩, ⟨⟨1, 42⟩, 0, 0⟩, ⟨⟨2, 1⟩, 0, 1⟩, ⟨⟨2, 1⟩, 1, 1⟩], #[0, 1]⟩
 
 theorem application_equality_visits_the_children :

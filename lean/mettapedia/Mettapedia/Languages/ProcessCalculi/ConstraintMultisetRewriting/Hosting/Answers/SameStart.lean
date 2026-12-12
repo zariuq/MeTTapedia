@@ -1,22 +1,27 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Answers.Bags
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Answers.Bags
 
 /-!
-# One set of rules, one start state, two bags
+# One set of rules, one start state, two bags of answers, two bags of rules
 
-`Answers.Bags.same_translation` gives two programs with one set of rules and two bags; their start
-states differ (one more equation row). Here the two programs have the same rules **and the same start
-state**, and still two bags.
+`Answers.Bags.same_support` gives two programs with one set of rules and two bags of answers; their
+start states differ (one more equation row). Here the two programs have the same set of rules **and
+the same start state**, and still two bags of answers.
 
 * `PA` is `(= (f) one)`, `(= (f) one)`, `(= (f) two)`; `PB` is `(= (f) one)`, `(= (f) two)`,
   `(= (f) two)`; the query is `(f)`.
-* `same_rules`: one translation. `same_start`: one start state. `same_step`: so a firing of the one
-  translated program is a firing of the other, and `same_step_answers`: the answers the step shows are
-  one set.
+* `same_support`: one set of rules. `same_start`: one start state. `same_step`: so the two translated
+  programs relate the same states by one firing, and `same_step_answers`: the answers the step shows
+  are one set.
 * `pa_answers`, `pb_answers`, `bags_differ`: runs of the source reach configurations that end, with the
   bags `{two, one, one}` for `PA` and `{two, two, one}` for `PB`.
+* `counts_differ`: the translations are two bags of rules. `PA`'s holds the schema of `(= (f) one)` at
+  two sites and `PB`'s at one.
 
-So no function of the rules and the start state gives the bag of answers of every program of the first
-fragment.
+So no function of the set of rules and the start state gives the bag of answers of every program of the
+first fragment. A function of the bag of rules can: the bag of answers is read off words of sites
+(`Alternatives.SiteClasses`).
 
 **Against `Alternatives.bag_of_rule_classes`**, which reads the bag from the step's histories by rules:
 its hypotheses are the first fragment (program and query), a query whose names are unopened, a run that
@@ -24,6 +29,8 @@ ends, and pairwise distinct schemas of the equations. `PA` and its run meet ever
 last (`pa_meets_the_rest`), and fails that one (`pa_not_distinct`): two of its equations have one
 schema. The same holds of `PB` (`pb_not_distinct`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -51,9 +58,10 @@ def PA : SourceLanguage.Program mkeys [] () MTy := ⟨[e1, e1', e2], fun t => .a
 /-- `(= (f) one)`, `(= (f) two)`, `(= (f) two)`. -/
 def PB : SourceLanguage.Program mkeys [] () MTy := ⟨[e1, e2', e2], fun t => .apply t⟩
 
-/-- **One translation.** -/
-theorem same_rules : translate N PA = translate N PB := by
+/-- **One set of rules.** -/
+theorem same_support : (translate N PA).support = (translate N PB).support := by
   ext r
+  simp only [RuleSyntax.Program.mem_support, mem_translate]
   constructor
   · rintro (control | ⟨e, member, rfl⟩)
     · exact .inl control
@@ -71,6 +79,34 @@ theorem same_rules : translate N PA = translate N PB := by
       · exact .inr ⟨e1, List.mem_cons_self, rfl⟩
       · exact .inr ⟨e2, List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self), rfl⟩
       · exact .inr ⟨e2, List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self), rfl⟩
+
+/-- The equations `(= (f) one)` and `(= (f) two)` have two schemas: they make different returns. -/
+theorem schema_one_ne_two : schema N e1 ≠ schema N e2 := by
+  intro same
+  unfold schema e1 e2 at same
+  injection same with _ body _
+  injection body with _ _ _ _ produce
+  injection produce with made
+  have outer := vec2_inj (N.args_eq (observe_injective made))
+  have inner := vec1_inj (N.args_eq outer.1)
+  have returned := vec1_inj (N.args_eq inner)
+  unfold oneT twoT sym at returned
+  injection returned with _ _ operator _
+  injection operator with made'
+  injection made' with name
+  exact absurd name (by decide)
+
+/-- **Two bags of rules**: `PA` holds the schema of `(= (f) one)` at two sites, `PB` at one. The bag
+of rules tells the two programs apart, where the set of rules (`same_support`) and the start state
+(`same_start`) do not. -/
+theorem counts_differ :
+    (translate N PA).multiplicity (schema N e1) = (translate N PB).multiplicity (schema N e1) + 1 := by
+  have once : schema N e1' = schema N e1 := rfl
+  have twice : schema N e2' = schema N e2 := rfl
+  rw [multiplicity_translate, multiplicity_translate, add_assoc]
+  congr 1
+  simp [PA, PB, once, twice, List.count_cons, schema_one_ne_two.symm]
+  norm_num
 
 /-- **One start state**: three equation rows `eqn((f))` and the query's alternative, in both. -/
 theorem same_start : Hosting.start N PA q = Hosting.start N PB q := by
@@ -95,10 +131,10 @@ theorem same_start : Hosting.start N PA q = Hosting.start N PB q := by
   rw [labels]
   rfl
 
-/-- **One step**: a firing of the one translated program is a firing of the other. -/
-theorem same_step (s s' : HostState MSig) : Fires N PA s s' ↔ Fires N PB s s' := by
-  unfold Fires
-  rw [same_rules]
+/-- **One transition relation**: a firing of either translated program relates the states a firing
+of the other relates. -/
+theorem same_step (s s' : HostState MSig) : Fires N PA s s' ↔ Fires N PB s s' :=
+  fires_iff_of_support N PA same_support s s'
 
 /-- **So the answers the step shows are the same set.** -/
 theorem same_step_answers : stepAnswers N PA q = stepAnswers N PB q := by
@@ -212,7 +248,9 @@ theorem pa_meets_the_rest :
   simp only [List.mem_cons, List.mem_nil_iff, or_false] at member'
   rcases member' with rfl | rfl | rfl <;> trivial
 
-#print axioms same_rules
+#print axioms same_support
+#print axioms schema_one_ne_two
+#print axioms counts_differ
 #print axioms same_start
 #print axioms same_step
 #print axioms same_step_answers

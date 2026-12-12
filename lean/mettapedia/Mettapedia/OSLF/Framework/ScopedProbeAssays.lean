@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.ProbeAssayExecution
-import Mettapedia.OSLF.Framework.ScopedFundedAssays
+module
+
+public import Mettapedia.GSLT.Causality.ProbeAssayExecution
+public import Mettapedia.OSLF.Framework.ScopedFundedAssays
 
 /-!
 # Actual probe deliveries checked against quotient scopes
@@ -11,6 +13,8 @@ The response's provider, requester and class survive in its receipt. Delivery
 and scope-testing prices are declared schedules; predicate queries do not by
 themselves price either raw scope implementation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

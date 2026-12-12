@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Controls
-import Mettapedia.GSLT.Logic.ObserverBubble
+module
+
+public import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Controls
+public import Mettapedia.GSLT.Logic.ObserverBubble
 
 /-!
 # The carved checker and its authority for the strong variant
@@ -27,6 +29,9 @@ unfolding node, used through transports.
 The link to observer-indexed bubbles: carved definitional equality has a
 fragment decision whose fragment is every term (`carvedConvDecision`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

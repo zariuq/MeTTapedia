@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.LF.FirstOrderArithmeticCorrespondence
+module
+
+public import Mettapedia.GSLT.LanguageDef.LF.FirstOrderArithmeticCorrespondence
 
 /-!
 # Proof-producing operational correspondence for first-order LF
@@ -11,6 +13,9 @@ The first tranche covers general lifting.  Its variable cases deliberately
 carry separate order and addition certificates, so the checker validates the
 side conditions rather than trusting the runtime branch decision.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFFirstOrderOperationalCorrespondence
 
@@ -1123,7 +1128,7 @@ end ConversionCertificate
 
 /-! ## Executable boundaries -/
 
-private def nestedBetaContext : LFContextualBetaEta.Context :=
+def nestedBetaContext : LFContextualBetaEta.Context :=
   .piBody (.srt .type)
     (.lamBody (.srt .type)
       (.appFunction .hole (.srt .kind)))
@@ -1192,16 +1197,16 @@ theorem changed_beta_target_rejects :
      rootStep, substitutes, encodeTerm, LFTyping.subst0, zero, typeSort,
      kindSort, srt, app, lam, var, ruleId]
 
-private def innerBetaRedex : Term :=
+def innerBetaRedex : Term :=
   .app (.lam (.srt .type) (.var 0)) (.srt .kind)
 
-private def firstBetaCertificate : ConversionCertificate :=
+def firstBetaCertificate : ConversionCertificate :=
   .beta .hole (.srt .type) (.var 0) innerBetaRedex
 
-private def secondBetaCertificate : ConversionCertificate :=
+def secondBetaCertificate : ConversionCertificate :=
   .beta .hole (.srt .type) (.var 0) (.srt .kind)
 
-private def twoStepBetaCertificate : ConversionCertificate :=
+def twoStepBetaCertificate : ConversionCertificate :=
   ConversionCertificate.trans firstBetaCertificate secondBetaCertificate
     (by rfl)
 

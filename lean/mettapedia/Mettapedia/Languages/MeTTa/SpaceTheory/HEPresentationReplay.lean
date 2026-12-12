@@ -1,9 +1,14 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusPresentationSupport
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECoherentEquationReplay
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocusPresentationSupport
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECoherentEquationReplay
 
 /-! A local freshening on either presentation fixes all the same retained
 names. Composing it with the prior correspondence cannot change the
 names used by the already published trace. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

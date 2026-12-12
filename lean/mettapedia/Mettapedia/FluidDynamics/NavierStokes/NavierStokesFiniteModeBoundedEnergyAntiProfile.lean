@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyCore
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyCore
 
 /-!
 # Navier-Stokes finite-mode anti-profile witnesses
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergy
 Concrete bump and anti-profile constructions showing how the two-mode
 Schwartz residual expansions behave in cancellation and nonzero-profile cases.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

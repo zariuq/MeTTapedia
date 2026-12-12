@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentShortClosurePieces
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentShortClosurePieces
 
 /-!
 # The classification of the first equation of a stratified Miller store
@@ -14,6 +16,9 @@ In the corrected class (`ContextualDependentShortClosure.StratifiedMiller`):
 This is the shape half only. That each kind meets the hypothesis of the reader that handles it, on the store the
 rounds actually read (after preparation and twin collapse), is not proved here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

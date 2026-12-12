@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayContext
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayBetaReduction
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayContext
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayBetaReduction
 
 /-!
 # Variable membership and admission at retained lambda domains
@@ -14,6 +16,8 @@ The root-beta consequence inspects the actual Pi-formation children of the
 lambda certificate. It derives its local admission premise for variable
 arguments; it does not assume semantic soundness for arbitrary terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

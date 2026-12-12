@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRuleSignature
-import Mathlib.Data.List.OfFn
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRuleSignature
+public import Mathlib.Data.List.OfFn
 
 /-!
 # Ordered occurrence readouts of supplied dependent typing proofs
@@ -9,6 +11,8 @@ and variable index. Identical labels at different positions remain separate
 uses. This reads the actual supplied proof tree and does not choose another
 certificate for its proof-irrelevant typing proposition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

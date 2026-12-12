@@ -1,4 +1,8 @@
-import MeTTailCore
+module
+
+public import MeTTailCore
+
+public section
 
 namespace Algorithms.MeTTa.Simple.Semantics.ControlFlow
 
@@ -257,7 +261,7 @@ private theorem evalFoldallInitStep_preserves
   unfold evalFoldallInitStep
   exact evalFoldGenerator_preserves I P H aggVal genVals accInit.1 [initVal] hP
 
-private def evalFoldallAggStep (I : Interface σ)
+def evalFoldallAggStep (I : Interface σ)
     (genVals initVals : List Pattern)
     (accOuter : σ × List Pattern) (aggVal : Pattern) : σ × List Pattern :=
   let sessOuter := accOuter.1
@@ -322,7 +326,11 @@ theorem evalFoldallIntrinsic_fst
        let initVals := if initVals0.isEmpty then [initExpr] else initVals0
        (aggVals.foldl (evalFoldallAggStep I genVals initVals) (sI, [])).1) := by
   unfold evalFoldallIntrinsic
-  simp [finalizeFoldall_fst]
+  cases aggExpr with
+  | apply a args =>
+      cases args <;> simp [finalizeFoldall_fst]
+  | _ =>
+      simp [finalizeFoldall_fst]
 
 theorem evalFoldallIntrinsic_preserves
     (I : Interface σ) (P : σ → Prop) (H : Preservation I P)
@@ -355,8 +363,14 @@ theorem evalFoldallIntrinsic_preserves
                   P folded.1 := by
                 exact foldlState_preserves P (evalFoldallAggStep I genVals initVals)
                   (evalFoldallAggStep_preserves I P H genVals initVals) aggVals (sI, []) hI
-              simpa [evalFoldallIntrinsic, hAgg, hGen, hInit, aggVals, genVals, initVals,
-                folded, finalizeFoldall_fst] using hFold
+              cases aggExpr with
+              | apply a args =>
+                  cases args <;>
+                    simpa [evalFoldallIntrinsic, hAgg, hGen, hInit, aggVals, genVals, initVals,
+                      folded, finalizeFoldall_fst] using hFold
+              | _ =>
+                  simpa [evalFoldallIntrinsic, hAgg, hGen, hInit, aggVals, genVals, initVals,
+                    folded, finalizeFoldall_fst] using hFold
 
 private def evalCheckOneValueStep (I : Interface σ) (v : Pattern)
     (acc : σ × Bool) (checkVal : Pattern) : σ × Bool :=
@@ -459,6 +473,12 @@ theorem evalForallIntrinsic_preserves
             | _ => if checkVals0.isEmpty then [checkExpr] else checkVals0
           have hAll : P (evalCheckAll I checkVals sC genVals).1 :=
             evalCheckAll_preserves I P H checkVals sC genVals hC
-          simpa [checkVals, hGen, hCheck] using hAll
+          cases checkExpr with
+          | apply a args =>
+              cases args <;> simpa [checkVals, hGen, hCheck] using hAll
+          | _ =>
+              simpa [checkVals, hGen, hCheck] using hAll
 
 end Algorithms.MeTTa.Simple.Semantics.ControlFlow
+
+end

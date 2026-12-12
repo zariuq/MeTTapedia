@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchSafety
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchSafety
 
 /-!
 # Executable authority below atom roots
@@ -9,6 +11,9 @@ value that a later matcher could expose.  This module computes the complete
 nested directive inventory of an atom and supplies the hereditary invariant
 needed by computable matching.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -257,11 +262,11 @@ theorem nested_directive_absent_from_inventory_is_rejected
 
 /-! ## Controls -/
 
-private def controlDirective : Atom :=
+def controlDirective : Atom :=
   .expression [.symbol "exec", .symbol "location",
     .expression [.symbol "I"], .expression [.symbol "O"]]
 
-private def controlRawDirective : RawExecFact :=
+def controlRawDirective : RawExecFact :=
   ⟨controlDirective, .symbol "location",
     .expression [.symbol "I"], .expression [.symbol "O"]⟩
 

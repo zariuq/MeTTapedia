@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.RhoScopedInstrumentProperBase
-import Mettapedia.OSLF.Framework.ScopedBindingInstrumentAdmission
-import Mettapedia.OSLF.Syntax.ScopedBindingEquationContextAction
-import Mettapedia.OSLF.Syntax.RhoScopedFiringSubstitution
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopedInstrumentProperBase
+public import Mettapedia.OSLF.Framework.ScopedBindingInstrumentAdmission
+public import Mettapedia.OSLF.Syntax.ScopedBindingEquationContextAction
+public import Mettapedia.OSLF.Syntax.RhoScopedFiringSubstitution
 
 /-!
 # Binding and equation admission for original operational rho instruments
@@ -16,6 +18,9 @@ gives a mapped saturated event; identity labels also remain original IPO
 labels without further hypotheses. Nonempty least labels retain their
 separate mapped-inventory admission condition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

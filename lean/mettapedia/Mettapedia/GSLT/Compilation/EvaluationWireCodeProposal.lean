@@ -1,5 +1,46 @@
-import Mettapedia.GSLT.Compilation.EvaluationWireCodeReflection
-import Mettapedia.GSLT.Compilation.EvaluationWireInterchange
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationWireCodeReflection
+public import Mettapedia.GSLT.Compilation.EvaluationWireInterchange
+
+import all Mettapedia.GSLT.Compilation.EvaluationWireCodeReflection
+import all Mettapedia.GSLT.Compilation.EvaluationWireInterchange
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Lemmas
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Termination
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! # The named data witnesses of a reflected evaluator firing
 
@@ -20,8 +61,8 @@ open ClosedValues (ground)
 open RulePositions (anywhere)
 open EvaluationStoredEquation (Receipt Snapshot)
 open private realize from Mettapedia.GSLT.Compilation.EvaluationWireInterchange
-open private detached from Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDispatch
-private abbrev E := Extensions.identity.{0,0,0,0} ground
+open RuleDispatch (detached)
+abbrev E := Extensions.identity.{0,0,0,0} ground
 variable {O : Type} [DecidableEq O]
 
 def proposal (r : Receipt O) : RuleDispatch.Proposal E O () () :=
@@ -33,7 +74,7 @@ theorem proposal_sites (r : Receipt O) :
     (proposal r).selection.taken = [.site (r.subject,route r.path)] ∧
     (proposal r).selection.made = [.output (r.subject,route r.path)] := event_addresses r
 
-private theorem proposal_executes {m : Machine} {snap : Snapshot O m.language} {r : Receipt O} {w v : World O}
+theorem proposal_executes {m : Machine} {snap : Snapshot O m.language} {r : Receipt O} {w v : World O}
     {k : EquationStore Tree} (executes : Executes m snap r w v k) :
     let s := worldState w k
     let final := worldState v (k ++ additions r)
@@ -99,3 +140,5 @@ theorem named_history {m : Machine} (ordinary : OrdinarySource m.language) (fo :
 
 #print axioms named_history
 end Mettapedia.GSLT.Compilation.EvaluationWirePaths.CodeReflection
+
+end

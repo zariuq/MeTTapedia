@@ -1,4 +1,6 @@
-import Mettapedia.PLN.WorldModel.EvidenceSpaces
+module
+
+public import Mettapedia.PLN.WorldModel.EvidenceSpaces
 
 /-!
 # Sharing and resampling under weighted answers
@@ -34,6 +36,9 @@ holds for weighted answers only where the weights are idempotent, and a weight
 algebra with zero divisors can make sharing and resampling indistinguishable
 where the bags are not.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -89,10 +94,10 @@ theorem sharedPair_eq_resampledPair_iff [DecidableEq X] (A : Ans K X) :
   · intro h
     refine ⟨fun x => ?_, fun x y hxy => ?_⟩
     · have := DFunLike.congr_fun h (x, x)
-      rw [sharedPair_apply, resampledPair_apply, if_pos rfl] at this
+      rw [sharedPair_apply, resampledPair_apply, ite_eq_left rfl] at this
       exact this.symm
     · have := DFunLike.congr_fun h (x, y)
-      rw [sharedPair_apply, resampledPair_apply, if_neg hxy] at this
+      rw [sharedPair_apply, resampledPair_apply, ite_eq_right hxy] at this
       exact this.symm
   · rintro ⟨idem, cross⟩
     ext ⟨x, y⟩
@@ -119,7 +124,7 @@ theorem sharedPair_eq_resampledPair_iff_of_noZeroDivisors [DecidableEq X] [NoZer
       by_cases hy : y = x
       · subst hy
         simp
-      · rw [Finsupp.single_apply, if_neg (Ne.symm hy)]
+      · rw [Finsupp.single_apply, ite_eq_right (Ne.symm hy)]
         exact (mul_eq_zero.mp (cross y x hy)).resolve_right hx
   · rintro (rfl | ⟨x, w, -, hw, rfl⟩)
     · exact ⟨fun _ => by rw [Finsupp.zero_apply, mul_zero],
@@ -191,14 +196,14 @@ theorem one_answer_evidence_differs :
   · rw [sharedPair_eq_resampledPair_iff]
     refine ⟨fun _ => ?_, fun x y h => absurd (Subsingleton.elim x y) h⟩
     simp
-  · rw [sharedPair_apply, if_pos rfl]
+  · rw [sharedPair_apply, ite_eq_left rfl]
     simp [threeOne]
   · rw [resampledPair_apply]
     simp only [Finsupp.single_eq_same]
     rfl
   · intro h
     have := DFunLike.congr_fun h ((), ())
-    rw [sharedPair_apply, if_pos rfl, resampledPair_apply] at this
+    rw [sharedPair_apply, ite_eq_left rfl, resampledPair_apply] at this
     simp only [Finsupp.single_eq_same] at this
     have := congrArg Evidence.pos this
     simp [threeOne] at this

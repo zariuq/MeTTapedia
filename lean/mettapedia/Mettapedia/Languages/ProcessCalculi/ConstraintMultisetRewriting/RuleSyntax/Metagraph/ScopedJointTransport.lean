@@ -1,9 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedJointRule
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedJointRule
 
 /-! # Transport an original firing and its actual constraint cut together
 Both named matchers use their respective allocated keys. A surviving
 earlier export is not fixed: it is renamed in the captured body, the
 guard, the delayed exclusions and every read of the writer. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveKnowledge.Activations
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs

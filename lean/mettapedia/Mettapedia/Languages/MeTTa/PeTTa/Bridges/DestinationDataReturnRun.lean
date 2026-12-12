@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnOwned
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnEntry
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnPublication
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnOwned
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnEntry
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnPublication
 
 /-!
 # Authored compound returns through every finite owned-source run
@@ -10,6 +12,9 @@ maintained dispatcher preserves them through the reached frames, and every
 published packet observes that reached input read. No terminating run,
 successful body, completed result service or native plan adequacy is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

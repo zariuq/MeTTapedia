@@ -1,11 +1,16 @@
-import Mettapedia.OSLF.MeTTaIL.CanonicalBags
-import Mathlib.Data.Multiset.Bind
-import Mathlib.Data.Multiset.AddSub
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CanonicalBags
+public import Mathlib.Data.Multiset.Bind
+public import Mathlib.Data.Multiset.AddSub
 
 /-! # Selecting occurrences in a sequence, bag or set
 A selection names a member together with the other members. Equal values
 are separate choices in a bag. Neither an allocation address nor a unique
 first member is implied by taking the permutation quotient. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionMembers
 variable {A : Type*}
 

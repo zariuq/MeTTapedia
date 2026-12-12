@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenApplication
-import Mettapedia.GSLT.LanguageDef.InferenceRuleSupport
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenApplication
+public import Mettapedia.GSLT.LanguageDef.InferenceRuleSupport
 
 /-!
 # Exact dependency reuse for open rule programs
@@ -10,6 +12,9 @@ including a refusal, while retaining the same raw proof. This is a sufficient
 syntactic dependency set; it does not assert minimality or validate a source
 language's ambient telescope.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

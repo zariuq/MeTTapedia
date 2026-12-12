@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Order.Atoms
-public import Mathlib.Data.NNReal.Defs
+public import Mathlib.Basic.NNReal.Defs
 public import Mathlib.Topology.Sets.Opens
 public import Mathlib.Topology.Sets.Closeds
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs

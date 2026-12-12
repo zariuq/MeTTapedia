@@ -1,4 +1,6 @@
-import Mettapedia.Machines.CMemory.Borrowing
+module
+
+public import Mettapedia.Machines.CMemory.Borrowing
 
 /-!
 # Regions and modes, decided
@@ -8,6 +10,8 @@ Bool function by plain recursion and pattern matching with its meaning as a
 proposition and an `_iff` lemma. Regions name logical allocations, not numerical
 C addresses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
-import Mathlib.Order.RelClasses
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
+public import Mathlib.Order.RelClasses
 
 /-!
 # Labeled trees, ordered by first-order rules
@@ -22,6 +24,9 @@ sorted listing.
   (`orderRule_closed`), `orderMeaning` among them. On encoded trees these are exactly the order of numerals and of trees
   (`pBelow_numeral_iff`, `pLt_toPattern_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -489,7 +494,7 @@ def belowJudgment (first second : Pattern) : Pattern := .apply "tree.Below" [fir
 def ltJudgment (first second : Pattern) : Pattern := .apply "tree.Lt" [first, second]
 def ltListJudgment (first second : Pattern) : Pattern := .apply "tree.LtList" [first, second]
 
-private def mv (name : String) : Pattern := .fvar name
+def mv (name : String) : Pattern := .fvar name
 
 def belowZeroRule : RuleSchema where
   id := ⟨"tree.below-zero"⟩

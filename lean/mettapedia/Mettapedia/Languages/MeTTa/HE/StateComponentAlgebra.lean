@@ -23,7 +23,11 @@ mutations (the state tranche).
 Nothing here mentions the specification side; these are facts about the
 runtime state carrier only.
 -/
-import MettaHyperonFull.Minimal.Interpreter
+module
+
+public import MettaHyperonFull.Minimal.Interpreter
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.StateComponentAlgebra
 

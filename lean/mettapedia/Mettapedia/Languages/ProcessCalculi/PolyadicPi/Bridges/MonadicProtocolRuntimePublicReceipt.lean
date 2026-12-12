@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimePublicSelection
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolCallbackSupport
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimePrivateUpdate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimePublicSelection
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolCallbackSupport
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimePrivateUpdate
 
 /-!
 # The actual public decoder receipt in the occurrence world
@@ -11,6 +13,9 @@ sender's name. After the unused reserved callback binder is exchanged with
 this new binder, the result is the pending occurrence's original template.
 No free private names are identified and no source continuation is replaced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

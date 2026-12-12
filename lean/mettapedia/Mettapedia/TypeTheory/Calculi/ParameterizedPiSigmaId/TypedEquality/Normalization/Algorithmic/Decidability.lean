@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Completeness
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Completeness
 
 /-!
 # Decidability of the algorithmic equality
@@ -13,6 +15,8 @@ derivation exists. So between two terms of a type in a formed context the
 algorithmic equality is decided, and with it the typed equality, once the rule
 package's head equality is decided.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

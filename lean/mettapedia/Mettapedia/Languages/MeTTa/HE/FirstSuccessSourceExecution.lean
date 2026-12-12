@@ -1,17 +1,58 @@
-import Mettapedia.Data.List.Forall2
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessContinuationPaths
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessLeafEvaluation
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceScan
-import Mettapedia.Languages.MeTTa.HE.NativeArgumentControlHistory
-import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.StructuralModel
-import Mettapedia.Languages.MeTTa.HE.EquationFreshening
-import Mettapedia.Languages.MeTTa.HE.RetainedArgumentSpecification
-import Mettapedia.Languages.MeTTa.HE.QueryBindingProjection
-import Mettapedia.Languages.MeTTa.HE.EvaluatorBindingExtension
-import Mettapedia.Languages.MeTTa.HE.RecursiveExecution
-import Mettapedia.Machines.OrderedProtocol
+module
+
+public import Mettapedia.Data.List.Forall2
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessContinuationPaths
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessLeafEvaluation
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceScan
+public import Mettapedia.Languages.MeTTa.HE.NativeArgumentControlHistory
+public import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.StructuralModel
+public import Mettapedia.Languages.MeTTa.HE.EquationFreshening
+public import Mettapedia.Languages.MeTTa.HE.RetainedArgumentSpecification
+public import Mettapedia.Languages.MeTTa.HE.QueryBindingProjection
+public import Mettapedia.Languages.MeTTa.HE.EvaluatorBindingExtension
+public import Mettapedia.Languages.MeTTa.HE.RecursiveExecution
+public import Mettapedia.Machines.OrderedProtocol
+public import Mettapedia.Languages.MeTTa.HE.EqualityClosure
+import all Mettapedia.Languages.MeTTa.HE.EquationFreshening
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
+import all Init.WF
+import all Init.WFTactics
+import all Init.SizeOf
+import all Init.Data.Nat.Basic
+import all Init.Data.List.Sort.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Mettapedia.Data.List.Forall2
+import all Mettapedia.Languages.MeTTa.HE.FirstSuccessContinuationPaths
+import all Mettapedia.Languages.MeTTa.HE.FirstSuccessLeafEvaluation
+import all Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceScan
+import all Mettapedia.Languages.MeTTa.HE.NativeArgumentControlHistory
+import all Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
+import all Mettapedia.Languages.MeTTa.HE.Spec.Match.StructuralModel
+import all Mettapedia.Languages.MeTTa.HE.RetainedArgumentSpecification
+import all Mettapedia.Languages.MeTTa.HE.QueryBindingProjection
+import all Mettapedia.Languages.MeTTa.HE.EvaluatorBindingExtension
+import all Mettapedia.Languages.MeTTa.HE.RecursiveExecution
+import all Mettapedia.Machines.OrderedProtocol
+import all Mettapedia.Languages.MeTTa.HE.EqualityClosure
+@[expose] public section
+set_option maxHeartbeats 600000
+
 open Mettapedia.Languages.MeTTa.HE.FirstSuccessContinuationPaths (AppendFrames BranchPlan FramedPath rawOutput checkedOutput)
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
@@ -134,8 +175,9 @@ theorem unifyNoMatch {incoming other : Bindings} (related : BindingSourceAgreeme
     Spec.Eval.Steps.UnifyNoMatchRel target pattern other := by
   rintro output ⟨matched,matching,merged⟩
   obtain ⟨valuation,matchedModel,callerModel⟩ := merged.common_model
-  exact absent _ ⟨matched,matching,Spec.Bindings.ScopeObservation.LogicalMergeRel.append_of_common_model
-    ⟨valuation,matchedModel,(related.solutions valuation).mpr callerModel⟩⟩
+  obtain ⟨heOutput,heMerged⟩ := (Spec.Eval.Steps.HEMergeRel.exists_iff_common_model matched incoming).mpr
+    ⟨valuation,matchedModel,(related.solutions valuation).mpr callerModel⟩
+  exact absent heOutput ⟨matched,matching,heMerged⟩
 
 end BindingSourceAgreement
 
@@ -2450,6 +2492,7 @@ theorem EquationBodyEvidence.fresh_assignment
     (noEqualities : incoming.equalities = [])
     (unique : (incoming.assignments.map Prod.fst).Nodup)
     (fresh : ∀ old, (key, old) ∉ incoming.assignments)
+    (incomingShape : Spec.Match.SolutionTheory.HEAssignmentsNonVariable incoming)
     (output : BindingRecordPerm request.2 ⟨(key, value) :: incoming.assignments, []⟩)
     (model : ∃ valuation, Spec.Type.RuntimeRefinement.TypeBindingSatisfied valuation request.2)
     (forced : ∀ valuation, Spec.Type.RuntimeRefinement.TypeBindingSatisfied valuation request.2 →
@@ -2496,11 +2539,19 @@ theorem EquationBodyEvidence.fresh_assignment
   refine ⟨stored,
     ⟨(bindingRecordPerm_alphaVariant_iff related _ _ _ _ _ _).mp alpha, matching⟩,
     ?_⟩
+  have matchShape := Spec.Match.ModelTheory.specMatch_assignmentsNonVariable matching
+  rw [matched] at matchShape
   refine ⟨?_, fun _ _ => rfl⟩
   rw [matched]
-  apply sourceMerge.logicalMerge
-  obtain ⟨valuation, satisfied⟩ := model
-  exact ⟨valuation, (outputRelated.satisfied_iff valuation).mp satisfied⟩
+  refine ⟨sourceMerge.logicalMerge ?_, ?_⟩
+  · obtain ⟨valuation, satisfied⟩ := model
+    exact ⟨valuation, (outputRelated.satisfied_iff valuation).mp satisfied⟩
+  · intro name target stored
+    rcases List.mem_cons.mp stored with head | tail
+    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj head
+      exact matchShape name target
+        (by simp [Bindings.empty, Bindings.assign, Bindings.isBound, Bindings.lookup])
+    · exact incomingShape name target (related.assignments.mem_iff.mpr tail)
 
 /-- An equation whose match adds no constraints preserves the caller's
 binding theory under each relation-list layout. Its body readout is still
@@ -2519,6 +2570,7 @@ theorem EquationBodyEvidence.empty_match
     (matched : candidate.2 = Bindings.empty)
     (noEqualities : incoming.equalities = [])
     (unique : (incoming.assignments.map Prod.fst).Nodup)
+    (incomingShape : Spec.Match.SolutionTheory.HEAssignmentsNonVariable incoming)
     (output : BindingRecordPerm request.2 incoming)
     (model : ∃ valuation, Spec.Type.RuntimeRefinement.TypeBindingSatisfied valuation request.2)
     (forced : ∀ valuation, Spec.Type.RuntimeRefinement.TypeBindingSatisfied valuation request.2 →
@@ -2542,20 +2594,22 @@ theorem EquationBodyEvidence.empty_match
   refine ⟨independent, outputRelated, ⟨position, left, right, rhs, ?_⟩, materialized⟩
   refine ⟨stored, ⟨(bindingRecordPerm_alphaVariant_iff related _ _ _ _ _ _).mp alpha, matching⟩,
     ?_⟩
-  refine ⟨?_, fun _ _ => rfl⟩
-  apply Spec.Match.Merge.MergeRel.logicalMerge
-  · rw [matched]
-    apply Spec.Match.Merge.MergeRel.mk
-      (order:=independent.assignments.map (fun row=>Spec.Match.Merge.Constraint.value row.1 row.2))
-    · rw [ClosedBindingFrame.constraints_of_no_equalities independent independentUnique independentNoEq]
-    · have folded := fresh_constraints_source independent.assignments independentUnique Bindings.empty
-        (by simp [Bindings.empty]) rfl
-      have same : (⟨independent.assignments,[]⟩ : Bindings)=independent := by
-        cases independent
-        simp_all
-      simpa only [Bindings.empty,List.nil_append,same] using folded
-  · obtain ⟨valuation, satisfied⟩ := model
-    exact ⟨valuation, (outputRelated.satisfied_iff valuation).mp satisfied⟩
+  refine ⟨⟨?_, ?_⟩, fun _ _ => rfl⟩
+  · apply Spec.Match.Merge.MergeRel.logicalMerge
+    · rw [matched]
+      apply Spec.Match.Merge.MergeRel.mk
+        (order:=independent.assignments.map (fun row=>Spec.Match.Merge.Constraint.value row.1 row.2))
+      · rw [ClosedBindingFrame.constraints_of_no_equalities independent independentUnique independentNoEq]
+      · have folded := fresh_constraints_source independent.assignments independentUnique Bindings.empty
+          (by simp [Bindings.empty]) rfl
+        have same : (⟨independent.assignments,[]⟩ : Bindings)=independent := by
+          cases independent
+          simp_all
+        simpa only [Bindings.empty,List.nil_append,same] using folded
+    · obtain ⟨valuation, satisfied⟩ := model
+      exact ⟨valuation, (outputRelated.satisfied_iff valuation).mp satisfied⟩
+  · intro name target stored
+    exact incomingShape name target (related.assignments.mem_iff.mpr stored)
 
 theorem alphaVariant_pattern_fresh {live : List Atom} {query left right freshLeft freshRight : Atom}
     {incoming : Bindings}
@@ -3012,7 +3066,8 @@ theorem EquationBodyEvidence.of_closed_match
       outputModel merged candidate.1 bodySupported enough
   refine ⟨request.2, .refl _, ⟨position, left, right, rhs, ?_⟩, materialized⟩
   refine ⟨stored, ⟨(bindingRecordPerm_alphaVariant_iff related _ _ _ _ _ _).mp alpha,
-    independentMatch⟩, logical, ?_⟩
+    independentMatch⟩, ⟨logical, (Spec.Match.ModelTheory.assignmentsNonVariable_iff_he _).mp
+      principal.nonvariable⟩, ?_⟩
   intro valuation satisfied
   rfl
 
@@ -4217,7 +4272,8 @@ theorem alias_unify_source_candidate
     UnifyCandidateRel target pattern independent output := by
   obtain ⟨matched, matching, agreement, model, _certificate, _reads⟩ :=
     QueryBindingProjection.AliasReadout.unifyReadouts_source input occurred
-  exact ⟨matched, matching, agreement, model⟩
+  exact ⟨matched, matching, ⟨agreement, model⟩,
+    QueryBindingProjection.AliasReadout.unifyReadouts_nonVariable occurred⟩
 
 /-- A discovered operation earns its selected source frame, exact primitive
 step and all-operand readout. The arbitrary old source table is absorbed on
@@ -5605,8 +5661,8 @@ open Spec.Type.Presentation.BindingTheory Spec.Type.Presentation.Theory
 open Spec.Type.RuntimeRefinement
 open Spec.Match.Merge
 
-open private atomVariables_eq_typeVars atomListVariables_eq_typeVarsList
-  from Mettapedia.Languages.MeTTa.HE.EquationFreshening
+open Mettapedia.Languages.MeTTa.HE.EquationFreshening (atomListVariables_eq_typeVarsList)
+open Mettapedia.Languages.MeTTa.HE.EquationFreshening (atomVariables_eq_typeVars)
 
 /-- A fresh type alias extends the checkpoint's single certified table. The
 same extension reads every pending operand; the left type is already fixed
@@ -5810,10 +5866,9 @@ theorem scoped_fresh_arrow_cast (space : Space) (scope : List String) (operator 
     intro first second stored
     exact model.2 first second (List.mem_append_left _ stored)
 
-open private reachable_ne_endpoints_mem_edgeNodes
-  from Mettapedia.Languages.MeTTa.HE.EqualityClosure
+open Mettapedia.Languages.MeTTa.HE.EqualityClosure (reachable_ne_endpoints_mem_edgeNodes)
 
-private theorem scoped_type_class_fresh {bindings : Bindings} {name : String}
+protected theorem scoped_type_class_fresh {bindings : Bindings} {name : String}
     (fresh : name ∉ bindings.eqVarsInOrder) : bindings.eqClassOrdered name = [name] := by
   have empty : bindings.eqVarsInOrder.filter
       (fun other => (bindings.eqClass name).contains other) = [] := by
@@ -5826,6 +5881,7 @@ private theorem scoped_type_class_fresh {bindings : Bindings} {name : String}
           (EqualityClosure.mem_eqClass_iff_reachable.mp
             (List.contains_iff_mem.mp connected))).1)
   simp only [Bindings.eqClassOrdered, empty]
+open Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceExecution (scoped_type_class_fresh)
 
 private theorem scoped_type_class_avoids {bindings : Bindings} {root name : String}
     (fresh : name ∉ bindings.eqVarsInOrder) (different : root ≠ name) :
@@ -6397,22 +6453,22 @@ theorem scoped_polymorphic_annotation_frame (state : Configuration)
 
 namespace ScopedAnnotationControls
 
-private def space : Space := Space.ofList
+def space : Space := Space.ofList
   [.expression [.symbol ":", .symbol "ident",
     .expression [.symbol "->", .var "t", .var "t"]]]
-private def incoming : Bindings := Bindings.empty.assign "t" (.symbol "Number")
-private def argument : Atom := .grounded (.bool true)
-private def call : Atom := .expression [.symbol "ident", argument]
-private def live : List Atom := [.var "held"]
-private def loaded : Configuration :=
+def incoming : Bindings := Bindings.empty.assign "t" (.symbol "Number")
+def argument : Atom := .grounded (.bool true)
+def call : Atom := .expression [.symbol "ident", argument]
+def live : List Atom := [.var "held"]
+def loaded : Configuration :=
   {Configuration.initial space (.atom call Atom.undefinedType incoming 12 live) with
     stack := [.functionTerminal (some (.expression [.symbol "caller", .var "t#0"]))]
     emitted := [(.var "t#1", incoming)]}
-private def entered : Configuration :=
+def entered : Configuration :=
   {loaded with
     control := .work (.expression call Atom.undefinedType incoming 11 live)
     stack := .filter :: loaded.stack}
-private def reached : Configuration :=
+def reached : Configuration :=
   {entered with control := .work (.bindingAlternatives call
     (.expression [.symbol "->", .var "t#2", .var "t#2"])
     (.var "t#2") 10 [incoming.assign "t#2" (.symbol "Bool")] live)}
@@ -6486,27 +6542,27 @@ theorem raw_annotation_reuses_the_caller_name :
         (.badArgType 1 (.var "t") (.symbol "Bool")), incoming)]}) := by
   rfl
 
-private def applicabilityBindings : Bindings := incoming.assign "t#2" (.symbol "Bool")
-private def applicabilityTable : TypeSubst :=
+def applicabilityBindings : Bindings := incoming.assign "t#2" (.symbol "Bool")
+def applicabilityTable : TypeSubst :=
   [("t#2", .symbol "Bool"), ("t", .symbol "Number")]
-private def operatorType : Atom := .expression [.symbol "->", .var "t#2", .var "t#2"]
-private def headLive : List Atom := operatorType :: argument :: .var "t#2" :: live
-private def functionRequest : Configuration :=
+def operatorType : Atom := .expression [.symbol "->", .var "t#2", .var "t#2"]
+def headLive : List Atom := operatorType :: argument :: .var "t#2" :: live
+def functionRequest : Configuration :=
   {reached with
     control := .work (.func call operatorType applicabilityBindings 10 (.var "t#2" :: live))
     stack := .calls (.var "t#2") 10 live ::
       .append (.bindingAlternatives call operatorType (.var "t#2") 10 [] live) :: reached.stack}
-private def headRequest : Configuration :=
+def headRequest : Configuration :=
   {functionRequest with
     control := .work (.atom (.symbol "ident") operatorType applicabilityBindings 9 headLive)
     stack := .heads operatorType [argument] 9 (.var "t#2" :: live) :: functionRequest.stack}
-private def nativeHeadBindings : Bindings :=
+def nativeHeadBindings : Bindings :=
   (applicabilityBindings.addEquality "t#2" "t#3").addEquality "t#2" "t#3"
-private def sourceHeadBindings : Bindings := applicabilityBindings.addEquality "t#2" "t#3"
-private def headTable : TypeSubst := applicabilityTable.bind "t#3" (.symbol "Bool")
-private def afterHead : Configuration :=
+def sourceHeadBindings : Bindings := applicabilityBindings.addEquality "t#2" "t#3"
+def headTable : TypeSubst := applicabilityTable.bind "t#3" (.symbol "Bool")
+def afterHead : Configuration :=
   {headRequest with control := .returning [(.symbol "ident", nativeHeadBindings)]}
-private def exhaustedHead : Configuration :=
+def exhaustedHead : Configuration :=
   {headRequest with control := .work (.atom (.symbol "ident") operatorType
     applicabilityBindings 0 headLive)}
 private def headScope : List String := invocationTypeScope
@@ -6531,7 +6587,7 @@ private theorem incomingRelated : SourceBindingComparison.semantic.FrameRelated 
   apply SourceBindingComparison.FrameRelated.semantic (.refl _) incomingCertificate
   exact FirstSuccessPreparedArguments.applyFull_presented_of_covered incomingFold.bindingTheory.1
 
-private theorem applicabilityCertificate : ReadoutCertificate
+theorem applicabilityCertificate : ReadoutCertificate
     applicabilityBindings applicabilityTable := by
   have next := incomingCertificate.fresh_assignment "t#2" (.symbol "Bool") (by decide +kernel)
     (by simp [TypeSubst.typeVars])
@@ -8842,14 +8898,14 @@ theorem checked_argument_resume_source {space : Space} {live : List Atom}
 
 section Controls
 
-private def heldSyntax : Atom :=
+def heldSyntax : Atom :=
   .expression [.symbol "quote", .expression [.symbol "Pair", .var "shared", .var "shared"]]
-private def innerSyntax : Atom := .expression [.symbol "inner", heldSyntax]
-private def outerSyntax : Atom := .expression [.symbol "outer", innerSyntax]
-private def numberType : Atom := .symbol "Number"
-private def booleanType : Atom := .symbol "Bool"
-private def textType : Atom := .symbol "Text"
-private def sourceSpace : Space := ⟨[
+def innerSyntax : Atom := .expression [.symbol "inner", heldSyntax]
+def outerSyntax : Atom := .expression [.symbol "outer", innerSyntax]
+def numberType : Atom := .symbol "Number"
+def booleanType : Atom := .symbol "Bool"
+def textType : Atom := .symbol "Text"
+def sourceSpace : Space := ⟨[
   .expression [.symbol ":", .symbol "inner", arrow [Atom.atomType] numberType],
   .expression [.symbol ":", .symbol "outer", arrow [textType] numberType],
   .expression [.symbol ":", .symbol "outer", arrow [numberType] booleanType],
@@ -8864,7 +8920,7 @@ private theorem source_free : EquationFree sourceSpace := by
   intro left right
   simp [sourceSpace]
 
-private def controlFuel : Nat := 4096
+def controlFuel : Nat := 4096
 
 private theorem inner_type_occurrences :
     getAtomTypes sourceSpace innerSyntax = [numberType, numberType, booleanType] := by decide
@@ -9086,11 +9142,11 @@ theorem nested_independent_result (bindings : Bindings) :
     EvalAtomRawRel sourceSpace noHost [] outerSyntax numberType bindings (outerSyntax, bindings) :=
   (nested_nonleaf_derivation bindings).sound source_free outerSyntax (by simp) []
 
-private def requestSubstitution : TypeSubst := [("request", outerSyntax)]
-private def unresolvedArgument : TypedApplyState :=
+def requestSubstitution : TypeSubst := [("request", outerSyntax)]
+def unresolvedArgument : TypedApplyState :=
   ⟨.symbol "caller", [.var "request"], [numberType], 0, [],
     FirstSuccessPreparedArguments.presentedBindings requestSubstitution⟩
-private def resolvedArgument : NativeArgumentControl.Prepared :=
+def resolvedArgument : NativeArgumentControl.Prepared :=
   ⟨numberType, outerSyntax, {dialect := .he}⟩
 
 /-- A stored nested argument is resolved from an actual normal substitution
@@ -9132,7 +9188,7 @@ theorem raw_demand_retains_syntax (bindings : Bindings) :
 
 /-- Budget exhaustion is retained, not an earned empty or singleton reply. -/
 theorem zero_budget_is_pending (bindings : Bindings) :
-    collectReply sourceSpace outerSyntax numberType bindings (controlFuel + 9) 0 = none := rfl
+    collectReply sourceSpace outerSyntax numberType bindings (controlFuel + 9) 0 = none := by rfl
 
 /-- A pause after publishing the selected result resumes with no extra type
 alternative. The saved worker retains its already published occurrence. -/
@@ -9151,11 +9207,11 @@ theorem selected_reply_prefix_resumes (bindings : Bindings) :
   rfl
 
 
-private def callerArgument (bindings : Bindings) : TypedApplyState :=
+def callerArgument (bindings : Bindings) : TypedApplyState :=
   ⟨.symbol "caller", [outerSyntax], [numberType], 0, [], bindings⟩
-private def callerPrepared : NativeArgumentControl.Prepared :=
+def callerPrepared : NativeArgumentControl.Prepared :=
   ⟨numberType, outerSyntax, {dialect := .he}⟩
-private def callerWaiting (bindings : Bindings) : NativeArgumentControl.Configuration :=
+def callerWaiting (bindings : Bindings) : NativeArgumentControl.Configuration :=
   NativeArgumentControl.issue ⟨[], [], 17, 0, [], 0⟩ []
     (.evaluate (callerArgument bindings) callerPrepared)
 
@@ -9207,15 +9263,15 @@ theorem earned_nonleaf_handler (bindings : Bindings)
     callerPrepared 0 [] rfl (controlFuel + 9) 0
     [outerSyntax] (nested_nonleaf_derivation bindings)
 
-private def capturedSourceWorld : Mettapedia.Machines.RevisionEnvironment Nat (List Atom) :=
+def capturedSourceWorld : Mettapedia.Machines.RevisionEnvironment Nat (List Atom) :=
   ⟨fun _ => sourceSpace.atoms⟩
-private def capturedCaller (bindings : Bindings) :
+def capturedCaller (bindings : Bindings) :
     NativeArgumentControlHistory.OwnedReplyBoundary.Capture Nat (List Atom) :=
   ⟨5, (Mettapedia.Machines.CapturedReadView.admit capturedSourceWorld).consult capturedSourceWorld 0,
     callerWaiting bindings⟩
-private def issuedCaller (bindings : Bindings) : NativeArgumentControlHistory.OwnedReplyBoundary.Handle :=
+def issuedCaller (bindings : Bindings) : NativeArgumentControlHistory.OwnedReplyBoundary.Handle :=
   ⟨19, 17, ⟨1, 11, NativeArgumentControl.configurationData (callerWaiting bindings), 5⟩⟩
-private def callerRegistry (bindings : Bindings) : NativeArgumentControlHistory.OwnedReplyBoundary.Registry :=
+def callerRegistry (bindings : Bindings) : NativeArgumentControlHistory.OwnedReplyBoundary.Registry :=
   ⟨19, [(issuedCaller bindings).row]⟩
 
 /-- The existing nested worker earns the selected occurrence before the issued
@@ -9269,9 +9325,9 @@ theorem edited_source_refuses_issued_nonleaf_reply (bindings : Bindings) :
     simp [capturedCaller, capturedSourceWorld, Mettapedia.Machines.CapturedReadView.consult,
       Mettapedia.Machines.CapturedReadView.admit] at impossible
 
-private def mismatchedPrepared : NativeArgumentControl.Prepared :=
+def mismatchedPrepared : NativeArgumentControl.Prepared :=
   ⟨booleanType, outerSyntax, {dialect := .he}⟩
-private def mismatchedReply (bindings : Bindings) : NativeArgumentControl.Reply :=
+def mismatchedReply (bindings : Bindings) : NativeArgumentControl.Reply :=
   ⟨(NativeArgumentControl.request (callerWaiting bindings)
       (.evaluate (callerArgument bindings) mismatchedPrepared) 0).endpoint,
     .evaluated (replies bindings [outerSyntax]), 7⟩
@@ -9304,16 +9360,16 @@ theorem mismatched_callback_retains_state (bindings : Bindings) :
     (callerWaiting bindings) (mismatchedReply bindings) .endpointMismatch
     (mismatched_domain_refused bindings)).1
 
-private def identityEquation : Atom :=
+def identityEquation : Atom :=
   .expression [.symbol "=", .expression [.symbol "identity", .var "x"], .var "x"]
 
-private def equationSpace : Space := Space.ofList [identityEquation, identityEquation,
+def equationSpace : Space := Space.ofList [identityEquation, identityEquation,
   .expression [.symbol ":", .symbol "identity", arrow [Atom.atomType] Atom.symbolType]]
-private def equationQuery : Atom := .expression [.symbol "identity", .symbol "answer"]
-private def equationCaller : Bindings := Bindings.empty.assign "caller" (.symbol "kept")
-private def equationBinding (index : Nat) : Bindings :=
+def equationQuery : Atom := .expression [.symbol "identity", .symbol "answer"]
+def equationCaller : Bindings := Bindings.empty.assign "caller" (.symbol "kept")
+def equationBinding (index : Nat) : Bindings :=
   ⟨[("x#" ++ Nat.repr index, .symbol "answer"), ("caller", .symbol "kept")], []⟩
-private def equationAnswers : ResultSet :=
+def equationAnswers : ResultSet :=
   [(.symbol "answer", equationBinding 0), (.symbol "answer", equationBinding 1)]
 
 private theorem equation_inputs_exact :
@@ -9500,11 +9556,11 @@ theorem restoring_argument_input_loses_bindings :
         argumentPacket [.symbol "answer", .symbol "tail"]] := by
   decide +kernel
 
-private def equationArgument : TypedApplyState :=
+def equationArgument : TypedApplyState :=
   ⟨.symbol "caller", [equationQuery], [Atom.symbolType], 0, [], equationCaller⟩
-private def equationPrepared : NativeArgumentControl.Prepared :=
+def equationPrepared : NativeArgumentControl.Prepared :=
   ⟨Atom.symbolType, equationQuery, {dialect := .he}⟩
-private def equationWaiting : NativeArgumentControl.Configuration :=
+def equationWaiting : NativeArgumentControl.Configuration :=
   NativeArgumentControl.issue ⟨[], [], 17, 0, [], 0⟩ []
     (.evaluate equationArgument equationPrepared)
 
@@ -9596,14 +9652,14 @@ theorem unchanged_binding_observer_is_insufficient :
         [(.symbol "answer", equationCaller), (.symbol "answer", equationCaller)].map Prod.fst := by
   decide +kernel
 
-private def recursiveSpace : Space := Space.ofList [identityEquation,
+def recursiveSpace : Space := Space.ofList [identityEquation,
   .expression [.symbol ":", .symbol "identity", arrow [Atom.atomType] Atom.symbolType]]
 
-private def captureLive : List Atom := [.var "x#0"]
-private def recursiveQuery : Atom := .expression [.symbol "identity", equationQuery]
+def captureLive : List Atom := [.var "x#0"]
+def recursiveQuery : Atom := .expression [.symbol "identity", equationQuery]
 private def outerRecursiveBindings : Bindings :=
   ⟨[("x#1", equationQuery), ("caller", .symbol "kept")], []⟩
-private def innerRecursiveBindings : Bindings :=
+def innerRecursiveBindings : Bindings :=
   ⟨[("x#2", .symbol "answer"), ("x#1", equationQuery), ("caller", .symbol "kept")], []⟩
 
 private def unaryRawSymbolTyping (space : Space) (name : String) (argument : Atom)
@@ -9686,7 +9742,8 @@ private theorem scoped_identity_evidence (space : Space) (position : Nat)
     (nonvariable : Spec.Match.Merge.isVariableB argument = false)
     (singleAcyclic : Spec.Match.Merge.SemanticLoopFree (Bindings.empty.assign key argument))
     (normal : TypeSubst.Normal ((key, argument) :: incoming.assignments))
-    (closed : ∀ valuation, Spec.Type.RuntimeRefinement.applyTypeValuation valuation argument = argument) :
+    (closed : ∀ valuation, Spec.Type.RuntimeRefinement.applyTypeValuation valuation argument = argument)
+    (incomingShape : Spec.Match.SolutionTheory.HEAssignmentsNonVariable incoming) :
     EquationBodyEvidence space live (.expression [.symbol "identity", argument])
       Atom.symbolType incoming (.var key, Bindings.empty.assign key argument)
       (argument, ⟨(key, argument) :: incoming.assignments, []⟩) := by
@@ -9708,6 +9765,7 @@ private theorem scoped_identity_evidence (space : Space) (position : Nat)
   · exact noEqualities
   · exact (List.nodup_cons.mp normal.1).2
   · exact fresh
+  · exact incomingShape
   · exact .refl _
   · exact normal_assignments_model _ rfl normal
   · intro valuation satisfied
@@ -9988,6 +10046,7 @@ private theorem inner_recursive_source :
             rcases member with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
               simp [equationQuery, TypeSubst.typeVars, TypeSubst.typeVarsList] at occurrence)
         (fun _ => by simp [Spec.Type.RuntimeRefinement.applyTypeValuation])
+        (fun key target stored => by simp [outerRecursiveBindings, equationQuery] at stored)
     · exact .leaf captureLive (.symbol "answer") Atom.symbolType innerRecursiveBindings
         (controlFuel + 4) (Or.inr ⟨Atom.symbolType, .symbol "answer", Or.inr (Or.inl rfl)⟩)
   · rfl
@@ -10018,6 +10077,9 @@ theorem nested_equation_source_derivation :
             rcases member with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
               simp [equationQuery, TypeSubst.typeVars, TypeSubst.typeVarsList] at occurrence)
         (fun _ => by simp [equationQuery, Spec.Type.RuntimeRefinement.applyTypeValuation])
+        (fun key target stored => by
+          simp [equationCaller, Bindings.assign, Bindings.empty, Bindings.isBound,
+            Bindings.lookup] at stored)
     · exact inner_recursive_source
   · rfl
 
@@ -10096,6 +10158,8 @@ private theorem duplicate_identity_evidence (index : Nat) (position : index = 0 
     rcases present with rfl | rfl <;> rfl
   · intro valuation
     simp [Spec.Type.RuntimeRefinement.applyTypeValuation]
+  · intro key target stored
+    simp [equationCaller, Bindings.assign, Bindings.empty, Bindings.isBound, Bindings.lookup] at stored
 
 private theorem duplicate_equation_source_call :
     CallDerivation (comparison := .records) equationSpace [] equationQuery Atom.symbolType equationCaller
@@ -10216,11 +10280,11 @@ theorem nested_equation_resumed (earned observed : ResultSet) (first : Nat)
       observed ++ remaining = [(.symbol "answer", innerRecursiveBindings)] :=
   nested_equation_source_derivation.resumed earned observed first saved paused
 
-private def recursiveCallerArgument : TypedApplyState :=
+def recursiveCallerArgument : TypedApplyState :=
   ⟨.symbol "caller", [recursiveQuery], [Atom.symbolType], 0, [], equationCaller⟩
-private def recursiveCallerPrepared : NativeArgumentControl.Prepared :=
+def recursiveCallerPrepared : NativeArgumentControl.Prepared :=
   ⟨Atom.symbolType, recursiveQuery, {dialect := .he}⟩
-private def recursiveCallerWaiting : NativeArgumentControl.Configuration :=
+def recursiveCallerWaiting : NativeArgumentControl.Configuration :=
   NativeArgumentControl.issue ⟨[], [], 19, 0, [], 0⟩ []
     (.evaluate recursiveCallerArgument recursiveCallerPrepared)
 
@@ -10254,7 +10318,7 @@ theorem nested_equation_retained_handler (operations : NativeArgumentControl.Ope
 observations. No evaluator equation is licensed by a zero work budget. -/
 theorem nested_zero_budget_is_pending :
     collectReply recursiveSpace recursiveQuery Atom.symbolType equationCaller
-      (controlFuel + 11) 0 captureLive = none := rfl
+      (controlFuel + 11) 0 captureLive = none := by rfl
 
 /-- An emitted function wrapper requires the function-production branch;
 query evidence alone cannot complete it as ordinary data. -/
@@ -10271,15 +10335,15 @@ theorem function_wrapper_producer_requires_execution {space : Space}
   | function _ _ _ _ predecessor _ semantic child =>
       exact ⟨semantic, predecessor, rfl, child⟩
 
-private def successor (value : Atom) : Atom := .expression [.symbol "S", value]
-private def peel (value : Atom) : Atom := .expression [.symbol "peel", value]
-private def peelSpace : Space := Space.ofList
+def successor (value : Atom) : Atom := .expression [.symbol "S", value]
+def peel (value : Atom) : Atom := .expression [.symbol "peel", value]
+def peelSpace : Space := Space.ofList
   [.expression [.symbol "=", peel (successor (.var "x")), peel (.var "x")],
    .expression [.symbol "=", peel (.symbol "Z"), .symbol "done"],
    .expression [.symbol ":", .symbol "peel", arrow [Atom.atomType] Atom.symbolType]]
 private def peelOuterBindings : Bindings :=
   ⟨[("x#1", successor (.symbol "Z")), ("caller", .symbol "kept")], []⟩
-private def peelInnerBindings : Bindings :=
+def peelInnerBindings : Bindings :=
   ⟨[("x#2", .symbol "Z"), ("x#1", successor (.symbol "Z")), ("caller", .symbol "kept")], []⟩
 
 private def peelTyping (argument : Atom) (fuel : Nat) (enough : controlFuel ≤ fuel) :
@@ -10296,7 +10360,8 @@ private theorem peel_recursive_evidence (tail : Atom) (incoming : Bindings) (key
     (nonvariable : Spec.Match.Merge.isVariableB tail = false)
     (singleAcyclic : Spec.Match.Merge.SemanticLoopFree (Bindings.empty.assign key tail))
     (normal : TypeSubst.Normal ((key, tail) :: incoming.assignments))
-    (closed : ∀ valuation, Spec.Type.RuntimeRefinement.applyTypeValuation valuation tail = tail) :
+    (closed : ∀ valuation, Spec.Type.RuntimeRefinement.applyTypeValuation valuation tail = tail)
+    (incomingShape : Spec.Match.SolutionTheory.HEAssignmentsNonVariable incoming) :
     EquationBodyEvidence peelSpace captureLive (peel (successor tail)) Atom.symbolType incoming
       (peel (.var key), Bindings.empty.assign key tail)
       (peel tail, ⟨(key, tail) :: incoming.assignments, []⟩) := by
@@ -10320,6 +10385,7 @@ private theorem peel_recursive_evidence (tail : Atom) (incoming : Bindings) (key
   · exact noEqualities
   · exact (List.nodup_cons.mp normal.1).2
   · exact fresh
+  · exact incomingShape
   · exact .refl _
   · exact normal_assignments_model _ rfl normal
   · intro valuation satisfied
@@ -10351,6 +10417,8 @@ private theorem peel_base_evidence :
   · rfl
   · rfl
   · decide +kernel
+  · intro key target stored
+    simp [peelInnerBindings, successor] at stored
   · exact .refl _
   · apply normal_assignments_model _ rfl
     apply normal_closed_assignment_list _ (by decide)
@@ -10378,6 +10446,8 @@ private theorem peel_one_evidence :
       simp [successor, TypeSubst.typeVars, TypeSubst.typeVarsList]
   · intro valuation
     simp [Spec.Type.RuntimeRefinement.applyTypeValuation]
+  · intro key target stored
+    simp [peelOuterBindings, successor] at stored
 
 private theorem peel_two_evidence :
     EquationBodyEvidence peelSpace captureLive (peel (successor (successor (.symbol "Z")))) Atom.symbolType
@@ -10396,6 +10466,8 @@ private theorem peel_two_evidence :
     rcases present with rfl | rfl <;> simp [successor, TypeSubst.typeVars, TypeSubst.typeVarsList]
   · intro valuation
     simp [successor, Spec.Type.RuntimeRefinement.applyTypeValuation]
+  · intro key target stored
+    simp [equationCaller, Bindings.assign, Bindings.empty, Bindings.isBound, Bindings.lookup] at stored
 
 
 private theorem peel_base_source :
@@ -10600,12 +10672,12 @@ theorem checked_depth_exhaustion_is_not_failure (value expected : Atom) (incomin
     (Checked.machine HE.GroundedDispatch.none).run 3
       ⟨Space.empty, .work (.atom value expected incoming 0 live), [], []⟩ =
       ([], .suspended .evaluationDepth
-        ⟨Space.empty, .work (.atom value expected incoming 0 live), [], []⟩) := rfl
+        ⟨Space.empty, .work (.atom value expected incoming 0 live), [], []⟩) := by rfl
 
 theorem checked_empty_result_completes :
     (Checked.machine HE.GroundedDispatch.none).run 3
       ⟨Space.empty, .work (.args [.symbol "a"] [] Bindings.empty 1 []), [], []⟩ =
-      ([], .finished ⟨Space.empty, .returning [], [], []⟩) := rfl
+      ([], .finished ⟨Space.empty, .returning [], [], []⟩) := by rfl
 
 /-- A positive evaluator depth is insufficient when its equation-search leaf
 has no depth. The exact operation is retained for a grant. -/
@@ -10614,7 +10686,7 @@ theorem checked_leaf_exhaustion_is_retained :
       ⟨Space.empty, .work (.call (.expression [.symbol "unknown"]) Atom.undefinedType Bindings.empty 1 []), [], []⟩ =
       ([], .suspended .leafDepth
         ⟨Space.empty, .work (.invocation (.ordinary Atom.undefinedType)
-          (.expression [.symbol "unknown"]) Bindings.empty 1 []), [], []⟩) := rfl
+          (.expression [.symbol "unknown"]) Bindings.empty 1 []), [], []⟩) := by rfl
 
 /-- Taking one observation leaves the second equal occurrence in the saved
 state. Resuming publishes it once without replaying the first. -/
@@ -10653,7 +10725,7 @@ theorem checked_duplicate_equation_resume :
       ⟨equationSpace, .returning [(.symbol "answer", equationBinding 1)], [],
         [(.symbol "answer", equationBinding 0)]⟩ =
       ([(.symbol "answer", equationBinding 1)], .finished
-        ⟨equationSpace, .returning [], [], equationAnswers⟩) := rfl
+        ⟨equationSpace, .returning [], [], equationAnswers⟩) := by rfl
 
 /-- A grant to the initially exhausted recursive computation enables its
 actual covered run. The suspended request was not a completed empty answer. -/
@@ -10708,7 +10780,7 @@ theorem checked_nested_equation_retained_handler (operations : NativeArgumentCon
     recursiveCallerArgument recursiveCallerPrepared 0 [] rfl (controlFuel + 11) 0
     [(.symbol "answer", innerRecursiveBindings)] 600 _ _ checked_nested_equation_completed
 
-private def coverageNestedType : Nat → Atom
+def coverageNestedType : Nat → Atom
   | 0 => .symbol "Base"
   | depth + 1 => .expression [.symbol "Box", coverageNestedType depth]
 
@@ -10730,28 +10802,28 @@ theorem checked_selection_ignores_uncovered_suffix :
 
 open Spec.Type.RuntimeRefinement
 
-private def pairTerm (left right : Atom) : Atom := .expression [.symbol "Pair", left, right]
-private def successorTerm (value : Atom) : Atom := .expression [.symbol "S", value]
-private def pairedCall (argument : Atom) : Atom := .expression [.symbol "paired", argument]
-private def pairedRule : Atom := .expression [.symbol "=",
+def pairTerm (left right : Atom) : Atom := .expression [.symbol "Pair", left, right]
+def successorTerm (value : Atom) : Atom := .expression [.symbol "S", value]
+def pairedCall (argument : Atom) : Atom := .expression [.symbol "paired", argument]
+def pairedRule : Atom := .expression [.symbol "=",
   pairedCall (pairTerm (successorTerm (.var "x")) (successorTerm (.var "y"))),
   pairedCall (pairTerm (.var "x") (.var "y"))]
-private def pairedBase : Atom := pairedCall (pairTerm (.symbol "Z") (.symbol "Z"))
-private def pairedSpace : Space := Space.ofList [pairedRule, pairedRule,
+def pairedBase : Atom := pairedCall (pairTerm (.symbol "Z") (.symbol "Z"))
+def pairedSpace : Space := Space.ofList [pairedRule, pairedRule,
   .expression [.symbol "=", pairedBase, .symbol "done"],
   .expression [.symbol ":", .symbol "paired", arrow [Atom.atomType] Atom.symbolType]]
-private def pairedLive : List Atom := [.var "protected"]
-private def pairedCaller : Bindings := ⟨[("caller", .expression [.symbol "held", .var "external"])], []⟩
-private def pairedMatched (index : Fin 2) : Bindings :=
+def pairedLive : List Atom := [.var "protected"]
+def pairedCaller : Bindings := ⟨[("caller", .expression [.symbol "held", .var "external"])], []⟩
+def pairedMatched (index : Fin 2) : Bindings :=
   ⟨[("x#" ++ toString index.val, .symbol "Z"), ("y#" ++ toString (index.val + 1), .symbol "Z")], []⟩
-private def pairedBindings (index : Fin 2) : Bindings :=
+def pairedBindings (index : Fin 2) : Bindings :=
   ⟨(pairedMatched index).assignments ++ pairedCaller.assignments, []⟩
 private def pairedCandidate (index : Fin 2) : ResultPair :=
   (pairedCall (pairTerm (.var ("x#" ++ toString index.val)) (.var ("y#" ++ toString (index.val + 1)))),
     pairedMatched index)
-private def pairedQuery : Atom := pairedCall
+def pairedQuery : Atom := pairedCall
   (pairTerm (successorTerm (.symbol "Z")) (successorTerm (.symbol "Z")))
-private def pairedResults : ResultSet :=
+def pairedResults : ResultSet :=
   [(.symbol "done", pairedBindings 0), (.symbol "done", pairedBindings 1)]
 
 private theorem paired_covered : ∀ (position : Nat) (left right : Atom),
@@ -10960,7 +11032,7 @@ theorem multivariable_raw_demand_preserves_term :
     (Or.inr ⟨Atom.expressionType, .expression _, Or.inl rfl⟩)
 
 
-private def nonlinearSpace : Space := Space.ofList [
+def nonlinearSpace : Space := Space.ofList [
   .expression [.symbol "=", .expression [.symbol "same", pairTerm (.var "x") (.var "x")], .var "x"]]
 
 /-- The general source-admission constructor also handles a nonlinear rule.
@@ -11021,7 +11093,7 @@ theorem checked_multivariable_recursive_resume :
       ⟨pairedSpace, .returning [(.symbol "done", pairedBindings 1)], [],
         [(.symbol "done", pairedBindings 0)]⟩ =
       ([(.symbol "done", pairedBindings 1)], .finished
-        ⟨pairedSpace, .returning [], [], pairedResults⟩) := rfl
+        ⟨pairedSpace, .returning [], [], pairedResults⟩) := by rfl
 
 /-- The existing service protocol carries the same independently justified
 multi-variable result and retained bindings. -/
@@ -11047,16 +11119,16 @@ open RecursiveTasks FirstSuccessRecursiveExecution FirstSuccessRawExecution
 open FirstSuccessSourceApplicability FirstSuccessLeafEvaluation
 open Mettapedia.GSLT.Distinction.ProductiveBlocks
 
-private def rejectedSpace : Space := ⟨[
+def rejectedSpace : Space := ⟨[
   .expression [.symbol ":", .symbol "bad", .symbol "Wrong"],
   .expression [.symbol ":", .symbol "bad", .symbol "Wrong"]]⟩
-private def wanted : Atom := .symbol "Wanted"
-private def bad : Atom := .symbol "bad"
-private def failure : Atom := mkError bad (.badType wanted (.symbol "Wrong"))
-private def failures (caller : Bindings) : ResultSet := [(failure, caller), (failure, caller)]
-private def untouched : Atom := .expression [.symbol "external-effect", .var "pending"]
-private def caller : Bindings := ⟨[("old", .symbol "kept")], []⟩
-private def live : List Atom := [.var "pending"]
+def wanted : Atom := .symbol "Wanted"
+def bad : Atom := .symbol "bad"
+def failure : Atom := mkError bad (.badType wanted (.symbol "Wrong"))
+def failures (caller : Bindings) : ResultSet := [(failure, caller), (failure, caller)]
+def untouched : Atom := .expression [.symbol "external-effect", .var "pending"]
+def caller : Bindings := ⟨[("old", .symbol "kept")], []⟩
+def live : List Atom := [.var "pending"]
 
 /-- Duplicate declarations produce duplicate changed failures, under any caller
 bindings and any live pending syntax. -/
@@ -11154,12 +11226,12 @@ theorem checked_failure_prefix :
       ⟨rejectedSpace, .work (.args [.symbol "prefix", bad, untouched]
         [Atom.atomType, wanted, Atom.undefinedType] caller 10 live), [], []⟩ =
       ([(failure, caller)], .exhausted
-        ⟨rejectedSpace, .returning [(failure, caller)], [], [(failure, caller)]⟩) := rfl
+        ⟨rejectedSpace, .returning [(failure, caller)], [], [(failure, caller)]⟩) := by rfl
 
 theorem checked_failure_resume :
     (Checked.machine HE.GroundedDispatch.none).run 2
       ⟨rejectedSpace, .returning [(failure, caller)], [], [(failure, caller)]⟩ =
-      ([(failure, caller)], .finished ⟨rejectedSpace, .returning [], [], failures caller⟩) := rfl
+      ([(failure, caller)], .finished ⟨rejectedSpace, .returning [], [], failures caller⟩) := by rfl
 
 /-- Actual checked pause/resume constructs independent success/failure
 histories for all final occurrences, without erasing the input environment. -/
@@ -11187,7 +11259,7 @@ theorem shallow_cast_is_pending :
     (Checked.machine HE.GroundedDispatch.none).run 1
       ⟨rejectedSpace, .work (.atom bad wanted caller 1 live), [], []⟩ =
       ([], .suspended .leafDepth
-        ⟨rejectedSpace, .work (.atom bad wanted caller 1 live), [], []⟩) := rfl
+        ⟨rejectedSpace, .work (.atom bad wanted caller 1 live), [], []⟩) := by rfl
 
 /-- A finite independent rejection proof is not itself a resource
 certificate: its zero-depth matcher has not checked either type occurrence. -/
@@ -11199,7 +11271,7 @@ theorem shallow_source_has_no_coverage :
   have stopped : (Checked.machine HE.GroundedDispatch.none).run (budget + 1)
       ⟨rejectedSpace, .work (.atom bad wanted caller 1 live), [], []⟩ =
       ([], .suspended .leafDepth
-        ⟨rejectedSpace, .work (.atom bad wanted caller 1 live), [], []⟩) := rfl
+        ⟨rejectedSpace, .work (.atom bad wanted caller 1 live), [], []⟩) := by rfl
   have contradiction := finished 1
   rw [stopped] at contradiction
   cases contradiction
@@ -11211,7 +11283,7 @@ theorem raw_error_argument_is_data :
       ⟨rejectedSpace, .work (.args [failure, .symbol "kept"]
         [Atom.atomType, Atom.atomType] caller 5 live), [], []⟩ =
       ([(argumentPacket [failure, .symbol "kept"], caller)], .finished
-        ⟨rejectedSpace, .returning [], [], [(argumentPacket [failure, .symbol "kept"], caller)]⟩) := rfl
+        ⟨rejectedSpace, .returning [], [], [(argumentPacket [failure, .symbol "kept"], caller)]⟩) := by rfl
 
 theorem raw_error_argument_source :
     RetainedArgumentSpecification.HistoryRel rejectedSpace noHost live storageTypeService
@@ -11480,7 +11552,8 @@ theorem EquationBodyEvidence.of_alias_closed_match
     .semantic (.refl _) certificate (fun atom depth covered => (reads atom depth covered).symm)
   refine ⟨sourceFrame, framed, ⟨position, left, right, sourceMatched, rhs, ?_⟩, ?_⟩
   · refine ⟨stored, ⟨(sourceRelated.related.alphaVariant_iff _ _ _ _ _ _).mp alpha, sourceMatch⟩,
-      ⟨sourceAgreement, model⟩, ?_⟩
+      ⟨⟨sourceAgreement, model⟩,
+        (Spec.Match.ModelTheory.assignmentsNonVariable_iff_he _).mp principal.nonvariable⟩, ?_⟩
     intro observer satisfied
     rfl
   · apply framed.materialization_of_forced
@@ -11788,8 +11861,8 @@ end Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceExecution
 namespace Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceExecution.DuplicateSeedControl
 open Spec.Match.Merge Spec.Bindings.ScopeObservation
 
-private def duplicate : Bindings := ⟨[("x",.symbol "A"),("x",.symbol "A")],[]⟩
-private def single : Bindings := ⟨[("x",.symbol "A")],[]⟩
+def duplicate : Bindings := ⟨[("x",.symbol "A"),("x",.symbol "A")],[]⟩
+def single : Bindings := ⟨[("x",.symbol "A")],[]⟩
 
 /-- Replaying a raw duplicated caller from the empty selected match removes
 its repeated logical constraint. Literal relation multiplicity is not a source
@@ -11912,7 +11985,7 @@ theorem equationInput_open_source_at
       ⟨loopFree, shape, coherent⟩, shape, certificate.normal, certificate.theory,
       readout candidate.1 fuel readCovered, readout⟩
     refine ⟨stored, ⟨(related.alphaVariant_iff _ _ _ _ _ _).mp alpha, sourceMatch⟩,
-      ⟨agreement, model⟩, ?_⟩
+      ⟨⟨agreement, model⟩, (Spec.Match.ModelTheory.assignmentsNonVariable_iff_he _).mp shape⟩, ?_⟩
     intro _ _
     rfl
 
@@ -12668,13 +12741,13 @@ private theorem aliasPrincipal : PrincipalBindingFrame selectedBindings := by
   intro _ _ _ _ member
   cases member
 
-private theorem aliasCertificate :
+protected theorem aliasCertificate :
     ReadoutCertificate selectedBindings (nativeReadoutPresentation selectedBindings) :=
   nativeReadoutPresentation_certificate aliasPrincipal.loopFree
     aliasPrincipal.nonvariable aliasPrincipal.coherent (fun _ => Iff.rfl)
 
 def aliasFrame : BindingFrame := .selected selectedBindings
-  (nativeReadoutPresentation selectedBindings) aliasCertificate
+  (nativeReadoutPresentation selectedBindings) SelectedFrameControls.aliasCertificate
 
 private theorem exact_alias_source :
     Spec.Eval.Steps.EquationQueryCandidateRel context (Atom.undefinedType :: live)
@@ -12706,10 +12779,12 @@ private theorem exact_alias_source :
   rw [actualFresh] at fresh
   refine ⟨.expression [.symbol "share", .var (suffixName "x" 0)], selectedCandidate.1,
     selectedBindings, ?_,
-    (Spec.Match.Merge.MergeRel.mk (List.Perm.refl []) .nil).logicalMerge ?_, ?_⟩
+    ⟨(Spec.Match.Merge.MergeRel.mk (List.Perm.refl []) .nil).logicalMerge ?_, ?_⟩, ?_⟩
   · exact ⟨.expression [.symbol "share", .var "x"], .var "x", by simp [context, rule],
       fresh, matched⟩
   · exact ⟨fun _ => .symbol "A", by simp [TypeBindingSatisfied, selectedBindings]⟩
+  · intro key target stored
+    simp [selectedBindings] at stored
   · intros
     rfl
 
@@ -12719,7 +12794,7 @@ theorem exact_open_share_frame :
     EvalAtomRawRel context noHost live call Atom.undefinedType initial
       (.var "public", aliasFrame) := by
   apply full_share_from_candidate aliasFrame exact_alias_source
-  · exact .selected emptyCertificate aliasCertificate
+  · exact .selected emptyCertificate SelectedFrameControls.aliasCertificate
   · change .var "public" = (nativeReadoutPresentation selectedBindings).apply
       (.var (suffixName "x" 0))
     rw [nativeReadoutPresentation_apply_var]
@@ -12738,13 +12813,13 @@ private theorem valuePrincipal : PrincipalBindingFrame valueBindings :=
   (mergeBindings_readout_absorbs_caller real_later_constraint.1
     real_later_constraint.2.1 aliasPrincipal real_later_constraint.2.2).1
 
-private theorem valueCertificate :
+protected theorem valueCertificate :
     ReadoutCertificate valueBindings (nativeReadoutPresentation valueBindings) :=
   nativeReadoutPresentation_certificate valuePrincipal.loopFree
     valuePrincipal.nonvariable valuePrincipal.coherent (fun _ => Iff.rfl)
 
 def valueFrame : BindingFrame := .selected valueBindings
-  (nativeReadoutPresentation valueBindings) valueCertificate
+  (nativeReadoutPresentation valueBindings) SelectedFrameControls.valueCertificate
 
 /-- The actual later merge changes the selected frame once, and the earned
 refinement rematerializes both pending occurrences through that one table. -/
@@ -12754,8 +12829,8 @@ theorem later_constraint_updates_both_pending_uses :
         ((nativeReadoutPresentation selectedBindings).apply pending) =
         .expression [.symbol "Pair", .symbol "A", .symbol "A"] := by
   constructor
-  · exact .selected aliasCertificate valueCertificate
-  · rw [aliasCertificate.absorbs valueCertificate
+  · exact .selected SelectedFrameControls.aliasCertificate SelectedFrameControls.valueCertificate
+  · rw [SelectedFrameControls.aliasCertificate.absorbs SelectedFrameControls.valueCertificate
       (fun valuation model => ((FreshPrivateMerge.runtime_merge_type_solution_iff
         real_later_constraint.2.1 valuation).mp model).2)]
     have read : (nativeReadoutPresentation valueBindings).apply (.var "public") = .symbol "A" := by
@@ -12765,7 +12840,7 @@ theorem later_constraint_updates_both_pending_uses :
     rw [TypeSubst.apply]
     simp only [List.map_cons, List.map_nil, read, TypeSubst.apply]
 
-private theorem historicalAliasFold :
+theorem historicalAliasFold :
     EquationListPresentationRel (bindingAtomEquations selectedBindings) []
       [("public", .var (suffixName "x" 0))] := by
   change EquationListPresentationRel [(.var "public", .var (suffixName "x" 0))] [] _
@@ -12780,7 +12855,7 @@ theorem unchanged_frame_refuses_different_valid_table :
     ¬BindingFrame.Update .retain aliasFrame
       (.selected selectedBindings [("public", .var (suffixName "x" 0))]
         (ReadoutCertificate.of_fold historicalAliasFold)) := by
-  apply BindingFrame.Update.no_reselect aliasCertificate
+  apply BindingFrame.Update.no_reselect SelectedFrameControls.aliasCertificate
     (ReadoutCertificate.of_fold historicalAliasFold)
   intro same
   have sameRead := congrArg (fun table : TypeSubst => table.apply (.var "public")) same
@@ -12830,11 +12905,13 @@ private theorem source_value_merge :
 
 private theorem source_unify_candidate :
     UnifyCandidateRel (.var "public") (.symbol "A") selectedBindings valueBindings := by
-  refine ⟨valueMatch, .varNonVar rfl ?_, source_value_merge.logicalMerge
-    ⟨fun _ => .symbol "A", ?_⟩⟩
+  refine ⟨valueMatch, .varNonVar rfl ?_, ⟨source_value_merge.logicalMerge
+    ⟨fun _ => .symbol "A", ?_⟩, ?_⟩⟩
   · exact (hasLoop_eq_false_iff_semanticLoopFree _).mp (by decide +kernel)
   · simp [Spec.Type.RuntimeRefinement.TypeBindingSatisfied, valueBindings, selectedBindings,
       Spec.Type.RuntimeRefinement.applyTypeValuation]
+  · intro key target stored
+    simp [valueBindings] at stored
 
 private theorem pending_return_materialized :
     valueFrame.Materialization pendingReturn (.expression [.symbol "return", resolvedPending]) := by
@@ -12869,7 +12946,7 @@ theorem actual_continuation_refines_both_uses :
           (.symbol "ok", valueFrame) rfl (by simp [Minimal.IsChain, refineInstruction])
           (Minimal.CoreStepRel.unifySuccess context (.var "public") (.symbol "A")
             (.symbol "ok") (.symbol "failed") (.symbol "ok") aliasFrame valueFrame
-            source_unify_candidate (.selected aliasCertificate valueCertificate)
+            source_unify_candidate (.selected SelectedFrameControls.aliasCertificate SelectedFrameControls.valueCertificate)
             (by
               change .symbol "ok" = TypeSubst.apply _ (.symbol "ok")
               rw [TypeSubst.apply]))
@@ -12984,16 +13061,16 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Spec.Eval Spec.Eval.Steps Spec.Type.RuntimeRefinement
 open RecursiveTasks FirstSuccessRecursiveExecution
 
-private def value : Atom := .symbol "Value"
-private def pending : Atom := .expression [.symbol "Pair", .var "public", .var "public"]
-private def answer : Atom := .expression [.symbol "Pair", value, value]
-private def template : Atom := .expression [.symbol "return", pending]
-private def returned : Atom := .expression [.symbol "return", answer]
-private def body : Atom := .expression [.symbol "unify", value, .var "public", template, .symbol "Miss"]
-private def block : Atom := .expression [.symbol "function", body]
-private def outer : Atom := .expression [.symbol "outer", .var "public"]
-private def bindings : Bindings := Bindings.empty.assign "public" value
-private def raw : ResultSet := [(returned, bindings)]
+def value : Atom := .symbol "Value"
+def pending : Atom := .expression [.symbol "Pair", .var "public", .var "public"]
+def answer : Atom := .expression [.symbol "Pair", value, value]
+def template : Atom := .expression [.symbol "return", pending]
+def returned : Atom := .expression [.symbol "return", answer]
+def body : Atom := .expression [.symbol "unify", value, .var "public", template, .symbol "Miss"]
+def block : Atom := .expression [.symbol "function", body]
+def outer : Atom := .expression [.symbol "outer", .var "public"]
+def bindings : Bindings := Bindings.empty.assign "public" value
+def raw : ResultSet := [(returned, bindings)]
 
 private theorem raw_success :
     unifySuccessResults value (.var "public") template Bindings.empty 9 = raw := by decide +kernel
@@ -13046,9 +13123,9 @@ theorem function_actual_worker :
     Covered.Realizes Space.empty (.primitive block Bindings.empty 13 [] (some outer))
       [(answer, bindings)] := function_admitted.covered_realizes
 
-private def initial : Configuration :=
+def initial : Configuration :=
   ⟨Space.empty, .work (.primitive block Bindings.empty 13 [] (some outer)), [], []⟩
-private def afterWrite : Configuration :=
+def afterWrite : Configuration :=
   ⟨Space.empty, .returning raw,
     [.bodyResults 11 [block] (some block), .functionTerminal (some outer)], []⟩
 
@@ -13071,8 +13148,8 @@ theorem checkpoint_resumes_exactly :
   simpa only [List.nil_append] using
     Covered.completes_saved function_actual_worker [] 4 [] afterWrite checkpoint_after_actual_write
 
-private def noReturnBody : Atom := .expression [.symbol "Value"]
-private def noReturnBlock : Atom := .expression [.symbol "function", noReturnBody]
+def noReturnBody : Atom := .expression [.symbol "Value"]
+def noReturnBlock : Atom := .expression [.symbol "function", noReturnBody]
 
 private theorem no_return_body :
     FunctionBodyDerivation (comparison := .semantic) Space.empty [noReturnBlock]
@@ -13165,7 +13242,7 @@ theorem raw_function_checked_path :
   Covered.raw_embedded_realizes Space.empty "function" [body] Bindings.empty 14 [Atom.atomType]
     none [(answer, bindings)] rfl function_at_call.covered_realizes
 
-private def refusal : Atom :=
+def refusal : Atom :=
   .expression [.symbol "unify", value, value, Atom.notReducible, .symbol "Else"]
 
 private theorem refusal_primitive :
@@ -13221,12 +13298,12 @@ theorem ordinary_refusal_independent_source :
     PrincipalBindingFrame.empty.sourceFrame
     (.of_principal PrincipalBindingFrame.empty (.refl _))
 
-private def closedReturn : Atom := .expression [.symbol "return", value]
-private def closedBlock : Atom := .expression [.symbol "function", closedReturn]
-private def duplicateQuery : Atom := .expression [.symbol "duplicate-function"]
-private def duplicateRule : Atom := .expression [.symbol "=", duplicateQuery, closedBlock]
-private def duplicateSpace : Space := Space.ofList [duplicateRule, duplicateRule]
-private def duplicateRows : ResultSet := [(closedBlock, Bindings.empty), (closedBlock, Bindings.empty)]
+protected def closedReturn : Atom := .expression [.symbol "return", value]
+protected def closedBlock : Atom := .expression [.symbol "function", FunctionBodyControls.closedReturn]
+def duplicateQuery : Atom := .expression [.symbol "duplicate-function"]
+def duplicateRule : Atom := .expression [.symbol "=", duplicateQuery, FunctionBodyControls.closedBlock]
+def duplicateSpace : Space := Space.ofList [duplicateRule, duplicateRule]
+def duplicateRows : ResultSet := [(FunctionBodyControls.closedBlock, Bindings.empty), (FunctionBodyControls.closedBlock, Bindings.empty)]
 
 /-- The two equal results come from distinct stored equation positions. -/
 theorem duplicate_function_query_occurrences :
@@ -13237,10 +13314,10 @@ theorem duplicate_function_query_occurrences :
   decide +kernel
 
 private theorem closed_function_body :
-    FunctionBodyDerivation (comparison := .semantic) duplicateSpace [closedBlock]
-      (some closedBlock) closedReturn Bindings.empty 5 [(closedReturn, Bindings.empty)] := by
-  exact .run [closedBlock] (some closedBlock) closedReturn Bindings.empty 4
-    [(closedReturn, Bindings.empty)] (fun result => [result])
+    FunctionBodyDerivation (comparison := .semantic) duplicateSpace [FunctionBodyControls.closedBlock]
+      (some FunctionBodyControls.closedBlock) FunctionBodyControls.closedReturn Bindings.empty 5 [(FunctionBodyControls.closedReturn, Bindings.empty)] := by
+  exact .run [FunctionBodyControls.closedBlock] (some FunctionBodyControls.closedBlock) FunctionBodyControls.closedReturn Bindings.empty 4
+    [(FunctionBodyControls.closedReturn, Bindings.empty)] (fun result => [result])
     (.data _ _ _ _ 3 rfl)
     (by intro result member; obtain rfl := List.mem_singleton.mp member; decide +kernel)
     (by intro result member instruction; obtain rfl := List.mem_singleton.mp member; rfl)
@@ -13248,7 +13325,7 @@ private theorem closed_function_body :
 
 private theorem closed_function :
     PrimitiveDerivation (comparison := .semantic) duplicateSpace [] (some duplicateQuery)
-      closedBlock Bindings.empty 6 [(value, Bindings.empty)] :=
+      FunctionBodyControls.closedBlock Bindings.empty 6 [(value, Bindings.empty)] :=
   .function [] (some duplicateQuery) [.symbol "return", value] Bindings.empty 5 _ closed_function_body
 
 /-- Actual ordered producer traversal executes both physical replies. This
@@ -13257,7 +13334,7 @@ theorem duplicate_function_producers_retained :
     Covered.Realizes duplicateSpace
       (.productions 7 duplicateRows [] (some duplicateQuery) .emitted)
       [(value, Bindings.empty), (value, Bindings.empty)] := by
-  have child := Covered.produced_function_realizes duplicateSpace closedReturn Bindings.empty 6 []
+  have child := Covered.produced_function_realizes duplicateSpace FunctionBodyControls.closedReturn Bindings.empty 6 []
     (some duplicateQuery) [(value, Bindings.empty)] closed_function.covered_realizes
   exact Covered.productions_realizes duplicateSpace 7 [] (some duplicateQuery) .emitted
     (requests := duplicateRows)
@@ -13281,33 +13358,34 @@ open RecursiveTasks RecursiveMachine FirstSuccessRecursiveExecution
 open Spec.Eval Spec.Type Spec.Type.Presentation Spec.Type.Presentation.Theory
 open Spec.Bindings.ScopeObservation
 
-private def value : Atom := .symbol "Value"
-private def query : Atom := .expression [.symbol "producer", value]
-private def pattern : Atom := .expression [.symbol "producer", .var "x"]
-private def sourceBody : Atom := .expression [.symbol "function", .expression [.symbol "return", .var "x"]]
-private def rule : Atom := .expression [.symbol "=", pattern, sourceBody]
-private def context : Space := Space.ofList [rule, rule]
-private def returned : Atom := .expression [.symbol "return", value]
-private def block : Atom := .expression [.symbol "function", returned]
-private def key (index : Fin 2) : String := "x#" ++ Nat.repr index.val
-private def bindings (index : Fin 2) : Bindings := Bindings.empty.assign (key index) value
+def value : Atom := .symbol "Value"
+def query : Atom := .expression [.symbol "producer", value]
+protected def pattern : Atom := .expression [.symbol "producer", .var "x"]
+protected def sourceBody : Atom := .expression [.symbol "function", .expression [.symbol "return", .var "x"]]
+def rule : Atom := .expression [.symbol "=", EquationProducerControls.pattern, EquationProducerControls.sourceBody]
+def context : Space := Space.ofList [rule, rule]
+protected def returned : Atom := .expression [.symbol "return", value]
+protected def block : Atom := .expression [.symbol "function", EquationProducerControls.returned]
+protected def key (index : Fin 2) : String := "x#" ++ Nat.repr index.val
+def bindings (index : Fin 2) : Bindings := Bindings.empty.assign (EquationProducerControls.key index) value
 private def candidate (index : Fin 2) : ResultPair :=
-  (.expression [.symbol "function", .expression [.symbol "return", .var (key index)]], bindings index)
-private def request (index : Fin 2) : ResultPair := (block, bindings index)
-private def answers : ResultSet := [(value, bindings 0), (value, bindings 1)]
+  (.expression [.symbol "function", .expression [.symbol "return", .var (EquationProducerControls.key index)]], bindings index)
+protected def request (index : Fin 2) : ResultPair := (EquationProducerControls.block, bindings index)
+def answers : ResultSet := [(value, bindings 0), (value, bindings 1)]
 
 private theorem queried :
     equationCandidates context [] query Atom.symbolType Bindings.empty 12 = [candidate 0, candidate 1] := by
   decide +kernel
 
 private theorem prepared (index : Fin 2) :
-    equationInputs Bindings.empty 12 (candidate index) = [request index] := by
+    equationInputs Bindings.empty 12 (candidate index) = [EquationProducerControls.request index] := by
   fin_cases index <;> decide +kernel
 
 private theorem occurrence_evidence (index : Fin 2) :
     EquationBodyEvidence context [] query Atom.symbolType Bindings.empty
-      (candidate index) (request index) .semantic := by
-  apply EquationBodyEvidence.of_open_query_at (fuel := 12) index.val pattern sourceBody
+      (candidate index) (EquationProducerControls.request index) .semantic := by
+  apply EquationBodyEvidence.of_open_query_at (fuel := 12) index.val
+    EquationProducerControls.pattern EquationProducerControls.sourceBody
   · fin_cases index <;> decide +kernel
   · fin_cases index <;> decide +kernel
   · fin_cases index <;> decide +kernel
@@ -13315,10 +13393,10 @@ private theorem occurrence_evidence (index : Fin 2) :
   · fin_cases index <;> decide +kernel
 
 private theorem completed_body (index : Fin 2) :
-    FunctionBodyDerivation (comparison := .semantic) context [block, Atom.symbolType]
-      (some block) returned (bindings index) 10 [(returned, bindings index)] := by
-  exact .run [block, Atom.symbolType] (some block) returned (bindings index) 9
-    [(returned, bindings index)] (fun result => [result])
+    FunctionBodyDerivation (comparison := .semantic) context [EquationProducerControls.block, Atom.symbolType]
+      (some EquationProducerControls.block) EquationProducerControls.returned (bindings index) 10 [(EquationProducerControls.returned, bindings index)] := by
+  exact .run [EquationProducerControls.block, Atom.symbolType] (some EquationProducerControls.block) EquationProducerControls.returned (bindings index) 9
+    [(EquationProducerControls.returned, bindings index)] (fun result => [result])
     (.data _ _ _ _ 8 rfl)
     (by intro result member; obtain rfl := List.mem_singleton.mp member
         fin_cases index <;> decide +kernel)
@@ -13329,8 +13407,8 @@ private theorem completed_body (index : Fin 2) :
 
 private theorem completed_producer (index : Fin 2) :
     ProducedDerivation (comparison := .semantic) context [Atom.symbolType] (some query)
-      block (bindings index) 12 [(value, bindings index)] := by
-  exact .function [Atom.symbolType] (some query) returned (bindings index) 11 _ rfl
+      EquationProducerControls.block (bindings index) 12 [(value, bindings index)] := by
+  exact .function [Atom.symbolType] (some query) EquationProducerControls.returned (bindings index) 11 _ rfl
     (.function [Atom.symbolType] (some query) [.symbol "return", value] (bindings index) 10 _
       (completed_body index))
 
@@ -13381,7 +13459,7 @@ theorem call_admitted :
     (by decide) (by decide) (by decide) selected evidence producers returns
   have queryRows := queried
   dsimp only [query] at queryRows
-  simpa only [query, queryRows, prepared, request, answers, List.flatMap_cons, List.flatMap_nil, List.append_nil, List.nil_append, List.cons_append] using derived
+  simpa only [query, queryRows, prepared, EquationProducerControls.request, answers, List.flatMap_cons, List.flatMap_nil, List.append_nil, List.nil_append, List.cons_append] using derived
 
 private theorem inputs_covered (index : Fin 2) :
     matchCovered 12 (.merge (candidate index).2 Bindings.empty) = true ∧
@@ -13420,7 +13498,7 @@ private theorem call_covered : call_admitted.Covered := by
         (.leaf (leaf := Or.inr ⟨Atom.symbolType, .symbol _, Or.inr (Or.inl rfl)⟩)))
   have queryRows := queried
   dsimp only [query] at queryRows
-  simpa only [query, queryRows, prepared, request, answers, List.flatMap_cons, List.flatMap_nil, List.append_nil, List.nil_append, List.cons_append] using covered
+  simpa only [query, queryRows, prepared, EquationProducerControls.request, answers, List.flatMap_cons, List.flatMap_nil, List.append_nil, List.nil_append, List.cons_append] using covered
 
 /-- Candidate occurrence, matched input and completed producer occurrences
 remain separate coordinates; repeated values do not collapse either rule. -/
@@ -13444,11 +13522,11 @@ theorem checked_function_equation_completion (earned : ResultSet) :
       (answers, .finished ⟨context, .returning [], [], earned ++ answers⟩) :=
   call_admitted.checked_completed call_covered earned
 
-private def initial : Configuration :=
+def initial : Configuration :=
   ⟨context, .work (.call query Atom.symbolType Bindings.empty 13 []), [], []⟩
-private def saved : Configuration :=
-  ⟨context, .work (.primitive block (bindings 0) 11 [Atom.symbolType] (some query)),
-    [.append (.productions 12 [request 1] [Atom.symbolType] (some query) .emitted),
+def saved : Configuration :=
+  ⟨context, .work (.primitive EquationProducerControls.block (bindings 0) 11 [Atom.symbolType] (some query)),
+    [.append (.productions 12 [EquationProducerControls.request 1] [Atom.symbolType] (some query) .emitted),
       .invocationReturn (.ordinary Atom.symbolType) query 12 []], []⟩
 
 /-- This exact paused configuration keeps the first reached binding, the
@@ -13475,13 +13553,13 @@ set_option maxHeartbeats 4000000
 open RecursiveTasks RecursiveMachine FirstSuccessRecursiveExecution
 open Spec.Eval Spec.Type Spec.Type.Presentation Spec.Type.Presentation.Theory
 
-private def query : Atom := .expression [.symbol "no-return"]
-private def terminal : Atom := .expression [.symbol "Value"]
-private def block : Atom := .expression [.symbol "function", terminal]
-private def context : Space := Space.ofList [.expression [.symbol "=", query, block]]
-private def error : Atom := Atom.error query (.symbol "NoReturn")
+def query : Atom := .expression [.symbol "no-return"]
+def terminal : Atom := .expression [.symbol "Value"]
+def block : Atom := .expression [.symbol "function", terminal]
+def context : Space := Space.ofList [.expression [.symbol "=", query, block]]
+def error : Atom := Atom.error query (.symbol "NoReturn")
 private def raw : ResultPair := (block, Bindings.empty)
-private def replies : ResultSet := [(error, Bindings.empty)]
+def replies : ResultSet := [(error, Bindings.empty)]
 
 private theorem queried :
     equationCandidates context [] query Atom.symbolType Bindings.empty 12 = [raw] := by
@@ -14259,7 +14337,7 @@ theorem equationInput_selected_source_at
     apply old.pending_absorbed certificate _ pending
     intro valuation model
     exact ((bindingSatisfied_append_iff valuation matched independent).mp
-      ((occurrence.result.1.1.solutions valuation).mp model)).2
+      ((occurrence.result.1.logical.1.solutions valuation).mp model)).2
 
 /-- The complete surviving frontier of one physical rule carries ordered
 source occurrences. Equal work items remain separate list occurrences and
@@ -14797,7 +14875,7 @@ def saved (earned : ResultSet) : Configuration :=
 second physical rule and the ordinary receiver are still retained. -/
 theorem actual_saved_checkpoint (earned : ResultSet) :
     (FirstSuccessRecursiveExecution.Checked.machine HE.GroundedDispatch.none).run 20 (initial earned) =
-      ([],.exhausted (saved earned)) := rfl
+      ([],.exhausted (saved earned)) := by rfl
 
 theorem saved_has_changed_binding_and_pending_occurrence (earned : ResultSet) :
     .prepend (raw 0) ∈ (saved earned).stack ∧
@@ -14875,7 +14953,7 @@ def request (index : Fin 2) : ResultPair := (done,bindings index)
 def innerAnswers : ResultSet := [request 0,request 1]
 def answers : ResultSet := [(answer,bindings 0),(answer,bindings 1)]
 
-theorem symbol_lookup (name : String) : getAtomTypes context (.symbol name) = [Atom.undefinedType] := rfl
+theorem symbol_lookup (name : String) : getAtomTypes context (.symbol name) = [Atom.undefinedType] := by rfl
 
 private theorem symbol_admitted (scope : List Atom) (name : String) (state : Bindings)
     (fuel : Nat) (clean : name ≠ "Empty") (enough : sizeOf Atom.undefinedType + sizeOf [Atom.undefinedType] + 2 ≤ fuel) :
@@ -15176,7 +15254,7 @@ def saved : Configuration :=
 actual retained state, before the first child publishes anything. -/
 theorem actual_saved_checkpoint :
     (FirstSuccessRecursiveExecution.Checked.machine HE.GroundedDispatch.none).run 5 initial =
-      ([],.exhausted saved) := rfl
+      ([],.exhausted saved) := by rfl
 
 theorem saved_pending_scope :
     saved.control = .work (.atom (.symbol "Box") Atom.undefinedType incoming 4103
@@ -15615,7 +15693,7 @@ open Spec.Type Spec.Type.RuntimeRefinement Spec.Bindings.ScopeObservation
 open Spec.Type.Presentation Spec.Type.Presentation.Theory Spec.Type.Presentation.BindingTheory
 open QueryBindingProjection.AliasReadout.Controls
 
-private def leftTable : TypeSubst := [("a", .var "b")]
+def leftTable : TypeSubst := [("a", .var "b")]
 
 private theorem leftPresentation :
     AppliedTypePresentationMatchRel [] (.var "a") (.var "b") leftTable := by
@@ -15625,12 +15703,13 @@ private theorem leftPresentation :
     (AppliedReducedTypeMatchRel.bindLeft
       (substitution := []) (name := "a") (right := .var "b") (by decide))
 
-private theorem leftCertificate : ReadoutCertificate forwardAlias leftTable := by
+protected theorem leftCertificate : ReadoutCertificate forwardAlias leftTable := by
   apply ReadoutCertificate.of_fold
   change EquationListPresentationRel [(.var "a", .var "b")] [] leftTable
   exact .cons leftPresentation (.nil _)
+open Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceExecution.TypeMatchTransportControls (leftCertificate)
 
-private def leftFrame : Frame := by
+def leftFrame : Frame := by
   refine ⟨forwardAlias, [("a", .var "b")], ?_⟩
   simpa only [Entry.Value.eraseEnvironment, List.map_cons, List.map_nil, Entry.Value.erase,
     leftTable] using leftCertificate
@@ -15819,11 +15898,7 @@ private theorem closed_instance (live : List Atom) (subject : Atom) (name : Stri
     · exact (symbol_list_has_no_variable [name] key occurs).elim
     · exact (closed key occurs).elim
 
-private theorem empty_logical_merge : LogicalMergeRel Bindings.empty Bindings.empty Bindings.empty := by
-  refine ⟨BindingSourceAgreement.refl _,fun name => .var name,?_⟩
-  simp [Spec.Type.RuntimeRefinement.TypeBindingSatisfied,Bindings.empty]
-
-private def work (position : Nat) (name : String) (rhs : Atom) : EquationWork :=
+def work (position : Nat) (name : String) (rhs : Atom) : EquationWork :=
   ⟨position,.expression [.symbol name],rhs,.expression [.symbol name],rhs,Bindings.empty⟩
 
 private theorem row_hit (live : List Atom) (position : Nat) (name : String) (rhs : Atom)
@@ -15831,7 +15906,7 @@ private theorem row_hit (live : List Atom) (position : Nat) (name : String) (rhs
     EquationRowResultsRel live (.expression [.symbol name]) Bindings.empty position
       (.expression [.symbol "=",.expression [.symbol name],rhs]) [work position name rhs] := by
   apply EquationRowResultsRel.hit position _ _ _ _ Bindings.empty Bindings.empty
-    (closed_instance _ _ name rhs closed) _ empty_logical_merge
+    (closed_instance _ _ name rhs closed) _ Spec.Eval.Steps.HEMergeRel.empty
   exact .expression (.cons (.symSym name semanticLoopFree_empty) (.mk (.refl []) .nil) .nil)
     semanticLoopFree_empty
 
@@ -15887,7 +15962,7 @@ private theorem scoped_symbol_queries : SymbolQueries Completed.scopedLookup := 
     by simp [Atom.undefinedType],
     by simp [Atom.undefinedType,TypeSubst.typeVars]⟩ (.nil _)
 
-private def completedFrame : Completed.Frame := .empty
+def completedFrame : Completed.Frame := .empty
 
 private theorem completed_symbol (lookup : Completed.CastLookup) (queries : SymbolQueries lookup)
     (live : List Atom) (scope : List String) (name : String) (clean : name ≠ "Empty") :
@@ -16191,3 +16266,5 @@ theorem held_call_profile_separation :
   · simp [Spec.Eval.Entry.Value.erase]
 
 end Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceExecution.NestedPriorityControls
+
+end

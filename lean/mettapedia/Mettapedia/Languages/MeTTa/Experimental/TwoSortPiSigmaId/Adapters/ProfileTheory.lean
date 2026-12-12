@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Core
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Core
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.MeTTaIL.Substitution
 
 /-!
 # TwoSortPiSigmaId Profile-Theory Layer (C1)
@@ -14,6 +16,9 @@ This file defines the profile-side theory closure for the two-sort experiment:
 
 This is the C1 layer in the A/B/C architecture.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.ProfileTheory
 

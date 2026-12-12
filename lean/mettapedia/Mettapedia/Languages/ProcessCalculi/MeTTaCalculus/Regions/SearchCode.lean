@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Isolation
-import Mettapedia.Machines.TransactionalSearchCode
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Isolation
+public import Mettapedia.Machines.TransactionalSearchCode
 
 /-!
 # The committed mode is the semantics of the search regions of the flat code
@@ -26,6 +28,9 @@ restored and never published, and its world is never isolated.
 `SearchRegions.branchLocal_is_not_source` is the instance in which the two
 differ.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Util.StableCandidatePostings
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaHeadReplayAdmission
+module
+
+public import Mettapedia.Util.StableCandidatePostings
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaHeadReplayAdmission
 
 /-! # Indexing the first operand of an entered PeTTa equation call
 
@@ -7,6 +9,9 @@ The scope is the stored, structural value matcher. A named block also
 carries *all* its arities and head-translation observations: these do not
 shrink when an argument bucket is selected. Grounded host values are
 unkeyed here; this is not a host-numeric or open-unification contract. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaFirstArgumentPostings
 open Mettapedia.Util.StableCandidatePostings
@@ -134,7 +139,7 @@ private theorem block_exact {n : Nat} (encode : Shape → Fin n) (slots : List S
 
 def arity (s : Slot) := s.2.arguments.length
 
-private def width (slots : List Slot) := slots.foldr (fun s bound => max (arity s+1) bound) 0
+def width (slots : List Slot) := slots.foldr (fun s bound => max (arity s+1) bound) 0
 
 private theorem fits (slots : List Slot) (s : Slot) (member : s ∈ slots) : arity s < width slots := by
   induction slots with

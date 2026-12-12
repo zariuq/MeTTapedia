@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RegionalEquality
-import Mettapedia.TypeTheory.BubbleConversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RegionalEquality
+public import Mettapedia.TypeTheory.BubbleConversion
 
 /-!
 # Bubble-local type checks on an actual firing
@@ -10,6 +12,9 @@ in a specified bubble and publishes the requested type. The same open
 operands can admit in one bubble and refuse in another, even though
 all bubbles use exactly the same substitutions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -91,7 +96,7 @@ abbrev program (bubble : Bubble) (expected : AExpr) : Program LocatedExpr :=
 
 def candidate (bubble : Bubble) (expected : AExpr) :
     Firing Nat extension (program bubble expected) initial.frame :=
-  ⟨request bubble expected, rfl, PUnit.unit, [], ⟨[], [], [0]⟩, []⟩
+  ⟨request bubble expected, Program.singletonOccurrence _, PUnit.unit, [], ⟨[], [], [0]⟩, []⟩
 
 private theorem shapes (bubble : Bubble) (expected : AExpr) :
     (candidate bubble expected).Shapes views.frames initial := by

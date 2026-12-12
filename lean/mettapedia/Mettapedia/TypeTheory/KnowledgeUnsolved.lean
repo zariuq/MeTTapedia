@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.KnowledgeSolvedForm
+module
+
+public import Mettapedia.TypeTheory.KnowledgeSolvedForm
 
 /-!
 # A frame does not solve its equations
@@ -14,6 +16,8 @@ In the standard model the two pieces of knowledge say the same. So what a match 
 tells a frame has to be the solved equations. Injectivity and the conflict of constructors are
 steps of the solver that produces them; they are not part of the frame's conversion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

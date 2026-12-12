@@ -1,7 +1,9 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
-import Mettapedia.Logic.WorldModel.Indexed.SourceExample
-import Mettapedia.PLN.Evidence.PLNJointEvidenceNoGo
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
+public import Mettapedia.Logic.WorldModel.Indexed.SourceExample
+public import Mettapedia.PLN.Evidence.PLNJointEvidenceNoGo
 
 /-!
 # States across worlds and gluing
@@ -30,6 +32,8 @@ the conclusion evidence does not factor through the five local premises
 (`linkAC_not_factorsThrough_premises`), and the existing no-go follows from it
 (`no_local_complete_deduction_of_law`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

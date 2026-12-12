@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ExtensionAlongMorphisms
-import Mettapedia.GSLT.LanguageDef.ExtensionConservativity
-import Mettapedia.GSLT.LanguageDef.ArithmeticTargetCoproductNTT
+module
+
+public import Mettapedia.GSLT.LanguageDef.ExtensionAlongMorphisms
+public import Mettapedia.GSLT.LanguageDef.ExtensionConservativity
+public import Mettapedia.GSLT.LanguageDef.ArithmeticTargetCoproductNTT
 
 /-!
 # Controls for layers along morphisms
@@ -28,6 +30,9 @@ conservativity theorems has a positive and a negative instance here.
   are a summand with relation-query premises that satisfies the square.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.ExtensionAlongMorphismsControls
@@ -46,7 +51,7 @@ open Mettapedia.Logic.Relation.ObservationTransport
 
 /-! ## Two cores and their coproduct -/
 
-private def tag (prefixText source : String) : String := prefixText ++ source
+def tag (prefixText source : String) : String := prefixText ++ source
 
 private theorem tag_injective (prefixText : String) :
     Function.Injective (tag prefixText) := by

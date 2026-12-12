@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.DependentSum
-import Mettapedia.Logic.HOL.Embedding.ZFSetContextualIdentity
-import Mettapedia.SetTheory.ZFSet.OrderedPair
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.DependentSum
+public import Mettapedia.Logic.HOL.Embedding.ZFSetContextualIdentity
+public import Mettapedia.SetTheory.ZFSet.OrderedPair
 
 /-!
 # Set-coded membership proofs in a closed universe
@@ -27,6 +29,9 @@ the transport of the identity reading (`transport_el`).
 `ZFSetUniverseClosure.smallUniverse` is a closed universe without a cardinal
 hypothesis (`small`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

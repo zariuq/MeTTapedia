@@ -1,8 +1,10 @@
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Algebra.Module.Basic
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Algebra.Module.Basic
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic
 
 /-!
 # Abstract Bakry-Emery conditional reduction
@@ -17,6 +19,8 @@ Nothing here proves a Navier-Stokes regularity theorem.  The single geometric
 input for the SG generator is the local `CD(-K, infinity)` hypothesis; it is a
 field of the conditional datum and is never discharged in this file.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

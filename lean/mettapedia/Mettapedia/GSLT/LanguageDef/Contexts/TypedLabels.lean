@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Contexts.Presented
-import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceReplacement
-import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.Contexts.Presented
+public import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceReplacement
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
 
 /-!
 # Labels from occurrences
@@ -20,6 +22,8 @@ The subterm is required to be a constructor application.  A binder node
 occupies an abstraction position, and a term of the same type need not be a
 binder node.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

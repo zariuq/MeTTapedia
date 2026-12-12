@@ -1,5 +1,7 @@
-import Mathlib.Tactic
-import Mathlib.Data.Nat.Bitwise
+module
+
+public import Mathlib.Tactic
+public import Mathlib.Data.Nat.Bitwise
 
 /-!
 # Compact immutable plan keys
@@ -13,6 +15,8 @@ This is a key-encoding refinement, not an injectivity claim for the hash.
 Collisions still require exact comparison of metadata and ordered children.
 Native pointer representation, allocator and C correspondence remain separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

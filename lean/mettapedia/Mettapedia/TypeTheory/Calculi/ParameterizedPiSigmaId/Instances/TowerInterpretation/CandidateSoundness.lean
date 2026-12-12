@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.Elaboration
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.Consistency
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.ChurchSoundness
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerOrdinalLevels
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.Elaboration
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.Consistency
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.ChurchSoundness
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerOrdinalLevels
 
 /-!
 # Every candidate derivation of the tower in the set tower, and relative consistency
@@ -32,6 +34,9 @@ Over the ordinal notations below ε₀ the same theorems give the soundness and 
 consistency of the tower with a universe at every level below ε₀ (`ordinal_sound`,
 `ordinal_consistent`). The universe at `ω` is read as the stage of the set tower at `ω`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationNativeEquations
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationNativeEquations
 
 /-!
 # Actual coded augmentation of weak closed expression translations
@@ -10,6 +12,9 @@ actual admitted translation. The forty-rule transport then gives its real
 finite-limit closed quotient functor. The complete old diagram and all base
 arrows are recovered without collapsing raw object codes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

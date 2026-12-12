@@ -1,16 +1,18 @@
-import Mettapedia.SetTheory.OpenTower.AntiFounded.ClosedStages
-import Mettapedia.SetTheory.OpenTower.AntiFounded.Branching
-import Mettapedia.SetTheory.OpenTower.AntiFounded.Classification
-import Mettapedia.SetTheory.OpenTower.AntiFounded.Size
-import Mettapedia.SetTheory.OpenTower.AntiFounded.Hosting
-import Mettapedia.SetTheory.OpenTower.AntiFounded.AFAStages
-import Mettapedia.SetTheory.OpenTower.AntiFounded.InternalAntiFoundation
-import Mettapedia.SetTheory.OpenTower.AntiFounded.TypeModel
-import Mettapedia.SetTheory.OpenTower.AntiFounded.HeightMap
-import Mettapedia.SetTheory.OpenTower.AntiFounded.Approximants
-import Mettapedia.SetTheory.OpenTower.AntiFounded.Rational
-import Mettapedia.SetTheory.OpenTower.AntiFounded.Cardinality
-import Mettapedia.SetTheory.OpenTower.AntiFounded.StageModalLogic
+module
+
+public import Mettapedia.SetTheory.OpenTower.AntiFounded.ClosedStages
+public import Mettapedia.SetTheory.OpenTower.AntiFounded.Branching
+public import Mettapedia.SetTheory.OpenTower.AntiFounded.Classification
+public import Mettapedia.SetTheory.OpenTower.AntiFounded.Size
+public import Mettapedia.SetTheory.OpenTower.AntiFounded.Hosting
+public import Mettapedia.SetTheory.OpenTower.AntiFounded.AFAStages
+public import Mettapedia.SetTheory.OpenTower.AntiFounded.InternalAntiFoundation
+public import Mettapedia.SetTheory.OpenTower.AntiFounded.TypeModel
+public import Mettapedia.SetTheory.OpenTower.AntiFounded.HeightMap
+public import Mettapedia.SetTheory.OpenTower.AntiFounded.Approximants
+public import Mettapedia.SetTheory.OpenTower.AntiFounded.Rational
+public import Mettapedia.SetTheory.OpenTower.AntiFounded.Cardinality
+public import Mettapedia.SetTheory.OpenTower.AntiFounded.StageModalLogic
 
 /-!
 # The anti-founded top
@@ -23,3 +25,5 @@ its two adjoint sections, the well-founded approximants that determine every hyp
 of `B_κ`, the finite Boolean algebras as images of the stage frame, and what the anti-founded
 and the well-founded universes can host.
 -/
+
+@[expose] public section

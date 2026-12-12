@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedSetConstructors
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedDeduction
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSetTheory
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedSetConstructors
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedDeduction
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSetTheory
 
 /-!
 # Basic material axioms in the varying realized graph model
@@ -10,6 +12,8 @@ current existential witnesses and full-future implication and universal
 quantification. The actual graph constructors validate these clauses at
 every context. No pointwise or static set law is used as a future law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Normed.Module.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.Normed.Module.Basic
+public import Mathlib.Tactic
 
 /-!
 # Two-stage approximation budgets for streaming subspace sketches
@@ -23,6 +25,8 @@ Frequent-Directions residual bound.  Those are explicit input certificates.
 The negative fixtures show why both the packetwise and sketch terms are
 load-bearing, and why a sum of local bounds need not be an exact error.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

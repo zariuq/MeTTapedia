@@ -1,7 +1,9 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzSolution
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyGlobal
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzDivergenceFreeData
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3PressureObstructions
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzSolution
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyGlobal
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzDivergenceFreeData
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3PressureObstructions
 
 /-!
 # Slice-Schwartz Energy Kernel and Nonzero Finite-Mode Surface
@@ -13,6 +15,8 @@ strongest current finite-mode constructor remains explicit: a bounded nonzero
 two-profile Schwartz ansatz with a genuine pointwise pressure-slice momentum
 closure inhabits the nonzero slice-Schwartz solution interface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

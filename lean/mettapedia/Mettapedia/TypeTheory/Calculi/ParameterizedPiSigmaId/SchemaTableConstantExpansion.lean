@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantExpansion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SchemaTableConversionCode
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantExpansion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SchemaTableConversionCode
 
 /-!
 # Constant expansion of retained schema instances
@@ -9,6 +11,8 @@ argument is expanded by the existing capture-safe substitution law. The row's
 literal constants must remain fixed; arbitrary constant expansion is not a
 map of an unchanged rewrite presentation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation.SchemaTableConversionCode

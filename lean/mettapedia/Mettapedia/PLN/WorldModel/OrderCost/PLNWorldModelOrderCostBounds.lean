@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.ProbabilityTheory.ConjugateEvidenceCore
-import Mettapedia.PLN.WorldModel.WorldModelOverlap
+module
+
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.ConjugateEvidenceCore
+public import Mettapedia.PLN.WorldModel.WorldModelOverlap
 
 /-!
 # WM Quantitative Order-Cost Bounds
@@ -11,6 +13,8 @@ Quantitative upgrade over predicate-level order sensitivity:
 - `scheduleErrorCount`: count-level discrepancy between two schedules,
 - simple bound constructors and two-step schedule-to-swap bridge.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.OrderCost
 

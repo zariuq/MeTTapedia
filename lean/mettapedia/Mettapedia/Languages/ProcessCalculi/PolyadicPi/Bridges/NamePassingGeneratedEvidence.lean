@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.JudgmentPresheafEvidence
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentRuntimeEvidence
+module
+
+public import Mettapedia.TypeTheory.JudgmentPresheafEvidence
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentRuntimeEvidence
 
 /-!
 # Generated native certificates through the actual name-passing compiler
@@ -15,6 +17,9 @@ substitution, or an attached certificate with a typing derivation of the
 compiled lambda expression. Current-state certificates still require the
 actual operational evidence action.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Cybernetics.ApproximateAdequacy.BisimulationMetric
-import Mathlib.Analysis.LocallyConvex.Separation
-import Mathlib.Analysis.Convex.StdSimplex
-import Mathlib.Topology.Algebra.Module.FiniteDimension
+module
+
+public import Mettapedia.Cybernetics.ApproximateAdequacy.BisimulationMetric
+public import Mathlib.Analysis.LocallyConvex.Separation
+public import Mathlib.Analysis.Convex.StdSimplex
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Kantorovich duality on finite spaces
@@ -28,6 +30,9 @@ supremum over potentials as well as an infimum over couplings.
 
 `Classical.choice` enters through `ℝ`, Hahn–Banach and the finite sums.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

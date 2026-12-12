@@ -1,4 +1,9 @@
-import Mettapedia.PLN.Bridges.HOL.DefinableCuts.Bands
+module
+
+public import Mettapedia.PLN.Bridges.HOL.DefinableCuts.Bands
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDefinableCuts
 
@@ -504,7 +509,7 @@ variable
     (hT0 : ParameterFreeTheory T)
     (hEM : TheoryProvesExcludedMiddle T)
 
-private noncomputable abbrev cardinalityThresholdInterval :=
+noncomputable abbrev cardinalityThresholdInterval :=
   ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateSugenoCountingCardinalityThresholdCut
@@ -616,7 +621,7 @@ variable
     (hT0 : ParameterFreeTheory T)
     (hEM : TheoryProvesExcludedMiddle T)
 
-private noncomputable abbrev existentialThresholdInterval :=
+noncomputable abbrev existentialThresholdInterval :=
   ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateSugenoCountingExistsExactThresholdCut
@@ -736,7 +741,7 @@ variable
     (hT0 : ParameterFreeTheory T)
     (hEM : TheoryProvesExcludedMiddle T)
 
-private noncomputable abbrev universalThresholdInterval :=
+noncomputable abbrev universalThresholdInterval :=
   ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateSugenoCountingUniversalExactThresholdCut
@@ -872,7 +877,7 @@ variable
     (hT0 : ParameterFreeTheory T)
     (hEM : TheoryProvesExcludedMiddle T)
 
-private noncomputable abbrev atLeastTwoInterval :=
+noncomputable abbrev atLeastTwoInterval :=
   ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateSugenoCountingAtLeastTwoBaseCut
@@ -1013,7 +1018,7 @@ variable
     (hT0 : ParameterFreeTheory T)
     (hEM : TheoryProvesExcludedMiddle T)
 
-private noncomputable abbrev atLeastThreeInterval :=
+noncomputable abbrev atLeastThreeInterval :=
   ExtensionalDefinableCut.intervalOfConsistent
       (Base := Base) (Const := Const)
       (predicateSugenoCountingAtLeastThreeBaseCut

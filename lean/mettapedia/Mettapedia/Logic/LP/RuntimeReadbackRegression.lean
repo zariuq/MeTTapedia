@@ -1,5 +1,9 @@
-import Mettapedia.Logic.LP.RuntimeReadback
-import Mettapedia.Logic.LP.RuntimeQueryRegression
+module
+
+public import Mettapedia.Logic.LP.RuntimeReadback
+public meta import Mettapedia.Logic.LP.RuntimeReadback
+public import Mettapedia.Logic.LP.RuntimeQueryRegression
+public meta import Mettapedia.Logic.LP.RuntimeQueryRegression
 
 /-!
 # Readback regressions on live query runs
@@ -10,6 +14,9 @@ link chains produced by unification, not hand-placed cells.  They discriminate
 the reader against truncation (`notFinite` on legal answers), wrong-cell
 readback, and arity confusion.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.RuntimeReadbackRegression
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.RuntimeExec
+module
+
+public import Mettapedia.Languages.MeTTa.RuntimeExec
 
 /-!
 # Elaborated MeTTa-Core Base
@@ -13,6 +15,9 @@ runtime-facing elaborated fragments:
 - runtime lowering target
 - overlap classification
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.ElaboratedCore
 

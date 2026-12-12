@@ -1,5 +1,7 @@
-import Mettapedia.Computability.HutterComputability
-import Mettapedia.UniversalAI.UniversalPrediction.EnumerationBridge
+module
+
+public import Mettapedia.Computability.HutterComputability
+public import Mettapedia.UniversalAI.UniversalPrediction.EnumerationBridge
 
 /-!
 # Hutter-Style Computable Enumerations (Bridge Stub)
@@ -19,6 +21,8 @@ dominance→regret results in `EnumerationBridge` apply immediately.
 This keeps the heavy Levin/representation theorem (turning a computability predicate into an
 effective enumeration) out of the critical path, but makes the required assumption precise.
 -/
+
+@[expose] public section
 
 noncomputable section
 

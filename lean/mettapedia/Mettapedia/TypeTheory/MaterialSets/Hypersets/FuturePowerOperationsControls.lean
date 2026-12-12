@@ -1,5 +1,18 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualPowerOperations
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualPowerFamiliesControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualPowerOperations
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualPowerFamiliesControls
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualPowerOperations
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualPowerFamiliesControls
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Infinite contextual controls for singleton and union
@@ -27,8 +40,8 @@ open Mettapedia.GSLT.ObservedGeneratedModelControls.Paths
 def lateOuter : Predicate (family domain.family) initialPoint where
   holds future := 0 < future.1.1.1.unop.unop.length
   closed {first _second} move available := Nat.lt_of_lt_of_le available
-    ((Nat.le_add_right first.1.1.1.unop.unop.length move.1.1.val.unop.unop.val.length).trans_eq
-      move.1.1.val.unop.unop.property)
+    ((Nat.le_add_right first.1.1.1.unop.unop.length move.1.1.hom.unop.unop.val.length).trans_eq
+      move.1.1.hom.unop.unop.property)
 
 theorem lateOuter_has_no_current_inner (inner : Predicate domain.family initialPoint) :
     ¬ lateOuter.holds (current (family domain.family) initialPoint inner) := by
@@ -119,3 +132,5 @@ theorem parallel_future_truth_survives_union_singleton :
     fun truth => Nat.zero_ne_one ((startsWith_future_iff 0 1).mp truth)⟩
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerOperationsControls
+
+end

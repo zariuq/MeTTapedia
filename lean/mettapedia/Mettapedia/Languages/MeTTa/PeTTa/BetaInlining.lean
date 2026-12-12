@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
-import Mettapedia.Languages.MeTTa.TypeSchemeActivation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+public import Mettapedia.Languages.MeTTa.TypeSchemeActivation
 
 /-!
 # Beta inlining of one-equation calls
@@ -45,6 +47,8 @@ an ordered superposition; an argument expression through a binding), `BetaInlini
 its body) and `BetaInliningRound` (the round's call, solution by solution and over a
 whole round, against `NestedQueryEffects`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

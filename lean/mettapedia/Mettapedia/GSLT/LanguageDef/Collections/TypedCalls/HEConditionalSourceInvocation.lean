@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConditionalSourceFrontier
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConditionalSourceFrontier
 
 /-!
 # Actual conditional equation invocation and retained branch delivery
@@ -8,6 +10,8 @@ derive a real invocation in the existing stateful semantics. The delivered
 branch is still source syntax: its later ordinary return/evaluation boundary
 remains distinct from this equation invocation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

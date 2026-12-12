@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostInvariantPerfect
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostInvariantPerfect
 
 /-!
 # Residual side-information resolution cost: source-determination blockers
 
 Positive advantage and strict half-accuracy cannot coexist with source-determined residual side information over an invariant base.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

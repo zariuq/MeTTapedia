@@ -1,14 +1,18 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPeriodizationBoxes
-import Mathlib.Algebra.Module.ZLattice.Summable
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.LinearAlgebra.Basis.Defs
-import Mathlib.LinearAlgebra.Basis.Submodule
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPeriodizationBoxes
+public import Mathlib.Algebra.Module.ZLattice.Summable
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.LinearAlgebra.Basis.Defs
+public import Mathlib.LinearAlgebra.Basis.Submodule
 
 /-!
 # Navier-Stokes: Schwartz Periodization Lattice
 
 Semantic layer split from `NavierStokesSchwartzPeriodizationConvergence`.
 -/
+
+@[expose] public section
 
 
 set_option autoImplicit false

@@ -1,10 +1,15 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralInferredVectorRoot
-import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralInferredVectorRoot
+public import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
 
 /-! A generated rule with omitted binding declarations and an empty
 authored context obtains its capture context through the existing grammar
 inference. Selected plans retain that actual origin and root coverage.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

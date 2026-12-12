@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.FreeBindingClone
+module
+
+public import Mettapedia.OSLF.Syntax.FreeBindingClone
 
 /-!
 # Constructor predicates in substitution-compatible binding models
@@ -9,6 +11,8 @@ has its own predicate in its declared binder context. A receipt retains all
 arguments and their certificates. Semantic substitution transports the
 complete receipt, including the environment lifted beneath each binder.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

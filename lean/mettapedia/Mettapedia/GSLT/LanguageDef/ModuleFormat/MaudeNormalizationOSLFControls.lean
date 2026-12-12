@@ -1,9 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeNormalizationStage
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldOSLF
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeNormalizationStage
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeNormalizationStage
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldOSLF
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldOSLF
 
 /-! Front-door questions about the actual oriented Peano stage. Reachability
 and one-step questions remain distinct. A bounded unanswered question keeps
 its unknown result, even when the independent normalizer knows the answer. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768
@@ -23,9 +30,9 @@ def reaches (source target : Maude.Term) : Option Bool := question source (GoldO
 def wrongOneStep (source : Maude.Term) : Option Bool :=
   question source (.possibly .any (.is (encode (Maude.Examples.numeral "peano" 17))))
 
-private def zero : Maude.Term := Maude.Examples.numeral "peano" 0
-private def n : Maude.Term := .var "N"
-private def sum (left right : Maude.Term) : Maude.Term := Maude.Examples.binary "peano.add" left right
+def zero : Maude.Term := Maude.Examples.numeral "peano" 0
+def n : Maude.Term := .var "N"
+def sum (left right : Maude.Term) : Maude.Term := Maude.Examples.binary "peano.add" left right
 
 def verdicts : List (String × Option Bool × Bool) := [
   ("open-equation", question (sum zero n) (.possibly .any (.is (encode n))), true),

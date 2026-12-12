@@ -1,8 +1,11 @@
-import Metamath.DeclarativeSpec
-import Metamath.Verify
-import Metamath.KernelCorrectness
-import Metamath.RunEmission
-import Metamath.Spec.Operational
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Metamath.DeclarativeSpec
+public import Metamath.Verify
+public import Metamath.KernelCorrectness
+public import Metamath.RunEmissionKernel
+public import Metamath.Spec.Operational
 
 /-!
 # Metamath Bridge to `mm-lean4`
@@ -18,6 +21,8 @@ Negative example:
 - this file does not define a shadow Metamath `LanguageDef`
 - this file does not hide semantics behind opaque relation declarations
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.MMLean4Bridge
 
@@ -131,7 +136,9 @@ inductive CarrierKey where
   | operationalDatabase
   | operationalFrame
   | operationalExpr
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr CarrierKey
 
 /-- Type-level correspondence table used by future authored `languageDef!` carriers. -/
 def carrierType : CarrierKey → Type

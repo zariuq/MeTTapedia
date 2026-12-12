@@ -1,5 +1,11 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedWitnessCollection
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedWitnessCollection
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerControls
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedWitnessCollection
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerControls
+@[expose] public section
 
 /-!
 # Bounded Collection controls over a growing material family
@@ -104,9 +110,9 @@ theorem cyclicArgument_value : cyclicArgument.val = HSet.quineAtom := cyclic_lea
 theorem emptyMemberSection_later : (emptyMemberSection.val later).val = ∅ :=
   emptySection_value Mettapedia.GSLT.ContextualObservedFamilyEnclosure.GrowthControls.FutureArguments.laterRaw
 
-theorem bounded_reading_misses_argument (witness : witnesses.obj ⟨later, cyclicArgument⟩) :
+theorem bounded_reading_misses_argument (witness : witnesses.obj { obj := later, val := cyclicArgument }) :
     ¬ ContextualBoundedCollection.WitnessPredicate wideCover witnesses missingReading
-      ⟨later, cyclicArgument⟩ witness := by
+      { obj := later, val := cyclicArgument } witness := by
   intro same
   have values := congrArg Subtype.val same
   exact HSet.empty_ne_quineAtom
@@ -154,3 +160,5 @@ theorem substitution_retains_wider_parameter (point : context.base.Elements)
       widerParameterChange).app point receipt).val.2 = receipt.val.2 := rfl
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualBoundedCollectionControls
+
+end

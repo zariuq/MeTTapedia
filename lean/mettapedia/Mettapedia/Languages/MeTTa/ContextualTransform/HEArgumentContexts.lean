@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.HEStatefulContexts
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.HEStatefulContexts
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
 
 /-!
 # Stateful HE argument contexts through the shared ordered traversal
@@ -13,6 +15,9 @@ occurrences remain governed by the ordered source traversal.
 The correspondence preserves and reflects completed derivations. It neither
 assumes completion of a producer nor supplies streaming-prefix completeness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

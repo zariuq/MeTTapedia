@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.PartialRecursivePresentation
-import Mettapedia.Languages.HOLLight.InferenceCompiler
-import Mettapedia.Computability.UniversalEffectiveEvidence
+module
+
+public import Mettapedia.GSLT.LanguageDef.PartialRecursivePresentation
+public import Mettapedia.Languages.HOLLight.InferenceCompiler
+public import Mettapedia.Computability.UniversalEffectiveEvidence
 
 /-!
 # Finite-code evaluation hosted by the original HOL Light kernel
@@ -15,6 +17,9 @@ finite generated axiom policy. Reflection covers arbitrary target proofs of
 canonical evaluation judgments. Witness existence is distinct from an
 executable uniform machine descriptor, reverse extraction, and a time bound.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # GSLT BinaryEvidence Assignment: The Universal Bridge
@@ -29,6 +31,9 @@ The `GSLTEvidenceAssignment` structure captures this uniformly.
   §6: The Weight Map and Lagrangian Structure
 - GPT-5.4 Pro review: BinaryWorldModel ≅ AddMonoidHom(State, Query → BinaryEvidence)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.GSLTEvidence
 

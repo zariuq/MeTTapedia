@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ArrowRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ArrowRuns
 
 /-!
 # Where hygiene fails on a run, the run theorem's conclusion fails
@@ -20,6 +22,8 @@ share a site), and the last hypothesis fails on it.
   conclusion of `arrow_runs_forward_of_hygienic` fails, and the hypothesis is needed for whole runs,
   not only for one bind (`hygiene_needed`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -178,7 +182,7 @@ end Moves
 /-- **No firing at `B5`.** -/
 theorem B5_stuck {s s' : HostState MSig} {n a : ℕ} (rep : Represents N P0 n B5 s a) : ¬ Fires N P0 s s' := by
   rintro ⟨⟨rule, member, ext, opening, selection, seen⟩, admitted, _⟩
-  rcases (mem_translate N).mp member with control | ⟨e, eMember, _⟩
+  rcases (mem_translate N).mp ⟨member.1, member.2⟩ with control | ⟨e, eMember, _⟩
   · rcases (mem_controlRules N).mp control with rfl | rfl | rfl | rfl | rfl | rfl
     · obtain ⟨_, _, _, B, h, reads, _⟩ := admitted_takes_alternative N rep admitted rfl rfl rfl
         (fun h => ⟨_, _, congrArg observe (instantiate_altN N h _ _)⟩)

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.OperationalReadback
-import Mettapedia.GSLT.Core.OperationalPathFibration
-import Mathlib.CategoryTheory.Yoneda
+module
+
+public import Mettapedia.GSLT.Core.OperationalReadback
+public import Mettapedia.GSLT.Core.OperationalPathFibration
+public import Mathlib.CategoryTheory.Yoneda
 
 /-!
 # Dependent certificates at supplied operational endpoints
@@ -11,6 +13,9 @@ target prefix then transports the supplied certificate along the retained
 source path. No reduction-preservation law is inferred from coherence over
 a different, purely syntactic context category.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

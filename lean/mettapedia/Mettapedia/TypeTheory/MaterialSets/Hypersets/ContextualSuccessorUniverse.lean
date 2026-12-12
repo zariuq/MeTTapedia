@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCodeSeedTrace
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSiteLiftMaterial
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCodeSeedTrace
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSiteLiftMaterial
 
 /-!
 # A generated cumulative successor on the raised site
@@ -21,6 +23,9 @@ carrier has type Type (u+2), and its external material enclosure has type
 HSet at bound u+2. This is not an internally small universe presheaf or a
 claim of transfinite closure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEInferenceFamilies
-import Mettapedia.Data.List.OptionMapMReflection
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEInferenceFamilies
+public import Mettapedia.Data.List.OptionMapMReflection
 
 /-!
 # Evidence for a completed recursive type family
@@ -9,6 +11,9 @@ its complete comparison word, and every reached binding contributes
 its complete continuation word. A rejection requires the concatenated
 comparison word to be empty, not an unfinished comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

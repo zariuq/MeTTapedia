@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualShapePotential
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverBindingProgress
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualShapePotential
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverBindingProgress
 
 /-!
 # Recovered bindings decrease shape work
@@ -8,6 +10,8 @@ The stored recovery equation identifies the selected shape image with the
 recovered body's shape. Thus the actual binding fixes every shape model.
 Its support proof removes one positive image from the active finite sum.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

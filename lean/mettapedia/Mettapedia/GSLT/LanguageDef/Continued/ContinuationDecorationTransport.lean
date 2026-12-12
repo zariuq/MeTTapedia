@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecorationValidation
-import Mettapedia.GSLT.LanguageDef.CostFunctor
+module
+
+public import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecorationValidation
+public import Mettapedia.GSLT.LanguageDef.CostFunctor
 
 /-!
 # Transport of finite continuation decorations
@@ -9,6 +11,9 @@ Their parameter indices, schema variables and binder metadata are retained.
 This supplies the finite-bundle action over existing continued theory maps;
 it does not assert operational preservation for a generated cost language.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

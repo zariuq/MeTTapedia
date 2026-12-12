@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86FailureHandler
+module
+
+public import Mettapedia.Machines.TIsa.X86FailureHandler
 
 /-!
 # Successful t-ISA return through the epilogue boundary
@@ -10,6 +12,9 @@ its value, byte footprint, unchanged flags and preservation of loaded code.
 The source register, canonical placement and patched destination are parameters.
 The public stack-restoring epilogue and complete call remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false

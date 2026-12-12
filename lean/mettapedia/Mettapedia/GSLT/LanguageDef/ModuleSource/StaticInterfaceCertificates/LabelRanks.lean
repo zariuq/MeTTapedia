@@ -1,4 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Lean.Elab.Term.TermElabM
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public meta import Lean.Elab.Term.TermElabM
+
+@[expose] public section
 
 /-! # Certifying distinct declaration labels by their source positions
 
@@ -41,7 +48,7 @@ theorem unique (t : Table) (ss : List String) (h : Matches t 0 ss) : ss.Nodup :=
   distinct t (by simpa only [Matches,List.range_eq_range'] using h)
 
 open Lean Elab Term
-private def tree : Nat → List (String × Nat) → Lean.Expr
+meta def tree : Nat → List (String × Nat) → Lean.Expr
   | 0, _ | _, [] => mkConst ``Table.empty
   | d+1, values =>
     let k := values.length/2
@@ -51,7 +58,7 @@ private def tree : Nat → List (String × Nat) → Lean.Expr
         (tree d (values.take k)) (tree d after)
 
 scoped syntax (name := rankView) "module_label_ranks% " term:max : term
-@[term_elab rankView] unsafe def elabRank : TermElab := fun stx _ => do
+@[term_elab rankView] meta unsafe def elabRank : TermElab := fun stx _ => do
   let `(module_label_ranks% $source:term) := stx | throwUnsupportedSyntax
   let type := mkApp (mkConst ``List [Level.zero]) (mkConst ``String)
   let e ← elabTermEnsuringType source type
@@ -63,7 +70,7 @@ scoped syntax (name := rankView) "module_label_ranks% " term:max : term
 combined with the others. Quoting the proposed labels does not validate
 the source: the resulting proposition must still have the target type. -/
 scoped syntax (name := ranksChecked) "module_distinct_labels% " term:max " using " term:max : term
-@[term_elab ranksChecked] unsafe def elabDistinct : TermElab := fun stx _ => do
+@[term_elab ranksChecked] meta unsafe def elabDistinct : TermElab := fun stx _ => do
   let `(module_distinct_labels% $source:term using $candidate:term) := stx | throwUnsupportedSyntax
   let strings := mkApp (mkConst ``List [Level.zero]) (mkConst ``String)
   let src ← elabTermEnsuringType source strings
@@ -85,3 +92,5 @@ scoped syntax (name := ranksChecked) "module_distinct_labels% " term:max " using
   return mkApp3 (mkConst ``unique) table tail proof
 
 end Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterface.LabelRanks
+
+end

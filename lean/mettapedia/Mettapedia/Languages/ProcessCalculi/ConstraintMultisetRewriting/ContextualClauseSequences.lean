@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldCompilerSteps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldCompilerSteps
 
 /-!
 # Finite authored clause sequences and their independent execution relations
@@ -13,6 +15,8 @@ These sequences are a resolved finite program fragment. They introduce no
 textual scope policy, evaluator callback, search-order default or recursion
 semantics.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

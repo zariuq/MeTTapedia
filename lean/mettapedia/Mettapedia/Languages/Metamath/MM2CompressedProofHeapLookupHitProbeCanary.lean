@@ -1,8 +1,16 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofHeapLookupCanary
-import Mettapedia.Languages.Metamath.MM2CompressedProofDirectAssertionOrder
-import Mettapedia.Languages.Metamath.MM2CompressedProofCursorAfterProofScheduling
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeOrderAssertionCanary
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveInertScheduling
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofHeapLookupCanary
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDirectAssertionOrder
+public import Mettapedia.Languages.Metamath.MM2CompressedProofCursorAfterProofScheduling
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeOrderAssertionCanary
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveInertScheduling
+import Std.Data.String.ToNat
+import all Init.Data.Repr
+import all Init.Data.String.Basic
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

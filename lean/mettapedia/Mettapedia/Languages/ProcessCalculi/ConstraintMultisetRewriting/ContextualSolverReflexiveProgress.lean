@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverCases
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualReflexiveProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverMeasure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverCases
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualReflexiveProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverMeasure
 
 /-!
 # Located reflexivity strictly lowers structural queue weight
@@ -9,6 +11,8 @@ Dropping an identical equation retains both queue portions unchanged. The
 candidate remains its own residual model; its active image and parameter
 costs cannot increase, and the removed pair has positive tree weight.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

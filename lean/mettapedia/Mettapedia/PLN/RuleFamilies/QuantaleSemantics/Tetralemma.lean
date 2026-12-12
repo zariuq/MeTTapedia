@@ -1,7 +1,9 @@
-import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.TwistNegation
-import Mettapedia.GSLT.Logic.KripkeFixedPoint
-import Mettapedia.Logic.TheoryModel.DegenerateTop
-import Mettapedia.Logic.TheoryModel.TwoTruths
+module
+
+public import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.TwistNegation
+public import Mettapedia.GSLT.Logic.KripkeFixedPoint
+public import Mettapedia.Logic.TheoryModel.DegenerateTop
+public import Mettapedia.Logic.TheoryModel.TwoTruths
 
 /-!
 # The four corners at the extremes of the theory lattice
@@ -48,6 +50,8 @@ References: J. M. Dunn, *Intuitive semantics for first-degree entailments and
 "coupled trees"* (1976); G. Priest, *The Logic of the Catuskoti* (2010); Nāgārjuna,
 *Mūlamadhyamakakārikā* I.1 and XXII.11.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

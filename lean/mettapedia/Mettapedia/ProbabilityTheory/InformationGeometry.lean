@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.InformationGeometry.FiniteFisherCoarseGraining
+module
+
+public import Mettapedia.ProbabilityTheory.InformationGeometry.FiniteFisherCoarseGraining
 
 /-!
 # Information geometry

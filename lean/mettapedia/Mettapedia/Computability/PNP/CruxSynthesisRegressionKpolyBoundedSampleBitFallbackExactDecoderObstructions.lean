@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackExactVisibleRecoveryObstructions
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackExactVisibleRecoveryObstructions
 
 /-!
 # Regression checks for PNP Kpoly bounded-sample anchors: exact-decoder ERM obstruction checks
@@ -7,6 +9,8 @@ This module is part of the decomposed bounded-sample Kpoly regression ledger.
 It keeps the historical `CruxSynthesisRegression` theorem namespace while
 separating checks by mathematical role.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

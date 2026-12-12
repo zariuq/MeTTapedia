@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.ExactTransitions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.ExactTransitions
 
 /-!
 # Codes over several locals, with unknowns applied to lists of locals, as frames
@@ -20,6 +22,8 @@ The model is untyped: the universe questions of the dependent fibre are those of
 Positive examples: the identity assignment acts trivially (`act_id`), and a body over two parameters applied to
 `[x, y]` reads `x` for parameter 0 and `y` for parameter 1. Negative examples are in `MillerControls`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

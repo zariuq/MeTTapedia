@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Examples.TypedPremiseOutput
+module
+
+public import Mettapedia.GSLT.Examples.TypedPremiseOutput
 
 /-!
 # Binding admission does not imply sorted execution
@@ -12,6 +14,9 @@ control. A preservation theorem must use schema typing as well as the binding
 and premise contracts.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Examples.ScopedExecutionSortingBoundary
 
 open Mettapedia.GSLT.LanguageDef
@@ -23,14 +28,14 @@ open Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
 
 set_option autoImplicit false
 
-private abbrev rawLanguage : LanguageDef :=
+abbrev rawLanguage : LanguageDef :=
   Mettapedia.OSLF.MeTTaIL.ScopedRuleRegression.declaredPremiseLanguage
 
-private abbrev rawRule : RewriteRule :=
+abbrev rawRule : RewriteRule :=
   Mettapedia.OSLF.MeTTaIL.ScopedRuleRegression.premiseRule
 
-private def input : Pattern := .apply "f" [.apply "a" []]
-private def output : Pattern := .lambda none (.apply "a" [])
+def input : Pattern := .apply "f" [.apply "a" []]
+def output : Pattern := .lambda none (.apply "a" [])
 
 theorem raw_input_typed :
     HasType rawLanguage FreeTypeContext.empty [] input (.base "Term") :=

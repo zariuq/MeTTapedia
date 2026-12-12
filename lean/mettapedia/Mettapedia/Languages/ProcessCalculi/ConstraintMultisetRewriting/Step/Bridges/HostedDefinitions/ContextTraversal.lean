@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ContextRewrites
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ContextRewrites
 
 /-!
 # Traversing every existing directed computation context by actual source rules
@@ -7,6 +9,9 @@ The proof follows the original intrinsically scoped Context. Encoded bodies
 under binders retain their changed ambient arity. Only forward availability
 is asserted under added rules; reflection needs the fixed-program phase laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

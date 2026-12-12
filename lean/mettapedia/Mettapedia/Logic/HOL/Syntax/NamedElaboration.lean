@@ -1,4 +1,7 @@
-import Mettapedia.Logic.HOL.Syntax.Term
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Logic.HOL.Syntax.Term
 
 /-!
 # Named elaboration for intrinsically typed higher-order terms
@@ -21,6 +24,8 @@ decorations.  Alpha-related terms therefore elaborate to exactly the same
 intrinsic term.  Shadowing and a capture-shaped negative control show why the
 resolution premise is essential.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -110,7 +115,8 @@ inductive NamedTerm (Base : Type uBase) (VarName : Type uVarName)
       (body : NamedTerm Base VarName ConstName)
   | existsE (binder : VarName) (domain : Ty Base)
       (body : NamedTerm Base VarName ConstName)
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Logic.HOL.NamedElaboration.NamedTerm
+deriving instance DecidableEq for _root_.Mettapedia.Logic.HOL.NamedElaboration.NamedTerm
 
 /-- One intrinsically typed constant with its type hidden existentially. -/
 abbrev SomeConst {Base : Type uBase}
@@ -131,7 +137,8 @@ inductive Error (Base : Type uBase) (VarName : Type uVarName)
   | unknownConstant (name : ConstName)
   | expectedFunction (actual : Ty Base)
   | typeMismatch (expected actual : Ty Base)
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Logic.HOL.NamedElaboration.Error
+deriving instance DecidableEq for _root_.Mettapedia.Logic.HOL.NamedElaboration.Error
 
 /-- An intrinsic term together with its inferred type. -/
 structure SomeTerm {Base : Type uBase} (Const : Ty Base -> Type uConst)

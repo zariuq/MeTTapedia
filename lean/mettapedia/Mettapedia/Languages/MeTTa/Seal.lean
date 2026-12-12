@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.Seal.Capability
-import Mettapedia.Languages.MeTTa.Seal.Observation
-import Mettapedia.Languages.MeTTa.Seal.Abstraction
-import Mettapedia.Languages.MeTTa.Seal.Eliminability
-import Mettapedia.Languages.MeTTa.Seal.ClosedResolver
+module
+
+public import Mettapedia.Languages.MeTTa.Seal.Capability
+public import Mettapedia.Languages.MeTTa.Seal.Observation
+public import Mettapedia.Languages.MeTTa.Seal.Abstraction
+public import Mettapedia.Languages.MeTTa.Seal.Eliminability
+public import Mettapedia.Languages.MeTTa.Seal.ClosedResolver
+
+@[expose] public section
 
 /-!
 # Seals
@@ -41,3 +45,5 @@ theorem-level instance: inspection returns the retained judgment, instantiation
 is a separate inference, and theories are identified exactly and joined only
 along checked maps.
 -/
+
+end

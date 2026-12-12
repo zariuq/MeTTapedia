@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Memo.Recursion
-import Mettapedia.Computability.CellularAutomata.Wolfram
-import Mathlib.Data.Finset.Prod
+module
+
+public import Mettapedia.GSLT.Memo.Recursion
+public import Mettapedia.Computability.CellularAutomata.Wolfram
+public import Mathlib.Data.Finset.Prod
 
 /-!
 # Doubling: `2 ^ k` steps of a deterministic step, memoized
@@ -31,6 +33,8 @@ two keys compares a number and an identity (`key`). Counts:
 * **Positive**: Rule 110 on the same ring repeats after two states with period two (`rule110_ring4_orbit`); at
   `k = 20` the table evaluates at most 84 bodies, against `2 ^ 21 - 1` without it (`rule110_ring4_cost`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

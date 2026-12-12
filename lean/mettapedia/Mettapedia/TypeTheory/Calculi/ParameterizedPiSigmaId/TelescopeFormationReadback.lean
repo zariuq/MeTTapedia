@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TelescopeAbstraction
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TelescopeAbstraction
 
 /-!
 # Recovering telescope formation from its closed product type
@@ -10,6 +12,8 @@ retains the body universe supplied by Pi formation; it does not identify it
 with the universe of the complete closed product. No normalization or
 conversion-boundary premise is required for this syntactic inversion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

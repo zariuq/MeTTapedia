@@ -1,0 +1,13 @@
+; coq_software_foundations/plf-current/Sub.v: subtyping. Types: top, bool, base, (arrow S T).
+; (arrow-below U V1 V2) is the conclusion of sub_inversion_arrow: U is an arrow type whose argument type is
+; above V1 and whose result type is below V2.
+(family subtype (more S_Refl (more S_Trans (more S_Top (more S_Arrow end)))))
+(family arrow-below (more arrow-below-is end))
+(family eq (more refl end))
+(constructor S_Refl subtype end (subtype $T $T))
+(constructor S_Trans subtype (more (subtype $S $U) (more (subtype $U $T) end)) (subtype $S $T))
+(constructor S_Top subtype end (subtype $S top))
+(constructor S_Arrow subtype (more (subtype $T1 $S1) (more (subtype $S2 $T2) end)) (subtype (arrow $S1 $S2) (arrow $T1 $T2)))
+(constructor arrow-below-is arrow-below (more (subtype $V1 $U1) (more (subtype $U2 $V2) end))
+  (arrow-below (arrow $U1 $U2) $V1 $V2))
+(constructor refl eq end (eq $x $x))

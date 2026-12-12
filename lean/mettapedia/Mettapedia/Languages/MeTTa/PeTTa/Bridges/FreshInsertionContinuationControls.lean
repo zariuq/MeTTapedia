@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshInsertionRank
-import Mettapedia.Tools.KernelReflexivity
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshInsertionRank
+public import Mettapedia.Tools.KernelReflexivity
 
 /-! Recursive insertion distinguishes callback answers, fresh entries and
 published state. A complete two-node source cycle exercises the guard. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

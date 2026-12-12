@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.GraphRelations
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Hosting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.GraphRelations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Hosting
 
 /-!
 # Weak correspondences to the evaluation of relation conditions, on the step
@@ -13,6 +15,9 @@ bag, with the potential and the observation of the bag it reads as (`liftWeak_po
 This is `Machines.Branching.liftWeak` for rules with relation conditions: range-restricted, with guards for checks and
 no collected rows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

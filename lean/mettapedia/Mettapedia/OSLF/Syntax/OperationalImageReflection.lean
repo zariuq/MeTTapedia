@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.LambdaEventImageMultiplicity
-import Mathlib.CategoryTheory.Discrete.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.LambdaEventImageMultiplicity
+public import Mathlib.CategoryTheory.Discrete.Basic
 
 /-!
 # Reflecting reductions through operational graph maps
@@ -14,6 +16,9 @@ These are strict operational comparison laws. They provide the graph-level
 part of a context-sensitive theory morphism; preserving redex labels and
 observer structure requires additional data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -233,30 +238,30 @@ namespace NoninjectiveControl
 binding, equations and implementation details. -/
 abbrev Index : Type := Discrete PUnit
 
-private abbrev boolStates : Index ⥤ Type :=
+abbrev boolStates : Index ⥤ Type :=
   (Functor.const Index).obj Bool
 
-private abbrev unitStates : Index ⥤ Type :=
+abbrev unitStates : Index ⥤ Type :=
   (Functor.const Index).obj PUnit
 
-private abbrev oneEvent : Index ⥤ Type :=
+abbrev oneEvent : Index ⥤ Type :=
   (Functor.const Index).obj PUnit
 
-private def falseEndpoint : oneEvent ⟶ boolStates where
+def falseEndpoint : oneEvent ⟶ boolStates where
   app _ := TypeCat.ofHom (fun _ => false)
   naturality _ _ _ := by
     apply ConcreteCategory.hom_ext
     intro event
     rfl
 
-private def unitEndpoint : oneEvent ⟶ unitStates where
+def unitEndpoint : oneEvent ⟶ unitStates where
   app _ := TypeCat.ofHom (fun _ => PUnit.unit)
   naturality _ _ _ := by
     apply ConcreteCategory.hom_ext
     intro event
     rfl
 
-private def collapseStates : boolStates ⟶ unitStates where
+def collapseStates : boolStates ⟶ unitStates where
   app _ := TypeCat.ofHom (fun _ => PUnit.unit)
   naturality _ _ _ := by
     apply ConcreteCategory.hom_ext
@@ -293,7 +298,7 @@ theorem collapse_endpointCover : EndpointCover collapse := by
   intro X event
   exact ⟨event, rfl⟩
 
-private def stage : Index := Discrete.mk PUnit.unit
+def stage : Index := Discrete.mk PUnit.unit
 
 /-- The target has the sole possible pair as a reduction. -/
 theorem target_step :

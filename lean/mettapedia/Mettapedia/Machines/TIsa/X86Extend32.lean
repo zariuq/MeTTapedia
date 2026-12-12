@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86Move32
+module
+
+public import Mettapedia.Machines.TIsa.X86Move32
 
 /-!
 # Original register MOVSXD at opcode 63
@@ -7,6 +9,9 @@ The pinned model names this handler x86_movsx. It reads the low 32 bits,
 checks length, sign extends into the destination and advances RIP. The full
 original definition is retained; unrelated handlers remain explicit parameters.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 section

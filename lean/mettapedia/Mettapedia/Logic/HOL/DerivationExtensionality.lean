@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Derivation
-import Mettapedia.Logic.HOL.Syntax.ConstMap
+module
+
+public import Mettapedia.Logic.HOL.Derivation
+public import Mettapedia.Logic.HOL.Syntax.ConstMap
 
 /-!
 # Extensional Higher-Order Logic Derivations & Functorial Syntax Transport
@@ -25,6 +27,8 @@ through a single typed syntactic-action functoriality theorem
   *J. Automated Reasoning* 49(2):141–159 (2012) (context-indexed traversals and
   functoriality over typed syntax).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

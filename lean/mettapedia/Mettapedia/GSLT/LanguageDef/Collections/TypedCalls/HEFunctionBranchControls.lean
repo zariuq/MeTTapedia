@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFunctionBranchComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFunctionBranchComposition
 
 /-!
 # Operator branches with distinct real binding records
@@ -7,6 +9,8 @@ The fixtures retain nonempty records, rather than using one empty frame for
 every operator alternative. Independent presentation certificates and the
 actual native readout establish the frame relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

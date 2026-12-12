@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Correctness
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Correctness
 
 /-!
 # Historical HE certificate interface
@@ -13,3 +15,5 @@ Independent source evidence and actual selected-frame invocation are connected
 in `RecursiveSemanticSoundness`. First-success source admission remains an
 explicitly separate evaluation policy.
 -/
+
+@[expose] public section

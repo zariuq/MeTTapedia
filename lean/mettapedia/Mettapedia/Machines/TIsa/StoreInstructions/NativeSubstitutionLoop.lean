@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionBody
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionBody
 
 /-!
 # Fetched graph substitution over the original arena
@@ -8,6 +10,9 @@ staged length. Newly built nodes therefore cannot become new
 inputs to the same substitution. The loop finishes with a
 complete handle map but does not publish a different agenda.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -206,7 +211,7 @@ theorem fetched_substitute (other : OtherOpcodeHandlers) (extra : OtherTwoByteHa
 
 namespace Examples
 
-private def sharedSource : PackedTerms.Arena :=
+def sharedSource : PackedTerms.Arena :=
   ⟨#[⟨⟨0, 7⟩, 0, 0⟩, ⟨⟨1, 42⟩, 0, 0⟩, ⟨⟨2, 1⟩, 0, 2⟩, ⟨⟨2, 2⟩, 2, 2⟩], #[0, 1, 2, 2]⟩
 
 /-- Two uses of a changed child still name one child, while
@@ -218,7 +223,7 @@ theorem sharing_does_not_erase_an_edge_occurrence :
     some (6, #[0, 1, 2, 2, 1, 1, 4, 4], #[1, 1, 4, 5]) := by
   decide +kernel
 
-private def forwardSource : PackedTerms.Arena :=
+def forwardSource : PackedTerms.Arena :=
   ⟨#[⟨⟨2, 1⟩, 0, 1⟩, ⟨⟨1, 42⟩, 0, 0⟩], #[1]⟩
 
 theorem future_map_entry_is_not_an_input :

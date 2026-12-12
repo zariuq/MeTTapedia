@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveCaseElaboration
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Syntax
-import Mettapedia.OSLF.MeTTaIL.Match
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveCaseElaboration
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Match
+import all Init.Prelude
+import all Init.Data.Repr
 
 /-!
 # Finite named operation expressions for constructor-clause elaboration
@@ -15,6 +19,9 @@ Symbol templates are source-expansion data, not inference rules or opaque
 proof constants. Their connection to a selected source library is separate
 from the generic resolution and substitution laws here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

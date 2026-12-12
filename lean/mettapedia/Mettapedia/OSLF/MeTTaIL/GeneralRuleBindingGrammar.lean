@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.RuleBinding
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+module
+
+public import Mettapedia.OSLF.MeTTaIL.RuleBinding
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 
 /-!
 # Grammar-derived contextual metavariable declarations
@@ -11,6 +13,8 @@ collection tail receives its collection type rather than its element type.
 All occurrences of one metavariable must agree on both result and dependency
 sorts. Missing or ambiguous grammar information remains unresolved.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

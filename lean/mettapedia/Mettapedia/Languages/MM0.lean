@@ -1,34 +1,36 @@
-import Mettapedia.Languages.MM0.SyntaxSpec
-import Mettapedia.Languages.MM0.SealedInference
-import Mettapedia.Languages.MM0.CheckingDiscipline
-import Mettapedia.Languages.MM0.ArtifactBundle
-import Mettapedia.Languages.MM0.MeTTa
-import Mettapedia.Languages.MM0.Kernel.DefinitionFreeConversion
-import Mettapedia.Languages.MM0.Kernel.VacuousDummies
-import Mettapedia.Languages.MM0.Kernel.SubstitutionStability
-import Mettapedia.Languages.MM0.Translation.FirstOrderTyping
-import Mettapedia.Languages.MM0.Translation.FirstOrderConversion
-import Mettapedia.Languages.MM0.Translation.FirstOrderRules
-import Mettapedia.Languages.MM0.Translation.FirstOrderBasePresentation
-import Mettapedia.Languages.MM0.Translation.FirstOrderAdmission
-import Mettapedia.Languages.MM0.Translation.FirstOrderSession
-import Mettapedia.Languages.MM0.Translation.FirstOrderControls
-import Mettapedia.Languages.MM0.Translation.FirstOrderFragmentControls
-import Mettapedia.Languages.MM0.Translation.FirstOrderPropositionalMeaning
-import Mettapedia.Languages.MM0.Translation.FirstOrderHOLMeaning
-import Mettapedia.Languages.MM0.Translation.FirstOrderModalMeaning
-import Mettapedia.Languages.MM0.Translation.FirstOrderUniversality
-import Mettapedia.Languages.MM0.Kernel.ProofComplexity
-import Mettapedia.Languages.MM0.Formats.MMB.MachineCost
-import Mettapedia.Languages.MM0.Translation.CertificateSimulation
-import Mettapedia.Languages.MM0.Translation.CertificateEquivalence
-import Mettapedia.Languages.MM0.Translation.UniversalTraceBound
-import Mettapedia.Languages.MM0.Translation.CalculusSimulation
-import Mettapedia.Languages.MM0.Translation.DerivationWeight
-import Mettapedia.Languages.MM0.Translation.LemmaSimulation
-import Mettapedia.Languages.MM0.PeanoEquationalFragment
-import Mettapedia.Languages.MM0.RewriteRung
-import Mettapedia.Languages.MM0.PeanoRewriteRung
+module
+
+public import Mettapedia.Languages.MM0.SyntaxSpec
+public import Mettapedia.Languages.MM0.SealedInference
+public import Mettapedia.Languages.MM0.CheckingDiscipline
+public import Mettapedia.Languages.MM0.ArtifactBundle
+public import Mettapedia.Languages.MM0.MeTTa
+public import Mettapedia.Languages.MM0.Kernel.DefinitionFreeConversion
+public import Mettapedia.Languages.MM0.Kernel.VacuousDummies
+public import Mettapedia.Languages.MM0.Kernel.SubstitutionStability
+public import Mettapedia.Languages.MM0.Translation.FirstOrderTyping
+public import Mettapedia.Languages.MM0.Translation.FirstOrderConversion
+public import Mettapedia.Languages.MM0.Translation.FirstOrderRules
+public import Mettapedia.Languages.MM0.Translation.FirstOrderBasePresentation
+public import Mettapedia.Languages.MM0.Translation.FirstOrderAdmission
+public import Mettapedia.Languages.MM0.Translation.FirstOrderSession
+public import Mettapedia.Languages.MM0.Translation.FirstOrderControls
+public import Mettapedia.Languages.MM0.Translation.FirstOrderFragmentControls
+public import Mettapedia.Languages.MM0.Translation.FirstOrderPropositionalMeaning
+public import Mettapedia.Languages.MM0.Translation.FirstOrderHOLMeaning
+public import Mettapedia.Languages.MM0.Translation.FirstOrderModalMeaning
+public import Mettapedia.Languages.MM0.Translation.FirstOrderUniversality
+public import Mettapedia.Languages.MM0.Kernel.ProofComplexity
+public import Mettapedia.Languages.MM0.Formats.MMB.MachineCost
+public import Mettapedia.Languages.MM0.Translation.CertificateSimulation
+public import Mettapedia.Languages.MM0.Translation.CertificateEquivalence
+public import Mettapedia.Languages.MM0.Translation.UniversalTraceBound
+public import Mettapedia.Languages.MM0.Translation.CalculusSimulation
+public import Mettapedia.Languages.MM0.Translation.DerivationWeight
+public import Mettapedia.Languages.MM0.Translation.LemmaSimulation
+public import Mettapedia.Languages.MM0.PeanoEquationalFragment
+public import Mettapedia.Languages.MM0.RewriteRung
+public import Mettapedia.Languages.MM0.PeanoRewriteRung
 
 /-!
 # MM0 theories, checking semantics, and language-definition translations
@@ -194,3 +196,5 @@ without bound or dummy variables. It has no object binders and no implicit
 computation. The whole-run path uses the consolidated PeTTa GSLT; it is
 not an assertion that a rewrite-only syntax language executes the checker.
 -/
+
+@[expose] public section

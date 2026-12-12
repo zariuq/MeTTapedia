@@ -1,6 +1,8 @@
-import Mathlib.Data.List.Forall2
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeArrival
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawPublicReports
+module
+
+public import Mathlib.Data.List.Forall2
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeArrival
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawPublicReports
 
 /-!
 # The range word closes in the outer caller's scope
@@ -10,6 +12,8 @@ read. At the outer site the reached parent determines the final
 marked readout and surviving bindings. The agenda appends that
 occurrence only at a publication boundary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

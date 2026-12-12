@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsQuantum
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAmplitudeGather
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAmplitudeControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsQuantum
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAmplitudeGather
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAmplitudeControls
 
 /-!
 # Attention with phase: routes that cancel, and a commit guard that never reports dark falsely
@@ -48,6 +50,9 @@ reports the record-respecting weight.
   is dark, and then the record-respecting readout is `0`.
 * **A client inserting a path refuses the commit** (`commit_refuses_insertion`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

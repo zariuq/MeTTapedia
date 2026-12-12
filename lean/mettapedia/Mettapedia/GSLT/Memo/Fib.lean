@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Memo.Recursion
-import Mathlib.Data.Nat.Fib.Basic
+module
+
+public import Mettapedia.GSLT.Memo.Recursion
+public import Mathlib.Data.Nat.Fib.Basic
 
 /-!
 # Naive `fib`, memoized
@@ -12,6 +14,8 @@ import Mathlib.Data.Nat.Fib.Basic
   evaluated, and there are at most two lookups per evaluation and one more (`fill_cost`): at most 41 evaluations
   and 83 lookups at `n = 40`, against the repro's 41 misses and 79 lookups (38 hits).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

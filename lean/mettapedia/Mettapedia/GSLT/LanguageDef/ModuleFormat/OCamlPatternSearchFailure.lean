@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternPlanCoverage
-import Mettapedia.OSLF.MeTTaIL.Complete.DeepRoot
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternPlanCoverage
+public import Mettapedia.OSLF.MeTTaIL.Complete.DeepRoot
 
 /-! Source pattern failure agrees with empty publication of a completed
 actual root search. Pending work cannot certify failure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

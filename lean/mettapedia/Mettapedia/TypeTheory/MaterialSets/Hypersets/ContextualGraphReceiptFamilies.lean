@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualRealizedGraphs
-import Mettapedia.TypeTheory.ContextualSmallFamilyUniverse
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualRealizedGraphs
+public import Mettapedia.TypeTheory.ContextualSmallFamilyUniverse
 
 /-!
 # Literal member families in the varying contextual graph universe
@@ -14,6 +16,9 @@ Literal receipts and future matching evidence have distinct roles.
 Reading a literal receipt yields material membership evidence; this does
 not assert that arbitrary dependent consumers descend through matching.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFlow
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseTyping
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFlow
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseTyping
 
 /-!
 # Total occurrence projections for dependency-free captures
@@ -9,6 +11,9 @@ values. A dependency-free value can therefore be read under any additional
 binder prefix. Structural matching preserves this invariant, including
 provider outputs and collection-rest captures.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Causality.ResourceInteraction
-import Mathlib.Data.Multiset.UnionInter
-import Mettapedia.GSLT.Dynamics.InteractionEventValuation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionFibration
+module
+
+public import Mettapedia.GSLT.Causality.ResourceInteraction
+public import Mathlib.Data.Multiset.UnionInter
+public import Mettapedia.GSLT.Dynamics.InteractionEventValuation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionFibration
 
 /-!
 # Linear-effect analysis for native interaction
@@ -19,6 +21,9 @@ specialization reads its effect description directly from `CostedEvent`, then
 converts a successful generic certificate into the product-factorization and
 WorkSpan interface of `NativeInteractionFibration`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.NativeInteractionEffectAnalysis
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.InteractionTypes.Facets
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.InteractionTypes.Facets
 
 /-!
 # Which runs can falsify a read: the read's polarity decides
@@ -43,6 +45,9 @@ Each condition is necessary for some read of its shape: one make falsifies absen
 So a read's quantifier polarity says what keeps it true: an existential read asks only that its
 own witnesses stay, and a universal read asks that nobody else can make at its names.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

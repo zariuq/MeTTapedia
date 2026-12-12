@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TptpFofCnfOfficialSerializationPlan
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpFofCnfOfficialSerializationPlan
 
 /-!
 # Reference semantics for allocated CNF to official TPTP AST
@@ -13,6 +15,9 @@ annotated CNF formula.  That identity map is the later reconstruction seam for
 TSTP parent references; it is not hidden in source text or recomputed from
 spellings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

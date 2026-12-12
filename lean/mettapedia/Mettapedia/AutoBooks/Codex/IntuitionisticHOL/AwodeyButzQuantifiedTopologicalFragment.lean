@@ -1,5 +1,9 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzPropositionalFragment
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzQuantifiedFragment
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzPropositionalFragment
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzQuantifiedFragment
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

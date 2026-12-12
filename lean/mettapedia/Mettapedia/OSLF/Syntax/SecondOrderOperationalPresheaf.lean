@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SecondOrderEquationModelNaturality
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionModels
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderEquationModelNaturality
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionModels
 
 /-!
 # Free conditional-rule evidence over authored equation contexts
@@ -13,6 +15,9 @@ the actual authored operations, equations and conditional rule constructors.
 This is an operational presheaf. A universal property for the additional
 finite-limit and chosen function-object structure is a separate theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

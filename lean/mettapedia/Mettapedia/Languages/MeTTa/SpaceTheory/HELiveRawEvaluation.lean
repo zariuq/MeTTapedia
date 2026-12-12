@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.ExpressionCollection.Completed
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.ExpressionCollection.Completed
+
+@[expose] public section
 
 /-!
 # Completed live HE evaluation on the Transform step
@@ -152,3 +156,5 @@ theorem interpreted_entry_completion_iff {env : Environment Context World} {poli
 #print axioms interpreted_entry_completion_iff
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.Probabilistic.Completion
-import Mettapedia.GSLT.Distinction.Probabilistic.Domination
+module
+
+public import Mettapedia.GSLT.Distinction.Probabilistic.Completion
+public import Mettapedia.GSLT.Distinction.Probabilistic.Domination
 
 /-!
 # Domination for probabilistic GSLTs with refusal
@@ -29,6 +31,9 @@ its metric is that of its stopped completion (`Completion.behaviouralMetric`).
   while their behavioural metric is at least `c / 2` and they are not
   Larsen–Skou bisimilar.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MM0.Presentation.DefinitionData
-import Mettapedia.Languages.MM0.Presentation.InstantiationCorrespondence
-import Mettapedia.Languages.MM0.Presentation.FreshDummiesCorrespondence
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramInsertion
+module
+
+public import Mettapedia.Languages.MM0.Presentation.DefinitionData
+public import Mettapedia.Languages.MM0.Presentation.InstantiationCorrespondence
+public import Mettapedia.Languages.MM0.Presentation.FreshDummiesCorrespondence
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramInsertion
 
 /-!
 # Authored MM0 definition unfolding
@@ -12,6 +14,9 @@ The only new traversal constructs bound-variable images from natural indices.
 All other computation reuses existing authored equation components.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MM0.Presentation.ComputationalDefinitions
@@ -19,8 +24,6 @@ namespace Mettapedia.Languages.MM0.Presentation.ComputationalDefinitions
 open Kernel ComputationalContext ComputationalArguments ComputationalTyping
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 
-private def c (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
-private def v (name : String) : Term := .var name
 
 def unfoldingEquations : Program := [
   ⟨"variable-images", "mm0:variable-images", [v "images"],
@@ -100,7 +103,7 @@ theorem fresh_reused (head : String) (called : head ∈ ComputationalFreshDummie
   have inserted := (Applies.insert_iff argumentProgram ComputationalFreshDummies.freshEquations middle
     computationalHost (by
       dsimp [middle]
-      simp only [ComputationalFreshDummies.freshEquations, encodeBinder, encodeDependencies,
+      simp only [ComputationalFreshDummies.freshEquations, encodeBinder, encodeDependencies_eq_sort,
         encodeNaturals, Finset.sort_empty]
       decide) head called _ _).mpr run
   have used : head ∈ (argumentProgram ++ middle ++ ComputationalFreshDummies.freshEquations).calledHeads := by
@@ -113,7 +116,7 @@ theorem fresh_reused (head : String) (called : head ∈ ComputationalFreshDummie
     (naturalLookupProgram ++ unfoldingEquations) computationalHost
     (by
       dsimp [middle]
-      simp only [ComputationalFreshDummies.freshEquations, encodeBinder, encodeDependencies,
+      simp only [ComputationalFreshDummies.freshEquations, encodeBinder, encodeDependencies_eq_sort,
         encodeNaturals, Finset.sort_empty]
       decide) head used _ _).mpr inserted
   simpa only [unfoldingProgram, ComputationalInstantiation.instantiationProgram,

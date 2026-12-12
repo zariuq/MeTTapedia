@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.EmptyRootConversion
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.EmptyRootConversion
 
 /-!
 # Distinct variables in empty-root conversion
@@ -7,6 +9,8 @@ The existing empty-root Church--Rosser theorem separates distinct variables.
 The concrete formed identity-premise example is in Examples.IdentityConversionBoundary.
 These generic laws require no particular universe or typing profile.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

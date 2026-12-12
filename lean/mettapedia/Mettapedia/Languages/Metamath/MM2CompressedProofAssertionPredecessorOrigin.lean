@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofContinuousRepresentation
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionContinuous
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofContinuousRepresentation
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionContinuous
 
 /-!
 # Source origin of compact assertion predecessor rows
@@ -10,6 +12,9 @@ boundary proof.  The complete-space theorem is proved from the generic
 canonical/static decomposition, so it does not normalize generated rule
 bodies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

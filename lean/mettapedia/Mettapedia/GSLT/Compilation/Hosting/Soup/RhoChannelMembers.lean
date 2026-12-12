@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoParticipantCounts
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoParticipantCounts
 
 /-! # Channel buckets of a heated closed ρ process
 
 Buckets are keyed by the canonical channel, not the whole input, output,
 body or payload. Their Cartesian product is the exact relation of possible
 partners at that channel before a communication. -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.Hosting.Soup.RhoOccurrenceAlignment
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus

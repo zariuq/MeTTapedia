@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesSort
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesSort
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesSort
+import all Mathlib.Data.Multiset.Defs
 /-!
 # A universe against an unknown of a universe that does not hold it: kernel statements
 
@@ -10,6 +13,9 @@ stuck on it in its first round (`sort_least_stuck`), and the family with the ref
 `narrowStore`, `X ≐ Π (y : Y). Y` at `U1` with `A X : U0, Y : U1`: the top family is stuck on it in its first round
 (`narrow_stuck`), and the store is solvable (`narrow_gap`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

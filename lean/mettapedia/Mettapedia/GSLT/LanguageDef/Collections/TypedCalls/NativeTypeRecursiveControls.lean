@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeRecursiveSafety
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeRecursiveSafety
 
 /-! # Concrete recursive inference and demand controls
 
@@ -6,6 +8,9 @@ The declarations are closed, so the fixture's identity freshener is sufficient.
 Its type expressions contain no arithmetic operation. Actual subtype rounds
 still execute through the source port, including the A-to-B example.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

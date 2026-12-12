@@ -1,8 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedEquationSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedOnceQueryFrame
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedEquationSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedOnceQueryFrame
 
 /-! Returning a named body restores its caller's predicate delimiter in one
 actual scoped step. Bindings, world, allocator and pending work are retained. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

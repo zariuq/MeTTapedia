@@ -1,5 +1,7 @@
-import Mettapedia.Logic.MarkovLogicAbstract
-import Mettapedia.Logic.MarkovLogicInfiniteUniqueness
+module
+
+public import Mettapedia.Logic.MarkovLogicAbstract
+public import Mettapedia.Logic.MarkovLogicInfiniteUniqueness
 
 /-!
 # The Gibbs-to-World-Model Bridge for Infinite Markov Logic Networks
@@ -77,6 +79,9 @@ uniqueness claim is made or could be made.
 - P. Singla and M. Domingos, *Discriminative training of Markov logic networks*,
   AAAI 2005; *Entity resolution with Markov logic*, ICDM 2006.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteWorldModel
 

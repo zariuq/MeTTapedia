@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCStatement
-import Mettapedia.GSLT.LanguageDef.NativeOpsSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCStatement
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSource
 
 /-!
 # Admission of native C declarations
@@ -9,6 +11,9 @@ array typedef and prototype. It consumes the complete header, including a
 matching include guard. Declaration spelling grants no external authority;
 the separate representation check uses the admitted operational interface.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -217,7 +222,7 @@ def representationTypeNames (representation : Representation) : TypeNames :=
   representation.interface.opaques.map (fun opaqueDecl => opaqueDecl.cType.toList) ++
   representation.arrayAliases.map Prod.snd
 
-private def smallHeader :=
+def smallHeader :=
   "#ifndef H\n#define H\n#include \"gslt_native_ops_v1.h\"\ntypedef struct Pair Pair;\nstruct Pair { uint64_t first; bool second; };\nuint64_t f(uint64_t local_x);\n#endif\n".toList
 
 theorem complete_header_layout_retained : headerText? smallHeader = some

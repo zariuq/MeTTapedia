@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesComponentShadowIncoherence
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesComponentShadowIncoherence
 
 /-!
 # Regression tests for component-shadow incoherence
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

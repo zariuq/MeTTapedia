@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
 
 /-!
 # Finite-Horn GSLT projection of calculus language definitions
@@ -13,6 +15,9 @@ side conditions, unsafe external names, non-application judgments, and every
 positive-arity application absent from the derived signature.  Nullary
 constructors remain atoms, as required by the v1 finite-Horn schema.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.InferenceFiniteHornGSLTRender
 
@@ -146,7 +151,7 @@ def renderDefinition? (definition : CalculusLanguageDef) : Option String := do
         "  (equations)\n" ++
         "  (rewrites\n" ++ String.intercalate "\n" rules ++ "\n  ))\n"
 
-private def positiveDefinition : CalculusLanguageDef :=
+def positiveDefinition : CalculusLanguageDef :=
   { name := "PositiveFiniteHorn"
     types := []
     terms := []
@@ -168,7 +173,7 @@ theorem positiveDefinition_renders :
     renderTerms?, safeSymbol, safeVariable, safeToken, safeTokenCharacter,
     integerToken, noDuplicateOperators, isApplication]
 
-private def negativeDefinition : CalculusLanguageDef :=
+def negativeDefinition : CalculusLanguageDef :=
   { name := "NegativeFiniteHorn"
     types := []
     terms := []

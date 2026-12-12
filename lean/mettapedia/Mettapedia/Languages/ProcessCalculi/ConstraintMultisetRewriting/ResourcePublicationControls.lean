@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResourcePublicationFailure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResourcePublicationFailure
 
 /-!
 # Publication controls over actual occurrence resources
@@ -9,6 +11,9 @@ source successor. Other controls distinguish physical-region grouping from
 independent alias snapshots, and complete replacement from a patch that
 accidentally drops an in-region retained read.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.FiniteCoinSourceErasureFoundation
+module
+
+public import Mettapedia.Computability.PNP.FiniteCoinSourceErasureFoundation
 
 /-!
 # Regression checks for finite-coin source erasure
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.FiniteCoinSourceErasureFoundation
 These wrappers pin the grassroots interface that converts balanced finite-coin
 fibers into source erasure facts about output predicates and Boolean decoders.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.FiniteCoinSourceErasureFoundationRegression
 

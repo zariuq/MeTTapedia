@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.EquationKernel.Certificate
-import Mettapedia.Machines.ProductiveCoreAdapters
-import Mettapedia.GSLT.Distinction.SimulationComposition
+module
+
+public import Mettapedia.Languages.MeTTa.EquationKernel.Certificate
+public import Mettapedia.Machines.ProductiveCoreAdapters
+public import Mettapedia.GSLT.Distinction.SimulationComposition
 
 /-!
 # Retained execution of equation certificates
@@ -14,6 +16,8 @@ stored equations; this does not assert HE or PeTTa evaluation semantics.
 uses the complete run from `start`; reusing an arbitrary cached table under
 another theory requires validation and is not licensed by these theorems.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

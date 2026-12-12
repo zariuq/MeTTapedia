@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorCanonicalExtension
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorCanonicalExtension
 
 /-!
 # Transport of independent meanings through a weak closed functor
@@ -13,6 +15,9 @@ isomorphism from the genuine composite interpretation. No compatibility
 with whole expressions is supplied as data. Coherence of this transport and
 the free/forgetful universal construction are separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -47,7 +52,7 @@ abbrev composite : Object signature ⥤ E := Interpretation.functor meanings rea
 private instance composite_lex : PreservesFiniteLimits (composite meanings realization mapping) :=
   comp_preservesFiniteLimits (Interpretation.functor meanings realization) mapping
 
-private instance composite_closed : MonoidalClosedFunctor (composite meanings realization mapping) :=
+instance composite_closed : MonoidalClosedFunctor (composite meanings realization mapping) :=
   CartesianClosedFunctorCoherence.closed_composition (Interpretation.functor meanings realization) mapping
 
 def primitiveImages : AtomicPresentation.PrimitiveImages
@@ -65,7 +70,7 @@ private instance selected_lex : PreservesFiniteLimits (selected meanings realiza
   AtomicPresentation.functor_preservesFiniteLimits (composite meanings realization mapping)
     (primitiveData meanings mapping) (primitiveImages meanings realization mapping)
 
-private instance selected_closed : MonoidalClosedFunctor (selected meanings realization mapping) :=
+instance selected_closed : MonoidalClosedFunctor (selected meanings realization mapping) :=
   AtomicPresentation.functor_closed (composite meanings realization mapping)
     (primitiveData meanings mapping) (primitiveImages meanings realization mapping)
 

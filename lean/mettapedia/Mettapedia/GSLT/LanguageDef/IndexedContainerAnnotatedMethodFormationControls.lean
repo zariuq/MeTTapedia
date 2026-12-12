@@ -1,7 +1,14 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedContainerAnnotatedMethods
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedContainerAnnotatedSubstitution
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedContainerGuardedMethodContexts
-import Mettapedia.GSLT.LanguageDef.IndexedContainerAnnotatedFormationControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedContainerAnnotatedMethods
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedContainerAnnotatedSubstitution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedContainerGuardedMethodContexts
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerAnnotatedFormationControls
+-- kernel decide on CTm equality compares constant names with Lean.Name.beq
+import all Init.Prelude
+-- annotated_context_certificate unfolds proof terms of imported theorems
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateRealizability
+import all Mettapedia.GSLT.LanguageDef.IndexedContainerAnnotatedFormationControls
 
 /-!
 # Formation of an actual indexed source-method interface
@@ -11,6 +18,8 @@ dependent induction hypothesis. The family and motive have distinct universe
 parameters. Constructor and motive variables live in a formed source context;
 no closed datatype model or native case realization is inferred from it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -102,7 +111,7 @@ theorem motive_typed : CTyped theory context (.var 1)
 theorem constructor_typed : CTyped theory context (.var 0)
     (constructorType indexing containers code (types.map (CTm.subst images)) PUnit.unit) := by
   have variableTyped : CTyped theory context (.var 0) ((constructor.rename wk).rename wk) := .var 0
-  simpa only [constructor, constructorType, code, TypeSyntax.map, TypeSyntax.weaken,
+  simpa only [constructor, constructorType, IndexedContainerAnnotatedFormationControls.Indexed.code, TypeSyntax.map, TypeSyntax.weaken,
     types, Indexing.familyAt, indexing, indices, IndexedContainerAnnotatedFormationControls.lengthTerm,
     weakenEnvironment, mapEnvironment, CTm.rename, CTm.subst, images, wk, liftRen,
     Fin.cases_zero, Fin.cases_succ] using variableTyped

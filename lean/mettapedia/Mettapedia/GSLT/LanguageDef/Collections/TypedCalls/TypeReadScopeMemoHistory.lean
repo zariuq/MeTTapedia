@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadScopeMemo
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadScopeMemo
 
 /-!
 # Mixed source-update and type-query histories retain cache validity
@@ -13,6 +15,9 @@ Recursion-depth bounds are proof-only approximation evidence. The trace is
 not a physical work-budget, a native memory-lifetime proof or a claim that
 declining a prepared request exhausts the source language.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

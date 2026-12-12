@@ -1,8 +1,10 @@
-import Mettapedia.PLN.Bridges.HOL.ProvenanceSemiringReadout
-import Mettapedia.PLN.Evidence.EvidentialLedger
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInductionAbductionITVBridge
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionComposition
+module
+
+public import Mettapedia.PLN.Bridges.HOL.ProvenanceSemiringReadout
+public import Mettapedia.PLN.Evidence.EvidentialLedger
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInductionAbductionITVBridge
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionComposition
 
 /-!
 # BinaryEvidence readout for HOL derivation-tree provenance
@@ -13,6 +15,8 @@ formula-level readouts compress the WM-2.5 cost spectrum into a single
 BinaryEvidence envelope.  The evidence carrier is used only as a readout target;
 it is not used as the HOL truth-value algebra.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.BinaryEvidenceReadout
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.AmbientRegions.TwoSpaces
+module
+
+public import Mettapedia.Logic.HostingStyles.AmbientRegions.TwoSpaces
 
 /-!
 # A run in a run: what the inner run sees of the outer space
@@ -24,6 +26,9 @@ So the scoped run is no lexical scope: an inner run is scoped to the ambient
 space, not to the runs around it.  A rewrite that would hand the outer space
 down is stated in the header of `Summary`; it is in neither presentation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

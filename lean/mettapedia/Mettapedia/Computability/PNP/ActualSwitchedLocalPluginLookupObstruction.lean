@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalStructure
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalStructure
 
 /-!
 # PNP grassroots: plug-in lookup obstruction for the actual switched family
@@ -15,6 +17,8 @@ routes only after the manuscript proves that its local lookup tables are exactly
 those constructors' ZAB rules.  A bare finite-alphabet lookup implementation does
 not imply the small predictor-image theorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

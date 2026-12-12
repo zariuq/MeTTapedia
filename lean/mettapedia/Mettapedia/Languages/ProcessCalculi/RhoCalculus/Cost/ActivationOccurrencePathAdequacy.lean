@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationOccurrencePathReadout
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationOccurrencePathScope
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationWholeOccurrenceRHS
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSplitOccurrenceReadout
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationOccurrencePathReadout
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationOccurrencePathScope
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationWholeOccurrenceRHS
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSplitOccurrenceReadout
 
 /-!
 # Occurrencewise adequacy throughout admitted cost execution
@@ -12,6 +14,9 @@ ambient frame; split firings use the existing concrete rho rule. The complete
 source bag is literal, while the whole authored RHS comparison uses the full
 cost structural observer. No path of grouped authored steps is asserted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

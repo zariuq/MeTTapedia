@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FiniteMatrixOperatorBounds
-import Mathlib.Tactic
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FiniteMatrixOperatorBounds
+public import Mathlib.Tactic
 
 /-!
 # Exact finite-float checkpoint matrices
@@ -13,6 +15,8 @@ The bridge deliberately excludes exponent field `255`: infinities and NaNs
 cannot inhabit `FiniteFloat32Word`.  No decimal rendering or floating-point
 spectral routine enters the certificate.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

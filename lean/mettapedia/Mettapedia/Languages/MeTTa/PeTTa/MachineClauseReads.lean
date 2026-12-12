@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.AtomFreshNamespaces
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingDisequality
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.AtomFreshNamespaces
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingDisequality
 
 /-!
 # Joint matching of the machine's clause head and body
@@ -13,6 +15,9 @@ information. The caller and the clause may both contain unknowns.
 These are matching-boundary laws, not the complete machine simulation or a
 proof that a native Space implements schematic-row activation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

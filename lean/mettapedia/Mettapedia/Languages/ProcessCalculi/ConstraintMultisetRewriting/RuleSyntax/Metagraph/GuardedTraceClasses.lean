@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceInterchange
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PrefixExchangeOrbit
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceInterchange
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PrefixExchangeOrbit
 
 /-! # The finite reference is licensed by the actual guarded Transform diamond
 A positive oracle entry carries an executable prefix and a guarded
 two-firing exchange at that prefix. No name for a control state, comparison
 of final stores, or disjointness of writes is substituted for admission.
 The resulting class preserves every observation licensed by TraceInterchange. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedTraceClasses
 open RuleDomains RuleDomains.Interchange RuleDomains.TraceInterchange RulePositions Publication
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

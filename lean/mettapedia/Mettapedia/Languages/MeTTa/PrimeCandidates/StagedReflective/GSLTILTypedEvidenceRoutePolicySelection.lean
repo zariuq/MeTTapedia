@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.GSLTILTypedEvidenceWorldSelection
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.GSLTILTypedEvidenceWorldSelection
 
 /-!
 # Policy-relative reflection for typed proof-world routes
@@ -20,6 +22,9 @@ The fibrewise characterization is a specification theorem.  Runtime admission
 retains a concrete `ReadoutRealization`; it does not use classical existence as
 an executable oracle.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

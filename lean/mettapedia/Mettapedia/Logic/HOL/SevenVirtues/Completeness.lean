@@ -1,9 +1,11 @@
-import Mettapedia.Logic.HOL.TermModel.HenkinCompleteness
-import Mettapedia.Logic.HOL.ProofSyntaxConstantSubstitution
-import Mettapedia.Logic.HOL.ConstantSubstitutionSemantics
-import Mettapedia.Logic.HOL.PropositionalSlice
-import Mathlib.Tactic.DeriveCountable
-import Mathlib.Logic.Equiv.List
+module
+
+public import Mettapedia.Logic.HOL.TermModel.HenkinCompleteness
+public import Mettapedia.Logic.HOL.ProofSyntaxConstantSubstitution
+public import Mettapedia.Logic.HOL.ConstantSubstitutionSemantics
+public import Mettapedia.Logic.HOL.PropositionalSlice
+public import Mathlib.Tactic.DeriveCountable
+public import Mathlib.Logic.Equiv.List
 
 /-!
 # Virtue 5: the proof system is sound and complete for general models
@@ -44,6 +46,8 @@ models: `p ∨ ¬ p` for a propositional constant `p` is true in every Henkin mo
 and not derivable (`incomplete_without_excludedMiddle`, from
 `PropositionalSlice.excludedMiddle_not_provable`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

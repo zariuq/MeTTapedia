@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentShortClosure
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentHereditary
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentStratifiedClosureAnswers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentShortClosure
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentHereditary
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentStratifiedClosureAnswers
 
 /-!
 # The stratified Miller class under an answer for the newest metavariable
@@ -19,6 +21,9 @@ Miller class (`stratifiedMiller_instantiate_newest`):
 * **Stratified annotations**: as in R107, a solution of the instantiated equations before an equation is, composed
   with the answer, a solution of the original equations before it, the solved one included.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

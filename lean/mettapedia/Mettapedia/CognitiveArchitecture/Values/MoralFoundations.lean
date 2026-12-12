@@ -24,7 +24,12 @@ These foundations are like "taste buds" - innate but culturally refined.
 - Graham et al., "Moral Foundations Theory" (2013)
 -/
 
-import Mettapedia.CognitiveArchitecture.Values.Basic
+module
+
+public import Mettapedia.CognitiveArchitecture.Values.Basic
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Values.MoralFoundations
 

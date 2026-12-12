@@ -1,10 +1,24 @@
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
-import Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RulePlanWire
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceSemantics
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobCoverage
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFinishReadout
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
+public import Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RulePlanWire
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceSemantics
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobCoverage
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseFinishReadout
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+
+@[expose] public section
 
 /-!
 # Original scoped rule-job receipts through PeTTa execution
@@ -28,7 +42,7 @@ open Mettapedia.OSLF.MeTTaIL Syntax RuleBinding ScopedRuleMatching GeneralTypedS
 open GeneralExecutionAdmission GeneralRuleJobs
 
 
-private def natural? : Term → Option Nat
+def natural? : Term → Option Nat
   | .natural value => some value
   | _ => none
 
@@ -86,9 +100,9 @@ theorem jobTerm_injective : Function.Injective jobTerm := by
   have decoded := congrArg decodeJob? same
   simpa only [decodeJob?_jobTerm, Option.some.injEq] using decoded
 
-private abbrev assignmentTerm := RuleInstantiationExecution.ScopedCapture.scopedAssignmentTerm
+abbrev assignmentTerm := RuleInstantiationExecution.ScopedCapture.scopedAssignmentTerm
 
-private def assignmentEntry? : Term → Option (String × ContextualValue)
+def assignmentEntry? : Term → Option (String × ContextualValue)
   | .application "Binding" [.string name, value] => do
       pure (name, ← InferenceCettaWire.AuthoredRule.decodeContextualValue? value)
   | _ => none
@@ -107,7 +121,7 @@ def decodeAssignment? (wire : Term) : Option Assignment := decodeList assignment
   intro entry
   simp [assignmentEntry?]
 
-private def decodeBagChoice? : Term → Option GeneralScopedMatchMachine.BagChoice
+def decodeBagChoice? : Term → Option GeneralScopedMatchMachine.BagChoice
   | .application "BagChoice" [path, .natural selected] => do
       pure ⟨← decodeList natural? path, selected⟩
   | _ => none
@@ -128,7 +142,7 @@ def decodeTrace? (wire : Term) : Option (List GeneralScopedMatchMachine.BagChoic
     decodeTrace? (PremiseOperationsExecution.GeneralExecution.traceTerm trace) = some trace :=
   decodeList_encodeList _ _ decodeBagChoice?_bagChoiceTerm trace
 
-private def decodeOriginRow? : Term → Option (Nat × List GeneralScopedMatchMachine.BagChoice)
+def decodeOriginRow? : Term → Option (Nat × List GeneralScopedMatchMachine.BagChoice)
   | .application "ArgumentOrigin" [.natural index, trace] => do
       pure (index, ← decodeTrace? trace)
   | _ => none
@@ -227,7 +241,7 @@ theorem receiptTerm_injective : Function.Injective receiptTerm := by
   have decoded := congrArg decodeReceipt? same
   simpa only [decodeReceipt?_receiptTerm, Option.some.injEq] using decoded
 
-private def decodeOriginRowWith? {Choice : Type} (decodeChoice : Term → Option Choice) :
+def decodeOriginRowWith? {Choice : Type} (decodeChoice : Term → Option Choice) :
     Term → Option (Nat × List Choice)
   | .application "ArgumentOrigin" [.natural index, trace] => do
       pure (index, ← decodeList decodeChoice trace)
@@ -418,16 +432,16 @@ theorem source_raw_arguments :
       (List.range 2).all (Eval.argumentIsRaw sourceProgram "gslt:rule:job-finish-root") = true := by
   decide +kernel
 
-private abbrev a (head : String) (arguments : List Atom) : Atom :=
+abbrev a (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
-private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
+abbrev v (name : String) : Atom := .var name
+abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
 private abbrev number (value : Nat) : Atom := encoded (.natural value)
-private abbrev patternValue (pattern : Pattern) : Atom := encoded (InferenceCettaWire.encodePattern pattern)
-private abbrev contextValue (context : OneHoleContext) : Atom :=
+abbrev patternValue (pattern : Pattern) : Atom := encoded (InferenceCettaWire.encodePattern pattern)
+abbrev contextValue (context : OneHoleContext) : Atom :=
   encoded (InferenceCettaWire.ContextObservation.contextTerm context)
-private abbrev framesValue (frames : List TypingFrame) : Atom := encoded (encodeList typingFrameTerm frames)
-private abbrev declarationsValue (language : LanguageDef) : Atom :=
+abbrev framesValue (frames : List TypingFrame) : Atom := encoded (encodeList typingFrameTerm frames)
+abbrev declarationsValue (language : LanguageDef) : Atom :=
   encoded (PremiseOperationsExecution.DeclarationTyping.declarationsTerm language.terms)
 
 attribute [local simp] Effects.boolean encoded number patternValue contextValue framesValue declarationsValue
@@ -536,7 +550,7 @@ private theorem named_let_returns (caller : Subst) (state : State) (name : Strin
   simp [SpaceSemantics.matchBinding, SpaceSemantics.matchValue, matchAtom, fresh]
 
 
-private def representationValues (language : LanguageDef) (context : OneHoleContext)
+def representationValues (language : LanguageDef) (context : OneHoleContext)
     (frames : List TypingFrame) (target : Pattern) : List Atom :=
   [declarationsValue language, contextValue context, framesValue frames, patternValue target]
 
@@ -943,14 +957,14 @@ def rootResultTermWith {Choice : Type} (choiceTerm : Choice → Term)
       assignmentTerm completed, RetainedMatchingWire.eventsTerm choiceTerm history,
       InferenceCettaWire.encodePattern localTarget]]
 
-private def finishValuesWith {Choice : Type} (choiceTerm : Choice → Term)
+def finishValuesWith {Choice : Type} (choiceTerm : Choice → Term)
     (request : GeneralRuleJobExecution.Request) (footprint : List String) (trace : List Choice)
     (captured completed : Assignment) (history : List (GeneralPremise.Event Choice))
     (localTarget : Pattern) : List Atom :=
   [encoded (requestProjectionTerm request footprint),
     encoded (rootResultTermWith choiceTerm request trace captured completed history localTarget)]
 
-private def finishValues (request : GeneralRuleJobExecution.Request) (footprint : List String)
+def finishValues (request : GeneralRuleJobExecution.Request) (footprint : List String)
     (result : GeneralPremise.Execution.Result request.environment request.goal) : List Atom :=
   [encoded (requestProjectionTerm request footprint), encoded (PremiseOperationsExecution.GeneralExecution.resultTerm result)]
 
@@ -1670,7 +1684,7 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open SpaceSemantics (Program)
 open Eval
 
-private def readoutNames : List String :=
+def readoutNames : List String :=
   ["gslt:rule:site-replacement-represented", "gslt:rule:job-finish-root"]
 
 /-- Pending source code stays in the retained machine. Captured data need not
@@ -1759,10 +1773,10 @@ open Effects (State)
 open Eval
 
 
-private abbrev a (head : String) (arguments : List Atom) : Atom :=
+abbrev a (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
-private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
+abbrev v (name : String) : Atom := .var name
+abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
 
 def requestFootprint (request : GeneralRuleJobExecution.Request) : List String :=
   request.source.freeFvarNames ++ Mettapedia.OSLF.MeTTaIL.GeneralPremise.providerFreeNames request.environment.provider

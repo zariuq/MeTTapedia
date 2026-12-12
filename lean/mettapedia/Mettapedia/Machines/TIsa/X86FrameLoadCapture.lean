@@ -1,7 +1,9 @@
-import Mettapedia.Machines.TIsa.JsonImport
-import Mettapedia.Machines.TIsa.X86FrameLoad
-import Mettapedia.Machines.TIsa.X86MovCapture
-import Mettapedia.Tools.KernelReflexivity
+module
+
+public import Mettapedia.Machines.TIsa.JsonImport
+public import Mettapedia.Machines.TIsa.X86FrameLoad
+public import Mettapedia.Machines.TIsa.X86MovCapture
+public import Mettapedia.Tools.KernelReflexivity
 
 /-!
 # Captured native frame-load helper and its fetched execution
@@ -18,6 +20,9 @@ fuel fields and reject the original answer after changing the field offset.
 Compiler-buffer, pointer-layout, surrounding fuel code and ABI composition
 remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -161,16 +166,16 @@ theorem changed_offset_byte_refused : sampleCheck (mutateOffset firstSample) = f
 
 namespace Controls
 
-private def control : Vector (BitVec 64) 7 :=
+def control : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def controls : Vector (BitVec 64) 17 := Vector.replicate 17 (0#64)
-private def visible : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
-private def budget : Word := 0x123456789abcdef0#64
-private def used : Word := 0x1020304050607080#64
+def controls : Vector (BitVec 64) 17 := Vector.replicate 17 (0#64)
+def visible : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
+def budget : Word := 0x123456789abcdef0#64
+def used : Word := 0x1020304050607080#64
 
-private def mapped (field : Fin 24) : State :=
+def mapped (field : Fin 24) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs control

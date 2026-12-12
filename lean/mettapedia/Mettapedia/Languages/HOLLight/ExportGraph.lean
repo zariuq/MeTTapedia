@@ -1,7 +1,9 @@
-import Mettapedia.Languages.HOLLight.ExportReplay
-import Mettapedia.Languages.HOLLight.ProofSystem
-import Mettapedia.Languages.HOLLight.FirstOrder.GraphSimulation
-import Mettapedia.Languages.HOLLight.FirstOrder.Validation
+module
+
+public import Mettapedia.Languages.HOLLight.ExportReplay
+public import Mettapedia.Languages.HOLLight.ProofSystem
+public import Mettapedia.Languages.HOLLight.FirstOrder.GraphSimulation
+public import Mettapedia.Languages.HOLLight.FirstOrder.Validation
 
 /-!
 # Registered source exports as fixed-theory HOL proof graphs
@@ -19,6 +21,9 @@ It neither authorizes source axioms nor bypasses source definition admission.
 The finite target theory is relative to these explicit commitments; no
 conservativity assertion is made for their use as axioms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,19 @@
-import Mettapedia.GSLT.Compilation.RecursiveGuestContraction
-import Mettapedia.GSLT.Compilation.RecursiveGuestReading
+module
+
+public import Mettapedia.GSLT.Compilation.RecursiveGuestContraction
+public import Mettapedia.GSLT.Compilation.RecursiveGuestReading
+public meta import Mettapedia.GSLT.Compilation.RecursiveGuestReading
+-- Kernel evaluation in this file needs these upstream bodies (found by the hidden-body walk).
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
+public meta import Mettapedia.GSLT.Compilation.RecursiveGuestContraction
 
 /-! # Nested guest calls and a control term injected into a guest request -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.RecursiveGuestLowering.Isolation.Controls
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -10,15 +22,23 @@ open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open EvaluationMachineLowering.RootExecution (alphabet Ground)
 open EvaluationMachineLowering.Administration (possibleHead possibleHead_of_matchRule)
 
-private abbrev names := alphabet written "Term"
+protected abbrev names := alphabet written "Term"
+open Mettapedia.GSLT.Compilation.RecursiveGuestLowering.Isolation.Controls (names)
 
-private theorem checked : check names guest target = true := by decide +kernel
-private def leaf := Pattern.apply "Leaf" []
-private def okTerm := Pattern.apply "Ok" []
-private def wrap (p : Pattern) := Pattern.apply "Wrap" [p]
-private def twice (p : Pattern) := wrap (wrap p)
-private def evalLeaf := Pattern.apply "CekEval_Term" [leaf,.apply "CekHalt_Term" []]
-private def retLeaf := Pattern.apply "CekApply_Term" [leaf,.apply "CekHalt_Term" []]
+protected theorem checked : check names guest target = true := by decide +kernel
+open Mettapedia.GSLT.Compilation.RecursiveGuestLowering.Isolation.Controls (checked)
+protected def leaf := Pattern.apply "Leaf" []
+open Mettapedia.GSLT.Compilation.RecursiveGuestLowering.Isolation.Controls (leaf)
+protected def okTerm := Pattern.apply "Ok" []
+open Mettapedia.GSLT.Compilation.RecursiveGuestLowering.Isolation.Controls (okTerm)
+protected def wrap (p : Pattern) := Pattern.apply "Wrap" [p]
+open Mettapedia.GSLT.Compilation.RecursiveGuestLowering.Isolation.Controls (wrap)
+protected def twice (p : Pattern) := wrap (wrap p)
+open Mettapedia.GSLT.Compilation.RecursiveGuestLowering.Isolation.Controls (twice)
+protected def evalLeaf := Pattern.apply "CekEval_Term" [leaf,.apply "CekHalt_Term" []]
+open Mettapedia.GSLT.Compilation.RecursiveGuestLowering.Isolation.Controls (evalLeaf)
+protected def retLeaf := Pattern.apply "CekApply_Term" [leaf,.apply "CekHalt_Term" []]
+open Mettapedia.GSLT.Compilation.RecursiveGuestLowering.Isolation.Controls (retLeaf)
 
 /-- The semantics of the read table coincide at all proof depths and on arbitrarily nested pure guest objects. -/
 theorem pure_steps (fuel : Nat) (s : Pattern) (pure_ : Ground names s) :
@@ -72,7 +92,8 @@ theorem injected_guest_stuck (env : RelationEnv) (t : Pattern) : ¬ Step env gue
 
 /-- A control term smuggled inside Wrap makes a real new derivation. Its
 outer rule is a guest rule, so checking only the outer ordinal misses it. -/
-private def badEvents := stepsAt RelationEnv.empty target 2 (wrap evalLeaf)
+protected def badEvents := stepsAt RelationEnv.empty target 2 (wrap evalLeaf)
+open Mettapedia.GSLT.Compilation.RecursiveGuestLowering.Isolation.Controls (badEvents)
 
 theorem injected_control : ∃ w, (w,wrap retLeaf) ∈ badEvents ∧
     StepValid RelationEnv.empty target (wrap evalLeaf) w (wrap retLeaf) ∧

@@ -1,100 +1,102 @@
-import Mettapedia.Languages.C11.IntegerConversion
-import Mettapedia.Languages.C11.IntegerDivision
-import Mettapedia.Languages.C11.IntegerArithmetic
-import Mettapedia.Languages.C11.IntegerControls
-import Mettapedia.Languages.C11.IntegerStep
-import Mettapedia.Languages.C11.IntegerStepControls
-import Mettapedia.Languages.C11.IntegerTypes
-import Mettapedia.Languages.C11.IntegerProfiles
-import Mettapedia.Languages.C11.UsualIntegerConversions
-import Mettapedia.Languages.C11.TypedIntegerArithmetic
-import Mettapedia.Languages.C11.TypedIntegerStep
-import Mettapedia.Languages.C11.TypedIntegerControls
-import Mettapedia.Languages.C11.ByteRanges
-import Mettapedia.Languages.C11.ArrayPointers
-import Mettapedia.Languages.C11.ObjectLayout
-import Mettapedia.Languages.C11.ObjectStep
-import Mettapedia.Languages.C11.ByteStorageData
-import Mettapedia.Languages.C11.ObjectStepData
-import Mettapedia.Languages.C11.ObjectControls
-import Mettapedia.Languages.C11.BytePacking
-import Mettapedia.Languages.C11.IntegerBits
-import Mettapedia.Languages.C11.IntegerObject
-import Mettapedia.Languages.C11.IntegerMemory
-import Mettapedia.Languages.C11.IntegerObjectControls
-import Mettapedia.Languages.C11.Sequencing
-import Mettapedia.Languages.C11.SequencingSchedule
-import Mettapedia.Languages.C11.ValueSequencing
-import Mettapedia.Languages.C11.SequencingData
-import Mettapedia.Languages.C11.ScheduledObjects
-import Mettapedia.Languages.C11.ScheduledObjectHistory
-import Mettapedia.Languages.C11.SequencingControls
-import Mettapedia.Languages.C11.AccessTypes
-import Mettapedia.Languages.C11.EffectiveTypes
-import Mettapedia.Languages.C11.ObjectAccessMemory
-import Mettapedia.Languages.C11.ScopedLvalues
-import Mettapedia.Languages.C11.CestaObjectAccess
-import Mettapedia.Languages.C11.ObjectAccessControls
-import Mettapedia.Languages.C11.CestaAccessExecution
-import Mettapedia.Languages.C11.CestaAccessCorrespondence
-import Mettapedia.Languages.C11.IntegerScalar
-import Mettapedia.Languages.C11.ReadExpressionSyntax
-import Mettapedia.Languages.C11.ReadExpressionHead
-import Mettapedia.Languages.C11.ReadExpressionStep
-import Mettapedia.Languages.C11.ReadExpressionExecution
-import Mettapedia.Languages.C11.ReadExpressionData
-import Mettapedia.Languages.C11.ReadExpressionControls
-import Mettapedia.Languages.C11.ObjectStores
-import Mettapedia.Languages.C11.IntegerMemoryModel
-import Mettapedia.Languages.C11.IntegerMemoryProfiles
-import Mettapedia.Languages.C11.IntegerAssignment
-import Mettapedia.Languages.C11.IntegerMemoryControls
-import Mettapedia.Languages.C11.IntegerObjectConstruction
-import Mettapedia.Languages.C11.IntegerObjectInitialization
-import Mettapedia.Languages.C11.IntegerObjectSequences
-import Mettapedia.Languages.C11.AutomaticObjectScopes
-import Mettapedia.Languages.C11.CestaIntegerDeclarations
-import Mettapedia.Languages.C11.CestaDeclarationReservations
-import Mettapedia.Languages.C11.IntegerObjectLifetimeControls
-import Mettapedia.Languages.C11.IntegerOperators
-import Mettapedia.Languages.C11.IntegerOperatorControls
-import Mettapedia.Languages.C11.ExpressionEvents
-import Mettapedia.Languages.C11.ExpressionPlanConstruction
-import Mettapedia.Languages.C11.LocatedExpressions
-import Mettapedia.Languages.C11.ExpressionSourceOrder
-import Mettapedia.Languages.C11.ExpressionSourceActions
-import Mettapedia.Languages.C11.ExpressionEventExecution
-import Mettapedia.Languages.C11.ExpressionEventHistory
-import Mettapedia.Languages.C11.ExpressionSourceExecution
-import Mettapedia.Languages.C11.ExpressionSourceHistory
-import Mettapedia.Languages.C11.LocatedExpressionControls
-import Mettapedia.Languages.C11.LocatedExpressionData
-import Mettapedia.Languages.C11.LocatedExpressionDataControls
-import Mettapedia.Languages.C11.CestaExpressionElaboration
-import Mettapedia.Languages.C11.CestaLocatedExpressions
-import Mettapedia.Languages.C11.CestaExpressionCorrespondence
-import Mettapedia.Languages.C11.CestaExpressionControls
-import Mettapedia.Languages.C11.LocatedStatements
-import Mettapedia.Languages.C11.StatementSemantics
-import Mettapedia.Languages.C11.StatementExecution
-import Mettapedia.Languages.C11.StatementMachine
-import Mettapedia.Languages.C11.StatementHistory
-import Mettapedia.Languages.C11.CestaStatements
-import Mettapedia.Languages.C11.StatementControls
-import Mettapedia.Languages.C11.StatementData
-import Mettapedia.Languages.C11.StatementDataExecution
-import Mettapedia.Languages.C11.StatementDataInteraction
-import Mettapedia.Languages.C11.StatementDataHistory
-import Mettapedia.Languages.C11.StatementDataControls
-import Mettapedia.Languages.C11.StatementMachineRefinement
-import Mettapedia.Languages.C11.StatementMachineRefinementControls
-import Mettapedia.Languages.C11.FixedCore
-import Mettapedia.Languages.C11.FixedCoreStatements
-import Mettapedia.Languages.C11.FixedCoreControls
-import Mettapedia.Languages.C11.CestaFixedCore
-import Mettapedia.Languages.C11.CestaFixedCoreControls
-import Mettapedia.Languages.C11.FixedCoreServices
-import Mettapedia.Languages.C11.FixedCoreServiceControls
+module
+
+public import Mettapedia.Languages.C11.IntegerConversion
+public import Mettapedia.Languages.C11.IntegerDivision
+public import Mettapedia.Languages.C11.IntegerArithmetic
+public import Mettapedia.Languages.C11.IntegerControls
+public import Mettapedia.Languages.C11.IntegerStep
+public import Mettapedia.Languages.C11.IntegerStepControls
+public import Mettapedia.Languages.C11.IntegerTypes
+public import Mettapedia.Languages.C11.IntegerProfiles
+public import Mettapedia.Languages.C11.UsualIntegerConversions
+public import Mettapedia.Languages.C11.TypedIntegerArithmetic
+public import Mettapedia.Languages.C11.TypedIntegerStep
+public import Mettapedia.Languages.C11.TypedIntegerControls
+public import Mettapedia.Languages.C11.ByteRanges
+public import Mettapedia.Languages.C11.ArrayPointers
+public import Mettapedia.Languages.C11.ObjectLayout
+public import Mettapedia.Languages.C11.ObjectStep
+public import Mettapedia.Languages.C11.ByteStorageData
+public import Mettapedia.Languages.C11.ObjectStepData
+public import Mettapedia.Languages.C11.ObjectControls
+public import Mettapedia.Languages.C11.BytePacking
+public import Mettapedia.Languages.C11.IntegerBits
+public import Mettapedia.Languages.C11.IntegerObject
+public import Mettapedia.Languages.C11.IntegerMemory
+public import Mettapedia.Languages.C11.IntegerObjectControls
+public import Mettapedia.Languages.C11.Sequencing
+public import Mettapedia.Languages.C11.SequencingSchedule
+public import Mettapedia.Languages.C11.ValueSequencing
+public import Mettapedia.Languages.C11.SequencingData
+public import Mettapedia.Languages.C11.ScheduledObjects
+public import Mettapedia.Languages.C11.ScheduledObjectHistory
+public import Mettapedia.Languages.C11.SequencingControls
+public import Mettapedia.Languages.C11.AccessTypes
+public import Mettapedia.Languages.C11.EffectiveTypes
+public import Mettapedia.Languages.C11.ObjectAccessMemory
+public import Mettapedia.Languages.C11.ScopedLvalues
+public import Mettapedia.Languages.C11.CestaObjectAccess
+public import Mettapedia.Languages.C11.ObjectAccessControls
+public import Mettapedia.Languages.C11.CestaAccessExecution
+public import Mettapedia.Languages.C11.CestaAccessCorrespondence
+public import Mettapedia.Languages.C11.IntegerScalar
+public import Mettapedia.Languages.C11.ReadExpressionSyntax
+public import Mettapedia.Languages.C11.ReadExpressionHead
+public import Mettapedia.Languages.C11.ReadExpressionStep
+public import Mettapedia.Languages.C11.ReadExpressionExecution
+public import Mettapedia.Languages.C11.ReadExpressionData
+public import Mettapedia.Languages.C11.ReadExpressionControls
+public import Mettapedia.Languages.C11.ObjectStores
+public import Mettapedia.Languages.C11.IntegerMemoryModel
+public import Mettapedia.Languages.C11.IntegerMemoryProfiles
+public import Mettapedia.Languages.C11.IntegerAssignment
+public import Mettapedia.Languages.C11.IntegerMemoryControls
+public import Mettapedia.Languages.C11.IntegerObjectConstruction
+public import Mettapedia.Languages.C11.IntegerObjectInitialization
+public import Mettapedia.Languages.C11.IntegerObjectSequences
+public import Mettapedia.Languages.C11.AutomaticObjectScopes
+public import Mettapedia.Languages.C11.CestaIntegerDeclarations
+public import Mettapedia.Languages.C11.CestaDeclarationReservations
+public import Mettapedia.Languages.C11.IntegerObjectLifetimeControls
+public import Mettapedia.Languages.C11.IntegerOperators
+public import Mettapedia.Languages.C11.IntegerOperatorControls
+public import Mettapedia.Languages.C11.ExpressionEvents
+public import Mettapedia.Languages.C11.ExpressionPlanConstruction
+public import Mettapedia.Languages.C11.LocatedExpressions
+public import Mettapedia.Languages.C11.ExpressionSourceOrder
+public import Mettapedia.Languages.C11.ExpressionSourceActions
+public import Mettapedia.Languages.C11.ExpressionEventExecution
+public import Mettapedia.Languages.C11.ExpressionEventHistory
+public import Mettapedia.Languages.C11.ExpressionSourceExecution
+public import Mettapedia.Languages.C11.ExpressionSourceHistory
+public import Mettapedia.Languages.C11.LocatedExpressionControls
+public import Mettapedia.Languages.C11.LocatedExpressionData
+public import Mettapedia.Languages.C11.LocatedExpressionDataControls
+public import Mettapedia.Languages.C11.CestaExpressionElaboration
+public import Mettapedia.Languages.C11.CestaLocatedExpressions
+public import Mettapedia.Languages.C11.CestaExpressionCorrespondence
+public import Mettapedia.Languages.C11.CestaExpressionControls
+public import Mettapedia.Languages.C11.LocatedStatements
+public import Mettapedia.Languages.C11.StatementSemantics
+public import Mettapedia.Languages.C11.StatementExecution
+public import Mettapedia.Languages.C11.StatementMachine
+public import Mettapedia.Languages.C11.StatementHistory
+public import Mettapedia.Languages.C11.CestaStatements
+public import Mettapedia.Languages.C11.StatementControls
+public import Mettapedia.Languages.C11.StatementData
+public import Mettapedia.Languages.C11.StatementDataExecution
+public import Mettapedia.Languages.C11.StatementDataInteraction
+public import Mettapedia.Languages.C11.StatementDataHistory
+public import Mettapedia.Languages.C11.StatementDataControls
+public import Mettapedia.Languages.C11.StatementMachineRefinement
+public import Mettapedia.Languages.C11.StatementMachineRefinementControls
+public import Mettapedia.Languages.C11.FixedCore
+public import Mettapedia.Languages.C11.FixedCoreStatements
+public import Mettapedia.Languages.C11.FixedCoreControls
+public import Mettapedia.Languages.C11.CestaFixedCore
+public import Mettapedia.Languages.C11.CestaFixedCoreControls
+public import Mettapedia.Languages.C11.FixedCoreServices
+public import Mettapedia.Languages.C11.FixedCoreServiceControls
 
 /-!
 # C11 language semantics
@@ -282,3 +284,5 @@ external/volatile interactions and full source representation remain separate
 obligations in the C11 coverage ledger. Storage-kernel retirement,
 codec admission and semantic receipts do not grant external effect authority.
 -/
+
+@[expose] public section

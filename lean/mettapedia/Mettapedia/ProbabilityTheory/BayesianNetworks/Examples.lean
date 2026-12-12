@@ -13,12 +13,15 @@ We demonstrate the three fundamental structures:
 - Pearl, "Probabilistic Reasoning in Intelligent Systems" (1988)
 - Koller & Friedman, "Probabilistic Graphical Models" (2009), Chapter 3
 -/
+module
 
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DirectedGraph
-import Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparation
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparationSoundness
-import Mathlib.MeasureTheory.Constructions.Polish.Basic
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DirectedGraph
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparation
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparationSoundness
+public import Mathlib.MeasureTheory.Constructions.Polish.Basic
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks.Examples
 

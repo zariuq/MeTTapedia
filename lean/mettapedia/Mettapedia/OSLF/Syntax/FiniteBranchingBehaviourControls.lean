@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingBehaviour
-import Mettapedia.CategoryTheory.FinitePowersetWeakPullback
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingBehaviour
+public import Mettapedia.CategoryTheory.FinitePowersetWeakPullback
+public import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # Branching, collision and finite-support boundaries
@@ -11,6 +13,8 @@ deterministic branch at every natural-number action has no finite enabled
 action support. Complete matching pairs give a weak-pullback section, but
 cannot recover the originally supplied matching relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.RoundEveryOrder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeRoundExecution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeConcurrent
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.RoundEveryOrder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeRoundExecution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeConcurrent
 
 /-!
 # A finite native family with one symbolic state and fixed program
@@ -14,6 +16,9 @@ each position, including equal member values at different positions.
 The first comparison is the unguarded live-output facet. Nonempty families
 keep the different empty-family conventions out of the round equivalence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -45,15 +50,16 @@ def label {s : NativeState S O Γ sort} (members : List (LiveFiring s)) : Ports 
 def source {s : NativeState S O Γ sort} (members : List (LiveFiring s)) :=
   RuleSyntax.OneFrame.embed (label members) (NativePacketStep.configuration s 0)
 
+/-- The program of a round: one site per member, holding the member's rule. -/
 def program {s : NativeState S O Γ sort} (members : List (LiveFiring s)) :
     RuleSyntax.Program (RuleSyntax.OneFrame.Terms (Terms S O Γ sort)) :=
-  {rule | ∃ index : Fin members.length, rule = NativePacketStep.rule members[index] (useTag index)}
+  ⟨Fin members.length, fun index => NativePacketStep.rule members[index] (useTag index)⟩
 
 def member {s : NativeState S O Γ sort} (members : List (LiveFiring s)) (index : Fin members.length) :
     RuleSyntax.JointFirings.OneMember (packetAction (S := S) (O := O) (Γ := Γ) (sort := sort)) (Ports O)
       (program members) where
   rule := NativePacketStep.rule members[index] (useTag index)
-  member := ⟨index,rfl⟩
+  occurrence := ⟨index, rfl⟩
   opening := TaggedAssignments.identity S
   selection := NativePacketStep.selection members[index]
   seen := []
@@ -80,7 +86,7 @@ theorem source_congruent {s : NativeState S O Γ sort} (members : List (LiveFiri
         Finset.disjoint_left.mp enabled.fresh (List.mem_toFinset.mpr made) old
       change NativePacketStep.label members[index] 0 (useTag index) (.inl occurrence) = label members (.inl occurrence)
       rw [label_old members occurrence old]
-      exact if_neg unmade
+      exact ite_eq_right unmade
   | inr token => cases token; rfl
 
 omit [DecidableEq O] in
@@ -281,7 +287,7 @@ theorem patch_use (s : NativeState S O Γ sort) (count : Nat)
     omega
   have used : ∃ other : Fin count,
       NativePacketStep.useObject s (useTag index) = NativePacketStep.useObject s (useTag other) := ⟨index,rfl⟩
-  simp only [patch,dif_neg notOld,dif_pos used]
+  simp only [patch,dite_eq_right notOld,dite_eq_left used]
   have chosen : Classical.choose used = index := by
     apply Fin.ext
     have tags := congrArg Prod.fst (Classical.choose_spec used)
@@ -556,7 +562,7 @@ theorem keeps_of_clear {s : NativeState S O Γ sort} {members : List (LiveFiring
     (clear.admitted members[index] (List.getElem_mem ..))).2.1
   have notOld : occurrence ∉ s.state.present := fun old =>
     Finset.disjoint_left.mp enabled.fresh (List.mem_toFinset.mpr inside) old
-  simp only [Function.comp_apply,label,if_neg notOld,owner_of_clear clear index occurrence inside]
+  simp only [Function.comp_apply,label,ite_eq_right notOld,owner_of_clear clear index occurrence inside]
 
 theorem valid_of_clear {s : NativeState S O Γ sort} {members : List (LiveFiring s)}
     (clear : NativeIterated.FamilyClear s members) (index : Fin members.length)

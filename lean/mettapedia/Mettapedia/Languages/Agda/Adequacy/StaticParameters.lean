@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Adequacy.StaticContext
-import Mettapedia.Languages.Agda.Structural.StaticSyntax
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.StaticContext
+public import Mettapedia.Languages.Agda.Structural.StaticSyntax
 
 /-!
 # Correspondence of raw static rule parameters
@@ -8,6 +10,8 @@ Source annotated types and both abstraction forms supply the structural rule
 parameters. Their code, opening, and instantiation operations agree exactly.
 No rule derivations or typing judgments are imported from the reference here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

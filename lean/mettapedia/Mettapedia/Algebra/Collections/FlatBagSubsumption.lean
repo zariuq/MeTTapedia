@@ -1,6 +1,8 @@
-import Mettapedia.Algebra.Collections.FlatBagUnifiers
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Fintype.Sets
+module
+
+public import Mettapedia.Algebra.Collections.FlatBagUnifiers
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Sets
 
 /-!
 # Decidable flat-bag family factorization on finite active names
@@ -13,6 +15,8 @@ The completeness proof clips arbitrary witnesses only where their outputs
 cannot affect any source-family observation. The constant type need not be
 finite.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

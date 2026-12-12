@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Space
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Space
 
 /-!
 # Bulk Transfer Soundness
@@ -6,6 +8,9 @@ import Mettapedia.Languages.MeTTa.HE.Space
 This file states the list-level HE law used by CeTTa's evaluator shortcut for
 the default `get-atoms`/`collapse`/`add-atoms` MeTTa pattern.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

@@ -1,6 +1,8 @@
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSpec
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSource
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSpec
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSource
+public import Mathlib.Logic.Relation
 
 /-!
 # Explicit instruction rules for the existing call-time-choice source
@@ -17,6 +19,8 @@ list construction. These operations do not execute a computation. The
 comparison concerns complete ordered answers and retained unfinished work;
 it does not choose a concurrent scheduling or external-publication policy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

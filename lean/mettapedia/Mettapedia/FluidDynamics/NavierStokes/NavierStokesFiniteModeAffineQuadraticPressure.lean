@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeUniformAccelerationExample
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModePolynomialPressureMomentumClosure
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeUniformAccelerationExample
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModePolynomialPressureMomentumClosure
 
 /-!
 # Affine/quadratic pressure compatibility surface.
@@ -13,3 +15,5 @@ finite-mode pressure development was split into semantic modules:
 - `NavierStokesFiniteModeUniformAccelerationExample`
 - `NavierStokesFiniteModePolynomialPressureMomentumClosure`
 -/
+
+@[expose] public section

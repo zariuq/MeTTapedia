@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.Hierarchy
-import Mettapedia.GSLT.Causality.StructuralModels
+module
+
+public import Mettapedia.GSLT.Causality.Hierarchy
+public import Mettapedia.GSLT.Causality.StructuralModels
 
 /-!
 # Surgery is a rung-2 intervention
@@ -11,6 +13,8 @@ context is surgery at `x`, whose unique solution is `(true, true)`. Reading a
 passive formula after the intervention is the rung-2 clause of the ladder: the
 formula holds at the original model exactly when it holds at the surgical model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

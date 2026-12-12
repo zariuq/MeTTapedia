@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.M0GCCanonicalBodyBytes
+module
+
+public import Mettapedia.GSLT.LanguageDef.M0GCCanonicalBodyBytes
 
 /-!
 # Complete flat-loader refinement for M0GC
@@ -16,6 +18,8 @@ arithmetic, integer overflow, allocation, file I/O, compiler output, object
 code, an operating system, or hardware.  M0GC is an experimental bounded
 certificate format, not the official MM0/MMB format.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.M0GCFlatCertificateLoaderCorrespondence
 

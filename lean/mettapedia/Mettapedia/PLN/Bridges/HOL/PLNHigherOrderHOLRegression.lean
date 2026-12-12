@@ -1,18 +1,20 @@
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLRules
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLSoundness
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLConsequence
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLLinkBridge
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLInheritanceBridge
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLSimilarityBridge
-import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNHigherOrderHOLAssocPatBridge
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLQuantifierBridge
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLProbabilisticBridge
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCredalBridge
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCanary
-import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLSetBridgeRegression
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProbHOLPlannerBridgeRegression
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNRegimeMixtureRegression
+module
+
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLRules
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLSoundness
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLConsequence
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLLinkBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLInheritanceBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLSimilarityBridge
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNHigherOrderHOLAssocPatBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLQuantifierBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLProbabilisticBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCredalBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCanary
+public import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLSetBridgeRegression
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProbHOLPlannerBridgeRegression
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNRegimeMixtureRegression
 
 /-!
 # Higher-Order HOL Regression Suite
@@ -24,3 +26,5 @@ planner-facing bridge from semantic `ProbHOL` into mixed-mode higher-order
 guarded planning, together with the finite regime-mixture theorem/regression
 suite for direct-vs-soft-vs-reveal Chapter-11 reasoning.
 -/
+
+@[expose] public section

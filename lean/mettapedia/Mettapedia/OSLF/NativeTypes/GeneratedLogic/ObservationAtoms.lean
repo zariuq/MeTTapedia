@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DriverBridge
-import Mettapedia.OSLF.NativeTypes.Runtime.Atoms
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DriverBridge
+public import Mettapedia.OSLF.NativeTypes.Runtime.Atoms
 
 /-!
 # Observations as declared relations
@@ -14,6 +16,9 @@ observation's atom closes to the relation atom of its name, and the reading's ot
 driver's formulas that mention observations are again native types of the language, now read with its declared
 relations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

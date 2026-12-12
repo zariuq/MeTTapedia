@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceIteration
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedEquationReturn
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceIteration
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedEquationReturn
 
 /-!
 # Repeated authored EU source iterations
@@ -9,6 +11,9 @@ independent candidate-bag run. Each recursive invocation retains the enclosing
 predicate-return delimiter, which is restored by a real final source step.
 Finite input support then discharges the mathematical completion premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

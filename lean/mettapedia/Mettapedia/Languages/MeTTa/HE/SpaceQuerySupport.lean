@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.BagSpaceInvariance
-import Mettapedia.Languages.MeTTa.HE.MonadMorphismChain
+module
+
+public import Mettapedia.Languages.MeTTa.HE.BagSpaceInvariance
+public import Mettapedia.Languages.MeTTa.HE.MonadMorphismChain
 
 /-!
 # SpaceQuerySupport — Shared Interface for HE and PathMap
@@ -28,6 +30,9 @@ PathMap  ──trieQuery──────────────────�
 
 Both produce the same `Finset`. `SpaceQuerySupport` captures this shared type.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Parsing.PlainBnfReferenceCollectionSourceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfKnownNamesSourceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfGraphSemantics
-import Mettapedia.GSLT.Parsing.PlainBnfReadinessEnvironment
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfReferenceCollectionSourceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfKnownNamesSourceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfGraphSemantics
+public import Mettapedia.GSLT.Parsing.PlainBnfReadinessEnvironment
 
 /-!
 # Authored nullable-expression execution
@@ -13,6 +15,9 @@ uses the explicit known-index validity invariant; arbitrary stored payloads
 are not silently repaired into the queried name. This is source-contextual
 execution, not generated or native-runtime correspondence.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfNullableSourceExecution
 

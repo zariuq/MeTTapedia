@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RepresentedPaths
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RepresentedPaths
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationRuns
 
 /-!
 # Authored execution paths through a represented semantic profile
@@ -10,6 +12,9 @@ those paths into the semantic carrier preserves execution. The separate
 candidate-coverage law supplies reflection of every permitted semantic path
 from a represented state. No codec of the whole semantic carrier is required.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

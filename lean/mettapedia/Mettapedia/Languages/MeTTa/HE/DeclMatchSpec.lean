@@ -1,7 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.Types
-import Mettapedia.Languages.MeTTa.HE.Matching
-import Mettapedia.Languages.MeTTa.HE.BindingComposition
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Types
+public import Mettapedia.Languages.MeTTa.HE.Matching
+public meta import Mettapedia.Languages.MeTTa.HE.Matching
+public import Mettapedia.Languages.MeTTa.HE.BindingComposition
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge
 
 /-!
 # Declarative HE match specification (Phase 1b/1c)
@@ -30,6 +33,9 @@ simplified `simpleMatch` on two variables (an oriented assignment `$x <- $y`) is
 match under the faithful spec (which requires the equality `$x = $y`). This is exactly the divergence the
 Phase-2 faithfulness theorem will catch, and why the equation-query path must move to `matchAtoms`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.DeclMatchSpec
 

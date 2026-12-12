@@ -1,5 +1,7 @@
-import Mettapedia.Languages.VibeITP.Spec.Derivation
-import Mettapedia.GSLT.LanguageDef.FirstOrderRules
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.Derivation
+public import Mettapedia.GSLT.LanguageDef.FirstOrderRules
 
 /-!
 # Vibe-ITP presentation: data constructors, judgments, and encodings
@@ -14,6 +16,9 @@ close it and whether it applies a free variable).  A head symbol carries its
 allocation identity, its kind, and the binder count of each argument, so the
 binding structure of a term is readable from the term itself.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

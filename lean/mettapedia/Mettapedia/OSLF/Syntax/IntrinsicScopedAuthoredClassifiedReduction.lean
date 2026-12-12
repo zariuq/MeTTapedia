@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedAuthoredClassifiedInstance
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedAuthoredClassifiedInstance
 
 /-!
 # Authored process classes in the interpreted generic reduction
@@ -8,6 +10,9 @@ original clone context. The genuine cocontinuous extension has a reduction
 section over two such programs exactly when the original local firing-tree
 model has an individual witness between their equation classes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

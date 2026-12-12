@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ExactRuleSelectorCompilation
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTWireFormat
+module
+
+public import Mettapedia.GSLT.LanguageDef.ExactRuleSelectorCompilation
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTWireFormat
 
 /-!
 # Chronological article compilation
@@ -13,6 +15,9 @@ The result is the formal boundary needed by a generated rule machine: every
 node is admitted when it is constructed, and the final wire article is
 accepted by the ordinary CertificateGSLT checker.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ChronologicalArticleCompilation
 

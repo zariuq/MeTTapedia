@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ProofSystems
+module
+
+public import Mettapedia.GSLT.LanguageDef.ProofSystems
 
 /-!
 # Finite certificate search and proof-length transport
@@ -13,6 +15,8 @@ candidate checks, not a bound on the machine time of one candidate check.
 Size simulation transports sufficient search bounds, but does not make the
 search polynomial or compute a shortest compressed proof.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

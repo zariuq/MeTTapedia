@@ -1,9 +1,16 @@
-import Mettapedia.GSLT.Contexts.ConstantMap
-import Mettapedia.GSLT.LanguageDef.Contexts.Controls.Branching
-import Mettapedia.GSLT.LanguageDef.Contexts.Controls.Hosting
-import Mettapedia.GSLT.LanguageDef.Contexts.Interacting
-import Mettapedia.Languages.ProcessCalculi.CCS.Section
+module
 
+public import Mettapedia.GSLT.Contexts.ConstantMap
+import all Mettapedia.GSLT.Contexts.ConstantMap
+public import Mettapedia.GSLT.LanguageDef.Contexts.Controls.Branching
+import all Mettapedia.GSLT.LanguageDef.Contexts.Controls.Branching
+public import Mettapedia.GSLT.LanguageDef.Contexts.Controls.Hosting
+import all Mettapedia.GSLT.LanguageDef.Contexts.Controls.Hosting
+public import Mettapedia.GSLT.LanguageDef.Contexts.Interacting
+import all Mettapedia.GSLT.LanguageDef.Contexts.Interacting
+public import Mettapedia.Languages.ProcessCalculi.CCS.Section
+import all Mettapedia.Languages.ProcessCalculi.CCS.Section
+import all Mettapedia.OSLF.MeTTaIL.Syntax
 /-!
 # The constant map into CCS
 
@@ -21,6 +28,9 @@ Preservation of bisimilarity alone need not reflect it: the constant map
 out of the branching theory sends two terms that are not bisimilar to one
 term.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

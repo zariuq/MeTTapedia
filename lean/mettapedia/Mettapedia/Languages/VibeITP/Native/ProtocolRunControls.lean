@@ -1,4 +1,8 @@
-import Mettapedia.Languages.VibeITP.Native.ProtocolRunSoundness
+module
+
+public import Mettapedia.Languages.VibeITP.Native.ProtocolRunSoundness
+
+@[expose] public section
 
 /-! Accepted and refused complete-byte runs, phase ordering, and JIT-capability controls. -/
 
@@ -94,3 +98,5 @@ theorem registered_jit_transcript :
       [.app (.builtin .executedTo) [.lit [195], .lit [], .lit [], .lit []]] := by cbv
 
 end Mettapedia.Languages.VibeITP.Native.ProtocolRunControls
+
+end

@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Gauthier.BigStepGSLTE2
-import Mettapedia.GSLT.LanguageDef.Gauthier.E2Fuel
-import Mettapedia.Sequences.OEIS.Basic
+module
+
+public import Mettapedia.GSLT.LanguageDef.Gauthier.BigStepGSLTE2
+public import Mettapedia.GSLT.LanguageDef.Gauthier.E2Fuel
+public import Mettapedia.Sequences.OEIS.Basic
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierOEISSequenceSemantics
 

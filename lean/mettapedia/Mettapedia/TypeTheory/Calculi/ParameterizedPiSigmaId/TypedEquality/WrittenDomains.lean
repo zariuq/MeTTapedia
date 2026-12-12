@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Generation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.WrittenDomains
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Generation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.WrittenDomains
 
 /-!
 # Typing terms with written domains
@@ -13,6 +15,8 @@ Erasing an annotated typing gives a typing of the erased term, and a typing
 of a term of the calculus is an annotated typing of the same term with no
 domain written.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,12 @@
-import Mettapedia.OSLF.MeTTaIL.PlainRuleValidation
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+module
+
+public import Mettapedia.OSLF.MeTTaIL.PlainRuleValidation
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
 
 /-! Structural validation of an ordered list of authored rewrites. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

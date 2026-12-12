@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2NativeTypedRefinement
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2NativeTypedRefinement
+
+@[expose] public section
 
 /-!
 # Finite differential oracle for the MM2 typed native transition
@@ -106,3 +110,5 @@ theorem inventories_nonempty :
 #print axioms inventories_nonempty
 
 end Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2TypedNativeTransitionOracle
+
+end

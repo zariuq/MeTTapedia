@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticQualification
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPredicatePreservation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelUniverseLift
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelMap
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticQualification
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPredicatePreservation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelUniverseLift
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelMap
 
 /-!
 # Declaration comparisons of the generated refinement interpretation
@@ -13,6 +15,9 @@ source header to its authored presentation. These local readings assemble
 the earned contextual interpretation into a logical model map; no whole
 expression or whole derivation compatibility is a field.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

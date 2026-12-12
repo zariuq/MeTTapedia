@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Control.Dispatch
+module
+
+public import Mettapedia.GSLT.Control.Dispatch
 
 /-!
 # Controls for dispatch groups
@@ -20,6 +22,8 @@ The language of the controls: tags `a` and `b`, pairs of tags, and decisions `ye
   through.
 * Two arms with the same result are told apart by their labels.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

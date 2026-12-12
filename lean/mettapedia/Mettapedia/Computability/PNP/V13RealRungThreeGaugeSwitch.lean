@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.V13RealRungOneQRowBound
+module
+
+public import Mettapedia.Computability.PNP.V13RealRungOneQRowBound
+
+@[expose] public section
 
 /-!
 # PNP v13 real rung three: gauge-compensated switching
@@ -813,3 +817,5 @@ theorem v13RealLinear_rhsOnly_success_bound
       (observer := observer.toColumnSketch) (i := i))
 
 end Mettapedia.Computability.PNP
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationRunTransport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.StepSpan
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationRunTransport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.StepSpan
 
 /-!
 # OSLF observations of actual transported typed publications
@@ -13,6 +15,9 @@ Possibility and successor necessity are preserved for invariant observations.
 Neither raw-code invariance, counts of candidate presentations, predecessor
 lifting, nor closure of an arbitrary restricted program is inferred here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

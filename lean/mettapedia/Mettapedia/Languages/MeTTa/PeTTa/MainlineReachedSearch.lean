@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineLiveApplication
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypedSearch
-import Mettapedia.Machines.OrderedProtocol.PredicateScope
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineLiveApplication
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypedSearch
+public import Mettapedia.Machines.OrderedProtocol.PredicateScope
 
 /-!
 # Reached applications in ordered PeTTa search
@@ -11,6 +13,9 @@ branch-local, while new predicate registrations and effects are still
 visible. A preparation decision to construct data, unlike a late dispatch,
 does not consult the registry again.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -177,7 +182,7 @@ theorem prepared_request_after_late_head (services : MainlineTypedSearch.Service
           yieldOne {produced with bindings := Subst.comp produced.bindings reached.bindings}) = _
   simp only [prepared_request_keeps_its_guards]
 
-private def runNonLate (services : MainlineTypedSearch.Services (Ordinary Code) World Fault Result)
+def runNonLate (services : MainlineTypedSearch.Services (Ordinary Code) World Fault Result)
     (operands : Operands Code World Fault Result)
     (reenter : Evaluate World Fault Result) (live : List TypeTerm) :
     Ordinary Code → Flow (Answer World) World Fault Result

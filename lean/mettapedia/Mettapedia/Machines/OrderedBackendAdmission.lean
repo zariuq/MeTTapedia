@@ -1,6 +1,9 @@
-import Mathlib.Data.Multiset.Basic
-import Mathlib.Data.List.GetD
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Multiset.Basic
+public import Mathlib.Data.List.GetD
+public import Mathlib.Tactic
 
 /-!
 # Ordered observers require an order-bearing realization
@@ -16,6 +19,8 @@ current unordered adapter. Refusal precedes installation and leaves the
 original state intact. Native C availability, truthful capability declarations,
 ownership and mutation implementation remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -77,13 +82,15 @@ inductive Kind where
   | hash
   | queue
   | stack
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.OrderedBackendAdmission.Kind
 
 inductive Engine where
   | native
   | nativeCandidates
   | unordered
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.OrderedBackendAdmission.Engine
 
 def Kind.ordered : Kind → Bool
   | .queue | .stack => true

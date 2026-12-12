@@ -1,13 +1,18 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldCoreSyntaxReaders
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.RetainedSourceLowering
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceLowering
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangSourceLowering
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeSourceLowering
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldCoreSyntaxReaders
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.RetainedSourceLowering
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceLowering
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangSourceLowering
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeSourceLowering
 
 /-! The three existing source elaborators share a source-faithful entry:
 an independently replayed syntax core is retained beside the unchanged
 language-specific result. Runtime semantics and binding correspondence are
 separate obligations of those lowerers. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

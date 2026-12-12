@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.Distinction.SpecSpace.SpecBasis
-import Mettapedia.GSLT.Distinction.SpecSpace.ChuWitnessTopology
-import Mettapedia.GSLT.Distinction.SpecSpace.SpecQuasimetric
-import Mettapedia.GSLT.Distinction.SpecSpace.SpecLocale
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Interpreter
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Criteria
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.WholeSpaceConditions
+module
+
+public import Mettapedia.GSLT.Distinction.SpecSpace.SpecBasis
+public import Mettapedia.GSLT.Distinction.SpecSpace.ChuWitnessTopology
+public import Mettapedia.GSLT.Distinction.SpecSpace.SpecQuasimetric
+public import Mettapedia.GSLT.Distinction.SpecSpace.SpecLocale
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Interpreter
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Criteria
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.WholeSpaceConditions
 
 /-!
 # Local Deformation, Real `ParallelCalculus` Space, Gorla Routes, and Impossibility Walls
@@ -45,6 +47,8 @@ This module develops two layers with zero synthetic rank proxies:
      `Gap.step_not_into_rho_coordinated` + `guarded_context_fails`, and `Criteria.Controls` to show
      explicitly how dropping compositionality, homomorphism, or unguarded contexts collapses the walls.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

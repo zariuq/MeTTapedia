@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CompletionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CompletionControls
 
 /-!
 # Control: `f(f(x)) ≈ x` restricted to ground instances completes
@@ -16,6 +18,8 @@ the start is the infinite set of ground instances `p(p(t)) ≈ t`, one for every
 * **A word problem** (`p5_p1`, `p1_not_a`): `p⁵(a) ≈ p(a)` follows; `p(a) ≈ a` does not, since
   `p(a)` and `a` are distinct normal forms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

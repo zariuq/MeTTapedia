@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaResumptionSemantics
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaResumptionSemantics
 
 /-!
 # Staged PeTTa evaluation
@@ -22,6 +24,9 @@ in the edit's footprint. Every compiled clause then stays current
 (`enter_current_eq_live`). The footprint has to cover the rows the edit
 actually changed (`within_of_rows`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -172,9 +177,9 @@ namespace FootprintControls
 open PeTTaWorldSemantics.DecisionStaging (capture)
 
 /-- Two symbols; each key reads the row count of one symbol. -/
-private def counts (rows : Bool → Nat) (key : Bool) : Nat := rows key
+def counts (rows : Bool → Nat) (key : Bool) : Nat := rows key
 
-private def readsSymbol (symbol : Bool) : Program Bool Nat Nat := .read symbol .pure
+def readsSymbol (symbol : Bool) : Program Bool Nat Nat := .read symbol .pure
 
 /-- A removal through a pattern with variables changes the rows of both
 symbols. A footprint naming only the symbol written in the pattern leaves a
@@ -192,11 +197,11 @@ theorem pattern_removal_needs_removed_rows :
 /-- A key computed from both symbols, as a translator rule's expansion is
 computed from the program's equations. An edit of one symbol must still list
 the combined key. -/
-private def combined (rows : Bool → Nat) : Option Bool → Nat
+def combined (rows : Bool → Nat) : Option Bool → Nat
   | some symbol => rows symbol
   | none => rows true + rows false
 
-private def readsCombined : Program (Option Bool) Nat Nat := .read none .pure
+def readsCombined : Program (Option Bool) Nat Nat := .read none .pure
 
 theorem combined_key_needs_every_source :
     let before : Bool → Nat := fun _ => 1
@@ -216,22 +221,22 @@ open Mettapedia.Languages.MeTTa.PeTTa.LibTransform (Store)
 open PeTTaWorldSemantics (Expr Model eval invokeAtEntry)
 open PeTTaWorldSemantics.Search (pure append)
 
-private def helper : Atom := .expression [.symbol "helper"]
-private def value : Atom := .grounded (.int 42)
-private def truth : Atom := .symbol "true"
+def helper : Atom := .expression [.symbol "helper"]
+def value : Atom := .grounded (.int 42)
+def truth : Atom := .symbol "true"
 
-private def equation (name : String) (body : Atom) : Atom :=
+def equation (name : String) (body : Atom) : Atom :=
   .expression [.symbol "=", .expression [.symbol name], body]
 
-private def installed : Atom := equation "helper" value
+def installed : Atom := equation "helper" value
 
-private def equations (world : Store) (head : String) : List Atom :=
+def equations (world : Store) (head : String) : List Atom :=
   world.filterMap fun row => match row with
   | .expression [.symbol "=", .expression [.symbol name], body] =>
       if name = head then some body else none
   | _ => none
 
-private def nullaryModel : Model Store String Atom Atom Atom where
+def nullaryModel : Model Store String Atom Atom Atom where
   update row world := world ++ [row]
   editValue _ := truth
   argumentModes _ _ := []
@@ -240,11 +245,11 @@ private def nullaryModel : Model Store String Atom Atom Atom where
   candidates := equations
   runCandidate candidate _ := pure candidate
 
-private def install : Search Store Atom := eval nullaryModel (.edit installed)
+def install : Search Store Atom := eval nullaryModel (.edit installed)
 
-private def observe (world : Store) (head : String) : Bool := !(equations world head).isEmpty
+def observe (world : Store) (head : String) : Bool := !(equations world head).isEmpty
 
-private def named (boundary : Boundary) (preparedIn : Store) (head : String) :
+def named (boundary : Boundary) (preparedIn : Store) (head : String) :
     Search Store Atom :=
   stagedAt boundary observe preparedIn (.read head .pure) fun callable =>
     if callable then invokeAtEntry nullaryModel head [] else pure (nullaryModel.data head [])

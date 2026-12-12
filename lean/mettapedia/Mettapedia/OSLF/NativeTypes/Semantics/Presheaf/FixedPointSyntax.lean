@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.RefinementBridge
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementConstructorInterpretation
-import Mettapedia.TypeTheory.PresheafNativePropositionSubstitution
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.RefinementBridge
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementConstructorInterpretation
+public import Mettapedia.TypeTheory.PresheafNativePropositionSubstitution
 
 /-!
 # Generated higher-order fixed-point encodings in the common native grammar
@@ -10,6 +12,9 @@ over the actual ordinary type `A → Prop`; predicate application uses the
 existing typed application and proposition readout. The operator body is
 placed under both actual binders with capture-avoiding renaming.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.ProductiveCommitStreams
-import Mettapedia.GSLT.Compilation.FiniteTemporalEnds
-import Mettapedia.GSLT.Compilation.TemporalPrefixVerdicts
+module
+
+public import Mettapedia.GSLT.Compilation.ProductiveCommitStreams
+public import Mettapedia.GSLT.Compilation.FiniteTemporalEnds
+public import Mettapedia.GSLT.Compilation.TemporalPrefixVerdicts
 
 /-! # Finite terminal and productive infinite executions of the installed rules
 
@@ -9,6 +11,9 @@ from which no finite continuation can commit. Silent firings can remain
 enabled. Infinite observations come from the single firing runs of
 `ProductiveCommitStreams.PhysicalWord`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.MaximalCommitExecutions

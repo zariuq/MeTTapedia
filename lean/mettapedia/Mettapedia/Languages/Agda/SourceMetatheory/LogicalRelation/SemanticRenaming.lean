@@ -1,10 +1,14 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.RenamingClauses
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.RenamingClauses
 
 /-!
 Renaming closure is proved for the actual relation by finite level induction.
 The universe case recursively transports its lower-level codes; the Pi case
 composes the real formed worlds already quantified by its Kripke clauses.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

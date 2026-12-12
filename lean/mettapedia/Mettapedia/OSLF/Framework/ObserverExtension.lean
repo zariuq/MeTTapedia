@@ -1,9 +1,12 @@
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.MeTTaIL.ContextualStepClosedSubsystem
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.OSLF.MeTTaIL.LinearMatch
-import Mettapedia.OSLF.MeTTaIL.DecimalNames
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.MeTTaIL.ContextualStepClosedSubsystem
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.OSLF.MeTTaIL.LinearMatch
+public import Mettapedia.OSLF.MeTTaIL.DecimalNames
+import all Init.Data.Repr
 
 /-!
 # The observer extension
@@ -39,6 +42,9 @@ excluded set, and `ObAdmissible` is the condition that the two are disjoint.
 Giving the factory an opening rule would let a token be taken apart, hence
 rebuilt, hence forged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

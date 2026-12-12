@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationObjects
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationObjects
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSubstitution
 
 /-!
 # Substitution through the shapes of the laws
@@ -10,6 +12,9 @@ of the variables' sorts (`ObjectShapes.objectChain_substitute`): a law in a cont
 in the transported context, the assignment lifted past the context's binders at the hole, and the substituted ends keep
 their sorts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

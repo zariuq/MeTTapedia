@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.RuntimeTyping
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.RuntimeTyping
 
 /-!
 # Executable controls for runtime predicate typing
@@ -7,6 +9,8 @@ All examples instantiate the same generic theory. They cover constructor
 recognition, shared polymorphism, delayed overload choice, ordinary collection,
 live membership, held arguments, and route-independent rejection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

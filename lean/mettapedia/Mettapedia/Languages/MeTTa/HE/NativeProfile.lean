@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.ContractExport
-import Mettapedia.Languages.MeTTa.HE.ScopeContract
-import Mettapedia.Languages.MeTTa.HE.OpProfile
-import MeTTailCore.Crypto.SHA256
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ContractExport
+public import Mettapedia.Languages.MeTTa.HE.ScopeContract
+public import Mettapedia.Languages.MeTTa.HE.OpProfile
+public import MeTTailCore.Crypto.SHA256
 
 /-!
 # HE Native Profile
@@ -34,6 +36,9 @@ For each HE operator:
 - scope kind and binder/value/body positions (if applicable)
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.HE.NativeProfile
 
 open Mettapedia.Languages.MeTTa.HE.ExecutionContract
@@ -52,14 +57,14 @@ structure OpProfileEntry where
   languageDefRule : Option String
 deriving Repr, DecidableEq
 
-private def opCategoryToString : OpCategory → String
+def opCategoryToString : OpCategory → String
   | .syntaxSugar => "syntaxSugar"
   | .preludeEqAndType => "preludeEqAndType"
   | .mettaCallControl => "mettaCallControl"
   | .minimalInstruction => "minimalInstruction"
   | .groundedBuiltin => "groundedBuiltin"
 
-private def opEntryToProfileEntry (e : OpEntry) : OpProfileEntry where
+def opEntryToProfileEntry (e : OpEntry) : OpProfileEntry where
   name := e.name
   category := opCategoryToString e.category
   interpreterRef := e.interpreterRef
@@ -74,14 +79,14 @@ structure ContractProfileEntry where
   backendName : String
 deriving Repr, DecidableEq
 
-private def effectClassToString : EffectClass → String
+def effectClassToString : EffectClass → String
   | .pureStructural => "pureStructural"
   | .readOnlyLookup => "readOnlyLookup"
   | .nondeterministicReadOnly => "nondeterministicReadOnly"
   | .writesState => "writesState"
   | .oracleIO => "oracleIO"
 
-private def contractKindToString : ExecutionContractEntry → String
+def contractKindToString : ExecutionContractEntry → String
   | .lookupQuery _ => "lookupQuery"
   | .spaceEffect _ => "spaceEffect"
   | .relationPremise _ => "relationPremise"
@@ -91,7 +96,7 @@ private def contractKindToString : ExecutionContractEntry → String
   | .aggregationBuiltin _ => "aggregationBuiltin"
   | .controlBuiltin _ => "controlBuiltin"
 
-private def entryEffectClass : ExecutionContractEntry → EffectClass
+def entryEffectClass : ExecutionContractEntry → EffectClass
   | .lookupQuery e => e.effectClass
   | .spaceEffect e => e.effectClass
   | .relationPremise e => e.effectClass
@@ -101,7 +106,7 @@ private def entryEffectClass : ExecutionContractEntry → EffectClass
   | .aggregationBuiltin e => e.effectClass
   | .controlBuiltin e => e.effectClass
 
-private def entryBackendName : ExecutionContractEntry → String
+def entryBackendName : ExecutionContractEntry → String
   | .lookupQuery e => e.backendName
   | .spaceEffect e => e.backendName
   | .relationPremise e => e.backendName
@@ -111,7 +116,7 @@ private def entryBackendName : ExecutionContractEntry → String
   | .aggregationBuiltin e => e.backendName
   | .controlBuiltin e => e.backendName
 
-private def execEntryToContractProfile (e : ExecutionContractEntry) : ContractProfileEntry where
+def execEntryToContractProfile (e : ExecutionContractEntry) : ContractProfileEntry where
   head := e.head
   contractKind := contractKindToString e
   effectClass := effectClassToString (entryEffectClass e)
@@ -130,7 +135,7 @@ structure ScopeProfileEntry where
   allowsWildcard : Bool
 deriving Repr, DecidableEq
 
-private def scopeKindToString : ScopeKind → String
+def scopeKindToString : ScopeKind → String
   | .letLike => "letLike"
   | .chainLike => "chainLike"
   | .letStarLike => "letStarLike"
@@ -139,7 +144,7 @@ private def scopeKindToString : ScopeKind → String
   | .caseLike => "caseLike"
   | .sourceRulePayload => "sourceRulePayload"
 
-private def scopeEntryToProfileEntry (e : ScopeContractEntry) : ScopeProfileEntry where
+def scopeEntryToProfileEntry (e : ScopeContractEntry) : ScopeProfileEntry where
   head := e.head
   arity := e.arity
   scopeKind := scopeKindToString e.scopeKind
@@ -168,25 +173,25 @@ def heNativeProfile : HENativeProfile where
 
 /-! ## JSON Rendering -/
 
-private def jsonEscape (s : String) : String :=
+def jsonEscape (s : String) : String :=
   s.foldl (fun acc c =>
     if c == '"' then acc ++ "\\\""
     else if c == '\\' then acc ++ "\\\\"
     else if c == '\n' then acc ++ "\\n"
     else acc.push c) ""
 
-private def jsonStr (s : String) : String := s!"\"{jsonEscape s}\""
-private def jsonBool (b : Bool) : String := if b then "true" else "false"
-private def jsonNat (n : Nat) : String := s!"{n}"
+def jsonStr (s : String) : String := s!"\"{jsonEscape s}\""
+def jsonBool (b : Bool) : String := if b then "true" else "false"
+def jsonNat (n : Nat) : String := s!"{n}"
 
-private def jsonOptStr : Option String → String
+def jsonOptStr : Option String → String
   | some s => jsonStr s
   | none => "null"
 
-private def jsonNatList (xs : List Nat) : String :=
+def jsonNatList (xs : List Nat) : String :=
   "[" ++ String.intercalate ", " (xs.map jsonNat) ++ "]"
 
-private def renderOpProfile (e : OpProfileEntry) : String :=
+def renderOpProfile (e : OpProfileEntry) : String :=
   "    {"
     ++ s!" \"name\": {jsonStr e.name}"
     ++ s!", \"category\": {jsonStr e.category}"
@@ -194,7 +199,7 @@ private def renderOpProfile (e : OpProfileEntry) : String :=
     ++ s!", \"languageDefRule\": {jsonOptStr e.languageDefRule}"
     ++ " }"
 
-private def renderContractProfile (e : ContractProfileEntry) : String :=
+def renderContractProfile (e : ContractProfileEntry) : String :=
   "    {"
     ++ s!" \"head\": {jsonStr e.head}"
     ++ s!", \"contractKind\": {jsonStr e.contractKind}"
@@ -202,7 +207,7 @@ private def renderContractProfile (e : ContractProfileEntry) : String :=
     ++ s!", \"backendName\": {jsonStr e.backendName}"
     ++ " }"
 
-private def renderScopeProfile (e : ScopeProfileEntry) : String :=
+def renderScopeProfile (e : ScopeProfileEntry) : String :=
   "    {"
     ++ s!" \"head\": {jsonStr e.head}"
     ++ s!", \"arity\": {jsonNat e.arity}"

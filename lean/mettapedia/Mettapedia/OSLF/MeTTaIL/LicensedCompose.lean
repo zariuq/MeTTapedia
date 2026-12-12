@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceReplacement
+module
+
+public import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceReplacement
 
 /-!
 # Composing licensed occurrences
@@ -8,6 +10,8 @@ focus, is a licensed occurrence in the source with that replacement (`Licensed.c
 the replacement has the representation the outer path expects. Addresses, contexts and typing
 frames concatenate (`SiteData.compose`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

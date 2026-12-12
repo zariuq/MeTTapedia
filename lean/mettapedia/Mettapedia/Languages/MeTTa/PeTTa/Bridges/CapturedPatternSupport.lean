@@ -1,9 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedOnceSource
-import Mettapedia.Logic.LP.UnificationReadSupport
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedOnceSource
+public import Mettapedia.Logic.LP.UnificationReadSupport
 
 /-! A closed principal reading does not remove captured names from the retained
 frame. Only the raw query-pattern position is replaced in these support laws;
 they do not authorize substitution into evaluated source bodies. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

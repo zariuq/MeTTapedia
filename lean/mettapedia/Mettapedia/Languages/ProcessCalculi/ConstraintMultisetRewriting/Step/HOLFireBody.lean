@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedDisjunction
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLOccurrenceCoding
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedDisjunction
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLOccurrenceCoding
 
 /-! # Independent typed body of the occurrence update
 
 The update retains an old occurrence exactly when it was not taken, and
 includes every made occurrence. Permission and read dependencies are separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

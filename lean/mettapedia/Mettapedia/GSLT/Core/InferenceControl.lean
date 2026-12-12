@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.BranchingTemporal
-import Mettapedia.Machines.OccurrenceCone
-import Mettapedia.Machines.SnapshotBatch
+module
+
+public import Mettapedia.GSLT.Core.BranchingTemporal
+public import Mettapedia.Machines.OccurrenceCone
+public import Mettapedia.Machines.SnapshotBatch
 
 /-!
 # Occurrence-preserving inference control
@@ -22,6 +24,8 @@ The last section connects this interface to `OccurrenceMachineCore`.
 Successor-list positions become stable path components, so equal successor
 states remain distinct work occurrences under every controller.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Core.InferenceControl
 
@@ -2613,19 +2617,19 @@ end Examples
 
 namespace ObserverControls
 
-private def source : BranchingSystem Nat Nat where
+def source : BranchingSystem Nat Nat where
   emit _ := some 7
   successors _ := []
 
-private def base : Controller Nat Nat Unit := Controller.fixed Scheduler.breadthFirst
+def base : Controller Nat Nat Unit := Controller.fixed Scheduler.breadthFirst
 
-private def first := base.observing (fun _ _ _ _ => 1) 0 Nat.add
+def first := base.observing (fun _ _ _ _ => 1) 0 Nat.add
 
 /-- This expense explicitly depends on the first observer's accumulated
 state. It is outside the independent-observer exchange law. -/
-private def coupled := first.observing (fun memory _ _ _ => memory.2) 0 Nat.add
+def coupled := first.observing (fun memory _ _ _ => memory.2) 0 Nat.add
 
-private def forgotten :=
+def forgotten :=
   (base.observing (fun _ _ _ _ => 0) 0 Nat.add).observing
     (fun _ _ _ _ => 1) 0 Nat.add
 

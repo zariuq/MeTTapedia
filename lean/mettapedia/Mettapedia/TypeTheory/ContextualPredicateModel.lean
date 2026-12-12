@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualPredicateCapabilities
-import Mettapedia.TypeTheory.ContextualPiEta
-import Mettapedia.TypeTheory.ContextualSumComprehension
+module
+
+public import Mettapedia.TypeTheory.ContextualPredicateCapabilities
+public import Mettapedia.TypeTheory.ContextualPiEta
+public import Mettapedia.TypeTheory.ContextualSumComprehension
 
 /-!
 # Dependent models with an external predicate doctrine
@@ -12,6 +14,9 @@ be definable predicates of a generated theory; they are not required to be
 all subobjects. The qualification contains only local product equations and
 their chosen substitution laws, never generated syntax soundness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

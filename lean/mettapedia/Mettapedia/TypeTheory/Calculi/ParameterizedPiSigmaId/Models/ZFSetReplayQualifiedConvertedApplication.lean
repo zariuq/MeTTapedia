@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedHeadConversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayComputation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedHeadConversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayComputation
 
 /-!
 # A converted computed argument in a retained dependent product domain
@@ -13,6 +15,8 @@ assumption is required.
 The conversion fragment here consists of one checked head step. Other
 conversion classes require their own semantic preservation laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

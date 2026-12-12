@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.AgeProtectedSchedule
-import Mettapedia.GSLT.Core.ResourceBackpressureAdmission
+module
+
+public import Mettapedia.GSLT.Core.AgeProtectedSchedule
+public import Mettapedia.GSLT.Core.ResourceBackpressureAdmission
 
 /-!
 # Resource backpressure over the existing age-protected scheduler
@@ -15,6 +17,8 @@ either admits that exact occurrence or retains it in the exact residual.  The
 existing `AgeProtectedSchedule` theorem supplies unbounded eventual selection
 for a live occurrence; resource admission does not re-prove or weaken it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

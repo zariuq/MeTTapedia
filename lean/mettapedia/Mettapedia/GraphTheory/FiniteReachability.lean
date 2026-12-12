@@ -1,6 +1,8 @@
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import Mathlib.Combinatorics.SimpleGraph.Maps
-import Mettapedia.Logic.Relation.FiniteReachability
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Combinatorics.SimpleGraph.Maps
+public import Mettapedia.Logic.Relation.FiniteReachability
 
 /-!
 # Computed reachability and connectivity for finite simple graphs
@@ -23,6 +25,8 @@ may replace the generic filter over all vertices.
 * `induce_connected_iff_subset_reachSet`: connectivity of the subgraph induced on a finite
   vertex set, decided from one start vertex.
 -/
+
+@[expose] public section
 
 namespace SimpleGraph
 

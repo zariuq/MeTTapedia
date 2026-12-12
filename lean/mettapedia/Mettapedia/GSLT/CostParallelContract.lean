@@ -1,13 +1,15 @@
-import Mettapedia.GSLT.Core.CostBoundedReachability
-import Mettapedia.GSLT.Dynamics.MultiScaleExpenditure
-import Mettapedia.GSLT.Causality.TraceCostValuation
-import Mettapedia.Algebra.LevelSchedule
-import Mettapedia.GSLT.Dynamics.CostChannelSeparation
-import Mettapedia.GSLT.Dynamics.NeedCostAccounting
-import Mettapedia.GSLT.Core.ResourceAwareControl
-import Mettapedia.GSLT.Dynamics.ParallelExecutionAuthority
-import Mettapedia.GSLT.Dynamics.ParallelFuelContractionRefund
-import Mettapedia.Machines.BranchLocalNeed.CacheLaws
+module
+
+public import Mettapedia.GSLT.Core.CostBoundedReachability
+public import Mettapedia.GSLT.Dynamics.MultiScaleExpenditure
+public import Mettapedia.GSLT.Causality.TraceCostValuation
+public import Mettapedia.Algebra.LevelSchedule
+public import Mettapedia.GSLT.Dynamics.CostChannelSeparation
+public import Mettapedia.GSLT.Dynamics.NeedCostAccounting
+public import Mettapedia.GSLT.Core.ResourceAwareControl
+public import Mettapedia.GSLT.Dynamics.ParallelExecutionAuthority
+public import Mettapedia.GSLT.Dynamics.ParallelFuelContractionRefund
+public import Mettapedia.Machines.BranchLocalNeed.CacheLaws
 
 /-!
 # The cost-and-parallelism contract, as one build target
@@ -27,3 +29,5 @@ one target checks that they compose.
   fuel leases — the existing `ResourceAwareControl`,
   `ParallelExecutionAuthority` and `ParallelFuelContractionRefund`.
 -/
+
+@[expose] public section

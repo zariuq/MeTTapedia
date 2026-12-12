@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostBalancingCore
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostBalancingCore
 
 /-!
 # Residual side-information resolution cost: source-only classifiers
 
 Supportwise source-only classifier invariance, advantage blockers, and prediction-separation witnesses over invariant bases.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

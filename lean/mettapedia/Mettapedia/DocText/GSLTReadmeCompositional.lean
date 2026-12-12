@@ -1,8 +1,16 @@
-import Mettapedia.Languages.GF.HandCrafted.English.Examples
-import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-import Mettapedia.DocText.ReadmeGFHelpers
-import Mettapedia.DocText.ReadmeTree
-import Mettapedia.DocText.ReadmeStructuredParse
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.English.Examples
+public import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
+public import Mettapedia.DocText.ReadmeGFHelpers
+public meta import Mettapedia.DocText.ReadmeGFHelpers
+public import Mettapedia.DocText.ReadmeTree
+public meta import Mettapedia.DocText.ReadmeTree
+public import Mettapedia.DocText.ReadmeStructuredParse
+public meta import Mettapedia.DocText.ReadmeStructuredParse
+
+
+@[expose] public section
 
 namespace Mettapedia.DocText.GSLTReadmeCompositional
 
@@ -12,18 +20,18 @@ open Mettapedia.Languages.GF.HandCrafted.English.Verbs
 open Mettapedia.Languages.GF.HandCrafted.English.Adjectives
 open Mettapedia.Languages.GF.HandCrafted.English.Syntax
 open Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-open Mettapedia.DocText.ReadmeGFHelpers
+open Mettapedia.DocText.ReadmeGFHelpers hiding ensurePeriod
 open Mettapedia.DocText.ReadmeTree
 open Mettapedia.DocText.ReadmeStructuredParse
 
-private def spec_N := regN "spec"
-private def interface_N := regN "interface"
-private def definition_N := regN "definition"
-private def workflow_N := regN "workflow"
+def spec_N := regN "spec"
+def interface_N := regN "interface"
+def definition_N := regN "definition"
+def workflow_N := regN "workflow"
 private def demo_N := regN "demo"
-private def connection_N := regN "connection"
-private def status_N := regN "status"
-private def module_N := regN "module"
+def connection_N := regN "connection"
+def status_N := regN "status"
+def module_N := regN "module"
 
 inductive GSLTClaim where
   | titleScope
@@ -239,7 +247,7 @@ def allGSLTHeadings : List GSLTHeading :=
 def parseGSLTHeadingLine? (line : String) : Option GSLTHeading :=
   allGSLTHeadings.find? (fun h => renderGSLTHeading h = line)
 
-private def claimBullet (c : GSLTClaim) : ClaimBullet :=
+def claimBullet (c : GSLTClaim) : ClaimBullet :=
   { text := renderGSLTClaim c }
 
 def gsltReadmeBlocks : List ReadmeBlock :=
@@ -384,7 +392,7 @@ theorem gslt_heading_image_witness
     parseGSLTHeadingLine? renderGSLTHeading gsltReadmeBlocks
     gslt_heading_images hMem
 
-private def insertRenderedBucket (acc : List (String × List GSLTClaim)) (rendered : String)
+def insertRenderedBucket (acc : List (String × List GSLTClaim)) (rendered : String)
     (c : GSLTClaim) : List (String × List GSLTClaim) :=
   match acc with
   | [] => [(rendered, [c])]

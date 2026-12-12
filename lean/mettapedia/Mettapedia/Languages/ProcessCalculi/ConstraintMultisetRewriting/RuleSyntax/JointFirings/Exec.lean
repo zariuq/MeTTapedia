@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Clashes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.MM2ExecStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Clashes
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.MM2ExecStep
 
 /-!
 # MM2's exec as one step of `every`, and `match` as one step of `every`
@@ -67,6 +69,9 @@ A rule that only reads, with its answer as a made row: the complete bag of its m
 answer row per match (`MatchAll.both_result`). The answers are rows of the one world. Answers kept as
 alternatives, each continuing on its own, are not given by a step whose result is one state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -253,8 +258,8 @@ noncomputable def solutionRule (σ : Sub) : Rule Tm :=
 /-- **The kernel**: take the exec row. -/
 def kernel (e : ℕ) : Rule Tm := ⟨PUnit.unit, ⟨[c e], [], [], [], []⟩, []⟩
 
-/-- **The exec's program**: the kernel and the rule of every solution. -/
-def program (e : ℕ) : Program Tm := insert (kernel e) (Set.range (solutionRule b))
+/-- **The exec's program**: the kernel, and one site per solution holding the rule of that solution. -/
+noncomputable def program (e : ℕ) : Program Tm := insert (kernel e) ⟨Sub, solutionRule b⟩
 
 theorem kernel_ground (e : ℕ) : ∀ t ∈ (kernel e).terms, ∀ τ : Subst atoms, action.apply τ t = t := by
   intro t member τ
@@ -276,24 +281,31 @@ theorem solutionRule_ground (σ : Sub) :
 a solution takes the atoms it removes and reads the other atoms it matched, which are present. -/
 theorem admitted_rows {S : Finset ℕ} {e : ℕ} {g : Firing ℕ E (program b e) PUnit.unit}
     (admitted : g.Admits X (space S)) :
-    (g.rule = kernel e ∧ g.selection.taken = [e] ∧ g.selection.read = []) ∨
-      ∃ σ, g.rule = solutionRule b σ ∧ g.selection.taken = (b.removes σ).toList ∧
+    (g.site = none ∧ g.rule = kernel e ∧ g.selection.taken = [e] ∧ g.selection.read = []) ∨
+      ∃ σ, g.site = some σ ∧ g.rule = solutionRule b σ ∧ g.selection.taken = (b.removes σ).toList ∧
         g.selection.read = (b.matched σ \ b.removes σ).toList ∧ b.matched σ ⊆ S := by
-  rcases g.member with isKernel | ⟨σ, isSolution⟩
-  · obtain ⟨taken, read⟩ := rows_of_admitted admitted (lt := [e]) (lr := [])
-      (by rw [isKernel]; rfl) (by rw [isKernel]; rfl)
-    exact Or.inl ⟨isKernel, taken, read⟩
-  · obtain ⟨taken, read⟩ := rows_of_admitted admitted (lt := (b.removes σ).toList)
-      (lr := (b.matched σ \ b.removes σ).toList) (by rw [← isSolution]; rfl) (by rw [← isSolution]; rfl)
-    have enabled := admitted.2.1
-    refine Or.inr ⟨σ, isSolution.symm, taken, read, fun a inMatched => ?_⟩
-    by_cases removed : a ∈ b.removes σ
-    · refine enabled.taken_subset (List.mem_toFinset.mpr ?_)
-      rw [taken]
-      exact Finset.mem_toList.mpr removed
-    · refine enabled.kept_subset (List.mem_toFinset.mpr ?_)
-      rw [read]
-      exact Finset.mem_toList.mpr (Finset.mem_sdiff.mpr ⟨inMatched, removed⟩)
+  have atSite := g.rule_site
+  cases site : g.site with
+  | none =>
+      rw [site] at atSite
+      have isKernel : g.rule = kernel e := atSite.symm
+      obtain ⟨taken, read⟩ := rows_of_admitted admitted (lt := [e]) (lr := [])
+        (by rw [isKernel]; rfl) (by rw [isKernel]; rfl)
+      exact Or.inl ⟨rfl, isKernel, taken, read⟩
+  | some σ =>
+      rw [site] at atSite
+      have isSolution : solutionRule b σ = g.rule := atSite
+      obtain ⟨taken, read⟩ := rows_of_admitted admitted (lt := (b.removes σ).toList)
+        (lr := (b.matched σ \ b.removes σ).toList) (by rw [← isSolution]; rfl) (by rw [← isSolution]; rfl)
+      have enabled := admitted.2.1
+      refine Or.inr ⟨σ, rfl, isSolution.symm, taken, read, fun a inMatched => ?_⟩
+      by_cases removed : a ∈ b.removes σ
+      · refine enabled.taken_subset (List.mem_toFinset.mpr ?_)
+        rw [taken]
+        exact Finset.mem_toList.mpr removed
+      · refine enabled.kept_subset (List.mem_toFinset.mpr ?_)
+        rw [read]
+        exact Finset.mem_toList.mpr (Finset.mem_sdiff.mpr ⟨inMatched, removed⟩)
 
 /-- Keeping labels, a firing of the rule of a solution makes the atoms it adds. -/
 theorem made_of_keeping {S : Finset ℕ} {e : ℕ} {g : Firing ℕ E (program b e) PUnit.unit} {σ : Sub}
@@ -322,12 +334,12 @@ theorem kernel_made_of_keeping {S : Finset ℕ} {e : ℕ} {g : Firing ℕ E (pro
 
 /-- Take the exec row. -/
 def kernelMember (e : ℕ) : OneMember action ℕ (program b e) :=
-  ⟨kernel e, Or.inl rfl, Subst.id atoms, ⟨[e], [], []⟩, []⟩
+  ⟨kernel e, ⟨none, rfl⟩, Subst.id atoms, ⟨[e], [], []⟩, []⟩
 
 /-- The member of one solution: its removed atoms taken, its other matched atoms read, its added atoms
 made as their own identities. -/
 noncomputable def solutionMember (e : ℕ) (σ : Sub) : OneMember action ℕ (program b e) :=
-  ⟨solutionRule b σ, Or.inr ⟨σ, rfl⟩, Subst.id atoms,
+  ⟨solutionRule b σ, ⟨some σ, rfl⟩, Subst.id atoms,
     ⟨(b.removes σ).toList, (b.matched σ \ b.removes σ).toList, (b.adds σ).toList⟩, []⟩
 
 /-- **The kernel and one member per solution.** -/
@@ -389,15 +401,15 @@ every solution's additions are new: a step of `every` over the exec's program ex
 every such step has the exec's result, each row labelled by itself. -/
 theorem exec_is_every (presented : Presented b) (consumesMatched : ∀ σ, b.removes σ ⊆ b.matched σ)
     {S : Finset ℕ} {e : ℕ} (present : e ∈ S) (addsNew : ∀ σ ∈ b.solutions S, Disjoint (b.adds σ) S) :
-    (∃ f : Bag ℕ E (program b e) PUnit.unit, f.AdmitsEveryAsSet X (space S) (program b e)) ∧
-      ∀ f : Bag ℕ E (program b e) PUnit.unit, f.AdmitsEveryAsSet X (space S) (program b e) →
+    (∃ f : Bag ℕ E (program b e) PUnit.unit, f.AdmitsEveryAsSet X (space S) (program b e).support) ∧
+      ∀ f : Bag ℕ E (program b e) PUnit.unit, f.AdmitsEveryAsSet X (space S) (program b e).support →
         (f.result X (space S)).present = b.step S e ∧ ∀ o, (f.result X (space S)).label o = c o := by
   constructor
   · -- the bag of the kernel and every solution
     refine ⟨canonical b S e, ⟨fresh_of_ground_bag action (space S) _ fun m inside => ?_,
       fun m inside => ?_, ⟨PUnit.unit, Subst.id atoms, Shop.solves_identical fun q inInfo => ?_⟩,
       fun _ _ _ m inside => ⟨fun check member => ?_, fun q member => ?_⟩⟩,
-      fun m _ => m.member, fun g _ admitted => ?_⟩
+      fun m _ => Program.mem_support.mpr m.member, fun g _ admitted => ?_⟩
     · rcases canonical_members inside with rfl | ⟨σ, -, rfl⟩
       · exact kernel_ground e
       · exact solutionRule_ground b σ
@@ -417,16 +429,18 @@ theorem exec_is_every (presented : Presented b) (consumesMatched : ∀ σ, b.rem
       · exact information_identical (solutionMember b e σ).firing rfl rfl rfl rfl rfl q inInformation
     · rcases canonical_members inside with rfl | ⟨σ, -, rfl⟩ <;> exact absurd member List.not_mem_nil
     · rcases canonical_members inside with rfl | ⟨σ, -, rfl⟩ <;> exact absurd member List.not_mem_nil
-    · rcases admitted_rows b admitted with ⟨isKernel, taken, read⟩ |
-        ⟨σ, isSolution, taken, read, matched⟩
+    · rcases admitted_rows b admitted with ⟨isNone, -, taken, read⟩ |
+        ⟨σ, isSome, -, taken, read, matched⟩
       · refine List.mem_map.mpr ⟨kernelMember b e, List.mem_cons_self, ?_⟩
-        show (kernel e, [e], ([] : List ℕ)) = (g.rule, g.selection.taken, g.selection.read)
-        rw [isKernel, taken, read]
+        show ((none : (program b e).Site), [e], ([] : List ℕ)) = (g.site, g.selection.taken, g.selection.read)
+        rw [isNone, taken, read]
+        rfl
       · refine List.mem_map.mpr ⟨solutionMember b e σ, List.mem_cons_of_mem _
           (List.mem_map.mpr ⟨σ, Finset.mem_toList.mpr ((presented S σ).mpr matched), rfl⟩), ?_⟩
-        show (solutionRule b σ, (b.removes σ).toList, (b.matched σ \ b.removes σ).toList) =
-          (g.rule, g.selection.taken, g.selection.read)
-        rw [isSolution, taken, read]
+        show ((some σ : (program b e).Site), (b.removes σ).toList, (b.matched σ \ b.removes σ).toList) =
+          (g.site, g.selection.taken, g.selection.read)
+        rw [isSome, taken, read]
+        rfl
   · -- every step of `every` has the exec's result
     rintro f ⟨⟨-, members, -, -⟩, -, complete⟩
     refine ⟨?_, fun o => Bag.result_label_of_keeping (fun m inside => (members m inside).2) o⟩
@@ -436,19 +450,19 @@ theorem exec_is_every (presented : Presented b) (consumesMatched : ∀ σ, b.rem
       constructor
       · intro inside
         obtain ⟨m, inM, inTaken⟩ := List.mem_flatMap.mp inside
-        rcases admitted_rows b (members m inM).1 with ⟨-, taken, -⟩ | ⟨σ, -, taken, -, matched⟩
+        rcases admitted_rows b (members m inM).1 with ⟨-, -, taken, -⟩ | ⟨σ, -, -, taken, -, matched⟩
         · have : x ∈ [e] := taken ▸ inTaken
           exact Or.inl (List.mem_singleton.mp this)
         · have inRemoves : x ∈ b.removes σ := Finset.mem_toList.mp (taken ▸ inTaken)
           exact Or.inr (Finset.mem_biUnion.mpr ⟨σ, (presented S σ).mpr matched, inRemoves⟩)
       · rintro (rfl | inRemoved)
-        · obtain ⟨m, inM, sameKey⟩ := List.mem_map.mp (complete (kernelMember b x).firing (Or.inl rfl)
-            (kernelMember_admitted b present))
+        · obtain ⟨m, inM, sameKey⟩ := List.mem_map.mp (complete (kernelMember b x).firing
+            (Program.mem_support.mpr (kernelMember b x).firing.member) (kernelMember_admitted b present))
           have taken : m.selection.taken = [x] := congrArg (fun k => k.2.1) sameKey
           exact List.mem_flatMap.mpr ⟨m, inM, by rw [taken]; exact List.mem_cons_self⟩
         · obtain ⟨σ, solution, inRemoves⟩ := Finset.mem_biUnion.mp inRemoved
           obtain ⟨m, inM, sameKey⟩ := List.mem_map.mp (complete (solutionMember b e σ).firing
-            (Or.inr ⟨σ, rfl⟩)
+            (Program.mem_support.mpr (solutionMember b e σ).firing.member)
             (solutionMember_admitted presented consumesMatched solution (addsNew σ solution)))
           have taken : m.selection.taken = (b.removes σ).toList := congrArg (fun k => k.2.1) sameKey
           exact List.mem_flatMap.mpr ⟨m, inM, by rw [taken]; exact Finset.mem_toList.mpr inRemoves⟩
@@ -458,7 +472,7 @@ theorem exec_is_every (presented : Presented b) (consumesMatched : ∀ σ, b.rem
       constructor
       · intro inside
         obtain ⟨m, inM, inMade⟩ := List.mem_flatMap.mp inside
-        rcases admitted_rows b (members m inM).1 with ⟨isKernel, -, -⟩ | ⟨σ, isSolution, -, -, matched⟩
+        rcases admitted_rows b (members m inM).1 with ⟨-, isKernel, -, -⟩ | ⟨σ, -, isSolution, -, -, matched⟩
         · rw [kernel_made_of_keeping b isKernel (members m inM).2] at inMade
           exact absurd inMade List.not_mem_nil
         · rw [made_of_keeping b isSolution (members m inM).2] at inMade
@@ -466,9 +480,13 @@ theorem exec_is_every (presented : Presented b) (consumesMatched : ∀ σ, b.rem
       · intro inAdded
         obtain ⟨σ, solution, inAdds⟩ := Finset.mem_biUnion.mp inAdded
         obtain ⟨m, inM, sameKey⟩ := List.mem_map.mp (complete (solutionMember b e σ).firing
-          (Or.inr ⟨σ, rfl⟩)
+          (Program.mem_support.mpr (solutionMember b e σ).firing.member)
           (solutionMember_admitted presented consumesMatched solution (addsNew σ solution)))
-        have isSolution : m.rule = solutionRule b σ := congrArg (fun k => k.1) sameKey
+        have isSite : m.site = some σ := congrArg (fun k => k.1) sameKey
+        have isSolution : m.rule = solutionRule b σ := by
+          have atSite : (program b e).rule m.site = m.rule := m.occurrence.2
+          rw [isSite] at atSite
+          exact atSite.symm
         refine List.mem_flatMap.mpr ⟨m, inM, ?_⟩
         rw [made_of_keeping b (g := m.firing) isSolution (members m inM).2]
         exact Finset.mem_toList.mpr inAdds
@@ -537,9 +555,9 @@ theorem items_step : items.step start 100 = {11, 12} := by decide
 /-- **Every step of `every` has it**, and one exists. -/
 theorem items_every :
     (∃ f : Bag ℕ E (program items 100) PUnit.unit,
-      f.AdmitsEveryAsSet X (space start) (program items 100)) ∧
+      f.AdmitsEveryAsSet X (space start) (program items 100).support) ∧
     ∀ f : Bag ℕ E (program items 100) PUnit.unit,
-      f.AdmitsEveryAsSet X (space start) (program items 100) →
+      f.AdmitsEveryAsSet X (space start) (program items 100).support →
         (f.result X (space start)).present = {11, 12} := by
   obtain ⟨exists_, all⟩ := exec_is_every items_presented items_consume (S := start) (e := 100)
     (by decide) items_new
@@ -549,16 +567,17 @@ theorem items_every :
 admitted and its key is missing. -/
 theorem skipping_not_every :
     ¬ (bagOf action [kernelMember items 100, solutionMember items 100 true] :
-        Bag ℕ E (program items 100) PUnit.unit).Complete X (space start) (program items 100) := by
+        Bag ℕ E (program items 100) PUnit.unit).Complete X (space start) (program items 100).support := by
   intro complete
   have admitted := solutionMember_admitted (e := 100) items_presented items_consume
     (S := start) (σ := false) (by decide) (by decide)
-  have listed := complete (solutionMember items 100 false).firing (Or.inr ⟨false, rfl⟩) admitted
+  have listed := complete (solutionMember items 100 false).firing
+    (Program.mem_support.mpr (solutionMember items 100 false).firing.member) admitted
   simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at listed
   rcases listed with same | same
-  · have taken := congrArg (fun k : Rule Tm × List ℕ × List ℕ => k.2.1) same
+  · have taken := congrArg (fun k : (program items 100).Site × List ℕ × List ℕ => k.2.1) same
     simp [firingKey, solutionMember, kernelMember, Member.key, items] at taken
-  · have taken := congrArg (fun k : Rule Tm × List ℕ × List ℕ => k.2.1) same
+  · have taken := congrArg (fun k : (program items 100).Site × List ℕ × List ℕ => k.2.1) same
     simp [firingKey, solutionMember, Member.key, items] at taken
 
 /-- An exec whose solution `true` matches item `1` and removes item `2`, which it did not match. -/
@@ -630,7 +649,7 @@ theorem copy_shape {W : Finset ℕ} (g : Firing ℕ E copies PUnit.unit)
     ∃ o n, o ∈ W ∧ g.rule = copy ∧ g.selection = ⟨[], [o], [n]⟩ := by
   obtain ⟨rule, member, ext, opening, ⟨taken, read, made⟩, seen⟩ := g
   obtain ⟨⟨-, -, -, takeLength, readLength, produceLength, -⟩, enabled, -, -⟩ := admitted
-  have isCopy : rule = copy := member
+  have isCopy : rule = copy := member.2.symm
   subst isCopy
   obtain ⟨o, rfl⟩ := List.length_eq_one_iff.mp (show read.length = 1 from readLength.symm)
   obtain ⟨n, rfl⟩ := List.length_eq_one_iff.mp (show made.length = 1 from produceLength.symm)
@@ -644,7 +663,7 @@ def both : Bag ℕ E copies PUnit.unit := bagOf action [readAt 0 10, readAt 1 11
 theorem both_information : Bag.information X twoTokens both = [(c 1, c 1), (c 1, c 1)] := rfl
 
 /-- **Every match of the reading rule, at once, is a step of `every` in the reading that refuses.** -/
-theorem both_every : Bag.AdmitsEvery X twoTokens copies both := by
+theorem both_every : Bag.AdmitsEvery X twoTokens copies.support both := by
   have members : ∀ m ∈ both.members, m = readAt 0 10 ∨ m = readAt 1 11 := by
     intro m inside
     have listed : m ∈ [readAt 0 10, readAt 1 11] := inside
@@ -664,15 +683,16 @@ theorem both_every : Bag.AdmitsEvery X twoTokens copies both := by
   · rcases members m inside with rfl | rfl <;>
       exact ⟨fun check member => absurd member List.not_mem_nil,
         fun q member => absurd member List.not_mem_nil⟩
-  · rcases members m inside with rfl | rfl <;> exact rfl
+  · exact Program.mem_support.mpr m.member
   · show [(readAt 0 10).key, (readAt 1 11).key].Nodup
     refine List.nodup_cons.mpr ⟨fun inside => ?_, List.nodup_singleton _⟩
     have differ : ([0] : List ℕ) ≠ [1] := by decide
-    exact differ (congrArg (fun k : Rule Tm × List ℕ × List ℕ => k.2.2) (List.mem_singleton.mp inside))
-  · obtain ⟨o, n, present, rule, selection⟩ := copy_shape g admitted
-    have key : firingKey g = (copy, [], [o]) := by
+    exact differ (congrArg (fun k : copies.Site × List ℕ × List ℕ => k.2.2) (List.mem_singleton.mp inside))
+  · obtain ⟨o, n, present, -, selection⟩ := copy_shape g admitted
+    have key : firingKey g = (PUnit.unit, [], [o]) := by
       unfold firingKey
-      rw [rule, selection]
+      rw [selection]
+      rfl
     have cases : o = 0 ∨ o = 1 := by
       have inside : o ∈ ({0, 1} : Finset ℕ) := present
       simpa using inside

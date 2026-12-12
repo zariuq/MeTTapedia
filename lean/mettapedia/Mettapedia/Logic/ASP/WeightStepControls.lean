@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ASP.WeightCertificate
-import Mettapedia.Logic.ASP.WeightDefsNormalize
+module
+
+public import Mettapedia.Logic.ASP.WeightCertificate
+public import Mettapedia.Logic.ASP.WeightDefsNormalize
 
 /-!
 # Controls for weight definitions and weight steps
@@ -53,6 +55,8 @@ loop step, the weight step `W` and the empty clause would refute the program; th
 refused (`alwaysW_loop_refused`), as the C checker refuses it, and so is the certificate
 (`loopOverDef_refused`), while its weight step alone is accepted (`alwaysW_weight_step`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

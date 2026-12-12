@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedJudgmentAction
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedJudgmentAction
 
 /-!
 # Free contextual substitution on event generators
@@ -8,6 +10,8 @@ category. Its arrow carries the ordinary-variable environment and the
 endpoint equations. Reusing it after another substitution composes arrows;
 no event occurrence is identified merely because its endpoints coincide.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

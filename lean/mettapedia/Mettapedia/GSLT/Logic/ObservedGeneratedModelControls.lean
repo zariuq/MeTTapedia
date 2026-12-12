@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.ObservedGeneratedModel
+module
+
+public import Mettapedia.GSLT.Logic.ObservedGeneratedModel
 
 /-!
 # Infinite labelled contexts for the observed generated model
@@ -13,6 +15,9 @@ The operational pullback constructs all functor and material transport
 laws from the authored system. Occurrence provenance is transported beside
 the observed value readout.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

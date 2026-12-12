@@ -1,4 +1,8 @@
-import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.MatchingProgram
+module
+
+public import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.MatchingProgram
+
+@[expose] public section
 
 /-!
 # Evaluators that answer the run premise by a function
@@ -320,3 +324,5 @@ theorem numeral_closedAtom (count : Nat) :
 #print axioms hostedBy_of_runAnswers
 
 end Mettapedia.Logic.HostingStyles.AuthoredEvaluators
+
+end

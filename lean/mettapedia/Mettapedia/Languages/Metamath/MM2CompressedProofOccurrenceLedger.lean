@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofHeapEncoding
-import Mettapedia.Languages.Metamath.SourceGSLTCompressedTheorem
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofHeapEncoding
+public import Mettapedia.Languages.Metamath.SourceGSLTCompressedTheorem
 
 /-!
 # Derivation-generated compressed-proof occurrence ledger
@@ -14,6 +16,9 @@ The ledger is displayed over the source machine state by an exact length law.
 Header hypothesis steps append their header position, assertion actions append
 their action position and label, and proof lookups or saves append nothing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

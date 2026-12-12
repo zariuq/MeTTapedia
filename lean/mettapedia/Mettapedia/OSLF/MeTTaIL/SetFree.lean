@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Patterns that decompose no set
@@ -10,6 +12,8 @@ patterns it matches hold no set-kinded collection (`setFree`): its left side and
 (`setFreePremise`). Its right side only builds, so it may build a set. An equation is matched by either
 side, so both are asked. A set met by a metavariable is captured whole.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

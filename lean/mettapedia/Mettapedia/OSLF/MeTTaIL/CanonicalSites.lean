@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.CanonicalTyping
-import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceReplacement
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CanonicalTyping
+public import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceReplacement
 
 /-!
 # Licensed sites at canonical forms
@@ -18,6 +20,9 @@ inside a set (`NoSetDescent`).
 - `licensed_canon`: every licensed site whose context crosses no set has a licensed counterpart
   at the canonical form.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureTheory
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalPlainPrefix
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureTheory
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalPlainPrefix
 
 /-!
 # Uniform incompressibility and directional information of features
@@ -15,6 +17,8 @@ and one-direction independence arguments underlying IC Theorems 3.1 and
 3.3(16). Joint-information symmetry and the other independence directions
 require their own chain-rule connections.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

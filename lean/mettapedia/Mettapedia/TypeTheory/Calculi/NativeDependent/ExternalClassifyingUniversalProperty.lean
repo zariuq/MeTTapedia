@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalClassifyingCellUniqueness
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalCanonicalModelMap
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalClassifyingCellUniqueness
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalCanonicalModelMap
 
 /-!
 # The declaration-admitted classifying model property
@@ -16,6 +18,9 @@ raw contexts remain objects, and the morphisms retain full display coherence.
 This is the strict chosen-representative model-map class; no internal universe
 or identity capability, nor an arbitrary pseudo logical map, is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

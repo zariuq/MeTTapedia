@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.Matching
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.TypedPlaces
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.Matching
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.TypedPlaces
 
 /-! # Reading one admitted dependent place out of its filled term
 
@@ -8,6 +10,9 @@ Then recover the distinguished variable with the binder-aware pattern
 matcher. Checking the complete reconstructed term enforces every surrounding
 constructor and ambient variable, including outside the path to the hole.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation

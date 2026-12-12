@@ -1,5 +1,9 @@
-import Mettapedia.Logic.ASP.Driver
-import Mettapedia.Logic.ASP.WeightCertificate
+module
+
+public import Mettapedia.Logic.ASP.Driver
+public import Mettapedia.Logic.ASP.WeightCertificate
+
+@[expose] public section
 
 /-!
 # Controls for unit bodies
@@ -191,3 +195,5 @@ theorem loopUc_driver : loopUc.solve.model? = none ∧ loopUc.solve.certificate?
   decide +kernel
 
 end Mettapedia.Logic.ASP.UnitBodyControls
+
+end

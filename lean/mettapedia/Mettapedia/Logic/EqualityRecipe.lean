@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
-import Mettapedia.TypeTheory.FreeConversion
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
+public import Mettapedia.TypeTheory.FreeConversion
+public import Mathlib.Logic.Relation
 
 /-!
 # Composable recipes over a checked equality comparison
@@ -14,6 +16,9 @@ Coverage of that closure does not imply completeness for a larger ideal
 equality. A leaf translator gives a recipe translator only after its endpoint
 and acceptance laws have been proved. No algorithmic time bound is inferred.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -183,7 +188,7 @@ abbrev CheckedPath (comparison : Checker (Term × Term) Evidence)
     (fun {_index : Unit} (left right : Term) => AcceptedLeaf comparison left right)
     (index := ()) source target
 
-private def replayAlgebra (comparison : Checker (Term × Term) Evidence) :
+def replayAlgebra (comparison : Checker (Term × Term) Evidence) :
     Mettapedia.TypeTheory.FreeConversion.Algebra (fun _ : Unit => Term)
       (fun {_index : Unit} (left right : Term) => AcceptedLeaf comparison left right)
       (fun {_index : Unit} (left right : Term) =>

@@ -1,4 +1,7 @@
-import Mathlib
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib
 
 /-!
 # A dependent world-model core for Prime candidates
@@ -15,6 +18,8 @@ This module contains the narrow mathematical core of the v0.69 world-model calcu
 It extends the existing OSLF world-model lane but does not identify OSLF states,
 runtime spaces, dependent telescopes, or evidence carriers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -108,7 +113,8 @@ end AdditiveExtractor
 inductive DemoQuery where
   | count
   | binary
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.Framework.CandidateDependentWorldModel.DemoQuery
 
 def DemoEvidence : DemoQuery → Type
   | .count => Nat
@@ -158,12 +164,14 @@ theorem demo_revision_pointwise
 inductive Completion (Reason : Type uReason) (Fragment : Type uFragment) where
   | complete : Fragment → Completion Reason Fragment
   | incomplete : Reason → Completion Reason Fragment
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.Framework.CandidateDependentWorldModel.Completion
 
 inductive Branch (X : Type uX) (Fault : Type uFault) where
   | success : X → Branch X Fault
   | fault : Fault → Branch X Fault
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.Framework.CandidateDependentWorldModel.Branch
 
 structure ProducerOutcome (X : Type uX) (Fault : Type uFault)
     (Reason : Type uReason) (Fragment : Type uFragment) where
@@ -260,7 +268,8 @@ structure ObservedDelta (X : Type uX) (Delta : Type uDelta)
   value : X
   delta : Delta
   provenance : Provenance
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.Framework.CandidateDependentWorldModel.ObservedDelta
 
 def advanceBranch {W : Type uW} {X : Type uX} {Delta : Type uDelta}
     {Provenance : Type uProv} {Fault : Type uFault}
@@ -340,7 +349,8 @@ separately.  No mutable alias is exposed by this structure. -/
 structure PersistentChild (State : Type uW) (Delta : Type uDelta) where
   parent : State
   delta : Delta
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.Framework.CandidateDependentWorldModel.PersistentChild
 
 def PersistentChild.extend {State : Type uW} {Delta : Type uDelta}
     (parent : State) (delta : Delta) : PersistentChild State Delta :=
@@ -367,7 +377,8 @@ though the query itself contains no hidden symbol. -/
 structure DependencyState where
   hidden : Bool
   visible : Bool
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.Framework.CandidateDependentWorldModel.DependencyState
 
 def visibleQuery (state : DependencyState) : Bool :=
   state.visible || state.hidden

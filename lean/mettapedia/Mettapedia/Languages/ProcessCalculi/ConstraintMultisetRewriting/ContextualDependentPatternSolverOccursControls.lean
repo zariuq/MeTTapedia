@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternSolverControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruneSubtermControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternSolverControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruneSubtermControls
 
 /-!
 # The occurs check on concrete stores
@@ -11,6 +13,9 @@ The metavariable is `F : (A : U0) (c : A → A) (x : A) → A`. Under rigid `A :
   The worklist round alone does not refute it: it is suspended there.
 * `F A c x ≐ c x` is not an occurrence; the full solver solves it with a principal answer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

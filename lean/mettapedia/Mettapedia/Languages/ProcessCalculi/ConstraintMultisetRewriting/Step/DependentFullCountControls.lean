@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullCount
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullFibreControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Transport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullCount
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullFibreControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Transport
 
 /-!
 # Counting through the join: controls
@@ -18,6 +20,9 @@ one present row `1 : n(x)`. The firing takes row `1` with the pattern `m(x)`; it
 The extensions the join needs decided, the problem with `m(x) ≐ n(x)` added again, have the same
 solutions as the problem, so the same principal answer (`Frames.Principal.of_equivalent`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

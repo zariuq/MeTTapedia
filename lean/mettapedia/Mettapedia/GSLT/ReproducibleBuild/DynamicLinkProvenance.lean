@@ -1,7 +1,9 @@
-import Mathlib.Data.Multiset.Basic
-import Mathlib.Tactic
-import Mettapedia.GSLT.Dynamics.WorldOfViews
-import Mettapedia.GSLT.ReproducibleBuild.GSLTIL
+module
+
+public import Mathlib.Data.Multiset.Basic
+public import Mathlib.Tactic
+public import Mettapedia.GSLT.Dynamics.WorldOfViews
+public import Mettapedia.GSLT.ReproducibleBuild.GSLTIL
 
 /-!
 # Dynamic-link provenance over open relational GSLT-IL routes
@@ -40,6 +42,9 @@ The GSLT-IL provenance decoration, its composition laws, and the technical/
 legal non-entailment controls are new.
 -/
 
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

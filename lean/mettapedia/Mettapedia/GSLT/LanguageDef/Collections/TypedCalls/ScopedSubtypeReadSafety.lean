@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeReads
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeReads
 
 /-!
 # Resource closure and world independence of occurrence-scoped subtype reads
@@ -8,6 +10,9 @@ The proofs compare the complete answer and final supply, including supplies
 advanced by failed matches and unfinished closure rounds. Resource closure
 is required only for rows visited by the algorithm's actual row classifier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

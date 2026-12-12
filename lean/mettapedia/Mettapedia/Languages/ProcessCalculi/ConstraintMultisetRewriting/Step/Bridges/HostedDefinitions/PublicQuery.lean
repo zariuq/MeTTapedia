@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ProgramLayout
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.PublicReadout
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ContinuationLift
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.TerminalAnswers
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ArrowHosting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ProgramLayout
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.PublicReadout
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ContinuationLift
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.TerminalAnswers
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ArrowHosting
 
 /-!
 # The public query filters interpreter replies through an actual source bind
@@ -12,6 +14,9 @@ at its own fresh bind scope and returns only the payload of a done reply.
 No extra equation is added to allocate a key or to hide helper residuals.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
@@ -20,6 +25,7 @@ namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interf
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs
 open Mettapedia.OSLF.Binding.ContextualFamily
 open SourceLanguage SourceLanguage.Elaboration
+open SourceLanguage.TerminalAnswers
 
 local instance msigClosed : ProgramBinders.ClosedTerms MSig where
   closed := fun | () => csym "unused"
@@ -56,6 +62,8 @@ theorem initial_step (D : Discipline MSig [] ()) (supply : Nat → MClosed) (cal
   simpa [Config.initial, query, frame, BinderCore.start, ContinuationLift.configuration,
     ContinuationLift.branch] using one
 
+-- Stated at every choice of closed terms, not only at the global instance.
+set_option linter.concreteInstances false in
 theorem runs_inside (D : Discipline MSig [] ()) (supply : Nat → MClosed)
     [ProgramBinders.ClosedTerms MSig] {call : MClosed}
     {after : Config (keys helpers authored) [] () D.Ty}
@@ -116,7 +124,7 @@ theorem opened_result (scope : Nat) :
     ⟨if site helpers authored = site helpers authored then [scope] else [],
       ProgramLayout.resultKey helpers authored⟩ =
     generator (fam (keys helpers authored)) ⟨[scope], ProgramLayout.resultKey helpers authored⟩
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 def groundResult (value : MClosed) : ((rows helpers authored).get (site helpers authored)).Ground :=
   fun _ => value

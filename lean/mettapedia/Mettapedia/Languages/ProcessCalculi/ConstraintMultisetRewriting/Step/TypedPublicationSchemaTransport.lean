@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationQueryTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationQueryTransport
 
 /-!
 # Transport of actual typed source schemas
@@ -9,6 +11,9 @@ code with its retained environments, constraints, queries and occurrence
 choices are all transported. Matching models and guard answers are proved
 equivalent at corresponding solutions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

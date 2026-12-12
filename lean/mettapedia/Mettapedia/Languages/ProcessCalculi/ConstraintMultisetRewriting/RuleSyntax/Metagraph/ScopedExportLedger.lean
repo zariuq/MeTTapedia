@@ -1,10 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedAddressSupport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedAddressSupport
 
 /-! # Freshness from the entry inventory and the scopes already issued
 A selected transfer cannot manufacture an old activation identity from
 nowhere. Its body came from the current source, and its use templates can
 add only the new activation and explicit shared variables. Thus no second
 scan of a growing store is needed between certified transfers. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedOpening.Export.Ledger
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs

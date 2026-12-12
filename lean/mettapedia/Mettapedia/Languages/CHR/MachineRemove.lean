@@ -1,8 +1,12 @@
-import Mettapedia.Languages.CHR.MachineStoreUpdate
+module
+
+public import Mettapedia.Languages.CHR.MachineStoreUpdate
 
 /-! Removing picks. In a coherent store whose picks name the keys of the
 occurrences they pick, removing the picks leaves exactly the occurrences
 whose identifiers were not picked, and the store stays coherent. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

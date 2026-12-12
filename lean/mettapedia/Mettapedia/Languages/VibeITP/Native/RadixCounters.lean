@@ -1,12 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.NativeWord64
-import Mettapedia.Languages.VibeITP.Spec.Basic
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeWord64
+public import Mettapedia.Languages.VibeITP.Spec.Basic
+public import Mathlib.Tactic
 
 /-!
 Little-endian word-array arithmetic for native symbol and revision identities.
 The carry loop uses unsigned word operations; its decoded value is an unbounded
 natural number. Allocation and storage publication are separate interfaces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HETypeQueries
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEAtomEntry
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEBodyEntry
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HETypeQueries
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEAtomEntry
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEBodyEntry
 
 /-!
 # Replacing the type reads of one HE entry
@@ -10,6 +12,9 @@ an application, and checking a completed grounded return have different
 read supports. The original frames, diagnostics and continuation are
 kept when those reads are preserved.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

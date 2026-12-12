@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.CheckedAdmission
-import Mettapedia.Machines.TIsa.X86BinaryCallbackContract
+module
+
+public import Mettapedia.Machines.TIsa.CheckedAdmission
+public import Mettapedia.Machines.TIsa.X86BinaryCallbackContract
 
 /-!
 # Native scalar producers and guarded resource admission
@@ -19,6 +21,9 @@ Machine execution starts at offset four of the deployed callback, after its
 ENDBR64 prefix. Host buffer preparation, invocation and resource commit retain
 their own refinement obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -240,12 +245,12 @@ theorem realized (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandlers)
   · simpa only [commit_eq_update,leftKnown,rightKnown] using rewritten
 
 namespace Controls
-private def before : Location Nat → Word
+def before : Location Nat → Word
   | .inl 0 => 7
   | .inl _ => 99
   | .inr 0 => -1
   | .inr _ => 77
-private def keys : Finset (Location Nat) := {.inl 0,.inr 0,.inl 1,.inr 1}
+def keys : Finset (Location Nat) := {.inl 0,.inr 0,.inl 1,.inr 1}
 
 theorem aliased_scope : (edge (.inl .add) 0 0 0 0 7 8).recipe.support ⊆ keys := by decide
 theorem aliased_correct : CheckedAdmission.step? [edge (.inl .add) 0 0 0 0 7 8] 0 keys before

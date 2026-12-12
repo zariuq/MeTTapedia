@@ -1,5 +1,38 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairScoped
-import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairScoped
+public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairScoped
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivePairScoped
+public meta import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+import all Mettapedia.OSLF.MeTTaIL.DerivedContexts
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Administrative context for already funded continuation steps
@@ -251,3 +284,5 @@ theorem no_signed_descent (fuel : Nat) (code signature : Pattern) :
   no_unlisted_constructor_descent fuel _ _ (by decide +kernel)
 
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus.Synchronous.ActivePairContext
+
+end

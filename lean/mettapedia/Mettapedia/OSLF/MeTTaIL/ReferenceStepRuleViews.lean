@@ -1,8 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.ReferenceStep
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStep
 
 /-! Existential views of the reference relation, exposing ordered premise
 threading and the original child steps. The views preserve existence of the
 actual witnesses and add no alternate evaluator or admission policy. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -36,20 +41,48 @@ theorem premises_cons_iff (sites : Pattern) (initial final : Bindings)
 
 theorem congruence_iff (sites : Pattern) (initial final : Bindings) (source target : Pattern) :
     (∃ witness, PremiseValid environment language sites initial (.congruence source target) witness final) ↔
-      ∃ candidate matched,
-        Step environment language
-          (applyBindingsScoped sites initial (stepDepth sites (.congruence source target)) source) candidate ∧
+      ∃ instantiated candidate matched,
+        applyBindingsMoved? sites initial (stepDepth sites (.congruence source target)) source = some instantiated ∧
+        Step environment language instantiated candidate ∧
         matched ∈ matchPattern target candidate ∧ mergeBindings initial matched = some final := by
   constructor
   · rintro ⟨witness, valid⟩
     cases valid with
     | base base _ => cases base
-    | step endpoints child matched merged =>
+    | step endpoints moved child matched merged =>
       simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
       obtain ⟨rfl,rfl⟩ := endpoints
-      exact ⟨_,_,⟨_,child⟩,matched,merged⟩
-  · rintro ⟨candidate, matched, ⟨child, childValid⟩, matchedValid, merged⟩
-    exact ⟨.premiseStep child candidate matched final, .step rfl childValid matchedValid merged⟩
+      exact ⟨_,_,_,moved,⟨_,child⟩,matched,merged⟩
+  · rintro ⟨instantiated, candidate, matched, moved, ⟨child, childValid⟩, matchedValid, merged⟩
+    exact ⟨.premiseStep child candidate matched final, .step rfl moved childValid matchedValid merged⟩
+
+/-- **A congruence premise at sites that capture every metavariable at the root**: it steps at depth zero, where the
+capture convention moves nothing, so its source is instantiated by the scope-correct applier. -/
+theorem congruence_iff_atRoot (sites : Pattern) (initial final : Bindings) (source target : Pattern)
+    (rooted : ∀ name depth, captureDepth name 0 sites = some depth → depth = 0) :
+    (∃ witness, PremiseValid environment language sites initial (.congruence source target) witness final) ↔
+      ∃ candidate matched, Step environment language (applyBindingsScoped sites initial 0 source) candidate ∧
+        matched ∈ matchPattern target candidate ∧ mergeBindings initial matched = some final := by
+  have depth : stepDepth sites (.congruence source target) = 0 := by
+    cases source with
+    | fvar x =>
+        simp only [stepDepth, inPlaceDepth]
+        cases found : captureDepth x 0 sites with
+        | none => rfl
+        | some captured => simpa using rooted x captured found
+    | _ => rfl
+  have moved : applyBindingsMoved? sites initial (stepDepth sites (.congruence source target)) source =
+      some (applyBindingsScoped sites initial 0 source) := by
+    rw [depth]
+    exact applyBindingsMoved?_of_keepsCaptures (keepsCaptures_of_captureDepth_zero rooted _) initial
+  rw [congruence_iff]
+  constructor
+  · rintro ⟨instantiated, candidate, matched, found, stepped, member, merged⟩
+    rw [moved, Option.some.injEq] at found
+    subst found
+    exact ⟨candidate, matched, stepped, member, merged⟩
+  · rintro ⟨candidate, matched, stepped, member, merged⟩
+    exact ⟨_, candidate, matched, moved, stepped, member, merged⟩
 
 theorem step_rule_iff (source target : Pattern) :
     Step environment language source target ↔
@@ -69,6 +102,7 @@ theorem step_rule_iff (source target : Pattern) :
 #print axioms premises_nil_iff
 #print axioms premises_cons_iff
 #print axioms congruence_iff
+#print axioms congruence_iff_atRoot
 #print axioms step_rule_iff
 
 end Mettapedia.OSLF.MeTTaIL.ReferenceStep

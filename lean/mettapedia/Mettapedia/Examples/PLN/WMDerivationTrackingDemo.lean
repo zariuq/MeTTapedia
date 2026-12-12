@@ -1,8 +1,10 @@
-import Mettapedia.Logic.LP.Provenance
-import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceWMSupportBridge
-import Mettapedia.PLN.WorldModel.Provenance.PLNScopedTrackedWhichState
-import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceInference
-import Provenance.Semirings.Which
+module
+
+public import Mettapedia.Logic.LP.Provenance
+public import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceWMSupportBridge
+public import Mettapedia.PLN.WorldModel.Provenance.PLNScopedTrackedWhichState
+public import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceInference
+public import Provenance.Semirings.Which
 
 /-!
 # End-to-End Derivation Tracking Demo
@@ -19,6 +21,8 @@ that means `wset ∅`, which does **not** carry source labels like `{o₁}` and
 This keeps the example honest with the current code while still exercising
 the actual LP provenance operator on every derived consequence.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Examples.PLN.WMDerivationTrackingDemo
 

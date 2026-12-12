@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceSearch
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceSearch
 
 /-!
 # Admission for nested collection occurrences with checked input guards
@@ -13,6 +15,9 @@ quantified and child-step premises, extra equations, wrapper laws and extrusion 
 separate profiles. This certificate grants successor-class coverage, without
 selecting a logical derivation identity or an aggregation policy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

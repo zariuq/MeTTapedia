@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Model
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Model
 
 /-!
 # Packs
@@ -22,6 +24,8 @@ packs of the domain and codomain at every world reached by a morphism:
 The other packs of the interpretation: a type whose values are all related
 (`Pack.total`), the codes, a decoding, and an identity type.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

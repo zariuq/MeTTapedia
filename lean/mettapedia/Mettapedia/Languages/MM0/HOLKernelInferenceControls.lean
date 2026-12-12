@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.HOLKernelInferenceProofs
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelInferenceProofs
 
 /-!
 # Composed inference and retained proof identity in maintained MM0 HOL
@@ -9,6 +11,8 @@ from two copies of that proof and a checked definition unfolding. The native
 reflexivity rule reaches the same exact conclusion with a different submitted
 witness. Acceptance of the judgment does not recover which witness was used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

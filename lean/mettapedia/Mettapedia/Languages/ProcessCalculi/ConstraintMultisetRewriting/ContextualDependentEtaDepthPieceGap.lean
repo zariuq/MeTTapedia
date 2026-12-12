@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthSkeletonControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthSkeletonControls
 
 /-!
 # A gap in the spine decomposition: piece annotations with a redex on an abstraction
@@ -16,6 +18,9 @@ synthesizes; an abstraction does not, so that annotation is not formed even at b
 (`pieceType_not_formed`, `closedPieceType_not_formed`), while its normal form `Id U0 X X` is (`pieceNormal_formed`).
 A redex `(λ y. y) X` whose argument synthesizes is formed (`redex_formed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

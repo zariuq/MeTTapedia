@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Core.UltrainfiniteDoctrineFactorization
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.Core.UltrainfiniteDoctrineFactorization
 
 /-!
 # Request-local selection of ultrainfinite ground profiles
@@ -24,6 +27,8 @@ Formerly `Mettapedia.GSLT.LanguageDef.NIKUltrainfiniteGroundProfileSelection`, p
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKUltrainfiniteGroundProfileSelection`; it is now `Mettapedia.GSLT.LanguageDef.UltrainfiniteProfileSelection`.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.UltrainfiniteProfileSelection
@@ -35,7 +40,8 @@ open Mettapedia.GSLT.Ultrainfinite.DoctrineFactorization
 inductive Capability where
   | finiteStageGeneration
   | nonprincipalPerspective
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.UltrainfiniteProfileSelection.Capability
 
 instance : Fintype Capability where
   elems := { .finiteStageGeneration, .nonprincipalPerspective }
@@ -45,7 +51,8 @@ inductive Profile where
   | generative
   | perspectival
   | combined
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.UltrainfiniteProfileSelection.Profile
 
 def supports : Profile → Capability → Prop
   | .generative, .finiteStageGeneration => True
@@ -98,7 +105,8 @@ inductive Request where
   | generationOnly
   | perspectiveOnly
   | both
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.UltrainfiniteProfileSelection.Request
 
 def Request.required : Request → Finset Capability
   | .generationOnly => {.finiteStageGeneration}

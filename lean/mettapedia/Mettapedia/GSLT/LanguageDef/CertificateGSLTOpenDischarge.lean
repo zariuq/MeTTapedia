@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTJudgmentAuthority
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTJudgmentAuthority
 
 /-!
 # Discharging open CertificateGSLT derivations
@@ -17,6 +19,9 @@ derivations.  Its staged-discharge law is associativity of substitution, and
 its model law says that syntactic discharge is interpreted by supplying the
 semantic values of the discharged evidence.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 

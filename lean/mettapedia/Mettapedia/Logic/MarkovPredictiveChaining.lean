@@ -1,6 +1,8 @@
-import Mettapedia.Logic.WMMarkovCanonical
-import Mettapedia.Logic.WMMarkov
-import Mathlib.Data.Fintype.BigOperators
+module
+
+public import Mettapedia.Logic.WMMarkovCanonical
+public import Mettapedia.Logic.WMMarkov
+public import Mathlib.Data.Fintype.BigOperators
 
 /-!
 # Markov Predictive Chaining via WM Dirichlet Posteriors
@@ -12,6 +14,8 @@ predictive side:
 * hypothetical transitions update the Markov summary via `TransCounts.bump`;
 * multi-step chaining is sequential predictive composition, not additive pooling.
 -/
+
+@[expose] public section
 
 noncomputable section
 

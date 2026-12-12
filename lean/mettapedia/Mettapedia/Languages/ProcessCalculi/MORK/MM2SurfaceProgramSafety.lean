@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2Surface
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2Surface
 
 /-!
 # Compositional ordinary-MM2 renderer-domain safety
@@ -8,6 +10,9 @@ per-top-level variable budget.  These lemmas expose its list structure so a
 large compiler program can be certified by its named construction stages
 instead of normalizing one monolithic Boolean expression.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

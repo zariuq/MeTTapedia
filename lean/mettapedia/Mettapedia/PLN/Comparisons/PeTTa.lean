@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Comparisons.PeTTa.PeTTaLibPLNFormalAnalysis
+module
+
+public import Mettapedia.PLN.Comparisons.PeTTa.PeTTaLibPLNFormalAnalysis
 
 /-!
 # PLN / PeTTa comparisons

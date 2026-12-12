@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementModelCellIdentity
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementChosenCellReadout
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementModelCellIdentity
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementChosenCellReadout
 
 /-!
 # Declaration-admitted uniqueness of full refinement model cells
@@ -15,6 +17,9 @@ Uniqueness concerns genuine corrected contextual cells satisfying these
 local declaration squares. Unrestricted context transformations are not
 claimed to be unique.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

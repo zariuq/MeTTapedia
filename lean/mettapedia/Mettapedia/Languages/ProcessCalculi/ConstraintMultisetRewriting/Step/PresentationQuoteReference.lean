@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationTermSource
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationTermSource
 
 /-!
 # Rule references in the authored structural grammar
@@ -8,6 +10,9 @@ an origin key, without looking up a rule or granting execution permission.
 Every parse of the canonical reference recovers the same key. Source syntax
 and its derivation remain available to a later activation interpreter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

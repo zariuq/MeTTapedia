@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedIndex
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeMarkTable
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedIndex
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeMarkTable
 
 /-!
 # A directory window into one native posting array
@@ -9,6 +11,9 @@ are different cases. A validated window refers directly
 to its postings. Its reads can be kept across unrelated
 native writes without producing a second list in memory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

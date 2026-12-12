@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.Syntax.BindingWireCodec
-import Mettapedia.OSLF.Syntax.BindingTelescopeSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.BindingWireCodec
+public import Mettapedia.OSLF.Syntax.BindingTelescopeSubstitution
+
+@[expose] public section
 
 set_option autoImplicit false
 

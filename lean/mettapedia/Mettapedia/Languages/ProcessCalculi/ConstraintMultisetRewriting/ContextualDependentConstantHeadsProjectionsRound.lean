@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantHeadsProjections
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantHeadsProjections
 
 /-!
 # The projections round
@@ -13,6 +15,9 @@ decomposition of a projection spine on the prepared store with homogeneous twins
 making its twins homogeneous keep the weight rank (`preparedTwins_rank`), so the committed step lowers the
 rank of the original store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

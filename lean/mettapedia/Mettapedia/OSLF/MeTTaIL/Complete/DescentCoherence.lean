@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.LawCoherence
-import Mettapedia.OSLF.MeTTaIL.LawNormalExtended
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.LawCoherence
+public import Mettapedia.OSLF.MeTTaIL.LawNormalExtended
 
 /-!
 # The canonical explorer with reduction inside collections of a flattening kind
@@ -16,6 +18,9 @@ The law-normal form does not change along the way, so the firing reaches it
 - `firingsNormalize_descent`: firings normalize at every well-sorted presentation;
 - `presented_explores_descent`: the canonical explorer is complete for the presented GSLT.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

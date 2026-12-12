@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopedSolutionGluing
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopedSolutionGluing
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
 
 /-!
 # Consistency under fresh-local, shared-capture instantiation
@@ -9,6 +11,8 @@ Solutions lift to a fresh use and pull back from it. Several uses combine
 through the existing compatible-family gluing theorem, not through independent
 Boolean satisfiability tests that forget captured-variable agreement.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

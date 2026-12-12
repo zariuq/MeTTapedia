@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ObservedOperationalRealization
+module
+
+public import Mettapedia.GSLT.LanguageDef.ObservedOperationalRealization
+
+@[expose] public section
 
 /-!
 # Scoped evidence for an authored presentation
@@ -58,3 +62,5 @@ def Evidence.kind {language : LanguageDef} : Evidence language → Kind
   | .exactFragmentWithArtifact _ _ _ _ _ _ => .exactFragmentWithArtifact
 
 end Mettapedia.GSLT.LanguageDef.PresentationEvidence
+
+end

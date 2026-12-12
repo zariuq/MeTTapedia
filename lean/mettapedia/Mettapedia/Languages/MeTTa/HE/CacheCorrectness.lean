@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.SpaceQuerySupport
+module
+
+public import Mettapedia.Languages.MeTTa.HE.SpaceQuerySupport
 
 /-!
 # Cache Correctness for Revision-Based Query Store
@@ -23,6 +25,9 @@ Maps to `table_store.c` + `space.c`:
 - `cacheEntry_valid` = the lazy invalidation check
 - `mutation_invalidates` = why revision must bump on add/remove
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

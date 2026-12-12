@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlEpochPlanWire
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlSearchWireExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlEpochPlanWire
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlSearchWireExecution
 
 /-! O0 provider epochs share the emitted canonical commitment data.
 Closed snapshots require no free-name footprint; constructor names and
 declared laws depend only on the unchanged language.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierArrowControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierArrowControls
 
 /-!
 # A computable complete probe for an actual sequencing entry
@@ -8,6 +10,9 @@ names are refuted by reflection on that actual starting row. The generic
 finite builder therefore executes a complete expansion without history data
 or a source-step admission premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -28,12 +33,12 @@ theorem paired : LeafRep (D := D) N P1 W0 (Hosting.initialBranch rejectedQuery) 
     (query_unopened (qsite := [3]) (by decide) (by decide) ⟨trivial, trivial⟩),
     trivial, .inl ⟨rejectedQuery, rfl, trivial, trivial⟩⟩
 
-def physical := canonicalAt before.state (bindStartRule N) (bindStartRule_mem N P1) before.active
+def physical := canonicalAt before.state (bindStartRule N) (bindStartSite N P1) before.active
 
 theorem admitted : physical.Admits (Interface.Frames.contextual MSig) before.state := by
-  have simple := canonical_simple (s := before.state) (member := bindStartRule_mem N P1) (a := before.active)
+  have simple := canonical_simple (s := before.state) (site := bindStartSite N P1) (a := before.active)
     rfl rfl rfl
-  have shapes := canonical_shapes (s := before.state) (member := bindStartRule_mem N P1) (a := before.active)
+  have shapes := canonical_shapes (s := before.state) (site := bindStartSite N P1) (a := before.active)
     rfl rfl rfl rfl
   have present : before.active ∈ before.state.present := by
     rw [paired.1.present]

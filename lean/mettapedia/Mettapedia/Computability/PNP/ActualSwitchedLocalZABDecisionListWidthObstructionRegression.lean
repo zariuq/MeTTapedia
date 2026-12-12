@@ -1,9 +1,13 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalZABDecisionListWidthObstruction
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalZABDecisionListWidthObstruction
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Regression checks for actual-local exact ZAB width obstructions
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.ActualSwitchedLocalZABDecisionListWidthObstructionRegression
 

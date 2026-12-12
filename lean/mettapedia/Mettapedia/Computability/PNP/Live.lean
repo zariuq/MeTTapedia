@@ -1,10 +1,12 @@
-import Mettapedia.Computability.PNP.CruxKpolyBridgeCurrentStatus
-import Mettapedia.Computability.PNP.PairwiseCandidateBridge
-import Mettapedia.Computability.PNP.PairwiseColumnsObstruction
-import Mettapedia.Computability.PNP.PresentMomentShattering
-import Mettapedia.Computability.PNP.PostSwitchInputObstruction
-import Mettapedia.Computability.PNP.SymmetrizationObstruction
-import Mettapedia.Computability.PNP.TwoUniversalRhsIrrelevance
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyBridgeCurrentStatus
+public import Mettapedia.Computability.PNP.PairwiseCandidateBridge
+public import Mettapedia.Computability.PNP.PairwiseColumnsObstruction
+public import Mettapedia.Computability.PNP.PresentMomentShattering
+public import Mettapedia.Computability.PNP.PostSwitchInputObstruction
+public import Mettapedia.Computability.PNP.SymmetrizationObstruction
+public import Mettapedia.Computability.PNP.TwoUniversalRhsIrrelevance
 
 /-!
 # PNP live surface

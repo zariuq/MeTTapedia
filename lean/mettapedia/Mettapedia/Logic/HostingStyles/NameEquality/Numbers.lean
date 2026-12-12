@@ -1,6 +1,11 @@
-import Mettapedia.Logic.HostingStyles.NameEquality.Renaming
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Comparison
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Running
+module
+
+public import Mettapedia.Logic.HostingStyles.NameEquality.Renaming
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Comparison
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Running
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-!
 # Numbers: a numeral written as one constant computes nothing
@@ -50,6 +55,9 @@ Positive: the three rules take the successor of three, `one one end`, to four,
 Negative: the successor of the constant `3` has no step by the three rules
 (`binarySuccessor_constant_stuck`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

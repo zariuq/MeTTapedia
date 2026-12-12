@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.StructuredCTransitionAdmission
-import Mettapedia.GSLT.LanguageDef.StructuredCStructuralRuntime
+module
+
+public import Mettapedia.GSLT.LanguageDef.StructuredCTransitionAdmission
+public import Mettapedia.GSLT.LanguageDef.StructuredCStructuralRuntime
 
 /-!
 # Straight-line execution of the generated StructuredC fragment
@@ -16,6 +18,9 @@ loaded state is the evaluation of `runSteps?`, a direct function of the
 handler.  A row simulation is then a computation, not a hand-written chain of
 rewrite equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

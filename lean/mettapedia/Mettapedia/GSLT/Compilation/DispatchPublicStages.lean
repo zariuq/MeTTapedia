@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.DispatchStageRuns
-import Mettapedia.GSLT.Compilation.DispatchRunRefinement
-import Mettapedia.GSLT.Compilation.EvaluationSortedQueries
+module
+
+public import Mettapedia.GSLT.Compilation.DispatchStageRuns
+public import Mettapedia.GSLT.Compilation.DispatchRunRefinement
+public import Mettapedia.GSLT.Compilation.EvaluationSortedQueries
 
 /-! # Static correctness of the public compiled dispatch
 
@@ -8,6 +10,9 @@ Prepare the program once, then use its qualification for any accepted input
 and proposed publication. Qualification examines syntax and the emitted
 rules. It never needs to enumerate possible stores or replies.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchPublicStages
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationCoverageV13
-import Mettapedia.Computability.PNP.CruxResidualSideInformationCoverageBroad
-import Mettapedia.Computability.PNP.CruxLocalPacketStatus
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationCoverageV13
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationCoverageBroad
+public import Mettapedia.Computability.PNP.CruxLocalPacketStatus
 
 /-!
 # PNP residual-promoted packet
@@ -8,6 +10,8 @@ import Mettapedia.Computability.PNP.CruxLocalPacketStatus
 This module records the packet-level effect of promoting the theorem-backed
 residual-side-information coverage surface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

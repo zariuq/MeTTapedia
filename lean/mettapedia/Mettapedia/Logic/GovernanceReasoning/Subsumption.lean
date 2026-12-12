@@ -1,4 +1,6 @@
-import Mettapedia.Logic.GovernanceReasoning.Judgments
+module
+
+public import Mettapedia.Logic.GovernanceReasoning.Judgments
 
 /-!
 # Event Subsumption and Statement Identity
@@ -20,6 +22,8 @@ as a pure event-subsumption relation, plus backward-compatible statement IDs.
 - governance-reasoning-engine/reason/judgement_level.metta lines 48-67
 - GPT-5.2 Pro review (2026-03-02): separate event subsumption from judgment compliance
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.GovernanceReasoning.Subsumption
 

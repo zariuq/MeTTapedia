@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlRunnerBeginExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlPrimitiveInstall
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveRequest
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlRunnerBeginExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlPrimitiveInstall
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveRequest
 
 /-! Primitive installation includes actual initialization of its new
 runner. Closedness and request checks follow from source encoding.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.RhoEquationRuleModels
-import Mettapedia.OSLF.Syntax.RhoIntrinsicEncoding
-import Mettapedia.OSLF.Syntax.RhoCanonicalConditionalRuleFrames
+module
+
+public import Mettapedia.OSLF.Syntax.RhoEquationRuleModels
+public import Mettapedia.OSLF.Syntax.RhoIntrinsicEncoding
+public import Mettapedia.OSLF.Syntax.RhoCanonicalConditionalRuleFrames
 
 /-!
 # Closed-carrier comparison for the intrinsic and authored rho Drop rule
@@ -12,6 +14,9 @@ process respects the quotation boundary. On that domain, the same authored
 rule has a retained derivation tree. A concrete unsafe process rules out a
 total closed-carrier map from all intrinsic Drop constructors.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -43,10 +48,10 @@ theorem drop_step_all (p : Pattern) :
       Mettapedia.OSLF.MeTTaIL.Substitution.liftBVars_zero]
     split <;> rfl
 
-private abbrev raw := BindingCloneAlgebra.terms sig
+protected abbrev raw := BindingCloneAlgebra.terms sig
 
 def intrinsicDropSource (t : Term sig [] Srt.pr) : Term sig [] Srt.pr :=
-  RhoSemanticRulePolynomial.drop raw (quote raw t)
+  RhoSemanticRulePolynomial.drop RhoClosedDropComparison.raw (quote RhoClosedDropComparison.raw t)
 
 theorem encoded_drop_source_eq (t : Term sig [] Srt.pr) :
     encodeTerm (intrinsicDropSource t) =
@@ -66,12 +71,12 @@ theorem encoded_drop_source_admitted_iff (t : Term sig [] Srt.pr) :
 /-- The intrinsic rule constructor exists for every closed process, with no
 premise and without silently imposing the authored quotation boundary. -/
 def intrinsicDropTree (t : Term sig [] Srt.pr) :
-    (rules raw).Fix ()
-      (judgment raw (intrinsicDropSource t) t) :=
-  .roll (RuleShape.drop (A := raw) (Γ := []) t)
+    (rules RhoClosedDropComparison.raw).Fix ()
+      (judgment RhoClosedDropComparison.raw (intrinsicDropSource t) t) :=
+  .roll (RuleShape.drop (A := RhoClosedDropComparison.raw) (Γ := []) t)
     (fun impossible => impossible.elim)
 
-private noncomputable abbrev sourceAlgebra :=
+noncomputable abbrev sourceAlgebra :=
   (FreeBindingEquationModel.presented rhoSourceE).algebra
 
 /-- The raw Drop constructor is transported through the complete intrinsic
@@ -79,7 +84,7 @@ source equation quotient, retaining its rule occurrence. -/
 noncomputable def sourceEquationDropTree (t : Term sig [] Srt.pr) :
     (rules sourceAlgebra).Fix ()
       (mapJudgment (FreeBindingClone.interpretHom sourceAlgebra)
-        (judgment raw (intrinsicDropSource t) t)) :=
+        (judgment RhoClosedDropComparison.raw (intrinsicDropSource t) t)) :=
   interpretTree (FreeBindingClone.interpretHom sourceAlgebra) _
     (intrinsicDropTree t)
 
@@ -117,8 +122,8 @@ theorem crossing_drop_not_closed :
   decide
 
 theorem crossing_intrinsic_drop_tree :
-    Nonempty ((rules raw).Fix ()
-      (judgment raw (intrinsicDropSource crossingQuote) crossingQuote)) :=
+    Nonempty ((rules RhoClosedDropComparison.raw).Fix ()
+      (judgment RhoClosedDropComparison.raw (intrinsicDropSource crossingQuote) crossingQuote)) :=
   ⟨intrinsicDropTree crossingQuote⟩
 
 /-- The precise obstruction to a total closed-carrier comparison: there is
@@ -126,8 +131,8 @@ an intrinsic Drop constructor over a closed process whose encoded source
 cannot inhabit the authored closed-process sort, despite a raw matcher step. -/
 theorem no_total_closed_drop_image :
     ¬ ∀ t : Term sig [] Srt.pr,
-      Nonempty ((rules raw).Fix ()
-        (judgment raw (intrinsicDropSource t) t)) →
+      Nonempty ((rules RhoClosedDropComparison.raw).Fix ()
+        (judgment RhoClosedDropComparison.raw (intrinsicDropSource t) t)) →
       RhoClosedTermWellSorted
         Mettapedia.OSLF.Framework.ConstructorCategory.rhoProc
         (encodeTerm (intrinsicDropSource t)) := by
@@ -139,8 +144,8 @@ theorem zero_drop_safe : intrinsicQuoteSafe 0 nilP = true := by
   decide +kernel
 
 theorem zero_drop_two_presentations :
-    Nonempty ((rules raw).Fix ()
-      (judgment raw (intrinsicDropSource nilP) nilP)) ∧
+    Nonempty ((rules RhoClosedDropComparison.raw).Fix ()
+      (judgment RhoClosedDropComparison.raw (intrinsicDropSource nilP) nilP)) ∧
     RhoClosedTermWellSorted
       Mettapedia.OSLF.Framework.ConstructorCategory.rhoProc
       (encodeTerm (intrinsicDropSource nilP)) ∧
@@ -160,7 +165,7 @@ theorem source_drop_and_authored_tree_of_safe
     (safe : intrinsicQuoteSafe 0 t = true) :
     Nonempty ((rules sourceAlgebra).Fix ()
       (mapJudgment (FreeBindingClone.interpretHom sourceAlgebra)
-        (judgment raw (intrinsicDropSource t) t))) ∧
+        (judgment RhoClosedDropComparison.raw (intrinsicDropSource t) t))) ∧
     RhoClosedTermWellSorted
       Mettapedia.OSLF.Framework.ConstructorCategory.rhoProc
       (encodeTerm (intrinsicDropSource t)) ∧

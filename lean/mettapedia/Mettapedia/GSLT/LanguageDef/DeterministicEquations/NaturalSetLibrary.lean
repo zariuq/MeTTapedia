@@ -1,4 +1,6 @@
-import Mathlib.Data.Finset.Sort
+module
+
+public import Mathlib.Data.Finset.Sort
 
 /-! # Canonical finite-natural-set library lowering
 
@@ -6,6 +8,8 @@ Insertion retains increasing order and removes duplicates. Its list union
 agrees with the canonical `Finset.sort` encoding, including overlapping sets.
 These are standard-library operations, independent of any guest calculus.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

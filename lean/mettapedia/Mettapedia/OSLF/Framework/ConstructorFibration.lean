@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.OSLF.Framework.DerivedModalities
-import Mettapedia.GSLT.Core.LambdaTheoryCategory
-import Mettapedia.GSLT.Core.ChangeOfBase
+module
+
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.OSLF.Framework.DerivedModalities
+public import Mettapedia.GSLT.Core.LambdaTheoryCategory
+public import Mettapedia.GSLT.Core.ChangeOfBase
 
 /-!
 # Constructor Fibration + Change-of-Base
@@ -35,6 +37,8 @@ over the constructor category from `ConstructorCategory.lean`.
 - Williams & Stay, "Native Type Theory" (ACT 2021) §3
 - Jacobs, "Categorical Logic and Type Theory" Ch. 1
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.ConstructorFibration
 

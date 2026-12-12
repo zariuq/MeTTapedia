@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.SetMembershipProofs
+module
+
+public import Mettapedia.Logic.HOL.SetMembershipProofs
 
 /-!
 # Retained witnesses for unions of indexed families
@@ -7,6 +9,9 @@ A family-union member yields its actual index and membership in that fibre.
 Both existential witnesses retain their typed binder scopes. No choice or
 semantic proof extraction is used.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

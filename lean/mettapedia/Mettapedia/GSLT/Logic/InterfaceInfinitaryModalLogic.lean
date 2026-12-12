@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.InterfaceModalLogic
+module
+
+public import Mettapedia.GSLT.Logic.InterfaceModalLogic
 
 /-!
 # Complete modal observations at actual reaction interfaces
@@ -10,6 +12,8 @@ Logical equivalence is exactly interface-indexed IPO bisimilarity, with no
 branching hypothesis. The existing finitary grammar embeds with its actual
 satisfaction preserved; finitary completeness requires a separate cover.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

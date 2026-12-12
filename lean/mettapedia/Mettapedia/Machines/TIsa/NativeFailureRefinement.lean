@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.NativeFailureProfile
-import Mettapedia.Machines.TIsa.NativeFuelRefinement
+module
+
+public import Mettapedia.Machines.TIsa.NativeFailureProfile
+public import Mettapedia.Machines.TIsa.NativeFuelRefinement
 
 /-!
 # Checked native handler images supply complete execution inputs
@@ -13,6 +15,9 @@ establishes the complete handler result without an execution hypothesis.
 This joins image contents to handler semantics. The source admission/driver,
 public epilogue, ABI and whole-program compiler theorem remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

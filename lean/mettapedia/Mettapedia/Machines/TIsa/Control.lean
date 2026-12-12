@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.CellEffects
+module
+
+public import Mettapedia.Machines.TIsa.CellEffects
 
 /-!
 # Control tokens and scalar calls as finite transform profiles
@@ -8,6 +10,8 @@ the current control token and destination, keeps its shared inputs, and makes
 the successor token and value. The finite source row list supplies the actual
 resource system; there is no separate program interpreter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

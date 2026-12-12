@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RootedValues
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RootedValues
 
 /-! # Three distinct observations of finite shared atoms
 The pair at both ports has either one shared child or two value-equal
@@ -6,6 +8,8 @@ children. A further link points to that pair. The source space contains
 two occurrences of the further link, not any separate occurrence of its
 parts. The replacement leaf is also allocated but not a member.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.Controls
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

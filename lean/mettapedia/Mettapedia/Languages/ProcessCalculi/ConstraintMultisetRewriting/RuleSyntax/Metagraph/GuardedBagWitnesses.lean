@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PositiveBagOverlaps
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedMemberSelection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PositiveBagOverlaps
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedMemberSelection
 
 /-! # Exact occurrence witnesses behind the positive bag criterion
 A ticket retains the ordered take and read occurrences. The residual
 retains every untaken occurrence, including the ones read. The original
 weighted matcher and the algebraic endpoint law are compared independently.
 No finite alphabet or enumeration order is required. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedBagWitnesses
 open PositiveBagOverlaps (Law Runs)
 open WeightedMembers CollectionMembers

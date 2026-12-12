@@ -1,5 +1,7 @@
-import Mettapedia.Ethics.NativeParadigmCapabilities
-import Mettapedia.Ethics.TargetCenteredVirtue
+module
+
+public import Mettapedia.Ethics.NativeParadigmCapabilities
+public import Mettapedia.Ethics.TargetCenteredVirtue
 
 /-!
 # Empirical Optimizers as Virtue-Learning Theories
@@ -15,6 +17,8 @@ updating its disposition.  The construction is exact but may be an unusual
 virtue theory.  Its computability, succinctness, and learnability are separate
 properties of the supplied selector and update function.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

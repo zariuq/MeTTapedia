@@ -1,7 +1,9 @@
-import Mettapedia.Machines.TIsa.Derivation.SymbolicReopening
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.OneAfterAnother
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricBatchWords
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicReopening
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.OneAfterAnother
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricBatchWords
+public import Mathlib.Data.List.Forall2
 
 /-!
 # Joint information survives freshening a whole population
@@ -11,6 +13,9 @@ when two members used the same rule and the same read ports. Freshening
 all members at once preserves the shared incoming assignment and the
 individual values at every port, so joint guards are unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -28,10 +33,10 @@ open SymbolicFiring.SameInput (Agree)
 variable {signature : LPSignature} {O : Type} [DecidableEq O]
   {program : RuleSyntax.Program (Terms (Term signature))} {before : World signature O}
 
-private abbrev A := FirstOrder.action signature
+abbrev A := FirstOrder.action signature
 abbrev Member (signature : LPSignature) (O : Type) (program : RuleSyntax.Program (Terms (Term signature))) :=
   OneMember (A (signature := signature)) O program
-private abbrev bag (members : List (Member signature O program)) := bagOf A members
+abbrev bag (members : List (Member signature O program)) := bagOf A members
 
 abbrev Same (before : World signature O) (l r : Member signature O program) :=
   SameInput (before := before) l.firing r.firing
@@ -40,7 +45,7 @@ abbrev Paired (before : World signature O) (ξ τ : Subst signature) (l r : Memb
   Same before l r ∧ Agree (before := before) l.firing r.firing ξ τ
 
 omit [DecidableEq O] in
-private theorem realize {ξ : Subst signature} {Q : Subst signature → Prop}
+theorem realize {ξ : Subst signature} {Q : Subst signature → Prop}
     {left right : List (Member signature O program)} (pairs : List.Forall₂ (Same before) left right)
     (available : Realized (act signature) PUnit.unit right Q) :
     ∃ τ, Q τ ∧ List.Forall₂ (fun l r => Same before l r ∧
@@ -105,7 +110,7 @@ theorem pair_of_right {R : Member signature O program → Member signature O pro
     · obtain ⟨other, there, corresponds⟩ := ih query later
       exact ⟨other, List.mem_cons_of_mem _ there, corresponds⟩
 
-private abbrev EnabledEach (members : List (Member signature O program)) :=
+abbrev EnabledEach (members : List (Member signature O program)) :=
   ∀ m ∈ members, Enabled (fun _ : O => ()) before.present (m.selection.commit (T := Unit))
 
 private theorem transport_model {left right : List (Member signature O program)} {ξ τ : Subst signature}
@@ -200,7 +205,7 @@ theorem admits_own {left right : List (Member signature O program)}
   exact allowed.2.2.2
 
 omit [DecidableEq O] in
-private theorem same_outputs {left right : List (Member signature O program)} {ξ τ : Subst signature}
+theorem same_outputs {left right : List (Member signature O program)} {ξ τ : Subst signature}
     (pairs : List.Forall₂ (Paired before ξ τ) left right) :
     outputWords left ξ = outputWords right τ := by
   induction pairs with
@@ -220,7 +225,7 @@ private theorem same_outputs {left right : List (Member signature O program)} {�
       exact aligned.2.localValue term (by simp [RuleSyntax.Rule.terms, written])
     exact congrArg₂ List.cons head ih
 
-private theorem move_result_models {left right : List (Member signature O program)}
+theorem move_result_models {left right : List (Member signature O program)}
     (pairs : List.Forall₂ (Same before) left right)
     (rightFresh : (bag right).Fresh (act signature) before)
     (leftEnabled : EnabledEach (before := before) left)

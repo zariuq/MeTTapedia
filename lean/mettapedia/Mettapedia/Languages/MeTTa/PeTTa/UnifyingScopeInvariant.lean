@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingAllocation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingAllocation
 
 /-!
 # Allocation support in running configurations
@@ -8,6 +10,8 @@ identities. Public rows, private clauses and unread input are templates: they
 receive fresh identities at their existing import/use boundaries. This support
 predicate does not scan those templates or impose reserved source spellings.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

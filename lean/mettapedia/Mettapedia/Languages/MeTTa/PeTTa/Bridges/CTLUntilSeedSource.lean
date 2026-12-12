@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCountedCleanup
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedInsertionSequence
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCountedCleanup
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedInsertionSequence
 
 /-!
 # Occurrence-preserving EU source seeding
@@ -8,6 +10,9 @@ The initial goal query is captured once. Every captured occurrence appends a
 satisfaction row and then its round-zero frontier row, without a membership
 guard. Collection and numeric return use the actual scoped source machine.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

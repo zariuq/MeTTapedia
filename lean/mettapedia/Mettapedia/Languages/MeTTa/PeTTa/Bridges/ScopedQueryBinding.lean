@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQuerySource
-import Mettapedia.Languages.MeTTa.PeTTa.DestinationScopeRefinement
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQuerySource
+public import Mettapedia.Languages.MeTTa.PeTTa.DestinationScopeRefinement
 
 /-!
 # Binding and publication boundaries of the owned surface query profile
@@ -9,6 +11,9 @@ captured query records are justified by the existing Choices derivation;
 the finite extension enters the existing two-way query operation. The source
 body still runs in Destination's scheduler, with its reached world intact.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

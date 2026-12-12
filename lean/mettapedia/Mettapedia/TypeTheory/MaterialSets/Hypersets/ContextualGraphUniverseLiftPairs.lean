@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphUniverseLift
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphOrderedPairs
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphUniverseLift
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphOrderedPairs
 
 /-!
 # Independently formed contextual pairs at the successor bound
@@ -9,6 +11,9 @@ give full-future matching values. Both membership directions handle arbitrary
 upper elements. The same comparison applies to Kuratowski ordered pairs,
 retaining the exact two-component observation kernel.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

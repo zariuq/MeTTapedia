@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Schema
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricSemantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Schema
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricSemantics
 
 /-!
 # Schematic-row keys from the existing consistent-renaming classes
@@ -18,6 +20,8 @@ This is a payload key: zone, location, access mode, authority and origin must
 remain in the surrounding representation when its observer distinguishes them.
 The result is not a licence to merge whole held occurrences across those fields.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

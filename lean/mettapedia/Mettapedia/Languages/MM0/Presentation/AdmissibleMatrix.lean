@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Presentation.AdmissibleEntries
+module
+
+public import Mettapedia.Languages.MM0.Presentation.AdmissibleEntries
 
 /-!
 # Complete dependency-matrix traversal
@@ -8,6 +10,9 @@ list is retained separately from the remaining traversal, so an earlier
 regular image is still constrained by a later bound image. Successful finite
 runs compute the independent pair, row and complete-matrix Boolean checks.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.RhoSeededScopeInterpretation
+module
+
+public import Mettapedia.OSLF.Framework.RhoSeededScopeInterpretation
 
 /-!
 # Recursive depth readout for actual seeded rho scopes
@@ -8,6 +10,9 @@ atomic names and binary bags of dropped accepted names, preserving repeated
 children. Its depth calculation follows both children of a compound. The
 subsequent correctness comparison concerns actual source equation classes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Knowledge
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Knowledge
 
 /-!
 # Control: the relation environment must add nothing to the builtin equality
@@ -10,6 +12,9 @@ empty store (`failingGuard_steps`), while `RuleSyntax.step` admits no firing of 
 and the presentation under an environment that adds nothing to the equality does not step
 (`failingGuard_no_step`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -94,12 +99,12 @@ theorem failingGuard_no_step {relEnv : RelationEnv} (noEq : ∀ args, relEnv.tup
 
 /-- **`RuleSyntax.step` admits no firing of the failing guard at the empty store.** -/
 theorem failingGuard_refused :
-    ¬ ∃ g : Firing ℕ E {r | r ∈ failingProgram} emptyState.frame,
+    ¬ ∃ g : Firing ℕ E (Program.ofList failingProgram) emptyState.frame,
       (schematicStep ℕ failingProgram).Admits (s := emptyState) g := by
   rintro ⟨g, admitted⟩
   obtain ⟨-, -, -, solvable, checks, -⟩ := (admits_iff g).mp admitted
   obtain ⟨σ, solved⟩ := (Frames.ofSubstitution_solvable_iff A _).mp solvable
-  have isRule : g.rule = failingGuard := List.mem_singleton.mp g.member
+  have isRule : g.rule = failingGuard := List.mem_singleton.mp (Program.mem_ofList.mp g.member)
   obtain ⟨rule, member, ext, opening, selection, seen⟩ := g
   obtain rfl : rule = failingGuard := isRule
   have holds := checks (Check.map opening.applyTerm (.equal (sym 4) (sym 5))) (List.mem_singleton_self _)

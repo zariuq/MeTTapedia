@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingWorklist
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingCaseProgress
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingWorklist
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingCaseProgress
 
 /-!
 # The executable queue selection preserves models and decreases active work
@@ -9,6 +11,8 @@ that equation preserves both surrounding portions, under the computed
 binding. Every model remains a model of the resulting equations, and the
 finite sum of its images on active declarations strictly decreases.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.ExactFormulaReadback
+module
+
+public import Mettapedia.Languages.HOLLight.ExactFormulaReadback
 
 /-! # Exact readback in a model of an arbitrary received cache
 
@@ -6,6 +8,9 @@ The cache may be extended without changing this interpretation theorem.
 Source conclusions are interpreted at all type instances; a closed exact
 reading then has the same denotation as its cached source formula.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

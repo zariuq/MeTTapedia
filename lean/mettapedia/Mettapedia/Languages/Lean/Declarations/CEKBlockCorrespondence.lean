@@ -1,7 +1,9 @@
-import Mettapedia.Languages.Lean.Declarations.BlockReaderControls
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveElimination
-import Mettapedia.TypeTheory.IndexedPolynomialGeneratedRepresentation
-import Mathlib.Tactic.FinCases
+module
+
+public import Mettapedia.Languages.Lean.Declarations.BlockReaderControls
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveElimination
+public import Mettapedia.TypeTheory.IndexedPolynomialGeneratedRepresentation
+public import Mathlib.Tactic.FinCases
 
 /-!
 # The source CEK value/list family and its admitted description
@@ -10,6 +12,8 @@ Payload sorts retain actual naturals and source lambda terms. These members
 have no object indices, so the expression domain is Unit; member ordinals
 remain distinct and the recursive values retain all their source fields.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -30,6 +34,7 @@ def model : Profile.Model where
   Domain := Unit
   inject := fun _ _ => ()
   constant := fun _ => ()
+  proof := ()
   apply := fun _ _ => ()
 
 def admitted : IndexedInductive.Admitted (BlockProfile.interface model) [] :=

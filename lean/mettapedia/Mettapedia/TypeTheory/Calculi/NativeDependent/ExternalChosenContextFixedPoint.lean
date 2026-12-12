@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticTelescopes
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntacticTelescopes
 
 /-!
 # Fixed points of the chosen-context presentation
@@ -9,6 +11,8 @@ the admitted annotation, then selects the representative of its type class.
 On the chosen image that class is the original supplied class. Raw contexts
 outside this image still retain their distinct syntax and comparison maps.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

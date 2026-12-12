@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.MatchAdmission
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.Refinement
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUniverseInjective
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.MatchAdmission
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.Refinement
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUniverseInjective
 
 /-!
 # The coerce firing: typed after its match, and settled
@@ -31,6 +33,9 @@ refuses it (`coerce_refused`): in the frame `x` has the variable type `X`.
 * A firing whose made row is typed in its frame (`refinedFiring`) is admitted by every settling step
   with the present step's result (`refined_settled`, `refined_settled_result`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

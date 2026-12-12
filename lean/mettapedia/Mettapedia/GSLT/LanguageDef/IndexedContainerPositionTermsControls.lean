@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.IndexedContainerPositionTerms
+module
+
+public import Mettapedia.Logic.HOL.IndexedContainerPositionTerms
 
 /-!
 # Mixed registered-container compiler controls
@@ -7,6 +9,8 @@ List counts come from retained shapes; Vector counts come from scoped output
 expressions. Interleaving both with data binders and direct children tests the
 generated field order, repeated indices and zero-length segment boundaries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

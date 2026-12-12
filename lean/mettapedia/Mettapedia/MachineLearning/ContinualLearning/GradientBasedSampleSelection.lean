@@ -1,5 +1,7 @@
-import Mathlib.Tactic
-import Mathlib.Analysis.InnerProductSpace.PiL2
+module
+
+public import Mathlib.Tactic
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Gradient-based sample selection
@@ -26,6 +28,8 @@ normalization hypothesis is also explicit: adding one to a unit-vector cosine
 makes the score nonnegative, not strictly positive, because antipodal vectors
 attain zero.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

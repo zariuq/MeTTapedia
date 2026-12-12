@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Compilation.EvaluationPrincipalContexts
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationPrincipalContexts
 
 /-! # Scopes and distinct variables of ordinary rule contexts -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL

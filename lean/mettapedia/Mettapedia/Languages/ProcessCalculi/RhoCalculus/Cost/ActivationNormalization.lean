@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSeparation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Normalization
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RawConfig
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSeparation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Normalization
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RawConfig
 
 /-!
 # Resource invariants through actual raw normalization
@@ -11,6 +13,9 @@ preserved through those operations.  In particular code-only admission is
 stable without assuming that an arbitrary structural observer reflects
 authority.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

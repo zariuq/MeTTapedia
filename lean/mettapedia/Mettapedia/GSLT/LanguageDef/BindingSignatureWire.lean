@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.BindingSignature
-import Mettapedia.GSLT.LanguageDef.NamedFreeContext
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
-import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
-import Mettapedia.OSLF.Syntax.BindingWireCodec
-import Mettapedia.OSLF.Syntax.BindingWireBinary
-import Mettapedia.OSLF.Syntax.BindingEqualityWire
+module
+
+public import Mettapedia.GSLT.LanguageDef.BindingSignature
+public import Mettapedia.GSLT.LanguageDef.NamedFreeContext
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+public import Mettapedia.GSLT.LanguageDef.CettaAuthoredSyntaxWire
+public import Mettapedia.OSLF.Syntax.BindingWireCodec
+public import Mettapedia.OSLF.Syntax.BindingWireBinary
+public import Mettapedia.OSLF.Syntax.BindingEqualityWire
 
 /-!
 # Exact descriptors for the original authored binding signature
@@ -15,48 +17,50 @@ pattern erasure. The six source operators retain their original type and
 binding arity; the existing generic codec owns all Term/Args recursion.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.BindingSyntax.Wire
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.Binding
 open Mettapedia.OSLF.Binding.WireCodec
 
-private abbrev Physical := Mettapedia.GSLT.LanguageDef.CettaWire.Term
+abbrev Physical := Mettapedia.GSLT.LanguageDef.CettaWire.Term
 
 mutual
-private def putPhysical : Physical → Data
+def putPhysical : Physical → Data
   | .symbol name => .pair (.atom 0) (Codec.string.put name)
   | .string value => .pair (.atom 1) (Codec.string.put value)
   | .natural value => .pair (.atom 2) (.atom value)
   | .application head arguments => .pair (.atom 3) (.pair (Codec.string.put head) (putPhysicalList arguments))
-private def putPhysicalList : List Physical → Data
+def putPhysicalList : List Physical → Data
   | [] => .atom 0
   | head :: tail => .pair (putPhysical head) (putPhysicalList tail)
 end
 
 mutual
-private def getPhysical : Data → Option Physical
+def getPhysical : Data → Option Physical
   | .pair (.atom 0) value => (Codec.string.get value).map (fun name => .symbol name)
   | .pair (.atom 1) value => (Codec.string.get value).map (fun text => .string text)
   | .pair (.atom 2) (.atom value) => some (.natural value)
   | .pair (.atom 3) (.pair head arguments) => do
       return .application (← Codec.string.get head) (← getPhysicalList arguments)
   | _ => none
-private def getPhysicalList : Data → Option (List Physical)
+def getPhysicalList : Data → Option (List Physical)
   | .atom 0 => some []
   | .pair head tail => do return (← getPhysical head) :: (← getPhysicalList tail)
   | _ => none
 end
 
 mutual
-private theorem get_putPhysical : ∀ value, getPhysical (putPhysical value) = some value
+theorem get_putPhysical : ∀ value, getPhysical (putPhysical value) = some value
   | .symbol name => by simp only [putPhysical, getPhysical, Codec.string.get_put]; rfl
   | .string value => by simp only [putPhysical, getPhysical, Codec.string.get_put]; rfl
   | .natural value => rfl
   | .application head arguments => by
       simp only [putPhysical, getPhysical, Codec.string.get_put, get_putPhysicalList arguments]
       rfl
-private theorem get_putPhysicalList : ∀ values, getPhysicalList (putPhysicalList values) = some values
+theorem get_putPhysicalList : ∀ values, getPhysicalList (putPhysicalList values) = some values
   | [] => rfl
   | head :: tail => by
       simp only [putPhysicalList, getPhysicalList, get_putPhysical head, get_putPhysicalList tail]
@@ -155,12 +159,12 @@ theorem checkRow_exact (language : LanguageDef) (expected : GrammarRule) (data :
 def arityCodec : Codec (List (List TypeExpr × TypeExpr)) :=
   Codec.list (Codec.prod (Codec.list typeCodec) typeCodec)
 
-private def constructorCodec (language : LanguageDef) := Codec.prod (rowCodec language) arityCodec
-private def collectionConstructorCodec (language : LanguageDef) :=
+def constructorCodec (language : LanguageDef) := Codec.prod (rowCodec language) arityCodec
+def collectionConstructorCodec (language : LanguageDef) :=
   Codec.prod (rowCodec language) (Codec.prod Codec.string (Codec.prod kindCodec (Codec.prod typeCodec (Codec.list typeCodec))))
-private def arrowCodec := Codec.prod typeCodec typeCodec
-private def multiCodec := Codec.prod typeCodec (Codec.prod typeCodec (Codec.list typeCodec))
-private def collectionCodec := Codec.prod kindCodec (Codec.prod typeCodec (Codec.list typeCodec))
+def arrowCodec := Codec.prod typeCodec typeCodec
+def multiCodec := Codec.prod typeCodec (Codec.prod typeCodec (Codec.list typeCodec))
+def collectionCodec := Codec.prod kindCodec (Codec.prod typeCodec (Codec.list typeCodec))
 
 def putOperator {language : LanguageDef} : (Σ sort, Operator language sort) → Data
   | ⟨_, .constructor rule member _ (arity := arity) _⟩ =>
@@ -363,11 +367,11 @@ theorem checkEquationBinary_trailing_refused (language : LanguageDef)
 
 /-! ## Reversible literal declaration names -/
 
-private def descriptorName {Value : Type} (scope : Lean.Name) (role : String)
+def descriptorName {Value : Type} (scope : Lean.Name) (role : String)
     (codec : Codec Value) (value : Value) : Lean.Name :=
   .str (.str scope role) (Binary.Text.render (Binary.encodeWith codec value))
 
-private def readDescriptorName {Value : Type} (scope : Lean.Name) (role : String)
+def readDescriptorName {Value : Type} (scope : Lean.Name) (role : String)
     (codec : Codec Value) : Lean.Name → Option Value
   | .str (.str foundScope foundRole) text =>
       if foundScope = scope ∧ foundRole = role then do
@@ -435,11 +439,11 @@ theorem sortName_ne_operatorName (scope : Lean.Name) (language : LanguageDef)
 
 namespace Header
 
-private def putCarrier : CarrierKind → Nat
+def putCarrier : CarrierKind → Nat
   | .ast => 0 | .tokenLabel => 1 | .tokenRaw => 2 | .tokenProof => 3
   | .tokenPath => 4 | .builtinInt => 5 | .builtinString => 6 | .builtinBool => 7
 
-private def getCarrier : Nat → Option CarrierKind
+def getCarrier : Nat → Option CarrierKind
   | 0 => some .ast | 1 => some .tokenLabel | 2 => some .tokenRaw | 3 => some .tokenProof
   | 4 => some .tokenPath | 5 => some .builtinInt | 6 => some .builtinString | 7 => some .builtinBool
   | _ => none
@@ -459,18 +463,18 @@ def parameterCodec : Codec TermParam := physicalCodec.mapped
   Mettapedia.GSLT.LanguageDef.InferenceCettaWire.AuthoredRule.decodeParameter?_parameterTerm
 
 mutual
-private def putItem : SyntaxItem → Data
+def putItem : SyntaxItem → Data
   | .terminal text => .pair (.atom 0) (Codec.string.put text)
   | .nonTerminal name => .pair (.atom 1) (Codec.string.put name)
   | .separator text => .pair (.atom 2) (Codec.string.put text)
   | .delimiter first second => .pair (.atom 3) ((Codec.prod Codec.string Codec.string).put (first, second))
   | .op operator => .pair (.atom 4) (putOperator operator)
 
-private def putItems : List SyntaxItem → Data
+def putItems : List SyntaxItem → Data
   | [] => .atom 0
   | first :: later => .pair (putItem first) (putItems later)
 
-private def putOperator : SyntaxPatternOp → Data
+def putOperator : SyntaxPatternOp → Data
   | .var name => .pair (.atom 0) (Codec.string.put name)
   | .sep name separator later => .pair (.atom 1)
       (.pair ((Codec.prod Codec.string Codec.string).put (name, separator)) (putOptionalOperator later))
@@ -479,13 +483,13 @@ private def putOperator : SyntaxPatternOp → Data
       (.pair (putOperator source) (.pair ((Codec.list Codec.string).put names) (putItems body)))
   | .opt body => .pair (.atom 4) (putItems body)
 
-private def putOptionalOperator : Option SyntaxPatternOp → Data
+def putOptionalOperator : Option SyntaxPatternOp → Data
   | none => .atom 0
   | some operator => .pair (.atom 1) (putOperator operator)
 end
 
 mutual
-private def getItem : Data → Option SyntaxItem
+def getItem : Data → Option SyntaxItem
   | .pair (.atom 0) text => (Codec.string.get text).map .terminal
   | .pair (.atom 1) name => (Codec.string.get name).map .nonTerminal
   | .pair (.atom 2) text => (Codec.string.get text).map .separator
@@ -495,12 +499,12 @@ private def getItem : Data → Option SyntaxItem
   | .pair (.atom 4) operator => (getOperator operator).map .op
   | _ => none
 
-private def getItems : Data → Option (List SyntaxItem)
+def getItems : Data → Option (List SyntaxItem)
   | .atom 0 => some []
   | .pair first later => do return (← getItem first) :: (← getItems later)
   | _ => none
 
-private def getOperator : Data → Option SyntaxPatternOp
+def getOperator : Data → Option SyntaxPatternOp
   | .pair (.atom 0) name => (Codec.string.get name).map .var
   | .pair (.atom 1) (.pair fields later) => do
       let (name, separator) ← (Codec.prod Codec.string Codec.string).get fields
@@ -513,25 +517,25 @@ private def getOperator : Data → Option SyntaxPatternOp
   | .pair (.atom 4) body => (getItems body).map .opt
   | _ => none
 
-private def getOptionalOperator : Data → Option (Option SyntaxPatternOp)
+def getOptionalOperator : Data → Option (Option SyntaxPatternOp)
   | .atom 0 => some none
   | .pair (.atom 1) operator => (getOperator operator).map some
   | _ => none
 end
 
 mutual
-private theorem get_putItem : ∀ item, getItem (putItem item) = some item
+theorem get_putItem : ∀ item, getItem (putItem item) = some item
   | .terminal text => by simp only [getItem, putItem, Codec.string.get_put]; rfl
   | .nonTerminal name => by simp only [getItem, putItem, Codec.string.get_put]; rfl
   | .separator text => by simp only [getItem, putItem, Codec.string.get_put]; rfl
   | .delimiter first second => by simp only [getItem, putItem, Codec.get_put]; rfl
   | .op operator => by simp only [getItem, putItem, get_putOperator operator]; rfl
 
-private theorem get_putItems : ∀ items, getItems (putItems items) = some items
+theorem get_putItems : ∀ items, getItems (putItems items) = some items
   | [] => rfl
   | first :: later => by simp only [getItems, putItems, get_putItem first, get_putItems later]; rfl
 
-private theorem get_putOperator : ∀ operator, getOperator (putOperator operator) = some operator
+theorem get_putOperator : ∀ operator, getOperator (putOperator operator) = some operator
   | .var name => by simp only [getOperator, putOperator, Codec.string.get_put]; rfl
   | .sep name separator later => by
       simp only [getOperator, putOperator, Codec.get_put, get_putOptionalOperator later]; rfl
@@ -540,7 +544,7 @@ private theorem get_putOperator : ∀ operator, getOperator (putOperator operato
       simp only [getOperator, putOperator, get_putOperator source, Codec.get_put, get_putItems body]; rfl
   | .opt body => by simp only [getOperator, putOperator, get_putItems body]; rfl
 
-private theorem get_putOptionalOperator : ∀ operator, getOptionalOperator (putOptionalOperator operator) = some operator
+theorem get_putOptionalOperator : ∀ operator, getOptionalOperator (putOptionalOperator operator) = some operator
   | none => rfl
   | some operator => by simp only [getOptionalOperator, putOptionalOperator, get_putOperator operator]; rfl
 end
@@ -548,9 +552,9 @@ end
 def syntaxItemCodec : Codec SyntaxItem := ⟨putItem, getItem, get_putItem⟩
 def syntaxOperatorCodec : Codec SyntaxPatternOp := ⟨putOperator, getOperator, get_putOperator⟩
 
-private def putPolicy : Option TermEvalPolicy → Nat
+def putPolicy : Option TermEvalPolicy → Nat
   | none => 0 | some .rewrite => 1 | some .fold => 2 | some .oracle => 3
-private def getPolicy : Nat → Option (Option TermEvalPolicy)
+def getPolicy : Nat → Option (Option TermEvalPolicy)
   | 0 => some none | 1 => some (some .rewrite) | 2 => some (some .fold) | 3 => some (some .oracle)
   | _ => none
 
@@ -558,35 +562,35 @@ def policyCodec : Codec (Option TermEvalPolicy) :=
   Codec.nat.mapped putPolicy getPolicy (fun policy => by
     cases policy with | none => rfl | some policy => cases policy <;> rfl)
 
-private def putUnit : Option String → Data
+def putUnit : Option String → Data
   | none => .atom 0 | some name => .pair (.atom 1) (Codec.string.put name)
-private def getUnit : Data → Option (Option String)
+def getUnit : Data → Option (Option String)
   | .atom 0 => some none
   | .pair (.atom 1) name => (Codec.string.get name).map some
   | _ => none
-private theorem get_putUnit : ∀ unit, getUnit (putUnit unit) = some unit
+theorem get_putUnit : ∀ unit, getUnit (putUnit unit) = some unit
   | none => rfl | some name => by simp only [getUnit, putUnit, Codec.string.get_put]; rfl
 
-private def putAlgebra : Option CollectionAlgebra → Data
+def putAlgebra : Option CollectionAlgebra → Data
   | none => .atom 0
   | some algebra => .pair (.atom 1)
       (.pair (.atom (if algebra.flatten then 1 else 0)) (putUnit algebra.unit))
-private def getAlgebra : Data → Option (Option CollectionAlgebra)
+def getAlgebra : Data → Option (Option CollectionAlgebra)
   | .atom 0 => some none
   | .pair (.atom 1) (.pair (.atom flag) unit) => do
       let flatten ← match flag with | 0 => some false | 1 => some true | _ => none
       some (some ⟨flatten, ← getUnit unit⟩)
   | _ => none
-private theorem get_putAlgebra : ∀ algebra, getAlgebra (putAlgebra algebra) = some algebra
+theorem get_putAlgebra : ∀ algebra, getAlgebra (putAlgebra algebra) = some algebra
   | none => rfl
   | some ⟨flatten, unit⟩ => by
     cases flatten <;> simp only [getAlgebra, putAlgebra, get_putUnit]; all_goals rfl
 
 def algebraCodec : Codec (Option CollectionAlgebra) := ⟨putAlgebra, getAlgebra, get_putAlgebra⟩
 
-private def putRepresentation : CollectionRepresentation → Nat
+def putRepresentation : CollectionRepresentation → Nat
   | .bare => 0 | .wrapped => 1
-private def getRepresentation : Nat → Option CollectionRepresentation
+def getRepresentation : Nat → Option CollectionRepresentation
   | 0 => some .bare | 1 => some .wrapped | _ => none
 
 def representationCodec : Codec CollectionRepresentation :=

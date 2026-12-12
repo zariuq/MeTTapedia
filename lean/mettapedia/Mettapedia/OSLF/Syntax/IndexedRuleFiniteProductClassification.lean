@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IndexedRuleArityComparison
+module
+
+public import Mettapedia.OSLF.Syntax.IndexedRuleArityComparison
 
 /-!
 # Finitary indexed-rule algebras and their finite-product interpretations
@@ -10,6 +12,8 @@ fixed-binding-model, Set-valued operational component of the larger authored
 Chapter 7 classifier; binding-equation and general-target comparisons are
 additional structure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

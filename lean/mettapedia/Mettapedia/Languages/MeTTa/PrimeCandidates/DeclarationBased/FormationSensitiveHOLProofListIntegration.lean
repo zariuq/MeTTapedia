@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveNativeHOLMapExecution
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLLeibnizProofComparison
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveNativeHOLMapExecution
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLLeibnizProofComparison
+import all Init.Prelude
 
 /-!
 # Native HOL proof consumption and List computation in one environment
@@ -10,6 +13,9 @@ preserve the actual compiler judgments and native computation paths. This
 is joint syntactic admission and computation, not a semantic model of the
 whole extension or a native compilation of primitive HOL induction/equality.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

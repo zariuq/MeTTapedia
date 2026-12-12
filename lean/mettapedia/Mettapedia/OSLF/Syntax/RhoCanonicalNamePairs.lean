@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoIntrinsicCanonicalEquivalence
-import Mathlib.Data.Sym.Sym2
+module
+
+public import Mettapedia.OSLF.Syntax.RhoIntrinsicCanonicalEquivalence
+public import Mathlib.Data.Sym.Sym2
 
 /-!
 # Actual unordered name pairs in the rho source quotient
@@ -11,6 +13,9 @@ therefore recovers exactly the original pair up to swapping. The constructor
 does not identify either the quoted null or the quoted output seed with a
 compound pair.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

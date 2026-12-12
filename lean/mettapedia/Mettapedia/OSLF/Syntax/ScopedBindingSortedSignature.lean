@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingSignature
-import Mettapedia.OSLF.Syntax.SortedConstructorContexts
+module
+
+public import Mettapedia.OSLF.Syntax.BindingSignature
+public import Mettapedia.OSLF.Syntax.SortedConstructorContexts
 
 /-!
 # Context-indexed constructors for intrinsically scoped binding terms
@@ -9,6 +11,8 @@ declared extended context, and a variable constructor retains its actual
 position. These are constructor data, without an assumed term comparison or
 an interpretation of binding equations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

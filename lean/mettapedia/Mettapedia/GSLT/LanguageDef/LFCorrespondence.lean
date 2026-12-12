@@ -16,7 +16,11 @@ universal correspondence `∀ ts, ⟦lf-recognize⟧ ts = recognize ts` is the s
 
 Integrity: 0 sorry / 0 native_decide; `#print axioms` clean.
 -/
-import Mettapedia.GSLT.LanguageDef.LF
+module
+
+public import Mettapedia.GSLT.LanguageDef.LF
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LF
 

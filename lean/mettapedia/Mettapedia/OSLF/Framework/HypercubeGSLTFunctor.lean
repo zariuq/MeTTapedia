@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.VertexRewriteRules
-import Mettapedia.OSLF.Framework.LanguageMorphism
-import Mettapedia.ProbabilityTheory.Hypercube.WeaknessOrder
+module
+
+public import Mettapedia.OSLF.Framework.VertexRewriteRules
+public import Mettapedia.OSLF.Framework.LanguageMorphism
+public import Mettapedia.ProbabilityTheory.Hypercube.WeaknessOrder
 
 /-!
 # GSLT Hypercube Functor: ProbabilityVertex → LanguageDef → OSLF
@@ -24,6 +26,9 @@ computational power** along the hypercube weakness order.
 - Meredith & Stay, "Operational Semantics in Logical Form"
 - Gorla (2010), "Towards a Unified Approach to Encodability and Separation Results"
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.HypercubeGSLTFunctor
 

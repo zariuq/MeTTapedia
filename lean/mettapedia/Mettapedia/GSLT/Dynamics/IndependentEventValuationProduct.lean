@@ -1,7 +1,9 @@
-import Mathlib.CategoryTheory.Products.Basic
-import Mettapedia.GSLT.Core.ObservationIndexedPruning
-import Mettapedia.GSLT.Dynamics.EventValuationFunctor
-import Mettapedia.GSLT.Dynamics.PartialObservationProduct
+module
+
+public import Mathlib.CategoryTheory.Products.Basic
+public import Mettapedia.GSLT.Core.ObservationIndexedPruning
+public import Mettapedia.GSLT.Dynamics.EventValuationFunctor
+public import Mettapedia.GSLT.Dynamics.PartialObservationProduct
 
 /-!
 # Independent and synchronized products of partial event valuations
@@ -19,6 +21,8 @@ synchronized grade preserves composition, and proves the corresponding
 history-observation criterion.  A counterexample shows why an unqualified
 identification would erase a successful independent coordinate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

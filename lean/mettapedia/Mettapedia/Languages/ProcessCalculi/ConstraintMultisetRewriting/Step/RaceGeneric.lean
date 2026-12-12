@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceSteps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceSteps
 
 /-!
 # The races layer over the generic step
@@ -45,6 +47,8 @@ alike to the other.
   independence of events is a property of event classes (`IndepInvariant`): histories related event by
   event have the same causal pasts (`past_congr`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

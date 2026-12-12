@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRProgramCodec
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRProgramCodec
 
 /-! The module-value transport retains every CHR IR constructor, including
 nested tuples, signed integers, rule order and repeated declarations/goals.
 This is an IR transport roundtrip, not a Prolog-source printing theorem. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.OpenTower.AntiFounded.AFAStages
+module
+
+public import Mettapedia.SetTheory.OpenTower.AntiFounded.AFAStages
 
 /-!
 # Anti-foundation inside a stage, with graphs and decorations as sets
@@ -21,6 +23,9 @@ A closed stage is closed under Kuratowski pairs (`HClosed.kpair_mem`).
 `{⟨∅, Ω⟩}` (`setDecoration_loop`). The hyperset of `V_ω` has the same node set and edge set as
 members and has no set decoration among its members (`vonNeumann_omega_no_setDecoration`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

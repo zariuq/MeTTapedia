@@ -1,0 +1,12 @@
+--- a/tcalc_space.c
++++ b/tcalc_space.c
+@@ -401,7 +401,9 @@
+ 
+ static bool sp_space_add(SpRun *r, AtomId id, uint64_t copies) {
+     for (uint64_t k = 0; k < copies; k++) {
++        CettaIndex before = space_length64(&r->space);
+         space_add_atom_id(&r->space, id);
++        if (space_length64(&r->space) != before + 1) return false;
+         r->hash += sp_mix(id);
+     }
+     cetta_runtime_stats_add(CETTA_RUNTIME_COUNTER_TCALC_SPACE_OCCURRENCE_ADD, copies);

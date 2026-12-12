@@ -1,9 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRender
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRender
+import all Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRender
+public import Batteries.Tactic.OpenPrivate
 
 /-! Read after render, for data. The source reader reads one rendered
 expression, spelled as the renderer spells it and with nothing after it,
 back as exactly that atom. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -16,7 +21,7 @@ open Mettapedia.GSLT.Parsing
 section Scanner
 
 open SourceScanSegments (makeScanState initialScanState)
-open private stepScan parserDialectOf finalizeCurr splitProgramForms from Algorithms.MeTTa.Simple.Parser
+open Algorithms.MeTTa.Simple.Parser (stepScan parserDialectOf finalizeCurr splitProgramForms)
 open private step_top_open step_top_close empty_trimmed from Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRender
 
 /-- One rendered expression, with nothing after it, is one form. -/
@@ -53,18 +58,15 @@ end Scanner
 
 section Source
 
-open private parserDialectOf splitProgramForms from Algorithms.MeTTa.Simple.Parser
+open Algorithms.MeTTa.Simple.Parser (parserDialectOf splitProgramForms)
 
 /-- The program parser reads one rendered expression as one expression. -/
 theorem parse_rendered {items : List Atom} {parts : List (List Char)} {expressions : List SExpr}
     (children : RenderedList items parts expressions) :
     Algorithms.MeTTa.Simple.Parser.parseSExprProgramWithDetailed MeTTailCore.MeTTaSyntax.petta
         (String.ofList ('(' :: joinSpace parts ++ [')'])) = .ok [(1, .list expressions)] := by
-  unfold Algorithms.MeTTa.Simple.Parser.parseSExprProgramWithDetailed
-  dsimp only
-  rw [split_form children]
-  simp only [bind, Except.bind, List.mapM_cons, List.mapM_nil, parse_form children]
-  rfl
+  exact Algorithms.MeTTa.Simple.Parser.parseSExprProgramWithDetailed_singleton
+    (split_form children) (parse_form children)
 
 /-- **Read after render, for one datum.** The source reader reads a rendered
 expression back as exactly that atom. -/

@@ -1,4 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCLiteralInputSuffixSimulation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCLiteralInputSuffixSimulation
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCSemantics
+import all Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+import all Mettapedia.GSLT.Core.ClosureCriteria
+import all Mettapedia.GSLT.LanguageDef.StructuredCBuilder
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCFinishSemantics
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCLiteralInputSuffixSimulation
+
+@[expose] public section
 
 /-!
 # Generated StructuredC realization of the undefined-input family
@@ -379,3 +389,5 @@ theorem wrong_target_rejected
 #print axioms wrong_target_rejected
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCUndefinedInputSimulation
+
+end

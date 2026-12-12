@@ -1,6 +1,8 @@
-import Mettapedia.Logic.CertificateConservativeExtension
-import Mettapedia.UniversalAlgebra.Certificate
-import Mettapedia.UniversalAlgebra.ConservativeExtension
+module
+
+public import Mettapedia.Logic.CertificateConservativeExtension
+public import Mettapedia.UniversalAlgebra.Certificate
+public import Mettapedia.UniversalAlgebra.ConservativeExtension
 
 /-!
 # Simultaneous substitution on equational replay certificates
@@ -11,6 +13,8 @@ the physical tree shape, and node count while substituting the root
 conclusion.  Failed replay is not reflected: substitution may identify terms
 that were previously distinct.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

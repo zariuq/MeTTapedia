@@ -1,5 +1,7 @@
-import Mettapedia.Enactive.AxisIndependence
-import Mettapedia.InformationTheory.AdditiveMessageValuation
+module
+
+public import Mettapedia.Enactive.AxisIndependence
+public import Mettapedia.InformationTheory.AdditiveMessageValuation
 
 /-!
 # Diagonal, entropy, graphtropy, and message-valued razors
@@ -32,6 +34,8 @@ References:
   (1968), and J. Rissanen, *Modeling by Shortest Data Description* (1978), for
   two-part message criteria.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

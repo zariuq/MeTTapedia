@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafProductRestrictionSubstitution
-import Mettapedia.TypeTheory.DisplayedPresheafProductTransformationCoherenceControls
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafProductRestrictionSubstitution
+public import Mettapedia.TypeTheory.DisplayedPresheafProductTransformationCoherenceControls
 
 /-!
 # Context-sensitive mixed-substitution controls
@@ -9,6 +11,9 @@ arrows and multiplying the supplied program witness are genuinely different
 operations. Both native Π routes retain the full argument-dependent result;
 omitting the program substitution changes its readout.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

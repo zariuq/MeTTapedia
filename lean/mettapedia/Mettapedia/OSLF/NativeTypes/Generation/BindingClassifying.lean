@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Generation.BindingPipeline
-import Mettapedia.OSLF.NativeTypes.Certificates.ClassifyingInterpretation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementClassifyingUniversalProperty
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingPipeline
+public import Mettapedia.OSLF.NativeTypes.Certificates.ClassifyingInterpretation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementClassifyingUniversalProperty
 
 /-!
 # Classifying the joined authored native grammar
@@ -10,6 +12,9 @@ grammar. The classifying construction supplies its full dependent logical
 operations. Every qualified interpretation receives an interpretation map
 unique up to the earned model isomorphism.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

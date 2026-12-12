@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveFragmentInstances
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveFragmentInstances
 
 /-!
 # A pattern answer found at one budget is kept at every larger budget
@@ -12,6 +14,9 @@ readers on the path do not depend on the budget.
 For a single-equation store this gives a budget from which the pattern rule fires with a fixed
 principal answer, which is what the settling criterion needs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

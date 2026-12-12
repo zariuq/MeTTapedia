@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MM0.Presentation.DefinitionAdmissionExecution
+module
+
+public import Mettapedia.Languages.MM0.Presentation.DefinitionAdmissionExecution
 
 /-! # MM0 definition-body execution agrees with independent admission -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2048

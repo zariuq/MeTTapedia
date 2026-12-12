@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.MeTTaInteraction
-import Mettapedia.GSLT.Causality.ResourceInteraction
+module
+
+public import Mettapedia.Languages.MeTTa.MeTTaInteraction
+public import Mettapedia.GSLT.Causality.ResourceInteraction
 
 /-!
 # MeTTa site rewriting as interaction on a bag: sites are read, calls consumed
@@ -15,6 +17,9 @@ calls are concurrent even when they read the same site, and commute; two
 firings on one call are alternatives, and after either the other is disabled.
 Rho's communication is the case where the receiver is consumed as well.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

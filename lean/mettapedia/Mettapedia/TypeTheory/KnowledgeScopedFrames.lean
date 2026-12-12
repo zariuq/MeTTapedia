@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.KnowledgePeeling
-import Mettapedia.TypeTheory.KnowledgeUnsolved
+module
+
+public import Mettapedia.TypeTheory.KnowledgePeeling
+public import Mettapedia.TypeTheory.KnowledgeUnsolved
 
 /-!
 # An ask at a frame with knowledge is an entailment of the calculus's frames
@@ -31,6 +33,8 @@ calculus, for the frames `scopedFrames`.
   relate `Vec n` with `Vec 0`. The models are congruences; they need not have injective
   constructors.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

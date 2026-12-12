@@ -1,7 +1,9 @@
-import Mettapedia.Languages.VibeITP.Native.HeapCells
-import Mettapedia.GSLT.LanguageDef.NativeOpsSourceGuestSnapshot
-import Mettapedia.GSLT.LanguageDef.NativeOpsFieldLowering
-import Mettapedia.GSLT.LanguageDef.NativeOpsScalarProfiles
+module
+
+public import Mettapedia.Languages.VibeITP.Native.HeapCells
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSourceGuestSnapshot
+public import Mettapedia.GSLT.LanguageDef.NativeOpsFieldLowering
+public import Mettapedia.GSLT.LanguageDef.NativeOpsScalarProfiles
 
 /-!
 # Stored Vibe cells against the admitted operational record declarations
@@ -10,6 +12,9 @@ The field names, order and types below are checked against the actual admitted
 guest interface. Content-view laws alone do not establish physical C layout
 or preservation by the generated function bodies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

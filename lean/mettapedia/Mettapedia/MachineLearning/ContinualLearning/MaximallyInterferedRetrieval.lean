@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Maximally interfered retrieval
@@ -26,6 +28,8 @@ not prove that replaying a selected example improves future retention, that a
 finite buffer represents the past, or that a generator produces valid
 examples.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

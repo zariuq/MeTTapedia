@@ -1,9 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditarySupportedEndgame
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderObligations
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCrossColorRestoration
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryLeafDichotomyProbe
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryForeignBoundaryWitness
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCollapsingPlanStopRestoration
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditarySupportedEndgame
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderObligations
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCrossColorRestoration
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryLeafDichotomyProbe
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryForeignBoundaryWitness
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCollapsingPlanStopRestoration
 
 /-!
 # Inhabitation ledger for the rho cost layer chain
@@ -75,6 +77,9 @@ Ledger, as of this file's last update:
 * proved from that same provider — the exact selected-executor compact cost-layer iteration
   obstruction.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostInhabitationLedger
 

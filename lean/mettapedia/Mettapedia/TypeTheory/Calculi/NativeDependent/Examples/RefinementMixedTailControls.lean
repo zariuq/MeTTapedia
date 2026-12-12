@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.RefinementInterpretationControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.RefinementInterpretationControls
 
 /-!
 # Generated refinement elimination through a varying mixed tail
@@ -9,6 +11,9 @@ lands in the guarded original context. The protected tail components are
 retained exactly, while the older scalar is obtained by forgetting the
 refined generic value. No whole-tail semantic action is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

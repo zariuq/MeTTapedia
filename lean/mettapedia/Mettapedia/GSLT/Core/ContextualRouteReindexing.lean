@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ContextualTypeReindexing
-import Mettapedia.GSLT.Core.LooseRelationCompanions
+module
+
+public import Mettapedia.GSLT.Core.ContextualTypeReindexing
+public import Mettapedia.GSLT.Core.LooseRelationCompanions
 
 /-!
 # Reindexing dependent families along represented loose routes
@@ -21,6 +23,8 @@ retains two route witnesses.  Therefore it has no exact representation and
 the endpoint action cannot stand in for the proof-relevant route.  This keeps
 relational computation strictly more general than contextual substitution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

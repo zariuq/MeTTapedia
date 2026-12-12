@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2
-import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2RowMajorWrites
+module
+
+public import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2
+public import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2RowMajorWrites
+
+@[expose] public section
 
 /-!
 # Row-major MM2 finalization as a separate programmable language
@@ -250,3 +254,5 @@ theorem finalization_source_agreement (space : List Atom) (request : Request) (r
   ProgrammableSpaceMM2RowMajorWrites.source_agreement _ _ _ allowed _ independent
 
 end Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2RowMajor
+
+end

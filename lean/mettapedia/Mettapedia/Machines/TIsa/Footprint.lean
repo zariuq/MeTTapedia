@@ -1,6 +1,9 @@
-import Lean.Elab.Tactic.Omega
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Logic.Function.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Lean.Elab.Tactic.Omega
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Logic.Function.Basic
 
 /-!
 # The minimal byte-range interface for native lowering
@@ -10,6 +13,8 @@ This keeps bounds proofs independent of address wraparound. These records
 describe footprints of existing transform resources, not new store authority.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.TIsa
@@ -17,7 +22,8 @@ namespace Mettapedia.Machines.TIsa
 structure ByteRange where
   base : Nat
   length : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.TIsa.ByteRange
 
 def ByteRange.stop (range : ByteRange) : Nat := range.base + range.length
 

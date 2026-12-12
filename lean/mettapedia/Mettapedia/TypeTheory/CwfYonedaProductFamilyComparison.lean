@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.CwfYonedaProductGenericEvaluation
+module
+
+public import Mettapedia.TypeTheory.CwfYonedaProductGenericEvaluation
 
 /-!
 # Natural comparison of original and native dependent products
@@ -8,6 +10,9 @@ function fibre. Generic-argument initiality and source beta/eta earn that
 invertibility. The resulting comparison is natural on whole families;
 it does not replace the chosen native product by a source-defined family.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

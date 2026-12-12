@@ -1,5 +1,7 @@
-import Mettapedia.Machines.FiniteCompiledMachine
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalInterpreter
+module
+
+public import Mettapedia.Machines.FiniteCompiledMachine
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalInterpreter
 
 /-!
 # One fixed physical source machine for conditional interpretation
@@ -14,6 +16,9 @@ The query reader specifies canonical physical inputs; it is not assigned
 unit execution cost. Input encoding, packet preparation and the full IC
 reconstruction/shortening checker remain separate operations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

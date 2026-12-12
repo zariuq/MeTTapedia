@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.Core
-import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.CausalInnovationLedger
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.Core
+public import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.CausalInnovationLedger
 
 /-!
 # Source-faithful evidence-memory dynamics
@@ -14,6 +16,9 @@ outside the model at registered round boundaries.
 The table is an evidence accumulator.  No probabilistic-posterior
 interpretation is assumed here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

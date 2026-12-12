@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.HOLKernelBindingInterpretation
-import Mettapedia.Languages.MM0.HOLKernelSetOperationReadbackControls
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelBindingInterpretation
+public import Mettapedia.Languages.MM0.HOLKernelSetOperationReadbackControls
 
 /-!
 # Lexical shadowing and fresh eigenvariables in native HOL readback
@@ -10,6 +12,9 @@ encoding rejects this alternative spelling, and a binding inference cannot
 reuse an occupied name as a fresh eigenvariable. Regular-parameter capture
 remains separately refused by the term reader.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MM0.HOLKernelBindingReadbackControls

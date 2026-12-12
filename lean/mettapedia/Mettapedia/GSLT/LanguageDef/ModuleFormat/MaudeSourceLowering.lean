@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeSourceResolution
-import Mettapedia.Languages.Maude.Syntax
-import Mettapedia.Languages.Maude.DecidableEquality
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeSourceResolution
+public import Mettapedia.Languages.Maude.Syntax
+public import Mettapedia.Languages.Maude.DecidableEquality
 
 /-! Maude declarations and commands lower into the existing independent IR.
 Opaque identifiers may be allocated by a caller-provided symbol table; only
@@ -8,6 +10,9 @@ actual source declarations enter the signature. Source origins and authored
 labels remain separate. An imported signature is an interface for elaboration,
 not an implementation or an equational certificate for the imported module.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768
@@ -96,20 +101,20 @@ structure SourceFile where
   commands : List Command
   deriving Repr, DecidableEq
 
-private def binding (settings : Settings) (moduleName : String) : Names :=
+def binding (settings : Settings) (moduleName : String) : Names :=
   (settings.names.lookup moduleName).getD {}
 
-private def allocate (names : Names) (moduleName sourceName : String)
+def allocate (names : Names) (moduleName sourceName : String)
     (arguments : List String) (result : String) (index position : Nat) : Lower String := do
   match names.operators.filter (fun op => op.sourceName == sourceName && op.arguments == arguments && op.result == result) with
   | [operator] => pure operator.id
   | [] => pure (moduleName ++ "/op/" ++ toString index ++ "/" ++ toString position)
   | _ => .error "ambiguous declaration-identifier allocation"
 
-private def sourceNames (fuel : Nat) (source : Packet) : Lower (List String) := do
+def sourceNames (fuel : Nat) (source : Packet) : Lower (List String) := do
   (← series "maude-src:names" fuel source).mapM name
 
-private def argumentSorts : Nat → Packet → Lower (List String)
+def argumentSorts : Nat → Packet → Lower (List String)
   | 0, _ => .error "argument sorts exceed their packet size"
   | fuel + 1, source => do
       match ← view source with
@@ -123,7 +128,7 @@ structure PendingOperator where
   identity : Option Packet
   origin : Origin
 
-private def attributes (fuel : Nat) (source : Packet) :
+def attributes (fuel : Nat) (source : Packet) :
     Lower (Maude.Attributes × Option Packet × Option Nat) := do
   let entries ← match ← view source with
     | ("maude-src:attributes-none", []) => pure []
@@ -145,13 +150,13 @@ private def attributes (fuel : Nat) (source : Packet) :
     | (label, _) => .error s!"unsupported operator attribute {label}"
   pure (result, identity, precedence)
 
-private def label (source : Packet) : Lower (Option String) := do
+def label (source : Packet) : Lower (Option String) := do
   match ← view source with
   | ("maude-src:label-none", []) => pure none
   | ("maude-src:label-some", [spelling]) => some <$> name spelling
   | _ => .error "malformed statement label"
 
-private def pair (operators : List SurfaceOperator) (context : Maude.VariableContext)
+def pair (operators : List SurfaceOperator) (context : Maude.VariableContext)
     (left right : Packet) : Lower (Maude.Term × Maude.Term) := do
   let left ← terms operators context left
   let right ← terms operators context right
@@ -162,7 +167,7 @@ private def pair (operators : List SurfaceOperator) (context : Maude.VariableCon
   | [] => .error "equation sides have no common sorted interpretation"
   | _ => .error "ambiguous sorted equation; provide parentheses"
 
-private def conditions (fuel : Nat) (operators : List SurfaceOperator) (context : Maude.VariableContext)
+def conditions (fuel : Nat) (operators : List SurfaceOperator) (context : Maude.VariableContext)
     (source : Packet) : Lower (List Maude.Condition) := do
   (← series "maude-src:conditions" fuel source).mapM fun source => do
     match ← view source with
@@ -178,7 +183,7 @@ private def conditions (fuel : Nat) (operators : List SurfaceOperator) (context 
     | ("maude-src:condition-rewrite", _) => .error "rewrite conditions require the retained M1 reachability profile"
     | _ => .error "malformed condition"
 
-private def statement (fuel : Nat) (operators : List SurfaceOperator) (context : Maude.VariableContext)
+def statement (fuel : Nat) (operators : List SurfaceOperator) (context : Maude.VariableContext)
     (names : Names) (index declaration : Nat) (source : Packet) : Lower (Bool × Maude.Row × Origin) := do
   let (kind, fields) ← view source
   let (sourceLabel, left, right, guards) ← match fields with
@@ -194,7 +199,7 @@ private def statement (fuel : Nat) (operators : List SurfaceOperator) (context :
   let row : Maude.Row := ⟨id, context, guards, left, right⟩
   pure (isRule, {row with formals := row.usedContext}, ⟨declaration, 0, sourceLabel, id⟩)
 
-private def module (fuel : Nat) (settings : Settings) (source : Packet) : Lower SourceModule := do
+def module (fuel : Nat) (settings : Settings) (source : Packet) : Lower SourceModule := do
   let (kind, [moduleName, declarations]) ← view source | .error "expected a Maude module"
   unless kind == "maude-src:mod" || kind == "maude-src:fmod" do .error "expected a module declaration"
   let moduleName ← name moduleName
@@ -282,7 +287,7 @@ def SourceModule.closedTheory (source : SourceModule) : Lower Maude.Theory :=
   if source.importInterfaces.isEmpty then pure source.theory
   else .error "imported equation theories and their certificates remain required"
 
-private def command (fuel : Nat) (modules : List SourceModule) (source : Packet) : Lower Command := do
+def command (fuel : Nat) (modules : List SourceModule) (source : Packet) : Lower Command := do
   let (kind, fields) ← view source
   let (moduleName, input, target, guards) ← match fields with
     | [moduleName, input] => pure (moduleName, input, none, none)

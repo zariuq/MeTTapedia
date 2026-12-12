@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSmallCoalgebraMaterialCarrier
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSmallCoalgebraMaterialCarrier
 
 /-!
 # Material families constructed from stable authored readout graphs
@@ -13,6 +15,9 @@ The construction uses authored graphs and a proved stable kernel. It does
 not identify contextual transport with constant ambient membership, or
 choose an inverse into an arbitrary source occurrence quotient.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

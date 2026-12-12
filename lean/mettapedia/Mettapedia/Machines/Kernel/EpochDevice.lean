@@ -1,7 +1,9 @@
-import Mettapedia.Machines.Kernel.EpochLedger
-import Mettapedia.Languages.C11.IntegerOperators
-import Mathlib.Data.Nat.Bitwise
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.Kernel.EpochLedger
+public import Mettapedia.Languages.C11.IntegerOperators
+public import Mathlib.Data.Nat.Bitwise
+public import Mathlib.Tactic
 
 /-!
 # Recorded synchronous device commands
@@ -10,6 +12,9 @@ An authorized PCI command records identity, before/expected/observed register
 values and whether a write was attempted. A failed readback remains an event:
 the observed value, not a fictional rollback, becomes the replay state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

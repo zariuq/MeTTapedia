@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedSubsetCollection
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphNonThinControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizedSubsetCollection
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphNonThinControls
 
 /-!
 # Future receipt-function and Subset Collection controls
@@ -11,6 +13,9 @@ are insufficient: two initially empty roots admit a present function,
 while no complete-future function exists between their diverging labelled
 histories.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

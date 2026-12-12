@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TheoryModel.InstitutionBridge
-import Mettapedia.Logic.TheoryModel.Weakness
-import Mettapedia.Logic.Consequence.PiInstitution
+module
+
+public import Mettapedia.Logic.TheoryModel.InstitutionBridge
+public import Mettapedia.Logic.TheoryModel.Weakness
+public import Mettapedia.Logic.Consequence.PiInstitution
 
 /-!
 # Borrowing consequence along comorphisms, and choosing among routes
@@ -53,6 +55,8 @@ commitments need not be unique among non-conservative routes, while the route
 to the region of both structures is conservative and below both
 (`Control.incomparable_optima`, `Control.region_route_conservative`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

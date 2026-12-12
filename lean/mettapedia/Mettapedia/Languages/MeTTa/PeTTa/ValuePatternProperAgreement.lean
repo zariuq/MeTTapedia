@@ -1,10 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ValuePatternCells
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ValuePatternCells
 
 /-! # The cell criterion restricts to the original proper-value matcher
 On a supplied list of source values each has a fixed cell spelling. No
 two-way instantiation of the caller is allowed in this comparison. The
 original one-way matcher succeeds exactly when its pattern variables
 can denote that very cell word, not just some common word. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.PeTTa.ValuePatternLanguage.Cells
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

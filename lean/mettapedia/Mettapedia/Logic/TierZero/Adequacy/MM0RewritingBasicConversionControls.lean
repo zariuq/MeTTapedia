@@ -1,7 +1,11 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingBasicConversions
-import Mettapedia.Languages.MM0.Kernel.DefinitionFreeConversion
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingBasicConversions
+public import Mettapedia.Languages.MM0.Kernel.DefinitionFreeConversion
 
 /-! # Actual guarded rewriting conversion steps: shared reads and refused invalid conversions -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

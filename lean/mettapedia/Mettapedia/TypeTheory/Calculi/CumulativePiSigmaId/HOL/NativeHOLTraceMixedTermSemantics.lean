@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceLeibnizDisplayed
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofDecoding
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceLeibnizDisplayed
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofDecoding
 
 /-!
 # Mixed object and proof terms in trace contexts
@@ -16,6 +18,9 @@ The judgment is natural under displayed native renaming.  Proof fibres are
 the canonical separated truth codes, with implication and universal decoding
 inherited from the trace model.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

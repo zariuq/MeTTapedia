@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStore
-import Mettapedia.GSLT.OpenEnded.ChaoticIteration
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStore
+public import Mettapedia.GSLT.OpenEnded.ChaoticIteration
 
 /-!
 # Positive propagation in a set store
@@ -10,6 +12,8 @@ Here no premise is consumed and no matching operation refines an existing
 unknown. Only changes are steps. A terminal reachable set is the least
 closure; its existence and termination require a finite closed carrier.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceInput
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceSyntaxControls
-import Mathlib.Tactic.IntervalCases
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceInput
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceSyntaxControls
+public import Mathlib.Tactic.IntervalCases
+import all Lean.Data.Json.Basic
 
 /-!
 # Numbered envelopes through the actual truth-body prefix
@@ -10,6 +13,8 @@ decoders. Their actual intermediate rows agree, so the numbered record,
 decoded source node and admitted definition are joined. Auxiliary controls
 retain duplicate bodies with distinct IDs and reject resetting chunk IDs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -84,22 +89,22 @@ theorem actual_type_chunks_compose :
   · rfl
 
 theorem reset_second_chunk_refused :
-    numberedRows? 0 (NumberedSourceSyntaxControls.rawTypes.toList.drop 2) = none := rfl
+    numberedRows? 0 (NumberedSourceSyntaxControls.rawTypes.toList.drop 2) = none := by rfl
 
 def repeatedBodies : List Json :=
   [.arr #[.num 0,.str "same"],.arr #[.num 1,.str "same"]]
 
-theorem repeated_bodies_retained : numberedRows? 0 repeatedBodies = some [.str "same",.str "same"] := rfl
+theorem repeated_bodies_retained : numberedRows? 0 repeatedBodies = some [.str "same",.str "same"] := by rfl
 
 theorem repeated_bodies_keep_both_origins :
     NumberedAt 0 repeatedBodies [.str "same",.str "same"] ∧ repeatedBodies.length = 2 :=
   ⟨(numberedRows_eq_some_iff _ _ _).mp repeated_bodies_retained,rfl⟩
 
 theorem repeated_identifier_refused :
-    numberedRows? 0 [.arr #[.num 0,.str "same"],.arr #[.num 0,.str "same"]] = none := rfl
+    numberedRows? 0 [.arr #[.num 0,.str "same"],.arr #[.num 0,.str "same"]] = none := by rfl
 
 /-- The retained source reader observes positions zero and one, allowing metadata. -/
 theorem trailing_metadata_allowed :
-    numberedRow? 0 (.arr #[.num 0,.str "body",.str "metadata"]) = some (.str "body") := rfl
+    numberedRow? 0 (.arr #[.num 0,.str "body",.str "metadata"]) = some (.str "body") := by rfl
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.Kernel.NumberedSourceInputControls

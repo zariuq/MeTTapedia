@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.StaticIff
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.StaticIff
 
 /-!
 # The static characterization at work: corollaries, a related pair, and one control per clause
@@ -39,6 +41,8 @@ knowledge, labels and identities, statically equivalent, hence congruent.
   rows; not congruent.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization
@@ -52,8 +56,8 @@ open AtOneFrame (Sys Cong pat y tellX unmentioned mentionsY oneSeven twoSevens r
 
 /-! ## Finite programs are bounded -/
 
-/-- **A finite program leaves the constants from a bound on unused.** -/
-theorem bounded_of_finite {P : Program Tm} (finite : P.Finite) : Bounded P := by
+/-- **A program with finitely many rules leaves the constants from a bound on unused.** -/
+theorem bounded_of_finite {P : Program Tm} (finite : P.support.Finite) : Bounded P := by
   classical
   refine ⟨∑ r ∈ finite.toFinset, sizeBound r.terms, fun r member t inside k same => ?_⟩
   have one : size t ≤ sizeBound r.terms := size_le_sizeBound inside
@@ -64,7 +68,8 @@ theorem bounded_of_finite {P : Program Tm} (finite : P.Finite) : Bounded P := by
   simp only [size] at one
   omega
 
-theorem bounded_singleton (r : Rule Tm) : Bounded {r} := bounded_of_finite (Set.finite_singleton r)
+theorem bounded_singleton (r : Rule Tm) : Bounded {r} :=
+  bounded_of_finite (by rw [Program.support_singleton]; exact Set.finite_singleton r)
 
 /-! ## Solvable, and not -/
 

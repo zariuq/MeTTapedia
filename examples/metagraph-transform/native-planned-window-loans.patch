@@ -1,0 +1,341 @@
+--- a/src/space_path_index.c
++++ b/src/space_path_index.c
+@@ -2287,6 +2287,143 @@
+     return result;
+ }
+ 
++typedef struct {
++    CettaSpacePathIndex *index;
++    PathPosting *posting;
++    CettaCount first, end;
++} PathWindowLoan;
++
++static bool path_window_has_open(const PathPosting *posting,
++                                CettaIndex lo, CettaIndex hi) {
++    if (!posting || !posting->len)
++        return false;
++    CettaCount pos = lo ? path_first_at_least(posting, lo) : 0u;
++    return pos < posting->len && posting_at(posting, pos) < hi;
++}
++
++static void path_window_consider(PathWindowLoan *best, CettaSpacePathIndex *index,
++                                uint64_t key, SymbolId head, CettaExprLen length,
++                                CettaIndex lo, CettaIndex hi, CettaIndex size) {
++    if (!index)
++        return;
++    PathPosting *posting, *open;
++    CettaCount open_len;
++    (void)path_offer(index, key, head, length, &posting, &open, &open_len);
++    if (path_window_has_open(&index->uncertain, lo, hi) ||
++        (open_len && path_window_has_open(open, lo, hi)))
++        return;
++    CettaCount first = posting && lo ? path_first_at_least(posting, lo) : 0u;
++    CettaCount end = posting ? (hi == size ? posting->len :
++                                path_first_at_least(posting, hi)) : 0u;
++    if (!best->index || end - first < best->end - best->first)
++        *best = (PathWindowLoan){index, posting, first, end};
++}
++
++/* Exact-id demand, not dialect equality. An occurrence with this id has
++ * this record hash when it is projected as a key. Projection puts other
++ * representations in its open posting, which the loan checks. */
++static bool path_window_key(const TermUniverse *universe, AtomId id,
++                            CettaSpacePathKeyKind *kind, uint64_t *key) {
++    const CettaTermHdr *h = tu_hdr(universe, id);
++    if (!h)
++        return false;
++    if (h->tag == ATOM_SYMBOL) {
++        *kind = CETTA_SPACE_PATH_SYMBOL_KEY;
++        *key = h->sym_or_head;
++    } else if (h->tag == ATOM_GROUNDED && h->subtag == GV_INT) {
++        *kind = CETTA_SPACE_PATH_NUMBER_KEY;
++        *key = (uint64_t)tu_int_from_header(h);
++    } else if (h->tag == ATOM_EXPR || (h->tag == ATOM_GROUNDED &&
++                (h->subtag == GV_STRING || h->subtag == GV_BOOL))) {
++        *kind = CETTA_SPACE_PATH_TERM_KEY;
++        *key = path_term_key(h->hash32);
++    } else
++        return false;
++    return true;
++}
++
++SpacePathWindowStatus space_path_index_visit_planned_window(
++    Space *space, SymbolId head, CettaExprLen length,
++    const CettaSpaceWindowKey *keys, size_t count,
++    CettaIndex lo, CettaIndex hi,
++    bool (*visit)(void *, CettaIndex), void *context) {
++    SPACE_MAINTAIN(maintenance, space);
++    if (!space || !visit || !keys || !count || !space->native.universe ||
++        head == SYMBOL_ID_NONE || lo > hi || space->overlay_base ||
++        space_has_dependencies(space) || space_has_proof_image(space, head) ||
++        (space->match_backend.kind != SPACE_ENGINE_NATIVE &&
++         space->match_backend.kind != SPACE_ENGINE_NATIVE_CANDIDATE_EXACT))
++        return SPACE_PATH_WINDOW_DECLINED;
++    space_dense_settle_for_head(space, head, length);
++    CettaIndex size = space->native.len;
++    if (space->native.marked != 0u || hi > size)
++        return SPACE_PATH_WINDOW_DECLINED;
++    if (lo == hi)
++        return SPACE_PATH_WINDOW_COMPLETE;
++    Space *budget_space __attribute__((cleanup(path_budget_query_leave))) = space;
++    if (space->match_backend.native.path_query_depth == UINT32_MAX)
++        abort();
++    space->match_backend.native.path_query_depth++;
++    if (!path_generation_current(space))
++        space_path_indexes_retire(space);
++
++    PathWindowLoan best = {0};
++    AtomId prefix_values[PATH_PREFIX_COLUMNS] = {0};
++    uint32_t bound_columns = 0u;
++    for (size_t i = 0u; i < count; i++) {
++        const CettaSpaceWindowKey *query = &keys[i];
++        if (!query->path || !query->depth || query->path[0] == 0u ||
++            query->path[0] >= length)
++            continue;
++        CettaSpacePathKeyKind kind;
++        uint64_t key;
++        if (!path_window_key(space->native.universe, query->exact, &kind, &key))
++            continue;
++        if (query->depth == 1u && query->path[0] <= PATH_PREFIX_COLUMNS) {
++            unsigned column = (unsigned)query->path[0] - 1u;
++            prefix_values[column] = query->exact;
++            bound_columns |= UINT32_C(1) << column;
++        }
++        CettaSpacePathIndex *index =
++            path_index_find(space, kind, query->path, query->depth, true);
++        path_window_consider(&best, index, key, head, length, lo, hi, size);
++        if (best.index && best.first == best.end)
++            break;
++    }
++
++    if (!best.index || best.first != best.end) {
++        CettaExprIndex prefix_path[PATH_PREFIX_COLUMNS];
++        uint64_t key = PATH_PREFIX_SEED;
++        for (size_t i = 0u; i < PATH_PREFIX_COLUMNS &&
++             (bound_columns & (UINT32_C(1) << i)); i++) {
++            prefix_path[i] = i + 1u;
++            key = path_prefix_mix(key, prefix_values[i]);
++            CettaSpacePathIndex *index =
++                path_index_find(space, CETTA_SPACE_PATH_PREFIX_KEY, prefix_path, i + 1u, true);
++            path_window_consider(&best, index, key, head, length, lo, hi, size);
++            if (best.index && best.first == best.end)
++                break;
++        }
++    }
++    if (!best.index)
++        return SPACE_PATH_WINDOW_DECLINED;
++
++    path_budget_touch(best.index);
++    cetta_runtime_stats_inc(CETTA_RUNTIME_COUNTER_MATCH_POSITION_INDEX_LOOKUP);
++    CettaCount checked = 0u;
++    SpacePathWindowStatus result = SPACE_PATH_WINDOW_COMPLETE;
++    for (CettaCount i = best.first; i < best.end; i++) {
++        checked++;
++        if (!visit(context, posting_at(best.posting, i))) {
++            result = SPACE_PATH_WINDOW_STOPPED;
++            break;
++        }
++    }
++    cetta_runtime_stats_add(CETTA_RUNTIME_COUNTER_MATCH_POSITION_INDEX_CANDIDATE, checked);
++    cetta_runtime_stats_add(CETTA_RUNTIME_COUNTER_MATCH_NATIVE_CANDIDATES, checked);
++    return result;
++}
++
+ void space_path_indexes_note_add(Space *space, AtomId id, CettaIndex position) {
+     CettaSpacePathDirectory *directory = space->match_backend.native.path_directory;
+     if (!directory)
+--- a/src/space_path_index.h
++++ b/src/space_path_index.h
+@@ -186,6 +186,24 @@
+     Space *space, SymbolId head, CettaExprLen length, CettaExprIndex column,
+     AtomId scalar, CettaIndex lo, CettaIndex hi, bool build,
+     bool (*visit)(void *, CettaIndex), void *context);
++
++typedef struct {
++    const CettaExprIndex *path;
++    size_t depth;
++    AtomId exact;
++} CettaSpaceWindowKey;
++
++/* The window of a conjunction on exact native IDs. Any one necessary key
++ * (or a bound prefix) may select the smallest usable retained posting;
++ * this reader does not buy indexes. The callback must still check all
++ * keys and the head. As with the scalar loan, it may not reenter or mutate
++ * the index. Reject a posting if it omits an uncertain occurrence in the
++ * window. */
++SpacePathWindowStatus space_path_index_visit_planned_window(
++    Space *space, SymbolId head, CettaExprLen length,
++    const CettaSpaceWindowKey *keys, size_t count,
++    CettaIndex lo, CettaIndex hi,
++    bool (*visit)(void *, CettaIndex), void *context);
+ /* The number of leading columns after a pattern's head that a prefix key
+  * can hold, 0 when it binds none. */
+ size_t space_path_index_prefix_bound(const Atom *pattern);
+--- a/native/tcalc/tcalc_space.c
++++ b/native/tcalc/tcalc_space.c
+@@ -795,7 +795,10 @@
+ 
+ typedef struct {
+     SpRun *run;
+-    AtomId head, key;
++    AtomId head;
++    uint32_t length, nkeys;
++    const uint32_t *paths;
++    const AtomId *keys;
+     uint32_t lo, hi;
+     bool (*offer)(void *, uint32_t);
+     void *context;
+@@ -815,9 +818,8 @@
+         return false;
+     }
+     cursor->examined++;
+-    const uint32_t column = 1u;
+-    return !sp_delta_meets(&r->universe, atom, cursor->head, 3u,
+-                           &column, &cursor->key, 1u) ||
++    return !sp_delta_meets(&r->universe, atom, cursor->head, cursor->length,
++                           cursor->paths, cursor->keys, cursor->nkeys) ||
+         cursor->offer(cursor->context, (uint32_t)slot);
+ }
+ 
+@@ -854,13 +856,31 @@
+     }
+     /* The first round still uses the general scan's cold policy, so a
+      * paid cutoff there does not buy a second route's index. */
+-    if (r->delta_published_round && length == 3 && nkeys == 1 && paths[0] == 1 &&
+-        tc_kind(terms, head) == TC_SYMBOL) {
+-        SpDeltaPositionOffer cursor = {.run = r, .head = head_id, .key = key_ids[0],
++    if (r->delta_published_round && nkeys && tc_kind(terms, head) == TC_SYMBOL) {
++        SpDeltaPositionOffer cursor = {.run = r, .head = head_id, .length = length,
++                                       .nkeys = nkeys, .paths = paths, .keys = key_ids,
+                                        .lo = lo, .hi = hi, .offer = offer, .context = context};
+-        SpacePathWindowStatus status = space_path_index_visit_scalar_window(
+-            &r->space, tu_sym(&r->universe, head_id), 3u, 1u, key_ids[0], lo, hi,
+-            true, sp_delta_offer_position, &cursor);
++        SymbolId head_symbol = tu_sym(&r->universe, head_id);
++        SpacePathWindowStatus status = SPACE_PATH_WINDOW_DECLINED;
++        if (length == 3u && nkeys == 1u && paths[0] == 1u)
++            status = space_path_index_visit_scalar_window(
++                &r->space, head_symbol, 3u, 1u, key_ids[0], lo, hi,
++                true, sp_delta_offer_position, &cursor);
++        if (status == SPACE_PATH_WINDOW_DECLINED) {
++            CettaExprIndex coordinates[TC_PLAN_KEYS][3];
++            CettaSpaceWindowKey planned[TC_PLAN_KEYS];
++            for (uint32_t i = 0u; i < nkeys; i++) {
++                uint32_t packed = paths[i];
++                coordinates[i][0] = packed & 1023u;
++                size_t depth = 1u;
++                for (packed >>= 10u; depth < 3u && (packed & 1023u); packed >>= 10u)
++                    coordinates[i][depth++] = (packed & 1023u) - 1u;
++                planned[i] = (CettaSpaceWindowKey){coordinates[i], depth, key_ids[i]};
++            }
++            status = space_path_index_visit_planned_window(
++                &r->space, head_symbol, length, planned, nkeys, lo, hi,
++                sp_delta_offer_position, &cursor);
++        }
+         if (status != SPACE_PATH_WINDOW_DECLINED) {
+             cetta_runtime_stats_add(CETTA_RUNTIME_COUNTER_TCALC_SPACE_CANDIDATE, cursor.examined);
+             return status == SPACE_PATH_WINDOW_COMPLETE;
+--- a/tests/test_space_path_index.c
++++ b/tests/test_space_path_index.c
+@@ -445,6 +445,93 @@
+     puts("PASS: scalar loans keep ordered duplicate offers, clip, stop, and decline on open occurrences");
+ }
+ 
++static void test_planned_index_loan(TermUniverse *universe, Arena *arena) {
++    Space space;
++    space_init_with_universe(&space, universe);
++    space.kind = SPACE_KIND_STACK;
++    SymbolId head = symbol_intern_cstr(g_symbols, "loan-plan-head");
++    SymbolId wrap = symbol_intern_cstr(g_symbols, "loan-plan-inner");
++    Atom *group = atom_symbol(arena, "loan-plan-group");
++    Atom *other = atom_symbol(arena, "loan-plan-other");
++    Atom *target = atom_symbol(arena, "loan-plan-target");
++    Atom *part = atom_expr2(arena, atom_symbol(arena, "loan-plan-pair"), target);
++    Atom *wanted = atom(arena, wrap, part, target);
++    Atom *different = atom(arena, wrap, part, other);
++    add(&space, atom(arena, head, group,
++                     atom(arena, wrap, part, atom_var(arena, "loan-plan-open"))));
++    add(&space, atom(arena, head, group, wanted));
++    add(&space, atom(arena, head, group, wanted));
++    add(&space, atom(arena, head, group, different));
++    add(&space, atom(arena, head, other, wanted));
++    add(&space, atom(arena, head, other, different));
++    AtomId group_id = term_universe_lookup_atom_id(universe, group);
++    AtomId target_id = term_universe_lookup_atom_id(universe, target);
++    AtomId wanted_id = term_universe_lookup_atom_id(universe, wanted);
++    assert(group_id != CETTA_ATOM_ID_NONE && target_id != CETTA_ATOM_ID_NONE &&
++           wanted_id != CETTA_ATOM_ID_NONE);
++    const CettaExprIndex first[] = {1u}, nested[] = {2u, 2u}, whole[] = {2u};
++    CettaSpaceWindowKey keys[] = {{first, 1u, group_id}, {nested, 2u, target_id}};
++    TestWindow got = {0};
++    assert(space_path_index_visit_planned_window(&space, head, 3u, keys, 2u,
++        1u, 4u, window_record, &got) == SPACE_PATH_WINDOW_DECLINED);
++    assert(got.len == 0u);
++    assert(space_path_index_visit_scalar_window(&space, head, 3u, 1u,
++        group_id, 0u, 6u, true, window_record, &got) == SPACE_PATH_WINDOW_COMPLETE);
++    assert(got.len == 4u);
++
++    CettaIndex *offers = NULL, count = 0u;
++    Atom *family = atom_var(arena, "loan-plan-family");
++    Atom *query = atom(arena, head, family,
++                       atom(arena, wrap, atom_var(arena, "loan-plan-left"), target));
++    assert(space_path_index_candidates(&space, query, &offers, &count));
++    free(offers);
++    got.len = 0u;
++    /* A nested key's open occurrence at zero is outside this paid window.
++     * The two matching copies are still offered separately. */
++    assert(space_path_index_visit_planned_window(&space, head, 3u, keys, 2u,
++        1u, 4u, window_record, &got) == SPACE_PATH_WINDOW_COMPLETE);
++    assert(got.len == 2u && got.seen[0] == 1u && got.seen[1] == 2u);
++    got.len = 0u;
++    assert(space_path_index_visit_planned_window(&space, head, 3u, keys + 1u, 1u,
++        0u, 4u, window_record, &got) == SPACE_PATH_WINDOW_DECLINED);
++    assert(got.len == 0u);
++    assert(space_path_index_visit_planned_window(&space, head, 3u, keys, 2u,
++        0u, 4u, window_record, &got) == SPACE_PATH_WINDOW_COMPLETE);
++    assert(got.len == 4u && got.seen[0] == 0u && got.seen[3] == 3u);
++
++    offers = NULL;
++    assert(space_path_index_candidates(&space, atom(arena, head, family, wanted),
++                                      &offers, &count));
++    free(offers);
++    CettaSpaceWindowKey term = {whole, 1u, wanted_id};
++    got.len = 0u;
++    assert(space_path_index_visit_planned_window(&space, head, 3u, &term, 1u,
++        1u, 6u, window_record, &got) == SPACE_PATH_WINDOW_COMPLETE);
++    assert(got.len == 3u && got.seen[0] == 1u && got.seen[1] == 2u && got.seen[2] == 4u);
++
++    SymbolId prefix_head = symbol_intern_cstr(g_symbols, "loan-plan-prefix");
++    Atom *head_atom = atom_symbol_id(arena, prefix_head);
++    Atom *last = atom_int(arena, 19);
++    add(&space, atom4(arena, head_atom, group, target, last));
++    add(&space, atom4(arena, head_atom, group, other, last));
++    add(&space, atom4(arena, head_atom, other, target, last));
++    add(&space, atom4(arena, head_atom, group, target, last));
++    AtomId columns[] = {tu_intern_symbol(universe, prefix_head), group_id, target_id,
++                        CETTA_ATOM_ID_NONE};
++    offers = NULL;
++    assert(space_path_index_prefix_candidates_ids(&space, prefix_head, columns, 4u,
++                                                  &offers, &count));
++    assert(count == 2u && offers[0] == 6u && offers[1] == 9u);
++    free(offers);
++    CettaSpaceWindowKey prefix[] = {{first, 1u, group_id}, {whole, 1u, target_id}};
++    got.len = 0u;
++    assert(space_path_index_visit_planned_window(&space, prefix_head, 4u, prefix, 2u,
++        6u, 10u, window_record, &got) == SPACE_PATH_WINDOW_COMPLETE);
++    assert(got.len == 2u && got.seen[0] == 6u && got.seen[1] == 9u);
++    space_free(&space);
++    puts("PASS: planned loans choose closed nested, whole-term and prefix postings");
++}
++
+ static void test_ordered_fresh_publication(TermUniverse *universe, Arena *arena,
+                                            SpaceEngine engine) {
+     Space space;
+@@ -947,6 +1034,7 @@
+     test_nested_paths(&universe, &scratch);
+     test_index_key_depth(&universe, &scratch);
+     test_index_loan(&universe, &scratch);
++    test_planned_index_loan(&universe, &scratch);
+     test_ordered_fresh_publication(&universe, &scratch, SPACE_ENGINE_NATIVE);
+     test_ordered_fresh_publication(&universe, &scratch, SPACE_ENGINE_NATIVE_CANDIDATE_EXACT);
+     test_unrelated_atoms(&universe, &scratch, 1024u);

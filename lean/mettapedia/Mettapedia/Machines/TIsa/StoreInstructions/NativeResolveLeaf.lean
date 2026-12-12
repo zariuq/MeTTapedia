@@ -1,7 +1,9 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeNestedSearch
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaBindingEntry
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRootedResolution
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationAgenda
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeNestedSearch
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaBindingEntry
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRootedResolution
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationAgenda
 
 /-!
 # Resolve at a search leaf
@@ -12,6 +14,9 @@ the agenda extent, then launches the rooted solver with
 the existing shared and local histories. Its writes leave
 those histories resident, even when it reports a conflict.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4200000

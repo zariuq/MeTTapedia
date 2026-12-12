@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedFree
-import Mettapedia.OSLF.Syntax.IndexedRuleFiniteListSkeleton
-import Mettapedia.TypeTheory.IndexedPolynomialFreeMapInjective
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedFree
+public import Mettapedia.OSLF.Syntax.IndexedRuleFiniteListSkeleton
+public import Mettapedia.TypeTheory.IndexedPolynomialFreeMapInjective
 
 /-!
 # Finite contexts of rule-local, substitution-closed events
@@ -9,6 +11,9 @@ Each listed event variable has an exact original judgment. Arrows interpret
 its uses naturally across contextual substitutions, then extend uniquely to
 all local-rule firing trees. Composition is induced by model-map composition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

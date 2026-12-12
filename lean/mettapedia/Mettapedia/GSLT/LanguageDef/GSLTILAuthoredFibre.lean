@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILNativeKernel
-import Mettapedia.OSLF.MeTTaIL.GeneralRewriteRecipeComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILNativeKernel
+public import Mettapedia.OSLF.MeTTaIL.GeneralRewriteRecipeComposition
 
 /-!
 # An authored rewrite fibre in the native command kernel
@@ -14,6 +16,9 @@ Finite command journals witness literal sequential runs. Equation-only
 endpoint equivalence remains explicit in semantic traces; it is not silently
 added as a command reduction or a zero-length literal journal.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

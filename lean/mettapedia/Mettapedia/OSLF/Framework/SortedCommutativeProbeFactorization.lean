@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeOriginalProbeFactorization
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeOriginalProbeFactorization
 
 /-!
 # Complete identity-or-body factorization for fresh probe assays
@@ -9,6 +11,8 @@ parallel units leaves the identity or an entire body frame. The result
 retains the complete inner context and independent body equation, without
 restricting the redex to source syntax or assuming faithful ground action.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

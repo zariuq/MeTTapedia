@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ConstraintTypes.SymbolicTypes
+module
+
+public import Mettapedia.Logic.ConstraintTypes.SymbolicTypes
 
 /-!
 # Existential scopes for symbolic type constraints
@@ -9,6 +11,8 @@ Binding a constructor's parameters is existential hiding. These operations have
 exact semantics under ground assignments and provide the scope algebra used by
 the constructor-typing compiler.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

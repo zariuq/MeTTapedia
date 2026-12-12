@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Frames
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Frames
 
 /-!
 # Frames that carry knowledge
@@ -50,6 +52,8 @@ knows it is zero and not at the frame that knows nothing (`typed_at_zero`, `not_
 Scope: knowledge here is an equivalence on the terms of one frame. Closure under term formers is
 asked of each family where it is used (`TypedAt.along`), not built into `Knowing`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

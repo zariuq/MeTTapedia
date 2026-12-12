@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstLeaf
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstLeaf
 
 /-!
 # Resetting the scratch phase and reserving a whole handle map
@@ -9,6 +11,9 @@ full initialized count against the same resident capacity.
 After the check, resetting the cursor starts the map's empty
 initialized prefix without clearing any old mark words.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeInstanceReadback
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeInstanceReadback
+
+@[expose] public section
 
 /-!
 # Prepared native instance calls with effect and permission checks
 
-Each of the twenty-nine field rules has a fresh local environment and an
+Each field rule of the table has a fresh local environment and an
 additional effect value. Its certificate fixes both. The rule checks the
 received case guard, the actual native result equality and the explicit
 permission profile. A certificate does not choose the permission profile.
@@ -19,48 +23,50 @@ set_option backward.isDefEq.respectTransparency true
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.Kernel.NativeInstanceFields
 
 open Mettapedia.Logic Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
-open NativeClauseData NativeFieldSchema InterpretedFrames
+open NativeFieldSchema InterpretedFrames
 open ProofExecution TypeFamilySemantics
 
 universe w
 
+variable {Field : Type} [DecidableEq Field] [FieldIndex Field] {n : Nat}
 
-variable {ops : Operations}
 
-structure Profile (table : Fin 29 → Syntax ops)
+variable {R : RecordSignature Field}
+
+structure Profile (table : Fin n → Syntax R)
     (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol) where
   effect : Frame.{w+1}
-  holds : (index : Fin 29) → model.Valuation ((table index).locals.map Ty.toHOL) →
+  holds : (index : Fin n) → model.Valuation ((table index).locals.map Ty.toHOL) →
     effect.Carrier → Prop
 
-abbrev Locals (table : Fin 29 → Syntax ops)
+abbrev Locals (table : Fin n → Syntax R)
     (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol) (profile : Profile table model)
-    (index : Fin 29) :=
+    (index : Fin n) :=
   model.Valuation ((table index).locals.map Ty.toHOL) × profile.effect.Carrier
 
-abbrev Value (table : Fin 29 → Syntax ops)
+abbrev Value (table : Fin n → Syntax R)
     (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol) (profile : Profile table model) :=
-  NativeFieldSchema.Value table model ⊕ (Σ index : Fin 29, Locals table model profile index)
+  NativeFieldSchema.Value table model ⊕ (Σ index : Fin n, Locals table model profile index)
 
-def localFrame (table : Fin 29 → Syntax ops)
+def localFrame (table : Fin n → Syntax R)
     (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol)
-    (domains : model.InhabitedDomains) (profile : Profile table model) (index : Fin 29) : Frame.{w+1} where
+    (domains : model.InhabitedDomains) (profile : Profile table model) (index : Fin n) : Frame.{w+1} where
   Carrier := Locals table model profile index
   nonempty := by
     obtain ⟨effect⟩ := profile.effect.nonempty
     exact ⟨((fun {type} _ => domains.witness type), effect)⟩
 
-def cell (table : Fin 29 → Syntax ops)
+def cell (table : Fin n → Syntax R)
     (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol) (domains : model.InhabitedDomains)
-    (profile : Profile table model) (index : Fin 29)
-    (fields : (field : Field) → HOL.Term Symbol ((table index).locals.map Ty.toHOL) (field.type ops))
+    (profile : Profile table model) (index : Fin n)
+    (fields : (field : Field) → HOL.Term Symbol ((table index).locals.map Ty.toHOL) (R.fieldType field))
     (field : Field) : Terms (Value table model profile) (localFrame table model domains profile index) :=
   fun values => .inl (NativeFieldSchema.cell table model fields field values.1)
 
-def schema (table : Fin 29 → Syntax ops)
+def schema (table : Fin n → Syntax R)
     (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol) (domains : model.InhabitedDomains)
     (profile : Profile table model)
-    (index : Fin 29) : PreparedRules.Schema (Value table model profile) where
+    (index : Fin n) : PreparedRules.Schema (Value table model profile) where
   locals := localFrame table model domains profile index
   certificate values := .inr ⟨index, values⟩
   certificate_injective := by
@@ -77,27 +83,28 @@ def schema (table : Fin 29 → Syntax ops)
   guard values := (model.denote (table index).guard values.1).down ∧
     profile.holds index values.1 values.2
 
-def program (table : Fin 29 → Syntax ops)
+def program (table : Fin n → Syntax R)
     (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol) (domains : model.InhabitedDomains)
     (profile : Profile table model) :
     RuleSyntax.Program (Terms (Value table model profile)) :=
-  Set.range (fun index => (schema table model domains profile index).rule)
+  ⟨Fin n, fun index => (schema table model domains profile index).rule⟩
 
-theorem program_finite (table : Fin 29 → Syntax ops)
+theorem program_finite (table : Fin n → Syntax R)
     (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol) (domains : model.InhabitedDomains)
     (profile : Profile table model) :
-    (program table model domains profile).Finite := Set.finite_range _
+    Finite (program table model domains profile).Site := inferInstanceAs (Finite (Fin n))
 
-variable (table : Fin 29 → Syntax ops)
+variable (table : Fin n → Syntax R)
     (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol) (domains : model.InhabitedDomains)
-    (profile : Profile table model) (index : Fin 29)
+    (profile : Profile table model) (index : Fin n)
 
-theorem member :
-    (schema table model domains profile index).rule ∈ program table model domains profile :=
+/-- The site of the schema of a table entry: its index. -/
+def ruleSite :
+    (program table model domains profile).Occurrences (schema table model domains profile index).rule :=
   ⟨index, rfl⟩
 
 def snapshot (values : Locals table model profile index) (generation : Field → Nat) :
-    RuleSyntax.State (Terms (Value table model profile)) NativeFieldExecution.Occurrence where
+    RuleSyntax.State (Terms (Value table model profile)) (NativeFieldExecution.Occurrence Field) where
   frame := ground.{w+1}
   knowledge := []
   present := NativeFieldExecution.present generation
@@ -106,10 +113,10 @@ def snapshot (values : Locals table model profile index) (generation : Field →
     | .inr _ => (schema table model domains profile index).certificate values
 
 def firing (generation : Field → Nat) :
-    RuleSyntax.Firing NativeFieldExecution.Occurrence extensions
+    RuleSyntax.Firing (NativeFieldExecution.Occurrence Field) extensions
       (program table model domains profile) ground.{w+1} :=
   (schema table model domains profile index).firing
-    (member table model domains profile index) NativeFieldExecution.certificate
+    (ruleSite table model domains profile index) NativeFieldExecution.certificate
     (NativeFieldExecution.selection (table index) generation)
 
 theorem matches_snapshot (values : Locals table model profile index) (generation : Field → Nat)
@@ -125,18 +132,18 @@ theorem matches_snapshot (values : Locals table model profile index) (generation
       simpa [PreparedRules.Matches, snapshot, cell, NativeFieldExecution.row] using ih
 
 theorem admitted_iff (values : Locals table model profile index) (generation : Field → Nat) :
-    (RuleSyntax.step (frames (Value table model profile)) NativeFieldExecution.Occurrence extensions
+    (RuleSyntax.step (frames (Value table model profile)) (NativeFieldExecution.Occurrence Field) extensions
       (program table model domains profile)).Admits
       (s := snapshot table model domains profile index values generation)
       (firing table model domains profile index generation) ↔
       (schema table model domains profile index).guard values := by
-  change (RuleSyntax.step (frames (Value table model profile)) NativeFieldExecution.Occurrence extensions
+  change (RuleSyntax.step (frames (Value table model profile)) (NativeFieldExecution.Occurrence Field) extensions
     (program table model domains profile)).Admits
       ((schema table model domains profile index).firing
-        (member table model domains profile index) NativeFieldExecution.certificate
+        (ruleSite table model domains profile index) NativeFieldExecution.certificate
         (NativeFieldExecution.selection (table index) generation)) ↔ _
   rw [PreparedRules.admitted_iff (schema table model domains profile index)
-    (member table model domains profile index)
+    (ruleSite table model domains profile index)
     (snapshot table model domains profile index values generation) NativeFieldExecution.certificate
     (NativeFieldExecution.selection (table index) generation) values (fun _ => rfl)]
   constructor
@@ -156,7 +163,7 @@ theorem admitted_iff (values : Locals table model profile index) (generation : F
 
 theorem profile_refused (values : Locals table model profile index) (generation : Field → Nat)
     (denied : ¬ profile.holds index values.1 values.2) :
-    ¬ (RuleSyntax.step (frames (Value table model profile)) NativeFieldExecution.Occurrence extensions
+    ¬ (RuleSyntax.step (frames (Value table model profile)) (NativeFieldExecution.Occurrence Field) extensions
       (program table model domains profile)).Admits
       (s := snapshot table model domains profile index values generation)
       (firing table model domains profile index generation) := by
@@ -165,7 +172,7 @@ theorem profile_refused (values : Locals table model profile index) (generation 
 
 theorem guard_refused (values : Locals table model profile index) (generation : Field → Nat)
     (denied : ¬ (model.denote (table index).guard values.1).down) :
-    ¬ (RuleSyntax.step (frames (Value table model profile)) NativeFieldExecution.Occurrence extensions
+    ¬ (RuleSyntax.step (frames (Value table model profile)) (NativeFieldExecution.Occurrence Field) extensions
       (program table model domains profile)).Admits
       (s := snapshot table model domains profile index values generation)
       (firing table model domains profile index generation) := by
@@ -173,12 +180,12 @@ theorem guard_refused (values : Locals table model profile index) (generation : 
   exact denied ((admitted_iff table model domains profile index values generation).mp admitted).1
 
 def withoutCertificate (values : Locals table model profile index) (generation : Field → Nat) :
-    RuleSyntax.State (Terms (Value table model profile)) NativeFieldExecution.Occurrence :=
+    RuleSyntax.State (Terms (Value table model profile)) (NativeFieldExecution.Occurrence Field) :=
   { snapshot table model domains profile index values generation with
     present := (NativeFieldExecution.present generation).erase NativeFieldExecution.certificate }
 
 theorem missing_certificate_refused (values : Locals table model profile index) (generation : Field → Nat) :
-    ¬ (RuleSyntax.step (frames (Value table model profile)) NativeFieldExecution.Occurrence extensions
+    ¬ (RuleSyntax.step (frames (Value table model profile)) (NativeFieldExecution.Occurrence Field) extensions
       (program table model domains profile)).Admits
       (s := withoutCertificate table model domains profile index values generation)
       (firing table model domains profile index generation) := by
@@ -191,7 +198,7 @@ theorem missing_certificate_refused (values : Locals table model profile index) 
   simp [withoutCertificate] at inside
 
 theorem result_readout (values : Locals table model profile index) (generation : Field → Nat)
-    (admitted : (RuleSyntax.step (frames (Value table model profile)) NativeFieldExecution.Occurrence extensions
+    (admitted : (RuleSyntax.step (frames (Value table model profile)) (NativeFieldExecution.Occurrence Field) extensions
       (program table model domains profile)).Admits
       (s := snapshot table model domains profile index values generation)
       (firing table model domains profile index generation))
@@ -205,9 +212,9 @@ theorem result_readout (values : Locals table model profile index) (generation :
         (NativeFieldExecution.outputRow table index generation field) environment =
       cell table model domains profile index (table index).after field values := by
   by_cases written : field ∈ (table index).writes
-  · rw [NativeFieldExecution.outputRow, if_pos written]
+  · rw [NativeFieldExecution.outputRow, ite_eq_left written]
     apply PreparedRules.produced_readout (schema table model domains profile index)
-      (member table model domains profile index)
+      (ruleSite table model domains profile index)
       (snapshot table model domains profile index values generation) NativeFieldExecution.certificate
       (NativeFieldExecution.selection (table index) generation) values (fun _ => rfl) admitted
       (NativeFieldExecution.nextRow generation field)
@@ -222,7 +229,7 @@ theorem result_readout (values : Locals table model profile index) (generation :
       rw [List.map_map, List.zip_map']
       exact List.mem_map.mpr ⟨field, written, rfl⟩
     · exact satisfies
-  · rw [NativeFieldExecution.outputRow, if_neg written]
+  · rw [NativeFieldExecution.outputRow, ite_eq_right written]
     have absent : NativeFieldExecution.row generation field ∉
         (NativeFieldExecution.selection (table index) generation).made := by
       intro made
@@ -237,7 +244,7 @@ theorem result_readout (values : Locals table model profile index) (generation :
       _ = (snapshot table model domains profile index values generation).label
           (NativeFieldExecution.row generation field) environment.1 := by
         exact PreparedRules.other_readout (schema table model domains profile index)
-          (member table model domains profile index)
+          (ruleSite table model domains profile index)
           (snapshot table model domains profile index values generation) NativeFieldExecution.certificate
           (NativeFieldExecution.selection (table index) generation)
           (NativeFieldExecution.row generation field) absent environment
@@ -249,12 +256,12 @@ theorem result_readout (values : Locals table model profile index) (generation :
 
 /-- Independent state and record carriers keep the field-rule construction
 parametric in its actual semantic representation. -/
-def resultAndPermissionProfile (table : Fin 29 → Syntax ops)
+def resultAndPermissionProfile (table : Fin n → Syntax R)
     (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol)
     (State Record : Type (w+1)) (inhabited : Nonempty State)
-    (before : (index : Fin 29) → model.Valuation ((table index).locals.map Ty.toHOL) → State)
-    (record : (index : Fin 29) → model.Valuation ((table index).locals.map Ty.toHOL) → Record)
-    (after : (index : Fin 29) → model.Valuation ((table index).locals.map Ty.toHOL) → State)
+    (before : (index : Fin n) → model.Valuation ((table index).locals.map Ty.toHOL) → State)
+    (record : (index : Fin n) → model.Valuation ((table index).locals.map Ty.toHOL) → Record)
+    (after : (index : Fin n) → model.Valuation ((table index).locals.map Ty.toHOL) → State)
     (result : State → Record → State → State) (allowed : State → Record → State → Prop) :
     Profile table model where
   effect := ⟨State, inhabited⟩
@@ -263,21 +270,21 @@ def resultAndPermissionProfile (table : Fin 29 → Syntax ops)
 
 /-- A typed state/record interpretation, kept independent of the concrete
 source product presentation during guard construction. -/
-structure PackAdapter (native : NativeClauseReadback.Signature) (table : Fin 29 → Syntax ops)
+structure PackAdapter (native : NativeClauseReadback.Signature) (table : Fin n → Syntax R)
     (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol) where
-  before : (index : Fin 29) → model.Valuation ((table index).locals.map Ty.toHOL) → native.State model
-  record : (index : Fin 29) → model.Valuation ((table index).locals.map Ty.toHOL) → native.Record model
-  after : (index : Fin 29) → model.Valuation ((table index).locals.map Ty.toHOL) → native.State model
+  before : (index : Fin n) → model.Valuation ((table index).locals.map Ty.toHOL) → native.State model
+  record : (index : Fin n) → model.Valuation ((table index).locals.map Ty.toHOL) → native.Record model
+  after : (index : Fin n) → model.Valuation ((table index).locals.map Ty.toHOL) → native.State model
 
 /-- The adapter uses the actual source tuple and record expressions. -/
-def sourcePacks (table : Fin 29 → Syntax ops)
-    (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol) : PackAdapter (signature ops) table model where
-  before index values := model.denote (pack ops (table index).before) values
+def sourcePacks (table : Fin n → Syntax R)
+    (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol) : PackAdapter (R.signature) table model where
+  before index values := model.denote (pack R (table index).before) values
   record index values := model.denote (table index).record values
-  after index values := model.denote (pack ops (table index).after) values
+  after index values := model.denote (pack R (table index).after) values
 
 def profileOfAdapter {native : NativeClauseReadback.Signature}
-    (table : Fin 29 → Syntax ops) (contract : NativeInstanceReadback.Signature native)
+    (table : Fin n → Syntax R) (contract : NativeInstanceReadback.Signature native)
     (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol) (domains : model.InhabitedDomains)
     (packs : PackAdapter native table model)
     (allow : NativeInstanceReadback.Signature.Allow (native := native) model) : Profile table model :=
@@ -285,37 +292,37 @@ def profileOfAdapter {native : NativeClauseReadback.Signature}
     ⟨domains.witness native.state⟩ packs.before packs.record packs.after
     (contract.resultValue model) (fun source record effect => (allow source record effect).down)
 
-attribute [local irreducible] NativeClauseData.signature
+attribute [local irreducible] RecordSignature.signature
 
 /-- The concrete profile instantiates the typed adapter with the received
 source tuple expressions and native result operation. -/
-noncomputable def interpretedProfile (table : Fin 29 → Syntax ops)
-    (contract : NativeInstanceReadback.Signature (signature ops))
+noncomputable def interpretedProfile (table : Fin n → Syntax R)
+    (contract : NativeInstanceReadback.Signature (R.signature))
     (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol) (domains : model.InhabitedDomains)
-    (allow : NativeInstanceReadback.Signature.Allow (native := signature ops) model) : Profile table model :=
-  @profileOfAdapter.{w} ops (signature ops) table contract model domains
+    (allow : NativeInstanceReadback.Signature.Allow (native := R.signature) model) : Profile table model :=
+  profileOfAdapter.{w} (native := R.signature) table contract model domains
     (sourcePacks.{w} table model) allow
 
 /-- Prepared admission is the actual field program's firing, including the
 source, record and target denotations supplied by its typed pack adapter. -/
 def preparedAdmits {native : NativeClauseReadback.Signature}
-    (table : Fin 29 → Syntax ops) (contract : NativeInstanceReadback.Signature native)
+    (table : Fin n → Syntax R) (contract : NativeInstanceReadback.Signature native)
     (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol) (domains : model.InhabitedDomains)
     (packs : PackAdapter native table model)
     (allow : NativeInstanceReadback.Signature.Allow (native := native) model)
     (generation : Field → Nat) (source : native.State model) (record : native.Record model)
     (effect target : native.State model) : Prop :=
   let profile := profileOfAdapter table contract model domains packs allow
-  ∃ (index : Fin 29) (values : model.Valuation ((table index).locals.map Ty.toHOL)),
+  ∃ (index : Fin n) (values : model.Valuation ((table index).locals.map Ty.toHOL)),
     source = packs.before index @values ∧ record = packs.record index @values ∧
     target = packs.after index @values ∧
-    (RuleSyntax.step (frames (Value table model profile)) NativeFieldExecution.Occurrence extensions
+    (RuleSyntax.step (frames (Value table model profile)) (NativeFieldExecution.Occurrence Field) extensions
       (program table model domains profile)).Admits
       (s := snapshot table model domains profile index (@values, effect) generation)
       (firing table model domains profile index generation)
 
 theorem adapter_admission_iff {native : NativeClauseReadback.Signature}
-    (table : Fin 29 → Syntax ops) (contract : NativeInstanceReadback.Signature native)
+    (table : Fin n → Syntax R) (contract : NativeInstanceReadback.Signature native)
     (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol) (domains : model.InhabitedDomains)
     (packs : PackAdapter native table model)
     (allow : NativeInstanceReadback.Signature.Allow (native := native) model)
@@ -346,7 +353,7 @@ theorem adapter_admission_iff {native : NativeClauseReadback.Signature}
         ← before, ← recordSame] using guard.2.2
 
 theorem prepared_permission_refused {native : NativeClauseReadback.Signature}
-    (table : Fin 29 → Syntax ops) (contract : NativeInstanceReadback.Signature native)
+    (table : Fin n → Syntax R) (contract : NativeInstanceReadback.Signature native)
     (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol) (domains : model.InhabitedDomains)
     (packs : PackAdapter native table model)
     (allow : NativeInstanceReadback.Signature.Allow (native := native) model)
@@ -358,7 +365,7 @@ theorem prepared_permission_refused {native : NativeClauseReadback.Signature}
     source record effect target).mpr admitted).2.2
 
 theorem prepared_effect_refused {native : NativeClauseReadback.Signature}
-    (table : Fin 29 → Syntax ops) (contract : NativeInstanceReadback.Signature native)
+    (table : Fin n → Syntax R) (contract : NativeInstanceReadback.Signature native)
     (model : HOL.HenkinModel.{0,0,w+1} AtomicTy Symbol) (domains : model.InhabitedDomains)
     (packs : PackAdapter native table model)
     (allow : NativeInstanceReadback.Signature.Allow (native := native) model)
@@ -370,21 +377,21 @@ theorem prepared_effect_refused {native : NativeClauseReadback.Signature}
   exact different ((adapter_admission_iff table contract model domains packs allow generation
     source record effect target).mpr admitted).2.1
 
-/-- The source instance is exactly admission of one of the twenty-nine
+/-- The source instance is exactly admission of one of the table's
 effect-and-permission field rules at a prepared certificate. -/
-theorem received_admission (table : Fin 29 → Syntax ops)
-    (contract : NativeInstanceReadback.Signature (signature ops))
-    (logical : NativeFieldMeaning.LogicalOperations ops)
+theorem received_admission (table : Fin n → Syntax R)
+    (contract : NativeInstanceReadback.Signature (R.signature))
+    (logical : NativeFieldMeaning.LogicalOperations R)
     (commands : List Registered.Command) (state : Registered.State)
     (accepted : Registered.replayFrom SourceProfileModels.policy
       (Registered.empty SourceProfile.primitiveContext) commands = some state)
-    (cases : NativeClauseReadback.Reading (signature ops) (NativeFieldMeaning.clauses table) state)
+    (cases : NativeClauseReadback.Reading (R.signature) (NativeFieldMeaning.clauses table) state)
     (reading : NativeInstanceReadback.Reading contract state)
     (other : OperatorFamilies.{w}) (assignment : Assignment.{w}) (generation : Field → Nat) :
     let model := (SourceProfileModels.sourceReplayFrame commands state accepted).frame.model other assignment
     let domains := NativeFieldExecution.sourceDomains
       (SourceProfileModels.sourceReplayFrame commands state accepted).frame other assignment
-    ∀ (allow : NativeInstanceReadback.Signature.Allow (native := signature ops) model),
+    ∀ (allow : NativeInstanceReadback.Signature.Allow (native := R.signature) model),
     ∀ source record effect target,
       contract.instanceValue model allow source record effect target ↔
         preparedAdmits table contract model domains (sourcePacks table model) allow
@@ -392,7 +399,7 @@ theorem received_admission (table : Fin 29 → Syntax ops)
   dsimp only
   intro allow source record effect target
   rw [NativeInstanceReadback.received_instance contract commands state accepted reading other assignment]
-  rw [NativeFieldMeaning.received_field_cases ops logical table commands state accepted cases other assignment]
+  rw [NativeFieldMeaning.received_field_cases R logical table commands state accepted cases other assignment]
   exact adapter_admission_iff table contract _ _ (sourcePacks table _) allow
     generation source record effect target
 

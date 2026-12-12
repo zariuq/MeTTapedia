@@ -1,13 +1,19 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
-import Mettapedia.GSLT.Corpus.ByteRecords
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+public import Mettapedia.GSLT.Corpus.ByteRecords
+public meta import Mettapedia.GSLT.Corpus.ByteRecords
 
 /-!
 # The data of the HOL reader
 
 The data theory inherits the prefix, schema and byte-equality declarations over a shared record-reader interface.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

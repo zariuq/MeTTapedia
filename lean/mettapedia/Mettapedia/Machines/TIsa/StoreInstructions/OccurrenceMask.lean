@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.SolverGuardTrichotomy
-import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicExecution
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.SolverGuardTrichotomy
+public import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicExecution
 
 /-!
 # Collecting the identities of selected occurrences
@@ -9,6 +11,9 @@ not a set of normalized terms. A merely possible match prevents
 the mask from representing an all-solutions answer. On success,
 decoding the mask recovers exactly the original occurrence identities.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Topos.PresheafPredicateTotalProducts
-import Mathlib.CategoryTheory.Comma.Arrow
-import Mathlib.CategoryTheory.Adjunction.Basic
+module
+
+public import Mettapedia.GSLT.Topos.PresheafPredicateTotalProducts
+public import Mathlib.CategoryTheory.Comma.Arrow
+public import Mathlib.CategoryTheory.Adjunction.Basic
 
 /-!
 # The image-comprehension adjunction on presheaves
@@ -19,6 +21,8 @@ logical syntax to a presented theory.
 References: Williams and Stay, Native Type Theory (2021), Section 3;
 Jacobs, Categorical Logic and Type Theory (1999), Chapters 9-11.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

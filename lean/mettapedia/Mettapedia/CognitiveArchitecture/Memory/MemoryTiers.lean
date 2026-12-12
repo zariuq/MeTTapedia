@@ -1,3 +1,6 @@
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
 /-!
 # Memory tiers: who may write each tier, what enters the prompt, and forgetting
 
@@ -69,6 +72,8 @@ the retrieval contract), how triggers match, and whether text identity is
 the right notion of "the same memory".
 -/
 
+@[expose] public section
+
 namespace Mettapedia.CognitiveArchitecture.Memory.MemoryTiers
 
 inductive Tier where
@@ -77,19 +82,22 @@ inductive Tier where
   | episodic
   | prospective
   | review
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Memory.MemoryTiers.Tier
 
 structure Entry where
   tier : Tier
   text : Nat
   sources : List Nat
   byHuman : Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Memory.MemoryTiers.Entry
 
 structure State where
   entries : List Entry
   forgotten : List Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Memory.MemoryTiers.State
 
 inductive Op where
   | instruct (text : Nat)
@@ -99,7 +107,8 @@ inductive Op where
   | intend (text : Nat)
   | dream (text : Nat)
   | forget (session : Nat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Memory.MemoryTiers.Op
 
 /-- The sessions whose episodic notes say `text`. -/
 def support (s : State) (text : Nat) : List Nat :=

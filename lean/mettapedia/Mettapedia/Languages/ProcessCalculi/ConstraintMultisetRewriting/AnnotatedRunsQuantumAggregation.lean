@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsQuantum
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAmplitudeControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsQuantum
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAmplitudeControls
 
 /-!
 # Records observed at the cut, and the four aggregations on one diamond
@@ -36,6 +38,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Annotated
   (`republication_adds_no_confidence`); disjoint measurements add their counts
   (`disjoint_measurements_add_confidence`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

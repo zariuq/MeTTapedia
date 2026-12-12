@@ -1,4 +1,9 @@
-import MeTTailCore.MeTTaIL.ContextualStep
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import MeTTailCore.MeTTaIL.ContextualStep
+
+@[expose] public section
 
 namespace MeTTailCore.MeTTaIL.Profile
 
@@ -24,7 +29,8 @@ structure RuntimePolicy where
   maxFuel : Nat := 1000
   maxContextDepth : Nat := 64
   normalizeToFixedPoint : Bool := true
-deriving Repr, DecidableEq
+derive_exposed_repr RuntimePolicy
+deriving instance DecidableEq for RuntimePolicy
 
 structure SpecBundle where
   language : LanguageDef

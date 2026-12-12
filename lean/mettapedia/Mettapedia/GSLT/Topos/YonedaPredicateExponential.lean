@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.YonedaPredicateProducts
-import Mettapedia.GSLT.Topos.PresheafPredicateYonedaRestriction
+module
+
+public import Mettapedia.GSLT.Topos.YonedaPredicateProducts
+public import Mettapedia.GSLT.Topos.PresheafPredicateYonedaRestriction
 
 /-!
 # Exponentials of the canonical Yoneda predicate theory
@@ -12,6 +14,8 @@ then supplies actual restricted curry/uncurry, both round trips, naturality
 and a genuine adjunction. Their base readouts identify that transposition
 with the original base adjunction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

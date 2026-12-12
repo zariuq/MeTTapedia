@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RegionQueryAdapters
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DisequalityControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderChecks
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RegionQueryAdapters
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DisequalityControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderChecks
 
 /-!
 # Conflicting evidence is not an inconsistent store
@@ -46,6 +48,8 @@ One minimized family of states of the step with disequations (`Disequality.step`
 outcome on these four probes. At the incomplete member a scan that skips the open row would license
 the absence (`incomplete_scan_would_license`), and it lacks coverage (`skipping_scan_not_covering`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

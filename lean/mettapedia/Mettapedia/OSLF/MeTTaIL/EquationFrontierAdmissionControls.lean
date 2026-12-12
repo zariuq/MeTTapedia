@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ContextualAuthoredEquationExecution
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfile
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ContextualAuthoredEquationExecution
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfile
 
 /-!+# Sorting, capture and incompleteness controls for equation frontiers
 
@@ -9,6 +11,9 @@ reject that capture. The sorting controls separately reject a wrong captured
 sort and a wrong source sort. Unsupported logical premises and query shapes
 are retained by the actual executor and parked by the resumable queue.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,19 @@
-import Mettapedia.Languages.Metamath.InferenceProjection
+module
 
+public import Mettapedia.Languages.Metamath.InferenceProjection
+import all Mettapedia.Languages.Metamath.InferenceProjection
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
 /-!
 # Source-owned Metamath inference projection
 
@@ -15,6 +29,9 @@ runtime projection carrier preserves the complete generated language definition.
 They do not yet construct a source prefix from a raw-byte parse; that is the
 next composition boundary.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.SourceInferenceProjection
 
@@ -229,9 +246,9 @@ def sourcePrefixVocabulary (source : SourcePrefix) : List String :=
 
 /-! ## Source-generated checker rules -/
 
-private def sourceRuleId (value : String) : SourceRuleId := { value }
-private def sourceMetavariable (name : String) : Pattern := .fvar name
-private def sourceFormal (name : String) : String × Nat := (name, 0)
+def sourceRuleId (value : String) : SourceRuleId := { value }
+def sourceMetavariable (name : String) : Pattern := .fvar name
+def sourceFormal (name : String) : String × Nat := (name, 0)
 
 def sourceAssertionSubstitution (assertion : SourceAssertion) : Pattern :=
   Builder.substitution
@@ -307,7 +324,7 @@ theorem sourceAssertionRule_eq_runtime
   simp [sourceAssertionRule, assertionRule,
     sourceAssertionSubstitution, sourceRuleId, sourceMetavariable,
     sourceFormal, SourceAssertion.toProjectionView]
-  exact ⟨rfl, rfl, rfl, rfl⟩
+  exact ⟨rfl, rfl, rfl⟩
 
 @[simp] theorem sourceGeneratedRules_eq_runtime (source : SourcePrefix) :
     sourceGeneratedRules source =

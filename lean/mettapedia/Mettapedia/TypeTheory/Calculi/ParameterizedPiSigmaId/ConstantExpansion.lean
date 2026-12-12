@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedSubstitution
+module
+
+import Batteries.Logic
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedSubstitution
 
 /-!
 # Closed expansion and contextual constant interpretation
@@ -13,6 +16,8 @@ It acts simultaneously on constants and source variables, weakening both beneath
 binders. Source and target substitutions commute with this action. Ordinary
 substitution and the original closed expansion are recovered by proved comparisons.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

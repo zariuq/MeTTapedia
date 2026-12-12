@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SortedCommutativeValues
+module
+
+public import Mettapedia.OSLF.Syntax.SortedCommutativeValues
 
 /-!
 # Complete free-constructor argument readout
@@ -7,6 +9,8 @@ The independently formed equation quotient retains every child class of a
 free constructor. The result applies at all declared sorts, including fresh
 bundle sorts, without a literal decoder on arbitrary quotient classes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

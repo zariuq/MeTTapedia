@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecializedAdmission.Correctness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecializedAdmission.Correctness
 
 /-!
 # Controls
@@ -16,6 +18,8 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Specializ
 * **Rules just outside the class** are handed to the generic route: a local left unbound in a
   make, a told disequation, a host guard; and an in-class rule at a frame with a variable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.ResourceHistoryReservations
-import Mettapedia.GSLT.Causality.LocatedPermittedProjectionControls
+module
+
+public import Mettapedia.GSLT.Causality.ResourceHistoryReservations
+public import Mettapedia.GSLT.Causality.LocatedPermittedProjectionControls
 
 /-!
 # Actual two-receive histories reserve five and spend three
@@ -10,6 +12,8 @@ units. Reserving two produces the same algebraic final account, but its
 intermediate spending is inadmissible. A final balance cannot license that
 protocol retrospectively.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,10 @@
-import Mettapedia.Machines.TIsa.X86OutcomeTail
-import Mettapedia.Machines.TIsa.X86RefusedCapture
-import Mettapedia.Machines.TIsa.X86SuccessCapture
+module
+
+public import Mettapedia.Machines.TIsa.X86OutcomeTail
+public import Mettapedia.Machines.TIsa.X86RefusedCapture
+public import Mettapedia.Machines.TIsa.X86SuccessCapture
+
+@[expose] public section
 
 /-!
 # The proposition image's bounds rejection through the caller return
@@ -614,9 +618,9 @@ theorem public_invalid (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandle
     exact bodyImage index within
 
 namespace Controls
-private noncomputable def seed := X86SuccessCapture.Controls.entryFixture (0#64)
+noncomputable def seed := X86SuccessCapture.Controls.entryFixture (0#64)
 private noncomputable def observed := X86SuccessCapture.Controls.entryObservations (0#64)
-private noncomputable def before (pointer : Word) : State := put seed.state 6 pointer
+noncomputable def before (pointer : Word) : State := put seed.state 6 pointer
 private theorem changed (pointer : Word) : RegisterFrame {.rsi} seed.state (before pointer) := by
   simpa only [before,show key (6 : Fin 16) = .rsi from by decide] using put_frame seed.state 6 pointer
 
@@ -789,7 +793,7 @@ theorem end_pointer_wrong_outcome (other : OtherOpcodeHandlers) (extra : OtherTw
   apply ExitStatus.word_injective
   exact Option.some.inj value
 
-private noncomputable def corrupted := X86WriteWords.putByte (before (12320#64)) 4692 (0#8)
+noncomputable def corrupted := X86WriteWords.putByte (before (12320#64)) 4692 (0#8)
 
 theorem changed_handler_displacement : ¬ X86LoadCapture.Loaded X86InvalidCapture.image corrupted 4096 := by
   intro claimed
@@ -814,3 +818,5 @@ end Controls
 #print axioms Controls.changed_handler_displacement
 #print axioms Controls.end_pointer_unmapped
 end Mettapedia.Machines.TIsa.X86InvalidCapture
+
+end

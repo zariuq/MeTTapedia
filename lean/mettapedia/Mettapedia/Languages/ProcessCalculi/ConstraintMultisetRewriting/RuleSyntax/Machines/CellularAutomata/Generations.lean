@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.CellularAutomata.Rows
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.CellularAutomata.Rows
 
 /-!
 # A cellular automaton synchronized by its data
@@ -36,6 +38,9 @@ the local rule at those three cells, which is `ringGeneration` there (`ringGener
   `n * ((3 ^ T - 1) / 2)`.
 * `rule110_final`: the instance of `r110_generations.tcalc`, Rule 110 on eight cells to generation four.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -436,7 +441,7 @@ theorem run_length_le {s : SState O} (reads : ReadsBag s (M.bag M.firstRow))
 state that reads as the bag of every cell of generations `0` to `T`.** -/
 theorem maximal_run [Infinite O] {s : SState O} (reads : ReadsBag s (M.bag M.firstRow))
     (r : Interface.Step.Run (schematicStep O Generations.program).toStep s)
-    (maximal : ∀ g : Firing O E {r | r ∈ Generations.program} r.last.frame,
+    (maximal : ∀ g : Firing O E (Program.ofList Generations.program) r.last.frame,
       ¬ (schematicStep O Generations.program).Admits (s := r.last) g) :
     r.word.length = M.n * M.T ∧ ReadsBag r.last (M.bag M.box) := by
   obtain ⟨S', valid, last, card⟩ := M.run_reads r M.firstRow M.valid_firstRow reads
@@ -454,7 +459,7 @@ theorem exists_maximal_run [Infinite O] :
     ∀ (k : ℕ) (S : Finset (ℕ × ZMod M.n)), M.box.card - S.card = k → M.Valid S →
       ∀ {s : SState O}, ReadsBag s (M.bag S) →
         ∃ r : Interface.Step.Run (schematicStep O Generations.program).toStep s,
-          ∀ g : Firing O E {r | r ∈ Generations.program} r.last.frame,
+          ∀ g : Firing O E (Program.ofList Generations.program) r.last.frame,
             ¬ (schematicStep O Generations.program).Admits (s := r.last) g := by
   intro k
   induction k with
@@ -515,7 +520,7 @@ def rule110Ring : Automaton Bool := ⟨8, 4, boolCode, rule110, lastOfEight⟩
 theorem rule110_final {O : Type} [DecidableEq O] [Infinite O] {s : SState O}
     (reads : ReadsBag s (rule110Ring.bag rule110Ring.firstRow))
     (r : Interface.Step.Run (schematicStep O program).toStep s)
-    (maximal : ∀ g : Firing O E {r | r ∈ program} r.last.frame,
+    (maximal : ∀ g : Firing O E (Program.ofList program) r.last.frame,
       ¬ (schematicStep O program).Admits (s := r.last) g) :
     r.word.length = 32 ∧ ReadsBag r.last (rule110Ring.bag rule110Ring.box) ∧
       ((List.range 5).map fun g => ([0, 1, 2, 3, 4, 5, 6, 7] : List (ZMod 8)).map (rule110Ring.value g)) =

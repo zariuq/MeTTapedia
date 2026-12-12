@@ -1,5 +1,7 @@
-import Mathlib.Tactic
-import Mettapedia.Protocols.Agents.NativeCallOwner
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.Protocols.Agents.NativeCallOwner
 
 /-!
 # What a native provider call answers with
@@ -34,6 +36,8 @@ Counterexamples, each the rule the port replaced:
 This is an abstract contract. It is not a refinement proof of the MeTTa owner,
 of the provider ledger or of the host effects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -99,7 +103,7 @@ theorem command_turn_never_replies (classify : Result → Option Program)
     (project : Result → Reply) {f : Facts} (h : ContractApplies f) (r : Result) (x : Reply) :
     deliver classify project f r ≠ .reply x := by
   unfold deliver
-  rw [if_pos h]
+  rw [ite_eq_left h]
   cases classify r <;> simp
 
 /-- The retired rule: every native owner is a command. -/

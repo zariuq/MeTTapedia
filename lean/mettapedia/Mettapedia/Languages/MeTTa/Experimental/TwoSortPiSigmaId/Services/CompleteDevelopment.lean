@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.CheckingService
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DefEq
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Parallel
+module
+
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.CheckingService
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DefEq
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Parallel
 
 /-!
 # One-pass complete development for the two-sort experiment
@@ -12,6 +14,9 @@ conversion decision follows from this service. The exact normalizer for
 formed declaration-free terms is the separate mathematical module
 `TypeTheory/Calculi/TwoSortPiSigmaId/Regular/Normalization.lean`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services
 

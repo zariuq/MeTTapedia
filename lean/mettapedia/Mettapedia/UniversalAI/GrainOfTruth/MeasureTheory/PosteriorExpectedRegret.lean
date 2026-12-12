@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.RegretConvergence
+module
+
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.RegretConvergence
 
 /-!
 # When the posterior-expected regret vanishes
@@ -12,6 +14,8 @@ This is a statement about the posterior. It is not asymptotic optimality of
 the policy in the true environment, which concerns `V*_μ - V^π_μ` for the true
 `μ` alone (see `LeikeStyle.AsymptoticallyOptimalInMean` in `Setup.lean`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

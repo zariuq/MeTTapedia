@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationNormalization
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationPathConservation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimePathRefinement
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeWave
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationNormalization
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationPathConservation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimePathRefinement
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeWave
 
 /-!
 # Physical resource balance for actual executable firings
@@ -25,6 +27,9 @@ event its contractum as substituted. Without well-formedness a step can fire
 with no purse, which no funded event does; the balances above hold for such
 steps too.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

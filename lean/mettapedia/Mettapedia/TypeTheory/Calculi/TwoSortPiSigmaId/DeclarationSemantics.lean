@@ -1,8 +1,12 @@
-import Mathlib.Logic.Relation
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Confluence
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DefEq
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.Typing
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationEnv
+module
+
+public import Mathlib.Logic.Relation
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Confluence
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DefEq
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.Typing
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationEnv
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationSemantics
 

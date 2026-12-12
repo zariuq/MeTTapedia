@@ -1,7 +1,13 @@
-import Mettapedia.GSLT.Compilation.EvaluationVariableContexts
-import Mettapedia.GSLT.Compilation.EvaluationLocalInference
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationVariableContexts
+public import Mettapedia.GSLT.Compilation.EvaluationLocalInference
+import all Mettapedia.GSLT.Compilation.EvaluationInsertionHygiene
 
 /-! # Structural validation after inserting principal variable contexts -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL
@@ -11,7 +17,7 @@ open LanguageDef.WellSorted
 open LanguageDef.SortedRewriting
 open LanguageDef.SchemaSortInference
 open LanguageDef.EquationSortInference
-open private validateTypeExpr from Mettapedia.OSLF.MeTTaIL.Syntax
+open LanguageDef (validateTypeExpr)
 open private variables_disjoint from Mettapedia.GSLT.Compilation.EvaluationInsertionHygiene
 
 private theorem argument_sorts (l : LanguageDef) (bs : List TypeExpr) (xs : List Pattern)

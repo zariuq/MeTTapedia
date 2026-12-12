@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.AlgebraExtraction
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.Lattice.Fold
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.AlgebraExtraction
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Lattice.Fold
 
 /-! # Fixed-arity set equations do not authorize variadic flattening
 
@@ -9,6 +11,9 @@ binary-to-ternary flattening equation. Its four-element interpretation is
 independent. Thus even set idempotence plus those two source equations does
 not justify replacing all nested sums by a flat set.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.FixedArityCollectionControls
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordReplyInvariant
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeControl
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordReplyInvariant
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeControl
 
 /-! # Exact raw replies and debits for native beta
 
@@ -8,6 +10,9 @@ the source's beta reducts. They are unique across all finite physical rounds.
 An enabled debit consumes that very answer, saves the original redex and
 passes the exact reduct to the next evaluation.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.BetaTransaction
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

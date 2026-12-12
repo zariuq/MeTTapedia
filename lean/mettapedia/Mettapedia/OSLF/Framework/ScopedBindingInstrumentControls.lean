@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.ScopedBindingInstrumentLogic
-import Mettapedia.OSLF.Syntax.ScopedBindingContextControls
-import Mettapedia.OSLF.Syntax.RhoScopedEquationBindingControls
+module
+
+public import Mettapedia.OSLF.Framework.ScopedBindingInstrumentLogic
+public import Mettapedia.OSLF.Syntax.ScopedBindingContextControls
+public import Mettapedia.OSLF.Syntax.RhoScopedEquationBindingControls
 
 /-!
 # Binding instrumentation controls and an authored rho consumer
@@ -11,6 +13,9 @@ consumer uses the original source equations and the declared parallel-only
 communication occurrences. Instrument inspection may enter an input body;
 this does not grant permission to reduce inside that body.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

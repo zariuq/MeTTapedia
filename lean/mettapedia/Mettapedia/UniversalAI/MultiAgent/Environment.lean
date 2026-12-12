@@ -1,7 +1,9 @@
-import Mettapedia.UniversalAI.MultiAgent.JointActions
-import Mettapedia.UniversalAI.BayesianAgents
-import Mathlib.Probability.ProbabilityMassFunction.Basic
-import Mathlib.Data.ENNReal.Basic
+module
+
+public import Mettapedia.UniversalAI.MultiAgent.JointActions
+public import Mettapedia.UniversalAI.BayesianAgents
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
+public import Mathlib.Data.ENNReal.Basic
 
 /-!
 # Multi-Agent Environments
@@ -19,6 +21,8 @@ and the environment responds with joint percepts.
 - Shoham & Leyton-Brown (2008). "Multiagent Systems", Chapter 2
 
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.MultiAgent
 

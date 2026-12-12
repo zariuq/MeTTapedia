@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CompiledRecursiveAnswerProducer
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompiledRecursiveAnswerProducer
 
 /-!
 # Answer producers whose bodies resume after a call
@@ -38,6 +40,8 @@ Binding operands in another order changes the answer order
 (`operand_order_matters`), so a lowering must bind in evaluation order; an
 exhausted collection is not an empty one (`exhausted_collection_is_not_zero`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

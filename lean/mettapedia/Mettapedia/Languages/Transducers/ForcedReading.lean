@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Transducers.NotInteractive
-import Mettapedia.GSLT.LanguageDef.Interaction.HeterogeneousCut
+module
+
+public import Mettapedia.Languages.Transducers.NotInteractive
+public import Mettapedia.GSLT.LanguageDef.Interaction.HeterogeneousCut
 
 /-!
 # Moore and Mealy under a forced cut reading
@@ -18,6 +20,9 @@ The split is a statement about the emitted value.  The next control state is
 a function of the consumed symbol under both disciplines, so the contraction
 taken whole reads the stream in the Moore machine too.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

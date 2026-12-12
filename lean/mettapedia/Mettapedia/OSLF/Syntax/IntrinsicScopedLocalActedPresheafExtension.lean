@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.PresheafStructuredExtensionCore
-import Mettapedia.OSLF.Syntax.PresheafStructuredExtensionIso
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedEquivalence
+module
+
+public import Mettapedia.OSLF.Syntax.PresheafStructuredExtensionCore
+public import Mettapedia.OSLF.Syntax.PresheafStructuredExtensionIso
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedEquivalence
 
 /-!
 # The presheaf classifier's cocomplete universal property
@@ -11,6 +13,9 @@ Its morphisms are all natural transformations. Left Kan extension and
 restriction give an equivalence, which composes with the independently
 defined model classification.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

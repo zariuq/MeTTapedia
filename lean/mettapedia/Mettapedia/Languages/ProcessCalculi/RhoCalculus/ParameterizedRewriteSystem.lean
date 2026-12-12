@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalStepperCompleteness
-import Mettapedia.GSLT.Dynamics.ProtocolModuloEquations
-import Mettapedia.GSLT.Core.StructuralIsomorphism
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalStepperCompleteness
+public import Mettapedia.GSLT.Dynamics.ProtocolModuloEquations
+public import Mettapedia.GSLT.Core.StructuralIsomorphism
 
 /-!
 # The authored rho semantics over a supplied free-name context
@@ -13,6 +15,9 @@ construction. The empty-free instance has exactly the existing closed rho
 carrier, equations and endpoint steps. Reserved implementation names therefore
 need no extra rho constructor, rewrite rule, or unsorted semantic universe.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

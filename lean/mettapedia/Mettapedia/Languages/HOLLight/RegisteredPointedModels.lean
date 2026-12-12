@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.RegisteredReplayModels
-import Mettapedia.Languages.HOLLight.RegisteredPointedTypeDefinition
+module
+
+public import Mettapedia.Languages.HOLLight.RegisteredReplayModels
+public import Mettapedia.Languages.HOLLight.RegisteredPointedTypeDefinition
 
 /-!
 # Constructed meaning of actual registered pointed-type programs
@@ -12,6 +14,8 @@ model. No final interpretation or output-law truth is supplied as a premise.
 The initial primitive declaration context is interpreted without extra axioms;
 additional source-profile commitments retain their own initial-model obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.HOLLight.RegisteredPointedModels

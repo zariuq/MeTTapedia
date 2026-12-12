@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfTerms
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableDeclarationArrows
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfTerms
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableDeclarationArrows
 
 /-!
 # Generated source substitutions and dependent section transport
@@ -9,6 +11,9 @@ actual parser returns the complete represented substitution map. The source
 CwF's comprehension comparison then identifies the substituted source type
 with the native pullback, and intertwines substitution of whole sections.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

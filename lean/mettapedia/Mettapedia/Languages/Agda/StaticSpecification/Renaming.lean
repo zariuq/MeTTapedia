@@ -1,6 +1,10 @@
-import Mettapedia.Languages.Agda.StaticSpecification.Syntax
+module
+
+public import Mettapedia.Languages.Agda.StaticSpecification.Syntax
 
 /-! Structural renaming laws for the independently scoped raw syntax. -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.StaticSpecification
 

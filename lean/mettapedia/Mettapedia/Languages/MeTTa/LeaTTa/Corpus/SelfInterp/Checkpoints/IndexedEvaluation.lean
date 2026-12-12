@@ -1,7 +1,13 @@
-import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Base
-import Mettapedia.GSLT.LanguageDef.MeTTaILRuleTable.Quotation
+module
+
+public import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Base
+public meta import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Base
+public import Mettapedia.GSLT.LanguageDef.MeTTaILRuleTable.Quotation
+public meta import Mettapedia.GSLT.LanguageDef.MeTTaILRuleTable.Quotation
 
 /-! One checked table of source rule occurrences for the self-interpreter. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -11,7 +17,7 @@ open MeTTaIL
 open Mettapedia.GSLT.LanguageDef
 open scoped MeTTaILRuleTable
 
-private def ruleTable : MeTTaILRuleTable.Table := rule_table% pMI.rewrites
+def ruleTable : MeTTaILRuleTable.Table := rule_table% pMI.rewrites
 
 private theorem table_checked : ruleTable = MeTTaILRuleTable.expected pMI.rewrites := by
   decide +kernel

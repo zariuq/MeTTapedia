@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedBooleans
-import Mettapedia.Languages.HOLLight.ExactReadbackCache
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedBooleans
+public import Mettapedia.Languages.HOLLight.ExactReadbackCache
 
 /-! # Exact readings in a model of the actual definition cache
 
@@ -7,6 +9,9 @@ These laws connect the existing exact formula reader to the constructed
 all-instance cache interpretation. They do not inspect the spelling or
 implementation of the symbol whose defining equation was read.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

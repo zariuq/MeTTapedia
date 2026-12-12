@@ -1,8 +1,17 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeOperationalReceiptTransport
-import Mettapedia.OSLF.NativeTypes.Modal.NativeSubstitutionBoundary
-import Mettapedia.OSLF.NativeTypes.Modal.NativeQuerySubstitutionBoundary
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentControls
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSharedOutputControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeOperationalReceiptTransport
+public meta import Mettapedia.OSLF.NativeTypes.Modal.NativeOperationalReceiptTransport
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeSubstitutionBoundary
+public meta import Mettapedia.OSLF.NativeTypes.Modal.NativeSubstitutionBoundary
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeQuerySubstitutionBoundary
+public meta import Mettapedia.OSLF.NativeTypes.Modal.NativeQuerySubstitutionBoundary
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentControls
+public meta import Mettapedia.OSLF.MeTTaIL.StructuralDescentControls
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSharedOutputControls
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSharedOutputControls
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeReceiptRechecking
+public meta import Mettapedia.OSLF.NativeTypes.Modal.NativeReceiptRechecking
 
 /-!
 # Contextual receipt transport on original binding and quantified consumers
@@ -12,6 +21,9 @@ firings. The existing compiled shared-output consumer supplies positive
 queries, duplicate provider origins and lexical quantification. Both execute
 through the same independent scoped semantics and certified receipt checker.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

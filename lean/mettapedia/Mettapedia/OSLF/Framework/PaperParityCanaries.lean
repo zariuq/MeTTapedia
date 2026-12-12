@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.CoreMain
-import Mettapedia.OSLF.PresheafNativeType.PresheafSemantics
+module
+
+public import Mettapedia.OSLF.CoreMain
+public import Mettapedia.OSLF.PresheafNativeType.PresheafSemantics
 
 /-!
 # Paper-Parity Canaries
@@ -8,6 +10,8 @@ Concrete instantiations of `coreMain_paper_parity_full_package` on two language
 instances (ρ-calculus, λ-calculus) plus a negative canary showing the `hClosed`
 assumption does real work.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.PaperParityCanaries
 

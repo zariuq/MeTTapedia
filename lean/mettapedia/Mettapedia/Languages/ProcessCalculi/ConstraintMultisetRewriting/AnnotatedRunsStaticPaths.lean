@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsPaths
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsPaths
 
 /-!
 # Static traces of paths are trace equivalence of words
@@ -14,6 +16,8 @@ Hence, on the paths from each configuration, every static trace lies inside one 
 contextual trace in their two orders and two static traces
 (`StaticPathControls.contextual_strictly_coarser_paths`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

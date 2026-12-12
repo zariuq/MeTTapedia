@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Programs.Determinacy
-import Mettapedia.Logic.EvidenceKinds.Race
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Programs.Determinacy
+public import Mettapedia.Logic.EvidenceKinds.Race
 
 /-!
 # Correct without confluence
@@ -28,6 +30,9 @@ and the set it publishes is sound in every model in which the racers' proofs are
 (`Controls.race_publishes_sound`, by `EvidenceKinds.published_sound`), although which set is
 published depends on the schedule (`EvidenceKinds.Controls.published_depends_on_schedule`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

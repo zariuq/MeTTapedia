@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Topos.ConstructivePresheafFunctions
+module
+
+public import Mettapedia.GSLT.Topos.ConstructivePresheafFunctions
 
 /-!
 # Predicates on internal functions
@@ -8,6 +10,8 @@ Currying preserves this condition exactly when the uncurried operation maps
 the product predicate into the result predicate. The statement is a
 biconditional on standard natural transformations and subfunctors.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Algebra.SupportTensor
+module
+
+public import Mettapedia.Algebra.SupportTensor
 
 /-!
 # Ordered support-aware score merging
@@ -12,6 +14,8 @@ schedule required by binary floating-point execution.
 This is an algorithmic observation law.  It does not verify a native tensor
 kernel or an IEEE implementation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

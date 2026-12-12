@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RepresentedEffects
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventEvaluationControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RepresentedEffects
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventEvaluationControls
 
 /-!
 # Closure for refused preparations is a real obligation
@@ -9,6 +11,9 @@ admitted. Its effect still prepares a second tell. A representation containing
 only that occupied state is therefore closed under admitted execution but
 cannot represent all prepared results. The result changes the actual store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

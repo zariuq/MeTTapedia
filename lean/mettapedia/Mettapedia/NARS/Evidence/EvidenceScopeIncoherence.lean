@@ -1,7 +1,9 @@
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.Tactic
-import Mettapedia.Evidence.SourceScoped
-import Mettapedia.NARS.TruthFunctions
+module
+
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.Tactic
+public import Mettapedia.Evidence.SourceScoped
+public import Mettapedia.NARS.TruthFunctions
 
 /-!
 # Evidence-scope incoherence in NARS
@@ -30,6 +32,8 @@ is the only possible overlap policy.  Wang describes higher-confidence choice
 as the usual NARS policy; alternative policies can be studied above the same
 scope distinction.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.NARS.Evidence.EvidenceScopeIncoherence
 

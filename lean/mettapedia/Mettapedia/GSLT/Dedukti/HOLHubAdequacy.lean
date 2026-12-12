@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.HOLHubProofs
+module
+
+public import Mettapedia.GSLT.Dedukti.HOLHubProofs
 
 /-!
 # Adequacy of the STTfa hub for closed implicational formulas
@@ -67,6 +69,9 @@ universal quantification, modulo the coding of witnesses, is
 - R. Harper, F. Honsell, and G. Plotkin, *A Framework for Defining Logics*,
   Journal of the ACM 40(1), 143–184, 1993.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

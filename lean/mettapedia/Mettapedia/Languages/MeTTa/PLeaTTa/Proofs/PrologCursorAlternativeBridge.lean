@@ -8,7 +8,12 @@ Trusted boundary: none
 Main exports: CursorAlternativeSpine, CursorAlternativeReady,
   CursorAlternativeSpine.decomposeRejectedPrefix
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPrefilterCallBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPrefilterCallBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologCursorAlternativeBridge
 

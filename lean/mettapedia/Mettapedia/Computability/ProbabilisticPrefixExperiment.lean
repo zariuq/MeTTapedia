@@ -1,5 +1,7 @@
-import Mettapedia.Computability.ProbabilisticTM
-import Mettapedia.Computability.BoundedTapeRuns
+module
+
+public import Mettapedia.Computability.ProbabilisticTM
+public import Mettapedia.Computability.BoundedTapeRuns
 
 /-!
 # The packed-prefix experiments as bounded runs
@@ -15,6 +17,8 @@ This does not make the output of a code unique. On the packed encoding one
 tape can give two outputs (`ProbabilisticTMBoundary`); uniqueness is a
 consequence of prefix consistency (`ProbabilisticPrefixConsistency`).
 -/
+
+@[expose] public section
 
 open MeasureTheory Measure Filter
 open scoped ENNReal NNReal

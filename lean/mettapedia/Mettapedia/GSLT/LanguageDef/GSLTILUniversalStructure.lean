@@ -1,9 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILOccurrenceCells
-import Mettapedia.GSLT.LanguageDef.GSLTILElaborationSelection
-import Mettapedia.GSLT.LanguageDef.GSLTILEvidenceWorlds
-import Mettapedia.GSLT.LanguageDef.GSLTILMultiworldObservation
-import Mettapedia.GSLT.LanguageDef.GSLTILCapabilityGeneratedObservation
-import Mettapedia.GSLT.LanguageDef.RepresentedRouteObservation
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILOccurrenceCells
+public import Mettapedia.GSLT.LanguageDef.GSLTILElaborationSelection
+public import Mettapedia.GSLT.LanguageDef.GSLTILEvidenceWorlds
+public import Mettapedia.GSLT.LanguageDef.GSLTILMultiworldObservation
+public import Mettapedia.GSLT.LanguageDef.GSLTILCapabilityGeneratedObservation
+public import Mettapedia.GSLT.LanguageDef.RepresentedRouteObservation
+
+@[expose] public section
 
 /-!
 # Universal structure selected for authored GSLT-IL

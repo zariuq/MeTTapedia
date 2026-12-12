@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.RuleModuleComponents
-import Mettapedia.Languages.OpenTheory.AxiomPolicy
+module
+
+public import Mettapedia.Languages.HOLLight.RuleModuleComponents
+public import Mettapedia.Languages.OpenTheory.AxiomPolicy
 
 /-! # Axiom support in binary HOL inferences
 
@@ -7,6 +9,9 @@ Native support arrays are sorted by declaration serial. When the merged
 length equals the length of one operand the native kernel returns that
 operand's existing handle. This proves when the shortcut preserves every
 declaration, including those outside the standard axiom policy. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.HOLLight.NativeAxiomUnion
 open RuleModuleComponents
 variable {D : Type*} [DecidableEq D]

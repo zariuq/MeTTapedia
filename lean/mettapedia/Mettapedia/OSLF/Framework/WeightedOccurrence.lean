@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.NNReal.Basic
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.NNReal.Basic
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Labeled weighted occurrences over OSLF reductions
@@ -23,6 +25,8 @@ an implementation has several representations of one semantic occurrence:
 rates add over fibers.  Genuinely distinct semantic occurrences remain
 distinct and therefore both contribute.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.WeightedOccurrence
 

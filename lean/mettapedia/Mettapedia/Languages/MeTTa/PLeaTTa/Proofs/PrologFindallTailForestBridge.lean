@@ -8,9 +8,14 @@ Trusted boundary: none
 Main exports: FindallFrameForestPayloadAgrees,
   FindallFrameForestPayloadAgrees.materializedTailForest
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallVariantExitPayloadBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallAnswerBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologGoalControlCarryBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallVariantExitPayloadBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallAnswerBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologGoalControlCarryBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologFindallTailForestBridge
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Readers.TreeCheck
-import Mettapedia.OSLF.Framework.GrammarDerives
+module
+
+public import Mettapedia.GSLT.Readers.TreeCheck
+public import Mettapedia.OSLF.Framework.GrammarDerives
 
 /-!
 # The reader's derivations are the authored rows' derivations
@@ -18,6 +20,8 @@ Example: with the row `named . x:id |- "n" x : s` and the token `x`, the reader 
 `node "named" [leaf "id" "x"]` is the pattern `named (leaf:id:x)`, derived from the authored row
 and the leaf row of `x`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

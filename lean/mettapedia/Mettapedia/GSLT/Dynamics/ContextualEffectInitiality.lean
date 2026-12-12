@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Limits.Shapes.IsTerminal
-import Mettapedia.GSLT.Dynamics.ContextualEffectHandlers
+module
+
+public import Mathlib.CategoryTheory.Limits.Shapes.IsTerminal
+public import Mettapedia.GSLT.Dynamics.ContextualEffectHandlers
 
 /-!
 # Initial algebra of contextual choice and state computations
@@ -13,6 +15,8 @@ The isolated-world and shared-state evaluators are two folds from this same
 initial algebra.  They disagree on a small computation, so initiality does not
 select either handler or erase their semantic distinction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

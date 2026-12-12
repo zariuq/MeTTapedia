@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.EventConcurrency
+module
+
+public import Mettapedia.GSLT.Causality.EventConcurrency
 
 /-!
 # Stopping observations on Mazurkiewicz traces
@@ -8,6 +10,8 @@ initial state. A finite causal prefix is a left factor in the trace category.
 On a commuting square the two intermediate states can yield different
 chronological readings even though both paths have the same endpoint.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

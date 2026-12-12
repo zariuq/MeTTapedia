@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecializedAdmission.Phases
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecializedAdmission.Phases
 
 /-!
 # The specializer is correct
@@ -18,6 +20,8 @@ meaning of host predicates:
   fragment (a rule outside the class, a frame with variables or live disequations, or a parameter
   that is not closed).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -382,9 +386,9 @@ theorem specialize_eq_some {R : Rule} {P : Prog} (h : specialize R = some P) :
     P = compile R ∧ InClass R := by
   unfold specialize at h
   by_cases hc : R.inClassB = true
-  · rw [if_pos hc] at h
+  · rw [ite_eq_left hc] at h
     exact ⟨(Option.some.inj h).symm, (inClassB_iff R).mp hc⟩
-  · rw [if_neg hc] at h
+  · rw [ite_eq_right hc] at h
     cases h
 
 /-- The specialized fragment: a rule of the class, a frame with no variables and no live
@@ -397,9 +401,9 @@ theorem dispatch_specialized_iff (R : Rule) (s : St) (p : List Tm) (P : Prog) :
   unfold dispatch specialize InFragment
   by_cases hc : R.inClassB = true
   · have hi := (inClassB_iff R).mp hc
-    rw [if_pos hc]
+    rw [ite_eq_left hc]
     by_cases hs : s.vars = 0 ∧ s.diseqs = 0 ∧ p.all Tm.closed = true
-    · simp only [if_pos hs]
+    · simp only [ite_eq_left hs]
       have hs' := hs
       simp only [List.all_eq_true] at hs'
       constructor
@@ -408,14 +412,14 @@ theorem dispatch_specialized_iff (R : Rule) (s : St) (p : List Tm) (P : Prog) :
         exact ⟨⟨hi, hs'.1, hs'.2.1, hs'.2.2⟩, rfl⟩
       · rintro ⟨-, rfl⟩
         rfl
-    · simp only [if_neg hs]
+    · simp only [ite_eq_right hs]
       constructor
       · intro h
         cases h
       · rintro ⟨⟨-, h1, h2, h3⟩, -⟩
         exact absurd ⟨h1, h2, List.all_eq_true.mpr h3⟩ hs
   · have hi : ¬ InClass R := fun h => hc ((inClassB_iff R).mpr h)
-    rw [if_neg hc]
+    rw [ite_eq_right hc]
     constructor
     · intro h
       cases h

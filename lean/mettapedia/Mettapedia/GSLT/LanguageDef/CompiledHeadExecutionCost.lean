@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CompiledHeadCodeTree
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompiledHeadCodeTree
+public import Mathlib.Tactic
 
 /-!
 # Execution cost of shared equation-head programs
@@ -21,6 +23,8 @@ The terms are finite first-order terms with occurs-checked unification. PeTTa's
 list-representation adapters, rational terms, and attributed-variable wakeups
 require separate correspondence results.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

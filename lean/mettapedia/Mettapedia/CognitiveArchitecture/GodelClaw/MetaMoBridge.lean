@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.GateChain
-import Mettapedia.CognitiveArchitecture.MetaMo.Decision
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.GateChain
+public import Mettapedia.CognitiveArchitecture.MetaMo.Decision
 
 /-!
 # GodelClaw ↔ MetaMo Bridge
@@ -33,6 +35,8 @@ without claiming equivalence.
 It just says: "if you squint, the gate chain is a degenerate decision functor."
 That's useful for future composition, not for current operation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.GodelClaw.MetaMoBridge
 

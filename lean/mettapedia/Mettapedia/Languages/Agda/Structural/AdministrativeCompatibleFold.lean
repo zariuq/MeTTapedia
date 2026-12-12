@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeStablePi
-import Mettapedia.Languages.Agda.Structural.AdministrativeCompatiblePreservation
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeStablePi
+public import Mettapedia.Languages.Agda.Structural.AdministrativeCompatiblePreservation
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

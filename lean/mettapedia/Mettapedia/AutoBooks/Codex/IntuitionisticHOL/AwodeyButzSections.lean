@@ -1,5 +1,9 @@
-import Mathlib.Topology.Sheaves.Presheaf
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzTopological
+module
+
+public import Mathlib.Topology.Sheaves.Presheaf
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzTopological
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86DwordLoad
-import Mettapedia.Machines.TIsa.X86FuelPrefix
+module
+
+public import Mettapedia.Machines.TIsa.X86DwordLoad
+public import Mettapedia.Machines.TIsa.X86FuelPrefix
 
 /-!
 # Fetched 64-bit no-SIB memory loads
@@ -19,6 +21,9 @@ This instruction contract does not assume the caller's capability-bounds
 validation. That surrounding span, source access relation, consumer and ABI
 remain separate composition obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -372,14 +377,14 @@ theorem executes (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandlers)
 
 namespace Controls
 
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def controls : Vector (BitVec 64) 17 := Vector.replicate 17 0
-private def visible : Vector (BitVec 16) 6 := Vector.replicate 6 0
+def controls : Vector (BitVec 64) 17 := Vector.replicate 17 0
+def visible : Vector (BitVec 16) 6 := Vector.replicate 6 0
 
-private def cells (value : Word) : List (Nat × BitVec 8) :=
+def cells (value : Word) : List (Nat × BitVec 8) :=
   (List.range 7).map (fun offset => (4096 + offset,BitVec.ofNat 8 (((code 10 6 (16#32))[offset]?).getD 0))) ++
     ((List.range 8).map (fun offset => (12304 + offset,value.extractLsb' (8 * offset) 8)) ++ [(8192,42#8)])
 
@@ -394,7 +399,7 @@ private theorem code_point : ∀ offset : Fin 7,
 private theorem data_point : ∀ offset : Fin 8,
     ((address 12304 offset.val).signExtend 52).toNat = 12304 + offset.val := by decide
 
-private noncomputable def before (value : Word) : State :=
+noncomputable def before (value : Word) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl
@@ -492,7 +497,7 @@ theorem high_word_not_truncated (other : OtherOpcodeHandlers) (vector : VectorOp
   obtain ⟨after,run,result,_⟩ := full_word other vector (0x100000000#64)
   exact ⟨after,run,result,by rw [result]; decide⟩
 
-private noncomputable def changed : State :=
+noncomputable def changed : State :=
   { before 0 with mem := (before 0).mem.insert 4098 (0x9e#8) }
 
 theorem changed_destination_rejected : ¬codeLoaded changed 4096 (code 10 6 (16#32)) := by

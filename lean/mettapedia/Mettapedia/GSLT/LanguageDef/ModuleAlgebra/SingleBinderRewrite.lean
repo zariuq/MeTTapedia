@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.BindingDeclarationElaboration
-import Mettapedia.GSLT.LanguageDef.BindingSignatureSubstitution
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.BindingDeclarationElaboration
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureSubstitution
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # The module single-binder rewrite example in the existing core semantics
@@ -14,6 +16,9 @@ This establishes the meaning and scope obligation of the example. Native
 qualification checks that implementation against concrete controls; this
 file does not prove the C implementation or source parser adequate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

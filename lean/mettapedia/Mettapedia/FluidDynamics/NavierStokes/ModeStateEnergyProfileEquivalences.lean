@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.ModeStateEnergyProfileConcrete
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ModeStateEnergyProfileConcrete
 
 /-!
 # Hard profile detectors agree with the hard Sobolev radius
@@ -7,6 +9,8 @@ For each strictly positive concrete profile, the induced hard detector is the ha
 Sobolev radius. The identity and logarithmic equivalences live with their charts, in
 `ModeStateEnergyProfileFork` and `ModeStateLogEnergyChartFork`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

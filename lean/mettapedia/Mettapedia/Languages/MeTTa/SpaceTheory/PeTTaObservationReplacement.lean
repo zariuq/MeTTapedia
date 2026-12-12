@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.EvaluationObservations
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaImportProtection
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.EvaluationObservations
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaImportProtection
 
 /-!
 # A PeTTa snapshot can replace live definition lookup
@@ -9,6 +11,9 @@ theory replaces only lookups of a function definition and its argument
 demand, not a query of the live store. The proof keeps the actual
 configuration chain, before projecting the seven possible observations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

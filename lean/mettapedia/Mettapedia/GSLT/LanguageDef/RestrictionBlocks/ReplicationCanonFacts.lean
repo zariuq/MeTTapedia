@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationUnfold
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationUnfold
 
 /-!
 # The canonical block of an object pattern is canonical
@@ -6,6 +8,9 @@ import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationUnfold
 The canonical block of an object pattern is a block of atoms using every restriction it keeps, and it is its own
 canonical form (`canonFacts`); so its pattern is its own canonical form (`canonicalOf_canonR`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

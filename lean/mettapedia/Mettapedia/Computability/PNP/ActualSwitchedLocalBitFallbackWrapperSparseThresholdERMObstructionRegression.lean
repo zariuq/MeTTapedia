@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBitFallbackWrapperSparseThresholdERMObstruction
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBitFallbackWrapperSparseThresholdERMObstruction
 
 /-!
 # Regression checks for the fallback-wrapper sparse-threshold ERM obstruction
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ActualSwitchedLocalBitFallbackWrapperSparseT
 These checks keep the "majority plus fallback side channel" repair path tied to
 the same sparse-threshold ERM visible-budget obstruction.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

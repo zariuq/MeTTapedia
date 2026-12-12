@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Encoding
-import Mathlib.Data.Multiset.AddSub
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Encoding
+public import Mathlib.Data.Multiset.AddSub
+public import Mathlib.Tactic
 
 /-!
 # Invariants of the independent executable cost-rho runtime
@@ -9,6 +11,9 @@ These facts concern the raw traversal algorithm itself.  In particular, exact
 cover soundness is proved from list erasure and occurrence-preserving search;
 it is not inherited from the declarative `CostStep` relation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

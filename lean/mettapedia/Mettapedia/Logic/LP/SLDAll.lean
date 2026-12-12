@@ -1,6 +1,8 @@
-import Mettapedia.Logic.LP.Unification
-import Mettapedia.Logic.LP.SLD
-import Mettapedia.Logic.LP.SLDCompute
+module
+
+public import Mettapedia.Logic.LP.Unification
+public import Mettapedia.Logic.LP.SLD
+public import Mettapedia.Logic.LP.SLDCompute
 
 /-!
 # Logic Programming Kernel: All-Solutions SLD Resolution
@@ -31,6 +33,9 @@ then `θ ∈ sldSearchAll prog fuel goals`.
 - Lloyd, *Foundations of Logic Programming*, 2nd ed., Ch. 3
 - Sterling & Shapiro, *The Art of Prolog*, Ch. 5 (Prolog's findall)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

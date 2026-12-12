@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedConjunctivePredicates
-import Mettapedia.CategoryTheory.InternalConjunctiveObject
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedConjunctivePredicates
+public import Mettapedia.CategoryTheory.InternalConjunctiveObject
 
 /-!
 # Conjunctive predicates on the complete native extension
@@ -10,6 +12,8 @@ through that actual inclusion functor, then earn the predicate order,
 substitution and guarded equalizer scopes on the final category itself.
 No identification of its equation quotient with the earlier one is used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

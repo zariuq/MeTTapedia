@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
-import Mettapedia.OSLF.MeTTaIL.ScopedPattern
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
+public import Mettapedia.OSLF.MeTTaIL.ScopedPattern
 
 /-!
 # Finite-context agreement for raw pattern substitution
@@ -9,6 +11,8 @@ variables in its declared context. Agreement on those entries survives under
 all binders, explicit substitutions and collection elements. This law connects
 finite typed environments to the total raw assignment used by the executor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

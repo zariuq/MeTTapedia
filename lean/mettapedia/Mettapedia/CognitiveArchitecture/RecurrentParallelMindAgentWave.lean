@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.AttentionGuidedMindAgentWave
-import Mettapedia.CognitiveArchitecture.RecurrentMindAgentPortfolio
+module
+
+public import Mettapedia.CognitiveArchitecture.AttentionGuidedMindAgentWave
+public import Mettapedia.CognitiveArchitecture.RecurrentMindAgentPortfolio
 
 /-!
 # Recurrent generated work admitted as parallel mind-agent waves
@@ -17,6 +19,9 @@ last-writer-wins state.  Reversing two occurrences changes the observed result,
 so no wave exists.  Recurrence and funding therefore cannot manufacture
 parallel authority.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeTypingGeneration
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeTypingGeneration
 
 /-!
 # Native origins of lambda, Pi, and universe typing
@@ -8,6 +10,9 @@ retain their original formation/body premises and all outer type conversions.
 Raw constructor views recover finite Pi parameters and universe boundaries.
 They do not identify Pi components modulo conversion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

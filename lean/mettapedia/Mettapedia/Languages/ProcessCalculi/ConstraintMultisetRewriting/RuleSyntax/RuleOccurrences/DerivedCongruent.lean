@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Derived
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Modulo
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Derived
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Modulo
 
 /-!
 # A derived rule adds nothing: the run and the derived firing end in congruent states
@@ -27,6 +29,8 @@ The instances over first-order atoms are `Atoms.derived_congruent_token` and
 rule that is not derived is `Derived.Atoms.no_four` with `Derived.Atoms.stray_makes_four`.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Derived
@@ -36,7 +40,7 @@ open MeTTaCalculus.OccurrenceCommits (Enabled fire mem_fire)
 open OneFrame (Terms frames ext)
 open LogicOverTheStep.StepSpan (Succ)
 open _root_.Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence
-  (Modulo Congruent MayBarb modulo_congruent_mayBarb System Reaches Reduces reprogram)
+  (Modulo Congruent MayBarb modulo_congruent_mayBarb System Reaches Reduces)
 
 section Link
 
@@ -117,7 +121,7 @@ variable [DecidableEq O]
 the two links it is derived from, and the two results are congruent with every program. -/
 theorem derived_congruent {P : Program (Terms T)} {a m b : T} (groundA : ∀ σ : S, A.apply σ a = a)
     (groundM : ∀ σ : S, A.apply σ m = m) (groundB : ∀ σ : S, A.apply σ b = b)
-    (first : link a m ∈ P) (second : link m b ∈ P) (s : State (Terms T) O)
+    (first : P.Occurrences (link a m)) (second : P.Occurrences (link m b)) (s : State (Terms T) O)
     (g : Firing O (ext A) P s.frame) (fires : g.rule = link a b) (admitted : g.Admits (frames A) s)
     {via : O} (absent : via ∉ s.present) (other : via ∉ g.selection.made) (Q : Program (Terms T)) :
     ∃ (g₁ : Firing O (ext A) P s.frame) (g₂ : Firing O (ext A) P (g₁.result (frames A) s).frame),
@@ -167,36 +171,40 @@ two firings, ending in a state congruent to its result with every program. -/
 theorem step_with_derived {P : Program (Terms T)} {a m b : T} (groundA : ∀ σ : S, A.apply σ a = a)
     (groundM : ∀ σ : S, A.apply σ m = m) (groundB : ∀ σ : S, A.apply σ b = b)
     (first : link a m ∈ P) (second : link m b ∈ P) {s t : State (Terms T) O}
-    (moved : Succ (step (frames A) O (ext A) (P ∪ {link a b})).toStep s t) (Q : Program (Terms T)) :
+    (moved : Succ (step (frames A) O (ext A) (P + {link a b})).toStep s t) (Q : Program (Terms T)) :
     ∃ u, Relation.ReflTransGen (Succ (step (frames A) O (ext A) P).toStep) s u ∧
       Congruent (frames A) O (ext A) (MayBarb (frames A)) ⟨Q, t⟩ ⟨Q, u⟩ := by
   obtain ⟨g, admitted, rfl⟩ := moved
-  have rule : g.rule ∈ P ∨ g.rule = link a b := g.member
-  rcases rule with inP | derived
-  · exact ⟨g.result (frames A) s, .single ⟨reprogram g inP, admitted, rfl⟩, Congruent.refl _⟩
+  rcases Program.mem_add.mp g.member with inP | derived
+  · obtain ⟨j, atJ⟩ := inP
+    exact ⟨g.result (frames A) s, .single ⟨g.relocate (Q := P) ⟨j, atJ⟩, admitted, rfl⟩, Congruent.refl _⟩
   · obtain ⟨via, fresh⟩ := Infinite.exists_notMem_finset (s.present ∪ g.selection.made.toFinset)
     have absent : via ∉ s.present := fun inside => fresh (Finset.mem_union_left _ inside)
     have other : via ∉ g.selection.made := fun inside =>
       fresh (Finset.mem_union_right _ (List.mem_toFinset.mpr inside))
+    obtain ⟨i₁, at₁⟩ := id first
+    obtain ⟨i₂, at₂⟩ := id second
     obtain ⟨g₁, g₂, rule₁, admitted₁, rule₂, admitted₂, congruent⟩ :=
-      derived_congruent A groundA groundM groundB (Or.inl first) (Or.inl second) s g derived admitted
-        absent other Q
+      derived_congruent A groundA groundM groundB ⟨Sum.inl i₁, at₁⟩ ⟨Sum.inl i₂, at₂⟩ s g
+        (Program.mem_singleton.mp derived) admitted absent other Q
     have in₁ : g₁.rule ∈ P := by
       rw [rule₁]
       exact first
     have in₂ : g₂.rule ∈ P := by
       rw [rule₂]
       exact second
+    obtain ⟨j₁, atJ₁⟩ := in₁
+    obtain ⟨j₂, atJ₂⟩ := in₂
     exact ⟨g₂.result (frames A) (g₁.result (frames A) s),
-      Relation.ReflTransGen.tail (.single ⟨reprogram g₁ in₁, admitted₁, rfl⟩)
-        ⟨reprogram g₂ in₂, admitted₂, rfl⟩, congruent⟩
+      Relation.ReflTransGen.tail (.single ⟨g₁.relocate (Q := P) ⟨j₁, atJ₁⟩, admitted₁, rfl⟩)
+        ⟨g₂.relocate (Q := P) ⟨j₂, atJ₂⟩, admitted₂, rfl⟩, congruent⟩
 
 /-- **A derived link adds no reachable state**: every state that the program with the derived link
 reaches is congruent, beside the program, to a state that the program without it reaches. -/
 theorem reach_with_derived {P : Program (Terms T)} {a m b : T} (groundA : ∀ σ : S, A.apply σ a = a)
     (groundM : ∀ σ : S, A.apply σ m = m) (groundB : ∀ σ : S, A.apply σ b = b)
     (first : link a m ∈ P) (second : link m b ∈ P) {s t : State (Terms T) O}
-    (reached : Relation.ReflTransGen (Succ (step (frames A) O (ext A) (P ∪ {link a b})).toStep) s t) :
+    (reached : Relation.ReflTransGen (Succ (step (frames A) O (ext A) (P + {link a b})).toStep) s t) :
     ∃ u, Relation.ReflTransGen (Succ (step (frames A) O (ext A) P).toStep) s u ∧
       Congruent (frames A) O (ext A) (MayBarb (frames A)) ⟨P, t⟩ ⟨P, u⟩ := by
   induction reached with
@@ -229,10 +237,10 @@ theorem derived_congruent_token (Q : Program Tm) :
       g₁.rule = link (c 1) (c 2) ∧ g₁.Admits X Examples.tokenState ∧ g₂.rule = link (c 2) (c 3) ∧
         g₂.Admits X (g₁.result X Examples.tokenState) ∧
           Congruent X ℕ E (MayBarb X)
-            ⟨Q, (tokenFiring (P := withDerived) 3 (Or.inr rfl)).result X Examples.tokenState⟩
+            ⟨Q, (tokenFiring (P := withDerived) 3 ⟨Sum.inr PUnit.unit, rfl⟩).result X Examples.tokenState⟩
             ⟨Q, g₂.result X (g₁.result X Examples.tokenState)⟩ :=
-  derived_congruent action (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) (Or.inl (Or.inl rfl))
-    (Or.inl (Or.inr rfl)) Examples.tokenState _ rfl derived_admitted (via := 2) (by decide)
+  derived_congruent action (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) ⟨Sum.inl none, rfl⟩
+    ⟨Sum.inl (some PUnit.unit), rfl⟩ Examples.tokenState _ rfl derived_admitted (via := 2) (by decide)
     (by decide) Q
 
 /-- **From the token, the derived link reaches nothing new**: every state the chain with the derived
@@ -241,14 +249,15 @@ theorem reach_with_derived_token {t : State Tm ℕ}
     (reached : Relation.ReflTransGen (Succ (step X ℕ E withDerived).toStep) Examples.tokenState t) :
     ∃ u, Relation.ReflTransGen (Succ (step X ℕ E chain).toStep) Examples.tokenState u ∧
       Congruent X ℕ E (MayBarb X) ⟨chain, t⟩ ⟨chain, u⟩ :=
-  reach_with_derived action (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) (Or.inl rfl) (Or.inr rfl)
+  reach_with_derived action (fun _ => rfl) (fun _ => rfl) (fun _ => rfl)
+    (Program.mem_insert.mpr (.inl rfl)) (Program.mem_insert.mpr (.inr (Program.mem_singleton.mpr rfl)))
     reached
 
 /-- Such a state exists: the result of the derived firing is reached. -/
 theorem derived_result_reached :
     Relation.ReflTransGen (Succ (step X ℕ E withDerived).toStep) Examples.tokenState
-      ((tokenFiring (P := withDerived) 3 (Or.inr rfl)).result X Examples.tokenState) :=
-  .single ⟨tokenFiring 3 (Or.inr rfl), derived_admitted, rfl⟩
+      ((tokenFiring (P := withDerived) 3 ⟨Sum.inr PUnit.unit, rfl⟩).result X Examples.tokenState) :=
+  .single ⟨tokenFiring 3 ⟨Sum.inr PUnit.unit, rfl⟩, derived_admitted, rfl⟩
 
 #print axioms derived_congruent_token
 #print axioms reach_with_derived_token

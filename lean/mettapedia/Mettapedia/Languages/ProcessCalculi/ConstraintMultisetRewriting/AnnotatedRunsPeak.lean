@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsRounds
-import Mettapedia.Algebra.ResourceValuations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsRounds
+public import Mettapedia.Algebra.ResourceValuations
 
 /-!
 # Peak occupancy in the prefix-maximum monoid, and round boundaries
@@ -44,6 +46,8 @@ its net change (`roundStep`), and the **boundary profile** (`boundaryProfile`)
 In the control the boundary profile peaks at 0 above the start in both orders of the round, while
 the sequential peaks are 0 and 1 (`PeakControls.boundary_profile_order_free`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

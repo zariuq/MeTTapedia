@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
+module
+
+public import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
 
 /-!
 # GF Semantic Kernel in `languageDef!` Form
@@ -16,6 +18,8 @@ grammar. The full constructor inventory still comes from `GFCore.GrammarSig`;
 this module exists to make the semantic kernel readable, reviewable, and
 reusable from the shared Lean `languageDef!` notation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.SemanticKernelDSL
 
@@ -119,10 +123,10 @@ def gfSemanticKernelLanguageDef : LanguageDef :=
     }
   }
 
-private def equationAt (i : Nat) (h : i < gfSemanticKernelLanguageDef.equations.length) : Equation :=
+def equationAt (i : Nat) (h : i < gfSemanticKernelLanguageDef.equations.length) : Equation :=
   gfSemanticKernelLanguageDef.equations.get ⟨i, h⟩
 
-private def rewriteAt (i : Nat) (h : i < gfSemanticKernelLanguageDef.rewrites.length) : RewriteRule :=
+def rewriteAt (i : Nat) (h : i < gfSemanticKernelLanguageDef.rewrites.length) : RewriteRule :=
   gfSemanticKernelLanguageDef.rewrites.get ⟨i, h⟩
 
 def useNIdentityEquation : Equation :=

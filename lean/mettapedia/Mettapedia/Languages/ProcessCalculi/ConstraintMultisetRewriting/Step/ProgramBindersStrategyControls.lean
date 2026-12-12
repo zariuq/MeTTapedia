@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersStrategy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersStrategy
 
 /-!
 # Controls for the innermost strategy under binders
@@ -12,6 +14,8 @@ The constants are `f` and `g`, the ambient context `[f, g]`; the call is `(f (λ
   unmatched, so it is returned as itself; the root call is innermost and fires, reading `λy. (g y)`,
   which no equation matches anywhere. This is R95's `(f (g c))` control, under a binder.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

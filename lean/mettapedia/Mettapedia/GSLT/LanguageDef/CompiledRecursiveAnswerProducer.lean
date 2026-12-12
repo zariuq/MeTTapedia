@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CompiledAnswerEffectControl
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompiledAnswerEffectControl
 
 /-!
 # Recursive answer producers as branching coalgebras
@@ -14,6 +16,8 @@ failure to realize an unfolding is `none`, never semantic zero.  Recursive
 machines need not terminate, so exact completed-answer theorems require an
 actual completion witness rather than hiding a totality assumption.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

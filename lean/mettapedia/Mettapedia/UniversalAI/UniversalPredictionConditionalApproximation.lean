@@ -1,5 +1,7 @@
-import Mathlib.Topology.Algebra.InfiniteSum.NatInt
-import Mettapedia.UniversalAI.UniversalPredictionConditionalWMBridge
+module
+
+public import Mathlib.Topology.Algebra.InfiniteSum.NatInt
+public import Mettapedia.UniversalAI.UniversalPredictionConditionalWMBridge
 
 /-!
 # Quantitative Conditional Approximation for Universal Mixtures
@@ -22,6 +24,8 @@ Negative example:
   the denominator can amplify tail error, and no uniform conditional bound is
   claimed.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.UniversalPrediction
 

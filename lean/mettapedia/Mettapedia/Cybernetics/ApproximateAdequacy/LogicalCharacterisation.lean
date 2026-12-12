@@ -1,4 +1,6 @@
-import Mettapedia.Cybernetics.ApproximateAdequacy.BisimulationMetric
+module
+
+public import Mettapedia.Cybernetics.ApproximateAdequacy.BisimulationMetric
 
 /-!
 # Functional expressions characterise probabilistic bisimilarity
@@ -28,6 +30,9 @@ successor distribution, so equivalent states give every class the same mass
 (`classMass_eq`), and equal class masses yield a coupling supported on the
 equivalence (`classCoupling`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.SchematicFacts.Admission
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.SchematicFacts.Admission
 
 /-!
 # Specialization: reading schematic facts is firing rule variants
@@ -34,6 +36,9 @@ common with a fact. It is inhabited by every program whose facts have heads its 
 not use (`apart_of_head`), and it is needed: a fact that a take could match would be consumed, and a count
 that could match a fact would count it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -127,13 +132,15 @@ theorem schematicFiring_ext {t : SchematicRows.State (OneFrame.Terms Tm) (O ⊕ 
   rfl
 
 omit [DecidableEq O] in
-theorem coreFiring_ext {P : Program (OneFrame.Terms Tm)} {a : PUnit.{1}} {g₁ g₂ : Firing O E P a}
+theorem coreFiring_ext {R : Set (Rule (OneFrame.Terms Tm))} {a : PUnit.{1}}
+    {g₁ g₂ : Firing O E (Program.ofSet R) a}
     (rule : g₁.rule = g₂.rule) (opening : g₁.opening = g₂.opening) (selection : g₁.selection = g₂.selection)
     (seen : g₁.seen = g₂.seen) : g₁ = g₂ := by
   obtain ⟨r₁, m₁, e₁, o₁, s₁, n₁⟩ := g₁
   obtain ⟨r₂, m₂, e₂, o₂, s₂, n₂⟩ := g₂
   dsimp only at rule opening selection seen
   subst rule selection seen
+  obtain rfl : m₁ = m₂ := Subsingleton.elim _ _
   cases e₁
   cases e₂
   subst opening
@@ -230,13 +237,15 @@ def factOpenings : List (Subst rowSig) := (List.ofFn fun i => opening? (f.read i
 
 /-- **The origin of a schematic firing**: its rule, and where its reads select facts. -/
 def originOf (length : f.selection.read.length = f.rule.basic.body.read.length) : Origin rules n :=
-  ⟨f.rule.basic, f.member.1, f.selection.read.map Sum.getRight?, by rw [List.length_map]; exact length⟩
+  ⟨f.rule.basic, Program.mem_ofList.mp f.member.1, f.selection.read.map Sum.getRight?,
+    by rw [List.length_map]; exact length⟩
 
 /-- **The variant's firing of a schematic firing**: the opening joins the rule's opening with the openings of
 its fact reads, and its occurrences are its own at `inl`. -/
 def coreOf (length : f.selection.read.length = f.rule.basic.body.read.length) :
-    Firing O E {v | v ∈ variants facts rules} s.frame :=
-  ⟨variant facts f.rule.basic (f.selection.read.map Sum.getRight?), (originOf f length).variant_mem facts, f.ext,
+    Firing O E (Program.ofSet {v | v ∈ variants facts rules}) s.frame :=
+  ⟨variant facts f.rule.basic (f.selection.read.map Sum.getRight?),
+    Program.ofSetOccurrence ((originOf f length).variant_mem facts), f.ext,
     combine (width (f.selection.read.map Sum.getRight?)) f.opening (factOpenings f),
     ⟨f.selection.taken.filterMap Sum.getLeft?, f.selection.read.filterMap Sum.getLeft?,
       f.selection.made.filterMap Sum.getLeft?⟩,
@@ -350,7 +359,7 @@ theorem inline_coreOf (apart : LeavesFacts facts f.rule.basic)
 
 omit [DecidableEq O] in
 /-- **The variant's firing of an inlined firing is the firing.** -/
-theorem coreOf_inline (o : Origin rules n) (g : Firing O E {v | v ∈ variants facts rules} s.frame)
+theorem coreOf_inline (o : Origin rules n) (g : Firing O E (Program.ofSet {v | v ∈ variants facts rules}) s.frame)
     (rule : g.rule = variant facts o.rule o.choice) (holesEq : g.selection.read.length = holes o.choice)
     (length : (inline facts o g).selection.read.length = (inline facts o g).rule.basic.body.read.length) :
     originOf (inline facts o g) length = o ∧ coreOf (inline facts o g) length = g := by
@@ -407,17 +416,17 @@ the admitted firings of the core step over the variants at the core state, each 
 def firingEquiv (apart : ∀ r ∈ rules, LeavesFacts facts r) (s : SState O) :
     {f : SchematicRows.Firing (O ⊕ Fin n) E (program rules) (withFacts facts s) //
         (schematicRowStep (O ⊕ Fin n) rules).Admits f} ≃
-      {p : Origin rules n × Firing O E {v | v ∈ variants facts rules} s.frame //
-        p.2.rule = variant facts p.1.rule p.1.choice ∧ (schematicStep O (variants facts rules)).Admits p.2} where
+      {p : Origin rules n × Firing O E (Program.ofSet {v | v ∈ variants facts rules}) s.frame //
+        p.2.rule = variant facts p.1.rule p.1.choice ∧ (step X O E (Program.ofSet {v | v ∈ variants facts rules})).Admits p.2} where
   toFun f :=
     ⟨(originOf f.1 (readLength_of_admits f.2), coreOf f.1 (readLength_of_admits f.2)), rfl, by
-      have back := inline_coreOf f.1 (apart _ f.1.member.1) f.2 (readLength_of_admits f.2)
+      have back := inline_coreOf f.1 (apart _ (Program.mem_ofList.mp f.1.member.1)) f.2 (readLength_of_admits f.2)
       refine (admits_iff (originOf f.1 (readLength_of_admits f.2)) (coreOf f.1 (readLength_of_admits f.2))
-        (apart _ f.1.member.1) rfl).mp ?_
+        (apart _ (Program.mem_ofList.mp f.1.member.1)) rfl).mp ?_
       rw [back]
       exact f.2⟩
   invFun p := ⟨inline facts p.1.1 p.1.2, (admits_iff p.1.1 p.1.2 (apart _ p.1.1.member) p.2.1).mpr p.2.2⟩
-  left_inv f := Subtype.ext (inline_coreOf f.1 (apart _ f.1.member.1) f.2 (readLength_of_admits f.2))
+  left_inv f := Subtype.ext (inline_coreOf f.1 (apart _ (Program.mem_ofList.mp f.1.member.1)) f.2 (readLength_of_admits f.2))
   right_inv p := by
     obtain ⟨⟨o, g⟩, rule, admitted⟩ := p
     have both := coreOf_inline o g rule (holes_of_admits o rule admitted)
@@ -427,8 +436,8 @@ def firingEquiv (apart : ∀ r ∈ rules, LeavesFacts facts r) (s : SState O) :
 /-- **The bijection keeps the occurrences**: the taken and made occurrences are the variant firing's at `inl`,
 and the reads are the variant firing's shared reads merged with the facts its choice reads. -/
 theorem firingEquiv_selection (apart : ∀ r ∈ rules, LeavesFacts facts r) (s : SState O)
-    (p : {p : Origin rules n × Firing O E {v | v ∈ variants facts rules} s.frame //
-        p.2.rule = variant facts p.1.rule p.1.choice ∧ (schematicStep O (variants facts rules)).Admits p.2}) :
+    (p : {p : Origin rules n × Firing O E (Program.ofSet {v | v ∈ variants facts rules}) s.frame //
+        p.2.rule = variant facts p.1.rule p.1.choice ∧ (step X O E (Program.ofSet {v | v ∈ variants facts rules})).Admits p.2}) :
     ((firingEquiv apart s).symm p).1.selection =
       ⟨p.1.2.selection.taken.map Sum.inl, merge p.1.1.choice p.1.2.selection.read, p.1.2.selection.made.map Sum.inl⟩ :=
   rfl
@@ -436,11 +445,12 @@ theorem firingEquiv_selection (apart : ∀ r ∈ rules, LeavesFacts facts r) (s 
 /-- **The bijection keeps results**: the schematic result is the state with facts of the variant's result, with
 the knowledge in another order. -/
 theorem firingEquiv_result (apart : ∀ r ∈ rules, LeavesFacts facts r) (s : SState O)
-    (p : {p : Origin rules n × Firing O E {v | v ∈ variants facts rules} s.frame //
-        p.2.rule = variant facts p.1.rule p.1.choice ∧ (schematicStep O (variants facts rules)).Admits p.2}) :
+    (p : {p : Origin rules n × Firing O E (Program.ofSet {v | v ∈ variants facts rules}) s.frame //
+        p.2.rule = variant facts p.1.rule p.1.choice ∧ (step X O E (Program.ofSet {v | v ∈ variants facts rules})).Admits p.2}) :
     ∃ K : EquationStore Tm, K.Perm (p.1.2.information X s) ∧
       (schematicRowStep (O ⊕ Fin n) rules).result ((firingEquiv apart s).symm p).1 ((firingEquiv apart s).symm p).2 =
-        withFacts facts (withKnowledge ((schematicStep O (variants facts rules)).result p.1.2 p.2.2) K) :=
+        withFacts facts (withKnowledge
+          ((step X O E (Program.ofSet {v | v ∈ variants facts rules})).result p.1.2 p.2.2) K) :=
   ⟨_, information_perm p.1.1 p.1.2 p.2.1 (holes_of_admits p.1.1 p.2.1 p.2.2), result_eq p.1.1 p.1.2 p.2.1⟩
 
 /-! ## Runs -/
@@ -460,12 +470,15 @@ theorem zig (apart : ∀ r ∈ rules, LeavesFacts facts r) {s s' : SState O}
     (stepped : Succ (schematicStep O (variants facts rules)).toStep s s') :
     ∃ t', Succ (schematicRowStep (O ⊕ Fin n) rules).toStep t t' ∧ Represents facts s' t' := by
   obtain ⟨K, same, rfl⟩ := represents
-  obtain ⟨g, admitted, rfl⟩ := stepped
-  obtain ⟨r, member, c, length, origin⟩ := mem_variants.mp g.member
+  have stepped' : Succ (step X O E (Program.ofSet {v | v ∈ variants facts rules})).toStep s s' :=
+    (transition_iff_of_support (by simp) s s').mp stepped
+  obtain ⟨g, admitted, rfl⟩ := stepped'
+  obtain ⟨r, member, c, length, origin⟩ := mem_variants.mp (Program.mem_ofSet.mp g.member)
   let o : Origin rules n := ⟨r, member, c, length⟩
-  let g' : Firing O E {v | v ∈ variants facts rules} (withKnowledge s K).frame := g
+  let g' : Firing O E (Program.ofSet {v | v ∈ variants facts rules}) (withKnowledge s K).frame := g
   have rule : g'.rule = variant facts o.rule o.choice := origin.symm
-  have admitted' : (schematicStep O (variants facts rules)).Admits (s := withKnowledge s K) g' :=
+  have admitted' : (step X O E (Program.ofSet {v | v ∈ variants facts rules})).Admits
+      (s := withKnowledge s K) g' :=
     (admits_reorder s same g).mpr admitted
   refine ⟨_, ⟨inline facts o g', (admits_iff o g' (apart r member) rule).mpr admitted', rfl⟩, ?_⟩
   refine ⟨(inline facts o g').information X, ?_, ?_⟩
@@ -480,13 +493,15 @@ theorem zag (apart : ∀ r ∈ rules, LeavesFacts facts r) {s : SState O}
   obtain ⟨K, same, rfl⟩ := represents
   obtain ⟨f, admitted, rfl⟩ := stepped
   have length := readLength_of_admits admitted
-  have back := inline_coreOf f (apart _ f.member.1) admitted length
+  have back := inline_coreOf f (apart _ (Program.mem_ofList.mp f.member.1)) admitted length
   let o := originOf f length
   let g := coreOf f length
-  have admittedCore : (schematicStep O (variants facts rules)).Admits (s := withKnowledge s K) g :=
-    (admits_iff o g (apart _ f.member.1) rfl).mp (back ▸ admitted)
-  let g' : Firing O E {v | v ∈ variants facts rules} s.frame := g
-  refine ⟨_, ⟨g', (admits_reorder s same g').mp admittedCore, rfl⟩, ?_⟩
+  have admittedCore : (step X O E (Program.ofSet {v | v ∈ variants facts rules})).Admits
+      (s := withKnowledge s K) g :=
+    (admits_iff o g (apart _ (Program.mem_ofList.mp f.member.1)) rfl).mp (back ▸ admitted)
+  let g' : Firing O E (Program.ofSet {v | v ∈ variants facts rules}) s.frame := g
+  refine ⟨_, (transition_iff_of_support (by simp) s _).mpr ⟨g', (admits_reorder s same g').mp admittedCore, rfl⟩,
+    ?_⟩
   refine ⟨(inline facts o g).information X, ?_, ?_⟩
   · exact (information_perm o g rfl (holes_of_admits o rfl admittedCore)).trans (information_reorder s same g')
   · calc f.result X = (inline facts o g).result X := by rw [back]

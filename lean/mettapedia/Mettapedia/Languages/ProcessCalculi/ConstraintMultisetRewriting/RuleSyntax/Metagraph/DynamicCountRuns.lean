@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedOverlapCheck
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedOverlapCheck
 
 /-! # Exact order-independence for one input with changing count guards
 When the program-wide balance check declines, the rules still execute.
 A decreasing additive rank gives a complete exploration from the actual
 input. Guards are read afresh at every firing. Two different reached
 normal bags are a reproducible counterexample, not a budget timeout. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.DynamicCountRuns
 open StableCountRuns (Law Bag Full)
 open Mettapedia.Logic.Relation (IsNormal exists_normalForm_of_acc)
@@ -105,7 +110,7 @@ inductive Verdict (A : Type) where
   | disagree (left right : Bag A)
   deriving DecidableEq
 
-private theorem inhabitedFinals {rs : List (Law A)} {w : A → Nat} (ok : ranked w rs = true) (s : Bag A) : finals w rs s ≠ [] := by
+theorem inhabitedFinals {rs : List (Law A)} {w : A → Nat} (ok : ranked w rs = true) (s : Bag A) : finals w rs s ≠ [] := by
   obtain ⟨t,run,normal⟩ := exists_normalForm_of_acc (accessible ok s)
   intro no
   have mem := (finals_exact ok ..).mpr ⟨run,normal⟩

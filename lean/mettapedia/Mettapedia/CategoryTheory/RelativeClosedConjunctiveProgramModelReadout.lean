@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.ConjunctiveProgramTheory
-import Mettapedia.CategoryTheory.RelativeClosedProgramReductionExtension
+module
+
+public import Mettapedia.CategoryTheory.ConjunctiveProgramTheory
+public import Mettapedia.CategoryTheory.RelativeClosedProgramReductionExtension
 
 /-!
 # Independent conjunctive interpretations with complete program readings
@@ -10,6 +12,9 @@ map determine an actual reduction arrow under the generated interpretation.
 Both endpoint equations follow from functoriality and the actual base
 comparison. No interpretation or reduction compatibility law is a model field.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

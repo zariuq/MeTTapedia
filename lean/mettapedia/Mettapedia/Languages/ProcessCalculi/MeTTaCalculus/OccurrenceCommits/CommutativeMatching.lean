@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.StaticFootprints
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.StaticFootprints
 
 /-!
 # Two matchers that meet the specification: syntactic, and modulo commutativity
@@ -39,6 +41,8 @@ child, are sound for syntactic matching (`naivePrefixKeys_sound`) and unsound mo
 (`SourceControls`). **Widened prefix keys** take both children's heads for a commuting symbol, and
 are sound for the theory (`prefixKeys_sound`): the closure of the naive region under `E`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

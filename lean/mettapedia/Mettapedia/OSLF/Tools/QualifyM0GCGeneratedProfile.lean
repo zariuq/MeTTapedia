@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.M0GCGeneratedProfileQualification
+module
+
+public import Mettapedia.GSLT.LanguageDef.M0GCGeneratedProfileQualification
 
 /-!
 # Qualify a generated M0GC profile
@@ -14,15 +16,18 @@ proof of concept.  It does not certify an optimized table organization,
 official MMB compatibility, the compiled C object, or a universal SemanticService host.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.OSLF.Tools.QualifyM0GCGeneratedProfile
 
 open Mettapedia.GSLT.LanguageDef.M0GCGeneratedProfileQualification
 
-private def usage : String :=
+def usage : String :=
   "usage: QualifyM0GCGeneratedProfile <source-ir.json> " ++
     "<physical-profile.json> <projected-source.mm0>"
 
-private def run (sourcePath profilePath projectedSourcePath : String) :
+def run (sourcePath profilePath projectedSourcePath : String) :
     IO UInt32 := do
   let sourceText ← IO.FS.readFile sourcePath
   let profileText ← IO.FS.readFile profilePath

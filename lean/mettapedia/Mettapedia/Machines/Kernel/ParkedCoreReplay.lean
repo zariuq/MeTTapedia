@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Kernel.EpochLedger
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.Kernel.EpochLedger
+public import Mathlib.Tactic
 
 /-!
 # Replay with permanently parked application processors
@@ -10,6 +12,8 @@ one arrival and then remains permanently parked with interrupts disabled.
 Park actions are therefore erased from the visible epoch history.  Commits are
 admitted only after every enrolled processor is parked.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

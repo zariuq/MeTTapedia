@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Reindex
-import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Reindex
+public import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
 
 /-!
 # Races as firings: the labelled step and its linear-time / branching-time readouts
@@ -40,6 +42,8 @@ Listing the admitted members of the alphabet at each state gives the alternative
 alphabets the admitted members at a reflexive configuration are the enabled ones
 (`next_map_of_ground`), which the search unfolds into (`unfold_of_nil`, `unfold_of_cons`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

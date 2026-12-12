@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderEncoding
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderEncoding
 
 /-! The source cache invariant combines the actual provider signatures,
 encoded row identities and independent meanings. Both existing service
 append operations preserve it from the empty provider.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

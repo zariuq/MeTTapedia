@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
-import Mettapedia.GSLT.LanguageDef.ContextualOperationDeclarations
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+public import Mettapedia.GSLT.LanguageDef.ContextualOperationDeclarations
 
 /-! # Provenance of operations in an elaborated module
 
@@ -8,6 +10,9 @@ its import library. The statement covers lets, parameters, imports and joins.
 A module and library with no operation declarations have the original
 unsupplemented dependent signatures whenever their entry elaborates.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource
 open ContextualOperationDeclarations (Operation)
 

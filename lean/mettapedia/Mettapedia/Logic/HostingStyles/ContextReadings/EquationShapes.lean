@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.ProbeData
-import Mettapedia.Logic.HostingStyles.ContextReadings.Readings
-import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
-import Mettapedia.OSLF.MeTTaIL.PlainRuleValidation
+module
+
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.ProbeData
+public import Mettapedia.Logic.HostingStyles.ContextReadings.Readings
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
+public import Mettapedia.OSLF.MeTTaIL.PlainRuleValidation
 
 /-!
 # The equations of a presented language give the shape of its contexts
@@ -37,6 +39,9 @@ The constructors of a presented language are contexts
 applied to its holes sorts every filling, in the presentation and in every
 presentation it maps into.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

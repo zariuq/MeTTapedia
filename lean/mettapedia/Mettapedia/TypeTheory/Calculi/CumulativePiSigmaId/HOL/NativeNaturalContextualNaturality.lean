@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalContextualReindexing
-import Mettapedia.Logic.HOL.PredicateProductsNaturality
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalContextualReindexing
+public import Mettapedia.Logic.HOL.PredicateProductsNaturality
 
 /-!
 # Naturality of contextual natural-number conversion elaboration
@@ -7,6 +9,9 @@ import Mettapedia.Logic.HOL.PredicateProductsNaturality
 The contextual source substitution and the retained HOL substitution commute.
 The comparison retains proof constructors and hypothesis occurrences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

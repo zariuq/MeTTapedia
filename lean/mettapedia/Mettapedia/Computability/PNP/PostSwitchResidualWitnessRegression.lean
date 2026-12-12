@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.PostSwitchResidualWitnessCore
-import Mettapedia.Computability.PNP.PostSwitchResidualWitnessSupport
-import Mettapedia.Computability.PNP.PostSwitchResidualWitnessAdvantage
-import Mettapedia.Computability.PNP.PostSwitchResidualWitnessPackages
+module
+
+public import Mettapedia.Computability.PNP.PostSwitchResidualWitnessCore
+public import Mettapedia.Computability.PNP.PostSwitchResidualWitnessSupport
+public import Mettapedia.Computability.PNP.PostSwitchResidualWitnessAdvantage
+public import Mettapedia.Computability.PNP.PostSwitchResidualWitnessPackages
 
 /-!
 # Regression checks for the exact post-switch residual witness
@@ -12,6 +14,8 @@ mass, and that positive resolving mass already forces the pure residual
 obstruction package before any classifier-level prediction-separation argument
 is used.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PostSwitchResidualWitnessRegression
 

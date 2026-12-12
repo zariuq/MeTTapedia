@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceSearch
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceSearch
 
 /-!
 # Canonical successors of the root and occurrence search strategies
@@ -9,6 +11,9 @@ both searches and their common presented source relation. It compares
 successor classes; chronological order and derivation observations have
 separate conservation contracts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

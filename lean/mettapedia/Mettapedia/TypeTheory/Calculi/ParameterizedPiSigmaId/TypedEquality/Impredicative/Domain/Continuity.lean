@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.ProjectionLaws
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.ProjectionLaws
 
 /-!
 # Continuous maps of ideals
@@ -34,6 +36,8 @@ Examples. Positive: a constant map and the identity are continuous (`Ideal.Cont.
 (`Ideal.whenTag_of_mem`). Negative: case analysis on a tag that is absent returns the least
 element whatever the branch (`Ideal.whenTag_of_not_mem`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

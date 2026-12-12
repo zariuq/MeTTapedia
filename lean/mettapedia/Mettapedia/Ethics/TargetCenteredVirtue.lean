@@ -1,4 +1,6 @@
-import Mettapedia.Ethics.MetaEthicsOntology
+module
+
+public import Mettapedia.Ethics.MetaEthicsOntology
 
 /-!
 # Target-Centered Virtue Ethics
@@ -17,6 +19,8 @@ agent-level dispositions are kept distinct.  This matters for learning: one
 successful act is not definitionally the same thing as possessing a stable
 virtue.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

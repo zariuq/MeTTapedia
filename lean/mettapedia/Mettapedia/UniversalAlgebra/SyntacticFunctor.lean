@@ -1,7 +1,9 @@
-import Mathlib.CategoryTheory.Functor.Basic
-import Mathlib.CategoryTheory.Functor.FullyFaithful
-import Mettapedia.UniversalAlgebra.EquationSystemInterpretation
-import Mettapedia.UniversalAlgebra.SyntacticFiniteProducts
+module
+
+public import Mathlib.CategoryTheory.Functor.Basic
+public import Mathlib.CategoryTheory.Functor.FullyFaithful
+public import Mettapedia.UniversalAlgebra.EquationSystemInterpretation
+public import Mettapedia.UniversalAlgebra.SyntacticFiniteProducts
 
 /-!
 # Syntactic functors induced by algebraic interpretations
@@ -11,6 +13,8 @@ therefore induces a functor between their finite-context syntactic categories.
 The functor is identity-on-contexts and preserves the selected terminal and
 binary-product structure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

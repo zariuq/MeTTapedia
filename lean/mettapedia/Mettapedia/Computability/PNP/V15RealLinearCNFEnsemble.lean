@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.V13FaithfulQuantitativeFrontiers
+module
+
+public import Mettapedia.Computability.PNP.V13FaithfulQuantitativeFrontiers
+
+@[expose] public section
 
 /-!
 # PNP v15: linear CNF regression and obstruction carrier
@@ -9386,3 +9390,5 @@ theorem
     (v13RealLinearNoTargetRowsGaugeCNFAppendixICNFGaugeActionData i₀)
 
 end Mettapedia.Computability.PNP
+
+end

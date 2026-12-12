@@ -1,8 +1,10 @@
-import Mettapedia.Algebra.LevelSchedule
-import Mettapedia.Algebra.WorkSpan
-import Mettapedia.GSLT.Dynamics.ParallelFuelLease
-import Mettapedia.GSLT.Core.CostBoundedReachability
-import Mettapedia.GSLT.Core.SpendLiftInterchange
+module
+
+public import Mettapedia.Algebra.LevelSchedule
+public import Mettapedia.Algebra.WorkSpan
+public import Mettapedia.GSLT.Dynamics.ParallelFuelLease
+public import Mettapedia.GSLT.Core.CostBoundedReachability
+public import Mettapedia.GSLT.Core.SpendLiftInterchange
 
 /-!
 # The cost channels are distinct
@@ -24,6 +26,8 @@ records, as theorems, how they relate and where they come apart.
 of unit occurrences in parallel and the levels in sequence, in the concurrent
 cost algebra, yields `LevelSchedule.work` and `LevelSchedule.span`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

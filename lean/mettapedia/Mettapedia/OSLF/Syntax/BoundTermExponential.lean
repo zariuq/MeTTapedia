@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ContextualTermAbstraction
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualTermAbstraction
 
 /-!
 # The exponential universal property of binder-extended intrinsic terms
@@ -14,6 +16,8 @@ does not equate an authored application of an authored lambda constructor with
 capture-avoiding body evaluation; in the Chapter 7 lambda presentation that
 comparison is an operational beta step.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.PreparedComputation
+module
+
+public import Mettapedia.Machines.PreparedComputation
 
 /-!
 # Reading normalized callers with retained computation roles
@@ -16,6 +18,9 @@ It does not freeze future callee answers. Native pointer ownership, C byte
 encoding, source debit placement and additional dialect forms are separate
 correspondence obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

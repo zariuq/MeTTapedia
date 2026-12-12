@@ -1,11 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.RewriteFreeLanguage
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.GSLT.LanguageDef.TotalGSLT
-import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
-import Mettapedia.GSLT.LanguageDef.FirstOrderResolutionInput
+module
+
+public import Mettapedia.GSLT.LanguageDef.RewriteFreeLanguage
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.GSLT.LanguageDef.TotalGSLT
+public import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+public import Mettapedia.GSLT.LanguageDef.FirstOrderResolutionInput
 
 /-!
 # Private trace data for the first-order resolution example
@@ -39,6 +41,9 @@ This language supplies neither an implicit unifier nor a native arithmetic or
 ATP oracle.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.FirstOrderResolutionExampleTrace
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -49,7 +54,7 @@ open Mettapedia.OSLF.Framework.ConstructorCategory
 open Mettapedia.GSLT.LanguageDef.TotalGSLT
 open Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
 
-private def ctor (label category : String)
+def ctor (label category : String)
     (parameters : List (String × String)) : GrammarRule := {
   label := label
   category := category
@@ -59,7 +64,7 @@ private def ctor (label category : String)
   evalPolicy? := none
 }
 
-private def a (label : String) (arguments : List Pattern := []) : Pattern :=
+def a (label : String) (arguments : List Pattern := []) : Pattern :=
   .apply label arguments
 
 /-- Checked resolution certificates over the unchanged resolution input
@@ -182,7 +187,7 @@ theorem resolution_input_types_included :
       declaration ∈ language.types := by
   decide
 
-private def certificateRule : GrammarRule :=
+def certificateRule : GrammarRule :=
   ctor "fo-proof:certificate" "Certificate"
     [("source", "SourceDigest"), ("steps", "Steps"), ("empty", "ClauseId")]
 
@@ -240,45 +245,45 @@ theorem galois :
 
 /-! ## Step identity is not collapsed -/
 
-private def demoSource : Pattern :=
+def demoSource : Pattern :=
   a "fo-resolution:source-digest" [a "fo-proof:demo-digest"]
-private def demoOccurrence : Pattern :=
+def demoOccurrence : Pattern :=
   a "fo-resolution:occurrence" [demoSource, a "fo-proof:first-index"]
-private def demoVariable : Pattern :=
+def demoVariable : Pattern :=
   a "fo-resolution:variable-id"
     [demoOccurrence,
      a "fo-resolution:variable-name" [a "fo-proof:demo-variable-name"]]
-private def demoTerm : Pattern :=
+def demoTerm : Pattern :=
   a "fo-resolution:term-variable" [demoVariable]
 
-private def inputClause : Pattern :=
+def inputClause : Pattern :=
   a "fo-proof:input-clause" [demoOccurrence]
-private def derivedClause : Pattern :=
+def derivedClause : Pattern :=
   a "fo-proof:derived-clause" [a "fo-proof:second-index"]
-private def demoConclusion : Pattern :=
+def demoConclusion : Pattern :=
   a "fo-proof:derived-clause" [a "fo-proof:first-index"]
 
-private def identitySubstitution : Pattern :=
+def identitySubstitution : Pattern :=
   a "fo-proof:substitution" [a "fo-proof:bindings-nil"]
-private def instantiatingSubstitution : Pattern :=
+def instantiatingSubstitution : Pattern :=
   a "fo-proof:substitution"
     [a "fo-proof:bindings-cons"
       [a "fo-proof:binding" [demoVariable, demoTerm],
        a "fo-proof:bindings-nil"]]
 
-private def leftParentIdentity : Pattern :=
+def leftParentIdentity : Pattern :=
   a "fo-proof:parent"
     [inputClause, a "fo-proof:first-index", identitySubstitution]
-private def leftParentInstantiated : Pattern :=
+def leftParentInstantiated : Pattern :=
   a "fo-proof:parent"
     [inputClause, a "fo-proof:first-index", instantiatingSubstitution]
-private def rightParentInput : Pattern :=
+def rightParentInput : Pattern :=
   a "fo-proof:parent"
     [inputClause, a "fo-proof:second-index", identitySubstitution]
-private def rightParentDerived : Pattern :=
+def rightParentDerived : Pattern :=
   a "fo-proof:parent"
     [derivedClause, a "fo-proof:second-index", identitySubstitution]
-private def demoLiterals : Pattern := a "fo-resolution:literals-nil"
+def demoLiterals : Pattern := a "fo-resolution:literals-nil"
 
 /-- The substitution recorded for a parent is part of the step's identity. -/
 theorem steps_differing_in_substitution_are_distinct :

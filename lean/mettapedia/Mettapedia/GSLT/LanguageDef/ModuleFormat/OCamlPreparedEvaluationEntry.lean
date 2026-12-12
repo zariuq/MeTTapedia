@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEvaluationEntry
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEnabledFamilies
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlVariableFiring
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEvaluationEntry
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEnabledFamilies
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlVariableFiring
 
 /-! Every enabled evaluation row of a prepared program enters a control point
 for the independently supplied successful source transition. Its instruction
 and code reference are recovered from the actual selected row and firing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.FiniteCoinToleranceQuantization
+module
+
+public import Mettapedia.Computability.PNP.FiniteCoinToleranceQuantization
 
 /-!
 # Regression checks for finite-coin tolerance quantization
@@ -7,6 +9,8 @@ These wrappers pin the threshold consequences of the scaled finite-coin defect
 formula: below one `|Coin|` block of tolerance, approximate output independence
 is exact balanced-fiber erasure.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.FiniteCoinToleranceQuantizationRegression
 

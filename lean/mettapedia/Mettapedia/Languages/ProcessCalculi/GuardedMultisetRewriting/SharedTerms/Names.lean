@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedTerms.Build
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.SharedTerms.Build
 
 /-!
 # Bound names are display: alpha-equivalent terms are one stored node
@@ -23,6 +25,8 @@ Results:
 Examples (`Controls`): `λx. x` and `λy. y` are one node; `λx. λy. x` and `λx. λy. y` are not;
 under shadowing, `λx. λx. x` is `λy. λz. z`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

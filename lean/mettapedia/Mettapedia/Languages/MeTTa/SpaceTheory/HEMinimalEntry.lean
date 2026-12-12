@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEContextEntry
-import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotEntry
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEContextEntry
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotEntry
 
 /-!
 # Local HE instructions
@@ -9,6 +11,9 @@ step for `eval`, `chain`, or `function` schedules work; it does not run it.
 Unification keeps both the logical candidate and contextual readout
 premises. Context entry and binding snapshots are separate authorities.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

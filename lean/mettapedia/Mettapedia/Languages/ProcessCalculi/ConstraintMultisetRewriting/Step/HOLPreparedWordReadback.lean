@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLPreparedWordSemantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLPreparedWordSemantics
 
 /-!
 # Exact received source equations and prepared-word meanings
@@ -7,6 +9,9 @@ The operation identities and four recursion equations are read from the
 actual registered theorem cache. The model is constructed from that same
 accepted source history, including its list datatype and finite-run laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,18 @@
-import Mettapedia.OSLF.NativeTypes.Executable
-import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Controls
-import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Controls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Executable
+public meta import Mettapedia.OSLF.NativeTypes.Executable
+public import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Controls
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Controls
+public import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Controls
+public meta import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Controls
+public import Mettapedia.OSLF.NativeTypes.Runtime.QuerySyntax
+public meta import Mettapedia.OSLF.NativeTypes.Runtime.QuerySyntax
+public import Mettapedia.OSLF.NativeTypes.Runtime.Description
+public meta import Mettapedia.OSLF.NativeTypes.Runtime.Description
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

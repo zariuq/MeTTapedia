@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckpointReturn
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckpointFixtures
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckpointReturn
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckpointFixtures
 
 /-!
 # A terminal checkpoint does not certify solvable bindings
@@ -8,6 +10,9 @@ The deliberately inconsistent record below is synthetic, not claimed to be
 reachable from checked source entry. It isolates why the terminal decoder
 must still execute the solver rather than treat the checkpoint as an answer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

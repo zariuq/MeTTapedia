@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeReflection
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeReflection
 
 /-! # Exact finite publications of the emitted strategy machine
 
@@ -7,6 +9,9 @@ source judgment. A pending observation agrees with a source cursor reaching
 its next contraction after the allowance is spent. Both implications concern
 the entire public load and quantify over arbitrary physical payloads.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.Readback
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep

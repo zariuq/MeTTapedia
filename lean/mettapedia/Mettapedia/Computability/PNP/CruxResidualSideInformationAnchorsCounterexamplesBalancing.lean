@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesPure
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexamplesPure
 
 /-!
 # PNP residual-side-information anchors: visible-pair balancing blockers
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCounterexa
 These route anchors isolate the generic balancing symmetry that blocks every
 classifier over the visible `(base, side)` surface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

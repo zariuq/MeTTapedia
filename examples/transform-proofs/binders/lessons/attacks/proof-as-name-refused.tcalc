@@ -1,0 +1,6 @@
+; A premise named by a proof, (use s), which then reads as the whole derivation. Refused.
+(theorem use-s-false ((s (step $t $u))) (eq base (arrow base base))
+  (induct s
+    (ST_AppAbs ((use s)) (ih (use s)))
+    (ST_App1 (s1) (ih s1))
+    (ST_App2 (v s2) (ih s2))))

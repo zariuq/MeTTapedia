@@ -19,13 +19,18 @@ The loop is the whole language: `loop3_f_aux f₁ f₂ f₃ n x₁ x₂ x₃` it
 `x₃`), so the body `f` sees `(accumulator, counter, input)`.  Total via `fuel`, matching the abstract
 timer.
 -/
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierMinimal
 
 /-- The `minimal` operator vocabulary (6 ops, in `minimal_execv` index order). -/
 inductive Op where
   | zero | x | y | suc | pred | loop
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.GauthierMinimal.Op
 
 /-- Arity = number of child sub-programs. -/
 def Op.arity : Op → Nat
@@ -36,7 +41,7 @@ def Op.arity : Op → Nat
 /-- The term grammar `T`: operator trees (QSynt's `Ins (id, args)`). -/
 inductive Prog where
   | node : Op → List Prog → Prog
-  deriving Repr
+derive_repr_matchers _root_.Mettapedia.GSLT.LanguageDef.GauthierMinimal.Prog
 
 namespace Prog
 def z : Prog := .node .zero []

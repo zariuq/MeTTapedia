@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.SecondOrderOperationalPresheaf
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalModelPresheaf
-import Mettapedia.OSLF.Syntax.FreePresheafEventImage
-import Mettapedia.OSLF.Syntax.PresheafEventGraphTransport
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderOperationalPresheaf
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalModelPresheaf
+public import Mettapedia.OSLF.Syntax.FreePresheafEventImage
+public import Mettapedia.OSLF.Syntax.PresheafEventGraphTransport
 
 /-!
 # Individual operational events over equation-class contexts
@@ -12,6 +14,9 @@ set. Both are functorial in model maps. Applying these functors to the
 authored operational presheaf yields event and state presheaves on the
 equation-class context category; the endpoint maps remain natural.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

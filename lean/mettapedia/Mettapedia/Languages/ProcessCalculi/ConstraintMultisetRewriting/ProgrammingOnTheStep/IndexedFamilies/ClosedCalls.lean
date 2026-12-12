@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.IndexedFamilies.AppendOnTheStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.IndexedFamilies.LookupOnTheStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.IndexedFamilies.AppendOnTheStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.IndexedFamilies.LookupOnTheStep
 
 /-!
 # Program equations with fresh telescopes, fired on closed calls
@@ -28,6 +30,9 @@ the solution of its information instantiates the telescope.
   package that evaluates addition by firings refutes both
   (`VectorPrograms.add_not_in_knowledge`, `VectorPrograms.add_equation_not_in_knowledge`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

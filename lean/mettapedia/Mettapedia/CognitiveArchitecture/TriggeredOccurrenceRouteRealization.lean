@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.TriggeredMindAgentSpace
-import Mettapedia.GSLT.Dynamics.RecurrentOccurrenceRoute
+module
+
+public import Mettapedia.CognitiveArchitecture.TriggeredMindAgentSpace
+public import Mettapedia.GSLT.Dynamics.RecurrentOccurrenceRoute
 
 /-!
 # Realizing recurrent GSLT routes as triggered mind-agent occurrences
@@ -14,6 +16,9 @@ index.  Bounded scheduler selection then transports over the generated route.
 Generation, selection, semantic recurrence, service fulfillment, and payment
 remain distinct contracts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

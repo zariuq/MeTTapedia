@@ -1,5 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetCodeJudgmentProofs
-import Mettapedia.Logic.HOL.SetFamilyInclusionProofs
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetCodeJudgmentProofs
+public import Mettapedia.Logic.HOL.SetFamilyInclusionProofs
+
+@[expose] public section
 
 /-!
 # Retained source inclusion and dependent-sum subtyping
@@ -87,7 +91,7 @@ def openFamily {n : Nat} (context : CCtx Head n) (domain : CTm Head n) (before a
   have statement : expand (judgmentAt (.sub (.snoc context domain) before after) (AnnotatedCodedReading.lift bound)) =
       Term.imp (.and (HOL.weaken guard) domainGuard) (included core (opened before bound) (opened after bound)) := by
     rw [expanded_sub,ContextProofs.expanded_context_lift]
-    dsimp only [code,opened]
+    dsimp only [AbstractionProofs.code,opened]
     rw [mapped]
   have localProof : ProofSyntax (PrimitiveSymbol Head) (domainGuard :: weakenHyps (σ := object) (guard :: Δ))
       (included core (opened before bound) (opened after bound)) :=
@@ -185,3 +189,5 @@ theorem sumJudgment_free {n : Nat} (context : CCtx Head n) (beforeDomain afterDo
       (openSub_free context _ _ bound domain domainFree) (openFamily_free context _ _ _ bound fibres fibresFree)))
 
 end Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.CodedHOL.SetCode.SubtypingProofs
+
+end

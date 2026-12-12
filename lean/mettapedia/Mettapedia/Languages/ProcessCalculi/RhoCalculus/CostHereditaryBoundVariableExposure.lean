@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticStructuralClosure
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalOrderAgnosticDepths
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticStructuralClosure
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalOrderAgnosticDepths
 
 /-!
 # Bound-variable exposure for hereditary rho Cost normalization
@@ -9,6 +11,9 @@ variable, semantic-key ordering cannot change that leaf.  The Cost map and
 binder thinning determine its exact target index, and semantic-atom
 restoration leaves the bound variable untouched.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeOriginalProbeFactorization
-import Mettapedia.OSLF.Framework.SortedCommutativeOriginalAskExclusion
-import Mettapedia.OSLF.Framework.SortedCommutativeProbeReconstructionReadout
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeOriginalProbeFactorization
+public import Mettapedia.OSLF.Framework.SortedCommutativeOriginalAskExclusion
+public import Mettapedia.OSLF.Framework.SortedCommutativeProbeReconstructionReadout
 
 /-!
 # Original nonunit rules cannot supply administrative probe IPOs
@@ -16,6 +18,8 @@ action. With this local admission, combined-family get/build retain exactly
 the administrative complete target and the explicit origin-inhabitation
 condition. Unit rules remain outside the result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

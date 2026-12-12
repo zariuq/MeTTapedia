@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Uniform.ExecutableQueryRules
-import Mettapedia.Languages.MeTTa.PeTTa.EvalOnTheStep
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.ExecutableQueryRules
+public import Mettapedia.Languages.MeTTa.PeTTa.EvalOnTheStep
 
 /-!
 # PeTTa evaluation by a finite program of Transform rules
@@ -15,6 +17,9 @@ every bounded run, including completion, a primitive fault, and running out
 of fuel. The support conditions are those of the existing store encoding.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.ExecutableOnTheStep
@@ -27,10 +32,10 @@ open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.
 open ConfigurationEncoding (encode decode decode_encode cellSupportAfter transition_support)
 open ConfigurationLanguageDef (language relationEnv)
 
-private def checked :=
+def checked :=
   (ExecutableQueryRules.compile EvalOnTheStep.inputs language).toOption
 
-private theorem checked_isSome : checked.isSome = true := by
+theorem checked_isSome : checked.isSome = true := by
   obtain ⟨relational, authored, _⟩ := EvalOnTheStep.evaluator_compiles
   obtain ⟨schemas, compiled, _⟩ := ExecutableQueryRules.compile_complete authored
   rw [checked, compiled]
@@ -95,14 +100,14 @@ theorem head_successor (program : SpaceSemantics.Program) (before : Eval.Configu
       rw [computed]
       rfl
 
-private def terminal (configuration : Eval.Configuration) : Option Eval.Outcome :=
+def terminal (configuration : Eval.Configuration) : Option Eval.Outcome :=
   match configuration.control, configuration.frames with
   | .returned answers, [] =>
       some (.complete configuration.state answers configuration.input configuration.output)
   | .fault fault, _ => some (.fault fault configuration)
   | _, _ => none
 
-private def drive (next : Pattern → Option Pattern) : ℕ → Pattern → Option Eval.Outcome
+def drive (next : Pattern → Option Pattern) : ℕ → Pattern → Option Eval.Outcome
   | 0, row => (decode row).map fun configuration =>
       (terminal configuration).getD (.exhausted configuration)
   | fuel + 1, row =>

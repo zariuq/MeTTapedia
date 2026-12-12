@@ -1,4 +1,9 @@
-import MeTTailCore
+module
+
+public import MeTTailCore
+
+
+@[expose] public section
 
 namespace Algorithms.MeTTa.Simple.Semantics.TranslatorOps
 
@@ -34,7 +39,7 @@ def hasHead (heads : List String) (head : String) : Bool :=
   heads.contains head
 
 mutual
-private def renameFVarsWith (tag : String) : Pattern → Pattern
+def renameFVarsWith (tag : String) : Pattern → Pattern
   | .fvar x => .fvar (tag ++ x)
   | .bvar n => .bvar n
   | .apply ctor args =>
@@ -50,7 +55,7 @@ private def renameFVarsWith (tag : String) : Pattern → Pattern
   | .subst body repl => .subst (renameFVarsWith tag body) (renameFVarsWith tag repl)
   | .collection ct elems rest => .collection ct (renameFVarsWithList tag elems) rest
 
-private def renameFVarsWithList (tag : String) : List Pattern → List Pattern
+def renameFVarsWithList (tag : String) : List Pattern → List Pattern
   | [] => []
   | x :: xs => renameFVarsWith tag x :: renameFVarsWithList tag xs
 end
@@ -68,7 +73,7 @@ private theorem renameFVarsWith_apply_head_noDollar (tag : String) (ctor : Strin
       .apply ctor (renameFVarsWithList tag args) := by
   simp [renameFVarsWith, hND]
 
-private def unwrapQuote : Pattern → Pattern
+def unwrapQuote : Pattern → Pattern
   | .apply "quote" [q] => q
   | p => p
 

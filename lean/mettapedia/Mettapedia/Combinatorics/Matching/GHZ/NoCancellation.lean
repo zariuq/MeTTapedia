@@ -1,15 +1,17 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.GHZ.Configurations
-import Mettapedia.Combinatorics.Matching.GHZ.MatchingSum
-import Mettapedia.Combinatorics.Matching.GHZ.Separation
-import Mettapedia.Combinatorics.Matching.GHZ.StarStructure
-import Mettapedia.Combinatorics.Matching.GHZ.MinimalSupport
-import Mettapedia.Combinatorics.Matching.GHZ.HardCase
-import Mettapedia.Combinatorics.Matching.Crossing
-import Mettapedia.Combinatorics.Matching.Hall
-import Mettapedia.Combinatorics.Matching.Nonvanishing
-import Mettapedia.Combinatorics.Matching.Restriction
-import Mettapedia.Combinatorics.Matching.FourVertices
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.GHZ.Configurations
+public import Mettapedia.Combinatorics.Matching.GHZ.MatchingSum
+public import Mettapedia.Combinatorics.Matching.GHZ.Separation
+public import Mettapedia.Combinatorics.Matching.GHZ.StarStructure
+public import Mettapedia.Combinatorics.Matching.GHZ.MinimalSupport
+public import Mettapedia.Combinatorics.Matching.GHZ.HardCase
+public import Mettapedia.Combinatorics.Matching.Crossing
+public import Mettapedia.Combinatorics.Matching.Hall
+public import Mettapedia.Combinatorics.Matching.Nonvanishing
+public import Mettapedia.Combinatorics.Matching.Restriction
+public import Mettapedia.Combinatorics.Matching.FourVertices
 
 /-!
 # Krenn–Gu consequences of forced matching contributions
@@ -32,6 +34,8 @@ equations into a statement about three weighted graphs, one per colour -- no liv
 colours at its two ends, though a pair may still carry weight in more than one colour: the
 whole-set sums are non-zero, and every non-constant partition kills one of the three factors.
 -/
+
+@[expose] public section
 
 namespace GHZ.NoCancellation
 

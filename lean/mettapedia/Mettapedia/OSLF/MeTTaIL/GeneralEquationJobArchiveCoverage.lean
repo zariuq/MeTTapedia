@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobSemanticCoverage
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationPremiseOrder
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobSemanticCoverage
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationPremiseOrder
 
 /-!
 # Semantic coverage of completed archived equation jobs
@@ -9,6 +11,9 @@ drained job, including its ordered premise history and matching trace. A
 reachable settled snapshot agrees with that explicit completion strategy;
 the theorem does not grant completeness to an arbitrary empty state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

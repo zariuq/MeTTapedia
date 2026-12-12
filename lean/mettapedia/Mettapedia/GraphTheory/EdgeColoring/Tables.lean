@@ -1,5 +1,7 @@
-import Mettapedia.GraphTheory.EdgeColoring.Completion
-import Mettapedia.GraphTheory.FiniteReachability
+module
+
+public import Mettapedia.GraphTheory.EdgeColoring.Completion
+public import Mettapedia.GraphTheory.FiniteReachability
 
 /-!
 # Edge colourings of listed graphs, decided by tables
@@ -20,6 +22,8 @@ lie in different two-coloured components (`not_sameKempeComponent`).  This turns
 statements about the Kempe classes of concrete edge colourings into finite checks that the
 kernel can evaluate.
 -/
+
+@[expose] public section
 
 namespace SimpleGraph
 

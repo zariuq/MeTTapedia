@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveGeneratedSymbolRange
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEntryCoordinates
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveGeneratedSymbolRange
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEntryCoordinates
 
 /-!
 # Replaying a symbolic reply at an installed typed receiver
@@ -8,6 +10,8 @@ The receiver installed at invocation owns the return demand and the
 saved template. A completed reply supplies its actual scope exit and
 the address read at that exit. Neither is chosen by replay.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -43,7 +47,7 @@ theorem call_range_demand_supported (call : Call) : (ReturnDemand.ofCall call ca
   · exact List.mem_append_right _ (List.mem_append_right _ (List.mem_append_right _ (List.mem_append_left _ live)))
   · exact call.input_supported parent
 
-private theorem projected_symbol {cursor : Cursor} {shared : HERawFunctionFrames.SharedScopes}
+protected theorem projected_symbol {cursor : Cursor} {shared : HERawFunctionFrames.SharedScopes}
     {frame kept : Frame} {schedule : Schedule} {subject : String} {projected : Value}
     (exit : cursor.Exits shared frame schedule (.symbol subject) projected kept) : projected = .symbol subject := by
   unfold Cursor.Exits at exit
@@ -54,6 +58,7 @@ private theorem projected_symbol {cursor : Cursor} {shared : HERawFunctionFrames
       | returnToParent _ exposes _ _ =>
         simpa only [RawBindingScopeExit.expose,Value.substitute] using ((RawBindingScopeExit.exposes_iff ..).mp exposes).symm
     · exact exit.elim
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies (projected_symbol)
 
 private theorem result_slot_symbol (binder subject : String) : resultSlot binder (.symbol subject) = .symbol subject := by
   change (match RawBindingReadout.resolve [(binder,.assigned (.symbol subject))] ⟨[],binder⟩ with
@@ -71,13 +76,14 @@ private theorem result_slot_symbol (binder subject : String) : resultSlot binder
 def symbolicReturnArgs (call : Call) (space : GroundedValue) (symbol : String) : Args :=
   ⟨call.reduced,.symbol symbol,.ofAtom call.range,space⟩
 
-private theorem decode_installed_symbol (call : Call) (space token : GroundedValue) (entry : Supply)
+protected theorem decode_installed_symbol (call : Call) (space token : GroundedValue) (entry : Supply)
     (visible : List String) (subject : String) :
     let installed := prepareTypedRange space token entry visible call
     let decoded : Resumption := ⟨symbolicReturnArgs call space subject,installed.allocation.names.returned,token⟩
     resumeResumption installed.saved (.symbol subject) = some decoded := by
   simpa only [prepareTypedRange,symbolicReturnArgs,result_slot_symbol] using
     resume_allocated_with_return entry visible call space token (.symbol subject)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies (decode_installed_symbol)
 
 variable {Context Parent World : Type} [DecidableEq Parent]
 

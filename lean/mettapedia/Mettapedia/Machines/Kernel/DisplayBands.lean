@@ -1,4 +1,6 @@
-import Mathlib.Data.Nat.Basic
+module
+
+public import Mathlib.Data.Nat.Basic
 
 /-!
 # Reusing a Display run across a band
@@ -8,6 +10,8 @@ edges determine the band. Only layers covering that band contribute
 horizontal edges. This theory treats layer selection and leaves pixel
 shading and scanout to the native compositor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

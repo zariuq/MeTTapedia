@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.Linearizability
+module
+
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.Linearizability
 
 /-!
 # Herlihy's universal construction
@@ -29,6 +31,8 @@ wait-free, linearizable implementation for any number `n` of processes.
 * **Wait-freedom (`OnTrack`, `rank`, `universal_waitFree`)**: every announced operation has a safe
   slot `k ≡ j (mod n)` (`Safe`, `Inv.proposalOf_safe`) and a strictly decreasing rank toward return.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

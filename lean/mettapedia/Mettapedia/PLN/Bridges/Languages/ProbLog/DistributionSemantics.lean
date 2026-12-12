@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Evidence.PLNJointEvidence
-import Mettapedia.PLN.Evidence.PLNJointEvidenceProbability
+module
+
+public import Mettapedia.PLN.Evidence.PLNJointEvidence
+public import Mettapedia.PLN.Evidence.PLNJointEvidenceProbability
 
 /-!
 # ProbLog Distribution Semantics → WM Correspondence
@@ -45,6 +47,8 @@ programs, SLD resolution, knowledge compilation to BDD/SDD). It formalizes only
 the *semantic* layer: the weighted-world measure and its correspondence to WM.
 The syntactic→semantic compilation is left as future work.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Languages.ProbLog.DistributionSemantics
 

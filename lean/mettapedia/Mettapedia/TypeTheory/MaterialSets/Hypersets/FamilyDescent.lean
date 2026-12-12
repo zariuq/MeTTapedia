@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DependentFamilySectionDescent
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Presentations
+module
+
+public import Mettapedia.TypeTheory.DependentFamilySectionDescent
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Presentations
 
 /-!
 # Dependent families and sections over hyperset presentations
@@ -20,6 +22,8 @@ The duplicated-child controls distinguish a descending constant Boolean
 family from an edge-sensitive section of that family, and from an edge-sensitive
 family with inhabited and empty fibres.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

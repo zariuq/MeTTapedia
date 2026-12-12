@@ -1,5 +1,7 @@
-import Mettapedia.Machines.LiveRegionAdmission
-import Mettapedia.GSLT.Contracts.RelyGuaranteeClaims
+module
+
+public import Mettapedia.Machines.LiveRegionAdmission
+public import Mettapedia.GSLT.Contracts.RelyGuaranteeClaims
 
 /-!
 # Read-certificate stability as a region rely condition
@@ -14,6 +16,8 @@ Keys must include the relevant owner, definition, profile and scope identities
 when those affect execution. Exact value comparison is not a claim that a
 hash or an unqualified revision number suffices. Native atomicity is separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

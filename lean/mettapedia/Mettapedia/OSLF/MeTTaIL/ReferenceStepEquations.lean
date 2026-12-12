@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.MeTTaIL.CanonicalTyping
-import Mathlib.Data.List.Sublists
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
-import Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CanonicalTyping
+public import Mathlib.Data.List.Sublists
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
+public import Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution
 
 /-!
 # The reference relation modulo equations
@@ -28,6 +30,9 @@ metavariable under its capture binders on both sides), this is the canonical rel
 modulo equations (`stepModuloEquations_iff`). On an equation-free language, equivalence is equality
 (`equivalent_iff_eq_of_isEquationFree`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

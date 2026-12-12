@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.SourceSyntax
-import Algorithms.MeTTa.Simple.Parser
+module
+
+public import Mettapedia.Machines.TIsa.SourceSyntax
+public meta import Mettapedia.Machines.TIsa.SourceSyntax
+public import Algorithms.MeTTa.Simple.Parser
+public meta import Algorithms.MeTTa.Simple.Parser
 
 /-!
 # Checked structural decoding of the t-ISA source spelling
@@ -13,6 +17,9 @@ admission retain separate contracts. Runtime probes exercise the text reader.
 UNINIT remains source data, but has no C printer spelling today; encoding that
 annotation declines rather than silently inventing a type.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false

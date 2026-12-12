@@ -1,8 +1,10 @@
-import Mettapedia.Computability.PNP.ExactZABExtractorCollisionObstruction
-import Mettapedia.Computability.PNP.ExactZABFeatureERMRoute
-import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteFamilies
-import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteTargets
-import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteRecovery
+module
+
+public import Mettapedia.Computability.PNP.ExactZABExtractorCollisionObstruction
+public import Mettapedia.Computability.PNP.ExactZABFeatureERMRoute
+public import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteFamilies
+public import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteTargets
+public import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteRecovery
 
 /-!
 # P vs NP crux: exact ZAB visible collision core
@@ -13,6 +15,8 @@ noninjective `zfeat` prevents surjectivity onto the full exact visible rule
 class. It also records the invariance consequences for exact and shared exact
 ZAB realization predicates.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 section Core

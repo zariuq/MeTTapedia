@@ -1,4 +1,8 @@
-import Mettapedia.CognitiveArchitecture.Agent.WorldStateCore
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+meta import MeTTailCore.Tools.EnumIndex
+public import Mettapedia.CognitiveArchitecture.Agent.WorldStateCore
 
 /-!
 # Goal Commitment as a Witnessed Trace Discipline
@@ -19,6 +23,8 @@ cannot occur without such a witness; it does not pretend to prove that the
 epistemic policy is infallible.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.CognitiveArchitecture.Agent.GoalCommitment
 
 open Mettapedia.CognitiveArchitecture.Agent.WorldState
@@ -28,13 +34,15 @@ inductive DropReason where
   | achieved
   | impossible
   | justificationEnded
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.GoalCommitment.DropReason
+derive_enum_index _root_.Mettapedia.CognitiveArchitecture.Agent.GoalCommitment.DropReason
 
 /-- A discharge decision carries a reference to its supporting evidence. -/
 structure DropWitness (EvidenceRef : Type _) where
   reason : DropReason
   evidence : EvidenceRef
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.GoalCommitment.DropWitness
+deriving instance DecidableEq for _root_.Mettapedia.CognitiveArchitecture.Agent.GoalCommitment.DropWitness
 
 /-- Per-goal commitment state.  Discharge retains its reason and evidence
 instead of silently deleting the goal. -/
@@ -42,7 +50,8 @@ inductive Status (EvidenceRef : Type _) where
   | inactive
   | active
   | discharged (witness : DropWitness EvidenceRef)
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.GoalCommitment.Status
+deriving instance DecidableEq for _root_.Mettapedia.CognitiveArchitecture.Agent.GoalCommitment.Status
 
 /-- Events understood by the commitment layer.  There is deliberately no
 unwitnessed `drop` constructor. -/
@@ -50,7 +59,8 @@ inductive Event (EvidenceRef : Type _) where
   | adopt
   | discharge (witness : DropWitness EvidenceRef)
   | unrelated
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.GoalCommitment.Event
+deriving instance DecidableEq for _root_.Mettapedia.CognitiveArchitecture.Agent.GoalCommitment.Event
 
 /-- One goal-local commitment transition. -/
 def step {EvidenceRef : Type _} :
@@ -110,7 +120,8 @@ theorem unrelated_trace_stutters
 status. -/
 inductive CommitmentQuery where
   | status
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.GoalCommitment.CommitmentQuery
+derive_enum_index _root_.Mettapedia.CognitiveArchitecture.Agent.GoalCommitment.CommitmentQuery
 
 def answer {EvidenceRef : Type _}
     (status : Status EvidenceRef) (_ : CommitmentQuery) : Status EvidenceRef :=

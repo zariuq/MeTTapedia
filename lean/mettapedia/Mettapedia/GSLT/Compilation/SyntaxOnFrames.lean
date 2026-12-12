@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.BindingSignature
-import Mettapedia.OSLF.Syntax.SignatureMorphism
-import Mettapedia.OSLF.Syntax.SyntacticTermPresheaf
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Frames
+module
+
+public import Mettapedia.GSLT.LanguageDef.BindingSignature
+public import Mettapedia.OSLF.Syntax.SignatureMorphism
+public import Mettapedia.OSLF.Syntax.SyntacticTermPresheaf
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Frames
 
 /-!
 # The syntax of a language as Transform frames
@@ -16,6 +18,9 @@ term presheaves are naturally isomorphic along that equivalence. This
 compares the independently derived binding signatures, including
 constructor membership and the arities below binders.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -56,7 +61,7 @@ def frames (language : LanguageDef) :
 variable {left middle right : LanguageDef}
 
 /-- Transport a constructor occurrence to a language with the same grammar. -/
-private def copyOperator (same : left.terms = right.terms) :
+def copyOperator (same : left.terms = right.terms) :
     {sort : TypeExpr} → Operator left sort → Operator right sort
   | _, .constructor rule member ordinary parameters =>
       .constructor rule (same ▸ member) ordinary parameters

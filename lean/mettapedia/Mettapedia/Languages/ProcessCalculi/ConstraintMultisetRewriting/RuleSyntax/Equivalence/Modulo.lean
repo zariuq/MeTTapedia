@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Congruence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.CheckAccepts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Congruence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.CheckAccepts
 
 /-!
 # States equivalent modulo the knowledge are congruent, given the same support
@@ -30,6 +32,8 @@ equal at every solution of the knowledge, and the same support.
   the same solutions and are separated by a program with one fresh unknown and a context that names
   `y` (`AtOneFrame.support_separates`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

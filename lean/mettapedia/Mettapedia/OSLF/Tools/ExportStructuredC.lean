@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.StructuredC
+module
+
+public import Mettapedia.GSLT.LanguageDef.StructuredC
+
+
+@[expose] public section
 
 def main (arguments : List String) : IO UInt32 := do
   match arguments with

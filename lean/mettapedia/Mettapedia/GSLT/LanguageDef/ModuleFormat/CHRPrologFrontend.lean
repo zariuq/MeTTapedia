@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologLowering
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.PrologSourceFrontend
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologLowering
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.PrologSourceFrontend
 
 /-! CHR source enters through the ordinary retained syntax boundary. The
 program packet is replayed before its sentence packets use the existing
@@ -9,6 +11,9 @@ lexer reads as layout only. Reading does not execute directives, queries or
 CHR rules. Forest completeness is a separate source-catalogue obligation; for
 a catalogue the certified verifier accepts, `CHRSourceCoverage` shows that
 every selected interpretation of the source is read to the same program. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

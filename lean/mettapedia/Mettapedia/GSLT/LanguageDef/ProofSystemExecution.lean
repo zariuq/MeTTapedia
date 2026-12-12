@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ProofSystems
-import Mettapedia.Computability.StackMachineComposition
-import Mathlib.Computability.TuringMachine.Computable
+module
+
+public import Mettapedia.GSLT.LanguageDef.ProofSystems
+public import Mettapedia.Computability.StackMachineComposition
+public import Mathlib.Computability.TuringMachine.Computable
 
 /-!
 # Operational realizations of proof-certificate translations
@@ -29,6 +31,9 @@ wall-clock performance assertion. `ExecutedDispatch` realizes optional operation
 through a consumed finite status cell; refused inputs never enter the inner
 program, and successful input bodies are handed over without re-encoding.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -285,7 +290,7 @@ def restore_run (rename : Γ → Γ) (temporary input : List Γ) (state : Option
       have joined := EvalsToInTime.trans _ 1 (tail.length + 1) _ _ _ first rest
       simpa using joined
 
-private theorem init_eq (rename : Γ → Γ) (word : List Γ) :
+theorem init_eq (rename : Γ → Γ) (word : List Γ) :
     initList (machine rename) word = config rename (some false) none word [] := by
   simp only [initList, config, machine]
   congr 1
@@ -295,7 +300,7 @@ private theorem init_eq (rename : Γ → Γ) (word : List Γ) :
     rfl
   · simp
 
-private theorem halt_eq (rename : Γ → Γ) (word : List Γ) :
+theorem halt_eq (rename : Γ → Γ) (word : List Γ) :
     haltList (machine rename) word = config rename none none word [] := by
   simp only [haltList, config, machine]
   congr 1
@@ -645,7 +650,7 @@ def compare_run (left right : List Bool) (state : Option Symbol × Bool) :
         have enlarged := within joined bound
         cases left <;> cases head <;> simpa using enlarged
 
-private theorem init_eq (left right : List Bool) :
+theorem init_eq (left right : List Bool) :
     initList machine (input left right) = config (some .scan) (none, true) (input left right) [] [] := by
   simp only [initList, machine, config]
   congr 1
@@ -655,7 +660,7 @@ private theorem init_eq (left right : List Bool) :
   · simp
   · simp
 
-private theorem halt_eq (value : Bool) :
+theorem halt_eq (value : Bool) :
     haltList machine [.bit value] = config none (none, true) [.bit value] [] [] := by
   simp only [haltList, machine, config]
   congr 1

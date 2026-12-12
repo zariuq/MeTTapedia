@@ -1,6 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenApplication
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenApplication
+public meta import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenApplication
 
 /-! # Open rule programs with ordered premise occurrences -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

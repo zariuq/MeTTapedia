@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.HostedAnswerReadings
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.HostedAnswerReadings
 
 /-!
 # Real answer occurrences, dead helpers and absent labels
@@ -8,6 +10,9 @@ The existing source observer can also inspect the label of an absent occurrence;
 invariant deliberately rejects that ghost. This distinguishes the presence premise of the adapter
 law from the semantic equation for labels alone.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,7 @@
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Tactic
 
 /-!
 # Static admission for witness search with depth pruning
@@ -14,6 +17,8 @@ of an ordered first answer. It is a finite syntax model, not a correspondence
 proof for a native opcode scanner, recursion, or abstract numeric totality.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.SearchPruningAdmission
@@ -27,19 +32,22 @@ inductive Search (A : Type u) (E : Type v) where
   | delay (body : Search A E)
   | effect (event : E) (body : Search A E)
   | raise
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.SearchPruningAdmission.Search
+deriving instance DecidableEq for _root_.Mettapedia.Machines.SearchPruningAdmission.Search
 
 inductive Outcome (A : Type u) where
   | absent
   | found (value : A)
   | raised
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.SearchPruningAdmission.Outcome
+deriving instance DecidableEq for _root_.Mettapedia.Machines.SearchPruningAdmission.Outcome
 
 structure Result (A : Type u) (E : Type v) where
   events : List E
   outcome : Outcome A
   cutoff : Bool
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.SearchPruningAdmission.Result
+deriving instance DecidableEq for _root_.Mettapedia.Machines.SearchPruningAdmission.Result
 
 variable {A : Type u} {E : Type v}
 

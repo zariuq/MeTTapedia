@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSampleKernelFrontier
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedBlendObstructionSelfCompatibility
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSampleKernelFrontier
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedBlendObstructionSelfCompatibility
 
 /-!
 # Diagonal Sample-Kernel Mass Obstruction
@@ -7,6 +9,8 @@ import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedBlendObstru
 This module was split out of `WindowedColeHopfHeatSampleKernelObstruction.lean`
 to keep the diagonal sample-kernel route obstruction organized by theorem pair.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

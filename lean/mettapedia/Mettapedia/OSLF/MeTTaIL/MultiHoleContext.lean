@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.DerivedContexts
-import Mathlib.Data.List.Nodup
-import Mathlib.Logic.Function.Basic
+module
+
+public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+public import Mathlib.Data.List.Nodup
+public import Mathlib.Logic.Function.Basic
 
 /-!
 # Patterns with several holes
@@ -17,6 +19,8 @@ names one hole, and filling agrees with the existing plugging in both cases.
 
 A context is linear when every index names exactly one hole.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

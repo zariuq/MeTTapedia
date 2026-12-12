@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingEquationEquivalence
-import Mettapedia.OSLF.Syntax.CategoricalContextualEquationSoundness
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingEquationEquivalence
+public import Mettapedia.OSLF.Syntax.CategoricalContextualEquationSoundness
 
 /-!
 # Contextual satisfaction preserves the authored model category
@@ -9,6 +11,9 @@ authored presentations it is equivalent to the original global satisfaction
 contract. This comparison retains the underlying binding interpretation and
 every assignment-preserving map, including noninvertible maps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

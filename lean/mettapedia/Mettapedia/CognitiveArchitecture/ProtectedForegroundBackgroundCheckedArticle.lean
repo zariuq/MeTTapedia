@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.ForegroundBackgroundParallelWave
-import Mettapedia.CognitiveArchitecture.ProtectedMindAgentWave
+module
+
+public import Mettapedia.CognitiveArchitecture.ForegroundBackgroundParallelWave
+public import Mettapedia.CognitiveArchitecture.ProtectedMindAgentWave
 
 /-!
 # Protected foreground/background articles through qualified checking
@@ -25,6 +27,9 @@ Formerly `Mettapedia.CognitiveArchitecture.ProtectedForegroundBackgroundNIKArtic
 The namespace was `Mettapedia.CognitiveArchitecture.ProtectedForegroundBackgroundNIKArticle`; it is now `Mettapedia.CognitiveArchitecture.ProtectedForegroundBackgroundCheckedArticle`.
 Renamed declarations: `useful_protected_article_defaultNIK_accepts` → `useful_protected_article_submissionProfile_accepts`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

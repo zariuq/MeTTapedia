@@ -1,11 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.SortedEquationInstance
-import Mettapedia.GSLT.LanguageDef.RestAwareChecker
-import Mettapedia.GSLT.LanguageDef.ContextSupport
-import Mettapedia.GSLT.LanguageDef.ClosedSchemaInstantiation
-import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecorationBinding
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaInstantiationObjects
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalProjection
-import Mettapedia.OSLF.MeTTaIL.BindingAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.SortedEquationInstance
+public import Mettapedia.GSLT.LanguageDef.RestAwareChecker
+public import Mettapedia.GSLT.LanguageDef.ContextSupport
+public import Mettapedia.GSLT.LanguageDef.ClosedSchemaInstantiation
+public import Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecorationBinding
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaInstantiationObjects
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalProjection
+public import Mettapedia.OSLF.MeTTaIL.BindingAgreement
 
 /-!
 # Sorted rewriting: rule instances that respect the rule's own typing
@@ -59,6 +61,9 @@ context (`ObjectTerm`); its equations are the typed steps between carrier terms
 (`objectEquations_iff`); its rewrites are the sorted step modulo those equations
 (`objectGSLT`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -114,9 +119,9 @@ structure StepPremiseTyping (language : LanguageDef) (scope : BinderScope)
 /-- **A typing of one premise** of a rule with type context `typeContext` and
 binder scope `scope`, against the relation signatures `signatures`; a step
 premise is typed at the binders `bound` above its endpoints, which the other
-premises do not read.  A scoped step premise is typed on its endpoints, as a
-congruence premise is; the step reads neither its declared binders nor its
-declared result type, and fires only at the root.  A universal premise over a
+premises do not read. An explicit scoped step premise is typed at its declared
+result sort. The root-only sorted judgment below runs it when its local binder
+list is empty.  A universal premise over a
 collection declared at `.collection kind elementType` types its body with the
 parameter declared at `elementType`, its scope that of the collection. -/
 inductive PremiseTyping (language : LanguageDef) (signatures : List LogicRelationDecl)
@@ -127,8 +132,8 @@ inductive PremiseTyping (language : LanguageDef) (signatures : List LogicRelatio
       StepPremiseTyping language scope typeContext bound type source target →
       PremiseTyping language signatures scope typeContext bound (.congruence source target)
   | scopedStep {typeContext : List (String × TypeExpr)} {bound : List TypeExpr}
-      {step : ScopedStepPremise} {type : TypeExpr} :
-      StepPremiseTyping language scope typeContext bound type step.source step.target →
+      {step : ScopedStepPremise} :
+      StepPremiseTyping language scope typeContext bound step.resultType step.source step.target →
       PremiseTyping language signatures scope typeContext bound (.scopedStep step)
   | relationQuery {typeContext : List (String × TypeExpr)} {bound : List TypeExpr}
       {relation : String} {arguments : List Pattern} {argTypes : List TypeExpr} :
@@ -338,11 +343,11 @@ private theorem representation_applyBindingsScoped (depth : Nat) :
           (applyBindingsScoped lhs bindings depth pattern)
   | .simple _ _, _, _ => trivial
   | .abstractionNamed binderName bodyName type, pattern, represented => by
-      obtain ⟨body, rfl⟩ :=
+      obtain ⟨_, body, rfl⟩ :=
         (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp represented
       simp [applyBindingsScoped, MatchesParameterRepresentation]
   | .multiAbstractionNamed binderNames bodyName type, pattern, represented => by
-      obtain ⟨arity, body, rfl⟩ :=
+      obtain ⟨arity, _, body, rfl⟩ :=
         (matchesParameterRepresentation_multiAbstractionNamed_iff _ _ _ _).mp represented
       simp [applyBindingsScoped, MatchesParameterRepresentation]
 
@@ -654,10 +659,10 @@ mutual
         mergeBindings bindings premiseBindings = some result →
         SortedPremiseAt base language free fuel bindings (.congruence source target) result
     | scopedRoot {fuel : Nat} {bindings premiseBindings result : Bindings}
-        {step : ScopedStepPremise} {candidate : Pattern} {bound : List TypeExpr}
-        {type : TypeExpr} :
+        {step : ScopedStepPremise} {candidate : Pattern} {bound : List TypeExpr} :
         step.binders = [] →
-        SortedStepAt base language free fuel bound type
+        OpenPatternWellSorted language free bound step.resultType (applyBindings bindings step.source) →
+        SortedStepAt base language free fuel bound step.resultType
           (applyBindings bindings step.source) candidate →
         premiseBindings ∈ matchPattern step.target candidate →
         mergeBindings bindings premiseBindings = some result →
@@ -766,7 +771,7 @@ theorem SortedStepAt.stepAt {base : BasePremiseEvaluator} {language : LanguageDe
         | scopedStep _ =>
             intro _ _ evidence
             cases evidence with
-            | scopedRoot root inner matched merged =>
+            | scopedRoot root _ inner matched merged =>
                 exact .scopedRoot root (inductionHypothesis inner) matched merged
         | forAll _ _ _ bodyHypothesis =>
             intro _ _ evidence
@@ -1233,7 +1238,8 @@ def checkPremiseTyping (language : LanguageDef) (signatures : List LogicRelation
         source.hasCanonicalBinderMetadata &&
         checkScopedHasType language (captureContext scope typeContext) bound target type
   | .scopedStep step =>
-      checkScopedHasType language (captureContext scope typeContext) bound step.source type &&
+      (type == step.resultType) &&
+        checkScopedHasType language (captureContext scope typeContext) bound step.source type &&
         step.source.hasCanonicalBinderMetadata &&
         checkScopedHasType language (captureContext scope typeContext) bound step.target type
   | .relationQuery relation arguments =>
@@ -1262,9 +1268,11 @@ theorem premiseTyping_of_check {language : LanguageDef} {signatures : List Logic
       exact .congruence ⟨checkScopedHasType_sound checked.1.1, checked.1.2,
         checkScopedHasType_sound checked.2⟩
   | scopedStep step =>
-      simp only [checkPremiseTyping, Bool.and_eq_true] at checked
-      exact .scopedStep ⟨checkScopedHasType_sound checked.1.1, checked.1.2,
-        checkScopedHasType_sound checked.2⟩
+      simp only [checkPremiseTyping, Bool.and_eq_true, beq_iff_eq] at checked
+      obtain ⟨⟨⟨same, sourceTyped⟩, canonical⟩, targetTyped⟩ := checked
+      subst type
+      exact .scopedStep ⟨checkScopedHasType_sound sourceTyped, canonical,
+        checkScopedHasType_sound targetTyped⟩
   | relationQuery relation arguments =>
       simp only [checkPremiseTyping] at checked
       split at checked
@@ -1319,21 +1327,27 @@ def checkSortedBindings (language : LanguageDef) (free : FreeTypeContext)
     (bound : List TypeExpr) (scope : BinderScope) (typeContext : List (String × TypeExpr))
     (bindings : Bindings) : Bool :=
   typeContext.all fun entry =>
-    RestAwareTyping.checkSchemaHasType language free (scope entry.1 ++ bound)
-        (applyBindings bindings (.fvar entry.1)) entry.2 &&
-      (applyBindings bindings (.fvar entry.1)).hasCanonicalBinderMetadata &&
-      isObjectPattern (applyBindings bindings (.fvar entry.1))
+    checkOpenPatternWellSorted language free (scope entry.1 ++ bound) entry.2
+      (applyBindings bindings (.fvar entry.1))
+
+theorem checkSortedBindings_eq_true_iff {language : LanguageDef} {free : FreeTypeContext}
+    {bound : List TypeExpr} {scope : BinderScope} {typeContext : List (String × TypeExpr)}
+    {bindings : Bindings} :
+    checkSortedBindings language free bound scope typeContext bindings = true ↔
+      SortedBindings language free bound scope typeContext bindings := by
+  rw [checkSortedBindings, List.all_eq_true]
+  constructor
+  · intro checked name type member
+    exact checkOpenPatternWellSorted_sound (checked (name, type) member)
+  · intro sorted entry member
+    exact checkOpenPatternWellSorted_complete (sorted entry.1 entry.2 member)
 
 theorem sortedBindings_of_check {language : LanguageDef} {free : FreeTypeContext}
     {bound : List TypeExpr} {scope : BinderScope} {typeContext : List (String × TypeExpr)}
     {bindings : Bindings}
     (checked : checkSortedBindings language free bound scope typeContext bindings = true) :
-    SortedBindings language free bound scope typeContext bindings := by
-  intro name type member
-  have entry := List.all_eq_true.mp checked (name, type) member
-  simp only [Bool.and_eq_true] at entry
-  have typed := (RestAwareTyping.checkSchemaHasType_sound entry.1.1).forget
-  exact ⟨typed, entry.1.2, entry.2, typed.isWellScopedAt⟩
+    SortedBindings language free bound scope typeContext bindings :=
+  checkSortedBindings_eq_true_iff.mp checked
 
 /-- Check that every rest of a pattern is bound to a collection value. -/
 def checkRestsSpliced (pattern : Pattern) (bindings : Bindings) : Bool :=
@@ -1360,6 +1374,13 @@ theorem restsSpliced_of_check {pattern : Pattern} {bindings : Bindings}
   | multiLambda _ _ _ => simp
   | subst _ _ => simp
 
+theorem checkRestsSpliced_eq_true_iff {pattern : Pattern} {bindings : Bindings} :
+    checkRestsSpliced pattern bindings = true ↔ RestsSpliced pattern bindings := by
+  refine ⟨restsSpliced_of_check, fun spliced => List.all_eq_true.mpr ?_⟩
+  intro name member
+  obtain ⟨kind, elements, value⟩ := spliced name member
+  rw [value]
+
 /-! ## Helpers of the plain applier -/
 
 section PlainApplier
@@ -1372,12 +1393,12 @@ private theorem representation_applyBindings :
         MatchesParameterRepresentation parameter (applyBindings bindings pattern)
   | .simple _ _, _, _ => trivial
   | .abstractionNamed binderName bodyName type, pattern, represented => by
-      obtain ⟨body, rfl⟩ :=
+      obtain ⟨_, body, rfl⟩ :=
         (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp represented
       rw [applyBindings]
       simp [MatchesParameterRepresentation]
   | .multiAbstractionNamed binderNames bodyName type, pattern, represented => by
-      obtain ⟨arity, body, rfl⟩ :=
+      obtain ⟨arity, _, body, rfl⟩ :=
         (matchesParameterRepresentation_multiAbstractionNamed_iff _ _ _ _).mp represented
       rw [applyBindings]
       simp [MatchesParameterRepresentation]
@@ -1854,5 +1875,134 @@ theorem stepModuloSortedEquations_of_objectStep {base : BasePremiseEvaluator}
   obtain ⟨redex, contractum, redexEquivalent, sortedStep, targetEquivalent⟩ := step
   exact ⟨redex.1, contractum.1, sortedEquationEquiv_of_objectEquations redexEquivalent,
     step_of_sortedStep sortedStep, sortedEquationEquiv_of_objectEquations targetEquivalent⟩
+
+section CaptureKeeping
+
+variable {language : LanguageDef} {lhs : Pattern} {scope : BinderScope} {typeContext : List (String × TypeExpr)}
+
+/-- A use the scope-correct applier's binder convention permits stands under at least the binders its metavariable is
+captured under. -/
+theorem captureDepth_le_of_ruleUseContext {bound : List TypeExpr} {name : String} {type : TypeExpr}
+    (lookup : ruleUseContext lhs scope typeContext bound name = some type) :
+    (captureDepth name 0 lhs).all (fun captured => decide (captured ≤ bound.length)) = true := by
+  obtain ⟨use, -⟩ := ruleUseContext_eq_some lookup
+  cases captured : captureDepth name 0 lhs with
+  | none => rfl
+  | some depth =>
+      simp only [scopedUse, captured, Bool.and_eq_true, beq_iff_eq, List.isSuffixOf_iff_suffix] at use
+      simp only [Option.all_some, decide_eq_true_eq]
+      rw [← use.1]
+      exact use.2.length_le
+
+/-- The rest of a typed collection is used under at least its capture binders. -/
+theorem keepsCaptureDepthsRest {bound : List TypeExpr} {kind : CollType} {elementType : TypeExpr}
+    {rest : Option String} {path : List Nat} {elements : List Pattern}
+    (typed : ScopedRestHasType (ruleUseContext lhs scope typeContext) bound kind elementType rest) :
+    ∀ entry ∈ rest.toList.map (fun name => (⟨⟨name, .right, path ++ [elements.length],
+        Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.captureSpine 0 bound.length⟩, bound.length, some kind⟩ :
+          Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.SpineOccurrence)),
+      (captureDepth entry.occurrence.name 0 lhs).all (fun captured => decide (captured ≤ entry.depth)) = true := by
+  cases rest with
+  | none => simp
+  | some name =>
+      intro entry inside
+      simp only [Option.toList_some, List.map_cons, List.map_nil, List.mem_singleton] at inside
+      subst inside
+      exact captureDepth_le_of_ruleUseContext typed
+
+mutual
+  /-- **A pattern typed under the applier's binder convention uses each metavariable under at least its capture
+  binders.** -/
+  theorem keepsCaptureDepths :
+      ∀ {bound : List TypeExpr} {pattern : Pattern} {type : TypeExpr} {path : List Nat},
+        ScopedHasType language (ruleUseContext lhs scope typeContext) bound pattern type →
+        ∀ entry ∈ Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.spineOccurrences (fun _ => 0) .right path
+            bound.length pattern,
+          (captureDepth entry.occurrence.name 0 lhs).all (fun captured => decide (captured ≤ entry.depth)) = true
+    | _, _, _, _, .bvar _ => by simp [Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.spineOccurrences]
+    | _, _, _, _, .fvar lookup => by
+        intro entry inside
+        simp only [Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.spineOccurrences, List.mem_singleton] at inside
+        subst inside
+        exact captureDepth_le_of_ruleUseContext lookup
+    | _, _, _, path, .constructor _ _ typedArguments => by
+        simp only [Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.spineOccurrences]
+        exact keepsCaptureDepthsArguments (path := path) (index := 0) typedArguments
+    | _, _, _, path, .lambda bodyTyped => by
+        have inner := keepsCaptureDepths (path := path ++ [0]) bodyTyped
+        simp only [List.length_cons] at inner
+        simpa only [Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.spineOccurrences] using inner
+    | _, _, _, path, @ScopedHasType.multiLambda _ _ bound arity _ _ _ _ bodyTyped => by
+        have inner := keepsCaptureDepths (path := path ++ [0]) bodyTyped
+        rw [List.length_append, List.length_replicate, Nat.add_comm] at inner
+        simpa only [Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.spineOccurrences] using inner
+    | _, _, _, path, .subst bodyTyped replacementTyped => by
+        have inner := keepsCaptureDepths (path := path ++ [0]) bodyTyped
+        have outer := keepsCaptureDepths (path := path ++ [1]) replacementTyped
+        simp only [List.length_cons] at inner
+        intro entry inside
+        simp only [Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.spineOccurrences, List.mem_append] at inside
+        rcases inside with inside | inside
+        · exact inner entry inside
+        · exact outer entry inside
+    | _, _, _, path, .collection typedElements typedRest => by
+        intro entry inside
+        simp only [Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.spineOccurrences, List.mem_append] at inside
+        rcases inside with inside | inside
+        · exact keepsCaptureDepthsElements (path := path) (index := 0) typedElements entry inside
+        · exact keepsCaptureDepthsRest typedRest entry inside
+    | _, _, _, path, .collectionConstructor _ _ typedElements typedRest => by
+        intro entry inside
+        simp only [Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.spineOccurrences, List.mem_append] at inside
+        rcases inside with inside | inside
+        · exact keepsCaptureDepthsElements (path := path) (index := 0) typedElements entry inside
+        · exact keepsCaptureDepthsRest typedRest entry inside
+
+  theorem keepsCaptureDepthsArguments :
+      ∀ {bound : List TypeExpr} {arguments : List Pattern} {parameters : List TermParam} {path : List Nat}
+        {index : Nat},
+        ScopedArgumentsHaveTypes language (ruleUseContext lhs scope typeContext) bound arguments parameters →
+        ∀ entry ∈ Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.spineOccurrencesList (fun _ => 0) .right path
+            bound.length index arguments,
+          (captureDepth entry.occurrence.name 0 lhs).all (fun captured => decide (captured ≤ entry.depth)) = true
+    | _, _, _, _, _, .nil => by simp [Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.spineOccurrencesList]
+    | _, _, _, path, index, .cons _ _ typed typedRest => by
+        intro entry inside
+        simp only [Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.spineOccurrencesList, List.mem_append] at inside
+        rcases inside with inside | inside
+        · exact keepsCaptureDepths (path := path ++ [index]) typed entry inside
+        · exact keepsCaptureDepthsArguments (path := path) (index := index + 1) typedRest entry inside
+
+  theorem keepsCaptureDepthsElements :
+      ∀ {bound : List TypeExpr} {elements : List Pattern} {elementType : TypeExpr} {path : List Nat} {index : Nat},
+        ScopedElementsHaveType language (ruleUseContext lhs scope typeContext) bound elements elementType →
+        ∀ entry ∈ Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.spineOccurrencesList (fun _ => 0) .right path
+            bound.length index elements,
+          (captureDepth entry.occurrence.name 0 lhs).all (fun captured => decide (captured ≤ entry.depth)) = true
+    | _, _, _, _, _, .nil _ _ => by simp [Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.spineOccurrencesList]
+    | _, _, _, path, index, .cons typed typedRest => by
+        intro entry inside
+        simp only [Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.spineOccurrencesList, List.mem_append] at inside
+        rcases inside with inside | inside
+        · exact keepsCaptureDepths (path := path ++ [index]) typed entry inside
+        · exact keepsCaptureDepthsElements (path := path) (index := index + 1) typedRest entry inside
+end
+
+end CaptureKeeping
+
+/-- **A typed rule without premises uses every value under at least its capture binders**, so the scope-correct
+applier never needs to lower one. -/
+theorem RuleTyping.keepsCaptures {language : LanguageDef} {rule : RewriteRule} {scope : BinderScope} {type : TypeExpr}
+    (typed : RuleTyping language rule scope type) (quiet : rule.premises = []) :
+    Mettapedia.OSLF.MeTTaIL.ReferenceStep.keepsCaptures (Mettapedia.OSLF.MeTTaIL.ReferenceStep.captureSites rule)
+      rule.right = true := by
+  have sites : ∀ name, captureDepth name 0 (Mettapedia.OSLF.MeTTaIL.ReferenceStep.captureSites rule) =
+      captureDepth name 0 rule.left := by
+    intro name
+    simp only [Mettapedia.OSLF.MeTTaIL.ReferenceStep.captureSites, Mettapedia.OSLF.MeTTaIL.ReferenceStep.captureSitesOf,
+      quiet, List.foldl_nil, captureDepth, captureDepthList]
+    cases captureDepth name 0 rule.left <;> rfl
+  simp only [Mettapedia.OSLF.MeTTaIL.ReferenceStep.keepsCaptures, List.all_eq_true, sites]
+  exact keepsCaptureDepths (path := []) typed.right
 
 end Mettapedia.GSLT.LanguageDef.SortedRewriting

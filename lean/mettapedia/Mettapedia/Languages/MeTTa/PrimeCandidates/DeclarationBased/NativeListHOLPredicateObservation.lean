@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListMapComputation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeHOLFragmentDenotation
-import Mettapedia.Logic.HOL.Embedding.UniformListPredicateFamily
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListMapComputation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeHOLFragmentDenotation
+public import Mettapedia.Logic.HOL.Embedding.UniformListPredicateFamily
 
 /-!
 # HOL predicate witnesses consumed by native List computations
@@ -18,6 +20,9 @@ uses the native reduction relation, not the separate textual LanguageDef
 interpreter. Observations assert finite reachability, not trace or cost
 equivalence.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

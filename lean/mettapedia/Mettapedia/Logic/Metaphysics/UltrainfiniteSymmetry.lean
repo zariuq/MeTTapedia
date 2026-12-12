@@ -1,5 +1,7 @@
-import Mathlib.Logic.Equiv.Basic
-import Mettapedia.Logic.Metaphysics.UltrainfiniteCofinite
+module
+
+public import Mathlib.Logic.Equiv.Basic
+public import Mettapedia.Logic.Metaphysics.UltrainfiniteCofinite
 
 /-!
 # No symmetric choice of a free One
@@ -19,6 +21,8 @@ moves every ultrafilter. The proof is the shared form, with the ultrafilter as t
 
 The relation to `ObserverChoices.no_equivariant_selection` is in `UltrainfiniteSymmetryObserver`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BoundedMorphism
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BoundedMorphism
 
 /-!
 # Split morphisms
@@ -11,6 +13,9 @@ A split morphism asks nothing of the other shapes. A structure whose elements ar
 outside it, has split morphisms into the reference structure but no bounded morphism: a singleton's member is a
 payload, not an element.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.PathMap.Trie.RestrictSupportBridge
-import Mettapedia.OSLF.PathMap.Trie.MeetRefinement
-import Mettapedia.OSLF.PathMap.Trie.SubtractRefinement
-import Mettapedia.OSLF.PathMap.Trie.MeetSubtractSorted
+module
+
+public import Mettapedia.OSLF.PathMap.Trie.RestrictSupportBridge
+public import Mettapedia.OSLF.PathMap.Trie.MeetRefinement
+public import Mettapedia.OSLF.PathMap.Trie.SubtractRefinement
+public import Mettapedia.OSLF.PathMap.Trie.MeetSubtractSorted
 
 /-!
 # Meet/Subtract Support Bridge
@@ -19,6 +21,8 @@ RestrictSupportBridge.lean.
 These theorems give oracle tests for meet/subtract immediately:
 compute `pathSupport` on both sides and compare against `∩` / `\`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.Trie
 

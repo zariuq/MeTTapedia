@@ -1,6 +1,36 @@
-import Mettapedia.Machines.StoreInteraction
-import Lean.Util.CollectAxioms
-import Lean.Compiler.Old
+module
+
+public import Mettapedia.Machines.StoreInteraction
+public import Lean.Util.CollectAxioms
+public import Lean.Compiler.Old
+
+public meta import Lean.Util.CollectAxioms
+public meta import Lean.Compiler.Old
+public meta import Lean.Elab.Command
+import all Mettapedia.Machines.StoreInteraction
+import all Mettapedia.Machines.StoreInteraction.AtomicObservation
+import all Mettapedia.Machines.StoreInteraction.BranchWorlds
+import all Mettapedia.Machines.StoreInteraction.ReactivePolicies
+import all Mettapedia.Machines.StoreInteraction.ReadDelivery
+import all Mettapedia.Machines.StoreInteraction.ReferenceOrder
+import all Mettapedia.Machines.StoreInteraction.TokenPolicies
+import all Mettapedia.Machines.StoreInteraction.ValidationChoices
+import all Mettapedia.Machines.StoreInteraction.ValidationCost
+
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.AtomicFusion
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.CommitProtocol
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.ParkedWakeups
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.RematchingClaims
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.StaticFootprints
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Traces
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.ValidationPolicies
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Waves
+import all Mettapedia.Machines.Cursor.ReadScopeComposition
+import all Mettapedia.Machines.Cursor.JoinOrderProfiles
+import all Mettapedia.Machines.Cursor.ReadAdmissionProfiles
+import all Mettapedia.GSLT.OpenEnded.ChaoticIteration
+
+@[expose] public section
 
 open Lean Elab Command
 

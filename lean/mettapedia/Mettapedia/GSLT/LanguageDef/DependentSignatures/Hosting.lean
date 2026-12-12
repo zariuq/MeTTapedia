@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.Receipts
-import Mettapedia.GSLT.Compilation.OSLFReferenceOnTheStep
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.PatternCodec
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.Receipts
+public import Mettapedia.GSLT.Compilation.OSLFReferenceOnTheStep
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.PatternCodec
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
 
 /-!
 # Hosting checked dependent steps on Transform
@@ -12,6 +14,9 @@ substitution and conversion. Each accepted receipt contributes its computed
 target only at its own source. A complete finite derivation uses finitely
 many receipts. No bound on proof search is needed for that existential claim.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

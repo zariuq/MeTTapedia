@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.DelegatedReads
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.KernelCommit
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.SerializedPublication.RevisionValidation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.DelegatedReads
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RegionPermissions.KernelCommit
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.SerializedPublication.RevisionValidation
 
 /-!
 # The shared case of read polarity, on the runtime's revision protocol
@@ -42,6 +44,9 @@ The interaction kernel validates by one revision per scanned space
 `send` to the other subject, an owner's transaction that read the absence at name `0` validated by
 the revision, and the other's make at name `0`: all the hypotheses hold, and the theorem applies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

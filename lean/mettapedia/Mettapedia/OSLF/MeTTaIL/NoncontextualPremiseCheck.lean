@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-! Classify premise lists at the boundary with recursive language steps. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

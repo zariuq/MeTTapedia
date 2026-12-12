@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.MeTTa.Formation.StatementFormation
-import Mettapedia.Languages.MM0.MeTTa.Kernel.TheoremInstantiation
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formation.StatementFormation
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.TheoremInstantiation
 
 /-!
 # Theorem payload formation by the retained MM0 source
@@ -10,6 +12,9 @@ proof or publish a theorem. The source checks the conclusion even when a
 hypothesis is refused, and the execution proofs retain that order and the
 resulting coherent inference cache.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -28,7 +33,7 @@ open TheoremInstantiation (declarationValue)
 open TableAccess (tableValue declarationRows)
 open Presentation.ComputationalTyping (signatureOf)
 
-private def equation : SpaceSemantics.Equation :=
+def equation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 112)[111]'(by decide)
 private def contextEquation : SpaceSemantics.Equation :=
   (kernelSource.program.equations.take 113)[112]'(by decide)
@@ -40,7 +45,7 @@ private def cases := casesOf equation.body
 private def contextCases := casesOf contextEquation.body
 private def theoremBody : Atom := (cases[0]'(by decide)).2
 private def admittedContextBody : Atom := (contextCases[1]'(by decide)).2
-private def environment (sorts terms : Handle) (declaration : TheoremDecl) : Subst :=
+def environment (sorts terms : Handle) (declaration : TheoremDecl) : Subst :=
   [("valueInput", declarationValue declaration), ("table", tableValue terms), ("sorts", tableValue sorts)]
 private def contextEnvironment (answer : Bool) (sorts terms : Handle) (declaration : TheoremDecl) : Subst :=
   [("conclusion", Data.preterm declaration.conclusion), ("hypotheses", expressionsValue declaration.hypotheses),
@@ -389,17 +394,17 @@ theorem accepted_payload_conditions (sorts terms cache : Handle) (sortEntries : 
 
 namespace Controls
 
-private def propositionSort : SortInfo :=
+def propositionSort : SortInfo :=
   { pure := false, strict := false, provable := true, free := false }
-private def sorts : List (Nat × SortInfo) := [(0, propositionSort)]
-private def initial : State :=
+def sorts : List (Nat × SortInfo) := [(0, propositionSort)]
+def initial : State :=
   { core := [], next := 3,
     spaces := fun index => if index = 0 then SortFormation.rows sorts else [],
     cells := fun name => if name = InferenceCache.cell then some (Effects.handleValue (.privateSpace 2)) else none,
     namedEmpty := [] }
-private def repeatedHypotheses : TheoremDecl :=
+def repeatedHypotheses : TheoremDecl :=
   { arguments := [.bound 0], hypotheses := [.var 0, .var 0], conclusion := .var 0 }
-private def missingHypothesis : TheoremDecl :=
+def missingHypothesis : TheoremDecl :=
   { arguments := [.bound 0], hypotheses := [.var 1], conclusion := .var 0 }
 
 private theorem unique_sorts : ∀ key, (sorts.filter fun entry => entry.1 = key).length ≤ 1 := by

@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingArguments
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.RequestSteps
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualSharedStep
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingArguments
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.RequestSteps
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualSharedStep
 
 /-!
 # MM0 theorem application is an ordinary guarded rewriting step
@@ -10,6 +12,8 @@ the conclusion is a contextual template, and argument admission is the
 previously verified finite sorting-and-support check. The step runs the common
 matcher and graft; there is no guest proof interpreter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.PublicAnswers
-import Mettapedia.OSLF.Syntax.ContextualSupportSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.PublicAnswers
+public import Mettapedia.OSLF.Syntax.ContextualSupportSubstitution
 
 /-!
 # The actual binder-equation program satisfies source hosting's scope clauses
@@ -8,6 +10,9 @@ Each equation's holes are assigned to unopened names of its own site. This
 supplies the exact existing scoping and arrow-fragment hypotheses for every
 finite binder program, including the interpreter's generated table.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

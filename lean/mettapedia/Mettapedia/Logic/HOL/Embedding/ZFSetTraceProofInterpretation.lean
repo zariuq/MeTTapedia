@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.SetTraceProofs
-import Mettapedia.Logic.HOL.Embedding.ZFSetGraphProofInterpretation
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProducts
+module
+
+public import Mettapedia.Logic.HOL.SetTraceProofs
+public import Mettapedia.Logic.HOL.Embedding.ZFSetGraphProofInterpretation
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProducts
 
 /-!
 # Actual meanings of retained sums and trace operations
@@ -9,6 +11,9 @@ The indexed-union sum denotes the existing set-coded dependent sum. Its
 abstraction reading is the Aczel trace of the actual functional graph, and
 application agrees with the previously defined total trace application.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

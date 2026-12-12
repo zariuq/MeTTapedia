@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.HOLKernelTypingRules
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelTypingRules
 
 /-!
 # Maintained MM0 HOL logical and equality inference schemas
@@ -9,6 +11,8 @@ Boolean equivalence is a separate declared abbreviation reference; converting
 it to intrinsic Boolean equality requires its checked definition body.
 Availability of a theorem header is separate from sequential theory admission.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

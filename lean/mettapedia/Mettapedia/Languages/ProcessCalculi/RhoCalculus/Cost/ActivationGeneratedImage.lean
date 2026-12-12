@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedReadout
-import Mettapedia.OSLF.MeTTaIL.ReflectiveInstantiation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedReadout
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveInstantiation
 
 /-!
 # Success of the readout is the image; images are well scoped
@@ -8,6 +10,9 @@ The image is defined in `ActivationGenerated`. Here are the statements of the fi
 "success of the readout is the image" in terms of the readout with guarantees attached, and the
 scope of the generated syntax of an image.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

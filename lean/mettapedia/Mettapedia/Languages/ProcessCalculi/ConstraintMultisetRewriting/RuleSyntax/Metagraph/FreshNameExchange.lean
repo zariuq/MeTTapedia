@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Renaming
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Isolation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDomains
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Renaming
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Isolation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDomains
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
 
 /-! # Two independent firings that publish fresh first-order unknowns
 
@@ -10,6 +12,9 @@ sends the allocator's first name to the other destination. The existing
 scope action on terms relates the resulting states; inspecting the raw
 identifier separates them. The program has no guards or shared tells.
 This is not a swap licence for arbitrary effects under restriction. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FreshNameExchange
 open Mettapedia.Logic.LP
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Controls (atoms action)
@@ -20,7 +25,7 @@ abbrev names (v : Nat) : Term atoms := .var v
 def mint : Rule Tm := ⟨PUnit.unit,⟨[],[],[],[],[names 0]⟩,[]⟩
 def program : Program Tm := {mint}
 def event (o v : Nat) : Firing Nat E program PUnit.unit :=
-  ⟨mint,rfl,PUnit.unit,fun _ => names v,⟨[],[],[o]⟩,[]⟩
+  ⟨mint,⟨PUnit.unit,rfl⟩,PUnit.unit,fun _ => names v,⟨[],[],[o]⟩,[]⟩
 
 def store (live : Finset Nat) (read : Nat → Term atoms) : State Tm Nat := ⟨PUnit.unit,[],live,read⟩
 def put (read : Nat → Term atoms) (o v : Nat) := Function.update read o (names v)
@@ -66,8 +71,8 @@ theorem commit (live : Finset Nat) (read : Nat → Term atoms) (o v : Nat)
     simp [event,store,fire,Selection.commit,put,relabel]
     funext j; by_cases eq : j = o <;> simp [eq]
 
-private abbrev issue := RuleDomains.Fires (O := Nat) (E := E) (.roots program) X
-private abbrev allow : (.roots program : RuleDomains.Source PUnit Tm).Permissions Nat :=
+abbrev issue := RuleDomains.Fires (O := Nat) (E := E) (.roots program) X
+abbrev allow : (.roots program : RuleDomains.Source PUnit Tm).Permissions Nat :=
   (fun _ => true,fun _ _ _ => true)
 
 theorem exchange (live : Finset Nat) (read : Nat → Term atoms) (left right a b : Nat)

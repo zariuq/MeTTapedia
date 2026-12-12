@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.PLeaTTa.Chain
-import Lean.Data.Json
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Chain
+public import Lean.Data.Json
+public import Lean.Elab.Tactic.Omega
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 
@@ -269,18 +273,18 @@ inductive HostRequest where
   | effect (operation : HostEffect)
   deriving Repr, BEq, Inhabited, ToJson, FromJson
 
-private def prologText : PrologTerm → Option String
+def prologText : PrologTerm → Option String
   | .str value => some value
   | .atom value => some value
   | .int value => some (toString value)
   | .floating bits => some (toString (Float.ofBits bits))
   | _ => none
 
-private def prologVar : PrologTerm → Option String
+def prologVar : PrologTerm → Option String
   | .var name => some name
   | _ => none
 
-private def prologFileMode : PrologTerm → Option HostFileMode
+def prologFileMode : PrologTerm → Option HostFileMode
   | .atom "read" => some .read
   | .atom "write" => some .write
   | .atom "append" => some .append
@@ -289,15 +293,15 @@ private def prologFileMode : PrologTerm → Option HostFileMode
   | .str "append" => some .append
   | _ => none
 
-private def prologFileHandle : PrologTerm → Option Nat
+def prologFileHandle : PrologTerm → Option Nat
   | .resource "file" id => some id
   | _ => none
 
-private def formatResultVar : PrologTerm → Option String
+def formatResultVar : PrologTerm → Option String
   | .compound "Predicate" [.compound "string" [.var name]] => some name
   | _ => none
 
-private def formatStamp : PrologTerm → Option (Option HostNumber)
+def formatStamp : PrologTerm → Option (Option HostNumber)
   | .compound "get_time" [] => some none
   | value => HostNumber.ofPrologTerm value |>.map some
 
@@ -525,7 +529,7 @@ def HostValue.ofAtomFuel : Nat → Atom → Except String HostValue
       | some items => .list <$> hostValuesOfAtomsFuel fuel items
       | Option.none => .error "compound value is not Janus-marshallable"
 
-private def hostValuesOfAtomsFuel : Nat → List Atom → Except String (List HostValue)
+def hostValuesOfAtomsFuel : Nat → List Atom → Except String (List HostValue)
   | 0, [] => .ok []
   | 0, _ :: _ => .error "Janus value nesting limit exhausted"
   | _ + 1, [] => .ok []
@@ -534,7 +538,7 @@ private def hostValuesOfAtomsFuel : Nat → List Atom → Except String (List Ho
       let values ← hostValuesOfAtomsFuel fuel rest
       .ok (value :: values)
 
-private def hostMappingOfAtomsFuel (fuel : Nat) :
+def hostMappingOfAtomsFuel (fuel : Nat) :
     List Atom → Except String (List (String × HostValue))
   | [] => .ok []
   | value :: Atom.sym key :: rest => do

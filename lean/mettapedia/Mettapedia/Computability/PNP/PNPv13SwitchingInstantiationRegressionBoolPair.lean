@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.PNPv13SwitchingInstantiationRegressionSequential
+module
+
+public import Mettapedia.Computability.PNP.PNPv13SwitchingInstantiationRegressionSequential
 
 /-!
 # Regression checks for the PNP v13 switching instantiation interface
 
 This module contains the Bool-pair counterexample regression checks.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PNPv13SwitchingInstantiationRegression
 

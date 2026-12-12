@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedOperations
-import Mettapedia.Languages.LambdaCalculus.NamePassingAuthoredEquations
-import Mettapedia.OSLF.Syntax.BindingClosedAuthoredPresentation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedOperations
+public import Mettapedia.Languages.LambdaCalculus.NamePassingAuthoredEquations
+public import Mettapedia.OSLF.Syntax.BindingClosedAuthoredPresentation
 
 /-!
 # Whole categorical readings of the authored scope schemas
@@ -10,6 +12,9 @@ families and ambient environments. Empty binder arguments recover their whole
 readings by naturality and the unit comparison; reference-bound arguments keep
 their complete curried functions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

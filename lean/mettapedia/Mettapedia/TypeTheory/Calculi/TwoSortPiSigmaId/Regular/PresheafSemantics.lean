@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.SyntacticCwf
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.BidirectionalCompleteness
-import Mettapedia.TypeTheory.CwfYonedaCoherence
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.SyntacticCwf
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.BidirectionalCompleteness
+public import Mettapedia.TypeTheory.CwfYonedaCoherence
 
 /-!
 # Regular source terms in the displayed-presheaf CwF
@@ -15,6 +17,9 @@ This is a syntax-retaining interpretation. Beta conversion is not equality
 of its presheaf sections. It does not supply a conversion quotient, full
 native-candidate initiality, identity elimination, or a cumulative tower.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.SyntacticCwf
 

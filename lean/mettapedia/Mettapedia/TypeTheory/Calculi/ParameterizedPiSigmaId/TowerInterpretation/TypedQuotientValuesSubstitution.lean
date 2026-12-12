@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.TypedQuotientValues
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.ConversionQuotientSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.TypedQuotientValues
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.ConversionQuotientSubstitution
 
 /-!
 # Admitted substitution of typed quotient values
@@ -13,6 +15,8 @@ This comparison retains the supplied annotation telescopes and component
 erasures. It does not assume that every arbitrary model admits every source
 substitution, or identify a set model with a native presheaf model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

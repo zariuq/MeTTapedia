@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.PatternSolver
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.CrossStoreLevels
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.PatternSolver
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.CrossStoreLevels
 
 /-!
 # Controls for the solver of cumulative codes
@@ -18,6 +20,8 @@ On the cross store (`CrossStoreLevels`): where `a < b` no transition and no refu
 the solver stops with the equation postponed (`cross_stopped`); where `a = b` it solves the store
 in one step (`cross_solved_at_equal_levels`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

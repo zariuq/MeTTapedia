@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.BaseSortDeclarations
-import Mettapedia.GSLT.LanguageDef.StructuralInclusion
-import Mettapedia.GSLT.LanguageDef.TptpFofNnfLanguageDef
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
-import Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.BaseSortDeclarations
+public import Mettapedia.GSLT.LanguageDef.StructuralInclusion
+public import Mettapedia.GSLT.LanguageDef.TptpFofNnfLanguageDef
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
 
 /-!
 # Capture-avoiding shift for canonical TPTP FOF NNF
@@ -18,6 +20,9 @@ The language is intentionally reusable.  Prenex conversion uses it when a
 quantifier crosses a Boolean connective, while later binder-sensitive stages
 can use the same operation without acquiring a native shifting primitive.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

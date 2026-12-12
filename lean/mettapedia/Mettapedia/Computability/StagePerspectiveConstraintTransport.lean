@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Products.Basic
-import Mettapedia.Computability.FragmentwiseComputationalTrinity
-import Mettapedia.GSLT.Core.StagePerspectiveProfunctor
+module
+
+public import Mathlib.CategoryTheory.Products.Basic
+public import Mettapedia.Computability.FragmentwiseComputationalTrinity
+public import Mettapedia.GSLT.Core.StagePerspectiveProfunctor
 
 /-!
 # Constraint transport across ultrainfinite perspectives
@@ -16,6 +18,8 @@ connects the existing ultrainfinite stage/perspective geometry to the
 fragmentwise trinity calculus while leaving every concrete face and adequacy
 claim to an explicit instantiation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.StagePerspectiveConstraintTransport
 

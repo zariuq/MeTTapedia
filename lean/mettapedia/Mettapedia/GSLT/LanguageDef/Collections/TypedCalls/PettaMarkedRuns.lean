@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaMarkedTransitions
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkDepth
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaMarkedTransitions
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkDepth
 
 /-!
 # One computed annotation observer over actual host runs
@@ -8,6 +10,9 @@ The observer follows existing host steps and never evaluates a source term
 itself. The generic finite-run theorem consumes a proved local step law;
 depths and call order are transported by their existing independent owners.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

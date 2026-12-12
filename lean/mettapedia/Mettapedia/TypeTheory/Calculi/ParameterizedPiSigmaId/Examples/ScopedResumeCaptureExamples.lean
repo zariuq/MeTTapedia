@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedComputationCaptures
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedComputationCaptures
 
 /-!
 # Scoped capture compilation controls
@@ -7,6 +9,8 @@ These raw syntax controls exercise partial reconstruction and capture
 avoidance. The generic typing theorem is separate; no typing profile is
 postulated for the Boolean head parameters used here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -43,11 +47,16 @@ def expected : Code Bool Bool 1 :=
 theorem stores_one_of_three_slots :
     (compile table 0 environment).values = ([(2, .var 0)] : Environment Bool 3 1) := by
   change capture nested.slots environment = _
-  decide +kernel
+  have used : nested.support = ({2} : Finset (Fin 3)) := by decide +kernel
+  have slots : nested.slots = [2] := by
+    rw [Template.slots, used, Finset.sort_singleton]
+  rw [slots]
+  rfl
 
 theorem nested_binders_preserve_capture :
     (compile table 0 environment).resume? (.head true) = some (expected, .head true) := by
-  decide +kernel
+  rw [compile_resume]
+  rfl
 
 theorem missing_used_slot_rejects :
     (Packet.mk (program := table) 0 ([] : Environment Bool 3 1)).resume? (.head true) = none := by
@@ -61,6 +70,7 @@ def capturedByInnerLambda : Code Bool Bool 1 :=
 theorem inner_binder_cannot_replace_outer_capture :
     (compile table 0 environment).resume? (.head true) ≠
       some (capturedByInnerLambda, .head true) := by
+  rw [nested_binders_preserve_capture]
   decide +kernel
 
 theorem type_dependencies_remain_captured :

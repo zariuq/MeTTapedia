@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderHornActivations
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LinearConnectionCompleteness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderHornActivations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LinearConnectionCompleteness
 
 /-!
 # One installed rule, two actual fresh uses and one shared solution
@@ -12,6 +14,8 @@ then a logical proof retaining both original schema/scope receipts.
 Reusing one scope forces the two different inputs equal and is rejected.
 An absent successful activation or installed schema cannot supply a receipt.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

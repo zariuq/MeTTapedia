@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOperationalCorrespondence
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingFetchOwnershipControls
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingScopeControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOperationalCorrespondence
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingFetchOwnershipControls
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingScopeControls
 
 /-!
 # Controls for actual compiler-image readback
@@ -12,6 +14,9 @@ same result channel as the free argument is allowed. An unbound reference is
 blocked but is not a returned value; collapsed references and the old source
 without application scope equations remain discriminating negative fixtures.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

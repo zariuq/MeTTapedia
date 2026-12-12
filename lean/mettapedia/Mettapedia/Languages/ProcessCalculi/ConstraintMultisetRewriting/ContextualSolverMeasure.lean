@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidWeight
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidWeight
 
 /-!
 # Three actual solver measures with a well-founded lexicographic order
@@ -8,6 +10,8 @@ total equation-tree weight. They describe logical solver progress, with no
 claim about native allocation or compressed storage cost. Successful rigid
 normalization cannot increase any coordinate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

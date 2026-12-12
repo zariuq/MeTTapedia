@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.Soundness
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerAnnotated
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayUniverseModel
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.Soundness
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerAnnotated
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayUniverseModel
 
 /-!
 # The candidate's universe package in the set tower, and relative consistency
@@ -32,6 +34,9 @@ erasure, in the candidate (`emptyType_formed`, `emptyType_formed_candidate`);
 the neighbouring type `Π (X : U₀). X → X` is inhabited
 (`TowerInterpretation.Examples`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

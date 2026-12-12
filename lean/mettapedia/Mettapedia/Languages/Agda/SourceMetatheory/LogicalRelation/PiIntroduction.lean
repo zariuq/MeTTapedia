@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PiApplicationEquality
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PiApplicationEquality
 
 /-!
 Semantic lambda introduction and function extensionality. The lambda proof
@@ -6,6 +8,8 @@ uses source beta contractions after actual formed worlds. Extensionality
 recovers the source eta premise at a fresh variable, then retains its source
 equality evidence together with the all-world semantic comparisons.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

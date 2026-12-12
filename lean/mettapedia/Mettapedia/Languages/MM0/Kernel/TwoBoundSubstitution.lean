@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Kernel.AdmissibleSubstitution
+module
+
+public import Mettapedia.Languages.MM0.Kernel.AdmissibleSubstitution
 
 /-!
 # MM0 substitution at two designated bound positions
@@ -8,6 +10,8 @@ admissibility reduces to argument typing and the two selected independence
 rows. The positions and images are retained explicitly. Distinct source bound
 positions require distinct target names; interpreted values need not differ.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

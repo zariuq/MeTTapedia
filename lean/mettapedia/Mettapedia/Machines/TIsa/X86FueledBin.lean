@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.X86FuelPrefix
-import Mettapedia.Machines.TIsa.X86BinBlock
-import Mettapedia.Machines.TIsa.X86CodePlacement
+module
+
+public import Mettapedia.Machines.TIsa.X86FuelPrefix
+public import Mettapedia.Machines.TIsa.X86BinBlock
+public import Mettapedia.Machines.TIsa.X86CodePlacement
 
 /-!
 # Complete U64 ADD/SUB template with native fuel accounting
@@ -16,6 +18,9 @@ fuel displacement is never used as a final linked failure target. Raw image
 placement, actual failure-handler results, source admission and whole-program
 ABI composition remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -309,17 +314,17 @@ theorem captured_executes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHan
 
 namespace Controls
 
-private def code (operation : DefinedOperation) : List Nat :=
+def code (operation : DefinedOperation) : List Nat :=
   X86FuelPrefix.expected (0x1e0#32) ++ expected operation 4 4 5
 
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def visible : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
-private def controls : Vector (BitVec 64) 17 := Vector.replicate 17 (0#64)
+def visible : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
+def controls : Vector (BitVec 64) 17 := Vector.replicate 17 (0#64)
 
-private def cells (operation : DefinedOperation) (budget used : Word) : List (Nat × BitVec 8) :=
+def cells (operation : DefinedOperation) (budget used : Word) : List (Nat × BitVec 8) :=
   (List.range 49).map (fun index => (4096 + index, BitVec.ofNat 8 (((code operation)[index]?).getD 0))) ++
   (List.range 8).map (fun index => (8352 + index, budget.extractLsb' (8 * index) 8)) ++
   (List.range 8).map (fun index => (8360 + index, used.extractLsb' (8 * index) 8)) ++ [(8368, 42#8)]
@@ -331,7 +336,7 @@ private theorem cells_distinct (operation : DefinedOperation) (budget used : Wor
     decide
   simpa only [List.nodup_iff_pairwise_ne, List.pairwise_map, beq_eq_false_iff_ne] using keys
 
-private def mapped (operation : DefinedOperation) (budget used : Word) : State :=
+def mapped (operation : DefinedOperation) (budget used : Word) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl

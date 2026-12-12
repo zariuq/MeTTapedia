@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentHeadRows
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentHeadRows
 
 /-!
 # Controls of the view and of the classification
@@ -19,6 +21,9 @@ Over four variables, the two older ones unknowns and the two newer ones bound lo
   (`clash_not_spine`): the two rows are told apart by the shapes of the eliminations, and reading the second pair
   as a spine would compare an application with a projection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

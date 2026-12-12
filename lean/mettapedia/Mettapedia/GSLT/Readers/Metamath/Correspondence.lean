@@ -1,5 +1,11 @@
-import Mettapedia.GSLT.Readers.Metamath.Tables
-import Mettapedia.GSLT.Readers.GrammarCorrespondence
+module
+
+public import Mettapedia.GSLT.Readers.Metamath.Tables
+public import Mettapedia.GSLT.Readers.GrammarCorrespondence
+
+import all Mettapedia.GSLT.Readers.Metamath.Tables
+import all Mettapedia.GSLT.Readers.GrammarCorrespondence
+@[expose] public section
 
 /-!
 # The Metamath reader's check reads exactly Metamath's database grammar
@@ -92,11 +98,11 @@ theorem reader_complete (P : Pattern) (s : String) (toks : List String)
 
 /-! ## The authored Lean root -/
 
-private def source : LanguageDef := Mettapedia.Languages.Metamath.SourceGSLT.sourceGrammar
+protected def source : LanguageDef := Mettapedia.Languages.Metamath.SourceGSLT.sourceGrammar
 
 /-- The root with the same leaf rows. -/
 def sourceLeaves (toks : List String) : LanguageDef :=
-  withLeaves source tokenSorts inSort toks
+  withLeaves Correspondence.source tokenSorts inSort toks
 
 theorem leaves_shapes (toks : List String) :
     (setting.leaves toks).terms.map rowShape = (sourceLeaves toks).terms.map rowShape := by
@@ -139,3 +145,5 @@ theorem control_wrong_tokens :
   decide +kernel
 
 end Mettapedia.GSLT.Readers.Metamath.Correspondence
+
+end

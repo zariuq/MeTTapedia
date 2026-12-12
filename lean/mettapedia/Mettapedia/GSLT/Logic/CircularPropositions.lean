@@ -1,6 +1,8 @@
-import Mathlib.Data.PFunctor.Univariate.M
-import Mettapedia.GSLT.Logic.KripkeFixedPoint
-import Mettapedia.Logic.Diagonal.Provability
+module
+
+public import Mathlib.Data.PFunctor.Univariate.M
+public import Mettapedia.GSLT.Logic.KripkeFixedPoint
+public import Mettapedia.Logic.Diagonal.Provability
 
 /-!
 # Circular propositions: one universe for sentences, evidence and meaning
@@ -62,6 +64,8 @@ References: P. Aczel, *Non-Well-Founded Sets*; J. Barwise and J. Etchemendy, *Th
 Essay on Truth and Circularity*; J. Barwise and L. Moss, *Vicious Circles*; S. Kripke,
 *Outline of a Theory of Truth*; H. B. Curry, *The Inconsistency of Certain Formal Logics*.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.MM2OrderedEventVerifier
-import Mettapedia.Languages.Metamath.MM2SourceActionPlan
+module
+
+public import Mettapedia.Languages.Metamath.MM2OrderedEventVerifier
+public import Mettapedia.Languages.Metamath.MM2SourceActionPlan
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-!
 # Ordered execution of proof-neutral Metamath source actions in MM2
@@ -15,6 +20,9 @@ The rules below establish the generated-input route.  They do not yet make a
 hostile hand-authored MM2 action plan authoritative; verifier-side derivation
 checking remains a separate admission obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -33,11 +41,11 @@ open Mettapedia.Languages.ProcessCalculi.MORK.MM2Surface
 open Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveComputable
 open Mettapedia.Languages.ProcessCalculi.MORK.WQComputable
 
-private def atomHasHeadSymbol (name : String) : Atom → Bool
+def atomHasHeadSymbol (name : String) : Atom → Bool
   | .expression (.symbol head :: _) => head == name
   | _ => false
 
-private def execInputRequiresHead (name : String) : Atom → Bool
+def execInputRequiresHead (name : String) : Atom → Bool
   | .expression
       [.symbol "exec", _, .expression (.symbol "," :: premises), _] =>
       premises.any (atomHasHeadSymbol name)
@@ -68,100 +76,100 @@ structure NormalProofRuleInventory where
   hypothesisStepDoesNotRequireHeader :
     execInputRequiresHead "mm-assertion-header" hypothesisStep = false
 
-private def sourceActionStartLocation : Atom :=
+def sourceActionStartLocation : Atom :=
   .expression [.symbol "02", .symbol "mm-source-action-start"]
 
-private def sourceAfterProofActionStartLocation : Atom :=
+def sourceAfterProofActionStartLocation : Atom :=
   .expression [.symbol "02", .symbol "mm-source-action-after-proof-start"]
 
-private def sourceActionAddLocation : Atom :=
+def sourceActionAddLocation : Atom :=
   .expression [.symbol "03", .symbol "mm-source-action-add"]
 
-private def sourceActionRemoveLocation : Atom :=
+def sourceActionRemoveLocation : Atom :=
   .expression [.symbol "03", .symbol "mm-source-action-remove"]
 
-private def sourceNormalProofActivateLocation : Atom :=
+def sourceNormalProofActivateLocation : Atom :=
   .expression [.symbol "03", .symbol "mm-source-normal-proof-activate"]
 
-private def sourceActionFinishLocation : Atom :=
+def sourceActionFinishLocation : Atom :=
   .expression [.symbol "04", .symbol "mm-source-action-finish"]
 
-private def sourceAfterProofActionFinishLocation : Atom :=
+def sourceAfterProofActionFinishLocation : Atom :=
   .expression [.symbol "03", .symbol "mm-source-action-after-proof-finish"]
 
-private def sourceVerifierReloadLocation : Atom :=
+def sourceVerifierReloadLocation : Atom :=
   .expression [.symbol "35", .symbol "mm-source-verifier-reload"]
 
-private def normalComparePrepareLocation : Atom :=
+def normalComparePrepareLocation : Atom :=
   .expression [.symbol "32", .symbol "mm-normal-compare-prepare"]
 
-private def normalRejectLocation : Atom :=
+def normalRejectLocation : Atom :=
   .expression [.symbol "33", .symbol "mm-normal-reject"]
 
-private def sourceTheoremRejectLocation : Atom :=
+def sourceTheoremRejectLocation : Atom :=
   .expression [.symbol "33", .symbol "mm-source-theorem-proof-rejection"]
 
-private def normalDVSameVariableFaultLocation : Atom :=
+def normalDVSameVariableFaultLocation : Atom :=
   .expression [.symbol "18", .symbol "mm-normal-dv-same-variable-fault"]
 
-private def normalDVFailureReloadLocation : Atom :=
+def normalDVFailureReloadLocation : Atom :=
   .expression [.symbol "21", .symbol "mm-normal-dv-failure-reload"]
 
-private def sourceTheoremFaultRejectLocation : Atom :=
+def sourceTheoremFaultRejectLocation : Atom :=
   .expression [.symbol "33", .symbol "mm-source-theorem-proof-fault"]
 
-private def normalFloatingTypecodePrepareLocation : Atom :=
+def normalFloatingTypecodePrepareLocation : Atom :=
   .expression [.symbol "03", .symbol "mm-normal-floating-typecode-prepare"]
 
-private def normalFloatingTypecodeEqualLocation : Atom :=
+def normalFloatingTypecodeEqualLocation : Atom :=
   .expression [.symbol "04", .symbol "mm-normal-floating-typecode-equal"]
 
-private def normalFloatingTypecodeFaultLocation : Atom :=
+def normalFloatingTypecodeFaultLocation : Atom :=
   .expression [.symbol "04", .symbol "mm-normal-floating-typecode-fault"]
 
-private def sourceActionCurrentTemplate : Atom :=
+def sourceActionCurrentTemplate : Atom :=
   .expression
     [.symbol "mm-source-current", .var "source", .var "position",
       .var "next-position", .var "statement",
       .var "dispatch-input", .var "dispatch-output"]
 
-private def sourceImmediateActionPlanTemplate : Atom :=
+def sourceImmediateActionPlanTemplate : Atom :=
   .expression
     [.symbol "mm-source-action-plan", .var "source", .var "position",
       .var "next-position", .var "statement",
       .symbol "mm-source-action-immediate", .var "action-count"]
 
-private def sourceActionRunningTemplate : Atom :=
+def sourceActionRunningTemplate : Atom :=
   .expression
     [.symbol "mm-source-action-running", .var "source", .var "position",
       .var "next-position", .var "statement",
       .var "dispatch-input", .var "dispatch-output",
       .var "action-position", .var "action-count"]
 
-private def sourceActionStartRunningTemplate : Atom :=
+def sourceActionStartRunningTemplate : Atom :=
   .expression
     [.symbol "mm-source-action-running", .var "source", .var "position",
       .var "next-position", .var "statement",
       .var "dispatch-input", .var "dispatch-output", natAtom 0,
       .var "action-count"]
 
-private def sourceActionOwnerTemplate : Atom :=
+def sourceActionOwnerTemplate : Atom :=
   .expression
     [.symbol "mm-source-action-owner", .var "source", .var "position"]
 
-private def sourceActionAddTemplate : Atom :=
+def sourceActionAddTemplate : Atom :=
   .expression [.symbol "mm-source-action-add", .var "action-row"]
 
-private def sourceActionRemoveTemplate : Atom :=
+def sourceActionRemoveTemplate : Atom :=
   .expression [.symbol "mm-source-action-remove", .var "action-row"]
 
-private def sourceActionAddLinkedTemplate : Atom :=
+def sourceActionAddLinkedTemplate : Atom :=
   .expression
     [.symbol "mm-linked-row", stringAtom "source-action",
       sourceActionOwnerTemplate, .var "action-position",
       .var "next-action-position", sourceActionAddTemplate]
 
-private def sourceActionRemoveLinkedTemplate : Atom :=
+def sourceActionRemoveLinkedTemplate : Atom :=
   .expression
     [.symbol "mm-linked-row", stringAtom "source-action",
       sourceActionOwnerTemplate, .var "action-position",
@@ -170,49 +178,49 @@ private def sourceActionRemoveLinkedTemplate : Atom :=
 /-- The finite successor relation emitted from the admitted action plan.  The
 same `next-action-position` variable occurs in the linked row, so MM2 can only
 advance along an explicitly supplied successor edge. -/
-private def sourceActionSuccessorTemplate : Atom :=
+def sourceActionSuccessorTemplate : Atom :=
   .expression
     [.symbol "mm-index-successor", sourceActionOwnerTemplate,
       .var "action-position", .var "next-action-position"]
 
-private def sourceActionNextRunningTemplate : Atom :=
+def sourceActionNextRunningTemplate : Atom :=
   .expression
     [.symbol "mm-source-action-running", .var "source", .var "position",
       .var "next-position", .var "statement",
       .var "dispatch-input", .var "dispatch-output",
       .var "next-action-position", .var "action-count"]
 
-private def sourceNextControlTemplate : Atom :=
+def sourceNextControlTemplate : Atom :=
   .expression
     [.symbol "mm-source-control", .var "source", .var "next-position"]
 
-private def sourceStatementAppliedTemplate : Atom :=
+def sourceStatementAppliedTemplate : Atom :=
   .expression
     [.symbol "mm-source-statement-applied", .var "source",
       .var "position", .var "statement"]
 
-private def sourceVerifierReloadTriggerTemplate : Atom :=
+def sourceVerifierReloadTriggerTemplate : Atom :=
   .expression [.symbol "mm-reload-source-verifier", .var "source"]
 
-private def sourceActionStartSelfTemplate : Atom :=
+def sourceActionStartSelfTemplate : Atom :=
   .expression
     [.symbol "exec", sourceActionStartLocation,
       .var "action-start-input", .var "action-start-output"]
 
-private def sourceActionStartPatternAtoms : List Atom :=
+def sourceActionStartPatternAtoms : List Atom :=
   [sourceActionStartSelfTemplate, sourceActionCurrentTemplate,
    sourceImmediateActionPlanTemplate]
 
-private def sourceActionStartInput : Atom :=
+def sourceActionStartInput : Atom :=
   .expression (.symbol "," :: sourceActionStartPatternAtoms)
 
-private def sourceActionStartSinks : List Sink :=
+def sourceActionStartSinks : List Sink :=
   [.add sourceActionStartSelfTemplate,
    .remove sourceActionCurrentTemplate,
    .remove sourceImmediateActionPlanTemplate,
    .add sourceActionStartRunningTemplate]
 
-private def sourceActionStartOutput : Atom :=
+def sourceActionStartOutput : Atom :=
   .expression
     [.symbol "O",
       .expression [.symbol "+", sourceActionStartSelfTemplate],
@@ -242,46 +250,46 @@ theorem extract_sourceActionStartRule_exact :
 
 /-! ## Proof-gated source-state delta release -/
 
-private def sourceAfterProofReleaseTemplate : Atom :=
+def sourceAfterProofReleaseTemplate : Atom :=
   .expression
     [.symbol "mm-source-theorem-action-release", .var "source",
       .var "position", .var "next-position", .var "statement",
       .var "dispatch-input", .var "dispatch-output",
       .var "proof-occurrence"]
 
-private def sourceAfterProofActionPlanTemplate : Atom :=
+def sourceAfterProofActionPlanTemplate : Atom :=
   .expression
     [.symbol "mm-source-action-plan", .var "source", .var "position",
       .var "next-position", .var "statement",
       .symbol "mm-source-action-after-proof", .var "action-count"]
 
-private def sourceAfterProofAdmissionPendingTemplate : Atom :=
+def sourceAfterProofAdmissionPendingTemplate : Atom :=
   .expression
     [.symbol "mm-source-theorem-admission-pending", .var "source",
       .var "position", .var "next-position", .var "statement",
       .var "dispatch-input", .var "dispatch-output",
       .var "proof-occurrence"]
 
-private def sourceAfterProofActionStartSelfTemplate : Atom :=
+def sourceAfterProofActionStartSelfTemplate : Atom :=
   .expression
     [.symbol "exec", sourceAfterProofActionStartLocation,
       .var "after-proof-start-input", .var "after-proof-start-output"]
 
-private def sourceAfterProofActionStartPatternAtoms : List Atom :=
+def sourceAfterProofActionStartPatternAtoms : List Atom :=
   [sourceAfterProofActionStartSelfTemplate, sourceAfterProofReleaseTemplate,
    sourceAfterProofActionPlanTemplate]
 
-private def sourceAfterProofActionStartInput : Atom :=
+def sourceAfterProofActionStartInput : Atom :=
   .expression (.symbol "," :: sourceAfterProofActionStartPatternAtoms)
 
-private def sourceAfterProofActionStartSinks : List Sink :=
+def sourceAfterProofActionStartSinks : List Sink :=
   [.add sourceAfterProofActionStartSelfTemplate,
    .remove sourceAfterProofReleaseTemplate,
    .remove sourceAfterProofActionPlanTemplate,
    .add sourceActionStartRunningTemplate,
    .add sourceAfterProofAdmissionPendingTemplate]
 
-private def sourceAfterProofActionStartOutput : Atom :=
+def sourceAfterProofActionStartOutput : Atom :=
   .expression
     [.symbol "O",
       .expression [.symbol "+", sourceAfterProofActionStartSelfTemplate],
@@ -312,18 +320,18 @@ theorem extract_sourceAfterProofActionStartRule_exact :
       some sourceAfterProofActionStartDirective := by
   rfl
 
-private def sourceAfterProofCanaryRelease (owner : Atom) : Atom :=
+def sourceAfterProofCanaryRelease (owner : Atom) : Atom :=
   .expression
     [.symbol "mm-source-theorem-action-release", owner, natAtom 5, natAtom 6,
       .symbol "statement", .symbol "dispatch-input",
       .symbol "dispatch-output", .symbol "proof-occurrence"]
 
-private def sourceAfterProofCanaryPlan (owner : Atom) : Atom :=
+def sourceAfterProofCanaryPlan (owner : Atom) : Atom :=
   .expression
     [.symbol "mm-source-action-plan", owner, natAtom 5, natAtom 6,
       .symbol "statement", .symbol "mm-source-action-after-proof", natAtom 1]
 
-private def sourceAfterProofCanaryOwner : Atom := .symbol "source"
+def sourceAfterProofCanaryOwner : Atom := .symbol "source"
 
 /-- Positive control: the exact release occurrence and proof-gated plan start
 one ordered action run. -/
@@ -354,19 +362,19 @@ theorem sourceAfterProofActionStart_rejects_foreign_release_canary :
       (mkPattern sourceAfterProofActionStartPatternAtoms) = [] := by
   decide +kernel
 
-private def sourceActionAddSelfTemplate : Atom :=
+def sourceActionAddSelfTemplate : Atom :=
   .expression
     [.symbol "exec", sourceActionAddLocation,
       .var "action-add-input", .var "action-add-output"]
 
-private def sourceActionAddPatternAtoms : List Atom :=
+def sourceActionAddPatternAtoms : List Atom :=
   [sourceActionAddSelfTemplate, sourceActionRunningTemplate,
    sourceActionSuccessorTemplate, sourceActionAddLinkedTemplate]
 
-private def sourceActionAddInput : Atom :=
+def sourceActionAddInput : Atom :=
   .expression (.symbol "," :: sourceActionAddPatternAtoms)
 
-private def sourceActionAddSinks : List Sink :=
+def sourceActionAddSinks : List Sink :=
   [.add sourceActionAddSelfTemplate,
    .remove sourceActionRunningTemplate,
    .remove sourceActionSuccessorTemplate,
@@ -375,7 +383,7 @@ private def sourceActionAddSinks : List Sink :=
    .add sourceActionNextRunningTemplate,
    .add sourceVerifierReloadTriggerTemplate]
 
-private def sourceActionAddOutput : Atom :=
+def sourceActionAddOutput : Atom :=
   .expression
     [.symbol "O",
       .expression [.symbol "+", sourceActionAddSelfTemplate],
@@ -406,14 +414,14 @@ theorem extract_sourceActionAddRule_exact :
       some sourceActionAddDirective := by
   rfl
 
-private def sourceActionAddCanarySource : Atom := .symbol "source"
+def sourceActionAddCanarySource : Atom := .symbol "source"
 
-private def sourceActionAddCanaryPosition : Nat := 5
+def sourceActionAddCanaryPosition : Nat := 5
 
-private def sourceActionAddCanaryPayload : Atom :=
+def sourceActionAddCanaryPayload : Atom :=
   .expression [.symbol "mm-const", .symbol "payload"]
 
-private def sourceActionAddCanaryRunning : Atom :=
+def sourceActionAddCanaryRunning : Atom :=
   .expression
     [.symbol "mm-source-action-running", sourceActionAddCanarySource,
       natAtom sourceActionAddCanaryPosition,
@@ -421,14 +429,14 @@ private def sourceActionAddCanaryRunning : Atom :=
       .symbol "dispatch-input", .symbol "dispatch-output", natAtom 0,
       natAtom 2]
 
-private def sourceActionAddCanarySuccessor : Atom :=
+def sourceActionAddCanarySuccessor : Atom :=
   .expression
     [.symbol "mm-index-successor",
       sourceActionOwner sourceActionAddCanarySource
         sourceActionAddCanaryPosition,
       natAtom 0, natAtom 1]
 
-private def sourceActionAddCanaryLinked (nextPosition : Nat) : Atom :=
+def sourceActionAddCanaryLinked (nextPosition : Nat) : Atom :=
   linkedRow "source-action"
     (sourceActionOwner sourceActionAddCanarySource
       sourceActionAddCanaryPosition)
@@ -436,7 +444,7 @@ private def sourceActionAddCanaryLinked (nextPosition : Nat) : Atom :=
     (.expression
       [.symbol "mm-source-action-add", sourceActionAddCanaryPayload])
 
-private def sourceActionAddCanaryAtoms (nextPosition : Nat) : List Atom :=
+def sourceActionAddCanaryAtoms (nextPosition : Nat) : List Atom :=
   [sourceActionAddRule, sourceActionAddCanaryRunning,
    sourceActionAddCanarySuccessor,
    sourceActionAddCanaryLinked nextPosition]
@@ -455,20 +463,20 @@ theorem sourceActionAddPattern_rejects_jump_canary :
       (mkPattern sourceActionAddPatternAtoms) = [] := by
   decide +kernel
 
-private def sourceActionRemoveSelfTemplate : Atom :=
+def sourceActionRemoveSelfTemplate : Atom :=
   .expression
     [.symbol "exec", sourceActionRemoveLocation,
       .var "action-remove-input", .var "action-remove-output"]
 
-private def sourceActionRemovePatternAtoms : List Atom :=
+def sourceActionRemovePatternAtoms : List Atom :=
   [sourceActionRemoveSelfTemplate, sourceActionRunningTemplate,
    sourceActionSuccessorTemplate, sourceActionRemoveLinkedTemplate,
    .var "action-row"]
 
-private def sourceActionRemoveInput : Atom :=
+def sourceActionRemoveInput : Atom :=
   .expression (.symbol "," :: sourceActionRemovePatternAtoms)
 
-private def sourceActionRemoveSinks : List Sink :=
+def sourceActionRemoveSinks : List Sink :=
   [.add sourceActionRemoveSelfTemplate,
    .remove sourceActionRunningTemplate,
    .remove sourceActionSuccessorTemplate,
@@ -477,7 +485,7 @@ private def sourceActionRemoveSinks : List Sink :=
    .add sourceActionNextRunningTemplate,
    .add sourceVerifierReloadTriggerTemplate]
 
-private def sourceActionRemoveOutput : Atom :=
+def sourceActionRemoveOutput : Atom :=
   .expression
     [.symbol "O",
       .expression [.symbol "+", sourceActionRemoveSelfTemplate],
@@ -515,32 +523,32 @@ theorem sourceActionMutationRules_require_successor :
       (execInputRequiresHead "mm-index-successor") = true := by
   decide +kernel
 
-private def sourceActionFinishSelfTemplate : Atom :=
+def sourceActionFinishSelfTemplate : Atom :=
   .expression
     [.symbol "exec", sourceActionFinishLocation,
       .var "action-finish-input", .var "action-finish-output"]
 
-private def sourceActionFinishedRunningTemplate : Atom :=
+def sourceActionFinishedRunningTemplate : Atom :=
   .expression
     [.symbol "mm-source-action-running", .var "source", .var "position",
       .var "next-position", .var "statement",
       .var "dispatch-input", .var "dispatch-output",
       .var "action-count", .var "action-count"]
 
-private def sourceActionFinishPatternAtoms : List Atom :=
+def sourceActionFinishPatternAtoms : List Atom :=
   [sourceActionFinishSelfTemplate, sourceActionFinishedRunningTemplate]
 
-private def sourceActionFinishInput : Atom :=
+def sourceActionFinishInput : Atom :=
   .expression (.symbol "," :: sourceActionFinishPatternAtoms)
 
-private def sourceActionFinishSinks : List Sink :=
+def sourceActionFinishSinks : List Sink :=
   [.add sourceActionFinishSelfTemplate,
    .remove sourceActionFinishedRunningTemplate,
    .add sourceNextControlTemplate,
    .add sourceStatementAppliedTemplate,
    .add sourceVerifierReloadTriggerTemplate]
 
-private def sourceActionFinishOutput : Atom :=
+def sourceActionFinishOutput : Atom :=
   .expression
     [.symbol "O",
       .expression [.symbol "+", sourceActionFinishSelfTemplate],
@@ -569,25 +577,25 @@ theorem extract_sourceActionFinishRule_exact :
       some sourceActionFinishDirective := by
   rfl
 
-private def sourceAfterProofActionFinishSelfTemplate : Atom :=
+def sourceAfterProofActionFinishSelfTemplate : Atom :=
   .expression
     [.symbol "exec", sourceAfterProofActionFinishLocation,
       .var "after-proof-finish-input", .var "after-proof-finish-output"]
 
-private def sourceAfterProofAdmittedTemplate : Atom :=
+def sourceAfterProofAdmittedTemplate : Atom :=
   .expression
     [.symbol "mm-source-theorem-admitted", .var "source",
       .var "position", .var "statement", .var "proof-occurrence"]
 
-private def sourceAfterProofActionFinishPatternAtoms : List Atom :=
+def sourceAfterProofActionFinishPatternAtoms : List Atom :=
   [sourceAfterProofActionFinishSelfTemplate,
    sourceActionFinishedRunningTemplate,
    sourceAfterProofAdmissionPendingTemplate]
 
-private def sourceAfterProofActionFinishInput : Atom :=
+def sourceAfterProofActionFinishInput : Atom :=
   .expression (.symbol "," :: sourceAfterProofActionFinishPatternAtoms)
 
-private def sourceAfterProofActionFinishSinks : List Sink :=
+def sourceAfterProofActionFinishSinks : List Sink :=
   [.add sourceAfterProofActionFinishSelfTemplate,
    .remove sourceActionFinishedRunningTemplate,
    .remove sourceAfterProofAdmissionPendingTemplate,
@@ -596,7 +604,7 @@ private def sourceAfterProofActionFinishSinks : List Sink :=
    .add sourceStatementAppliedTemplate,
    .add sourceVerifierReloadTriggerTemplate]
 
-private def sourceAfterProofActionFinishOutput : Atom :=
+def sourceAfterProofActionFinishOutput : Atom :=
   .expression
     [.symbol "O",
       .expression [.symbol "+", sourceAfterProofActionFinishSelfTemplate],
@@ -630,13 +638,13 @@ theorem extract_sourceAfterProofActionFinishRule_exact :
       some sourceAfterProofActionFinishDirective := by
   rfl
 
-private def sourceAfterProofCanaryFinishedRunning : Atom :=
+def sourceAfterProofCanaryFinishedRunning : Atom :=
   .expression
     [.symbol "mm-source-action-running", sourceAfterProofCanaryOwner,
       natAtom 5, natAtom 6, .symbol "statement", .symbol "dispatch-input",
       .symbol "dispatch-output", natAtom 1, natAtom 1]
 
-private def sourceAfterProofCanaryAdmissionPending : Atom :=
+def sourceAfterProofCanaryAdmissionPending : Atom :=
   .expression
     [.symbol "mm-source-theorem-admission-pending",
       sourceAfterProofCanaryOwner, natAtom 5, natAtom 6,
@@ -672,15 +680,15 @@ theorem sourceAfterProofActionFinish_precedes_generic_finish :
 
 /-! ## One continuous proof-gated action run -/
 
-private def sourceAfterProofThreadedCanaryPayload : Atom :=
+def sourceAfterProofThreadedCanaryPayload : Atom :=
   .expression
     [.symbol "mm-assertion-header", sourceAfterProofCanaryOwner, natAtom 0,
       stringAtom "after-proof-canary", natAtom 0]
 
-private def sourceAfterProofThreadedCanaryAction : RuntimeAction :=
+def sourceAfterProofThreadedCanaryAction : RuntimeAction :=
   .add sourceAfterProofThreadedCanaryPayload
 
-private def sourceAfterProofThreadedCanaryActionRows : List Atom :=
+def sourceAfterProofThreadedCanaryActionRows : List Atom :=
   runtimeActionRowsFrom
       (sourceActionOwner sourceAfterProofCanaryOwner 5) 0
       [sourceAfterProofThreadedCanaryAction] ++
@@ -689,14 +697,14 @@ private def sourceAfterProofThreadedCanaryActionRows : List Atom :=
 /-- A deliberately small whole machine: the exact proof-success release,
 the source-derived post-proof plan, its one state mutation, and the three
 rules required to thread them into admission. -/
-private def sourceAfterProofThreadedCanaryProgram : List Atom :=
+def sourceAfterProofThreadedCanaryProgram : List Atom :=
   [sourceAfterProofActionStartRule, sourceActionAddRule,
     sourceAfterProofActionFinishRule,
     sourceAfterProofCanaryRelease sourceAfterProofCanaryOwner,
     sourceAfterProofCanaryPlan sourceAfterProofCanaryOwner] ++
     sourceAfterProofThreadedCanaryActionRows
 
-private def sourceAfterProofThreadedCanaryAdmission : Atom :=
+def sourceAfterProofThreadedCanaryAdmission : Atom :=
   .expression
     [.symbol "mm-source-theorem-admitted", sourceAfterProofCanaryOwner,
       natAtom 5, .symbol "statement", .symbol "proof-occurrence"]
@@ -756,55 +764,55 @@ def deferProofControlRow : Atom → Atom
 def deferProofControls (rows : List Atom) : List Atom :=
   rows.map deferProofControlRow
 
-private def sourceTheoremProofRequestTemplate : Atom :=
+def sourceActionProofRequestTemplate : Atom :=
   .expression
     [.symbol "mm-source-theorem-proof-request", .var "source",
       .var "position", .var "next-position", .var "statement"]
 
-private def sourceNormalInitialControlTemplate : Atom :=
+def sourceNormalInitialControlTemplate : Atom :=
   .expression
     [.symbol "mm-normal-control", .var "source",
       .expression
         [.symbol "mm-source-proof-owner", .var "source", .var "position"],
       natAtom 0, natAtom 0]
 
-private def sourcePreparedNormalControlTemplate : Atom :=
+def sourcePreparedNormalControlTemplate : Atom :=
   .expression
     [.symbol "mm-source-proof-control-prepared", .var "source",
       .expression
         [.symbol "mm-source-proof-owner", .var "source", .var "position"],
       sourceNormalInitialControlTemplate]
 
-private def sourceNormalDispatchReloadTriggerTemplate : Atom :=
+def sourceNormalDispatchReloadTriggerTemplate : Atom :=
   .expression
     [.symbol "mm-reload-normal-dispatch",
       .expression
         [.symbol "mm-source-proof-owner", .var "source", .var "position"]]
 
-private def sourceNormalProofActivateSelfTemplate : Atom :=
+def sourceNormalProofActivateSelfTemplate : Atom :=
   .expression
     [.symbol "exec", sourceNormalProofActivateLocation,
       .var "proof-activate-input", .var "proof-activate-output"]
 
-private def sourceNormalProofActivatePatternAtoms : List Atom :=
-  [sourceNormalProofActivateSelfTemplate, sourceTheoremProofRequestTemplate,
+def sourceNormalProofActivatePatternAtoms : List Atom :=
+  [sourceNormalProofActivateSelfTemplate, sourceActionProofRequestTemplate,
    sourcePreparedNormalControlTemplate]
 
-private def sourceNormalProofActivateInput : Atom :=
+def sourceNormalProofActivateInput : Atom :=
   .expression (.symbol "," :: sourceNormalProofActivatePatternAtoms)
 
-private def sourceNormalProofActivateSinks : List Sink :=
+def sourceNormalProofActivateSinks : List Sink :=
   [.add sourceNormalProofActivateSelfTemplate,
-   .remove sourceTheoremProofRequestTemplate,
+   .remove sourceActionProofRequestTemplate,
    .remove sourcePreparedNormalControlTemplate,
    .add sourceNormalInitialControlTemplate,
    .add sourceNormalDispatchReloadTriggerTemplate]
 
-private def sourceNormalProofActivateOutput : Atom :=
+def sourceNormalProofActivateOutput : Atom :=
   .expression
     [.symbol "O",
       .expression [.symbol "+", sourceNormalProofActivateSelfTemplate],
-      .expression [.symbol "-", sourceTheoremProofRequestTemplate],
+      .expression [.symbol "-", sourceActionProofRequestTemplate],
       .expression [.symbol "-", sourcePreparedNormalControlTemplate],
       .expression [.symbol "+", sourceNormalInitialControlTemplate],
       .expression [.symbol "+", sourceNormalDispatchReloadTriggerTemplate]]
@@ -831,13 +839,13 @@ theorem extract_sourceNormalProofActivateRule_exact :
 
 /-! ## Explicit floating-typecode comparison -/
 
-private def normalFloatingTypecodeBindTemplate : Atom :=
+def normalFloatingTypecodeBindTemplate : Atom :=
   .expression
     [.symbol "mm-assertion-bind", .var "scope", .var "proof",
       .var "pc", .var "next-pc", .var "label", .var "hyp-position",
       .var "hyp-end", .var "stack-position", .var "stack-base"]
 
-private def normalFloatingTypecodeHypothesisTemplate : Atom :=
+def normalFloatingTypecodeHypothesisTemplate : Atom :=
   .expression
     [.symbol "mm-assertion-hypothesis", .var "scope", .var "label",
       .var "hyp-position",
@@ -845,24 +853,24 @@ private def normalFloatingTypecodeHypothesisTemplate : Atom :=
         [.symbol "mm-floating", .var "hyp-label", .var "expected-typecode",
           .var "variable-name"]]
 
-private def normalFloatingTypecodeHypothesisSuccessorTemplate : Atom :=
+def normalFloatingTypecodeHypothesisSuccessorTemplate : Atom :=
   .expression
     [.symbol "mm-assertion-hypothesis-successor", .var "scope",
       .var "label", .var "hyp-position", .var "next-hyp-position"]
 
-private def normalFloatingTypecodeStackSuccessorTemplate : Atom :=
+def normalFloatingTypecodeStackSuccessorTemplate : Atom :=
   .expression
     [.symbol "mm-index-successor", .var "proof", .var "stack-position",
       .var "next-stack-position"]
 
-private def normalFloatingTypecodeStackTemplate : Atom :=
+def normalFloatingTypecodeStackTemplate : Atom :=
   .expression
     [.symbol "mm-stack-cell", .var "proof", .var "stack-position",
       .expression
         [.symbol "mm-formula", .var "actual-typecode", .var "body"],
       .var "child-occurrence"]
 
-private def normalFloatingTypecodeCheckTemplate : Atom :=
+def normalFloatingTypecodeCheckTemplate : Atom :=
   .expression
     [.symbol "mm-assertion-floating-typecode-check",
       .var "scope", .var "proof", .var "pc", .var "next-pc",
@@ -872,23 +880,23 @@ private def normalFloatingTypecodeCheckTemplate : Atom :=
       .var "hyp-label", .var "expected-typecode", .var "variable-name",
       .var "actual-typecode", .var "body", .var "child-occurrence"]
 
-private def normalFloatingExpectedTypecodeCandidateTemplate : Atom :=
+def normalFloatingExpectedTypecodeCandidateTemplate : Atom :=
   .expression
     [.symbol "mm-normal-floating-typecode-candidate", .var "proof",
       .var "pc", .var "expected-typecode"]
 
-private def normalFloatingActualTypecodeCandidateTemplate : Atom :=
+def normalFloatingActualTypecodeCandidateTemplate : Atom :=
   .expression
     [.symbol "mm-normal-floating-typecode-candidate", .var "proof",
       .var "pc", .var "actual-typecode"]
 
-private def normalFloatingTypecodePrepareSelfTemplate : Atom :=
+def normalFloatingTypecodePrepareSelfTemplate : Atom :=
   .expression
     [.symbol "exec", normalFloatingTypecodePrepareLocation,
       .var "floating-typecode-prepare-input",
       .var "floating-typecode-prepare-output"]
 
-private def normalFloatingTypecodePreparePatternAtoms : List Atom :=
+def normalFloatingTypecodePreparePatternAtoms : List Atom :=
   [normalFloatingTypecodePrepareSelfTemplate,
    normalFloatingTypecodeBindTemplate,
    normalFloatingTypecodeHypothesisTemplate,
@@ -896,16 +904,16 @@ private def normalFloatingTypecodePreparePatternAtoms : List Atom :=
    normalFloatingTypecodeStackSuccessorTemplate,
    normalFloatingTypecodeStackTemplate]
 
-private def normalFloatingTypecodePrepareInput : Atom :=
+def normalFloatingTypecodePrepareInput : Atom :=
   .expression (.symbol "," :: normalFloatingTypecodePreparePatternAtoms)
 
-private def normalFloatingTypecodePrepareSinks : List Sink :=
+def normalFloatingTypecodePrepareSinks : List Sink :=
   [.remove normalFloatingTypecodeBindTemplate,
    .add normalFloatingTypecodeCheckTemplate,
    .add normalFloatingExpectedTypecodeCandidateTemplate,
    .add normalFloatingActualTypecodeCandidateTemplate]
 
-private def normalFloatingTypecodePrepareOutput : Atom :=
+def normalFloatingTypecodePrepareOutput : Atom :=
   .expression
     [.symbol "O",
       .expression [.symbol "-", normalFloatingTypecodeBindTemplate],
@@ -939,13 +947,13 @@ theorem extract_normalFloatingTypecodePrepareRule_exact :
       some normalFloatingTypecodePrepareDirective := by
   rfl
 
-private def normalFloatingTypecodeEqualSelfTemplate : Atom :=
+def normalFloatingTypecodeEqualSelfTemplate : Atom :=
   .expression
     [.symbol "exec", normalFloatingTypecodeEqualLocation,
       .var "floating-typecode-equal-input",
       .var "floating-typecode-equal-output"]
 
-private def normalFloatingTypecodeEqualCheckTemplate : Atom :=
+def normalFloatingTypecodeEqualCheckTemplate : Atom :=
   .expression
     [.symbol "mm-assertion-floating-typecode-check",
       .var "scope", .var "proof", .var "pc", .var "next-pc",
@@ -955,47 +963,47 @@ private def normalFloatingTypecodeEqualCheckTemplate : Atom :=
       .var "hyp-label", .var "typecode", .var "variable-name",
       .var "typecode", .var "body", .var "child-occurrence"]
 
-private def normalFloatingTypecodeEqualStackTemplate : Atom :=
+def normalFloatingTypecodeEqualStackTemplate : Atom :=
   .expression
     [.symbol "mm-stack-cell", .var "proof", .var "stack-position",
       .expression [.symbol "mm-formula", .var "typecode", .var "body"],
       .var "child-occurrence"]
 
-private def normalFloatingTypecodeEqualCandidateTemplate : Atom :=
+def normalFloatingTypecodeEqualCandidateTemplate : Atom :=
   .expression
     [.symbol "mm-normal-floating-typecode-candidate", .var "proof",
       .var "pc", .var "typecode"]
 
-private def normalFloatingTypecodeNextBindTemplate : Atom :=
+def normalFloatingTypecodeNextBindTemplate : Atom :=
   .expression
     [.symbol "mm-assertion-bind", .var "scope", .var "proof",
       .var "pc", .var "next-pc", .var "label",
       .var "next-hyp-position", .var "hyp-end",
       .var "next-stack-position", .var "stack-base"]
 
-private def normalFloatingTypecodeSubstitutionTemplate : Atom :=
+def normalFloatingTypecodeSubstitutionTemplate : Atom :=
   .expression
     [.symbol "mm-substitution", .var "proof", .var "pc",
       .var "variable-name", .var "body"]
 
-private def normalFloatingTypecodeChildTemplate : Atom :=
+def normalFloatingTypecodeChildTemplate : Atom :=
   .expression
     [.symbol "mm-assertion-child", .var "proof", .var "pc",
       .var "hyp-position", .var "child-occurrence"]
 
-private def normalFloatingTypecodeReloadTemplate : Atom :=
+def normalFloatingTypecodeReloadTemplate : Atom :=
   .expression [.symbol "mm-reload-normal-dispatch", .var "proof"]
 
-private def normalFloatingTypecodeEqualPatternAtoms : List Atom :=
+def normalFloatingTypecodeEqualPatternAtoms : List Atom :=
   [normalFloatingTypecodeEqualSelfTemplate,
    normalFloatingTypecodeEqualCheckTemplate,
    normalFloatingTypecodeEqualStackTemplate,
    normalFloatingTypecodeEqualCandidateTemplate]
 
-private def normalFloatingTypecodeEqualInput : Atom :=
+def normalFloatingTypecodeEqualInput : Atom :=
   .expression (.symbol "," :: normalFloatingTypecodeEqualPatternAtoms)
 
-private def normalFloatingTypecodeEqualSinks : List Sink :=
+def normalFloatingTypecodeEqualSinks : List Sink :=
   [.remove normalFloatingTypecodeEqualCheckTemplate,
    .remove normalFloatingTypecodeEqualStackTemplate,
    .remove normalFloatingTypecodeEqualCandidateTemplate,
@@ -1004,7 +1012,7 @@ private def normalFloatingTypecodeEqualSinks : List Sink :=
    .add normalFloatingTypecodeChildTemplate,
    .add normalFloatingTypecodeReloadTemplate]
 
-private def normalFloatingTypecodeEqualOutput : Atom :=
+def normalFloatingTypecodeEqualOutput : Atom :=
   .expression
     [.symbol "O",
       .expression [.symbol "-", normalFloatingTypecodeEqualCheckTemplate],
@@ -1037,20 +1045,20 @@ theorem extract_normalFloatingTypecodeEqualRule_exact :
       some normalFloatingTypecodeEqualDirective := by
   rfl
 
-private def normalFloatingTypecodeFaultSelfTemplate : Atom :=
+def normalFloatingTypecodeFaultSelfTemplate : Atom :=
   .expression
     [.symbol "exec", normalFloatingTypecodeFaultLocation,
       .var "floating-typecode-fault-input",
       .var "floating-typecode-fault-output"]
 
-private def normalFloatingTypecodeFaultFactors : List SourceFactor :=
+def normalFloatingTypecodeFaultFactors : List SourceFactor :=
   [.btm normalFloatingTypecodeFaultSelfTemplate,
    .btm normalFloatingTypecodeCheckTemplate,
    .btm normalFloatingTypecodeStackTemplate,
    .neqConstraint normalFloatingExpectedTypecodeCandidateTemplate
       normalFloatingActualTypecodeCandidateTemplate]
 
-private def normalFloatingTypecodeFaultInput : Atom :=
+def normalFloatingTypecodeFaultInput : Atom :=
   .expression
     [.symbol "I",
       .expression [.symbol "BTM", normalFloatingTypecodeFaultSelfTemplate],
@@ -1060,20 +1068,20 @@ private def normalFloatingTypecodeFaultInput : Atom :=
         [.symbol "!=", normalFloatingExpectedTypecodeCandidateTemplate,
           normalFloatingActualTypecodeCandidateTemplate]]
 
-private def normalFloatingTypecodeFaultTemplate : Atom :=
+def normalFloatingTypecodeFaultTemplate : Atom :=
   .expression
     [.symbol "mm-proof-fault", .var "scope", .var "proof", .var "pc",
       .symbol "typecode-mismatch", .var "label",
       .var "expected-typecode", .var "actual-typecode"]
 
-private def normalFloatingTypecodeFaultSinks : List Sink :=
+def normalFloatingTypecodeFaultSinks : List Sink :=
   [.remove normalFloatingTypecodeCheckTemplate,
    .remove normalFloatingTypecodeStackTemplate,
    .remove normalFloatingExpectedTypecodeCandidateTemplate,
    .remove normalFloatingActualTypecodeCandidateTemplate,
    .add normalFloatingTypecodeFaultTemplate]
 
-private def normalFloatingTypecodeFaultOutput : Atom :=
+def normalFloatingTypecodeFaultOutput : Atom :=
   .expression
     [.symbol "O",
       .expression [.symbol "-", normalFloatingTypecodeCheckTemplate],
@@ -1106,7 +1114,7 @@ theorem extract_normalFloatingTypecodeFaultRule_exact :
       some normalFloatingTypecodeFaultDirective := by
   rfl
 
-private def normalFloatingTypecodeCheckCanary
+def normalFloatingTypecodeCheckCanary
     (expected actual : String) : Atom :=
   .expression
     [.symbol "mm-assertion-floating-typecode-check",
@@ -1129,7 +1137,7 @@ theorem normalFloatingTypecodeEqualPattern_rejects_mismatch_canary :
       (normalFloatingTypecodeCheckCanary "wff" "class") = none := by
   decide +kernel
 
-private def normalFloatingTypecodeFaultCanaryStack : Atom :=
+def normalFloatingTypecodeFaultCanaryStack : Atom :=
   .expression
     [.symbol "mm-stack-cell", .symbol "proof", natAtom 0,
       .expression
@@ -1137,23 +1145,23 @@ private def normalFloatingTypecodeFaultCanaryStack : Atom :=
           .expression [.symbol "mm-nil"]],
       natAtom 0]
 
-private def normalFloatingTypecodeFaultCanaryExpected : Atom :=
+def normalFloatingTypecodeFaultCanaryExpected : Atom :=
   .expression
     [.symbol "mm-normal-floating-typecode-candidate", .symbol "proof",
       natAtom 3, stringAtom "wff"]
 
-private def normalFloatingTypecodeFaultCanaryActual : Atom :=
+def normalFloatingTypecodeFaultCanaryActual : Atom :=
   .expression
     [.symbol "mm-normal-floating-typecode-candidate", .symbol "proof",
       natAtom 3, stringAtom "class"]
 
-private def normalFloatingTypecodeFaultCanaryObservation : Atom :=
+def normalFloatingTypecodeFaultCanaryObservation : Atom :=
   .expression
     [.symbol "mm-proof-fault", .symbol "scope", .symbol "proof", natAtom 3,
       .symbol "typecode-mismatch", stringAtom "assertion",
       stringAtom "wff", stringAtom "class"]
 
-private def normalFloatingTypecodeFaultCanaryAtoms : List Atom :=
+def normalFloatingTypecodeFaultCanaryAtoms : List Atom :=
   [normalFloatingTypecodeFaultRule,
    normalFloatingTypecodeCheckCanary "wff" "class",
    normalFloatingTypecodeFaultCanaryStack,
@@ -1208,7 +1216,7 @@ theorem normalFloatingTypecodeFaultCanary_fires_observation :
 
 /-! ## Explicit disjoint-variable failure observations -/
 
-private def normalDVSameVariableCursorTemplate : Atom :=
+def normalDVSameVariableCursorTemplate : Atom :=
   .expression
     [.symbol "mm-dv-scan-right", .var "scope", .var "proof",
       .var "pc", .var "assertion-label", .var "next-pair-position",
@@ -1219,20 +1227,20 @@ private def normalDVSameVariableCursorTemplate : Atom :=
           .var "actual-tail"],
       .var "body", .var "source-body", .var "context"]
 
-private def normalDVSameVariableFaultTemplate : Atom :=
+def normalDVSameVariableFaultTemplate : Atom :=
   .expression
     [.symbol "mm-proof-fault", .var "scope", .var "proof", .var "pc",
       .symbol "dv-same-variable", .var "assertion-label",
       .var "variable-name", .var "context"]
 
-private def normalDVSameVariableFaultInput : Atom :=
+def normalDVSameVariableFaultInput : Atom :=
   .expression [.symbol ",", normalDVSameVariableCursorTemplate]
 
-private def normalDVSameVariableFaultSinks : List Sink :=
+def normalDVSameVariableFaultSinks : List Sink :=
   [.remove normalDVSameVariableCursorTemplate,
    .add normalDVSameVariableFaultTemplate]
 
-private def normalDVSameVariableFaultOutput : Atom :=
+def normalDVSameVariableFaultOutput : Atom :=
   .expression
     [.symbol "O",
       .expression [.symbol "-", normalDVSameVariableCursorTemplate],
@@ -1261,7 +1269,7 @@ theorem extract_normalDVSameVariableFaultRule_exact :
       some normalDVSameVariableFaultDirective := by
   rfl
 
-private def normalDVFaultCanaryCursor (left right : String) : Atom :=
+def normalDVFaultCanaryCursor (left right : String) : Atom :=
   .expression
     [.symbol "mm-dv-scan-right", .symbol "scope", .symbol "proof",
       natAtom 2, stringAtom "assertion", natAtom 1, natAtom 1,
@@ -1290,22 +1298,22 @@ theorem normalDVSameVariableFaultPattern_rejects_distinct_canary :
       (normalDVFaultCanaryCursor "x" "y") = none := by
   decide +kernel
 
-private def normalDVFailureReloadSelfTemplate : Atom :=
+def normalDVFailureReloadSelfTemplate : Atom :=
   .expression
     [.symbol "exec", normalDVFailureReloadLocation,
       .var "dv-failure-reload-input", .var "dv-failure-reload-output"]
 
-private def normalDVFailureReloadTriggerTemplate : Atom :=
+def normalDVFailureReloadTriggerTemplate : Atom :=
   .expression
     [.symbol "mm-reload-dv", .var "dv-failure-proof",
       .var "dv-failure-pc"]
 
-private def normalDVFailureReloadInput : Atom :=
+def normalDVFailureReloadInput : Atom :=
   .expression
     [.symbol ",", normalDVFailureReloadSelfTemplate,
       normalDVFailureReloadTriggerTemplate]
 
-private def normalDVFailureReloadSinks
+def normalDVFailureReloadSinks
     (base : NormalProofRuleInventory) : List Sink :=
   [.add normalDVFailureReloadSelfTemplate,
    .remove normalDVFailureReloadTriggerTemplate,
@@ -1319,7 +1327,7 @@ private def normalDVFailureReloadSinks
    .add base.dvLeftNil,
    .add base.dvComplete]
 
-private def normalDVFailureReloadOutput
+def normalDVFailureReloadOutput
     (base : NormalProofRuleInventory) : Atom :=
   .expression
     [.symbol "O",
@@ -1365,55 +1373,55 @@ theorem extract_normalDVFailureReloadRule_exact
 
 /-! ## Constructive wrong-conclusion rejection -/
 
-private def normalComparePrepareSelfTemplate : Atom :=
+def normalComparePrepareSelfTemplate : Atom :=
   .expression
     [.symbol "exec", normalComparePrepareLocation,
       .var "normal-compare-input", .var "normal-compare-output"]
 
-private def normalCompareControlTemplate : Atom :=
+def normalCompareControlTemplate : Atom :=
   .expression
     [.symbol "mm-normal-control", .var "scope", .var "proof",
       .var "end", .var "top"]
 
-private def normalCompareEndTemplate : Atom :=
+def normalCompareEndTemplate : Atom :=
   .expression [.symbol "mm-proof-end", .var "proof", .var "end"]
 
-private def normalCompareProofTemplate : Atom :=
+def normalCompareProofTemplate : Atom :=
   .expression
     [.symbol "mm-proof", .var "scope", .var "proof", .symbol "normal",
       .var "theorem-label", .var "expected"]
 
-private def normalCompareSingletonStackTemplate : Atom :=
+def normalCompareSingletonStackTemplate : Atom :=
   .expression
     [.symbol "mm-index-successor", .var "proof", natAtom 0, .var "top"]
 
-private def normalCompareActualStackTemplate : Atom :=
+def normalCompareActualStackTemplate : Atom :=
   .expression
     [.symbol "mm-stack-cell", .var "proof", natAtom 0,
       .var "actual", .var "occurrence"]
 
-private def normalExpectedCandidateTemplate : Atom :=
+def normalExpectedCandidateTemplate : Atom :=
   .expression
     [.symbol "mm-normal-final-formula-candidate", .var "proof",
       .var "expected"]
 
-private def normalActualCandidateTemplate : Atom :=
+def normalActualCandidateTemplate : Atom :=
   .expression
     [.symbol "mm-normal-final-formula-candidate", .var "proof",
       .var "actual"]
 
-private def normalComparePreparePatternAtoms : List Atom :=
+def normalComparePreparePatternAtoms : List Atom :=
   [normalComparePrepareSelfTemplate, normalCompareControlTemplate,
    normalCompareEndTemplate, normalCompareProofTemplate,
    normalCompareSingletonStackTemplate, normalCompareActualStackTemplate]
 
-private def normalComparePrepareInput : Atom :=
+def normalComparePrepareInput : Atom :=
   .expression (.symbol "," :: normalComparePreparePatternAtoms)
 
-private def normalComparePrepareSinks : List Sink :=
+def normalComparePrepareSinks : List Sink :=
   [.add normalExpectedCandidateTemplate, .add normalActualCandidateTemplate]
 
-private def normalComparePrepareOutput : Atom :=
+def normalComparePrepareOutput : Atom :=
   .expression
     [.symbol "O",
       .expression [.symbol "+", normalExpectedCandidateTemplate],
@@ -1439,44 +1447,44 @@ theorem extract_normalComparePrepareRule_exact :
       some normalComparePrepareDirective := by
   rfl
 
-private def normalRejectSelfTemplate : Atom :=
+def normalRejectSelfTemplate : Atom :=
   .expression
     [.symbol "exec", normalRejectLocation,
       .var "normal-reject-input", .var "normal-reject-output"]
 
-private def normalRejectControlTemplate : Atom :=
+def normalRejectControlTemplate : Atom :=
   .expression
     [.symbol "mm-normal-control", .var "scope", .var "proof",
       .var "end", .var "top"]
 
-private def normalRejectProofTemplate : Atom :=
+def normalRejectProofTemplate : Atom :=
   .expression
     [.symbol "mm-proof", .var "scope", .var "proof", .symbol "normal",
       .var "theorem-label", .var "expected"]
 
-private def normalRejectEndTemplate : Atom :=
+def normalRejectEndTemplate : Atom :=
   .expression [.symbol "mm-proof-end", .var "proof", .var "end"]
 
-private def normalRejectSingletonStackTemplate : Atom :=
+def normalRejectSingletonStackTemplate : Atom :=
   .expression
     [.symbol "mm-index-successor", .var "proof", natAtom 0, .var "top"]
 
-private def normalRejectActualStackTemplate : Atom :=
+def normalRejectActualStackTemplate : Atom :=
   .expression
     [.symbol "mm-stack-cell", .var "proof", natAtom 0,
       .var "actual", .var "occurrence"]
 
-private def normalRejectExpectedStackTemplate : Atom :=
+def normalRejectExpectedStackTemplate : Atom :=
   .expression
     [.symbol "mm-normal-final-formula-candidate", .var "proof",
       .var "expected"]
 
-private def normalRejectActualCandidateTemplate : Atom :=
+def normalRejectActualCandidateTemplate : Atom :=
   .expression
     [.symbol "mm-normal-final-formula-candidate", .var "proof",
       .var "actual"]
 
-private def normalRejectFactors : List SourceFactor :=
+def normalRejectFactors : List SourceFactor :=
   [.btm normalRejectSelfTemplate,
    .btm normalRejectControlTemplate,
    .btm normalRejectEndTemplate,
@@ -1486,7 +1494,7 @@ private def normalRejectFactors : List SourceFactor :=
    .neqConstraint normalRejectExpectedStackTemplate
       normalRejectActualCandidateTemplate]
 
-private def normalRejectInput : Atom :=
+def normalRejectInput : Atom :=
   .expression
     [.symbol "I",
       .expression [.symbol "BTM", normalRejectSelfTemplate],
@@ -1508,15 +1516,15 @@ def normalRejectedAtom (scope proof theoremLabel expected actual occurrence :
     [.symbol "mm-rejected", scope, proof, theoremLabel,
       .symbol "wrong-conclusion", expected, actual, occurrence]
 
-private def normalRejectedTemplate : Atom :=
+def normalRejectedTemplate : Atom :=
   normalRejectedAtom (.var "scope") (.var "proof")
     (.var "theorem-label") (.var "expected") (.var "actual")
     (.var "occurrence")
 
-private def normalRejectSinks : List Sink :=
+def normalRejectSinks : List Sink :=
   [.remove normalRejectControlTemplate, .add normalRejectedTemplate]
 
-private def normalRejectOutput : Atom :=
+def normalRejectOutput : Atom :=
   .expression
     [.symbol "O",
       .expression [.symbol "-", normalRejectControlTemplate],
@@ -1542,10 +1550,10 @@ theorem extract_normalRejectRule_exact :
       some normalRejectDirective := by
   rfl
 
-private def normalCompareExpectedCanary : Atom :=
+def normalCompareExpectedCanary : Atom :=
   .expression [.symbol "candidate", .symbol "expected"]
 
-private def normalCompareActualCanary : Atom :=
+def normalCompareActualCanary : Atom :=
   .expression [.symbol "candidate", .symbol "actual"]
 
 /-- Equal final formulas collapse to one set element, so exclusion leaves no
@@ -1566,59 +1574,59 @@ theorem unequal_final_formula_has_rejection_witness :
       [([], normalCompareActualCanary)] := by
   rfl
 
-private def sourceTheoremRejectSelfTemplate : Atom :=
+def sourceTheoremRejectSelfTemplate : Atom :=
   .expression
     [.symbol "exec", sourceTheoremRejectLocation,
       .var "source-reject-input", .var "source-reject-output"]
 
-private def sourceTheoremRejectStatementTemplate : Atom :=
+def sourceTheoremRejectStatementTemplate : Atom :=
   .expression
     [.symbol "mm-source-theorem", .var "theorem-site",
       .var "source-theorem-label", .var "theorem-typecode",
       .var "theorem-body", .var "theorem-proof",
       .var "theorem-separator", .var "theorem-terminator"]
 
-private def sourceTheoremRejectPendingTemplate : Atom :=
+def sourceTheoremRejectPendingTemplate : Atom :=
   .expression
     [.symbol "mm-source-theorem-pending", .var "source",
       .var "position", .var "next-position",
       sourceTheoremRejectStatementTemplate,
       .var "theorem-dispatch-input", .var "theorem-dispatch-output"]
 
-private def sourceTheoremRejectContextTemplate : Atom :=
+def sourceTheoremRejectContextTemplate : Atom :=
   .expression
     [.symbol "mm-source-theorem-proof-context", .var "source",
       .var "position", .var "proof-owner", .var "proof-theorem-label",
       .var "expected"]
 
-private def sourceTheoremRejectWireTemplate : Atom :=
+def sourceTheoremRejectWireTemplate : Atom :=
   normalRejectedAtom (.var "source") (.var "proof-owner")
     (.var "proof-theorem-label") (.var "expected") (.var "actual")
     (.var "proof-occurrence")
 
-private def sourceTheoremRejectPreparedHeaderTemplate : Atom :=
+def sourceTheoremRejectPreparedHeaderTemplate : Atom :=
   .expression
     [.symbol "mm-source-theorem-assertion-header", .var "source",
       .var "position", .var "proof-owner", .var "assertion-header"]
 
-private def sourceTheoremRejectExpectedCandidateTemplate : Atom :=
+def sourceTheoremRejectExpectedCandidateTemplate : Atom :=
   .expression
     [.symbol "mm-normal-final-formula-candidate", .var "proof-owner",
       .var "expected"]
 
-private def sourceTheoremRejectActualCandidateTemplate : Atom :=
+def sourceTheoremRejectActualCandidateTemplate : Atom :=
   .expression
     [.symbol "mm-normal-final-formula-candidate", .var "proof-owner",
       .var "actual"]
 
-private def sourceTheoremRejectedTemplate : Atom :=
+def sourceTheoremRejectedTemplate : Atom :=
   .expression
     [.symbol "mm-source-theorem-rejected", .var "source",
       .var "position", sourceTheoremRejectStatementTemplate,
       .symbol "wrong-conclusion", .var "expected", .var "actual",
       .var "proof-occurrence"]
 
-private def sourceTheoremRejectPatternAtoms : List Atom :=
+def sourceTheoremRejectPatternAtoms : List Atom :=
   [sourceTheoremRejectSelfTemplate, sourceTheoremRejectPendingTemplate,
    sourceTheoremRejectContextTemplate, sourceTheoremRejectWireTemplate,
    sourceTheoremRejectPreparedHeaderTemplate,
@@ -1626,10 +1634,10 @@ private def sourceTheoremRejectPatternAtoms : List Atom :=
    sourceTheoremRejectActualCandidateTemplate,
    sourceAfterProofActionPlanTemplate]
 
-private def sourceTheoremRejectInput : Atom :=
+def sourceTheoremRejectInput : Atom :=
   .expression (.symbol "," :: sourceTheoremRejectPatternAtoms)
 
-private def sourceTheoremRejectSinks : List Sink :=
+def sourceTheoremRejectSinks : List Sink :=
   [.add sourceTheoremRejectSelfTemplate,
    .remove sourceTheoremRejectPendingTemplate,
    .remove sourceTheoremRejectContextTemplate,
@@ -1640,7 +1648,7 @@ private def sourceTheoremRejectSinks : List Sink :=
    .remove sourceAfterProofActionPlanTemplate,
    .add sourceTheoremRejectedTemplate]
 
-private def sourceTheoremRejectOutput : Atom :=
+def sourceTheoremRejectOutput : Atom :=
   .expression
     [.symbol "O",
       .expression [.symbol "+", sourceTheoremRejectSelfTemplate],
@@ -1684,26 +1692,26 @@ theorem sourceTheoremReject_removes_afterProof_plan :
     .remove sourceAfterProofActionPlanTemplate ∈ sourceTheoremRejectSinks := by
   simp [sourceTheoremRejectSinks]
 
-private def sourceTheoremFaultRejectSelfTemplate : Atom :=
+def sourceTheoremFaultRejectSelfTemplate : Atom :=
   .expression
     [.symbol "exec", sourceTheoremFaultRejectLocation,
       .var "source-fault-input", .var "source-fault-output"]
 
-private def sourceTheoremProofFaultTemplate : Atom :=
+def sourceTheoremProofFaultTemplate : Atom :=
   .expression
     [.symbol "mm-proof-fault", .var "source", .var "proof-owner",
       .var "fault-pc", .var "fault-reason",
       .var "fault-assertion-label", .var "fault-left",
       .var "fault-right"]
 
-private def sourceTheoremFaultRejectedTemplate : Atom :=
+def sourceTheoremFaultRejectedTemplate : Atom :=
   .expression
     [.symbol "mm-source-theorem-rejected", .var "source",
       .var "position", sourceTheoremRejectStatementTemplate,
       .var "fault-reason", .var "fault-assertion-label",
       .var "fault-left", .var "fault-right"]
 
-private def sourceTheoremFaultRejectPatternAtoms : List Atom :=
+def sourceTheoremFaultRejectPatternAtoms : List Atom :=
   [sourceTheoremFaultRejectSelfTemplate,
    sourceTheoremRejectPendingTemplate,
    sourceTheoremRejectContextTemplate,
@@ -1711,10 +1719,10 @@ private def sourceTheoremFaultRejectPatternAtoms : List Atom :=
    sourceTheoremRejectPreparedHeaderTemplate,
    sourceAfterProofActionPlanTemplate]
 
-private def sourceTheoremFaultRejectInput : Atom :=
+def sourceTheoremFaultRejectInput : Atom :=
   .expression (.symbol "," :: sourceTheoremFaultRejectPatternAtoms)
 
-private def sourceTheoremFaultRejectSinks : List Sink :=
+def sourceTheoremFaultRejectSinks : List Sink :=
   [.add sourceTheoremFaultRejectSelfTemplate,
    .remove sourceTheoremRejectPendingTemplate,
    .remove sourceTheoremRejectContextTemplate,
@@ -1723,7 +1731,7 @@ private def sourceTheoremFaultRejectSinks : List Sink :=
    .remove sourceAfterProofActionPlanTemplate,
    .add sourceTheoremFaultRejectedTemplate]
 
-private def sourceTheoremFaultRejectOutput : Atom :=
+def sourceTheoremFaultRejectOutput : Atom :=
   .expression
     [.symbol "O",
       .expression [.symbol "+", sourceTheoremFaultRejectSelfTemplate],
@@ -1773,7 +1781,7 @@ theorem sourceTheoremFaultReject_removes_afterProof_plan :
 /-- Source scheduling consumes even an `exec` whose pattern does not match.
 These are exactly the database-independent rules needed again at the next
 source occurrence. -/
-private def sourceVerifierReloadableBaseRules
+def sourceVerifierReloadableBaseRules
     (base : NormalProofRuleInventory) : List Atom :=
   [sourceEventDispatchRule, sourceTheoremStartRule,
    sourceTheoremSuccessRule, sourceTheoremRejectRule,
@@ -1788,28 +1796,28 @@ private def sourceVerifierReloadableBaseRules
 def sourceVerifierRuleRow (rule : Atom) : Atom :=
   .expression [.symbol "mm-internal-source-verifier-rule", rule]
 
-private def sourceVerifierReloadRuleTemplate : Atom :=
+def sourceVerifierReloadRuleTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-verifier-rule", .var "reload-rule"]
 
-private def sourceVerifierReloadSelfTemplate : Atom :=
+def sourceVerifierReloadSelfTemplate : Atom :=
   .expression
     [.symbol "exec", sourceVerifierReloadLocation,
       .var "source-reload-input", .var "source-reload-output"]
 
-private def sourceVerifierReloadPatternAtoms : List Atom :=
+def sourceVerifierReloadPatternAtoms : List Atom :=
   [sourceVerifierReloadSelfTemplate, sourceVerifierReloadTriggerTemplate,
    sourceVerifierReloadRuleTemplate]
 
-private def sourceVerifierReloadInput : Atom :=
+def sourceVerifierReloadInput : Atom :=
   .expression (.symbol "," :: sourceVerifierReloadPatternAtoms)
 
-private def sourceVerifierReloadSinks : List Sink :=
+def sourceVerifierReloadSinks : List Sink :=
   [.add sourceVerifierReloadSelfTemplate,
    .remove sourceVerifierReloadTriggerTemplate,
    .add (.var "reload-rule")]
 
-private def sourceVerifierReloadOutput : Atom :=
+def sourceVerifierReloadOutput : Atom :=
   .expression
     [.symbol "O",
       .expression [.symbol "+", sourceVerifierReloadSelfTemplate],

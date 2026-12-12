@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.CostRestorationSourceVariable
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanFVarTerminal
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalOccurrenceAlignment
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesPositionalSupport
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRestorationSourceVariable
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanFVarTerminal
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalOccurrenceAlignment
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesPositionalSupport
 
 /-!
 # Positional source-variable leaves of matched rho frames
@@ -12,6 +14,9 @@ source variable, their endpoint semantic keys coincide and hence their common
 reifications are literally equal.  This is the source/source terminal of the
 matched static-frame recursion.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

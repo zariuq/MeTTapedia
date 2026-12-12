@@ -1,4 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalPartnerObservations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalPartnerObservations
+
+@[expose] public section
 
 /-!
 # Closed parallel congruence of complete partner observations
@@ -91,3 +95,5 @@ theorem public_observation_parallel {source other : RhoProcess}
   exact observation_append same (fromProcess frame)
 
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalPartnerCongruence
+
+end

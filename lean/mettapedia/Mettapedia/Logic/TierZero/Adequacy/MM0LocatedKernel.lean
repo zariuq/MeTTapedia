@@ -1,5 +1,9 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0LocatedSoundness
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchemaPublicationAuthority
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0LocatedSoundness
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchemaPublicationAuthority
+
+@[expose] public section
 
 /-!
 # The actual located natural MM0 catalog as a protected kernel system
@@ -128,3 +132,5 @@ theorem published_proof_is_derivable (wellFormed : theory.WellFormed)
 end System
 
 end Mettapedia.Logic.TierZero.Adequacy.MM0LocatedKernel
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternRigidRefutation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDynamicFragment
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternRigidRefutation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDynamicFragment
 
 /-!
 # Instances of terms with Miller occurrences
@@ -19,6 +21,8 @@ The **rigid support** of `t` is the set of its variables outside the arguments o
 fact behind Miller's and Abel–Pientka's failure rule for a rigid out-of-scope local: unlike
 `ContextualDependentGeneralPattern.refuted_rigid`, it allows flexible spines anywhere in the right side.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

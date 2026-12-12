@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Kernel.DelegationPolicy
-import Mettapedia.Machines.Kernel.CorrelatedReplies
+module
+
+public import Mettapedia.Machines.Kernel.DelegationPolicy
+public import Mettapedia.Machines.Kernel.CorrelatedReplies
 
 /-!
 # Authority envelopes with retained custody
@@ -21,6 +23,8 @@ polling discards it while releasing custody.
 This is an abstract composition theorem. It does not claim refinement of the
 SexOS C kernel, page tables, PKU, DMA, scheduling, or hardware observations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

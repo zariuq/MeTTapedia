@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ConstructorPrograms
+module
+
+public import Mettapedia.Logic.HOL.ConstructorPrograms
 
 /-!
 # Fixed finite recursive-position inventories
@@ -8,6 +10,8 @@ programs. Constructor data, tags and result indices belong to the shared
 `ConstructorPrograms` layer. Active slots and child indices quantify over the
 original finite field inventory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.IndexedConstructorGuards

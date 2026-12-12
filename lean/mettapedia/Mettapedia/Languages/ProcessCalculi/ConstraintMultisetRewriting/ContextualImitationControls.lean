@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualImitation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidSolver
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUnifierProfiles
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualImitation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidSolver
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUnifierProfiles
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingControls
 
 /-!
 # Function synthesis and a forbidden outer capture
@@ -11,6 +13,9 @@ the closed identity lambda. Its helper may use the lambda's own binder, but
 cannot acquire an undeclared ambient parameter. The unrelated declarations
 remain in the answer interface throughout.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -33,7 +38,7 @@ abbrev lambdaSlot := ArgumentSlots.Slot (base.arity (s := ()) ContextualFrame.Co
 
 def slot : lambdaSlot := ⟨([()], ()), .zero⟩
 
-private theorem slot_unique : ∀ position : lambdaSlot, position = slot
+theorem slot_unique : ∀ position : lambdaSlot, position = slot
   | ⟨_, .zero⟩ => rfl
   | ⟨_, .succ impossible⟩ => nomatch impossible
 

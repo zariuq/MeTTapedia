@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.PositionedRewritePredicateLogic
-import Mettapedia.CategoryTheory.ElementaryToposPredicateDoctrine
-import Mettapedia.GSLT.Core.AuthoredClosedTheory
+module
+
+public import Mettapedia.CategoryTheory.PositionedRewritePredicateLogic
+public import Mettapedia.CategoryTheory.ElementaryToposPredicateDoctrine
+public import Mettapedia.GSLT.Core.AuthoredClosedTheory
 
 /-!
 # Native modalities of actual positioned rewrites
@@ -16,6 +18,8 @@ and assay maps reconstruct their complete rule instance by the pullback,
 then read the actual authored event and exact reduct. Erased modal support
 is kept separate from that supplied operational witness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

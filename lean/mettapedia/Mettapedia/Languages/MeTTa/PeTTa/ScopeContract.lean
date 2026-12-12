@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.ScopeContract
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceEffectFragment
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import Mettapedia.Languages.MeTTa.ScopeContract
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceEffectFragment
+public import Mettapedia.OSLF.MeTTaIL.Substitution
 
 /-!
 # PeTTa Scope Contract
@@ -20,49 +22,51 @@ Negative example:
 - this file does not describe executable backend ownership or MM2 text.
 -/
 
+public section
+
 namespace Mettapedia.Languages.MeTTa.PeTTa.ScopeContract
 
 open Mettapedia.Languages.MeTTa.ScopeContract
 
-private def letTheoremRefs : List String :=
+@[expose] def letTheoremRefs : List String :=
   [ "Algorithms.MeTTa.Simple.Session.evalLetIntrinsic"
   , "Algorithms.MeTTa.Simple.Session.eval"
   ]
 
-private def chainTheoremRefs : List String :=
+@[expose] def chainTheoremRefs : List String :=
   [ "Algorithms.MeTTa.Simple.Semantics.PeTTaCore.evalChain"
   , "Algorithms.MeTTa.Simple.Semantics.PeTTaCore.evalChain_preserves"
   ]
 
-private def letStarTheoremRefs : List String :=
+@[expose] def letStarTheoremRefs : List String :=
   [ "Algorithms.MeTTa.Simple.Session.evalLetStarDeterministic"
   , "Algorithms.MeTTa.Simple.Session.eval"
   ]
 
-private def matchTheoremRefs : List String :=
+@[expose] def matchTheoremRefs : List String :=
   [ "Mettapedia.Languages.MeTTa.PeTTa.Eval.petta_eval_spaceQuery_correct"
   , "Mettapedia.Languages.MeTTa.PeTTa.MeTTaEval.meTTaEval_spaceQuery_to_pettaEval"
   , "Mettapedia.Languages.MeTTa.PeTTa.DeclarativeSpec.FullDeclClause.match_intro"
   ]
 
-private def lambdaTheoremRefs : List String :=
+@[expose] def lambdaTheoremRefs : List String :=
   [ "Mettapedia.Languages.MeTTa.PeTTa.MinimalInstructions.MeTTaStep.lambdaAbstract"
   , "Mettapedia.Languages.MeTTa.PeTTa.MinimalInstructions.lambdaAbstract_betaReduce"
   ]
 
-private def caseTheoremRefs : List String :=
+@[expose] def caseTheoremRefs : List String :=
   [ "Mettapedia.Languages.MeTTa.PeTTa.DeclarativeSpec.ControlDeclClause.caseSuccessStep"
   , "Mettapedia.Languages.MeTTa.PeTTa.DeclarativeSpec.ControlDeclClause.caseFailureStep"
   , "Mettapedia.Languages.MeTTa.PeTTa.StdLib.case_single_branch_reduces"
   , "Mettapedia.Languages.MeTTa.PeTTa.StdLib.case_single_branch_failure"
   ]
 
-private def sourceRulePayloadTheoremRefs : List String :=
+@[expose] def sourceRulePayloadTheoremRefs : List String :=
   [ "Mettapedia.Languages.MeTTa.PeTTa.SpaceEffectFragment.addAtom_fireSourceRule_mem"
   , "Mettapedia.Languages.MeTTa.PeTTa.SpaceEffectFragment.removeAtom_fireSourceRule_mem"
   ]
 
-def letScopeEntry : ScopeContractEntry where
+@[expose] def letScopeEntry : ScopeContractEntry where
   head := "let"
   arity := 3
   scopeKind := .letLike
@@ -73,7 +77,7 @@ def letScopeEntry : ScopeContractEntry where
   allowsWildcard := true
   theoremRefs := letTheoremRefs
 
-def chainScopeEntry : ScopeContractEntry where
+@[expose] def chainScopeEntry : ScopeContractEntry where
   head := "chain"
   arity := 3
   scopeKind := .chainLike
@@ -84,7 +88,7 @@ def chainScopeEntry : ScopeContractEntry where
   allowsWildcard := true
   theoremRefs := chainTheoremRefs
 
-def letStarScopeEntry : ScopeContractEntry where
+@[expose] def letStarScopeEntry : ScopeContractEntry where
   head := "let*"
   arity := 2
   scopeKind := .letStarLike
@@ -94,7 +98,7 @@ def letStarScopeEntry : ScopeContractEntry where
   allowsWildcard := true
   theoremRefs := letStarTheoremRefs
 
-def matchScopeEntry : ScopeContractEntry where
+@[expose] def matchScopeEntry : ScopeContractEntry where
   head := "match"
   arity := 3
   scopeKind := .matchLike
@@ -105,7 +109,7 @@ def matchScopeEntry : ScopeContractEntry where
   allowsWildcard := true
   theoremRefs := matchTheoremRefs
 
-def lambdaArrowScopeEntry : ScopeContractEntry where
+@[expose] def lambdaArrowScopeEntry : ScopeContractEntry where
   head := "|->"
   arity := 2
   scopeKind := .lambdaLike
@@ -115,7 +119,7 @@ def lambdaArrowScopeEntry : ScopeContractEntry where
   allowsWildcard := true
   theoremRefs := lambdaTheoremRefs
 
-def caseScopeEntry : ScopeContractEntry where
+@[expose] def caseScopeEntry : ScopeContractEntry where
   head := "case"
   arity := 2
   scopeKind := .caseLike
@@ -125,7 +129,7 @@ def caseScopeEntry : ScopeContractEntry where
   allowsWildcard := true
   theoremRefs := caseTheoremRefs
 
-def addAtomSourceRulePayloadScopeEntry : ScopeContractEntry where
+@[expose] def addAtomSourceRulePayloadScopeEntry : ScopeContractEntry where
   head := "add-atom"
   arity := 2
   scopeKind := .sourceRulePayload
@@ -136,7 +140,7 @@ def addAtomSourceRulePayloadScopeEntry : ScopeContractEntry where
   allowsWildcard := true
   theoremRefs := sourceRulePayloadTheoremRefs
 
-def addAtomBangSourceRulePayloadScopeEntry : ScopeContractEntry where
+@[expose] def addAtomBangSourceRulePayloadScopeEntry : ScopeContractEntry where
   head := "add-atom!"
   arity := 2
   scopeKind := .sourceRulePayload
@@ -147,7 +151,7 @@ def addAtomBangSourceRulePayloadScopeEntry : ScopeContractEntry where
   allowsWildcard := true
   theoremRefs := sourceRulePayloadTheoremRefs
 
-def removeAtomSourceRulePayloadScopeEntry : ScopeContractEntry where
+@[expose] def removeAtomSourceRulePayloadScopeEntry : ScopeContractEntry where
   head := "remove-atom"
   arity := 2
   scopeKind := .sourceRulePayload
@@ -158,7 +162,7 @@ def removeAtomSourceRulePayloadScopeEntry : ScopeContractEntry where
   allowsWildcard := true
   theoremRefs := sourceRulePayloadTheoremRefs
 
-def removeAtomBangSourceRulePayloadScopeEntry : ScopeContractEntry where
+@[expose] def removeAtomBangSourceRulePayloadScopeEntry : ScopeContractEntry where
   head := "remove-atom!"
   arity := 2
   scopeKind := .sourceRulePayload
@@ -169,7 +173,7 @@ def removeAtomBangSourceRulePayloadScopeEntry : ScopeContractEntry where
   allowsWildcard := true
   theoremRefs := sourceRulePayloadTheoremRefs
 
-def pettaScopeContractArtifact : ScopeContractArtifact where
+@[expose] def pettaScopeContractArtifact : ScopeContractArtifact where
   dialect := "petta"
   wildcardSymbol := "_"
   entries :=
@@ -425,7 +429,7 @@ private def orderedScopedFreeVarsWithFuel
       orderedUniq (elementVars ++ restVars)
 termination_by fuel
 
-def orderedScopedFreeVars (pat : Pattern) : List String :=
+def orderedScopedFreeVars (pat : Mettapedia.OSLF.MeTTaIL.Syntax.Pattern) : List String :=
   orderedScopedFreeVarsWithFuel (patternFuel pat) [] pat
 
 def exportPeTTaScopeContract (outDir : System.FilePath) : IO UInt32 := do

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingSelectionProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingWorklistControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingSelectionProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingWorklistControls
 
 /-!
 # Queue selection retains both sides of an initially blocked constraint
@@ -9,6 +11,8 @@ and keeps both the earlier equation and a later closed equation. A separately
 specified model remains valid and loses one active declaration image. The
 repeated equation alone still has no falsely unique binding.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.HOLTypeDerivedConsequence
-import Mettapedia.GSLT.LanguageDef.TheoryGraphModels
-import Mettapedia.Logic.HOL.FullDomainInstitution
-import Mettapedia.Logic.HOL.StandardAxiomProperties
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCountermodel
+module
+
+public import Mettapedia.GSLT.LanguageDef.HOLTypeDerivedConsequence
+public import Mettapedia.GSLT.LanguageDef.TheoryGraphModels
+public import Mettapedia.Logic.HOL.FullDomainInstitution
+public import Mettapedia.Logic.HOL.StandardAxiomProperties
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCountermodel
+
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 

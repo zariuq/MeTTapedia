@@ -1,0 +1,14 @@
+Module IndexedTabulate {
+  Theory Data() {
+    Inductives {
+      Fin parameters () indices (size : Nat) : Type {
+        First (n : Nat) : Fin (Succ n);
+        Next (n : Nat, i : Fin n) : Fin (Succ n);
+      }
+    }
+    Operations {
+      Tabulate (n : Nat, body : [i : Fin n] Nat) : Vec Nat n;
+    }
+  }
+  theory Data()
+}

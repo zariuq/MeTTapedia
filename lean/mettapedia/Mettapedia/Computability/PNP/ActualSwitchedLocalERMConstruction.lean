@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalStructure
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalStructure
 
 /-!
 # PNP grassroots: actual switched-local ERM construction
@@ -14,6 +16,8 @@ The remaining manuscript burden is no longer a generic small-image lemma: it is
 to show that the paper's switched family is this ERM construction, or supplies
 the same per-index ZAB decision-list codes.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

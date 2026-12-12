@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Step
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Matching
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Step
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Matching
 
 /-!
 # Running on thinned shared terms gives exactly the results of running on trees
@@ -16,6 +18,8 @@ read the store; only building the produced terms writes it.
 the bag of trees it stands for, obtained by instantiating
 `SharedStoreRefinement.RefStoreSpec.sharedStep_{sound,complete}`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

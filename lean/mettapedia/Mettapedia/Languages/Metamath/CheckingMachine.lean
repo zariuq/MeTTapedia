@@ -1,7 +1,11 @@
-import Mettapedia.Languages.Metamath.InferenceNormalFoldReflection
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingCategory
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTBorrowedCursor
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
+module
+
+public import Mettapedia.Languages.Metamath.InferenceNormalFoldReflection
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingCategory
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTBorrowedCursor
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
+
+@[expose] public section
 
 /-!
 # Checking realizations of an admitted Metamath snapshot
@@ -118,3 +122,5 @@ theorem checked_root_has_normalLabels
         target source cursor address _ found)
 
 end Mettapedia.Languages.Metamath.CheckingMachine
+
+end

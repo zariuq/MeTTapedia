@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNestedSource
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNestedSource
 
 /-!
 # Call by need at first order: a heap of shared thunks, and the frame-stack machine
@@ -23,6 +25,8 @@ value reads it.
 - `runs_eval`, `need_adequacy`: machine runs from an expression to a halted state are exactly the
   reference evaluations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

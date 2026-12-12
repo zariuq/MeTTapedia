@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPredicates
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualComprehensionSyntax
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPredicates
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualComprehensionSyntax
 
 /-!
 # Generated refinement formation and retained inhabitants
@@ -9,6 +11,8 @@ rules. Their beta and eta equations retain the supplied inhabitant. Predicate
 and type representatives compare through the earned mixed annotation rules,
 and complete binder substitution commutes with refinement formation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

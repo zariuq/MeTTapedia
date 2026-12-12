@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
 
 /-!
 # A candidate step in which the rules a firing may use are held by the state
@@ -69,6 +71,8 @@ A firing names its **use** (`Use`): a code of the ambient program, or a held occ
 `rstep X O R E codes ambient` is an `Interface.Step.Standard` whose admission is this derived
 predicate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -299,7 +303,7 @@ abbrev spec : Spec Tm C Z := codes.unfold (s.codeOf f.use)
 
 /-- **The firing read as a firing of the present step** of the one rule its spec contains. -/
 abbrev base : Firing O E ({f.spec.toRule} : Program Tm) s.frame :=
-  ⟨f.spec.toRule, Set.mem_singleton _, f.ext, f.opening, f.selection, f.seen⟩
+  ⟨f.spec.toRule, Program.singletonOccurrence _, f.ext, f.opening, f.selection, f.seen⟩
 
 /-- **The closure's equations**: each opened parameter with its argument, carried along the
 extension. -/

@@ -1,5 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullSymbolComparison
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullFiniteAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullSymbolComparison
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullFiniteAgreement
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
+
+@[expose] public section
 
 /-!
 # Controls for the pulled call protocol
@@ -213,3 +220,5 @@ end Buffered
 #print axioms Buffered.finite_agreement_is_inhabited
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
+
+end

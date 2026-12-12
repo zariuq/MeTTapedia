@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.FreeVariables
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.FreeVariables
 
 /-!
 # Actual type-parameter collectors and the shared signature support
@@ -8,6 +10,9 @@ results. Their logical support is the existing set of type parameters, with
 the existing injective name representation. Operator and definition payloads
 remain opaque. Bound term annotations are handled with their source context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

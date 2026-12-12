@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.ElementaryToposPredicateDoctrine
-import Mettapedia.CategoryTheory.TypeSubobjectClassifier
-import Mathlib.CategoryTheory.Limits.Types.Limits
-import Mathlib.CategoryTheory.Monoidal.Closed.Types
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposPredicateDoctrine
+public import Mettapedia.CategoryTheory.TypeSubobjectClassifier
+public import Mathlib.CategoryTheory.Limits.Types.Limits
+public import Mathlib.CategoryTheory.Monoidal.Closed.Types
 
 /-!
 # Pointwise readouts of the earned elementary set doctrine
@@ -11,6 +13,8 @@ The order, pullback, meet, implication and both quantifier readouts are
 derived from those maps and the earned adjunctions. No pointwise logical
 interpretation is supplied to the doctrine as a law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

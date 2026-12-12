@@ -6,9 +6,14 @@ Purpose: Discriminate collapsed path/source offsets in the exact post-head
   dependent payload transition
 Trusted boundary: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootRejectedPrefixRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadPathRegression
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadPostHeadBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootRejectedPrefixRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadPathRegression
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadPostHeadBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologScheduledPayloadPostHeadRegression
 

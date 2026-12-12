@@ -1,7 +1,47 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectCaseTrees
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectPreservation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CaseTreeTyping
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ConstantDeclarations
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectCaseTrees
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectPreservation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CaseTreeTyping
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ConstantDeclarations
+
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectCaseTrees
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectPreservation
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CaseTreeTyping
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ConstantDeclarations
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.WeakHead
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.DeclarationRewriting
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CaseTreeConfluence
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.Rules
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstructorSystemDevelopment
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.DeclarationLists
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicParallelSubstitution
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Coherence
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CaseTreeCompile
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LaterArguments
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseHeadTransport
+import all Mettapedia.Tools.ExposedRepr
+import all Mathlib.Data.List.Sort
+import all Mathlib.Data.Nat.Pairing
+import all Mathlib.Data.Nat.Sqrt
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Data.Finset.Basic
+import all Mathlib.Data.Finset.Empty
+import all Mathlib.Data.Finset.Insert
+import all Mathlib.Data.Finset.Sort
+import all Mathlib.Data.Finset.Card
+import all Mathlib.Data.Finset.Fold
+import all Mathlib.Data.Finset.Image
+import all Mathlib.Data.Finset.Lattice.Fold
+import all Mathlib.Data.Multiset.Defs
+import all Mathlib.Data.Multiset.Basic
+import all Mathlib.Data.Multiset.Sort
+import all Mathlib.Data.Multiset.ZeroCons
+import all Mathlib.Data.Multiset.AddSub
+import all Mathlib.Data.List.Nodup
+import all Mathlib.Data.List.Dedup
+import all Mathlib.Data.List.Perm.Basic
+@[expose] public section
 
 /-!
 # The case trees of the object package, typed
@@ -189,28 +229,25 @@ def treeSetting : Setting Tower.Head ℕ where
 /-! ## The declarations of the stage -/
 
 /-- `num` is declared in the lowest universe. -/
-theorem declared_num : treeStage.constantType numN = some U0 := rfl
+theorem declared_num : treeStage.constantType numN = some U0 := by exact Eq.refl _
 
 /-- `zero` is declared at its constructor type. -/
-theorem declared_zero : treeStage.constantType zeroN = some (ctorType numN []) := rfl
+theorem declared_zero : treeStage.constantType zeroN = some (ctorType numN []) := by exact Eq.refl _
 
 /-- `suc` is declared at its constructor type. -/
-theorem declared_suc : treeStage.constantType sucN = some (ctorType numN [.recursive]) := rfl
+theorem declared_suc : treeStage.constantType sucN = some (ctorType numN [.recursive]) := by exact Eq.refl _
 
 /-- `max` is declared at `num → num → num`. -/
 theorem declared_max :
-    treeStage.constantType maxN = some (closeType (ofEntries addEntries 2) numT) :=
-  rfl
+    treeStage.constantType maxN = some (closeType (ofEntries addEntries 2) numT) := by exact Eq.refl _
 
 /-- `half` is declared at `num → num`. -/
 theorem declared_half :
-    treeStage.constantType halfN = some (closeType (ofEntries addEntries 1) numT) :=
-  rfl
+    treeStage.constantType halfN = some (closeType (ofEntries addEntries 1) numT) := by exact Eq.refl _
 
 /-- `pick` is declared at `num → num → num`. -/
 theorem declared_pick :
-    treeStage.constantType pickN = some (closeType (ofEntries addEntries 2) numT) :=
-  rfl
+    treeStage.constantType pickN = some (closeType (ofEntries addEntries 2) numT) := by exact Eq.refl _
 
 /-! ## Typings at the declaring stage -/
 
@@ -520,8 +557,7 @@ theorem bad_role : extendRoles objectRoles [badDef] badN = .computes 1 badTree.i
 
 /-- `bad` is declared at `num → num`. -/
 theorem bad_declared :
-    badRules.constantType badN = some (closeType (ofEntries addEntries 1) numT) :=
-  rfl
+    badRules.constantType badN = some (closeType (ofEntries addEntries 1) numT) := by exact Eq.refl _
 
 /-- The control's package declares no `junk`. -/
 theorem junk_undeclared : badRules.constantType junkN = none := by
@@ -628,3 +664,5 @@ theorem badTree_not_leavesTyped {roles : Roles Tower.Head} {Γ : Tower.Ctx 1}
 end ObjectCaseTrees
 end CodeModel
 end Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel
+
+end

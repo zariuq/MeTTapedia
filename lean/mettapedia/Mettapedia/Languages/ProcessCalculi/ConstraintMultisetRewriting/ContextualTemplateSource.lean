@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPublicationInventory
-import Mettapedia.OSLF.Syntax.ContextualSupportSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPublicationInventory
+public import Mettapedia.OSLF.Syntax.ContextualSupportSubstitution
 
 /-!
 # Resolved output expressions with private template binders
@@ -14,6 +16,8 @@ This construction does not yet install its selectively captured schema in
 the publication endpoint. In particular its schema constructor must not be
 collapsed into the existing Boolean choice between ordinary and shared output.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,13 @@
-import Mettapedia.Languages.Lean.Recursion.RelationFuel
-import Mettapedia.Languages.Lean.Recursion.RelationalCore
+module
+
+public import Mettapedia.Languages.Lean.Recursion.RelationFuel
+public import Mettapedia.Languages.Lean.Recursion.RelationalCore
+-- The locality proof unfolds Lean's merge functional, whose matcher only the full upstream module provides.
+import all Init.Data.List.Sort.Basic
 
 /-! A natural rank for the calls in Lean's actual merge recipe. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

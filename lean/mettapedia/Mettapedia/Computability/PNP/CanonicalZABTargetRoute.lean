@@ -1,9 +1,11 @@
-import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceData
-import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceAffineFeature
-import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceSparseThreshold
-import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceDecisionList
-import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceDecisionListRecovery
-import Mettapedia.Computability.PNP.CanonicalABTargetRoute
+module
+
+public import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceData
+public import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceAffineFeature
+public import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceSparseThreshold
+public import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceDecisionList
+public import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceDecisionListRecovery
+public import Mettapedia.Computability.PNP.CanonicalABTargetRoute
 
 /-!
 # P vs NP grassroots: canonical exact `(zfeat(z), a, b)` specialization
@@ -21,6 +23,8 @@ Here the affine basis is specialized to the canonical coordinate basis on the
 raw visible bits themselves.  That collapses the generic shared-basis burden
 back to the direct exact decision-list route on `(zfeat(z), a, b)`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

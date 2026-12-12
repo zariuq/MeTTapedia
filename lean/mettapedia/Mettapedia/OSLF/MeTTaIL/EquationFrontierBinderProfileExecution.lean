@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfile
-import Mettapedia.OSLF.MeTTaIL.ConditionalEquationExecution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.EquationFrontierBinderProfile
+public import Mettapedia.OSLF.MeTTaIL.ConditionalEquationExecution
 
 /-!
 # Executing the finite guarded binder family
@@ -8,6 +10,9 @@ These comparisons use the real authored scoped matcher, relation provider,
 typed assignment gate and reduct interpreter. All ambient name indices are
 covered by the family lemmas; executable controls are separate instances.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

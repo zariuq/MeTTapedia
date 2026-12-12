@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.Branch
+module
+
+public import Mettapedia.Machines.TIsa.Branch
 
 /-!
 # Bounded-loop resource templates
@@ -10,6 +12,9 @@ natural-number rank decreases without a machine-word wraparound.
 Admitted header and latch updates are realized by actual resource firings;
 the fired latch retains the same strict rank decrease.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -274,7 +279,7 @@ theorem Loop.header_realized (loop : Loop Key) (keys : Finset (Location Key))
 
 namespace LoopControls
 
-private def loop : Loop Nat := ⟨0, 1, 2, 3, 4, 5, 0, 1, 10⟩
+def loop : Loop Nat := ⟨0, 1, 2, 3, 4, 5, 0, 1, 10⟩
 
 example : loop.entry.guard [1, 10] [2, 0] = true := by decide
 example : loop.entry.guard [1, 11] [2, 0] = false := by decide
@@ -284,12 +289,12 @@ example : loop.latch.guard [3, 9, 10] [2, 10] = true := by decide
 example : loop.latch.guard [3, 10, 10] [2, 11] = false := by decide
 example : ({ loop with bound := 0 }).check = false := by decide
 
-private def keys : Finset (Location Nat) := {.inl 0,.inr 0,.inr 1}
-private def lastIteration : Location Nat → Word
+def keys : Finset (Location Nat) := {.inl 0,.inr 0,.inr 1}
+def lastIteration : Location Nat → Word
   | .inl _ => 3
   | .inr 0 => 9
   | .inr _ => 10
-private def zeroBound : Location Nat → Word
+def zeroBound : Location Nat → Word
   | .inl _ => 2
   | .inr _ => 0
 

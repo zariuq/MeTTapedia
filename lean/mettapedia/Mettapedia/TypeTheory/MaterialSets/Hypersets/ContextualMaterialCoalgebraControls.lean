@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialCoalgebra
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedTypeOperations
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassPresheafDescent
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialCoalgebra
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedTypeOperations
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassPresheafDescent
 
 /-!
 # Material membership readout and contextual finality controls
@@ -15,6 +17,9 @@ predicate equals it. An actual coalgebra adding such a late-only node has
 no morphism into constant material membership. Thus this constant ambient
 coalgebra is not a weakly final contextual coalgebra.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

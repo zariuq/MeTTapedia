@@ -1,7 +1,10 @@
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.LinearAlgebra.Matrix.Notation
+module
+
+import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.LinearAlgebra.Matrix.Notation
 
 /-!
 # Weighted-GSLT local potentiation
@@ -18,6 +21,8 @@ This file formalizes two independent facts about the finite-dimensional
   nonsymmetric Jacobian and therefore cannot be the gradient of a `C^2`
   Euclidean potential.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLT
 

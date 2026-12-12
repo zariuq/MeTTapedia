@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Codes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Codes
 
 /-!
 # Reflection: codes of rules, the stored-rule program, and the interpreter
@@ -42,6 +44,8 @@ rule.
 Fresh openings exist at every state (`fresh_shift`): shifting a rule's unknowns above every unknown
 the state mentions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -264,16 +268,17 @@ def interp (sh : Shape) : Rule Tm :=
     sh.kinds.mapIdx (fun i k => k.check (opened (slotVar 5 i)) (opened (slotVar 6 i))),
     openedColumn sh 2⟩, openedColumn sh 8⟩
 
-/-- **The interpreter**: one rule per shape, count numbers included. It depends on no object program. -/
-def U : Program Tm := {q | ∃ sh, q = interp sh}
+/-- **The interpreter**: one rule per shape, count numbers included, at the shape's site. It depends on no
+object program. -/
+def U : Program Tm := ⟨Shape, interp⟩
 
 /-- **A rule gated by its own code**: one more read, of the row holding its code. -/
 def stored (r : Rule Tm) : Rule Tm :=
   ⟨r.locals, ⟨r.body.take, ruleCode r :: r.body.read, r.body.tell, r.body.checks, r.body.produce⟩,
     r.collect⟩
 
-/-- **The stored-rule program**: every rule of `F`, gated by its own code. -/
-def Stored (F : Set (Rule Tm)) : Program Tm := {q | ∃ r ∈ F, q = stored r}
+/-- **The stored-rule program**: every rule of `F`, gated by its own code, one site each. -/
+def Stored (F : Set (Rule Tm)) : Program Tm := ⟨F, fun r => stored r.1⟩
 
 /-- **A fragment closed under what it makes**: rules of the fragment whose made rows are data rows or
 codes of rules of the set. -/

@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.OrderedConstructorChildProofs
-import Mettapedia.Logic.HOL.ConstructorPositionSubstitution
-import Mettapedia.Logic.HOL.OrderedPositionExistence
+module
+
+public import Mettapedia.Logic.HOL.OrderedConstructorChildProofs
+public import Mettapedia.Logic.HOL.ConstructorPositionSubstitution
+public import Mettapedia.Logic.HOL.OrderedPositionExistence
 
 /-!
 # Membership and motive evidence under one original slot witness
@@ -10,6 +12,9 @@ graph. The strengthened child condition supplies membership and the motive
 inside that same slot scope. The result retains all three relations under
 one existential; equal indices do not identify independently chosen slots.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

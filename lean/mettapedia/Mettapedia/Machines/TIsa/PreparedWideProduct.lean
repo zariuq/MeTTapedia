@@ -1,7 +1,11 @@
-import Mettapedia.Machines.TIsa.PreparedReciprocal
-import Mettapedia.Machines.TIsa.PreparedWordGuards
+module
+
+public import Mettapedia.Machines.TIsa.PreparedReciprocal
+public import Mettapedia.Machines.TIsa.PreparedWordGuards
 
 /-! The emitter's high word from four unsigned 32-bit products. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

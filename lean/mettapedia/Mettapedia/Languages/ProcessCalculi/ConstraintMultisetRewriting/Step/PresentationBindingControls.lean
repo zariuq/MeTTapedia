@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationRuleExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationRuleExecution
 
 /-! # Binding-sensitive controls for the interpreted payloads
 
@@ -6,6 +8,9 @@ The actual ambient-substitution action cannot solve an equation by capturing
 an enclosing binder. The positive twin substitutes a closed structural value.
 Both sides are ordinary encoded payloads, with their field depths retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

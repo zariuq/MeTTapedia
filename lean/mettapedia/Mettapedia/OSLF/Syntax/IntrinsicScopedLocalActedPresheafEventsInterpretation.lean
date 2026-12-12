@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafEventsPair
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedUniversalProperty
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedPresheafEventsPair
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedUniversalProperty
 
 /-!
 # Reduction observation in an actual categorical interpretation
@@ -11,6 +13,9 @@ epimorphism from the transported generic reduction to the model's endpoint
 image. The additional relevant mono hypothesis alone upgrades it to an
 isomorphism.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

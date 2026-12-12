@@ -1,9 +1,14 @@
-import Mettapedia.ProbabilityTheory.Hypercube.FiniteBelief
-import Mettapedia.ProbabilityTheory.BeliefFunctions.IncidenceExecution
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.FiniteBelief
+public import Mettapedia.ProbabilityTheory.BeliefFunctions.IncidenceExecution
 
 /-!
 # Separation controls for belief, credal prediction and combination
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube.BeliefControls
 
@@ -12,7 +17,7 @@ open Mettapedia.ProbabilityTheory.BeliefFunctions.IncidenceExecution.Controls
 open Mettapedia.ProbabilityTheory.Hypercube.FiniteCredal
 open scoped BigOperators
 
-private def twiceWeight (omitted x : Fin 3) : ℤ :=
+def twiceWeight (omitted x : Fin 3) : ℤ :=
   if x = omitted then 0 else 1
 
 private theorem normalized : ∀ omitted : Fin 3, ∑ x, twiceWeight omitted x = 2 := by

@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Infix
+module
+
+public import Mathlib.Data.List.Infix
 
 /-!
 # A notified append and a retained occurrence catalog
@@ -10,6 +12,8 @@ the supplied record. Equal rows remain separate records and may retain
 different plans. A native prefix epoch and revision counter must separately
 justify the hypotheses used here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

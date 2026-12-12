@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantPruning
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.ExecutableTowerChoices
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantPruning
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.ExecutableTowerChoices
 
 /-!
 # A principal constant-function pruning rule for the cumulative tower
@@ -9,6 +11,9 @@ F := lambda x.H. The outer context is retained and H has the original result
 type. Checked scope closing supplies the ordinary equation-store interface;
 an unavailable universe join leaves the rule unfinished.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

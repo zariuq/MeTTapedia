@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Evidence.PLNJointEvidence
+module
+
+public import Mettapedia.PLN.Evidence.PLNJointEvidence
 
 /-!
 # Joint BinaryEvidence → Probability Views (Posterior Means)
@@ -14,6 +16,8 @@ from a `JointEvidence n`, we can read off posterior-mean probabilities for
 These are *views* (projections) of the joint evidence, and are exactly the strengths obtained from
 the extracted `BinaryEvidence` objects (`propEvidence`, `linkEvidence`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Evidence.PLNJointEvidenceProbability
 

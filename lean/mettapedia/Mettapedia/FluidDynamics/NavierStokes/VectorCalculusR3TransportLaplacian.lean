@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportDerivatives
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportDerivatives
 
 /-!
 # Vector Calculus R3: Transport Laplacian
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3TransportDerivative
 This module contains scalar and vector Laplacian identities for transported
 heat-shear fields and their full-drift variants.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

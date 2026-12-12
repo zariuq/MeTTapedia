@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatch
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingGrammar
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatch
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingGrammar
 
 /-!
 # Conservative inference of omitted rule binding declarations
@@ -10,6 +12,8 @@ retains independently inferred implicit result types. Supplied binding
 declarations are checked rather than replaced. Rejected inference leaves an
 explicit admission obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

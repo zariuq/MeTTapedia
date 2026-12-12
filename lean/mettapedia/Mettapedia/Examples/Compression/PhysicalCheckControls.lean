@@ -1,4 +1,30 @@
-import Mettapedia.Machines.ICPhysicalCheck
+module
+
+public import Mettapedia.Machines.ICPhysicalCheck
+
+public meta import Mettapedia.Machines.ICPhysicalCheck
+import all Mettapedia.Machines.ICPhysicalCheck
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # Counted physical checking controls
@@ -194,3 +220,5 @@ theorem a_completed_compiled_wrong_reconstruction_is_refused :
   simpa [ICPhysicalCheck.result, FramedCompressionCheck.verdict] using observed
 
 end Mettapedia.Examples.Compression.PhysicalCheckControls
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeProperties
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeProperties
 
 /-!
 # Budgeted exact purse-cover search
@@ -12,6 +14,9 @@ The public result distinguishes exhaustive failure from an interrupted
 search.  This distinction is essential: an exhausted search budget is never
 evidence that no exact cover exists.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

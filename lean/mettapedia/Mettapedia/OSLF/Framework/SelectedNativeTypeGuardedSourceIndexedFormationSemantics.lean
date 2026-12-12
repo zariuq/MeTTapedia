@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeGuardedSourceIndexedCalculus
-import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceIndexedFormationSemantics
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeGuardedSourceIndexedCalculus
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceIndexedFormationSemantics
 
 /-!
 # Formation semantics for the guarded selected-native calculus
@@ -12,6 +14,9 @@ This module proves that the universe and guarded-formation rows selected by
 the semantic layer are the rows actually emitted by the guarded generator.
 The proofs follow generator families and do not enumerate a concrete output.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

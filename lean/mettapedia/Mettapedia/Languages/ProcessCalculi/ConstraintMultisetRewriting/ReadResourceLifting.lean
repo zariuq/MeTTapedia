@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadSupportAllocation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ReadSupportAllocation
 
 /-!
 # Read-support allocation retains ordinary physical reads
@@ -7,6 +9,8 @@ Support classes are allocated as distinct rows. Repeated ports use the same
 allocated row, which remains present. Consumption and fresh production are
 constructed separately; reads are never implemented by consume-and-republish.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

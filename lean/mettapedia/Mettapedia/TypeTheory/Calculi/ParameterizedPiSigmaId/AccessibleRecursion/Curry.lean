@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Unguarded
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Transport
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Unguarded
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Transport
 
 /-!
 # Curry's paradox for the unguarded recursor
@@ -22,6 +24,8 @@ The guarded recursor needs an accessibility proof of `Falsum` for `R`, and the
 guarded package is consistent in a model that computes the recursor
 (`AccessibleRecursion.consistent`), so the guard is essential.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

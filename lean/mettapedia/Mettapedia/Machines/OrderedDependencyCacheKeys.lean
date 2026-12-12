@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.CacheCoherence
-import Mettapedia.Machines.OrderedDependencyProjection
-import Mettapedia.Machines.OrderedDependencyOverlay
+module
+
+public import Mettapedia.GSLT.Dynamics.CacheCoherence
+public import Mettapedia.Machines.OrderedDependencyProjection
+public import Mettapedia.Machines.OrderedDependencyOverlay
 
 /-!
 # Cache keys derived from ordered dependency stores
@@ -39,6 +41,8 @@ decrease. Nothing about the desired conclusion is assumed.
 
 These are theorems about the finite store model, not about any C realization.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

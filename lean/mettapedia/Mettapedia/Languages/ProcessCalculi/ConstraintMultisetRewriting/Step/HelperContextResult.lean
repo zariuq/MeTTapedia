@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperContextPlacement
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Transport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperContextPlacement
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Transport
 
 /-!
 # Result correspondence for a step in a placed helper context
@@ -9,6 +11,8 @@ context is carried through the joint inclusion. The actual native result and
 the resulting placement are isomorphic. Knowledge append order is compared
 semantically; occurrence identities are preserved literally.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

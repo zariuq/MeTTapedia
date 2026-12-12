@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.FiniteConditionalConstraints
-import Mettapedia.ProbabilityTheory.StochasticInference.Binary
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.IntervalError
+module
+
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.FiniteConditionalConstraints
+public import Mettapedia.ProbabilityTheory.StochasticInference.Binary
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.IntervalError
 
 /-!
 # Approximate screening as simultaneous conditional constraints
@@ -10,6 +12,9 @@ conditional constraint. Mixtures of two such rows follow the law of
 total probability. A stratum with zero mass contributes zero, so the
 proof uses conditional probabilities only at the outer query.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -47,7 +52,7 @@ theorem around_iff (model : Distribution Ω) (event condition : Event Ω) (cente
   · rintro ⟨l, u⟩
     exact ⟨⟨unit.1, by linarith⟩, unit.2, by linarith⟩
 
-private def blend {R : Type*} [Ring R] (weight yes no : R) : R :=
+def blend {R : Type*} [Ring R] (weight yes no : R) : R :=
   weight * yes + (1 - weight) * no
 
 def mixRows (branchWeight : UnitProbability) (positive negative : Constraint Ω) : ℚ × ℚ :=

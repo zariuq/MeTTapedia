@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnMachine
 
 /-!
 # Actual source-produced compound entries compose with retained host runs
@@ -8,6 +10,9 @@ initial marked stack. The existing owning-depth admission condition supplies
 its depth. Unrelated work and inherited callers receive no return contract,
 and no successful completion is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

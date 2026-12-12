@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentFragment
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeHOLFragmentDenotation
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentFragment
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentFragment
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeHOLFragmentDenotation
 
 /-!
 # Actual service requests followed by scoped native computation
@@ -17,6 +20,9 @@ or GSLT evaluator. HOL requests retain the existing intrinsic syntax and raw
 chart certificates; returned intrinsic HOL proofs are not unchecked external
 bytes or native dependent inhabitants of their represented propositions.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

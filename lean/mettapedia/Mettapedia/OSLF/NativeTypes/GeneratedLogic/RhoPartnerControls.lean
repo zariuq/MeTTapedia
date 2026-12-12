@@ -1,4 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoPartnerAdequacy
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoPartnerAdequacy
+
+@[expose] public section
 
 /-!
 # Controls: plain steps do not tell a waiting receiver from the inert process, and a partner does
@@ -68,3 +72,5 @@ theorem partners_separate : ¬ frontDoor.AgreeOn (Formula.forwardOn isPartnerLab
   fun agree => waitingInput_not_partner_bisimilar_nil ((agree_iff_partnerBisimilar waitingInput closedNil).mp agree)
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.Rho.Partners
+
+end

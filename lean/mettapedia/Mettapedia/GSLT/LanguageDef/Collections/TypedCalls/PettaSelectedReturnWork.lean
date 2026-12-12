@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaProducedFrameEntry
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnSourceChoices
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaProducedFrameEntry
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnSourceChoices
 
 /-!
 # A return obligation at one physical typed-frame position
@@ -12,6 +14,9 @@ positions do not identify their occurrences.
 The predicate is a proof view of actual work. It does not change a control,
 frame, binding record or execution service.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.DefinitionConversionKernel
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
+module
+
+public import Mettapedia.Languages.Megalodon.DefinitionConversionKernel
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
 
 /-!
 # Megalodon theory admission kernel
@@ -14,6 +16,9 @@ The order is semantic.  A theorem transition receives only the environment
 produced by its source prefix, so later declarations cannot justify an earlier
 item.  Axiom admission remains visibly distinct from theorem verification.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -960,7 +965,7 @@ private theorem lookupAdditionalRule (id : String) (candidate : RuleSchema)
       some admitTheoremRule :=
   lookupAdditionalRule _ _ (by rfl) (by rfl)
 
-private def proofNode (id : String) (arguments : List Pattern)
+def proofNode (id : String) (arguments : List Pattern)
     (children : List RawProof := []) : RawProof :=
   .node { ruleId := ruleId id, arguments } children
 
@@ -1202,7 +1207,7 @@ def canaryAxiomAdmissionArticle : RawProof :=
         proofNode "megalodon-def-path-refl"
           [canaryDeclarations, canaryProposition] ] ]
 
-private def canaryKnownProofArticle : RawProof :=
+def canaryKnownProofArticle : RawProof :=
   proofNode "megalodon-theory-proof-known"
     [ canaryPrimitiveTypes, canaryDeclarations, canaryAxiomKnown,
       a "MNZero", a "MTyCtxNil", a "MPfCtxNil",
@@ -1212,7 +1217,7 @@ private def canaryKnownProofArticle : RawProof :=
       proofNode "megalodon-def-path-refl"
         [canaryDeclarations, canaryProposition] ]
 
-private def canaryPropositionFormationArticle : RawProof :=
+def canaryPropositionFormationArticle : RawProof :=
   proofNode "megalodon-theory-proposition-plain"
     [ canaryPrimitiveTypes, canaryDeclarations, canarySignature,
       a "MNZero", a "MTyCtxNil", canaryProposition, canaryProposition ]
@@ -1385,16 +1390,16 @@ theorem theorem_before_axiom_rejected :
 
 namespace FormationBoundary
 
-private def zero : Pattern := a "MNZero"
-private def one : Pattern := a "MNSucc" [zero]
-private def propType : Pattern := a "MTpProp"
-private def emptyTypes : Pattern := a "MTyCtxNil"
-private def emptyProofs : Pattern := a "MPfCtxNil"
-private def emptySignature : Pattern := a "MSigNil"
-private def emptyDeclarations : Pattern := a "MDeclNil"
-private def emptyPrimitives : Pattern := a "MPrimNil"
-private def emptyKnown : Pattern := a "MKnownNil"
-private def emptyEnvironment : Pattern :=
+def zero : Pattern := a "MNZero"
+def one : Pattern := a "MNSucc" [zero]
+def propType : Pattern := a "MTpProp"
+def emptyTypes : Pattern := a "MTyCtxNil"
+def emptyProofs : Pattern := a "MPfCtxNil"
+def emptySignature : Pattern := a "MSigNil"
+def emptyDeclarations : Pattern := a "MDeclNil"
+def emptyPrimitives : Pattern := a "MPrimNil"
+def emptyKnown : Pattern := a "MKnownNil"
+def emptyEnvironment : Pattern :=
   a "MFullEnvironment" [emptyPrimitives, emptyDeclarations, emptyKnown]
 
 /-- A well-formed ordinary proposition; no assertion of its truth is made. -/
@@ -1403,29 +1408,29 @@ def body : Pattern := a "MTmAll" [propType, a "MTmVar" [zero]]
 /-- The same proposition under a legitimate prefix type quantifier. -/
 def prefixProposition : Pattern := a "MTmTypeAll" [body]
 
-private def bodyTypeArticle (depth : Pattern) : RawProof :=
+def bodyTypeArticle (depth : Pattern) : RawProof :=
   proofNode "megalodon-theory-term-all"
     [emptyPrimitives, emptySignature, depth, emptyTypes, propType, a "MTmVar" [zero]]
     [ proofNode "megalodon-poly-type-prop" [depth],
       proofNode "megalodon-theory-term-var-zero"
         [emptyPrimitives, emptySignature, depth, emptyTypes, propType] ]
 
-private def bodyFormationArticle (depth : Pattern) : RawProof :=
+def bodyFormationArticle (depth : Pattern) : RawProof :=
   proofNode "megalodon-theory-proposition-plain"
     [emptyPrimitives, emptyDeclarations, emptySignature, depth, emptyTypes, body, body]
     [ proofNode "megalodon-def-project-nil" [], bodyTypeArticle depth,
       proofNode "megalodon-def-path-refl" [emptyDeclarations, body] ]
 
-private def prefixFormationArticle : RawProof :=
+def prefixFormationArticle : RawProof :=
   proofNode "megalodon-theory-proposition-type-all"
     [emptyPrimitives, emptyDeclarations, emptySignature, zero, emptyTypes, body, body]
     [bodyFormationArticle one]
 
-private def hypothesisArticle (depth proposition : Pattern) : RawProof :=
+def hypothesisArticle (depth proposition : Pattern) : RawProof :=
   proofNode "megalodon-theory-proof-hyp-zero"
     [emptyEnvironment, depth, emptyTypes, emptyProofs, proposition]
 
-private def ordinaryIdentityArticle (depth : Pattern) : RawProof :=
+def ordinaryIdentityArticle (depth : Pattern) : RawProof :=
   proofNode "megalodon-theory-proof-imp-intro"
     [emptyPrimitives, emptyDeclarations, emptySignature, emptyKnown, depth,
       emptyTypes, emptyProofs, body, body, body]
@@ -1433,16 +1438,16 @@ private def ordinaryIdentityArticle (depth : Pattern) : RawProof :=
 
 /-- A correctly sized article attempts to use prefix-proposition evidence
 where the ordinary-`Prop` premise is required. -/
-private def prefixHypothesisArticle : RawProof :=
+def prefixHypothesisArticle : RawProof :=
   proofNode "megalodon-theory-proof-imp-intro"
     [emptyPrimitives, emptyDeclarations, emptySignature, emptyKnown, zero,
       emptyTypes, emptyProofs, prefixProposition, prefixProposition, prefixProposition]
     [prefixFormationArticle, prefixFormationArticle, hypothesisArticle zero prefixProposition]
 
-private def identityBody : Pattern := a "MTmImp" [body, body]
-private def prefixIdentity : Pattern := a "MTmTypeAll" [identityBody]
+def identityBody : Pattern := a "MTmImp" [body, body]
+def prefixIdentity : Pattern := a "MTmTypeAll" [identityBody]
 
-private def identityFormationArticle (depth : Pattern) : RawProof :=
+def identityFormationArticle (depth : Pattern) : RawProof :=
   proofNode "megalodon-theory-proposition-plain"
     [emptyPrimitives, emptyDeclarations, emptySignature, depth, emptyTypes,
       identityBody, identityBody]
@@ -1452,44 +1457,44 @@ private def identityFormationArticle (depth : Pattern) : RawProof :=
         [bodyTypeArticle depth, bodyTypeArticle depth],
       proofNode "megalodon-def-path-refl" [emptyDeclarations, identityBody] ]
 
-private def prefixIdentityFormationArticle : RawProof :=
+def prefixIdentityFormationArticle : RawProof :=
   proofNode "megalodon-theory-proposition-type-all"
     [emptyPrimitives, emptyDeclarations, emptySignature, zero, emptyTypes,
       identityBody, identityBody]
     [identityFormationArticle one]
 
-private def prefixIdentityProofArticle : RawProof :=
+def prefixIdentityProofArticle : RawProof :=
   proofNode "megalodon-theory-proof-type-intro" [emptyEnvironment, zero, identityBody]
     [ordinaryIdentityArticle one]
 
-private def theoremArticle : RawProof :=
+def theoremArticle : RawProof :=
   proofNode "megalodon-theory-admit-theorem"
     [emptyPrimitives, emptyDeclarations, emptySignature, emptyKnown,
       canaryTheoremIdentifier, prefixIdentity]
     [prefixIdentityFormationArticle, prefixIdentityProofArticle]
 
-private def theoremGoal : Pattern :=
+def theoremGoal : Pattern :=
   admits emptyEnvironment (a "MTheoryTheorem" [canaryTheoremIdentifier, prefixIdentity])
     (a "MFullEnvironment" [emptyPrimitives, emptyDeclarations,
       a "MKnownCons" [canaryTheoremIdentifier, prefixIdentity, emptyKnown]])
 
-private def axiomArticle (proposition : Pattern) (formation : RawProof) : RawProof :=
+def axiomArticle (proposition : Pattern) (formation : RawProof) : RawProof :=
   proofNode "megalodon-theory-admit-axiom"
     [emptyPrimitives, emptyDeclarations, emptySignature, emptyKnown,
       canaryAxiomIdentifier, proposition] [formation]
 
-private def axiomGoal (proposition : Pattern) : Pattern :=
+def axiomGoal (proposition : Pattern) : Pattern :=
   admits emptyEnvironment (a "MTheoryAxiom" [canaryAxiomIdentifier, proposition])
     (a "MFullEnvironment" [emptyPrimitives, emptyDeclarations,
       a "MKnownCons" [canaryAxiomIdentifier, proposition, emptyKnown]])
 
-private def malformedProposition : Pattern := a "MTmImp" [prefixProposition, prefixProposition]
-private def unformedKnown : Pattern :=
+def malformedProposition : Pattern := a "MTmImp" [prefixProposition, prefixProposition]
+def unformedKnown : Pattern :=
   a "MKnownCons" [canaryAxiomIdentifier, malformedProposition, emptyKnown]
-private def unformedEnvironment : Pattern :=
+def unformedEnvironment : Pattern :=
   a "MFullEnvironment" [emptyPrimitives, emptyDeclarations, unformedKnown]
 
-private def unformedKnownProof : RawProof :=
+def unformedKnownProof : RawProof :=
   proofNode "megalodon-theory-proof-known"
     [emptyPrimitives, emptyDeclarations, unformedKnown, zero, emptyTypes, emptyProofs,
       canaryAxiomIdentifier, malformedProposition, malformedProposition]
@@ -1497,13 +1502,13 @@ private def unformedKnownProof : RawProof :=
         [canaryAxiomIdentifier, malformedProposition, emptyKnown],
       proofNode "megalodon-def-path-refl" [emptyDeclarations, malformedProposition] ]
 
-private def guardedTheoremArticle (formation proof : RawProof) : RawProof :=
+def guardedTheoremArticle (formation proof : RawProof) : RawProof :=
   proofNode "megalodon-theory-admit-theorem"
     [emptyPrimitives, emptyDeclarations, emptySignature, unformedKnown,
       canaryTheoremIdentifier, malformedProposition]
     [formation, proof]
 
-private def guardedTheoremGoal : Pattern :=
+def guardedTheoremGoal : Pattern :=
   admits unformedEnvironment
     (a "MTheoryTheorem" [canaryTheoremIdentifier, malformedProposition])
     (a "MFullEnvironment" [emptyPrimitives, emptyDeclarations,

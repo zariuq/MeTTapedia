@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.HypothesisExpansion
+module
+
+public import Mettapedia.Languages.HOLLight.HypothesisExpansion
 
 /-!
 # Discharging two hypotheses from retained theorem-cache roots
@@ -8,6 +10,9 @@ theorem. The earlier proofs are referenced, not copied. The resulting claim
 keeps its conclusion and the exact union of axiom dependencies. Empty output
 hypotheses require actual coverage by the two proved facts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

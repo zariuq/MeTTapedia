@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.SortCheckingPolicies
-import Mettapedia.GSLT.Corpus.Rho
-import Mettapedia.GSLT.Compilation.CertifiedCallChecking
+module
+
+public import Mettapedia.GSLT.Compilation.SortCheckingPolicies
+public import Mettapedia.GSLT.Corpus.Rho
+public import Mettapedia.GSLT.Compilation.CertifiedCallChecking
 
 /-! # Open sort checking on the authored ρ grammar
 
@@ -9,6 +11,9 @@ the same ambient slot. The two occurrences must agree even if their raw
 de Bruijn numbers differ.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.OpenSortChecking.Controls
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -16,13 +21,13 @@ open Mettapedia.GSLT.Corpus (rho)
 open LanguageDef.WellSorted (FreeTypeContext)
 open SortCheckingPolicies
 
-private def proc : TypeExpr := .base "Proc"
-private def channel : TypeExpr := .base "Name"
-private def zero : Pattern := .apply "PZero" []
-private def quoteZero : Pattern := .apply "NQuote" [zero]
-private def dropOn (n : Pattern) : Pattern := .apply "PDrop" [n]
-private def input (body : Pattern) : Pattern := .apply "PInput" [quoteZero, .lambda none body]
-private def par (first second : Pattern) : Pattern := .collection .hashBag [first,second] none
+def proc : TypeExpr := .base "Proc"
+def channel : TypeExpr := .base "Name"
+def zero : Pattern := .apply "PZero" []
+def quoteZero : Pattern := .apply "NQuote" [zero]
+def dropOn (n : Pattern) : Pattern := .apply "PDrop" [n]
+def input (body : Pattern) : Pattern := .apply "PInput" [quoteZero, .lambda none body]
+def par (first second : Pattern) : Pattern := .collection .hashBag [first,second] none
 
 theorem bag_under_binder :
     directAnswer? .checkOpen rho FreeTypeContext.empty []
@@ -59,16 +64,16 @@ theorem nonobject_fallback :
     directAnswer? .checkOpen rho FreeTypeContext.empty [] (.subst (.bvar 0) zero) proc = none ∧
     directAnswer? .checkOpen rho FreeTypeContext.empty [] (.collection .hashBag [] (some "r")) proc = none := by decide_cbv
 
-private def bagDecl (label : String) (element : TypeExpr) : GrammarRule :=
+def bagDecl (label : String) (element : TypeExpr) : GrammarRule :=
   { label, category := "Proc", params := [.simple "items" (.collection .hashBag element)], syntaxPattern := [] }
 
-private def pairDecl : GrammarRule :=
+def pairDecl : GrammarRule :=
   { label := "Pair", category := "Proc", params := [.simple "left" proc,.simple "right" proc], syntaxPattern := [] }
 
-private def alternatives (bags : List GrammarRule) : LanguageDef :=
+def alternatives (bags : List GrammarRule) : LanguageDef :=
   { rho with terms := bags ++ [pairDecl], rewrites := [], equations := [] }
 
-private def ambiguous : Pattern := .apply "Pair" [.collection .hashBag [.fvar "x"] none,.fvar "x"]
+def ambiguous : Pattern := .apply "Pair" [.collection .hashBag [.fvar "x"] none,.fvar "x"]
 
 /-- The first declaration can turn the first argument into a bag of
 channels. Its assignment conflicts with the second argument; the subsequent

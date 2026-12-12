@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RFC8259SyntaxLanguageDefWire
+module
+
+public import Mettapedia.GSLT.LanguageDef.RFC8259SyntaxLanguageDefWire
+
+@[expose] public section
 
 def main (arguments : List String) : IO UInt32 := do
   match arguments with

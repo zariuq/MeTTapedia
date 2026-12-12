@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFull
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Spaces
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFull
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Spaces
 
 /-!
 # The dependent full step restricted to a program is the step of the program at typed frames
@@ -36,6 +38,8 @@ seen rows, where rule syntax has the regions of patterns with the answers "empty
 "exactly these". Its made rows are raw codes checked against types at admission; a rule's made rows
 are typed terms, so their check holds by construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -396,9 +400,9 @@ def blank (Γ : Context rules) (present : Finset O) (label : O → TotalTerm Γ)
 identity with no helpers. So the step of a program containing it, and through `dependent_eq` the
 restricted dependent full step, have transitions; these are the trivial ones. -/
 theorem skip_admitted (Γ : Context rules) (present : Finset O) (label : O → TotalTerm Γ)
-    (member : skip Γ ∈ P) :
+    (occurrence : P.Occurrences (skip Γ)) :
     (step (frames levels) O helperExtensions P).Admits (s := toState (blank Γ present label))
-      (⟨skip Γ, member, Helpers.nil Γ, 𝟙 Γ, ⟨[], [], []⟩, []⟩ :
+      (⟨skip Γ, occurrence, Helpers.nil Γ, 𝟙 Γ, ⟨[], [], []⟩, []⟩ :
         Firing O (helperExtensions (rules := rules)) P Γ) := by
   refine (admits_iff _).mpr ⟨?_, ⟨List.nodup_nil, List.nodup_nil, rfl, rfl, rfl, rfl⟩,
     enabled_nil present, ⟨Γ, 𝟙 Γ, fun e member => ?_⟩, fun c member => ?_, fun q member => ?_⟩
@@ -417,10 +421,11 @@ theorem skip_admitted (Γ : Context rules) (present : Finset O) (label : O → T
 theorem dependentOn_inhabited (Γ : Context rules) (present : Finset O) (label : O → TotalTerm Γ)
     (member : skip Γ ∈ P) :
     ∃ s', Succ (dependentOn levels P) (blank Γ present label) s' := by
+  obtain ⟨occurrence⟩ := Program.mem_iff_nonempty.mp member
   let g : Firing O (helperExtensions (rules := rules)) P Γ :=
-    ⟨skip Γ, member, Helpers.nil Γ, 𝟙 Γ, ⟨[], [], []⟩, []⟩
+    ⟨skip Γ, occurrence, Helpers.nil Γ, 𝟙 Γ, ⟨[], [], []⟩, []⟩
   refine ⟨ofState (g.result (frames levels) (toState (blank Γ present label))), ?_⟩
-  exact (dependent_eq _ _).mpr ⟨g, skip_admitted Γ present label member, rfl⟩
+  exact (dependent_eq _ _).mpr ⟨g, skip_admitted Γ present label occurrence, rfl⟩
 
 #print axioms skip_admitted
 #print axioms dependentOn_inhabited

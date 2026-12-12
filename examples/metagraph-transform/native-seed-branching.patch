@@ -1,0 +1,497 @@
+--- a/native/tcalc/tcalc_space.c
++++ b/native/tcalc/tcalc_space.c
+@@ -14,9 +14,9 @@
+  *     unchanged does not give a successor;
+  *   - the states met are kept in a visited table by an incremental multiset
+  *     hash (the sum of a mix of each atom's term id, copies counted) and their
+- *     exact canonical forms (the distinct term ids, sorted, each with its
+- *     copies), which settle a collision exactly; the table's term ids are
+- *     roots of the universe while it lives;
++ *     exact canonical forms of sorted term ids, which settle a collision
++ *     exactly. A ground set can store changes from its entry set instead
++ *     of all members. Both the entry and the table root their term ids;
+  *   - the exploration is tcalc's own: breadth first from the initial state,
+  *     each state expanded once, so that a budget reaches the same states, and
+  *     the steps kept, so that a cycle is found (src/runner.h).  The space is
+@@ -54,18 +54,18 @@
+     int64_t delta;
+ } SpChange;
+ 
+-/* A state met: its hash and its canonical form, `len` atoms of the pool from
+- * `form`. */
++/* A state met: its hash and its `len` canonical entries from `form`.
++ * A seed-relative entry carries the presence after flipping that key. */
+ typedef struct {
+     uint64_t hash;
+-    size_t form, len;
++    size_t form, len, seed_distance;
+ } SpState;
+ 
+ /* An atom a read offered: the atom of the state's canonical form it is (its
+  * occurrence, tcalc's name for it while the state is expanded), and its term
+  * in tcalc's table, which orders atoms structurally. */
+ typedef struct {
+-    size_t at;
++    TcOccurrence at;
+     TcTerm term;
+ } SpCandidate;
+ 
+@@ -93,6 +93,11 @@
+     SpState *state; size_t states, state_cap;
+     SpAtomCopies *pool; size_t pool_len, pool_cap;
+     uint32_t *slot; size_t slots, slots_used;   /* state + 1, 0 empty */
++    /* A set run can hold its seed once and name states by sorted flips
++     * from that seed. The live space still holds all of the current members. */
++    SpAtomCopies *seed; size_t seed_len, seed_active_count;
++    SpAtomCopies *recoded; size_t recoded_cap;
++    bool seed_relative, seed_installed, seed_compact;
+     /* the space: its atoms as a canonical form, which also names the
+      * occurrences tcalc reads (each atom once, with its copies), and their hash */
+     SpAtomCopies *held; size_t held_len, held_cap;
+@@ -306,17 +311,18 @@
+ 
+ /* The state of the canonical form FORM (N atoms) with hash HASH: the one met
+  * before, or a new one.  UINT32_MAX when memory ran out. */
+-static uint32_t sp_intern(SpRun *r, uint64_t hash, const SpAtomCopies *form, size_t n) {
++static uint32_t sp_intern_form(SpRun *r, uint64_t hash, const SpAtomCopies *form,
++                              size_t n, size_t seed_distance) {
+     if (r->slots) {
+         size_t mask = r->slots - 1;
+         for (size_t i = hash & mask; r->slot[i]; i = (i + 1) & mask) {
+             const SpState *s = &r->state[r->slot[i] - 1];
+-            if (s->hash == hash && s->len == n &&
++            if (s->hash == hash && s->len == n && s->seed_distance == seed_distance &&
+                 (n == 0 || memcmp(r->pool + s->form, form, n * sizeof *form) == 0))
+                 return r->slot[i] - 1;
+         }
+     }
+-    if (r->states >= UINT32_MAX - 1 ||
++    if (r->states >= UINT32_MAX - 1 || n > SIZE_MAX - r->pool_len ||
+         !sp_grow((void **)&r->state, &r->state_cap, r->states + 1, sizeof *r->state) ||
+         !sp_grow((void **)&r->pool, &r->pool_cap, r->pool_len + n, sizeof *r->pool))
+         return UINT32_MAX;
+@@ -334,7 +340,8 @@
+         r->slots = slots;
+     }
+     uint32_t q = (uint32_t)r->states++;
+-    r->state[q] = (SpState){.hash = hash, .form = r->pool_len, .len = n};
++    r->state[q] = (SpState){.hash = hash, .form = r->pool_len, .len = n,
++                           .seed_distance = seed_distance};
+     if (n) memcpy(r->pool + r->pool_len, form, n * sizeof *form);
+     r->pool_len += n;
+     size_t mask = r->slots - 1, i = hash & mask;
+@@ -344,28 +351,68 @@
+     return q;
+ }
+ 
++static uint32_t sp_intern(SpRun *r, uint64_t hash, const SpAtomCopies *form, size_t n) {
++    return sp_intern_form(r, hash, form, n, 0);
++}
++
+ /* The visited table's terms are roots of the universe while it lives. */
+ static void sp_roots(const TermUniverse *universe, TermUniverseRootVisit visit, void *visit_context,
+                      void *provider_context) {
+     (void)universe;
+     const SpRun *r = provider_context;
++    for (size_t i = 0; i < r->seed_len; i++) visit(visit_context, r->seed[i].id);
+     for (size_t i = 0; i < r->pool_len; i++) visit(visit_context, r->pool[i].id);
+ }
+ 
+-static size_t sp_held_lower_bound(const SpRun *r, AtomId id, size_t lo) {
+-    size_t hi = r->held_len;
++static size_t sp_lower_bound(const SpAtomCopies *form, size_t hi, AtomId id, size_t lo) {
+     while (lo < hi) {
+         size_t mid = lo + (hi - lo) / 2;
+-        if (r->held[mid].id < id) lo = mid + 1;
++        if (form[mid].id < id) lo = mid + 1;
+         else hi = mid;
+     }
+     return lo;
+ }
+ 
++static size_t sp_form_find(const SpAtomCopies *form, size_t len, AtomId id) {
++    size_t at = sp_lower_bound(form, len, id, 0);
++    return at < len && form[at].id == id ? at : SIZE_MAX;
++}
++
+ /* The atom of the held state whose term is ID, or SIZE_MAX. */
+ static size_t sp_held_find(const SpRun *r, AtomId id) {
+-    size_t at = sp_held_lower_bound(r, id, 0);
+-    return at < r->held_len && r->held[at].id == id ? at : SIZE_MAX;
++    return sp_form_find(r->held, r->held_len, id);
++}
++
++/* Ties use the seed-relative form. A material form is possible exactly
++ * when its length is smaller than the distance to the seed. */
++static bool sp_seed_is_material(SpState state) {
++    return state.len < state.seed_distance;
++}
++
++/* Change the basis of FORM by taking its symmetric difference with the
++ * entry set. A key coming from the seed alone is present in material form
++ * and marked removed in seed-relative form. */
++static bool sp_seed_recode(SpRun *r, const SpAtomCopies *form, size_t len,
++                           bool material, size_t count) {
++    if (!sp_grow((void **)&r->recoded, &r->recoded_cap, count, sizeof *r->recoded))
++        return false;
++    size_t i = 0, j = 0, n = 0;
++    while (i < r->seed_len || j < len) {
++        SpAtomCopies next;
++        if (j >= len || (i < r->seed_len && r->seed[i].id < form[j].id)) {
++            next = (SpAtomCopies){r->seed[i++].id, material};
++        } else if (i >= r->seed_len || form[j].id < r->seed[i].id) {
++            next = form[j++];
++            if (!next.copies) return false;
++        } else {
++            if ((form[j++].copies != 0) == material) return false;
++            i++;
++            continue;
++        }
++        if (n >= count) return false;
++        r->recoded[n++] = next;
++    }
++    return n == count;
+ }
+ 
+ /* A set edit is a membership flip, not a sum of occurrences. Check all
+@@ -374,11 +421,16 @@
+     size_t kept = 0, at = 0;
+     for (size_t j = 0; j < r->changes; ) {
+         AtomId id = r->change[j].id;
+-        /* Group keys increase: never search the already checked prefix. */
+-        if (at < r->held_len && r->held[at].id < id)
+-            at = sp_held_lower_bound(r, id, at + 1);
+-        bool present = at < r->held_len && r->held[at].id == id;
+-        at += present;
++        bool present;
++        if (r->seed_relative) {
++            present = space_holds_atom_id_exact(&r->space, id);
++        } else {
++            /* Group keys increase: never search the already checked prefix. */
++            if (at < r->held_len && r->held[at].id < id)
++                at = sp_lower_bound(r->held, r->held_len, id, at + 1);
++            present = at < r->held_len && r->held[at].id == id;
++            at += present;
++        }
+         bool taken = false, made = false;
+         do {
+             if (r->change[j].delta < 0) {
+@@ -397,6 +449,57 @@
+     return true;
+ }
+ 
++/* Flipping a key already different from the seed restores it; flipping
++ * another key adds a difference. This merges just the recorded changes
++ * while the sparse basis stays useful. Only a change of basis recodes the
++ * whole form against the seed. */
++static uint32_t sp_seed_successor(SpRun *r) {
++    SpState s = r->state[r->at];
++    const SpAtomCopies *prior = s.len ? r->pool + s.form : NULL;
++    if (r->changes > SIZE_MAX - s.len ||
++        !sp_grow((void **)&r->built, &r->built_cap, s.len + r->changes, sizeof *r->built))
++        return UINT32_MAX;
++    uint64_t hash = r->hash;
++    const bool material = sp_seed_is_material(s);
++    size_t distance = s.seed_distance;
++    size_t active = r->seed_active_count;
++    size_t i = 0, j = 0, n = 0;
++    while (j < r->changes) {
++        SpChange changed = r->change[j++];
++        while (i < s.len && prior[i].id < changed.id) r->built[n++] = prior[i++];
++        bool has = changed.delta > 0;
++        hash += has ? sp_mix(changed.id) : 0 - sp_mix(changed.id);
++        if (r->seed_compact) {
++            if (has) active++;
++            else active--;
++        }
++        if (material) {
++            bool in_seed = sp_form_find(r->seed, r->seed_len, changed.id) != SIZE_MAX;
++            if (has != in_seed) distance++;
++            else distance--;
++        }
++        if (i < s.len && prior[i].id == changed.id) {
++            if ((prior[i++].copies != 0) == has) {
++                r->refusal = "the held set and its canonical changes disagree";
++                return UINT32_MAX;
++            }
++        } else if (!material || has) {
++            r->built[n++] = (SpAtomCopies){changed.id, has};
++        } else return UINT32_MAX;
++    }
++    if (i < s.len) {
++        memcpy(r->built + n, prior + i, (s.len - i) * sizeof *prior);
++        n += s.len - i;
++    }
++    if (!material) distance = n;
++    bool to_material = r->seed_compact && active < distance;
++    if (material == to_material) return sp_intern_form(r, hash, r->built, n, distance);
++    size_t count = to_material ? active : distance;
++    if (!sp_seed_recode(r, r->built, n, to_material, count))
++        return UINT32_MAX;
++    return sp_intern_form(r, hash, r->recoded, count, distance);
++}
++
+ /* The state the changes r->change make to the state the space holds: its
+  * canonical form merged with them, its hash moved by them.  UINT32_MAX when
+  * memory ran out. */
+@@ -405,6 +508,7 @@
+     if (r->how.store == TC_STORE_SET) {
+         if (!sp_set_normalize(r)) return UINT32_MAX;
+         if (!r->changes) return r->at;
++        if (r->seed_relative) return sp_seed_successor(r);
+     }
+     if (!sp_grow((void **)&r->built, &r->built_cap, r->held_len + r->changes, sizeof *r->built))
+         return UINT32_MAX;
+@@ -476,7 +580,70 @@
+     return true;
+ }
+ 
++static bool sp_space_add_seed_ids(SpRun *r, const AtomId *ids, size_t count) {
++    CettaIndex before = space_length64(&r->space);
++    if (!space_add_alpha_keys_batch(&r->space, ids, count) ||
++        space_length64(&r->space) != before + count)
++        return false;
++    for (size_t i = 0; i < count; i++) r->hash += sp_mix(ids[i]);
++    cetta_runtime_stats_add(CETTA_RUNTIME_COUNTER_TCALC_SPACE_OCCURRENCE_ADD, count);
++    return true;
++}
++
++/* Switch between two states without reading their unchanged common members.
++ * The private working space is not exposed while this switch is in progress. */
++static bool sp_seed_move(SpRun *r, uint32_t q) {
++    const SpState after = r->state[q];
++    if (!r->seed_installed) {
++        if (q != 0 || (r->seed_len &&
++                !sp_space_add_presences(r, r->seed, r->seed_len)))
++            return false;
++        r->seed_installed = true;
++    } else {
++        const SpState before = r->state[r->at];
++        const SpAtomCopies *was = before.len ? r->pool + before.form : NULL;
++        const SpAtomCopies *now = after.len ? r->pool + after.form : NULL;
++        bool material = sp_seed_is_material(after);
++        size_t was_len = before.len;
++        if (material != sp_seed_is_material(before)) {
++            was_len = material ? r->seed_active_count : before.seed_distance;
++            if (!sp_seed_recode(r, was, before.len, material, was_len)) return false;
++            was = r->recoded;
++        }
++        AtomId adds[32];
++        size_t i = 0, j = 0, n = 0;
++        while (i < was_len || j < after.len) {
++            AtomId id;
++            bool add;
++            if (j >= after.len || (i < was_len && was[i].id < now[j].id)) {
++                id = was[i].id;
++                add = !was[i++].copies;
++            } else if (i >= was_len || now[j].id < was[i].id) {
++                id = now[j].id;
++                add = now[j++].copies != 0;
++            } else {
++                if (was[i++].copies != now[j++].copies) return false;
++                continue;
++            }
++            if (add) {
++                adds[n++] = id;
++                if (n == sizeof adds / sizeof *adds) {
++                    if (!sp_space_add_seed_ids(r, adds, n)) return false;
++                    n = 0;
++                }
++            } else if (!sp_space_remove(r, id, 1)) return false;
++        }
++        if (n && !sp_space_add_seed_ids(r, adds, n)) return false;
++    }
++    if (r->hash != after.hash) return false;
++    r->at = q;
++    space_dense_settle(&r->space, SYMBOL_ID_NONE);
++    if (r->seed_compact) r->seed_active_count = space_length64(&r->space);
++    return true;
++}
++
+ static bool sp_move(SpRun *r, uint32_t q) {
++    if (r->seed_relative) return sp_seed_move(r, q);
+     const SpState s = r->state[q];
+     const SpAtomCopies *to = r->pool + s.form;
+     bool set = r->how.store == TC_STORE_SET;
+@@ -565,6 +732,14 @@
+     r->read_used = 0;
+ }
+ 
++/* Exact ground set membership provides a stable occurrence name for this
++ * expansion; the bag uses its counted form's occurrence index instead. */
++static TcOccurrence sp_occurrence(const SpRun *r, AtomId id) {
++    if (id == CETTA_ATOM_ID_NONE || r->seed_relative) return id;
++    size_t at = sp_held_find(r, id);
++    return at == SIZE_MAX ? UINT64_MAX : at;
++}
++
+ static TcStoreStatus sp_open(void *store, const TcTerms *t, TcTerm pattern, void **out) {
+     (void)t;
+     SpRun *r = store;
+@@ -578,8 +753,8 @@
+     c->first = r->reads;
+     if (tc_ground(r->terms, pattern)) {   /* one term: the space's exact index */
+         AtomId id = sp_atom(r, pattern);
+-        size_t at = id == CETTA_ATOM_ID_NONE ? SIZE_MAX : sp_held_find(r, id);
+-        bool held = at != SIZE_MAX && space_holds_atom_id_exact(&r->space, id);
++        TcOccurrence at = sp_occurrence(r, id);
++        bool held = at != UINT64_MAX && space_holds_atom_id_exact(&r->space, id);
+         if (id == CETTA_ATOM_ID_NONE ||
+             (held && !sp_grow((void **)&r->read, &r->read_cap, r->reads + 1, sizeof *r->read)) ||
+             !sp_read_note(r, pattern, c->first, held ? 1 : 0)) {
+@@ -609,9 +784,9 @@
+         SpaceMatchScanOccurrence offered = {0};
+         SpaceMatchScanStep step = space_match_scan_next_occurrence(&scan, &offered);
+         if (step == SPACE_MATCH_SCAN_END) break;
+-        size_t at = step == SPACE_MATCH_SCAN_OCCURRENCE && offered.id != CETTA_ATOM_ID_NONE
+-                        ? sp_held_find(r, offered.id) : SIZE_MAX;
+-        if (at == SIZE_MAX) {   /* not an atom of the state the space holds */
++        TcOccurrence at = step == SPACE_MATCH_SCAN_OCCURRENCE
++                        ? sp_occurrence(r, offered.id) : UINT64_MAX;
++        if (at == UINT64_MAX) {   /* not an atom of the state the space holds */
+             status = TC_STORE_INVALIDATED;
+             break;
+         }
+@@ -670,8 +845,10 @@
+     (void)scope;
+     (void)t;
+     SpRun *r = store;
+-    if (occurrence >= r->held_len) return TC_STORE_INVALIDATED;
+-    TcTerm term = sp_term(r, r->held[occurrence].id);
++    if (r->seed_relative ? occurrence == UINT64_MAX : occurrence >= r->held_len)
++        return TC_STORE_INVALIDATED;
++    AtomId id = r->seed_relative ? (AtomId)occurrence : r->held[occurrence].id;
++    TcTerm term = sp_term(r, id);
+     if (!term) return TC_STORE_NO_MEMORY;
+     *out = term;
+     return TC_STORE_READY;
+@@ -688,8 +865,10 @@
+         return TC_COMMIT_NO_MEMORY;
+     for (size_t i = 0; i < ntaken; i++) {   /* an atom once for each copy taken */
+         TcOccurrence at = taken[i];
+-        if (at >= r->held_len) return TC_COMMIT_HOST_ERROR;
+-        r->change[r->changes++] = (SpChange){r->held[at].id, -1};
++        if (r->seed_relative ? at == UINT64_MAX : at >= r->held_len)
++            return TC_COMMIT_HOST_ERROR;
++        AtomId id = r->seed_relative ? (AtomId)at : r->held[at].id;
++        r->change[r->changes++] = (SpChange){id, -1};
+     }
+     for (size_t i = 0; i < nmade; i++) {
+         if (!tc_ground(t, made[i])) {
+@@ -714,17 +893,20 @@
+ 
+ /* ---- The exploration ------------------------------------------------------------ */
+ 
++static bool sp_seed_has(const SpRun *r, SpState s, AtomId id) {
++    const SpAtomCopies *form = s.len ? r->pool + s.form : NULL;
++    size_t i = sp_form_find(form, s.len, id);
++    if (i != SIZE_MAX) return form[i].copies != 0;
++    return !sp_seed_is_material(s) &&
++           sp_form_find(r->seed, r->seed_len, id) != SIZE_MAX;
++}
++
+ static bool sp_halted(const SpRun *r, uint32_t q) {
+     const SpState s = r->state[q];
+-    const SpAtomCopies *form = r->pool + s.form;
+     for (size_t h = 0; h < r->halts; h++) {
+-        size_t lo = 0, hi = s.len;
+-        while (lo < hi) {
+-            size_t mid = lo + (hi - lo) / 2;
+-            if (form[mid].id < r->halt[h]) lo = mid + 1;
+-            else hi = mid;
+-        }
+-        if (lo < s.len && form[lo].id == r->halt[h]) return true;
++        if (r->seed_relative ? sp_seed_has(r, s, r->halt[h]) :
++                sp_form_find(s.len ? r->pool + s.form : NULL, s.len, r->halt[h]) != SIZE_MAX)
++            return true;
+     }
+     return false;
+ }
+@@ -747,7 +929,8 @@
+     cetta_runtime_stats_inc(CETTA_RUNTIME_COUNTER_TCALC_SPACE_STATE);
+     r->nexts = 0;
+     TcStoreOps ops = {.store = r, .open = sp_open, .next = sp_next, .close = sp_close,
+-                      .import = sp_import, .commit = sp_commit, .copies = sp_copies};
++                      .import = sp_import, .commit = sp_commit,
++                      .copies = r->seed_relative ? NULL : sp_copies};
+     for (uint32_t rule = 0; rule < tc_program_rules(r->program); rule++) {
+         uint64_t count = 0;
+         TcDecision d = tc_find_firings(r->program, rule, &r->how, &ops, &count);
+@@ -765,7 +948,7 @@
+     if (r->arena_live) arena_free(&r->arena);
+     if (r->scratch_live) arena_free(&r->scratch);
+     free(r->atom_of); free(r->term_key); free(r->term_value);
+-    free(r->state); free(r->pool); free(r->slot);
++    free(r->state); free(r->pool); free(r->slot); free(r->seed); free(r->recoded);
+     free(r->held); free(r->next); free(r->change); free(r->built);
+     free(r->halt); free(r->outcome);
+     free(r->read); free(r->read_key); free(r->read_first); free(r->read_len);
+@@ -791,9 +974,47 @@
+         else r->built[len++] = (SpAtomCopies){ids[i], 1};
+     }
+     free(ids);
++    if (r->seed_relative) {
++        r->seed = r->built;
++        r->seed_len = len;
++        r->built = NULL;
++        r->built_cap = 0;
++        return sp_intern(r, hash, NULL, 0);
++    }
+     return sp_intern(r, hash, r->built, len);
+ }
+ 
++/* Materialize only the outcome being listed, not every visited state's
++ * unchanged seed members. The printer still gets the same term sequence. */
++static bool sp_list_seed_outcome(SpRun *r, SpState s, TcTerm **out, size_t *written) {
++    const SpAtomCopies *flips = s.len ? r->pool + s.form : NULL;
++    size_t count = r->seed_len;
++    for (size_t k = 0; k < s.len; k++)
++        if (flips[k].copies) count++;
++        else count--;
++    if (count > SIZE_MAX / sizeof **out) return false;
++    *out = malloc((count ? count : 1) * sizeof **out);
++    if (!*out) return false;
++    size_t i = 0, j = 0;
++    while (i < r->seed_len || j < s.len) {
++        AtomId id;
++        if (j >= s.len || (i < r->seed_len && r->seed[i].id < flips[j].id)) {
++            id = r->seed[i++].id;
++        } else if (i >= r->seed_len || flips[j].id < r->seed[i].id) {
++            if (!flips[j].copies) return false; /* a removed key must be in the seed */
++            id = flips[j++].id;
++        } else {
++            if (flips[j++].copies) return false;
++            i++;
++            continue;
++        }
++        TcTerm term = sp_term(r, id);
++        if (!term || *written >= count) return false;
++        (*out)[(*written)++] = term;
++    }
++    return *written == count;
++}
++
+ /* ---- The native set for the core's delta runner --------------------------
+  * The ordinal log and the semi-naive windows belong to the core. Native
+  * occurrence slots have the same order as that log. We check the new suffix
+@@ -1011,6 +1232,9 @@
+     SpRun *r = calloc(1, sizeof *r);
+     if (!r) return false;
+     bool ok = sp_setup(r, env, program, how, how->store == TC_STORE_SET);
++    const char *relative = how->store == TC_STORE_SET ? getenv("CETTA_TCALC_SEED_RELATIVE") : NULL;
++    r->seed_compact = relative && strcmp(relative, "compact") == 0;
++    r->seed_relative = r->seed_compact || (relative && strcmp(relative, "1") == 0);
+     size_t halts = 0;
+     const TcTerm *halt = tc_program_halts(program, &halts);
+     if (ok && halts) {
+@@ -1040,6 +1264,10 @@
+     bool listed = terms_of && counts;
+     for (size_t i = 0; listed && i < r->outcomes; i++) {
+         const SpState s = r->state[r->outcome[i]];
++        if (r->seed_relative && !sp_seed_is_material(s)) {
++            listed = sp_list_seed_outcome(r, s, &terms_of[i], &counts[i]);
++            continue;
++        }
+         uint64_t n = 0;
+         for (size_t k = 0; k < s.len; k++) n += r->pool[s.form + k].copies;
+         listed = (terms_of[i] = malloc((n ? n : 1) * sizeof **terms_of)) != NULL;

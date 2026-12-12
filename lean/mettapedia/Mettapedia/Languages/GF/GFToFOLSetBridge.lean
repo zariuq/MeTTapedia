@@ -1,7 +1,9 @@
-import Mettapedia.Languages.GF.OSLFBridge_handcrafted
-import Mettapedia.Languages.GF.SUMO.SumoAbstract
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelSetTheoryBridge
+module
+
+public import Mettapedia.Languages.GF.OSLFBridge_handcrafted
+public import Mettapedia.Languages.GF.SUMO.SumoAbstract
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelSetTheoryBridge
 
 /-!
 # GF → FOL(Set) Typed Fragment Bridge
@@ -18,6 +20,9 @@ The translator is intentionally partial and therefore includes both:
 - positive transport endpoint (SUMO-style fixture through Set↔WM),
 - explicit non-fullness/non-faithfulness criteria for unsupported patterns.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.GFToFOLSetBridge
 
@@ -71,26 +76,26 @@ deriving DecidableEq, Repr
 
 /-- Kernel-reducible string prefix check (unlike `String.startsWith` which
 uses `Slice.Pattern.ForwardPattern` and does not reduce in the kernel). -/
-private def strStartsWith (s pfx : String) : Bool :=
+def strStartsWith (s pfx : String) : Bool :=
   s.toList.take pfx.toList.length == pfx.toList
 
-private def isClassConstHead (head : String) : Bool :=
+def isClassConstHead (head : String) : Bool :=
   strStartsWith head "sumo_class_"
 
-private def isIndividualConstHead (head : String) : Bool :=
+def isIndividualConstHead (head : String) : Bool :=
   strStartsWith head "sumo_ind_"
 
-private def isForallHead (head : String) : Bool :=
+def isForallHead (head : String) : Bool :=
   strStartsWith head "sumo_forall_"
 
-private def isExistsHead (head : String) : Bool :=
+def isExistsHead (head : String) : Bool :=
   strStartsWith head "sumo_exists_"
 
-private def isInstanceHead (head : String) : Bool :=
+def isInstanceHead (head : String) : Bool :=
   strStartsWith head "sumo_instance_"
 
-private def classTag (s : String) : String := "class::" ++ s
-private def individualTag (s : String) : String := "ind::" ++ s
+def classTag (s : String) : String := "class::" ++ s
+def individualTag (s : String) : String := "ind::" ++ s
 
 /-- GF set-term fragment to open set-theory term. -/
 def gfSetTermToOpenTerm : GFSetTerm → SetOpenTerm
@@ -98,18 +103,18 @@ def gfSetTermToOpenTerm : GFSetTerm → SetOpenTerm
   | .classConst c => (&(classTag c) : SetOpenTerm)
   | .individualConst c => (&(individualTag c) : SetOpenTerm)
 
-private def liftOpenTerm : SetOpenTerm → LO.FirstOrder.Semiterm SetLang String 1
+def liftOpenTerm : SetOpenTerm → LO.FirstOrder.Semiterm SetLang String 1
   | .bvar x => Fin.elim0 x
   | .fvar x => (&x : LO.FirstOrder.Semiterm SetLang String 1)
   | .func f _ => Empty.elim f
 
-private def eqAtomN {n : ℕ}
+def eqAtomN {n : ℕ}
     (t₁ t₂ : LO.FirstOrder.Semiterm SetLang String n) :
     LO.FirstOrder.Semiformula SetLang String n :=
   LO.FirstOrder.Semiformula.rel (L := SetLang) (ξ := String)
     (n := n) Language.Eq.eq ![t₁, t₂]
 
-private def memAtomN {n : ℕ}
+def memAtomN {n : ℕ}
     (t₁ t₂ : LO.FirstOrder.Semiterm SetLang String n) :
     LO.FirstOrder.Semiformula SetLang String n :=
   LO.FirstOrder.Semiformula.rel (L := SetLang) (ξ := String)
@@ -127,7 +132,7 @@ def gfSetAtomToOpenFormula : GFSetAtom → SetOpenFormula
       let rhs := memAtomN z (liftOpenTerm (gfSetTermToOpenTerm t₂))
       (∀' (lhs ➝ rhs))
 
-private def bindVarInOpenFormula (x : String) (φ : SetOpenFormula) :
+def bindVarInOpenFormula (x : String) (φ : SetOpenFormula) :
     LO.FirstOrder.Semiformula SetLang String 1 :=
   (Rew.bind (L := SetLang)
       (fun i : Fin 0 => Fin.elim0 i)

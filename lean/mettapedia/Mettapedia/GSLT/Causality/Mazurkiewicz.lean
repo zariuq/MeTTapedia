@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.OccurrenceHistory
-import Mathlib.Data.Setoid.Basic
+module
+
+public import Mettapedia.GSLT.Causality.OccurrenceHistory
+public import Mathlib.Data.Setoid.Basic
 
 /-!
 # Generated diamond equivalence (Mazurkiewicz traces)
@@ -14,6 +16,8 @@ Bags descend; ordered site lists do not.
 
 No LanguageDef, no stored history, no dummy `True` on endpoints.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

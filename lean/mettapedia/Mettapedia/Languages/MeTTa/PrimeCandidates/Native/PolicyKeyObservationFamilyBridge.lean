@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.ObservationPolicyFamilyUniversal
-import Mettapedia.GSLT.LanguageDef.PolicyFamilyAdmission
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolicyKeyAdmission
+module
+
+public import Mettapedia.GSLT.Dynamics.ObservationPolicyFamilyUniversal
+public import Mettapedia.GSLT.LanguageDef.PolicyFamilyAdmission
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolicyKeyAdmission
 
 /-!
 # cost-layer iteration policy-key admission as generic observation-family sufficiency
@@ -14,6 +16,9 @@ theorem rederives refinement onto the request's policy vector.
 Exact replay remains a separate capability.  A collapsed key can realize a
 constant policy family while provably failing to replay the retained state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

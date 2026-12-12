@@ -1,0 +1,5 @@
+; intro binds one symbol as (symbol $x) reads it: not a symbol of the engine such as @foo, and not the list
+; symbol ",". The rules read neither as a name, so the lesson does not bind them either. Refused when the
+; lesson is loaded.
+(theorem intro-engine-symbol ((p (implies (eq tru fls) (eq tru fls)))) (implies (eq tru fls) (eq tru fls)) (intro @foo @foo))
+(theorem intro-list-symbol ((p (implies (eq tru fls) (eq tru fls)))) (implies (eq tru fls) (eq tru fls)) (intro , ,))

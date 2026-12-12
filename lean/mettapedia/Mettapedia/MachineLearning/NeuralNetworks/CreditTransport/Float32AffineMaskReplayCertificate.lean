@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32AffineReplayCertificate
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32AddMaskReplayCertificate
-import Mathlib.Tactic
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32AffineReplayCertificate
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Float32AddMaskReplayCertificate
+public import Mathlib.Tactic
 
 /-!
 # Exact binary32 affine-to-mask replay certificates
@@ -14,6 +16,9 @@ The kernel checks arithmetic and the interior word connection.  Runtime source
 identity, endpoint hashes, backend evaluation order, and invocation coverage
 remain external obligations.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

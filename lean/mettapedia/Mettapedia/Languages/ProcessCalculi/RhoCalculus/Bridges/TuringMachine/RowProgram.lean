@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.TapeActions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Bridges.TuringMachine.TapeActions
 
 /-!
 # Configuration-independent code for a table row
@@ -10,6 +12,9 @@ Eight communications return the complete updated configuration.
 
 Selecting an entry and repeating the compiled rows are separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

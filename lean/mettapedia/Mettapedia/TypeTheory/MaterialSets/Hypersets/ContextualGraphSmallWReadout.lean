@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphSmallWBranchSpan
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphPolynomialReadout
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphSmallWBranchSpan
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphPolynomialReadout
 
 /-!
 # Material readings of original-small contextual W families
@@ -11,6 +13,9 @@ gives a material carrier with inverse literal decoders on whole sections.
 Native folds retain their declared result bodies; their observations do
 not automatically descend through material matching of the input trees.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

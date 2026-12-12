@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.FoldSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.OptionalCallExtraction
-import Mettapedia.Machines.PrivateScalarFold
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.FoldSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.OptionalCallExtraction
+public import Mettapedia.Machines.PrivateScalarFold
 
 /-!
 # Source-certified callbacks for a captured fold driver
@@ -14,6 +16,8 @@ The callback trace retains every intermediate accumulator, distinguishing the
 stronger prefix observer from a final-value observer. The captured host driver
 is specified in `FoldSource`, separately from outer evaluator dispatch.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

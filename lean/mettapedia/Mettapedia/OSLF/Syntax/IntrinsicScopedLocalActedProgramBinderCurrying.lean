@@ -1,10 +1,12 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramDataProjections
-import Mettapedia.OSLF.Syntax.CategoricalBindingPresheaf
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramData
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramBinderSubstitution
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramPartialSubstitutionLaws
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramPartialRepresentatives
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramMeaningRepresentatives
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramDataProjections
+public import Mettapedia.OSLF.Syntax.CategoricalBindingPresheaf
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramData
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramBinderSubstitution
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramPartialSubstitutionLaws
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramPartialRepresentatives
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramMeaningRepresentatives
 
 /-!
 # Evaluation comparisons beneath authored binders
@@ -13,6 +15,9 @@ Actual evaluator and substitution comparisons retain the binder arguments
 and ambient ordinary values as separate ordered context blocks. The pointed
 meaning comparison supplies the ordinary evaluation part of binder currying.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

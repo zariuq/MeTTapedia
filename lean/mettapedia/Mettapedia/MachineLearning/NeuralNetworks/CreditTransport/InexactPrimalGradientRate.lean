@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.InexactFirstOrderOracle
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.InexactFirstOrderOracle
 
 /-!
 # Primal-gradient rates from an inexact first-order oracle
@@ -15,6 +17,8 @@ runtime need only certify the one-step inequality and objective lower bound.
 Negative fixtures show why positive strong convexity, a positive smoothness
 constant, and best-iterate selection cannot be omitted.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

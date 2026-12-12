@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationReflection
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationReflection
 
 /-!
 # Blocks of plain components
@@ -15,6 +17,9 @@ is how a named multiset of guards, a sum, is told by its summands.
   (`canonP_bag_ne_nil`), since the canonical form of a nonempty block of atoms is nonempty: a named multiset of it is
   one component.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

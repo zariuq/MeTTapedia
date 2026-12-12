@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.V13RealRungOneLinear
+module
+
+public import Mettapedia.Computability.PNP.V13RealRungOneLinear
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

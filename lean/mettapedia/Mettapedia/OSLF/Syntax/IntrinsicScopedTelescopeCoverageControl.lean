@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalPolynomial
-import Mettapedia.OSLF.Syntax.PositionEnumeration
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalPolynomial
+public import Mettapedia.OSLF.Syntax.PositionEnumeration
 
 /-!
 # An unused global parameter can obstruct a real firing
@@ -13,6 +15,9 @@ Thus restricting global assignments to a local support does not itself
 prove coverage: extending the local assignment requires genuine values
 for every discarded declaration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

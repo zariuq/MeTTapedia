@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Kernel.InvocationContext
+module
+
+public import Mettapedia.Machines.Kernel.InvocationContext
 
 /-!
 # Task-local IPC v2 waiting
@@ -8,6 +10,8 @@ Here one already accepted wait owns its outbox and result until collection
 or task exit. Dispatch alone may deliver a parked result, and only to
 the task that parked. A spurious wake keeps the wait available for retry.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

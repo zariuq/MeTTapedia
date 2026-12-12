@@ -1,41 +1,44 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeRelation
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Constructors
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Protocol
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TrustedVersions
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ChainPrograms
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.DeclaredBuiltins
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Polymorphic
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.CalleeDemand
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RangeCompletion
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReturns
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypedFolds
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SharedAdmission
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDispatchDeopt
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ClosedSortEvidence
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RecognizedFolds
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.StaticEvidence
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.StampKeys
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEErrorProtocol
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HETypedRuleControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.InferredTypeSets
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ExactStaticTypes
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypingTransfer
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PolymorphicAdmission
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OpenFormals
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OpenRangeInstances
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.InferredTypeSetsScope
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ImpliedMeets
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.LetScopes
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ValueRows
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.CertifiedSpines
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.StampStoreInvariant
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.KnownArgumentClasses
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypedFoldBound
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TwoWayTypedVersions
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PrivateSpaceVersions
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ConstantInstances
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SealedSorts
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SealedJudgments
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeRelation
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Constructors
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Protocol
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TrustedVersions
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ChainPrograms
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.DeclaredBuiltins
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Polymorphic
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.CalleeDemand
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ClosedGuardErasure
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RangeCompletion
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReturns
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypedFolds
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SharedAdmission
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDispatchDeopt
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ClosedSortEvidence
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RecognizedFolds
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.StaticEvidence
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.StampKeys
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEErrorProtocol
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HETypedRuleControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.InferredTypeSets
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ExactStaticTypes
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypingTransfer
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PolymorphicAdmission
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OpenFormals
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OpenRangeInstances
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.InferredTypeSetsScope
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ImpliedMeets
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.LetScopes
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ValueRows
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.CertifiedSpines
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.StampStoreInvariant
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.KnownArgumentClasses
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypedFoldBound
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TwoWayTypedVersions
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PrivateSpaceVersions
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ConstantInstances
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SealedSorts
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SealedJudgments
 
 /-!
 # Typed calls
@@ -235,3 +238,5 @@ protocol's.
   protocol is stated over any relation, and over the profile's a trusted version
   is the full checked call.
 -/
+
+@[expose] public section

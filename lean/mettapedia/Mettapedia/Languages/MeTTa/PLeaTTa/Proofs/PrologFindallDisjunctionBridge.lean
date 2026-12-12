@@ -10,8 +10,13 @@ Main exports: ContextualLiteralFindallEntryRelates,
   contextual_literal_findall_selected_unify_three_steps,
   contextual_literal_findall_selected_failure_three_steps
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActiveControlContextBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologDisjunctionStepBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActiveControlContextBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologDisjunctionStepBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologFindallDisjunctionBridge
 

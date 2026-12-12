@@ -1,4 +1,6 @@
-import Mettapedia.Machines.OrderedInsertGuardBatch
+module
+
+public import Mettapedia.Machines.OrderedInsertGuardBatch
 
 /-!
 # Guard keys distinct from the complete consumer row
@@ -12,6 +14,8 @@ The guard set changes only by inserting the selected row's key on successful
 completion. Faults retain the actual partial state. Source enumeration order
 and complete row capture remain native admission obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

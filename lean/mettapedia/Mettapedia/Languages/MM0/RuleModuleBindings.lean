@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.RuleModuleInterning
-import Mettapedia.Languages.MM0.Formats.MMB.Decode
+module
+
+public import Mettapedia.Languages.HOLLight.RuleModuleInterning
+public import Mettapedia.Languages.MM0.Formats.MMB.Decode
 
 /-!
 # Generic Component Bindings for `MM0Kernel.module` and `MMBStream.module`
@@ -29,6 +31,8 @@ each component computes the exact relation defined by the rules:
    both the module's byte-decoding rules and `Formats.MMB.Decode.command`
    (`readTypeWord_spec`, `readCmd5_binding`, `readCmd5_matches_decode`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

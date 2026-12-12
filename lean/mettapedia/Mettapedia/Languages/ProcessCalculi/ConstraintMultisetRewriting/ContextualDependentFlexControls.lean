@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFlex
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaConversionControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.ExecutableTowerChoices
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFlex
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaConversionControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.ExecutableTowerChoices
 
 /-!
 # Computed flexible-function solving with retained constraints
@@ -10,6 +12,9 @@ variable and computing F's answer. It earns principality for this problem.
 An additional equation on G remains residual. A recursive non-pattern stays
 pending although a separately checked identity substitution solves it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

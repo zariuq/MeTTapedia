@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFrameEncoding
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLFrameEncoding
 
 /-! # Empty valid fibres and invalid raw values are different
 
@@ -6,6 +8,8 @@ A valid frame may have no terms while still having an identity morphism and
 a solution of its empty store. Conversely, inhabiting the raw morphism type
 does not produce a map from a nonempty term fibre into an empty one.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

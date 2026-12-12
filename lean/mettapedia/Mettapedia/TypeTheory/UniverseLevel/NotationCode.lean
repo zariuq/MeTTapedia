@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.UniverseLevel.Notation
+module
+
+public import Mettapedia.TypeTheory.UniverseLevel.Notation
 
 /-!
 # An explicit code of the ordinal notations
@@ -12,6 +14,8 @@ Positive example: the code of `Ï‰` is `[1, 1, 0, 0, 0]`, and it reads back as `Ï
 examples: the empty list and `[1, 0]` are codes of no tree, and a code followed by further
 numbers is not a code.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

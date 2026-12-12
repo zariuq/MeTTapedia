@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedContextualSubstitution
-import Mettapedia.GSLT.Logic.ConstructiveObservedMaterialFamilies
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedContextualSubstitution
+public import Mettapedia.GSLT.Logic.ConstructiveObservedMaterialFamilies
 
 /-!
 # Constructive observed execution families in the realized graph model
@@ -14,6 +16,9 @@ acts on whole compatible body sections. Results and declared observations
 remain in the structured readout. Occurrences deliberately forgotten by
 that readout cannot be recovered for an incompatible dependent consumer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

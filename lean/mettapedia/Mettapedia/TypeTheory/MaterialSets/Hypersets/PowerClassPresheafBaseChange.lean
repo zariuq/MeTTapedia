@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassPresheafProducts
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassPresheafProducts
 
 /-!
 # Constructed base change for full contextual dependent sections
@@ -8,6 +10,9 @@ arrow lifts in their categories of elements. These lifts retain the actual
 context arrow. The resulting future categories, rather than the current
 fibre alone, control the contextual dependent product.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

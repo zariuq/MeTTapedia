@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSchemaAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClausePremises
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSchemaAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClausePremises
 
 /-! Ordered positive outputs make source variables available before the
 comparison inputs and conclusion. The existing premise-flow admission
 therefore accepts every compiled clause of the prepared source program. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

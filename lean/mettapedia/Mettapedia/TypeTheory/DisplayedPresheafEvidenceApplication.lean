@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafEvidenceUniversal
-import Mettapedia.TypeTheory.DisplayedPresheafPiSubstitution
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafEvidenceUniversal
+public import Mettapedia.TypeTheory.DisplayedPresheafPiSubstitution
 
 /-!
 # Applying universally transported dependent evidence
@@ -8,6 +10,9 @@ Native function evidence can be evaluated at a natural dependent argument.
 Evaluation is a map of families, so it commutes with universal receipt
 descent. The dependent codomain and the complete evidence value are kept.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

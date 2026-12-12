@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionLaunchExtension
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionLaunchExtension
 
 /-!
 # Source-derived compressed assertion request boundary
@@ -9,6 +11,9 @@ child proof, assertion result, or source assertion step is assumed here.  The
 boundary therefore remains proof-neutral while determining every MM2 launch
 row from source state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

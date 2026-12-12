@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MM0.Translation.FirstOrderModules
-import Mettapedia.Languages.MM0.Translation.FirstOrderAdmission
-import Mettapedia.Languages.MM0.Kernel.ProofSharing
+module
+
+public import Mettapedia.Languages.MM0.Translation.FirstOrderModules
+public import Mettapedia.Languages.MM0.Translation.FirstOrderAdmission
+public import Mettapedia.Languages.MM0.Kernel.ProofSharing
+
+@[expose] public section
 
 /-!
 # Human-facing MM0 text from the compiled first-order presentation
@@ -138,7 +142,7 @@ end
 
 /-! Printer evaluation retains one computed constructor inventory throughout
 an expression. The refinement below keeps the original text semantics. -/
-private def notationTable (source : Presentation) : List (Option Notation) :=
+def notationTable (source : Presentation) : List (Option Notation) :=
   (List.range source.syntaxSignature.language.terms.length).map (notation? source)
 
 private theorem notationTable_lookup (source : Presentation) (index : Nat) :
@@ -153,7 +157,7 @@ private theorem notationTable_lookup (source : Presentation) (index : Nat) :
     simp only [notation?, missing]
     rfl
 
-private def selectedNotations (source : Presentation) (useNotation : Bool) : List (Option Notation) :=
+def selectedNotations (source : Presentation) (useNotation : Bool) : List (Option Notation) :=
   if useNotation then notationTable source else []
 
 private theorem selectedNotations_lookup (source : Presentation) (useNotation : Bool) (index : Nat) :
@@ -164,7 +168,7 @@ private theorem selectedNotations_lookup (source : Presentation) (useNotation : 
   | true => simpa only [selectedNotations, ↓reduceIte] using notationTable_lookup source index
 
 mutual
-  private def patternTextWith? (source : Presentation) (displayNames : List String)
+  def patternTextWith? (source : Presentation) (displayNames : List String)
       (notations : List (Option Notation)) (locals : List String) (useNotation : Bool) : Pattern → Option String
     | .bvar index => locals[index]?
     | .apply label arguments => do
@@ -183,7 +187,7 @@ mutual
   termination_by pattern => sizeOf pattern
   decreasing_by all_goals sizeOf_pattern_dec
 
-  private def patternTextsWith? (source : Presentation) (displayNames : List String)
+  def patternTextsWith? (source : Presentation) (displayNames : List String)
       (notations : List (Option Notation)) (locals : List String) (useNotation : Bool) : List Pattern → Option (List String)
     | [] => some []
     | first :: rest => do
@@ -221,7 +225,7 @@ mutual
   decreasing_by all_goals simp_wf; all_goals omega
 end
 
-private def patternTextFast? (source : Presentation) (locals : List String)
+def patternTextFast? (source : Presentation) (locals : List String)
     (useNotation : Bool) : Pattern → Option String :=
   patternTextWith? source (constructorNames source) (selectedNotations source useNotation) locals useNotation
 
@@ -357,7 +361,7 @@ mutual
     all_goals omega
 end
 
-private def expressionWith? (source : Presentation) (displayNames locals : List String)
+def expressionWith? (source : Presentation) (displayNames locals : List String)
     (expression : Preterm) : Option String := do
   let named ← decode source.syntaxSignature.names expression
   patternTextWith? source displayNames (selectedNotations source false) locals false named
@@ -376,7 +380,7 @@ private theorem expressionWith?_function_eq (source : Presentation) (locals : Li
   exact expressionWith?_eq source locals expression
 
 mutual
-  private def proofTextWith? (source : Presentation) (context : Context)
+  def proofTextWith? (source : Presentation) (context : Context)
       (displayNames rules locals hypotheses : List String) (format : ProofFormat) :
       ProofWitness → Option String
     | .hyp index => hypotheses[index]?
@@ -405,7 +409,7 @@ mutual
   termination_by proof => sizeOf proof
   decreasing_by all_goals simp_wf
 
-  private def proofTextsWith? (source : Presentation) (context : Context)
+  def proofTextsWith? (source : Presentation) (context : Context)
       (displayNames rules locals hypotheses : List String) (format : ProofFormat) :
       List ProofWitness → Option (List String)
     | [] => some []
@@ -452,7 +456,7 @@ mutual
   decreasing_by all_goals simp_wf; all_goals omega
 end
 
-private def proofTextFast? (source : Presentation) (context : Context)
+def proofTextFast? (source : Presentation) (context : Context)
     (locals hypotheses : List String) (format : ProofFormat) : ProofWitness → Option String :=
   proofTextWith? source context (constructorNames source) (ruleNames source) locals hypotheses format
 
@@ -731,3 +735,5 @@ theorem savedMm1?_sound (source : Presentation) (label : String) (authoredLocals
       certificate.1 declaration.conclusion certificate.2 evidence generated
 
 end Mettapedia.Languages.MM0.Translation.FirstOrderPrinting
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.FiniteBindingEnvironment
-import Mettapedia.GSLT.Core.BindingStoreCapabilityAlgebra
+module
+
+public import Mettapedia.Machines.FiniteBindingEnvironment
+public import Mettapedia.GSLT.Core.BindingStoreCapabilityAlgebra
 
 /-!
 # Independently resumable finite binding environments
@@ -9,6 +11,8 @@ Two paths may retain a common ancestor and extend it independently. Reading
 a particular path applies that path's updates only. A refused update is
 distinct from a successful read of an unassigned or missing name.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

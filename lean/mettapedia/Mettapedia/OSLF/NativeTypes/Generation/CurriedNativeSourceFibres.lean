@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeConstructorReadout
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedBindingAuthoredReceipts
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeConstructorReadout
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedBindingAuthoredReceipts
 
 /-!
 # Actual native fibres and independently typed authored source terms
@@ -10,6 +12,9 @@ Finite distinct-name free contexts are closed and reopened with exact name
 readback. Authored binder display metadata remains separate from the alpha
 representative used by the semantic family.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

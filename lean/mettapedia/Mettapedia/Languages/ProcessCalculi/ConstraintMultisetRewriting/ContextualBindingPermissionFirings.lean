@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingPermissionGuards
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProcessTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingPermissionGuards
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProcessTransport
 
 /-!
 # Binding permissions on actual computed contextual firings
@@ -14,6 +16,9 @@ original endpoint is related to it by the existing injective capture
 extension. Guard transport retains the input row snapshot; it does not
 assert that a physical write cannot change a current-world guard.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

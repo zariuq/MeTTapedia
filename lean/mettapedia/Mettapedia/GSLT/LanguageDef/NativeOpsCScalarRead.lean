@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCPostIndex
-import Init.Data.SInt.Lemmas
-import Init.Data.UInt.Lemmas
-import Mettapedia.Languages.C11.IntegerOperators
-import Init.Data.UInt.Bitwise
-import Mettapedia.Languages.C11.TypedIntegerArithmetic
-import Mettapedia.Languages.C11.IntegerProfiles
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCPostIndex
+public import Init.Data.SInt.Lemmas
+public import Init.Data.UInt.Lemmas
+public import Mettapedia.Languages.C11.IntegerOperators
+public import Init.Data.UInt.Bitwise
+public import Mettapedia.Languages.C11.TypedIntegerArithmetic
+public import Mettapedia.Languages.C11.IntegerProfiles
 
 /-!
 # Typed scalar reads and counted local loops in retained C syntax
@@ -23,6 +25,9 @@ layout and synchronized access is a separate service obligation. Unsupported
 syntax and undefined reads have no completed execution. Proof-fuel exhaustion
 is a separate result and is not a C failure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -529,7 +534,7 @@ def environment : Environment Nat := fun name =>
 
 def noFields : FieldReader Nat := fun _ _ => none
 
-private def orderedCalls : CallReader Nat := fun name values =>
+def orderedCalls : CallReader Nat := fun name values =>
   if name = "ordered".toList then
     match values with
     | [.unsigned first, .unsigned second] => some (.boolean (decide (first < second)))

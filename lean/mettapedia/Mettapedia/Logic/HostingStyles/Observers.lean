@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.NonFactorization
-import Mettapedia.Cybernetics.DistinctionCalculus.Basic
-import Mettapedia.Logic.HostingStyles.Admissibility
-import Mettapedia.Logic.HostingStyles.ComputingEncoding
+module
+
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mettapedia.Cybernetics.DistinctionCalculus.Basic
+public import Mettapedia.Logic.HostingStyles.Admissibility
+public import Mettapedia.Logic.HostingStyles.ComputingEncoding
 
 /-!
 # The three hostings as observers
@@ -54,6 +56,8 @@ refines judgments as types, which refines shallow (`native_refines_framework`,
 the framework observer and indistinguishable for the shallow one
 (`identity_detour_observed`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

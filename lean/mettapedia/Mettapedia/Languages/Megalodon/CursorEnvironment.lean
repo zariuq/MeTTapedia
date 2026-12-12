@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.ObservedCursor
-import Mettapedia.Languages.Megalodon.EnvironmentDependencyCheck
+module
+
+public import Mettapedia.Languages.Megalodon.ObservedCursor
+public import Mettapedia.Languages.Megalodon.EnvironmentDependencyCheck
+
+@[expose] public section
 
 /-!
 # Declaration footprints of local native proof rows
@@ -167,11 +171,11 @@ theorem completed_cache_valid {Origin : Type} {source target : Environment}
   exact accepted
 
 namespace Controls
-private def source : Environment :=
+def source : Environment :=
   { terms := [⟨"alias", .prop, some (.named "p")⟩, ⟨"p", .prop, none⟩]
     known := [⟨"proof", .named "alias"⟩] }
-private def unrelated : Environment := { source with terms := ⟨"unused", .prop, none⟩ :: source.terms }
-private def changed : Environment := { source with terms := [⟨"alias", .prop, none⟩, ⟨"p", .prop, none⟩] }
+def unrelated : Environment := { source with terms := ⟨"unused", .prop, none⟩ :: source.terms }
+def changed : Environment := { source with terms := [⟨"alias", .prop, none⟩, ⟨"p", .prop, none⟩] }
 
 theorem unused_declaration_does_not_invalidate : revalidate source unrelated (.known "proof") = true := by decide
 theorem hidden_definition_change_invalidates : revalidate source changed (.known "proof") = false := by decide
@@ -182,3 +186,5 @@ theorem purely_structural_rule_has_empty_footprint : footprint source (.proofApp
 end Controls
 
 end Mettapedia.Languages.Megalodon.CursorEnvironment
+
+end

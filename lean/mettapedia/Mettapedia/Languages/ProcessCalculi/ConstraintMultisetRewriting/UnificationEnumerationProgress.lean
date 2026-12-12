@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionHigherOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionHigherOrder
 
 /-!
 # Eventual coverage is distinct from sound finite enumeration reports
@@ -8,6 +10,8 @@ nothing forever. Eventual coverage states the missing per-solution progress
 property directly. It permits infinite complete sets without requiring a
 finite finished stage. It does not assert that an arbitrary scheduler is fair.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 namespace UnificationEnumerationProgress

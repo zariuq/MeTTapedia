@@ -1,8 +1,10 @@
-import Mettapedia.Logic.Metaphysics.UltrainfinitismCore
-import Mettapedia.Logic.Metaphysics.UltrainfinitismTwoSemantics
-import Mettapedia.Logic.Metaphysics.SiderNihilism
-import Mettapedia.KR.ConceptOntology.ConstructionBase
-import Mettapedia.KR.ConceptGeometry.AbstractInheritance
+module
+
+public import Mettapedia.Logic.Metaphysics.UltrainfinitismCore
+public import Mettapedia.Logic.Metaphysics.UltrainfinitismTwoSemantics
+public import Mettapedia.Logic.Metaphysics.SiderNihilism
+public import Mettapedia.KR.ConceptOntology.ConstructionBase
+public import Mettapedia.KR.ConceptGeometry.AbstractInheritance
 
 /-!
 # The dial weld: one dial across the ultrafilter, concept, and world layers
@@ -27,6 +29,8 @@ proves they are the **same dial**:
   (`BAWorld.toMereology`), and gunkiness transports definitionally, so the Cantor
   witness serves the Sider argument and the two-semantics theorem at once.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Metaphysics
 

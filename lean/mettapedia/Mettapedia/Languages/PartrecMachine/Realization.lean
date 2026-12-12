@@ -1,5 +1,7 @@
-import Mettapedia.Languages.PartrecMachine.Adequacy
-import Mettapedia.GSLT.Core.OperationalRealization
+module
+
+public import Mettapedia.Languages.PartrecMachine.Adequacy
+public import Mettapedia.GSLT.Core.OperationalRealization
 
 /-!
 # Mathlib's machine is realized in the generated theory
@@ -21,6 +23,9 @@ the OSLF construction generates from the authored language.
   authored language reduces pending evaluations that Mathlib evaluates eagerly,
   which is the expansion this structure exists to record.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

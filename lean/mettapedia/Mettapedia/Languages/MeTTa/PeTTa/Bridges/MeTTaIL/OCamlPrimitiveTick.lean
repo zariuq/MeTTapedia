@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlPrimitiveTransition
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlSettledTick
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlPrimitiveTransition
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlSettledTick
 
 /-! Every actual source-authorized primitive service transition composes
 through the public controller tick. Concrete primitive families supply the
 independent source evaluation and loaded computation proofs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

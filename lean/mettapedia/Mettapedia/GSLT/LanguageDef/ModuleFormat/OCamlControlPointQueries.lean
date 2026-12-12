@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPoint
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveQueryReflection
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFailureQueryReflection
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternFiring
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPoint
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveQueryReflection
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFailureQueryReflection
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternFiring
 
 /-! Actual provider and pattern firings finish administrative work for
 the same independent source state. Their ranks strictly decrease; the
 query and matcher do not create an extra source computation step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingEquationSaturation
-import Mettapedia.OSLF.Syntax.RhoEquationConstructorControls
-import Mettapedia.GSLT.Logic.RelativePushout
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingEquationSaturation
+public import Mettapedia.OSLF.Syntax.RhoEquationConstructorControls
+public import Mettapedia.GSLT.Logic.RelativePushout
 
 /-!+# Complete rho context actions and the raw minimality boundary
 
@@ -10,6 +12,9 @@ actual semantic context quotient identifies these complete actions, while
 retaining nontrivial actions such as adjoining an output. An explicit bound
 is minimal after this quotient and is not minimal before it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

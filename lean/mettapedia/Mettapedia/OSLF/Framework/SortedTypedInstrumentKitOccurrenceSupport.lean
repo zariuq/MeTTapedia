@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitRPOComparison
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentFiring
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitRPOComparison
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentFiring
 
 /-!
 # Complete occurrence support recovered from an actual typed redex
@@ -10,6 +12,8 @@ conditions are recovered from support of the whole redex class. They earn
 support of the complete result for ask, get and build without replacing the
 supplied origin, position or argument tuple.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.OrderedProtocol
+module
+
+public import Mettapedia.Machines.OrderedProtocol
 
 /-!
 # HE completed-publication controls
@@ -8,6 +10,8 @@ instantiate the common traversal and publication algebra, including error
 priority, duplicate occurrences, and child publication before resumption.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Eval.StateAlgebra
 
 open Mettapedia.Machines.OrderedProtocol.Completion
@@ -15,7 +19,7 @@ open Mettapedia.Machines.OrderedProtocol.Completion
 /-! ## Chronology canaries -/
 
 /-- A tiny stateful step: emit the updated counter and retain it as state. -/
-private def addStep
+def addStep
     (increment initial : Nat) (results : List Nat) (final : Nat) : Prop :=
   results = [initial + increment] ∧ final = initial + increment
 
@@ -66,7 +70,7 @@ theorem publication_cannot_rewind_discarded_branch :
   have finalState := addStep_final_state traversed
   simp at finalState
 
-private def priorityError (value : Nat) : Bool := value != 0
+def priorityError (value : Nat) : Bool := value != 0
 
 /-- A completed all-error phase publishes both physical occurrences. -/
 theorem completed_errors_keep_occurrences :

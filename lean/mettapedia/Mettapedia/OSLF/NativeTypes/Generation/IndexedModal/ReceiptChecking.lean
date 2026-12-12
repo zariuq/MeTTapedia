@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Pipeline
-import Mettapedia.OSLF.NativeTypes.Modal.NativeReceiptRechecking
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Pipeline
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeReceiptRechecking
 
 /-!
 # Source-indexed receipt checking for installed modal classifiers
@@ -9,6 +11,9 @@ ordered histories and targets. A classifier origin additionally identifies
 the selected authored focus. The original certified receipt checker is used
 without replacing receipt equality by endpoint equality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

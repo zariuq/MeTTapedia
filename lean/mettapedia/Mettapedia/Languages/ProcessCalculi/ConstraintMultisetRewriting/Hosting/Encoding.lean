@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Nodes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.WellFormed
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Nodes
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.WellFormed
 
 /-!
 # Alternatives as rows: the encoding of a branch
@@ -19,6 +21,8 @@ back: a node with a given former equals an encoding only when the encoded constr
 The binder site of a `let_` is not written: the names a `let` binds are opened when the equation that
 contains it is used (see `Hosting.Rules`), not at the bind.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.EquationSubstitution
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.GSLT.LanguageDef.EquationSubstitution
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # Sharp boundaries for supported equation substitution
@@ -11,6 +13,9 @@ occurrences.  Repeated equal binder types can therefore satisfy the current
 support-suffix judgment on both sides of a reflective Quote/Drop equation
 while selecting different de Bruijn levels after substitution.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.EquationSubstitutionCounterexamples
 
@@ -24,25 +29,25 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics
 open Mettapedia.GSLT.LanguageDef.ReflectiveEquationSemantics
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-private def zeroRule : GrammarRule where
+def zeroRule : GrammarRule where
   label := "PZero"
   category := "Proc"
   params := []
   syntaxPattern := []
 
-private def dropRule : GrammarRule where
+def dropRule : GrammarRule where
   label := "PDrop"
   category := "Proc"
   params := [.simple "name" TypeExpr.name]
   syntaxPattern := []
 
-private def quoteRule : GrammarRule where
+def quoteRule : GrammarRule where
   label := "NQuote"
   category := "Name"
   params := [.simple "process" TypeExpr.proc]
   syntaxPattern := []
 
-private def parallelRule : GrammarRule where
+def parallelRule : GrammarRule where
   label := "PPar"
   category := "Proc"
   params := [.simple "processes" (TypeExpr.bag TypeExpr.proc)]
@@ -51,20 +56,20 @@ private def parallelRule : GrammarRule where
 /-- A name constructor whose body binds another name.  This is legal in a
 generic validated `LanguageDef`, but it makes binder occurrence identity
 observable at the reflective Quote/Drop boundary. -/
-private def nameBinderRule : GrammarRule where
+def nameBinderRule : GrammarRule where
   label := "NBind"
   category := "Name"
   params := [.abstraction "body" (TypeExpr.funType TypeExpr.name TypeExpr.name)]
   syntaxPattern := []
 
-private def quoteDropEquation : Equation where
+def quoteDropEquation : Equation where
   name := "QuoteDrop"
   typeContext := [("N", TypeExpr.name)]
   premises := []
   left := .apply "NQuote" [.apply "PDrop" [.fvar "N"]]
   right := .fvar "N"
 
-private def presentation : ReflectivePresentationDecl where
+def presentation : ReflectivePresentationDecl where
   name := "BinderOccurrenceCollision"
   processSort := "Proc"
   nameSort := "Name"
@@ -76,7 +81,7 @@ private def presentation : ReflectivePresentationDecl where
   -- Closed, as rho, whose binder-occurrence collision this reproduces.
   quoteScope := .closed
 
-private def binderOccurrenceProfile : ReflectionProfile where
+def binderOccurrenceProfile : ReflectionProfile where
   presentations := [presentation]
 
 /-- A fully validated reflective presentation with an additional
@@ -128,23 +133,23 @@ private theorem binderOccurrenceProfile_valid :
   simp [Mettapedia.OSLF.MeTTaIL.Reflection.validate,
     binderOccurrenceProfile, presentation_valid]
 
-private def support : ContextSupport.Support
+def support : ContextSupport.Support
   | "M" => [TypeExpr.name]
   | _ => []
 
-private def assignment : ContextSupport.Assignment
+def assignment : ContextSupport.Assignment
   | "M" => .bvar 0
   | name => .fvar name
 
-private def bound : List TypeExpr := [TypeExpr.name]
+def bound : List TypeExpr := [TypeExpr.name]
 
-private def free : FreeTypeContext := fun name =>
+def free : FreeTypeContext := fun name =>
   if name = "M" then some TypeExpr.name else none
 
-private def bareName : Pattern :=
+def bareName : Pattern :=
   .apply "NBind" [.lambda none (.fvar "M")]
 
-private def quotedName : Pattern :=
+def quotedName : Pattern :=
   .apply "NQuote" [.apply "PDrop" [bareName]]
 
 /-- The unquoted endpoint is a name even under the additional ambient name

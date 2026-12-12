@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingWorklist
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverSelect
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameRefutation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingWorklist
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverSelect
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameRefutation
 
 /-!
 # Executable worklist with typed fresh-helper frame changes
@@ -14,6 +16,8 @@ equations. Rigid clashes, an unavailable ambient variable and finite-pattern
 occurs obstructions return certified refutations. In the checked structural
 fragment, contradictory first-order shapes are also certified refusals.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

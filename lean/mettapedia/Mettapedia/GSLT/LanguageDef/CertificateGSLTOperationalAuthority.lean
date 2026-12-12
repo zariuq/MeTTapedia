@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTAuthorityFunctor
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTWireFormat
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTAuthorityFunctor
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTWireFormat
 
 /-!
 # Plural operational shields for semantic CertificateGSLTs
@@ -26,6 +28,9 @@ the ambient Lean trust base; no implementation-independence claim is made.
 Formerly `Mettapedia.GSLT.LanguageDef.NIKCertificateGSLTOperationalShield`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKCertificateGSLTOperationalShield`; it is now `Mettapedia.GSLT.LanguageDef.CertificateGSLTOperationalAuthority`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

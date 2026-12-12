@@ -1,9 +1,11 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Sigmoid
-import Mathlib.Data.Finset.CastCard
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
-import Mettapedia.Logic.MarkovLogicInfiniteExistence
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.Sigmoid
+public import Mathlib.Data.Finset.CastCard
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mettapedia.Logic.MarkovLogicInfiniteExistence
 
 /-!
 # Infinite MLN Uniqueness Frontend
@@ -24,6 +26,9 @@ So the first honest step toward the paper theorem is:
 This does **not** yet prove the uniqueness theorem itself.  It isolates the
 precise theorem object the next contraction/sensitivity proof must target.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteUniqueness
 

@@ -1,6 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16ArithmeticBridge
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangPrimitivesAnswers
+module
 
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16ArithmeticBridge
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16ArithmeticBridge
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangPrimitivesAnswers
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangPrimitivesAnswers
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all MeTTailCore.MeTTaIL.Syntax
+import all Init.Data.Repr
+import all Init.Data.ByteArray.Basic
+import all Init.Data.UInt.Basic
 /-!
 # The loaded Erlang primitives module satisfies its closure structure
 
@@ -17,6 +25,9 @@ arithmetic fields come from `Radix16Arithmetic.rules_of_authors`; each other fie
 rules, or one member of a family of rules when it ranges over an order, a sign, an operator or a boolean.
 `language` is the loader's output for the module, elaborated as a closed term by `module_language_view%`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

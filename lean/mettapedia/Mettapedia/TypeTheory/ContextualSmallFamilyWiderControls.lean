@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyWiderInitiality
-import Mettapedia.TypeTheory.ContextualSmallFamilyWControls
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWiderInitiality
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWControls
 
 /-!
 # Wider W consumers retaining material parameters and future trees
@@ -9,6 +11,9 @@ W carrier. Its algebra reconstructs complete future trees from the branch
 values. The fold retains the original material parameter and actual tree;
 new future positions distinguish results despite identical present branches.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

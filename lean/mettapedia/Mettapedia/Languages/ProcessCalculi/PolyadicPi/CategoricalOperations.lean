@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredClassified
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafPrograms
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredClassified
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafPrograms
 
 /-!
 # Polyadic primitive arrows in the actual binding-clone presheaf category
@@ -11,6 +13,9 @@ function object; binary bodies use an earned comparison with the ordered
 two-name context representable. No operation or equation is supplied by an
 asserted compiler interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

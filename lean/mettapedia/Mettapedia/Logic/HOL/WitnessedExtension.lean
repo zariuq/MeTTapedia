@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.CanonicalQuantifierBridges
-import Mathlib.Tactic.Set
-import Mathlib.Data.Set.Insert
+module
+
+public import Mettapedia.Logic.HOL.CanonicalQuantifierBridges
+public import Mathlib.Tactic.Set
+public import Mathlib.Data.Set.Insert
 
 /-!
 # Henkin witnessing: conservativity of a single witness axiom
@@ -26,6 +28,8 @@ This file provides:
   `notnotA_of_not_imp`, `notEx_of_allNot`);
 * the consistency theorem `consistent_addWitness`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

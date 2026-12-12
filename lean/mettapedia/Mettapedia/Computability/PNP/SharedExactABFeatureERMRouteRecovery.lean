@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedExactABFeatureERMRouteTarget
+module
+
+public import Mettapedia.Computability.PNP.SharedExactABFeatureERMRouteTarget
 
 /-!
 # Shared exact `(a,b)` affine-feature ERM recovery
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.SharedExactABFeatureERMRouteTarget
 This module packages recovery data and exact-recovery lower bounds for shared
 exact affine-feature and sparse-threshold ERM families.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

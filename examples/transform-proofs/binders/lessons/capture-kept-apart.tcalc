@@ -1,0 +1,2 @@
+; A witness that mentions a variable of the context, below a binder with another name.
+(claim witness-kept (forall x (exists y (forall z (= y x)))) (intro x (witness x (intro z refl))))

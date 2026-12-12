@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
 
 /-!
 # Physical ordering from the executable location prefix
@@ -9,6 +11,9 @@ output, so a strict difference inside the location decides the order without
 inspecting either rule body.  This module exposes that prefix decomposition for
 proofs about generated executable presentations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

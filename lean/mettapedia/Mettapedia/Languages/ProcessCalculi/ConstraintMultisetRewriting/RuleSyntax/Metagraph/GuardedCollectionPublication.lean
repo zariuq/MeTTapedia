@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedBagSearch
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionPublication
-import Mettapedia.OSLF.MeTTaIL.CanonicalBags
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedBagSearch
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionPublication
+public import Mettapedia.OSLF.MeTTaIL.CanonicalBags
 
 /-! # Publish a guarded bag contraction at a selected part of a host
 The key used here is an explicit choice of atom observation. The common
@@ -8,6 +10,9 @@ canonical collection equations supply one instance. Surviving atoms and
 new literals retain their original presentation; only matching uses keys.
 One publication updates the containing bag; its write ticket is not a
 substitute for the original per-port witnesses. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedCollectionPublication
 open StableCountGuards (Guard)
 open StableCountRuns (Law Full)
@@ -19,11 +24,7 @@ open Mettapedia.GSLT.Compilation.EvaluationWirePaths (wire)
 open RuleDomains RulePositions Publication
 variable {I A : Type} [DecidableEq I] [DecidableEq A]
 
-def mapGuard (key : I → A) : Guard I → Guard A
-  | .yes => .yes | .exactly i n => .exactly (key i) n | .atLeast i n => .atLeast (key i) n
-  | .not g => .not (mapGuard key g)
-  | .both g h => .both (mapGuard key g) (mapGuard key h)
-  | .either g h => .either (mapGuard key g) (mapGuard key h)
+def mapGuard (key : I → A) (g : Guard I) : Guard A := g.map key
 
 def onKeys (key : I → A) (r : Law I) : Law A :=
   ⟨⟨r.body.take.map key,r.body.read.map key,r.body.atLeast.map key,r.body.make.map key⟩,mapGuard key r.guard⟩

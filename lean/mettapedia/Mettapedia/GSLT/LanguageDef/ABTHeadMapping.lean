@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
+module
+
+public import Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
 
 /-! # Structural head maps preserve the common ABT's binding coordinates -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

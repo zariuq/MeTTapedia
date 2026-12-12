@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourcePatternBinding
-import Mettapedia.Languages.OCaml.Evaluation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourcePatternBinding
+public import Mettapedia.Languages.OCaml.Evaluation
 
 /-! Nearest source-name lookup reaches the same opaque value through the
 actual variable-reference assembler and independent indexed evaluation.
 The converse forbids reading a different or outer binding at that index. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

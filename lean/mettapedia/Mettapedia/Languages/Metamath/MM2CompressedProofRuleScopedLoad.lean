@@ -1,6 +1,12 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofOrderedActivation
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
+module
 
+public import Mettapedia.Languages.Metamath.MM2CompressedProofOrderedActivation
+import all Mettapedia.Languages.Metamath.MM2CompressedProofOrderedActivation
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
+import all Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
 /-!
 # Rule-scoped execution of compressed-verifier inventory loading
 
@@ -9,6 +15,9 @@ ordered input row.  This is the complementary case to literal rule emission:
 the captured value is fully bound at the outer level, so the rule-scoped and
 earlier reflective executions must agree exactly.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.MM2CompressedProofRuleScopedLoad
 
@@ -19,25 +28,25 @@ open Mettapedia.Languages.Metamath.MM2DataEncoding
 open Mettapedia.Languages.ProcessCalculi.MORK
 open Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveComputable
 
-private def source : Atom := .symbol "compressed-rule-load-source"
+def source : Atom := .symbol "compressed-rule-load-source"
 
-private def position : Nat := 3
+def position : Nat := 3
 
-private def proofOwner : Atom :=
+def proofOwner : Atom :=
   .expression [.symbol "mm-source-proof-owner", source, natAtom position]
 
-private def headerControl : Atom :=
+def headerControl : Atom :=
   .expression
     [.symbol "mm-compressed-header-control", source, proofOwner, natAtom 0]
 
-private def loading (rulePosition : Nat) : Atom :=
+def loading (rulePosition : Nat) : Atom :=
   .expression
     [.symbol "mm-source-compressed-rule-loading", source, natAtom position,
       proofOwner, headerControl, natAtom rulePosition]
 
 /-- An opaque captured directive whose internal variable is local to that
 directive rather than to the inventory loader. -/
-private def loadedRule : Atom :=
+def loadedRule : Atom :=
   .expression
     [.symbol "exec",
       .expression [.symbol "98", .symbol "compressed-inventory-probe"],
@@ -50,17 +59,17 @@ private def loadedRule : Atom :=
             [.symbol "+",
               .expression [.symbol "compressed-seen", .var "payload"]]]]
 
-private def ruleRow : Atom :=
+def ruleRow : Atom :=
   linkedRow "compressed-verifier-rule" compressedVerifierRuleOwner 0 1
     loadedRule
 
-private def loadInput : List Atom :=
+def loadInput : List Atom :=
   [sourceCompressedRuleLoadRule, loading 0, ruleRow]
 
-private def loadedDispatchRow : Atom :=
+def loadedDispatchRow : Atom :=
   .expression [.symbol "mm-internal-compressed-dispatch-rule", loadedRule]
 
-private def loadOutput : List Atom :=
+def loadOutput : List Atom :=
   [ruleRow, sourceCompressedRuleLoadRule, loadedDispatchRow, loading 1]
 
 /-- The rule-scoped execution transports the opaque compressed rule and

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormers
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormers
 
 /-!
 # Substitution of constructed small dependent families
@@ -9,6 +11,9 @@ whole functors. Independently formed dependent products have constructed
 inverse comparisons of complete compatible future sections. Their actual
 future arguments, evaluation and universe decoder are preserved.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,7 @@
-import Mathlib.Data.List.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
 
 /-!
 # Sparse character-trie operations for BNF graph names
@@ -20,6 +23,8 @@ an authored-rule execution bridge, generated-program correspondence, a runtime
 speedup, or an optimal trie representation.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.Parsing.PlainBnfGraphNameTrie
 
 abbrev Name := List Nat
@@ -27,7 +32,7 @@ abbrev Name := List Nat
 inductive Trie (Payload : Type u) (Scalar : Type := Nat) where
   | empty
   | node (value : Option Payload) (edges : List (Scalar × Trie Payload Scalar))
-  deriving Repr
+derive_repr_matchers _root_.Mettapedia.GSLT.Parsing.PlainBnfGraphNameTrie.Trie
 
 variable {Payload : Type u} {Scalar : Type}
 
@@ -186,7 +191,7 @@ theorem lookup_seed_empty (names : List (List Scalar)) (query : List Scalar) :
     lookup query (seed names .empty) = if query ∈ names then some query else none := by
   simp [seed_lookup]
 
-private def prefixPair : Trie Name :=
+def prefixPair : Trie Name :=
   insertFirst [97, 98] [2] (insertFirst [97] [1] .empty)
 
 theorem prefix_and_extension_are_distinct :

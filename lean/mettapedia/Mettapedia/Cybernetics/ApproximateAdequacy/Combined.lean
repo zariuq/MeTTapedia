@@ -1,4 +1,6 @@
-import Mettapedia.Cybernetics.ApproximateAdequacy.DefectLaws
+module
+
+public import Mettapedia.Cybernetics.ApproximateAdequacy.DefectLaws
 
 /-!
 # A defect bound together with a drift bound
@@ -19,6 +21,9 @@ certificate asking for both carries two numbers:
 produces, the composite has `(δ_G + L δ_F, ε_F + ε_G)`: defects multiply and
 add, drifts add.  Neither component bounds the other.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

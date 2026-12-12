@@ -1,3 +1,5 @@
+module
+
 /-!
 # Equations at refuted constructor cases
 
@@ -11,6 +13,8 @@ theorem. Their right sides are the result type's first constructor.
 
 The export reads `F.eq_absent` beside the equation theorems of `F`.
 -/
+
+@[expose] public section
 
 theorem Nat.div.go.eq_absent (y : Nat) (hy : 0 < y) (x : Nat) (h : x < 0) :
     Nat.div.go y hy 0 x h = 0 :=

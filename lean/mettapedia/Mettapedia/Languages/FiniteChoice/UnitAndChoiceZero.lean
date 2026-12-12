@@ -1,5 +1,7 @@
-import Mathlib.Logic.Equiv.Defs
-import Mettapedia.Languages.FiniteChoice.EmptinessTaxonomy
+module
+
+public import Mathlib.Logic.Equiv.Defs
+public import Mettapedia.Languages.FiniteChoice.EmptinessTaxonomy
 
 /-!
 # Unit is one, zero is none — and having a spelling is not being a datum
@@ -37,6 +39,8 @@ weaker than assuming any particular carrier and is satisfied by every answer
 algebra worth the name.  Without some such hypothesis the results are false,
 since the one-point effect satisfies every law.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.FiniteChoice.UnitZero
 

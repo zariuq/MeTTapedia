@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dedukti.Rewriting
-import Mettapedia.GSLT.LanguageDef.LF.ConversionProfileChecker
+module
+
+public import Mettapedia.GSLT.Dedukti.Rewriting
+public import Mettapedia.GSLT.LanguageDef.LF.ConversionProfileChecker
 
 /-!
 # Typing modulo declared rewrite rules
@@ -38,6 +40,8 @@ The generation lemmas (`HasType.sort_inv`, `pi_inv`, `lam_inv`, `app_inv`,
   a normal form of the same type.  With confluence that normal form is unique
   (`normal_form_unique`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

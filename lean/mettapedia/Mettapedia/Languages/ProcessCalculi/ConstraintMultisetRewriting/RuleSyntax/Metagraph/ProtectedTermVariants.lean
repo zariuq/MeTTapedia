@@ -1,11 +1,15 @@
-import Mettapedia.Logic.LP.VariantMatching
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.StartPrivacy
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NameAlignment
+module
+
+public import Mettapedia.Logic.LP.VariantMatching
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.StartPrivacy
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NameAlignment
 
 /-! # Exact first-order variants relative to caller-visible unknowns
 The existing structural matcher checks constants, function symbols and
 arities and collects the corresponding variables. One finite permutation
 must explain the entire batch, including aliases across different terms. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ProtectedTermVariants
 open Mettapedia.Logic.LP
 open Mettapedia.Logic.LP.UnificationRenaming (rename)

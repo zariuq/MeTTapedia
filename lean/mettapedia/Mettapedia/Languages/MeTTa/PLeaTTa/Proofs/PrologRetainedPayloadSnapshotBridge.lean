@@ -26,7 +26,12 @@ Main exports:
   SourceControlResourcePayloadContextAgrees.endpointsBelow_head,
   SpinedRepresentativeProductActivation.activeResourceStackWithSnapshot
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureResourceTransitionBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureResourceTransitionBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologRetainedPayloadSnapshotBridge
 

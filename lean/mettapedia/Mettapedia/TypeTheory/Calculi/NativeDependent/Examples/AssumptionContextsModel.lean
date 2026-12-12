@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.AssumptionContextsElimination
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.BoundedNaturalModel
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.AssumptionContextsElimination
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.BoundedNaturalModel
 
 /-!
 # A proof-variable and full dependent pair model over arbitrary theories
@@ -10,6 +12,9 @@ coordinates: at object a and proof u it has type Fin (a + u.val + 1).
 This marks the boundary of an object-only motive or an erased assumption
 interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -85,7 +90,7 @@ abbrev branchFamily : Family Declaration Motive pairScope := .reindex answer (.p
 inductive Primitive : {n : Nat} → (scope : Scope Nat PUnit.{1} n) → Family Declaration Motive scope → Type where
   | branch : Primitive pairScope branchFamily
 
-private theorem maximal_cast {a b : Nat} (same : a = b) :
+theorem maximal_cast {a b : Nat} (same : a = b) :
     cast (congrArg (fun number : Nat => Fin (number + 1)) same)
         (⟨a, Nat.lt_succ_self a⟩ : Fin (a + 1)) = (⟨b, Nat.lt_succ_self b⟩ : Fin (b + 1)) := by
   cases same

@@ -1,7 +1,44 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.RegexSyntaxAuthoring
-import Mettapedia.GSLT.Parsing.LanguageDefScalarSyntax
-import Mettapedia.GSLT.Parsing.ClassAwareGroundedChart
-import Mettapedia.GSLT.LanguageDef.RegexSourceProjection
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.RegexSyntaxAuthoring
+public import Mettapedia.GSLT.Parsing.LanguageDefScalarSyntax
+public import Mettapedia.GSLT.Parsing.ClassAwareGroundedChart
+public import Mettapedia.GSLT.LanguageDef.RegexSourceProjection
+
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.RegexSyntaxAuthoring
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.RegexSyntaxAuthoring
+public meta import Mettapedia.GSLT.Parsing.LanguageDefScalarSyntax
+import all Mettapedia.GSLT.Parsing.LanguageDefScalarSyntax
+public meta import Mettapedia.GSLT.Parsing.ClassAwareGroundedChart
+import all Mettapedia.GSLT.Parsing.ClassAwareGroundedChart
+public meta import Mettapedia.GSLT.LanguageDef.RegexSourceProjection
+import all Mettapedia.GSLT.LanguageDef.RegexSourceProjection
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # Authored regex scalars, prepared parser plans and complete forests
@@ -160,7 +197,7 @@ mutual
 end
 
 theorem wire_scalar (scalar start stop : Nat) :
-    wire (.terminal [scalar] start stop) = RegexSourceProjection.cp scalar := rfl
+    wire (.terminal [scalar] start stop) = RegexSourceProjection.cp scalar := by rfl
 
 /-- Successful lowering is justified by a scalar source parse and the
 independently stated attributed projection. Unsupported meanings remain at
@@ -308,3 +345,5 @@ theorem operator_cannot_be_a_literal_leaf :
 end Controls
 
 end Mettapedia.GSLT.LanguageDef.RegexScalarSyntax
+
+end

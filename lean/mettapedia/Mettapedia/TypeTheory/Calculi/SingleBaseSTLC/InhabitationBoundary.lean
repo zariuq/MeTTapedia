@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.CwfMorphism
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.Normalization
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.CwfMorphism
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.Normalization
 
 /-!
 # The permissive tower does not reflect simple-type inhabitation
@@ -22,6 +24,9 @@ between two already translated simple terms. The two-sort regular-typing theorem
 rejects the self-applicative computational skeleton; it is a different typing
 relation, not a normalization theorem for all raw tower judgments.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

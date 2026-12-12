@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.FiniteSwitchingAdmissibility
+module
+
+public import Mettapedia.Computability.PNP.FiniteSwitchingAdmissibility
 
 /-!
 # Regression checks for finite switching admissibility
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.FiniteSwitchingAdmissibility
 These checks pin the generic finite tower-product theorem surface without
 forcing regression builds to evaluate concrete subtype cardinalities.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.FiniteSwitchingAdmissibilityRegression
 

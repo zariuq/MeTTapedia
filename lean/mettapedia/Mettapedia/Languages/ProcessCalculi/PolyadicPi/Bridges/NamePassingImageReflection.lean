@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironment
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironment
 
 /-!
 # Exact directed-step reflection at compiler boundaries
@@ -11,6 +13,8 @@ persistent fetches require static rearrangement and are therefore outside
 this directed boundary theorem. Reflection modulo arbitrary static
 rearrangements requires the additional scoped image invariant.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

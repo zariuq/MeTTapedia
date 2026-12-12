@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsFormedCompiler
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.AppendDefinitionCompletion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionPrograms
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsFormedCompiler
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.AppendDefinitionCompletion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionPrograms
+-- Kernel replay compares constant names, so `decide` must unfold `Lean.Name.beq` from Init.
+import all Init.Prelude
 
 /-!
 # Second consumer: dependent vector append, compiled and executed
@@ -54,6 +58,8 @@ Substituting `a ↦ 0, b ↦ 1` (`closing`) transports the formed evidence to th
 certificates transformed and still accepted (`closedEvidence`, `closed_class`,
 `closed_stepCount`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

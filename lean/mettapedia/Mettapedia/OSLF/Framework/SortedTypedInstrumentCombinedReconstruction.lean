@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentOriginalProbeTargetSupport
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentOriginalProbeTargetSupport
 
 /-!
 # Complete many-sorted reconstruction with arbitrary original reactions
@@ -13,6 +15,8 @@ The right value is arbitrary native syntax. Administrative origins are
 inhabited explicitly; no inhabitance of a source sort, total source erasure,
 current-view characterization or binder/RUN behavior is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

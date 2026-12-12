@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Specification.Reduction
+module
+
+public import Mettapedia.Languages.Agda.Specification.Reduction
 
 /-!
 # Determinism of finite hereditary computation
@@ -7,6 +9,8 @@ The outputs of application, binder instantiation, and hereditary substitution
 are unique whenever the corresponding finite derivations exist. No existence
 or termination premise is inferred from scope alone.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.Specification
 

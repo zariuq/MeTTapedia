@@ -1,0 +1,18 @@
+; A literal is inert. Only a flipN call rewrites. The run carries the
+; actual instruction tags in reverse order, one extra link per reduction.
+(step every)
+(store set)
+(observe outcomes)
+(rule begin (read (prove $id (= $a $b) (refl $w))) (make (demand $a)))
+(rule other-side (read (prove $id (= $a $b) (refl $w))) (make (demand $b)))
+(rule witness (read (prove $id (= $a $b) (refl $w))) (make (demand $w)))
+(rule start (read (demand $a)) (make (run $a $a end)))
+(rule zero (read (run $a (flipN z $b) $steps) (bit $b))
+  (make (run $a $b (zero $steps))))
+(rule succ-false (read (run $a (flipN (s $n) false) $steps))
+  (make (run $a (flipN $n true) (succ-false $steps))))
+(rule succ-true (read (run $a (flipN (s $n) true) $steps))
+  (make (run $a (flipN $n false) (succ-true $steps))))
+(rule join (read (prove $id (= $a $b) (refl $w)) (bit $z)
+     (run $a $z $left) (run $b $z $right) (run $w $z $witness))
+  (make (checked $id (= $a $b) (refl $w) (via $z $left $right $witness))))

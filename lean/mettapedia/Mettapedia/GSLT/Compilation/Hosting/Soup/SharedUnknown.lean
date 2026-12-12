@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.PrefixCCSLanguage
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.PrefixCCSLanguage
 
 /-!
 # An unknown shared by two members, at a sort whose terms hold the bag
@@ -20,6 +22,9 @@ of a language's own semantics as the soup semantics of the presentation its rule
 * Positive example: in prefix CCS the one shared unknown is a name, in which no bag law applies, and the reading is
   a functional bisimulation (`Ccs.readBack`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

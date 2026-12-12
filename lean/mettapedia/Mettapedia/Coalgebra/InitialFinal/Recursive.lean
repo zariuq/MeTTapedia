@@ -1,4 +1,6 @@
-import Mettapedia.Coalgebra.InitialFinal.WellFounded
+module
+
+public import Mettapedia.Coalgebra.InitialFinal.WellFounded
 
 /-!
 # Recursive coalgebras
@@ -17,6 +19,8 @@ coalgebras from comonads*: the image of a recursive coalgebra under `F` is
 recursive, and an endomorphism of a final recursive coalgebra is the
 identity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

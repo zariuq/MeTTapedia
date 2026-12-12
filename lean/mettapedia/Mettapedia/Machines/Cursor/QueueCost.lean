@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Cursor.RelationalAmortized
-import Mettapedia.Machines.CooperativeQueue
+module
+
+public import Mettapedia.Machines.Cursor.RelationalAmortized
+public import Mettapedia.Machines.CooperativeQueue
 
 /-!
 # Two-list queues, live clients, and sequential potential
@@ -22,6 +24,9 @@ amortization credit: independent branches can each repeat the same reversal.
 condition for destructive sequence updates. The pure queue proofs here neither
 establish that heap condition nor authorize mutation of a shared residual.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

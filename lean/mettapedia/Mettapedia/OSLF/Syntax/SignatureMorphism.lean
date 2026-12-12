@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RedexPositionIsExtraInput
+module
+
+public import Mettapedia.OSLF.Syntax.RedexPositionIsExtraInput
 
 /-!
 # Morphisms of binding signatures
@@ -27,6 +29,8 @@ of a position, because a morphism may collapse two sorts into one -- so the
 distinction that makes the carrier extra input can be erased downstream even
 though the position itself survives.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

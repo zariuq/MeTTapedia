@@ -1,8 +1,10 @@
-import Mettapedia.Logic.Derivation
-import Mettapedia.Logic.HOL.CanonicalTheory
-import Mettapedia.Logic.HOL.Soundness
-import Mettapedia.Logic.HOL.Semantics.ModelProperties
-import Mettapedia.Logic.HOL.PublishedFacts
+module
+
+public import Mettapedia.Logic.Derivation
+public import Mettapedia.Logic.HOL.CanonicalTheory
+public import Mettapedia.Logic.HOL.Soundness
+public import Mettapedia.Logic.HOL.Semantics.ModelProperties
+public import Mettapedia.Logic.HOL.PublishedFacts
 
 /-!
 # Finitary inference as Horn consequence in higher-order logic
@@ -16,6 +18,8 @@ This is a theorem about instantiated Horn theories. A finite schematic source
 still needs its term encoding, quantification and substitution correspondence;
 enumerating the instances here does not supply that finite presentation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

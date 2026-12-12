@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedABFeatureRoutesExactPullback
+module
+
+public import Mettapedia.Computability.PNP.SharedABFeatureRoutesExactPullback
 
 /-!
 # P vs NP grassroots: quotient routes for shared raw `(a, b)` feature families

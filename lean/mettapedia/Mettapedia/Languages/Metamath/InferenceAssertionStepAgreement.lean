@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.InferenceAssertionStepForward
-import Mettapedia.Languages.Metamath.InferenceCheckHypReverse
+module
+
+public import Mettapedia.Languages.Metamath.InferenceAssertionStepForward
+public import Mettapedia.Languages.Metamath.InferenceCheckHypReverse
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

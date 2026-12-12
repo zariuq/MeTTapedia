@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.NonEmptyPair
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.NonEmptyPair
 
 /-!
 # Over ground terms, success without absence and count checks survives every composable neighbour
@@ -62,6 +64,9 @@ exists** (`maker_no_bag_translation`): homomorphism forces the image of the empt
 empty bag, which then succeeds and so makes every bag succeed, while the configuration with no rows
 and unsolvable knowledge does not succeed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

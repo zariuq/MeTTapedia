@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.RulePresentation
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.RulePresentation
 
 /-! # Reconstruction of HE typing-reference rule trees -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Type.RulePresentation
 

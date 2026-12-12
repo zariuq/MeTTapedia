@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphSetRealization
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphSetRealization
 
 /-!
 # Original-bound graph set operations
@@ -8,6 +10,8 @@ families. Their introduction and elimination maps retain child receipts
 and computed equality data. Unfolding a graph as the union of its child
 pictures gives an equality realizer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

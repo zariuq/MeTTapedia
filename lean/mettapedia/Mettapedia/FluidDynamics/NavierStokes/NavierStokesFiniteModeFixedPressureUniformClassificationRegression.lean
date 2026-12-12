@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeFixedPressureUniformClassification
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeFixedPressureUniformClassification
 
 /-!
 # Finite-Mode Fixed-Pressure Uniform-Vorticity Classification Regression
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeFixedPressure
 Focused regression checks for the constructive fixed-pressure
 uniform-vorticity classification on the constant-one two-mode branch.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

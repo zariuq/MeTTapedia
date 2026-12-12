@@ -1,6 +1,23 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateCheckedRealizability
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateFreeInterpreter
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeGuardedRealizabilityControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateCheckedRealizability
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateCheckedRealizability
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateFreeInterpreter
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateFreeInterpreter
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeGuardedRealizabilityControls
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeGuardedRealizabilityControls
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateEquality
+import all Mettapedia.Logic.HOL.PredicateProducts
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCertificate
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalEqualityReading
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Candidates
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Kripke
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+
+@[expose] public section
 
 /-!
 # Checked beta transport over an open predicate guard
@@ -101,3 +118,5 @@ theorem missing_context_refused : missingContext.isNone = true := by decide +ker
 #print axioms missing_context_refused
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeCheckedRealizability.Controls
+
+end

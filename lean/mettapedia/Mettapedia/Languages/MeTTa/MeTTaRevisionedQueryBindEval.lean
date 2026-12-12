@@ -1,15 +1,17 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
-import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
-import Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
-import Mettapedia.Languages.MeTTa.PeTTa.ProfileBridge
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobs
-import Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
-import Mathlib.Data.Multiset.Filter
-import Mettapedia.GSLT.LanguageDef.ContextSupport
-import Mettapedia.GSLT.Dynamics.CollapseAlgebra
-import Mettapedia.Languages.FiniteChoice.EmptinessTaxonomy
-import Mettapedia.Languages.MeTTa.MeTTaZero
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+public import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+public import Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
+public import Mettapedia.Languages.MeTTa.PeTTa.ProfileBridge
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobs
+public import Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
+public import Mathlib.Data.Multiset.Filter
+public import Mettapedia.GSLT.LanguageDef.ContextSupport
+public import Mettapedia.GSLT.Dynamics.CollapseAlgebra
+public import Mettapedia.Languages.FiniteChoice.EmptinessTaxonomy
+public import Mettapedia.Languages.MeTTa.MeTTaZero
 
 /-!
 # Revision-threaded query, bind, evaluation, and publication
@@ -37,6 +39,9 @@ answers, but it is not adequate when a matched value crosses binders.  The
 existing support-indexed locally nameless substitution performs the required
 de Bruijn weakening.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.MeTTaRevisionedQueryBindEval
 

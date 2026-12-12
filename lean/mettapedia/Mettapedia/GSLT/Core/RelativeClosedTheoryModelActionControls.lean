@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.RelativeClosedTheoryModelAction
-import Mettapedia.GSLT.Core.RelativeClosedFunctorReconstructionControls
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedTheoryModelAction
+public import Mettapedia.GSLT.Core.RelativeClosedFunctorReconstructionControls
 
 /-!
 # Complete values through the coherent weak model action
@@ -10,6 +12,9 @@ composition comparison relates the independently transported diagrams.
 The genuine lift-to-identity natural cell also retains the supplied value.
 Replacing the complete result by a constant is independently rejected.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -29,16 +34,16 @@ def model : Model signature Type := ⟨meanings, realized⟩
 
 abbrev raised : Type ⥤ Type := uliftFunctor.{0,0}
 
-private instance raised_lex : PreservesFiniteLimits raised :=
+instance raised_lex : PreservesFiniteLimits raised :=
   preservesFiniteLimits_of_natIso uliftFunctorTrivial.symm
 
-private instance raised_closed : MonoidalClosedFunctor raised :=
+instance raised_closed : MonoidalClosedFunctor raised :=
   Mettapedia.CategoryTheory.CartesianClosedFunctorCoherence.closed_of_naturalIso uliftFunctorTrivial
 
 private instance composite_lex : PreservesFiniteLimits (raised ⋙ raised) :=
   comp_preservesFiniteLimits raised raised
 
-private instance composite_closed : MonoidalClosedFunctor (raised ⋙ raised) :=
+instance composite_closed : MonoidalClosedFunctor (raised ⋙ raised) :=
   Mettapedia.CategoryTheory.CartesianClosedFunctorCoherence.closed_composition raised raised
 
 def firstModel : Model signature Type := image headers raised model

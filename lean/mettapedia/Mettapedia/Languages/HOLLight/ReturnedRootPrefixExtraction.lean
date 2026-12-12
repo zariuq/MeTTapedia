@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.ChronologicalTaskExecution
-import Mettapedia.Languages.HOLLight.OriginalChildJobsProgram
-import Mettapedia.Computability.StackMachineDispatchProgram
+module
+
+public import Mettapedia.Languages.HOLLight.ChronologicalTaskExecution
+public import Mettapedia.Languages.HOLLight.OriginalChildJobsProgram
+public import Mettapedia.Computability.StackMachineDispatchProgram
 
 /-!
 # Physical returned-root prefix extraction
@@ -18,6 +20,9 @@ order. This component does not select an authored rule, check premise goals,
 emit a rule block, update a cache, or execute a complete close task. The prefix
 length remains part of the compiled machine descriptor.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Languages.HOLLight.ReturnedRootPrefixExtraction
@@ -672,7 +677,8 @@ noncomputable def positiveRootOutputs {count : Nat} (roots : Fin count → Nat) 
   have joined := StackMachineComposition.outputs (machine count) (dispatch count) (Equiv.refl (Option Alphabet))
     (encodeWith (Codec.list Codec.nat) (List.ofFn roots++tail))
     (statusWire (some (Indexed.argumentWire (rootFields roots tail))))
-    (rootWord (some ((List.ofFn roots).reverse,tail))) _ _ parser (by
+    (rootWord (some ((List.ofFn roots).reverse,tail))) _
+    (4*((resultTemplate count).length+1)*((Indexed.argumentWire (rootFields roots tail)).length+1)+1) parser (by
       change TM2OutputsInTime (dispatch count) ((statusWire (some (Indexed.argumentWire (rootFields roots tail)))).map id) _ _
       simpa only [dispatch,List.map_id,statusWire] using operated)
   apply WordEqualityMachine.within joined
@@ -696,7 +702,8 @@ noncomputable def refusedRootOutputs (count : Nat) (values : List Nat) (short : 
   have refused := StackMachineComposition.Dispatch.outputs_refused (payload count) accepts [(0 : Alphabet)]
     (some 0) [] (by decide)
   have joined := StackMachineComposition.outputs (machine count) (dispatch count) (Equiv.refl (Option Alphabet))
-    (encodeWith (Codec.list Codec.nat) values) (statusWire none) (rootWord none) _ _ parser (by
+    (encodeWith (Codec.list Codec.nat) values) (statusWire none) (rootWord none) _
+    (([] : List (Option Alphabet)).length + 2) parser (by
       change TM2OutputsInTime (dispatch count) ((statusWire none).map id) _ _
       simpa only [dispatch,List.map_id,statusWire,rootWord,Option.elim_none] using refused)
   apply WordEqualityMachine.within joined

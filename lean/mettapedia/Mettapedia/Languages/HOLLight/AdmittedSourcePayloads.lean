@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.RecursiveSpaceTypeInstantiation
-import Mettapedia.GSLT.LanguageDef.AdmittedContainerHOL
+module
+
+public import Mettapedia.Languages.HOLLight.RecursiveSpaceTypeInstantiation
+public import Mettapedia.GSLT.LanguageDef.AdmittedContainerHOL
 
 /-!
 # Source payload types extracted from admitted constructor fields
@@ -9,6 +11,9 @@ Reversing the admitted inventory's ordered fields therefore supplies the
 existing predicate-handler payload encoding without a per-signature table.
 The six source-law instances use the existing checked replay suffix.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

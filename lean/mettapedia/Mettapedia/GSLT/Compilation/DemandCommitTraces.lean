@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Uniform.DemandTransformation
-import Mettapedia.GSLT.Core.ComputationQuotient
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.DemandTransformation
+public import Mettapedia.GSLT.Core.ComputationQuotient
 
 /-! # Observing the commits of the demand-transformed bag program
 
@@ -8,6 +10,9 @@ silent. A commit records its new current row, including when that row
 equals the old current. A word contains target rows of commits. Its
 initial row can be prepended separately by a state observer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DemandCommitTraces
@@ -257,7 +262,7 @@ theorem read_actual (moded : ∀ c ∈ program, Moded c) {s : SState O} {b : Bag
       (label = none ↔ g.rule.body.take = []) ∧ ∃ points, g.rule = r.at rows points := by
   have legal := fragment (R := R) (moves := moves) moded g.rule g.member
   obtain ⟨after,concrete,reads⟩ := readsBag_backward_determined read g ok (makesDetermined_of_writes legal.2.2)
-  obtain ⟨r,mem,points,len,onGraph,form⟩ := g.member
+  obtain ⟨r,mem,points,len,onGraph,form⟩ := ComputedConditions.mem_specialized.mp g.member
   rw [form] at concrete
   have fired := (relationStep_iff R r b after).mpr ⟨points,len,onGraph,concrete⟩
   obtain ⟨label,event⟩ := firing_iff.mpr ⟨mem,fired⟩
@@ -307,7 +312,8 @@ theorem lift_firing [Infinite O] (moded : ∀ c ∈ program, Moded c) {s : SStat
     ∃ next : SState O, Occurs R program moves o s next ∧ ReadsBag next t := by
   obtain ⟨installedRule,legal⟩ := firing_iff.mp ⟨o,event⟩
   obtain ⟨points,len,valid,rewrites⟩ := (relationStep_iff R r b t).mp legal
-  have member : r.at rows points ∈ installed R program moves := ⟨r,installedRule,points,len,valid,rfl⟩
+  have member : r.at rows points ∈ installed R program moves :=
+    ComputedConditions.mem_specialized.mpr ⟨r,installedRule,points,len,valid,rfl⟩
   obtain ⟨g,ok,kind,reads⟩ := readsBag_forward_determined member (fragment moded _ member) read rewrites
   refine ⟨g.result X s,⟨g,ok,rfl,?_⟩,reads⟩
   rw [kind]
@@ -367,13 +373,13 @@ end Occurrences
 
 namespace Controls
 
-private def facts : Relations := fun _ _ _ => False
-private def idClause : Clause := ⟨0,.var 0,.var 0,[]⟩
+def facts : Relations := fun _ _ _ => False
+def idClause : Clause := ⟨0,.var 0,.var 0,[]⟩
 private theorem identity_derived (x : Expr) : Derives facts [idClause] 0 x x := by
   apply derives_of_clause (c := idClause) (by simp) (fun _ => x)
   simp [idClause]
 
-private def busy (x : Expr) : Nat → Bag
+def busy (x : Expr) : Nat → Bag
   | 0 => current x ::ₘ {answer 0 x x}
   | n+1 => demand 0 x ::ₘ busy x n
 

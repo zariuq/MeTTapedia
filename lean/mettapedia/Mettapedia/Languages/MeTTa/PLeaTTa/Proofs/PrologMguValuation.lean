@@ -9,7 +9,12 @@ Main exports:
   OrderedTreeMgu.binding_runtimeRepresentable,
   unifyB_complete_of_ordered_shared_alpha
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMguBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologMguValuation
 
@@ -1211,16 +1216,16 @@ theorem FreshenedClauseAlphaAgrees.unifyB_result_has_ground_factor
 
 /-! ## Anti-vacuity: success does not claim executable MGU agreement -/
 
-private def residualWitnessX : LogicVar := .source "X"
-private def residualWitnessY : LogicVar := .source "Y"
+def residualWitnessX : LogicVar := .source "X"
+def residualWitnessY : LogicVar := .source "Y"
 
 private def residualWitnessAlpha : List (LogicVar × String) :=
   [(residualWitnessX, "X"), (residualWitnessY, "Y")]
 
-private def residualWitnessEquations : List (Term × Term) :=
+def residualWitnessEquations : List (Term × Term) :=
   [(.variable residualWitnessX, .variable residualWitnessY)]
 
-private def residualWitnessCanonical : TreeSubstitution :=
+def residualWitnessCanonical : TreeSubstitution :=
   [(residualWitnessX, .variable residualWitnessY)]
 
 /-- The actual ordered executable MGU for the residual-alias discriminator

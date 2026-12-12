@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationRepresentedRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RepresentedPathsControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationComposition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationRepresentedRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RepresentedPathsControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationComposition
 
 /-!
 # An unbounded source consumer of represented-run correspondence
@@ -10,6 +12,9 @@ The interpreted store grows on every event, and candidate labels remain in
 the source rule data. The represented-run theorem covers all finite semantic
 runs of this profile, not only a fixed sample or a bounded state table.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

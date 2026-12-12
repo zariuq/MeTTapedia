@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.NullKinds
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.SchemaGuards
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.NullKinds
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.SchemaGuards
 
 /-!
 # Failures that end a branch, beside the nulls of the step
@@ -43,6 +45,8 @@ candidate (`refusalKind_forbidden`), because no solution is never a refusal of p
 (`unsolvable_not_forbidden`). A candidate refused before preparation for another reason has no kind
 among these two.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

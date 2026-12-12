@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.RigidUnificationComposition
-import Mettapedia.Logic.LP.Narrowing
+module
+
+public import Mettapedia.Logic.LP.RigidUnificationComposition
+public import Mettapedia.Logic.LP.Narrowing
 
 /-!
 # Joint matching of open first-order terms
@@ -8,6 +10,8 @@ The subjects may contain variables. Every identity present in any subject is
 fixed throughout the batch, including identities also present in patterns.
 Successful answers instantiate patterns without instantiating subjects.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.DirectionalMatching
 

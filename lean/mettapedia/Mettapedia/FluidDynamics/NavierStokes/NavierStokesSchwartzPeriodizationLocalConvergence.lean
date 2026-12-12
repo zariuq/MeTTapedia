@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPeriodizationLimit
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPeriodizationLimit
 
 /-!
 # Navier-Stokes: Schwartz Periodization Local Convergence
 
 Semantic layer split from `NavierStokesSchwartzPeriodizationConvergence`.
 -/
+
+@[expose] public section
 
 
 set_option autoImplicit false

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.EquationSortInference
-import Mettapedia.OSLF.MeTTaIL.ExplicitSubstitution
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.GSLT.LanguageDef.EquationSortInference
+public import Mettapedia.OSLF.MeTTaIL.ExplicitSubstitution
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # The kind of a collection literal
@@ -33,6 +35,9 @@ nothing typed (`rekind_of_scopedHasType`); it is idempotent (`rekind_rekind`, `r
 and it keeps a language in the representation of its terms (`unwrapLanguage_rekindLanguage`) and its applications
 explicit substitutions (`explicitSubstLanguage_rekindLanguage`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -207,7 +212,9 @@ theorem collectionSort?_actual {language : LanguageDef} {kind actual : CollType}
 theorem collectionSort?_congr {first second : LanguageDef} (same : first.terms = second.terms) :
     collectionSort? first = collectionSort? second := by
   funext kind expected
-  cases expected <;> simp [collectionSort?, same]
+  cases expected <;> try rfl
+  simp only [collectionSort?]
+  rw [same]
 
 mutual
   /-- **Reading the kinds reads the grammar only.** -/

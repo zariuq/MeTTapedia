@@ -1,11 +1,13 @@
-import Mettapedia.OSLF.Framework.WMCalculusEvidenceConversion
-import Mettapedia.OSLF.Framework.WMCalculusSortedBoundary
-import Mettapedia.GSLT.LanguageDef.SortedEquationInstance
-import Mettapedia.GSLT.LanguageDef.OpenSortedEquationInstance
-import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceReplacement
-import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceAdmission
-import Mettapedia.GSLT.LanguageDef.CanonicalSection
-import Mettapedia.OSLF.Framework.WMCalculusSortedEncoding
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusEvidenceConversion
+public import Mettapedia.OSLF.Framework.WMCalculusSortedBoundary
+public import Mettapedia.GSLT.LanguageDef.SortedEquationInstance
+public import Mettapedia.GSLT.LanguageDef.OpenSortedEquationInstance
+public import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceReplacement
+public import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceAdmission
+public import Mettapedia.GSLT.LanguageDef.CanonicalSection
+public import Mettapedia.OSLF.Framework.WMCalculusSortedEncoding
 
 /-!
 # A structural-equation presentation of the WM core
@@ -22,6 +24,9 @@ free variables, so the typed instances here are root instances in an explicit
 free-variable context (`OpenSortedEquationInstance`). This module states only
 relations earned by the current matcher.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

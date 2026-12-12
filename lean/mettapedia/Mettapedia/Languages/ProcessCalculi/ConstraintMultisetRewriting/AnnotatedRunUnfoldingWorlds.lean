@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunUnfolding
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StratifiedQueryCollection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunUnfolding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StratifiedQueryCollection
 
 /-!
 # Branch observations and causal classes of the finite unfolding
@@ -16,6 +18,8 @@ The answer bag of an explicitly branched search is a different observation.
 This set quotient does not license dropping probability mass from stochastic
 trajectories: a probabilistic quotient needs its own summed-mass law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

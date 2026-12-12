@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.ScopedSpecEmission
-import Mettapedia.Languages.HOLLight.InferenceRuleExpansion
+module
+
+public import Mettapedia.Languages.HOLLight.ScopedSpecEmission
+public import Mettapedia.Languages.HOLLight.InferenceRuleExpansion
 
 /-!
 # Original authored-row descriptors for executed SPEC specialization
@@ -20,6 +22,9 @@ The descriptor length charges its complete fixed payload. This realizes one
 fixed authored calculus; it is not a compiler for runtime calculus specifications.
 Original row selection, source admission, and operand rendering remain separate.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Languages.HOLLight.ScopedRuleSpecialization

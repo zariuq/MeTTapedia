@@ -1,4 +1,8 @@
-import Mettapedia.Logic.HOL.Henkin1950.CanonicalFrame
+module
+
+public import Mettapedia.Logic.HOL.Henkin1950.CanonicalFrame
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.Henkin1950
 

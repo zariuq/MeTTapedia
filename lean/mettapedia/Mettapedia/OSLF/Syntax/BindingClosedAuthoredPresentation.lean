@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingClosedSchemaInstances
+module
+
+public import Mettapedia.OSLF.Syntax.BindingClosedSchemaInstances
 
 /-!
 # Generated closed presentations of authored binding equation lists
@@ -9,6 +11,9 @@ model contract, including arbitrary ambient capture and every second-order
 stage. The interpretation retains its complete constructor restriction and
 interprets the existing equation-context category from the same admitted model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

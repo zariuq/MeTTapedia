@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Pairs
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.TransitionMaps
-import Mettapedia.GSLT.Core.GSLTConstructions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Pairs
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.TransitionMaps
+public import Mettapedia.GSLT.Core.GSLTConstructions
 
 /-!
 # The one-world case and the two-world case, as functional bisimulations of the tree
@@ -18,6 +20,8 @@ images lift). Such maps compose (`FunctionalBisimulation.comp`), carry bisimilar
   pair to the bag of the two worlds: two worlds of a bag, with a space no one writes to, are the
   interleaving product of their steps.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -45,8 +49,8 @@ variable {X : Frames Tm Hom} {E : Extensions.{uO, uH, uE} Hom}
 /-- **The present step is the one-world case**: the step of a program with a space, and the firing
 moves of the bags of one world with those rules and that space, are related by a functional
 bisimulation. -/
-theorem one_world_bisimulation (P R : Program Tm) :
-    FunctionalBisimulation (Steps X O E (P ∪ R)) (Fires (events X O E))
+theorem one_world_bisimulation (P : Program Tm) (R : Set (Rule Tm)) :
+    FunctionalBisimulation (Steps X O E (P + Program.ofSet R)) (Fires (events X O E))
       (fun s => (⟨{(⟨P, s⟩ : System Tm O)}, R⟩ : Bag Tm O)) where
   zig := by
     rintro s s' ⟨f, admitted, rfl⟩
@@ -59,10 +63,11 @@ theorem one_world_bisimulation (P R : Program Tm) :
 /-- **Two worlds of a bag are the interleaving product of their steps**: the interleaving product of
 the steps of two programs with a space, and the firing moves of the bags of the two worlds, are
 related by a functional bisimulation. -/
-theorem pair_bisimulation (P₁ P₂ R : Program Tm) :
+theorem pair_bisimulation (P₁ P₂ : Program Tm) (R : Set (Rule Tm)) :
     FunctionalBisimulation
-      (Mettapedia.GSLT.GSLT.interleavingProduct (theoryOf (State Tm O) (Steps X O E (P₁ ∪ R)))
-        (theoryOf (State Tm O) (Steps X O E (P₂ ∪ R)))).Step
+      (Mettapedia.GSLT.GSLT.interleavingProduct
+        (theoryOf (State Tm O) (Steps X O E (P₁ + Program.ofSet R)))
+        (theoryOf (State Tm O) (Steps X O E (P₂ + Program.ofSet R)))).Step
       (Fires (events X O E)) (pairBag P₁ P₂ R) where
   zig := by
     rintro ⟨a, b⟩ ⟨a', b'⟩ (⟨⟨f, admitted, moved⟩, held⟩ | ⟨held, ⟨f, admitted, moved⟩⟩)

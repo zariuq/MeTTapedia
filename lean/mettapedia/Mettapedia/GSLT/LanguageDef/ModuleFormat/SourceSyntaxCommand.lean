@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketSelection
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxForest
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogueStatus
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CettaWireAtomRead
-import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketSelection
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxForest
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogueStatus
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CettaWireAtomRead
+public import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
 
 /-! File operations for the shared source-syntax interface. Modules supply
 their grammar and lexical profile through the existing authored ports. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxCommand
 
@@ -14,7 +19,7 @@ open Mettapedia.GSLT.LanguageDef CettaWire
 open Mettapedia.Languages.MeTTa.PeTTa
 open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL
 
-private def fresh (path : System.FilePath) : IO Unit := do
+def fresh (path : System.FilePath) : IO Unit := do
   if ← path.pathExists then throw (IO.userError "output already exists")
 
 def run (library : List (String × ModuleSource.Module)) (module : ModuleSource.Module)

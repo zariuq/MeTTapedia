@@ -1,6 +1,8 @@
-import Mathlib.Data.Num.Lemmas
-import Mettapedia.GSLT.LanguageDef.OracleRealization
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Arith.Binary
+module
+
+public import Mathlib.Data.Num.Lemmas
+public import Mettapedia.GSLT.LanguageDef.OracleRealization
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Arith.Binary
 
 /-!
 # Native binary arithmetic as a specified oracle
@@ -59,6 +61,9 @@ fractions of the runtime's oracle. `Arith.Binary` gives them no declarations and
 map, so they have no meaning in this discipline yet; their native computation is trusted
 with tests only.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -141,7 +146,7 @@ theorem ofNat_cast {n : â„•} (positive : 0 < n) : ((PosNum.ofNat n : PosNum) : â
 /-- The sort of the positive numbers. -/
 def posType : TypeExpr := .base "pos"
 
-private def numeralCtor (label : String) (fields : List String) : GrammarRule where
+def numeralCtor (label : String) (fields : List String) : GrammarRule where
   label := label
   category := "pos"
   params := fields.map fun field => .simple field posType

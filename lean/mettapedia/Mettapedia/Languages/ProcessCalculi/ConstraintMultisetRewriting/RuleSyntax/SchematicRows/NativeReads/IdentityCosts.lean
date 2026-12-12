@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.OccurrenceKey
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.OccurrenceKey
+public import Mathlib.Tactic
 
 /-!
 # The cost of repeated linear occurrence registration
@@ -11,9 +13,13 @@ but its arithmetic, decoding, bounded-word refusal and native storage lookup
 costs remain separate. A primitive event is not a machine instruction.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.NativeReads.IdentityCosts
+
+open Mettapedia.Machines
 
 def search (key : OccurrenceKey) : List OccurrenceKey → Nat × Option Nat
   | [] => (0, none)

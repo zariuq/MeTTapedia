@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Cost.Elaboration.Total
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.CostElaborationKeyContract
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolicyFamilyTransport
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.Elaboration.Total
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.CostElaborationKeyContract
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolicyFamilyTransport
 
 /-!
 # Transport of cost-layer iteration implementation keys
@@ -15,6 +17,9 @@ replaying the elaboration tree.  Exact receipts remain governed by compact
 erasure faithfulness; transport does not manufacture an inverse to a lossy
 key.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalLaws
-import Mettapedia.GSLT.LanguageDef.ReflectiveEquationOccurrence
-import Mettapedia.GSLT.LanguageDef.Cost.Construction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalLaws
+public import Mettapedia.GSLT.LanguageDef.ReflectiveEquationOccurrence
+public import Mettapedia.GSLT.LanguageDef.Cost.Construction
 
 /-!
 # A cross-boundary ordering canary for compact rho Cost normalization
@@ -14,6 +16,9 @@ The definitions below are deliberately explicit.  The eventual negative
 theorem must compare independently normalized proof-relevant elaborations; it
 must not infer inequality from a raw or ill-typed mixed-colour term.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostGeneratorInvariantCounterexample
 
@@ -62,7 +67,7 @@ def rhoCutOrderRightPattern : Pattern :=
     [rhoCutOrderWrappedDrop (.fvar "0"),
       rhoCutOrderWrappedDrop (.fvar "a")]
 
-private theorem rhoRule_mem (index : Fin 4) :
+theorem rhoRule_mem (index : Fin 4) :
     rhoCalc.terms[index] ∈ rhoCalc.terms := by
   exact List.getElem_mem (by simp [rhoCalc]; omega)
 
@@ -101,11 +106,11 @@ private theorem rhoCutOrderRedex_typed :
   · rw [rho_costBaseQuoteConstructor_params]
     exact .cons (by trivial) rfl rhoCutOrderBaseDropZero_typed .nil
 
-private def rhoCutOrderDropConstructor :
+def rhoCutOrderDropConstructor :
     DeclaredConstructor rhoIGSLT.presentation.presentation :=
   ⟨rhoCalc.terms[1], rhoRule_mem 1⟩
 
-private theorem rhoCutOrderDrop_selected :
+theorem rhoCutOrderDrop_selected :
     rhoCutOrderDropConstructor ∈
       rhoContinuationRetyping.wrappedConstructors := by
   apply (rhoContinuationRetyping.mem_wrappedConstructors_iff
@@ -270,22 +275,22 @@ theorem rhoCutOrder_generator :
 
 /-! ## Explicit outer wrapped-region plan -/
 
-private def rhoCutOrderWrappedDropDeclared :
+def rhoCutOrderWrappedDropDeclared :
     rhoCIGSLT.DeclaredCostConstructor :=
   ⟨.wrapped rhoCutOrderDropConstructor, rhoCutOrderDrop_selected⟩
 
-private theorem rhoCutOrderWrappedDropRole :
+theorem rhoCutOrderWrappedDropRole :
     rhoCIGSLT.declaredCostConstructorRole rhoCutOrderWrappedDropDeclared =
       .static .wrapped := by
   rfl
 
-private def rhoCutOrderWrappedDropPreimage :
+def rhoCutOrderWrappedDropPreimage :
     CostStaticConstructorPreimage rhoCIGSLT .wrapped
       rhoCutOrderWrappedDropDeclared :=
   costStaticConstructorPreimage rhoCIGSLT .wrapped
     rhoCutOrderWrappedDropDeclared rhoCutOrderWrappedDropRole
 
-private theorem rhoCutOrderWrappedDrop_notBare :
+theorem rhoCutOrderWrappedDrop_notBare :
     ¬ UsesBareCollection
       rhoCutOrderWrappedDropPreimage.sourceConstructor.1 := by
   change ¬ ∃ parameterName collectionType elementType,
@@ -293,7 +298,7 @@ private theorem rhoCutOrderWrappedDrop_notBare :
       [.simple parameterName (.collection collectionType elementType)]
   simp
 
-private def rhoCutOrderWrappedFvarPlan (outer : OneHoleContext)
+def rhoCutOrderWrappedFvarPlan (outer : OneHoleContext)
     (name : String)
     (lookup : rhoCutOrderFree name =
       some (.base (costBaseSortName "Name"))) :
@@ -304,7 +309,7 @@ private def rhoCutOrderWrappedFvarPlan (outer : OneHoleContext)
   .fvar (by
     exact lookup)
 
-private def rhoCutOrderWrappedDropFvarPlan (outer : OneHoleContext)
+def rhoCutOrderWrappedDropFvarPlan (outer : OneHoleContext)
     (name : String)
     (lookup : rhoCutOrderFree name =
       some (.base (costBaseSortName "Name"))) :
@@ -322,10 +327,10 @@ private def rhoCutOrderWrappedDropFvarPlan (outer : OneHoleContext)
         name lookup)
       .nil
 
-private def rhoCutOrderParallelChoice : CostCollectionTypingChoice :=
+def rhoCutOrderParallelChoice : CostCollectionTypingChoice :=
   .bare rhoCalc.terms[3] (.base "Proc")
 
-private theorem rhoCutOrderParallelChoice_mem :
+theorem rhoCutOrderParallelChoice_mem :
     rhoCutOrderParallelChoice ∈
       costStaticCollectionTypingChoices rhoCIGSLT .wrapped rhoCutOrderFree []
         .hashBag
@@ -344,7 +349,7 @@ private theorem rhoCutOrderParallelChoice_mem :
   apply rhoCIGSLT.bareCollectionConstructorsWrapped _ membership
   exact ⟨"ps", .hashBag, .base "Proc", rfl⟩
 
-private theorem rhoCutOrderRedex_wellSorted :
+theorem rhoCutOrderRedex_wellSorted :
     ReflectiveWellSorted.OpenPatternWellSorted
       rhoCIGSLT.costWholeReflectionProfile rhoCIGSLT.costWholeLanguage
       rhoCutOrderFree []
@@ -361,7 +366,7 @@ private theorem rhoCutOrderRedex_wellSorted :
       simp [rhoCutOrderRedex, rhoCutOrderBaseQuote, rhoCutOrderBaseDrop,
       binderSafeAt, binderSafeListAt])
 
-private theorem rhoCutOrderBoundaryCertificate_exists :
+theorem rhoCutOrderBoundaryCertificate_exists :
     ∃ certificate,
       certifyCostRegionBoundary? rhoCIGSLT .wrapped rhoCutOrderFree []
           (mapTypeExpr (CostStaticColor.wrapped.symbols rhoCIGSLT)
@@ -372,7 +377,7 @@ private theorem rhoCutOrderBoundaryCertificate_exists :
   · exact ⟨.base "Name", CostStaticTypeImage.decode_mapTypeExpr _ _ _⟩
   · exact rhoCutOrderRedex_wellSorted
 
-private noncomputable def rhoCutOrderBoundaryCertificate :=
+noncomputable def rhoCutOrderBoundaryCertificate :=
   Classical.choose rhoCutOrderBoundaryCertificate_exists
 
 private theorem rhoCutOrderBoundaryCertificate_spec :
@@ -398,26 +403,26 @@ theorem rhoCutOrderBoundaryWitness_spec :
       some rhoCutOrderBoundaryWitness :=
   rhoCutOrderBoundaryCertificate_spec
 
-private def rhoCutOrderBaseQuoteConstructor :
+def rhoCutOrderBaseQuoteConstructor :
     DeclaredConstructor rhoIGSLT.presentation.presentation :=
   ⟨rhoCalc.terms[2], rhoRule_mem 2⟩
 
-private def rhoCutOrderBaseQuoteDeclared :
+def rhoCutOrderBaseQuoteDeclared :
     rhoCIGSLT.DeclaredCostConstructor :=
   ⟨.base rhoCutOrderBaseQuoteConstructor, True.intro⟩
 
-private theorem rhoCutOrderBaseQuoteRole :
+theorem rhoCutOrderBaseQuoteRole :
     rhoCIGSLT.declaredCostConstructorRole rhoCutOrderBaseQuoteDeclared =
       .static .base := by
   rfl
 
-private theorem rhoCutOrderBaseQuoteOutsideWrapped :
+theorem rhoCutOrderBaseQuoteOutsideWrapped :
     rhoCIGSLT.declaredCostConstructorRole rhoCutOrderBaseQuoteDeclared ≠
       .static .wrapped := by
   rw [rhoCutOrderBaseQuoteRole]
   decide
 
-private noncomputable def rhoCutOrderWrappedBoundaryPlan
+noncomputable def rhoCutOrderWrappedBoundaryPlan
     (outer : OneHoleContext) :
     CostStaticRegionPlan rhoCIGSLT .wrapped rhoCutOrderFree
       (CostStaticTypeThinning.sourceContextOfTarget rhoCIGSLT.theory .wrapped []) []
@@ -427,7 +432,7 @@ private noncomputable def rhoCutOrderWrappedBoundaryPlan
     rhoCutOrderBaseQuoteOutsideWrapped rhoCutOrderBoundaryWitness
     rhoCutOrderBoundaryWitness_spec
 
-private noncomputable def rhoCutOrderWrappedDropBoundaryPlan
+noncomputable def rhoCutOrderWrappedDropBoundaryPlan
     (outer : OneHoleContext) :
     CostStaticRegionPlan rhoCIGSLT .wrapped rhoCutOrderFree
       (CostStaticTypeThinning.sourceContextOfTarget rhoCIGSLT.theory .wrapped []) []
@@ -442,7 +447,7 @@ private noncomputable def rhoCutOrderWrappedDropBoundaryPlan
           (.apply (costWrappedConstructorName "PDrop") [] .hole [])))
       .nil
 
-private theorem rhoCutOrderRightParallelChoice_mem :
+theorem rhoCutOrderRightParallelChoice_mem :
     rhoCutOrderParallelChoice ∈
       costStaticCollectionTypingChoices rhoCIGSLT .wrapped rhoCutOrderFree []
         .hashBag
@@ -461,7 +466,7 @@ private theorem rhoCutOrderRightParallelChoice_mem :
   apply rhoCIGSLT.bareCollectionConstructorsWrapped _ membership
   exact ⟨"ps", .hashBag, .base "Proc", rfl⟩
 
-private noncomputable def rhoCutOrderLeftPlan :
+noncomputable def rhoCutOrderLeftPlan :
     CostStaticRegionPlan rhoCIGSLT .wrapped rhoCutOrderFree
       (CostStaticTypeThinning.sourceContextOfTarget rhoCIGSLT.theory .wrapped []) []
       (CostStaticTypeThinning.ofTargetThinning rhoCIGSLT.theory .wrapped [])
@@ -479,7 +484,7 @@ private noncomputable def rhoCutOrderLeftPlan :
         "a" (by simp [rhoCutOrderFree, FreeTypeContext.ofList]))
       .nil)
 
-private def rhoCutOrderRightPlan :
+def rhoCutOrderRightPlan :
     CostStaticRegionPlan rhoCIGSLT .wrapped rhoCutOrderFree
       (CostStaticTypeThinning.sourceContextOfTarget rhoCIGSLT.theory .wrapped []) []
       (CostStaticTypeThinning.ofTargetThinning rhoCIGSLT.theory .wrapped [])
@@ -500,42 +505,42 @@ private def rhoCutOrderRightPlan :
 
 /-! ## Explicit base boundary tree -/
 
-private def rhoCutOrderBaseDropDeclared :
+def rhoCutOrderBaseDropDeclared :
     rhoCIGSLT.DeclaredCostConstructor :=
   ⟨.base rhoCutOrderDropConstructor, True.intro⟩
 
-private theorem rhoCutOrderBaseDropRole :
+theorem rhoCutOrderBaseDropRole :
     rhoCIGSLT.declaredCostConstructorRole rhoCutOrderBaseDropDeclared =
       .static .base := by
   rfl
 
-private def rhoCutOrderBaseDropPreimage :
+def rhoCutOrderBaseDropPreimage :
     CostStaticConstructorPreimage rhoCIGSLT .base
       rhoCutOrderBaseDropDeclared :=
   costStaticConstructorPreimage rhoCIGSLT .base rhoCutOrderBaseDropDeclared
     rhoCutOrderBaseDropRole
 
-private theorem rhoCutOrderBaseDrop_notBare :
+theorem rhoCutOrderBaseDrop_notBare :
     ¬ UsesBareCollection rhoCutOrderBaseDropPreimage.sourceConstructor.1 := by
   change ¬ ∃ parameterName collectionType elementType,
     ([TermParam.simple "n" (.base "Name")] : List TermParam) =
       [.simple parameterName (.collection collectionType elementType)]
   simp
 
-private def rhoCutOrderBaseQuotePreimage :
+def rhoCutOrderBaseQuotePreimage :
     CostStaticConstructorPreimage rhoCIGSLT .base
       rhoCutOrderBaseQuoteDeclared :=
   costStaticConstructorPreimage rhoCIGSLT .base rhoCutOrderBaseQuoteDeclared
     rhoCutOrderBaseQuoteRole
 
-private theorem rhoCutOrderBaseQuote_notBare :
+theorem rhoCutOrderBaseQuote_notBare :
     ¬ UsesBareCollection rhoCutOrderBaseQuotePreimage.sourceConstructor.1 := by
   change ¬ ∃ parameterName collectionType elementType,
     ([TermParam.simple "p" (.base "Proc")] : List TermParam) =
       [.simple parameterName (.collection collectionType elementType)]
   simp
 
-private def rhoCutOrderBaseFvarPlan (outer : OneHoleContext) :
+def rhoCutOrderBaseFvarPlan (outer : OneHoleContext) :
     CostStaticRegionPlan rhoCIGSLT .base rhoCutOrderFree
       (CostStaticTypeThinning.sourceContextOfTarget rhoCIGSLT.theory .base []) []
       (CostStaticTypeThinning.ofTargetThinning rhoCIGSLT.theory .base [])
@@ -545,7 +550,7 @@ private def rhoCutOrderBaseFvarPlan (outer : OneHoleContext) :
       CostStaticColor.symbols, CostStaticColor.symbolsOf, costBaseStaticSymbols,
       costBaseLanguageDefSymbolMap])
 
-private def rhoCutOrderBaseDropPlan (outer : OneHoleContext) :
+def rhoCutOrderBaseDropPlan (outer : OneHoleContext) :
     CostStaticRegionPlan rhoCIGSLT .base rhoCutOrderFree
       (CostStaticTypeThinning.sourceContextOfTarget rhoCIGSLT.theory .base []) []
       (CostStaticTypeThinning.ofTargetThinning rhoCIGSLT.theory .base [])
@@ -559,7 +564,7 @@ private def rhoCutOrderBaseDropPlan (outer : OneHoleContext) :
           (.apply (costBaseConstructorName "PDrop") [] .hole [])))
       .nil
 
-private def rhoCutOrderBaseRedexPlan :
+def rhoCutOrderBaseRedexPlan :
     CostStaticRegionPlan rhoCIGSLT .base rhoCutOrderFree
       (CostStaticTypeThinning.sourceContextOfTarget rhoCIGSLT.theory .base []) []
       (CostStaticTypeThinning.ofTargetThinning rhoCIGSLT.theory .base [])
@@ -573,10 +578,10 @@ private def rhoCutOrderBaseRedexPlan :
           (.apply (costBaseConstructorName "NQuote") [] .hole [])))
       .nil
 
-private def rhoCutOrderBaseNameSort : LangSort rhoCIGSLT.costWholeLanguage :=
+def rhoCutOrderBaseNameSort : LangSort rhoCIGSLT.costWholeLanguage :=
   CostStaticColor.base.mapLangSort rhoCIGSLT rhoName
 
-private def rhoCutOrderRedexTerm :
+def rhoCutOrderRedexTerm :
     OpenTerm rhoCIGSLT.costWholeLanguage rhoCutOrderFree []
       rhoCutOrderBaseNameSort :=
   ⟨rhoCutOrderRedex, rhoCutOrderRedex_wellSorted.1⟩
@@ -816,12 +821,12 @@ private theorem canonicalize_parallel_two_drops_eq_swap_of_le
   simp [canonicalize, canonicalizeList, normalizeBagElements,
     bagSplice, collapseBag, sortPatterns_pair_eq_swap_of_le _ _ ordered]
 
-private theorem rhoCutOrderLeftPlan_rootStatic :
+theorem rhoCutOrderLeftPlan_rootStatic :
     rhoCutOrderLeftPlan.isStaticRoot = true := by
   unfold rhoCutOrderLeftPlan
   rfl
 
-private theorem rhoCutOrderRightPlan_rootStatic :
+theorem rhoCutOrderRightPlan_rootStatic :
     rhoCutOrderRightPlan.isStaticRoot = true := by
   unfold rhoCutOrderRightPlan
   rfl
@@ -907,7 +912,7 @@ private theorem rhoCutOrderRightNode_normalizedThickenedSkeletonRaw :
   rw [rhoCutOrderRightNode_sourceCanonical]
   rfl
 
-private theorem rhoCutOrderWrappedNameType :
+theorem rhoCutOrderWrappedNameType :
     (.base (costBaseSortName "Name") : TypeExpr) =
       mapTypeExpr (CostStaticColor.wrapped.symbols rhoCIGSLT)
         (.base "Name") := by

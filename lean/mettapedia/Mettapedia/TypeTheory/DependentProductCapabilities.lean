@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ModalCwF
-import Mettapedia.TypeTheory.DependencyExtensionalityOrthogonality
+module
+
+public import Mettapedia.TypeTheory.ModalCwF
+public import Mettapedia.TypeTheory.DependencyExtensionalityOrthogonality
 
 /-!
 # Capabilities of dependent products
@@ -19,6 +21,8 @@ This module does not decide whether eta or function extensionality is
 judgmental, propositional, observed in a model, or absent.  Concrete type
 theories must select and justify that capability independently of dependency.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

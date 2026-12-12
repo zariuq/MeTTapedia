@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Topos.PredicateFibration
+module
+
+public import Mettapedia.GSLT.Topos.PredicateFibration
 
 /-!
 # The universal quantifier of a presheaf predicate, pointwise
@@ -32,6 +34,8 @@ reindexing it is adjoint to, and is not the direct image.
 - Jacobs, "Categorical Logic and Type Theory" (1999), Ch. 1 and Ch. 4
   (reindexing with its two adjoints).
 -/
+
+@[expose] public section
 
 open _root_.CategoryTheory
 
@@ -105,14 +109,14 @@ theorem forallAlong_eq_universalImage (D : Type u) [Category.{u} D]
 
 section Controls
 
-private abbrev ControlBase := Discrete PUnit
+abbrev ControlBase := Discrete PUnit
 
 /-- A two-valued constant presheaf over a one-object base. -/
-private abbrev boolPresheaf : ControlBaseᵒᵖ ⥤ Type :=
+abbrev boolPresheaf : ControlBaseᵒᵖ ⥤ Type :=
   (Functor.const ControlBaseᵒᵖ).obj Bool
 
 /-- A map whose image omits one section. -/
-private def alwaysTrue : boolPresheaf ⟶ boolPresheaf where
+def alwaysTrue : boolPresheaf ⟶ boolPresheaf where
   app _ := TypeCat.ofHom (fun _ => true)
 
 private abbrev controlSpot : ControlBaseᵒᵖ :=

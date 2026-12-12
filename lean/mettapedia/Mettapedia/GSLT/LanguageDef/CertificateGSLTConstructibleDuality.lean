@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTRuleJoin
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTRuleJoin
 
 /-!
 # Certificate duality: two evidence lanes and Belnap's four statuses
@@ -39,6 +41,9 @@ judgment-level strong negation, or lane-swapping definition interpretation
 is claimed.  `FourVerdict.strongNegation` is only the corresponding operation
 on the four evidence statuses.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 

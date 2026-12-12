@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.MetaStability
-import Mettapedia.CognitiveArchitecture.Values.RelationalValues
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.MetaStability
+public import Mettapedia.CognitiveArchitecture.Values.RelationalValues
 
 /-!
 # GodelClaw Ethics Protected Goals
@@ -23,6 +25,9 @@ That makes it a good interface layer for the ethical-paradigm-equivalence
 direction while staying inside the WM shell-preservation machinery we have
 actually proved.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.GodelClaw.Ethics
 

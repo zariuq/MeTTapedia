@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FrontierCollectionSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FrontierCollectionSource
 
 /-!
 # Recursive source drivers with an observable productive-round counter
@@ -8,6 +10,8 @@ stops on an empty tuple and otherwise increments its counter and recurses.
 The private allowance bounds complete phases, not evaluator steps. Exhaustion
 or phase refusal remains `none`, never a fabricated successful termination.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

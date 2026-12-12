@@ -1,8 +1,56 @@
-import Mettapedia.GSLT.Distinction.OptionGraph
-import Mettapedia.SetTheory.CarveOuts.Sites
-import Mettapedia.SetTheory.CarveOuts.Sites.RegionReadingFiber
-import Mettapedia.SetTheory.CarveOuts.Sites.LabelledPathSite
-import Mettapedia.SetTheory.CarveOuts.Sites.ExplicitGSets
+module
+
+public import Mettapedia.GSLT.Distinction.OptionGraph
+public import Mettapedia.SetTheory.CarveOuts.Sites
+public import Mettapedia.SetTheory.CarveOuts.Sites.RegionReadingFiber
+public import Mettapedia.SetTheory.CarveOuts.Sites.LabelledPathSite
+public import Mettapedia.SetTheory.CarveOuts.Sites.ExplicitGSets
+
+public meta import Mettapedia.GSLT.Distinction.OptionGraph
+import all Mettapedia.GSLT.Distinction.OptionGraph
+public meta import Mettapedia.SetTheory.CarveOuts.Sites
+import all Mettapedia.SetTheory.CarveOuts.Sites
+public meta import Mettapedia.SetTheory.CarveOuts.Sites.RegionReadingFiber
+import all Mettapedia.SetTheory.CarveOuts.Sites.RegionReadingFiber
+public meta import Mettapedia.SetTheory.CarveOuts.Sites.LabelledPathSite
+import all Mettapedia.SetTheory.CarveOuts.Sites.LabelledPathSite
+public meta import Mettapedia.SetTheory.CarveOuts.Sites.ExplicitGSets
+import all Mettapedia.SetTheory.CarveOuts.Sites.ExplicitGSets
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Termination
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # The site-based top, placed in the option graph
@@ -391,3 +439,5 @@ theorem lossy_counterexampled : graph.lossyCounterexampled = true := by
   decide +kernel
 
 end Mettapedia.Languages.MeTTa.PrimeOptions.CarveOutSites
+
+end

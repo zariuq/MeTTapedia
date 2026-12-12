@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.BindingIntegrationRows
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.BindingIntegrationRows
 
 /-!
 # Actual contextual activation checks joint captured information
@@ -13,6 +15,8 @@ All shape, presence, freshness and physical-allocation conditions are supplied;
 the refused case fails at actual knowledge solvability, not at malformed syntax
 or an unavailable rule.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

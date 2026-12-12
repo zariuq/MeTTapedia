@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86MemoryAdapterStore
-import Mettapedia.Machines.TIsa.X86InvalidCapture
+module
+
+public import Mettapedia.Machines.TIsa.X86MemoryAdapterStore
+public import Mettapedia.Machines.TIsa.X86InvalidCapture
 
 /-!
 # Actual adapter STORE rejection and its shared invalid-input handler
@@ -13,6 +15,8 @@ handler. Loaded bytes and physical exclusions remain explicit. Public ABI
 composition, other outcomes and the generic emitter theorem are separate
 obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -395,12 +399,15 @@ theorem guard_failed (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers
 
 namespace Controls
 
-private noncomputable abbrev entry (copy : Copy) (slot : Fin 3) :=
+protected noncomputable abbrev entry (copy : Copy) (slot : Fin 3) :=
   X86MemoryAdapterStore.Controls.entryFixture copy slot.succ
+open Mettapedia.Machines.TIsa.X86MemoryAdapterStoreFailure.Controls (entry)
 
-private noncomputable def before (copy : Copy) (slot : Fin 3) : State := put (entry copy slot).native 12 (36880#64)
-private noncomputable def values (copy : Copy) (slot : Fin 3) : Key → Word :=
+protected noncomputable def before (copy : Copy) (slot : Fin 3) : State := put (entry copy slot).native 12 (36880#64)
+open Mettapedia.Machines.TIsa.X86MemoryAdapterStoreFailure.Controls (before)
+protected noncomputable def values (copy : Copy) (slot : Fin 3) : Key → Word :=
   Function.update (entry copy slot).values (.register 10) (36880#64)
+open Mettapedia.Machines.TIsa.X86MemoryAdapterStoreFailure.Controls (values)
 
 private theorem base_value (copy : Copy) (slot : Fin 3) : values copy slot (.capabilityBase 5) = 36864 := by
   rw [values,Function.update_of_ne (by decide : Memory.Key.capabilityBase 5 ≠ Memory.Key.register (10 : Fin 12))]
@@ -437,7 +444,7 @@ private theorem register_known (copy : Copy) (slot : Fin 3) (register : Fin 12) 
     rw [Function.update_of_ne different,lookup_put_other _ 12 _ _ mapped.symm]
     exact initial
 
-private theorem known (copy : Copy) (slot : Fin 3) : ∀ observed ∈ (entry copy slot).view.keys,
+protected theorem known (copy : Copy) (slot : Fin 3) : ∀ observed ∈ (entry copy slot).view.keys,
     readback (entry copy slot).view.modes (before copy slot) observed = some (values copy slot observed) := by
   intro observed member
   by_cases register : ∃ name, observed = Memory.Key.register name
@@ -448,8 +455,9 @@ private theorem known (copy : Copy) (slot : Fin 3) : ∀ observed ∈ (entry cop
     rw [unchanged]
     have different : observed ≠ Memory.Key.register 10 := fun same => register ⟨10,same⟩
     simpa only [values,Function.update_of_ne different] using (entry copy slot).known observed member
+open Mettapedia.Machines.TIsa.X86MemoryAdapterStoreFailure.Controls (known)
 
-private noncomputable def origin (copy : Copy) (slot : Fin 3) : X86LegacyFetch.Basis (before copy slot) where
+protected noncomputable def origin (copy : Copy) (slot : Fin 3) : X86LegacyFetch.Basis (before copy slot) where
   address := (entry copy slot).origin.address
   opcodeAddress := (entry copy slot).origin.opcodeAddress
   modrmAddress := (entry copy slot).origin.modrmAddress
@@ -467,6 +475,7 @@ private noncomputable def origin (copy : Copy) (slot : Fin 3) : X86LegacyFetch.B
   codeMode := (entry copy slot).origin.codeMode
   application := (put_other_register _ 12 _ .app_view (by decide)).trans (entry copy slot).origin.application
   rip := (put_other_register _ 12 _ .rip (by decide)).trans (entry copy slot).origin.rip
+open Mettapedia.Machines.TIsa.X86MemoryAdapterStoreFailure.Controls (origin)
 
 private theorem origin_placed (copy : Copy) (slot : Fin 3) :
     (origin copy slot).address.toInt = 4096 + X86SibStoreCapture.spanStart copy slot := by
@@ -474,19 +483,21 @@ private theorem origin_placed (copy : Copy) (slot : Fin 3) :
   rw [X86SibStoreCapture.entryAt_succ] at placed
   exact placed
 
-private theorem profile_holds (copy : Copy) (slot : Fin 3) : (entry copy slot).profile.Holds (before copy slot) := by
+protected theorem profile_holds (copy : Copy) (slot : Fin 3) : (entry copy slot).profile.Holds (before copy slot) := by
   obtain ⟨controls,visible,flags,flagsKnown,ac⟩ := (entry copy slot).holds
   exact ⟨(put_other_register _ 12 _ .ctrs (by decide)).trans controls,
     (put_other_register _ 12 _ .seg_visibles (by decide)).trans visible,
     flags,(put_flags _ 12 _).trans flagsKnown,ac⟩
+open Mettapedia.Machines.TIsa.X86MemoryAdapterStoreFailure.Controls (profile_holds)
 
-private theorem frame_pointer (copy : Copy) (slot : Fin 3) : lookup (before copy slot) 7 = some (32768#64) := by
+protected theorem frame_pointer (copy : Copy) (slot : Fin 3) : lookup (before copy slot) 7 = some (32768#64) := by
   have known := register_known copy slot 0
   change lookup (before copy slot) 7 = some (values copy slot (.register 0)) at known
   rw [frame_value] at known
   exact known.trans (congrArg some (show (32768 : Word) = (32768#64) from rfl))
+open Mettapedia.Machines.TIsa.X86MemoryAdapterStoreFailure.Controls (frame_pointer)
 
-private noncomputable def receipt (copy : Copy) (slot : Fin 3) : X86FailureHandler.FrameFacts (before copy slot) where
+protected noncomputable def receipt (copy : Copy) (slot : Fin 3) : X86FailureHandler.FrameFacts (before copy slot) where
   frame := 32768
   statusAddress := 32912#48
   resultAddress := 32920#48
@@ -507,6 +518,7 @@ private noncomputable def receipt (copy : Copy) (slot : Fin 3) : X86FailureHandl
   statusOutside := by
     intro byte within
     interval_cases byte <;> decide
+open Mettapedia.Machines.TIsa.X86MemoryAdapterStoreFailure.Controls (receipt)
 
 theorem source_rejects (copy : Copy) (slot : Fin 3) :
     (CellEffects.profile [failureRecipe slot.succ]).theory.rewrites
@@ -619,8 +631,9 @@ theorem fired_outcome_refused (other : OtherOpcodeHandlers) (extra : OtherTwoByt
   cases fired
 
 /-- The handler's jump displacement byte, `jmp +5` at `invalidEntry + 6`, changed to four. -/
-private noncomputable def changedHandler : State :=
+protected noncomputable def changedHandler : State :=
   { before .fast 0 with mem := (before .fast 0).mem.insert 7823 (4#8) }
+open Mettapedia.Machines.TIsa.X86MemoryAdapterStoreFailure.Controls (changedHandler)
 
 theorem changed_handler_delta : ¬ X86LoadCapture.Loaded image changedHandler 4096 := by
   intro loaded
@@ -643,11 +656,12 @@ theorem previous_handler_refused : ¬ ∀ byte : Fin 29, image.view.read (3160 +
 
 /-! ### The zero-offset store's guard -/
 
-private noncomputable abbrev guard (copy : Copy) (index : Word) :=
+protected noncomputable abbrev guard (copy : Copy) (index : Word) :=
   X86MemoryAdapterStore.Controls.guardFixture copy index
 
-private noncomputable abbrev guardState (copy : Copy) (index : Word) :=
+protected noncomputable abbrev guardState (copy : Copy) (index : Word) :=
   X86MemoryAdapterStore.Controls.guardState copy index
+open Mettapedia.Machines.TIsa.X86MemoryAdapterStoreFailure.Controls (guardState)
 
 private theorem base_int : (4096#48 : BitVec 48).toInt = 4096 := by decide
 
@@ -662,14 +676,14 @@ private noncomputable def guardReceipt (copy : Copy) (index : Word) :
   resultEffective := by decide
   statusAligned := by decide
   resultAligned := by decide
-  controls := (guard copy index).controls.controls
-  visible := (guard copy index).controls.visible
-  flags := (guard copy index).point.flags
-  frameKnown := (guard copy index).frameKnown
-  controlsKnown := (guard copy index).controls.controlsKnown
-  visibleKnown := (guard copy index).controls.visibleKnown
-  flagsKnown := (guard copy index).point.knownFlags
-  quiet := (guard copy index).point.quiet
+  controls := (Controls.guard copy index).controls.controls
+  visible := (Controls.guard copy index).controls.visible
+  flags := (Controls.guard copy index).point.flags
+  frameKnown := (Controls.guard copy index).frameKnown
+  controlsKnown := (Controls.guard copy index).controls.controlsKnown
+  visibleKnown := (Controls.guard copy index).controls.visibleKnown
+  flagsKnown := (Controls.guard copy index).point.knownFlags
+  quiet := (Controls.guard copy index).point.quiet
   statusOutside := by
     intro byte within
     interval_cases byte <;> decide
@@ -701,9 +715,9 @@ theorem guard_runs_to_invalid (other : OtherOpcodeHandlers) (extra : OtherTwoByt
       (∀ byte < 8, after.mem.get? (X86WriteWords.physicalAddress (32920#48) byte) =
         some ((3#64).extractLsb' (8 * byte) 8)) := by
   obtain ⟨after,run,rip,value,status,output,_frame,_loaded⟩ :=
-    guard_failed other extra vector copy (guard copy 4).point (guardReceipt copy 4)
-      X86MemoryAdapterStore.Controls.lengthCell 4 16 (guard copy 4).indexKnown (guard copy 4).lengthRead
-      (by decide) (by decide) (by rw [base_int]; exact (guard copy 4).loaded) (guard_apart copy 4)
+    guard_failed other extra vector copy (Controls.guard copy 4).point (guardReceipt copy 4)
+      X86MemoryAdapterStore.Controls.lengthCell 4 16 (Controls.guard copy 4).indexKnown (Controls.guard copy 4).lengthRead
+      (by decide) (by decide) (by rw [base_int]; exact (Controls.guard copy 4).loaded) (guard_apart copy 4)
   rw [base_int] at rip
   exact ⟨after,run,rip,value,status,output⟩
 
@@ -713,12 +727,12 @@ theorem guard_last_index_passes (other : OtherOpcodeHandlers) (extra : OtherTwoB
     letI : OtherOpcodeHandlers := X86IndexedAddress.handlers other extra
     letI : VectorOpcodeHandlers := vector
     ∃ after, (X86FuelPrefix.fetches 4).run (guardState copy 3) = .ok () after ∧
-      lookup after 12 = some ((guard copy 3).regionBase + 3#64 * 4#64) ∧
+      lookup after 12 = some ((Controls.guard copy 3).regionBase + 3#64 * 4#64) ∧
       Nonempty (X86PlacedInstruction.At image.view after 4096#48 (X86SibStoreCapture.guardAt copy + 25)) := by
   obtain ⟨after,run,_frame,formed,next⟩ :=
-    X86SibStoreCapture.guard_succeeds other extra vector copy (guard copy 3).point (guard copy 3).controls
-      (32768#64) (guard copy 3).regionBase 3 16 X86MemoryAdapterStore.Controls.lengthCell
-      (guard copy 3).frameKnown (guard copy 3).baseKnown (guard copy 3).indexKnown (guard copy 3).lengthRead
+    X86SibStoreCapture.guard_succeeds other extra vector copy (Controls.guard copy 3).point (Controls.guard copy 3).controls
+      (32768#64) (Controls.guard copy 3).regionBase 3 16 X86MemoryAdapterStore.Controls.lengthCell
+      (Controls.guard copy 3).frameKnown (Controls.guard copy 3).baseKnown (Controls.guard copy 3).indexKnown (Controls.guard copy 3).lengthRead
       (by decide)
   exact ⟨after,run,formed,next⟩
 

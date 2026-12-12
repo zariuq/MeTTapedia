@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.NativeKernel
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.NativeKernel
 
 /-!
 # Executable client for native rho evidence
@@ -10,6 +12,9 @@ is a separate boundary. This client does not claim a verified C compiler or
 an executed asymptotic checking bound.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CheckNativeEvidence
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -19,13 +24,13 @@ open NativeEvidence
 
 open Mettapedia.OSLF.Binding.WireCodec.Binary.Text
 
-private def zero : Pattern := .apply "PZero" []
-private def atom : Pattern := .fvar "different"
-private def channel : Pattern := .apply "NQuote" [zero]
-private def body : Pattern := .apply "PDrop" [.bvar 0]
-private def leaf : Wire := .node (.structuralRefl zero) []
+def zero : Pattern := .apply "PZero" []
+def atom : Pattern := .fvar "different"
+def channel : Pattern := .apply "NQuote" [zero]
+def body : Pattern := .apply "PDrop" [.bvar 0]
+def leaf : Wire := .node (.structuralRefl zero) []
 
-private def controls : List (String × Judgment × Wire × Bool) :=
+def controls : List (String × Judgment × Wire × Bool) :=
   [ ("reflexivity", .structural zero zero, leaf, true)
   , ("communication", .step
       (.collection .hashBag [.apply "POutput" [channel, zero],
@@ -40,7 +45,7 @@ private def controls : List (String × Judgment × Wire × Bool) :=
       .node (.structuralTrans zero zero zero) [leaf, leaf], true)
   ]
 
-private def ruleControls : List Rule :=
+def ruleControls : List Rule :=
   [ .structuralRefl atom, .structuralSymm atom zero, .structuralTrans atom zero channel
   , .parSingleton atom, .parNilLeft atom, .parNilRight atom, .parComm atom zero
   , .parAssoc atom zero channel, .parFlatten [atom, zero] [zero, atom]
@@ -59,10 +64,10 @@ private def ruleControls : List Rule :=
   , .permSwap atom zero [channel], .permTrans [atom] [zero] [channel]
   ]
 
-private def require (name : String) (passed : Bool) : IO Unit :=
+def require (name : String) (passed : Bool) : IO Unit :=
   unless passed do throw (IO.userError ("failed: " ++ name))
 
-private def runControls : IO UInt32 := do
+def runControls : IO UInt32 := do
   let mut assertions := 0
   for code in ruleControls do
     let raw := Storage.putRule code
@@ -85,11 +90,11 @@ private def runControls : IO UInt32 := do
   IO.println s!"native rho evidence: {assertions} controls PASS"
   return 0
 
-private def closedContext : NativeKernel.Context := ⟨[], []⟩
-private def commSource (name : Pattern) : Pattern := .collection .hashBag
+def closedContext : NativeKernel.Context := ⟨[], []⟩
+def commSource (name : Pattern) : Pattern := .collection .hashBag
   [.apply "POutput" [name, zero], .apply "PInput" [name, .lambda none body]] none
-private def commTarget : Pattern := .collection .hashBag [zero] none
-private def formationControls : List (String × NativeKernel.Claim × Wire × Bool) :=
+def commTarget : Pattern := .collection .hashBag [zero] none
+def formationControls : List (String × NativeKernel.Claim × Wire × Bool) :=
   let proc (context : NativeKernel.Context) (p : Pattern) : NativeKernel.Claim :=
     ⟨context, .proc, .structural p p⟩
   let name (context : NativeKernel.Context) (p : Pattern) : NativeKernel.Claim :=
@@ -130,7 +135,7 @@ private def formationControls : List (String × NativeKernel.Claim × Wire × Bo
       .node (.quoteDrop channel) [], true)
   ]
 
-private def runFormationControls : IO UInt32 := do
+def runFormationControls : IO UInt32 := do
   let mut assertions := 0
   for (name, claim, wire, expected) in formationControls do
     let word := NativeKernel.Storage.encodeRawRequest claim wire
@@ -157,7 +162,7 @@ private def runFormationControls : IO UInt32 := do
   IO.println s!"native rho formed evidence: {assertions} controls PASS"
   return 0
 
-private def checkFormedFile (file : System.FilePath) : IO UInt32 := do
+def checkFormedFile (file : System.FilePath) : IO UInt32 := do
   let text ← IO.FS.readFile file
   match parse text with
   | none => IO.eprintln "invalid request alphabet"; return 2
@@ -166,7 +171,7 @@ private def checkFormedFile (file : System.FilePath) : IO UInt32 := do
       | none => IO.println "refused"; return 1
       | some claim => IO.println s!"accepted: {repr claim}"; return 0
 
-private def exportFormationControls (directory : System.FilePath) : IO UInt32 := do
+def exportFormationControls (directory : System.FilePath) : IO UInt32 := do
   IO.FS.createDirAll directory
   let mut rows := ["file\texpected"]
   for (name, claim, wire, expected) in formationControls do
@@ -178,14 +183,14 @@ private def exportFormationControls (directory : System.FilePath) : IO UInt32 :=
   return 0
 
 mutual
-  private def explicitArticle : Wire → NativeKernel.Explicit.Evidence
+  def explicitArticle : Wire → NativeKernel.Explicit.Evidence
     | .node rule children => .node (NativeKernel.Explicit.annotateRule rule) (explicitArticles children)
-  private def explicitArticles : List Wire → List NativeKernel.Explicit.Evidence
+  def explicitArticles : List Wire → List NativeKernel.Explicit.Evidence
     | [] => []
     | child :: children => explicitArticle child :: explicitArticles children
 end
 
-private def rewriteComputationRoot (evidence : NativeKernel.Explicit.Evidence)
+def rewriteComputationRoot (evidence : NativeKernel.Explicit.Evidence)
     (change : SemanticSubstitutionEvidence.Certificate → SemanticSubstitutionEvidence.Certificate) :
     NativeKernel.Explicit.Evidence :=
   match evidence with
@@ -193,7 +198,7 @@ private def rewriteComputationRoot (evidence : NativeKernel.Explicit.Evidence)
       .node (rule, some ⟨receipt.result, change receipt.computation⟩) children
   | other => other
 
-private def explicitControls :
+def explicitControls :
     List (String × NativeKernel.RequestGoal × NativeKernel.Explicit.Evidence × Bool) :=
   let regular := controls.map fun (name, goal, article, expected) =>
     ("explicit-raw-" ++ name, NativeKernel.RequestGoal.raw goal, explicitArticle article, expected)
@@ -244,7 +249,7 @@ private def explicitControls :
       (.apply "POutput" [channel, zero])
   ]
 
-private def runExplicitControls : IO UInt32 := do
+def runExplicitControls : IO UInt32 := do
   let mut assertions := 0
   for (name, goal, article, expected) in explicitControls do
     let word := NativeKernel.Storage.encodeExplicitRequest goal article
@@ -271,7 +276,7 @@ private def runExplicitControls : IO UInt32 := do
   IO.println s!"native rho explicit evidence: {assertions} controls PASS"
   return 0
 
-private def checkExplicitFile (file : System.FilePath) : IO UInt32 := do
+def checkExplicitFile (file : System.FilePath) : IO UInt32 := do
   let text ← IO.FS.readFile file
   match parse text with
   | none => IO.eprintln "invalid request alphabet"; return 2
@@ -280,7 +285,7 @@ private def checkExplicitFile (file : System.FilePath) : IO UInt32 := do
       | none => IO.println "refused"; return 1
       | some goal => IO.println s!"accepted: {repr goal}"; return 0
 
-private def exportExplicitControls (directory : System.FilePath) : IO UInt32 := do
+def exportExplicitControls (directory : System.FilePath) : IO UInt32 := do
   IO.FS.createDirAll directory
   let mut rows := ["file\texpected"]
   for (name, goal, article, expected) in explicitControls do
@@ -291,7 +296,7 @@ private def exportExplicitControls (directory : System.FilePath) : IO UInt32 := 
   IO.println s!"exported {explicitControls.length} explicit requests"
   return 0
 
-private def exportControls (directory : System.FilePath) : IO UInt32 := do
+def exportControls (directory : System.FilePath) : IO UInt32 := do
   IO.FS.createDirAll directory
   let mut rows := ["file\texpected"]
   for (name, claim, wire, expected) in controls do
@@ -302,7 +307,7 @@ private def exportControls (directory : System.FilePath) : IO UInt32 := do
   IO.println s!"exported {controls.length} requests"
   return 0
 
-private def checkFile (file : System.FilePath) : IO UInt32 := do
+def checkFile (file : System.FilePath) : IO UInt32 := do
   let text ← IO.FS.readFile file
   match parse text with
   | none => IO.eprintln "invalid request alphabet"; return 2

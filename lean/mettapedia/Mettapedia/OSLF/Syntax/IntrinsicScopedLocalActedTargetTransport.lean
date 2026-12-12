@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetObjects
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedModelTransport
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetObjects
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedModelTransport
 
 /-!
 # Transport of operational models through qualified target functors
@@ -9,6 +11,9 @@ canonical program and event comparisons then put those operations on the
 actual image objects of the original model. Both actions and all model maps
 are transported through the same comparisons.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.RankOneTrichotomy
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import Mathlib.Analysis.Matrix.PosDef
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.RankOneTrichotomy
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.Matrix.PosDef
 
 /-!
 # Elementary holonomy boundary for quadratic curricula
@@ -17,6 +19,9 @@ matrix exponentiation.  The converse does not extend to arbitrary curricula:
 a noncommuting palindrome `A * B * A` is symmetric.  This is a formal
 counterexample to the unrestricted proposed biconditional.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry
 

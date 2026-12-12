@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.DisplayedPresheafTheoryCwfTransformation
-import Mettapedia.TypeTheory.DisplayedPresheafTheoryTransformationCoherence
-import Mettapedia.GSLT.Core.ContextualPseudoCwfBicategory
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafTheoryCwfTransformation
+public import Mettapedia.TypeTheory.DisplayedPresheafTheoryTransformationCoherence
+public import Mettapedia.GSLT.Core.ContextualPseudoCwfBicategory
 
 /-!
 # Composition coherence of the native theory CwF action
@@ -12,6 +14,9 @@ Theory transformations respect horizontal composition through these
 canonical corrected comparisons. This is a semantic CwF action; it does
 not assert classifier preservation by arbitrary noninvertible 2-cells.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

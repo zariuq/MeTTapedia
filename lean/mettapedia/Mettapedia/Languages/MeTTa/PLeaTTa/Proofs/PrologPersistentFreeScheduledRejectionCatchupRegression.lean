@@ -6,8 +6,13 @@ Purpose: Exercise zero-depth and nonzero-depth source catch-up on payloads
   produced by reachable local-resolution prefixes.
 Trusted boundary: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeScheduledRejectionCatchupBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeScheduledRejectionPullRegression
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeScheduledRejectionCatchupBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeScheduledRejectionPullRegression
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologPersistentFreeScheduledRejectionCatchupRegression
 

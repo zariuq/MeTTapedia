@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationExecution
-import Mettapedia.GSLT.Parsing.LanguageDefScalarSyntax
-import Mettapedia.GSLT.Parsing.ClassAwarePackedForestSaturation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationExecution
+public import Mettapedia.GSLT.Parsing.LanguageDefScalarSyntax
+public import Mettapedia.GSLT.Parsing.ClassAwarePackedForestSaturation
 
 /-! # The authored transform boundary through the scalar parser and packed forest
 
@@ -15,6 +17,9 @@ No ambiguity policy acts during compilation or replay. A policy is a separate
 predicate on complete CSTs. These results concern the authored event boundary;
 internal payload syntax and binding-aware interpretation are further layers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

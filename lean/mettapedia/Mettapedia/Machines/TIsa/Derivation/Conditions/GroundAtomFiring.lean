@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GroundAtomEffects
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.IndexedOccurrences
-import Mettapedia.Machines.TIsa.Derivation.Conditions.Enumeration
-import Mettapedia.Machines.TIsa.Derivation.Contents
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GroundAtomEffects
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.IndexedOccurrences
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.Enumeration
+public import Mettapedia.Machines.TIsa.Derivation.Contents
 
 /-!
 # Closed-atom rules on the conditions machine
@@ -10,6 +12,9 @@ A supplied ordinary rule runs the existing premise search and publication
 instructions. The local term language has equality and no unknowns.
 The theorem compares bags, not private identities or search order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

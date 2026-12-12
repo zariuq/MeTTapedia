@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTLedgerDependentFamily
-import Mettapedia.TypeTheory.DisplayedPresheafIndexedCwfBridge
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTLedgerDependentFamily
+public import Mettapedia.TypeTheory.DisplayedPresheafIndexedCwfBridge
 
 /-!
 # Exact certificate contexts as indexed-family comprehension
@@ -14,6 +16,9 @@ The result is semantic comprehension of an existing checked calculus. It is
 not a new authored Prime dependent former or a completed classifying
 lambda-theory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

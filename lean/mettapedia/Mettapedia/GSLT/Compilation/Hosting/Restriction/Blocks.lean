@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Hosting.Restriction.Placement
-import Mettapedia.GSLT.Compilation.Hosting.Closing
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Restriction.Placement
+public import Mettapedia.GSLT.Compilation.Hosting.Closing
 
 /-!
 # The block of a store read back
@@ -10,6 +12,9 @@ of them, the block of π's presentation reads the atoms back as its components, 
 (`decompose_heated`). Closing names commutes with communication: the received datum is closed with the rest
 (`instantiate_closed_input`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

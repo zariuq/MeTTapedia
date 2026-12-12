@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.Parsing.ClassAwareForestCatalogueCoverage
-import Mettapedia.GSLT.Parsing.ClassAwareNativeForestQualification
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareForestCatalogueCoverage
+public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestQualification
 
 /-! A native certificate list is complete only when its occurrence multiset
 equals the closed selected catalogue. Membership alone would accept duplicated
 outputs in place of a missing alternative. Unfinished construction stays none. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

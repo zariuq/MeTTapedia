@@ -1,7 +1,11 @@
-import Mettapedia.Languages.VibeITP.Native.TermHeapAllocation
-import Mettapedia.Languages.VibeITP.Native.HeapArrayDisciplineControls
+module
+
+public import Mettapedia.Languages.VibeITP.Native.TermHeapAllocation
+public import Mettapedia.Languages.VibeITP.Native.HeapArrayDisciplineControls
 
 /-! Successful and failed allocations on the concrete shared-term heap. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

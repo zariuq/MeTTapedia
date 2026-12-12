@@ -1,10 +1,12 @@
-import Mettapedia.Computability.KolmogorovComplexity.ReferenceMachine
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Order.Lattice.Nat
-import Mathlib.Data.Nat.Digits.Defs
-import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteHorizon
-import Mettapedia.UniversalAI.UniversalPrediction.HutterEnumerationTheoremSemimeasure
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.ReferenceMachine
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Order.Lattice.Nat
+public import Mathlib.Data.Nat.Digits.Defs
+public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteHorizon
+public import Mettapedia.UniversalAI.UniversalPrediction.HutterEnumerationTheoremSemimeasure
 
 /-!
 # Hutter V3 (Kpf Weights) for Enumerable Semimeasures
@@ -18,6 +20,8 @@ This file provides a “Hutter-happy” V3 universal mixture:
 Compared to the `encodeWeight` mixture in `SolomonoffBridge.lean`, this is closer to the
 book’s preferred Occam factor story `c = 2^{-K(μ)}`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -43,11 +47,11 @@ Any injection gives the pullback Kraft bound. Using `Nat.digits 2` keeps the
 encoding and its injectivity proof elementary.
 -/
 
-private def boolToDigit : Bool → ℕ
+def boolToDigit : Bool → ℕ
   | false => 0
   | true => 1
 
-private def digitToBool (d : ℕ) : Bool :=
+def digitToBool (d : ℕ) : Bool :=
   decide (d = 1)
 
 private lemma boolToDigit_digitToBool_of_lt_two {d : ℕ} (hd : d < 2) :

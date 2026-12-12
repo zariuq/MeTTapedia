@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.GraphTheory.IndexedPartialPair
-import Mettapedia.GSLT.Core.WebSemanticsControls
+module
+
+public import Mettapedia.GSLT.GraphTheory.IndexedPartialPair
+public import Mettapedia.GSLT.Core.WebSemanticsControls
 
 /-!
 # Infinite-family controls for guarded partial-pair completion
@@ -10,16 +12,18 @@ negative case whose completion really introduces a fresh token. Actual lambda
 identity observations retain the different arguments zero and one.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.GraphTheory.PartialPair.IndexedFamilyControls
 
 open Mettapedia.GSLT.Core IndexedFamily FactorFlattening FactorInterpretation
 
-private def models (_ : Nat) : GraphModel := GraphModel.naturalModel
-private noncomputable abbrev pair := partialPair models
-private noncomputable abbrev completed := Completion.graphModel pair
-private abbrev selected (index : Nat) := factorEmbedding models index
+def models (_ : Nat) : GraphModel := GraphModel.naturalModel
+noncomputable abbrev pair := partialPair models
+noncomputable abbrev completed := Completion.graphModel pair
+abbrev selected (index : Nat) := factorEmbedding models index
 
-private def mixedSupport (index : Nat) : Finset (IndexedFamily.Carrier models) :=
+def mixedSupport (index : Nat) : Finset (IndexedFamily.Carrier models) :=
   {embedding models (index + 1) (0 : Nat)}
 
 theorem every_pure_code_preserved (index : Nat) (support : Finset Nat) (output : Nat) :
@@ -32,10 +36,10 @@ theorem next_factor_support_undefined (index : Nat) :
   code_undefined_of_other_mem models index (index + 1) (Nat.succ_ne_self index)
     _ _ _ (Finset.mem_singleton_self _)
 
-private noncomputable def missing (index : Nat) : CompletionStep.Missing pair :=
+noncomputable def missing (index : Nat) : CompletionStep.Missing pair :=
   ⟨(mixedSupport index, embedding models index (0 : Nat)), next_factor_support_undefined index⟩
 
-private noncomputable def mixedCode (index : Nat) : completed.Carrier :=
+noncomputable def mixedCode (index : Nat) : completed.Carrier :=
   completed.code ((mixedSupport index).map (Completion.embed pair 0))
     (Completion.embed pair 0 (embedding models index (0 : Nat)))
 

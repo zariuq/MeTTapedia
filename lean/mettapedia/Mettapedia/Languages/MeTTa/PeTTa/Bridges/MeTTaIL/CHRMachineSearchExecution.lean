@@ -1,9 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachineFireExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachineFireExecution
 
 /-! The CHR machine source executes as `Mettapedia.Languages.CHR.Machine`:
 one partner-search tick. A frame with heads tries its next candidate: a used
 or misplaced candidate is skipped, a matching one either completes the
 selection or opens the frame of the next head. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

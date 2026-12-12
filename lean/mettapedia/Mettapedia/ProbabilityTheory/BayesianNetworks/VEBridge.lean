@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DiscreteSemantics
-import Mettapedia.ProbabilityTheory.BayesianNetworks.EventSets
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DiscreteSemantics
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.EventSets
 
 /-!
 # VE ↔ Joint-Measure Bridge (Discrete BN)
@@ -13,6 +15,8 @@ Key results:
 * `propProbVE` / `linkProbVE` can be interpreted as conditional probabilities
   in the joint measure (with the usual positivity side-conditions).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks
 

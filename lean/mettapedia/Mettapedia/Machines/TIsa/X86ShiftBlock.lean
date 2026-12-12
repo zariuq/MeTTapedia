@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.X86Shift
-import Mettapedia.Machines.TIsa.X86WordPrimitive
-import Mettapedia.Machines.TIsa.X86Conditional
+module
+
+public import Mettapedia.Machines.TIsa.X86Shift
+public import Mettapedia.Machines.TIsa.X86WordPrimitive
+public import Mettapedia.Machines.TIsa.X86Conditional
 
 /-!
 # U64 shift templates with partial input readbacks
@@ -9,6 +11,9 @@ A template copies its input only when the source and destination differ,
 then executes the original immediate shift. Its mathematical effect is the
 existing scalar shift action. Only the input needs a physical readback.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86ShiftBlock

@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeFixedPressureExactObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeFixedPressureExactObstruction
 
 /-!
 # Finite-Mode Fixed-Pressure Exact Classification
@@ -12,6 +14,8 @@ gradient supplies the missing viscous Laplacian residual on the certified slab.
 Likewise, a fixed smooth pressure promotes the same velocity to an exact
 whole-space output precisely when that compensation identity holds everywhere.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarkingLabels
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpening
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarkingLabels
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpening
 
 /-!
 # Coupled marks along a supplied static derivation
@@ -9,6 +11,9 @@ derivation while retaining all of that derivation's prefix labels. New unused
 scopes receive an unselected marker; copied servers retain the markers of
 their actual surviving copy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

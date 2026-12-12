@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.Instances
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.Instances
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Controls
 
 /-!
 # A rule and a renamed copy of it: one program for the congruence, two rules for a count of words
@@ -9,7 +11,7 @@ For every frame action, extension and barb family.
 * `Rule.along`: a rule with its unknowns renamed along a morphism of frames.
 * `variant_fires`: every admitted firing of the renamed copy, with opening `ι`, is an admitted firing
   of the rule itself with opening `ι ∘ ρ`, at the same state, with the same result.
-* `variant_congruent`: so `{r, r.along ρ} ∪ Q` and `{r} ∪ Q` are congruent at every state, beside every
+* `variant_congruent`: so `{r, r.along ρ} + Q` and `{r} + Q` are congruent at every state, beside every
   program `Q`, when `ρ` has a left inverse on the terms of `r`.
 * `added_variant_congruent`: adding a renamed copy of one of its rules to a program changes nothing
   for the congruence.
@@ -18,6 +20,8 @@ At the one-frame first-order instance (`renamed`, `renamed_cong`, `renamed_ne`):
 the unknowns that moves an unknown of the rule, the copy is another rule, and the two programs are
 congruent beside every program at every state.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -74,10 +78,10 @@ variable {X} {O : Type uOcc} [DecidableEq O] {E : Extensions.{uO, uH, uE} Hom}
 sets, the opening composed with the renaming; admitted at the same states, with the same result. -/
 theorem variant_fires (r : Rule Tm) {L' : Obj} (ρ : Hom r.locals L') (back : Hom L' r.locals)
     (inverse : ∀ t ∈ r.terms, X.act back (X.act ρ t) = t) {P P' : Program Tm}
-    (memberP : Rule.along X r ρ ∈ P) (member : r ∈ P') {s : State Tm O} (ext : E.Ext s.frame)
+    (siteP : P.Occurrences (Rule.along X r ρ)) (site : P'.Occurrences r) {s : State Tm O} (ext : E.Ext s.frame)
     (ι : Hom L' (E.target ext)) (selection : Selection O) (seen : List (Finset O)) :
-    let f' : Firing O E P s.frame := ⟨Rule.along X r ρ, memberP, ext, ι, selection, seen⟩
-    let g : Firing O E P' s.frame := ⟨r, member, ext, X.comp ι ρ, selection, seen⟩
+    let f' : Firing O E P s.frame := ⟨Rule.along X r ρ, siteP, ext, ι, selection, seen⟩
+    let g : Firing O E P' s.frame := ⟨r, site, ext, X.comp ι ρ, selection, seen⟩
     f'.Admits X s → g.Admits X s ∧ g.result X s = f'.result X s := by
   intro f' g admitted
   have fn : X.act (X.comp ι ρ) = fun t => X.act ι (X.act ρ t) := funext (X.act_comp ι ρ)
@@ -184,10 +188,10 @@ theorem map_congr_general (r : Rule Tm) {U : Type*} {f g : Tm r.locals → U}
 the renaming; admitted at the same states, with the same result. -/
 theorem variant_fires_back (r : Rule Tm) {L' : Obj} (ρ : Hom r.locals L') (back : Hom L' r.locals)
     (inverse : ∀ t ∈ r.terms, X.act back (X.act ρ t) = t) {P P' : Program Tm}
-    (memberP : r ∈ P) (member : Rule.along X r ρ ∈ P') {s : State Tm O} (ext : E.Ext s.frame)
+    (siteP : P.Occurrences r) (site : P'.Occurrences (Rule.along X r ρ)) {s : State Tm O} (ext : E.Ext s.frame)
     (ι : Hom r.locals (E.target ext)) (selection : Selection O) (seen : List (Finset O)) :
-    let f : Firing O E P s.frame := ⟨r, memberP, ext, ι, selection, seen⟩
-    let g : Firing O E P' s.frame := ⟨Rule.along X r ρ, member, ext, X.comp ι back, selection, seen⟩
+    let f : Firing O E P s.frame := ⟨r, siteP, ext, ι, selection, seen⟩
+    let g : Firing O E P' s.frame := ⟨Rule.along X r ρ, site, ext, X.comp ι back, selection, seen⟩
     f.Admits X s → g.Admits X s ∧ g.result X s = f.result X s := by
   intro f g admitted
   have agree : ∀ t ∈ r.terms, X.act (X.comp ι back) (X.act ρ t) = X.act ι t := fun t inside => by
@@ -248,41 +252,40 @@ theorem variant_answers (r : Rule Tm) {L' : Obj} (ρ : Hom r.locals L') (back : 
     (inverse : ∀ t ∈ r.terms, X.act back (X.act ρ t) = t) :
     AnswersUpTo X O E obs {r, Rule.along X r ρ} {r} ∧ AnswersUpTo X O E obs {r} {r, Rule.along X r ρ} := by
   constructor
-  · rintro s ⟨rule, member, ext, ι, selection, seen⟩ admitted
-    by_cases isRule : rule = r
-    · subst isRule
-      exact ⟨⟨rule, Set.mem_singleton _, ext, ι, selection, seen⟩, admitted, Congruent.refl _⟩
-    · have isCopy : rule = Rule.along X r ρ := by
-        rcases member with same | same
-        · exact absurd same isRule
-        · exact same
-      subst isCopy
-      obtain ⟨admittedG, results⟩ := variant_fires r ρ back inverse member (Set.mem_singleton r)
-        (P' := ({r} : Program Tm)) ext ι selection seen admitted
+  · rintro s ⟨rule, ⟨i, atSite⟩, ext, ι, selection, seen⟩ admitted
+    rcases i with _ | _
+    · subst atSite
+      exact ⟨⟨r, Program.singletonOccurrence _, ext, ι, selection, seen⟩, admitted, Congruent.refl _⟩
+    · subst atSite
+      obtain ⟨admittedG, results⟩ := variant_fires r ρ back inverse
+        (P := ({r, Rule.along X r ρ} : Program Tm)) ⟨some PUnit.unit, rfl⟩
+        (Program.singletonOccurrence r) (P' := ({r} : Program Tm)) ext ι selection seen admitted
       have same : ∀ st st' : State Tm O, st' = st →
           Congruent X O E obs ⟨{r, Rule.along X r ρ}, st⟩ ⟨{r, Rule.along X r ρ}, st'⟩ := by
         intro st st' equal
         subst equal
         exact Congruent.refl _
-      exact ⟨⟨r, Set.mem_singleton r, ext, X.comp ι ρ, selection, seen⟩, admittedG, same _ _ results⟩
+      exact ⟨⟨r, Program.singletonOccurrence r, ext, X.comp ι ρ, selection, seen⟩, admittedG,
+        same _ _ results⟩
   · intro s f admitted
-    exact ⟨reprogram f (Or.inl f.member), admitted, Congruent.refl _⟩
+    exact ⟨f.relocate ⟨none, f.singleton_rule.symm⟩, admitted, Congruent.refl _⟩
 
 /-- **A rule and a renamed copy of it are one program for the congruence**, beside every program, at
 every state, for every barb family. -/
 theorem variant_congruent (r : Rule Tm) {L' : Obj} (ρ : Hom r.locals L') (back : Hom L' r.locals)
     (inverse : ∀ t ∈ r.terms, X.act back (X.act ρ t) = t) (Q : Program Tm) (s : State Tm O) :
-    Congruent X O E obs ⟨{r, Rule.along X r ρ} ∪ Q, s⟩ ⟨{r} ∪ Q, s⟩ :=
+    Congruent X O E obs ⟨{r, Rule.along X r ρ} + Q, s⟩ ⟨{r} + Q, s⟩ :=
   congruent_of_answersUpTo (variant_answers r ρ back inverse).1 (variant_answers r ρ back inverse).2 Q s
 
 /-- **Adding a renamed copy of one of its rules to a program changes nothing for the congruence.** -/
 theorem added_variant_congruent {Prog : Program Tm} {r : Rule Tm} (member : r ∈ Prog) {L' : Obj}
     (ρ : Hom r.locals L') (back : Hom L' r.locals)
     (inverse : ∀ t ∈ r.terms, X.act back (X.act ρ t) = t) (s : State Tm O) :
-    Congruent X O E obs ⟨Prog ∪ {Rule.along X r ρ}, s⟩ ⟨Prog, s⟩ := by
+    Congruent X O E obs ⟨Prog + {Rule.along X r ρ}, s⟩ ⟨Prog, s⟩ := by
   have both := variant_congruent (obs := obs) (E := E) r ρ back inverse Prog s
-  have left : ({r, Rule.along X r ρ} : Program Tm) ∪ Prog = Prog ∪ {Rule.along X r ρ} := by
+  have left : (({r, Rule.along X r ρ} : Program Tm) + Prog).support = (Prog + {Rule.along X r ρ}).support := by
     ext q
+    simp only [Program.mem_support, Program.mem_add, Program.mem_insert, Program.mem_singleton]
     constructor
     · rintro ((isRule | isCopy) | inside)
       · exact Or.inl (isRule ▸ member)
@@ -291,16 +294,16 @@ theorem added_variant_congruent {Prog : Program Tm} {r : Rule Tm} (member : r �
     · rintro (inside | isCopy)
       · exact Or.inr inside
       · exact Or.inl (Or.inr isCopy)
-  have right : ({r} : Program Tm) ∪ Prog = Prog := by
+  have right : (({r} : Program Tm) + Prog).support = Prog.support := by
     ext q
+    simp only [Program.mem_support, Program.mem_add, Program.mem_singleton]
     constructor
     · rintro (isRule | inside)
-      · exact (isRule : q = r) ▸ member
+      · exact isRule ▸ member
       · exact inside
     · intro inside
       exact Or.inr inside
-  rw [left, right] at both
-  exact both
+  exact ((congruent_of_support left.symm s).trans both).trans (congruent_of_support right s)
 
 end General
 
@@ -330,7 +333,7 @@ def renamed (π : Equiv.Perm ℕ) (r : Rule Tm) : Rule Tm :=
 /-- **A rule and its copy under a permutation of the unknowns are one program for the congruence**,
 beside every program, at every state. -/
 theorem renamed_cong (π : Equiv.Perm ℕ) (r : Rule Tm) (Q : Program Tm) (s : State Tm ℕ) :
-    Cong ⟨{r, renamed π r} ∪ Q, s⟩ ⟨{r} ∪ Q, s⟩ :=
+    Cong ⟨{r, renamed π r} + Q, s⟩ ⟨{r} + Q, s⟩ :=
   variant_congruent (X := X) r (L' := PUnit.unit) (permute π) (permute π.symm)
     (fun t _ => permute_inverse π t) Q s
 
@@ -351,7 +354,7 @@ theorem renamed_touch_ne : renamed (Equiv.swap 0 1) touch ≠ touch := by
 congruent beside every program at every state, and the first program has two rules. -/
 theorem touch_and_copy (Q : Program Tm) (s : State Tm ℕ) :
     renamed (Equiv.swap 0 1) touch ≠ touch ∧
-      Cong ⟨{touch, renamed (Equiv.swap 0 1) touch} ∪ Q, s⟩ ⟨{touch} ∪ Q, s⟩ :=
+      Cong ⟨{touch, renamed (Equiv.swap 0 1) touch} + Q, s⟩ ⟨{touch} + Q, s⟩ :=
   ⟨renamed_touch_ne, renamed_cong _ touch Q s⟩
 
 end OneFrame
@@ -384,18 +387,20 @@ theorem firesAt_copy_iff {Prog : CProgram S} {r : CRule S} {L' : Interface.Frame
   · rintro ⟨⟨rule, mem, ext, ι, selection, seen⟩, isRule, admitted, taken, made, result⟩
     have same : r = rule := isRule.symm
     subst same
+    obtain ⟨j, atCopy⟩ := memberCopy
     obtain ⟨admittedG, resultG⟩ := variant_fires_back (X := Interface.Frames.contextual S)
-      (E := Contextual.declarations S) (O := ℕ) r ρ back inverse mem memberCopy ext ι
+      (E := Contextual.declarations S) (O := ℕ) r ρ back inverse mem ⟨j, atCopy⟩ ext ι
       selection seen admitted
-    exact ⟨⟨_, memberCopy, ext, (Interface.Frames.contextual S).comp ι back, selection, seen⟩, rfl,
+    exact ⟨⟨_, ⟨j, atCopy⟩, ext, (Interface.Frames.contextual S).comp ι back, selection, seen⟩, rfl,
       admittedG, taken, made, resultG.trans result⟩
   · rintro ⟨⟨rule, mem, ext, ι, selection, seen⟩, isCopy, admitted, taken, made, result⟩
     have same : rule = Rule.along (Interface.Frames.contextual S) r ρ := isCopy
     subst same
+    obtain ⟨j, atRule⟩ := member
     obtain ⟨admittedG, resultG⟩ := variant_fires (X := Interface.Frames.contextual S)
-      (E := Contextual.declarations S) (O := ℕ) r ρ back inverse mem member ext ι selection seen
+      (E := Contextual.declarations S) (O := ℕ) r ρ back inverse mem ⟨j, atRule⟩ ext ι selection seen
       admitted
-    exact ⟨⟨r, member, ext, (Interface.Frames.contextual S).comp ι ρ, selection, seen⟩, rfl,
+    exact ⟨⟨r, ⟨j, atRule⟩, ext, (Interface.Frames.contextual S).comp ι ρ, selection, seen⟩, rfl,
       admittedG, taken, made, resultG.trans result⟩
 
 open Classical in
@@ -425,11 +430,12 @@ theorem chain_twin {Prog : CProgram S} {r : CRule S} {L' : Interface.Frames.Fram
     rw [if_neg isRule]
     exact fired
 
-/-- A firing of a program is a firing of every larger program. -/
+/-- A firing of a program is a firing of every program in which its rules occur. -/
 theorem firesAt_mono {Prog Prog' : CProgram S} (sub : Prog ⊆ Prog') {r : CRule S} {s s' : HostState S}
     {o o' : ℕ} (fired : FiresAt Prog r s o s' o') : FiresAt Prog' r s o s' o' := by
   obtain ⟨f, isRule, admitted, taken, made, result⟩ := fired
-  exact ⟨reprogram f (sub f.member), isRule, admitted, taken, made, result⟩
+  obtain ⟨j, atSite⟩ := sub f.member
+  exact ⟨f.relocate ⟨j, atSite⟩, isRule, admitted, taken, made, result⟩
 
 theorem chain_mono {Prog Prog' : CProgram S} (sub : Prog ⊆ Prog') {s s' : HostState S} {o o' : ℕ}
     {word : List (CRule S)} (chain : Chain (FiresAt Prog) s o word s' o') :
@@ -449,18 +455,17 @@ theorem stuck_with_copy {Prog : CProgram S} {r : CRule S} {L' : Interface.Frames
     (inverse : ∀ t ∈ r.terms, (Interface.Frames.contextual S).act back
       ((Interface.Frames.contextual S).act ρ t) = t)
     (member : r ∈ Prog) {s : HostState S} (stuck : Stuck Prog s) :
-    Stuck (Prog ∪ {Rule.along (Interface.Frames.contextual S) r ρ}) s := by
-  rintro ⟨rule, mem, ext, ι, selection, seen⟩ admitted
-  by_cases inProg : rule ∈ Prog
-  · exact stuck ⟨rule, inProg, ext, ι, selection, seen⟩ admitted
-  · have isCopy : rule = Rule.along (Interface.Frames.contextual S) r ρ := by
-      rcases mem with old | new
-      · exact absurd old inProg
-      · exact new
+    Stuck (Prog + {Rule.along (Interface.Frames.contextual S) r ρ}) s := by
+  rintro ⟨rule, ⟨i | u, atSite⟩, ext, ι, selection, seen⟩ admitted
+  · exact stuck ⟨rule, ⟨i, atSite⟩, ext, ι, selection, seen⟩ admitted
+  · have isCopy : rule = Rule.along (Interface.Frames.contextual S) r ρ := atSite.symm
     subst isCopy
+    obtain ⟨j, atRule⟩ := member
     obtain ⟨admittedG, -⟩ := variant_fires (X := Interface.Frames.contextual S)
-      (E := Contextual.declarations S) (O := ℕ) r ρ back inverse mem member ext ι selection seen admitted
-    exact stuck ⟨r, member, ext, (Interface.Frames.contextual S).comp ι ρ, selection, seen⟩ admittedG
+      (E := Contextual.declarations S) (O := ℕ) r ρ back inverse
+      (P := Prog + {Rule.along (Interface.Frames.contextual S) r ρ}) ⟨Sum.inr u, rfl⟩ ⟨j, atRule⟩ ext ι
+      selection seen admitted
+    exact stuck ⟨r, ⟨j, atRule⟩, ext, (Interface.Frames.contextual S).comp ι ρ, selection, seen⟩ admittedG
 
 variable {Γ : Ctx S} {star : S.Srt}
 
@@ -559,7 +564,7 @@ theorem copyRet_congruent {κ : SourceLanguage.Keys S} {Ty : Type}
     (P : SourceLanguage.Program κ Γ star Ty) {B : Type uB} (obs : B → HostState S → Prop)
     (s : HostState S) :
     Congruent (Interface.Frames.contextual S) ℕ (Contextual.declarations S) obs
-      ⟨translate N P ∪ {copyRet N}, s⟩ ⟨translate N P, s⟩ := by
+      ⟨translate N P + {copyRet N}, s⟩ ⟨translate N P, s⟩ := by
   have member : retRule N ∈ translate N P :=
     (Hosting.mem_translate N).mpr (Or.inl ((Hosting.mem_controlRules N).mpr (Or.inl rfl)))
   unfold copyRet
@@ -572,16 +577,17 @@ copy joins**: the same states, the last rule replaced by the copy; the end state
 theorem copyRet_second_word {κ : SourceLanguage.Keys S} {Ty : Type}
     (P : SourceLanguage.Program κ Γ star Ty) {s₀ s : HostState S} {a₀ a : ℕ} {word : List (CRule S)}
     (chain : Chain (FiresAt (translate N P)) s₀ a₀ word s a) (stuck : Stuck (translate N P) s) :
-    Chain (FiresAt (translate N P ∪ {copyRet N})) s₀ a₀ word s a ∧
-      Chain (FiresAt (translate N P ∪ {copyRet N})) s₀ a₀ (twin (retRule N) (copyRet N) word) s a ∧
-      Stuck (translate N P ∪ {copyRet N}) s := by
+    Chain (FiresAt (translate N P + {copyRet N})) s₀ a₀ word s a ∧
+      Chain (FiresAt (translate N P + {copyRet N})) s₀ a₀ (twin (retRule N) (copyRet N) word) s a ∧
+      Stuck (translate N P + {copyRet N}) s := by
   have member : retRule N ∈ translate N P :=
     (Hosting.mem_translate N).mpr (Or.inl ((Hosting.mem_controlRules N).mpr (Or.inl rfl)))
-  have lifted : Chain (FiresAt (translate N P ∪ {copyRet N})) s₀ a₀ word s a :=
-    chain_mono Set.subset_union_left chain
+  have lifted : Chain (FiresAt (translate N P + {copyRet N})) s₀ a₀ word s a :=
+    chain_mono Program.subset_add_left chain
   exact ⟨lifted,
     chain_twin (r := retRule N) (L' := controlFrame Γ star) exchangeAssignment exchangeAssignment
-      (fun t _ => exchange_inverse t) (Or.inl member) (Or.inr rfl) lifted,
+      (fun t _ => exchange_inverse t) (Program.mem_add.mpr (Or.inl member))
+      (Program.mem_add.mpr (Or.inr (Program.mem_singleton.mpr rfl))) lifted,
     stuck_with_copy (r := retRule N) (L' := controlFrame Γ star) exchangeAssignment
       exchangeAssignment (fun t _ => exchange_inverse t) member stuck⟩
 
@@ -603,7 +609,7 @@ open Hosting.Alternatives.Controls (N dupP q3 eqAt)
 abbrev hosted : CProgram SourceLanguage.Elaboration.MSig := translate N dupP
 
 /-- The same program with the copy of `ret`. -/
-abbrev hostedWithCopy : CProgram SourceLanguage.Elaboration.MSig := hosted ∪ {copyRet N}
+abbrev hostedWithCopy : CProgram SourceLanguage.Elaboration.MSig := hosted + {copyRet N}
 
 theorem twin_word :
     twin (retRule N) (copyRet N) [schema N (eqAt [1]), retRule N] = [schema N (eqAt [1]), copyRet N] := by
@@ -775,8 +781,12 @@ theorem along_schema :
         [observe (altN N (evalN N (retN N (instantiate asUnknowns one))) schemaStack)]⟩, []⟩
   rw [take, produce]
 
-theorem twiceV_translate : translate N twiceV = translate N onceV ∪ {schema N (oneAt [2])} := by
+/-- The rules of the translation of the program with the equation at two sites: those of the
+program with it once, and the schema of the second site. -/
+theorem twiceV_translate :
+    (translate N twiceV).support = (translate N onceV + {schema N (oneAt [2])}).support := by
   ext r
+  simp only [Program.mem_support, Program.mem_add, Program.mem_singleton, Hosting.mem_translate]
   constructor
   · rintro (control | ⟨e, member, rfl⟩)
     · exact Or.inl (Or.inl control)
@@ -788,8 +798,7 @@ theorem twiceV_translate : translate N twiceV = translate N onceV ∪ {schema N 
     · exact Or.inl control
     · rw [List.mem_singleton.mp member]
       exact Or.inr ⟨oneAt [1], List.mem_cons_self, rfl⟩
-    · have same : r = schema N (oneAt [2]) := isCopy
-      rw [same]
+    · rw [isCopy]
       exact Or.inr ⟨oneAt [2], List.mem_cons_of_mem _ (List.mem_singleton_self _), rfl⟩
 
 /-- **The translations of the two programs are congruent**, at every state, for every barb family. -/
@@ -797,8 +806,9 @@ theorem two_sites_congruent {B : Type uB} (obs : B → HostState MSig → Prop) 
     Congruent (Interface.Frames.contextual MSig) ℕ (Contextual.declarations MSig) obs
       ⟨translate N twiceV, s⟩ ⟨translate N onceV, s⟩ := by
   have member : schema N (oneAt [1]) ∈ translate N onceV :=
-    Or.inr ⟨oneAt [1], List.mem_singleton_self _, rfl⟩
-  rw [twiceV_translate, ← along_schema]
+    (Hosting.mem_translate N).mpr (Or.inr ⟨oneAt [1], List.mem_singleton_self _, rfl⟩)
+  refine (congruent_of_support twiceV_translate s).trans ?_
+  rw [← along_schema]
   exact added_variant_congruent (X := Interface.Frames.contextual MSig)
     (E := Contextual.declarations MSig) (obs := obs) (Prog := translate N onceV)
     (r := schema N (oneAt [1])) member (L' := schemaFrame [] () mkeys) siteSwap siteSwap
@@ -1026,14 +1036,20 @@ theorem congruent_systems_one_class_less :
           Chain (FiresAt (translate N onceV)) (Hosting.start N twiceV q3) 2
             [schema N (oneAt [2]), Hosting.retRule N] s' a' := by
   have member : schema N (oneAt [1]) ∈ translate N onceV :=
-    Or.inr ⟨oneAt [1], List.mem_singleton_self _, rfl⟩
+    (Hosting.mem_translate N).mpr (Or.inr ⟨oneAt [1], List.mem_singleton_self _, rfl⟩)
   have sub : translate N onceV ⊆ translate N twiceV := by
-    rw [twiceV_translate]
-    exact Set.subset_union_left
+    rw [Program.subset_iff_support, twiceV_translate, ← Program.subset_iff_support]
+    exact Program.subset_add_left
   refine ⟨fun _ obs => two_sites_congruent obs _, fun word s a chain stuck => ⟨chain_mono sub chain, ?_⟩, ?_⟩
-  · rw [twiceV_translate, ← along_schema]
-    exact stuck_with_copy (r := schema N (oneAt [1])) (L' := schemaFrame [] () mkeys) siteSwap siteSwap
-      (fun t _ => siteSwap_inverse t) member stuck
+  · intro f admitted
+    have inOther : f.rule ∈ (translate N onceV + {schema N (oneAt [2])}).support := by
+      rw [← twiceV_translate]
+      exact f.member
+    obtain ⟨j, atSite⟩ := inOther
+    have stuckCopy := stuck_with_copy (r := schema N (oneAt [1])) (L' := schemaFrame [] () mkeys) siteSwap
+      siteSwap (fun t _ => siteSwap_inverse t) member stuck
+    rw [along_schema] at stuckCopy
+    exact stuckCopy (f.relocate ⟨j, atSite⟩) admitted
   · obtain ⟨s, a, chain, stuck, finished, answer⟩ := second_site_history
     refine ⟨s, a, chain, stuck, finished, answer, ?_⟩
     rintro ⟨s', a', other⟩

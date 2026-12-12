@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightMetagraphImports
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightMetagraphImports
 
 /-! # Theory-genesis and grant-reference metagraph for HOL Light
 
@@ -27,6 +29,9 @@ Key authority properties proved below:
    duplicate constant redeclarations, and cross-world premise scope escapes) are
    universally refused.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

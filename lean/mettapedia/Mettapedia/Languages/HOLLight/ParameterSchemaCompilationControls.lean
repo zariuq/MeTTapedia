@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.ParameterSchemaCompilation
-import Mettapedia.Languages.HOLLight.RecursiveConstructorCompilation
-import Mettapedia.Languages.HOLLight.AdmittedMembershipSchemas
+module
+
+public import Mettapedia.Languages.HOLLight.ParameterSchemaCompilation
+public import Mettapedia.Languages.HOLLight.RecursiveConstructorCompilation
+public import Mettapedia.Languages.HOLLight.AdmittedMembershipSchemas
 
 /-!
 # Parameter-schema specialization with collapsed source carriers
@@ -10,6 +12,9 @@ names remain distinct. A reflexivity schema contains both parameters beneath
 a higher-order binder and specializes through the actual native graph builder.
 Using the same name for both source parameters fails the post-type-key test.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

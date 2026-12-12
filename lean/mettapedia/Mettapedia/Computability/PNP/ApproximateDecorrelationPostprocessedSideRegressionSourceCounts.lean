@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedSideCollisions
+module
+
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedSideCollisions
 
 /-!
 # Postprocessed-Side Source/Count Regression Wrappers
 
 Regression wrappers for the postprocessed-side approximate decorrelation layer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.ApproximateDecorrelationObstructionRegression
 

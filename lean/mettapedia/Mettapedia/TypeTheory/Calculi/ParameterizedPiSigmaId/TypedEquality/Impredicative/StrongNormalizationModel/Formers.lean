@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Formation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Families
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Formation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Families
 
 /-!
 # Type formers as terms of universes in model SN
@@ -38,6 +40,8 @@ hereditarily total types (`ValueSide.interp_ident`).
 A context may also be converted along a type equality at a universe: related
 valuations of the one extension are related valuations of the other.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

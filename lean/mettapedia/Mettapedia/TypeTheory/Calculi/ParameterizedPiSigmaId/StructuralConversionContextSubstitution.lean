@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSubstitution
 
 /-!
 # Substitution commutes with structural context codes
@@ -7,6 +9,8 @@ The equalities compare the complete finite code. Binder contexts use the
 existing lifted substitution, retaining the same contextual constructors and
 the same order of the two components of application and product congruence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

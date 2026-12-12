@@ -1,9 +1,11 @@
-import Mettapedia.Languages.MeTTa.PatternSelection
-import Mettapedia.Machines.Cursor.OccurrenceMerge
-import Mettapedia.Machines.Cursor.StampedSnapshotsIndex
-import Mettapedia.Machines.ReadOnlyQuery
-import Mettapedia.Machines.RuntimePlumbing.DependencyStamps
-import Mathlib.Data.Finset.Sort
+module
+
+public import Mettapedia.Languages.MeTTa.PatternSelection
+public import Mettapedia.Machines.Cursor.OccurrenceMerge
+public import Mettapedia.Machines.Cursor.StampedSnapshotsIndex
+public import Mettapedia.Machines.ReadOnlyQuery
+public import Mettapedia.Machines.RuntimePlumbing.DependencyStamps
+public import Mathlib.Data.Finset.Sort
 
 /-!
 # Matching after occurrence selection
@@ -14,6 +16,8 @@ Attempts may return pending work as data. Only a refuted attempt is absent.
 Ordered consumers visit each proposed occurrence at most once and retain
 equal payloads at different positions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -235,7 +239,7 @@ theorem overlapping_paths_preserve_distinct_occurrences :
   intro position
   simp [mem_positions, or_left_comm]
 
-private def capturedKey : Mettapedia.Machines.ReadOnlyQuery.Program Nat Nat (List (List Nat)) :=
+def capturedKey : Mettapedia.Machines.ReadOnlyQuery.Program Nat Nat (List (List Nat)) :=
   .read 0 (fun referent => .read referent (fun value => .pure (if value = 0 then [[]] else [[0]])))
 
 theorem capture_without_validation_can_lose_row :

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.HistoryGrammar
-import Mettapedia.GSLT.Causality.SiteValuationDescent
+module
+
+public import Mettapedia.GSLT.Distinction.HistoryGrammar
+public import Mettapedia.GSLT.Causality.SiteValuationDescent
 
 /-!
 # Independence for the parallel composition of histories
@@ -34,6 +36,8 @@ trace core (`GSLT.Causality.EventConcurrency`).
 The relation is state-dependent: whether two events commute depends on the
 multiplicities in the configuration, not on their syntax.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Prolog.RuntimeControl
-import Mettapedia.Logic.LP.RuntimeMaterializeSoundness
+module
+
+public import Mettapedia.Logic.Prolog.RuntimeControl
+public import Mettapedia.Logic.LP.RuntimeMaterializeSoundness
 
 /-!
 # Heap-extension soundness for typed Prolog goal materialization
@@ -8,6 +10,9 @@ Typed Prolog control is represented in the same LP graph heap.  This module
 proves that lowering a source `Goal` to runtime instructions only allocates in
 that heap; it never gains a private store or an untracked mutation path.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.RuntimeControl
 

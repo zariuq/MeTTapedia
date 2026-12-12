@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.OccurrenceObservationEffects
-import Mettapedia.GSLT.Core.OccurrenceObservationGrowthControls
+module
+
+public import Mettapedia.GSLT.Core.OccurrenceObservationEffects
+public import Mettapedia.GSLT.Core.OccurrenceObservationGrowthControls
 
 /-!
 # A preserved selection count and a lost residual occurrence
@@ -8,6 +10,8 @@ Collapsing two source identities preserves the admission of a singleton
 selection but erases its surviving frame. A map injective on the observed
 world transports admission and firing, even though it identifies other values.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

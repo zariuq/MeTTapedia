@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentArgumentFibres
-import Mettapedia.OSLF.Framework.SortedCommutativeReactiveFibreFinite
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentArgumentFibres
+public import Mettapedia.OSLF.Framework.SortedCommutativeReactiveFibreFinite
 
 /-!
 # Administrative primitive reactum fibres are finite
@@ -10,6 +12,8 @@ independently bounded complete argument range. In particular proper-Cut
 ask is finitely branching without being deterministic. Authored occurrence
 origins remain part of receipts and are not required to be finite or inhabited.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

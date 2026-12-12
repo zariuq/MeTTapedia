@@ -1,6 +1,9 @@
-import Mettapedia.OSLF.Syntax.CartesianModelFilteredPresentation
-import Mathlib.CategoryTheory.Presentable.Dense
-import Mathlib.CategoryTheory.Limits.Indization.Category
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelFilteredPresentation
+public import Mathlib.CategoryTheory.Presentable.Dense
+public import Mathlib.CategoryTheory.Functor.KanExtension.DenseIff
+public import Mathlib.CategoryTheory.Limits.Indization.Category
 
 /-!
 # Ind realization of finitely presented cartesian models
@@ -15,6 +18,8 @@ This realizes the cartesian-model layer. Authored scoped rule actions,
 operational events, effective stage selection and compiler preservation are
 additional structures, not consequences of this equivalence alone.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

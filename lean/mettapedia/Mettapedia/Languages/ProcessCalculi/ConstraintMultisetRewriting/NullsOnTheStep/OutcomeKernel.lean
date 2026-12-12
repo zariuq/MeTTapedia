@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.FailurePropagation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.FailurePropagation
 
 /-!
 # A separate outcome channel and library handlers
@@ -14,6 +16,8 @@ metadata. Installing a dynamic observation boundary is a separate constant;
 the model does not call handler dispatch or processor instructions free.
 These are interface/algebra contracts, not a C refinement theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

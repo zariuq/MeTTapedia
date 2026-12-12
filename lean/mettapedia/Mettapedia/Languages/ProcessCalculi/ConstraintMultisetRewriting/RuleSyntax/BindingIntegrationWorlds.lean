@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.BindingIntegrationRows
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Events
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Product
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.BindingIntegrationRows
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Events
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Product
 
 /-!
 # A counted local activation discipline in the existing world construction
@@ -18,6 +20,8 @@ checks that property on actual results. Isolation concerns the counted local
 event system. The singleton world law is only for singleton-to-singleton
 transitions with an empty shared space: fork and publication remain other moves.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -169,8 +173,14 @@ theorem one_world_activation_iff (catalogue : R → Schema (Contextual.Terms S))
       after.program = before.program ∧
         ∃ choice : Choice catalogue arguments rows before.program before.state,
           ((Rows.activation before.state rows (closures catalogue arguments before.state)
-            choice.selected choice.output).result (Frames.contextual S)).toState = after.state :=
-  RuleSyntax.Worlds.one_world_local_moves before after
+            choice.selected choice.output).result (Frames.contextual S)).toState = after.state := by
+  rw [RuleSyntax.Worlds.one_world_local_moves before after]
+  -- with the empty space, a rule is visible beside the space exactly when it is visible in the program
+  refine and_congr_right fun _ => ⟨fun ⟨choice, reached⟩ => ⟨⟨choice.selected, choice.output,
+      (Program.mem_add.mp choice.visible).resolve_right fun inSpace =>
+        Set.notMem_empty _ (Program.mem_ofSet.mp inSpace), choice.admitted⟩, reached⟩,
+    fun ⟨choice, reached⟩ => ⟨⟨choice.selected, choice.output, Program.mem_add.mpr (Or.inl choice.visible),
+      choice.admitted⟩, reached⟩⟩
 
 /-- Adding a fixed unrelated world changes no selected activation or result. -/
 theorem activation_beside (catalogue : R → Schema (Contextual.Terms S))
@@ -184,8 +194,8 @@ theorem activation_beside (catalogue : R → Schema (Contextual.Terms S))
       ⟨{⟨program, state⟩, neighbour}, ∅⟩
       ⟨{⟨program, ((Rows.activation state rows (closures catalogue arguments state)
         choice.selected choice.output).result (Frames.contextual S)).toState⟩, neighbour}, ∅⟩ := by
-  have visible : (catalogue choice.selected).toRule ∈ program ∪ ∅ :=
-    Set.mem_union_left _ choice.visible
+  have visible : (catalogue choice.selected).toRule ∈ program + Program.ofSet ∅ :=
+    Program.mem_add.mpr (Or.inl choice.visible)
   exact Move.fire (X := Frames.contextual S) (J := join)
     (family := activationEvents catalogue arguments rows) {neighbour} ∅ ⟨program, state⟩
     ⟨choice.selected, choice.output, visible, choice.admitted⟩
@@ -234,9 +244,9 @@ theorem activation_publication_models_iff
     (state : RuleSyntax.State (Contextual.Terms S) O) (rows : Finset R)
     (stored : R → Closure (Contextual.Terms S) state.frame) (selected : R) (output : O)
     (reader : RuleSyntax.State (Contextual.Terms S) O) (program : Program (Contextual.Terms S))
-    (member : Hosting.Alternatives.Worlds.snapshot
+    (member : program.Occurrences (Hosting.Alternatives.Worlds.snapshot
       ((Rows.activation state rows stored selected output).result (Frames.contextual S)).toState
-      (((Rows.activation state rows stored selected output).result (Frames.contextual S)).label output) ∈ program)
+      (((Rows.activation state rows stored selected output).result (Frames.contextual S)).label output)))
     (extra : Frame S)
     (opening : Assignment
       (Contextual.extend S state.frame (stored selected).schema.locals).arity
@@ -268,16 +278,16 @@ abbrev policy := activationEvents catalogue (anchoredArguments anchors) ({false,
 def program : Program (Contextual.Terms signature) := {schema.toRule}
 
 def firstChoice : (policy program).Choice initial :=
-  ⟨false, 0, Set.mem_singleton _, Rows.Example.first_admitted⟩
+  ⟨false, 0, ⟨PUnit.unit, rfl⟩, Rows.Example.first_admitted⟩
 
 def otherOrigin : (policy program).Choice initial :=
-  ⟨true, 0, Set.mem_singleton _,
+  ⟨true, 0, ⟨PUnit.unit, rfl⟩,
     Rows.activation_admitted_of_reading initial {false, true} stored true 0
       (by decide) (by decide) rfl Rows.Example.caller Rows.Example.initial_known
       (observe (Rows.Example.closedBody 7 0)) (Rows.Example.reading 0)⟩
 
 def secondChoice : (policy program).Choice firstResult.toState :=
-  ⟨false, 1, Set.mem_singleton _, Rows.Example.second_admitted⟩
+  ⟨false, 1, ⟨PUnit.unit, rfl⟩, Rows.Example.second_admitted⟩
 
 def repeatedEvents : (policy program).Execution 2 initial :=
   ⟨firstChoice, secondChoice, PUnit.unit⟩
@@ -326,7 +336,8 @@ theorem first_fires_beside_dead :
       ⟨{⟨program, initial⟩, ⟨program, deadState⟩}, ∅⟩
       ⟨{⟨program, firstResult.toState⟩, ⟨program, deadState⟩}, ∅⟩ := by
   exact RuleSyntax.Worlds.Fires.fire (family := policy) {⟨program, deadState⟩} ∅ ⟨program, initial⟩
-    ⟨firstChoice.selected, firstChoice.output, Set.mem_union_left _ firstChoice.visible, firstChoice.admitted⟩
+    ⟨firstChoice.selected, firstChoice.output, Program.mem_add.mpr (Or.inl firstChoice.visible),
+      firstChoice.admitted⟩
 
 theorem counted_dead_neighbour :
     Interface.EventMultiplicity.Bisimilar

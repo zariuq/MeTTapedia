@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginLookupSparseThresholdERMObstruction
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginLookupSparseThresholdERMObstruction
 
 /-!
 # Regression checks for the plug-in lookup sparse-threshold ERM obstruction
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginLookupSparseThresho
 These checks keep the literal finite-alphabet lookup endpoint tied to the later
 shared sparse-threshold ERM visible-budget obstruction.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

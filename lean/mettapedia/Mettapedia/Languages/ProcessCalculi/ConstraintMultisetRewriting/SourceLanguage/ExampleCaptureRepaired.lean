@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ElaborationHygiene
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ElaborationHygiene
 
 /-!
 # The capture program under the elaboration's reading: no capture, and the two choices agree
@@ -23,6 +25,8 @@ Both runs end with one finished alternative (`runs_link`, `runs_capture`), and t
 equal (`choices_agree`): each is the set of readings of `(pair $w (k2 c d $w))` under the store of the
 first run, because every later equation of each run defines a fresh name (`reads_drop_fresh`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEliminationsRound
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringInPlaceControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationSolvable
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEliminationsRound
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEliminationsRound
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringInPlaceControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringInPlaceControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationSolvable
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationSolvable
+import all Mathlib.Data.Multiset.Defs
 /-!
 # Controls for the eliminations round
 
@@ -16,6 +21,9 @@ R99's two unread classification rows with a rigid base type, over `A X : U0`, ru
 Both committed stores are solvable (R99's `nested_solvable`, `applied_solvable`), and the refuted one is unsolvable:
 its decomposition has the piece `A ≐ Π A A` at `U0`, a clash of heads.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

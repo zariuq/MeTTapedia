@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.InductiveTypes.Recursion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerArithmetic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.InductiveTypes.Recursion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerArithmetic
 
 /-!
 # The type on the step and the type in the knowledge agree
@@ -36,6 +38,9 @@ neutral is typed at `num` in the empty context is not stated there. The agreemen
 the canonical terms and the computation of the recursive definition on them; `Canonicity` proves the
 missing fact for this package and extends the agreement to every closed term of `num`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

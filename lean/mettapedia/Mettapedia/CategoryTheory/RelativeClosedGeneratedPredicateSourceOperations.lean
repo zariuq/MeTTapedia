@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierPresentation
-import Mettapedia.CategoryTheory.InternalPredicateExistential
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapNormalization
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierPresentation
+public import Mettapedia.CategoryTheory.InternalPredicateExistential
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapNormalization
 
 /-!
 # Predicate functions in the actual generated source category
@@ -12,6 +14,9 @@ argument exchange. The authored ordered-function equalizer is compared
 with the chosen semantic equalizer through its universal property. No
 literal identification of the two object presentations is required.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CostElaboratedSection
-import Mettapedia.GSLT.LanguageDef.Cost.Construction
-import Mettapedia.GSLT.LanguageDef.CostSemanticErasure
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostElaboratedSection
+public import Mettapedia.GSLT.LanguageDef.Cost.Construction
+public import Mettapedia.GSLT.LanguageDef.CostSemanticErasure
 
 /-!
 # The proof-relevant object boundary for cost layer
@@ -17,6 +19,9 @@ overlap proves that such factorization does not survive in general.
 No morphism category is declared here.  Decoration reindexing must be proved
 before these object fibres are assembled into a total category.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

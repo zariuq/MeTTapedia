@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ConstructorContextHeap
+module
+
+public import Mettapedia.Machines.ConstructorContextHeap
 
 /-!
 # Stable-address collection with explicit roots and pointer closure
@@ -10,6 +12,8 @@ draft cells and cached summaries. The supplied root inventory must include
 external owners. A particular runtime's root discovery and marking algorithm
 remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

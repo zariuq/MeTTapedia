@@ -1,4 +1,6 @@
-import Std
+module
+
+public import Std
 
 /-!
 # Failure-preserving validation of finite retrieval candidates
@@ -9,6 +11,8 @@ occurrences and their order are retained. Validation precedes selection, even
 when zero results are requested. The visit count is an abstract model; actual
 interpreter allocation and running time require independent measurements.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

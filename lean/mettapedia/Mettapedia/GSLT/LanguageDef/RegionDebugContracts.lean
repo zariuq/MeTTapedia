@@ -1,5 +1,7 @@
-import Mathlib.Data.Nat.Basic
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mathlib.Data.Nat.Basic
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Payload-relative laws for Cesta's optional region debug notifications
@@ -10,6 +12,8 @@ API, not C execution, ASan internals or allocation-incarnation provenance.
 The real allocator supplies its current live bounds; the adapter stores no
 ledger. This file is development evidence and is never a Cesta dependency.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RegionDebug
 
@@ -38,7 +42,7 @@ def release (capacity : Nat) (shadow : Shadow) : Shadow := setInterval shadow 0 
 theorem interval_outside (shadow : Shadow) (begin finish address : Nat) (value : Bool)
     (outside : address < begin ∨ finish ≤ address) :
     setInterval shadow begin finish value address = shadow address := by
-  exact if_neg (by omega)
+  exact ite_eq_right (by omega)
 
 theorem interval_inside (shadow : Shadow) (begin finish address : Nat) (value : Bool)
     (inside : begin ≤ address ∧ address < finish) :
@@ -115,12 +119,12 @@ theorem reset_empty (capacity live : Nat) (shadow : Shadow) (bounds : live ≤ c
   simp only [reset, bounds, le_refl, and_self, ↓reduceIte]
   congr 1
   funext address
-  exact if_neg (by omega)
+  exact ite_eq_right (by omega)
 
 theorem reset_invalid (capacity oldLive newLive : Nat) (shadow : Shadow)
     (invalid : oldLive < newLive ∨ capacity < oldLive) :
     reset capacity oldLive newLive shadow = none := by
-  exact if_neg (by omega)
+  exact ite_eq_right (by omega)
 
 theorem release_payload (capacity : Nat) (shadow : Shadow) {address : Nat}
     (inside : address < capacity) : release capacity shadow address = false := by

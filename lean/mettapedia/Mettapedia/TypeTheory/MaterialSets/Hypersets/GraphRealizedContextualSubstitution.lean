@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedContextualFamilies
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedContextualFamilies
 
 /-!
 # Beck--Chevalley for contextual realized graph receipts
@@ -9,6 +11,9 @@ natural maps, and contextual sums commute with substitution. Conjugating
 these genuine comparisons by the receipt decoders preserves whole
 compatible sections, including all future arguments and naturality data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

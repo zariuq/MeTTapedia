@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafSliceSubstitution
-import Mathlib.Data.Subtype
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafSliceSubstitution
+public import Mathlib.Data.Subtype
 
 /-!
 # Proof-retaining dependent transport along a natural program map
@@ -9,6 +11,9 @@ and the equality of the emitted target program. It is left adjoint to native
 substitution. Sequential transport reassociates the retained data naturally;
 it does not choose a certificate from predicate support.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.CanonicalSectionKeys
-import Mettapedia.GSLT.LanguageDef.ContinuedCategory
-import Mathlib.CategoryTheory.Monad.Basic
-import Mathlib.CategoryTheory.Types.Basic
+module
+
+public import Mettapedia.GSLT.LanguageDef.CanonicalSectionKeys
+public import Mettapedia.GSLT.LanguageDef.ContinuedCategory
+public import Mathlib.CategoryTheory.Monad.Basic
+public import Mathlib.CategoryTheory.Types.Basic
 
 /-!
 # Canonical-class observations of continued theories
@@ -10,6 +12,9 @@ The existing continued-theory key carrier is the exact key of a setoid
 section.  These comparisons make its equation and observation contracts
 explicit, before any optional digest is applied.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

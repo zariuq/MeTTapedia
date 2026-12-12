@@ -1,9 +1,11 @@
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.ENNReal.BigOperators
-import Mathlib.Data.ENNReal.Inv
-import Mathlib.Data.List.Nodup
-import Mettapedia.GSLT.Causality.DoCalculus.TruncatedFactorization
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparation
+module
+
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Data.ENNReal.BigOperators
+public import Mathlib.Data.ENNReal.Inv
+public import Mathlib.Data.List.Nodup
+public import Mettapedia.GSLT.Causality.DoCalculus.TruncatedFactorization
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparation
 
 /-!
 # Back-door adjustment for one treatment
@@ -29,6 +31,8 @@ is not claimed for an arbitrary back-door set.
 - D. Koller and N. Friedman, *Probabilistic Graphical Models: Principles and
   Techniques*, MIT Press (2009), Ch. 9 (topological variable elimination).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

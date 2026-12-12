@@ -1,5 +1,7 @@
-import Mettapedia.KR.ConceptGeometry.IntensionalInheritance
-import Mettapedia.Logic.WorldModel.FeatureContainment
+module
+
+public import Mettapedia.KR.ConceptGeometry.IntensionalInheritance
+public import Mettapedia.Logic.WorldModel.FeatureContainment
 
 /-!
 # Algorithmic features as crisp dual inheritance
@@ -25,6 +27,8 @@ logarithmic description overhead; `FeatureImplicationWithBudget` records that
 slack separately.  The negative control below proves that a one-bit budgeted
 implication need not inhabit this exact inheritance relation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureInheritance
 

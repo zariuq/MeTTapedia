@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.CellularAutomata.Generations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.CellularAutomata.Generations
 
 /-!
 # The runs of the generation form are the linearizations of one order of events
@@ -20,6 +22,9 @@ So the order of firings is a linearization of one event structure, and only that
 causally invariant in the sense of Wolfram's model (every maximal run has the same events, the same causal
 graph, the same final state). The in-place form fired one at a time is not (`Controls.one_leaves_the_orbit`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -119,7 +124,7 @@ theorem linearizes_run [Infinite O] :
 /-- **The events of a maximal run from the first generation are every cell of the box above it, once.** -/
 theorem maximal_events [Infinite O] {s : SState O} (reads : ReadsBag s (M.bag M.firstRow))
     (r : Interface.Step.Run (schematicStep O Generations.program).toStep s)
-    (maximal : ∀ g : Firing O E {r | r ∈ Generations.program} r.last.frame,
+    (maximal : ∀ g : Firing O E (Program.ofList Generations.program) r.last.frame,
       ¬ (schematicStep O Generations.program).Admits (s := r.last) g) :
     ∃ events, M.Linearizes M.firstRow events ∧ events.length = r.word.length ∧
       events.toFinset = M.box \ M.firstRow := by
@@ -164,9 +169,9 @@ theorem maximal_events [Infinite O] {s : SState O} (reads : ReadsBag s (M.bag M.
 lists of events are permutations of one another. -/
 theorem maximal_events_perm [Infinite O] {s : SState O} (reads : ReadsBag s (M.bag M.firstRow))
     (r r' : Interface.Step.Run (schematicStep O Generations.program).toStep s)
-    (maximal : ∀ g : Firing O E {r | r ∈ Generations.program} r.last.frame,
+    (maximal : ∀ g : Firing O E (Program.ofList Generations.program) r.last.frame,
       ¬ (schematicStep O Generations.program).Admits (s := r.last) g)
-    (maximal' : ∀ g : Firing O E {r | r ∈ Generations.program} r'.last.frame,
+    (maximal' : ∀ g : Firing O E (Program.ofList Generations.program) r'.last.frame,
       ¬ (schematicStep O Generations.program).Admits (s := r'.last) g) :
     ∃ events events', M.Linearizes M.firstRow events ∧ M.Linearizes M.firstRow events' ∧
       events.length = r.word.length ∧ events'.length = r'.word.length ∧ events.Perm events' := by

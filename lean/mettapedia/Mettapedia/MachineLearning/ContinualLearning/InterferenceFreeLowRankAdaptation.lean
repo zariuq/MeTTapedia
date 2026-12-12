@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.ContinualLearning.GradientProjectionMemory
-import Mettapedia.MachineLearning.ContinualLearning.OrthogonalGradientRetention
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.LowRankAdaptation
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.GradientProjectionMemory
+public import Mettapedia.MachineLearning.ContinualLearning.OrthogonalGradientRetention
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.LowRankAdaptation
 
 /-!
 # Interference-free low-rank adaptation
@@ -31,6 +33,8 @@ Li, *InfLoRA: Interference-Free Low-Rank Adaptation for Continual Learning*
 that the estimated old/new gradient spaces are exact, or that a selected
 subspace retains enough plasticity for the new task.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

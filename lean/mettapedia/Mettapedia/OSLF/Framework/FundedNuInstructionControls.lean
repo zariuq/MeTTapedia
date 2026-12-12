@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.FundedNuInstructionAssays
-import Mettapedia.OSLF.Framework.FundedNuAssayControls
-import Mettapedia.Logic.HMLStackControls
+module
+
+public import Mettapedia.OSLF.Framework.FundedNuInstructionAssays
+public import Mettapedia.OSLF.Framework.FundedNuAssayControls
+public import Mettapedia.Logic.HMLStackControls
 
 /-!
 # Received-state instruction assay controls
@@ -11,6 +13,9 @@ and instruction controllers agree on public packets while their unfinished
 spending differs. A decisive received-state refutation and a finite persistent
 loop confirmation exercise both certificate directions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

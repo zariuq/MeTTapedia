@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingContextExtensionComparison
-import Mettapedia.OSLF.Syntax.SemanticScopedPremiseInterpretation
+module
+
+public import Mettapedia.OSLF.Syntax.BindingContextExtensionComparison
+public import Mettapedia.OSLF.Syntax.SemanticScopedPremiseInterpretation
 
 /-!
 # Authored scoped premises as contextual function objects
@@ -10,6 +12,9 @@ natural in ambient substitution and in binding-clone model maps. This is the
 closed-structure comparison for the authored rule syntax; an operational
 premise remains a request for firing evidence, not an equation of terms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

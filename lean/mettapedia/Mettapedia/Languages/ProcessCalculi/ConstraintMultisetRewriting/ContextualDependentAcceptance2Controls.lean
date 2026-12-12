@@ -1,10 +1,32 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpineEtaControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringRowsControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationPairEtaControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentTwinsUnderControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIdEndpointsControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantHeadsProjectionsControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpineEtaControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringRowsControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationPairEtaControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentTwinsUnderControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIdEndpointsControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantHeadsProjectionsControls
+import Mettapedia.Tools.KernelReflexivity
+meta import Mettapedia.Tools.KernelReflexivity
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpineEtaControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringRowsControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationPairEtaControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentTwinsUnderControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIdEndpointsControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantHeadsProjectionsControls
 
 /-!
 # The classification controls under the flexible-base family
@@ -32,6 +54,9 @@ The two suspended stores are in the fragment and solvable (`cumulative_in_fragme
 the metavariable, is the open row at this budget.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
@@ -46,30 +71,30 @@ open ContextualDependentPatternFiring.Controls
 
 /-! ## Commits -/
 
-theorem inversion_last : (run flexOnly inversionStore 8).readout = .commit := by decide +kernel
-theorem olderInversion_last : (run flexOnly olderInversionStore 8).readout = .commit := by decide +kernel
-theorem adjacent_last : (run flexOnly adjacentStore 8).readout = .commit := by decide +kernel
-theorem exchange_last : (run flexOnly exchangeStore 8).readout = .commit := by decide +kernel
-theorem dependent_last : (run flexOnly dependentStore 8).readout = .commit := by decide +kernel
-theorem far_last : (run flexOnly farStore 8).readout = .commit := by decide +kernel
-theorem intersection_last : (run flexOnly intersectionStore 8).readout = .commit := by decide +kernel
-theorem flexible_last : (run flexOnly flexibleStore 8).readout = .commit := by decide +kernel
-theorem prunable_last : (run flexOnly prunableStore 8).readout = .commit := by decide +kernel
-theorem matching_last : (run flexOnly matchingStore 8).readout = .commit := by decide +kernel
+theorem inversion_last : (run flexOnly inversionStore 8).readout = .commit := by kernel_reflexivity
+theorem olderInversion_last : (run flexOnly olderInversionStore 8).readout = .commit := by kernel_reflexivity
+theorem adjacent_last : (run flexOnly adjacentStore 8).readout = .commit := by kernel_reflexivity
+theorem exchange_last : (run flexOnly exchangeStore 8).readout = .commit := by kernel_reflexivity
+theorem dependent_last : (run flexOnly dependentStore 8).readout = .commit := by kernel_reflexivity
+theorem far_last : (run flexOnly farStore 8).readout = .commit := by kernel_reflexivity
+theorem intersection_last : (run flexOnly intersectionStore 8).readout = .commit := by kernel_reflexivity
+theorem flexible_last : (run flexOnly flexibleStore 8).readout = .commit := by kernel_reflexivity
+theorem prunable_last : (run flexOnly prunableStore 8).readout = .commit := by kernel_reflexivity
+theorem matching_last : (run flexOnly matchingStore 8).readout = .commit := by kernel_reflexivity
 
 theorem flexibleBase_last : (run flexOnly ContextualDependentClassification.Controls.flexibleBaseStore 8).readout = .commit := by
-  decide +kernel
+  kernel_reflexivity
 theorem nested_last : (run flexOnly ContextualDependentClassification.Controls.nestedStore 8).readout = .commit := by
-  decide +kernel
+  kernel_reflexivity
 theorem applied_last : (run flexOnly ContextualDependentClassification.Controls.appliedStore 8).readout = .commit := by
-  decide +kernel
+  kernel_reflexivity
 theorem sameHeads_last :
     (run flexOnly ContextualDependentConstantHeads.Controls.sameHeadsStore 8).readout = .commit := by decide +kernel
 theorem projectionSpine_last :
     (run flexOnly ContextualDependentConstantHeads.Controls.projectionSpineStore 8).readout = .commit := by
   decide +kernel
 theorem twin_last : (run flexOnly ContextualDependentTwinsUnder.Controls.twinStore 8).readout = .commit := by
-  decide +kernel
+  kernel_reflexivity
 theorem homogeneous_last :
     (run flexOnly ContextualDependentTwinsUnder.Controls.homogeneousStore 8).readout = .commit := by decide +kernel
 theorem endpointsCommit_last :
@@ -83,16 +108,16 @@ theorem projector_last :
 
 /-! ## Refutations -/
 
-theorem occurs_last : (run flexOnly occursStore 8).readout = .refuted := by decide +kernel
-theorem headFree_last : (run flexOnly headFreeStore 8).readout = .refuted := by decide +kernel
-theorem rigid_last : (run flexOnly rigidStore 8).readout = .refuted := by decide +kernel
-theorem older_last : (run flexOnly olderStore 8).readout = .refuted := by decide +kernel
-theorem swapped_last : (run flexOnly swappedStore 8).readout = .refuted := by decide +kernel
+theorem occurs_last : (run flexOnly occursStore 8).readout = .refuted := by kernel_reflexivity
+theorem headFree_last : (run flexOnly headFreeStore 8).readout = .refuted := by kernel_reflexivity
+theorem rigid_last : (run flexOnly rigidStore 8).readout = .refuted := by kernel_reflexivity
+theorem older_last : (run flexOnly olderStore 8).readout = .refuted := by kernel_reflexivity
+theorem swapped_last : (run flexOnly swappedStore 8).readout = .refuted := by kernel_reflexivity
 
 theorem nestedClash_last :
     (run flexOnly ContextualDependentClassification.Controls.nestedClashStore 8).readout = .refuted := by decide +kernel
 theorem argument_last : (run flexOnly ContextualDependentClassification.Controls.argumentStore 8).readout = .refuted := by
-  decide +kernel
+  kernel_reflexivity
 theorem deepArgument_last :
     (run flexOnly ContextualDependentClassification.Controls.deepArgumentStore 8).readout = .refuted := by decide +kernel
 theorem projections_last :
@@ -101,9 +126,9 @@ theorem projections_last :
 theorem former_last :
     (run flexOnly ContextualDependentConstantHeads.Controls.formerStore 8).readout = .refuted := by decide +kernel
 theorem refl_last : (run flexOnly ContextualDependentConstantHeads.Controls.reflStore 8).readout = .refuted := by
-  decide +kernel
+  kernel_reflexivity
 theorem local_last : (run flexOnly ContextualDependentConstantHeads.Controls.localStore 8).readout = .refuted := by
-  decide +kernel
+  kernel_reflexivity
 theorem pairEta_last :
     (run flexOnly ContextualDependentConstantHeads.Controls.pairEtaStore 8).readout = .refuted := by decide +kernel
 theorem pairConstant_last :
@@ -118,7 +143,7 @@ theorem nestedEndpoints_last :
 theorem underLocal_last :
     (run flexOnly ContextualDependentIdEndpoints.Controls.underLocalStore 8).readout = .refuted := by decide +kernel
 theorem under_last : (run flexOnly ContextualDependentIdEndpoints.Controls.underStore 8).readout = .refuted := by
-  decide +kernel
+  kernel_reflexivity
 theorem clashSpine_last :
     (run flexOnly ContextualDependentConstantHeadsProjections.Controls.clashSpineStore 8).readout = .refuted := by
   decide +kernel

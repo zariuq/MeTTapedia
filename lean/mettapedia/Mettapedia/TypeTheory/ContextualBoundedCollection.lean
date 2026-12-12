@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualCoherentSmallMaps
+module
+
+public import Mettapedia.TypeTheory.ContextualCoherentSmallMaps
 
 /-!
 # Bounded witness Collection for coherent contextual small maps
@@ -14,6 +16,9 @@ cover does not by itself supply the small witness family or prove bounded
 totality. Pulling the constructed square along a parameter map preserves
 its genuine covering comparison and constructed small fibres.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

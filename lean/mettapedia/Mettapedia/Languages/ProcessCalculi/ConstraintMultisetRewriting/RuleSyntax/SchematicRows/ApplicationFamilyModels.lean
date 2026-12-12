@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationFamilies
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationFamilies
 
 /-!
 # Exact output families of a canonical pair application
@@ -8,6 +10,9 @@ readings. Conversely, every compatible pair is retained by the single made
 scheme. The equality compares whole reading sets at one protected caller,
 not independent singleton result interpretations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

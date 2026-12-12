@@ -1,6 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSyncPrenexForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiControls
+module
 
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSyncPrenexForms
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSyncPrenexForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiControls
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
 /-!
 # Controls: the synchronous π-calculus through the front door, modulo its laws
 
@@ -23,6 +29,9 @@ variables of the name sort (`x`, `w`, `z`), restricted names bound variables.
   while a server with one client does not (`serving_ends`, negative); and a private server stays private
   (`private_server_stuck`, negative).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

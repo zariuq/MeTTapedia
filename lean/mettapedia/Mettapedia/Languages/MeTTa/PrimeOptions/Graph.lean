@@ -1,14 +1,74 @@
-import Mettapedia.GSLT.Distinction.OptionGraph
-import Mettapedia.Languages.MeTTa.PrimeOptions.ContextChoices
-import Mettapedia.Languages.MeTTa.PrimeOptions.CarveOuts
-import Mettapedia.Languages.MeTTa.PrimeOptions.CarveOutSites
-import Mettapedia.Languages.MeTTa.PrimeOptions.CarveOutSheaves
-import Mettapedia.Languages.MeTTa.PrimeOptions.CarveOutSheafPowers
-import Mettapedia.Languages.MeTTa.PrimeOptions.ReplayPins
-import Mettapedia.Languages.MeTTa.PrimeComparisons.Weights.WeightAlgebras
-import Mettapedia.Languages.MeTTa.PrimeOptions.OpenTower
-import Mettapedia.Languages.MeTTa.PrimeOptions.ReviewDigest
-import Mettapedia.Languages.MeTTa.PrimeOptions.FrontierMap
+module
+
+public import Mettapedia.GSLT.Distinction.OptionGraph
+public import Mettapedia.Languages.MeTTa.PrimeOptions.ContextChoices
+public import Mettapedia.Languages.MeTTa.PrimeOptions.CarveOuts
+public import Mettapedia.Languages.MeTTa.PrimeOptions.CarveOutSites
+public import Mettapedia.Languages.MeTTa.PrimeOptions.CarveOutSheaves
+public import Mettapedia.Languages.MeTTa.PrimeOptions.CarveOutSheafPowers
+public import Mettapedia.Languages.MeTTa.PrimeOptions.ReplayPins
+public import Mettapedia.Languages.MeTTa.PrimeComparisons.Weights.WeightAlgebras
+public import Mettapedia.Languages.MeTTa.PrimeOptions.OpenTower
+public import Mettapedia.Languages.MeTTa.PrimeOptions.ReviewDigest
+public import Mettapedia.Languages.MeTTa.PrimeOptions.FrontierMap
+
+public meta import Mettapedia.GSLT.Distinction.OptionGraph
+import all Mettapedia.GSLT.Distinction.OptionGraph
+public meta import Mettapedia.Languages.MeTTa.PrimeOptions.ContextChoices
+import all Mettapedia.Languages.MeTTa.PrimeOptions.ContextChoices
+public meta import Mettapedia.Languages.MeTTa.PrimeOptions.CarveOuts
+import all Mettapedia.Languages.MeTTa.PrimeOptions.CarveOuts
+public meta import Mettapedia.Languages.MeTTa.PrimeOptions.CarveOutSites
+import all Mettapedia.Languages.MeTTa.PrimeOptions.CarveOutSites
+public meta import Mettapedia.Languages.MeTTa.PrimeOptions.CarveOutSheaves
+import all Mettapedia.Languages.MeTTa.PrimeOptions.CarveOutSheaves
+public meta import Mettapedia.Languages.MeTTa.PrimeOptions.CarveOutSheafPowers
+import all Mettapedia.Languages.MeTTa.PrimeOptions.CarveOutSheafPowers
+public meta import Mettapedia.Languages.MeTTa.PrimeOptions.ReplayPins
+import all Mettapedia.Languages.MeTTa.PrimeOptions.ReplayPins
+public meta import Mettapedia.Languages.MeTTa.PrimeComparisons.Weights.WeightAlgebras
+import all Mettapedia.Languages.MeTTa.PrimeComparisons.Weights.WeightAlgebras
+public meta import Mettapedia.Languages.MeTTa.PrimeOptions.OpenTower
+import all Mettapedia.Languages.MeTTa.PrimeOptions.OpenTower
+public meta import Mettapedia.Languages.MeTTa.PrimeOptions.ReviewDigest
+import all Mettapedia.Languages.MeTTa.PrimeOptions.ReviewDigest
+public meta import Mettapedia.Languages.MeTTa.PrimeOptions.FrontierMap
+import all Mettapedia.Languages.MeTTa.PrimeOptions.FrontierMap
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Termination
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # The options explored for HO MeTTa Prime, as an option graph
@@ -1239,3 +1299,5 @@ theorem typeRepresentabilityAssumed_refused :
   decide +kernel
 
 end Mettapedia.Languages.MeTTa.PrimeOptions
+
+end

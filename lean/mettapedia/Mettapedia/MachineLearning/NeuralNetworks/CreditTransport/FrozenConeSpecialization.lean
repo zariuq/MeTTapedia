@@ -1,4 +1,7 @@
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Tactic
 
 /-!
 # Proof-carrying frozen-cone specialization
@@ -21,6 +24,8 @@ predictive-coding networks.  It proves exact symbolic semantics, not a runtime
 speedup or a floating-point equivalence claim.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 namespace FrozenConeSpecialization
 
@@ -34,7 +39,7 @@ inductive Expr (R : Type uR) (Static : Type uS) (Dynamic : Type uD) where
   | dynamic : Dynamic → Expr R Static Dynamic
   | add : Expr R Static Dynamic → Expr R Static Dynamic → Expr R Static Dynamic
   | mul : Expr R Static Dynamic → Expr R Static Dynamic → Expr R Static Dynamic
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FrozenConeSpecialization.Expr
 
 /-- A residual expression contains no static variables. -/
 inductive ResidualExpr (R : Type uR) (Dynamic : Type uD) where
@@ -42,7 +47,7 @@ inductive ResidualExpr (R : Type uR) (Dynamic : Type uD) where
   | dynamic : Dynamic → ResidualExpr R Dynamic
   | add : ResidualExpr R Dynamic → ResidualExpr R Dynamic → ResidualExpr R Dynamic
   | mul : ResidualExpr R Dynamic → ResidualExpr R Dynamic → ResidualExpr R Dynamic
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FrozenConeSpecialization.ResidualExpr
 
 namespace Expr
 
@@ -215,11 +220,13 @@ namespace Fixture
 
 inductive StaticVar where
   | frozenWeight
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FrozenConeSpecialization.Fixture.StaticVar
 
 inductive DynamicVar where
   | errorState
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FrozenConeSpecialization.Fixture.DynamicVar
 
 open StaticVar DynamicVar
 

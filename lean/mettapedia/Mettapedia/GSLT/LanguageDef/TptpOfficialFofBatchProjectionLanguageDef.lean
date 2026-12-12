@@ -1,9 +1,29 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialRoleSemantics
-import Mettapedia.GSLT.LanguageDef.TptpFofClausificationBatchGenerationLanguageDef
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificateExtension
-import Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
+module
 
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialRoleSemantics
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialRoleSemantics
+public import Mettapedia.GSLT.LanguageDef.TptpFofClausificationBatchGenerationLanguageDef
+import all Mettapedia.GSLT.LanguageDef.TptpFofClausificationBatchGenerationLanguageDef
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+import all Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificateExtension
+import all Mettapedia.GSLT.LanguageDef.RewriteValidationCertificateExtension
+public import Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
+import all Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 /-!
 # Official FOF metadata projection into clausification batches
 
@@ -19,6 +39,9 @@ must come from the independently proved seven-stage pipeline.  This language
 only makes the document-level occurrence and polarity boundary operational.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.TptpOfficialFofBatchProjectionLanguageDef
@@ -33,7 +56,7 @@ def a (label : String) (arguments : List Pattern := []) : Pattern :=
 
 def v (name : String) : Pattern := .fvar name
 
-private def ctor (label category : String)
+def ctor (label category : String)
     (parameters : List (String × String))
     (policy : Option TermEvalPolicy := none) : GrammarRule := {
   label
@@ -143,7 +166,7 @@ def projectionTerm : GrammarRule :=
      ("cnf", "TptpFofCnf:Output")]
     (some .rewrite)
 
-private def sharedTypeNames : List String := ["String", "Integer"]
+def sharedTypeNames : List String := ["String", "Integer"]
 
 /-- The two source languages overlap exactly at the builtin scalar rows. -/
 def batchAdditionalTypes : List TypeDecl :=
@@ -154,14 +177,14 @@ def addedTerms : List GrammarRule :=
     TptpFofClausificationBatchGenerationLanguageDef.language.terms ++
     roleLexemeTerms ++ [projectionTerm]
 
-private def signatureBase : CalculusLanguageDef :=
+def signatureBase : CalculusLanguageDef :=
   CalculusLanguageDef.extend TptpOfficialSemanticCarrier.language {}
 
-private def signatureExtension : CalculusLanguageExtension :=
+def signatureExtension : CalculusLanguageExtension :=
   ConstructorSignatureExtension.ofLists batchAdditionalTypes addedTerms
     (some "TptpOfficialFofBatchProjectionSignatureV1")
 
-private def signatureCalculusLanguage : CalculusLanguageDef :=
+def signatureCalculusLanguage : CalculusLanguageDef :=
   signatureExtension.apply signatureBase
 
 def signatureLanguage : LanguageDef :=

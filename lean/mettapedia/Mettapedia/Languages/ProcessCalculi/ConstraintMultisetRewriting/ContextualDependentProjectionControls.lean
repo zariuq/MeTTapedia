@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentProjectionInversion
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSigmaDiscoveryControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentProjectionInversion
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSigmaDiscoveryControls
 
 /-!
 # Actual recovery through dependent pair projections
@@ -10,6 +12,9 @@ Dropping the second component leaves its recovery unresolved. A later
 definition can resolve that obligation; failed inversion is not refutation.
 An unsuitable restoration map is rejected by the final conversion check.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

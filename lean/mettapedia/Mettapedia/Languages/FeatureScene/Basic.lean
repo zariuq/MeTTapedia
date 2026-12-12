@@ -1,4 +1,7 @@
-import Mathlib.Data.List.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
 
 /-!
 # A finite feature-scene calculus
@@ -9,19 +12,24 @@ object pairs. Names are typed variables interpreted by a valuation. This is
 an independently specified toy calculus, not a MeTTa dialect or all of FOL.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.FeatureScene
 
 inductive Shape where
   | circle | square
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.FeatureScene.Shape
 
 inductive Colour where
   | black | white
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.FeatureScene.Colour
 
 inductive Ty where
   | shape | colour | object | scene
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.FeatureScene.Ty
 
 abbrev Object := Shape × Colour
 

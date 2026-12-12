@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.ProofJudgment
-import Mettapedia.Machines.Cursor.ProofChecking
+module
+
+public import Mettapedia.Languages.Megalodon.ProofJudgment
+public import Mettapedia.Machines.Cursor.ProofChecking
+
+@[expose] public section
 
 /-!
 # Native Megalodon inferences over borrowed proof rows
@@ -308,3 +312,5 @@ theorem worker_root_original (environment : Environment) (conversionFuel : Nat)
     empty, count⟩
 
 end Mettapedia.Languages.Megalodon.BorrowedProofCursor
+
+end

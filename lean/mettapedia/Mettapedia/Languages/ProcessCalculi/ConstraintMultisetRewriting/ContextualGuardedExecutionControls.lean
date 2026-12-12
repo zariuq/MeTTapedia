@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExecutionPaths
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardedStepControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExecutionPaths
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardedStepControls
 
 /-!
 # A completed contextual edge retains its original all-future count ask
@@ -8,6 +10,8 @@ The physical row is a schema. Its count is checked before production and
 does not instantiate the caller. An unsupported equality ask cannot become
 an edge even though the generated output would be closed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

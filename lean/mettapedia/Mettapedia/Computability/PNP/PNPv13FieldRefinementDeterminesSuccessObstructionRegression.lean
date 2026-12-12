@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.PNPv13FieldRefinementDeterminesSuccessObstruction
-import Mettapedia.Computability.PNP.PNPv13ForcedStepObstruction
+module
+
+public import Mettapedia.Computability.PNP.PNPv13FieldRefinementDeterminesSuccessObstruction
+public import Mettapedia.Computability.PNP.PNPv13ForcedStepObstruction
 
 /-!
 # Regression checks for refined success-determining field obstructions
@@ -8,6 +10,8 @@ These wrappers pin the route-level fact that refining a field which already
 determines the next success event on the current support cannot rescue the v13
 fixed-field route.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PNPv13FieldRefinementDeterminesSuccessObstructionRegression
 

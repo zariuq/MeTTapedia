@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.IntegerProfiles
-import Mettapedia.Languages.C11.TypedIntegerStep
+module
+
+public import Mettapedia.Languages.C11.IntegerProfiles
+public import Mettapedia.Languages.C11.TypedIntegerStep
 
 /-!
 # Typed integer conversion and reduction controls
@@ -11,21 +13,23 @@ The finite native comparison suite exercises all admitted canonical operand
 type pairs separately from these kernel-checked controls.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.C11.TypedIntegerControls
 
-private abbrev lp64 := integerValueProfile .lp64
-private abbrev ilp32 := integerValueProfile .ilp32
-private abbrev llp64 := integerValueProfile .llp64
-private abbrev signedChar : IntegerType IntegerExtension := .signed (.standard .char)
-private abbrev unsignedChar : IntegerType IntegerExtension := .unsigned (.standard .char)
-private abbrev unsignedShort : IntegerType IntegerExtension := .unsigned (.standard .short)
-private abbrev signedLong : IntegerType IntegerExtension := .signed (.standard .long)
-private abbrev unsignedLong : IntegerType IntegerExtension := .unsigned (.standard .long)
-private abbrev signedLongLong : IntegerType IntegerExtension := .signed (.standard .longLong)
-private abbrev unsignedLongLong : IntegerType IntegerExtension := .unsigned (.standard .longLong)
-private abbrev signed128 : IntegerType IntegerExtension := .signed (.extended .int128)
+abbrev lp64 := integerValueProfile .lp64
+abbrev ilp32 := integerValueProfile .ilp32
+abbrev llp64 := integerValueProfile .llp64
+abbrev signedChar : IntegerType IntegerExtension := .signed (.standard .char)
+abbrev unsignedChar : IntegerType IntegerExtension := .unsigned (.standard .char)
+abbrev unsignedShort : IntegerType IntegerExtension := .unsigned (.standard .short)
+abbrev signedLong : IntegerType IntegerExtension := .signed (.standard .long)
+abbrev unsignedLong : IntegerType IntegerExtension := .unsigned (.standard .long)
+abbrev signedLongLong : IntegerType IntegerExtension := .signed (.standard .longLong)
+abbrev unsignedLongLong : IntegerType IntegerExtension := .unsigned (.standard .longLong)
+abbrev signed128 : IntegerType IntegerExtension := .signed (.extended .int128)
 
 def compute (model : IntegerDataModel) (operation : IntegerBinaryOperator)
     (leftType rightType : IntegerType IntegerExtension) (left right : Int) :
@@ -100,7 +104,7 @@ theorem representation_retains_type_identity :
       TypedIntegerStep.ConfigurationData IntegerExtension) ≠
       .pending ⟨.add, signedLong, .int, 1, 1⟩ := by decide
 
-private def sample : TypedIntegerStep.Input lp64 :=
+def sample : TypedIntegerStep.Input lp64 :=
   ⟨.add, .unsignedInt, .int, ⟨4294967295, by decide⟩, ⟨1, by decide⟩⟩
 
 theorem prefix_has_one_receipt :

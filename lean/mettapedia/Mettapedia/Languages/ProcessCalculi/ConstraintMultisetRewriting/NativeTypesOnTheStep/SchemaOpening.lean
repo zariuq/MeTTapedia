@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.SettlingStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentSchemaArguments
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.SettlingStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentSchemaArguments
 
 /-!
 # The comprehension read through the schema opening
@@ -21,6 +23,9 @@ together with a tuple of typed arguments for the helpers
 So the schema opening supplies the context the match refines, and settling is the step it does not
 take: typing the made rows in that refined context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

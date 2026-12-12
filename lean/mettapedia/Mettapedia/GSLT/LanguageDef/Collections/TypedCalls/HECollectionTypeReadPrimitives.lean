@@ -1,10 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionSpaceExtension
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeTypeReadApplications
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionSpaceExtension
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeTypeReadApplications
 
 /-! Occurrence-scoped reads of the actual collection source packet. Its
 additional declarations do not disappear: local replies are derived from
 the extended rows, and no global equality with the smaller range packet
 is asserted. Empty subtype scans still execute their private-name protocol. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

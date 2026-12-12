@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Syntax.Term
+module
+
+public import Mettapedia.Logic.HOL.Syntax.Term
 
 /-!
 # A common higher-order signature for material set operations
@@ -8,6 +10,8 @@ and replacement. The predicate and mapping types are simple HOL arrows.
 The vocabulary fixes no membership axioms or foundation principle; concrete
 set and hyperset interpretations supply their own laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.Embedding.ZFSetHenkinInterpretation

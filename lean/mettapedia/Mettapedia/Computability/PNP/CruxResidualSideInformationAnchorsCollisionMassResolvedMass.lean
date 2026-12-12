@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCollisionMassSourceDetermined
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCollisionMassSourceDetermined
 
 /-!
 # PNP residual-side-information anchors: positive resolved mass
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCollisionM
 This module collects consequences and characterizations of positive
 orbit-resolving mass over an invariant base.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,5 +1,32 @@
-import Mettapedia.GSLT.Parsing.IntegerProviderNativeTypeExport
-import Lean
+module
+
+public import Mettapedia.GSLT.Parsing.IntegerProviderNativeTypeExport
+public import Lean
+
+public meta import Mettapedia.GSLT.Parsing.IntegerProviderNativeTypeExport
+import all Mettapedia.GSLT.Parsing.IntegerProviderNativeTypeExport
+public meta import Lean
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # Quoting the existing textual ParserPack ABI
@@ -33,10 +60,10 @@ structure Artifact where
   productions : List SExpr
   deriving DecidableEq, Repr
 
-def rowsFor (artifact : Artifact) (tag : String) : List Row :=
+@[expose] def rowsFor (artifact : Artifact) (tag : String) : List Row :=
   artifact.rows.filter fun row => row.tag == tag
 
-def uniqueField? (artifact : Artifact) (tag : String) : Option String :=
+@[expose] def uniqueField? (artifact : Artifact) (tag : String) : Option String :=
   match (rowsFor artifact tag).map Row.fields with
   | [[field]] => some field
   | _ => none
@@ -51,7 +78,7 @@ private def readRows (lines : List String) : Except String (List Row) := do
     | [] => throw "invalid empty ABI row"
   pure rows.reverse
 
-private def recognized (row : Row) : Bool :=
+def recognized (row : Row) : Bool :=
   match row.tag, row.fields with
   | "parser-pack-abi-v1", [] | "end", [] => true
   | "source-digest", [_] | "compiler-digest", [_] |
@@ -82,20 +109,67 @@ def read (text : String) : Except String Artifact := do
     | _ => .error "malformed physical production row"
   pure { artifact with productions }
 
-private def quoteList (type : Expr) : List Expr → Expr
+private meta def rowsForMeta (artifact : Artifact) (tag : String) : List Row :=
+  artifact.rows.filter fun row => row.tag == tag
+
+private meta def uniqueFieldMeta? (artifact : Artifact) (tag : String) : Option String :=
+  match (rowsForMeta artifact tag).map Row.fields with
+  | [[field]] => some field
+  | _ => none
+
+private meta def readRowsMeta (lines : List String) : Except String (List Row) := do
+  let mut rows := []
+  let mut lineNumber := 0
+  for line in lines do
+    lineNumber := lineNumber + 1
+    match line.splitOn "\t" with
+    | tag :: fields => rows := ⟨lineNumber, tag, fields⟩ :: rows
+    | [] => throw "invalid empty ABI row"
+  pure rows.reverse
+
+private meta def recognizedMeta (row : Row) : Bool :=
+  match row.tag, row.fields with
+  | "parser-pack-abi-v1", [] | "end", [] => true
+  | "source-digest", [_] | "compiler-digest", [_] |
+      "environment-digest", [_] | "pack-digest", [_] |
+      "start", [_] | "closure", [_] | "production", [_] |
+      "class-clause", [_] => true
+  | "production-evidence", [_, _, _] | "class-evidence", [_, _, _] => true
+  | _, _ => false
+
+private meta def readMeta (text : String) : Except String Artifact := do
+  let lines := text.splitOn "\n"
+  let lines := if lines.getLast? = some "" then lines.dropLast else lines
+  let rows ← readRowsMeta lines
+  if rows.head?.map Row.tag != some "parser-pack-abi-v1" then throw "bad ParserPack ABI header"
+  if rows.getLast?.map Row.tag != some "end" then throw "bad ParserPack ABI terminator"
+  if !(rows.all recognizedMeta) then throw "unknown or malformed ParserPack ABI row"
+  let artifact : Artifact := ⟨text, rows, []⟩
+  for header in ["parser-pack-abi-v1", "end", "source-digest", "compiler-digest",
+      "environment-digest", "pack-digest", "start", "closure"] do
+    if (rowsForMeta artifact header).length != 1 then throw "repeated or missing ParserPack ABI header"
+  if uniqueFieldMeta? artifact "closure" != some "partial" &&
+      uniqueFieldMeta? artifact "closure" != some "closed" then throw "unknown ParserPack closure"
+  let productions ← (rowsForMeta artifact "production").mapM fun row =>
+    match row.fields with
+    | [field] => IntegerProviderNativeTypeExport.parseSource field
+    | _ => .error "malformed physical production row"
+  pure { artifact with productions }
+
+private meta def quoteList (type : Expr) : List Expr → Expr
   | [] => mkApp (mkConst ``List.nil [Level.zero]) type
   | first :: rest => mkAppN (mkConst ``List.cons [Level.zero])
       #[type, first, quoteList type rest]
 
-private partial def quoteSExpr : SExpr → Expr
+private meta partial def quoteSExpr : SExpr → Expr
   | .atom token => mkApp (mkConst ``SExpr.atom) (toExpr token)
   | .list terms => mkApp (mkConst ``SExpr.list)
       (quoteList (mkConst ``SExpr) (terms.map quoteSExpr))
 
-private def quoteRow (row : Row) : Expr :=
+private meta def quoteRow (row : Row) : Expr :=
   mkAppN (mkConst ``Row.mk) #[toExpr row.line, toExpr row.tag, toExpr row.fields]
 
-private def quoteArtifact (artifact : Artifact) : Expr :=
+private meta def quoteArtifact (artifact : Artifact) : Expr :=
   mkAppN (mkConst ``Artifact.mk) #[toExpr artifact.text,
     quoteList (mkConst ``Row) (artifact.rows.map quoteRow),
     quoteList (mkConst ``SExpr) (artifact.productions.map quoteSExpr)]
@@ -108,15 +182,17 @@ elab_rules : term
       let some parent := (System.FilePath.mk context.fileName).parent
         | throwErrorAt path "cannot determine source-file parent"
       let contents ← IO.FS.readFile (parent / path.getString)
-      match read contents with
+      match readMeta contents with
       | .error message => throwErrorAt path "{message}"
       | .ok artifact => pure (quoteArtifact artifact)
 
 theorem duplicate_header_refused :
     uniqueField? ⟨"", [⟨1, "start", ["A"]⟩, ⟨2, "start", ["B"]⟩], []⟩ "start" =
-      none := rfl
+      none := by rfl
 
 theorem malformed_row_refused :
-    recognized ⟨2, "production", ["(A)", "(B)"]⟩ = false := rfl
+    recognized ⟨2, "production", ["(A)", "(B)"]⟩ = false := by rfl
 
 end Mettapedia.GSLT.Parsing.ParserPackTextArtifact
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.SharedLatentDAG
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.SharedLatentDAG
 
 /-!
 # Dependency order for forward initialization
@@ -15,6 +17,8 @@ arbitrary edge-indexed dependency graphs, including repeated edges, and maps
 the existing shared-latent predictive-coding DAG into the same interface.
 Warm-start quality and convergence speed are separate analytic obligations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeSubstitution
+module
+
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeSubstitution
 
 /-!
 # A nonconstant inventory invariant for generated rho scopes
@@ -8,6 +10,9 @@ drop and parallel sum. When the left atomic predicate requires an output,
 every finitely generated name retains one. This gives an actual exclusion
 control for the generated native family at every open context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

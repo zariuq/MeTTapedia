@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.SourceSExprPatternInstantiation
-import Mathlib.Data.List.Basic
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.GSLT.Parsing.SourceSExprPatternInstantiation
+public import Mathlib.Data.List.Basic
+public import Mathlib.Logic.Relation
 
 /-!
 # Source-selected EBNF repetition orientation
@@ -15,6 +17,9 @@ left as explicit calls. It does not prove the complete CST projector, freshness,
 native parser completeness or generated-C correspondence. Nullable iteration
 payloads and duplicate occurrences are not quotiented by these laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

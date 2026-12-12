@@ -1,5 +1,7 @@
-import Mettapedia.Computability.ProbabilisticTMBoundary
-import Mettapedia.Computability.ProbabilisticPrefixExperiment
+module
+
+public import Mettapedia.Computability.ProbabilisticTMBoundary
+public import Mettapedia.Computability.ProbabilisticPrefixExperiment
 
 /-!
 # Semantic prefix consistency
@@ -15,6 +17,8 @@ Halting at some budget is membership in the partial function computed by the cod
 a code that reads the tape: it outputs 1 once the prefix contains a one-bit and
 diverges on the all-zero tape (`exists_tape_reading_prefixConsistent`).
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped ENNReal

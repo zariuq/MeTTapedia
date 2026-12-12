@@ -2,7 +2,11 @@ module
 
 public import Mettapedia.Logic.LP.Substitution
 public import Mathlib.Order.FixedPoints
-public import Mathlib.Data.Set.Lattice
+public import Mathlib.Data.Set.Lattice.Bounded
+public import Mathlib.Data.Set.Lattice.Disjoint
+public import Mathlib.Data.Set.Lattice.Image
+public import Mathlib.Data.Set.Lattice.Indexed
+public import Mathlib.Data.Set.Lattice.Order
 
 /-!
 # Logic Programming Kernel: T_P Operator and Least Herbrand Model

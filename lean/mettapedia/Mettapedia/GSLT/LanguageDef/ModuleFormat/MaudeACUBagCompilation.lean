@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUBagPresentation
-import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUBagPresentation
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
 
 /-! Ground transition rows of a flat ACU carrier lower to the existing
 wrapped-bag rule profile. Source equations and conditional rows require
 their separate realizers and are refused here. This compilation boundary
 does not itself supply a module's normalization or coherence certificate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

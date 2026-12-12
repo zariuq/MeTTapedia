@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Semantics.Extensionality
-import Mathlib.Data.Fintype.Card
+module
+
+public import Mettapedia.Logic.HOL.Semantics.Extensionality
+public import Mathlib.Data.Fintype.Card
 
 /-!
 # Independent properties of Henkin models
@@ -14,6 +16,8 @@ interpreted in the ambient `Prop`, so every model validates formula-level
 excluded middle when the ambient metatheory is classical.  It is therefore not
 additional data carried by a Henkin model.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

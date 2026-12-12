@@ -6,9 +6,13 @@ into finite `Nat` keys before checking, then runs a pure rewrite presentation fo
 the E2c-1 checker shape: Bad propagation, bounded normal forms, syntactic
 conversion, and finite `sigT` lookup.
 -/
-import Mettapedia.GSLT.InternedNames
-import Mettapedia.GSLT.LanguageDef.LFTyping
-import Mettapedia.GSLT.LanguageDef.LFRecognizerEncoding
+module
+
+public import Mettapedia.GSLT.InternedNames
+public import Mettapedia.GSLT.LanguageDef.LFTyping
+public import Mettapedia.GSLT.LanguageDef.LFRecognizerEncoding
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFCheckerEncoding
 

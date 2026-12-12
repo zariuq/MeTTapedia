@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.BoundedLogicalSearch
-import Mettapedia.Logic.ProofSearch.Planning
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLProofPlanning
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerTyping
+module
+
+public import Mettapedia.Logic.HOL.BoundedLogicalSearch
+public import Mettapedia.Logic.ProofSearch.Planning
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLProofPlanning
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerTyping
 
 /-!
 # Actual bounded HOL search feeding native proof planning
@@ -17,6 +19,9 @@ typing and displayed semantic theorems apply without another compiler or a
 replacement source proof. This proof-only strategy never emits refutation;
 exhausting its finite bounded search is not evidence against the theorem.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.Logic

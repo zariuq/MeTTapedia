@@ -1,6 +1,10 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintOccurrenceCompleteness
-import Mettapedia.Logic.TierZero.Adequacy.MM0Rewriting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.IndexedOccurrences
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintOccurrenceCompleteness
+public import Mettapedia.Logic.TierZero.Adequacy.MM0Rewriting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.IndexedOccurrences
+
+@[expose] public section
 
 /-!
 # MM0 derivability and actual two-sided constraint-catalog reachability
@@ -116,3 +120,5 @@ theorem constraint_reaches_iff_derives {theory : Theory} (wellFormed : theory.We
   ⟨reaches_sound wellFormed formed hypotheses expression, reaches_complete wellFormed formed hypotheses expression⟩
 
 end Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintReaches
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeEntrySource
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadScopeMemo
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeEntrySource
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadScopeMemo
 
 /-!
 # Native entry images follow checked source-scope decisions
@@ -12,6 +14,9 @@ image does not assume equal inference answers after a mutation.
 The implementation still has to map its compressed native scope token and
 allocation/lifetime operations to this decision and the existing heap model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Regularized residual mixing
@@ -22,6 +24,8 @@ coefficient bound.  A matching negative fixture shows that without positive
 regularization, residual minimization can permit affine coefficients of
 arbitrarily large norm.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

@@ -1,9 +1,18 @@
-import Mettapedia.GSLT.Compilation.EvaluationPreparedFaults
-import Mettapedia.GSLT.Control.EvaluationObservationControls
-import Mettapedia.GSLT.Compilation.EvaluationDispatchSuspension
-import Mettapedia.GSLT.Compilation.DispatchRunControls
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationPreparedFaults
+public import Mettapedia.GSLT.Control.EvaluationObservationControls
+public import Mettapedia.GSLT.Compilation.EvaluationDispatchSuspension
+public import Mettapedia.GSLT.Compilation.DispatchRunControls
+public meta import Mettapedia.GSLT.Compilation.DispatchRunControls
+public meta import Mettapedia.GSLT.Compilation.EvaluationBindingQueries
+public meta import Mettapedia.GSLT.Compilation.EvaluationDispatchSuspension
+public meta import Mettapedia.GSLT.Compilation.EvaluationStackDecoder
 
 /-! # A nested unmatched redex, a missing operand, and an active loop -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingExecution.FaultControls
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
@@ -12,9 +21,10 @@ open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.Control.AuthoredEvaluation
 open Examples
 open LanguageDef.WellSorted (checkOpenPatternWellSorted checkOpenPatternWellSorted_sound FreeTypeContext)
-open private byValue byName cbvSelected cbnSelected spin from Mettapedia.GSLT.Control.EvaluationObservationControls
+open Mettapedia.GSLT.Control.AuthoredEvaluation (byValue byName cbvSelected cbnSelected spin)
 
-private def lacking := Pattern.apply "App" []
+protected def lacking := Pattern.apply "App" []
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingExecution.FaultControls (lacking)
 private def inner := Pattern.apply "App" [ok,ok]
 private def lambda := Pattern.apply "Lam" [.lambda none ok]
 

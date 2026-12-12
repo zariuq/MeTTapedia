@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalJudgmentCategory
-import Mathlib.CategoryTheory.Types.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalJudgmentCategory
+public import Mathlib.CategoryTheory.Types.Basic
 
 /-!
 # Substitution actions on judgment-indexed evidence
@@ -14,6 +16,8 @@ both.
 Along the arrows of the fixed-sort judgment category the action is a functor
 to types.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

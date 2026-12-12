@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.RewriteFreeLanguage
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.GSLT.LanguageDef.TotalGSLT
-import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
+module
+
+public import Mettapedia.GSLT.LanguageDef.RewriteFreeLanguage
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.GSLT.LanguageDef.TotalGSLT
+public import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
 
 /-!
 # Explicit first-order resolution input
@@ -31,6 +33,9 @@ Search policy and proof checking are separate GSLTs.  This language supplies
 neither an implicit unifier nor a native arithmetic or ATP oracle.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.FirstOrderResolutionInput
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -41,7 +46,7 @@ open Mettapedia.OSLF.Framework.ConstructorCategory
 open Mettapedia.GSLT.LanguageDef.TotalGSLT
 open Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
 
-private def ctor (label category : String)
+def ctor (label category : String)
     (parameters : List (String × String)) : GrammarRule := {
   label := label
   category := category
@@ -51,7 +56,7 @@ private def ctor (label category : String)
   evalPolicy? := none
 }
 
-private def a (label : String) (arguments : List Pattern := []) : Pattern :=
+def a (label : String) (arguments : List Pattern := []) : Pattern :=
   .apply label arguments
 
 /-- Ground, scoped, source-auditable input to first-order resolution. -/
@@ -174,13 +179,13 @@ theorem galois :
     GaloisConnection (langDiamond language) (langBox language) :=
   langGalois language
 
-private def demoSource : Pattern :=
+def demoSource : Pattern :=
   a "fo-resolution:source-digest" [a "fo-resolution:demo-digest"]
-private def firstOccurrence : Pattern :=
+def firstOccurrence : Pattern :=
   a "fo-resolution:occurrence" [demoSource, a "fo-resolution:first-index"]
-private def secondOccurrence : Pattern :=
+def secondOccurrence : Pattern :=
   a "fo-resolution:occurrence" [demoSource, a "fo-resolution:second-index"]
-private def demoName : Pattern :=
+def demoName : Pattern :=
   a "fo-resolution:variable-name" [a "fo-resolution:demo-name"]
 
 theorem occurrence_scopes_are_not_collapsed :
@@ -188,12 +193,12 @@ theorem occurrence_scopes_are_not_collapsed :
       a "fo-resolution:variable-id" [secondOccurrence, demoName] := by
   decide
 
-private def includedSource : Pattern :=
+def includedSource : Pattern :=
   a "fo-resolution:source-digest" [a "fo-resolution:included-digest"]
-private def includedOnce : Pattern :=
+def includedOnce : Pattern :=
   a "fo-resolution:included-occurrence"
     [includedSource, a "fo-resolution:first-index", firstOccurrence]
-private def includedTwice : Pattern :=
+def includedTwice : Pattern :=
   a "fo-resolution:included-occurrence"
     [includedSource, a "fo-resolution:first-index", secondOccurrence]
 
@@ -212,10 +217,10 @@ theorem included_occurrence_is_not_root_occurrence :
         [includedSource, a "fo-resolution:first-index"] := by
   decide
 
-private def firstClausal : Pattern :=
+def firstClausal : Pattern :=
   a "fo-resolution:clausal-occurrence"
     [firstOccurrence, a "fo-resolution:first-index"]
-private def secondClausal : Pattern :=
+def secondClausal : Pattern :=
   a "fo-resolution:clausal-occurrence"
     [firstOccurrence, a "fo-resolution:second-index"]
 
@@ -231,7 +236,7 @@ theorem clausal_occurrence_is_not_formula_occurrence :
     firstClausal ≠ firstOccurrence := by
   decide
 
-private def demoValue : Pattern := a "fo-resolution:demo-value"
+def demoValue : Pattern := a "fo-resolution:demo-value"
 
 /-- An introduced Skolem function is never a source symbol with the same
 value. -/

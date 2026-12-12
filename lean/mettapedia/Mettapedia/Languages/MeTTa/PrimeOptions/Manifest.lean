@@ -1,24 +1,45 @@
-import Lean.Data.Json
-import Lean.Elab.Command
-import Lean.Meta
-import Lean.Util.CollectAxioms
-import Mettapedia.Logic.KernelFoundationManifest
-import Mettapedia.GSLT.LanguageDef.TheoryGraph
-import Mettapedia.Languages.MeTTa.PrimeOptions.Graph
-import Mettapedia.SetTheory.Profiles
-import Mettapedia.SetTheory.AntiFoundation.GeneralReadouts
-import Mettapedia.GSLT.Distinction.DemandStrategies
-import Mettapedia.GSLT.Distinction.DemandStrategiesControls
-import Mettapedia.GSLT.Dynamics.OrderedDemand
-import Mettapedia.GSLT.Causality.Hierarchy
-import Mettapedia.GSLT.Logic.ReflectiveBubble
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingSpine
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoQuotedCompilerObserverControls
-import Mettapedia.GSLT.Logic.ContextualObservedCoalgebra
-import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraTransport
-import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraQuotient
-import Mettapedia.GSLT.Logic.ContextualObservedMaterialFamily
-import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraControls
+module
+
+public meta import Lean.Data.Json
+public meta import Lean.Elab.Command
+public meta import Lean.Meta
+public meta import Lean.Util.CollectAxioms
+public import Mettapedia.Logic.KernelFoundationManifest
+public import Mettapedia.GSLT.LanguageDef.TheoryGraph
+public import Mettapedia.Languages.MeTTa.PrimeOptions.Graph
+public import Mettapedia.SetTheory.Profiles
+public import Mettapedia.SetTheory.AntiFoundation.GeneralReadouts
+public import Mettapedia.GSLT.Distinction.DemandStrategies
+public import Mettapedia.GSLT.Distinction.DemandStrategiesControls
+public import Mettapedia.GSLT.Dynamics.OrderedDemand
+public import Mettapedia.GSLT.Causality.Hierarchy
+public import Mettapedia.GSLT.Logic.ReflectiveBubble
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingSpine
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoQuotedCompilerObserverControls
+public import Mettapedia.GSLT.Logic.ContextualObservedCoalgebra
+public import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraTransport
+public import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraQuotient
+public import Mettapedia.GSLT.Logic.ContextualObservedMaterialFamily
+public import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraControls
+public meta import Mettapedia.Logic.KernelFoundationManifest
+public meta import Mettapedia.GSLT.LanguageDef.TheoryGraph
+public meta import Mettapedia.Languages.MeTTa.PrimeOptions.Graph
+public meta import Mettapedia.SetTheory.Profiles
+public meta import Mettapedia.SetTheory.AntiFoundation.GeneralReadouts
+public meta import Mettapedia.GSLT.Distinction.DemandStrategies
+public meta import Mettapedia.GSLT.Distinction.DemandStrategiesControls
+public meta import Mettapedia.GSLT.Dynamics.OrderedDemand
+public meta import Mettapedia.GSLT.Causality.Hierarchy
+public meta import Mettapedia.GSLT.Logic.ReflectiveBubble
+public meta import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingSpine
+public meta import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoQuotedCompilerObserverControls
+public meta import Mettapedia.GSLT.Logic.ContextualObservedCoalgebra
+public meta import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraTransport
+public meta import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraQuotient
+public meta import Mettapedia.GSLT.Logic.ContextualObservedMaterialFamily
+public meta import Mettapedia.GSLT.Logic.ContextualObservedCoalgebraControls
+
+public meta section
 
 open Mettapedia.Logic.Consequence
 
@@ -485,7 +506,7 @@ def checkContract (arrow : Arrow) : MetaM Unit := do
         is not cited as its status requires"
     for name in entry.citations do
       let info ← getConstInfo name
-      unless info matches .thmInfo _ do
+      unless info matches .thmInfo _ | .axiomInfo _ do
         throwError "{arrow.id}: {name}, cited for {entry.aspect.label}, is not a theorem"
   for name in arrow.contract.hypotheses do
     discard <| getConstInfo name
@@ -496,7 +517,7 @@ def checkHypothesis (hypothesis : NamedHypothesis) : MetaM Unit := do
   discard <| getConstInfo hypothesis.name
   for name in hypothesis.provedBy do
     let info ← getConstInfo name
-    unless (info matches .thmInfo _) || (← isProp info.type) do
+    unless (info matches .thmInfo _ | .axiomInfo _) || (← isProp info.type) do
       throwError "{name}, said to prove {hypothesis.name}, is not a proof"
     let head ← forallTelescope info.type fun _ body => pure body.getAppFn.constName?
     unless head == some hypothesis.name do
@@ -518,7 +539,7 @@ the recorded proposition. -/
 def checkRefutation (refutation : Refutation) : MetaM Unit := do
   for name in refutation.refutedBy do
     let info ← getConstInfo name
-    unless info matches .thmInfo _ do
+    unless info matches .thmInfo _ | .axiomInfo _ do
       throwError "{name}, said to refute {refutation.hypothesis}, is not a theorem"
     let refutes ← forallTelescope info.type fun _ body => do
       let some refuted := body.not? | return false

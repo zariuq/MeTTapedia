@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiLeastPartners
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiLeastPartners
 
 /-!
 # Controls: π's least partners, aware of scope
@@ -12,6 +14,8 @@ import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiLeastPartners
   received name stays restricted, `(νv) v<d>` (`extrusion`), which is again inert (`extruded_inert`). The partner is a
   least label of the sender (`extrusion_least`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

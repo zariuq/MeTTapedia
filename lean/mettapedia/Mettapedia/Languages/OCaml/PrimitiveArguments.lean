@@ -1,8 +1,12 @@
-import Mettapedia.Languages.OCaml.ComparisonPrimitive
+module
+
+public import Mettapedia.Languages.OCaml.ComparisonPrimitive
 
 /-! Successful source primitive evaluation determines the required argument
 shape. These are inverse facts about the independent source evaluator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

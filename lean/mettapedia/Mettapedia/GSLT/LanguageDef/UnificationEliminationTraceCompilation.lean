@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.Core.BindingStoreCapabilityAlgebra
-import Mettapedia.GSLT.LanguageDef.AuthoritativeSlotTrailCompilation
-import Mettapedia.Logic.LP.Unification
+module
+
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.Core.BindingStoreCapabilityAlgebra
+public import Mettapedia.GSLT.LanguageDef.AuthoritativeSlotTrailCompilation
+public import Mettapedia.Logic.LP.Unification
+
+@[expose] public section
 
 /-!
 # Unification elimination traces and transactional binding realization
@@ -359,25 +363,25 @@ end EliminationRollbackStore
 
 namespace Canaries
 
-private inductive Constant where
+inductive Constant where
   | zero
   | one
 deriving DecidableEq
 
-private inductive Variable where
+inductive Variable where
   | left
   | right
 deriving DecidableEq
 
-private inductive Relation where
+inductive Relation where
   | relation
 deriving DecidableEq
 
-private inductive Function where
+inductive Function where
   | unary
 deriving DecidableEq
 
-private def canarySignature : LPSignature where
+abbrev canarySignature : LPSignature where
   constants := Constant
   vars := Variable
   relationSymbols := Relation
@@ -520,3 +524,5 @@ end Canaries
 #print axioms EliminationRollbackStore.denote_execute_runTrace
 
 end Mettapedia.GSLT.LanguageDef.UnificationEliminationTraceCompilation
+
+end

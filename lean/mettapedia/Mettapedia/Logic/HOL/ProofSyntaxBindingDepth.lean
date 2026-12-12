@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ProofSyntax
-import Mettapedia.Logic.HOL.Syntax.BindingDepth
+module
+
+public import Mettapedia.Logic.HOL.ProofSyntax
+public import Mettapedia.Logic.HOL.Syntax.BindingDepth
 
 /-!
 # Object-binder budgets for retained HOL proofs
@@ -13,6 +15,8 @@ An ignored specialization argument can have unbounded binder depth while
 the existing proof observation and node count stay fixed. Those observations
 cannot supply this allocation bound without inspecting the retained terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.ProofSyntax

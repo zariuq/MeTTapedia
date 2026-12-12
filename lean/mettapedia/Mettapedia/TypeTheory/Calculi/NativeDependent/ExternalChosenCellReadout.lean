@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelMapLiftedCorrectedComparison
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalChosenContextFixedPoint
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelMapLiftedCorrectedComparison
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalChosenContextFixedPoint
 
 /-!
 # Complete comparison readings at independent finite telescopes
@@ -10,6 +12,9 @@ agrees with the equality earned by evaluating the same independently authored
 telescope in both models. This is a local declaration reading, stated without
 defining admission by reference to the canonical comparison itself.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.FundedNuBudgetSeparation
+module
+
+public import Mettapedia.OSLF.Framework.FundedNuBudgetSeparation
 
 /-!
 # Affordable-stage and unaffordable-limit controls
@@ -13,6 +15,9 @@ smaller remaining purse, retaining both the public answer and actual spending.
 An affordable finite-stage predicate descends to this observation profile;
 the original greatest-fixed-point predicate does not.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

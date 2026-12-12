@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.BindingSignature
-import Mettapedia.OSLF.Syntax.PatternAsBindingSignature
+module
+
+public import Mettapedia.GSLT.LanguageDef.BindingSignature
+public import Mettapedia.OSLF.Syntax.PatternAsBindingSignature
 
 /-!
 # Substitution coherence for declaration-derived binding syntax
@@ -10,6 +12,8 @@ the equation therefore includes mixed-sort and multiple-binder arguments.
 The result concerns object substitution, not the executable rule matcher or
 premise-produced schema bindings.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.BindingSyntax
 

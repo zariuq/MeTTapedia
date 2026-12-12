@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeViews
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.StampKeys
-import Mettapedia.Languages.MeTTa.HE.Space
-import Mettapedia.Machines.RevisionedQueryWork
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeViews
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.StampKeys
+public import Mettapedia.Languages.MeTTa.HE.Space
+public import Mettapedia.Machines.RevisionedQueryWork
 
 /-!
 # Symbol-sensitive keys for ordinary native type transitions
@@ -18,6 +20,9 @@ not the separate whole-node address cache. Native interning still needs the
 retained observation law; key acquisition must also respect completed reads.
 This module does not infer either property from groundness or hashing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

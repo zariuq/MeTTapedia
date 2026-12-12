@@ -1,12 +1,17 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralInferredVectorCaptures
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorDefinedInput
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingGrammarFirstOrder
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorRootConstruction
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralInferredVectorCaptures
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorDefinedInput
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingGrammarFirstOrder
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorRootConstruction
 
 /-! Actual grammar-inferred root rules realize their ordinary instances.
 Capture typing is obtained from the source and the recorded occurrence
 contexts, retaining the elaborated rule and its actual binding specification.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

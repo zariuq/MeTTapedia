@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ContextSubstitution
-import Mettapedia.GSLT.LanguageDef.ReflectiveSupportRenaming
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContextSubstitution
+public import Mettapedia.GSLT.LanguageDef.ReflectiveSupportRenaming
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
 
 /-!
 # Structural transport of selected pattern occurrences
@@ -14,6 +16,8 @@ The reflection theorem is deliberately existential.  A structural action may
 identify two different free-variable names or constructor labels, so a target
 occurrence has a source position but need not have a unique source spelling.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

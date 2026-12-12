@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerAdvanceInvariant
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlTerminalObservation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerAdvanceInvariant
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlTerminalObservation
 
 /-! The actual public result reader cannot publish another completed source
 result from a related controller. A running controller cannot be reported as
 complete, even if its source continuation already has a finite result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

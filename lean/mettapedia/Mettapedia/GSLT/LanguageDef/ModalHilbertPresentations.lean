@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.SortedFirstOrderRules
-import Mettapedia.GSLT.LanguageDef.DefinitionalEquations
-import Foundation.Modal.Hilbert.WithRE.Basic
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.GSLT.LanguageDef.SortedFirstOrderRules
+public import Mettapedia.GSLT.LanguageDef.DefinitionalEquations
+public import Foundation.Modal.Hilbert.WithRE.Basic
+public import Std.Data.String.ToNat
 
 /-!
 # Classical modal logics as rule presentations
@@ -23,6 +25,9 @@ exactly when the Hilbert system proves it.
 
 The RE rule has a premise and no binder: from `φ ⭤ ψ`, infer `□φ ⭤ □ψ`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

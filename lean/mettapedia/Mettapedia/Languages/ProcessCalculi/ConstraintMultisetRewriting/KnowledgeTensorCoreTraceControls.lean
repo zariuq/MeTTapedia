@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreFootprint
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreGrade
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreInterchange
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorTraces
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreFootprint
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreGrade
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreInterchange
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorTraces
 
 /-!
 # Controls for grades, tokens and the interchange law
@@ -24,6 +26,9 @@ import Mettapedia.Logic.LinearLogic.KnowledgeTensorTraces
   (`not_one_trace`, `interchange_fails_for_counting`): between `adds` and `removes` the count is
   two. So the three grades do not imply the interchange law; separation does.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

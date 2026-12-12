@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.TemporalPrefixVerdicts
-import Mettapedia.Logic.StreamPrefix
+module
+
+public import Mettapedia.GSLT.Compilation.TemporalPrefixVerdicts
+public import Mettapedia.Logic.StreamPrefix
 
 /-! # Good and bad prefixes of unrestricted infinite words
 
@@ -7,6 +9,9 @@ The full graph on a finite alphabet admits every next letter. Observing
 one concrete letter per tick gives the usual open-word monitor, including
 the empty observation before the first letter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.TemporalOpenWords

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ChainDeclarationAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ChainDeclarationAdmission
 
 /-!
 # Source call closure for declaration-derived chain regions
@@ -13,6 +15,8 @@ lemmas with region membership as their Boolean predicate. No additional
 evaluator is introduced. Only reached heads need supported metadata;
 unrelated open or structural annotations remain in the declaration space.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

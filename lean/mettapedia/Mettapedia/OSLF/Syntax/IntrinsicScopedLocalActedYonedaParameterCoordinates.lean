@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedYonedaParameterContext
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramParameterCoordinates
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedYonedaParameterContext
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramParameterCoordinates
 
 /-!
 # Coordinates of the ordered parameter representable comparison
@@ -7,6 +9,9 @@ import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramParameterCoordinat
 The product comparison identifies the actual parameter-product projections
 with the ordered environment projections used by contextual evaluation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

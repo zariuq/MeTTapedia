@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Structural.StaticConstructors
+module
+
+public import Mettapedia.Languages.Agda.Structural.StaticConstructors
 
 /-!
 # Static rules for explicit elimination spines
@@ -17,6 +19,9 @@ may use derivations supplied by the extension. This construction does not
 assert subject reduction for all structural computation or typed equality of
 administrative elimination nodes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -125,14 +130,14 @@ theorem includeCanonical_injective {j : Statics.Judgment} :
         (canonicalHom.onPosition base j shape).apply_symm_apply position
       exact inverse ▸ mapped
 
-private def coreEvidence : {js : List Statics.Judgment} → Evidence CoreDerivation js →
+def coreEvidence : {js : List Statics.Judgment} → Evidence CoreDerivation js →
     Evidence Derivation (js.map CombinedJudgment.core)
   | [], _ => noEvidence Derivation
   | _ :: _, children =>
       consEvidence Derivation (children 0) (coreEvidence (fun position => children position.succ))
 
-private abbrev emptyChildren := noEvidence Derivation
-private abbrev child := @consEvidence _ Derivation
+abbrev emptyChildren := noEvidence Derivation
+abbrev child := @consEvidence _ Derivation
 
 namespace Derivation
 

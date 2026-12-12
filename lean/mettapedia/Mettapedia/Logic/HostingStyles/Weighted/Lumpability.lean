@@ -1,5 +1,9 @@
-import Mettapedia.Logic.HostingStyles.Weighted.KernelPreservation
-import Mettapedia.ProbabilityTheory.FiniteLumpability
+module
+
+public import Mettapedia.Logic.HostingStyles.Weighted.KernelPreservation
+public import Mettapedia.ProbabilityTheory.FiniteLumpability
+
+@[expose] public section
 
 /-!
 # Closed sums and strong lumpability
@@ -45,7 +49,7 @@ theorem probRow_dirac_self {α : Type*} [Fintype α] [DecidableEq α] (state : �
 /-- **Negative.** A point mass is weight zero at every other state. -/
 theorem probRow_dirac_other {α : Type*} [Fintype α] [DecidableEq α] {state other : α}
     (different : other ≠ state) : probRow (dirac state) other = 0 := by
-  rw [probRow_apply, dirac_apply, if_neg different]
+  rw [probRow_apply, dirac_apply, ite_eq_right different]
 
 theorem closedSum_probRow {α : Type*} [Fintype α] (prior : Prob α) (held : α → Prop) :
     closedSum (probRow prior) held =
@@ -79,9 +83,9 @@ theorem closedSum_coarsen {S C : Type*} [Fintype S] [Fintype C] [DecidableEq C]
     (prior : Prob C) (outcome : C) :
     closedSum (probRow prior) (fun c => c = outcome) = prior.1 outcome := by
   rw [closedSum_probRow, Finset.sum_eq_single outcome]
-  · exact if_pos rfl
+  · exact ite_eq_left rfl
   · intro other _ different
-    exact if_neg different
+    exact ite_eq_right different
   · intro absent
     exact (absent (Finset.mem_univ outcome)).elim
 
@@ -295,3 +299,5 @@ theorem separating_preserves_not_lumpable :
     exact one_ne_zero
 
 end Mettapedia.Logic.HostingStyles.Weighted
+
+end

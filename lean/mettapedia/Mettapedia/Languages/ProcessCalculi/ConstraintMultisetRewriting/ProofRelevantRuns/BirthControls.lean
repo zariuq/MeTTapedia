@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Category.Preorder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofRelevantRuns.Fibred
+module
+
+public import Mathlib.CategoryTheory.Category.Preorder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofRelevantRuns.Fibred
 
 /-!
 # Control: births need frame automorphisms to interchange
@@ -20,6 +22,8 @@ Positional frames record the order of births in the names. The interchange of he
 dependent frames is a square whose vertical side is the block exchange, a frame automorphism that
 is not the identity (`point_exchange_ne_id`); positional frames have no such side.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

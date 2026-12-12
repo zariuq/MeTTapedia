@@ -1,6 +1,10 @@
-import Mathlib.Order.GaloisConnection.Basic
-import Mathlib.Data.Set.Image
-import Mathlib.Data.Set.Lattice
+module
+
+public import Mathlib.Order.GaloisConnection.Basic
+public import Mathlib.Data.Set.Image
+public import Mathlib.Data.Set.Lattice
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.SevenSketches.Chapter1
 

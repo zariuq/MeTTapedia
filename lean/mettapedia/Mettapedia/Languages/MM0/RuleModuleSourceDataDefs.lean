@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.RuleModuleSourceTypes
-import Mettapedia.Languages.MM0.RuleModuleHoleSoundness
+module
+
+public import Mettapedia.Languages.MM0.RuleModuleSourceTypes
+public import Mettapedia.Languages.MM0.RuleModuleHoleSoundness
 
 /-!
 # Source-Bound Data, Bitset, Trie, Table, and Theory Specifications for `MM0Kernel.module`
@@ -15,6 +17,9 @@ is exact for `nat.cmp` across ALL `MM0Nat` (including non-canonical numerals), s
 increases under `nat.inc`, and strictly decreases under `nat.pred`, giving clean total /
 `Option` termination for `ds.single`, `ds.mask`, and all counted `nat.lt`/`nat.inc` loops.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -255,7 +260,7 @@ theorem natLtFn_eq_iff (a b : MM0Nat) (r : MBool) : natLtFn a b = r ↔ NatLt a 
   · intro h; subst h; exact .mk ((natCmpFn_eq_iff a b _).mp rfl)
   · intro h; cases h with | mk hc => rw [natLtFn, (natCmpFn_eq_iff a b _).mpr hc]
 
-private def rankCmpTie (a b : Nat) (tie : MCmp) : MCmp :=
+def rankCmpTie (a b : Nat) (tie : MCmp) : MCmp :=
   if a < b then .lt else if a = b then tie else .gt
 
 private theorem rankCmpTie_eq_lt {a b : Nat} {tie : MCmp} (h : a < b) :

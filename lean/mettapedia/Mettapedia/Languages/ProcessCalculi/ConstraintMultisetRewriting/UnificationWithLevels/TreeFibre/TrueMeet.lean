@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.Widening
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MeetNarrowing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.Widening
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MeetNarrowing
 
 /-!
 # The true meet in the tree's fibre: neither unknown fits, and the meet is a new family
@@ -23,6 +25,9 @@ smaller codomain. It is the view of no unknown of the store.
 The condition `pB ≤ cA` is needed: the cross store (`X : U0 → U0`, `Y : U1 → U1`) has the shape with `pB = 1`
 and `cA = 0`, and it has no principal answer (`cross_no_principal`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

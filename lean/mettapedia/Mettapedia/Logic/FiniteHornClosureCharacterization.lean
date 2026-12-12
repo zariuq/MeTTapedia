@@ -1,10 +1,14 @@
-import Mettapedia.Logic.DerivationClosure
-import Mathlib.Data.Set.Finite.Basic
+module
+
+public import Mettapedia.Logic.DerivationClosure
+public import Mathlib.Data.Set.Finite.Basic
 
 /-! Finitary derivability characterizes closure responses with finite support.
 The finite-carrier theorem is a specialization of that general result.
 The reverse construction supplies actual rules and uses the existing
 derivation closure; it does not define derivability as the desired response. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -39,7 +43,7 @@ theorem derivation_has_finite_support (rules : List A → A → Prop) (seed : Se
       have supported (premise : A) (present : premise ∈ premises) :
           (∀ value ∈ support premise, value ∈ seed) ∧
             FinitaryClosure.close rules (fun value => value ∈ support premise) premise := by
-        simpa only [support, dif_pos present] using Classical.choose_spec (ih premise present)
+        simpa only [support, dite_eq_left present] using Classical.choose_spec (ih premise present)
       refine ⟨premises.flatMap support, ?_, ?_⟩
       · intro value member
         obtain ⟨premise, present, inside⟩ := List.mem_flatMap.mp member
@@ -54,7 +58,9 @@ theorem close_le_response (response : Set A → Set A) (laws : ClosureLaws respo
     {atom | FinitaryClosure.close (rulesOf response) (· ∈ seed) atom} ⊆ response seed := by
   apply FinitaryClosure.close_le (rulesOf response) (laws.1 seed)
   intro premises atom rule children
-  exact laws.2.2 seed ▸ laws.2.1 children rule
+  have included : {premise | premise ∈ premises} ⊆ response seed :=
+    fun premise present => children premise present
+  exact laws.2.2 seed ▸ laws.2.1 included rule
 
 theorem close_rulesOf_eq (response : Set A → Set A) (laws : ClosureLaws response)
     (support : FinitelySupported response) (seed : Set A) :
@@ -87,8 +93,17 @@ theorem finitary_horn_characterization (response : Set A → Set A) :
       exact Set.ext (realizes seed)
     refine ⟨?_, ?_⟩
     · rw [responseEq]
-      exact ⟨FinitaryClosure.seeds_le_close rules, FinitaryClosure.close_mono rules,
-        FinitaryClosure.close_idempotent rules⟩
+      refine ⟨?_, ?_, ?_⟩
+      · intro seed atom member
+        exact FinitaryClosure.seeds_le_close rules (· ∈ seed) atom member
+      · intro left right included atom held
+        exact FinitaryClosure.close_mono rules (fun premise member => included member) atom held
+      · intro seed
+        apply Set.ext
+        intro atom
+        change FinitaryClosure.close rules (FinitaryClosure.close rules (· ∈ seed)) atom ↔
+          FinitaryClosure.close rules (· ∈ seed) atom
+        rw [FinitaryClosure.close_idempotent]
     · intro seed atom member
       obtain ⟨support, included, derived⟩ := derivation_has_finite_support rules seed atom ((realizes seed atom).mp member)
       exact ⟨support, included, (realizes _ atom).mpr derived⟩

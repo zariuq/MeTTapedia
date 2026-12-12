@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.SortedFirstOrderRules
-import Mettapedia.GSLT.LanguageDef.DefinitionalEquations
-import Foundation.Propositional.Hilbert.Standard.Basic
+module
+
+public import Mettapedia.GSLT.LanguageDef.SortedFirstOrderRules
+public import Mettapedia.GSLT.LanguageDef.DefinitionalEquations
+public import Foundation.Propositional.Hilbert.Standard.Basic
 
 /-!
 # Propositional logic as a rule presentation
@@ -23,6 +25,9 @@ type, its substitution and the definition of its derivability are used. The
 soundness and completeness theorems it proves for Kripke models and for
 truth tables then say what derivability in the presentation means.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

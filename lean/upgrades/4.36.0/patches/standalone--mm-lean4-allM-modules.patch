@@ -1,0 +1,81 @@
+--- a/Metamath/AllM.lean
++++ b/Metamath/AllM.lean
+@@ -6,6 +6,9 @@
+ 
+ **Proof strategy:** Simple induction on list structure with case analysis on Option values.
+ -/
++module
++
++@[expose] public section
+ 
+ namespace List
+ 
+@@ -26,53 +29,11 @@
+ theorem allM_true_iff_forall {α} (p : α → Option Bool) (xs : List α) :
+   xs.allM p = some true ↔ (∀ x ∈ xs, p x = some true) := by
+   induction xs with
+-  | nil =>
+-    -- Base case: empty list
+-    constructor
+-    · intro _
+-      intro x hx
+-      simp at hx  -- contradiction: x not in empty list
+-    · intro _
+-      simp [allM]
++  | nil => simp
+   | cons head tail ih =>
+-    -- Inductive case: head :: tail
+-    constructor
+-    · -- Forward: allM = some true → forall holds
+-      intro h_allM
+-      intro x hx
+-      -- allM definition: bind p head with tail
+-      simp [allM] at h_allM
+-      cases hp : p head with
+-      | none =>
+-        -- If p head = none, allM returns none (contradiction)
+-        simp [hp] at h_allM
+-      | some b =>
+-        -- If p head = some b, check b
+-        simp [hp] at h_allM
+-        cases b
+-        · -- If b = false, allM returns some false (contradiction)
+-          simp at h_allM
+-        · -- If b = true, allM continues with tail
+-          -- h_allM : tail.allM p = some true
+-          -- Now split on whether x = head or x ∈ tail
+-          cases hx with
+-          | head =>
+-            -- x = head, use hp : p head = some true
+-            exact hp
+-          | tail _ hx_tail =>
+-            -- x ∈ tail, use IH
+-            exact (ih.mp h_allM) x hx_tail
+-    · -- Backward: forall holds → allM = some true
+-      intro h_forall
+-      -- Get p head = some true from forall
+-      have hp : p head = some true := h_forall head (by simp)
+-      -- Get tail.allM p = some true from IH
+-      have h_tail : tail.allM p = some true := by
+-        apply ih.mpr
+-        intro y hy
+-        exact h_forall y (by simp [hy])
+-      -- Now compute allM
+-      simp [allM, hp, h_tail]
++    cases h : p head with
++    | none => simp [h]
++    | some b => cases b <;> simp [h, ih]
+ 
+ /-! ## Corollary: Membership Extraction -/
+ 
+@@ -101,9 +62,7 @@
+ -/
+ theorem allM_congr {α} {p q : α → Option Bool} (h : ∀ x, p x = q x) (xs : List α) :
+     xs.allM p = xs.allM q := by
+-  induction xs with
+-  | nil => simp [allM]
+-  | cons x xs ih => simp [allM, h x, ih]
++  rw [funext h]
+ 
+ end List
+ 

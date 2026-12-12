@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.CausalDirectionIdentifiability
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.CausalDirectionIdentifiability
 
 /-!
 # Causal-direction selection by fitted interventional energy
@@ -16,6 +18,8 @@ deleted by `do(X)`, so its remaining root-`Y` score cannot fit the dependence.
 On any excited finite design, the minimized forward score is strictly lower
 exactly when `covXY != 0`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 namespace PositiveBivariateCovariance

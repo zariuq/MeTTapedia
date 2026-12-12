@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Logic.PrivilegedView
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueLists
+module
+
+public import Mettapedia.GSLT.Logic.PrivilegedView
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueLists
+import all Init.Prelude
 
 /-!
 # The canonical head: which branch a match takes
@@ -101,6 +104,9 @@ and what a match does with it. The intensional face enters through typing, which
 terms reach a constructor; the extensional face separates the constructors in the domain reading
 (`ctor_not_equal_ctor`, with `nil_not_equal_cons` and `leaf_not_equal_node` as instances).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

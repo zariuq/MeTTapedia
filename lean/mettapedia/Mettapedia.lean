@@ -1,32 +1,34 @@
-import Mettapedia.Algorithms.Retrieval.BatchedQueryMerge
-import Mettapedia.Machines.Resources.CappedAdmission
-import Mettapedia.Languages.GuardedAtomRule
-import Mettapedia.Languages.MeTTa.PrimeComparisons.StudyBuild
-import Mettapedia.Languages.FiniteChoice
-import Mettapedia.Machines.Cursor.SharedFactorCost
-import Mettapedia.Machines.Cursor.ProducerOccurrenceLog
-import Mettapedia.Languages.MeTTa.PeTTa.TableReuse
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.TypeTheory.Models.RevisionedFamilies
-import Mettapedia.Languages.LazyArithPair.Semantics
-import Mettapedia.Logic.ProofSearch
-import Mettapedia.Logic.Function.EventualStability
-import Mettapedia.Machines.DeterministicTail
-import Mettapedia.Machines.FinitePullProducer
-import Mettapedia.Machines.RememberedSetTrace
-import Mettapedia.Data.List.OrderedOccurrenceCursor
-import Mettapedia.Logic.Unification.BinaryPatternViews
-import Mettapedia.GSLT.Core.OrderedQueryCompilation
-import Mettapedia.GSLT.LanguageDef.GroundDenseQueryCompilation
-import Mettapedia.Logic.Query.Coverage
-import Mettapedia.Logic.Query.MultisetAscription
-import Mettapedia.OSLF.Framework.ReductionViewIndexedModalities
-import Mettapedia.OSLF.Framework.GeneratedDependentNativeQualification
-import Mettapedia.OSLF.Framework.OrdinaryFoundation
-import Mettapedia.TypeTheory.UniverseLevel.ZFSetInterpretation
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory
-import Mettapedia.TypeTheory.CompositionalRelationLifting
-import Mettapedia.TypeTheory.AccessibleRecursion
+module
+
+public import Mettapedia.Algorithms.Retrieval.BatchedQueryMerge
+public import Mettapedia.Machines.Resources.CappedAdmission
+public import Mettapedia.Languages.GuardedAtomRule
+public import Mettapedia.Languages.MeTTa.PrimeComparisons.StudyBuild
+public import Mettapedia.Languages.FiniteChoice
+public import Mettapedia.Machines.Cursor.SharedFactorCost
+public import Mettapedia.Machines.Cursor.ProducerOccurrenceLog
+public import Mettapedia.Languages.MeTTa.PeTTa.TableReuse
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.TypeTheory.Models.RevisionedFamilies
+public import Mettapedia.Languages.LazyArithPair.Semantics
+public import Mettapedia.Logic.ProofSearch
+public import Mettapedia.Logic.Function.EventualStability
+public import Mettapedia.Machines.DeterministicTail
+public import Mettapedia.Machines.FinitePullProducer
+public import Mettapedia.Machines.RememberedSetTrace
+public import Mettapedia.Data.List.OrderedOccurrenceCursor
+public import Mettapedia.Logic.Unification.BinaryPatternViews
+public import Mettapedia.GSLT.Core.OrderedQueryCompilation
+public import Mettapedia.GSLT.LanguageDef.GroundDenseQueryCompilation
+public import Mettapedia.Logic.Query.Coverage
+public import Mettapedia.Logic.Query.MultisetAscription
+public import Mettapedia.OSLF.Framework.ReductionViewIndexedModalities
+public import Mettapedia.OSLF.Framework.GeneratedDependentNativeQualification
+public import Mettapedia.OSLF.Framework.OrdinaryFoundation
+public import Mettapedia.TypeTheory.UniverseLevel.ZFSetInterpretation
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory
+public import Mettapedia.TypeTheory.CompositionalRelationLifting
+public import Mettapedia.TypeTheory.AccessibleRecursion
 /-
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -57,47 +59,47 @@ inspired by Wikipedia's breadth and Metamath's rigor.
 
 -- Graph Theory: Mathlib-facing declarative foundations and proved
 -- Hamiltonicity degree conditions.
-import Mettapedia.GraphTheory.Basic
-import Mettapedia.GraphTheory.Hamiltonicity
-import Mettapedia.GraphTheory.Representation
-import Mettapedia.GraphTheory.Walk
-import Mettapedia.GraphTheory.FiniteReachability
-import Mettapedia.GraphTheory.RotationSystem
-import Mettapedia.GraphTheory.EdgeColoring.Tables
-import Mettapedia.GraphTheory.EdgeColoring.IncompletableTrail
-import Mettapedia.GraphTheory.OddDegree
-import Mettapedia.GraphTheory.Metric
-import Mettapedia.GraphTheory.Bipartite
-import Mettapedia.GraphTheory.MaxCut
-import Mettapedia.GraphTheory.PathsCycles
-import Mettapedia.GraphTheory.Connectivity
-import Mettapedia.GraphTheory.Trees
-import Mettapedia.GraphTheory.Minors
-import Mettapedia.GraphTheory.Euler
-import Mettapedia.GraphTheory.Infinite
-import Mettapedia.GraphTheory.Ramsey
-import Mettapedia.GraphTheory.Matching
-import Mettapedia.GraphTheory.Mycielski
-import Mettapedia.GraphTheory.GreedyColoring
+public import Mettapedia.GraphTheory.Basic
+public import Mettapedia.GraphTheory.Hamiltonicity
+public import Mettapedia.GraphTheory.Representation
+public import Mettapedia.GraphTheory.Walk
+public import Mettapedia.GraphTheory.FiniteReachability
+public import Mettapedia.GraphTheory.RotationSystem
+public import Mettapedia.GraphTheory.EdgeColoring.Tables
+public import Mettapedia.GraphTheory.EdgeColoring.IncompletableTrail
+public import Mettapedia.GraphTheory.OddDegree
+public import Mettapedia.GraphTheory.Metric
+public import Mettapedia.GraphTheory.Bipartite
+public import Mettapedia.GraphTheory.MaxCut
+public import Mettapedia.GraphTheory.PathsCycles
+public import Mettapedia.GraphTheory.Connectivity
+public import Mettapedia.GraphTheory.Trees
+public import Mettapedia.GraphTheory.Minors
+public import Mettapedia.GraphTheory.Euler
+public import Mettapedia.GraphTheory.Infinite
+public import Mettapedia.GraphTheory.Ramsey
+public import Mettapedia.GraphTheory.Matching
+public import Mettapedia.GraphTheory.Mycielski
+public import Mettapedia.GraphTheory.GreedyColoring
 
 -- Combinatorics
-import Mettapedia.Combinatorics
+public import Mettapedia.Combinatorics
 
 -- Group Theory
-import Mettapedia.GroupTheory
+public import Mettapedia.GroupTheory
 
 -- Probability Theory
-import Mettapedia.ProbabilityTheory.Basic
-import Mettapedia.ProbabilityTheory.MarkovChain
-import Mettapedia.ProbabilityTheory.NormalNumbers.Borel
-import Mettapedia.Algorithms.Retrieval
-import Mettapedia.ProbabilityTheory.Moments
-import Mettapedia.ProbabilityTheory.Exchangeability
-import Mettapedia.ProbabilityTheory.Cox
-import Mettapedia.ProbabilityTheory.ImpreciseProbability
-import KnuthSkilling.Overview
-import Mettapedia.ProbabilityTheory.Hypercube.KnuthSkilling
-import Mettapedia.ProbabilityTheory.OptimalTransport
+public import Mettapedia.ProbabilityTheory.Basic
+public import Mettapedia.ProbabilityTheory.MarkovChain
+public import Mettapedia.ProbabilityTheory.NormalNumbers.Borel
+public import Mettapedia.Algorithms.Retrieval
+public import Mettapedia.ProbabilityTheory.Moments
+public import Mettapedia.ProbabilityTheory.Exchangeability
+public import Mettapedia.ProbabilityTheory.Cox
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability
+public import KnuthSkilling.Overview
+public import Mettapedia.ProbabilityTheory.Hypercube.KnuthSkilling
+public import Mettapedia.ProbabilityTheory.OptimalTransport
 
 -- Probability Theory: outside-closure cluster promoted to the verified core at
 -- Lean 4.31.  Each module below compiles cleanly, is genuinely `sorry`-free, and
@@ -105,33 +107,33 @@ import Mettapedia.ProbabilityTheory.OptimalTransport
 -- (Modules in this cluster with genuine 4.31 proof-level breakage are NOT imported
 --  anywhere yet — they stay outside-closure pending repair; they cannot enter the
 --  WIP tier either, since that tier must still compile error-free.)
-import Mettapedia.ProbabilityTheory.CommonFoundations
-import Mettapedia.ProbabilityTheory.Common.CombinationRule
-import Mettapedia.ProbabilityTheory.Common.Lattice
-import Mettapedia.ProbabilityTheory.Common.LatticeSummation
-import Mettapedia.ProbabilityTheory.Structures.Valuation.Basic
-import Mettapedia.ProbabilityTheory.Foundations.Distributions.ProbDist
-import Mettapedia.ProbabilityTheory.MeasureBridge
-import Mettapedia.ProbabilityTheory.Unified
-import Mettapedia.ProbabilityTheory.BayesianNetworks.CPTLearning
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparation
-import Mettapedia.ProbabilityTheory.BayesianNetworks.MessagePassingSchedule
-import Mettapedia.ProbabilityTheory.BayesianNetworks.MessagePassingLiterature
-import Mettapedia.ProbabilityTheory.FreeProbability.NoncrossingPartitions
-import Mettapedia.ProbabilityTheory.FreeProbability.NoncrossingPairings
-import Mettapedia.ProbabilityTheory.HigherOrderProbability.GiryMonad
-import Mettapedia.ProbabilityTheory.HigherOrderProbability.KyburgFlattening
-import Mettapedia.ProbabilityTheory.QuantumProbability
-import Mettapedia.ProbabilityTheory.FiniteGuessing
-import Mettapedia.ProbabilityTheory.StoppedObservationGSLT
-import Mettapedia.ProbabilityTheory.AccruedStoppingCost
-import Mettapedia.ProbabilityTheory.Hypercube.CentralQuestionCounterexample
-import Mettapedia.ProbabilityTheory.Hypercube.Examples
-import Mettapedia.ProbabilityTheory.Hypercube.NovelTheories
-import Mettapedia.ProbabilityTheory.Hypercube.OperationalSemantics
-import Mettapedia.ProbabilityTheory.Hypercube.PLNEvidencePointer
-import Mettapedia.ProbabilityTheory.Hypercube.StayWellsConstruction
-import Mettapedia.ProbabilityTheory.Hypercube.UnifiedTheory
+public import Mettapedia.ProbabilityTheory.CommonFoundations
+public import Mettapedia.ProbabilityTheory.Common.CombinationRule
+public import Mettapedia.ProbabilityTheory.Common.Lattice
+public import Mettapedia.ProbabilityTheory.Common.LatticeSummation
+public import Mettapedia.ProbabilityTheory.Structures.Valuation.Basic
+public import Mettapedia.ProbabilityTheory.Foundations.Distributions.ProbDist
+public import Mettapedia.ProbabilityTheory.MeasureBridge
+public import Mettapedia.ProbabilityTheory.Unified
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.CPTLearning
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparation
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.MessagePassingSchedule
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.MessagePassingLiterature
+public import Mettapedia.ProbabilityTheory.FreeProbability.NoncrossingPartitions
+public import Mettapedia.ProbabilityTheory.FreeProbability.NoncrossingPairings
+public import Mettapedia.ProbabilityTheory.HigherOrderProbability.GiryMonad
+public import Mettapedia.ProbabilityTheory.HigherOrderProbability.KyburgFlattening
+public import Mettapedia.ProbabilityTheory.QuantumProbability
+public import Mettapedia.ProbabilityTheory.FiniteGuessing
+public import Mettapedia.ProbabilityTheory.StoppedObservationGSLT
+public import Mettapedia.ProbabilityTheory.AccruedStoppingCost
+public import Mettapedia.ProbabilityTheory.Hypercube.CentralQuestionCounterexample
+public import Mettapedia.ProbabilityTheory.Hypercube.Examples
+public import Mettapedia.ProbabilityTheory.Hypercube.NovelTheories
+public import Mettapedia.ProbabilityTheory.Hypercube.OperationalSemantics
+public import Mettapedia.ProbabilityTheory.Hypercube.PLNEvidencePointer
+public import Mettapedia.ProbabilityTheory.Hypercube.StayWellsConstruction
+public import Mettapedia.ProbabilityTheory.Hypercube.UnifiedTheory
 
 -- Previously-held-back ProbabilityTheory cluster, repaired in place for Lean 4.31 and
 -- now folded in.  The breakage was the mechanical transparency set: `simp`/`simpa`
@@ -144,539 +146,540 @@ import Mettapedia.ProbabilityTheory.Hypercube.UnifiedTheory
 -- KnuthSkilling-external `FactorGraph`/`Valuation` in the `KSFactorGraph` bridge.
 -- The three aggregators pull in the whole repaired Bayesian-network / belief-function /
 -- hypercube-semantics subtrees transitively.
-import Mettapedia.ProbabilityTheory.AssociativityTheorem
-import Mettapedia.ProbabilityTheory.BayesianNetworks
-import Mettapedia.ProbabilityTheory.BeliefFunctions
-import Mettapedia.ProbabilityTheory.Hypercube
-import Mettapedia.GSLT.Compilation.FiniteInference.MeasuredMarkovPassage
-import Mettapedia.ProbabilityTheory.QuantumProbability.RepeatedDetectionControls
-import Mettapedia.GSLT.Compilation.FiniteInference.FocalFirstPassage
-import Mettapedia.GSLT.Compilation.FiniteInference.GaussianFirstPassage
-import Mettapedia.GSLT.Compilation.FiniteInference.RectangularReach
-import Mettapedia.GSLT.Compilation.FiniteInference.RetryProcess
-import Mettapedia.GSLT.Compilation.FiniteInference.ReachableFirstPassage
-import Mettapedia.GSLT.Compilation.FiniteInference.MullerObservationLaw
-import Mettapedia.GSLT.Compilation.FiniteInference.TemporalVerdictControls
-import Mettapedia.GSLT.Compilation.FiniteInference.EndedStochasticObservation
-import Mettapedia.GSLT.Compilation.FiniteInference.RecurrenceControls
-import Mettapedia.GSLT.Compilation.FiniteInference.RectangularStopping
-import Mettapedia.ProbabilityTheory.UnifiedProbabilityBridge
+public import Mettapedia.ProbabilityTheory.AssociativityTheorem
+public import Mettapedia.ProbabilityTheory.BayesianNetworks
+public import Mettapedia.ProbabilityTheory.BeliefFunctions
+public import Mettapedia.ProbabilityTheory.Hypercube
+public import Mettapedia.GSLT.Compilation.FiniteInference.MeasuredMarkovPassage
+public import Mettapedia.ProbabilityTheory.QuantumProbability.RepeatedDetectionControls
+public import Mettapedia.GSLT.Compilation.FiniteInference.FocalFirstPassage
+public import Mettapedia.GSLT.Compilation.FiniteInference.GaussianFirstPassage
+public import Mettapedia.GSLT.Compilation.FiniteInference.RectangularReach
+public import Mettapedia.GSLT.Compilation.FiniteInference.RetryProcess
+public import Mettapedia.GSLT.Compilation.FiniteInference.ReachableFirstPassage
+public import Mettapedia.GSLT.Compilation.FiniteInference.MullerObservationLaw
+public import Mettapedia.GSLT.Compilation.FiniteInference.TemporalVerdictControls
+public import Mettapedia.GSLT.Compilation.FiniteInference.EndedStochasticObservation
+public import Mettapedia.GSLT.Compilation.FiniteInference.RecurrenceControls
+public import Mettapedia.GSLT.Compilation.FiniteInference.RectangularStopping
+public import Mettapedia.ProbabilityTheory.UnifiedProbabilityBridge
 
 -- Measure Theory
-import Mettapedia.MeasureTheory.FromSymmetry
-import Mettapedia.MeasureTheory.Integration
+public import Mettapedia.MeasureTheory.FromSymmetry
+public import Mettapedia.MeasureTheory.Integration
 
 -- Quantum Theory
-import Mettapedia.QuantumTheory.FromSymmetry
+public import Mettapedia.QuantumTheory.FromSymmetry
 
 -- Algebra
-import Mettapedia.Algebra.PrimeDecomposition
-import Mettapedia.Algebra.QuantaleWeakness
-import Mettapedia.Algebra.TemporalQuantale
-import Mettapedia.Algebra.Collections.Folds
-import Mettapedia.Algebra.Collections.Rest
-import Mettapedia.Algebra.AsymptoticSpectrum.Tables
-import Mettapedia.Algebra.AsymptoticSpectrum.Freshness
-import Mettapedia.Algebra.AsymptoticSpectrum.LatentContexts
-import Mettapedia.Algebra.AsymptoticSpectrum.Flattening
-import Mettapedia.Algebra.AsymptoticSpectrum.Prices
-import Mettapedia.Algebra.AsymptoticSpectrum.Spectrum
-import Mettapedia.Algebra.AsymptoticSpectrum.Inference
-import Mettapedia.Algebra.AsymptoticSpectrum.Euclidean
-import Mettapedia.Algebra.Collections.Unification
-import Mettapedia.Algebra.Collections.CanonicalForm
-import Mettapedia.Algebra.Collections.SupportObservation
-import Mettapedia.Algebra.QuadraticAlgebras
-import Mettapedia.GSLT.LanguageDef.HyperoperationModule
+public import Mettapedia.Algebra.PrimeDecomposition
+public import Mettapedia.Algebra.QuantaleWeakness
+public import Mettapedia.Algebra.TemporalQuantale
+public import Mettapedia.Algebra.Collections.Folds
+public import Mettapedia.Algebra.Collections.Rest
+public import Mettapedia.Algebra.AsymptoticSpectrum.Tables
+public import Mettapedia.Algebra.AsymptoticSpectrum.Freshness
+public import Mettapedia.Algebra.AsymptoticSpectrum.LatentContexts
+public import Mettapedia.Algebra.AsymptoticSpectrum.Flattening
+public import Mettapedia.Algebra.AsymptoticSpectrum.Prices
+public import Mettapedia.Algebra.AsymptoticSpectrum.Spectrum
+public import Mettapedia.Algebra.AsymptoticSpectrum.Inference
+public import Mettapedia.Algebra.AsymptoticSpectrum.Euclidean
+public import Mettapedia.Algebra.Collections.Unification
+public import Mettapedia.Algebra.Collections.CanonicalForm
+public import Mettapedia.Algebra.Collections.SupportObservation
+public import Mettapedia.Algebra.QuadraticAlgebras
+public import Mettapedia.GSLT.LanguageDef.HyperoperationModule
 
 -- Category Theory (Hypercube/OSLF framework for quantales)
-import Mettapedia.CategoryTheory.FuzzyFrame
-import Mettapedia.CategoryTheory.NondeterminismProbability
-import Mettapedia.CategoryTheory.SchedulerResolution
-import Mettapedia.CategoryTheory.LambdaTheory
-import Mettapedia.CategoryTheory.PLNInstance
-import Mettapedia.PLN.Bridges.CategoryTheory.EvidenceFibration
-import Mettapedia.CategoryTheory.PLNTerms
-import Mettapedia.CategoryTheory.ModalTypes
-import Mettapedia.CategoryTheory.Hypercube
-import Mettapedia.CategoryTheory.PLNSemiringQuantale
-import Mettapedia.CategoryTheory.GeneralizedOpenMaps
+public import Mettapedia.CategoryTheory.FuzzyFrame
+public import Mettapedia.CategoryTheory.NondeterminismProbability
+public import Mettapedia.CategoryTheory.SchedulerResolution
+public import Mettapedia.CategoryTheory.LambdaTheory
+public import Mettapedia.CategoryTheory.PLNInstance
+public import Mettapedia.PLN.Bridges.CategoryTheory.EvidenceFibration
+public import Mettapedia.CategoryTheory.PLNTerms
+public import Mettapedia.CategoryTheory.ModalTypes
+public import Mettapedia.CategoryTheory.Hypercube
+public import Mettapedia.CategoryTheory.PLNSemiringQuantale
+public import Mettapedia.CategoryTheory.GeneralizedOpenMaps
 
 -- Information theory (combinatorial bounds)
-import Mettapedia.InformationTheory.BinomialEntropy
-import Mettapedia.InformationTheory.RelationStoreFloors
-import Mettapedia.InformationTheory.RelationStoreKolmogorov
-import Mettapedia.InformationTheory.RelationStorePrefixFloor
-import Mettapedia.InformationTheory.RelationStoreRentOrBuy
-import Mettapedia.InformationTheory.RelationStoreVariantKeys
-import Mettapedia.InformationTheory.RelationStoreEliasFano
+public import Mettapedia.InformationTheory.BinomialEntropy
+public import Mettapedia.InformationTheory.RelationStoreFloors
+public import Mettapedia.InformationTheory.RelationStoreKolmogorov
+public import Mettapedia.InformationTheory.RelationStorePrefixFloor
+public import Mettapedia.InformationTheory.RelationStoreRentOrBuy
+public import Mettapedia.InformationTheory.RelationStoreVariantKeys
+public import Mettapedia.InformationTheory.RelationStoreEliasFano
 
 -- Machine learning
-import Mettapedia.MachineLearning
+public import Mettapedia.MachineLearning
 
 -- Computability
-import Mettapedia.Computability.KolmogorovComplexity.Basic
+public import Mettapedia.Computability.KolmogorovComplexity.Basic
 -- import Mettapedia.Computability.KolmogorovComplexity.Prefix  -- WIP (Phase 2)
 
 -- Arithmetical Hierarchy (Grain of Truth - Phase 1)
-import Mettapedia.Computability.ArithmeticalHierarchy.Basic
-import Mettapedia.Computability.ArithmeticalHierarchy.Closure
-import Mettapedia.Computability.ArithmeticalHierarchy.PolicyEncoding
-import Mettapedia.Computability.ArithmeticalHierarchy.PolicyClasses
+public import Mettapedia.Computability.ArithmeticalHierarchy.Basic
+public import Mettapedia.Computability.ArithmeticalHierarchy.Closure
+public import Mettapedia.Computability.ArithmeticalHierarchy.PolicyEncoding
+public import Mettapedia.Computability.ArithmeticalHierarchy.PolicyClasses
 
 -- OSLF (Operational Semantics of Lambda-based Formalisms)
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PresentMoment
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PresentMoment
 -- Derived replication/restriction operational layer.  Repaired for the Lean
 -- 4.31 `simp`/`dsimp`-at-`.reducible` transparency change (`simpa using! h` for
 -- defeq-but-not-reducibly-equal match/`congrFun` closers; the `CoreCanonical`
 -- conservativity bridge — `CoreCanonical p := hasDerivedHead p = false` — closed
 -- by `subst; exact` instead of relying on `simp` to unfold the plain `def`).
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.FreshAllocation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.FreshAllocationGuessing
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.FreshAllocation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.FreshAllocationGuessing
 
 -- Taxonomy migration ledger
-import Mettapedia.TaxonomyMigrationLedger
+public import Mettapedia.TaxonomyMigrationLedger
 
 -- Knowledge representation
-import Mettapedia.KR
+public import Mettapedia.KR
 
 -- Logic
-import Mettapedia.Logic.Relation.Normalization
-import Mettapedia.Logic.Relation.NormalizationExamples
-import Mettapedia.Logic.Relation.PathConfluence
-import Mettapedia.Logic.Relation.PathConfluenceExamples
-import Mettapedia.Logic.Relation.DecodedPath
-import Mettapedia.Logic.Relation.FiniteReachability
-import Mettapedia.Logic.Prolog
-import Mettapedia.Logic.Relation.NormalFormDecision
-import Mettapedia.Logic.Relation.CommutativeTerms
-import Mettapedia.Logic.Relation.SchematicPresentation
-import Mettapedia.Logic.WorldModel
-import Mettapedia.Logic.EvidenceKinds
-import Mettapedia.Logic.MarkovLogicIndividuationBridge
-import Mettapedia.Logic.MarkovLogicLocalQueryApproximation
-import Mettapedia.Logic.GunkyMereology
-import Mettapedia.Logic.StoneGunkDuality
-import Mettapedia.Logic.Metaphysics
-import Mettapedia.Logic.Arithmetic
-import Mettapedia.Logic.LawsOfForm
-import Mettapedia.Logic.TheoryModel
-import Mettapedia.Logic.GrothendieckInstitution
-import Mettapedia.Logic.InstitutionBorrowing
-import Mettapedia.Logic.TheoroidalComorphism
-import Mettapedia.Logic.HOL.PropositionalSliceRoutes
-import Mettapedia.GSLT.LanguageDef.TheoryGraphProofTransport
-import Mettapedia.Logic.Diagonal
-import Mettapedia.Logic.Propositions
-import Mettapedia.Logic.NonPerception
-import Mettapedia.Logic.NonPerception.Instances
-import Mettapedia.GSLT.LanguageDef.BootstrapCell
-import Mettapedia.UniversalAI.SolomonoffPrior
-import Mettapedia.UniversalAI.UniversalMachineBoundary
-import Mettapedia.UniversalAI.IncrementalCompressionBridge
-import Mettapedia.UniversalAI.OpenEndedCompressionBridge
-import Mettapedia.Computability.KolmogorovComplexity.KraftChaitinStream
-import Mettapedia.Computability.KolmogorovComplexity.KraftChaitinEffective
-import Mettapedia.Computability.KolmogorovComplexity.SaturatedKraftChaitin
-import Mettapedia.Computability.KolmogorovComplexity.DyadicThresholdCoding
-import Mettapedia.Computability.KolmogorovComplexity.DiscreteSemimeasureCoding
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalOutputSemimeasure
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalLowerChainRule
-import Mettapedia.Computability.KolmogorovComplexity.EffectiveConditionalChainRule
-import Mettapedia.Computability.KolmogorovComplexity.EffectiveContainmentRepair
-import Mettapedia.UniversalAI.SolomonoffInduction
-import Mettapedia.UniversalAI.SolomonoffMeasure
-import Mettapedia.UniversalAI.UniversalPrediction
-import Mettapedia.PLN.TruthValues.PLNDistributional
-import Mettapedia.PLN.RuleFamilies.Temporal
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNFrechetBounds
-import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.PLNQuantaleConnection
-import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.PLNQuantaleDivergence
-import Mettapedia.PLN.Bridges.CategoryTheory.PLNEnrichedCategory
-import Mettapedia.PLN.Bridges.KR
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.Evidence.PLN_KS_Bridge
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionComposition
-import Mettapedia.CategoryTheory.GeneralizedOpenMaps.Weighted
-import Mettapedia.OSLF.Bridges.CategoryTheory.OpenMap
-import Mettapedia.OSLF.Bridges.CategoryTheory.OpenMapRegression
-import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelFOL
-import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompleteness
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCompletenessControls
-import Mettapedia.PLN.Bridges.HOL.DefinableCuts.CountingControls
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelFOLCompleteness
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelSetTheoryBridge
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelSetTheoryBridgeRegression
-import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelTwoSortBridge
-import Mettapedia.PLN.WorldModel.WorldModelInstitution
-import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelHyperdoctrine
-import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelCategoricalBridge
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelNeighborhoodConsequence
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeCompleteness
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeCompletenessControls
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeNeighborhoodEmbedding
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeNeighborhoodCanonical
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeWeighted
-import Mettapedia.KR.ConceptGeometry.AbstractInheritance
-import Mettapedia.KR.ConceptGeometry.Bridges
-import Mettapedia.NARS
-import Mettapedia.Evidence
-import Mettapedia.Cybernetics
-import Mettapedia.Enactive
-import Mettapedia.FoundationalMeaning.Autonomy
-import Mettapedia.FoundationalMeaning.ReflectionByEvidence
-import Mettapedia.PLN.WorldModel.Experiment
+public import Mettapedia.Logic.Relation.Normalization
+public import Mettapedia.Logic.Relation.NormalizationExamples
+public import Mettapedia.Logic.Relation.PathConfluence
+public import Mettapedia.Logic.Relation.PathConfluenceExamples
+public import Mettapedia.Logic.Relation.DecodedPath
+public import Mettapedia.Logic.Relation.FiniteReachability
+public import Mettapedia.Logic.Relation.ReachabilitySummary
+public import Mettapedia.Logic.Prolog
+public import Mettapedia.Logic.Relation.NormalFormDecision
+public import Mettapedia.Logic.Relation.CommutativeTerms
+public import Mettapedia.Logic.Relation.SchematicPresentation
+public import Mettapedia.Logic.WorldModel
+public import Mettapedia.Logic.EvidenceKinds
+public import Mettapedia.Logic.MarkovLogicIndividuationBridge
+public import Mettapedia.Logic.MarkovLogicLocalQueryApproximation
+public import Mettapedia.Logic.GunkyMereology
+public import Mettapedia.Logic.StoneGunkDuality
+public import Mettapedia.Logic.Metaphysics
+public import Mettapedia.Logic.Arithmetic
+public import Mettapedia.Logic.LawsOfForm
+public import Mettapedia.Logic.TheoryModel
+public import Mettapedia.Logic.GrothendieckInstitution
+public import Mettapedia.Logic.InstitutionBorrowing
+public import Mettapedia.Logic.TheoroidalComorphism
+public import Mettapedia.Logic.HOL.PropositionalSliceRoutes
+public import Mettapedia.GSLT.LanguageDef.TheoryGraphProofTransport
+public import Mettapedia.Logic.Diagonal
+public import Mettapedia.Logic.Propositions
+public import Mettapedia.Logic.NonPerception
+public import Mettapedia.Logic.NonPerception.Instances
+public import Mettapedia.GSLT.LanguageDef.BootstrapCell
+public import Mettapedia.UniversalAI.SolomonoffPrior
+public import Mettapedia.UniversalAI.UniversalMachineBoundary
+public import Mettapedia.UniversalAI.IncrementalCompressionBridge
+public import Mettapedia.UniversalAI.OpenEndedCompressionBridge
+public import Mettapedia.Computability.KolmogorovComplexity.KraftChaitinStream
+public import Mettapedia.Computability.KolmogorovComplexity.KraftChaitinEffective
+public import Mettapedia.Computability.KolmogorovComplexity.SaturatedKraftChaitin
+public import Mettapedia.Computability.KolmogorovComplexity.DyadicThresholdCoding
+public import Mettapedia.Computability.KolmogorovComplexity.DiscreteSemimeasureCoding
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalOutputSemimeasure
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalLowerChainRule
+public import Mettapedia.Computability.KolmogorovComplexity.EffectiveConditionalChainRule
+public import Mettapedia.Computability.KolmogorovComplexity.EffectiveContainmentRepair
+public import Mettapedia.UniversalAI.SolomonoffInduction
+public import Mettapedia.UniversalAI.SolomonoffMeasure
+public import Mettapedia.UniversalAI.UniversalPrediction
+public import Mettapedia.PLN.TruthValues.PLNDistributional
+public import Mettapedia.PLN.RuleFamilies.Temporal
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNFrechetBounds
+public import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.PLNQuantaleConnection
+public import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.PLNQuantaleDivergence
+public import Mettapedia.PLN.Bridges.CategoryTheory.PLNEnrichedCategory
+public import Mettapedia.PLN.Bridges.KR
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.Evidence.PLN_KS_Bridge
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionComposition
+public import Mettapedia.CategoryTheory.GeneralizedOpenMaps.Weighted
+public import Mettapedia.OSLF.Bridges.CategoryTheory.OpenMap
+public import Mettapedia.OSLF.Bridges.CategoryTheory.OpenMapRegression
+public import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelFOL
+public import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCompleteness
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCompletenessControls
+public import Mettapedia.PLN.Bridges.HOL.DefinableCuts.CountingControls
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelFOLCompleteness
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelSetTheoryBridge
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelSetTheoryBridgeRegression
+public import Mettapedia.PLN.Bridges.Languages.WorldModel.PLNWorldModelTwoSortBridge
+public import Mettapedia.PLN.WorldModel.WorldModelInstitution
+public import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelHyperdoctrine
+public import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelCategoricalBridge
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelNeighborhoodConsequence
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeCompleteness
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeCompletenessControls
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeNeighborhoodEmbedding
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeNeighborhoodCanonical
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeWeighted
+public import Mettapedia.KR.ConceptGeometry.AbstractInheritance
+public import Mettapedia.KR.ConceptGeometry.Bridges
+public import Mettapedia.NARS
+public import Mettapedia.Evidence
+public import Mettapedia.Cybernetics
+public import Mettapedia.Enactive
+public import Mettapedia.FoundationalMeaning.Autonomy
+public import Mettapedia.FoundationalMeaning.ReflectionByEvidence
+public import Mettapedia.PLN.WorldModel.Experiment
 -- PLN confidence/strength/ITV characterization tower (finite + infinite:
 -- Ising/Gibbs/DLR and i.i.d. de Finetti).  `PLNTruthTheoryIndex` is the
 -- proof-carrying crown index (headline package `plnTruthTheoryPackage`).
-import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex
+public import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex
 
 -- Universal AI (Hutter Chapters 2-7)
-import Mettapedia.UniversalAI.SimplicityUncertainty
-import Mettapedia.UniversalAI.BayesianAgents
-import Mettapedia.UniversalAI.OptimalityBoundary
-import Mettapedia.UniversalAI.ProblemClasses
-import Mettapedia.UniversalAI.TimeBoundedAIXI
-import Mettapedia.UniversalAI.Omega
+public import Mettapedia.UniversalAI.SimplicityUncertainty
+public import Mettapedia.UniversalAI.BayesianAgents
+public import Mettapedia.UniversalAI.OptimalityBoundary
+public import Mettapedia.UniversalAI.ProblemClasses
+public import Mettapedia.UniversalAI.TimeBoundedAIXI
+public import Mettapedia.UniversalAI.Omega
 
 -- Value Under Ignorance (Wyeth & Hutter 2025)
-import Mettapedia.UniversalAI.ValueUnderIgnorance
+public import Mettapedia.UniversalAI.ValueUnderIgnorance
 
 -- Multi-Agent RL Framework (Grain of Truth - Phase 2)
-import Mettapedia.UniversalAI.MultiAgent.JointActions
-import Mettapedia.UniversalAI.MultiAgent.Environment
-import Mettapedia.UniversalAI.MultiAgent.Policy
-import Mettapedia.UniversalAI.MultiAgent.Value
-import Mettapedia.UniversalAI.MultiAgent.BestResponse
-import Mettapedia.UniversalAI.MultiAgent.Nash
-import Mettapedia.UniversalAI.MultiAgent.Examples
-import Mettapedia.UniversalAI.MultiAgent.TwoActionGames
+public import Mettapedia.UniversalAI.MultiAgent.JointActions
+public import Mettapedia.UniversalAI.MultiAgent.Environment
+public import Mettapedia.UniversalAI.MultiAgent.Policy
+public import Mettapedia.UniversalAI.MultiAgent.Value
+public import Mettapedia.UniversalAI.MultiAgent.BestResponse
+public import Mettapedia.UniversalAI.MultiAgent.Nash
+public import Mettapedia.UniversalAI.MultiAgent.Examples
+public import Mettapedia.UniversalAI.MultiAgent.TwoActionGames
 
 -- Brouwer's fixed-point theorem for cubes, by Kuhn's combinatorial lemma
-import Mettapedia.Combinatorics.Kuhn.Parity
-import Mettapedia.Combinatorics.Kuhn.Operational
-import Mettapedia.Topology.BrouwerCube
+public import Mettapedia.Combinatorics.Kuhn.Parity
+public import Mettapedia.Combinatorics.Kuhn.Operational
+public import Mettapedia.Topology.BrouwerCube
 
 -- Reflective oracles (Fallenstein, Taylor & Christiano; Leike, Taylor & Fallenstein)
-import Mettapedia.UniversalAI.ReflectiveOracles.Basic
-import Mettapedia.UniversalAI.ReflectiveOracles.FixedPoints
-import Mettapedia.UniversalAI.ReflectiveOracles.Controls
-import Mettapedia.UniversalAI.ReflectiveOracles.Machines
-import Mettapedia.PLN.Bridges.UniversalAI
+public import Mettapedia.UniversalAI.ReflectiveOracles.Basic
+public import Mettapedia.UniversalAI.ReflectiveOracles.FixedPoints
+public import Mettapedia.UniversalAI.ReflectiveOracles.Controls
+public import Mettapedia.UniversalAI.ReflectiveOracles.Machines
+public import Mettapedia.PLN.Bridges.UniversalAI
 
 -- Bayesian learning with a grain of truth (Leike's thesis, Chapters 5 and 7)
-import Mettapedia.UniversalAI.GrainOfTruth.Main
+public import Mettapedia.UniversalAI.GrainOfTruth.Main
 
 -- Bridge (connects geometry to probability/logic)
-import Mettapedia.Bridge.BitVectorEvidence
+public import Mettapedia.Bridge.BitVectorEvidence
 
 -- Languages
-import Mettapedia.Languages.MeTTa
-import Mettapedia.Languages.MeTTa.Translation.HEPeTTaOpenRecursive
-import Mettapedia.Languages.TuringMachine
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryGSLT
-import Mettapedia.Languages.MeTTa.PeTTa.CallGuardNativeKernel
-import Mettapedia.Languages.Megalodon.HenkinTypeFragment
-import Mettapedia.Languages.Megalodon.MathdataProofFormation
-import Mettapedia.Languages.Megalodon.TheoryAdmissionKernel
-import Mettapedia.Languages.Megalodon.TheoryAdmissionSequence
-import Mettapedia.Languages.Megalodon.MathdataMixedSubstitutionBoundary
-import Mettapedia.Languages.Megalodon.HenkinTermInterpretation
-import Mettapedia.Languages.Megalodon.HenkinTermSubstitution
-import Mettapedia.Languages.Megalodon.MathdataTypeFormation
-import Mettapedia.Languages.Megalodon.SourceTypeParameters
-import Mettapedia.Languages.Megalodon.HenkinTermTypeSubstitution
-import Mettapedia.Languages.Megalodon.HenkinEqualityInterpretation
-import Mettapedia.Languages.Megalodon.NativeEqualitySpecialization
-import Mettapedia.Languages.Megalodon.DefinitionEnvironmentBoundary
-import Mettapedia.Languages.Megalodon.HenkinDeltaInterpretation
-import Mettapedia.Languages.Megalodon.HenkinDeltaTyping
-import Mettapedia.Languages.Megalodon.HenkinDeltaSemantics
-import Mettapedia.Languages.Megalodon.NativeDefinitionModel
-import Mettapedia.Languages.Megalodon.NativeSupport
-import Mettapedia.Languages.Megalodon.EnvironmentDependency
-import Mettapedia.Languages.Megalodon.EnvironmentDependencyCheck
-import Mettapedia.Languages.Megalodon.NativeProofEnvironment
-import Mettapedia.Languages.Megalodon.NativeEnvironmentExtensionExamples
-import Mettapedia.Languages.Megalodon.HenkinErasureInversion
-import Mettapedia.Languages.Megalodon.HenkinTermStrengthening
-import Mettapedia.Languages.Megalodon.HenkinNormalizationSemantics
-import Mettapedia.Languages.Megalodon.HenkinNormalizationExamples
-import Mettapedia.Languages.Megalodon.HenkinTransitionInvariantProof
-import Mettapedia.Languages.Megalodon.HenkinProofSoundness
-import Mettapedia.Languages.Megalodon.HenkinProofSoundnessExamples
-import Mettapedia.Languages.Megalodon.HenkinTransitionInvariantImport
-import Mettapedia.Languages.Megalodon.ConversionElaboration
-import Mettapedia.Languages.Megalodon.NormalizationGrowth
-import Mettapedia.Languages.Megalodon.NormalizationSharing
-import Mettapedia.Logic.ProofCheckingResources
-import Mettapedia.Logic.InferenceKernelAtlas
-import Mettapedia.Logic.HOL.Syntax.PartialConstSubstitution
-import Mettapedia.Logic.HOL.ConstantSubstitutionSemantics
-import Mettapedia.Logic.HOL.TypeSubstitutionDerivation
-import Mettapedia.Logic.HOL.ProofSyntaxTypeSubstitution
-import Mettapedia.Logic.HOL.ContextualTrinity
-import Mettapedia.Logic.HOL.BetaNormalization
-import Mettapedia.Logic.HOL.ConversionTiers
-import Mettapedia.Logic.HOL.CheckableFragment
-import Mettapedia.Logic.HOL.Semantics.StandardTransport
-import Mettapedia.Logic.HOL.TermModel.HenkinCompletenessControls
-import Mettapedia.Logic.HOL.HeadlineWitnesses
-import Mettapedia.Logic.DDLPlus.FrameControls
-import Mettapedia.Logic.GovernanceReasoning.DTSControls
-import Mettapedia.Logic.HOL.TwoMembershipModels
-import Mettapedia.Logic.HOL.StandardSemanticsBubbles
-import Mettapedia.Logic.HOL.InstitutionTrinity
-import Mettapedia.Languages.HOLLight.RetainedElaboration
-import Mettapedia.Languages.HOLLight.IntensionalFloor
-import Mettapedia.Logic.HOL.ImpredicativeProofTranslation
-import Mettapedia.Logic.HOL.TypeSubstitutionSemantics
-import Mettapedia.Logic.HOL.TypeSubstitutionCompositionSemantics
-import Mettapedia.Logic.HOL.TypeSubstitutionModelCoherence
-import Mettapedia.Logic.HOL.FullDomainInstitution
-import Mettapedia.Logic.HOL.Semantics.LogicalRelationModel
-import Mettapedia.Logic.HOL.TypeDerivedSignatureExamples
-import Mettapedia.GSLT.LanguageDef.HOLTypeDerivedConsequence
-import Mettapedia.GSLT.LanguageDef.HOLFullDomainTheory
-import Mettapedia.Languages.Megalodon.PreambleFragmentVertical
-import Mettapedia.Languages.Megalodon.PreambleDependencyRestriction
-import Mettapedia.Languages.Megalodon.ReductionBubbleElaboration
-import Mettapedia.Languages.Megalodon.DirectedSearchGradedCheck
-import Mettapedia.Languages.Megalodon.RuleModuleBindings
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.TowerTheoryNode
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.DeclarationFormation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.FormationConversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.BetaPreservation
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.FormationSensitiveMIL
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.FormationSensitiveMILElimination
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.FormationSensitiveMILEliminationIota
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeListDeclarations
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeList
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeListElimination
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeListEliminationPreservation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Examples.FormationSensitiveNativeListEliminationExamples
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeIdentity
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeRelatorElimination
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeRelatorEliminationPreservation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Examples.FormationSensitiveNativeRelatorEliminationExamples
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicParallelSubstitution
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantExpansion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DefinitionalExpansion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.CheckedDefinitionalExpansion
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.TransparentRelatorExtension
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveDelta
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.DefinitionalExpansionExamples
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextConversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SigmaConversionBoundary
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveProjection
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSubjectReduction
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSignaturePreservation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativePreservation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.FormationSensitivePreservationExamples
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveDeclarationSpine
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTelescopeSpine
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.FormationSensitiveDeclarationSpineExamples
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.FormationSensitiveMILArgumentRecovery
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.FormationSensitiveMILIotaPreservation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConversionConservativeExtension
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ConservativeConversion
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionCompletion
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionParallel
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionParallelSubstitution
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionParallelSpine
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionParallelCoherence
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionDevelopment
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionDevelopmentChain
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionDevelopmentComplete
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.FormationSensitiveMILQualification
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationConversionCode
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationAdmissionReplay
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCodeDependencies
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILRootConversionCode
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeIndexedRootConversionCode
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeConversionChecking
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeRelatorRootConversionCode
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeRelatorConversionChecking
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeRelatorConversionCompletion
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeRelatorConversionParallel
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeRelatorConversionParallelSubstitution
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeRelatorConversionParallelSpine
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeRelatorConversionParallelCoherence
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeRelatorConversionDevelopment
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeRelatorConversionDevelopmentRelator
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeRelatorConversionDevelopmentComplete
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeRelatorQualification
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveDependentComputation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.DependentComputation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveThunkComputation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ThunkComputation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedComputation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedComputationTyping
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedComputationSemantics
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedComputationPreservation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ScopedComputationExamples
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedComputation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedComputationTyping
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachine
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachineTyping
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachineLaws
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachineExamples
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachineAdmission
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.NeedMachineAdmission
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachineTypingLaws
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachineControlTyping
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachinePreservation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ScopedNeedMachinePreservationExamples
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedNaturalSemantics
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachineRunSegments
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedNaturalMachineLaws
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedNaturalSoundness
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedNaturalReflection
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedNaturalAdequacy
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.NeedNaturalAdequacy
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachineStackBoundary
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedImmediateDemand
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.NeedImmediateDemand
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedComputationFunction
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.NeedComputationFunction
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedSyntax
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedSubstitution
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedTyping
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedTypedSubstitution
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.PolarizedNeedTypingExamples
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachine
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachineExamples
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedEmbedding
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.PolarizedNeedDependentExecution
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedRuntimeTyping
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachineLocalTyping
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachineHeapTyping
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachinePreservation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.PolarizedNeedPreservationExamples
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalSemantics
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachineRunSegments
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalMachineLaws
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalContinuation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalSoundness
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalMeaning
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalLocalReflection
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalActionReflection
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalProtocolReflection
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalReflection
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalAdequacy
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalEquations
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedEvaluationEquivalence
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedFunctionPassing
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedImmediateDemand
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedEquationBoundaries
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.PolarizedNeedNaturalExamples
-import Mettapedia.GSLT.LanguageDef.SortedABTRenaming
-import Mettapedia.GSLT.LanguageDef.SortedABTSubstitution
-import Mettapedia.GSLT.LanguageDef.SortedABTSubstitutionExamples
-import Mettapedia.Machines.BranchLocalNeed.DependentService
-import Mettapedia.Machines.BranchLocalNeed.AllocationBound
-import Mettapedia.Machines.BranchLocalNeed.LocalSteps
-import Mettapedia.Machines.BranchLocalNeed.LocalStepPaths
-import Mettapedia.Machines.BranchLocalNeed.Representation
-import Mettapedia.Machines.BranchLocalNeed.RepresentationRelation
-import Mettapedia.TypeTheory
-import Mettapedia.TypeTheory.ContextualDependentSequencing
-import Mettapedia.TypeTheory.ContextualKleisliAdjunction
-import Mettapedia.TypeTheory.ContextualKleisliProductBoundary
-import Mettapedia.TypeTheory.ContextualComputationAlgebra
-import Mettapedia.TypeTheory.ContextualComputationAlgebraProducts
-import Mettapedia.TypeTheory.ContextualAlgebraSequencing
-import Mettapedia.TypeTheory.ContextualThunkStrategy
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitivePresheafSemantics
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeJudgmentReplay
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeJudgmentReplayTransport
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeJudgmentReplayCoherence
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeJudgmentReplayFormation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeCheckedSubstitutionCategory
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Contextual.NativeCheckedJudgmentPresheaf
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeCheckedContextConversion
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeIntroductionComputationReplay
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativePrincipalComputationReplay
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Examples.NativeConvertedIntroductionControls
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeDeclarationSpineReplay
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeDeclarationSpineSubstitution
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeBranchReturnComputation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeBranchReturnExecution
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeBranchReturnControls
-import Mettapedia.Data.Fin.OptionSequence
-import Mettapedia.Data.List.FiniteLookup
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeStructuralCertificateProposal
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeRecursiveSchemaCertificates
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeRecoveredArguments
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativePayloadSchemaCompilation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeRecursiveRootComputation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeDeclaredRootExecution
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Examples.NativeDeclaredRootControls
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeDependentCongruence
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeContextualComputationReplay
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeContextualComputationCompleteness
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Examples.NativeContextualComputationControls
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeCheckedPathExecution
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeCheckedPathControls
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeConversionPaths
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeParallelReceiptSubstitution
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeParallelReceiptControls
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeParallelReceiptPaths
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeParallelReceiptJoinControls
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeConversionComponentsControls
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeCheckedBinderAlignment
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveDependencies
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRestriction
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.FormationSensitiveRestrictionExamples
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.FormationSensitiveRestrictionPreservation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLInterface
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLImpredicativeRepresentation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLDefinitionAdmission
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLImpredicativeProofCompilation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLDependentProofExecution
-import Mettapedia.Languages.GF.GFWMConnections
-import Mettapedia.Languages.GF.GFWMConnectionsRegression
-import Mettapedia.Languages.GF.GFWMObligationAdapter
-import Mettapedia.Languages.GF.GFWMObligationAdapterRegression
-import Mettapedia.Languages.GF.GFToFOLSetBridge
-import Mettapedia.Languages.GF.GFToFOLSetBridgeRegression
-import Mettapedia.Conformance.HECoreFiles
-import Mettapedia.Conformance.SimpleHE
-import Mettapedia.Conformance.SimplePeTTa
+public import Mettapedia.Languages.MeTTa
+public import Mettapedia.Languages.MeTTa.Translation.HEPeTTaOpenRecursive
+public import Mettapedia.Languages.TuringMachine
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryGSLT
+public import Mettapedia.Languages.MeTTa.PeTTa.CallGuardNativeKernel
+public import Mettapedia.Languages.Megalodon.HenkinTypeFragment
+public import Mettapedia.Languages.Megalodon.MathdataProofFormation
+public import Mettapedia.Languages.Megalodon.TheoryAdmissionKernel
+public import Mettapedia.Languages.Megalodon.TheoryAdmissionSequence
+public import Mettapedia.Languages.Megalodon.MathdataMixedSubstitutionBoundary
+public import Mettapedia.Languages.Megalodon.HenkinTermInterpretation
+public import Mettapedia.Languages.Megalodon.HenkinTermSubstitution
+public import Mettapedia.Languages.Megalodon.MathdataTypeFormation
+public import Mettapedia.Languages.Megalodon.SourceTypeParameters
+public import Mettapedia.Languages.Megalodon.HenkinTermTypeSubstitution
+public import Mettapedia.Languages.Megalodon.HenkinEqualityInterpretation
+public import Mettapedia.Languages.Megalodon.NativeEqualitySpecialization
+public import Mettapedia.Languages.Megalodon.DefinitionEnvironmentBoundary
+public import Mettapedia.Languages.Megalodon.HenkinDeltaInterpretation
+public import Mettapedia.Languages.Megalodon.HenkinDeltaTyping
+public import Mettapedia.Languages.Megalodon.HenkinDeltaSemantics
+public import Mettapedia.Languages.Megalodon.NativeDefinitionModel
+public import Mettapedia.Languages.Megalodon.NativeSupport
+public import Mettapedia.Languages.Megalodon.EnvironmentDependency
+public import Mettapedia.Languages.Megalodon.EnvironmentDependencyCheck
+public import Mettapedia.Languages.Megalodon.NativeProofEnvironment
+public import Mettapedia.Languages.Megalodon.NativeEnvironmentExtensionExamples
+public import Mettapedia.Languages.Megalodon.HenkinErasureInversion
+public import Mettapedia.Languages.Megalodon.HenkinTermStrengthening
+public import Mettapedia.Languages.Megalodon.HenkinNormalizationSemantics
+public import Mettapedia.Languages.Megalodon.HenkinNormalizationExamples
+public import Mettapedia.Languages.Megalodon.HenkinTransitionInvariantProof
+public import Mettapedia.Languages.Megalodon.HenkinProofSoundness
+public import Mettapedia.Languages.Megalodon.HenkinProofSoundnessExamples
+public import Mettapedia.Languages.Megalodon.HenkinTransitionInvariantImport
+public import Mettapedia.Languages.Megalodon.ConversionElaboration
+public import Mettapedia.Languages.Megalodon.NormalizationGrowth
+public import Mettapedia.Languages.Megalodon.NormalizationSharing
+public import Mettapedia.Logic.ProofCheckingResources
+public import Mettapedia.Logic.InferenceKernelAtlas
+public import Mettapedia.Logic.HOL.Syntax.PartialConstSubstitution
+public import Mettapedia.Logic.HOL.ConstantSubstitutionSemantics
+public import Mettapedia.Logic.HOL.TypeSubstitutionDerivation
+public import Mettapedia.Logic.HOL.ProofSyntaxTypeSubstitution
+public import Mettapedia.Logic.HOL.ContextualTrinity
+public import Mettapedia.Logic.HOL.BetaNormalization
+public import Mettapedia.Logic.HOL.ConversionTiers
+public import Mettapedia.Logic.HOL.CheckableFragment
+public import Mettapedia.Logic.HOL.Semantics.StandardTransport
+public import Mettapedia.Logic.HOL.TermModel.HenkinCompletenessControls
+public import Mettapedia.Logic.HOL.HeadlineWitnesses
+public import Mettapedia.Logic.DDLPlus.FrameControls
+public import Mettapedia.Logic.GovernanceReasoning.DTSControls
+public import Mettapedia.Logic.HOL.TwoMembershipModels
+public import Mettapedia.Logic.HOL.StandardSemanticsBubbles
+public import Mettapedia.Logic.HOL.InstitutionTrinity
+public import Mettapedia.Languages.HOLLight.RetainedElaboration
+public import Mettapedia.Languages.HOLLight.IntensionalFloor
+public import Mettapedia.Logic.HOL.ImpredicativeProofTranslation
+public import Mettapedia.Logic.HOL.TypeSubstitutionSemantics
+public import Mettapedia.Logic.HOL.TypeSubstitutionCompositionSemantics
+public import Mettapedia.Logic.HOL.TypeSubstitutionModelCoherence
+public import Mettapedia.Logic.HOL.FullDomainInstitution
+public import Mettapedia.Logic.HOL.Semantics.LogicalRelationModel
+public import Mettapedia.Logic.HOL.TypeDerivedSignatureExamples
+public import Mettapedia.GSLT.LanguageDef.HOLTypeDerivedConsequence
+public import Mettapedia.GSLT.LanguageDef.HOLFullDomainTheory
+public import Mettapedia.Languages.Megalodon.PreambleFragmentVertical
+public import Mettapedia.Languages.Megalodon.PreambleDependencyRestriction
+public import Mettapedia.Languages.Megalodon.ReductionBubbleElaboration
+public import Mettapedia.Languages.Megalodon.DirectedSearchGradedCheck
+public import Mettapedia.Languages.Megalodon.RuleModuleBindings
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.TowerTheoryNode
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.DeclarationFormation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.FormationConversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.BetaPreservation
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.FormationSensitiveMIL
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.FormationSensitiveMILElimination
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.FormationSensitiveMILEliminationIota
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeListDeclarations
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeList
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeListElimination
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeListEliminationPreservation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Examples.FormationSensitiveNativeListEliminationExamples
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeIdentity
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeRelatorElimination
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeRelatorEliminationPreservation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Examples.FormationSensitiveNativeRelatorEliminationExamples
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicParallelSubstitution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantExpansion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DefinitionalExpansion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.CheckedDefinitionalExpansion
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.TransparentRelatorExtension
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveDelta
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.DefinitionalExpansionExamples
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveContextConversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SigmaConversionBoundary
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveProjection
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSubjectReduction
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSignaturePreservation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativePreservation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.FormationSensitivePreservationExamples
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveDeclarationSpine
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTelescopeSpine
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.FormationSensitiveDeclarationSpineExamples
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.FormationSensitiveMILArgumentRecovery
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.FormationSensitiveMILIotaPreservation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConversionConservativeExtension
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ConservativeConversion
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionCompletion
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionParallel
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionParallelSubstitution
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionParallelSpine
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionParallelCoherence
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionDevelopment
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionDevelopmentChain
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionDevelopmentComplete
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.FormationSensitiveMILQualification
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationConversionCode
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationAdmissionReplay
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCodeDependencies
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILRootConversionCode
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeIndexedRootConversionCode
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeConversionChecking
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeRelatorRootConversionCode
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeRelatorConversionChecking
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeRelatorConversionCompletion
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeRelatorConversionParallel
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeRelatorConversionParallelSubstitution
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeRelatorConversionParallelSpine
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeRelatorConversionParallelCoherence
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeRelatorConversionDevelopment
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeRelatorConversionDevelopmentRelator
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeRelatorConversionDevelopmentComplete
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeRelatorQualification
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveDependentComputation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.DependentComputation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveThunkComputation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ThunkComputation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedComputation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedComputationTyping
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedComputationSemantics
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedComputationPreservation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ScopedComputationExamples
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedComputation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedComputationTyping
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachine
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachineTyping
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachineLaws
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachineExamples
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachineAdmission
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.NeedMachineAdmission
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachineTypingLaws
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachineControlTyping
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachinePreservation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ScopedNeedMachinePreservationExamples
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedNaturalSemantics
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachineRunSegments
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedNaturalMachineLaws
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedNaturalSoundness
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedNaturalReflection
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedNaturalAdequacy
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.NeedNaturalAdequacy
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachineStackBoundary
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedImmediateDemand
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.NeedImmediateDemand
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedComputationFunction
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.NeedComputationFunction
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedSyntax
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedSubstitution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedTyping
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedTypedSubstitution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.PolarizedNeedTypingExamples
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachine
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachineExamples
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedEmbedding
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.PolarizedNeedDependentExecution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedRuntimeTyping
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachineLocalTyping
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachineHeapTyping
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachinePreservation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.PolarizedNeedPreservationExamples
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalSemantics
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachineRunSegments
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalMachineLaws
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalContinuation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalSoundness
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalMeaning
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalLocalReflection
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalActionReflection
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalProtocolReflection
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalReflection
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalAdequacy
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalEquations
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedEvaluationEquivalence
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedFunctionPassing
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedImmediateDemand
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedEquationBoundaries
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.PolarizedNeedNaturalExamples
+public import Mettapedia.GSLT.LanguageDef.SortedABTRenaming
+public import Mettapedia.GSLT.LanguageDef.SortedABTSubstitution
+public import Mettapedia.GSLT.LanguageDef.SortedABTSubstitutionExamples
+public import Mettapedia.Machines.BranchLocalNeed.DependentService
+public import Mettapedia.Machines.BranchLocalNeed.AllocationBound
+public import Mettapedia.Machines.BranchLocalNeed.LocalSteps
+public import Mettapedia.Machines.BranchLocalNeed.LocalStepPaths
+public import Mettapedia.Machines.BranchLocalNeed.Representation
+public import Mettapedia.Machines.BranchLocalNeed.RepresentationRelation
+public import Mettapedia.TypeTheory
+public import Mettapedia.TypeTheory.ContextualDependentSequencing
+public import Mettapedia.TypeTheory.ContextualKleisliAdjunction
+public import Mettapedia.TypeTheory.ContextualKleisliProductBoundary
+public import Mettapedia.TypeTheory.ContextualComputationAlgebra
+public import Mettapedia.TypeTheory.ContextualComputationAlgebraProducts
+public import Mettapedia.TypeTheory.ContextualAlgebraSequencing
+public import Mettapedia.TypeTheory.ContextualThunkStrategy
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitivePresheafSemantics
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeJudgmentReplay
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeJudgmentReplayTransport
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeJudgmentReplayCoherence
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeJudgmentReplayFormation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeCheckedSubstitutionCategory
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Contextual.NativeCheckedJudgmentPresheaf
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeCheckedContextConversion
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeIntroductionComputationReplay
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativePrincipalComputationReplay
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Examples.NativeConvertedIntroductionControls
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeDeclarationSpineReplay
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeDeclarationSpineSubstitution
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeBranchReturnComputation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeBranchReturnExecution
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeBranchReturnControls
+public import Mettapedia.Data.Fin.OptionSequence
+public import Mettapedia.Data.List.FiniteLookup
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeStructuralCertificateProposal
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeRecursiveSchemaCertificates
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeRecoveredArguments
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativePayloadSchemaCompilation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeRecursiveRootComputation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeDeclaredRootExecution
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Examples.NativeDeclaredRootControls
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeDependentCongruence
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeContextualComputationReplay
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeContextualComputationCompleteness
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Examples.NativeContextualComputationControls
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeCheckedPathExecution
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeCheckedPathControls
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeConversionPaths
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeParallelReceiptSubstitution
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeParallelReceiptControls
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeParallelReceiptPaths
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeParallelReceiptJoinControls
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeConversionComponentsControls
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeCheckedBinderAlignment
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveDependencies
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRestriction
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.FormationSensitiveRestrictionExamples
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.FormationSensitiveRestrictionPreservation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLInterface
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLImpredicativeRepresentation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLDefinitionAdmission
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLImpredicativeProofCompilation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLDependentProofExecution
+public import Mettapedia.Languages.GF.GFWMConnections
+public import Mettapedia.Languages.GF.GFWMConnectionsRegression
+public import Mettapedia.Languages.GF.GFWMObligationAdapter
+public import Mettapedia.Languages.GF.GFWMObligationAdapterRegression
+public import Mettapedia.Languages.GF.GFToFOLSetBridge
+public import Mettapedia.Languages.GF.GFToFOLSetBridgeRegression
+public import Mettapedia.Conformance.HECoreFiles
+public import Mettapedia.Conformance.SimpleHE
+public import Mettapedia.Conformance.SimplePeTTa
 
 -- Examples
-import Mettapedia.Examples.SymmetricMeasures
-import Mettapedia.Examples.PLN
-import Mettapedia.PLN.Bridges.GSLT.PeTTaTypedPLNNativeBridge
+public import Mettapedia.Examples.SymmetricMeasures
+public import Mettapedia.Examples.PLN
+public import Mettapedia.PLN.Bridges.GSLT.PeTTaTypedPLNNativeBridge
 
 -- 100 Creative Proofs
-import Mettapedia.HundredProofs
+public import Mettapedia.HundredProofs
 
 -- Hyperseed exploration/closure layer
-import Mettapedia.Hyperseed
+public import Mettapedia.Hyperseed
 
 -- Cognitive architecture: MetaMo / OpenPsi / MicroPsi / Bridges / Values (axiom-free strands)
-import Mettapedia.CognitiveArchitecture
+public import Mettapedia.CognitiveArchitecture
 
 -- GodelClaw (Oruži cognitive architecture) is NOT imported here: its full
 -- transitive closure pulls in `Logic.MarkovLogic*` modules that still have genuine
 -- 4.31 proof-level breakage (a follow-up round fixes those in place and adds it).
 
 -- Henkin (1950): "Completeness in the Theory of Types"
-import Mettapedia.Logic.HOL.Henkin1950
+public import Mettapedia.Logic.HOL.Henkin1950
 
 -- The Navier--Stokes research lane remains available under
 -- `Mettapedia.FluidDynamics`, but is intentionally outside the default build.
 
 -- Ethics: FOET / Gewirth PGC / value-attribution + DDLPlus governance bridges
-import Mettapedia.Ethics
+public import Mettapedia.Ethics
 
 -- ============================================================================
 -- Computability/  (arithmetical hierarchy · Kolmogorov complexity · Hutter
@@ -688,31 +691,31 @@ import Mettapedia.Ethics
 -- `@[reducible]`; one projection-defeq `simpa … using` → `using!`), and the
 -- `ProbabilisticTM` `zero_le _` → `bot_le` (the ambient `zero_le` became a
 -- zero-argument term).
-import Mettapedia.Computability.ArithmeticalHierarchy.Level3
-import Mettapedia.Computability.CantorSpace
-import Mettapedia.Computability.HutterComputability
-import Mettapedia.Computability.HutterComputabilityClosure
-import Mettapedia.Computability.HutterComputabilityENNReal
-import Mettapedia.Computability.HutterComputabilityRational
-import Mettapedia.Computability.RationalApproximationBridge
-import Mettapedia.Computability.PartialEvaluation
-import Mettapedia.Computability.PartialEvaluationTransformation
-import Mettapedia.Computability.InterpreterMediatedSpecialization
-import Mettapedia.Computability.KolmogorovComplexity.Conditional
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalInterpreter
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalPlainComplexity
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalPlainPrefix
-import Mettapedia.Computability.KolmogorovComplexity.CompressiveFeature
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalChainRule
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalPrefixBridge
-import Mettapedia.Computability.KolmogorovComplexity.ContainmentRepair
-import Mettapedia.Computability.KolmogorovComplexity.DirectionalInformation
-import Mettapedia.Computability.KolmogorovComplexity.Prefix
-import Mettapedia.Computability.KolmogorovComplexity.PrefixComplexity
-import Mettapedia.Computability.KolmogorovComplexity.SelfDelimitingCode
-import Mettapedia.Computability.KolmogorovComplexity.Uncomputability
-import Mettapedia.Computability.ProbabilisticTM
-import Mettapedia.Computability.ProbabilisticTMRefined
+public import Mettapedia.Computability.ArithmeticalHierarchy.Level3
+public import Mettapedia.Computability.CantorSpace
+public import Mettapedia.Computability.HutterComputability
+public import Mettapedia.Computability.HutterComputabilityClosure
+public import Mettapedia.Computability.HutterComputabilityENNReal
+public import Mettapedia.Computability.HutterComputabilityRational
+public import Mettapedia.Computability.RationalApproximationBridge
+public import Mettapedia.Computability.PartialEvaluation
+public import Mettapedia.Computability.PartialEvaluationTransformation
+public import Mettapedia.Computability.InterpreterMediatedSpecialization
+public import Mettapedia.Computability.KolmogorovComplexity.Conditional
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalInterpreter
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalPlainComplexity
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalPlainPrefix
+public import Mettapedia.Computability.KolmogorovComplexity.CompressiveFeature
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalChainRule
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalPrefixBridge
+public import Mettapedia.Computability.KolmogorovComplexity.ContainmentRepair
+public import Mettapedia.Computability.KolmogorovComplexity.DirectionalInformation
+public import Mettapedia.Computability.KolmogorovComplexity.Prefix
+public import Mettapedia.Computability.KolmogorovComplexity.PrefixComplexity
+public import Mettapedia.Computability.KolmogorovComplexity.SelfDelimitingCode
+public import Mettapedia.Computability.KolmogorovComplexity.Uncomputability
+public import Mettapedia.Computability.ProbabilisticTM
+public import Mettapedia.Computability.ProbabilisticTMRefined
 -- The P versus NP research lane remains available under
 -- `Mettapedia.Computability.PNP`, but is intentionally outside the default build.
 
@@ -734,474 +737,505 @@ import Mettapedia.Computability.ProbabilisticTMRefined
 -- transparency change, so all four are folded in below.  `ReplicationFixedPoint`'s own
 -- code needed no fix; `InteractiveGSLT` / `InteractiveCostBridge` each needed the
 -- `simpa using! h` transparency churn-fix at the defeq-closing sites.
-import Mettapedia.GSLT.Core.GSLT
-import Mettapedia.GSLT.Core.MultiRewrite
-import Mettapedia.GSLT.Core.MultiRewrite.Comm
-import Mettapedia.GSLT.Core.WriterGSLT
-import Mettapedia.GSLT.Core.AnnotatedHornLeastModel
-import Mettapedia.GSLT.Weighting.ClauseNormalForm
-import Mettapedia.GSLT.Dynamics.DecorationInstances
-import Mettapedia.GSLT.Amplitude
-import Mettapedia.GSLT.Compilation.FiniteInference
-import Mettapedia.GSLT.Compilation.HaltDeclarations
-import Mettapedia.GSLT.Compilation.RepresentativeSearch
-import Mettapedia.GSLT.Compilation.SortCheckingPolicies
-import Mettapedia.GSLT.Compilation.OpenSortCallReadback
-import Mettapedia.GSLT.Compilation.OpenSortCheckingControls
-import Mettapedia.GSLT.Compilation.RegularStoppingQueries
-import Mettapedia.GSLT.Compilation.DemandMembershipVerdict
-import Mettapedia.GSLT.Compilation.StoppingLogic
-import Mettapedia.GSLT.Compilation.AuthoredProcessCorrespondence
-import Mettapedia.GSLT.Compilation.ModuleCompilerAudit
-import Mettapedia.GSLT.Compilation.DerivedEvaluatorAudit
-import Mettapedia.GSLT.Compilation.ResolverAudit
-import Mettapedia.GSLT.Compilation.CommittedTemporalQueries
-import Mettapedia.GSLT.Compilation.MaximalCommitExecutions
-import Mettapedia.GSLT.Compilation.ModelPrefixTopology
-import Mettapedia.GSLT.Compilation.FiniteTemporalControls
-import Mettapedia.GSLT.Compilation.TemporalOpenWords
-import Mettapedia.GSLT.Compilation.FiniteQuotientSearch
-import Mettapedia.GSLT.Compilation.RepresentativeSearchLocalCoverage
-import Mettapedia.GSLT.Compilation.CollectionQuotientSearch
-import Mettapedia.GSLT.Compilation.CollectionQuotientSearchBags
-import Mettapedia.GSLT.Compilation.CollectionQuotientSearchRestrictions
-import Mettapedia.GSLT.Compilation.RestrictionQuotientSearchRegions
-import Mettapedia.GSLT.Compilation.RestrictionQuotientSearchSortedCapture
-import Mettapedia.GSLT.Compilation.AmbientQuotientSearchControls
-import Mettapedia.GSLT.Compilation.Hosting.All
-import Mettapedia.GSLT.Core.StopAtObservation
-import Mettapedia.GSLT.Core.StoppingMonitorControls
-import Mettapedia.GSLT.Core.StoppingMonitorErasure
-import Mettapedia.GSLT.Core.MultipleStoppingTargets
-import Mettapedia.GSLT.Contracts.PrefixObservation
-import Mettapedia.GSLT.Contracts.DistinctStoppingQueries
-import Mettapedia.GSLT.Core.StoppingConservativity
-import Mettapedia.GSLT.Core.StoppingObservationTransport
-import Mettapedia.GSLT.Core.StoppingWordTransport
-import Mettapedia.GSLT.Core.StoppingEventTraces
-import Mettapedia.GSLT.Core.PrefixVerdictComputability
-import Mettapedia.GSLT.Causality.StoppingTraceCuts
-import Mettapedia.GSLT.LanguageDef.ModuleSource.QuotedIdentifierTheory
-import Mettapedia.GSLT.LanguageDef.OracleTraces
-import Mettapedia.GSLT.LanguageDef.OracleProgramsControls
-import Mettapedia.GSLT.LanguageDef.OracleProgramsInternal
-import Mettapedia.GSLT.LanguageDef.ContextualOperationArity
-import Mettapedia.GSLT.LanguageDef.ContextualOperationDeclarationsControls
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.SourceRootSearch
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.LiteralScopeControls
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralProgramsCorpus
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralOpenControls
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralConvertedFolds
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralPhaseModulo
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.OperationalExtension
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.PlacedTransformControls
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.AuthoredConstructorPlaces
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.ConvertedConstructorNatVec
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralFoldCases
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.FairPhaseSearch
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.GroundReachability
-import Mettapedia.GSLT.Core.ReservesSelfModel
-import Mettapedia.GSLT.LanguageDef.MultiRewriteExtension
-import Mettapedia.GSLT.LanguageDef.MultiRewriteJoin
-import Mettapedia.GSLT.LanguageDef.MultiRewriteSchematic
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingCategory
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTExponentialObstruction
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTFunctionalHomPresheaf
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTSemanticFunctionObject
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTFunctionPredicate
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingInterpretation
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTDisplayedDerivations
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTRepresentableProofs
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTDisplayedInterpretation
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenSearchMachine
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOccurrencePreservingInterpretation
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenSearchModalAdequacy
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenSearchModalInterpretation
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTLedgerPresheaf
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTLedgerDependentFamily
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTIndexedComprehensionBridge
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTPiVarianceBoundary
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTPresheafPiSubstitution
-import Mettapedia.TypeTheory.CategoryIndexedFamilyGeneralPi
-import Mettapedia.TypeTheory.CategoryIndexedFamilyGeneralPiBoundary
-import Mettapedia.TypeTheory.CategoryOfElementsBaseChangeIndexedBridge
-import Mettapedia.TypeTheory.PresheafPiIndexComparison
-import Mettapedia.TypeTheory.PresheafPiLimitComparison
-import Mettapedia.TypeTheory.PresheafPiEvaluationBaseChange
-import Mettapedia.TypeTheory.PresheafPiIndexedCwfBridge
-import Mettapedia.TypeTheory.DisplayedPresheafCwf
-import Mettapedia.TypeTheory.CwfYoneda
-import Mettapedia.TypeTheory.CwfYonedaCoherence
-import Mettapedia.TypeTheory.DisplayedPresheafSupport
-import Mettapedia.TypeTheory.DisplayedPresheafCwfIndexedComparison
-import Mettapedia.TypeTheory.DisplayedPresheafSigma
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTDisplayedPresheafSigmaRoute
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTDisplayedPresheafCwfBridge
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTExactLedgerTheoryTranslation
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTCanonicalRouteTrinity
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTIndependentSearch
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTLedgerProofRelevanceCanary
-import Mettapedia.GSLT.LanguageDef.HOLNativeAnchorExactLedgerTrinity
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILCheckedNativeListOpenSearchTrinity
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTInterpretationCanary
-import Mettapedia.GSLT.LanguageDef.MultiSortedCloneFiniteProducts
-import Mettapedia.OSLF.Syntax.TermCloneCategoryComparison
-import Mettapedia.OSLF.Framework.MultiRewriteRely
-import Mettapedia.Languages.OpenTheory.OperationalGSLTAdequacy
-import Mettapedia.Languages.OpenTheory.WorldModelInterpretation
-import Mettapedia.Languages.OpenTheory.ReachabilitySemantics
-import Mettapedia.Languages.OpenTheory.EtaCompletenessHeyting
-import Mettapedia.Languages.OpenTheory.WorldModelQueryGSLT
-import Mettapedia.Languages.OpenTheory.WorldModelObservationalQuotient
-import Mettapedia.Languages.OpenTheory.WorldModelNativeEqualityBoundary
-import Mettapedia.Languages.OpenTheory.WMFreeSemanticModelBoundary
-import Mettapedia.Languages.OpenTheory.WMGeneratedFreeBoundary
-import Mettapedia.GSLT.Logic.Conditions201202
-import Mettapedia.GSLT.Core.SpendLiftInterchange
-import Mettapedia.PLN.WorldModel.WMCalculusAdditiveReading
-import Mettapedia.OSLF.Framework.WMCalculusZeroBoundary
-import Mettapedia.OSLF.Framework.WMCalculusNativeOperationalSharing
-import Mettapedia.OSLF.Framework.WMCalculusNativeObservation
-import Mettapedia.OSLF.Framework.WMCalculusNativeObservationalEquality
-import Mettapedia.OSLF.Framework.WMCalculusNativeContextExample
-import Mettapedia.OSLF.Framework.WMCalculusNativeAnswers
-import Mettapedia.OSLF.Framework.WMCalculusNativeCapability
-import Mettapedia.OSLF.Framework.WMCalculusDependentCapabilitySubjectReduction
-import Mettapedia.OSLF.Framework.WMCalculusNativeCapabilityExample
-import Mettapedia.OSLF.Framework.WMCalculusNativeCapabilityTransport
-import Mettapedia.OSLF.Framework.WMCalculusCapabilityCategory
-import Mettapedia.OSLF.Framework.WMCalculusReadingMorphism
-import Mettapedia.OSLF.Framework.WMCalculusObservationalQuotient
-import Mettapedia.OSLF.Framework.WMCalculusReadingCategory
-import Mettapedia.OSLF.Framework.WMCalculusAnswerFunctor
-import Mettapedia.OSLF.Framework.WMCalculusFreeSemanticModel
-import Mettapedia.OSLF.Framework.WMCalculusGeneratedFreeReading
-import Mettapedia.OSLF.Framework.WMCalculusQuotientFunctor
-import Mettapedia.OSLF.Framework.WMCalculusRewriteCompletenessBoundary
-import Mettapedia.OSLF.Framework.WMCalculusEvidenceConversion
-import Mettapedia.OSLF.Framework.WMCalculusEvidenceConversionSorted
-import Mettapedia.OSLF.Framework.WMCalculusStructuralPresentation
-import Mettapedia.OSLF.Framework.WMCalculusNativeAuthoredConversion
-import Mettapedia.OSLF.Framework.WMCalculusBindingSignature
-import Mettapedia.OSLF.Framework.WMCalculusIntrinsicPresheafObservation
-import Mettapedia.OSLF.Framework.WMCalculusOccurrenceTrace
-import Mettapedia.OSLF.Framework.WMCalculusExecutableOccurrence
-import Mettapedia.OSLF.Framework.WMCalculusExecutableTrace
-import Mettapedia.OSLF.Framework.WMCalculusRedexPosition
-import Mettapedia.OSLF.Framework.WMCalculusGeneratedRely
-import Mettapedia.OSLF.Framework.WMCalculusSortedBoundary
-import Mettapedia.OSLF.Framework.WMCalculusOverlapSortedBoundary
-import Mettapedia.OSLF.Framework.WMCalculusScopeSortedBoundary
-import Mettapedia.OSLF.Framework.WMCalculusCombinedSortedBoundary
-import Mettapedia.OSLF.Framework.WMCalculusCombinedNativeObservation
-import Mettapedia.OSLF.Framework.WMCalculusCombinedStructuralPresentation
-import Mettapedia.OSLF.Framework.WMCalculusCombinedStructuralSemantics
-import Mettapedia.OSLF.Framework.WMCalculusCombinedConcreteReading
-import Mettapedia.OSLF.Framework.WMCalculusCombinedFirstOrderSemantics
-import Mettapedia.OSLF.Framework.WMCalculusCombinedPresentationSignature
-import Mettapedia.OSLF.Framework.WMCalculusCombinedStructuralRelationalModel
-import Mettapedia.OSLF.Framework.WMCalculusCombinedOpenReification
-import Mettapedia.OSLF.Framework.WMCalculusCheckedScopeRelationProvider
-import Mettapedia.OSLF.Framework.WMCalculusCountScopeRelationProvider
-import Mettapedia.OSLF.Framework.WMCalculusCheckedScopeNativeCapability
-import Mettapedia.OSLF.Framework.WMCalculusSortedEncoding
-import Mettapedia.PLN.WorldModel.WMCalculusNativeSpace
-import Mettapedia.PLN.WorldModel.WMCalculusNativeBindingSpace
-import Mettapedia.PLN.WorldModel.WMCalculusIndexedBindingSpace
-import Mettapedia.Logic.MarkovLogicClauseNativeObservation
-import Mettapedia.Logic.Bridges.WMNativeGSLTIL
-import Mettapedia.Logic.Bridges.WMNativeCapabilityGSLTIL
-import Mettapedia.Logic.Bridges.WMCheckedScopeGSLTIL
-import Mettapedia.Logic.Bridges.WMNativeCapabilityGSLTILMorphism
-import Mettapedia.Logic.Bridges.WMNativeCapabilityComputation
-import Mettapedia.Logic.Bridges.WMNativeExecutionTraceGSLTIL
-import Mettapedia.Logic.Bridges.WMExecutableTraceGSLTIL
-import Mettapedia.Logic.Bridges.WMExecutableTraceGSLTILMorphism
-import Mettapedia.Logic.Bridges.WMNativeGSLTILMorphism
-import Mettapedia.Logic.Bridges.WMMeTTaSpaceAlgebra
-import Mettapedia.Logic.Bridges.WMSpaceQueryCoherenceBoundary
-import Mettapedia.Logic.Bridges.WMIndexedBindingSpaceAlgebra
-import Mettapedia.Logic.Bridges.WMSpaceDependentEquality
-import Mettapedia.Logic.BDD.WMPLNBDDWMCExact
-import Mettapedia.PLN.WorldModel.WMCalculusJointEvidenceNative
-import Mettapedia.PLN.WorldModel.WMJointEvidenceCapabilitySpace
-import Mettapedia.PLN.WorldModel.WMStrengthRevisionBoundary
-import Mettapedia.TypeTheory.Models.RevisionedFamilies.ObservationSpaceBoundary
-import Mettapedia.TypeTheory.Models.RevisionedFamilies.SupportQuotient
-import Mettapedia.TypeTheory.Models.RevisionedFamilies.FamilyDescent
-import Mettapedia.TypeTheory.Models.RevisionedFamilies.ObservableIdentitySemantics
-import Mettapedia.TypeTheory.Models.RevisionedFamilies.FamilyNaturality
-import Mettapedia.TypeTheory.Models.RevisionedFamilies.CapabilityFamilyGSLTIL
-import Mettapedia.TypeTheory.Models.RevisionedFamilies.CapabilityPiRepresentability
-import Mettapedia.TypeTheory.Models.RevisionedFamilies.CheckedScopeFamilyBridge
-import Mettapedia.TypeTheory.Models.RevisionedFamilies.ComputedOpenAnswerFamily
-import Mettapedia.TypeTheory.Models.RevisionedFamilies.CheckedOpenScopeExecution
-import Mettapedia.TypeTheory.Models.RevisionedFamilies.CheckedOpenExecutionDisplayed
-import Mettapedia.OSLF.Framework.PremiseAwareOccurrenceExtension
-import Mettapedia.OSLF.Framework.EngineOccurrenceExtensionGSLT
-import Mettapedia.OSLF.Framework.WMEngineOccurrenceCanary
-import Mettapedia.PLN.WorldModel.WMJointEvidencePrimeFamily
-import Mettapedia.TypeTheory.Models.RevisionedFamilies.CapabilityFamilyNaturality
-import Mettapedia.TypeTheory.Models.RevisionedFamilies.ExecutionFamilyBoundary
-import Mettapedia.OSLF.Framework.ConstructorObservationBoundary
-import Mettapedia.OSLF.Framework.SortedInstrumentCongruenceControls
-import Mettapedia.OSLF.Framework.SortedInstrumentCongruenceBranchingControls
-import Mettapedia.Documentation.SourceLedgers.FindingMind
-import Mettapedia.OSLF
-import Mettapedia.OSLF.NativeTypes
-import Mettapedia.OSLF.NativeTypes.Consumers
-import Mettapedia.OSLF.NativeTypes.Instances.Normalized
-import Mettapedia.OSLF.NativeTypes.AcceptanceLedger
-import Mettapedia.GSLT.Dynamics.ContextualStrategyQualification
-import Mettapedia.GSLT.Dynamics.DemandAgreement
-import Mettapedia.CacheCoherenceAndMatcherInstances
-import Mettapedia.PublicationProductionAccounts
-import Mettapedia.Languages.MM0
-import Mettapedia.Languages.MM0.OrderedAdmission
-import Mettapedia.Languages.MM0.Upstream.Nondependence
-import Mettapedia.GSLT.Distinction.Constructive
-import Mettapedia.GSLT.Causality.AbstractionControls
-import Mettapedia.GSLT.Causality.Identifiability
-import Mettapedia.GSLT.Causality.ProbabilitiesOfCausation
-import Mettapedia.GSLT.Causality.ActualCausation
-import Mettapedia.GSLT.Causality.Responsibility
-import Mettapedia.GSLT.Causality.UniqueSolution
-import Mettapedia.GSLT.Causality.AdaptiveExpressibility
-import Mettapedia.GSLT.Causality.BlameScale
-import Mettapedia.GSLT.Causality.DoCalculus.TruncatedFactorization
-import Mettapedia.Languages.MeTTa.PrimeOptions.Manifest
-import Mettapedia.Languages.MeTTa.PrimeOptions.LayerAtlas
-import Mettapedia.GSLT.Causality.WeightedResponseTypes
-import Mettapedia.GSLT.Causality.ContextOperators
-import Mettapedia.GSLT.Causality.ContextBindings
-import Mettapedia.GSLT.Causality.ContextOperatorsControls
-import Mettapedia.GSLT.Causality.ContextOperatorsWeighted
-import Mettapedia.GSLT.Causality.StructuralModels
-import Mettapedia.GSLT.Causality.AdaptiveContexts
-import Mettapedia.GSLT.Causality.ContextChoicePoints
-import Mettapedia.GSLT.Dynamics.OrderedDemand
-import Mettapedia.GSLT.Dynamics.PriorityFairness
-import Mettapedia.GSLT.Dynamics.BoundedOvertaking
-import Mettapedia.GSLT.Dynamics.ServiceEffectProtocol
-import Mettapedia.GSLT.Core.BranchingTemporal
-import Mettapedia.GSLT.Core.LambdaTheoryCategory
-import Mettapedia.GSLT.Core.Web
-import Mettapedia.GSLT.Core.ChangeOfBase
-import Mettapedia.GSLT.GraphTheory.Basic
-import Mettapedia.GSLT.GraphTheory.Solvability
-import Mettapedia.GSLT.GraphTheory.Approximants
-import Mettapedia.GSLT.GraphTheory.BohmTree
-import Mettapedia.GSLT.GraphTheory.ParallelReduction
-import Mettapedia.GSLT.GraphTheory.Substitution
-import Mettapedia.GSLT.GraphTheory.WeakProduct
-import Mettapedia.GSLT.Logic.ContextHML
-import Mettapedia.GSLT.Logic.LogicalMetric
-import Mettapedia.GSLT.Logic.MinimalContext
-import Mettapedia.GSLT.Topos.Yoneda
-import Mettapedia.GSLT.Topos.SubobjectClassifier
-import Mettapedia.GSLT.Topos.PredicateFibration
-import Mettapedia.GSLT.Causality.Trace
-import Mettapedia.GSLT.Causality.OccurrenceHistory
-import Mettapedia.GSLT.Causality.HistoryCover
-import Mettapedia.GSLT.Causality.Mazurkiewicz
-import Mettapedia.GSLT.LanguageDef.InteractiveSemantics
-import Mettapedia.GSLT.Logic.PropositionalFormula
-import Mettapedia.GSLT.Logic.PropositionalResolution
-import Mettapedia.GSLT.Logic.PropositionalResolutionComplete
-import Mettapedia.GSLT.Logic.PropositionalResolutionAuthority
-import Mettapedia.GSLT.Logic.PropositionalCut
-import Mettapedia.GSLT.Logic.PropositionalMLL
-import Mettapedia.GSLT.Logic.HenkinHOL
-import Mettapedia.GSLT.Bridges.Machines.ReadCertifiedQueryReuse
-import Mettapedia.Logic.Bridges.PropositionalCutTait
-import Mettapedia.Logic.Bridges.PropositionalFragment
-import Mettapedia.Logic.Bridges.PropositionalResolutionAuthority
-import Mettapedia.Logic.Bridges.PropositionalResolutionTait
-import Mettapedia.GSLT.Causality.SyncTree
-import Mettapedia.GSLT.Dynamics.WeightCost
-import Mettapedia.GSLT.Dynamics.ExtendedHML
-import Mettapedia.GSLT.Dynamics.PathIntegral
-import Mettapedia.GSLT.Dynamics.KnotDecomposition
-import Mettapedia.GSLT.Dynamics.UnfoldingTraversal
-import Mettapedia.GSLT.Dynamics.SemiringTraversal
-import Mettapedia.GSLT.Dynamics.CollapseAlgebra
-import Mettapedia.GSLT.Dynamics.CollapseObservationContract
-import Mettapedia.GSLT.LanguageDef.GSLTILCollapseObservationContract
-import Mettapedia.GSLT.Dynamics.ProvenanceInterpretation
-import Mettapedia.GSLT.Dynamics.SpaceQueryAlgebra
-import Mettapedia.GSLT.Dynamics.StoreReachability
-import Mettapedia.GSLT.Dynamics.StoreCollectionAdvanced
-import Mettapedia.GSLT.Dynamics.EpochReclamation
-import Mettapedia.GSLT.Dynamics.DialectTranslation
-import Mettapedia.GSLT.Dynamics.DialectObstructions
-import Mettapedia.GSLT.Dynamics.SpaceGuardedReflection
-import Mettapedia.GSLT.LanguageDef.RuleMachineCompilation
-import Mettapedia.GSLT.LanguageDef.ContextualEffectTreeLanguage
-import Mettapedia.GSLT.LanguageDef.ContextualEffectTreeExactness
-import Mettapedia.GSLT.LanguageDef.MatchDecisionContract
-import Mettapedia.GSLT.LanguageDef.InferenceRuleSupport
-import Mettapedia.GSLT.LanguageDef.SequentialBindingDiscipline
-import Mettapedia.GSLT.LanguageDef.ForeignCapabilityLightcone
-import Mettapedia.GSLT.LanguageDef.ErrorObservationCoherence
-import Mettapedia.GSLT.LanguageDef.EmptyDemandCoherence
-import Mettapedia.GSLT.LanguageDef.SortedFirstOrderConversionControls
-import Mettapedia.GSLT.Dynamics.ProofDeterminedGeneralization
-import Mettapedia.GSLT.Synthesis.MainConservation
-import Mettapedia.GSLT.Meredith.GSLT
-import Mettapedia.GSLT.Meredith.LambdaTheory
-import Mettapedia.GSLT.Meredith.Bisimulation
-import Mettapedia.GSLT.Meredith.Modal.Diamond
-import Mettapedia.GSLT.Meredith.Modal.RewriteModality
-import Mettapedia.GSLT.Meredith.RhoExample
-import Mettapedia.GSLT.Meredith.RhoMinimalContext
-import Mettapedia.GSLT.Meredith.WeaknessBridge
-import Mettapedia.GSLT.ObserverIndexed
-import Mettapedia.GSLT.ObserverSite
-import Mettapedia.GSLT.GradedObservers
-import Mettapedia.GSLT.IdentityAsObservation
-import Mettapedia.GSLT.Distinction
-import Mettapedia.Languages.MeTTa.HE.OrderedEffectObservation
-import Mettapedia.Languages.MeTTa.HE.DeclaredApplicationTypes
-import Mettapedia.GSLT.Logic.ViewPluralism
-import Mettapedia.GSLT.Logic.PrivilegedView
-import Mettapedia.GSLT.ScopeAlgebra
-import Mettapedia.GSLT.ScopeConnections
-import Mettapedia.Cybernetics.ApproximateAdequacy
-import Mettapedia.OSLF.Programs
-import Mettapedia.GSLT.ProofPlans
-import Mettapedia.TypeTheory.Unfolding
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation
+public import Mettapedia.GSLT.Core.GSLT
+public import Mettapedia.GSLT.Core.MultiRewrite
+public import Mettapedia.GSLT.Core.MultiRewrite.Comm
+public import Mettapedia.GSLT.Core.WriterGSLT
+public import Mettapedia.GSLT.Core.AnnotatedHornLeastModel
+public import Mettapedia.GSLT.Weighting.ClauseNormalForm
+public import Mettapedia.GSLT.Dynamics.DecorationInstances
+public import Mettapedia.GSLT.Amplitude
+public import Mettapedia.GSLT.Compilation.FiniteInference
+public import Mettapedia.GSLT.Compilation.HaltDeclarations
+public import Mettapedia.GSLT.Compilation.RepresentativeSearch
+public import Mettapedia.GSLT.Compilation.SortCheckingPolicies
+public import Mettapedia.GSLT.Compilation.OpenSortCallReadback
+public import Mettapedia.GSLT.Compilation.OpenSortCheckingControls
+public import Mettapedia.GSLT.Compilation.RegularStoppingQueries
+public import Mettapedia.GSLT.Compilation.DemandMembershipVerdict
+public import Mettapedia.GSLT.Compilation.StoppingLogic
+public import Mettapedia.GSLT.Compilation.AuthoredProcessCorrespondence
+public import Mettapedia.GSLT.Compilation.ModuleCompilerAudit
+public import Mettapedia.GSLT.Compilation.DerivedEvaluatorAudit
+public import Mettapedia.GSLT.Compilation.ResolverAudit
+public import Mettapedia.GSLT.Compilation.CommittedTemporalQueries
+public import Mettapedia.GSLT.Compilation.MaximalCommitExecutions
+public import Mettapedia.GSLT.Compilation.ModelPrefixTopology
+public import Mettapedia.GSLT.Compilation.FiniteTemporalControls
+public import Mettapedia.GSLT.Compilation.TemporalOpenWords
+public import Mettapedia.GSLT.Compilation.FiniteQuotientSearch
+public import Mettapedia.GSLT.Compilation.RepresentativeSearchLocalCoverage
+public import Mettapedia.GSLT.Compilation.CollectionQuotientSearch
+public import Mettapedia.GSLT.Compilation.CollectionQuotientSearchBags
+public import Mettapedia.GSLT.Compilation.CollectionQuotientSearchRestrictions
+public import Mettapedia.GSLT.Compilation.RestrictionQuotientSearchRegions
+public import Mettapedia.GSLT.Compilation.RestrictionQuotientSearchSortedCapture
+public import Mettapedia.GSLT.Compilation.AmbientQuotientSearchControls
+public import Mettapedia.GSLT.Compilation.Hosting.All
+public import Mettapedia.GSLT.Core.StopAtObservation
+public import Mettapedia.GSLT.Core.StoppingMonitorControls
+public import Mettapedia.GSLT.Core.StoppingMonitorErasure
+public import Mettapedia.GSLT.Core.MultipleStoppingTargets
+public import Mettapedia.GSLT.Contracts.PrefixObservation
+public import Mettapedia.GSLT.Observation.DistinctStoppingQueries
+public import Mettapedia.GSLT.Observation.CapturedProjectionAdmission
+public import Mettapedia.GSLT.Coordination.AddressedCommits
+public import Mettapedia.GSLT.Coordination.SignedWaveViews
+public import Mettapedia.GSLT.Equations.EquationEpochs
+public import Mettapedia.GSLT.Equations.RefinedStateExploration
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.PayloadBindingKeys
+public import Mettapedia.Algebra.Collections.MultisetFoldSupport
+public import Mettapedia.Algebra.Collections.ACUReplacement
+public import Mettapedia.Algebra.Collections.ACReplacement
+public import Mettapedia.Algebra.Collections.ACUGroundMatching
+public import Mettapedia.Algebra.Collections.ACGroundMatching
+public import Mettapedia.Machines.PropagationShards
+public import Mettapedia.Machines.DeltaShards
+public import Mettapedia.Languages.ProcessCalculi.Replication.FixedReplication
+public import Mettapedia.Languages.ProcessCalculi.Replication.ReplicationQuotient
+public import Mettapedia.Languages.ProcessCalculi.Replication.PersistentContacts
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.FundedPersistentContacts
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Paper.RhoParallelLayout
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Paper.RhoHereditaryLayout
+public import Mettapedia.Languages.HOLLight.SourceTypeDefinitionAction
+public import Mettapedia.Languages.HOLLight.SourceProducts
+public import Mettapedia.Languages.HOLLight.SourceDisjunction
+public import Mettapedia.Languages.HOLLight.SourceQuantifierExchangeControls
+public import Mettapedia.Algorithms.Search.BinaryCost
+public import Mettapedia.Algorithms.Search.RangeOrder
+public import Mettapedia.Algorithms.Search.Enumeration
+public import Mettapedia.Machines.OccurrenceKeyBoundedCodec
+public import Mettapedia.GSLT.Core.StoppingConservativity
+public import Mettapedia.GSLT.Core.StoppingObservationTransport
+public import Mettapedia.GSLT.Core.StoppingWordTransport
+public import Mettapedia.GSLT.Core.StoppingEventTraces
+public import Mettapedia.GSLT.Core.PrefixVerdictComputability
+public import Mettapedia.GSLT.Causality.StoppingTraceCuts
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.QuotedIdentifierTheory
+public import Mettapedia.GSLT.LanguageDef.OracleTraces
+public import Mettapedia.GSLT.LanguageDef.OracleProgramsControls
+public import Mettapedia.GSLT.LanguageDef.OracleProgramsInternal
+public import Mettapedia.GSLT.LanguageDef.ContextualOperationArity
+public import Mettapedia.GSLT.LanguageDef.ContextualOperationDeclarationsControls
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.SourceRootSearch
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.LiteralScopeControls
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralProgramsCorpus
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralOpenControls
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralConvertedFolds
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralPhaseModulo
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.OperationalExtension
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.PlacedTransformControls
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.AuthoredConstructorPlaces
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.ConvertedConstructorNatVec
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralFoldCases
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.FairPhaseSearch
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.GroundReachability
+public import Mettapedia.GSLT.Core.ReservesSelfModel
+public import Mettapedia.GSLT.LanguageDef.MultiRewriteExtension
+public import Mettapedia.GSLT.LanguageDef.MultiRewriteJoin
+public import Mettapedia.GSLT.LanguageDef.MultiRewriteSchematic
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingCategory
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTExponentialObstruction
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTFunctionalHomPresheaf
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTSemanticFunctionObject
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTFunctionPredicate
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingInterpretation
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTDisplayedDerivations
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTRepresentableProofs
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTDisplayedInterpretation
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenSearchMachine
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOccurrencePreservingInterpretation
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenSearchModalAdequacy
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenSearchModalInterpretation
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTLedgerPresheaf
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTLedgerDependentFamily
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTIndexedComprehensionBridge
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTPiVarianceBoundary
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTPresheafPiSubstitution
+public import Mettapedia.TypeTheory.CategoryIndexedFamilyGeneralPi
+public import Mettapedia.TypeTheory.CategoryIndexedFamilyGeneralPiBoundary
+public import Mettapedia.TypeTheory.CategoryOfElementsBaseChangeIndexedBridge
+public import Mettapedia.TypeTheory.PresheafPiIndexComparison
+public import Mettapedia.TypeTheory.PresheafPiLimitComparison
+public import Mettapedia.TypeTheory.PresheafPiEvaluationBaseChange
+public import Mettapedia.TypeTheory.PresheafPiIndexedCwfBridge
+public import Mettapedia.TypeTheory.DisplayedPresheafCwf
+public import Mettapedia.TypeTheory.CwfYoneda
+public import Mettapedia.TypeTheory.CwfYonedaCoherence
+public import Mettapedia.TypeTheory.DisplayedPresheafSupport
+public import Mettapedia.TypeTheory.DisplayedPresheafCwfIndexedComparison
+public import Mettapedia.TypeTheory.DisplayedPresheafSigma
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTDisplayedPresheafSigmaRoute
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTDisplayedPresheafCwfBridge
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTExactLedgerTheoryTranslation
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTCanonicalRouteTrinity
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTIndependentSearch
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTLedgerProofRelevanceCanary
+public import Mettapedia.GSLT.LanguageDef.HOLNativeAnchorExactLedgerTrinity
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILCheckedNativeListOpenSearchTrinity
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTInterpretationCanary
+public import Mettapedia.GSLT.LanguageDef.MultiSortedCloneFiniteProducts
+public import Mettapedia.OSLF.Syntax.TermCloneCategoryComparison
+public import Mettapedia.OSLF.Framework.MultiRewriteRely
+public import Mettapedia.Languages.OpenTheory.OperationalGSLTAdequacy
+public import Mettapedia.Languages.OpenTheory.WorldModelInterpretation
+public import Mettapedia.Languages.OpenTheory.ReachabilitySemantics
+public import Mettapedia.Languages.OpenTheory.EtaCompletenessHeyting
+public import Mettapedia.Languages.OpenTheory.WorldModelQueryGSLT
+public import Mettapedia.Languages.OpenTheory.WorldModelObservationalQuotient
+public import Mettapedia.Languages.OpenTheory.WorldModelNativeEqualityBoundary
+public import Mettapedia.Languages.OpenTheory.WMFreeSemanticModelBoundary
+public import Mettapedia.Languages.OpenTheory.WMGeneratedFreeBoundary
+public import Mettapedia.GSLT.Logic.Conditions201202
+public import Mettapedia.GSLT.Core.SpendLiftInterchange
+public import Mettapedia.PLN.WorldModel.WMCalculusAdditiveReading
+public import Mettapedia.OSLF.Framework.WMCalculusZeroBoundary
+public import Mettapedia.OSLF.Framework.WMCalculusNativeOperationalSharing
+public import Mettapedia.OSLF.Framework.WMCalculusNativeObservation
+public import Mettapedia.OSLF.Framework.WMCalculusNativeObservationalEquality
+public import Mettapedia.OSLF.Framework.WMCalculusNativeContextExample
+public import Mettapedia.OSLF.Framework.WMCalculusNativeAnswers
+public import Mettapedia.OSLF.Framework.WMCalculusNativeCapability
+public import Mettapedia.OSLF.Framework.WMCalculusDependentCapabilitySubjectReduction
+public import Mettapedia.OSLF.Framework.WMCalculusNativeCapabilityExample
+public import Mettapedia.OSLF.Framework.WMCalculusNativeCapabilityTransport
+public import Mettapedia.OSLF.Framework.WMCalculusCapabilityCategory
+public import Mettapedia.OSLF.Framework.WMCalculusReadingMorphism
+public import Mettapedia.OSLF.Framework.WMCalculusObservationalQuotient
+public import Mettapedia.OSLF.Framework.WMCalculusReadingCategory
+public import Mettapedia.OSLF.Framework.WMCalculusAnswerFunctor
+public import Mettapedia.OSLF.Framework.WMCalculusFreeSemanticModel
+public import Mettapedia.OSLF.Framework.WMCalculusGeneratedFreeReading
+public import Mettapedia.OSLF.Framework.WMCalculusQuotientFunctor
+public import Mettapedia.OSLF.Framework.WMCalculusRewriteCompletenessBoundary
+public import Mettapedia.OSLF.Framework.WMCalculusEvidenceConversion
+public import Mettapedia.OSLF.Framework.WMCalculusEvidenceConversionSorted
+public import Mettapedia.OSLF.Framework.WMCalculusStructuralPresentation
+public import Mettapedia.OSLF.Framework.WMCalculusNativeAuthoredConversion
+public import Mettapedia.OSLF.Framework.WMCalculusBindingSignature
+public import Mettapedia.OSLF.Framework.WMCalculusIntrinsicPresheafObservation
+public import Mettapedia.OSLF.Framework.WMCalculusOccurrenceTrace
+public import Mettapedia.OSLF.Framework.WMCalculusExecutableOccurrence
+public import Mettapedia.OSLF.Framework.WMCalculusExecutableTrace
+public import Mettapedia.OSLF.Framework.WMCalculusRedexPosition
+public import Mettapedia.OSLF.Framework.WMCalculusGeneratedRely
+public import Mettapedia.OSLF.Framework.WMCalculusSortedBoundary
+public import Mettapedia.OSLF.Framework.WMCalculusOverlapSortedBoundary
+public import Mettapedia.OSLF.Framework.WMCalculusScopeSortedBoundary
+public import Mettapedia.OSLF.Framework.WMCalculusCombinedSortedBoundary
+public import Mettapedia.OSLF.Framework.WMCalculusCombinedNativeObservation
+public import Mettapedia.OSLF.Framework.WMCalculusCombinedStructuralPresentation
+public import Mettapedia.OSLF.Framework.WMCalculusCombinedStructuralSemantics
+public import Mettapedia.OSLF.Framework.WMCalculusCombinedConcreteReading
+public import Mettapedia.OSLF.Framework.WMCalculusCombinedFirstOrderSemantics
+public import Mettapedia.OSLF.Framework.WMCalculusCombinedPresentationSignature
+public import Mettapedia.OSLF.Framework.WMCalculusCombinedStructuralRelationalModel
+public import Mettapedia.OSLF.Framework.WMCalculusCombinedOpenReification
+public import Mettapedia.OSLF.Framework.WMCalculusCheckedScopeRelationProvider
+public import Mettapedia.OSLF.Framework.WMCalculusCountScopeRelationProvider
+public import Mettapedia.OSLF.Framework.WMCalculusCheckedScopeNativeCapability
+public import Mettapedia.OSLF.Framework.WMCalculusSortedEncoding
+public import Mettapedia.PLN.WorldModel.WMCalculusNativeSpace
+public import Mettapedia.PLN.WorldModel.WMCalculusNativeBindingSpace
+public import Mettapedia.PLN.WorldModel.WMCalculusIndexedBindingSpace
+public import Mettapedia.Logic.MarkovLogicClauseNativeObservation
+public import Mettapedia.Logic.Bridges.WMNativeGSLTIL
+public import Mettapedia.Logic.Bridges.WMNativeCapabilityGSLTIL
+public import Mettapedia.Logic.Bridges.WMCheckedScopeGSLTIL
+public import Mettapedia.Logic.Bridges.WMNativeCapabilityGSLTILMorphism
+public import Mettapedia.Logic.Bridges.WMNativeCapabilityComputation
+public import Mettapedia.Logic.Bridges.WMNativeExecutionTraceGSLTIL
+public import Mettapedia.Logic.Bridges.WMExecutableTraceGSLTIL
+public import Mettapedia.Logic.Bridges.WMExecutableTraceGSLTILMorphism
+public import Mettapedia.Logic.Bridges.WMNativeGSLTILMorphism
+public import Mettapedia.Logic.Bridges.WMMeTTaSpaceAlgebra
+public import Mettapedia.Logic.Bridges.WMSpaceQueryCoherenceBoundary
+public import Mettapedia.Logic.Bridges.WMIndexedBindingSpaceAlgebra
+public import Mettapedia.Logic.Bridges.WMSpaceDependentEquality
+public import Mettapedia.Logic.BDD.WMPLNBDDWMCExact
+public import Mettapedia.PLN.WorldModel.WMCalculusJointEvidenceNative
+public import Mettapedia.PLN.WorldModel.WMJointEvidenceCapabilitySpace
+public import Mettapedia.PLN.WorldModel.WMStrengthRevisionBoundary
+public import Mettapedia.TypeTheory.Models.RevisionedFamilies.ObservationSpaceBoundary
+public import Mettapedia.TypeTheory.Models.RevisionedFamilies.SupportQuotient
+public import Mettapedia.TypeTheory.Models.RevisionedFamilies.FamilyDescent
+public import Mettapedia.TypeTheory.Models.RevisionedFamilies.ObservableIdentitySemantics
+public import Mettapedia.TypeTheory.Models.RevisionedFamilies.FamilyNaturality
+public import Mettapedia.TypeTheory.Models.RevisionedFamilies.CapabilityFamilyGSLTIL
+public import Mettapedia.TypeTheory.Models.RevisionedFamilies.CapabilityPiRepresentability
+public import Mettapedia.TypeTheory.Models.RevisionedFamilies.CheckedScopeFamilyBridge
+public import Mettapedia.TypeTheory.Models.RevisionedFamilies.ComputedOpenAnswerFamily
+public import Mettapedia.TypeTheory.Models.RevisionedFamilies.CheckedOpenScopeExecution
+public import Mettapedia.TypeTheory.Models.RevisionedFamilies.CheckedOpenExecutionDisplayed
+public import Mettapedia.OSLF.Framework.PremiseAwareOccurrenceExtension
+public import Mettapedia.OSLF.Framework.EngineOccurrenceExtensionGSLT
+public import Mettapedia.OSLF.Framework.WMEngineOccurrenceCanary
+public import Mettapedia.PLN.WorldModel.WMJointEvidencePrimeFamily
+public import Mettapedia.TypeTheory.Models.RevisionedFamilies.CapabilityFamilyNaturality
+public import Mettapedia.TypeTheory.Models.RevisionedFamilies.ExecutionFamilyBoundary
+public import Mettapedia.OSLF.Framework.ConstructorObservationBoundary
+public import Mettapedia.OSLF.Framework.SortedInstrumentCongruenceControls
+public import Mettapedia.OSLF.Framework.SortedInstrumentCongruenceBranchingControls
+public import Mettapedia.Documentation.SourceLedgers.FindingMind
+public import Mettapedia.OSLF
+public import Mettapedia.OSLF.NativeTypes
+public import Mettapedia.OSLF.NativeTypes.Consumers
+public import Mettapedia.OSLF.NativeTypes.Instances.Normalized
+public import Mettapedia.OSLF.NativeTypes.AcceptanceLedger
+public import Mettapedia.GSLT.Dynamics.ContextualStrategyQualification
+public import Mettapedia.GSLT.Dynamics.DemandAgreement
+public import Mettapedia.CacheCoherenceAndMatcherInstances
+public import Mettapedia.PublicationProductionAccounts
+public import Mettapedia.Languages.MM0
+public import Mettapedia.Languages.MM0.OrderedAdmission
+public import Mettapedia.Languages.MM0.Upstream.Nondependence
+public import Mettapedia.GSLT.Distinction.Constructive
+public import Mettapedia.GSLT.Causality.AbstractionControls
+public import Mettapedia.GSLT.Causality.Identifiability
+public import Mettapedia.GSLT.Causality.ProbabilitiesOfCausation
+public import Mettapedia.GSLT.Causality.ActualCausation
+public import Mettapedia.GSLT.Causality.Responsibility
+public import Mettapedia.GSLT.Causality.UniqueSolution
+public import Mettapedia.GSLT.Causality.AdaptiveExpressibility
+public import Mettapedia.GSLT.Causality.BlameScale
+public import Mettapedia.GSLT.Causality.DoCalculus.TruncatedFactorization
+public import Mettapedia.Languages.MeTTa.PrimeOptions.Manifest
+public import Mettapedia.Languages.MeTTa.PrimeOptions.LayerAtlas
+public import Mettapedia.GSLT.Causality.WeightedResponseTypes
+public import Mettapedia.GSLT.Causality.ContextOperators
+public import Mettapedia.GSLT.Causality.ContextBindings
+public import Mettapedia.GSLT.Causality.ContextOperatorsControls
+public import Mettapedia.GSLT.Causality.ContextOperatorsWeighted
+public import Mettapedia.GSLT.Causality.StructuralModels
+public import Mettapedia.GSLT.Causality.AdaptiveContexts
+public import Mettapedia.GSLT.Causality.ContextChoicePoints
+public import Mettapedia.GSLT.Dynamics.OrderedDemand
+public import Mettapedia.GSLT.Dynamics.PriorityFairness
+public import Mettapedia.GSLT.Dynamics.BoundedOvertaking
+public import Mettapedia.GSLT.Dynamics.ServiceEffectProtocol
+public import Mettapedia.GSLT.Core.BranchingTemporal
+public import Mettapedia.GSLT.Core.LambdaTheoryCategory
+public import Mettapedia.GSLT.Core.Web
+public import Mettapedia.GSLT.Core.ChangeOfBase
+public import Mettapedia.GSLT.GraphTheory.Basic
+public import Mettapedia.GSLT.GraphTheory.Solvability
+public import Mettapedia.GSLT.GraphTheory.Approximants
+public import Mettapedia.GSLT.GraphTheory.BohmTree
+public import Mettapedia.GSLT.GraphTheory.ParallelReduction
+public import Mettapedia.GSLT.GraphTheory.Substitution
+public import Mettapedia.GSLT.GraphTheory.WeakProduct
+public import Mettapedia.GSLT.Logic.ContextHML
+public import Mettapedia.GSLT.Logic.LogicalMetric
+public import Mettapedia.GSLT.Logic.MinimalContext
+public import Mettapedia.GSLT.Topos.Yoneda
+public import Mettapedia.GSLT.Topos.SubobjectClassifier
+public import Mettapedia.GSLT.Topos.PredicateFibration
+public import Mettapedia.GSLT.Causality.Trace
+public import Mettapedia.GSLT.Causality.OccurrenceHistory
+public import Mettapedia.GSLT.Causality.HistoryCover
+public import Mettapedia.GSLT.Causality.Mazurkiewicz
+public import Mettapedia.GSLT.LanguageDef.InteractiveSemantics
+public import Mettapedia.GSLT.Logic.PropositionalFormula
+public import Mettapedia.GSLT.Logic.PropositionalResolution
+public import Mettapedia.GSLT.Logic.PropositionalResolutionComplete
+public import Mettapedia.GSLT.Logic.PropositionalResolutionAuthority
+public import Mettapedia.GSLT.Logic.PropositionalCut
+public import Mettapedia.GSLT.Logic.PropositionalMLL
+public import Mettapedia.GSLT.Logic.HenkinHOL
+public import Mettapedia.GSLT.Bridges.Machines.ReadCertifiedQueryReuse
+public import Mettapedia.Logic.Bridges.PropositionalCutTait
+public import Mettapedia.Logic.Bridges.PropositionalFragment
+public import Mettapedia.Logic.Bridges.PropositionalResolutionAuthority
+public import Mettapedia.Logic.Bridges.PropositionalResolutionTait
+public import Mettapedia.GSLT.Causality.SyncTree
+public import Mettapedia.GSLT.Dynamics.WeightCost
+public import Mettapedia.GSLT.Dynamics.ExtendedHML
+public import Mettapedia.GSLT.Dynamics.PathIntegral
+public import Mettapedia.GSLT.Dynamics.KnotDecomposition
+public import Mettapedia.GSLT.Dynamics.UnfoldingTraversal
+public import Mettapedia.GSLT.Dynamics.SemiringTraversal
+public import Mettapedia.GSLT.Dynamics.CollapseAlgebra
+public import Mettapedia.GSLT.Dynamics.CollapseObservationContract
+public import Mettapedia.GSLT.LanguageDef.GSLTILCollapseObservationContract
+public import Mettapedia.GSLT.Dynamics.ProvenanceInterpretation
+public import Mettapedia.GSLT.Dynamics.SpaceQueryAlgebra
+public import Mettapedia.GSLT.Dynamics.StoreReachability
+public import Mettapedia.GSLT.Dynamics.StoreCollectionAdvanced
+public import Mettapedia.GSLT.Dynamics.EpochReclamation
+public import Mettapedia.GSLT.Dynamics.DialectTranslation
+public import Mettapedia.GSLT.Dynamics.DialectObstructions
+public import Mettapedia.GSLT.Dynamics.SpaceGuardedReflection
+public import Mettapedia.GSLT.LanguageDef.RuleMachineCompilation
+public import Mettapedia.GSLT.LanguageDef.ContextualEffectTreeLanguage
+public import Mettapedia.GSLT.LanguageDef.ContextualEffectTreeExactness
+public import Mettapedia.GSLT.LanguageDef.MatchDecisionContract
+public import Mettapedia.GSLT.LanguageDef.InferenceRuleSupport
+public import Mettapedia.GSLT.LanguageDef.SequentialBindingDiscipline
+public import Mettapedia.GSLT.LanguageDef.ForeignCapabilityLightcone
+public import Mettapedia.GSLT.LanguageDef.ErrorObservationCoherence
+public import Mettapedia.GSLT.LanguageDef.EmptyDemandCoherence
+public import Mettapedia.GSLT.LanguageDef.SortedFirstOrderConversionControls
+public import Mettapedia.GSLT.Dynamics.ProofDeterminedGeneralization
+public import Mettapedia.GSLT.Synthesis.MainConservation
+public import Mettapedia.GSLT.Meredith.GSLT
+public import Mettapedia.GSLT.Meredith.LambdaTheory
+public import Mettapedia.GSLT.Meredith.Bisimulation
+public import Mettapedia.GSLT.Meredith.Modal.Diamond
+public import Mettapedia.GSLT.Meredith.Modal.RewriteModality
+public import Mettapedia.GSLT.Meredith.RhoExample
+public import Mettapedia.GSLT.Meredith.RhoMinimalContext
+public import Mettapedia.GSLT.Meredith.WeaknessBridge
+public import Mettapedia.GSLT.ObserverIndexed
+public import Mettapedia.GSLT.ObserverSite
+public import Mettapedia.GSLT.GradedObservers
+public import Mettapedia.GSLT.IdentityAsObservation
+public import Mettapedia.GSLT.Distinction
+public import Mettapedia.Languages.MeTTa.HE.OrderedEffectObservation
+public import Mettapedia.Languages.MeTTa.HE.DeclaredApplicationTypes
+public import Mettapedia.GSLT.Logic.ViewPluralism
+public import Mettapedia.GSLT.Logic.PrivilegedView
+public import Mettapedia.GSLT.ScopeAlgebra
+public import Mettapedia.GSLT.ScopeConnections
+public import Mettapedia.Cybernetics.ApproximateAdequacy
+public import Mettapedia.OSLF.Programs
+public import Mettapedia.GSLT.ProofPlans
+public import Mettapedia.TypeTheory.Unfolding
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation
 -- Interactive Meredith modules (cost/ReducesN bridges over the rho `Languages` layer),
 -- unblocked now that the `Languages/` cluster compiles at 4.31.
-import Mettapedia.GSLT.Meredith.InteractiveGSLT
-import Mettapedia.GSLT.Meredith.InteractiveReducesNBridge
-import Mettapedia.GSLT.Meredith.InteractiveCostBridge
-import Mettapedia.GSLT.Life.AssemblyTheory
+public import Mettapedia.GSLT.Meredith.InteractiveGSLT
+public import Mettapedia.GSLT.Meredith.InteractiveReducesNBridge
+public import Mettapedia.GSLT.Meredith.InteractiveCostBridge
+public import Mettapedia.GSLT.Life.AssemblyTheory
 -- Replication fixed-point (depends on `RhoCalculus/DerivedRepNu`, repaired above).
-import Mettapedia.GSLT.Life.ReplicationFixedPoint
-import Mettapedia.GSLT.LanguageDef.HOLKernelProfiles
-import Mettapedia.Algebra.FootprintQuantale
-import Mettapedia.Algebra.LocatedUpdates
-import Mettapedia.Algebra.FocusedAccess
-import Mettapedia.OSLF.Framework.GrammarDerives
-import Mettapedia.GSLT.Parsing.CanonicalMorphism
-import Mettapedia.GSLT.Parsing.CanonicalGrammarLowering
-import Mettapedia.Languages.Metamath.ExprDerive
-import Mettapedia.Languages.Metamath.Flatten
-import Mettapedia.SetTheory.CarveOuts
-import Mettapedia.SetTheory.Profiles.CommonSetProfiles
-import Mettapedia.Languages.MeTTa.PrimeOptions.CarveOuts
-import Mettapedia.SetTheory.CarveOuts.Sites
-import Mettapedia.SetTheory.CarveOuts.Sites.RegionReadingFiber
-import Mettapedia.SetTheory.CarveOuts.Sites.LabelledPathSite
-import Mettapedia.SetTheory.CarveOuts.Sites.ExplicitGSets
-import Mettapedia.Languages.MeTTa.PrimeOptions.CarveOutSites
-import Mettapedia.SetTheory.CarveOuts.Sheaves
-import Mettapedia.SetTheory.CarveOuts.Sheaves.CircleCovers
-import Mettapedia.Languages.MeTTa.PrimeOptions.CarveOutSheaves
-import Mettapedia.SetTheory.CarveOuts.SheafPowers
-import Mettapedia.Languages.MeTTa.PrimeOptions.CarveOutSheafPowers
+public import Mettapedia.GSLT.Life.ReplicationFixedPoint
+public import Mettapedia.GSLT.LanguageDef.HOLKernelProfiles
+public import Mettapedia.Algebra.FootprintQuantale
+public import Mettapedia.Algebra.LocatedUpdates
+public import Mettapedia.Algebra.FocusedAccess
+public import Mettapedia.OSLF.Framework.GrammarDerives
+public import Mettapedia.GSLT.Parsing.CanonicalMorphism
+public import Mettapedia.GSLT.Parsing.CanonicalGrammarLowering
+public import Mettapedia.Languages.Metamath.ExprDerive
+public import Mettapedia.Languages.Metamath.Flatten
+public import Mettapedia.SetTheory.CarveOuts
+public import Mettapedia.SetTheory.Profiles.CommonSetProfiles
+public import Mettapedia.Languages.MeTTa.PrimeOptions.CarveOuts
+public import Mettapedia.SetTheory.CarveOuts.Sites
+public import Mettapedia.SetTheory.CarveOuts.Sites.RegionReadingFiber
+public import Mettapedia.SetTheory.CarveOuts.Sites.LabelledPathSite
+public import Mettapedia.SetTheory.CarveOuts.Sites.ExplicitGSets
+public import Mettapedia.Languages.MeTTa.PrimeOptions.CarveOutSites
+public import Mettapedia.SetTheory.CarveOuts.Sheaves
+public import Mettapedia.SetTheory.CarveOuts.Sheaves.CircleCovers
+public import Mettapedia.Languages.MeTTa.PrimeOptions.CarveOutSheaves
+public import Mettapedia.SetTheory.CarveOuts.SheafPowers
+public import Mettapedia.Languages.MeTTa.PrimeOptions.CarveOutSheafPowers
 
-import Mettapedia.GSLT.Logic.ObservedHypersetTheory
+public import Mettapedia.GSLT.Logic.ObservedHypersetTheory
 
-import Mettapedia.GSLT.Logic.ObservedHypersetHostProfiles
+public import Mettapedia.GSLT.Logic.ObservedHypersetHostProfiles
 
-import Mettapedia.SetTheory.OpenTower.InternalTower
-import Mettapedia.SetTheory.OpenTower.ExternalTower
-import Mettapedia.SetTheory.OpenTower.Hosting
-import Mettapedia.SetTheory.OpenTower.ZFCStages
-import Mettapedia.SetTheory.OpenTower.Stability
-import Mettapedia.SetTheory.OpenTower.NoIsolatedCompletion
-import Mettapedia.SetTheory.OpenTower.AntiFounded
-import Mettapedia.Languages.MeTTa.PrimeOptions.OpenTower
-import Mettapedia.SetTheory.Profiles.ProfileMaterialContracts
-import Mettapedia.SetTheory.Profiles.ProfileExecutableMaterialContracts
-import Mettapedia.SetTheory.Profiles.ProfileDefinitionHistoryContracts
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableTheory
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.ExecutableCheckingInstance
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ExecutableWeakHeadControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ExecutableWrittenCheckingControls
-import Mettapedia.TypeTheory.UniverseLevel.AssignmentResolution
-import Mettapedia.GSLT.Poly.SortedSignature
-import Mettapedia.GSLT.Poly.SortedTraversal
-import Mettapedia.GSLT.Poly.SortedSignatureControls
-import Mettapedia.GSLT.Poly.FirstOrderLanguage
-import Mettapedia.GSLT.Poly.FirstOrderLanguageControls
+public import Mettapedia.SetTheory.OpenTower.InternalTower
+public import Mettapedia.SetTheory.OpenTower.ExternalTower
+public import Mettapedia.SetTheory.OpenTower.Hosting
+public import Mettapedia.SetTheory.OpenTower.ZFCStages
+public import Mettapedia.SetTheory.OpenTower.Stability
+public import Mettapedia.SetTheory.OpenTower.NoIsolatedCompletion
+public import Mettapedia.SetTheory.OpenTower.AntiFounded
+public import Mettapedia.Languages.MeTTa.PrimeOptions.OpenTower
+public import Mettapedia.SetTheory.Profiles.ProfileMaterialContracts
+public import Mettapedia.SetTheory.Profiles.ProfileExecutableMaterialContracts
+public import Mettapedia.SetTheory.Profiles.ProfileDefinitionHistoryContracts
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableTheory
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.ExecutableCheckingInstance
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ExecutableWeakHeadControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.ExecutableWrittenCheckingControls
+public import Mettapedia.TypeTheory.UniverseLevel.AssignmentResolution
+public import Mettapedia.GSLT.Poly.SortedSignature
+public import Mettapedia.GSLT.Poly.SortedTraversal
+public import Mettapedia.GSLT.Poly.SortedSignatureControls
+public import Mettapedia.GSLT.Poly.FirstOrderLanguage
+public import Mettapedia.GSLT.Poly.FirstOrderLanguageControls
 
-import Mettapedia.PLN.Bridges.CognitiveArchitecture
+public import Mettapedia.PLN.Bridges.CognitiveArchitecture
 
-import Mettapedia.Algebra.Polynomial
-import Mettapedia.Combinatorics.Matching.GHZ.AxiomAudit
-import Mettapedia.Protocols
-import Mettapedia.Machines.SpaceServiceChecks
-import Mettapedia.Machines.NativeStoreTransactions
-import Mettapedia.Machines.NativeStoreScopes
-import Mettapedia.Machines.NativeProviderDomain
-import Mettapedia.Machines.NativeProviderAdmission
-import Mettapedia.Machines.NativeProviderPolicy
-import Mettapedia.Machines.SharedViewCost
-import Mettapedia.Machines.RegistryIndexCost
-import Mettapedia.Machines.PostingRemovalCost
-import Mettapedia.Machines.RentOrBuyIndex
-import Mettapedia.Machines.PerVisitJoinChoice
-import Mettapedia.Machines.BackoffRetryCost
-import Mettapedia.Machines.IntegerPageCost
-import Mettapedia.Machines.DeepTermCost
-import Mettapedia.Machines.AbsentRemovalCost
-import Mettapedia.Machines.QueryBodyOnTier
-import Mettapedia.Machines.StateReadSharing
-import Mettapedia.Machines.CollectorFirstBaseline
-import Mettapedia.Machines.RegionPromotion
-import Mettapedia.Machines.PromotionCopyWork
-import Mettapedia.Machines.CollectionHeadroom
-import Mettapedia.Machines.GrowingSurvivorSchedule
-import Mettapedia.Machines.DepthFirstFrontier
-import Mettapedia.Machines.VersionedValidation.Clock
-import Mettapedia.Machines.ObservationThreshold
-import Mettapedia.Machines.DeferredLocalUpdate
-import Mettapedia.Machines.TierUpReplayCost
-import Mettapedia.Machines.TierUpCheckpoint
-import Mettapedia.Machines.CallBoundaryReuse
-import Mettapedia.Machines.BackgroundPreparation
-import Mettapedia.GSLT.Dynamics.DeletionReadouts
-import Mettapedia.Machines.FoldCarryRegimes
-import Mettapedia.Machines.MonotoneSingleThreadLatch
-import Mettapedia.Data.List.UniqueWitnessScan
-import Mettapedia.Machines.RemoveAtomUnifies
-import Mettapedia.Machines.SpaceFileLaws
-import Mettapedia.Machines.SpaceFileOverlay
-import Mettapedia.Machines.SpaceFileTerms
-import Mettapedia.Machines.SpaceFileRuns
-import Mettapedia.Machines.PeTTaConsAsData
-import Mettapedia.Machines.AdmissionModuloEquations
-import Mettapedia.Machines.MaximalSharingEquality
-import Mettapedia.Machines.SharedPrependCost
-import Mettapedia.Machines.TierDeoptimization
-import Mettapedia.Machines.RouteCertificates
-import Mettapedia.Machines.AdmissionRewriting
-import Mettapedia.Machines.AnswerRecipes
-import Mettapedia.Machines.SecondSideAnswers
-import Mettapedia.Machines.SpaceReclamationCost
-import Mettapedia.Machines.GracePeriodPins
-import Mettapedia.Machines.HeadIndexCost
-import Mettapedia.Machines.SetPresenceChurn
-import Mettapedia.Machines.PresenceSetForm
-import Mettapedia.Machines.BoundedProbeTable
-import Mettapedia.Machines.ShrinkingTableCost
-import Mettapedia.Machines.RelationNumberingCost
-import Mettapedia.Machines.RelationTransferCost
-import Mettapedia.Machines.KeptSnapshotSize
-import Mettapedia.Machines.ContainerFormCost
-import Mettapedia.Machines.NestedSafePoints
-import Mettapedia.Machines.MovingCollectionHolders
-import Mettapedia.Machines.KeptCursorCeiling
-import Mettapedia.Machines.DeterminateReadAhead
-import Mettapedia.Machines.TrieWindowKeys
-import Mettapedia.Machines.DenseRowCost
-import Mettapedia.Machines.TailFrameCost
-import Mettapedia.Machines.KeyedPlacementCost
-import Mettapedia.Machines.SliceReadCost
-import Mettapedia.Machines.SharedWalkCost
-import Mettapedia.Machines.ShapeStore
-import Mettapedia.Machines.PolyCursor
+public import Mettapedia.Algebra.Polynomial
+public import Mettapedia.Combinatorics.Matching.GHZ.AxiomAudit
+public import Mettapedia.Protocols
+public import Mettapedia.Machines.SpaceServiceChecks
+public import Mettapedia.Machines.NativeStoreTransactions
+public import Mettapedia.Machines.NativeStoreScopes
+public import Mettapedia.Machines.NativeProviderDomain
+public import Mettapedia.Machines.NativeProviderAdmission
+public import Mettapedia.Machines.NativeProviderPolicy
+public import Mettapedia.Machines.SharedViewCost
+public import Mettapedia.Machines.RegistryIndexCost
+public import Mettapedia.Machines.PostingRemovalCost
+public import Mettapedia.Machines.RentOrBuyIndex
+public import Mettapedia.Machines.PerVisitJoinChoice
+public import Mettapedia.Machines.BackoffRetryCost
+public import Mettapedia.Machines.IntegerPageCost
+public import Mettapedia.Machines.DeepTermCost
+public import Mettapedia.Machines.AbsentRemovalCost
+public import Mettapedia.Machines.QueryBodyOnTier
+public import Mettapedia.Machines.StateReadSharing
+public import Mettapedia.Machines.CollectorFirstBaseline
+public import Mettapedia.Machines.RegionPromotion
+public import Mettapedia.Machines.PromotionCopyWork
+public import Mettapedia.Machines.CollectionHeadroom
+public import Mettapedia.Machines.GrowingSurvivorSchedule
+public import Mettapedia.Machines.DepthFirstFrontier
+public import Mettapedia.Machines.VersionedValidation.Clock
+public import Mettapedia.Machines.ObservationThreshold
+public import Mettapedia.Machines.DeferredLocalUpdate
+public import Mettapedia.Machines.TierUpReplayCost
+public import Mettapedia.Machines.TierUpCheckpoint
+public import Mettapedia.Machines.CallBoundaryReuse
+public import Mettapedia.Machines.BackgroundPreparation
+public import Mettapedia.GSLT.Dynamics.DeletionReadouts
+public import Mettapedia.Machines.FoldCarryRegimes
+public import Mettapedia.Machines.MonotoneSingleThreadLatch
+public import Mettapedia.Data.List.UniqueWitnessScan
+public import Mettapedia.Machines.RemoveAtomUnifies
+public import Mettapedia.Machines.SpaceFileLaws
+public import Mettapedia.Machines.SpaceFileOverlay
+public import Mettapedia.Machines.SpaceFileTerms
+public import Mettapedia.Machines.SpaceFileRuns
+public import Mettapedia.Machines.PeTTaConsAsData
+public import Mettapedia.Machines.AdmissionModuloEquations
+public import Mettapedia.Machines.MaximalSharingEquality
+public import Mettapedia.Machines.SharedPrependCost
+public import Mettapedia.Machines.TierDeoptimization
+public import Mettapedia.Machines.RouteCertificates
+public import Mettapedia.Machines.AdmissionRewriting
+public import Mettapedia.Machines.AnswerRecipes
+public import Mettapedia.Machines.SecondSideAnswers
+public import Mettapedia.Machines.SpaceReclamationCost
+public import Mettapedia.Machines.GracePeriodPins
+public import Mettapedia.Machines.HeadIndexCost
+public import Mettapedia.Machines.SetPresenceChurn
+public import Mettapedia.Machines.PresenceSetForm
+public import Mettapedia.Machines.BoundedProbeTable
+public import Mettapedia.Machines.ShrinkingTableCost
+public import Mettapedia.Machines.RelationNumberingCost
+public import Mettapedia.Machines.RelationTransferCost
+public import Mettapedia.Machines.KeptSnapshotSize
+public import Mettapedia.Machines.ContainerFormCost
+public import Mettapedia.Machines.NestedSafePoints
+public import Mettapedia.Machines.MovingCollectionHolders
+public import Mettapedia.Machines.KeptCursorCeiling
+public import Mettapedia.Machines.DeterminateReadAhead
+public import Mettapedia.Machines.TrieWindowKeys
+public import Mettapedia.Machines.DenseRowCost
+public import Mettapedia.Machines.TailFrameCost
+public import Mettapedia.Machines.KeyedPlacementCost
+public import Mettapedia.Machines.SliceReadCost
+public import Mettapedia.Machines.SharedWalkCost
+public import Mettapedia.Machines.ShapeStore
+public import Mettapedia.Machines.PolyCursor
+public import Mettapedia.Languages.Lean.Spec
+public import Mettapedia.Logic.TierZero
+public import Mettapedia.Logic.TierZero.Adequacy
+public import Mettapedia.Logic.TierZero.Certification.All

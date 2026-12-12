@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Engine
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Engine
 
 /-!
 # Constructive admission for external relation-query rows
@@ -12,6 +14,9 @@ These lemmas expose that boundary without unfolding the complete query engine
 inside every downstream language proof.  They grant no authority to an
 external relation beyond the row and matching evidence supplied by the caller.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.RelationQueryAdmission
 

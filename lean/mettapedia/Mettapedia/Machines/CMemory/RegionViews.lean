@@ -1,4 +1,6 @@
-import Mettapedia.Machines.CMemory.Borrowing
+module
+
+public import Mettapedia.Machines.CMemory.Borrowing
 
 /-!
 # Spatial views with attenuated permissions
@@ -13,6 +15,8 @@ hardware keys, grant validity checks and the C implementation. A view record is
 not a release authority or a live loan. Overlapping authorized views need the
 separate borrowing discipline; the final control makes that boundary explicit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.MultiSortedCloneFiniteProducts
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
-import Mathlib.CategoryTheory.Limits.Constructions.FiniteProductsOfBinaryProducts
+module
+
+public import Mettapedia.GSLT.LanguageDef.MultiSortedCloneFiniteProducts
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
+public import Mathlib.CategoryTheory.Limits.Constructions.FiniteProductsOfBinaryProducts
 
 /-!
 # Clone translations and finite-product context categories
@@ -12,6 +14,8 @@ contexts, preserving terminal contexts and all finite products. In particular,
 this is a reusable categorical interface for interpreting authored operations
 through equation quotients.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false

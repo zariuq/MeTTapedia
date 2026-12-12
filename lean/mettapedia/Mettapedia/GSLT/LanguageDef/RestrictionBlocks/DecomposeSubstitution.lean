@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Reactions
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Reactions
 
 /-!
 # The block of a substituted process
@@ -11,6 +13,9 @@ block of a substituted process is the block of the process with its components s
 closing a restriction (`close_substituteOuter`), which a substitution of the outside does not reach. Reading a block
 back commutes with substitution too (`toPattern_substituteOuter`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

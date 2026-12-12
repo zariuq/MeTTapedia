@@ -1,6 +1,10 @@
-import Mettapedia.Languages.OpenTheory.SyntaxEncoding
-import Mettapedia.Languages.HOLLight.StorageSize
-import Mettapedia.GSLT.LanguageDef.CertificateArgumentFraming
+module
+
+public import Mettapedia.Languages.OpenTheory.SyntaxEncoding
+public import Mettapedia.Languages.HOLLight.StorageSize
+public import Mettapedia.GSLT.LanguageDef.CertificateArgumentFraming
+
+@[expose] public section
 
 /-!
 # Executable finite-alphabet storage of HOL Light proof graphs

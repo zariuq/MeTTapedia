@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ValueOccurrences
-import Mettapedia.Machines.ParameterizedBodyEntry
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ValueOccurrences
+public import Mettapedia.Machines.ParameterizedBodyEntry
 
 /-!
 # One lexical parameter sequence for several lowerings
@@ -14,6 +16,9 @@ syntax names an executable call. Binding-aware ABT representation, ownership
 and the C fresh-identity allocator retain their native qualification controls.
 This does not identify opaque quotation with first-order substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

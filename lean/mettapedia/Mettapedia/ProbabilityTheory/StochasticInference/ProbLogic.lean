@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.StochasticInference.Binary
-import Mettapedia.Logic.BDD.HornClosure
-import Mettapedia.Logic.BDD.RationalWMC
+module
+
+public import Mettapedia.ProbabilityTheory.StochasticInference.Binary
+public import Mettapedia.Logic.BDD.HornClosure
+public import Mettapedia.Logic.BDD.RationalWMC
 
 /-!
 # Logical lineage as a stochastic query
@@ -10,6 +12,8 @@ switches. For a dependent joint, the same diagram denotes an event on its
 actual support. Conversion to a dense event table is exponential in that
 support, so small local lineages are the intended use of that conversion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

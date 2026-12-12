@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.PositivePredicate
-import Mettapedia.Logic.HOL.TypeSubstitutionSemantics
-import Mettapedia.Logic.HOL.ConstantSubstitutionSemantics
-import Mettapedia.Logic.HOL.PredicateFixedPointSemantics
+module
+
+public import Mettapedia.Logic.HOL.PositivePredicate
+public import Mettapedia.Logic.HOL.TypeSubstitutionSemantics
+public import Mettapedia.Logic.HOL.ConstantSubstitutionSemantics
+public import Mettapedia.Logic.HOL.PredicateFixedPointSemantics
 
 /-!
 # Positive indexed-family predicates over recursive-space operations
@@ -12,6 +14,8 @@ must satisfy the recursive predicate; inactive positions must contain bottom.
 The positive syntax compiles monotonicity and fixed-point proofs directly.
 Datatype-specific guards remain explicit inputs to this operator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

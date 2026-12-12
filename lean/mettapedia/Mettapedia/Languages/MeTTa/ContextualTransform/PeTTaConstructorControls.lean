@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ConstructorDataHeads
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingLocalProjection
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingComputation
-import Lean.Elab.Tactic.Cbv
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ConstructorDataHeads
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingLocalProjection
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingComputation
+public import Lean.Elab.Tactic.Cbv
 
 /-!
 # Retained data heads, logical cutoffs and fresh binding controls
@@ -10,6 +12,9 @@ The same constructor stays data after registration, while an ordinary known
 call still executes. Control and I/O heads remain operations. Fresh locals
 preserve source bindings; a captured existing key can instead make a bind fail.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.SingleSortABT
+module
+
+public import Mettapedia.GSLT.LanguageDef.SingleSortABT
 
 /-!
 # Simultaneous ABT substitutions fixing a declared ambient interface
@@ -8,6 +10,8 @@ indices beyond that prefix remain substitutable. Composition uses the
 existing capture-avoiding simultaneous substitution, including field binders;
 the term carrier and its application operation are unchanged.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

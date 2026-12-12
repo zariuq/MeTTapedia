@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Decision.Reference.Receipts
-import Mettapedia.OSLF.NativeTypes.Generation.ModalCheckingLaws
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.Reference.Receipts
+public import Mettapedia.OSLF.NativeTypes.Generation.ModalCheckingLaws
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

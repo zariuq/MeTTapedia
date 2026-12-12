@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFamilies
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopedVariables
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFamilies
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopedVariables
 
 /-!
 # Fresh contextual schema activations with explicit captures
@@ -12,6 +14,8 @@ Different activations can share only captures, and opening is injective.
 This operation prepares rule instances. A runtime still has to allocate fresh
 activation scopes and connect stored-schema selection to these instances.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

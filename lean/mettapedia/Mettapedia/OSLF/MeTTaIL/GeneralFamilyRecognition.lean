@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralFamilySnapshotKeys
-import Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralRhoBinding
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralFamilySnapshotKeys
+public import Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralRhoBinding
 
 /-!
 # Computational recognition of two complete source profiles
@@ -11,6 +13,9 @@ provider list, preserving its order and duplicates. This does not restrict
 the object-term syntax. The rho profile explicitly selects COMM declaration
 zero and excludes authored and derived equation closure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.NaturalDependentRepresentations
-import Mettapedia.TypeTheory.IndexedPolynomialVectorRepresentation
+module
+
+public import Mettapedia.TypeTheory.NaturalDependentRepresentations
+public import Mettapedia.TypeTheory.IndexedPolynomialVectorRepresentation
 
 /-!
 # Coherent representation changes and indexed append
@@ -12,6 +14,8 @@ gives the same indexed vector; successive changes agree with the direct change.
 These are semantic equalities, including the equality transports in dependent
 fibres. Material and surreal instances retain their noncomputable decoders.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

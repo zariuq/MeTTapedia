@@ -1,21 +1,23 @@
-import Mettapedia.GSLT.Distinction.Probabilistic.KantorovichDuality
-import Mettapedia.GSLT.Distinction.Probabilistic.LogicalDistance
-import Mettapedia.GSLT.Distinction.Probabilistic.System
-import Mettapedia.GSLT.Distinction.Probabilistic.FiniteChains
-import Mettapedia.GSLT.Distinction.Probabilistic.FiniteHorizonSafety
-import Mettapedia.GSLT.Distinction.Probabilistic.RiskAccount
-import Mettapedia.GSLT.Distinction.Probabilistic.FinitePrediction
-import Mettapedia.GSLT.Distinction.Probabilistic.FiniteSubprediction
-import Mettapedia.GSLT.Distinction.Probabilistic.FinitePredictionArray
-import Mettapedia.GSLT.Distinction.Probabilistic.FinitePredictionRounding
-import Mettapedia.GSLT.Distinction.Probabilistic.Completion
-import Mettapedia.GSLT.Distinction.Probabilistic.Domination
-import Mettapedia.GSLT.Distinction.Probabilistic.Controls
-import Mettapedia.GSLT.Distinction.Probabilistic.Causal
-import Mettapedia.GSLT.Distinction.Probabilistic.Semiring
-import Mettapedia.GSLT.Distinction.Probabilistic.DisjointUnion
-import Mettapedia.GSLT.Distinction.Probabilistic.SubDistributionDomination
-import Mettapedia.GSLT.Distinction.Probabilistic.CausalAbduction
+module
+
+public import Mettapedia.GSLT.Distinction.Probabilistic.KantorovichDuality
+public import Mettapedia.GSLT.Distinction.Probabilistic.LogicalDistance
+public import Mettapedia.GSLT.Distinction.Probabilistic.System
+public import Mettapedia.GSLT.Distinction.Probabilistic.FiniteChains
+public import Mettapedia.GSLT.Distinction.Probabilistic.FiniteHorizonSafety
+public import Mettapedia.GSLT.Distinction.Probabilistic.RiskAccount
+public import Mettapedia.GSLT.Distinction.Probabilistic.FinitePrediction
+public import Mettapedia.GSLT.Distinction.Probabilistic.FiniteSubprediction
+public import Mettapedia.GSLT.Distinction.Probabilistic.FinitePredictionArray
+public import Mettapedia.GSLT.Distinction.Probabilistic.FinitePredictionRounding
+public import Mettapedia.GSLT.Distinction.Probabilistic.Completion
+public import Mettapedia.GSLT.Distinction.Probabilistic.Domination
+public import Mettapedia.GSLT.Distinction.Probabilistic.Controls
+public import Mettapedia.GSLT.Distinction.Probabilistic.Causal
+public import Mettapedia.GSLT.Distinction.Probabilistic.Semiring
+public import Mettapedia.GSLT.Distinction.Probabilistic.DisjointUnion
+public import Mettapedia.GSLT.Distinction.Probabilistic.SubDistributionDomination
+public import Mettapedia.GSLT.Distinction.Probabilistic.CausalAbduction
 
 /-!
 # Probabilistic GSLTs and their behavioural metrics
@@ -76,3 +78,5 @@ this layer reuses.
   PN and PS with Tian–Pearl's combined bounds; what unit-resolved data identify,
   and how a second random step breaks it.
 -/
+
+@[expose] public section

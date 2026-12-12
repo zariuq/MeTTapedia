@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.PathMap.Trie.CoinductiveTrie
-import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
-import Mettapedia.OSLF.PathMap.Trie.TrieRefinement
+module
+
+public import Mettapedia.OSLF.PathMap.Trie.CoinductiveTrie
+public import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
+public import Mettapedia.OSLF.PathMap.Trie.TrieRefinement
 
 /-!
 # Restrict Refinement — `FTrie.restrict` ↪ Prefix Semantics
@@ -18,6 +20,8 @@ The proof has two layers:
 This is the trie-level theorem slice needed before connecting the concrete trie
 implementation back to the extensional support semantics for PathMap `restrict`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.Trie
 

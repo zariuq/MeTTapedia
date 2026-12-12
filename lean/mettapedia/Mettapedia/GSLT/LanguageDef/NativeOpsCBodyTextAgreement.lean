@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCBodyAgreement
-import Lean
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCBodyAgreement
+public meta import Mettapedia.GSLT.LanguageDef.NativeOpsCBodyAgreement
+public meta import Lean
 
 /-!
 # Original C characters to a common operational body
@@ -13,6 +16,9 @@ lexical failures and failed translations cannot establish agreement.
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.NativeOps.NativeC
+
+public section
+public meta section
 
 /-- Check a closed certificate before assigning it to the elaborator's goal.
 The certificate is submitted with asynchronous elaboration and skipped kernel
@@ -55,6 +61,9 @@ elab "native_c_characters% " text:term : term => do
     throwError "Expected a literal C text"
   return Lean.toExpr value.toList
 
+end
+
+@[expose] section
 def completeFunction? (names : TypeNames) (tokens : List Token) : Option CFunction :=
   match function? (2 * tokens.length + 4) names tokens with
   | some (function, []) => some function
@@ -153,4 +162,6 @@ theorem literal_character_view_distinguishes_trailing_newline :
   have lengths := congrArg List.length equal
   cases lengths
 
+end
+end
 end Mettapedia.GSLT.LanguageDef.NativeOps.NativeC

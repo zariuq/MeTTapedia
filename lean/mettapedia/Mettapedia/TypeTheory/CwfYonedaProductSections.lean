@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualProductSections
-import Mettapedia.TypeTheory.CwfYonedaSumComparison
-import Mettapedia.TypeTheory.DisplayedPresheafPi
+module
+
+public import Mettapedia.TypeTheory.ContextualProductSections
+public import Mettapedia.TypeTheory.CwfYonedaSumComparison
+public import Mettapedia.TypeTheory.DisplayedPresheafPi
 
 /-!
 # Source functions and complete native dependent function sections
@@ -10,6 +12,9 @@ with the chosen native right-Kan product. Both directions retain the entire
 body section over the original represented comprehension. This section
 comparison does not identify the two chosen type objects by equality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

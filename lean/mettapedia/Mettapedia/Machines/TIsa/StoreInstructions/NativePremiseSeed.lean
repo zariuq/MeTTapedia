@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseRun
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseToResolve
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseRun
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseToResolve
+
+@[expose] public section
 
 /-!
 # The resolver seed read from the completed premise tape
@@ -74,3 +78,5 @@ theorem shape (trial : Attempt rules world) (prior : Arena) (first : WordAt slot
       exact endForm
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseSeed
+
+end

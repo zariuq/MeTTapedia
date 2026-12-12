@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.StampInference
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Constructors
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.StampInference
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Constructors
 
 /-!
 # General open formals against ground typing stamps
@@ -22,6 +24,9 @@ applications. Numeric literals and arithmetic normalization in native type
 expressions are not represented here. No numeric value is encoded as a symbol
 to hide that remaining correspondence obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

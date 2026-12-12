@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MM0.MeTTa.Kernel.ArgumentChecking
-import Mettapedia.Languages.MM0.MeTTa.Kernel.FreshDummies
-import Mettapedia.Languages.MM0.MeTTa.Kernel.SubstitutionValues
-import Mettapedia.Languages.MM0.MeTTa.Kernel.Substitution
-import Mettapedia.Languages.MM0.Kernel.Unfolding
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.ArgumentChecking
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.FreshDummies
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.SubstitutionValues
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.Substitution
+public import Mettapedia.Languages.MM0.Kernel.Unfolding
 
 /-!
 # Definition unfolding in the retained MM0 source
@@ -12,6 +14,9 @@ dummy images, and substitutes them simultaneously. Definition rows are data
 in the ordinary private table. Only the inference cache may change while
 checking parameters; the definition and term tables remain frozen.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -40,12 +45,12 @@ def definitionRows (entries : List (Nat × Kernel.Definition.Body)) : List Atom 
 def definitionSignature (entries : List (Nat × Kernel.Definition.Body)) : Kernel.Definition.Signature :=
   fun index => (entries.find? fun entry => entry.1 = index).map (·.2)
 
-private def equation : SpaceSemantics.Equation := (kernelSource.program.equations.take 14)[13]'(by decide)
+def equation : SpaceSemantics.Equation := (kernelSource.program.equations.take 14)[13]'(by decide)
 private def declarationEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 15)[14]'(by decide)
 private def bodyEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 16)[15]'(by decide)
 private def argumentsEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 17)[16]'(by decide)
 private def dummiesEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 18)[17]'(by decide)
-private def environment (terms definitions : Atom) (target : Context) (symbol : Nat) (arguments : List Preterm) (images : List Nat) : Subst :=
+def environment (terms definitions : Atom) (target : Context) (symbol : Nat) (arguments : List Preterm) (images : List Nat) : Subst :=
   [("images", indicesValue images), ("arguments", expressionsValue arguments), ("symbol", natural symbol),
     ("target", Data.context target), ("definitions", definitions), ("table", terms)]
 private def declarationEnvironment (declaration : Option TermDecl) (terms definitions : Atom) (target : Context)

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersRaising
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersRaising
 
 /-!
 # Positions under binders, with their siblings left open
@@ -19,6 +21,8 @@ the top; numbers past the last sibling are never read.
   prefixes.
 - `pathsOf`: the paths of each length, listed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

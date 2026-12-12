@@ -11,14 +11,19 @@ Main exports:
   CertifiedTransition,
   CertifiedPrefix
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallPrefixInductionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionAdministrativeTransitionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionPayloadTransitionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionUnifyTransitionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeActivePayloadBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeCommittedPayloadBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeCommittedScheduledPayloadBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeScheduledPayloadBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallPrefixInductionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionAdministrativeTransitionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionPayloadTransitionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionUnifyTransitionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeActivePayloadBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeCommittedPayloadBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeCommittedScheduledPayloadBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologPersistentFreeScheduledPayloadBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologHeterogeneousPrefixBridge
 

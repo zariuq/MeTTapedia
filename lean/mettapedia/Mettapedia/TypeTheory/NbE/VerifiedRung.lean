@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.TierLattice
-import Mettapedia.GSLT.LanguageDef.BootstrapCell.ReplayCorrect
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionPaths
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TwoSortConservativity
-import Mettapedia.TypeTheory.NbE.EnvironmentMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.TierLattice
+public import Mettapedia.GSLT.LanguageDef.BootstrapCell.ReplayCorrect
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionPaths
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TwoSortConservativity
+public import Mettapedia.TypeTheory.NbE.EnvironmentMachine
 
 /-!
 # Verified Rungs and Observer-Indexed Fibered Bubble Carve-Outs
@@ -65,6 +67,8 @@ Beside `TierLattice.Above`, this module introduces:
      verified conversion rung to explicit `StructuralConversionCode` certificates
      is trace-bounded.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

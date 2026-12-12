@@ -1,4 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeContextualComputationReplay
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeContextualComputationReplay
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+import all Init.Prelude
 
 /-!
 # Dependent contextual certificate execution controls
@@ -8,6 +12,9 @@ dependent annotations, transport a second component when its first changes,
 and exercise binder conversion and capture avoidance. A missing output fails
 the test. These finite controls do not prove the driver's general totality.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -21,9 +28,9 @@ open Presentation NativeIndexedFamilies StructuralTypingReplay
 open NativeRelatorConversionChecking.Examples (ground betaArgument)
 open NativeJudgmentReplay.Controls (context contextCode betaArgumentCode)
 
-private def zero : Tower.Head := .sort Tower.zero
-private def joined : Tower.Head := .sort (.max Tower.zero Tower.zero)
-private def beta : NativeRelatorConversionChecking.StepCode 1 := .betaPi (.var 0) (.var 0)
+def zero : Tower.Head := .sort Tower.zero
+def joined : Tower.Head := .sort (.max Tower.zero Tower.zero)
+def beta : NativeRelatorConversionChecking.StepCode 1 := .betaPi (.var 0) (.var 0)
 
 def run {n : Nat} (context : Tower.Ctx n) (contextCode : ContextCode n)
     (source type expected : Tower.Tm n) (code : Code n)
@@ -40,15 +47,15 @@ theorem dependent_argument_executes :
       (.app (.lam (.refl (.var 0))) (.var 0)) FormationControls.applicationCode
       (.congAppArg (.lam (.refl (.var 0))) beta) = true := by decide +kernel
 
-private def family : Tower.Tm 2 := .id ground (.var 0) (.var 0)
-private def pairType : Tower.Tm 1 := .sigma ground family
-private def pairFormation : Code 1 :=
+def family : Tower.Tm 2 := .id ground (.var 0) (.var 0)
+def pairType : Tower.Tm 1 := .sigma ground family
+def pairFormation : Code 1 :=
   .sigmaForm zero zero .headType (.idForm zero .headType .var .var)
-private def pair : Tower.Tm 1 := .pair (betaArgument (.var 0)) (.refl (betaArgument (.var 0)))
-private def pairCode : Code 1 :=
+def pair : Tower.Tm 1 := .pair (betaArgument (.var 0)) (.refl (betaArgument (.var 0)))
+def pairCode : Code 1 :=
   .pairIntro joined pairFormation betaArgumentCode (.reflIntro ground betaArgumentCode)
-private def nextPair : Tower.Tm 1 := .pair (.var 0) (.refl (betaArgument (.var 0)))
-private def pairStep : NativeRelatorConversionChecking.StepCode 1 :=
+def nextPair : Tower.Tm 1 := .pair (.var 0) (.refl (betaArgument (.var 0)))
+def pairStep : NativeRelatorConversionChecking.StepCode 1 :=
   .congPairFst beta (.refl (betaArgument (.var 0)))
 
 theorem dependent_first_component_executes :
@@ -74,13 +81,13 @@ theorem refl_and_identity_endpoints_execute :
       (.id ground (.var 0) (.var 0)) (.idForm zero .headType .var betaArgumentCode)
       (.congIdRight ground (.var 0) beta) = true := by decide +kernel
 
-private def oldDomain : Tower.Tm 1 := .app (.lam ground) (.var 0)
-private def oldDomainCode : Code 1 :=
+def oldDomain : Tower.Tm 1 := .app (.lam ground) (.var 0)
+def oldDomainCode : Code 1 :=
   .appElim ground (.head zero)
     (.lamIntro (.sort (.max Tower.zero (.succ Tower.zero)))
       (.piForm zero (.sort (.succ Tower.zero)) .headType .headType) .headType) .var
-private def domainStep : NativeRelatorConversionChecking.StepCode 1 := .betaPi ground (.var 0)
-private def oldPointCode : Code 1 :=
+def domainStep : NativeRelatorConversionChecking.StepCode 1 := .betaPi ground (.var 0)
+def oldPointCode : Code 1 :=
   .convert ground zero .var oldDomainCode (.symm (.single domainStep))
 
 theorem identity_type_executes :
@@ -88,8 +95,8 @@ theorem identity_type_executes :
       (.id ground (.var 0) (.var 0)) (.idForm zero oldDomainCode oldPointCode oldPointCode)
       (.congIdTy domainStep (.var 0) (.var 0)) = true := by decide +kernel
 
-private def binderBody : Tower.Tm 2 := .id (Presentation.rename wk oldDomain) (.var 0) (.var 0)
-private def binderBodyCode : Code 2 :=
+def binderBody : Tower.Tm 2 := .id (Presentation.rename wk oldDomain) (.var 0) (.var 0)
+def binderBodyCode : Code 2 :=
   .idForm zero (NativeJudgmentReplay.rename wk oldDomainCode) .var .var
 
 theorem binder_domains_execute :
@@ -103,16 +110,16 @@ theorem untransported_binder_body_rejected :
     check context (.pi ground binderBody) (.head joined) contextCode
       (.piForm zero zero .headType binderBodyCode) = false := by decide +kernel
 
-private def underBinderTerm : Tower.Tm 2 := .refl (betaArgument (.var 1))
-private def underBinderType : Tower.Tm 2 := .id ground (betaArgument (.var 1)) (betaArgument (.var 1))
-private def underBinderCode : Code 2 := .reflIntro ground (NativeJudgmentReplay.rename wk betaArgumentCode)
-private def underBinderFormation : Code 2 :=
+def underBinderTerm : Tower.Tm 2 := .refl (betaArgument (.var 1))
+def underBinderType : Tower.Tm 2 := .id ground (betaArgument (.var 1)) (betaArgument (.var 1))
+def underBinderCode : Code 2 := .reflIntro ground (NativeJudgmentReplay.rename wk betaArgumentCode)
+def underBinderFormation : Code 2 :=
   .idForm zero .headType (NativeJudgmentReplay.rename wk betaArgumentCode)
     (NativeJudgmentReplay.rename wk betaArgumentCode)
-private def lambdaType : Tower.Tm 1 := .pi ground underBinderType
-private def lambdaCode : Code 1 :=
+def lambdaType : Tower.Tm 1 := .pi ground underBinderType
+def lambdaCode : Code 1 :=
   .lamIntro joined (.piForm zero zero .headType underBinderFormation) underBinderCode
-private def lambdaStep : NativeRelatorConversionChecking.StepCode 1 :=
+def lambdaStep : NativeRelatorConversionChecking.StepCode 1 :=
   .congLam (.congRefl (.betaPi (.var 0) (.var 1)))
 
 theorem ambient_variable_survives_binder :

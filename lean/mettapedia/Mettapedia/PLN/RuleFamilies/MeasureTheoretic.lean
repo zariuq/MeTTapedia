@@ -1,3 +1,5 @@
-import Mettapedia.PLN.RuleFamilies.MeasureTheoretic.Basic
-import Mettapedia.PLN.RuleFamilies.MeasureTheoretic.BetaMeasure
-import Mettapedia.PLN.RuleFamilies.MeasureTheoretic.EvidenceSemantics
+module
+
+public import Mettapedia.PLN.RuleFamilies.MeasureTheoretic.Basic
+public import Mettapedia.PLN.RuleFamilies.MeasureTheoretic.BetaMeasure
+public import Mettapedia.PLN.RuleFamilies.MeasureTheoretic.EvidenceSemantics

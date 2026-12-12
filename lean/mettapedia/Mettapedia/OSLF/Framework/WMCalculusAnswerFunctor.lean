@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.WMCalculusReadingCategory
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusReadingCategory
 
 /-!
 # Functorial dependent answers across WM backends
@@ -10,6 +12,9 @@ For total extraction, the graph projection and extraction section are
 natural, inverse transformations. The partial supported-query graph does
 not have this total section unless every request is supported.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -24,12 +29,12 @@ open Mettapedia.OSLF.Framework.WMCalculusNativeAnswers
 open Mettapedia.OSLF.Framework.WMCalculusReadingMorphism
 open Mettapedia.OSLF.Framework.WMCalculusReadingCategory
 
-private abbrev wmLanguage : LanguageDef :=
+protected abbrev wmLanguage : LanguageDef :=
   wmExtVertexLanguageDefWithCong wmExtVertexMinimal
 
 /-- The native context of state-query requests is natural in a lawful
 reading and its operation-preserving maps. -/
-def stateQueryFunctor : LawfulReading ⥤ languagePresheafObj wmLanguage where
+def stateQueryFunctor : LawfulReading ⥤ languagePresheafObj WMCalculusAnswerFunctor.wmLanguage where
   obj model := stateQueryObj model.State model.Query
   map hom := hom.stateQueryMap
   map_id := by
@@ -43,7 +48,7 @@ def stateQueryFunctor : LawfulReading ⥤ languagePresheafObj wmLanguage where
 
 /-- The dependent answer graph is functorial under reading morphisms. Its
 map is the existing graph map, which preserves extracted evidence. -/
-def answerGraphFunctor : LawfulReading ⥤ languagePresheafObj wmLanguage where
+def answerGraphFunctor : LawfulReading ⥤ languagePresheafObj WMCalculusAnswerFunctor.wmLanguage where
   obj model := (evidenceGraph model.reading).toFunctor
   map hom := hom.answerGraphMap
   map_id := by

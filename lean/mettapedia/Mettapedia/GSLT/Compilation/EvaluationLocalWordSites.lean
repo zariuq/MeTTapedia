@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordPayload
-import Mettapedia.GSLT.Control.LocalStrategyCursor
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordPayload
+public import Mettapedia.GSLT.Control.LocalStrategyCursor
 
 /-! # A source field selection on the public Transform store
 
@@ -8,6 +10,9 @@ resolved by the compiler. Ordinary arguments and the bodies of single binders
 share the same argument-vector operation. Source display labels survive a
 source refill and are erased at the physical object boundary.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.Sites
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -55,14 +60,15 @@ def Site.key (s : Site p) := (s.grammar.params.get s.slot).bodyName
 def Site.put (s : Site p) (v : Pattern) := Pattern.apply s.grammar.label (s.arguments.set s.slot.val (s.wrapper.put v))
 
 theorem Site.located (s : Site p) : p.interface.locate s.parent s.key = some (⟨s.child,s.put⟩ : Place Pattern) := by
-  change p.interface.locate s.parent s.key = some ⟨s.child,fun v => Pattern.apply s.grammar.label (s.arguments.set s.slot.val (s.wrapper.put v))⟩
+  change (place p.presentation s.parent s.key).map Subtype.val =
+    some ⟨s.child,fun v => Pattern.apply s.grammar.label (s.arguments.set s.slot.val (s.wrapper.put v))⟩
   obtain ⟨index,get⟩ := List.getElem?_eq_some_iff.mp s.selected
-  simp only [Site.parent,Program.interface,place,Site.key,s.parametersAt,Except.toOption,
+  simp only [Site.parent,place,Site.key,s.parametersAt,Except.toOption,
     bind,Option.bind,s.byName,dite_eq_left index]
   have fits := s.supported
   cases pm : s.grammar.params.get s.slot <;> cases w : s.wrapper <;>
     simp only [w,pm,Wrapper.fits] at fits <;> try contradiction
-  · simp only [get,w,Wrapper.put]; rfl
+  · simp [get,w,Wrapper.put]
   · simp only [w,Wrapper.put] at get ⊢
     split
     · rename_i d b eq

@@ -1,0 +1,3 @@
+(given A Set) (given x Set) (given F Map)
+(hyp h (in x A))
+(show image (in (F x) (repl A F)) (repl-in F h))

@@ -9,10 +9,15 @@ Main exports: AllEmptyHistoryResult,
   RepresentativePersistentFreeScheduledPayloadState.rootClosedAnswerReady,
   RootClosedAnswerReady.classifyPull
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadResumeBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerPullClassificationBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledHistoryBuildBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadPathBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadResumeBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerPullClassificationBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledHistoryBuildBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadPathBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologRootClosedAnswerBridge
 

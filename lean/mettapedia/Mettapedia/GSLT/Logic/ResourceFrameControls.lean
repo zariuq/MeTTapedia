@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.ResourceFrame
-import Mettapedia.GSLT.Causality.ResourceReads
+module
+
+public import Mettapedia.GSLT.Logic.ResourceFrame
+public import Mettapedia.GSLT.Causality.ResourceReads
 
 /-!
 # Operational controls for separation framing
@@ -9,6 +11,8 @@ firing does not frame merely because two bags are separate. A shared equation
 or persistent receiver can also enable a call without being consumed: the
 complete demand, rather than consumption alone, is the relevant footprint.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.SpineTypedSubstitution
-import Mettapedia.Languages.Agda.Structural.StaticAdmission
+module
+
+public import Mettapedia.Languages.Agda.Structural.SpineTypedSubstitution
+public import Mettapedia.Languages.Agda.Structural.StaticAdmission
 
 /-!
 # Contextual admission by combined static derivations
@@ -10,6 +12,9 @@ administrative elimination terms can be admitted using their actual typing
 trees. Formation and substitution evidence remain in companion fibres; the
 category laws concern the supported, unquotiented raw syntax.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

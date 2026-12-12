@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolSimulation
-import Mettapedia.GSLT.Core.OperationalPathFibration
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolSimulation
+public import Mettapedia.GSLT.Core.OperationalPathFibration
 
 /-!
 # The unary image is closed under actual execution
@@ -10,6 +12,9 @@ substitution of arbitrary processes for free process variables is assumed.
 Consequently all intermediate states of a supplied unary execution, including
 changes of structural representative, remain unary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

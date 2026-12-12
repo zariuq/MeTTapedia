@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagMemberSearch
-import Mettapedia.GSLT.Causality.SemiringFactStores
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagMemberSearch
+public import Mettapedia.GSLT.Causality.SemiringFactStores
 
 /-! # Weights of concrete bag selections
 The resource store remains a bag of occurrences. Repeated reads may share;
 a take spends one occurrence. Weights annotate decisions; nothing here
 invents subtraction in an arbitrary semiring or interprets a sum of
 overlapping proofs as a probability. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedMembers
 open CollectionMembers
 variable {I A K L : Type} [DecidableEq I] [DecidableEq A] [CommSemiring K] [CommSemiring L]

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.ConcurrencySeparation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.TransitionMaps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.ConcurrencySeparation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.TransitionMaps
 
 /-!
 # PeTTa and HE: a strategy and an observation over the step
@@ -73,6 +75,9 @@ the results below are about the bag model of firings.
   different answer bags for one program; the per-match reading is one firing reading its pre-state,
   the per-conjunct one a chain of reads.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.StructuralCongruence
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RelationNames
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.Languages.ProcessCalculi.Common.Common
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.StructuralCongruence
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.RelationNames
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.Languages.ProcessCalculi.Common.Common
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # The naive executable reading of MeTTa-calculus reduction
@@ -46,6 +48,9 @@ separation is `Corrected.Controls.naive_step_misses_nested_reflection`.
 Consequently this executor is not an implementation of the displayed rules.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.MeTTaCalculus
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -74,7 +79,7 @@ def occursFVarList (x : String) : List Pattern → Bool
   | p :: ps => occursFVar x p || occursFVarList x ps
 end
 
-private def unifyLoop : Nat → List (Pattern × Pattern) → Bindings → Option Bindings
+def unifyLoop : Nat → List (Pattern × Pattern) → Bindings → Option Bindings
   | 0, _, _ => none
   | _ + 1, [], σ => some σ
   | fuel + 1, (sRaw, tRaw) :: eqs, σ =>
@@ -155,11 +160,11 @@ def mettaCommWitnessBuiltinMany : List Pattern → List Pattern
       | none => []
   | _ => []
 
-private def commWitnessPair? : Pattern → Option (Proc × Proc)
+def commWitnessPair? : Pattern → Option (Proc × Proc)
   | .apply "MRef" [pOut, qOut] => some (pOut, qOut)
   | _ => none
 
-private def mettaCommTuplesFromBuiltin : List Pattern → List (List Pattern)
+def mettaCommTuplesFromBuiltin : List Pattern → List (List Pattern)
   | [t, u, p, q, _, _] =>
       (mettaCommWitnessBuiltinMany [t, u, p, q]).filterMap fun witness =>
         match commWitnessPair? witness with
@@ -167,7 +172,7 @@ private def mettaCommTuplesFromBuiltin : List Pattern → List (List Pattern)
         | none => none
   | _ => []
 
-private def commOnlyRelEnv : RelationEnv where
+def commOnlyRelEnv : RelationEnv where
   tuples := fun rel args =>
     if rel == relMettaComm then mettaCommTuplesFromBuiltin args else []
 
@@ -193,7 +198,7 @@ def mettaCalcBuiltinMany (builtin : String) (args : List Pattern) : List Pattern
   else
     []
 
-private def mettaStepNoReflectTuplesFromBuiltin : List Pattern → List (List Pattern)
+def mettaStepNoReflectTuplesFromBuiltin : List Pattern → List (List Pattern)
   | [src, _] =>
       (mettaCalcBuiltinMany builtinMettaCommOnlyStep [src]).map (fun tgt => [src, tgt])
   | _ => []

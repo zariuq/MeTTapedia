@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Checker.Check
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.Budgets.Laws
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Checker.Check
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.Budgets.Laws
 
 /-!
 # The checker as a budgeted decision procedure
@@ -24,6 +26,9 @@ of executable checking (`ContextualDependentCheckingBudget`) and of the package'
 A single answer of the checker fixes the procedure's verdict from its budget on
 (`procedure_of_admitted`, `procedure_of_refused`): sound answers never disagree.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

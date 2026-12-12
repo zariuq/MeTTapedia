@@ -1,5 +1,8 @@
-import Mettapedia.PLN.WorldModel.CompositionalBootstrap
-import Lean.Data.Json.FromToJson
+module
+
+public import Mettapedia.PLN.WorldModel.CompositionalBootstrap
+public import Lean.Data.Json.FromToJson
+public import Lean.Data.Json.Parser
 
 /-!
 # Compositional learning replay
@@ -9,6 +12,9 @@ tasks for the controller, and identified observations for one new task.
 Each query is evaluated under the same model prior with a fixed frontier
 priority and a learned frontier priority, under the supplied budgets.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -42,10 +48,10 @@ structure Packet where
   reusePrefix : Bool
   deriving FromJson
 
-private def inputAt (n : Nat) (raw : Array Bool) : Except String (Vector Bool n) :=
+def inputAt (n : Nat) (raw : Array Bool) : Except String (Vector Bool n) :=
   if h : raw.size = n then .ok ⟨raw, h⟩ else .error s!"Expected {n} Boolean features"
 
-private def update {n : Nat} (ledger : EvidenceLedger Nat (Vector Bool n × Bool))
+def update {n : Nat} (ledger : EvidenceLedger Nat (Vector Bool n × Bool))
     (edit : Edit) : Except String (EvidenceLedger Nat (Vector Bool n × Bool)) := do
   match edit with
   | .record sample =>
@@ -60,11 +66,11 @@ private def update {n : Nat} (ledger : EvidenceLedger Nat (Vector Bool n × Bool
     let some _ := ledger.lookup id | throw s!"Unknown observation {id}"
     pure (ledger.restore id)
 
-private def includePrior : UnitProbability := ⟨1 / 4, by decide +kernel, by decide +kernel⟩
+def includePrior : UnitProbability := ⟨1 / 4, by decide +kernel, by decide +kernel⟩
 
-private def asPair (q : ℚ) : Json := toJson (q.num, q.den)
+def asPair (q : ℚ) : Json := toJson (q.num, q.den)
 
-private def jsonInterval : Option (ℚ × ℚ) → Json
+def jsonInterval : Option (ℚ × ℚ) → Json
   | none => Json.null
   | some (low, high) => Json.arr #[asPair low, asPair high]
 

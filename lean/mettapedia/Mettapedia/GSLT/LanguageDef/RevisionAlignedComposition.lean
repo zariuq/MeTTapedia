@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.OptimizationAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.OptimizationAdmission
 
 /-!
 # Revision-aligned composition of operational admissions
@@ -21,6 +23,9 @@ unprofitable stage still composes.
 Formerly `Mettapedia.GSLT.LanguageDef.NIKRevisionAlignedComposition`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKRevisionAlignedComposition`; it is now `Mettapedia.GSLT.LanguageDef.RevisionAlignedComposition`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RevisionAlignedComposition
 

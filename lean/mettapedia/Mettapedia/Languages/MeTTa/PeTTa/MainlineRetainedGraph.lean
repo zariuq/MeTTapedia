@@ -1,5 +1,33 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSearch
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSourceEntry
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSearch
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSourceEntry
+
+public meta import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSearch
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSearch
+public meta import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSourceEntry
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSourceEntry
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # PeTTa graph and source choices on the reached heap
@@ -248,3 +276,5 @@ theorem drive_admin_budget_add (encoding : Encoding Sigma) (registry : ReadRegis
     graphWindow first more frontier
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineRetainedGraph
+
+end

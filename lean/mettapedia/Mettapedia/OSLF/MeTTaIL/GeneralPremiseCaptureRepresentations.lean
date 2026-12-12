@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProjectionTotality
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProjectionTotality
 
 /-!
 # Finite collection and atomic-name capture refinements
@@ -8,6 +10,9 @@ body preserves the collection tag and has no symbolic tail. Atomic provider
 outputs similarly retain an actual free atom. These representation facts
 are stronger than ordinary sort declarations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

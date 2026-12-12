@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetHOLTypeInterpretation
-import Mettapedia.Logic.HOL.Embedding.CodedHypersetInterpretation
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetHOLTypeInterpretation
+public import Mettapedia.Logic.HOL.Embedding.CodedHypersetInterpretation
 
 /-!
 # Material codes for the full simple types of the hyperset model
@@ -15,6 +17,9 @@ closed-universe base, containing the base carrier is necessary and sufficient
 for containing all these simple-type codes; no inaccessible-cardinal necessity
 claim is inferred from this finite-type closure result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

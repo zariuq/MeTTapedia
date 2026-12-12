@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableDeclarationCategory
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableDeclarationCategory
 
 /-!
 # Complete dependent readouts under represented substitutions
@@ -12,6 +14,9 @@ The categorical quotient identifies its semantic dependent actions. This
 does not assert that the complete syntactic type fibre descends through the
 additional original-category equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

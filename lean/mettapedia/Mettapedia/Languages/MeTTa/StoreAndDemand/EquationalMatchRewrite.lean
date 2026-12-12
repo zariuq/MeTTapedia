@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Equations.OccurrenceChoices
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.QuantifiedPremise
+module
+
+public import Mettapedia.GSLT.Equations.OccurrenceChoices
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.QuantifiedPremise
 
 /-! # Per-occurrence replacement in a scoped Transform step
 
@@ -15,6 +17,8 @@ These theorems do not turn an incomplete search or a refused template
 into an empty fibre. The finite answers are assumed complete for the
 chosen match/instantiation relation; that is the producer's obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

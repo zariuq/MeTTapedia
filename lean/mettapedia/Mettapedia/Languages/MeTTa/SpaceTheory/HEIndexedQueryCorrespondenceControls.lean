@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEIndexedQueryCorrespondence
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEIndexedQueryCorrespondence
+-- decide reduces Nat.repr in TypeReadSupply.freeSuffix
+import all Init.Data.Repr
 
 /-!
 # Separating examples for the same indexed lookup with different names
@@ -8,6 +12,8 @@ tokens. Its duplicate occurrences come before the flexible branch,
 even though that branch was entered first in the trie. A separate
 grounded hook shows why a fixed host name needs protection at entry.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2400
@@ -23,23 +29,33 @@ open RawBindingScopeExit (Frame names renameFrame names_renamed)
 open RawBindingReconciliation (Profile structural structural_renaming evaluate newlyAssigned renameReply renameWord
   termSupport)
 
-private def equal (first second : Value) : Option Bool := some (first.erase == second.erase)
-private def alphabet : Alphabet := ⟨fun _ => .unifying,[(0,.symbol "get")],equal⟩
-private def target : Value := .expression .held [.symbol "get",.var "visible",.var "visible"]
-private def trie : Trie := .fork [(.flexible (.var "whole"),.leaf [7]),
+protected def equal (first second : Value) : Option Bool := some (first.erase == second.erase)
+open Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery.CorrespondenceControls (equal)
+protected def alphabet : Alphabet := ⟨fun _ => .unifying,[(0,.symbol "get")],equal⟩
+open Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery.CorrespondenceControls (alphabet)
+protected def target : Value := .expression .held [.symbol "get",.var "visible",.var "visible"]
+open Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery.CorrespondenceControls (target)
+protected def trie : Trie := .fork [(.flexible (.var "whole"),.leaf [7]),
   (.opening 3,.fork [(.literal 0 (.symbol "get"),.fork [(.flexible (.var "x"),
     .fork [(.flexible (.var "x"),.leaf [8,2,8])])])])]
-private def firstSupply : Supply := ⟨["visible","x#0"],0⟩
-private def secondSupply : Supply := ⟨["visible"],19⟩
+open Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery.CorrespondenceControls (trie)
+protected def firstSupply : Supply := ⟨["visible","x#0"],0⟩
+open Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery.CorrespondenceControls (firstSupply)
+protected def secondSupply : Supply := ⟨["visible"],19⟩
+open Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery.CorrespondenceControls (secondSupply)
 
-private def firstResult := query alphabet structural 16 trie target firstSupply
-private def secondResult := query alphabet structural 16 trie target secondSupply
+protected def firstResult := query alphabet structural 16 trie target firstSupply
+open Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery.CorrespondenceControls (firstResult)
+protected def secondResult := query alphabet structural 16 trie target secondSupply
+open Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery.CorrespondenceControls (secondResult)
 
-private def positions (reply : Option (List Candidate × Supply)) : Option (List Nat) :=
+protected def positions (reply : Option (List Candidate × Supply)) : Option (List Nat) :=
   reply.map (List.map Prod.fst ∘ Prod.fst)
+open Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery.CorrespondenceControls (positions)
 
-private def observedNames (reply : Option (List Candidate × Supply)) : Option (List (List String)) :=
+protected def observedNames (reply : Option (List Candidate × Supply)) : Option (List (List String)) :=
   reply.map (List.map (names ∘ Prod.snd) ∘ Prod.fst)
+open Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery.CorrespondenceControls (observedNames)
 
 theorem literal_spelling_equality_would_reject_two_corresponding_scans :
     positions firstResult = some [8,2,8,7] ∧ positions secondResult = some [8,2,8,7] ∧
@@ -72,14 +88,22 @@ theorem one_map_renames_the_complete_word_and_fixes_the_caller :
     rw [firstEq] at actual
     exact Option.some.inj actual
 
-private def hostName : String := "alias#0"
-private def fixedFrame : Frame := [newlyAssigned hostName (.symbol "host-value")]
-private def withHost : Profile := {structural with matchGrounded := fun _ _ => some [fixedFrame]}
-private def grounded : Value := .grounded (.custom "Grounded" "uses-fixed-name")
-private def anchoredTrie : Trie := .fork [(.flexible (.var "alias"),.leaf [23]),(.flexible grounded,.leaf [31])]
-private def request : Value := .symbol "ask"
-private def hostFirst : Supply := ⟨[hostName],0⟩
-private def hostSecond : Supply := ⟨[hostName],19⟩
+protected def hostName : String := "alias#0"
+open Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery.CorrespondenceControls (hostName)
+protected def fixedFrame : Frame := [newlyAssigned hostName (.symbol "host-value")]
+open Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery.CorrespondenceControls (fixedFrame)
+protected def withHost : Profile := {structural with matchGrounded := fun _ _ => some [fixedFrame]}
+open Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery.CorrespondenceControls (withHost)
+protected def grounded : Value := .grounded (.custom "Grounded" "uses-fixed-name")
+open Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery.CorrespondenceControls (grounded)
+protected def anchoredTrie : Trie := .fork [(.flexible (.var "alias"),.leaf [23]),(.flexible grounded,.leaf [31])]
+open Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery.CorrespondenceControls (anchoredTrie)
+protected def request : Value := .symbol "ask"
+open Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery.CorrespondenceControls (request)
+protected def hostFirst : Supply := ⟨[hostName],0⟩
+open Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery.CorrespondenceControls (hostFirst)
+protected def hostSecond : Supply := ⟨[hostName],19⟩
+open Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery.CorrespondenceControls (hostSecond)
 
 private theorem profiles_use_only_the_declared_host_coordinate :
     ProfileRenamingOn (Equiv.refl String) [hostName] withHost withHost := by
@@ -90,10 +114,11 @@ private theorem profiles_use_only_the_declared_host_coordinate :
   simp [withHost, renameReply, renameWord, renameFrame, fixedFrame, newlyAssigned, pinned,
     RawBindingScopeExit.Class.rename, Value.rename_symbol]
 
-private def shares (reply : Option (List Candidate × Supply)) : Option (List Nat × Bool) :=
+protected def shares (reply : Option (List Candidate × Supply)) : Option (List Nat × Bool) :=
   reply.map fun (word,_) =>
     let displayed := word.map (fun (_,frame) => (names frame).headD "")
     (word.map Prod.fst,displayed[0]? == displayed[1]?)
+open Mettapedia.Languages.MeTTa.HE.IndexedSpaceQuery.CorrespondenceControls (shares)
 
 theorem hiding_a_fixed_host_name_changes_sharing_in_the_actual_query :
     shares (query alphabet withHost 16 anchoredTrie request ⟨[],0⟩) = some ([23,31],true) ∧

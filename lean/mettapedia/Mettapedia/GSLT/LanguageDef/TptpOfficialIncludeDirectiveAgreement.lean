@@ -1,5 +1,22 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeDirectiveLanguageDef
-import Mettapedia.OSLF.MeTTaIL.ContextualRootDispatch
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeDirectiveLanguageDef
+public import Mettapedia.OSLF.MeTTaIL.ContextualRootDispatch
+
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeDirectiveLanguageDef
+import all Mettapedia.OSLF.MeTTaIL.ContextualRootDispatch
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.Data.List.Basic
+import all Init.Data.List.Sort.Basic
+import all Init.Data.List.Sort.Impl
+import all Init.Data.String.Basic
+import all Init.Data.String.Legacy
+import all Init.Data.ByteArray.Basic
+
+@[expose] public section
 
 /-!
 # Exact agreement for official TPTP include directives
@@ -20,10 +37,10 @@ open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 open Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
-open Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeResolution
+open Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeResolution hiding a
 open Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeDirectiveLanguageDef
 
-private abbrev base : BasePremiseEvaluator :=
+abbrev base : BasePremiseEvaluator :=
   engineBasePremises RelationEnv.empty
 
 def encodeLexeme (value : String) : Pattern := .apply value []

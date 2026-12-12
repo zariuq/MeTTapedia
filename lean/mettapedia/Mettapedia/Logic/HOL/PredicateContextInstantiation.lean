@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.PredicateContexts
-import Mettapedia.Logic.HOL.Syntax.SubstitutionExtension
+module
+
+public import Mettapedia.Logic.HOL.PredicateContexts
+public import Mettapedia.Logic.HOL.Syntax.SubstitutionExtension
 
 /-!
 # Instantiating predicate contexts in arbitrary proof environments
@@ -9,6 +11,9 @@ binder is assigned an actual target term together with its instantiated
 predicate proof. Target renaming and fresh guarded binders retain these
 proofs, including duplicate source occurrences and aliased variable images.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -31,7 +36,7 @@ theorem mono_free (realizer : context.Realizes images assumptions)
   intro type index
   exact (ProofSyntax.functionExtensionalityFree_mono _ _).mpr (free index)
 
-private theorem subst_cons_weaken {domain result : Ty Base}
+theorem subst_cons_weaken {domain result : Ty Base}
     (argument : Term Const Ξ domain) (images : Subst Const Γ Ξ) (term : Term Const Γ result) :
     subst (Subst.cons argument images) (weaken term) = subst images term := by
   rw [weaken, subst_rename]

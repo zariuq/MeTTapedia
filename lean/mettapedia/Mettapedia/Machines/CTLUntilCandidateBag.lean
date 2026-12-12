@@ -1,5 +1,7 @@
-import Mettapedia.Machines.CTLUntilFrontier
-import Mettapedia.Machines.OrderedInsertGuardBatch
+module
+
+public import Mettapedia.Machines.CTLUntilFrontier
+public import Mettapedia.Machines.OrderedInsertGuardBatch
 
 /-!
 # Ordered EU candidate bags and fresh frontiers
@@ -10,6 +12,8 @@ only then may Boolean support forget repeated producers. Existing known
 rows may contain duplicates and remain unchanged. This is the bag-to-frontier
 square, not a source-evaluator adequacy or physical cost theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.OrderedOccurrenceBodyAlgebra
-import Mettapedia.GSLT.Dynamics.SpaceQueryAlgebra
+module
+
+public import Mettapedia.GSLT.Dynamics.OrderedOccurrenceBodyAlgebra
+public import Mettapedia.GSLT.Dynamics.SpaceQueryAlgebra
 
 /-!
 # Refinement obligations for ordered symbolic execution
@@ -27,6 +29,8 @@ inequalities concern explicit abstract counting models, not elapsed time or
 all work performed by a native implementation. No fixed-point quotient is
 introduced or equated with ordered search.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshQueryMaterialization
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.QuerySetMaterializationControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshQueryMaterialization
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.QuerySetMaterializationControls
 
 /-! Source controls separating candidate counts, fresh counts and refusal. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

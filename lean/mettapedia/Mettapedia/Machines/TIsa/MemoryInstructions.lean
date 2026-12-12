@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.ScalarInstructions
-import Mettapedia.Machines.TIsa.Memory
+module
+
+public import Mettapedia.Machines.TIsa.ScalarInstructions
+public import Mettapedia.Machines.TIsa.Memory
 
 /-!
 # t-ISA byte-memory and address instructions as transform recipes
@@ -21,6 +23,9 @@ an in-region pointer. Establishing this typing invariant from actual admission
 and preserving it through a whole program remain separate obligations, as do
 whole-program hosting and native refinement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -508,7 +513,7 @@ theorem wide_u32_load_discards_high32 :
 theorem byte_into_i32_is_not_signed_byte :
     loadValue .i32s [128] = some 128 ∧ loadValue .i32s [128] ≠ some 0xffffffffffffff80 := by decide
 
-private def byteState (value : Word) : Key → Word
+def byteState (value : Word) : Key → Word
   | .capabilityBase _ => 100
   | .capabilityLength _ => 1
   | .capabilityMode _ => 1
@@ -523,11 +528,11 @@ theorem load_pointer_alias_fires :
   apply (load_rewrite_iff _ _ _ _ _ _ _ _ _ _).mpr
   exact ⟨120, by decide, by decide, by decide, by decide, rfl⟩
 
-private def booleanBefore : Control.Location Key → Word
+def booleanBefore : Control.Location Key → Word
   | .inl _ => 7
   | .inr key => byteState 2 key
 
-private def booleanFailure : Control.Edge Key :=
+def booleanFailure : Control.Edge Key :=
   ⟨0, 7, 99, loadBooleanFailureRecipe .boolean .byte 0 1 0 100⟩
 
 theorem loaded_bad_bool_fires_error :
@@ -544,12 +549,12 @@ theorem loaded_bad_bool_fires_error :
   apply Control.Edge.readonly_realized booleanFailure rfl _ booleanBefore
     (Function.update booleanBefore (.inl 0) 99) <;> decide
 
-private def boundsBefore : Control.Location Key → Word
+def boundsBefore : Control.Location Key → Word
   | .inl _ => 7
   | .inr (.register _) => 101
   | .inr key => byteState 120 key
 
-private def boundsFailure : Control.Edge Key :=
+def boundsFailure : Control.Edge Key :=
   ⟨0, 7, 99, boundsFailureRecipe false .byte 0 1 0⟩
 
 theorem bounds_error_without_any_byte_cell :

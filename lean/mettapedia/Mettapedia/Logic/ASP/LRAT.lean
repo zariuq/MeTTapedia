@@ -1,5 +1,9 @@
-import Mettapedia.Logic.ASP.ProgramCNF
-import Mettapedia.GSLT.Logic.PropositionalLRATActions
+module
+
+public import Mettapedia.Logic.ASP.ProgramCNF
+public import Mettapedia.GSLT.Logic.PropositionalLRATActions
+
+@[expose] public section
 
 /-!
 # LRAT certificates for the Boolean kernel
@@ -183,3 +187,5 @@ theorem not_stable_of_entailed_lrat {Δ : List (Nogood A)} (entailed : ∀ δ �
 end Program
 
 end Mettapedia.Logic.ASP
+
+end

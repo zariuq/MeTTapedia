@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierMoves
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierMoves
 
 /-!
 # Whole plain-source configurations and a native named frontier controller
@@ -15,6 +17,9 @@ This is the plain fragment without mutable shared spaces or evaluation of
 held source text. The target's macro expansion is a family of native firings,
 not a claim that all those firings form one raw atomic firing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

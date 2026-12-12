@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.PresheafPiLimitComparison
+module
+
+public import Mettapedia.TypeTheory.PresheafPiLimitComparison
 
 /-!
 # Evaluation under presheaf dependent-product base change
@@ -9,6 +11,8 @@ comma index retains that argument's evidence under natural context
 substitution. This module proves the resulting counit comparison;
 it does not assert an authored Prime Π computation rule.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

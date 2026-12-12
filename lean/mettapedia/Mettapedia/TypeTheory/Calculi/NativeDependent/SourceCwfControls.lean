@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfUniverseReadout
-import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfCoherence
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfUniverseReadout
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfCoherence
 
 /-!
 # Varying source types, actual substitution and empty-section controls
@@ -9,6 +11,9 @@ levels. Generated declarations retain a genuinely dependent finite family,
 two different sections and a nonidentity substitution. Complete native
 sections of an originally empty type cannot manufacture a source term.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

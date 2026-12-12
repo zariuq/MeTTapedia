@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.ObservedDepthBudgetSpan
+module
+
+public import Mettapedia.GSLT.Logic.ObservedDepthBudgetSpan
 
 /-!
 # Material descent at a constructed stabilization boundary
@@ -13,6 +15,8 @@ This route uses a stabilization proof; it does not infer such a proof from
 finite branching, or reflect all finite approximants constructively in every
 system. The depth-budget span remains available without stabilization.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Contracts.OccurrenceReadWindows
+module
+
+public import Mettapedia.GSLT.Contracts.OccurrenceReadWindows
 
 /-!
 # Joint cuts from addressed reads
@@ -10,6 +12,8 @@ The replay theorem includes adaptive joins: a row can supply the
 address of the next read. Bracketing that later read is a separate
 obligation, so discovery cannot silently weaken validation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

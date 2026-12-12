@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TwoWayTypedVersions
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeEquationSolver
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TwoWayTypedVersions
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeEquationSolver
 
 /-!
 # Constant parameters: the instance a constant's declaration fixes
@@ -33,6 +35,9 @@ formals are then read under it.
   `(-> (-> $a $a) (List $a) (List $a))` at every fuel (`keep_version`), and `dblS`
   derives `$a := String` and does not meet that instance's entry fact.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

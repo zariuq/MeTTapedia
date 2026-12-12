@@ -1,7 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingCategoricalOperationalBeta
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedSchemasBodies
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredPresentationControls
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.PublicOutputObservation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingCategoricalOperationalBeta
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedSchemasBodies
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredPresentationControls
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.PublicOutputObservation
+
+import all Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingCategoricalOperationalBeta
+import all Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedSchemasBodies
+import all Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredPresentationControls
+import all Mettapedia.Languages.ProcessCalculi.PolyadicPi.PublicOutputObservation
+
+@[expose] public section
 
 /-!
 # Whole native operational receipts and binding controls
@@ -198,7 +207,7 @@ theorem unused_supplies_distinct : unusedEmpty ≠ unusedOffer := by
 
 def alternativeOccurrence (unused : algebra.substitution.Carrier (.nm :: .nm :: context) .pr) :
     Instance AuthoredOperationalProfile.rules algebra where
-  index := ⟨0,by decide⟩
+  index := ⟨0, Nat.zero_lt_succ 4⟩
   ambient := context
   valuation
     | ⟨0,_⟩ => CategoricalOperations.unaryBody algebra world stored

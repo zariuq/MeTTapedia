@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Execution
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLIdentityEquality
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Execution
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLIdentityEquality
 
 /-!
 # The identity interpretation of the program's equality
@@ -14,6 +16,9 @@ profile realizes each by a typed program (`Realizations`), and the retained
 source proof of `zero-add`, linked against the realizations, is identity
 evidence at every index (`Translation`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.FiniteSupportBitVecCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.FiniteSupportBitVecCompilation
 
 /-!
 # Certified finite-apartness compilation to a dense bit matrix
@@ -13,6 +15,8 @@ compared.  The refinement theorem proves that the dense matrix accepts exactly
 the same pairs as the source relation.  The construction assumes no particular
 meaning for keys or apartness.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.FiniteApartnessMatrixCompilation
 

@@ -24,7 +24,11 @@ The predicate is stated on atoms only — no interpreter state, no `World` —
 so it can index specification-side judgments without importing the runtime
 carrier.
 -/
-import Mettapedia.Languages.MeTTa.HE.StateComponentAlgebra
+module
+
+public import Mettapedia.Languages.MeTTa.HE.StateComponentAlgebra
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.StateFreeFragment
 

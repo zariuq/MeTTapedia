@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.SliceDependentProductComparison
-import Mettapedia.CategoryTheory.SliceFunctorPullbackCoherence
-import Mettapedia.TypeTheory.CodomainDependentProductReadouts
+module
+
+public import Mettapedia.TypeTheory.SliceDependentProductComparison
+public import Mettapedia.CategoryTheory.SliceFunctorPullbackCoherence
+public import Mettapedia.TypeTheory.CodomainDependentProductReadouts
 
 /-!
 # Coherent dependent-product mates at actual slices
@@ -11,6 +13,8 @@ adjunctions, retaining full evaluation, abstraction and argument bodies.
 Route pasting uses the compound chosen adjunctions; product preservation
 or invertibility of a geometric comparison is not an extra hypothesis.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.LF.DTTBenchProofCarryingConversionReplay
-import Mettapedia.GSLT.LanguageDef.LF.FirstOrderMeTTaRender
+module
+
+public import Mettapedia.GSLT.LanguageDef.LF.DTTBenchProofCarryingConversionReplay
+public import Mettapedia.GSLT.LanguageDef.LF.FirstOrderMeTTaRender
 
 /-!
 # MeTTa export for the proof-carrying DTTBench calibration replay
@@ -9,6 +11,9 @@ entry and serializes both completed normal-form paths.  The resulting MeTTa
 artifact rechecks the exact validated conversion source, both conversion proof
 trees, and the normalized MettaKernel kind-result-prototype typing judgment.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFDTTBenchProofCarryingMeTTaExport
 
@@ -20,11 +25,11 @@ open Mettapedia.GSLT.LanguageDef.LFFirstOrderContextualConversion
 open Mettapedia.GSLT.LanguageDef.LFFirstOrderMeTTaRender
 open Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
 
-private def requireSome (message : String) : Option α → Except String α
+def requireSome (message : String) : Option α → Except String α
   | some value => pure value
   | none => throw message
 
-private def renderEntry
+def renderEntry
     (indexed :
       LFDTTBenchConversionReplay.ReplayCase × Nat) :
     Except String String := do
@@ -45,7 +50,7 @@ private def renderEntry
       s!"{renderTerm certificate.left.target} " ++
       s!"{renderTerm certificate.right.target})))\n"
 
-private def render : Except String String := do
+def render : Except String String := do
   let renderedEntries ←
     LFDTTBenchConversionReplay.cases.zipIdx.mapM renderEntry
   pure <|

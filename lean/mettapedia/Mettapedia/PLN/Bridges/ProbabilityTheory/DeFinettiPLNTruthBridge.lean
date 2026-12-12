@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.DeFinettiProjectiveCredalBridge
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
-import Mettapedia.PLN.TruthValues.PLNTruthTower
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.DeFinettiProjectiveCredalBridge
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
+public import Mettapedia.PLN.TruthValues.PLNTruthTower
 
 /-!
 # Posterior de Finetti Prefix Envelopes as PLN Width-Complement ITVs
@@ -14,6 +16,9 @@ and therefore a typed ITV.  Since the prefix credal set is singleton, the ITV
 collapses exactly to the analytic posterior prefix prevision with width `0` and
 credibility `1`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory.DeFinettiPLNTruthBridge
 

@@ -24,8 +24,11 @@ The complete WAM machine state includes:
 - Aït-Kaci (1991) Chapter 4: Full WAM with environments
 - Warren (1983): Original specification
 -/
+module
 
-import Mettapedia.AutoBooks.ClaudeProcWam.WAM.Instructions
+public import Mettapedia.AutoBooks.ClaudeProcWam.WAM.Instructions
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.ClaudeProcWam.WAM
 

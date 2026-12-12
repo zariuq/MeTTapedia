@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Marginal invariants for reservoir replay
@@ -23,6 +25,8 @@ or the empirical continual-learning results.  Uniform conditional eviction is
 load bearing: a concrete two-slot counterexample shows that biased eviction
 breaks equal marginals while preserving the same incoming-item probability.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

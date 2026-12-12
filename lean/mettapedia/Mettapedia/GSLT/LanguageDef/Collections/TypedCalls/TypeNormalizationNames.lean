@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeNormalizationScope
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeScopeRenaming
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadSupply
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeNormalizationScope
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeScopeRenaming
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadSupply
 
 /-!
 # Variable support and coordinate symmetry of type normalization
@@ -11,6 +13,9 @@ not supply either law: a primitive could fabricate a fixed variable name.
 Boolean results and selection of an existing operand have direct support
 proofs; their coordinate symmetry follows from the comparator's symmetry.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

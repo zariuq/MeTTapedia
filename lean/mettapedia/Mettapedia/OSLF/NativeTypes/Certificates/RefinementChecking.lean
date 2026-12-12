@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Certificates.FiniteTree
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementDecidableSyntax
+module
+
+public import Mettapedia.OSLF.NativeTypes.Certificates.FiniteTree
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementDecidableSyntax
 
 /-!
 # Executable certificates for the full native dependent judgments
@@ -9,6 +11,8 @@ dependent, proposition, refinement and logical-conversion rule codes. It does
 not introduce a second type grammar or replace dependent families by object-sort
 predicates. Checked substitution builds an actual substitution-rule occurrence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Metaphysics.UltrainfiniteShadows
-import Mettapedia.Logic.Metaphysics.UltrainfiniteShadowsDistinction
+module
+
+public import Mettapedia.Logic.Metaphysics.UltrainfiniteShadows
+public import Mettapedia.Logic.Metaphysics.UltrainfiniteShadowsDistinction
 
 /-!
 # A finite shadow is a finite quotient of the Stone space
@@ -15,6 +17,8 @@ atoms partition the Stone space: every Stone point lies in exactly one of them
 * **On a gunky algebra every class is infinite** (`shadowMap_fibre_infinite`), and so is every
   class of the observer that reports the piece (`shadowObserver_class_infinite`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -132,8 +136,9 @@ theorem shadowObserver_class_infinite {R : Type} [Field R] [LinearOrder R] [IsSt
     obtain ⟨x, rfl⟩ := Quotient.exists_rep q₁
     obtain ⟨y, rfl⟩ := Quotient.exists_rep q₂
     exact Quotient.sound ((Tolerance.ofReport_indistinguishable (R := R) _ x y).2 h)
-  · refine (shadowMap_fibre_infinite L hg (shadowMap L p)).mono
-      fun q (hq : shadowMap L q = shadowMap L p) => ?_
-    exact (Tolerance.ofReport_indistinguishable (R := R) _ p q).2 hq.symm
+  · refine Set.Infinite.mono ?_ (shadowMap_fibre_infinite L hg (shadowMap L p))
+    intro q hq
+    exact (Tolerance.ofReport_indistinguishable (R := R) _ p q).2
+      (Set.mem_singleton_iff.mp hq).symm
 
 end Mettapedia.Logic.Metaphysics.Ultrainfinite

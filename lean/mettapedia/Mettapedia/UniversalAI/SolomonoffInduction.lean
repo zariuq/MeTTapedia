@@ -1,8 +1,10 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Data.ENNReal.Basic
-import Mathlib.Data.ENNReal.Inv
-import Mathlib.Topology.Basic
-import Mettapedia.UniversalAI.SolomonoffPrior
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Basic.ENNReal.Basic
+public import Mathlib.Basic.ENNReal.Inv
+public import Mathlib.Topology.Basic
+public import Mettapedia.UniversalAI.SolomonoffPrior
 
 /-!
 # Solomonoff Induction Following Hutter (2005)
@@ -30,6 +32,8 @@ Marcus Hutter's "Universal Artificial Intelligence" (2005), Chapter 2.
   - Theorem 2.25: Convergence, p. 48
 
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.SolomonoffInduction
 

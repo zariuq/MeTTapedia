@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWSignature
-import Mettapedia.TypeTheory.WiderPresheafSignatureInverse
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWSignature
+public import Mettapedia.TypeTheory.WiderPresheafSignatureInverse
 
 /-!
 # Actual inverse full contextual W signature transport
@@ -10,6 +12,9 @@ over all future arrows and positions. Position casts and the inverse laws
 are proved from those authored signature data; neither a W inverse nor a
 decoder is supplied.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

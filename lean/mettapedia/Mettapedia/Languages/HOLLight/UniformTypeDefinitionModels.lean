@@ -1,4 +1,8 @@
-import Mettapedia.Languages.HOLLight.UniformTypeDefinitionFamily
+module
+
+public import Mettapedia.Languages.HOLLight.UniformTypeDefinitionFamily
+
+@[expose] public section
 
 /-!
 # All original source instances of a uniform witnessed type definition
@@ -701,6 +705,30 @@ theorem model_models_retained_of_public_abstraction (substitution : TypeSubst)
 
 end Equations
 
+/-- The pointwise output and shared registration agree on the source
+operator and abstraction row. The equation presentations may differ. -/
+theorem source_abstraction_registration
+    {context : TheoryContext} {instances : InstanceWitnesses}
+    {request : TypeOperatorDefinitionRequest} {result : SourceTypeDefinitionResult}
+    (accepted : admitSourceTypeInTheory context instances request = some result) :
+    result.context.signature.typeOperators (SourceTypeDefinitionTransport.operator request) =
+        some request.typeVariables.length ∧
+      result.context.signature.constants result.output.abstractionConstant =
+        some (.function result.core.witness.ty
+          (.op (SourceTypeDefinitionTransport.operator request) (request.typeVariables.map Ty.var))) := by
+  have core := (admitSourceTypeInTheory_result accepted).2.1
+  have ingress := admitTypeInTheory_result core
+  obtain ⟨pred, witness, application, boolean, _, _, _, _, _, same⟩ :=
+    checkTypeOperatorDefinition_result ingress.2.2.2.2.2.1
+  have coreNames := makeTypeOperatorDefinition_provenance request pred witness application boolean
+  rw [← same] at coreNames
+  rw [admitTypeInTheory_eq_fromApplication context instances request
+    result.core.predicate result.core.witness ingress.1] at core
+  have registry := admitTypeInTheoryFromApplication_registered core
+  rw [coreNames.2.1, coreNames.1] at registry
+  rw [(admitSourceTypeInTheory_pointwise accepted).2.1]
+  exact ⟨registry.1, registry.2.1⟩
+
 namespace Controls
 
 open UniformTypeDefinitionFamily.Controls DefinitionAdapters.ContextControls
@@ -719,40 +747,84 @@ def nestedInstance : TypeSubst :=
 def malformedInstance : TypeSubst :=
   ⟨[(TypeFamilySemantics.Controls.alpha, .op TypeOp.function [])]⟩
 
+private theorem polymorphic_base_includes :
+    baseContext.signature.Includes polymorphicResult.context.signature :=
+  core_includes.trans (DefinitionHistoryModels.Controls.polymorphicDefinitions.includes.trans
+    (admitSourceTypeInTheory_result polymorphic_result_admitted).1)
+
+private theorem carrier_formed_of_parameter (substitution : TypeSubst)
+    (formed : TypeFormed polymorphicResult.context.signature
+      (substitution.apply (.var TypeFamilySemantics.Controls.alpha))) :
+    TypeFormed polymorphicResult.context.signature
+      (SourceTypeDefinitionTransport.sourceCarrierType polymorphicRequest substitution) := by
+  rw [SourceTypeDefinitionTransport.sourceCarrierType, polymorphic_parameter_names, TypeFormed]
+  constructor
+  · simpa only [polymorphic_parameter_arity, List.map_cons, List.map_nil, List.length_cons,
+      List.length_nil] using (source_abstraction_registration polymorphic_result_admitted).1
+  · intro annotation member
+    simp only [List.map_cons, List.map_nil, List.mem_singleton] at member
+    simpa only [member] using formed
+
 theorem boolean_carrier_formed : TypeFormed polymorphicResult.context.signature
     (SourceTypeDefinitionTransport.sourceCarrierType polymorphicRequest booleanInstance) := by
-  apply (typeFormedB_eq_true_iff _ _).mp
-  decide +kernel
+  apply carrier_formed_of_parameter
+  simpa [booleanInstance, TypeSubst.lookup] using
+    boolean_formed.mono polymorphic_base_includes
 
 theorem function_carrier_formed : TypeFormed polymorphicResult.context.signature
     (SourceTypeDefinitionTransport.sourceCarrierType polymorphicRequest functionInstance) := by
-  apply (typeFormedB_eq_true_iff _ _).mp
-  decide +kernel
+  apply carrier_formed_of_parameter
+  have bool := boolean_formed.mono polymorphic_base_includes
+  have fn := TypeFormed.function _ (polymorphic_base_includes.1 _ _ function_registered) bool bool
+  simpa [functionInstance, TypeSubst.lookup] using fn
 
 theorem nested_carrier_formed : TypeFormed polymorphicResult.context.signature
     (SourceTypeDefinitionTransport.sourceCarrierType polymorphicRequest nestedInstance) := by
-  apply (typeFormedB_eq_true_iff _ _).mp
-  decide +kernel
+  apply carrier_formed_of_parameter
+  simpa [nestedInstance, TypeSubst.lookup] using boolean_carrier_formed
 
 theorem malformed_carrier_refused : typeFormedB polymorphicResult.context.signature
     (SourceTypeDefinitionTransport.sourceCarrierType polymorphicRequest malformedInstance) = false := by
-  decide +kernel
+  apply Bool.eq_false_iff.mpr
+  intro checked
+  have formed := (typeFormedB_eq_true_iff _ _).mp checked
+  rw [SourceTypeDefinitionTransport.sourceCarrierType, polymorphic_parameter_names, TypeFormed] at formed
+  have bad : TypeFormed polymorphicResult.context.signature (.op TypeOp.function []) :=
+    formed.2 _ (by simp [malformedInstance, TypeSubst.lookup])
+  have arity := polymorphic_base_includes.1 _ _ function_registered
+  simp [TypeFormed, arity] at bad
 
 theorem malformed_public_annotation_refused :
     constantInstanceB polymorphicResult.context.signature certificates polymorphicResult.output.abstractionConstant Ty.bool = false := by
-  decide +kernel
+  rw [constantInstanceB, (source_abstraction_registration polymorphic_result_admitted).2]
+  apply Bool.eq_false_iff.mpr
+  intro checked
+  have equal := (Ty.same_eq_true_iff _ _).mp checked
+  rw [TypeSubst.apply_function] at equal
+  have impossible : ("->" : String) = "bool" :=
+    congrArg (fun op : TypeOp => (operatorName op).component) (Ty.op.inj equal).1
+  exact (by decide : ("->" : String) ≠ "bool") impossible
+
+private theorem public_instance_registered_at (substitution : TypeSubst) :
+    constantInstanceB polymorphicResult.context.signature (fun _ _ => substitution)
+      polymorphicResult.output.abstractionConstant
+      (abstractionAnnotation (request := polymorphicRequest) (result := polymorphicResult) substitution) = true := by
+  rw [constantInstanceB, (source_abstraction_registration polymorphic_result_admitted).2]
+  apply (Ty.same_eq_true_iff _ _).mpr
+  simp [abstractionAnnotation, TypeSubst.apply_function, TypeSubst.apply_op,
+    SourceTypeDefinitionTransport.sourceCarrierType, List.map_map, Function.comp_def]
 
 theorem public_boolean_instance_registered :
     constantInstanceB polymorphicResult.context.signature (fun _ _ => booleanInstance)
       polymorphicResult.output.abstractionConstant
-      (abstractionAnnotation (request := polymorphicRequest) (result := polymorphicResult) booleanInstance) = true := by
-  decide +kernel
+      (abstractionAnnotation (request := polymorphicRequest) (result := polymorphicResult) booleanInstance) = true :=
+  public_instance_registered_at booleanInstance
 
 theorem public_nested_instance_registered :
     constantInstanceB polymorphicResult.context.signature (fun _ _ => nestedInstance)
       polymorphicResult.output.abstractionConstant
-      (abstractionAnnotation (request := polymorphicRequest) (result := polymorphicResult) nestedInstance) = true := by
-  decide +kernel
+      (abstractionAnnotation (request := polymorphicRequest) (result := polymorphicResult) nestedInstance) = true :=
+  public_instance_registered_at nestedInstance
 
 /-- One actual model simultaneously validates the original equation
 instances at Boolean, function and nested newly declared types. -/

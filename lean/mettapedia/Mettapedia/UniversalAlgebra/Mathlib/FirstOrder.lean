@@ -1,5 +1,7 @@
-import Mathlib.ModelTheory.Semantics
-import Mettapedia.UniversalAlgebra.Model
+module
+
+public import Mathlib.ModelTheory.Semantics
+public import Mettapedia.UniversalAlgebra.Model
 
 /-!
 # Exact bridge to Mathlib's first-order algebraic languages
@@ -9,6 +11,8 @@ A single-sorted universal-algebra signature is exactly an algebraic
 arity `n`, and there are no relation symbols.  The term and model translations
 below preserve syntax and evaluation in both directions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

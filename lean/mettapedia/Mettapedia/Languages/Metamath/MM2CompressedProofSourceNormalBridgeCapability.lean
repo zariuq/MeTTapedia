@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofCanonicalNormalBridgeCapability
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionSourceLaunch
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofCanonicalNormalBridgeCapability
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionSourceLaunch
 
 /-!
 # Source-relative normal-bridge capability
@@ -8,6 +10,9 @@ The only normal-dispatch bridge payload admitted by a source-derived decorated
 assertion request is the bridge present in the compiled verifier frame.
 Source-derived machine rows are dynamic data and cannot carry that capability.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

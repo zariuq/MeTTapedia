@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.FilteredSnapshot
+module
+
+public import Mettapedia.Machines.Cursor.FilteredSnapshot
 
 /-!
 # Snapshot opening belongs in the demand cost account
@@ -15,6 +17,8 @@ array is a premise of the retained route, not a claim that converting another
 representation is free. The pure meters observe work; they are not an extra
 matching pass that a runtime is required to execute.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

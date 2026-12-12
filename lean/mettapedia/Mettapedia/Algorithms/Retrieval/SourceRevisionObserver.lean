@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.PartialRegionPlan
+module
+
+public import Mettapedia.GSLT.Dynamics.PartialRegionPlan
 
 /-!
 An all-source revision observer with separate data admission and execution.
@@ -7,6 +9,8 @@ one Boolean. Unsupported carriers and bounded-native-number cases decline to
 the complete ordinary observation. The model covers algorithmic observations,
 not pointer ownership, the native resolver, or C execution.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.Retrieval.SourceRevisionObserver
 

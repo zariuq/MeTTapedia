@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Compilation.ErlangContinuationExecution
+module
+
+public import Mettapedia.GSLT.Compilation.ErlangContinuationExecution
+import all Mettapedia.GSLT.Compilation.ErlangOperandMachine
 
 /-! # Entry from an actual admitted Core Erlang arena
 
@@ -6,6 +9,9 @@ A fetched sequence or multiple-value let installs an evaluation context before i
 argument runs. Its code addresses are closed literals of arbitrary size. Readback
 compares the real source transition with the actual installed rule for that address.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option maxRecDepth 8192
 namespace Mettapedia.GSLT.Compilation.ErlangContinuationRules.Execution

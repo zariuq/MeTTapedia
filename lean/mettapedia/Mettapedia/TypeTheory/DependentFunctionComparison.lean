@@ -1,5 +1,7 @@
-import Mettapedia.Computability.ComputationalTrinity
-import Mettapedia.TypeTheory.DependencyExtensionalityOrthogonality
+module
+
+public import Mettapedia.Computability.ComputationalTrinity
+public import Mettapedia.TypeTheory.DependencyExtensionalityOrthogonality
 
 /-!
 # Dependent functions as a contextual three-face comparison
@@ -26,6 +28,8 @@ The examples include both a constant family and a genuinely varying family,
 each with an exact and a route-sensitive comparison.  No syntax, universe
 hierarchy, evaluation strategy, or product calculus is selected here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,14 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.WeakHead
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.WeakHead
 
 /-!
 Renaming and substitution for explicit weak-head contraction evidence.
 These functions map the premises of an already typed contraction. They do not
 recover a typed contraction from an arbitrary raw step and a typing derivation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.WeakHead
 open Mettapedia.Languages.Agda.StaticSpecification

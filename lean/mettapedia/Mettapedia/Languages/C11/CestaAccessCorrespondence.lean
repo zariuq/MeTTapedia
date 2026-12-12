@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.CestaAccessExecution
+module
+
+public import Mettapedia.Languages.C11.CestaAccessExecution
 
 /-!
 # Constructive realization of independent identifier-access histories
@@ -14,6 +16,9 @@ The result concerns the sorted whole-object integer access profile. It does
 not establish declaration elaboration, full C expression execution, native
 compiler refinement, or host publication authority.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

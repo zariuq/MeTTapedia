@@ -1,5 +1,8 @@
-import Mettapedia.Logic.InferenceBasis
-import Lean.Elab.Tactic.Omega
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Logic.InferenceBasis
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Incomparable minimal inference bases
@@ -12,13 +15,16 @@ open hypotheses. This is a control for the distinction between semantic
 generation and primitive inclusion, not a claim about MM0's minimality.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.InferenceBasis.Controls
 
 inductive Operation where
   | zero | successor | one | predecessor | addTwo
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Logic.InferenceBasis.Controls.Operation
 
 def family : RuleFamily Operation Nat
   | .zero, premises, result => premises = [] ∧ result = 0

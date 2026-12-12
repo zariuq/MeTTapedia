@@ -1,5 +1,7 @@
-import Mettapedia.Machines.NamedShapeGraph
-import Mettapedia.GSLT.Dynamics.StoreReachability
+module
+
+public import Mettapedia.Machines.NamedShapeGraph
+public import Mettapedia.GSLT.Dynamics.StoreReachability
 
 /-!
 # Holders and finite acyclic reference collection across stores
@@ -15,6 +17,8 @@ This specifies a sequential census-and-prune algorithm, not the runtime's
 incremental counter maintenance, root enumeration, or concurrency protocol.
 Reusing a reclaimed name requires an independent anti-stale-reference policy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

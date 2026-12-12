@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupMissFrontierFaultStepCanary
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupMissFrontierFaultStepCanary
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

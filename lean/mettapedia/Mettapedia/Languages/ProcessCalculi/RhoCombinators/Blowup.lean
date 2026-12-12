@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Prefix distribution blows up; reflection does not
@@ -37,6 +39,8 @@ statement and is not made here.
 - F1R3FLY.io research note, *Name-Free Combinators for the Rho Calculus*,
   draft 3, 2026.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

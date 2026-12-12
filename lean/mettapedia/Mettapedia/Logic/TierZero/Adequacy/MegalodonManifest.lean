@@ -1,4 +1,8 @@
-import Mettapedia.Logic.TierZero.ScopedPresentations
+module
+
+public import Mettapedia.Logic.TierZero.ScopedPresentations
+
+@[expose] public section
 
 /-! A selected Megalodon starting theory supplies the base signature, a grant
 policy and an ordered import history. The caller supplies the selection.
@@ -64,3 +68,5 @@ theorem manifest_triangle (m : Manifest) (p : Profile) (xs : List Item) (fuel : 
     exact ⟨env,(resolve_iff ..).mpr ⟨hp,hx,valid⟩,(accepts_iff ..).mpr ok⟩
 
 end Mettapedia.Logic.TierZero.Adequacy.MegalodonManifest
+
+end

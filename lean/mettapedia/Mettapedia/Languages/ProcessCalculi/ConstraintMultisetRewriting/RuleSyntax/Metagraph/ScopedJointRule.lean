@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedKnowledgeRenaming
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportPolicyFootprints
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedKnowledgeRenaming
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportPolicyFootprints
 
 /-! # One original scoped application with a live knowledge request
 The request builder receives the actual activation and captured body,
 not an assignment reconstructed from a later result. Demand, writer and
 request reads are separate observations. A policy law is required only
 for a comparison that wants to change the spelling of an activation. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveKnowledge.Activations
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs

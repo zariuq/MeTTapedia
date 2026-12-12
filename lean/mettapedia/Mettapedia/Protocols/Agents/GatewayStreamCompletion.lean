@@ -1,3 +1,6 @@
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
 /-!
 # Stream EOF does not authorize awaiting process completion
 
@@ -11,6 +14,8 @@ native runtime reproduction demonstrates the resulting deadline failure; this
 model establishes the missing protocol premise, not a C refinement theorem.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Protocols.Agents.GatewayStreamCompletion
@@ -18,13 +23,15 @@ namespace Mettapedia.Protocols.Agents.GatewayStreamCompletion
 inductive Child where
   | running
   | exited (code : Int)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Agents.GatewayStreamCompletion.Child
 
 inductive Reason where
   | deadline
   | cancelled
   | stopped
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Agents.GatewayStreamCompletion.Reason
 
 structure State where
   child : Child := .running
@@ -32,7 +39,8 @@ structure State where
   stderrEOF : Bool := false
   deadline : Nat := 2
   reason : Option Reason := none
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Agents.GatewayStreamCompletion.State
 
 inductive Event where
   | stdoutEOF
@@ -41,7 +49,8 @@ inductive Event where
   | clock (now : Nat)
   | cancel
   | stop
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Agents.GatewayStreamCompletion.Event
 
 def interrupt (s : State) (why : Reason) : State :=
   { s with reason := s.reason.or (some why) }
@@ -113,7 +122,8 @@ inductive Settlement where
   | failed
   | cancelled
   | uncertain
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Agents.GatewayStreamCompletion.Settlement
 
 def settlement (write : Bool) (s : State) : Settlement :=
   if !mayAwait s then .pending

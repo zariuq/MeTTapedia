@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.RelativeClosedProgramReductionExtensionControls
-import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicControls
-import Mettapedia.CategoryTheory.RelativeClosedPositionedModalInterpretation
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedProgramReductionExtensionControls
+public import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicControls
+public import Mettapedia.CategoryTheory.RelativeClosedPositionedModalInterpretation
 
 /-!
 # Joint program and predicate interpretation controls
@@ -10,6 +12,9 @@ quantifier answers coexist in one environment. The raw abstraction reading
 uses the shared context-first constructor, while the established raw curry
 continues to take its argument first.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

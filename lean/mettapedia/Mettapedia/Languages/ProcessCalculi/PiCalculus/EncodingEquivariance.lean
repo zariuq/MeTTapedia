@@ -1,6 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.ProcessContext
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingMorphism
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.ProcessContext
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingMorphism
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingMorphism
 
 /-!
 # The pi-to-rho encoding as a pair: a map on terms and a map on contexts
@@ -24,6 +27,9 @@ process splices the components of what is plugged instead of placing it.  And
 a hole beneath an input binds: the image closes the bound name in what is
 plugged before placing it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

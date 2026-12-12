@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.IndexedPolynomialGeneratedRepresentation
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.NaturalOrdinalModel
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialGeneratedRepresentation
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.NaturalOrdinalModel
 
 /-!
 # Initial-algebra comparison with material natural ordinals
@@ -13,6 +15,8 @@ neither a chosen enumeration nor an ambient hyperset bijection is assumed.
 These equivalences are semantic. They do not supply executable set decoding
 or an external-kernel certificate for an elaborated Lean declaration.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.BDD.WMPLNBridge
-import Mettapedia.PLN.Evidence.BinEvNat
+module
+
+public import Mettapedia.Logic.BDD.WMPLNBridge
+public import Mettapedia.PLN.Evidence.BinEvNat
 
 /-!
 # Alarm Network: ProbLog vs WM-PLN
@@ -32,6 +34,8 @@ All proofs kernel-checked via `decide` on `BinEvNat` (Nat arithmetic).
 
 0 sorry.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.BDDCore.AlarmDemo
 

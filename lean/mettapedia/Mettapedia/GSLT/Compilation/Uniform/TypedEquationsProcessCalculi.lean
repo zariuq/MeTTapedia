@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.Compilation.Uniform.TypedEquations
-import Mettapedia.GSLT.Compilation.Uniform.TotalityControls
-import Mettapedia.GSLT.Compilation.Uniform.CompiledGSLT
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TypedEquations
+public import Mettapedia.GSLT.Compilation.Uniform.TotalityControls
+public import Mettapedia.GSLT.Compilation.Uniform.CompiledGSLT
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+public import Mettapedia.GSLT.Corpus.CCS
+public meta import Mettapedia.GSLT.Corpus.CCS
 
 /-!
 # The compiled run modulo the equations: the ρ-calculus and CCS
@@ -51,6 +55,9 @@ equations, whose binders carry display names, at the exchange (`ccs_refused`). *
 (`extrusion_reacts`). **Negative:** `{a.0, ~b.0}` over two names takes no step (`apartGuards_no_step`). The controls of
 the exchange itself are in `DeclaredCalculiControls`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

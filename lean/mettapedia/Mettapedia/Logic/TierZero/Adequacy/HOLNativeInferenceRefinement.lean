@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceBinding
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTypeInference
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermSubstMeaning
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceBinding
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTypeInference
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermSubstMeaning
 
 /-! # The ten address-only HOL primitives cross into the HOL Light rules
 
@@ -9,6 +11,9 @@ proof cache. No premise asserts logical correctness of an inference output.
 The result identifies the source rule and its operands, ordered earlier
 theorems, complete hypothesis set, and authorized axiom support.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeInference
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight

@@ -1,8 +1,13 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocused
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEFocused
 
 /-! An ordinary returned batch uses the nearest continuation, not the
 rest of the stack. These laws keep list order and duplicate occurrences.
 Collection snapshots use a separate world service. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.Compression.ScopedGuidance
-import Mettapedia.Algorithms.Compression.CostedArtifact
+module
+
+public import Mettapedia.Algorithms.Compression.ScopedGuidance
+public import Mettapedia.Algorithms.Compression.CostedArtifact
 
 /-!
 # Finite variable and contextual-parameter choices
@@ -10,6 +12,8 @@ sort-preserving spines are enumerated; the existing scoped matcher then
 refuses repeated arguments or references outside the chosen dependency map.
 No ordinary variable is mistaken for an object-language bound dependency.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

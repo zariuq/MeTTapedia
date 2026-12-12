@@ -1,6 +1,15 @@
-import Mettapedia.Languages.C11.FixedCoreServices
-import Mettapedia.Languages.C11.CestaFixedCoreControls
-import Mettapedia.Languages.MeTTa.HE.RecursiveService
+module
+
+public import Mettapedia.Languages.C11.FixedCoreServices
+public import Mettapedia.Languages.C11.CestaFixedCoreControls
+public import Mettapedia.Languages.MeTTa.HE.RecursiveService
+-- Kernel evaluation of the composed C/MeTTa controls needs these upstream bodies (Nat and Int printing, string joining, name order).
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Int.Repr
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
+import all Init.Data.String.Defs
 
 /-!
 # C programs served by the HE evaluator
@@ -15,6 +24,8 @@ that function, also when the MeTTa function is recursive and calls an equation
 inside its own argument. Two results, or a result that is not a numeral, stop the C
 program with the service's fault after both machines' events.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

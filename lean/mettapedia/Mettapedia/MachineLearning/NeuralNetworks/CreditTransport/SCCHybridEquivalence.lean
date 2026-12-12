@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.KnotDecomposition
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CyclicEPCRefinement
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ShootingStructure
+module
+
+public import Mettapedia.GSLT.Dynamics.KnotDecomposition
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CyclicEPCRefinement
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ShootingStructure
 
 /-!
 # SCC-local hybrid predictive-coding equivalence
@@ -11,6 +13,9 @@ coordinates; cyclic components can then be refined locally against the exact
 separator values.  Bekić gluing proves global equilibrium, while the existing
 cycle-refinement bounds charge finite state, credit, and work error.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.KolmogorovComplexity.RandomnessLevelSearch
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.RandomnessLevelSearch
 
 /-!
 # From unbounded finite-string tests to one shared compressive feature
@@ -9,6 +11,8 @@ prefix freeness. Instead the threshold header is followed by one complete
 unary padding word. Every padding bit is charged; the padded program family
 is itself prefix-free. The threshold is binary, not unary encoded.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

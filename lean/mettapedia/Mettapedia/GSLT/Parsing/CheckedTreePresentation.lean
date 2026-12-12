@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.CanonicalGrammar
-import Mettapedia.GSLT.Parsing.ExactPresentation
+module
+
+public import Mettapedia.GSLT.Parsing.CanonicalGrammar
+public import Mettapedia.GSLT.Parsing.ExactPresentation
 
 /-!
 # Reified abbreviations with a recursive exact-constructor fallback
@@ -15,6 +17,8 @@ It is not the native compact C adapter: sort admission, atom serialization,
 source lexing, binding and C-specific declaration views remain separate.
 The rules are data, but no self-modifying operational calculus is asserted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

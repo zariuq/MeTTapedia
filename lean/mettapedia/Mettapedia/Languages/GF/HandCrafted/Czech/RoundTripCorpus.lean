@@ -1,4 +1,6 @@
-import Mettapedia.Languages.GF.HandCrafted.Czech.Tests
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Tests
 
 /-!
 # Czech Linearization Roundtrip Corpus
@@ -9,6 +11,9 @@ proved declension examples in `Czech/Tests.lean`).
 This remains corpus-restricted by design: parsing succeeds exactly on the
 validated linearizations and is proved complete/sound for this corpus.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.Czech.RoundTripCorpus
 
@@ -36,20 +41,20 @@ inductive ExampleTree where
   | staveniLocPl
   deriving DecidableEq, Repr
 
-private def pán : CzechNoun := declPAN "pán"
-private def žena : CzechNoun := declZENA "žena"
-private def město : CzechNoun := declMESTO "město"
-private def muž : CzechNoun := declMUZ "muž"
-private def kluk : CzechNoun := declPAN "kluk"
-private def předseda : CzechNoun := declPREDSEDA "předseda"
-private def soudce : CzechNoun := declSOUDCE "soudce"
-private def stroj : CzechNoun := declSTROJ "stroj"
-private def růže : CzechNoun := declRUZE "růže"
-private def píseň : CzechNoun := declPISEN "píseň"
-private def kost : CzechNoun := declKOST "kost"
-private def kuře : CzechNoun := declKURE "kuře"
-private def moře : CzechNoun := declMORE "moře"
-private def stavení : CzechNoun := declSTAVENI "stavení"
+def pán : CzechNoun := declPAN "pán"
+def žena : CzechNoun := declZENA "žena"
+def město : CzechNoun := declMESTO "město"
+def muž : CzechNoun := declMUZ "muž"
+def kluk : CzechNoun := declPAN "kluk"
+def předseda : CzechNoun := declPREDSEDA "předseda"
+def soudce : CzechNoun := declSOUDCE "soudce"
+def stroj : CzechNoun := declSTROJ "stroj"
+def růže : CzechNoun := declRUZE "růže"
+def píseň : CzechNoun := declPISEN "píseň"
+def kost : CzechNoun := declKOST "kost"
+def kuře : CzechNoun := declKURE "kuře"
+def moře : CzechNoun := declMORE "moře"
+def stavení : CzechNoun := declSTAVENI "stavení"
 
 /-- Grammar-level linearization (declension form selection) per curated example. -/
 def linearizeExample : ExampleTree → String

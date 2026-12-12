@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # A space file's general terms: nested fields and a fact's variables
@@ -19,6 +21,8 @@ This file proves, over terms of symbols, variables and applications:
   renaming of their variables are written as the same record, so a file
   holds a fact once whatever its variables were called.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

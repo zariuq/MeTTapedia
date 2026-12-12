@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Nested.WorldInvariants
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.WorldInvariants
 
 /-!
 # Firings of nested worlds, read back
@@ -15,6 +17,9 @@ source state and the potential falls. A reaction (`open`, `enter`, `exit`) is on
   arranged one's keeps the source state; a world whose closed process is a reduct of the arranged one's shows the key of
   a reduct of the whole.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -324,7 +329,7 @@ theorem of_nu {issued' : Set String} {binder : Option String} {body : Pattern} {
     (sound : AtomSound publicNames issued (.apply "ANu" [.lambda binder body])) (more : issued ⊆ issued')
     (fresh : name ∈ issued') : AtomSound publicNames issued' (instantiateBVar (.fvar name) body) := by
   obtain ⟨⟨typed, object⟩, plain, known⟩ := sound
-  obtain ⟨-, bodyTyped⟩ := nu_inv typed
+  have bodyTyped := nu_inv typed
   have bodyObject : isObjectPattern body = true := by
     simpa [isObjectPattern, isObjectPatternList] using object
   refine ⟨⟨hasType_instantiateBVar bodyTyped (.fvar rfl), isObject_instantiateBVar bodyObject rfl⟩,
@@ -544,21 +549,24 @@ theorem close_issued {names : List String} {name : String} {body : Pattern} (inS
   rw [instantiateBVar_eq_openBVar_of_isWellScoped inScope rfl, close_open_id 0 name body absent]
 
 /-- Closing names in a restriction closes them in its body. -/
-theorem close_nu (names : List String) (body : Pattern) :
-    closeNamesAt 0 names (.apply "ANu" [.lambda none body]) = .apply "ANu" [.lambda none (closeNamesAt 1 names body)] := by
+theorem close_nu (names : List String) (binder : Option String) (body : Pattern) :
+    closeNamesAt 0 names (.apply "ANu" [.lambda binder body]) =
+      .apply "ANu" [.lambda binder (closeNamesAt 1 names body)] := by
   rw [closeNamesAt_apply, List.map_cons, List.map_nil, closeNamesAt_lambda, Nat.zero_add]
 
 /-- **A restriction among a world's atoms extrudes around the world**, the rest of the world lifted past it. -/
 theorem nu_extrude {bound : List TypeExpr} {boundary atoms : List Pattern} {worlds : List (World Pattern)}
-    {body : Pattern} (typed : Typed bound (.mk boundary (.apply "ANu" [.lambda none body] :: atoms) worlds)) :
+    {binder : Option String} {body : Pattern}
+    (typed : Typed bound (.mk boundary (.apply "ANu" [.lambda binder body] :: atoms) worlds)) :
     ProcEquiv ambientCoreCalc ambientBlock nameContext bound
-      (toProcess (.mk boundary (.apply "ANu" [.lambda none body] :: atoms) worlds))
+      (toProcess (.mk boundary (.apply "ANu" [.lambda binder body] :: atoms) worlds))
       (.apply "ANu" [.lambda none (toProcess (.mk (boundary.map (liftBVars 0 1)) (body :: atoms.map (liftBVars 0 1))
         (worlds.map (World.map (liftBVars 0 1)))))]) := by
   have members := members_typed typed
-  obtain ⟨-, bodyTyped⟩ := nu_inv (typed.atoms _ List.mem_cons_self)
+  have bodyTyped := nu_inv (typed.atoms _ List.mem_cons_self)
   have extruded := extrusion_equivalent (language := ambientCoreCalc) (block := ambientBlock) bodyTyped
     (others := atoms ++ worlds.map ambientOf) (fun element member => members element (List.mem_cons_of_mem _ member))
+    binder
   have lifted : (atoms ++ worlds.map ambientOf).map (liftBVars 0 1) =
       atoms.map (liftBVars 0 1) ++ (worlds.map (World.map (liftBVars 0 1))).map ambientOf := by
     rw [List.map_append, List.map_map, List.map_map]
@@ -582,7 +590,7 @@ theorem issue_silent {publicNames : Finset String} {a : Pattern} {σ : State} (r
   have sound := related.sound
   have filled := position.sound_every sound
   have nuSound := (World.Every.at_fill context filled).atoms _ List.mem_cons_self
-  obtain ⟨rfl, bodyTyped⟩ := nu_inv nuSound.1.1
+  have bodyTyped := nu_inv nuSound.1.1
   have issuedMembers : ∀ other, other ∈ issue σ.2 [name] ↔ other ∈ σ.2 ∨ other = name := by
     intro other
     simp only [issue, Set.mem_union, Set.mem_ofPred_eq, List.mem_singleton]
@@ -613,7 +621,7 @@ theorem issue_silent {publicNames : Finset String} {a : Pattern} {σ : State} (r
         (fun atom => closeNamesAt 0 (names ++ [name]) atom = (liftBVars 0 1 ∘ closeNamesAt 0 names) atom)
         (fun boundary => ∀ atom ∈ boundary,
           closeNamesAt 0 (names ++ [name]) atom = (liftBVars 0 1 ∘ closeNamesAt 0 names) atom)
-        (context.fill (.mk boundary (.apply "ANu" [.lambda none body] :: atoms) worlds)) := by
+        (context.fill (.mk boundary (.apply "ANu" [.lambda binder body] :: atoms) worlds)) := by
       refine filled.mono (fun atom atomSound => close_issue (by simpa using atomSound.1.1.isWellScopedAt)
         fun inside => unknown atom inside atomSound.2.2) (fun names' boundarySound atom member => ?_)
       obtain ⟨other, rfl, known⟩ := boundarySound
@@ -622,7 +630,7 @@ theorem issue_silent {publicNames : Finset String} {a : Pattern} {σ : State} (r
         simp only [freeVars, List.mem_singleton] at inside
         subst inside
         exact known.elim notPublic notIssued
-    have rootAgree : ∀ atom ∈ (context.fill (.mk boundary (.apply "ANu" [.lambda none body] :: atoms) worlds)).boundary,
+    have rootAgree : ∀ atom ∈ (context.fill (.mk boundary (.apply "ANu" [.lambda binder body] :: atoms) worlds)).boundary,
         closeNamesAt 0 (names ++ [name]) atom = (liftBVars 0 1 ∘ closeNamesAt 0 names) atom := by
       rw [position.root_unnamed sound]
       exact fun _ member => absurd member List.not_mem_nil
@@ -646,9 +654,9 @@ theorem issue_silent {publicNames : Finset String} {a : Pattern} {σ : State} (r
           ((worlds.map (World.map (closeNamesAt 0 names))).map (World.map (liftBVars 0 1))) := by
       rw [World.map_mk, List.map_cons, close_issued bodyScoped bodyAbsent, boundaryAgree, atomsAgree, worldsAgree]
     rw [← opened] at extruded
-    have leftForm : (context.fill (.mk boundary (.apply "ANu" [.lambda none body] :: atoms) worlds)).map
+    have leftForm : (context.fill (.mk boundary (.apply "ANu" [.lambda binder body] :: atoms) worlds)).map
         (closeNamesAt 0 names) = (context.map (closeNamesAt 0 names)).fill (.mk (boundary.map (closeNamesAt 0 names))
-          (.apply "ANu" [.lambda none (closeNamesAt 1 names body)] :: atoms.map (closeNamesAt 0 names))
+          (.apply "ANu" [.lambda binder (closeNamesAt 1 names body)] :: atoms.map (closeNamesAt 0 names))
           (worlds.map (World.map (closeNamesAt 0 names)))) := by
       rw [Context.fill_map, World.map_mk, List.map_cons, close_nu]
     have filledTyped := (typed_of_every filled).close names
@@ -657,7 +665,7 @@ theorem issue_silent {publicNames : Finset String} {a : Pattern} {σ : State} (r
     rw [← leftForm, Context.map_comp, ← contextAgree, ← Context.fill_map] at around
     have toArranged := readback_congr (position.process ((typed_of_every (sound_iff.mp sound).2.1).close names))
     have toIssued : ProcEquiv ambientCoreCalc ambientBlock nameContext []
-        (readback names (context.fill (.mk boundary (.apply "ANu" [.lambda none body] :: atoms) worlds)))
+        (readback names (context.fill (.mk boundary (.apply "ANu" [.lambda binder body] :: atoms) worlds)))
         (readback (names ++ [name]) (context.fill (.mk boundary (instantiateBVar (.fvar name) body :: atoms) worlds))) := by
       rw [readback_closed, readback_closed, List.length_append, List.length_singleton, ← restricts_add names.length 1]
       exact restricts_congr names.length (by rw [List.append_nil]; exact around)
@@ -668,8 +676,8 @@ theorem issue_silent {publicNames : Finset String} {a : Pattern} {σ : State} (r
     exact (canonA_eq_iff nameContext_names after.1 after.2 before.1 before.2).mpr
       (Relation.EqvGen.symm _ _ (Relation.EqvGen.trans _ _ _ toArranged toIssued))
   · simp only [allAtoms, List.map_cons, List.map_append, List.sum_cons, List.sum_append]
-    have nu : heatWeight (.apply "ANu" [.lambda none body]) = size body + 2 := by
-      rw [heatWeight_of_heatable (atom := .apply "ANu" [.lambda none body]) rfl]
+    have nu : heatWeight (.apply "ANu" [.lambda binder body]) = size body + 2 := by
+      rw [heatWeight_of_heatable (atom := .apply "ANu" [.lambda binder body]) rfl]
       simp [size, sizeList]
     have opened : heatWeight (instantiateBVar (.fvar name) body) ≤ size body :=
       (heatWeight_le _).trans (size_instantiateBVarAt_fvar name body 0).le

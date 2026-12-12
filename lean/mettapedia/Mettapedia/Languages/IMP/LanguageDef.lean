@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # IMP Language Definition
@@ -21,12 +23,14 @@ The design goal is to pressure the shared mettail runtime with:
 - tiny primitive relations only (`storeSet`, `natAdd`, `natMul`, `natLe`, `natEq`)
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.IMP.LanguageDef
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-private abbrev tbase (name : String) : TypeExpr := .base name
-private abbrev simple (name ty : String) : TermParam := .simple name (tbase ty)
+abbrev tbase (name : String) : TypeExpr := .base name
+abbrev simple (name ty : String) : TermParam := .simple name (tbase ty)
 
 def imp : LanguageDef := {
   name := "IMP"

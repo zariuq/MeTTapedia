@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingSignatureABT
+module
+
+public import Mettapedia.OSLF.Syntax.BindingSignatureABT
 
 /-! # Checked readback into an intrinsic binding signature
 
@@ -7,6 +9,8 @@ counts and every declared binder depth. It returns an existing intrinsic
 term, not an untyped term accompanied by a trusted tag. Empty context/sort
 fibres need no default inhabitant.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

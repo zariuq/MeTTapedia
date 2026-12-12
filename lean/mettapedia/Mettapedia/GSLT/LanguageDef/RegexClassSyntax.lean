@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RegexClassMaterialization
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexClassMaterialization
 
 /-!
 # Selected class syntax and its symbolic interpretation
@@ -14,6 +16,9 @@ properties. This module handles the structural class language and proves
 two-sided CST projection and set interpretation. It does not choose a tree
 from a packed forest or verify a native C implementation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -247,7 +252,7 @@ theorem selected_intervals_exact (atomic : Term → Option Expr) (insensitive : 
 
 namespace Controls
 
-private def atom (tree : Term) : Option Expr :=
+def atom (tree : Term) : Option Expr :=
   if tree = cst "a" [] then some (.range 97 97)
   else if tree = cst "A" [] then some (.range 65 65)
   else none

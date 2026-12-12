@@ -1,7 +1,9 @@
-import Mettapedia.Logic.TheoryModel.IdentityCarve
-import Mettapedia.TypeTheory.Calculi.BooleanSTLC.ProofRelevance
-import Mettapedia.TypeTheory.OneToOneCorrespondence
-import Mettapedia.TypeTheory.UnivalentUniverseTransport
+module
+
+public import Mettapedia.Logic.TheoryModel.IdentityCarve
+public import Mettapedia.TypeTheory.Calculi.BooleanSTLC.ProofRelevance
+public import Mettapedia.TypeTheory.OneToOneCorrespondence
+public import Mettapedia.TypeTheory.UnivalentUniverseTransport
 
 /-!
 # Identifications as witnesses: the carved part and the universe
@@ -38,6 +40,8 @@ observational type theory, determine and are determined by these equivalences
 correspondence of `bool` with itself distinct from the identity
 (`boolNotCorrespondence_ne_refl`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

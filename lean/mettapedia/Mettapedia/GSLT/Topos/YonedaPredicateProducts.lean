@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.YonedaPredicateLimits
-import Mathlib.CategoryTheory.Monoidal.Cartesian.Basic
+module
+
+public import Mettapedia.GSLT.Topos.YonedaPredicateLimits
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Basic
 
 /-!
 # Actual products of Yoneda predicates
@@ -9,6 +11,8 @@ carries the intersection of the two projection inverse images. Pairing earns
 both entailments from the supplied arrows. These objects assemble an actual
 cartesian monoidal structure whose projection retains the selected products.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

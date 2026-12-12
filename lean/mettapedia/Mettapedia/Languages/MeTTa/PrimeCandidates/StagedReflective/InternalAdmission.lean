@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.Experimental.StagedReflective.Presentation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.DataFibration
+module
+
+public import Mettapedia.Languages.MeTTa.Experimental.StagedReflective.Presentation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.DataFibration
 
 /-!
 # Admission of internal language operations
@@ -13,6 +15,9 @@ The ordinary result contains no receipt.  Receipt publication is a separate
 candidate-typed operation over an admitted result, which makes the allocation
 boundary explicit in the type.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 set_option autoImplicit false

@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.ComparisonDirectedSteps
-import Mettapedia.Languages.Megalodon.ComparisonSourceObjects
+module
+
+public import Mettapedia.Languages.Megalodon.ComparisonDirectedSteps
+public import Mettapedia.Languages.Megalodon.ComparisonSourceObjects
+
+@[expose] public section
 
 /-! # Source interpretation of the directed comparison derivation
 

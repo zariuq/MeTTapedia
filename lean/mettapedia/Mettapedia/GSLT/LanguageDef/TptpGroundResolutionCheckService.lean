@@ -1,6 +1,36 @@
-import Mettapedia.GSLT.LanguageDef.DerivationCheckMachine
-import Mettapedia.GSLT.LanguageDef.TptpGroundResolutionEvidenceSynthesis
-import Mettapedia.Languages.TPTP.StatusSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.DerivationCheckMachine
+public import Mettapedia.GSLT.LanguageDef.TptpGroundResolutionEvidenceSynthesis
+public import Mettapedia.Languages.TPTP.StatusSemantics
+
+public meta import Mettapedia.GSLT.LanguageDef.DerivationCheckMachine
+import all Mettapedia.GSLT.LanguageDef.DerivationCheckMachine
+public meta import Mettapedia.GSLT.LanguageDef.TptpGroundResolutionEvidenceSynthesis
+import all Mettapedia.GSLT.LanguageDef.TptpGroundResolutionEvidenceSynthesis
+public meta import Mettapedia.Languages.TPTP.StatusSemantics
+import all Mettapedia.Languages.TPTP.StatusSemantics
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Ground-resolution semantic service for derivation checking
@@ -145,3 +175,5 @@ def ProblemUnsatisfiable (problem : ParsedProblem) : Prop :=
 #print axioms services_sound
 
 end Mettapedia.GSLT.LanguageDef.TptpGroundResolutionCheckService
+
+end

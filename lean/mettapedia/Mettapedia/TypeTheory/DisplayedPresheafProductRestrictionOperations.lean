@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafLogicalActionCoherence
-import Mettapedia.TypeTheory.DependentProductRestrictionEvaluation
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafLogicalActionCoherence
+public import Mettapedia.TypeTheory.DependentProductRestrictionEvaluation
 
 /-!
 # Native function operations under theory restriction
@@ -8,6 +10,9 @@ The canonical colax product comparison acts on the supplied natural
 function section. Its evaluation is compared at every dependent input;
 invertibility of that comparison is not required for these operations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

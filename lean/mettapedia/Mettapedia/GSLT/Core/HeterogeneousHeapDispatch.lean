@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.OccurrenceHeapProtocol
+module
+
+public import Mettapedia.GSLT.Core.OccurrenceHeapProtocol
 
 /-!
 # Heterogeneous heap dispatch
@@ -13,6 +15,8 @@ The occurrence branch has a forward specialization into
 the proof protocol's explicit wrong-entry-kind fault; the dispatcher itself
 does not call an opaque entry erroneous.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

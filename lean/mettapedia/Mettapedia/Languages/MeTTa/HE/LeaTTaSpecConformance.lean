@@ -1,10 +1,15 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.ModelTheory
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.LPBridge
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.StructuralModel
-import Mettapedia.Languages.MeTTa.HE.LeaTTaMergeExistence
-import Mettapedia.Languages.MeTTa.HE.LeaTTaMatcherCongruence
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.ModelTheory
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.LPBridge
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.StructuralModel
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaMergeExistence
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaMatcherCongruence
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -1142,3 +1147,5 @@ theorem specMatch_observational_complete_of_unifyDerives
     hmatch hdisjoint ⟨valuation, hequation⟩
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaSpecConformance
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarking
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarking
 
 /-!
 # Marking the existing scoped process syntax
@@ -9,6 +11,9 @@ the process retains all of its actual names, fields and suspended bodies.
 The generic fit theorem supplies the shape evidence used by actual structural
 transport and selected communication inversion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

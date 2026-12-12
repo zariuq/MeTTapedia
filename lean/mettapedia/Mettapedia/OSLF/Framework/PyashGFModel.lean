@@ -1,5 +1,7 @@
-import Mettapedia.Languages.GF.HandCrafted.Abstract
-import Mettapedia.OSLF.Framework.PyashCoreModel
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.Abstract
+public import Mettapedia.OSLF.Framework.PyashCoreModel
 
 /-!
 # Pyash GF Bridge (Initial)
@@ -7,6 +9,9 @@ import Mettapedia.OSLF.Framework.PyashCoreModel
 Minimal GF-connected bridge from a tiny Pyash clause fragment into the
 `PyashCore` OSLF model, with executable bridge claims.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.PyashGF
 
@@ -199,12 +204,12 @@ def pyashGFTranslationDoClause : AbstractNode :=
 def pyashGFDispatchErrorClause : AbstractNode :=
   .apply PyDispatchError []
 
-private def ctorName? : AbstractNode → Option String
+def ctorName? : AbstractNode → Option String
   | .apply f [] => some f.name
   | .leaf name _ => some name
   | _ => none
 
-private def doMoodVerbToState? (verbName : String) : Option Pattern :=
+def doMoodVerbToState? (verbName : String) : Option Pattern :=
   if verbName == "PyRead" then
     some pyashStateReadDerive
   else if verbName == "PyWrite" then
@@ -310,7 +315,7 @@ def pyashStatePipelineThenDoneDispatchErr : Pattern :=
     .apply "ErrDispatch" []
   ]
 
-private def thenMoodVerbToState? (verbName : String) : Option Pattern :=
+def thenMoodVerbToState? (verbName : String) : Option Pattern :=
   if verbName == "PyRead" then
     some pyashStateDispatchThenError
   else if verbName == "PyConfigure" then

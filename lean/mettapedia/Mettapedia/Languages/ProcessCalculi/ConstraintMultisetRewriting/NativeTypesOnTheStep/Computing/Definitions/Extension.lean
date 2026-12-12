@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.Existence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.Existence
+import all Init.Prelude
 
 /-!
 # A definition as a constant of the package: its rows join conversion
@@ -47,6 +50,9 @@ over the extended package with the function a declared constant that does not co
 termination needs the recursion theorem for the new constant; neither depends on anything in this
 module, both need the row checker generalized from the fixed vectors package.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

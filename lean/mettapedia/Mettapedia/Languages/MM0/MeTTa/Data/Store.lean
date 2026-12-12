@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StdLib
-import Mettapedia.Languages.MeTTa.PeTTa.StdLibCalls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StdLib
+public import Mettapedia.Languages.MeTTa.PeTTa.StdLibCalls
 
 /-!
 # MM0 indexed tables in the PeTTa source store
@@ -13,6 +15,8 @@ A table handle denotes its current contents. Cache correctness additionally
 requires the declaration's signature to stay fixed within the cache's scope;
 handle equality alone does not establish that invariant.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

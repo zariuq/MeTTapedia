@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.RaiseContract
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.RaiseContract
 
 /-!
 # The tree's driver with delete and domain raising: progress by shape where the meet is a declaration
@@ -21,6 +23,9 @@ that is the shape of the cross store, which lies outside only because neither of
 * Kept by every rule (`inFitFragment_delete`, `inFitFragment_raise`); progress by shape (`fitRound_ne_stuck`);
   decided (`fit_decided`), and every store of the fragment has a principal answer (`principal_of_inFitFragment`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

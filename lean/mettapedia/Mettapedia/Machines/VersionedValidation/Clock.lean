@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Contracts.ReadWindowCuts
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.Contracts.ReadWindowCuts
+public import Mathlib.Tactic
 
 /-!
 # The single-clock base of versioned validation
@@ -38,6 +40,8 @@ check under both policies, pull and push are instances (`PushPull`).
 and the gaps in which only the coarse mark moved. Refreshing never misses more
 than an epoch for marks stable on intervals (`gaps_refreshing_le_epoch`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

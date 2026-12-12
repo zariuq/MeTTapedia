@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.OpenEnded.SufficientBubbles
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.GSLT.OpenEnded.SufficientBubbles
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+public import Mathlib.Logic.Relation
 
 /-!
 # Computation preservation and least sufficient bubbles
@@ -43,6 +45,8 @@ repair adds the reduct's declaration. Constant typing there is syntax-directed,
 so its repair is the least sufficient bubble for that request; a discipline
 that also types terms through computation admits incomparable repairs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

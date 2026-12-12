@@ -1,6 +1,36 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveNaturalHOL
-import Mettapedia.Languages.Megalodon.NaturalClosure
-import Mettapedia.Languages.Megalodon.NaturalRecursion
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveNaturalHOL
+public import Mettapedia.Languages.Megalodon.NaturalClosure
+public import Mettapedia.Languages.Megalodon.NaturalRecursion
+
+public meta import Mettapedia.GSLT.LanguageDef.IndexedInductiveNaturalHOL
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveNaturalHOL
+public meta import Mettapedia.Languages.Megalodon.NaturalClosure
+import all Mettapedia.Languages.Megalodon.NaturalClosure
+public meta import Mettapedia.Languages.Megalodon.NaturalRecursion
+import all Mettapedia.Languages.Megalodon.NaturalRecursion
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # The native natural-closure predicate on the authored carrier
@@ -194,3 +224,5 @@ theorem constant_selector_wrong_result :
   exact Nat.zero_ne_one
 
 end Mettapedia.GSLT.LanguageDef.IndexedInductiveNaturalMegalodon
+
+end

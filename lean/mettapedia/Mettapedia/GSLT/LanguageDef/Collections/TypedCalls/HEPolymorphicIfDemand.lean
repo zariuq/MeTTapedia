@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIfSourceSelection
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HETypeContinuationScope
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEOrderedApplicability
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIfSourceSelection
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HETypeContinuationScope
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEOrderedApplicability
 
 /-!
 # The conditional's range demand
@@ -9,6 +11,8 @@ The declaration's private range is first refined during applicability.
 The emitted continuation retains that name and uses the reached frame:
 it does not substitute the instance into the written demand before entry.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

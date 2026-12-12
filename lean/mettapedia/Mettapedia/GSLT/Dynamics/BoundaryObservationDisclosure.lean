@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.ScriptedBackup
-import Mettapedia.GSLT.Contracts.SocietyControls
-import Mettapedia.Machines.Cursor.ReadOnlyQuery
+module
+
+public import Mettapedia.GSLT.Dynamics.ScriptedBackup
+public import Mettapedia.GSLT.Contracts.SocietyControls
+public import Mettapedia.Machines.Cursor.ReadOnlyQuery
 
 /-!
 # Boundary input observations do not recover component activity
@@ -14,6 +16,9 @@ Thus component activity does not factor through complete boundary input
 behaviour. This compares the declared abstract operations; it does not
 identify arbitrary internal interventions with external input probes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

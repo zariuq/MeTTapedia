@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Runtime.Description
-import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Generated
+module
+
+public import Mettapedia.OSLF.NativeTypes.Runtime.Description
+public import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Generated
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

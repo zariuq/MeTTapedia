@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlScalarReading
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInstructionInstantiation
-import Mettapedia.Languages.OCaml.PatternMatching
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlScalarReading
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInstructionInstantiation
+public import Mettapedia.Languages.OCaml.PatternMatching
 
 /-! Compiled pattern instances read back to source matches and the same
 ordered binding values. The pattern compiler is evaluated once; runtime
 matching continues to use its ordinary constructor/vector representation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

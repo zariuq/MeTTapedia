@@ -1,12 +1,14 @@
-import Mettapedia.GSLT.Logic.ObservedFamilyEnclosure
-import Mettapedia.GSLT.Logic.HennessyMilnerTransport
-import Mettapedia.GSLT.Logic.ObserverPresheaf
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassPresheafDescent
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassPresheafProducts
-import Mettapedia.TypeTheory.DisplayedPresheafPiSubstitution
-import Mettapedia.TypeTheory.DisplayedPresheafSlicePi
-import Mettapedia.TypeTheory.DisplayedPresheafSliceSigma
-import Mettapedia.TypeTheory.PresheafDependentBaseChange
+module
+
+public import Mettapedia.GSLT.Logic.ObservedFamilyEnclosure
+public import Mettapedia.GSLT.Logic.HennessyMilnerTransport
+public import Mettapedia.GSLT.Logic.ObserverPresheaf
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassPresheafDescent
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassPresheafProducts
+public import Mettapedia.TypeTheory.DisplayedPresheafPiSubstitution
+public import Mettapedia.TypeTheory.DisplayedPresheafSlicePi
+public import Mettapedia.TypeTheory.DisplayedPresheafSliceSigma
+public import Mettapedia.TypeTheory.PresheafDependentBaseChange
 
 /-!
 # Contextual observed values and dependent families
@@ -27,6 +29,9 @@ The value, occurrence and direct all-future function constructions use no
 classical choice. The categorical comparison declarations reuse the
 existing presheaf adjoints and retain their classical-choice dependency.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersPrincipal
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersPrincipal
 
 /-!
 # Equations in evaluation contexts, under binders
@@ -25,6 +27,8 @@ firings are those of the binder-bearing core.
 - `context_principal_firing`: plugging keeps Miller patterns, so the worklist computes principal
   answers as at the root.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

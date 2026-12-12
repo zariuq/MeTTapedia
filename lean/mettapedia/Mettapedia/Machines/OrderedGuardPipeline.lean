@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ScopedCommit
+module
+
+public import Mettapedia.Machines.ScopedCommit
 
 /-!
 # Ordered pure guards inside effectful calls
@@ -15,6 +17,8 @@ composition preserves ordered occurrences, including duplicates. These laws
 justify replacing only the guard boundary; argument execution, body execution
 and result publication remain the existing caller's continuations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedBindingSource
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedBindingSource
 
 /-!
 # Coverage of independently typed source binder bodies
@@ -7,6 +9,9 @@ Canonical source inhabitants are decoded from the original authored typing
 judgment. The proof uses the constructor declaration and binder representation
 directly, and applies uniformly to every admitted language and base context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

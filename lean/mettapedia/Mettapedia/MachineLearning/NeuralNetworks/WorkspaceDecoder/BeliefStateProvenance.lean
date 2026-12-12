@@ -1,7 +1,9 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.StateSpaceScan
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.BeliefState
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Selectivity
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.BeliefWorldModel
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.StateSpaceScan
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.BeliefState
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Selectivity
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.BeliefWorldModel
 
 /-!
 # Content accounting for the state-space and belief-state ladder
@@ -11,6 +13,9 @@ explicit scope boundaries.  Entries count coherent theorem or construction
 families rather than individual helper lemmas.  The final theorem checks the
 published counts by reduction.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

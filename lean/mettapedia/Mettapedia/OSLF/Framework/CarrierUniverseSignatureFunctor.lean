@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Functor.Basic
-import Mettapedia.OSLF.Framework.CarrierUniverseSignature
+module
+
+public import Mathlib.CategoryTheory.Functor.Basic
+public import Mettapedia.OSLF.Framework.CarrierUniverseSignature
 
 /-!
 # Functoriality of the per-carrier universe signature
@@ -10,6 +12,8 @@ namespace extends this action to all constructor strings while fixing foreign
 names.  This supplies an ordinary structural morphism between the generated
 signatures and proves identity and composition on the nose.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 

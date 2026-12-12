@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBExecution
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBExecution
 
 /-!
 # Typing and ordered evidence for the MMB proof machine
@@ -9,6 +11,9 @@ introduce a second expression checker. Conversion obligations guard only
 the stack beneath them. Unification, dependency checking and preservation
 for the remaining proof commands are separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -889,14 +894,14 @@ end ConversionCommands
 
 namespace Controls
 
-private def sortsAndDeclarations : Tables := ⟨[], [], []⟩
-private def terms : TermSignature := fun _ => none
-private def definitions : Definition.Signature := fun _ => none
-private def theorems : TheoremSignature := fun _ => none
-private def context : Context := [.bound 0]
-private def hypotheses : List Preterm := [.var 0]
-private def store : List Alloc := [⟨.var 0, ⟨0, true, {0}⟩⟩]
-private def initial : Formats.MMB.State := ⟨store, [], [.expr 0, .proof 0], [0], 1, 1⟩
+def sortsAndDeclarations : Tables := ⟨[], [], []⟩
+def terms : TermSignature := fun _ => none
+def definitions : Definition.Signature := fun _ => none
+def theorems : TheoremSignature := fun _ => none
+def context : Context := [.bound 0]
+def hypotheses : List Preterm := [.var 0]
+def store : List Alloc := [⟨.var 0, ⟨0, true, {0}⟩⟩]
+def initial : Formats.MMB.State := ⟨store, [], [.expr 0, .proof 0], [0], 1, 1⟩
 
 private theorem typed : TypedPointer terms context store 0 :=
   ⟨.var 0, 0, by rw [Soundness.decode]; rfl, Preterm.HasType.var (binder := .bound 0) rfl⟩

@@ -1,7 +1,9 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Logic.Function.Basic
-import Mettapedia.GSLT.Core.BindingStoreCapabilityAlgebra
-import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Logic.Function.Basic
+public import Mettapedia.GSLT.Core.BindingStoreCapabilityAlgebra
+public import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
 
 /-!
 # Versioned MeTTa bindings and copy-on-escape
@@ -33,6 +35,8 @@ provided only for an explicit conjunction or reconciliation boundary whose
 substitutions have been proved independent; bag-valued choice does not require
 or imply a merge.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

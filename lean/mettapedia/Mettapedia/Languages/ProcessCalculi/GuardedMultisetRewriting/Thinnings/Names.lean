@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Build
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Build
 
 /-!
 # Bound names are display: alpha-equivalent terms are one stored reference
@@ -27,6 +29,8 @@ Examples (`NameControls`): `λx. x` and `λy. y` are one reference; `λx. λy. x
 not alpha-equivalent; under shadowing, `λx. λx. x` is `λy. λz. z`; `λx. (f x)` and `λy. (f y)` are
 one reference, the free name `f` kept.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.Machines.ProgramVisibility
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaCallGrain
-import Mettapedia.Languages.MeTTa.ContextualTransform.AdaptiveStorePrograms
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
-import Mettapedia.GSLT.Contracts.LiveTheoryProjections
+module
+
+public import Mettapedia.Machines.ProgramVisibility
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaCallGrain
+public import Mettapedia.Languages.MeTTa.ContextualTransform.AdaptiveStorePrograms
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+public import Mettapedia.GSLT.Contracts.LiveTheoryProjections
 
 /-!
 # When a reached PeTTa occurrence observes the program
@@ -12,6 +14,9 @@ Changing when one is made does not change the lifetime of an already
 selected clause list or of argument modes already read at application entry.
 The evaluator and its resumption rule are shared with PeTTaWorldSemantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

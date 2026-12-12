@@ -1,8 +1,10 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeAdmission
-import Mettapedia.Languages.Agda.Structural.Presentation
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalTelescopePresheaf
-import Mettapedia.GSLT.Topos.PresheafEventModalities
-import Mathlib.CategoryTheory.Limits.Shapes.FunctorToTypes
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeAdmission
+public import Mettapedia.Languages.Agda.Structural.Presentation
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalTelescopePresheaf
+public import Mettapedia.GSLT.Topos.PresheafEventModalities
+public import Mathlib.CategoryTheory.Limits.Shapes.FunctorToTypes
 
 /-!
 # Structural computation and static predicates over formed contexts
@@ -18,6 +20,9 @@ history transformation descends to proof-erased substitution arrows. Nor
 does it assert that every raw reduction preserves typing. The latter needs
 the independent computation-preservation proof.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

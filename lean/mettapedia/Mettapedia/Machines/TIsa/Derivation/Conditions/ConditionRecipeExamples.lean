@@ -1,12 +1,17 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterRecipe
-import Mettapedia.Machines.TIsa.Derivation.Conditions.SpecializationRecipe
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringCursorExamples
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.RegisterRecipe
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.SpecializationRecipe
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringCursorExamples
 
 /-!
 A known condition of an authored take/make rule can use either a
 singleton register or a specialized ask. Repeating the same reply
 keeps the specialized ask exact but makes the register decline.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -26,25 +31,25 @@ open VersionedValidation (History)
 
 local notation "RTm" => RuleSyntax.Presentation.Schematic.Tm
 
-private def search (replies : List Expr) : Search rowSig Nat Expr Nat :=
+def search (replies : List Expr) : Search rowSig Nat Expr Nat :=
   ⟨matcher, ⟨⟨fun _ _ value => value⟩, fun _ _ => replies⟩, [rule], fun _ => 0, .run 1 initial⟩
 
-private def entered (replies : List Expr) : Option (Site (search replies)) :=
+def entered (replies : List Expr) : Option (Site (search replies)) :=
   let x := search replies
   Site.ofCursor x ((Mettapedia.Machines.MachineCore.ObservedPrefix.initial
     (machine := core x.matcher x.answers x.rules) (observe := TableRecipeGuard.asked x.scope)
     (entry := x.entry)).run 5)
 
-private def registry (replies : List Expr) (static : Bool) :
+def registry (replies : List Expr) (static : Bool) :
     List (Recipe (ordinary (search := search replies) (search replies).answers) Method) :=
   let x := search replies
   let plan := SpecializedAsks.compile x.matcher x.answers (fun _ => static) [(rule, [])]
   [RegisterRecipe.recipe x.answers, SpecializationRecipe.recipe (search := x) plan]
 
-private def history : History 0 Bool Nat := fun _ _ => 0
-private def version : Cut 0 → Bool → Nat := fun _ _ => 0
+def history : History 0 Bool Nat := fun _ _ => 0
+def version : Cut 0 → Bool → Nat := fun _ _ => 0
 
-private def counts (replies : List Expr) (static : Bool) : List (Method × Option Nat) :=
+def counts (replies : List Expr) (static : Bool) : List (Method × Option Nat) :=
   match entered replies with
   | none => []
   | some site =>

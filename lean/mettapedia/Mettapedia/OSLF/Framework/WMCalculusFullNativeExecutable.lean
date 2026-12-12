@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.Framework.WMCalculusNativeExecutable
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusNativeExecutable
+public meta import Mettapedia.OSLF.Framework.WMCalculusNativeExecutable
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
 
 /-!
 # Typed executable presentation of the full WM calculus
@@ -9,6 +14,9 @@ modes needed by the current native compiler. It retains every original rule,
 including every premise and the authored congruences. Relation rows still
 require model-specific semantic certification.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -21,7 +29,7 @@ open Mettapedia.OSLF.NativeTypes.Executable.Explored.Compiled
 open Mettapedia.OSLF.NativeTypes.Semantics.ModalFormula
 open Mettapedia.Logic.ModalMuCalculus
 
-private def decl (label result : String) (arguments : List String) : GrammarRule where
+def decl (label result : String) (arguments : List String) : GrammarRule where
   label := label
   category := result
   params := arguments.zipIdx.map fun (sort, index) => .simple s!"arg{index}" (.base sort)
@@ -61,7 +69,7 @@ def language : LanguageDef :=
     types := ((wmFullTypes wmFullVertexMaximal) ++ ["Proposition", "QuerySpace", "Cost"]).eraseDups
     terms := (wmFullVertexLanguageDef wmFullVertexMaximal).terms ++ extensionTerms}
 
-private def inputs (relation : String) (arguments : List String) : GeneralPremise.Signature :=
+def inputs (relation : String) (arguments : List String) : GeneralPremise.Signature :=
   ⟨relation, arguments.map TypeExpr.base, arguments.map fun _ => .input⟩
 
 def signatures : List GeneralPremise.Signature := [

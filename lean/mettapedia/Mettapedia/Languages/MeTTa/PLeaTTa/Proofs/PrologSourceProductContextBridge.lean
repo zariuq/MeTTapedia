@@ -15,7 +15,12 @@ Main exports:
   wrong_reversed_cursor_order_is_rejected,
   wrong_reversed_context_is_not_wellScoped
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivatedProductStepBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivatedProductStepBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologSourceProductContextBridge
 

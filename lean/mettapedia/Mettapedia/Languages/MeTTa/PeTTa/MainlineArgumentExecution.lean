@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenChains
-import Mettapedia.Logic.ConstraintTypes.TraceAnswers
-import Mettapedia.Logic.LP.ContextualGuardVariants
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenChains
+public import Mettapedia.Logic.ConstraintTypes.TraceAnswers
+public import Mettapedia.Logic.LP.ContextualGuardVariants
 
 /-!
 # Reached arguments of a PeTTa call
@@ -11,6 +13,8 @@ when its previous result term is literally the empty expression. A
 produced value cannot retroactively change the plan, and the old operand
 is still passed to the body in either case.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -182,6 +186,41 @@ def literalEmpty (job : Job) : Bool := decide (job.term = IndependentTypeOutput.
 
 def newJobs (entry : List Chain) (arguments : List TypeTerm) : List Job :=
   arguments.mapIdx fun position value => if heldAt entry position then .kept value else .interpreted value
+
+/-- A binding refinement transports both the declaration types and the
+operands without reconsidering the chosen delivery modes. -/
+theorem newJobs_refine (entry : List Chain) (arguments : List TypeTerm)
+    (change : TypeTerm → TypeTerm) :
+    newJobs (entry.map (Chain.map change)) (arguments.map change) =
+      (newJobs entry arguments).map (Job.map change) := by
+  apply List.ext_getElem?
+  intro i
+  cases fact : arguments[i]? <;> cases mode : heldAt entry i <;>
+    simp [newJobs, fact, mode, Job.map, MainlineOpenTypeGuard.held_from_entry_even_after_refinement]
+
+/-- Exact criterion for consulting another declaration family for the
+still pending worklist only. Changes at a consumed position do not
+change that suffix, and differences at unsupplied positions do not
+create jobs. This does not substitute new type guards for the old ones. -/
+theorem pendingJobs_exact (entry reached : List Chain) (arguments : List TypeTerm) (used : Nat) :
+    (newJobs entry arguments).drop used = (newJobs reached arguments).drop used ↔
+      ∀ i, used ≤ i → i < arguments.length → heldAt entry i = heldAt reached i := by
+  constructor
+  · intro same i pending inside
+    have at_ := congrArg (fun jobs : List Job => jobs[i - used]?) same
+    have position : used + (i - used) = i := by omega
+    simp only [List.getElem?_drop, position, newJobs, List.getElem?_mapIdx,
+      List.getElem?_eq_getElem inside, Option.map_some, Option.some.injEq] at at_
+    cases first : heldAt entry i <;> cases second : heldAt reached i <;> simp [first, second] at at_ ⊢
+  · intro same
+    apply List.ext_getElem?
+    intro j
+    simp only [List.getElem?_drop, newJobs, List.getElem?_mapIdx]
+    cases fact : arguments[used + j]? with
+    | none => rfl
+    | some value =>
+      have inside := (List.getElem?_eq_some_iff.mp fact).choose
+      rw [same (used + j) (by omega) inside]
 
 structure Delivery (World : Type) where
   value : TypeTerm

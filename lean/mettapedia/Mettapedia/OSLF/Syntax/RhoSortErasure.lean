@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SignatureMorphismSlots
-import Mettapedia.OSLF.Syntax.RhoCommunicationSchema
+module
+
+public import Mettapedia.OSLF.Syntax.SignatureMorphismSlots
+public import Mettapedia.OSLF.Syntax.RhoCommunicationSchema
 
 /-!
 # Controls: forgetting the sorts of the reflective calculus
@@ -16,6 +18,8 @@ inclusion of a sub-signature.
   is a metavariable's argument is carried to a one-hole context. Instantiating that metavariable by a body that
   discards its argument erases the hole (`RhoSchema.instInto_destroys_position`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

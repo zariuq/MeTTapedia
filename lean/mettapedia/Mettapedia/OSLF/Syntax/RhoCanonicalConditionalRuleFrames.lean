@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CanonicalConditionalRuleFrames
-import Mettapedia.OSLF.Syntax.RhoAuthoredDropProfile
+module
+
+public import Mettapedia.OSLF.Syntax.CanonicalConditionalRuleFrames
+public import Mettapedia.OSLF.Syntax.RhoAuthoredDropProfile
 
 /-!
 # The authored rho Drop profile in the conditional-rule polynomial
@@ -9,6 +11,9 @@ constructor tree for that firing. Its COMM-only predecessor has no such tree
 at any finite depth. These controls compare the new source-level polynomial
 with the actual executable and least relational semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

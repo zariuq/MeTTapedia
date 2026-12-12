@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionPrograms
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationCheckedTelescopePrograms
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitivePresheafSemantics
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionPrograms
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationCheckedTelescopePrograms
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitivePresheafSemantics
 
 /-!
 # Programmable rules and conversion in the existing contextual interpretation
@@ -16,6 +18,9 @@ parameters. No whole-program soundness or equality-reflection field is used.
 The observation forgets convertible syntax; retained sections still have the
 original code, and no C implementation refinement follows from these laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,9 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Logic.Relation
-import Mettapedia.Logic.Relation.Normalization
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
+public import Mathlib.Logic.Relation
+public import Mettapedia.Logic.Relation.Normalization
 
 /-!
 # The first-order fragment of MeTTa: terms, equations and their steps
@@ -29,6 +32,8 @@ Negative examples: `(add Z $n)` does not match `(add (S Z) Z)`; a left side whos
 variable would rewrite a value, so values are normal only when every left side is headed.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.DeclarationFaces
@@ -40,7 +45,7 @@ arguments. The bare symbol `Z` is `app Z []`. -/
 inductive Tm (S : Type u) where
   | var (name : String)
   | app (head : S) (args : List (Tm S))
-  deriving Repr
+derive_repr_matchers _root_.Mettapedia.Languages.MeTTa.DeclarationFaces.Tm
 
 namespace Tm
 
@@ -361,7 +366,8 @@ open Tm
 structure Equation (S : Type u) where
   lhs : Tm S
   rhs : Tm S
-  deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.DeclarationFaces.Equation
+deriving instance DecidableEq for _root_.Mettapedia.Languages.MeTTa.DeclarationFaces.Equation
 
 /-- A program: its equations. Their order carries no meaning for the steps. -/
 abbrev Program (S : Type u) := List (Equation S)

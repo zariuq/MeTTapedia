@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryFrames
-import Mettapedia.Logic.ConstraintTypes.OrderedSearch
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineTypeQueryFrames
+public import Mettapedia.Logic.ConstraintTypes.OrderedSearch
 
 /-!
 # Ordered source search for recursive PeTTa type clauses
@@ -10,6 +12,8 @@ not import the recursive trace evaluator. The only atomic actions post
 equations; all alternatives, conjuncts and private probes are source
 search rules. The depth and graph boundaries are explicit in the word.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

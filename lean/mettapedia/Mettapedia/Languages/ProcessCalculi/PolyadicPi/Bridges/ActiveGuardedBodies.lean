@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarkedNames
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredEquations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarkedNames
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredEquations
 
 /-!
 # Traced active observations retain suspended bodies modulo the equations
@@ -11,6 +13,9 @@ observations, including congruence inside input guards. The interpretation of
 private binder marks need not be injective: no equality of names is inferred
 merely from two equal binder marks.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

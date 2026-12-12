@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingClosedGeneratedModel
-import Mettapedia.OSLF.Syntax.BindingClosedSchemaClassification
+module
+
+public import Mettapedia.OSLF.Syntax.BindingClosedGeneratedModel
+public import Mettapedia.OSLF.Syntax.BindingClosedSchemaClassification
 
 /-!
 # The generated equation guest's own binding model
@@ -12,6 +14,9 @@ function inputs, including those that are not images of raw term bodies.
 
 No target-model satisfaction is supplied to construct this model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

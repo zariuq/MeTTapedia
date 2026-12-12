@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawDispatchNameSupport
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawDispatchNameSupport
 
 /-!
 # One name map from an HE equation request to its dispatch
@@ -8,6 +10,8 @@ extend its map, but keeps the caller on the same coordinates. The
 consumer then performs the actual merge and result readback. New
 reply names are protected without allocating a new coordinate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -25,7 +29,7 @@ open IndexedSpaceQuery (NameExtension RelatedOpening RelatedReads OutputCoordina
 open RawBindingScopeExit (Frame renameFrame)
 open RawBindingReconciliation (Profile ProfileRenaming Transports evaluate evaluate_renamed termSupport frameSupport readSupport
   term_rename_agrees frame_rename_agrees)
-open private atomVariables_eq_typeVars from Mettapedia.Languages.MeTTa.HE.EquationFreshening
+open Mettapedia.Languages.MeTTa.HE.EquationFreshening (atomVariables_eq_typeVars)
 
 theorem Hit.rename_agrees {p q : Equiv.Perm String} {live : List String}
     (hit : Hit) (covered : hit.support ⊆ live) (same : ∀ name ∈ live, p name = q name) :

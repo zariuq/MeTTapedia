@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentKnowledgeConsistency
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentResidualCube
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentKnowledgeConsistency
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentResidualCube
 
 /-!
 # Canonical dependent diamonds under stronger knowledge
@@ -9,6 +11,8 @@ final consistency condition licenses both strengthened orders. Their new
 residuals are the transported originals, and the new canonical diamond is a
 comparison of the exact strengthened executions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

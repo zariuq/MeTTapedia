@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+module
+
+public import Mathlib.Data.List.Basic
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
 /-!
 # The atoms of a space and their interpretations
@@ -9,6 +11,8 @@ a function definition or a type assignment can also be the object of a match.
 Filtering by role preserves multiplicity and whatever order this observation
 of the space actually supplies; it does not declare a language-wide order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.CommReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.CommReflection
 
 /-!
 # The successors of an ambient process
@@ -12,6 +14,9 @@ import Mettapedia.Languages.ProcessCalculi.Ambient.CommReflection
 
 Every firing's target is listed (`mem_commSuccessors`), so a process has finitely many firings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

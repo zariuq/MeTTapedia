@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyWObservation
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWObservation
 
 /-!
 # W destructor observations commute with actual parameter substitution
@@ -8,6 +10,9 @@ future polynomial. Their comparison follows from the existing whole W
 constructor substitution and polynomial action, retaining the actual
 dependent position transport.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

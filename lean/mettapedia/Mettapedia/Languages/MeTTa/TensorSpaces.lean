@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceQueryPolicy
-import Mettapedia.Algebra.SupportTensor
-import Mathlib.Data.Finsupp.Basic
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceQueryPolicy
+public import Mettapedia.Algebra.SupportTensor
+public import Mathlib.Data.Finsupp.Basic
 
 /-!
 # Tensors as weighted dictionaries
@@ -38,6 +40,9 @@ keys.
   (`presence_describes`, `presence_functional`), and that space keeps a stored
   zero apart from an absent coordinate (`Controls.dict_keeps_stored_zero`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

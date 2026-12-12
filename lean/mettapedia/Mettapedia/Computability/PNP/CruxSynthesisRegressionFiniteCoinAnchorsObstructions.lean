@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxFiniteCoinPostprocessingAnchorsObstructions
+module
+
+public import Mettapedia.Computability.PNP.CruxFiniteCoinPostprocessingAnchorsObstructions
 
 /-!
 # Regression checks for PNP finite-coin matching obstructions
 
 Counterexample, predicate, and coin-matching regression wrappers for postprocessed retained-side obstructions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.AdmittedContainerProofs
-import Mettapedia.GSLT.LanguageDef.AdmittedContainerPredicateControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.AdmittedContainerProofs
+public import Mettapedia.GSLT.LanguageDef.AdmittedContainerPredicateControls
 
 /-!
 # Admitted Vector retained-membership controls
@@ -9,6 +11,9 @@ The result index is computed from the original source fields. A semantic
 negative control refutes a closed membership proof for bottom in the same
 admitted family; parent-only root evidence does not remove this boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

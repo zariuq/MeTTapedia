@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.AlgorithmSoundness
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.WrittenDomains
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.AlgorithmSoundness
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.WrittenDomains
 
 /-!
 # Written domains under computation
@@ -15,6 +17,8 @@ type have equal written domains.
 Equality of written terms is equality of their erasures, between terms typed
 at a common type.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

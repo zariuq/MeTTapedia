@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAmbientCanonicalEntry
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAmbientCanonicalEntry
 
 /-!
 # Separately signed endpoints, each with its own purse
@@ -8,6 +10,9 @@ purse, and its configuration image. The redex is `Funding.split`; the raw lemmas
 in `ActivationFundedRedex`. No generated rewrite is asserted for it: the generated language has
 the whole rule only.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

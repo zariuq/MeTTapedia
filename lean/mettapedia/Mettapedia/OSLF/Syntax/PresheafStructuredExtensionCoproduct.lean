@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.PresheafStructuredExtensionCore
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
+module
+
+public import Mettapedia.OSLF.Syntax.PresheafStructuredExtensionCore
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
 
 /-!
 # A colimit-generated interpretation beyond one representable
@@ -8,6 +10,8 @@ The actual Yoneda extension of the coproduct of two representables is
 the coproduct of their meanings. Both injections are tracked through the
 comparison, and maps on this presheaf remain uniquely determined by density.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

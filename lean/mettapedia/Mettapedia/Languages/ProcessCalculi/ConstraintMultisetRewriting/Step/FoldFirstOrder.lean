@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Fold
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverOrbits
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverSightings
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Fold
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverOrbits
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverSightings
 
 /-!
 # Symmetry-quotiented folding of the one-frame instance
@@ -29,6 +31,8 @@ Every occurrence is labelled `0`.
   `{5, 6}` taken alone, yet after sighting the overlapping sets `{5, 6}` and `{6, 7}`, holding `5` and
   holding `6` do not have one key. Canonicalizing each recorded set separately would identify them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

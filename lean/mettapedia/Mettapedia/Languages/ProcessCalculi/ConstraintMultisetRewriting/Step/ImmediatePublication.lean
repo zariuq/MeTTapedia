@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ImmediateStorePublication
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PublicationProtocol
+module
+
+public import Mettapedia.Machines.ImmediateStorePublication
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PublicationProtocol
 
 /-!
 # Immediate store operations realize admitted transform publication
@@ -10,6 +12,8 @@ existing ordered step and retains arbitrary consistent ambient knowledge.
 Only the store publication is represented here; source failure/control events
 and native implementation costs have their separate contracts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

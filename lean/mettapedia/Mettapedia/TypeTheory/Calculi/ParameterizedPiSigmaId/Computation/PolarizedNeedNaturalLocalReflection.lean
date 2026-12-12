@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalMeaning
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalMeaning
 
 /-!
 # Reconstructing source meaning through intercepted local transitions
@@ -8,6 +10,9 @@ body evaluation. Lambda delivery, ordinary force and packet elimination retain
 the captured source environment and the current world. These proofs inspect the
 actual local transition; no source derivation of its predecessor is supplied.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

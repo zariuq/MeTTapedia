@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.ActualSwitchedHistoryBitVecBudgetObstruction
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedHistoryBitVecBudgetObstruction
 
 /-!
 # Regression checks for switched-history bitvector budget obstructions
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

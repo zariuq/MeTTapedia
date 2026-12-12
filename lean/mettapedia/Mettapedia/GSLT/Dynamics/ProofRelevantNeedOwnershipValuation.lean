@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.ProofRelevantNeedOwnership
-import Mettapedia.GSLT.Dynamics.ProofRelevantNeedValuation
+module
+
+public import Mettapedia.GSLT.Dynamics.ProofRelevantNeedOwnership
+public import Mettapedia.GSLT.Dynamics.ProofRelevantNeedValuation
 
 /-!
 # Valuations of owner-sensitive Need traces
@@ -11,6 +13,8 @@ Erased valuation agrees exactly with first erasing the trace and then grading
 it; ownership therefore adds an independent observation axis rather than a
 second cost semantics.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.ProofRelevantNeed.Ownership
 

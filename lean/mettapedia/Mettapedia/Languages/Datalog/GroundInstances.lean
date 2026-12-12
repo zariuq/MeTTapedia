@@ -1,9 +1,13 @@
-import Mettapedia.Languages.Datalog.Comparisons
-import Mettapedia.Languages.Datalog.DerivationIdentity
+module
+
+public import Mettapedia.Languages.Datalog.Comparisons
+public import Mettapedia.Languages.Datalog.DerivationIdentity
 
 /-! Clause-authorized ground instructions. A rule identifier alone does not
 authorize an arbitrary conclusion: the join, guards, head and canonical
 grounding projection must all agree with the source clause. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000

@@ -1,5 +1,7 @@
-import Mathlib.Data.Finset.Max
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Tactic
 
 /-!
 # Ordered producer notifications
@@ -13,6 +15,8 @@ These are independent finite-set semantics and integer-index laws. Native
 phase parity, bit operations, ownership and fallible promotion have separate
 implementation controls; this file does not assert a theorem about C memory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.TypedValueGeometry
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.Dynamics.TypedValueGeometry
+public import Mathlib.Tactic
 
 /-!
 # Symmetry-aware resolution
@@ -15,6 +17,9 @@ symmetry-respecting resolver.  Retaining the family remains equivariant, and
 an explicit seed can supply the additional asymmetry without pretending it was
 present in the candidate-local values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

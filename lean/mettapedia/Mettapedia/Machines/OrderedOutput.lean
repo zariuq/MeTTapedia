@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Ordered publication from a retained result list
@@ -8,6 +10,8 @@ The drain's local equations specify the machine's next action for an empty
 list and for a physical head occurrence. The completion law appends every
 occurrence to the reached history and accounts for the terminal step.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

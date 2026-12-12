@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostRegionTree
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRegionTree
 
 /-!
 # A boundary name determines its record, across any two tables
@@ -12,6 +14,8 @@ This is the boundary-side half of key agreement for jointly-present
 free-variable names; the source-side half is the uniformity family
 (`restorationSupport_sourceVariable` and friends).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

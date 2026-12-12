@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.BayesianInference.Variational
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianInference.Variational
 
 /-!
 # Finite trajectory free energy and its Gibbs optimizer
@@ -11,6 +13,8 @@ explicit; no control policy or causal realizability is inferred from a tilt.
 This is the finite Gibbs identity used in Goertzel, *Trajectory Free Energy
 and Integrated Organization* (2026), Section 2.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

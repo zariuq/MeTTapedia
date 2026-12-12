@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedWTypes
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.LiftedFamilyModel
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseLiftCoherence
-import Mettapedia.TypeTheory.GeneratedFamilyUniverse
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedWTypes
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.LiftedFamilyModel
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseLiftCoherence
+public import Mettapedia.TypeTheory.GeneratedFamilyUniverse
 
 /-!
 # Constructed material decoder for the generated dependent core
@@ -23,6 +25,8 @@ natural-number conveniences are not assigned stronger decoding rules here.
 Identity remains the discrete equality interpretation, not a rule imposing
 identity reflection or proof irrelevance on another calculus.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

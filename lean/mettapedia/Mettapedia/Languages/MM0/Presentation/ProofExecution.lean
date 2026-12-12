@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MM0.Presentation.ProofInstantiation
+module
+
+public import Mettapedia.Languages.MM0.Presentation.ProofInstantiation
 
 /-! # Lookup and composition laws for supplied MM0 proofs -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2048

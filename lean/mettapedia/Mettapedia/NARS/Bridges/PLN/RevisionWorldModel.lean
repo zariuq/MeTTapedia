@@ -1,6 +1,8 @@
-import Mettapedia.NARS.Bridges.PLN.RevisionSemantics
-import Mettapedia.NARS.Bridges.PLN.InformationAdjunction
-import Mettapedia.Logic.WorldModel.Observation
+module
+
+public import Mettapedia.NARS.Bridges.PLN.RevisionSemantics
+public import Mettapedia.NARS.Bridges.PLN.InformationAdjunction
+public import Mettapedia.Logic.WorldModel.Observation
 
 /-!
 # Core NARS revision as a general world model
@@ -14,6 +16,8 @@ This is why the general world-model interface is useful before imposing
 monoidal or additive laws. The count interpretation forgets unsupported
 frequency distinctions; it does not identify the two complete state spaces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

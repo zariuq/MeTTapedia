@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Perm.Basic
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
+module
+
+public import Mathlib.Data.List.Perm.Basic
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
 
 /-!
 # Order-insensitive rows of a flat calculus language
@@ -16,6 +18,9 @@ than equality of row counts.  It retains every declaration with its
 multiplicity.  For equation- and rewrite-free calculi, admission transports
 across the relation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -581,37 +586,37 @@ theorem target_isValid_of_no_dynamics
 
 namespace Canary
 
-private def carrierA : TypeDecl := TypeDecl.plain "row-permutation:A"
-private def carrierB : TypeDecl := TypeDecl.plain "row-permutation:B"
+def carrierA : TypeDecl := TypeDecl.plain "row-permutation:A"
+def carrierB : TypeDecl := TypeDecl.plain "row-permutation:B"
 
-private def constructorA : GrammarRule where
+def constructorA : GrammarRule where
   label := "row-permutation:a"
   category := carrierA.name
   params := []
   syntaxPattern := []
 
-private def constructorB : GrammarRule where
+def constructorB : GrammarRule where
   label := "row-permutation:b"
   category := carrierB.name
   params := []
   syntaxPattern := []
 
-private def judgmentA : JudgmentDecl := ⟨"row-permutation:J", 1⟩
-private def judgmentB : JudgmentDecl := ⟨"row-permutation:K", 1⟩
+def judgmentA : JudgmentDecl := ⟨"row-permutation:J", 1⟩
+def judgmentB : JudgmentDecl := ⟨"row-permutation:K", 1⟩
 
-private def ruleA : RuleSchema where
+def ruleA : RuleSchema where
   id := ⟨"row-permutation:rule-a"⟩
   metavariables := []
   premises := []
   conclusion := .apply judgmentA.head [.apply constructorA.label []]
 
-private def ruleB : RuleSchema where
+def ruleB : RuleSchema where
   id := ⟨"row-permutation:rule-b"⟩
   metavariables := []
   premises := []
   conclusion := .apply judgmentB.head [.apply constructorB.label []]
 
-private def authored : CalculusLanguageDef where
+def authored : CalculusLanguageDef where
   name := "row-permutation"
   types := [carrierA, carrierB]
   terms := [constructorA, constructorB]
@@ -620,7 +625,7 @@ private def authored : CalculusLanguageDef where
   judgments := [judgmentA, judgmentB]
   rules := [ruleA, ruleB]
 
-private def reordered : CalculusLanguageDef where
+def reordered : CalculusLanguageDef where
   name := "row-permutation"
   types := [carrierB, carrierA]
   terms := [constructorB, constructorA]
@@ -646,7 +651,7 @@ private theorem reorderedRows : CalculusRowPermutation authored reordered where
 theorem reordered_valid : reordered.isValid = true :=
   reorderedRows.target_isValid_of_no_dynamics rfl rfl authored_valid
 
-private def droppedRule : CalculusLanguageDef :=
+def droppedRule : CalculusLanguageDef :=
   { authored with rules := [ruleA] }
 
 /-- Equal row counts are not enough: dropping a proof rule is rejected by the

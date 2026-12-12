@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.ModeStateSobolevChartFork
-import Mathlib.Analysis.PSeries
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ModeStateSobolevChartFork
+public import Mathlib.Analysis.PSeries
 
 /-!
 # Energy-Style Chart Fork on the Shared Mode State
@@ -9,6 +11,8 @@ The resulting energy radius is independent of the amplification exponent; it
 is an inverse-square coordinate observation. The uncompensated hard threshold
 retains the exponent and is discontinuous at zero.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

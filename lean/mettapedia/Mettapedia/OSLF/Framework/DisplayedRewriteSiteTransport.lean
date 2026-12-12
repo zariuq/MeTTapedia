@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.DisplayedRewriteSite
-import Mettapedia.GSLT.LanguageDef.StructuralSelection
+module
+
+public import Mettapedia.OSLF.Framework.DisplayedRewriteSite
+public import Mettapedia.GSLT.LanguageDef.StructuralSelection
 
 /-!
 # Structural transport of displayed rewrite sites
@@ -15,6 +17,9 @@ typing-definition functor.  It is deliberately separate from exact semantic
 modal transport, whose diamond and box laws require the stronger operational
 coverage conditions packaged by `LanguageIndexedModalFunctor`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 
@@ -247,50 +252,50 @@ end DisplayedRewriteSite
 
 namespace DisplayedRewriteSite.TransportCanary
 
-private def termType : TypeDecl := TypeDecl.plain "site-transport-canary:Term"
+def termType : TypeDecl := TypeDecl.plain "site-transport-canary:Term"
 
-private def term : GrammarRule where
+def term : GrammarRule where
   label := "site-transport-canary:term"
   category := termType.name
   params := []
   syntaxPattern := []
 
-private def sourceFirst : RewriteRule where
+def sourceFirst : RewriteRule where
   name := "site-transport-canary:source-first"
   typeContext := []
   premises := []
   left := .apply term.label []
   right := .apply term.label []
 
-private def sourceSecond : RewriteRule where
+def sourceSecond : RewriteRule where
   name := "site-transport-canary:source-second"
   typeContext := []
   premises := []
   left := .apply term.label []
   right := .apply term.label []
 
-private def targetOnly : RewriteRule where
+def targetOnly : RewriteRule where
   name := "site-transport-canary:target"
   typeContext := []
   premises := []
   left := .apply term.label []
   right := .apply term.label []
 
-private def sourceLanguage : LanguageDef :=
+def sourceLanguage : LanguageDef :=
   { name := "site-transport-canary-source"
     types := [termType]
     terms := [term]
     equations := []
     rewrites := [sourceFirst, sourceSecond] }
 
-private def targetLanguage : LanguageDef :=
+def targetLanguage : LanguageDef :=
   { name := "site-transport-canary-target"
     types := [termType]
     terms := [term]
     equations := []
     rewrites := [targetOnly] }
 
-private theorem sourceLanguage_valid : sourceLanguage.validate = [] := by
+theorem sourceLanguage_valid : sourceLanguage.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
   case hequations => rfl
   case htypes => decide
@@ -320,7 +325,7 @@ private theorem sourceLanguage_valid : sourceLanguage.validate = [] := by
         Pattern.constructorRefsList, Pattern.freeFvarNames,
         Pattern.isWellScoped, Pattern.isWellScopedAt, Pattern.isWellScopedListAt]
 
-private theorem targetLanguage_valid : targetLanguage.validate = [] := by
+theorem targetLanguage_valid : targetLanguage.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
   case hequations => rfl
   case htypes => decide
@@ -342,17 +347,17 @@ private theorem targetLanguage_valid : targetLanguage.validate = [] := by
       Pattern.constructorRefsList, Pattern.freeFvarNames,
       Pattern.isWellScoped, Pattern.isWellScopedAt, Pattern.isWellScopedListAt]
 
-private def source : ValidatedLanguageDef :=
+def source : ValidatedLanguageDef :=
   ⟨sourceLanguage, sourceLanguage_valid⟩
 
-private def target : ValidatedLanguageDef :=
+def target : ValidatedLanguageDef :=
   ⟨targetLanguage, targetLanguage_valid⟩
 
-private def coalesceRewrites : LanguageDefSymbolMap :=
+def coalesceRewrites : LanguageDefSymbolMap :=
   { LanguageDefSymbolMap.id with
     rewrite := fun _ => targetOnly.name }
 
-private def coalescingMorphism : StructuralMorphism source target where
+def coalescingMorphism : StructuralMorphism source target where
   symbols := coalesceRewrites
   mapsTypes declaration membership := by
     change List.Mem declaration [termType] at membership
@@ -380,10 +385,10 @@ private def coalescingMorphism : StructuralMorphism source target where
       change List.Mem (mapRewriteRule coalesceRewrites sourceSecond) [targetOnly]
       exact List.Mem.head _
 
-private def firstSite : DisplayedRewriteSite source.language :=
+def firstSite : DisplayedRewriteSite source.language :=
   DisplayedRewriteSite.root source.language ⟨0, by decide⟩
 
-private def secondSite : DisplayedRewriteSite source.language :=
+def secondSite : DisplayedRewriteSite source.language :=
   DisplayedRewriteSite.root source.language ⟨1, by decide⟩
 
 theorem source_sites_distinct : firstSite ≠ secondSite := by

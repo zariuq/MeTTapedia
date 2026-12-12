@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedObservedFamilies
-import Mettapedia.GSLT.Logic.ConstructiveObservedMaterialControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedObservedFamilies
+public import Mettapedia.GSLT.Logic.ConstructiveObservedMaterialControls
 
 /-!
 # Infinite varying observed receipt controls
@@ -10,6 +12,9 @@ over the empty present fibre exists, whereas the actual complete-future
 product has no receipt. The contextual sum has a directly authored receipt.
 These controls instantiate the actual observed execution construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

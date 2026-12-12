@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventMultiplicityRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventMultiplicityRealization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ExecutionRectangleControls
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Fintype.Sum
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventMultiplicityRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventMultiplicityRealization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ExecutionRectangleControls
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.Sum
 
 /-!
 # Native event fibres, parallel realization and loss of origins
@@ -11,6 +13,9 @@ The tell program is used with empty, single, double and infinite choice fibres.
 Two origin-tagged components realize to four native firings. Erasing origins
 keeps the successor set but changes the event multiplicity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

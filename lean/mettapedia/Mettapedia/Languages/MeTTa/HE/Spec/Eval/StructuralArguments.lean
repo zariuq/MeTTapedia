@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
-import Mettapedia.Languages.MeTTa.HE.CollectionStdlibSource
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
+public import Mettapedia.Languages.MeTTa.HE.CollectionStdlibSource
 
 /-!
 # Structural arguments are received unevaluated
@@ -30,6 +32,9 @@ other parameter is compared with the argument's declared types: with
 `(Error (num-arg (f)) (BadArgType 1 Number Foo))`. An argument with no known
 types has the single type `%Undefined%` and passes every parameter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1056,12 +1061,6 @@ theorem decons_atom_exact (result : FrameResult) :
 
 /-! ### Evaluating `(f)` -/
 
-private theorem logical_merge_empty :
-    Spec.Bindings.ScopeObservation.LogicalMergeRel Bindings.empty Bindings.empty Bindings.empty := by
-  refine ⟨?_, fun name => .var name, ?_⟩
-  · simpa [Bindings.empty] using BindingSourceAgreement.refl Bindings.empty
-  · simp [Spec.Type.RuntimeRefinement.TypeBindingSatisfied, Bindings.empty]
-
 private theorem undefined_unheld (metaType : Atom)
     (notUndefined : metaType ≠ Atom.undefinedType) (notVariable : metaType ≠ Atom.variableType) :
     ¬(Atom.undefinedType = Atom.atomType ∨ Atom.undefinedType = metaType ∨
@@ -1152,7 +1151,7 @@ private theorem f_candidate (consDeclared : Atom) (live : List Atom) :
       Bindings.empty := by
   refine ⟨fCall, fValue, Bindings.empty,
     ⟨fCall, fValue, by simp [programWith, rows], ⟨id, Function.injective_id, ?_, ?_, ?_⟩, ?_⟩,
-    logical_merge_empty, fun _ _ => rfl⟩
+    HEMergeRel.empty, fun _ _ => rfl⟩
   · exact .expression (.cons (.symbol "f") .nil)
   · exact .expression (.cons (.symbol "a") (.cons (.symbol "b") .nil))
   · intro name occurs
@@ -1337,7 +1336,7 @@ private theorem let_candidate :
     EquationQueryCandidateRel program [Atom.undefinedType] letReduced Bindings.empty letBody letMatch := by
   refine ⟨letPattern, letBody, letMatch,
     ⟨letPattern, letBody, by simp [program, programWith, rows, equation, CollectionStdlibSource.app],
-      ⟨id, Function.injective_id, ?_, ?_, ?_⟩, let_match⟩, ⟨⟨?_, ?_⟩, fun _ _ => rfl⟩⟩
+      ⟨id, Function.injective_id, ?_, ?_, ?_⟩, let_match⟩, ⟨⟨⟨?_, ?_⟩, ?_⟩, fun _ _ => rfl⟩⟩
   · exact .expression (.cons (.symbol "let") (.cons (.variable "pattern") (.cons (.variable "atom")
       (.cons (.variable "template") .nil))))
   · exact .expression (.cons (.symbol "unify") (.cons (.variable "atom") (.cons (.variable "pattern")
@@ -1362,6 +1361,8 @@ private theorem let_candidate :
       simp only [letMatch, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at member
       obtain ⟨rfl, rfl⟩ := member
       simp
+  · intro key target stored
+    simp [letMatch, fValue, consTemplate] at stored
 
 private theorem let_materializes : BindingMaterializationRel letMatch letBody unifyCall := by
   refine ⟨_, fold_var (resolved := fValue) (TypeSubst.apply_empty _) (TypeSubst.apply_empty _)
@@ -1384,7 +1385,7 @@ private theorem unify_step :
       (.expression [.symbol "cons-atom", .symbol "x", fValue], BindingFrame.historical unified) := by
   apply CoreStepRel.unifySuccess
   · refine ⟨Bindings.empty.assign "pattern" fValue, .nonVarVar rfl (loop_free_of_decide (by decide)),
-      ?_, ?_⟩
+      ⟨⟨?_, ?_⟩, ?_⟩⟩
     · simpa [unified, letMatch, Bindings.empty, Bindings.assign, Bindings.isBound, Bindings.lookup]
         using BindingSourceAgreement.refl unified
     · refine ⟨fun name => if name = "template" then
@@ -1399,6 +1400,8 @@ private theorem unify_step :
         simp only [unified, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at member
         obtain ⟨rfl, rfl⟩ := member
         simp
+    · intro key target stored
+      simp [unified, fValue, consTemplate] at stored
   · exact .historical _ _
   · refine ⟨_, fold_var (resolved := fValue) (TypeSubst.apply_empty _) (TypeSubst.apply_empty _)
       (by simp [fValue, TypeSubst.typeVars, TypeSubst.typeVarsList])

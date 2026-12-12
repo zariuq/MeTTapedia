@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingPayloadRuntime
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentRuntimeEvidence
-import Mettapedia.GSLT.Core.CoveredExecutionPaths
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingPayloadRuntime
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentRuntimeEvidence
+public import Mettapedia.GSLT.Core.CoveredExecutionPaths
 
 /-!
 # Dependent certificates on independently supplied payload executions
@@ -11,6 +13,9 @@ including intermediate states. The established compiler receipt then retains
 the native certificate, source history, specification and communication account.
 Current-state certificates additionally use their actual execution functor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

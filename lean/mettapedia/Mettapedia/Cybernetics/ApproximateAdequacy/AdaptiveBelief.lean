@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.ApproximateAdequacy.AdaptiveTrace
-import Mettapedia.ProbabilityTheory.BayesianInference.Basic
+module
+
+public import Mettapedia.Cybernetics.ApproximateAdequacy.AdaptiveTrace
+public import Mettapedia.ProbabilityTheory.BayesianInference.Basic
 
 /-!
 # Belief updates and open-loop specialization of adaptive execution
@@ -10,6 +12,8 @@ for a possible observation. Disintegrating this same joint law derives the
 belief-state value recurrence. The execution trace theorem then supplies its
 operational interpretation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Cybernetics.ApproximateAdequacy
 

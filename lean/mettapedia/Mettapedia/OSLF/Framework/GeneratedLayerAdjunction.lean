@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.GeneratedHypercube
-import Mettapedia.OSLF.Framework.GeneratedModalFamily
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
+module
+
+public import Mettapedia.OSLF.Framework.GeneratedHypercube
+public import Mettapedia.OSLF.Framework.GeneratedModalFamily
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
 
 /-!
 # Object-level layer data and declaration extension
@@ -38,6 +40,9 @@ obligation lies.
 Only the object-level comparison is proved here. The free structured extension,
 its adjunction and induced monad remain obligations.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.GeneratedLayerAdjunction
 

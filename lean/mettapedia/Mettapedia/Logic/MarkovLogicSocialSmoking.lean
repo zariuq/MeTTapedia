@@ -1,5 +1,7 @@
-import Mettapedia.Logic.MarkovLogicClauseWorldModel
-import Mettapedia.Logic.MarkovLogicGrounding
+module
+
+public import Mettapedia.Logic.MarkovLogicClauseWorldModel
+public import Mettapedia.Logic.MarkovLogicGrounding
 
 /-!
 # Social Smoking MLN Canary
@@ -33,6 +35,8 @@ The `friendsInfluenceABTemplate` and `evidenceSmokesATemplate` below show how
 The canary proof uses a direct ground MLN for computational tractability; the
 first-order templates serve as documentation of the full pipeline.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicSocialSmoking
 
@@ -97,20 +101,25 @@ instance : Fintype SocialClauseId where
 
 /-! ### Named ground atoms -/
 
-private def sAlice : GroundAtom SmokePred Person := ⟨1, .smokes, fun _ => .alice⟩
-private def sBob   : GroundAtom SmokePred Person := ⟨1, .smokes, fun _ => .bob⟩
-private def cAlice : GroundAtom SmokePred Person := ⟨1, .cancer, fun _ => .alice⟩
-private def cBob   : GroundAtom SmokePred Person := ⟨1, .cancer, fun _ => .bob⟩
+protected def sAlice : GroundAtom SmokePred Person := ⟨1, .smokes, fun _ => .alice⟩
+open Mettapedia.Logic.MarkovLogicSocialSmoking (sAlice)
+protected def sBob   : GroundAtom SmokePred Person := ⟨1, .smokes, fun _ => .bob⟩
+open Mettapedia.Logic.MarkovLogicSocialSmoking (sBob)
+protected def cAlice : GroundAtom SmokePred Person := ⟨1, .cancer, fun _ => .alice⟩
+open Mettapedia.Logic.MarkovLogicSocialSmoking (cAlice)
+protected def cBob   : GroundAtom SmokePred Person := ⟨1, .cancer, fun _ => .bob⟩
+open Mettapedia.Logic.MarkovLogicSocialSmoking (cBob)
 
 /-! ### Fintype instance for ground atoms -/
 
-private instance : Fintype (SmokePred 1) :=
+protected instance : Fintype (SmokePred 1) :=
   ⟨{.smokes, .cancer}, fun p => by cases p <;> simp⟩
 
-private theorem smokePredArityOne' (predicate : SmokePred n) : n = 1 := by
+protected theorem smokePredArityOne' (predicate : SmokePred n) : n = 1 := by
   cases predicate <;> rfl
+open Mettapedia.Logic.MarkovLogicSocialSmoking (smokePredArityOne')
 
-private noncomputable def socialGroundAtomEquiv :
+protected noncomputable def socialGroundAtomEquiv :
     GroundAtom SmokePred Person ≃ SmokePred 1 × Person where
   toFun a :=
     let hn := smokePredArityOne' a.pred
@@ -123,8 +132,9 @@ private noncomputable def socialGroundAtomEquiv :
     simp only [GroundAtom.mk.injEq, heq_eq_eq, true_and]
     funext i; fin_cases i; rfl
   right_inv p := by simp
+open Mettapedia.Logic.MarkovLogicSocialSmoking (socialGroundAtomEquiv)
 
-private noncomputable instance : Fintype (GroundAtom SmokePred Person) :=
+protected noncomputable instance : Fintype (GroundAtom SmokePred Person) :=
   Fintype.ofEquiv (SmokePred 1 × Person) socialGroundAtomEquiv.symm
 
 /-! ### The ground MLN -/

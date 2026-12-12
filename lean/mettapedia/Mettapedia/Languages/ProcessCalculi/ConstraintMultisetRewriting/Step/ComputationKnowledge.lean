@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationExecution
 
 /-!
 # Pure computational runs survive consistent knowledge changes
@@ -8,6 +10,9 @@ the initial knowledge by any solvable store therefore preserves the complete
 instruction sequence, values and occurrence choices. The actual new knowledge
 is retained; it is not silently erased or equated with the old store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

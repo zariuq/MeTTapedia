@@ -48,10 +48,13 @@ To connect this development to Hutter's framework one needs, in order:
 
 None of the three is available here, and none is claimed.
 -/
+module
 
-import Mettapedia.UniversalAI.UniversalHyperprior
-import Mettapedia.UniversalAI.UniversalHyperprior.DyadicRealization
-import Mettapedia.Computability.HutterComputability
+public import Mettapedia.UniversalAI.UniversalHyperprior
+public import Mettapedia.UniversalAI.UniversalHyperprior.DyadicRealization
+public import Mettapedia.Computability.HutterComputability
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.UniversalHyperprior.LSC
 

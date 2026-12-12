@@ -9,11 +9,38 @@ Goal:
 This module targets `README.md`.
 -/
 
-import Mettapedia.Languages.GF.HandCrafted.English.Examples
-import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-import Mettapedia.DocText.ReadmeGFHelpers
-import Mettapedia.DocText.ReadmeTree
-import Mettapedia.DocText.ReadmeStructuredParse
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.English.Examples
+import all Mettapedia.Languages.GF.HandCrafted.English.Examples
+public meta import Mettapedia.Languages.GF.HandCrafted.English.Examples
+public import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
+import all Mettapedia.Languages.GF.HandCrafted.English.Pronouns
+public meta import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
+public import Mettapedia.DocText.ReadmeGFHelpers
+import all Mettapedia.DocText.ReadmeGFHelpers
+public meta import Mettapedia.DocText.ReadmeGFHelpers
+public import Mettapedia.DocText.ReadmeTree
+import all Mettapedia.DocText.ReadmeTree
+public meta import Mettapedia.DocText.ReadmeTree
+public import Mettapedia.DocText.ReadmeStructuredParse
+import all Mettapedia.DocText.ReadmeStructuredParse
+public meta import Mettapedia.DocText.ReadmeStructuredParse
+import all Init.Data.Repr
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.UInt.Basic
+
+
+@[expose] public section
 
 namespace Mettapedia.DocText.MainReadmeCompositional
 
@@ -23,33 +50,33 @@ open Mettapedia.Languages.GF.HandCrafted.English.Verbs
 open Mettapedia.Languages.GF.HandCrafted.English.Adjectives
 open Mettapedia.Languages.GF.HandCrafted.English.Syntax
 open Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-open Mettapedia.DocText.ReadmeGFHelpers
+open Mettapedia.DocText.ReadmeGFHelpers hiding ensurePeriod
 open Mettapedia.DocText.ReadmeTree
 open Mettapedia.DocText.ReadmeStructuredParse
 
 /-! ## Domain-Specific Infrastructure -/
 
 /-- Preposition not in the base lexicon -/
-private def inside_Prep : EnglishPrep := mkPrep "inside"
+def inside_Prep : EnglishPrep := mkPrep "inside"
 
 /-! ## Domain Lexicon -/
 
-private def workspace_N := regN "workspace"
-private def verifier_N := regN "verifier"
-private def library_N := regN "library"
-private def theorem_N := regN "theorem"
-private def prototype_N := regN "prototype"
-private def pipeline_N := regN "pipeline"
-private def folder_N := regN "folder"
-private def subdirectory_N := regN "subdirectory"
-private def status_N := regN "status"
-private def proof_N := regN "proof"
-private def tooling_N := regN "tooling"
-private def soundness_N := regN "soundness"
-private def review_N := regN "review"
-private def interoperability_N := regN "interoperability"
+def workspace_N := regN "workspace"
+def verifier_N := regN "verifier"
+def library_N := regN "library"
+def theorem_N := regN "theorem"
+def prototype_N := regN "prototype"
+def pipeline_N := regN "pipeline"
+def folder_N := regN "folder"
+def subdirectory_N := regN "subdirectory"
+def status_N := regN "status"
+def proof_N := regN "proof"
+def tooling_N := regN "tooling"
+def soundness_N := regN "soundness"
+def review_N := regN "review"
+def interoperability_N := regN "interoperability"
 
-private def between_Prep : EnglishPrep := mkPrep "between"
+def between_Prep : EnglishPrep := mkPrep "between"
 
 /-! ## Compositional Repo Paths -/
 
@@ -89,14 +116,14 @@ def repoPath : RepoId → RepoPath
 def renderRepoPath (p : RepoPath) : String :=
   String.intercalate "/" (topDirToken p.top :: p.rest)
 
-private def lastSegment : List String → String
+def lastSegment : List String → String
   | [] => "repo"
   | xs =>
       match xs.reverse with
       | [] => "repo"
       | x :: _ => x
 
-private def lexicalizeRepoToken (raw : String) : String :=
+def lexicalizeRepoToken (raw : String) : String :=
   if raw = "mettapedia" then "Mettapedia"
   else if raw = "fourcolor" then "Fourcolor"
   else if raw = "ramsey36" then "Ramsey36"
@@ -106,7 +133,7 @@ def repoDisplayName (r : RepoId) : String :=
   lexicalizeRepoToken (lastSegment (repoPath r).rest)
 
 /-- Repo display name as proper-name NP -/
-private def repoNP (r : RepoId) : EnglishNP :=
+def repoNP (r : RepoId) : EnglishNP :=
   properNameNP (repoDisplayName r)
 
 /-! ## Semantic Claim Tree -/
@@ -118,7 +145,7 @@ inductive Tooling where
   deriving DecidableEq, Repr
 
 /-- Tooling label as a mass-noun NP (for coordination) -/
-private def toolingNP : Tooling → EnglishNP
+def toolingNP : Tooling → EnglishNP
   | .lean => properNameNP "Lean"
   | .metamath => properNameNP "Metamath"
   | .atp => properNameNP "ATP"
@@ -274,8 +301,8 @@ inductive MainHeading where
   | statusReview
   deriving Repr, DecidableEq, BEq
 
-private def repository_N := regN "repository"
-private def tool_N := regN "tool"
+def repository_N := regN "repository"
+def tool_N := regN "tool"
 
 def renderMainHeading : MainHeading → String
   | .title =>
@@ -367,24 +394,24 @@ def allMainReadmeClaims : List Claim :=
 def canonicalMainReadmeClaims : List Claim :=
   allMainReadmeClaims.eraseDups
 
-private def stripTerminalPeriod (s : String) : String :=
+protected def stripTerminalPeriod (s : String) : String :=
   match s.toList.reverse with
   | '.' :: cs => String.ofList cs.reverse
   | _ => s
 
 def parseClaimLine? (line : String) : Option Claim :=
-  let norm := stripTerminalPeriod line
+  let norm := MainReadmeCompositional.stripTerminalPeriod line
   canonicalMainReadmeClaims.find? (fun c => renderClaim c = norm)
 
-private def allEntries : List RepoEntry :=
+def allEntries : List RepoEntry :=
   mainSections.foldr (fun s acc => s.entries ++ acc) []
 
-private def renderSectionHeading (s : Section) : String :=
+def renderSectionHeading (s : Section) : String :=
   match s.subheading with
   | some "###" => "### " ++ renderMainHeading s.heading
   | _ => "## " ++ renderMainHeading s.heading
 
-private def renderEntryLine (e : RepoEntry) : String :=
+def renderEntryLine (e : RepoEntry) : String :=
   "- **`" ++ renderRepoPath (repoPath e.repo) ++ "/`** — " ++ ensurePeriod (renderClaim e.summary)
 
 inductive ParsedReadmeLine where
@@ -408,7 +435,7 @@ def parseStructuredLine? (line : String) : Option ParsedReadmeLine :=
             | some c => some (.claim c)
             | none => none
 
-private def insertRenderedBucket (acc : List (String × List Claim)) (rendered : String) (c : Claim) :
+def insertRenderedBucket (acc : List (String × List Claim)) (rendered : String) (c : Claim) :
     List (String × List Claim) :=
   match acc with
   | [] => [(rendered, [c])]
@@ -438,12 +465,12 @@ def mainReadmeStructuredLines : List String :=
       []
   title ++ intro ++ sectionLines
 
-private def sectionHeadingLevel (s : Section) : Nat :=
+def sectionHeadingLevel (s : Section) : Nat :=
   match s.subheading with
   | some "###" => 3
   | _ => 2
 
-private def sectionBlocks (s : Section) : List ReadmeBlock :=
+def sectionBlocks (s : Section) : List ReadmeBlock :=
   let heading : ReadmeBlock := .heading (sectionHeadingLevel s) (renderMainHeading s.heading)
   let proseBlocks : List ReadmeBlock :=
     if s.prose.isEmpty then [] else [.paragraph (s.prose.map renderClaim)]
@@ -481,14 +508,14 @@ def mainHardAuditPasses : Bool :=
 
 theorem main_hard_audit :
     mainHardAuditPasses = true := by
-  native_decide
+  decide +kernel
 
 def mainHeadingImageCheck : Bool :=
   headingRenderImageCheck parseMainHeadingLine? renderMainHeading mainReadmeBlocks
 
 theorem main_heading_images :
     mainHeadingImageCheck = true := by
-  native_decide
+  decide +kernel
 
 theorem main_heading_image_witness
     {lvl : Nat} {txt : String}
@@ -500,10 +527,10 @@ theorem main_heading_image_witness
 
 /-! ## Markdown Rendering -/
 
-private def renderEntry (e : RepoEntry) : String :=
+def renderEntry (e : RepoEntry) : String :=
   renderEntryLine e
 
-private def renderSection (s : Section) : String :=
+def renderSection (s : Section) : String :=
   let heading := renderSectionHeading s
   let proseLines := s.prose.map (ensurePeriod ∘ renderClaim)
   let entryLines := s.entries.map renderEntry
@@ -544,28 +571,28 @@ theorem path_rendering :
 theorem parse_roundtrip_intro :
     parseClaimLine? "This workspace includes Lean, Metamath and ATP tooling." =
       some (.workspaceIncludes [.lean, .metamath, .atp]) := by
-  native_decide
+  decide +kernel
 
 theorem parse_roundtrip_mmlean4 :
     parseClaimLine? "mm-lean4 proves a Metamath verifier inside Lean." =
       some (.repoProvesVerifierInLean .mmLean4) := by
-  native_decide
+  decide +kernel
 
 theorem parse_roundtrip_status :
     parseClaimLine? "Project status varies by subdirectory." =
       some .statusVariesBySubdirectory := by
-  native_decide
+  decide +kernel
 
 theorem parse_roundtrip_section_heading :
     parseStructuredLine? ("## " ++ renderMainHeading .metamathTooling) =
       some (.sectionHeading ("## " ++ renderMainHeading .metamathTooling)) := by
-  native_decide
+  decide +kernel
 
 theorem parse_roundtrip_entry :
     parseStructuredLine?
       "- **`tools/tptp-metta/`** — tptp-metta provides a propositional resolution prototype for TPTP ↔ S‑expression ↔ MeTTa conversion." =
       some (.entry .tptpMetta (.repoProvidesConvertersPrototype .tptpMetta)) := by
-  native_decide
+  decide +kernel
 
 -- Runtime diagnostics
 #eval

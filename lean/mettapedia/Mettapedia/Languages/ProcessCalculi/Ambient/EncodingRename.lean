@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingTyped
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingTyped
 
 /-!
 # The located form and renaming
@@ -7,6 +9,9 @@ Renaming the free variables of a process and then reading it located is reading 
 (`encode_rename`); renaming the free variables of a located form is reading the process with the renaming composed
 after, at the renamed location (`rename_encode`). Lifting past one binder is a renaming, so both hold for lifting.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

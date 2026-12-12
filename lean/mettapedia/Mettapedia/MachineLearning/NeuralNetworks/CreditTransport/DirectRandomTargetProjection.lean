@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.PEPITAAntialignment
-import Mathlib.LinearAlgebra.Matrix.DotProduct
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.PEPITAAntialignment
+public import Mathlib.LinearAlgebra.Matrix.DotProduct
 
 /-!
 # Direct random target projection
@@ -34,6 +36,8 @@ multi-example alignment, nonlinear convergence, or classification efficacy.
 Source artifact SHA-256:
 `dadb3712653cda631bac18d54f2def8661f956b0a9c0673c01158d6ecb18a841`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

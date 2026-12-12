@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.DoCalculus.BowArc
-import Mettapedia.GSLT.Causality.DoCalculus.CheckerRules
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.BowArc
+public import Mettapedia.GSLT.Causality.DoCalculus.CheckerRules
 
 /-!
 # Controls for the general do-calculus rules
@@ -28,6 +30,8 @@ Positive and negative control models for Pearl's Rules 2 and 3 of do-calculus
 - J. Pearl, *Causality: Models, Reasoning, and Inference*, 2nd ed., Cambridge
   University Press, 2009, §3.4 (Theorem 3.4.1).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false

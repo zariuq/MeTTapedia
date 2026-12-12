@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.Languages.Erlang.HexArithmetic
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.Languages.Erlang.HexArithmetic
 
 /-!
 # The answers of the radix-16 arithmetic judgments
@@ -20,6 +22,8 @@ split of a count into a digit and a carry 17, digit addition 1, digit subtractio
 trimming 4, the shift by a digit 2, multiplication 2, multiplication by a count 2, words of counts 2, count
 comparison 4, digit comparison 1, numeric comparison 7, lexicographic comparison 7, division 2 and digit division 5.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

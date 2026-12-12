@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CertifiedSettlingTrace
-import Mathlib.Analysis.Convex.Strong
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CertifiedSettlingTrace
+public import Mathlib.Analysis.Convex.Strong
 
 /-!
 # Conditional acceleration of predictive settling
@@ -15,6 +17,8 @@ have residual `(1 + n / 3) * (2 / 3)^n`, whereas plain settling has residual
 `(8 / 9)^n`.  The momentum-zero specialization reduces to plain settling.
 Persistent oracle error and negative curvature have separate failure fixtures.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

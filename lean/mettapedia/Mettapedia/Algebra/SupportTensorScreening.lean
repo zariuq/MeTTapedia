@@ -1,9 +1,11 @@
-import Mettapedia.Algebra.SupportTensorRounding
-import Mettapedia.Algorithms.Retrieval.ScreeningCertificate
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Data.Prod.Lex
-import Mathlib.Order.WithBot
+module
+
+public import Mettapedia.Algebra.SupportTensorRounding
+public import Mettapedia.Algorithms.Retrieval.ScreeningCertificate
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Data.Prod.Lex
+public import Mathlib.Order.WithBot
 
 /-!
 Ordered dot-product screening under a local relative-plus-absolute rounding
@@ -12,6 +14,9 @@ steps, not arbitrary operations on unbounded inputs. Native floating-point
 and owner conformance are separate obligations. Missing sparse coordinates
 are not introduced as extra floating operations by this model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

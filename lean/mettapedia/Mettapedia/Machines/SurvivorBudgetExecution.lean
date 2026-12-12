@@ -1,6 +1,8 @@
-import Mettapedia.Machines.SurvivorBudget
-import Mettapedia.Machines.RegisterCode
-import Mettapedia.Machines.CollectorEvacuation
+module
+
+public import Mettapedia.Machines.SurvivorBudget
+public import Mettapedia.Machines.RegisterCode
+public import Mettapedia.Machines.CollectorEvacuation
 
 /-!
 # Nursery scheduling and the existing register machine
@@ -11,6 +13,8 @@ evacuator separately preserves ordered roots, children and alias partitions.
 No C root scanner, allocation-failure policy or word representation is proved
 by this scheduling bridge.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

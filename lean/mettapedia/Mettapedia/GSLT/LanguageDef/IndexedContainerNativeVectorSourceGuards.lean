@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorPositionReading
-import Mettapedia.Logic.HOL.IndexedContainerFieldProofs
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorPositionReading
+public import Mettapedia.Logic.HOL.IndexedContainerFieldProofs
+
+@[expose] public section
 
 /-!
 # Original source admissibility from its payload guard
@@ -71,3 +75,5 @@ theorem allowedOfTag_free (payload : Term Const Γ (E ⇒ .prop)) (length : Term
 
 #print axioms allowedOfTag_free
 end Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorSourceGuards
+
+end

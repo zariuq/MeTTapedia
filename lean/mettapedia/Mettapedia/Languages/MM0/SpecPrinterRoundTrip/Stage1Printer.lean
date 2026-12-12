@@ -1,6 +1,37 @@
-import Mettapedia.Languages.MM0.SpecGrammarStage1
-import Mettapedia.Languages.MM0.SpecGrammarStage2
-import Mettapedia.Languages.MM0.SpecParserSoundness.OuterLexer
+module
+
+public import Mettapedia.Languages.MM0.SpecGrammarStage1
+public import Mettapedia.Languages.MM0.SpecGrammarStage2
+public import Mettapedia.Languages.MM0.SpecParserSoundness.OuterLexer
+
+public meta import Mettapedia.Languages.MM0.SpecGrammarStage1
+import all Mettapedia.Languages.MM0.SpecGrammarStage1
+public meta import Mettapedia.Languages.MM0.SpecGrammarStage2
+import all Mettapedia.Languages.MM0.SpecGrammarStage2
+public meta import Mettapedia.Languages.MM0.SpecParserSoundness.OuterLexer
+import all Mettapedia.Languages.MM0.SpecParserSoundness.OuterLexer
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+import Batteries.Data.UInt
+@[expose] public section
 
 /-!
 # Stage 0/1 Concrete-Syntax `.mm0` Statement Printer & Exact Round-Trip (Phase D.4, Layer 1)
@@ -1880,3 +1911,5 @@ theorem printRawStmts_stage1Reads (stmts : List RawStmt) (hv : ∀ s ∈ stmts, 
           exact stage1ValidLex_joinTokens hvt (fun c _ hc => by cases hc; decide) hrestNl
 
 end Mettapedia.Languages.MM0.SpecPrinterRoundTrip
+
+end

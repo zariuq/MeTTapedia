@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Contracts.PaperRhoStructuralCongruence
-import Mettapedia.GSLT.Contracts.PaperRhoPatternBoundary
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalRepresentativeStep
+module
+
+public import Mettapedia.GSLT.Contracts.PaperRhoStructuralCongruence
+public import Mettapedia.GSLT.Contracts.PaperRhoPatternBoundary
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalRepresentativeStep
 
 
 /-!
@@ -40,6 +42,9 @@ closed under the equations, and stepping the canonical representative loses no
 step. The converse direction needs a closed source, because the paper's COMM
 admits only closed communication (`AdequacyControls.open_step_not_sound`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

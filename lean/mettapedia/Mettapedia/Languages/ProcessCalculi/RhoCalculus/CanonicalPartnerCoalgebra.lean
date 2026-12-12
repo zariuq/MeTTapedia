@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReactionOccurrences
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelContextAdequacy
-import Mettapedia.CategoryTheory.FiniteActionTreeFinalSemantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReactionOccurrences
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelContextAdequacy
+public import Mettapedia.CategoryTheory.FiniteActionTreeFinalSemantics
+
+@[expose] public section
 
 /-!
 # Complete canonical COMM behaviour under parallel partners
@@ -148,3 +152,5 @@ theorem quotient_public_readout (source partner target : RhoProcess) :
   exact mem_successors_iff_public source partner target
 
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalPartnerCoalgebra
+
+end

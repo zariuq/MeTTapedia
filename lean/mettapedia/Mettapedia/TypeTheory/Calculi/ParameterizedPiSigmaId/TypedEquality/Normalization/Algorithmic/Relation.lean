@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.AlgorithmSoundness
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.WeakHeadNormalization
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicParallel
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.AlgorithmSoundness
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.WeakHeadNormalization
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicParallel
 
 /-!
 # The algorithmic equality
@@ -23,6 +25,8 @@ with the weak-head reduction of the model (`regular_whnf`). Every derivation
 is a derivation of the kernel's conversion relation `Algorithm`, so the
 algorithmic equality is sound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

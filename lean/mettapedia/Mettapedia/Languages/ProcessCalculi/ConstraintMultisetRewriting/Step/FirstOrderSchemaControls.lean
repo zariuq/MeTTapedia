@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderSchemaComprehension
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBinding
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderSchemaComprehension
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBinding
 
 /-!+# Existing programs recovered through finite schema arguments
 
@@ -8,6 +10,9 @@ relation when their local variables are supplied as typed telescope tuples.
 The consumers include actual admitted firings and the existing lexical
 capture example. No ordered evaluator is identified with a single firing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

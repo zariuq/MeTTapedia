@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.StepSpan
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.StepSpan
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
 
 /-!
 # What the interface of the step is: transition systems with refining knowledge
@@ -48,6 +50,8 @@ refines (`refines_of_identity`).
 * Commits: a selection that takes an absent occurrence is not enabled
   (`Controls.absent_take_not_enabled`), although another commit relates the same two stores.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

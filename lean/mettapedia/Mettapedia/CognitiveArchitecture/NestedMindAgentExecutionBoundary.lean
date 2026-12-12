@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.ForegroundChainingClosureBoundary
-import Mettapedia.CognitiveArchitecture.RecurrentMindAgentStreamProductivity
+module
+
+public import Mettapedia.CognitiveArchitecture.ForegroundChainingClosureBoundary
+public import Mettapedia.CognitiveArchitecture.RecurrentMindAgentStreamProductivity
 
 /-!
 # Finite foreground closure inside an open mind-agent ecology
@@ -21,6 +23,9 @@ current native runtime has already mapped these certified activations onto OS
 threads, nor that the recurrent role occurrences themselves fulfill the
 domain services they name.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

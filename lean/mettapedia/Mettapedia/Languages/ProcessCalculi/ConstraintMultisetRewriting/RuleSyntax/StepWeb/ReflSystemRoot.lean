@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflSystemIsolation
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedCongruence
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflSystemIsolation
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedCongruence
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedReflection
 
 /-!
 # Uniform pre-dotting bridges, solution-extension freedom, and mixed-state root firings
@@ -25,6 +27,9 @@ This module establishes the first half of milestone P3 at the name frame `QN`:
   for Interface **C** listeners), backward COMM soundness (`rootComm_sound_mixed`), and solution
   extension (`rootClear_extends`, `rootHeat_extends`, `rootComm_extends`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -279,13 +284,13 @@ theorem freeOnPats_glue_unifier {pats' : List Pattern} {t u : Pattern} {bs : Bin
     apply psubst_congr
     intro v m
     dsimp only [τComb]
-    rw [if_pos (sub v m)]
+    rw [ite_eq_left (sub v m)]
   have onRest : ∀ q ∈ pats', psubst τComb q = psubst τ q := by
     intro q qIn
     apply psubst_congr
     intro v m
     dsimp only [τComb]
-    rw [if_neg (disj q qIn v m)]
+    rw [ite_eq_right (disj q qIn v m)]
   obtain ⟨σ₀, solved, agree⟩ := free τComb
   have eqTU : psubst τComb t = psubst τComb u := by
     rw [onTU t (fun _ m => List.mem_append_left _ m),
@@ -348,7 +353,7 @@ variable {O : Type*} [DecidableEq O]
 
 /-- Clearing firing of the finite program at the name frame. -/
 def clearN (ρ : PSubst) (o : O) : Firing O QNE program PUnit.unit :=
-  ⟨clearRule, clearRule_mem, PUnit.unit, ρ, ⟨[o], [], []⟩, []⟩
+  ⟨clearRule, FiniteProgram.clearOccurrence, PUnit.unit, ρ, ⟨[o], [], []⟩, []⟩
 
 /-- Root COMM firing of `located` at `QN`. -/
 def rootCommAt (ρ : PSubst) (first second m₁ m₂ : O) : Firing O QNE located PUnit.unit :=
@@ -364,15 +369,15 @@ def rootClearAt (ρ : PSubst) (o : O) : Firing O QNE located PUnit.unit :=
 
 /-- Syntactic-frame counterparts for fresh-opening lifting. -/
 def rootCommAtX (ρ : PSubst) (first second m₁ m₂ : O) : Firing O E located PUnit.unit :=
-  ⟨atRule rootLoc commRule, rootRules_sub ⟨commRule, commRule_mem, rfl⟩, PUnit.unit, ρ,
+  ⟨atRule rootLoc commRule, ReflLocated.rootOccurrence (ReflLocated.atOccurrence rootLoc FiniteProgram.commOccurrence), PUnit.unit, ρ,
     commSelection first second m₁ m₂, []⟩
 
 def rootHeatAtX (ρ : PSubst) (o m₁ m₂ : O) : Firing O E located PUnit.unit :=
-  ⟨atRule rootLoc heatRule, rootRules_sub ⟨heatRule, heatRule_mem, rfl⟩, PUnit.unit, ρ,
+  ⟨atRule rootLoc heatRule, ReflLocated.rootOccurrence (ReflLocated.atOccurrence rootLoc FiniteProgram.heatOccurrence), PUnit.unit, ρ,
     ⟨[o], [], [m₁, m₂]⟩, []⟩
 
 def rootClearAtX (ρ : PSubst) (o : O) : Firing O E located PUnit.unit :=
-  ⟨atRule rootLoc clearRule, rootRules_sub ⟨clearRule, clearRule_mem, rfl⟩, PUnit.unit, ρ,
+  ⟨atRule rootLoc clearRule, ReflLocated.rootOccurrence (ReflLocated.atOccurrence rootLoc FiniteProgram.clearOccurrence), PUnit.unit, ρ,
     ⟨[o], [], []⟩, []⟩
 
 omit [DecidableEq O] in
@@ -431,7 +436,7 @@ theorem eq_rootCommAt {label : O → Pattern} {C : Configuration Pattern O}
   obtain ⟨m₁, m₂, rfl⟩ := len2_of shapes.2.2.2.2.1.symm
   have seenNil : seen = [] := List.eq_nil_of_length_eq_zero shapes.2.2.2.2.2.symm
   subst readNil seenNil
-  have subMem : member = rootRules_sub ⟨commRule, commRule_mem, rfl⟩ := Subsingleton.elim _ _
+  have subMem : member = ReflLocated.rootOccurrence (ReflLocated.atOccurrence rootLoc FiniteProgram.commOccurrence) := Subsingleton.elim _ _
   subst subMem
   have freshMade : m₁ ∉ C.present ∧ m₂ ∉ C.present := by
     simpa [rootCommAt, rootFiring, widen, atFiring, commAtN, commSelection, Selection.commit,
@@ -458,7 +463,7 @@ theorem eq_rootHeatAt {label : O → Pattern} {C : Configuration Pattern O}
   obtain ⟨m₁, m₂, rfl⟩ := len2_of shapes.2.2.2.2.1.symm
   have seenNil : seen = [] := List.eq_nil_of_length_eq_zero shapes.2.2.2.2.2.symm
   subst readNil seenNil
-  have subMem : member = rootRules_sub ⟨heatRule, heatRule_mem, rfl⟩ := Subsingleton.elim _ _
+  have subMem : member = ReflLocated.rootOccurrence (ReflLocated.atOccurrence rootLoc FiniteProgram.heatOccurrence) := Subsingleton.elim _ _
   subst subMem
   have freshMade : m₁ ∉ C.present ∧ m₂ ∉ C.present := by
     simpa [rootHeatAt, rootFiring, widen, atFiring, heatN, Selection.commit, embed]
@@ -483,7 +488,7 @@ theorem eq_rootClearAt {label : O → Pattern} {C : Configuration Pattern O}
   have madeNil : made = [] := List.eq_nil_of_length_eq_zero shapes.2.2.2.2.1.symm
   have seenNil : seen = [] := List.eq_nil_of_length_eq_zero shapes.2.2.2.2.2.symm
   subst readNil madeNil seenNil
-  have subMem : member = rootRules_sub ⟨clearRule, clearRule_mem, rfl⟩ := Subsingleton.elim _ _
+  have subMem : member = ReflLocated.rootOccurrence (ReflLocated.atOccurrence rootLoc FiniteProgram.clearOccurrence) := Subsingleton.elim _ _
   subst subMem
   exact ⟨o, rfl, enabled.taken_subset (by simp [Selection.commit])⟩
 
@@ -655,11 +660,11 @@ theorem rootHeat_reads_mixed (label : O → Pattern) (C : Configuration Pattern 
   have lbl₁ : (res label C (rootHeatAt ρ o m₁ m₂)).label m₁ =
       psubst ρ (atLoc leftPart rootLoc) := by
     show (if m₁ = m₁ then psubst ρ (atLoc leftPart rootLoc) else _) = _
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
   have lbl₂ : (res label C (rootHeatAt ρ o m₁ m₂)).label m₂ =
       psubst ρ (atLoc rightPart rootLoc) := by
     show (if m₂ = m₁ then _ else if m₂ = m₂ then psubst ρ (atLoc rightPart rootLoc) else _) = _
-    rw [if_neg (Ne.symm madeDistinct), if_pos rfl]
+    rw [ite_eq_right (Ne.symm madeDistinct), ite_eq_left rfl]
   rw [lbl₁, lbl₂]
   simp only [psubst_atLoc_any, psubst_rootLoc]
   exact ⟨(locatedFrame_name.atLoc_iff _ _ _ _).mpr ⟨leftEq.trans rA, NameLaws.refl _⟩,
@@ -774,9 +779,9 @@ theorem rootComm_result_labels (label : O → Pattern) (C : Configuration Patter
       psubst ρ (atLoc secondBody rootLoc) := by
   constructor
   · show (if m₁ = m₁ then psubst ρ (atLoc firstBody rootLoc) else _) = _
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
   · show (if m₂ = m₁ then _ else if m₂ = m₂ then psubst ρ (atLoc secondBody rootLoc) else _) = _
-    rw [if_neg (Ne.symm madeDistinct), if_pos rfl]
+    rw [ite_eq_right (Ne.symm madeDistinct), ite_eq_left rfl]
 
 theorem rootComm_reads_raw (label : O → Pattern) (C : Configuration Pattern O)
     (t u channel₁ channel₂ K₁ K₂ : Pattern) (first second m₁ m₂ : O)

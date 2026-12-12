@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ResourceOwnership
+module
+
+public import Mettapedia.Machines.ResourceOwnership
 
 /-!
 # Conservative growth of finite resource configurations
@@ -23,6 +25,8 @@ semantic justification. Concurrent mutation, moving addresses, allocator limits
 and runtime root discovery remain separate. Finite current configurations do
 not imply a uniform bound on future allocation or retained bytes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

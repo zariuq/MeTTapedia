@@ -1,7 +1,10 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessEquality
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceTransformData
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphBinding
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessEquality
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceTransformData
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphBinding
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphBinding
+public import Batteries.Tactic.OpenPrivate
 
 /-! # Totality of the native memoized higher-order abstraction traversal
 
@@ -9,11 +12,11 @@ The proof follows the actual memo table indexed by physical source address
 and lexical depth. Every visit preserves the result type; existing loose
 indices survive, and the newly bound variable contributes at most depth+1.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraph
 open Mettapedia.Languages.OpenTheory HOLNativeCompleteness HOLNativeInference
-open private walk Work Work.graph Work.fromSource Work.memo Work.grow Work.record Memo Memo.rows Memo.read Memo.add
-  Visit Visit.state Visit.id Visit.grows Visit.ok Visit.prepend done beginWork Transformation Transformation.later atHere atApp atLam
-  from Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphBinding
 
 private def Fits (src dst : Graph) (i depth j : Id) : Prop :=
   ∀ n, src.terms[i]? = some n → ∃ r, dst.terms[j]? = some r ∧ r.ty = n.ty ∧ r.need ≤ max n.need (depth+1)

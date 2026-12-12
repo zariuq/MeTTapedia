@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationCompoundTransfer
-import Mettapedia.GSLT.Compilation.EvaluationScopedRootRule
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationCompoundTransfer
+public import Mettapedia.GSLT.Compilation.EvaluationScopedRootRule
 
 /-! # Issuing a whole-root residual from one live object
 
@@ -7,6 +9,9 @@ The stored input has one occurrence. A scoped match computes a new
 Result root in private, then one residual reads the original body and
 replaces that same occurrence. The generic issuer checks the source shape.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.CompoundTransfer
 open Mettapedia.OSLF.Binding
@@ -15,14 +20,15 @@ open RuleSyntax RuleSyntax.Metagraph Publication RuleDomains
 open RulePositions (anywhere)
 open ScopedHeapTransfer (coded)
 open RuleDomains.ClosedValues (ground)
-open private heads path nested template source expected joined near far output capture readHole writeHole name_support from Mettapedia.GSLT.Compilation.EvaluationCompoundTransfer
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.CompoundTransfer (heads path nested template source expected joined near far output capture readHole writeHole name_support)
 
 local instance : DecidableEq guestSignature.Srt := inferInstanceAs (DecidableEq Ty)
 local instance : DecidableEq scopedSignature.Srt := inferInstanceAs (DecidableEq Ty)
 
-private def schema (args : PartTransfer.Spine scopedSignature nameContext nameContext) :
+protected def schema (args : PartTransfer.Spine scopedSignature nameContext nameContext) :
     EvaluationScopedRootRule.Rule bodyDeclaration () [] nameContext nameContext .proc :=
   ⟨source,path,writeHole.1,capture,args⟩
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.CompoundTransfer (schema)
 
 /-- Issue this guest's checked replacement using the generic contextual
 rule. The returned ticket names the exact checked port and replacement. -/

@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.ActiveProbing
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.ActiveProbing
 
 /-!
 # Carrier-by-credit training selector
@@ -9,6 +11,9 @@ premises hold.  The output is an eligibility set, not a ranking and not an
 empirical superiority claim.  When no method is licensed, the selector returns
 only `unresolved`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture.TrainingSelector
 

@@ -1,8 +1,10 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.ProtectedGoals
-import Mettapedia.Ethics.Core
-import Mettapedia.CognitiveArchitecture.Values.DeontologicalLayer
-import Mettapedia.Logic.MarkovLogicClauseFactorGraph
-import Mettapedia.Logic.MarkovLogicInfiniteSpecification
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.ProtectedGoals
+public import Mettapedia.Ethics.Core
+public import Mettapedia.CognitiveArchitecture.Values.DeontologicalLayer
+public import Mettapedia.Logic.MarkovLogicClauseFactorGraph
+public import Mettapedia.Logic.MarkovLogicInfiniteSpecification
 
 /-!
 # Ethics Formula to WM Bridge
@@ -22,6 +24,9 @@ the MLN world model.  Instead, we expose a typed interface:
 This is the honest first bridge from the ethics ontology lane into the proved
 WM meta-stability machinery.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.GodelClaw.Ethics
 

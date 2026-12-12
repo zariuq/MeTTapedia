@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.LambdaPiUnion
+module
+
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.LambdaPiUnion
 
 /-!
 # One candidate with both: a space that is matched, and the λΠ-calculus modulo
@@ -29,6 +31,9 @@ hosts what each of the two hosts.
 * The union with the pure calculus passes the declaration gate
   (`pureCombined_validate`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

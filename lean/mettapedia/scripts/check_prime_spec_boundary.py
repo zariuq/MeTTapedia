@@ -596,7 +596,7 @@ BUILD_ROOTS = (
     CANDIDATE + ".DeclarationBased.CheckCandidateBindingEquations",
     # This exporter defines main and is checked as a separate executable root.
     CANDIDATE + ".DeclarationBased.ContextualJudgmentExamples",
-    "Mettapedia.OSLF.MeTTaIL.CheckAuthoredPremises",
+    "Mettapedia.Validation.MeTTaIL.CheckAuthoredPremises",
 )
 IMPORT = re.compile(r"^(?:public\s+)?import\s+([\w.]+)\s*$", re.MULTILINE)
 INTEGRATION_REFERENCE = re.compile(

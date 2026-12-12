@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DerivationWordMachineRelationEnv
+module
+
+public import Mettapedia.GSLT.LanguageDef.DerivationWordMachineRelationEnv
 
 /-! # Exact steps of the derivation-word machine
 
@@ -7,6 +9,9 @@ side observes the full ordered successor list. A fault consumes a record and
 its final word term carries a node store. A rejected inference can carry the
 store returned by parent resolution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -81,5 +86,30 @@ theorem recordFaultSquare_iff {host : Host Formula Rule Evidence Provenance Obli
         Option.bind_eq_some_iff.mpr ⟨rootValue, rootRead,
           Option.bind_eq_some_iff.mpr ⟨serviceValue, serviceRead, rfl⟩⟩⟩
     · exact Option.bind_eq_some_iff.mpr ⟨haltedValue, haltedRead, rfl⟩
+
+/-- The fault outcome alone does not determine the retained store. The exact
+encoded rewrite fixes it, including any store returned by parent resolution. -/
+theorem recordFaultSquare_haltedNodes_unique
+    {host : Host Formula Rule Evidence Provenance Obligation ServiceState}
+    {record : DerivationCheckMachineBinary.WordRecord} {rest : DerivationCheckMachineBinary.WordProgram}
+    {before : State Formula Rule Evidence Provenance Obligation ServiceState}
+    {nodes root service firstNodes secondNodes : Pattern} {fault : Fault}
+    (first : RecordFaultSquare host record rest before nodes root service fault firstNodes)
+    (second : RecordFaultSquare host record rest before nodes root service fault secondNodes) :
+    firstNodes = secondNodes := by
+  have encoded := (List.cons.inj (first.2.2.1.symm.trans second.2.2.1)).1
+  have fields := (Pattern.apply.inj encoded).2
+  exact (List.cons.inj (List.cons.inj fields).2).1
+
+/-- In particular, reusing the wrong store fails the same exact fault square. -/
+theorem not_recordFaultSquare_of_wrong_haltedNodes
+    {host : Host Formula Rule Evidence Provenance Obligation ServiceState}
+    {record : DerivationCheckMachineBinary.WordRecord} {rest : DerivationCheckMachineBinary.WordProgram}
+    {before : State Formula Rule Evidence Provenance Obligation ServiceState}
+    {nodes root service retained wrong : Pattern} {fault : Fault}
+    (actual : RecordFaultSquare host record rest before nodes root service fault retained)
+    (different : wrong ≠ retained) :
+    ¬ RecordFaultSquare host record rest before nodes root service fault wrong :=
+  fun forged => different (recordFaultSquare_haltedNodes_unique forged actual)
 
 end Mettapedia.GSLT.LanguageDef.DerivationWordMachineSimulation

@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GroundLiveDispatcher
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GroundLiveDispatcher
 
 /-! # The finite choices for addressed ground-rule search
 Products are bags of ordered selections: equal-valued input occurrences
 are never deduplicated. A capture enumerates its regex's actual spans.
 In-place replacements have determined addresses; fresh roots alone use
 the explicitly supplied finite set of output identities. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleSearch
 open RuleDomains RulePositions RuleDomains.ClosedValues
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

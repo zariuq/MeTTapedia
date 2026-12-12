@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.HOLKernelStructuralRules
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelStructuralRules
 
 /-!
 # Checked unfolding of the maintained Boolean-equality abbreviation
@@ -10,6 +12,8 @@ between these two native expressions, including inside an asserted
 consequence. Neither a matching constructor profile nor an unrelated
 propositional equality supplies this definition-unfolding authority.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

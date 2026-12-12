@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.Presentations
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Tactic.Ring
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.GSLT.LanguageDef.Collections.Presentations
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Tactic.Ring
 
 /-!
 # Type judgments as certificates
@@ -53,6 +56,8 @@ a chain holding a symbol has no list judgment either
 pairwise distinct terms, so the recorded judgment that serves step `k + 1` is
 the one recorded at step `k` and no other (`acc_injective`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -420,7 +425,9 @@ inductive Base
   | number
   | list
   | nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.Collections.TypedCertificates.Base
 
 /-- A type: parameter sorts and a result sort; a value's type has no
 parameters. -/

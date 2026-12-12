@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.OrderedOccurrenceBodyAlgebra
+module
+
+public import Mettapedia.GSLT.Dynamics.OrderedOccurrenceBodyAlgebra
 
 /-!
 # Transformations between Region/Hole realizations
@@ -18,6 +20,8 @@ it does not require their absence.  A realization may defer construction
 through surrounding regions only when crossing each hole and then observing
 commutes with the reference realization.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

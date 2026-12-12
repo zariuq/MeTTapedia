@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingFiringSearchReceipts
-import Mettapedia.OSLF.Syntax.ScopedBindingFactorSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingFiringSearchReceipts
+public import Mettapedia.OSLF.Syntax.ScopedBindingFactorSubstitution
 
 /-!
 # Complete scoped search and additional-match controls
@@ -10,6 +12,8 @@ Literal scopes and actual minimality exclude false candidates. A genuine
 noninjective substitution creates a new fixed-label match; old-factor
 preservation consequently does not provide behavioral reflection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

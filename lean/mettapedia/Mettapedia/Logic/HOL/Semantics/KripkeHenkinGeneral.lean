@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.Syntax.Closed
-import Mettapedia.Logic.HOL.Derivation
-import Mettapedia.Logic.HOL.DerivationExtensionality
-import Mettapedia.Logic.HOL.LindenbaumSet
+module
+
+public import Mettapedia.Logic.HOL.Syntax.Closed
+public import Mettapedia.Logic.HOL.Derivation
+public import Mettapedia.Logic.HOL.DerivationExtensionality
+public import Mettapedia.Logic.HOL.LindenbaumSet
 
 /-!
 # Kripke-Henkin general models
@@ -18,6 +20,8 @@ here interpret quantifiers over their own admissible domains, so concrete
 structural recursion, while term-generated canonical models arise as the
 instance whose admissible elements are (denotations of) closed terms.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

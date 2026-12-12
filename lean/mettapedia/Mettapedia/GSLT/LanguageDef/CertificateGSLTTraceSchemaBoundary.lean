@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLT
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLT
 
 /-!
 # The boundary of direct step-relation definition
@@ -24,6 +26,9 @@ congruence, reflexive-transitive trace judgments, checkable traces whose
 evidence carries strictly more than their endpoints, and a trace DAG that
 shares a common axiom sub-derivation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 

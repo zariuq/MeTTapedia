@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceGeneric
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceReadouts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceGeneric
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceReadouts
 
 /-!
 # The first-order races layer is the one-frame instance of the generic one
@@ -34,6 +36,8 @@ the same firings at every configuration (`lift`).
   bisimilar (`bisimilar_of_renamingIso`) and, for static exact-query programs, step bisimilar
   (`stepBisimilar_of_renamingIso`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

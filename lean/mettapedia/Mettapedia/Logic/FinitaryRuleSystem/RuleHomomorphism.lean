@@ -1,5 +1,7 @@
-import Mathlib.Data.List.OfFn
-import Mettapedia.Logic.FinitaryRuleSystem.FiniteModel
+module
+
+public import Mathlib.Data.List.OfFn
+public import Mettapedia.Logic.FinitaryRuleSystem.FiniteModel
 
 /-!
 # Translations and strict homomorphisms of finitary rule systems
@@ -18,6 +20,8 @@ Strict rule homomorphisms are intentionally narrower than interpretations by
 open derivations.  Their extra locality is exactly what makes finite semantic
 models pull back without assuming completeness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

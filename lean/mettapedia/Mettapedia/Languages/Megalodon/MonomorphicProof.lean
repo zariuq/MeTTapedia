@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Megalodon.HenkinProofSoundness
+module
+
+public import Mettapedia.Languages.Megalodon.HenkinProofSoundness
+
+@[expose] public section
 
 /-!
 # Recognition of the monomorphic native proof grammar
@@ -53,3 +57,5 @@ theorem fragment_iff_monomorphic {environment : Environment} {depth : Nat}
 #print axioms fragment_iff_monomorphic
 
 end Mettapedia.Languages.Megalodon.HenkinTermInterpretation.NativeProof
+
+end

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.IntrinsicMILSemanticAdequacy
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.RelationalEvidence
-import Mettapedia.GSLT.LanguageDef.RepresentedRouteObservation
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.IntrinsicMILSemanticAdequacy
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.RelationalEvidence
+public import Mettapedia.GSLT.LanguageDef.RepresentedRouteObservation
 
 /-!
 # Exact finite native search for intrinsic relational hypotheses
@@ -24,6 +26,9 @@ the provider, while SemanticService may retain the resulting represented query o
 at one dependency revision.  Relations without such a finite capability
 remain meaningful and executable relationally.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Topos.YonedaPredicateReadout
-import Mettapedia.CategoryTheory.PredicateDoctrineClosed
-import Mathlib.CategoryTheory.Limits.Preorder
-import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
+module
+
+public import Mettapedia.GSLT.Topos.YonedaPredicateReadout
+public import Mettapedia.CategoryTheory.PredicateDoctrineClosed
+public import Mathlib.CategoryTheory.Limits.Preorder
+public import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
 
 /-!
 # Varying Yoneda predicate controls and a nonrepresentability boundary
@@ -12,6 +14,8 @@ that restriction through base evaluation. A separate parallel-pair base
 has a presheaf exponential with two distinct generalized elements where
 neither representable has two, so representability requires a hypothesis.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

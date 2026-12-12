@@ -1,11 +1,18 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.LinkedExtraction
-import Mettapedia.Languages.MM0.Presentation.ContextData
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.LinkedExtraction
+public import Mettapedia.Languages.MM0.Presentation.ContextData
+public meta import Mettapedia.GSLT.LanguageDef.DeterministicEquations.LeanExtractionProof
+-- the extraction certifier reads natural encodings (natural n = .lit n.repr) by unfolding Nat.repr
+import all Init.Data.Repr
 
 /-! # Source-derived constructor elimination
 
 The programs and their certificates are generated from actual kernel
 definitions. The declarations below provide only injective data codecs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

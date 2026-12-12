@@ -1,4 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2ParserProfileWire
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2ParserProfileWire
+
+
+@[expose] public section
 
 def main (arguments : List String) : IO UInt32 := do
   match arguments with

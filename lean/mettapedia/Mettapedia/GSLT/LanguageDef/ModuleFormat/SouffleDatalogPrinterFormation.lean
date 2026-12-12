@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxFormation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterShared
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourcePrinter
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxFormation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterShared
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourcePrinter
 
 /-! Finite constructor views checked against the authored Datalog grammar.
 The source module remains the authority for every label, result sort and
 ordered parameter vector. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyUniverseCoherence
-import Mettapedia.TypeTheory.ContextualSmallMapControls
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualArgumentCodings
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyUniverseCoherence
+public import Mettapedia.TypeTheory.ContextualSmallMapControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualArgumentCodings
 
 /-!
 # Infinite growing and cyclic-parameter universe controls
@@ -12,6 +14,9 @@ A second small displayed family depends on an arbitrary bare hyperset
 parameter, including its cyclic value, without making that parameter
 presheaf small at the original bound.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

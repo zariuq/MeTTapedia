@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedOperationalFetch
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingContinuationFunctionValues
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedGeneratedOperationalClosure
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedStructuralLaws
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedOperationalFetch
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingContinuationFunctionValues
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedGeneratedOperationalClosure
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedStructuralLaws
 
 /-!
 # Complete generated beta evidence
@@ -11,6 +13,9 @@ edge is abstracted in a private name and transported through the generated
 restriction evidence operation. Authored structural equations earn both
 whole endpoints, including elimination of the unused private target binder.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

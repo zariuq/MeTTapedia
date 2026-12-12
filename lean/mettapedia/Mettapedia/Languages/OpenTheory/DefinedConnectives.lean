@@ -1,4 +1,6 @@
-import Mettapedia.Languages.OpenTheory.ExcludedMiddleNotDerivable
+module
+
+public import Mettapedia.Languages.OpenTheory.ExcludedMiddleNotDerivable
 
 /-!
 # The defined connectives of the primitive kernel
@@ -17,6 +19,9 @@ Light's impredicative form
 and records the type of every defined connective, so that derived rules and
 translations can state their typing facts once.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

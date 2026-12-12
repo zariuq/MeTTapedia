@@ -1,6 +1,10 @@
-import Mettapedia.Ethics.StructuredSentence
-import Mettapedia.Ethics.UtilitarianToValue
-import Mettapedia.Ethics.VirtueToValue
+module
+
+public import Mettapedia.Ethics.StructuredSentence
+public import Mettapedia.Ethics.UtilitarianToValue
+public import Mettapedia.Ethics.VirtueToValue
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.PathMap.Core
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mathlib.Data.Finset.Card
+module
+
+public import Mettapedia.OSLF.PathMap.Core
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mathlib.Data.Finset.Card
 
 /-!
 # PathMap ↔ PLN BinaryEvidence Bridge
@@ -58,6 +60,8 @@ To obtain a true `BinaryWorldModel` instance, replace `Finset α` with `Multiset
 duplicates), where `+` is genuine multiset sum and disjoint-union coincides with `+`.
 This extension is left for future work.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.PLNBridge
 

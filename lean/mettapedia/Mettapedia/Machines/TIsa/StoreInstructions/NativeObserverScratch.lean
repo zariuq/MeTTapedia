@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverSelect
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeMaskOutput
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverSelect
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeMaskOutput
+
+@[expose] public section
 
 /-!
 # The collection output word lies beyond the held roots
@@ -157,3 +161,5 @@ theorem Geometry.keep_select {view : View all} {mode : Mode}
   | reuse old roots stable => exact .reuse old (space.keep_roots roots run) (space.keep_stable stable run)
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverScratch
+
+end

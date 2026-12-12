@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeLoads
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRemapReserve
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeLoads
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRemapReserve
 
 /-!
 # The private lengths of an in-progress native substitution
@@ -8,6 +10,9 @@ The caller's initialized lengths remain separate. The frame
 shares its first two qwords with occurrence scratch. The
 staged lengths advance only after fresh records are ready.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

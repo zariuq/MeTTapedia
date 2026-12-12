@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsByteViews
-import Mettapedia.GSLT.LanguageDef.NativeOpsMemoryEffects
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsByteViews
+public import Mettapedia.GSLT.LanguageDef.NativeOpsMemoryEffects
 
 /-!
 Typed byte-copy effects for the execution interface. The source snapshots the
@@ -9,6 +11,8 @@ write nothing. The nonoverlapping storage domain of C memcpy is explicit;
 missing source or destination cells have no defined transition. A copy does
 not allocate storage, change ownership or manufacture a completed observation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

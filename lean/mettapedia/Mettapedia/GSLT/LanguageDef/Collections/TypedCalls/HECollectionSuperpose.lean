@@ -1,9 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionIfActivation
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionAppendSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionIfActivation
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionAppendSource
 
 /-! The collection world's superpose source path. Each emitted item has an
 earned source derivation at Undefined; recursive range results are never
 supplied to the host as a precomputed answer oracle. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

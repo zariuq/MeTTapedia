@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationStoredEquationSites
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStoredEquationSites
 
 /-! # Atomic publication of an issued stored equation at its named addresses
 
@@ -7,6 +9,9 @@ declaration. It replays the ordinary match at the selected evaluation port
 before invoking the existing atomic publication operation. A receipt names
 the exact rule occurrence read and the exact operand occurrence replaced.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStoredEquation
 open Mettapedia.OSLF.MeTTaIL

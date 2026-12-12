@@ -25,10 +25,15 @@ OTHER certificate obligation needs: that successors of a reached configuration
 are themselves reached.  Keeping the two apart is what stops the invariant from
 being over-strengthened.
 -/
-import Mettapedia.Languages.MeTTa.HE.StateFreeExecution
-import Mettapedia.Languages.MeTTa.HE.MatcherProvenance
-import MettaHyperonFull.Proofs.WorldLaws
-import MettaHyperonFull.Proofs.IndexingComplete
+module
+
+public import Mettapedia.Languages.MeTTa.HE.StateFreeExecution
+public import Mettapedia.Languages.MeTTa.HE.MatcherProvenance
+public import MettaHyperonFull.Proofs.WorldLaws
+public import MettaHyperonFull.Proofs.IndexingComplete
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.StateFreeInterpreterSteps
 
@@ -891,7 +896,7 @@ theorem inferredType_member_stateOpFree
                             (prepareActuals actualTypes) (by
                               simp [BindingsSafe])
                             (fun type typeMember => typesSafe type
-                              (List.mem_of_mem_dropLast typeMember))
+                              (List.dropLast_subset types typeMember))
                             (actualsSafe actualTypes actualTypesMember)
                             bindings matchedEquation
                         rw [← outputEquation]

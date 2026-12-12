@@ -1,6 +1,8 @@
-import Mettapedia.Sequences.OEIS.AdversarialElementary
-import Mettapedia.Sequences.OEIS.AdversarialStructural
-import Mettapedia.Sequences.OEIS.PredicateDefined
+module
+
+public import Mettapedia.Sequences.OEIS.AdversarialElementary
+public import Mettapedia.Sequences.OEIS.AdversarialStructural
+public import Mettapedia.Sequences.OEIS.PredicateDefined
 
 /-!
 # Candidate-blind specifications for the adversarial 33-entry cohort
@@ -10,6 +12,8 @@ weakest-evidence discoveries before their synthesized candidates are exposed.
 It combines predicate-defined, elementary, and structural entries without
 asserting that any candidate realizes them.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Sequences.OEIS.Adversarial33Specifications
 

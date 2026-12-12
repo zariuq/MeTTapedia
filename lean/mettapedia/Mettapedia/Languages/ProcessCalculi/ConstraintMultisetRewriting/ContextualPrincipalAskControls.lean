@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrincipalAsks
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixModelControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternCompleteness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrincipalAsks
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixModelControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternCompleteness
 
 /-!
 # A solved alias question preserves its shared count, not an earlier empty ask
@@ -10,6 +12,8 @@ with no ground operators. Its completed answer reflects every original guard.
 The same alias substitution makes a previously unresolved empty-prefix equality
 certain, and is not principal for that empty prefix.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

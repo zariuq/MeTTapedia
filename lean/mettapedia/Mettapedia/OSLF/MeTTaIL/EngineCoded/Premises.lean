@@ -1,6 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.EngineCoded.RuleApplication
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.OSLF.MeTTaIL.EngineCoded.RuleApplication
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Batteries.Tactic.OpenPrivate
+import all Mettapedia.OSLF.MeTTaIL.Engine
 
 /-!
 # Base premises computed on codes
@@ -19,6 +22,9 @@ answers for terms (`lookupTable`); a table listing a stepper's answers for some
 terms reads as the stepper at those terms (`lookupTable_zip`).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.MeTTaIL.EngineCoded
@@ -33,7 +39,6 @@ open Mettapedia.OSLF.MeTTaIL.ReferenceStep (bindParameter)
 open Mettapedia.OSLF.MeTTaIL.PatternCode
 open Mettapedia.OSLF.MeTTaIL.PatternCode.CodeComputable'
 open CodeComputable
-open private resolveFreshVarName from Mettapedia.OSLF.MeTTaIL.Engine
 
 /-- **Choosing among a fixed list of computable functions by position is computable on codes.** -/
 theorem table_computable {α β : Type} [Coded α] [Coded β] (fallback : β) :

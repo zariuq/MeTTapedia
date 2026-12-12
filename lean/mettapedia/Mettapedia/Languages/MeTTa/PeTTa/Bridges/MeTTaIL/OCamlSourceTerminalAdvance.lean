@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlTerminalAdvance
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlTerminalObservation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlTerminalAdvance
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlTerminalObservation
 
 /-! A settled runner at an encoded source result becomes a complete
 controller result under every positive tick budget. Its source value/fault
 and retained histories are read by the actual public result operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

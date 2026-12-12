@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Structural
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Structural
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

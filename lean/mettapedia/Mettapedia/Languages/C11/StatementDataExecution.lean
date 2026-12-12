@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.StatementData
+module
+
+public import Mettapedia.Languages.C11.StatementData
 
 /-!
 # Executable represented statement steps and exact residual transport
@@ -9,6 +11,9 @@ representation verdict. Valid terminal faults, conflicts and scheduler
 suspensions preserve the complete saved packet. Plain receipts carry source
 steps; decoding a receipt does not certify that step or authorize publication.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

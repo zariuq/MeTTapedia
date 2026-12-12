@@ -1,4 +1,8 @@
-import Mettapedia.Logic.HostingStyles.Weighted.Division
+module
+
+public import Mettapedia.Logic.HostingStyles.Weighted.Division
+
+@[expose] public section
 
 /-!
 # Two-body site of the collision correspondence
@@ -82,3 +86,5 @@ theorem nat_two_body_not_split : ¬ Nonempty (Splits ℕ twoBodyMultiplicity 1) 
     omega
 
 end Mettapedia.Logic.HostingStyles.Weighted
+
+end

@@ -1,6 +1,50 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPointDecision
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCertificateControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSplitControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPointDecision
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCertificateControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSplitControls
+
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPointDecision
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPointDecision
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCertificateControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCertificateControls
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSplitControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSplitControls
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Termination
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Controls: fixed points under steps back
@@ -40,13 +84,13 @@ def hereditarilyEven : Formula 0 :=
 def oddToTwo : Formula 0 :=
   .mu (.or (.is two) (.possibly .any (.mu (.or (.var 1) (.possibly .any (.possibly .any (.var 0)))))))
 
-theorem evenToEmpty_guarded : evenToEmpty.guarded = true := rfl
+theorem evenToEmpty_guarded : evenToEmpty.guarded = true := by rfl
 
-theorem descendsForever_guarded : descendsForever.guarded = true := rfl
+theorem descendsForever_guarded : descendsForever.guarded = true := by rfl
 
-theorem hereditarilyEven_guarded : hereditarilyEven.guarded = true := rfl
+theorem hereditarilyEven_guarded : hereditarilyEven.guarded = true := by rfl
 
-theorem oddToTwo_guarded : oddToTwo.guarded = true := rfl
+theorem oddToTwo_guarded : oddToTwo.guarded = true := by rfl
 
 /-- **Not guarded**: the variable under a step back, `μX. is 2 ∨ ◆X`. -/
 theorem crossing_not_guarded :
@@ -176,3 +220,5 @@ theorem evalGuarded_every_hereditarilyEven {term : Pattern} (holds : IsHF term) 
   exact fun every => two_not_hereditarilyEven (every (hfOf two_hf) rfl)
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ContextRenamingTyping
-import Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContextRenamingTyping
+public import Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted
 
 /-!
 # Quotation-aware ambient context action
@@ -8,6 +10,8 @@ The existing ambient-index renaming preserves quotation sealing under an
 actual finite scope bound. A sealed quotation body is unchanged by the
 ambient action. This does not substitute executable code through quotation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 open Mettapedia.OSLF.MeTTaIL.Syntax

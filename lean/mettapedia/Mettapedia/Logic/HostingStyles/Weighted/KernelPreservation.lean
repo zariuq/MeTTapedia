@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mathlib.Algebra.BigOperators.Fin
-import Mettapedia.Logic.HostingStyles.Weighted.Composite
-import Mettapedia.Logic.HostingStyles.Weighted.FibreSum
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mettapedia.Logic.HostingStyles.Weighted.Composite
+public import Mettapedia.Logic.HostingStyles.Weighted.FibreSum
+
+@[expose] public section
 
 /-!
 # Closed-sum weight preservation
@@ -608,3 +612,5 @@ theorem uneven_composite_fibre_count :
     decide
 
 end Mettapedia.Logic.HostingStyles.Weighted
+
+end

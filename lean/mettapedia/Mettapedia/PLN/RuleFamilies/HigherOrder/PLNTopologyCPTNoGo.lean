@@ -1,5 +1,7 @@
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import Mettapedia.PLN.WorldModel.BayesNet.PLNBayesNetWorldModel
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+public import Mettapedia.PLN.WorldModel.BayesNet.PLNBayesNetWorldModel
 
 /-!
 # No-Go: Topology-CPT Gap
@@ -35,6 +37,8 @@ the same graph X → Y but have residuals 0.8 and 0.0 respectively.
 This mirrors `PLNJointEvidenceNoGo.lean`:
 two models agreeing on topology but disagreeing on the quantity of interest.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder.PLNTopologyCPTNoGo
 

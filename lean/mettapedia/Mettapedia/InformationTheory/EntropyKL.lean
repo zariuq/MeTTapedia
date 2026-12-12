@@ -1,5 +1,7 @@
-import Mettapedia.InformationTheory.ShannonEntropy.Main
-import KnuthSkilling.Information.Main
+module
+
+public import Mettapedia.InformationTheory.ShannonEntropy.Main
+public import KnuthSkilling.Information.Main
 
 /-!
 # Unified Entropy + KL (Curated Entry Point)

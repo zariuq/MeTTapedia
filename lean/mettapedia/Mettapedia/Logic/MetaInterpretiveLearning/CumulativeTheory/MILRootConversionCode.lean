@@ -1,5 +1,8 @@
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.IntrinsicMILHypothesis
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
+module
+
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.IntrinsicMILHypothesis
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
+import all Init.Prelude
 
 /-!
 # Executable root receipts for the native hypothesis package
@@ -9,6 +12,9 @@ Decoding computes both endpoints, including every repeated metadata field
 and both recursive calls in the chain result. No conversion test participates
 in exact root matching. The data has no proof fields.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

@@ -1,6 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkObservation
-import Mettapedia.Languages.ProcessCalculi.MORK.PatternMatchTrace
-import Mettapedia.Languages.Metamath.MM2NormalAddressSegment
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkObservation
+import all Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkObservation
+public import Mettapedia.Languages.ProcessCalculi.MORK.PatternMatchTrace
+import all Mettapedia.Languages.ProcessCalculi.MORK.PatternMatchTrace
+public import Mettapedia.Languages.Metamath.MM2NormalAddressSegment
+import all Mettapedia.Languages.Metamath.MM2NormalAddressSegment
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Mathlib.Data.Finset.Defs
+@[expose] public section
 
 /-!
 # Address-parametric normal assertion entry
@@ -771,3 +781,5 @@ section AxiomAudit
 end AxiomAudit
 
 end Mettapedia.Languages.Metamath.MM2NormalAssertionEntryAddressed
+
+end

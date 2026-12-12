@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AccountedGeneratedReadout
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AccountedGeneratedReadout
 
 /-!
 # Closed admitted origins in the source account family
@@ -14,6 +16,9 @@ stability supports account actions beneath arbitrary target environments,
 including marked values. The action here is used only at the process sort.
 Open origins and generated mixed-sort contexts require a further comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

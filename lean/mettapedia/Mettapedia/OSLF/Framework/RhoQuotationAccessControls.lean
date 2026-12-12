@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.RhoQuotationDependentAccess
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeInventory
-import Mettapedia.OSLF.Syntax.BindingGroundedPredicates
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.OSLF.Framework.RhoQuotationDependentAccess
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeInventory
+public import Mettapedia.OSLF.Syntax.BindingGroundedPredicates
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Compatible consumers and retained rho process origins
@@ -15,6 +17,9 @@ It distinguishes an output from its suspension, although their quotations
 are equal. The existential quotation image remains a native name predicate;
 it cannot be read as a test of every supplied process origin of that name.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

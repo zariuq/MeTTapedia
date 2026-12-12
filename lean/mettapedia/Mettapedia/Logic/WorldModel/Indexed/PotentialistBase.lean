@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.OpenTower.Potentialism.Modal
-import Mettapedia.SetTheory.OpenTower.Strength.InaccessibleLevels
-import Mettapedia.Logic.WorldModel.Indexed.Modalities
+module
+
+public import Mettapedia.SetTheory.OpenTower.Potentialism.Modal
+public import Mettapedia.SetTheory.OpenTower.Strength.InaccessibleLevels
+public import Mettapedia.Logic.WorldModel.Indexed.Modalities
 
 /-!
 # The potentialist frames as bases of worlds
@@ -18,6 +20,9 @@ import Mettapedia.Logic.WorldModel.Indexed.Modalities
 * The admitted theories are a base on which directedness fails at the empty
   theory (`admitted_not_directed_at_empty`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.IndexedContainerDirectPositions
+module
+
+public import Mettapedia.Logic.HOL.IndexedContainerDirectPositions
 
 /-!
 # Exact source indices of compiled constructor segments
@@ -8,6 +10,9 @@ in its actual data environment. Data fields extend that environment; shape
 fields do not. Retained beta proofs connect those indices to the curried
 programs stored by the existing segment compiler.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -89,7 +94,7 @@ theorem sourceIndexAt_sourceIndex {context : List I.SortCode} (code : Code I reg
     sourceIndexAt code rho arguments ordinal = some (sourceIndex code rho arguments ordinal inside) :=
   (Option.some_get _).symm
 
-private theorem instantiate_compile_data {context : List I.SortCode} (sort : I.SortCode)
+theorem instantiate_compile_data {context : List I.SortCode} (sort : I.SortCode)
     (rest : Code I registry parameters (sort :: context))
     (rho : Subst Const (context.map reading.indices.sort ++ reading.indices.parameters) Γ)
     (argument : Term Const Γ (reading.indices.sort sort)) :
@@ -97,7 +102,7 @@ private theorem instantiate_compile_data {context : List I.SortCode} (sort : I.S
       reading.compile rest (Subst.cons argument rho) := by
   rw [compile_subst, Subst.single_lift_eq_cons]
 
-private theorem instantiate_compile_shape {context : List I.SortCode} (rest : Code I registry parameters context)
+theorem instantiate_compile_shape {context : List I.SortCode} (rest : Code I registry parameters context)
     (rho : Subst Const (context.map reading.indices.sort ++ reading.indices.parameters) Γ)
     {domain : Ty Base} (argument : Term Const Γ domain) :
     substitute (Subst.single argument) (reading.compile rest (fun index => weaken (rho index))) =

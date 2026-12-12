@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityRepairedFiniteEnergyWitnesses
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityRepairedFiniteEnergyWitnesses
 
 /-!
 # Zero-data pressure-gauge witnesses for uniform-vorticity examples
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityRepaire
 This module contains zero initial-data global-output, regularity-clause, and
 finite-energy witnesses, including constant and time-only pressure gauges.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Cursor.LetPlacement
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaTransformDemand
+module
+
+public import Mettapedia.Machines.Cursor.LetPlacement
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaTransformDemand
 
 /-!
 # Read views, production demand and evaluation phase are separate axes
@@ -14,6 +16,9 @@ driver. Internal divergence and callback work require the separate resumable
 producer model; the answer quota is not an internal work budget. The opening
 meter counts materialized answers, not all steps needed to produce them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Generation.ReadoutSound
-import Mettapedia.OSLF.NativeTypes.Generation.ObservationBoundary
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.ReadoutSound
+public import Mettapedia.OSLF.NativeTypes.Generation.ObservationBoundary
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

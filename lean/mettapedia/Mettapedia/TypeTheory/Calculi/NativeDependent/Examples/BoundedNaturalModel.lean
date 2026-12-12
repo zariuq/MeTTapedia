@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RuleInitiality
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RuleInitiality
 
 /-!
 # A bounded-natural native model over an arbitrary small theory
@@ -8,6 +10,9 @@ genuinely dependent: the witness of n has type Fin (n + 1). Generated
 abstraction and application use the selected native product, over the
 supplied theory category rather than a fixed auxiliary world.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

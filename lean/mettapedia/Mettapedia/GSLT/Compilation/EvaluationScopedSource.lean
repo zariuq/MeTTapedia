@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.Compilation.ModuleProgram
-import Mettapedia.GSLT.LanguageDef.DeclaredOccurrences
-import Mettapedia.OSLF.MeTTaIL.OccurrenceZipperAddress
+module
+
+public import Mettapedia.GSLT.Compilation.ModuleProgram
+public import Mettapedia.GSLT.LanguageDef.DeclaredOccurrences
+public import Mettapedia.OSLF.MeTTaIL.GeneralTypedSites
+public import Mettapedia.OSLF.MeTTaIL.OccurrenceZipperAddress
 
 /-! # Extracting a single captured and produced body from an authored rule
 
@@ -8,33 +11,31 @@ A proper input hole has an injective list of local variable arguments. The
 output hole retains its full occurrence substitution, including constructed
 arguments. The two surrounding contexts keep their rigid siblings.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationScopedSource
 open Mettapedia.OSLF.MeTTaIL
 open Syntax DerivedContexts RuleBinding
+open GeneralTypedSites (contextAddress)
 open OccurrenceZipperAddress (termZipperAt? binderCount)
 open LanguageDef.ModuleSource (Module ApplicationPolicy)
-
-def path : OneHoleContext → List Nat
-  | .hole => []
-  | .apply _ before c _ | .collection _ before c _ _ => before.length :: path c
-  | .lambda _ c | .multiLambda _ _ c | .substBody c _ => 0 :: path c
-  | .substReplacement _ c => 1 :: path c
 
 /-- The selected syntax path reconstructs the exact derivative context,
 including every sibling and binder annotation. -/
 theorem zipper_fill (c : OneHoleContext) (x : String) :
-    termZipperAt? (c.fill (.fvar x)) (path c) = some (x,c) := by
+    termZipperAt? (c.fill (.fvar x)) (contextAddress c) = some (x,c) := by
   induction c with
-  | hole => simp [OneHoleContext.fill,path,termZipperAt?]
+  | hole => simp [OneHoleContext.fill,contextAddress,termZipperAt?]
   | apply h pre c post ih =>
-    simp [OneHoleContext.fill,path,termZipperAt?,ih,List.drop_append]
+    simp [OneHoleContext.fill,contextAddress,termZipperAt?,ih,List.drop_append]
   | lambda n c ih | multiLambda _ n c ih | substBody c _ ih | substReplacement _ c ih =>
-    simp [OneHoleContext.fill,path,termZipperAt?,ih]
+    simp [OneHoleContext.fill,contextAddress,termZipperAt?,ih]
   | collection k pre c post rest ih =>
-    simp [OneHoleContext.fill,path,termZipperAt?,ih,List.drop_append]
+    simp [OneHoleContext.fill,contextAddress,termZipperAt?,ih,List.drop_append]
 
-private def only {α : Type} : List α → Option α
+def only {α : Type} : List α → Option α
   | [x] => some x
   | _ => none
 
@@ -43,7 +44,7 @@ private theorem only_iff {α : Type} (xs : List α) (a : α) : only xs = some a 
   | nil => simp [only]
   | cons x xs => cases xs <;> simp [only]
 
-private def endpoint? (x : String) (p : Pattern) : Option OneHoleContext :=
+def endpoint? (x : String) (p : Pattern) : Option OneHoleContext :=
   if p.freeFvarNames = [x] then
     match zippersAt (.fvar x) p with
     | c :: cs => if cs.all (· == c) then some c else none
@@ -103,10 +104,10 @@ def extract? (l : LanguageDef) (r : RewriteRule) : Option Shape :=
       let deps ← dependencies? spec name
       let left ← endpoint? name r.left
       let right ← endpoint? name r.right
-      if !(path left).isEmpty then
-        let args ← arguments? r spec name .left (path left)
+      if !(contextAddress left).isEmpty then
+        let args ← arguments? r spec name .left (contextAddress left)
         let capture ← variableSpine? (binderCount left) args
-        let use ← arguments? r spec name .right (path right)
+        let use ← arguments? r spec name .right (contextAddress right)
         return ⟨name,sort,deps,left,right,capture,use⟩
       else none
     else none
@@ -118,10 +119,10 @@ the output arguments are exactly the terms attached to the output site. -/
 def Describes (l : LanguageDef) (r : RewriteRule) (q : Shape) : Prop :=
   r.premises = [] ∧ r.typeContext = [(q.name,q.sort)] ∧ ∃ d, r.bindings = some d ∧
   admittedFor r d = true ∧ dependencySortsDeclared l d = true ∧ dependencies? d q.name = some q.dependencies ∧
-  Endpoint q.name r.left q.left ∧ Endpoint q.name r.right q.right ∧ path q.left ≠ [] ∧
-  arguments? r d q.name .left (path q.left) = some (q.capture.map Pattern.bvar) ∧
+  Endpoint q.name r.left q.left ∧ Endpoint q.name r.right q.right ∧ contextAddress q.left ≠ [] ∧
+  arguments? r d q.name .left (contextAddress q.left) = some (q.capture.map Pattern.bvar) ∧
   (∀ i ∈ q.capture, i < binderCount q.left) ∧ q.capture.Nodup ∧
-  arguments? r d q.name .right (path q.right) = some q.arguments
+  arguments? r d q.name .right (contextAddress q.right) = some q.arguments
 
 theorem extract_iff (l : LanguageDef) (r : RewriteRule) (q : Shape) : extract? l r = some q ↔ Describes l r q := by
   simp only [extract?,Option.bind_eq_bind,Option.bind_eq_some_iff,Option.ite_none_right_eq_some,Prod.exists,

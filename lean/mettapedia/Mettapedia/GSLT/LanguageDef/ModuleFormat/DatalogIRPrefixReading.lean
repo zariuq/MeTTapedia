@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRPremiseReading
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRPremiseReading
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureMachine
 
 /-! The finite key's premise list comes from the first positive queries,
 with their exact row positions in the immutable fact snapshot. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

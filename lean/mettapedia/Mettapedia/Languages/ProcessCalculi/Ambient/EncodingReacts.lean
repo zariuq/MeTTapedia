@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.LocatedSteps
-import Mettapedia.Languages.ProcessCalculi.Ambient.FullReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.LocatedSteps
+public import Mettapedia.Languages.ProcessCalculi.Ambient.FullReflection
 
 /-!
 # The located form of a step
@@ -10,6 +12,9 @@ step inside a bag is a reaction at the front of the bag's block (`reacts_par`), 
 restriction around it (`reacts_res`), and a step inside an ambient a reaction at the front of the block at the
 ambient's location, beside the ambient's marker (`reacts_ambient`); what the step leaves stands where the step stood.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -61,19 +66,23 @@ theorem reacts_par {reactions : ReplicationReactions locatedCalc locatedRepBlock
   rw [encode_bag, ← List.eraseIdx_map]
   exact ⟨count, redex, _, lifted⟩
 
-/-- **A step under a restriction** is a reaction under one more restriction. -/
+/-- **A step under a restriction** is a reaction under one more restriction, whatever the restriction's display
+name: the static theory drops it. -/
 theorem reacts_res {reactions : ReplicationReactions locatedCalc locatedRepBlock LocStep} {bound : List TypeExpr}
-    {relabel : Nat → Nat} {here source target : Pattern}
+    {relabel : Nat → Nat} {here source target : Pattern} {binder : Option String}
+    (sourceTyped : HasType locatedCalc free (nameType :: bound)
+      (encode (Mettapedia.OSLF.MeTTaIL.CanonicalBags.liftIndex 1 relabel) (shiftName here) source) procType)
     (inner : ∃ count redex rest, ReplicationStepAt reactions free (nameType :: bound)
       (encode (Mettapedia.OSLF.MeTTaIL.CanonicalBags.liftIndex 1 relabel) (shiftName here) source) target
       count redex rest) :
     ∃ count redex rest, ReplicationStepAt reactions free bound
-      (encode relabel here (.apply "ANu" [.lambda none source])) (.apply "LNu" [.lambda none target])
+      (encode relabel here (.apply "ANu" [.lambda binder source])) (.apply "LNu" [.lambda none target])
       count redex rest := by
   obtain ⟨count, redex, rest, reached⟩ := inner
   refine ⟨count + 1, redex, rest, ?_⟩
   rw [encode_nu]
-  exact ReactsAt.restrict reached
+  exact Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReactsAt.restrict_named
+    (laws := locatedLanguage.toBlockSignature) binder sourceTyped reached
 
 /-- **A step inside an ambient** is a reaction at the front of the block at the ambient's location, beside its
 marker. -/

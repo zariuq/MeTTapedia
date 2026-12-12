@@ -1,8 +1,12 @@
-import ProbabilityTheory.Structures.Valuation.Basic
+module
+
+public import ProbabilityTheory.Structures.Valuation.Basic
 
 /-! The canonical probability and valuation infrastructure is provided by the
 standalone inference foundation. This namespace exposes the same declarations
 to MeTTapedia consumers, without defining a second carrier or proof suite. -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Common
 export _root_.ProbabilityTheory.Common

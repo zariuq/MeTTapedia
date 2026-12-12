@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLAdmissionDefinitions
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLAdmissionCoding
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLOccurrenceCoding
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLAdmissionDefinitions
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLAdmissionCoding
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLOccurrenceCoding
 
 /-! # A shared model domain for frames, effects and indexed events
 
@@ -9,6 +11,9 @@ and may be empty. Only raw carriers acquire invalid sentinels. The solution
 domain retains a morphism's source and target, supporting guard profiles over
 arbitrary future frames.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RepeatedImmutableLookupCacheCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.RepeatedImmutableLookupCacheCompilation
 
 /-!
 # Cost qualification for repetition-admitted lookup caching
@@ -14,6 +16,8 @@ The cost model is intentionally separate from semantic authority.  Empirical
 profiling may calibrate its weights, but cannot change the cache refinement
 theorem or manufacture a semantic admission.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RepeatedImmutableLookupCacheCost
 

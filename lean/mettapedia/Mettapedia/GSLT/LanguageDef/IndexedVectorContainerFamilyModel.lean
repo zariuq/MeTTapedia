@@ -1,8 +1,10 @@
-import Mettapedia.Logic.HOL.GeneratedFamilyPredicate
-import Mettapedia.Logic.HOL.VectorContainerPositionPrograms
-import Mettapedia.Logic.HOL.SuccessorOrder
-import Mettapedia.TypeTheory.IndexedPositiveContainerRecursiveSpace
-import Mettapedia.TypeTheory.IndexedPolynomialMappedPredicate
+module
+
+public import Mettapedia.Logic.HOL.GeneratedFamilyPredicate
+public import Mettapedia.Logic.HOL.VectorContainerPositionPrograms
+public import Mettapedia.Logic.HOL.SuccessorOrder
+public import Mettapedia.TypeTheory.IndexedPositiveContainerRecursiveSpace
+public import Mettapedia.TypeTheory.IndexedPolynomialMappedPredicate
 
 /-!
 # The generated Vector-container family in recursive-tree semantics
@@ -12,6 +14,8 @@ recursive-space trees carrying predicate-handler payloads. The source is the
 registered indexed Vector code. Its shape data is reconstructed from the
 stored length, and the payload map distinguishes absence from every length.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

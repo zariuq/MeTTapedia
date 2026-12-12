@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.ErlangOperandMachine
+module
+
+public import Mettapedia.GSLT.Compilation.ErlangOperandMachine
 
 /-! # A request observer for Core Erlang operand order
 
@@ -7,6 +9,9 @@ message to the reverse-chronological log and resumes the process with
 that message. An optional self handler supplies a declared PID without
 adding to the send log. Unhandled requests stay suspended.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ErlangOperandSendObserver
 open Mettapedia.OSLF.MeTTaIL.Syntax

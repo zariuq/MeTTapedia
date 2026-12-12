@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts.RewriteSchemas
-import Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts.Firings
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts.RewriteSchemas
+public import Mettapedia.GSLT.Compilation.Hosting.EvaluationContexts.Firings
 
 /-!
 # Value-headed patterns: readiness without value-sorted unknowns
@@ -22,6 +24,9 @@ pattern whose unknowns range over every tree and whose root is a constructor has
   `elaborated_sound` needs no arities; `elaborated_complete` needs them.
 * `elaborated_plain`: the elaborated sides hold no value-sorted unknown.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PersistentParts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PersistentParts
 
 /-! # Explicit replacement at a shared node
 A second persistent version may change a node at a fixed address. Its meaning
@@ -6,6 +8,8 @@ is replacement simultaneously at all paths reaching the old node, not an edit
 at one occurrence. Replacements below a hit are not revisited. Both versions
 must be chronological; this statement is not about rational trees or mutation
 of a live implementation's intern table. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

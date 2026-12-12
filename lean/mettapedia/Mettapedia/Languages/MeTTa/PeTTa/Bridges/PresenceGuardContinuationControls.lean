@@ -1,8 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceGuardContinuation
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceGuardControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceGuardContinuation
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceGuardContinuation
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceGuardControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceGuardControls
 
 /-! Guarded source effects: duplicate witnesses do not repeat the body;
 failure does not become success, and suspended work retains its world. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

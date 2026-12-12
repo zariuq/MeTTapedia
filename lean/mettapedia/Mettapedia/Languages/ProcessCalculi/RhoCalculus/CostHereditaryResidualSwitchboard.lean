@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesProvenancedAlignment
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesProvenancedAlignment
 
 /-!
 # Residual switchboard of the rho plan-stop apex
@@ -35,6 +37,9 @@ survives on the foreign side, where the delegated leaf is *not* excluded: a
 bare parallel root on either endpoint forces the retained raw stop, whose
 second component is the strict payload descent below the parent measure.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

@@ -8,7 +8,12 @@ Trusted boundary: none
 Main exports:
   CallEntryBankRelates.pendingOuterAlts_of_activeResourceStack
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionPayloadTransitionBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionPayloadTransitionBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologNestedCallEntryPayloadBridge
 

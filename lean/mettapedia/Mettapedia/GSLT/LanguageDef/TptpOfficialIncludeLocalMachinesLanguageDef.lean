@@ -1,8 +1,56 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeDirectiveLanguageDef
-import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeSelectionLanguageDef
-import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeEnvironmentLookupLanguageDef
-import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeInputClassificationLanguageDef
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificateExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeDirectiveLanguageDef
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeSelectionLanguageDef
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeEnvironmentLookupLanguageDef
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeInputClassificationLanguageDef
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificateExtension
+
+public meta import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeDirectiveLanguageDef
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeDirectiveLanguageDef
+public meta import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeSelectionLanguageDef
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeSelectionLanguageDef
+public meta import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeEnvironmentLookupLanguageDef
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeEnvironmentLookupLanguageDef
+public meta import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeInputClassificationLanguageDef
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeInputClassificationLanguageDef
+public meta import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificateExtension
+import all Mettapedia.GSLT.LanguageDef.RewriteValidationCertificateExtension
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Termination
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # One LanguageDef for the local TPTP include machines
@@ -122,7 +170,7 @@ def language : LanguageDef := {
   rewrites
 }
 
-@[simp] theorem language_rewrites : language.rewrites = rewrites := rfl
+@[simp] theorem language_rewrites : language.rewrites = rewrites := by rfl
 
 @[simp] theorem typeNames_exact :
     language.typeNames =
@@ -475,3 +523,5 @@ theorem rewrite_count : rewrites.length = 76 := by
 #print axioms rewrite_count
 
 end Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeLocalMachinesLanguageDef
+
+end

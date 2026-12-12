@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxLocalPacketStatus
+module
+
+public import Mettapedia.Computability.PNP.CruxLocalPacketStatus
 
 /-!
 # PNP local crux packet compatibility surface

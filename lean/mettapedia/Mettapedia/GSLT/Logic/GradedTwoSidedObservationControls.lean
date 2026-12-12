@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.GradedTwoSidedObservation
+module
+
+public import Mettapedia.GSLT.Logic.GradedTwoSidedObservation
 
 /-!
 # Two-sided observation controls
@@ -13,6 +15,8 @@ readings, finite branching in both directions, and a proved stabilization
 certificate. Its source and target endpoint lifts hold, while both exact
 occurrence lifts fail because the observation hides the cycle index.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

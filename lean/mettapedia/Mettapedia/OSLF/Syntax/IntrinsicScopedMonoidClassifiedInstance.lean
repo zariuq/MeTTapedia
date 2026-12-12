@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedAuthoredTermsOnlyControls
-import Mettapedia.OSLF.Syntax.MonoidAuthoredComparison
-import Mettapedia.OSLF.Syntax.MonoidSecondOrderEquations
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedAuthoredTermsOnlyControls
+public import Mettapedia.OSLF.Syntax.MonoidAuthoredComparison
+public import Mettapedia.OSLF.Syntax.MonoidSecondOrderEquations
 
 /-!
 # The authored monoid through operational classification
@@ -12,6 +14,9 @@ structure-preserving classifying functor and cocontinuous interpretation.
 Its represented programs obey precisely the monoid laws; multiplication
 order remains observable in an open context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

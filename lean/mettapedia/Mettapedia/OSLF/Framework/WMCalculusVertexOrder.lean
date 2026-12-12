@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.WMCalculusLanguageDef
-import Mettapedia.OSLF.Framework.WMCalculusContextClosure
-import Mettapedia.OSLF.Framework.HypercubeGSLTFunctor
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusLanguageDef
+public import Mettapedia.OSLF.Framework.WMCalculusContextClosure
+public import Mettapedia.OSLF.Framework.HypercubeGSLTFunctor
 
 /-!
 # WM Calculus — Vertex Preorder and Forward Fiber
@@ -18,6 +20,9 @@ Convention: `v ≤ w` means `v` is at least as expressive as `w`
 (i.e. `v` has at least as many rules as `w`), following the
 `ProbabilityVertex` convention in `HypercubeGSLTFunctor.lean`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.WMCalculusVertexOrder
 

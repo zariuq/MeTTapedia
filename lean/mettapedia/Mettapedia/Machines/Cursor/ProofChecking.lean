@@ -1,6 +1,17 @@
-import Mettapedia.Logic.DerivationGraph.CheckedCursor
-import Mettapedia.Machines.ProductiveCoreAdapters
-import Mettapedia.Machines.OutcomeRunner
+module
+
+public import Mettapedia.Logic.DerivationGraph.CheckedCursor
+public import Mettapedia.Machines.ProductiveCoreAdapters
+public import Mettapedia.Machines.OutcomeRunner
+
+import all Mettapedia.Logic.DerivationGraph
+import all Mettapedia.Logic.DerivationGraph.BorrowedCursor
+import all Mettapedia.Logic.DerivationGraph.CheckedCursor
+import all Mettapedia.Machines.ProductiveCoreAdapters
+import all Mettapedia.Machines.OutcomeRunner
+import all Mettapedia.GSLT.Distinction.ProductiveBlocks
+
+public section
 
 /-!
 # Retained proof checking as an existing answer machine
@@ -413,16 +424,16 @@ theorem check_only_accepts_iff (interface : RuleWitness.{0, 0} rules)
 
 namespace Controls
 
-private abbrev controlRules (premises : List Nat) (conclusion : Nat) : Prop :=
+abbrev controlRules (premises : List Nat) (conclusion : Nat) : Prop :=
   (premises = [] ∧ conclusion = 0) ∨ (premises = [0, 0] ∧ conclusion = 1)
 
-private def interface : RuleWitness controlRules where
+@[expose] def interface : RuleWitness controlRules where
   W := Unit
   isInstance _ premises conclusion := decide (controlRules premises conclusion)
   sound _ _ _ accepted := of_decide_eq_true accepted
   complete _ _ valid := ⟨(), decide_eq_true valid⟩
 
-private def store : Store Nat interface.W Unit where
+@[expose] def store : Store Nat interface.W Unit where
   revision := 0
   read source :=
     if source = 0 then some ⟨0, (), [], ()⟩ else
@@ -430,13 +441,13 @@ private def store : Store Nat interface.W Unit where
     if source = 2 then some ⟨2, (), [], ()⟩ else
     if source = 3 then some ⟨0, (), [], ()⟩ else none
 
-private def initial : CheckedCursor interface store := CheckedCursor.begin interface store
+@[expose] def initial : CheckedCursor interface store := CheckedCursor.begin interface store
 
 theorem duplicate_premises_accepted :
     completedVerdict ((machine interface store).run 4 (start initial [0, 1])).2 = some true := by
   rfl
 
-private def inspect (outcome : Mettapedia.GSLT.Distinction.ProductiveBlocks.Outcome
+@[expose] def inspect (outcome : Mettapedia.GSLT.Distinction.ProductiveBlocks.Outcome
     (Work interface store) (Report interface store) Empty) :
     Option (List NodeId × Nat × Status × Option Nat) :=
   match outcome with
@@ -478,7 +489,7 @@ theorem split_inside_checked_prefix :
       (machine interface store).run 4 (start initial [0, 1]) := by
   exact (run_add interface store 1 3 (start initial [0, 1])).symm
 
-private def deduplicatedStore : Store Nat interface.W Unit :=
+@[expose] def deduplicatedStore : Store Nat interface.W Unit :=
   { store with read := fun source => if source = 1 then some ⟨1, (), [0], ()⟩ else store.read source }
 
 theorem deleting_a_duplicate_premise_is_refused :
@@ -486,7 +497,7 @@ theorem deleting_a_duplicate_premise_is_refused :
       (start (CheckedCursor.begin interface deduplicatedStore) [0, 1])).2 = some false := by
   rfl
 
-private def inspectCache (outcome : Mettapedia.GSLT.Distinction.ProductiveBlocks.Outcome
+@[expose] def inspectCache (outcome : Mettapedia.GSLT.Distinction.ProductiveBlocks.Outcome
     (Work interface store) (Report interface store) Empty) : Option (Array Nat) :=
   match outcome with
   | .exhausted work => some work.cursor.state.cache
@@ -500,7 +511,7 @@ theorem duplicate_schedule_address_is_refused :
     completedVerdict ((machine interface store).run 4 (start initial [0, 0])).2 = some false := by
   rfl
 
-private def inspectCompleted (outcome : Mettapedia.GSLT.Distinction.ProductiveBlocks.Outcome
+@[expose] def inspectCompleted (outcome : Mettapedia.GSLT.Distinction.ProductiveBlocks.Outcome
     (Work interface store) (Report interface store) Empty) :
     Option (Bool × List NodeId × Nat × Status × Option Nat) :=
   match outcome with
@@ -533,7 +544,7 @@ theorem check_only_completed_refusal_never_restarts :
       OutcomeRunner.run (machine interface store) 4 (start initial [0, 1, 2, 3]) := by
   rfl
 
-private def inspectCompletedCache (outcome : Mettapedia.GSLT.Distinction.ProductiveBlocks.Outcome
+@[expose] def inspectCompletedCache (outcome : Mettapedia.GSLT.Distinction.ProductiveBlocks.Outcome
     (Work interface store) (Report interface store) Empty) :
     Option (Array Nat) :=
   match outcome with
@@ -548,3 +559,5 @@ theorem check_only_equal_judgments_keep_occurrences :
 end Controls
 
 end Mettapedia.Machines.Cursor.ProofChecking
+
+end

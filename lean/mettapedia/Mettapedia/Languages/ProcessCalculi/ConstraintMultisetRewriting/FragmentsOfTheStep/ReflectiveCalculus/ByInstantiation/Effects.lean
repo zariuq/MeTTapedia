@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.Rows
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.Rows
 
 /-!
 # What each admitted firing of the program does to a represented state
@@ -15,6 +17,9 @@ bag of the process.
 * `heat_effect`, `clearBag_effect`, `clearZero_effect`: the housekeeping firings keep the represented
   process and strictly decrease the spine weight.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

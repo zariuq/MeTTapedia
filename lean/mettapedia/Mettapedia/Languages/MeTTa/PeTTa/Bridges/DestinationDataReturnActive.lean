@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnInvocation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnInvocation
 
 /-!
 # Actual active-scope preservation for compound returns
@@ -7,6 +9,9 @@ Every source frontier operation is covered, including arbitrary inner
 collection results, committed sibling filtering and recursive clause entry.
 The pure constructor-debt phase is consumed only by the actual local step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

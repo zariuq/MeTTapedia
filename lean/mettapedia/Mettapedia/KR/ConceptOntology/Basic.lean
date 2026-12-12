@@ -1,6 +1,8 @@
-import Mathlib.Order.GaloisConnection.Basic
-import Mettapedia.PLN.WorldModel.SufficientStatisticEncoder
-import Mettapedia.Algebra.QuantaleWeakness
+module
+
+public import Mathlib.Order.GaloisConnection.Basic
+public import Mettapedia.PLN.WorldModel.SufficientStatisticEncoder
+public import Mettapedia.Algebra.QuantaleWeakness
 
 /-!
 # Evidence-Valued Concept Ontology Core
@@ -14,6 +16,8 @@ This module isolates the core extensional-ontology data for WM-PLN:
 The observation layer is intentionally built as a thin specialization of the
 existing `SufficientStatisticEncoder` machinery, with query type `Obj × Con`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptOntology
 

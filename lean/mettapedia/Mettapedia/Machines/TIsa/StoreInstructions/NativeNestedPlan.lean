@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePortEnter
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePortRebase
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingEnumeration
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePortEnter
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePortRebase
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingEnumeration
 
 /-!
 # Lay out one search body per premise depth
@@ -10,6 +12,9 @@ entered after acceptance, and returns to the parent's
 register-only retry entry. At the next depth its posting
 cursor is reopened for that sibling.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000

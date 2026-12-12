@@ -1,11 +1,13 @@
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Finset.Card
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Order.Interval.Finset.Fin
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Order.Interval.Finset.Fin
+public import Mathlib.Tactic
 
 /-!
 # Lower bounds for the mechanisms of the step and the reader
@@ -60,6 +62,8 @@ representation that shares structure between versions undoes in constant time
 at a logarithmic price per binding.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.Step.LowerBounds
@@ -93,11 +97,11 @@ theorem eval_congr (t : DTree ι α) (x y : ι → Bool) (agree : ∀ i ∈ t.as
     cases hx : x i with
     | true =>
       have sub : ∀ j ∈ yes.asked x, x j = y j := fun j hj => agree j (by simp [asked, hx, hj])
-      simp only [eval, ← hi, hx, if_true]
+      simp only [eval, ← hi, hx, ite_true]
       exact ihy sub
     | false =>
       have sub : ∀ j ∈ no.asked x, x j = y j := fun j hj => agree j (by simp [asked, hx, hj])
-      simp only [eval, ← hi, hx, Bool.false_eq_true, if_false]
+      simp only [eval, ← hi, hx, Bool.false_eq_true, ite_false]
       exact ihn sub
 
 /-- **A cell whose flip changes the answer is asked.** -/
@@ -124,11 +128,11 @@ theorem outputs_bound [DecidableEq α] (t : DTree ι α) (C : (ι → Bool) → 
     | succ w =>
       obtain ⟨Sn, cn, mn⟩ := ihn (fun x => C x ∧ x i = false) w (fun x hx => by
         have := short x hx.1
-        simp only [asked, hx.2, Bool.false_eq_true, if_false, List.length_cons] at this
+        simp only [asked, hx.2, Bool.false_eq_true, ite_false, List.length_cons] at this
         omega)
       obtain ⟨Sy, cy, my⟩ := ihy (fun x => C x ∧ x i = true) w (fun x hx => by
         have := short x hx.1
-        simp only [asked, hx.2, if_true, List.length_cons] at this
+        simp only [asked, hx.2, ite_true, List.length_cons] at this
         omega)
       refine ⟨Sn ∪ Sy, ?_, fun x hx => ?_⟩
       · calc (Sn ∪ Sy).card ≤ Sn.card + Sy.card := Finset.card_union_le _ _
@@ -136,10 +140,10 @@ theorem outputs_bound [DecidableEq α] (t : DTree ι α) (C : (ι → Bool) → 
           _ = 2 ^ (w + 1) := by ring
       · cases hxi : x i with
         | true =>
-          simp only [eval, hxi, if_true]
+          simp only [eval, hxi, ite_true]
           exact Finset.mem_union_right _ (my x ⟨hx, hxi⟩)
         | false =>
-          simp only [eval, hxi, Bool.false_eq_true, if_false]
+          simp only [eval, hxi, Bool.false_eq_true, ite_false]
           exact Finset.mem_union_left _ (mn x ⟨hx, hxi⟩)
 
 end DTree

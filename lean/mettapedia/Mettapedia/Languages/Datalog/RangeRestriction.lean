@@ -1,7 +1,11 @@
-import Mettapedia.Languages.Datalog.Syntax
-import Mathlib.Data.Set.Basic
+module
+
+public import Mettapedia.Languages.Datalog.Syntax
+public import Mathlib.Data.Set.Basic
 
 /-! Range checking and the active-domain law for actual matching tuples. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -99,10 +103,10 @@ theorem Clause.head_values_in_active_domain {clause : Clause}
 
 namespace Controls
 
-private def atom (relation : String) (arguments : List Argument) : Atom := ⟨[relation],arguments⟩
-private def x : Argument := .var "X"
-private def y : Argument := .var "Y"
-private def literal : Argument := .literal (.number 1)
+def atom (relation : String) (arguments : List Argument) : Atom := ⟨[relation],arguments⟩
+def x : Argument := .var "X"
+def y : Argument := .var "Y"
+def literal : Argument := .literal (.number 1)
 
 def good : Clause :=
   ⟨atom "Reach" [x,y],[.atom (atom "Edge" [x,y]),.comparison ⟨.different,x,literal⟩]⟩

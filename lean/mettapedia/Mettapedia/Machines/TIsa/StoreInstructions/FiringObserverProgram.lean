@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverInstruction
-import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicFiringCode
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObserverInstruction
+public import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicFiringCode
 
 /-!
 # Derive the observation tape from a selected firing
@@ -9,6 +11,8 @@ the calculus, not a second collection policy. The actual
 observation verdict agrees with the firing decision when
 the preceding resolution provides the principal answer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -57,12 +61,12 @@ theorem report (trial : Attempt rules before) (answer : Subst σ) :
   simp only [List.nil_append] at evidence
   cases allowed : accepts trial answer with
   | false =>
-    simp only [allowed, Bool.false_eq_true, if_false] at evidence
-    simp only [Bool.false_eq_true, if_false]
+    simp only [allowed, Bool.false_eq_true, ite_false] at evidence
+    simp only [Bool.false_eq_true, ite_false]
     exact Option.map_eq_none_iff.mp evidence.symm
   | true =>
-    simp only [allowed, if_true] at evidence
-    simp only [if_true]
+    simp only [allowed, ite_true] at evidence
+    simp only [ite_true]
     obtain ⟨claims, answer, exact⟩ := Option.map_eq_some_iff.mp evidence.symm
     have equal := congrArg (fun m : Derivation.Match (Term σ) (SymbolicExecution.Work σ) => m.seen) exact
     exact answer.trans (congrArg some equal)

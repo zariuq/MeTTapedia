@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.HennessyMilnerDirections
-import Mettapedia.GSLT.Distinction.Constructive.Transport
-import Mettapedia.OSLF.Bridges.TypeTheory.GradedValueNativeDescent
+module
+
+public import Mettapedia.GSLT.Logic.HennessyMilnerDirections
+public import Mettapedia.GSLT.Distinction.Constructive.Transport
+public import Mettapedia.OSLF.Bridges.TypeTheory.GradedValueNativeDescent
 
 /-!
 # Constructive graded observations of labelled futures and pasts
@@ -20,6 +22,8 @@ values are constant on the two-sided observational kernel.
 This construction concerns the supplied labelled actions. It does not assume
 that they cover every step of the underlying GSLT.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

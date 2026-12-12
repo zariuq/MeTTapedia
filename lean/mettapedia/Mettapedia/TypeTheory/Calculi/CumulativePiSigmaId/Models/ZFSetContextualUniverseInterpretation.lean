@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.UniverseLevel.ZFSetInterpretation
-import Mettapedia.Logic.HOL.Embedding.ZFSetContextualInterpretation
-import Mettapedia.TypeTheory.CwfTarskiUniverseHierarchy
+module
+
+public import Mettapedia.TypeTheory.UniverseLevel.ZFSetInterpretation
+public import Mettapedia.Logic.HOL.Embedding.ZFSetContextualInterpretation
+public import Mettapedia.TypeTheory.CwfTarskiUniverseHierarchy
 
 /-!
 # The constructed internal universe tower in the set-coded CwF
@@ -12,6 +14,8 @@ set-coded. This does not turn graph/function equivalences into type equality.
 The contextual operations, beta/eta, and substitution laws come from the
 independently constructed set-coded CwF.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.UniverseLevel
 

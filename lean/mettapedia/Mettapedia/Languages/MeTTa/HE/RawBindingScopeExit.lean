@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingReadout
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingReadout
 
 /-!
 # Exposing a raw HE result to its parent scope
@@ -14,6 +16,9 @@ aliases nor the name receiving a detached value is a canonical quotient
 operation. Classes here describe the logical members and one payload, not
 the numbering or allocation of their representatives.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -64,7 +69,7 @@ def expose (frame : Frame) (visible : Visibility) (order : List String)
       | .missing | .cycle => .var name
     else .var name) term
 
-private theorem substitute_congr_at_occurrences (first second : String → Value) (term : Value)
+protected theorem substitute_congr_at_occurrences (first second : String → Value) (term : Value)
     (agree : ∀ name, AtomOccurs term.erase name → first name = second name) :
     term.substitute .preserve first = term.substitute .preserve second := by
   induction term using Value.rec (motive_2 := fun terms =>
@@ -86,6 +91,7 @@ private theorem substitute_congr_at_occurrences (first second : String → Value
     rename_i agrees
     exact congrArg₂ List.cons (firstChild (agrees head List.mem_cons_self))
       (laterChildren (fun child member => agrees child (List.mem_cons_of_mem _ member)))
+open Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit (substitute_congr_at_occurrences)
 
 inductive Exposes (frame : Frame) (visible : Visibility) (order : List String) : Value → Value → Prop where
   | reads (term : Value) (reader : Request → Reply) :

@@ -1,4 +1,7 @@
-import Mettapedia.Logic.LP.RuntimeUnificationSoundness
+module
+
+public import Mettapedia.Logic.LP.RuntimeUnificationSoundness
+public meta import Mettapedia.Logic.LP.RuntimeUnificationSoundness
 
 /-!
 # Finite compound query grounding regression
@@ -7,6 +10,9 @@ This fixture runs a real compound query through the canonical demand-driven
 runtime.  It inhabits the finite-readback refinement endpoint, rather than
 testing only a hand-constructed unifier heap.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.RuntimeCompoundQueryRegression
 

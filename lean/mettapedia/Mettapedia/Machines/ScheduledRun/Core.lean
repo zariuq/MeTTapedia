@@ -1,5 +1,8 @@
-import Mathlib.Logic.Function.Iterate
-import Mathlib.Data.Nat.ModEq
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Logic.Function.Iterate
+public import Mathlib.Data.Nat.ModEq
 
 /-!
 # Ordered-successor runs under deterministic schedules
@@ -15,6 +18,8 @@ machine clock needs a separate correspondence. Successor distinctness is not
 needed for these soundness laws.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.ScheduledRun
@@ -29,7 +34,8 @@ def rotating : Schedule := ⟨fun turn count => turn % count, fun _ _ positive =
 inductive Mode where
   | canonical
   | rotating
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ScheduledRun.Mode
 
 def Mode.schedule : Mode → Schedule
   | .canonical => Mettapedia.Machines.ScheduledRun.canonical

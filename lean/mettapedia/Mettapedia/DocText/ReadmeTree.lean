@@ -4,6 +4,9 @@
 Pure structural tree + Markdown renderer.
 No GF dependency — GF sentences arrive as pre-rendered strings.
 -/
+module
+
+@[expose] public section
 
 namespace Mettapedia.DocText.ReadmeTree
 
@@ -34,7 +37,7 @@ mutual
     | .seq items sep => !items.isEmpty && sep != "" && synExprsWellFormed items
     | .infix lhs op rhs => op != "" && synExprWellFormed lhs && synExprWellFormed rhs
 
-  private def synExprsWellFormed : List SynExpr → Bool
+  def synExprsWellFormed : List SynExpr → Bool
     | [] => true
     | item :: items => synExprWellFormed item && synExprsWellFormed items
 end
@@ -103,13 +106,13 @@ inductive ReadmeBlock where
   | apiList (items : List (String × String))
   deriving Repr
 
-private def headingPrefix (level : Nat) : String :=
+def headingPrefix (level : Nat) : String :=
   String.ofList (List.replicate level '#') ++ " "
 
-private def ensurePeriod (s : String) : String :=
+def ensurePeriod (s : String) : String :=
   if s.endsWith "." then s else s ++ "."
 
-private def renderApiItem (item : ApiItem) : String :=
+def renderApiItem (item : ApiItem) : String :=
   let header := "- `" ++ item.path ++ "`"
   let memberLines := item.members.map (fun m => "  - `" ++ m ++ "`")
   let noteLines := match item.note with
@@ -117,13 +120,13 @@ private def renderApiItem (item : ApiItem) : String :=
     | none => []
   String.intercalate "\n" ([header] ++ memberLines ++ noteLines)
 
-private def renderSyntaxItem (item : SyntaxItem) : String :=
+def renderSyntaxItem (item : SyntaxItem) : String :=
   "- " ++ item.label ++ ": `" ++ renderSynExpr item.pattern ++ "`"
 
-private def renderPathItem (item : PathItem) : String :=
+def renderPathItem (item : PathItem) : String :=
   "- `" ++ item.path ++ "`"
 
-private def renderTheoremItem (item : TheoremItem) : String :=
+def renderTheoremItem (item : TheoremItem) : String :=
   "- `" ++ item.name ++ "` : `" ++ renderSynExpr item.statement ++ "`\n" ++
   "  - `" ++ item.file ++ "`"
 

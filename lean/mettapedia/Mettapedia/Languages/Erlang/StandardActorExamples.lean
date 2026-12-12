@@ -1,9 +1,15 @@
-import Mettapedia.Languages.Erlang.ActorExamples
+module
+
+public import Mettapedia.Languages.Erlang.ActorExamples
+public meta import Mettapedia.Languages.Erlang.ActorExamples
 
 /-! Standard actor fixtures assembled into the independent indexed IR.
 Receive branches see their pattern bindings, then message, flag and receive
 loop, then their captured environment. No host actor implementation is used.
 The corresponding Erlang programs are independently authored fixtures. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768
@@ -13,9 +19,9 @@ namespace Mettapedia.Languages.Erlang.StandardActorExamples
 
 open Assembly
 
-private def v := variableRef
-private def yes := atom "true"
-private def tag (name : String) : MatchPattern := .literal (.atom name)
+def v := variableRef
+def yes := atom "true"
+def tag (name : String) : MatchPattern := .literal (.atom name)
 
 /-- Failed patterns and guards advance the scan without consuming a message.
 Only a selected branch removes its message, before executing its body. -/
@@ -30,7 +36,7 @@ def receiveCases (clauses : List (MatchPattern × Expression × Expression)) : E
        ([.wildcard], yes, sequence (actor .waitInfinity []) (apply (v 2) []))])]
     (apply (v 0) [])
 
-private def pongServer : Expression :=
+def pongServer : Expression :=
   letRecursive [(0, receiveCases [
     (.tuple [tag "ping", .bind], yes,
       sequence (actor .send [v 0, tuple [atom "pong", actor .self []]]) (apply (v 4) [])),
@@ -49,7 +55,7 @@ def pingPong (rounds : Nat) : Program := assemble <|
               apply (v 1) [primitive .subtract [v 0, integer 1]])])]
         (apply (v 0) [integer rounds])
 
-private def counterServer : Expression :=
+def counterServer : Expression :=
   letRecursive [(1, receiveCases [
     (.tuple [tag "inc"], yes, apply (v 4) [primitive .add [v 3, integer 1]]),
     (.tuple [tag "get", .bind], yes,

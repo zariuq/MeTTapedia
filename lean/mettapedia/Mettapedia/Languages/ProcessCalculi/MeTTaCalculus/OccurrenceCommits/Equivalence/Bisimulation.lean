@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.BorrowedSteps
-import Mettapedia.Languages.MeTTa.TransformComposition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.BorrowedSteps
+public import Mettapedia.Languages.MeTTa.TransformComposition
 
 /-!
 # Bisimulation over borrowed contexts, contextual equivalence, and where they differ
@@ -87,6 +89,8 @@ A lone `a` and the empty bag are bisimilar for the plain reaction relation (comp
 `bisimilarity_not_congruence`). They are neither contextually equivalent nor bisimilar here: beside
 `b` the first reacts and the second does not (`Controls.join_separated`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

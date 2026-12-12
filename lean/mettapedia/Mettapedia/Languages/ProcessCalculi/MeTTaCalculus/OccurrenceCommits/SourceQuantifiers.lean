@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceCompilation
-import Mettapedia.Languages.MeTTa.TransformRemovalInstances
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceCompilation
+public import Mettapedia.Languages.MeTTa.TransformRemovalInstances
 
 /-!
 # Compiled commits against the existing meaning of a transform
@@ -22,6 +24,8 @@ compiled commits, counted, are those steps.
 * **`unique`** (`stepRows_unique_ne_zero_iff`): the unique source has a row exactly when the
   counted store satisfies `UniqueEnabled` for the region.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

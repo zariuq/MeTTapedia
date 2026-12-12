@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAuthoredWholeRHS
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAuthoredChannelControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAuthoredWholeRHS
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAuthoredChannelControls
 
 /-!
 # Inhabited backwards whole-firing comparison
@@ -9,6 +11,8 @@ purse retains a nonempty ordered tail, and an empty ambient purse remains in
 the frame. Catalogue success and the full RHS readout are derived from the
 parser and these exact physical coordinates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

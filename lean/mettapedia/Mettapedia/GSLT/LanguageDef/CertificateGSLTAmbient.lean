@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTArticleIdentity
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTArticleIdentity
 
 /-!
 # The ambient object and its shadow
@@ -40,6 +42,9 @@ linearisation is a function — the theorems should be stated there and the
 truncated corollaries derived, not the reverse.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT.Ambient
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -70,44 +75,44 @@ end
 
 /-! ## The fixture: one judgment, two proofs of different size -/
 
-private def ambientType : TypeDecl := TypeDecl.plain "AT"
+def ambientType : TypeDecl := TypeDecl.plain "AT"
 
-private def atomRule (label : String) : GrammarRule :=
+def atomRule (label : String) : GrammarRule :=
   { label := label, category := "AT", params := [], syntaxPattern := [] }
 
 def target : Pattern := .apply "amb-target" []
-private def middle : Pattern := .apply "amb-middle" []
+def middle : Pattern := .apply "amb-middle" []
 
 def goalJ (subject : Pattern) : Pattern := .apply "AJ" [subject]
 
 /-- The short route: the goal outright. -/
-private def directRule : RuleSchema :=
+def directRule : RuleSchema :=
   { id := ⟨"amb-direct"⟩, metavariables := [], premises := []
     conclusion := goalJ target }
 
 /-- The long route, step one. -/
-private def viaAxiom : RuleSchema :=
+def viaAxiom : RuleSchema :=
   { id := ⟨"amb-via-axiom"⟩, metavariables := [], premises := []
     conclusion := goalJ middle }
 
 /-- The long route, step two: the same goal, via the detour. -/
-private def viaStep : RuleSchema :=
+def viaStep : RuleSchema :=
   { id := ⟨"amb-via-step"⟩, metavariables := []
     premises := [goalJ middle], conclusion := goalJ target }
 
-private def ambientLanguage : LanguageDef :=
+def ambientLanguage : LanguageDef :=
   { name := "certificate-gslt-ambient-two-routes"
     types := [ambientType]
     terms := [atomRule "amb-target", atomRule "amb-middle"]
     equations := []
     rewrites := [] }
 
-private def ambientCalculus :
+def ambientCalculus :
     Mettapedia.GSLT.LanguageDef.InferenceExtension.ProofCalculus :=
   { judgments := [{ head := "AJ", arity := 1 }]
     rules := [directRule, viaAxiom, viaStep] }
 
-private def ambientDefinition : CalculusLanguageDef :=
+def ambientDefinition : CalculusLanguageDef :=
   CalculusLanguageDef.extend ambientLanguage ambientCalculus
 
 private theorem ambient_validate :
@@ -139,7 +144,7 @@ theorem ambient_valid : ambientDefinition.isValid = true := by
 def ambientValidated : ValidatedCalculusLanguageDef :=
   ⟨ambientDefinition, ambient_valid⟩
 
-private theorem direct_instantiates :
+theorem direct_instantiates :
     instantiateRule? ambientValidated ⟨⟨"amb-direct"⟩, []⟩ =
       some ([], goalJ target) := by
   simp [instantiateRule?, ambientValidated, ambientDefinition, ambientCalculus,
@@ -148,7 +153,7 @@ private theorem direct_instantiates :
     instantiateSchema?, instantiateSchemasAt?, instantiateSchemaAt?, goalJ,
     target]
 
-private theorem viaAxiom_instantiates :
+theorem viaAxiom_instantiates :
     instantiateRule? ambientValidated ⟨⟨"amb-via-axiom"⟩, []⟩ =
       some ([], goalJ middle) := by
   simp [instantiateRule?, ambientValidated, ambientDefinition, ambientCalculus,
@@ -157,7 +162,7 @@ private theorem viaAxiom_instantiates :
     instantiateSchema?, instantiateSchemasAt?, instantiateSchemaAt?, goalJ,
     middle]
 
-private theorem viaStep_instantiates :
+theorem viaStep_instantiates :
     instantiateRule? ambientValidated ⟨⟨"amb-via-step"⟩, []⟩ =
       some ([goalJ middle], goalJ target) := by
   simp [instantiateRule?, ambientValidated, ambientDefinition, ambientCalculus,

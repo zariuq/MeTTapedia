@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorStoreCall
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangActorProcessWire
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ErlangActorStoreCall
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangActorProcessWire
 
 /-! The loaded pid-keyed process store agrees with the independent source
 list operations. Payload encoders remain parameters, so no machine result
 or mailbox interpretation is assumed by this storage correspondence. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.FiniteDepthHennessyMilner
+module
+
+public import Mettapedia.GSLT.Logic.FiniteDepthHennessyMilner
 
 /-!
 # Complete characteristic tests at every finite observation depth
@@ -12,6 +14,8 @@ Thus agreement on all tests through depth `n` is equivalent to `n` rounds of
 observed bisimulation without requiring finite branching. The construction
 does not identify depth with formula size or with a funded execution budget.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

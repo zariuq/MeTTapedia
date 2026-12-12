@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRhoRuntime
-import Mettapedia.GSLT.LanguageDef.ReflectiveInstantiationTyping
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRhoRuntime
+public import Mettapedia.GSLT.LanguageDef.ReflectiveInstantiationTyping
 
 /-!
 # Original-grammar typing of the contextual rho family
@@ -9,6 +11,9 @@ collection and the Name binder on input. Derived presentation judgments are
 translated structurally to the original grammar; no finite source decoder
 or caller-supplied typing enumeration participates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HostingStyles.LocatedAtoms.FreeRightSide
-import Mettapedia.Logic.HostingStyles.AmbientSpace.RulesFromSpace
-import Mettapedia.Logic.HostingStyles.AmbientSpace.ChangedSpace
-import Mettapedia.Logic.HostingStyles.AmbientSpace.RootSubject
+module
+
+public import Mettapedia.Logic.HostingStyles.LocatedAtoms.FreeRightSide
+public import Mettapedia.Logic.HostingStyles.AmbientSpace.RulesFromSpace
+public import Mettapedia.Logic.HostingStyles.AmbientSpace.ChangedSpace
+public import Mettapedia.Logic.HostingStyles.AmbientSpace.RootSubject
 
 /-!
 # Three candidates: the space in a run at the root, outside the term, and at the leaves
@@ -42,6 +44,9 @@ The cells that are open, with their goals:
 The rows are also theorems: `terms_row`, `linear_row`, `contexts_row`,
 `evaluator_row`, `statics_row`, `otherSpace_row`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveFragmentPruneKept
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveFragmentPruneKept
 
 /-!
 # One-equation stores: every solved answer leaves nothing
@@ -15,6 +17,9 @@ or the pattern rule fires, or it does not and the prune rule does, is closed und
 and the rigid round **settles** on it. Decisiveness on a one-equation store at one joint budget
 therefore reduces to the eventual firing of one of these rules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

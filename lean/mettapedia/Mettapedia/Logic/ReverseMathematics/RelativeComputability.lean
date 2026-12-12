@@ -1,5 +1,7 @@
-import Mathlib.Computability.TuringDegree
-import Mathlib.Computability.Halting
+module
+
+public import Mathlib.Computability.TuringDegree
+public import Mathlib.Computability.Halting
 
 /-!
 # Computability relative to a set of oracles
@@ -33,6 +35,8 @@ the `of_eq` arguments carry over unchanged.
 * Mathlib, `Mathlib/Computability/RecursiveIn.lean` and
   `Mathlib/Computability/Partrec.lean`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

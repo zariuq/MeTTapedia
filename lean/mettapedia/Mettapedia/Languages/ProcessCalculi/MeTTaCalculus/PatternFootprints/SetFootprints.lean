@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Steps
-import Mettapedia.Algebra.FootprintQuantale
-import Mathlib.Logic.Function.DependsOn
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Steps
+public import Mettapedia.Algebra.FootprintQuantale
+public import Mathlib.Logic.Function.DependsOn
 
 /-!
 # Footprints that are sets
@@ -60,6 +62,9 @@ no finite footprint over an infinite alphabet
 its footprints are exactly those that cover every location
 (`emptinessTest_setEffectFootprinted_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

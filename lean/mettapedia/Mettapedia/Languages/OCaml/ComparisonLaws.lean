@@ -1,9 +1,13 @@
-import Mettapedia.Languages.OCaml.Primitives
+module
+
+public import Mettapedia.Languages.OCaml.Primitives
 
 /-! The independent structural comparison judgment composes lexicographic
 steps through one continuation. Only an equal successful prefix continues;
 faults, refusal and a strict order stop at their first occurrence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

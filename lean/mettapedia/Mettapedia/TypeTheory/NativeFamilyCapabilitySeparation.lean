@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.IndexedPolynomial
-import Mettapedia.TypeTheory.IndexedContainer
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomial
+public import Mettapedia.TypeTheory.IndexedContainer
 
 /-!
 # Native-family capabilities are independent
@@ -22,6 +24,8 @@ three separate capability boundaries:
   structure; and
 * `IndexedContainer.Finitary` separately licenses exact finite search.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory
 namespace NativeFamilyCapabilitySeparation

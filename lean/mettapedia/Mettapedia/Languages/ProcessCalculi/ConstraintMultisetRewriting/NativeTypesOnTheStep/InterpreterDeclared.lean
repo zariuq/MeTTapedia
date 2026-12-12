@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.DeclaredComputation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.TypedInterpreter
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.DeclaredComputation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.TypedInterpreter
 
 /-!
 # The typed interpreter returns at its declared type once its value type computes
@@ -20,6 +22,9 @@ elimination of the value type, as a rewrite rule of conversion (`val_computes`).
 
 The declaration passes the check (`val_rootDeterministic`): `val tnat` has one reduct.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

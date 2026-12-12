@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.ValidityComputation
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.ValidityComputation
 
 /-!
 The fundamental lemma for all eighteen constructors of the frozen finite-Set
@@ -6,6 +8,8 @@ and relevant-Pi source. The mutual induction returns context validity and
 the complete substitution-validity predicates; all constructor clauses were
 proved for the concrete relation in the preceding modules.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

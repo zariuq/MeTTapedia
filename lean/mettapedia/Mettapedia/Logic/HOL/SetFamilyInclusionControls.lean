@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.SetFamilyInclusionProofs
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofInterpretation
+module
+
+public import Mettapedia.Logic.HOL.SetFamilyInclusionProofs
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofInterpretation
 
 /-!
 # A nonempty guarded-family control and failed guard erasure
@@ -9,6 +11,9 @@ the constant fibre still contains it and the index-sensitive fibre does not.
 The guarded relation therefore supports sum inclusion but cannot justify an
 unguarded inclusion of the two families.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.SetFamilyInclusionControls

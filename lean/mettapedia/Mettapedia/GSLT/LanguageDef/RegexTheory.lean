@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RegexDerivatives
-import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexDerivatives
+public import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # Authored regex derivative theory
@@ -20,6 +22,9 @@ request is a term of the sort of its result. Optionality, repetition and
 ranges are elaborated into the core constructors before encoding; search and
 replacement are not declared.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -105,7 +110,7 @@ def matchRequest (p input : Pattern) : Pattern := .apply "rx:match" [p, input]
 def disjoin (left right : Pattern) : Pattern := .apply "rx:or" [left, right]
 def conjoin (left right : Pattern) : Pattern := .apply "rx:and" [left, right]
 
-private def grammar (label category : String) (parameters : List (String × String)) :
+def grammar (label category : String) (parameters : List (String × String)) :
     GrammarRule where
   label := label
   category := category

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.IndexedVectorPositionBounds
-import Mettapedia.Logic.HOL.FiniteConstructorEncodingControls
+module
+
+public import Mettapedia.Logic.HOL.IndexedVectorPositionBounds
+public import Mettapedia.Logic.HOL.FiniteConstructorEncodingControls
 
 /-!
 # The positional bound retains its induction premise
@@ -8,6 +10,9 @@ A nonempty propositional carrier with identity successor supplies a lookup
 whose position is not below its index. This is an explicit countermodel to
 dropping natural induction, not a representation of natural numbers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

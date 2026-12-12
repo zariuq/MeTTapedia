@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.HostedTransport
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.HostedTransport
+
+@[expose] public section
 
 /-!
 # Defining equations are realized by reflexivity
@@ -80,3 +84,5 @@ theorem addZeroRightRealization_typed {code : Tower.Tm 0}
 #print axioms addZeroRightRealization_typed
 
 end Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.DefiningEquations
+
+end

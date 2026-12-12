@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.SecondOrderEquationProducts
-import Mettapedia.OSLF.Syntax.CartesianModelLexTargetEquivalence
-import Mettapedia.OSLF.Syntax.CartesianModelLexEventInterpretations
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderEquationProducts
+public import Mettapedia.OSLF.Syntax.CartesianModelLexTargetEquivalence
+public import Mettapedia.OSLF.Syntax.CartesianModelLexEventInterpretations
 
 /-!
 # Relative finite-limit completion of authored equation contexts
@@ -15,6 +17,9 @@ This is the equational and finite-limit part of the classifying theorem.
 Chosen function structure and individual firing events remain additional
 operational structure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

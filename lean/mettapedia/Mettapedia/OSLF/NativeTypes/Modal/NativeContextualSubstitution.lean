@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeEventParameters
-import Mettapedia.GSLT.LanguageDef.TypedBoundSubstitution
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaInstantiationObjects
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeEventParameters
+public import Mettapedia.GSLT.LanguageDef.TypedBoundSubstitution
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaInstantiationObjects
 
 /-!
 # Substitution of complete authored contextual values
@@ -11,6 +13,9 @@ lookups. The action preserves independently authored typing and object
 syntax. These laws concern retained values and assignments; they do not
 assert that every authored firing is stable under substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeExecutionFreeExternal
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeExecutionFreeExternal
 
 /-!
 Node-aware destruction projects to logical observation release. The unique
@@ -6,6 +8,8 @@ handle condition is obtained from reached execution scopes, not imposed as a
 new C guard. The resulting world contains only reached scopes. The interface
 therefore revokes observations without introducing an authority premise.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

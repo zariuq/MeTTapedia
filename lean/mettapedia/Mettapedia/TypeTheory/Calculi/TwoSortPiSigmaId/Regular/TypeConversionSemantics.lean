@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.PresheafNormalization
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.PresheafNormalization
 
 /-!
 # Formed type conversion in the regular source representation
@@ -9,6 +11,9 @@ the actual term and is compatible with substitution. This realizes the
 existing regular conversion rule; it does not reflect conversion into raw
 type equality or add propositional identity elimination.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.SyntacticCwf
 

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassFamilyDescent
-import Mettapedia.TypeTheory.DisplayedPresheafPi
-import Mathlib.CategoryTheory.Category.Preorder
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassFamilyDescent
+public import Mettapedia.TypeTheory.DisplayedPresheafPi
+public import Mathlib.CategoryTheory.Category.Preorder
 
 /-!
 # Contextual material maps without choosing observation representatives
@@ -15,6 +17,9 @@ The decoder, displayed action, section equivalence, native comparison, and
 comprehension map use no choice. The final CwF wrappers additionally inherit
 the existing host reindexing and right-Kan product dependencies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -616,7 +621,7 @@ theorem sourceFibreEquiv_value (point : source.Elements) (member : PowerMemberCl
       ((classElements source target observation).obj point)).apply_symm_apply _)).trans
         (identify_value _ _ _ _ _)
 
-private def conjugateFamily {D : Type*} [Category D] (family : D ⥤ Type u)
+def conjugateFamily {D : Type*} [Category D] (family : D ⥤ Type u)
     (fibres : D → Type u) (identify : ∀ point, fibres point ≃ family.obj point) : D ⥤ Type u where
   obj := fibres
   map {first second} step := TypeCat.ofHom

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCountedTypes
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipDetermined
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCountedTypes
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipDetermined
 
 /-!
 # Formers decided by the counts of the members' types
@@ -21,6 +23,9 @@ Each former is shown to be decided by the counts of the members' types up to a c
   put in place of `x` has the same counts, or already contains `y`.
 - Counts for a larger closure decide counts for a smaller one, at any cap up to theirs (`countOf_sublist`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

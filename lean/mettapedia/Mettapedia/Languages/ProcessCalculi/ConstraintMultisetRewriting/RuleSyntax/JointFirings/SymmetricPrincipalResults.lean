@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricFiringResults
-import Mettapedia.Logic.LP.MutualListInstantiation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricFiringResults
+public import Mettapedia.Logic.LP.MutualListInstantiation
 
 /-!
 # Principal CMR result readouts are variants over the source interface
@@ -9,6 +11,8 @@ after-tells admission. An accepted principal answer is applied to every
 source-mentioned term and every produced label in one shared interface.
 Names are recovered from actual factor substitutions, not assumed equal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

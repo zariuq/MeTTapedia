@@ -1,8 +1,19 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CollectedOnceQuerySource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedOnceQueryExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CollectedOnceQuerySource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CollectedOnceQuerySource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedOnceQueryExecution
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedOnceQueryExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.EagerDFSStreaming
+public meta import Mettapedia.Languages.MeTTa.PeTTa.EagerDFSStreaming
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.LiteralQuerySource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.LiteralQuerySource
 
 /-! Source-level controls retain inherited bindings and distinguish a copied
 singleton, an empty collection, refusal, duplicates and a paused caller. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.NaturalConstructorCases
-import Mettapedia.Logic.HOL.SuccessorOrderCoverage
-import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
+module
+
+public import Mettapedia.Logic.HOL.NaturalConstructorCases
+public import Mettapedia.Logic.HOL.SuccessorOrderCoverage
+public import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
 
 /-!
 # Exact addresses of unit-length position segments
@@ -11,6 +13,9 @@ premises. Reading a position below one uses the explicit Peano evidence.
 These retained equations identify the leading and trailing scalar fields of
 a mixed vector layout without assuming the desired address equalities.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

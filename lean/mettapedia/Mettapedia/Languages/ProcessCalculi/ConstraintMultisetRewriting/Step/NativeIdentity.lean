@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeTransport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceGenericWeak
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeTransport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceGenericWeak
 
 /-!
 # Identity of renamed native states
@@ -24,6 +26,8 @@ Step bisimilarity is not stated here: the races layer's multi-firing steps are w
 independent firings, and independence is defined through a residual of the step's transport, which
 the native step does not have yet.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeOccursLoop
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeOccursLoop
 
 /-!
 # Shared checked entry for left and right native bindings
@@ -8,6 +10,9 @@ variable. The shared block reads the scratch pointer and capacity
 from the frame, checks the unscaled target, and initializes an
 empty mark prefix. A capacity refusal touches no memory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

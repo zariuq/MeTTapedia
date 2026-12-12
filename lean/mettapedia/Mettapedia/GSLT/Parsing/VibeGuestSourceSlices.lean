@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.Parsing.SourceCharacterViews
+module
+
+public import Mettapedia.GSLT.Parsing.SourceCharacterViews
 
 /-! Character slices of the authored VibeITP guest source. The cuts refine
 both the binary reader and the operational reader's source views. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.VibeGuestSourceSlices
 

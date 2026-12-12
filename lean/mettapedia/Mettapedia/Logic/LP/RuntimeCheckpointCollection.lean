@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.RuntimeCheckpointPacking
+module
+
+public import Mettapedia.Logic.LP.RuntimeCheckpointPacking
 
 /-!
 # Protecting source retry history in a collection
@@ -10,6 +12,9 @@ generational barrier, which still covers current old-to-young edges.
 The decoded collection enters the same source retry on the
 transported checkpoint and floor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

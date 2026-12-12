@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverProbePullback
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverProbePullback
 
 /-!
 # Regression checks for PNP Kpoly finite-cover injective factor-through pullbacks
 
 Regression anchors for injectively realized probes transported through factor maps with right inverses.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

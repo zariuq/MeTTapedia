@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalGuards
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Exactness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalGuards
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Exactness
 
 /-!
 # Original guard observations regress through a known occurrence update
@@ -15,6 +17,8 @@ native expression and query-admission bridge remain separate obligations;
 this module supplies neither a total higher-order matcher nor an algorithm
 for deciding arbitrary all-future guards.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

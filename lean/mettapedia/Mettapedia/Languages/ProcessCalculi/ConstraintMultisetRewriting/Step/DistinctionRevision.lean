@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionMinimization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DistinctionMinimization
 
 /-!
 # Behaviour-preserving revision on the transform step
@@ -13,6 +15,8 @@ Every run that interleaves actions and admitted revisions has a run of the
 original machine with the same visible action word and final reading.
 This uses branching equivalence of the machine before revision is enabled.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

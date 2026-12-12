@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassMembers
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedMemberGraphs
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassMembers
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentedMemberGraphs
 
 /-!
 # Small actual material witnesses of discrete identity
@@ -9,6 +11,8 @@ graph has a small occurrence-class member carrier. Explicit encode/decode
 maps and inverse laws represent endpoint equality without selecting a graph
 occurrence or increasing the bound of a displayed presheaf fibre.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

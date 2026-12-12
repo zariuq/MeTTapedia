@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CompiledTwoSidedHeadProgram
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompiledTwoSidedHeadProgram
 
 /-!
 # Destination passing at activation
@@ -92,6 +94,8 @@ Relational occurrences in heads, handoffs, costs, and conformance of the C code:
 this is a model, not a verified translation.  The model keeps the binding after a
 let's value, which the C does not emit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

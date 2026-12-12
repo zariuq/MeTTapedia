@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.ConstructorScan
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.ConstructorControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.ConstructorScan
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.ConstructorControls
 
 /-! Complete queued-state controls for one retained constructor inspection. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -14,10 +18,14 @@ open BagNormalForm.WithAuthoredEquations.AlgebraFocus.RecursiveView
 open Retained RetainedWire
 open InferenceCettaWire.AuthoredRule (typeTerm)
 
-private abbrev valueType := ConstructorTyping.Controls.valueType
-private abbrev atomRow := ConstructorTyping.Controls.atomRow
-private abbrev boxRow := ConstructorTyping.Controls.constructorRow
-private abbrev bagRow := ConstructorTyping.Controls.bagRow
+protected abbrev valueType := ConstructorTyping.Controls.valueType
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.RetainedConstructors.Controls (valueType)
+protected abbrev atomRow := ConstructorTyping.Controls.atomRow
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.RetainedConstructors.Controls (atomRow)
+protected abbrev boxRow := ConstructorTyping.Controls.constructorRow
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.RetainedConstructors.Controls (boxRow)
+protected abbrev bagRow := ConstructorTyping.Controls.bagRow
+open Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.RetainedConstructors.Controls (bagRow)
 
 def carrierRow : GrammarRule :=
   {label := "Parallel", category := "Value",

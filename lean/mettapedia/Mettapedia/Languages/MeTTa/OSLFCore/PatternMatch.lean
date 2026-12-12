@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Bindings
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Bindings
+public meta import Mettapedia.Languages.MeTTa.OSLFCore.Bindings
 
 /-!
 # Executable two-way unification prototype
@@ -19,6 +22,9 @@ judgments must not use these examples as such evidence.
 * Meta-MeTTa paper: pattern matching semantics
 * Hyperon Experimental Spec: `unify` operation
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.OSLFCore
 

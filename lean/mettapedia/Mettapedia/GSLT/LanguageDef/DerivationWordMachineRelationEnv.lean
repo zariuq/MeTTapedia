@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.DerivationCheckMachineBinary
-import Mettapedia.GSLT.LanguageDef.DerivationWordMachineLanguageDef
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Std.Data.String.ToInt
+module
+
+public import Mettapedia.GSLT.LanguageDef.DerivationCheckMachineBinary
+public import Mettapedia.GSLT.LanguageDef.DerivationWordMachineLanguageDef
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Std.Data.String.ToInt
+import Std.Data.String.ToNat
+import all Init.Data.Repr
+import all Init.Data.String.Basic
 
 /-!
 # Executable relation host for the derivation-word machine
@@ -18,6 +23,9 @@ corresponding relation has no successful row or returns an explicit resource
 fault.  The local inference decision remains wholly owned by `Services.infer`;
 this module contains no TPTP rule names or proof-search policy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -347,7 +355,7 @@ def decodeFormulas? (host :
 def linkPattern (linked : Bool) : Pattern :=
   if linked then a "dcm:linked" else a "dcm:unlinked"
 
-private def decodeLink? : Pattern → Option Bool
+def decodeLink? : Pattern → Option Bool
   | .apply "dcm:linked" [] => some true
   | .apply "dcm:unlinked" [] => some false
   | _ => none

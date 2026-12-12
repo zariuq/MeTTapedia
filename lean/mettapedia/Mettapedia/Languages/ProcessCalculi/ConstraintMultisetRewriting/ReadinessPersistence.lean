@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardFreeProcessOrders
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CheckStability
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.FairRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardFreeProcessOrders
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CheckStability
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.FairRuns
 
 /-!
 # Exact readiness persistence under equation refinement
@@ -12,6 +14,8 @@ for a firing already valid in the earlier configuration. Entailed added
 equations give a useful stronger sufficient condition without making a
 new binding. No scheduler or wake-index adequacy is assumed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

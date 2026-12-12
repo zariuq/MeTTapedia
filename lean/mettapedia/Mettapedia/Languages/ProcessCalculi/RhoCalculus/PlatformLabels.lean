@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.Logic.BagRelativePushout
-import Mettapedia.GSLT.Logic.IPOBox
-import Mettapedia.OSLF.Framework.ObserverReconstruction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformPresentation
+module
 
+public import Mettapedia.GSLT.Logic.BagRelativePushout
+import all Mettapedia.GSLT.Logic.BagRelativePushout
+public import Mettapedia.GSLT.Logic.IPOBox
+import all Mettapedia.GSLT.Logic.IPOBox
+public import Mettapedia.OSLF.Framework.ObserverReconstruction
+import all Mettapedia.OSLF.Framework.ObserverReconstruction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformPresentation
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformPresentation
 /-!
 # Item two on the platform: least labels, and the congruence
 
@@ -42,6 +47,9 @@ of it, and congruence under output-payload contexts and under input prefixes is
 neither obtained here nor claimed.  Reaching them needs a context category with
 more than one object.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

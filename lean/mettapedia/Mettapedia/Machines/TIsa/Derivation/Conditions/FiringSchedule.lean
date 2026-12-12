@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringCursor
-import Mettapedia.GSLT.Contracts.OccurrenceObservers
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringCursor
+public import Mettapedia.GSLT.Contracts.OccurrenceObservers
 
 /-!
 # The same sequence of publications after specialization
@@ -9,6 +11,9 @@ prepared changes. This driver accepts a sequence of those decisions and records 
 per publication, never one per administrative transition. It retains unanswered and unauthorized
 decisions at their boundaries, and reports exhaustion for an unfunded publication.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

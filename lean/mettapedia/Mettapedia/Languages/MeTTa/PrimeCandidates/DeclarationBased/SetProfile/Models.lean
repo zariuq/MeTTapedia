@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SetProfile.Basic
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SetProfile.Basic
 
 /-!
 # Models of the `set:` profile and source-level controls
@@ -19,6 +21,9 @@ those facts, whatever the proof term.
 * Conversion articles preserve denotation, so an article relating
   `add zero (suc k)` to `suc (suc (add zero k))` does not exist.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedNamed
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedAllocation
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingNotSignatureMap
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedNamed
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedAllocation
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingNotSignatureMap
+
+@[expose] public section
 
 /-!
 # Controls for scoped rho servers and dynamic allocation
@@ -29,14 +33,14 @@ open Mettapedia.Languages.ProcessCalculi.RhoCalculus
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
 
-private def replyBody : Process := .output "r" "answer"
-private theorem replyBody_free : RestrictionFree replyBody := trivial
+def replyBody : Process := .output "r" "answer"
+theorem replyBody_free : RestrictionFree replyBody := trivial
 
-private def replyServer : Pattern :=
+def replyServer : Pattern :=
   namedServer replyBody_free "self" "service" "r" "ns" "value"
 
-private def requestTo (reply : String) : Pattern := send (.fvar "service") (.apply "PDrop" [.fvar reply])
-private def responseTo (reply : String) : Pattern := send (.fvar reply) (.apply "PDrop" [.fvar "answer"])
+def requestTo (reply : String) : Pattern := send (.fvar "service") (.apply "PDrop" [.fvar reply])
+def responseTo (reply : String) : Pattern := send (.fvar reply) (.apply "PDrop" [.fvar "answer"])
 
 /-- Two different request payloads produce two different reply destinations,
 with the same server retained after both activations. -/
@@ -72,10 +76,10 @@ theorem two_requests_retain_server :
   have secondAligned := secondFramed.transport sourcePermutation targetPermutation
   exact ⟨reducesN_concat firstFramed secondAligned⟩
 
-private def allocatorSelf := atomicChannel "allocator-code"
-private def allocatorState := atomicChannel "allocator-state"
-private def allocatorRequest := atomicChannel "allocate"
-private def allocatorReply := atomicChannel "allocation-reply"
+def allocatorSelf := atomicChannel "allocator-code"
+def allocatorState := atomicChannel "allocator-state"
+def allocatorRequest := atomicChannel "allocate"
+def allocatorReply := atomicChannel "allocation-reply"
 
 /-- Allocating and receiving a name puts that very structured name in the
 client's running output subject and retains the next token. -/

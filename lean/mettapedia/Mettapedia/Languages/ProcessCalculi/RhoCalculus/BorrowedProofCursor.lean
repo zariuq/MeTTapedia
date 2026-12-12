@@ -1,6 +1,59 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.NativeKernel
-import Mettapedia.OSLF.NativeTypes.Certificates.DerivationGraph
-import Mettapedia.Logic.DerivationGraph.CheckedCursor
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.NativeKernel
+public import Mettapedia.OSLF.NativeTypes.Certificates.DerivationGraph
+public import Mettapedia.Logic.DerivationGraph.CheckedCursor
+
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.NativeKernel
+import all Mettapedia.OSLF.NativeTypes.Certificates.DerivationGraph
+import all Mettapedia.Logic.DerivationGraph.CheckedCursor
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.NativeFormation
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.NativeEvidence
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitutionEvidence
+import all Mettapedia.OSLF.NativeTypes.Certificates.Shared.Emission
+import all Mettapedia.Logic.DerivationGraph
+import all Mettapedia.Logic.DerivationGraph.BorrowedCursor
+import all Mettapedia.OSLF.MeTTaIL.DerivedPresentationSyntax
+import all Mettapedia.OSLF.MeTTaIL.ScopedPattern
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.StructuralCongruence
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
+import all Mettapedia.OSLF.NativeTypes.Certificates.FiniteTree
+import all Mettapedia.GSLT.LanguageDef.SemanticService
+import all Mettapedia.OSLF.Syntax.FiniteRuleProofData
+import all Mettapedia.GSLT.LanguageDef.CertificateDataEncoding
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+import all Mettapedia.Machines.Cursor.Protocol
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedSemanticSubstitution
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalMatch
+import all Mettapedia.OSLF.NativeTypes.Certificates.Shared.Cache
+import all Mettapedia.Logic.Derivation
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Div.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.List.Basic
+import all Init.Data.List.Impl
+import all Init.Data.List.TakeDrop
+import all Init.Data.List.Sort.Basic
+import all Init.Data.List.Sort.Impl
+import all Init.Data.String.Basic
+import all Init.Data.String.Legacy
+import all Init.Data.String.Decode
+import all Init.Data.String.Slice
+import all Init.Data.String.Search
+import all Init.Data.String.Pattern.String
+import all Init.Data.ByteArray.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Bool
+
+import all Mathlib.Data.Nat.Pairing
+import all Mathlib.Data.List.Sort
+
+public section
 
 /-!
 # Borrowed proof rows for the original rho evidence presentation
@@ -102,14 +155,14 @@ theorem admitRoot_exact {source : Store} (cursor : Cursor source)
   | none => simp
   | some actual =>
       by_cases admitted : checkAdmission context sort actual = true
-      · simp only [Option.bind_some, if_pos admitted]
+      · simp only [Option.bind_some, ite_eq_left admitted]
         constructor
         · intro equal
           have same := Option.some.inj equal
           subst goal
           exact ⟨rfl, (NativeKernel.checkAdmission_exact context sort actual).mp admitted⟩
         · exact And.left
-      · simp only [Option.bind_some, if_neg admitted]
+      · simp only [Option.bind_some, ite_eq_right admitted]
         constructor
         · intro impossible
           cases impossible
@@ -165,7 +218,7 @@ def repeatedStore : Store :=
     | 20 => some ⟨.structural zero zero, .structuralTrans zero zero zero, [9, 9], 20⟩
     | _ => none⟩
 
-private def checkedRoot (source : Store) (schedule : List Nat) (context : Context)
+def checkedRoot (source : Store) (schedule : List Nat) (context : Context)
     (sort : SourceSort) (address : Nat) : Option Judgment := do
   let cursor ← (begin source).advance schedule
   (admitRoot cursor context sort address).map CheckedClaim.judgment

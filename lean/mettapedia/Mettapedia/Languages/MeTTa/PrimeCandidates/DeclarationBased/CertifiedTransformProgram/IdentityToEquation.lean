@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Controls
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Controls
 
 /-!
 # Equations and identities in the certified-transform program
@@ -17,6 +19,9 @@ it with identity types.
   reads equations as identity types, and there the translated source proof is
   identity evidence at every index.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

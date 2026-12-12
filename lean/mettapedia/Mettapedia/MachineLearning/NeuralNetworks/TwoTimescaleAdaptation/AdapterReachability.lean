@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.RankReachability
-import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.OnlineRegret
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.RankReachability
+public import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.OnlineRegret
 
 /-!
 # Frozen-parent adapter reachability
@@ -14,6 +16,8 @@ The final bridge reuses the existing operational rank-factorization theorem for
 matrix-valued adapter effects.  No claim is made beyond the Jacobian-local
 scope for a nonlinear trained network.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation
 

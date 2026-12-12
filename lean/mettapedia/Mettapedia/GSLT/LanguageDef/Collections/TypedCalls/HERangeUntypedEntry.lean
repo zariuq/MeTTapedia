@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSuperposeSource
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeEquationFrontiers
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceProtocol
-import Mettapedia.Languages.MeTTa.HE.ArgumentAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSuperposeSource
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeEquationFrontiers
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceProtocol
+public import Mettapedia.Languages.MeTTa.HE.ArgumentAdmission
 
 /-!
 # Actual untyped entry into the authored range equations
@@ -10,6 +12,8 @@ The head and operands follow the existing tuple fallback, including the real
 addition in a recursive call. Only the reached ground equation-call derivation
 is supplied by recursive induction; the authored call is not replaced by it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -224,7 +228,7 @@ theorem empty_atom_for (ports : Ports) (policy : Policy) (before : Frame)
     (live : List Atom) (scope : List String) (expected : Atom)
     (notAtom : expected ≠ Atom.atomType) (notExpression : expected ≠ Atom.expressionType) :
     Stateful.AtomRel ports.environment space () live scope HERangeEquationFrontiers.emptyCall expected before
-      [(.symbol "Empty", before)] () (policy := policy) := by
+      [(.symbol "Empty", HEAliasExplicitFrames.explicitFrame before)] () (policy := policy) := by
   have tuple : Stateful.TupleRel ports.environment space () (expected :: live) scope [.symbol "empty"] before
       [(HERangeEquationFrontiers.emptyCall, before)] () (policy := policy) := by
     simpa [Completed.tupleSingleton, HERangeEquationFrontiers.emptyCall, HERangeSourceProgram.emptyPattern, Entry.Value.ofAtom,
@@ -232,7 +236,7 @@ theorem empty_atom_for (ports : Ports) (policy : Policy) (before : Frame)
       (Stateful.TupleRel.singleton (symbol_undefined_of_query ports.environment space () policy before (expected :: live) scope "empty"
         (by decide) (by simpa only [ports.view] using ports.undefinedHead _ before "empty" (Or.inr rfl))))
   have result := atom_of_call_in ports.environment space () policy before live scope "empty" [] HERangeEquationFrontiers.emptyCall expected
-    [(.symbol "Empty", before)] (by decide) notAtom notExpression rfl (by simpa only [ports.view] using ports.undefinedHead _ before "empty" (Or.inr rfl)) tuple
+    [(.symbol "Empty", HEAliasExplicitFrames.explicitFrame before)] (by decide) notAtom notExpression rfl (by simpa only [ports.view] using ports.undefinedHead _ before "empty" (Or.inr rfl)) tuple
     (HERangeEquationFrontiers.empty_call_in ports.environment ports.view ports.dispatch policy before live scope expected)
     (by intro row member; cases List.mem_singleton.mp member; exact .empty)
   simpa [HERangeEquationFrontiers.emptyCall, HERangeSourceProgram.emptyPattern, Entry.Value.ofAtom] using result
@@ -241,7 +245,7 @@ theorem empty_atom (minimal : Minimal.Services) (policy : Policy) (before : Fram
     (live : List Atom) (scope : List String) (expected : Atom)
     (notAtom : expected ≠ Atom.atomType) (notExpression : expected ≠ Atom.expressionType) :
     Stateful.AtomRel (environment minimal) space () live scope HERangeEquationFrontiers.emptyCall expected before
-      [(.symbol "Empty", before)] () (policy := policy) :=
+      [(.symbol "Empty", HEAliasExplicitFrames.explicitFrame before)] () (policy := policy) :=
   empty_atom_for (HERangeSourceProtocol.historical minimal) policy before live scope expected notAtom notExpression
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeUntypedEntry

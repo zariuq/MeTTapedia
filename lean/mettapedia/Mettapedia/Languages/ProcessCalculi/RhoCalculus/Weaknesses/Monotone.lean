@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.WholeSpaceConditions
+module
+
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.WholeSpaceConditions
 
 /-!
 # In rho, a neighbour can only add behaviour
@@ -27,6 +29,8 @@ What the theorem does not exclude: an encoding that keeps the whole configuratio
 (`ConsensusNumbers.Controls.whole_configuration_encoding`), which gives up running a space one
 part at a time.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeSpineLinearization
-import Mettapedia.Languages.Agda.Structural.AdministrativeBinderPreservationControls
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeSpineLinearization
+public import Mettapedia.Languages.Agda.Structural.AdministrativeBinderPreservationControls
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.HornSpecializationBody
+module
+
+public import Mettapedia.GSLT.Parsing.HornSpecializationBody
 
 /-!
 # Semantic specialization heads are exhaustively enumerable
@@ -8,6 +10,8 @@ specialization to the finite, apart-renamed head enumerator.  It establishes
 that head discovery depends only on the admitted program and unification
 semantics, not on an operational specialization certificate.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.HornSemanticEnumeration
 

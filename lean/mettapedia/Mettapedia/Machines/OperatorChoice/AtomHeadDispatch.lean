@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
-import Mathlib.Data.List.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
+public import Mathlib.Data.List.Basic
 
 /-!
 # General head equations as function definitions or rewrite rules
@@ -15,6 +17,8 @@ list-view unifier, fresh extra right-hand-side variables, recursive evaluation,
 typed admission, effects or native representation. In particular, equality of
 successful firings does not establish equality of the complete observations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

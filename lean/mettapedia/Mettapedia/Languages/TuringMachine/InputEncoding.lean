@@ -1,6 +1,11 @@
-import Mettapedia.Languages.TuringMachine.PartrecBridge
-import Mettapedia.Computability.KolmogorovComplexity.SelfDelimitingCode
-import Mettapedia.OSLF.MeTTaIL.UnaryNumeralCode
+module
+
+public import Mettapedia.Languages.TuringMachine.PartrecBridge
+public import Mettapedia.Computability.KolmogorovComplexity.SelfDelimitingCode
+public import Mettapedia.OSLF.MeTTaIL.UnaryNumeralCode
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -8,7 +13,7 @@ namespace Mettapedia.Languages.TuringMachine.InputEncoding
 
 open Turing Turing.ToPartrec
 
-private def bitSymbol (digit : Nat) : PartrecToTM2.Γ' :=
+def bitSymbol (digit : Nat) : PartrecToTM2.Γ' :=
   if digit = 1 then .bit1 else .bit0
 
 private theorem trPosNum_digits (number : PosNum) :

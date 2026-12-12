@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ProofRelevantTranslationDependentAction
-import Mettapedia.GSLT.LanguageDef.CalculusAsLanguage
+module
+
+public import Mettapedia.TypeTheory.ProofRelevantTranslationDependentAction
+public import Mettapedia.GSLT.LanguageDef.CalculusAsLanguage
 
 /-!
 # Checked calculus derivations as proof-relevant GSLT histories
@@ -16,6 +18,9 @@ the sequential path length is exactly the number of primitive rule nodes.
 The construction is calculus-generic: it assumes neither Horn clauses nor a
 particular object logic.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Logic
 set_option autoImplicit false

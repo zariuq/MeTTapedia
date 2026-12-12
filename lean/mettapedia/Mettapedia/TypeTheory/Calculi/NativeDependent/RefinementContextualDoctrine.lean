@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualQuantifierSubstitution
-import Mettapedia.TypeTheory.ContextualPredicateCapabilities
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualQuantifierSubstitution
+public import Mettapedia.TypeTheory.ContextualPredicateCapabilities
 
 /-!
 # The generated source predicate doctrine
@@ -8,6 +10,8 @@ The actual quotient CwF supplies a local predicate doctrine. Its Heyting
 action, both display adjunctions and quantifier base change are instantiated
 by the constructions earned from generated judgments.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

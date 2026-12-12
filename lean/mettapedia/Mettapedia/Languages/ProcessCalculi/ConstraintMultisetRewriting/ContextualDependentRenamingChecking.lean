@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRenamingConversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRenamingConversion
 
 /-!
 # Executable synthesis and checking commute with context embeddings
@@ -14,6 +16,8 @@ executable bidirectional checker behaves the same on renamed inputs at every bud
 No universe level is changed by a renaming, so two type formations related by an embedding
 compute syntactically equal levels.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

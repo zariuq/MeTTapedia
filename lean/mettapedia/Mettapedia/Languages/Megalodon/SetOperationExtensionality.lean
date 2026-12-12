@@ -1,6 +1,10 @@
-import Mettapedia.Languages.Megalodon.SetOperationSemantics
-import Mettapedia.Languages.Megalodon.ProofCompilation
-import Mettapedia.Languages.Megalodon.NormalizationTermination
+module
+
+public import Mettapedia.Languages.Megalodon.SetOperationSemantics
+public import Mettapedia.Languages.Megalodon.ProofCompilation
+public import Mettapedia.Languages.Megalodon.NormalizationTermination
+
+@[expose] public section
 
 /-!
 # Scoped extensionality in the common material Megalodon profile
@@ -381,3 +385,5 @@ theorem negated_selfMember_refused (instances : List (Ty Base × Ty Base))
 #print axioms normalizeTerm_meaning
 
 end Mettapedia.Languages.Megalodon.SetOperationExtensionality
+
+end

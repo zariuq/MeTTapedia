@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightLocatedAdequacy
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceAuthorityControls
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightLocatedAdequacy
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceAuthorityControls
 
 /-!
 # HOL protected-publication controls and exact hypothesis boundaries
@@ -10,6 +12,9 @@ hypothesis-freshness condition and ASSUME's Boolean-type condition. Generic
 physical controls separately reject public-space premises, forged activation
 outputs, and unauthorized client publication.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

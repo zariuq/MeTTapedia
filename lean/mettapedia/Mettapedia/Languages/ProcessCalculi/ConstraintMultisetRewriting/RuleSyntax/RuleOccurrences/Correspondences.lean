@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Program
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.DerivedCongruent
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Congruence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.TransitionMaps
-import Mettapedia.GSLT.Core.OperationalReadback
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Program
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.DerivedCongruent
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Congruence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.TransitionMaps
+public import Mettapedia.GSLT.Core.OperationalReadback
 
 /-!
 # Results of this folder as operational correspondences
@@ -12,8 +14,8 @@ so that every step of the target, from a related state, is no step or one step o
 every step of the source is a path of the target. A transition relation is a theory with discrete
 equations (`TransitionMaps.theoryOf`).
 
-* **`programCorrespondence`** (the step of a program). Source: the step of `P ∪ Q`. Target: the
-  candidate with ambient program `P`. A state is related to the candidate state that holds the rules
+* **`programCorrespondence`** (the step of a program). Source: the step of `P + Q`. Target: the
+  candidate with the rules of the ambient program `P`. A state is related to the candidate state that holds the rules
   of `Q` persistently beside it (`holding`). Each step is one step, both ways. So a property of the
   rows and the knowledge is reached by a run of one exactly when it is reached by a run of the other
   (`program_reachable_iff`, by the general `reachable_iff`).
@@ -31,6 +33,9 @@ Over first-order atoms: `Atoms.chainCorrespondence` and `Atoms.same_barbs_token`
 reached with the derived link in one firing (`Atoms.three_with_derived`), hence without it
 (`Atoms.three_without_derived`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -68,11 +73,11 @@ variable {Obj : Type uO} {Tm : Obj → Type uT} {Hom : Obj → Obj → Type uH}
   {rules : Finset R} {code : R → Rule Tm}
 
 /-- **The step of a program and the candidate, as an operational correspondence**: a state of the
-step of `P ∪ Q` is related to the candidate state that holds the rules of `Q` persistently, the
-ambient program being `P`. Each step of one is one step of the other. -/
+step of `P + Q` is related to the candidate state that holds the rules of `Q` persistently, the
+ambient rules being those of `P`. Each step of one is one step of the other. -/
 def programCorrespondence (offers : Offers Q rules code) (zone : R → Z) :
-    OperationalCorrespondence (theoryOf (State Tm O) (Succ (step X O E (P ∪ Q)).toStep))
-      (theoryOf (RState Tm O R (Rule Tm) Z) (Succ (rstep X O R E (ofRules Z) P).toStep)) where
+    OperationalCorrespondence (theoryOf (State Tm O) (Succ (step X O E (P + Q)).toStep))
+      (theoryOf (RState Tm O R (Rule Tm) Z) (Succ (rstep X O R E (ofRules Z) P.support).toStep)) where
   related s u := u = holding s rules code zone
   readStep := by
     rintro origin current next rfl moved
@@ -80,7 +85,7 @@ def programCorrespondence (offers : Offers Q rules code) (zone : R → Z) :
     exact .inr ⟨t, step, same⟩
   forward := by
     rintro origin after current rfl moved
-    have step : Succ (rstep X O R E (ofRules Z) P).toStep (holding origin rules code zone)
+    have step : Succ (rstep X O R E (ofRules Z) P.support).toStep (holding origin rules code zone)
         (holding after rules code zone) := (program_eq R X E offers zone origin after).mpr moved
     exact ⟨holding after rules code zone, path_of_run (.single step), rfl⟩
 
@@ -89,9 +94,9 @@ by the candidate.** -/
 theorem program_reachable_iff (offers : Offers Q rules code) (zone : R → Z) (s : State Tm O)
     (φ : State Tm O → Prop) :
     (∃ t : State Tm O,
-        (theoryOf (State Tm O) (Succ (step X O E (P ∪ Q)).toStep)).MultiStep s t ∧ φ t) ↔
+        (theoryOf (State Tm O) (Succ (step X O E (P + Q)).toStep)).MultiStep s t ∧ φ t) ↔
       ∃ u : RState Tm O R (Rule Tm) Z,
-        (theoryOf (RState Tm O R (Rule Tm) Z) (Succ (rstep X O R E (ofRules Z) P).toStep)).MultiStep
+        (theoryOf (RState Tm O R (Rule Tm) Z) (Succ (rstep X O R E (ofRules Z) P.support).toStep)).MultiStep
           (holding s rules code zone) u ∧ φ u.toState := by
   refine (programCorrespondence R X E (P := P) offers zone).reachable_iff φ
     (fun u : RState Tm O R (Rule Tm) Z => φ u.toState) ?_ rfl
@@ -154,7 +159,7 @@ namespace Derived
 
 open OneFrame (Terms frames ext)
 open _root_.Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence
-  (Congruent MayBarb Pattern candidate_congruent reprogram)
+  (Congruent MayBarb Pattern candidate_congruent)
 
 section Link
 
@@ -170,7 +175,7 @@ def derivedCorrespondence {P : Program (Terms T)} {a m b : T}
     (groundA : ∀ σ : S, A.apply σ a = a) (groundM : ∀ σ : S, A.apply σ m = m)
     (groundB : ∀ σ : S, A.apply σ b = b) (first : link a m ∈ P) (second : link m b ∈ P) :
     OperationalCorrespondence
-      (theoryOf (State (Terms T) O) (Succ (step (frames A) O (ext A) (P ∪ {link a b})).toStep))
+      (theoryOf (State (Terms T) O) (Succ (step (frames A) O (ext A) (P + {link a b})).toStep))
       (theoryOf (State (Terms T) O) (Succ (step (frames A) O (ext A) P).toStep)) where
   related s u := Congruent (frames A) O (ext A) (MayBarb (frames A)) ⟨P, s⟩ ⟨P, u⟩
   readStep := by
@@ -182,9 +187,10 @@ def derivedCorrespondence {P : Program (Terms T)} {a m b : T}
       candidate_congruent.reduces congruent (S' := ⟨P, next⟩) ⟨rfl, moved⟩
     obtain ⟨Wprogram, Wstate⟩ := W
     obtain ⟨program, g, admitted, same⟩ := movedW
-    have sameProgram : Wprogram = P := program
+    have sameProgram : P = Wprogram := program.symm
     subst sameProgram
-    exact .inr ⟨Wstate, ⟨reprogram g (Or.inl g.member), admitted, same⟩, relatedW.symm⟩
+    exact .inr ⟨Wstate, ⟨g.relocate (Q := P + {link a b}) ⟨Sum.inl g.site, g.rule_site⟩, admitted, same⟩,
+      relatedW.symm⟩
   forward := by
     intro origin after current related moved
     obtain ⟨v, reachedV, relatedV⟩ :=
@@ -203,7 +209,7 @@ theorem derived_same_barbs {P : Program (Terms T)} {a m b : T}
     (s : State (Terms T) O) (p : Pattern (Terms T)) :
     (∃ t : State (Terms T) O,
         (theoryOf (State (Terms T) O)
-          (Succ (step (frames A) O (ext A) (P ∪ {link a b})).toStep)).MultiStep s t ∧
+          (Succ (step (frames A) O (ext A) (P + {link a b})).toStep)).MultiStep s t ∧
           MayBarb (frames A) p t) ↔
       ∃ u : State (Terms T) O,
         (theoryOf (State (Terms T) O) (Succ (step (frames A) O (ext A) P).toStep)).MultiStep s u ∧
@@ -229,8 +235,8 @@ open _root_.Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Rule
 def chainCorrespondence :
     OperationalCorrespondence (theoryOf (State Tm ℕ) (Succ (step X ℕ E withDerived).toStep))
       (theoryOf (State Tm ℕ) (Succ (step X ℕ E chain).toStep)) :=
-  derivedCorrespondence action (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) (Or.inl rfl)
-    (Or.inr rfl)
+  derivedCorrespondence action (a := c 1) (m := c 2) (b := c 3) (fun _ => rfl) (fun _ => rfl)
+    (fun _ => rfl) ⟨none, rfl⟩ ⟨some PUnit.unit, rfl⟩
 
 /-- From the token, the chain with the derived link and the chain reach the same barbs. -/
 theorem same_barbs_token (p : Pattern Tm) :
@@ -240,16 +246,16 @@ theorem same_barbs_token (p : Pattern Tm) :
       ∃ u : State Tm ℕ,
         (theoryOf (State Tm ℕ) (Succ (step X ℕ E chain).toStep)).MultiStep
           Examples.tokenState u ∧ MayBarb X p u :=
-  derived_same_barbs action (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) (Or.inl rfl)
-    (Or.inr rfl) Examples.tokenState p
+  derived_same_barbs action (a := c 1) (m := c 2) (b := c 3) (fun _ => rfl) (fun _ => rfl)
+    (fun _ => rfl) ⟨none, rfl⟩ ⟨some PUnit.unit, rfl⟩ Examples.tokenState p
 
 /-- **With the derived link, the row `3` is reached in one firing.** -/
 theorem three_with_derived :
     ∃ t : State Tm ℕ,
       (theoryOf (State Tm ℕ) (Succ (step X ℕ E withDerived).toStep)).MultiStep
         Examples.tokenState t ∧ MayBarb X ⟨PUnit.unit, c 3⟩ t :=
-  ⟨(tokenFiring (P := withDerived) 3 (Or.inr rfl)).result X Examples.tokenState,
-    .step ⟨tokenFiring 3 (Or.inr rfl), derived_admitted, rfl⟩ (.refl _),
+  ⟨(tokenFiring (P := withDerived) 3 ⟨Sum.inr PUnit.unit, rfl⟩).result X Examples.tokenState,
+    .step ⟨tokenFiring 3 ⟨Sum.inr PUnit.unit, rfl⟩, derived_admitted, rfl⟩ (.refl _),
     1, by decide, PUnit.unit, Subst.id atoms, Subst.id atoms,
     fun e inside => by
       have equation : e ∈ [(c 1, c 1)] := inside

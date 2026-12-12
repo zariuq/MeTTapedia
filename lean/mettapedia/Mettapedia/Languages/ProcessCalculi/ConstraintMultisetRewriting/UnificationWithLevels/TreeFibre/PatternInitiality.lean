@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.Trimming
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.Trimming
 
 /-!
 # Pattern-covered answers are epimorphisms; the trimming theorem for answers that prune in place
@@ -19,6 +21,9 @@ place breaks that: the pruned unknown `X` is declared again at fewer arguments a
 * **The trimming theorem for patterns** (`initial_of_patternTrimmed`): delete the unknowns the answer does not mention;
   when every unknown it mentions is pattern-covered, the trimmed answer is the initial solution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

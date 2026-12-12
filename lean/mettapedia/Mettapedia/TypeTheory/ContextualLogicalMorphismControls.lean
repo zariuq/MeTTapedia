@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualSumMorphism
-import Mettapedia.TypeTheory.ContextualMarkedTypes
-import Mettapedia.TypeTheory.ContextualSumComprehensionControls
+module
+
+public import Mettapedia.TypeTheory.ContextualSumMorphism
+public import Mettapedia.TypeTheory.ContextualMarkedTypes
+public import Mettapedia.TypeTheory.ContextualSumComprehensionControls
 
 /-!
 # Logical morphism controls with varying families
@@ -11,6 +13,9 @@ domain, a varying second-component type, and a motive depending on both
 witnesses. A negative pair constructor records why formation preservation
 cannot replace term-constructor preservation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

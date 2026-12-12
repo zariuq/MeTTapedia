@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntax
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntax
 
 /-!
 # Reflection of complete codes under injective primitive renaming
@@ -9,6 +11,8 @@ proof retains the embedded arrows in equalizers and every annotation and
 candidate in an equalizer lift. It concerns raw codes; it does not assert
 faithfulness of the category obtained by adding equation declarations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

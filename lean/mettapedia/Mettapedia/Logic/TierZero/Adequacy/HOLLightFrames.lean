@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightTransport
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightTransport
 
 /-! # Compiling a HOL proof graph to executable Tier-0 frames
 
@@ -6,6 +8,9 @@ The compiler resolves every parent occurrence in an earlier block, including
 duplicates. It checks every source row, then emits calls for the selected root.
 A shared parent is expanded for each use on the uncached frame machine.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLLightTransport

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.EveryControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.EveryControls
 
 /-!
 # A maximal bag of matches
@@ -19,6 +21,8 @@ Keys must be distinct for the notion to exist at all: a rule that only reads can
 times on one match in one bag (`EveryControls.twice_admitted`), so without distinct keys a bag of a reading
 rule always has a larger one.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -81,14 +85,14 @@ theorem lone_admitted {W : Finset ℕ} (present : 0 ∈ W) (fresh : 10 ∉ W) :
     Bag.Admits X (tokensAt W) lone :=
   (Bag.admits_single X (tokensAt W) (takeAt 0 10)).mpr (takeAt_admitted present fresh)
 
-/-- **The key of every member of a jointly admitted bag of the program**: the rule, one present token,
-no read. -/
+/-- **The key of every member of a jointly admitted bag of the program**: the one site, one present
+token, no read. -/
 theorem member_key {W : Finset ℕ} {f : Bag ℕ E tokens PUnit.unit}
     (admitted : Bag.Admits X (tokensAt W) f) {m : Member ℕ E tokens f.ext} (inside : m ∈ f.members) :
-    ∃ o ∈ W, m.key = (Examples.consume, [o], []) := by
+    ∃ o ∈ W, m.key = (PUnit.unit, [o], []) := by
   obtain ⟨⟨-, -, -, lengths⟩, enabled, -, -⟩ := admitted
   obtain ⟨takeLength, readLength, -, -⟩ := lengths m inside
-  have isConsume : m.rule = Examples.consume := m.member
+  have isConsume : m.rule = Examples.consume := Program.mem_singleton.mp m.member
   rw [isConsume] at takeLength readLength
   obtain ⟨o, takenEq⟩ := List.length_eq_one_iff.mp
     (show m.selection.taken.length = 1 from takeLength.symm)
@@ -99,8 +103,9 @@ theorem member_key {W : Finset ℕ} {f : Bag ℕ E tokens PUnit.unit}
     exact List.mem_cons_self
   refine ⟨o, enabled.taken_subset
     (List.mem_toFinset.mpr (List.mem_flatMap.mpr ⟨m, inside, isTaken⟩)), ?_⟩
-  show (m.rule, m.selection.taken, m.selection.read) = (Examples.consume, [o], [])
-  rw [isConsume, takenEq, readEq]
+  show (m.site, m.selection.taken, m.selection.read) = (PUnit.unit, [o], [])
+  rw [takenEq, readEq]
+  rfl
 
 /-- **With one token, the bag that takes it is maximal.** -/
 theorem lone_maximal : Bag.AdmitsMaximal X (tokensAt {0}) lone := by
@@ -123,7 +128,7 @@ theorem lone_not_maximal :
   have same : (takeAt 1 11).key = (takeAt 0 10).key :=
     List.mem_singleton.mp (show (takeAt 1 11).key ∈ [(takeAt 0 10).key] from inside)
   have differ : ([1] : List ℕ) ≠ [0] := by decide
-  exact differ (congrArg (fun k : Rule Tm × List ℕ × List ℕ => k.2.1) same)
+  exact differ (congrArg (fun k : tokens.Site × List ℕ × List ℕ => k.2.1) same)
 
 end MaximalControls
 

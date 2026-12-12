@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Waves
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.BorrowedSteps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Waves
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.BorrowedSteps
 
 /-!
 # The fragment that inherits deadlock freedom
@@ -76,6 +78,8 @@ The bag rules and keeping rules here are the positive rules of `OccurrenceCommit
 (`BagRule.toRule`, `KeepRule.toRule`), and their steps are its reductions (`bagStep_iff_reduces`,
 `keepStep_iff_reduces`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyComparison
-import Mettapedia.TypeTheory.ContextualSmallFamilyComprehension
-import Mettapedia.TypeTheory.ContextualSmallFamilyIdentity
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyComparison
+public import Mettapedia.TypeTheory.ContextualSmallFamilyComprehension
+public import Mettapedia.TypeTheory.ContextualSmallFamilyIdentity
 
 /-!
 # Substitution of actual attached material families
@@ -11,6 +13,9 @@ complete section decoders commute. An independent full-future matching
 compares the two material carriers using their actual body readings.
 The authored diagrams need not be equal.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

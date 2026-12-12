@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualAuthoredMaterialCwf
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualAuthoredMaterialCwf
 
 /-!
 # Recursive constructive generation of authored material families
@@ -16,6 +18,9 @@ Collection construction. This generated interpretation does not classify
 all arbitrary wider presheaves or assert unrestricted same-level material
 Collection or a powerclass fixed point.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

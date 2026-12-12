@@ -1,6 +1,8 @@
-import Mathlib.Data.UInt
-import Init.Data.SInt.Lemmas
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.UInt
+public import Init.Data.SInt.Lemmas
+public import Mathlib.Tactic
 
 /-!
 # Exact scalar observations of unsigned index words
@@ -14,6 +16,8 @@ and the small/large atom distinction. No floating conversion is involved.
 This models the representation choice and machine-integer cast, not native
 allocation, decimal parsing or the implementation of the callback itself.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

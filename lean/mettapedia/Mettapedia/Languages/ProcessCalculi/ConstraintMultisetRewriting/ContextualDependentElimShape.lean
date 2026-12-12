@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentElimRelUnder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentElimRelUnder
 
 /-!
 # Typed elimination spines of one shape always have a reading
@@ -16,6 +18,9 @@ involved; the reading exists for every typed pair of the shape. Conversely every
 **Controls.** Two different locals do not have the shape, and neither do spines of one local with eliminations of
 different shapes (`SameSpines` is `False` there by definition; `sameSpines_shapes`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedNormalization
-import Mettapedia.GSLT.LanguageDef.Cost.SignatureSyntax
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedNormalization
+public import Mettapedia.GSLT.LanguageDef.Cost.SignatureSyntax
 
 /-!
 # Exact stability of decoder-admitted literal signature keys
@@ -9,6 +11,9 @@ commitments to finite key trees. The wrapped quote/drop normalizer and
 receiver substitution preserve every accepted literal key. This is not a
 monoid quotient and does not cover arbitrary raw typing derivations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

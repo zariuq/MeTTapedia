@@ -1,6 +1,11 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessRules
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessRules
 
 /-! # Recognizing source equality directly in the native graph -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight HOLNativeTermGraph HOLNativeInference Compiler

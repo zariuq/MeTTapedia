@@ -1,8 +1,13 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeReachable
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeReachable
 
 /-! Address-only simultaneous substitutions on a topologically ordered HOL
 graph. Each original row is visited once. Substitutions retain the first
 applicable source maplet and never recurse into a replacement. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeInference

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
 
 /-!
 # The configured depth guard at source entry
@@ -8,6 +10,9 @@ expression. A `metta` head produces a language diagnostic; an empty
 expression has no head to inspect. A finished child bypasses the
 inspection, and an unknown depth is not an unlimited run.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedRestTransfer
-import Mettapedia.OSLF.Syntax.PatternAsBindingSignature
-import Mettapedia.GSLT.LanguageDef.WellSorted
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedRestTransfer
+public import Mettapedia.OSLF.Syntax.PatternAsBindingSignature
+public import Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-! # Checked residual transfer on the existing Pattern representation
 The declared capture spine, not a difference of two depths, identifies
@@ -8,6 +10,8 @@ the variables that may travel. An unresolved splice is not an object
 value. Free object names remain names; this operation does not turn them
 into live unification variables. Authored multi-sort admission is separate
 from the one-sort Pattern presentation used for scope here. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedRestReadback
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.ScopedSyntax (fromPattern? toPattern_fromPattern?)

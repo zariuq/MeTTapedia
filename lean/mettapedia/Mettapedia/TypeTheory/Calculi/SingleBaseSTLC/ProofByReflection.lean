@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.BoundedConversion
-import Mettapedia.GSLT.GraphTheory.ReflectiveBetaBubble
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.BoundedConversion
+public import Mettapedia.GSLT.GraphTheory.ReflectiveBetaBubble
 
 /-!
 # Proof by reflection: a carved fragment comes with its decision procedure
@@ -33,6 +35,9 @@ conversion the same way.
   its conversion (`untyped_contrast`, from the diagonal), and there the default
   observer stays incomplete on `Ω = Ω` at every budget.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

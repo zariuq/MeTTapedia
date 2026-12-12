@@ -1,5 +1,8 @@
-import Mathlib.Data.Multiset.Bind
-import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Multiset.Bind
+public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
 
 /-!
 # Outcomes of bounded search
@@ -49,6 +52,8 @@ maximal (`eq_of_finished_le`). Choice, bind and collect are monotone (`add_le_ad
   when cut off; never `refuted` (`collect_verdict`).
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Search
@@ -61,7 +66,8 @@ universe u v w
 inductive Status where
   | finished
   | cutOff
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Search.Status
 
 namespace Status
 
@@ -538,7 +544,8 @@ inductive Verdict where
   | refuted
   /-- the search was cut off without one -/
   | suspended
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Search.Outcome.Verdict
 
 /-- **The existence readout.** -/
 def verdict (o : Outcome α) : Verdict :=

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.Universality
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.RemovalAnswers
+module
+
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.Universality
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.RemovalAnswers
 
 /-!
 # What an implementation transfers: consensus
@@ -34,6 +36,8 @@ processes, and is **not universal** for `n` processes (`Universal`, `not_univers
 * `Controls.atomic_consensus_solves`: the consensus object used atomically solves consensus for any
   number of processes (positive).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

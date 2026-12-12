@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationExtensionalProfile
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationExtensionalProfile
 
 /-!
 # Explicit applications of the material-signature extensionality constants
@@ -6,6 +8,9 @@ import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.SetOperationExtensi
 The two declaration spines consume every premise as a native proof argument.
 The function spine takes its native domain and codomain codes explicitly.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

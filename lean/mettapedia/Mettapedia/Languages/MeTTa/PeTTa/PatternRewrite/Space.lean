@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Answers
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Answers
+public import Mettapedia.OSLF.MeTTaIL.Match
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+
+@[expose] public section
 
 open Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite (RewriteResults)
 

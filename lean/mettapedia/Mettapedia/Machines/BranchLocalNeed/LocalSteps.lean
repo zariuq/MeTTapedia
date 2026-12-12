@@ -1,5 +1,7 @@
-import Mettapedia.Machines.BranchLocalNeed.CacheLaws
-import Mettapedia.Machines.BranchLocalNeed.ExecutionMachine
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.CacheLaws
+public import Mettapedia.Machines.BranchLocalNeed.ExecutionMachine
 
 /-!
 # A conservative candidate for language-local Need transitions
@@ -16,6 +18,9 @@ source language nor termination of repeated administrative transitions. It is
 not a change to reference's default evaluator. In particular, an ordinary local
 transition is not represented by a fabricated effect or fresh Need allocation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

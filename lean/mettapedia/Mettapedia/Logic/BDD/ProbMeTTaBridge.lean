@@ -1,5 +1,7 @@
-import Mettapedia.Logic.BDD.ProbMeTTaRuntimeCore
-import Mettapedia.Logic.BDD.NormalCompilation
+module
+
+public import Mettapedia.Logic.BDD.ProbMeTTaRuntimeCore
+public import Mettapedia.Logic.BDD.NormalCompilation
 
 /-!
 # ProbMeTTa == ProbLog: Crown Theorem
@@ -24,6 +26,8 @@ ProbLog's distribution semantics (De Raedt et al. 2007). The BDD operations
 
 0 sorry.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.BDDCore
 

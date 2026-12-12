@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoRoundResidue
-import Mathlib.Data.Finset.Prod
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoRoundResidue
+public import Mathlib.Data.Finset.Prod
 
 /-! # Count compiled communication choices without identifying their outcomes
 
 For a fixed closed redex the number of enabled participant pairs is the
 product of the two source multiplicities. This is a count of choices at
 entry, not a simultaneous round, a count of final states, or a probability. -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.Hosting.Soup.RhoOccurrenceAlignment
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus

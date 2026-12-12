@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionLetFrontier
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionUnifySource
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionLetFrontier
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionUnifySource
 
 /-!
 # The authored let call resumes its numeric consumer
@@ -8,6 +10,8 @@ The complete physical frontier and contextual capture earn the raw unify
 body. Ordinary return evaluation enters its four held operands, binds the
 collected data, and runs the actual fold. No completed let result is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

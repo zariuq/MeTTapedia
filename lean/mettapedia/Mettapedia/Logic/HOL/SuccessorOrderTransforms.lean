@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.SuccessorOrderProofs
+module
+
+public import Mettapedia.Logic.HOL.SuccessorOrderProofs
 
 /-!
 # Retained transformations of synchronized successor closure
@@ -8,6 +10,8 @@ point through successor produces an explicit predecessor witness for the
 result. These transformations use the authored closure rules, without
 assuming Peano induction or an external addition operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

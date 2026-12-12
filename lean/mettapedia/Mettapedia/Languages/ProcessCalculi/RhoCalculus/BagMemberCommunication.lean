@@ -1,9 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagMemberSearch
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagMemberSearch
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
 /-! # COMM inside a bag, without heating a child to the top of the space
 The executable search uses the exact-name COMM redex. The source relation
 also permits structural congruence, so completeness below is for this redex
 modulo permutation, not all of EQUIV. A result retains every unchosen peer. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.BagMemberCommunication
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionMembers

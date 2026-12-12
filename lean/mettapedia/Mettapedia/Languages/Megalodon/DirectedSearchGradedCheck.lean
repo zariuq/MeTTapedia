@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.FuelledConversionWitness
-import Mettapedia.TypeTheory.GradedCheck
+module
+
+public import Mettapedia.Languages.Megalodon.FuelledConversionWitness
+public import Mettapedia.TypeTheory.GradedCheck
 
 /-!
 # The definition-unfolding search as a graded check, and what its answers do not mean
@@ -26,6 +28,9 @@ Its evidence transfers to conversion (`conversion_of_reaches`); its refutations 
   `refused` to the boundary outcome therefore moves from `incomplete` to `outsideFragment`,
   which `AuthorityTheory.Outcome.BudgetRefines` does not allow.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

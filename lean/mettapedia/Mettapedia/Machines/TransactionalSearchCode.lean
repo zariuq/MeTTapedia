@@ -1,7 +1,9 @@
-import Mettapedia.Machines.MarkedUndoLog
-import Mettapedia.Machines.RegisterCode
-import Mettapedia.Machines.ResourceOwnership
-import Mathlib.Data.Finset.Sort
+module
+
+public import Mettapedia.Machines.MarkedUndoLog
+public import Mettapedia.Machines.RegisterCode
+public import Mettapedia.Machines.ResourceOwnership
+public import Mathlib.Data.Finset.Sort
 
 /-!
 # Flat search code with logical rollback and persistent effects
@@ -24,6 +26,8 @@ and makes revision-pinned entry explicit. It does not verify C layout, pointer
 lifetime, exception cleanup, compiled unification, or that a particular C
 root walk implements this mathematical root family.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

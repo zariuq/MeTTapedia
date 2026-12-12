@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.TransitionMaps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.TransitionMaps
 
 /-!
 # Comparing OSLF's modalities along maps: which half needs which lifting
@@ -47,6 +49,8 @@ related states satisfy possibility together for observations that agree along th
 * `Controls.not_weak_pullback`: a commuting square that is not a weak pullback, with the
   Beck–Chevalley equality failing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

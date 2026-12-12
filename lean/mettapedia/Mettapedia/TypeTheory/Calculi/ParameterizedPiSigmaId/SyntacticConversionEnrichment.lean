@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticJudgmentalPi
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticJudgmentalPi
 
 /-!
 # Conversion-enriched fibres of the the parameterized calculus syntactic natural model
@@ -24,6 +26,8 @@ intermediate is itself formed requires the separately named computation-
 preservation authority of the declaration package; it is not inferred here
 from endpoint formation.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

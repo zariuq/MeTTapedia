@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.InferenceActiveHypothesisReflection
-import Mettapedia.Languages.Metamath.InferenceAssertionRootReflection
+module
+
+public import Mettapedia.Languages.Metamath.InferenceActiveHypothesisReflection
+public import Mettapedia.Languages.Metamath.InferenceAssertionRootReflection
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 
@@ -237,7 +242,7 @@ example {projection : PrefixProjection} {target : ValidatedCalculusLanguageDef}
   provesDerivation_reflectsGeneratedTree hprojection
     (activeHypothesisDerivation projection target hprojection hmember)
 
-private def malformedFormulaPattern : Pattern :=
+def malformedFormulaPattern : Pattern :=
   .apply "$mm.not-a-formula" []
 
 /-- Negative boundary: a syntactically malformed formula payload cannot have

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyPowerCoherence
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyPowerCoherence
 
 /-!
 # Parameterized classification by actual small future powers
@@ -9,6 +11,9 @@ power comparison classifies exactly the stable subfamilies of the actual
 reindexed domain. Both inverse laws hold for whole natural maps, rather
 than merely for present membership tests.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

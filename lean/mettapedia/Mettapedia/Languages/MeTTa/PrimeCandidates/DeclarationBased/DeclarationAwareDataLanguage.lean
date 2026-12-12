@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
+module
+
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
 
 /-!
 # The finite data language of declaration-aware cumulative-tower candidate judgments
@@ -13,6 +15,9 @@ No typing rules are imposed in this module.  Later proof calculi extend this
 same validated base, so the data representation and the inference theory
 cannot silently drift into separate languages.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

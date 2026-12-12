@@ -1,6 +1,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 
-import Mettapedia.Languages.MeTTa.PLeaTTa.HostProvenance
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.HostProvenance
+public meta import Mettapedia.Languages.MeTTa.PLeaTTa.HostProvenance
+public import Mettapedia.Languages.MeTTa.PLeaTTa.HostProtocol
+public meta import Mettapedia.Languages.MeTTa.PLeaTTa.HostProtocol
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 

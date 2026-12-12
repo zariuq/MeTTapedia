@@ -1,4 +1,11 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawSpaceQuery
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawSpaceQuery
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
+
+@[expose] public section
 
 /-!
 # Names introduced by the caller merge of an equation lookup
@@ -23,27 +30,27 @@ open OrderedSpaceReads (Reader)
 open RawBindingScopeExit (Frame)
 open RawBindingReconciliation (Profile structural newlyAssigned)
 
-private def caller : Frame := [newlyAssigned "shared" (.symbol "ask")]
-private def call : Call := ⟨.expression .active [.symbol "probe"],Atom.undefinedType,[],[],caller⟩
-private def before : Supply := ⟨[],0⟩
-private def reached := (queryTarget call before).supply
-private def introduced :=
+def caller : Frame := [newlyAssigned "shared" (.symbol "ask")]
+def call : Call := ⟨.expression .active [.symbol "probe"],Atom.undefinedType,[],[],caller⟩
+def before : Supply := ⟨[],0⟩
+def reached := (queryTarget call before).supply
+def introduced :=
   instanceName reached.used ["following"] reached.next "following"
-private def held : Value := .expression .held [.symbol "kept-body"]
+def held : Value := .expression .held [.symbol "kept-body"]
 
-private def reader : Reader := fun _ _ target =>
+def reader : Reader := fun _ _ target =>
   some ([⟨9,[newlyAssigned "shared" (.grounded (.custom "Grounded" "has-binding")),
     newlyAssigned target.output held]⟩],target.supply)
 
-private def offered (loop : Bool) : Frame :=
+def offered (loop : Bool) : Frame :=
   [newlyAssigned introduced (if loop then .expression .held [.symbol "Loop",.var introduced] else .symbol "witness")]
 
-private def withReply (loop : Bool) : Profile := {structural with matchGrounded := fun _ _ => some [offered loop]}
+def withReply (loop : Bool) : Profile := {structural with matchGrounded := fun _ _ => some [offered loop]}
 
-private def choosesIntroduced (supply : Supply) : Bool :=
+def choosesIntroduced (supply : Supply) : Bool :=
   (IndexedSpaceQuery.allocate ⟨[],supply⟩ "following").cache.lookup "following" == some introduced
 
-private def report (loop : Bool) : Option (List Nat × List Value × Bool × Bool × Bool) :=
+def report (loop : Bool) : Option (List Nat × List Value × Bool × Bool × Bool) :=
   (dispatchFrom reader (withReply loop) 16 call before).map fun (decision,after) =>
     let hits := match decision with
       | .unchanged _ => []
@@ -57,7 +64,7 @@ theorem the_caller_merge_can_expose_a_name_not_protected_by_the_space_read :
 theorem a_rejected_cyclic_merge_still_prevents_reuse_of_its_name :
     report true = some ([],[],true,true,false) := by cbv
 
-private def aliased : Call :=
+def aliased : Call :=
   {call with frame := [⟨["unbound-alias"],"query-result#0",none⟩]}
 
 theorem a_raw_representative_is_fenced_even_if_not_listed_as_a_member :
@@ -69,3 +76,5 @@ theorem a_raw_representative_is_fenced_even_if_not_listed_as_a_member :
 #print axioms a_raw_representative_is_fenced_even_if_not_listed_as_a_member
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HERawSpaceQuery.SupplyControls
+
+end

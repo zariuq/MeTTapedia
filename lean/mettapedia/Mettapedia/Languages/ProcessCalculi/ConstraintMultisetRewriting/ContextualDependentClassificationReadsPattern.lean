@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationReads
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationReads
 
 /-!
 # The classification half of coverage: pattern rows read by R107's and R110's firing theorems
@@ -16,6 +18,9 @@ These rows ask the equation itself to be in the dynamic pattern fragment. A stor
 not have such an equation: its classified head lives on the prepared store and its sides are only Miller, with no arity
 condition. Carrying these rows to the classified head is open.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

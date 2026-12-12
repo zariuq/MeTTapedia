@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Functor.Basic
-import Mettapedia.OSLF.Framework.SelectedNativeTypeDemand
-import Mettapedia.OSLF.Framework.SelectedNativeTypeFoundationRefinement
+module
+
+public import Mathlib.CategoryTheory.Functor.Basic
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeDemand
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeFoundationRefinement
 
 /-!
 # Stable-prefix refinement of profiled native-type demands
@@ -15,6 +17,9 @@ invent directed edges between different vertices over one fixed occurrence
 list; that separate hypercube-edge question depends on the generated typing
 rules and their semantic interpretation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 

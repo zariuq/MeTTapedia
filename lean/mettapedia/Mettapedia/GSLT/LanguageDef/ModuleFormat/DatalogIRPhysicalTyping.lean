@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRReferenceTyping
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRPhysicalInstances
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRReferenceTyping
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRPhysicalInstances
 
 /-! Encoded facts and requests inhabit the actual query grammar. Their
 typing is derived from the registered reference context and authored
 constructors, independently of matching or receipt validation. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

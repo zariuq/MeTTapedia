@@ -1,4 +1,6 @@
-import Mettapedia.Data.List.FreshOccurrenceAllocation
+module
+
+public import Mettapedia.Data.List.FreshOccurrenceAllocation
 
 /-!
 # Allocation fresh against live and retained occurrence identities
@@ -9,6 +11,8 @@ Release can therefore permit reuse; no permanent global history is required.
 The list is an abstract retention inventory, not a prescribed runtime scan or
 data structure. Payload lifetime and finite machine-word supply are separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Resources.Jobs
+module
+
+public import Mettapedia.Machines.Resources.Jobs
 
 /-!
 # Ranked persistent-job waits
@@ -8,6 +10,8 @@ When one persistent job depends on another job, a strict rank supplies a small,
 compositional rule which refuses circular waits. External wake sources do not
 need a job rank; their liveness remains a stated scheduler/service assumption.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

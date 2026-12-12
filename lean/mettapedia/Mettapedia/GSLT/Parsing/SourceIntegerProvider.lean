@@ -1,5 +1,21 @@
-import Mettapedia.GSLT.LanguageDef.CanonicalSourceGSLT
-import Std.Data.String.ToInt
+module
+
+public import Mettapedia.GSLT.LanguageDef.CanonicalSourceGSLT
+import all Mettapedia.GSLT.LanguageDef.CanonicalSourceGSLT
+public import Std.Data.String.ToInt
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Int.Repr
 
 /-!
 # Selected integer-provider expressions on canonical source syntax
@@ -25,6 +41,9 @@ typed fragment, not full PeTTa evaluation: arbitrary Boolean guards, exceptions,
 mutable definitions, caller unification and finite-width C arithmetic remain
 separate boundaries. No source-to-C refinement is asserted here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.RhoScopeExpression
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopeExpression
 
 /-!
 # Independently decoded programs for sorted scope expressions
@@ -9,6 +11,9 @@ and fixed-point binders. Its roundtrip is proved for arbitrary stack tails;
 malformed streams fail. Code length and supplied structural description
 cost are compared only after the independent decoding theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

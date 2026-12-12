@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedRuntimeTyping
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedRuntimeTyping
 
 /-!
 # Qualified local control of the polarized Need machine
@@ -16,6 +18,9 @@ action are qualified separately against their actual executable definitions.
 These local laws are inputs to whole-stack and heap preservation, not a
 normalization or arbitrary-effect adequacy claim.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

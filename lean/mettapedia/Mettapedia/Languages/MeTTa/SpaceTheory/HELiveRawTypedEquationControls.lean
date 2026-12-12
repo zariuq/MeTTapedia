@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquation
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEquationFixtures
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquation
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEquationFixtures
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
 
 /-!
 # A local range variable is still bound when a typed equation returns
@@ -10,6 +12,8 @@ declared range variable to Red. The generator keeps that variable in
 scope until the range check. Discarding it first would accept the value
 by binding a now-free variable to Blue.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 3000
@@ -35,87 +39,132 @@ open HERawTypedPreparation (CastReads Presents)
 open HELiveRawBodies
 open ScheduledAlternatives (Source SourceStep)
 
-private def key := "result-type"
-private def red : Atom := .symbol "Red"
-private def blue : Atom := .symbol "Blue"
-private def subject : Value := .symbol "item"
-private def callee := "read-item"
-private def invocation : Value := .expression .active [.symbol callee]
-private def payload : Bool → GroundedValue
+protected def key := "result-type"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (key)
+protected def red : Atom := .symbol "Red"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (red)
+protected def blue : Atom := .symbol "Blue"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (blue)
+protected def subject : Value := .symbol "item"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (subject)
+protected def callee := "read-item"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (callee)
+protected def invocation : Value := .expression .active [.symbol callee]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (invocation)
+protected def payload : Bool → GroundedValue
   | false => .custom "Space" "current"
   | true => .custom "Space" "selected"
-private def frame : RawBindingScopeExit.Frame := [⟨[key],key,some (.ofAtom red)⟩]
-private def record := Bindings.empty.assign key red
-private def call : Call := ⟨invocation,.var key,[],[],frame⟩
-private def equation : Atom := .expression [.symbol "=",invocation.erase,subject.erase]
-private def types (context : Bool) : Space :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (payload)
+protected def frame : RawBindingScopeExit.Frame := [⟨[key],key,some (.ofAtom red)⟩]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (frame)
+protected def record := Bindings.empty.assign key red
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (record)
+protected def call : Call := ⟨invocation,.var key,[],[],frame⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (call)
+protected def equation : Atom := .expression [.symbol "=",invocation.erase,subject.erase]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (equation)
+protected def types (context : Bool) : Space :=
   .ofList [.expression [.symbol ":",subject.erase,if context then blue else red]]
-private def env : Environment Bool Unit where
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (types)
+protected def env : Environment Bool Unit where
   view _ := types
   services := {contextPayload := payload, nativeCall := fun _ _ _ _ _ _ _ _ => False}
   dispatch := {executable := fun _ => False, outcome := fun _ _ _ => False}
   lookup := scopedLookup
   equations _ context := HELiveRawEquationFixtures.authored (if context then [equation] else [])
   classes := fun _ _ => RawBindingReconciliation.structural
-private def signature : SelectedTypePolicy :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (env)
+protected def signature : SelectedTypePolicy :=
   ⟨.expression [.symbol "->",.var key],[],.var key,rfl⟩
-private def site : Site Bool Nat :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (signature)
+protected def site : Site Bool Nat :=
   ⟨0,.head ⟨⟨[],[],.active,.symbol callee,[],.var key⟩,signature⟩,false,[],[],none,none⟩
-private def snapshot (context : Bool) : HEImportedSymbolTypes.Snapshot :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (site)
+protected def snapshot (context : Bool) : HEImportedSymbolTypes.Snapshot :=
   ⟨⟨⟨types context,[]⟩,fun _ => Space.empty⟩,1⟩
-private def source := HEImportedPullControls.source
-private def limits : HEPullRawCast.Limits := ⟨10,10⟩
-private def casts (context : Bool) : CastReads Unit := ⟨TypeSubst,source,limits,fun _ => (snapshot context).read,none⟩
-private def depth := 10
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (snapshot)
+protected def source := HEImportedPullControls.source
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (source)
+protected def limits : HEPullRawCast.Limits := ⟨10,10⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (limits)
+protected def casts (context : Bool) : CastReads Unit := ⟨TypeSubst,source,limits,fun _ => (snapshot context).read,none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (casts)
+protected def depth := 10
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (depth)
 
-private abbrev State := Session Unit Nat
-private abbrev Task := Work Bool Nat
-private abbrev Job := ExpressionCollection.Job Task Atom Answer
-private abbrev Conf := Source State Job Answer
+protected abbrev State := Session Unit Nat
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (State)
+protected abbrev Task := Work Bool Nat
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (Task)
+protected abbrev Job := ExpressionCollection.Job Task Atom Answer
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (Job)
+protected abbrev Conf := Source State Job Answer
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (Conf)
 private abbrev core := Instruction (Parent := Nat) env .ready casts depth
-private abbrev machine := machineInstruction (Parent := Nat) env .ready casts depth
+protected abbrev machine := machineInstruction (Parent := Nat) env .ready casts depth
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (machine)
 private abbrev Step := SourceStep machine
 private abbrev Path := Relation.ReflTransGen Step
 
-private def start : State := {ambient := (), names := ⟨[],0⟩, parentScope := fun _ => some []}
-private def entered := enterTypedEvalc env site true start [] call
-private def rangeFrame := prepareTypedRange (payload true) env.rangeReturnToken start.names [] call
+protected def start : State := {ambient := (), names := ⟨[],0⟩, parentScope := fun _ => some []}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (start)
+protected def entered := enterTypedEvalc env site true start [] call
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (entered)
+protected def rangeFrame := prepareTypedRange (payload true) env.rangeReturnToken start.names [] call
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (rangeFrame)
 private def cursor := rangeFrame.cursor call (payload true) start.sharedScopes.length
-private def query := HERawSpaceQuery.queryTarget call entered.state.names
+protected def query := HERawSpaceQuery.queryTarget call entered.state.names
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (query)
 private def offered : RawBindingScopeExit.Frame := ⟨[query.output],query.output,some subject⟩ :: frame
 private def hit : HERawSpaceQuery.Hit := ⟨0,subject,offered⟩
-private def reached : State := {entered.state with names := (IndexedSpaceQuery.beginQuery query.supply query.term).supply}
-private def producer := ReturnDemand.ofCall call call.range
-private def args : HERawRangeContinuation.Args := ⟨invocation,subject,.var key,payload true⟩
-private def resumption : HERawRangeContinuation.Resumption :=
+protected def reached : State := {entered.state with names := (IndexedSpaceQuery.beginQuery query.supply query.term).supply}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (reached)
+protected def producer := ReturnDemand.ofCall call call.range
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (producer)
+protected def args : HERawRangeContinuation.Args := ⟨invocation,subject,.var key,payload true⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (args)
+protected def resumption : HERawRangeContinuation.Resumption :=
   ⟨args,rangeFrame.allocation.names.returned,env.rangeReturnToken⟩
-private def layout := resumption.layout rangeFrame.saved.scope rangeFrame.saved.scope
-private def armed := prepareRangeCheck entered.site resumption layout frame reached
-private def rangeState := armed.2
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (resumption)
+protected def layout := resumption.layout rangeFrame.saved.scope rangeFrame.saved.scope
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (layout)
+protected def armed := prepareRangeCheck entered.site resumption layout frame reached
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (armed)
+protected def rangeState := armed.2
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (rangeState)
 private def inRange := entered.site.withSavedScope armed.1.scope
 private def destination : Destination Bool Nat := .range entered.site armed.1.readback
-private def demand : ReturnDemand := {producer with caller := invocation.erase, reduced := invocation, expected := .var key}
-private def request := demand.request armed.1.scope subject record
-private def without := producer.request [] subject Bindings.empty
-private def readWith (request : HEPullRawCast.Request) :=
+def demand : ReturnDemand := {producer with caller := invocation.erase, reduced := invocation, expected := .var key}
+protected def request := demand.request armed.1.scope subject record
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (request)
+protected def without := producer.request [] subject Bindings.empty
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (without)
+protected def readWith (request : HEPullRawCast.Request) :=
   (run (snapshot true).read (HEPullRawCast.plan source limits request 30 rangeState.names)).answer
-private def checked := {rangeState with names := (readWith request).2}
-private def rawError := Value.ofAtom (mkError subject.erase (.badType (.var key) blue))
-private def finalError := Value.ofAtom (mkError subject.erase (.badType red blue))
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (readWith)
+protected def checked := {rangeState with names := (readWith request).2}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (checked)
+protected def rawError := Value.ofAtom (mkError subject.erase (.badType (.var key) blue))
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (rawError)
+protected def finalError := Value.ofAtom (mkError subject.erase (.badType red blue))
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (finalError)
 
-private def pending (state : State) (task : Task) : Conf := ⟨state,[.ordinary task],[]⟩
-private def published : Conf := ⟨checked,[],[.raw (finalError,[])]⟩
+protected def pending (state : State) (task : Task) : Conf := ⟨state,[.ordinary task],[]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (pending)
+protected def published : Conf := ⟨checked,[],[.raw (finalError,[])]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (published)
 
 private theorem ordinary {before after : State} {task next : Task}
     (step : core task before [.pending next] after) : Step (pending before task) (pending after next) :=
   SourceStep.pop (waiting := []) (past := []) (ExpressionCollection.Instruction.ordinary step)
 
-private theorem presents : Presents record frame := by
+protected theorem presents : Presents record frame := by
   have graph : RawBindingReadout.ofRecord record = RawBindingScopeExit.graph frame := by cbv
   refine ⟨by decide +kernel,?_,fun name => congrArg (List.lookup name) graph⟩
   intro group member
   rcases List.mem_singleton.mp member with rfl
   exact ⟨by decide +kernel,by decide +kernel⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (presents)
 
 private theorem range_scope (state : State) : inRange.visible state = some armed.1.scope := rfl
 
@@ -163,10 +212,11 @@ private theorem to_range :
       simp only [Value.erase,demand]))
   exact ((((Relation.ReflTransGen.single launched).tail emitted).tail sees).trans forwarded).tail guard
 
-private theorem failed_read :
+protected theorem failed_read :
     HEPullRawCast.Read (snapshot true).read source limits request rangeState.names checked.names [(rawError,record)] := by
   apply (HEPullRawCast.read_exact ..).mpr
   exact ⟨30,.exhausted [blue],by cbv,rfl⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (failed_read)
 
 theorem early_projection_changes_the_range_word :
     RawBindingScopeExit.Exits frame ([] : List String).contains ⟨[key],[⟨key,[]⟩]⟩ subject subject [] ∧

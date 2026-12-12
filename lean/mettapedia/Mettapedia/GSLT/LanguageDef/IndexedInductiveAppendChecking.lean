@@ -1,6 +1,36 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendSource
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestPackageControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SchemaTableLinking
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendSource
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestPackageControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SchemaTableLinking
+
+public meta import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendSource
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendSource
+public meta import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestPackageControls
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestPackageControls
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SchemaTableLinking
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SchemaTableLinking
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # The informative generated vector package in append checking
@@ -263,3 +293,5 @@ theorem replay_naturalOnly : replay naturalOnly = true :=
   (List.all_eq_true.mp all_verdicts) _ (List.get_mem verdicts ⟨0, by decide⟩)
 
 end Mettapedia.GSLT.LanguageDef.IndexedInductive.AppendChecking
+
+end

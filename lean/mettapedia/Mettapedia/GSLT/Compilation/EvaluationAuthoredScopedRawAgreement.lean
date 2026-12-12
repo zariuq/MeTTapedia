@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRaw
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRaw
+import all Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedObjects
 
 /-! # Public scoped execution and the original raw rule on closed objects
 
@@ -6,6 +9,9 @@ A reified input supplies the object context. Default objects inhabit the
 declaration arities so that unused slots of a partial matcher accumulator
 can be completed. The selected body is recovered from the input itself.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule
 open Mettapedia.OSLF
@@ -62,35 +68,71 @@ private theorem bodies_of_match (c : Program l n ty) (derived : derive? l n ty =
   have equal := smatchT_sound emptyMAcc a c.input.compiled.term z.term yes _ σ extend
   exact ⟨σ,by simpa only [bind_id] using equal⟩
 
-/-- A raw reduct exists precisely when the public scoped evaluator returns
-it. This statement takes any reifiable closed input and any queried result.
-No matching substitution is a caller premise. -/
-theorem Program.run_iff_raw (c : Program l n ty) (derived : derive? l n ty = some c)
+/-- On a reifiable input the runner's answer has a raw match, and each
+raw match determines the answer observed through binder-label erasure. -/
+theorem Program.reified_raw_results (c : Program l n ty) (derived : derive? l n ty = some c)
     (covered : c.coveredOutputs = true)
     (inhabited : Nonempty (Bodies (signatureOf l) (metaArities (language := l) (l.rewrites.get n) c.input.spec)))
-    (s v : Pattern) (objectInput : (reifyTarget? l (l.rewrites.get n) c.input.spec [] s ty).isSome = true) :
-    c.run? s = some v ↔ ∃ raw ∈ matchRuleAt (l.rewrites.get n) c.input.spec 0 s,
-      reduct? (l.rewrites.get n) c.input.spec 0 raw = some v := by
+    (s : Pattern) (objectInput : (reifyTarget? l (l.rewrites.get n) c.input.spec [] s ty).isSome = true) :
+    let rule := l.rewrites.get n
+    (∀ v, c.run? s = some v → matchRuleAt rule c.input.spec 0 s ≠ []) ∧
+      ∀ raw ∈ matchRuleAt rule c.input.spec 0 s,
+        (reduct? rule c.input.spec 0 raw).map Pattern.eraseBinderMetadata = c.run? s ∧
+        (rule.right.hasCanonicalBinderMetadata = true → reduct? rule c.input.spec 0 raw = c.run? s) := by
   obtain ⟨fallback⟩ := inhabited
   obtain ⟨z,entered⟩ := Option.isSome_iff_exists.mp objectInput
   have obs (σ : Bodies (signatureOf l) (metaArities (language := l) (l.rewrites.get n) c.input.spec))
       (instance_ : Binding.instantiate σ c.input.compiled.term = z.term) :
       matchRuleAt (l.rewrites.get n) c.input.spec 0 s ≠ [] ∧
-        ∀ raw ∈ matchRuleAt (l.rewrites.get n) c.input.spec 0 s, reduct? (l.rewrites.get n) c.input.spec 0 raw = c.run? s := by
+        ∀ raw ∈ matchRuleAt (l.rewrites.get n) c.input.spec 0 s,
+          (reduct? (l.rewrites.get n) c.input.spec 0 raw).map Pattern.eraseBinderMetadata = c.run? s ∧
+          ((l.rewrites.get n).right.hasCanonicalBinderMetadata = true →
+            reduct? (l.rewrites.get n) c.input.spec 0 raw = c.run? s) := by
     have form : erase (Binding.instantiate σ c.input.compiled.term) = s := (congrArg erase instance_).trans z.readback
     have law := (c.raw_run_objects derived covered σ (instance_.symm ▸ z.canonical)).2
     simpa only [form] using law
   constructor
-  · intro returns
+  · intro v returns
     obtain ⟨w,read,B,_,input,_⟩ := (c.run_schema_iff s v).mp returns
     obtain rfl := Option.some.inj (read.symm.trans entered)
     obtain ⟨σ,eq⟩ := bodies_of_witness c fallback w B input
-    obtain ⟨someMatch,every⟩ := obs σ eq
-    obtain ⟨raw,mem⟩ := List.exists_mem_of_ne_nil _ someMatch
-    exact ⟨raw,mem,(every raw mem).trans returns⟩
-  · rintro ⟨raw,mem,result⟩
+    exact (obs σ eq).1
+  · intro raw mem
     obtain ⟨σ,eq⟩ := bodies_of_match c derived fallback z mem
-    exact ((obs σ eq).2 raw mem).symm.trans result
+    exact (obs σ eq).2 raw mem
+
+/-- On a reifiable closed input, raw reducts after binder-label erasure are
+exactly the answers of the public scoped evaluator. -/
+theorem Program.run_iff_raw (c : Program l n ty) (derived : derive? l n ty = some c)
+    (covered : c.coveredOutputs = true)
+    (inhabited : Nonempty (Bodies (signatureOf l) (metaArities (language := l) (l.rewrites.get n) c.input.spec)))
+    (s v : Pattern) (objectInput : (reifyTarget? l (l.rewrites.get n) c.input.spec [] s ty).isSome = true) :
+    c.run? s = some v ↔ ∃ raw ∈ matchRuleAt (l.rewrites.get n) c.input.spec 0 s,
+      (reduct? (l.rewrites.get n) c.input.spec 0 raw).map Pattern.eraseBinderMetadata = some v := by
+  obtain ⟨nonempty, answers⟩ := c.reified_raw_results derived covered inhabited s objectInput
+  constructor
+  · intro returns
+    obtain ⟨raw, mem⟩ := List.exists_mem_of_ne_nil _ (nonempty v returns)
+    exact ⟨raw, mem, (answers raw mem).1.trans returns⟩
+  · rintro ⟨raw, mem, result⟩
+    exact (answers raw mem).1.symm.trans result
+
+/-- Canonical authored contracta give literal agreement with raw reduction. -/
+theorem Program.run_iff_raw_canonical (c : Program l n ty) (derived : derive? l n ty = some c)
+    (covered : c.coveredOutputs = true)
+    (inhabited : Nonempty (Bodies (signatureOf l) (metaArities (language := l) (l.rewrites.get n) c.input.spec)))
+    (s v : Pattern) (objectInput : (reifyTarget? l (l.rewrites.get n) c.input.spec [] s ty).isSome = true)
+    (canonicalRight : (l.rewrites.get n).right.hasCanonicalBinderMetadata = true) :
+    c.run? s = some v ↔ ∃ raw ∈ matchRuleAt (l.rewrites.get n) c.input.spec 0 s,
+      reduct? (l.rewrites.get n) c.input.spec 0 raw = some v := by
+  obtain ⟨nonempty, answers⟩ := c.reified_raw_results derived covered inhabited s objectInput
+  constructor
+  · intro returns
+    obtain ⟨raw, mem⟩ := List.exists_mem_of_ne_nil _ (nonempty v returns)
+    exact ⟨raw, mem, ((answers raw mem).2 canonicalRight).trans returns⟩
+  · rintro ⟨raw, mem, result⟩
+    exact ((answers raw mem).2 canonicalRight).symm.trans result
 
 #print axioms Program.run_iff_raw
+#print axioms Program.run_iff_raw_canonical
 end Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule

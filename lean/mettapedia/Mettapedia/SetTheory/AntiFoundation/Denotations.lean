@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.AntiFoundation.Core
-import Mettapedia.SetTheory.AntiFoundation.Graphs
-import Mettapedia.SetTheory.Profiles.Foundation
+module
+
+public import Mettapedia.SetTheory.AntiFoundation.Core
+public import Mettapedia.SetTheory.AntiFoundation.Graphs
+public import Mettapedia.SetTheory.Profiles.Foundation
 
 /-!
 # Finite carriers for the five views
@@ -22,6 +24,8 @@ carrier. Embeddings between the carriers preserve membership. The canonical
 embeddings of the full universes, and a proper class of Quine atoms, are the
 claims in Aczel and are not proved here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPublicationInventory
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldScopeLedger
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPublicationInventory
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldScopeLedger
 
 /-!
 # Publication retains the existing finite scope inventory
@@ -9,6 +11,8 @@ private indices introduce no shared captures before a later use opens them.
 A reusable solved value therefore needs no shared-variable scope of its own;
 its rigid syntax, object binders and repeated private variables remain data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

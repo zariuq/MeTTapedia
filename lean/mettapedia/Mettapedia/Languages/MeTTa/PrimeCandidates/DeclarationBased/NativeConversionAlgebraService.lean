@@ -1,7 +1,10 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeConversionNeedConsumer
-import Mettapedia.TypeTheory.ContextualComputationAlgebra
-import Mettapedia.TypeTheory.ContextualComputationAlgebraProducts
-import Mettapedia.TypeTheory.ContextualDependentSequencing
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeConversionNeedConsumer
+public import Mettapedia.TypeTheory.ContextualComputationAlgebra
+public import Mettapedia.TypeTheory.ContextualComputationAlgebraProducts
+public import Mettapedia.TypeTheory.ContextualDependentSequencing
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Request-indexed native conversion computation services
@@ -24,6 +27,9 @@ lambda syntax, a new conversion checker, a memoization implementation, or a
 claim that candidate rejection refutes conversion. The logical package is the
 existing MIL service package and is not selected by an unchecked request tag.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

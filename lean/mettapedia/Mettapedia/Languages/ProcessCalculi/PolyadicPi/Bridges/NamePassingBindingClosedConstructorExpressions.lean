@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.BindingClosedPresentation
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxRawOperationReadout
-import Mettapedia.Languages.LambdaCalculus.NamePassingPresentation
+module
+
+public import Mettapedia.OSLF.Syntax.BindingClosedPresentation
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxRawOperationReadout
+public import Mettapedia.Languages.LambdaCalculus.NamePassingPresentation
 
 /-!
 # Independent ordinary constructor expressions in the source guest
@@ -11,6 +13,8 @@ applied to the first coordinate of the padded binder context. The five
 expressions then supply precisely the ordered binding-operator arguments.
 No continuation object or operational target is used in their construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,11 +1,15 @@
-import Mettapedia.Computability.PNP.CanonicalZABCompressionObstruction
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.CanonicalZABCompressionObstruction
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Canonical `(zfeat(z), a, b)` Route Regression
 
 Small theorem-level checks for the canonical exact `z+a+b` route.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

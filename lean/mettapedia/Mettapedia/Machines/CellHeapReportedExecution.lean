@@ -1,5 +1,7 @@
-import Mettapedia.Machines.CellHeapControlState
-import Mettapedia.GSLT.Contracts.OccurrenceObservers
+module
+
+public import Mettapedia.Machines.CellHeapControlState
+public import Mettapedia.GSLT.Contracts.OccurrenceObservers
 
 /-!
 # Ordered-cell realization of nested environment traces
@@ -9,6 +11,8 @@ ordered reads. A read of an absent variable is an occurrence, not a missing
 report. Compression projects to a silent event in the independent semantics.
 The clock indexes this given command schedule; it is not an instruction cost.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

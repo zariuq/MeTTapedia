@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.RhoScopeBinaryDescription
-import Mettapedia.OSLF.Syntax.RhoScopedScopeDecision
-import Mathlib.Data.Nat.Lattice
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopeBinaryDescription
+public import Mettapedia.OSLF.Syntax.RhoScopedScopeDecision
+public import Mathlib.Data.Nat.Lattice
 
 /-!
 # Sorted scope formulas, exact membership, and description upper bounds
@@ -15,6 +17,9 @@ decoded binary programs. Describable process scopes have a composite name
 scope description with at most the sum of their minimum lengths plus six.
 This construction does not assert an additive lower bound.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.Lookup
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.Lookup
 
 /-!
 # Finite data lists executed by the authored HOL library
@@ -8,6 +10,9 @@ membership, insertion, union, removal, subset and append agree with existing
 finite-list operations. Their exact order and multiplicity are retained.
 These laws supply the data boundary used by declaration and hypothesis checks.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

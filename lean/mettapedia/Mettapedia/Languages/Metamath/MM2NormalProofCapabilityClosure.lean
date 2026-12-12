@@ -1,9 +1,11 @@
-import Mettapedia.Languages.Metamath.MM2NormalProofOwnedClosure
-import Mettapedia.Languages.Metamath.MM2VerifierProgram
-import Mettapedia.Languages.Metamath.MM2TwoTransformProgram
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputableInputMonotonicity
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
+module
+
+public import Mettapedia.Languages.Metamath.MM2NormalProofOwnedClosure
+public import Mettapedia.Languages.Metamath.MM2VerifierProgram
+public import Mettapedia.Languages.Metamath.MM2TwoTransformProgram
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputableInputMonotonicity
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
 
 /-!
 # Capability closure for assembled normal-proof execution
@@ -17,6 +19,8 @@ an actually matched predecessor carrier.
 The final scheduled-step theorem passes the concrete realization through the
 reflective execution GSLTs, OSLF, and their exact generated native types.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -53,18 +57,21 @@ theorem normalBodyCarrierAuthorized_implies_capabilities
   intro carrier carrierMember continuation captured
   exact (state carrier carrierMember continuation captured).1
 
-private def nestedCarrierLeaf : Atom := .symbol "mm-nested-carrier-leaf"
+protected def nestedCarrierLeaf : Atom := .symbol "mm-nested-carrier-leaf"
+open Mettapedia.Languages.Metamath.MM2NormalProofCapabilityClosure (nestedCarrierLeaf)
 
-private def nestedCarrierInner : Atom :=
+protected def nestedCarrierInner : Atom :=
   .expression
     [.symbol "mm-body-match", .symbol "proof", .symbol "position",
       .symbol "source-body", .symbol "actual-body", nestedCarrierLeaf]
+open Mettapedia.Languages.Metamath.MM2NormalProofCapabilityClosure (nestedCarrierInner)
 
-private def nestedCarrierOuter : Atom :=
+protected def nestedCarrierOuter : Atom :=
   .expression
     [.symbol "mm-body-prefix", .symbol "proof", .symbol "position",
       .symbol "replacement-body", .symbol "actual-body", .symbol "source-tail",
       nestedCarrierInner]
+open Mettapedia.Languages.Metamath.MM2NormalProofCapabilityClosure (nestedCarrierOuter)
 
 /-- Negative control: a carrier cannot hide another carrier in its continuation
 field, even when neither row is itself an executable shell. -/
@@ -165,6 +172,27 @@ only through authorized execution of verifier-owned templates. -/
 theorem genericVerifierProgram_no_normal_body_carrier :
     (genericVerifierProgram authoredMetamathVerifierGSLT).all (fun atom =>
       !(isNormalBodyCarrierShape atom)) = true := by
+  -- Each inventory is checked by the module that owns it; a verifier rule row
+  -- carries its rule under a fixed tag, whatever the rule.
+  have ruleRows (rules : List Atom) :
+      (rules.map MM2SourceActionExecution.sourceVerifierRuleRow).all (fun atom =>
+        !(isNormalBodyCarrierShape atom)) = true := by
+    simp [MM2SourceActionExecution.sourceVerifierRuleRow]
+  simp only [genericVerifierProgram, MM2SourceActionKindDispatch.compressedNormalSourceActionExtension,
+    MM2SourceActionKindDispatch.compressedNormalSourceActionRulesWith, List.all_append, ruleRows,
+    MM2SourceConstantDeclaration.constantDeclarationRules_no_normal_body_carrier,
+    MM2SourceConstantDeclaration.constantDeclarationStaticRows_no_normal_body_carrier,
+    MM2SourceVariableDeclaration.variableDeclarationOwnRules_no_normal_body_carrier,
+    MM2SourceVariableDeclaration.variableDeclarationStaticRows_no_normal_body_carrier,
+    MM2SourceFormulaValidation.formulaValidationRules_no_normal_body_carrier,
+    MM2SourceVariableTypecodeLookup.variableTypecodeLookupRules_no_normal_body_carrier,
+    MM2SourceDVDeclaration.dvDeclarationExtensionRules_no_normal_body_carrier,
+    MM2SourceDVDeclaration.dvDeclarationExtensionStaticRows_no_normal_body_carrier,
+    MM2SourceObjectLookup.objectLookupStaticRows_no_normal_body_carrier,
+    MM2SourceFloatingDeclaration.floatingDeclarationStaticRows_no_normal_body_carrier,
+    MM2SourceEssentialDeclaration.essentialDeclarationStaticRows_no_normal_body_carrier,
+    MM2SourceAssertionExecution.nativeAssertionVerifierStaticRows_no_normal_body_carrier,
+    compressedVerifierRuntimeExtension_no_normal_body_carrier, Bool.and_true, Bool.true_and]
   decide +kernel
 
 theorem normalVerifierInternalRows_body_carrier_authorized :
@@ -1399,8 +1427,9 @@ theorem normalBodyMatchNil_capability_additions_closed
       (normalContinuationSafeInstantiation_no_capture rfl instantiates
         captured)
 
-private def NoNormalBodyCarrier (atom : Atom) : Prop :=
+protected def NoNormalBodyCarrier (atom : Atom) : Prop :=
   ∀ nested, ¬ NormalBodyContinuationCapture atom nested
+open Mettapedia.Languages.Metamath.MM2NormalProofCapabilityClosure (NoNormalBodyCarrier)
 
 private theorem noNormalBodyCarrier_of_tag_false
     {atom : Atom} (tagFalse : normalBodyCarrierTag atom = false) :

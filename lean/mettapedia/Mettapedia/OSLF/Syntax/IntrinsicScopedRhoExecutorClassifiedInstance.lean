@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedRhoClassifiedInstance
-import Mettapedia.OSLF.Syntax.RhoPayloadExecutorComparison
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedRhoClassifiedInstance
+public import Mettapedia.OSLF.Syntax.RhoPayloadExecutorComparison
 
 /-!
 # Authored rho execution through the same classified interpretation
@@ -9,6 +11,9 @@ ParCong and book Drop executor to the interpreted generic reduction.
 Reflection keeps its necessary structural-congruence and target-class
 qualification; it is not a bijection of executor histories.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

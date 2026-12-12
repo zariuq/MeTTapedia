@@ -1,9 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDomains
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDomains
 
 /-! # A recorded substring constrains a rule formal
 Matched text enters the ordinary firing information as an opened tell. This
 is a consequence for *every* solution, not an assignment returned separately
 from rule matching or a first-match policy. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDomains
 open Interface (Frames)
 variable {Obj O : Type} {H : Obj → Obj → Type} {E : Extensions H} {P : Program (@Values Obj)}

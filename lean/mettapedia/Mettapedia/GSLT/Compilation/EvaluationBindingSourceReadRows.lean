@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadRepresentation
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadRepresentation
+import all Mettapedia.GSLT.Compilation.EvaluationReaderInventory
 
 /-! # Individual operational rows across sort and binding installation
 
@@ -6,6 +9,9 @@ A successful public read preserves the erased matched side of every row.
 A represented row with an explicit canonical declaration, or a binder-free
 row, retains every operational field. Other rows may use the named reader.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL

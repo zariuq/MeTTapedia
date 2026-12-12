@@ -1,12 +1,16 @@
-import Mettapedia.Languages.Datalog.Syntax
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Std.Data.String.ToNat
-import Std.Data.String.ToInt
+module
+
+public import Mettapedia.Languages.Datalog.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Std.Data.String.ToNat
+public import Std.Data.String.ToInt
 
 /-! Compact program data for the independent Datalog module. Primitive values
 occupy atomic carrier leaves; names are identifier vectors. Numeric words are
 canonical and preserve IEEE bits. Width admission remains `Value.fits64`.
 The codec contains no source lexer, grammar, layout or character-tree encoding. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

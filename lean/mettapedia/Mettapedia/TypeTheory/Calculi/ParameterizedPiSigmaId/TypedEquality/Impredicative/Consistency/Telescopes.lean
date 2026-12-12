@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Formation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Formation
 
 /-!
 # Closed constants from their full applications
@@ -14,6 +16,8 @@ The valid parts of the declared type give the validity of the telescope and
 of each partial product. A full application that computes, in the model, to a
 valid term is valid.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

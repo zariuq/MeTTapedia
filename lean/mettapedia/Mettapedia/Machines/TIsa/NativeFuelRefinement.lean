@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.X86CodePlacement
-import Mettapedia.Machines.TIsa.NativeFuelProfile
-import Mettapedia.Machines.TIsa.NativeBranchProfile
+module
+
+public import Mettapedia.Machines.TIsa.X86CodePlacement
+public import Mettapedia.Machines.TIsa.NativeFuelProfile
+public import Mettapedia.Machines.TIsa.NativeBranchProfile
 
 /-!
 # Checked native fuel images refine the original fetched prefix
@@ -15,6 +17,9 @@ No fetched execution or compiler correctness is a premise. Installing the
 code in executable memory, failure-handler semantics, source admission, full
 program composition and the ABI remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

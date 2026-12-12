@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.ReadExpressionExecution
+module
+
+public import Mettapedia.Languages.C11.ReadExpressionExecution
 
 /-!
 # Plain data for retained integer-expression configurations
@@ -15,6 +17,8 @@ history, external ownership or publication authority. Executable represented
 choice operations are connected to the independent contextual reductions.
 Full ordinary-C and Cesta expression elaboration remains a separate obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

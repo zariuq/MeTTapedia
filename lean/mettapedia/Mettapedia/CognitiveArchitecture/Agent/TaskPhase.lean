@@ -1,3 +1,6 @@
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
 /-!
 # Witnessed task-phase state
 
@@ -11,6 +14,8 @@ tasks may choose unrelated phase vocabularies and may have several active
 phases at once.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.CognitiveArchitecture.Agent.TaskPhase
@@ -22,14 +27,16 @@ inductive Status (EvidenceRef : Type uEvidence) where
   | pending
   | active
   | completed (evidence : EvidenceRef)
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.TaskPhase.Status
+deriving instance DecidableEq for _root_.Mettapedia.CognitiveArchitecture.Agent.TaskPhase.Status
 
 /-- A small event language with no reopening or downgrade event. -/
 inductive Event (Phase : Type uPhase) (EvidenceRef : Type uEvidence) where
   | begin (phase : Phase)
   | complete (phase : Phase) (evidence : EvidenceRef)
   | unrelated
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.TaskPhase.Event
+deriving instance DecidableEq for _root_.Mettapedia.CognitiveArchitecture.Agent.TaskPhase.Event
 
 /-- A task-local phase world.  Starting another task requires constructing a
 new world with a new `task`; it is not an implicit phase transition. -/

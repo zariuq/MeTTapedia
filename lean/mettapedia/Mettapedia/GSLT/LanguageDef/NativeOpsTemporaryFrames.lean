@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsTargetEval
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsTargetEval
 
 /-!
 # Protected private temporaries during operand evaluation
@@ -9,6 +11,8 @@ values of already-created private temporaries. Runtime memory and faults are
 separate state components. Thus later argument evaluation may update aliased
 locals while keeping its earlier by-value argument results.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

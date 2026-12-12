@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.PNPSteelmanConditional
-import Mettapedia.Computability.PNP.V13GaugeBufferedLockedInterface
+module
+
+public import Mettapedia.Computability.PNP.PNPSteelmanConditional
+public import Mettapedia.Computability.PNP.V13GaugeBufferedLockedInterface
 
 /-!
 # PNP v13 conditional upper/lower clash
@@ -11,6 +13,8 @@ using the same lower-bound chain as `PNPSteelmanConditional`.  The upper side is
 isolated as one named self-reduction hypothesis.  The conclusion also carries a
 certificate showing that all nine ledger fields were used.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Examples.RestAwareMorphism
-import Mettapedia.GSLT.LanguageDef.TypedOccurrenceSubstitution
-import Mettapedia.GSLT.LanguageDef.RestAwareOccurrenceSubstitution
+module
+
+public import Mettapedia.GSLT.Examples.RestAwareMorphism
+public import Mettapedia.GSLT.LanguageDef.TypedOccurrenceSubstitution
+public import Mettapedia.GSLT.LanguageDef.RestAwareOccurrenceSubstitution
 
 /-!
 # A many-sorted executable occurrence
@@ -12,6 +14,9 @@ well-scoped Proc argument passes the runtime scope check but has the wrong
 authored sort, so it cannot be supplied to the typed theorem.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Examples.TypedOccurrenceSubstitution
 
 open Mettapedia.GSLT.LanguageDef
@@ -22,8 +27,8 @@ open Mettapedia.OSLF.MeTTaIL.RuleBinding
 
 set_option autoImplicit false
 
-private abbrev atom : TypeExpr := .base "Atom"
-private abbrev proc : TypeExpr := .base "Proc"
+abbrev atom : TypeExpr := .base "Atom"
+abbrev proc : TypeExpr := .base "Proc"
 
 def ambientAtomArgument :
     TypedOccurrenceArguments collectionLanguage FreeTypeContext.empty
@@ -100,7 +105,7 @@ theorem wrongSortStillPassesRawScopeCheck :
       1 1 [.bvar 0] = some (.bvar 0) := by
   decide +kernel
 
-private def restContext : FreeTypeContext :=
+def restContext : FreeTypeContext :=
   FreeTypeContext.ofList
     [("rest", .collection .hashBag proc)]
 
@@ -119,7 +124,7 @@ def restAwareAmbientArgument :
       RestAwareTyping.checkSchemaHasType_sound (by decide +kernel)
     simpa using typedAtom
 
-private def restSchemaBody : Pattern :=
+def restSchemaBody : Pattern :=
   .lambda none
     (.collection .hashBag
       [.apply "Embed" [.bvar 1]] (some "rest"))

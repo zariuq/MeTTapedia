@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePreparation
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePreparation
 
 /-!
 # Fetched TAKE and MAKE over a privately constructed snapshot
@@ -9,6 +11,9 @@ the visible root. One final qword store selects the successor. This is
 a staged code generator: locations and the modification plan are known
 when emitting the block, contents of copied slots are not.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

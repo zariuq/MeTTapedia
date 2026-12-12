@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSchematicStorage
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSchematicStorage
 
 /-!
 # Space constructors over the existing binding syntax
@@ -8,6 +10,8 @@ all of its sorts, operators and binding arities. Contextual metavariables
 remain the outer declaration family. Renaming space names acts through
 object binders and commutes with contextual assignment and schema opening.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

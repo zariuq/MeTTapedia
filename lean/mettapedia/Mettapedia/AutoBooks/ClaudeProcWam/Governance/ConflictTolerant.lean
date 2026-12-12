@@ -23,9 +23,13 @@ gracefully.
 - Benzmüller (2020): LogiKey Workbench
 - Horty (2012): Reasons as Defaults
 -/
+module
 
-import Mathlib.Data.Set.Basic
-import Mathlib.Order.RelClasses
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Order.RelClasses
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.ClaudeProcWam.Governance
 
@@ -50,7 +54,9 @@ inductive DefFormula where
   | ought : DefFormula → DefFormula
   /-- Strict obligation: O(φ) (cannot be overridden) -/
   | strictOught : DefFormula → DefFormula
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.AutoBooks.ClaudeProcWam.Governance.DefFormula
+deriving instance Inhabited for _root_.Mettapedia.AutoBooks.ClaudeProcWam.Governance.DefFormula
 
 namespace DefFormula
 
@@ -83,7 +89,8 @@ structure CTNorm where
   id : Nat
   condition : DefFormula
   obligation : DefFormula
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.AutoBooks.ClaudeProcWam.Governance.CTNorm
 
 /-- Priority relation between norms (reflexive partial order) -/
 structure NormPriority where

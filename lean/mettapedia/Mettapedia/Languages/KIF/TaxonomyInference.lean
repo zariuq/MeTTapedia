@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.GSLT
-import Mettapedia.Languages.KIF.DeclarationDecode
-import Mettapedia.Logic.Derivation
+module
+
+public import Mettapedia.GSLT.Core.GSLT
+public import Mettapedia.Languages.KIF.DeclarationDecode
+public import Mettapedia.Logic.Derivation
 
 /-!
 # Certified taxonomy inference for decoded SUO-KIF
@@ -17,6 +19,9 @@ SUMO rule set.  It is a first source-derived operational slice on which those
 layers can be added without confusing parsing, declarations, inference, and
 model theory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

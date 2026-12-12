@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Cursor.QueryCore
-import Mettapedia.Machines.ImmediateStorePrefixes
+module
+
+public import Mettapedia.Machines.Cursor.QueryCore
+public import Mettapedia.Machines.ImmediateStorePrefixes
 
 /-!
 # Replacing an execution provider at an arbitrary retained prefix
@@ -15,6 +17,8 @@ continuation transfer with restarting the original program in the reached
 world. The model does not choose an error-catching policy or prove native
 error-payload ownership.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mathlib.Data.Set.Lattice
-import Mettapedia.GSLT.Core.NonFactorization
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
+module
+
+public import Mathlib.Data.Set.Lattice
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
 
 /-!
 # Contextual inference rules and their explicit first-order lowering
@@ -18,6 +20,9 @@ rule is implicit: order and multiplicity are retained, and weakening,
 exchange, contraction, or cut must be supplied by the authored calculus when
 they are valid.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ContextualInference
 
@@ -378,8 +383,8 @@ theorem lowerRules_append (first second : List Rule) :
 def setShadow (context : List Pattern) : Set Pattern :=
   { formula | formula ∈ context }
 
-private def firstFormula : Pattern := .apply "$gslt:canary:first" []
-private def secondFormula : Pattern := .apply "$gslt:canary:second" []
+def firstFormula : Pattern := .apply "$gslt:canary:first" []
+def secondFormula : Pattern := .apply "$gslt:canary:second" []
 
 /-- Set erasure forgets occurrence multiplicity. -/
 theorem duplicate_setShadow :
@@ -425,12 +430,12 @@ theorem encoded_exchange_ne :
 /-- Forgetting both contexts retains only the concluding formula. -/
 def conclusionShadow (sequent : Sequent) : Pattern := sequent.conclusion
 
-private def bareSequent : Sequent :=
+def bareSequent : Sequent :=
   { variableContext := .empty
     relationContext := .empty
     conclusion := firstFormula }
 
-private def assumedSequent : Sequent :=
+def assumedSequent : Sequent :=
   { variableContext := .empty
     relationContext := .extend secondFormula .empty
     conclusion := firstFormula }

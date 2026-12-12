@@ -1,17 +1,19 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.MinimalOps
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedClosedEquationSource
-import Mettapedia.Languages.MeTTa.PeTTa.EagerDFS
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingSpec
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaSourceSpecialization
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaCompiledEquationEntry
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaExecution
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaOpenHeadSlots
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingGround
-import Mettapedia.GSLT.Compilation.Uniform.ScopedQueriesOnTheStep
-import Mettapedia.GSLT.LanguageDef.NativeControlCase
-import Mettapedia.Machines.TIsa.PreparedSequenceViews
-import Mettapedia.Machines.TIsa.PreparedPrefixRecords
-import Mettapedia.Machines.TIsa.PreparedHeadViews
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.MinimalOps
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedClosedEquationSource
+public import Mettapedia.Languages.MeTTa.PeTTa.EagerDFS
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingSpec
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaSourceSpecialization
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaCompiledEquationEntry
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaExecution
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaOpenHeadSlots
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingGround
+public import Mettapedia.GSLT.Compilation.Uniform.ScopedQueriesOnTheStep
+public import Mettapedia.GSLT.LanguageDef.NativeControlCase
+public import Mettapedia.Machines.TIsa.PreparedSequenceViews
+public import Mettapedia.Machines.TIsa.PreparedPrefixRecords
+public import Mettapedia.Machines.TIsa.PreparedHeadViews
 
 /-!
 # The live PeTTa theory on a single Transform program
@@ -24,6 +26,9 @@ query inspects only its core. Other queries and all rule results are
 unchanged. In particular, entering an already selected alternative
 does not refetch a definition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -351,7 +356,7 @@ theorem authored_empty_interrupts_at_frame (caller : Eval.Configuration)
 
 namespace ReachedOperands
 
-private def isTrue : Atom → Bool
+def isTrue : Atom → Bool
   | .grounded (.bool flag) => flag
   | _ => false
 
@@ -396,7 +401,7 @@ theorem resumeCondition_step (registry : SpaceSemantics.Program) (caller : Unify
       some (resumeCondition caller answers yes no) := by
   simp [Unifying.step, conditionSource, resumeCondition, List.map_map, Function.comp_def, condition_exact]
 
-private def readArm (bindings : Subst) (arm : Atom × Atom) : Atom × Atom :=
+def readArm (bindings : Subst) (arm : Atom × Atom) : Atom × Atom :=
   (Unifying.resolve bindings arm.1, Unifying.resolve bindings arm.2)
 
 /-- The result has the usual match result, including matcher exhaustion,
@@ -442,10 +447,10 @@ example : (select [] (.symbol "key") [(.symbol "miss", .symbol "first"),
 example : condition [("x", Effects.boolean true)] (.var "x") = true ∧
     condition [("x", Effects.boolean true)] (.expression [.var "x"]) = false := by decide
 
-private def groundOnly (value : Atom) : Option Atom :=
+def groundOnly (value : Atom) : Option Atom :=
   if isGroundAtom value then some value else none
 
-private def readyField (bindings : Subst) : Atom → Option Atom
+def readyField (bindings : Subst) : Atom → Option Atom
   | .var name => bindings.lookup name >>= groundOnly
   | value => groundOnly value
 
@@ -610,9 +615,9 @@ theorem enterConsOperands_run (caller : Unifying.Configuration) (bindings : Subs
 
 example (caller : Unifying.Configuration) : enterConsOperands caller [] [] [] = none := rfl
 
-private def consTailRow : Atom := .expression [.symbol "ConsTail", .symbol "published"]
+def consTailRow : Atom := .expression [.symbol "ConsTail", .symbol "published"]
 
-private def observeConsTail (head : Atom) : Option (List Atom × List Atom) := do
+def observeConsTail (head : Atom) : Option (List Atom × List Atom) := do
   let tail := Atom.expression [.symbol "match", .symbol "&self",
     .expression [.symbol "ConsTail", .var "picked"], .expression [.symbol "quote", .expression [.var "picked"]]]
   let layout := ["ignored", "picked"]
@@ -1057,26 +1062,29 @@ where
         let (fields, cells) ← readFields rest
         return (head.atom :: fields, head.cells ++ cells)
 
-/-- Readback agrees with materializing the authored syntax first and then
-projecting its bindings and cell inventory. Both can decline absent slots. -/
-theorem read_exact (slots : Array Atom) (bindings : Subst) (owned : String → Bool) :
-    ∀ code, read slots bindings owned code = (force slots code).map (exportAtom bindings owned)
-  | .literal _ => rfl
-  | .read _ => rfl
-  | .node children => by
-      simp only [read, force]
-      rw [fields_exact children]
-      cases force.forceArgs slots children <;> rfl
-where
-  fields_exact : ∀ children,
-      read.readFields slots bindings owned children = (force.forceArgs slots children).map
-        (fun fields => (applySubst.applySubstList bindings fields,
-          names.fieldsNames owned (applySubst.applySubstList bindings fields)))
-    | [] => rfl
-    | first :: rest => by
-        simp only [read.readFields, force.forceArgs, read_exact slots bindings owned first,
-          fields_exact rest]
-        cases force slots first <;> cases force.forceArgs slots rest <;> rfl
+mutual
+  /-- Readback agrees with materializing the authored syntax first and then
+  projecting its bindings and cell inventory. Both can decline absent slots. -/
+  theorem read_exact (slots : Array Atom) (bindings : Subst) (owned : String → Bool) :
+      ∀ code, read slots bindings owned code = (force slots code).map (exportAtom bindings owned)
+    | .literal _ => rfl
+    | .read _ => rfl
+    | .node children => by
+        simp only [read, force]
+        rw [read_exact.fields_exact slots bindings owned children]
+        cases force.forceArgs slots children <;> rfl
+
+  theorem read_exact.fields_exact (slots : Array Atom) (bindings : Subst) (owned : String → Bool) :
+      ∀ children,
+        read.readFields slots bindings owned children = (force.forceArgs slots children).map
+          (fun fields => (applySubst.applySubstList bindings fields,
+            names.fieldsNames owned (applySubst.applySubstList bindings fields)))
+      | [] => rfl
+      | first :: rest => by
+          simp only [read.readFields, force.forceArgs, read_exact slots bindings owned first,
+            read_exact.fields_exact slots bindings owned rest]
+          cases force slots first <;> cases force.forceArgs slots rest <;> rfl
+end
 
 structure Packet where
   goal : Atom
@@ -1257,14 +1265,14 @@ theorem enter_exact {Context : Type} (caller : Cursor Context) (bindings : Subst
   simp [source, machine, prepare, EagerDFS.Destination.replace, applySubst,
     applySubst.applySubstList]
 
-private def fixedProducer : Atom := .expression [.symbol "Datum", .symbol "payload"]
-private def callablePattern : Atom := .expression [.symbol "named", .var "capture"]
-private def answer : Atom := .var "capture"
-private def receiver : Atom := .var "outer"
-private def join : Atom := .var "pair"
+def fixedProducer : Atom := .expression [.symbol "Datum", .symbol "payload"]
+def callablePattern : Atom := .expression [.symbol "named", .var "capture"]
+def answer : Atom := .var "capture"
+def receiver : Atom := .var "outer"
+def join : Atom := .var "pair"
 
-private def before : SpaceSemantics.Program := { equations := [], declarations := [] }
-private def after : SpaceSemantics.Program :=
+def before : SpaceSemantics.Program := { equations := [], declarations := [] }
+def after : SpaceSemantics.Program :=
   { before with equations := [{ head := "named", arguments := [.var "x"], body := .var "x" }] }
 
 /-- An installed equation changes the legal order at the same source
@@ -1875,7 +1883,7 @@ theorem write_then_reopen_binding (caller : Eval.Configuration) (bindings select
   rw [LiveRegistry.step_eq_indexed resume]
   rfl
 
-private def answersAtReopenedCall (state : Effects.State) : Option (List Atom) := do
+def answersAtReopenedCall (state : Effects.State) : Option (List Atom) := do
   let caller := Eval.start state (.symbol "caller")
   let code := PeTTaOccurrenceSlots.SlotTerm.node [.literal (.symbol "late"), .read 0]
   let reached ← PeTTaOccurrenceSlots.reopen ["x"] code caller [("x", .symbol "payload")]
@@ -1956,7 +1964,7 @@ theorem rule_shape {r : RuleWithCondition Nat Tm} (member : r ∈ rules) :
   have ok := PeTTaExecution.compiled_rule_shape listed
   exact ⟨ok.1, ok.2.1, ScopedQueriesOnTheStep.still_restricted _ _ _ ok.2.2⟩
 
-private noncomputable abbrev program :=
+noncomputable abbrev program :=
   specialized rows (relationGraph operations) {r | r ∈ rules}
 
 noncomputable def theory (O : Type) [DecidableEq O] : GSLT := programSystem O program
@@ -2362,53 +2370,6 @@ example : selectPrepared unifyStrings 2 arms #[] (fun _ => some (some "b"))
     (.observe (.slot 0)) = none := rfl
 
 end ReachedCaseDefault
-
-namespace PreparedCondition
-
-open Mettapedia.Languages.MeTTa.PeTTa.Unifying
-
-/-- The caller at the return port, after the condition has already run. -/
-def source (caller : Configuration) (answers : List Answer) (yes no : Atom) : Configuration :=
-  { caller with control := .returned answers, frames := .branch yes no :: caller.frames }
-
-def selectedBody (answer : Answer) (yes no : Atom) : Control :=
-  .evaluate answer.bindings (if answer.value == Effects.boolean true then yes else no)
-
-/-- A single completed Boolean can select the authored body immediately. The
-condition's live store and its answer-local bindings both remain in use. -/
-def resume (caller : Configuration) (answer : Answer) (yes no : Atom) : Configuration :=
-  { caller with control := selectedBody answer yes no, frames := .sequence [] [] :: caller.frames }
-
-theorem entered_exact (registry : SpaceSemantics.Program) (caller : Configuration)
-    (answer : Answer) (yes no : Atom) (fuel : Nat) :
-    run registry (fuel + 2) (source caller [answer] yes no) =
-      run registry fuel (resume caller answer yes no) := by
-  let selected : Configuration := { caller with
-    control := .sequence [selectedBody answer yes no] [] }
-  have choose : step registry (source caller [answer] yes no) = some selected := rfl
-  have enter : step registry selected = some (resume caller answer yes no) := rfl
-  rw [show fuel + 2 = (fuel + 1) + 1 by rfl, run_succ_of_step _ _ _ _ choose,
-    run_succ_of_step _ _ _ _ enter]
-
-/-- A condition that produces no answer cannot pick either arm. -/
-theorem empty_selection (registry : SpaceSemantics.Program) (caller : Configuration)
-    (yes no : Atom) :
-    step registry (source caller [] yes no) = some { caller with control := .sequence [] [] } := rfl
-
-theorem ordered_selection (registry : SpaceSemantics.Program) (caller : Configuration)
-    (answers : List Answer) (yes no : Atom) :
-    step registry (source caller answers yes no) =
-      some { caller with
-        control := .sequence (answers.map fun answer => selectedBody answer yes no) [] } := rfl
-
-example (caller : Configuration) (yes no : Atom) :
-    (resume caller ⟨Effects.boolean true, [("x", .symbol "local")]⟩ yes no).control =
-      .evaluate [("x", .symbol "local")] yes := rfl
-
-example (caller : Configuration) (yes no : Atom) :
-    (resume caller ⟨Effects.boolean false, []⟩ yes no).control = .evaluate [] no := rfl
-
-end PreparedCondition
 
 namespace ReadyCondition
 

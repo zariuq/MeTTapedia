@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.FiniteActionTreeFinalSemantics
+module
+
+public import Mettapedia.CategoryTheory.FiniteActionTreeFinalSemantics
 
 /-!
 # Varying indexed controls for final finite observations
@@ -8,6 +10,8 @@ Every natural-number action can be enabled while each set remains finite.
 The final observation retains the stopped/active distinction. A coalgebra
 map may identify original states, so finality supplies no state decoder.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

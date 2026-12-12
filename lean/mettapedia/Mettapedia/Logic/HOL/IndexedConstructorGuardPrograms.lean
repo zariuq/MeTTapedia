@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.IndexedConstructorEdgeGuards
+module
+
+public import Mettapedia.Logic.HOL.IndexedConstructorEdgeGuards
 
 /-!
 # Curried programs for indexed constructor guards
@@ -8,6 +10,8 @@ context. Typed substitutions place the original index programs and field
 predicates under these binders. Root and edge programs use the supplied
 constructor operation of the same payload type.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

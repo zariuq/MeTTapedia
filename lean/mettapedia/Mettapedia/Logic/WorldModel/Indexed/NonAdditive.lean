@@ -1,4 +1,6 @@
-import Mettapedia.Logic.WorldModel.Indexed.SourceExample
+module
+
+public import Mettapedia.Logic.WorldModel.Indexed.SourceExample
 
 /-!
 # Non-additive dynamics: negative controls
@@ -18,6 +20,8 @@ Two kinds of dynamics fall outside this:
   adds (`revision_inflationary`), while the step consumes
   (`rewriteStep_consumes`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

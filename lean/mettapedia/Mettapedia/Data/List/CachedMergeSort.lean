@@ -1,4 +1,8 @@
-import Init.Data.List.Sort.Lemmas
+module
+
+public import Init.Data.List.Sort.Lemmas
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -27,7 +31,7 @@ theorem mergeSortWithCachedKeys_eq (key : α → κ) (before : κ → κ → Boo
     obtain ⟨right, _, rfl⟩ := List.mem_map.mp hb
     rfl
 
-private def keysOrderedFrom (key : α → κ) (before : κ → κ → Bool) :
+def keysOrderedFrom (key : α → κ) (before : κ → κ → Bool) :
     κ → List α → Bool
   | _, [] => true
   | previous, item :: rest =>
@@ -85,6 +89,21 @@ theorem mergeSortWithOrderedCheck_eq (key : α → κ) (before : κ → κ → B
 example :
     mergeSortWithOrderedCheck Prod.fst (fun a b : Nat => a ≤ b)
       [(2, "first"), (1, "middle"), (2, "last")] =
-      [(1, "middle"), (2, "first"), (2, "last")] := by cbv
+      [(1, "middle"), (2, "first"), (2, "last")] := by
+  rw [mergeSortWithOrderedCheck_eq _ _ (by
+    intro a b c ab bc
+    exact decide_eq_true (Nat.le_trans (of_decide_eq_true ab) (of_decide_eq_true bc)))]
+  change ([(2, "first"), (1, "middle")] ++ [(2, "last")]).mergeSort
+    (fun x y : Nat × String => x.1 ≤ y.1) = _
+  rw [List.mergeSort_append _ _ (by decide) (by decide)]
+  rw [mergeSort_pair, mergeSort_singleton]
+  change merge [(1, "middle"), (2, "first")] [(2, "last")]
+    (fun x y : Nat × String => x.1 ≤ y.1) = _
+  rw [merge_of_le]
+  · simp
+  · intro a b ha hb
+    obtain rfl := mem_singleton.mp hb
+    have ha : a = (1, "middle") ∨ a = (2, "first") := by simpa using ha
+    rcases ha with rfl | rfl <;> decide
 
 end List

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeIteratedJoint
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeIteratedJoint
 
 /-!
 # One symbolic information frame for a finite native family
@@ -13,6 +15,8 @@ a ground reading nor adds an admission or execution conclusion to its data.
 Residual cuts and published-result transport are separate from the initial
 family and its subfamilies.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

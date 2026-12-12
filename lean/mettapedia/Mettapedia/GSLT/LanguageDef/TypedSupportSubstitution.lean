@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TypedPermutedSpineRecovery
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedPermutedSpineRecovery
 
 /-!
 # Support-sensitive bound substitution
@@ -8,6 +10,9 @@ pattern. The syntactic outer-variable occurrence relation ignores variables
 introduced by nested binders. The theorem covers constructor arguments,
 collections, lambdas, multi-binders and explicit substitution nodes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

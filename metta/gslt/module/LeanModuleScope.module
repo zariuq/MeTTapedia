@@ -1,0 +1,38 @@
+import "KernelPrim.module" as prim
+
+Module LeanModuleScope {
+  Theory Imports(p: prim.Prim) {
+    p
+    Types { ImportScope; }
+    Terms {
+      "scope.absent". |- "scope.absent" : ImportScope;
+      "scope.visible". p:Bool, e:Bool |- "scope.visible" p e : ImportScope;
+      "scope.follow". s:ImportScope, e:Bool, a:Bool |- "scope.follow" s e a : ImportScope;
+      "scope.join". s:ImportScope, t:ImportScope |- "scope.join" s t : ImportScope;
+      "scope.exported". s:ImportScope |- "scope.exported" s : Bool;
+    }
+    Rewrites {
+      "ABSENT". e:Bool, a:Bool |-
+        "scope.follow"("scope.absent"(), e, a) ~> "scope.absent"();
+      "PUBLIC-DATA-TO-HIDDEN". e:Bool, a:Bool |-
+        "scope.follow"("scope.visible"("bool.f"(), e), "bool.f"(), a) ~> "scope.absent"();
+      "PUBLIC-DATA-FOLLOWS-PUBLIC". e:Bool, a:Bool |-
+        "scope.follow"("scope.visible"("bool.f"(), e), "bool.t"(), a) ~> "scope.visible"("bool.f"(), e);
+      "PRIVATE-DATA-FOLLOWS-LOCAL". e:Bool, a:Bool |-
+        "scope.follow"("scope.visible"("bool.t"(), e), "bool.f"(), a) ~> "scope.visible"(a, "bool.f"());
+      "PRIVATE-DATA-FOLLOWS-PUBLIC". e:Bool, a:Bool |-
+        "scope.follow"("scope.visible"("bool.t"(), e), "bool.t"(), a) ~> "scope.visible"(a, e);
+      "JOIN-ABSENT". s:ImportScope |- "scope.join"("scope.absent"(), s) ~> s;
+      "JOIN-VISIBLE-ABSENT". p:Bool, e:Bool |-
+        "scope.join"("scope.visible"(p, e), "scope.absent"()) ~> "scope.visible"(p, e);
+      "JOIN-VISIBLE". p:Bool, e:Bool, q:Bool, f:Bool, a:Bool, b:Bool
+        | "bool.or"(p, q) ~> a, "bool.or"(e, f) ~> b |-
+        "scope.join"("scope.visible"(p, e), "scope.visible"(q, f)) ~> "scope.visible"(a, b);
+      "ABSENT-EXPORT-BIT". |-
+        "scope.exported"("scope.absent"()) ~> "bool.f"();
+      "VISIBLE-EXPORT-BIT". p:Bool, e:Bool |-
+        "scope.exported"("scope.visible"(p, e)) ~> e;
+    }
+  }
+  theory Imports(prim.Prim())
+}

@@ -1,6 +1,8 @@
-import Mettapedia.Logic.BDD.SymbolicCTL
-import Mettapedia.Logic.BDD.BoundedFixedPoints
-import Mettapedia.Logic.CTLFormula
+module
+
+public import Mettapedia.Logic.BDD.SymbolicCTL
+public import Mettapedia.Logic.BDD.BoundedFixedPoints
+public import Mettapedia.Logic.CTLFormula
 
 /-!
 # Total symbolic compilation of nested existential CTL
@@ -11,6 +13,8 @@ independent nested path semantics. Labels and valid-state domains are retained
 through negation and temporal operators. The relation's deadlock policy is
 explicit; the compiler never inserts a successor implicitly.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

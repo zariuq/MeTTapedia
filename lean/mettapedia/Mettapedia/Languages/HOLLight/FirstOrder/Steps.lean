@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.FirstOrder.Sizes
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenChecker
+module
+
+public import Mettapedia.Languages.HOLLight.FirstOrder.Sizes
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenChecker
 
 /-!
 # Each inference of HOL Light as one open derivation
@@ -14,6 +16,9 @@ the premises by total projections (`eqOperand`, `eqLeft`, `eqRight`, `domainOf`,
 `codomainOf`, `redexBinder`, `redexBody`); the rule's semantics supplies only the proofs
 that the projections return the right parts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

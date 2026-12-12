@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.Branching
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.Branching
 
 /-!
 # A recursively enumerable step relation is hosted in the may sense: guess, check, commit
@@ -36,6 +38,9 @@ is hosted in the may sense (`fromZero_may`). No weak correspondence to the step 
 range-restricted positive rules, with an observation read off the bag, relates `0` to a state that reads as a
 bag (`fromZero_not_weak`): the weak sense forces finitely many successors (`Hosting.successors_finite_of_program`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

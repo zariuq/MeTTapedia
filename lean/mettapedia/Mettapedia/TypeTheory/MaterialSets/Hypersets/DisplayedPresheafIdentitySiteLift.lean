@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.PresheafSiteLift
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.DisplayedPresheafIdentity
+module
+
+public import Mettapedia.TypeTheory.PresheafSiteLift
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.DisplayedPresheafIdentity
 
 /-!
 # Full dependent discrete identity elimination across successor sites
@@ -14,6 +16,9 @@ The scope is the discrete identity profile and translation from a lower
 site to its successor. No upper motive is assumed to descend to the lower
 bound, and these laws do not install UIP or reflection in native syntax.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -369,7 +374,7 @@ theorem domain_reindex : upperDomain Q (PowerClassPresheafProducts.reindex chang
   intro _ _ _
   rfl
 
-private def contextMapCast {D : Type u} [Category.{u} D] {source target : Dᵒᵖ ⥤ Type u}
+def contextMapCast {D : Type u} [Category.{u} D] {source target : Dᵒᵖ ⥤ Type u}
     {first second : source.Elements ⥤ Type u} (same : first = second)
     (operation : NatTrans (DisplayedPresheafIdentity.identityContext second) target) :
     NatTrans (DisplayedPresheafIdentity.identityContext first) target := by

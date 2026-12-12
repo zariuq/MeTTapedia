@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.IndexedEffectMachineCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedEffectMachineCompilation
 
 /-!
 # Physical refinement for generated indexed-effect plans
@@ -13,6 +15,8 @@ This module models those physical boundaries independently of any guest
 language.  It proves exact symbolic-plan admission and a one-step refinement
 from the counter-bearing physical machine to the abstract effect algebra.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.IndexedEffectMachinePhysicalRefinement
 

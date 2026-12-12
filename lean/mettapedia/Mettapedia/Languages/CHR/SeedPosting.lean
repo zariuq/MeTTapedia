@@ -1,4 +1,6 @@
-import Mettapedia.Languages.CHR.Operational
+module
+
+public import Mettapedia.Languages.CHR.Operational
 
 /-! Posting initial constraints under the refined relation. The initial
 constraints are told from one bottom goal task, in order. That task stays at
@@ -9,6 +11,8 @@ constraint the state's next identifier.
 A package that records `nextId` whenever the task list is a single goal task
 starting with a tell therefore records, in posting order, the identifier of
 every initial constraint posted so far. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

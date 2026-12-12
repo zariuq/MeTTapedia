@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.NaturalDependentTransport
-import Mettapedia.TypeTheory.IndexedPolynomial
+module
+
+public import Mettapedia.TypeTheory.NaturalDependentTransport
+public import Mettapedia.TypeTheory.IndexedPolynomial
 
 /-!
 # Length-indexed vectors under a natural-number representation
@@ -12,6 +14,8 @@ space; its constructor equations are semantic equalities after transport.
 The parity counterexample rules out replacing a representation equivalence by
 a many-to-one observation when dependent fibres must be preserved.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

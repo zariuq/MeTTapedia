@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoReadBack
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoReadBack
 
 /-!
 # ρ: the two potentials agree on hosted pairs
@@ -12,6 +14,9 @@ alone) has the least spine weight of a representation (`potential`).
   `rhoHostingOfCompiler` and `rhoHosting` agree in relation, observation and potential
   (`rhoHostingOfCompiler_eq`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

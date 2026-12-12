@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.Barriers.NaturalProofOnlyCandidate
+module
+
+public import Mettapedia.Computability.PNP.Barriers.NaturalProofOnlyCandidate
 
 /-!
 # PNP algebrization-only candidate boundary
@@ -7,6 +9,8 @@ This module records a checked negative boundary for replacement routes: clearing
 the algebrization layer alone is not enough to clear the global PNP promotion
 gate.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

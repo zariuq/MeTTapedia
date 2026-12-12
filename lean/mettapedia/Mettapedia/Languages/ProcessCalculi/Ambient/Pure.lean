@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.FullLaws
-import Mettapedia.Languages.ProcessCalculi.Ambient.FullReflection
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Extensions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.FullLaws
+public import Mettapedia.Languages.ProcessCalculi.Ambient.FullReflection
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Extensions
 
 /-!
 # The pure calculus inside the core
@@ -13,6 +15,9 @@ keep a pure process pure (`coreKeeps`). The static theory of the core therefore 
 conservatively: a chain of laws of the core from a pure process is a chain of the pure calculus. A firing of the pure
 calculus keeps a process pure as well (`AmbNuRawStep.avoids`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentHereditary
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaLongWeakening
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentHereditary
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaLongWeakening
 
 /-!
 # η-long spines of a variable along its declared Π binders
@@ -16,6 +18,8 @@ declared type has at least as many literal Π binders as the spine has arguments
 They are stated for every context and every variable, with the arguments listed last first (`appsRev`), the order in
 which a spine judgment is built.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

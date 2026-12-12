@@ -1,0 +1,24 @@
+; The case of a variable assumed in two judgments, typed and checks: inverting its second assumption, (dc : checks
+; x T), must answer that dc is that assumption. It was read as some other assumption of the variable and dismissed,
+; which proved progress for terms with free variables. Refused. (w11, 2026-12-05.)
+(theorem progress-app ((rf (ready $f)) (re (ready $e)) (tf (typed $f (arrow $a $r)))) (ready (app $f $e))
+  (induct rf
+    (done (vf) (induct re
+      (done (ve) (invert vf () (invert tf (body) (moves (ST_AppAbs ve)))))
+      (moves (se) (moves (ST_App2 vf se)))))
+    (moves (sf) (moves (ST_App1 sf)))))
+(theorem progress-test ((rc (ready $c)) (tc (typed $c bool))) (ready (test $c $t $e))
+  (induct rc
+    (done (vc) (induct vc
+      (v_abs () (invert tc () (moves (ST_TestTru))))
+      (v_tru () (moves (ST_TestTru)))
+      (v_fls () (moves (ST_TestFls)))))
+    (moves (sc) (moves (ST_Test sc)))))
+(theorem progress ((d (typed $t $T))) (ready $t)
+  (induct d
+    (arm T_App (f a) (progress-app (ih f) (ih a) f)
+    (arm T_Abs (body) (done (v_abs))
+    (arm T_Tru () (done (v_tru))
+    (arm T_Fls () (done (v_fls))
+    (arm T_Test (c t e) (progress-test (ih c) c)
+    (arm variable (dc) (invert dc () nope) end))))))))

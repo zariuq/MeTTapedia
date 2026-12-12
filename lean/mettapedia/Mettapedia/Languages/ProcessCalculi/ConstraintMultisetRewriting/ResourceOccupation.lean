@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
 
 /-!
 # Resource occupation operators on physical occurrence identities
@@ -18,6 +20,8 @@ to label classes, answer-count measure, Weyl algebra or probability model is
 assumed. Reversal is a property of successful finite partial maps; it supplies
 neither native rollback nor an inverse for a failed operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

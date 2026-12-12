@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Bridge
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Bridge
 
 /-!
 # Exact selected-cover catalogue correspondence
@@ -9,6 +11,9 @@ an exact located head sum, independently of candidate enumeration. The
 existing cover search enumerates that same selection, and every actual runtime
 candidate yields one of these certificates. No new reduction rule is added.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

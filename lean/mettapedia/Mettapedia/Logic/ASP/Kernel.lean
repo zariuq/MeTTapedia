@@ -1,4 +1,6 @@
-import Mettapedia.Logic.NormalProgramLoops
+module
+
+public import Mettapedia.Logic.NormalProgramLoops
 
 /-!
 # Propositional normal programs over an arbitrary atom type
@@ -46,6 +48,8 @@ translation:
 No result about stable models is proved twice: each theorem above is the
 corresponding ground-program theorem read through the bridge.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

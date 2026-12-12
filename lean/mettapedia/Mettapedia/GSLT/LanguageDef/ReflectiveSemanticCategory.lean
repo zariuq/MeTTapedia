@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.Core.GSLT
-import Mettapedia.GSLT.LanguageDef.SemanticCategory
-import Mettapedia.GSLT.LanguageDef.ReflectionExtension
-import Mettapedia.GSLT.LanguageDef.ReflectiveEquationSemantics
-import Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted
-import Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.GSLT.Core.GSLT
+public import Mettapedia.GSLT.LanguageDef.SemanticCategory
+public import Mettapedia.GSLT.LanguageDef.ReflectionExtension
+public import Mettapedia.GSLT.LanguageDef.ReflectiveEquationSemantics
+public import Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted
+public import Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # Behavioral semantics of an explicitly interpreted presentation
@@ -17,6 +19,9 @@ input to the semantic GSLT constructor in this layer.  Both the carrier's
 quote-scope obligation and the rule/equation interpretation therefore name the
 same admitted profile explicitly.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ReflectiveSemanticCategory
 

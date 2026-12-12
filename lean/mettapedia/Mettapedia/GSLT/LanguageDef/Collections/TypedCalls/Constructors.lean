@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeRelation
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeRelation
 
 /-!
 # Constructor declarations: inversion, construction and tuple types
@@ -68,6 +70,9 @@ and two rows that both meet `(Two Number)` count twice though each alone walks
 (`Controls.wrap_not_walk`), and `Wrap`'s count is its argument's derivations
 (`Controls.wrap_answers`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

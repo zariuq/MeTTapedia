@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.HOLReadingCompile
-import Mettapedia.Logic.HOL.PublishedFacts
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.HOLReadingCompile
+public import Mettapedia.Logic.HOL.PublishedFacts
 
 /-!
 # The published facts of a reading, realized in the selected judgment
@@ -18,6 +20,8 @@ decoding of the codes of their formulas:
 * the universal closure of a realized defining equation by `λx⃗. refl l`,
   through its root step (`Laws.equationRealization_typed`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.RuleModuleSourceDefs
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridgeTactic
+module
+
+public import Mettapedia.Languages.Megalodon.RuleModuleSourceDefs
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridgeTactic
+
+@[expose] public section
 
 /-!
 # Source-Bound Soundness — Slice 05 (Rows 366–447: typing, conversion, `TmList`, `pf.ref`, `thm.check`, `prims.nth`, `ds.term/known`)

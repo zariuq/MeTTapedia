@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks
-import Mettapedia.Languages.ProcessCalculi.CCS.LanguageDef
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks
+public import Mettapedia.Languages.ProcessCalculi.CCS.LanguageDef
 
 /-!
 # CCS's restriction blocks
@@ -10,6 +12,9 @@ whose empty instance is inaction; `CNu` binds a name over a process; its declare
 restriction and of the empty sum; and its guards take names and processes. Its canonical form is the theory's, sound
 and complete at every sort, so the static theory of CCS is decided by comparing canonical forms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

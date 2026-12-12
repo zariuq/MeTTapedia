@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Parsing.GroundAtomWireV1
-import Mettapedia.GSLT.Parsing.ParserProfileSemantics
-import Mettapedia.Languages.MM0.Kernel.Context
-import Mettapedia.Languages.MM0.MeTTa.Data.Store
+module
+
+public import Mettapedia.GSLT.Parsing.GroundAtomWireV1
+public import Mettapedia.GSLT.Parsing.ParserProfileSemantics
+public import Mettapedia.Languages.MM0.Kernel.Context
+public import Mettapedia.Languages.MM0.MeTTa.Data.Store
 
 /-!
 # Raw MM0 frontend data
@@ -17,6 +19,8 @@ That value is distinct from the quoted constructor chain decoded here.
 Source positions are trace metadata; kernel IDs are assigned separately
 when the ordered environment is projected into a specification.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceData
-import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceAffineFeature
-import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceSparseThreshold
-import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceDecisionList
-import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceDecisionListRecovery
+module
+
+public import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceData
+public import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceAffineFeature
+public import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceSparseThreshold
+public import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceDecisionList
+public import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceDecisionListRecovery
 
 /-!
 # P vs NP grassroots: shared exact ZAB recovery data
@@ -10,6 +12,8 @@ import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceDecisionListRec
 This module collects the affine-feature and sparse-threshold recovery-data
 records for the shared-basis exact `(zfeat(z), a, b)` route.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

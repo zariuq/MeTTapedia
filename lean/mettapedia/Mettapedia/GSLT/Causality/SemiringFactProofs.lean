@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.Causality.SemiringFactChoices
+module
+
+public import Mettapedia.GSLT.Causality.SemiringFactChoices
 
 /-! # An occurrence-labelled proof forest for the weighted stages
 A seed is an occurrence; a rule occurrence and each of its equal output
 ports can supply different proofs. Only an actually matched ground
 instance is an entry. Products range over the premise choices of that
 *same* instance, not over independently projected variable marginals. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Causality.ResourceInteraction.Deltas.Proofs
 open Choices (joins delta mass tariff)

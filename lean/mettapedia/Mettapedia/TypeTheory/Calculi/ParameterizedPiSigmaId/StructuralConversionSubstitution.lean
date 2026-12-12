@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionPaths
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionPaths
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedSubstitution
 
 /-!
 # Substitution of finite structural conversion certificates
@@ -14,6 +16,8 @@ Accepted codes remain accepted at substituted endpoints. Rejected joins need
 not remain rejected: a substitution can identify their different middle
 terms. No certificate is reconstructed using existential completeness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

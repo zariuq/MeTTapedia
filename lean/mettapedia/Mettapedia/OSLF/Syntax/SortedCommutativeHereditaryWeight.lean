@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SortedCommutativeContextCategory
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+module
+
+public import Mettapedia.OSLF.Syntax.SortedCommutativeContextCategory
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!+# Hereditary weights of actual sorted AC1 terms and contexts
 
@@ -9,6 +11,8 @@ Filling and composition add the complete weights, so a zero-weight composite
 has zero-weight factors. These are properties of the independently formed
 equation/context category, including unit and cross-root representatives.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

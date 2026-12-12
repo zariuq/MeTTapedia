@@ -1,5 +1,7 @@
-import Mettapedia.Machines.NameSupplies.SharedSupplies
-import Mettapedia.Algorithms.Collections.StableKeyEncoding
+module
+
+public import Mettapedia.Machines.NameSupplies.SharedSupplies
+public import Mettapedia.Algorithms.Collections.StableKeyEncoding
 
 /-!
 # Portable exact names and local handles
@@ -9,6 +11,8 @@ root, the share discipline supplies the stamp. The wire format stores both,
 and uses a prefix code for trees. Runtime handles index the retained names;
 the same portable name can have different handles in different processes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -23,12 +27,12 @@ structure Name where
   stamp : ShareName
   deriving DecidableEq, Repr
 
-private def writeShare : Share → List ℕ
+def writeShare : Share → List ℕ
   | .none => [0]
   | .all => [1]
   | .node left right => 2 :: (writeShare left ++ writeShare right)
 
-private def readShare : ℕ → List ℕ → Option (Share × List ℕ)
+def readShare : ℕ → List ℕ → Option (Share × List ℕ)
   | fuel + 1, tag :: tokens =>
     match tag with
     | 0 => some (.none, tokens)

@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mettapedia.GSLT.Core.Composition
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
+public import Mettapedia.GSLT.Core.Composition
 
 /-!
 # Certified compilation of ordered first-order frames
@@ -21,6 +24,8 @@ presentation-specific OSLF/NTT projection can classify hypotheses into these
 two roles; no token name or guest-language operation occurs here.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.FirstOrderFrameCompilation
 
 universe u v
@@ -31,7 +36,8 @@ universe u v
 inductive TemplateAtom (Token : Type u) (Var : Type v) where
   | literal (token : Token)
   | hole (holeId : Var)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.FirstOrderFrameCompilation.TemplateAtom
 
 abbrev Template (Token : Type u) (Var : Type v) :=
   List (TemplateAtom Token Var)
@@ -306,19 +312,22 @@ hole.  The runtime uses only these two generated fields. -/
 structure Binder (Token : Type u) (Var : Type v) where
   head : Token
   holeId : Var
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.FirstOrderFrameCompilation.Binder
 
 /-- The two hypothesis roles needed by the first-order frame machine. -/
 inductive Hypothesis (Token : Type u) (Var : Type v) where
   | binder (specification : Binder Token Var)
   | matching (template : Template Token Var)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.FirstOrderFrameCompilation.Hypothesis
 
 /-- Authored source frame. -/
 structure SourceFrame (Token : Type u) (Var : Type v) where
   hypotheses : List (Hypothesis Token Var)
   conclusion : Template Token Var
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.FirstOrderFrameCompilation.SourceFrame
 
 /-- Admitted machine frame.  Its layout makes the scheduling fact explicit:
 the binder prefix is executed first and the remaining hypotheses are exact
@@ -327,7 +336,8 @@ structure CompiledFrame (Token : Type u) (Var : Type v) where
   binders : List (Binder Token Var)
   patterns : List (Template Token Var)
   conclusion : Template Token Var
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.FirstOrderFrameCompilation.CompiledFrame
 
 /-- Once the first matching hypothesis is seen, only matches may follow. -/
 def collectMatches :

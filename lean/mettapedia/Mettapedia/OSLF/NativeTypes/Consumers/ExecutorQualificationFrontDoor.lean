@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Consumers.ExecutorQualification
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RelationalAnswerFrontDoor
+module
+
+public import Mettapedia.OSLF.NativeTypes.Consumers.ExecutorQualification
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RelationalAnswerFrontDoor
 
 /-!
 # Executor qualification through the front door
@@ -13,6 +15,9 @@ is a native type there:
   at the grant, for the run observation "the answers are that packet family" (`checkPackets_iff_frontDoor`); a changed
   or omitted packet fails it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

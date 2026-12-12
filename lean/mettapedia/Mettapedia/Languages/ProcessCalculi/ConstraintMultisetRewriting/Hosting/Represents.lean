@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Freshness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Freshness
 
 /-!
 # The representation of an alternative by a state of the step
@@ -22,6 +24,8 @@ next alternative. It uses only `simple_restrict` and `simple_amalgamate`.
 `start_represents`: the start of a query represents its initial alternative, for every query whose
 names are unopened.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

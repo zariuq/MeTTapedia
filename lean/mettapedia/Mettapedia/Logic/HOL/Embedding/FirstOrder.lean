@@ -1,5 +1,7 @@
-import Foundation.FirstOrder.Basic
-import Mettapedia.Logic.HOL.Semantics.Henkin
+module
+
+public import Foundation.FirstOrder.Basic
+public import Mettapedia.Logic.HOL.Semantics.Henkin
 
 /-!
 # First-Order Embedding into HOL
@@ -9,6 +11,8 @@ layer using one distinguished individual base type. The initial theorem family
 focuses on closed first-order syntax (`Semisentence` / `Sentence`) and semantic
 truth preservation into the induced standard HOL model.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.Embedding.FirstOrder
 

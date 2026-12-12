@@ -1,6 +1,8 @@
-import Mettapedia.Machines.NameSupplies.Shares
-import Mettapedia.Machines.NameSupplies.Pedigree
-import Mathlib.Data.Fintype.Pigeonhole
+module
+
+public import Mettapedia.Machines.NameSupplies.Shares
+public import Mettapedia.Machines.NameSupplies.Pedigree
+public import Mathlib.Data.Fintype.Pigeonhole
 
 /-!
 # Transferring a supply and bounding its position
@@ -11,6 +13,8 @@ unbounded branch exceeds every fixed bit width. The share tree instead gives a
 size bound in terms of the depth of open fork decisions. This bound concerns the
 share coordinate. The counter and the number of outstanding forks are separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

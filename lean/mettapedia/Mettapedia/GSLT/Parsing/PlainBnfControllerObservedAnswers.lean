@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfControllerLeastFixedPoint
-import Mettapedia.GSLT.Parsing.PlainBnfNamesObservationSourceExecution
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfControllerLeastFixedPoint
+public import Mettapedia.GSLT.Parsing.PlainBnfNamesObservationSourceExecution
 
 /-!
 # Exact source Closure followed by names observation
@@ -10,6 +12,8 @@ individual call eventually returns one answer occurrence. No new interpreter
 or combined runtime entry is defined. Reachability, validation diagnostics,
 and generated/native caller preservation are separate obligations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfControllerObservedAnswers
 

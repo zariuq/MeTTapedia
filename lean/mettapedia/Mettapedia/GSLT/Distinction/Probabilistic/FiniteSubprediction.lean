@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.Probabilistic.FinitePrediction
-import Mettapedia.GSLT.Distinction.Probabilistic.Completion
+module
+
+public import Mettapedia.GSLT.Distinction.Probabilistic.FinitePrediction
+public import Mettapedia.GSLT.Distinction.Probabilistic.Completion
 
 /-!
 # Finite subdistribution prediction through weighted traversal
@@ -14,6 +16,9 @@ every row and applying ordinary probability bind.
 Support alone cannot recover refusal. Concrete controls keep that information
 loss visible.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

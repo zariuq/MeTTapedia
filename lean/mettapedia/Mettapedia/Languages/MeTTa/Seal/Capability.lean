@@ -1,7 +1,11 @@
-import Mettapedia.Logic.Derivation
-import Mettapedia.Logic.DerivationGraph.CheckedCursor
-import Mathlib.Logic.Relation
-import Mathlib.Logic.Function.Basic
+module
+
+public import Mettapedia.Logic.Derivation
+public import Mettapedia.Logic.DerivationGraph.CheckedCursor
+public import Mathlib.Logic.Relation
+public import Mathlib.Logic.Function.Basic
+
+@[expose] public section
 
 /-!
 # The seal primitive as a capability calculus
@@ -958,3 +962,5 @@ theorem leaked_sealer_forges : ∃ c, Reach anything kernelStart c ∧
 end Controls
 
 end Mettapedia.Languages.MeTTa.Seal
+
+end

@@ -1,4 +1,8 @@
-import Mettapedia.Languages.VibeITP.Presentation.SubstitutionProgram
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SubstitutionProgram
+
+@[expose] public section
 
 /-!
 # Authored simultaneous bound-variable substitution
@@ -529,3 +533,5 @@ theorem substitution_completed_exact (table : SignatureTable) (count : Nat) (ima
   (substitution_computes table count images body offset).completed fuel finished
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalSubstitution
+
+end

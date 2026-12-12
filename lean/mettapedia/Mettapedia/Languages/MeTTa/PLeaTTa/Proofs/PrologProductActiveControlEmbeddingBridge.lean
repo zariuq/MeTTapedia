@@ -13,8 +13,13 @@ Main exports:
   collectionCells_toActiveControlContext,
   wellScoped_toActiveControlContext
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActiveControlContextBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSourceProductContextBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActiveControlContextBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologSourceProductContextBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologProductActiveControlEmbeddingBridge
 

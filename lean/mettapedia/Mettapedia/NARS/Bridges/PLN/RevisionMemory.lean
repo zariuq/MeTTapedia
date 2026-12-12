@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Evidence.RevisionMemory
-import Mettapedia.NARS.Bridges.PLN.LedgerCountInterpretation
+module
+
+public import Mettapedia.PLN.Evidence.RevisionMemory
+public import Mettapedia.NARS.Bridges.PLN.LedgerCountInterpretation
 
 /-!
 # The canonical finite NARS chart retains revision memory
@@ -10,6 +12,9 @@ revision theorem. This concerns the canonical finite chart with its fixed
 unit evidence scale. Arbitrary zero-confidence frequencies and path-scoped
 inference beliefs are outside this identification.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

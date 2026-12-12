@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECompletionMarkedSlots
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECompletionMarkedSlots
 
 /-!
 # Actual single-slot call cases of the completion analysis
@@ -13,6 +15,8 @@ The positive source instance is the existing complete demanded producer and
 its ready consuming call. Passing this completion gate is separate from
 typing, shape, capacity and other prepared-entry gates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

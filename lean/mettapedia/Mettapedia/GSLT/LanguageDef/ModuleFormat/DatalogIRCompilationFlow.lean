@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRRequestInstances
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSourceQueries
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRRequestInstances
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSourceQueries
 
 /-! Actual compiled atom outputs bind the source variables they provide.
 Range restriction then supplies every input guard and conclusion variable;
 pool references are retained from the original request match. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

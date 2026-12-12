@@ -1,7 +1,9 @@
-import Mettapedia.Algebra.RuleAlgebra.SingleSpecies
-import Mettapedia.Algebra.RuleAlgebra.MultiSpecies
-import Mettapedia.Algebra.RuleAlgebra.OwnershipGluing
-import Mettapedia.Algebra.RuleAlgebra.MomentEquations
+module
+
+public import Mettapedia.Algebra.RuleAlgebra.SingleSpecies
+public import Mettapedia.Algebra.RuleAlgebra.MultiSpecies
+public import Mettapedia.Algebra.RuleAlgebra.OwnershipGluing
+public import Mettapedia.Algebra.RuleAlgebra.MomentEquations
 
 /-!
 # Behr–Krivine Rule Algebra, Regional Ownership Gluing, and Exact Moment Equations

@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.OpenTower.Potentialism.BoundedMorphism
-import Mettapedia.SetTheory.OpenTower.Potentialism.Modal
+module
+
+public import Mettapedia.SetTheory.OpenTower.Potentialism.BoundedMorphism
+public import Mettapedia.SetTheory.OpenTower.Potentialism.Modal
 
 /-!
 # Validity along a surjective bounded morphism
@@ -8,6 +10,9 @@ A map that sends accessible worlds to accessible worlds, and that can pull every
 accessible world of the image back to an accessible world, preserves forcing.
 When the map is surjective, validity on the source frame passes to the target.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

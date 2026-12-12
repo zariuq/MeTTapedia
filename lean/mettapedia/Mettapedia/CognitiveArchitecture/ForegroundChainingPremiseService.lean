@@ -1,7 +1,9 @@
-import Mettapedia.CognitiveArchitecture.TriggeredMindAgentSpace
-import Mettapedia.CognitiveArchitecture.MindAgentStoreAdmission
-import Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlChainer
-import Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlExamples
+module
+
+public import Mettapedia.CognitiveArchitecture.TriggeredMindAgentSpace
+public import Mettapedia.CognitiveArchitecture.MindAgentStoreAdmission
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlChainer
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.PLNInferenceControlExamples
 
 /-!
 # Foreground chaining assisted by a background premise service
@@ -17,6 +19,9 @@ Triggering, recommendation, authorization, store mutation, and proof success
 are separate witnesses.  In particular, an unsupported recommendation cannot
 enter the store, and a resident service without a trigger does no work.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ContextLabels
-import Mettapedia.GSLT.Logic.BagSaturated
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ContextLabels
+public import Mettapedia.GSLT.Logic.BagSaturated
 
 /-!
 # Token nets at the front door are parallel reactive systems
@@ -21,6 +23,9 @@ or collection algebra (`TokenNet`): Petri nets, written as languages.
   against every environment, is semi-saturated (`BagSaturated`), and its least labels are the front door's context
   labels.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

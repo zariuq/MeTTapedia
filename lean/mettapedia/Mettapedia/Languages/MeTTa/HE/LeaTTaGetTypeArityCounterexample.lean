@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type
-import MettaHyperonFull.Minimal.Interpreter
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type
+public import MettaHyperonFull.Minimal.Interpreter
+
+@[expose] public section
 
 /-!
 # Legacy `get-type` arity exemption
@@ -22,13 +26,13 @@ open Mettapedia.Languages.MeTTa.HE
 open Mettapedia.Languages.MeTTa.HE.Spec.Type
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 
-private def unaryArrow : Metta.Atom :=
+def unaryArrow : Metta.Atom :=
   .expr [.sym "->", .sym "Atom", .sym "Atom"]
 
-private def env : Metta.Minimal.MinEnv :=
+def env : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT [] []
 
-private def selectorEnv : Metta.Minimal.MinEnv :=
+def selectorEnv : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT
     [.expr [.sym ":", .sym "get-type", unaryArrow]] []
 
@@ -44,10 +48,10 @@ private theorem selectorTypePrep :
   simp [Metta.Minimal.typePrep, Metta.Minimal.subTokens.eq_1,
     Metta.Minimal.wrapStates.eq_3, Metta.Minimal.World.empty]
 
-private def runtimeExpression : Metta.Atom :=
+def runtimeExpression : Metta.Atom :=
   .expr [.sym "get-type", .sym "A", .sym "&self"]
 
-private def selected : Metta.Minimal.SelectedFunctionType :=
+def selected : Metta.Minimal.SelectedFunctionType :=
   { functionType := unaryArrow
     argumentTypes := [.sym "Atom"]
     returnType := .sym "Atom"
@@ -166,10 +170,10 @@ theorem repaired_seeded_selector_rejects_extra_argument :
   rw [freshenedSelectorCandidates]
   rfl
 
-private def specExpression : Atom :=
+def specExpression : Atom :=
   .expression [.symbol "get-type", .symbol "A", .symbol "&self"]
 
-private def specArrow : Atom :=
+def specArrow : Atom :=
   .expression [.symbol "->", .symbol "Atom", .symbol "Atom"]
 
 /-- The executable-independent applicability relation rejects the same call

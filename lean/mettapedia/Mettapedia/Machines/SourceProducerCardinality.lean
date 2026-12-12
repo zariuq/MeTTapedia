@@ -1,5 +1,7 @@
-import Mettapedia.Machines.SourceProducerCardinality.Core
-import Mettapedia.Machines.SourceProducerCardinality.Shared
+module
+
+public import Mettapedia.Machines.SourceProducerCardinality.Core
+public import Mettapedia.Machines.SourceProducerCardinality.Shared
 
 /-!
 # Cardinality derived from the existing recursive equation IR
@@ -21,3 +23,5 @@ The declarations live in the modules imported above, split along their
 dependencies; the concrete controls are in
 `Mettapedia.Machines.SourceProducerCardinality.Controls`.
 -/
+
+@[expose] public section

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawPublicReports
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawPublicReports
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
 
 /-!
 # A malformed capture can still run its operand
@@ -9,6 +11,8 @@ A nonempty child then prevents the next sibling from running; an
 all-Empty child word fails at finalization instead. Neither exposes a
 captured packet.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2000
@@ -34,18 +38,26 @@ open HERawNativePrimitive (Invocation Emission)
 open HELiveRawPublicReports (ObservesFiring public_execution_iff)
 open ScheduledAlternatives (Offer Source SourceStep)
 
-private def address : GroundedValue := .custom "Space" "home"
-private def hook : GroundedValue := .custom "Native" "write"
-private def invocation : Invocation := ⟨.active,.symbol "write-data",hook,.expression .held []⟩
-private def extra : List Value := [.symbol "surplus"]
-private def input : Value := .expression .held (.symbol "collapse-bind" :: invocation.atom :: extra)
-private def output (productive : Bool) : Value := if productive then .symbol "answer" else .ofAtom Atom.empty
-private def later : Value := .symbol "older-sibling"
+protected def address : GroundedValue := .custom "Space" "home"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureAbortControls (address)
+protected def hook : GroundedValue := .custom "Native" "write"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureAbortControls (hook)
+protected def invocation : Invocation := ⟨.active,.symbol "write-data",hook,.expression .held []⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureAbortControls (invocation)
+protected def extra : List Value := [.symbol "surplus"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureAbortControls (extra)
+protected def input : Value := .expression .held (.symbol "collapse-bind" :: invocation.atom :: extra)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureAbortControls (input)
+protected def output (productive : Bool) : Value := if productive then .symbol "answer" else .ofAtom Atom.empty
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureAbortControls (output)
+protected def later : Value := .symbol "older-sibling"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureAbortControls (later)
 
-private def emissions (productive : Bool) : List (Emission Nat) :=
+protected def emissions (productive : Bool) : List (Emission Nat) :=
   (if productive then [⟨1,(later,[])⟩] else []) ++ [⟨1,(output productive,[])⟩]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureAbortControls (emissions)
 
-private def nativeEnv (outputs : List (Emission Nat)) : Environment Unit Nat where
+protected def nativeEnv (outputs : List (Emission Nat)) : Environment Unit Nat where
   view _ _ := Space.empty
   services := {contextPayload := fun _ => address, nativeCall := fun _ _ _ _ _ _ _ _ => False}
   dispatch := {executable := fun _ => False, outcome := fun _ _ _ => False}
@@ -56,19 +68,27 @@ private def nativeEnv (outputs : List (Emission Nat)) : Environment Unit Nat whe
     kind := fun _ kind token => if kind = .nativeFunction ∧ token = hook then some true else none }
   callNative _ before token operand classes word reached :=
     token = hook ∧ operand = invocation.args ∧ classes = [] ∧ word = outputs ∧ reached = before + 1
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureAbortControls (nativeEnv)
 
-private def env (productive : Bool) := nativeEnv (emissions productive)
+protected def env (productive : Bool) := nativeEnv (emissions productive)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureAbortControls (env)
 
-private def snapshot : HEImportedSymbolTypes.Snapshot := ⟨⟨⟨Space.empty,[]⟩,fun _ => Space.empty⟩,0⟩
-private def views (_ : Unit) : CastReads Nat := ⟨TypeSubst,HEImportedPullControls.source,⟨1,1⟩,fun _ => snapshot.read,none⟩
-private def signature : SelectedTypePolicy := ⟨.expression [.symbol "->",Atom.atomType],[],Atom.atomType,rfl⟩
-private def site : Site Unit Nat := ⟨0,.head ⟨⟨[],[],.active,.symbol "authored",[],Atom.atomType⟩,signature⟩,(),[],[],none,none⟩
-private abbrev State := Session Nat Nat
+protected def snapshot : HEImportedSymbolTypes.Snapshot := ⟨⟨⟨Space.empty,[]⟩,fun _ => Space.empty⟩,0⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureAbortControls (snapshot)
+protected def views (_ : Unit) : CastReads Nat := ⟨TypeSubst,HEImportedPullControls.source,⟨1,1⟩,fun _ => snapshot.read,none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureAbortControls (views)
+protected def signature : SelectedTypePolicy := ⟨.expression [.symbol "->",Atom.atomType],[],Atom.atomType,rfl⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureAbortControls (signature)
+protected def site : Site Unit Nat := ⟨0,.head ⟨⟨[],[],.active,.symbol "authored",[],Atom.atomType⟩,signature⟩,(),[],[],none,none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureAbortControls (site)
+protected abbrev State := Session Nat Nat
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureAbortControls (State)
 private abbrev Task := Work Unit Nat
 private abbrev Job := ScheduledJob Unit Nat
 private abbrev Conf := Source State Job Answer
-private def initial : State := {ambient := 0, names := ⟨[],0⟩, parentScope := fun _ => none}
-private def written : State := {initial with ambient := 1, sharedScopes := [[]]}
+protected def initial : State := {ambient := 0, names := ⟨[],0⟩, parentScope := fun _ => none}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureAbortControls (initial)
+def written : State := {initial with ambient := 1, sharedScopes := [[]]}
 private def demand := ReturnDemand.atRoot input
 private def root : Cursor := ⟨input,[],[],.root⟩
 private def child : Cursor := ⟨invocation.atom,[],[],.operandResult (some (.capture extra)) (some 1)⟩
@@ -193,14 +213,17 @@ theorem all_empty_replies_reach_the_malformed_finalizer :
 
 section Published
 
-private def bad : Value := .expression .held [.symbol "collapse-bind"]
+protected def bad : Value := .expression .held [.symbol "collapse-bind"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureAbortControls (bad)
 private def rootDemand := ReturnDemand.atRoot invocation.atom
 private def nativeRoot : Cursor := ⟨invocation.atom,[],[],.root⟩
 private def nativeParents : LocalParents := [(rootDemand,nativeRoot)]
 private def emittedTask (value : Value) : Task := .functionBody site rootDemand (native value) [] nativeParents
 private def emittedAnswer (word : String) : Answer := .raw (.symbol word,[])
-private def issued : List (Emission Nat) := [⟨1,(bad,[])⟩,⟨1,(.symbol "second",[])⟩,⟨1,(.symbol "first",[])⟩]
-private def reporting := nativeEnv issued
+protected def issued : List (Emission Nat) := [⟨1,(bad,[])⟩,⟨1,(.symbol "second",[])⟩,⟨1,(.symbol "first",[])⟩]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureAbortControls (issued)
+protected def reporting := nativeEnv issued
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawCaptureAbortControls (reporting)
 private abbrev reportCore := Instruction (Parent := Nat) reporting .ready views 0
 private abbrev reportMachine := machineInstruction (Parent := Nat) reporting .ready views 0
 private abbrev ReportPath := Relation.ReflTransGen (SourceStep reportMachine)

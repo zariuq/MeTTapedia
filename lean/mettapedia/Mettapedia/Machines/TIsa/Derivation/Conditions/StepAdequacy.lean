@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.Evaluator
-import Mettapedia.Machines.TIsa.Derivation.StepAdequacy
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.Evaluator
+public import Mettapedia.Machines.TIsa.Derivation.StepAdequacy
 
 /-!
 # The evaluator of rules with conditions against the step theory
@@ -24,6 +26,9 @@ A rule without conditions is specialized at no points to itself (`RuleWithCondit
 then both theorems are those of `Derivation.StepAdequacy`.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.TIsa.Derivation.Conditions
@@ -32,7 +37,8 @@ open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 open Interface (Frames)
 open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits (Enabled fire)
 open RuleSyntax.OneFrame (Terms frames ext)
-open RuleSyntax.ComputedConditions (Condition RuleWithCondition Tabulation callRow specialized)
+open RuleSyntax.ComputedConditions (Condition RuleWithCondition Tabulation callRow specialized
+  specializedOccurrence mem_specialized)
 
 universe uF u s v w
 
@@ -158,13 +164,13 @@ abbrev SpecializedFiring (A : SubstitutionAction T S) (table : Tabulation F T) (
 selection and seen sets. Admission and the result do not depend on the rest of the program. -/
 def alone {A : SubstitutionAction T S} {table : Tabulation F T} {G : Set T}
     {P : List (RuleWithCondition F T)} (f : SpecializedFiring A table G P) : StepFiring A [f.rule] :=
-  ⟨f.rule, List.mem_singleton_self _, f.ext, f.opening, f.selection, f.seen⟩
+  ⟨f.rule, ⟨none, rfl⟩, f.ext, f.opening, f.selection, f.seen⟩
 
 /-- **An evaluator firing of a rule with conditions as a firing of the step theory**: the rule
 specialized at its points, the identity opening, the taken and read occurrences, the made identities
 and the seen sets. -/
 def conditionFiring (A : SubstitutionAction T S) (table : Tabulation F T) (G : Set T)
-    (P : List (RuleWithCondition F T)) (r : Rule T) (member : r ∈ specialized table G {ρ | ρ ∈ P})
+    (P : List (RuleWithCondition F T)) (r : Rule T) (member : (specialized table G {ρ | ρ ∈ P}).Occurrences r)
     (m : Match V B) (ids : List ℕ) : SpecializedFiring A table G P :=
   ⟨r, member, PUnit.unit, A.identity, ⟨m.taken, m.read, ids⟩, m.seen⟩
 
@@ -256,7 +262,7 @@ theorem admits_conditionFiring (sound : Sound Sem Ans G) (P : List (RuleWithCond
     (s : Store V) (wf : s.Distinct) (ρ : RuleWithCondition F T) (m : PointedMatch V B)
     (found : (ρ, m) ∈ firings M Ans P s) (ids : List ℕ) (idsNodup : ids.Nodup)
     (idsFresh : ∀ o ∈ ids, o ∉ s.ids) (idsLength : ids.length = m.base.made.length) :
-    ∃ member : ρ.at Ans.table (m.points.map Sem.embed) ∈ specialized Ans.table G {ρ | ρ ∈ P},
+    ∃ member : (specialized Ans.table G {ρ | ρ ∈ P}).Occurrences (ρ.at Ans.table (m.points.map Sem.embed)),
       (conditionFiring A Ans.table G P _ member m.base ids).Admits (frames A) (Sem.state s) ∧
       Sem.ReadsAs ((conditionFiring A Ans.table G P _ member m.base ids).result (frames A) (Sem.state s))
         (publishWith s m.base ids) := by
@@ -286,8 +292,9 @@ theorem admits_conditionFiring (sound : Sound Sem Ans G) (P : List (RuleWithCond
     rw [mPoints] at member
     obtain ⟨c, θ, listedHere⟩ := answerListed_listed _ _ _ _ listed point member
     exact sound c θ point listedHere
-  have member : ρ.at Ans.table (m.points.map Sem.embed) ∈ specialized Ans.table G {ρ | ρ ∈ P} :=
-    ⟨ρ, inP, _, by rw [List.length_map, mPoints, conditionLength], onGraph, rfl⟩
+  let member : (specialized Ans.table G {ρ | ρ ∈ P}).Occurrences (ρ.at Ans.table (m.points.map Sem.embed)) :=
+    specializedOccurrence (R := Ans.table) (P := {ρ | ρ ∈ P}) inP
+      (by rw [List.length_map, mPoints, conditionLength]) onGraph
   refine ⟨member, ?_⟩
   let f := conditionFiring A Ans.table G P _ member m.base ids
   have fTaken : f.selection.taken = xs.map Prod.fst := by
@@ -467,7 +474,7 @@ theorem conditionFiring_of_admits (P : List (RuleWithCondition F T)) (s : Store 
       m.base.taken = f.selection.taken ∧ m.base.read = f.selection.read ∧ m.base.seen = f.seen ∧
       m.base.made.length = f.selection.made.length ∧
       Sem.ReadsAs (f.result (frames A) (Sem.state s)) (publishWith s m.base f.selection.made) := by
-  obtain ⟨ρ, inP, gs, gsLength, gsOnGraph, ruleEq⟩ := f.member
+  obtain ⟨ρ, inP, gs, gsLength, gsOnGraph, ruleEq⟩ := mem_specialized.mp f.member
   obtain ⟨points, rfl, pointsIn⟩ := values_of_points Sem ground gs gsOnGraph
   rw [List.length_map] at gsLength
   obtain ⟨shapes, enabled, ⟨_, σ, solved⟩, entails⟩ := admitted

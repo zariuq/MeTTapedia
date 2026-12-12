@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternControls
 
 /-!
 # A flex-flex pattern solved by its newer metavariable
@@ -11,6 +13,9 @@ oriented at `G` is a pattern whose right side `F x` uses only arguments of
 to naming the shared function, this is the pruned pair
 `F := λ a. H a, G := λ a b. H a`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

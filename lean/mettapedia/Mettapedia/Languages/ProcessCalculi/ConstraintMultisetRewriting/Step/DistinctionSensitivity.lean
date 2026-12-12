@@ -1,4 +1,6 @@
-import Mettapedia.Cybernetics.DistinctionCalculus.PreservationGrade
+module
+
+public import Mettapedia.Cybernetics.DistinctionCalculus.PreservationGrade
 
 /-!
 # Consumer-sensitive approximation contracts
@@ -9,6 +11,8 @@ certificate, not by a small value error alone. These statements use arbitrary
 pseudometric value spaces; they do not force costs or other observations into
 one bounded similarity scale.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DistinctionSensitivity
 

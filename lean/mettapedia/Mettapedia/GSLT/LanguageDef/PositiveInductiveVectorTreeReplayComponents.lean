@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeProducerChecks
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationCheckpoints
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationAssembly
+module
+
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeProducerChecks
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationCheckpoints
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationAssembly
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 /-!
 # Retained original Vector-tree application prefixes
 
@@ -10,6 +14,9 @@ are intermediate checks; acceptance of the complete branch bundle is separate.
 The closed retained codes are proof data, while the producer and checker remain
 executable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false

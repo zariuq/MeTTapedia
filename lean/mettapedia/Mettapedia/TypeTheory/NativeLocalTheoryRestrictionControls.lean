@@ -1,9 +1,11 @@
-import Mettapedia.TypeTheory.NativeLocalTheoryRestriction
-import Mettapedia.TypeTheory.DependentProductRestrictionControls
-import Mathlib.Logic.Equiv.Bool
-import Mathlib.Data.Fintype.Card
-import Mathlib.SetTheory.Cardinal.Finite
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.TypeTheory.NativeLocalTheoryRestriction
+public import Mettapedia.TypeTheory.DependentProductRestrictionControls
+public import Mathlib.Logic.Equiv.Bool
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Nonidentity theory restriction with dependent native witnesses
@@ -14,6 +16,9 @@ The product comparison retains every future-argument readout and has an
 inverse because this theory route is an equivalence. The separate missing
 future control remains a failure of unrestricted product invertibility.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TermObservationCoalgebra.Structural
-import Mettapedia.GSLT.LanguageDef.CompiledPlanOpenActivationViewCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.TermObservationCoalgebra.Structural
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanOpenActivationViewCompilation
 
 /-!
 # Plan term layers as structural observations
@@ -9,6 +11,8 @@ admitted plan carrier for clients that inspect them. It supplies those tags
 to the representation-independent traversal as a single disjoint rigid-key
 type; neither the traversal nor its naturality law depends on this carrier.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

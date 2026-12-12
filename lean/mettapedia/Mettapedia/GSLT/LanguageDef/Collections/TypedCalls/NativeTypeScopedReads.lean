@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeRecursiveDriver
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeSourcePorts
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeReads
-import Mettapedia.Machines.QueryState
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeRecursiveDriver
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeSourcePorts
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeReads
+public import Mettapedia.Machines.QueryState
 
 /-!
 # Occurrence-scoped primitive and recursive type reads
@@ -17,6 +19,9 @@ This supplies the missing occurrence semantics. Representation of the native
 frame identity, full scalar/matcher/normalizer codecs and whole-language
 argument delivery retain their separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

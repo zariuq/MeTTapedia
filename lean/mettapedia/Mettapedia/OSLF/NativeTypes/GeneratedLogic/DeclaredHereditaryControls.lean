@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DeclaredReadingControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetDriverControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DeclaredReadingControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetDriverControls
 
 /-!
 # Controls: the hereditary reading at the front door
@@ -25,6 +27,9 @@ It answers nothing where the set driver does not serve: a formula with a relatio
 back), a term that is not a hereditary set, another language declared over its hereditary terms, and the membership
 language at another sort.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

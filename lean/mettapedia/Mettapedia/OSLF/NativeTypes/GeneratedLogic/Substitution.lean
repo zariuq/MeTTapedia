@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Invariance
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Invariance
 
 /-!
 # Renaming and substituting fixed-point variables
@@ -15,6 +17,9 @@ Formulas keep their free fixed-point variables as indices. Two operations act on
 - **Fixed points unfold** (`sat_mu_unfold`, `sat_nu_unfold`): `μX. φ` and `νX. φ` hold exactly where `φ`
   holds with the fixed point itself substituted for `X`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

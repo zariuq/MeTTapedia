@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalModelPresheaf
-import Mettapedia.OSLF.Syntax.MultiBinderPresheaf
-import Mettapedia.OSLF.Syntax.BindingContextExtensionComparison
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalModelPresheaf
+public import Mettapedia.OSLF.Syntax.MultiBinderPresheaf
+public import Mettapedia.OSLF.Syntax.BindingContextExtensionComparison
 
 /-!
 # Scoped operational evidence as a contextual function
@@ -11,6 +13,9 @@ from the representable binder context to the evidence presheaf. This
 comparison applies to arbitrary evidence presheaves, including models with
 additional events; endpoint predicates are obtained only afterward.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -28,12 +33,12 @@ open Mettapedia.OSLF.Binding.BindingSubstitutionAlgebra
 universe u
 variable {S : Signature}
 
-private abbrev CtxObj (A : BindingCloneAlgebra.Algebra.{u} S) :=
+abbrev CtxObj (A : BindingCloneAlgebra.Algebra.{u} S) :=
   ContextObject A.substitution.toClone
 
 /-- Reindex a retained datum along the simultaneous substitution assembled
 from binder-local arguments and ambient variables. -/
-private def bodyToTensorNat (A : BindingCloneAlgebra.Algebra.{u} S)
+def bodyToTensorNat (A : BindingCloneAlgebra.Algebra.{u} S)
     (context : CtxObj A) (scope : Ctx S)
     (F : Base A ⥤ Type u)
     (body : F.obj (Opposite.op (concat A.substitution.toClone
@@ -69,7 +74,7 @@ private def bodyToTensorNat (A : BindingCloneAlgebra.Algebra.{u} S)
 
 /-- Read a contextual evidence function at the context where all local
 binders are available, using the two canonical projections. -/
-private def tensorNatToBody (A : BindingCloneAlgebra.Algebra.{u} S)
+def tensorNatToBody (A : BindingCloneAlgebra.Algebra.{u} S)
     (context : CtxObj A) (scope : Ctx S)
     (F : Base A ⥤ Type u)
     (function : (binders A scope ⊗ yoneda.obj context) ⟶ F) :

@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
-import Mettapedia.OSLF.NativeTypes.Certificates.FiniteTree
-import Mettapedia.GSLT.LanguageDef.SemanticService
-import Mettapedia.OSLF.Syntax.FiniteRuleProofData
-import Mettapedia.GSLT.LanguageDef.CertificateDataEncoding
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
+public import Mettapedia.OSLF.NativeTypes.Certificates.FiniteTree
+public import Mettapedia.GSLT.LanguageDef.SemanticService
+public import Mettapedia.OSLF.Syntax.FiniteRuleProofData
+public import Mettapedia.GSLT.LanguageDef.CertificateDataEncoding
 
 /-!
 # Native finite evidence for rho structural and operational judgments
@@ -19,6 +21,9 @@ permutation oracle. COMM computes the existing paper-faithful
 `semanticCommSubst`; quotation, binders and contextual closure are inherited
 from the independent source relations without a closed-quotation restriction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -489,24 +494,24 @@ namespace Storage
 
 open Mettapedia.OSLF.Binding.WireCodec
 
-private def pattern : Codec Pattern :=
+def pattern : Codec Pattern :=
   Mettapedia.GSLT.LanguageDef.CertificateDataEncoding.patternCodec
 
-private def patterns : Codec (List Pattern) := Codec.list pattern
-private def patternPairs : Codec (List (Pattern × Pattern)) := Codec.list (Codec.prod pattern pattern)
-private def strings : Codec (List String) := Codec.list Codec.string
+def patterns : Codec (List Pattern) := Codec.list pattern
+def patternPairs : Codec (List (Pattern × Pattern)) := Codec.list (Codec.prod pattern pattern)
+def strings : Codec (List String) := Codec.list Codec.string
 
-private def optionalString : Codec (Option String) where
+def optionalString : Codec (Option String) where
   put | none => .atom 0 | some text => .pair (.atom 1) (Codec.string.put text)
   get | .atom 0 => some none | .pair (.atom 1) text => (Codec.string.get text).map some | _ => none
   get_put value := by cases value <;> simp only [Codec.get_put, Option.map_some]
 
-private def collection : Codec CollType := Codec.nat.mapped
+def collection : Codec CollType := Codec.nat.mapped
   (fun kind => match kind with | .vec => 0 | .hashBag => 1 | .hashSet => 2)
   (fun code => match code with | 0 => some .vec | 1 => some .hashBag | 2 => some .hashSet | _ => none)
   (by intro kind; cases kind <;> rfl)
 
-private inductive Kind where
+inductive Kind where
   | structuralRefl
   | structuralSymm
   | structuralTrans
@@ -541,7 +546,7 @@ private inductive Kind where
   | permSwap
   | permTrans
 
-private def kindNumber : Kind → Nat
+def kindNumber : Kind → Nat
   | .structuralRefl => 0
   | .structuralSymm => 1
   | .structuralTrans => 2
@@ -576,7 +581,7 @@ private def kindNumber : Kind → Nat
   | .permSwap => 31
   | .permTrans => 32
 
-private def getKind : Nat → Option Kind
+def getKind : Nat → Option Kind
   | 0 => some .structuralRefl
   | 1 => some .structuralSymm
   | 2 => some .structuralTrans
@@ -612,15 +617,15 @@ private def getKind : Nat → Option Kind
   | 32 => some .permTrans
   | _ => none
 
-private def kind : Codec Kind := Codec.nat.mapped kindNumber getKind
+def kind : Codec Kind := Codec.nat.mapped kindNumber getKind
   (by intro tag; cases tag <;> rfl)
 
-private def unit : Codec Unit where
+def unit : Codec Unit where
   put _ := .atom 0
   get | .atom 0 => some () | _ => none
   get_put _ := rfl
 
-private def Fields : Kind → Type
+def Fields : Kind → Type
   | .structuralRefl => (Pattern × Unit)
   | .structuralSymm => (Pattern × (Pattern × Unit))
   | .structuralTrans => (Pattern × (Pattern × (Pattern × Unit)))
@@ -655,7 +660,7 @@ private def Fields : Kind → Type
   | .permSwap => (Pattern × (Pattern × (List Pattern × Unit)))
   | .permTrans => (List Pattern × (List Pattern × (List Pattern × Unit)))
 
-private def fields : (tag : Kind) → Codec (Fields tag)
+def fields : (tag : Kind) → Codec (Fields tag)
   | .structuralRefl => (Codec.prod pattern unit)
   | .structuralSymm => (Codec.prod pattern (Codec.prod pattern unit))
   | .structuralTrans => (Codec.prod pattern (Codec.prod pattern (Codec.prod pattern unit)))
@@ -690,7 +695,7 @@ private def fields : (tag : Kind) → Codec (Fields tag)
   | .permSwap => (Codec.prod pattern (Codec.prod pattern (Codec.prod patterns unit)))
   | .permTrans => (Codec.prod patterns (Codec.prod patterns (Codec.prod patterns unit)))
 
-private def pack : Rule → (Σ tag : Kind, Fields tag)
+def pack : Rule → (Σ tag : Kind, Fields tag)
   | .structuralRefl p => ⟨.structuralRefl, (p, ())⟩
   | .structuralSymm p q => ⟨.structuralSymm, (p, (q, ()))⟩
   | .structuralTrans p q r => ⟨.structuralTrans, (p, (q, (r, ())))⟩
@@ -725,7 +730,7 @@ private def pack : Rule → (Σ tag : Kind, Fields tag)
   | .permSwap p q rest => ⟨.permSwap, (p, (q, (rest, ())))⟩
   | .permTrans ps qs rs => ⟨.permTrans, (ps, (qs, (rs, ())))⟩
 
-private def unpack : (Σ tag : Kind, Fields tag) → Rule
+def unpack : (Σ tag : Kind, Fields tag) → Rule
   | ⟨.structuralRefl, (p, ())⟩ => .structuralRefl p
   | ⟨.structuralSymm, (p, (q, ()))⟩ => .structuralSymm p q
   | ⟨.structuralTrans, (p, (q, (r, ())))⟩ => .structuralTrans p q r
@@ -760,7 +765,7 @@ private def unpack : (Σ tag : Kind, Fields tag) → Rule
   | ⟨.permSwap, (p, (q, (rest, ())))⟩ => .permSwap p q rest
   | ⟨.permTrans, (ps, (qs, (rs, ())))⟩ => .permTrans ps qs rs
 
-private theorem unpack_pack (code : Rule) : unpack (pack code) = code := by
+theorem unpack_pack (code : Rule) : unpack (pack code) = code := by
   cases code <;> rfl
 
 /-- A finite tagged telescope of actual source fields. Each field uses its
@@ -831,14 +836,14 @@ theorem check_complete (claim : Judgment) :
 
 
 /-- Retain the goal's constructor and both full endpoint payloads. -/
-private def judgmentFields : Judgment → Nat × (List Pattern × List Pattern)
+def judgmentFields : Judgment → Nat × (List Pattern × List Pattern)
   | .structural left right => (0, ([left], [right]))
   | .name left right => (1, ([left], [right]))
   | .step left right => (2, ([left], [right]))
   | .steps left right => (3, ([left], [right]))
   | .permutation left right => (4, (left, right))
 
-private def fromJudgmentFields : Nat × (List Pattern × List Pattern) → Option Judgment
+def fromJudgmentFields : Nat × (List Pattern × List Pattern) → Option Judgment
   | (0, ([left], [right])) => some (.structural left right)
   | (1, ([left], [right])) => some (.name left right)
   | (2, ([left], [right])) => some (.step left right)

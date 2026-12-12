@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResidualRunExchange
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.LawfulFirstOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResidualRunExchange
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.LawfulFirstOrder
 
 /-!
 # Four admissions do not supply a closing isomorphism
@@ -8,6 +10,8 @@ The existing transport that drops tells keeps both orders admissible but
 changes their resulting solution sets. It cannot supply the closing operation
 needed by native run exchange. Admission and closure are separate conditions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

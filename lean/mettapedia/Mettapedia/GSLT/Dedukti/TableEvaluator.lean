@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dedukti.ConfluenceExamples
-import Mathlib.Data.Finset.Lattice.Basic
+module
+
+public import Mettapedia.GSLT.Dedukti.ConfluenceExamples
+public import Mathlib.Data.Finset.Lattice.Basic
 
 /-!
 # A rule-table evaluator: the declared rules as data in the term
@@ -58,6 +60,9 @@ The rules of a table are instantiated by the existing `inst`.
   that mentions the bound variable (`instantiate_ne_bound`): higher-order
   patterns are outside `inst`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

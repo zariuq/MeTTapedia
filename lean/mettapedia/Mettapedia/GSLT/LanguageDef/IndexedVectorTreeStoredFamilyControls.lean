@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFamilyConstructors
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredConstructorRecoveryControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFamilyConstructors
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredConstructorRecoveryControls
 
 /-!
 # Retained membership in the actual derived stored family
@@ -10,6 +12,9 @@ source witness explicitly. Constructor membership retains the complete child
 contract as a hypothesis, independently realizable in the existing model.
 No primitive FieldImages interface or source-family equivalence is asserted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

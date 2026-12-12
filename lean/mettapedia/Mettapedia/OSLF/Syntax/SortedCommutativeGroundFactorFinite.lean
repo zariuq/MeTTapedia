@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SortedCommutativeGroundFactorData
-import Mathlib.Data.Finite.Sigma
+module
+
+public import Mettapedia.OSLF.Syntax.SortedCommutativeGroundFactorData
+public import Mathlib.Data.Finite.Sigma
 
 /-!
 # Finite complete ground factorizations of sorted AC1 values
@@ -10,6 +12,8 @@ finite argument positions; the complete inner factor is recovered in that
 actual child. Structural induction earns finiteness for all factors, retaining
 both the whole context and input, including unit-valued ground collisions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

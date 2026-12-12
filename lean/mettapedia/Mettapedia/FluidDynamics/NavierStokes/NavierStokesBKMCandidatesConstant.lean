@@ -1,9 +1,13 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMCandidatesCore
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityConstantCandidates
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMCandidatesCore
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityConstantCandidates
 
 /-!
 # Constant-field BKM candidates
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.AdvisoryWork
+module
+
+public import Mettapedia.GSLT.Core.AdvisoryWork
 
 /-!
 # Attaching pure advice during source expansion
@@ -9,6 +11,8 @@ answers, or suppress a successor. The carrier, observations and initial
 admission reuse `AdvisoryWork`; the only new operation is attachment at a
 source edge.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

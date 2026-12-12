@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ScheduledRun.Sharpness
+module
+
+public import Mettapedia.Machines.ScheduledRun.Sharpness
 
 /-!
 # Executable finite lasso certificates with segment-local clock licences
@@ -10,6 +12,8 @@ actual run, not to a newly defined reference evaluator. No transient prefix
 arity is needed. The fixed `next` function and controller are part of the
 certificate's context; the certificate does not survive arbitrary redefinition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

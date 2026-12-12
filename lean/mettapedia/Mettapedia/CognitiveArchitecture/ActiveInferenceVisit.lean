@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.ActiveInferenceActuation
-import Mettapedia.ProbabilityTheory.BayesianInference.Controls
+module
+
+public import Mettapedia.CognitiveArchitecture.ActiveInferenceActuation
+public import Mettapedia.ProbabilityTheory.BayesianInference.Controls
 
 /-! # Expected-free-energy control of a physical appointment
 
@@ -9,6 +11,9 @@ holds that specific grant and consumes one slot. Planning can precede
 withdrawal and renewal. The old decision still scores well in its original
 snapshot, yet only a newly prepared decision can use the renewed grant.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.CognitiveArchitecture.ActiveInferenceVisit
 open ActiveInferenceChoice TransformActuation
@@ -20,7 +25,7 @@ noncomputable section
 
 inductive Act where | book (issue : ℕ) | defer deriving DecidableEq, Repr
 
-private def prediction : Act → Fin 2
+def prediction : Act → Fin 2
   | .book _ => 0
   | .defer => 1
 

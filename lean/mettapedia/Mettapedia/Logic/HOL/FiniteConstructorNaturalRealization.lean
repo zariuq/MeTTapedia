@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.FiniteConstructorEncoding
-import Mettapedia.TypeTheory.FiniteConstructorNaturalRealization
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorEncoding
+public import Mettapedia.TypeTheory.FiniteConstructorNaturalRealization
 
 /-!
 # Natural constructor realization of the actual HOL payload encoding
@@ -10,6 +12,8 @@ its source computation law follows from the actual encoding's denotation.
 Countability and natural-valued children are explicit. Instantiating an outer
 source constructor symbol with this meaning remains a separate model step.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

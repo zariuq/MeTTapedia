@@ -1,6 +1,10 @@
-import Mettapedia.Combinatorics.Matching.Sum
+module
+
+public import Mettapedia.Combinatorics.Matching.Sum
 
 /-! Color multiplicities for a transversal of three bichromatic pairs. -/
+
+@[expose] public section
 
 namespace MatchingColorProfile
 

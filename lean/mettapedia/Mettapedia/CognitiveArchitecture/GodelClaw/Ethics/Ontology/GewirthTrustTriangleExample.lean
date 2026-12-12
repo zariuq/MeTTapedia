@@ -1,7 +1,12 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.ESOUpperShard
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.BodhisattvaExample
-import Mettapedia.Logic.DDLPlus.WMBridge
-import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationExample
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.ESOUpperShard
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.BodhisattvaExample
+public import Mettapedia.Logic.DDLPlus.WMBridge
+public import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservationExample
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

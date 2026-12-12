@@ -1,5 +1,33 @@
-import Mettapedia.Languages.HOLLight.EncodedTableInsertion
-import Mettapedia.Languages.HOLLight.ChronologicalInsertionProgram
+module
+
+public import Mettapedia.Languages.HOLLight.EncodedTableInsertion
+public import Mettapedia.Languages.HOLLight.ChronologicalInsertionProgram
+public meta import Mettapedia.Languages.HOLLight.EncodedTableInsertion
+import all Mettapedia.Languages.HOLLight.EncodedTableInsertion
+public meta import Mettapedia.Languages.HOLLight.ChronologicalInsertionProgram
+import all Mettapedia.Languages.HOLLight.ChronologicalInsertionProgram
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
+
 /-!
 # Physical original-codec cache insertion instructions
 
@@ -71,3 +99,5 @@ theorem completed_exact {A : Type} (codec : Mettapedia.OSLF.Binding.WireCodec.Co
   PhysicalInstructionAdapter.completed_original program _ _ _ (EncodedTableInsertion.outputs codec values next)
     period fuel completed
 end Mettapedia.Languages.HOLLight.EncodedTableInsertion.Program
+
+end

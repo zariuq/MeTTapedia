@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalFamily
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalFamily
 
 /-!
 # Adaptive Boolean query trees
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ActualSwitchedLocalFamily
 Finite adaptive Boolean query trees and their simulation from reachable observed
 block-output traces.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

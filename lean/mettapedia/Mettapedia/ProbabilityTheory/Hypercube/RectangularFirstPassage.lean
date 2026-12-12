@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.Hypercube.QualitativeFirstPassage
-import Mathlib.Topology.Order.IntermediateValue
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.QualitativeFirstPassage
+public import Mathlib.Topology.Order.IntermediateValue
 
 /-! # Finite-horizon first passage with rectangular transition uncertainty
 
@@ -8,6 +10,8 @@ can randomize its next action after seeing the full state/action history.
 The selected transition is then sampled from that action's row. The initial
 state is observed before any transition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.ProbabilityTheory.Hypercube.RectangularFirstPassage

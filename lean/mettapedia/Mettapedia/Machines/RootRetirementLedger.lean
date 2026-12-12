@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ResourceOwnership
+module
+
+public import Mettapedia.Machines.ResourceOwnership
 
 /-!
 # Reachability evidence through root retirement
@@ -14,6 +16,8 @@ The graph and address identities remain fixed: root acquisition, graph writes,
 resurrection and storage reset need separate admission. This is not a physical
 collector or a discovery procedure for hidden foreign roots.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

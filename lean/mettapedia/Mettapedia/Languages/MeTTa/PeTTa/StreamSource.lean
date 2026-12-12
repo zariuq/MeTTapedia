@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
 
 /-!
 # Completed stream collection and inert dynamic superposition
@@ -9,6 +11,8 @@ producer, preserves its state and I/O, and returns the first occurrences
 without executing their syntax a second time. The eleven-frame-exit steps
 are evaluator transitions, not a physical deduplication cost bound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

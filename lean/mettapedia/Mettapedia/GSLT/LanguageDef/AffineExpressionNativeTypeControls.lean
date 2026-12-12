@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.AffineExpressionNativeTypes
-import Mettapedia.GSLT.LanguageDef.AffineExpressionControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.AffineExpressionNativeTypes
+public import Mettapedia.GSLT.LanguageDef.AffineExpressionControls
 
 /-!
 # Native-type controls for affine optimization
@@ -8,6 +10,8 @@ Concrete examples distinguish structural admission, behavioral result
 refinement, source arithmetic safety and budget. The endpoint checker is
 exercised for positive, zero and negative slopes.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.AffineExpression.NativeTypes.Controls
 

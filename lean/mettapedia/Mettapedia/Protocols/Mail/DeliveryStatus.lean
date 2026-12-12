@@ -1,4 +1,7 @@
-import Mathlib.Data.List.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
 
 /-!
 # Delivery status: one final state per recipient, and bounded warnings
@@ -36,6 +39,8 @@ Not modelled: the content of notices, several recipients (each has its own
 state), and the sender's request for notices (RFC 3461 `NOTIFY`).
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Protocols.Mail.DeliveryStatus
@@ -46,7 +51,8 @@ inductive Outcome
   | permanent
   | temporary
   | handedOff
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Mail.DeliveryStatus.Outcome
 
 /-- The RFC 3464 action values modelled. -/
 inductive Action
@@ -54,7 +60,8 @@ inductive Action
   | delayed
   | delivered
   | relayed
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Mail.DeliveryStatus.Action
 
 /-- Everything but `delayed` is final. -/
 def Action.final : Action → Bool
@@ -66,7 +73,8 @@ its final action. -/
 inductive State
   | queued (warned : Nat)
   | done (a : Action)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Mail.DeliveryStatus.State
 
 /-- When the MTA gives up, and how many warnings it issues at most. -/
 structure Policy where

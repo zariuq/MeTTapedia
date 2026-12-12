@@ -1,5 +1,9 @@
-import Mettapedia.Logic.HOL.Semantics.BethTree
-import Mathlib.Tactic.DeriveEncodable
+module
+
+public import Mettapedia.Logic.HOL.Semantics.BethTree
+public import Mathlib.Tactic.DeriveEncodable
+import all Mathlib.Tactic.DeriveEncodable
+meta import Mathlib.Tactic.DeriveEncodable
 
 /-!
 # Computable enumerations of HOL obligations
@@ -23,13 +27,26 @@ encodable constants, so the schedules run on a concrete signature.
   these computable services.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.HOL
 
 universe u v
 
-deriving instance Encodable for Ty
+namespace TyEncoding
+local elab "derive_private_ty_encodable" : command => do
+  Lean.Elab.Command.withScope (fun scope => { scope with isPublic := false }) do
+    unless ← Mathlib.Deriving.Encodable.mkEncodableInstance #[``Mettapedia.Logic.HOL.Ty] do
+      Lean.throwError "Ty Encodable derivation failed"
+derive_private_ty_encodable
+attribute [-instance] instEncodableTy
+end TyEncoding
+
+@[no_expose] instance instEncodableTy {Base : Type u} [Encodable Base] : Encodable (Ty Base) :=
+  TyEncoding.instEncodableTy
 
 namespace TermEnumeration
 
@@ -49,7 +66,19 @@ inductive RawTerm (Base : Type u) (C : Type v) : Type (max u v)
   | eq : Ty Base → RawTerm Base C → RawTerm Base C → RawTerm Base C
   | all : Ty Base → RawTerm Base C → RawTerm Base C
   | ex : Ty Base → RawTerm Base C → RawTerm Base C
-  deriving Encodable
+
+namespace RawTermEncoding
+local elab "derive_private_rawterm_encodable" : command => do
+  Lean.Elab.Command.withScope (fun scope => { scope with isPublic := false }) do
+    unless ← Mathlib.Deriving.Encodable.mkEncodableInstance #[``RawTerm] do
+      Lean.throwError "RawTerm Encodable derivation failed"
+derive_private_rawterm_encodable
+attribute [-instance] instEncodableRawTerm
+end RawTermEncoding
+
+@[no_expose] instance instEncodableRawTerm {Base : Type u} {C : Type v}
+    [Encodable Base] [Encodable C] : Encodable (RawTerm Base C) :=
+  RawTermEncoding.instEncodableRawTerm
 
 variable {Base : Type u} {K : Ty Base → Type v}
 

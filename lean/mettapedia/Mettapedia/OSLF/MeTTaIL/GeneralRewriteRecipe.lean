@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceChecking
-import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceLocalReplacement
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchReplay
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseRecipeChecking
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceChecking
+public import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceLocalReplacement
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchReplay
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseRecipeChecking
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceSemantics
 
 /-!
 # Rewrite recipes for an authored language
@@ -13,6 +15,9 @@ The independent judgments remain the existing occurrence, premise and
 equation semantics. StepTrace validation computes against those judgments;
 its coverage theorem concerns every finite derivation in that presentation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

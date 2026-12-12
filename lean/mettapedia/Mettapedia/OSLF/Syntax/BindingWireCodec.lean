@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.Syntax.BindingWireData
-import Mettapedia.OSLF.Syntax.BindingSignature
+module
+
+public import Mettapedia.OSLF.Syntax.BindingWireData
+public import Mettapedia.OSLF.Syntax.BindingSignature
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mathlib.Order.FixedPoints
-import Mathlib.Order.Hom.Set
+module
+
+public import Mathlib.Order.FixedPoints
+public import Mathlib.Order.Hom.Set
 
 /-!
 # Approximation fixpoint theory
@@ -48,6 +50,8 @@ exchange of the two bounds (`swap`, antitone) commutes with both operators
 
 `OrderIso.lfp_conj` transports least fixed points along an order isomorphism.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

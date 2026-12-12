@@ -1,4 +1,6 @@
-import Mathlib.MeasureTheory.Measure.Map
+module
+
+public import Mathlib.MeasureTheory.Measure.Map
 
 /-!
 # Belief bounds from finitely many measurable choices
@@ -8,6 +10,8 @@ measurable choices, with a distinguished first choice, gives a nonempty random
 finite set of outcomes. For each measurable event there are measurable
 selectors attaining the lower and upper probabilities.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BeliefFunctions
 
@@ -34,7 +38,7 @@ def IsSelection (focal : MeasurableFocalSet Z X) (choice : Z → X) : Prop :=
     ∀ z, choice z = focal.first z ∨ ∃ f ∈ focal.alternatives, choice z = f z
 
 open scoped Classical in
-private noncomputable def selectFrom (first : Z → X) (event : Set X) (choices : List (Z → X)) : Z → X :=
+noncomputable def selectFrom (first : Z → X) (event : Set X) (choices : List (Z → X)) : Z → X :=
   choices.foldr (fun f next z => if f z ∈ event then f z else next z) first
 
 omit [MeasurableSpace Z] [MeasurableSpace X] in

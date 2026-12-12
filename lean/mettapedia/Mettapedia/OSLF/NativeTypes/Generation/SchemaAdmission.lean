@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Generation.Schemas
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.Schemas
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

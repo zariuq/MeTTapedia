@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeInstalledScope
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawCallNameSupport
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeAllocationRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeInstalledScope
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawCallNameSupport
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawRangeAllocationRenaming
 
 /-!
 # Names and scopes of an entered typed invocation
@@ -10,6 +12,8 @@ receiver. Pair both private names at that allocation, before selecting
 either producer. The new shared address and all earlier waiting scopes
 are preserved by the same map.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.AtomicCertifiedBatchCommit
+module
+
+public import Mettapedia.GSLT.Core.AtomicCertifiedBatchCommit
 
 /-!
 # State-indexed atomic certified batches
@@ -14,6 +16,8 @@ proposal whose semantic evidence is indexed by that exact state.  The
 transaction boundary remains policy-neutral: it does not decide when a
 controller should refresh or how often a deferred proposal should be retried.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,11 @@
-import Mettapedia.Logic.MarkovLogicInfiniteWorldModel
-import Mettapedia.Logic.MarkovLogicInfiniteBoundaryStability
-import Mettapedia.Logic.MarkovLogicInfiniteFiniteVolume
-import Mettapedia.Logic.MarkovLogicInfiniteWorldMeasures
-import Mettapedia.Logic.MarkovLogicInfiniteCylinders
-import Mettapedia.Logic.MarkovLogicInfinitePositive
+module
+
+public import Mettapedia.Logic.MarkovLogicInfiniteWorldModel
+public import Mettapedia.Logic.MarkovLogicInfiniteBoundaryStability
+public import Mettapedia.Logic.MarkovLogicInfiniteFiniteVolume
+public import Mettapedia.Logic.MarkovLogicInfiniteWorldMeasures
+public import Mettapedia.Logic.MarkovLogicInfiniteCylinders
+public import Mettapedia.Logic.MarkovLogicInfinitePositive
 
 /-!
 # Ontology Growth Stability for Infinite MLNs
@@ -38,6 +40,9 @@ genuinely changes the local Gibbs kernel.
 - Georgii (2011), *Gibbs Measures and Phase Transitions*, Theorem 8.7,
   for the Dobrushin uniqueness machinery this module composes with.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicOntologyGrowth
 

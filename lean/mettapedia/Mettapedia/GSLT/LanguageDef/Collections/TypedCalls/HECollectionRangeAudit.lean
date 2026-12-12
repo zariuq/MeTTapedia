@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionRangeControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionRangeControls
 
 /-! Current inferred-reader range in the extended collection world. The
 outer square/collapse composition and native lowering remain separate. -/
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls
 

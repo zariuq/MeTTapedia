@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceUniversalCompletion
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceUniversalCompletion
 
 /-!
 # Exhaustive execution of the original guarded binder language
@@ -9,6 +11,9 @@ hold for every typed object source and every caller binder context. The
 reference judgments use licensed typed occurrences and independent scoped
 matching and premises; they do not use frontier enumeration membership.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

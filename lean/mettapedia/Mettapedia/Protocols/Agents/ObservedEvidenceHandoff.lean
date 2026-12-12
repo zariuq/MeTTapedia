@@ -1,4 +1,6 @@
-import Mettapedia.Protocols.Agents.EvidenceHandoff
+module
+
+public import Mettapedia.Protocols.Agents.EvidenceHandoff
 
 /-!
 # Partial source observations in an evidence handoff
@@ -13,6 +15,8 @@ Projection preserves the original list, including order and duplicates, even
 when versions are unavailable. The cache law permits one coherent observation
 per source within a render without requiring an atomic snapshot of all sources.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,11 @@
-import Mettapedia.Computability.PNP.ExactVisibleCompressionObstruction
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetFiniteCovers
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetLowerBounds
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetExactVisible
-import Mettapedia.Computability.PNP.ClockedKpolyGapAssessment
-import Mettapedia.Computability.PNP.PNPv13RouteSynthesis
+module
+
+public import Mettapedia.Computability.PNP.ExactVisibleCompressionObstruction
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetFiniteCovers
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetLowerBounds
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetExactVisible
+public import Mettapedia.Computability.PNP.ClockedKpolyGapAssessment
+public import Mettapedia.Computability.PNP.PNPv13RouteSynthesis
 
 /-!
 # P vs NP crux: product success alone does not give Kpoly compression
@@ -18,6 +20,8 @@ only the product bound, or only a fielded switching certificate, would have to
 compress every exact-visible switched family.  The full Boolean family on the
 exact visible surface refutes that below the surface-cardinality threshold.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

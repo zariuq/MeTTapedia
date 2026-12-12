@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Execution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Transitions
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Bisimulation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Execution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Transitions
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Reflection.Bisimulation
 
 /-!
 # Stored rule interpretation composes through actual operational arrows
@@ -11,6 +13,9 @@ family, with rules for all shapes. The representation retains the store and
 its solution-dependent tags; neither event multiplicity nor finite
 executability follows from this successor correspondence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.PredicateFixedPoint
+module
+
+public import Mettapedia.Logic.HOL.PredicateFixedPoint
 
 /-!
 # Induction retaining recursive membership
@@ -8,6 +10,8 @@ predicate. A constructor step may consequently use both recursive membership
 and the induction hypothesis. The retained proof is derived from monotonicity,
 least-predicate closure and minimality; no induction axiom is introduced.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

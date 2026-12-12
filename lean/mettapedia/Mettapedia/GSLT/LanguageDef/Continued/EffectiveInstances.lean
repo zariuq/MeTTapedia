@@ -1,12 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.BagNormalFormEffective
-import Mettapedia.GSLT.LanguageDef.Continued.Effective
-import Mettapedia.GSLT.LanguageDef.Continued.InstanceTable
-import Mettapedia.Languages.Calculator.EffectiveSection
-import Mettapedia.Languages.PartrecMachine.HistoryContinued
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalSectionEffective
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.SectionEffective
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSectionEffective
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.SynchronousSection
+module
+
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormEffective
+public import Mettapedia.GSLT.LanguageDef.Continued.Effective
+public import Mettapedia.GSLT.LanguageDef.Continued.InstanceTable
+public import Mettapedia.Languages.Calculator.EffectiveSection
+public import Mettapedia.Languages.PartrecMachine.HistoryContinued
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalSectionEffective
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.SectionEffective
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSectionEffective
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.SynchronousSection
 
 /-!
 # Effective sections of the listed continued instances
@@ -42,6 +44,9 @@ The synchronous rho section selected by choice on its ordinary equation
 quotient is not included among the effective sections below. Its algebraic
 section does not supply a computability witness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

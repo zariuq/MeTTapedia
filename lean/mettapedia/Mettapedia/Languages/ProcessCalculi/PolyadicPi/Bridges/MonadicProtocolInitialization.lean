@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeState
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolSimulation
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolGuarded
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeState
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolSimulation
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolGuarded
 
 /-!
 # Source-derived initialization of the tuple-protocol registry
@@ -11,6 +13,9 @@ Ordinary source atoms remain in a frame, while the existing restriction
 telescope records their actual shared world. The source and lowered target
 equations are proved separately against their literal supplied terms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

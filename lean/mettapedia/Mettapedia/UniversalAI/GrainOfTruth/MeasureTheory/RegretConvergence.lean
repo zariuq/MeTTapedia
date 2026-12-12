@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.PosteriorConcentration
-import Mathlib.Topology.Algebra.InfiniteSum.Order
+module
+
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.PosteriorConcentration
+public import Mathlib.Topology.Algebra.InfiniteSum.Order
 
 /-!
 # Phase 4: From Consistency to Regret Convergence
@@ -31,6 +33,8 @@ because π(ν | h) → 0 for all ν ≠ ν* and regrets are bounded.
 
 - Leike (2016). PhD Thesis, Chapter 7
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.RegretConvergence
 

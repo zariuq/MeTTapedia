@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PreparedStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PreparedStep
 
 /-!
 # The native step, prepared: guarded native firings with disequations
@@ -38,6 +40,9 @@ predicate queries, asked at the solutions that separate the disequations
   the disequations.
 * **Answer coverage** (`nativeGuarded_coversAnswers`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

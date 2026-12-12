@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.NativeLocalTypeControls
-import Mettapedia.TypeTheory.NativeLocalSumElimination
+module
+
+public import Mettapedia.TypeTheory.NativeLocalTypeControls
+public import Mettapedia.TypeTheory.NativeLocalSumElimination
 
 /-!
 # A native motive depending on both pair components
@@ -9,6 +11,9 @@ the argument and its supplied dependent witness. The independently
 constructed branch retains the second witness; full elimination recovers
 that entire section after the actual packing map.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

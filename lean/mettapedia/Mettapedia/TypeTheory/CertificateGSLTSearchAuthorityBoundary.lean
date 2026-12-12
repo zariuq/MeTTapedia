@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.CertificateGSLTCoherentRunObservation
-import Mettapedia.TypeTheory.Authority
-import Mettapedia.GSLT.Core.OpenTotalityObservation
-import Mettapedia.GSLT.Core.SearchStreamProductivity
+module
+
+public import Mettapedia.TypeTheory.CertificateGSLTCoherentRunObservation
+public import Mettapedia.TypeTheory.Authority
+public import Mettapedia.GSLT.Core.OpenTotalityObservation
+public import Mettapedia.GSLT.Core.SearchStreamProductivity
 
 /-!
 # Operational search observations and semantic authority
@@ -29,6 +31,9 @@ strengthening the search authority can.
 No Horn, first-order, higher-order, termination, or global finiteness
 assumption is made.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Logic
 set_option autoImplicit false

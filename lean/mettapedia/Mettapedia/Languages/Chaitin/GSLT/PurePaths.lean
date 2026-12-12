@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Chaitin.GSLT.Configurations
+module
+
+public import Mettapedia.Languages.Chaitin.GSLT.Configurations
 
 /-!
 # Compositional execution through explicit Lisp continuations
@@ -7,6 +9,8 @@ Every finite derivation of the shared pure natural semantics gives a path
 through the configuration rules, in any caller continuation. This comparison
 retains argument order, dynamic scope, and clean re-evaluation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

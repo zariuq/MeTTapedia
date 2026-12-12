@@ -1,8 +1,10 @@
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackRadiusCover
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackPolynomialEnvelope
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackZeroSampleObstructions
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackZeroSampleEquivalences
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackExactVisibleDecoder
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackRadiusCover
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackPolynomialEnvelope
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackZeroSampleObstructions
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackZeroSampleEquivalences
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackExactVisibleDecoder
 
 /-!
 # PNP `Kpoly` bit-fallback envelope anchors

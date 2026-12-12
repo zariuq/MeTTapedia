@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.WeightedInferenceHandlers
-import Mettapedia.GSLT.Dynamics.ResumptionOperationTheory
+module
+
+public import Mettapedia.GSLT.Dynamics.WeightedInferenceHandlers
+public import Mettapedia.GSLT.Dynamics.ResumptionOperationTheory
 
 /-!
 # Finite inference expectations as weighted operations
@@ -9,6 +11,9 @@ an exhaustive weighted source for a handler's expectation and connects that
 source to the existing finite operation theory. It does not identify one
 sample with an exact posterior, or certify a native RNG or a textual parser.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.CertifiedInferenceOperations

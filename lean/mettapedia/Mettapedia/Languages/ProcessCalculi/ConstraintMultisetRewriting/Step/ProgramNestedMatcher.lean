@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNestedSource
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNestedSource
 
 /-!
 # The natural most general unifiers of the machine's firings
@@ -16,6 +18,8 @@ selected problem (`ProgramEquationsOpen.ofire_at`). For the frame-stack machine 
 * **Equal sides** (`isMGU_id_of_eq`): a problem whose sides are equal has the identity as most
   general unifier.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

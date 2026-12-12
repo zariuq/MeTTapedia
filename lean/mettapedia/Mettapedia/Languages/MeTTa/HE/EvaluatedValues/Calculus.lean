@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Demand
-import Mathlib.Data.Nat.Find
+module
+
+public import Mettapedia.Languages.MeTTa.HE.EvaluatedValues.Demand
+public import Mathlib.Data.Nat.Find
 
 /-!
 # The HE call calculus with a choice of return rule
@@ -74,6 +76,8 @@ depth was insufficient, never "no results". `eval rule P` is its limit, a
 fixed point of one step (`eval_fix`); `eval_eq_some_iff` says exactly when it
 answers.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.EvaluatedValues
 

@@ -1,9 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionSquareCapture
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionScopedFold
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionSquareCapture
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionScopedFold
 
 /-! Actual capture-to-fold-to-return control inside the collapse definition.
 The input pairs are produced by the executed square/range child, and the
 source fold invocation consumes them at the reached snapshot world. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

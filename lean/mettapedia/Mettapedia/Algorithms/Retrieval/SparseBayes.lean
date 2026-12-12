@@ -1,5 +1,7 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Tactic.Ring
 
 /-!
 # Sparse decomposition of additive premise scores
@@ -15,6 +17,8 @@ particular, the implementation retains a declared contribution order and is
 tested against the dense binary64 reference; this exact algebraic theorem does
 not assert associativity of floating-point addition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

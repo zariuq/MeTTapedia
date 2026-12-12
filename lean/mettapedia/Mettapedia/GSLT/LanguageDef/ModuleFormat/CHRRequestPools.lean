@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRHeadMatchReadout
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRHeadMatchReadout
 
 /-! The literal pools and active identity are read from the actual request
 match, before any candidate guard or commit. Later assignment extensions
 retain those meanings. In particular, numeric literal slots denote the
 closed integer encoding, not an opaque scalar-name reference. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

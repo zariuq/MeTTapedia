@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeWitness
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeIdleUpdate
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpeningTracing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeWitness
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeIdleUpdate
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedOpeningTracing
 
 /-!
 # Opening the actual supplied firing of a closed tuple runtime
@@ -11,6 +13,9 @@ selected input and output, primitive arity and supplied target are retained.
 Safety follows from the actual guarded runtime heads; it is not a restriction
 on which target execution may be supplied.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

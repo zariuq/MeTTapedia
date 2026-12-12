@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostExactSuccessPackages
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostExactSuccessPackages
 
 /-!
 # Residual side-information resolution cost: exact-success equivalences
 
 Equivalence boundaries for exact supported success and full residual-resolution budget packages.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.DeclaredBindingProofConsumption
-import Mettapedia.Logic.HOL.Embedding.ZFSetContextualIdentity
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.DeclaredBindingProofConsumption
+public import Mettapedia.Logic.HOL.Embedding.ZFSetContextualIdentity
 
 /-!
 # The constructed model of the joined binding/proof consumer
@@ -11,6 +13,9 @@ whole-term preservation law, or universal semantic algebra is postulated.
 HOL equality is compared with this model's extensional identity explicitly;
 that comparison imposes no identity-reflection rule on the native calculus.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

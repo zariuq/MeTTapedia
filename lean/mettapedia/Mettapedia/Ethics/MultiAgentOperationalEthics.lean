@@ -1,6 +1,8 @@
-import Mettapedia.Ethics.OptimizerVirtueBridge
-import Mettapedia.GSLT.Dynamics.DependentInteractionChoice
-import Mettapedia.GSLT.Dynamics.IndexedPolynomialProtocol
+module
+
+public import Mettapedia.Ethics.OptimizerVirtueBridge
+public import Mettapedia.GSLT.Dynamics.DependentInteractionChoice
+public import Mettapedia.GSLT.Dynamics.IndexedPolynomialProtocol
 
 /-!
 # Multi-agent operational ethics
@@ -32,6 +34,8 @@ roles even when one person occupies more than one of them.  A coarse view is
 lawful for a consumer exactly when that consumer's required invariant factors
 through it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

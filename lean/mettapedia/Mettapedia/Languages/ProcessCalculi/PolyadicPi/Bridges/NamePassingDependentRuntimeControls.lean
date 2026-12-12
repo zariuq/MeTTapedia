@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentRuntimeEvidence
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingSpineControls
-import Mettapedia.TypeTheory.DisplayedPresheafRepresentableEvidence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentRuntimeEvidence
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingSpineControls
+public import Mettapedia.TypeTheory.DisplayedPresheafRepresentableEvidence
 
 /-!
 # Native certificates on returning and looping compiled executions
@@ -11,6 +13,9 @@ definition has two distinct source histories with the same endpoint and
 initial witness. A predicate that only certifies the initial source state
 cannot supply the operational evidence action needed to type the final one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangProgramCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangProgramCompilation
 
 /-! # Two-stage continuations for Core Erlang sequence and multiple-value let
 
@@ -8,6 +10,9 @@ is what to do with the values returned by that child. A let consumes one
 value per binder before starting its body. A sequence accepts any number of
 values and discards them all.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ErlangContinuationRules
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -65,7 +70,7 @@ def instruction (pc : Nat) (i : Instruction) := match plan i with
 theorem instruction_eq (pc : Nat) (i : Instruction) : instruction pc i = ErlangCompilation.compileInstruction pc i := by
   cases i <;> rfl
 
-private abbrev v := Pattern.fvar
+abbrev v := Pattern.fvar
 
 def continuationRows (name : String) (receive : Receive Pattern) :=
   let body := v "body"

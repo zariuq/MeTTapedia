@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSelectedCoverage
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSelectedCoverage
 
 /-! Independent selected-source meaning and its packet transport. The
 relation refers to grammar derivations, declared family policies and the
 source fold; neither native enumeration nor reader success defines it. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.IndexedContextEventSaturation
-import Mathlib.CategoryTheory.Quotient
+module
+
+public import Mettapedia.GSLT.Logic.IndexedContextEventSaturation
+public import Mathlib.CategoryTheory.Quotient
 
 /-!
 # The semantic context quotient and complete saturated comparison
@@ -14,6 +16,8 @@ This quotient concerns equality of complete actions, not an independently
 authored equation presentation or equality of execution receipts. It does
 not supply relative pushouts or reflect raw minimal labels.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

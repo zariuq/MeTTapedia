@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaApplicationContexts
-import Mettapedia.Languages.MeTTa.PeTTa.PartialApplicationExpansion
-import Mettapedia.Languages.MeTTa.PeTTa.DynamicRecovery
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaApplicationContexts
+public import Mettapedia.Languages.MeTTa.PeTTa.PartialApplicationExpansion
+public import Mettapedia.Languages.MeTTa.PeTTa.DynamicRecovery
 
 /-!
 # Runtime application and private captures in actual PeTTa contexts
@@ -16,6 +18,8 @@ boundary; completed root answers and reached effects survive recovery. This is
 the source machine's completed-operand profile, not a streaming equivalence or
 a specification of lambda authoring/installation and every native overload.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

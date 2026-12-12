@@ -1,0 +1,5 @@
+; The claim of swap-refused with (R x y) declared as one proposition. Refused.
+(prop (R x y))
+(claim each-has-some-gives-some-for-all
+  (implies (forall x (exists y (R x y))) (exists y (forall x (R x y))))
+  (intro h (witness 0 (intro x (open (apply h 0) y k k)))))

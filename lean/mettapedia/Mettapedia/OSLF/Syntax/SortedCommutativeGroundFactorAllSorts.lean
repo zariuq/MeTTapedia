@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SortedCommutativeGroundFactorFinite
+module
+
+public import Mettapedia.OSLF.Syntax.SortedCommutativeGroundFactorFinite
 
 /-!
 # Finite ground factors across all original hole sorts
@@ -9,6 +11,8 @@ Its inner factor supplies the original hole sort. The actual reconstruction
 therefore bounds the complete dependent sum of factors without assuming a
 finite signature, an inhabited sort, or injective ground context evaluation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,9 @@
-import Mettapedia.Computability.PNP.V13CDENF
-import Mettapedia.Computability.PNP.V13FaithfulM4HypothesisBoundary
+module
+
+public import Mettapedia.Computability.PNP.V13CDENF
+public import Mettapedia.Computability.PNP.V13FaithfulM4HypothesisBoundary
+
+@[expose] public section
 
 /-!
 # Execution traces for the faithful regioned M4 scaffold
@@ -612,3 +616,5 @@ theorem v13M4Scaffold_safeLeaf_protectedDistance
 #print axioms v13M4ScaffoldRun_preserves_prefixConsistency
 
 end Mettapedia.Computability.PNP
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTExponentialObstruction
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTRepresentableProofs
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTExponentialObstruction
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTRepresentableProofs
 
 /-!
 # The contextual function-hom presheaf need not be representable
@@ -15,6 +17,9 @@ This identifies a precise boundary for any Prime function-type syntax.
 Presheaf-valued semantic functions can exist beyond the representables, while
 the current authored certificate contexts alone do not supply their codes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.DeterministicGSOSCofree
-import Mettapedia.OSLF.Syntax.DeterministicGSOSBisimulation
+module
+
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSCofree
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSBisimulation
 
 /-!
 # Final deterministic semantics and its actual bisimulation kernel
@@ -10,6 +12,8 @@ direction uses finality, while the other constructs the actual kernel
 coalgebra by matching labelwise optional successors. Consequently the
 final semantic kernel is preserved by every free constructor context.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

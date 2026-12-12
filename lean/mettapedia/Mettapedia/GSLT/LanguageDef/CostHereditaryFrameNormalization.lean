@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostSemanticAtom
-import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostSemanticAtom
+public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
 
 /-!
 # Hereditary semantic-atom normalization of Cost frames
@@ -16,6 +18,9 @@ occurrence origins may denote one semantic atom.  Instead, restoring a
 reified frame agrees exactly with evaluating the original finite parameter
 environment.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

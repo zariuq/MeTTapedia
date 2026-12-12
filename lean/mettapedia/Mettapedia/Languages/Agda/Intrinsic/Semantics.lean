@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Agda.Intrinsic.Completeness
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalPresheaf
-import Mettapedia.OSLF.Syntax.EventGraphModalTransport
+module
+
+public import Mettapedia.Languages.Agda.Intrinsic.Completeness
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalPresheaf
+public import Mettapedia.OSLF.Syntax.EventGraphModalTransport
 
 /-!
 # Presheaf events and OSLF of the structural Agda terms
@@ -14,6 +16,9 @@ This constructs the presheaf interpretation and its free rule-tree model. It
 does not assert the stronger universal property of a combined classifying
 category, nor identify behavioral predicates with Agda's typing judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

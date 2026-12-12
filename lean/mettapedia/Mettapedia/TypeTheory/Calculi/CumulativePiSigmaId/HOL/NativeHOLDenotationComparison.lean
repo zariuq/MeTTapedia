@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLImpredicativeDenotation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLHenkinFamilySemantics
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLImpredicativeDenotation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLHenkinFamilySemantics
 
 /-!
 # One source value in the simple and dependent-family native denotations
@@ -11,6 +13,9 @@ Henkin value*, with the family relation reading it through its explicit
 source-valuation map. This is a comparison on the translated HOL fragment,
 not a claim of equivalence for arbitrary native derivations or conversion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

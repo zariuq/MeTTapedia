@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dedukti.LeanMinusPriority
-import Mettapedia.GSLT.Distinction.ActionCommutation
-import Mettapedia.GSLT.Causality.EventConcurrency
+module
+
+public import Mettapedia.GSLT.Dedukti.LeanMinusPriority
+public import Mettapedia.GSLT.Distinction.ActionCommutation
+public import Mettapedia.GSLT.Causality.EventConcurrency
 
 /-!
 # Rule order, read as two events
@@ -55,6 +57,9 @@ event consumes, reads and produces; a substitution and a selection act on one
 term and have no such reading.  The notion used here is the one that module
 instantiates, `EventConcurrency.Concurrency`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

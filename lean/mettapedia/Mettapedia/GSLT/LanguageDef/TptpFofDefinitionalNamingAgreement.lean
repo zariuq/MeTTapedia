@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TptpFofDefinitionalNamingLanguageDef
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpFofDefinitionalNamingLanguageDef
 
 /-!
 # Exact execution of authored definitional naming
@@ -8,6 +10,9 @@ syntax-directed derivation.  The derivation does not invoke the rewrite
 engine.  Its execution theorem proves exact singleton reduction, preserving
 order and multiplicity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

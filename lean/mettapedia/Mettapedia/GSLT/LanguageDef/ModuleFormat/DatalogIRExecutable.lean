@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRQuery
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRProgram
-import Mettapedia.Languages.Datalog.DerivationIdentity
-import Mettapedia.Languages.Datalog.Comparisons
-import Mettapedia.Languages.Datalog.SymbolOrder
-import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRQuery
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRProgram
+public import Mettapedia.Languages.Datalog.DerivationIdentity
+public import Mettapedia.Languages.Datalog.Comparisons
+public import Mettapedia.Languages.Datalog.SymbolOrder
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
 
 /-! Executable positive Datalog preparation. Compilation emits ordinary GSLT
 rules; primitive comparison rows contain no joins or derived facts. Native
@@ -11,6 +13,9 @@ carrier references expand through an explicit dictionary into semantic IR.
 The basic scalar profile admits symbols, signed numbers and unsigned numbers.
 Symbol ordering uses the independent decoded UTF-8 byte-order policy.
 Floating values have an explicit diagnostic. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

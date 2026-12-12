@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.HigherOrderInternalPredicateQuantifier
-import Mettapedia.CategoryTheory.HigherOrderInternalPredicateImplication
-import Mettapedia.CategoryTheory.InternalPredicateLogicalUniqueness
-import Mettapedia.CategoryTheory.ElementaryTypePredicateReadout
+module
+
+public import Mettapedia.CategoryTheory.HigherOrderInternalPredicateQuantifier
+public import Mettapedia.CategoryTheory.HigherOrderInternalPredicateImplication
+public import Mettapedia.CategoryTheory.InternalPredicateLogicalUniqueness
+public import Mettapedia.CategoryTheory.ElementaryTypePredicateReadout
 
 /-!
 # Native classifier, quantifier and implication controls
@@ -14,6 +16,8 @@ which the complete quantifier rejects.
 The implication consumes two independently supplied predicates and separates
 both projections by its complete pointwise reading.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

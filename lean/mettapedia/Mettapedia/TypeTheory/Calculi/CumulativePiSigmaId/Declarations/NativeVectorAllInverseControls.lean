@@ -1,4 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllInverse
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllInverse
+
+@[expose] public section
 
 /-!
 # Neutral-vector controls for the All inverse program
@@ -109,3 +113,5 @@ theorem inverse_not_refl_syntax {n : Nat} (direction : Direction)
 #print axioms inverse_not_refl_syntax
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeVectorAllInverseControls
+
+end

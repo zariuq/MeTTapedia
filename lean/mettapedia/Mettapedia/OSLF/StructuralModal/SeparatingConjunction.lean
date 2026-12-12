@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
-import Mettapedia.GSLT.Logic.SeparationAlgebra
-import Mettapedia.OSLF.StructuralModal.EquationInvariance
+module
+
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
+public import Mettapedia.GSLT.Logic.SeparationAlgebra
+public import Mettapedia.OSLF.StructuralModal.EquationInvariance
 
 /-!
 # The cut as a separating conjunction
@@ -45,6 +47,9 @@ commute (`Sequences.configurations_not_commutative`), and its cut is not
 symmetric (`Sequences.sepConj_not_symmetric`): without commutativity there is no
 separating conjunction, only the positional reading up to regrouping.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

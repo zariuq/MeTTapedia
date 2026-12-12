@@ -1,9 +1,13 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBKMClause
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMZeroOutput
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBKMClause
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMZeroOutput
 
 /-!
 # Regression Tests for Finite-Mode BKM Clause Packaging
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

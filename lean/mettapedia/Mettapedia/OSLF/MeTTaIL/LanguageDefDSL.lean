@@ -1,4 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public meta import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
 
 /-!
 # Generic `language!`-Style DSL for Any `LanguageDef`
@@ -14,6 +18,8 @@ Negative example:
 - this is only authoring sugar and does not make semantics stronger by itself;
   semantic completeness still depends on explicit rewrites/premises/equations.
 -/
+
+public section
 
 namespace Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
 
@@ -187,6 +193,8 @@ scoped syntax str "." langDefTypeBinding,* "|-" langDefPattern "=" langDefPatter
 scoped syntax str "." langDefTypeBinding,* "|" langDefPremise,* "|-" langDefPattern "=" langDefPattern ";" : langDefEquationDecl
 scoped syntax str "." langDefTypeBinding,* "|-" langDefPattern "~>" langDefPattern ";" : langDefRewriteDecl
 scoped syntax str "." langDefTypeBinding,* "|" langDefPremise,* "|-" langDefPattern "~>" langDefPattern ";" : langDefRewriteDecl
+
+public meta section
 
 private def mkStrTerm (s : String) : TSyntax `term :=
   ⟨Syntax.mkStrLit s⟩
@@ -778,8 +786,8 @@ private partial def expandPremiseInfo (stx0 : TSyntax `langDefPremise) : MacroM 
       let term ← `(Premise.scopedStep {
         binders := $binderTerms
         resultType := $resultType'
-        source := Pattern.eraseBinderMetadata $(lhs'.term)
-        target := Pattern.eraseBinderMetadata $(rhs'.term) })
+        source := CoreReduction.bindNames [] $(lhs'.term)
+        target := CoreReduction.bindNames [] $(rhs'.term) })
       pure ⟨term, s!"scopedStep([{String.intercalate ", " (binders.getElems.toList.map (·.raw.reprint.getD ""))}], {resultType.raw.reprint.getD ""}, {lhs'.sourceText}, {rhs'.sourceText})"⟩
   | `(langDefPremise| $rel:ident($args:langDefPattern,*)) => do
       let args' ← args.getElems.toList.mapM expandPatternInfo
@@ -1043,6 +1051,8 @@ scoped macro
         $eqDeclsTerm
         $rwDeclsTerm))
 
+end
+
 macro_rules
   | `(T! $s:str) => `(SyntaxItem.terminal $s)
   | `(N! $s:str) => `(SyntaxItem.nonTerminal $s)
@@ -1065,6 +1075,8 @@ macro_rules
         (LanguageDef.ofCore $langName $tys $tmRules $eqns $rws))
 
 /-! ## Generic Builders -/
+
+public section
 
 def gRule (label category : String) (params : List TermParam) (syntaxPattern : List SyntaxItem)
     (evalPolicy? : Option TermEvalPolicy := none) :
@@ -1089,5 +1101,7 @@ def mkLang
     (rewriteRules : List RewriteRule)
     (eqRules : List Equation := []) : LanguageDef :=
   LanguageDef.ofCore langName typeDecls termRules eqRules rewriteRules
+
+end
 
 end Mettapedia.OSLF.MeTTaIL.LanguageDefDSL

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.FreeConversion
-import Mettapedia.Logic.HOL.Embedding.SimpleSliceOfDependent
+module
+
+public import Mettapedia.TypeTheory.FreeConversion
+public import Mettapedia.Logic.HOL.Embedding.SimpleSliceOfDependent
 
 /-!
 # Definitional equality carved per bubble
@@ -42,6 +44,8 @@ length `n` in both bubbles and not in the global judgment; a vector of length
 `0 + n` has it only in `arithPlus`; a vector of length `n + 1` has it in
 neither.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.PNPv13AtomicBudgetLedgerAuditorCanaries
+module
+
+public import Mettapedia.Computability.PNP.PNPv13AtomicBudgetLedgerAuditorCanaries
 
 /-!
 # Regression checks for PNP v13 atomic-budget ledger auditor canaries
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PNPv13AtomicBudgetLedgerAuditorCanariesRegression
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSection
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationFormComputable
-import Mettapedia.GSLT.LanguageDef.EffectiveSection
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSection
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationFormComputable
+public import Mettapedia.GSLT.LanguageDef.EffectiveSection
 
 /-!
 # The canonical section of a calculus with replication is effective
@@ -11,6 +13,9 @@ components round by round. So the canonical section of every calculus with restr
 (`replicationCanonicalSection_effective`), and its static equivalence, the laws of replication among them, is
 decidable along every computable family of closed processes (`replicationStaticEquivalence_computablePred`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

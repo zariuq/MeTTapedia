@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualShapeNamedProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualShapeBindingProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverChoiceProgress
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualShapeNamedProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualShapeBindingProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverChoiceProgress
 
 /-!
 # Every actual pattern choice decreases finite shape work
@@ -9,6 +11,8 @@ The proof follows each concrete root constructor and the retained prefix
 and suffix. It requires a first-order shape model, with no higher-order
 solvability premise. Reversing an equation preserves the same measure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

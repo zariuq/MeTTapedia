@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ContractBindingFacts
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.UninterpretedLocalMultiplicity
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ContractBindingFacts
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.UninterpretedLocalMultiplicity
 
 /-!
 # Ground-protected return recipes under arbitrary two-way bindings
@@ -24,6 +26,9 @@ outcomes, so caller-binding changes made inside recursive callees are not
 modeled by that interface. Case, match, external calls and complete native
 fact-flow lowering are not part of the structural grammar below.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

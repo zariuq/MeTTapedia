@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.LawfulTransport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.LawfulTransport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
 
 /-!
 # The one-frame transport is lawful, for faithful substitution actions
@@ -28,6 +30,8 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Firs
   every law of the interface, and is not conservative; its result asks `X = 1`, which its information
   does not (`LawfulControls.settledBy_asks_more`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

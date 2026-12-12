@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Derived
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
+module
+
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Derived
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

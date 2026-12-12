@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramDefinitions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramDefinitions
 
 /-!
 # Program runs are runs of the candidate step's interface
@@ -17,6 +19,9 @@ general laws hold for programs:
 For the program core, from the rows of a program: the source reaches `W` exactly when an interface
 run of the ordinary step reaches a configuration representing `W` (`program_interface_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

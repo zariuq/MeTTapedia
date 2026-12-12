@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Prolog.SourceRuntime
+module
+
+public import Mettapedia.Logic.Prolog.SourceRuntime
 
 /-!
 # The fact-backed PeTTa arity registry
@@ -8,6 +10,9 @@ Read just the visible facts which can answer the queried head. A rule
 or an open declaration at that head is outside this fact view, not a
 negative arity lookup. A different grounded head cannot affect the read.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

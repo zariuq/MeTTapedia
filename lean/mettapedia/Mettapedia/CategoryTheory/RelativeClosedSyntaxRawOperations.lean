@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxClosed
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxClosed
 
 /-!
 # Typed raw product and abstraction expressions
@@ -7,6 +9,8 @@ These operations construct complete admitted raw expressions before taking
 their equation classes. Product projections and abstraction use the actual
 generated formation trees; no semantic interpreter provides their admission.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

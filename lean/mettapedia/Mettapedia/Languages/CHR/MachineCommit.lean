@@ -1,8 +1,12 @@
-import Mettapedia.Languages.CHR.MachineRemove
+module
+
+public import Mettapedia.Languages.CHR.MachineRemove
 
 /-! The store after a firing. Removing the removed picks of a reached
 selection leaves a coherent store whose contents are the operational
 commit's store: the kept head occurrences followed by the unselected frame. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

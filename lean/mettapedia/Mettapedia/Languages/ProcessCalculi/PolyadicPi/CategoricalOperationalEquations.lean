@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredClassified
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.CategoricalOperationsReadout
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafReadback
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredClassified
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.CategoricalOperationsReadout
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafReadback
 
 /-!
 # Structural endpoint comparisons for native operational evidence
@@ -10,6 +12,9 @@ supplied equation classes. Their whole natural-arrow consequences compare
 the operational COMM endpoints with independently assembled continuation
 arrows. No raw representative is chosen as a natural function.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

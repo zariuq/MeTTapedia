@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Unions
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Readouts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Composition.Unions
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Readouts
 
 /-!
 # A separated source extension followed by whole-frontier hosting
@@ -11,6 +13,9 @@ intermediate system agrees, and the composite preserves reachable answer
 bags. The separation premise concerns calls along the source runs; consistency
 of a neighbour's knowledge alone is not substituted for it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

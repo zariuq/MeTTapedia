@@ -1,7 +1,12 @@
-import Mettapedia.Machines.TIsa.X86PreferredScalarLibrary
-import Mettapedia.Machines.TIsa.X86PreferredScalarReadiness
+module
+
+public import Mettapedia.Machines.TIsa.X86PreferredScalarLibrary
+public import Mettapedia.Machines.TIsa.X86PreferredScalarReadiness
 
 /-! Current t-ISA aliasing cases and typed normalization in one compiled block. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86PreferredScalarLibrary.Controls
@@ -9,19 +14,19 @@ open _root_.X86Registers X86RegisterRefinement X86RegisterEncoding X86Execution
 open Mettapedia.GSLT.Logic.AbstractSeparationLogic
 local instance : MemoryPrimitives := X86Memory.ordinary
 
-private def distinct : Instruction := .inl ⟨⟨.add,3,1,2,by decide⟩,.u32z,by decide⟩
-private def scratch : Instruction := .inl ⟨⟨.sub,1,3,1,by decide⟩,.i32s,by decide⟩
-private def inplace : Instruction := .inl ⟨⟨.add,1,1,3,by decide⟩,.u64,by decide⟩
-private def commute : Instruction := .inl ⟨⟨.add,3,1,3,by decide⟩,.u64,by decide⟩
-private def shift : Instruction := .inr (.inr (.inl ⟨.rightSigned,4,1,63,by decide⟩))
+def distinct : Instruction := .inl ⟨⟨.add,3,1,2,by decide⟩,.u32z,by decide⟩
+def scratch : Instruction := .inl ⟨⟨.sub,1,3,1,by decide⟩,.i32s,by decide⟩
+def inplace : Instruction := .inl ⟨⟨.add,1,1,3,by decide⟩,.u64,by decide⟩
+def commute : Instruction := .inl ⟨⟨.add,3,1,3,by decide⟩,.u64,by decide⟩
+def shift : Instruction := .inr (.inr (.inl ⟨.rightSigned,4,1,63,by decide⟩))
 
-private def program : Program :=
+def program : Program :=
   Prog.bind (Prog.prim distinct) fun _ =>
     Prog.bind (Prog.prim scratch) fun _ =>
       Prog.bind (Prog.prim inplace) fun _ =>
         Prog.bind (Prog.prim commute) fun _ => Prog.prim shift
 
-private def raw : List Nat :=
+def raw : List Nat :=
   [0x48,0x89,0xf1,0x48,0x01,0xd1,0x89,0xc9,
    0x49,0x89,0xce,0x49,0x29,0xf6,0x4c,0x89,0xf6,0x48,0x63,0xf6,
    0x48,0x01,0xce,0x48,0x01,0xf1,
@@ -55,14 +60,14 @@ theorem pointer_arithmetic_refused :
 theorem oversized_shift_refused :
     (lower? (.shift .rightSigned .u64 1 2 64)).isNone = true := by decide
 
-private def values (choice : Bool) (register : Fin 12) : Word :=
+def values (choice : Bool) (register : Fin 12) : Word :=
   if register = 0 then 8192 else if register = 1 then (if choice then 1 else 0)
   else if register = 2 then (if choice then 0xffffffff else 1) else 0
 private def sumValue (choice : Bool) : Word := if choice then 0 else 1
 private def signedValue (choice : Bool) : Word := if choice then 0xffffffffffffffff else 1
-private def addedValue (choice : Bool) : Word := if choice then 0xffffffffffffffff else 2
-private def commuteValue (choice : Bool) : Word := if choice then 0xffffffffffffffff else 3
-private def shiftValue (choice : Bool) : Word := if choice then 0xffffffffffffffff else 0
+def addedValue (choice : Bool) : Word := if choice then 0xffffffffffffffff else 2
+def commuteValue (choice : Bool) : Word := if choice then 0xffffffffffffffff else 3
+def shiftValue (choice : Bool) : Word := if choice then 0xffffffffffffffff else 0
 private def afterDistinct (choice : Bool) := Function.update (values choice) 3 (sumValue choice)
 private def afterScratch (choice : Bool) := Function.update (afterDistinct choice) 1 (signedValue choice)
 private def afterInplace (choice : Bool) := Function.update (afterScratch choice) 1 (addedValue choice)
@@ -83,19 +88,19 @@ private theorem source_wp (choice : Bool) : program.wp spec.action
   apply source_wp_step commute (afterInplace choice) (commuteValue choice) (by cases choice <;> decide)
   exact source_wp_step shift (afterCommute choice) (shiftValue choice) (by cases choice <;> decide) _ rfl
 
-private def control : Vector (BitVec 64) 7 :=
+def control : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else 0)
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else 0)
-private def cells : List (Nat × BitVec 8) :=
+def cells : List (Nat × BitVec 8) :=
   (List.range 33).map (fun index => (4096 + index,BitVec.ofNat 8 ((raw[index]?).getD 0)))
 
-private def profile : X86Readiness.Profile where
+def profile : X86Readiness.Profile where
   controls := Vector.ofFn (fun index => if index.val = 0 then (0x40000#64) else 0)
   visible := Vector.ofFn (fun index => if index.val = 1 then (3#16) else 0)
   ac := 1#1
 
-private def before (choice : Bool) : State :=
+def before (choice : Bool) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs control

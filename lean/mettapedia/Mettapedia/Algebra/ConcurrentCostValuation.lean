@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.WorkSpan
-import Mettapedia.GSLT.Core.Composition
+module
+
+public import Mettapedia.Algebra.WorkSpan
+public import Mettapedia.GSLT.Core.Composition
 
 /-!
 # Sequential and parallel event valuations
@@ -8,6 +10,8 @@ A concurrent cost algebra supplies two total partial monoids. Their construction
 adds neither a scheduler nor independence evidence. WorkSpan's two unit jobs
 separate the resulting accounts even though both are total and lawful.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationOrdinarySourceCheck
-import Mettapedia.GSLT.Compilation.EvaluationPortSelection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferFiring
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationOrdinarySourceCheck
+public import Mettapedia.GSLT.Compilation.EvaluationPortSelection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferFiring
 
 /-! # A persistent store of directional first-order equations
 
@@ -9,6 +11,9 @@ occurrences. An occurrence stores the two patterns as inert syntax. Reading
 the occurrence checks those patterns against the declaration, including when
 several occurrences have identical contents.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStoredEquation
 open Mettapedia.OSLF.MeTTaIL
@@ -86,7 +91,7 @@ theorem attempts_exact {m : Machine} (ordinary : OrdinarySource m.language) (fo 
     (fun entry => (ruleReduct? r entry.2).map fun out => (Witness.rule i b entry.1,out)))) =
       (instances r.left r.right data).map _
   rw [matchRule_eq_matchPattern (leftByCapture_of_binderFree none left)]
-  simp [instances,quiet,premisesAtUsing,ruleReduct?_of_undeclared none,
+  simp [instances,quiet,premisesAtUsing,ruleReduct?_of_undeclared none (keepsCaptures_of_premiseFree quiet left),
     applyBindingsScoped_zero_of_binderFree _ _ _ right.binderFree,List.map_map,Function.comp_def]
 
   generalize matchPattern r.left data = bs

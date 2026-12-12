@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.OracleRealization
-import Mettapedia.Languages.VibeITP.Presentation.Package
-import Mettapedia.Languages.VibeITP.Presentation.Decode
+module
+
+public import Mettapedia.GSLT.LanguageDef.OracleRealization
+public import Mettapedia.Languages.VibeITP.Presentation.Package
+public import Mettapedia.Languages.VibeITP.Presentation.Decode
 
 /-!
 # Vibe word arithmetic as a specified oracle library
@@ -16,6 +18,9 @@ meaning in that model.
 Agreement of the compiled C code with this model is not proved here; it is the
 remaining implementation dependency of these operations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -130,17 +135,17 @@ theorem meets : Meets realization wordModel meaning := by
             | some b =>
                 simp only [firstValue, secondValue] at returned
                 by_cases words : a < wordBound ∧ b < wordBound
-                · rw [if_pos words] at returned
+                · rw [ite_eq_left words] at returned
                   obtain ⟨vector, computed, rfl⟩ := Option.map_eq_some_iff.mp returned
                   have meaningOf := bitVecValue_toNat (opOf declaration.1) words.1 words.2
                   rw [computed, Option.map_some] at meaningOf
                   exact ⟨a, b, vector.toNat, words.1, words.2,
                     by rw [(decNat_eq_iff first a).mp firstValue, (decNat_eq_iff second b).mp secondValue],
                     meaningOf.symm, rfl⟩
-                · rw [if_neg words] at returned
+                · rw [ite_eq_right words] at returned
                   cases returned
   · rintro ⟨a, b, c, aWord, bWord, rfl, valued, rfl⟩
-    simp only [wordModel, decNat_encNat, if_pos (And.intro aWord bWord)]
+    simp only [wordModel, decNat_encNat, ite_eq_left (And.intro aWord bWord)]
     have meaningOf := bitVecValue_toNat (opOf declaration.1) aWord bWord
     rw [valued] at meaningOf
     obtain ⟨vector, computed, same⟩ := Option.map_eq_some_iff.mp meaningOf

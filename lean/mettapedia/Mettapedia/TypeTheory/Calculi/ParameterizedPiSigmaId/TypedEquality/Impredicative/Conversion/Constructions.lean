@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Candidates
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Algebra
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Candidates
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Algebra
 
 /-!
 # The constructions of equality candidates, and their realizer algebra
@@ -56,6 +58,8 @@ relates, stay with the model, and so do inclusions: the constructions are
 monotone in what they range over (`piOver_mono`, `inter_mono`,
 `sigmaOver_mono`, `ident_mono`, `ctorReal_mono`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

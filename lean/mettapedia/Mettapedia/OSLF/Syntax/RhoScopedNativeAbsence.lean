@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.RhoScopedEventPresheaf
-import Mettapedia.OSLF.Syntax.SyntacticRetractionEventAbsence
-import Mettapedia.OSLF.Syntax.RhoScopedParallelReactiveSystem
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedEventPresheaf
+public import Mettapedia.OSLF.Syntax.SyntacticRetractionEventAbsence
+public import Mettapedia.OSLF.Syntax.RhoScopedParallelReactiveSystem
 
 /-!
 # Native reaction guards for the original scoped rho graph
@@ -11,6 +13,9 @@ restricted category of retractable futures it agrees with current reaction
 absence. This does not assert stability under arbitrary substitutions or
 under adjoining parallel components.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

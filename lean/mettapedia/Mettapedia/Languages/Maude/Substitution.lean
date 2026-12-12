@@ -1,8 +1,12 @@
-import Mettapedia.Languages.Maude.Syntax
+module
+
+public import Mettapedia.Languages.Maude.Syntax
 
 /-! Substitution on the first-order IR. Ground identity terms are invariant
 under a rule's valuation; in particular a compound identity does not become
 a new rule metavariable. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

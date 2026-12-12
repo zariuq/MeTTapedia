@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Semantics.ModelProperties
+module
+
+public import Mettapedia.Logic.HOL.Semantics.ModelProperties
 
 /-!
 # The least zero/successor closure in intrinsic HOL
@@ -11,6 +13,8 @@ successor injectivity nor separation, recursion or an infinite carrier.
 Native proof services reuse this typed syntax and its meaning. Their proof
 formats, acceptance and authority remain independent obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

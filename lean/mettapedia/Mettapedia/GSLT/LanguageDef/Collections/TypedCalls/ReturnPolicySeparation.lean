@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ChainRegionAdmission
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReturns
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ChainRegionAdmission
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReturns
+-- decide on the return-policy separations reaches these upstream bodies (list dedup, Nat.land)
+import all Batteries.Data.List.Basic
+import all Init.Data.Nat.Bitwise.Basic
 
 /-!
 # Return protocols are not a common intersection of object types
@@ -13,6 +18,8 @@ cannot identify the two dialects' return-obligation composition rules.
 The controls below use actual equation-body evaluation and the existing HE
 interpreter. They are not a proposed change to either language.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

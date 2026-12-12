@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeSelection
-import Mathlib.Logic.Function.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeSelection
+public import Mathlib.Logic.Function.Basic
 
 /-!
 # Exact private updates in a mixed tuple runtime
@@ -10,6 +12,9 @@ capability has exactly two active prefixes and occurs under no active server.
 The existing selected-subject release theorem therefore determines the entire
 supplied target, including all untouched offered and committed occurrences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

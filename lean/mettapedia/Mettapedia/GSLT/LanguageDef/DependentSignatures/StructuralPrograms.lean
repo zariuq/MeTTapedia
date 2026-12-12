@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.InferredRootPrograms
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.InferredRootPrograms
 
 /-! # Structural Transform programs for algebraic dependent root rules
 
@@ -8,6 +10,9 @@ row. The right side keeps that displayed type, including when its own
 principal type converts to it. Typing the captured arguments in their
 dependent telescope is a separate judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -22,7 +27,7 @@ open NamesOnTheStep (Expr)
 open RuleSyntax.Presentation.Schematic (toTerm inst inst_toTerm)
 open RuleSyntax.ComputedConditions
 
-private abbrev RowPattern := RuleSyntax.Presentation.Schematic.Tm
+abbrev RowPattern := RuleSyntax.Presentation.Schematic.Tm
 
 variable {H : Type} {k n : Nat}
 variable (codec : KernelAuthority.Checker.PartialCodec H Pattern) (scalars : PatternCodec.ScalarCodecs)
@@ -48,7 +53,7 @@ def lowerTemplate (key : Nat → Nat → Nat) : {k : Nat} → Nat → Tm H k →
   | _, depth, .refl x => constructorRow "prime-tm-refl" [lowerTemplate key depth x]
 
 /-- Schematic version of the application constructor in the existing term codec. -/
-private def application (f a : RowPattern) : RowPattern :=
+def application (f a : RowPattern) : RowPattern :=
   constructorRow "prime-tm-app" [f,a]
 
 /-- Lower a variable, constant, head, or application template. A slot may

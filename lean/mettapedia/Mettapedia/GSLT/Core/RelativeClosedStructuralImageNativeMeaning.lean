@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.RelativeClosedStructuralImageRealization
-import Mettapedia.GSLT.Core.RelativeClosedPositionedModalNativeMeaning
-import Mettapedia.CategoryTheory.InternalPredicateConstructorImage
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedStructuralImageRealization
+public import Mettapedia.GSLT.Core.RelativeClosedPositionedModalNativeMeaning
+public import Mettapedia.CategoryTheory.InternalPredicateConstructorImage
 
 /-!
 # Native constructor images and actual generated arrow readouts
@@ -12,6 +14,9 @@ resulting generated diagram retains the existing modal values. Endpoint
 comparisons then read the actual named quotient arrow as a complete native
 function, including every supplied argument and future parameter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

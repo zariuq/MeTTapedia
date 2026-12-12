@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEIndexedQueryCorrespondence
-import Mettapedia.Languages.MeTTa.HE.RawBindingNarrowingRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEIndexedQueryCorrespondence
+public import Mettapedia.Languages.MeTTa.HE.RawBindingNarrowingRenaming
+
+@[expose] public section
 
 /-!
 # What the space publishes after narrowing its indexed matches
@@ -103,3 +107,5 @@ theorem groundingReply_related (alphabet : Alphabet) (index : Trie) (depth : Nat
 #print axioms groundingReply_related
 
 end Mettapedia.Languages.MeTTa.HE.OrderedSpaceReads
+
+end

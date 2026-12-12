@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.BindingVariableSpines
-import Mettapedia.OSLF.Syntax.BindingRenamingSlots
-import Mettapedia.OSLF.Syntax.ContextualRigidTerms
+module
+
+public import Mettapedia.OSLF.Syntax.BindingVariableSpines
+public import Mettapedia.OSLF.Syntax.BindingRenamingSlots
+public import Mettapedia.OSLF.Syntax.ContextualRigidTerms
 
 /-!
 # The structural contextual pattern fragment on the common binding terms
@@ -11,6 +13,8 @@ order. The executable checker characterizes that independent structural
 predicate. Repeated and compound arguments remain ordinary terms; failing
 this checker does not refute them or their equations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

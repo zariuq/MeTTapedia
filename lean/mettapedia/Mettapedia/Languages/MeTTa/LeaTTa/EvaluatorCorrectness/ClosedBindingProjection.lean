@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.QueryOpBridge
+module
+
+public import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.QueryOpBridge
 
 /-!
 # Projection of closed value bindings
@@ -8,6 +10,8 @@ when the input carries closed values. The subsequent merge preserves the key
 scope and closed values. The exact raw account retains repetitions in the
 request, while the key-scope conclusion applies to the canonical result.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.ClosedBindingProjection
 

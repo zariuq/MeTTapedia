@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.PrologSyntaxModule
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketView
-import Mettapedia.Logic.Prolog.ReaderTerm
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.PrologSyntaxModule
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourcePacketView
+public import Mettapedia.Logic.Prolog.ReaderTerm
 
 /-! Interpret retained Prolog syntax into the existing LP term carrier.
 Variable interning is shared with the independent reference reader. Syntax
 readback, lexical interpretation, operator interpretation and clause/control
 classification remain separate operations. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -22,12 +27,12 @@ def keepField : Mettapedia.OSLF.MeTTaIL.Syntax.TermParam → Bool
 def view (profile : Profile) := SourcePacketView.view (.ok (PrologSyntax.description profile)) keepField
 def text (profile : Profile) := SourcePacketView.text (.ok (PrologSyntax.description profile))
 
-private def literal (profile : Profile) (spelling : String) : Lower SourceSignature.Term :=
+def literal (profile : Profile) (spelling : String) : Lower SourceSignature.Term :=
   match ReaderTerm.readOneWith profile profile.operators (spelling ++ " .") with
   | .ok result => .ok result.term
   | .error error => .error s!"invalid source literal: {reprStr error}"
 
-private def atomName (profile : Profile) (packet : Packet) : Lower String := do
+def atomName (profile : Profile) (packet : Packet) : Lower String := do
   let .const (.atom name) ← literal profile (← text profile "PlAtom" packet)
     | .error "expected an atom"
   pure name

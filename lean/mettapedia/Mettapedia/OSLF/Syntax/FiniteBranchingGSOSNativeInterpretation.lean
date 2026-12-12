@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSNativeCorrespondence
-import Mettapedia.GSLT.Topos.PresheafPredicateGenericTruth
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSNativeCorrespondence
+public import Mettapedia.GSLT.Topos.PresheafPredicateGenericTruth
 
 /-!
 # The sieve and complete dependent interpretation of admitted ND clauses
@@ -18,6 +20,9 @@ from the extensional law, or equate present absence with arbitrary future
 extensions. Matching domains use the exact successor-image action already
 proved for the actual operational lifting.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

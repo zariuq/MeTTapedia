@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.DeterministicGSOSFiniteActions
+module
+
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSFiniteActions
 
 /-!
 # Actual laws from independently authored finite-premise rules
@@ -11,6 +13,8 @@ typed free-tree relabeling proves independence of that selection, exact
 denotation and uniqueness of the law. Indexed authored occurrences remain
 available independently of the set of rule readouts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

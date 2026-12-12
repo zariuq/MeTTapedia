@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.VertexRewriteRules
+module
+
+public import Mettapedia.OSLF.Framework.VertexRewriteRules
 
 /-!
 # Vertex-Parameterized Temporal/Event Rewrite Extension
@@ -11,6 +13,9 @@ Design:
 - Add three temporal/event rewrite rules at every vertex.
 - Preserve monotonicity along the hypercube weakness order via append.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.VertexTemporalRewriteRules
 

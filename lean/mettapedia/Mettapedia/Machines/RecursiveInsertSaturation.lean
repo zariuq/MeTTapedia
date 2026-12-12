@@ -1,4 +1,6 @@
-import Mettapedia.Machines.RecursiveInsertAgenda
+module
+
+public import Mettapedia.Machines.RecursiveInsertAgenda
 
 /-!
 # Recursive insertion reaches the independent Horn closure
@@ -12,6 +14,8 @@ These are local, count-qualified permission laws. They do not identify an
 arbitrary MeTTa region, a deletion-based prover, or probabilistic revision
 with a Horn program.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

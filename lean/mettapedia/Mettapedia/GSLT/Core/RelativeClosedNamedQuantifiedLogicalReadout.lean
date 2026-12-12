@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedPresentation
-import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicQuantifiers
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedPresentation
+public import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicQuantifiers
 
 /-!
 # Old logical declarations agree with complete quantified operations
@@ -11,6 +13,9 @@ constructed quantifiers of the completed theory. This supplies both whole
 operator and parameterized-section readings, rather than agreement only at
 truth or at one supplied argument.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

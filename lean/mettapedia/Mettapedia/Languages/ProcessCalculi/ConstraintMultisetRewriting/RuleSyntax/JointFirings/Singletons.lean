@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Bags
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Bags
 
 /-!
 # A bag of one match is a firing of the program
@@ -25,6 +27,8 @@ A bag of two members is not a firing of the program in general: `Bag.single` has
 (`Bag.single_members`), and `OneAfterAnother` and `Knowledge` say when a larger bag is a run of firings and
 when it is not.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

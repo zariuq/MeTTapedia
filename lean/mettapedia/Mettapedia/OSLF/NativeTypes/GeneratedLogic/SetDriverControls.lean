@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetDriver
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetDriver
 
 /-!
 # Controls: the set driver
@@ -36,6 +38,9 @@ under a second:
 
 It refuses what no decision covers: counting containers (`≥2` steps back), and a term that is not a hereditary set.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

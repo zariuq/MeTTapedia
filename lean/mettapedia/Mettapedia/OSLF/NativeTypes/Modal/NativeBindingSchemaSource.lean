@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingMatchInstantiation
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingSchemaCaptures
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingMatchInstantiation
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingSchemaCaptures
 
 /-!
 # Whole-context source reconstruction from original firing receipts
@@ -9,6 +11,9 @@ its actual source modulo binder display metadata, even after ordered
 premises extend the assignment. The proof reads original matching evidence
 and does not assume source reconstruction as a receipt field.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

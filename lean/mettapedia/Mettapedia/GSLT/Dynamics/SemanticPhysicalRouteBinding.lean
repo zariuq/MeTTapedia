@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.ParallelExecutionAuthority
+module
+
+public import Mettapedia.GSLT.Dynamics.ParallelExecutionAuthority
 
 /-!
 # Proof-relevant semantic routes bound to physical operator articles
@@ -20,6 +22,9 @@ proof-relevant replay, a generated checker, or another independently adequate
 method.  It composes conjunctively with the existing structural parallel
 article authority and enters the same open SemanticService family.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

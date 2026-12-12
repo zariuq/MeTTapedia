@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
-import Mettapedia.OSLF.Syntax.ContextualFamilySupport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
+public import Mettapedia.OSLF.Syntax.ContextualFamilySupport
 
 /-!
 # Contextual substitution in the shared equation core
@@ -9,6 +11,8 @@ without imposing a finite bound on programs. Its images, argument spines and
 object binders are the common intrinsically scoped binding terms. Both sides
 of equations use this same action; object variables remain rigid.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

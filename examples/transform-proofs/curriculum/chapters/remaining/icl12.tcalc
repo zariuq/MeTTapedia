@@ -1,0 +1,5 @@
+(seq seq_id (a) () (Imp a a) (right ax))
+(seq seq_mp (a b) ((Imp a b) a) b (use (Imp a b) ax ax))
+(seq seq_and_comm (a b) () (Imp (And a b) (And b a)) (right (open (both ax ax))))
+(seq seq_imp_trans (a b c) () (Imp (Imp a b) (Imp (Imp b c) (Imp a c)))
+  (right (right (right (use (Imp b c) (use (Imp a b) ax ax) ax)))))

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Specification.Determinism
+module
+
+public import Mettapedia.Languages.Agda.Specification.Determinism
 
 /-!
 # Capture-avoiding transport of the reference computations
@@ -7,6 +9,8 @@ Renamings commute with finite hereditary application and binder instantiation.
 The substitution theorem is stated for a commuting square of source and target
 renamings, so its binder case verifies the interaction of weakening and lifting.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.Specification
 

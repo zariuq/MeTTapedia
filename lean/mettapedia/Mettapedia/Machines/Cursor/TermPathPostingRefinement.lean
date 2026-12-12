@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.TermPathPosting
+module
+
+public import Mettapedia.Machines.Cursor.TermPathPosting
 
 /-!
 # Rigid-prefix refinement of a term-path frontier
@@ -12,6 +14,8 @@ This is the ordinary finite-term fragment of `TermPathPosting`. Private carriers
 numeric promotion, storage generations and native memory ownership require their
 adapter checks; the theorem does not verify the C representation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

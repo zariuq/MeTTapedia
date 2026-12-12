@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CoexistenceAnnotated
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CoexistenceControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CoexistenceAnnotated
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CoexistenceControls
 
 /-!
 # Raw paths and consistent executions have different empty-run domains
@@ -9,6 +11,9 @@ empty word. The general interface's raw run category has the identity at every
 state. The difference survives disjoint resources and individually consistent
 components, so their tensor conditions must not be identified implicitly.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

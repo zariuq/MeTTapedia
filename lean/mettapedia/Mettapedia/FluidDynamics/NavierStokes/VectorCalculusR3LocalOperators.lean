@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Basic
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.VectorCalculusR3Basic
 
 /-!
 # Vector Calculus R3: LocalOperators
 
 Pointwise congruence and elementary bounds for spatial derivatives and vorticity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

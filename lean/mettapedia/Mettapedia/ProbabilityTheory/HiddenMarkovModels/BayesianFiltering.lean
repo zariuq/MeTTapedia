@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.HiddenMarkovModels.ControlledFiniteHiddenMarkovModel
-import Mettapedia.ProbabilityTheory.BayesianInference.Basic
+module
+
+public import Mettapedia.ProbabilityTheory.HiddenMarkovModels.ControlledFiniteHiddenMarkovModel
+public import Mettapedia.ProbabilityTheory.BayesianInference.Basic
 
 /-!
 # Bayesian conditioning of the existing controlled finite HMM
@@ -8,6 +10,8 @@ The real simplex distributions are obtained from the existing singleton
 probabilities. Prediction and conditioning agree with the independently
 defined extended-nonnegative filtering masses.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.HiddenMarkovModels.BayesianFiltering
 
@@ -19,7 +23,7 @@ open scoped NNReal ENNReal
 
 variable {A : Type*} {latent obs : ℕ}
 
-private noncomputable def distribution (mass : Fin latent → ℝ≥0)
+noncomputable def distribution (mass : Fin latent → ℝ≥0)
     (normalized : ∑ x, (mass x : ℝ≥0∞) = 1) : Prob (Fin latent) :=
   ⟨fun x => (mass x : ℝ), (fun x => (mass x).coe_nonneg), by
     have converted := congrArg ENNReal.toReal normalized

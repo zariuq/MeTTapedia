@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidDecompositionRule
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaExpansion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidDecompositionRule
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaExpansion
 
 /-!
 # Neutral spines with two arguments
@@ -18,6 +20,9 @@ The **spine rule** decomposes such an equation and examines the decomposed store
 distinct-locals rule, a rigid clash, and the first of the pattern, prune and exchange rules; the
 **spine round** extends the occurs-free η round by it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -338,9 +343,12 @@ def decomposeTwoActive (fuel : Nat) {Γ : Context S.R} {scopeType : TypeOver Γ}
                 ⟨shape.right₁, by rw [first.property]; exact (shape.rightTyped facts).1⟩⟩,
               ⟨second.val, ⟨shape.left₂, by rw [second.property]; exact (shape.leftTyped facts).2⟩,
                 ⟨shape.right₂, by rw [second.property]; exact (shape.rightTyped facts).2⟩⟩)
-          ⟨pieces, fun solution => decompose_two_scoped facts roots heads algebra complete scope shape.head
-            active pieces.1 pieces.2 (by rw [shape.headType, first.property, second.property]) shape.leftCode
-            shape.rightCode shape.base solution⟩
+          ⟨pieces, fun solution =>
+            decompose_two_scoped facts roots heads algebra complete scope shape.head
+              active pieces.1 pieces.2
+              (show _ = pieces.1.type.code.pi ((rename _ pieces.2.type.code).pi shape.codomain) by
+                rw [shape.headType, first.property, second.property])
+              shape.leftCode shape.rightCode shape.base solution⟩
 
 end ContextualDependentRigidFormers
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting

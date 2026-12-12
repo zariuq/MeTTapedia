@@ -1,8 +1,10 @@
-import Mettapedia.Machines.TIsa.X86ControlFlags
-import Mettapedia.Machines.TIsa.X86Arithmetic
-import Mettapedia.Machines.TIsa.X86LogicalFlags
-import Mettapedia.Machines.TIsa.X86FuelPrefix
-import Mettapedia.Machines.TIsa.X86DwordLoad
+module
+
+public import Mettapedia.Machines.TIsa.X86ControlFlags
+public import Mettapedia.Machines.TIsa.X86Arithmetic
+public import Mettapedia.Machines.TIsa.X86LogicalFlags
+public import Mettapedia.Machines.TIsa.X86FuelPrefix
+public import Mettapedia.Machines.TIsa.X86DwordLoad
 
 /-!
 # Fetched XOR of a register with itself at dword width
@@ -17,6 +19,9 @@ Only the destination, arithmetic flags and RIP may change. Concrete controls
 cover arbitrary dirty old counter values, retained bound/stack/memory, and
 an altered destination. Whole-loop entry and public ABI are separate joins.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -242,13 +247,13 @@ theorem executes (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandlers)
 
 
 namespace Controls
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def cells : List (Nat × BitVec 8) :=
+def cells : List (Nat × BitVec 8) :=
   [(4096,0x45#8),(4097,0x31#8),(4098,0xd2#8),(8192,42#8)]
-private def before (old : Word) : State :=
+def before (old : Word) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl

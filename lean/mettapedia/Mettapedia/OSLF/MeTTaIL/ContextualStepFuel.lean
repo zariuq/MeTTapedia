@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # Monotonic contextual-depth bounds
@@ -7,6 +9,9 @@ Increasing the contextual-depth bound preserves every previously generated
 reduct.  This concerns the finite derivation bound, not an evaluator search
 strategy or a promise to execute effects from only one branch.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ContextualStep
 

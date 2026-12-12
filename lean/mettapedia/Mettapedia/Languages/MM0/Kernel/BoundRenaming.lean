@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Kernel.AdmissibleSubstitution
+module
+
+public import Mettapedia.Languages.MM0.Kernel.AdmissibleSubstitution
 
 /-!
 # Independence of bound names under variable renaming
@@ -8,6 +10,8 @@ exactly when its two target names differ. This is a property of context
 positions. It imposes no inequality on values assigned to those positions by
 an interpretation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MM0.Kernel.Substitution

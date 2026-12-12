@@ -1,19 +1,21 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Fintype.Option
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Data.Fintype.Sum
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSpec
-import Mettapedia.Machines.BranchLocalNeed.Weighted.WeightedRelNeedModel
-import Mettapedia.Machines.BranchLocalNeed.Weighted.TypedFragmentAdequacy
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceAdequacy
-import Mettapedia.Machines.BranchLocalNeed.WeightedResumption
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.Option
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Fintype.Sum
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSpec
+public import Mettapedia.Machines.BranchLocalNeed.Weighted.WeightedRelNeedModel
+public import Mettapedia.Machines.BranchLocalNeed.Weighted.TypedFragmentAdequacy
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceAdequacy
+public import Mettapedia.Machines.BranchLocalNeed.WeightedResumption
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Stress Tests (5a–5d) and Commitment Agreement & Support Theorems (Task 6)
@@ -57,6 +59,9 @@ This module connects `WeightedRelNeedModel` and `TypedFragmentAdequacy` to verif
      witnesses (`support_evalEager_subset_evalNeed`, `support_evalNeed_subset_evalResample`,
      `support_inclusions_strict`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1182,8 +1187,7 @@ theorem no_unreturned_mass (fuel : Nat) (enough : 50 ≤ fuel) :
   rw [pairLaw_stable _ captured_completed fuel enough,
     pairLaw_stable _ resampled_completed fuel enough]
   simp only [pairLaw_apply, captured_rows, resampled_rows]
-  norm_num
-  decide
+  norm_num <;> decide
 
 def coordinate (first : Bool) : Option (Bool × Bool) → Option Bool :=
   Option.map fun pair => if first then pair.1 else pair.2

@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.ContinualLearning.GradientProjectionMemory
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.GradientProjectionMemory
 
 /-!
 # Task-specific scaled weight projections
@@ -25,6 +27,8 @@ the source's projected-gradient norm is a reliable task-correlation measure,
 that its top-K trust-region selection is stable, or that a nonlinear network
 retains all old-task predictions after a finite training trajectory.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

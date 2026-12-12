@@ -1,5 +1,36 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.VerdictCatalogue
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.EmbeddingControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.VerdictCatalogue
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.EmbeddingControls
+
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.VerdictCatalogue
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.EmbeddingControls
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Controls: the verdict catalogue
@@ -24,11 +55,11 @@ open Mettapedia.OSLF.NativeTypes.GeneratedLogic.EmbeddingControls (atomFree atom
 
 theorem checking_proof :
     (ofChecking (.proof trivial : Mettapedia.OSLF.NativeTypes.Semantics.Checking.Verdict True)).answer = some true :=
-  rfl
+  by rfl
 
 theorem admission_refusal (reason : Mettapedia.OSLF.NativeTypes.Decision.Admission.Refusal) :
     (ofAdmission (.refused reason : Mettapedia.OSLF.NativeTypes.Decision.Admission.Verdict False)).answer = none :=
-  rfl
+  by rfl
 
 /-- No steps, listed. -/
 def noSteps : Pattern → List Pattern := fun _ => []
@@ -56,3 +87,5 @@ theorem checker_silent : (boxVerdict (.apply "Box" [.collection .hashBag [atomA]
   decide +kernel
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.VerdictCatalogueControls
+
+end

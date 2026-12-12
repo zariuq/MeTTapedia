@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentLeastAnnotation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUniverseInjectiveSigma
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentLeastAnnotation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUniverseInjectiveSigma
 
 /-!
 # The least annotation of an equation, through the components of Σ types
@@ -24,6 +26,9 @@ annotation along `ContextualDependentUniverseInjective.LowersWithin`, which reac
 That the repetition reaches an annotation no candidate lowers further is not proved; the statements above hold for
 every number of repetitions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

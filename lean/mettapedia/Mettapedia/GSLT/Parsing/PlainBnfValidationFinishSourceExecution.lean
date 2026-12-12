@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.PlainBnfReferenceSourceAdmission
-import Mettapedia.GSLT.Parsing.PlainBnfTrieSourceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfIndexedCollectorSourceExecution
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfReferenceSourceAdmission
+public import Mettapedia.GSLT.Parsing.PlainBnfTrieSourceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfIndexedCollectorSourceExecution
 
 /-!
 # Authored diagnostic append and validation finishing
@@ -11,6 +13,9 @@ Finishing inspects constructors; it does not validate opaque supplied fields.
 The ordered diagnostic observation retains repetitions and source payloads.
 These selected source execution results do not qualify a native backend.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfValidationFinishSourceExecution
 

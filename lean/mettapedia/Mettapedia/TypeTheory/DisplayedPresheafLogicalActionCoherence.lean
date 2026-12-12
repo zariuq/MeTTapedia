@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafTheoryTransformationCoherence
-import Mettapedia.TypeTheory.DependentProductRestrictionEvaluation
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafTheoryTransformationCoherence
+public import Mettapedia.TypeTheory.DependentProductRestrictionEvaluation
 
 /-!
 # Coherence of native logical comparison maps
@@ -8,6 +10,9 @@ Theory restriction retains the dependent codomain through comprehension.
 The canonical comparisons for dependent sums and selected right-Kan
 products compose on their full categories of evidence families.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

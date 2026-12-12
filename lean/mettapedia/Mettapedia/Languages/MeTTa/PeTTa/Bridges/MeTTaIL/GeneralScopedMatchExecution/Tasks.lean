@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralScopedMatchExecution.Tree
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralScopedMatchExecution.Tree
 
 /-! # Argument, bag-selection and residual tasks of the original scoped matcher -/
+
+@[expose] public section
+
 section MatcherTasks
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -17,8 +22,8 @@ open Eval GeneralScopedMatchExecution MachineProofs
 
 attribute [local simp] a v encoded number patternValue patternsValue assignmentValue requestValue stateValue
 private abbrev MatcherTasks_pathValue (path : List Nat) : Atom := encoded (encodeList Term.natural path)
-private abbrev MatcherTasks_taskValue (task : GeneralScopedMatchMachine.Task) : Atom := encoded (matcherTaskTerm task)
-private abbrev MatcherTasks_worksValue (works : List GeneralScopedMatchMachine.Work) : Atom := encoded (encodeList matcherWorkTerm works)
+abbrev MatcherTasks_taskValue (task : GeneralScopedMatchMachine.Task) : Atom := encoded (matcherTaskTerm task)
+abbrev MatcherTasks_worksValue (works : List GeneralScopedMatchMachine.Work) : Atom := encoded (encodeList matcherWorkTerm works)
 private def MatcherTasks_taskCases : SpaceSemantics.Cases :=
   match (equation .expand).body with
   | .expression [.symbol "case", _, .expression [.expression [_, .expression [.symbol "case", _, .expression rows]]]] =>

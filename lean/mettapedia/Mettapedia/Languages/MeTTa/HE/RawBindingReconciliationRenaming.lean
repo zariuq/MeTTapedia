@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingEditRenaming
-import Mettapedia.Machines.ReadOnlyQueryProjection
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingEditRenaming
+public import Mettapedia.Machines.ReadOnlyQueryProjection
 
 /-!
 # The ordered raw reconciliation run under one renaming
@@ -9,6 +11,9 @@ occurrence of their replies. Reconciliation does not run a newly
 available branch after a missing comparison. The semantic assumptions
 are only the three declared operations of the source profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.OnceQuerySource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.OnceQuerySource
+public import Mettapedia.Languages.MeTTa.PeTTa.EagerDFSStreaming
+public meta import Mettapedia.Languages.MeTTa.PeTTa.EagerDFSStreaming
 
 /-! Executable scoped-source controls complement the generic cursor and
 primitive-prefix proofs. The query body is literal data; no equivalence with
 arbitrary effectful match bodies or a native runtime is inferred. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

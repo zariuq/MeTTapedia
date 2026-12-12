@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReportsUpToRenaming
-import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReportsUpToRenaming
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
 
 /-!
 # One fresh renaming per lookup is not enough for HE
@@ -31,6 +33,9 @@ The fixture is a space holding `(= a $x)` and `(= a $y)` with the binding-snapsh
   report equality of `he_machine_reports_iff` is out of reach
   (`Enumerations.HEFrontier.complete_unsatisfiable`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

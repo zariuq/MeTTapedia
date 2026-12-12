@@ -1,5 +1,8 @@
-import Mettapedia.Logic.ConstraintTypes.Constraints
-import Mettapedia.Logic.ConstraintTypes.Contracts
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Logic.ConstraintTypes.Constraints
+public import Mettapedia.Logic.ConstraintTypes.Contracts
 
 /-!
 # Compiling open constructor membership into joint constraints
@@ -9,6 +12,8 @@ membership atoms. Conjunction keeps shared requirements together; disjunction
 keeps overload alternatives together. These formulas describe residual checks,
 not additional values in the language being typed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -20,7 +25,8 @@ inductive Formula (Variable State : Type) where
   | atom (name : Variable) (state : State)
   | both (left right : Formula Variable State)
   | either (left right : Formula Variable State)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Logic.ConstraintTypes.Formula
 
 namespace Formula
 

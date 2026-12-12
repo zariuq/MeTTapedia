@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.Causality.SemiringFactPublication
+module
+
+public import Mettapedia.GSLT.Causality.SemiringFactPublication
 
 /-! # Seeded entry, continuing published rounds and scalar completion
 At zero fuel the caller's seeds are already present but no nullary
 rule has fired. At positive fuel a round with unchanged scalar values
 can finish even when a new proof exists. Keep the unshortened proof
 layer for observers who can distinguish such proofs. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Causality.ResourceInteraction.Deltas.Resident
 

@@ -1,6 +1,8 @@
-import Mettapedia.Logic.LP.FirstOrderBridge
-import Mettapedia.Logic.LP.GroundingSeparation
-import Mettapedia.Logic.Saturation.Rewriting
+module
+
+public import Mettapedia.Logic.LP.FirstOrderBridge
+public import Mettapedia.Logic.LP.GroundingSeparation
+public import Mettapedia.Logic.Saturation.Rewriting
 
 /-!
 # Equational rewriting of logic-programming terms
@@ -24,6 +26,9 @@ The statement for Herbrand interpretations themselves is in
 interpretation exactly when the interpretation respects the congruence the
 rules generate on ground terms.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.FirstOrderRewriting
 
@@ -59,7 +64,7 @@ def Context.encode : Context σ → Saturation.Rewriting.Context (language σ) �
   | .app symbol arguments position inner =>
     .app (.function symbol) (fun index => encodeTerm (arguments index)) position inner.encode
 
-private def Context.decodeNode : {arity : Nat} → FunctionSymbol σ arity →
+def Context.decodeNode : {arity : Nat} → FunctionSymbol σ arity →
     (Fin arity → (language σ).Term σ.vars) → Fin arity → Context σ → Context σ
   | _, .constant _, _, position, _ => Fin.elim0 position
   | _, .function symbol, arguments, position, inner =>

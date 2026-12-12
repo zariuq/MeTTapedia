@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedGenericEvent
-import Mettapedia.OSLF.Syntax.CategoricalBindingStageMaps
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedGenericEvent
+public import Mettapedia.OSLF.Syntax.CategoricalBindingStageMaps
 
 /-!
 # The generic substitution of an event
@@ -12,6 +14,9 @@ through arrows of equation contexts and through generalized elements of a
 binding model. The generic substitution tree uses the one event variable
 through the generic environment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

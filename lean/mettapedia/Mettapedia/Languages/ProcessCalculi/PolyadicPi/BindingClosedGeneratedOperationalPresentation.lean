@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedGeneratedOperations
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryRulePresentation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedGeneratedOperations
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryRulePresentation
 
 /-!
 # Independent all-arity pi operational evidence declarations
@@ -13,6 +15,9 @@ The fresh evidence arrows and their endpoint equations are adjoined to the
 genuine internal category presentation. They do not consult a runtime
 firing, a source lambda term or a supplied rule-satisfaction theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

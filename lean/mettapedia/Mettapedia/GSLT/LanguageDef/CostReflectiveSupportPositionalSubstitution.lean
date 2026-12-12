@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostReflectiveSupportOccurrenceSubstitutionComposition
-import Mettapedia.GSLT.LanguageDef.CostCanonicalOccurrenceTraceRecursive
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostReflectiveSupportOccurrenceSubstitutionComposition
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalOccurrenceTraceRecursive
 
 /-!
 # Positional reflective-support substitution
@@ -10,6 +12,9 @@ is determined by the executor's path through quotes and binders.  This module
 keeps those indices independent and asks for the exact replacement theorem at
 each proof-relevant free-variable occurrence.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

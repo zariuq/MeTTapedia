@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TypedRowArgumentAdmission
-import Mettapedia.GSLT.Examples.ScopedRhoBinding
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedRowArgumentAdmission
+public import Mettapedia.GSLT.Examples.ScopedRhoBinding
 
 /-!
 # Exact binder sort of the authored rho input row
@@ -10,6 +12,9 @@ declaration through `PInput` and the outer parallel collection. The stored
 row's `Name` argument then passes sorted checking and supplies an executable
 typed occurrence substitution.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Examples.TypedRhoRowExecution
 
@@ -24,9 +29,9 @@ open Mettapedia.OSLF.MeTTaIL.RuleBinding
 
 set_option autoImplicit false
 
-private abbrev nameSort : TypeExpr := .base "Name"
-private abbrev procSort : TypeExpr := .base "Proc"
-private def free : FreeTypeContext :=
+abbrev nameSort : TypeExpr := .base "Name"
+abbrev procSort : TypeExpr := .base "Proc"
+def free : FreeTypeContext :=
   FreeTypeContext.ofList scopedCommRewrite.typeContext
 
 private def pInputRule : GrammarRule :=
@@ -120,11 +125,11 @@ theorem rhoLeftExactBinder :
   · decide +kernel
   · decide +kernel
 
-private def storedRow : MetavariableOccurrence :=
+def storedRow : MetavariableOccurrence :=
   { «name» := "p", site := .left, path := [0, 1, 0],
     arguments := [.bvar 0] }
 
-private def capturedValue : ContextualValue :=
+def capturedValue : ContextualValue :=
   { dependencies := [nameSort], ambient := 0,
     body := .apply "PDrop" [.bvar 0] }
 
@@ -219,7 +224,7 @@ theorem rhoRightExactBinder :
   · decide +kernel
   · decide +kernel
 
-private def rightStoredRow : MetavariableOccurrence :=
+def rightStoredRow : MetavariableOccurrence :=
   { «name» := "p", site := .right, path := [0, 0],
     arguments := [.bvar 0] }
 

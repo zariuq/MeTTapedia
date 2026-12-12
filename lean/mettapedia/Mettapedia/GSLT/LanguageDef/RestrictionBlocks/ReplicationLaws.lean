@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationForm
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Soundness
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationForm
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Soundness
 
 /-!
 # The laws of replication as equivalences
@@ -17,6 +19,9 @@ laws through processes, and replication carries such chains:
 A calculus with replication has the restriction-block signature, so every equivalence of the block theory that reads
 only the signature (`Soundness`) holds for it as well.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

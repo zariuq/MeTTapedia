@@ -9,7 +9,11 @@ Surface tuples chainify at compile/world boundaries and unchainify at print.
 
 Encoding: nil = one source-unforgeable tag, cons = `(#c h t)`.
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 

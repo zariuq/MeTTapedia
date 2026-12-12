@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.NativeTraceContextMorphisms
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.NativeTraceContextMorphisms
 
 /-!
 # Displayed substitution for native trace terms
@@ -13,6 +15,8 @@ that native renaming and capture-avoiding simultaneous substitution commute
 with trace denotation.  No equality of whole dependent context records is
 used; the required fibre transports are explicit in `castSection`.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

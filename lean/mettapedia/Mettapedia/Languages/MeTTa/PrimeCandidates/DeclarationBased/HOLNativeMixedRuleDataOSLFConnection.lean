@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedRuleDataSoundness
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedRuleDataSoundness
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # The mixed native rule presentation and its generated OSLF
@@ -13,6 +15,9 @@ inventory cannot enumerate arbitrary equivalent universe expressions, so the
 connection below proves that the generated operational relation is exactly
 the computational component and records the head-equality boundary explicitly.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

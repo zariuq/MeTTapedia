@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricMatches
-import Mettapedia.Logic.LP.TermEquality
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.PatternAssignmentOrder
-import Mathlib.Data.Multiset.Filter
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricMatches
+public import Mettapedia.Logic.LP.TermEquality
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.PatternAssignmentOrder
+public import Mathlib.Data.Multiset.Filter
 
 /-!
 # Symmetric CMR classes retain source-pattern incidence and sharing
@@ -11,6 +13,8 @@ pattern position. Distinct patterns cannot silently exchange selections;
 identical patterns may exchange their assignments. The result does not use
 equality that happens only after solving the matching equations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

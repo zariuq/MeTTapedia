@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordDelivery
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordDelivery
 
 /-! # Finitely many raw control facts for a fixed guest allowance
 
@@ -7,6 +9,9 @@ at most one possible control successor across all rounds. An actual path
 to a publication exists and the publication has no outgoing reader. Its
 finite prefix therefore contains every reachable control state.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.Readback
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
@@ -26,7 +31,7 @@ variable {name text : String} {image : Frames.CheckedReading mode text}
 variable (verified : Frames.verifyReading lib doc mode name text = .ok image)
 variable {start : Pattern} {budget : Nat}
 
-private structure Reader (image : Frames.CheckedReading mode text) (start : Pattern) (budget : Nat) (q : Atom) where
+structure Reader (image : Frames.CheckedReading mode text) (start : Pattern) (budget : Nat) (q : Atom) where
   tick : Nat
   fire : Firing image.installed.rows
   enabled : Enabled image start budget tick fire
@@ -116,7 +121,7 @@ private theorem unique_next {q} (okay : At image.source.program image.functionLa
   | done => exact fun r _ => False.elim ((ControlReaders.terminal image r.fire _).1 r.matched)
   | pending => exact fun r _ => False.elim ((ControlReaders.terminal image r.fire _).2 r.matched)
 
-private def Edge (image : Frames.CheckedReading mode text) (start : Pattern) (budget : Nat) (a b : Atom) :=
+def Edge (image : Frames.CheckedReading mode text) (start : Pattern) (budget : Nat) (a b : Atom) :=
   isControl a = true ∧ ∃ f : Reader image start budget a, b = f.fire.made
 
 include verified in

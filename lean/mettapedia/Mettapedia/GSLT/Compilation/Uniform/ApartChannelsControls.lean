@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi
 
 /-!
 # Controls: names apart modulo the equations never communicate
@@ -14,6 +16,9 @@ asks a step of a component. So the sorted GSLT takes no rewrite from the process
 reaches exactly the rows of the processes equal to it modulo the equations (`apartExchange_never_communicates`), never
 the row of `{0}`, which has no receive.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

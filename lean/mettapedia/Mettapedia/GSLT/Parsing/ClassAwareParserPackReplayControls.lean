@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.Parsing.ClassAwareParserPackReplay
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareParserPackReplay
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -8,30 +13,30 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open ParserProfileSemantics PresentationExprSemantics
 open ClassAwareParserPackCorrespondence ClassAwareParserPackCertificate
 
-private def profile : ParserProfileLayer where
+def profile : ParserProfileLayer where
   name := "StructuralReplayControls"
   startSort := "Expression"
   classes := [⟨"lambda", .points [955]⟩]
   states := [⟨"Scalar", "lambda", "leaf"⟩]
 
-private def sourceRow : GrammarRule where
+def sourceRow : GrammarRule where
   label := "Wrapped"
   category := "Expression"
   params := [.simple "body" (.base "Scalar")]
   syntaxPattern := [.terminal "(", .nonTerminal "body", .terminal ")"]
 
-private def plan : CompiledParserPackPlan where
+def plan : CompiledParserPackPlan where
   lexical := compileLexicalPack profile
   structural := [
     ⟨"Wrapped", "Expression", [.terminal (.char 40), .nonterminal "Scalar",
       .terminal (.char 41), .terminal .eof], [1], sourceRow⟩]
 
-private def certificate : Certificate := .structural 0 0 3
+def certificate : Certificate := .structural 0 0 3
   (.terminal (.char 40) 0 1
     (.nonterminal "Scalar" 1 2 (.lexical 0 (.class "lambda") 1 2)
       (.terminal (.char 41) 2 3 (.terminal .eof 3 3 (.nil 3)))))
 
-private def input : List Nat := [40, 955, 41]
+def input : List Nat := [40, 955, 41]
 
 theorem complete_certificate_replays :
     (replay profile plan input "Expression" 0 3 certificate).isSome = true ∧

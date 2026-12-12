@@ -1,9 +1,18 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypedSquareCollection
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.FirstSuccessBoundary
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESelectiveRangeGate
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEInvocationFrontier
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.FirstSuccessArgumentBoundary
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HELiteralWorkerDelivery
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypedSquareCollection
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.FirstSuccessBoundary
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESelectiveRangeGate
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEInvocationFrontier
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.FirstSuccessArgumentBoundary
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HELiteralWorkerDelivery
+-- cbv of the first-success worker reaches these upstream bodies (string order/defs, Int/Nat repr, Nat.land, min/max factories)
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Int.Repr
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
+import all Init.Data.String.Defs
 
 /-!
 # First-success typed squaring at the retained collection boundary
@@ -27,6 +36,8 @@ selection locally, rather than attempting to repair an earlier binary filter.
 The 109 worker steps and the collector's administrative bound are model costs,
 not native instruction or allocation bounds.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

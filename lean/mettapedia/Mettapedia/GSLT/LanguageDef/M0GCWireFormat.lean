@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CompiledPlanWireFormat
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanWireFormat
 
 /-!
 # Exact M0GC version-one wire format
@@ -19,6 +21,8 @@ identity, substitution correctness, or goal replay.  Those are obligations of
 the M0GC structural replay layer, just as `CompiledPlanAdmission` is separate
 from `CompiledPlanWireFormat`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.M0GCWireFormat
 

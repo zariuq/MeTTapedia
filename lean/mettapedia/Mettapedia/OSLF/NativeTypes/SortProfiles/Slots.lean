@@ -1,6 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Generation.Occurrences.Typing
-import Mettapedia.OSLF.NativeTypes.Structural.Formers
-import Mettapedia.OSLF.Framework.ModalHypercube
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.Occurrences.Typing
+public import Mettapedia.OSLF.NativeTypes.Structural.Formers
+public import Mettapedia.OSLF.Framework.ModalHypercube
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

@@ -1,6 +1,8 @@
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Tactic
 
 /-!
 # Finite observation refinement for labelled machines
@@ -15,6 +17,8 @@ input relation. The proof is carried by the result and erased in execution.
 This computes a behavioural relation, not a constraint-solver frame map.
 It intentionally forgets successor multiplicity and probability.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DistinctionFinite
 universe uS uA uV

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidDecompositionRuleControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidDecompositionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidDecompositionRuleControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidDecompositionControls
 
 /-!
 # Rigid–rigid decomposition, solved and refuted, under a wider telescope
@@ -15,6 +17,9 @@ sides are formed and checked by the executable type former and checker, not writ
   run commits with a principal answer.
 * The non-pattern `F x x ≐ Id T y x` stays suspended under the new rules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

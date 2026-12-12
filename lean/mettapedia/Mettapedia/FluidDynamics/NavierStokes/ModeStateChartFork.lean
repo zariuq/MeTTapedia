@@ -1,6 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.ModeStateObservableClass
-import Mettapedia.FluidDynamics.NavierStokes.ModeStateTailSensitivityObstruction
-import Mathlib.Analysis.Normed.Group.FunctionSeries
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ModeStateObservableClass
+public import Mettapedia.FluidDynamics.NavierStokes.ModeStateTailSensitivityObstruction
+public import Mathlib.Analysis.Normed.Group.FunctionSeries
 
 /-!
 # Chart Fork on the Shared Mode State
@@ -10,6 +12,8 @@ observations. Polynomial amplification can be supplied before that scalar
 without changing the envelope. The hard detector asks whether any coordinate
 is nonzero and is discontinuous at zero in the product topology.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

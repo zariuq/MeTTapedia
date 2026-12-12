@@ -1,9 +1,17 @@
-import Mettapedia.GSLT.Control.LocalStrategyRootRestriction
-import Mettapedia.GSLT.Control.LocalStrategyDepth
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordSestoft
-import Mettapedia.GSLT.Compilation.EvaluationStructuralLowering
-import Mettapedia.GSLT.Compilation.EvaluationLocalWords
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+module
+
+public import Mettapedia.GSLT.Control.LocalStrategyRootRestriction
+public meta import Mettapedia.GSLT.Control.LocalStrategyRootRestriction
+public import Mettapedia.GSLT.Control.LocalStrategyDepth
+public meta import Mettapedia.GSLT.Control.LocalStrategyDepth
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordSestoft
+public meta import Mettapedia.GSLT.Compilation.EvaluationLocalWordSestoft
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralLowering
+public meta import Mettapedia.GSLT.Compilation.EvaluationStructuralLowering
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWords
+public meta import Mettapedia.GSLT.Compilation.EvaluationLocalWords
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
 
 /-! # Local strategy words on the authored lambda and Boolean presentations
 
@@ -12,6 +20,9 @@ cases in Sestoft's seven big-step definitions. The generated frame machines
 are observed at their guest contractions, so equal final terms can be
 distinguished by the order of beta steps.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.Controls
 open Mettapedia.OSLF.MeTTaIL Syntax
@@ -200,6 +211,20 @@ private def effectCase (m : String) := do
 #guard (effectCase "Early").map (fun (t,v) => (t.length,v)) == some (1,.apply "False" [])
 #guard (effectCase "Short") == effectCase "Early"
 #guard (effectCase "Eager").map (fun (t,v) => (t.length,v)) == some (2,.apply "False" [])
+#guard effectCase "RootFirst" == effectCase "Short"
+
+-- After the left visit exposes False, retry the enclosing redex and skip
+-- the effect on the right. A written empty word stops at the original And.
+private def nestedAnd :=
+  Pattern.apply "And" [.apply "And" [.apply "False" [],.apply "Loop" []],.apply "Loop" []]
+
+private def nestedCase (key : String) := do
+  let p ← (compileLocal Words.library Words.document key (some "bools.Bool")).toOption
+  trace p key nestedAnd 120
+
+#guard (nestedCase "RootFirst").map (fun (events,v) => (events.length,v)) == some (2,.apply "False" [])
+#guard (nestedCase "Eager").map (fun (events,v) => (events.length,v)) == some (4,.apply "False" [])
+#guard nestedCase "FreezeAnd" == some ([],nestedAnd)
 
 private def retry (x y : String) := do
   let p ← (compileLocal Words.library Words.document "Retry" (some "data.Before")).toOption
@@ -262,7 +287,7 @@ inductive Term where
 
 inductive Event where | prepare | publish deriving DecidableEq
 
-private def language : Language Term Unit Unit Event where
+def language : Language Term Unit Unit Event where
   word _ t := match t with | .box _ => [.field (),.root] | .raw => [.root] | _ => []
   locate t _ := match t with | .box x => some ⟨x,.box⟩ | _ => none
   readback := by intro t _ p got; cases t <;> cases got; rfl
@@ -271,7 +296,7 @@ private def language : Language Term Unit Unit Event where
   closed _ := true
   accepts _ t := match t with | .ready | .box .ready | .published => true | _ => false
 
-private def waitForChild : Term → Bool | .box .raw => true | _ => false
+def waitForChild : Term → Bool | .box .raw => true | _ => false
 
 theorem permission_changes_on_return : ¬ stable language waitForChild := by
   intro valid

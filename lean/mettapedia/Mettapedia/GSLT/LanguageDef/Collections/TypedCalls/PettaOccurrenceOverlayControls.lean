@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceOverlay
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceOverlay
+public meta import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceOverlay
 
 /-!
 # Source producer controls for the typed occurrence overlay
@@ -7,6 +10,9 @@ The scalar Number guard below is an executable partial service, proved against
 the Protocol guard kernel. All producers, effects, clause choices and returned
 source equations are executed by the existing Destination owner.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

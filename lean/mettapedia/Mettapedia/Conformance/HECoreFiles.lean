@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.FileRunner
+module
+
+public import Mettapedia.Languages.MeTTa.HE.FileRunner
+
+@[expose] public section
 
 /-!
 # HE Core File Conformance
@@ -89,3 +93,5 @@ def printCoreCheckSummary : IO UInt32 := do
   pure (if pass && frontierOk then 0 else 2)
 
 end Mettapedia.Conformance.HECoreFiles
+
+end

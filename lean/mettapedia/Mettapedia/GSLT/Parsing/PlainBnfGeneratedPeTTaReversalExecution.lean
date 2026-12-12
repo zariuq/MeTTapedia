@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaGroundExecution
-import Mettapedia.GSLT.Parsing.PlainBnfGeneratedPeTTaReversalDispatch
+module
+
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaGroundExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfGeneratedPeTTaReversalDispatch
 
 /-!
 # Execution of the actual generated definition-reversal worker
@@ -8,6 +10,9 @@ The program is the whole generated component fixture. Its two reversal bodies
 are retrieved from the actual equations, not supplied by a host reversal hook.
 The observation is the entire ordered answer list, with explicit exhaustion.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfGeneratedPeTTaReversalExecution
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceKindContracts
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceKindContracts
 
 /-!
 # Collection values and spaces: reading values as spaces, reifying answers
@@ -42,6 +44,9 @@ with `CollectionValueBridges.conv_enumerations_iff` (every enumeration of one ba
 of answers, written as a bag literal, has the canonical form of the sorted
 answers).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

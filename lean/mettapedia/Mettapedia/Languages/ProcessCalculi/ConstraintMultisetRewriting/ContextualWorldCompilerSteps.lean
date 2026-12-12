@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldClauseResults
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldFrameComparison
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldClauseResults
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldFrameComparison
 
 /-!
 # Actual compiler steps preserve the source-world comparison
@@ -9,6 +11,8 @@ represented world, then with the actual compiler target. The returned
 query and exposed caller bindings provide the next environment. The
 resulting comparison has exactly the same form as the input comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

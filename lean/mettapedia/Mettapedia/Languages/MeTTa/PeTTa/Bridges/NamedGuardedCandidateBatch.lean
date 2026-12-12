@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedGuardedCandidateExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedGuardedCandidateExecution
 
 /-!
 # Sequential source batches of reached guarded leaf controls
@@ -9,6 +11,9 @@ frontier. Every leaf is rechecked in the world, allocator and collector left
 by its predecessor. Refusal and source suspension stop the batch separately.
 This does not flatten nested query entry into precomputed leaf enumeration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

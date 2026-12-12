@@ -1,7 +1,24 @@
-import Mettapedia.Machines.TIsa.ImportedBundle
-import Mettapedia.Machines.TIsa.WordExecution
-import Mettapedia.Machines.TIsa.RuleCompiler
-import Mettapedia.Languages.Micromath.Kernel
+module
+
+public import Mettapedia.Machines.TIsa.ImportedBundle
+public import Mettapedia.Machines.TIsa.WordExecution
+public import Mettapedia.Machines.TIsa.RuleCompiler
+public import Mettapedia.Languages.Micromath.Kernel
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+
+@[expose] public section
 
 /-!
 # Micromath substitution in the exported t-ISA source
@@ -23,7 +40,7 @@ abbrev Premises := Fin 4 → Fin 4 → Word
 
 def region (row : Fin 4) : Region := ⟨row.val, by have := row.isLt; omega⟩
 def pointer (row : Fin 4) : Reg := ⟨row.val + 1, by have := row.isLt; omega⟩
-private def byteOffset (field : Fin 4) : BitVec 32 := BitVec.ofNat 32 (8 * field.val)
+def byteOffset (field : Fin 4) : BitVec 32 := BitVec.ofNat 32 (8 * field.val)
 
 structure ReadRows (state : State) (words : Premises) : Prop where
   readable : ∀ row, (state.regions (region row)).mode ≠ .absent
@@ -71,7 +88,7 @@ private theorem ReadRows.held {s t : State} {words : Premises} (inputs : ReadRow
   · rw [invariant.regions, invariant.memory]
     exact inputs.read
 
-private def load (row field : Fin 4) (destination : Reg) : Instr :=
+def load (row field : Fin 4) (destination : Reg) : Instr :=
   .load .u64 .word64 (region row) destination (pointer row) (byteOffset field)
 
 private theorem read_word {s : State} {words : Premises} (inputs : ReadRows s words)
@@ -105,28 +122,28 @@ private theorem read_word {s : State} {words : Premises} (inputs : ReadRows s wo
     | none => Except.error ExitStatus.invalidInput) = .ok (s.write destination (words row field))
   simp [within, aligned, inputs.read, cap, MemoryInstructions.checkedWord, ScalarInstructions.boolInputs, ScalarInstructions.normalize]
 
-private structure Guard where
+structure Guard where
   leftRow : Fin 4
   leftField : Fin 4
   rightRow : Fin 4
   rightField : Fin 4
 
-private def Guards : List Guard :=
+def Guards : List Guard :=
   [⟨1,1,0,2⟩, ⟨2,1,0,3⟩, ⟨2,2,1,2⟩, ⟨2,3,1,3⟩, ⟨3,1,0,0⟩, ⟨3,2,1,2⟩, ⟨3,3,1,3⟩]
 
-private def finish (code : ExitStatus) (word : Word) : Stmt :=
+def finish (code : ExitStatus) (word : Word) : Stmt :=
   .seq (.instruction (.immediate .u64 8 word)) (.ret code 8)
 
-private def guarded (g : Guard) (rest : Stmt) : Stmt :=
+def guarded (g : Guard) (rest : Stmt) : Stmt :=
   .seq (.seq (.seq (.instruction (load g.leftRow g.leftField 6))
     (.instruction (load g.rightRow g.rightField 8)))
     (.instruction (.compare .equal .u64 7 6 (.register 8))))
     (.branch 7 rest (finish .refused 0))
 
-private def guardCode (guards : List Guard) (rest : Stmt) : Stmt :=
+def guardCode (guards : List Guard) (rest : Stmt) : Stmt :=
   guards.foldr guarded rest
 
-private def agrees (words : Premises) (g : Guard) : Bool :=
+def agrees (words : Premises) (g : Guard) : Bool :=
   words g.leftRow g.leftField == words g.rightRow g.rightField
 
 private def guardState (s : State) (words : Premises) (g : Guard) : State :=
@@ -192,7 +209,7 @@ private theorem Output.held {s t : State} (output : Output s) (invariant : Held 
   · rw [invariant.registers 5 (by decide), invariant.regions]
     exact output.pointerAtBase
 
-private def store (field : Fin 4) (source : Reg) : Instr :=
+def store (field : Fin 4) (source : Reg) : Instr :=
   .store .word64 4 5 (byteOffset field) source
 
 private theorem store_word {s : State} (output : Output s) (field : Fin 4) (source : Reg) :
@@ -205,9 +222,9 @@ private theorem store_word {s : State} (output : Output s) (field : Fin 4) (sour
   · fin_cases field <;> decide
   · exact output.pointerAtBase
 
-private abbrev RowField := Fin 4 × Fin 4
+abbrev RowField := Fin 4 × Fin 4
 
-private def publishFrom (first second third fourth : RowField) : Stmt :=
+def publishFrom (first second third fourth : RowField) : Stmt :=
   [ .instruction (load second.1 second.2 7), .instruction (load third.1 third.2 8),
     .instruction (load fourth.1 fourth.2 9),
     .instruction (store 0 6), .instruction (store 1 7),
@@ -215,15 +232,15 @@ private def publishFrom (first second third fourth : RowField) : Stmt :=
     .instruction (.immediate .u64 8 1), .ret .completed 8 ].foldl Stmt.seq
       (.instruction (load first.1 first.2 6))
 
-private def publish : Stmt := publishFrom (3, 0) (0, 1) (1, 0) (2, 0)
+def publish : Stmt := publishFrom (3, 0) (0, 1) (1, 0) (2, 0)
 
-private def gatherWords (words : Premises) (first second third fourth : RowField) : Fin 4 → Word :=
+def gatherWords (words : Premises) (first second third fourth : RowField) : Fin 4 → Word :=
   ![words first.1 first.2, words second.1 second.2, words third.1 third.2, words fourth.1 fourth.2]
 
 def conclusionWords (words : Premises) : Fin 4 → Word :=
   gatherWords words (3, 0) (0, 1) (1, 0) (2, 0)
 
-private def writeRow (s : State) (words : Fin 4 → Word) : Nat → Option Word :=
+def writeRow (s : State) (words : Fin 4 → Word) : Nat → Option Word :=
   (List.finRange 4).foldl (fun m field => Function.update m
     ((s.regions 4).base.toNat + 8 * field.val) (some (words field))) s.memory
 
@@ -300,12 +317,12 @@ private theorem publish_run {s : State} {words : Premises} (inputs : ReadRows s 
   simp [instruction, scalarInstruction, Instr.destination?, Instr.reads, ScalarInstructions.evaluate,
     ScalarInstructions.normalize, State.write, Function.update]
 
-private def capacityFor (publication : Stmt) : Stmt :=
+def capacityFor (publication : Stmt) : Stmt :=
   .seq (.seq (.seq (.instruction (.loadFrame .u64 6 22)) (.instruction (.loadFrame .u64 8 23)))
     (.instruction (.compare .lessUnsigned .u64 7 6 (.register 8))))
     (.branch 7 publication (finish .unsupported 2))
 
-private def capacity : Stmt := capacityFor publish
+def capacity : Stmt := capacityFor publish
 
 private theorem capacity_guard (s : State) (publication : Stmt) :
     if s.frame 22 < s.frame 23 then
@@ -383,26 +400,26 @@ private theorem guarded_publication (s : State) (words : Premises)
     · simpa [guardStatus, accepted, ExitStatus.word] using runs
     · simpa [guardStatus, accepted] using kept.memory
 
-private noncomputable def sub1 : ProgramCapture.Program := ImportedBundle.programs[11]'(by rw [ImportedBundle.exact_count.2]; decide)
+noncomputable def sub1 : ProgramCapture.Program := ImportedBundle.programs[11]'(by rw [ImportedBundle.exact_count.2]; decide)
 
 theorem exported_body : sub1.source.body = guardCode Guards capacity := by kernel_reflexivity
 
 open Algorithms.MeTTa.Simple.Parser (SExpr)
 
-private def unique? {α : Type} : List α → Option α
+def unique? {α : Type} : List α → Option α
   | [value] => some value
   | _ => none
 
-private def declaration? (forms : List SExpr) (name : String) : Option SExpr :=
+def declaration? (forms : List SExpr) (name : String) : Option SExpr :=
   unique? (forms.filterMap fun form => match form with
     | .list [.atom "=", .list [.atom key], value] => if key = name then some value else none
     | _ => none)
 
-private def symbol? : SExpr → Option String
+def symbol? : SExpr → Option String
   | .atom symbol => some symbol
   | _ => none
 
-private def boardPattern? (board : String) (fixed : List String) : SExpr → Option (List String)
+def boardPattern? (board : String) (fixed : List String) : SExpr → Option (List String)
   | .list (.atom head :: fields) => do
     if head != board || fields.length != 4 then none else
     let names ← fields.mapM symbol?
@@ -433,19 +450,19 @@ def theoryRule? (forms : List SExpr) (entry : String) : Option RuleTable.Rule :=
     fun fields => ⟨0, fields.map fun symbol => .variable (symbols.idxOf symbol)⟩
   pure ⟨left.map pattern, pattern right⟩
 
-private def rowField? : RuleTable.Source → Option RowField
+def rowField? : RuleTable.Source → Option RowField
   | .field source =>
     if row : source.premise < 4 then
       if field : source.field < 4 then some (⟨source.premise, row⟩, ⟨source.field, field⟩) else none
     else none
   | .literal _ => none
 
-private def lowerGuard? (guard : RuleTable.Guard) : Option Guard := do
+def lowerGuard? (guard : RuleTable.Guard) : Option Guard := do
   let (leftRow, leftField) ← rowField? guard.left
   let (rightRow, rightField) ← rowField? guard.right
   pure ⟨leftRow, leftField, rightRow, rightField⟩
 
-private def boardInputs : List RuleTable.Shape := List.replicate 4 ⟨0, 4⟩
+def boardInputs : List RuleTable.Shape := List.replicate 4 ⟨0, 4⟩
 
 def lowerPlan? (plan : RuleTable.Plan) : Option Stmt := do
   if plan.inputs = boardInputs ∧ plan.outputTag = 0 then
@@ -471,7 +488,7 @@ def theoryBody? (forms : List SExpr) (entry : String) : Option Stmt := do
 theorem theory_compiles_to_export : theoryBody? micromathTheory "mm_sub1" = some sub1.source.body := by
   kernel_reflexivity
 
-private noncomputable def sub2 : ProgramCapture.Program := ImportedBundle.programs[12]'(by rw [ImportedBundle.exact_count.2]; decide)
+noncomputable def sub2 : ProgramCapture.Program := ImportedBundle.programs[12]'(by rw [ImportedBundle.exact_count.2]; decide)
 
 theorem theory_sub2_compiles_to_export : theoryBody? micromathTheory "mm_sub2" = some sub2.source.body := by
   kernel_reflexivity
@@ -482,7 +499,7 @@ def theorySub1Rule : RuleTable.Rule :=
 def theorySub2Rule : RuleTable.Rule :=
   (theoryRule? micromathTheory "mm_sub2").get (by kernel_reflexivity)
 
-private def theorySub1Plan : RuleTable.Plan :=
+def theorySub1Plan : RuleTable.Plan :=
   (theorySub1Rule.compile theorySub1Rule.discoverOrigins).pruneSelfGuards
 
 def boardTuple (fields : Fin 4 → Word) : RuleTable.Tuple := ⟨0, [fields 0, fields 1, fields 2, fields 3]⟩
@@ -752,7 +769,7 @@ theorem theory_sub2_derives_iff (words : Premises) (candidate : RuleTable.Tuple)
   rw [← RuleTable.Rule.checkPlan_correct _ sub2Plan theory_sub2_admission.1, runs, ← guards]
   by_cases ok : sub2Guards.all (agrees words) = true <;> simp [ok, eq_comm]
 
-private def missingGuardWords (index : Fin 7) : Premises :=
+def missingGuardWords (index : Fin 7) : Premises :=
   let guard := Guards[index.val]'(index.isLt)
   fun row field => if row = guard.leftRow ∧ field = guard.leftField then 1 else 0
 
@@ -836,3 +853,5 @@ end Mettapedia.Machines.TIsa.Sub1Source
 #print axioms Mettapedia.Machines.TIsa.Sub1Source.every_guard_is_needed
 
 #print axioms Mettapedia.Machines.TIsa.Sub1Source.theory_sub2_derives_iff
+
+end

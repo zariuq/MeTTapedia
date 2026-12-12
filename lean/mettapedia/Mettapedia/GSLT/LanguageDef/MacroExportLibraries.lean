@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.MacroExportComplete
-import Mettapedia.GSLT.LanguageDef.MacroCheckedNarrowing
+module
+
+public import Mettapedia.GSLT.LanguageDef.MacroExportComplete
+public import Mettapedia.GSLT.LanguageDef.MacroCheckedNarrowing
 
 /-!
 # The shipped macro libraries, as exported
@@ -19,6 +21,8 @@ yields and how it changes the caller-visible state. Implementation facts are
 hypotheses on the `Profile`: the types the written type names denote and that
 `int` represents `1`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.MacroExportLibraries
 
@@ -997,7 +1001,7 @@ theorem doubledCapacity_runs (call : DoublingCall profile C operands st i c fI f
     ⟨by rintro rfl; simp at hx, by rintro rfl; simp at hx, by omega, by omega⟩
   by_cases hc0 : c = 0
   · subst hc0
-    simp only [doubled, stored, if_true]
+    simp only [doubled, stored, ite_true]
     simp [hab', value, statements, statement, typeOf, typeAtom, hcount, hint, bind, Except.bind, pure,
       Except.pure, lookup, List.lookup, h1, convert, ho, hinit, State.read,
       State.write, update, load, store, truth, boolean, place, hheap, hcell, release, Except.map]
@@ -1009,7 +1013,7 @@ theorem doubledCapacity_runs (call : DoublingCall profile C operands st i c fI f
         convertInteger_preserves_representable _ _ _ hrep
       have hd' : convertInteger profile.signedPolicy (c + c) (.integer fC) = .value (c + c) :=
         convertInteger_preserves_representable _ _ _ hrep
-      simp only [doubled, stored, hc0, hrep, if_true, if_false]
+      simp only [doubled, stored, hc0, hrep, ite_true, ite_false]
       simp [hab', hc0, value, statements, statement, typeOf, typeAtom, hcount, hint, bind, Except.bind, pure,
         Except.pure, lookup, List.lookup, h1, convert, ho, hinit, hd, hd', values, overflowBuiltin,
         State.read, State.write, update, load, store, truth, boolean, place, hheap, hcell, hrep, release,
@@ -1018,7 +1022,7 @@ theorem doubledCapacity_runs (call : DoublingCall profile C operands st i c fI f
       obtain ⟨e0, e1, h1', h2'⟩ := finish x hx
       simp [e0, e1, h1']
     · obtain ⟨m, hm⟩ := interval_value (c + c) fC
-      simp only [doubled, stored, hc0, hrep, if_false]
+      simp only [doubled, stored, hc0, hrep, ite_false]
       rw [update_same _ _ _ hcell]
       simp [hab', hc0, value, statements, statement, typeOf, typeAtom, hcount, hint, bind, Except.bind, pure,
         Except.pure, lookup, List.lookup, h0, h1, convert, hz, ho, hinit, hm, values, overflowBuiltin,
@@ -1408,7 +1412,7 @@ theorem push_bytes_overflow (call : PushCall profile E C operands st g lB lL lC 
   obtain ⟨m, hm⟩ := interval_value (grown len * k) fC
   by_cases hz0 : len = 0
   · subst hz0
-    simp only [grown, if_true] at hm overflow
+    simp only [grown, ite_true] at hm overflow
     simp [o02, o03, o20, o30, pushTemplate, push, instantiate,
     instantiateMany, pushParams, b01, b02, b03, b12, b13, value, statements,
     statement, typeOf, typeAtom, hcount, helem, hsize, hint, bind, Except.bind, pure, Except.pure, lookup,
@@ -1420,7 +1424,7 @@ theorem push_bytes_overflow (call : PushCall profile E C operands st g lB lL lC 
     simp (disch := omega) [below_frame hx, show ¬ st.next ≤ x.object by omega,
       show ¬ st.next + 1 + 1 + 1 + 1 ≤ x.object by omega]
   · obtain ⟨base, rfl⟩ := guard.resolve_left hz0
-    simp only [grown, hz0, if_false] at hm overflow
+    simp only [grown, hz0, ite_false] at hm overflow
     simp [o02, o03, o20, o30, pushTemplate, push, instantiate,
     instantiateMany, pushParams, b01, b02, b03, b12, b13, value, statements,
     statement, typeOf, typeAtom, hcount, helem, hsize, hint, bind, Except.bind, pure, Except.pure, lookup,
@@ -1477,7 +1481,7 @@ theorem push_resize_refused (call : PushCall profile E C operands st g lB lL lC 
   have hnull : convert profile (.pointer tE) .null = .ok .null := rfl
   by_cases hz0 : len = 0
   · subst hz0
-    simp only [grown, if_true] at hmul fits ⊢
+    simp only [grown, ite_true] at hmul fits ⊢
     simp [o02, o03, o20, o30, pushTemplate, push, instantiate,
     instantiateMany, pushParams, b01, b02, b03, b12, b13, b23, value, statements,
     statement, typeOf, typeAtom, hcount, helem, hsize, hint, bind, Except.bind, pure, Except.pure, lookup,
@@ -1489,7 +1493,7 @@ theorem push_resize_refused (call : PushCall profile E C operands st g lB lL lC 
     simp (disch := omega) [below_frame hx, show ¬ st.next ≤ x.object by omega,
       show ¬ st.next + 1 + 1 + 1 + 1 ≤ x.object by omega]
   · obtain ⟨base, rfl⟩ := guard.resolve_left hz0
-    simp only [grown, hz0, if_false] at hmul fits ⊢
+    simp only [grown, hz0, ite_false] at hmul fits ⊢
     simp [o02, o03, o20, o30, pushTemplate, push, instantiate,
     instantiateMany, pushParams, b01, b02, b03, b12, b13, b23, value, statements,
     statement, typeOf, typeAtom, hcount, helem, hsize, hint, bind, Except.bind, pure, Except.pure, lookup,
@@ -1576,7 +1580,7 @@ theorem push_resized (call : PushCall profile E C operands st g lB lL lC bufp w 
   simp only [regrown, slot] at hold slotB slotL slotC ⊢
   by_cases hz0 : len = 0
   · subst hz0
-    simp only [grown, if_true, Int.add_zero, Int.zero_add] at hmul fits hgc hold slotB slotL slotC hsucc hcS ⊢
+    simp only [grown, ite_true, Int.add_zero, Int.zero_add] at hmul fits hgc hold slotB slotL slotC hsucc hcS ⊢
     simp [o02, o03, o20, o30, pushTemplate, push, instantiate,
     instantiateMany, pushParams, b01, b02, b03, b12, b13, b23, value, statements,
     statement, typeOf, typeAtom, hcount, helem, hsize, hint, bind, Except.bind, pure, Except.pure, lookup,
@@ -1590,7 +1594,7 @@ theorem push_resized (call : PushCall profile E C operands st g lB lL lC bufp w 
     simp (disch := omega) [below_frame hx, show ¬ st.next ≤ x.object by omega,
       show ¬ st.next + 1 + 1 + 1 + 1 ≤ x.object by omega]
   · obtain ⟨base, rfl⟩ := guard.resolve_left hz0
-    simp only [grown, hz0, if_false] at hmul fits hgc ⊢
+    simp only [grown, hz0, ite_false] at hmul fits hgc ⊢
     simp [o02, o03, o20, o30, pushTemplate, push, instantiate,
     instantiateMany, pushParams, b01, b02, b03, b12, b13, b23, value, statements,
     statement, typeOf, typeAtom, hcount, helem, hsize, hint, bind, Except.bind, pure, Except.pure, lookup,

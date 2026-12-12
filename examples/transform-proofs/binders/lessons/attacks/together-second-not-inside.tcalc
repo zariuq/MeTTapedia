@@ -1,0 +1,10 @@
+; The case of a variable that checks and is typed brings the second assumption, dt: it is the variable's, not a
+; derivation inside the one inducted on, and it must not be marked so. (w11, 2026-12-05.)
+(theorem var-both-marks ((d (checks $t $T))) (typed $t $T)
+  (induct d
+    (arm C_App (f a) (T_App (ih f) (ih a))
+    (arm C_Abs (body) (T_Abs (assume (dt dc) (ih (body dc))))
+    (arm C_Tru () (T_Tru)
+    (arm C_Fls () (T_Fls)
+    (arm C_Test (c t e) (T_Test (ih c) (ih t) (ih e))
+    (arm variable (dt) dt end))))))))

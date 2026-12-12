@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreOpenControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreDisciplines
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricFiringModels
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreOpenControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreDisciplines
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricFiringModels
 
 /-!
 # A complete batch cannot make incompatible refinements of one shared row
@@ -11,6 +13,8 @@ for both the five and six refinements of the same unknown. No such model exists,
 although the two branches are individually admitted and have terminal outcomes.
 This is a failure of ground propagation's hypothesis, not a scheduling default.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

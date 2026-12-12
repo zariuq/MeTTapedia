@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Conversion
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Conversion
 
 /-!
 # Symmetry of the algorithmic equality
@@ -8,6 +10,8 @@ formed context and at any equal type. A swapped spine is compared at the type
 its own head assigns, which is equal to the original one: the arguments the
 two heads receive are equal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

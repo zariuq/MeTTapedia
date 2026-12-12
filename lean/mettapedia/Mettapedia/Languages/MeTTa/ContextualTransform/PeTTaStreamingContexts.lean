@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaContexts
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingPrefixes
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaContexts
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingPrefixes
 
 /-!
 # Arbitrarily nested source contexts in the streaming controller
@@ -10,6 +12,8 @@ Every admitted context reaches its hole in exactly one controller step per
 shell, preserving its world and older alternatives. The continuation may
 subsequently diverge, raise, suspend or change spaces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

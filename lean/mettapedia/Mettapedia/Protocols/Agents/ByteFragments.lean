@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Byte fragments: shared bytes, streamed in order
@@ -30,6 +32,8 @@ is zero while the job still has bytes to send.
 
 This is an abstract contract, not a refinement proof of `src/http_worker.c`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

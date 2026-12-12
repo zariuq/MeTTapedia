@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.InternalCategoryTheoryAction
-import Mettapedia.GSLT.Core.RelativeClosedTheoryModelActionControls
-import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransportCellControls
-import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransportFunctorControls
+module
+
+public import Mettapedia.GSLT.Core.InternalCategoryTheoryAction
+public import Mettapedia.GSLT.Core.RelativeClosedTheoryModelActionControls
+public import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransportCellControls
+public import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransportFunctorControls
 
 /-!
 # Nonidentity theory transport with complete operational evidence
@@ -13,6 +15,9 @@ double transport and successive double transport retain both wrappers and
 their exact nonidentity operational map. Scalar future changes supply the
 separate noninvertible-cell boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OpenRangeInstances
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OpenRangeInstances
 
 /-!
 # Tail calls whose meet with the instance is implied
@@ -64,6 +66,9 @@ check accepting any typing that unifies with the formal accepts. Clauses (b) and
 `space_type_rows_only_declare`, which an expression row headed by the
 constructor fails, so they are not affected; the open-formal check is.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Valuation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Valuation
 
 /-!
 # Naturality of located causal receipts
@@ -9,6 +11,8 @@ emission order from label equality.  The resulting action preserves identity
 and composition, commutes with the ordered-emission presentation, and is
 compatible with the universal additive and multiplicative valuations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

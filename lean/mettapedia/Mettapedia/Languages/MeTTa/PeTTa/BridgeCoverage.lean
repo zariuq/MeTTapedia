@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeKit
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeKit
+public meta import Mettapedia.Languages.MeTTa.PeTTa.BridgeKit
+public meta import Lean.Elab.Command
 
 /-!
 # Which heads of a library are proved
@@ -9,9 +13,13 @@ library's source with its marked theorems, and the heads that have none. It is t
 library's verification, as `#print axioms` is of its theorems.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.BridgeKit
+
+public meta section
 
 open Lean Elab Command
 
@@ -30,8 +38,18 @@ initialize registerBuiltinAttribute {
     let some head := syntaxNode[1].isStrLit? | throwError "metta_head: expected the head as a string"
     modifyEnv fun environment => mettaHeadExtension.addEntry environment (head, declaration) }
 
+end
+
+@[expose] section
+
 /-- The heads a library's source defines, in order. -/
 def sourceHeads (library : Library) : List String := library.source.equations.map (·.head)
+
+end
+
+public meta section
+
+open Lean Elab Command
 
 /-- The theorems marked for each head. -/
 def markedHeads (environment : Environment) : Array (String × Name) :=
@@ -52,5 +70,7 @@ elab "#metta_coverage " library:term : command => liftTermElabM do
     else proved := proved.push s!"{head}: {theorems.toList}"
   logInfo m!"{proved.size} of {heads.length} heads proved\n{String.intercalate "\n" proved.toList}\n\
     missing ({missing.size}): {missing.toList}"
+
+end
 
 end Mettapedia.Languages.MeTTa.PeTTa.BridgeKit

@@ -1,6 +1,8 @@
-import Mettapedia.Machines.RationalTermGraph
-import Mettapedia.Machines.GraphInspection
-import Mathlib.Data.List.Dedup
+module
+
+public import Mettapedia.Machines.RationalTermGraph
+public import Mettapedia.Machines.GraphInspection
+public import Mathlib.Data.List.Dedup
 
 /-!
 # Copying the reachable portion of an ordered term graph
@@ -10,6 +12,8 @@ Copying uses the existing finite graph admission and position maps. Rows
 retain their labels and exact child lists. Keys are abstract, so cycles
 and sharing require no particular word encoding or slot layout.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -38,16 +42,16 @@ structure Inventory (graph : Graph Address Label) (roots : List Address) where
   once : order.Nodup
   exactLive : ∀ address, address ∈ order ↔ Live graph roots address
 
-private structure Scanning (graph : Graph Address Label) (roots seen todo : List Address) : Prop where
+structure Scanning (graph : Graph Address Label) (roots seen todo : List Address) : Prop where
   once : (seen ++ todo).Nodup
   rootsKept : roots ⊆ seen ++ todo
   reached : ∀ node ∈ seen ++ todo, Live graph roots node
   scanned : ∀ node ∈ seen, graph.children node ⊆ seen ++ todo
 
-private def newChildren (graph : Graph Address Label) (node : Address) (known : List Address) : List Address :=
+def newChildren (graph : Graph Address Label) (node : Address) (known : List Address) : List Address :=
   (graph.children node).dedup.filter fun child => decide (child ∉ known)
 
-private theorem visit {graph : Graph Address Label} {roots seen todo : List Address} {node : Address}
+theorem visit {graph : Graph Address Label} {roots seen todo : List Address} {node : Address}
     (scan : Scanning graph roots seen (node :: todo)) :
     Scanning graph roots (seen ++ [node]) (todo ++ newChildren graph node (seen ++ node :: todo)) := by
   let known := seen ++ node :: todo
@@ -82,7 +86,7 @@ private theorem visit {graph : Graph Address Label} {roots seen todo : List Addr
       · exact List.mem_append_right _ ((newMem child).mpr ⟨linked, knownChild⟩)
 
 omit [DecidableEq Address] in
-private def finish {graph : Graph Address Label} {roots seen : List Address}
+def finish {graph : Graph Address Label} {roots seen : List Address}
     (scan : Scanning graph roots seen []) : Inventory graph roots where
   order := seen
   once := by simpa using scan.once
@@ -97,7 +101,7 @@ private def finish {graph : Graph Address Label} {roots seen : List Address}
         have kept := scan.scanned _ parent edge
         simpa using kept
 
-private def scanQueue (graph : Graph Address Label) (roots : List Address) :
+def scanQueue (graph : Graph Address Label) (roots : List Address) :
     Nat → (seen todo : List Address) → Scanning graph roots seen todo → Option (Inventory graph roots)
   | _, _, [], scan => some (finish scan)
   | 0, _, _ :: _, _ => none
@@ -129,7 +133,7 @@ private theorem scan_has_room (graph : Graph Address Label) (roots : List Addres
       simp only [List.length_append, List.length_singleton]
       omega
 
-private theorem start (graph : Graph Address Label) (roots : List Address) :
+theorem start (graph : Graph Address Label) (roots : List Address) :
     Scanning graph roots [] roots.dedup :=
   ⟨by simpa using List.nodup_dedup roots, by simp [List.subset_def],
     by simpa using (fun node present => root_live graph (List.mem_dedup.mp present)), by simp⟩
@@ -199,7 +203,7 @@ theorem Inventory.relocates_terms {graph : Graph Address Label} {roots : List Ad
 
 namespace Controls
 
-private def sharedCycle : Graph Nat String where
+def sharedCycle : Graph Nat String where
   label node := if node = 0 then "branch" else "leaf"
   children node := if node = 0 then [1, 1] else [0]
 

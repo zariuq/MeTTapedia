@@ -1,5 +1,9 @@
-import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzSections
+module
+
+public import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzSections
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

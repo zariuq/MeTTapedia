@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.InferenceExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceExtension
 
 /-!
 # Language definitions with an authored proof calculus
@@ -10,6 +12,8 @@ conversion interface.  Callers author and pass one value.  The coGSLT
 factorization that licenses these fields is exposed by the higher
 `CalculusLanguageDef` module, not represented as a pair in checker APIs.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

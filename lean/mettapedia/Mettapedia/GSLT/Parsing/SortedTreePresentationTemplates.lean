@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.CheckedTreePresentation
-import Mettapedia.GSLT.Parsing.SortedCanonicalSExprCodec
+module
+
+public import Mettapedia.GSLT.Parsing.CheckedTreePresentation
+public import Mettapedia.GSLT.Parsing.SortedCanonicalSExprCodec
 
 /-!
 # Sorted admission of reified presentation templates
@@ -13,6 +15,9 @@ This checks structural rule data. Lexical policy is a schema parameter; source
 derivability, C binding, list cardinality and native interpreter correspondence
 are separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

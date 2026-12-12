@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursionComputation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantRenamingComputation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.RecursionComputation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConstantRenamingComputation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
 
 /-!
 # Constant renaming and compatible declaration unions
@@ -16,6 +18,8 @@ The finite union decoder preserves source codes as a tagged sum.
 Formation does not establish computational preservation, normalization,
 conservativity or equality of retained proof histories.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

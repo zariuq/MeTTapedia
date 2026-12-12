@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.JsonCollectionRepresentationBoundary
+module
+
+public import Mettapedia.OSLF.Syntax.JsonCollectionRepresentationBoundary
 
 /-!
 # Tagged closed JSON data in the authored pattern carrier
@@ -10,6 +12,9 @@ the raw `Pattern` type itself has no built-in rational literal node. The
 encoding is a representation of closed JSON data, not a claim that the current
 bare-collection `HasType` judgment already admits every encoded pattern.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

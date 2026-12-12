@@ -1,6 +1,8 @@
-import Mettapedia.Logic.ModalQuantaleSemantics
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTMuCalculusBoundary
-import Mettapedia.OSLF.NativeTypes.Decision.FiniteFixedPoints
+module
+
+public import Mettapedia.Logic.ModalQuantaleSemantics
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTMuCalculusBoundary
+public import Mettapedia.OSLF.NativeTypes.Decision.FiniteFixedPoints
 
 /-!
 # Finite execution of the existing modal mu-calculus
@@ -12,6 +14,9 @@ nested fixed points use the finite-carrier iteration theorem. The ordinary
 box here quantifies over outgoing transitions of the supplied labelled system.
 An incoming modality requires a separately justified reversed relation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

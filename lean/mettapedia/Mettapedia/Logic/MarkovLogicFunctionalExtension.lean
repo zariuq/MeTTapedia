@@ -1,5 +1,7 @@
-import Mettapedia.Logic.MarkovLogicFiniteTable
-import Mettapedia.ProbabilityTheory.FiniteFunctionalExtension
+module
+
+public import Mettapedia.Logic.MarkovLogicFiniteTable
+public import Mettapedia.ProbabilityTheory.FiniteFunctionalExtension
 
 /-!
 # Deterministic Boolean extensions through grounded clauses
@@ -9,6 +11,8 @@ bijection with a source-output pair. Blocking clauses encode the deterministic
 extension table, and summing their actual product preserves all joint output
 queries and the total mass. Table size can be exponential in the atom count.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

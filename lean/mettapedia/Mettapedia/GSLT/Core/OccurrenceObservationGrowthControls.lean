@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.OccurrenceObservationGrowth
-import Mathlib.CategoryTheory.Category.Preorder
+module
+
+public import Mettapedia.GSLT.Core.OccurrenceObservationGrowth
+public import Mathlib.CategoryTheory.Category.Preorder
 
 /-!
 # Controls for finite occurrence observations
@@ -9,6 +11,8 @@ but no fixed initial snapshot supplies every witness. Two equal labels still
 give two distinct resources. Collapsing their identities loses a two-take.
 An exact count and a bounded greedy choice remain snapshot-sensitive.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

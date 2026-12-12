@@ -1,4 +1,8 @@
-import MeTTailCore
+module
+
+public import MeTTailCore
+
+@[expose] public section
 
 namespace Algorithms.MeTTa.Simple.Backend.ReferenceEval
 
@@ -293,7 +297,7 @@ structure Preservation (I : Interface σ) (P : σ → Prop) where
       I.intrinsicStateful s term = some (s', out) →
       P s → P s'
 
-private def preserveMultiplicityRoot (term0 : Pattern) : Bool :=
+def preserveMultiplicityRoot (term0 : Pattern) : Bool :=
   match term0 with
   | .apply "let" _ => true
   | .apply "match" _ => true

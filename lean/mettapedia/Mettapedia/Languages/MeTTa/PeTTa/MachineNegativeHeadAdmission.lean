@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MachineNegativeHeadExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MachineNegativeHeadExecution
 
 /-!
 # Actual query-read admission is computed negative-frame matching
@@ -8,6 +10,9 @@ stored row equated with the ambient query, and the copy equality. A model of
 that information yields an independent separating source reading. Conversely,
 the reading constructs the actual matching model through fresh openings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.SearchStreamProductivity
-import Mettapedia.GSLT.LanguageDef.GSLTILRecurrentRouteBridge
+module
+
+public import Mettapedia.GSLT.Core.SearchStreamProductivity
+public import Mettapedia.GSLT.LanguageDef.GSLTILRecurrentRouteBridge
 
 /-!
 # Stream presentation of retained recurrent GSLT-IL routes
@@ -19,6 +21,9 @@ nonaccepting loop therefore has a productive occurrence stream while still
 lacking Buechi recurrence.  The negative example prevents a stream interface
 from laundering one liveness claim into another.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

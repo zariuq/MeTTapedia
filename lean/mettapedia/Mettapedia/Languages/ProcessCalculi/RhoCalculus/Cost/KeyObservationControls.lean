@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Cost.KeyObservation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.KeyObservation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
 
 /-!
 # Canonical-class keys versus literal rho commitments
@@ -10,6 +12,9 @@ and is inert in the selected pure-rho profile.  These controls separate
 literal syntax, canonical classes, and optional digest collisions.  Executable
 Drop belongs to a separate operational profile.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.KeyObservationControls
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierNativeCore
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierNativeCore
 
 /-!
 # Actual native runs supplied by every catalogue expansion
@@ -8,6 +10,9 @@ actual event record and resulting knowledge. An expansion is a family of
 such alternative runs from one input representative, rather than repeated
 consumption of its active occurrence by a single sequential run.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

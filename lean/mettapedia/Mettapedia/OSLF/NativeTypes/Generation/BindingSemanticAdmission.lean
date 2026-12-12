@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Generation.NativeDeclarations
-import Mettapedia.GSLT.LanguageDef.BindingSignature
-import Mettapedia.OSLF.Syntax.SignatureMorphism
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeDeclarations
+public import Mettapedia.GSLT.LanguageDef.BindingSignature
+public import Mettapedia.OSLF.Syntax.SignatureMorphism
 
 /-!
 # Admission of authored parameters to contextual binding semantics
@@ -11,6 +13,8 @@ may have an arbitrary finite spine of base-sort domains and a base result.
 Slots are computed in the actual innermost-first bound-context order, with
 the complete authored parameter and its declaration positions retained.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

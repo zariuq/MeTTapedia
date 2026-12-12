@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.SourceEvidence.ProofRoundtrip
-import Mettapedia.Languages.Agda.SourceEvidence.NumeralCode
+module
+
+public import Mettapedia.Languages.Agda.SourceEvidence.ProofRoundtrip
+public import Mettapedia.Languages.Agda.SourceEvidence.NumeralCode
 
 /-!
 Natural-number serialization and constructive recovery of actual source
@@ -8,6 +10,8 @@ inhabitation proof to justify termination. It is neither a decision procedure
 for derivability nor a normalization theorem. The source proof supplied as a
 Prop witness is not eliminated into Type and is not an external checked trace.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceEvidence.Codec
 open Mettapedia.Languages.Agda.StaticSpecification

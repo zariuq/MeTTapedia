@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ConstantExpansionProofs
+module
+
+public import Mettapedia.Logic.HOL.ConstantExpansionProofs
 
 /-!
 # Constant expansion without function extensionality
@@ -9,6 +11,8 @@ includes expansion under lambda, universal and existential binders. The
 congruence lemmas describe the existing proof programs, preserving their
 ordered assumptions rather than replacing them by semantic equality.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,13 +1,17 @@
-import Mettapedia.Languages.Maude.ACUFlattenSubstitution
-import Mettapedia.Languages.Maude.Examples
-import Mathlib.Data.List.Dedup
-import Mathlib.Data.List.InsertIdx
+module
+
+public import Mettapedia.Languages.Maude.ACUFlattenSubstitution
+public import Mettapedia.Languages.Maude.Examples
+public import Mathlib.Data.List.Dedup
+public import Mathlib.Data.List.InsertIdx
 
 /-! Duplicate removal follows from the authored equation B B = B and the
 selected ACU laws. The physical bag need not silently become a set. Every
 removed duplicate is justified by an equation instance in its residual
 context, and folding the deduplicated presentation is source-equivalent.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3000000

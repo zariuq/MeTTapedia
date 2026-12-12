@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.FirstOrderCalculus
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
-import Mettapedia.GSLT.LanguageDef.SemanticSettings
+module
+
+public import Mettapedia.GSLT.LanguageDef.FirstOrderCalculus
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
+public import Mettapedia.GSLT.LanguageDef.SemanticSettings
 
 /-!
 # The PLN evidence calculus as a coGSLT module
@@ -55,6 +57,9 @@ What the module format carries, and what it does not:
   way to say that a rule fails without its contract; those statements stay in
   Lean (`EvidenceContracts.Controls`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

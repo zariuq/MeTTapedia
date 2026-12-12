@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ConstructionProvenance.ManySorted
-import Mettapedia.GSLT.LanguageDef.ConstructionProvenance.LanguageConstruction
-import Mettapedia.GSLT.LanguageDef.ConstructionProvenance.RouteComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.ConstructionProvenance.ManySorted
+public import Mettapedia.GSLT.LanguageDef.ConstructionProvenance.LanguageConstruction
+public import Mettapedia.GSLT.LanguageDef.ConstructionProvenance.RouteComposition
 
 /-!
 # Construction provenance
@@ -15,6 +17,9 @@ it does not define a second construction semantics. Its operation arities are
 therefore checked by the same indexed construction trees, exact receipts, and
 authored construction GSLT as heterogeneous pipelines.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ConstructionProvenance
 
@@ -49,7 +54,7 @@ inductive Operation
   | binary (operation : algebra.BinaryOperation) :
       Operation algebra [(), ()] ()
 
-private def interpretOperation
+def interpretOperation
     (algebra :
       SingleSortedConstructionAlgebra.{uObject, uSource, uUnary, uBinary}
         Object)

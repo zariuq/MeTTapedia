@@ -1,10 +1,12 @@
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Finset.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.ENNReal.Basic
-import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorGraph
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DiscreteSemantics
-import Mettapedia.ProbabilityTheory.BayesianNetworks.ValuationAlgebra
+module
+
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.ENNReal.Basic
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorGraph
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DiscreteSemantics
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.ValuationAlgebra
 
 /-!
 # Variable Elimination for Discrete Factor Graphs (Exact Query Engine)
@@ -21,6 +23,8 @@ Key design choices:
 This is an **exact** algorithm for the declared model class; its complexity is governed
 by the elimination order (treewidth).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks
 

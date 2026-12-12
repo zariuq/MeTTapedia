@@ -1,7 +1,11 @@
-import Mettapedia.Logic.HostingStyles.SpacesAndRegions.SealingSpaces
-import Mettapedia.Logic.HostingStyles.SpacesAndRegions.Trees
-import Mettapedia.Logic.HostingStyles.ReductionRank
-import Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted
+module
+
+public import Mettapedia.Logic.HostingStyles.SpacesAndRegions.SealingSpaces
+public import Mettapedia.Logic.HostingStyles.SpacesAndRegions.Trees
+public import Mettapedia.Logic.HostingStyles.ReductionRank
+public import Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted
+
+@[expose] public section
 
 /-!
 # The sealed part of the candidate of spaces and regions
@@ -632,3 +636,5 @@ theorem sealedPart_hostOf_tabular_inRuns (admitsAtoms : AdmitsAtoms admits)
 #print axioms sealedPart_hostOf_tabular_inRuns
 
 end Mettapedia.Logic.HostingStyles.SpacesAndRegions
+
+end

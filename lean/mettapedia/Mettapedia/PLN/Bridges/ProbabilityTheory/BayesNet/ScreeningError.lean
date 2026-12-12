@@ -1,8 +1,10 @@
-import Mettapedia.PLN.Core.FiniteJointPushforward
-import Mettapedia.PLN.Comparisons.ModelErrorBounds
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DiscreteSemantics
-import Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNCompilation
-import Mettapedia.PLN.WorldModel.ProbabilityPooling
+module
+
+public import Mettapedia.PLN.Core.FiniteJointPushforward
+public import Mettapedia.PLN.Comparisons.ModelErrorBounds
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DiscreteSemantics
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.BayesNet.PLNBNCompilation
+public import Mettapedia.PLN.WorldModel.ProbabilityPooling
 
 /-!
 # Native Bayesian-network query certificates
@@ -17,6 +19,9 @@ therefore retains both mean component dependence and the nonlinear aggregation
 gap. Model discrepancy and premise perturbation add separate terms; the latter
 requires a middle-event margin. Information is measured in nats.
 -/
+
+
+@[expose] public section
 
 open scoped BigOperators ENNReal
 open Mettapedia.ProbabilityTheory.BayesianNetworks

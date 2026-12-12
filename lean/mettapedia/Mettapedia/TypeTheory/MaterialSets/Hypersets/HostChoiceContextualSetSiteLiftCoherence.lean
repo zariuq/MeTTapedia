@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLift
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualHypersetModel
-import Mettapedia.TypeTheory.WiderPresheafDependentFunctions
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLift
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualHypersetModel
+public import Mettapedia.TypeTheory.WiderPresheafDependentFunctions
 
 /-!
 # Actual member decoding across the contextual set-model lift
@@ -17,6 +19,9 @@ the original Type-u member carrier remains sufficient, although the upper
 model's arbitrary member families use the successor bound. External host
 Choice is inherited and also explicitly used by the member recovery.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

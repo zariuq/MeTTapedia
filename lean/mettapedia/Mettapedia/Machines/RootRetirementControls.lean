@@ -1,4 +1,6 @@
-import Mettapedia.Machines.RootRetirementLedger
+module
+
+public import Mettapedia.Machines.RootRetirementLedger
 
 /-!
 # Root-retirement separating controls
@@ -8,6 +10,8 @@ equal retired-root bitmaps can have different current liveness: the missing
 information is overlap with other owners. An exact support ledger handles
 that overlap without counting infinitely many paths around the cycle.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

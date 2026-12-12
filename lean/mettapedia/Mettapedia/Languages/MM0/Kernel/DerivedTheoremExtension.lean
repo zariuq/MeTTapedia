@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Kernel.SubstitutionStability
-import Mettapedia.Languages.MM0.Kernel.ProofSharing
+module
+
+public import Mettapedia.Languages.MM0.Kernel.SubstitutionStability
+public import Mettapedia.Languages.MM0.Kernel.ProofSharing
 
 /-!
 # Conservative extension by independently derived MM0 theorem schemas
@@ -9,6 +11,8 @@ retained hypotheses. At each use, admissible substitution transports that
 derivation and cut supplies the instantiated hypotheses. A successful closed
 instance is not a substitute for this schematic justification.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -7,7 +7,8 @@ the checked bodies when there is no indexed entry. `--include-definitions`
 also audits executable evidence stored as definitions. A `--check-only`
 argument verifies that the named artifact has no declarations of its own.
 Its imports are loaded only if needed by a module whose declarations are
-being audited. -/
+being audited. `--report-names` compares Lean's recorded axiom set with
+paths through the actual checked declarations for selected exact names. -/
 
 open Lean
 
@@ -18,6 +19,68 @@ private def auditedValue (includeDefinitions : Bool) : ConstantInfo → Option E
   | .thmInfo info => some info.value
   | .defnInfo info => if includeDefinitions then some info.value else none
   | _ => none
+
+private def declarationEdges (declaration : ConstantInfo) : Array Name :=
+  match declaration with
+  | .quotInfo _ => #[]
+  | .inductInfo info => declaration.type.getUsedConstants ++ info.ctors.toArray
+  | _ => declaration.type.getUsedConstants ++
+      ((declaration.value? (allowOpaque := true)).map Expr.getUsedConstants).getD #[]
+
+private def pathTo (parents : NameMap Name) (name : Name) : List String := Id.run do
+  let mut path := [name.toString]
+  let mut node := name
+  while let some parent := parents.find? node do
+    path := parent.toString :: path
+    node := parent
+  return path
+
+/-- Follow every reachable edge even when a mutually recursive family cycles.
+    A missing body is not evidence that the route is axiom-free. -/
+private def reachableAxioms (env : Environment) (root : Name) :
+    Except Name (Array (List String) × Nat) := do
+  let constants := env.checked.get
+  let mut seen : NameSet := ({} : NameSet).insert root
+  let mut parents : NameMap Name := {}
+  let mut queue := #[root]
+  let mut index := 0
+  let mut found : Array (List String) := #[]
+  while index < queue.size do
+    let name := queue[index]!
+    index := index + 1
+    let some declaration := constants.find? name | throw name
+    if declaration matches .axiomInfo _ then found := found.push (pathTo parents name)
+    for next in declarationEdges declaration do
+      unless seen.contains next do
+        seen := seen.insert next
+        parents := parents.insert next name
+        queue := queue.push next
+  return (found, queue.size)
+
+private unsafe def reportNames (mapping : NameMap ImportArtifacts) (moduleName : String)
+    (names : List String) : IO Unit := do
+  let owner := moduleName.toName
+  unless mapping.contains owner do throw (IO.userError s!"missing module {owner}")
+  if names.isEmpty then throw (IO.userError "expected one or more exact declaration names")
+  initSearchPath (← findSysroot)
+  enableInitializersExecution
+  let env ← importModules #[{ module := owner }] {} (loadExts := true) (arts := mapping)
+  let report : CoreM Unit := do
+    let env := (← getEnv).setExporting false
+    for text in names do
+      let n := text.toName
+      unless env.contains n do throwError "Declaration {n} is unavailable"
+      let provider := (env.getModuleIdxFor? n).bind fun index =>
+        env.allImportedModuleNames[index.toNat]?
+      unless provider == some owner do throwError "Declaration {n} is not defined by {owner}"
+      let recorded ← collectAxioms n
+      let (paths, visited) ← match reachableAxioms env n with
+        | .ok result => pure result
+        | .error missing => throwError "Incomplete checked dependency walk for {n}: missing {missing}"
+      IO.println <| (Json.mkObj [("name", toJson text),
+        ("axioms", toJson (recorded.map Name.toString)),
+        ("kernel", Json.mkObj [("paths", toJson paths), ("visited", toJson visited)])]).compress
+  report.toIO' { fileName := moduleName, fileMap := default } { env }
 
 private def audit (declarations : NameMap ConstantInfo) (owner : Name)
     (includeDefinitions : Bool) : CoreM Nat := do
@@ -66,6 +129,13 @@ private def auditModule (mapping : NameMap ImportArtifacts) (env : Environment)
 
 unsafe def main (args : List String) : IO Unit := do
   let mapFile :: first :: rest := args | throw (IO.userError "expected an import map and one or more modules")
+  let mapping : NameMap ImportArtifacts ←
+    match Json.parse (← IO.FS.readFile mapFile) >>= fromJson? with
+    | .ok mapping => pure mapping
+    | .error message => throw (IO.userError message)
+  if first == "--report-names" then
+    let moduleName :: names := rest | throw (IO.userError "expected a module and declaration names")
+    return ← reportNames mapping moduleName names
   let includeDefinitions := first == "--include-definitions"
   let marker := "--check-only="
   let modules := (if includeDefinitions then rest else first :: rest).map fun argument =>
@@ -73,10 +143,6 @@ unsafe def main (args : List String) : IO Unit := do
     let name := if checkOnly then (argument.drop marker.length).toString else argument
     (name.toName, checkOnly)
   if modules.isEmpty then throw (IO.userError "expected one or more modules")
-  let mapping : NameMap ImportArtifacts ←
-    match Json.parse (← IO.FS.readFile mapFile) >>= fromJson? with
-    | .ok mapping => pure mapping
-    | .error message => throw (IO.userError message)
   for (name, _) in modules do
     unless mapping.contains name do throw (IO.userError s!"missing module {name}")
   initSearchPath (← findSysroot)

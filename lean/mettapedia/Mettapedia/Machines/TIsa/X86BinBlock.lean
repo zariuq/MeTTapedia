@@ -1,7 +1,9 @@
-import Mettapedia.Machines.TIsa.X86Execution
-import Mettapedia.Machines.TIsa.X86BinCapture
-import Mettapedia.Machines.TIsa.X86ResourceCopy
-import Mettapedia.Machines.TIsa.X86ResourceBinary
+module
+
+public import Mettapedia.Machines.TIsa.X86Execution
+public import Mettapedia.Machines.TIsa.X86BinCapture
+public import Mettapedia.Machines.TIsa.X86ResourceCopy
+public import Mettapedia.Machines.TIsa.X86ResourceBinary
 
 /-!
 # The captured U64 ADD/SUB data span as three fetched instructions
@@ -19,6 +21,9 @@ high-register ADD with an aliased destination, and refuse its answer after
 changing the arithmetic opcode to SUB. Fuel-prefix execution, whole compiler
 buffer behavior, ABI and complete program refinement remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -395,12 +400,12 @@ theorem captured_wrong_answer_refused (other : OtherOpcodeHandlers) (vector : Ve
 
 namespace Controls
 
-private def control : Vector (BitVec 64) 7 :=
+def control : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
 
-private def mapped (operation : DefinedOperation) : State :=
+def mapped (operation : DefinedOperation) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs control

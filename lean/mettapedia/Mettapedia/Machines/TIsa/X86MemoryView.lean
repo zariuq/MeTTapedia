@@ -1,7 +1,9 @@
-import Mettapedia.Machines.TIsa.X86CanonicalSpan
-import Mettapedia.Machines.TIsa.Memory
-import Mettapedia.Machines.TIsa.Layout
-import Mettapedia.Machines.TIsa.X86StateFrame
+module
+
+public import Mettapedia.Machines.TIsa.X86CanonicalSpan
+public import Mettapedia.Machines.TIsa.Memory
+public import Mettapedia.Machines.TIsa.Layout
+public import Mettapedia.Machines.TIsa.X86StateFrame
 
 /-!
 # Register, byte and capability readbacks from the original x86 state
@@ -24,6 +26,9 @@ A reader is an observation, not a proof that a CPU load is admitted. Alignment,
 entry validation, native load/store execution, descriptor-write exclusions
 and whole-program admission/hosting retain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -263,8 +268,8 @@ def represents (view : View) (world : World) (native : State) : Prop :=
 
 namespace Controls
 
-private def highWord : Word := 0x8000000000000001#64
-private def highBytes (address : Nat) : Option (BitVec 8) :=
+def highWord : Word := 0x8000000000000001#64
+def highBytes (address : Nat) : Option (BitVec 8) :=
   if 2 ^ 52 - 8 ≤ address ∧ address < 2 ^ 52 then
     some (highWord.extractLsb' (8 * (address - (2 ^ 52 - 8))) 8)
   else none

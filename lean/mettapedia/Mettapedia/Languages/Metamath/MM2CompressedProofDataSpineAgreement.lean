@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedIndexSpine
-import Mettapedia.Languages.Metamath.MM2CompressedProofData
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedIndexSpine
+public import Mettapedia.Languages.Metamath.MM2CompressedProofData
 
 /-!
 # Compressed proof data and finite cursor spine agreement
@@ -9,6 +11,9 @@ This module characterizes that emitted inventory exactly.  It does not claim
 that rendering, parsing, or execution preserves the inventory; those are
 separate target-boundary obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

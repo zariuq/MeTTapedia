@@ -1,5 +1,9 @@
-import Mettapedia.Tools.AuditStandardAxioms
-import Mettapedia.Computability.PNP.V15RealLinearCNFEnsemble
+module
+
+public import Mettapedia.Tools.AuditStandardAxioms
+public import Mettapedia.Computability.PNP.V15RealLinearCNFEnsemble
+
+@[expose] public section
 
 /-!
 # Regression seal for the v15 real linear CNF ensemble
@@ -573,3 +577,5 @@ set_option autoImplicit false
 #audit_standard_axioms [Mettapedia.Computability.PNP.V15RealLinearCNFEnsemble]
 
 end Mettapedia.Computability.PNP
+
+end

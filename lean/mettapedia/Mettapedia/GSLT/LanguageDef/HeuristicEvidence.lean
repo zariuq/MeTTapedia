@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NonEffectiveKernelBoundary
+module
+
+public import Mettapedia.GSLT.LanguageDef.NonEffectiveKernelBoundary
 
 /-!
 # Suggestions, checked evidence and truth beyond a fixed checker
@@ -15,6 +17,8 @@ It does not assert that one particular claim lacks proofs in every possible
 sound theory. The finite list is the submission policy, not an order promised
 by an object language.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

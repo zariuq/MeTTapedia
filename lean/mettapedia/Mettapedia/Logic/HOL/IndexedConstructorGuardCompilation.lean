@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.IndexedConstructorGuards
-import Mettapedia.Logic.HOL.IndexedConstructorTerms
+module
+
+public import Mettapedia.Logic.HOL.IndexedConstructorGuards
+public import Mettapedia.Logic.HOL.IndexedConstructorTerms
 
 /-!
 # Guard inventories compiled from constructor descriptions
@@ -10,6 +12,8 @@ index expressions, numerical literals and field-validity predicates are
 supplied by the target interpretation. Result and child denotations reuse the
 existing source evaluator agreement.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

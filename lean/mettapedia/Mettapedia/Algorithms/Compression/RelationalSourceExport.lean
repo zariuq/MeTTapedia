@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.Compression.PortableValueWire
-import Mettapedia.Algorithms.Compression.SourceClosureFrames
+module
+
+public import Mettapedia.Algorithms.Compression.PortableValueWire
+public import Mettapedia.Algorithms.Compression.SourceClosureFrames
 
 /-!
 # Finite relational programs lowered to value-entry source operations
@@ -14,6 +16,8 @@ native evaluation, source admission, exceptional control flow or arbitrary
 effectful callbacks. Source-variable framing and ready/delayed adapters retain
 their separate common owners.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

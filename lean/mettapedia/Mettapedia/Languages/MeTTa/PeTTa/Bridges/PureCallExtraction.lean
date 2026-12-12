@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarInvocation
-import Mettapedia.GSLT.Dynamics.RegionPortfolio
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarInvocation
+public import Mettapedia.GSLT.Dynamics.RegionPortfolio
 
 /-!
 # Call-aware partial evaluation over actual PeTTa source
@@ -16,6 +18,8 @@ possible argument to the function. The preparation cost is not a speedup.
 Whole-fold host dispatch and replacement of a loop by an algebraic summary
 require their own source and uniformity bridges.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

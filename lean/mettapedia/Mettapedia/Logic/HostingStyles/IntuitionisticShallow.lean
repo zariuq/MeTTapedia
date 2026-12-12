@@ -1,6 +1,8 @@
-import Foundation.Propositional.Kripke.Logic.Int
-import Mettapedia.Logic.HostingStyles.Intuitionistic
-import Mettapedia.Logic.HostingStyles.Shallow
+module
+
+public import Foundation.Propositional.Kripke.Logic.Int
+public import Mettapedia.Logic.HostingStyles.Intuitionistic
+public import Mettapedia.Logic.HostingStyles.Shallow
 
 /-!
 # The worked logic, shallowly: two semantic embeddings
@@ -43,6 +45,8 @@ implication read as the host's own.  The host is classical.
   of the host shows through an embedding that reads an object connective as
   the host's own.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

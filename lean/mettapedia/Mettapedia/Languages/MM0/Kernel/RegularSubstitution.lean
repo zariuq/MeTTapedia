@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Kernel.AdmissibleSubstitution
+module
+
+public import Mettapedia.Languages.MM0.Kernel.AdmissibleSubstitution
 
 /-!
 # Constructing substitutions for regular MM0 formal parameters
@@ -7,6 +9,8 @@ A list of sorted argument expressions instantiates the corresponding regular
 formal context. No independence rows arise without bound formals. This
 construction permits different sorts at the different argument positions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

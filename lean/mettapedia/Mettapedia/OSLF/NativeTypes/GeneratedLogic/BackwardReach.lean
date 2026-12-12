@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HigherOrder
-import Mettapedia.OSLF.Framework.HerbrandBridge
-import Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HigherOrder
+public import Mettapedia.OSLF.Framework.HerbrandBridge
+public import Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
 
 /-!
 # Backward search as evidence: reaching named goals
@@ -23,6 +25,9 @@ and its dual says that none of them is ever reached.
   named goal, `μX. (is g₁ ∨ … ∨ is gₖ) ∨ ⧫X`, exactly when some goal reaches the term; backward searches from the term
   decide it, and its dual (`pastEstablishes_sound`, `pastRefutes_sound`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

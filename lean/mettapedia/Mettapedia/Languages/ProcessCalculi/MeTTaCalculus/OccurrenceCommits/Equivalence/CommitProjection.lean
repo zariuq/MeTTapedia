@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Basis
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.BorrowedSteps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Basis
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.BorrowedSteps
 
 /-!
 # From commits over occurrences to rules over bags
@@ -24,6 +26,8 @@ with identities. This module relates the two.
   the bag rule for any occurrence with that label, which is what a behavioural equivalence should
   compare.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

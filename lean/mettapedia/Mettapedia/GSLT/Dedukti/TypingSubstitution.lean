@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dedukti.Metatheory
-import Mettapedia.GSLT.Dedukti.PureTypeSystem
+module
+
+public import Mettapedia.GSLT.Dedukti.Metatheory
+public import Mettapedia.GSLT.Dedukti.PureTypeSystem
 
 /-!
 # Weakening and substitution for typing modulo declared rules
@@ -34,6 +36,8 @@ the hypothesis `SubjectReduction` of `Typing`.
   Frédéric Gilbert, Pierre Halmagrand, Olivier Hermant, and Ronan Saillard,
   "Dedukti: a Logical Framework based on the λΠ-Calculus Modulo Theory" (2016).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

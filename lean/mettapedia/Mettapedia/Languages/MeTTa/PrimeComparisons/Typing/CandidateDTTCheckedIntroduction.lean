@@ -1,11 +1,13 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveSimpleCwf
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeFormedPresheafControls
-import Mettapedia.GSLT.LanguageDef.LFTyping
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.LanguageDef
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Typing
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.SubjectReduction
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
-import Mettapedia.OSLF.StructuralModal.Formula
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveSimpleCwf
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeFormedPresheafControls
+public import Mettapedia.GSLT.LanguageDef.LFTyping
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.LanguageDef
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Typing
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.SubjectReduction
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+public import Mettapedia.OSLF.StructuralModal.Formula
 
 /-!
 # Candidate operational/native-type and checked DTT reference canaries
@@ -27,6 +29,9 @@ that a `LanguageDef` cannot determine an authored typing relation.  These are
 narrow agreement and separation canaries, not a claim that either DTT reference
 is a complete semantics for an adopted language or the current CeTTa runtime.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

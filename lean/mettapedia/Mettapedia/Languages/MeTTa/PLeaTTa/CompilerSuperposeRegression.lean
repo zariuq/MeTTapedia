@@ -1,7 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 
-import Mettapedia.Languages.MeTTa.PLeaTTa.Compile
-import Mettapedia.Languages.MeTTa.PLeaTTa.Machine
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Compile
+public meta import Mettapedia.Languages.MeTTa.PLeaTTa.Compile
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Machine
+public meta import Mettapedia.Languages.MeTTa.PLeaTTa.Machine
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom
+public meta import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Types
+public meta import Mettapedia.Languages.MeTTa.PLeaTTa.Types
 
 /-!
 # Syntactic-superpose branch-order regression
@@ -12,6 +20,9 @@ aliases that value to the enclosing output during translation, and a
 nonvariable-valued conjunction runs its equality before its effects.  These
 guards pin the executable representation and the corresponding `amb` schedule.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.CompilerSuperposeRegression
 

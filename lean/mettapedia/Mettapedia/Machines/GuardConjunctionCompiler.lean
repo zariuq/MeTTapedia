@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ReadOnlyQuery
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.ReadOnlyQuery
+public import Mathlib.Tactic
 
 /-!
 # Short-circuit guard compilation with exact read observations
@@ -15,6 +17,8 @@ without suppressing a fault or evaluating an unused query. Source extraction,
 binding substitution, active-profile authority and native execution are
 separate obligations. In particular an unknown operator is not false.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

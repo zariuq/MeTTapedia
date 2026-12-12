@@ -1,6 +1,19 @@
-import Mettapedia.Languages.Metamath.MM2AssembledNormalExecutionCore
-import Mettapedia.Languages.Metamath.MM2TransformationCanary
-import Mettapedia.Languages.ProcessCalculi.MORK.CheckedAtomReplay
+module
+
+public import Mettapedia.Languages.Metamath.MM2AssembledNormalExecutionCore
+public import Mettapedia.Languages.Metamath.MM2TransformationCanary
+public import Mettapedia.Languages.ProcessCalculi.MORK.CheckedAtomReplay
+-- The replay commands run the canary programs and replay steps while elaborating
+public meta import Mettapedia.GSLT.LanguageDef.CertificateGSLTWireFormat
+public meta import Mettapedia.Languages.Metamath.MM2AssembledNormalExecutionCore
+public meta import Mettapedia.Languages.Metamath.MM2TransformationCanary
+-- decide evaluates byte strings, list sorting and numeral rendering, whose bodies these modules keep private
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Int.Repr
+import all Init.Data.List.Sort.Basic
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
 
 /-!
 # Kernel-checked examples of assembled normal-proof execution
@@ -17,6 +30,8 @@ The ordered theorem example reaches proof-qualified action release, not
 source-state admission; the conditional-availability example checks that this
 slice cannot publish a failed earlier theorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.MM2AssembledNormalExecution
 
@@ -61,7 +76,7 @@ theorem hypothesisCanaryProgram_reflective_invariant :
 
 /-! ## Replay specifications for the two authored inventories -/
 
-private def normalReplaySpec : CheckedAtomReplay.Spec where
+def normalReplaySpec : CheckedAtomReplay.Spec where
   step := cReflectiveSourceWorkQueueStep .leaveInert
   run := cReflectiveSourceWorkQueueRunN .leaveInert
   runZero := by intro space; rfl
@@ -81,7 +96,7 @@ private def normalReplaySpec : CheckedAtomReplay.Spec where
     intro space here stop fuel
     cases fuel <;> simp only [normalProofMachineRunInvariantCheck, here, stop, Bool.true_and]
 
-private def authoredReplaySpec : CheckedAtomReplay.Spec where
+def authoredReplaySpec : CheckedAtomReplay.Spec where
   step := cReflectiveSourceWorkQueueStep .leaveInert
   run := cReflectiveSourceWorkQueueRunN .leaveInert
   runZero := by intro space; rfl
@@ -227,28 +242,28 @@ theorem severedAssertionCanary_does_not_accept :
 
 /-! ## Ordered theorem event joined to the normal machine -/
 
-private def orderedJoinOwner : Atom := stringAtom "ordered-join-owner"
+def orderedJoinOwner : Atom := stringAtom "ordered-join-owner"
 
-private def orderedJoinSpan : LocatedByteSpan :=
+def orderedJoinSpan : LocatedByteSpan :=
   ⟨"ordered-join.mm", 0, 1⟩
 
-private def orderedJoinLabel : LocatedName :=
+def orderedJoinLabel : LocatedName :=
   ⟨orderedJoinSpan, "ordered-join-theorem"⟩
 
-private def orderedJoinTypecode : LocatedName :=
+def orderedJoinTypecode : LocatedName :=
   ⟨orderedJoinSpan, "wff"⟩
 
-private def orderedJoinBody : List LocatedName :=
+def orderedJoinBody : List LocatedName :=
   [⟨orderedJoinSpan, "ph"⟩]
 
-private def orderedJoinProof : ProofPayload :=
+def orderedJoinProof : ProofPayload :=
   .normal [⟨orderedJoinSpan, "wph"⟩]
 
-private def orderedJoinStatement : RawStatement :=
+def orderedJoinStatement : RawStatement :=
   .provable orderedJoinSpan orderedJoinLabel orderedJoinTypecode
     orderedJoinBody orderedJoinProof orderedJoinSpan orderedJoinSpan
 
-private def orderedJoinObligation : TheoremObligation where
+def orderedJoinObligation : TheoremObligation where
   site := orderedJoinSpan
   label := orderedJoinLabel
   formula := hypothesisFormula
@@ -371,46 +386,46 @@ theorem orderedTheoremNormalJoin_without_prepared_does_not_admit :
 
 /-! ## Conditional theorem availability -/
 
-private def conditionalOwner : Atom := stringAtom "conditional-owner"
+def conditionalOwner : Atom := stringAtom "conditional-owner"
 
-private def invalidFirstProof : ProofPayload :=
+def invalidFirstProof : ProofPayload :=
   .normal [⟨orderedJoinSpan, "?"⟩]
 
-private def invalidFirstStatement : RawStatement :=
+def invalidFirstStatement : RawStatement :=
   .provable orderedJoinSpan ⟨orderedJoinSpan, "invalid-first"⟩
     orderedJoinTypecode orderedJoinBody invalidFirstProof orderedJoinSpan
     orderedJoinSpan
 
-private def invalidFirstObligation : TheoremObligation where
+def invalidFirstObligation : TheoremObligation where
   site := orderedJoinSpan
   label := ⟨orderedJoinSpan, "invalid-first"⟩
   formula := hypothesisFormula
   proof := invalidFirstProof
 
-private def invalidFirstAssertion : SourceAssertion :=
+def invalidFirstAssertion : SourceAssertion :=
   sourceAssertion hypothesisCanaryState "invalid-first" hypothesisFormula
 
-private def stateAfterInvalidFirst : SourceState :=
+def stateAfterInvalidFirst : SourceState :=
   { hypothesisCanaryState with
     usedLabels := hypothesisCanaryState.usedLabels ++ ["invalid-first"]
     assertions := hypothesisCanaryState.assertions ++ [invalidFirstAssertion] }
 
-private def laterReferenceProof : ProofPayload :=
+def laterReferenceProof : ProofPayload :=
   .normal
     [⟨orderedJoinSpan, "wph"⟩, ⟨orderedJoinSpan, "invalid-first"⟩]
 
-private def laterReferenceStatement : RawStatement :=
+def laterReferenceStatement : RawStatement :=
   .provable orderedJoinSpan ⟨orderedJoinSpan, "later-reference"⟩
     orderedJoinTypecode orderedJoinBody laterReferenceProof orderedJoinSpan
     orderedJoinSpan
 
-private def laterReferenceObligation : TheoremObligation where
+def laterReferenceObligation : TheoremObligation where
   site := orderedJoinSpan
   label := ⟨orderedJoinSpan, "later-reference"⟩
   formula := hypothesisFormula
   proof := laterReferenceProof
 
-private def conditionalStatements : List RawStatement :=
+def conditionalStatements : List RawStatement :=
   [invalidFirstStatement, laterReferenceStatement]
 
 /-- Both unresolved theorem bundles are present, including the later proof's

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.LevelConstraints
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.LevelConstraints
 
 /-!
 # The level solver to run: lowering to the greatest bounded solution
@@ -29,6 +31,8 @@ Positive and negative examples are those of `LevelConstraints`, transported by `
 counts of one satisfiable and one unsatisfiable store are computed in the kernel
 (`counted_satisfiable`, `counted_unsatisfiable`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

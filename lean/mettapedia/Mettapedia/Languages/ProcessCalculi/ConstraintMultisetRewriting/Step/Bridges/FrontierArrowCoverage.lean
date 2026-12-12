@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierArrowChildren
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.StepAlone
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierArrowChildren
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.StepAlone
 
 /-!
 # The arrow catalogue covers the actual translated native rule program
@@ -10,6 +12,9 @@ at a represented state has a catalogue name and an invocation with the very
 same firing. Distinct raw openings may still share one name; this is coverage,
 not a bijection of raw firing witnesses.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticStructuralClosure
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryRouteBreadthCanary
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryRestorationClosureCanary
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticPairShapeCanary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticStructuralClosure
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryRouteBreadthCanary
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryRestorationClosureCanary
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticPairShapeCanary
 
 /-!
 # Canary for the rho static-to-structural atom terminal
@@ -11,6 +13,9 @@ canonical-atom terminal.  This checks that the terminal consumes the actual
 finite environment selected by a compiled static node rather than a hand-
 written equality of final normal forms.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -199,62 +204,62 @@ is the smallest production-shaped regression for the support-independent
 `boundarySourceVariable` constructor.
 -/
 
-private theorem rhoForeignRule_mem (index : Nat) (inBounds : index < 6) :
+theorem rhoForeignRule_mem (index : Nat) (inBounds : index < 6) :
     rhoCalc.terms[index]'(by simp [rhoCalc]; omega) ∈ rhoCalc.terms :=
   List.getElem_mem _
 
-private def rhoForeignDropConstructor :
+def rhoForeignDropConstructor :
     DeclaredConstructor rhoIGSLT.presentation.presentation :=
   ⟨rhoCalc.terms[1], rhoForeignRule_mem 1 (by omega)⟩
 
-private theorem rhoForeignDrop_selected :
+theorem rhoForeignDrop_selected :
     rhoForeignDropConstructor ∈
       rhoContinuationRetyping.wrappedConstructors := by
   apply (rhoContinuationRetyping.mem_wrappedConstructors_iff
     rhoForeignDropConstructor).2
   constructor <;> decide
 
-private def rhoForeignQuoteConstructor :
+def rhoForeignQuoteConstructor :
     DeclaredConstructor rhoIGSLT.presentation.presentation :=
   ⟨rhoCalc.terms[2], rhoForeignRule_mem 2 (by omega)⟩
 
-private theorem rhoForeignQuote_selected :
+theorem rhoForeignQuote_selected :
     rhoForeignQuoteConstructor ∈
       rhoContinuationRetyping.wrappedConstructors := by
   apply (rhoContinuationRetyping.mem_wrappedConstructors_iff
     rhoForeignQuoteConstructor).2
   constructor <;> decide
 
-private def rhoForeignWrappedDropDeclared :
+def rhoForeignWrappedDropDeclared :
     rhoCIGSLT.DeclaredCostConstructor :=
   ⟨.wrapped rhoForeignDropConstructor, rhoForeignDrop_selected⟩
 
-private def rhoForeignWrappedQuoteDeclared :
+def rhoForeignWrappedQuoteDeclared :
     rhoCIGSLT.DeclaredCostConstructor :=
   ⟨.wrapped rhoForeignQuoteConstructor, rhoForeignQuote_selected⟩
 
-private theorem rhoForeignWrappedDropRole :
+theorem rhoForeignWrappedDropRole :
     rhoCIGSLT.declaredCostConstructorRole rhoForeignWrappedDropDeclared =
       .static .wrapped := rfl
 
-private theorem rhoForeignWrappedQuoteRole :
+theorem rhoForeignWrappedQuoteRole :
     rhoCIGSLT.declaredCostConstructorRole rhoForeignWrappedQuoteDeclared =
       .static .wrapped := rfl
 
-private def rhoForeignWrappedDropPreimage :
+def rhoForeignWrappedDropPreimage :
     CostStaticConstructorPreimage rhoCIGSLT .wrapped
       rhoForeignWrappedDropDeclared :=
   costStaticConstructorPreimage rhoCIGSLT .wrapped
     rhoForeignWrappedDropDeclared rhoForeignWrappedDropRole
 
-private def rhoForeignWrappedQuotePreimage :
+def rhoForeignWrappedQuotePreimage :
     CostStaticConstructorPreimage rhoCIGSLT .wrapped
       rhoForeignWrappedQuoteDeclared :=
   costStaticConstructorPreimage rhoCIGSLT .wrapped
     rhoForeignWrappedQuoteDeclared rhoForeignWrappedQuoteRole
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem rhoForeignWrappedDrop_notBare :
+theorem rhoForeignWrappedDrop_notBare :
     ¬ UsesBareCollection
       rhoForeignWrappedDropPreimage.sourceConstructor.1 := by
   simp [rhoForeignWrappedDropPreimage, costStaticConstructorPreimage,
@@ -264,7 +269,7 @@ private theorem rhoForeignWrappedDrop_notBare :
     TypeExpr.baseType]
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem rhoForeignWrappedQuote_notBare :
+theorem rhoForeignWrappedQuote_notBare :
     ¬ UsesBareCollection
       rhoForeignWrappedQuotePreimage.sourceConstructor.1 := by
   simp [rhoForeignWrappedQuotePreimage, costStaticConstructorPreimage,
@@ -273,13 +278,13 @@ private theorem rhoForeignWrappedQuote_notBare :
     UsesBareCollection, rhoCalc, TypeExpr.name, TypeExpr.proc,
     TypeExpr.baseType]
 
-private theorem rhoForeignBaseQuoteOutsideWrapped :
+theorem rhoForeignBaseQuoteOutsideWrapped :
     rhoCIGSLT.declaredCostConstructorRole rhoBreadthBaseQuoteDeclared ≠
       .static .wrapped := by
   rw [rhoBreadthBaseQuoteRole]
   decide
 
-private noncomputable def rhoForeignBoundaryPlan (outer : OneHoleContext) :
+noncomputable def rhoForeignBoundaryPlan (outer : OneHoleContext) :
     CostStaticRegionPlan rhoCIGSLT .wrapped rhoCutOrderFree
       (CostStaticTypeThinning.sourceContextOfTarget rhoCIGSLT.theory .wrapped []) []
       (CostStaticTypeThinning.ofTargetThinning rhoCIGSLT.theory .wrapped [])
@@ -288,7 +293,7 @@ private noncomputable def rhoForeignBoundaryPlan (outer : OneHoleContext) :
     rhoForeignBaseQuoteOutsideWrapped rhoBreadthBoundaryWitnessA
     rhoBreadthBoundaryWitnessA_spec
 
-private noncomputable def rhoForeignWrappedDropPlan (outer : OneHoleContext) :
+noncomputable def rhoForeignWrappedDropPlan (outer : OneHoleContext) :
     CostStaticRegionPlan rhoCIGSLT .wrapped rhoCutOrderFree
       (CostStaticTypeThinning.sourceContextOfTarget rhoCIGSLT.theory .wrapped []) []
       (CostStaticTypeThinning.ofTargetThinning rhoCIGSLT.theory .wrapped [])
@@ -305,7 +310,7 @@ private noncomputable def rhoForeignWrappedDropPlan (outer : OneHoleContext) :
 def rhoForeignBoundaryQuotePattern : Pattern :=
   .apply (costWrappedConstructorName "NQuote") [rhoBreadthLeftProcess]
 
-private noncomputable def rhoForeignBoundaryQuotePlan :
+noncomputable def rhoForeignBoundaryQuotePlan :
     CostStaticRegionPlan rhoCIGSLT .wrapped rhoCutOrderFree
       (CostStaticTypeThinning.sourceContextOfTarget rhoCIGSLT.theory .wrapped []) []
       (CostStaticTypeThinning.ofTargetThinning rhoCIGSLT.theory .wrapped [])
@@ -319,7 +324,7 @@ private noncomputable def rhoForeignBoundaryQuotePlan :
           (.apply (costWrappedConstructorName "NQuote") [] .hole [])))
       .nil
 
-private theorem rhoForeignBoundaryQuote_typed :
+theorem rhoForeignBoundaryQuote_typed :
     HasType rhoCIGSLT.costWholeLanguage rhoCutOrderFree []
       rhoForeignBoundaryQuotePattern (.base (costBaseSortName "Name")) := by
   apply HasType.constructor
@@ -333,7 +338,7 @@ private theorem rhoForeignBoundaryQuote_typed :
     exact .cons (by trivial) rfl rhoBreadthLeftProcessNode.term.2.1 .nil
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem rhoForeignWrappedNameType :
+theorem rhoForeignWrappedNameType :
     (.base (costBaseSortName "Name") : TypeExpr) =
       .base (CostStaticColor.wrapped.mapLangSort rhoCIGSLT rhoName).1 := by
   simp [CostStaticColor.symbols, CostStaticColor.symbolsOf,
@@ -341,7 +346,7 @@ private theorem rhoForeignWrappedNameType :
     rhoInteractivePresentation, rhoCalc, TypeDecl.plain, rhoName,
     show "Name" ≠ "Proc" by decide]
 
-private def rhoForeignBoundaryQuoteTerm :
+def rhoForeignBoundaryQuoteTerm :
     ReflectiveWellSorted.OpenTerm rhoCIGSLT.costWholeReflectionProfile
       rhoCIGSLT.costWholeLanguage rhoCutOrderFree []
       (CostStaticColor.wrapped.mapLangSort rhoCIGSLT rhoName) := by
@@ -369,15 +374,15 @@ noncomputable def rhoForeignBoundaryQuoteChildren :
       rhoForeignBoundaryQuoteNode.finiteBoundaryTable :=
   .cons rhoBreadthBoundaryChildA .nil
 
-private theorem rhoForeignBoundaryQuoteNode_skeleton :
+theorem rhoForeignBoundaryQuoteNode_skeleton :
     rhoForeignBoundaryQuoteNode.skeleton.1 =
       .apply "NQuote"
         [.apply "PDrop"
           [.fvar (costRegionBoundaryVariableName
             rhoBreadthBoundaryWitnessA.typed.boundary)]] :=
-  rfl
+  by rfl
 
-private noncomputable def rhoForeignBoundaryQuoteStopped :
+noncomputable def rhoForeignBoundaryQuoteStopped :
     CostStaticPlanStopped rhoCIGSLT .wrapped rhoCutOrderFree
       rhoBreadthRedexA rhoForeignBoundaryQuoteNode.skeleton.1 where
   boundarySupport := []
@@ -516,10 +521,10 @@ private theorem rhoSingletonBoundaryRule_mem (index : Nat)
     rhoCalc.terms[index]'(by simp [rhoCalc]; omega) ∈ rhoCalc.terms :=
   List.getElem_mem _
 
-private def rhoSingletonBoundaryParallelChoice : CostCollectionTypingChoice :=
+def rhoSingletonBoundaryParallelChoice : CostCollectionTypingChoice :=
   .bare rhoCalc.terms[3] (.base "Proc")
 
-private theorem rhoSingletonBoundaryParallelChoice_mem :
+theorem rhoSingletonBoundaryParallelChoice_mem :
     rhoSingletonBoundaryParallelChoice ∈
       costStaticCollectionTypingChoices rhoCIGSLT .base rhoCutOrderFree []
         .hashBag [rhoBreadthLeftPattern]
@@ -540,7 +545,7 @@ private theorem rhoSingletonBoundaryParallelChoice_mem :
         Bool.and_eq_true, List.isEmpty_iff, decide_true, Bool.and_true] using
           rhoBreadthLeft.2.1.2.2.1
 
-private theorem rhoSingletonBoundaryCertificate_exists :
+theorem rhoSingletonBoundaryCertificate_exists :
     ∃ certificate,
       certifyCostRegionBoundary? rhoCIGSLT .base rhoCutOrderFree []
           (mapTypeExpr (CostStaticColor.base.symbols rhoCIGSLT)
@@ -566,7 +571,7 @@ theorem rhoSingletonBoundaryCertificate_spec :
       some rhoSingletonBoundaryCertificate :=
   Classical.choose_spec rhoSingletonBoundaryCertificate_exists
 
-private noncomputable def rhoSingletonBoundaryElementPlan
+noncomputable def rhoSingletonBoundaryElementPlan
     (outer : OneHoleContext) :
     CostStaticRegionPlan rhoCIGSLT .base rhoCutOrderFree
       (CostStaticTypeThinning.sourceContextOfTarget rhoCIGSLT.theory .base []) []
@@ -576,7 +581,7 @@ private noncomputable def rhoSingletonBoundaryElementPlan
     (by rw [rhoBreadthOutputRole]; decide)
     rhoSingletonBoundaryCertificate rhoSingletonBoundaryCertificate_spec
 
-private noncomputable def rhoSingletonBoundaryPlan :
+noncomputable def rhoSingletonBoundaryPlan :
     CostStaticRegionPlan rhoCIGSLT .base rhoCutOrderFree
       (CostStaticTypeThinning.sourceContextOfTarget rhoCIGSLT.theory .base []) []
       (CostStaticTypeThinning.ofTargetThinning rhoCIGSLT.theory .base [])
@@ -614,16 +619,16 @@ noncomputable def rhoSingletonBoundaryChildren :
   .cons rhoSingletonBoundaryChild .nil
 
 private theorem rhoSingletonBoundaryNode_targetBound :
-    rhoSingletonBoundaryNode.targetBound = [] := rfl
+    rhoSingletonBoundaryNode.targetBound = [] := by rfl
 
-private theorem rhoSingletonBoundaryNode_skeleton :
+theorem rhoSingletonBoundaryNode_skeleton :
     rhoSingletonBoundaryNode.skeleton.1 =
       .collection rhoReflectivePresentation.parallelCollection
         [.fvar (costRegionBoundaryVariableName
           rhoSingletonBoundaryCertificate.typed.boundary)] none :=
-  rfl
+  by rfl
 
-private noncomputable def rhoSingletonBoundaryStopped :
+noncomputable def rhoSingletonBoundaryStopped :
     CostStaticPlanStopped rhoCIGSLT .base rhoCutOrderFree
       rhoBreadthLeftPattern rhoSingletonBoundaryNode.skeleton.1 where
   boundarySupport := []

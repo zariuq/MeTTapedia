@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMData
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMData
 
 /-!
 # P vs NP route characterization: manuscript-facing actual switched-local
@@ -16,6 +18,8 @@ for the ambient ERM route, the full-rule actual switched-local interface carries
 such manuscript-facing sparse-threshold ERM data exactly when the extractor is
 injective.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

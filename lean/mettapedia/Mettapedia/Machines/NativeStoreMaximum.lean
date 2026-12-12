@@ -1,4 +1,6 @@
-import Std
+module
+
+public import Std
 
 /-!
 # Captured maxima over ordered native records
@@ -12,6 +14,8 @@ scoped store commits. Key decoding/iterator coverage, native memory and
 filesystem behavior remain implementation obligations. The integer embedding
 below models its arithmetic, not the C byte serializer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.NativeStoreMaximum
 

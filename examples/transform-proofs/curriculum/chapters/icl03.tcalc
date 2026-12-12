@@ -1,0 +1,11 @@
+(prove conv_compute () (= (plus 2 2) 4) refl)
+(beta conv_beta (= (app (fn x x) 7) 7))
+(theorem true_neq_false () ((e (sameBit true false))) falsehood (cases e))
+(theorem O_neq_S () ((e (sameN zero (s ?n)))) falsehood (cases e))
+(theorem S_inj () ((e (sameN (s ?m) (s ?n)))) (sameN ?m ?n) (invert e () (nat-refl (at ?m))))
+(finite eqb_true_iff (x y) (iff (= (eqb x y) true) (= x y)) cases)
+; Separate f n and the proposed diagonal function at n itself.
+(pointwise cantor ((f (to nat (to nat bit))))
+  (some ((g (to nat bit))) (all ((n nat)) (=> (same-function (f n) g) absurdity)))
+  (witness (fn ((i nat)) (neg (f i i)))
+    (intro (n equal) (call no-fixed (f n n) (at n equal)))))

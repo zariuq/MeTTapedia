@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OrderedHEBoundary
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessRecursiveStrategy
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OrderedHEBoundary
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessRecursiveStrategy
 
 /-!
 # Ordered HE expression alternatives
@@ -9,6 +11,9 @@ Only on exhaustion may a viable tuple type put a tuple fallback ahead of
 the application diagnostics. This is the dispatch stage, not a replacement
 for the existing argument, body and return judgments.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,11 @@
-import Mettapedia.Languages.OCaml.TreeValueCorrespondence
+module
+
+public import Mettapedia.Languages.OCaml.TreeValueCorrespondence
 
 /-! Recursive closures retain the group definition, slot and captured scope.
 The source and target may allocate different physical child references. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

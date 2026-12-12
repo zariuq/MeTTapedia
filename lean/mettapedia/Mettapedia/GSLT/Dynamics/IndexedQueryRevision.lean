@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.IndexedOperational
-import Mettapedia.GSLT.Dynamics.QueryRevision
+module
+
+public import Mettapedia.GSLT.Core.IndexedOperational
+public import Mettapedia.GSLT.Dynamics.QueryRevision
 
 /-!
 # Indexed query and revision theories
@@ -17,6 +19,8 @@ world theories feeds the generic indexed command calculus directly.  Its
 existing naturality cell is then the theory-stage/world-revision square,
 rather than a second hand-authored execution relation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.IndexedQueryRevision
 

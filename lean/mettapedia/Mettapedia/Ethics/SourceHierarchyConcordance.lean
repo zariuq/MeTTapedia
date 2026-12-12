@@ -1,5 +1,7 @@
-import Mettapedia.Ethics.MetaEthicsOntology
-import Mettapedia.Languages.KIF.DeclarationDecode
+module
+
+public import Mettapedia.Ethics.MetaEthicsOntology
+public import Mettapedia.Languages.KIF.DeclarationDecode
 
 /-!
 # Formal Ethics source hierarchy concordance
@@ -16,6 +18,9 @@ Upper-ontology mixins such as `JustifiedTheory` are intentionally outside the
 family edge tables; they are represented by separate typed structures in the
 core ontology.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

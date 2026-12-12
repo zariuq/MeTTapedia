@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Syntax.ConstMap
+module
+
+public import Mettapedia.Logic.HOL.Syntax.ConstMap
 
 /-!
 # Fresh parameter constants (Henkin witnesses / diagram constants)
@@ -22,6 +24,8 @@ enough to host the elementary diagram of any countable structure (use `param`
 to name its elements), so the canonical term model can be built over a given
 countable `M`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

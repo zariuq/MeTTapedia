@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedConsumerFrame
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPatternSlotReadback
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedConsumerFrame
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPatternSlotReadback
 
 /-!
 # The complete demanded-constructor source program
@@ -13,6 +15,8 @@ Its reader instance is the historical annotation-override policy. The late
 cast counterexample below preserves that historical regression; it does not
 assert rejection by the repaired annotation-supplement native reader.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

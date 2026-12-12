@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.CommOneFiring
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.CommOneFiring
 
 /-!
 # Runs of the manuscript's COMM steps as runs of the one-match step
@@ -30,6 +32,9 @@ What is not shown: the converse (that every run of the comm program reads as a r
 EQUIV and REFL beyond the root COMM, and the flattening of a continuation that is a parallel composition
 into its own components; both sides keep such a continuation as one component.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -102,13 +107,14 @@ theorem mem_pvars_renameBy {g : String → String} {q : Pattern} {x : String}
 
 variable {O : Type*}
 
-/-- **The comm program**: the comm rules of every redex shape. -/
-def commRules : Program Tm := {r | ∃ t u channel P Q, r = commSchema t u channel P Q}
+/-- **The comm program**: the comm rules of every redex shape, one site per shape. -/
+def commRules : Program Tm :=
+  ⟨Pattern × Pattern × Pattern × Pattern × Pattern, fun x => commSchema x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2⟩
 
 /-- The COMM firing as a firing of the comm program. -/
 def commFiringIn (t u channel P Q : Pattern) (ρ : PSubst) (first second made₁ made₂ : O) :
     Firing O E commRules PUnit.unit :=
-  ⟨commSchema t u channel P Q, ⟨t, u, channel, P, Q, rfl⟩, PUnit.unit, ρ,
+  ⟨commSchema t u channel P Q, ⟨(t, u, channel, P, Q), rfl⟩, PUnit.unit, ρ,
     commSelection first second made₁ made₂, []⟩
 
 /-- Every solution of the knowledge after a firing solves the knowledge before it. -/
@@ -208,17 +214,17 @@ def afterComm (comp : O → Pattern) (made₁ made₂ : O) (left right : Pattern
 theorem afterComm_made₁ (comp : O → Pattern) (made₁ made₂ : O) (left right : Pattern) :
     afterComm comp made₁ made₂ left right made₁ = left := by
   show (if made₁ = made₁ then _ else _) = _
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 theorem afterComm_made₂ (comp : O → Pattern) {made₁ made₂ : O} (madeDistinct : made₁ ≠ made₂)
     (left right : Pattern) : afterComm comp made₁ made₂ left right made₂ = right := by
   show (if made₂ = made₁ then _ else if made₂ = made₂ then _ else _) = _
-  rw [if_neg (Ne.symm madeDistinct), if_pos rfl]
+  rw [ite_eq_right (Ne.symm madeDistinct), ite_eq_left rfl]
 
 theorem afterComm_other (comp : O → Pattern) {made₁ made₂ o : O} (other₁ : o ≠ made₁) (other₂ : o ≠ made₂)
     (left right : Pattern) : afterComm comp made₁ made₂ left right o = comp o := by
   show (if o = made₁ then _ else if o = made₂ then _ else _) = _
-  rw [if_neg other₁, if_neg other₂]
+  rw [ite_eq_right other₁, ite_eq_right other₂]
 
 /-! ## One COMM keeps the components tracked -/
 

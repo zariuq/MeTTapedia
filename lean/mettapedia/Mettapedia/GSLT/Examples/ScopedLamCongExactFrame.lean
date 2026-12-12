@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Examples.ScopedLamCongConstructorFrame
-import Mettapedia.OSLF.Syntax.ScopedOperationalPresentation
+module
+
+public import Mettapedia.GSLT.Examples.ScopedLamCongConstructorFrame
+public import Mettapedia.OSLF.Syntax.ScopedOperationalPresentation
 
 /-!
 # The authored LamCong frame has the exact open beta child
@@ -8,6 +10,9 @@ The selected contextual capture fixes the child's source. The beta oracle
 fixes its target and occurrence. The comparison below follows the actual
 ordered constructor frame, retaining the authored parent rule position.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -25,7 +30,7 @@ open Mettapedia.OSLF.Binding.ScopedPremiseFrameLists
 open Mettapedia.GSLT.Examples.ScopedLamCongExecution
 open Mettapedia.GSLT.Examples.ScopedLamCongConstructorFrame
 
-private theorem listed : (lamCongRule, 1) ∈ language.rewrites.zipIdx := by
+theorem listed : (lamCongRule, 1) ∈ language.rewrites.zipIdx := by
   simp [language]
 
 /-- Every selected constructor frame whose oracle has only the authored

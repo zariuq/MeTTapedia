@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoReplicationExtension
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedNamed
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.EarlyTransitions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoReplicationExtension
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoScopedNamed
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.EarlyTransitions
+
+@[expose] public section
 
 /-!
 # Guarded input and restriction through rho definitions

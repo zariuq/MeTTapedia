@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ShortestPathWorklist
-import Mettapedia.GSLT.OpenEnded.ChaoticIteration
+module
+
+public import Mettapedia.Machines.ShortestPathWorklist
+public import Mettapedia.GSLT.OpenEnded.ChaoticIteration
 
 /-!
 # Shortest-path improvement as the existing least-closure construction
@@ -14,6 +16,8 @@ productive-event traces, propagation counts, budgets or source round counters.
 The executable finite worklist also handles an empty edge inventory, where
 there is no infinite edge-valued schedule to instantiate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

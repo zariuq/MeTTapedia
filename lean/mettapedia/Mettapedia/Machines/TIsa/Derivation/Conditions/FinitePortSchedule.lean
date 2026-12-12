@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FinitePortQueries
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSequence
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FinitePortQueries
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSequence
 
 /-!
 # Scheduling a finite path across different condition offers
@@ -8,6 +10,9 @@ An individual firing is monotone in the available condition points. Its selectio
 and source debit need not be. Thus local providers can be composed by adjoining their
 licensed offers and constructing a new selection schedule for the same path of stores.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

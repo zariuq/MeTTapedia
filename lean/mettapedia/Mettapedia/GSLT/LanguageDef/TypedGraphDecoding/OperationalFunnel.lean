@@ -1,4 +1,7 @@
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Tactic
 
 /-!
 # Operational evaluation funnels
@@ -12,6 +15,8 @@ observations.  Neither is reclassified as a semantic rejection.  The final
 fixture demonstrates why: one evaluator budget can exhaust on a program that
 returns a value at a larger budget.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -126,7 +131,8 @@ inductive ExecutionObservation (Value : Type uValue) where
   | semanticFailure
   | resourceExhausted
   | engineFailure
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.OperationalFunnel.ExecutionObservation
 
 namespace ExecutionObservation
 
@@ -148,7 +154,7 @@ end ExecutionObservation
 
 /-! ## Resource-bound countermodel -/
 
-private def delayedEvaluator (budget : Nat) : ExecutionObservation Nat :=
+def delayedEvaluator (budget : Nat) : ExecutionObservation Nat :=
   if budget < 2 then .resourceExhausted else .returned 42
 
 /-- Resource exhaustion at one registered budget does not entail absence of

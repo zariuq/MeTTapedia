@@ -1,4 +1,6 @@
-import Algorithms.GF.CompiledIR
-import Algorithms.GF.Tokenize
-import Algorithms.GF.CYK
-import Algorithms.GF.Examples.PaperFragment
+module
+
+public import Algorithms.GF.CompiledIR
+public import Algorithms.GF.Tokenize
+public import Algorithms.GF.CYK
+public import Algorithms.GF.Examples.PaperFragment

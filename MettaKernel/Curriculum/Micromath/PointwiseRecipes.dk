@@ -1,0 +1,17 @@
+def same (a : MmEquality.Op) (b : MmEquality.Op) : Type :=
+  MmEquality.holds a b MmEquality.first MmEquality.second.
+
+def refl (a : MmEquality.Op) : same a a := MmEquality.refl a.
+
+def sym (a : MmEquality.Op) (b : MmEquality.Op) (p : same a b) : same b a :=
+  i => j => MmEquality.reverse (a i j) (b i j) (p i j).
+
+def trans (a : MmEquality.Op) (b : MmEquality.Op) (c : MmEquality.Op)
+  (p : same a b) (q : same b c) : same a c :=
+  i => j => P => h => q i j P (p i j P h).
+
+def congr (f : MmEquality.Op) (a : MmEquality.Op) (b : MmEquality.Op)
+  (x : MmEquality.Op) (y : MmEquality.Op) (p : same a b) (q : same x y) :
+  same (MmEquality.compose f a x) (MmEquality.compose f b y) :=
+  i => j => P => h =>
+    q i j (r => P (f (b i j) r)) (p i j (l => P (f l (x i j))) h).

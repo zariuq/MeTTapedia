@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierRealization
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationReadout
-import Mettapedia.CategoryTheory.HigherOrderInternalPredicateQuantifier
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierRealization
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationReadout
+public import Mettapedia.CategoryTheory.HigherOrderInternalPredicateQuantifier
 
 /-!
 # Classifier-built meanings for quantifiers on genuinely generated arrows
@@ -11,6 +13,8 @@ The resulting complete function arrow satisfies the finite diagrams and
 therefore realizes the authored extension. Supplied predicate readouts of
 the actual generated quotient image retain their entire parameter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

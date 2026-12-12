@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SpaceOperationalViewBoundary
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.ReductionChoiceNormalFormBoundary
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SpaceOperationalViewBoundary
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.ReductionChoiceNormalFormBoundary
 
 /-!
 # Quotation/choice specimen for operational space views
@@ -11,6 +13,9 @@ instance of the generic operational-view interface, not a universal space
 taxonomy or activation policy.
 -/
 
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 set_option autoImplicit false

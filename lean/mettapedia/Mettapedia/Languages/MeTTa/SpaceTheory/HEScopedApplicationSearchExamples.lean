@@ -1,7 +1,13 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEApplicationPresentationPort
-import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
-import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEApplicationPresentationPort
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
+public import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HEApplicationPresentationPort
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.HESnapshotExamples
+public meta import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports
+public meta import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
 
 /-!
 # Independent scoped choices from identical incoming frames
@@ -11,6 +17,8 @@ Each frame asks exactly the same question about the next, open operand.
 The choices can be equal or different across these two query occurrences.
 Both answers must reach the same authored application rule.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

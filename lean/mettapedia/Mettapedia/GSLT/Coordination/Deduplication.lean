@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Commits
-import Mathlib.Data.List.Dedup
-import Mathlib.Data.List.Perm.Basic
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Commits
+public import Mathlib.Data.List.Dedup
+public import Mathlib.Data.List.Perm.Basic
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Exactly-once effects from at-least-once delivery
@@ -47,6 +49,8 @@ finished can be
   resource applies each activity once however often it is called (`keyed_rerun_at_most_once`), and
   the rerun can finish the activity (`Controls.keyed_rerun_finishes`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

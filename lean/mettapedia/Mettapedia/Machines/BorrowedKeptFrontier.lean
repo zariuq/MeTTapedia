@@ -1,5 +1,7 @@
-import Mettapedia.Machines.StoredIdAlignment
-import Mettapedia.Machines.MatchIndexProjection
+module
+
+public import Mettapedia.Machines.StoredIdAlignment
+public import Mettapedia.Machines.MatchIndexProjection
 
 /-!
 # Bounded private views of compact stored rows
@@ -19,6 +21,8 @@ representation recognition, scalar equality and source/cancellation scheduling
 remain separate correspondence obligations. Work purses count this adapter's
 head observations and private headers, not semantic source fuel.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.BorrowedKeptFrontier

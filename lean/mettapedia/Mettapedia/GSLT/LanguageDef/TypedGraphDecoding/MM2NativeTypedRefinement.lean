@@ -1,9 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2NativeActionCodec
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2TGADCursorWire
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.TypedFrontier
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2ExecutionProfileWire
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2NativeActionCodec
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2TGADCursorWire
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.TypedFrontier
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2ExecutionProfileWire
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
+public import Mathlib.Tactic
+
+@[expose] public section
 
 /-!
 # Source-derived typed refinement for MM2 native actions
@@ -83,7 +87,7 @@ structure FormSchema where
   arityExact : argumentRoles.length + 1 = totalArity
   deriving Repr
 
-private def roleAtWorkPosition
+def roleAtWorkPosition
     (work : Mettapedia.Languages.ProcessCalculi.MORK.MM2ExecutionProfileWire.WorkShell)
     (position : Nat) : Role :=
   if position = work.locationPosition then .key
@@ -103,7 +107,7 @@ def workSchemaFrom (source : Execution.Presentation) : FormSchema where
 
 def workSchema : FormSchema := workSchemaFrom Execution.source
 
-private def addressedRole
+def addressedRole
     (relation : Cursor.AddressedRelation) (childPosition : Nat) : Role :=
   if childPosition = relation.addressPosition then .key else .atom
 
@@ -212,10 +216,10 @@ theorem schemaFor?_some_exact (name : String) (schema : FormSchema)
   exact ⟨List.mem_of_find?_eq_some found,
     by simpa using List.find?_some found⟩
 
-private def roleExpected (role : Role) : Expected := .atom role
-private def genericArguments (role : Role) (totalArity : Nat) : List Expected :=
+def roleExpected (role : Role) : Expected := .atom role
+def genericArguments (role : Role) (totalArity : Nat) : List Expected :=
   List.replicate (totalArity - 1) (.atom role)
-private def schemaArguments (schema : FormSchema) : List Expected :=
+def schemaArguments (schema : FormSchema) : List Expected :=
   schema.argumentRoles.map roleExpected
 
 /-! ## Declarative source classification -/
@@ -1036,7 +1040,7 @@ theorem derived_program_prefix_non_stranding {symbols : List String}
 
 /-! ## Positive and negative controls -/
 
-private def fixtureSymbols : List String :=
+def fixtureSymbols : List String :=
   ["exec", "location", ",", "g", "step", "worker", "I", "BTM",
     "==", "O", "+", "count", "unknown"]
 
@@ -1160,10 +1164,10 @@ theorem empty_atom_head_remains_data_fixture :
 open Mettapedia.Languages.MeTTa.OSLFCore
 open Mettapedia.Languages.ProcessCalculi.MORK
 
-private def noInputVariables : InputSpec :=
+def noInputVariables : InputSpec :=
   .compat (mkPattern [])
 
-private def inheritedInputVariable : InputSpec :=
+def inheritedInputVariable : InputSpec :=
   .compat (mkPattern [.var "x"])
 
 /-- A variable absent from the input is a lawful output-local binder under
@@ -1221,3 +1225,5 @@ theorem inherited_variable_is_covered_after_match :
 #print axioms inherited_variable_is_covered_after_match
 
 end Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.MM2NativeTypedRefinement
+
+end

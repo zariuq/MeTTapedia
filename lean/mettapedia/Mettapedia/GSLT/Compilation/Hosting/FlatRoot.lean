@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.RootRewritesOnTheStep
-import Mettapedia.GSLT.Compilation.Hosting.Measures
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.Branching
+module
+
+public import Mettapedia.GSLT.Compilation.RootRewritesOnTheStep
+public import Mettapedia.GSLT.Compilation.Hosting.Measures
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.Branching
 
 /-!
 # Flat root rewriting, hosted strictly
@@ -32,6 +34,9 @@ successor relation of `RuleSyntax.step` over rows with unknowns). The second is 
 The hosting relation is inhabited at every term (`stepWeak_rowState`); the strictness measure has its negative control
 in `Hosting.Measures` (`StrictControls.strict_controls`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -149,11 +154,11 @@ theorem step_fired (compiled : compile language = .ok schemas) {a b : Pattern} {
 /-! ## Footprint -/
 
 /-- An admitted firing of a one-row rule takes one occurrence and reads none. -/
-theorem taken_single {s : SState ℕ} (g : Firing ℕ E {r | r ∈ rootRules schemas} s.frame)
+theorem taken_single {s : SState ℕ} (g : Firing ℕ E (RuleSyntax.Program.ofList (rootRules schemas)) s.frame)
     (admitted : (schematicStep ℕ (rootRules schemas)).Admits (s := s) g) :
     ∃ o, g.selection.taken = [o] ∧ g.selection.read = [] ∧ o ∈ s.present := by
   obtain ⟨-, ⟨-, -, takeLength, readLength, -, -⟩, enabled, -⟩ := (admits_iff g).mp admitted
-  have member : g.rule ∈ rootRules schemas := g.member
+  have member : g.rule ∈ rootRules schemas := RuleSyntax.Program.mem_ofList.mp g.member
   obtain ⟨p, -, ruleIs⟩ := List.mem_map.mp member
   rw [← ruleIs] at takeLength readLength
   obtain ⟨o, takenIs⟩ : ∃ o, g.selection.taken = [o] :=
@@ -175,7 +180,7 @@ theorem card_present (compiled : compile language = .ok schemas) {a : Pattern} {
 
 /-- **The footprint of every admitted firing at a hosting state is the whole configuration**, its one row. -/
 theorem footprint_eq_present (compiled : compile language = .ok schemas) {a : Pattern} {s : SState ℕ}
-    (related : (stepWeak relEnv compiled).related a s) (g : Firing ℕ E {r | r ∈ rootRules schemas} s.frame)
+    (related : (stepWeak relEnv compiled).related a s) (g : Firing ℕ E (RuleSyntax.Program.ofList (rootRules schemas)) s.frame)
     (admitted : (schematicStep ℕ (rootRules schemas)).Admits (s := s) g) :
     footprint (schematicStep ℕ (rootRules schemas)).toStep g = s.present ∧ s.present.card = 1 := by
   have one := card_present compiled related
@@ -191,7 +196,7 @@ theorem footprint_eq_present (compiled : compile language = .ok schemas) {a : Pa
 
 /-- **Two firings at a hosting state conflict**: neither is admitted after the other, since both take the one row. -/
 theorem firings_conflict (compiled : compile language = .ok schemas) {a : Pattern} {s : SState ℕ}
-    (related : (stepWeak relEnv compiled).related a s) (f g : Firing ℕ E {r | r ∈ rootRules schemas} s.frame)
+    (related : (stepWeak relEnv compiled).related a s) (f g : Firing ℕ E (RuleSyntax.Program.ofList (rootRules schemas)) s.frame)
     (admittedF : (schematicStep ℕ (rootRules schemas)).Admits (s := s) f)
     (admittedG : (schematicStep ℕ (rootRules schemas)).Admits (s := s) g) :
     ¬ AdmittedAfter (s := s) (schematicStep ℕ (rootRules schemas)).toStep f g := by
@@ -269,7 +274,7 @@ theorem choice_hosted (relEnv : RelationEnv) :
     ∃ schemas, ∃ compiled : compile choice = .ok schemas, Strict (stepWeak relEnv compiled) ∧
       ∀ (first second : Pattern) (s : SState ℕ),
         (stepWeak relEnv compiled).related (.apply "Choose" [first, second]) s →
-        ∀ f g : Firing ℕ E {r | r ∈ rootRules schemas} s.frame,
+        ∀ f g : Firing ℕ E (RuleSyntax.Program.ofList (rootRules schemas)) s.frame,
           (schematicStep ℕ (rootRules schemas)).Admits (s := s) f →
           (schematicStep ℕ (rootRules schemas)).Admits (s := s) g →
           ¬ AdmittedAfter (s := s) (schematicStep ℕ (rootRules schemas)).toStep f g := by

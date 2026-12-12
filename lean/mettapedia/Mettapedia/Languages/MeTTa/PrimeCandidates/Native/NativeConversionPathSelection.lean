@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.EntryModeSelection
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeIndexedFamilyAdmittedFlow
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.EntryModeSelection
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeIndexedFamilyAdmittedFlow
 
 /-!
 # Request-local Capability selection for complete conversion kernels
@@ -22,6 +24,9 @@ does not impose a global numeric tier on SemanticService's four entry modes.
 
 Formerly `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeConversionPathNIKSelection`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

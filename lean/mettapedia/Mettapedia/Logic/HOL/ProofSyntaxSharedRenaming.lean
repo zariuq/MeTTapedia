@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ProofSyntaxConstantSubstitution
+module
+
+public import Mettapedia.Logic.HOL.ProofSyntaxConstantSubstitution
 
 /-!
 # Renaming with a shared target hypothesis list
@@ -6,6 +8,8 @@ import Mettapedia.Logic.HOL.ProofSyntaxConstantSubstitution
 The target list is computed once per scope and passed through all non-binder
 rules. The resulting retained proof is exactly the existing renaming.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Logic.HOL.ProofSyntax

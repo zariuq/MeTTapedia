@@ -1,9 +1,13 @@
-import Mettapedia.Computability.PNP.ProductSuccessKpolyBridgeObstructionCore
+module
+
+public import Mettapedia.Computability.PNP.ProductSuccessKpolyBridgeObstructionCore
 /-!
 # P vs NP crux: product/fielded bridge equivalences
 
 Equivalence theorems identifying product-bound-only and fielded-switching-only bridges with the finite-image obligations they must actually provide.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

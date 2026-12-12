@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramTranslation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramTranslation
 
 /-!
 # The source core of expression execution, and its rules
@@ -24,6 +26,9 @@ definition and leaves a citation of the version it used.
 **Its rules** are a family of schemas (`schema`), well formed (`schema_wellFormed`), and they
 present the reference semantics exactly (`step_iff_rewrites`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -152,13 +157,13 @@ inductive RuleName where
 section Patterns
 
 
-private def x0 : Pat := .var 0
-private def x1 : Pat := .var 1
-private def x2 : Pat := .var 2
-private def x3 : Pat := .var 3
-private def x4 : Pat := .var 4
-private def x5 : Pat := .var 5
-private def x6 : Pat := .var 6
+def x0 : Pat := .var 0
+def x1 : Pat := .var 1
+def x2 : Pat := .var 2
+def x3 : Pat := .var 3
+def x4 : Pat := .var 4
+def x5 : Pat := .var 5
+def x6 : Pat := .var 6
 
 /-- **The rules as schemas**: take patterns, read patterns and made terms. -/
 def schema : RuleName → Schema

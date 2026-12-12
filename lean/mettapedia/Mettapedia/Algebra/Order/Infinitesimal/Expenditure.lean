@@ -1,4 +1,6 @@
-import Mettapedia.Algebra.Order.Infinitesimal.LevelSeries
+module
+
+public import Mettapedia.Algebra.Order.Infinitesimal.LevelSeries
 
 /-!
 # Expenditure at several scales
@@ -28,6 +30,8 @@ property a hard constraint should have and a penalty term does not.
 `Expenditure` is deliberately *not* given a subtraction. Refunds, rebates and
 credit belong to the signed side and must be carried separately.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedInputQueries
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedPrimitiveAnswers
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorOutputQuery
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedInputQueries
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedPrimitiveAnswers
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorOutputQuery
 
 /-! The actual ComputePrimitive row reads its two inputs and matches the
 cached answer into its output capture. Source result consumption composes
 with this query, preserving values, faults and the continuation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

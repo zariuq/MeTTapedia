@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointPartAdmission
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FreshExchangeAdmission
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointPartAdmission
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FreshExchangeAdmission
 
 /-! # Open addressed requests as ordinary rule reads, checks and tells
 A variable at a specified port of a selected pattern is a capture only
@@ -7,6 +9,9 @@ after opening. Matching the input, unlike a bare path, can supply a
 constructor that the entry knowledge alone did not determine. The proof
 uses the actual selected input equations, not a local matcher that is
 allowed to instantiate the same state variable differently for each port. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FiringPartRequests
 open Mettapedia.Logic.LP PrincipalPart JointPartRequests
 open OneFrame (frames Terms)

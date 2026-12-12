@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.Group.Nat.Defs
-import Mathlib.Computability.Halting
-import Mathlib.Data.Fintype.Basic
-import Mettapedia.GSLT.Core.GSLT
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mathlib.Algebra.Group.Defs
+public import Mathlib.Algebra.Group.Nat.Defs
+public import Mathlib.Computability.Halting
+public import Mathlib.Data.Fintype.Basic
+public import Mettapedia.GSLT.Core.GSLT
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Certificate replay and kernel authority
@@ -31,6 +33,8 @@ Infinitary claims require an additional, orthogonal global condition.  The
 CertificateGSLT recurrent-trace development supplies the concrete Buechi instance;
 cyclic local replay alone is deliberately not treated as authority here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.KernelAuthority
 
@@ -1076,14 +1080,14 @@ def ExplicitCertificate.depth
   | .base _ => 0
   | .convert _ prior _ => prior.depth + 1
 
-private def evidenceTheory : Theory Bool where
+def evidenceTheory : Theory Bool where
   axioms := fun judgment => judgment = false
   conversion := fun source target => source = false /\ target = true
 
-private def evidenceAxiomChecker : Checker Bool Unit where
+def evidenceAxiomChecker : Checker Bool Unit where
   check := fun judgment _ => decide (judgment = false)
 
-private def evidenceConversionChecker : Checker (ConversionClaim Bool) Bool where
+def evidenceConversionChecker : Checker (ConversionClaim Bool) Bool where
   check := fun claim _ => decide (claim.source = false /\ claim.target = true)
 
 private theorem evidenceAxiomChecker_authority :
@@ -1121,7 +1125,7 @@ private theorem evidenceExplicitChecker_authority :
   explicitChecker_authority evidenceAxiomChecker_authority
     evidenceConversionChecker_authority
 
-private def evidenceCertificate (evidence : Bool) :
+def evidenceCertificate (evidence : Bool) :
     ExplicitCertificate Bool Unit Bool :=
   .convert false (.base ()) evidence
 
@@ -1170,10 +1174,10 @@ def ExplicitCertificate.valuation
   | .convert _ prior evidence =>
       prior.valuation axiomValue conversionValue + conversionValue evidence
 
-private def evidenceCost : ExplicitCertificate Bool Unit Bool -> Nat :=
+def evidenceCost : ExplicitCertificate Bool Unit Bool -> Nat :=
   ExplicitCertificate.valuation (fun _ => 0) (fun evidence => if evidence then 1 else 0)
 
-private theorem evidenceCosts_differ :
+theorem evidenceCosts_differ :
     evidenceCost (evidenceCertificate false) ≠
       evidenceCost (evidenceCertificate true) := by
   decide
@@ -1205,10 +1209,10 @@ private def successorTheory : Theory Nat where
   axioms := fun judgment => judgment = 0
   conversion := fun source target => target = source + 1
 
-private def successorAxiomChecker : Checker Nat Unit where
+def successorAxiomChecker : Checker Nat Unit where
   check := fun judgment _ => decide (judgment = 0)
 
-private def successorConversionChecker : Checker (ConversionClaim Nat) Unit where
+def successorConversionChecker : Checker (ConversionClaim Nat) Unit where
   check := fun claim _ => decide (claim.target = claim.source + 1)
 
 /-- The certificate for `n` has exactly `n` conversion nodes. -/

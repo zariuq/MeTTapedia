@@ -1,4 +1,6 @@
-import Mettapedia.QuantumTheory.YangMills.RGBootstrapSlack
+module
+
+public import Mettapedia.QuantumTheory.YangMills.RGBootstrapSlack
 
 /-!
 # RG bootstrap slack regression checks
@@ -8,6 +10,8 @@ linear-vs-bootstrap least-depth separation at `dmax = 15`, and the concrete
 closure at the advertised constants.  Axiom audits are guarded so any future
 `sorry` or extra axiom fails the build.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

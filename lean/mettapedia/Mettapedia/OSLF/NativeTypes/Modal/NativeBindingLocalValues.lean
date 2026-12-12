@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingTypedBodies
-import Mettapedia.OSLF.NativeTypes.Modal.NativeAuthoredEventPresheaf
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingTypedBodies
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeAuthoredEventPresheaf
 
 /-!
 # Independently typed contextual values as actual native carrier points
@@ -9,6 +11,9 @@ Its type and the complete decoded native carrier spine are checked from
 authored data. The source value becomes a point of the genuine presheaf
 function carrier through the earned binding-body equivalence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -158,7 +163,8 @@ def wrappedSource {dependencies : List TypeExpr} {expected : TypeExpr} {carrier 
     have typedOriginal : HasType language FreeTypeContext.empty
         (bound shape.scope ++ bound ambient) value.val expected := by
       simpa only [shape.dependencyContext] using typed
-    have wrapped := wrap_typed shape.scope.reverse
+    have wrapped := wrap_typed (language := language) shape.scope.reverse
+      (expected := expected) (ambient := ambient) (body := value.val)
       (by simpa only [List.reverse_reverse, bound,
         Mettapedia.GSLT.Poly.BindingLanguage.typeContext, List.map_append] using typedOriginal)
     simpa only [shape.dependencyContext, bound, Mettapedia.GSLT.Poly.BindingLanguage.typeContext,

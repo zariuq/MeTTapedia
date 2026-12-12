@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.SortedABTRenaming
+module
+
+public import Mettapedia.GSLT.LanguageDef.SortedABTRenaming
 
 /-!
 # Simultaneous substitution across sorted binding scopes
@@ -13,6 +15,8 @@ establish a typing judgment, operational adequacy, or a first-class CBPV source
 calculus. In particular, ordinary suspension and memoized Need references are
 not identified by substitution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

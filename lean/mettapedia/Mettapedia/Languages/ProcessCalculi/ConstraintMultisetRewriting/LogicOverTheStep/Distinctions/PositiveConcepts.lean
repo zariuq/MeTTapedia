@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.StepConcepts
-import Mettapedia.GSLT.Core.StepFree
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.StepConcepts
+public import Mettapedia.GSLT.Core.StepFree
 
 /-!
 # The positive fragment: a preorder, read through its symmetric apartness
@@ -25,6 +27,8 @@ With `StepConcepts.endless_control`, three lenses on states have strictly increa
 positive formulas, finitary formulas, and infinitary formulas, whose types are the classes closed
 under bisimilarity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -126,7 +130,10 @@ def simulated : List (Fin 4 × Fin 4) := [(0, 1), (1, 0), (2, 2), (3, 3), (3, 2)
 
 theorem simulated_forth : ∀ a b : Fin 4, (a, b) ∈ simulated → ∀ a', (a, a') ∈ edges →
     ∃ b', (b, b') ∈ edges ∧ (a', b') ∈ simulated := by
-  decide
+  intro a b related a' step
+  simp only [simulated, edges, List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false] at related step ⊢
+  rcases related with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+    rcases step with ⟨_, rfl⟩ | ⟨_, rfl⟩ | ⟨_, rfl⟩ | ⟨_, rfl⟩ <;> simp_all
 
 theorem isSimulation : branching.IsSimulation fun a b => (a, b) ∈ simulated :=
   ⟨fun a b related _ a' step => simulated_forth a b related a' step, fun _ _ _ atom => atom.elim⟩

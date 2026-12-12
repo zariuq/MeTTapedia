@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamedSpaces
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamedSpaces
 
 /-!
 # Authority by possession of space names
@@ -51,6 +53,8 @@ store; it covers the names written in the terms and the names their variables ar
 * Reach with and without a capability message: `NamedSpacesControls` (`message_gives_reach`,
   `no_message_no_reach`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

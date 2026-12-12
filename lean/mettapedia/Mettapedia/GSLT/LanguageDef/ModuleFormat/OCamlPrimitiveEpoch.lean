@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveRowTyping
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderMeaning
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveRowTyping
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderMeaning
 
 /-! A source-authorized primitive answer extends the typed provider without
 changing compiled rows or earlier row positions, and preserves both source
 meaning invariants.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

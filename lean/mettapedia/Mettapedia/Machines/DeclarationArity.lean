@@ -1,7 +1,9 @@
-import Batteries.Data.List.Perm
-import Mathlib.Data.List.Dedup
-import Mathlib.Tactic.Ring
-import Mettapedia.Machines.RegisteredArity
+module
+
+public import Batteries.Data.List.Perm
+public import Mathlib.Data.List.Dedup
+public import Mathlib.Tactic.Ring
+public import Mettapedia.Machines.RegisteredArity
 
 /-!
 # Which declarations govern a typed PeTTa call
@@ -77,6 +79,8 @@ and on CeTTa's PeTTa lane (Opt and main, both equation routes) on
 2026-11-19.  The model has first-order arguments, one value per argument, and
 no errors other than over-application.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -514,13 +518,13 @@ theorem monotone_in_declarations (R : Rule) (hR : R = .exact ∨ R = .atLeast) (
       · simp only [h]; exact ⟨List.Subperm.refl _, le_rfl⟩
       · have hne' : (d :: eligible R .call args.length (declsOf D f)).dedup ≠ [] := by
           rw [Ne, List.dedup_eq_nil]; simp
-        rw [h, if_neg hne, if_neg hne']
+        rw [h, ite_eq_right hne, ite_eq_right hne']
         exact sum_map_dedup_cons _ _ _
   | partialApp =>
       rw [hkind] at htyped
       rcases eligible_declsOf_cons R hR .partialApp args.length d D f with h | h
       · simp only [h]; exact ⟨List.Subperm.refl _, le_rfl⟩
-      · simp only [if_neg htyped, h, List.cons_ne_nil, if_false]
+      · simp only [ite_eq_right htyped, h, List.cons_ne_nil, ite_false]
         cases pa with
         | perDeclaration => exact sum_map_dedup_cons _ _ _
         | perPlan => simp only [List.map_cons]; exact sum_map_dedup_cons _ _ _
@@ -608,13 +612,13 @@ theorem apply_congr_members (S : Semantics) (E : List Eqn) (D₁ D₂ : List Dec
           (eligible R .call args.length (declsOf D₂ f)).dedup = [] := by
         simp only [List.dedup_eq_nil]; exact hm.eq_nil_iff
       by_cases h₂ : (eligible R .call args.length (declsOf D₂ f)).dedup = []
-      · rw [if_pos (hnil.mpr h₂), if_pos h₂]; exact ⟨List.Perm.refl _, rfl⟩
-      · rw [if_neg (mt hnil.mp h₂), if_neg h₂]; exact sum_perm _ hm.dedup_perm
+      · rw [ite_eq_left (hnil.mpr h₂), ite_eq_left h₂]; exact ⟨List.Perm.refl _, rfl⟩
+      · rw [ite_eq_right (mt hnil.mp h₂), ite_eq_right h₂]; exact sum_perm _ hm.dedup_perm
   | partialApp =>
       have hm := eligible_sameMembers R .partialApp args.length hd
       by_cases h₂ : eligible R .partialApp args.length (declsOf D₂ f) = []
-      · rw [if_pos (hm.eq_nil_iff.mpr h₂), if_pos h₂]; exact ⟨List.Perm.refl _, rfl⟩
-      · rw [if_neg (mt hm.eq_nil_iff.mp h₂), if_neg h₂]
+      · rw [ite_eq_left (hm.eq_nil_iff.mpr h₂), ite_eq_left h₂]; exact ⟨List.Perm.refl _, rfl⟩
+      · rw [ite_eq_right (mt hm.eq_nil_iff.mp h₂), ite_eq_right h₂]
         cases pa with
         | perDeclaration => exact sum_perm _ hm.dedup_perm
         | perPlan => exact sum_perm _ (hm.map _).dedup_perm
@@ -646,7 +650,7 @@ theorem kind_one_arity (E : List Eqn) (f m n : ℕ) (he : ∀ e ∈ E, e.name = 
     constructor
     · rintro ⟨a, ha, hlt⟩; rwa [(hmem a).mp ha] at hlt
     · intro hlt; exact ⟨m, (hmem m).mpr rfl, hlt⟩
-  simp only [hreg, hmem n, hlarger, hne, Bool.true_eq_false, false_and, if_false, or_false]
+  simp only [hreg, hmem n, hlarger, hne, Bool.true_eq_false, false_and, ite_false, or_false]
 
 /-- When every declaration of a call is of its arity, or every declaration of a
 partial application is longer, every rule lets all of them govern it. -/
@@ -684,7 +688,7 @@ theorem rules_agree_on_one_arity (pa : PartialAlternatives) (c : Bool) (E : List
     split_ifs with hdecl
     · simp only [Bool.and_eq_true, List.any_eq_true, decide_eq_true_eq] at hdecl
       obtain ⟨-, d, hdD, hda⟩ := hdecl
-      rw [hkind, if_pos (hda ▸ hd d hdD)]
+      rw [hkind, ite_eq_left (hda ▸ hd d hdD)]
     · rfl
   unfold apply
   simp only [happ]
@@ -762,7 +766,7 @@ theorem deliver_values {ts : List Ty} {as : List Arg} {vs : List Item} {w : ℕ}
           rw [deliver_cons] at h
           split_ifs at h with hadm
           · obtain ⟨vs', hd, rfl⟩ := Option.map_eq_some_iff.mp (Prod.mk.inj h).1
-            rw [List.map_cons, deliver_cons, pick_ofItem, cost_ofItem, if_pos hadm,
+            rw [List.map_cons, deliver_cons, pick_ofItem, cost_ofItem, ite_eq_left hadm,
               ih (Prod.ext hd rfl)]
             rfl
           · exact absurd (Prod.mk.inj h).1 (by simp)
@@ -837,7 +841,7 @@ theorem deliver_append_some (ts : List Ty) (as bs : List Arg) {vs : List Item} {
           split_ifs at h with hadm
           · obtain ⟨vs', hd, rfl⟩ := Option.map_eq_some_iff.mp (Prod.mk.inj h).1
             have hw := (Prod.mk.inj h).2
-            rw [List.cons_append, deliver_cons, if_pos hadm,
+            rw [List.cons_append, deliver_cons, ite_eq_left hadm,
               ih ts (Prod.ext hd rfl), ← hw]
             cases (deliver (ts.drop as.length) bs).1 <;> simp [Nat.add_assoc]
           · exact absurd (Prod.mk.inj h).1 (by simp)
@@ -1006,13 +1010,13 @@ theorem exactPerPlan_completion (E : List Eqn) (D : List Decl) (f : ℕ) (as bs 
             intro d hd
             rw [typedCall_refused E f d as bs (by rw [htake d hd, hdp]), htake d hd, hdp]
           have hpstep : apply exactPerPlan ⟨E, D⟩ f as = ([], w) := by
-            rw [hstep, if_neg hLne, hplans, List.map_cons, List.map_nil, Run.sum_singleton]
+            rw [hstep, ite_eq_right hLne, hplans, List.map_cons, List.map_nil, Run.sum_singleton]
             unfold typedPartial
             rw [hdp]
           have hthrough : throughVariable exactPerPlan ⟨E, D⟩ f as bs = ([], w) := by
             rw [throughVariable_eq, hpstep]
             rfl
-          rw [hthrough, hfull, if_neg hMne, sum_map_refused _ _ _ hrefused]
+          rw [hthrough, hfull, ite_eq_right hMne, sum_map_refused _ _ _ hrefused]
           refine ⟨rfl, fun hw => ?_⟩
           rcases hw with hp | h1
           · rw [hpure hp]; simp
@@ -1024,7 +1028,7 @@ theorem exactPerPlan_completion (E : List Eqn) (D : List Decl) (f : ℕ) (as bs 
                 fun d => typedCall E f d (vs.map Arg.ofItem ++ bs)) := by
             have h := apply_proposed_call E D f (vs.map Arg.ofItem ++ bs)
               (by rw [List.length_append, List.length_map, hvs]; exact hcall)
-            rw [List.length_append, List.length_map, hvs, if_neg hMne] at h
+            rw [List.length_append, List.length_map, hvs, ite_eq_right hMne] at h
             exact h
           have hvals : ∀ d ∈ (eligible .exact .call (as.length + bs.length) (declsOf D f)).dedup,
               (typedCall E f d (vs.map Arg.ofItem ++ bs)).1 = (typedCall E f d (as ++ bs)).1 ∧
@@ -1033,7 +1037,7 @@ theorem exactPerPlan_completion (E : List Eqn) (D : List Decl) (f : ℕ) (as bs 
             intro d hd
             exact typedCall_values E f d as bs (by rw [htake d hd, hdp])
           have hpstep : apply exactPerPlan ⟨E, D⟩ f as = ([.partialApp f vs], w) := by
-            rw [hstep, if_neg hLne, hplans, List.map_cons, List.map_nil, Run.sum_singleton]
+            rw [hstep, ite_eq_right hLne, hplans, List.map_cons, List.map_nil, Run.sum_singleton]
             unfold typedPartial
             rw [hdp]
             rfl
@@ -1042,7 +1046,7 @@ theorem exactPerPlan_completion (E : List Eqn) (D : List Decl) (f : ℕ) (as bs 
                 w + (apply exactPerPlan ⟨E, D⟩ f (vs.map Arg.ofItem ++ bs)).2) := by
             rw [throughVariable_eq, hpstep, List.map_cons, List.map_nil, Run.sum_singleton]
             rfl
-          rw [hthrough, hcomp, hfull, if_neg hMne]
+          rw [hthrough, hcomp, hfull, ite_eq_right hMne]
           refine ⟨sum_map_fst_congr _ _ _ fun d hd => (hvals d hd).1, fun hw => ?_⟩
           rw [sum_map_snd_shift _ _ _ w fun d hd => (hvals d hd).2]
           rcases hw with hp | h1
@@ -1059,10 +1063,10 @@ theorem exactPerPlan_completion (E : List Eqn) (D : List Decl) (f : ℕ) (as bs 
       have := hall d hd; omega
     have hcomp := apply_proposed_call E D f ((as.map Arg.value).map Arg.ofItem ++ bs)
       (by rw [List.length_append, List.length_map, List.length_map]; exact hcall)
-    rw [List.length_append, List.length_map, List.length_map, if_pos hM] at hcomp
+    rw [List.length_append, List.length_map, List.length_map, ite_eq_left hM] at hcomp
     have hpstep : apply exactPerPlan ⟨E, D⟩ f as =
         ([.partialApp f (as.map Arg.value)], (as.map Arg.writes).sum) := by
-      rw [hstep, if_pos hL]
+      rw [hstep, ite_eq_left hL]
     have hthrough : throughVariable exactPerPlan ⟨E, D⟩ f as bs =
         ((apply exactPerPlan ⟨E, D⟩ f ((as.map Arg.value).map Arg.ofItem ++ bs)).1,
           (as.map Arg.writes).sum +
@@ -1079,7 +1083,7 @@ theorem exactPerPlan_completion (E : List Eqn) (D : List Decl) (f : ℕ) (as bs 
     have hw : (((as.map Arg.value).map Arg.ofItem ++ bs).map Arg.writes).sum =
         (bs.map Arg.writes).sum := by
       rw [List.map_append, List.sum_append, hw0, Nat.zero_add]
-    rw [hthrough, hcomp, hfull, if_pos hM]
+    rw [hthrough, hcomp, hfull, ite_eq_left hM]
     unfold untypedCall
     rw [hv, hw]
     refine ⟨rfl, fun _ => ?_⟩

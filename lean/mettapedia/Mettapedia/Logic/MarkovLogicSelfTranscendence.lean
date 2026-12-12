@@ -1,4 +1,6 @@
-import Mettapedia.Logic.MarkovLogicIndividuation
+module
+
+public import Mettapedia.Logic.MarkovLogicIndividuation
 
 /-!
 # Self-Transcendence: Coherent Growth of Individuated Subsystems
@@ -40,6 +42,9 @@ p-bits and non-dual motivational architecture.
 - B. Goertzel, *Evolving Deeply Ethical and Joyously Conscious AGI
   Systems via Paraconsistency and Nonlinear Resonance*, 2026.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicSelfTranscendence
 

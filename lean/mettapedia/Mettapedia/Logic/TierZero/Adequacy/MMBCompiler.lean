@@ -1,9 +1,13 @@
-import Mettapedia.Logic.TierZero.Adequacy.MMBTransport
-import Mettapedia.Languages.MM0.Formats.MMB.HeapGrowth
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MMBTransport
+public import Mettapedia.Languages.MM0.Formats.MMB.HeapGrowth
 
 /-! Correctness of the MMB compiler on its concrete proof graphs. Heap
 addresses keep the row that published the original cell; the linear
 execution dependency and the heap dependency may both cite earlier rows. -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.TierZero.Adequacy.MMBTransport
 open Mettapedia.Languages.MM0.Formats.MMB

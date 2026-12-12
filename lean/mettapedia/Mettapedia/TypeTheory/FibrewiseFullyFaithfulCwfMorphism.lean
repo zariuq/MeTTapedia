@@ -1,8 +1,10 @@
-import Mathlib.CategoryTheory.Functor.FullyFaithful
-import Mettapedia.GSLT.Core.ContextualProfileInclusions
-import Mettapedia.TypeTheory.ContextualProductComparison
-import Mettapedia.TypeTheory.ContextualSumComparison
-import Mettapedia.TypeTheory.DependentFunctionComparison
+module
+
+public import Mathlib.CategoryTheory.Functor.FullyFaithful
+public import Mettapedia.GSLT.Core.ContextualProfileInclusions
+public import Mettapedia.TypeTheory.ContextualProductComparison
+public import Mettapedia.TypeTheory.ContextualSumComparison
+public import Mettapedia.TypeTheory.DependentFunctionComparison
 
 /-!
 # Fibrewise fully faithful morphisms of contextual models
@@ -19,6 +21,8 @@ agree with dependent Pi and Sigma on that image, and genuinely varying
 families remain outside it.  Function extensionality is still an independent
 axis, so the embedding does not choose an equality discipline.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

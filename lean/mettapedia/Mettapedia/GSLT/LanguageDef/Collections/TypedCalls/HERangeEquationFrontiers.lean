@@ -1,12 +1,20 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceProgram
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceProgram
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEAliasExplicitFrames
 
 /-!
 # Complete equation frontiers for the authored range and empty calls
 
 Every physical row of the source slice is accounted for. Fixed differing
 heads cannot become matches by freshening, substitution or caller merging.
-The empty case is an authored equation with an ordinary stopped return.
+The empty case is an authored equation with an ordinary stopped return. Its
+result frame holds the caller's record as HE keeps it (`explicitFrame`: a
+bare-variable value becomes an equality), with the caller's environment and
+reads.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -18,6 +26,7 @@ open Spec.Eval Spec.Eval.Completed Spec.Eval.Steps
 open Spec.Type.Presentation Spec.Type.RuntimeRefinement Spec.Bindings.ScopeObservation
 open Spec.Match.Merge
 open HERangeSourceProgram (space emptyPattern emptyRule)
+open HEAliasExplicitFrames (explicitFrame explicit_read)
 
 theorem annotation_irrelevant (live : List Atom) (query : Atom) (before : Bindings)
     (position : Nat) (subject type : Atom) :
@@ -38,7 +47,7 @@ theorem different_head_miss (live : List Atom) (before : Bindings) (position : N
   intro otherPattern otherBody variant matched output candidate
   obtain ⟨rename, _, renamed, _, _⟩ := variant
   have shape := EquationFreshening.alphaRename_eq renamed
-  obtain ⟨valuation, model⟩ := candidate.2.2
+  obtain ⟨valuation, model⟩ := candidate.2.model
   have equal := ((UnifyCandidateRel.solutions ⟨matched, candidate.1, candidate.2⟩ valuation).mp model).1
   rw [shape] at equal
   have heads := congrArg (fun atom : Atom => match atom with
@@ -57,18 +66,18 @@ theorem empty_alpha (live : List Atom) (before : Bindings) :
     simp [TypeSubst.typeVars] at used
 
 def emptyWork (before : Frame) : EquationWork :=
-  ⟨7, emptyPattern, .symbol "Empty", emptyPattern, .symbol "Empty", before.bindings⟩
+  ⟨7, emptyPattern, .symbol "Empty", emptyPattern, .symbol "Empty", (explicitFrame before).bindings⟩
 
 theorem empty_frontier (live : List Atom) (before : Frame) :
     EquationFrontierRel space live emptyPattern before.bindings [emptyWork before] := by
   have matching : MatchRel equalityGroundedSemantic emptyPattern emptyPattern Bindings.empty :=
     .expression (.cons (.symSym "empty" semanticLoopFree_empty)
       (.mk (by simp [constraints, Bindings.empty]) .nil) .nil) semanticLoopFree_empty
-  have merged : LogicalMergeRel Bindings.empty before.bindings before.bindings :=
-    ⟨BindingSourceAgreement.refl _, before.certified.satisfiable⟩
+  have merged : HEMergeRel Bindings.empty before.bindings (explicitFrame before).bindings :=
+    HEMergeRel.empty_left before.certified.satisfiable
   have hit : EquationRowResultsRel live emptyPattern before.bindings 7 emptyRule [emptyWork before] :=
-    .hit 7 emptyPattern (.symbol "Empty") emptyPattern (.symbol "Empty") Bindings.empty before.bindings
-      (empty_alpha live before.bindings) matching merged
+    .hit 7 emptyPattern (.symbol "Empty") emptyPattern (.symbol "Empty") Bindings.empty
+      (explicitFrame before).bindings (empty_alpha live before.bindings) matching merged
   have scanned : EquationFrontierRel space live emptyPattern before.bindings
       ([[], [], [], [], [], [], [], [emptyWork before]] : List (List EquationWork)).flatten := by
     apply EquationFrontierRel.completed
@@ -91,24 +100,27 @@ theorem empty_call_from_frontier {World : Type} (current : WorldEnvironment Spac
     (label : Space) (world : World) (policy : Policy) (before : Frame)
     (live : List Atom) (scope : List String) (expected : Atom) (work : EquationWork)
     (frontier : EquationFrontierRel (current.view world label) (expected :: live) emptyPattern before.bindings [work])
-    (pattern : work.pattern = emptyPattern) (body : work.body = .symbol "Empty") (bindings : work.bindings = before.bindings)
+    (pattern : work.pattern = emptyPattern) (body : work.body = .symbol "Empty")
+    (bindings : work.bindings = (explicitFrame before).bindings)
     (owned : NonGroundedCallRel current.dispatch emptyCall.erase) :
     Stateful.CallRel current label world live scope emptyCall expected before
-      [(.symbol "Empty", before)] world (policy := policy) := by
-  have read : before.read policy (.symbol "Empty") = .symbol "Empty" := by simp [Frame.read, Entry.Value.substitute]
+      [(.symbol "Empty", explicitFrame before)] world (policy := policy) := by
+  have read : (explicitFrame before).read policy (.symbol "Empty") = .symbol "Empty" := by
+    simp [explicit_read, Frame.read, Entry.Value.substitute]
   have unified : Entry.Value.UnifyRel policy.rebuilding before.environment emptyCall
-      (Entry.Value.ofAtom work.pattern) before.environment := by
+      (Entry.Value.ofAtom work.pattern) (explicitFrame before).environment := by
     rw [pattern]
     exact .ordinary (.identical rfl)
   have producer : Stateful.BoundaryRel current label world (expected :: live) scope
-      (some emptyCall.erase) .producer (before.read policy (Entry.Value.ofAtom work.body)) before
-      [(.symbol "Empty", before)] world (policy := policy) := by
+      (some emptyCall.erase) .producer ((explicitFrame before).read policy (Entry.Value.ofAtom work.body))
+      (explicitFrame before) [(.symbol "Empty", explicitFrame before)] world (policy := policy) := by
     simpa [body, Entry.Value.ofAtom, read] using
       (Stateful.BoundaryRel.producerRaw (environment := current)
-        (value := Entry.Value.symbol "Empty") (frame := before)
+        (value := Entry.Value.symbol "Empty") (frame := explicitFrame before)
         (by simp [FunctionPending, Minimal.IsFunction, Entry.Value.erase]))
   have returned : Stateful.BoundaryBatchRel current label world live scope none
-      (.returned emptyCall expected) [(.symbol "Empty", before)] [(.symbol "Empty", before)] world (policy := policy) := by
+      (.returned emptyCall expected) [(.symbol "Empty", explicitFrame before)]
+      [(.symbol "Empty", explicitFrame before)] world (policy := policy) := by
     apply Stateful.BoundaryBatchRel.single_iff.mpr
     exact .returned (.stopped (by simp [Entry.Value.erase, IsEmptyOrErrorRel, Atom.empty]))
   apply Stateful.CallRel.equations (works := [work])
@@ -123,7 +135,7 @@ theorem empty_call_in (current : WorldEnvironment Space Unit)
     (view : current.view () space = space) (dispatch : current.dispatch = HERangeSourceProgram.dispatch) (policy : Policy) (before : Frame)
     (live : List Atom) (scope : List String) (expected : Atom) :
     Stateful.CallRel (current) space () live scope emptyCall expected before
-      [(.symbol "Empty", before)] () (policy := policy) := by
+      [(.symbol "Empty", explicitFrame before)] () (policy := policy) := by
   apply empty_call_from_frontier current space () policy before live scope expected (emptyWork before)
   · simpa only [view] using empty_frontier (expected :: live) before
   · rfl
@@ -135,7 +147,7 @@ theorem empty_call_in (current : WorldEnvironment Space Unit)
 theorem empty_call (minimal : Minimal.Services) (policy : Policy) (before : Frame)
     (live : List Atom) (scope : List String) (expected : Atom) :
     Stateful.CallRel (HERangeSourceProgram.environment minimal) space () live scope emptyCall expected before
-      [(.symbol "Empty", before)] () (policy := policy) :=
+      [(.symbol "Empty", explicitFrame before)] () (policy := policy) :=
   empty_call_in (HERangeSourceProgram.environment minimal) rfl rfl policy before live scope expected
 
 /-- The authored range call has one actual physical source occurrence in

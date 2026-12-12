@@ -1,9 +1,14 @@
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousMeaning
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousRuleShapes
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousMeaning
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousRuleShapes
 
 /-! Specification meanings of preparation and first-match environment lookup.
 All replacement rows are formed before a theorem rule uses the environment.
 Strict-order witnesses justify skipping an entry; equality never skips it. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.VibeITP.Presentation.SimultaneousPresentation

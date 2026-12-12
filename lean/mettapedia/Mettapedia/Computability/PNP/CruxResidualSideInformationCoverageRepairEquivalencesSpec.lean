@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentialPackagesCore
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentialPackagesSupported
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentialPackagesNoVisiblePairBalancing
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentialPackagesExactSuccess
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentialPackagesCore
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentialPackagesSupported
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentialPackagesNoVisiblePairBalancing
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentialPackagesExactSuccess
 
 /-!
 # PNP residual-side-information repair-equivalence coverage specification
@@ -10,6 +12,8 @@ This file names the reusable subpackages in the residual-side-information
 repair/equivalence layer.  The proof file proves each subcoverage from the
 underlying theorem-backed anchors.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

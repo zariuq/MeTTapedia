@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfInterpretation
 
 /-!
 # Typed source terms and complete native conservativity
@@ -8,6 +10,9 @@ tree. Its parser returns the entire source section. Comprehension recovers
 every native section uniquely as a source term, and equality of parser
 results reflects equality of source terms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

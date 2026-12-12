@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredCommunication
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredCommunication
 
 /-!
 # Exact structural equality of the scoped polyadic presentation
@@ -9,6 +11,8 @@ metavariable substitution, including arbitrary ambient open terms. Scope
 extrusion keeps its frame outside the private binder; exchange reindexes
 both bound positions and retains the ambient context.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

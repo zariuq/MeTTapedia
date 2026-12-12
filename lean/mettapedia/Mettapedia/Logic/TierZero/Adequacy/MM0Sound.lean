@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0Pres
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0Pres
 
 /-!
 # MM0 adequacy, soundness: what the kernel derives, MM0 derives
@@ -16,6 +18,9 @@ and the claim's hypotheses, means what it says in Mettapedia's MM0 kernel (`Good
 unfolding are exactly `FreshDummies`.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.TierZero.Adequacy.MM0
@@ -24,7 +29,7 @@ open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
 open Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings
 open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Sources
 open Mettapedia.Logic.TierZero
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.MM0.Kernel
 
 /-! ## Instantiating judgment patterns -/

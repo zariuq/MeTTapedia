@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.ProgrammableSpaceEvidenceFinite
+module
+
+public import Mettapedia.GSLT.Logic.ProgrammableSpaceEvidenceFinite
 
 /-!
 # Derivations with authored rule occurrences and input origins
@@ -13,6 +15,8 @@ The lists of rule and input occurrences are computed from the derivation itself.
 Origin support removes repeated uses of an origin; neither derivation counts nor
 origin disjointness asserts statistical independence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

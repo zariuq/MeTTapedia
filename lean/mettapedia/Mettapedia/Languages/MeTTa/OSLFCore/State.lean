@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Atomspace
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atomspace
 
 /-!
 # MeTTaCore Interpreter State
@@ -23,6 +25,8 @@ with the independent register rules in `MetaMeTTa`.
 * Meta-MeTTa paper (Meredith, Goertzel, Warrell, Vandervorst)
 * Section 3.3: the input, knowledge, workspace and output registers
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.OSLFCore
 

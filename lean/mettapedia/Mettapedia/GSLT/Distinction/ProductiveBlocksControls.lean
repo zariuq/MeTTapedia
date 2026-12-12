@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
-import Mettapedia.GSLT.Distinction.BlockTransportControls
+module
+
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
+public import Mettapedia.GSLT.Distinction.BlockTransportControls
 
 /-!
 # Controls for productive blocks
@@ -33,6 +35,8 @@ import Mettapedia.GSLT.Distinction.BlockTransportControls
   three forward and one backward; their final observations coincide.  An
   interpreter that spins silently is related to no such checker.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

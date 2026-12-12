@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualSemanticFunctor
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPredicateAction
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualSemanticFunctor
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPredicateAction
 
 /-!
 # Semantic substitution of generated families, sections and predicates
@@ -8,6 +10,9 @@ The independently evaluated ordered substitution commutes with the actual
 source quotient actions. The comparison retains the semantic section and
 its dependent annotation, and acts on definable predicates as well.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

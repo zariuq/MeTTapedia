@@ -1,11 +1,16 @@
-import Mettapedia.Machines.TIsa.X86PlacedRegisterMove
-import Mettapedia.Machines.TIsa.X86PlacedJcc
-import Mettapedia.Machines.TIsa.X86PlacedMemory
-import Mettapedia.Machines.TIsa.X86PreparedLea
-import Mettapedia.Machines.TIsa.X86Bounds
-import Mettapedia.Machines.TIsa.X86FrameCompare
+module
+
+public import Mettapedia.Machines.TIsa.X86PlacedRegisterMove
+public import Mettapedia.Machines.TIsa.X86PlacedJcc
+public import Mettapedia.Machines.TIsa.X86PlacedMemory
+public import Mettapedia.Machines.TIsa.X86PreparedLea
+public import Mettapedia.Machines.TIsa.X86Bounds
+public import Mettapedia.Machines.TIsa.X86FrameCompare
 
 /-! # A checked indexed address in the prepared frame region -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -26,20 +31,20 @@ noncomputable abbrev nativeBase (other : OtherOpcodeHandlers) :=
 noncomputable abbrev handlers (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) :=
   X86PlacedScalar.handlers (nativeBase other) extra
 
-private def extentCode (amount : X86PositiveImmediate.Immediate) : List Nat :=
+def extentCode (amount : X86PositiveImmediate.Immediate) : List Nat :=
   registerCode 0x81 0 15 ++ X86Bounds.little32 (X86PositiveImmediate.immediate32 amount)
-private def compareExtent (displacement : BitVec 32) : List Nat :=
+def compareExtent (displacement : BitVec 32) : List Nat :=
   [0x4c, 0x3b, 0xbf] ++ X86Bounds.little32 displacement
-private abbrev compareLength : List Nat := compareExtent 8
+abbrev compareLength : List Nat := compareExtent 8
 def displacedCode (index : Index) (displacement : Fin 128) : List Nat :=
   [0x4d, 0x8d, 0x44, index.sib.toNat, displacement.val]
 
 def addressCode (index : Index) : List Nat := displacedCode index 0
 
-private def extent (displacement : Fin 128) : X86PositiveImmediate.Immediate :=
+def extent (displacement : Fin 128) : X86PositiveImmediate.Immediate :=
   ⟨displacement.val + 8, by have := displacement.isLt; omega⟩
 
-private def delta (start target : Nat) : BitVec 32 := .ofInt 32 ((target : Int) - start)
+def delta (start target : Nat) : BitVec 32 := .ofInt 32 ((target : Int) - start)
 
 def AccessChecked (image : NativeImage.View) (start reject : Nat) (index : Index) (displacement : Fin 128) : Prop :=
   start + 34 ≤ image.size ∧ reject ≤ image.size ∧

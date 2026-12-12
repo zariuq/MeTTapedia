@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxKpolySampleMajorityFallbackFamilyZeroSample
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolySampleMajorityFallbackFamilyZeroSample
 
 /-!
 # PNP `Kpoly` sample-majority anchors: fallback-family radius covers
 
 Radius-cover and product-budget anchors for structured fallback families with bounded sampled overrides.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

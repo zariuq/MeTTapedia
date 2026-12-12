@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ContextSubstitution
-import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContextSubstitution
+public import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
 
 /-!
 # Authored typing for executable bound-context substitution
@@ -10,6 +12,8 @@ justify this execution step. Here a typed assignment follows the exact bound
 contexts and the same substitution function used by the rule executor.
 Collection rests remain schema names and are not changed by this action.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.WellSorted
 
@@ -122,11 +126,9 @@ theorem matchesParameterRepresentation_substituteBound
   | abstractionNamed binder body type =>
       cases pattern <;>
         simp [MatchesParameterRepresentation, RawSub.substitute]
-      case lambda binderName body => cases binderName <;> simp
   | multiAbstractionNamed binders body type =>
       cases pattern <;>
         simp [MatchesParameterRepresentation, RawSub.substitute]
-      case multiLambda arity binderNames body => cases binderNames <;> simp
 
 mutual
   /-- The executable simultaneous substitution preserves authored typing in

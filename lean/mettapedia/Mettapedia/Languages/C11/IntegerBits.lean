@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.BytePacking
-import Mettapedia.Languages.C11.IntegerConversion
+module
+
+public import Mettapedia.Languages.C11.BytePacking
+public import Mettapedia.Languages.C11.IntegerConversion
 
 /-!
 # C11 integer value-bit and sign-bit interpretation
@@ -17,6 +19,8 @@ effective types and rules that generate/store negative zero belong to the
 object profile. A mathematical zero does not authorize every negative-zero
 operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

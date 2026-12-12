@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.VariableArgumentInstantiation
-import Mettapedia.GSLT.LanguageDef.PartialRenamingInstantiationControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.VariableArgumentInstantiation
+public import Mettapedia.GSLT.LanguageDef.PartialRenamingInstantiationControls
 
 /-!
 # Executable recognition and contextual body recovery controls
@@ -8,6 +10,8 @@ All signatures are derived from the existing occurrence-control LanguageDef.
 Arguments are authored independently of the recognizer. A repeated-variable
 example is both rejected by the injective profile and genuinely instantiable.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.VariableArgumentRecognitionControls
 

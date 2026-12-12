@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingSignature
-import Mathlib.CategoryTheory.Limits.Shapes.IsTerminal
+module
+
+public import Mettapedia.OSLF.Syntax.BindingSignature
+public import Mathlib.CategoryTheory.Limits.Shapes.IsTerminal
 
 /-!
 # Free raw terms for a many-sorted binding signature
@@ -15,6 +17,8 @@ This is the raw binding-syntax universal property. Equations, reductions,
 semantic substitution, and cartesian closure require further structure and
 are not consequences of this theorem alone.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Outcome
-import MettaHyperonFull.Minimal.Interpreter
-import MettaHyperonFull.Proofs.Substitution
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Outcome
+public import MettaHyperonFull.Minimal.Interpreter
+public import MettaHyperonFull.Proofs.Substitution
+
+@[expose] public section
 
 /-!
 # LeaTTa fuel-observability counterexample
@@ -41,16 +45,16 @@ example :
 /-- Negative boundary canary: an ordinary LeaTTa result remains semantic. -/
 example : classifyLeaTTaResult (.sym "a", []) = .semantic (.sym "a", []) := rfl
 
-private def q4LeaEnv : Metta.Minimal.MinEnv :=
+def q4LeaEnv : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT [] []
 
-private def q4LeaStackOverflow : Metta.Atom :=
+def q4LeaStackOverflow : Metta.Atom :=
   .expr [.sym "Error", .sym "a", .sym "StackOverflow"]
 
-private def q4HEStackOverflow : Atom :=
+def q4HEStackOverflow : Atom :=
   .expression [.symbol "Error", .symbol "a", .symbol "StackOverflow"]
 
-private def q4NoHost : Spec.Eval.GroundedDispatch where
+def q4NoHost : Spec.Eval.GroundedDispatch where
   executable := fun _ => False
   outcome := fun _ _ _ => False
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBodyRegionTransport
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypedBodyRun
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBodyRegionTransport
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypedBodyRun
 
 /-!
 # Earned return information at the retained body checkpoint
@@ -9,6 +11,9 @@ service request. Only an actual checkpoint outcome earns the terminal view
 below. The proof derives its return invariant from real preceding operations;
 it assumes neither successful execution nor a body-result equation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

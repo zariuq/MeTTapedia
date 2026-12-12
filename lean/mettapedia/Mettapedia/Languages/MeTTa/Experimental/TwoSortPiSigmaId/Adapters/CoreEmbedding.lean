@@ -1,11 +1,13 @@
-import Mettapedia.Languages.MeTTa.CoreProfile
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.TypedLangDef
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PatternBridge
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Reduction
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Renaming
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Substitution
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.ProfileTheory
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.Languages.MeTTa.CoreProfile
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.TypedLangDef
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PatternBridge
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Reduction
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Renaming
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Substitution
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.ProfileTheory
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # TwoSortPiSigmaId Embedding Into MeTTa Core Profiles
@@ -14,6 +16,9 @@ Contextual quotation of the fixed two-sort calculus (`ScopedTerm`) into the
 MeTTa profile interface. This is an experiment-specific interpretation, not a
 selection of a trusted Prime kernel.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.CoreEmbedding
 
@@ -751,16 +756,16 @@ theorem checkedNoValuesDeclKernelBoundary_closedCommonReduct_profileBridge
         hSig hNone hinst0 hcompat0 hu
     ⟩
 
-private def betaPiOneNestedLamRedex : ScopedTerm 0 :=
+def betaPiOneNestedLamRedex : ScopedTerm 0 :=
   .app (.lam (.lam (.var (Fin.succ (0 : Fin 1))))) .u0
 
-private def betaPiOneNestedLamContractum : ScopedTerm 0 :=
+def betaPiOneNestedLamContractum : ScopedTerm 0 :=
   .lam .u0
 
-private def betaPiTwoNestedLamRedex : ScopedTerm 0 :=
+def betaPiTwoNestedLamRedex : ScopedTerm 0 :=
   .app (.lam (.lam (.lam (.var (Fin.succ (Fin.succ (0 : Fin 1))))))) .u0
 
-private def betaPiTwoNestedLamContractum : ScopedTerm 0 :=
+def betaPiTwoNestedLamContractum : ScopedTerm 0 :=
   .lam (.lam .u0)
 
 /-- Regression: one nested binder in βΠ body still transports to C1. -/

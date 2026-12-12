@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceModalReadouts
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceModalReadouts
 
 /-!
 # Coverage manifests checked against retained execution evidence
@@ -9,6 +11,9 @@ job keys. The checker compares it with an actual retained dependent state
 and runs that state's coverage certificate. A manifest cannot create an
 illicit proof-bearing receipt or change the snapshot to which it applies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

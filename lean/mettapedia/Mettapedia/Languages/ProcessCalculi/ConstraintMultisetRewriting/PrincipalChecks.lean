@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalInterface
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalInterface
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
 
 /-!
 # Principal-answer transport retains check arguments and physical worlds
@@ -13,6 +15,8 @@ A single successful concrete instantiation never proves that universal ask.
 The physical occurrence world remains explicit, including duplicate-valued
 occurrences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCertified
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCertified
 
 /-!
 # Readout cursors on suspended scoped matching
@@ -8,6 +10,8 @@ work. Advancing a cursor distinguishes an actual selected receipt from the
 remaining alternatives. Embedded matching preserves this denotation when the
 consumer has reached the current end of its emitted list.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

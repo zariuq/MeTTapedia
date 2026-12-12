@@ -1,0 +1,6 @@
+(import set_ext ((X set) (Y set)) (=> (sub X Y) (sub Y X) (seq X Y)))
+(import In_ind ((P (to set prop))) (=> (all ((X set)) (=> (all ((y set)) (=> (In y X) (P y))) (P X))) (all ((X set)) (P X))))
+(prove Subq_refl ((X set)) (sub X X) (intro (x h) h))
+(prove set_ext_self ((X set)) (seq X X) (call set_ext X X (call Subq_refl X) (call Subq_refl X)))
+(prove no_self_mem () (all ((x set)) (not (In x x)))
+  (call In_ind (fn ((x set)) (not (In x x))) (intro (X ih h) (call ih X h h))))

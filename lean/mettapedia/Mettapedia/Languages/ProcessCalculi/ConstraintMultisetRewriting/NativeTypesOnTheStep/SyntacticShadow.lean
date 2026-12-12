@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Comprehension
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.ExactTransitions
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullQueries
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Comprehension
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.ExactTransitions
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullQueries
 
 /-!
 # The syntactic shadow of the comprehension: settling along a principal answer
@@ -36,6 +38,9 @@ one (`typing` is the row's typing predicate, `Make.reindex` the row substituted 
   (`closed_of_wellTyped`). Whether raw typing is closed under agreement in general is a metatheorem
   of the package (subject reduction and confluence through normal forms); it is not assumed here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

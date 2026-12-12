@@ -15,9 +15,12 @@ due to syncretism, demonstrating the compression paradox.
 - GF Czech Resource: gf-rgl/src/czech/ResCze.gf
 - Grammar compression analysis: grammar_compression_FAIR.txt
 -/
+module
 
-import Mettapedia.Languages.GF.HandCrafted.Core
-import Mettapedia.Languages.GF.HandCrafted.Concrete
+public import Mettapedia.Languages.GF.HandCrafted.Core
+public import Mettapedia.Languages.GF.HandCrafted.Concrete
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.Czech
 

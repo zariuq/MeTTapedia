@@ -1,0 +1,573 @@
+--- a/src/space.c
++++ b/src/space.c
+@@ -17671,6 +17671,81 @@
+ static bool space_add_atom_ids_batch_occurrences(Space *s, const AtomId *atom_ids,
+                                           CettaCount atom_count);
+ 
++/* Commit a preflighted native suffix. Metadata-changing batches leave the
++ * affected projections to rebuild from the published occurrences. */
++static bool space_native_publish_suffix(
++    Space *s, const AtomId *atom_ids, CettaCount atom_count,
++    SpaceMutationEquationProjection equation_projection) {
++    if (atom_count > UINT64_MAX - s->native.len ||
++        !space_sync_atom_id_storage_width(s))
++        return false;
++    CettaIndex next_len = s->native.len + atom_count;
++    size_t width = space_atom_id_width_bytes_bits(s->native.atom_id_width_bits);
++    if (!width || next_len > SIZE_MAX / width)
++        return false;
++    if (!space_reserve_linear(s, next_len))
++        return false;
++    if (equation_projection != SPACE_MUTATION_EQUATION_PROJECTION_DATA_ONLY) {
++        s->native.eq_idx_dirty = true;
++        s->native.ty_idx_dirty = true;
++    }
++    CettaIndex start = s->native.len;
++    for (CettaCount i = 0u; i < atom_count; i++) {
++        if (!space_atom_id_storage_store_at(s->native.atom_ids,
++                s->native.atom_id_width_bits, start + i, atom_ids[i]))
++            return false;
++        if (!s->native.ty_idx_dirty)
++            ty_ann_index_note_occurrence(&s->native.ty_idx, s, atom_ids[i]);
++    }
++    s->native.len = next_len;
++    for (CettaCount i = 0u; i < atom_count; i++) {
++        space_hold_occurrence(s, atom_ids[i]);
++        space_journal_note(s, atom_ids[i], 1);
++    }
++    if (!s->native.exact_idx_dirty) {
++        for (CettaCount i = 0u; i < atom_count; i++)
++            exact_index_note_occurrence(s, atom_ids[i], start + i);
++    }
++    s->native.has_non_exact_atoms_dirty = true;
++    SpaceMatchNativeState *native = &s->match_backend.native;
++    if ((native->match_trie && !native->match_trie_dirty) ||
++        (native->stree && !native->stree_dirty) ||
++        native->path_indexes || native->head_index) {
++        for (CettaCount i = 0u; i < atom_count; i++)
++            space_match_backend_note_add(s, atom_ids[i], NULL, start + i);
++    }
++    space_note_atom_id_storage_peak(s);
++    if (space_theory_any_head_clocks_active()) {
++        for (CettaCount i = 0u; i < atom_count; i++)
++            space_head_clocks_note_atom_and_importers_slow(
++                s, s, atom_ids[i], NULL, CETTA_ATOM_ID_NONE,
++                equation_projection);
++    }
++    space_publish_mutation_noted(
++        s, equation_projection, SPACE_MUTATION_PREFIX_APPEND_ONLY, true);
++    return true;
++}
++
++bool space_publish_ordered_fresh(Space *s, const AtomId *keys, CettaCount count) {
++    if (!s || (count && !keys) || !space_plan_plain_bag(s) || s->native.start ||
++        s->overlay_base || s->module_own_view || s->renamed_view ||
++        s->dep_count || s->imported_len || space_proof_present(s) ||
++        space_dense_facts(s) || !space_tracks_atom_ids(s) ||
++        (s->match_backend.kind != SPACE_ENGINE_NATIVE &&
++         s->match_backend.kind != SPACE_ENGINE_NATIVE_CANDIDATE_EXACT))
++        return false;
++    SpaceMutationEquationProjection projection =
++        SPACE_MUTATION_EQUATION_PROJECTION_DATA_ONLY;
++    for (CettaCount i = 0u; i < count; i++) {
++        const CettaTermHdr *h = tu_hdr(s->native.universe, keys[i]);
++        if (!h || (h->aux32 & CETTA_TERM_HDR_HAS_VARS))
++            return false;
++        projection = space_merge_equation_projection(
++            projection, space_atom_equation_projection(s, keys[i], NULL));
++    }
++    return !count || space_native_publish_suffix(s, keys, count, projection);
++}
++
+ bool space_publish_fresh_data(Space *s, const AtomId *keys, CettaCount count) {
+     if (!s || !space_plan_plain_bag(s) || s->native.start || s->overlay_base ||
+         s->module_own_view || s->renamed_view || s->dep_count || space_proof_present(s) ||
+@@ -17750,55 +17825,8 @@
+         space_tracks_atom_ids(s);
+     if (!appends)
+         space_prepare_prefix_rewrite(origin);
+-    if (appends) {
+-        if (atom_count > UINT64_MAX - s->native.len ||
+-            !space_sync_atom_id_storage_width(s))
+-            return false;
+-        CettaIndex next_len = s->native.len + atom_count;
+-        size_t width = space_atom_id_width_bytes_bits(s->native.atom_id_width_bits);
+-        if (!width || next_len > SIZE_MAX / width)
+-            return false;
+-        if (!space_reserve_linear(s, next_len)) return false;
+-        CettaIndex start = s->native.len;
+-        for (CettaCount i = 0u; i < atom_count; i++) {
+-            if (!space_atom_id_storage_store_at(s->native.atom_ids,
+-                    s->native.atom_id_width_bits, start + i, atom_ids[i]))
+-                return false;
+-            if (!s->native.ty_idx_dirty)
+-                ty_ann_index_note_occurrence(&s->native.ty_idx, s, atom_ids[i]);
+-        }
+-        s->native.len = next_len;
+-        for (CettaCount i = 0u; i < atom_count; i++) {
+-            space_hold_occurrence(s, atom_ids[i]);
+-            space_journal_note(s, atom_ids[i], 1);
+-        }
+-        /* A current exact index stays current, an occurrence at a time; a dirty
+-         * one would cost its next reader the whole space. */
+-        if (!s->native.exact_idx_dirty) {
+-            for (CettaCount i = 0u; i < atom_count; i++)
+-                exact_index_note_occurrence(s, atom_ids[i], start + i);
+-        }
+-        s->native.has_non_exact_atoms_dirty = true;
+-        /* Every index kept current an occurrence at a time hears of the occurrences: one
+-         * left behind is rebuilt whole by its next reader. */
+-        SpaceMatchNativeState *native = &s->match_backend.native;
+-        if ((native->match_trie && !native->match_trie_dirty) ||
+-            (native->stree && !native->stree_dirty) ||
+-            native->path_indexes || native->head_index) {
+-            for (CettaCount i = 0u; i < atom_count; i++)
+-                space_match_backend_note_add(s, atom_ids[i], NULL, start + i);
+-        }
+-        space_note_atom_id_storage_peak(s);
+-    if (space_theory_any_head_clocks_active()) {
+-        for (CettaCount i = 0u; i < atom_count; i++)
+-            space_head_clocks_note_atom_and_importers_slow(
+-                s, s, atom_ids[i], NULL, CETTA_ATOM_ID_NONE,
+-                equation_projection);
+-    }
+-        space_publish_mutation_noted(
+-            s, equation_projection, SPACE_MUTATION_PREFIX_APPEND_ONLY, true);
+-        return true;
+-    }
++    if (appends)
++        return space_native_publish_suffix(s, atom_ids, atom_count, equation_projection);
+ 
+     if (!space_has_overlay_base(s) &&
+         s->match_backend.kind == SPACE_ENGINE_PATHMAP) {
+--- a/src/space.h
++++ b/src/space.h
+@@ -781,6 +781,12 @@
+ /* Publish preflighted distinct, absent ground data keys in one append. The
+  * caller holds the writer through membership tests and authorization. */
+ bool space_publish_fresh_data(Space *s, const AtomId *keys, CettaCount count);
++/* Publish preflighted distinct, absent ground keys as a physical native
++ * suffix, including atoms that have an equation or declaration projection.
++ * The caller owns the space or holds its writer through admission. Existing
++ * stored occurrences are not moved; an ordinary later write need not
++ * preserve this order. A space with kept relations or a foreign view declines. */
++bool space_publish_ordered_fresh(Space *s, const AtomId *keys, CettaCount count);
+ bool space_admit_atom(Space *s, Arena *fallback, Atom *atom);
+ bool space_admit_atom_from_source_arena(
+     Space *s, Arena *fallback, const Arena *source_arena, Atom *atom);
+--- a/src/space_path_index.c
++++ b/src/space_path_index.c
+@@ -2209,6 +2209,84 @@
+     return true;
+ }
+ 
++static CettaCount path_first_at_least(const PathPosting *posting, CettaIndex minimum) {
++    CettaCount first = 0u, end = posting->len;
++    while (first < end) {
++        CettaCount middle = first + (end - first) / 2u;
++        if (posting_at(posting, middle) < minimum)
++            first = middle + 1u;
++        else
++            end = middle;
++    }
++    return first;
++}
++
++SpacePathWindowStatus space_path_index_visit_scalar_window(
++    Space *space, SymbolId head, CettaExprLen length, CettaExprIndex column,
++    AtomId scalar, CettaIndex lo, CettaIndex hi, bool build,
++    bool (*visit)(void *, CettaIndex), void *context) {
++    SPACE_MAINTAIN(maintenance, space);
++    if (!space || !visit || !space->native.universe || head == SYMBOL_ID_NONE ||
++        column == 0u || column >= length || lo > hi || space->overlay_base ||
++        space_has_dependencies(space) || space_has_proof_image(space, head) ||
++        (space->match_backend.kind != SPACE_ENGINE_NATIVE &&
++         space->match_backend.kind != SPACE_ENGINE_NATIVE_CANDIDATE_EXACT))
++        return SPACE_PATH_WINDOW_DECLINED;
++    space_dense_settle_for_head(space, head, length);
++    if (space->native.marked != 0u || hi > space->native.len)
++        return SPACE_PATH_WINDOW_DECLINED;
++    const CettaTermHdr *header = tu_hdr(space->native.universe, scalar);
++    if (!header)
++        return SPACE_PATH_WINDOW_DECLINED;
++    CettaSpacePathKeyKind kind;
++    uint64_t key;
++    if (header->tag == ATOM_SYMBOL) {
++        kind = CETTA_SPACE_PATH_SYMBOL_KEY;
++        key = header->sym_or_head;
++    } else if (header->tag == ATOM_GROUNDED && header->subtag == GV_INT) {
++        kind = CETTA_SPACE_PATH_NUMBER_KEY;
++        key = (uint64_t)tu_int_from_header(header);
++    } else if (header->tag == ATOM_GROUNDED && header->subtag == GV_STRING) {
++        kind = CETTA_SPACE_PATH_TERM_KEY;
++        key = path_term_key(header->hash32);
++    } else
++        return SPACE_PATH_WINDOW_DECLINED;
++    Space *budget_space __attribute__((cleanup(path_budget_query_leave))) = space;
++    if (space->match_backend.native.path_query_depth == UINT32_MAX)
++        abort();
++    space->match_backend.native.path_query_depth++;
++    if (!path_generation_current(space))
++        space_path_indexes_retire(space);
++    CettaSpacePathIndex *index = path_index_for(space, kind, &column, 1u, true, build);
++    if (!index)
++        return SPACE_PATH_WINDOW_DECLINED;
++    PathPosting *posting, *open;
++    CettaCount open_len;
++    (void)path_offer(index, key, head, length, &posting, &open, &open_len);
++    if (index->uncertain.len || open_len)
++        return SPACE_PATH_WINDOW_DECLINED;
++    path_budget_touch(index);
++    cetta_runtime_stats_inc(CETTA_RUNTIME_COUNTER_MATCH_POSITION_INDEX_LOOKUP);
++    if (!posting || lo == hi)
++        return SPACE_PATH_WINDOW_COMPLETE;
++    CettaCount checked = 0u;
++    CettaCount at = lo ? path_first_at_least(posting, lo) : 0u;
++    SpacePathWindowStatus result = SPACE_PATH_WINDOW_COMPLETE;
++    while (at < posting->len) {
++        CettaIndex slot = posting_at(posting, at++);
++        if (slot >= hi)
++            break;
++        checked++;
++        if (!visit(context, slot)) {
++            result = SPACE_PATH_WINDOW_STOPPED;
++            break;
++        }
++    }
++    cetta_runtime_stats_add(CETTA_RUNTIME_COUNTER_MATCH_POSITION_INDEX_CANDIDATE, checked);
++    cetta_runtime_stats_add(CETTA_RUNTIME_COUNTER_MATCH_NATIVE_CANDIDATES, checked);
++    return result;
++}
++
+ void space_path_indexes_note_add(Space *space, AtomId id, CettaIndex position) {
+     CettaSpacePathDirectory *directory = space->match_backend.native.path_directory;
+     if (!directory)
+--- a/src/space_path_index.h
++++ b/src/space_path_index.h
+@@ -169,6 +169,23 @@
+                                             CettaExprLen len,
+                                             CettaIndex **out,
+                                             CettaIndex *count);
++
++typedef enum {
++    SPACE_PATH_WINDOW_DECLINED,
++    SPACE_PATH_WINDOW_COMPLETE,
++    SPACE_PATH_WINDOW_STOPPED,
++} SpacePathWindowStatus;
++
++/* Visit an unambiguous scalar posting at one column, clipped to [lo, hi).
++ * This is a conservative offer of own physical slots, in increasing order,
++ * not a match. Decline before lending anything if open occurrences also
++ * need reading. A visitor returning false stops the loan; it must not
++ * mutate or reenter the index. No posting pointer or slot escapes the loan
++ * except through the caller's own observation. */
++SpacePathWindowStatus space_path_index_visit_scalar_window(
++    Space *space, SymbolId head, CettaExprLen length, CettaExprIndex column,
++    AtomId scalar, CettaIndex lo, CettaIndex hi, bool build,
++    bool (*visit)(void *, CettaIndex), void *context);
+ /* The number of leading columns after a pattern's head that a prefix key
+  * can hold, 0 when it binds none. */
+ size_t space_path_index_prefix_bound(const Atom *pattern);
+--- a/native/tcalc/tcalc_space.c
++++ b/native/tcalc/tcalc_space.c
+@@ -23,16 +23,17 @@
+  *     atoms it does not hold are removed, through the space's own add and
+  *     remove, and its hash is kept with each.
+  * Step one uses the state explorer below. Propagating every/set uses the
+- * core's delta runner with one append-only native set. Neither route reads
++ * core's delta runner over one ordered native occurrence ledger. Neither route reads
+  * an interpretation it cannot implement. */
+ #define _POSIX_C_SOURCE 200809L
+ 
++#include "../../src/space_path_index.h"
++#include "../../src/space.h"
+ #include "tcalc_space.h"
+ #include "tcalc_cli.h"
+ #include "tcalc_core.h"
+ #include "tcalc_syntax.h"
+ #include "../../src/runner.h"
+-#include "../../src/space.h"
+ #include "../../src/space_match_scan.h"
+ #include "../../src/stats.h"
+ #include "../../src/symbol.h"
+@@ -85,6 +86,9 @@
+     Arena scratch;   /* the patterns the space's scans read, one scan's at a time */
+     Space space;
+     bool universe_live, space_live, arena_live, scratch_live, rooted;
++    /* A successor search translates native values back to tcalc terms.
++     * The append-only runner already holds those terms by ordinal. */
++    bool forward_terms_only;
+     /* terms both ways: TcTerm -> AtomId + 1 (0: not yet), and AtomId -> TcTerm */
+     AtomId *atom_of; size_t atom_of_cap;
+     AtomId *term_key; TcTerm *term_value; size_t term_slots, term_used;
+@@ -105,6 +109,7 @@
+     RunBudget budget;
+     uint32_t *outcome; size_t outcomes, outcome_cap;
+     const char *refusal;
++    bool delta_published_round;
+     /* the reads of the state expanded: each pattern read once, its atoms a
+      * run of `read`, found again by the pattern (a term of tcalc's table,
+      * equal patterns one term) */
+@@ -180,6 +185,8 @@
+         return false;
+     if (r->atom_of_cap > had) memset(r->atom_of + had, 0, (r->atom_of_cap - had) * sizeof *r->atom_of);
+     r->atom_of[term] = id + 1;
++    if (r->forward_terms_only)
++        return true;
+     return sp_term_note(r, id, term);
+ }
+ 
+@@ -734,21 +741,30 @@
+     CettaIndex before = space_length64(&r->space);
+     if (before > UINT32_MAX || count > UINT32_MAX - before ||
+         count > SIZE_MAX / sizeof(AtomId)) return false;
+-    AtomId *ids = malloc(count * sizeof *ids);
++    AtomId small[8];
++    AtomId *ids = count <= 8 ? small : malloc(count * sizeof *ids);
+     if (!ids) return false;
+     bool ok = true;
+     for (size_t i = 0; ok && i < count; i++)
+         ok = (ids[i] = sp_atom(r, atoms[i])) != CETTA_ATOM_ID_NONE;
+-    if (ok) ok = space_add_alpha_keys_batch(&r->space, ids, count);
++    /* The collector has admitted each new term once. Ordinary set
++     * insertion can change the physical order when it promotes a relation. */
++    if (ok && !space_publish_ordered_fresh(&r->space, ids, count)) {
++        r->refusal = "the native delta could not publish its ordered suffix";
++        ok = false;
++    }
+     if (ok) {
+-        space_dense_settle(&r->space, SYMBOL_ID_NONE);
+         ok = space_length64(&r->space) == before + count;
+         for (size_t i = 0; ok && i < count; i++)
+             ok = space_get_atom_id_at64(&r->space, before + i) == ids[i];
+         if (!ok) r->refusal = "the native delta store did not preserve append order";
+     }
+-    if (ok) cetta_runtime_stats_add(CETTA_RUNTIME_COUNTER_TCALC_SPACE_OCCURRENCE_ADD, count);
+-    free(ids);
++    if (ok) {
++        r->delta_published_round |= before != 0;
++        cetta_runtime_stats_add(CETTA_RUNTIME_COUNTER_TCALC_SPACE_OCCURRENCE_ADD, count);
++    }
++    if (ids != small)
++        free(ids);
+     return ok;
+ }
+ 
+@@ -777,6 +793,34 @@
+  * slots costs less than opening the index and discarding older positions. */
+ enum { SP_DELTA_SHORT_WINDOW = 8 };
+ 
++typedef struct {
++    SpRun *run;
++    AtomId head, key;
++    uint32_t lo, hi;
++    bool (*offer)(void *, uint32_t);
++    void *context;
++    CettaCount examined;
++} SpDeltaPositionOffer;
++
++static bool sp_delta_offer_position(void *payload, CettaIndex slot) {
++    SpDeltaPositionOffer *cursor = payload;
++    SpRun *r = cursor->run;
++    if (slot < cursor->lo || slot >= cursor->hi) {
++        r->refusal = "the native delta posting loan left its window";
++        return false;
++    }
++    AtomId atom = space_get_atom_id_at64(&r->space, slot);
++    if (atom == CETTA_ATOM_ID_NONE) {
++        r->refusal = "the native delta cursor lost its occurrence position";
++        return false;
++    }
++    cursor->examined++;
++    const uint32_t column = 1u;
++    return !sp_delta_meets(&r->universe, atom, cursor->head, 3u,
++                           &column, &cursor->key, 1u) ||
++        cursor->offer(cursor->context, (uint32_t)slot);
++}
++
+ static bool sp_delta_scan(void *store, const TcTerms *terms, TcTerm head, uint32_t length,
+                           const uint32_t *paths, const TcTerm *keys, uint32_t nkeys,
+                           uint32_t lo, uint32_t hi,
+@@ -808,6 +852,20 @@
+         cetta_runtime_stats_add(CETTA_RUNTIME_COUNTER_TCALC_SPACE_CANDIDATE, hi - lo);
+         return true;
+     }
++    /* The first round still uses the general scan's cold policy, so a
++     * paid cutoff there does not buy a second route's index. */
++    if (r->delta_published_round && length == 3 && nkeys == 1 && paths[0] == 1 &&
++        tc_kind(terms, head) == TC_SYMBOL) {
++        SpDeltaPositionOffer cursor = {.run = r, .head = head_id, .key = key_ids[0],
++                                       .lo = lo, .hi = hi, .offer = offer, .context = context};
++        SpacePathWindowStatus status = space_path_index_visit_scalar_window(
++            &r->space, tu_sym(&r->universe, head_id), 3u, 1u, key_ids[0], lo, hi,
++            true, sp_delta_offer_position, &cursor);
++        if (status != SPACE_PATH_WINDOW_DECLINED) {
++            cetta_runtime_stats_add(CETTA_RUNTIME_COUNTER_TCALC_SPACE_CANDIDATE, cursor.examined);
++            return status == SPACE_PATH_WINDOW_COMPLETE;
++        }
++    }
+     ArenaMark mark = arena_mark(&r->scratch);
+     Atom **items = arena_alloc(&r->scratch, (size_t)length * sizeof *items);
+     bool ok = items != NULL;
+@@ -893,6 +951,9 @@
+     r->terms = tc_program_terms(program);
+     r->how = *how;
+     r->engine = e->engine;
++    /* The delta runner's offers name its own ordinal ledger. It never
++     * asks this adapter to translate an occurrence back into a term. */
++    r->forward_terms_only = set;
+     r->budget = (RunBudget){.limit = how->budget};
+     arena_init(&r->arena);
+     r->arena_live = true;
+--- a/tests/test_space_path_index.c
++++ b/tests/test_space_path_index.c
+@@ -2,8 +2,8 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ 
+-#include "space.h"
+ #include "space_path_index.h"
++#include "space.h"
+ #include "stats.h"
+ #include "symbol.h"
+ 
+@@ -383,6 +383,129 @@
+     puts("PASS: whole-term key admission preserves the depth limit through a shared subterm");
+ }
+ 
++typedef struct {
++    CettaIndex seen[8];
++    size_t len;
++    bool stop;
++} TestWindow;
++
++static bool window_record(void *context, CettaIndex slot) {
++    TestWindow *window = context;
++    assert(window->len < sizeof window->seen / sizeof window->seen[0]);
++    window->seen[window->len++] = slot;
++    return !window->stop;
++}
++
++static void test_index_loan(TermUniverse *universe, Arena *arena) {
++    Space space;
++    space_init_with_universe(&space, universe);
++    space.kind = SPACE_KIND_STACK;
++    SymbolId head = symbol_intern_cstr(g_symbols, "loan-head");
++    SymbolId other = symbol_intern_cstr(g_symbols, "loan-other");
++    Atom *tail = atom_int(arena, 100);
++    Atom *fixed = atom(arena, head, atom_int(arena, 4), tail);
++    add(&space, fixed);
++    add(&space, fixed);
++    add(&space, atom(arena, other, atom_var(arena, "loan-other-open"), tail));
++    add(&space, atom(arena, head, atom_int(arena, 5), tail));
++    add(&space, atom(arena, head, atom_float(arena, 4.0), tail));
++    AtomId four = tu_intern_int(universe, 4);
++    TestWindow got = {0};
++    assert(space_path_index_visit_scalar_window(&space, head, 3u, 1u,
++        four, 0u, 5u, false, window_record, &got) == SPACE_PATH_WINDOW_DECLINED);
++    assert(got.len == 0u);
++    assert(space_path_index_visit_scalar_window(&space, head, 3u, 1u,
++        four, 0u, 5u, true, window_record, &got) == SPACE_PATH_WINDOW_COMPLETE);
++    /* Two occurrences of the same term and a merely compatible numeric key
++     * are three offers. The caller still decides which actually match. */
++    assert(got.len == 3u && got.seen[0] == 0u && got.seen[1] == 1u && got.seen[2] == 4u);
++    got.len = 0u;
++    assert(space_path_index_visit_scalar_window(&space, head, 3u, 1u,
++        four, 1u, 4u, false, window_record, &got) == SPACE_PATH_WINDOW_COMPLETE);
++    assert(got.len == 1u && got.seen[0] == 1u);
++    got.len = 0u;
++    assert(space_path_index_visit_scalar_window(&space, head, 3u, 1u,
++        four, 4u, 4u, false, window_record, &got) == SPACE_PATH_WINDOW_COMPLETE);
++    assert(got.len == 0u);
++    got.stop = true;
++    assert(space_path_index_visit_scalar_window(&space, head, 3u, 1u,
++        four, 0u, 5u, false, window_record, &got) == SPACE_PATH_WINDOW_STOPPED);
++    assert(got.len == 1u && got.seen[0] == 0u);
++    got = (TestWindow){0};
++    add(&space, fixed);
++    assert(space_path_index_visit_scalar_window(&space, head, 3u, 1u,
++        four, 4u, 6u, false, window_record, &got) == SPACE_PATH_WINDOW_COMPLETE);
++    assert(got.len == 2u && got.seen[0] == 4u && got.seen[1] == 5u);
++    got.len = 0u;
++    add(&space, atom(arena, head, atom_var(arena, "loan-open"), tail));
++    assert(space_path_index_visit_scalar_window(&space, head, 3u, 1u,
++        four, 0u, 7u, false, window_record, &got) == SPACE_PATH_WINDOW_DECLINED);
++    assert(got.len == 0u);
++    space_free(&space);
++    puts("PASS: scalar loans keep ordered duplicate offers, clip, stop, and decline on open occurrences");
++}
++
++static void test_ordered_fresh_publication(TermUniverse *universe, Arena *arena,
++                                           SpaceEngine engine) {
++    Space space;
++    space_init_with_universe(&space, universe);
++    space.kind = SPACE_KIND_SET;
++    assert(space_match_backend_try_set(&space, engine));
++    SymbolId head = symbol_intern_cstr(g_symbols, "ordered-fresh-rule");
++    SymbolId eq = symbol_intern_cstr(g_symbols, "=");
++    SymbolId type = symbol_intern_cstr(g_symbols, ":");
++    SymbolId datum = symbol_intern_cstr(g_symbols, "ordered-fresh-datum");
++    Atom *subject = atom_symbol(arena, "ordered-fresh-subject");
++    Atom *value = atom_int(arena, 17);
++    AtomId prefix = term_universe_store_atom_id(universe, NULL,
++                                               atom(arena, datum, value, value));
++    assert(space_publish_ordered_fresh(&space, &prefix, 1u));
++    SpaceEquationCursor reader;
++    SpaceEquationOccurrenceId occurrence;
++    assert(space_equation_cursor_init(&space, head, &reader));
++    assert(space_equation_cursor_next(&reader, &occurrence) == SPACE_EQUATION_CURSOR_END);
++    Atom **declared = NULL;
++    assert(space_get_declared_types(&space, arena, subject, &declared) == 0u);
++    free(declared);
++    SpaceReadToken prefix_read = space_read_token(&space);
++    SpaceEquationToken old_equations = space_equation_token(&space);
++    AtomId append[] = {
++        term_universe_store_atom_id(universe, NULL,
++            atom(arena, eq, atom(arena, head, value, value), value)),
++        term_universe_store_atom_id(universe, NULL,
++            atom(arena, type, subject, atom_symbol(arena, "OrderedFreshType"))),
++        term_universe_store_atom_id(universe, NULL,
++            atom(arena, datum, value, atom_int(arena, 18))),
++    };
++    assert(space_publish_ordered_fresh(&space, append, 3u));
++    assert(space_read_token_prefix_intact(prefix_read));
++    assert(!space_equation_token_is_current(old_equations));
++    assert(space_length64(&space) == 4u &&
++           space_get_atom_id_at64(&space, 0u) == prefix);
++    for (CettaIndex i = 0u; i < 3u; i++)
++        assert(space_get_atom_id_at64(&space, i + 1u) == append[i]);
++    assert(space_equation_cursor_init(&space, head, &reader));
++    assert(space_equation_cursor_next(&reader, &occurrence) == SPACE_EQUATION_CURSOR_ITEM);
++    assert(occurrence.logical_index == 1u && occurrence.equation_id == append[0]);
++    assert(space_equation_cursor_next(&reader, &occurrence) == SPACE_EQUATION_CURSOR_END);
++    declared = NULL;
++    assert(space_get_declared_types(&space, arena, subject, &declared) == 1u);
++    assert(declared[0]->kind == ATOM_SYMBOL &&
++           declared[0]->sym_id == symbol_intern_cstr(g_symbols, "OrderedFreshType"));
++    free(declared);
++    SpaceReadToken unchanged = space_read_token(&space);
++    AtomId refused[] = {
++        term_universe_store_atom_id(universe, NULL,
++            atom(arena, datum, value, atom_int(arena, 19))),
++        term_universe_store_atom_id(universe, NULL,
++            atom(arena, datum, value, atom_var(arena, "ordered-fresh-open"))),
++    };
++    assert(!space_publish_ordered_fresh(&space, refused, 2u));
++    assert(space_length64(&space) == 4u && space_read_token_is_current(unchanged));
++    space_free(&space);
++    puts("PASS: ordered fresh publication keeps its prefix, metadata and refusal boundary");
++}
++
+ static void test_unrelated_atoms(TermUniverse *universe, Arena *arena, CettaCount atom_count) {
+     Space space;
+     space_init_with_universe(&space, universe);
+@@ -823,6 +946,9 @@
+     test_nested_prefix_admission(&universe, &scratch);
+     test_nested_paths(&universe, &scratch);
+     test_index_key_depth(&universe, &scratch);
++    test_index_loan(&universe, &scratch);
++    test_ordered_fresh_publication(&universe, &scratch, SPACE_ENGINE_NATIVE);
++    test_ordered_fresh_publication(&universe, &scratch, SPACE_ENGINE_NATIVE_CANDIDATE_EXACT);
+     test_unrelated_atoms(&universe, &scratch, 1024u);
+     test_unrelated_atoms(&universe, &scratch, 2048u);
+     test_shortest_column(&universe, &scratch);

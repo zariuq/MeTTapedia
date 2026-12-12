@@ -1,7 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMachine
-import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMatchingControls
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMachine
+public meta import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMachine
+public import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMatchingControls
+public meta import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMatchingControls
 
 /-! Shared-engine suspension and occurrence controls for collection matching. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

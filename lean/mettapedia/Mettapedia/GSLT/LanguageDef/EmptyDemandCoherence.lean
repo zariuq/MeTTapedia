@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Monad
+module
+
+public import Mathlib.Data.List.Monad
 
 /-!
 # Relational zero, demand, and definitional replacement
@@ -18,6 +20,8 @@ counterexample: a distinguished atom is retained when written literally but
 filtered when it crosses an equation-result boundary.  The rule cannot factor
 through the atom's denotation and therefore violates definitional replacement.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.EmptyDemandCoherence
 

@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.Surreal.DyadicEmbedding
-import Mettapedia.SetTheory.Surreal.IntegerEmbedding
+module
+
+public import Mettapedia.SetTheory.Surreal.DyadicEmbedding
+public import Mettapedia.SetTheory.Surreal.IntegerEmbedding
 
 /-!
 # The integers add correctly, and the two integer embeddings agree
@@ -37,6 +39,8 @@ birthday is a natural sum, and at `1` the natural sum is the successor.
 From there `ofInt m = m • 1` follows by induction over `ℤ`, and with it both
 additivity of `ofInt` and the agreement of the two embeddings.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

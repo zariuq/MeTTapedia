@@ -1,9 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsSourceGuestLex
-import Mettapedia.GSLT.LanguageDef.NativeOpsSourceGuestScan
-import Mettapedia.GSLT.LanguageDef.NativeOpsText
-import Mettapedia.GSLT.Parsing.SourceSExprAdmission
+module
 
-import Mettapedia.GSLT.Parsing.SourceSExprSafety
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSourceGuestLex
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSourceGuestScan
+public import Mettapedia.GSLT.LanguageDef.NativeOpsText
+public import Mettapedia.GSLT.Parsing.SourceSExprAdmission
+
+public import Mettapedia.GSLT.Parsing.SourceSExprSafety
+
+@[expose] public section
 
 /-! Actual operational component admitted through the existing complete carrier parser. -/
 
@@ -493,3 +497,5 @@ theorem source_text_factorization : sourceText =
   rfl
 
 end Mettapedia.GSLT.LanguageDef.NativeOpsSourceGuestAdmission
+
+end

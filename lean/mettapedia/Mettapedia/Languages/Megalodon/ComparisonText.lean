@@ -1,6 +1,26 @@
-import Mettapedia.GSLT.Compilation.ScopeLibrary
-import Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
+module
 
+public import Mettapedia.GSLT.Compilation.ScopeLibrary
+import all Mettapedia.GSLT.Compilation.ScopeLibrary
+public import Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
+import all Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
+import all Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+import all Mettapedia.GSLT.Compilation.ClauseText
+import all Mettapedia.Languages.MeTTa.PeTTa.StringLiteral
+import all Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
+import all Mettapedia.Data.FreshString
+import all Mettapedia.GSLT.Compilation.ProgramText
+import all Mettapedia.GSLT.Parsing.ExactDecimalLexeme
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreClosure
+import all Mettapedia.Languages.ProcessCalculi.MORK.Space
+import all Mettapedia.Data.String.Utf8
+import all Mettapedia.GSLT.Compilation.EvaluationLocalWordPayload
+import all Mathlib.Data.Multiset.Defs
+import all Mettapedia.Languages.MeTTa.SubstitutionAlgebra
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStore
+import all Mettapedia.Languages.ProcessCalculi.MORK.Syntax
+import all Mettapedia.GSLT.Compilation.EvaluationLocalWordPortExecution
+import all Mettapedia.GSLT.OpenEnded.ChaoticIteration
 /-!
 # The program emitted for Megalodon's conversion
 
@@ -10,6 +30,9 @@ and instantiate terms, and the 73 rules below, written with a name for each kind
 
 **The text is these rules** (`text_rules`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -127,35 +150,35 @@ def below (a b : Atom) : Atom := form "<" [a, b]
 
 section Rules
 
-private abbrev a : Atom := .var "a"
-private abbrev b : Atom := .var "b"
-private abbrev c : Atom := .var "c"
-private abbrev d : Atom := .var "d"
-private abbrev g : Atom := .var "g"
-private abbrev h : Atom := .var "h"
-private abbrev k : Atom := .var "k"
-private abbrev l : Atom := .var "l"
-private abbrev m : Atom := .var "m"
-private abbrev n : Atom := .var "n"
-private abbrev r : Atom := .var "r"
-private abbrev s : Atom := .var "s"
-private abbrev t : Atom := .var "t"
-private abbrev v : Atom := .var "v"
-private abbrev v0 : Atom := .var "v0"
-private abbrev v1 : Atom := .var "v1"
-private abbrev v2 : Atom := .var "v2"
-private abbrev v3 : Atom := .var "v3"
-private abbrev v4 : Atom := .var "v4"
-private abbrev v5 : Atom := .var "v5"
-private abbrev v6 : Atom := .var "v6"
-private abbrev v7 : Atom := .var "v7"
-private abbrev v8 : Atom := .var "v8"
-private abbrev v9 : Atom := .var "v9"
-private abbrev w : Atom := .var "w"
-private abbrev x : Atom := .var "x"
-private abbrev xs : Atom := .var "xs"
-private abbrev y : Atom := .var "y"
-private abbrev ys : Atom := .var "ys"
+abbrev a : Atom := .var "a"
+abbrev b : Atom := .var "b"
+abbrev c : Atom := .var "c"
+abbrev d : Atom := .var "d"
+abbrev g : Atom := .var "g"
+abbrev h : Atom := .var "h"
+abbrev k : Atom := .var "k"
+abbrev l : Atom := .var "l"
+abbrev m : Atom := .var "m"
+abbrev n : Atom := .var "n"
+abbrev r : Atom := .var "r"
+abbrev s : Atom := .var "s"
+abbrev t : Atom := .var "t"
+abbrev v : Atom := .var "v"
+abbrev v0 : Atom := .var "v0"
+abbrev v1 : Atom := .var "v1"
+abbrev v2 : Atom := .var "v2"
+abbrev v3 : Atom := .var "v3"
+abbrev v4 : Atom := .var "v4"
+abbrev v5 : Atom := .var "v5"
+abbrev v6 : Atom := .var "v6"
+abbrev v7 : Atom := .var "v7"
+abbrev v8 : Atom := .var "v8"
+abbrev v9 : Atom := .var "v9"
+abbrev w : Atom := .var "w"
+abbrev x : Atom := .var "x"
+abbrev xs : Atom := .var "xs"
+abbrev y : Atom := .var "y"
+abbrev ys : Atom := .var "ys"
 
 /-- The evaluation of one term. -/
 def machine : List Rule :=

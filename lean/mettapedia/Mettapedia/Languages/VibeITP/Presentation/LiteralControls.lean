@@ -1,4 +1,10 @@
-import Mettapedia.Languages.VibeITP.Presentation.LiteralCorrespondence
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.LiteralCorrespondence
+import all Mettapedia.Languages.VibeITP.Presentation.LiteralCorrespondence
+import all Init.Data.UInt.Basic
+import all Mettapedia.Languages.VibeITP.Presentation.LiteralProgram
+@[expose] public section
 
 /-!
 # Literal computation and supplied-witness controls
@@ -237,3 +243,5 @@ theorem exhausted_valid_check_is_not_rejection :
   · exact zero_is_nat_accepts
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalLiterals.LiteralControls
+
+end

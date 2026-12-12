@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.Compression.Checked
+module
+
+public import Mettapedia.Algorithms.Compression.Checked
 
 /-!
 # Repeated-block instance and executable word descriptions
@@ -8,6 +10,8 @@ constructor-size model, not Kolmogorov complexity or UTF-8 byte length. The
 checker validates extraction proposals; no correctness of the guessed period
 is assumed. Python and MeTTa can implement these same finite operations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.Compression.RepeatedBlock
 

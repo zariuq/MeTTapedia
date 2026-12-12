@@ -1,10 +1,15 @@
-import Mettapedia.Languages.Agda.Native.RuleCodec
-import Mettapedia.OSLF.Syntax.FiniteRuleLabelledProofWire
+module
+
+public import Mettapedia.Languages.Agda.Native.RuleCodec
+public import Mettapedia.OSLF.Syntax.FiniteRuleLabelledProofWire
 
 /-! Concrete native administrative rule-instance and proof decoding.
 The presentation's ordered premises are executable data. No input typing
 verdict is trusted: the shared decoder reconstructs all indexed children.
 Data labels avoid expanding syntax into deeply nested natural pairing codes. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

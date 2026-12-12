@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Bag
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Contextual
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Bag
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Contextual
 
 /-!
 # What a closed row carries, and what its use costs
@@ -30,9 +32,9 @@ it by firing it.
 
 * `snapshot_dead_never_fires`: **a row published from a world whose knowledge has no solution is fired
   by no world**, at any state.
-* `dead_row_unused`: so, with such a row in the space, every admitted firing of every world is a firing
-  of a rule of the world or of the rest of the space; and every firing without the row is a firing with
-  it (`widen`). The row disables nothing.
+* `deadRowSite`: so, with such a row in the space, every admitted firing of every world fires a rule of
+  the world, at its site, or a rule of the rest of the space; and every firing without the row is a
+  firing with it (`widenSpace`). The row disables nothing.
 
 ## Order of a publication and a firing
 
@@ -43,6 +45,8 @@ it by firing it.
   itself exists only after the publication.
 * `fire_fire_commute`: firings in two worlds reach one bag in either order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -66,7 +70,7 @@ variable {O : Type uOcc} {X : Frames Tm Hom} {E : Extensions.{uO, uH, uE} Hom} {
 
 /-- **The information of a firing of a closed row**: the reader's knowledge along the extension, then
 the publisher's knowledge along the opening. -/
-theorem snapshot_information (s t : State Tm O) (atom : Tm s.frame) (member : snapshot s atom ∈ P)
+theorem snapshot_information (s t : State Tm O) (atom : Tm s.frame) (member : P.Occurrences (snapshot s atom))
     (ext : E.Ext t.frame) (opening : Hom s.frame (E.target ext)) (selection : Selection O)
     (seen : List (Finset O)) :
     Firing.information X t
@@ -78,7 +82,7 @@ theorem snapshot_information (s t : State Tm O) (atom : Tm s.frame) (member : sn
 /-- **The joint information of a shared premise**: a solution of the information of a firing of a
 closed row solves the reader's knowledge along the extension and the publisher's knowledge along the
 opening, both at once. -/
-theorem snapshot_models_iff (s t : State Tm O) (atom : Tm s.frame) (member : snapshot s atom ∈ P)
+theorem snapshot_models_iff (s t : State Tm O) (atom : Tm s.frame) (member : P.Occurrences (snapshot s atom))
     (ext : E.Ext t.frame) (opening : Hom s.frame (E.target ext)) (selection : Selection O)
     (seen : List (Finset O)) {b : Obj} (σ : Hom (E.target ext) b) :
     X.Models σ (Firing.information X t
@@ -97,7 +101,7 @@ variable {P : Program Tm}
 /-- **The reader knows of the copy what the publisher knew of the row**: every solution of the
 knowledge after a firing of a closed row solves the reader's old knowledge along the extension and the
 publisher's knowledge along the opening. -/
-theorem import_knows (s t : State Tm O) (atom : Tm s.frame) (member : snapshot s atom ∈ P)
+theorem import_knows (s t : State Tm O) (atom : Tm s.frame) (member : P.Occurrences (snapshot s atom))
     (ext : E.Ext t.frame) (opening : Hom s.frame (E.target ext)) (selection : Selection O)
     (seen : List (Finset O)) {b : Obj} (σ : Hom (E.target ext) b)
     (solved : X.Models σ (Firing.result X t
@@ -116,19 +120,23 @@ theorem snapshot_dead_never_fires {s : State Tm O} (atom : Tm s.frame)
   exact dead ⟨b, _, ((snapshot_models_iff s t atom member ext opening selection seen σ).mp solved).2⟩
 
 /-- **Such a row disables nothing and enables nothing**: with it in the space, every admitted firing
-is a firing of a rule of the program or of the rest of the space. -/
-theorem dead_row_unused {R : Program Tm} {s : State Tm O} (atom : Tm s.frame)
+fires a rule of the program, at its site, or a rule of the rest of the space. -/
+def deadRowSite {R : Set (Rule Tm)} {s : State Tm O} (atom : Tm s.frame)
     (dead : ¬ X.Solvable s.knowledge) {t : State Tm O}
-    (f : Firing O E (P ∪ insert (snapshot s atom) R) t.frame) (admitted : f.Admits X t) :
-    f.rule ∈ P ∪ R := by
-  rcases (Set.mem_union _ _ _).mp f.member with inP | inSpace
-  · exact Set.mem_union_left R inP
-  · rcases Set.mem_insert_iff.mp inSpace with isRow | inR
-    · exact (snapshot_dead_never_fires atom dead f isRow admitted).elim
-    · exact Set.mem_union_right P inR
+    (f : Firing O E (P + Program.ofSet (insert (snapshot s atom) R)) t.frame) (admitted : f.Admits X t) :
+    (P + Program.ofSet R).Occurrences f.rule :=
+  match f, admitted with
+  | ⟨_, ⟨Sum.inl i, atSite⟩, _, _, _, _⟩, _ => ⟨Sum.inl i, atSite⟩
+  | ⟨rule, ⟨Sum.inr q, atSite⟩, ext, opening, selection, seen⟩, admitted =>
+      have kept : q.1 ∈ R := (Set.mem_insert_iff.mp q.2).resolve_left fun isRow =>
+        snapshot_dead_never_fires atom dead
+          (⟨rule, ⟨Sum.inr q, atSite⟩, ext, opening, selection, seen⟩ :
+            Firing O E (P + Program.ofSet (insert (snapshot s atom) R)) t.frame)
+          (atSite.symm.trans isRow) admitted
+      ⟨Sum.inr ⟨q.1, kept⟩, atSite⟩
 
 /-- **The copy is the atom along the opening.** -/
-theorem import_label (s t : State Tm O) (atom : Tm s.frame) (member : snapshot s atom ∈ P)
+theorem import_label (s t : State Tm O) (atom : Tm s.frame) (member : P.Occurrences (snapshot s atom))
     (ext : E.Ext t.frame) (opening : Hom s.frame (E.target ext)) (o : O) (seen : List (Finset O))
     (admitted : Firing.Admits X t
       (⟨snapshot s atom, member, ext, opening, ⟨[], [], [o]⟩, seen⟩ : Firing O E P t.frame)) :
@@ -140,7 +148,7 @@ theorem import_label (s t : State Tm O) (atom : Tm s.frame) (member : snapshot s
 /-- **A closed row is fired with a fresh opening exactly when the reader's knowledge is solvable and
 the publisher's knowledge at publication was**, over a frame action with a weakly terminal frame. -/
 theorem snapshot_importable {terminalFrame : Obj} (terminal : Frames.WeaklyTerminal Hom terminalFrame)
-    (s t : State Tm O) (atom : Tm s.frame) (member : snapshot s atom ∈ P) (ext : E.Ext t.frame)
+    (s t : State Tm O) (atom : Tm s.frame) (member : P.Occurrences (snapshot s atom)) (ext : E.Ext t.frame)
     (opening : Hom s.frame (E.target ext)) (o : O)
     (fresh : Firing.Fresh X t
       (⟨snapshot s atom, member, ext, opening, ⟨[], [], [o]⟩, []⟩ : Firing O E P t.frame))
@@ -171,7 +179,7 @@ omit [DecidableEq O] in
 unknowns**: every solution of the reader's knowledge and every solution of the publisher's knowledge
 extend together to a solution of the information, which agrees with the first on what the reader
 mentions and reads the copy as the second reads the atom. -/
-theorem import_conservative (s t : State Tm O) (atom : Tm s.frame) (member : snapshot s atom ∈ P)
+theorem import_conservative (s t : State Tm O) (atom : Tm s.frame) (member : P.Occurrences (snapshot s atom))
     (ext : E.Ext t.frame) (opening : Hom s.frame (E.target ext)) (o : O)
     (fresh : Firing.Fresh X t
       (⟨snapshot s atom, member, ext, opening, ⟨[], [], [o]⟩, []⟩ : Firing O E P t.frame))
@@ -202,8 +210,8 @@ theorem Move.cast {W W' V V' : Bag Tm O} (move : Move X J (events X O E) W W') (
   exact move
 
 /-- **A firing in one world and a publication from another reach one bag in either order.** -/
-theorem fire_publish_commute (rest : Multiset (System Tm O)) (R : Program Tm) (S T : System Tm O)
-    (f : Firing O E (S.program ∪ R) S.state.frame) (admitted : f.Admits X S.state) (o : O)
+theorem fire_publish_commute (rest : Multiset (System Tm O)) (R : Set (Rule Tm)) (S T : System Tm O)
+    (f : Firing O E (S.program + Program.ofSet R) S.state.frame) (admitted : f.Admits X S.state) (o : O)
     (present : o ∈ T.state.present) :
     Move X J (events X O E) ⟨S ::ₘ T ::ₘ rest, R⟩
         ⟨(⟨S.program, f.result X S.state⟩ : System Tm O) ::ₘ T ::ₘ rest, R⟩ ∧
@@ -226,18 +234,19 @@ theorem fire_publish_commute (rest : Multiset (System Tm O)) (R : Program Tm) (S
     Move.cast (Move.publish (family := events X O E) (S ::ₘ rest) R T o present) (swap_worlds _ _ _ _) (swap_worlds _ _ _ _),
     Move.fire (family := events X O E) ((⟨T.program, withoutRow T.state o⟩ : System Tm O) ::ₘ rest)
       (insert (snapshot T.state (T.state.label o)) R) S
-      ⟨widen (Set.union_subset_union_right _ (Set.subset_insert _ _)) f, admitted⟩⟩
+      ⟨widenSpace (Set.subset_insert _ _) f, admitted⟩⟩
 
 omit [DecidableEq O] in
 /-- **The firing that uses a published row exists only after the publication**: while the row is
 neither a rule of the world nor a row of the space, no firing of the world has it as its rule. -/
-theorem not_before_publication {P R : Program Tm} {row : Rule Tm} (absent : row ∉ P ∪ R) {a : Obj}
-    (f : Firing O E (P ∪ R) a) : f.rule ≠ row := fun same => absent (same ▸ f.member)
+theorem not_before_publication {P : Program Tm} {R : Set (Rule Tm)} {row : Rule Tm}
+    (absent : row ∉ P + Program.ofSet R) {a : Obj} (f : Firing O E (P + Program.ofSet R) a) : f.rule ≠ row :=
+  fun same => absent (same ▸ f.member)
 
 /-- **Firings in two worlds reach one bag in either order.** -/
-theorem fire_fire_commute (rest : Multiset (System Tm O)) (R : Program Tm) (S T : System Tm O)
-    (f : Firing O E (S.program ∪ R) S.state.frame) (admittedF : f.Admits X S.state)
-    (g : Firing O E (T.program ∪ R) T.state.frame) (admittedG : g.Admits X T.state) :
+theorem fire_fire_commute (rest : Multiset (System Tm O)) (R : Set (Rule Tm)) (S T : System Tm O)
+    (f : Firing O E (S.program + Program.ofSet R) S.state.frame) (admittedF : f.Admits X S.state)
+    (g : Firing O E (T.program + Program.ofSet R) T.state.frame) (admittedG : g.Admits X T.state) :
     Move X J (events X O E) ⟨S ::ₘ T ::ₘ rest, R⟩
         ⟨(⟨S.program, f.result X S.state⟩ : System Tm O) ::ₘ T ::ₘ rest, R⟩ ∧
       Move X J (events X O E) ⟨(⟨S.program, f.result X S.state⟩ : System Tm O) ::ₘ T ::ₘ rest, R⟩
@@ -258,7 +267,7 @@ theorem fire_fire_commute (rest : Multiset (System Tm O)) (R : Program Tm) (S T 
 #print axioms snapshot_models_iff
 #print axioms import_knows
 #print axioms snapshot_dead_never_fires
-#print axioms dead_row_unused
+#print axioms deadRowSite
 #print axioms import_label
 #print axioms snapshot_importable
 #print axioms import_conservative

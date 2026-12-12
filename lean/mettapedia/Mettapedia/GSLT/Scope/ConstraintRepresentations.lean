@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.IndexedOperational
-import Mettapedia.GSLT.Core.NonFactorization
-import Mettapedia.Algorithms.CompleteConstraintChoice
+module
+
+public import Mettapedia.GSLT.Core.IndexedOperational
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mettapedia.Algorithms.CompleteConstraintChoice
 
 /-!
 # Constraint states in list and functional representations
@@ -11,6 +13,8 @@ their order; partial functions retain only the first-binding interpretation.
 The lookup map respects equations and covers every functional assignment step.
 Solution consumers therefore transfer, while comparison counts need not.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Scope.ConstraintRepresentations
 

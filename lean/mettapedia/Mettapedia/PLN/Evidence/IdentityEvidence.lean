@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # Identity BinaryEvidence Layer
@@ -12,6 +14,8 @@ The layer is intentionally conservative:
 - independent identity paths revise additively (`+`),
 - competing identities remain as guarded alternatives (no forced merge).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Evidence.IdentityEvidence
 

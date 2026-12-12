@@ -1,5 +1,7 @@
-import Mettapedia.Languages.VibeITP.Presentation.SoundTerms
-import Mettapedia.Languages.VibeITP.Presentation.Theory
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SoundTerms
+public import Mettapedia.Languages.VibeITP.Presentation.Theory
 
 /-!
 # Vibe-ITP presentation: soundness of the literal, theorem, and definition rules
@@ -10,6 +12,9 @@ built-in constants, so their soundness assumes that the signature gives the
 built-ins their fixed data; the eta terms of a definition assume that free
 variables bind nothing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

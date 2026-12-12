@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResourceObservations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResourceObservations
 
 /-!
 # Resource retention controls: future scope, refusal, identity and history
@@ -9,6 +11,8 @@ presentation without changing any supported future observation. Countercontrols
 show why the footprint must include future tests, why counts cannot replace
 identity, and why equal occupation operators do not identify execution histories.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperRebaseDomain
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperContextResultControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperRebaseDomain
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperContextResultControls
 
 /-!
 # A complete local run executes beside an existing same-shape context
@@ -9,6 +11,8 @@ the two local helper declarations valued seven and eight. Their declaration
 scopes remain separate, both physical output identities are retained and a
 context occupying the first output makes the exact plan domain empty.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

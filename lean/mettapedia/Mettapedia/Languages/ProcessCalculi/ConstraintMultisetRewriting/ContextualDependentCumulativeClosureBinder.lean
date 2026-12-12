@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureIdentity
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureIdentity
 
 /-!
 # Closure of the cumulative round: R98's decomposition of Π and Σ types
@@ -11,6 +13,9 @@ normal form of `Π A B` is a Π type of normal forms, so the codomains have Mill
 (`codomain_reduct`). Closing a scoped body under the reading's locals keeps such reducts (`closeWith_scopedReduct`,
 `scopeWith_scopedReduct`), and the rule keeps the permuted class (`piDecomposeSearch_keeps`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

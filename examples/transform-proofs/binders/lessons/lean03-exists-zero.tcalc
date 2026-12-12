@@ -1,0 +1,3 @@
+; Lean/03_propositions.lean: theorem exists_zero : ∃ n : Nat, n = 0 := ⟨0, rfl⟩
+; Coq/ICL02_propositions_proofs.v: Lemma ex_intro_example : exists n : nat, n = 0.  exists 0. reflexivity.
+(claim exists-zero (exists n (= n 0)) (witness 0 refl))

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILNativeKernel
-import Mettapedia.OSLF.Syntax.BindingWireBinary
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILNativeKernel
+public import Mettapedia.OSLF.Syntax.BindingWireBinary
 
 /-!
 # Native GSLT-ML command journals on a finite wire
@@ -14,6 +16,9 @@ Complete canonical decoding rejects trailing words, unknown profiles and
 alternate encodings. Neither profile selects another language as its meaning.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.GSLTIL.NativeKernel.Wire
@@ -24,16 +29,16 @@ open Mettapedia.OSLF.Binding.WireCodec
 
 /-- Reuse the complete structural Pattern token codec, including binder,
 collection and raw substitution metadata. These payloads are not evaluated. -/
-private def patternCodec : Codec Pattern :=
+def patternCodec : Codec Pattern :=
   (Codec.list Codec.string).mapped PatternTokens.encode PatternTokens.decode
     PatternTokens.decode_encode
 
-private def unitCodec : Codec Unit where
+def unitCodec : Codec Unit where
   put _ := .atom 0
   get | .atom 0 => some () | _ => none
   get_put _ := rfl
 
-private def putCommand : Command → Data
+def putCommand : Command → Data
   | .at stage state => .pair (.atom 0)
       ((Codec.prod patternCodec patternCodec).put (stage, state))
   | .via kind route sourceStage targetStage state => .pair (.atom 1)
@@ -41,7 +46,7 @@ private def putCommand : Command → Data
         (Codec.prod patternCodec patternCodec)))).put
         (kind, route, sourceStage, targetStage, state))
 
-private def getCommand : Data → Option Command
+def getCommand : Data → Option Command
   | .pair (.atom 0) fields => do
       let (stage, state) ← (Codec.prod patternCodec patternCodec).get fields
       pure (.at stage state)
@@ -55,13 +60,13 @@ private def getCommand : Data → Option Command
 def commandCodec : Codec Command := ⟨putCommand, getCommand, fun command => by
   cases command <;> simp only [putCommand, getCommand, Codec.get_put] <;> rfl⟩
 
-private def putEntry {F T : Type} (fibre : Codec F) (transport : Codec T) :
+def putEntry {F T : Type} (fibre : Codec F) (transport : Codec T) :
     Entry F T → Data
   | .fibre next proof => .pair (.atom 0) ((Codec.prod patternCodec fibre).put (next, proof))
   | .underneath next proof => .pair (.atom 1) ((Codec.prod patternCodec fibre).put (next, proof))
   | .transport next proof => .pair (.atom 2) ((Codec.prod patternCodec transport).put (next, proof))
 
-private def getEntry {F T : Type} (fibre : Codec F) (transport : Codec T) :
+def getEntry {F T : Type} (fibre : Codec F) (transport : Codec T) :
     Data → Option (Entry F T)
   | .pair (.atom 0) fields => do
       let (next, proof) ← (Codec.prod patternCodec fibre).get fields
@@ -81,13 +86,13 @@ def entryCodec {F T : Type} (fibre : Codec F) (transport : Codec T) : Codec (Ent
 def catalogJournalCodec : Codec (List (Entry Nat Nat)) := Codec.list (entryCodec Codec.nat Codec.nat)
 def tickJournalCodec : Codec (Journal Tick.evidence) := Codec.list (entryCodec unitCodec unitCodec)
 
-private def fibreRowCodec : Codec FibreRow :=
+def fibreRowCodec : Codec FibreRow :=
   (Codec.prod patternCodec (Codec.prod patternCodec (Codec.prod patternCodec patternCodec))).mapped
     (fun row => (row.occurrence, row.stage, row.source, row.target))
     (fun fields => some ⟨fields.1, fields.2.1, fields.2.2.1, fields.2.2.2⟩)
     (fun _ => rfl)
 
-private def transportRowCodec : Codec TransportRow :=
+def transportRowCodec : Codec TransportRow :=
   (Codec.prod patternCodec (Codec.prod patternCodec (Codec.prod patternCodec
     (Codec.prod patternCodec (Codec.prod patternCodec (Codec.prod patternCodec patternCodec)))))).mapped
     (fun row => (row.occurrence, row.kind, row.route, row.sourceStage, row.targetStage,
@@ -110,16 +115,16 @@ inductive Packet where
   | catalog (rules : Catalog) (first last : Command) (journal : List (Entry Nat Nat))
   | tick (first last : Command) (journal : Journal Tick.evidence)
 
-private def catalogFields := Codec.prod catalogCodec
+def catalogFields := Codec.prod catalogCodec
   (Codec.prod commandCodec (Codec.prod commandCodec catalogJournalCodec))
-private def tickFields := Codec.prod commandCodec (Codec.prod commandCodec tickJournalCodec)
+def tickFields := Codec.prod commandCodec (Codec.prod commandCodec tickJournalCodec)
 
-private def putPacket : Packet → Data
+def putPacket : Packet → Data
   | .catalog rules first last journal =>
       .pair (.atom 0) (catalogFields.put (rules, first, last, journal))
   | .tick first last journal => .pair (.atom 1) (tickFields.put (first, last, journal))
 
-private def getPacket : Data → Option Packet
+def getPacket : Data → Option Packet
   | .pair (.atom 0) fields => do
       let (rules, first, last, journal) ← catalogFields.get fields
       pure (.catalog rules first last journal)
@@ -128,7 +133,7 @@ private def getPacket : Data → Option Packet
       pure (.tick first last journal)
   | _ => none
 
-private def payloadCodec : Codec Packet := ⟨putPacket, getPacket, fun packet => by
+def payloadCodec : Codec Packet := ⟨putPacket, getPacket, fun packet => by
   cases packet <;> simp only [putPacket, getPacket, Codec.get_put] <;> rfl⟩
 
 def packetTag : String := "GSLT.NativeCommand.v1"

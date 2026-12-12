@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.NaturalBackendAdmission
-import Mettapedia.OSLF.NativeTypes.Instances.Natural.Authored
+module
+
+public import Mettapedia.GSLT.Dynamics.NaturalBackendAdmission
+public import Mettapedia.OSLF.NativeTypes.Instances.Natural.Authored
 
 /-!
 # Guarded word execution of the authored natural counter
@@ -12,6 +14,9 @@ finite native query retains its infinite-path meaning for this implementation.
 This is a Lean backend qualification. It does not identify Lean's word runtime
 with CeTTa's C arithmetic or change the numeric policies of any MeTTa dialect.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

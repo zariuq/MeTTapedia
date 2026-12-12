@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Refocusing
+module
+
+public import Mettapedia.Machines.Refocusing
 
 /-!
 # Evaluation declarations: strict positions, evaluation contexts and the refocused frame machine
@@ -29,6 +31,8 @@ position lists.
   `source_step_iff`: when no root rule rewrites a value, the reduction semantics' successors are exactly the
   elaborated rules'.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

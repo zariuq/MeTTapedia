@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Cursor.ReaderLogCost
-import Mettapedia.Machines.RentOrBuyIndex
+module
+
+public import Mettapedia.Machines.Cursor.ReaderLogCost
+public import Mettapedia.Machines.RentOrBuyIndex
 
 /-!
 # Completing a retained reader after accumulated garbage work
@@ -16,6 +18,8 @@ Each command also needs ordinary constant control work; that coordinate is
 shown separately. Native allocation, physical slot width and log indexing are
 not proved here. The initial row count must be already available metadata.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.CachedSourceExpansion
+module
+
+public import Mettapedia.Languages.HOLLight.CachedSourceExpansion
 
 /-!
 # Typed tables for cached defining equations
@@ -9,6 +11,9 @@ Matching compares source roles, declaration provenance and type annotations;
 an unmatched symbol remains literal. Repeated keys select the first row, while
 every row and its hypothesis occurrence remain in the authored table.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

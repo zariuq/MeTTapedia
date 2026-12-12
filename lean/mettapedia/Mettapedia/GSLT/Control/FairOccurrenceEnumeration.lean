@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Distinction.OrderedSimulation
+module
+
+public import Mettapedia.GSLT.Distinction.OrderedSimulation
 
 /-! # Fair enumeration of answer occurrences from finite branching
 
@@ -8,6 +10,8 @@ from the following layer; an infinite sibling cannot monopolize service.
 The initial occurrence is visited at depth zero. Exhaustion of the frontier
 certifies completion; exhausting a prefix of rounds need not do so.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.FairOccurrenceEnumeration
 open Mettapedia.GSLT.Distinction (OrderedSystem OrderedSimulation)

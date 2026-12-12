@@ -1,4 +1,30 @@
-import Mettapedia.Languages.Megalodon.SourceAdmission
+module
+
+public import Mettapedia.Languages.Megalodon.SourceAdmission
+
+public meta import Mettapedia.Languages.Megalodon.SourceAdmission
+import all Mettapedia.Languages.Megalodon.SourceAdmission
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-! Untrusted source items; checked by NaturalRecursion. -/
 
@@ -4780,3 +4806,5 @@ def items : List Item := [ncAnd, naturalClosure, ncAndIntro, ncAndLeft, ncAndRig
 def inputBytes : Nat := 88744
 
 end Mettapedia.Languages.Megalodon.NaturalRecursion.Evidence
+
+end

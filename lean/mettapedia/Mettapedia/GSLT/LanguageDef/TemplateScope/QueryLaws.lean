@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Query
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Query
 
 /-!
 # Template scope: context stability of the query rules
@@ -31,6 +33,8 @@ Holes sit at expression positions, never inside a pattern: a binder's pattern
 decides what the binder introduces, so a fragment plugged into a pattern is
 part of the binder by definition.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

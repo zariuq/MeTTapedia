@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.HornIntegerProvider
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
+module
+
+public import Mettapedia.GSLT.Parsing.HornIntegerProvider
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
 
 /-!
 # Selected mainline ground-expression semantics for integer providers
@@ -26,6 +28,9 @@ Theorems about that codec are not byte-reader or generated-artifact theorems.
 Exact `Int` arithmetic describes the selected SWI semantics; no unbounded
 native C arithmetic or universal PeTTa correctness is asserted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

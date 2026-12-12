@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Names that are one exactly when their contents are one
@@ -27,6 +29,8 @@ tagged names form a part of the name space that no plain spelling reaches.
 * `nameOf_perm`: the name does not depend on the order in which the universe is listed, given that a
   spelling has at most one owner (`OwnersUnique`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.NameSupplies.ContentNames
 

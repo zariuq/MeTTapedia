@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
-import Mettapedia.TypeTheory.DisplayedPresheafCwf
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
+public import Mettapedia.TypeTheory.DisplayedPresheafCwf
 
 /-!
 # The candidate step's frames over the native universe
@@ -18,6 +20,9 @@ definitionally (`nativeFrames_act_comp`, `nativeFrames_act_id`). The caveat of t
 development, that formation of dependent products is stable only up to canonical isomorphism,
 concerns type formers, not substitution, and does not reach these laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

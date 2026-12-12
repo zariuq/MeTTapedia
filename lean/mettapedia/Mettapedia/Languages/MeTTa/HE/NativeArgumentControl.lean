@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.NativeArgumentControlPolicy
+module
+
+public import Mettapedia.Languages.MeTTa.HE.NativeArgumentControlPolicy
 
 /-!
 # Retained control and services for native argument frames
@@ -13,6 +15,9 @@ Reply identity includes the complete retained frame stack, answer history,
 prior reply identities and service account. It is structural endpoint data,
 not a cryptographic capability or a proof of native ownership.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

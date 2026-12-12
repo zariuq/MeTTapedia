@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.Operations
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.Operations
 
 /-! # Certified classifier values retain their code and actual sort evidence -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

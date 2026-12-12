@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.ExportCodec
-import Lean.Data.Json
+module
+
+public import Mettapedia.Languages.HOLLight.ExportCodec
+public import Lean.Data.Json
 
 /-!
 # Numbered HOL source replay
@@ -9,6 +11,9 @@ signature and ordered parent lookup. An installation consumes the actual
 replay equation for that state. Inference completion has a separate
 entry point so a receiver can reuse an already checked primitive result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

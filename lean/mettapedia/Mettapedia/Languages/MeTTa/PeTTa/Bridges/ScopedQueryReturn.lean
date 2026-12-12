@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryBinding
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedAtomicCallOperands
-import Mettapedia.Languages.MeTTa.PeTTa.DestinationProtectedSlots
-import Mettapedia.Languages.MeTTa.PeTTa.DestinationMatchSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryBinding
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedAtomicCallOperands
+public import Mettapedia.Languages.MeTTa.PeTTa.DestinationProtectedSlots
+public import Mettapedia.Languages.MeTTa.PeTTa.DestinationMatchSource
 
 /-!
 # Protected source-template delivery from the actual query frontier
@@ -12,6 +14,9 @@ next two steps: either a real return equation, or refusal of that occurrence.
 The reached world and saved siblings are retained in both cases. No returned
 value, successful body run, or native metadata classification is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

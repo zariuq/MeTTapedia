@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.CongruenceSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.CongruenceSubstitution
 
 /-!
 # Early labelled transitions of the asynchronous π-calculus
@@ -24,6 +26,9 @@ name into a bound output.
 - D. Sangiorgi and D. Walker, *The π-calculus: A Theory of Mobile Processes*,
   Cambridge University Press, 2001 (§1.3–§1.4, early LTS and harmony with reduction).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

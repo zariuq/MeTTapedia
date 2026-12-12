@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Functions
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Functions
 
 /-!
 # Equality, conversion and inclusion in model SN
@@ -35,6 +37,8 @@ two terms whose realizer instances are strongly normalizing are then equal
 proofs of it; in particular reflexivity proofs of valid terms are valid, and
 reflexivity proofs of equal terms are equal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.WellFoundedServices.ConstraintPlanning
-import Mettapedia.Algorithms.CertifiedFiniteChoice
+module
+
+public import Mettapedia.Algorithms.WellFoundedServices.ConstraintPlanning
+public import Mettapedia.Algorithms.CertifiedFiniteChoice
 
 /-!
 # Checked finite choice over constraint-planning assignments
@@ -10,6 +12,8 @@ pass those checks. Selection proves admissibility and optimality over that
 validated candidate family; it does not pretend an incomplete family covers
 all solutions of the problem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.ConstrainedChoice
 

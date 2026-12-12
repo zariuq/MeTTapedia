@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.InstrumentCutKitEquationComparison
-import Mettapedia.OSLF.Framework.InstrumentCutKitControls
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentCutKitEquationComparison
+public import Mettapedia.OSLF.Framework.InstrumentCutKitControls
 
 /-!
 # Complete unit-quotient firing and all-label comparison controls
@@ -10,6 +12,8 @@ agent and retain the supplied Ask result's two different children. Distinct
 hole positions and swapped output children remain distinguishable. The
 proper-future separator persists in the actual supported quotient category.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

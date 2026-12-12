@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DiscreteLocalMarkov.BlockFactorization
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DiscreteLocalMarkov.BlockFactorization
 
 /-!
 # Conditional masses from conditional independence
@@ -12,6 +14,8 @@ the covariate together with the conditioning set is positive,
 The atoms are the joint-measure masses of coordinate assignments, which are
 the sums of the joint weight over those assignments.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

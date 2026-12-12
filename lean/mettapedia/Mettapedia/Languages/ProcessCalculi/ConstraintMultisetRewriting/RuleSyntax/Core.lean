@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Universality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Universality
 
 /-!
 # A one-match step of constraint multiset rewriting, as rule syntax
@@ -7,9 +9,9 @@ Over a frame action (`Interface.Frames`) with its extensions, this module define
 constraint multiset rewriting whose admission is computed from syntax. Its choices:
 
 * the store is a bag of occurrences;
-* a firing is one match: one rule, one opening, one selection;
+* a firing is one match: one rule occurrence, one opening, one selection;
 * a firing's guards are asked at every solution of its information, which includes its own tells;
-* the program is a fixed set of rules beside the store;
+* the program is a fixed bag of rule occurrences beside the store;
 * there is one store of knowledge.
 
 Each choice is one option among others studied beside it: bags of matches in `JointFirings`,
@@ -26,12 +28,18 @@ domain of addresses. Its `roots_exact` proves that selecting whole occurrences r
 * **A rule** (`Rule`) has its own frame of schematic unknowns and, at that frame, take patterns,
   read patterns, told equations, checks (equation guards, predicate queries and count aggregates:
   the tree's `Check`), produced atoms, and collect patterns. The body is the tree's `RuleInstance` at the rule's own
-  frame. A **program** is a set of rules.
+  frame.
+* **A program** (`Program`) is a bag of rule occurrences: a type of sites and the rule at each site.
+  Two sites may hold one rule. A rule occurs in a program when some site holds it (`r ∈ P`); the
+  rules that occur are its support (`Program.support`). A set of rules is the bag with one site per
+  member (`Program.ofSet`), a list the bag with one site per entry (`Program.ofList`). Bags are
+  written `∅`, `{r}`, `insert r P` and `P + Q`.
 * **A state** (`State`) is a frame, its knowledge, the present occurrences, and their labels, terms at
   the frame.
-* **A firing** of a program at a frame (`Firing`) is a rule of the program, an extension of the frame,
-  an **opening** of the rule's unknowns into the extended frame, a selection of occurrences (taken,
-  read, made), and for each collect pattern the set of occurrences it claims to see.
+* **A firing** of a program at a frame (`Firing`) is a rule with one of its occurrences in the
+  program (the site it uses), an extension of the frame, an **opening** of the rule's unknowns into
+  the extended frame, a selection of occurrences (taken, read, made), and for each collect pattern the
+  set of occurrences it claims to see.
 
 ## What is derived
 
@@ -59,7 +67,19 @@ From these alone (`Firing.opened`, `Firing.information`, `Firing.Fresh`, `Firing
 `step X O E P` is then an `Interface.Step.Standard` whose admission is this derived predicate
 (`admits_iff`); it is supplied by no field. Takes and reads constrain (`take_solved`, `read_solved`),
 and the result carries the opened produced atoms (`result_label_made`, `result_label_other`).
+
+## A firing depends on its site only through the site's rule
+
+Admission and result read the rule, never the occurrence. So a firing moves to any occurrence of its
+rule in any program (`Firing.relocate`), keeping its admission and its result (`admits_relocate`,
+`result_relocate`): to the program `{f.rule}` with one site (`Firing.single`), to either side of a sum
+(`Firing.inl`, `Firing.inr`), and to the bag of the support (`Firing.toSupport`). Hence the transition
+relation of a program is that of its support (`transition_iff_of_support`, `transition_ofSet_support`), the
+union over its rules of their one-site relations (`transition_iff_exists_mem`). How the firings of a
+program count per occurrence is `RuleSyntax.AnswerCounts`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -68,7 +88,7 @@ namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSy
 open Interface (Frames)
 open MeTTaCalculus.OccurrenceCommits (Enabled fire)
 
-universe uO uT uH uE uOcc
+universe uO uT uH uE uOcc uSite uQ
 
 variable {Obj : Type uO} {Tm : Obj → Type uT} {Hom : Obj → Obj → Type uH}
 
@@ -96,8 +116,187 @@ structure Rule (Tm : Obj → Type uT) where
   body : RuleInstance (Tm locals)
   collect : List (Tm locals)
 
-/-- **A program** is a set of rules. -/
-abbrev Program (Tm : Obj → Type uT) := Set (Rule Tm)
+/-- **A program** is a bag of rule occurrences: a type of sites, and the rule at each site. Two sites
+may hold one rule; each is its own occurrence, and a firing names the site it uses. -/
+structure Program (Tm : Obj → Type uT) where
+  /-- The sites: one per rule occurrence. -/
+  Site : Type uSite
+  /-- The rule at each site. -/
+  rule : Site → Rule Tm
+
+namespace Program
+
+/-- A rule **occurs** in a program when some site holds it. -/
+instance : Membership (Rule Tm) (Program.{uO, uT, uSite} Tm) :=
+  ⟨fun P r => ∃ i, P.rule i = r⟩
+
+/-- **The empty bag**: no site. Its sites live in the universe of the rules, as those of
+`Program.ofSet` do, so bags written out are never universe-polymorphic. -/
+instance : EmptyCollection (Program.{uO, uT, max uO uT} Tm) :=
+  ⟨⟨PEmpty, fun i => nomatch i⟩⟩
+
+/-- **One occurrence**: the bag with one site, holding `r`. -/
+instance : Singleton (Rule Tm) (Program.{uO, uT, max uO uT} Tm) :=
+  ⟨fun r => ⟨PUnit, fun _ => r⟩⟩
+
+/-- **One more occurrence**: the site `none` holds `r`, the site `some i` the rule at `i`. -/
+instance : Insert (Rule Tm) (Program.{uO, uT, uSite} Tm) :=
+  ⟨fun r P => ⟨Option P.Site, fun i => i.elim r P.rule⟩⟩
+
+/-- **The sum of bags**: the sites of both. -/
+instance : Add (Program.{uO, uT, uSite} Tm) :=
+  ⟨fun P Q => ⟨P.Site ⊕ Q.Site, Sum.elim P.rule Q.rule⟩⟩
+
+/-- **Inclusion of supports**: every rule that occurs in `P` occurs in `Q`. As for multisets, this
+ignores multiplicities. -/
+instance : HasSubset (Program.{uO, uT, uSite} Tm) :=
+  ⟨fun P Q => ∀ ⦃r⦄, r ∈ P → r ∈ Q⟩
+
+variable {P Q : Program.{uO, uT, uSite} Tm} {r r' : Rule Tm}
+
+theorem mem_iff : r ∈ P ↔ ∃ i, P.rule i = r :=
+  Iff.rfl
+
+@[simp] theorem rule_mem (P : Program.{uO, uT, uSite} Tm) (i : P.Site) : P.rule i ∈ P :=
+  ⟨i, rfl⟩
+
+/-- **The occurrences of a rule**: the sites that hold it. A rule occurs in a program exactly when it
+has an occurrence (`mem_iff_nonempty`); how many it has is its multiplicity
+(`AnswerCounts.multiplicity`). -/
+abbrev Occurrences (P : Program.{uO, uT, uSite} Tm) (r : Rule Tm) : Type uSite :=
+  {i : P.Site // P.rule i = r}
+
+/-- The occurrence of the rule at a site: the site itself. -/
+abbrev occurrence (P : Program.{uO, uT, uSite} Tm) (i : P.Site) : P.Occurrences (P.rule i) :=
+  ⟨i, rfl⟩
+
+theorem mem_iff_nonempty : r ∈ P ↔ Nonempty (P.Occurrences r) :=
+  ⟨fun ⟨i, same⟩ => ⟨⟨i, same⟩⟩, fun ⟨⟨i, same⟩⟩ => ⟨i, same⟩⟩
+
+/-- **The support**: the set of rules that occur. -/
+def support (P : Program.{uO, uT, uSite} Tm) : Set (Rule Tm) :=
+  Set.range P.rule
+
+@[simp] theorem mem_support : r ∈ P.support ↔ r ∈ P :=
+  Iff.rfl
+
+/-- **A set as a bag**: one site per member, holding it. Its support is the set
+(`support_ofSet`), and no rule occurs twice (`ofSet_rule_injective`). -/
+def ofSet (R : Set (Rule Tm)) : Program.{uO, uT, max uO uT} Tm :=
+  ⟨R, Subtype.val⟩
+
+@[simp] theorem ofSet_rule {R : Set (Rule Tm)} (i : (ofSet R).Site) : (ofSet R).rule i = i.1 :=
+  rfl
+
+@[simp] theorem mem_ofSet {R : Set (Rule Tm)} : r ∈ ofSet R ↔ r ∈ R :=
+  ⟨fun ⟨i, same⟩ => same ▸ i.2, fun inside => ⟨⟨r, inside⟩, rfl⟩⟩
+
+@[simp] theorem support_ofSet (R : Set (Rule Tm)) : (ofSet R).support = R :=
+  Set.ext fun _ => mem_ofSet
+
+theorem ofSet_rule_injective (R : Set (Rule Tm)) : Function.Injective (ofSet R).rule :=
+  Subtype.val_injective
+
+/-- The occurrence of a member of a set in the set's bag: its own site. -/
+abbrev ofSetOccurrence {R : Set (Rule Tm)} (inside : r ∈ R) : (ofSet R).Occurrences r :=
+  ⟨⟨r, inside⟩, rfl⟩
+
+/-- A rule occurs at most once in the bag of a set. -/
+instance (R : Set (Rule Tm)) (r : Rule Tm) : Subsingleton ((ofSet R).Occurrences r) :=
+  ⟨fun ⟨_, same⟩ ⟨_, same'⟩ => Subtype.ext (Subtype.ext (same.trans same'.symm))⟩
+
+@[simp] theorem notMem_empty : r ∉ (∅ : Program Tm) :=
+  fun ⟨i, _⟩ => nomatch i
+
+@[simp] theorem singleton_rule (i : ({r} : Program Tm).Site) : ({r} : Program Tm).rule i = r :=
+  rfl
+
+/-- The occurrence of the rule of a one-site program: its site. -/
+abbrev singletonOccurrence (r : Rule Tm) : ({r} : Program Tm).Occurrences r :=
+  ⟨PUnit.unit, rfl⟩
+
+@[simp] theorem mem_singleton : r' ∈ ({r} : Program Tm) ↔ r' = r :=
+  ⟨fun ⟨_, same⟩ => same.symm, fun same => ⟨PUnit.unit, same.symm⟩⟩
+
+@[simp] theorem insert_rule_none : (insert r P).rule none = r :=
+  rfl
+
+@[simp] theorem insert_rule_some (i : P.Site) : (insert r P).rule (some i) = P.rule i :=
+  rfl
+
+@[simp] theorem mem_insert : r' ∈ insert r P ↔ r' = r ∨ r' ∈ P := by
+  constructor
+  · rintro ⟨_ | i, same⟩
+    · exact .inl same.symm
+    · exact .inr ⟨i, same⟩
+  · rintro (same | ⟨i, same⟩)
+    · exact ⟨none, same.symm⟩
+    · exact ⟨some i, same⟩
+
+@[simp] theorem add_rule_inl (i : P.Site) : (P + Q).rule (.inl i) = P.rule i :=
+  rfl
+
+@[simp] theorem add_rule_inr (i : Q.Site) : (P + Q).rule (.inr i) = Q.rule i :=
+  rfl
+
+@[simp] theorem mem_add : r ∈ P + Q ↔ r ∈ P ∨ r ∈ Q := by
+  constructor
+  · rintro ⟨i | i, same⟩
+    · exact .inl ⟨i, same⟩
+    · exact .inr ⟨i, same⟩
+  · rintro (⟨i, same⟩ | ⟨i, same⟩)
+    · exact ⟨.inl i, same⟩
+    · exact ⟨.inr i, same⟩
+
+theorem subset_iff : P ⊆ Q ↔ ∀ ⦃r⦄, r ∈ P → r ∈ Q :=
+  Iff.rfl
+
+theorem subset_iff_support : P ⊆ Q ↔ P.support ⊆ Q.support :=
+  Iff.rfl
+
+@[simp] theorem support_add : (P + Q).support = P.support ∪ Q.support :=
+  Set.ext fun _ => mem_add
+
+@[simp] theorem support_insert : (insert r P).support = insert r P.support :=
+  Set.ext fun _ => mem_insert
+
+@[simp] theorem support_singleton : ({r} : Program Tm).support = {r} :=
+  Set.ext fun _ => mem_singleton
+
+@[simp] theorem support_empty : (∅ : Program Tm).support = ∅ :=
+  Set.ext fun _ => iff_of_false notMem_empty (Set.notMem_empty _)
+
+theorem subset_add_left : P ⊆ P + Q :=
+  fun _ inside => mem_add.mpr (.inl inside)
+
+theorem subset_add_right : Q ⊆ P + Q :=
+  fun _ inside => mem_add.mpr (.inr inside)
+
+/-- **The bag of a list**: one site per entry, in order; an entry that appears twice occurs twice. -/
+def ofList : List (Rule Tm) → Program.{uO, uT, max uO uT} Tm
+  | [] => ∅
+  | r :: rules => insert r (ofList rules)
+
+@[simp] theorem ofList_nil : ofList ([] : List (Rule Tm)) = ∅ :=
+  rfl
+
+@[simp] theorem ofList_cons (rules : List (Rule Tm)) : ofList (r :: rules) = insert r (ofList rules) :=
+  rfl
+
+@[simp] theorem mem_ofList {rules : List (Rule Tm)} : r ∈ ofList rules ↔ r ∈ rules := by
+  induction rules with
+  | nil => exact iff_of_false notMem_empty List.not_mem_nil
+  | cons r' rules ih => rw [ofList_cons, mem_insert, ih, List.mem_cons]
+
+@[simp] theorem support_ofList (rules : List (Rule Tm)) : (ofList rules).support = {r | r ∈ rules} :=
+  Set.ext fun _ => mem_ofList
+
+/-- A member of a list occurs in the bag of the list. -/
+theorem exists_occurrence_ofList {rules : List (Rule Tm)} (inside : r ∈ rules) :
+    Nonempty ((ofList rules).Occurrences r) :=
+  mem_iff_nonempty.mp (mem_ofList.mpr inside)
+
+end Program
 
 /-- **A state**: a frame, its knowledge, the present occurrences, and their labels at the frame. -/
 structure State (Tm : Obj → Type uT) (O : Type uOcc) where
@@ -106,16 +305,31 @@ structure State (Tm : Obj → Type uT) (O : Type uOcc) where
   present : Finset O
   label : O → Tm frame
 
-/-- **A firing of a program at a frame**: a rule of the program, an extension of the frame, an opening
-of the rule's unknowns into the extended frame, a selection of occurrences, and the set of occurrences each
-collect pattern claims to see. -/
-structure Firing (O : Type uOcc) (E : Extensions.{uO, uH, uE} Hom) (P : Program Tm) (a : Obj) where
+/-- **A firing of a program at a frame**: a rule, an occurrence of it in the program (the site the
+firing uses), an extension of the frame, an opening of the rule's unknowns into the extended frame, a
+selection of occurrences, and the set of occurrences each collect pattern claims to see. -/
+structure Firing (O : Type uOcc) (E : Extensions.{uO, uH, uE} Hom) (P : Program.{uO, uT, uSite} Tm)
+    (a : Obj) where
   rule : Rule Tm
-  member : rule ∈ P
+  occurrence : P.Occurrences rule
   ext : E.Ext a
   opening : Hom rule.locals (E.target ext)
   selection : Selection O
   seen : List (Finset O)
+
+/-- **The site a firing uses.** -/
+abbrev Firing.site {O : Type uOcc} {E : Extensions.{uO, uH, uE} Hom} {P : Program.{uO, uT, uSite} Tm}
+    {a : Obj} (f : Firing O E P a) : P.Site :=
+  f.occurrence.1
+
+theorem Firing.rule_site {O : Type uOcc} {E : Extensions.{uO, uH, uE} Hom}
+    {P : Program.{uO, uT, uSite} Tm} {a : Obj} (f : Firing O E P a) : P.rule f.site = f.rule :=
+  f.occurrence.2
+
+/-- The rule a firing fires occurs in its program. -/
+theorem Firing.member {O : Type uOcc} {E : Extensions.{uO, uH, uE} Hom}
+    {P : Program.{uO, uT, uSite} Tm} {a : Obj} (f : Firing O E P a) : f.rule ∈ P :=
+  ⟨f.site, f.rule_site⟩
 
 /-- The terms a check mentions. -/
 def checkTerms {T : Type uT} : Check T → List T
@@ -403,6 +617,170 @@ theorem result_label_other {o : O} (absent : o ∉ f.selection.made) :
 
 end Firing
 
+/-! ## A firing depends on its site only through the site's rule -/
+
+namespace Firing
+
+section Transport
+
+variable {O' : Type uOcc} {E' : Extensions.{uO, uH, uE} Hom} {P' : Program.{uO, uT, uSite} Tm}
+  {a : Obj}
+
+/-- **Relocation**: the same firing at another occurrence of its rule, in any program. -/
+def relocate {Q : Program.{uO, uT, uQ} Tm} (f : Firing O' E' P' a) (occurrence : Q.Occurrences f.rule) :
+    Firing O' E' Q a :=
+  ⟨f.rule, occurrence, f.ext, f.opening, f.selection, f.seen⟩
+
+/-- **A firing at its occurrence**: the same firing of the program `{f.rule}`, with one site. -/
+def single (f : Firing O' E' P' a) : Firing O' E' ({f.rule} : Program Tm) a :=
+  f.relocate ⟨PUnit.unit, rfl⟩
+
+/-- **The firing at a site made from a firing of the site's rule.** -/
+def atSite (i : P'.Site) {Q : Program.{uO, uT, uQ} Tm} (g : Firing O' E' Q a)
+    (same : P'.rule i = g.rule) : Firing O' E' P' a :=
+  g.relocate ⟨i, same⟩
+
+/-- The same firing as a firing of the left summand of a sum. -/
+def inl {Q : Program.{uO, uT, uSite} Tm} (f : Firing O' E' P' a) : Firing O' E' (P' + Q) a :=
+  f.relocate ⟨.inl f.site, f.rule_site⟩
+
+/-- The same firing as a firing of the right summand of a sum. -/
+def inr {Q : Program.{uO, uT, uSite} Tm} (f : Firing O' E' Q a) : Firing O' E' (P' + Q) a :=
+  f.relocate ⟨.inr f.site, f.rule_site⟩
+
+/-- **The firing of the support**: the same firing, of the bag of the support of its program. -/
+def toSupport (f : Firing O' E' P' a) : Firing O' E' (Program.ofSet P'.support) a :=
+  f.relocate (Program.ofSetOccurrence f.member)
+
+/-- The rule of a firing of the bag of a set is a member of the set. -/
+theorem mem_ofSet {R : Set (Rule Tm)} (f : Firing O' E' (Program.ofSet R) a) : f.rule ∈ R :=
+  Program.mem_ofSet.mp f.member
+
+/-- The rule of a firing of the bag of a list is an entry of the list. -/
+theorem mem_ofList {rules : List (Rule Tm)} (f : Firing O' E' (Program.ofList rules) a) :
+    f.rule ∈ rules :=
+  Program.mem_ofList.mp f.member
+
+/-- A firing of a one-site program fires its rule. -/
+theorem singleton_rule {r : Rule Tm} (f : Firing O' E' ({r} : Program Tm) a) : f.rule = r :=
+  f.rule_site.symm
+
+@[simp] theorem relocate_rule {Q : Program.{uO, uT, uQ} Tm} (f : Firing O' E' P' a)
+    (occurrence : Q.Occurrences f.rule) : (f.relocate occurrence).rule = f.rule :=
+  rfl
+
+@[simp] theorem relocate_ext {Q : Program.{uO, uT, uQ} Tm} (f : Firing O' E' P' a)
+    (occurrence : Q.Occurrences f.rule) : (f.relocate occurrence).ext = f.ext :=
+  rfl
+
+@[simp] theorem relocate_opening {Q : Program.{uO, uT, uQ} Tm} (f : Firing O' E' P' a)
+    (occurrence : Q.Occurrences f.rule) : (f.relocate occurrence).opening = f.opening :=
+  rfl
+
+@[simp] theorem relocate_selection {Q : Program.{uO, uT, uQ} Tm} (f : Firing O' E' P' a)
+    (occurrence : Q.Occurrences f.rule) : (f.relocate occurrence).selection = f.selection :=
+  rfl
+
+@[simp] theorem relocate_seen {Q : Program.{uO, uT, uQ} Tm} (f : Firing O' E' P' a)
+    (occurrence : Q.Occurrences f.rule) : (f.relocate occurrence).seen = f.seen :=
+  rfl
+
+@[simp] theorem relocate_occurrence {Q : Program.{uO, uT, uQ} Tm} (f : Firing O' E' P' a)
+    (occurrence : Q.Occurrences f.rule) : (f.relocate occurrence).occurrence = occurrence :=
+  rfl
+
+/-- Relocating a firing back to its own occurrence gives the firing. -/
+@[simp] theorem relocate_self (f : Firing O' E' P' a) : f.relocate f.occurrence = f :=
+  rfl
+
+/-- A firing of the bag of a set is determined by its rule and the rest: its occurrence is the
+member's own site. -/
+theorem ofSet_ext {R : Set (Rule Tm)} {f g : Firing O' E' (Program.ofSet R) a} (rule : f.rule = g.rule)
+    (ext : f.ext = g.ext) (opening : HEq f.opening g.opening) (selection : f.selection = g.selection)
+    (seen : f.seen = g.seen) : f = g := by
+  obtain ⟨rule, occurrence, ext, opening, selection, seen⟩ := f
+  obtain ⟨rule', occurrence', ext', opening', selection', seen'⟩ := g
+  dsimp only at *
+  subst rule ext selection seen
+  obtain rfl := eq_of_heq opening
+  obtain rfl : occurrence = occurrence' := Subsingleton.elim _ _
+  rfl
+
+/-- **Over the support and back**: a firing of the bag of the support, moved to an occurrence of its
+rule and projected back to the support, is the firing. -/
+theorem toSupport_relocate (g : Firing O' E' (Program.ofSet P'.support) a)
+    (occurrence : P'.Occurrences g.rule) : (g.relocate occurrence).toSupport = g :=
+  ofSet_ext rfl rfl HEq.rfl rfl rfl
+
+variable [DecidableEq O'] (s : State Tm O')
+
+/-- **Relocation keeps admission.** -/
+theorem admits_relocate {Q : Program.{uO, uT, uQ} Tm} (f : Firing O' E' P' s.frame)
+    (occurrence : Q.Occurrences f.rule) :
+    (step X O' E' Q).Admits (f.relocate occurrence) ↔ (step X O' E' P').Admits f :=
+  Iff.rfl
+
+/-- **Relocation keeps the result.** -/
+theorem result_relocate {Q : Program.{uO, uT, uQ} Tm} (f : Firing O' E' P' s.frame)
+    (occurrence : Q.Occurrences f.rule) : (f.relocate occurrence).result X s = f.result X s :=
+  rfl
+
+/-- **A step of a program is a step at the occurrence its firing uses**: admission and result are
+those of the same firing of the program `{f.rule}`. -/
+theorem admits_single (f : Firing O' E' P' s.frame) :
+    (step X O' E' ({f.rule} : Program Tm)).Admits f.single ↔ (step X O' E' P').Admits f :=
+  Iff.rfl
+
+theorem result_single (f : Firing O' E' P' s.frame) :
+    f.single.result X s = f.result X s :=
+  rfl
+
+end Transport
+
+end Firing
+
+/-! ## The transition relation of a program depends only on its support -/
+
+variable (X) (O) (E) in
+/-- **The transition relation of a program**: some admitted firing of the program leads from the first
+state to the second. -/
+def Transition (P : Program.{uO, uT, uSite} Tm) (s s' : State Tm O) : Prop :=
+  ∃ (f : Firing O E P s.frame) (admitted : (step X O E P).Admits f), (step X O E P).result f admitted = s'
+
+/-- **The transition relation of a program is the one of its support.** Two programs with the same
+support have the same steps; multiplicities are not seen by the relation (they are counted in
+`AnswerCounts`). -/
+theorem transition_iff_of_support {P : Program.{uO, uT, uSite} Tm} {Q : Program.{uO, uT, uQ} Tm}
+    (same : P.support = Q.support) (s s' : State Tm O) :
+    Transition X O E P s s' ↔ Transition X O E Q s s' := by
+  have move : ∀ {P : Program.{uO, uT, uSite} Tm} {Q : Program.{uO, uT, uQ} Tm},
+      P.support ⊆ Q.support → Transition X O E P s s' → Transition X O E Q s s' := by
+    intro P Q sub ⟨f, admitted, reached⟩
+    obtain ⟨j, holds⟩ := sub f.member
+    exact ⟨f.relocate ⟨j, holds⟩, admitted, reached⟩
+  have move' : ∀ {P : Program.{uO, uT, uQ} Tm} {Q : Program.{uO, uT, uSite} Tm},
+      P.support ⊆ Q.support → Transition X O E P s s' → Transition X O E Q s s' := by
+    intro P Q sub ⟨f, admitted, reached⟩
+    obtain ⟨j, holds⟩ := sub f.member
+    exact ⟨f.relocate ⟨j, holds⟩, admitted, reached⟩
+  exact ⟨move same.le, move' same.ge⟩
+
+/-- **The set view**: a program steps as the bag of its support. -/
+theorem transition_ofSet_support (P : Program.{uO, uT, uSite} Tm) (s s' : State Tm O) :
+    Transition X O E (Program.ofSet P.support) s s' ↔ Transition X O E P s s' :=
+  transition_iff_of_support (Program.support_ofSet P.support) s s'
+
+/-- **A program steps exactly when one of its rules steps on its own**: the transition relation of a
+program is the union, over the rules that occur, of the transition relations of the one-site
+programs. -/
+theorem transition_iff_exists_mem (P : Program.{uO, uT, uSite} Tm) (s s' : State Tm O) :
+    Transition X O E P s s' ↔ ∃ r ∈ P, Transition X O E ({r} : Program Tm) s s' := by
+  constructor
+  · rintro ⟨f, admitted, reached⟩
+    exact ⟨f.rule, f.member, f.single, admitted, reached⟩
+  · rintro ⟨r, ⟨i, holds⟩, f, admitted, reached⟩
+    exact ⟨f.relocate ⟨i, holds.trans f.rule_site⟩, admitted, reached⟩
+
 #print axioms step
 #print axioms admits_iff
 #print axioms none_iff_count_zero
@@ -412,5 +790,13 @@ end Firing
 #print axioms Firing.knowledge_solved
 #print axioms Firing.result_label_made
 #print axioms Firing.result_label_other
+#print axioms Program.mem_ofSet
+#print axioms Program.mem_insert
+#print axioms Program.mem_add
+#print axioms Firing.admits_relocate
+#print axioms Firing.result_relocate
+#print axioms transition_iff_of_support
+#print axioms transition_ofSet_support
+#print axioms transition_iff_exists_mem
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.WMCalculusSemantics
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusSemantics
 
 /-!
 # Additive extraction does not force zero preservation
@@ -10,6 +12,9 @@ to a nonzero idempotent. Left cancellation of evidence combination is a
 sufficient extra hypothesis; otherwise backends that require empty-space
 zero answers must certify the law directly.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

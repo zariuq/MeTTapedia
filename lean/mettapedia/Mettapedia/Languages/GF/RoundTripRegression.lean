@@ -1,5 +1,9 @@
-import Mettapedia.Languages.GF.HandCrafted.English.RoundTripCorpus
-import Mettapedia.Languages.GF.HandCrafted.Czech.RoundTripCorpus
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.English.RoundTripCorpus
+public meta import Mettapedia.Languages.GF.HandCrafted.English.RoundTripCorpus
+public import Mettapedia.Languages.GF.HandCrafted.Czech.RoundTripCorpus
+public meta import Mettapedia.Languages.GF.HandCrafted.Czech.RoundTripCorpus
 
 /-!
 # GF Roundtrip Regression Harness (EN + CZ)
@@ -11,6 +15,9 @@ English and Czech roundtrip corpora.
 - `*_Failures_empty` prove there are no current corpus regressions.
 - `totalFailureCount_zero` gives a single aggregate status theorem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.RoundTripRegression
 

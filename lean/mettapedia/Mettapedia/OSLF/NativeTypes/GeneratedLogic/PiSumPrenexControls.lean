@@ -1,6 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSumPrenexForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiControls
+module
 
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSumPrenexForms
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSumPrenexForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiControls
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
 /-!
 # Controls: the π-calculus with sums through the front door
 
@@ -21,6 +27,9 @@ sum of guards is written `[g + …]`.
 - **The empty sum is inaction** (`empty_sum_is_inaction`).
 - **A private channel stays private** (negative): `(νa)[a(y).0] | [x⟨w⟩.0]` has no step (`private_channel_stuck`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

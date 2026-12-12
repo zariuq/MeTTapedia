@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.SyntacticShadow
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PrincipalAnswers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.SyntacticShadow
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PrincipalAnswers
 
 /-!
 # A step that settles along initial solutions
@@ -29,6 +31,9 @@ answer: a check at one substitution, decidable wherever typing and the guards' e
 semantic settler (`Settler.ideal`) settles every store that has an initial solution; a solver that
 reaches a principal answer on a decided fragment supplies one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Parsing.SourceSExprPatternInstantiation
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.OSLF.Framework.PredFiniteSufficient
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTStepAdequacyGeneral
+module
+
+public import Mettapedia.GSLT.Parsing.SourceSExprPatternInstantiation
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.OSLF.Framework.PredFiniteSufficient
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTStepAdequacyGeneral
 
 /-!
 # Existing matching is exact for source S-expression schemas
@@ -15,6 +17,9 @@ There is no new matching algorithm or rule execution semantics here. Neither
 unused ambient assignments nor a particular returned binding-list order are
 required for completeness.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.SourceSExprPatternMatching
 

@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Dedukti.HOLHubFiber
-import Mettapedia.GSLT.Dedukti.HOLHubAdequacy
-import Mettapedia.GSLT.Dedukti.HOLHubAdequacyForall
-import Mettapedia.GSLT.Dedukti.HOLHubProofs
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SetReading
+module
+
+public import Mettapedia.GSLT.Dedukti.HOLHubFiber
+public import Mettapedia.GSLT.Dedukti.HOLHubAdequacy
+public import Mettapedia.GSLT.Dedukti.HOLHubAdequacyForall
+public import Mettapedia.GSLT.Dedukti.HOLHubProofs
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SetReading
 
 /-!
 # The set profile, in the STTfa hub and in the object package
@@ -41,6 +43,9 @@ candidate (`setReading`, lawful by `setReading_laws`).
 
 This is one named comparison, between one hub and one reading.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

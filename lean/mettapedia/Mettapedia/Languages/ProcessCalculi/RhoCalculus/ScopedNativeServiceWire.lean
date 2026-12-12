@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedNativeServices
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedNativeServices
 
 /-!
 # Source-only packets for the intrinsic scoped rho services
@@ -15,6 +17,9 @@ Admission here checks the intrinsic sorted source syntax. It installs no rules.
 No physical execution-time or proof-size bound follows from this wire layer.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.ScopedNativeServiceWire
 
@@ -22,11 +27,11 @@ open Mettapedia.OSLF.Binding RhoSchema
 open Mettapedia.OSLF.Binding.WireCodec
 open ScopedNativeServices
 
-private def bit : Codec Bool := Codec.nat.mapped (fun value => if value then 1 else 0)
+def bit : Codec Bool := Codec.nat.mapped (fun value => if value then 1 else 0)
   (fun value => match value with | 0 => some false | 1 => some true | _ => none)
   (fun value => by cases value <;> rfl)
 
-private def rawData : Codec Data := ⟨id, some, fun _ => rfl⟩
+def rawData : Codec Data := ⟨id, some, fun _ => rfl⟩
 
 def stepEvidence (context : Ctx sig) : Codec (StepEvidence context) :=
   (Codec.prod (Codec.prod (sourceTerm context .pr) (sourceTerm context .pr))
@@ -40,13 +45,13 @@ inductive Kind where
   | admission | equation | execution | proposedResult | step
   deriving DecidableEq, Repr
 
-private def putKind : Kind → Nat
+def putKind : Kind → Nat
   | .admission => 0 | .equation => 1 | .execution => 2
   | .proposedResult => 3 | .step => 4
-private def getKind : Nat → Option Kind
+def getKind : Nat → Option Kind
   | 0 => some .admission | 1 => some .equation | 2 => some .execution
   | 3 => some .proposedResult | 4 => some .step | _ => none
-private def kinds : Codec Kind := Codec.nat.mapped putKind getKind (fun kind => by cases kind <;> rfl)
+def kinds : Codec Kind := Codec.nat.mapped putKind getKind (fun kind => by cases kind <;> rfl)
 
 def Fields (context : Ctx sig) : Kind → Type
   | .admission => Σ sort : Srt, Term sig context sort
@@ -57,7 +62,7 @@ def Fields (context : Ctx sig) : Kind → Type
 
 abbrev Packet := Σ context : Ctx sig, Σ kind : Kind, Fields context kind
 
-private def fields (context : Ctx sig) : (kind : Kind) → Codec (Fields context kind)
+def fields (context : Ctx sig) : (kind : Kind) → Codec (Fields context kind)
   | .admission => Codec.sigma sorts (sourceTerm context)
   | .equation => Codec.sigma sorts (fun sort =>
       Codec.prod (Codec.prod (sourceTerm context sort) (sourceTerm context sort)) rawData)
@@ -67,7 +72,7 @@ private def fields (context : Ctx sig) : (kind : Kind) → Codec (Fields context
   | .step => Codec.prod (Codec.prod (sourceTerm context .pr) (sourceTerm context .pr))
       (stepEvidence context)
 
-private def payload : Codec Packet :=
+def payload : Codec Packet :=
   Codec.sigma (Codec.list sorts) (fun context => Codec.sigma kinds (fields context))
 
 def serviceTag : String := "Rho.Scoped.Source.Services.v1"

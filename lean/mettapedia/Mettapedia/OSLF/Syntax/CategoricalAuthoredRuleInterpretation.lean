@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.CategoricalScopedRuleActionMaps
-import Mettapedia.OSLF.Syntax.CategoricalBindingFunctor
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalPolynomial
-import Mathlib.CategoryTheory.Limits.Shapes.Images
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalScopedRuleActionMaps
+public import Mettapedia.OSLF.Syntax.CategoricalBindingFunctor
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalPolynomial
+public import Mathlib.CategoryTheory.Limits.Shapes.Images
 
 /-!
 # Authored scoped rules in a closed semantic target
@@ -12,6 +14,8 @@ may differ. It is independent data: finite limits do not construct a sum of
 all sorts. Authored terms and premise-local binders determine endpoint arrows;
 the action on individual events remains the additional model structure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

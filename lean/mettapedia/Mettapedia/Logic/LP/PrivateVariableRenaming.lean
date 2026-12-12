@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.IndependentOutputUnification
+module
+
+public import Mettapedia.Logic.LP.IndependentOutputUnification
 
 /-!
 # Private variable names and public solution families
@@ -9,6 +11,8 @@ changes the coordinates at which a substitution is consulted, without renaming
 the terms in its range. This gives equality of projected solution families,
 not just equality of satisfiability verdicts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

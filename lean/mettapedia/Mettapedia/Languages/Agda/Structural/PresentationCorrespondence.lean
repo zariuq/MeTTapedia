@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.PresentationCompleteness
-import Mettapedia.Languages.Agda.Structural.PresentationSoundness
+module
+
+public import Mettapedia.Languages.Agda.Structural.PresentationCompleteness
+public import Mettapedia.Languages.Agda.Structural.PresentationSoundness
 
 /-!
 # Proof-relevant correspondence of the computation presentation
@@ -8,6 +10,9 @@ The translations retain argument positions, generated premise outputs, and
 root declaration addresses. Their inverse laws compare complete derivations,
 including cases where distinct occurrences have the same endpoints.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

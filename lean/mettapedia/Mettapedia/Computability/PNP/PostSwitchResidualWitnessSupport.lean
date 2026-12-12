@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.PostSwitchResidualWitnessCore
+module
+
+public import Mettapedia.Computability.PNP.PostSwitchResidualWitnessCore
 
 /-!
 # Active post-switch residual witness support and mass
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetContextualIdentity
-import Mettapedia.Logic.HOL.Embedding.ZFSetHOLTraceProofDecoding
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetContextualIdentity
+public import Mettapedia.Logic.HOL.Embedding.ZFSetHOLTraceProofDecoding
 
 /-!
 # Original HOL equality proofs consumed by contextual identity
@@ -13,6 +15,9 @@ The bridge concerns the extensional trace/set interpretation.  A commuting
 theorem for compiled native proof terms is a further, typed interpretation
 result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceForward
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceForward
 
 /-!
 # Adequacy of the reference Need machine for call-time choice
@@ -18,6 +20,9 @@ and `machineAnswers` theorems specialize these direct evaluation laws.
 * `observations_forward`: the same ordered leaves retain the emitted-event
   sequence of each specified branch, including repeated emissions and failures.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

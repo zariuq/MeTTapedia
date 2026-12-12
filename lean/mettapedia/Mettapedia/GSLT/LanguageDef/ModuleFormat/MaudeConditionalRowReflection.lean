@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeConditionalProvider
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeTermCodec
-import Mettapedia.Languages.Maude.ConditionalMaxValue
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeConditionalProvider
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeTermCodec
+public import Mettapedia.Languages.Maude.ConditionalMaxValue
 
 /-! Actual encoded equality rows preserve numeral identities. Snapshot
 membership reflects exactly the bounded true comparisons, so a failed
 comparison cannot enter through an encoding collision.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

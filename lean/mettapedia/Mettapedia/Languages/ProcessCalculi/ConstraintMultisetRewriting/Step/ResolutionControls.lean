@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResolutionModulo
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResolutionModulo
 
 /-!
 # Controls for resolution as a step
@@ -30,6 +32,8 @@ literal wrapper `m` (ternary).
   metarule `m(P,X,Y) :- m(Q,X,Z), m(R,Z,Y)` resolves the goal `m(gp, alice, carol)`, and every
   solution of the result binds the predicate variable `P` to `gp`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -142,9 +146,9 @@ theorem mem_freeVars_R {s t : Tm} {v : ℕ} :
   · rintro ⟨i, member⟩
     have member : v ∈ (if (i : ℕ) = 0 then s else t).freeVars := member
     by_cases zero : (i : ℕ) = 0
-    · rw [if_pos zero] at member
+    · rw [ite_eq_left zero] at member
       exact .inl member
-    · rw [if_neg zero] at member
+    · rw [ite_eq_right zero] at member
       exact .inr member
   · rintro (member | member)
     · exact ⟨⟨0, by decide⟩, member⟩

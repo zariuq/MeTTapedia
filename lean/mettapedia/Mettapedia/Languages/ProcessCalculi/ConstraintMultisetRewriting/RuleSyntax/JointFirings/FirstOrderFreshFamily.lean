@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Independent
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
-import Mettapedia.Logic.LP.PrivateVariableRenaming
-import Mathlib.Data.Nat.Pairing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Independent
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
+public import Mettapedia.Logic.LP.PrivateVariableRenaming
+public import Mathlib.Data.Nat.Pairing
 
 /-!
 # Jointly fresh namespaces for a finite first-order family
@@ -10,6 +12,8 @@ Each member gets its own pairing-indexed slot namespace. A single
 substitution realizes arbitrary independent assignments to every namespace.
 Ground incoming information is fixed by every such substitution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

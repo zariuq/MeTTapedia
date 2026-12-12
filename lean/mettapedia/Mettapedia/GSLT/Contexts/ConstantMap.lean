@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Contexts.ContextMorphism
+module
+
+public import Mettapedia.GSLT.Contexts.ContextMorphism
 
 /-!
 # Why a constant GSLT morphism can lose observable results
@@ -16,6 +18,8 @@ the chosen term.  Its images are bisimilar for every probe, for the same reason.
 What excludes it is the first non-degeneracy condition: it is not hosting,
 as soon as the source has two inequivalent terms at one interface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.dupNamespace false

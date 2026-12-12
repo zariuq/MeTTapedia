@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementInterpretation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementJudgments
-import Mettapedia.TypeTheory.ContextualPiEta
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementInterpretation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementJudgments
+public import Mettapedia.TypeTheory.ContextualPiEta
 
 /-!
 # Concrete semantic judgments for mixed native refinements
@@ -11,6 +13,9 @@ interpreted subobject to be top. Equations require both independently evaluated
 sides to yield the same actual model datum. Primitive declaration agreement
 is local to its parameter header and result; source soundness is not a field.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

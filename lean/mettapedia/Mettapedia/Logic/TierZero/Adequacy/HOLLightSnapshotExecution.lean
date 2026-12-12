@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotActivation
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotActivation
 
 /-!
 # The complete snapshot update is one existing physical CMR interaction
@@ -8,6 +10,9 @@ exact protected premises and produces the entire computed result. Full
 handle formation remains explicit. A public copy of a snapshot or premise
 cannot supply the protected physical occurrence, even with equal payloads.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PrincipalPart
-import Mettapedia.Logic.LP.UnificationIdempotence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PrincipalPart
+public import Mettapedia.Logic.LP.UnificationIdempotence
 
 /-! # Joint constraints on live parts of first-order atoms
 The selected occurrences and their paths are fixed on entry. A tell
 constrains the state unknown, including its appearances in other atoms.
 An ask tests all current models without adding that constraint. The
 raw occurrence store need not be rebuilt after a tell. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.JointPartRequests
 open Mettapedia.Logic.LP PrincipalPart
 variable {σ : LPSignature} {O : Type}

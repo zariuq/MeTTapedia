@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperProgramEvents
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperRunObservations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperProgramEvents
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperRunObservations
 
 /-!
 # Native realization of every finite origin-indexed program execution
@@ -10,6 +12,8 @@ native run, its final placement isomorphism and its ordered declaration
 observations. The origin-indexed executions remain the record: erasure to
 primitive native firings is not asserted to be injective.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

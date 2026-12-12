@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.InternalConjunctiveObjectMaps
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers
+module
+
+public import Mettapedia.CategoryTheory.InternalConjunctiveObjectMaps
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers
 
 /-!+# Guard comparisons earned from equalizer preservation
 
@@ -13,6 +15,8 @@ the already constructed guarded-arrow action. Identity and composition of
 the guarded action are consequences of monicity, including the necessary
 predicate-equality transport in the composite target.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

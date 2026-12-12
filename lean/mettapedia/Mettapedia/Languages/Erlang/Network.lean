@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Erlang.MailboxSelection
+module
+
+public import Mettapedia.Languages.Erlang.MailboxSelection
 
 /-! Ordered point-to-point channels for the local Erlang machine. A network
 is a finite sequence of envelopes. Its sequence records send order, but a
@@ -9,6 +11,8 @@ messages on a single channel may not. Delivery and receive are separate.
 The declaration of delivery does not call the executable index selector.
 The equivalence below checks that selector against the declaration. Process
 evaluation, pid allocation and the complete configuration are separate. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

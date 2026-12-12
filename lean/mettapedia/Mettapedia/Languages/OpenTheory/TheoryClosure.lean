@@ -1,5 +1,7 @@
-import Mettapedia.Languages.OpenTheory.AxiomPolicy
-import Mettapedia.Logic.Derivation
+module
+
+public import Mettapedia.Languages.OpenTheory.AxiomPolicy
+public import Mettapedia.Logic.Derivation
 
 /-!
 # Least theory closure of the pinned OpenTheory primitive kernel
@@ -14,6 +16,9 @@ object-theory boundary for the currently formalized primitive kernel.  It does
 not yet include constant/type definitions, article-state execution, a reader,
 or any selected standard HOL axiom policy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

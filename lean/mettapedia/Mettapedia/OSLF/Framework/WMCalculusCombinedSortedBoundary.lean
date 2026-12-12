@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.WMCalculusScopeSortedBoundary
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusScopeSortedBoundary
 
 /-!
 # Combined overlap and scope formation
@@ -9,6 +11,9 @@ combined vertex directly and exhibits a nested term using both operations.
 It does not identify structural validation with semantic compatibility of
 arbitrary overlap and forgetting models.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -91,12 +96,12 @@ theorem combined_rewrites_checked :
         (wmExtVertexLanguageDef combinedVertex)) = true := by
   decide +kernel
 
-private def combinedFree : FreeTypeContext :=
+def combinedFree : FreeTypeContext :=
   FreeTypeContext.ofList
     [("S", .base "Scope"), ("W1", .base "State"),
      ("W2", .base "State"), ("q", .base "Query")]
 
-private def nestedObservation : Pattern :=
+def nestedObservation : Pattern :=
   pExtract (pForget (.fvar "S")
     (pOverlapMerge (.fvar "W1") (.fvar "W2"))) (.fvar "q")
 

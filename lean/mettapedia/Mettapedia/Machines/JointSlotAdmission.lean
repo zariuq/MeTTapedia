@@ -1,4 +1,7 @@
-import Mathlib.Data.List.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
 
 /-!
 # Joint admission to two finite slot tables
@@ -8,6 +11,8 @@ tables is pure; failure leaves the original state visible. The eager control
 exhibits publication after only the first allocation. Native effects and the
 C implementation remain separate interpretation obligations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.JointSlotAdmission
 
@@ -66,7 +71,8 @@ theorem inserted_consumes_one (value : A) (before after : List (Option A))
 structure State (A B : Type*) where
   frames : List (Option A)
   lifecycles : List (Option B)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.JointSlotAdmission.State
 
 def publish (frame : A) (lifecycle : B) (state : State A B) : State A B × Bool :=
   match insertFirst frame state.frames, insertFirst lifecycle state.lifecycles with

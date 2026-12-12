@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalJudgmentRegularitySubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalJudgmentRegularitySubstitution
 
 /-!
 # Regularity of all generated external dependent judgments
@@ -8,6 +10,8 @@ families, and actual typed admissions of both sides of every generated equation.
 Changing Church annotations and dependent result types uses the local equality,
 substitution and conversion rules. No semantic soundness premise is used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingBindingReachability
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaConstraintPresentationControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingBindingReachability
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaConstraintPresentationControls
 
 /-!
 # Hidden binding records participate in streaming validity
@@ -8,6 +10,9 @@ The invariant detects malformed records in saved alternatives, source frames,
 collection markers and completed answers. These are construction-law negative
 controls, not a new admission scan over source programs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerFamilies
-import Mettapedia.TypeTheory.ContextualWitnessCover
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerFunctor
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerFamilies
+public import Mettapedia.TypeTheory.ContextualWitnessCover
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerFunctor
 
 /-!
 # Singleton and union of full future predicates
@@ -14,6 +16,9 @@ The operations act on the constructed small displayed power families.
 They do not assert a small-powerclass on arbitrary large objects or indexed
 finality for such a powerclass.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

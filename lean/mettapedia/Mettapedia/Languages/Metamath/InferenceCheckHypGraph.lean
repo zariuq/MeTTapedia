@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MMLean4Bridge
+module
+
+public import Mettapedia.Languages.Metamath.MMLean4Bridge
 
 /-!
 # Exact successful graph of the live Metamath hypothesis checker
@@ -8,6 +10,8 @@ import Mettapedia.Languages.Metamath.MMLean4Bridge
 direction.  This module proves the missing reflection direction, yielding an
 iff rather than treating the mirror relation as an unchecked precondition.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceCheckHypGraph
 

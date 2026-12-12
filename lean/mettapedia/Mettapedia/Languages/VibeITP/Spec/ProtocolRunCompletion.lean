@@ -1,6 +1,11 @@
-import Mettapedia.Languages.VibeITP.Spec.ProtocolRuns
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolRuns
 
 /-! Exact successful control flow of the raw-file protocol runner. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

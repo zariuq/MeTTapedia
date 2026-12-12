@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedSetConstructors
-import Mettapedia.TypeTheory.ContextualProductComparison
-import Mettapedia.TypeTheory.ContextualSumComparison
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedSetConstructors
+public import Mettapedia.TypeTheory.ContextualProductComparison
+public import Mettapedia.TypeTheory.ContextualSumComparison
 
 /-!
 # Actual small dependent receipt families in the realized graph model
@@ -17,6 +19,8 @@ beta/eta and parameter substitution follow through the inverse decoders.
 They concern retained receipts; material equality does not identify an
 arbitrary native family or erase its argument occurrences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

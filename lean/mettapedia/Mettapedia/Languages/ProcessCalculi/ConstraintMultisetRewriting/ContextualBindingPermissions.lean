@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualInformation
-import Mettapedia.OSLF.Syntax.ContextualFamilySupport
-import Mettapedia.OSLF.Syntax.ContextualFamilyObservations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualInformation
+public import Mettapedia.OSLF.Syntax.ContextualFamilySupport
+public import Mettapedia.OSLF.Syntax.ContextualFamilyObservations
 
 /-!
 # Explicit binding grants preserve closed joint caller observations
@@ -16,6 +18,8 @@ observations beneath binders and in metavariable argument spines. This is a
 sufficient permission discipline, not a complete test for conservative
 updates or a claim that all returned solver representations are identical.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

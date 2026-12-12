@@ -1,4 +1,6 @@
-import Mettapedia.KR.ConceptOntology.WMBridge
+module
+
+public import Mettapedia.KR.ConceptOntology.WMBridge
 
 /-!
 # Small Ontology Examples
@@ -10,6 +12,8 @@ These examples show the intended semantic separation:
 - typicality/default channels are separate and do not determine extensional
   inheritance on their own
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptOntology.Examples
 

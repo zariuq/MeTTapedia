@@ -1,8 +1,16 @@
-import Mettapedia.Languages.GF.HandCrafted.English.Examples
-import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-import Mettapedia.DocText.ReadmeGFHelpers
-import Mettapedia.DocText.ReadmeTree
-import Mettapedia.DocText.ReadmeStructuredParse
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.English.Examples
+public import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
+public import Mettapedia.DocText.ReadmeGFHelpers
+public meta import Mettapedia.DocText.ReadmeGFHelpers
+public import Mettapedia.DocText.ReadmeTree
+public meta import Mettapedia.DocText.ReadmeTree
+public import Mettapedia.DocText.ReadmeStructuredParse
+public meta import Mettapedia.DocText.ReadmeStructuredParse
+
+
+@[expose] public section
 
 namespace Mettapedia.DocText.BridgeReadmeCompositional
 
@@ -12,13 +20,13 @@ open Mettapedia.Languages.GF.HandCrafted.English.Verbs
 open Mettapedia.Languages.GF.HandCrafted.English.Adjectives
 open Mettapedia.Languages.GF.HandCrafted.English.Syntax
 open Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-open Mettapedia.DocText.ReadmeGFHelpers
+open Mettapedia.DocText.ReadmeGFHelpers hiding ensurePeriod
 open Mettapedia.DocText.ReadmeTree
 open Mettapedia.DocText.ReadmeStructuredParse
 
-private def bridge_N := regN "bridge"
-private def result_N := regN "result"
-private def status_N := regN "status"
+def bridge_N := regN "bridge"
+def result_N := regN "result"
+def status_N := regN "status"
 private def semantic_N := regN "semantic"
 private def interpretation_N := regN "interpretation"
 private def distribution_N := regN "distribution"
@@ -103,7 +111,7 @@ def allBridgeHeadings : List BridgeHeading :=
 def parseBridgeHeadingLine? (line : String) : Option BridgeHeading :=
   allBridgeHeadings.find? (fun h => renderBridgeHeading h = line)
 
-private def claimBullet (c : BridgeClaim) : ClaimBullet :=
+def claimBullet (c : BridgeClaim) : ClaimBullet :=
   { text := renderBridgeClaim c }
 
 def bridgeReadmeBlocks : List ReadmeBlock :=
@@ -191,7 +199,7 @@ theorem bridge_heading_image_witness
     parseBridgeHeadingLine? renderBridgeHeading bridgeReadmeBlocks
     bridge_heading_images hMem
 
-private def insertRenderedBucket (acc : List (String × List BridgeClaim)) (rendered : String)
+def insertRenderedBucket (acc : List (String × List BridgeClaim)) (rendered : String)
     (c : BridgeClaim) : List (String × List BridgeClaim) :=
   match acc with
   | [] => [(rendered, [c])]

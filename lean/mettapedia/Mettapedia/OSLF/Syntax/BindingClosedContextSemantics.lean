@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.BindingClosedTermSemantics
-import Mettapedia.OSLF.Syntax.CategoricalBindingKripke
-import Mettapedia.OSLF.Syntax.SignatureMorphism
+module
+
+public import Mettapedia.OSLF.Syntax.BindingClosedTermSemantics
+public import Mettapedia.OSLF.Syntax.CategoricalBindingKripke
+public import Mettapedia.OSLF.Syntax.SignatureMorphism
 
 /-!
 # Comparison with the categorical binding model at all environments
@@ -11,6 +13,8 @@ agree at every stage and variable environment, including beneath arbitrary
 ordered binder lists. The comparison is earned from product universality and
 the naturality of currying.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

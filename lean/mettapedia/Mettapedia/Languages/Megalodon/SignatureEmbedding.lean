@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Megalodon.EnvironmentEmbedding
+module
+
+public import Mettapedia.Languages.Megalodon.EnvironmentEmbedding
 
 /-!
 # Heterogeneous Megalodon signature embeddings
@@ -9,6 +11,9 @@ three jointly injective maps: global names, primitive indices, and base-type
 indices.  Exact target lookup agreement includes absence, so the target may
 contain unrelated declarations and primitives outside the three images.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeClosing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeClosing
 
 /-!
 # The two orders of a native diamond reserve the same scopes
@@ -14,6 +16,8 @@ So the two composite published states of the closing leg have **the same scope l
 occurrences and their ledger, and are the one joint state carried along their inclusions in their rows
 and their knowledge.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

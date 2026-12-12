@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipRepresentatives
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCountedDecision
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipRepresentatives
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipCountedDecision
 
 /-!
 # The practical stage: searching representatives
@@ -16,6 +18,9 @@ two or three. The types it needs are few, and one representative of each serves 
 - **It agrees with the evaluation** (`evalPractical_eq`) on every count-guarded formula at every hereditary term, so it
   is exact among the hereditarily finite sets (`evalPractical_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

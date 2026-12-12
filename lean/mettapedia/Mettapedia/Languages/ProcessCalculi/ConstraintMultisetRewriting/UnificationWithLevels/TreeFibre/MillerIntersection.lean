@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerForcing
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternRefutation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerForcing
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternRefutation
 
 /-!
 # Pruning and intersection forced in the tree's fibre
@@ -17,6 +19,9 @@ binders of `K` with every other binder sent to an inhabitant, renamed back. Such
   positions whose local is among `b`. This needs no normal form: the forcing by substitution
   (`flexFlex_forced`) already writes the value with only those positions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,12 +1,17 @@
-import Mettapedia.Util.ListBuckets
-import Mathlib.Data.List.Lex
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleSearchDispatcher
+module
+
+public import Mettapedia.Util.ListBuckets
+public import Mathlib.Data.List.Lex
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleSearchDispatcher
 
 /-! # Exact indexed probes over the selected occurrence domain
 Build the existing stable buckets from physical occurrences, storing the
 address and its entry value together. The key may collide: every hit is
 checked by structural equality. The index is prepared for this value
 space and policy, not keyed by term equality across different dialects. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleOccurrenceBuckets
 open Mettapedia.Util.ListBuckets
 open Publication RulePositions RuleDomains RuleDomains.ClosedValues

@@ -1,10 +1,14 @@
-import Mettapedia.Languages.CHR.MachineSearchSound
-import Mathlib.Data.List.Nodup
+module
+
+public import Mettapedia.Languages.CHR.MachineSearchSound
+public import Mathlib.Data.List.Nodup
 
 /-! The operational view of the machine's store. `contents` lists every slot's
 occurrences as operational occurrences. A coherent store has distinct keys,
 argument lists of each slot's arity, and distinct identifiers; an
 operational occurrence of the store is then found in the slot of its key. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

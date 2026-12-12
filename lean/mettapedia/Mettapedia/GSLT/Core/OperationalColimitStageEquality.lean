@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.OperationalColimitFiniteTerms
-import Mathlib.CategoryTheory.Limits.Types.Filtered
+module
+
+public import Mettapedia.GSLT.Core.OperationalColimitFiniteTerms
+public import Mathlib.CategoryTheory.Limits.Types.Filtered
 
 /-!
 # Eventual equality of transported stage representatives
@@ -9,6 +11,8 @@ witnessed by two transport routes to one common stage. For representatives
 already at one stage, a single further route witnesses their equality.
 This concerns carrier equality, not authored equations or terminality.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

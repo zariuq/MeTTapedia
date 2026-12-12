@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Uniform-block expected descent
@@ -21,6 +23,8 @@ A concrete predictive-coding solver must still prove the appropriate local
 smoothness, separability, and aggregate-benefit premises for its own update
 map.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

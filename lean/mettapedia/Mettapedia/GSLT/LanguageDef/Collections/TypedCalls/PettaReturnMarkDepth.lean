@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkUpdate
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnScopes
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallOrderMachine
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnScopeBoundary
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkUpdate
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnScopes
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallOrderMachine
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnScopeBoundary
 
 /-!
 # A marked return belongs to one source scope depth
@@ -11,6 +13,9 @@ the parent depth. Child frontiers may be untracked while their saved caller
 retains the outer obligation. Combined with earned call-stack order, this
 metadata identifies the active frame without assuming its depth.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Effects
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Effects
 
 /-!
 # Reached-world admission for the base intrinsic guard
@@ -10,6 +12,8 @@ heads conservatively prevent admission rather than disappearing from lookup.
 Native protection flags and region-local dependency checks remain separate
 refinements of this sufficient source condition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

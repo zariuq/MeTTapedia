@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRFlowAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRFlowAdmission
 
 /-! Compiled premise indices retain their source-body positions. These
 positions and schema types discharge the existing static projection checks,
 including the ordered whole-rule premise checker. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

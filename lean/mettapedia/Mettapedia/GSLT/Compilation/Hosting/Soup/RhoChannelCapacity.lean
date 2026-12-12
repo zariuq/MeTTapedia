@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoChannelMembers
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoChannelMembers
 
 /-! # Exact snapshot round capacity of a ρ channel
 
@@ -7,6 +9,9 @@ different operations. The two sides of one channel form a complete
 bipartite graph. Zipping any orders of the two participant lists
 attains the maximum. This need not choose the same pairings or the same
 continuations as another maximum matching. -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.Hosting.Soup.RhoOccurrenceAlignment
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus

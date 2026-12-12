@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
-import Mathlib.Computability.Primrec.List
+module
+
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
+public import Mathlib.Computability.Primrec.List
 
 /-!
 # Effective search for total and partial proof checkers
@@ -17,6 +19,8 @@ a separate theorem connecting that relation to the intended model class.
 The `evaln` parameter is an evaluation bound, not an original-machine clock.
 No polynomial time or polynomial certificate expansion is asserted here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

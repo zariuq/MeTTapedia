@@ -1,5 +1,7 @@
-import Mettapedia.Logic.WorldModel.Approximation
-import Mettapedia.PLN.WorldModel.EvidenceSpaces
+module
+
+public import Mettapedia.Logic.WorldModel.Approximation
+public import Mettapedia.PLN.WorldModel.EvidenceSpaces
 
 /-!
 # Approximate retraction with certified bounds
@@ -72,6 +74,9 @@ retraction fixes and erases up to recomputation is exact (`exact_of_erases_of_va
 an approximation that is exact on clean states and inexact somewhere keeps information about the
 withdrawn sources (`leaks_of_inexact`): its error depends on them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

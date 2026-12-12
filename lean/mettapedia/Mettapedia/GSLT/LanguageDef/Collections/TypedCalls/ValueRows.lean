@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ImpliedMeets
+module
 
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ImpliedMeets
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ImpliedMeets
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.OpenRangeInstances
 /-!
 # HE's argument check, and type rows on expressions below a value's top
 
@@ -51,6 +54,9 @@ its memoized walk (`walkRF_eq`, `mark_after_walk`, `bindScope_sound`), and the
 reading of an admitted value as one with no row on any node
 (`plain_of_rowsFree`, `admitted_check_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

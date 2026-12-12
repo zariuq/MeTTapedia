@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.M0GCAddressedReplayControlMachine
-import Mettapedia.GSLT.LanguageDef.M0GCCoreLoopCorrespondence
+module
+
+public import Mettapedia.GSLT.LanguageDef.M0GCAddressedReplayControlMachine
+public import Mettapedia.GSLT.LanguageDef.M0GCCoreLoopCorrespondence
 
 /-!
 # Complete addressed certificate checking for M0GC
@@ -18,6 +20,9 @@ ABI, pointer-provenance model, Pancake or Clight program, generated production
 C, compiler theorem, object code, OS, or hardware model.  The current table
 layout and identifier matcher are not claimed to be endgame optimized.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

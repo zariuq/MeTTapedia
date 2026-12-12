@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeIndexedWord
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeOccurs
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccursPrefix
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeIndexedWord
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeOccurs
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccursPrefix
 
 /-!
 # The initialized prefix of a native occurrence-mark table
@@ -9,6 +11,9 @@ Scratch capacity is not evidence of an initialized bit. Only
 marks already visited in allocation order are resident. Writing
 the next qword leaves all earlier marks unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

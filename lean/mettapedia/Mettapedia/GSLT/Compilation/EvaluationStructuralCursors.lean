@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.Compilation.EvaluationStructuralValueRuns
-import Mettapedia.GSLT.Compilation.EvaluationSortedFrames
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralValueRuns
+public import Mettapedia.GSLT.Compilation.EvaluationSortedFrames
 
 /-! # Typed operand cursors on the emitted physical frame stack -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues.Physical
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep

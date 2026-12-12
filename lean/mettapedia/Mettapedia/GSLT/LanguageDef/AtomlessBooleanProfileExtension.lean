@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.BooleanAlgebraIdentitySemanticBasis
-import Mathlib.Data.Finset.Lattice.Fold
+module
+
+public import Mettapedia.GSLT.LanguageDef.BooleanAlgebraIdentitySemanticBasis
+public import Mathlib.Data.Finset.Lattice.Fold
+
+@[expose] public section
 
 /-!
 # Finite cell profiles in atomless Boolean algebras
@@ -192,7 +196,7 @@ def Compatible
     (valuation : Fin arity -> B) (child : Profile (arity + 1)) : Prop :=
   project child = profileOf valuation
 
-private theorem parent_nonzero_of_child_true
+theorem parent_nonzero_of_child_true
     {B : Type u} [BooleanAlgebra B] {arity : Nat}
     {valuation : Fin arity -> B} {child : Profile (arity + 1)}
     (compatible : Compatible valuation child)
@@ -427,3 +431,5 @@ theorem no_extension_of_incompatible
 #print axioms no_extension_of_incompatible
 
 end Mettapedia.GSLT.LanguageDef.AtomlessBooleanProfileExtension
+
+end

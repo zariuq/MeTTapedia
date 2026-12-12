@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Kernel.EpochMemory
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.Kernel.EpochMemory
+public import Mathlib.Tactic
 
 /-!
 # Keyed application handover
@@ -9,6 +11,8 @@ frames from one subject/key to another, revokes the source's ambient runtime
 state, and records the whole change as one bounded epoch. Unrelated frames are
 preserved.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

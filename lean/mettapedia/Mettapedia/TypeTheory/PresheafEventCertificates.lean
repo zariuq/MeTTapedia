@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafEvidenceBaseChange
-import Mettapedia.TypeTheory.DisplayedPresheafClassifier
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafEvidenceBaseChange
+public import Mettapedia.TypeTheory.DisplayedPresheafClassifier
 
 /-!
 # Dependent certificates for contextual events
@@ -10,6 +12,9 @@ The dependent sum is formed over the source map, so distinct occurrences
 with the same endpoints remain distinct. Its target readout is natural and
 its substitution comparison uses the actual event pullback.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

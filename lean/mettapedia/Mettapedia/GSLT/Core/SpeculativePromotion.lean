@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.RegionQueries
+module
+
+public import Mettapedia.GSLT.Core.RegionQueries
 
 /-!
 # Deciding versus acting: promotion of speculative results
@@ -28,6 +30,8 @@ protocol decides at a snapshot and acts later (`twoPhaseFire`), after a history 
   the store only grows (`presentOnly_sound_of_growthStable`, `presentOnly_sound_of_inserts`). The
   cheapest-row guard is not stable under growth (`not_growthStable_cheapest`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

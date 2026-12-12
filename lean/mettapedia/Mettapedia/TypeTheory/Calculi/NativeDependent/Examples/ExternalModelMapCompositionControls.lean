@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelMapComposition
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalModelMapControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelMapComposition
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.ExternalModelMapControls
 
 /-!
 # Composed maps on supplied dependent certificates
@@ -9,6 +11,9 @@ presentations. The composite retains the full-motive branch and its exact
 generated certificate. Three-stage comparisons and a nonidentity exchanged
 substitution exercise both type and term actions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

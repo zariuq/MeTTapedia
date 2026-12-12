@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.M0GCAddressedReplayControlMachine
-import Mettapedia.GSLT.LanguageDef.M0GCBoundedByteMemory
+module
+
+public import Mettapedia.GSLT.LanguageDef.M0GCAddressedReplayControlMachine
+public import Mettapedia.GSLT.LanguageDef.M0GCBoundedByteMemory
 
 /-!
 # Byte-packed result storage for the M0GC checker
@@ -18,6 +20,9 @@ Clight, generated production C, compiler theorem, object code, an OS, or
 hardware.  The byte ABI is explicit so later targets can refine it without
 inheriting the Lean representation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

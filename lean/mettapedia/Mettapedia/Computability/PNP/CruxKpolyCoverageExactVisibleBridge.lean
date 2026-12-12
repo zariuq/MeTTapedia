@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ProductSuccessKpolyBridgeObstructionClockedObstructions
+module
+
+public import Mettapedia.Computability.PNP.ProductSuccessKpolyBridgeObstructionClockedObstructions
 
 /-!
 # PNP `Kpoly` coverage anchors: exact-visible bridge barriers
 
 Product-bound and fixed-field-switching exact-visible bridge equivalences and obstruction anchors.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

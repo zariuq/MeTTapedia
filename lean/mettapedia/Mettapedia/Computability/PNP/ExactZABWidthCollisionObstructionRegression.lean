@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.ExactZABWidthCollisionObstructionCore
-import Mettapedia.Computability.PNP.ExactZABWidthCollisionObstructionExactRoutes
-import Mettapedia.Computability.PNP.ExactZABWidthCollisionObstructionSharedRoutes
+module
+
+public import Mettapedia.Computability.PNP.ExactZABWidthCollisionObstructionCore
+public import Mettapedia.Computability.PNP.ExactZABWidthCollisionObstructionExactRoutes
+public import Mettapedia.Computability.PNP.ExactZABWidthCollisionObstructionSharedRoutes
 
 /-!
 # Regression checks for exact-ZAB width collision obstructions
@@ -8,6 +10,8 @@ import Mettapedia.Computability.PNP.ExactZABWidthCollisionObstructionSharedRoute
 These checks keep the width-compressing extractor blocker attached to the named
 exact/shared exact ERM routes.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.ExactZABWidthCollisionObstructionRegression
 

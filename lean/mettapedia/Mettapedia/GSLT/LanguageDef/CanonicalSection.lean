@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ContextSupport
-import Mettapedia.GSLT.LanguageDef.SemanticCategory
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContextSupport
+public import Mettapedia.GSLT.LanguageDef.SemanticCategory
 
 /-!
 # Computable canonical sections of presented GSLTs
@@ -11,6 +13,9 @@ that equivalent terms normalize identically.  The quotient representative is
 therefore compiled with `Quotient.lift`; no representative is selected by
 classical choice.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

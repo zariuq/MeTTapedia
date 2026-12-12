@@ -28,8 +28,11 @@ strictly necessary in the finite-evidence regime where PLN actually operates.
 - PLNDistributionalChainDominance.lean (this project)
 - PLNDistributional.lean (this project): Beta–STV bridge, variance audit
 -/
+module
 
-import Mettapedia.PLN.TruthValues.PLNDistributionalChainDominance
+public import Mettapedia.PLN.TruthValues.PLNDistributionalChainDominance
+
+@[expose] public section
 
 noncomputable section
 

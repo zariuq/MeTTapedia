@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetFiniteCovers
+module
+
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetFiniteCovers
 
 /-!
 # Predictor-image lower bounds
@@ -7,6 +9,8 @@ Finite predictor-image covers, representative-index covers, and quotient-code
 presentations all inherit the same lower bounds from injectively realized
 probe families or from surjectivity onto a finite Boolean classifier space.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

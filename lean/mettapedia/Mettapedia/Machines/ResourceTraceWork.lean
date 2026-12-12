@@ -1,13 +1,15 @@
-import Mettapedia.Machines.Cursor.Amortized
-import Mettapedia.Machines.Cursor.RelationalAmortized
-import Mettapedia.GSLT.Contracts.RunAccounts
-import Mettapedia.Machines.MatchIndexProjection
-import Mettapedia.Machines.ResourceOwnershipOptimality
-import Mettapedia.Machines.Cursor.Protocol
-import Mettapedia.Machines.Cursor.ReadOnlyQuery
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.Sort
+module
+
+public import Mettapedia.Machines.Cursor.Amortized
+public import Mettapedia.Machines.Cursor.RelationalAmortized
+public import Mettapedia.CategoryTheory.PathAccounts
+public import Mettapedia.Machines.MatchIndexProjection
+public import Mettapedia.Machines.ResourceOwnershipOptimality
+public import Mettapedia.Machines.Cursor.Protocol
+public import Mettapedia.Machines.Cursor.ReadOnlyQuery
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Sort
 
 /-!
 # A finite worklist tracer and its graph work
@@ -31,6 +33,9 @@ one concrete runtime cell would require a slot enumeration and its own cost.
 Address ordering supplies executable frontier selection. No finite address
 universe, acyclicity, exclusive ownership, or bound on future heaps is required.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1704,7 +1709,7 @@ theorem claimExport_grants_exact_owner (owner : Nat) (address : A)
 
 namespace Controls
 
-private def finiteSource (n : Nat) (slots : Fin n → List (Fin n)) : Source (Fin n) Nat where
+def finiteSource (n : Nat) (slots : Fin n → List (Fin n)) : Source (Fin n) Nat where
   heap := {
     lookup := fun address => some ⟨address.val, (slots address).toFinset, 1⟩
     allocated := Finset.univ
@@ -1713,13 +1718,13 @@ private def finiteSource (n : Nat) (slots : Fin n → List (Fin n)) : Source (Fi
   slots := slots
   slots_exact := fun _ => rfl
 
-private def selfSource : Source (Fin 1) Nat := finiteSource 1 (fun _ => [0])
-private def mutualSource : Source (Fin 2) Nat :=
+def selfSource : Source (Fin 1) Nat := finiteSource 1 (fun _ => [0])
+def mutualSource : Source (Fin 2) Nat :=
   finiteSource 2 (fun address => if address = 0 then [1] else [0])
-private def duplicateSource : Source (Fin 3) Nat :=
+def duplicateSource : Source (Fin 3) Nat :=
   finiteSource 3 (fun address => if address = 0 then [1, 1, 2] else if address = 1 then [0] else [1])
 
-private def cut {n : Nat} (source : Source (Fin n) Nat) (roots : List (Fin n)) (fuel : Nat) :=
+def cut {n : Nat} (source : Source (Fin n) Nat) (roots : List (Fin n)) (fuel : Nat) :=
   stateOf source (run source fuel (initial 7 roots)).2
 
 /-- The first action reserves a private shell. A second action can write its
@@ -1787,7 +1792,7 @@ theorem empty_roots_publish_empty :
       (cut selfSource [] 1).complete = ∅ ∧
       (published selfSource (run selfSource 1 (initial 7 [])).2).isSome = true := by decide
 
-private def reorderedSource (reverse : Bool) : Source (Fin 3) Nat :=
+def reorderedSource (reverse : Bool) : Source (Fin 3) Nat :=
   finiteSource 3 (fun address => if address = 0 then
     (if reverse then [2, 1] else [1, 2]) else [])
 
@@ -1800,7 +1805,7 @@ theorem reorder_is_observable :
       (cut (reorderedSource false) [0] 7).written 0 0 ≠
         (cut (reorderedSource true) [0] 7).written 0 0 := by decide
 
-private def wideSource (width : Nat) : Source (Fin 1) Nat :=
+def wideSource (width : Nat) : Source (Fin 1) Nat :=
   finiteSource 1 (fun _ => List.replicate width 0)
 
 theorem arbitrary_duplicate_width_invoice (width : Nat) :
@@ -1823,7 +1828,7 @@ theorem wide_duplicate_run :
       (cut (wideSource 32) [0] 35).reserved.card = 1 ∧
       (published (wideSource 32) (run (wideSource 32) 35 (initial 7 [0])).2).isSome = true := by decide
 
-private def absentSource : Source Nat Nat where
+def absentSource : Source Nat Nat where
   heap := {
     lookup := fun _ => none
     allocated := ∅
@@ -2363,7 +2368,7 @@ end Protocol
 
 namespace Controls
 
-private def finiteSource (n : Nat) (value : Fin n → Nat) (slots : Fin n → List (Fin n)) :
+def finiteSource (n : Nat) (value : Fin n → Nat) (slots : Fin n → List (Fin n)) :
     Source (Fin n) Nat where
   heap := {
     lookup := fun address => some ⟨value address, (slots address).toFinset, 1⟩
@@ -2374,12 +2379,12 @@ private def finiteSource (n : Nat) (value : Fin n → Nat) (slots : Fin n → Li
   slots_exact := fun _ => rfl
 
 /-- Only the not-yet-read child changes after the first provider action. -/
-private def unreadViews (clock : Nat) : Source (Fin 2) Nat :=
+def unreadViews (clock : Nat) : Source (Fin 2) Nat :=
   finiteSource 2 (fun address => if address = 0 then 0 else if clock = 0 then 10 else 20)
     (fun address => if address = 0 then [1] else [])
-private def unreadRun := advance unreadViews Nat.succ 5 (initial 7 [0]) 0 []
-private def unreadCut (fuel : Nat) := advance unreadViews Nat.succ fuel (initial 7 [0]) 0 []
-private def unreadFinal := controlState unreadViews Nat.succ unreadRun.2
+def unreadRun := advance unreadViews Nat.succ 5 (initial 7 [0]) 0 []
+def unreadCut (fuel : Nat) := advance unreadViews Nat.succ fuel (initial 7 [0]) 0 []
+def unreadFinal := controlState unreadViews Nat.succ unreadRun.2
 
 theorem unread_change_is_an_actual_changing_provider :
     (observe (unreadViews 0) 1).1 ≠ (observe (unreadViews 4) 1).1 ∧
@@ -2446,10 +2451,10 @@ theorem split_copy_matches_existing_fixed_cursor :
 theorem zero_allowance_keeps_actual_saved_source :
     resume unreadViews Nat.succ 0 (unreadCut 1) = unreadCut 1 := resume_zero ..
 
-private def selfViews (_ : Nat) : Source (Fin 1) Nat := finiteSource 1 (fun _ => 7) (fun _ => [0])
-private def foreignSelf : Source (Fin 1) Nat := finiteSource 1 (fun _ => 99) (fun _ => [])
-private def selfCut (fuel : Nat) := advance selfViews Nat.succ fuel (initial 7 [0]) 0 []
-private def pendingSelf := controlState selfViews Nat.succ (selfCut 1).2
+def selfViews (_ : Nat) : Source (Fin 1) Nat := finiteSource 1 (fun _ => 7) (fun _ => [0])
+def foreignSelf : Source (Fin 1) Nat := finiteSource 1 (fun _ => 99) (fun _ => [])
+def selfCut (fuel : Nat) := advance selfViews Nat.succ fuel (initial 7 [0]) 0 []
+def pendingSelf := controlState selfViews Nat.succ (selfCut 1).2
 
 theorem pending_self_backedge_has_no_new_source_intent :
     readIntent (initial 7 [0] : State (Fin 1) Nat) = some 0 ∧ readIntent pendingSelf = none := ⟨rfl, rfl⟩
@@ -2464,10 +2469,10 @@ theorem local_backedge_and_completion_stay_charged :
       published selfViews Nat.succ (selfCut 2).2 = none := by exact ⟨rfl, rfl, by decide, rfl⟩
 
 /-- An earlier header changes while later child reads stay current. -/
-private def headerViews (clock : Nat) : Source (Fin 2) Nat :=
+def headerViews (clock : Nat) : Source (Fin 2) Nat :=
   finiteSource 2 (fun address => if address = 0 then (if clock = 0 then 0 else 99) else 20)
     (fun address => if address = 0 then [1] else [])
-private def headerRun := advance headerViews Nat.succ 5 (initial 7 [0]) 0 []
+def headerRun := advance headerViews Nat.succ 5 (initial 7 [0]) 0 []
 
 theorem later_read_check_does_not_cover_changed_earlier_header :
     checkReads (observe (headerViews 4)) (recorded headerViews Nat.succ headerRun.2).tail = true ∧
@@ -2483,10 +2488,10 @@ theorem fixed_allocation_does_not_freeze_header_payloads :
       (observe (headerViews 0) 0).1 ≠ (observe (headerViews 4) 0).1 := by decide
 
 /-- The heap's set-valued edges remain equal; only actual slot order changes. -/
-private def reorderViews (clock : Nat) : Source (Fin 3) Nat :=
+def reorderViews (clock : Nat) : Source (Fin 3) Nat :=
   finiteSource 3 Fin.val (fun address => if address = 0 then
     (if clock = 0 then [1, 2] else [2, 1]) else [])
-private def reorderRun := advance reorderViews Nat.succ 7 (initial 7 [0]) 0 []
+def reorderRun := advance reorderViews Nat.succ 7 (initial 7 [0]) 0 []
 
 theorem header_only_validation_misses_ordered_slot_change :
     checkReads (fun address => (observe (reorderViews 6) address).1)
@@ -2524,9 +2529,9 @@ theorem stale_order_changes_the_actual_written_inventory :
       (RetainedCopy.stateOf (reorderViews 6)
         (RetainedCopy.run (reorderViews 6) 7 (initial 7 [0])).2).written 0 0 = some (7, 2) := by decide
 
-private def duplicateViews (_ : Nat) : Source (Fin 2) Nat :=
+def duplicateViews (_ : Nat) : Source (Fin 2) Nat :=
   finiteSource 2 Fin.val (fun address => if address = 0 then [1, 1] else [])
-private def duplicateRun := advance duplicateViews Nat.succ 6 (initial 7 [0]) 0 []
+def duplicateRun := advance duplicateViews Nat.succ 6 (initial 7 [0]) 0 []
 
 theorem duplicate_slots_share_one_consulted_node_without_losing_writes :
     duplicateRun.1 = 5 ∧ (recorded duplicateViews Nat.succ duplicateRun.2).length = 2 ∧
@@ -2639,13 +2644,13 @@ theorem split (checked : Checked A V) (owner first second : Nat) :
 
 namespace Controls
 
-private def self : Checked Nat Nat :=
+def self : Checked Nat Nat :=
   ⟨[(0, (some ⟨7, {0}, 8⟩, [0]))], [0], by decide⟩
 
-private def pairCycle : Checked Nat Nat :=
+def pairCycle : Checked Nat Nat :=
   ⟨[(0, (some ⟨7, {1}, 8⟩, [1])), (1, (some ⟨9, {0}, 8⟩, [0]))], [0], by decide⟩
 
-private def duplicates : Checked Nat Nat :=
+def duplicates : Checked Nat Nat :=
   ⟨[(0, (some ⟨7, {1}, 8⟩, [1, 1])), (1, (some ⟨9, ∅, 8⟩, []))], [0, 0], by decide⟩
 
 theorem empty_rows_complete_without_copy_debits :
@@ -3406,7 +3411,7 @@ def actionAccount (source : Source A V) :
     letI := stepGraph source
     RunAccount (Paths (State A V)) (FreeMonoid (Event A)) := by
   letI := stepGraph source
-  exact Mettapedia.GSLT.Contracts.Accounts.pathAccount
+  exact Mettapedia.CategoryTheory.PathAccounts.pathAccount
     (fun {before} {_after} _ => FreeMonoid.ofList (events source before))
 
 def priceHom (prices : Kind → Nat) : FreeMonoid (Event A) →* Multiplicative Nat :=

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedStoreOperations
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceInstructions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedStoreOperations
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceInstructions
 
 /-!
 # Call-time-choice controls with explicit snapshot references
@@ -12,6 +14,9 @@ the requested copy and operation finish. All other references are retained.
 Decoding is a mathematical comparison with the independently owned source
 instructions. It is not a function called by a transform rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,0 +1,8 @@
+; These named receiver principles are audited by Print Assumptions on the result.
+(symbol excludedP (forall ((P Prop)) (sumP P (notP P))) classic)
+(symbol extP (forall ((P Prop) (Q Prop)) (-> (iffP P Q) (eq Prop P Q))) propositional_extensionality)
+(symbol extF (forall ((A Type) (B0 (-> A Type)) (f (forall ((x A)) (B0 x))) (g (forall ((x A)) (B0 x)))) (-> (forall ((x A)) (eq (B0 x) (f x) (g x))) (eq (forall ((x A)) (B0 x)) f g))) @functional_extensionality_dep)
+(symbol irrelWitness (forall ((P Prop) (h P) (k P)) (peq P h k)) proof_irrelevance)
+(symbol subWitness (forall ((A Type) (P (-> A Prop)) (x A) (p (P x)) (q (P x))) (eq (Sub A P) (subPair A P x p) (subPair A P x q))) subtypeProofEq)
+(symbol eqSelfTrue (forall ((A Type) (a A)) (eq Prop (eq A a a) truth)) eqSelfTrue)
+(symbol addCancelProp (forall ((m N) (k N) (n N)) (eq Prop (eq N (plus n m) (plus n k)) (eq N m k))) addCancelProp)

@@ -1,11 +1,13 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierUniversalCells
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierModelReadout
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorCanonicalExtension
-import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicNativeMeaning
-import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicOperations
-import Mettapedia.CategoryTheory.HigherOrderInternalPredicateQuantifiedObject
-import Mettapedia.CategoryTheory.HigherOrderInternalPredicateControls
-import Mettapedia.CategoryTheory.PositionedRewritePredicatePower
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierUniversalCells
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierModelReadout
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorCanonicalExtension
+public import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicNativeMeaning
+public import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicOperations
+public import Mettapedia.CategoryTheory.HigherOrderInternalPredicateQuantifiedObject
+public import Mettapedia.CategoryTheory.HigherOrderInternalPredicateControls
+public import Mettapedia.CategoryTheory.PositionedRewritePredicatePower
 
 /-!
 # A nonidentity weak comparison of the complete quantifier closure
@@ -19,6 +21,9 @@ closure theorem then determines every later quantifier and the whole cell.
 Complete function inputs, future parameters and empty-input rejection are
 read through this actual comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

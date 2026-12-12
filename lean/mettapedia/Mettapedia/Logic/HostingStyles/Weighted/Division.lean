@@ -1,4 +1,8 @@
-import Mettapedia.Logic.HostingStyles.Weighted.FibreSum
+module
+
+public import Mettapedia.Logic.HostingStyles.Weighted.FibreSum
+
+@[expose] public section
 
 /-!
 # Dividing by the fibre multiplicity
@@ -77,3 +81,5 @@ theorem nat_duplication_has_no_quotient :
     omega
 
 end Mettapedia.Logic.HostingStyles.Weighted
+
+end

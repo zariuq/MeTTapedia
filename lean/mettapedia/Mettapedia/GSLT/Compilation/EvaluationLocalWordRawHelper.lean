@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordRootExecution
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordRootExecution
 
 /-! # Projecting instantiated native helper firings to demand transfers
 
@@ -7,6 +9,9 @@ This projection is used for soundness. A canonical encoded object has its
 exact reference row, and grounding a recognized helper template commutes
 with projection under one assignment shared by all reads and writes.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.RawHelper
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -19,7 +24,7 @@ open Frames (substitute substitute_form)
 open Publication (form)
 open RootRewritesOnTheStep (labelCode)
 
-private def ground (t : Tm) := inst (fun _ => Expr.name 0) t
+def ground (t : Tm) := inst (fun _ => Expr.name 0) t
 
 /-- Unrecognized constructors retain their children. Matching and
 publication still inspect the physical subject. Keeping this size
@@ -61,7 +66,7 @@ private theorem mapped {X Y Z : Type} (decode : X → Option Y) (observe : X →
         exact congrArg₂ List.cons (agree x List.mem_cons_self _ head)
           (ih rest (fun v mem => agree v (List.mem_cons_of_mem _ mem)))
 
-private noncomputable def env (σ : String → Atom) (id : Nat) : Expr := by
+noncomputable def env (σ : String → Atom) (id : Nat) : Expr := by
   classical
   exact if found : ∃ k, labelCode k = id then project (σ found.choose) else .name 0
 

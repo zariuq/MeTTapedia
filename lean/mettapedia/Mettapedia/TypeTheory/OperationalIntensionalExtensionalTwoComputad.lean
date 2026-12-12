@@ -1,9 +1,11 @@
-import Mathlib.CategoryTheory.Bicategory.Adjunction.Cat
-import Mathlib.CategoryTheory.Bicategory.Free
-import Mathlib.CategoryTheory.PathCategory.Basic
-import Mettapedia.TypeTheory.FreeWhiskeredCell
-import Mettapedia.TypeTheory.ModalCwF
-import Mettapedia.TypeTheory.OperationalIntensionalExtensionalModes
+module
+
+public import Mathlib.CategoryTheory.Bicategory.Adjunction.Cat
+public import Mathlib.CategoryTheory.Bicategory.Free
+public import Mathlib.CategoryTheory.PathCategory.Basic
+public import Mettapedia.TypeTheory.FreeWhiskeredCell
+public import Mettapedia.TypeTheory.ModalCwF
+public import Mettapedia.TypeTheory.OperationalIntensionalExtensionalModes
 
 /-!
 # The operational / intensional / extensional mode two-computad
@@ -29,6 +31,8 @@ category of the same mode quiver.  It retains modality paths but deliberately
 forgets authored two-cells.  Consequently it is an honest one-dimensional
 shadow, not yet the full MTT mode theory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

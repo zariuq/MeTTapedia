@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationBindingHeads
-import Mettapedia.GSLT.LanguageDef.RuleBindingABT
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationBindingHeads
+public import Mettapedia.GSLT.LanguageDef.RuleBindingABT
 
 /-! # Contextual source application through transform binding trees
 
@@ -7,6 +9,9 @@ The implementation uses the common scoped graft on transform terms. Its
 argument spine retains both declared dependencies and the ambient tail.
 Preservation and reflection include all source scope and arity refusals.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

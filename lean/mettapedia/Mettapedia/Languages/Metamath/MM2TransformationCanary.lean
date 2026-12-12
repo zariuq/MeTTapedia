@@ -1,6 +1,45 @@
-import Mettapedia.Languages.Metamath.MM2Transformation
-import Mettapedia.Languages.Metamath.SourceInferenceProjectionValidation
+module
 
+public import Mettapedia.Languages.Metamath.MM2Transformation
+import all Mettapedia.Languages.Metamath.MM2Transformation
+public import Mettapedia.Languages.Metamath.SourceInferenceProjectionValidation
+import all Mettapedia.Languages.Metamath.SourceInferenceProjectionValidation
+import all Init.Data.List.Sort.Basic
+import all Init.Data.List.Sort.Impl
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.ByteArray.Basic
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
+import all Mettapedia.Languages.Metamath.InferenceProjectionInvariants
+import all Mettapedia.Languages.Metamath.InferenceSideConditionsSemantics
+import all Mettapedia.Languages.Metamath.MM2DataEncoding
+import all Mettapedia.Languages.Metamath.MM2NormalDataRows
+import all Mettapedia.Languages.Metamath.MM2OrderedEventVerifier
+import all Mettapedia.Languages.Metamath.MM2Target
+import all Mettapedia.Languages.Metamath.SourceInferenceProjection
+import all Mettapedia.Languages.Metamath.SourceStateNativeTypes
+import all Mettapedia.Languages.ProcessCalculi.MORK.AuthoredContextBridge
+import all Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternFactorOrigin
+import all Mettapedia.Languages.ProcessCalculi.MORK.InvertibleHead
+import all Mettapedia.Languages.ProcessCalculi.MORK.MatchReadback
+import all Mettapedia.Languages.ProcessCalculi.MORK.PatternMatchTrace
+import all Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
+import all Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkObservation
+import all Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
+import all Mettapedia.GSLT.LanguageDef.LanguageDefTransformation
 /-!
 # Executable Metamath-to-MM2 hypothesis canary
 
@@ -14,6 +53,9 @@ Its purpose is to keep the source language, target language, surface,
 and executor boundaries executable while assertion and compressed-proof
 semantics are added.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.MM2TransformationCanary
 

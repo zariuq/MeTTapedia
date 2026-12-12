@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionRules
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepRuleTranslation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionRules
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepRuleTranslation
 
 /-! Native specialization of the authored projector. The inherited inference
 rows remain in the source module. On projector calls, selecting the compiler
 rows preserves and reflects reference steps with explicit witness-index
 transport. The general execution-admission policy is unchanged. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -55,8 +60,9 @@ private theorem child_closed (sites : Pattern) (premise : Premise) (checked : ch
     | apply head arguments =>
       have member : head ∈ heads := of_decide_eq_true checked
       refine ⟨.apply head arguments,target,rfl,?_⟩
-      intro bindings
-      rw [applyBindingsScoped_apply]
+      intro bindings instantiated moved
+      rw [ReferenceStep.applyBindingsMoved?_apply, Option.map_eq_some_iff] at moved
+      obtain ⟨_, _, rfl⟩ := moved
       exact ⟨head,_,rfl,member⟩
     | _ => cases checked
   | _ => cases checked

@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxSemanticModels
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxSemanticModels
 
 /-!
 # Weak closed diagrams of an authored presentation
@@ -9,6 +11,9 @@ An independently realized assignment supplies such an object by the earned
 forty-rule interpretation and its independently proved preservation laws.
 Postcomposition uses the actual canonical closed comparison composition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

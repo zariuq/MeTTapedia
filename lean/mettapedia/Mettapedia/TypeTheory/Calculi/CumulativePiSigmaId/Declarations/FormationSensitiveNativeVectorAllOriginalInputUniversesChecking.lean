@@ -1,6 +1,14 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllOriginalInputUniversesEvidence
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllOriginalInputUniversesEvidence
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllOriginalInputUniversesEvidence
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-! Kernel replay of the higher-result program over the original lower-universe input. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
@@ -40,10 +48,10 @@ theorem unrenamed_signatures_incompatible :
       substLevelsTm NativeVectorAll.ResultView.Universes.levels vecType := by decide +kernel
   exact different identified
 
-theorem lower_vector_retained : signature.typeOf? vecName = lower.typeOf? vecName := rfl
+theorem lower_vector_retained : signature.typeOf? vecName = lower.typeOf? vecName := by rfl
 
 theorem upper_vector_retained : signature.typeOf? `CumulativeTower.VecUpper =
-    upper.typeOf? `CumulativeTower.VecUpper := rfl
+    upper.typeOf? `CumulativeTower.VecUpper := by rfl
 
 
 /-- Only the result family is changed in the proposed certificate target. -/

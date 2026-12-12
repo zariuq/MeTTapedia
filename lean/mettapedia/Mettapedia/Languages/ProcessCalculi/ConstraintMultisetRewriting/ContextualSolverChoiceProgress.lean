@@ -1,10 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverBindingProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverImitationProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverSelfProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverFlexProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverReflexiveProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProblemOrientation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameWorklist
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverBindingProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverImitationProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverSelfProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverFlexProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverReflexiveProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProblemOrientation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameWorklist
 
 /-!
 # Every retained solver choice strictly decreases its supplied model measure
@@ -13,6 +15,8 @@ The proof follows the concrete root case and its actual queue location.
 Reversing an equation uses the proved constraint observation laws. No
 progress hypothesis is added to the case data or supplied by the caller.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

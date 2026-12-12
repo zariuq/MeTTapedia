@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.AllAtOnce
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Tensor
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.OccurrenceCorePlacement
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.AllAtOnce
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Tensor
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.OccurrenceCorePlacement
 
 /-!
 # A separation by atomic publication of occurrences
@@ -15,6 +17,8 @@ new physical publications. A finite one-match program cannot implement
 the all-token transition under that contract. A generated ground tensor
 does realize the transition for each concrete bag.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

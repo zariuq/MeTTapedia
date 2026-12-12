@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesGenerator
-import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceReplacement
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesGenerator
+public import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceReplacement
 
 /-!
 # Typed site generation controls
@@ -8,6 +10,9 @@ The examples distinguish authored typing alternatives, exact nested binder
 sorts, duplicate collection positions, operational permissions, and binding
 representation constraints. They exercise the generic construction directly.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -19,43 +24,43 @@ open GeneralTypedSites
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence
 
-private def typeA : TypeExpr := .base "A"
-private def typeB : TypeExpr := .base "B"
-private def typeC : TypeExpr := .base "C"
-private def resultType : TypeExpr := .base "Result"
+def typeA : TypeExpr := .base "A"
+def typeB : TypeExpr := .base "B"
+def typeC : TypeExpr := .base "C"
+def resultType : TypeExpr := .base "Result"
 
-private def bodyRule : GrammarRule :=
+def bodyRule : GrammarRule :=
   { label := "Body", category := "B", params := [], syntaxPattern := [] }
-private def wrapA : GrammarRule :=
+def wrapA : GrammarRule :=
   { label := "Wrap", category := "Result",
     params := [.abstractionNamed none "body" (.arrow typeA typeB)], syntaxPattern := [] }
-private def wrapC : GrammarRule :=
+def wrapC : GrammarRule :=
   { label := "Wrap", category := "Result",
     params := [.abstractionNamed none "body" (.arrow typeC typeB)], syntaxPattern := [] }
-private def nestedRule : GrammarRule :=
+def nestedRule : GrammarRule :=
   { label := "Nested", category := "Result",
     params := [.abstractionNamed none "body"
       (.arrow typeA (.arrow (.multiBinder typeC) typeB))], syntaxPattern := [] }
 
-private def language : LanguageDef where
+def language : LanguageDef where
   name := "TypedSiteControls"
   types := []
   terms := [bodyRule, wrapA, wrapC, nestedRule]
   equations := []
   rewrites := []
 
-private def body : Pattern := .apply "Body" []
-private def source : Pattern := .apply "Wrap" [.lambda none body]
+def body : Pattern := .apply "Body" []
+def source : Pattern := .apply "Wrap" [.lambda none body]
 
 private theorem body_typed (bound : List TypeExpr) :
     HasType language FreeTypeContext.empty bound body typeB :=
   .constructor (rule := bodyRule) (by simp [language])
     (by simp [UsesBareCollection, bodyRule]) .nil
 
-private def bodyA : SiteData :=
+def bodyA : SiteData :=
   (SiteData.here [typeA] typeB body).wrapLambda none typeA |>.wrapApplication 1 "Wrap" [.lambda none body] 0
 
-private def bodyC : SiteData :=
+def bodyC : SiteData :=
   (SiteData.here [typeC] typeB body).wrapLambda none typeC |>.wrapApplication 2 "Wrap" [.lambda none body] 0
 
 private theorem bodyA_generated :
@@ -82,9 +87,9 @@ theorem both_binder_alternatives :
     bodyA.focusBound ≠ bodyC.focusBound ∧ bodyA.typingFrames ≠ bodyC.typingFrames := by
   exact ⟨bodyA_generated, bodyC_generated, rfl, rfl, by decide, by decide⟩
 
-private def nestedSource : Pattern := .apply "Nested" [.lambda none (.multiLambda 2 [] body)]
+def nestedSource : Pattern := .apply "Nested" [.lambda none (.multiLambda 2 [] body)]
 
-private def nestedBody : SiteData :=
+def nestedBody : SiteData :=
   (SiteData.here [typeC, typeC, typeA] typeB body).wrapMultiLambda 2 [] typeC |>.wrapLambda none typeA
     |>.wrapApplication 3 "Nested" [.lambda none (.multiLambda 2 [] body)] 0
 
@@ -98,10 +103,10 @@ theorem exact_nested_binder_sorts :
     rfl rfl rfl rfl (.inl rfl)
     (.lambda rfl (.multiLambda rfl (.here rfl rfl (body_typed [typeC, typeC, typeA]))))
 
-private def collectionSource : Pattern := .collection .hashBag [body, body] none
-private def firstElement : SiteData :=
+def collectionSource : Pattern := .collection .hashBag [body, body] none
+def firstElement : SiteData :=
   (SiteData.here [] typeB body).wrapCollection (.directCollection .hashBag) .hashBag [body, body] 0
-private def secondElement : SiteData :=
+def secondElement : SiteData :=
   (SiteData.here [] typeB body).wrapCollection (.directCollection .hashBag) .hashBag [body, body] 1
 
 theorem duplicate_collection_positions :
@@ -134,10 +139,10 @@ theorem permissions_affect_actual_generation :
     rw [generate_rootOnly, if_pos ⟨sourceObject, checkHasType_complete_of_object typed sourceObject⟩]
   exact ⟨rootGenerated, by rw [rootGenerated]; decide, bodyA_generated, generate_stopped _ _ _ _ _⟩
 
-private def argumentA : SiteData :=
+def argumentA : SiteData :=
   (SiteData.here [] (.arrow typeA typeB) (.lambda none body)).wrapApplication 1 "Wrap" [.lambda none body] 0
 
-private def arrowVariable : FreeTypeContext := fun name =>
+def arrowVariable : FreeTypeContext := fun name =>
   if name = "function" then some (.arrow typeA typeB) else none
 
 /-- Equal type does not authorize dropping the required binding representation. -/

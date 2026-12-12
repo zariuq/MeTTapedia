@@ -1,12 +1,17 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSeedSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilDriverControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedClosedEquationSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedLetSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedCountReturnFrame
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSeedSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilDriverControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedClosedEquationSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedLetSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedCountReturnFrame
 
 /-! Named entry and occurrence-preserving seeding for the authored EU driver.
 The source clause is selected and freshened by the ordinary clause scan;
 the seed collector retains the actual caller and following loop call. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

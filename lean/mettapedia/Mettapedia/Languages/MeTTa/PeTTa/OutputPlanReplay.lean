@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanChildren
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanChildren
 
 /-!
 # Replaying a compiler layer on its actual source children
@@ -7,6 +9,8 @@ Only calls made by the layer need agreement. Held arguments remain held,
 binding rows keep their order and shared child allowance, and branch output
 construction retains its actual allocation and aliases.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

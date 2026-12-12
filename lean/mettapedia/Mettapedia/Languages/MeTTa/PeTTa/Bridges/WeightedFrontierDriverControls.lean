@@ -1,10 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FrontierIterationSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FrontierIterationRegion
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.WeightedImprovementControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.WeightedFrontierRefinement
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.WeightedFrontierDriver
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FrontierIterationSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FrontierIterationRegion
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.WeightedImprovementControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.WeightedFrontierRefinement
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.WeightedFrontierDriver
 
 /-! Actual recursive weighted source execution, including order-sensitive round counts. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

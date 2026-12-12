@@ -1,7 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreFirings
-import Mathlib.Data.List.Enum
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreFirings
+public import Mathlib.Data.List.Enum
 
 /-! # A ground propagation instance lifts to an actual rule firing -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -28,7 +32,7 @@ theorem madeIds_nodup (match_ : GroundMatch P) : (madeIds match_).Nodup := by
 
 def GroundMatch.firing (match_ : GroundMatch P) :
     Firing (Term signature × ℕ) (E (signature := signature)) P PUnit.unit :=
-  ⟨match_.rule, match_.member, PUnit.unit, Subst.id signature,
+  ⟨match_.rule, match_.occurrence, PUnit.unit, Subst.id signature,
     ⟨[], match_.rule.body.read.map (fun term => (match_.assignment.applyTerm term, 0)), madeIds match_⟩, []⟩
 
 omit [DecidableEq signature.constants] [DecidableEq signature.functionSymbols] in

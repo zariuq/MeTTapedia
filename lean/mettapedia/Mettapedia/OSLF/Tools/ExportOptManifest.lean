@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.OptManifest
-import Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageDef
+module
+
+public import Mettapedia.OSLF.MeTTaIL.OptManifest
+public import Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageDef
 
 /-!
 # Export Optimization Manifest to JSON
@@ -12,6 +14,9 @@ lean --run Mettapedia/OSLF/Tools/ExportOptManifest.lean              # stdout
 lean --run Mettapedia/OSLF/Tools/ExportOptManifest.lean output.json  # file
 ```
 -/
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.MeTTaIL.OptManifest
 open Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageDef (mettaFull)

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Certificates.RefinementChecking
+module
+
+public import Mettapedia.OSLF.NativeTypes.Certificates.RefinementChecking
 
 /-!+# Display of the shared dependent native grammar
 
@@ -6,6 +8,8 @@ The display traverses the actual checked syntax. Primitive names are supplied
 by the installed signature; all dependent annotations, argument positions and
 mixed-context assumptions remain visible.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.CanonicalScopedRuleExecution
-import Mettapedia.OSLF.Syntax.ResultSortedScopedPremises
-import Mettapedia.OSLF.Syntax.ResultSortedScopedOperationalPresentation
+module
+
+public import Mettapedia.OSLF.Syntax.CanonicalScopedRuleExecution
+public import Mettapedia.OSLF.Syntax.ResultSortedScopedPremises
+public import Mettapedia.OSLF.Syntax.ResultSortedScopedOperationalPresentation
 
 /-!
 # Whole-language compilation admits every listed sorted rule shape
@@ -10,6 +12,9 @@ of one convenient rule. Every listed rule shape in such a language has the
 canonical annotation of all its recursive child contexts and result sorts.
 This is shape admission only; endpoint typing is a separate obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

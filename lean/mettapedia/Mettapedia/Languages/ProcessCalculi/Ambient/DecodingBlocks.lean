@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingTyped
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingTyped
 
 /-!
 # Reading back closed blocks
@@ -6,6 +8,9 @@ import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingTyped
 Closing a restriction over a block reads back as the restriction over the block's reading, up to the ambient laws
 (`decode_close`): a restriction the block uses stays in place, and one it does not use is garbage.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

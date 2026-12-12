@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ExtensionCompositionAdmission
-import Mettapedia.Data.List.EraseDups
-import Mettapedia.GSLT.LanguageDef.ValidatedInferenceExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.ExtensionCompositionAdmission
+public import Mettapedia.Data.List.EraseDups
+public import Mettapedia.GSLT.LanguageDef.ValidatedInferenceExtension
 
 /-!
 # Gluing admitted proof calculi
@@ -36,6 +38,8 @@ list quantifier across `++`, or it is one of two genuinely global conditions:
 The first is `eraseDups_length_iff_nodup`, which connects the admission length test to `Nodup`.  The second is
 `lookupJudgment_merge_left` and its mirror.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ExtensionGluing
 

@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.CarveOuts.Sites.GSets
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ZFSet
+module
+
+public import Mettapedia.SetTheory.CarveOuts.Sites.GSets
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ZFSet
 
 /-!
 # Material library contracts transported through membership isomorphisms
@@ -14,6 +16,8 @@ to all hypersets changes the theory: a self-member exists in `HSet`, while
 neither well-founded carrier has one. This comparison does not supply an
 interpretation of an arbitrary foreign higher-order signature.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricSemantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricSemantics
 
 /-!
 # Actual CMR information as source and local equations
@@ -7,6 +9,8 @@ Profile: one first-order occurrence-bag store, ambient rules, one-match
 judgments, guards after tells. This module exposes the information of actual
 firings; it does not replace that information by a new admission predicate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

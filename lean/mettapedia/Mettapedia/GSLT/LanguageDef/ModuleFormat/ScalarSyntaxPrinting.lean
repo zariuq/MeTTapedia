@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxReification
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxReification
 
 /-! The source printer consumes only retained constructor/scalar data.
 Its correspondence proof reads the original source judgment. Exact spelling,
 layout and comments survive; no input slice or derivation is consulted by
 the printing computation. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

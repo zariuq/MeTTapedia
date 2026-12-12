@@ -1,9 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.HELanguageDef
-import Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageDef
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Core
-import Mettapedia.Languages.MeTTa.MeTTaZero
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.LanguageDef
-import Mettapedia.OSLF.Framework.ConstructorCategory
+module
+
+public import Mettapedia.Languages.MeTTa.HE.HELanguageDef
+public import Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageDef
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Core
+public import Mettapedia.Languages.MeTTa.MeTTaZero
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.LanguageDef
+public import Mettapedia.OSLF.Framework.ConstructorCategory
 
 /-!
 # Rewrite-head census of the serialized MeTTa-family presentations
@@ -37,6 +39,9 @@ answer.  The PeTTa mainline call guard is an abstract typed operational GSLT,
 rather than a serialized `LanguageDef`, so it is intentionally outside this
 census.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeComparisons.Dialects.ReductionCarrierCensus
 

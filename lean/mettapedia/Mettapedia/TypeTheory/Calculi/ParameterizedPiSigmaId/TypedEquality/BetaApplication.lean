@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Structural
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.ContextualSubstitutionEquality
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Structural
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.ContextualSubstitutionEquality
 
 /-!
 # Typed beta application under dependent binders
@@ -10,6 +12,8 @@ application congruence and the existing substitution composition law. It
 requires neither normalization nor an untyped conversion-to-equality theorem.
 The three-argument law extends the same checked substitution by one component.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

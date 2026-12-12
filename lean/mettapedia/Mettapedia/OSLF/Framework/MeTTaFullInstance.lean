@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageDef
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.OSLF.Framework.BeckChevalleyOSLF
-import Mettapedia.OSLF.Formula
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageDef
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.OSLF.Framework.BeckChevalleyOSLF
+public import Mettapedia.OSLF.Formula
 
 /-!
 # MeTTa Full Legacy LanguageDef Client (OSLF)
@@ -10,6 +12,9 @@ import Mettapedia.OSLF.Formula
 End-to-end OSLF bridge for the first spec-facing legacy
 `MeTTaCore.FullLanguageDef` language slice.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.MeTTaFullInstance
 
@@ -173,7 +178,7 @@ def mettaFullSpecAtomCheck : AtomCheck
 
 /-- Raw classifier meaning used to construct the equation-respecting atomic
 semantics. -/
-private def mettaFullSpecAtomRawSem : AtomSem :=
+def mettaFullSpecAtomRawSem : AtomSem :=
   fun a p => mettaFullSpecAtomCheck a p = true
 
 /-- Equation-respecting semantics for MeTTaFull spec-facing atoms.  The
@@ -215,7 +220,7 @@ theorem mettaFull_checkLang_sat_sound_specAtoms
     (by simpa [checkLang] using hSat)
 
 /-- Concrete coded-string concat state with whitespace in the payload. -/
-private def codedConcatSpacesState : Pattern :=
+def codedConcatSpacesState : Pattern :=
   .apply "State"
     [ .apply "Grounded2"
         [ .apply "concat" []

@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.GSLT.ProbabilityAssumptionDischarge
-import Mettapedia.TypeTheory.CertificateGSLTDisplayedAnytimeEvidence
+module
+
+public import Mettapedia.PLN.Bridges.GSLT.ProbabilityAssumptionDischarge
+public import Mettapedia.TypeTheory.CertificateGSLTDisplayedAnytimeEvidence
 
 /-!
 # Displayed finite evidence for probabilistic GSLT side conditions
@@ -14,6 +16,9 @@ does not make the finite checker the meaning of independence.  Exactness of
 the graph algorithm and exactness of the selected judgment encoding are
 separate premises retained by the construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

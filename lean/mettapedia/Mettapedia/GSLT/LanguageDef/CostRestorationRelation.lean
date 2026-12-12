@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.CostSemanticAtomAlignment
-import Mettapedia.GSLT.LanguageDef.CostSemanticAtomReifyCongruence
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalRootDichotomy
-import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostSemanticAtomAlignment
+public import Mettapedia.GSLT.LanguageDef.CostSemanticAtomReifyCongruence
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalRootDichotomy
+public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
 
 /-!
 # Depth-uniform restoration equality
@@ -12,6 +14,9 @@ stable induction hypothesis.  `RestoresTogether` records equality after the
 same supported assignment at every depth and supplies the structural closure
 rules needed by recursive common-apex constructions.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -1106,7 +1111,7 @@ theorem throughContext
         (.cons middle (reflList cospan declaration depth after))
       exact .collection collectionType rest elements
 
-private theorem commonRestorationApexList_toForall₂
+theorem commonRestorationApexList_toForall₂
     {source : CIGSLT} {leftCount rightCount : Nat}
     {leftKey : Fin leftCount → CostStaticAtomKey}
     {rightKey : Fin rightCount → CostStaticAtomKey}
@@ -1122,7 +1127,7 @@ private theorem commonRestorationApexList_toForall₂
   | .cons head tail =>
       .cons head (commonRestorationApexList_toForall₂ tail)
 
-private theorem commonRestorationApexList_ofForall₂
+theorem commonRestorationApexList_ofForall₂
     {source : CIGSLT} {leftCount rightCount : Nat}
     {leftKey : Fin leftCount → CostStaticAtomKey}
     {rightKey : Fin rightCount → CostStaticAtomKey}

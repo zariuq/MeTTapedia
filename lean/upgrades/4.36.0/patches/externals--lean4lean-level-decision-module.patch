@@ -1,0 +1,20 @@
+--- a/Lean4Lean/Theory/LevelDecide.lean
++++ b/Lean4Lean/Theory/LevelDecide.lean
+@@ -1,4 +1,7 @@
+-import Lean4Lean.Theory.VLevel
++module
++
++import all Lean.Level
++public import Lean4Lean.Theory.VLevel
+ 
+ /-!
+ # Decidability of `VLevel` order and equivalence
+@@ -10,6 +13,8 @@
+ iff every atom of `s` is dominated by a single atom of `t`, since all nonzero parameters can be
+ `1` at once and any one of them can be sent to infinity.
+ -/
++
++@[expose] public section
+ 
+ namespace Lean4Lean.VLevel
+ 

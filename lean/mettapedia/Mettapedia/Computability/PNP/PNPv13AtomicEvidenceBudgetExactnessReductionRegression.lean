@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.PNPv13AtomicEvidenceBudgetExactnessReduction
+module
+
+public import Mettapedia.Computability.PNP.PNPv13AtomicEvidenceBudgetExactnessReduction
 
 /-!
 # Regression checks for the PNP v13 atomic evidence budget exactness reduction
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PNPv13AtomicEvidenceBudgetExactnessReductionRegression
 

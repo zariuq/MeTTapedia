@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.RhoFreePresheafEvents
-import Mettapedia.OSLF.Syntax.RepresentedReductionTheory
-import Mettapedia.GSLT.Topos.PredicateFibration
-import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
+module
+
+public import Mettapedia.OSLF.Syntax.RhoFreePresheafEvents
+public import Mettapedia.OSLF.Syntax.RepresentedReductionTheory
+public import Mettapedia.GSLT.Topos.PredicateFibration
+public import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
 
 /-!
 # Represented reduction for the authored reflective rho presentation
@@ -11,6 +13,9 @@ also supplies a represented rewrite relation in the presheaf lambda theory
 over the intrinsic substitution-context category. The representation theorem
 relates all generalized terms, not just closed process states.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassingReturningLambda
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassingReturningLambda
 
 /-!
 # Returned-function observation for name-passing environments
@@ -8,6 +10,8 @@ under retained definitions and one-shot declarations. Pending application
 and unresolved reference requests are different observations. The existing
 source application equations preserve this readout.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

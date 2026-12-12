@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeEnrichment
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumFormation
-import Mettapedia.OSLF.NativeTypes.Certificates.NativeEnumeration
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeEnrichment
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureSumFormation
+public import Mettapedia.OSLF.NativeTypes.Certificates.NativeEnumeration
 
 /-!
 # Cube-gated native code and kind-evidence declarations
@@ -10,6 +12,9 @@ codes and proof-relevant typing/kinding families. Formation operations consume
 actual evidence at the chosen input slots and return evidence at the chosen
 output slot. They are ordinary declarations in the common native grammar.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

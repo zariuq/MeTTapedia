@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunRearrangementPrefix
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunRearrangementPrefix
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunTransport
 
 /-!
 # Continuing actual elementary run comparisons
@@ -9,6 +11,8 @@ witness. A canonical interchange extends by the actual moved continuation;
 its swap depth is unchanged. Similarity extends by a witnessed transport of
 the continuation. No arbitrary trace witness is selected in these operations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

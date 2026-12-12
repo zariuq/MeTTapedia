@@ -14,9 +14,11 @@ Main exports: Atom.recAux, Atom.StructurallyReflexive, Atom.MatchReflexive, rena
   size_renameVars
 Open obligations: none
 -/
-import Mathlib
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Alpha
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Matching
+module
+
+public import Mathlib
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Alpha
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Matching
 
 /-!
 # Metatheory infrastructure
@@ -29,6 +31,8 @@ makes it a *nested* inductive. `Atom.recAux` supplies the missing principle: in 
 case one may assume the motive for every immediate sub-atom. It is tagged
 `@[induction_eliminator]` so plain `induction a` uses it everywhere downstream.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.Source
 

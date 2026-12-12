@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "packedWords": [
+    {
+      "name": "zero_biases_safely_to_one",
+      "rawId": 0,
+      "hi": 0,
+      "lo": 1,
+      "expectEncoded": 1,
+      "expectDecodeRaw": null,
+      "expectWidenedMatchesLow": true
+    },
+    {
+      "name": "normal_id_with_nonzero_high_word",
+      "rawId": 42,
+      "hi": 7,
+      "lo": 42,
+      "expectEncoded": 43,
+      "expectDecodeRaw": 41,
+      "expectWidenedMatchesLow": false
+    },
+    {
+      "name": "max_valid_biased_atom_id",
+      "rawId": 4294967293,
+      "hi": 1,
+      "lo": 4294967293,
+      "expectEncoded": 4294967294,
+      "expectDecodeRaw": 4294967292,
+      "expectWidenedMatchesLow": false
+    },
+    {
+      "name": "max_compact_id_collides_with_tc_plan_open",
+      "rawId": 4294967294,
+      "hi": 0,
+      "lo": 4294967294,
+      "expectEncoded": null,
+      "expectDecodeRaw": 4294967293,
+      "expectWidenedMatchesLow": true
+    },
+    {
+      "name": "uint32_max_wraps_to_empty_slot",
+      "rawId": 4294967295,
+      "hi": 4294967295,
+      "lo": 4294967293,
+      "expectEncoded": null,
+      "expectDecodeRaw": null,
+      "expectWidenedMatchesLow": false
+    },
+    {
+      "name": "high_word_bit31_set_roundtrips",
+      "rawId": 1,
+      "hi": 2147483648,
+      "lo": 0,
+      "expectEncoded": 2,
+      "expectDecodeRaw": 0,
+      "expectWidenedMatchesLow": false
+    }
+  ],
+  "projectionMoves": [
+    {
+      "name": "all_adds_committed_synced",
+      "adds": [10, 20, 30],
+      "probeTarget": 20,
+      "expectUncheckedValid": true,
+      "expectUncheckedHashMatches": true,
+      "expectUncheckedContainsProbe": true,
+      "expectCheckedValid": true,
+      "expectCheckedPublished": [30, 20, 10],
+      "expectSyncedContainsProbe": true
+    },
+    {
+      "name": "refusal_after_prefix_desyncs_unchecked_hash",
+      "adds": [10, 20],
+      "refuseVal": 20,
+      "probeTarget": 20,
+      "expectUncheckedValid": true,
+      "expectUncheckedHashMatches": true,
+      "expectUncheckedContainsProbe": false,
+      "expectCheckedValid": false,
+      "expectCheckedPublished": [10],
+      "expectSyncedContainsProbe": true
+    },
+    {
+      "name": "refusal_on_first_element_flags_invalid",
+      "adds": [7, 8, 9],
+      "refuseVal": 7,
+      "probeTarget": 7,
+      "expectUncheckedValid": true,
+      "expectUncheckedHashMatches": true,
+      "expectUncheckedContainsProbe": false,
+      "expectCheckedValid": false,
+      "expectCheckedPublished": [],
+      "expectSyncedContainsProbe": true
+    },
+    {
+      "name": "refusal_in_middle_stops_suffix_commits",
+      "adds": [1, 2, 3],
+      "refuseVal": 2,
+      "probeTarget": 2,
+      "expectUncheckedValid": true,
+      "expectUncheckedHashMatches": true,
+      "expectUncheckedContainsProbe": false,
+      "expectCheckedValid": false,
+      "expectCheckedPublished": [1],
+      "expectSyncedContainsProbe": true
+    },
+    {
+      "name": "duplicate_copies_preserve_multiplicity",
+      "adds": [5, 5, 5],
+      "probeTarget": 5,
+      "expectUncheckedValid": true,
+      "expectUncheckedHashMatches": true,
+      "expectUncheckedContainsProbe": true,
+      "expectCheckedValid": true,
+      "expectCheckedPublished": [5, 5, 5],
+      "expectSyncedContainsProbe": true
+    }
+  ],
+  "canonicalOrders": [
+    {
+      "name": "edge_ab_interned_first_selects_non_self_loop",
+      "hasStart": true,
+      "edges": [{"u": 0, "v": 1}, {"u": 1, "v": 1}],
+      "provider": "abFirst",
+      "expectRawSelected": 0,
+      "expectRawHasSelfLoop": false,
+      "expectIntrinsicSelected": 1,
+      "expectIntrinsicHasSelfLoop": true
+    },
+    {
+      "name": "edge_bb_interned_first_selects_self_loop",
+      "hasStart": true,
+      "edges": [{"u": 0, "v": 1}, {"u": 1, "v": 1}],
+      "provider": "bbFirst",
+      "expectRawSelected": 1,
+      "expectRawHasSelfLoop": true,
+      "expectIntrinsicSelected": 1,
+      "expectIntrinsicHasSelfLoop": true
+    },
+    {
+      "name": "order_preserving_shifted_provider_agrees_with_abFirst",
+      "hasStart": true,
+      "edges": [{"u": 0, "v": 1}, {"u": 1, "v": 1}],
+      "provider": "abShifted",
+      "expectRawSelected": 0,
+      "expectRawHasSelfLoop": false,
+      "expectIntrinsicSelected": 1,
+      "expectIntrinsicHasSelfLoop": true
+    },
+    {
+      "name": "no_start_token_refuses_step",
+      "hasStart": false,
+      "edges": [{"u": 0, "v": 1}, {"u": 1, "v": 1}],
+      "provider": "abFirst",
+      "expectRawSelected": null,
+      "expectRawHasSelfLoop": null,
+      "expectIntrinsicSelected": null,
+      "expectIntrinsicHasSelfLoop": null
+    },
+    {
+      "name": "no_edges_refuses_step",
+      "hasStart": true,
+      "edges": [],
+      "provider": "bbFirst",
+      "expectRawSelected": null,
+      "expectRawHasSelfLoop": null,
+      "expectIntrinsicSelected": null,
+      "expectIntrinsicHasSelfLoop": null
+    }
+  ],
+  "orderIsos": [
+    {
+      "name": "affine_order_iso_preserves_bfs_and_meter",
+      "graph": [
+        {"node": 0, "targets": [2, 1, 1], "tariff": 1},
+        {"node": 1, "targets": [], "tariff": 0},
+        {"node": 2, "targets": [0, 3], "tariff": 1},
+        {"node": 3, "targets": [], "tariff": 0}
+      ],
+      "root": 0,
+      "scale": 10,
+      "shift": 5,
+      "budget": 3,
+      "fuel": 4,
+      "expectQueue": [3],
+      "expectTerminals": [1],
+      "expectMeterPaid": 1
+    },
+    {
+      "name": "identity_iso_handles_cycle_and_cut",
+      "graph": [
+        {"node": 0, "targets": [2, 1, 1], "tariff": 0},
+        {"node": 1, "targets": [], "tariff": 0},
+        {"node": 2, "targets": [0], "tariff": 0}
+      ],
+      "root": 0,
+      "scale": 1,
+      "shift": 0,
+      "budget": 2,
+      "fuel": 2,
+      "expectQueue": [2],
+      "expectTerminals": [1],
+      "expectMeterPaid": 0
+    }
+  ]
+}

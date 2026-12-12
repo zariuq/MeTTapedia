@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Removing an atom a space does not hold: scan, or certified answer
@@ -23,6 +25,8 @@ unifying with every ground pattern of its head):
 * `certifiedRemove_eq_scanRemove`: whenever the certificate holds, the
   one-step answer leaves the same space the scan leaves.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

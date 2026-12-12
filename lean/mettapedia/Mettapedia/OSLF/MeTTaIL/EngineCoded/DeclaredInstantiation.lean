@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.EngineCoded.RuleApplication
-import Mettapedia.OSLF.MeTTaIL.ReferenceStep
+module
+
+public import Mettapedia.OSLF.MeTTaIL.EngineCoded.RuleApplication
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStep
 
 /-!
 # The declared reduct computed on codes
@@ -17,6 +19,9 @@ scope checks (`isWellScopedAt_computable`), the instance of a value at an occurr
 fixed pattern at the contextual values of bindings (`instantiateWith?_computable`), and the reduct of a fixed rule
 (`ReferenceStep.ruleReduct?`), as a function of its bindings (`ruleReduct?_computable`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -591,6 +596,185 @@ theorem instantiateArgsWith?_computable (rule : RewriteRule) (spec : RuleBinding
             (assignment rule spec sites input.1 input.2) (index + 1) patterns <;> rfl
 end
 
+/-! ## Instantiation by the capture convention -/
+
+/-- A fixed move of bound variables is computable on codes. -/
+theorem moveBVars_computable (capture use : ℕ) : CodeComputable (ReferenceStep.moveBVars capture use) := by
+  by_cases le : capture ≤ use
+  · exact (option_some (liftBVars'.comp (pair (const 0) (pair (const (use - capture)) CodeComputable.id)))).of_eq
+      fun value => by simp [ReferenceStep.moveBVars, le]
+  · exact (lowerBVars?_computable.comp (pair (pair (const 0) (const (capture - use))) CodeComputable.id)).of_eq
+      fun value => by simp [ReferenceStep.moveBVars, le]
+
+theorem mapM_eq_allSome (move : Pattern → Option Pattern) :
+    ∀ values : List Pattern, values.mapM move = allSome (values.map move)
+  | [] => rfl
+  | value :: values => by
+      rw [List.mapM_cons, List.map_cons, allSome_cons, ← mapM_eq_allSome move values]
+      cases move value <;> cases List.mapM move values <;> rfl
+
+/-- What a rest bound to a value splices in, moved from the capture of its metavariable to the depth of the use. -/
+def spliceMovedValue (lhs : Pattern) (depth : ℕ) (kind : CollType) (name : String) (value : Pattern) :
+    Option (List Pattern × Option String) :=
+  match value with
+  | .collection boundKind elements none =>
+      if boundKind == kind then
+        match captureDepth name 0 lhs with
+        | some dc => (allSome (elements.map (ReferenceStep.moveBVars dc depth))).map fun moved => (moved, none)
+        | none => some (elements, none)
+      else some ([], some name)
+  | _ => some ([], some name)
+
+theorem restSpliceMoved?_some (lhs : Pattern) (bindings : Bindings) (depth : ℕ) (kind : CollType) (name : String) :
+    ReferenceStep.restSpliceMoved? lhs bindings depth kind (some name) =
+      Option.casesOn (motive := fun _ => Option (List Pattern × Option String)) (bindings.find? (·.1 == name))
+        (some ([], some name)) fun entry => spliceMovedValue lhs depth kind name entry.2 := by
+  simp only [ReferenceStep.restSpliceMoved?]
+  cases bindings.find? (·.1 == name) with
+  | none => rfl
+  | some entry =>
+      obtain ⟨_, value⟩ := entry
+      cases value with
+      | collection boundKind elements tail =>
+          cases tail with
+          | none =>
+              simp only [spliceMovedValue]
+              split
+              · cases captureDepth name 0 lhs with
+                | none => rfl
+                | some dc => simp [mapM_eq_allSome]
+              · rfl
+          | some _ => rfl
+      | _ => rfl
+
+theorem spliceMovedValue_computable (lhs : Pattern) (depth : ℕ) (kind : CollType) (name : String) :
+    CodeComputable (spliceMovedValue lhs depth kind name) := by
+  have stuck : CodeComputable fun _ : Pattern => (some ([], some name) : Option (List Pattern × Option String)) :=
+    const _
+  have closed : CodeComputable fun x : Pattern × CollType × List Pattern × Option String =>
+      decide ((code x.2.2.2).unpair.1 = 0) :=
+    nat_eq ((of_computable (Primrec.fst.to_comp.comp Primrec.unpair.to_comp)).comp
+      ((code' (α := Option String)).comp (snd.comp (snd.comp snd)))) (const 0)
+  have sameKind : CodeComputable fun x : Pattern × CollType × List Pattern × Option String => decide (x.2.1 = kind) :=
+    (beq_of_injective collectionCode_injective).comp (pair (fst.comp snd) (const kind))
+  have movedOut : CodeComputable fun x : Pattern × CollType × List Pattern × Option String =>
+      Option.casesOn (motive := fun _ => Option (List Pattern × Option String)) (captureDepth name 0 lhs)
+        (some (x.2.2.1, none)) fun dc =>
+          (allSome (x.2.2.1.map (ReferenceStep.moveBVars dc depth))).map fun moved => (moved, none) := by
+    cases captureDepth name 0 lhs with
+    | none => exact option_some (pair (fst.comp (snd.comp snd)) (const none))
+    | some dc =>
+        exact option_map (allSome_computable.comp (list_map (fst.comp (snd.comp snd))
+          ((moveBVars_computable dc depth).comp snd))) (pair snd (const none))
+  refine (casesOn (pattern := fun value : Pattern => value)
+    (onBVar := fun _ _ => (some ([], some name) : Option (List Pattern × Option String)))
+    (onFVar := fun _ _ => some ([], some name))
+    (onApply := fun _ _ _ => some ([], some name))
+    (onLambda := fun _ _ _ => some ([], some name))
+    (onMultiLambda := fun _ _ _ _ => some ([], some name))
+    (onSubst := fun _ _ _ => some ([], some name))
+    (onCollection := fun _ boundKind elements boundRest =>
+      if decide ((code boundRest).unpair.1 = 0) && decide (boundKind = kind) then
+        Option.casesOn (motive := fun _ => Option (List Pattern × Option String)) (captureDepth name 0 lhs)
+          (some (elements, none)) fun dc =>
+            (allSome (elements.map (ReferenceStep.moveBVars dc depth))).map fun moved => (moved, none)
+      else some ([], some name)) CodeComputable.id (const _) (const _) (const _) (const _) (const _) (const _)
+    (CodeComputable.ite (CodeComputable.and closed sameKind) movedOut (const _))).of_eq fun value => ?_
+  cases value with
+  | collection boundKind elements boundRest =>
+      cases boundRest with
+      | none =>
+          simp only [spliceMovedValue, optionStringCode, code_optionString, Nat.unpair_pair, decide_true,
+            Bool.true_and, beq_iff_eq]
+          by_cases same : boundKind = kind
+          · subst same
+            cases captureDepth name 0 lhs <;> simp
+          · simp [same]
+      | some other => simp [spliceMovedValue, optionStringCode, Nat.unpair_pair]
+  | _ => rfl
+
+theorem restSpliceMoved?_computable (lhs : Pattern) (depth : ℕ) (kind : CollType) :
+    ∀ rest : Option String,
+      CodeComputable fun bindings : Bindings => ReferenceStep.restSpliceMoved? lhs bindings depth kind rest
+  | none => const _
+  | some name =>
+      (option_casesOn (list_find? CodeComputable.id (stringBEq.comp (pair (fst.comp snd) (const name))))
+        (const (some ([], some name))) ((spliceMovedValue_computable lhs depth kind name).comp (snd.comp snd))).of_eq
+        fun bindings => (restSpliceMoved?_some lhs bindings depth kind name).symm
+
+mutual
+/-- **Instantiation of a fixed pattern by the capture convention is computable on codes**, as a function of the
+bindings. -/
+theorem applyBindingsMoved?_computable (lhs : Pattern) :
+    ∀ (depth : ℕ) (pattern : Pattern),
+      CodeComputable fun bindings : Bindings => ReferenceStep.applyBindingsMoved? lhs bindings depth pattern
+  | _, .bvar index => const _
+  | depth, .fvar name => by
+      have found : CodeComputable fun bindings : Bindings => bindings.find? (·.1 == name) :=
+        list_find? CodeComputable.id (stringBEq.comp (pair (fst.comp snd) (const name)))
+      cases captured : captureDepth name 0 lhs with
+      | none =>
+          have onSome : CodeComputable₂ fun (_ : Bindings) (entry : String × Pattern) => (some entry.2 : Option Pattern) :=
+            option_some (snd.comp snd)
+          refine (option_casesOn found (const (some (.fvar name))) onSome).of_eq fun bindings => ?_
+          simp only [ReferenceStep.applyBindingsMoved?, captured]
+          cases bindings.find? (·.1 == name) <;> rfl
+      | some dc =>
+          have onSome : CodeComputable₂ fun (_ : Bindings) (entry : String × Pattern) =>
+              ReferenceStep.moveBVars dc depth entry.2 :=
+            (moveBVars_computable dc depth).comp (snd.comp snd)
+          refine (option_casesOn found (const (some (.fvar name))) onSome).of_eq fun bindings => ?_
+          simp only [ReferenceStep.applyBindingsMoved?, captured]
+          cases bindings.find? (·.1 == name) <;> rfl
+  | depth, .apply label arguments =>
+      (option_map (applyBindingsMovedList?_computable lhs depth arguments) (apply (const label) snd)).of_eq
+        fun _ => rfl
+  | depth, .lambda binder body =>
+      (option_map (applyBindingsMoved?_computable lhs (depth + 1) body) (lambda (const binder) snd)).of_eq
+        fun _ => rfl
+  | depth, .multiLambda arity names body =>
+      (option_map (applyBindingsMoved?_computable lhs (depth + arity) body)
+        (multiLambda (const arity) (const names) snd)).of_eq fun _ => rfl
+  | depth, .subst body replacement => by
+      have image : CodeComputable₂ fun (x : Bindings × Pattern) (b : Pattern) => Substitution.instantiateBVar x.2 b :=
+        instantiateBVar_computable.comp (pair (snd.comp fst) snd)
+      have onSome : CodeComputable₂ fun (bindings : Bindings) (r : Pattern) =>
+          (ReferenceStep.applyBindingsMoved? lhs bindings (depth + 1) body).map fun b => Substitution.instantiateBVar r b :=
+        option_map ((applyBindingsMoved?_computable lhs (depth + 1) body).comp fst) image
+      refine (option_casesOn (applyBindingsMoved?_computable lhs depth replacement) (const none) onSome).of_eq
+        fun bindings => ?_
+      simp only [ReferenceStep.applyBindingsMoved?]
+      cases ReferenceStep.applyBindingsMoved? lhs bindings depth replacement <;> rfl
+  | depth, .collection kind elements rest => by
+      have image : CodeComputable₂ fun (x : Bindings × List Pattern) (spliced : List Pattern × Option String) =>
+          Pattern.collection kind (x.2 ++ spliced.1) spliced.2 :=
+        collection (const kind) (list_append (snd.comp fst) (fst.comp snd)) (snd.comp snd)
+      have onSome : CodeComputable₂ fun (bindings : Bindings) (es : List Pattern) =>
+          (ReferenceStep.restSpliceMoved? lhs bindings depth kind rest).map fun spliced =>
+            Pattern.collection kind (es ++ spliced.1) spliced.2 :=
+        option_map ((restSpliceMoved?_computable lhs depth kind rest).comp fst) image
+      refine (option_casesOn (applyBindingsMovedList?_computable lhs depth elements) (const none) onSome).of_eq
+        fun bindings => ?_
+      simp only [ReferenceStep.applyBindingsMoved?]
+      cases ReferenceStep.applyBindingsMovedList? lhs bindings depth elements <;> rfl
+
+/-- Instantiation of a fixed list by the capture convention is computable on codes. -/
+theorem applyBindingsMovedList?_computable (lhs : Pattern) :
+    ∀ (depth : ℕ) (patterns : List Pattern),
+      CodeComputable fun bindings : Bindings => ReferenceStep.applyBindingsMovedList? lhs bindings depth patterns
+  | _, [] => const _
+  | depth, pattern :: patterns => by
+      have image : CodeComputable₂ fun (x : Bindings × Pattern) (rest : List Pattern) => x.2 :: rest :=
+        list_cons (snd.comp fst) snd
+      have onSome : CodeComputable₂ fun (bindings : Bindings) (q : Pattern) =>
+          (ReferenceStep.applyBindingsMovedList? lhs bindings depth patterns).map fun qs => q :: qs :=
+        option_map ((applyBindingsMovedList?_computable lhs depth patterns).comp fst) image
+      refine (option_casesOn (applyBindingsMoved?_computable lhs depth pattern) (const none) onSome).of_eq
+        fun bindings => ?_
+      simp only [ReferenceStep.applyBindingsMovedList?]
+      cases ReferenceStep.applyBindingsMoved? lhs bindings depth pattern <;> rfl
+end
+
 /-- **A fixed rule's reduct is computable on codes**, as a function of its final bindings. -/
 theorem ruleReduct?_computable (rule : RewriteRule) : CodeComputable (ReferenceStep.ruleReduct? rule) := by
   have applier : CodeComputable fun bindings : Bindings =>
@@ -598,7 +782,9 @@ theorem ruleReduct?_computable (rule : RewriteRule) : CodeComputable (ReferenceS
     option_some (applyBindingsScoped_computable.comp (pair (pair (const (ReferenceStep.captureSites rule))
       (pair CodeComputable.id (const 0))) (const rule.right)))
   cases declared : rule.bindings with
-  | none => exact applier.of_eq fun bindings => (ReferenceStep.ruleReduct?_of_undeclared declared bindings).symm
+  | none =>
+      exact (applyBindingsMoved?_computable (ReferenceStep.captureSites rule) 0 rule.right).of_eq
+        fun bindings => (ReferenceStep.ruleReduct?_of_undeclared_moved declared bindings).symm
   | some spec =>
       cases reads : ReferenceStep.readsByCapture rule with
       | true => exact applier.of_eq fun bindings => (ReferenceStep.ruleReduct?_of_readsByCapture reads bindings).symm

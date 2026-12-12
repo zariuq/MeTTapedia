@@ -1,8 +1,12 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConversionConservativeExtension
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SigmaConversionBoundary
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConversionConservativeExtension
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SigmaConversionBoundary
 
 /-! # Concrete examples of ConversionConservativeExtension -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -22,7 +26,7 @@ inductive ShortcutStep : {n : Nat} → Tm Head n → Tm Head n → Prop where
   | doubleIdentity (term : Tm Head n) : ShortcutStep (doubleIdentity term) term
 
 def shortcutRoot : RootComputation Head where
-  step := ShortcutStep
+  step := fun {n} => @ShortcutStep Head n n
   rename := by
     intro n m rho left right step
     cases step
@@ -46,6 +50,7 @@ theorem shortcutExtension (R : Rules Head) (empty : R.computation = RootComputat
     exact impossible.elim
   root_sound := by
     intro n left right step
+    change @ShortcutStep Head n n left right at step
     cases step with
     | doubleIdentity =>
         exact .trans _ _ _ (.rel _ _ (.betaPi (.var 0) _))
@@ -59,7 +64,7 @@ theorem shortcut_adds_root_without_adding_conversion (term : Tower.Tm n) :
       (∀ left right : Tower.Tm n,
         Conv Tower.HeadEq left right ↔
           Conv Tower.HeadEq left right (shortcutRules Tower.rules).computation) :=
-  ⟨.doubleIdentity term, not_false,
+  ⟨ShortcutStep.doubleIdentity term, not_false,
     (shortcutExtension Tower.rules rfl).conversion_iff⟩
 
 end ConversionConservativeExtensionExamples

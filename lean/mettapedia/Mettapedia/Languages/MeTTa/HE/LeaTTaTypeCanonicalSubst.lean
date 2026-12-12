@@ -1,5 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Instantiation
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypeConformance
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Instantiation
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypeConformance
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -185,3 +190,5 @@ theorem omitted_alias_scope_changes_observation :
     Metta.Bindings.relationResolutionFuel, Metta.Atom.size]
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaTypeCanonicalSubst
+
+end

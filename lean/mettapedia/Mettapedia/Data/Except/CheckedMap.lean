@@ -1,7 +1,11 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-! Map a successful result and admit its image only when its actual
 predicate holds. Existing input errors and explicit refusals remain errors. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

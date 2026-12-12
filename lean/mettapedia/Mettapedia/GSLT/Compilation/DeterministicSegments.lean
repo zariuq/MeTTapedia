@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
 
 /-! # Checking a finite deterministic interval of a rule program
 
@@ -7,6 +9,9 @@ its complete successor list must be known. A designated publication is
 allowed at the last state. This gives both realization and reflection of
 terminal observations, together with a bound on the number of rewrites.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DeterministicSegments
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)

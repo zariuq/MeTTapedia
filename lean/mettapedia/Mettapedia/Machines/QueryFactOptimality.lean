@@ -1,7 +1,9 @@
-import Mettapedia.Machines.RevisionedQueryFacts
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.SDiff
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+module
+
+public import Mettapedia.Machines.RevisionedQueryFacts
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.SDiff
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Query-fact computation counts and an oracle lower bound
@@ -21,6 +23,8 @@ Static knowledge or type-specific inference can beat
 that model; cache memory, publication, allocation and elapsed time are not
 charged here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

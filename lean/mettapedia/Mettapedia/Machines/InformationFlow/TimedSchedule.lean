@@ -1,7 +1,9 @@
-import Mettapedia.Logic.InformationFlow.ObservationalSecurity
-import Mathlib.Data.List.Count
-import Mathlib.Logic.Function.Iterate
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mettapedia.Logic.InformationFlow.ObservationalSecurity
+public import Mathlib.Data.List.Count
+public import Mathlib.Logic.Function.Iterate
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Reserved-slot scheduling and logical-time noninterference
@@ -21,6 +23,8 @@ hardware and runtime resources. The model has no shared mutable task state,
 secret-dependent scheduling policy, dynamic task creation, or cross-task
 messages. Such features require further refinement and policy proofs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

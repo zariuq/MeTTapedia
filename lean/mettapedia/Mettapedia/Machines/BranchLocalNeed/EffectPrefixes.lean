@@ -1,4 +1,6 @@
-import Mettapedia.Machines.BranchLocalNeed.LocalStepPaths
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.LocalStepPaths
 
 /-!
 # Actual Need execution only appends effect occurrences
@@ -7,6 +9,9 @@ The invariant is proved from the existing world instructions, then lifted to
 the local-step extension. It covers every protocol operation and does not
 assume that a whole execution already preserves its history.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

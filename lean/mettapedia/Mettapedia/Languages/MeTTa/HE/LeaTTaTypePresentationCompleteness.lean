@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationFoldConformance
-import Mettapedia.Languages.MeTTa.HE.LeaTTaMergeExistence
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ExactNormal
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationFoldConformance
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaMergeExistence
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ExactNormal
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -460,3 +465,5 @@ theorem shared_variable_not_disjoint :
   simp [VarsDisjoint, encodeModelAtom, Metta.Atom.vars]
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationCompleteness
+
+end

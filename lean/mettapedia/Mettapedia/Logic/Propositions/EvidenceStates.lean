@@ -1,6 +1,8 @@
-import Mettapedia.Logic.Propositions.InformationStates
-import Mettapedia.Logic.Propositions.Comparison
-import Mettapedia.PLN.WorldModel.WorldModelAdditive
+module
+
+public import Mettapedia.Logic.Propositions.InformationStates
+public import Mettapedia.Logic.Propositions.Comparison
+public import Mettapedia.PLN.WorldModel.WorldModelAdditive
 
 /-!
 # Evidence for sentences from observed scenarios
@@ -31,6 +33,8 @@ scenarios, with `BinaryEvidence` as the pair of positive and negative support.
   scenarios verify a base, a sentence scrutable from the base receives no
   negative evidence (`neg_evidence_eq_zero_of_scrutableFrom`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

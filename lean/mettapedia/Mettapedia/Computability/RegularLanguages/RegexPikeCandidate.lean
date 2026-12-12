@@ -1,5 +1,7 @@
-import Mettapedia.Computability.RegularLanguages.RegexPikeSimple
-import Mettapedia.Computability.RegularLanguages.RegexPriorityCycleCut
+module
+
+public import Mettapedia.Computability.RegularLanguages.RegexPikeSimple
+public import Mettapedia.Computability.RegularLanguages.RegexPriorityCycleCut
 
 /-!
 # A globally least candidate survives the actual remaining Pike execution
@@ -9,6 +11,8 @@ If any later phase produced another acceptance, its independent simple trace
 would contradict global leastness. Thus the actual driver retains the saved
 candidate; the argument does not mistake provisional acceptance for completion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

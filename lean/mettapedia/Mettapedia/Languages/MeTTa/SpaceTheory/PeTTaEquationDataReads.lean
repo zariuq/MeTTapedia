@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEquationDataBodies
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEquationDataBodies
 
 /-! # What admitting an inert equation body consults
 The check depends on whether each literal constructor is defined as a
@@ -6,6 +8,9 @@ function, not on all declarations and not on function names hidden in
 values substituted for variables. This theorem concerns the *body
 classifier*: the enclosing call still needs its own live candidates,
 current bindings, demand and effects. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEquationDataBodies
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

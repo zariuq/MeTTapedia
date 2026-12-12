@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionConstants
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionConstants
 
 /-! Conditional term projection uses the actual retained child-step premise.
 Its reference steps are exactly the successful constant projections, with the
 projected value wrapped as an argument. Other term rules cannot fire here. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -34,6 +39,17 @@ theorem source_instantiated (sites source : Pattern) :
     applyBindingsScoped sites (initial source) 0 premiseSource = .apply "ProjectConstant" [source] := by
   simp [premiseSource, initial, applyBindingsScoped_apply, applyBindingsScoped_fvar_zero, applyBindings]
 
+/-- The rule captures every metavariable at the root. -/
+theorem rule_sites_root :
+    ∀ name depth, captureDepth name 0 (ReferenceStep.captureSites rule) = some depth → depth = 0 :=
+  sites_root (List.mem_of_getElem? rule_at)
+
+theorem source_moved (source : Pattern) :
+    ReferenceStep.applyBindingsMoved? (ReferenceStep.captureSites rule) (initial source) 0 premiseSource =
+      some (.apply "ProjectConstant" [source]) := by
+  rw [ReferenceStep.applyBindingsMoved?_of_keepsCaptures
+    (ReferenceStep.keepsCaptures_of_captureDepth_zero rule_sites_root _), source_instantiated]
+
 theorem result_instantiated (sites source value : Pattern) :
     applyBindingsScoped sites (extended source value) 0 rule.right = result value := by
   rw [rule_right]
@@ -52,11 +68,7 @@ theorem step (environment : Engine.RelationEnv) {source value : Pattern}
   have conditional : ReferenceStep.PremiseValid environment language (ReferenceStep.captureSites rule)
       (initial source) premise
       (.premiseStep child value [("value",value)] (extended source value)) (extended source value) := by
-    refine ReferenceStep.PremiseValid.step (matched := [("value",value)]) rfl ?_ ?_ ?_
-    · change ReferenceStep.StepValid environment language
-        (applyBindingsScoped _ (initial source) 0 premiseSource) _ value
-      rw [source_instantiated]
-      exact childValid
+    refine ReferenceStep.PremiseValid.step (matched := [("value",value)]) rfl (source_moved source) childValid ?_ ?_
     · simp [matchPattern]
     · simp [initial, extended, mergeBindings]
   have premises : ReferenceStep.PremisesValid environment language (ReferenceStep.captureSites rule)
@@ -110,13 +122,13 @@ theorem step_readback (environment : Engine.RelationEnv) {source target : Patter
       | cons conditional tail =>
         cases conditional with
         | base base _ => cases base
-        | @step _ _ extension resultBindings _ childSource childTarget candidate childWitness
-            endpoints child matchedValue merged =>
+        | @step _ _ extension resultBindings _ childSource childTarget instantiated candidate childWitness
+            endpoints moved child matchedValue merged =>
           simp only [premise, ReferenceStep.stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
           obtain ⟨rfl, rfl⟩ := endpoints
-          change ReferenceStep.StepValid environment language
-            (applyBindingsScoped _ (initial source) 0 premiseSource) _ _ at child
-          rw [source_instantiated] at child
+          change ReferenceStep.applyBindingsMoved? _ (initial source) 0 premiseSource = _ at moved
+          rw [source_moved, Option.some.injEq] at moved
+          subst moved
           have projected : Reference.constant? source = some candidate :=
             (Constants.reference_exact environment _ _).mp ⟨_, child⟩
           simp only [matchPattern, List.mem_singleton] at matchedValue

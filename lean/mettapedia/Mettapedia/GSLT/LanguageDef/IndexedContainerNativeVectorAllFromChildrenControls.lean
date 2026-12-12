@@ -1,7 +1,40 @@
-import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorAllFromChildren
-import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorEvidenceModel
-import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorChildConditionsControls
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllInterpretation
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorAllFromChildren
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorEvidenceModel
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorChildConditionsControls
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllInterpretation
+
+import all Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorAllFromChildren
+import all Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorEvidenceModel
+import all Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorChildConditionsControls
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllInterpretation
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Independent controls for producing original All bundles from children
@@ -168,3 +201,5 @@ theorem cannot_invent_missing_IHs : ¬ Nonempty (ProofSyntax Const assumptions e
 #print axioms source_IHs_hold
 #print axioms cannot_invent_missing_IHs
 end Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorAllFromChildrenControls
+
+end

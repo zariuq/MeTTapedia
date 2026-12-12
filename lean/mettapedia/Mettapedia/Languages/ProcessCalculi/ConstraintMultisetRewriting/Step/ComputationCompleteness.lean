@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationExecution
 
 /-!
 # Complete finite source computations are realized by actual runs
@@ -8,6 +10,9 @@ Fresh occurrences are constructed at each stage; source and target scopes
 are aligned explicitly. No source reachability is assumed in the target's
 admission or state representation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

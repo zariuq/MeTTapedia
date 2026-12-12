@@ -1,5 +1,7 @@
-import Mathlib.Tactic
-import Mettapedia.Machines.ScheduledRun.Core
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.Machines.ScheduledRun.Core
 
 /-!
 # Durability eligibility and receive-window progress
@@ -30,6 +32,8 @@ In particular it assumes no indivisible TLS record or minimum TCP segment.
 The three-part buffer account follows RFC 9293 section 3.8.6.2.2; it does not
 implement that section's window-update thresholds or the sender's SWS policy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

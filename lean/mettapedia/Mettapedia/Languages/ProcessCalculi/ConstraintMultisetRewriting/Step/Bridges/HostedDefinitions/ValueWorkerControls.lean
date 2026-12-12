@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ValueProgramRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ValueProgramRuns
 
 /-!
 # Executions and boundaries of the compiled value worker
@@ -8,6 +10,9 @@ outside this worker's value grammar and require the general-normal-form
 extension. A forged private return frame can rewrite arbitrary data, showing
 why an initialized call invariant is necessary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

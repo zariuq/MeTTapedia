@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.AntiFoundation.Core
-import Mathlib.Data.Setoid.Basic
-import Mathlib.Order.FixedPoints
+module
+
+public import Mettapedia.SetTheory.AntiFoundation.Core
+public import Mathlib.Data.Setoid.Basic
+public import Mathlib.Order.FixedPoints
 
 /-!
 # The child-class step
@@ -11,6 +13,8 @@ are related by `step R` when they have the same children up to `R`. The fixed po
 that step are the readings. The same child-class condition is a step on every relation,
 not only on equivalences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.MonoidEquationRung
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.Syntax.MonoidEquationRung
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # The authored monoid presentation and its intrinsic equation instance
@@ -10,6 +12,9 @@ in the one-sorted intrinsic signature. It records the source's three specific
 equations rather than replacing the authored declaration by an isolated model.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.Binding.MonoidAuthoredComparison
@@ -17,27 +22,27 @@ namespace Mettapedia.OSLF.Binding.MonoidAuthoredComparison
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.Binding.MonoidEquationRung
 
-private def m : TypeExpr := .base "M"
-private def metaVar (name : String) : Pattern := .fvar name
-private def unit : Pattern := .apply "Unit" []
-private def mul (left right : Pattern) : Pattern :=
+def m : TypeExpr := .base "M"
+def metaVar (name : String) : Pattern := .fvar name
+def unit : Pattern := .apply "Unit" []
+def mul (left right : Pattern) : Pattern :=
   .apply "Mul" [left, right]
 
-private def authoredAssoc : Equation :=
+def authoredAssoc : Equation :=
   { name := "Assoc"
     typeContext := [("X", m), ("Y", m), ("Z", m)]
     premises := []
     left := mul (mul (metaVar "X") (metaVar "Y")) (metaVar "Z")
     right := mul (metaVar "X") (mul (metaVar "Y") (metaVar "Z")) }
 
-private def authoredLeftUnit : Equation :=
+def authoredLeftUnit : Equation :=
   { name := "UnitL"
     typeContext := [("X", m)]
     premises := []
     left := mul unit (metaVar "X")
     right := metaVar "X" }
 
-private def authoredRightUnit : Equation :=
+def authoredRightUnit : Equation :=
   { name := "UnitR"
     typeContext := [("X", m)]
     premises := []
@@ -124,7 +129,7 @@ theorem denotes_substitute {Γ Δ : Ctx sig} (sigma : Sub sig Γ Δ)
       simpa [bind, bindArgs, liftSub, mulT] using
         (PatternDenotes.mul ihLeft ihRight)
 
-private def recognizedHead : Pattern → Bool
+def recognizedHead : Pattern → Bool
   | .fvar _ => true
   | .apply "Unit" [] => true
   | .apply "Mul" [_, _] => true
@@ -137,14 +142,14 @@ theorem denotes_recognizedHead {Γ : Ctx sig}
     recognizedHead pattern = true := by
   cases h <;> rfl
 
-private def threeVariables : String →
+def threeVariables : String →
     Option (Term sig [Srt.element, Srt.element, Srt.element] Srt.element)
   | "X" => some (.var .zero)
   | "Y" => some (.var (.succ .zero))
   | "Z" => some (.var (.succ (.succ .zero)))
   | _ => none
 
-private def oneVariable : String →
+def oneVariable : String →
     Option (Term sig [Srt.element] Srt.element)
   | "X" => some (.var .zero)
   | _ => none

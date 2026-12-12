@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.Agent.OpenEndedContext
-import Mettapedia.GSLT.ReproducibleBuild.HattaProfile
+module
+
+public import Mettapedia.CognitiveArchitecture.Agent.OpenEndedContext
+public import Mettapedia.GSLT.ReproducibleBuild.HattaProfile
 
 /-!
 # Open-ended context for reproducible event histories
@@ -15,6 +17,8 @@ schedule must separate log states, and the proposed permanent context must be
 complete at every epoch.  It is not a claim that every finite or lossy context
 is inadequate for every task.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

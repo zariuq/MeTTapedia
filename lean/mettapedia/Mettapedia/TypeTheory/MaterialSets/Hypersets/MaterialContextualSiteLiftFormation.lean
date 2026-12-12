@@ -1,5 +1,11 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualSiteLiftTypeFormers
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualWSiteLift
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualSiteLiftTypeFormers
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualWSiteLift
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualSiteLiftTypeFormers
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualWSiteLift
+@[expose] public section
 
 /-!
 # Whole interpretation coherence of independently raised type formation
@@ -44,12 +50,12 @@ theorem pi_formed_eq : MaterialContextualSiteLiftTypeFormers.Pi.formed domain co
          model point := PowerClassContextualMaterialization.piModel
           (ContextualSiteLiftMaterial.family domain).family position point
           ((ContextualSiteLiftMaterial.family domain).futureCoding (ContextualSiteLiftMaterial.arrows arrows) point)
-          (fun argument => models ⟨argument.1.1, argument.2⟩) } :
+          (fun argument => models { obj := argument.1.1, val := argument.2 }) } :
         MaterialFamily (ContextualSiteLiftMaterial.context original)))
     (left := fun point => (ContextualSiteLiftMaterial.body domain codomain).model
-      ⟨point.1.1, ⟨point.1.2, point.2⟩⟩)
+      { obj := point.1.1, val := ⟨point.1.2, point.2⟩ })
     (right := fun point => (ContextualSiteLiftMaterial.body domain codomain).model
-      ⟨point.1.1, ⟨point.1.2, point.2⟩⟩)
+      { obj := point.1.1, val := ⟨point.1.2, point.2⟩ })
     (ContextualSiteLiftMaterial.indexed_body domain codomain).symm HEq.rfl
 
 set_option backward.isDefEq.respectTransparency false in
@@ -62,12 +68,12 @@ theorem sigma_formed_eq : MaterialContextualSiteLiftTypeFormers.Sigma.formed dom
       ({ family := PowerClassPresheafProducts.IndexedSigma.family (ContextualSiteLiftMaterial.family domain).family position
          model point := PowerClassContextualMaterialization.sigmaModel
           (ContextualSiteLiftMaterial.family domain).family position point
-          ((ContextualSiteLiftMaterial.family domain).model point) (fun argument => models ⟨point, argument⟩) } :
+          ((ContextualSiteLiftMaterial.family domain).model point) (fun argument => models { obj := point, val := argument }) } :
         MaterialFamily (ContextualSiteLiftMaterial.context original)))
     (left := fun point => (ContextualSiteLiftMaterial.body domain codomain).model
-      ⟨point.1.1, ⟨point.1.2, point.2⟩⟩)
+      { obj := point.1.1, val := ⟨point.1.2, point.2⟩ })
     (right := fun point => (ContextualSiteLiftMaterial.body domain codomain).model
-      ⟨point.1.1, ⟨point.1.2, point.2⟩⟩)
+      { obj := point.1.1, val := ⟨point.1.2, point.2⟩ })
     (ContextualSiteLiftMaterial.indexed_body domain codomain).symm HEq.rfl
 
 set_option backward.isDefEq.respectTransparency false in
@@ -85,9 +91,11 @@ theorem w_formed_eq : MaterialContextualWSiteLift.formed domain codomain arrows 
           (ContextualSiteLiftMaterial.family domain).model models point } :
         MaterialFamily (ContextualSiteLiftMaterial.context original)))
     (left := fun point => (ContextualSiteLiftMaterial.body domain codomain).model
-      ⟨point.1.1, ⟨point.1.2, point.2⟩⟩)
+      { obj := point.1.1, val := ⟨point.1.2, point.2⟩ })
     (right := fun point => (ContextualSiteLiftMaterial.body domain codomain).model
-      ⟨point.1.1, ⟨point.1.2, point.2⟩⟩)
+      { obj := point.1.1, val := ⟨point.1.2, point.2⟩ })
     (ContextualSiteLiftMaterial.indexed_body domain codomain).symm HEq.rfl
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualSiteLiftFormation
+
+end

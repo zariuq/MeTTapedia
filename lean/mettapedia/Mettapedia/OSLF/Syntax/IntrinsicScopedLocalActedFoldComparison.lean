@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedEquivalence
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedEquivalence
 
 /-!
 # Classification agrees with the free operational fold
@@ -10,6 +12,9 @@ model. Program points and endpoints agree as well. The comparison preserves
 substitution on event uses and ordered binder-local rule premises, and is
 natural along all maps of models.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

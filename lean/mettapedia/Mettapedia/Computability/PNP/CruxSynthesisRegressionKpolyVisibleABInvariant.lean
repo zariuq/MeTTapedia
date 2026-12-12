@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxKpolyCoverageInvariantMass
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyCoverageInvariantMass
 
 /-!
 # CruxSynthesisRegressionKpolyVisibleABInvariant
 
 AB-visible invariant mass and non-surjectivity regressions for visible Kpoly anchors.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

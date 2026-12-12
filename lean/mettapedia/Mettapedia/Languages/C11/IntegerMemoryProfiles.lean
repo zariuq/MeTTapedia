@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.IntegerMemoryModel
+module
+
+public import Mettapedia.Languages.C11.IntegerMemoryModel
 
 /-!
 # Constructed integer object families for named data models
@@ -14,6 +16,8 @@ These are semantic representation profiles. Their construction proves the
 extent/range obligations for every canonical integer type; it does not
 certify a compiler ABI, source type elaboration or physical alignment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

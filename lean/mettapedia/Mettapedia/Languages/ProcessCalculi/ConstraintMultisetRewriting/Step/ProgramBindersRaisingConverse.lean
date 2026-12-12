@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersRaisingConverseGrammar
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersRaisingConverseGrammar
 
 /-!
 # The converse of `raise_answers`
@@ -14,6 +16,8 @@ by that answer (`raise_answers_converse`). With R98's `raise_answers` this is an
 an instance of a raised term is the instance of the original term under the closed solution
 (`bind_raise`). A call that does not mention the binder is unchanged by the substitution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

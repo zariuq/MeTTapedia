@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Scalar
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Machines.TIsa.Scalar
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Guards emitted for prepared native words
@@ -8,6 +10,8 @@ The arithmetic guard computations use the scalar operations of t-ISA. The
 addition and subtraction guards detect both signed overflow endpoints. The
 multiplication guard checks a sufficient operand range before multiplying.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

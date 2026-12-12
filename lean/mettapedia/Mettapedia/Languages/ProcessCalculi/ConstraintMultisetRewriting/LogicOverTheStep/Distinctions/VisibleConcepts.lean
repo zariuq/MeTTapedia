@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.ObserverConcepts
-import Mettapedia.Hyperseed.Regression
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.ObserverConcepts
+public import Mettapedia.Hyperseed.Regression
 
 /-!
 # Observers restricted to a visible region
@@ -20,6 +22,8 @@ its visible consequences are determined by its visible seed (`local_respects`); 
 is not once a pulse is observed, and two seeds that agree on it have different visible
 consequences (`terminal_not_respects`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

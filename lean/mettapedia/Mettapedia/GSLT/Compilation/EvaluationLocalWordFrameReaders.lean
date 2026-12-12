@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordControlOutputs
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordSiteUniqueness
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordControlOutputs
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordSiteUniqueness
 
 /-! # Exhaustive readers of running and returning native states
 
@@ -7,6 +9,9 @@ A running row can be stepped by the root discriminator, a constructor
 port, the completed-word rule or the nonapplication root miss. A return
 is either popped by its own port or published at the empty stack.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.ControlReaders
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

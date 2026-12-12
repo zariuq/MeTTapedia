@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.InferenceActiveHypothesisLeaf
-import Mettapedia.Languages.Metamath.InferenceAssertionApplication
+module
+
+public import Mettapedia.Languages.Metamath.InferenceActiveHypothesisLeaf
+public import Mettapedia.Languages.Metamath.InferenceAssertionApplication
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.StratifiedSmallMaps
-import Mettapedia.SetTheory.Profiles.Ledger
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.StratifiedSmallMaps
+public import Mettapedia.SetTheory.Profiles.Ledger
 
 /-!
 # Original-bound collection in an explicitly classical hyperset profile
@@ -16,6 +18,9 @@ separate and do not inherit this rule. The resulting ledger includes actual
 set-forming laws and a Quine atom; it does not assert a Grothendieck universe
 axiom or impose membership induction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86MemoryBounds
+module
+
+public import Mettapedia.Machines.TIsa.X86MemoryBounds
 
 /-!
 # Representation after a native memory read
@@ -7,6 +9,9 @@ A load updates its destination register and keeps the byte and capability
 observations in the memory view. The statement applies at any legal code
 placement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

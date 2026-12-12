@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.ConversionSettling
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.AgreementCounterexample
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.CoerceSettled
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.ConversionSettling
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.AgreementCounterexample
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.CoerceSettled
 
 /-!
 # The converting step on the coerce firing and on the η firing
@@ -18,6 +20,9 @@ refused by the converting step **for every settler** (`eta_converting_refused`),
 along the η-expansion with which the settling step admits it (`settling_vs_converting`). The row is typed
 along the η-expansion, and does not convert along it (`eta_typed_not_converts`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

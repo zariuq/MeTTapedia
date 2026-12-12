@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.BindingArgumentSlotPositions
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Fintype.BigOperators
+module
+
+public import Mettapedia.OSLF.Syntax.BindingArgumentSlotPositions
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Fintype.BigOperators
 
 /-!
 # Typed field enumeration agrees with the existing argument-size measure
@@ -10,6 +12,8 @@ equivalence. Summing child sizes over the finite typed positions gives exactly
 `argsSize`. This supports descent proofs for contextual constructor imitation,
 including constructors whose fields bind variables or have different sorts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

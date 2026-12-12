@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.HornSpecialization
+module
+
+public import Mettapedia.GSLT.Parsing.HornSpecialization
 
 /-!
 # Constructive category tables for Horn parser compilation
@@ -10,6 +12,8 @@ Horn specialization.  Category names are an implementation representation;
 their unary encoding makes injectivity structural and independent of a guest
 language.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.HornCategoryTable
 

@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.IntegerWireExecution
-import Mathlib.Algebra.Order.Group.Unbundled.Int
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.IntegerWireExecution
+public import Mathlib.Algebra.Order.Group.Unbundled.Int
 
 /-! Signed magnitude conversion executes through exact target integer
 subtraction. Its flag is read from the caller's actual binding context.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

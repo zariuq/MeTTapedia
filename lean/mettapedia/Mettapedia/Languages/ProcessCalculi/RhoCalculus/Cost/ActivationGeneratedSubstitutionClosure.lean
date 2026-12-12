@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedNormalizationClosure
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedNormalizationClosure
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedSubstitution
 
 /-!
 # Substitution closure of the actual generated parser image
@@ -8,6 +10,9 @@ Closed received code is substituted through arbitrary admitted receiver code.
 The actual provenance-sensitive operation is used, with its selected wrapped
 declaration. The result has an actual parser readback at the eliminated scope.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

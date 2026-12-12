@@ -1,6 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Structural
-import Mathlib.Data.List.Induction
-import Mathlib.Data.List.Nodup
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Structural
+public import Mathlib.Data.List.Induction
+public import Mathlib.Data.List.Nodup
 
 /-!
 # Weak-head reduction for rule packages with declared constants
@@ -30,6 +33,8 @@ accepted forms do not reduce, and reduction commutes with renaming and
 substitution.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
@@ -46,7 +51,8 @@ inductive Inspection where
   | constructor
   /-- Any head form, rigid spines included: the value-side type case only. -/
   | headForm
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation.TypedEquality.Normalization.Inspection
 
 /-- The type and value formers a head-form inspection distinguishes. -/
 inductive FormerTag where
@@ -56,7 +62,8 @@ inductive FormerTag where
   | id
   | lam
   | pair
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation.TypedEquality.Normalization.FormerTag
 
 /-- What an inspection found: the constant heading a spine, a former, or
 reflexivity. -/
@@ -64,7 +71,8 @@ inductive InspectKey where
   | const (name : DeclName)
   | former (tag : FormerTag)
   | refl
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation.TypedEquality.Normalization.InspectKey
 
 /-- Which arguments a computing constant inspects, in order. A split inspects
 the value at `position` and continues with `next` of what it found. Positions

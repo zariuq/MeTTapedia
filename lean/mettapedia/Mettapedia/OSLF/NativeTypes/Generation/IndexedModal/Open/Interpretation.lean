@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.SourceModel
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.BindingObservations
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSubstitutionReadout
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.SourceModel
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.BindingObservations
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSubstitutionReadout
 
 /-!
 # Open native expressions over the actual authored binding model
@@ -10,6 +12,9 @@ source-event projection. Contexts, types, terms, predicates and substitutions
 use the common dependent interpreter. The ambient modal signature uses the
 curried focus carrier; the existing raw local signature remains separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

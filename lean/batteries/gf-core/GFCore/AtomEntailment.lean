@@ -19,10 +19,14 @@ Design rationale:
          Gowers (proof calculus > bag of rules), Goertzel/Geisweiller (PLN),
          Hammer (NARS inheritance), Pfenning (backward search)
 -/
+module
 
-import GFCore.Atom
-import GFCore.Background
-import GFCore.Variance
+meta import GFCore.Tools.ReprMatchers
+public import GFCore.Atom
+public import GFCore.Background
+public import GFCore.Variance
+
+@[expose] public section
 
 namespace GFCore
 
@@ -30,10 +34,12 @@ namespace GFCore
 inductive AtomResult where
   | verified (rule : String) (derived : Atom)
   | notVerified (reason : String)
-  deriving Repr, Inhabited
+  deriving Inhabited
+
+derive_gf_repr _root_.GFCore.AtomResult
 
 /-- Variable-aware term matching. -/
-private def termMatchUnify (a b : Term) : Bool :=
+def termMatchUnify (a b : Term) : Bool :=
   match a.head?, b.head? with
   | some ha, some hb => ha.matchesUnify hb
   | some _, none => true
@@ -41,7 +47,7 @@ private def termMatchUnify (a b : Term) : Bool :=
   | none, none => true
 
 /-- Variable-aware lexeme matching via ConceptId. -/
-private def lexMatchUnify (a b : ConceptId) : Bool :=
+def lexMatchUnify (a b : ConceptId) : Bool :=
   a.matchesUnify b
 
 /-- Substitute a term inside another term. -/
@@ -209,7 +215,9 @@ inductive ProveResult where
   | proved (rule : String) (derived : Atom)
   | gap (description : String) (needed : List Atom)
   | noProgress
-  deriving Repr, Inhabited
+  deriving Inhabited
+
+derive_gf_repr _root_.GFCore.ProveResult
 
 /-- Backward proof search with gap extraction.
     When proof fails, identifies what premise(s) would help.

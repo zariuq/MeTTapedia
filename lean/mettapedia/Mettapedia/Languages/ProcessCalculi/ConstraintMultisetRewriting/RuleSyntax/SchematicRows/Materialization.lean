@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Amalgamation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Atoms
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Amalgamation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Atoms
 
 /-!
 # Actual held-row materialization and its private result
@@ -13,6 +15,8 @@ opened term. Consuming that private occurrence removes it from the final store.
 These are the ingredients of the two-firing read expansion, not a claim that
 an arbitrary observer can ignore its intermediate state.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

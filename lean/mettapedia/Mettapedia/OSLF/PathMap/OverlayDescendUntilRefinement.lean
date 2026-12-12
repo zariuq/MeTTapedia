@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.PathMap.ProductOverlayZipper
-import Mettapedia.OSLF.PathMap.Trie.DescendUntilRefinement
-import Mettapedia.OSLF.PathMap.Trie.SortedPreservation
-import Mettapedia.OSLF.PathMap.Trie.UnitBridge
+module
+
+public import Mettapedia.OSLF.PathMap.ProductOverlayZipper
+public import Mettapedia.OSLF.PathMap.Trie.DescendUntilRefinement
+public import Mettapedia.OSLF.PathMap.Trie.SortedPreservation
+public import Mettapedia.OSLF.PathMap.Trie.UnitBridge
 
 /-!
 # Overlay Descend-Until Refinement
@@ -21,6 +23,9 @@ This matches the intended machine story in `overlay_zipper.rs`:
 - stopping may occur at an internal prefix value
 - branches remain stable
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap
 

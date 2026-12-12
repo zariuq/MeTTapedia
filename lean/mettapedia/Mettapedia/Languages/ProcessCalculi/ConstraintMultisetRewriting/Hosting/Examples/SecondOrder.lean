@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ExampleChoice
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ExampleChoice
 
 /-!
 # The step's own knowledge solves the second-order unknown: a body with its binder
@@ -10,6 +12,8 @@ body `(s x)` with the bound variable (`step_solves_F`), never to a term that ign
 (`not_constant`), and the opened `$a` to `zero`. The second-order work is done by the step's knowledge
 (syntactic equality at the contextual frames), not by a matcher outside it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -36,11 +40,11 @@ theorem betaQ_unopened : ∀ t ∈ betaQ.data, ∀ x ∈ support t, x.scopes = [
 abbrev s1 : HostState MSig := Hosting.start N program betaQ
 
 abbrev f1 : RuleSyntax.Firing ℕ (RuleSyntax.Contextual.declarations MSig) (translate N program) s1.frame :=
-  canonicalAt s1 (schema N betaEq) (schema_mem N program (List.mem_singleton_self _)) program.equations.length
+  canonicalAt s1 (schema N betaEq) (schemaSite N program (i := 0) rfl) program.equations.length
 
 /-- **The firing is admitted**: its information has a solution. -/
 theorem admitted : f1.Admits (Interface.Frames.contextual MSig) s1 :=
-  (schema_admitted_iff N (start_represents N program betaQ betaQ_unopened) (List.mem_singleton_self _)).mpr
+  (schema_admitted_iff N (start_represents N program betaQ betaQ_unopened) (schemaSite N program (i := 0) rfl)).mpr
     ExampleChoice.live0
 
 /-- **Every solution of the step's information reads `$F` as the body `(s x)`, with its binder, and `$a`
@@ -52,7 +56,7 @@ theorem step_solves_F {B : Interface.Frames.Frame MSig}
       instantiate u (f1.opening (.inl (fo [] [100] 1))) = symAt "zero" := by
   have rep := start_represents N program betaQ betaQ_unopened
   have simple := canonical_simple (s := s1) (r := schema N betaEq)
-    (member := schema_mem N program (List.mem_singleton_self _)) (a := program.equations.length)
+    (site := schemaSite N program (i := 0) rfl) (a := program.equations.length)
     (pat := observe (altN N (evalN N (applyN N (instantiate asUnknowns betaEq.lhs))) schemaStack))
     (out := observe (altN N (evalN N (encComp N (instantiate asUnknowns) betaEq.rhs)) schemaStack)) rfl rfl rfl
   obtain ⟨known, _, matched⟩ := simple_restrict simple u solved

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.FreeBindingClone
-import Mettapedia.OSLF.Syntax.ContextualLinearSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.FreeBindingClone
+public import Mettapedia.OSLF.Syntax.ContextualLinearSubstitution
 
 /-!
 # A binding signature for the dependent Agda core
@@ -10,6 +12,8 @@ their binders in the signature. Renaming, simultaneous substitution and their
 laws are inherited from the generic free binding clone. Universe indices and
 global names are parameters of nullary operators, not local variables.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

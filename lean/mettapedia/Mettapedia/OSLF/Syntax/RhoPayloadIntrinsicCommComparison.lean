@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoPayloadParameterizedRuntime
-import Mettapedia.OSLF.Syntax.RhoQuoteSafeCommComparison
+module
+
+public import Mettapedia.OSLF.Syntax.RhoPayloadParameterizedRuntime
+public import Mettapedia.OSLF.Syntax.RhoQuoteSafeCommComparison
 
 /-!
 # Intrinsic COMM receipts at the admitted payload-runtime boundary
@@ -9,6 +11,9 @@ an actual firing in the independently interpreted payload presentation.
 Its intrinsic and authored immediate reducts retain the established residual
 comparison; they are not identified as structural equation classes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -25,7 +30,7 @@ open Mettapedia.Languages.ProcessCalculi.RhoCalculus
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefRewriteSystem
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
 
-private abbrev raw := BindingCloneAlgebra.terms sig
+protected abbrev raw := BindingCloneAlgebra.terms sig
 
 theorem empty_names_only (name : String) :
     FreeSortContext.empty name ≠ some rhoReflectivePresentation.processSort := by
@@ -41,7 +46,7 @@ structure CommReceipt (channel : Term sig [] Srt.nm) (payload : Term sig [] Srt.
   intrinsicTarget : ParameterizedRewriteSystem.Process FreeSortContext.empty
   sourceReadout : source.1 = authoredInputFirst channel payload body
   authoredReadout : authoredTarget.1 = authoredResult payload body
-  intrinsicReadout : intrinsicTarget.1 = encodeTerm (commTarget raw payload body)
+  intrinsicReadout : intrinsicTarget.1 = encodeTerm (commTarget RhoPayloadIntrinsicCommComparison.raw payload body)
   authoredFiring : RhoStep source.1 authoredTarget.1
   payloadFiring : RhoPayloadParameterizedRuntime.targetTheory.Step
     (RhoPayloadParameterizedRuntime.mapClass empty_names_only source)
@@ -53,7 +58,7 @@ structure CommReceipt (channel : Term sig [] Srt.nm) (payload : Term sig [] Srt.
     (rules (FreeBindingEquationModel.presented rhoSourceE).algebra).Fix ()
       (mapJudgment (FreeBindingClone.interpretHom
         (FreeBindingEquationModel.presented rhoSourceE).algebra)
-        (judgment raw (intrinsicSource channel payload body) (commTarget raw payload body)))
+        (judgment RhoPayloadIntrinsicCommComparison.raw (intrinsicSource channel payload body) (commTarget RhoPayloadIntrinsicCommComparison.raw payload body)))
 
 def interpret_comm (channel : Term sig [] Srt.nm) (payload : Term sig [] Srt.pr)
     (body : Term sig [Srt.nm] Srt.pr)
@@ -69,7 +74,7 @@ def interpret_comm (channel : Term sig [] Srt.nm) (payload : Term sig [] Srt.pr)
   let authoredTarget : ParameterizedRewriteSystem.Process FreeSortContext.empty :=
     ⟨authoredResult payload body, authoredAdmitted⟩
   let intrinsicTarget : ParameterizedRewriteSystem.Process FreeSortContext.empty :=
-    ⟨encodeTerm (commTarget raw payload body), intrinsicAdmitted⟩
+    ⟨encodeTerm (commTarget RhoPayloadIntrinsicCommComparison.raw payload body), intrinsicAdmitted⟩
   exact ⟨source, authoredTarget, intrinsicTarget, rfl, rfl, rfl, firing,
     RhoPayloadParameterizedRuntime.raw_step empty_names_only firing,
     sourceComparison, residual, sourceEquationCommTree channel payload body⟩

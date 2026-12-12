@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedExactABERMRouteRecovery
+module
+
+public import Mettapedia.Computability.PNP.SharedExactABERMRouteRecovery
 
 /-!
 # P vs NP grassroots: ERM over shared-basis raw exact `(a, b)` classes

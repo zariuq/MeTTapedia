@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Causality.DoCalculus.Distinctions
-import Mettapedia.GSLT.Causality.DoCalculus.ExchangeDelete
-import Mettapedia.GSLT.Causality.DoCalculus.LanguageDef
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.Distinctions
+public import Mettapedia.GSLT.Causality.DoCalculus.ExchangeDelete
+public import Mettapedia.GSLT.Causality.DoCalculus.LanguageDef
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Soundness of the do-calculus fragment
@@ -31,6 +33,9 @@ Theorem 7 and is not proved for this fragment. The bow is a query the
 fragment refuses, and no do-free expression denotes its effect in every
 compatible model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

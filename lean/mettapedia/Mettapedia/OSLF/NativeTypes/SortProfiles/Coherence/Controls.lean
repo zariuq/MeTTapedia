@@ -1,6 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.Source
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.GraphLaws
-import Mettapedia.OSLF.NativeTypes.SortProfiles.OperationTablesControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.Source
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Coherence.GraphLaws
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.OperationTablesControls
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

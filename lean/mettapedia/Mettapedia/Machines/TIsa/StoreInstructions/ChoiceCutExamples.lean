@@ -1,6 +1,11 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceCutX86
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceCutX86
 
 /-! A suspended continuation can keep a choice above the cut. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

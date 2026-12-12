@@ -1,4 +1,9 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectRecursiveDefinitions
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.ObjectRecursiveDefinitions
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # A program over the object package: lists, their append, and a proof by induction

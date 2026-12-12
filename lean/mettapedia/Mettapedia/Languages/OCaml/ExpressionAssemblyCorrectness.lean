@@ -1,9 +1,13 @@
-import Mettapedia.Languages.OCaml.AssemblyPreservation
+module
+
+public import Mettapedia.Languages.OCaml.AssemblyPreservation
 
 /-! Every expression-tree constructor assembles to its independently
 specified instruction graph while preserving all earlier arena entries.
 Allocation and evaluation order are separate: the latter remains the
 independent OCaml operational judgment. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

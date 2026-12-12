@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.BubbleConversion
+module
+
+public import Mettapedia.TypeTheory.BubbleConversion
 
 /-!
 # Joins of bubbles
@@ -52,6 +54,8 @@ representatives of its conversion classes
 decided when the normalizing function is computable and equality of its
 values is decidable, as for the normal forms of this module.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

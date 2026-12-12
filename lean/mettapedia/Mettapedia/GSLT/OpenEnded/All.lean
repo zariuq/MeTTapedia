@@ -1,16 +1,18 @@
-import Mettapedia.GSLT.OpenEnded.SufficientBubbles
-import Mettapedia.GSLT.OpenEnded.IdealCompletion
-import Mettapedia.GSLT.OpenEnded.RuleTables
-import Mettapedia.GSLT.OpenEnded.CertificateBubbles
-import Mettapedia.GSLT.OpenEnded.ComputationBubbles
-import Mettapedia.GSLT.OpenEnded.CarrierBubbles
-import Mettapedia.GSLT.OpenEnded.ClosureSystems
-import Mettapedia.GSLT.OpenEnded.ChaoticIteration
-import Mettapedia.GSLT.OpenEnded.DisjunctiveBubbles
-import Mettapedia.GSLT.OpenEnded.CarveOut
-import Mettapedia.GSLT.OpenEnded.OpenTopPresentations
-import Mettapedia.GSLT.OpenEnded.PresentationLimits
-import Mettapedia.GSLT.OpenEnded.PrologContrasts
+module
+
+public import Mettapedia.GSLT.OpenEnded.SufficientBubbles
+public import Mettapedia.GSLT.OpenEnded.IdealCompletion
+public import Mettapedia.GSLT.OpenEnded.RuleTables
+public import Mettapedia.GSLT.OpenEnded.CertificateBubbles
+public import Mettapedia.GSLT.OpenEnded.ComputationBubbles
+public import Mettapedia.GSLT.OpenEnded.CarrierBubbles
+public import Mettapedia.GSLT.OpenEnded.ClosureSystems
+public import Mettapedia.GSLT.OpenEnded.ChaoticIteration
+public import Mettapedia.GSLT.OpenEnded.DisjunctiveBubbles
+public import Mettapedia.GSLT.OpenEnded.CarveOut
+public import Mettapedia.GSLT.OpenEnded.OpenTopPresentations
+public import Mettapedia.GSLT.OpenEnded.PresentationLimits
+public import Mettapedia.GSLT.OpenEnded.PrologContrasts
 
 /-!
 # Least sufficient bubbles in an open-ended top
@@ -66,3 +68,5 @@ import Mettapedia.GSLT.OpenEnded.PrologContrasts
   equations modulo a declared theory; two term models; two readings of a
   repeated variable.
 -/
+
+@[expose] public section

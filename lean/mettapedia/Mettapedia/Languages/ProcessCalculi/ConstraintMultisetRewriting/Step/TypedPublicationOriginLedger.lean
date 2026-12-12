@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationRunTransport
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationRunTransport
+public import Mathlib.Data.List.Forall2
 
 /-!
 # Per-event source correspondence in the retained origin ledger
@@ -10,6 +12,9 @@ index and its source permission proof. These facts strengthen mere equality
 of word lengths. They do not supply a permission invariant for an arbitrary
 new target programme.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

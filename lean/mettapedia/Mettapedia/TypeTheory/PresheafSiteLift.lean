@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafComprehension
-import Mettapedia.GSLT.Topos.ConstructivePresheafDependentFunctions
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafComprehension
+public import Mettapedia.GSLT.Topos.ConstructivePresheafDependentFunctions
 
 /-!
 # Successor lifting of sites and contextual families
@@ -13,6 +15,9 @@ these transports; no inverse or closure capability is supplied.
 This translates an original site and its families. It does not assert that
 every family in the larger host universe is a translated lower family.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.InferenceBasisCompiler
-import Mettapedia.Logic.InferenceBasisControls
+module
+
+public import Mettapedia.Logic.InferenceBasisCompiler
+public import Mettapedia.Logic.InferenceBasisControls
 
 /-!
 # Compiling one irredundant basis into another
@@ -9,6 +11,8 @@ add-two. Zero expands to predecessor(one); successor expands to
 predecessor(add-two(the supplied premise)). The templates are concrete,
 computable certificates replayed by independently defined rule checkers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.InferenceNormalStepReflection
-import Mettapedia.Languages.Metamath.InferenceGeneratedProvesReflection
+module
+
+public import Mettapedia.Languages.Metamath.InferenceNormalStepReflection
+public import Mettapedia.Languages.Metamath.InferenceGeneratedProvesReflection
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

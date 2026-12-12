@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendSourceMeaning
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTelescopeSpine
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSignaturePreservation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendSourceMeaning
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTelescopeSpine
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSignaturePreservation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # Formed representations at the dependent append boundary
@@ -343,3 +348,5 @@ theorem compiled_contract (term : Tower.Tm 0)
 #print axioms compiled_contract
 
 end Mettapedia.GSLT.LanguageDef.IndexedInductive.Guest.AppendTyping
+
+end

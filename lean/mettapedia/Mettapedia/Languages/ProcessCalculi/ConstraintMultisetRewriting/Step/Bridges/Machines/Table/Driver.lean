@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Machines.Table.Evaluator
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Machines.Table.Evaluator
 
 /-!
 # Bounded table replay and explicit certificate errors
@@ -11,6 +13,9 @@ completeness requires a separate determinism theorem for the chosen program.
 `checkAt` validates a supplied rule index separately. An invalid index and a
 rule mismatch reject that proposal, rather than refuting the program.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayQualifiedBetaSearch
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedBetaPath
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayQualifiedBetaSearch
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedBetaPath
 
 /-!
 # Meaning of successfully searched certificate paths
@@ -9,6 +11,8 @@ reach the same supported raw endpoint have equal interpretations on valid
 context environments. Search returns finite syntactic path evidence; source
 acceptance and the set model remain separate premises.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

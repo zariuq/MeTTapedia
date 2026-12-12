@@ -9,8 +9,13 @@ Main exports: TreeSubstitution.BooleanAliasSafe,
   OrderedTreeMgu.binding_booleanAliasSafe,
   UnifyResolution.preserves_booleanAliasSafe
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCanonicalRuntimeReading
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologGoalSemantics
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCanonicalRuntimeReading
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologGoalSemantics
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologBooleanAliasSafety
 

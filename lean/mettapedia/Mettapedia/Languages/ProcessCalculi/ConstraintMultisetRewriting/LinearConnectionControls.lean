@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LinearConnectionCompleteness
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LinearConnectionCompleteness
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
 
 /-!
 # Physical connection controls: residuals, global solutions and cycles
@@ -9,6 +11,8 @@ its surviving occurrence. Negative controls separate an undeclared rule,
 a wrong shared assignment, repeated physical consumption and a closed cycle
 of otherwise complementary, linearly used occurrence ports.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.WorldModelITV
-import Mettapedia.OSLF.Framework.PLNWMHypercubeBasis
+module
+
+public import Mettapedia.PLN.WorldModel.WorldModelITV
+public import Mettapedia.OSLF.Framework.PLNWMHypercubeBasis
 
 /-!
 # Hypercube-Indexed ITV Semantics (Typed WM Layer)
@@ -7,6 +9,9 @@ import Mettapedia.OSLF.Framework.PLNWMHypercubeBasis
 Connects the interval-semantics axis from `PLNWMHypercubeBasis` to explicit
 ITV semantics and typed WM query views.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.WorldModelITVHypercube
 

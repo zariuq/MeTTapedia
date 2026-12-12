@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.StorePublication
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.StorePublication
 
 /-!
 # Closed occurrence queries read one multiplicity
@@ -8,6 +10,9 @@ absence and exact count. An exact bucket describes the selected
 value at this snapshot; head or argument keys that allow false
 positives cannot justify using its length as a value count.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -131,7 +136,7 @@ theorem unrepresentable_target_refuses (codes : Codes V) {store : Store V} {pack
 
 namespace Examples
 
-private def two : Store Word := ⟨[(2, 42), (7, 42)], 8⟩
+def two : Store Word := ⟨[(2, 42), (7, 42)], 8⟩
 
 theorem one_witness_but_two_occurrences :
     Query.any.accepts (countOf two 42) = true ∧
@@ -141,7 +146,7 @@ theorem one_witness_but_two_occurrences :
 theorem zero_count_is_absence :
     Query.absent.accepts (countOf two 17) = true ∧ Query.any.accepts (countOf two 17) = false := by decide +kernel
 
-private def mixed : Store Word := ⟨[(2, 42), (7, 17)], 8⟩
+def mixed : Store Word := ⟨[(2, 42), (7, 17)], 8⟩
 
 theorem colliding_bucket_is_not_an_exact_count_key :
     ¬ ExactBucket (fun _ : Word => (0 : Fin 1)) mixed 42 := by

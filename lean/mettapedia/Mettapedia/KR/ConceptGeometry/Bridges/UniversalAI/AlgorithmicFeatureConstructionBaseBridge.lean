@@ -1,5 +1,7 @@
-import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEvidenceIndexedOSLFBridge
-import Mettapedia.KR.ConceptOntology.ConstructionBase
+module
+
+public import Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEvidenceIndexedOSLFBridge
+public import Mettapedia.KR.ConceptOntology.ConstructionBase
 
 /-!
 # Algorithmic-feature construction bases
@@ -23,6 +25,9 @@ sources.  A separate negative control shows that closure-completeness for the
 declared carrier does not promote a sampled implication to global strict
 algorithmic implication.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptGeometry.Bridges.UniversalAI.AlgorithmicFeatureEvidence
 

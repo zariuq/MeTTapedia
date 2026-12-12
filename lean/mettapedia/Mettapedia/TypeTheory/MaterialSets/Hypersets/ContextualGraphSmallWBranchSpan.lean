@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyWObservation
-import Mettapedia.TypeTheory.ContextualSmallFamilyComprehension
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphDiagrams
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWObservation
+public import Mettapedia.TypeTheory.ContextualSmallFamilyComprehension
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphDiagrams
 
 /-!
 # Actual branch span of generated original-small W families
@@ -11,6 +13,9 @@ branch transport uses the declared dependent position family. Naturality
 is derived from full-future polynomial evaluation; no independently
 recentered graph is asserted to be literally the original graph.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

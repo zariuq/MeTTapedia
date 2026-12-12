@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualImitationProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualImitationRepeatedControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualImitationProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualImitationRepeatedControls
 
 /-!
 # Progress controls for binding fields and repeated occurrence arguments
@@ -10,6 +12,8 @@ permits two different contextual images; both exhibit the same strict
 imitation progress. A forward assignment alone does not decrease syntactic
 size: its fresh helper application has its own node.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

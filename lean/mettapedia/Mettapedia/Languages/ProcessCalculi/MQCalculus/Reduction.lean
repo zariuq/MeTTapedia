@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MQCalculus.CommRule
-import Mettapedia.Languages.ProcessCalculi.Common.Common
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MQCalculus.CommRule
+public import Mettapedia.Languages.ProcessCalculi.Common.Common
 
 /-!
 # MQ-Calculus: Full Reduction Relation
@@ -13,6 +15,8 @@ Following Stay & Meredith (2026), Section 3.
 the `‖` parallel-composition notation and Mathlib's `‖·‖` norm notation
 (both use U+2016 DOUBLE VERTICAL LINE as a token).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MQCalculus
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedGeneratedOperationalEndpoints
-import Mettapedia.OSLF.Syntax.BindingClosedGeneratedModelReadout
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedGeneratedOperationalEndpoints
+public import Mettapedia.OSLF.Syntax.BindingClosedGeneratedModelReadout
 
 /-!
 # Whole COMM generators on complete binding-function domains
@@ -9,6 +11,9 @@ the independent binding model's generic context and complete receiver-family
 object. The actual constructor comparison gives both full endpoint readings.
 Every arity is included; no receiver is required to represent a raw body.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,12 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Signature
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Sorted
-import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
-import Mettapedia.OSLF.MeTTaIL.ScopedMatchingInversion
-import Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
-import Mettapedia.GSLT.LanguageDef.ContextSubstitution
-import Mettapedia.GSLT.LanguageDef.TypedSupportSubstitution
-import Mettapedia.OSLF.MeTTaIL.CanonicalRenaming
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Signature
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Sorted
+public import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
+public import Mettapedia.OSLF.MeTTaIL.ScopedMatchingInversion
+public import Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
+public import Mettapedia.GSLT.LanguageDef.ContextSubstitution
+public import Mettapedia.GSLT.LanguageDef.TypedSupportSubstitution
+public import Mettapedia.OSLF.MeTTaIL.CanonicalRenaming
 
 /-!
 # Restriction blocks are sound
@@ -17,6 +19,9 @@ by side, dropping unused restrictions and reordering the block's restrictions. H
 (`decompose_sound`), and every term of every sort is related to its canonical form, of the same sort, by a chain of laws through terms of that
 sort (`canon_sound`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -142,10 +147,11 @@ open Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution (Orientation orientedRule a
 not use it and are read one binder deeper. -/
 theorem extrusion_instance {ambient : Nat} {body : Pattern} {others : List Pattern}
     (bodyScoped : body.isWellScopedAt (1 + ambient) = true)
-    (othersScoped : (Pattern.collection .hashBag others none).isWellScopedAt ambient = true) :
+    (othersScoped : (Pattern.collection .hashBag others none).isWellScopedAt ambient = true)
+    (binder : Option String := none) :
     .apply block.restrict [.lambda none (.collection .hashBag (body :: others.map (liftBVars 0 1)) none)] ∈
       applyEquationAt language ambient (scopeExtrusionOf block) .forward
-        (.collection .hashBag (.apply block.restrict [.lambda none body] :: others) none) := by
+        (.collection .hashBag (.apply block.restrict [.lambda binder body] :: others) none) := by
   have liftedScoped : (Pattern.collection .hashBag (others.map (liftBVars 0 1)) none).isWellScopedAt (1 + ambient) =
       true := by
     have lifted := Mettapedia.OSLF.MeTTaIL.Substitution.liftBVars_isWellScopedAt (cutoff := 0) (shift := 1)
@@ -165,10 +171,10 @@ theorem extrusion_instance {ambient : Nat} {body : Pattern} {others : List Patte
   · simp [Pattern.isWellScopedAt, Pattern.isWellScopedListAt, bodyScoped', liftedList']
   · simp only [matchRuleAt, matchRuleWithAt]
     refine mem_matchAtWith_bag.mpr ⟨_, rfl, mem_matchBagAtWith_cons.mpr
-      ⟨.apply block.restrict [.lambda none body], 0, by simp [List.zipIdx], [("P", ⟨[.base block.name], ambient, body⟩)],
-        ?_, ?_⟩⟩
+      ⟨.apply block.restrict [.lambda binder body], 0, by simp [List.zipIdx],
+        [("P", ⟨[.base block.name], ambient, body⟩)], ?_, ?_⟩⟩
     · refine mem_matchAtWith_apply.mpr ⟨_, rfl, mem_matchArgsAtWith_cons.mpr
-        ⟨_, [], _, rfl, mem_matchAtWith_lambda.mpr ⟨none, body, rfl, mem_matchAtWith_fvar.mpr ?_⟩,
+        ⟨_, [], _, rfl, mem_matchAtWith_lambda.mpr ⟨binder, body, rfl, mem_matchAtWith_fvar.mpr ?_⟩,
           mem_matchArgsAtWith_nil.mpr ⟨rfl, rfl⟩⟩⟩
       simp [captureWith?_literal, capture?, orientedRule, scopeExtrusionOf, dependencies?, arguments?,
         occurrenceDeclared, sitePattern?, occurrenceAt?, recoverValue?_one bodyScoped, assign, lookup]
@@ -234,10 +240,11 @@ theorem recoverValue?_two {first second : TypeExpr} {ambient : Nat} {body : Patt
 names are exchanged. -/
 theorem exchange_instance {ambient : Nat} {body : Pattern}
     (wellScoped : body.isWellScopedAt (2 + ambient) = true)
-    (swappedScoped : (rename swapInner body).isWellScopedAt (2 + ambient) = true) :
+    (swappedScoped : (rename swapInner body).isWellScopedAt (2 + ambient) = true)
+    (outerBinder innerBinder : Option String := none) :
     .apply block.restrict [.lambda none (.apply block.restrict [.lambda none (rename swapInner body)])] ∈
       applyEquationAt language ambient (restrictionExchangeOf block) .forward
-        (.apply block.restrict [.lambda none (.apply block.restrict [.lambda none body])]) := by
+        (.apply block.restrict [.lambda outerBinder (.apply block.restrict [.lambda innerBinder body])]) := by
   have bodyScoped' : body.isWellScopedAt (ambient + 1 + 1) = true := by
     rw [show ambient + 1 + 1 = 2 + ambient by omega]; exact wellScoped
   have swappedScoped' : (rename swapInner body).isWellScopedAt (ambient + 1 + 1) = true := by
@@ -248,8 +255,8 @@ theorem exchange_instance {ambient : Nat} {body : Pattern}
     [("P", ⟨[.base block.name, .base block.name], ambient, body⟩)], rfl, rfl, ?_, ?_⟩
   · simp only [matchRuleAt, matchRuleWithAt]
     refine mem_matchAtWith_apply.mpr ⟨_, rfl, mem_matchArgsAtWith_cons.mpr ⟨_, [], _, rfl,
-      mem_matchAtWith_lambda.mpr ⟨none, _, rfl, mem_matchAtWith_apply.mpr ⟨_, rfl, mem_matchArgsAtWith_cons.mpr
-        ⟨_, [], _, rfl, mem_matchAtWith_lambda.mpr ⟨none, body, rfl, mem_matchAtWith_fvar.mpr ?_⟩,
+      mem_matchAtWith_lambda.mpr ⟨outerBinder, _, rfl, mem_matchAtWith_apply.mpr ⟨_, rfl, mem_matchArgsAtWith_cons.mpr
+        ⟨_, [], _, rfl, mem_matchAtWith_lambda.mpr ⟨innerBinder, body, rfl, mem_matchAtWith_fvar.mpr ?_⟩,
           mem_matchArgsAtWith_nil.mpr ⟨rfl, rfl⟩⟩⟩⟩, mem_matchArgsAtWith_nil.mpr ⟨rfl, rfl⟩⟩⟩
     simp [captureWith?_literal, capture?, orientedRule, restrictionExchangeOf, dependencies?, arguments?,
       occurrenceDeclared, sitePattern?, occurrenceAt?, recoverValue?_two wellScoped, assign, lookup]
@@ -323,10 +330,10 @@ theorem body_typed {free : FreeTypeContext} {bound : List TypeExpr} {elements : 
   | [element], members => exact members element (List.mem_singleton_self _)
   | _ :: _ :: _, members => exact bag_typed members
 
-/-- A restriction of a process of the process sort is one. -/
-theorem restrict_typed {free : FreeTypeContext} {bound : List TypeExpr} {body : Pattern}
+/-- A restriction of a process of the process sort is one, whatever display name its binder carries. -/
+theorem restrict_typed {free : FreeTypeContext} {bound : List TypeExpr} {binder : Option String} {body : Pattern}
     (typed : HasType language free (.base block.name :: bound) body (.base block.proc)) :
-    HasType language free bound (.apply block.restrict [.lambda none body]) (.base block.proc) :=
+    HasType language free bound (.apply block.restrict [.lambda binder body]) (.base block.proc) :=
   laws.restrict_typed typed
 
 omit laws in
@@ -377,10 +384,11 @@ theorem bag_fill {free : FreeTypeContext} {bound : List TypeExpr} {before after 
 
 /-- **A restriction carries chains through processes under its name.** -/
 theorem restrict_fill {free : FreeTypeContext} {bound : List TypeExpr} {first second : Pattern}
-    (equivalent : ProcEquiv language block free (.base block.name :: bound) first second) :
-    ProcEquiv language block free bound (.apply block.restrict [.lambda none first])
-      (.apply block.restrict [.lambda none second]) :=
-  SortedEquiv.fill (.apply block.restrict [] (.lambda none .hole) []) (fun _ typed => restrict_typed typed)
+    (equivalent : ProcEquiv language block free (.base block.name :: bound) first second)
+    (binder : Option String := none) :
+    ProcEquiv language block free bound (.apply block.restrict [.lambda binder first])
+      (.apply block.restrict [.lambda binder second]) :=
+  SortedEquiv.fill (.apply block.restrict [] (.lambda binder .hole) []) (fun _ typed => restrict_typed typed)
     equivalent
 
 /-! ## The laws as equivalences -/
@@ -407,16 +415,35 @@ theorem empty_unit_equivalent {label : String} (listed : label ∈ block.emptyUn
 /-- **Extrusion as an equivalence**: a restriction in a bag of processes moves out over the other members. -/
 theorem extrusion_equivalent {free : FreeTypeContext} {bound : List TypeExpr} {body : Pattern} {others : List Pattern}
     (bodyTyped : HasType language free (.base block.name :: bound) body (.base block.proc))
-    (othersTyped : Members language block free bound others) :
-    ProcEquiv language block free bound (.collection .hashBag (.apply block.restrict [.lambda none body] :: others) none)
+    (othersTyped : Members language block free bound others) (binder : Option String := none) :
+    ProcEquiv language block free bound (.collection .hashBag (.apply block.restrict [.lambda binder body] :: others) none)
       (.apply block.restrict [.lambda none (.collection .hashBag (body :: others.map (liftBVars 0 1)) none)]) := by
   have bodyScoped : body.isWellScopedAt (1 + bound.length) = true := by
     simpa [Nat.add_comm] using Mettapedia.GSLT.LanguageDef.WellSorted.HasType.isWellScopedAt bodyTyped
   refine SortedEquiv.ofInstance ⟨0, .declared (orientation := .forward) (ambient := bound.length)
     laws.extrusion_mem rfl
-    (declaredInstanceAt_of_applyEquationAt (extrusion_instance bodyScoped othersTyped.scoped))⟩
+    (declaredInstanceAt_of_applyEquationAt (extrusion_instance bodyScoped othersTyped.scoped binder))⟩
     (bag_typed (Members.cons (restrict_typed bodyTyped) othersTyped)) ?_
   exact restrict_typed (bag_typed (Members.cons bodyTyped (by simpa using othersTyped.lift [.base block.name])))
+
+/-- **A display name is not read by the laws**: a restriction is equivalent to the same restriction without one,
+through the bag of it alone (the singleton law, then extrusion over no other member). -/
+theorem relabel_equivalent {free : FreeTypeContext} {bound : List TypeExpr} {binder : Option String}
+    {body : Pattern} (bodyTyped : HasType language free (.base block.name :: bound) body (.base block.proc)) :
+    ProcEquiv language block free bound (.apply block.restrict [.lambda binder body])
+      (.apply block.restrict [.lambda none body]) := by
+  have labelledTyped : HasType language free bound (.apply block.restrict [.lambda binder body]) (.base block.proc) :=
+    restrict_typed bodyTyped
+  have alone : ProcEquiv language block free bound
+      (.collection .hashBag [.apply block.restrict [.lambda binder body]] none)
+      (.apply block.restrict [.lambda binder body]) :=
+    SortedEquiv.ofDerived (laws.singleton labelledTyped) (bag_typed (Members.cons labelledTyped Members.nil))
+      labelledTyped
+  have extruded := extrusion_equivalent (others := []) bodyTyped Members.nil binder
+  simp only [List.map_nil] at extruded
+  have inner : ProcEquiv language block free (.base block.name :: bound) (.collection .hashBag [body] none) body :=
+    SortedEquiv.ofDerived (laws.singleton bodyTyped) (bag_typed (Members.cons bodyTyped Members.nil)) bodyTyped
+  exact .trans _ _ _ (.symm _ _ alone) (.trans _ _ _ extruded (restrict_fill inner))
 
 /-- Lifting twice from the outside is lifting once by the sum. -/
 theorem liftBVars_zero_add (first second : Nat) (pattern : Pattern) :
@@ -808,12 +835,6 @@ theorem close_sound {free : FreeTypeContext} {bound : List TypeExpr} {form : Pre
 
 open Mettapedia.GSLT.LanguageDef.BagNormalForm (bag_typing)
 
-/-- A restriction of the process sort binds without a display name. -/
-theorem restriction_binder {free : FreeTypeContext} {bound : List TypeExpr} {binder : Option String}
-    {body : Pattern} {type : TypeExpr} (typed : HasType language free bound (.apply block.restrict [.lambda binder body]) type) :
-    binder = none :=
-  (laws.restriction_typed typed).2.2
-
 open Mettapedia.GSLT.LanguageDef.WellSorted (hasType_apply_inversion parameterType? UsesBareCollection
   hasType_collection_inversion CollectionTypeOccurs)
 
@@ -918,13 +939,14 @@ mutual
       exact .refl _
     by_cases isRestriction : ∃ binder body, process = .apply block.restrict [.lambda binder body]
     · obtain ⟨binder, body, rfl⟩ := isRestriction
-      obtain rfl := restriction_binder typed
-      obtain ⟨members, equivalent⟩ := decompose_sound (laws.restriction_typed typed).1
+      have bodyTyped := (laws.restriction_typed typed).1
+      obtain ⟨members, equivalent⟩ := decompose_sound bodyTyped
       rw [decompose_restrict]
       have shifted : Members language block free (List.replicate (decompose block body).count (TypeExpr.base block.name) ++ (.base block.name :: bound))
           (decompose block body).components := members
       obtain ⟨closedMembers, closed⟩ := close_sound shifted
-      exact ⟨closedMembers, .trans _ _ _ (restrict_fill equivalent) closed⟩
+      exact ⟨closedMembers,
+        .trans _ _ _ (relabel_equivalent bodyTyped) (.trans _ _ _ (restrict_fill equivalent) closed)⟩
     by_cases isBag : ∃ elements, process = .collection .hashBag elements none
     · obtain ⟨elements, rfl⟩ := isBag
       have elementsTyped : Members language block free bound elements :=
@@ -1082,8 +1104,10 @@ theorem swapped_members {free : FreeTypeContext} {bound : List TypeExpr} {count 
 /-- **Exchange as an equivalence**: two restrictions trade places, and the body's two innermost bound names are
 exchanged. -/
 theorem exchange_equivalent {free : FreeTypeContext} {bound : List TypeExpr} {body : Pattern}
-    (typed : HasType language free (.base block.name :: .base block.name :: bound) body (.base block.proc)) :
-    ProcEquiv language block free bound (.apply block.restrict [.lambda none (.apply block.restrict [.lambda none body])])
+    (typed : HasType language free (.base block.name :: .base block.name :: bound) body (.base block.proc))
+    (outerBinder innerBinder : Option String := none) :
+    ProcEquiv language block free bound
+      (.apply block.restrict [.lambda outerBinder (.apply block.restrict [.lambda innerBinder body])])
       (.apply block.restrict [.lambda none (.apply block.restrict [.lambda none (rename swapInner body)])]) := by
   have swappedTyped : HasType language free (.base block.name :: .base block.name :: bound) (rename swapInner body)
       (.base block.proc) :=
@@ -1099,7 +1123,7 @@ theorem exchange_equivalent {free : FreeTypeContext} {bound : List TypeExpr} {bo
     rwa [show 2 + bound.length = bound.length + 1 + 1 by omega]
   exact SortedEquiv.ofInstance ⟨0, .declared (orientation := .forward) (ambient := bound.length)
     laws.exchange_mem rfl
-    (declaredInstanceAt_of_applyEquationAt (exchange_instance wellScoped swappedScoped))⟩
+    (declaredInstanceAt_of_applyEquationAt (exchange_instance wellScoped swappedScoped outerBinder innerBinder))⟩
     (restrict_typed (restrict_typed typed)) (restrict_typed (restrict_typed swappedTyped))
 
 omit laws in

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.ExactTransitions
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesCumulativePrincipal
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.ExactTransitions
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesCumulativePrincipal
 
 /-!
 # The true theorem on the dependent fibre of the tree
@@ -17,6 +19,9 @@ terms up to typed equality, context morphisms) is an instance of the frames, so 
   driver on it has a nonempty exact residual (`cross_driver_states`). This is the true form of
   what `acceptance_conclusion_false` refutes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

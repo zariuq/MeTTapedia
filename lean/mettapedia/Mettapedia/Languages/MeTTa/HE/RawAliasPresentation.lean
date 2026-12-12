@@ -1,9 +1,16 @@
-import Mettapedia.Languages.MeTTa.HE.FramePresentation
+module
+
+public import Mettapedia.Languages.MeTTa.HE.FramePresentation
 
 /-! A logical unifier can present a variable equality as an assignment.
 This preserves the theory and the name support, but not the behavior
 of an arbitrary raw comparison. Keep the alternatives as different
-binding records instead of changing their subsequent interpretation. -/
+binding records instead of changing their subsequent interpretation.
+HE's own merge never presents an equality this way, so no alternative is a
+`unify` candidate. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -71,8 +78,9 @@ def useAssignment (before : Frame) (edge : String × String)
 theorem presented (before : Frame) (edge : String × String) (present : edge ∈ before.bindings.equalities) :
     Agrees before (useAssignment before edge present) := ⟨rfl, agreement present⟩
 
-/-- The annotated environment is retained exactly. Each alternate record
-is certified to be an actual source unification result. -/
+/-- The annotated environment is retained exactly. Each alternate record has the theory and the
+names of the unification's record (`constraint_transport`), but it is no `unify` candidate
+(`alternative_not_candidate`). -/
 def alternatives (before : Frame) : List {next : Frame // Agrees before next} :=
   before.bindings.equalities.attach.map fun edge =>
     ⟨useAssignment before edge.val edge.property, presented before edge.val edge.property⟩
@@ -81,10 +89,28 @@ theorem useAssignment_listed (before : Frame) (edge : String × String) (present
     ⟨useAssignment before edge present, presented before edge present⟩ ∈ alternatives before :=
   List.mem_map.mpr ⟨⟨edge, present⟩, List.mem_attach _ _, rfl⟩
 
+/-- A candidate moves to an agreeing frame whose record keeps HE's form. -/
 theorem candidate_transport {target pattern : Atom} {incoming : Bindings} {before after : Frame}
-    (same : Agrees before after) (source : UnifyCandidateRel target pattern incoming before.bindings) :
+    (same : Agrees before after) (source : UnifyCandidateRel target pattern incoming before.bindings)
+    (shape : Spec.Match.SolutionTheory.HEAssignmentsNonVariable after.bindings) :
     UnifyCandidateRel target pattern incoming after.bindings := by
   obtain ⟨matched, selected, merged⟩ := source
-  exact ⟨matched, selected, same.bindings.symm.trans merged.1, after.certified.satisfiable⟩
+  exact ⟨matched, selected, ⟨same.bindings.symm.trans merged.logical.1, after.certified.satisfiable⟩,
+    shape⟩
+
+/-- The constraint form moves to every agreeing frame, the alternatives included. -/
+theorem constraint_transport {target pattern : Atom} {incoming : Bindings} {before after : Frame}
+    (same : Agrees before after) (source : UnifyCandidateRel target pattern incoming before.bindings) :
+    Spec.Eval.Steps.UnifyConstraintRel target pattern incoming after.bindings := by
+  obtain ⟨matched, selected, merged⟩ := source
+  exact ⟨matched, selected, same.bindings.symm.trans merged.logical.1, after.certified.satisfiable⟩
+
+/-- **No alternative is a `unify` candidate**: its record holds the variable value `edge.1 := $edge.2`,
+which HE never stores. -/
+theorem alternative_not_candidate {target pattern : Atom} {incoming : Bindings} (before : Frame)
+    (edge : String × String) (present : edge ∈ before.bindings.equalities) :
+    ¬ UnifyCandidateRel target pattern incoming (useAssignment before edge present).bindings := by
+  rintro ⟨_, _, merged⟩
+  exact merged.nonVariable edge.1 edge.2 (by simp [useAssignment, Frame.represent, assignEdge])
 
 end Mettapedia.Languages.MeTTa.HE.RawAliasPresentation

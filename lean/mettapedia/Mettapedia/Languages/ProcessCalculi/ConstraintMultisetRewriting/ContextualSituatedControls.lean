@@ -1,7 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSituatedFormation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFactorControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSituatedFormation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFactorControls
 
 /-! # Location and observation authority remain formation obligations even on an empty world -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

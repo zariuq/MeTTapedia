@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MetabolicReadout
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MetabolicReadout
 
 /-!
 # Initial occurrences for the metabolic protocol
@@ -7,6 +9,9 @@ Every canonical source prime receives a distinct key and its supplied origin.
 The inventory remains the independent source process's canonical inventory.
 This construction provides actual sources for acquisition and debit histories.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

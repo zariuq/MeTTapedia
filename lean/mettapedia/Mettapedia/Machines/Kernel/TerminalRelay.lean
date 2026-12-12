@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Kernel.InvocationContext
+module
+
+public import Mettapedia.Machines.Kernel.InvocationContext
 
 /-!
 # Terminal relay custody
@@ -9,6 +11,8 @@ held grant may adopt the presentation. Forced retirement still consults the
 exact starter and child. The byte-ring representation and held kernel queries
 are separate runtime obligations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.Kernel.TerminalRelay
 

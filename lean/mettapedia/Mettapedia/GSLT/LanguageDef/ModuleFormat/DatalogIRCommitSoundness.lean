@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRReceiptSoundness
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureCommitLaws
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRReceiptSoundness
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureCommitLaws
 
 /-! The actual batch commit preserves independently derivable facts and
 complete decoding. Receipt identities remain a separate observation. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

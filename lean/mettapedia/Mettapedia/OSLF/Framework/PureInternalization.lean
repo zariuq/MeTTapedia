@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.InitialModalSchema
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+module
+
+public import Mettapedia.OSLF.Framework.InitialModalSchema
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
 
 /-!
 # What isolates Pure: internalization of the hypothetical judgment
@@ -29,6 +31,9 @@ authority category (`derivesTheory`, `derivesContract`); the Pure-shape and
 MM0-shape canaries become authority nodes whose consistency is by model
 qualification, never by replay alone.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

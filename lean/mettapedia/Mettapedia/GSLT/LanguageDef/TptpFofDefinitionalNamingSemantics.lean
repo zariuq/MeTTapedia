@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TptpFofSkolemizationSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpFofSkolemizationSemantics
 
 /-!
 # Evidence-bearing definitional naming for Skolem FOF matrices
@@ -19,6 +21,9 @@ The first authority uses full equivalences.  A later polarity-sensitive
 Plaisted--Greenbaum pass may remove directions, but must be proved as an
 optimization of this stronger object rather than replacing its semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

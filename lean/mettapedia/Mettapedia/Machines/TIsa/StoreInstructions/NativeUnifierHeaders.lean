@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.UnifierHeaders
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeDecisions
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePackedOccurrence
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.UnifierHeaders
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeDecisions
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePackedOccurrence
 
 /-!
 # Fetched dispatch on two finite-term headers
@@ -9,6 +11,9 @@ Each selected header provides its tag and symbol in memory.
 The same emitted bytes handle every pair of headers. The result
 selects the next solver action, not an already computed answer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -26,12 +31,12 @@ open NativeWords (Wiring)
 open MemoryBinding (Native handlers storeEncoding)
 local instance : MemoryPrimitives := X86Memory.ordinary
 
-private def bad : Tree := .leaf UnifierHeaders.Exit.malformed.word
-private def dropEquation : Tree := .leaf UnifierHeaders.Exit.discard.word
-private def leftVariable : Tree := .leaf UnifierHeaders.Exit.bindLeft.word
-private def rightVariable : Tree := .leaf UnifierHeaders.Exit.bindRight.word
-private def children : Tree := .leaf UnifierHeaders.Exit.expand.word
-private def conflict : Tree := .leaf UnifierHeaders.Exit.clash.word
+def bad : Tree := .leaf UnifierHeaders.Exit.malformed.word
+def dropEquation : Tree := .leaf UnifierHeaders.Exit.discard.word
+def leftVariable : Tree := .leaf UnifierHeaders.Exit.bindLeft.word
+def rightVariable : Tree := .leaf UnifierHeaders.Exit.bindRight.word
+def children : Tree := .leaf UnifierHeaders.Exit.expand.word
+def conflict : Tree := .leaf UnifierHeaders.Exit.clash.word
 
 def tree : Tree :=
   .test .lessEqualUnsigned 8 14

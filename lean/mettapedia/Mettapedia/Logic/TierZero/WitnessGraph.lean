@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.PresentationTransport
-import Mettapedia.Logic.DerivationGraph
+module
+
+public import Mettapedia.Logic.TierZero.PresentationTransport
+public import Mettapedia.Logic.DerivationGraph
 
 /-!
 # Faithful replay of named rule witnesses on the tier-zero walk
@@ -10,6 +12,8 @@ the source validator. The tier-zero walk checks the result independently. Its
 entire result cache, including failure, agrees with witnessed graph replay.
 Origins are provenance and do not enter either verdict.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -88,7 +92,7 @@ theorem encodeGraph_layout (w : RuleWitness.{u,u} rules) (cache : Array J)
         subst code
         exact congrArg (List.cons _) (ih _ _ rest)
 
-private def parentIndex : Kid → Option Nat
+def parentIndex : Kid → Option Nat
   | .node i => some i
   | .hyp _ => none
 

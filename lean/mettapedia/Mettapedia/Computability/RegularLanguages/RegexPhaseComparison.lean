@@ -1,5 +1,7 @@
-import Mettapedia.Computability.RegularLanguages.RegexEpsilonFirstArrival
-import Mettapedia.Computability.RegularLanguages.RegexPikeSelection
+module
+
+public import Mettapedia.Computability.RegularLanguages.RegexEpsilonFirstArrival
+public import Mettapedia.Computability.RegularLanguages.RegexPikeSelection
 
 /-!
 # Actual phase owners precede independent reference arrivals
@@ -8,6 +10,8 @@ Ordered roots and the independently proved first-arrival theorem identify the
 actual retained snapshot. If a simple reference arrival is not retained
 literally, its retained competitor has strictly preferred branch history.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

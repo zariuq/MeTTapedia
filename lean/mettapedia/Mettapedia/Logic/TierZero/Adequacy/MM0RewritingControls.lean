@@ -1,7 +1,12 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0Rewriting
-import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingTheoremControls
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0Rewriting
+public import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingTheoremControls
 
 /-! # Whole-catalog MM0 adequacy and authority controls -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

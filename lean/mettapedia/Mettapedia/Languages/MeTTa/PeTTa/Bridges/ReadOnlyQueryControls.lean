@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ReadOnlyQueryExtraction
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ReadOnlyQueryExtraction
 
 /-! Actual source controls for read-dependent nested query preparation.
 The source profile is `Eval`; no two-way-unification or native-C claim is made. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

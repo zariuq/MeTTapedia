@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Generation.ModalCheckingLaws
-import Mettapedia.OSLF.NativeTypes.Instances.Lambda.GeneratorConsumer
-import Mettapedia.OSLF.NativeTypes.Generation.ModalFormation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.ModalCheckingLaws
+public import Mettapedia.OSLF.NativeTypes.Instances.Lambda.GeneratorConsumer
+public import Mettapedia.OSLF.NativeTypes.Generation.ModalFormation
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

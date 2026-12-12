@@ -1,12 +1,17 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationWordAlignment
-import Mettapedia.Languages.MeTTa.HE.MatchingCoordinates
-import Mettapedia.Languages.MeTTa.HE.CheckedEquationFrontier
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationWordAlignment
+public import Mettapedia.Languages.MeTTa.HE.MatchingCoordinates
+public import Mettapedia.Languages.MeTTa.HE.CheckedEquationFrontier
 
 /-! # The finite HE equation lookup under independently chosen fresh names
 The raw user space is unchanged. Transport the actual bounded matcher and
 coverage check, not just a successful declarative derivation. The selected
 principal record matters; the unused presentation returned alongside it
 by the matcher is not part of an equation work item. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.HEFreshEquationLookup
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

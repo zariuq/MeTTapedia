@@ -1,7 +1,9 @@
-import Mettapedia.Logic.LP.ConnectionAgenda
-import Mathlib.Data.List.Defs
-import Mathlib.Data.List.Lemmas
-import Mathlib.Data.List.TakeDrop
+module
+
+public import Mettapedia.Logic.LP.ConnectionAgenda
+public import Mathlib.Data.List.Defs
+public import Mathlib.Data.List.Lemmas
+public import Mathlib.Data.List.TakeDrop
 
 /-!
 # Branch-local propositional connection replay
@@ -12,6 +14,8 @@ semantic theorem interprets the clause matrix independently: a satisfying
 valuation always leaves a true open branch, so an accepted root proof
 refutes every Boolean valuation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

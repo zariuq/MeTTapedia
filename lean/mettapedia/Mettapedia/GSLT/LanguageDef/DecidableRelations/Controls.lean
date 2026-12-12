@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Observers
+module
+
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Observers
 
 /-!
 # Controls: complemented relations, positive and negative
@@ -17,6 +19,9 @@ rules:
   - an index keyed by head constructors contains a key of `thm:B`, so it does not host equality and must decline
     (`headIndex_not_hosting`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

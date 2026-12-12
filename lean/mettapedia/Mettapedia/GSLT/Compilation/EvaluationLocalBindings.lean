@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalInference
-import Mettapedia.OSLF.MeTTaIL.CoreReductionRows
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalInference
+import all Mettapedia.GSLT.Compilation.EvaluationLocalInference
+public import Mettapedia.OSLF.MeTTaIL.CoreReductionRows
+import all Mettapedia.GSLT.LanguageDef.LogicExtension
 
 /-! # Characterizing the public reader by individual rule occurrences
 
@@ -8,6 +12,9 @@ its sort context and checked binding from one fixed grammar. Successful
 results retain the entire ordered table. An unsuccessful row suffices to
 refuse the whole entry, regardless of its position.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 namespace Reader
@@ -15,7 +22,7 @@ open Mettapedia.OSLF.MeTTaIL
 open Syntax CoreReduction
 open LanguageDef.ModuleSource
 open private no_queries reads_of_views from Mettapedia.GSLT.Compilation.EvaluationLocalInference
-open private premiseRelationsAdmitted from Mettapedia.GSLT.LanguageDef.LogicExtension
+open Mettapedia.GSLT.LanguageDef.LogicExtension.LogicProgram (premiseRelationsAdmitted)
 
 private theorem toOption_mapM {α β ε : Type} (f : α → Except ε β) (xs : List α) :
     (xs.mapM f).toOption = xs.mapM (fun x => (f x).toOption) := by

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EvidenceInterface
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Spaces
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AdmissionObservationCoverControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EvidenceInterface
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Spaces
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AdmissionObservationCoverControls
 
 /-!
 # Answer-covering settlement: the property of exhaustive steps
@@ -56,6 +58,8 @@ makes and tells nothing:
 * settled by the identity (`keepOpen`), it is exhaustive: it covers (`keepOpen_covers`,
   `keepOpen_coversAnswers`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

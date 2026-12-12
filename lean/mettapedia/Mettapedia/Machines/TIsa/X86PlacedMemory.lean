@@ -1,8 +1,13 @@
-import Mettapedia.Machines.TIsa.X86PlacedScalar
-import Mettapedia.Machines.TIsa.X86DataStore
-import Mettapedia.Machines.TIsa.X86SibQword
+module
+
+public import Mettapedia.Machines.TIsa.X86PlacedScalar
+public import Mettapedia.Machines.TIsa.X86DataStore
+public import Mettapedia.Machines.TIsa.X86SibQword
 
 /-! # Placed qword stores and preservation of executable bytes -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

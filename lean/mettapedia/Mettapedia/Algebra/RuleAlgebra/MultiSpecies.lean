@@ -1,9 +1,11 @@
-import Mettapedia.Algebra.RuleAlgebra.SingleSpecies
-import Mathlib.Data.Finset.Pi
-import Mathlib.Data.Finsupp.Order
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Abel
+module
+
+public import Mettapedia.Algebra.RuleAlgebra.SingleSpecies
+public import Mathlib.Data.Finset.Pi
+public import Mathlib.Data.Finsupp.Order
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Abel
 
 /-!
 # Multi-species Behr–Krivine rule algebra, signed Z-set operator ring, and controls
@@ -34,6 +36,8 @@ supported tensor product of `SingleRule`s across species `a : R`.
     shifts absence to unique-consumption (`take = 1, exhaust = true`), restoring
     associativity where naive drop-on-consume composition fails associativity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

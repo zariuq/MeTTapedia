@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.SemanticInvariant
-import Mettapedia.GSLT.Core.Composition
+module
+
+public import Mettapedia.GSLT.Core.SemanticInvariant
+public import Mettapedia.GSLT.Core.Composition
 
 /-!
 # Changing authoring interfaces through exact elaboration
@@ -12,6 +14,8 @@ and source term, and permits both source rewrites and explicit re-quotation.
 Its equations are literal protocol-state equality; each source's own equations
 remain respected by elaboration without erasing protocol occurrence data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.dupNamespace false

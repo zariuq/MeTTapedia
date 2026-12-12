@@ -1,6 +1,10 @@
-import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutFinite
-import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutMaterial
-import Mathlib.Data.List.Basic
+module
+
+public import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutFinite
+public import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutMaterial
+public import Mathlib.Data.List.Basic
+
+@[expose] public section
 
 /-!
 # Validated finite presentations and qualified material operations
@@ -191,3 +195,5 @@ theorem occurrence_consumer_does_not_descend :
 end Controls
 
 end Mettapedia.SetTheory.Profiles.ProfileGraphReadout.Presentations
+
+end

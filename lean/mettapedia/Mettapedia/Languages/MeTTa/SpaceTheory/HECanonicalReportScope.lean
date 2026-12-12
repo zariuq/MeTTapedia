@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECanonicalReports
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEQueryScanTransport
-import Mettapedia.Languages.MeTTa.HE.RawBindingSupportRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECanonicalReports
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEQueryScanTransport
+public import Mettapedia.Languages.MeTTa.HE.RawBindingSupportRenaming
 
 /-!
 # Extending the map of a published prefix
@@ -10,6 +12,8 @@ in the existing public word and in the authored interface stay
 fixed by the extension. Thus the ordinal book applies to the
 concatenated trace, not to independent batches.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -84,14 +88,19 @@ theorem canonicalize_append_after_extension (authored : List String)
 
 namespace Examples
 
-private def before : Equiv.Perm String := Equiv.swap "old" "moved-old"
-private def after : Equiv.Perm String := (Equiv.swap "new" "moved-new").trans before
-private def published : Trace Presented := [[(.var "old",[("authored",.var "old")])]]
-private def following : Trace Presented := [[(.expression .held [.var "old",.var "new"],[])]]
+protected def before : Equiv.Perm String := Equiv.swap "old" "moved-old"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HECanonicalReports.Examples (before)
+protected def after : Equiv.Perm String := (Equiv.swap "new" "moved-new").trans before
+open Mettapedia.Languages.MeTTa.SpaceTheory.HECanonicalReports.Examples (after)
+protected def published : Trace Presented := [[(.var "old",[("authored",.var "old")])]]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HECanonicalReports.Examples (published)
+protected def following : Trace Presented := [[(.expression .held [.var "old",.var "new"],[])]]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HECanonicalReports.Examples (following)
 
-private def expected (previous next : Nat) : Trace Report :=
+protected def expected (previous next : Nat) : Trace Report :=
   [[⟨.var (.fresh 0),[(.authored "authored",.var (.fresh 0))]⟩],
     [⟨.expression .held [.var (.fresh previous),.var (.fresh next)],[]⟩]]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HECanonicalReports.Examples (expected)
 
 theorem a_later_opening_keeps_the_earlier_name_and_authored_binding :
     canonicalize ["authored"] (published.map (List.map (renameReport before)) ++

@@ -1,7 +1,11 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryHeavyRegionCardinalityObstruction
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryPayloadObstructionRegression
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryHeavyRegionCardinalityObstruction
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryPayloadObstructionRegression
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mathlib.Tactic.NormNum
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 
@@ -83,7 +87,7 @@ theorem fin3ZeroOneRegionActualSparseRecoveryHeavyRegionCardinality_mass_eq_one 
     _ = 1 := by
       simpa [two_mul] using ENNReal.inv_two_add_inv_two
 
-private noncomputable def fin3ThreeQuartersActualSparseRecoveryHeavyRegionCardinality :
+noncomputable def fin3ThreeQuartersActualSparseRecoveryHeavyRegionCardinality :
     ℝ≥0∞ :=
   (3 : ℝ≥0∞) / 4
 

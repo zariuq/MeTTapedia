@@ -1,6 +1,10 @@
-import Mettapedia.Languages.Prolog.Prolog
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
-import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Space
+module
+
+public import Mettapedia.Languages.Prolog.Prolog
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Space
+
+@[expose] public section
 
 /-!
 # Bridge: PeTTa Evaluation ↔ Prolog Oracle
@@ -125,3 +129,5 @@ theorem pettaEval_to_reduceCall (s : PeTTaSpace) (e : Pattern) (env : PEnv)
     ((meTTaOracle_call_single s e outs).mpr h)
 
 end Mettapedia.Languages.MeTTa.PeTTa
+
+end

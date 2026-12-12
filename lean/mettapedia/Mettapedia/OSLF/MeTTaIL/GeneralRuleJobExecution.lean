@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobs
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecution
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionCoverage
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseOrderedAdmission
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobs
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecution
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionCoverage
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseOrderedAdmission
 
 /-!
 # Resumable execution of a typed rule occurrence
@@ -11,6 +13,9 @@ ordered premises and recursive child searches. The outer cursor reads every
 completed branch and checks the actual zipper replacement. Complete receipts
 retain the selected and authored indices, matching choices and premise history.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

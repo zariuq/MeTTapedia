@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofContinuousRepresentation
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofContinuousRepresentation
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-!
 # Continuous transformed-terminal to compressed proof-hit boundary
@@ -9,6 +14,9 @@ and output interfaces, constructs its canonical source-derived match space,
 identifies the fired successor with a direct proof-request frame, and composes
 the terminal and proof-hit transitions through the actual scheduler.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -38,12 +46,12 @@ open Mettapedia.Languages.ProcessCalculi.MORK.WQComputable
 
 /-! ## Exact generated terminal surface -/
 
-private def terminalSelfPattern : Atom :=
+def terminalSelfPattern : Atom :=
   .expression
     [.symbol "exec", speculativeTerminalDirective.loc,
       .var "terminal-input", .var "terminal-output"]
 
-private def terminalScanPattern : Atom :=
+def terminalScanPattern : Atom :=
   .expression
     [.symbol "mm-compressed-scan", .var "scope-owner",
       .var "proof-owner", .var "word-position",
@@ -52,23 +60,23 @@ private def terminalScanPattern : Atom :=
           .var "remaining-bytes"],
       .var "compressed-phase", .var "reverse-prefix"]
 
-private def terminalClassPattern : Atom :=
+def terminalClassPattern : Atom :=
   .expression
     [.symbol "mm-compressed-terminal-byte", .var "compressed-byte",
       .var "terminal-digit"]
 
-private def terminalOwnedRulePattern (kind variableName : String) : Atom :=
+def terminalOwnedRulePattern (kind variableName : String) : Atom :=
   .expression
     [.symbol "mm-compressed-owned-runtime-rule", .symbol kind,
       .var variableName]
 
-private def terminalDirectHandlerPattern
+def terminalDirectHandlerPattern
     (kind variableName : String) : Atom :=
   .expression
     [.symbol "mm-compressed-owned-speculative-lookup-handler", .symbol kind,
       .var variableName]
 
-private def terminalPatterns : List Atom :=
+def terminalPatterns : List Atom :=
   [terminalSelfPattern, terminalScanPattern, terminalClassPattern,
    terminalOwnedRulePattern "proof" "compressed-proof-rule",
    terminalOwnedRulePattern "assertion-launch"
@@ -79,7 +87,7 @@ private def terminalPatterns : List Atom :=
    terminalDirectHandlerPattern "assertion"
      "compressed-direct-assertion-handler"]
 
-private def terminalPendingPattern : Atom :=
+def terminalPendingPattern : Atom :=
   .expression
     [.symbol "mm-compressed-step-pending", .var "scope-owner",
       .var "proof-owner", .var "word-position", .var "remaining-bytes",
@@ -87,7 +95,7 @@ private def terminalPendingPattern : Atom :=
         [.symbol "mm-compressed-index-code", .var "reverse-prefix",
           .var "terminal-digit"]]
 
-private def terminalLookupPattern : Atom :=
+def terminalLookupPattern : Atom :=
   .expression
     [.symbol "mm-compressed-heap-lookup", .var "scope-owner",
       .var "proof-owner", .var "word-position", .var "remaining-bytes",
@@ -96,7 +104,7 @@ private def terminalLookupPattern : Atom :=
           .var "terminal-digit"],
       (CompressedIndexCode.ofNat 0).atom]
 
-private def terminalSinks : List Sink :=
+def terminalSinks : List Sink :=
   [.remove terminalScanPattern,
    .add (.var "compressed-proof-rule"),
    .add (.var "compressed-assertion-launch-rule"),
@@ -107,7 +115,7 @@ private def terminalSinks : List Sink :=
    .add (.var "compressed-direct-proof-handler"),
    .add (.var "compressed-direct-assertion-handler")]
 
-private def terminalSinkSurface : Sink → Atom
+def terminalSinkSurface : Sink → Atom
   | .add atom => .expression [.symbol "+", atom]
   | .remove atom => .expression [.symbol "-", atom]
   | .head count atom =>
@@ -115,10 +123,10 @@ private def terminalSinkSurface : Sink → Atom
   | .tail count atom =>
       .expression [.symbol "tail", natAtom count, atom]
 
-private def terminalInputSurface : Atom :=
+def terminalInputSurface : Atom :=
   .expression (.symbol "," :: terminalPatterns)
 
-private def terminalOutputSurface : Atom :=
+def terminalOutputSurface : Atom :=
   .expression (.symbol "O" :: terminalSinks.map terminalSinkSurface)
 
 /-- The transformed terminal consumes exactly the ordinary scanner premises
@@ -219,21 +227,21 @@ theorem canonicalTerminalMatchSpace_inhabits_exact_native_type
 
 /-! ## Symbolic terminal matcher -/
 
-private def terminalSelfInput : Atom :=
+def terminalSelfInput : Atom :=
   match speculativeTerminalDirective.atom with
   | .expression [.symbol "exec", _location, input, _output] => input
   | _ => .symbol "mm-impossible-terminal-input"
 
-private def terminalSelfOutput : Atom :=
+def terminalSelfOutput : Atom :=
   match speculativeTerminalDirective.atom with
   | .expression [.symbol "exec", _location, _input, output] => output
   | _ => .symbol "mm-impossible-terminal-output"
 
-private def terminalSelfSubst : Subst :=
+def terminalSelfSubst : Subst :=
   [("terminal-output", terminalSelfOutput),
    ("terminal-input", terminalSelfInput)]
 
-private def terminalScanSubst (context : BoundaryContext)
+def terminalScanSubst (context : BoundaryContext)
     (before after : ScannerBoundary) (occurrence : ByteOccurrence) : Subst :=
   [("reverse-prefix", listAtom natAtom before.phase.reversePrefix),
    ("compressed-phase", before.phase.atom),
@@ -244,37 +252,37 @@ private def terminalScanSubst (context : BoundaryContext)
    ("proof-owner", context.proofOwner),
    ("scope-owner", context.scopeOwner)] ++ terminalSelfSubst
 
-private def terminalClassSubst (context : BoundaryContext)
+def terminalClassSubst (context : BoundaryContext)
     (before after : ScannerBoundary) (occurrence : ByteOccurrence) : Subst :=
   [("terminal-digit", natAtom (occurrence.byte.toNat - 65))] ++
     terminalScanSubst context before after occurrence
 
-private def terminalProofSubst (context : BoundaryContext)
+def terminalProofSubst (context : BoundaryContext)
     (before after : ScannerBoundary) (occurrence : ByteOccurrence) : Subst :=
   [("compressed-proof-rule", compressedProofStepRule)] ++
     terminalClassSubst context before after occurrence
 
-private def terminalAssertionSubst (context : BoundaryContext)
+def terminalAssertionSubst (context : BoundaryContext)
     (before after : ScannerBoundary) (occurrence : ByteOccurrence) : Subst :=
   [("compressed-assertion-launch-rule", compressedAssertionLaunchRule)] ++
     terminalProofSubst context before after occurrence
 
-private def terminalFaultSubst (context : BoundaryContext)
+def terminalFaultSubst (context : BoundaryContext)
     (before after : ScannerBoundary) (occurrence : ByteOccurrence) : Subst :=
   [("compressed-lookup-fault-rule", compressedHeapLookupFaultRule)] ++
     terminalAssertionSubst context before after occurrence
 
-private def terminalAdvanceSubst (context : BoundaryContext)
+def terminalAdvanceSubst (context : BoundaryContext)
     (before after : ScannerBoundary) (occurrence : ByteOccurrence) : Subst :=
   [("compressed-lookup-advance-rule", compressedHeapLookupAdvanceRule)] ++
     terminalFaultSubst context before after occurrence
 
-private def terminalDirectProofSubst (context : BoundaryContext)
+def terminalDirectProofSubst (context : BoundaryContext)
     (before after : ScannerBoundary) (occurrence : ByteOccurrence) : Subst :=
   [("compressed-direct-proof-handler", compressedDirectProofRule)] ++
     terminalAdvanceSubst context before after occurrence
 
-private def terminalFinalSubst (context : BoundaryContext)
+def terminalFinalSubst (context : BoundaryContext)
     (before after : ScannerBoundary) (occurrence : ByteOccurrence) : Subst :=
   [("compressed-direct-assertion-handler", compressedDirectAssertionRule)] ++
     terminalDirectProofSubst context before after occurrence
@@ -431,7 +439,7 @@ private theorem cmatchPattern_go_cons_of_selected
   rw [List.mem_filterMap]
   exact ⟨concrete, present, by rw [matched]; rfl⟩
 
-private def canonicalTerminalConsumed (context : BoundaryContext)
+def canonicalTerminalConsumed (context : BoundaryContext)
     (before : ScannerBoundary) (occurrence : ByteOccurrence) : List Atom :=
   [compressedDirectAssertionHandlerRow, compressedDirectProofHandlerRow,
    compressedOwnedRuntimeRuleRow "lookup-advance"

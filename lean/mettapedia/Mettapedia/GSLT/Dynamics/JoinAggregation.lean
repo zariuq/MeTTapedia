@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.Dynamics.SymmetricAffineFold
-import Mathlib.Algebra.DualNumber
-import Mathlib.Algebra.BigOperators.Ring.List
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Multiset.Bind
+module
+
+public import Mettapedia.GSLT.Dynamics.SymmetricAffineFold
+public import Mathlib.Algebra.DualNumber
+public import Mathlib.Algebra.BigOperators.Ring.List
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Multiset.Bind
+
+@[expose] public section
 
 /-!
 # Join aggregation by variable elimination
@@ -826,3 +830,5 @@ theorem two_path_fold_control :
 end Controls
 
 end Mettapedia.GSLT.Dynamics.JoinAggregation
+
+end

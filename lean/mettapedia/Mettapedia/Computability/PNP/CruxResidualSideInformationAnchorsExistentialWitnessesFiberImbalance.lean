@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentialWitnessesNoVisiblePairBalancing
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExistentialWitnessesNoVisiblePairBalancing
 
 /-!
 # PNP residual-side-information anchors: visible-pair fiber imbalance
 
 Finite visible-surface imbalance criteria for existential residual repair claims.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

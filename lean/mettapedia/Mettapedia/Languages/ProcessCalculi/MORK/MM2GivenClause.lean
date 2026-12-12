@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MatchingBatch
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternMonotonicity
-import Mettapedia.GSLT.Core.ResumableGivenClause
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MatchingBatch
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputablePatternMonotonicity
+public import Mettapedia.GSLT.Core.ResumableGivenClause
 
 /-!
 # Positive MM2 inference as resumable given-clause generation
@@ -17,6 +19,9 @@ forgets occurrence traces and retains the support of instantiated add outputs.
 The full selected-exec and reflective add/remove boundary is proved separately
 in `MM2MatchingBatch`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

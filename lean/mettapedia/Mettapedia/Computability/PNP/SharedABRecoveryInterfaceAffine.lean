@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedABRecoveryInterfaceData
+module
+
+public import Mettapedia.Computability.PNP.SharedABRecoveryInterfaceData
 
 /-!
 # Shared raw exact `(a,b)` affine-feature recovery interface
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.SharedABRecoveryInterfaceData
 This module packages the affine-feature recovery data and derives the
 compression and exact-recovery consequences.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

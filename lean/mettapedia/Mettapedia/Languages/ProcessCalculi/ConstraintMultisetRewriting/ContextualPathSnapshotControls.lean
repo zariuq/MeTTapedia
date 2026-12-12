@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPathInclusions
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardedExecutionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPathInclusions
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardedExecutionControls
 
 /-!
 # Actual paths distinguish retained prefix snapshots from later effects
@@ -9,6 +11,8 @@ it. The intermediate prefix snapshot still contains that row. Separately,
 an actual tell binds a previously unconstrained caller; its original prefix
 ask remains unentailed under pure path transport.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationLaws
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Soundness
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationLaws
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Soundness
 
 /-!
 # Adequacy of the witness-indexed relation: compatibility lemmas
@@ -36,6 +38,8 @@ entry of the motive observes whose inputs are observed through the point tokens
 of the path, at a witness of those tokens at which the carrier is related to itself
 (`RT.motive_reflPoint`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkActive
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkDepth
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkActive
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkDepth
 
 /-!
 # Complete owned source dispatch with deterministic return marks
@@ -9,6 +11,9 @@ terminals from source publication. Every selected surface handler, local
 source action, collection return and unserved request then uses its actual
 reached state and the same deterministic marker update.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

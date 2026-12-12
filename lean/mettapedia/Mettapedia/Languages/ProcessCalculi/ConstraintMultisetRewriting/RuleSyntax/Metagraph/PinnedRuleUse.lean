@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleHistory
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GroundLiveDispatcher
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleHistory
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GroundLiveDispatcher
 
 /-! # Reusing a selected rule body is separate from performing a fresh lookup
 A cached body is admissible at its own address when the site is still
@@ -7,6 +9,9 @@ selected, readable, and contains that body. A genuine fresh dispatch
 reads the new body instead. Both paths still check the data premises,
 capture interpretation and write authority at commit. A disjoint edit
 establishes only the code-read half of this test. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PinnedRuleUse
 open Publication RulePositions RuleDomains RuleData GroundLiveDispatcher LiveRuleDispatch RuleDomains.ClosedValues
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

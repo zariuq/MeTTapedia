@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FiniteNestedQuerySource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedQueryAdmission
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FiniteNestedQuerySource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedQueryAdmission
 
 /-!
 # Completion of domain-safe nested insertion phases
@@ -9,6 +11,8 @@ completion of a single phase. Output construction introduces no unbound slot
 or program equation/declaration. This is logical evaluator completion; native
 allocation and work admission remain separate contracts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

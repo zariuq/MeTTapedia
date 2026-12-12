@@ -1,4 +1,11 @@
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.AllocationResolution
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.AllocationResolution
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.AllocationExecution
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremSignatureExecution
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.AllocationResolution
+
+@[expose] public section
 
 /-!
 # Original MMB allocation commands in the recursive proof driver
@@ -618,3 +625,5 @@ theorem run_completed_exact {terms : List MMUResolution.Binding} {history : List
   exact ⟨stateSame.symm, answersSame.symm, inputSame.symm, outputSame.symm⟩
 
 end Mettapedia.Languages.MM0.MeTTa.MMBAllocationRunExecution
+
+end

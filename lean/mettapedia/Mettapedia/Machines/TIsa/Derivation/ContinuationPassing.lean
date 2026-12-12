@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.Derivation.Evaluator
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Evaluator
 
 /-!
 # The evaluator in continuation-passing style
@@ -20,6 +22,8 @@ Each is proved equal to the direct-style evaluator: `solveK_eq` and `rulesK_eq` 
 matches folded through the continuations (`chain`), and `runK_eq` against `run`. Equality of the
 outcomes gives both directions of the correspondence at once.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

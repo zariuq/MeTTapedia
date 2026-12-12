@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.ModuleMoveQuery
-import Mettapedia.GSLT.Compilation.CompiledObjectRunner
+module
+
+public import Mettapedia.GSLT.Compilation.ModuleMoveQuery
+public import Mettapedia.GSLT.Compilation.CompiledObjectRunner
 
 /-! # Reachability through the checked module entry
 
@@ -7,6 +9,9 @@ A query reuses the clauses returned at admission. Depth bounds the object
 exploration and fuel bounds the enumeration of successors at each object.
 Source reachability is rewriting modulo equations.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.ModuleProgram
 
 open Mettapedia.OSLF.MeTTaIL.Syntax

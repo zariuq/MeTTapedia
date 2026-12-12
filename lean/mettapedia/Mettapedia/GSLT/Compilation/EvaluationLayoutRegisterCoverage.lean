@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLayoutRegisters
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLayoutRegisters
 
 /-! # Exact coverage of the register-renaming check for ordinary control transfers
 
@@ -6,6 +8,9 @@ The syntactic class ranges over all pairwise distinct operand and continuation
 names. It fixes the two layouts and allows an arbitrary row name and local
 type context.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.Administration
 open Mettapedia.OSLF.MeTTaIL Syntax Match MatchSpec ReferenceStep

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutLockedLayer
+module
+
+public import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutLockedLayer
 
 /-!
 # PNP v13: deterministic readout repair boundary
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutLockedLayer
 This module isolates the extra accepted-state constancy needed to turn
 deterministic readout into locked-layer rigidity.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

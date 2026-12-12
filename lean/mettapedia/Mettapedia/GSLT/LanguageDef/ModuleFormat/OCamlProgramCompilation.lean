@@ -1,13 +1,18 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlMachine
-import Mettapedia.Languages.OCaml.Scope
-import Mettapedia.Languages.OCaml.PatternEquality
-import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
-import Mathlib.Data.Nat.Digits.Defs
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlMachine
+public import Mettapedia.Languages.OCaml.Scope
+public import Mettapedia.Languages.OCaml.PatternEquality
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
+public import Mathlib.Data.Nat.Digits.Defs
 
 /-! Indexed OCaml instructions compile to ordinary root GSLT rules. Runtime
 closures contain code references and environments, never grammar trees.
 Positive pattern requests use the shared matcher. Failure/next-clause control
 and native primitive service installation remain separate runtime joins. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

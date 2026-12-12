@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.TensorSequentAdequacy
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderHornActivationControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PositiveResourceProjectionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.TensorSequentAdequacy
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderHornActivationControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PositiveResourceProjectionControls
 
 /-!
 # Tensor sequents retain actual schema scopes and physical CMR results
@@ -10,6 +12,8 @@ tensor-sequent presentation. A duplicate-valued physical receipt passes into
 that presentation and back through its logical converse, preserving the
 complete result and activation origin under the same assignment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWSiteLift
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWSiteLift
 
 /-!
 # Constructor and arbitrary algebra computation across successor sites
@@ -8,6 +10,9 @@ The resulting algebra on the raised site is natural, and its constructed
 fold agrees with the lower fold. This covers arbitrary natural targets
 and all future branches, rather than a selected tree or pointwise recursion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

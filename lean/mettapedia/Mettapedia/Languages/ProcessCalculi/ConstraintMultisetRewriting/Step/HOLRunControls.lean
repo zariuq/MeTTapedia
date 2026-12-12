@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLRunModel
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLPreparationEncodingControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLRunModel
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLPreparationEncodingControls
 
 /-!
 # Finite-run controls: order, event identity and refusal
@@ -8,6 +10,9 @@ The source-history model retains the existing evaluator's distinct events
 with equal endpoints. Refusing their admission leaves no nonempty run.
 Independent small controls separate event order and pullback composition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

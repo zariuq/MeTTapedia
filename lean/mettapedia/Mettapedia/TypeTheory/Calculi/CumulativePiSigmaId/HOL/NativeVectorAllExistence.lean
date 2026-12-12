@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllNaturality
-import Mettapedia.Logic.HOL.PredicateSigmaExistence
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllNaturality
+public import Mettapedia.Logic.HOL.PredicateSigmaExistence
 
 /-!
 # Constructing actual All witnesses from witnessed vector elements
@@ -9,6 +11,9 @@ index and vector may remain neutral. The four computation laws stay explicit.
 Relating source child slots to this lifted membership is a separate premise
 bridge; it is not supplied by the existence construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

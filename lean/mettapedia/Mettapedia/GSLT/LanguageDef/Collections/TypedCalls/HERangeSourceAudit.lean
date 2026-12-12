@@ -1,7 +1,11 @@
-import Mettapedia.Tools.AuditStandardAxioms
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceAdequacy
+module
+
+public import Mettapedia.Tools.AuditStandardAxioms
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceAdequacy
 
 /-! Recursive range source audit for the scopedLookup type-query profile. -/
+
+@[expose] public section
 
 #audit_standard_axioms [
   Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeConditionalActivation,

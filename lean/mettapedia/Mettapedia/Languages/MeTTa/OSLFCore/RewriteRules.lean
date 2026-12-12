@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.State
-import Mettapedia.Languages.MeTTa.OSLFCore.MinimalOps
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.State
+public import Mettapedia.Languages.MeTTa.OSLFCore.MinimalOps
 
 /-!
 # Older four-register workspace evaluator prototype
@@ -25,6 +27,9 @@ Transform instead consumes an explicit input request and uses its template.
 * Meta-MeTTa paper (Meredith, Goertzel, Warrell, Vandervorst)
 * Section on rewrite semantics
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.OSLFCore
 

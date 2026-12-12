@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRenamingTower
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternSolver
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRenamingTower
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternSolver
 
 /-!
 # Recognition compares universe levels that renaming commutation makes equal
@@ -14,6 +16,9 @@ past `F`, and that composite embeds `F`'s telescope into the equation's. Type fo
 with embeddings, so the two discovered levels agree as well: **the level comparison never rejects
 a pattern whose code comparison succeeds.**
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

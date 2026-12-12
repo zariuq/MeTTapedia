@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedABFeatureObstructionExactPullback
+module
+
+public import Mettapedia.Computability.PNP.SharedABFeatureObstructionExactPullback
 
 /-!
 # Shared `(a,b)` feature obstructions: full exact-pullback corollaries
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.SharedABFeatureObstructionExactPullback
 This module applies the exact pullback obstruction layer to the full raw
 `(a,b)` rule family.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -6,7 +6,12 @@ states retained here are dormant resolution branches produced from an open
 partial value.  Each such branch carries its already-proved denotational
 argument equality and converges literally when activated.
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Specialize
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Specialize
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 
@@ -388,14 +393,14 @@ theorem pull_with_partialAlts (c : Conf) {left right : List Alt}
                   answers := rfl
                   barriers := rfl }
 
-private def resolvedCallConf (c : Conf) (resolution : List Alt × Nat) : Conf :=
+def resolvedCallConf (c : Conf) (resolution : List Alt × Nat) : Conf :=
   pull { c with
     cur := none
     counter := resolution.2
     alts := resolution.1 ++ (Alt.barrier :: c.alts)
     barriers := pushBarrierCache c.barriers }
 
-private def activeWithAlts (c : Conf) (alts : List Alt)
+def activeWithAlts (c : Conf) (alts : List Alt)
     (goals : List Goal) (b : Subst) : Conf :=
   { c with cur := some (goals, b), alts := alts }
 

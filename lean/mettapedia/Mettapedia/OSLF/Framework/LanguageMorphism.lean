@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.DerivedModalities
-import Mettapedia.OSLF.Formula
+module
+
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.DerivedModalities
+public import Mettapedia.OSLF.Formula
 
 /-!
 # Language Morphisms between OSLF Instances
@@ -30,6 +32,9 @@ on each reduction rule, we:
 - Gorla (2010), "Towards a Unified Approach to Encodability and Separation Results"
 - Meredith & Stay, "Operational Semantics in Logical Form"
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.LangMorphism
 

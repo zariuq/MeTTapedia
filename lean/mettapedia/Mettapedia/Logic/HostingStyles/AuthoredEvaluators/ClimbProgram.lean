@@ -1,4 +1,9 @@
-import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.WeakEvaluators
+module
+
+public import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.WeakEvaluators
+public meta import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.WeakEvaluators
+
+@[expose] public section
 
 /-!
 # Authored does not mean weak
@@ -465,3 +470,5 @@ theorem authored_not_hostOf_tabular (A : AuthoredEvaluator)
 #print axioms authored_not_hostOf_tabular
 
 end Mettapedia.Logic.HostingStyles.AuthoredEvaluators
+
+end

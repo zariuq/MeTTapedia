@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeExecutionOutputExternal
-import Mettapedia.Languages.VibeITP.Native.JITByteBridge
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeExecutionOutputExternal
+public import Mettapedia.Languages.VibeITP.Native.JITByteBridge
 
 /-!
 Guarded derivability through the returned execution-output view and subsequent
@@ -8,6 +10,9 @@ are retained. The length comparison and byte observation concern the actual
 returned value. The full generated caller body and physical pointer realization
 are separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

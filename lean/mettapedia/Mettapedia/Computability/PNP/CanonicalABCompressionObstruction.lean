@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
-import Mettapedia.Computability.PNP.CanonicalABERMInterface
+module
+
+public import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
+public import Mettapedia.Computability.PNP.CanonicalABERMInterface
 
 /-!
 # P vs NP crux: canonical raw `(a, b)` routes still face truth-table explosion
@@ -15,6 +17,8 @@ So any canonical raw `(a, b)` route with budget `2k + 1` can only be
 surjective if `2k + 1` already reaches the truth-table threshold
 `2^(n + 2k)`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

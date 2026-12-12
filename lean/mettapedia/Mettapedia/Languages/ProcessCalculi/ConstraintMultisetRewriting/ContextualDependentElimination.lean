@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstraints
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstraints
 
 /-!
 # Eliminating a dependent telescope definition
@@ -12,6 +14,8 @@ every resulting solution reconstructs one. No arbitrary solution is selected.
 This rule handles a definition at the end of a telescope. General dependent
 pruning and contextual pattern inversion are separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

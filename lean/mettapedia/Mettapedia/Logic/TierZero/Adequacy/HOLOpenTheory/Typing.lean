@@ -1,12 +1,18 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Formation
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Names
-import Mettapedia.Languages.OpenTheory.SourceBinding
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Formation
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Names
+public import Mettapedia.Languages.OpenTheory.SourceBinding
+import all Init.Data.Repr
 
 /-! Deriving article formation from given string atoms alone. The maximum
 constructor arity is a property of the installed reader. No theorem or typing
 judgment is imported to establish formation. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.ArticleTyping
-open Mettapedia.Logic.TierZero Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.OpenTheory
 open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
 open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Sources

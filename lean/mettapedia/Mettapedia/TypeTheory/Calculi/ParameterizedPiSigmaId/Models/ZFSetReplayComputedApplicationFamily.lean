@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedApplicationComparison
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayComputedFamilyComparison
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedApplicationComparison
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayComputedFamilyComparison
 
 /-!
 # Dependent families of related checked applications
@@ -11,6 +13,8 @@ instantiation carries this comparison into a dependent type family. The raw
 result-type equality is explicit: semantic equality does not add a conversion
 rule to the checker.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

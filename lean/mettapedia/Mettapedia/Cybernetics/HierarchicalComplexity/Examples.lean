@@ -1,4 +1,6 @@
-import Mettapedia.Cybernetics.HierarchicalComplexity.Finite
+module
+
+public import Mettapedia.Cybernetics.HierarchicalComplexity.Finite
 
 /-!
 # Commons--Pekker chain and coordination examples
@@ -8,6 +10,8 @@ Commons and Pekker, *Presenting the Formal Theory of Hierarchical Complexity*
 observes `14` or `10` according to operation order. Their arithmetic readouts
 are defined independently of their finite-action interpretations below.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

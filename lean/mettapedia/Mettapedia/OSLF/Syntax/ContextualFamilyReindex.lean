@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ContextualFamilyComposition
-import Mettapedia.OSLF.Syntax.SignatureMorphismMetas
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualFamilyComposition
+public import Mettapedia.OSLF.Syntax.SignatureMorphismMetas
 
 /-!
 # Arity-preserving reindexing of contextual declarations
@@ -10,6 +12,8 @@ transport. It commutes with instantiation, composes, and has an inverse when
 the underlying identity maps do. Object binding and the term syntax are
 unchanged.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

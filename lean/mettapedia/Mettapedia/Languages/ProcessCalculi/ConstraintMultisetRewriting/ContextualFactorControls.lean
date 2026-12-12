@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFactorization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardedStepControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrincipalAskControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFactorization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardedStepControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrincipalAskControls
 
 /-!
 # Each interaction obligation can fail with the other two satisfied
@@ -10,6 +12,8 @@ worlds and universal asks. The guards can fail in a consistent store.
 The controls do not infer that the three indexed layers vary independently
 under every change of signature, authority or scope.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

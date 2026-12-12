@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.TransformHornRound
-import Mettapedia.GSLT.Parsing.CanonicalSourceHornElaboration
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FiniteHornRound
-import Mettapedia.Data.List.OptionMapM
+module
+
+public import Mettapedia.GSLT.Compilation.TransformHornRound
+public import Mettapedia.GSLT.Parsing.CanonicalSourceHornElaboration
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FiniteHornRound
+public import Mettapedia.Data.List.OptionMapM
 
 /-! # One Horn presentation executed by PeTTa and Transform
 
@@ -9,6 +11,9 @@ Ground declarations supply the common seed. A choice of route assigns each
 remaining rule to one engine. Each engine sees the same finite snapshot at
 the start of a round, and only published conclusions enter the next round.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

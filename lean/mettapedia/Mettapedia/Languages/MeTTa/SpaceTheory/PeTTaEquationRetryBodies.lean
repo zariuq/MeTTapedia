@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ProgramReplay
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaDataCallOnTransform
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEquationDataReads
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ProgramReplay
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaDataCallOnTransform
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEquationDataReads
 
 /-! # A retained equation occurrence is not a retained interpretation of its body
 A suspended alternative can keep its own equation and bindings while the
@@ -8,6 +10,9 @@ program at a subsequent body demand differs. Reusing an old data-body
 classification then needs agreement at that particular use. Different
 uses need not share one reached catalogue. Which catalogue the guest
 assigns to a resumption remains a dialect contract. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEquationDataBodies
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -49,11 +54,11 @@ theorem retry_word (entry : Program) (uses : List Retry) (os : List (Nat × Atom
     exact ⟨by simp [List.mapM_cons,returned,rest],.cons (original _ _ _ returned) actual⟩
 
 namespace Controls
-private def tag (h : String) (xs : List Atom) : Atom := .expression (.symbol h :: xs)
-private def a := Atom.symbol "a"
-private def flag := tag "flag" [a]
-private def active := tag "active" [a]
-private def definition_ := tag "=" [tag "flag" [.var "x"],tag "active" [.var "x"]]
+def tag (h : String) (xs : List Atom) : Atom := .expression (.symbol h :: xs)
+def a := Atom.symbol "a"
+def flag := tag "flag" [a]
+def active := tag "active" [a]
+def definition_ := tag "=" [tag "flag" [.var "x"],tag "active" [.var "x"]]
 
 /-- Installing this definition distinguishes two independently executed
 guest bodies. Neither a changed version number nor a refusal is the result

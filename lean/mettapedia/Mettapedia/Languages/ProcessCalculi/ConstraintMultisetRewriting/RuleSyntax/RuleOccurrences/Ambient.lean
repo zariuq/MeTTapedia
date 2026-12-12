@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Step
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Step
 
 /-!
 # The ambient program: a larger program admits more, and a union admits what its parts admit
@@ -16,6 +18,8 @@ result do not mention it. So:
 The transitions beside the empty ambient program are those of the rules the state holds, and they
 are among the transitions beside every ambient program (`succ_ambient_mono` at `∅`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

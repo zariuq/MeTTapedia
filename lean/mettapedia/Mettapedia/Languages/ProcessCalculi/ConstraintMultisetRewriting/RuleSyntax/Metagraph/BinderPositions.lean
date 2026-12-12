@@ -1,10 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
+module
+
+public import Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
 
 /-! # Scoped edits at a binding-tree position
 
 A replacement written at the focus may use the binders crossed on the way
 there. A replacement imported from the root must pass *over* those binders.
 Both operations preserve the constructor's other fields. -/
+
+@[expose] public section
 namespace Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
 namespace Position
 variable {H : Type}

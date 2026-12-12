@@ -1,4 +1,6 @@
-import Mettapedia.Machines.CellHeapHeldAnswers
+module
+
+public import Mettapedia.Machines.CellHeapHeldAnswers
 
 /-!
 # Allocation windows measured from major collection
@@ -12,6 +14,8 @@ occupied cells. An observer's detached cells are charged separately.
 This measures occupied semantic cells, not heaps retained by a compiler,
 undo bytes, or peak allocator overhead during a move.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

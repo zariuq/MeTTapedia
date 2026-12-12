@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.Parsing.DeclaredConstructorPrinter
-import Mettapedia.GSLT.Parsing.PresentationExprSemantics
+module
+
+public import Mettapedia.GSLT.Parsing.DeclaredConstructorPrinter
+public import Mettapedia.GSLT.Parsing.PresentationExprSemantics
 
 /-! Reify raw CST data with the same authored constructor lookup used by the
 printer. The source checker supplies terminal recognition and span authority;
 this fold only constructs data and refuses missing or extra children. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

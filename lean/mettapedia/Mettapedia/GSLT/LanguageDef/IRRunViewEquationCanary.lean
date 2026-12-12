@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.IRRunView
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.GSLT.LanguageDef.IRRunView
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # Equation-bearing canary for representation run views
@@ -13,6 +15,9 @@ The example is deliberately independent of any process calculus or parser.
 It checks that equality belongs to the generic representation interface
 rather than being recovered by a language-specific implementation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -28,34 +33,34 @@ open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.MatchSpec
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-private def resultSort : TypeDecl := TypeDecl.plain "IRRunViewCanary:Result"
+def resultSort : TypeDecl := TypeDecl.plain "IRRunViewCanary:Result"
 
-private def constant (label : String) : GrammarRule :=
+def constant (label : String) : GrammarRule :=
   { label
     category := "IRRunViewCanary:Result"
     params := []
     syntaxPattern := [] }
 
-private def a : Pattern := .apply "IRRunViewCanary:A" []
-private def b : Pattern := .apply "IRRunViewCanary:B" []
-private def c : Pattern := .apply "IRRunViewCanary:C" []
-private def d : Pattern := .apply "IRRunViewCanary:D" []
+def a : Pattern := .apply "IRRunViewCanary:A" []
+def b : Pattern := .apply "IRRunViewCanary:B" []
+def c : Pattern := .apply "IRRunViewCanary:C" []
+def d : Pattern := .apply "IRRunViewCanary:D" []
 
-private def equationAB : Equation :=
+def equationAB : Equation :=
   { name := "IRRunViewCanary:AB"
     typeContext := []
     premises := []
     left := a
     right := b }
 
-private def equationCD : Equation :=
+def equationCD : Equation :=
   { name := "IRRunViewCanary:CD"
     typeContext := []
     premises := []
     left := c
     right := d }
 
-private def language : LanguageDef :=
+def language : LanguageDef :=
   { name := "IRRunViewEquationCanary"
     types := [resultSort]
     terms := [
@@ -66,7 +71,7 @@ private def language : LanguageDef :=
     equations := [equationAB, equationCD]
     rewrites := [] }
 
-private theorem language_validate : language.validate = [] := by
+theorem language_validate : language.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorEquationsAndRewrites
   all_goals
     simp [language, resultSort, constant, equationAB, equationCD, a, b, c, d,
@@ -78,12 +83,12 @@ private theorem language_validate : language.validate = [] := by
       Pattern.isWellScoped, Pattern.isWellScopedAt,
       Pattern.isWellScopedListAt, TermParam.typeExpr]
 
-private def ir : IRLanguage :=
+def ir : IRLanguage :=
   IRLanguage.ofValidated ⟨language, language_validate⟩
 
 /-- The protocol itself recognizes only the literal representative `B`; its
 closure under equations is supplied by `runView`, not hidden in the protocol. -/
-private def protocol : RunProtocol where
+def protocol : RunProtocol where
   entry := _root_.id
   exit := fun state => if state = b then some c else none
 

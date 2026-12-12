@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TypedScopedStepPremise
-import Mettapedia.OSLF.Framework.LambdaInstance
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedScopedStepPremise
+public import Mettapedia.OSLF.Framework.LambdaInstance
 
 /-!
 # Controls for sorted step premises on the lambda calculus
@@ -8,6 +10,9 @@ import Mettapedia.OSLF.Framework.LambdaInstance
 whose premise is a step under the lambda's binder; negative controls for an index outside the
 binder and a false endpoint sort.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

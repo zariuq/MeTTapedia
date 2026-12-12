@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordWireTypes
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordWireTypes
 
 /-! # Conditional types for shared substitution rows
 
@@ -7,6 +9,9 @@ An intermediate stage has well-typed saved registers whenever the original
 input registers in that stage have their declared types. This permits even
 unrelated ill-typed requests in the shared store.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.WireTypes
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -31,15 +36,15 @@ abbrev Column := Nat × Ty
 def onPort (a : Port) := Fits a.1 a.2
 def assignPort (σ : String → Atom) (a : Port) : Port := (a.1,substitute σ a.2)
 
-private def height : Atom → Nat
+def height : Atom → Nat
   | .expression xs => 1 + (xs.attach.map fun x => height x.val).foldl max 0
   | _ => 1
 termination_by a => sizeOf a
 decreasing_by have := List.sizeOf_lt_of_mem x.property; simp_wf; omega
 
-private def needs (p : Port) := requirements (height p.2) p.1 p.2
+def needs (p : Port) := requirements (height p.2) p.1 p.2
 
-private def allNeeds (xs : List Port) := (xs.mapM needs).map List.flatten
+def allNeeds (xs : List Port) := (xs.mapM needs).map List.flatten
 
 private theorem allNeeds_iff {xs rs} (found : allNeeds xs = some rs) (σ : String → Atom) :
     (∀ a ∈ xs, onPort (assignPort σ a)) ↔ Holds σ rs := by
@@ -73,7 +78,7 @@ theorem constraints_iff {c r} (parsed : constraints c = some r) (σ : String →
 
 /-- Propagate the facts established by earlier reads. A subsequent read
 is usable when all of its input requirements have become available. -/
-private def has (xs : List Requirement) (v : Requirement) := xs.any (fun x => decide (x = v))
+def has (xs : List Requirement) (v : Requirement) := xs.any (fun x => decide (x = v))
 
 private theorem has_iff {xs v} : has xs v = true ↔ v ∈ xs := by simp [has]
 
@@ -101,12 +106,12 @@ theorem sufficient_sound {rs out} (check : sufficient rs out = true) (σ : Strin
   intro start v mem
   exact reach rs out.given reads start v (has_iff.mp (List.all_eq_true.mp check v mem))
 
-private def callSig (c : Call) := relationId c.relation >>= Guest.Wire.signature
+def callSig (c : Call) := relationId c.relation >>= Guest.Wire.signature
 
-private def inputVars (c : Call) := do needs ((← callSig c).input,c.input)
-private def outputVars (c : Call) := do needs ((← callSig c).output,c.output)
+def inputVars (c : Call) := do needs ((← callSig c).input,c.input)
+def outputVars (c : Call) := do needs ((← callSig c).output,c.output)
 
-private def columns (keys : List String) (rs : List Requirement) : List Column :=
+def columns (keys : List String) (rs : List Requirement) : List Column :=
   rs.filterMap fun (k,ty) => if k ∈ keys then some (keys.idxOf k,ty) else none
 
 /-- The order on the actual stage is the emitter's order of distinct
@@ -119,9 +124,9 @@ def stage (n : Beta.Names) (i j : Nat) : Option (Contract Column) := do
   let outputs ← (schema.goals.take j).mapM outputVars
   return ⟨columns keys initial,columns keys (initial ++ outputs.flatten)⟩
 
-private def pick (xs : List Atom) (slot : Column) : Option Port := do return (slot.2,← xs[slot.1]?)
+def pick (xs : List Atom) (slot : Column) : Option Port := do return (slot.2,← xs[slot.1]?)
 
-private def atColumns (c : Contract Column) (xs : List Atom) : Option (Contract Port) := do
+def atColumns (c : Contract Column) (xs : List Atom) : Option (Contract Port) := do
   return ⟨← c.given.mapM (pick xs),← c.yields.mapM (pick xs)⟩
 
 def rowAt (n : Beta.Names) (k : PortKind) (xs : List Atom) : Option (Contract Port) :=

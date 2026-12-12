@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRPremiseReading
-import Mettapedia.Languages.Datalog.ClauseInference
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRPremiseReading
+public import Mettapedia.Languages.Datalog.ClauseInference
 
 /-! A compiled root firing satisfies its source clause, including the
 positive body and primitive guards under the very same variable assignment. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

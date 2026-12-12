@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzSolutionObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzSolutionObstruction
 
 /-!
 # Nilpotent Linear Shear Pressure-Residual Obstruction
@@ -12,6 +14,8 @@ concrete momentum equation at any viscosity.
 This is an algebraic obstruction for a shortcut class.  It is not a
 slice-Schwartz solution and does not claim a nonzero positive-viscosity canary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

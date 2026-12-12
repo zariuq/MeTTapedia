@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidFormersDeepControls
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidFormersDeepControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidFormersDeepControls
+import all Mathlib.Data.Multiset.Defs
 /-!
 # The composite solver on every witness so far, and the next gap
 
@@ -21,6 +24,9 @@ codomain. The occurs check here reads domains only, since following a codomain n
 normal forms to commute with weakening, which is not yet proved. The composite solver leaves the store
 suspended at budget 16 (`codomain_suspended`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

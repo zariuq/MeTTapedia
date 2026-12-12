@@ -1,4 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalPartnerCoalgebra
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalPartnerCoalgebra
+
+@[expose] public section
 
 /-!
 # Whole partner observations and independently specified rho bisimilarity
@@ -219,3 +223,5 @@ theorem public_bisimilar_iff_final_observation (source other : RhoProcess) :
     (observation_eq_iff_bisimilar (fromProcess source) (fromProcess other)).symm
 
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalPartnerObservations
+
+end

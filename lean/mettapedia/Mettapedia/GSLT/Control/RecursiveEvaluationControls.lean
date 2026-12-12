@@ -1,7 +1,13 @@
-import Mettapedia.GSLT.Control.RecursiveEvaluationSearch
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+module
+
+public import Mettapedia.GSLT.Control.RecursiveEvaluationSearch
+public meta import Mettapedia.GSLT.Control.RecursiveEvaluationSearch
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 
 /-! # Two nested step premises at the public positive-search entry -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.AuthoredEvaluation.RecursiveSearch.Controls
 open Mettapedia.OSLF.MeTTaIL.Syntax

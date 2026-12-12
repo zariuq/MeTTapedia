@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeDependentLevelSubstitution
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerNumbersLevelTransport
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeDependentLevelSubstitution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerNumbersLevelTransport
 
 /-!
 # Canonical declaration schemas and their instantiated source contracts
@@ -10,6 +12,8 @@ entry lookup agrees with that scoped operation on lowered canonical schemas.
 Omitting all arguments selects the lowest instance, as the native lookup does.
 This adapter does not certify native allocation, budgets or compiled execution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

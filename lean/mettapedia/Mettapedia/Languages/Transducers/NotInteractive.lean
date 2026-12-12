@@ -1,7 +1,9 @@
-import Mettapedia.Languages.Transducers.LanguageDef
-import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
-import Mettapedia.GSLT.LanguageDef.InteractionCut
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.Languages.Transducers.LanguageDef
+public import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
+public import Mettapedia.GSLT.LanguageDef.InteractionCut
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # Moore and Mealy machines admit no interactive presentation
@@ -14,6 +16,9 @@ the transition and output functions, or say where evaluation may take place;
 none of them is headed by a constructor that brings two operands of its own
 sort together either.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

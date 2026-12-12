@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.InferenceProjectionSideConservativity
+module
+
+public import Mettapedia.Languages.Metamath.InferenceProjectionSideConservativity
 
 /-!
 # Root-rule inversion for projected `Proves` applications
@@ -13,6 +15,9 @@ ordinary schema-instantiation witnesses.  In particular, this classification
 does not decode assertion bodies as Metamath formulas and does not import any
 runtime checker agreement.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceProjection
 

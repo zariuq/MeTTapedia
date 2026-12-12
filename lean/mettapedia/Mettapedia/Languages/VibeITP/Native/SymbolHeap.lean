@@ -1,4 +1,6 @@
-import Mettapedia.Languages.VibeITP.Native.HeapCells
+module
+
+public import Mettapedia.Languages.VibeITP.Native.HeapCells
 
 /-!
 # Independent symbol meaning of native storage
@@ -8,6 +10,8 @@ signature information is read from the kind, arity and binder cells. Pointer
 equality is not used as a substitute for allocation identity. This relation
 does not assert ownership, lifetime or preservation by a guest operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

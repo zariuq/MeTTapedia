@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MM0.Kernel.BorrowedProofCursor
-import Mettapedia.Languages.MM0.Kernel.DefinitionFreeConversion
-import Mettapedia.Languages.MeTTa.Seal.NativeContract
+module
+
+public import Mettapedia.Languages.MM0.Kernel.BorrowedProofCursor
+public import Mettapedia.Languages.MM0.Kernel.DefinitionFreeConversion
+public import Mettapedia.Languages.MeTTa.Seal.NativeContract
+
+@[expose] public section
 
 /-!
 # MM0 inference under the shared native seal policy
@@ -127,3 +131,5 @@ end WritableEndpoints
 #print axioms WritableEndpoints.corrected_policy_excludes_forgery
 
 end Mettapedia.Languages.MM0.SealedInference
+
+end

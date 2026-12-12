@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.MeTTaZeroStagedAdequacy
-import Mettapedia.GSLT.LanguageDef.SemanticService
-import Mettapedia.OSLF.MeTTaIL.MatchEvidence
-import Mathlib.Data.List.NodupEquivFin
+module
+
+public import Mettapedia.Languages.MeTTa.MeTTaZeroStagedAdequacy
+public import Mettapedia.GSLT.LanguageDef.SemanticService
+public import Mettapedia.OSLF.MeTTaIL.MatchEvidence
+public import Mathlib.Data.List.NodupEquivFin
 
 /-!
 # Native proof checking for query-first MeTTa Zero
@@ -18,6 +20,9 @@ separate, stronger boundary in `MeTTaSupportIndexedABTWire`. No whole-dialect
 HE/PeTTa adequacy, whole-program termination, or polynomial checking bound is
 inferred from these finite one-step services.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.MeTTaZeroNativeKernel
 

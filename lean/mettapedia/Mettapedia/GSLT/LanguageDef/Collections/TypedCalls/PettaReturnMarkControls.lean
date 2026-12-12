@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkEntry
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypedReturnControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkEntry
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypedReturnControls
 
 /-!
 # Controls for computed return lineage and actual guard outcomes
@@ -8,6 +10,9 @@ The guard controls execute the existing typed overlay and its live source
 typing service. The cut and depth controls isolate metadata geometry; they
 are not presented as complete source-originated call proofs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 800000
@@ -94,9 +99,9 @@ theorem a_mark_at_its_actual_child_depth_is_allowed :
   · intro index impossible
     cases impossible
 
-private def shallow : CallFrame := PettaTypedReturnControls.frame (.sym "Number") (num 4)
-private def deep : CallFrame := {shallow with head := "outer", scopeDepth := 2}
-private def outOfOrder : Context Unit := ⟨(), [shallow, deep]⟩
+def shallow : CallFrame := PettaTypedReturnControls.frame (.sym "Number") (num 4)
+def deep : CallFrame := {shallow with head := "outer", scopeDepth := 2}
+def outOfOrder : Context Unit := ⟨(), [shallow, deep]⟩
 
 theorem bounded_depths_alone_allow_the_wrong_top_depth :
     PettaFrameScopes.CallsAt 2 outOfOrder := by
@@ -116,16 +121,16 @@ theorem the_correct_depth_order_is_admitted :
   unfold PettaCallOrder.Ordered
   decide
 
-private def cutControl : DControl :=
+def cutControl : DControl :=
   {PettaTypedReturnControls.caller (num 4) with goals := [.commit], cutBoundary := 1}
-private def cutContext : Context Unit := ⟨(), [PettaTypedReturnControls.frame (.sym "Number") (num 4)]⟩
-private def cutWork : Work Unit := (cutControl, cutContext, [])
-private def youngerWork : Work Unit := (cutControl, cutContext, [1])
-private def olderWork : Work Unit := (cutControl, cutContext, [2])
-private def cutScope : Scope Unit := ⟨[cutWork, youngerWork, olderWork], [], none⟩
-private def beforeCut : State Unit :=
+def cutContext : Context Unit := ⟨(), [PettaTypedReturnControls.frame (.sym "Number") (num 4)]⟩
+def cutWork : Work Unit := (cutControl, cutContext, [])
+def youngerWork : Work Unit := (cutControl, cutContext, [1])
+def olderWork : Work Unit := (cutControl, cutContext, [2])
+def cutScope : Scope Unit := ⟨[cutWork, youngerWork, olderWork], [], none⟩
+def beforeCut : State Unit :=
   (Allocator.empty 8 64, ⟨PettaTypedReturnControls.world, [cutScope]⟩)
-private def afterCut : State Unit :=
+def afterCut : State Unit :=
   (beforeCut.1, ⟨beforeCut.2.world,
     [{cutScope with frontier := [({cutControl with goals := []}, cutContext, []), olderWork]}]⟩)
 

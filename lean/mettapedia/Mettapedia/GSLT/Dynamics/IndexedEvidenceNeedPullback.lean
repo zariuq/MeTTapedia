@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.ProofRelevantNeedOwnership
-import Mettapedia.TypeTheory.DisplayedEvidenceNeed
+module
+
+public import Mettapedia.GSLT.Dynamics.ProofRelevantNeedOwnership
+public import Mettapedia.TypeTheory.DisplayedEvidenceNeed
 
 /-!
 # Pullback of indexed evidence and evaluator ownership for call-by-need
@@ -27,6 +29,8 @@ fresh cell.
 No evaluator, scheduler, revision order, forcing policy, or object language is
 selected here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

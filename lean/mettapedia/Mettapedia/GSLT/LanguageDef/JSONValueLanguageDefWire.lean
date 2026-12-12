@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.JSONParserPackNTT
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
+module
+
+public import Mettapedia.GSLT.LanguageDef.JSONParserPackNTT
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
 
 /-!
 # Occurrence-preserving JSON value wire projection
@@ -9,6 +11,9 @@ authored Lean `LanguageDef`.  Object-member occurrence identity and source
 spans are therefore part of the supplied target presentation rather than an
 independently maintained C convention.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.JSONValueLanguageDefWire
 
@@ -31,7 +36,7 @@ def wire : String :=
 theorem wire_nonempty : wire != "" := by
   decide +kernel
 
-private def memberWithoutSpan : GrammarRule := {
+def memberWithoutSpan : GrammarRule := {
   label := "JsonMemberV1"
   category := "Member"
   params := [
@@ -49,7 +54,7 @@ def jsonValueWithoutMemberSpan : LanguageDef := {
   terms := jsonValue.terms.set 6 memberWithoutSpan
 }
 
-private def memberParameterCount? (language : LanguageDef) : Option Nat :=
+def memberParameterCount? (language : LanguageDef) : Option Nat :=
   (language.terms.drop 6).head?.map fun rule => rule.params.length
 
 theorem removing_member_span_changes_target_shape :

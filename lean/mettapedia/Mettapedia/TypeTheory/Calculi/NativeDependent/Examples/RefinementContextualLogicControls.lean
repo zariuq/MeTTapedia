@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualModel
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualImages
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.RefinementContextualRefinementControls
-import Mettapedia.TypeTheory.ContextualPredicateComprehension
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualModel
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualImages
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.RefinementContextualRefinementControls
+public import Mettapedia.TypeTheory.ContextualPredicateComprehension
 
 /-!
 # Generated logical guards and equal raw presentations
@@ -12,6 +14,9 @@ the admitted complete value. Separately, quoting and reading a predicate
 changes its raw presentation while giving a genuine generated equation and
 an isomorphism between its data contexts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,19 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPlanExecution
-import Mettapedia.OSLF.MeTTaIL.CollectionLoggedSearch
+module
 
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPlanExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPlanExecution
+public import Mettapedia.OSLF.MeTTaIL.CollectionLoggedSearch
+import all Mettapedia.OSLF.MeTTaIL.CollectionLoggedSearch
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 /-!
 # Native append-only collection search
 
@@ -9,6 +22,9 @@ and one chronological firing log. This module proves the state operations
 against `CollectionLoggedSearch`; choosing the source-derived request list and
 connecting the backend to the generic runner remain separate joins.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
@@ -41,11 +57,11 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open SpaceSemantics (Program Equation)
 open Eval BridgeKit
 
-private def loggedProofSource : Program := (RuleExecutionProgram.interpretedPremiseSupportSources[7]'(by decide +kernel)).program
+def loggedProofSource : Program := (RuleExecutionProgram.interpretedPremiseSupportSources[7]'(by decide +kernel)).program
 
 theorem loggedProof_source_quote : loggedProofSource = source.program := by rfl
 
-private def loggedObservedInheritedHeads : List String :=
+def loggedObservedInheritedHeads : List String :=
   ((loggedProofSource.equations.flatMap (fun row => CompleteExecution.sourceLiteralHeads row.body)).filter
     (fun head => head.startsWith "gslt:" && !(loggedProofSource.equations.map (·.head)).contains head)).eraseDups
 
@@ -61,11 +77,11 @@ theorem loggedProof_inherited_count : loggedObservedInheritedHeads.length = 8 :=
   rw [loggedProofInheritedHeads_derived]
   decide +kernel
 
-private def loggedScopedMetadataEquations : List SpaceSemantics.Equation :=
+def loggedScopedMetadataEquations : List SpaceSemantics.Equation :=
   [RuleExecutionProgram.scopedProgram.equations[0]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.equations[1]'(by decide +kernel)]
 
-private def loggedPriorMetadataEquations : List SpaceSemantics.Equation :=
+def loggedPriorMetadataEquations : List SpaceSemantics.Equation :=
   [(RuleExecutionProgram.interpretedPremiseSupportSources[6]'(by decide +kernel)).program.equations[2]'(by decide +kernel),
     (RuleExecutionProgram.interpretedPremiseSupportSources[6]'(by decide +kernel)).program.equations[3]'(by decide +kernel),
     (RuleExecutionProgram.interpretedPremiseSupportSources[6]'(by decide +kernel)).program.equations[4]'(by decide +kernel),
@@ -73,11 +89,11 @@ private def loggedPriorMetadataEquations : List SpaceSemantics.Equation :=
     (RuleExecutionProgram.interpretedPremiseSupportSources[6]'(by decide +kernel)).program.equations[8]'(by decide +kernel),
     (RuleExecutionProgram.interpretedPremiseSupportSources[6]'(by decide +kernel)).program.equations[13]'(by decide +kernel)]
 
-private def loggedScopedMetadataDeclarations : List Atom :=
+def loggedScopedMetadataDeclarations : List Atom :=
   [RuleExecutionProgram.scopedProgram.declarations[0]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.declarations[1]'(by decide +kernel)]
 
-private def loggedPriorMetadataDeclarations : List Atom :=
+def loggedPriorMetadataDeclarations : List Atom :=
   [(RuleExecutionProgram.interpretedPremiseSupportSources[6]'(by decide +kernel)).program.declarations[2]'(by decide +kernel),
     (RuleExecutionProgram.interpretedPremiseSupportSources[6]'(by decide +kernel)).program.declarations[3]'(by decide +kernel),
     (RuleExecutionProgram.interpretedPremiseSupportSources[6]'(by decide +kernel)).program.declarations[4]'(by decide +kernel),
@@ -85,7 +101,7 @@ private def loggedPriorMetadataDeclarations : List Atom :=
     (RuleExecutionProgram.interpretedPremiseSupportSources[6]'(by decide +kernel)).program.declarations[8]'(by decide +kernel),
     (RuleExecutionProgram.interpretedPremiseSupportSources[6]'(by decide +kernel)).program.declarations[13]'(by decide +kernel)]
 
-private def loggedMetadataBase : Program where
+def loggedMetadataBase : Program where
   equations := loggedScopedMetadataEquations ++ loggedPriorMetadataEquations
   declarations := loggedScopedMetadataDeclarations ++ loggedPriorMetadataDeclarations
 

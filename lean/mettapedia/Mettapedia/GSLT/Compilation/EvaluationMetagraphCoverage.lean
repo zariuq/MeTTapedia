@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationMetagraphPublic
-import Mettapedia.GSLT.Compilation.EvaluationPublicCoverage
-import Mettapedia.GSLT.Compilation.EvaluationSourcePortTyping
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMetagraphPublic
+public import Mettapedia.GSLT.Compilation.EvaluationPublicCoverage
+public import Mettapedia.GSLT.Compilation.EvaluationSourcePortTyping
 
 /-! # Source admission for the two evaluator representations
 
@@ -8,6 +10,9 @@ The ordinary source conditions give an actual result of the public
 preparer before any query, target layout, heap or set of occurrences is
 supplied. A value query on source-typed terms can then be run against any occurrence
 of the source value in a finite shared heap. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

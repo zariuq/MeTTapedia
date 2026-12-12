@@ -9,7 +9,7 @@ reached by keeping the prefix before the first use and the suffix after the
 last. Both pieces use only the retained relation.
 -/
 
-public section
+@[expose] public section
 
 namespace Mettapedia.Logic.Relation
 

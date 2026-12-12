@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalModelHistory
-import Mettapedia.OSLF.Syntax.ModelPresheafExtraEventControl
-import Mettapedia.OSLF.Syntax.EventGraphModalTransport
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalModelHistory
+public import Mettapedia.OSLF.Syntax.ModelPresheafExtraEventControl
+public import Mettapedia.OSLF.Syntax.EventGraphModalTransport
 
 /-!
 # OSLF may-observations of contextual operational models
@@ -10,6 +12,9 @@ endpoint-image observation. Its ordinary model morphisms preserve generated
 may-observations in the forward direction. An authored no-rule monoid model
 with extra target firings shows that a converse would be false.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -84,23 +89,23 @@ namespace MonoidControl
 open Mettapedia.OSLF.Binding.MonoidEquationRung
 open Mettapedia.OSLF.Binding.ModelPresheafExtraEventControl
 
-private noncomputable abbrev A : BindingCloneAlgebra.Algebra sig :=
+protected noncomputable abbrev A : BindingCloneAlgebra.Algebra sig :=
   (FreeBindingEquationModel.presented monoidE).algebra
 
-private abbrev noRules : List (Rule sig metas) := []
+abbrev noRules : List (Rule sig metas) := []
 
 /-- At the authored monoid unit, adding lawful target evidence creates a
 may-success which the unique free-model interpretation cannot reflect. -/
 theorem added_event_not_reflected_by_diamond :
-    ∃ X : Base A,
-      ∃ first last : A.substitution.Carrier X.unop.context .element,
+    ∃ X : Base MonoidControl.A,
+      ∃ first last : MonoidControl.A.substitution.Carrier X.unop.context .element,
         gsltDiamond
           (theoryAt (modelEventGraph noRules fullModel) X)
           (fun candidate => candidate = ⟨.element, last⟩)
           ⟨.element, first⟩ ∧
         ¬ gsltDiamond
           (theoryAt (modelEventGraph noRules
-            (SubstitutionModel.free noRules A)) X)
+            (SubstitutionModel.free noRules MonoidControl.A)) X)
           (fun candidate => candidate = ⟨.element, last⟩)
           ⟨.element, first⟩ := by
   obtain ⟨X, first, last, targetStep, noSourceStep⟩ :=
@@ -114,7 +119,7 @@ theorem added_event_not_reflected_by_diamond :
     apply noSourceStep
     exact (gsltDiamond_singleton_iff_step
       (theoryAt (modelEventGraph noRules
-        (SubstitutionModel.free noRules A)) X)
+        (SubstitutionModel.free noRules MonoidControl.A)) X)
       ⟨.element, first⟩ ⟨.element, last⟩).1 may
 
 end MonoidControl

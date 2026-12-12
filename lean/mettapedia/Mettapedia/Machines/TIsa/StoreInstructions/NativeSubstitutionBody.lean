@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionChanged
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstCompound
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstitutionChanged
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSubstCompound
 
 /-!
 # One native iteration of term-graph substitution
@@ -9,6 +11,9 @@ application, or append a changed application. Each branch
 initializes exactly the next map entry. In particular, testing
 a child does not unfold the subgraph reachable from it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

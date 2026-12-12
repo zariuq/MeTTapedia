@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationLawShapes
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationLawShapes
 
 /-!
 # The canonical form with replication is complete
@@ -11,6 +13,9 @@ A chain of laws may pass through terms that are not object terms: a law of repli
 without reading its tail. Along a chain, terms keep their pending substitutions and their binding restrictions, and
 their object readings keep one canonical block (`equationEquiv_keeps`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -183,7 +188,7 @@ theorem restrictionsBind_of_typed {free : FreeTypeContext} (pattern : Pattern) :
           cases argumentsTyped with
           | cons representation _ _ rest =>
               cases rest
-              obtain ⟨inner, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
+              obtain ⟨label, inner, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
               rfl
         · exact bindsAt_of_ne isRestrict arguments
       · obtain ⟨argumentType, argumentTyped⟩ := argumentsHaveTypes_mem argumentsTyped argument inArguments

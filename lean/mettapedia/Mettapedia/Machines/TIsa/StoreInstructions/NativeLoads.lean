@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeWords
-import Mettapedia.Machines.TIsa.X86IndexedAddress
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeWords
+public import Mettapedia.Machines.TIsa.X86IndexedAddress
 
 /-!
 # Fetched loads from one resident frame
@@ -10,6 +12,9 @@ This packages the same placed loads as the individual store
 instruction fragments; the emitter contains only displacements
 and register choices, not the observed words.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -4,8 +4,11 @@
 For the linearization direction: Lean produces a CheckedExpr,
 erases it to RawTerm, serializes to JSON, and GF linearizes it.
 -/
+module
 
-import GFCore.Syntax
+public import GFCore.Syntax
+
+@[expose] public section
 
 namespace GFCore
 

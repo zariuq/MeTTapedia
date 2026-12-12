@@ -1,7 +1,9 @@
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalPrefixBridge
-import Mettapedia.Computability.KolmogorovComplexity.ContainmentRepair
-import Mettapedia.Computability.KolmogorovComplexity.EffectiveConditionalPrefixInterpreter
-import Mettapedia.UniversalAI.TimeBoundedAIXI.ProofEnumeration
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalPrefixBridge
+public import Mettapedia.Computability.KolmogorovComplexity.ContainmentRepair
+public import Mettapedia.Computability.KolmogorovComplexity.EffectiveConditionalPrefixInterpreter
+public import Mettapedia.UniversalAI.TimeBoundedAIXI.ProofEnumeration
 
 /-!
 # The effective boundary of universal prefix machines
@@ -23,6 +25,8 @@ an effective, indexed family of machines rather than over arbitrary functions.
 
 All proofs are kernel-checked and introduce no additional axioms.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.UniversalMachineBoundary
 

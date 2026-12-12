@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.StatementDataInteraction
+module
+
+public import Mettapedia.Languages.C11.StatementDataInteraction
 
 /-!
 # Independently judged scheduling histories and checked statement residuals
@@ -11,6 +13,9 @@ history. All finite histories of this profile have constructed concrete
 endpoints. Replay does not authenticate the initial world or grant ownership,
 external-effect delivery or publication authority.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

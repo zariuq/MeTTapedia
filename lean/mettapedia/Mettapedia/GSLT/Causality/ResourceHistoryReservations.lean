@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.ResourceNaturalPrices
-import Mettapedia.GSLT.Dynamics.LeaseReservations
+module
+
+public import Mettapedia.GSLT.Causality.ResourceNaturalPrices
+public import Mettapedia.GSLT.Dynamics.LeaseReservations
 
 /-!
 # Preaccepted resource histories and exact reservation refunds
@@ -10,6 +12,8 @@ both actual paid resource execution and the admitted grant/spend/refund
 execution. All prefixes remain valid; the final refund returns precisely the
 unused upper bound, without changing the spent account.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

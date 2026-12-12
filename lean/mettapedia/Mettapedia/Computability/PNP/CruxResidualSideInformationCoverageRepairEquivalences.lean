@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationCoverageRepairEquivalencesSpec
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationCoverageRepairEquivalencesSpec
 
 /-!
 # PNP residual-side-information repair-equivalence coverage proofs
@@ -7,6 +9,8 @@ The public repair-equivalence package is factored through named subcoverages:
 repair witnesses, visible-pair fiber imbalance, obstruction packages, and exact
 supported success.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

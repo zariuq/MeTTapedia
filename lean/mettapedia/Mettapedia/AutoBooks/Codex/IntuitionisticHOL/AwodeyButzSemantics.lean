@@ -1,7 +1,9 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzFullTyped
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzHigherOrderPointModelBridge
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Terms
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Sequent
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzFullTyped
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzHigherOrderPointModelBridge
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Terms
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Sequent
 
 /-!
 # Topological Semantics for HOL
@@ -44,6 +46,8 @@ No completeness theorem for the topological semantics is proved here.
 * Awodey-Butz (2000), "Topological Completeness for Higher-Order Logic"
 * Mac Lane-Moerdijk, "Sheaves in Geometry and Logic"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

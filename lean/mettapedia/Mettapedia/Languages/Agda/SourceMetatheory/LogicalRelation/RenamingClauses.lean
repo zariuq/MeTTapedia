@@ -1,6 +1,10 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PiIntroduction
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.PiIntroduction
 
 /-! Concrete renaming actions on the neutral and Kripke Pi clauses. -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification

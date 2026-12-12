@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Parsing.SortedCodecMetadataAdmission
+module
+
+public import Mettapedia.GSLT.Parsing.SortedCodecMetadataAdmission
+import all Init.Data.Repr
 
 /-!
 # Finite metadata admission controls
@@ -7,6 +10,9 @@ The fixtures use token spelling nodes, explicit precedence-category aliases,
 ordered list flattening, and auxiliary profile events. They instantiate the
 generic metadata boundary, not the native C parser or a byte importer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

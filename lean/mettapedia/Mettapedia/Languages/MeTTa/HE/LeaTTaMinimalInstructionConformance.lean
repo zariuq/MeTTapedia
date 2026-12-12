@@ -1,9 +1,15 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
-import Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
-import Mettapedia.Languages.MeTTa.HE.LeaTTaMinimalControlReturn
-import Mettapedia.Languages.MeTTa.HE.LeaTTaMinimalControlUnify
-import Mettapedia.Languages.MeTTa.HE.LeaTTaBindingMaterialization
-import Mettapedia.Languages.MeTTa.HE.LeaTTaScopedQuery
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaMinimalControlReturn
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaMinimalControlUnify
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaBindingMaterialization
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaScopedQuery
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+import all Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -864,7 +870,7 @@ theorem cons_chain_function_completion {caller : Option Atom}
 
 /-! ## Open operands and primitive fault controls -/
 
-private def primitiveControlBindings : Metta.Bindings := [.val "bound" (.sym "answer")]
+def primitiveControlBindings : Metta.Bindings := [.val "bound" (.sym "answer")]
 
 private theorem primitiveControl_paired :
     ScopedEquationQuery.BindingInvariant
@@ -1816,8 +1822,8 @@ theorem CoveredControlDerivation.invocation_completed {bindings output : Binding
 
 namespace RetainedControls
 
-private def returned : Atom := .expression [.symbol "return", .symbol "A"]
-private def nested : Atom :=
+def returned : Atom := .expression [.symbol "return", .symbol "A"]
+def nested : Atom :=
   .expression [.symbol "chain", .expression [.symbol "function", returned], .var "x",
     .expression [.symbol "chain", .expression [.symbol "cons-atom", .var "x", .expression []], .var "ys",
       .expression [.symbol "return", .var "ys"]]]
@@ -1958,16 +1964,16 @@ end RetainedControls
 
 
 namespace RetainedBindingControls
-private def reuseTemplate (name : String) : Atom :=
+def reuseTemplate (name : String) : Atom :=
   .expression [.symbol "cons-atom", .symbol "return",
     .expression [.expression [.symbol "pair", .var name, .var name]]]
-private def reuseBody (name : String) : Atom :=
+def reuseBody (name : String) : Atom :=
   .expression [.symbol "unify", .var name, .symbol "A", reuseTemplate name,
     .expression [.symbol "return", .symbol "refused"]]
-private def reused : Atom := .expression [.symbol "pair", .symbol "A", .symbol "A"]
-private def normalizedTemplate : Atom :=
+def reused : Atom := .expression [.symbol "pair", .symbol "A", .symbol "A"]
+def normalizedTemplate : Atom :=
   .expression [.symbol "cons-atom", .symbol "return", .expression [reused]]
-private def reuseNested (name : String) : Atom :=
+def reuseNested (name : String) : Atom :=
   .expression [.symbol "chain", .expression [.symbol "function", reuseBody name], .var "pair-result",
     .expression [.symbol "return", .var "pair-result"]]
 
@@ -1979,7 +1985,7 @@ theorem binding_reuse_body {bindings output : Bindings} (name : String)
     CoveredControlDerivation bindings .body (some (.expression [.symbol "function", reuseBody name]))
       (reuseBody name) (.expression [.symbol "return", reused]) output true := by
   obtain ⟨matched, matching, merging⟩ := candidate
-  have satisfiable : ∃ valuation, TypeBindingSatisfied valuation output := merging.2
+  have satisfiable : ∃ valuation, TypeBindingSatisfied valuation output := merging.model
   have fixed : ∀ valuation, TypeBindingSatisfied valuation output → valuation name = .symbol "A" := by
     intro valuation modelSatisfied
     have split := (merging.solutions valuation).mp modelSatisfied
@@ -2016,7 +2022,7 @@ theorem binding_reuse_nested_body {bindings output : Bindings} (name : String)
     CoveredControlDerivation bindings .body (some (.expression [.symbol "function", reuseNested name]))
       (reuseNested name) (.expression [.symbol "return", reused]) output true := by
   have model : ∃ valuation, TypeBindingSatisfied valuation output :=
-    candidate.choose_spec.2.2
+    candidate.choose_spec.2.model
   have pairMaterialized : BindingMaterializationRel output reused reused :=
     (BindingMaterializationRel.closed_iff _ _ _ (by rfl)).mpr ⟨rfl, model⟩
   have returnedMaterialized : BindingMaterializationRel output
@@ -2053,10 +2059,10 @@ theorem binding_reuse_nested_completed {bindings output : Bindings} {native : Me
     Metta.Bindings.resolveAtom, emptyA,
     show ((.expr [.sym "pair", .sym "A", .sym "A"] : Metta.Atom) != .sym "Empty") = true by decide] using ran
 
-private def incoming : Bindings := Bindings.empty.assign "caller" (.symbol "kept")
-private def selected : Bindings := Bindings.empty.assign "x" (.symbol "A")
-private def reached : Bindings := selected.assign "caller" (.symbol "kept")
-private def nativeIncoming : Metta.Bindings := [.val "caller" (.sym "kept")]
+def incoming : Bindings := Bindings.empty.assign "caller" (.symbol "kept")
+def selected : Bindings := Bindings.empty.assign "x" (.symbol "A")
+def reached : Bindings := selected.assign "caller" (.symbol "kept")
+def nativeIncoming : Metta.Bindings := [.val "caller" (.sym "kept")]
 private def environment := MinEnv.ofAtomsGT [] Metta.Builtins.table
 
 /-- The composed positive witness obtains its unifier from an actual
@@ -2066,7 +2072,14 @@ theorem reuse_candidate : Spec.Eval.Steps.UnifyCandidateRel (.var "x") (.symbol 
   · apply Spec.Match.Merge.MatchRel.varNonVar (by rfl)
     exact Spec.Match.Merge.semanticLoopFree_single_assignment
       (by intro occurs; cases occurs)
-  · apply Spec.Bindings.ScopeObservation.LogicalMergeRel.append_of_common_model
+  · refine ⟨?_, fun key target member => ?_⟩
+    swap
+    · have shape : reached.assignments =
+          [("x", .symbol "A"), ("caller", .symbol "kept")] := by
+        decide +kernel
+      rw [shape] at member
+      simp at member
+    apply Spec.Bindings.ScopeObservation.LogicalMergeRel.append_of_common_model
     let valuation : String → Atom :=
       fun name => if name = "x" then .symbol "A" else .symbol "kept"
     refine ⟨valuation, ?_, ?_⟩
@@ -2123,7 +2136,7 @@ private def loaded := functionConfiguration 30 St.init [] (reuseNested "x") nati
 #guard ((machine environment).continueRun 30 ((machine environment).run 2 loaded)).1 ==
   ((machine environment).run 32 loaded).1
 
-private def incompatible : Bindings := incoming.assign "x" (.symbol "B")
+def incompatible : Bindings := incoming.assign "x" (.symbol "B")
 private def incompatibleNative : Metta.Bindings :=
   [.val "x" (.sym "B"), .val "caller" (.sym "kept")]
 
@@ -2280,3 +2293,5 @@ theorem queryWork_function_invocation
     simpa only [functionConfiguration, ← item] using ran
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaScopedQuery
+
+end

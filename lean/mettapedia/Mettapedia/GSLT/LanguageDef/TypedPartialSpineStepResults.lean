@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TypedPartialSpineRecovery
-import Mettapedia.GSLT.LanguageDef.TypedFullSpineStepResults
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedPartialSpineRecovery
+public import Mettapedia.GSLT.LanguageDef.TypedFullSpineStepResults
 
 /-!
 # Typed binder-local step results on partial occurrence spines
@@ -10,6 +12,9 @@ partial variable spine, the actual matcher either rejects a dependency on an
 omitted binder or stores a value of the declared sort. No separate support
 assumption is needed: successful recovery supplies it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

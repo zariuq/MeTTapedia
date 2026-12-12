@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualConstructorReadout
-import Mettapedia.TypeTheory.ContextualLogicalMorphism
-import Mettapedia.TypeTheory.ContextualCwfUniverseTypeLift
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualConstructorReadout
+public import Mettapedia.TypeTheory.ContextualLogicalMorphism
+public import Mettapedia.TypeTheory.ContextualCwfUniverseTypeLift
 
 /-!
 # Logical constructor preservation by contextual interpretation
@@ -10,6 +12,9 @@ classes and their complete sections. The selected source annotations are
 retyped through the earned contextual extension comparison. The resulting
 capabilities concern the actual constructed contextual morphism.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

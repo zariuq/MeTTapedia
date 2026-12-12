@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Basic
-import Lean.Elab.Tactic.Omega
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Cardinality intervals for completed finite answer streams
@@ -14,6 +17,8 @@ boundness of an answer's variables. In particular, collection has one answer
 only after its producer completes. Equal answer values remain occurrences.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.AnswerCardinality
@@ -24,7 +29,8 @@ inductive Grade where
   | optional
   | nonempty
   | any
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.AnswerCardinality.Grade
 
 open Grade
 
@@ -103,7 +109,8 @@ retains its supplied fallback value only when no rule applies. -/
 inductive NoRulePolicy where
   | noAnswers
   | retainFallback
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.AnswerCardinality.NoRulePolicy
 
 def observeRuleBodies {A : Type*} (policy : NoRulePolicy) (fallback : A)
     (bodies : List (List A)) : List A :=

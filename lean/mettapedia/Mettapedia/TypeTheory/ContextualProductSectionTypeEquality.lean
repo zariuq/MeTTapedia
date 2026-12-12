@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualProductSections
+module
+
+public import Mettapedia.TypeTheory.ContextualProductSections
 
 /-!
 # Generic dependent bodies under equal source type presentations
@@ -7,6 +9,8 @@ Actual equal domains and dependent codomains transport the complete
 generic-variable body of a source function. Equality of decoded families
 alone is not used to identify distinct source type presentations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

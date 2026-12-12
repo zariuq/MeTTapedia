@@ -1,6 +1,8 @@
-import Mathlib.Data.List.Sort
-import Mettapedia.GSLT.LanguageDef.Pure.BetaAtomicRoot
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Dynamics
+module
+
+public import Mathlib.Data.List.Sort
+public import Mettapedia.GSLT.LanguageDef.Pure.BetaAtomicRoot
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Dynamics
 
 /-!
 # Typed registers and sealed-interface inheritance
@@ -14,6 +16,8 @@ theorems apply for every parameter value, gate value, and recurrence depth.
 The register and trust results are architectural.  They make no linear or
 nonlinear neural-network training claim.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

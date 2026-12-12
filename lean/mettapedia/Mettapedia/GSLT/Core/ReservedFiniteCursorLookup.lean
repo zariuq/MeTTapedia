@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.FiniteOccurrenceLookup
-import Mettapedia.GSLT.Core.OperationalRealizationOSLF
+module
+
+public import Mettapedia.GSLT.Core.FiniteOccurrenceLookup
+public import Mettapedia.GSLT.Core.OperationalRealizationOSLF
 
 /-!
 # Reserved finite cursor lookup
@@ -14,6 +16,9 @@ nonzero reserve licenses further representation edges but cannot turn them
 into live values.  The construction is independent of any atom syntax or
 proof language.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

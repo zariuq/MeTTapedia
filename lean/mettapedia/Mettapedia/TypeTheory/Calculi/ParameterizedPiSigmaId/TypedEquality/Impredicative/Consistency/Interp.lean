@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Substitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Substitution
 
 /-!
 # The interpretation of types
@@ -27,6 +29,8 @@ terms or none. The model's reduction does not decode `holds`: in the model
 `holds c` is rigid and means the truth of `c`. That the decoding equations of
 the package hold in the model is a theorem about these partial equivalences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

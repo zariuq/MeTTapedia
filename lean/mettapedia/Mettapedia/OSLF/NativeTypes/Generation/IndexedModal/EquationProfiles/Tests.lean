@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.Frontier
-import Mettapedia.OSLF.StructuralModal.EquationInvariance
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.Frontier
+public import Mettapedia.OSLF.StructuralModal.EquationInvariance
 
 /-!
 # Executable invariant target classifiers
@@ -10,6 +12,9 @@ normalizer alone need not decide any additional authored equation. The
 structural-modal adapter uses the framework's proved invariant reading rather
 than assuming that raw constructor observations descend.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

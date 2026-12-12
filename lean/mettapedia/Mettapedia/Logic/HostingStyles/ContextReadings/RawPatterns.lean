@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.ContextReadings.PresentedReadings
+module
+
+public import Mettapedia.Logic.HostingStyles.ContextReadings.PresentedReadings
 
 /-!
 # The existing cartesian construction, and what it does not sort
@@ -31,6 +33,9 @@ What makes filling respect the static equivalence without any sorting is that
 the equivalence on patterns is a congruence for every pattern former
 (`equationEquiv_fill_multi`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

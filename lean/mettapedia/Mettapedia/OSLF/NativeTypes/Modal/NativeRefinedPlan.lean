@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentPlan
+module
+
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentPlan
 
 /-!
 # Proof-directed computational normalization of admitted recursive plans
@@ -8,6 +10,9 @@ The resulting plan is equal to the original generic refinement. Keeping the
 branch selected explicitly avoids transporting dependent catalogue indices
 through a run-time conditional during finite certificate computations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

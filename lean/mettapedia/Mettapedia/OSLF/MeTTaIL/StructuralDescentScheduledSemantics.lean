@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledExecution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledExecution
 
 /-!
 # Independent semantics of structurally bounded continuations
@@ -7,6 +9,9 @@ Suspended work denotes the original relational derivations, restricted only
 by the retained recursion depth. Continuations retain independent premise,
 quantifier, matcher, typing and reduct witnesses.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

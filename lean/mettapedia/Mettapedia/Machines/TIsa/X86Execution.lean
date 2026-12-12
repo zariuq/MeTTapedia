@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86Arithmetic
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.Machines.TIsa.X86Arithmetic
+public import Mathlib.Logic.Relation
 
 /-!
 # Concrete state frames and fetched instruction composition
@@ -12,6 +14,9 @@ construct the next input window without an execution hypothesis.
 Step is the original fetch/decode/execute function's successful result;
 Steps uses the existing reflexive-transitive closure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -205,7 +210,7 @@ theorem three_steps_deterministic [MemoryPrimitives] [OtherOpcodeHandlers] [Vect
 
 namespace Controls
 
-private def before : State :=
+def before : State :=
   ⟨((∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false).insert .rax (0#64),
     (), ∅, (), 0, #[]⟩
 
@@ -222,7 +227,7 @@ theorem omitted_write_refused : ¬RegisterFrame ∅ before (put before 0 (1#64))
   rw [original] at same
   exact (by decide : (1#64) ≠ (0#64)) (Option.some.inj same)
 
-private def corrupted : State := { before with regs := before.regs.insert .ms_reg true }
+def corrupted : State := { before with regs := before.regs.insert .ms_reg true }
 
 theorem changed_control_refused : ¬DataFrame before corrupted := by
   intro frame

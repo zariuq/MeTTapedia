@@ -1,9 +1,17 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilPublicationSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilMixedControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedInsertionPairControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilPublicationSource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilPublicationSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilMixedControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilMixedControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedInsertionPairControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedInsertionPairControls
 
 /-! Source publication to separate and aliased targets, pause/resume, and
 an unavailable second handle after the first write has already occurred. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

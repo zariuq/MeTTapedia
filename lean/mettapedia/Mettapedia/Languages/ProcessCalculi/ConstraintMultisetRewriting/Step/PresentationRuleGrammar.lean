@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationRulePayloads
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationRulePayloads
 
 /-! # Authored construction routes for rules and occurrence data
 
@@ -6,6 +8,9 @@ All constructor positions belong to the `Tcalc.Syntax` compilation. The generic
 grammar algebra supplies tokens and source derivations; independent codecs
 recover the existing calculus records from the resulting syntax trees.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

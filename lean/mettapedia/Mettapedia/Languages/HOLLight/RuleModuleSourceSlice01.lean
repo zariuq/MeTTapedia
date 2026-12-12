@@ -1,5 +1,9 @@
-import Mettapedia.Languages.HOLLight.RuleModuleSourceDefs
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridgeTactic
+module
+
+public import Mettapedia.Languages.HOLLight.RuleModuleSourceDefs
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridgeTactic
+
+@[expose] public section
 
 /-!
 # Source-Bound Soundness — Slice 01 (Rows 0–72: Data, Strings, Numerals, ID Sets)
@@ -43,7 +47,7 @@ theorem slice01_rows_sound :
     HLVal.asBNat?_eq_some, HLVal.asBNat?_bnat,
     HLVal.asIds?_eq_some, HLVal.asIds?_ids,
     flNot, Ord.then, RuleModulePrimitives.ordIsEq, cmpFlag, nibBits, cmpNib, cmpByte,
-    cmpStr_ncons_ncons, cmpStr, cmpStrK, strEq, strPrime,
+    cmpStr_ncons_ncons, cmpStrK_cases, cmpStr, cmpStrK, strEq, strPrime,
     ssMem_cons, ssMem, ssMemK, natInc, cmpNat,
     idsMerge_cons_cons, idsMerge, idsMergeK, idsSet, idsCount,
     idsEq_cons_cons, idsEq, idsEqK
@@ -52,3 +56,5 @@ theorem slice01_rows_sound :
 #print axioms slice01_rows_sound
 
 end Mettapedia.Languages.HOLLight.RuleModuleSourceSlice01
+
+end

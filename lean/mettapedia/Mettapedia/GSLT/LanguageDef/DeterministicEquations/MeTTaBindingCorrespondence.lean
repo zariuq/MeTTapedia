@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaPatternCorrespondence
-import Mettapedia.Languages.MeTTa.HE.BindingComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaPatternCorrespondence
+public import Mettapedia.Languages.MeTTa.HE.BindingComposition
 
 /-!
 # Reading the bindings produced by emitted patterns
@@ -10,6 +12,9 @@ its encoded source value, including the source environment's first-occurrence
 lookup convention. This is a lookup law; evaluation of generated bodies is a
 separate obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

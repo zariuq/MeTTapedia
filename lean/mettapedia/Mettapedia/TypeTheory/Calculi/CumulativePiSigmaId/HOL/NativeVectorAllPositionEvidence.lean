@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllExistence
-import Mettapedia.Logic.HOL.IndexedVectorPredicateLifting
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllExistence
+public import Mettapedia.Logic.HOL.IndexedVectorPredicateLifting
 
 /-!
 # Actual All existence from evidence at every vector position
@@ -9,6 +11,9 @@ open vector. Relational lifting derives the witnessed vector predicate, which
 feeds the existing All producer. The original source child-array correspondence
 is a separate obligation; primitive computation laws enter only production.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

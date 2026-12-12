@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Presentations
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.StepSource
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.Presentations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.StepSource
 
 /-!
 # The separation, instantiated, and the translations that show it is not vacuous
@@ -59,6 +61,9 @@ reduction of every rho rule set is closed beside (`rho_closedBeside`). `no_react
 (`no_reaction_is_absence_instance`, `rho_step_not_join_sensitive_instance`); `parClosed_not_absence`
 is the same argument at `parClosed_iff`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

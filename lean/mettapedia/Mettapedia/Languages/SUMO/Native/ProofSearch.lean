@@ -1,5 +1,7 @@
-import Mettapedia.Languages.SUMO.Native.Checker
-import Mettapedia.GSLT.Core.GSLT
+module
+
+public import Mettapedia.Languages.SUMO.Native.Checker
+public import Mettapedia.GSLT.Core.GSLT
 
 /-!
 # Native SUMO proof search as a GSLT
@@ -13,6 +15,9 @@ Because sequents package their ordinary-variable and exact-row scopes, one
 proof-search state may contain obligations at different binder depths.  This
 is required by the native quantifier rules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

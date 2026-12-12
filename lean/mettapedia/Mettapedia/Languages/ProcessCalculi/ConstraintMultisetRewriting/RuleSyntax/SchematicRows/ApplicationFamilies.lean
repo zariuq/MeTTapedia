@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationOneStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationProtectedRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationOneStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationProtectedRuns
 
 /-!
 # One actual application retains its whole compatible result family
@@ -12,6 +14,9 @@ therefore give the same family, not merely one chosen output value.
 These are laws of the existing prepared machine. They do not replace an
 execution with an abstract consequence set or choose a scheduling default.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

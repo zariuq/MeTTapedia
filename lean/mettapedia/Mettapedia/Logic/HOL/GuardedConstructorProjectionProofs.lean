@@ -1,4 +1,7 @@
-import Mettapedia.Logic.HOL.GuardedConstructorProjections
+module
+
+public import Mettapedia.Logic.HOL.Syntax.SubstitutionExtension
+public import Mettapedia.Logic.HOL.GuardedConstructorProjections
 
 /-!
 # Retained computation of guarded constructor projections
@@ -9,6 +12,9 @@ has been recovered. Selection then yields the original second or third
 field. Every proof retains the supplied guard and selection principle.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
@@ -18,17 +24,8 @@ universe u v
 variable {Base : Type u} {Const : Ty Base → Type v} {Γ : Ctx Base}
     {first second third carrier : Ty Base} {Δ : List (Formula Const Γ)}
 
-private theorem subst_vars {type : Ty Base} (term : Term Const Γ type) :
+theorem subst_vars {type : Ty Base} (term : Term Const Γ type) :
     subst (fun {σ} (index : Var Γ σ) => Term.var index) term = term := subst_id term
-
-private theorem subst_drop_shift {α type : Ty Base} (value : Term Const Γ α) (term : Term Const Γ type) :
-    subst (Subst.comp (Subst.single value) (fun index => Term.var (.vs index))) term = term := by
-  have identity : (Subst.comp (Subst.single value) (fun index => Term.var (.vs index)) : Subst Const Γ Γ) =
-      (fun {type} (index : Var Γ type) => Term.var index) := by
-    funext type index
-    rfl
-  rw [identity]
-  exact subst_id term
 
 def specialize (constructor : Term Const Γ (Constructor first second third carrier))
     (domain : Term Const Γ (Admission first second third))

@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxPrintInverse
-import Mettapedia.GSLT.Parsing.LanguageDefScalarUnicode
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxPrintInverse
+public import Mettapedia.GSLT.Parsing.LanguageDefScalarUnicode
 
 /-! Text-level inverse of the shared syntax printer, including exact Unicode
 transport. The recovered tree is a source derivation, not merely a tree that
 the constructor projector happens to accept. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

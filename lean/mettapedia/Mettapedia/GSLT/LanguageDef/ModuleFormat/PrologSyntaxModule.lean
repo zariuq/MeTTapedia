@@ -1,8 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.PrologSyntax
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.PrologSyntax
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.PrologSyntax
+public import Mettapedia.Logic.Prolog.ReaderProfile
+public meta import Mettapedia.Logic.Prolog.ReaderProfile
 
 /-! Shared grammar plus separate ISO/SWI module profiles, emitted through
 the ordinary module printer. Configuration is retained as an authored data
 reply; no new module envelope or parser ABI is introduced. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -26,15 +34,15 @@ def profileData (profile : Profile) : Pattern := .apply "PrologReaderProfileV1" 
   atom (toString profile.zeroArityCompounds), atom (toString profile.digitSeparators),
   list (profile.operators.map fun op => .apply "Operator" [atom op.name, atom (toString op.priority.value), atom (fixity op.specifier)])]
 
-private def quote? (data : Pattern) : Option QuotedText := match SourceSyntax.string? data with
+def quote? (data : Pattern) : Option QuotedText := match SourceSyntax.string? data with
   | some "atom" => some .atom | some "chars" => some .chars
   | some "codes" => some .codes | some "string" => some .string | _ => none
-private def fixity? (data : Pattern) : Option Specifier := match SourceSyntax.string? data with
+def fixity? (data : Pattern) : Option Specifier := match SourceSyntax.string? data with
   | some "fx" => some .fx | some "fy" => some .fy | some "xf" => some .xf | some "yf" => some .yf
   | some "xfx" => some .xfx | some "xfy" => some .xfy | some "yfx" => some .yfx | _ => none
-private def bool? (data : Pattern) : Option Bool := match SourceSyntax.string? data with
+def bool? (data : Pattern) : Option Bool := match SourceSyntax.string? data with
   | some "true" => some true | some "false" => some false | _ => none
-private def operator? : Pattern → Option Declaration
+def operator? : Pattern → Option Declaration
   | .apply "Operator" [name, priority, specifier] => do
       let name ← SourceSyntax.string? name
       let p ← (SourceSyntax.string? priority).bind String.toNat?
@@ -44,9 +52,9 @@ private def operator? : Pattern → Option Declaration
       else none
   | _ => none
 
-private def dialect? (data : Pattern) : Option Dialect := match SourceSyntax.string? data with
+def dialect? (data : Pattern) : Option Dialect := match SourceSyntax.string? data with
   | some "iso" => some .iso | some "swi" => some .swi | _ => none
-private def back? : Pattern → Option (Option QuotedText)
+def back? : Pattern → Option (Option QuotedText)
   | .apply "none" [] => some none | .apply "some" [q] => some <$> quote? q | _ => none
 
 def readProfile? : Pattern → Option Profile
@@ -97,7 +105,7 @@ theorem profile_roundtrip (profile : Profile) : readProfile? (profileData profil
     bool_roundtrip, operators_roundtrip]
   rfl
 
-private def constructors : Pattern → List (String × Nat)
+def constructors : Pattern → List (String × Nat)
   | .apply label args => (label,args.length) :: args.flatMap constructors
   | _ => []
 

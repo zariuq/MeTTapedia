@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.RelocatedCertificateInsertion
-import Mettapedia.Languages.HOLLight.ChronologicalDriver
+module
+
+public import Mettapedia.Languages.HOLLight.RelocatedCertificateInsertion
+public import Mettapedia.Languages.HOLLight.ChronologicalDriver
 
 /-!
 # Controller extensions and the original physical block path
@@ -13,6 +15,9 @@ retain their original addresses and remain independently kernel-checkable.
 This is a block-operation correspondence. Realizing the task scheduler and
 installing every updated physical cache are further driver obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.HOLLight.ChronologicalBlockCorrespondence

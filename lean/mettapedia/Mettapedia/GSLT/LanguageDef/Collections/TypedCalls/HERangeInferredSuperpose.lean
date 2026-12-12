@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredIfSource
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSuperposeSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredIfSource
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSuperposeSource
 
 /-!
 # Inferred superpose entry and ordered recursive-child returns
@@ -8,6 +10,8 @@ The tuple operand is admitted and delivered as held expression data. Its
 elements are evaluated only by the existing native return continuation,
 under Undefined and with one source derivation per emitted occurrence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

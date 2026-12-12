@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.FiniteConstructorGuardProofs
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorGuardProofs
 
 /-!
 # Data restrictions in constructor-image predicates
@@ -8,6 +10,8 @@ This supports proper subcarriers and index conditions without identifying all
 ambient HOL values with source values. Introduction consumes an actual proof
 of the data predicate and retains the generated equality and existential steps.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

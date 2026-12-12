@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.BindingResponses
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingModalDiagram
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.BindingResponses
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingModalDiagram
 
 /-!
 # Dependent target conditions on original scoped responses
@@ -9,6 +11,9 @@ matched values and ordered relies. Its target value is the original
 receipt's specified RHS. Pairing those natural readouts supplies the event
 predicate used by the future-sensitive universal response classifier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

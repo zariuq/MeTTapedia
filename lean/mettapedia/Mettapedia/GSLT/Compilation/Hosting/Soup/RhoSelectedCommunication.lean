@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoOccurrenceAlignment
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoOccurrenceAlignment
 
 /-! # The selected participants of compiled ρ communication
 A physical choice is its two taken occurrences, not the fresh identifier
 of its result, its grounding proof, or its target bag. The direct reader
 addresses both participants in the original (unerased) source. -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.Hosting.Soup.RhoOccurrenceAlignment
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.ScopedPattern

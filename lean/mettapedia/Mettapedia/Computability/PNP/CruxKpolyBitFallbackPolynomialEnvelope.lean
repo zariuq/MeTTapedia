@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxKpolyBitFallbackRadiusCover
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyBitFallbackRadiusCover
 
 /-!
 # PNP `Kpoly` bit-fallback polynomial-envelope anchors
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.CruxKpolyBitFallbackRadiusCover
 This module packages coarse polynomial support envelopes and additive bit-budget
 consequences for bit-coded bounded-sample fallback endpoints.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

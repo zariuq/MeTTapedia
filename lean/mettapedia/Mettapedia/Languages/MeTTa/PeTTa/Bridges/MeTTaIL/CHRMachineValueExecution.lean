@@ -1,9 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachineExecution
-import Mettapedia.Languages.CHR.MachineMatching
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachineExecution
+public import Mettapedia.Languages.CHR.MachineMatching
 
 /-! The CHR machine source executes as `Mettapedia.Languages.CHR.Machine`:
 values, terms, environments, lookup, matching and instantiation. Integers
 are integers, atoms are strings, tuples are `(ChrTuple values)`. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

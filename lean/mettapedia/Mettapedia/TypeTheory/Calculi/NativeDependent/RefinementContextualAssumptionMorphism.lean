@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPredicateMorphism
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPredicateMorphism
 
 /-!
 # Assumption inclusions under contextual interpretation
@@ -7,6 +9,9 @@ The independently evaluated substitution of an authored assumption inclusion
 is the supplied target inclusion. The comparison uses every retained variable
 of the mixed scope, including variables preceding assumption binders.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

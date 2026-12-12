@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualTypeOperations
+module
+
+public import Mettapedia.TypeTheory.ContextualTypeOperations
 
 /-!
 # Raw fixed-left-endpoint contextual identity elimination
@@ -14,6 +16,8 @@ interfaces requires additional motive-abstraction structure. The operation,
 its context maps and its laws remain separate. Strict substitution predicates
 describe equality-based representatives, not all equivalence-based models.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

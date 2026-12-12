@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCallGraphSafety
-import Mettapedia.Machines.ReadOnlyQueryRelation
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCallGraphSafety
+public import Mettapedia.Machines.ReadOnlyQueryRelation
 
 /-!
 # Continuation-wise world relation for adaptive type plans
@@ -10,6 +12,9 @@ service whose repeated reads allocate different type-variable instances.
 Unification is compared at each reached formal with its actual accumulated
 substitution; normalization is compared only on resource-free returned types.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

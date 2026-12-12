@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # Composition in an interaction category as a language definition
@@ -22,6 +24,9 @@ first process is the left action of the second:
 
 Interface actions are unary numerals of their own sort.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -16,7 +16,12 @@ Main exports:
   NestedCallReady.pushDetailed,
   NestedCallReady.pushTwice
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallChainBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallChainBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologNestedCallReadyBridge
 

@@ -1,6 +1,8 @@
-import Mettapedia.KR.ConceptOntology.Formation
-import Mettapedia.ProbabilityTheory.BayesianInference.SufficientFiltering
-import Mettapedia.Cybernetics.ApproximateAdequacy.AdaptiveSemantics
+module
+
+public import Mettapedia.KR.ConceptOntology.Formation
+public import Mettapedia.ProbabilityTheory.BayesianInference.SufficientFiltering
+public import Mettapedia.Cybernetics.ApproximateAdequacy.AdaptiveSemantics
 
 /-!
 # Formed concept observations and sufficient stochastic representations
@@ -11,6 +13,8 @@ not assumed to partition the state space. Only realizable signatures are used
 as abstract states. The compressed dynamics is the existing aggregated kernel,
 with its prediction and filtering laws conditional on strong lumpability.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptOntology.StochasticSufficiency
 
@@ -35,7 +39,7 @@ theorem signature_eq_iff (meaning : K → DualConcept Obj Attr) (first second : 
   simp only [signature, funext_iff, decide_eq_decide]
 
 /-- The carrier excludes unrealizable combinations of concept memberships. -/
-abbrev ConceptState (meaning : K → DualConcept Obj Attr) := Set.range (signature meaning)
+noncomputable abbrev ConceptState (meaning : K → DualConcept Obj Attr) := Set.range (signature meaning)
 
 noncomputable instance conceptStateFintype (meaning : K → DualConcept Obj Attr) :
     Fintype (ConceptState meaning) := by
@@ -155,7 +159,6 @@ theorem membership_distinguishes : signature meaning (0 : Fin 3) ≠ signature m
   intro same
   have at_true := congrArg (fun f : Bool → Bool => f true) same
   norm_num [signature, meaning] at at_true
-  exact (by decide : (0 : Fin 3) ≠ 2) at_true
 
 end OverlapControl
 

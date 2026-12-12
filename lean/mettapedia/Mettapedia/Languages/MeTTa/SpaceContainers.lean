@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.SpaceQueryPolicy
-import Mathlib.Data.PFunctor.Univariate.Basic
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Data.Fintype.Perm
-import Mathlib.Algebra.Group.Subgroup.Basic
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceQueryPolicy
+public import Mathlib.Data.PFunctor.Univariate.Basic
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.Fintype.Perm
+public import Mathlib.Algebra.Group.Subgroup.Basic
 
 /-!
 # Containers: shapes, positions, and the two views of a data structure
@@ -41,6 +43,9 @@ lists of different lengths, so no family of position permutations produces it
 (`Controls.dedup_not_positional`). A set is reached by a different insertion
 discipline, not by forgetting positions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

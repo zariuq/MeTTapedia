@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.Hosting
-import Mettapedia.Data.Fin.OptionSequence
-import Mathlib.Data.Fintype.Pi
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicSchema
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.Hosting
+public import Mettapedia.Data.Fin.OptionSequence
+public import Mathlib.Data.Fintype.Pi
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicSchema
 
 /-! # Recovering a dependent rule instance from its observed source
 
@@ -10,6 +12,9 @@ binder, a value can leave that binder only if weakening it again recovers
 the term. Substitution checks all repeated occurrences and the full source.
 Typing and conversion certificates are still checked by the dependent host.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.DependentSignatures.Matching
 
@@ -40,7 +45,7 @@ theorem filler_independent [DecidableEq H] (a b : Tm H m) (t : Tm H (m+1)) :
   intro u
   rw [strengthen_iff, strengthen_iff]
 
-private def lower [DecidableEq H] (t : Tm H (m+1)) : Option (Tm H m) :=
+def lower [DecidableEq H] (t : Tm H (m+1)) : Option (Tm H m) :=
   strengthenWith (.lam (.var 0)) t
 
 /-- Read every occurrence of one slot, distinguishing local binders from

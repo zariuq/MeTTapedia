@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleCardinality
-import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleUniformSection
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostAdvantageVisiblePair
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostSupportedPackagesCore
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleCardinality
+public import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleUniformSection
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostAdvantageVisiblePair
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostSupportedPackagesCore
 
 /-!
 # Kpoly support-surjectivity and weakness boundary
@@ -13,6 +15,8 @@ exact-visible input.  On the weakness side, positive advantage over an
 invariant base is equivalent to supported side information that resolves the
 relevant pairs.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.HostChoiceContextualPresheafAmbient
+module
+
+public import Mettapedia.TypeTheory.HostChoiceContextualPresheafAmbient
 
 /-!
 # A proved optional fixed-successor presheaf profile
@@ -15,6 +17,9 @@ subobjects and the full future power construction retain the full host
 propositional powerset strength. The profile is a comparison model; it does
 not select a native foundation or assert an internal choice law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

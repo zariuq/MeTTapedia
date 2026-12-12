@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.PrimalDualStability
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.PrimalDualStability
 
 /-!
 # Local amortized initialization for nonlinear credit solvers
@@ -11,6 +13,8 @@ give finite-step initializer bounds, local fixed-point uniqueness, and a
 residual-based stopping rule without promoting a local linearization to a
 global statement.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

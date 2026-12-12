@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionItemDeclarations
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionItemStatements
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionItemDirectives
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionItemDeclarations
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionItemStatements
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionItemDirectives
 
 /-! Exhaustive statement compilation over the five authored item rules.
 Every source item is read against an explicit, ordered program suffix. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

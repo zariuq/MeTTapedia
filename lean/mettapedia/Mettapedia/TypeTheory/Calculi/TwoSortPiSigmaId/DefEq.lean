@@ -1,6 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Confluence
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Parallel
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.Typing
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Confluence
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Parallel
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.Typing
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId
 

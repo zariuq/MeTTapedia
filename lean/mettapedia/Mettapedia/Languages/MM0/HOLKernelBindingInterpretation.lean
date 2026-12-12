@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.HOLKernelProofReadbackCore
-import Mettapedia.Languages.MM0.HOLKernelBindingRules
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelProofReadbackCore
+public import Mettapedia.Languages.MM0.HOLKernelBindingRules
 
 /-!
 # Context-changing source proofs for native HOL binding rules
@@ -14,6 +16,9 @@ The interpretation reuses capture-safe proof substitution. Native theorem
 headers and variable-independence conditions are checked by the shared
 native evaluator; a matching name alone supplies no authority.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MM0.HOLKernelBindingInterpretation

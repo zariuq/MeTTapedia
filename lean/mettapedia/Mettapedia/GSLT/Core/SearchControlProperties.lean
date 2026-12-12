@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.BranchingTemporal
-import Mettapedia.GSLT.Core.TickAutomatonLaneRecurrence
+module
+
+public import Mettapedia.GSLT.Core.BranchingTemporal
+public import Mettapedia.GSLT.Core.TickAutomatonLaneRecurrence
 
 /-!
 # Semantic properties of search control
@@ -27,6 +29,8 @@ bridge states the strongest general implication available here: closure plus
 an additive denotation whose roots have the declared meaning yields exact bag
 agreement.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Core.SearchControlProperties
 

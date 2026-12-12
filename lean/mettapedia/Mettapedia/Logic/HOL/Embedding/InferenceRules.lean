@@ -1,8 +1,10 @@
-import Mettapedia.Logic.HOL.Embedding.FirstOrder
-import Mettapedia.GSLT.LanguageDef.SortedFirstOrderRules
-import Mettapedia.Logic.HOL.PublishedFacts
-import Mettapedia.Logic.HOL.CanonicalTheory
-import Mettapedia.Logic.HOL.Semantics.ModelProperties
+module
+
+public import Mettapedia.Logic.HOL.Embedding.FirstOrder
+public import Mettapedia.GSLT.LanguageDef.SortedFirstOrderRules
+public import Mettapedia.Logic.HOL.PublishedFacts
+public import Mettapedia.Logic.HOL.CanonicalTheory
+public import Mettapedia.Logic.HOL.Semantics.ModelProperties
 
 /-!
 # Finite schematic inference rules in HOL
@@ -13,6 +15,9 @@ and universally closed implication chains. The interpretation uses closed
 canonical source patterns as its data domain; closed binder-bearing values may
 be supplied as opaque data, without changing the rule-schema fragment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

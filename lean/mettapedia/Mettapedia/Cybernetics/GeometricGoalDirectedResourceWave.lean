@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.GeometricGoalCostControl
-import Mettapedia.Cybernetics.GoalDirectedResourceWave
+module
+
+public import Mettapedia.Cybernetics.GeometricGoalCostControl
+public import Mettapedia.Cybernetics.GoalDirectedResourceWave
 
 /-!
 # Geometric goal-directed resource waves
@@ -16,6 +18,9 @@ Only their intersection is a geometric goal-directed wave.  The geometric
 value can recommend a direction but cannot manufacture any of the execution
 or resource certificates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

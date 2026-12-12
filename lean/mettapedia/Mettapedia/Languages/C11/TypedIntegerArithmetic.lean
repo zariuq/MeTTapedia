@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.UsualIntegerConversions
-import Mettapedia.Languages.C11.IntegerArithmetic
+module
+
+public import Mettapedia.Languages.C11.UsualIntegerConversions
+public import Mettapedia.Languages.C11.IntegerArithmetic
 
 /-!
 # Integer arithmetic with operand type conversion
@@ -16,6 +18,8 @@ source-type compatibility, operand evaluation, sequencing, objects and
 floating/complex arithmetic remain separate obligations. No native compiler
 or whole-program correspondence is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

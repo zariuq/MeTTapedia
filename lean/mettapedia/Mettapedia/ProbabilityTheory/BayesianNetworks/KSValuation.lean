@@ -1,10 +1,12 @@
-import Mathlib.Data.Real.Basic
-import Mettapedia.ProbabilityTheory.BayesianNetworks.ValuationAlgebra
-import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorGraph
-import Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination
-import Mettapedia.ProbabilityTheory.BayesianNetworks.ValuationBridge
-import KnuthSkilling.Core.Interfaces
-import KnuthSkilling.Multiplicative.ScaledMultRep
+module
+
+public import Mathlib.Data.Real.Basic
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.ValuationAlgebra
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorGraph
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.ValuationBridge
+public import KnuthSkilling.Core.Interfaces
+public import KnuthSkilling.Multiplicative.ScaledMultRep
 
 /-!
 # Scale observations and factor computation
@@ -15,6 +17,8 @@ change of scale. They do not prove that an additive map preserves arbitrary
 source multiplication. The tensor interface separately supplies a faithful
 multiplicative observation and its fold correspondence.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks.KSValuation
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.ActiveObservation
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedActiveFrontier
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.ActiveObservation
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ScopedActiveFrontier
 
 /-!
 # Subject separation and public native observations
@@ -10,6 +12,9 @@ by stronger observations, but are irrelevant to this one. A two-color
 interpretation therefore computes the same public observation. The private
 color remains distinct from the queried ambient channel under every scope.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

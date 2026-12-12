@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.HostedNative
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketRounds
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.HostedNative
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.NativePacketRounds
 
 /-!
 # Hosted firings at the entry of the native round construction
@@ -43,6 +45,9 @@ by the firing, its unknowns in the private family; one knowledge store).
   reading has no hosted run in any order (`NativeIterated.no_order_of_not_jointly`, read back).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
@@ -61,10 +66,11 @@ variable {S : Signature} {Γ : Ctx S} {star : S.Srt} {κ : Keys S}
 /-! ## Members -/
 
 variable (Γ star κ) in
-/-- **A member of a hosted family**: a rule of the program, placed, with its selection and budget. -/
+/-- **A member of a hosted family**: a rule at one of its sites in the program, placed, with its selection
+and budget. -/
 structure Member (P : CProgram S) where
   rule : CRule S
-  member : rule ∈ P
+  occurrence : P.Occurrences rule
   placed : Placed Γ star κ rule
   selection : Selection ℕ
   fuel : ℕ
@@ -72,7 +78,7 @@ structure Member (P : CProgram S) where
 /-- The member's canonical hosted firing. -/
 def Member.hosted {P : CProgram S} (m : Member Γ star κ P) (s : HostState S) :
     RuleSyntax.Firing ℕ (RuleSyntax.Contextual.declarations S) P s.frame :=
-  RuleSyntax.Contextual.canonical (F := s.frame) m.rule m.member m.selection []
+  RuleSyntax.Contextual.canonical (F := s.frame) m.rule m.occurrence m.selection []
 
 /-- The member's live firing. -/
 noncomputable def Member.live {P : CProgram S} (N : Nodes S Γ star) (s : HostState S) (p : Presented Γ star s)
@@ -122,7 +128,7 @@ theorem jointly_iff {P : CProgram S} (N : Nodes S Γ star) (s : HostState S) (p 
     obtain ⟨m, insideM, rfl⟩ := List.mem_map.mp inside
     obtain ⟨σ, solved, agrees⟩ := each _ (List.mem_map_of_mem insideM)
     change ContextualResidual.Models σ (live N s p occupied m.placed m.selection m.fuel).toNative.information at solved
-    rw [information_eq N s p occupied m.member m.placed m.selection m.fuel] at solved
+    rw [information_eq N s p occupied m.occurrence m.placed m.selection m.fuel] at solved
     refine ⟨Assignment.compose σ (infoExtension m.placed s.frame (ruleScope occupied m.selection)).assignment,
       (ContextualResidual.models_mapProblem _ _ _).mp solved, ?_⟩
     change Assignment.compose (Assignment.compose σ _) (RuleSyntax.Contextual.weakenNames S s.frame m.rule.locals) = shared
@@ -137,7 +143,7 @@ theorem jointly_iff {P : CProgram S} (N : Nodes S Γ star) (s : HostState S) (p 
     refine ⟨Assignment.compose (widen (infoExtension m.placed s.frame (ruleScope occupied m.selection)) b.arity)
       ((infoExtension m.placed s.frame (ruleScope occupied m.selection)).liftModel σ), ?_, ?_⟩
     · change ContextualResidual.Models _ (live N s p occupied m.placed m.selection m.fuel).toNative.information
-      rw [information_eq N s p occupied m.member m.placed m.selection m.fuel]
+      rw [information_eq N s p occupied m.occurrence m.placed m.selection m.fuel]
       exact ContextualResidual.models_compose
         ((ContextualConditionalNaturality.models_liftModel_iff
           (infoExtension m.placed s.frame (ruleScope occupied m.selection)) σ _).mpr solved) _
@@ -160,7 +166,8 @@ theorem jointly_iff {P : CProgram S} (N : Nodes S Γ star) (s : HostState S) (p 
 canonical hosted firing is admitted at the family's packet source exactly when the hosted firing is
 admitted. `shapes` is the native shape condition of the packet theorem. -/
 theorem packet_admission_iff (N : Nodes S Γ star) (s : HostState S) (p : Presented Γ star s) (occupied : Finset ℕ)
-    {P : CProgram S} {r : CRule S} (member : r ∈ P) (pl : Placed Γ star κ r) (selection : Selection ℕ) (fuel : ℕ)
+    {P : CProgram S} {r : CRule S} (site : P.Occurrences r) (pl : Placed Γ star κ r) (selection : Selection ℕ)
+    (fuel : ℕ)
     (members : List (LiveFiring (state κ s p occupied))) (index : Fin members.length)
     (adapted : members[index] = live N s p occupied pl selection fuel)
     (shapes : native.Shapes (live N s p occupied pl selection fuel).toNative)
@@ -169,7 +176,7 @@ theorem packet_admission_iff (N : Nodes S Γ star) (s : HostState S) (p : Presen
         (RuleSyntax.OneFrame.frames
           (Interface.Bridges.Concurrency.NativePacketStep.packetAction (S := S) (O := ℕ) (Γ := Γ) (sort := star)))
         (Interface.Bridges.Concurrency.NativePacketRounds.source members) ↔
-      (RuleSyntax.Contextual.canonical (F := s.frame) r member selection []).Admits (Interface.Frames.contextual S) s := by
+      (RuleSyntax.Contextual.canonical (F := s.frame) r site selection []).Admits (Interface.Frames.contextual S) s := by
   have noChecks : members[index].rule.checks = [] := by
     rw [adapted]
     change pl.body.checks.map _ = []
@@ -183,7 +190,7 @@ theorem packet_admission_iff (N : Nodes S Γ star) (s : HostState S) (p : Presen
     exact shapes
   rw [Interface.Bridges.Concurrency.NativePacketRounds.member_admission_iff members index shaped noChecks noQueries,
     adapted]
-  exact (admits_iff N s p occupied member pl selection fuel).symm
+  exact (admits_iff N s p occupied site pl selection fuel).symm
 
 omit [DecidableEq S.Srt] [∀ result, DecidableEq (S.Op result)] in
 /-- **Round entry, joint consistency.** The packet family of a nonempty hosted family, every member
@@ -217,7 +224,7 @@ inductive HostedRun {P : CProgram S} :
       (rest : List (Member Γ star κ P)) (admitted : (m.hosted s).Admits (Interface.Frames.contextual S) s)
       {t : HostState S} {q : Presented Γ star t} {final : Finset ℕ}
       (later : HostedRun ((m.hosted s).result (Interface.Frames.contextual S) s)
-        (resultPresented s p m.member m.placed m.selection) (nextLedger occupied m.selection) rest t q final) :
+        (resultPresented s p m.occurrence m.placed m.selection) (nextLedger occupied m.selection) rest t q final) :
       HostedRun s p occupied (m :: rest) t q final
 
 /-- The residuals after a member's step are the rest's live firings at the hosted result, carried. -/
@@ -226,12 +233,12 @@ theorem residuals_eq {P : CProgram S} (N : Nodes S Γ star) (s : HostState S) (p
     (realized : (Member.live N s p occupied m).toNative.Realized) :
     (rest.map (Member.live N s p occupied)).map (Interface.NativeIterated.residualAfter realized) =
       (rest.map (Member.live N ((m.hosted s).result (Interface.Frames.contextual S) s)
-          (resultPresented s p m.member m.placed m.selection)
+          (resultPresented s p m.occurrence m.placed m.selection)
           (native.result (Member.live N s p occupied m).toNative realized).state.occupied)).map
-        (resultExtension N s p occupied m.member m.placed m.selection m.fuel realized).firing := by
+        (resultExtension N s p occupied m.occurrence m.placed m.selection m.fuel realized).firing := by
   rw [List.map_map, List.map_map]
   exact List.map_congr_left fun m₂ _ =>
-    residual_eq N s p occupied m.member m.placed m.selection m.fuel realized m₂.placed m₂.selection m₂.fuel
+    residual_eq N s p occupied m.occurrence m.placed m.selection m.fuel realized m₂.placed m₂.selection m₂.fuel
 
 /-- **Hosted runs are native sequential runs, up to dead names.** A family of members at a presented
 hosted state runs sequentially in the native step from the adapted state exactly when it runs in the
@@ -261,19 +268,19 @@ theorem sequential_iff {P : CProgram S} (N : Nodes S Γ star) (ms : List (Member
         obtain ⟨realized, later⟩ := Interface.NativeIterated.sequential_cons_iff.mp run
         rw [residuals_eq N s p occupied m rest realized] at later
         obtain ⟨u₀, run₀, agree₀⟩ := (Interface.NativeIterated.sequential_along _
-          (resultExtension N s p occupied m.member m.placed m.selection m.fuel realized) _ rfl).2 later
+          (resultExtension N s p occupied m.occurrence m.placed m.selection m.fuel realized) _ rfl).2 later
         obtain ⟨t, q, final, hosted, agree⟩ := (ih _ _ _).1 run₀
         exact ⟨t, q, final,
-          .cons m rest ((admits_iff N s p occupied m.member m.placed m.selection m.fuel).mpr realized) hosted,
+          .cons m rest ((admits_iff N s p occupied m.occurrence m.placed m.selection m.fuel).mpr realized) hosted,
           agree.trans agree₀⟩
       · intro t q final run
         cases run with
         | cons _ _ admitted later =>
             have realized : (Member.live N s p occupied m).toNative.Realized :=
-              (admits_iff N s p occupied m.member m.placed m.selection m.fuel).mp admitted
+              (admits_iff N s p occupied m.occurrence m.placed m.selection m.fuel).mp admitted
             obtain ⟨u₀, run₀, agree₀⟩ := (ih _ _ _).2 later
             obtain ⟨u, runCarried, agree⟩ := (Interface.NativeIterated.sequential_along _
-              (resultExtension N s p occupied m.member m.placed m.selection m.fuel realized) _ rfl).1 run₀
+              (resultExtension N s p occupied m.occurrence m.placed m.selection m.fuel realized) _ rfl).1 run₀
             have runResiduals : Interface.NativeIterated.Sequential
                 (native.result (Member.live N s p occupied m).toNative realized)
                 ((rest.map (Member.live N s p occupied)).map (Interface.NativeIterated.residualAfter realized)) u := by
@@ -323,7 +330,7 @@ theorem familyClear_of_hosted {P : CProgram S} (N : Nodes S Γ star) (s : HostSt
     rfl
   refine ⟨fun f inside => ?_, ?_, native⟩
   · obtain ⟨m, insideM, rfl⟩ := List.mem_map.mp inside
-    exact (admits_iff N s p occupied m.member m.placed m.selection m.fuel).mp (admitted m insideM)
+    exact (admits_iff N s p occupied m.occurrence m.placed m.selection m.fuel).mp (admitted m insideM)
   · refine List.pairwise_map.mpr (List.Pairwise.imp_of_mem ?_ apart)
     intro m m' insideM insideM' separated
     obtain ⟨takes, ports, keeps, keeps'⟩ := separated

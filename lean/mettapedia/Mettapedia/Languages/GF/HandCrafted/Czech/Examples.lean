@@ -10,8 +10,15 @@ These verify that:
 Run tests with: `lake env lean --run Mettapedia/Languages/GF/Czech/Examples.lean`
 -/
 
-import Mettapedia.Languages.GF.HandCrafted.Czech.Morphology
-import Mettapedia.Languages.GF.HandCrafted.Czech.Declensions
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Morphology
+public meta import Mettapedia.Languages.GF.HandCrafted.Czech.Morphology
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Declensions
+public meta import Mettapedia.Languages.GF.HandCrafted.Czech.Declensions
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.Czech.Examples
 

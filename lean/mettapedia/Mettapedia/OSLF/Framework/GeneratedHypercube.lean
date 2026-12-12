@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RedexPosition
-import Mettapedia.OSLF.Framework.ModalHypercube
+module
+
+public import Mettapedia.OSLF.Framework.RedexPosition
+public import Mettapedia.OSLF.Framework.ModalHypercube
 
 /-!
 # Slot families and a partial sort-constraint analyzer
@@ -32,6 +34,8 @@ context closure are not checked. Thus `derivedCenter` is a candidate filter,
 not a certified implementation of the source's equational center. Soundness,
 completeness and renaming invariance remain mathematical obligations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.GeneratedHypercube
 

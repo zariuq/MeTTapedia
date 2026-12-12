@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclaredEquationInference
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeIndexedFamilySource
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclaredEquationInference
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeIndexedFamilySource
 
 /-!
 # Authored equations as native typed construction
@@ -17,6 +19,9 @@ typing the source endpoint is sufficient.  The resulting native conversion
 contains no checker and its receipt reflects to the exact authenticated source
 occurrence.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -180,7 +185,7 @@ theorem checkedFact_constructs_typedInstantiationOfPreservation
 
 /-! ## Native List positive and negative controls -/
 
-private def nilSourceEquationRaw :
+def nilSourceEquationRaw :
     SourceEquation authoredDeclarations nilEquation := by
   unfold authoredDeclarations
   exact
@@ -193,18 +198,18 @@ private def nilSourceEquationRaw :
               (.here nilEquation
                 [.equation consEquation, .equation identityEquation])))))
 
-private def nilSourceEquation :
+def nilSourceEquation :
     SourceEquation (elaborate source) nilEquation := by
   rw [source_elaborates_exactly]
   exact nilSourceEquationRaw
 
-private def nilLocated : LocatedEquation (elaborate source) where
+def nilLocated : LocatedEquation (elaborate source) where
   schema := nilEquation
   occurrence := nilSourceEquation
 
-private def nilClaim : EquationClaim := nilLocated.claim
+def nilClaim : EquationClaim := nilLocated.claim
 
-private def nilEvidence :
+def nilEvidence :
     EquationEvidence (elaborate source) nilClaim :=
   nilLocated.evidence
 

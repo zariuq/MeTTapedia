@@ -1,5 +1,7 @@
-import Mettapedia.Languages.OpenTheory.CoreTerm
-import Mettapedia.Languages.OpenTheory.Substitution
+module
+
+public import Mettapedia.Languages.OpenTheory.CoreTerm
+public import Mettapedia.Languages.OpenTheory.Substitution
 
 /-!
 # Canonical binding operations for OpenTheory terms
@@ -17,6 +19,8 @@ The operations are stated independently of theorem construction.  In
 particular, `closeFreeAt` does not impose the `abs` rule's freshness condition
 on hypotheses; that belongs to the inference rule using this syntax.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.OpenTheory
 

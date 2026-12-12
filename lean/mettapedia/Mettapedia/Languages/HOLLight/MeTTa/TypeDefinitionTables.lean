@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.TypeDefinitionConstruction
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.TypeDefinitionConstruction
 
 /-!
 # Registered tables for the authored type-definition extension
@@ -7,6 +9,9 @@ The table is constructed through the existing carrier and map registrations.
 Its constant rows retain the source presentation order. Identity and origin
 payloads are changed only at the fresh declarations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

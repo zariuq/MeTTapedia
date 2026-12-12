@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DependencyAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DependencyAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
 
 /-!
 # Structured module-format integration with coGSLT layers
@@ -12,3 +14,5 @@ complete five-field presentation codec, with explicitly serializable dependent
 layers. It is distinct from the historical BNFC and upstream Rust `.module`
 grammars. No cryptographic verification or runtime refinement is asserted.
 -/
+
+@[expose] public section

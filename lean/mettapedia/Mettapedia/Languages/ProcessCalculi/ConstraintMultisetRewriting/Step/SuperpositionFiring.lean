@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionSaturation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResolutionFiring
-import Mettapedia.Logic.LP.FirstOrderRewriting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionSaturation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResolutionFiring
+public import Mettapedia.Logic.LP.FirstOrderRewriting
 
 /-!
 # Superposition inferences as firings of the shared first-order step
@@ -49,6 +51,8 @@ Each is admitted exactly when its premises are present, its conclusion is fresh,
 conditions hold at a most general unifier (`sup_admits_iff`, `eqRes_admits_iff`,
 `eqFact_admits_iff`, `resolution_admits_iff`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

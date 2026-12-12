@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TranslationPrincipal
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Functionality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TranslationPrincipal
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Functionality
 
 /-!
 # Dependent frames with eta keep the second-order principal answer
@@ -21,6 +23,9 @@ of the translation (`occurrence_code`). Compare `pattern_no_principal`: without 
 answer exists. Eta is exactly what the dependent frames need for the second-order fibre to keep
 its principal answers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

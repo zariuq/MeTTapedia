@@ -1,7 +1,9 @@
-import Mettapedia.Languages.HOLLight.AdmittedMembershipCompilation
-import Mettapedia.Languages.HOLLight.RecursiveConstructorCompilation
-import Mettapedia.Languages.HOLLight.ParameterSchemaCompilation
-import Mettapedia.Languages.HOLLight.AdmittedMembershipFraming
+module
+
+public import Mettapedia.Languages.HOLLight.AdmittedMembershipCompilation
+public import Mettapedia.Languages.HOLLight.RecursiveConstructorCompilation
+public import Mettapedia.Languages.HOLLight.ParameterSchemaCompilation
+public import Mettapedia.Languages.HOLLight.AdmittedMembershipFraming
 
 /-!
 # Instantiating a shared constructor schema for admitted membership
@@ -17,6 +19,9 @@ complete child-condition hypothesis. The supplied-template interface also
 checks its final sequent before returning. Neither interface supplies the
 remaining induction, elimination or datatype representation comparisons.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -173,7 +178,7 @@ theorem ofTerms_target {number space : HOL.Ty AtomicTy}
 
 end Values
 
-private theorem premises_congr {Γ : HOL.Ctx AtomicTy} {n m s t : HOL.Ty AtomicTy}
+theorem premises_congr {Γ : HOL.Ctx AtomicTy} {n m s t : HOL.Ty AtomicTy}
     (numbers : n = m) (spaces : s = t)
     {p : HOL.Term Symbol Γ (.arr s .prop)} {q : HOL.Term Symbol Γ (.arr t .prop)}
     {r : HOL.Term Symbol Γ (.arr s (.arr n .prop))} {v : HOL.Term Symbol Γ (.arr t (.arr m .prop))}
@@ -183,7 +188,7 @@ private theorem premises_congr {Γ : HOL.Ctx AtomicTy} {n m s t : HOL.Ty AtomicT
     [HOL.Term.app p a, .app (.app r a) i] = [HOL.Term.app q b, .app (.app v b) j] := by
   cases numbers; cases spaces; cases family; cases root; cases point; cases target; rfl
 
-private theorem conclusion_congr {Γ : HOL.Ctx AtomicTy} {n m s t : HOL.Ty AtomicTy}
+theorem conclusion_congr {Γ : HOL.Ctx AtomicTy} {n m s t : HOL.Ty AtomicTy}
     (numbers : n = m) (spaces : s = t)
     {p : HOL.Term Symbol Γ (.arr s .prop)} {q : HOL.Term Symbol Γ (.arr t .prop)}
     {r : HOL.Term Symbol Γ (.arr s (.arr n .prop))} {v : HOL.Term Symbol Γ (.arr t (.arr m .prop))}

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Erlang.Primitives
+module
+
+public import Mettapedia.Languages.Erlang.Primitives
 
 /-! Core patterns bind a vector in source order. Pinned slots refer to the
 outer environment and are not rebound. Guards are evaluated separately by
@@ -12,6 +14,8 @@ for the tests of a pattern, so the parts of a pattern combine without one
 (`both`): a part that does not match makes the whole not match, whatever the
 other parts need; otherwise a part needing the profile makes the whole need
 it. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

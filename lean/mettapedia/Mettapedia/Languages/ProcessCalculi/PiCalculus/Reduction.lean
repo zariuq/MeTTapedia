@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.StructuralCongruence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.StructuralCongruence
 
 /-!
 # Reduction Semantics for π-Calculus
@@ -11,6 +13,8 @@ Defines the reduction relation (→) for asynchronous π-calculus.
 Substitution support is proved once in `Syntax`: its exact finite-set image
 law gives the forward bound, unchanged-name inclusion, and alpha-support law.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus
 

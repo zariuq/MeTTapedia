@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.StatementHistory
+module
+
+public import Mettapedia.Languages.C11.StatementHistory
 
 /-!
 # Lossless packets for structured C11 statement execution
@@ -12,6 +14,9 @@ grant execution history, ownership, current-world or publication authority.
 Loop-iteration receipts are operational observations for this step interface.
 They are neither C11 external effects nor compiled instruction costs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

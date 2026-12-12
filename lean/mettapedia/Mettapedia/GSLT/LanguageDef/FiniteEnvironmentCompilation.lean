@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Nodup
-import Mettapedia.GSLT.Core.Composition
+module
+
+public import Mathlib.Data.List.Nodup
+public import Mettapedia.GSLT.Core.Composition
 
 /-!
 # Certified compilation of finite environments to dense slots
@@ -21,6 +23,8 @@ The construction is independent of the meaning of keys and values.  Native
 type information can supply rule variables, binder fields, registers, or other
 finite support inventories without adding a guest-specific runtime case.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.FiniteEnvironmentCompilation
 

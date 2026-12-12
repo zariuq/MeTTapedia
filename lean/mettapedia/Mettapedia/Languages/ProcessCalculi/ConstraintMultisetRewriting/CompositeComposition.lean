@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ConditionalComposition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ConditionalComposition
 
 /-!
 # Associative conditional composition at the configuration observation
@@ -11,6 +13,8 @@ equivalent to sequential admission, and the resulting configuration agrees.
 Associativity concerns that admission condition and final configuration. It
 does not identify event traces or justify atomic replacement under interference.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

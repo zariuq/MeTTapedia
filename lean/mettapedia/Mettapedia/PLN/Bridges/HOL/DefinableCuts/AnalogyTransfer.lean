@@ -1,4 +1,8 @@
-import Mettapedia.PLN.Bridges.HOL.DefinableCuts.Sugeno
+module
+
+public import Mettapedia.PLN.Bridges.HOL.DefinableCuts.Sugeno
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDefinableCuts
 

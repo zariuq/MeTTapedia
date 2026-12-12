@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.CodeBlocks
-import Mettapedia.Machines.TIsa.NativeImage
-import Mettapedia.Data.List.OptionMapMReflection
+module
+
+public import Mettapedia.Machines.TIsa.CodeBlocks
+public import Mettapedia.Machines.TIsa.NativeImage
+public import Mettapedia.Data.List.OptionMapMReflection
 
 /-! # Exact block placement in a native image
 
@@ -8,6 +10,8 @@ A range read preserves the address and order of each encoded byte. The caller
 chooses the encoding, so comparing source words requires a separate injectivity
 hypothesis if different words can encode the same byte.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

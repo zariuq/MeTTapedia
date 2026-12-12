@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.ObservationPolicyFactorization
-import Mettapedia.ProbabilityTheory.HiddenMarkovModels.ControlledFiniteHiddenMarkovModel
+module
+
+public import Mettapedia.GSLT.Dynamics.ObservationPolicyFactorization
+public import Mettapedia.ProbabilityTheory.HiddenMarkovModels.ControlledFiniteHiddenMarkovModel
 
 /-!
 # Observation aliasing and the Hammer comparison boundary
@@ -35,6 +37,9 @@ It does not assert that ONA universally dominates Q-learning, that every
 stochastic process violates the Markov property, or that ONA always discovers
 the history-sensitive policy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -154,7 +159,7 @@ theorem constantPolicy_supported_by_currentObservation :
 
 /-! ## Controlled hidden-state witness -/
 
-private def diracPM {α : Type*} [MeasurableSpace α]
+def diracPM {α : Type*} [MeasurableSpace α]
     [MeasurableSingletonClass α] (value : α) : MeasureTheory.ProbabilityMeasure α :=
   ⟨MeasureTheory.Measure.dirac value,
     MeasureTheory.Measure.dirac.isProbabilityMeasure⟩

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidSolver
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidSolver
 
 /-!
 # The actual rigid normalizer retains only typed flexible-root equations
@@ -8,6 +10,8 @@ with a contextual hole at one of its roots. This invariant is proved from
 the executable decomposition, including binding fields. Such a queue is a
 fixed point of rigid normalization.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

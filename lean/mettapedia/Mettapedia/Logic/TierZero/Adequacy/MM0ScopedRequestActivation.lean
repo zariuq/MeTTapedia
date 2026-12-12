@@ -1,5 +1,9 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0ScopedPatterns
-import Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintCatalog
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0ScopedPatterns
+public import Mettapedia.Logic.TierZero.Adequacy.MM0ConstraintCatalog
+
+@[expose] public section
 
 /-!
 # Activating requests with actual restricted contextual bodies
@@ -120,3 +124,5 @@ theorem activate_reflects_source {sorts : SortSignature} (signature : TermSignat
   exact computed
 
 end Mettapedia.Logic.TierZero.Adequacy.MM0ScopedRequestActivation
+
+end

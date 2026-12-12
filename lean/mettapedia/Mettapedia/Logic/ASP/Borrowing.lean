@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ASP.ProgramCNF
-import Mettapedia.Logic.InstitutionBorrowing
+module
+
+public import Mettapedia.Logic.ASP.ProgramCNF
+public import Mettapedia.Logic.InstitutionBorrowing
 
 /-!
 # Completion with loop nogoods as a conservative route
@@ -35,6 +37,8 @@ rules), so the translation is stated at the level of theories, which is what
 `TheoryRoute` expresses; the comorphism view of the plan reads it the same way,
 with the signature fixed to the program's variables.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

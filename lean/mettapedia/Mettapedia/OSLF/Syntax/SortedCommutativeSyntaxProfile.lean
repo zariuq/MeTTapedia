@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SortedCommutativeEquations
+module
+
+public import Mettapedia.OSLF.Syntax.SortedCommutativeEquations
 
 /-!
 # Literal sorted constructor profile of the designated Cut syntax
@@ -8,6 +10,8 @@ syntax. Its designated Cut is an actual binary member of that signature, and
 each zero is an actual nullary member. Encode and decode traverse every free
 constructor and every argument of its original declared sort.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

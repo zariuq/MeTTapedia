@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationPublicCoverage
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationPublicCoverage
+import all Mettapedia.GSLT.Compilation.EvaluationControlRowTyping
+import all Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+import all Mettapedia.GSLT.Compilation.EvaluationPreparationCoverage
 
 /-! # Calling the public mixed-sort evaluator with source objects
 
@@ -6,6 +11,9 @@ A closed, well-sorted start and goal at a declared guest sort pass the public
 endpoint checker. The evaluator's copy of the guest grammar types the payload,
 and its actual control signature types the empty continuation and final tag.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL
@@ -13,8 +21,8 @@ open Syntax
 open Control.AuthoredEvaluation (Spec Machine deriveModule)
 open LanguageDef.ModuleSource (ApplicationPolicy)
 open LanguageDef.WellSorted
-open private sortCtors from Mettapedia.GSLT.Compilation.EvaluationMachineLowering
-open private quiet_emit from Mettapedia.GSLT.Compilation.EvaluationPreparationCoverage
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (sortCtors)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SortedExecution (quiet_emit)
 open private fixed_binary from Mettapedia.GSLT.Compilation.EvaluationControlRowTyping
 
 private theorem code_provenance {lib : ModuleProgram.Library} {src : LanguageDef.ModuleSource.Module} {text : String}

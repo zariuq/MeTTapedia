@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInstructionFiringReadout
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlArgumentReadback
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPoint
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInstructionFiringReadout
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlArgumentReadback
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPoint
 
 /-! Direct and argument-building instructions enter the control-point relation.
 The source machine step remains independent of the emitted rule instance;
 nullary construction retains its pending administrative build phase.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

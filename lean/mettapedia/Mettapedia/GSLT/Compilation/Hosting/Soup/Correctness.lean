@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Firing
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Hosting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.StepSpan
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Firing
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Hosting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.StepSpan
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # The compiled program hosts the soup semantics, for every admissible presentation
@@ -23,6 +25,9 @@ The source is the soup semantics of a presentation (`soupSource`). The target is
 * **Every source state is hosted** (`hosts_every_state`), at the initial state of each of its terms
   (`soupHosting_initial`), and the compiled program adds no divergence (`soupHosting_terminates`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -91,6 +96,37 @@ theorem clearBag_mem : P.former.reactionRule P.former.clearBag ∈ compile P :=
 
 theorem clearUnit_mem : P.former.reactionRule P.former.clearUnit ∈ compile P :=
   (mem_compile P _).mpr (.inr (.inr (.inr rfl)))
+
+/-- **The site of the `i`-th listed reaction** in the compiled program. -/
+def reactionSite {i : ℕ} {x : Reaction S P.former.proc} (get : P.reactions[i]? = some x) :
+    (compile P).Occurrences (P.former.reactionRule x) :=
+  ⟨listedSite P.former P.reactions _ ⟨i, (List.getElem?_eq_some_iff.mp get).1⟩,
+    (rule_listedSite P.former P.reactions _ _).trans
+      (congrArg P.former.reactionRule (List.getElem?_eq_some_iff.mp get).2)⟩
+
+/-- The structural rules, after the listed reactions. -/
+abbrev structural : RuleSyntax.Program (RuleSyntax.Contextual.Terms S) :=
+  {P.former.heatRule, P.former.clearBagRule, P.former.clearUnitRule}
+
+/-- **The site of heating** in the compiled program. -/
+def heatSite : (compile P).Occurrences (P.former.reactionRule P.former.heat) :=
+  ⟨restSite P.former P.reactions P.structural none, rule_restSite P.former P.reactions P.structural none⟩
+
+/-- **The site of clearing a bag** in the compiled program. -/
+def clearBagSite : (compile P).Occurrences (P.former.reactionRule P.former.clearBag) :=
+  ⟨restSite P.former P.reactions P.structural (some none),
+    rule_restSite P.former P.reactions P.structural (some none)⟩
+
+/-- **The site of clearing the unit** in the compiled program. -/
+def clearUnitSite : (compile P).Occurrences (P.former.reactionRule P.former.clearUnit) :=
+  ⟨restSite P.former P.reactions P.structural (some (some PUnit.unit)),
+    rule_restSite P.former P.reactions P.structural (some (some PUnit.unit))⟩
+
+/-- Every listed reaction has a site in the compiled program. -/
+theorem reaction_site_nonempty {x : Reaction S P.former.proc} (member : x ∈ P.reactions) :
+    Nonempty ((compile P).Occurrences (P.former.reactionRule x)) := by
+  obtain ⟨index, listed⟩ := List.mem_iff_getElem?.mp member
+  exact ⟨P.reactionSite listed⟩
 
 /-! ## Structural reactions -/
 

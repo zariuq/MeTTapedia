@@ -1,25 +1,27 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Soundness
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Compilation
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.CoreWalk
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Identity
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.ConstantIdentity
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Definitions
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.SubstitutionControls
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Soundness
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Compilation
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.CoreWalk
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Identity
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.ConstantIdentity
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Definitions
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.SubstitutionControls
 
 /-! # HOL as a logic on the Transform kernel
 
 At a fixed receiver signature and axiom policy, `owner_walk_sound` takes any
-successful child-addressed Kernel2 proof walk from interpreted initial atoms
+successful child-addressed LogicalFramework proof walk from interpreted initial atoms
 and recovers a theorem in the least closure of the pinned OpenTheory rules.
 `owner_checked_sequent` specializes this to inert data and independently
 authorized Boolean axiom grants. It recovers the submitted source sequent
 when its type, variable and constant identities are faithful to the receiver.
 Hypotheses are compared as sets. OpenTheory retains axiom tags, while the
-Kernel2 theorem atom carries the hypotheses and conclusion.
+LogicalFramework theorem atom carries the hypotheses and conclusion.
 
 In the opposite direction, `Compilation.owner_history_walk` compiles a
 supported chronological source history, covering all nine primitive requests,
-into one successful Kernel2 walk. Each source result is addressable in order.
+into one successful LogicalFramework walk. Each source result is addressable in order.
 The compiler derives formation from the owner's actual type arities, constant
 schemas and source syntax. It supplies finite ordinary data citations, carries
 the designated source grants, checks substitution pairs, and realizes beta at
@@ -50,6 +52,9 @@ derivations connect them in both directions to the functional equations
 exported by OpenTheory v6. These theorems describe the logical proof walk. Article
 tokenization, stack and dictionary execution, changing theory installation,
 and runtime speed have separate acceptance conditions. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL
 #print axioms owner_walk_sound

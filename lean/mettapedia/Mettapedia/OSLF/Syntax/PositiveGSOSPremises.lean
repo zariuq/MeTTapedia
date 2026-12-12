@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.DeterministicGSOSFinitePresentation
+module
+
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSFinitePresentation
 
 /-!
 # Active and passive positive premises
@@ -11,6 +13,8 @@ are classified by exactly one such syntax tree, including under maps that
 identify variables. This statement concerns individual positive clauses;
 overlapping clauses still need the deterministic consistency condition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

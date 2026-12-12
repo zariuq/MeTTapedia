@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
 
 /-!
 # Ordered occurrence publication as a transform effect
@@ -13,6 +15,8 @@ the transform interface. This store-only profile leaves them unchanged. It
 adds no policy for source matching, scheduling, receipts, or concurrent writes.
 The contextual-derived-forms lane owns this adapter; core interfaces are reused.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

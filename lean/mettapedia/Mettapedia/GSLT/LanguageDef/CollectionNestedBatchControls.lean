@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.CollectionNestedConsumerControls
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceBatch
+module
+
+public import Mettapedia.GSLT.LanguageDef.CollectionNestedConsumerControls
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceBatch
+public meta import Mettapedia.GSLT.LanguageDef.CollectionNestedConsumerControls
+public meta import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceBatch
 
 /-!
 # Chronological publication controls for nested guarded allocations
@@ -7,6 +11,8 @@ import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceBatch
 The delayed-allocation control compares full origin packets. Counting targets
 alone would miss the duplicate produced by draining a flattened publication.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

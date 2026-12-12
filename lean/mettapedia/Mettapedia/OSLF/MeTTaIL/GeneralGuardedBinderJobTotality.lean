@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderTotality
-import Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesFocus
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceResolvedLifting
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderTotality
+public import Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesFocus
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceResolvedLifting
 
 /-!
 # Resolved jobs at every occurrence of the original binder language
@@ -10,6 +12,9 @@ matcher and guard-query continuations. The proof ranges over arbitrary
 canonical typed sources and all independently licensed grammar descents,
 including nested binder bodies and all typing alternatives.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

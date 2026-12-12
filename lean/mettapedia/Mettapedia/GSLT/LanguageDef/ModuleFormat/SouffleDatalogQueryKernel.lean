@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogApplication
-import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogApplication
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
 
 /-! The ground kernel's kept membership premises can use an immutable finite
 provider. The provider/store correspondence is explicit: the operation below
 does not change the general execution-admission policy. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

@@ -1,9 +1,20 @@
-import Mettapedia.Languages.MeTTa.HE.ArgumentResult
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.ModelTheory
-import Mettapedia.Machines.OrderedProtocol
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.BindingTheory
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ArgumentResult
+import all Mettapedia.Languages.MeTTa.HE.ArgumentResult
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps
+import all Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.ModelTheory
+import all Mettapedia.Languages.MeTTa.HE.Spec.Match.ModelTheory
+public import Mettapedia.Machines.OrderedProtocol
+import all Mettapedia.Machines.OrderedProtocol
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation
+import all Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.BindingTheory
+import all Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.BindingTheory
+import all Mathlib.Data.Multiset.Defs
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.ModelTransport
 
@@ -37,6 +48,23 @@ nested-error obstruction is proved in `FirstSuccessSourceExecution`.
 Completed finite-phase publication is stated independently in
 `Machines.OrderedProtocol.Completion`; complete recursive source coverage remains separate.
 -/
+
+/-- HE's merge keeps the full structural model interpretation of both input records. -/
+theorem Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps.HEMergeRel.he_solutions
+    {matched incoming output : Mettapedia.Languages.MeTTa.HE.Bindings}
+    (merged : Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps.HEMergeRel matched incoming output)
+    (valuation : String → Metta.Atom) :
+    HEBindingSatisfied valuation output ↔
+      HEBindingSatisfied valuation matched ∧ HEBindingSatisfied valuation incoming :=
+  merged.logical.he_solutions valuation
+
+/-- HE's merge has an actual finite structural model. -/
+theorem Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps.HEMergeRel.he_model
+    {matched incoming output : Mettapedia.Languages.MeTTa.HE.Bindings}
+    (merged : Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps.HEMergeRel matched incoming output) :
+    ∃ valuation : String → Metta.Atom, HEBindingSatisfied valuation output :=
+  merged.logical.he_model
+
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Eval
 
@@ -563,7 +591,7 @@ theorem publish_priority {raw selected : List FrameResult}
       (raw.map (fun result => publish policy original result)) (selected.map (fun result => publish policy original result)) :=
   priority.map (fun result => publish policy original result) (fun _ => rfl)
 
-private def pending : Atom := .expression [.symbol "pending"]
+def pending : Atom := .expression [.symbol "pending"]
 
 /-- Equal printed atoms can require different actions at the same demand. -/
 theorem active_and_held_are_distinct :
@@ -1327,32 +1355,48 @@ theorem UnifyRel.exists_iff {policy environment left right} :
 /-- The reached contextual table earns a readout certificate for the actual
 source-selected output constraints. No annotated table is reconstructed from
 those constraints, and no future evaluation is assumed correct. -/
-theorem UnifyRel.certifies {policy environment left right after} {incoming output : Bindings}
+theorem UnifyRel.certifies_constraint {policy environment left right after} {incoming output : Bindings}
     (derived : UnifyRel policy environment left right after)
     (certified : ReadoutCertificate incoming (eraseEnvironment environment))
-    (selected : UnifyCandidateRel left.erase right.erase incoming output) :
+    (selected : UnifyConstraintRel left.erase right.erase incoming output) :
     ReadoutCertificate output (eraseEnvironment after) := by
   apply ReadoutCertificate.of_normal_theory (derived.output_normal certified.normal)
   intro valuation
   rw [derived.solutions certified.normal valuation,certified.theory valuation,selected.solutions valuation]
   exact and_comm
 
-/-- Every surviving source candidate admits a contextual unification trace
-and a certified reached table. Aliases and open operands are permitted; only
-the ordinary equality-grounded source profile is used. -/
-theorem UnifyRel.of_source_candidate {policy environment left right} {incoming output : Bindings}
+theorem UnifyRel.certifies {policy environment left right after} {incoming output : Bindings}
+    (derived : UnifyRel policy environment left right after)
     (certified : ReadoutCertificate incoming (eraseEnvironment environment))
     (selected : UnifyCandidateRel left.erase right.erase incoming output) :
+    ReadoutCertificate output (eraseEnvironment after) :=
+  derived.certifies_constraint certified selected.constraint
+
+/-- Every source constraint form admits a contextual unification trace
+and a certified reached table. Aliases and open operands are permitted; only
+the ordinary equality-grounded source profile is used. -/
+theorem UnifyRel.of_source_constraint {policy environment left right} {incoming output : Bindings}
+    (certified : ReadoutCertificate incoming (eraseEnvironment environment))
+    (selected : UnifyConstraintRel left.erase right.erase incoming output) :
     ∃ after, UnifyRel policy environment left right after ∧
       ReadoutCertificate output (eraseEnvironment after) := by
   obtain ⟨matched,matching,merged⟩ := selected
   obtain ⟨valuation,model⟩ := merged.2
-  have premises := (UnifyCandidateRel.solutions ⟨matched,matching,merged⟩ valuation).mp model
+  have premises := (UnifyConstraintRel.solutions ⟨matched,matching,merged⟩ valuation).mp model
   obtain ⟨table,ordinary,_normal,_satisfied⟩ :=
     Spec.Type.Presentation.Completeness.AppliedTypePresentationMatchRel.exists_of_satisfied
       certified.normal ((certified.theory valuation).mpr premises.2) left.erase right.erase premises.1
   obtain ⟨after,derived,_readout⟩ := UnifyRel.lift (policy := policy) ordinary
-  exact ⟨after,derived,derived.certifies certified ⟨matched,matching,merged⟩⟩
+  exact ⟨after,derived,derived.certifies_constraint certified ⟨matched,matching,merged⟩⟩
+
+/-- Every surviving source candidate admits a contextual unification trace
+and a certified reached table. -/
+theorem UnifyRel.of_source_candidate {policy environment left right} {incoming output : Bindings}
+    (certified : ReadoutCertificate incoming (eraseEnvironment environment))
+    (selected : UnifyCandidateRel left.erase right.erase incoming output) :
+    ∃ after, UnifyRel policy environment left right after ∧
+      ReadoutCertificate output (eraseEnvironment after) :=
+  UnifyRel.of_source_constraint certified selected.constraint
 
 /-- All physical work items in an independently completed source frontier
 admit contextual binding traces. The paired list keeps its source order and
@@ -1395,10 +1439,10 @@ theorem publish_none_active (original : Atom) (frame : BindingFrame) (value : Va
     (active : value.status = .active) : publish .none original frame value = value := by
   cases value <;> simp_all [publish,withStatus,Entry.publish,status,erase]
 
-private def swap (name : String) : Value :=
+def swap (name : String) : Value :=
   if name = "x" then .var "y" else if name = "y" then .var "x" else .var name
 
-private def openHeld : Value := .expression .held [.var "x"]
+def openHeld : Value := .expression .held [.var "x"]
 
 /-- Reopening after an intermediate change fails the usual substitution
 fusion law, even when both final syntaxes are identical. -/
@@ -1522,8 +1566,8 @@ def sourceAliasOutput : Bindings :=
 
 /-- The same open-alias example is independently admitted by the source
 matcher and logical merger, with its whole incoming constraint retained. -/
-theorem open_alias_source_candidate :
-    UnifyCandidateRel (.var "y") openHeldValue.erase aliasBindings sourceAliasOutput := by
+theorem open_alias_source_constraint :
+    UnifyConstraintRel (.var "y") openHeldValue.erase aliasBindings sourceAliasOutput := by
   have matching : Spec.Match.Merge.MatchRel Spec.Match.Merge.equalityGroundedSemantic
       (.var "y") openHeldValue.erase matchedAlias := by
     apply Spec.Match.Merge.MatchRel.varNonVar
@@ -1540,10 +1584,22 @@ theorem open_alias_source_candidate :
       Bindings.lookup,openHeldValue,erase,applyTypeValuation,valuation]
   · simp [TypeBindingSatisfied,aliasBindings,applyTypeValuation,valuation]
 
+/-- The open-alias example is a `unify` candidate, with HE's record of the incoming alias:
+`x = y` where `aliasBindings` writes `x := $y`. -/
+theorem open_alias_source_candidate :
+    UnifyCandidateRel (.var "y") openHeldValue.erase aliasBindings
+      (Spec.Type.Presentation.BindingTheory.aliasConstraints sourceAliasOutput) := by
+  obtain ⟨matched,matching,merged⟩ := open_alias_source_constraint
+  obtain ⟨valuation,model⟩ := merged.2
+  exact ⟨matched,matching,⟨⟨(HEMergeRel.alias_agreement sourceAliasOutput).trans merged.1,valuation,
+      (Spec.Type.Presentation.BindingTheory.aliasConstraints_models sourceAliasOutput valuation).mpr
+        model⟩,
+    HEMergeRel.alias_nonVariable sourceAliasOutput⟩⟩
+
 theorem open_alias_source_certificate (policy : RebuildPolicy) :
     ReadoutCertificate sourceAliasOutput (eraseEnvironment (unifiedEnvironment policy)) := by
-  exact (open_alias_unification policy).certifies alias_certificate (by
-    simpa only [erase] using open_alias_source_candidate)
+  exact (open_alias_unification policy).certifies_constraint alias_certificate (by
+    simpa only [erase] using open_alias_source_constraint)
 
 /-- Different symbols remain incompatible under either annotation policy. -/
 theorem different_symbols_refused (policy : RebuildPolicy) :
@@ -2163,22 +2219,22 @@ def storageTypeService : EvalTypeService where
   typeCast := fun _ => TypeCastRel
   candidateScan := fun _ => FunctionCandidateScanRel PublishedCandidateApplicabilityRel
 
-private def scanFailureType : Atom :=
+def scanFailureType : Atom :=
   .expression [.symbol "->", .symbol "A"]
 
-private def scanSuccessType : Atom :=
+def scanSuccessType : Atom :=
   .expression [.symbol "->", .symbol "B"]
 
-private def scanSuccessPolicy : SelectedTypePolicy :=
+def scanSuccessPolicy : SelectedTypePolicy :=
   ⟨scanSuccessType, [], .symbol "B", rfl⟩
 
-private def scanExpression : Atom :=
+def scanExpression : Atom :=
   .expression [.symbol "scan-target"]
 
-private def scanFailure : Atom :=
+def scanFailure : Atom :=
   mkError scanExpression (.badType Atom.undefinedType (.symbol "A"))
 
-private def orderedScanCanaryApplicability
+def orderedScanCanaryApplicability
     (_space : Space) (_expression functionType _expectedType : Atom)
     (_bindings : Bindings)
   (outcome : SelectedTypeApplicabilityOutcome) : Prop :=
@@ -2225,14 +2281,14 @@ theorem ordered_scan_first_success_excludes_exhaustion
       exact hnoSuccess scanSuccessPolicy Bindings.empty (by
         simp [orderedScanCanaryApplicability, scanSuccessPolicy])
 
-private def scanArityFailure : Atom :=
+def scanArityFailure : Atom :=
   mkError scanExpression .incorrectNumberOfArguments
 
-private def scanArgumentFailure : Atom :=
+def scanArgumentFailure : Atom :=
   mkError scanExpression
     (.badArgType 1 (.symbol "B") (.symbol "C"))
 
-private def orderedBlockCanaryApplicability
+def orderedBlockCanaryApplicability
     (_space : Space) (_expression functionType _expectedType : Atom)
     (_bindings : Bindings)
     (outcome : SelectedTypeApplicabilityOutcome) : Prop :=
@@ -6093,14 +6149,14 @@ theorem CastRenewRel.of_modelled_source_match
   | undefinedRight => exact ⟨before,rfl,.same _⟩
   | atomRight => exact ⟨before,rfl,.same _⟩
   | structural leftUndefined leftAtom rightUndefined rightAtom matching merged =>
-      have candidate : UnifyCandidateRel (Entry.Value.ofAtom expected).erase
+      have candidate : UnifyConstraintRel (Entry.Value.ofAtom expected).erase
           (Entry.Value.ofAtom actual).erase before.bindings output := by
         simpa only [Entry.Value.erase_ofAtom] using
-          (show UnifyCandidateRel expected actual before.bindings output from
+          (show UnifyConstraintRel expected actual before.bindings output from
             ⟨_,matching,(Spec.Bindings.ScopeObservation.LogicalMergeRel.comm
               (merged.logicalMerge model))⟩)
       obtain ⟨environment,unified,certified⟩ :=
-        Entry.Value.UnifyRel.of_source_candidate (policy := policy.rebuilding) before.certified candidate
+        Entry.Value.UnifyRel.of_source_constraint (policy := policy.rebuilding) before.certified candidate
       refine ⟨⟨output,environment,certified⟩,rfl,?_⟩
       exact .matched queried selected rejected matched unified
 
@@ -6439,13 +6495,13 @@ theorem Frame.TypeRenewRel.of_modelled_match
   | undefinedRight => exact ⟨before,rfl,.unchanged matched⟩
   | atomRight => exact ⟨before,rfl,.unchanged matched⟩
   | structural _ _ _ _ matching merged =>
-      have candidate : UnifyCandidateRel (Entry.Value.ofAtom expected).erase
+      have candidate : UnifyConstraintRel (Entry.Value.ofAtom expected).erase
           (Entry.Value.ofAtom actual).erase before.bindings output := by
         simpa only [Entry.Value.erase_ofAtom] using
-          (show UnifyCandidateRel expected actual before.bindings output from
+          (show UnifyConstraintRel expected actual before.bindings output from
             ⟨_,matching,(Spec.Bindings.ScopeObservation.LogicalMergeRel.comm (merged.logicalMerge model))⟩)
       obtain ⟨environment,unified,certified⟩ :=
-        Entry.Value.UnifyRel.of_source_candidate (policy := policy.rebuilding) before.certified candidate
+        Entry.Value.UnifyRel.of_source_constraint (policy := policy.rebuilding) before.certified candidate
       exact ⟨⟨output,environment,certified⟩,rfl,.unified matched unified⟩
 
 /-- A complete finite type-query occurrence is accepted or rejected. Query
@@ -8552,16 +8608,20 @@ theorem argument_cast_certificate :
     ReadoutCertificate argumentCastBindings (Entry.Value.eraseEnvironment argumentCastEnvironment) := by
   obtain ⟨matched,matching,merged⟩ := TypeMatchRel.structural_of_nonWildcard
     (by decide) (by decide) (by decide) (by decide) argument_cast_match
-  have candidate : UnifyCandidateRel (Entry.Value.var "y").erase (Entry.Value.symbol "T").erase
+  have candidate : UnifyConstraintRel (Entry.Value.var "y").erase (Entry.Value.symbol "T").erase
       argumentAliasFrame.bindings argumentCastBindings := by
     simpa only [Entry.Value.erase] using
-      (show UnifyCandidateRel (.var "y") (.symbol "T") argumentAliasFrame.bindings argumentCastBindings from
+      (show UnifyConstraintRel (.var "y") (.symbol "T") argumentAliasFrame.bindings argumentCastBindings from
         ⟨matched,matching,Spec.Bindings.ScopeObservation.LogicalMergeRel.comm
           (merged.logicalMerge argument_cast_model)⟩)
-  exact (argument_cast_unification .preserve).certifies argumentAliasFrame.certified candidate
+  exact (argument_cast_unification .preserve).certifies_constraint argumentAliasFrame.certified candidate
 
 def argumentCastFrame : Frame :=
   ⟨argumentCastBindings,argumentCastEnvironment,argument_cast_certificate⟩
+
+/-- HE's record of the same unification: the alias `x := $y` is the equality `x = y`. -/
+def argumentUnifyBindings : Bindings :=
+  Spec.Type.Presentation.BindingTheory.aliasConstraints argumentCastBindings
 
 def argumentTypeSpace : Space := ⟨[.expression [.symbol ":",.symbol "datum",.symbol "T"]]⟩
 
@@ -8767,11 +8827,33 @@ theorem binding_changing_function (dispatch : GroundedDispatch) (policy : Policy
         (head := (.var "op",argumentAliasFrame))
         (by simp [Entry.Value.erase,IsEmptyOrErrorRel,IsErrorRel,Atom.empty]) tail .nil)
 
+/-- The unification of `$y` with `T` at the alias frame is a candidate whose record is HE's:
+`y := T`, `x = y`. -/
 theorem argument_unify_candidate : UnifyCandidateRel (.var "y") (.symbol "T")
-    argumentAliasFrame.bindings argumentCastFrame.bindings := by
+    argumentAliasFrame.bindings argumentUnifyBindings := by
   obtain ⟨_,matching,merged⟩ := argument_cast_match.structural_of_nonWildcard
     (by decide) (by decide) (by decide) (by decide)
-  exact ⟨_,matching,Spec.Bindings.ScopeObservation.LogicalMergeRel.comm (merged.logicalMerge argument_cast_model)⟩
+  have logical := Spec.Bindings.ScopeObservation.LogicalMergeRel.comm
+    (merged.logicalMerge argument_cast_model)
+  obtain ⟨valuation,model⟩ := logical.2
+  exact ⟨_,matching,⟨⟨(HEMergeRel.alias_agreement argumentCastBindings).trans logical.1,valuation,
+      (Spec.Type.Presentation.BindingTheory.aliasConstraints_models argumentCastBindings valuation).mpr
+        model⟩,
+    HEMergeRel.alias_nonVariable argumentCastBindings⟩⟩
+
+theorem argument_unify_certificate :
+    ReadoutCertificate argumentUnifyBindings (Entry.Value.eraseEnvironment argumentCastEnvironment) :=
+  (argument_cast_unification .preserve).certifies argumentAliasFrame.certified
+    (by simpa only [Entry.Value.erase] using argument_unify_candidate)
+
+/-- The frame the unification reaches, with HE's record. -/
+def argumentUnifyFrame : Frame :=
+  ⟨argumentUnifyBindings,argumentCastEnvironment,argument_unify_certificate⟩
+
+theorem argument_unify_readout (policy : Policy) :
+    argumentUnifyFrame.read policy (.var "x") = .symbol "T" := by
+  simp [Frame.read,Entry.Value.substitute,Entry.Value.resolve,argumentUnifyFrame,
+    argumentCastEnvironment,List.lookup]
 
 def bindingChainBody : Entry.Value := .expression .active [
   .symbol "chain",.expression .active [.symbol "unify",.var "y",.symbol "T",.symbol "B",.symbol "refused"],
@@ -8780,8 +8862,8 @@ def bindingChainBody : Entry.Value := .expression .active [
 theorem binding_chain_result (space : Space) (dispatch : GroundedDispatch) (lookup : CastLookup)
     (policy : Policy) (live : List Atom) (scope : List String) (caller : Option Atom) :
     MinimalRel space dispatch lookup live scope caller bindingChainBody argumentAliasFrame
-      [(.expression .active [.symbol "return",.symbol "B"],argumentCastFrame)] (policy := policy) := by
-  apply MinimalRel.chain (selected := [(.symbol "B",argumentCastFrame)])
+      [(.expression .active [.symbol "return",.symbol "B"],argumentUnifyFrame)] (policy := policy) := by
+  apply MinimalRel.chain (selected := [(.symbol "B",argumentUnifyFrame)])
   · simpa only [Frame.read,Entry.Value.substitute] using
       (MinimalRel.unifyYes (space := space) (dispatch := dispatch) (lookup := lookup)
         (live := (.expression [.symbol "chain",
@@ -8791,33 +8873,34 @@ theorem binding_chain_result (space : Space) (dispatch : GroundedDispatch) (look
           (Entry.Value.expression .active [.symbol "unify",.var "y",.symbol "T",.symbol "B",.symbol "refused"]).erase,
           .var "x",(Entry.Value.expression .active [.symbol "return",.var "x"]).erase]))
         (readiness := .active) (target := .var "y") (pattern := .symbol "T")
-        (frame := argumentAliasFrame) (output := argumentCastFrame)
+        (frame := argumentAliasFrame) (output := argumentUnifyFrame)
         (yes := .symbol "B") (no := .symbol "refused") (policy := policy)
-        (by simpa only [Entry.Value.erase] using argument_unify_candidate) (argument_cast_unification policy.rebuilding))
+        (by simpa only [Entry.Value.erase,argumentUnifyFrame] using argument_unify_candidate)
+        (argument_cast_unification policy.rebuilding))
   · simpa only [List.append_nil,Frame.read,Entry.Value.substitute] using
-      (BoundaryBatchRel.cons (head := (.symbol "B",argumentCastFrame))
-        (chain_return_preserves_frame space dispatch lookup policy live scope caller "x" (.symbol "B") argumentCastFrame) .nil)
+      (BoundaryBatchRel.cons (head := (.symbol "B",argumentUnifyFrame))
+        (chain_return_preserves_frame space dispatch lookup policy live scope caller "x" (.symbol "B") argumentUnifyFrame) .nil)
 
 theorem binding_chain_function (space : Space) (dispatch : GroundedDispatch) (lookup : CastLookup)
     (policy : Policy) (live : List Atom) (scope : List String) (caller : Option Atom) :
     MinimalRel space dispatch lookup live scope caller (.expression .active [.symbol "function",bindingChainBody])
-      argumentAliasFrame [(.symbol "B",argumentCastFrame)] (policy := policy) := by
-  apply MinimalRel.function (raw := [(.expression .active [.symbol "return",.symbol "B"],argumentCastFrame)]) rfl
-  · apply BodyRel.run (raw := [(.expression .active [.symbol "return",.symbol "B"],argumentCastFrame)])
+      argumentAliasFrame [(.symbol "B",argumentUnifyFrame)] (policy := policy) := by
+  apply MinimalRel.function (raw := [(.expression .active [.symbol "return",.symbol "B"],argumentUnifyFrame)]) rfl
+  · apply BodyRel.run (raw := [(.expression .active [.symbol "return",.symbol "B"],argumentUnifyFrame)])
     · exact binding_chain_result _ _ _ _ _ _ _
     · simpa only [List.append_nil,Frame.read_return_symbol] using
-        (BoundaryBatchRel.cons (head := (.expression .active [.symbol "return",.symbol "B"],argumentCastFrame))
+        (BoundaryBatchRel.cons (head := (.expression .active [.symbol "return",.symbol "B"],argumentUnifyFrame))
           (BoundaryRel.bodyTerminal (value := .expression .active [.symbol "return",.symbol "B"])
-            (frame := argumentCastFrame) (policy := policy)
+            (frame := argumentUnifyFrame) (policy := policy)
             (by simp [Frame.read_return_symbol,Entry.Value.erase,Minimal.embeddedInstruction])) .nil)
   · simpa only [List.append_nil] using
-      (BoundaryBatchRel.cons (head := (.expression .active [.symbol "return",.symbol "B"],argumentCastFrame))
-        (BoundaryRel.functionReturn (readiness := .active) (returned := .symbol "B") (frame := argumentCastFrame)) .nil)
+      (BoundaryBatchRel.cons (head := (.expression .active [.symbol "return",.symbol "B"],argumentUnifyFrame))
+        (BoundaryRel.functionReturn (readiness := .active) (returned := .symbol "B") (frame := argumentUnifyFrame)) .nil)
 
 theorem chain_caller_binding_survives (policy : Policy) :
-    argumentCastFrame.read policy (.var "x") = .symbol "T" ∧
-      argumentCastFrame.read policy (.var "x") ≠ .symbol "B" := by
-  rw [(argument_cast_changes_readout policy).2]
+    argumentUnifyFrame.read policy (.var "x") = .symbol "T" ∧
+      argumentUnifyFrame.read policy (.var "x") ≠ .symbol "B" := by
+  rw [argument_unify_readout policy]
   exact ⟨rfl,by intro impossible; have same := congrArg Entry.Value.erase impossible; simp [Entry.Value.erase] at same⟩
 
 theorem held_variable_read : heldFrame.read .ready (.var "x") = Entry.Value.Controls.heldNested :=
@@ -8913,14 +8996,20 @@ theorem cyclic_equation_has_no_common_model :
 
 /-- Logical conjunction rejects every presentation of the cyclic success,
 not just the particular raw merge record used by the counterexample. -/
-theorem cyclic_logical_unification_rejected :
-    ¬∃ output, UnifyCandidateRel (.var "y") (.expression [.var "x"])
+theorem cyclic_logical_constraint_rejected :
+    ¬∃ output, UnifyConstraintRel (.var "y") (.expression [.var "x"])
       cyclicMergeLeft output := by
   rintro ⟨output,candidate⟩
   obtain ⟨matched,matching,merged⟩ := candidate
   obtain ⟨valuation,model⟩ := merged.2
-  have constraints := (UnifyCandidateRel.solutions ⟨matched,matching,merged⟩ valuation).mp model
+  have constraints := (UnifyConstraintRel.solutions ⟨matched,matching,merged⟩ valuation).mp model
   exact cyclic_equation_has_no_common_model ⟨valuation,constraints.2,constraints.1⟩
+
+theorem cyclic_logical_unification_rejected :
+    ¬∃ output, UnifyCandidateRel (.var "y") (.expression [.var "x"])
+      cyclicMergeLeft output := by
+  rintro ⟨output,candidate⟩
+  exact cyclic_logical_constraint_rejected ⟨output,candidate.constraint⟩
 
 theorem cyclic_unify_selects_else (thenBranch elseBranch : Atom) :
     UnifyStep (.var "y") (.expression [.var "x"]) thenBranch elseBranch
@@ -8935,7 +9024,7 @@ theorem cyclic_modelled_type_match_rejected :
   rintro ⟨output,matched,model⟩
   obtain ⟨bindings,matching,merged⟩ := TypeMatchRel.structural_of_nonWildcard
     (by decide) (by decide) (by decide) (by decide) matched
-  exact cyclic_logical_unification_rejected
+  exact cyclic_logical_constraint_rejected
     ⟨output,bindings,matching,Spec.Bindings.ScopeObservation.LogicalMergeRel.comm
       (merged.logicalMerge model)⟩
 

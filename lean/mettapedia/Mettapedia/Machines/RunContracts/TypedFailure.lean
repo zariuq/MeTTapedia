@@ -1,5 +1,7 @@
-import Mettapedia.Machines.RunContracts.ScopedOutcome
-import Mettapedia.Machines.RunContracts.Completion
+module
+
+public import Mettapedia.Machines.RunContracts.ScopedOutcome
+public import Mettapedia.Machines.RunContracts.Completion
 
 /-!
 # Kind-indexed failures and honest empty-frontier observation
@@ -15,6 +17,8 @@ The scoped executor's existing correspondence preserves ordered occurrences.
 These theorems concern that abstract protocol, not native implementation
 adequacy, progress, or the decision of arbitrary propositions by non-perception.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

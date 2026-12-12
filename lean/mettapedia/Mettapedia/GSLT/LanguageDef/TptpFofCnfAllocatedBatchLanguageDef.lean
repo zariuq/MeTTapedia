@@ -1,12 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.BaseSortOperatorRows
-import Mettapedia.GSLT.LanguageDef.StructuralInclusion
-import Mettapedia.GSLT.LanguageDef.RewriteFreeLanguage
-import Mettapedia.GSLT.LanguageDef.TptpFofClausificationBatchLanguageDef
-import Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
-import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
-import Mettapedia.GSLT.LanguageDef.TotalGSLT
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+module
+
+public import Mettapedia.GSLT.LanguageDef.BaseSortOperatorRows
+public import Mettapedia.GSLT.LanguageDef.StructuralInclusion
+public import Mettapedia.GSLT.LanguageDef.RewriteFreeLanguage
+public import Mettapedia.GSLT.LanguageDef.TptpFofClausificationBatchLanguageDef
+public import Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
+public import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+public import Mettapedia.GSLT.LanguageDef.TotalGSLT
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
 
 /-!
 # Fresh-name allocation carrier for source-indexed CNF batches
@@ -23,6 +25,9 @@ external identifiers and makes freshness across several batches an explicit
 state-threading property.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.TptpFofCnfAllocatedBatchLanguageDef
@@ -36,7 +41,7 @@ open Mettapedia.GSLT.LanguageDef.CarrierWellSorted
 open Mettapedia.GSLT.LanguageDef.TotalGSLT
 open Mettapedia.OSLF.Framework.TypeSynthesis
 
-private def ctor (label category : String)
+def ctor (label category : String)
     (parameters : List (String × String)) : GrammarRule := {
   label
   category
@@ -70,7 +75,7 @@ declare_base_sort_operators addedTerms (a, ctor) [
     [(batch : "TptpFofBatch:Output"), (firstName as "first-name" : "TptpResolvedFof:Index"), (nextName as "next-name" : "TptpResolvedFof:Index"), (entries : "TptpFofCnfAllocated:ClauseEntries")]
 ]
 
-private def base : CalculusLanguageDef :=
+def base : CalculusLanguageDef :=
   CalculusLanguageDef.extend
     TptpFofClausificationBatchLanguageDef.language {}
 
@@ -219,8 +224,8 @@ theorem every_constructor_is_inert :
     language.terms.all (fun term => term.evalPolicy? = none) = true := by
   decide +kernel
 
-theorem no_equations : language.equations = [] := rfl
-theorem no_rewrites : language.rewrites = [] := rfl
+theorem no_equations : language.equations = [] := by rfl
+theorem no_rewrites : language.rewrites = [] := by rfl
 
 def theory : Mettapedia.GSLT.GSLT :=
   languageGSLT language (ReductionRespectsEquations.of_equation_free rfl)

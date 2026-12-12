@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.InstrumentCutEquationExposure
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentCutEquationExposure
 
 /-!
 # Actual equation-matching ask/get/build rules and free argument bundles
@@ -8,6 +10,8 @@ authored unary-unit congruence, while the result is the whole supplied bundle
 or selected component. Equality of argument bundles earns componentwise
 equations, rather than assuming freeness for arbitrary equational theories.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

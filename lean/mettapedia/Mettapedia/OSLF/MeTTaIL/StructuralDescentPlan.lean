@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentCoverage
-import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
+module
+
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentCoverage
+public import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
 
 /-!
 # Generic structural-recursion admission for compiled authored plans
@@ -11,6 +13,9 @@ structural-descent comparison. Recursive rule execution itself uses the new
 all-declaration finite-depth interpreter, rather than the older stratified
 premise machine.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

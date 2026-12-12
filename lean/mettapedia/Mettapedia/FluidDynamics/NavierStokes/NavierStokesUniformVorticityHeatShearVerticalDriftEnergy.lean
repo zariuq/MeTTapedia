@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearEnergyCore
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShearEnergyCore
 
 /-!
 # Vertical-drift heat-shear finite-energy obstructions
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityHeatShe
 Kinetic-energy identities and finite-energy obstructions for pure heat-shear
 data and heat-shear data with constant vertical drift.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

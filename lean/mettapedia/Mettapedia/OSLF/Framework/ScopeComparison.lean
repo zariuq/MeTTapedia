@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.GeneratedScopeRho
-import Mettapedia.OSLF.Framework.SourceGenerator
+module
+
+public import Mettapedia.OSLF.Framework.GeneratedScopeRho
+public import Mettapedia.OSLF.Framework.SourceGenerator
 
 /-!
 # The two generated scopes, compared
@@ -31,6 +33,9 @@ equation a name may be rewritten to a term mentioning it, so the size argument
 that makes the descent terminate is unavailable there.  Nothing here supplies
 it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

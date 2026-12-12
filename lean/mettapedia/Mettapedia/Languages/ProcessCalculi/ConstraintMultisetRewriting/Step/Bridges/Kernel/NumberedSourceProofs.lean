@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceResolve
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.SourceDAGReceive
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceResolve
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.SourceDAGReceive
 
 /-!
 # Numbered proof requests through the existing registered checker
@@ -11,6 +13,9 @@ parent-address checking and claimed-output checking use the existing kernel.
 Preparation alone is not admission. Source IDs and event serials are retained
 separately, including repeated ordered parent occurrences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -122,7 +127,7 @@ theorem request_kind (reading : SourceDAGReceive.Reading) (header : Header)
     repeat' rcases parsed with ⟨_, parsed⟩
     try split at parsed
     all_goals simp_all [requestKind]
-  all_goals cases parsed; rfl
+  cases parsed; rfl
 
 def proofReceipt? : Registered.Command → Option Receipt
   | .proof receipt _ => some receipt

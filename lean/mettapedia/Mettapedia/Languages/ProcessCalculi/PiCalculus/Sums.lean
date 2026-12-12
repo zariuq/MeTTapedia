@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Interaction
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Interaction
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # The π-calculus with guarded sums
@@ -28,6 +30,9 @@ replicated process takes part through its unfolding, a law, not a rule.
 - Milner (1999), "Communicating and Mobile Systems: the π-Calculus", chapter 9
 - Sangiorgi and Walker (2001), "The π-calculus: A Theory of Mobile Processes", section 1.1
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

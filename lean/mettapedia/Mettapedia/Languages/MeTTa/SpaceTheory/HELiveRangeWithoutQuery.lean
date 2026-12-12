@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeReadbackSupport
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeReadbackSupport
 
 /-!
 # Publication without another range query
@@ -7,6 +9,8 @@ Stopped returns enter readback immediately. An allocated check can
 enter and deliver, or read back its stack diagnostic without entering.
 All three use the reached caller's visibility and the same raw readout.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -22,7 +26,7 @@ open RawBindingReconciliation (termSupport frameSupport)
 open RawBindingScopeExit (Frame renameFrame)
 open Spec.Eval.Completed (Policy)
 open ScheduledAlternatives (EvalWork)
-open private diagnostic_renamed from Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeRenaming
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies (diagnostic_renamed)
 
 variable {Context Parent World : Type} [DecidableEq Parent]
 

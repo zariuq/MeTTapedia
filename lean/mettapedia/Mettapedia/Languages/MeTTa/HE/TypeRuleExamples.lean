@@ -1,8 +1,13 @@
-import Mettapedia.Languages.MeTTa.HE.TypeRuleData
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Exact
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypeRuleData
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Exact
 
 /-! # Source-backed lookup and application examples for the rule interface -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.TypeRuleExamples
 

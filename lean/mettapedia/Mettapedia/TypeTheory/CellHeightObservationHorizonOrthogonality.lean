@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.GlobularLocalTruncation
-import Mettapedia.Logic.WorldModel.FiniteEvidence
+module
+
+public import Mettapedia.CategoryTheory.GlobularLocalTruncation
+public import Mettapedia.Logic.WorldModel.FiniteEvidence
 
 /-!
 # Cell height and observation horizon are orthogonal
@@ -19,6 +21,8 @@ Cantor-prefix observations.  They are logical independence controls, not a
 claim that these two structures must be combined by a particular product in
 any Prime candidate's semantics.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

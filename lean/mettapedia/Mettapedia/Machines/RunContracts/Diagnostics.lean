@@ -1,5 +1,7 @@
-import Mathlib.Data.Multiset.ZeroCons
-import Mathlib.Data.List.Perm.Basic
+module
+
+public import Mathlib.Data.Multiset.ZeroCons
+public import Mathlib.Data.List.Perm.Basic
 
 /-!
 # Structured diagnostic evidence and bounded presentation
@@ -19,6 +21,8 @@ defined semantic projections. Their authoritative fields agree; wording may
 vary. No text parser, JSON/SARIF serializer, C adapter, or runtime refinement is
 claimed. The model is finite and its exact counters are natural numbers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

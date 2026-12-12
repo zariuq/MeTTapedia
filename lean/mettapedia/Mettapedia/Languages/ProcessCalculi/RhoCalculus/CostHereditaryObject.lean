@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Cost.Construction
-import Mettapedia.GSLT.LanguageDef.CostElaborationDisplayed
-import Mettapedia.GSLT.LanguageDef.Cost.Layer.Basic
-import Mettapedia.GSLT.LanguageDef.Cost.Elaboration.Total
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryGeneratorAlignment
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostGeneratorInvariantCounterexample
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.Construction
+public import Mettapedia.GSLT.LanguageDef.CostElaborationDisplayed
+public import Mettapedia.GSLT.LanguageDef.Cost.Layer.Basic
+public import Mettapedia.GSLT.LanguageDef.Cost.Elaboration.Total
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryGeneratorAlignment
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostGeneratorInvariantCounterexample
 
 /-!
 # The hereditary rho Cost object
@@ -13,6 +15,9 @@ This module assembles the object laws for the hereditary rho Cost
 normalizer.  The construction remains parameterized through the generic
 Cost interfaces; only the rho-specific law witnesses live here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
@@ -238,7 +243,7 @@ theorem rhoCostNormalizeOpenHereditary_preservesFreeVariableSupport
 
 /-! ### Boundary canary for finite-support factorization -/
 
-private def rhoUnusedAmbientProbeName : String :=
+def rhoUnusedAmbientProbeName : String :=
   "__cost_unused_ambient_probe"
 
 /-- A genuine extension of the cut-order fixture's free context by one name
@@ -317,7 +322,7 @@ is present it chooses a genuinely different inhabitant of the same typed rho
 Cost fibre, when one exists.  This remains a valid `CostOpenNormalizer`, so
 typing and output support alone cannot make finite-support factorization
 automatic. -/
-private noncomputable def rhoUnusedAmbientSensitiveNormalizer :
+noncomputable def rhoUnusedAmbientSensitiveNormalizer :
     CostOpenNormalizer rhoCIGSLT := by
   classical
   exact fun {targetFree targetBound targetSort} term =>

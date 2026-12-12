@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.RelativeClosedPositionedModalCoherent
-import Mettapedia.GSLT.Core.RelativeClosedPositionedModalRelyControls
-import Mettapedia.GSLT.Core.RelativeClosedWeakBaseControls
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedPositionedModalCoherent
+public import Mettapedia.GSLT.Core.RelativeClosedPositionedModalRelyControls
+public import Mettapedia.GSLT.Core.RelativeClosedWeakBaseControls
 
 /-!
 # A weak closed positioned-modal model and complete admitted cells
@@ -17,6 +19,9 @@ as a supplied declaration value. The richer numeric environment-only tests
 are imported separately, without identifying their target hom universe with
 this common-hom semantic-model instance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -86,10 +91,10 @@ def selection : RelativeClosedPositionedModalPresentation.Selection source where
 
 def selected (_origin : Bool) := selection
 
-private instance base_finite : PreservesFiniteLimits (base : source.closed.Obj ⥤ Type) :=
+instance base_finite : PreservesFiniteLimits (base : source.closed.Obj ⥤ Type) :=
   RelativeClosedWeakBaseControls.truth_lex
 
-private instance base_closed : MonoidalClosedFunctor (base : source.closed.Obj ⥤ Type) :=
+instance base_closed : MonoidalClosedFunctor (base : source.closed.Obj ⥤ Type) :=
   RelativeClosedWeakBaseControls.truth_closed
 
 def model : LocalModel source selected Type :=

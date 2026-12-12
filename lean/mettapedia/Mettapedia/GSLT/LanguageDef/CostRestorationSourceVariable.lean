@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
-import Mettapedia.GSLT.LanguageDef.CostHereditaryTransportAtoms
-import Mettapedia.GSLT.LanguageDef.TwoDepthRestorationApex
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryTransportAtoms
+public import Mettapedia.GSLT.LanguageDef.TwoDepthRestorationApex
 
 /-!
 # Common restoration of authored source variables
@@ -11,6 +13,9 @@ have equal complete semantic keys, and the semantic-key cospan sends their two
 endpoint spellings to one common atom.  This file packages that fact as the
 source/source leaf used by recursive static-frame comparison.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.RegularLanguages.RegexPikeSelection
+module
+
+public import Mettapedia.Computability.RegularLanguages.RegexPikeSelection
 
 /-!
 # Simple preferred completions after a control-point merge
@@ -9,6 +11,9 @@ memoized-search theorem removes those cycles while respecting an ancestor
 barrier. Protecting the common prefix up to the first divergent choice then
 preserves strict priority against a simple reference execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -274,12 +279,12 @@ theorem least_reference_rejects_preferred_choices [DecidableEq State] [Fintype S
 
 namespace Controls
 
-private def emptyProbe : Probe Unit Unit 0 := ⟨fun _ _ => false, fun _ _ => false⟩
-private def cycleGraph : Fin 2 → Node (Fin 2) Unit Unit Nat := fun state =>
+def emptyProbe : Probe Unit Unit 0 := ⟨fun _ _ => false, fun _ _ => false⟩
+def cycleGraph : Fin 2 → Node (Fin 2) Unit Unit Nat := fun state =>
   if state = 0 then .choice 0 1 else .accept 7
-private def cycleFirst : Thread (Fin 2) 0 := ⟨(0, 0), fun _ => none, []⟩
-private def cycled : Thread (Fin 2) 0 := cycleFirst.branch 0 false
-private def cycleLast : Thread (Fin 2) 0 := cycled.branch 1 true
+def cycleFirst : Thread (Fin 2) 0 := ⟨(0, 0), fun _ => none, []⟩
+def cycled : Thread (Fin 2) 0 := cycleFirst.branch 0 false
+def cycleLast : Thread (Fin 2) 0 := cycled.branch 1 true
 
 private theorem rawCycle : Trace cycleGraph emptyProbe (fun _ => true)
     cycleFirst [false, true] [(0, 0), (0, 0), (1, 0)] cycleLast 7 := by
@@ -297,20 +302,20 @@ theorem cyclic_acceptance_has_a_simple_same_endpoint :
     simple_avoiding_of_trace (eligible := fun _ => true) rawCycle ∅ (by simp [Avoids])
   exact ⟨code, points, last, trace, simple, endpoint⟩
 
-private def crossingGraph : Fin 5 → Node (Fin 5) Unit Unit Nat := fun state =>
+def crossingGraph : Fin 5 → Node (Fin 5) Unit Unit Nat := fun state =>
   match state.val with
   | 0 => .choice 1 2
   | 1 => .choice 3 4
   | 2 => .jump 3
   | 3 => .jump 1
   | _ => .accept 7
-private def crossingFirst : Thread (Fin 5) 0 := ⟨(0, 0), fun _ => none, []⟩
+def crossingFirst : Thread (Fin 5) 0 := ⟨(0, 0), fun _ => none, []⟩
 private def preferredStart : Thread (Fin 5) 0 := crossingFirst.branch 1 false
 private def preferredEnd : Thread (Fin 5) 0 := preferredStart.branch 3 false
-private def discardedStart : Thread (Fin 5) 0 := crossingFirst.branch 2 true
-private def discardedEnd : Thread (Fin 5) 0 := discardedStart.at 3
-private def referenceBack : Thread (Fin 5) 0 := discardedEnd.at 1
-private def referenceLast : Thread (Fin 5) 0 := referenceBack.branch 4 true
+def discardedStart : Thread (Fin 5) 0 := crossingFirst.branch 2 true
+def discardedEnd : Thread (Fin 5) 0 := discardedStart.at 3
+def referenceBack : Thread (Fin 5) 0 := discardedEnd.at 1
+def referenceLast : Thread (Fin 5) 0 := referenceBack.branch 4 true
 
 /-- The transferred suffix crosses the preferred prefix at state one. The
 resulting cycle is removable without erasing the earlier choice at state zero. -/

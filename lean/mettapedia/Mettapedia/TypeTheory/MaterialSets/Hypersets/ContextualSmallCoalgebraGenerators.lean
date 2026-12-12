@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraQuotient
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraPullback
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraQuotient
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraPullback
 
 /-!
 # Actual coproduct of small contextual coalgebras and its separated quotient
@@ -19,6 +21,9 @@ does not assert existence of a map from every larger covered coalgebra,
 slice-indexed finality, universal small-map representability or internal
 Collection. It selects neither codes nor enumerations from existence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

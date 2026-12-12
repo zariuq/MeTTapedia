@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupMissCursorAssertionCanary
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveInertScheduling
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupMissCursorAssertionCanary
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveInertScheduling
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

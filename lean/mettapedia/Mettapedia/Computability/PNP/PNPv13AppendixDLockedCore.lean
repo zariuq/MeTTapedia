@@ -1,8 +1,10 @@
-import Mathlib.Data.Fintype.Basic
-import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutCore
-import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutLockedLayer
-import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutDeterministic
-import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutCountermodels
+module
+
+public import Mathlib.Data.Fintype.Basic
+public import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutCore
+public import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutLockedLayer
+public import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutDeterministic
+public import Mettapedia.Computability.PNP.PNPv13ManuscriptCNFReadoutCountermodels
 
 /-!
 # PNP v13: Appendix D locked cores and Appendix I readout
@@ -17,6 +19,8 @@ public lock syntax carry the same message.  The semantic Appendix I readout
 bridge follows from D.8, while D.5--D.7 plus deterministic readout alone do not
 imply D.8.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

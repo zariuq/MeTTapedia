@@ -1,5 +1,7 @@
-import Mettapedia.Languages.SUMO.Native.CheckerAuthority
-import Mettapedia.Languages.SUMO.Native.DomainGuardElaboration
+module
+
+public import Mettapedia.Languages.SUMO.Native.CheckerAuthority
+public import Mettapedia.Languages.SUMO.Native.DomainGuardElaboration
 
 /-!
 # Finite native SUMO theories assembled from SUO-KIF source
@@ -15,6 +17,9 @@ The resulting ordered sentence list is the exact assumption context consumed
 by the contextual native SUMO SemanticService authority.  Source membership licenses the
 hypothesis rule; it does not assert consistency or intended truth.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -95,16 +100,16 @@ theorem entry_has_native_nikEvidence
 
 end Theory
 
-private structure ParsedUnit where
+structure ParsedUnit where
   sourceId : String
   parsed : KIF.Parsed
   declarations : List KIF.SuoDeclaration
 
-private def issue
+def issue
     (sourceId : String) (span : KIF.SourceSpan) (kind : IssueKind) : Issue :=
   ⟨⟨sourceId, span⟩, kind⟩
 
-private def parseSource (source : SourceText) :
+def parseSource (source : SourceText) :
     Option ParsedUnit × List Issue :=
   match KIF.lex source.text with
   | .error failure =>
@@ -119,7 +124,7 @@ private def parseSource (source : SourceText) :
       (some ⟨source.sourceId, parsed, inventory.declarations⟩,
         structuralIssues ++ declarationIssues)
 
-private def parseSources :
+def parseSources :
     List SourceText -> List ParsedUnit × List Issue
   | [] => ([], [])
   | source :: rest =>
@@ -130,7 +135,7 @@ private def parseSources :
         | none => units
       (allUnits, sourceIssues ++ restIssues)
 
-private def elaborateForms
+def elaborateForms
     (signature : SourceSignature) (sourceId : String) :
     List KIF.Term -> List Entry × List Issue
   | [] => ([], [])
@@ -146,7 +151,7 @@ private def elaborateForms
           (entries,
             issue sourceId failure.span (.elaboration failure.kind) :: issues)
 
-private def elaborateUnits
+def elaborateUnits
     (signature : SourceSignature) :
     List ParsedUnit -> List Entry × List Issue
   | [] => ([], [])

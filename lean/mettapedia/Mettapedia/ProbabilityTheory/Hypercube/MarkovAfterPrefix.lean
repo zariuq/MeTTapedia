@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.Hypercube.FirstPassagePathLaw
-import Mettapedia.ProbabilityTheory.Hypercube.ObserverPathMeasure
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.FirstPassagePathLaw
+public import Mettapedia.ProbabilityTheory.Hypercube.ObserverPathMeasure
 
 /-! # First passage after any observed finite prefix
 
@@ -7,6 +9,8 @@ Within a specified cylinder ending in state x, the mass of seeing a
 future goal is the cylinder's mass times the hitting probability from x.
 This formulation is valid on zero-mass cylinders as well.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.ProbabilityTheory.Hypercube.MarkovAfterPrefix

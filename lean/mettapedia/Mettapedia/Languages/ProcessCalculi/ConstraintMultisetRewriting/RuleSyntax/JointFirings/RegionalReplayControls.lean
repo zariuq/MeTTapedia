@@ -1,8 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.RegionalReplay
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.EveryControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.AskTimingControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.RegionalReplay
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.EveryControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.AskTimingControls
 
 /-! # A reused selection and three boundaries on reuse -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.RegionalReplay.Controls
 
@@ -11,9 +16,9 @@ open _root_.Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Rule
 open EveryControls (takeAt twoTokens tokensAt takeAt_admitted consume_ground)
 open Mettapedia.Logic.LP (Subst)
 
-private def first := takeAt 0 10
-private def second := takeAt 1 11
-private def next := first.firing.result X twoTokens
+def first := takeAt 0 10
+def second := takeAt 1 11
+def next := first.firing.result X twoTokens
 
 theorem two_independent_tokens :
     second.firing.Admits X next ∧ (second.firing.result X next).present = {10,11} := by

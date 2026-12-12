@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.Profiles.Principles
+module
+
+public import Mettapedia.SetTheory.Profiles.Principles
 
 /-!
 # Membership induction against Quine atoms
@@ -7,6 +9,8 @@ Membership induction yields that no set is a member of itself, and therefore
 that there is no Quine atom. A Quine atom is a self-member, so it refutes
 membership induction and refutes irreflexivity of membership.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

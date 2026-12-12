@@ -1,4 +1,6 @@
-import Mettapedia.Machines.OrderedProtocol.Offers
+module
+
+public import Mettapedia.Machines.OrderedProtocol.Offers
 
 /-!
 # Delimited predicate invocation
@@ -7,6 +9,8 @@ A predicate has two local exits: a cut abandons its pending alternatives,
 and a handled raise abandons the rest of the predicate altogether. Neither
 exit unwinds effects in the reached world or prunes the caller's retry.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

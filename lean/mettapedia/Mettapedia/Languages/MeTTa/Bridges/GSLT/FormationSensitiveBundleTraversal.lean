@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveIndexedContainerBundleRealization
-import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.IndexedContainerTraversal
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveIndexedContainerBundleRealization
+public import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.IndexedContainerTraversal
 
 /-!
 # Selected formed List and Vector bundles through the PeTTa position visitor
@@ -15,6 +17,9 @@ their source calculus. A syntax decoder does not check a typing judgment.
 The concrete formed provider is the existing two-element reflexivity bundle.
 This does not interpret arbitrary open guest Vector terms as semantic values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.RecursionReference
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.RecursionReference
 
 /-!
 # Demand on the reference machine
@@ -30,6 +32,9 @@ are not proved. `sum` and `fib` allocate further origins, `stable` is one
 alternative but a fault, and `effectThen` is one alternative that emits an
 event.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

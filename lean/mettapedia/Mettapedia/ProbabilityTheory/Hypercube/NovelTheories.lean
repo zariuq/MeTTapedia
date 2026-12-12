@@ -19,15 +19,18 @@ have significant applications in AI, physics, and decision theory.
 - Quantum probability: Parthasarathy, "An Introduction to Quantum Stochastic Calculus"
 - Non-commutative D-S: Shenoy & Shafer, "Axioms for Probability and Belief-Function Propagation"
 -/
+module
 
-import Mathlib.Order.Lattice
-import Mathlib.Order.BooleanAlgebra.Basic
-import Mathlib.Data.Real.Basic
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Tactic
-import Mettapedia.ProbabilityTheory.Hypercube.Basic
-import Mettapedia.ProbabilityTheory.Structures.Valuation.Basic
-import Mettapedia.ProbabilityTheory.Common.LatticeSummation
+public import Mathlib.Order.Lattice
+public import Mathlib.Order.BooleanAlgebra.Basic
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Tactic
+public import Mettapedia.ProbabilityTheory.Hypercube.Basic
+public import Mettapedia.ProbabilityTheory.Structures.Valuation.Basic
+public import Mettapedia.ProbabilityTheory.Common.LatticeSummation
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube.NovelTheories
 

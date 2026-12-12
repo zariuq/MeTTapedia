@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedSubstitution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.TransitionMaps
-import Mettapedia.Machines.ProgressObservation
-import Mettapedia.GSLT.Core.RouteTrace
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedSubstitution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.TransitionMaps
+public import Mettapedia.Machines.ProgressObservation
+public import Mettapedia.GSLT.Core.RouteTrace
 
 /-!
 # Framed machines on the step: one transition, one firing
@@ -56,6 +58,8 @@ selection and issuance.
 * `Controls.counter_local`, `Controls.counter_fires`: a machine that pushes and pops frames is
   local, so it is bisimilar, and its first move is a firing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mathlib.Data.List.Perm.Basic
-import Mathlib.Tactic
-import Mettapedia.Data.List.OrderedPrefilter
+module
+
+public import Mathlib.Data.List.Perm.Basic
+public import Mathlib.Tactic
+public import Mettapedia.Data.List.OrderedPrefilter
 
 /-!
 # Exact and general buckets as a complete candidate index
@@ -14,6 +16,8 @@ applied. This theorem does not license changing effectful branch order or a
 declared search strategy. Ordered clients need a stable merge and a residual
 cursor refinement in addition to this bag law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

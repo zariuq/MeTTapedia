@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.Evaluator
-import Mettapedia.Machines.TIsa.Derivation.ContinuationPassing
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.Evaluator
+public import Mettapedia.Machines.TIsa.Derivation.ContinuationPassing
 
 /-!
 # Rules with conditions in continuation-passing style
@@ -10,6 +12,9 @@ as its failure continuation (`askK`). Each function is proved equal to the direc
 `Conditions.Evaluator`: `solveK_eq` and `rulesK_eq` against the list of matches folded through the
 continuations (`chain`), and `runK_eq` against `run`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
+module
+
+public import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
 
 /-!
 # Reindexing dependent-family descent
@@ -10,6 +12,8 @@ restricted doctrine of families that descend through an observer.
 The theorem retains the factorization data itself.  It does not yet construct
 context comprehension or claim a category-with-families structure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.OpenTower.Potentialism.Filtration
-import Mettapedia.SetTheory.OpenTower.Potentialism.Transfer
-import Mathlib.Data.Fin.Basic
+module
+
+public import Mettapedia.SetTheory.OpenTower.Potentialism.Filtration
+public import Mettapedia.SetTheory.OpenTower.Potentialism.Transfer
+public import Mathlib.Data.Fin.Basic
 
 /-!
 # The formulas valid on the closed sets
@@ -10,6 +12,9 @@ level exactly when it is valid on every nonempty finite reflexive transitive tot
 preorder. If the only closed sets are the empty set and the level at ω, the same
 statement is the validity theorem of the two-point chain.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

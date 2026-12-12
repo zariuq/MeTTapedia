@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.KernelStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Runs
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.KernelStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.Runs
 
 /-!
 # The instruction step evaluated by host code, with no table stored
@@ -42,6 +44,9 @@ interpretation evaluates (`evaluated`), here `addI` (`add(a, b) = a + b` on nume
   restriction rejects is the rule whose results leave the states the run theorems are about.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions.KernelEvaluation
@@ -65,14 +70,15 @@ def addPoints : List EvalPoint := [([e 2, e 3], e 5)]
 
 /-- **The rule evaluated at `add(2, 3) = 5` is a rule of the evaluated program.** -/
 theorem evalAt_member : addStep.evalAt addPoints ∈ evaluated addI {addStep} :=
-  ⟨addStep, rfl, addPoints, rfl, fun q inside => by
+  mem_evaluated.mpr ⟨addStep, rfl, addPoints, rfl, fun q inside => by
     simp only [addStep, addPoints, List.zip_cons_cons, List.zip_nil_left, List.mem_singleton] at inside
     subst inside
     exact ⟨rfl, rfl⟩, rfl⟩
 
 /-- **At a wrong value the evaluated rule is not a rule of the program.** -/
 theorem wrong_value_not_a_rule : addStep.evalAt [([e 2, e 3], e 6)] ∉ evaluated addI {addStep} := by
-  rintro ⟨ρ, inP, pts, length, answered, same⟩
+  intro member
+  obtain ⟨ρ, inP, pts, length, answered, same⟩ := mem_evaluated.mp member
   rw [Set.mem_singleton_iff] at inP
   subst inP
   obtain ⟨pt, rfl⟩ : ∃ pt, pts = [pt] := List.length_eq_one_iff.mp length
@@ -122,7 +128,7 @@ def addChoice : Choice ℕ (Subst rowSig) := ⟨Subst.id rowSig, [0, 1], [4, 2, 
 /-- **The rule at the point is admitted at the state without the table row.** -/
 theorem point_admitted :
     (step X ℕ E {addStep.at rows (addStep.pointRows addPoints)}).Admits (s := noTable)
-      (pointFiring (A := Presentation.Schematic.A) addStep (addStep.pointRows addPoints) (Set.mem_singleton _)
+      (pointFiring (A := Presentation.Schematic.A) addStep (addStep.pointRows addPoints) (Program.singletonOccurrence _)
         addChoice) := by
   refine (admits_iff _).mpr ⟨identity_fresh noTable_ground rfl _ rfl, ⟨by decide, by decide, rfl, rfl, rfl, rfl⟩,
     ?_, ⟨PUnit.unit, lift θ, models_lift noTable_ground (fun _ inside => absurd inside List.not_mem_nil) _ rfl θ
@@ -150,18 +156,18 @@ theorem point_admitted :
 `add 2 3 5` and tells the new value `5`. -/
 theorem eval_admitted :
     (step X ℕ E {addStep.evalAt addPoints}).Admits (s := noTable)
-      (evalFiring addStep addPoints (Set.mem_singleton _) addChoice) :=
+      (evalFiring addStep addPoints (Program.singletonOccurrence _) addChoice) :=
   (eval_iff_point noTable addStep addPoints rfl (fun q inside => by
       simp only [addStep, addPoints, List.zip_cons_cons, List.zip_nil_left, List.mem_singleton] at inside
       subst inside
-      rfl) (Set.mem_singleton _) (Set.mem_singleton _) addChoice noTable_ground addStep_anchored).mpr
+      rfl) (Program.singletonOccurrence _) (Program.singletonOccurrence _) addChoice noTable_ground addStep_anchored).mpr
     point_admitted
 
 /-! ## The state after the instruction -/
 
 /-- The admitted evaluation of the add step, as a firing. -/
 abbrev fired : Firing ℕ E {addStep.evalAt addPoints} PUnit.unit :=
-  evalFiring addStep addPoints (Set.mem_singleton _) addChoice
+  evalFiring addStep addPoints (Program.singletonOccurrence _) addChoice
 
 /-- The state after it. -/
 abbrev afterAdd : SState ℕ := fired.result X noTable
@@ -233,17 +239,21 @@ def θWrong : ℕ → Expr
   | 8 => e 6
   | n => θ n
 
-/-- **The rule evaluated at the wrong point is a rule of the program the wrong function evaluates.** -/
-theorem wrong_member : addStep.evalAt wrongPoints ∈ evaluated wrongI {addStep} :=
-  ⟨addStep, rfl, wrongPoints, rfl, fun q inside => by
+/-- The site of the rule evaluated at the wrong point in the program the wrong function evaluates. -/
+abbrev wrongOccurrence : (evaluated wrongI {addStep}).Occurrences (addStep.evalAt wrongPoints) :=
+  ⟨⟨⟨addStep, wrongPoints⟩, rfl, rfl, fun q inside => by
     simp only [addStep, wrongPoints, List.zip_cons_cons, List.zip_nil_left, List.mem_singleton] at inside
     subst inside
-    exact ⟨rfl, rfl⟩, rfl⟩
+    exact ⟨rfl, rfl⟩⟩, rfl⟩
+
+/-- **The rule evaluated at the wrong point is a rule of the program the wrong function evaluates.** -/
+theorem wrong_member : addStep.evalAt wrongPoints ∈ evaluated wrongI {addStep} :=
+  ⟨wrongOccurrence.1, wrongOccurrence.2⟩
 
 /-- The rule at the wrong point fires at the machine state without any table row. -/
 theorem wrong_point_admitted :
     (step X ℕ E {addStep.at rows (addStep.pointRows wrongPoints)}).Admits (s := noTable)
-      (pointFiring (A := Presentation.Schematic.A) addStep (addStep.pointRows wrongPoints) (Set.mem_singleton _)
+      (pointFiring (A := Presentation.Schematic.A) addStep (addStep.pointRows wrongPoints) (Program.singletonOccurrence _)
         addChoice) := by
   refine (admits_iff _).mpr ⟨identity_fresh noTable_ground rfl _ rfl, ⟨by decide, by decide, rfl, rfl, rfl, rfl⟩,
     ?_, ⟨PUnit.unit, lift θWrong, models_lift noTable_ground (fun _ inside => absurd inside List.not_mem_nil) _ rfl
@@ -271,11 +281,11 @@ theorem wrong_point_admitted :
 wrong function evaluates, at the machine state. -/
 theorem wrong_function_admits_wrong_value :
     (step X ℕ E (evaluated wrongI {addStep})).Admits (s := noTable)
-      (evalFiring addStep wrongPoints wrong_member addChoice) :=
+      (evalFiring addStep wrongPoints wrongOccurrence addChoice) :=
   (eval_iff_point noTable addStep wrongPoints rfl (fun q inside => by
       simp only [addStep, wrongPoints, List.zip_cons_cons, List.zip_nil_left, List.mem_singleton] at inside
       subst inside
-      rfl) wrong_member (Set.mem_singleton _) addChoice noTable_ground addStep_anchored).mpr wrong_point_admitted
+      rfl) wrongOccurrence (Program.singletonOccurrence _) addChoice noTable_ground addStep_anchored).mpr wrong_point_admitted
 
 /-- It tells the new value `6`. -/
 theorem wrong_value_told : (addStep.evalAt wrongPoints).body.tell = [(v 8, toTerm (e 6))] := rfl
@@ -285,7 +295,7 @@ theorem wrong_value_told : (addStep.evalAt wrongPoints).body.tell = [(v 8, toTer
 /-- The rule that makes a value nothing binds, fired at the machine state: the control and destination cells
 taken, the operand cells read, the made identities `6` and `7`. -/
 def kernelFiring : Firing ℕ E {KernelStep.kernelRule} PUnit.unit :=
-  ⟨KernelStep.kernelRule, Set.mem_singleton _, PUnit.unit, Subst.id rowSig, ⟨[0, 1], [2, 3], [6, 7]⟩, []⟩
+  ⟨KernelStep.kernelRule, (Program.singletonOccurrence _), PUnit.unit, Subst.id rowSig, ⟨[0, 1], [2, 3], [6, 7]⟩, []⟩
 
 /-- **It is admitted**: nothing constrains the made unknowns. -/
 theorem kernelFiring_admitted : (step X ℕ E {KernelStep.kernelRule}).Admits (s := noTable) kernelFiring := by

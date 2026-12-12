@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Core
-import Mettapedia.CognitiveArchitecture.GodelClaw.EpistemicLove
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Core
+public import Mettapedia.CognitiveArchitecture.GodelClaw.EpistemicLove
 
 /-!
 # GodelClaw Ethics Foundation
@@ -21,6 +23,9 @@ non-explosive way.
 **Negative example.**  Classical desire closure still explodes on contradictory
 known desires; this module does not deny that result.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.GodelClaw.Ethics
 

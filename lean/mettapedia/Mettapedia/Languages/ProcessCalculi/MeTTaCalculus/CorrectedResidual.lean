@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedAlpha
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.CorrectedAlpha
 
 /-!
 # Completeness with residual variables, up to renaming
@@ -45,6 +47,9 @@ never does (`residual_meets_context`).
 - L. G. Meredith & M. Radestock (2005), *"A Reflective Higher-Order Calculus"*,
   ENTCS 141(5), 49–67 (reflective quotation and name-based communication).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

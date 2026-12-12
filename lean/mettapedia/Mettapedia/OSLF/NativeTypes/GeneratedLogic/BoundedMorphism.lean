@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Transfer
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Invariance
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Transfer
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Invariance
 
 /-!
 # Bounded morphisms
@@ -13,6 +15,9 @@ The forward formulas (`Formula.forward`) leave out the past modalities, the quan
 the hom formers. Each of those reaches beyond what an element reaches forward and how it is built. Along
 a bounded morphism a forward formula holds at an element exactly when it holds at its image
 (`BoundedMorphism.sat_iff`), fixed points and alternations of ∀ and ∃ included. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

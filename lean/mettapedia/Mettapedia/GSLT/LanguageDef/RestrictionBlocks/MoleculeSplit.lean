@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Split
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Split
 
 /-!
 # A block is its molecules side by side
@@ -11,6 +13,9 @@ its own restrictions, is again a partition (`Partition.relabel`), with the same 
 
 This file holds the relabelling and its facts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

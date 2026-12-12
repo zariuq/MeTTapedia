@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityContinuationSurface
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityContinuationSurface
 
 /-!
 # Uniform-Vorticity Bounds and Witness Restriction Toolkit
@@ -7,6 +9,8 @@ This module contains reusable vorticity-bound algebra, concrete field
 bounds, finite-time witness restriction, and horizon-monotonicity lemmas for
 the concrete uniform-vorticity continuation surface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

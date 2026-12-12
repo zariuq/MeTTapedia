@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.InterfaceObservationKitFocus
+module
+
+public import Mettapedia.GSLT.Logic.InterfaceObservationKitFocus
 
 /-!
 # Complete bounded observations of admitted context interactions
@@ -11,6 +13,8 @@ is required. Characteristic tests are constructed at the proper interface.
 The conclusion concerns admitted contexts; neither unrestricted interaction
 nor test execution cost is inferred from this observation depth.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

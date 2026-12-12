@@ -1,7 +1,9 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMUniformBridges
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyCore
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyAntiProfile
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyGlobal
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMUniformBridges
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyCore
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyAntiProfile
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeBoundedEnergyGlobal
 
 /-!
 # Uniform Vorticity Control for the Two-Mode Schwartz Ansatz
@@ -12,6 +14,8 @@ profile are uniformly bounded by the first Schwartz seminorm, so the vorticity
 of any bounded scalar two-mode combination is uniformly controlled on every
 time slab.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

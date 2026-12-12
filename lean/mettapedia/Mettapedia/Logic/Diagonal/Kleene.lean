@@ -1,5 +1,7 @@
-import Mathlib.Computability.Halting
-import Mettapedia.Logic.Diagonal.Lawvere
+module
+
+public import Mathlib.Computability.Halting
+public import Mettapedia.Logic.Diagonal.Lawvere
 
 /-!
 # Kleene's recursion theorem and Rice's theorem as instances of the diagonal
@@ -34,6 +36,8 @@ to `SameBehaviour`.
 Mathlib's computability library uses `Classical.choice`; every theorem here
 inherits it from there (`exists_code`, `eval_curry`, `primrec₂_curry`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

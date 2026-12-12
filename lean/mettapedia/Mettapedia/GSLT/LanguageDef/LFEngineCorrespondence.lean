@@ -19,9 +19,13 @@ the remaining frontier, provable by simulation induction over `eval`.
 
 Integrity: 0 sorry / 0 native_decide; corpus closed by `rfl`; `#print axioms` clean.
 -/
-import Mettapedia.GSLT.LanguageDef.LF
-import Mettapedia.GSLT.LanguageDef.LFCorrespondence
-import Mettapedia.GSLT.LanguageDef.LFRecognizerEncoding
+module
+
+public import Mettapedia.GSLT.LanguageDef.LF
+public import Mettapedia.GSLT.LanguageDef.LFCorrespondence
+public import Mettapedia.GSLT.LanguageDef.LFRecognizerEncoding
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFEngineCorr
 

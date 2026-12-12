@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.FiniteActionTreeCofree
-import Mettapedia.CategoryTheory.FiniteActionTreeObservations
+module
+
+public import Mettapedia.CategoryTheory.FiniteActionTreeCofree
+public import Mettapedia.CategoryTheory.FiniteActionTreeObservations
 
 /-!
 # Fork, loop, colour and occurrence-erasure controls
@@ -12,6 +14,8 @@ neither their slot order nor their occurrence count can be decoded from it.
 The categorical controls read the actual cofree adjunction and derived
 comonad rather than a separate stipulated tree interpretation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.FeffermanPressureSeededSelfModel
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.FeffermanPressureSeededSelfModel
 
 /-!
 # Scaled Pressure-Seeded Frontier
@@ -8,6 +10,8 @@ The candidate velocity is a scalar multiple of the current vorticity tendril,
 with zero pressure.  This keeps all target-side certificates explicit while
 making compatibility with the original vorticity non-tautological.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

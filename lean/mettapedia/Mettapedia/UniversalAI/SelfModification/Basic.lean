@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAI.BayesianAgents
+module
+
+public import Mettapedia.UniversalAI.BayesianAgents
 
 /-!
 # Named policy modification and world-history observations
@@ -11,6 +13,8 @@ Policies, utilities and environment weights below already consume world historie
 Choosing a fixed name represents self-preservation only when that name actually
 interprets as the policy, as required by `nonmod_policy_stable`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.SelfModification
 

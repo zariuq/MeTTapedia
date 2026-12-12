@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoFiniteQuotationOrigins
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.RhoFiniteQuotationOrigins
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeSubstitution
 
 /-!
 # Actual quotation-origin receipts transport through substitution
@@ -10,6 +12,9 @@ Complete source origins therefore form a genuine dependent family. This
 map retains the supplied origin; it does not reconstruct additional future
 origins from source object coverage.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

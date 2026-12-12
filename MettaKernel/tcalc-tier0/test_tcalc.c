@@ -24,6 +24,102 @@ static bool mock_cursor_next(void *ctx, TcPreparedStep *out) {
 
 static Term px(Term x) { return tc_app(PX, &x); }
 
+/* A calibration fixture for cache admission with an exact rule query. Native
+   admission uses a fresh kernel for each check and returns a stable rule key. */
+enum FixtureSymbol { KNOWN, MISSING, GOAL, OTHER, FIXTURE_SYMBOLS };
+
+typedef struct {
+  unsigned key;
+  enum FixtureSymbol premise, conclusion;
+} FixtureRule;
+
+typedef struct {
+  size_t count;
+  FixtureRule rows[4];
+} RuleRead;
+
+static RuleRead read_goal_rules(const FixtureRule *catalogue, size_t count) {
+  RuleRead read = {0};
+  for (size_t i = 0; i < count; i++) {
+    if (catalogue[i].conclusion != GOAL) continue;
+    CHECK(read.count < sizeof read.rows / sizeof read.rows[0]);
+    read.rows[read.count++] = catalogue[i];
+  }
+  return read;
+}
+
+static bool same_rule_read(const RuleRead *cached, const RuleRead *current) {
+  if (cached->count != current->count) return false;
+  for (size_t i = 0; i < cached->count; i++) {
+    const FixtureRule *before = &cached->rows[i], *after = &current->rows[i];
+    if (before->key != after->key || before->premise != after->premise ||
+        before->conclusion != after->conclusion) return false;
+  }
+  return true;
+}
+
+static unsigned check_goal_rules(const RuleRead *read) {
+  CHECK(tc_init(1u << 12, 1u << 8));
+  int sort = tc_sort(0);
+  CHECK(sort > 0);
+  Term terms[FIXTURE_SYMBOLS];
+  for (size_t i = 0; i < FIXTURE_SYMBOLS; i++)
+    terms[i] = c0(tc_con((uint16_t)sort, 0, 0, NULL));
+  Occ known = tc_post(0, terms[KNOWN]);
+  CHECK(known && tc_ctx(0, NULL));
+  for (size_t i = 0; i < read->count; i++) {
+    const FixtureRule *row = &read->rows[i];
+    Rule candidate = { .nkeep = 1, .keep = {{terms[row->premise], 0}},
+      .make = {terms[row->conclusion], 0}, .fresh = -1 };
+    int rule = tc_rule(&candidate);
+    CHECK(rule >= 0);
+    Occ result = tc_fire(rule, NULL, &known, NULL);
+    if (result) {
+      CHECK(tc_term(result) == terms[GOAL]);
+      return row->key;
+    }
+  }
+  return 0;
+}
+
+static unsigned reuse_goal_result(const RuleRead *cached_read, unsigned cached_answer,
+                                  const RuleRead *current, bool *reused) {
+  *reused = same_rule_read(cached_read, current);
+  return *reused ? cached_answer : check_goal_rules(current);
+}
+
+static void check_incremental_goal(void) {
+  const FixtureRule catalogue[] = {{1, KNOWN, OTHER}, {2, KNOWN, OTHER},
+    {3, KNOWN, GOAL}, {4, KNOWN, GOAL}, {5, MISSING, OTHER}};
+  RuleRead empty = read_goal_rules(catalogue, 1);
+  unsigned cached = check_goal_rules(&empty);
+  CHECK(empty.count == 0 && cached == 0);
+
+  RuleRead unrelated = read_goal_rules(catalogue, 2);
+  bool reused;
+  unsigned answer = reuse_goal_result(&empty, cached, &unrelated, &reused);
+  CHECK(reused && answer == check_goal_rules(&unrelated));
+
+  RuleRead added = read_goal_rules(catalogue, 4);
+  unsigned admitted = reuse_goal_result(&empty, cached, &added, &reused);
+  CHECK(!reused && admitted == 3 && admitted == check_goal_rules(&added));
+
+  RuleRead extended = read_goal_rules(catalogue, 5);
+  answer = reuse_goal_result(&added, admitted, &extended, &reused);
+  CHECK(reused && answer == check_goal_rules(&extended));
+
+  RuleRead changed = added;
+  changed.rows[0].premise = MISSING;
+  answer = reuse_goal_result(&added, admitted, &changed, &reused);
+  CHECK(!reused && answer == 4 && answer == check_goal_rules(&changed));
+
+  RuleRead reordered = added;
+  reordered.rows[0] = added.rows[1];
+  reordered.rows[1] = added.rows[0];
+  answer = reuse_goal_result(&added, admitted, &reordered, &reused);
+  CHECK(!reused && answer == 4 && answer == check_goal_rules(&reordered));
+}
+
 int main(void) {
   CHECK(tc_init(1u << 16, 1u << 10));
   WFF = tc_sort(SORT_PROVABLE); VAR = tc_sort(0);
@@ -996,6 +1092,7 @@ int main(void) {
     CHECK(tc_step_cursor(&cur, &rec) == 0 && !rec.admitted);
   }
 
+  check_incremental_goal();
   printf("tcalc unit tests: %d checks passed\n", checks);
   return 0;
 }

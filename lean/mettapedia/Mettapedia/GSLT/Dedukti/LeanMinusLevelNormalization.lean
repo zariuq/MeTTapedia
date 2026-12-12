@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.LeanMinusLevelAdequacy
+module
+
+public import Mettapedia.GSLT.Dedukti.LeanMinusLevelAdequacy
 
 /-!
 # The level codes of the theory with explicit substitution compute a normal form
@@ -27,6 +29,9 @@ reassembled by congruence and `Reduces.instantiate`.
   F. Gilbert, P. Halmagrand, O. Hermant, and R. Saillard, *Dedukti: a Logical
   Framework based on the λΠ-Calculus Modulo Theory* (2016).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

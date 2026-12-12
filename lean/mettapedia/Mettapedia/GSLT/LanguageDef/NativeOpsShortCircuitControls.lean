@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsShortCircuitCorrespondence
-import Mettapedia.GSLT.LanguageDef.NativeOpsGuardedExpressionControls
-import Mettapedia.GSLT.LanguageDef.NativeOpsCFunctionComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsShortCircuitCorrespondence
+public import Mettapedia.GSLT.LanguageDef.NativeOpsGuardedExpressionControls
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCFunctionComposition
 
 /-! Controls for actual branch lowering, skipped reads, refusals and private scopes. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -322,7 +327,7 @@ theorem ghost_empty_branch_changes_private_map {World : Type} (state : TargetSta
   let out := targetCloseBlock ghostFrame ⟨.normal, ghostFrame, state⟩
   refine ⟨out, ?_, rfl, rfl, ?_⟩
   · exact (target_single_branch_exact (.value (.zero TargetZero.boolean))
-      (by simp only [Bool.false_eq_true, if_false, jumpFreeCode]) [] out).mpr
+      (by simp only [Bool.false_eq_true, ite_false, jumpFreeCode]) [] out).mpr
       ⟨⟨.normal, ghostFrame, state⟩, .nil [] ghostFrame state, rfl⟩
   · intro same
     have impossible := congrArg (fun value : TargetBlockOutcome World => value.frame.temporaries 7) same
@@ -769,7 +774,7 @@ theorem c_scalar_probe_counter_effect (heap : TargetHeapSemantics Nat)
     · exact (c_scalar_probe_taken_exact continueValue true tagged read admitted meaning rfl rfl rfl
         (by intro raw post; simp [counterCalls, counterState, final]) _ _).mpr rfl
     · change 1 = if continueValue == continueValue then 1 else 0
-      simp only [beq_self_eq_true, if_true]
+      simp only [beq_self_eq_true, ite_true]
   · have selectedEq : selected = !continueValue := by
       cases selected <;> cases continueValue <;> simp_all
     subst selected
@@ -887,7 +892,7 @@ theorem c_scalar_conditional_return_exact {World : Type} {interface : Interface}
     .value (declared_temporary_atom interface frame state 1 .bool (.bool test))
   rw [target_single_branch_exact tested
     (by cases test <;> simp [jumpFreeCode, jumpFreeInstruction])]
-  cases test <;> simp only [Bool.false_eq_true, if_false, if_true]
+  cases test <;> simp only [Bool.false_eq_true, ite_false, ite_true]
   all_goals
     constructor
     · rintro ⟨inner, ran, same⟩

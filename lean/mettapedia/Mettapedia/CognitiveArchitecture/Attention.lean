@@ -1,8 +1,10 @@
-import Mettapedia.CognitiveArchitecture.Attention.ThreeTimescale
-import Mettapedia.CognitiveArchitecture.Attention.Spreading
-import Mettapedia.CognitiveArchitecture.Attention.RecallPulse
-import Mettapedia.CognitiveArchitecture.Attention.PremiseActivation
-import Mettapedia.CognitiveArchitecture.Attention.Equilibrium
-import Mettapedia.CognitiveArchitecture.Attention.ImportanceDiffusion
-import Mettapedia.CognitiveArchitecture.Attention.Relevance
-import Mettapedia.CognitiveArchitecture.Attention.SpreadingExamples
+module
+
+public import Mettapedia.CognitiveArchitecture.Attention.ThreeTimescale
+public import Mettapedia.CognitiveArchitecture.Attention.Spreading
+public import Mettapedia.CognitiveArchitecture.Attention.RecallPulse
+public import Mettapedia.CognitiveArchitecture.Attention.PremiseActivation
+public import Mettapedia.CognitiveArchitecture.Attention.Equilibrium
+public import Mettapedia.CognitiveArchitecture.Attention.ImportanceDiffusion
+public import Mettapedia.CognitiveArchitecture.Attention.Relevance
+public import Mettapedia.CognitiveArchitecture.Attention.SpreadingExamples

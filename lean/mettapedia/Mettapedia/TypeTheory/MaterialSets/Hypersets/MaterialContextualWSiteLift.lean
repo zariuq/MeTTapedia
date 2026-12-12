@@ -1,5 +1,11 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSiteLiftMaterial
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWSiteLift
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSiteLiftMaterial
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWSiteLift
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSiteLiftMaterial
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWSiteLift
+@[expose] public section
 
 /-!
 # Independently constructed material W formation on the successor site
@@ -30,10 +36,10 @@ abbrev lowerPosition := PowerClassPresheafProducts.indexedBody domain.family cod
 abbrev upperDomain := ContextualSiteLiftMaterial.family domain
 abbrev upperBody := ContextualSiteLiftMaterial.body domain codomain
 
-abbrev oldPositions (point : domain.family.Elements) := codomain.model ⟨point.1.1, ⟨point.1.2, point.2⟩⟩
+abbrev oldPositions (point : domain.family.Elements) := codomain.model { obj := point.1.1, val := ⟨point.1.2, point.2⟩ }
 abbrev newPosition := PresheafSiteLift.body original.base domain.family (lowerPosition domain codomain)
 abbrev newPositions (point : (upperDomain domain).family.Elements) :=
-  (upperBody domain codomain).model ⟨point.1.1, ⟨point.1.2, point.2⟩⟩
+  (upperBody domain codomain).model { obj := point.1.1, val := ⟨point.1.2, point.2⟩ }
 
 def formed : MaterialFamily (ContextualSiteLiftMaterial.context original) where
   family := ContextualWTypes.family (upperDomain domain).family (newPosition domain codomain)
@@ -64,10 +70,10 @@ theorem position_tag (point : (ContextualSiteLiftMaterial.context original).base
     ContextualWLabels.positionTag (upperDomain domain).family (newPosition domain codomain)
       (ContextualSiteLiftMaterial.context original).labels
       (MaterialFamily.elementArrowCoding (context := ContextualSiteLiftMaterial.context original) (ContextualSiteLiftMaterial.arrows arrowCoding))
-      (upperDomain domain).model (newPositions domain codomain) ⟨point, label⟩ branch =
+      (upperDomain domain).model (newPositions domain codomain) { obj := point, val := label } branch =
       HSet.lift (ContextualWLabels.positionTag domain.family (lowerPosition domain codomain)
         original.labels (MaterialFamily.elementArrowCoding (context := original) arrowCoding) domain.model (oldPositions domain codomain)
-        ⟨(PresheafSiteLift.elementsDown original.base).obj point, label.down⟩
+        { obj := (PresheafSiteLift.elementsDown original.base).obj point, val := label.down }
         ⟨(PresheafSiteLift.elementsDown original.base).obj branch.1,
           (PresheafSiteLift.elementsDown original.base).map branch.2.1, branch.2.2.down⟩) := by
   dsimp only [ContextualWLabels.positionTag]
@@ -113,7 +119,7 @@ theorem encode_lift {point : (ContextualSiteLiftMaterial.context original).base.
             (PresheafSiteLift.elementsDown original.base).map branch.2.1, branch.2.2.down⟩
         refine ⟨HSet.kpair (ContextualWLabels.positionTag domain.family (lowerPosition domain codomain)
           original.labels (MaterialFamily.elementArrowCoding (context := original) arrowCoding) domain.model (oldPositions domain codomain)
-          ⟨(PresheafSiteLift.elementsDown original.base).obj point, label.down⟩ oldBranch)
+          { obj := (PresheafSiteLift.elementsDown original.base).obj point, val := label.down } oldBranch)
           (lowerEncode domain codomain arrowCoding
             (ContextualWSiteLift.lowerRaw original.base domain.family (lowerPosition domain codomain)
               (children branch.1 branch.2.1 branch.2.2))), ?_, ?_⟩
@@ -246,3 +252,5 @@ theorem unary_empty (point : baseContext.base.Elements) :
 end Growing
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualWSiteLift
+
+end

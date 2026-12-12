@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.AggregationSource
-import Mettapedia.Machines.InferredWordFold
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.AggregationSource
+public import Mettapedia.Machines.InferredWordFold
 
 /-!
 # From a source certificate to an admitted word result
@@ -9,6 +11,9 @@ evidence and independently executed UInt64 addition. It covers one captured
 source coordinate and an IR batch summary. It does not identify IR fold counts
 with PeTTa evaluator instruction counts or fuse source interruption points.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

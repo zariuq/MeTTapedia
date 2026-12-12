@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.TypedApplyDerivation
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypedApplyDerivation
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
 
 /-!
 # Typed argument application in the common step and resumption interface
@@ -14,6 +16,9 @@ argument service result. The service's cost is separate; its own recursive
 control, effects, interruption and native realization are not concealed by
 the administrative rank proved here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

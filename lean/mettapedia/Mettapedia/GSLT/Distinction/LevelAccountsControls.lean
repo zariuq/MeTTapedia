@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.LevelAccounts
-import Mettapedia.GSLT.Distinction.ProductiveBlocksControls
+module
+
+public import Mettapedia.GSLT.Distinction.LevelAccounts
+public import Mettapedia.GSLT.Distinction.ProductiveBlocksControls
 
 /-!
 # Controls for level-indexed accounts and qualified replay
@@ -34,6 +36,8 @@ import Mettapedia.GSLT.Distinction.ProductiveBlocksControls
   residual keeps every event and the full account; resuming the child alone
   loses the parent's continuation; restarting charges the paid prefix again.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

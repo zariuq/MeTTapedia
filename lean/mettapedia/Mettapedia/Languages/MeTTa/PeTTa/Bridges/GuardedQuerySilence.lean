@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedCountSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedCountSource
 
 /-!
 # Collection-local guarded execution publishes no root answer events
@@ -8,6 +10,9 @@ Reference handoff and suspension likewise publish no root answer packets.
 The result says nothing about rollback: world writes and reached residuals
 remain in the execution result, and output effects are separate observations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

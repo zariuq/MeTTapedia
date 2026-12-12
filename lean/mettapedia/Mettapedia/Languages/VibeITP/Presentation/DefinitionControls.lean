@@ -1,4 +1,8 @@
-import Mettapedia.Languages.VibeITP.Presentation.DefinitionSignature
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.DefinitionSignature
+
+@[expose] public section
 
 /-!
 # Definition operand, traversal and claimed-result controls
@@ -18,27 +22,27 @@ open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 local notation "P" => definitionProgram
 local notation "H" => productDivisionHost
 
-private def F : Spec.SymId := .fresh 13
-private def G : Spec.SymId := .fresh 14
-private def pair : Spec.SymId := .fresh 15
-private def binder : Spec.SymId := .fresh 16
-private def constant : Spec.SymId := .fresh 17
-private def unary : Spec.SymId := .fresh 18
-private def unknown : Spec.SymId := .fresh 99
-private def alpha : Spec.Term := .lit [1, 2]
-private def table : SignatureTable :=
+def F : Spec.SymId := .fresh 13
+def G : Spec.SymId := .fresh 14
+def pair : Spec.SymId := .fresh 15
+def binder : Spec.SymId := .fresh 16
+def constant : Spec.SymId := .fresh 17
+def unary : Spec.SymId := .fresh 18
+def unknown : Spec.SymId := .fresh 99
+def alpha : Spec.Term := .lit [1, 2]
+def table : SignatureTable :=
   [(F, Spec.SymInfo.fvarOf 0), (G, Spec.SymInfo.fvarOf 0),
     (pair, ⟨.constant, [0, 0]⟩), (binder, ⟨.constant, [1]⟩),
     (unary, Spec.SymInfo.fvarOf 1)]
 
-private def request (parameters : List Spec.SymId) (hints : List Nat) (body : Spec.Term) : DefinitionRequest :=
+def request (parameters : List Spec.SymId) (hints : List Nat) (body : Spec.Term) : DefinitionRequest :=
   ⟨constant, parameters, hints, body⟩
 
-private def queryArguments (submitted : DefinitionRequest) : List Term :=
+def queryArguments (submitted : DefinitionRequest) : List Term :=
   [encodeTable table, encodeSymbol submitted.constant, encodeSymbols submitted.parameters,
     encodeBinders submitted.hints, encode submitted.body]
 
-private def statement (submitted : DefinitionRequest) : Spec.Term :=
+def statement (submitted : DefinitionRequest) : Spec.Term :=
   Spec.definitionStatement (signatureOf table) submitted.constant submitted.parameters submitted.body
 
 theorem zero_parameter_literal_definition_accepts :
@@ -258,3 +262,5 @@ theorem exhausted_valid_definition_is_not_refusal :
   · exact checkDefinition_computes table _ _
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalDefinitions.Controls
+
+end

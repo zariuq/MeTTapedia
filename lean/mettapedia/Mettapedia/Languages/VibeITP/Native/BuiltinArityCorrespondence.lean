@@ -1,4 +1,6 @@
-import Mettapedia.Languages.VibeITP.Native.BuiltinArityTarget
+module
+
+public import Mettapedia.Languages.VibeITP.Native.BuiltinArityTarget
 
 /-!
 # Two-sided whole-function builtin signature correspondence
@@ -9,6 +11,9 @@ including incoming faults and complete post-state. Source-to-target fault-entry
 construction needs available invocation storage because the target relation
 explicitly creates and releases a frame before returning the typed zero.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

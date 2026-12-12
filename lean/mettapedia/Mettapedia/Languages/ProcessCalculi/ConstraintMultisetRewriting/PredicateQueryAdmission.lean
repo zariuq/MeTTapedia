@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
 
 /-!
 # Complete region observations at the same atomic admission
@@ -19,6 +21,8 @@ observations. A predicate, an arbitrary output and a certificate alone do not
 establish that connection. Ordered answer streams additionally retain the
 ordered scanner's certificate; an occurrence predicate query by itself fixes a bag.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

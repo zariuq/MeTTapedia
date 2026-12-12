@@ -1,7 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanCoverageCellFixture
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanCoverageOccurrenceFixture
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanCoverageCellFixture
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanCoverageOccurrenceFixture
 
 /-! # Skeleton-level changed-site witness for breadth coverage -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanCoverageCanary
 

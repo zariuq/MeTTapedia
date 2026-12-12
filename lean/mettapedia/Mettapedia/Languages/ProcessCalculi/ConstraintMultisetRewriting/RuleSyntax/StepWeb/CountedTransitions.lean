@@ -1,23 +1,25 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.RuleClasses
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Derivations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.RuleClasses
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Derivations
 
 /-!
 # Named source equations as held rule occurrences
 
 A source program is a list of equations, so an equation written twice is two equations. Its
-translation (`Hosting.translate`) is a set of rules: the control rules and one schema per equation.
-An equation written twice gives one schema, and the set keeps it once. This module presents the
-same translated program with the equations **held as rule occurrences**, one occurrence per
-position in the equation list, and relates the source's named moves to the firings of that
-presentation.
+translation (`Hosting.translate`) is a bag of rules: the control rules and one schema per equation,
+at the equation's position, so an equation written twice gives two sites holding one schema. This
+module presents the same translated program with the equations **held as rule occurrences**, one
+occurrence per position in the equation list, and relates the source's named moves to the firings
+of that presentation.
 
 ## The two constructions compared
 
 Both are steps of rules over a store, in the five choices:
 
-* **the set presentation** (`Hosting.hostStep`): a bag store of rows (occurrence identities with
+* **the program presentation** (`Hosting.hostStep`): a bag store of rows (occurrence identities with
   labels); one match per step; guards asked after the firing's own tells; the rules fixed beside the
-  store as a **set** (control rules and schemas); one knowledge store.
+  store as a **program** (control rules and schemas, a site each); one knowledge store.
 * **the held presentation** (`heldStep` at the states `heldState`): the same bag store of rows; one
   match per step; guards asked after the firing's own tells; the **control rules fixed beside the
   store** (the ambient program) and the **equation schemas held in the store** as persistent rule
@@ -53,6 +55,8 @@ closed example of an equation written twice is in `CountedExample`. Nothing here
 outside the first fragment (`let`, effects, reflection), and nothing compares concurrent executions.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
@@ -71,13 +75,13 @@ variable {S : Signature} {Γ : Ctx S} {star : S.Srt} (N : Nodes S Γ star) {κ :
 
 section Presentation
 
-/-- **The rules of a program's equations**: one schema per equation, as a set. -/
-def equationRules (P : SourceLanguage.Program κ Γ star Ty) : CProgram S :=
-  {r | ∃ e ∈ P.equations, r = schema N e}
+/-- **The rules of a program's equations**: one schema per equation, at the equation's position. -/
+abbrev equationRules (P : SourceLanguage.Program κ Γ star Ty) : CProgram S :=
+  schemas N P
 
 /-- The translation is the control rules and the equations' rules. -/
 theorem translate_eq (P : SourceLanguage.Program κ Γ star Ty) :
-    translate N P = controlRules N ∪ equationRules N P :=
+    translate N P = controlRules N + equationRules N P :=
   rfl
 
 /-- **The identities of the held occurrences**: the positions of the equations. -/
@@ -104,6 +108,7 @@ theorem heldRule_lt {P : SourceLanguage.Program κ Γ star Ty} {i : ℕ} (small 
 theorem offers (P : SourceLanguage.Program κ Γ star Ty) :
     Offers (equationRules N P) (heldIds P) (heldRule N P) := by
   intro r
+  rw [mem_schemas]
   constructor
   · rintro ⟨e, member, rfl⟩
     obtain ⟨i, small, rfl⟩ := List.getElem_of_mem member
@@ -122,7 +127,7 @@ abbrev heldState (P : SourceLanguage.Program κ Γ star Ty) (s : HostState S) :
 state. It does not depend on the source program: the program is in the state. -/
 abbrev heldStep :=
   rstep (Interface.Frames.contextual S) ℕ ℕ (RuleSyntax.Contextual.declarations S)
-    (ofRules (Tm := RuleSyntax.Contextual.Terms S) Unit) (controlRules N)
+    (ofRules (Tm := RuleSyntax.Contextual.Terms S) Unit) (controlRules N).support
 
 /-- A firing of the held-rule step at the held state over `s`. -/
 abbrev HeldFiring (P : SourceLanguage.Program κ Γ star Ty) (s : HostState S) :=
@@ -206,7 +211,7 @@ variable {N}
 /-- **A name that denotes a rule has an available origin, and the origin's rule is that rule.** -/
 theorem origin_available {P : SourceLanguage.Program κ Γ star Ty} {n : RuleName} {r : CRule S}
     (named : ruleNamed N P n = some r) (s : HostState S) :
-    (heldState N P s).Available (controlRules N) (origin N n) ∧
+    (heldState N P s).Available (controlRules N).support (origin N n) ∧
       (heldState N P s).codeOf (origin N n) = r := by
   cases n with
   | ret =>
@@ -232,7 +237,7 @@ theorem origin_available {P : SourceLanguage.Program κ Γ star Ty} {n : RuleNam
 
 /-- **An available origin of a name denotes its rule**: the name denotes the origin's rule. -/
 theorem ruleNamed_of_available {P : SourceLanguage.Program κ Γ star Ty} {n : RuleName}
-    {s : HostState S} (available : (heldState N P s).Available (controlRules N) (origin N n)) :
+    {s : HostState S} (available : (heldState N P s).Available (controlRules N).support (origin N n)) :
     ruleNamed N P n = some ((heldState N P s).codeOf (origin N n)) := by
   cases n with
   | ret => rfl
@@ -256,7 +261,7 @@ section Firings
 over `s'`. -/
 def HeldFires (P : SourceLanguage.Program κ Γ star Ty) (u : Use (CRule S) ℕ)
     (s : HostState S) (o : ℕ) (s' : HostState S) (o' : ℕ) : Prop :=
-  ∃ f : HeldFiring N P s, f.use = u ∧ f.Admits (Interface.Frames.contextual S) (controlRules N) ∧
+  ∃ f : HeldFiring N P s, f.use = u ∧ f.Admits (Interface.Frames.contextual S) (controlRules N).support ∧
     f.selection.taken = [o] ∧ f.selection.made = [o'] ∧
       f.result (Interface.Frames.contextual S) = heldState N P s'
 
@@ -264,7 +269,7 @@ variable {N}
 
 /-- The rule a held firing fires belongs to the translated program. -/
 theorem heldFiring_member {P : SourceLanguage.Program κ Γ star Ty} {s : HostState S} {f : HeldFiring N P s}
-    (admitted : f.Admits (Interface.Frames.contextual S) (controlRules N)) :
+    (admitted : f.Admits (Interface.Frames.contextual S) (controlRules N).support) :
     (heldState N P s).codeOf f.use ∈ translate N P :=
   member_of_admits (Interface.Frames.contextual S) (offers N P) (fun _ => ()) admitted
 
@@ -272,32 +277,32 @@ theorem heldFiring_member {P : SourceLanguage.Program κ Γ star Ty} {s : HostSt
 by the origin's rule, with the same selection, and its result is the held state over that firing's
 result. -/
 theorem heldFiring_project {P : SourceLanguage.Program κ Γ star Ty} {s : HostState S} {f : HeldFiring N P s}
-    (admitted : f.Admits (Interface.Frames.contextual S) (controlRules N)) :
-    (toProgram f (heldFiring_member admitted)).Admits (Interface.Frames.contextual S) s ∧
+    (admitted : f.Admits (Interface.Frames.contextual S) (controlRules N).support)
+    (member : (translate N P).Occurrences ((heldState N P s).codeOf f.use)) :
+    (toProgram f member).Admits (Interface.Frames.contextual S) s ∧
       f.result (Interface.Frames.contextual S) =
-        heldState N P ((toProgram f (heldFiring_member admitted)).result (Interface.Frames.contextual S) s) := by
+        heldState N P ((toProgram f member).result (Interface.Frames.contextual S) s) := by
   obtain ⟨baseAdmitted, -, none, -, noRemoved, -⟩ :=
-    (admits_toProgram_iff (Interface.Frames.contextual S) f (heldFiring_member admitted) (controlRules N)).mp
-      admitted
-  exact ⟨baseAdmitted,
-    result_holding (Interface.Frames.contextual S) f (heldFiring_member admitted) none noRemoved⟩
+    (admits_toProgram_iff (Interface.Frames.contextual S) f member (controlRules N).support).mp admitted
+  exact ⟨baseAdmitted, result_holding (Interface.Frames.contextual S) f member none noRemoved⟩
 
-/-- **A held firing is a firing of the set presentation by its origin's rule.** -/
+/-- **A held firing is a firing of the program by its origin's rule.** -/
 theorem heldFires_firesAt {P : SourceLanguage.Program κ Γ star Ty} {u : Use (CRule S) ℕ}
     {s s' : HostState S} {o o' : ℕ} (fired : HeldFires N P u s o s' o') :
     FiresAt (translate N P) ((heldState N P s).codeOf u) s o s' o' := by
   obtain ⟨f, use, admitted, taken, made, result⟩ := fired
-  obtain ⟨baseAdmitted, endpoint⟩ := heldFiring_project admitted
-  refine ⟨toProgram f (heldFiring_member admitted), ?_, baseAdmitted, taken, made,
+  obtain ⟨j, atSite⟩ := heldFiring_member admitted
+  obtain ⟨baseAdmitted, endpoint⟩ := heldFiring_project admitted ⟨j, atSite⟩
+  refine ⟨toProgram f ⟨j, atSite⟩, ?_, baseAdmitted, taken, made,
     holding_injective (endpoint.symm.trans result)⟩
   show (heldState N P s).codeOf f.use = (heldState N P s).codeOf u
   rw [use]
 
-/-- **Lifting a firing of the set presentation along an origin**: a firing by a rule lifts, along
+/-- **Lifting a firing of the program presentation along an origin**: a firing by a rule lifts, along
 every available origin of that rule, to a held firing by that origin. -/
 theorem heldFires_of_firesAt {P : SourceLanguage.Program κ Γ star Ty} {u : Use (CRule S) ℕ}
     {r : CRule S} {s s' : HostState S} {o o' : ℕ}
-    (available : (heldState N P s).Available (controlRules N) u) (code : (heldState N P s).codeOf u = r)
+    (available : (heldState N P s).Available (controlRules N).support u) (code : (heldState N P s).codeOf u = r)
     (fired : FiresAt (translate N P) r s o s' o') : HeldFires N P u s o s' o' := by
   obtain ⟨g, rule, admitted, taken, made, result⟩ := fired
   obtain ⟨f, member, use, same, fAdmitted, fResult⟩ :=
@@ -321,7 +326,7 @@ theorem heldFires_of_firesNamed {P : SourceLanguage.Program κ Γ star Ty} {n : 
 theorem firesNamed_of_heldFires {P : SourceLanguage.Program κ Γ star Ty} {n : RuleName}
     {s s' : HostState S} {o o' : ℕ} (fired : HeldFires N P (origin N n) s o s' o') :
     FiresNamed N P n s o s' o' := by
-  have available : (heldState N P s).Available (controlRules N) (origin N n) := by
+  have available : (heldState N P s).Available (controlRules N).support (origin N n) := by
     obtain ⟨f, use, admitted, _⟩ := fired
     have shapes := admitted.1.2.2.available
     rw [use] at shapes
@@ -342,18 +347,19 @@ there, `Hosting.Alternatives.no_bind_firing`). -/
 theorem use_named {D : Discipline S Γ star} {P : SourceLanguage.Program κ Γ star D.Ty} {k : ℕ}
     {b : Branch κ Γ star D.Ty} {s : HostState S} {a : ℕ} (rep : Represents N P k b s a)
     (plain : PlainBranch b) {f : HeldFiring N P s}
-    (admitted : f.Admits (Interface.Frames.contextual S) (controlRules N)) :
+    (admitted : f.Admits (Interface.Frames.contextual S) (controlRules N).support) :
     ∃ n, f.use = origin N n := by
-  obtain ⟨baseAdmitted, -⟩ := heldFiring_project admitted
+  obtain ⟨j, atSite⟩ := heldFiring_member admitted
+  obtain ⟨baseAdmitted, -⟩ := heldFiring_project admitted ⟨j, atSite⟩
   obtain ⟨notStart, notValue⟩ := no_bind_firing N rep plain baseAdmitted
-  have rule : (toProgram f (heldFiring_member admitted)).rule = (heldState N P s).codeOf f.use := rfl
+  have notStart' : (heldState N P s).codeOf f.use ≠ bindStartRule N := notStart
+  have notValue' : (heldState N P s).codeOf f.use ≠ bindValueRule N := notValue
   have available := admitted.1.2.2.available
   rcases hu : f.use with c | i
-  · rw [hu] at available rule
-    have rule' : (toProgram f (heldFiring_member admitted)).rule = c := rule
+  · rw [hu] at available notStart' notValue'
     have inControl : c ∈ controlRules N := available
-    have isStart : c ≠ bindStartRule N := fun same => notStart (rule'.trans same)
-    have isValue : c ≠ bindValueRule N := fun same => notValue (rule'.trans same)
+    have isStart : c ≠ bindStartRule N := notStart'
+    have isValue : c ≠ bindValueRule N := notValue'
     rcases (mem_controlRules N).mp inControl with h | h | h | h | h | h
     · exact ⟨.ret, congrArg Use.ambient h⟩
     · exact ⟨.unmatched, congrArg Use.ambient h⟩

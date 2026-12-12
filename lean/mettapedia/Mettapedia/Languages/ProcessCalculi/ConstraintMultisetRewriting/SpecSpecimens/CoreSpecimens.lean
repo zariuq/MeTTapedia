@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecSpecimens.RealCalculi
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.MonotoneInference
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecSpecimens.RealCalculi
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.MonotoneInference
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Spec-by-example suite (Part I): Core operational dimensions D1, D2, D3, D4, D7
@@ -33,6 +35,9 @@ kernel-checked negative separation theorem:
   the axiom and refuses double-spending; paired with `withoutRead_cannot_preserve_matched_identity`,
   `withoutMake_subset_and_card_le`, and bag-vs-set collapse (`set_dedup_loses_bag_probability`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -67,11 +72,11 @@ def escrowState : State Tm ℕ :=
 
 /-- Atomic firing taking `{0, 1}` and making `2`. -/
 def atomicSwapFiring : Firing ℕ E escrowProgram PUnit.unit :=
-  ⟨escrowSwap, Or.inl rfl, PUnit.unit, Subst.id atoms, ⟨[0, 1], [], [2]⟩, []⟩
+  ⟨escrowSwap, ⟨none, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[0, 1], [], [2]⟩, []⟩
 
 /-- Invalid self-aliased firing attempting to take `0` twice. -/
 def aliasedSwapFiring : Firing ℕ E escrowProgram PUnit.unit :=
-  ⟨escrowSwap, Or.inl rfl, PUnit.unit, Subst.id atoms, ⟨[0, 0], [], [2]⟩, []⟩
+  ⟨escrowSwap, ⟨none, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[0, 0], [], [2]⟩, []⟩
 
 theorem atomicSwap_information :
     atomicSwapFiring.information X escrowState = [(c 10, c 10), (c 20, c 20)] := rfl
@@ -171,7 +176,7 @@ def vetoedState : State Tm ℕ :=
   ⟨PUnit.unit, [], {0, 2}, fun o => if o = 0 then c 1 else c 99⟩
 
 def administerFiring : Firing ℕ E plannerProgram PUnit.unit :=
-  ⟨administerRule, rfl, PUnit.unit, Subst.id atoms, ⟨[0], [], [1]⟩, []⟩
+  ⟨administerRule, ⟨PUnit.unit, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[0], [], [1]⟩, []⟩
 
 theorem administer_safe_information :
     administerFiring.information X safeState = [(c 1, c 1)] := rfl
@@ -371,7 +376,7 @@ def initialState : State Tm ℕ :=
   ⟨PUnit.unit, [], {0, 1}, fun o => if o = 0 then c 1 else c 50⟩
 
 def pruneFiring : Firing ℕ E pruneProgram PUnit.unit :=
-  ⟨pruneRule, rfl, PUnit.unit, Subst.id atoms, ⟨[0], [1], []⟩, []⟩
+  ⟨pruneRule, ⟨PUnit.unit, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[0], [1], []⟩, []⟩
 
 theorem prune_information :
     pruneFiring.information X initialState = [(c 1, c 1), (c 50, c 50)] := rfl

@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CheckInterchange
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDomainControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CheckInterchange
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDomainControls
 
 /-! # Two independently matched guarded firings on one shared parent
 
 Both read the marker and see it once. Each replaces its own port and adds
 its own tell. The resulting data coincide, but the two equation histories
 are visibly not the same list. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleDomains.Interchange.Examples
 open Publication RulePositions Interface RuleDomains.Controls
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
@@ -18,7 +23,7 @@ def rule (b : Bool) : Rule T :=
 def entry (b : Bool) : Clause Unit := ⟨rule b,[.atTake 0],[],[]⟩
 def rs : Rules Unit := {clauses := Set.range entry}
 def event (b : Bool) : Event ground rs Nat () :=
-  ⟨rule b,⟨entry b,⟨b,rfl⟩,[],rfl⟩,PUnit.unit,(),⟨[channel b],[mark],[.output (0,[ix b])]⟩,[{mark}]⟩
+  ⟨rule b,⟨⟨(entry b,[]),⟨b,rfl⟩⟩,rfl⟩,PUnit.unit,(),⟨[channel b],[mark],[.output (0,[ix b])]⟩,[{mark}]⟩
 def spec (b : Bool) : Prepared ground rs Nat () where
   event := event b
   clause := entry b
@@ -33,7 +38,7 @@ def spec (b : Bool) : Prepared ground rs Nat () where
 def source : Store Nat := ⟨start.present,start.label⟩
 def middle (b : Bool) : Store Nat :=
   ⟨source.live,Function.update source.label 0 (if b then pair blue seed else pair seed red)⟩
-private abbrev before := entered anywhere () [] source
+abbrev before := entered anywhere () [] source
 private theorem domain : before.present = {Slot.site (0,[]),left,right,mark} := by decide +kernel
 
 theorem marker_hits : matchesAt (b := ()) ground () before.label before.present marker = {mark} := by

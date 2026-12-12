@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.HOLKernelSyntax
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelSyntax
 
 /-!
 # HOL judgments represented in MM0's provable sort
@@ -11,6 +13,8 @@ remain the separate constructors `andc` and `impc`.
 The sorting and statement-admission results below supply the formation part
 of theorem instantiation. They grant no derivation merely from formation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

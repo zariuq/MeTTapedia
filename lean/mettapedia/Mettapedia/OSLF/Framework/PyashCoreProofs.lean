@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.Framework.PyashCoreModel
-import Mettapedia.OSLF.Framework.GovernanceInstance
+module
+
+public import Mettapedia.OSLF.Framework.PyashCoreModel
+public import Mettapedia.OSLF.Framework.GovernanceInstance
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.PyashCoreInstance
 

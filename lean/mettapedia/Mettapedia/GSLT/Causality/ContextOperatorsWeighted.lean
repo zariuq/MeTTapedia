@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.ContextOperators
-import Mettapedia.GSLT.Distinction.Probabilistic.FiniteChains
+module
+
+public import Mettapedia.GSLT.Causality.ContextOperators
+public import Mettapedia.GSLT.Distinction.Probabilistic.FiniteChains
 
 /-!
 # Weighted impact: interventions on a finite labelled Markov chain
@@ -26,6 +28,9 @@ the chain are contexts of that GSLT: maps of states, presented by any
   (`weightedImpact_mono`), and is subadditive under composition when the
   outer intervention belongs to the class (`weightedImpact_compose_le`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

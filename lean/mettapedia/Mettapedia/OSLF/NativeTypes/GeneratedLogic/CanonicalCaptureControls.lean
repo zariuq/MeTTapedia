@@ -1,6 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureSteps
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembership
+module
 
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureSteps
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureSteps
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembership
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembership
 /-!
 # Controls: set rules whose premises read their captures
 
@@ -31,6 +34,9 @@ A rule steps a member it captures, beside a rule that fires only at a copy: with
 - `{{A}}` does not step to `{A}` (`member_step_only`), and `{{B}}` does not step (`member_step_refused`);
 - the premise written as a scoped step with no local binders steps alike (`scoped_member_step_copy`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

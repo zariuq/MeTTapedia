@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.Barriers.NaturalProofObstruction
+module
+
+public import Mettapedia.Computability.PNP.Barriers.NaturalProofObstruction
 
 /-!
 # PNP algebrization obstruction
@@ -9,6 +11,8 @@ algebraic-oracle challenge-world interfaces nor the positive non-algebrizing
 escape witness needed before a global PNP route could claim to pass
 algebrization.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

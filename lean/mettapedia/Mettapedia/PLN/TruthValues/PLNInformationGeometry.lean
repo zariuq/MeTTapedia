@@ -1,8 +1,10 @@
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
-import Mettapedia.PLN.TruthValues.PLNTruthTower
-import Mathlib.Analysis.Calculus.Deriv.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+module
+
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
+public import Mettapedia.PLN.TruthValues.PLNTruthTower
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # PLN Information-Geometric Coordinates
@@ -20,6 +22,8 @@ concentration coordinate.  Different valid links can be applied to the same
 mean/concentration point, so the confidence display is not determined until a
 link law is chosen.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PLNInformationGeometry
 

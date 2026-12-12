@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.ProbabilityTheory.DeFinettiPLNTruthBridge
-import Mettapedia.PLN.Bridges.ProbabilityTheory.RevisionBayesianGrounding
+module
+
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.DeFinettiPLNTruthBridge
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.RevisionBayesianGrounding
 
 /-!
 # Revision Credal-Envelope Profile
@@ -12,6 +14,9 @@ general posterior-family envelope: the former gives a point-valued sufficient
 statistic update, while the latter preserves the lower/upper credal width when
 the admissible de-Finetti mixing family is not a singleton.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory.RevisionCredalEnvelope
 

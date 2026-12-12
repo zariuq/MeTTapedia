@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilMixedStore
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilMixedStore
 
 /-!
 # Captured query entry over decoded mixed stores
@@ -7,6 +9,9 @@ Row views retain original physical positions. Frame installation uses actual
 principal unifiers and complete matched-row coverage. Unrelated rows stay in
 the shared world; view formation neither copies nor mutates that world.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.FiniteSwitchingAdmissibility
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.FiniteSwitchingAdmissibility
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Tactic.NormNum
 
 /-!
 # PNP v13 ACCEI envelope and sequential product skeleton
@@ -12,6 +14,8 @@ the pruned sequence.  This file isolates the finite counting skeleton of that
 move.  It does not claim that the manuscript's analytic ACCEI hypotheses hold;
 it records the exact finite obligations they must instantiate.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

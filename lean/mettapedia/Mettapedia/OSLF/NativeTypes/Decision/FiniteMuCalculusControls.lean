@@ -1,4 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Decision.FiniteMuCalculus
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.FiniteMuCalculus
+public meta import Mettapedia.OSLF.NativeTypes.Decision.FiniteMuCalculus
 
 /-!
 # Finite modal fixed-point strategy controls
@@ -7,6 +10,9 @@ The fixture has a two-state cycle and a separate path ending at a deadlock.
 Free observations, nested binders, modal vacuity, negation and recursive
 positivity refusal are checked through the existing formula language.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

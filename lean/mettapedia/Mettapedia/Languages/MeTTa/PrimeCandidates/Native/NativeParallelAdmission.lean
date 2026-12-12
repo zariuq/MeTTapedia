@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.IndexedExecutionAdmission
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeFibredScheduleObservation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionParallelWorlds
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedExecutionAdmission
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeFibredScheduleObservation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionParallelWorlds
 
 /-!
 # Operational admission of candidate finite-family parallel execution
@@ -27,6 +29,9 @@ minimum colouring.
 Formerly `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeParallelNIKAdmission`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeParallelNIKAdmission`; it is now `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeParallelAdmission`.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.NativeParallelAdmission

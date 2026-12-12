@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RhoIntrinsicReadback
+module
+
+public import Mettapedia.OSLF.Syntax.RhoIntrinsicReadback
 
 /-!
 # Whole sorted intrinsic encoding/readback roundtrip
@@ -9,6 +11,9 @@ representation difference is the trailing null of a parallel bag; the actual
 source unit equation earns its removal. Hence encoding followed by readback
 recovers the original source equation class, for every term.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

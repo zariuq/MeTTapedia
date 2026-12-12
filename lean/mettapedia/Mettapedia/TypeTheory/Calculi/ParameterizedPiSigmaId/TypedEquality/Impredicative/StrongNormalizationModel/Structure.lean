@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Substitutions
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Substitutions
 
 /-!
 # Valid parts, renamings and substitutions
@@ -13,6 +15,8 @@ valuations of the target to related valuations of the source; it then keeps
 validity. Instantiating the last variable of a context by a valid term is
 valid.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

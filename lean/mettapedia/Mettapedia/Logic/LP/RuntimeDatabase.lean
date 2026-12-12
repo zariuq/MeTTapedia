@@ -1,4 +1,7 @@
-import Mettapedia.Logic.LP.Core
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Logic.LP.Core
 
 /-!
 # Persistent logical-update database for the canonical LP runtime
@@ -18,6 +21,8 @@ They are separate mechanisms and must not be smuggled into the basic logical-
 update model.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Logic.LP.RuntimeDatabase
 
 abbrev Generation := Nat
@@ -29,7 +34,7 @@ structure Entry (Payload : Type*) where
   clause : Payload
   born : Generation
   died : Option Generation := none
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.Logic.LP.RuntimeDatabase.Entry
 
 namespace Entry
 
@@ -82,11 +87,11 @@ structure Database (Payload : Type*) where
   generation : Generation := 0
   nextRef : ClauseRef := 0
   entries : List (Entry Payload) := []
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.Logic.LP.RuntimeDatabase.Database
 
 namespace Database
 
-private def seedEntries : ClauseRef → List Payload → List (Entry Payload)
+def seedEntries : ClauseRef → List Payload → List (Entry Payload)
   | _, [] => []
   | reference, clause :: rest =>
       { reference, clause, born := 0 } :: seedEntries (reference + 1) rest
@@ -99,7 +104,7 @@ def ofProgram (program : List Payload) : Database Payload := {
   entries := seedEntries 0 program
 }
 
-private def visibleClausesIn : List (Entry Payload) → Generation →
+def visibleClausesIn : List (Entry Payload) → Generation →
     List (ClauseRef × Payload)
   | [], _ => []
   | entry :: rest, generation =>
@@ -150,14 +155,14 @@ field by value, so later database updates cannot drift an open call. -/
 structure Snapshot (Payload : Type*) where
   generation : Generation
   clauses : List (ClauseRef × Payload)
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.Logic.LP.RuntimeDatabase.Database.Snapshot
 
 def snapshot (database : Database Payload) : Snapshot Payload := {
   generation := database.generation
   clauses := database.visibleClauses
 }
 
-private def insertedEntry (database : Database Payload)
+def insertedEntry (database : Database Payload)
     (clause : Payload) : Entry Payload := {
   reference := database.nextRef
   clause
@@ -182,7 +187,7 @@ def assertz (database : Database Payload) (clause : Payload) :
     entries := database.entries ++ [database.insertedEntry clause]
   })
 
-private def eraseFirst (reference : ClauseRef) (generation : Generation) :
+def eraseFirst (reference : ClauseRef) (generation : Generation) :
     List (Entry Payload) → Option (Payload × List (Entry Payload))
   | [] => none
   | entry :: rest =>

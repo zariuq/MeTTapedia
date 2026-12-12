@@ -1,9 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.RestAwareTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestAwareTyping
 
 /-! Rest-aware schema typing depends on constructor declarations and the
 caller contexts. Changes to operational rows preserve it when the grammar
 vocabulary is exactly equal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

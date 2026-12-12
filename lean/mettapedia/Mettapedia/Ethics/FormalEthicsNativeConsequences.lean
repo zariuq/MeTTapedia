@@ -1,4 +1,9 @@
-import Mettapedia.Languages.SUMO.Native.SignatureInference
+module
+
+public import Mettapedia.Languages.SUMO.Native.SignatureInference
+-- kernel evaluation of the signature lookups and the certificate checker needs these upstream bodies (hash-map lookup, Nat max)
+import all Std.Data.DHashMap.Basic
+import all Init.Data.Order.Factories
 
 /-!
 # Native SUMO consequences in the Formal Ethics ontology
@@ -20,6 +25,8 @@ Formerly `Mettapedia.Ethics.FormalEthicsNativeNIK`, part of the native inference
 The namespace was `Mettapedia.Ethics.FormalEthicsNativeNIK`; it is now `Mettapedia.Ethics.FormalEthicsNativeConsequences`.
 Renamed declarations: `kdtEthicalNIKEvidence` → `kdtEthicalCheckedEvidence`, `guardedKdtEthicalNIKEvidence` → `guardedKdtEthicalCheckedEvidence`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

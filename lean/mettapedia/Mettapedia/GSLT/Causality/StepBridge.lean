@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CausalNetworksStep
-import Mettapedia.GSLT.Causality.DoCalculus.RegimeModel
-import Mettapedia.GSLT.Causality.DoCalculus.MultiIntervention
-import Mettapedia.GSLT.Causality.DoCalculus.GeneralControls
-import Mettapedia.GSLT.Causality.DoCalculus.FrontDoor
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CausalNetworksStep
+public import Mettapedia.GSLT.Causality.DoCalculus.RegimeModel
+public import Mettapedia.GSLT.Causality.DoCalculus.MultiIntervention
+public import Mettapedia.GSLT.Causality.DoCalculus.GeneralControls
+public import Mettapedia.GSLT.Causality.DoCalculus.FrontDoor
 
 /-!
 # Grok's do-calculus on the step
@@ -40,6 +42,9 @@ forced variable weigh the point mass at `z v` (`regimeTable`).
 * **The front door on the step** (`step_frontDoor`): the step's interventional mass on the smoking
   graph is Grok's front-door expression in the step's observational masses.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

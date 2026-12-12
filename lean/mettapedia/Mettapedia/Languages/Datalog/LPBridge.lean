@@ -1,10 +1,14 @@
-import Mettapedia.Languages.Datalog.Syntax
-import Mettapedia.Logic.LP.FunctionFree
-import Mathlib.Data.List.OfFn
+module
+
+public import Mettapedia.Languages.Datalog.Syntax
+public import Mettapedia.Logic.LP.FunctionFree
+public import Mathlib.Data.List.OfFn
 
 /-! Function-free Datalog syntax enters the existing LP kernel. Comparisons
 use distinct relation symbols; their interpretation is supplied separately.
 Anonymous arguments receive separate clause-local positional variables. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

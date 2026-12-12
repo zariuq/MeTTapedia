@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Dependent
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Correspondences
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Dependent
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Correspondences
 
 /-!
 # The dependent full step restricted to a program and the candidate, as an operational correspondence
@@ -11,6 +13,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSynta
   a program `P`. Target: the candidate with ambient program `P`. A dependent state is related to the
   candidate state with the same four fields that holds no rule. Each step is one step, both ways.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -29,7 +34,7 @@ open _root_.Mettapedia.GSLT.IndexedOperational (OperationalCorrespondence)
 universe uR uZ
 
 variable {Head : Type} {rules : Rules Head} {O : Type} [DecidableEq O] {L : Type}
-  [UniverseLevel.LevelOrder L] {levels : LevelModel rules L} {P : Program (Dependent.Terms rules)}
+  [UniverseLevel.LevelOrder L] {levels : LevelModel rules L} {P : Program.{0, 0, 0} (Dependent.Terms rules)}
   {R : Type uR} [DecidableEq R] {Z : Type uZ}
 
 /-- **The dependent full step restricted to a program and the candidate with that program ambient,
@@ -39,7 +44,7 @@ def dependentCorrespondence (code : R → Rule (Dependent.Terms rules)) (zone : 
     OperationalCorrespondence
       (theoryOf (Interface.DependentFull.State rules O) (Succ (Dependent.dependentOn levels P)))
       (theoryOf (RState (Dependent.Terms rules) O R (Rule (Dependent.Terms rules)) Z)
-        (Succ (rstep (frames levels) O R Dependent.helperExtensions (ofRules Z) P).toStep)) where
+        (Succ (rstep (frames levels) O R Dependent.helperExtensions (ofRules Z) P.support).toStep)) where
   related s u := u = holding (Dependent.toState s) ∅ code zone
   readStep := by
     rintro origin current next rfl moved

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.NaturalRepresentationInterface
-import Mettapedia.TypeTheory.NaturalVectorCoherence
-import Mettapedia.OSLF.NativeTypes.Instances.Natural.Authored
+module
+
+public import Mettapedia.TypeTheory.NaturalRepresentationInterface
+public import Mettapedia.TypeTheory.NaturalVectorCoherence
+public import Mettapedia.OSLF.NativeTypes.Instances.Natural.Authored
 
 /-!
 # Native observations over coherent natural presentations
@@ -13,6 +15,9 @@ observations; no incoming coverage of arbitrary raw source syntax is inferred.
 Finite queries run on the retained natural index. Neither a semantic inverse
 nor an isomorphism of carriers is treated as an executable conversion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

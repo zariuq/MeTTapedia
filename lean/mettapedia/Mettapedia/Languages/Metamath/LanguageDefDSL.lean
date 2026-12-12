@@ -1,6 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
-import Mettapedia.OSLF.MeTTaIL.Export
-import Mettapedia.Languages.Metamath.MMLean4Bridge
+module
+
+public import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
+public import Mettapedia.OSLF.MeTTaIL.Export
+meta import Mettapedia.OSLF.MeTTaIL.Export
+public import Mettapedia.Languages.Metamath.MMLean4Bridge
 
 /-!
 # Metamath in `languageDef!` Form (Grounded, Non-Opaque)
@@ -10,6 +13,8 @@ Authored in the unified DSL; grounded to `mm-lean4` bridge semantics.
 longer in the live tree; the `exportedRustSyntax` gates below check the rendered
 syntax itself, with no in-tree Rust consumer.)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.LanguageDefDSL
 

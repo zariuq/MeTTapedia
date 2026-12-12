@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.IndexedVectorPredicateLifting
-import Mettapedia.Logic.HOL.PredicateFixedPointInduction
+module
+
+public import Mettapedia.Logic.HOL.IndexedVectorPredicateLifting
+public import Mettapedia.Logic.HOL.PredicateFixedPointInduction
 
 /-!
 # Lifting element inclusion through the original vector predicate
@@ -9,6 +11,9 @@ condition. Index and vector are unchanged. Intersection projections let one
 source vector supply both ordinary membership and root-index evidence without
 duplicating or strengthening its source membership assumption.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

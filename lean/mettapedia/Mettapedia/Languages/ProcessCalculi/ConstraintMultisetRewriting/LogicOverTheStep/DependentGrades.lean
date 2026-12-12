@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullQueries
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullQueries
 
 /-!
 # Context grades for the dependent full step's queries
@@ -29,6 +31,8 @@ grade at the composite solution (`weakened_grade_iff`).
 `absence_invalidated_beside`: for every pattern, frame and solution, a store with one row carrying
 the pattern takes absence out of its grade: absence holds on the empty store and fails beside it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

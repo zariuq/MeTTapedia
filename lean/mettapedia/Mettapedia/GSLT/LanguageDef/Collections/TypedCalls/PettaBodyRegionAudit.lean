@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypedReturnAudit
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBodyRegionControls
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationContextControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypedReturnAudit
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBodyRegionControls
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationContextControls
 
 /-! # Dependency audit for actual owned-source and typed body-region transport -/
+
+
+@[expose] public section
 
 open Lean Elab Command
 
@@ -20,7 +25,9 @@ private def roots : List Name :=
   for (name, info) in env.constants.toList do
     if roots.any (·.isPrefixOf name) then
       match info with
-      | .thmInfo _ =>
+      -- Imported theorems are exported without their proofs, as axioms; `collectAxioms`
+      -- still reports their recorded axioms, so both kinds are audited the same way.
+      | .thmInfo _ | .axiomInfo _ =>
           checked := checked + 1
           let axioms ← liftCoreM (collectAxioms name)
           let bad := axioms.filter (· ∉ allowed)

@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.RankReachability
-import Mathlib.Analysis.Calculus.Deriv.Basic
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.RankReachability
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 
 /-!
 # Low-rank adaptation of a frozen linear map
@@ -21,6 +23,8 @@ claims of Hu et al., *LoRA: Low-Rank Adaptation of Large Language Models*
 (2021).  It does not assert that a task's optimal update is low rank or that a
 particular optimizer will discover a useful factorization.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

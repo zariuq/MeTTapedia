@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeHistorySubstitutionComposition
-import Mettapedia.OSLF.NativeTypes.Modal.NativeReceiptRechecking
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeHistorySubstitutionComposition
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeReceiptRechecking
 
 /-!
 # Contextual transport of the executor's complete dependent receipts
@@ -9,6 +11,9 @@ Identity and composition compare the complete payload, including every
 capture and nested history. The certified executor can recheck every
 transported receipt under its computed structural admission.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

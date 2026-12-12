@@ -1,7 +1,9 @@
-import Mettapedia.Logic.ProofSearch.CertificateBounds
-import Mettapedia.Logic.ProofSearch.ExecutedBudgets
-import Mettapedia.Computability.FramedWordValidation
-import Mettapedia.Computability.WordHomomorphismMachine
+module
+
+public import Mettapedia.Logic.ProofSearch.CertificateBounds
+public import Mettapedia.Logic.ProofSearch.ExecutedBudgets
+public import Mettapedia.Computability.FramedWordValidation
+public import Mettapedia.Computability.WordHomomorphismMachine
 
 /-!
 # Executed finite certificate enumeration
@@ -18,6 +20,9 @@ subsequent original framed-word loop checks every candidate, including refused
 ones. The joined observation is bounded existence; returning the first checked
 certificate is a further operation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

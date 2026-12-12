@@ -1,4 +1,8 @@
-import Mettapedia.Languages.VibeITP.Presentation.ProofProgram
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.ProofProgram
+import all Mettapedia.Languages.VibeITP.Presentation.ProofProgram
+@[expose] public section
 
 /-!
 # Actual ordered theory access
@@ -102,3 +106,5 @@ theorem proofAt_result_exact {α : Type} (encode : α → Term) (entries : List 
     exact proofAt_computes encode entries index
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalProofs
+
+end

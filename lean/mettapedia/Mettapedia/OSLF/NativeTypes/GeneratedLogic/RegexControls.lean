@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
 
 /-!
 # Controls: regular expressions by derivatives
@@ -17,6 +19,9 @@ formulas.
 - Without the letter relations, `a` cannot even be compared with `a`, so the match does not step
   (`no_letters_stuck`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

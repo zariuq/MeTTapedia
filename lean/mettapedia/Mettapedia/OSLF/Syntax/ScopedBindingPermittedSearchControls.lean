@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingPermittedFiringSearch
-import Mettapedia.OSLF.Syntax.ScopedBindingFiringSearchControls
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingPermittedFiringSearch
+public import Mettapedia.OSLF.Syntax.ScopedBindingFiringSearchControls
 
 /-!
 # Whole reaction permission in the executable search
@@ -9,6 +11,8 @@ the binder. Another kit permits the supplied identity label but excludes
 the entire binder reaction. Complete origins and protected reacta survive
 restriction; permitted-label checking alone cannot reconstruct the firing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

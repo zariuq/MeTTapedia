@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.BindingComposition
-import Mettapedia.Languages.MeTTa.HE.DeclMatchSpec
-import Mettapedia.Languages.ProcessCalculi.MORK.Space
+module
+
+public import Mettapedia.Languages.MeTTa.HE.BindingComposition
+public import Mettapedia.Languages.MeTTa.HE.DeclMatchSpec
+public import Mettapedia.Languages.ProcessCalculi.MORK.Space
 
 /-!
 # Native Ground Fast Path: 3-Way Dispatch Certification
@@ -24,6 +26,9 @@ Certifies the 3-way dispatch in CeTTa's `match.c`:
 - `simpleMatch_extends` from `BindingComposition.lean:98`
 - `matchAtoms` two-var case (definitional: `matchAtoms (.var "x") (.var "y") = [addEquality ...]`)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.NativeGroundFastPath
 

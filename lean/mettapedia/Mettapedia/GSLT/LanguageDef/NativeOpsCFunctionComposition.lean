@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCNormalization
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCNormalization
 
 /-! Separate symbol, prototype and body certificates for actual C functions. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

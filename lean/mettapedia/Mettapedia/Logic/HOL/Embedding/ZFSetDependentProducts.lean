@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseClosure
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseClosure
 
 /-!
 # Actual set-coded dependent products and sums
@@ -10,6 +12,8 @@ Their decoding equivalences are proved from graph functionality and pair
 injectivity, not supplied as universe-structure assumptions. A graph depends
 only on the values on its domain (`graph_congr`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

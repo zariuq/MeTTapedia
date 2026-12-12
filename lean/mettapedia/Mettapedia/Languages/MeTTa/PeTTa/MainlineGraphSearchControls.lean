@@ -1,5 +1,33 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSearch
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphReduceControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSearch
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphReduceControls
+
+public meta import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSearch
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSearch
+public meta import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphReduceControls
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphReduceControls
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! Controls for an effectful consumer between successive predicate answers. -/
 
@@ -242,3 +270,5 @@ theorem a_proper_spine_passes_a_rational_operand_without_reifying_it :
   decide +kernel
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSearchControls
+
+end

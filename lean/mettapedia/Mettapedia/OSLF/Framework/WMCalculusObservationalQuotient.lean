@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.WMCalculusReadingMorphism
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusReadingMorphism
 
 /-!
 # The observational quotient of a lawful WM reading
@@ -12,6 +14,9 @@ The quotient's state equality is exactly observational agreement. It is a
 semantic quotient, not by itself a dependent identity-type construction for
 an authored language.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFrames
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ContextualDiamond
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFrames
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ContextualDiamond
 
 /-!
 # The candidate step at dependently typed frames: firings that make fresh helpers
@@ -32,6 +34,8 @@ Controls (`Consumer`, over a two-head rule package): two independent firings at 
 whose composite states differ and are isomorphic (`composites_differ`). The dependent negative
 control, `y : Id A x x` for the first helper `x`, is in `DependentControls`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

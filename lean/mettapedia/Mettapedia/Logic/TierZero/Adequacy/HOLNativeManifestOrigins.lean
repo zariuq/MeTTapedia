@@ -1,12 +1,22 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeManifestSignature
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeAuthoredAdmissionFreezing
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeManifestSignature
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativeManifestSignature
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeAuthoredAdmissionFreezing
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativeAuthoredAdmissionFreezing
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessStore
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessStore
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+@[expose] public section
 
 /-! # Source-declaration origins of rows allocated by native syntax emission -/
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeManifestSignature
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
 open HOLNativeCompleteness HOLNativeInference HOLNativeTermGraph Compiler SignatureFormation
 
-open private intern_rows from Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessStore
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness (intern_rows)
 
 private theorem Origins.putType (b : Origins sig m g) (k : TyKey) (permit : OpArity m k) :
     Origins sig m (putType g k).1 := by
@@ -184,3 +194,5 @@ theorem emit_named {m : Manifest} (sync : Agreement sig m) (ok : NamedAnnotation
     exact old.abstract ap
 
 end Mettapedia.Logic.TierZero.Adequacy.HOLNativeManifestSignature
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderLicence
-import Mettapedia.Logic.LP.GroundingSeparation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderLicence
+public import Mettapedia.Logic.LP.GroundingSeparation
 
 /-!
 # Controls for the first-order CMR solver licence
@@ -8,6 +10,8 @@ Profile: one occurrence-bag store, ambient rules, finite first-order terms.
 Both ask timings can use the checker at their chosen problem; the controls
 do not change the existing after-tells one-match judgment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -146,7 +150,7 @@ def badRule : Rule (Terms (Term signature)) := ⟨PUnit.unit, ⟨[], [], impossi
 def badProgram : Program (Terms (Term signature)) := {badRule}
 def emptyState : State (Terms (Term signature)) Nat := ⟨PUnit.unit, [], ∅, fun _ => c 0⟩
 def badFiring : Firing Nat (ext (FirstOrder.action signature)) badProgram emptyState.frame :=
-  ⟨badRule, rfl, PUnit.unit, baseline, ⟨[], [], []⟩, []⟩
+  ⟨badRule, Program.singletonOccurrence _, PUnit.unit, baseline, ⟨[], [], []⟩, []⟩
 
 theorem contradictory_tells_refuse_firing :
     ¬ badFiring.Admits (frames (FirstOrder.action signature)) emptyState := by

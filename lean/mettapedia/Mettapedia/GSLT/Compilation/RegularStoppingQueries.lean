@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.DemandMonitors
-import Mettapedia.GSLT.Core.StoppingMonitor
-import Mathlib.Computability.RegularExpressions
+module
+
+public import Mettapedia.GSLT.Compilation.DemandMonitors
+public import Mettapedia.GSLT.Core.StoppingMonitor
+public import Mathlib.Computability.RegularExpressions
 
 /-! # Compositional stop declarations for observed words
 
@@ -8,6 +10,9 @@ Regular expressions describe alternative finite success prefixes. The
 compiled observer updates a residual expression by a Brzozowski derivative.
 Fuel, scheduling and the source reduction relation remain parameters.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Compilation.RegularStoppingQueries
 
@@ -79,7 +84,7 @@ open DemandSaturation DemandExecution
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep (Expr)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ComputedConditions (Relations)
 
-private def reply (p : RegularExpression A) : Option Unit := if p.matchEpsilon then some () else none
+def reply (p : RegularExpression A) : Option Unit := if p.matchEpsilon then some () else none
 
 def seek {R : Relations} (src : AnswerSource R) (q : (layer A Rules).toExtensionLayer.Total)
     (seed : List Expr) (read : List Expr → A) (fuel : Nat) : Option Nat :=

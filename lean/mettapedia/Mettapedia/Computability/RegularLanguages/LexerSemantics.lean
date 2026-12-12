@@ -1,4 +1,6 @@
-import Mettapedia.Computability.RegularLanguages.Lexer
+module
+
+public import Mettapedia.Computability.RegularLanguages.Lexer
 
 /-!
 # Independent maximal-munch tokenization derivations
@@ -8,6 +10,9 @@ lengths and authored rule priority. They do not call the executable lexer or
 tokenizer. The executable tokenizer is proved to produce exactly these
 finite derivations, whose results are unique.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

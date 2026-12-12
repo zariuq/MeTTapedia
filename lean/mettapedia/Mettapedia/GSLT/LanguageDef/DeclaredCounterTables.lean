@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DeclaredTables
-import Mettapedia.GSLT.LanguageDef.ExportCounterTables
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeclaredTables
+public import Mettapedia.GSLT.LanguageDef.ExportCounterTables
 
 /-!
 # Legacy dense counter tables through the shared typed-table schema
@@ -10,6 +12,8 @@ Numeric IDs are preserved. The additional length bound states the genuine
 uint64 restriction of the shared Nat column; the old Dense law by itself
 uses unbounded mathematical naturals.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

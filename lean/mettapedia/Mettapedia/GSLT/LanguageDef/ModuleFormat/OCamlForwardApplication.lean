@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedFunctionSteps
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedFunctionSteps
 
 /-! Every successful independent closure application has a prepared dispatch
 step. Lambda and recursive-group declarations are recovered from the source
 application, including the selected recursive slot.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

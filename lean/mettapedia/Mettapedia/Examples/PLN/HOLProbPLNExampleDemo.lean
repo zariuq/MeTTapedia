@@ -1,4 +1,6 @@
-import Mettapedia.Examples.PLN.HOLExampleLadder
+module
+
+public import Mettapedia.Examples.PLN.HOLExampleLadder
 
 /-!
 # HOL -> WM -> Probabilistic -> Planner Demo
@@ -32,6 +34,9 @@ theorem. The demo is therefore an honest theorem ladder through the currently
 build-green layers, not a claim that the final completeness bridge is already
 finished.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Examples.PLN.HOLProbPLNExampleDemo
 

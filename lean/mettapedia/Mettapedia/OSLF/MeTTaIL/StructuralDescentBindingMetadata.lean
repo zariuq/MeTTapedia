@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
 
 /-!
 # Scoped semantic independence from stored binding annotations
@@ -7,6 +9,9 @@ The explicit occurrence specification is the operational input. Adding its
 checked annotation to a source declaration changes neither capture nor
 instantiation. Traced matching retains all selected bag occurrences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

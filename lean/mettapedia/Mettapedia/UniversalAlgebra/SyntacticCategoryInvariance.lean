@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Equivalence
-import Mettapedia.UniversalAlgebra.SyntacticFiniteProducts
-import Mettapedia.UniversalAlgebra.ConsequenceEquivalence
+module
+
+public import Mathlib.CategoryTheory.Equivalence
+public import Mettapedia.UniversalAlgebra.SyntacticFiniteProducts
+public import Mettapedia.UniversalAlgebra.ConsequenceEquivalence
 
 /-!
 # Invariance of the equational syntactic category
@@ -10,6 +12,8 @@ equivalent finite-product syntactic categories.  The comparison is the
 identity on finite contexts and on raw term tuples; only the quotient proof
 changes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

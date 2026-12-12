@@ -1,7 +1,9 @@
-import Mettapedia.Logic.TierZero.Adequacy.MicromathIndexedReplay
-import Mettapedia.Logic.TierZero.LeastProofSlice
-import Mettapedia.Logic.TierZero.DeclarationSlice
-import Std.Data.HashSet.Lemmas
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MicromathIndexedReplay
+public import Mettapedia.Logic.TierZero.LeastProofSlice
+public import Mettapedia.Logic.TierZero.DeclarationSlice
+public import Std.Data.HashSet.Lemmas
 
 /-! # Snapshot-slot authority in a sliced Micromath certificate
 
@@ -10,6 +12,9 @@ assumption per snapshot slot. Equal equations in different slots have distinct
 origins. Slicing keeps exactly the assumption occurrences reached from the
 chosen root. Their claims suffice to replay the smaller proof.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -598,11 +603,11 @@ end IndexedSlice
 
 namespace Controls
 
-private def zero := projectionFirst 0 0
-private def init : Receipt := ⟨zero, .proj1 0 0, [], ("micromath.init",0)⟩
-private def seed (i : Nat) : Receipt := ⟨zero, .assumption zero, [], ("micromath.snapshot",i)⟩
-private def sub (ids : List Nat) : Receipt := ⟨zero, .sub1 zero zero zero zero, ids, ("micromath.step",0)⟩
-private def source (ids : List Nat) : Certificate := ([init, seed 0, seed 1, sub ids], 3)
+def zero := projectionFirst 0 0
+def init : Receipt := ⟨zero, .proj1 0 0, [], ("micromath.init",0)⟩
+def seed (i : Nat) : Receipt := ⟨zero, .assumption zero, [], ("micromath.snapshot",i)⟩
+def sub (ids : List Nat) : Receipt := ⟨zero, .sub1 zero zero zero zero, ids, ("micromath.step",0)⟩
+def source (ids : List Nat) : Certificate := ([init, seed 0, seed 1, sub ids], 3)
 
 /-- Two authorized slots have equal equations. Repeated use of the second
 slot only retains that slot. Using both retains both original slot numbers. -/

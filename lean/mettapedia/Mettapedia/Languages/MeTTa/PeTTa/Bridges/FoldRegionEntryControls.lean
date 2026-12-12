@@ -1,8 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FoldRegionEntry
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FoldRegionEntry
 
 /-! Controls for operand sequencing, captured fallback and source-visible
 I/O/residuals at the host-fold specialization boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

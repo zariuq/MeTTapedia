@@ -1,11 +1,16 @@
-import Mettapedia.Ownership.Composition
-import Mettapedia.Ownership.Controls.InterfaceRefinement
+module
+
+public import Mettapedia.Ownership.Composition
+public import Mettapedia.Ownership.Controls.InterfaceRefinement
 
 /-!
 # Controls: composition
 
 Examples admitted and refused, and the axiom audit of the named theorems.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -17,15 +22,15 @@ open Refinement
 
 namespace Controls
 
-private def signature : Signature := ⟨[], false, .value, [], []⟩
-private def contract : Contract := ⟨signature, "int(void)", "()", []⟩
-private def caller : Assumption := ⟨"value", contract, "The definition meets its declared interface."⟩
-private def unresolved : Definition := ⟨"value", contract, true, none, ""⟩
-private def nativeBody : Definition := ⟨"value", contract, false, none, "Native implementation."⟩
-private def function : Function := ⟨"value", signature, [], [], .value, .ret⟩
-private def fixture : Module := ⟨[], [function]⟩
-private def body : CheckedBody := ⟨fixture, by decide, function, by simp [fixture]⟩
-private def provider : Definition := { unresolved with body := some body }
+def signature : Signature := ⟨[], false, .value, [], []⟩
+def contract : Contract := ⟨signature, "int(void)", "()", []⟩
+def caller : Assumption := ⟨"value", contract, "The definition meets its declared interface."⟩
+def unresolved : Definition := ⟨"value", contract, true, none, ""⟩
+def nativeBody : Definition := ⟨"value", contract, false, none, "Native implementation."⟩
+def function : Function := ⟨"value", signature, [], [], .value, .ret⟩
+def fixture : Module := ⟨[], [function]⟩
+def body : CheckedBody := ⟨fixture, by decide, function, by simp [fixture]⟩
+def provider : Definition := { unresolved with body := some body }
 
 theorem admitted_definition_closes_call : classify [provider] caller = some (.closed provider) := by rfl
 

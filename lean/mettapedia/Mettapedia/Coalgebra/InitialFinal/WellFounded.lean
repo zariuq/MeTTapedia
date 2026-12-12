@@ -1,7 +1,9 @@
-import Mathlib.CategoryTheory.Endofunctor.Algebra
-import Mathlib.CategoryTheory.Limits.Preserves.Basic
-import Mathlib.CategoryTheory.Limits.Types.Pullbacks
-import Mathlib.Data.Set.Lattice.Bounded
+module
+
+public import Mathlib.CategoryTheory.Endofunctor.Algebra
+public import Mathlib.CategoryTheory.Limits.Preserves.Basic
+public import Mathlib.CategoryTheory.Limits.Types.Pullbacks
+public import Mathlib.Data.Set.Lattice.Bounded
 
 /-!
 # Well-founded coalgebras
@@ -24,6 +26,8 @@ map, has no proper cartesian subcoalgebra. No preservation hypothesis is
 used. This is the argument of Adámek, Milius, Moss, and Sousa, *Well-pointed
 coalgebras*, Proposition 2.11.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

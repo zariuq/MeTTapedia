@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExecutionEndpoints
-import Mettapedia.GSLT.Core.PathObservations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualExecutionEndpoints
+public import Mettapedia.GSLT.Core.PathObservations
 
 /-!
 # Mathlib paths present existing completed contextual admissions
@@ -9,6 +11,8 @@ return and computed family-changing inventory target. Free paths add no
 transition rule and identify no event orders. Physical selections and helper
 reservations remain visible along composition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

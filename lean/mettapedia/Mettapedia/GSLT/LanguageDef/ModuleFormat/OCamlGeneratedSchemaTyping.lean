@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCaptureSchemaTyping
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlBaseSchemaTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCaptureSchemaTyping
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlBaseSchemaTyping
 
 /-! Generated evaluation and recursive-environment schemas inhabit their
 authored O0 sorts. Runtime capture names keep their source-schema types.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

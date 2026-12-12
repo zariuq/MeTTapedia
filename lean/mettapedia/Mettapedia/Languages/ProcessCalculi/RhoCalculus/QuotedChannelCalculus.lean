@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.ObserverDetermination
+module
+
+public import Mettapedia.GSLT.Logic.ObserverDetermination
 
 /-!
 # A quoted-channel calculus: which positions may observe a process
@@ -32,6 +34,8 @@ Results:
   `not_guarded_closedUnder_channel`): an output payload or an output channel
   maps a `guarded`-equivalent pair to a pair `guarded` observers separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

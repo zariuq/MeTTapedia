@@ -8,8 +8,13 @@ Each example shows the GF abstract tree and its English source form.
 - GF RGL Demo: http://www.grammaticalframework.org/lib/doc/synopsis/index.html
 -/
 
-import Mettapedia.Languages.GF.HandCrafted.English.Relatives
-import Mettapedia.Languages.GF.HandCrafted.English.Linearization
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.English.Relatives
+public import Mettapedia.Languages.GF.HandCrafted.English.Linearization
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.English.Examples
 
@@ -19,11 +24,11 @@ open Nouns Verbs Adjectives Syntax Pronouns Relatives
 /-! ## Noun Phrases -/
 
 -- UseN + DetCN: "the cat", "a dog", "the big house"
-private def theCat := linDetCN theDefArt (linUseN cat_N)
-private def aDog := linDetCN aIndefArt (linUseN dog_N)
+def theCat := linDetCN theDefArt (linUseN cat_N)
+def aDog := linDetCN aIndefArt (linUseN dog_N)
 private def theBigHouse := linDetCN theDefArt (linAdjCN (linPositA big_A) (linUseN house_N))
 private def theOldMan := linDetCN theDefArt (linAdjCN (linPositA old_A) (linUseN man_N))
-private def anApple := linDetCN aIndefArt (linUseN (regN "apple"))
+def anApple := linDetCN aIndefArt (linUseN (regN "apple"))
 private def everyChild := linDetCN every_Det (linUseN child_N)
 private def thoseCities := linDetCN those_Det (linUseN city_N)
 
@@ -54,7 +59,7 @@ private def thoseCities := linDetCN those_Det (linUseN city_N)
 
 /-! ## Tense/Aspect -/
 
-private def catWalk := linPredVP theCat (predV walk_V)
+def catWalk := linPredVP theCat (predV walk_V)
 
 -- Present: "the cat walks"
 -- #eval! linUseCl .Pres .Simul .CPos catWalk  -- "the cat walks"
@@ -95,7 +100,7 @@ private def catWalk := linPredVP theCat (predV walk_V)
 
 /-! ## Irregular Verbs -/
 
-private def heEat := linPredVP he_Pron (predV eat_V)
+def heEat := linPredVP he_Pron (predV eat_V)
 private def theySwim := linPredVP they_Pron (predV swim_V)
 
 -- "he eats" / "he ate" / "he has eaten"
@@ -155,13 +160,13 @@ private def theySwim := linPredVP they_Pron (predV swim_V)
 /-! ## Relative Clauses -/
 
 -- "the cat that walks" (RelVP)
-private def catThatWalks :=
+def catThatWalks :=
   linDetCN theDefArt (relCN (linUseN cat_N)
     (useRCl .Pres .Simul .CPos (relVP idRP (predV walk_V))))
 -- #eval! catThatWalks.s (.NCase .Nom)  -- "the cat that walks"
 
 -- "the man that she loves" (RelSlash)
-private def manSheLoves :=
+def manSheLoves :=
   let slash := slashVP she_Pron (slashV2a love_V2)
   linDetCN theDefArt (relCN (linUseN man_N)
     (useRCl .Pres .Simul .CPos (relSlash idRP slash)))
@@ -178,7 +183,7 @@ private def manSheLoves :=
 /-! ## Subordinate Clauses -/
 
 -- "when she sleeps" as adverb on VP
-private def heWalksWhenSheSleeps :=
+def heWalksWhenSheSleeps :=
   let sheSleeps := linUseCl .Pres .Simul .CPos (linPredVP she_Pron (predV sleep_V))
   let whenSheSleeps := linSubjS when_Subj sheSleeps
   linUseCl .Pres .Simul .CPos (linPredVP he_Pron (advVP (predV walk_V) whenSheSleeps))
@@ -243,12 +248,12 @@ The stronger ambiguity package now lives in the telescope/Anna examples above.
 -/
 
 -- Noun for "old" as a substantivized adjective ("the old" = old people)
-private def old_N : EnglishNoun := mk2N "old" "old"
+def old_N : EnglishNoun := mk2N "old" "old"
 -- Noun for "boat"
-private def boat_N : EnglishNoun := regN "boat"
+def boat_N : EnglishNoun := regN "boat"
 
 -- Parse 1: "the old man walks" — adjective + noun + intransitive verb
-private def parse1_theOldManWalks :=
+def parse1_theOldManWalks :=
   linUseCl .Pres .Simul .CPos
     (linPredVP
       (linDetCN theDefArt (linAdjCN (linPositA old_A) (linUseN man_N)))
@@ -257,7 +262,7 @@ private def parse1_theOldManWalks :=
 
 -- Parse 2: "the old man the boats" — substantivized noun (plural) + transitive verb
 --   "the old" = the old people (plural), "man" = verb, "the boats" = plural object
-private def parse2_theOldManTheBoats :=
+def parse2_theOldManTheBoats :=
   linUseCl .Pres .Simul .CPos
     (linPredVP
       (linDetCN theDefArtPl (linUseN old_N))

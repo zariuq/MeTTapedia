@@ -1,0 +1,13 @@
+!(base-size (size-atom (collapse (get-atoms &self))))
+!(add-atom &self (= (port-origin miss $x) (quote (ignored $x))))
+!(add-atom &self (= (port-origin $x $x) (quote (same $x))))
+!(add-atom &self (ordinary-gap one))
+!(add-atom &self (= (port-origin $x $x) (quote (same $x))))
+!(add-atom &self (= (port-origin $x $y) (quote (pair $x $y))))
+!(word-one (collapse (port-origin a a)))
+!(word-two (collapse (port-origin a b)))
+!(limited (collapse (once (port-origin a a))))
+!(remove-atom &self (= (port-origin miss $x) (quote (ignored $x))))
+!(add-atom &self (= (port-origin miss $x) (quote (ignored $x))))
+!(word-edited (collapse (port-origin miss z)))
+

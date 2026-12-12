@@ -1,0 +1,4 @@
+-- Lean/14_proof_irrelevance_eta.lean : example (f : Nat -> Nat) : f = (fun x => f x) := rfl
+(theorem eta_of_a_variable ((x tm) (f tm ())) () (eq (lam x (app f x)) f) () (eta (x f)))
+-- HOL/HOL06_lcf_kernelScript.sml : BETA_CONV "(\x. x) y";  Coq/ICL03 : conv_beta : (fun x => x) 7 = 7
+(theorem beta_ex ((x tm) (y tm)) () (eq (app (lam x x) y) y) () (beta (x y x y) (sb_var (x y))))

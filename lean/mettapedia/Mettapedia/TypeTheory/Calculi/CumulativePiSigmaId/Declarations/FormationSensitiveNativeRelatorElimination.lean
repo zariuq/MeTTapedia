@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeListDeclarations
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeListDeclarations
+import all Init.Prelude
 
 /-!
 # Formation-sensitive proof-relevant List relator elimination
@@ -12,6 +15,9 @@ receipts. Typed substitution retains the informative root evidence.
 This leaf establishes declaration and schema admission, not confluence,
 normalization or unrestricted subject reduction.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

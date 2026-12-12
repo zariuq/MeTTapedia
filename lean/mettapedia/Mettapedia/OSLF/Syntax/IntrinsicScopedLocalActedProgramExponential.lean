@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramProducts
-import Mettapedia.OSLF.Syntax.SecondOrderVariableAbstractionEquations
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramProducts
+public import Mettapedia.OSLF.Syntax.SecondOrderVariableAbstractionEquations
 
 /-!
 # Selected program powers from actual contextual assignments
@@ -8,6 +10,9 @@ Fresh nullary declarations encode ordinary parameters in the authored
 quotient. The comparison uses the actual chosen products, with their order
 made explicit, rather than presuming that a representable is an exponential.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

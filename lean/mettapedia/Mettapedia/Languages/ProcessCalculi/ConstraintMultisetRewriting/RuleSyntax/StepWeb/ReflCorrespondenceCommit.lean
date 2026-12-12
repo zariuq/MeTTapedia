@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceBackward
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceBackward
 
 /-!
 # The REFL correspondence at the name frame: the commit at a child is a source COMM
@@ -17,6 +19,9 @@ ground channels written canonically). The name frame's unification is turned int
 With `refl_close_reads`, the hosted REFL quotes the bag that this COMM made at the child, whatever the cooling
 order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

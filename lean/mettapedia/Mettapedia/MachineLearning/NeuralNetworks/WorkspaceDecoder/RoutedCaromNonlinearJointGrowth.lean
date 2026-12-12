@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromNonlinearStability
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromNonlinearStability
 
 /-!
 # Routed CAROM: finite-word nonlinear growth certificates
@@ -21,6 +23,9 @@ stability and joint spectral radius below one.  Those conclusions additionally
 require the paper's cone, subhomogeneity, boundedness, and Thompson-metric
 hypotheses.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

@@ -1,8 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.RegexSelectionAuthoring
-import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
-import Mettapedia.GSLT.LanguageDef.RegexAuthoredComparison
-import Mettapedia.Computability.RegularLanguages.AlphabetMap
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.RegexSelectionAuthoring
+public import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+public import Mettapedia.GSLT.LanguageDef.RegexAuthoredComparison
+public import Mettapedia.Computability.RegularLanguages.AlphabetMap
+public import Std.Data.String.ToNat
+import all Init.Data.Repr
+import all Init.Data.String.Basic
+import all Init.Data.Nat.ToString
+
+@[expose] public section
 
 /-!
 # Explicit natural payload image of the selection compiler
@@ -314,3 +321,5 @@ theorem native_width_boundary : decodeNative? "4294967296" = none := by
 end Controls
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.RegexSelectionPayload
+
+end

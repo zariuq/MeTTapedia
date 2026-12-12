@@ -1,10 +1,15 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorCaptureTyping
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingContextReading
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorCaptureTyping
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingContextReading
 
 /-! A grammar location in a constructor/vector schema points to a typed
 subterm of every sorted ordinary instance. Bound contexts do not change in
 this fragment; source declarations determine each selected argument type.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

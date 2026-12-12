@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.GeneratedHypercube
-import Mettapedia.OSLF.Framework.WMCalculusLanguageDef
+module
+
+public import Mettapedia.OSLF.Framework.GeneratedHypercube
+public import Mettapedia.OSLF.Framework.WMCalculusLanguageDef
 
 /-!
 # Generated slot families on authored presentations
@@ -37,6 +39,9 @@ other a defect of the authored rule.
   source's `{n, q}`, three slots, and a centre of eight; repairing the rule is a
   change to the shared rho presentation and is not made here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.GeneratedHypercubeInstances
 

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Cursor.SharedOccurrenceLog
-import Mettapedia.Machines.Cursor.OwnedLifecycle
+module
+
+public import Mettapedia.Machines.Cursor.SharedOccurrenceLog
+public import Mettapedia.Machines.Cursor.OwnedLifecycle
 
 /-!
 # Owned delivery from a shared occurrence log
@@ -15,6 +17,8 @@ resource heap and transitive reachability. It does not discover native roots,
 qualify a producer, execute foreign finalizers, or prove a concurrent allocator.
 Row retention and byte retention remain separate quantities.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

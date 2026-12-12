@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # OSLF synthesis from a reduction span
@@ -11,6 +13,8 @@ This is useful when an executable language already exposes proof-relevant
 edges as a span.  It avoids inventing a second operational relation merely to
 connect that language to rich native types.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.ReductionSpanTypeSynthesis
 

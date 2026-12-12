@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
 
 /-!
 # The ground kernel of Soufflé: the certified view of `GroundKernel.module`
@@ -10,6 +12,9 @@ elaborated value (`souffleGround_loaded`), with the relation signatures elaborat
 (`souffleGroundSignatures`, `souffleGround_signatures`); its binders carry no display names, so it is its own canonical
 presentation (`souffleGround_canonical`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

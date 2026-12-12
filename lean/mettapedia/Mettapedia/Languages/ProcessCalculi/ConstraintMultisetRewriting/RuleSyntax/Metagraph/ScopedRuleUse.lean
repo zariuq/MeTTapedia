@@ -1,12 +1,16 @@
-import Mettapedia.OSLF.Syntax.ScopedPartTransfer
-import Mettapedia.OSLF.Syntax.BindingVariableSpineApplications
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternBinding
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedPartTransfer
+public import Mettapedia.OSLF.Syntax.BindingVariableSpineApplications
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternBinding
 
 /-! # A contextual rule captures at one addressed binder and uses at another
 The matcher is the existing principal pattern-binding case. Capturing and
 using a part are different operations: a capture spine is a list of distinct
 variables; a use spine is instantiated by the answer and may contain
 compound terms. The surrounding destination is not globally substituted. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedRuleUse
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs
 open Mettapedia.OSLF.Binding.ContextualFamily

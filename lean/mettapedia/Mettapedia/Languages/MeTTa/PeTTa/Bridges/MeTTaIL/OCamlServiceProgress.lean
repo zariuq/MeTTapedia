@@ -1,12 +1,16 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerTickInvariant
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedPrimitiveQuery
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedMatchFailure
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedClauseFailure
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerTickInvariant
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedPrimitiveQuery
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedMatchFailure
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedClauseFailure
 
 /-! A settled source request executes one actual service tick and restarts
 with an enabled prepared step. Service installation cannot merely create
 another exhausted epoch at the same request.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

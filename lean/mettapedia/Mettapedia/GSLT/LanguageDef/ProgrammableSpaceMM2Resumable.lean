@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2
+module
+
+public import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2
+
+@[expose] public section
 
 /-!+# Retained structural matching as a programmable-space language
 
@@ -309,3 +313,5 @@ theorem run_refines_atomic_run {scope : Scope} {before after : List Atom × Resi
   | tail _ step previous => exact previous.trans (transition_refines_atomic_run step)
 
 end Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2Resumable
+
+end

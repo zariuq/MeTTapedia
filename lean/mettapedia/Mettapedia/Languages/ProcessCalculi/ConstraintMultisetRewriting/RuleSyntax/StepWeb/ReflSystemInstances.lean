@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflSystemCorrespondence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflSystemCorrespondence
 
 /-!
 # Concrete `P5` correspondence instances (`N` and `C`)
@@ -28,6 +30,9 @@ three concrete families required by the milestone specification:
      reaching a state in `SystemInvN` and `SystemInvC` with **both** child locations simultaneously
      in flight (`active.length = 2`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

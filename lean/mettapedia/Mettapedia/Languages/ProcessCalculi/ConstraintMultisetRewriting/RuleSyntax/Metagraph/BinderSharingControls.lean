@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BinderHeap
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BinderHeap
 
 /-! # An open part shared inside and outside the binder
 
 These controls construct a finite heap, rather than assuming a read from
 a possibly nonexistent world. The outside occurrence points directly to the
 very same handle as the selected child of the abstraction. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BinderHeap
 open Presentation.Payloads (Term Head)
 open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT.Position (Context exportTerm?)
@@ -29,7 +34,7 @@ theorem shared_world (c : Context Head) (t : Term) :
     exact ⟨w,by simpa [w,World.sees,Roots.read,roots] using hit,
       by simpa [w,World.sees,Roots.read,roots] using atJ,child⟩
 
-private def lam : Context Head := .child (.symbol 1) [] 1 .hole .nil
+def lam : Context Head := .child (.symbol 1) [] 1 .hole .nil
 
 /-- An ambient index zero must become one inside the lambda. Raw, unshifted
 plugging would ALSO pass a scope check, but silently capture the index. -/

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StableIntrinsicTypeQuery
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StableIntrinsicTypeQuery
 
 /-!
 # Effective constant reads in the current intrinsic query owner
@@ -9,6 +11,8 @@ precedes declaration lookup. Ordinary symbols instead read the complete
 ordered, occurrence-fresh declaration list. It is not replaced by an
 annotation oracle or by the older query-policy model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

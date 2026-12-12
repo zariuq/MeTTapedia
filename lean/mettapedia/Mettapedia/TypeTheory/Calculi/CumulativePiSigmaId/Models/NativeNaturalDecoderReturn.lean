@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.NativeNaturalDomain
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.SchemaConstantInstantiation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.NativeNaturalDomain
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.SchemaConstantInstantiation
+import all Init.Prelude
 
 /-!
 # Returning the Nat/Vec permission family's opaque decoder extension
@@ -13,6 +16,9 @@ conditions, so the comparison is uniform in their permission selection.
 Logical-relation adequacy, annotation coherence, proof-data roundtrips and
 execution costs remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -206,7 +212,7 @@ theorem original_addition_fixed :
       (Functions.successor Functions.zero) Functions.natural).instConsts interpret =
     CStatement.equality .nil
       (Functions.add (Functions.successor Functions.zero) Functions.zero)
-      (Functions.successor Functions.zero) Functions.natural := rfl
+      (Functions.successor Functions.zero) Functions.natural := by rfl
 
 theorem original_addition_reflected :
     CEqual (church ComputationProfiles.naturalOnly) .nil

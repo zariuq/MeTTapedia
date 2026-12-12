@@ -1,9 +1,18 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLBindingWire
-import Mettapedia.Logic.TierZero.Adequacy.HOLSyntaxArenaEncoding
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLBindingWire
+public meta import Mettapedia.Logic.TierZero.Adequacy.HOLBindingWire
+public import Mettapedia.Logic.TierZero.Adequacy.HOLSyntaxArenaEncoding
+public meta import Mettapedia.Logic.TierZero.Adequacy.HOLSyntaxArenaEncoding
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightTransport
+public meta import Mettapedia.Logic.TierZero.Adequacy.HOLLightTransport
 
 /-! A registered history defined entirely by addressed syntax, sequents, proof
 operands and declaration operands. The type extension uses a proved identity
 existence result. Both type-definition outputs have physical theorem slots. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLBindingMetagraph.Controls
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight DefinitionAdapters
 open ContextControls

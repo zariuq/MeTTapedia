@@ -1,8 +1,10 @@
-import Mettapedia.Algebra.AffineSummary
-import Mettapedia.Algebra.ActionFold
-import Mathlib.Algebra.Ring.GeomSum
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
+module
+
+public import Mettapedia.Algebra.AffineSummary
+public import Mettapedia.Algebra.ActionFold
+public import Mathlib.Algebra.Ring.GeomSum
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Ring
 
 /-!
 # The affine monoid: action, matrices, powers, commuting submonoids
@@ -42,6 +44,8 @@ module develops the structure theory of that monoid.
 The laws concern exact arithmetic in `R`. Machine integers, overflow,
 evaluation cost and effects are outside this module.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

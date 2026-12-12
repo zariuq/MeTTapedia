@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RangeBoundary
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.RangeBoundary
 
 /-!
 # Retained instantiated typing evidence for forwarded ranges
@@ -11,6 +13,9 @@ polymorphic rows. A singleton row index is insufficient evidence.
 These are transport rules for typed boundaries. They do not assert that a
 native source walker records the required observations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

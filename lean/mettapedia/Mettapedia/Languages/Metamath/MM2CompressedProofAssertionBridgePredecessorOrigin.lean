@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofCanonicalAssertionPredecessorOrigin
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalNormalHandoff
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofCanonicalAssertionPredecessorOrigin
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalNormalHandoff
 
 /-!
 # Source assertion-workspace predecessor origin
@@ -8,6 +10,9 @@ The finite canonical assertion frame, source-derived passive display, scanner,
 and normal-handoff captures jointly contain no additional pending or lookup
 rows.  This is the source-relative premise used by the physical scheduler.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

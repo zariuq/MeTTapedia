@@ -8,9 +8,14 @@ Trusted boundary: none
 Main exports: RightAlternativeRegionAgrees,
   AnswerOriginResourceAgrees
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerOriginBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologOrdinaryStepBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologProductResourceContextBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerOriginBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologOrdinaryStepBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologProductResourceContextBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologAnswerResourceBridge
 
@@ -1572,7 +1577,7 @@ theorem empty_bank_wrong_cursor_rejected_of_notOwned
   have ownership := (active_call_prefix_exact agreement).2
   exact notOwned ownership
 
-private def exhaustedIdentityCursor
+def exhaustedIdentityCursor
     (predicate : String) :
     PeTTaSpec.PrologCore.Resolver.PreparedCursor :=
   { callGeneration := 0
@@ -1583,7 +1588,7 @@ private def exhaustedIdentityCursor
     remaining := []
     reservedUntil := 0 }
 
-private def exhaustedIdentityResource
+def exhaustedIdentityResource
     (predicate : String) : RetainedAlternativeSegment :=
   { callIdentity :=
       PreparedCallIdentity.ofCursor (exhaustedIdentityCursor predicate)
@@ -1660,7 +1665,7 @@ theorem exhausted_resource_wrong_predicate_rejected :
     (RetainedAlternativeSegment.Owns.exhausted_cursor_injective
       exactLeftOwnership exactRightOwnership (by rfl) (by rfl))
 
-private def duplicateOccurrenceReference
+def duplicateOccurrenceReference
     (id : ClauseId) : VersionedClause :=
   { id := id
     clause :=
@@ -1669,16 +1674,16 @@ private def duplicateOccurrenceReference
         body := [] }
     created := 0 }
 
-private def duplicateOccurrenceExecutable : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
+def duplicateOccurrenceExecutable : Mettapedia.Languages.MeTTa.PLeaTTa.Clause :=
   { params := []
     result := .gnd (.int 1)
     body := [] }
 
-private def duplicateOccurrenceBranch (id : ClauseId) : ClauseBranch :=
+def duplicateOccurrenceBranch (id : ClauseId) : ClauseBranch :=
   PrologCallEntryBridge.preparedBranchOf 0 [.integer 1] [] 0
     (duplicateOccurrenceReference id)
 
-private def duplicateOccurrenceCursor (id : ClauseId) : PreparedCursor :=
+def duplicateOccurrenceCursor (id : ClauseId) : PreparedCursor :=
   { callGeneration := 0
     predicate := "duplicate-occurrence"
     arguments := [.integer 1]
@@ -1687,7 +1692,7 @@ private def duplicateOccurrenceCursor (id : ClauseId) : PreparedCursor :=
     remaining := [duplicateOccurrenceBranch id]
     reservedUntil := (duplicateOccurrenceBranch id).nextFresh }
 
-private def duplicateOccurrenceResource : RetainedAlternativeSegment :=
+def duplicateOccurrenceResource : RetainedAlternativeSegment :=
   { callIdentity :=
       PreparedCallIdentity.ofCursor (duplicateOccurrenceCursor 0)
     argsv := []

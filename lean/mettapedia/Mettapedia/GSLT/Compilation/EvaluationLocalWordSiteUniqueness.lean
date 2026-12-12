@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordSiteCoverage
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordSiteCoverage
 
 /-! # A named visit determines its physical frame rule
 
@@ -6,6 +8,9 @@ Push, pop and guarded visits encode their action, constructor and field
 in the input row. At an admitted site these identify the unique grammar
 row and slot, even when the program contains many other frame rules.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.Sites
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

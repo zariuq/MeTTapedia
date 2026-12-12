@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.FreeConversion
-import Mettapedia.TypeTheory.SetFamilyTypeOverEssentialImage
+module
+
+public import Mettapedia.TypeTheory.FreeConversion
+public import Mettapedia.TypeTheory.SetFamilyTypeOverEssentialImage
 
 /-!
 # Operational conversion and dependent-family transport
@@ -20,6 +22,9 @@ steps remain valid proof-relevant operational routes.  They simply cannot all
 be reclassified as global judgmental conversion in a dependent theory that
 retains the response-indexed result family.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

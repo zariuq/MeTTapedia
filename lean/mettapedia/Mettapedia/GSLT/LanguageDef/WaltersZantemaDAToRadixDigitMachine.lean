@@ -1,5 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.WaltersZantemaDA
-import Mettapedia.GSLT.LanguageDef.RadixDigitMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.WaltersZantemaDA
+public import Mettapedia.GSLT.LanguageDef.RadixDigitMachine
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.Repr
 
 /-!
 # Presentation-sensitive Walters--Zantema DA to radix-digit compilation
@@ -11,6 +18,9 @@ structurally, and derives finite radix-digit tables and instruction graphs.
 Rule names are retained only as provenance.  Digit/carry behavior is read from
 the supplied left- and right-hand sides.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.WaltersZantemaDAToRadixDigitMachine
 
@@ -73,24 +83,24 @@ structure Profile where
   products : List ProductEntry
 deriving Repr, DecidableEq
 
-private def ensure (condition : Bool) : Option Unit :=
+def ensure (condition : Bool) : Option Unit :=
   if condition then some () else none
 
-private def exactlyOne? : List alpha -> Option alpha
+def exactlyOne? : List alpha -> Option alpha
   | [value] => some value
   | _ => none
 
-private def origin (index : Nat) (rule : RewriteRule) : Origin :=
+def origin (index : Nat) (rule : RewriteRule) : Origin :=
   ⟨index, rule.name⟩
 
-private def ruleEntries (language : LanguageDef) : List (Nat × RewriteRule) :=
+def ruleEntries (language : LanguageDef) : List (Nat × RewriteRule) :=
   language.rewrites.zipIdx.map fun entry => (entry.2, entry.1)
 
-private def isNatParameter : TermParam -> Bool
+def isNatParameter : TermParam -> Bool
   | .simple _ (.base "Nat") => true
   | _ => false
 
-private def grammarShape (label : String) (arity : Nat)
+def grammarShape (label : String) (arity : Nat)
     (policy : Option TermEvalPolicy) (rule : GrammarRule) : Bool :=
   rule.label == label &&
   rule.category == "Nat" &&
@@ -99,7 +109,7 @@ private def grammarShape (label : String) (arity : Nat)
   rule.syntaxPattern == [.terminal label] &&
   rule.evalPolicy? == policy
 
-private def grammarAccepted (vocabulary : Vocabulary)
+def grammarAccepted (vocabulary : Vocabulary)
     (rule : GrammarRule) : Bool :=
   if rule.label == "da:empty" then
     grammarShape "da:empty" 0 none rule
@@ -116,7 +126,7 @@ private def grammarAccepted (vocabulary : Vocabulary)
   else
     false
 
-private def inferVocabulary? (language : LanguageDef) : Option Vocabulary := do
+def inferVocabulary? (language : LanguageDef) : Option Vocabulary := do
   let digitLabels := language.terms.filterMap fun rule =>
     if rule.label.startsWith "da:digit:" then some rule.label else none
   let starLabels := language.terms.filterMap fun rule =>
@@ -133,21 +143,21 @@ private def inferVocabulary? (language : LanguageDef) : Option Vocabulary := do
   ensure (language.terms.all (grammarAccepted vocabulary))
   pure vocabulary
 
-private def digitView? (vocabulary : Vocabulary) :
+def digitView? (vocabulary : Vocabulary) :
     Pattern -> Option (Nat × Pattern)
   | .apply label [body] => do
       let index <- vocabulary.digitLabels.findIdx? (fun candidate => candidate == label)
       pure (index, body)
   | _ => none
 
-private def starView? (vocabulary : Vocabulary) :
+def starView? (vocabulary : Vocabulary) :
     Pattern -> Option (Nat × Pattern)
   | .apply label [body] => do
       let index <- vocabulary.starLabels.findIdx? (fun candidate => candidate == label)
       pure (index, body)
   | _ => none
 
-private def numeralDigits? (vocabulary : Vocabulary) :
+def numeralDigits? (vocabulary : Vocabulary) :
     Pattern -> Option (List Nat)
   | .apply "da:empty" [] => some []
   | .apply label [body] => do
@@ -163,7 +173,7 @@ decreasing_by
     have _smaller := List.sizeOf_lt_of_mem (show body ∈ [body] by simp)
     omega
 
-private def addBodyCarry? (firstVariable secondVariable : String) :
+def addBodyCarry? (firstVariable secondVariable : String) :
     Pattern -> Option Bool
   | .apply "da:add" [.fvar first, .fvar second] =>
       if first == firstVariable && second == secondVariable then some false else none
@@ -172,13 +182,13 @@ private def addBodyCarry? (firstVariable secondVariable : String) :
       if first == firstVariable && second == secondVariable then some true else none
   | _ => none
 
-private def succBodyCarry? (variableName : String) : Pattern -> Option Bool
+def succBodyCarry? (variableName : String) : Pattern -> Option Bool
   | .fvar body => if body == variableName then some false else none
   | .apply "da:succ" [.fvar body] =>
       if body == variableName then some true else none
   | _ => none
 
-private def parseRule1? (vocabulary : Vocabulary) :
+def parseRule1? (vocabulary : Vocabulary) :
     Nat × RewriteRule -> Option Origin
   | (index, rule) =>
       match digitView? vocabulary rule.left, rule.right with
@@ -186,7 +196,7 @@ private def parseRule1? (vocabulary : Vocabulary) :
           if rule.premises.isEmpty then some (origin index rule) else none
       | _, _ => none
 
-private def parseRule2? : Nat × RewriteRule -> Option Origin
+def parseRule2? : Nat × RewriteRule -> Option Origin
   | (index, rule) =>
       match rule.left, rule.right with
       | .apply "da:add" [.apply "da:empty" [], .fvar input], .fvar output =>
@@ -194,7 +204,7 @@ private def parseRule2? : Nat × RewriteRule -> Option Origin
           else none
       | _, _ => none
 
-private def parseRule3? : Nat × RewriteRule -> Option Origin
+def parseRule3? : Nat × RewriteRule -> Option Origin
   | (index, rule) =>
       match rule.left, rule.right with
       | .apply "da:add" [.fvar input, .apply "da:empty" []], .fvar output =>
@@ -202,7 +212,7 @@ private def parseRule3? : Nat × RewriteRule -> Option Origin
           else none
       | _, _ => none
 
-private def parseRule4? (vocabulary : Vocabulary) :
+def parseRule4? (vocabulary : Vocabulary) :
     Nat × RewriteRule -> Option AddEntry
   | (index, rule) => do
       ensure rule.premises.isEmpty
@@ -217,7 +227,7 @@ private def parseRule4? (vocabulary : Vocabulary) :
           | _, _ => none
       | _, _ => none
 
-private def parseRule5? : Nat × RewriteRule -> Option Origin
+def parseRule5? : Nat × RewriteRule -> Option Origin
   | (index, rule) =>
       match rule.left, rule.right with
       | .apply "da:mul" [.apply "da:empty" [], .fvar _],
@@ -225,7 +235,7 @@ private def parseRule5? : Nat × RewriteRule -> Option Origin
           if rule.premises.isEmpty then some (origin index rule) else none
       | _, _ => none
 
-private def parseRule6? (vocabulary : Vocabulary) :
+def parseRule6? (vocabulary : Vocabulary) :
     Nat × RewriteRule -> Option DigitEntry
   | (index, rule) => do
       ensure rule.premises.isEmpty
@@ -248,7 +258,7 @@ private def parseRule6? (vocabulary : Vocabulary) :
           | _, _, _ => none
       | _, _ => none
 
-private def parseRule7? (vocabulary : Vocabulary) :
+def parseRule7? (vocabulary : Vocabulary) :
     Nat × RewriteRule -> Option Origin
   | (index, rule) =>
       match rule.left, digitView? vocabulary rule.right with
@@ -257,7 +267,7 @@ private def parseRule7? (vocabulary : Vocabulary) :
           if rule.premises.isEmpty then some (origin index rule) else none
       | _, _ => none
 
-private def parseRule8? (vocabulary : Vocabulary) :
+def parseRule8? (vocabulary : Vocabulary) :
     Nat × RewriteRule -> Option SuccEntry
   | (index, rule) => do
       ensure rule.premises.isEmpty
@@ -271,7 +281,7 @@ private def parseRule8? (vocabulary : Vocabulary) :
           | _ => none
       | _, _ => none
 
-private def parseRule9? (vocabulary : Vocabulary) :
+def parseRule9? (vocabulary : Vocabulary) :
     Nat × RewriteRule -> Option DigitEntry
   | (index, rule) =>
       match starView? vocabulary rule.left, rule.right with
@@ -281,7 +291,7 @@ private def parseRule9? (vocabulary : Vocabulary) :
           else none
       | _, _ => none
 
-private def parseRule10? (vocabulary : Vocabulary) :
+def parseRule10? (vocabulary : Vocabulary) :
     Nat × RewriteRule -> Option ProductEntry
   | (index, rule) => do
       ensure rule.premises.isEmpty
@@ -309,28 +319,28 @@ private def parseRule10? (vocabulary : Vocabulary) :
           | _ => none
       | _, _ => none
 
-private def uniqueBy? (entries : List alpha) (predicate : alpha -> Bool) :
+def uniqueBy? (entries : List alpha) (predicate : alpha -> Bool) :
     Option alpha :=
   exactlyOne? (entries.filter predicate)
 
-private def completeDigits (radix : Nat) (entries : List DigitEntry) : Bool :=
+def completeDigits (radix : Nat) (entries : List DigitEntry) : Bool :=
   entries.length == radix &&
     (List.range radix).all fun digit =>
       (entries.filter fun entry => entry.digit == digit).length == 1
 
-private def completeAdditions (radix : Nat) (entries : List AddEntry) : Bool :=
+def completeAdditions (radix : Nat) (entries : List AddEntry) : Bool :=
   entries.length == radix * radix &&
     (List.range radix).all fun first =>
       (List.range radix).all fun second =>
         (entries.filter fun entry =>
           entry.first == first && entry.second == second).length == 1
 
-private def completeSuccessors (radix : Nat) (entries : List SuccEntry) : Bool :=
+def completeSuccessors (radix : Nat) (entries : List SuccEntry) : Bool :=
   entries.length == radix &&
     (List.range radix).all fun input =>
       (entries.filter fun entry => entry.input == input).length == 1
 
-private def completeProducts (radix : Nat) (entries : List ProductEntry) : Bool :=
+def completeProducts (radix : Nat) (entries : List ProductEntry) : Bool :=
   entries.length == radix * radix &&
     (List.range radix).all fun first =>
       (List.range radix).all fun second =>

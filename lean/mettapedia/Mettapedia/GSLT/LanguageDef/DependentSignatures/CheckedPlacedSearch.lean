@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.CheckedPlaceFormation
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.PlaceMatching
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralPhaseSearch
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.FairReceiptSearch
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.CheckedPlaceFormation
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.PlaceMatching
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralPhaseSearch
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.FairReceiptSearch
 
 /-!
 # Finite execution of authorized dependent placements
@@ -12,6 +14,9 @@ hole term by extraction. Candidates produced at the hole are checked at their
 actual result family before the enclosing term is rebuilt. At the root this
 interpreter uses the fixed equation/rewrite phase program's finite successor set.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.DependentSignatures.CheckedPlacedSearch

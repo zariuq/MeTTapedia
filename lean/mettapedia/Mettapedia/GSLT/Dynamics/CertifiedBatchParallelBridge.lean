@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ResourceAwareControl
-import Mettapedia.GSLT.Dynamics.EventValuation
+module
+
+public import Mettapedia.GSLT.Core.ResourceAwareControl
+public import Mettapedia.GSLT.Dynamics.EventValuation
 
 /-!
 # From two-occurrence wave certificates to parallel revision authority
@@ -15,6 +17,8 @@ exists at the source world.  The bridge supplies semantic authority only; an
 executable backend still needs its independently replayable admission checker
 and physical execution receipt.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

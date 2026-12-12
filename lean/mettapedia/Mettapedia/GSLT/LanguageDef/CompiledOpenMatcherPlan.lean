@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.CompiledPlanConstructorGuidedCompilation
-import Mettapedia.GSLT.LanguageDef.CompiledPlanOpenActivationViewCompilation
-import Mathlib.Data.List.Dedup
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanConstructorGuidedCompilation
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanOpenActivationViewCompilation
+public import Mathlib.Data.List.Dedup
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Source-derived plans for open matching
@@ -16,6 +18,9 @@ The cost result is intentionally narrow.  It counts source-tree
 classification, not total matching work: dereferencing, occurs checking,
 binding writes, rollback, and dynamic-query inspection remain present.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CompiledOpenMatcherPlan
 
@@ -618,7 +623,7 @@ def rigidRootCompatible (plan : PatternPlan) (query : Term) : Bool :=
   (plannedApplicationRoot? plan).isSome &&
     decide (plannedApplicationRoot? plan = queryApplicationRoot? query)
 
-private def rootObservationPlan : PatternPlan :=
+def rootObservationPlan : PatternPlan :=
   compile (.application [61] .nil)
 
 private def sameRootQuery : Term := .application [61] .nil

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingSubstitutionAlgebra
-import Mettapedia.OSLF.Syntax.RhoCommunicationSchema
+module
+
+public import Mettapedia.OSLF.Syntax.BindingSubstitutionAlgebra
+public import Mettapedia.OSLF.Syntax.RhoCommunicationSchema
 
 /-!
 # A rho binder control for semantic environment lifting
@@ -8,6 +10,8 @@ The actual rho input binder adds one name before the caller's ambient names.
 The semantic substitution lift retains an older name past that binder. The
 selected control is an open value: it rules out the corresponding capture.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

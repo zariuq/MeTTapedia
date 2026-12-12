@@ -1,5 +1,21 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.EquationLift
-import Mettapedia.OSLF.MeTTaIL.Complete.ClassesReady
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.EquationLift
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.EquationLift
+public import Mettapedia.OSLF.MeTTaIL.Complete.ClassesReady
+import all Mettapedia.OSLF.MeTTaIL.Complete.ClassesReady
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+@[expose] public section
 
 /-!
 # Steps modulo equations: lanes and their events
@@ -217,3 +233,5 @@ theorem backward_events_returns (state : State) (table : List (String × TypeExp
               Mettapedia.Languages.ProcessCalculi.MORK.Subst.lookup, List.find?]
 
 end Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution
+
+end

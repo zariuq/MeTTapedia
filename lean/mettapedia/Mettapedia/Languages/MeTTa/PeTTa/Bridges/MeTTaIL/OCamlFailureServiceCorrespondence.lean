@@ -1,12 +1,16 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlSettledServiceExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlEpochInstallExecution
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochInvariant
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlNormalizedFailure
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlSettledServiceExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlEpochInstallExecution
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEpochInvariant
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlNormalizedFailure
 
 /-! Source failure authorization, actual service dispatch, checked table
 append and immutable epoch retention compose. The common fresh-runner
 initialization computation remains an explicit operational premise.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PredicateQueryComposition
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CoreControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PredicateQueryComposition
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OneFrameDiamondControls
 
 /-! # Complete observations commute with genuine shared two-way constraints -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -10,7 +14,7 @@ namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Predic
 open Mettapedia.Logic.LP
 open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits
 open ConstraintMultisetRewriting.Controls (signature A)
-open Core.Controls
+open OneFrameDiamond.Controls
 open GuardFreeProcessOrders
 
 def isPersistent : Term signature → Bool

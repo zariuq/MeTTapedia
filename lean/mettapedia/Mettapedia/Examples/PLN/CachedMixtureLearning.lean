@@ -1,4 +1,7 @@
-import Mettapedia.ProbabilityTheory.StochasticInference.CachedLearning
+module
+
+public import Mettapedia.ProbabilityTheory.StochasticInference.CachedLearning
+public meta import Mettapedia.ProbabilityTheory.StochasticInference.CachedLearning
 
 /-!
 # A cached E-step with a live evidence edit
@@ -9,6 +12,9 @@ of the latent state. Adding or removing the report only replaces its
 own factor slot.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Examples.PLN.CachedMixtureLearning
@@ -18,21 +24,21 @@ open Mettapedia.ProbabilityTheory.BayesianNetworks.ExecutableFactorTable (Table)
 
 abbrev Domains := BinaryDomains 3
 
-private theorem positive : ∀ v, 0 < Domains v := binaryPositive 3
+theorem positive : ∀ v, 0 < Domains v := binaryPositive 3
 
-private def half : UnitProbability := ⟨1 / 2, by decide +kernel, by decide +kernel⟩
-private def high : UnitProbability := ⟨9 / 10, by decide +kernel, by decide +kernel⟩
-private def low : UnitProbability := ⟨1 / 10, by decide +kernel, by decide +kernel⟩
+def half : UnitProbability := ⟨1 / 2, by decide +kernel, by decide +kernel⟩
+def high : UnitProbability := ⟨9 / 10, by decide +kernel, by decide +kernel⟩
+def low : UnitProbability := ⟨1 / 10, by decide +kernel, by decide +kernel⟩
 
-private def base := binaryTransition (0 : Fin 3) 1 (by decide +kernel) high low
-private def revealed (value : Bool) : Table Domains := (binaryEvent (1 : Fin 3) value).table
-private def withdrawn : Table Domains :=
+def base := binaryTransition (0 : Fin 3) 1 (by decide +kernel) high low
+def revealed (value : Bool) : Table Domains := (binaryEvent (1 : Fin 3) value).table
+def withdrawn : Table Domains :=
   (Potential.neutral positive [1] (by simp)).table
-private def outcome : Event Domains := binaryEvent 0 true
-private def active : Event Domains := Event.onScope positive [] (by simp) (fun _ => true)
-private def nuisance := bernoulli (2 : Fin 3) half
+def outcome : Event Domains := binaryEvent 0 true
+def active : Event Domains := Event.onScope positive [] (by simp) (fun _ => true)
+def nuisance := bernoulli (2 : Fin 3) half
 
-private def bank := Retained.prepare positive [base.table, revealed true, nuisance.table] [1, 2]
+def bank := Retained.prepare positive [base.table, revealed true, nuisance.table] [1, 2]
 
 structure Replay where
   observed : ℚ × ℚ
@@ -61,9 +67,9 @@ def replay : Option Replay := do
     (restoredCounts.pos, restoredCounts.neg), half.val, next.val,
     BinaryMixture.likelihood data half, BinaryMixture.likelihood data next, work1 + work2⟩
 
-private def explicitOn : BinaryMixture.Likelihood :=
+def explicitOn : BinaryMixture.Likelihood :=
   ⟨1 / 10, 9 / 10, by decide +kernel, by decide +kernel⟩
-private def explicitOff : BinaryMixture.Likelihood :=
+def explicitOff : BinaryMixture.Likelihood :=
   ⟨9 / 10, 1 / 10, by decide +kernel, by decide +kernel⟩
 
 theorem first_fit :

@@ -1,9 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.GSLT.Parsing.SourceAccumulatorLex
-import Mettapedia.GSLT.Parsing.SourceAccumulatorScan
-import Mettapedia.GSLT.Parsing.SourceSExprAdmission
-import Mettapedia.GSLT.Parsing.ExactDecimalLexeme
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.GSLT.Parsing.SourceAccumulatorLex
+public import Mettapedia.GSLT.Parsing.SourceAccumulatorScan
+public import Mettapedia.GSLT.Parsing.SourceSExprAdmission
+public import Mettapedia.GSLT.Parsing.ExactDecimalLexeme
 
 /-!
 # Rendering atoms so that the reader reads them back
@@ -23,6 +25,8 @@ once against that relation:
 - the token parser rebuilds the expression (`SExprTokenRoundTrip.parse_tokens_whole`);
 - the token reader rebuilds the atom (`read_expression`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -297,7 +301,7 @@ theorem parseInteger_intChars (value : Int) :
 /-! ## The lexer -/
 
 open SourceAccumulatorLex (Point Agreement initialPoint agreement_append)
-open private tokenizeAux flushToken from Algorithms.MeTTa.Simple.Parser
+open Algorithms.MeTTa.Simple.Parser (tokenizeAux flushToken)
 
 /-- A character the lexer accumulates into the current token outside strings. -/
 def tokenChar (character : Char) : Prop :=
@@ -831,9 +835,9 @@ theorem render_named {atom : Atom} {text : String} (rendered : render? atom = so
 section Scanner
 
 open SourceScanSegments (makeScanState initialScanState)
-open private stepScan parserDialectOf pushChar finalizeCurr markStarted grammarLineCommentStartChar?
-  grammarSExprOpenChar grammarSExprCloseChar ParserDialect.grammarSpec ParserDialect.syntaxSpec
-  from Algorithms.MeTTa.Simple.Parser
+open Algorithms.MeTTa.Simple.Parser
+  (stepScan parserDialectOf pushChar finalizeCurr markStarted grammarLineCommentStartChar?
+    grammarSExprOpenChar grammarSExprCloseChar ParserDialect.grammarSpec ParserDialect.syntaxSpec)
 
 set_option linter.unusedSimpArgs false
 
@@ -1044,10 +1048,8 @@ private theorem trimmed_form (characters : List Char) :
 
 private theorem empty_trimmed : ("" : String).trimAscii.isEmpty = true := by
   have emptyTrim : "".trimAscii.toString = "" := SourceScanSegments.trimAscii_of_boundary "" rfl rfl
-  rw [← String.Slice.isEmpty_copy]
-  change "".trimAscii.toString.isEmpty = true
-  rw [emptyTrim]
-  rfl
+  simpa only [String.Slice.toString_eq, String.Slice.isEmpty_copy] using
+    (congrArg String.isEmpty emptyTrim).trans (show ("" : String).isEmpty = true from rfl)
 
 private theorem step_top_close (line : Nat) (inside : List Char) (forms : List (Nat × String)) :
     SourceScanSegments.step ((inner line 1 line).state (inside.reverse ++ ['(']) forms) ')' =
@@ -1055,9 +1057,7 @@ private theorem step_top_close (line : Nat) (inside : List Char) (forms : List (
   have text : String.ofList (')' :: (inside.reverse ++ ['('])).reverse = String.ofList ('(' :: inside ++ [')']) := by
     simp
   have nonempty : (String.ofList ('(' :: inside ++ [')'])).trimAscii.isEmpty = false := by
-    rw [← String.Slice.isEmpty_copy]
-    change (String.ofList ('(' :: inside ++ [')'])).trimAscii.toString.isEmpty = false
-    rw [trimmed_form]
+    rw [← String.Slice.isEmpty_copy, ← String.Slice.toString_eq, trimmed_form]
     exact SourceScanSegments.ofList_nonempty _ (by simp)
   simp only [between, inner, SourceAccumulatorScan.Point.state, SourceScanSegments.step]
   simp only [stepScan, makeScanState, dialect_comment, dialect_open, dialect_close, dialect_quote, dialect_escape,
@@ -1114,7 +1114,7 @@ theorem scan_text : ∀ {atoms : List Atom} {lines : List (List Char)} {expressi
         scan_line children line forms, rest]
       simp [numbered, Nat.add_assoc, Nat.add_comm 1]
 
-open private splitProgramForms from Algorithms.MeTTa.Simple.Parser
+open Algorithms.MeTTa.Simple.Parser (splitProgramForms)
 
 /-- **The scanner reports exactly the forms, one per line.** -/
 theorem split_text {atoms : List Atom} {lines : List (List Char)} {expressions : List SExpr}
@@ -1142,8 +1142,9 @@ end Scanner
 section Commands
 
 open Algorithms.MeTTa.Simple.Parser (ParseError)
-open private parserDialectOf coalesceEvalPrefixForms coalesceEvalPrefixForms.go parseSingleSExprWith tokenizeWith
-  ParserDialect.grammarSpec ParserDialect.syntaxSpec from Algorithms.MeTTa.Simple.Parser
+open Algorithms.MeTTa.Simple.Parser
+  (parserDialectOf coalesceEvalPrefixForms coalesceEvalPrefixForms.go parseSingleSExprWith tokenizeWith
+    ParserDialect.grammarSpec ParserDialect.syntaxSpec)
 
 private theorem trimmed_form' (characters : List Char) :
     (String.ofList ('(' :: characters ++ [')'])).trimAscii.toString = String.ofList ('(' :: characters ++ [')']) := by

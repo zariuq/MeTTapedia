@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantPruningTower
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUnaryRecoveryControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConstantPruningTower
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUnaryRecoveryControls
 
 /-!
 # Computed principal pruning keeps the result obligation
@@ -9,6 +11,9 @@ two rigid arguments. The actual rule replaces F by H:T and computes
 F := lambda x.H. It retains side equations and preserves closed solutions
 separately. The identity function does not satisfy the source constraint.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

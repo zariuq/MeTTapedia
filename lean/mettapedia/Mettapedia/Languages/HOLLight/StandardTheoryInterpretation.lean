@@ -1,6 +1,10 @@
-import Mettapedia.Languages.HOLLight.SourceProfile
-import Mettapedia.Languages.HOLLight.DefinitionHistoryModels
-import Mettapedia.Languages.HOLLight.DefinitionHistorySchemas
+module
+
+public import Mettapedia.Languages.HOLLight.SourceProfile
+public import Mettapedia.Languages.HOLLight.DefinitionHistoryModels
+public import Mettapedia.Languages.HOLLight.DefinitionHistorySchemas
+
+@[expose] public section
 
 /-!
 # Registered source Boolean definitions and their interpretation

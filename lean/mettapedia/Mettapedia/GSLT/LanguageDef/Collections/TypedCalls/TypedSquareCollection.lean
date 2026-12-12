@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypedSquareSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypedSquareSource
 
 /-!
 # A typed square source and ordered collection
@@ -8,6 +10,9 @@ and the existing integer multiplication service. Collection is ordered and
 retains the original typed return boundary rather than treating a native
 value as permission to forget that boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

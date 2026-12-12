@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.BindingSignatureWire
-import Mettapedia.GSLT.LanguageDef.BindingCollectionEquationGenerators
-import Mettapedia.GSLT.LanguageDef.CertificateDataEncoding
+module
+
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureWire
+public import Mettapedia.GSLT.LanguageDef.BindingCollectionEquationGenerators
+public import Mettapedia.GSLT.LanguageDef.CertificateDataEncoding
 
 /-!
 # Checked source packets for the original collection equation family
@@ -11,6 +13,9 @@ data typing through the existing Term codec. Algebra variants retain their
 base-sort endpoint, row, switches and unit inventory checks. Literal endpoints
 are checked in every case; external packets supply no authorization proof.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -23,25 +28,25 @@ open EquationSemantics CollectionEquationFamily
 
 variable {language : LanguageDef}
 
-private def patternCodec := CertificateDataEncoding.patternCodec
-private def patternsCodec := Codec.list patternCodec
-private def pairPatterns := Codec.prod patternsCodec patternsCodec
-private def dedupCodec := Codec.prod patternCodec patternsCodec
-private def flattenCodec := Codec.prod Wire.kindCodec (Codec.prod patternsCodec (Codec.prod patternsCodec patternsCodec))
-private def singletonCodec := Codec.prod Wire.kindCodec patternCodec
-private def unitCodec := Codec.prod Wire.kindCodec (Codec.prod Codec.string (Codec.prod patternsCodec patternsCodec))
-private def emptyCodec := Codec.prod Wire.kindCodec Codec.string
+def patternCodec := CertificateDataEncoding.patternCodec
+def patternsCodec := Codec.list patternCodec
+def pairPatterns := Codec.prod patternsCodec patternsCodec
+def dedupCodec := Codec.prod patternCodec patternsCodec
+def flattenCodec := Codec.prod Wire.kindCodec (Codec.prod patternsCodec (Codec.prod patternsCodec patternsCodec))
+def singletonCodec := Codec.prod Wire.kindCodec patternCodec
+def unitCodec := Codec.prod Wire.kindCodec (Codec.prod Codec.string (Codec.prod patternsCodec patternsCodec))
+def emptyCodec := Codec.prod Wire.kindCodec Codec.string
 
 
-private def edgeNumber : CollectionTypeEdge → Nat
+def edgeNumber : CollectionTypeEdge → Nat
   | .domain => 0 | .codomain => 1 | .binder => 2 | .element => 3
-private def edgeOfNumber? : Nat → Option CollectionTypeEdge
+def edgeOfNumber? : Nat → Option CollectionTypeEdge
   | 0 => some .domain | 1 => some .codomain | 2 => some .binder | 3 => some .element
   | _ => none
-private def edgeCodec : Codec CollectionTypeEdge :=
+def edgeCodec : Codec CollectionTypeEdge :=
   Codec.nat.mapped edgeNumber edgeOfNumber? (by intro edge; cases edge <;> rfl)
 
-private def kindReceiptFieldsCodec (rule : GrammarRule) (kind : CollType) (elements : List Pattern) :
+def kindReceiptFieldsCodec (rule : GrammarRule) (kind : CollType) (elements : List Pattern) :
     Codec (Σ _parameterIndex : Fin rule.params.length,Σ _path : List CollectionTypeEdge,
       Σ elementType : TypeExpr,Σ bound : List TypeExpr,
         Wire.SourceReceipt language bound (.collection kind elementType) (.collection kind elements none)) :=
@@ -53,7 +58,7 @@ private def kindReceiptFieldsCodec (rule : GrammarRule) (kind : CollType) (eleme
 
 /-- The actual parameter index and type route are checked before the source
 kind law is reconstructed. The Term receipt checks the original raw domain. -/
-private def kindReceiptCodec (rule : GrammarRule) (kind : CollType) (elements : List Pattern) :
+def kindReceiptCodec (rule : GrammarRule) (kind : CollType) (elements : List Pattern) :
     Codec (CollectionTypedReceipt language rule kind elements) :=
   (kindReceiptFieldsCodec rule kind elements).mapped
     (fun receipt => ⟨receipt.parameterIndex,receipt.path,receipt.elementType,receipt.bound,
@@ -67,7 +72,7 @@ private def kindReceiptCodec (rule : GrammarRule) (kind : CollType) (elements : 
       cases receipt with
       | mk slot path elementType selected bound data accepted => simp only [selected,dite_true])
 
-private def algebra? (row : {rule : GrammarRule // rule ∈ language.terms}) (kind : CollType) :
+def algebra? (row : {rule : GrammarRule // rule ∈ language.terms}) (kind : CollType) :
     Option (Σ algebra : CollectionAlgebra, PLift (AlgebraRule language row.val kind algebra)) :=
   match row.val.algebra? with
   | none => none
@@ -86,14 +91,14 @@ private theorem algebra?_complete (row : {rule : GrammarRule // rule ∈ languag
   cases same
   simp only [algebra?, declaration.declared, shape, accepted, Option.map_some]
 
-private def endpoints? (first second left right : Pattern) :
+def endpoints? (first second left right : Pattern) :
     Option (PLift (first = left ∧ second = right)) :=
   if same : first = left ∧ second = right then some ⟨same⟩ else none
 
 abbrev WitnessAt (language : LanguageDef) (category : String) (left right : Pattern) :=
   {witness : DerivedGeneratorWitness language left right // (declaringRule witness).category = category}
 
-private def castWitness {category : String} {first second left right : Pattern}
+def castWitness {category : String} {first second left right : Pattern}
     (witness : WitnessAt language category first second) (firstSame : first = left) (secondSame : second = right) :
     WitnessAt language category left right := firstSame ▸ secondSame ▸ witness
 
@@ -292,7 +297,7 @@ theorem get_putWitness {category : String} {left right : Pattern}
         endpoints?, and_self, castWitness]
       rfl
 
-private def endpointCodec (language : LanguageDef) :
+def endpointCodec (language : LanguageDef) :
     Codec (Σ context : List TypeExpr, Σ category : String,
       Term (signatureOf language) context (.base category) × Term (signatureOf language) context (.base category)) :=
   Codec.sigma (Codec.list Wire.typeCodec) (fun context =>
@@ -342,13 +347,13 @@ namespace Controls
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.NamedFreeContext
 
-private def atomRule (label : String) : GrammarRule where
+def atomRule (label : String) : GrammarRule where
   label := label
   category := "Term"
   params := []
   syntaxPattern := []
 
-private def wrapperRule : GrammarRule where
+def wrapperRule : GrammarRule where
   label := "Wrap"
   category := "Term"
   params := [.simple "tag" (.base "Term"),
@@ -356,22 +361,22 @@ private def wrapperRule : GrammarRule where
   syntaxPattern := []
   collectionRepresentation := .wrapped
 
-private def packetLanguage : LanguageDef :=
+def packetLanguage : LanguageDef :=
   LanguageDef.ofCore "NestedKindPacket" ["Term"] [atomRule "A",atomRule "B",wrapperRule] [] []
 
 theorem language_valid : packetLanguage.validate = [] := by decide +kernel
 
-private def atom (label : String) (member : atomRule label ∈ packetLanguage.terms) :
+def atom (label : String) (member : atomRule label ∈ packetLanguage.terms) :
     Term (signatureOf packetLanguage) [] (.base "Term") :=
   .op (.constructor (atomRule label) member (by simp [UsesBareCollection,atomRule]) .nil) .nil
 
-private def a : Term (signatureOf packetLanguage) [] (.base "Term") := atom "A" (by decide +kernel)
-private def b : Term (signatureOf packetLanguage) [] (.base "Term") := atom "B" (by decide +kernel)
-private def first : List Pattern := [erase a,erase a,erase b]
-private def second : List Pattern := [erase a,erase b]
-private theorem wrapper_member : wrapperRule ∈ packetLanguage.terms := by decide +kernel
+def a : Term (signatureOf packetLanguage) [] (.base "Term") := atom "A" (by decide +kernel)
+def b : Term (signatureOf packetLanguage) [] (.base "Term") := atom "B" (by decide +kernel)
+def first : List Pattern := [erase a,erase a,erase b]
+def second : List Pattern := [erase a,erase b]
+theorem wrapper_member : wrapperRule ∈ packetLanguage.terms := by decide +kernel
 
-private def receipt : CollectionTypedReceipt packetLanguage wrapperRule .hashSet first where
+def receipt : CollectionTypedReceipt packetLanguage wrapperRule .hashSet first where
   parameterIndex := ⟨1,by decide⟩
   path := [.element]
   elementType := .base "Term"
@@ -380,11 +385,11 @@ private def receipt : CollectionTypedReceipt packetLanguage wrapperRule .hashSet
   data := SourceReceiptData.ofTerm (dataNode .hashSet [a,a,b])
   accepted := by decide +kernel
 
-private def witness : DerivedGeneratorWitness packetLanguage (.collection .hashSet first none)
+def witness : DerivedGeneratorWitness packetLanguage (.collection .hashSet first none)
     (.collection .hashSet second none) :=
   .setDedup wrapperRule (erase a) [erase b] wrapper_member receipt
 
-private def packet : Data := putWitness witness
+def packet : Data := putWitness witness
 
 /-- The declared nested field licenses set data without a bare carrier. -/
 theorem nested_set_packet_roundtrip :
@@ -402,8 +407,8 @@ theorem nested_set_data_has_no_base_carrier :
   rw [rejected] at checked
   cases checked
 
-private def permuted : List Pattern := [erase b,erase a,erase a]
-private theorem permutes : first.Perm permuted := by decide +kernel
+def permuted : List Pattern := [erase b,erase a,erase a]
+theorem permutes : first.Perm permuted := by decide +kernel
 
 theorem nested_set_permutation_packet_roundtrip :
     getKindWitness (language := packetLanguage) "Term" (.collection .hashSet first none) (.collection .hashSet permuted none)
@@ -411,9 +416,9 @@ theorem nested_set_permutation_packet_roundtrip :
         some ⟨.setPerm wrapperRule first permuted wrapper_member receipt permutes,rfl⟩ :=
   get_putSetPerm wrapper_member receipt permutes
 
-private def innerA : Pattern := .collection .hashSet [erase a] (some "tailA")
-private def innerB : Pattern := .collection .hashSet [erase b] (some "tailB")
-private def outerReceipt : CollectionTypedReceipt packetLanguage wrapperRule .hashBag [innerA,innerB] where
+def innerA : Pattern := .collection .hashSet [erase a] (some "tailA")
+def innerB : Pattern := .collection .hashSet [erase b] (some "tailB")
+def outerReceipt : CollectionTypedReceipt packetLanguage wrapperRule .hashBag [innerA,innerB] where
   parameterIndex := ⟨1,by decide⟩
   path := []
   elementType := .collection .hashSet (.base "Term")
@@ -429,9 +434,9 @@ theorem nested_bag_open_inner_tail_packet_roundtrip :
         some ⟨.bagPerm wrapperRule _ _ wrapper_member outerReceipt (List.Perm.swap _ _ []),rfl⟩ :=
   get_putBagPerm wrapper_member outerReceipt (List.Perm.swap _ _ [])
 
-private def substitution : Term (signatureOf packetLanguage) [] (.base "Term") :=
+def substitution : Term (signatureOf packetLanguage) [] (.base "Term") :=
   .op (.subst (.base "Term") (.base "Term")) (.cons (.var .zero) (.cons a .nil))
-private def substitutionReceipt : CollectionTypedReceipt packetLanguage wrapperRule .hashSet
+def substitutionReceipt : CollectionTypedReceipt packetLanguage wrapperRule .hashSet
     [erase substitution,erase substitution] where
   parameterIndex := ⟨1,by decide⟩
   path := [.element]
@@ -448,12 +453,12 @@ theorem raw_substitution_kind_packet_roundtrip :
         some ⟨.setDedup wrapperRule (erase substitution) [] wrapper_member substitutionReceipt,rfl⟩ :=
   get_putSetDedup wrapper_member substitutionReceipt
 
-private def replaceParameterIndex (index : Nat) : Data → Data
+def replaceParameterIndex (index : Nat) : Data → Data
   | .pair tag (.pair row (.pair payload (.pair _ fields))) =>
       .pair tag (.pair row (.pair payload (.pair (.atom index) fields)))
   | data => data
 
-private def replaceTypeRoute (route : List CollectionTypeEdge) : Data → Data
+def replaceTypeRoute (route : List CollectionTypeEdge) : Data → Data
   | .pair tag (.pair row (.pair payload (.pair slot (.pair _ fields)))) =>
       .pair tag (.pair row (.pair payload (.pair slot (.pair ((Codec.list edgeCodec).put route) fields))))
   | data => data

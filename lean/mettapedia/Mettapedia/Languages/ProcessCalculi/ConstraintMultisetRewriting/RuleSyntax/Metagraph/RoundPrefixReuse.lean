@@ -1,9 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RoundPrefixGuards
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RoundPrefixGuards
 
 /-! # Exactly when a prefix query can retain its entry observation
 A guard can lose matches through erasure or through a new solution;
 it can gain matches on old atoms or newly published ones. A count may
 stay equal by cancellation while the identity of every witness changes. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RoundPrefixReuse
 open RoundPrefixView RoundPrefixGuards
 variable {I A : Type} [DecidableEq I]

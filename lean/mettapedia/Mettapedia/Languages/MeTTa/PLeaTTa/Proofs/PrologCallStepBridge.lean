@@ -8,8 +8,13 @@ Trusted boundary: none
 Main exports: CallEntryBankRelates,
   taskCall_callEnter_bank_correspondence
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCallEntryBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.DemandDrivenCallStep
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCallEntryBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.DemandDrivenCallStep
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologCallStepBridge
 

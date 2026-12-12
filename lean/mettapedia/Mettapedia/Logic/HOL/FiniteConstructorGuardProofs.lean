@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.FiniteConstructorGuards
-import Mettapedia.Logic.HOL.FiniteConstructorSubstitution
-import Mettapedia.Logic.HOL.ProofSyntaxStructural
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorGuards
+public import Mettapedia.Logic.HOL.FiniteConstructorSubstitution
+public import Mettapedia.Logic.HOL.ProofSyntaxStructural
 
 /-!
 # Retained proofs for constructor-data guards
@@ -9,6 +11,8 @@ The argument binder is natural under typed substitution. Its beta program and
 existential introduction use the actual emitted guard syntax and explicit
 proof constructors. No conversion or datatype membership axiom is added.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

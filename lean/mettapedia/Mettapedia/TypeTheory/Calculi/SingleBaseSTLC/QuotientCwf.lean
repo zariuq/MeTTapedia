@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ScwfQuotient
-import Mettapedia.TypeTheory.ContextualProductComparison
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.ConversionDecision
+module
+
+public import Mettapedia.TypeTheory.ScwfQuotient
+public import Mettapedia.TypeTheory.ContextualProductComparison
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.ConversionDecision
 
 /-!
 # The beta-quotient category with families of the simple fragment
@@ -14,6 +16,9 @@ representatives; the tower conversion comparison reflects their components.
 This construction is on the simple side. It does not provide a reduct of all
 tower inhabitants or a quotient of the tower's dependent type families.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

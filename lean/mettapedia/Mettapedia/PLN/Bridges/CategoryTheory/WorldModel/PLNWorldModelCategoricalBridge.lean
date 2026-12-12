@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.WorldModelInstitution
-import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelHyperdoctrine
+module
+
+public import Mettapedia.PLN.WorldModel.WorldModelInstitution
+public import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelHyperdoctrine
 
 /-!
 # WM Categorical Bridge Endpoint
@@ -20,6 +22,8 @@ the hyperdoctrine layer (`PLNWorldModelHyperdoctrine`).
   change evidence (`singletonReindex_satisfactionAlong_iff`).  Substitution
   refutes that on counting instances, so it is not part of the endpoint.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelCategoricalBridge
 

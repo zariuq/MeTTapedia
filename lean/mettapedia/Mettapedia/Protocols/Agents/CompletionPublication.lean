@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Publishing a committed completion once
@@ -24,6 +26,8 @@ one call twice.
 This is an abstract contract, not a refinement proof of the MeTTa owner, of
 the provider ledger or of the files the effects write.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

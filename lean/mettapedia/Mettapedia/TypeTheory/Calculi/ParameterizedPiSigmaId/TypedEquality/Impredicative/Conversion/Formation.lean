@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Structure
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Structure
 
 /-!
 # Universes in the conversion model
@@ -18,6 +20,8 @@ realizer side a head is a weak-head form of a type, and the generic equality
 relates heads that are the same up to the package's head equality
 (`types_head`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

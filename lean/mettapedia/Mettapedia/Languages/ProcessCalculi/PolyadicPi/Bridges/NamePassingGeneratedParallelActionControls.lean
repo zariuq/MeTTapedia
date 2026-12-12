@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedParallelActionNative
-import Mettapedia.CategoryTheory.CartesianMonoidActionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedParallelActionNative
+public import Mettapedia.CategoryTheory.CartesianMonoidActionControls
 
 /-!
 # Whole action classes and separately retained firing origins
@@ -13,6 +15,9 @@ domains are exercised through the new postcomposed compiler.
 The independent weighted models distinguish endpoint-preserving operations
 from actual actions and independently test generated model admission.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

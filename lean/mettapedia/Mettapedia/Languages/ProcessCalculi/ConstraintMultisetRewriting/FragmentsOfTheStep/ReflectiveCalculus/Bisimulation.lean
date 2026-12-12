@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Relation.RankedReachability
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Terms
+module
+
+public import Mettapedia.Logic.Relation.RankedReachability
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Terms
 
 /-!
 # The reflective higher-order calculus on the step, for all closed processes
@@ -33,6 +35,9 @@ equations of the source are carried by canonical forms inside rows and by the mu
   output barbs are related by the separate lemmas `barbs_agree` and `barbs_after_heating`, and a
   barbed bisimulation is not stated.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

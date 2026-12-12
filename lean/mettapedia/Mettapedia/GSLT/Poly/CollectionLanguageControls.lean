@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Poly.BindingLanguage
-import Mettapedia.GSLT.Poly.CollectionLanguage
-import Mettapedia.GSLT.Poly.RhoCalcControl
+module
+
+public import Mettapedia.GSLT.Poly.BindingLanguage
+public import Mettapedia.GSLT.Poly.CollectionLanguage
+public import Mettapedia.GSLT.Poly.RhoCalcControl
 
 /-!
 # Controls for multi-binders, ordered collections, bags, and sets
@@ -12,6 +14,9 @@ A finite set forgets that repetition. For `rhoCalc`, swapping two closed
 processes is one multiset, while nesting a bag and deleting `PZero` are not
 permutations of bag elements.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

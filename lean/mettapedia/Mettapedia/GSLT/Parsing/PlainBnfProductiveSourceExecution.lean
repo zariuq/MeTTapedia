@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.PlainBnfReadinessEnvironment
-import Mettapedia.GSLT.Parsing.PlainBnfGraphSemantics
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfReadinessEnvironment
+public import Mettapedia.GSLT.Parsing.PlainBnfGraphSemantics
 
 /-!
 # Authored productive-expression execution
@@ -10,6 +12,9 @@ otherwise the first lexical declaration supplies the actual matcher call.
 Inputs are the existing String/Unicode-Nat structured expression carrier.
 This does not assert physical admission or generated/native execution.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfProductiveSourceExecution
 
@@ -1006,10 +1011,10 @@ theorem expression_no_iff_unproductive (value : Expression) (index : NameIndex) 
   cases expressionMeaning history authority.lexicalDeclarations value <;> decide
 
 
-private def controlSpan : SourceSpan := { start := 3, stop := 11 }
-private def singleElement (value : Element) : Expression :=
+def controlSpan : SourceSpan := { start := 3, stop := 11 }
+def singleElement (value : Element) : Expression :=
   { alternatives := [{ elements := [value], span := controlSpan }], span := controlSpan }
-private def controlDeclaration (value : LexicalMatcher) : LexicalDeclaration :=
+def controlDeclaration (value : LexicalMatcher) : LexicalDeclaration :=
   { referenceName := "x", className := "class-x", matcher := value,
     ruleLabel := "x-rule", origin := { authority := "control", occurrence := 0 } }
 

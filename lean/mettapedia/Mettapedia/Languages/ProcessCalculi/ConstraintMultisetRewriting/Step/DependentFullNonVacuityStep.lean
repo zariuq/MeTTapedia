@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
 
 /-!
 # The frame-local equation step over any frames instance
@@ -20,6 +22,8 @@ file gives the plainest such step, over an arbitrary frames instance `X`:
 Admission has content: a take whose pattern no solution equates with its row is refused, and so is a
 guard that some solution of the information breaks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Presentation.DependencyCorrespondence
+module
+
+public import Mettapedia.Languages.MM0.Presentation.DependencyCorrespondence
 
 /-!
 # Authored MM0 argument checking
@@ -9,6 +11,9 @@ must have exactly the formal context's length. Dependency permission is checked
 separately and cannot replace any of these typing obligations.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MM0.Presentation.ComputationalArguments
@@ -18,8 +23,8 @@ open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 
 def encodeExpressions (expressions : List Preterm) : Term := .list (expressions.map encode)
 
-private def c (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
-private def v (name : String) : Term := .var name
+def c (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
+def v (name : String) : Term := .var name
 
 def argumentEquations : Program := [
   ⟨"check-bound", "mm0:check-binder",

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.FiniteConstructorEncoding
-import Mettapedia.Logic.HOL.TypeSubstitutionSemantics
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorEncoding
+public import Mettapedia.Logic.HOL.TypeSubstitutionSemantics
 
 /-!
 # Source predicates recognizing encoded constructor data
@@ -10,6 +12,8 @@ payload with the emitted constructor encoding. Its interpretation is proved
 against the actual encoding; full domains are explicit where function equality
 and quantification are read as ordinary equality and unrestricted existence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.ProgramTextStoreOrder
+module
+
+public import Mettapedia.GSLT.Compilation.ProgramTextStoreOrder
 
 /-! # The cost of the first promised halt
 
@@ -7,6 +9,9 @@ fixed point earlier. Two implementations which agree on the designated
 halt at every snapshot therefore stop on the same paid inspection,
 even when their private stores differ.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ProgramText.Execution
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

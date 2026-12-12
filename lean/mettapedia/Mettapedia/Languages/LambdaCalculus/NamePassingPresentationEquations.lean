@@ -1,4 +1,6 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassingPresentation
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassingPresentation
 
 /-!
 # Application scope equations for the open name-passing presentation
@@ -9,6 +11,8 @@ reference only in the body. This presentation records these two scope laws;
 it does not attribute additional recursive-definition axioms to the abridged
 constructor signature.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

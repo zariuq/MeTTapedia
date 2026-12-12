@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeOrdinaryCompleteness
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessObservations
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeOrdinaryCompleteness
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessObservations
 
 /-! # Exact ordinary INST from already issued source operands
 
@@ -7,6 +9,9 @@ Resident source witnesses provide the lexical and type identities for each
 constructed maplet and theorem operand. Only the root-reachable constructors
 need a readable source vocabulary; a complete cold replay is unnecessary.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness.Ordinary
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
 open HOLNativeTermGraph HOLNativeInference SourceSubstitution Compiler

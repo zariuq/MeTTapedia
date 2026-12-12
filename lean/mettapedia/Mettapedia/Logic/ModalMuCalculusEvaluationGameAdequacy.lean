@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ModalMuCalculusEvaluationGame
-import Mettapedia.Logic.ModalQuantaleSemantics
+module
+
+public import Mettapedia.Logic.ModalMuCalculusEvaluationGame
+public import Mettapedia.Logic.ModalQuantaleSemantics
 
 /-!
 # Semantic annotations for modal μ-calculus evaluation games
@@ -12,6 +14,8 @@ bodies are annotated under the denotation of their introducing binder.
 The table is proof-side data only.  It is aligned with the compiled node table
 by construction and is not carried by the executable game.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -274,7 +278,7 @@ theorem boundedWinningSet_mono_env [Finite State]
     (admitted : fixedPointsPositive formula = true)
     (environment₁ environment₂ : Env State n)
     (equalAway : ∀ other state, other ≠ index →
-      environment₁ other state = environment₂ other state)
+      (state ∈ environment₁ other) = (state ∈ environment₂ other))
     (componentLe : environment₁ index ≤ environment₂ index)
     (depth : Nat) :
     if syntacticPolarity == gamePolarity then

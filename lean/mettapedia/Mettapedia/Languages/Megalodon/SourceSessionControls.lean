@@ -1,6 +1,10 @@
-import Mettapedia.Languages.Megalodon.NativeIntegration
+module
+
+public import Mettapedia.Languages.Megalodon.NativeIntegration
 
 /-! # Complete source-row checking of a polymorphic predicate identity -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -8,24 +12,33 @@ namespace Mettapedia.Languages.Megalodon.SourceSessionControls
 open MathdataKernel ProofJudgment BorrowedProofCursor SourceCursor
 open Mettapedia.Logic.DerivationGraph.BorrowedCursor
 
-private def applied : Tm := .app (.db 1) (.db 0)
-private def implication : Tm := .imp applied applied
-private def predicateType : Tp := .arr (.var 0) .prop
-private def schemaBody : Tm := .all predicateType (.all (.var 0) implication)
-private def schema : Tm := .typeAll schemaBody
-private def nodes : Array SourceNode := #[
+protected def applied : Tm := .app (.db 1) (.db 0)
+open Mettapedia.Languages.Megalodon.SourceSessionControls (applied)
+protected def implication : Tm := .imp applied applied
+open Mettapedia.Languages.Megalodon.SourceSessionControls (implication)
+protected def predicateType : Tp := .arr (.var 0) .prop
+open Mettapedia.Languages.Megalodon.SourceSessionControls (predicateType)
+protected def schemaBody : Tm := .all predicateType (.all (.var 0) implication)
+open Mettapedia.Languages.Megalodon.SourceSessionControls (schemaBody)
+protected def schema : Tm := .typeAll schemaBody
+open Mettapedia.Languages.Megalodon.SourceSessionControls (schema)
+def nodes : Array SourceNode := #[
   ⟨⟨⟨1, [.var 0, predicateType], [applied]⟩, applied⟩, .hyp 0, [], 0⟩,
   ⟨⟨⟨1, [.var 0, predicateType], []⟩, implication⟩, .proofLam applied, [0], 1⟩,
   ⟨⟨⟨1, [predicateType], []⟩, .all (.var 0) implication⟩, .termLam, [1], 2⟩,
   ⟨⟨⟨1, [], []⟩, schemaBody⟩, .termLam, [2], 3⟩,
   ⟨⟨⟨0, [], []⟩, schema⟩, .typeLam, [3], 4⟩,
   ⟨⟨⟨0, [], []⟩, Tm.typeInstantiate (.base 0) schemaBody⟩, .typeApp (.base 0) schemaBody, [4], 5⟩]
-private def read (address : Nat) : Option NativeSyntaxWire.Wire := (nodes[address]?).map NativeCursorWire.encodeNode
-private theorem safeEnvironment : SourceAdmission.EnvironmentSafe {} :=
+def read (address : Nat) : Option NativeSyntaxWire.Wire := (nodes[address]?).map NativeCursorWire.encodeNode
+protected theorem safeEnvironment : SourceAdmission.EnvironmentSafe {} :=
   SourceAdmission.environmentCheck_sound (by decide)
-private def initial := SourceCursor.begin {} safeEnvironment 1 read
-private def first := SourceCursor.resume initial 8 3 [0, 1, 2, 3, 4, 5]
-private def second := SourceCursor.resume first.session 8 3 first.native.pending
+open Mettapedia.Languages.Megalodon.SourceSessionControls (safeEnvironment)
+protected def initial := SourceCursor.begin {} safeEnvironment 1 read
+open Mettapedia.Languages.Megalodon.SourceSessionControls (initial)
+protected def first := SourceCursor.resume initial 8 3 [0, 1, 2, 3, 4, 5]
+open Mettapedia.Languages.Megalodon.SourceSessionControls (first)
+protected def second := SourceCursor.resume first.session 8 3 first.native.pending
+open Mettapedia.Languages.Megalodon.SourceSessionControls (second)
 
 theorem partial_batch_keeps_suffix :
     first.native.status = .paused ∧ first.native.pending = [3, 4, 5] := by

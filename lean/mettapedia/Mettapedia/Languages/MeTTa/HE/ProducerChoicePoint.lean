@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.IncrementalTableSemantics
+module
+
+public import Mettapedia.Languages.MeTTa.HE.IncrementalTableSemantics
 
 /-!
 # Producer/Consumer Choice Points for Backtracking Search
@@ -18,6 +20,9 @@ components for stack-disciplined save/rollback.
 - `nested_save_rollback`: nested save/rollback restores intermediate state
 - `producer_rollback_consumer_stable`: consumer view stable across producer rollback
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRowOrigins
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRowOrigins
 
 /-!
 # Pure stored outputs do not automatically export returned declarations
@@ -8,6 +10,8 @@ and in metavariable argument spines. Actual endpoint transport preserves
 that origin. This concerns the stored payload before applying an answer;
 resolution may reference declarations used by that answer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency.types false

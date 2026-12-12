@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyMeaningfulSchwartzCore
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyMeaningfulSchwartzCore
 
 /-!
 # Navier-Stokes Energy: Meaningful Schwartz Divergence-Free Shortcuts
 
 Semantic layer split from `NavierStokesEnergyMeaningfulSchwartz`.
 -/
+
+@[expose] public section
 
 
 set_option autoImplicit false

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualWAlgebraReindexing
+module
+
+public import Mettapedia.TypeTheory.ContextualWAlgebraReindexing
 
 /-!
 # Coherent contextual W recursion over wider parameters
@@ -7,6 +9,9 @@ Arbitrary natural algebras induce the actual cone algebras. Their prefix
 coherence is derived from complete polynomial readouts and the saved
 parameter equation. The fold uses indexed well-founded recursion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.IterativeDeepeningWitness
-import Mathlib.Data.List.TakeDrop
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.Dynamics.IterativeDeepeningWitness
+public import Mathlib.Data.List.TakeDrop
+public import Mathlib.Tactic
 
 /-!
 # Private bounded answer batches and portfolio publication
@@ -22,6 +24,8 @@ first-answer observer cannot repair a hidden incomplete collection. The native
 derivation-depth meter, allocation and ownership remain implementation
 correspondence obligations; one model step is not a time bound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

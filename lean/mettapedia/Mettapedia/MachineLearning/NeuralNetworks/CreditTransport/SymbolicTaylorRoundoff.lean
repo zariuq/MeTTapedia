@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CertifiedElementaryApproximation
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CertifiedElementaryApproximation
 
 /-!
 # Symbolic Taylor round-off certificates
@@ -22,6 +24,9 @@ This module does not authenticate an IEEE-754 operation, derive a symbolic
 Taylor form from a source expression, certify a global optimizer, or replay a
 runtime floating-point trace.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 
@@ -224,7 +229,7 @@ theorem uniform_roundoff_of_check
 
 end RoundoffBudgetCertificate
 
-private def exactRoundoffBudget : RoundoffBudgetCertificate :=
+def exactRoundoffBudget : RoundoffBudgetCertificate :=
   ⟨1 / 10, 2, 1 / 10, 3 / 10⟩
 
 theorem exact_roundoff_budget_accepted :
@@ -279,7 +284,7 @@ theorem monolithic_sensitivity_le_decomposed
   exact Finset.sum_le_sum fun i _ =>
     coordinate_bounded input inputInDomain i
 
-private def alternatingSensitivity (input : Bool) (i : Fin 2) : ℝ :=
+def alternatingSensitivity (input : Bool) (i : Fin 2) : ℝ :=
   if i = 0 then
     if input then 1 else 0
   else

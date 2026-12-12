@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTBindingRouteFunctor
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTBindingAuthorityCanary
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTBindingRouteFunctor
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTBindingAuthorityCanary
 
 /-!
 # Canary for occurrence-bearing binding-presentation routes
@@ -10,6 +12,9 @@ edge records a target-side no-op revision.  The direct and revised routes have
 the same endpoints and both preserve exact checking, but remain different
 paths because the latter retains one additional authored occurrence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -95,7 +100,7 @@ theorem revisedRoute_accepts_source_certificate :
       route_check_commutes revisedRoute sourceClaim sourceCertificate
     _ = true := rfl
 
-private def wrongClaim : Pattern := .apply "binding-route:wrong" []
+def wrongClaim : Pattern := .apply "binding-route:wrong" []
 
 /-- Rejection is transported just as exactly as acceptance. -/
 theorem directRoute_rejects_wrong_claim :

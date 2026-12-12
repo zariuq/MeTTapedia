@@ -1,8 +1,10 @@
-import Mettapedia.Computability.KolmogorovComplexity.PrefixComplexity
-import Mettapedia.Computability.HutterComputability
-import Mettapedia.Computability.KolmogorovComplexity.Uncomputability
-import Mettapedia.UniversalAI.SolomonoffInduction
-import Mettapedia.UniversalAI.UniversalPrediction
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.PrefixComplexity
+public import Mettapedia.Computability.HutterComputability
+public import Mettapedia.Computability.KolmogorovComplexity.Uncomputability
+public import Mettapedia.UniversalAI.SolomonoffInduction
+public import Mettapedia.UniversalAI.UniversalPrediction
 
 /-!
 # Simplicity & Uncertainty (Hutter 2005, Chapter 2) — entrypoint
@@ -20,6 +22,8 @@ chapters (especially Chapter 3 weights `2^{-Kpf}` and Chapter 4 mixtures) depend
 
 No attempt is made here to prove the major convergence theorems yet.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.SimplicityUncertainty
 

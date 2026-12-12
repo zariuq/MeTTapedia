@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.InferenceProjection
+module
+
+public import Mettapedia.Languages.Metamath.InferenceProjection
 
 /-!
 # Formula-local agreement for Metamath substitutions
@@ -9,6 +11,9 @@ explicit: two runtime maps give the same substitution result when their
 lookups agree on the variables in the source body.  A second theorem obtains
 the same conclusion from the projection's finite known-variable gate.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceFormulaLookupAgreement
 

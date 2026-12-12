@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.RolesLaws
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.RolesLaws
 
 /-!
 # Binding by role: each condition of the laws is needed
@@ -24,6 +26,8 @@ one spelling as the only assumption about names.
   sibling relations writing one name denote one unknown; sibling arrows denote
   two.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope.Roles
 

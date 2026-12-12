@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Finality
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.KuratowskiPair
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.NoUniversalSet
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Finality
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.KuratowskiPair
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.NoUniversalSet
 
 /-!
 # Constructive universe lifting and collection of hypersets
@@ -15,6 +17,8 @@ an actual range at the larger graph bound. The level increase is part of the
 construction: this does not assert same-level collection or a universal set
 at any fixed level.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

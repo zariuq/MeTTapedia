@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.UniversalDependentFamilyDescent
+module
+
+public import Mettapedia.TypeTheory.UniversalDependentFamilyDescent
 
 /-!
 # Joint observation and dependent-family descent
@@ -23,6 +25,8 @@ views fill the unrestricted product of targets, or that a jointly separating
 family supplies an object-language type theory without substitution and
 naturality laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.BDD.StatePredicates
+module
+
+public import Mettapedia.Logic.BDD.StatePredicates
 
 /-!
 # Semantic canonicity of the existing reduced ordered BDD carrier
@@ -11,6 +13,8 @@ normal form by choosing an equivalence-class representative.
 This supplies a semantic key law. Physical hash-consed IDs additionally need
 an injective intern table, valid lifetimes and a fixed universe/revision.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

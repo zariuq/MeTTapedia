@@ -1,8 +1,10 @@
-import Mettapedia.Languages.HOLLight.RetainedCompilation
-import Mettapedia.Languages.HOLLight.RetainedSemanticReadback
-import Mettapedia.Logic.HOL.ProofSyntaxTypeSubstitution
-import Mettapedia.Logic.HOL.TypeSubstitutionSemantics
-import Mettapedia.Logic.HOL.Embedding.ZFSetHenkinInterpretation
+module
+
+public import Mettapedia.Languages.HOLLight.RetainedCompilation
+public import Mettapedia.Languages.HOLLight.RetainedSemanticReadback
+public import Mettapedia.Logic.HOL.ProofSyntaxTypeSubstitution
+public import Mettapedia.Logic.HOL.TypeSubstitutionSemantics
+public import Mettapedia.Logic.HOL.Embedding.ZFSetHenkinInterpretation
 
 /-!
 # The common set-operation signature in HOL Light
@@ -19,6 +21,9 @@ full-domain model of the signature, not an admission of arbitrary set axioms.
 The well-founded and hyperset operation interpretations can therefore share
 the same checking signature without identifying their membership principles.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

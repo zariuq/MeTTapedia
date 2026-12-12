@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedUnitNaturality
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedModelIsomorphisms
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedUnitNaturality
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedModelIsomorphisms
 
 /-!
 # Models and structure-preserving functors are equivalent
@@ -9,6 +11,9 @@ isomorphism. The unit preserves both substitution and the authored rule
 actions; its inverse inherits these laws from the forward map. Both
 naturality squares hold for all model maps and natural transformations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

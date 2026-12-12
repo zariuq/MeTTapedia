@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.CwfDependentRightAdjoint
-import Mettapedia.TypeTheory.RouteFamilyCwf
+module
+
+public import Mettapedia.TypeTheory.CwfDependentRightAdjoint
+public import Mettapedia.TypeTheory.RouteFamilyCwf
 
 /-!
 # The route quotient as a dependent right adjoint
@@ -18,6 +20,8 @@ route-natural section first induces a relation-invariant map into the
 dependent total space; quotient lifting then recovers the extensional
 section.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

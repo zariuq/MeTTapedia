@@ -1,5 +1,7 @@
-import Mathlib.Data.Nat.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Nat.Basic
+public import Mathlib.Tactic
 
 /-!
 # Collection headroom and the cost of repeated full tracing
@@ -23,6 +25,8 @@ The policy is defined for every finite prefix of an ongoing allocation stream;
 no bound is imposed on the stream's eventual length or the heap's address type.
 This scheduling model does not itself implement allocation or heap tracing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

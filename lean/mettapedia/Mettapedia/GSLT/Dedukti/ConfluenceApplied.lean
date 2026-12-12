@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dedukti.OrthogonalCheck
-import Mettapedia.GSLT.Dedukti.TwoRoutes
-import Mettapedia.GSLT.Dedukti.CousineauDowekConservativity
+module
+
+public import Mettapedia.GSLT.Dedukti.OrthogonalCheck
+public import Mettapedia.GSLT.Dedukti.TwoRoutes
+public import Mettapedia.GSLT.Dedukti.CousineauDowekConservativity
 
 /-!
 # The confluence hypotheses of the λΠ-calculus modulo, discharged
@@ -53,6 +55,9 @@ Confluence of beta with orthogonal rules:
 * `Unconditional.constructions_not_exhaustsTyped`,
   `Unconditional.nonFunctional_not_respectsErasure`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

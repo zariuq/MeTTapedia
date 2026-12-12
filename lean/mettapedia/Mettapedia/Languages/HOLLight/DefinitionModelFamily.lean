@@ -1,5 +1,9 @@
-import Mettapedia.Languages.HOLLight.UniformTypeDefinitionInstances
-import Mettapedia.Languages.OpenTheory.PrimitiveEqualityFormation
+module
+
+public import Mettapedia.Languages.HOLLight.UniformTypeDefinitionInstances
+public import Mettapedia.Languages.OpenTheory.PrimitiveEqualityFormation
+
+@[expose] public section
 
 /-!
 # Source model families and witnessed carrier installation

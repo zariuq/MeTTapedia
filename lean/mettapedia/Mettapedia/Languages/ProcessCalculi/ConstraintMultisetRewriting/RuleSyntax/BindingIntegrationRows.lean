@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Contextual
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadGenericAgreement
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Contextual
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadGenericAgreement
 
 /-!
 # Schematic rows activated over intrinsic contextual binding terms
@@ -14,6 +16,8 @@ This is a persistent, premiseless row-materialization discipline. It does not
 identify fresh schema variables with object-bound variables or rigid names, and
 does not assert that arbitrary higher-order equations are decidable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

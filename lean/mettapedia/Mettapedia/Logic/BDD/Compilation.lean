@@ -1,5 +1,7 @@
-import Mettapedia.Logic.BDD.Operations
-import Mettapedia.PLN.Bridges.Languages.ProbLog.Compilation
+module
+
+public import Mettapedia.Logic.BDD.Operations
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.Compilation
 
 /-!
 # ProbLog-to-BDD Compilation Correctness
@@ -30,6 +32,8 @@ Each constructor mirrors `lib_prob.metta`:
 
 0 sorry.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.BDDCore
 

@@ -1,10 +1,14 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelBridgeDichotomy
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelBridgeDichotomy
 
 /-!
 # Windowed Cole-Hopf Saturated Shift-Kernel: BridgeComponentwise
 
 Componentwise curl-bound refinements of the top-down bridge exactness and obstruction theorems.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

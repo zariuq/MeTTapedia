@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationAgenda
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaPublish
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolveTest
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationAgenda
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaPublish
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeResolveTest
 
 /-!
 # Enter resolution without copying the premise equations
@@ -10,6 +12,9 @@ prefix reuses the published extent. A nonempty prefix
 publishes the last appended handle as the new extent.
 The equation records never move at this boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1900000

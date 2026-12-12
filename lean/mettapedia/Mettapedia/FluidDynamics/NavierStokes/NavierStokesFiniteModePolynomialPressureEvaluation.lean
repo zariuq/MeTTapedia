@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModePolynomialPressurePrimitive
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModePolynomialPressurePrimitive
 
 /-!
 # Finite-mode polynomial evaluation calculus
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -313,34 +317,25 @@ theorem finiteModePolynomialVectorFieldEval_hasFDerivAt
             (EuclideanSpace.single j (1 : ℝ))))
   simpa [G, finiteModePolynomialVectorFieldFDeriv] using hsum
 
-theorem finiteModePolynomialVectorFieldEval_contDiff
-    (U : Fin 3 → MvPolynomial (Fin 3) ℝ) :
-    ContDiff ℝ 2 (finiteModePolynomialVectorFieldEval U) := by
-  let G : Fin 3 → NSSpace → NSSpace := fun j y =>
-    MvPolynomial.eval y (U j) • EuclideanSpace.single j (1 : ℝ)
-  have hfun : finiteModePolynomialVectorFieldEval U = ∑ j : Fin 3, G j := by
-    funext y
-    simp [finiteModePolynomialVectorFieldEval, G]
-  rw [hfun]
-  exact
-    (ContDiff.sum (s := (Finset.univ : Finset (Fin 3)))
-      (fun j _hj => (finiteModePolynomialEval_contDiff (U j)).smul_const
-        (EuclideanSpace.single j (1 : ℝ))))
-
 /-- Polynomial vector fields on `NSSpace` are smooth. -/
 theorem finiteModePolynomialVectorFieldEval_contDiff_top
     (U : Fin 3 → MvPolynomial (Fin 3) ℝ) :
     ContDiff ℝ ∞ (finiteModePolynomialVectorFieldEval U) := by
   let G : Fin 3 → NSSpace → NSSpace := fun j y =>
     MvPolynomial.eval y (U j) • EuclideanSpace.single j (1 : ℝ)
-  have hfun : finiteModePolynomialVectorFieldEval U = ∑ j : Fin 3, G j := by
+  have hfun : finiteModePolynomialVectorFieldEval U = fun y => ∑ j : Fin 3, G j y := by
     funext y
     simp [finiteModePolynomialVectorFieldEval, G]
   rw [hfun]
-  exact
-    (ContDiff.sum (s := (Finset.univ : Finset (Fin 3)))
-      (fun j _hj => (finiteModePolynomialEval_contDiff_top (U j)).smul_const
-        (EuclideanSpace.single j (1 : ℝ))))
+  have coordinate (j : Fin 3) : ContDiff ℝ ∞ (G j) :=
+    (finiteModePolynomialEval_contDiff_top (U j)).smul_const
+      (EuclideanSpace.single j (1 : ℝ))
+  exact ContDiff.sum (f := G) (s := Finset.univ) (fun j _ => coordinate j)
+
+theorem finiteModePolynomialVectorFieldEval_contDiff
+    (U : Fin 3 → MvPolynomial (Fin 3) ℝ) :
+    ContDiff ℝ 2 (finiteModePolynomialVectorFieldEval U) :=
+  (finiteModePolynomialVectorFieldEval_contDiff_top U).of_le (by simp)
 
 end NavierStokes
 end FluidDynamics

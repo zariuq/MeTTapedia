@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.QuotedIdentifier
-import Mettapedia.GSLT.Core.DefinitionalExtension
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.QuotedIdentifier
+public import Mettapedia.GSLT.Core.DefinitionalExtension
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-! # Constructor applications with delimited labels
 
@@ -8,6 +10,8 @@ Interpret the payload of a lexical token as the constructor head, recursively
 interpreting its arguments. Any algebra interpreting labelled applications
 admits this surface notation. Its GSLT expansion preserves finite runs.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.QuotedIdentifier
 

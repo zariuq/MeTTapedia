@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.GeneralizedOpenMaps
-import Mettapedia.OSLF.Framework.DistinctionGraph
+module
+
+public import Mettapedia.CategoryTheory.GeneralizedOpenMaps
+public import Mettapedia.OSLF.Framework.DistinctionGraph
 
 /-!
 # OSLF ↔ Generalized Open-Map Bridge
@@ -7,6 +9,9 @@ import Mettapedia.OSLF.Framework.DistinctionGraph
 Connects generalized open-map witnesses to existing OSLF bisimulation and
 distinction-graph theorems.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Bridges.CategoryTheory.OpenMap
 

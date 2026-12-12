@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.MeTTa.OperatorTable
-import Mettapedia.Languages.HOLLight.MeTTa.ListOperations
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.OperatorTable
+public import Mettapedia.Languages.HOLLight.MeTTa.ListOperations
 
 /-!
 # Registered type formation executed by the authored HOL library
@@ -10,6 +12,9 @@ formation: a resolved operator can still have the wrong number of arguments.
 The execution theorem computes the existing shared signature-formation test,
 including its refusals, on arbitrary finite resolved source types.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

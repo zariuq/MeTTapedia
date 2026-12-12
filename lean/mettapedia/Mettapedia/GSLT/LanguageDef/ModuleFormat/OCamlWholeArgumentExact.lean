@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEmptyArgumentCoverage
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlArgumentReadback
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEmptyArgumentCoverage
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlArgumentReadback
 
 /-! Whole-plan argument entry is two-sided for its actual source row.
 Empty entry emits a build request; nonempty entry is the encoded source
 gather successor. No execution row is supplied by the caller.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

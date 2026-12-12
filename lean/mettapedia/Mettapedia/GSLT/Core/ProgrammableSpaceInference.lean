@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.AnnotatedHorn
-import Mathlib.Data.Set.Lattice
+module
+
+public import Mettapedia.GSLT.Core.AnnotatedHorn
+public import Mathlib.Data.Set.Lattice
 
 /-!
 # Persistent positive inference and exact rule-instance fairness
@@ -15,6 +17,8 @@ property of actual instances and states, rather than recurrence of job names.
 Every such run has the same eventual support: precisely the finite-proof
 closure. No assertion of finite completion or equality of receipts follows.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -70,9 +74,8 @@ def step (selected : Option Instance) (support : Set Atom) : Set Atom :=
   support ∪ {atom | ∃ ruleIndex, selected = some ruleIndex ∧
     theory.Enabled ruleIndex support ∧ (theory.rule ruleIndex).head = atom}
 
-@[simp] theorem step_none (support : Set Atom) : theory.step none support = support := by
-  ext atom
-  simp [step]
+@[simp] theorem step_none (support : Set Atom) : theory.step none support = support :=
+  Set.ext fun _ => ⟨fun h => h.elim id (fun ⟨_, hnone, _⟩ => nomatch hnone), Or.inl⟩
 
 theorem step_persistent (selected : Option Instance) (support : Set Atom) :
     support ⊆ theory.step selected support :=

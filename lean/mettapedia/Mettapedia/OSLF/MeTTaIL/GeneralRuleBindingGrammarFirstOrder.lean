@@ -1,9 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProjectionTotality
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProjectionTotality
 
 /-! Binder-free grammar traversal preserves the ambient binder context.
 Consequently either omitted-binding inference route gives nullary captures
 for a premise-free binder-free rule, including explicit occurrence rows. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3000000

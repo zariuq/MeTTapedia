@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Cost
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.CostLayerIterationBoundary
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.CostLayerIterationBoundary
 
 /-!
 # The selected rho cost-layer iteration displayed boundary
@@ -17,6 +19,9 @@ remains an admitted hot key for fibre-invariant policies, but cannot serve as
 an exact receipt; retained elaboration provenance admits the stronger request.
 No selected compact cost-layer iteration executor is constructed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

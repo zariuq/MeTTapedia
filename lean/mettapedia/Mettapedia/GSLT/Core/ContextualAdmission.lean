@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.ContextualLadderTerminal
+module
+
+public import Mettapedia.GSLT.Core.ContextualLadderTerminal
 
 /-!
 # Restricting a contextual structure by retained derivations
@@ -14,6 +16,8 @@ for a calculus must separately define its rules and prove their structural
 admissibility. No functoriality law on derivation trees, initiality theorem,
 conversion quotient, or checking algorithm is assumed or obtained here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

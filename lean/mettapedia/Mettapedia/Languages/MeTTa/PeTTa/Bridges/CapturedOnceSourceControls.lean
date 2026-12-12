@@ -1,9 +1,18 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedPatternSupport
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedCollectedOnceSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedOnceQueryExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedPatternSupport
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedPatternSupport
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedCollectedOnceSource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedCollectedOnceSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedOnceQueryExecution
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ClosedOnceQueryExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryControls
 
 /-! Captured pattern source entry, principal support and unchanged refusals. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

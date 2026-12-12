@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.BetaNormalization
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.Logic.HOL.BetaNormalization
+public import Mettapedia.Logic.HOL.Soundness
 
 /-!
 # η and βη-conversion of HOL terms
@@ -18,6 +20,8 @@ they are not βη-convertible.
 **Controls.**  `λ x. f x` and `f` are βη-convertible (`eta_betaEtaConv`), and two
 distinct variables are not (`distinct_variables_not_betaEtaConv`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

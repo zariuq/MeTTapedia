@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionLoggedSearch
-import Mettapedia.OSLF.MeTTaIL.Complete.Graph
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionLoggedSearch
+public import Mettapedia.OSLF.MeTTaIL.Complete.Graph
 
 /-!
 # Completion and exact collection source coverage
@@ -11,6 +13,9 @@ stopping the generic explorer at a settled graph. Per-allocation publication
 conservation gives exact receipt and target coverage, finite completion and
 coverage through the existing generic explorer and transition graph.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

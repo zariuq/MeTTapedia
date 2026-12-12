@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.PartialApplications
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.PartialApplications
 
 /-!
 # Definitions by structural recursion
@@ -30,6 +32,8 @@ two scrutinees, in every world:
   lemma for the earlier package;
 - at a neutral scrutinee, the application is stuck and convertible.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

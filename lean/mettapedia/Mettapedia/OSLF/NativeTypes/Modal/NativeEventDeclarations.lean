@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Generation.Core
-import Mettapedia.OSLF.NativeTypes.Certificates.NativeEnumeration
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementHeaderFormation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.Core
+public import Mettapedia.OSLF.NativeTypes.Certificates.NativeEnumeration
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementHeaderFormation
 
 /-!
 # Finite native event declarations from authored modal schemas
@@ -10,6 +12,9 @@ families depend on a complete focus/assignment input. Their source and specified
 contractum projections consume that input and the whole event value. Headers
 are formed by the full native dependent rules, with checked earlier ranks.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -28,17 +33,38 @@ def schema (index : Index plan) : Rules.Schema plan := (schemas plan)[index]
 inductive Carrier where
   | input
   | pattern
-  deriving DecidableEq, Encodable
+  deriving DecidableEq
+
+@[no_expose] instance : Encodable Carrier :=
+  Encodable.ofEquiv Bool
+    { toFun := fun | .input => false | .pattern => true
+      invFun := fun | false => .input | true => .pattern
+      left_inv := fun | .input => rfl | .pattern => rfl
+      right_inv := fun | false => rfl | true => rfl }
 
 inductive TypeSymbol where
   | carrier (carrier : Carrier)
   | event (index : Index plan)
-  deriving DecidableEq, Encodable
+  deriving DecidableEq
+
+@[no_expose] instance : Encodable (TypeSymbol plan) :=
+  Encodable.ofEquiv (Carrier ⊕ Index plan)
+    { toFun := fun | .carrier c => .inl c | .event i => .inr i
+      invFun := fun | .inl c => .carrier c | .inr i => .event i
+      left_inv := fun | .carrier _ => rfl | .event _ => rfl
+      right_inv := fun | .inl _ => rfl | .inr _ => rfl }
 
 inductive TermSymbol where
   | source (index : Index plan)
   | target (index : Index plan)
-  deriving DecidableEq, Encodable
+  deriving DecidableEq
+
+@[no_expose] instance : Encodable (TermSymbol plan) :=
+  Encodable.ofEquiv (Index plan ⊕ Index plan)
+    { toFun := fun | .source i => .inl i | .target i => .inr i
+      invFun := fun | .inl i => .source i | .inr i => .target i
+      left_inv := fun | .source _ => rfl | .target _ => rfl
+      right_inv := fun | .inl _ => rfl | .inr _ => rfl }
 
 abbrev symbols : Symbols where
   TypeSymbol := TypeSymbol plan

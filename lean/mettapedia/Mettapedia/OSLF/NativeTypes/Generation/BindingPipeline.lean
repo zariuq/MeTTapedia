@@ -1,10 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.Generation.Core
-import Mettapedia.OSLF.NativeTypes.Generation.NativeDeclarations
-import Mettapedia.OSLF.NativeTypes.Generation.NativeLogicFragment
-import Mettapedia.OSLF.NativeTypes.Generation.NativeModalFormation
-import Mettapedia.OSLF.NativeTypes.Generation.BindingSemanticAdmission
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentPlan
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledReadout
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.Core
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeDeclarations
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeLogicFragment
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeModalFormation
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingSemanticAdmission
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentPlan
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledReadout
 
 /-!
 # One authored installation for dependent syntax and scoped execution
@@ -15,6 +17,9 @@ admission are checked computationally. Operational receipts come from actual
 retained matcher and premise work. Finite negative readouts require drained
 work; an empty unfinished receipt list asserts no absence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,12 +1,17 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaRelativeClauseOrder
-import Mettapedia.Languages.MeTTa.PeTTa.ValuePatternProbes
-import Std.Data.HashSet.Lemmas
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaRelativeClauseOrder
+public import Mettapedia.Languages.MeTTa.PeTTa.ValuePatternProbes
+public import Std.Data.HashSet.Lemmas
 
 /-! # Conjunctive postings for stored clause occurrences
 Coordinates may be proposed by any rival clause. Each candidate is
 classified using its own admissible prefixes. Postings store ordinals,
 never results or RHSs. Pending probes keep all candidates. Intersection
 uses one stable posting as the pivot, retaining its order and copies. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaClausePostings
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -96,7 +101,7 @@ private theorem filter_exact {A B : Type} (ls : List A) (take_ : A → Bool) (f 
     | none => cases z : take_ a <;> simp [z,h,tail]
     | some b => simp [kept a (List.mem_cons_self ..) b h,h,tail]
 
-private def offerAt {A : Type} (ss : Array Slot) (visit : Slot → Option A) (i : Nat) := (ss[i]?).bind visit
+def offerAt {A : Type} (ss : Array Slot) (visit : Slot → Option A) (i : Nat) := (ss[i]?).bind visit
 
 def collect {A : Type} (hash : Key → Fin n) (tables : List (Probe × Table)) (ss : List Slot) (visit : Slot → Option A)
     (reply : Probe → Answer) := (indices hash ss.length tables reply).filterMap (offerAt ss.toArray visit)

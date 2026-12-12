@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmissionExecution
-import Mettapedia.OSLF.MeTTaIL.Complete.RhoPresented
-import Mettapedia.OSLF.MeTTaIL.Complete.RhoQuoteDrop
-import Mettapedia.OSLF.MeTTaIL.Complete.RhoWrappers
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmissionExecution
+public import Mettapedia.OSLF.MeTTaIL.Complete.RhoPresented
+public import Mettapedia.OSLF.MeTTaIL.Complete.RhoQuoteDrop
+public import Mettapedia.OSLF.MeTTaIL.Complete.RhoWrappers
 
 /-!
 # The emitted rho module explores the presented rho calculus
@@ -18,6 +20,8 @@ normal form, it explores rho modulo its whole declared collection algebra, with 
 and the name equation (`rho_emitted_explores_model`).
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmission
@@ -29,8 +33,6 @@ open Mettapedia.Languages.MeTTa.PeTTa.Effects (State)
 open SpaceSemantics (Program)
 open Eval
 open WireKit
-
-private abbrev a (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
 
 /-- Rho, committing canonical forms. -/
 def rhoSpec : Spec := ⟨GeneralRho.Standard.plan, [], .base "Proc", .canonical⟩

@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.Hyperuniverse.Capabilities
-import Mettapedia.SetTheory.Hyperuniverse.Continuum
-import Mathlib.Topology.Constructions.SumProd
+module
+
+public import Mettapedia.SetTheory.Hyperuniverse.Capabilities
+public import Mettapedia.SetTheory.Hyperuniverse.Continuum
+public import Mathlib.Topology.Constructions.SumProd
 
 /-!
 # Continuous families of codes
@@ -14,6 +16,8 @@ A family that jumps at the full thread is not continuous. Constant indexing
 by a two-point code is continuous, and the corresponding dependent product is
 too large to be the member type of any code.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

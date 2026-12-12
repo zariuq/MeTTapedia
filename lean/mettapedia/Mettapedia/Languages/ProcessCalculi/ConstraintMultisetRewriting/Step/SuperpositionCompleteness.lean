@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionGround
-import Mettapedia.Logic.Relation.Normalization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionGround
+public import Mettapedia.Logic.Relation.Normalization
 
 /-!
 # Refutational completeness of ground superposition (Bachmair–Ganzinger)
@@ -38,6 +40,8 @@ produced by the clauses of `N` smaller than `C` (defined by well-founded recursi
   maximal positive literal an equality factoring or a positive superposition, and the conclusion of
   each is true by saturation and minimality, which contradicts the falsity of the premises.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

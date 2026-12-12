@@ -1,8 +1,10 @@
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSpec
-import Mettapedia.Machines.BranchLocalNeed.ReturningRuns
-import Mettapedia.Machines.BranchLocalNeed.CacheLaws
-import Mettapedia.Machines.BranchLocalNeed.AllocationBound
-import Mettapedia.Machines.BranchLocalNeed.Representation
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSpec
+public import Mettapedia.Machines.BranchLocalNeed.ReturningRuns
+public import Mettapedia.Machines.BranchLocalNeed.CacheLaws
+public import Mettapedia.Machines.BranchLocalNeed.AllocationBound
+public import Mettapedia.Machines.BranchLocalNeed.Representation
 
 /-!
 # The core calculus on the reference Need machine
@@ -31,6 +33,9 @@ the core calculus of `CallTimeChoiceSpec`. Cells are the machine's own cells
 No machine rule is added or changed: every transition is
 `NeedReference.step (machineSpec P)`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

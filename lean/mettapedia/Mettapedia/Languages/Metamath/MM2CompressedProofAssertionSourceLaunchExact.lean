@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionLaunchConsumption
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionLaunchConsumption
 
 /-!
 # Exact source-derived compressed assertion launch square
@@ -7,6 +9,9 @@ This module combines source byte decoding, semantic heap lookup, capability
 origin, scheduled MM2 execution, OSLF native typing, publication of the normal
 verifier interface, and consumption of every obsolete request control.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

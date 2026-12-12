@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Scope.ReadoutDescent
-import Mettapedia.GSLT.Dynamics.WeightedResumption
-import Mettapedia.Algebra.RationalComplexAmplitude
+module
+
+public import Mettapedia.GSLT.Scope.ReadoutDescent
+public import Mettapedia.GSLT.Dynamics.WeightedResumption
+public import Mettapedia.Algebra.RationalComplexAmplitude
 
 /-!
 # Views of weighted contributions
@@ -13,6 +15,8 @@ existence of contributing work from nonzero aggregate support.
 Equal Born intensity does not determine interference with a later amplitude:
 the phase distinction must remain available for that consumer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

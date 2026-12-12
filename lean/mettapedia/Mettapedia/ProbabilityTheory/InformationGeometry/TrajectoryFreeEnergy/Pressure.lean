@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.InformationGeometry.TrajectoryFreeEnergy.Basic
-import Mathlib.Order.Filter.Extr
+module
+
+public import Mettapedia.ProbabilityTheory.InformationGeometry.TrajectoryFreeEnergy.Basic
+public import Mathlib.Order.Filter.Extr
 
 /-!
 # Task pressure, certified comparisons and finite Gibbs laws
@@ -12,6 +14,8 @@ finite Gibbs optimizer is an actual consumer of these abstract bounds.
 The exact comparison specializes Proposition 5.3 of Goertzel, *Trajectory
 Free Energy and Integrated Organization* (2026).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

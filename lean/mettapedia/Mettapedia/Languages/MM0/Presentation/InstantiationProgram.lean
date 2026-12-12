@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.Presentation.AdmissibleCorrespondence
-import Mettapedia.Languages.MM0.Presentation.SubstitutionCorrespondence
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.HostExtension
+module
+
+public import Mettapedia.Languages.MM0.Presentation.AdmissibleCorrespondence
+public import Mettapedia.Languages.MM0.Presentation.SubstitutionCorrespondence
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.HostExtension
 
 /-!
 # Authored admissible MM0 term instantiation
@@ -11,6 +13,9 @@ authored structural traversal, preserving replacement order and values. Neither
 the admission decision nor term substitution is delegated to a host primitive.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MM0.Presentation.ComputationalInstantiation
@@ -18,8 +23,6 @@ namespace Mettapedia.Languages.MM0.Presentation.ComputationalInstantiation
 open Kernel ComputationalContext ComputationalArguments ComputationalTyping
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 
-private def c (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
-private def v (name : String) : Term := .var name
 
 def instantiationEquations : Program := [
   ⟨"substitution-values", "mm0:substitution-values", [v "values"],

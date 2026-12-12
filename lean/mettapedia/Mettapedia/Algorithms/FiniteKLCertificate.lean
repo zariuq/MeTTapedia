@@ -1,6 +1,8 @@
-import Mettapedia.Algorithms.FiniteBayesRefinement
-import Mettapedia.Algorithms.CertifiedLogScore
-import Mettapedia.InformationTheory.Pinsker
+module
+
+public import Mettapedia.Algorithms.FiniteBayesRefinement
+public import Mettapedia.Algorithms.CertifiedLogScore
+public import Mettapedia.InformationTheory.Pinsker
 
 /-!
 # Rational certificates for posterior expectation error
@@ -10,6 +12,8 @@ logarithmic enclosure. A successful squared comparison bounds the expectation
 error for every consumer with the declared magnitude bound. Zero trial mass
 contributes zero to the divergence and requires no logarithm at zero.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.FiniteKLCertificate
 

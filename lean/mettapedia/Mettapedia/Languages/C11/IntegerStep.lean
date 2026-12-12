@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.IntegerArithmetic
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
+module
+
+public import Mettapedia.Languages.C11.IntegerArithmetic
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
 
 /-!
 # Represented C11 integer reductions
@@ -18,6 +20,8 @@ neither the charge nor the inspection budget measures physical arithmetic
 work. Enclosing C expressions, memory, contexts, sequencing and native syntax
 admission require their separate configuration and representation contracts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

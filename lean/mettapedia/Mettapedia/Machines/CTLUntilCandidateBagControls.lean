@@ -1,6 +1,10 @@
-import Mettapedia.Machines.CTLUntilCandidateBag
+module
+
+public import Mettapedia.Machines.CTLUntilCandidateBag
 
 /-! Ordered duplicate producers, preserved seed occurrences and quiet rounds. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

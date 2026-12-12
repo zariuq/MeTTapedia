@@ -1,0 +1,109 @@
+--- holr_candle.ml
++++ holr_candle.ml
+@@ -330,10 +330,10 @@
+ let aconv a b = aconv_env [] [] a b;;
+ 
+ let digest_report = holr_report;;
+-let dg s = if digest_report then digest_text s else "";;
++let dg render x = if digest_report then digest_text (render x) else "";;
+ 
+ let records = ref 0 and failed = ref 0 and checks = ref 0 and last_refused = ref false;;
+-let out_lines = ref ([] : string list);;
++let delivered = ref ([] : thm list);;
+ (* every output line carries the marker "@@ " so the harness can separate
+    it from the REPL's own echo *)
+ let emit s = print ("\n@@ " ^ s ^ "\n");;
+@@ -350,7 +350,7 @@
+ 
+ let attempt op f = try f () with Failure m -> raise (Refusal (classify op m));;
+ 
+-let def_thm x d = let i = put_thm x 0 d in Defined (" H" ^ Int.toString i ^ ":" ^ dg (canon_thm x));;
++let def_thm x d = let i = put_thm x 0 d in Defined (" H" ^ Int.toString i ^ ":" ^ dg canon_thm x);;
+ 
+ let exec op =
+   if op = 1 then
+@@ -362,10 +362,10 @@
+   let a0 () = nth a 0 in
+   let a1 () = nth a 1 in
+   if op = 2 then (let t = Kernel.mk_vartype (name (a0 ())) in
+-                  let i = put_type t 0 in Defined (" Y" ^ Int.toString i ^ ":" ^ dg (text_type t)))
++                  let i = put_type t 0 in Defined (" Y" ^ Int.toString i ^ ":" ^ dg text_type t))
+   else if op = 3 then
+     (let t = attempt op (fun () -> Kernel.mk_type (name (a0 ()), map2 ty l)) in
+-     let i = put_type t 0 in Defined (" Y" ^ Int.toString i ^ ":" ^ dg (text_type t)))
++     let i = put_type t 0 in Defined (" Y" ^ Int.toString i ^ ":" ^ dg text_type t))
+   else if op >= 4 && op <= 7 then
+     (let t = attempt op (fun () ->
+        if op = 4 then Kernel.mk_var (name (a0 ()), ty (a1 ()))
+@@ -375,7 +375,7 @@
+           Kernel.mk_const (n, tmatch g (ty (a1 ())) []))
+        else if op = 6 then Kernel.mk_comb (tm (a0 ()), tm (a1 ()))
+        else Kernel.mk_abs (tm (a0 ()), tm (a1 ()))) in
+-     let i = put_term t 0 in Defined (" T" ^ Int.toString i ^ ":" ^ dg (text_term t)))
++     let i = put_term t 0 in Defined (" T" ^ Int.toString i ^ ":" ^ dg text_term t))
+   else if op = 16 || op = 20 || op = 21 then
+     (let x = attempt op (fun () ->
+        if op = 16 then Kernel.REFL (tm (a0 ())) else if op = 20 then Kernel.BETA (tm (a0 ()))
+@@ -398,19 +398,20 @@
+   else if op = 32 then (attempt op (fun () -> Kernel.new_type (name (a0 ()), a1 ())); Plain)
+   else if op = 33 then (attempt op (fun () -> Kernel.new_constant (name (a0 ()), ty (a1 ()))); Plain)
+   else if op = 34 then
+-    (let x = attempt op (fun () -> Kernel.new_axiom (tm (a0 ()))) in
++    (if not (exists (fun i -> i = !nthms) holr_axiom_outputs) then raise (Refusal "axiom outside pinned history");
++     let x = attempt op (fun () -> Kernel.new_axiom (tm (a0 ()))) in
+      let i = put_thm x 0 [] in
+      Array.update !thm_deps i [i]; axiom_ids := i :: !axiom_ids;
+-     Defined (" H" ^ Int.toString i ^ ":" ^ dg (canon_thm x)))
+-  else if op = 35 then (let x = attempt op (fun () -> Kernel.new_basic_definition (tm (a0 ()))) in def_thm x [])
++     Defined (" H" ^ Int.toString i ^ ":" ^ dg canon_thm x))
++  else if op = 35 then (let x = attempt op (fun () -> checked_list_definition (tm (a0 ()))) in def_thm x [])
+   else if op = 36 then
+     (let w = nth a 3 in
+      let (x, y) = attempt op (fun () ->
+        (* Candle's signature: string * (string * (string * thm)) -> thm * thm *)
+        Kernel.new_basic_type_definition (name (a0 ()), (name (a1 ()), (name (nth a 2), th w)))) in
+      let i = put_thm x 0 (deps w) in let j = put_thm y 0 (deps w) in
+-     Defined (" H" ^ Int.toString i ^ ":" ^ dg (canon_thm x) ^ " H" ^ Int.toString j ^ ":" ^ dg (canon_thm y)))
+-  else if op = 37 then (if a0 () <> 0 then raise (Malformed "policy not supported by the Candle harness"); Plain)
++     Defined (" H" ^ Int.toString i ^ ":" ^ dg canon_thm x ^ " H" ^ Int.toString j ^ ":" ^ dg canon_thm y))
++  else if op = 37 then raise (Malformed "policy transition outside selected fragment")
+   else if op = 48 || op = 53 then
+     (let (hs, c) = Kernel.dest_thm (th (a0 ())) in
+      let want_h = map2 tm l in
+@@ -420,7 +421,7 @@
+                    && for_all (fun x -> exists (aconv x) hs) want_h in
+      checks := !checks + 1; Check ok)
+   else if op = 49 then (labels := (name (a1 ()), a0 ()) :: !labels; Plain)
+-  else if op = 50 then Plain
++  else if op = 50 then (delivered := th (a0 ()) :: !delivered; Plain)
+   else if op = 51 then (checks := !checks + 1; Check !last_refused)
+   else if op = 52 then
+     (checks := !checks + 1;
+@@ -445,9 +446,9 @@
+   if not (same kernel_sha 0) then raise (Malformed "header");
+   if uv () <> 1 then raise (Malformed "version");
+   if uv () <> 0 then raise (Malformed "profile");
+-  if uv () <> 0 then raise (Malformed "policy not supported by the Candle harness");
++  if uv () <> holr_expected_policy then raise (Malformed "unexpected header policy");
+   let flags = uv () in
+-  if flags > 1 then raise (Malformed "header");
++  if flags <> 0 then raise (Malformed "strict replay required");
+   probe := flags = 1;
+   (if holr_check_sum then fnv_range 0 !pos);
+   let rec loop () =
+@@ -503,3 +504,15 @@
+   if Array.sub !thms_st h = 0 then
+     emit ("label " ^ n ^ " " ^ canon_thm (th h) ^ " deps=" ^ Int.toString (mask h))
+   else emit ("label " ^ n ^ " <unavailable>")) (List.rev !labels);;
++
++(* Only a successful complete stream can request a kernel-printed observation. *)
++let release_read_tables () =
++  Array.update data_box 0 "";
++  names := Array.array 0 ""; types := Array.array 0 dummy_ty; terms := Array.array 0 dummy_tm;
++  thms := Array.array 0 dummy_th; types_st := Array.array 0 0; terms_st := Array.array 0 0;
++  thms_st := Array.array 0 0; thm_deps := Array.array 0 []; labels := [];;
++let () = if result = "ACCEPTED" then
++  (emit ("list_tail_definitions " ^ Int.toString !chunk_counter);
++   release_read_tables (); match !delivered with
++     [root] -> (emit ("root " ^ canon_thm root); Kernel.print_thm root)
++   | _ -> raise (Malformed "expected one delivery"));;

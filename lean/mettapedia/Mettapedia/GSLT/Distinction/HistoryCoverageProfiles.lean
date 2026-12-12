@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Distinction.HistoryContextTwoSided
-import Mathlib.Data.List.Sections
-import Mathlib.Data.List.Sublists
-import Mathlib.Data.List.Perm.Subperm
-import Mathlib.Data.List.ProdSigma
+module
+
+public import Mettapedia.GSLT.Distinction.HistoryContextTwoSided
+public import Mathlib.Data.List.Sections
+public import Mathlib.Data.List.Sublists
+public import Mathlib.Data.List.Perm.Subperm
+public import Mathlib.Data.List.ProdSigma
 
 /-!
 # Coverage profiles of the history model
@@ -32,6 +34,9 @@ to the history grammar and sets the three profiles side by side.
 
 **Choice.**  Every declaration of this module is free of `Classical.choice`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

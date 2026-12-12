@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERawInferenceFamilies
-import Mettapedia.Languages.MeTTa.HE.RawTypeQueryRenaming
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReadReuse
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERawInferenceFamilies
+public import Mettapedia.Languages.MeTTa.HE.RawTypeQueryRenaming
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReadReuse
+-- cbv reduces Nat.repr in handle/freshSuffix
+import all Init.Data.Repr
 
 /-!
 # The ordered grounding-space query serves live HE types
@@ -9,6 +13,8 @@ An open declaration types a compound operator. A blocked subtype inquiry
 does not invalidate an earlier witness, but prevents a completed type
 family or a cast that would have to reach it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2600
@@ -33,35 +39,50 @@ open HELiveRawBodies
 open HERawTypedPreparation (CastReads Presents)
 open TypeReadSupply (Supply)
 
-private def keys : IndexedSpaceEdits.Capabilities :=
+protected def keys : IndexedSpaceEdits.Capabilities :=
   ⟨fun _ => .localEquality,fun left right => some (left.erase == right.erase),fun left right => left.erase == right.erase⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (keys)
 
-private def space (atoms : List Atom) : OrderedSpaceReads.Reader :=
+protected def space (atoms : List Atom) : OrderedSpaceReads.Reader :=
   let index := IndexedSpaceEdits.replay keys (atoms.map (IndexedSpaceEdits.Edit.add ∘ Value.ofAtom)) .empty
   fun profile depth demand => index.bind fun reached =>
     OrderedSpaceReads.editedReader keys reached RawBindingNarrowing.supportOrder profile depth demand
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (space)
 
-private def profile := RawBindingReconciliation.structural
-private def names : Supply := ⟨[],0⟩
-private def fresh : String := "annotation"
-private def source := HERawInferenceFamilies.indexedSource ⟨"type-match"⟩ profile 20
+protected def profile := RawBindingReconciliation.structural
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (profile)
+protected def names : Supply := ⟨[],0⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (names)
+protected def fresh : String := "annotation"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (fresh)
+protected def source := HERawInferenceFamilies.indexedSource ⟨"type-match"⟩ profile 20
   (fun kind key => .grounded (.custom kind key)) fresh (· == ·) 6
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (source)
 
-private def arrow (range : Atom) : Atom := .expression [.symbol "->",range]
-private def assignment (subject type_ : Atom) : Atom := .expression [.symbol ":",subject,type_]
-private def green : Atom := .symbol "Green"
-private def exactType : Atom := .symbol "Exact"
-private def maker (label : Atom) : Atom := .expression [.symbol "maker",label]
-private def compound := maker green
-private def generic := assignment (maker (.var "label")) (arrow (.var "label"))
-private def literal := assignment compound exactType
+def arrow (range : Atom) : Atom := .expression [.symbol "->",range]
+protected def assignment (subject type_ : Atom) : Atom := .expression [.symbol ":",subject,type_]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (assignment)
+protected def green : Atom := .symbol "Green"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (green)
+protected def exactType : Atom := .symbol "Exact"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (exactType)
+protected def maker (label : Atom) : Atom := .expression [.symbol "maker",label]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (maker)
+protected def compound := maker green
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (compound)
+protected def generic := assignment (maker (.var "label")) (arrow (.var "label"))
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (generic)
+protected def literal := assignment compound exactType
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (literal)
 
-private def snapshot (own : List Atom) (origins : List ModId := []) (imports : ModId → List Atom := fun _ => [])
+protected def snapshot (own : List Atom) (origins : List ModId := []) (imports : ModId → List Atom := fun _ => [])
     (depth : Nat := 20) : HEImportedRawTypes.Snapshot :=
   ⟨space own,space ∘ imports,origins,2,profile,depth⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (snapshot)
 
-private def see (view : HEImportedRawTypes.Snapshot) (kind : RawTypeQueries.Kind) (subject : Atom) :=
+protected def see (view : HEImportedRawTypes.Snapshot) (kind : RawTypeQueries.Kind) (subject : Atom) :=
   run view.read (HEImportedRawTypes.lookup fresh kind names subject)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (see)
 
 private def thirdTypeCount (entries : List (HEPullRawCast.Key × HEPullRawCast.Reply)) : Nat :=
   match entries[2]? with
@@ -101,11 +122,15 @@ theorem annotation_filter_and_supertype_readout_are_different :
     RawTypeQueries.word .assignment "out" [vacant,explicit] = [] ∧
     RawTypeQueries.word .supertype "out" [vacant,explicit] = [.var "out",Atom.undefinedType] := by cbv
 
-private def moveOutput : Equiv.Perm String := Equiv.swap "out" "later-out"
-private def repeated : Value := .expression .held [.symbol "Pair",.var "item",.var "item"]
-private def offerAt (output : String) : OrderedSpaceReads.Offer :=
+protected def moveOutput : Equiv.Perm String := Equiv.swap "out" "later-out"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (moveOutput)
+protected def repeated : Value := .expression .held [.symbol "Pair",.var "item",.var "item"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (repeated)
+protected def offerAt (output : String) : OrderedSpaceReads.Offer :=
   ⟨8,[RawBindingReconciliation.newlyAssigned output repeated]⟩
-private def absent : OrderedSpaceReads.Offer := ⟨3,[]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (offerAt)
+protected def absent : OrderedSpaceReads.Offer := ⟨3,[]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (absent)
 
 theorem coherent_renaming_preserves_the_filtered_word_with_duplicates :
     RawTypeQueries.word .assignment "later-out" [absent,offerAt "later-out",offerAt "later-out"] =
@@ -129,21 +154,30 @@ theorem no_comparison_is_not_no_declaration :
     (run (snapshot [generic] [] (fun _ => []) 0).read
       (HEImportedPullApplicability.completeTypes source names compound)).answer.1 = none := by cbv
 
-private def constant : Atom := .symbol "letter"
-private def firstType : Atom := .symbol "First"
-private def otherType : Atom := .symbol "Other"
-private def blockedSubtype : OrderedSpaceReads.Reader := fun raw depth query =>
+protected def constant : Atom := .symbol "letter"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (constant)
+protected def firstType : Atom := .symbol "First"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (firstType)
+protected def otherType : Atom := .symbol "Other"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (otherType)
+protected def blockedSubtype : OrderedSpaceReads.Reader := fun raw depth query =>
   match query.term with
   | .expression _ (.symbol ":<" :: _) => none
   | _ => space [] raw depth query
-private def blockedView : HEImportedRawTypes.Snapshot :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (blockedSubtype)
+protected def blockedView : HEImportedRawTypes.Snapshot :=
   ⟨space [assignment constant firstType],fun _ => blockedSubtype,[7],2,profile,20⟩
-private def limits : HEPullRawCast.Limits := ⟨12,16⟩
-private def cast (expected : Atom) : HEPullRawCast.Request := ⟨[],[],.ofAtom constant,expected,Bindings.empty⟩
-private def castAt (expected : Atom) := run blockedView.read (HEPullRawCast.plan source limits (cast expected) 28 names)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (blockedView)
+protected def limits : HEPullRawCast.Limits := ⟨12,16⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (limits)
+protected def cast (expected : Atom) : HEPullRawCast.Request := ⟨[],[],.ofAtom constant,expected,Bindings.empty⟩
+protected def castAt (expected : Atom) := run blockedView.read (HEPullRawCast.plan source limits (HELiveRawIndexedTypeControls.cast expected) 28 names)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (castAt)
 
-private def familyType (kind : String) (element : Atom) : Atom := .expression [.symbol kind,element]
-private def subtype (less more : Atom) : Atom := .expression [.symbol ":<",less,more]
+protected def familyType (kind : String) (element : Atom) : Atom := .expression [.symbol kind,element]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (familyType)
+protected def subtype (less more : Atom) : Atom := .expression [.symbol ":<",less,more]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (subtype)
 
 theorem open_subtypes_are_read_in_round_order_and_respect_the_limit :
     let boxed := familyType "Box" green
@@ -158,18 +192,23 @@ theorem open_subtypes_are_read_in_round_order_and_respect_the_limit :
       (HEImportedPullApplicability.completeTypes source names constant)).answer.1 =
         some [HESubtypeDemands.depthFailure constant 1] := by cbv
 
-private def sharedType (name : String) : Atom := .expression [.symbol "Shared",.var name,.var name]
-private def cycleView : HEImportedRawTypes.Snapshot :=
+protected def sharedType (name : String) : Atom := .expression [.symbol "Shared",.var name,.var name]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (sharedType)
+protected def cycleView : HEImportedRawTypes.Snapshot :=
   { snapshot [assignment constant (sharedType "written")] [7]
       (fun _ => [subtype (sharedType "before") (sharedType "after")]) with limit := 1 }
-private def cycleFamily (profile : HEImportedPullApplicability.TypeSource RawBindingScopeExit.Frame) :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (cycleView)
+protected def cycleFamily (profile : HEImportedPullApplicability.TypeSource RawBindingScopeExit.Frame) :=
   (run cycleView.read (HEImportedPullApplicability.completeTypes profile names constant)).answer.1
-private def reportsOneShared : Option (List HEOrderedApplicability.Inferred) → Bool
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (cycleFamily)
+protected def reportsOneShared : Option (List HEOrderedApplicability.Inferred) → Bool
   | some [.type (.expression [.symbol "Shared",.var first,.var second])] => first == second
   | _ => false
-private def exhaustedOne : HEPullCast.PlanResult Bindings → Bool
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (reportsOneShared)
+protected def exhaustedOne : HEPullCast.PlanResult Bindings → Bool
   | .decided (.exhausted [_]) => true
   | _ => false
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (exhaustedOne)
 
 theorem freshening_a_subtype_cycle_does_not_spend_another_round :
     reportsOneShared (cycleFamily source) = true ∧
@@ -177,27 +216,31 @@ theorem freshening_a_subtype_cycle_does_not_spend_another_round :
       some [HESubtypeDemands.depthFailure constant 1] := by cbv
 
 theorem a_cast_exhausts_the_real_ancestor_chain_instead_of_reporting_a_limit :
-    exhaustedOne (run cycleView.read (HEPullRawCast.plan source limits (cast otherType) 28 names)).answer.1 =
+    exhaustedOne (run cycleView.read (HEPullRawCast.plan source limits (HELiveRawIndexedTypeControls.cast otherType) 28 names)).answer.1 =
       true := by cbv
 
-private def branchView : HEImportedRawTypes.Snapshot :=
+protected def branchView : HEImportedRawTypes.Snapshot :=
   snapshot [assignment constant firstType,subtype firstType (familyType "Tag" (.var "early"))] [7]
     (fun _ => [subtype firstType otherType,subtype otherType (familyType "Tag" (.var "later"))])
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (branchView)
 
-private def twoIndependentTags : Option (List HEOrderedApplicability.Inferred) → Bool
+protected def twoIndependentTags : Option (List HEOrderedApplicability.Inferred) → Bool
   | some [.type (.symbol "First"),.type (.expression [.symbol "Tag",.var first]),
       .type (.symbol "Other"),.type (.expression [.symbol "Tag",.var second])] => first != second
   | _ => false
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (twoIndependentTags)
 
 theorem an_alpha_equal_type_outside_the_parent_chain_is_retained :
     twoIndependentTags (run branchView.read
       (HEImportedPullApplicability.completeTypes source names constant)).answer.1 = true := by cbv
 
-private def shadeEquality : AtomComparison.GroundEquality
+protected def shadeEquality : AtomComparison.GroundEquality
   | .custom "Shade" _, .custom "Shade" _ => true
   | first, second => first == second
-private def withShades := HERawInferenceFamilies.indexedSource ⟨"type-match"⟩ profile 20
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (shadeEquality)
+protected def withShades := HERawInferenceFamilies.indexedSource ⟨"type-match"⟩ profile 20
   (fun kind key => .grounded (.custom kind key)) fresh shadeEquality 6
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (withShades)
 
 theorem a_known_ground_type_uses_source_equality_even_on_another_branch :
     let cool := Atom.grounded (.custom "Shade" "cool")
@@ -213,13 +256,17 @@ theorem earlier_cast_witness_does_not_force_a_later_unavailable_subtype :
     (castAt otherType).answer.1 = .unavailable ∧
     (run blockedView.read (HEImportedPullApplicability.completeTypes source names constant)).answer.1 = none := by cbv
 
-private def importedView := snapshot [] [7] (fun _ => [generic])
-private def beforeImport := snapshot [] [7]
-private def history (tick : Cut 1) : HEPullRawCast.Key → HEPullRawCast.Reply :=
+protected def importedView := snapshot [] [7] (fun _ => [generic])
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (importedView)
+protected def beforeImport := snapshot [] [7]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (beforeImport)
+protected def history (tick : Cut 1) : HEPullRawCast.Key → HEPullRawCast.Reply :=
   if tick.val = 0 then beforeImport.read else importedView.read
-private def version (tick : Cut 1) (key : HEPullRawCast.Key) : Nat :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (history)
+protected def version (tick : Cut 1) (key : HEPullRawCast.Key) : Nat :=
   if tick.val = 0 then 0 else if beforeImport.read key = importedView.read key then 0 else 1
-private theorem validVersions : IsVersioning history id version := by
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (version)
+protected theorem validVersions : IsVersioning history id version := by
   apply IsVersioning.of_laws
   · intro time key
     have first : time = (0 : Fin 1) := Subsingleton.elim _ _
@@ -231,28 +278,40 @@ private theorem validVersions : IsVersioning history id version := by
     change importedView.read key ≠ beforeImport.read key at changed
     change 0 < (if beforeImport.read key = importedView.read key then 0 else 1)
     simp [changed.symm]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (validVersions)
 
-private def saved {A : Type} (tick : Cut 1) (query : Program HEPullRawCast.Key HEPullRawCast.Reply A) :
+protected def saved {A : Type} (tick : Cut 1) (query : Program HEPullRawCast.Key HEPullRawCast.Reply A) :
     RetainedDecision history id version query tick :=
   RetainedDecision.save history id version query (earlier := 0) (Fin.zero_le _)
-private def reading : Unit → CastReads (Cut 1) := fun _ =>
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (saved)
+protected def reading : Unit → CastReads (Cut 1) := fun _ =>
   CastReads.versioned source limits history id id version validVersions (fun tick query => some (saved tick query))
-private def authored : HERawTypedPreparation.Site := ⟨[],[],.active,.ofAtom compound,[],Atom.undefinedType⟩
-private def entered := applicability authored [] Bindings.empty
-private def selectedSignature : SelectedTypePolicy := ⟨arrow green,[],green,rfl⟩
-private def selected : HEPullRawApplicability.Offer := .invoke selectedSignature Bindings.empty
-private def site : Site Unit Nat := ⟨0,.head ⟨authored,selectedSignature⟩,(),[],[],none,none⟩
-private def state : Session (Cut 1) Nat := {ambient := 1,names := names,parentScope := fun _ => some []}
-private def env : Environment Unit (Cut 1) where
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (reading)
+protected def authored : HERawTypedPreparation.Site := ⟨[],[],.active,.ofAtom compound,[],Atom.undefinedType⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (authored)
+protected def entered := applicability authored [] Bindings.empty
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (entered)
+protected def selectedSignature : SelectedTypePolicy := ⟨arrow green,[],green,rfl⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (selectedSignature)
+protected def selected : HEPullRawApplicability.Offer := .invoke selectedSignature Bindings.empty
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (selected)
+protected def site : Site Unit Nat := ⟨0,.head ⟨authored,selectedSignature⟩,(),[],[],none,none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (site)
+protected def state : Session (Cut 1) Nat := {ambient := 1,names := names,parentScope := fun _ => some []}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (state)
+protected def env : Environment Unit (Cut 1) where
   view _ _ := Space.ofList [generic]
   services := {contextPayload := fun _ => .custom "Space" "here",nativeCall := fun _ _ _ _ _ _ _ _ => False}
   dispatch := {executable := fun _ => False,outcome := fun _ _ _ => False}
   lookup := scopedLookup
   equations _ _ := OrderedSpaceReads.moduleReader importedView.own (importedView.dependencies.map importedView.imports)
   classes _ _ := profile
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (env)
 
-private def selectionPlan := HEPullRawApplicability.plan source limits entered 24 names
-private def afterSelection := (run importedView.read selectionPlan).answer.2
+protected def selectionPlan := HEPullRawApplicability.plan source limits entered 24 names
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (selectionPlan)
+protected def afterSelection := (run importedView.read selectionPlan).answer.2
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawIndexedTypeControls (afterSelection)
 
 theorem an_open_import_invalidates_a_retained_type_decision :
     (resolve selectionPlan 1 (some (saved 1 selectionPlan))).2 = .recomputed := by

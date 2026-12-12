@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.WordExecution
-import Mettapedia.Machines.TIsa.StoreInstructions.ConditionAnswerTape
+module
+
+public import Mettapedia.Machines.TIsa.WordExecution
+public import Mettapedia.Machines.TIsa.StoreInstructions.ConditionAnswerTape
 
 /-!
 # t-ISA word program for the condition cursor
@@ -8,6 +10,9 @@ The header is three words: position, length, and the base of the
 immutable reply tape. A live candidate writes back just the incremented
 position. Exit codes distinguish exhaustion, rejection, and success.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -20,7 +25,7 @@ abbrev WordState := WordExecution.State
 def headerRegion : Region := 0
 def tapeRegion : Region := 1
 
-private def writeTag (value : Word) : Stmt := .instruction (.immediate .u64 8 value)
+def writeTag (value : Word) : Stmt := .instruction (.immediate .u64 8 value)
 
 def loads : Stmt :=
   .seq (.instruction (.load .u64 .word64 headerRegion 1 0 0))
@@ -117,7 +122,7 @@ private theorem access_reply {words : List Word} {pos : Nat} {state : WordState}
 open WordExecution (instruction scalarInstruction)
 open WordExecution.State (write store)
 
-private abbrev run := WordExecution.execute
+abbrev run := WordExecution.execute
 
 private theorem inst_ok {s next : WordState} {i : Instr} (ran : instruction s i = .ok next) :
     run s (.instruction i) = .continuing next := by

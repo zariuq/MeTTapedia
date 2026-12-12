@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionCore
-import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionTargets
-import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionRecovery
-import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionERM
+module
+
+public import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionCore
+public import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionTargets
+public import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionRecovery
+public import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionERM
 
 /-!
 # P vs NP crux: noninjective `z` extractors block every exact-visible-summary route

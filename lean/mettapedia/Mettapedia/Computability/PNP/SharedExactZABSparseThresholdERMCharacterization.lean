@@ -1,8 +1,10 @@
-import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionCore
-import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionTargets
-import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionRecovery
-import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionERM
-import Mettapedia.Computability.PNP.SharedExactZABSparseThresholdInjectiveERMLiveness
+module
+
+public import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionCore
+public import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionTargets
+public import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionRecovery
+public import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionERM
+public import Mettapedia.Computability.PNP.SharedExactZABSparseThresholdInjectiveERMLiveness
 
 /-!
 # P vs NP route characterization: shared exact sparse-threshold ERM is exactly
@@ -23,6 +25,8 @@ This file packages those two facts into one route-facing characterization.
 Under the point-block basis and the finite counting gap, the sparse-threshold
 ERM route is alive exactly when `zfeat` is injective.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

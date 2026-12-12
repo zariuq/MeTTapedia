@@ -1,4 +1,21 @@
-import Mettapedia.Languages.MeTTa.EvaluationControl.ParameterReadings
+module
+
+public import Mettapedia.Languages.MeTTa.EvaluationControl.ParameterReadings
+import all Mettapedia.Languages.MeTTa.EvaluationControl.ParameterReadings
+import Mettapedia.Tools.KernelReflexivity
+meta import Mettapedia.Tools.KernelReflexivity
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+@[expose] public section
 
 /-!
 # The one-marker rule, law by law
@@ -181,11 +198,11 @@ theorem lineDecls_weaker {t t' : Ty} (h : TyWeaker t t') :
   refine weakerOnLine_of_pointwise rfl fun site => ?_
   simp only [lineDecls]
   by_cases h1 : site.1 = "+"
-  · rw [if_pos h1, if_pos h1]; exact .inl rfl
-  · rw [if_neg h1, if_neg h1]
+  · rw [ite_eq_left h1, ite_eq_left h1]; exact .inl rfl
+  · rw [ite_eq_right h1, ite_eq_right h1]
     by_cases h2 : site.2 = 0 ∧ (site.1 = "l" ∨ site.1 = "u" ∨ site.1 = "k")
-    · rw [if_pos h2, if_pos h2]; exact .inr h
-    · rw [if_neg h2, if_neg h2]; exact .inl rfl
+    · rw [ite_eq_left h2, ite_eq_left h2]; exact .inr h
+    · rw [ite_eq_right h2, ite_eq_right h2]; exact .inl rfl
 
 /-- **Law 2 on the line's programs**: `Number` to `Proc` and `Proc` to undeclared are weakenings,
 so every request's answers are related. -/
@@ -199,19 +216,19 @@ theorem line_weakening (request : Tm) :
 theorem line_unused_choice :
     runningLine.map (fun t => lineRun oneMarker t (call "l" [sup [N 1, N 2]])) =
       [[value (S "unused")], [value (S "unused")], [value (S "unused")]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- An unused argument with no answer: still one answer on the whole line. -/
 theorem line_unused_empty :
     runningLine.map (fun t => lineRun oneMarker t (call "l" [sup []])) =
       [[value (S "unused")], [value (S "unused")], [value (S "unused")]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- An argument used twice: one choice per call (shared). -/
 theorem line_used_twice :
     runningLine.map (fun t => lineRun oneMarker t (call "u" [sup [N 1, N 2]])) =
       [[value (N 2), value (N 4)], [value (N 2), value (N 4)], [value (N 2), value (N 4)]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- A value refused in one branch only: weakening replaces that refusal by an answer. -/
 theorem line_branch_refused :
@@ -219,14 +236,14 @@ theorem line_branch_refused :
       [[value (E [S "pair", N 1, N 1]), .badArg ("k", 0) (Str "a")],
        [value (E [S "pair", N 1, N 1]), value (E [S "pair", Str "a", Str "a"])],
        [value (E [S "pair", N 1, N 1]), value (E [S "pair", Str "a", Str "a"])]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- A literal of the wrong type is refused at the call, unused as it is; weakening removes the
 refusal. -/
 theorem line_literal_refused :
     runningLine.map (fun t => lineRun oneMarker t (call "l" [Str "text"])) =
       [[.badArg ("l", 0) (Str "text")], [value (S "unused")], [value (S "unused")]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- The holding line, `(Data Number)` then `Atom`: the same held code, and the code check removed. -/
 def holdDecls (t : Ty) : Decls := decls [(("d", 0), t)] []
@@ -259,9 +276,9 @@ theorem between_lines_not_weakening :
     ¬ ObsRefines (lineRun oneMarker .number (call "k" [sup [N 1, N 2]]))
       (lineRun oneMarker .atom (call "k" [sup [N 1, N 2]])) := by
   have h1 : lineRun oneMarker .number (call "k" [sup [N 1, N 2]]) =
-      [value (E [S "pair", N 1, N 1]), value (E [S "pair", N 2, N 2])] := by decide +kernel
+      [value (E [S "pair", N 1, N 1]), value (E [S "pair", N 2, N 2])] := by kernel_reflexivity
   have h2 : lineRun oneMarker .atom (call "k" [sup [N 1, N 2]]) =
-      [value (E [S "pair", sup [N 1, N 2], sup [N 1, N 2]])] := by decide +kernel
+      [value (E [S "pair", sup [N 1, N 2], sup [N 1, N 2]])] := by kernel_reflexivity
   refine ⟨h1, h2, ?_⟩
   rw [h1, h2]
   exact not_obsRefines_of_ne (by simp [value]) (by simp)
@@ -409,7 +426,7 @@ def candidates : List Rerun := [.stay, .forward, .substitute]
 theorem rerun_read :
     candidates.map (fun r => rerunRun r (matchSelf (E [S "rule", V "x"]) (V "x"))) =
       [[value (plus (N 1) (N 2))], [value (plus (N 1) (N 2))], [value (N 3)]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- A row read through a `let` source and passed to a `Number` parameter: under `stay` and
 `forward` the value is the expression, which `Number` refuses. -/
@@ -418,7 +435,7 @@ theorem rerun_let_source :
       (letIn "v" (matchSelf (E [S "rule", V "x"]) (V "x")) (call "n" [V "v"]))) =
       [[.badArg ("n", 0) (plus (N 1) (N 2))], [.badArg ("n", 0) (plus (N 1) (N 2))],
        [value (N 3)]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- A transform-like read: match a row, compute a `let` source from it. -/
 theorem rerun_transform :
@@ -426,7 +443,7 @@ theorem rerun_transform :
       (matchSelf (E [S "rule", V "x"]) (letIn "m" (call "inc" [V "x"]) (E [S "got", V "m"])))) =
       [[.badArg ("inc", 0) (plus (N 1) (N 2))], [.badArg ("inc", 0) (plus (N 1) (N 2))],
        [value (E [S "got", N 4])]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- Held syntax passed on to a `Number` parameter: `stay` refuses the expression it holds,
 `forward` and `substitute` run it. -/
@@ -444,7 +461,7 @@ theorem rerun_injection :
       (letIn "u" (matchSelf (E [S "msg", V "m"]) (call "run1" [V "m"]))
         (matchSelf (S "pwned") (S "yes")))) =
       [[], [], [value (S "yes")]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- **A value bound before a redefinition**: under `substitute` it runs again where it lands, so the
 equation added in between rewrites it (as HE does, probe `l3_live_rerun2`); under `stay` and
@@ -454,7 +471,7 @@ theorem rerun_live :
       (letIn "v" (E [S "a", S "b"])
         (letIn "u" (addSelf (eqn "a" ["y"] (S "z"))) (call "run1" [V "v"])))) =
       [[value (E [S "a", S "b"])], [value (E [S "a", S "b"])], [value (S "z")]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- **Explicit `eval` runs data** under every candidate. -/
 theorem rerun_explicit_eval :
@@ -613,7 +630,7 @@ theorem draft_table :
        [value (N 5)], [value (N 3)], [value (Str "text")],
        [value (E [S "pair", N 1, N 1]), value (E [S "pair", Str "a", Str "a"])],
        [.badArg ("ns", 0) (S "baz")], [value (Str "text")], [value (call "gd" [])]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- **Checking values gives the answers Law 4 requires** on the same table. -/
 theorem value_table :
@@ -622,7 +639,7 @@ theorem value_table :
        [.badArg ("nx", 0) (N 5)], [.badArg ("nx", 0) (N 3)], [.badArg ("nn", 0) (Str "text")],
        [value (E [S "pair", N 1, N 1]), .badArg ("k", 0) (Str "a")],
        [value (S "baz")], [.badArg ("nn", 0) (Str "text")], [.badArg ("nn", 0) (call "gd" [])]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- The value of a closed piece of code in the table's program, when it has exactly one. -/
 def tableValue (a : Tm) : Option Tm :=
@@ -657,7 +674,7 @@ theorem draft_violations :
         match tableValue a with
         | some v => draftVerdict tableDecls ty a != valueHas v ty
         | none => false) = true := by
-  decide +kernel
+  kernel_reflexivity
 
 /-! ## Two-way unification -/
 
@@ -845,3 +862,5 @@ theorem shape_symbol :
   decide +kernel
 
 end Mettapedia.Languages.MeTTa.EvaluationControl.ParameterReadings.Laws
+
+end

@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxFiniteCoinPostprocessingAnchorsPostprocessedSide
+module
+
+public import Mettapedia.Computability.PNP.CruxFiniteCoinPostprocessingAnchorsPostprocessedSide
 
 /-!
 # Regression checks for PNP postprocessed retained-side anchors
 
 Retained-side postprocessing regression wrappers for observed fiber balance, collision, and decoder blockers.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

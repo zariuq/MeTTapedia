@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTInterpretation
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTInterpretation
 
 /-!
 # Proof-relevant, judgment-translating interpretations
@@ -18,6 +20,9 @@ a canonical equivalence rather than by erasing the intermediate evidence.
 This is a rule-generated translation: the action on derivations is derived
 recursively from `onRule`; it is not an opaque preservation callback.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 
@@ -214,7 +219,7 @@ def mapDerivation {source target : Object}
 
 /-- Equality-related target premises can be used as the ordered assumptions
 expected by an ordinary judgment-preserving interpretation. -/
-private def equalityAssumptions
+def equalityAssumptions
     {definition : ValidatedCalculusLanguageDef} {premises : List Pattern}
     (context : RelatedContext (fun source target => PLift (source = target))
       premises) :
@@ -294,7 +299,7 @@ theorem right_targets : ∀ {sources : List Pattern}
 end CompositeContext
 
 /-- Change only the premise context of an open derivation along an equality. -/
-private def castContext {definition : ValidatedCalculusLanguageDef}
+def castContext {definition : ValidatedCalculusLanguageDef}
     {first second : List Pattern} {goal : Pattern}
     (same : first = second)
     (derivation : OpenDerivation definition first goal) :

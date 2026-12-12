@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRPremiseInstances
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSequence
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRPremiseInstances
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSequence
 
 /-! The actual compiled clause body realizes its successful source join
 and guards. All premises share the restricted source substitution, retain
 their authored indices and produce one complete event history. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

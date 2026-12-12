@@ -1,7 +1,9 @@
-import Mettapedia.Logic.ProofSearch.Planning
-import Mettapedia.Logic.ProofSearch.CertificateBounds
-import Mettapedia.GSLT.LanguageDef.ResourceExecution
-import Mettapedia.Computability.StackMachineSpaceGrowth
+module
+
+public import Mettapedia.Logic.ProofSearch.Planning
+public import Mettapedia.Logic.ProofSearch.CertificateBounds
+public import Mettapedia.GSLT.LanguageDef.ResourceExecution
+public import Mettapedia.Computability.StackMachineSpaceGrowth
 
 /-!
 # Executed transport of successful proof searches
@@ -26,6 +28,9 @@ that requires efficiently extracting arbitrary target proofs and comparing
 their complete encoded sizes. Exhaustion and refusal remain separate from
 refutation of the independently authored scope.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

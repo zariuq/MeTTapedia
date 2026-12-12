@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversion
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeParallelReceiptInversion
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeParallelReceiptSubstitution
-import Mettapedia.Logic.Relation.PathConfluence
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversion
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeParallelReceiptInversion
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeParallelReceiptSubstitution
+public import Mettapedia.Logic.Relation.PathConfluence
 
 /-!
 # Computed joins of native parallel receipts
@@ -10,6 +12,9 @@ A local join retains the computed common term and both continuation receipts.
 Native contraction guards are transported using their supplied finite
 certificates and the argument developments, rather than decided anew.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -312,7 +317,7 @@ def joinSnd {inner left right : Tower.Tm n} (innerJoin : Joins inner)
       | betaSigmaSnd rf rs => exact (joinPairSnd innerJoin rf rs (.snd leftStep)).symm
   | betaSigmaSnd lf ls => exact joinPairSnd innerJoin lf ls second
 
-private def reverseHead {value : Tower.Head} {target : Tower.Tm n}
+def reverseHead {value : Tower.Head} {target : Tower.Tm n}
     (receipt : Receipt (.head value) target) : Receipt target (.head value) := by
   cases receipt with
   | head _ => exact .head _

@@ -1,10 +1,16 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Natural.Provider
-import Mettapedia.GSLT.LanguageDef.IntegerRepresentationExternalCallControls
-import Mettapedia.GSLT.LanguageDef.IntegerRepresentationRetainedCallControls
-import Mettapedia.TypeTheory.NaturalRepresentations
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Natural.Provider
+public import Mettapedia.GSLT.LanguageDef.IntegerRepresentationExternalCallControls
+public import Mettapedia.GSLT.LanguageDef.IntegerRepresentationRetainedCallControls
+public import Mettapedia.TypeTheory.NaturalRepresentations
+import all Batteries.Data.Except
 
 /-! Joined controls: the backend observation is used to justify a natural
 request and its authored transition, including negative and resource cases. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

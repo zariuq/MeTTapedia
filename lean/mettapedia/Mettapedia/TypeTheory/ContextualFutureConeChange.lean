@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormerCoherence
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormerCoherence
 
 /-!
 # Constructed local future inverses for context-prefix functors
@@ -13,6 +15,9 @@ Both local future functors and their full inverse laws are constructed
 below. These are contextual transport data; a W-family operation is not
 assumed by the construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

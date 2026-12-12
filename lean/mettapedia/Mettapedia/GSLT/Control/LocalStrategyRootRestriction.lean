@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Control.LocalStrategyRuns
-import Mettapedia.GSLT.Distinction.OrderedScheduleTransport
+module
+
+public import Mettapedia.GSLT.Control.LocalStrategyRuns
+public import Mettapedia.GSLT.Distinction.OrderedScheduleTransport
 
 /-! # Compiling a restriction on root attempts into local strategy instructions
 
@@ -8,6 +10,9 @@ valid through a field call when replacing that field preserves the parent's
 restriction. Subsidiaries make their own decisions on the child they receive.
 Every finite return retains its complete word of guest occurrences.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.LocalStrategy.RootRestriction
 variable {T M F E : Type}

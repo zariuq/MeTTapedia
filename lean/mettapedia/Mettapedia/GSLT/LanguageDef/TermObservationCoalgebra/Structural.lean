@@ -1,4 +1,7 @@
-import Mathlib.Data.List.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
 
 /-!
 # Structural traversal over an observed term layer
@@ -9,6 +12,8 @@ it never compares or binds variables. It preserves an exact residual
 worklist when it stops. There is no term-storage or machine-word carrier in
 this interface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -26,7 +31,8 @@ inductive Layer (Var : Type uVar) (Head : Type uHead) (Leaf : Type uLeaf)
   | variable (name : Var)
   | leaf (value : Leaf)
   | application (head : Head) (children : List Child)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.TermObservationCoalgebra.Layer
 
 namespace Layer
 
@@ -121,7 +127,8 @@ inductive TraversalResult (Value : Type uValue) where
   | mismatch
   | blocked (work : List (Equation Value))
   | exhausted (work : List (Equation Value))
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.TermObservationCoalgebra.TraversalResult
 
 namespace TraversalResult
 
@@ -250,7 +257,7 @@ theorem oneEquation_relabel_iff [DecidableEq Head] [DecidableEq Leaf]
 
 namespace Controls
 
-private def largeLeaves : Bool → Layer Empty Unit Int Bool
+def largeLeaves : Bool → Layer Empty Unit Int Bool
   | false => .leaf 0
   | true => .leaf (2 ^ 80)
 

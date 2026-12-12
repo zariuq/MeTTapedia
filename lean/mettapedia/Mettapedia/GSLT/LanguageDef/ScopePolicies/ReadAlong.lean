@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Contexts.TermsAlone
-import Mathlib.Data.Setoid.Basic
+module
+
+public import Mettapedia.GSLT.Contexts.TermsAlone
+public import Mathlib.Data.Setoid.Basic
 
 /-!
 # A theory read along a map
@@ -26,6 +28,8 @@ the category of `Mettapedia.GSLT.Contexts`, and the reading is a map in it.
   reading is the first reading up to the static equivalence, is a hosting map
   between the two theories read along.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.dupNamespace false

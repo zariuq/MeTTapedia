@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceRows
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedMutationSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceRows
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedMutationSource
 
 /-!
 # EU query rows enter the reached binding frame
@@ -10,6 +12,9 @@ syntax and caller equations. Literal satisfaction hits preserve duplicate
 occurrences without adding an equation. These are prepared query boundaries,
 not a complete round or an allocation-credit theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

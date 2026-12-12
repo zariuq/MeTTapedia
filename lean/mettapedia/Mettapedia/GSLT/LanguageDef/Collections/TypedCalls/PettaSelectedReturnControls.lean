@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnSources
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnOperations
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnBoundary
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaArgumentControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnScopes
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnSources
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnOperations
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnBoundary
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaArgumentControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnScopes
 
 /-!
 # Physical-position controls for selective return obligations
@@ -12,6 +14,9 @@ mutations; they are not advertised as source-reachable complete calls. The
 named source fixture's initial-state proof and actual argument controls remain
 separate from these small stack countermodels.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -24,15 +29,15 @@ open PettaOccurrenceOverlay PettaCallerReturnFrames
 open PettaSelectedReturnWork
 open PettaCheckpointFixtures (num text call)
 
-private def argument : Atom := .var "input"
-private def wrong : Atom := text "intermediate"
+def argument : Atom := .var "input"
+def wrong : Atom := text "intermediate"
 private def world : EagerDFS.World := {state := Effects.loaded {equations := [], declarations := []}}
-private def row : Row := ⟨[.sym "Atom"], .sym "Atom"⟩
-private def saved : CallFrame :=
+def row : Row := ⟨[.sym "Atom"], .sym "Atom"⟩
+def saved : CallFrame :=
   ⟨"keep", row, [], [argument], 1, [], [], argument, 0, .var "callee", 1, .body⟩
-private def active : DControl := ⟨[], [], wrong, ∅, 0⟩
-private def duplicateContext : Context Unit := ⟨(), [saved, saved]⟩
-private def duplicateWork : Work Unit := (active, duplicateContext, [3])
+def active : DControl := ⟨[], [], wrong, ∅, 0⟩
+def duplicateContext : Context Unit := ⟨(), [saved, saved]⟩
+def duplicateWork : Work Unit := (active, duplicateContext, [3])
 
 private theorem observed_alias (control : DControl) (recipe : Atom)
     (held : Bridges.ScopedReturnLocal.AliasHolds recipe control) (terminal : control.goals = []) :
@@ -73,7 +78,7 @@ theorem popping_an_owned_call_restores_position_zero :
     Holds saved argument 0 (resumeCaller active saved, (⟨(), [saved]⟩ : Context Unit), [3]) := by
   exact pop_inner active duplicateContext [3] saved [saved] the_second_occurrence_retains_the_return rfl
 
-private def prefixControl : DControl := {active with goals := [.evaluate (call "helper" []) (.var "temporary")]}
+def prefixControl : DControl := {active with goals := [.evaluate (call "helper" []) (.var "temporary")]}
 
 theorem a_new_typed_prefix_call_moves_the_mark :
     Holds saved argument 2
@@ -83,8 +88,8 @@ theorem a_new_typed_prefix_call_moves_the_mark :
   exact row_work prefixControl duplicateContext [3] held 1 "helper" [] (.var "temporary") []
     ⟨[], .sym "Atom"⟩ 0 rfl (by decide)
 
-private def changedCaller : CallFrame := {saved with callerDestination := wrong}
-private def changedWork : Work Unit := (active, (⟨(), [changedCaller, saved]⟩ : Context Unit), [3])
+def changedCaller : CallFrame := {saved with callerDestination := wrong}
+def changedWork : Work Unit := (active, (⟨(), [changedCaller, saved]⟩ : Context Unit), [3])
 
 theorem correct_position_does_not_certify_changed_caller_fields :
     changedWork.2.1.calls[1]? = some saved ∧ ¬ Holds saved argument 1 changedWork := by
@@ -103,9 +108,9 @@ theorem correct_position_does_not_certify_changed_caller_fields :
     cases impossible
   exact unequal (observed_alias _ argument returning.resume_top.no_calls rfl)
 
-private def outer : CallFrame := {saved with head := "outside", row := ⟨[], .sym "String"⟩, callerDestination := wrong}
-private def ownControl : DControl := {active with destination := argument}
-private def ownWork : Work Unit := (ownControl, (⟨(), [saved, outer]⟩ : Context Unit), [5])
+def outer : CallFrame := {saved with head := "outside", row := ⟨[], .sym "String"⟩, callerDestination := wrong}
+def ownControl : DControl := {active with destination := argument}
+def ownWork : Work Unit := (ownControl, (⟨(), [saved, outer]⟩ : Context Unit), [5])
 
 theorem inherited_unrelated_return_is_not_a_precondition : Holds saved argument 0 ownWork := by
   exact at_head saved argument ownWork [outer] rfl ⟨"input", fun _ _ => rfl, .inl (fun _ _ => rfl)⟩
@@ -127,14 +132,14 @@ theorem named_source_fixture_starts_without_preinstalled_frames :
     PettaArgumentProgress.Safe PettaArgumentControls.initial := by
   exact PettaArgumentProgress.root_safe _ _ _ () []
 
-private def collectingControl : DControl :=
+def collectingControl : DControl :=
   {ownControl with goals := [.evaluate (call "collapse" [wrong]) (.var "items")]}
-private def collectingWork : Work Unit := (collectingControl, ownWork.2)
-private def collectingScope : Scope Unit := ⟨[collectingWork], [], none⟩
+def collectingWork : Work Unit := (collectingControl, ownWork.2)
+def collectingScope : Scope Unit := ⟨[collectingWork], [], none⟩
 private def collectingMarks : PettaSelectedReturnScopes.Marks := ⟨[some 0], none⟩
-private def collectionChild : Scope Unit :=
+def collectionChild : Scope Unit :=
   ⟨[duplicateWork], [], some ({collectingControl with goals := []}, .var "items", ownWork.2.1, ownWork.2.2)⟩
-private def suspendedParent : Scope Unit := {collectingScope with frontier := []}
+def suspendedParent : Scope Unit := {collectingScope with frontier := []}
 
 private theorem collecting_scope_held :
     PettaSelectedReturnScopes.ScopeHolds saved argument collectingMarks collectingScope := by

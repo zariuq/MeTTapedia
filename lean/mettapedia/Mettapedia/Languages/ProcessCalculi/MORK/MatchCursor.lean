@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
-import Mettapedia.GSLT.LanguageDef.NativeControlCursor
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
+public import Mettapedia.GSLT.LanguageDef.NativeControlCursor
 
 /-!
 # Retained structural matching work
@@ -16,6 +18,9 @@ This is one-way finite matching, not CeTTa's bidirectional, cyclic or
 epoch-aware unifier. Arena ownership, source revisions and the implementations
 of those primitives remain separate correspondence obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.CellProposals
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Execution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.CellProposals
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Execution
 
 /-!
 # Finite proposal data for the actual checked-cell step
@@ -10,6 +12,9 @@ occurs at several output positions. Successful decoding yields a canonical
 firing. Every raw firing has such a packet with the same admission and result.
 This is a local executable presentation; the ambient interface stays general.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -67,7 +72,7 @@ def decode? {edges : List (Edge Key)} (code : OutputCode edges) : Option (Firing
 /-- Unused total-function values are erased by an actual finite decoder. -/
 theorem decode_outputCode {edges : List (Edge Key)} (firing : Firing edges) :
     decode? (outputCode firing) = some (normalize firing) := by
-  rw [decode?, if_pos (unpack_outputCode firing)]
+  rw [decode?, ite_eq_left (unpack_outputCode firing)]
   exact congrArg some ((normalize_eq_iff_code_eq _ _).mpr (unpack_outputCode firing))
 
 theorem decode_sound {edges : List (Edge Key)} {code : OutputCode edges} {firing : Firing edges}
@@ -127,7 +132,7 @@ theorem fire_complete (edges : List (Edge Key)) (state : State Key) (firing : Fi
     (normalize firing).candidate at normalized
   change (if CheckedAdmission.eligible (normalize firing).edge state.keys state.values
     (normalize firing).candidate then some (result state (normalize firing)) else none) = _
-  rw [if_pos normalized]
+  rw [ite_eq_left normalized]
   exact congrArg some (result_normalize edges state firing)
 
 theorem successor_iff_packet (edges : List (Edge Key)) (state after : State Key) :

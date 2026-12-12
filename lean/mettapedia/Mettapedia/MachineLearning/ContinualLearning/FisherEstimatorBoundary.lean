@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Fisher-estimator boundaries for continual learning
@@ -26,6 +28,8 @@ outer finite average recovers the dataset formula.  No theorem here identifies
 the empirical or batched quantity with the true Fisher, nor does it turn the
 source's benchmark comparisons into universal performance claims.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

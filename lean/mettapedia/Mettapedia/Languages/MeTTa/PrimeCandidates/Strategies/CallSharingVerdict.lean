@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.CallSharingTournament
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceWitnesses
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.CallSharingTournament
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceWitnesses
 
 /-!
 # Which call-sharing policy is call-time choice
@@ -39,6 +41,8 @@ This module concerns the operational face: the typed judgment does not see the
 sharing policy, and the extensional face sees only the answer lists compared
 here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

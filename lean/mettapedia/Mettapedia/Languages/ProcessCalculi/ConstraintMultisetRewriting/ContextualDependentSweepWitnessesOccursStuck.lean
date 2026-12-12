@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesOccurs
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesOccurs
 
 /-!
 # The unknown of a pattern under a binder of the other side: the kernel statements
@@ -9,6 +11,9 @@ the fragment, without solution, that the family above the mixed family neither c
 
 **Control.** On `λ x. Q x ≐ λ x. Π (y : A). Q x` the family above the mixed family refutes in its first round (`outer_refuted`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

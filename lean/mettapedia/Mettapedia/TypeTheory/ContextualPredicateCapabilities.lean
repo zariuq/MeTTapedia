@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualTypeOperations
-import Mathlib.Order.Heyting.Hom
+module
+
+public import Mettapedia.TypeTheory.ContextualTypeOperations
+public import Mathlib.Order.Heyting.Hom
 
 /-!
 # Local predicate and ordinary proposition capabilities
@@ -15,6 +17,8 @@ term fibre. Its quotation and readout are inverse and natural. These are
 local model capabilities; no raw syntax, derivation soundness, whole
 interpreter compatibility or classifying theorem is a field.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryExposureBridge
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryExposureBridge
 
 /-!
 # Probe of the three collapsing-leaf classifications
@@ -29,6 +31,9 @@ which canonicalization collapses, because the only collapsing application head
 is that colour's own quote constructor, whose role is `.static color` and is
 therefore excluded by the boundary plan's own side condition.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryLeafDichotomyProbe
 

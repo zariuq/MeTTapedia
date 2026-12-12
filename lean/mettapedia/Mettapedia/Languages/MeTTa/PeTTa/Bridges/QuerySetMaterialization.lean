@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.EffectfulQuerySource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedInsertionSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.EffectfulQuerySource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedInsertionSource
 
 /-!
 # Captured-query materialization with source-visible success counts
@@ -14,6 +16,8 @@ choices, including those whose payload was already present. This supplies a
 baseline source phase for collection adapters; it does not identify the phase
 with an extended set-space constructor or a whole temporal-logic driver.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

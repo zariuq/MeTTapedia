@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.FeffermanSaturatedPressureFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.FeffermanSaturatedPressureFrontier
 
 /-!
 # Frozen-Gate Pressure-Seeded Frontier
@@ -11,6 +13,8 @@ modulated by a gate computed from the frozen seed slice:
 Pressure remains identically zero.  This keeps all target-side certificates
 explicit while making the descendant route depend on both live and seeded data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

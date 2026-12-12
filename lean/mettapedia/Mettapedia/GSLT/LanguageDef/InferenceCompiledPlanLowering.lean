@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
-import Mettapedia.GSLT.LanguageDef.CompiledPlanLowering
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanLowering
 
 /-!
 # Lowering admitted calculus languages to compiled plans
@@ -21,6 +23,8 @@ The final theorem composes this recognizer with independent translation
 validation and exact `CGP1` admission: every emitted packet reconstructs the
 meaning obtained from the admitted source definition.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.InferenceCompiledPlanLowering
 

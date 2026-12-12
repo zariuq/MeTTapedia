@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.IndexedOccurrences
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReaction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.IndexedOccurrences
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReaction
 
 /-!
 # The terms, the knowledge and the three rule schemas
@@ -25,6 +27,9 @@ The continuation is an unknown whose meaning is an input body, open in the bound
 former captures it (`Tm.eval` at `input`), so matching binds it exactly, and the bound name is
 consumed by `react`, never by instantiation of the unknown.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

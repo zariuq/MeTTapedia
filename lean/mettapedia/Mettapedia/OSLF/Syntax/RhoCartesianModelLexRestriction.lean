@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CartesianModelLexRestriction
-import Mettapedia.OSLF.Syntax.RhoCartesianModelSetSemantics
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelLexRestriction
+public import Mettapedia.OSLF.Syntax.RhoCartesianModelSetSemantics
 
 /-!
 # Left-exact finite-presentation semantics for authored rho contexts
@@ -9,6 +11,9 @@ context category. Its name and process representations yield left-exact
 semantics; their finite-presentation element diagrams reconstruct them.
 The constant Boolean interpretation remains outside the classified category.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

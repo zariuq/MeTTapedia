@@ -8,9 +8,14 @@ Trusted boundary: none
 Main exports: RootClosedLocalLiveAnswerRelates,
   RootClosedAnswerReady.localLiveAnswer
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootClosedAnswerBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerSourceCatchupBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.BarrierCache
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRootClosedAnswerBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologAnswerSourceCatchupBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.BarrierCache
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologRootClosedLocalLiveBridge
 

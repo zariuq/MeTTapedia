@@ -1,6 +1,8 @@
-import Mettapedia.Computability.FiniteSupportMachine
-import Mettapedia.Computability.StackMachineContextCall
-import Mettapedia.Machines.PrefixMachine
+module
+
+public import Mettapedia.Computability.FiniteSupportMachine
+public import Mettapedia.Computability.StackMachineContextCall
+public import Mettapedia.Machines.PrefixMachine
 
 /-!
 # Finite packages for the actual partial-recursive compiler
@@ -14,6 +16,9 @@ Canonical input/output words are the existing `trList` representation.
 Clean halting is proved at those inputs, not postulated for arbitrary malformed
 stack words. Preparing an input and interpreting an output remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

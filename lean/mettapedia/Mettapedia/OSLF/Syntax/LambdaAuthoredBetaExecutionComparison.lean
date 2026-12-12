@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.LambdaPatternRendering
-import Mettapedia.GSLT.Examples.ScopedLamCongExecution
+module
+
+public import Mettapedia.OSLF.Syntax.LambdaPatternRendering
+public import Mettapedia.GSLT.Examples.ScopedLamCongExecution
 
 /-!
 # The authored beta reduct at arbitrary intrinsic lambda contexts
@@ -10,6 +12,9 @@ body and argument have been supplied as contextual values. Matching those
 values against every possible left-hand side is a separate completeness
 obligation; this theorem concerns the exact reduct interpreter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -26,9 +31,9 @@ open Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.GSLT.Examples.ScopedLamCongExecution
 
-private def termType : TypeExpr := .base "Term"
+def termType : TypeExpr := .base "Term"
 
-private def betaSpec : RuleBindingSpec :=
+def betaSpec : RuleBindingSpec :=
   { dependencies := [("B", [termType]), ("A", [])],
     occurrences :=
       [{ «name» := "B", site := .left, path := [0, 0, 0],

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.MeTTa.DeclarationExecution
-import Mettapedia.Languages.HOLLight.MeTTa.TypeVariables
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.DeclarationExecution
+public import Mettapedia.Languages.HOLLight.MeTTa.TypeVariables
 
 /-!
 # Authored constant definitions in a registered theory context
@@ -10,6 +12,9 @@ and publishes the defining equation. Publication still checks both addresses.
 The logical interpretation uses the existing constant-definition admission;
 an executable theorem-shaped value is never a substitute for its derivation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

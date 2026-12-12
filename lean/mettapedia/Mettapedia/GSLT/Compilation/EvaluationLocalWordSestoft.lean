@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordEquations
-import Mettapedia.GSLT.Control.SestoftBigStep
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordEquations
+public import Mettapedia.GSLT.Control.SestoftBigStep
 
 /-! # Agreement with Sestoft on every lambda input
 
@@ -8,6 +10,9 @@ corresponds to a finite big-step evaluation in the independent equations,
 with the same value and ordered list of guest beta witnesses. The converse
 holds even for open input and reduction beneath a binder.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.SestoftAgreement
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep

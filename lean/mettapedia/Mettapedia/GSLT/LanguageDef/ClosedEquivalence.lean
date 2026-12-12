@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.SemanticCategory
+module
+
+public import Mettapedia.GSLT.LanguageDef.SemanticCategory
 
 /-!
 # The static equivalence on the closed terms of one sort
@@ -20,6 +22,9 @@ proved.  A context that keeps closed terms closed carries an equivalence to an
 equivalence, which is how a chain is built beneath a constructor.  And a
 matched instance of a premise-free equation at the root is one step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

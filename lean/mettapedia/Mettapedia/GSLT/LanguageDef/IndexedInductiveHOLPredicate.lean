@@ -1,12 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLFacts
-import Mettapedia.Logic.HOL.PredicateFixedPoint
-import Mettapedia.Logic.HOL.PolynomialPredicate
-import Mettapedia.Logic.HOL.Semantics.ModelPropertySoundness
-import Mettapedia.Logic.HOL.Semantics.PointedPredicate
-import Mettapedia.Logic.HOL.Semantics.IndexedPolynomialPredicate
-import Mettapedia.TypeTheory.IndexedPolynomialNaturalSlotRepresentation
-import Mettapedia.Logic.HOL.Embedding.RelativizedCarrier
-import Mathlib.Logic.Equiv.Option
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLFacts
+public import Mettapedia.Logic.HOL.PredicateFixedPoint
+public import Mettapedia.Logic.HOL.PolynomialPredicate
+public import Mettapedia.Logic.HOL.Semantics.ModelPropertySoundness
+public import Mettapedia.Logic.HOL.Semantics.PointedPredicate
+public import Mettapedia.Logic.HOL.Semantics.IndexedPolynomialPredicate
+public import Mettapedia.TypeTheory.IndexedPolynomialNaturalSlotRepresentation
+public import Mettapedia.Logic.HOL.Embedding.RelativizedCarrier
+public import Mathlib.Logic.Equiv.Option
 
 /-!
 # Least-predicate interpretation of admitted indexed constructor families
@@ -26,6 +28,9 @@ constructor/child-relation program. Neither supplies a native constructor defini
 monotonicity/recursion certificates remains a separate obligation. Registered
 nested-container extensions are not added to this first-order admission route.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.IndexedInductive.HOLFacts.PredicateInterpretation
@@ -664,7 +669,7 @@ theorem natural_absent_tree_refused :
   absent_tree_not_member IndexedInductiveNatVec.Natural.polynomial naturalPositions PUnit.unit ()
 
 
-private abbrev naturalPolynomial := IndexedInductiveNatVec.Natural.polynomial
+abbrev naturalPolynomial := IndexedInductiveNatVec.Natural.polynomial
 
 def zeroShape : naturalPolynomial.Shape PUnit.unit () := by
   refine ⟨⟨0, by decide⟩, ?_⟩

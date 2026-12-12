@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ProducerReadCapture
+module
+
+public import Mettapedia.Machines.ProducerReadCapture
 
 /-!+# Inline and spilled producer-read certificates
 
@@ -8,6 +10,8 @@ Hash entries are represented by an association list; probing, native byte
 layout and allocation are separate implementation obligations. The capacity
 transition accounts for retained spare slots across rounds.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Policies
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Policies
 
 /-!
 # The grain of a location decides what is a wave
@@ -25,6 +27,9 @@ development applies to both readings.
   the wave policy reports the conflict (`AddOnly.kind_grain_readers_conflict`):
   the answers they gave from the snapshot are not the answers of any serial run.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

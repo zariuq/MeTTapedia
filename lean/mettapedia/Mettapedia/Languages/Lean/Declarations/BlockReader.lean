@@ -1,4 +1,11 @@
-import Mettapedia.Languages.Lean.Declarations.Reader
+module
+
+public import Mettapedia.Languages.Lean.Declarations.Reader
+public import Mettapedia.Languages.Lean.Declarations.BlockReading
+public meta import Mettapedia.Languages.Lean.Declarations.Reader
+public meta import Mettapedia.Languages.Lean.Declarations.BlockReading
+
+public meta section
 
 /-!
 # Mutual and registered-list members read from Lean recursors
@@ -18,44 +25,6 @@ namespace Mettapedia.Languages.Lean.Declarations
 
 open _root_.Lean _root_.Lean.Meta _root_.Lean.Elab
 
-structure BlockMember where
-  tag : Nat
-  source : STerm
-  reading : Reading
-  nested : Bool
-  deriving Repr
-
-structure ConstructorOrigin where
-  identifier : String
-  member : Nat
-  source : String
-  arguments : List STerm
-  deriving Repr
-
-structure BlockRecursor where
-  source : String
-  resultMember : Nat
-  motives : List Nat
-  minors : List String
-  kRule : Bool
-  deriving Repr
-
-structure BlockReading where
-  name : String
-  members : List BlockMember
-  origins : List ConstructorOrigin
-  recursors : List BlockRecursor
-  deriving Repr
-
-inductive BlockRefusal where
-  | family (reason : Refusal)
-  | malformedRecursor (name : String)
-  | unknownContainer (owner container : String)
-  | indexedNestedMember (owner : String)
-  | nonUniformParameters (owner : String)
-  | unknownMinor (recursor constructor : String)
-  deriving Repr
-
 abbrev BlockReadM := ExceptT BlockRefusal MetaM
 
 def BlockReadM.family {α : Type} (action : ReadM α) : BlockReadM α := do
@@ -67,9 +36,6 @@ def BlockReadM.readFamily (name : Name) : BlockReadM Reading := do
   match ← readFamilyShape name true with
   | .ok reading => return reading
   | .error reason => throwThe BlockRefusal (.family reason)
-
-def appliedFamily (family : SFamily) : STerm :=
-  family.parameters.foldl (fun term parameter => .app term (.name parameter.name)) (.name family.name)
 
 def readInstantiatedConstructor (known : Names) (taken : List String)
     (identifier : String) (application : Expr) :
@@ -178,3 +144,5 @@ elab "lean_block% " id:ident : term => do
   | .error reason => throwError "lean_block%: {name}: {repr reason}"
 
 end Mettapedia.Languages.Lean.Declarations
+
+end

@@ -1,6 +1,8 @@
-import Mettapedia.Computability.FramedWordDecoding
-import Mettapedia.Computability.StackMachineComposition
-import Mettapedia.Computability.WordEqualityMachine
+module
+
+public import Mettapedia.Computability.FramedWordDecoding
+public import Mettapedia.Computability.StackMachineComposition
+public import Mettapedia.Computability.WordEqualityMachine
 
 /-!
 # Physical pairing of two ordered framed streams
@@ -10,6 +12,8 @@ of the first stream is paired with the corresponding field of the second.
 The result retains empty fields, order and repeated occurrences. A missing
 success tag or unequal field count refuses and clears the entire work arena.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Computability.FramedWordPairing

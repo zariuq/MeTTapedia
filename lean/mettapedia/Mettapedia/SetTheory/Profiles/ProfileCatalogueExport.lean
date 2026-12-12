@@ -1,6 +1,15 @@
-import Mettapedia.SetTheory.Profiles.ProfileCatalogue
-import Mettapedia.SetTheory.Profiles.ProfileChoiceHost
-import Mettapedia.Logic.KernelFoundationManifest
+module
+
+public import Mettapedia.SetTheory.Profiles.ProfileCatalogue
+public import Mettapedia.SetTheory.Profiles.ProfileChoiceHost
+public import Mettapedia.Logic.KernelFoundationManifest
+public import Lean.Environment
+public meta import Mettapedia.SetTheory.Profiles.ProfileCatalogue
+public meta import Mettapedia.SetTheory.Profiles.ProfileChoiceHost
+public meta import Mettapedia.Logic.KernelFoundationManifest
+public meta import Lean.Environment
+
+public meta section
 
 /-!
 # Inspectable catalogue export
@@ -50,7 +59,7 @@ def profileJson (profile : Profile) : Json := Json.mkObj [
 
 private def quote (value : String) : String := (Json.str value).compress
 
-private def node (head : String) (fields : List String) : String :=
+def node (head : String) (fields : List String) : String :=
   "(" ++ String.intercalate " " (head :: fields) ++ ")"
 
 def sourceMetta (source : Source) : String :=
@@ -146,9 +155,10 @@ def emitCatalogue : CommandElabM Unit := do
   let checking ← liftTermElabM checkingEnvironment
   let names := (localReferences ++ finiteFragmentReferences).eraseDups
   let audited ← liftTermElabM do
+    let env ← getEnv
     names.mapM fun name => do
       let info ← getConstInfo name
-      unless hasCheckedBody info do
+      unless hasCheckedBody env info do
         throwError "catalogue reference {name} does not have a safe checked body"
       let dependencies ← collectAxioms name
       if dependencies.contains ``sorryAx then
@@ -178,3 +188,5 @@ syntax (name := profileCatalogueCommand) "#profile_catalogue" : command
 def elabProfileCatalogue : CommandElab := fun _ => emitCatalogue
 
 end Mettapedia.SetTheory.Profiles.ProfileCatalogueExport
+
+end

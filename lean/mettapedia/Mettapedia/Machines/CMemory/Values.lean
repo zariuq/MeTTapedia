@@ -1,4 +1,6 @@
-import Mettapedia.Machines.CMemory.Assertions
+module
+
+public import Mettapedia.Machines.CMemory.Assertions
 
 /-!
 # Scalar values of the admitted C fragment and typed loads
@@ -24,6 +26,8 @@ character aliasing nor implicit integer promotions.
   every state in which the cell holds that pointer
   (`Controls.loadU32_of_pointer_undefined`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

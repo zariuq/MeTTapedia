@@ -1,6 +1,44 @@
-import Mettapedia.GSLT.Compilation.Hosting.Nested.WorldFirings
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Hosting
+module
 
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.WorldFirings
+import all Mettapedia.GSLT.Compilation.Hosting.Nested.WorldFirings
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Hosting
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Hosting
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Data.Multiset.Defs
+import all Mettapedia.GSLT.Compilation.Hosting.Nested.WorldInvariants
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Effective
+import all Mettapedia.GSLT.Compilation.Hosting.Nested.WorldReadback
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationGuardedSums
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Locality
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Characterization
+import all Mettapedia.GSLT.Compilation.Hosting.Nested.Realization
+import all Mettapedia.GSLT.Compilation.Hosting.Nested.WorldProcesses
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationMultisets
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationPresentations
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Substitution
+import all Mettapedia.Languages.ProcessCalculi.Ambient.EncodingReacts
+import all Mettapedia.Languages.ProcessCalculi.Ambient.EncodingTyped
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ProgramAdequacy
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.CheckAccepts
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.Rewriting
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Union
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Permissions
 /-!
 # Heating nested worlds
 
@@ -15,6 +53,9 @@ firing is silent: the state shows the same source state and the potential falls,
   bag of a sound state has no tail, so it splits, and a restriction issues a name neither public nor issued.
 * **Heating ends** (`heat_all`): silent firings reach a heated state related to the same source state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

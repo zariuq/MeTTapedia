@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.SettledCreditClosedForm
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.PreconditionedBranchStableContraction
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.SettledCreditClosedForm
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.PreconditionedBranchStableContraction
 
 /-!
 # Nondimensional predictive-coding settling schedules
@@ -17,6 +19,9 @@ staged AC experiments.  The AC registration preserves
 `1 - (1 - precision * rate)^sweeps`; consequently neither the finite endpoint
 nor the finite credit is invariant across those stages.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

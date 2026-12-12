@@ -1,7 +1,9 @@
-import Mettapedia.Data.List.OptionMapM
-import Mettapedia.Machines.TIsa.NativeImage
-import Mettapedia.Machines.TIsa.X86Execution
-import Mettapedia.Machines.TIsa.X86StateFrame
+module
+
+public import Mettapedia.Data.List.OptionMapM
+public import Mettapedia.Machines.TIsa.NativeImage
+public import Mettapedia.Machines.TIsa.X86Execution
+public import Mettapedia.Machines.TIsa.X86StateFrame
 
 /-!
 # Native code-byte placement in the actual Sail memory map
@@ -12,6 +14,9 @@ the existing codeLoaded predicate after signed-address rebasing. It assumes
 no instruction execution or compiler correctness. Installing executable
 memory and the external ABI remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -67,10 +72,10 @@ theorem code_of_read_range (state : State) (base : Int) (view : View) (offset : 
 
 namespace Controls
 
-private def state : State :=
+def state : State :=
   ⟨∅, (), ((∅ : Std.ExtHashMap Nat Byte).insert 4096 (0x4c#8)).insert 4097 (0x8b#8), (), 0, #[]⟩
 
-private def view : View :=
+def view : View :=
   ⟨2, fun index => match index with | 0 => some (0x4c#8) | 1 => some (0x8b#8) | _ => none⟩
 
 theorem correct_base : Placed state 4096 view := by
@@ -93,7 +98,7 @@ theorem shifted_base_refused : ¬Placed state 4097 view := by
   have wrong := placed 0 (0x4c#8) rfl
   simp [state, X86Execution.address] at wrong
 
-private def changed : View :=
+def changed : View :=
   ⟨2, fun index => match index with | 0 => some (0x4c#8) | 1 => some (0x8a#8) | _ => none⟩
 
 theorem changed_byte_refused : ¬Placed state 4096 changed := by
@@ -101,7 +106,7 @@ theorem changed_byte_refused : ¬Placed state 4096 changed := by
   have wrong := placed 1 (0x8a#8) rfl
   simp [state, X86Execution.address] at wrong
 
-private def afterData : State := { state with mem := state.mem.insert 8192 (42#8) }
+def afterData : State := { state with mem := state.mem.insert 8192 (42#8) }
 
 private theorem data_frame : X86StateFrame.Frame ∅ {8192} state afterData where
   registers _ _ := rfl
@@ -127,7 +132,7 @@ theorem disjoint_data_write_preserves_image : Placed afterData 4096 view := by
     | zero => change (4097 : Nat) ∉ ({8192} : Finset Nat); decide
     | succ index => cases present
 
-private def afterTail : State := { state with mem := state.mem.insert 4097 (0x8a#8) }
+def afterTail : State := { state with mem := state.mem.insert 4097 (0x8a#8) }
 
 theorem leaf_byte_preserved : afterTail.mem.get? 4096 = some (0x4c#8) := by
   simp [afterTail, state, Std.ExtHashMap.getElem_insert]

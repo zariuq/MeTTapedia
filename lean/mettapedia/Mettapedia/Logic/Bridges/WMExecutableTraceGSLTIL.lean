@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Bridges.WMNativeExecutionTraceGSLTIL
-import Mettapedia.OSLF.Framework.WMCalculusExecutableTrace
+module
+
+public import Mettapedia.Logic.Bridges.WMNativeExecutionTraceGSLTIL
+public import Mettapedia.OSLF.Framework.WMCalculusExecutableTrace
 
 /-!
 # Premise-aware WM execution receipts in GSLT-IL
@@ -11,6 +13,9 @@ agrees with the typed-event chain and with the extensional capability chain;
 the proof-relevant evidence fibres are not asserted to be equivalent.
 -/
 
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

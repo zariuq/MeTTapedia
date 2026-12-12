@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.Parsing.LanguageDefScalarSyntax
+module
+
+public import Mettapedia.GSLT.Parsing.LanguageDefScalarSyntax
 
 /-! Printing retained source derivations uses their authored production
 occurrences, decoded terminals and lexical leaves. It does not look up or
 slice the input text. Equal constructor labels need not select the same row.
 The full-span law preserves literal spelling, comments and Unicode scalars.
 Constructing a source derivation from a semantic program is a separate task. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

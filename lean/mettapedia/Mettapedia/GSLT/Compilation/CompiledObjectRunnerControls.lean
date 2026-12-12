@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.CompiledObjectRunner
-import Mettapedia.GSLT.Compilation.AuthoredPiObservations
-import Mettapedia.GSLT.Compilation.FiniteInference.RetryProcess
+module
+
+public import Mettapedia.GSLT.Compilation.CompiledObjectRunner
+public import Mettapedia.GSLT.Compilation.AuthoredPiObservations
+public import Mettapedia.GSLT.Compilation.FiniteInference.RetryProcess
 
 /-! # Authored π exchange and closed reachability on a finite process
 
@@ -8,6 +10,9 @@ The π query returns the swapped intermediate before the next query
 returns its communication result. In the retry graph the trap has one
 self-successor. Finishing that query certifies the absence of arrival.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.CompiledObjectRunner.Controls
@@ -44,7 +49,7 @@ theorem pi_exchange_then_comm :
 namespace Retry
 open FiniteInference.RetryProcess (language object verified)
 
-private theorem lowered : (EquationRules.clausesOf language []).toOption.isSome = true := by
+theorem lowered : (EquationRules.clausesOf language []).toOption.isSome = true := by
   obtain ⟨_,ok,_,_⟩ := verified
   simp [ok,Except.toOption]
 

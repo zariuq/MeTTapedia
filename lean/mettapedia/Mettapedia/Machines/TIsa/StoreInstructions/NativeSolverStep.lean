@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSolverImage
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaFloor
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSolverImage
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaFloor
 
 /-!
 # One fetched transition of the packed finite unifier
@@ -8,6 +10,9 @@ The boundaries of the emitted loop represent working,
 solved, and inconsistent states. The load-time and capacity
 exits are separate from both logical forms of inconsistency.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

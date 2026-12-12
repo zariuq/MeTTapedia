@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.Soundness
-import Mettapedia.Logic.HOL.Semantics.ModelProperties
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkin
+module
+
+public import Mettapedia.Logic.HOL.Soundness
+public import Mettapedia.Logic.HOL.Semantics.ModelProperties
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkin
 
 /-!
 # Certificate replay as a higher-order theory
@@ -60,6 +62,8 @@ clauses do not derive soundness.
 Standard models over concrete certificate types are given where those types
 are defined.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

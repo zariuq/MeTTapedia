@@ -9,42 +9,10 @@ from pathlib import Path
 import re
 import sys
 
-from freeze_lean_imports import stamp
+from lean_lake_trace import read_input_trace
 
 
 IMPORT_FACET = re.compile(r"^(.+):(importAllArts|importArts(?: \(meta\))?)$")
-OLEAN_OUTPUT = re.compile(r"^[0-9a-f]{16}\.olean$")
-
-
-def trace_inputs(items):
-    for label, value in items:
-        if isinstance(value, list):
-            yield from trace_inputs(value)
-        else:
-            yield label, value
-
-
-def read_input_trace(path, expected):
-    trace_path = path.with_suffix(".trace")
-    stamp_path = path.with_suffix(".olean.hash")
-    try:
-        if stamp(path) != expected:
-            return "displaced", ()
-        trace_identity = stamp(trace_path)
-        stamp_identity = stamp(stamp_path)
-        with trace_path.open() as stream:
-            trace = json.load(stream)
-        outputs = trace.get("outputs", {}).get("o", [])
-        output_hash = stamp_path.read_text().strip()
-        if not outputs or not OLEAN_OUTPUT.fullmatch(outputs[0]) or outputs[0] != output_hash + ".olean":
-            return "unlinked_trace", ()
-        inputs = tuple(trace_inputs(trace.get("inputs", [])))
-        if (stamp(path) != expected or stamp(trace_path) != trace_identity
-                or stamp(stamp_path) != stamp_identity):
-            return "displaced", ()
-    except (OSError, ValueError, TypeError, AttributeError, KeyError):
-        return "unavailable_trace", ()
-    return "matched_trace", inputs
 
 
 def audit(manifest):

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.VibeITP.Native.JITGuards
+module
+
+public import Mettapedia.Languages.VibeITP.Native.JITGuards
 
 /-!
 The four-literal native request guard and unsigned result length, projected to
@@ -6,6 +8,8 @@ the independent guarded execution rule. This is the record-content guard;
 live record reads, theorem ownership and execution-scope membership are
 separate obligations of the native function bridge.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

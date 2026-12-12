@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.InternalConjunctiveOrderComparison
-import Mettapedia.CategoryTheory.InternalPredicateLogicalUniqueness
+module
+
+public import Mettapedia.CategoryTheory.InternalConjunctiveOrderComparison
+public import Mettapedia.CategoryTheory.InternalPredicateLogicalUniqueness
 
 /-!
 # Implication preservation from finite-limit predicate maps
@@ -10,6 +12,8 @@ operation with an independently qualified target operation. Both supplied
 inputs and arbitrary context substitution are retained. No exponential
 preservation or implication-preservation field is required.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

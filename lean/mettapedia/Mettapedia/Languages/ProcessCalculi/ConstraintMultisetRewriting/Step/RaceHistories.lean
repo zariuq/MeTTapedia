@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceRecords
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceRecords
 
 /-!
 # Records that carry makes: history-preserving identity from records
@@ -42,6 +44,8 @@ They are not isomorphisms of the records themselves: a matched pair can differ i
 entry a firing took from, as long as the transitive closure agrees. That control, and two runs that
 the choice escape identifies and the extended record separates, are in `RaceHistoriesControls`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

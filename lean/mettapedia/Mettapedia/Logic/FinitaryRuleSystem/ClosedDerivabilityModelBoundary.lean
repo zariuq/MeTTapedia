@@ -1,4 +1,6 @@
-import Mettapedia.Logic.FinitaryRuleSystem.RuleHomomorphism
+module
+
+public import Mettapedia.Logic.FinitaryRuleSystem.RuleHomomorphism
 
 /-!
 # Closed derivability does not determine local model transport
@@ -14,6 +16,8 @@ The adversarial control adds one latent rule with an underivable premise.  The
 source and target still have exactly the same closed theorems (none), while a
 target model fails to validate the latent source rule.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

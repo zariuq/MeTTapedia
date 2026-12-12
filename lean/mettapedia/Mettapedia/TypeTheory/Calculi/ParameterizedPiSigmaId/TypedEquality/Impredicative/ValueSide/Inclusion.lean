@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Families
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Families
 
 /-!
 # Structural inclusion of types on the value side
@@ -22,6 +24,8 @@ type is hereditarily total, or the included type is a dependent function type
 too, with a domain of one pack and with included codomains. A type included
 structurally above a universe is itself a universe (`SLe.univ_left`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

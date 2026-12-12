@@ -1,8 +1,11 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.TemporalEquilibrium
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.TemporalEquilibrium
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Tactic
 
 /-!
 # Equilibrium-propagation finite-nudge and finite-settling budgets
@@ -33,6 +36,8 @@ The source theorem assumes exact equilibria and takes a zero-nudge limit.
 Finite-radius and finite-settling guarantees below are additional results for
 the declared scalar family; they are not attributed to the source theorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.EquilibriumPropagationErrorBudget
 

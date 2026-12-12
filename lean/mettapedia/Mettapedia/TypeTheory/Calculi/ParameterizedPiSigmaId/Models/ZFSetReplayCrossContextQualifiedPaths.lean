@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedBetaPath
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedBetaPath
 
 /-!
 # Comparing qualified computations in different valid contexts
@@ -8,6 +10,8 @@ types, and typing trees. If both reach the same structurally interpreted
 expression, their values agree wherever both context predicates admit the
 environment. Neither predicate is silently identified with the other.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordGuardExecution
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordGuardExecution
 
 /-! # The physical beta discriminator, debit and pending row
 
@@ -7,6 +9,9 @@ A zero allowance publishes the uncontracted redex. The positive transfer
 joins an answer to the very same subject, debits one, keeps the current
 stack and prepends the original subject to the history.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.RootExecution
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

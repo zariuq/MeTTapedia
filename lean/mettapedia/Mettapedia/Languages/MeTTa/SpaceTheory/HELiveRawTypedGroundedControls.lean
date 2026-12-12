@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawGroundedEvaluation
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquation
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReadReuse
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawGroundedEvaluation
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquation
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawReadReuse
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
+-- cbv reduces Nat.repr in TypeReadSupply.freeSuffix
+import all Init.Data.Repr
 
 /-!
 # The grounded reply checks its range in the reached named space
@@ -10,6 +14,8 @@ A producer changes which imported type assignment is visible, then
 emits a value. The current space does not share that assignment.
 Only the selected space after the producer admits the value.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2500
@@ -38,77 +44,121 @@ open HELiveRawBodies
 open ScheduledAlternatives (Source SourceStep)
 open HEImportedSymbolTypes.Examples (afterOneEdit editVersion edit_is_versioning)
 
-private def hook : GroundedValue := .custom "Executor" "install-then-emit"
-private def good : Atom := .symbol "Ready"
-private def bad : Atom := .symbol "Stale"
-private def emitted : Value := .symbol "ticket"
-private def invocation : Value := .expression .active [.grounded hook]
-private def call : Call := ⟨invocation,good,[],[],[]⟩
-private def payload (selected : Bool) : GroundedValue := .custom "Space" (if selected then "named" else "current")
-private def declarations (world : Nat) (space : Bool) : Space :=
+protected def hook : GroundedValue := .custom "Executor" "install-then-emit"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (hook)
+protected def good : Atom := .symbol "Ready"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (good)
+protected def bad : Atom := .symbol "Stale"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (bad)
+protected def emitted : Value := .symbol "ticket"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (emitted)
+protected def invocation : Value := .expression .active [.grounded hook]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (invocation)
+protected def call : Call := ⟨invocation,good,[],[],[]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (call)
+protected def payload (selected : Bool) : GroundedValue := .custom "Space" (if selected then "named" else "current")
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (payload)
+protected def declarations (world : Nat) (space : Bool) : Space :=
   .ofList [.expression [.symbol ":",emitted.erase,if space && world == 1 then good else bad]]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (declarations)
 
-private def importsAt (world : Nat) (space : Bool) : HEImportedSymbolTypes.Snapshot :=
+protected def importsAt (world : Nat) (space : Bool) : HEImportedSymbolTypes.Snapshot :=
   ⟨⟨⟨Space.empty,[7]⟩,fun origin => if origin = 7 then declarations world space else Space.empty⟩,1⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (importsAt)
 
-private def current (world : Nat) : Cut 1 := if world = 1 then 1 else 0
-private def timeline (space : Bool) := afterOneEdit (importsAt 0 space) (importsAt 1 space)
-private def snapshot (world : Nat) (space : Bool) : HEImportedSymbolTypes.Snapshot := timeline space (current world)
+protected def current (world : Nat) : Cut 1 := if world = 1 then 1 else 0
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (current)
+protected def timeline (space : Bool) := afterOneEdit (importsAt 0 space) (importsAt 1 space)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (timeline)
+protected def snapshot (world : Nat) (space : Bool) : HEImportedSymbolTypes.Snapshot := timeline space (current world)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (snapshot)
 
-private def base : Environment Bool Nat where
+protected def base : Environment Bool Nat where
   view := declarations
   services := {contextPayload := payload, nativeCall := fun _ _ _ _ _ _ _ _ => False}
   dispatch := {executable := fun value => value = .grounded hook, outcome := fun _ _ _ => False}
   lookup := scopedLookup
   equations := fun _ _ _ _ _ => none
   classes := fun _ _ => RawBindingReconciliation.structural
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (base)
 
-private def reply : HERawGroundedInvocation.PrimitiveReply := .ok [(emitted,none)]
-private def executeWord (expected : HERawGroundedInvocation.PrimitiveReply) : HERawGroundedInvocation.ExecuteBindings Bool Nat :=
+protected def reply : HERawGroundedInvocation.PrimitiveReply := .ok [(emitted,none)]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (reply)
+protected def executeWord (expected : HERawGroundedInvocation.PrimitiveReply) : HERawGroundedInvocation.ExecuteBindings Bool Nat :=
   fun space world op args supplied reached =>
     space = true ∧ world = 0 ∧ op = hook ∧ args = [] ∧ supplied = expected ∧ reached = 1
-private def execute := executeWord reply
-private def env := HERawGroundedInvocation.installExecution base execute
-private def signature : SelectedTypePolicy := ⟨.expression [.symbol "->",good],[],good,rfl⟩
-private def site : Site Bool Nat := ⟨0,.head ⟨⟨[],[],.active,.grounded hook,[],good⟩,signature⟩,false,[],[],none,none⟩
-private def source := HEImportedPullControls.source
-private def limits : HEPullRawCast.Limits := ⟨10,10⟩
-private def casts (space : Bool) : CastReads Nat := ⟨TypeSubst,source,limits,fun world => (snapshot world space).read,none⟩
-private def depth := 10
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (executeWord)
+protected def execute := executeWord reply
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (execute)
+protected def env := HERawGroundedInvocation.installExecution base execute
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (env)
+protected def signature : SelectedTypePolicy := ⟨.expression [.symbol "->",good],[],good,rfl⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (signature)
+protected def site : Site Bool Nat := ⟨0,.head ⟨⟨[],[],.active,.grounded hook,[],good⟩,signature⟩,false,[],[],none,none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (site)
+protected def source := HEImportedPullControls.source
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (source)
+protected def limits : HEPullRawCast.Limits := ⟨10,10⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (limits)
+protected def casts (space : Bool) : CastReads Nat := ⟨TypeSubst,source,limits,fun world => (snapshot world space).read,none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (casts)
+protected def depth := 10
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (depth)
 
-private abbrev State := Session Nat Nat
-private abbrev Task := Work Bool Nat
-private abbrev Job := ExpressionCollection.Job Task Atom Answer
-private abbrev Conf := Source State Job Answer
+protected abbrev State := Session Nat Nat
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (State)
+protected abbrev Task := Work Bool Nat
+protected abbrev Job := ExpressionCollection.Job HELiveRawTypedGroundedControls.Task Atom Answer
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (Job)
+protected abbrev Conf := Source State Job Answer
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (Conf)
 private abbrev core := Instruction (Parent := Nat) env .ready casts depth
-private abbrev machine := machineInstruction (Parent := Nat) env .ready casts depth
+protected abbrev machine := machineInstruction (Parent := Nat) env .ready casts depth
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (machine)
 private abbrev Step := SourceStep machine
 private abbrev Path := Relation.ReflTransGen Step
 
-private def start : State := {ambient := 0, names := ⟨[],0⟩, parentScope := fun _ => some []}
-private def entered := enterTypedEvalc env site true start [] call
-private def reached : State := afterGrounded entered.state 1 (.occurrences [(emitted,[])])
-private def rangeFrame := prepareTypedRange (payload true) env.rangeReturnToken start.names [] call
+protected def start : State := {ambient := 0, names := ⟨[],0⟩, parentScope := fun _ => some []}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (start)
+protected def entered := enterTypedEvalc env site true start [] call
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (entered)
+protected def reached : State := afterGrounded entered.state 1 (.occurrences [(emitted,[])])
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (reached)
+protected def rangeFrame := prepareTypedRange (payload true) env.rangeReturnToken start.names [] call
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (rangeFrame)
 private def cursor := rangeFrame.cursor call (payload true) start.sharedScopes.length
-private def args : HERawRangeContinuation.Args := ⟨invocation,emitted,.ofAtom good,payload true⟩
-private def resumption : HERawRangeContinuation.Resumption :=
+protected def args : HERawRangeContinuation.Args := ⟨invocation,emitted,.ofAtom good,payload true⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (args)
+protected def resumption : HERawRangeContinuation.Resumption :=
   ⟨args,rangeFrame.allocation.names.returned,env.rangeReturnToken⟩
-private def layout := resumption.layout rangeFrame.saved.scope rangeFrame.saved.scope
-private def armed := prepareRangeCheck entered.site resumption layout [] reached
-private def rangeState := armed.2
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (resumption)
+protected def layout := resumption.layout rangeFrame.saved.scope rangeFrame.saved.scope
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (layout)
+protected def armed := prepareRangeCheck entered.site resumption layout [] reached
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (armed)
+protected def rangeState := armed.2
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (rangeState)
 private def inRange := entered.site.withSavedScope armed.1.scope
 private def destination : Destination Bool Nat := .range entered.site armed.1.readback
-private def demand := ReturnDemand.ofCall call call.range
-private def rangeDemand : ReturnDemand := {demand with caller := invocation.erase, reduced := invocation, expected := good}
-private def request := rangeDemand.request [] emitted Bindings.empty
-private def plans (world : Nat) (space : Bool) :=
+protected def demand := ReturnDemand.ofCall call call.range
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (demand)
+protected def rangeDemand : ReturnDemand := {HELiveRawTypedGroundedControls.demand with caller := invocation.erase, reduced := invocation, expected := good}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (rangeDemand)
+protected def request := rangeDemand.request [] emitted Bindings.empty
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (request)
+protected def plans (world : Nat) (space : Bool) :=
   (run (snapshot world space).read (HEPullRawCast.plan source limits request 30 rangeState.names)).answer
-private def checked : State := {rangeState with names := (plans 1 true).2}
-private def rejected := Value.ofAtom (mkError emitted.erase (.badType good bad))
-private def pending (state : State) (work : Task) : Conf := ⟨state,[.ordinary work],[]⟩
-private def published : Conf := ⟨checked,[],[.raw (emitted,[])]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (plans)
+protected def checked : State := {rangeState with names := (plans 1 true).2}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (checked)
+protected def rejected := Value.ofAtom (mkError emitted.erase (.badType good bad))
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (rejected)
+protected def pending (state : State) (work : HELiveRawTypedGroundedControls.Task) : Conf := ⟨state,[.ordinary work],[]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (pending)
+protected def published : Conf := ⟨checked,[],[.raw (emitted,[])]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (published)
 
-private theorem ordinary {before after : State} {work next : Task}
+private theorem ordinary {before after : State} {work next : HELiveRawTypedGroundedControls.Task}
     (event : core work before [.pending next] after) : Step (pending before work) (pending after next) :=
   SourceStep.pop (waiting := []) (past := []) (ExpressionCollection.Instruction.ordinary event)
 
@@ -146,7 +196,7 @@ private theorem to_range :
       change armed.1.afterGuard 0 entered.site demand [] = _
       rw [pending_range_unbounded]
       change some (Work.entry inRange
-        { demand with
+        { HELiveRawTypedGroundedControls.demand with
           caller := invocation.erase
           reduced := invocation
           expected := (Value.ofAtom good).erase } emitted [] destination .primitiveMetta) = _
@@ -198,12 +248,14 @@ theorem the_earlier_world_and_the_current_space_give_the_wrong_range_word :
   constructor <;> apply (HEPullRawCast.read_exact ..).mpr <;>
     exact ⟨30,.exhausted [bad],by cbv,rfl⟩
 
-private def version (space : Bool) := editVersion (importsAt 0 space) (importsAt 1 space)
-private def reuse (space : Bool) : CastReads Nat :=
+protected def version (space : Bool) := editVersion (importsAt 0 space) (importsAt 1 space)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (version)
+protected def reuse (space : Bool) : CastReads Nat :=
   CastReads.versioned source limits (fun cut => (timeline space cut).read) current id (version space)
     (edit_is_versioning (importsAt 0 space) (importsAt 1 space))
     (fun world plan => some (RetainedDecision.save (fun cut => (timeline space cut).read) id (version space)
       plan (earlier := 0) (Fin.zero_le (current world))))
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (reuse)
 
 theorem a_reached_import_edit_recomputes_the_range_and_preserves_publication :
     let plan := HEPullRawCast.plan source limits request 30 rangeState.names
@@ -222,19 +274,24 @@ theorem a_reached_import_edit_recomputes_the_range_and_preserves_publication :
   · rw [observed]
     rfl
 
-private def diagnostic (last : Bool) : Value :=
+protected def diagnostic (last : Bool) : Value :=
   .expression .active [.symbol "Error",.symbol (if last then "second" else "first"),.symbol "failed"]
-private def diagnosticReply : HERawGroundedInvocation.PrimitiveReply :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (diagnostic)
+protected def diagnosticReply : HERawGroundedInvocation.PrimitiveReply :=
   .ok [(diagnostic false,none),(diagnostic true,none)]
-private def diagnosticEnv := HERawGroundedInvocation.installExecution base (executeWord diagnosticReply)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (diagnosticReply)
+protected def diagnosticEnv := HERawGroundedInvocation.installExecution base (executeWord diagnosticReply)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (diagnosticEnv)
 private abbrev diagnosticCore := Instruction (Parent := Nat) diagnosticEnv .ready casts depth
-private abbrev diagnosticMachine := machineInstruction (Parent := Nat) diagnosticEnv .ready casts depth
+protected abbrev diagnosticMachine := machineInstruction (Parent := Nat) diagnosticEnv .ready casts depth
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (diagnosticMachine)
 private abbrev DiagnosticStep := SourceStep diagnosticMachine
 private abbrev DiagnosticPath := Relation.ReflTransGen DiagnosticStep
 
-private def emissionJob (last : Bool) : Task :=
+private def emissionJob (last : Bool) : HELiveRawTypedGroundedControls.Task :=
   .nativeOccurrence entered.site entered.receiver call .materialized .emitted (diagnostic last,[])
-private def diagnosticAnswer (last : Bool) : Answer := .raw (diagnostic last,[])
+protected def diagnosticAnswer (last : Bool) : Answer := .raw (diagnostic last,[])
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (diagnosticAnswer)
 private def diagnosticArgs (last : Bool) : HERawRangeContinuation.Args :=
   ⟨invocation,diagnostic last,.ofAtom good,payload true⟩
 private def diagnosticResumption (last : Bool) : HERawRangeContinuation.Resumption :=
@@ -242,7 +299,7 @@ private def diagnosticResumption (last : Bool) : HERawRangeContinuation.Resumpti
 private def diagnosticLayout (last : Bool) :=
   (diagnosticResumption last).layout rangeFrame.saved.scope rangeFrame.saved.scope
 
-private theorem pending_diagnostic {work next : Task} (waiting : List Job) (past : List Answer)
+private theorem pending_diagnostic {work next : HELiveRawTypedGroundedControls.Task} (waiting : List Job) (past : List Answer)
     (event : diagnosticCore work reached [.pending next] reached) :
     DiagnosticStep ⟨reached,waiting ++ [.ordinary work],past⟩ ⟨reached,waiting ++ [.ordinary next],past⟩ :=
   SourceStep.pop (waiting := waiting) (past := past) (ExpressionCollection.Instruction.ordinary event)
@@ -257,7 +314,7 @@ private theorem one_diagnostic_publishes_through_the_range (last : Bool) (waitin
     have source := Instruction.nativeOccurrence (env := diagnosticEnv) (policy := .ready) (casts := casts) (bounds := depth)
       (site := entered.site) (receiver := entered.receiver) (call := call) (mode := .materialized)
       (provenance := .emitted) (before := reached) (reply := (diagnostic last,[]))
-    simpa only [bare,emissionJob,demand] using source
+    simpa only [bare,emissionJob,HELiveRawTypedGroundedControls.demand] using source
   have received : diagnosticCore (.produced entered.site entered.receiver demand .emitted (diagnostic last) []) reached
       [.pending (.functionValue entered.site demand cursor (diagnostic last) [])] reached :=
     Instruction.emittedValue (by cases last <;> simp [diagnostic,Value.erase,functionHead])
@@ -283,7 +340,8 @@ private theorem one_diagnostic_publishes_through_the_range (last : Bool) (waitin
     (pending_diagnostic waiting past received)).trans range).trans readback).tail
       (SourceStep.pop (waiting := waiting) (past := past) (ExpressionCollection.Instruction.ordinary returned))
 
-private def bothReports : Conf := ⟨reached,[],[diagnosticAnswer true,diagnosticAnswer false]⟩
+protected def bothReports : Conf := ⟨reached,[],[diagnosticAnswer true,diagnosticAnswer false]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedGroundedControls (bothReports)
 
 theorem emitted_diagnostics_publish_in_pending_stack_order :
     ∃ (first last : Fired (ScheduledAlternatives.machine Unit diagnosticMachine)) (path : Quiver.Path first last),

@@ -1,4 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionSelection
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionSelection
+public import Mathlib.Data.List.InsertIdx
 
 /-!
 # Retained decision traces for collection allocation
@@ -8,6 +11,8 @@ decision also records whether its selected member was retained. The trace can
 be replayed without repeating search. Erasing traces gives exactly the finite
 allocator, preserving repeated bag answers rather than deduplicating them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -179,6 +184,32 @@ theorem replay_exact (idempotent : Bool) (items values rest : List α)
       (⟨values, rest, decisions⟩ : Allocation α) ∈
         tracedAllocations idempotent decisions.length items :=
   ⟨replay_complete, tracedAllocations_replay⟩
+
+/-- Replaying decisions at fixed positions commutes with mapping the
+input in its given order. -/
+theorem replay_map {β : Type*} (f : α → β) (idempotent : Bool)
+    (items : List α) (decisions : List Decision) :
+    replay idempotent (items.map f) decisions =
+      (replay idempotent items decisions).map (fun (values, rest) => (values.map f, rest.map f)) := by
+  induction decisions generalizing items with
+  | nil => rfl
+  | cons decision decisions ih =>
+      cases found : items[decision.selected]? with
+      | none => simp [replay, found]
+      | some value =>
+          simp only [replay, List.getElem?_map, found, Option.map_some, Option.bind_eq_bind, Option.bind_some]
+          split
+          · rfl
+          · have residual :
+                  (if decision.retained then items.map f else (items.map f).eraseIdx decision.selected) =
+                    (if decision.retained then items else items.eraseIdx decision.selected).map f := by
+                cases decision.retained <;> simp [List.eraseIdx_map]
+            rw [residual, ih]
+            cases replay idempotent (if decision.retained then items else items.eraseIdx decision.selected) decisions with
+            | none => rfl
+            | some result =>
+                cases result
+                rfl
 
 theorem tracedAllocations_length {idempotent : Bool} {count : Nat}
     {items : List α} {allocation : Allocation α}

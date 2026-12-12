@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0Lite.LanguageDef
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.Languages.MM0Lite.LanguageDef
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # MM0-Lite Conformance Checks
@@ -10,6 +12,9 @@ Executable, kernel-checked examples for MM0-Lite:
 - negative: invalid scripts remain non-verified normal forms
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.MM0Lite.Conformance
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -17,30 +22,30 @@ open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.Languages.MM0Lite.LanguageDef
 
-private def atomP : Pattern := .apply "AtomP" []
-private def atomQ : Pattern := .apply "AtomQ" []
-private def atomR : Pattern := .apply "AtomR" []
-private def imp (a b : Pattern) : Pattern := .apply "Implies" [a, b]
+def atomP : Pattern := .apply "AtomP" []
+def atomQ : Pattern := .apply "AtomQ" []
+def atomR : Pattern := .apply "AtomR" []
+def imp (a b : Pattern) : Pattern := .apply "Implies" [a, b]
 
-private def thmImpPQ : Pattern := .apply "ThmImpPQ" []
-private def thmImpQR : Pattern := .apply "ThmImpQR" []
+def thmImpPQ : Pattern := .apply "ThmImpPQ" []
+def thmImpQR : Pattern := .apply "ThmImpQR" []
 
-private def iPush (f : Pattern) : Pattern := .apply "IPush" [f]
-private def iUse (th : Pattern) : Pattern := .apply "IUse" [th]
-private def iMP : Pattern := .apply "IMP" []
-private def iNil : Pattern := .apply "INil" []
-private def iCons (i tail : Pattern) : Pattern := .apply "ICons" [i, tail]
+def iPush (f : Pattern) : Pattern := .apply "IPush" [f]
+def iUse (th : Pattern) : Pattern := .apply "IUse" [th]
+def iMP : Pattern := .apply "IMP" []
+def iNil : Pattern := .apply "INil" []
+def iCons (i tail : Pattern) : Pattern := .apply "ICons" [i, tail]
 
-private def sNil : Pattern := .apply "SNil" []
-private def sCons (f tail : Pattern) : Pattern := .apply "SCons" [f, tail]
+def sNil : Pattern := .apply "SNil" []
+def sCons (f tail : Pattern) : Pattern := .apply "SCons" [f, tail]
 
-private def pending : Pattern := .apply "Pending" []
-private def verified : Pattern := .apply "Verified" []
+def pending : Pattern := .apply "Pending" []
+def verified : Pattern := .apply "Verified" []
 
-private def mkState (prog goal stack out : Pattern) : Pattern :=
+def mkState (prog goal stack out : Pattern) : Pattern :=
   .apply "MMState" [prog, goal, stack, out]
 
-private def theoremTable : List (Pattern × Pattern) :=
+def theoremTable : List (Pattern × Pattern) :=
   [ (thmImpPQ, imp atomP atomQ)
   , (thmImpQR, imp atomQ atomR)
   ]
@@ -66,17 +71,17 @@ inductive Derivable (Γ : List Pattern) : Pattern → Prop where
   | byMP {a b : Pattern} :
       Derivable Γ (imp a b) → Derivable Γ a → Derivable Γ b
 
-private def runMM0 (prog goal stack out : Pattern) (fuel : Nat := 16) : Pattern :=
+def runMM0 (prog goal stack out : Pattern) (fuel : Nat := 16) : Pattern :=
   normalizeFirstUsing mm0RelEnv mm0Lite 1 fuel
     (mkState prog goal stack out)
 
-private def progPushUseMp : Pattern :=
+def progPushUseMp : Pattern :=
   iCons (iPush atomP) (iCons (iUse thmImpPQ) (iCons iMP iNil))
 
-private def progPushQ : Pattern :=
+def progPushQ : Pattern :=
   iCons (iPush atomQ) iNil
 
-private def progUseImpPQ : Pattern :=
+def progUseImpPQ : Pattern :=
   iCons (iUse thmImpPQ) iNil
 
 set_option maxRecDepth 4096 in

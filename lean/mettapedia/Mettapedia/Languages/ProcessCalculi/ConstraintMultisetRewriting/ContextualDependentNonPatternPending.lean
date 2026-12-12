@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentFiringControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentFiringControls
 
 /-!
 # The non-pattern store `F x x ≐ Id T y x` is unsolvable, and no solver ever solves it
@@ -19,6 +21,9 @@ clash; the conversion scan cannot discharge an unsolvable equation; neither side
 the dispatcher never fires; `F` mentions `T`, so exchange never applies; and two declarations are
 too few to rotate. **The store is pending (suspended) at every budget** (`repeated_pending`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

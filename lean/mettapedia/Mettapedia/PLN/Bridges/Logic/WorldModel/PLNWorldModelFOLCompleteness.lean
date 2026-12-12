@@ -1,9 +1,11 @@
-import Mathlib.Data.Multiset.AddSub
-import Mathlib.Data.Multiset.Count
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelFOL
-import Mettapedia.PLN.WorldModel.WorldModelCalculus
-import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelCategoricalBridge
-import Foundation.FirstOrder.Completeness.Completeness
+module
+
+public import Mathlib.Data.Multiset.AddSub
+public import Mathlib.Data.Multiset.Count
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelFOL
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
+public import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelCategoricalBridge
+public import Foundation.FirstOrder.Completeness.Completeness
 
 /-!
 # FOL WM Consequence/Completeness Bridge from Foundation Consequence
@@ -20,6 +22,8 @@ equivalence over `T`-models:
 `(T ⊢ (φ ➝ ψ)) ↔ singletonStrengthLEOn folSatisfies (fun S => S ⊧* T) φ ψ`.
 It is not a global completeness theorem for generic WM judgments.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelFOLCompleteness
 

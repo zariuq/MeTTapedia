@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.BagEquationDecision.SourceMatching
-import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NativeAuthoring
+module
+
+public import Mettapedia.GSLT.LanguageDef.BagEquationDecision.SourceMatching
+public import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NativeAuthoring
+
+@[expose] public section
 
 /-! Complete retained producer state, including typed focuses, full authored
 rows, allocation accounts and dependent continuations. -/
@@ -19,11 +23,11 @@ open RecursiveView Retained
 open InferenceCettaWire (encodePattern decodePattern encodeBinder decodeBinder encodeRest decodeRest)
 open InferenceCettaWire.AuthoredRule InferenceCettaWire.ContextObservation
 
-private def natural? : Term → Option Nat
+def natural? : Term → Option Nat
   | .natural value => some value
   | _ => none
 
-private def string? : Term → Option String
+def string? : Term → Option String
   | .string value => some value
   | _ => none
 
@@ -39,7 +43,7 @@ private def string? : Term → Option String
     decodeList string? (encodeList .string values) = some values :=
   decodeList_encodeList string? .string string_roundtrip values
 
-private def optional? {α : Type} (read : Term → Option α) : Term → Option (Option α)
+def optional? {α : Type} (read : Term → Option α) : Term → Option (Option α)
   | .symbol "None" => some none
   | .application "Some" [value] => (read value).map some
   | _ => none
@@ -293,11 +297,11 @@ def cursor? : Term → Option GroupedCursor.State
   cases value
   simp [cursorTerm, cursor?, decodeList_encodeList]
 
-private def kindTerm : Kind → Term
+def kindTerm : Kind → Term
   | .spelling => .symbol "ViewSpellingKind"
   | .children => .symbol "ViewChildrenKind"
 
-private def kind? : Term → Option Kind
+def kind? : Term → Option Kind
   | .symbol "ViewSpellingKind" => some .spelling
   | .symbol "ViewChildrenKind" => some .children
   | _ => none
@@ -422,3 +426,5 @@ theorem constructor_representation_is_retained (row : GrammarRule) :
 #print axioms continuation_refuses_wrong_done
 
 end Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.RetainedWire
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.NeutralSubstitution
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.HeadFormControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.NeutralSubstitution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.HeadFormControls
 
 /-!
 # Substituting neutral terms: a head-form inspection creates a redex
@@ -12,6 +14,9 @@ steps to `d`. So substituting neutral terms creates a weak-head redex in that
 package (`headForm_not_neutralReflecting`), whose type case inspects a head
 form rather than a constructor form.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

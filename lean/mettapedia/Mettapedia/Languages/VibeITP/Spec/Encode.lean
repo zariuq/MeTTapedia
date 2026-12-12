@@ -1,4 +1,6 @@
-import Mettapedia.Languages.VibeITP.Spec.Instr
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.Instr
 
 /-!
 # Vibe-ITP specification: printing certificates
@@ -7,6 +9,8 @@ The shortest encoding of words and the printing of instructions.  Printing is
 a section of decoding: decoding a printed instruction stream returns it
 (`decodeFile_encodeFile`), provided every operand is a machine word.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

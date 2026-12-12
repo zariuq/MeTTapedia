@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsSeparationConcurrency
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsSeparationSoundness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsSeparationConcurrency
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsSeparationSoundness
 
 /-!
 # Separating examples for separation logic over runs
@@ -43,6 +45,9 @@ On the control signature of `AnnotatedRuns.Controls` (natural-number identities;
   `authority_admits_a_count_outside` (positive count control): owning that region, a count of one
   persistent atom is local beside the same frame.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

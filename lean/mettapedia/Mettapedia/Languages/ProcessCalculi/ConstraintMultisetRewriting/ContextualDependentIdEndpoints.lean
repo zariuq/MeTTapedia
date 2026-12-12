@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationPairEta
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentClassificationPairEta
 
 /-!
 # The occurs check at identity endpoints
@@ -20,6 +22,9 @@ check under abstractions is (`UnderInside`, `underInside_not_equal`): `Î» y. X â
 The **endpoints round** is the pairs round, and when that round is stuck, this occurs check on the
 prepared store with homogeneous twins.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

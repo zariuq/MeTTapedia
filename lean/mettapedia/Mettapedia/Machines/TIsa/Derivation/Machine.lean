@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.Defunctionalized
-import Mettapedia.Machines.BoundedDeterministicRun
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Defunctionalized
+public import Mettapedia.Machines.BoundedDeterministicRun
 
 /-!
 # The abstract machine of the transform calculus
@@ -17,6 +19,8 @@ eighteen transitions; `Derivation.Instructions` reads the instruction set off th
   stuck and never runs for ever; with the existing bounded driver it halts within some fuel
   (`complete_run_bounded`). Its outcome is unique (`outcome_unique`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

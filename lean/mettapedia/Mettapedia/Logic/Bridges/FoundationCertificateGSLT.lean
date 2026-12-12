@@ -1,5 +1,7 @@
-import Foundation.Logic.Entailment
-import Mettapedia.GSLT.LanguageDef.CompletenessSpectrum
+module
+
+public import Foundation.Logic.Entailment
+public import Mettapedia.GSLT.LanguageDef.CompletenessSpectrum
 
 /-!
 # Foundation proof terms as CertificateGSLT authorities
@@ -14,6 +16,9 @@ No executable checker is inferred from an arbitrary Foundation proof type.
 Executable replay enters only after a concrete CertificateGSLT definition and a
 two-sided proof-term translation have been supplied.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Bridges.FoundationCertificateGSLT
 

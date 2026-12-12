@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.PresheafEventCertificates
+module
+
+public import Mettapedia.TypeTheory.PresheafEventCertificates
 
 /-!
 # Scoped contextual events
@@ -8,6 +10,9 @@ membership witness beside its occurrence; all context maps preserve that
 membership. The complete dependent event certificate still reads out the
 original event and its target evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Lean.Declarations.Reader
-import Mettapedia.Languages.Lean.Declarations.QuotientProfile
+module
+
+public import Mettapedia.Languages.Lean.Declarations.Reader
+public import Mettapedia.Languages.Lean.Declarations.QuotientProfile
+public meta import Mettapedia.Languages.Lean.Declarations.Reader
+public meta import Mettapedia.Languages.Lean.Declarations.QuotientProfile
+public meta import Lean.Meta.Constructions.CtorIdx
 
 /-!
 # Lean terms and equations as first-order data, types kept
@@ -69,13 +74,15 @@ back to Lean, refuses nothing the kernel accepts:
   refuse).
 -/
 
+@[expose] public section
+
 open Lean Meta
 
 namespace Mettapedia.Languages.Lean.Declarations
 
 /-- Whether a reading is of syntax alone (Lean back to Lean), which reads every term Lean's kernel
 accepts, rather than a set reading (the default), which reads what the Egal interpretation covers. -/
-def syntaxReading : Lean.Option Bool :=
+meta def syntaxReading : Lean.Option Bool :=
   { name := `mettapedia.leanSyntaxReading, defValue := false }
 
 /-- A universe level: a parameter, a numeral, a successor, a maximum, or an impredicative
@@ -89,7 +96,7 @@ inductive FLevel where
   deriving Repr, BEq, Inhabited
 
 /-- A level as `FLevel`; `none` only for a metavariable. -/
-def FLevel.of? : Level → Option FLevel
+meta def FLevel.of? : Level → Option FLevel
   | .zero => some (.num 0)
   | .param u => some (.param u.toString)
   | .succ l => match FLevel.of? l with
@@ -161,11 +168,11 @@ abbrev FReadM := ExceptT String MetaM
 
 /-- A family's `below` (`List.below`), the structure `brecOn` hands its functional: read as
 itself, not unfolded, so that a reading gives it once for the family. -/
-def isBelowRecursor (env : Environment) (c : Name) : Bool :=
+meta def isBelowRecursor (env : Environment) (c : Name) : Bool :=
   isAuxRecursor env c && (match c with | .str _ "below" => true | _ => false)
 
 /-- Read a term in a context naming its variables. -/
-partial def readTerm (names : Names) (e : Expr) : FReadM FTerm := do
+meta partial def readTerm (names : Names) (e : Expr) : FReadM FTerm := do
   let e := (← instantiateMVars e).consumeMData
   if let .sort u := e then
     if e.isProp then return .prop
@@ -357,7 +364,7 @@ proposition whose head is a structure projection (`a < b` is `LT.lt` at an
 instance) is read as a term reads it, in its proposition form
 (`Nat.le (a + 1) b`): a theorem cited from a proof term then states its
 hypotheses as the definitions that cite it state theirs. -/
-partial def readStatement (names : Names) (e : Expr) (projections : Bool := false) : FReadM FTerm := do
+meta partial def readStatement (names : Names) (e : Expr) (projections : Bool := false) : FReadM FTerm := do
   let e := (← instantiateMVars e).consumeMData
   match e with
   | .forallE binderName domain body _ =>
@@ -388,13 +395,13 @@ partial def readStatement (names : Names) (e : Expr) (projections : Bool := fals
     readTerm names e
 
 /-- The level of `Type u`, when `u` is a parameter or `0`. -/
-def typeLevel? : Level → Option String
+meta def typeLevel? : Level → Option String
   | .succ .zero => some "0"
   | .succ (.param u) => some u.toString
   | _ => none
 
 /-- Read a declaration's actual binders and result type. -/
-def readSignature (type : Expr) : FReadM (List FBinder × FTerm) := do
+meta def readSignature (type : Expr) : FReadM (List FBinder × FTerm) := do
   let go : MetaM (Except String (List FBinder × FTerm)) := forallTelescope type fun xs body => do
     let (names, _) ← nameAll {} [] xs "x"
     ExceptT.run do
@@ -416,7 +423,7 @@ def readSignature (type : Expr) : FReadM (List FBinder × FTerm) := do
 propositions read as statements, so that a proposition given by a definition
 stays as Lean writes it; a proposition whose head is a projection at an
 instance is in its proposition form, as in the definitions that cite it. -/
-def readLemma (type : Expr) : FReadM (List FBinder × FTerm) := do
+meta def readLemma (type : Expr) : FReadM (List FBinder × FTerm) := do
   let go : MetaM (Except String (List FBinder × FTerm)) := forallTelescope type fun xs body => do
     let (names, _) ← nameAll {} [] xs "x"
     ExceptT.run do
@@ -436,7 +443,7 @@ def readLemma (type : Expr) : FReadM (List FBinder × FTerm) := do
 
 /-- Read an equation, optionally at successor-universe instances of its
 actual declaration. The exporter records this specialization explicitly. -/
-def readEquation (thm : Name) (typeProfile : Bool := false) : FReadM FEquation := do
+meta def readEquation (thm : Name) (typeProfile : Bool := false) : FReadM FEquation := do
   let statement ← if typeProfile then pure (← QuotientProfile.typeInstance thm).1
     else pure (← getConstInfo thm).type
   let go : MetaM (Except String FEquation) := forallTelescope statement fun xs body => do
@@ -474,7 +481,7 @@ def readEquation (thm : Name) (typeProfile : Bool := false) : FReadM FEquation :
   ExceptT.mk go
 
 /-- Read a closed term with its type. -/
-def readClosed (e : Expr) : FReadM (FTerm × FTerm) := do
+meta def readClosed (e : Expr) : FReadM (FTerm × FTerm) := do
   return (← readTerm {} e, ← readTerm {} (← inferType e))
 
 /-- Namespaces left out of Egal identifiers: a carried development's own

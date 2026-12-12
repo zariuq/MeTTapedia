@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepPair
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentExactControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNarrowUpdate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepPair
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentExactControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNarrowUpdate
 
 /-!
 # What stands between the conditional decision on exact stores and its hypothesis
@@ -13,6 +15,9 @@ evaluation, and the kernel statement of the stuck run is the one for the family 
 `ContextualDependentEtaDepth.tower_pair_decided_of_uncovered_exact` asks for a reader that the family does not
 have: the narrowing of a declaration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

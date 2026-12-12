@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedNaturalSemantics
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachineRunSegments
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedNaturalSemantics
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachineRunSegments
 
 /-!
 # Source selection and finalization at exact machine boundaries
@@ -13,6 +15,9 @@ missing cells, lost ownership and retry restoration.
 These are boundary laws, not evaluation adequacy assumed as a premise. They
 use no source evaluation derivation and retain arbitrary outer consumer stacks.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

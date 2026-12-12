@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Functions
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Telescopes
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Functions
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Telescopes
 
 /-!
 # Closed constants from their full applications
@@ -18,6 +20,8 @@ A term that computes on the value side to a valid term, and whose realizer
 instances lie in every candidate containing the valid term's instances, is
 valid.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

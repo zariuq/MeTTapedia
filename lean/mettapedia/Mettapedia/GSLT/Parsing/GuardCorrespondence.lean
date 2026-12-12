@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.CompilerCorrespondence
+module
+
+public import Mettapedia.GSLT.Parsing.CompilerCorrespondence
 
 /-!
 # Scannerless syntax-GSLT guard correspondence
@@ -9,6 +11,9 @@ the normalized guard fragment an explicit full-input/start/stop semantics.
 Source and compiled judgments remain distinct, and guard compilation is proved
 in both directions.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.GuardCorrespondence
 
@@ -400,7 +405,7 @@ def SameProductionShape
   left.guards = right.guards ∧
   left.sourceRule = right.sourceRule
 
-private instance sameProductionShapeDecidable
+instance sameProductionShapeDecidable
     (left right : CompiledProduction) :
     Decidable (SameProductionShape left right) := by
   unfold SameProductionShape
@@ -415,7 +420,7 @@ structure PlanCorrespondence (raw emitted : CompiledGrammar) : Prop where
     ∃ rawProduction, rawProduction ∈ raw.productions ∧
       SameProductionShape rawProduction emittedProduction
 
-private def sameProductionShapeBool
+def sameProductionShapeBool
     (left right : CompiledProduction) : Bool :=
   decide (SameProductionShape left right)
 
@@ -623,7 +628,7 @@ structure TerminalCompaction (raw compacted : CompiledGrammar) : Prop where
         rawProduction.sourceRule = compactedProduction.sourceRule ∧
         rawProduction.symbols = rawSymbols
 
-private def forwardTerminalCompactionMatch
+def forwardTerminalCompactionMatch
     (rawProduction compactedProduction : CompiledProduction) : Bool :=
   decide (
     compactedProduction.category = rawProduction.category ∧
@@ -631,7 +636,7 @@ private def forwardTerminalCompactionMatch
     compactedProduction.sourceRule = rawProduction.sourceRule ∧
     rawProduction.symbols ∈ expandSymbols compactedProduction.symbols)
 
-private def backwardTerminalCompactionMatch
+def backwardTerminalCompactionMatch
     (rawProduction compactedProduction : CompiledProduction)
     (rawSymbols : List CompiledSymbol) : Bool :=
   decide (

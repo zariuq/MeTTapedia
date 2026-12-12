@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationLawful
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationLawful
 
 /-!
 # What a reading keeps
@@ -10,6 +12,9 @@ only on these counts (`content_eq`).
 Reading components through two maps that identify the same components and agree on replication keeps the same
 places (`dedupBy_same`), and readings agreeing through one map agree through the other (`content_transfer`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

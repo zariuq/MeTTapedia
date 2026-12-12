@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.Compilation.DerivedEvaluator
+module
+
+public import Mettapedia.GSLT.Compilation.DerivedEvaluator
 
 /-! # The dispatcher's backend choice survives serialization
 
 The module comparison used by the export command also determines which
 backend the dispatcher actually selects, the full sequence of its clauses,
 and any compiler refusal. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DerivedEvaluator
 open Mettapedia.OSLF.MeTTaIL.Syntax

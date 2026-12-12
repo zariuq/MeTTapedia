@@ -1,4 +1,8 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ParametricHenkinWorldBridge
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ParametricHenkinWorldBridge
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ParametricHenkinWorldBridgeRegression
 

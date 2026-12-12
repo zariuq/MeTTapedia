@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelMapReadout
-import Mettapedia.TypeTheory.ContextualLogicalMorphismComposition
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalModelMapReadout
+public import Mettapedia.TypeTheory.ContextualLogicalMorphismComposition
 
 /-!
 # Composition of external dependent model maps
@@ -9,6 +11,9 @@ Their unit and associativity equations follow from the underlying strict
 maps; all other fields express earned local preservation. Successful raw
 readouts retain both intermediate and final supplied sections.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.FirstOrder.GraphSimulation
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTFreeMulticategory
-import Mettapedia.Logic.RuleMulticategoryGraphs
+module
+
+public import Mettapedia.Languages.HOLLight.FirstOrder.GraphSimulation
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTFreeMulticategory
+public import Mettapedia.Logic.RuleMulticategoryGraphs
 
 /-!
 # HOL Light's rule multicategory in its first-order calculus
@@ -25,6 +27,9 @@ The proof-graph translation `GraphSimulation.graphTranslate` realizes the same
 rule images node by node with shared lemmas. Its exact agreement with this
 multifunctor on unfolded graphs is not proved here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.HOLLight.FirstOrder
 

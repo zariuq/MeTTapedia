@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.ParserProfileSemantics
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.Parsing.ParserProfileSemantics
+public import Mathlib.Tactic
 
 /-!
 # Plain-BNF lexical scalar admission
@@ -8,6 +10,8 @@ This module gives the scalar fragment of plain-BNF lexical authorities a
 backend-independent meaning.  The executable PeTTa and C realizations are
 separate objects and require their own preservation and reflection theorems.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfLexicalScalarSemantics
 

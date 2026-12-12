@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.TruncatedNeumannResidual
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.TruncatedNeumannResidual
 
 /-!
 # Phantom-gradient alignment from a finite inverse residual
@@ -27,6 +29,8 @@ alignment condition.
 Source correspondence: Geng et al., *On Training Implicit Models*,
 arXiv:2111.05177, Theorems 1--2 and equations (6), (8), and (14)--(18).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

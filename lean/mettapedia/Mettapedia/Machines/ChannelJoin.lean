@@ -1,12 +1,14 @@
-import Mettapedia.Machines.EventPump
-import Mettapedia.Machines.RevisionedOccurrenceStore
-import Mettapedia.GSLT.Causality.ResourceWaves
-import Mettapedia.GSLT.Causality.ResourceRuns
-import Mettapedia.GSLT.LanguageDef.NativeControlCursor
-import Mettapedia.GSLT.LanguageDef.OperationCostProtocol
-import Mettapedia.Machines.ResourceOwnership
-import Mettapedia.Machines.Cursor.ReadOnlyQuery
-import Mettapedia.GSLT.Contracts.IndexedAuthority
+module
+
+public import Mettapedia.Machines.EventPump
+public import Mettapedia.Machines.RevisionedOccurrenceStore
+public import Mettapedia.GSLT.Causality.ResourceWaves
+public import Mettapedia.GSLT.Causality.ResourceRuns
+public import Mettapedia.GSLT.LanguageDef.NativeControlCursor
+public import Mettapedia.GSLT.LanguageDef.OperationCostProtocol
+public import Mettapedia.Machines.ResourceOwnership
+public import Mettapedia.Machines.Cursor.ReadOnlyQuery
+public import Mettapedia.GSLT.Contracts.IndexedAuthority
 
 /-!
 Adapted from godelclaw/MeTTapedia commit
@@ -28,6 +30,9 @@ particular tuple-space matcher, pattern language or storage implementation.
 
 https://rholang.github.io/docs/rspace-intro/
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Machines.ChannelJoin
 
@@ -1049,10 +1054,10 @@ theorem stale_transaction_refused [DecidableEq StoreId] [DecidableEq Revision]
 
 namespace Controls
 
-private def channel : EventPump.Key := ⟨1, 0, 0⟩
-private def other : EventPump.Key := ⟨2, 0, 0⟩
-private def sourceView : View Nat Nat := ⟨1, 7, [(channel, 42), (channel, 42), (other, 99)]⟩
-private def receiveTwo : Continuation :=
+def channel : EventPump.Key := ⟨1, 0, 0⟩
+def other : EventPump.Key := ⟨2, 0, 0⟩
+def sourceView : View Nat Nat := ⟨1, 7, [(channel, 42), (channel, 42), (other, 99)]⟩
+def receiveTwo : Continuation :=
   ⟨[⟨channel, fun _ => true⟩, ⟨channel, fun _ => true⟩], false⟩
 
 /-- Actual commit and produce preserve equal occurrences, the unconsumed
@@ -1505,16 +1510,16 @@ theorem run_origin_or_spent [DecidableEq StoreId] (requests : List (Finite.Reque
 
 namespace Controls
 
-private def channel : EventPump.Key := ⟨1, 0, 0⟩
-private def other : EventPump.Key := ⟨2, 0, 0⟩
-private def sourceView : View Nat Nat := ⟨1, 7, [(channel, 42), (channel, 42), (other, 99)]⟩
-private def receiver (persistent : Bool) : Continuation := ⟨[⟨channel, fun _ => true⟩], persistent⟩
-private def requests : List (Finite.Request Nat Data × Nat) :=
+def channel : EventPump.Key := ⟨1, 0, 0⟩
+def other : EventPump.Key := ⟨2, 0, 0⟩
+def sourceView : View Nat Nat := ⟨1, 7, [(channel, 42), (channel, 42), (other, 99)]⟩
+def receiver (persistent : Bool) : Continuation := ⟨[⟨channel, fun _ => true⟩], persistent⟩
+def requests : List (Finite.Request Nat Data × Nat) :=
   [((⟨1, 7⟩, [0], [(channel, 42)], 8), 7),
    ((⟨1, 8⟩, [0], [(channel, 42), (channel, 42)], 9), 7),
    ((⟨1, 9⟩, [1], [], 10), 7)]
 
-private def readout (s : State Nat) :
+def readout (s : State Nat) :
     List Nat × List Nat × List (List Nat) × List (Nat × Nat × Nat) × Bool :=
   (s.channel.available.map EventPump.Event.serial, s.channel.spent,
     s.channel.ready.map (fun reaction => reaction.inputs.map EventPump.Event.serial),

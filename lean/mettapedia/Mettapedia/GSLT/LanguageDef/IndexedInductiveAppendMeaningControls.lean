@@ -1,4 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendSourceMeaning
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendSourceMeaning
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendSourceMeaning
+public meta import Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendSourceMeaning
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendMeaning
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendSource
+
+@[expose] public section
 
 /-!
 # Source append computation and representation controls
@@ -79,3 +87,5 @@ theorem all_verdicts : verdicts.all Prod.snd = true := by decide +kernel
 #print axioms all_verdicts
 
 end Mettapedia.GSLT.LanguageDef.IndexedInductive.Guest.AppendMeaningControls
+
+end

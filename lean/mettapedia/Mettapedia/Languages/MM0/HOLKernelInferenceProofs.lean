@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.HOLKernelInferenceRules
-import Mettapedia.Languages.MM0.Kernel.RegularSubstitution
-import Mettapedia.Languages.MM0.HOLKernelBooleanEquality
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelInferenceRules
+public import Mettapedia.Languages.MM0.Kernel.RegularSubstitution
+public import Mettapedia.Languages.MM0.HOLKernelBooleanEquality
 
 /-!
 # Checked logical and equality inference in maintained MM0 HOL
@@ -11,6 +13,8 @@ judgments. Source Boolean equality is joined to the native equivalence
 abbreviation by explicit checked definition conversions. No implicit
 identification of the two presentations is used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

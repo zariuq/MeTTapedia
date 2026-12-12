@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.ClassAwareNativeForestFamilyWitness
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestFamilyWitness
 
 /-!
 # Completeness of finite native-family enumeration
@@ -8,6 +10,9 @@ therefore stated first at the computed child/family data, without requiring
 equality between proof terms.  The decreasing physical prefix order will then
 bound every semantic unfolding by the public node count.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -963,14 +968,14 @@ theorem representationCanary_exact_validation_succeeds :
     validateExactFor representationCanaryInputs = true := by
   decide
 
-private def intermediateCoverageProfile : ParserProfileLayer := {
+def intermediateCoverageProfile : ParserProfileLayer := {
   name := "IntermediateChoiceCoverageCanary"
   startSort := "Value"
   classes := []
   states := []
 }
 
-private def intermediateCoveragePlan : CompiledParserPackPlan := {
+def intermediateCoveragePlan : CompiledParserPackPlan := {
   lexical := {
     profileName := "IntermediateChoiceCoverageCanary"
     startSort := "Value"
@@ -985,13 +990,13 @@ private def intermediateCoveragePlan : CompiledParserPackPlan := {
   structural := []
 }
 
-private def intermediateCoverageInventory : Inventory := {
+def intermediateCoverageInventory : Inventory := {
   symbols := [{ identifier := 5, meaning := "Value" }]
   terminals := [{ identifier := 3, meaning := .char 65 }]
   productions := [{ identifier := 6, meaning := .lexical 0 }]
 }
 
-private def intermediateCoverageView : ForestView := {
+def intermediateCoverageView : ForestView := {
   nodes := [
     {
       kind := .intermediate 6 1
@@ -1062,7 +1067,7 @@ theorem intermediate_choice_exact_validation_succeeds :
   decide
 
 /-- A terminal or epsilon leaf cannot own a productive family choice. -/
-private def leafChoiceCanaryView : ForestView := {
+def leafChoiceCanaryView : ForestView := {
   nodes := [{
     kind := .epsilon
     scalarStart := 0
@@ -1085,7 +1090,7 @@ private def leafChoiceCanaryView : ForestView := {
   byteOffsets := [0]
 }
 
-private def leafChoiceCanaryProfile : ParserProfileLayer := {
+def leafChoiceCanaryProfile : ParserProfileLayer := {
   name := "LeafChoiceCoverageCanary"
   startSort := "Value"
   classes := []

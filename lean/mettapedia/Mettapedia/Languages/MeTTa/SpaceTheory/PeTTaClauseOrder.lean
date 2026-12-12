@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ValuePatternWitness
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaAddressedEquationBranch
-import Mettapedia.Util.StableCandidatePostings
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ValuePatternWitness
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaAddressedEquationBranch
+public import Mettapedia.Util.StableCandidatePostings
 
 /-! # Check a proposed order of stored PeTTa heads once per catalogue
 An inversion matters exactly when one argument vector selects both
@@ -8,6 +10,9 @@ occurrences. A failed check supplies that vector. The observer retains
 the original declarations and bindings, not just printed bodies; the
 entry semantics is the one-way PeTTa value matcher, not guest execution
 of callable patterns or arbitrary open two-way heads. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaClauseOrder
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

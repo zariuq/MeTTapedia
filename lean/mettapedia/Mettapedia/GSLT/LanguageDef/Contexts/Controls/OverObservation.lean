@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Contexts.ImageObservation
-import Mettapedia.GSLT.LanguageDef.Contexts.Structural
-import Mettapedia.GSLT.LanguageDef.Contexts.TypedLabels
-import Mettapedia.GSLT.LanguageDef.Interaction.Controls.ContactMorphisms
+module
+
+public import Mettapedia.GSLT.Contexts.ImageObservation
+public import Mettapedia.GSLT.LanguageDef.Contexts.Structural
+public import Mettapedia.GSLT.LanguageDef.Contexts.TypedLabels
+public import Mettapedia.GSLT.LanguageDef.Interaction.Controls.ContactMorphisms
 
 /-!
 # A target that observes too much
@@ -27,6 +29,9 @@ of the target between images of interfaces see more than the images of the
 source's contexts: the equality of the two that an exhausting map enjoys
 fails for it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

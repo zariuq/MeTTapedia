@@ -1,9 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorOccurrenceCoverage
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorOccurrenceCoverage
 
 /-! Every inference address recorded from a constructor/vector schema
 selects the recorded metavariable in that schema. Child indexes and path
 prefixes retain their authored order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

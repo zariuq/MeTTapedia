@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DerivationWordMachineStepSquare
-import Mettapedia.GSLT.LanguageDef.DerivationWordMachineOneRecordSimulation
+module
+
+public import Mettapedia.GSLT.LanguageDef.DerivationWordMachineStepSquare
+public import Mettapedia.GSLT.LanguageDef.DerivationWordMachineOneRecordSimulation
 
 /-!
 # Finite execution of the authored derivation-word machine
@@ -8,6 +10,9 @@ The one-record square is composed here into a continuous execution result.
 Each semantic transition contributes one exact singleton rewrite of the
 authored `LanguageDef`; halted configurations contribute no target rewrite.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

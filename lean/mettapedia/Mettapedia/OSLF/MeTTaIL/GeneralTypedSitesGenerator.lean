@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceCompleteness
-import Mettapedia.OSLF.MeTTaIL.TypedContextualEquationExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceCompleteness
+public import Mettapedia.OSLF.MeTTaIL.TypedContextualEquationExecution
 
 /-!
 # Grammar-driven generation of all licensed typed object occurrences
@@ -10,6 +12,9 @@ controlled by operational permission data. The algorithm retains declaration
 positions, exact binder sorts, addresses and typing alternatives. It does not
 accept a caller-provided site list or a completeness witness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -58,24 +63,12 @@ def generate (language : LanguageDef) (free : FreeTypeContext)
           | _ => []
       | .collection kind elements none =>
           if kind ∈ permissions.collectionKinds then
-            (match expected with
-              | .collection actual elementType =>
-                  if actual = kind ∧
-                      checkElementsHaveType language free bound elements elementType = true then
-                    elements.attach.zipIdx.flatMap fun (element, index) =>
-                      (generate language free permissions bound elementType element.1).map
-                        (SiteData.wrapCollection (.directCollection kind) kind elements index)
-                  else []
-              | _ => []) ++
-              language.terms.zipIdx.flatMap fun (rule, declaration) =>
-                match bareCollectionElementType? rule kind expected with
-                | some elementType =>
-                    if checkElementsHaveType language free bound elements elementType = true then
-                      elements.attach.zipIdx.flatMap fun (element, index) =>
-                        (generate language free permissions bound elementType element.1).map
-                          (SiteData.wrapCollection (.authoredCollection declaration) kind elements index)
-                    else []
-                | none => []
+            (CollectionCarrier.declarations language.terms kind expected).flatMap fun (frame, elementType) =>
+              if checkElementsHaveType language free bound elements elementType = true then
+                elements.attach.zipIdx.flatMap fun (element, index) =>
+                  (generate language free permissions bound elementType element.1).map
+                    (SiteData.wrapCollection frame kind elements index)
+              else []
           else []
       | _ => []
   else []
@@ -176,23 +169,12 @@ theorem generate_congr_free (language : LanguageDef) (first second : FreeTypeCon
           exact agreeElements name (List.mem_flatMap.mpr ⟨element.val, element.property, occurs⟩)
         dsimp only
         congr 1
-        apply congrArg₂ (· ++ ·)
-        · cases expected with
-          | collection actual elementType =>
-            dsimp only
-            rw [checkElementsHaveType_congr_free_of_objects language first second bound elements
-              elementType objects agreeElements, children]
-          | _ => rfl
-        · apply congrArg (List.flatMap · language.terms.zipIdx)
-          funext pair
-          rcases pair with ⟨rule, declaration⟩
-          dsimp only
-          cases elementResult : bareCollectionElementType? rule kind expected with
-          | none => rfl
-          | some elementType =>
-            dsimp only
-            rw [checkElementsHaveType_congr_free_of_objects language first second bound elements
-              elementType objects agreeElements, children]
+        apply congrArg (List.flatMap · (CollectionCarrier.declarations language.terms kind expected))
+        funext pair
+        rcases pair with ⟨frame, elementType⟩
+        dsimp only
+        rw [checkElementsHaveType_congr_free_of_objects language first second bound elements
+          elementType objects agreeElements, children]
   · simp [object]
 termination_by sizeOf source
 decreasing_by
@@ -332,43 +314,27 @@ theorem generate_sound (language : LanguageDef) (free : FreeTypeContext)
           dsimp only at nested
           split at nested
           · rename_i permitted
-            rcases List.mem_append.mp nested with direct | authored
-            · cases expected with
-              | base _ => cases direct
-              | arrow _ _ => cases direct
-              | multiBinder _ => cases direct
-              | collection actual elementType =>
-                dsimp only at direct
-                split at direct
-                · rename_i checked
-                  obtain ⟨kindEq, elementsChecked⟩ := checked
-                  subst actual
-                  obtain ⟨⟨element, index⟩, selected, descendants⟩ := List.mem_flatMap.mp direct
-                  obtain ⟨inner, innerMember, same⟩ := List.mem_map.mp descendants
-                  subst site
-                  exact .directCollection permitted (checkElementsHaveType_sound elementsChecked)
-                    accepted.2.1 (attached_position selected)
-                    (generate_sound language free permissions bound elementType element.val inner innerMember)
-                · cases direct
-            · obtain ⟨⟨rule, declaration⟩, declared, branch⟩ := List.mem_flatMap.mp authored
-              dsimp only at branch
-              cases elementResult : bareCollectionElementType? rule kind expected with
-              | none => simp [elementResult] at branch
-              | some elementType =>
-                rw [elementResult] at branch
-                dsimp only at branch
-                split at branch
-                · rename_i checked
-                  obtain ⟨⟨element, index⟩, selected, descendants⟩ := List.mem_flatMap.mp branch
-                  obtain ⟨inner, innerMember, same⟩ := List.mem_map.mp descendants
-                  subst site
-                  obtain ⟨typeEq, parameterName, shape⟩ :=
-                    (bareCollectionElementType?_eq_some_iff rule kind expected elementType).mp elementResult
-                  subst expected
-                  exact .authoredCollection declared shape permitted (checkElementsHaveType_sound checked)
-                    accepted.2.1 (attached_position selected)
-                    (generate_sound language free permissions bound elementType element.val inner innerMember)
-                · cases branch
+            obtain ⟨⟨frame, elementType⟩, declared, branch⟩ := List.mem_flatMap.mp nested
+            dsimp only at branch
+            split at branch
+            · rename_i checked
+              obtain ⟨⟨element, index⟩, selected, descendants⟩ := List.mem_flatMap.mp branch
+              obtain ⟨inner, innerMember, rfl⟩ := List.mem_map.mp descendants
+              have innerLicensed := generate_sound language free permissions bound elementType
+                element.val inner innerMember
+              have carrier := CollectionCarrier.mem_declarations.mp declared
+              cases frame with
+              | directCollection actual =>
+                obtain ⟨rfl, rfl⟩ := carrier
+                exact .directCollection permitted (checkElementsHaveType_sound checked)
+                  accepted.2.1 (attached_position selected) innerLicensed
+              | authoredCollection declaration =>
+                obtain ⟨rule, parameterName, entry, rfl, shape⟩ := carrier
+                exact .authoredCollection (List.mk_mem_zipIdx_iff_getElem?.mpr entry) shape
+                  permitted (checkElementsHaveType_sound checked) accepted.2.1
+                  (attached_position selected) innerLicensed
+              | application | lambda | multiLambda => exact carrier.elim
+            · cases branch
           · cases nested
   · cases member
 termination_by sizeOf source
@@ -380,11 +346,12 @@ decreasing_by
     | (have smaller := List.sizeOf_lt_of_mem argument.property; omega)
     | (have smaller := List.sizeOf_lt_of_mem element.property; omega)
 
+-- Generate the recursive equations here so clients share the same declarations.
+attribute [local simp] generate in
 theorem generate_stopped (language : LanguageDef) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (source : Pattern) :
     generate language free .stopped bound expected source = [] := by
-  rw [generate.eq_def]
-  simp [OperationalPermissions.stopped]
+  simp [generate.eq_def, OperationalPermissions.stopped]
 
 theorem generate_rootOnly (language : LanguageDef) (free : FreeTypeContext)
     (bound : List TypeExpr) (expected : TypeExpr) (source : Pattern) :
@@ -462,8 +429,11 @@ theorem generate_complete {language : LanguageDef} {free : FreeTypeContext}
     apply List.mem_cons_of_mem
     dsimp only
     rw [ite_eq_left permitted]
-    apply List.mem_append_left
-    rw [ite_eq_left ⟨rfl, elementsChecked⟩]
+    apply List.mem_flatMap.mpr
+    refine ⟨(.directCollection kind, elementType),
+      CollectionCarrier.mem_declarations.mpr ⟨rfl, rfl⟩, ?_⟩
+    dsimp only
+    rw [ite_eq_left elementsChecked]
     apply List.mem_flatMap.mpr
     exact ⟨((⟨element, List.mem_of_getElem? selected⟩ : {item // item ∈ elements}), index),
       attached_position_mem selected, List.mem_map.mpr ⟨inner, ih, rfl⟩⟩
@@ -472,18 +442,13 @@ theorem generate_complete {language : LanguageDef} {free : FreeTypeContext}
     have accepted := licensed_checked
       (Licensed.authoredCollection declared shape permitted typed objects selected innerLicensed)
     have elementsChecked := checkElementsHaveType_complete_of_objects typed objects
-    have elementResult : bareCollectionElementType? rule kind (.base rule.category) = some elementType :=
-      (bareCollectionElementType?_eq_some_iff rule kind (.base rule.category) elementType).mpr
-        ⟨rfl, parameterName, shape⟩
     rw [generate.eq_def, ite_eq_left accepted]
     apply List.mem_cons_of_mem
     dsimp only
     rw [ite_eq_left permitted]
-    apply List.mem_append_right
     apply List.mem_flatMap.mpr
-    refine ⟨(rule, declaration), declared, ?_⟩
-    dsimp only
-    rw [elementResult]
+    refine ⟨(.authoredCollection declaration, elementType), CollectionCarrier.mem_declarations.mpr
+      ⟨rule, parameterName, List.mk_mem_zipIdx_iff_getElem?.mp declared, rfl, shape⟩, ?_⟩
     dsimp only
     rw [ite_eq_left elementsChecked]
     apply List.mem_flatMap.mpr

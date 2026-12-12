@@ -1,6 +1,11 @@
-import Mettapedia.CognitiveArchitecture.MetaMo.Commutativity
-import Mathlib.Topology.MetricSpace.Contracting
-import Mettapedia.GSLT.Dynamics.OrderedListFold
+module
+
+public import Mettapedia.CognitiveArchitecture.MetaMo.Commutativity
+public import Mathlib.Topology.MetricSpace.Contracting
+public import Mettapedia.GSLT.Dynamics.OrderedListFold
+public import Mathlib.Data.Fintype.Order
+public import Mathlib.Order.BourbakiWitt
+import all Init.Data.List.Scan.Basic
 
 /-!
 # Ordered execution, feedback, and equilibrium
@@ -9,6 +14,9 @@ The authored dynamics execute decision then appraisal. Fixed scalar schedules
 have product-action endpoints but retain ordered intermediate observations.
 Contractivity is an additional metric hypothesis, independent of the action laws.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.MetaMo
 

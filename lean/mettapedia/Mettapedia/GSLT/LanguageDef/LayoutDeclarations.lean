@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.LayoutCodes
-import Mettapedia.GSLT.LanguageDef.MacroExportPlan
+module
+
+public import Mettapedia.GSLT.LanguageDef.LayoutCodes
+public import Mettapedia.GSLT.LanguageDef.MacroExportPlan
 
 /-!
 # Declared layouts, as Cesta prints them
@@ -20,6 +22,8 @@ module actually declares. Its normalized kinds, write phases, location,
 aliases and slot-width requirements are checked as declaration conditions.
 This does not prove that a user's C program obeys the declared write discipline.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

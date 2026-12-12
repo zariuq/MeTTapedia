@@ -1,5 +1,10 @@
-import Mettapedia.Languages.GF.HandCrafted.Abstract
-import Mettapedia.Languages.GF.PGFWitnessIR
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.Abstract
+public import Mettapedia.Languages.GF.PGFWitnessIR
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.Generated.PaperAmbiguityPGFWitnesses
 

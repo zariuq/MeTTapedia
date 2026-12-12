@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.WeightedQueryExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.WeightedQueryExecution
 
 /-!
 # Mutable source frontier visits and the shortest-path scan
@@ -8,6 +10,9 @@ visit reads its current distance, so improvements by earlier visits are visible.
 The source matcher and ordered update traversal establish the correspondence;
 the graph read is preserved by the proved other-space frame property.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

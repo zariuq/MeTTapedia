@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.SourceSubstitution
-import Mettapedia.Languages.OpenTheory.DerivedRulesEquality
-import Mettapedia.Languages.OpenTheory.Definitions
+module
+
+public import Mettapedia.Languages.HOLLight.SourceSubstitution
+public import Mettapedia.Languages.OpenTheory.DerivedRulesEquality
+public import Mettapedia.Languages.OpenTheory.Definitions
 
 /-!
 # HOL Light inference adapters to the shared HOL kernel
@@ -14,6 +16,9 @@ HOL Light's primitive `BETA` accepts only `(lambda x. body) x`. The shared
 OpenTheory beta rule permits arbitrary arguments. The named-source guard is
 therefore retained before calling that existing rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

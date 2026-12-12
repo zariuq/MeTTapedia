@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledExecution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledExecution
 
 /-!
 # Equations of the scheduled descent machine's evaluation and matching
@@ -7,6 +9,9 @@ import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledExecution
 that keep the decided fact; `simp` does not reduce them. These equations state each case directly,
 from the decided fact.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -121,6 +126,8 @@ theorem evaluate_congruence_projection_none (source target : Pattern) (type : Ty
   · rename_i actualType found
     have same := Option.some.inj (found.symm.trans typed)
     subst actualType
+    unfold evaluateScopedPremise
+    dsimp only [ScopedStepPremise.root]
     split
     · rfl
     · rename_i actualSource found
@@ -146,6 +153,8 @@ theorem evaluate_congruence_some (source target actualSource : Pattern) (type : 
   · rename_i actualType found
     have same := Option.some.inj (found.symm.trans typed)
     subst actualType
+    unfold evaluateScopedPremise
+    dsimp only [ScopedStepPremise.root]
     split
     · rename_i unavailable
       simp [interpreted] at unavailable
@@ -162,6 +171,7 @@ theorem evaluate_scopedStep_none (step : ScopedStepPremise)
       { unresolved := [.stepProjection context.premiseIndex context.quantifierDepth] } := by
   change evaluatePremise environment outer depth context (.scopedStep step) initial tail = _
   rw [evaluatePremise.eq_5]
+  unfold evaluateScopedPremise
   split
   · rfl
   · rename_i actualSource found
@@ -181,6 +191,7 @@ theorem evaluate_scopedStep_some (step : ScopedStepPremise) (actualSource : Patt
               .scopedStep interpreted child matching finalTyped } tail)] } := by
   change evaluatePremise environment outer depth context (.scopedStep step) initial tail = _
   rw [evaluatePremise.eq_5]
+  unfold evaluateScopedPremise
   split
   · rename_i unavailable
     simp [interpreted] at unavailable

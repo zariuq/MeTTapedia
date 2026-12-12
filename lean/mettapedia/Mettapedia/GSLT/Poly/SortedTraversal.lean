@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Poly.SortedSignature
-import Mettapedia.Machines.Cursor.Protocol
+module
+
+public import Mettapedia.GSLT.Poly.SortedSignature
+public import Mettapedia.Machines.Cursor.Protocol
 
 /-!
 # Sorted dissections as resumable cursor clients
@@ -20,6 +22,8 @@ Demand, effects, waiting and ownership must be supplied by a suitable child
 service and its language-specific admission law. This client suspends between
 child replies; suspension inside an unfinished child needs an expanded protocol.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

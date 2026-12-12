@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoScopeMinimumReceiptTransport
-import Mettapedia.OSLF.Syntax.RhoScopedNativeAbsence
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopeMinimumReceiptTransport
+public import Mettapedia.OSLF.Syntax.RhoScopedNativeAbsence
 
 /-!
 # Generated scopes with original operational atoms
@@ -11,6 +13,9 @@ certificates therefore transport their depth and ordered process origins.
 Retractable future changes earn reflection of membership and equality of
 independently searched minimum depths.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

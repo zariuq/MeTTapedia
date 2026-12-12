@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Core.NonFactorization
-import Mettapedia.GSLT.Distinction.Probabilistic.Semiring
-import Mettapedia.GSLT.Dynamics.JoinAggregation
-import Mettapedia.Logic.HostingStyles.ProofNodes
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mettapedia.GSLT.Distinction.Probabilistic.Semiring
+public import Mettapedia.GSLT.Dynamics.JoinAggregation
+public import Mettapedia.Logic.HostingStyles.ProofNodes
+
+@[expose] public section
 
 /-!
 # Weight preservation is a fibre sum
@@ -556,3 +560,5 @@ theorem provability_does_not_refine_matches :
     (matchProof_distinguishes_matches true) trivial hosting
 
 end Mettapedia.Logic.HostingStyles.Weighted
+
+end

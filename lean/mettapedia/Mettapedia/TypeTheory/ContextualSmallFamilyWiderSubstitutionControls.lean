@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyWiderControls
-import Mettapedia.TypeTheory.ContextualSmallFamilyWiderSubstitution
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWiderControls
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWiderSubstitution
 
 /-!
 # Noninjective substitution of a genuinely wider W consumer
@@ -9,6 +11,9 @@ wider fold's values commute with the actual parameter map and preserve
 the selected whole future tree, even when two source parameters map to
 the same parent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

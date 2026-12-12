@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Judgments
-import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Semantics
+module
+
+public import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Judgments
+public import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Semantics
 
 /-!
 # Soundness in the standard model over `Prop`
@@ -30,6 +32,9 @@ propositional equality is valid when both sides denote the same value there.
   (`standardRecursor_unfoldSound`), so neither variant derives `falsum` in the
   empty context (`strong_consistent`, `carved_consistent`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

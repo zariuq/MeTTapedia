@@ -1,5 +1,48 @@
-import Mettapedia.GSLT.Contracts.MarkedReadCuts
-import Mathlib.Tactic.FinCases
+module
+
+public import Mettapedia.GSLT.Contracts.MarkedReadCuts
+import all Mettapedia.GSLT.Contracts.MarkedReadCuts
+public import Mathlib.Tactic.FinCases
+import all Mathlib.Data.List.Nodup
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mathlib.Data.Finset.Defs
+import all Mettapedia.GSLT.Contracts.DependencyClaims
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Waves
+import all Mettapedia.GSLT.Contracts.RelyGuaranteeClaims
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Exactness
+import all Mettapedia.Machines.ReadOnlyQuery
+import all Mettapedia.GSLT.Contracts.ReifiedActions
+import all Mettapedia.GSLT.Causality.DiscreteDoublePushout
+import all Mettapedia.Coalgebra.CoherentPrefixTower
+import all Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Commits
+import all Mettapedia.Logic.ArrayInvariants.UpdateTrace
+import all Mettapedia.GSLT.Contracts.FrameUpdate
+import all Mettapedia.GSLT.Causality.FactLinearResources
+import all Mettapedia.GSLT.Core.LooseRelationEquipment
+import all Mettapedia.GSLT.Logic.SeparationProduct
+import all Mettapedia.Coalgebra.StreamFinality
+import all Mettapedia.Machines.CMemory.Fractional
+import all Mettapedia.Machines.RevisionDependencySet
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.GSLT.Core.GSLT
+import all Mettapedia.GSLT.Causality.ResourceConfluence
+import all Mettapedia.GSLT.Logic.SeparationAlgebra
+import all Mettapedia.GSLT.Logic.SeparationTransport
+import all Mettapedia.Coalgebra.FiniteViewSystem
+import all Mettapedia.Machines.BindingPublication
+import all Mettapedia.Machines.CMemory.Examples
+import all Mettapedia.Machines.Cursor.OwnedLifecycle
+import all Mettapedia.Machines.LinkedScopeStack
+import all Mettapedia.Machines.RevisionedOccurrenceStore
 
 /-!
 # Controls for marked read composition
@@ -8,6 +51,9 @@ All cuts below come from enabled occurrence commits. The separating
 examples are about the observations of the existing adaptive interpreter,
 not lookups in a table of expected answers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -51,7 +97,7 @@ def migration : History Place where
 def noneMark (h : History Place) (place : Place) (cut : h.Cut) : Mark Place h.Cut :=
   ⟨cut, Bool, .read (inPlace place) (fun rows => .pure rows.isEmpty)⟩
 
-private abbrev cutsFor (h : History Place) (marks : List (Mark Place h.Cut)) : Set h.Cut :=
+abbrev cutsFor (h : History Place) (marks : List (Mark Place h.Cut)) : Set h.Cut :=
   validatingCuts h.view (readDependencies (markedReads h.view marks))
 
 def markA := noneMark migration .a 1

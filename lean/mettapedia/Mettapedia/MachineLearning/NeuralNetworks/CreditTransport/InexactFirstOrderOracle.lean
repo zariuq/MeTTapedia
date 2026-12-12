@@ -1,4 +1,6 @@
-import Mathlib.Analysis.Convex.Strong
+module
+
+public import Mathlib.Analysis.Convex.Strong
 
 /-!
 # Strongly convex inexact first-order oracles
@@ -18,6 +20,8 @@ This is an oracle interface, not a convergence theorem for a particular
 optimizer.  Applying it to predictive settling still requires an executable
 binding from the recorded value and credit signal to these two inequalities.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

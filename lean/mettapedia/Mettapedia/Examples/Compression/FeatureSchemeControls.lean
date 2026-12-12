@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureSchemePrefix
-import Mettapedia.Examples.Compression.FeatureCompressionRatioControls
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureSchemePrefix
+public import Mettapedia.Examples.Compression.FeatureCompressionRatioControls
 
 /-!
 # Complete feature-scheme controls
@@ -10,6 +12,8 @@ are refused, and a missing helper computation cannot fabricate an output.
 Canonical universal-machine controls include arbitrarily large sources whose
 ideal schemes must actually take a compression step.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

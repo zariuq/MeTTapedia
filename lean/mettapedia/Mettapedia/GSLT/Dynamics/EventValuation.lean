@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.Dynamics.QueryRevision
-import Mettapedia.GSLT.Dynamics.IndexedEventValuation
-import Mathlib.Algebra.Group.Basic
-import Mathlib.Algebra.Ring.Nat
+module
+
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.Dynamics.QueryRevision
+public import Mettapedia.GSLT.Dynamics.IndexedEventValuation
+public import Mathlib.Algebra.Group.Basic
+public import Mathlib.Algebra.Ring.Nat
 
 /-!
 # Indexed valuations of revision events
@@ -26,6 +28,8 @@ and selected grade through a complete continuation. Chronological observations
 retain their own order; worker preparation may overlap while publication keeps
 the original order.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.EventValuation
 

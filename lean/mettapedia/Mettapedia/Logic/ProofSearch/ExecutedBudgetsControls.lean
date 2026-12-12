@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ProofSearch.ExecutedBudgets
-import Mettapedia.Logic.ProofSearch.SearchTransportControls
+module
+
+public import Mettapedia.Logic.ProofSearch.ExecutedBudgets
+public import Mettapedia.Logic.ProofSearch.SearchTransportControls
 
 /-!
 # Executed budget, refusal and unfinished-search controls
@@ -9,6 +11,9 @@ and an independently implemented checker, including both word handoffs.
 A second authority admits the same positive claim with one certificate and
 refuses another; this distinguishes certificate refusal from refutation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

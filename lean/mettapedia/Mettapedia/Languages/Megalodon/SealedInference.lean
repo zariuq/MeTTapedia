@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.BudgetIndependent
-import Mettapedia.Languages.MeTTa.Seal.NativeContract
+module
+
+public import Mettapedia.Languages.Megalodon.BudgetIndependent
+public import Mettapedia.Languages.MeTTa.Seal.NativeContract
+
+@[expose] public section
 
 /-!
 # Megalodon inference through the shared seal service
@@ -74,3 +78,5 @@ theorem native_forgery_excluded {environment : Environment}
   exact impossible fuel proof checked
 
 end Mettapedia.Languages.Megalodon.SealedInference
+
+end

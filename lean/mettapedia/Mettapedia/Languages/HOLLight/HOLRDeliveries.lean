@@ -1,3 +1,6 @@
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
 /-!
 # HOLR deliveries: what an `EMIT` record commits
 
@@ -28,6 +31,8 @@ compactor keeps such ids alive, which is why no generated proof showed the
 difference.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.HOLLight.HOLRDeliveries
@@ -48,7 +53,8 @@ inductive Slot (Thm : Type) where
 structure Out (α : Type) where
   name : Option String
   value : α
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.HOLLight.HOLRDeliveries.Out
 
 /-- The id table, the outputs as committed, and the ids of the outputs as the
 late reading keeps them. -/

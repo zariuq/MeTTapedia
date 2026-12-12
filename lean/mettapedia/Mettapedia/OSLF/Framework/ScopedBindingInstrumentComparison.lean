@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.ScopedBindingInstrumentSystem
+module
+
+public import Mettapedia.OSLF.Framework.ScopedBindingInstrumentSystem
 
 /-!
 # Exact behavioral comparison for scoped binding instruments
@@ -9,6 +11,9 @@ gives a cover of the entire outgoing relation, hence preserves and reflects
 bisimilarity for every instrument policy. No branching or equation matching
 algorithm is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

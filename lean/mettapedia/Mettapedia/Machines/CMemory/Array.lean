@@ -1,5 +1,7 @@
-import Mettapedia.Machines.CMemory.Values
-import Mettapedia.Machines.OrderedDependencyCapacity
+module
+
+public import Mettapedia.Machines.CMemory.Values
+public import Mettapedia.Machines.OrderedDependencyCapacity
 
 /-!
 # Dynamic arrays and the specification of `reserve`
@@ -31,6 +33,8 @@ Addresses may change only on success, and when they change the old address is
 dead: an interior pointer cached across a successful `reserve` dangles
 (`CMemory.Examples`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Linked
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Molecules
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Linked
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Molecules
 
 /-!
 # The groups through restrictions are linked groups
@@ -9,6 +11,8 @@ components, each keyed by the allowed restrictions it uses (`throughKeys`), read
 restrictions they use in increasing order, and their components (`groupsThrough_map`). The components may be
 named by any items, such as their places in a block, so that equal components stay apart.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

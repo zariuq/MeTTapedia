@@ -1,0 +1,1 @@
+(world each (accepted (each-ok each-empty)) (rules (tm-a tm-b all each-ok each-empty)))

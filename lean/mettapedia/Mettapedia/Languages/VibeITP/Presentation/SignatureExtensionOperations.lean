@@ -1,5 +1,7 @@
-import Mettapedia.Languages.VibeITP.Presentation.SignatureExtension
-import Mettapedia.Languages.VibeITP.Presentation.OperationsWf
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SignatureExtension
+public import Mettapedia.Languages.VibeITP.Presentation.OperationsWf
 
 /-!
 # Kernel operations under signature extension
@@ -9,6 +11,9 @@ shifting, reverse substitution and postorder instantiation.  Arithmetic
 refusals and traversal pruning are included in these equalities.  The
 structural profile does not impose a word bound on arities or indices.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMContinuationCore
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeSchwartzBKMBridgeCore
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeVorticity
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityContinuationSurface
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionUniformVorticityObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMContinuationCore
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeSchwartzBKMBridgeCore
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeVorticity
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityContinuationSurface
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionUniformVorticityObstruction
 
 /-!
 # One-One Finite-Mode Residual-Curl Obstructions
@@ -16,6 +18,8 @@ that residual has nonzero vorticity at one slab point, then no pressure choice
 can rescue the velocity as an exact witness, BKM datum, uniform-vorticity datum,
 or prescribed-velocity whole-space output.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

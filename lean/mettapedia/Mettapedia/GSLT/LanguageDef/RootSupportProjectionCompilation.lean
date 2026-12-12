@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.GuardSupportProjectionCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.GuardSupportProjectionCompilation
+
+@[expose] public section
 
 /-!
 # Source-directed root observations before structural matching
@@ -327,26 +331,26 @@ theorem projectedSupply?_negative_sound
 
 namespace Canaries
 
-private def authority : SupplierAuthority where
+def authority : SupplierAuthority where
   callableSymbols := [[40], [41]]
   namedArities := [([40], 1), ([41], 3)]
   partialHead := [42]
 
-private def nestedSource : Term :=
+def nestedSource : Term :=
   .application [10]
     (.cons (.application [11] (.cons (.variable 0) .nil))
       (.cons (.variable 1) .nil))
 
-private def nestedQuery (value payload : OpenTerm) : OpenTerm :=
+def nestedQuery (value payload : OpenTerm) : OpenTerm :=
   .application [10]
     (.cons (.application [11] (.cons value .nil)) (.cons payload .nil))
 
-private def aliasName : LogicVariable := { generation := 7, slot := 8 }
+def aliasName : LogicVariable := { generation := 7, slot := 8 }
 
-private def replaceAlias (value : OpenTerm) : OpenSubstitution :=
+def replaceAlias (value : OpenTerm) : OpenSubstitution :=
   fun name => if name = aliasName then some value else none
 
-private def largePayload : Nat -> OpenTerm
+def largePayload : Nat -> OpenTerm
   | 0 => .symbol [40]
   | depth + 1 =>
       .application [50]
@@ -406,10 +410,10 @@ theorem data_root_binding_excludes_supplier :
     simpa [environment] using present.symm
   simpa [same, value] using excluded
 
-private def repeatedSource : Term :=
+def repeatedSource : Term :=
   .application [13] (.cons (.variable 0) (.cons (.variable 0) .nil))
 
-private def repeatedQuery (first second : OpenTerm) : OpenTerm :=
+def repeatedQuery (first second : OpenTerm) : OpenTerm :=
   .application [13] (.cons first (.cons second .nil))
 
 /-- The first occurrence reveals a root while a later occurrence remains an
@@ -532,3 +536,5 @@ end Canaries
 #print axioms Canaries.stale_authority_changes_negative_to_possible
 
 end Mettapedia.GSLT.LanguageDef.RootSupportProjectionCompilation
+
+end

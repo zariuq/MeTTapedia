@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchSafety
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchSafety
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
 
 /-!
 # Hereditary safety for rule-scoped MM2 matching
@@ -10,6 +12,9 @@ already present below hereditary-safe workspace atoms.  The result is stated
 without committing to any particular invariant, so it can carry executable
 origin, typing, provenance, or representation information.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.EagerDFS
-import Mettapedia.Machines.Cursor.ProducerOccurrenceLog
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.EagerDFS
+public import Mettapedia.Machines.Cursor.ProducerOccurrenceLog
 
 /-!
 # Depth-first program execution feeding independent consumers
@@ -22,6 +24,9 @@ The module and namespace were formerly named
 identifies the source producer without implying CeTTa runtime conformance.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.EagerDFSProducer
@@ -36,7 +41,7 @@ inductive Barrier where
   | fault (reason : Effects.Fault)
   | stopped
 
-private def branchEmission (branch : EagerDFS.Branch) : List Atom :=
+def branchEmission (branch : EagerDFS.Branch) : List Atom :=
   match branch.control, branch.frames with
   | .returned value, [] => [value]
   | _, _ => []

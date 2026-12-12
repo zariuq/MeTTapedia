@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
 
 /-!
 # Deduction on strengths after forgetting: explicit sensitivities and the guard at `pB = 1`
@@ -20,6 +22,8 @@ is a readout on strengths, applied after forgetting has moved its inputs.  Its c
   a bound on the deduction needs a certified gap below `pB = 1`.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.PLN.WorldModel.ApproximateRetractionDeduction
@@ -38,7 +42,7 @@ theorem simpleDeduction_eq_core {pA pB pC sAB sBC : ℝ}
     (below : ¬ pB > 0.99) :
     simpleDeductionStrengthFormula pA pB pC sAB sBC = deductionCore sAB pB pC sBC := by
   unfold simpleDeductionStrengthFormula deductionCore
-  rw [if_neg (not_not.mpr consistent), if_neg below]
+  rw [ite_eq_right (not_not.mpr consistent), ite_eq_right below]
 
 /-! ## One input at a time -/
 

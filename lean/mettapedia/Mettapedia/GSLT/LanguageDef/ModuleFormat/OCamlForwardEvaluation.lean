@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlWholeInstructionCoverage
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEmptyArgumentCoverage
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedSourceEntry
-import Mettapedia.OSLF.MeTTaIL.GeneralRootStep
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlWholeInstructionCoverage
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEmptyArgumentCoverage
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedSourceEntry
+public import Mettapedia.OSLF.MeTTaIL.GeneralRootStep
 
 /-! Every successful independent source evaluation step has an actual prepared
 GSLT successor. Instruction selection and admission follow from preparation;
 variable lookup, direct instructions and empty/nonempty builders are covered.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

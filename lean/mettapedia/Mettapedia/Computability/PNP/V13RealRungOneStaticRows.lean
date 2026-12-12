@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.V13RealRungOneRowObservers
+module
+
+public import Mettapedia.Computability.PNP.V13RealRungOneRowObservers
 
 /-!
 # PNP v13 real rung one: static row branches
@@ -9,6 +11,8 @@ fixed branch: if the rows do not block the target coordinate, kernel flip gives
 a bijection between correct and incorrect predictions over the hidden witness
 space.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

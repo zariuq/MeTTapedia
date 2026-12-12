@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CompiledPlanFiniteSupportCompilation
-import Mettapedia.GSLT.LanguageDef.EpochStampedSlotCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanFiniteSupportCompilation
+public import Mettapedia.GSLT.LanguageDef.EpochStampedSlotCompilation
 
 /-!
 # Epoch-stamped dense slots for compiled plans
@@ -11,6 +13,8 @@ compiled to `Fin width`.  This is the static certificate needed by the generic
 epoch-stamped buffer realization: attempts reuse one allocation and select a
 fresh logical view without clearing the complete width.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CompiledPlanEpochSlotCompilation
 

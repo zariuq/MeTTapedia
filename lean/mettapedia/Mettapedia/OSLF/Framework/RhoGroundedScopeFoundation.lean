@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.RhoGroundedScopeGuardControls
+module
+
+public import Mettapedia.OSLF.Framework.RhoGroundedScopeGuardControls
 
 /-!
 # Native negative guards and grounded paid scope receipts
@@ -13,3 +15,5 @@ future substitution, and supplied paid resource-GSLT responses carry these
 native verdicts. Guarded rho lowering, external offers and algorithmic
 inspection prices require separate comparisons.
 -/
+
+@[expose] public section

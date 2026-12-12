@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Members
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Members
 
 /-!
 # Every match of a rule, committed at once
@@ -42,6 +44,8 @@ step relation; both are restrictions of the bag step (`Bag.AdmitsEvery` implies 
 member: `Singletons`).
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings
@@ -59,12 +63,18 @@ section Keys
 
 variable {O : Type uOcc} {E : Extensions.{uO, uH, uE} Hom} {P : Program Tm}
 
-/-- **The key of a firing**: its rule and the rows selected for its take and read patterns. -/
-def firingKey {a : Obj} (g : Firing O E P a) : Rule Tm × List O × List O :=
-  (g.rule, g.selection.taken, g.selection.read)
+/-- **The key of a firing**: its rule occurrence and the rows selected for its take and read
+patterns. -/
+def firingKey {a : Obj} (g : Firing O E P a) : P.Site × List O × List O :=
+  (g.site, g.selection.taken, g.selection.read)
 
 theorem firingKey_firing {a : Obj} {x : E.Ext a} (m : Member O E P x) : firingKey m.firing = m.key :=
   rfl
+
+/-- **Firings with one key fire one rule**: the key names the site. -/
+theorem rule_eq_of_firingKey_eq {a : Obj} {f g : Firing O E P a} (same : firingKey f = firingKey g) :
+    f.rule = g.rule :=
+  f.rule_site.symm.trans ((congrArg P.rule (congrArg Prod.fst same)).trans g.rule_site)
 
 namespace Bag
 
@@ -151,7 +161,7 @@ variable (X : Frames Tm Hom) {O : Type uOcc} [DecidableEq O] {E : Extensions.{uO
 /-- **A firing with its selected rows carried along a permutation of the occurrences.** The opening, the
 made identities and the seen sets stay. -/
 abbrev exchanged (π : Equiv.Perm O) (g : Firing O E P s.frame) : Firing O E P s.frame :=
-  ⟨g.rule, g.member, g.ext, g.opening,
+  ⟨g.rule, g.occurrence, g.ext, g.opening,
     ⟨g.selection.taken.map π, g.selection.read.map π, g.selection.made⟩, g.seen⟩
 
 variable {π : Equiv.Perm O}

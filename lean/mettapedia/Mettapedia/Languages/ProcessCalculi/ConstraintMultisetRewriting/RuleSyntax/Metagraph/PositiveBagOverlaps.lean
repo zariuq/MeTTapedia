@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GroundBagConfluence
-import Mathlib.Data.Multiset.Dedup
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GroundBagConfluence
+public import Mathlib.Data.Multiset.Dedup
 
 /-! # Critical overlaps with positive reads and lower bounds on the entry bag
 Takes reserve distinct occurrences. Reads may coincide with one another
 but not with a take. Lower bounds inspect the whole entry bag, including
 the atoms about to be consumed. The reduction to ordinary bag rules is
 only for endpoints: the extra occurrences are witnesses, not writes. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PositiveBagOverlaps
 open Relation
 open Mettapedia.Logic.Relation (Confluent)

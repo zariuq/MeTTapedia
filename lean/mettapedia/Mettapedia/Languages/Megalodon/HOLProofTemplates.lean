@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.HOLProofInference
-import Mettapedia.Languages.Megalodon.ImpredicativeLogicalProofs
+module
+
+public import Mettapedia.Languages.Megalodon.HOLProofInference
+public import Mettapedia.Languages.Megalodon.ImpredicativeLogicalProofs
+
+@[expose] public section
 
 /-!
 # Typed HOL readings of native logical proof combinators
@@ -258,3 +262,5 @@ theorem existentialElimination_infers (depth : Nat) (domain : Ty Base)
 #print axioms existentialElimination_infers
 
 end Mettapedia.Languages.Megalodon.HOLProofTemplates
+
+end

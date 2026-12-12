@@ -1,4 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+public meta import Mettapedia.OSLF.MeTTaIL.Syntax.Surface
 
 /-!
 # Profiles: named law bundles that extend a language
@@ -15,6 +19,9 @@ Positive control: Ambient's parallel bag `PPar . ps:HashBag(Proc)` gains flatten
 Negative controls: a vector constructor, a bag of another category, and a constructor that
 already declares its algebra are unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

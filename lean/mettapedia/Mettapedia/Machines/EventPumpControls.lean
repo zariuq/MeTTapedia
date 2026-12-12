@@ -1,6 +1,38 @@
-import Mettapedia.Machines.ChannelJoin
-import Mettapedia.Machines.ReadyQueue
-import Mettapedia.Machines.Cursor.FairObservation
+module
+
+public import Mettapedia.Machines.ChannelJoin
+public import Mettapedia.Machines.ReadyQueue
+public import Mettapedia.Machines.Cursor.FairObservation
+
+import all Mettapedia.Machines.ChannelJoin
+import all Mettapedia.Machines.ReadyQueue
+import all Mettapedia.Machines.Cursor.FairObservation
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Pump/channel replays and adversarial alternatives
@@ -431,3 +463,5 @@ theorem wave_history_counts_all_three_inputs :
   decide
 
 end Mettapedia.Machines.EventPumpControls
+
+end

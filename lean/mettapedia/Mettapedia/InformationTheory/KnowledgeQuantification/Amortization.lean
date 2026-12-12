@@ -1,5 +1,7 @@
-import Mettapedia.InformationTheory.KnowledgeQuantification.Basic
-import Mettapedia.InformationTheory.RelationStoreRentOrBuy
+module
+
+public import Mettapedia.InformationTheory.KnowledgeQuantification.Basic
+public import Mettapedia.InformationTheory.RelationStoreRentOrBuy
 
 /-!
 # Knowledge over many uses: amortization and unknown use counts
@@ -28,6 +30,8 @@ once is buying, so the rent-or-buy bounds of `RelationStoreRentOrBuy` apply:
 * `adoption_at_half_le_two_mul_opt`: adopting the theory at the first use at which its `K`
   would reach one half costs at most twice the hindsight optimum, however many uses come.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

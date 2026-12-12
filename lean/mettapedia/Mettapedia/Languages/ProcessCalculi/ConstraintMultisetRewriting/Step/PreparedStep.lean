@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SettlementInstances
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SettlementInstances
 
 /-!
 # Prepared steps: the structural effect of a firing without its admission
@@ -41,6 +43,9 @@ Over Boolean observations of two-bit worlds, with the guard `x ≠ false` on the
 * the guard fails at the solution `x ↦ false` (`guard_not_everywhere`), so a result obtained from the
   base step's admission, which needs the guard at every solution, cannot exist for this firing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

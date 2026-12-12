@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedCollectedOnceSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedCollectedOnceSource
 
 /-!
 # Presence guards over captured source patterns
@@ -8,6 +10,9 @@ reading. The reached equations retain its names, so outer preparation uses
 the existing literal guard's slots. After the captured child completes, the
 existing copy boundary and Boolean readout apply to the identical state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

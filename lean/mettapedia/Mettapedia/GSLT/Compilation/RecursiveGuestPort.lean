@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.RecursiveGuestIsolation
-import Mettapedia.GSLT.Compilation.EvaluationCompiledMust
-import Mettapedia.GSLT.Compilation.ModuleMoveQuery
+module
+
+public import Mettapedia.GSLT.Compilation.RecursiveGuestIsolation
+public import Mettapedia.GSLT.Compilation.EvaluationCompiledMust
+public import Mettapedia.GSLT.Compilation.ModuleMoveQuery
 
 /-! # Observing recursive guest steps on the installed Transform program
 
@@ -9,6 +11,9 @@ qualifies the same inventory for a demand on a guest term. At this port a
 recursive premise observes guest reductions even when the evaluation strategy
 would return immediately at the outer evaluation port.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.RecursiveGuestLowering.Isolation
 open Mettapedia.OSLF.MeTTaIL.Syntax

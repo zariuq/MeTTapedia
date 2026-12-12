@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionRejoinContinuous
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionRejoinContinuous
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
 
 /-!
 # Scheduled compressed-assertion rejoin square
@@ -9,6 +11,9 @@ rejoin directive, selected by the ordinary reflective scheduler, and emitted
 as the exact compact successor interface.  The same transition inhabits the
 native target type generated from the reflective MM2 execution GSLT.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

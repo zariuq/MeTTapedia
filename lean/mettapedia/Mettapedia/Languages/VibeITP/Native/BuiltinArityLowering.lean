@@ -1,5 +1,7 @@
-import Mettapedia.Languages.VibeITP.Native.BuiltinAritySource
-import Mettapedia.GSLT.LanguageDef.NativeOpsLowering
+module
+
+public import Mettapedia.Languages.VibeITP.Native.BuiltinAritySource
+public import Mettapedia.GSLT.LanguageDef.NativeOpsLowering
 
 /-!
 # Actual builtin-arity operational lowering
@@ -8,6 +10,9 @@ The candidate is linked to the admitted operational function by the existing
 compiler. Its signature and switch arms are shared with artifact admission;
 execution and generated-C provenance are separate certificates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

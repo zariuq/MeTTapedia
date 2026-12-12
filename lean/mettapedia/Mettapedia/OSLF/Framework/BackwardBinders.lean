@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.HerbrandBridge
-import Mettapedia.OSLF.Framework.PredFiniteSufficient
-import Mettapedia.OSLF.Framework.FiniteModels
+module
+
+public import Mettapedia.OSLF.Framework.HerbrandBridge
+public import Mettapedia.OSLF.Framework.PredFiniteSufficient
+public import Mettapedia.OSLF.Framework.FiniteModels
 
 /-!
 # Predecessors with binders: second-order matching of right sides
@@ -29,6 +31,9 @@ body does not use its variable.
   state that steps to it in one step has an accepted value, when each symbolic predecessor's left side
   is accepted under its fixed values and every table for the rest.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

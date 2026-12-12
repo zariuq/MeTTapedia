@@ -1,12 +1,17 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaOpenedBranchComparison
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveFiringPolicy
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CheckInterchange
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaOpenedBranchComparison
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveFiringPolicy
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CheckInterchange
 
 /-! # The location of an observed activation
 Use the existing addressed-step location and live replacement map. A call
 ticket, an expected result and a redex address are three different fields.
 The policy and original redex must be supplied by the language at the
 observed cut. This comparison does not choose where evaluation may descend. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.PositionedHeadComparison
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
@@ -58,11 +63,11 @@ theorem at_iff (policy : LiveFiringPolicy.Strategy O) (store : Store O) (redex :
     rw [ite_eq_right (not_or.mpr ⟨not_not.mpr body,not_not.mpr access⟩),ite_eq_right (not_not.mpr loc)]
     exact ok
 
-private def operand : Tree := .leaf []
-private def selector : LiveFiringPolicy.Strategy Nat :=
+def operand : Tree := .leaf []
+def selector : LiveFiringPolicy.Strategy Nat :=
   ⟨[(1,[])],fun ds => replacementMap (fun _ i =>
     if ds = [some (.leaf [true])] then i == 0 else i == 1),fun _ t => decide (t = operand)⟩
-private def sample (enabled : Bool) : Store Nat :=
+def sample (enabled : Bool) : Store Nat :=
   ⟨{0,1},fun i => if i=1 then .leaf [enabled] else .node [] [operand,operand]⟩
 
 /-- The selected address changes, although the two atoms and both physical

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryLeafDichotomyProbe
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryLeafDichotomyProbe
 
 /-!
 # The foreign name-typed boundary witness, and why it does not exist
@@ -27,6 +29,9 @@ by the disjointness of the two process fibres.
 Everything below is stated for an arbitrary reflective declaration drawn from
 the profile, so it covers the selected and the opposite colour uniformly.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryForeignBoundaryWitness
 

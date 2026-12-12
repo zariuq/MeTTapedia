@@ -1,9 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilDriverControls
-import Mettapedia.Machines.CTLUntilFiniteSupport
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilDriverControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilDriverControls
+public import Mettapedia.Machines.CTLUntilFiniteSupport
 
 /-! Removing recursion from the actual driver loses a required predecessor.
 The source control and independent finite-model computation are kept distinct;
 the syntactic admission failure is additionally kernel checked. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

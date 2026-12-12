@@ -1,5 +1,32 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeSelectionLanguageDef
-import Mettapedia.OSLF.MeTTaIL.ContextualRootDispatch
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeSelectionLanguageDef
+public import Mettapedia.OSLF.MeTTaIL.ContextualRootDispatch
+
+import all Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeSelectionLanguageDef
+import all Mettapedia.OSLF.MeTTaIL.ContextualRootDispatch
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.Data.List.Basic
+import all Init.Data.List.Sort.Basic
+import all Init.Data.List.Sort.Impl
+import all Init.Data.String.Basic
+import all Init.Data.String.Legacy
+import all Init.Data.ByteArray.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+
+@[expose] public section
 
 /-!
 # Exact agreement for official TPTP include selection
@@ -11,6 +38,7 @@ source order, duplicate occurrences, and failure outcomes.
 -/
 
 set_option autoImplicit false
+set_option maxHeartbeats 600000
 
 namespace Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeSelectionAgreement
 
@@ -20,7 +48,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 open Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
-open Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeResolution
+open Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeResolution hiding a
 open Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeSelectionLanguageDef
 
 namespace Carrier
@@ -95,7 +123,7 @@ private theorem encodeRequest_named_eq (target : String)
 private theorem encodeStrings_nil_eq : Carrier.encodeStrings [] = stringsNil := by
   rfl
 
-private abbrev base : BasePremiseEvaluator :=
+abbrev base : BasePremiseEvaluator :=
   engineBasePremises relations
 
 /-- Exact singleton results are stable above a finite contextual depth. -/
@@ -832,7 +860,7 @@ private theorem scanShape_match_exact (root decision : String)
       [scanBindings target requested remaining seen name input origin formulas] := by
   simp only [a, resolvedFormula, v]
   rw [matchPattern]
-  rw [if_pos (by simp)]
+  rw [ite_eq_left (by simp)]
   apply matchArgs_cons_singleton (a decision) (a decision) _ _ []
     (targetTailBindings target requested remaining seen name input origin
       formulas)

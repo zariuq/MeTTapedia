@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostRestorationRelationQuoteArm
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRestorationRelationQuoteArm
 
 /-!
 # Leaf-frame transposition and depth invariance for stable assignments
@@ -14,6 +16,9 @@ the false generalization that every stopped cell has empty target support:
 the depth quantifier in restoration premises is discharged by value
 closedness, not by a support-shape claim.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

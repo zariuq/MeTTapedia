@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.Rules
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalCongruence
+module
+
+public import Mettapedia.Languages.Agda.Structural.Rules
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalCongruence
 
 /-!
 # Interpreting the six elimination-spine root declarations
@@ -10,6 +12,9 @@ Type-valued maps relate actual polynomial constructor shapes to the
 separately defined structural root family; neither map truncates evidence
 to a proposition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEContextOnTransform
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEContextOnTransform
 
 /-!
 # Finite realizations of the native and context ports
@@ -8,6 +10,9 @@ service. At an encoded input, the result of mapping that list is exact for the e
 port relation. For context entry, enumerate the contexts that carry the returned handle;
 an omitted context is not licensed by the fact that another context shares the handle.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

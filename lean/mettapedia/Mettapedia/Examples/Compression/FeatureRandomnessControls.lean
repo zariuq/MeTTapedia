@@ -1,6 +1,18 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureRandomnessConverse
-import Lean.Util.CollectAxioms
-import Lean.Data.Json.Printer
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureRandomnessConverse
+public import Lean.Util.CollectAxioms
+public import Lean.Data.Json.Printer
+
+public meta import Lean.Util.CollectAxioms
+public meta import Lean.Data.Json.Printer
+public meta import Lean.Elab.Command
+import all Mettapedia.Computability.FiniteBitStrings
+import all Mettapedia.Computability.KolmogorovComplexity.FeatureRandomness
+import all Mettapedia.Computability.KolmogorovComplexity.RandomnessLevelSearch
+import all Mettapedia.Computability.KolmogorovComplexity.FeatureRandomnessConverse
+
+@[expose] public section
 
 /-! Positive and negative finite-string tests, stable residual addresses,
 prefix padding and a nonempty converse on the concrete effective host. -/

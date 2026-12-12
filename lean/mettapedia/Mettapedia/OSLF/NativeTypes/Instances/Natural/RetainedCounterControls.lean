@@ -1,7 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Natural.RetainedCounter
-import Mettapedia.GSLT.LanguageDef.IntegerRepresentationRetainedCallControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Natural.RetainedCounter
+public import Mettapedia.GSLT.LanguageDef.IntegerRepresentationRetainedCallControls
 
 /-! Retained-state recurrence and the availability counterexample. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

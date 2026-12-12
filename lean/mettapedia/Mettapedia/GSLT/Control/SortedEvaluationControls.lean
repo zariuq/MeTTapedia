@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Control.SortedEvaluation
-import Mettapedia.GSLT.Control.EvaluationDeclarationsControls
+module
+
+public import Mettapedia.GSLT.Control.SortedEvaluation
+public import Mettapedia.GSLT.Control.EvaluationDeclarationsControls
 
 /-!
 # Controls for sorted evaluation
@@ -10,6 +12,8 @@ Booleans `True`, `False`, `And`, `Loop` and numerals `Zero`, `Succ`, under the s
 * A rule `True ∧ y ~> Zero` does not preserve sorts: `True ∧ True` conforms at the Boolean sort and steps to `Zero`,
   which does not.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

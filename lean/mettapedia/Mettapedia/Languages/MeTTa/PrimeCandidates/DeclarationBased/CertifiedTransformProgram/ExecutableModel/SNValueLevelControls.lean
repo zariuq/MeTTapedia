@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueLevels
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueSound
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueLevels
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueSound
+import all Init.Prelude
 
 /-!
 # Controls for identity elimination and large elimination at every level
@@ -32,6 +35,9 @@ Controls on the transport value model on the skeleton-free value side
    (`largeReflJ_valid`), and strongly normalizing on both sides
    (`largeReflJ_sn`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

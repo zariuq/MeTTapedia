@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.StatementDataExecution
+module
+
+public import Mettapedia.Languages.C11.StatementDataExecution
 
 /-!
 # Checked occurrence scheduling with exact retained snapshots
@@ -9,6 +11,9 @@ memory, cache and control. The response is checked against both the current
 packet and the exact request snapshot. This is a scheduling contract; its
 structural checks do not establish earned cache values or external ownership.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

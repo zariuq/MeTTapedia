@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.GeneralizedOpenMaps
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.WeakBisimDerived
+module
+
+public import Mettapedia.CategoryTheory.GeneralizedOpenMaps
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.WeakBisimDerived
 
 /-!
 # Weak Bisim ↔ Generalized Open-Map Path Bisim
@@ -7,6 +9,8 @@ import Mettapedia.Languages.ProcessCalculi.PiCalculus.WeakBisimDerived
 Bridges existing `WeakRestrictedBisim` / `WeakRestrictedBisimD` definitions to a
 shared generalized open-map style interface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus
 

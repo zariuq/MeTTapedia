@@ -1,6 +1,8 @@
-import Mettapedia.Machines.AdditiveFoldInference
-import Mettapedia.Machines.LiveWordRegions
-import Mettapedia.Machines.InterleavedProtocolRegions
+module
+
+public import Mettapedia.Machines.AdditiveFoldInference
+public import Mettapedia.Machines.LiveWordRegions
+public import Mettapedia.Machines.InterleavedProtocolRegions
 
 /-!
 # Inferred fold certificates with live word admission
@@ -16,6 +18,9 @@ Requests delimit completed atomic IR operations. The interleaving theorem
 preserves boundaries between those requests; it does not fuse across source
 yield points or establish C allocation and linearization properties.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

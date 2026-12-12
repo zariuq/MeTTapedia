@@ -1,5 +1,7 @@
-import Mathlib.Data.Quot
-import Mettapedia.GSLT.Core.ContextualStrictCwfMorphism
+module
+
+public import Mathlib.Data.Quot
+public import Mettapedia.GSLT.Core.ContextualStrictCwfMorphism
 
 /-!
 # Quotients of simply typed categories with families
@@ -12,6 +14,8 @@ projection is a strict CwF morphism after the constant-family inclusion.
 This is a quotient of a simply typed contextual structure. It does not
 quotient dependent type families or assume equality reflection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

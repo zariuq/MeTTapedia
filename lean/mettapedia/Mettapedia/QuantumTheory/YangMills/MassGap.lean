@@ -1,7 +1,9 @@
-import Mathlib.Algebra.Algebra.Spectrum.Basic
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Order.ConditionallyCompleteLattice.Basic
+module
+
+public import Mathlib.Algebra.Algebra.Spectrum.Basic
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Order.ConditionallyCompleteLattice.Basic
 
 /-!
 # Yang-Mills Mass Gap Foundations
@@ -12,6 +14,8 @@ in an interval `(0, Δ)` above the vacuum.  We isolate that condition for a
 bounded real-linear Hamiltonian and prove the basic audit lemmas that any
 future Yang-Mills construction must satisfy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

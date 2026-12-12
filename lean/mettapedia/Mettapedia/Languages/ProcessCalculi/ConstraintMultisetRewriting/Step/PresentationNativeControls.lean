@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationNativePreparation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativePublicationControls
-import Mathlib.Data.Nat.Pairing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationNativePreparation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativePublicationControls
+public import Mathlib.Data.Nat.Pairing
 
 /-! # Identical prepared syntax can have different admitted publications
 
@@ -8,6 +10,8 @@ The existing conditional-template execution supplies two real firings with
 different publication recipes. Both have exactly the same physical prepared
 views and scalar bundle. Thus the bundle cannot replace the full candidate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -37,7 +41,7 @@ def encodeHead : Binding.CommonABT.Head target → Payloads.Head
 def decodeHead : Payloads.Head → Option (Binding.CommonABT.Head target)
   | .symbol 0 => some ⟨(), .inl .pair⟩
   | .symbol (number + 1) => some ⟨(), .inl (.literal number)⟩
-  | .hole code => match Nat.unpair code with
+  | .hole encoded => match Nat.unpair encoded with
     | (0, privateCode) => some ⟨(), .inr (.mk (.inl
         (ScopedVar.at (Nat.unpair privateCode).1 (.inr ((Nat.unpair privateCode).2, ())))))⟩
     | (1, 0) => some ⟨(), .inr (.mk (.inr ()))⟩

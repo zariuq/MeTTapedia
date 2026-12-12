@@ -1,7 +1,9 @@
-import Mathlib.SetTheory.Cardinal.Finite
-import Mettapedia.Cybernetics.DistinctionCalculus.Basic
-import Mettapedia.Logic.StoneGunkDuality
-import Mettapedia.Logic.Metaphysics.UltrainfiniteShadowsCantor
+module
+
+public import Mathlib.SetTheory.Cardinal.Finite
+public import Mettapedia.Cybernetics.DistinctionCalculus.Basic
+public import Mettapedia.Logic.StoneGunkDuality
+public import Mettapedia.Logic.Metaphysics.UltrainfiniteShadowsCantor
 
 /-!
 # Observers of the distinction calculus see finite shadows
@@ -31,6 +33,8 @@ The quotient needs the metric law: without it `Indistinguishable` need not be tr
 statements about classes that hold for every tolerance are `ResolvesWithin.infinite_class` and
 `exists_ne_indistinguishable_of_isOpen`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -116,8 +120,10 @@ theorem resolvesWithin_pullback {n : ℕ} (b : Tolerance (Fin n → Bool) R) :
 
 /-- **Each class of a finite-resolution observer is infinite.** -/
 theorem ResolvesWithin.infinite_class {a : Tolerance (ℕ → Bool) R} {n : ℕ}
-    (h : ResolvesWithin a n) (f : ℕ → Bool) : {g | a.Indistinguishable f g}.Infinite :=
-  (depth_fibre_infinite (depth n f)).mono fun g (hg : depth n g = depth n f) => h f g hg.symm
+    (h : ResolvesWithin a n) (f : ℕ → Bool) : {g | a.Indistinguishable f g}.Infinite := by
+  apply Set.Infinite.mono (s := {g | depth n g = depth n f}) _ (depth_fibre_infinite (depth n f))
+  intro g same
+  exact h f g (Eq.symm same)
 
 theorem ResolvesWithin.exists_ne {a : Tolerance (ℕ → Bool) R} {n : ℕ}
     (h : ResolvesWithin a n) (f : ℕ → Bool) : ∃ g ≠ f, a.Indistinguishable f g := by

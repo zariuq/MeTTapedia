@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.WMCalculusOSLFBridge
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelFOL
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusOSLFBridge
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelFOL
 
 /-!
 # WM Calculus ↔ FOL Semantics OSLF Bridge
@@ -34,6 +36,9 @@ The bridge proves:
 - `PLNWorldModelFOL.lean` — `BinaryWorldModel (Multiset (PointedFOL L)) (FOLQuery L)`
 - `TypeSynthesis.lean` — `langDiamond`, `langBox`, `langGalois`, `langOSLF`
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.WMCalculusFOLBridge
 

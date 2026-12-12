@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitReactions
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitReactions
 
 /-!
 # Old typed labels reconstruct full kit firings and targets
@@ -9,6 +11,8 @@ original declaration or complete administrative occurrence with its authored
 origin. Its independently derived reactum support closes the whole target.
 No unique-target or ambient-fullness assumption is supplied.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

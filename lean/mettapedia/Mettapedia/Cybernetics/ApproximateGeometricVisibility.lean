@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.GeometricGoalCostControl
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Cybernetics.GeometricGoalCostControl
+public import Mathlib.Tactic
 
 /-!
 # Approximate geometric visibility
@@ -22,6 +24,9 @@ This module defines proof-relevant approximate value readouts and proves:
 * exact goal/cost readout may coexist with approximate value readout without
   granting execution, funding, or choice authority.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

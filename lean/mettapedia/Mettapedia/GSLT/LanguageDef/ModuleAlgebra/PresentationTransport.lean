@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SemanticGluing
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SemanticGluing
 
 /-!
 # Origin-preserving changes of module presentation
@@ -10,6 +12,9 @@ models and produces an isomorphism of their free binding-clone quotients.
 The quotient maps preserve complete simultaneous substitution. This is over
 one binding signature; changing that signature has separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

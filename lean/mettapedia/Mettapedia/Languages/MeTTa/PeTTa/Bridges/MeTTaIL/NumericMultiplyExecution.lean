@@ -1,8 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.NumericWireExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.NumericWireExecution
 
 /-! Exact natural multiplication through the target's integer primitive,
 used by hexadecimal word decoding and arithmetic service proofs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

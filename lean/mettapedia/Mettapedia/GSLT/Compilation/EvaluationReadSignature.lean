@@ -1,6 +1,13 @@
-import Mettapedia.GSLT.Compilation.EvaluationFirstOrderInventory
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationFirstOrderInventory
+import all Mettapedia.GSLT.Compilation.EvaluationFirstOrderRepresentation
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceProjection
 
 /-! # Static signature and absence of equations after ordinary reading -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL
@@ -8,7 +15,8 @@ open Syntax CoreReduction
 open Control.AuthoredEvaluation (Machine)
 open LanguageDef.ModuleSource
 open DeclarationKeys (allTypes allTerms)
-open private BaseParams canonical from Mettapedia.GSLT.Compilation.EvaluationFirstOrderRepresentation
+open private canonical from Mettapedia.GSLT.Compilation.EvaluationFirstOrderRepresentation
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (BaseParams)
 open private declareAlgebras_nil from Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceProjection
 
 private theorem no_collect {g : GrammarRule} (base : BaseParams g.params) : collectionParameterKind g = none := by

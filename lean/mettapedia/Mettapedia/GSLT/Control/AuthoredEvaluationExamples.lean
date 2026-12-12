@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 
 /-! # Authored terms and strategy texts through the derived frame machine -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.AuthoredEvaluation.Examples
 open Mettapedia.OSLF.MeTTaIL.Syntax

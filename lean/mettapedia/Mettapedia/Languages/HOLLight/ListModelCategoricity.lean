@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.ReferenceBooleanSemantics
+module
+
+public import Mettapedia.Languages.HOLLight.ReferenceBooleanSemantics
 
 /-!
 # Finite lists from interpreted source datatype laws
@@ -9,6 +11,9 @@ terms. Together they determine a constructor-preserving equivalence with Lean
 lists. The interpretation does not replace a declared type operator with an
 arbitrarily chosen native carrier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

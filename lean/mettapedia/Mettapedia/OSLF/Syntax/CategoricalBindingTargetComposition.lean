@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingTargetChange
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingTargetChange
 
 /-!
 # Identity and composition of selected-exponential preservation
@@ -7,6 +9,8 @@ Preservation is stable under identity and composition of target functors.
 The evaluation comparison for a composite is the composite of its actual
 product comparisons.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

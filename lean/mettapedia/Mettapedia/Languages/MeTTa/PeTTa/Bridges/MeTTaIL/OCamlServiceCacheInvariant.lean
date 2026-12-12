@@ -1,13 +1,17 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlPrimitiveTick
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlMatchFailureTick
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlClauseFailureTick
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceProviderInvariant
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedAdmission
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlPrimitiveTick
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlMatchFailureTick
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlClauseFailureTick
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceProviderInvariant
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedAdmission
 
 /-! The loaded public service ticks preserve source-encoded cache rows
 alongside source meanings and actual plan admission. Their target terms,
 runner histories and provider append operations are unchanged.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

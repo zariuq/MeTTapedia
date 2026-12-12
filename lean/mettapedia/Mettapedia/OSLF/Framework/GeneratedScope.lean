@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.FormulaFixpoint
+module
+
+public import Mettapedia.OSLF.Framework.FormulaFixpoint
 
 /-!
 # Generated scopes, and membership by descent
@@ -52,6 +54,9 @@ gets termination for free.
 The decision procedure and the fixed point are then proved to agree, in both
 directions: `inScope_iff`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

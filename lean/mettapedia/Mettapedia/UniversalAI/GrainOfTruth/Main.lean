@@ -1,9 +1,11 @@
-import Mettapedia.UniversalAI.GrainOfTruth.Setup
-import Mettapedia.UniversalAI.GrainOfTruth.BayesMixtureEnv
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.Main
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.ExpectedTotalVariation
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.KLDivergenceBridge
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.ThompsonSampling
+module
+
+public import Mettapedia.UniversalAI.GrainOfTruth.Setup
+public import Mettapedia.UniversalAI.GrainOfTruth.BayesMixtureEnv
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.Main
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.ExpectedTotalVariation
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.KLDivergenceBridge
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.ThompsonSampling
 
 /-!
 # Bayesian learning with a grain of truth: what is proved here

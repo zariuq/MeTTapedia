@@ -1,4 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorConfigurationConformance
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorConfigurationConformance
+import all MettaHyperonFull.Core.Substitution
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -80,3 +87,5 @@ theorem payload_binding_is_matcher_reachable :
   simpa [payloadRuntimeBindings] using loopFree
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorBindingPayloadCounterexample
+
+end

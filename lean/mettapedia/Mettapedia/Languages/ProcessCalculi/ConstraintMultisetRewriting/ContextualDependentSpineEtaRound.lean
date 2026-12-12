@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRoundProofPlan
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpineEtaUnder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruneSolveRound
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRoundProofPlan
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpineEtaUnder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruneSolveRound
 
 /-!
 # The flexible-base round
@@ -16,6 +18,9 @@ elimination spines at a base shape on the prepared store with homogeneous twins 
 the prune-and-solve round (`flexRound_eq_of_pruneSolve`, `flex_decided_of_pruneSolve`), eventually constant
 (`flexRound_const`), and settles where it is not stuck (`flexSettledOfConst`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

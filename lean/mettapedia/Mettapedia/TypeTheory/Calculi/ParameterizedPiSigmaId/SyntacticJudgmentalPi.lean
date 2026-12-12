@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticNaturalModel
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ProofRelevantStructuralComputation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticNaturalModel
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ProofRelevantStructuralComputation
 
 /-!
 # Judgmental dependent products in the parameterized syntactic natural model
@@ -28,6 +30,8 @@ native identity function to `U0` has a beta receipt to `U0`, although the two
 raw terms are not equal.  This is the boundary between a judgmental natural
 model and an ordinary equality-based CwF.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.NullSeparations
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventEvaluation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.NullSeparations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventEvaluation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventControls
 
 /-!
 # The nulls of evaluation beside the nulls of the step
@@ -23,6 +25,9 @@ No verdict of a guard is unresolved work (`SchemaGuards.ThreeValued.attempt`).
 The publication controls' base refusal is a refusal of permission (`published_refusal_is_forbidden`):
 the firing is prepared, so its payload exists, and it is not admitted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

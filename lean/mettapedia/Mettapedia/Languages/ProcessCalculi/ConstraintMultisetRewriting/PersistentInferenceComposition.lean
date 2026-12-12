@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PersistentInferenceApplication
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PersistentInferenceApplication
 
 /-!
 # Physical inference execution composes through persistent premise positions
@@ -7,6 +9,9 @@ The second execution is an actual trace starting in the first one's physical
 endpoint. Earlier outputs are selected through the computed structural
 retraction; no rule replay or copying of theorem identities is required.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

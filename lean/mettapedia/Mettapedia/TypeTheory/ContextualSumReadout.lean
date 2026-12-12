@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualSumComprehension
+module
+
+public import Mettapedia.TypeTheory.ContextualSumComprehension
 
 /-!
 # Supplied readings of a dependent-pair context
@@ -7,6 +9,9 @@ The packing map's newest variable is the pair of the actual two component
 readings. The equality is derived from the existing arrow equivalences and
 the local pairing operation, including its dependent transports.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

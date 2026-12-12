@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryLeafDichotomyProbe
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanStoppedShape
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryLeafDichotomyProbe
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanStoppedShape
 
 /-!
 # Shape closure for the collapsing-leaf application route
 
 Work in progress.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryExposureClosure
 

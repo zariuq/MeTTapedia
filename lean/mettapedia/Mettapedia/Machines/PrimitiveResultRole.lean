@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Typed primitive results and their native lowering
@@ -13,6 +15,8 @@ and typing. Native pointer lifetimes and correspondence with C remain separate.
 The prepared backend additionally requires effect-free admission before it can
 discard an unsuccessful speculative attempt; these laws do not license replay.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

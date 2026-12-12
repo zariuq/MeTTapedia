@@ -1,7 +1,11 @@
-import Mettapedia.Languages.Metamath.SourceGSLTParserStatementTransitions
-import Mettapedia.Languages.Metamath.SourceGSLTParserStatementOutcomes
-import Mettapedia.Languages.Metamath.SourceGSLTLifecycleComposition
-import Mettapedia.Languages.Metamath.SourceGSLTDerivationCorrespondence
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTParserStatementTransitions
+public import Mettapedia.Languages.Metamath.SourceGSLTParserStatementOutcomes
+public import Mettapedia.Languages.Metamath.SourceGSLTLifecycleComposition
+public import Mettapedia.Languages.Metamath.SourceGSLTDerivationCorrespondence
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

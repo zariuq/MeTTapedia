@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialLogicSoundness
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetCollection
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialLogicSoundness
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetCollection
 
 /-!
 # Logical interpretation on the actual contextual hyperset carrier
@@ -11,6 +13,9 @@ therefore apply to their actual interpreted schemas, not only to a
 separately supplied relation. The full future extensionality sentence is
 validated in the same model. External host dependencies remain explicit.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

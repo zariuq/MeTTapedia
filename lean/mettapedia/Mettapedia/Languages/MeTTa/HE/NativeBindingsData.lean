@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.ScopedEquationQuery
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ScopedEquationQuery
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -229,3 +233,5 @@ theorem bindingsData_injective {left right : Metta.Bindings} {data : Atom}
   exact Option.some.inj (leftRead.symm.trans rightRead)
 
 end Mettapedia.Languages.MeTTa.HE.NativeBindingsData
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoPayloadPresentation
-import Mettapedia.OSLF.Syntax.IntrinsicScopedAuthoredClassifiedReduction
+module
+
+public import Mettapedia.OSLF.Syntax.RhoPayloadPresentation
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedAuthoredClassifiedReduction
 
 /-!
 # The actual rho payload presentation in the general classification
@@ -9,6 +11,9 @@ COMM and ParCong declarations, and contextual parallel and quote/drop
 equations. Events are existing complete trees over equation-class states;
 no raw event quotient or silent telescope pruning is used.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

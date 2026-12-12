@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPartialPeriodization
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPartialPeriodization
 
 /-!
 # Navier-Stokes Schwartz Partial Periodization Regression
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPartialPeriodiz
 Small theorem-level checks for the finite partial-periodization prelude used in
 the manuscript's large-torus Schwartz-data route.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

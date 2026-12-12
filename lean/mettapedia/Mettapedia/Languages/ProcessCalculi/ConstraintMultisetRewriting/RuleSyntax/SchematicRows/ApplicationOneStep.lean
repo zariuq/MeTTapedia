@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationCandidateAdmission
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationCandidateAdmission
 
 /-!
 # Every compatible application is covered by an actual settled step
@@ -8,6 +10,9 @@ constructed candidate model to a result interpretation, retaining the source
 context exactly. The result is read from the actual newly allocated occurrence,
 not from an abstract consequence set or a separately defined logical output.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

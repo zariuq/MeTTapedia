@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchStep
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchStep
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchStep
+import all Init.Data.List.Sort.Impl
 /-! # Budgeted exploration of a graph of structural keys
 
 One unit expands one discovered state. All outgoing edges (including revisits)
@@ -8,6 +11,9 @@ revisit need not be a cycle, and an empty unvisited list is not quiescence.
 Enumeration order is normalized before spending the next unit of fuel.
 This graph observer does not count distinct proofs of the same edge.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Search.StructuralBreadthFirst
 variable {K : Type*} [LinearOrder K]
@@ -74,8 +80,8 @@ theorem enumeration_edges (e : Enumeration P) (s : S) (key : S → K) (j : K) :
   · rintro ⟨f,adm,eq⟩
     exact List.mem_map.mpr ⟨⟨f,adm⟩,e.complete s f adm,eq⟩
 
-private def left : Nat → List Nat | 0 => [2,1,1] | 2 => [0] | _ => []
-private def right : Nat → List Nat | 0 => [1,2] | 2 => [0] | _ => []
+def left : Nat → List Nat | 0 => [2,1,1] | 2 => [0] | _ => []
+def right : Nat → List Nat | 0 => [1,2] | 2 => [0] | _ => []
 
 theorem cut_and_cycle_controls :
     explore left 2 (start 0) = explore right 2 (start 0) ∧

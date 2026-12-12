@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameUnifier
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualObservationAction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameUnifier
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualObservationAction
 
 /-!
 # Contextual solving with explicit residual equations
@@ -12,6 +14,8 @@ factorization retains every original declaration, including unused outputs.
 This contract does not assert that a residual problem is solved. In particular,
 sequential reduction passes the actual residual equations to the next stage.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

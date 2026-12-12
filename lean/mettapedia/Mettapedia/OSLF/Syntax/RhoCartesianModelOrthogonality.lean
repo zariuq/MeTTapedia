@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CartesianModelOrthogonality
-import Mettapedia.OSLF.Syntax.RhoCartesianContextModels
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelOrthogonality
+public import Mettapedia.OSLF.Syntax.RhoCartesianContextModels
 
 /-!
 # The cartesian locality law for the authored rho contexts
@@ -9,6 +11,9 @@ actual pair in its substitution category. Its represented name model
 satisfies the product equation, while the constant Boolean interpretation
 does not.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -23,8 +28,8 @@ open Mettapedia.OSLF.FormalFiniteLimits (CovariantPresheaf)
 private instance : CategoryTheory.Limits.HasFiniteProducts Contexts :=
   CategoryTheory.hasFiniteProducts_of_has_binary_and_terminal
 
-private abbrev NameContext : Contexts := Syntactic.single Srt.nm
-private abbrev ProcessContext : Contexts := Syntactic.single Srt.pr
+abbrev NameContext : Contexts := Syntactic.single Srt.nm
+abbrev ProcessContext : Contexts := Syntactic.single Srt.pr
 
 /-- The authored name model satisfies the equation imposed by the name-process
 product context. -/

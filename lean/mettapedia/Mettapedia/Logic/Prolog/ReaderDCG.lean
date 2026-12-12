@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Prolog.ReaderSource
+module
+
+public import Mettapedia.Logic.Prolog.ReaderSource
 
 /-!
 # Canonical DCG expansion
@@ -17,6 +19,9 @@ Module qualification and malformed terminal lists fail visibly. Runtime
 support for `phrase/3` remains a separate obligation for variable grammar
 bodies.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.ReaderDCG
 
@@ -38,32 +43,32 @@ structure ExpandedRule where
   body : SourceSignature.Term
   nextFresh : Nat
 
-private structure ExpandedBody where
+structure ExpandedBody where
   term : SourceSignature.Term
   nextFresh : Nat
 
-private def application? : SourceSignature.Term ->
+def application? : SourceSignature.Term ->
     Option (String × List SourceSignature.Term)
   | .const (.atom name) => some (name, [])
   | .app indicator arguments =>
       some (indicator.name, List.ofFn arguments)
   | _ => none
 
-private def termVariables : SourceSignature.Term ->
+def termVariables : SourceSignature.Term ->
     List SourceSignature.Variable
   | .var identity => [identity]
   | .const _ => []
   | .app _ arguments =>
       (List.ofFn fun index => termVariables (arguments index)).flatten
 
-private def firstFresh (head body : SourceSignature.Term) : Nat :=
+def firstFresh (head body : SourceSignature.Term) : Nat :=
   (termVariables head ++ termVariables body).foldl
     (fun next identity => max next (identity.occurrence + 1)) 0
 
-private def fresh (next : Nat) : SourceSignature.Term × Nat :=
+def fresh (next : Nat) : SourceSignature.Term × Nat :=
   (SourceSignature.var "_DCG" next, next + 1)
 
-private def properListAux : Nat -> SourceSignature.Term ->
+def properListAux : Nat -> SourceSignature.Term ->
     Option (List SourceSignature.Term)
   | 0, _ => none
   | _ + 1, .const .nil => some []
@@ -75,19 +80,19 @@ private def properListAux : Nat -> SourceSignature.Term ->
         pure (head :: rest)
       else none
 
-private def properList? (term : SourceSignature.Term) :
+def properList? (term : SourceSignature.Term) :
     Option (List SourceSignature.Term) :=
   properListAux (term.size + 1) term
 
-private def conjunction (left right : SourceSignature.Term) :
+def conjunction (left right : SourceSignature.Term) :
     SourceSignature.Term :=
   SourceSignature.compound "," [left, right]
 
-private def unification (left right : SourceSignature.Term) :
+def unification (left right : SourceSignature.Term) :
     SourceSignature.Term :=
   SourceSignature.compound "=" [left, right]
 
-private def extendCallable (term input output : SourceSignature.Term) :
+def extendCallable (term input output : SourceSignature.Term) :
     Except Error SourceSignature.Term :=
   match term with
   | .const (.atom name) =>
@@ -100,11 +105,11 @@ private def extendCallable (term input output : SourceSignature.Term) :
           (List.ofFn arguments ++ [input, output]))
   | _ => .error .nonCallable
 
-private def stringCodes (value : String) : List SourceSignature.Term :=
+def stringCodes (value : String) : List SourceSignature.Term :=
   value.toList.map fun character =>
     SourceSignature.integer (Int.ofNat character.toNat)
 
-private def bodyAux : Nat -> SourceSignature.Term -> SourceSignature.Term ->
+def bodyAux : Nat -> SourceSignature.Term -> SourceSignature.Term ->
     SourceSignature.Term -> Nat -> Except Error ExpandedBody
   | 0, _, _, _, _ => .error .exhaustedInputMeasure
   | fuel + 1, body, input, output, nextFresh =>

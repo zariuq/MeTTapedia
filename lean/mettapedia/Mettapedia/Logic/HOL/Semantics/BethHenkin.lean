@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Semantics.HeytingGeneral
-import Mettapedia.Logic.HOL.Semantics.ConstantDomain
+module
+
+public import Mettapedia.Logic.HOL.Semantics.HeytingGeneral
+public import Mettapedia.Logic.HOL.Semantics.ConstantDomain
 
 /-!
 # Beth semantics for the EM-free HOL calculus
@@ -58,6 +60,8 @@ quantifiers range over closed terms: this is completeness for general
 (Henkin-style) Beth structures, not for standard models.  Soundness uses no
 choice.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

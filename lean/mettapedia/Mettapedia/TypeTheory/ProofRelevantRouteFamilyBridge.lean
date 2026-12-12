@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.CategoryIndexedFamilyCwf
-import Mettapedia.GSLT.Core.ProofRelevantGSLT
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.TypedCommunicationProtocol
-import Mettapedia.GraphTheory.Walk.ModeCellProofThinnessBoundary
+module
+
+public import Mettapedia.TypeTheory.CategoryIndexedFamilyCwf
+public import Mettapedia.GSLT.Core.ProofRelevantGSLT
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.TypedCommunicationProtocol
+public import Mettapedia.GraphTheory.Walk.ModeCellProofThinnessBoundary
 
 /-!
 # Proof-relevant route families for rho communication and graph walks
@@ -18,6 +20,9 @@ The rho zero/one-revision receipts and the graph direct/detour proofs induce
 different transport maps.  By the exact thin-descent criterion, neither
 family can be reduced to proposition-valued route support.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

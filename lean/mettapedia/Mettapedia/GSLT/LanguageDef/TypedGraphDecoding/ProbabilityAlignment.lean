@@ -1,5 +1,7 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Tactic
 
 /-!
 # Probability alignment for constrained semantic decoding
@@ -14,6 +16,8 @@ This module keeps the algebra explicit, proves normalization and the equality
 condition, supplies a finite distortion witness, and decomposes legal-target
 negative log likelihood into within-support ranking and legal-mass terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -173,13 +177,13 @@ theorem legal_target_nll_decomposition
 
 /-! ## Finite distortion witness -/
 
-private def fairProbability : Fin 2 → ℝ := fun _ => 1 / 2
+def fairProbability : Fin 2 → ℝ := fun _ => 1 / 2
 
-private def unequalSurvival : Fin 2 → ℝ
+def unequalSurvival : Fin 2 → ℝ
   | 0 => 1
   | 1 => 1 / 2
 
-private def bothActions : Finset (Fin 2) := Finset.univ
+def bothActions : Finset (Fin 2) := Finset.univ
 
 theorem fair_legalMass :
     legalMass bothActions fairProbability = 1 := by

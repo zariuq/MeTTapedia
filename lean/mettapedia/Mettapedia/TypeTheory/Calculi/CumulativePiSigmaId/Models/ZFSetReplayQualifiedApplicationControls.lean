@@ -1,7 +1,13 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayComputedArgumentControls
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayUniverseModel
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedLambdaApplicationCoherence
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedBetaPath
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayComputedArgumentControls
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayUniverseModel
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedLambdaApplicationCoherence
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedBetaPath
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # Different retained domains consume the same computed universe program
@@ -38,18 +44,18 @@ open ZFSetTraceProofDecoding (truthCode mem_truthCode)
 
 universe u
 
-private abbrev zero : Tower.Head := .sort Tower.zero
-private abbrev one : Tower.Head := .sort (.succ Tower.zero)
-private abbrev two : Tower.Head := .sort (.succ (.succ Tower.zero))
-private abbrev familyLevel : Tower.Head :=
+abbrev zero : Tower.Head := .sort Tower.zero
+abbrev one : Tower.Head := .sort (.succ Tower.zero)
+abbrev two : Tower.Head := .sort (.succ (.succ Tower.zero))
+abbrev familyLevel : Tower.Head :=
   .sort (.max (.succ Tower.zero) (.succ Tower.zero))
-private abbrev equalityJoined : Tower.Head :=
+abbrev equalityJoined : Tower.Head :=
   .sort (.max (.succ (.succ Tower.zero)) (.succ (.succ Tower.zero)))
-private abbrev lowerLevel : Tower.Head :=
+abbrev lowerLevel : Tower.Head :=
   .sort (.max (.succ Tower.zero) (.max (.succ (.succ Tower.zero)) (.succ (.succ Tower.zero))))
-private abbrev upperLevel : Tower.Head :=
+abbrev upperLevel : Tower.Head :=
   .sort (.max (.succ (.succ Tower.zero)) (.max (.succ (.succ Tower.zero)) (.succ (.succ Tower.zero))))
-private abbrev Replay (n : Nat) := Code Tower.Head NoConversion n
+abbrev Replay (n : Nat) := Code Tower.Head NoConversion n
 
 def pairProgram (depth : Nat) : Tower.Tm 1 := .app (.lam body) (program depth)
 
@@ -742,3 +748,5 @@ theorem computed_pair_two_code_consumed (h : CofinalInaccessibles.{u})
 #print axioms computed_pair_two_code_consumed
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.ZFSetReplayQualifiedApplicationControls
+
+end

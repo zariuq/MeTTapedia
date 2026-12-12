@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramSelectedExponentials
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedYonedaProgramProducts
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramSelectedExponentials
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedYonedaProgramProducts
 
 /-!
 # Canonical program data for the operational Yoneda embedding
@@ -9,6 +11,9 @@ independently represented selected exponentials. Keeping this construction
 as one value makes its meaning and constructor comparisons share the same
 categorical data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

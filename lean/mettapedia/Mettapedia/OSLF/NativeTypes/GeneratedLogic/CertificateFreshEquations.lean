@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateEquations
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateEquations
 
 /-!
 # Certificates for equations with binders
@@ -18,6 +20,9 @@ Every instance of a checked equation keeps the value, at every environment of th
 (`Certificate.direction_eval_eq`), so a model that passes the checks respects every reading of the equations
 (`respectsEquations_of_binderEquationsValid`), and terms it tells apart are not equivalent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

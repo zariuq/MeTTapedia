@@ -1,10 +1,12 @@
-import Mettapedia.Algebra.HyperstructureQuantale
-import Mettapedia.GSLT.Core.RelationPresentation
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.UpstreamTheoryQuotation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mathlib.Data.List.Range
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.Algebra.HyperstructureQuantale
+public import Mettapedia.GSLT.Core.RelationPresentation
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.UpstreamTheoryQuotation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mathlib.Data.List.Range
+public import Std.Data.String.ToNat
 
 /-!+# Finite multivalued operations as occurrence-preserving modules
 
@@ -20,6 +22,9 @@ transport use the established canonical module envelope and presentation
 codec; no equivalence with another `.module` grammar or external runtime is
 asserted by these constructions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

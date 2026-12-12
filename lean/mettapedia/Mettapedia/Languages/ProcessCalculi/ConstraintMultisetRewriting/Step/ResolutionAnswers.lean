@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResolutionFiring
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResolutionFiring
 
 /-!
 # Answers of resolution runs: soundness, completeness, and the choice of goal
@@ -41,6 +43,8 @@ every rule, fair or not.
   with the two swapped is trace equivalent (`resolve_switch_traceEquiv`), so it ends in the same
   configuration class and has the same answers (`traceEquiv_same_answers`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

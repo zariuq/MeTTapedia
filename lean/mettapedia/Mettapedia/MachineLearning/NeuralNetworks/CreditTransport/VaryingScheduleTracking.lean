@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FixedPointSensitivity
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FixedPointSensitivity
 
 /-!
 # Tracking under a varying settling schedule
@@ -10,6 +12,8 @@ drift incurred early is attenuated by its own settling stage and every later
 stage; consequently, equal total work and equal total drift do not make two
 schedules interchangeable.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

@@ -1,6 +1,8 @@
-import Mettapedia.Logic.WorldModel.Basic
-import Mettapedia.PLN.WorldModel.WorldModelAdditive
-import Mettapedia.PLN.Bridges.ProbabilityTheory.ConjugateEvidenceCore
+module
+
+public import Mettapedia.Logic.WorldModel.Basic
+public import Mettapedia.PLN.WorldModel.WorldModelAdditive
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.ConjugateEvidenceCore
 
 /-!
 # Generic PLN World Models
@@ -20,6 +22,8 @@ specializes it to additive revision and extraction. It is the layer for
 Dirichlet- and Normal-Gamma-valued sufficient-statistic extraction.
 It does not replace the binary PLN layer; it sits strictly below it.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
 

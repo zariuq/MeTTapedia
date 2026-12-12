@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationComputation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.RussellTarskiBoundary
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationComputation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.RussellTarskiBoundary
 
 /-!
 # Universe-level instantiation of declaration signatures
@@ -13,6 +15,8 @@ to the instantiated signature.
 The construction is generic in the declaration signature.  It neither grants
 computation preservation nor assumes that level substitution is injective.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

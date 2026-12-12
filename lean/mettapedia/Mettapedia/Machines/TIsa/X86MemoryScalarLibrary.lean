@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86MemoryView
-import Mettapedia.Machines.TIsa.X86Readiness
+module
+
+public import Mettapedia.Machines.TIsa.X86MemoryView
+public import Mettapedia.Machines.TIsa.X86Readiness
 
 /-!
 # Existing scalar native certificates over the memory-cell source carrier
@@ -19,6 +21,9 @@ native results, changed or missing descriptors, a noncanonical byte alias and
 changed code. Native memory operations, writable-view aliasing, ABI, actual
 admission/hosting and complete emitter/frontend refinement remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -222,11 +227,11 @@ theorem compile_wp (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandlers)
 
 namespace Controls
 
-private def double : Instruction := .inl (.binary 0 2 2 2 (by decide))
-private def keys : Finset Key :=
+def double : Instruction := .inl (.binary 0 2 2 2 (by decide))
+def keys : Finset Key :=
   (Finset.univ.image Memory.Key.register) ∪
     {.byte 900, .capabilityBase 0, .capabilityLength 0, .capabilityMode 0}
-private def values : Key → Word
+def values : Key → Word
   | .register _ => 7
   | .byte _ => 0xa5
   | .capabilityBase _ => 900
@@ -265,28 +270,28 @@ end Controls
 
 namespace NativeControls
 
-private def double : Instruction := .inl (.binary 0 2 2 2 (by decide))
-private def toggle : Instruction := .inr ⟨.xor,2,3,by decide⟩
-private def program : X86BlockCompiler.Program Instruction :=
+def double : Instruction := .inl (.binary 0 2 2 2 (by decide))
+def toggle : Instruction := .inr ⟨.xor,2,3,by decide⟩
+def program : X86BlockCompiler.Program Instruction :=
   Prog.bind (Prog.prim double) fun _ => Prog.prim toggle
 
-private def keys : Finset Key := (Finset.univ.image Memory.Key.register) ∪
+def keys : Finset Key := (Finset.univ.image Memory.Key.register) ∪
   {.capabilityBase 0,.capabilityLength 0,.capabilityMode 0,
    .capabilityBase 255,.capabilityLength 255,.capabilityMode 255,
    .byte 36864,.byte 36865,.byte 36866,.byte 36867,.byte 36868,.byte 36869,.byte 36870,.byte 36871}
 
-private def view : View where
+def view : View where
   keys := keys
   registers := by intro register; simp [keys]
   modes := fun region => if region.val = 0 then 2 else 0
 
-private def profile : X86Readiness.Profile where
+def profile : X86Readiness.Profile where
   controls := Vector.ofFn (fun index => if index.val = 0 then (0x40000#64) else 0)
   visible := Vector.ofFn (fun index => if index.val = 1 then (3#16) else 0)
   ac := 1#1
 
-private def dataWord : Word := 0xa5b6c7d8e9f00123#64
-private def values : Key → Word
+def dataWord : Word := 0xa5b6c7d8e9f00123#64
+def values : Key → Word
   | .register register => if register = 0 then 32768 else if register = 1 then 36864
       else if register = 2 then 0x8000000000000007 else if register = 3 then 0xf0 else 0
   | .byte address => (dataWord.extractLsb' (8 * (address - 36864)) 8).zeroExtend 64
@@ -294,9 +299,9 @@ private def values : Key → Word
   | .capabilityLength region => if region = 0 then 8 else if region = 255 then 192 else 0
   | .capabilityMode region => if region = 0 then 2 else if region = 255 then 1 else 0
 
-private def doubled : Key → Word := Function.update values (.register 2) 14
-private def finalValues : Key → Word := Function.update doubled (.register 3) 0xfe
-private def raw : List Nat :=
+def doubled : Key → Word := Function.update values (.register 2) 14
+def finalValues : Key → Word := Function.update doubled (.register 3) 0xfe
+def raw : List Nat :=
   [0x49,0x89,0xd6,0x49,0x01,0xd6,0x4c,0x89,0xf2,0x48,0x31,0xd1]
 
 theorem compiled_bytes : X86BlockCompiler.code (spec view profile) program = raw := by
@@ -309,17 +314,17 @@ theorem compiled_bytes : X86BlockCompiler.code (spec view profile) program = raw
 
 theorem compiled_steps : X86BlockCompiler.steps (spec view profile) program = 4 := rfl
 
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else 0)
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else 0)
-private def cells : List (Nat × BitVec 8) :=
+def cells : List (Nat × BitVec 8) :=
   (List.range 12).map (fun index => (4096 + index,BitVec.ofNat 8 ((raw[index]?).getD 0))) ++
   (List.range 8).map (fun index => (32768 + index,(36864#64).extractLsb' (8 * index) 8)) ++
   (List.range 8).map (fun index => (32776 + index,(8#64).extractLsb' (8 * index) 8)) ++
   (List.range 8).map (fun index => (36864 + index,dataWord.extractLsb' (8 * index) 8))
 
-private def before : State :=
+def before : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl
@@ -492,7 +497,7 @@ theorem wrong_native_result_refused (other : OtherOpcodeHandlers) (vector : Vect
   rw [same,wrong] at read
   exact (by decide : (some (15#64) : Option Word) ≠ some 14) read
 
-private def changedDescriptor : State := { before with mem := before.mem.insert 32768 (1#8) }
+def changedDescriptor : State := { before with mem := before.mem.insert 32768 (1#8) }
 
 private theorem unchanged_descriptor_byte (address : Nat) (value : BitVec 8) (different : address ≠ 32768)
     (original : memory before address = some value) : memory changedDescriptor address = some value := by
@@ -530,7 +535,7 @@ theorem changed_descriptor_refused : ¬represents view (Cells.encode view.keys v
   rw [changed_readback,assignedValue] at observed
   exact (by decide : (some (36865#64) : Option Word) ≠ some (values (.capabilityBase 0))) observed
 
-private def missingDescriptor : State := { before with mem := before.mem.erase 32775 }
+def missingDescriptor : State := { before with mem := before.mem.erase 32775 }
 
 private theorem missing_word : wordAt? (memory missingDescriptor) (32768#64) = none := by
   apply wordAt?_missing _ _ ⟨7,by decide⟩
@@ -554,7 +559,7 @@ theorem noncanonical_alias_refused :
   · rw [readback,if_neg (by decide)]
   · exact data_byte 0
 
-private def changedOpcode : State := { before with mem := before.mem.insert 4100 (0x29#8) }
+def changedOpcode : State := { before with mem := before.mem.insert 4100 (0x29#8) }
 
 theorem changed_opcode_refused : ¬codeLoaded changedOpcode 4096 raw := by
   intro loaded

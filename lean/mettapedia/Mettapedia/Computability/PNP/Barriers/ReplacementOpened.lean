@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.Barriers.ProperSubsetLabCanaries
+module
+
+public import Mettapedia.Computability.PNP.Barriers.ProperSubsetLabCanaries
 
 /-!
 # PNP replacement route opened at the barrier gate
@@ -8,6 +10,8 @@ The local Kpoly-promoted ledger remains blocked as a global route, while the
 separate all-barrier replacement gate is represented.  This opens only the
 replacement route interface; it does not assert a final complexity separation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

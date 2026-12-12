@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.PositiveInductiveLoweringControls
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestDeclarations
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListRelatorLevels
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearch
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveHeadMap
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.PositiveInductiveLoweringControls
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestDeclarations
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListRelatorLevels
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearch
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveHeadMap
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # A registered-List search tree in the cumulative guest calculus
@@ -16,6 +20,9 @@ already admitted native List eliminator.
 The module is deliberately scoped to the registered List instance.  It does
 not claim a generic guest realization for every positive container.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

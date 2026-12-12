@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.SealedCode.Boundary
-import Mettapedia.TypeTheory.Calculi.ContextualCode.Confluence
+module
+
+public import Mettapedia.TypeTheory.Calculi.SealedCode.Boundary
+public import Mettapedia.TypeTheory.Calculi.ContextualCode.Confluence
 
 /-!
 # Controls: three ways to break a quotation
@@ -22,6 +24,8 @@ program two results.
   (`bothBrackets_incoherent`). The derived bracket alone names the normal form
   (`instAll_iff`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

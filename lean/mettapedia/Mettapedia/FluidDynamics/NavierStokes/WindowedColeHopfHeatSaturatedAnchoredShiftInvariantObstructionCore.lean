@@ -1,11 +1,15 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatAnchoredShiftKernelFrontier
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelCandidateBounds
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatAnchoredShiftKernelFrontier
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelCandidateBounds
 
 /-!
 # Anchored Shift-Invariant Saturated Candidate Obstruction
 
 This module contains the exactness and obstruction surfaces for anchored spatial-shift candidates under stationarity and shift invariance.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

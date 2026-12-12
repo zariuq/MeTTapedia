@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Bayesian gradient descent: antithetic curvature and uncertainty
@@ -26,6 +28,8 @@ No theorem here identifies a finite antithetic average with an exact Gaussian
 expectation, proves convergence of the nonlinear training loop, or validates
 the paper's neural-network experiments.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

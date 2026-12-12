@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedAtomicCallOperands
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedAtomicCallOperands
 
 /-! Atomic argument preparation followed by the actual pure primitive
 invocation and result refinement used by the EU loop's arithmetic/tests. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

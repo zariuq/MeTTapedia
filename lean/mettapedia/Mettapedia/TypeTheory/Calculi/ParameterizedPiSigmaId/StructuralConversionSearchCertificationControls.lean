@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearchProjection
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearchProjection
 
 /-!
 # Bounded conversion production controls
@@ -10,6 +12,8 @@ checker. Zero fuel retains a reducible source, witnessing the distinction
 between an accepted candidate and a normal form.
 The exact projection keeps these outputs and the dependence on fuel.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

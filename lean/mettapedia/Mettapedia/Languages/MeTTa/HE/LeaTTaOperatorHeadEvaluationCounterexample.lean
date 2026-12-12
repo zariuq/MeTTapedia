@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
-import MettaHyperonFull.Minimal.Interpreter
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
+public import MettaHyperonFull.Minimal.Interpreter
+
+@[expose] public section
 
 /-!
 # Function operators must be evaluated
@@ -19,16 +23,16 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Spec.Bindings.ScopeObservation
 open Spec.Type.RuntimeRefinement
 
-private def selectedArrow : Atom :=
+def selectedArrow : Atom :=
   .expression [.symbol "->", Atom.undefinedType, Atom.atomType, .var "t"]
 
-private def earlierArrow : Atom :=
+def earlierArrow : Atom :=
   .expression [.symbol "->", .symbol "A", Atom.atomType, .symbol "A"]
 
-private def beforeHead : Bindings :=
+def beforeHead : Bindings :=
   ⟨[("q", .var "t")], []⟩
 
-private def afterHead : Bindings :=
+def afterHead : Bindings :=
   ⟨[("t", .symbol "A"), ("q", .var "t")], []⟩
 
 private def modelA : String → Atom := fun name =>

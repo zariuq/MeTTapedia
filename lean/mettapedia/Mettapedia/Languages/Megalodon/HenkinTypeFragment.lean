@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.MathdataKernel
-import Mettapedia.Logic.HOL.Syntax.TypeSubstitution
+module
+
+public import Mettapedia.Languages.Megalodon.MathdataKernel
+public import Mettapedia.Logic.HOL.Syntax.TypeSubstitution
 
 /-!
 # Which Megalodon types the monomorphic Henkin institution expresses
@@ -20,6 +22,8 @@ boundary.
   and capture-avoiding type instantiation. A semantics for entire polymorphic
   sentences requires more than these type-level laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

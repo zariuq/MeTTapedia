@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.PresheafEventModalities
-import Mathlib.CategoryTheory.Category.Preorder
+module
+
+public import Mettapedia.GSLT.Topos.PresheafEventModalities
+public import Mathlib.CategoryTheory.Category.Preorder
 
 /-!
 # Newly available events and internal universal modalities
@@ -9,6 +11,8 @@ to true is available at every positive stage and absent at zero. Thus a
 pointwise assertion at stage zero can fail after restriction. The internal
 box correctly quantifies over that future event already at stage zero.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

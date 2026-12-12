@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpineTransport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentParameterExchange
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUpdate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpineTransport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentParameterExchange
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUpdate
 
 /-!
 # Pruning a metavariable to a fresh one over fewer arguments
@@ -24,6 +26,8 @@ equalizer forcing theorems prove it from actual equations.
 Exchanging two independent metavariables is an isomorphism of contexts, hence an update that
 loses nothing and makes the older one the newest.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

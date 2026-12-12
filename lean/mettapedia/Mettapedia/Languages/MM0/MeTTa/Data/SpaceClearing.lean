@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.MeTTa.Data.VectorPublication
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Data.VectorPublication
 
 /-!
 # Clearing private MM0 stores
@@ -9,6 +11,9 @@ row arity. The reference enumeration loop is also checked, including duplicate
 occurrences; both paths clear the private rows and preserve other spaces and
 cells. Row shape is independent of proof validity and cache currency.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -177,7 +182,7 @@ private theorem remove_body_returns (remaining processed : List Atom) (before : 
         rw [otherAfter other different, Effects.erase_read_other erased different]
       · rw [cellsAfter, Effects.erase_preserves_cells erased]
 
-private def clearEnvironment (handle : Handle) : Subst := [("space", handleValue handle)]
+def clearEnvironment (handle : Handle) : Subst := [("space", handleValue handle)]
 
 def enumeratedClearBody : Atom :=
   .expression [.symbol "let", .var "rows",
@@ -292,7 +297,7 @@ theorem cache_pattern_selects {stored : List Atom}
   simp [Effects.removalMatches, cachePattern, matchAtom,
     matchAtom.matchAtomList, Subst.lookup]
 
-private def patternEnvironment (handle : Handle) (pattern : Atom) : Subst :=
+def patternEnvironment (handle : Handle) (pattern : Atom) : Subst :=
   [("pattern", pattern), ("space", handleValue handle)]
 
 private theorem pattern_body_shape :

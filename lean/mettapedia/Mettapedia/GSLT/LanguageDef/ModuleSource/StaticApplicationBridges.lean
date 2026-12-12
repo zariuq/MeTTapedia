@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticBridgeInputs
-import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticApplication
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticBridgeInputs
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticBridgeInputs
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticApplication
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticApplication
 
 /-! # Applying the three authored translation modules
 
@@ -8,6 +12,9 @@ static signatures. The Lean-export to Megalodon module passes its outer
 static requirement and reaches a nested request for the operational
 KernelPrim theory. Positive inclusion supplies its required rules.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.StaticApplication.Bridges
 
 open StaticInterface.Controls

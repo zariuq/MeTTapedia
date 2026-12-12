@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.SetInclusionProofs
-import Mettapedia.Logic.HOL.SetSumProjectionProofs
-import Mettapedia.Logic.HOL.SetTraceProofs
+module
+
+public import Mettapedia.Logic.HOL.SetInclusionProofs
+public import Mettapedia.Logic.HOL.SetSumProjectionProofs
+public import Mettapedia.Logic.HOL.SetTraceProofs
 
 /-!
 # Guarded family inclusion and dependent sums
@@ -9,6 +11,9 @@ Fibre inclusion is required only at indices belonging to the source domain.
 Dependent sum inclusion transports the actual first and second fields of a
 member and reconstructs the same ordered pair in the destination sum.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.TypedInstances
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Eliminators
-import Mettapedia.Logic.HOL.Embedding.ZFSetIndexedClosure
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.TypedInstances
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Eliminators
+public import Mettapedia.Logic.HOL.Embedding.ZFSetIndexedClosure
 
 /-!
 # The natural numbers and identity elimination in the set tower
@@ -29,6 +31,8 @@ traced graph returning the method. It lies in the value of its declared type
 (`jValue_mem`) by uniqueness of identity proofs: an identity value is a truth value, so a path
 is the value of reflexivity and its endpoints are equal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

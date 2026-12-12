@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Controls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.ReadLaw
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Controls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.ReadLaw
 
 /-!
 # Instances and controls of the tell law and the read law, at one frame
@@ -33,6 +35,8 @@ renaming of identities nor a change modulo the knowledge.
   made row has no identity absent from the store. The may-barbs keep the other two hypotheses.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.AtOneFrame
@@ -49,7 +53,7 @@ open RuleSyntax.Controls (atoms action)
 differ as syntax and are congruent beside every program, at every state. -/
 theorem tell_example (Q : Program Tm) (s : State Tm ℕ) :
     withTell tellX (c 5, x) ≠ tellX ∧
-      Cong ⟨Q ∪ {withTell tellX (c 5, x)}, s⟩ ⟨Q ∪ {tellX}, s⟩ := by
+      Cong ⟨Q + {withTell tellX (c 5, x)}, s⟩ ⟨Q + {tellX}, s⟩ := by
   refine ⟨fun same => ?_, entailedTell_congruent (r := tellX) (e := (c 5, x))
     (fun related q => mayBarb_modulo related q)
     (fun b _ told => (X.equivalence b).symm (told (x, c 5) (List.mem_singleton_self _)))
@@ -58,11 +62,11 @@ theorem tell_example (Q : Program Tm) (s : State Tm ℕ) :
   simp [tellX] at lengths
 
 /-- **Telling `x = 5` stops `readMake` at the row `6`**: the read equates the opened `x` with `6`. -/
-theorem told_readMake_stuck : ¬ Moves ⟨∅ ∪ {withTell readMake (x, c 5)}, rowSix⟩ := by
+theorem told_readMake_stuck : ¬ Moves ⟨∅ + {withTell readMake (x, c 5)}, rowSix⟩ := by
   rintro ⟨T, -, ⟨rule, member, ext, ι, selection, seen⟩, admitted, -⟩
-  rcases (Set.mem_union _ _ _).mp member with none | isRule
-  · exact Set.notMem_empty _ none
-  have same : rule = withTell readMake (x, c 5) := isRule
+  rcases Program.mem_add.mp ⟨member.1, member.2⟩ with none | isRule
+  · exact Program.notMem_empty none
+  have same : rule = withTell readMake (x, c 5) := Program.mem_singleton.mp isRule
   subst same
   obtain ⟨-, ⟨-, -, -, readLength, -, -⟩, -, ⟨b, σ, solved⟩, -, -⟩ := (admits_iff _).mp admitted
   obtain ⟨o, read⟩ := List.length_eq_one_iff.mp readLength.symm
@@ -86,7 +90,7 @@ theorem tell_not_entailed_separated :
     (x, c 5).1 ∈ keptTerms readMake ∧ (x, c 5).2 ∈ keptTerms readMake ∧
       ¬ X.Entails (a := PUnit.unit) readMake.body.tell (fun b h => X.E (a := b)
         (X.act (a := PUnit.unit) (b := b) h x) (X.act (a := PUnit.unit) (b := b) h (c 5))) ∧
-      ¬ Cong ⟨∅ ∪ {withTell readMake (x, c 5)}, rowSix⟩ ⟨∅ ∪ {readMake}, rowSix⟩ := by
+      ¬ Cong ⟨∅ + {withTell readMake (x, c 5)}, rowSix⟩ ⟨∅ + {readMake}, rowSix⟩ := by
   refine ⟨by simp [keptTerms, readMake], by simp [keptTerms, readMake], fun entailed => ?_,
     fun related => told_readMake_stuck (moves_of_congruent related.symm readMake_moves)⟩
   have holds : Subst.applyTerm (fun _ => c 6) x = Subst.applyTerm (fun _ => c 6) (c 5) :=
@@ -99,7 +103,7 @@ theorem tell_not_entailed_separated :
 are congruent beside every program, at every state. -/
 theorem read_example (Q : Program Tm) (s : State Tm ℕ) :
     withRead spawn (c 7) ≠ withTakeMake spawn (c 7) ∧
-      Cong ⟨Q ∪ {withRead spawn (c 7)}, s⟩ ⟨Q ∪ {withTakeMake spawn (c 7)}, s⟩ := by
+      Cong ⟨Q + {withRead spawn (c 7)}, s⟩ ⟨Q + {withTakeMake spawn (c 7)}, s⟩ := by
   refine ⟨fun same => ?_, readTakeMake_congruent_mayBarb spawn (c 7) Q s⟩
   have lengths := congrArg (fun r : Rule Tm => r.body.read.length) same
   simp [spawn] at lengths
@@ -111,9 +115,9 @@ def idle : Rule Tm := ⟨PUnit.unit, ⟨[], [], [], [], []⟩, []⟩
 def sevenAtUnit : State Tm Unit := ⟨PUnit.unit, [], {()}, fun _ => c 7⟩
 
 /-- **With one identity, reading the row `7` moves.** -/
-theorem read_moves_unit : ∃ T, Reduces X Unit E ⟨∅ ∪ {withRead idle (c 7)}, sevenAtUnit⟩ T := by
-  let f : Firing Unit E (∅ ∪ {withRead idle (c 7)}) sevenAtUnit.frame :=
-    ⟨withRead idle (c 7), Or.inr (Set.mem_singleton _), PUnit.unit, Subst.id atoms,
+theorem read_moves_unit : ∃ T, Reduces X Unit E ⟨∅ + {withRead idle (c 7)}, sevenAtUnit⟩ T := by
+  let f : Firing Unit E (∅ + {withRead idle (c 7)}) sevenAtUnit.frame :=
+    ⟨withRead idle (c 7), ⟨Sum.inr PUnit.unit, rfl⟩, PUnit.unit, Subst.id atoms,
       ⟨[], [()], []⟩, []⟩
   have admitted : f.Admits X sevenAtUnit := by
     refine (admits_iff f).mpr ⟨?_, ⟨List.nodup_nil, List.nodup_nil, rfl, rfl, rfl, rfl⟩, ?_, ?_,
@@ -144,11 +148,11 @@ theorem read_moves_unit : ∃ T, Reduces X Unit E ⟨∅ ∪ {withRead idle (c 7
 /-- **With one identity, taking the row `7` to make it again does not move**: the made row needs an
 identity absent from the store, and there is none. -/
 theorem takeMake_stuck_unit :
-    ¬ ∃ T, Reduces X Unit E ⟨∅ ∪ {withTakeMake idle (c 7)}, sevenAtUnit⟩ T := by
+    ¬ ∃ T, Reduces X Unit E ⟨∅ + {withTakeMake idle (c 7)}, sevenAtUnit⟩ T := by
   rintro ⟨T, -, ⟨rule, member, ext, ι, selection, seen⟩, admitted, -⟩
-  rcases (Set.mem_union _ _ _).mp member with none | isRule
-  · exact Set.notMem_empty _ none
-  have same : rule = withTakeMake idle (c 7) := isRule
+  rcases Program.mem_add.mp ⟨member.1, member.2⟩ with none | isRule
+  · exact Program.notMem_empty none
+  have same : rule = withTakeMake idle (c 7) := Program.mem_singleton.mp isRule
   subst same
   obtain ⟨-, ⟨-, -, -, -, produceLength, -⟩, enabled, -, -, -⟩ := (admits_iff _).mp admitted
   obtain ⟨m, made⟩ := List.length_eq_one_iff.mp produceLength.symm
@@ -165,8 +169,8 @@ theorem read_needs_infinite :
         MayBarb X β (renameState π s) ↔ MayBarb X β s) ∧
       (∀ {s t : State Tm Unit}, Modulo X s t → ∀ β, MayBarb X β s → MayBarb X β t) ∧
       ¬ Infinite Unit ∧
-      ¬ Congruent X Unit E (MayBarb X) ⟨∅ ∪ {withRead idle (c 7)}, sevenAtUnit⟩
-        ⟨∅ ∪ {withTakeMake idle (c 7)}, sevenAtUnit⟩ :=
+      ¬ Congruent X Unit E (MayBarb X) ⟨∅ + {withRead idle (c 7)}, sevenAtUnit⟩
+        ⟨∅ + {withTakeMake idle (c 7)}, sevenAtUnit⟩ :=
   ⟨fun π β s => mayBarb_renameState X π β s, fun related β => mayBarb_modulo related β,
     not_infinite_iff_finite.mpr inferInstance,
     fun related => takeMake_stuck_unit (related.moves read_moves_unit)⟩
@@ -258,11 +262,11 @@ theorem tell_unkept_separated :
       y ∉ keptTerms idle ∧
       ¬ Cong ⟨{withTell idle (y, y)}, unmentioned⟩ ⟨{idle}, unmentioned⟩ := by
   refine ⟨fun b _ _ => (X.equivalence b).refl _, by simp [keptTerms, idle], fun related => ?_⟩
-  have related₁ : Cong ⟨{withTell idle (y, y)} ∪ {tellX}, unmentioned⟩
-      ⟨{idle} ∪ {tellX}, unmentioned⟩ := related.addRules {tellX}
+  have related₁ : Cong ⟨{withTell idle (y, y)} + {tellX}, unmentioned⟩
+      ⟨{idle} + {tellX}, unmentioned⟩ := related.addRules {tellX}
   -- The left tells `y = y`, opened as itself.
-  let f : Firing ℕ E ({withTell idle (y, y)} ∪ {tellX}) unmentioned.frame :=
-    ⟨withTell idle (y, y), Or.inl (Set.mem_singleton _), PUnit.unit, Subst.id atoms, ⟨[], [], []⟩,
+  let f : Firing ℕ E ({withTell idle (y, y)} + {tellX}) unmentioned.frame :=
+    ⟨withTell idle (y, y), ⟨Sum.inl PUnit.unit, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[], [], []⟩,
       []⟩
   have admitted : f.Admits X unmentioned := by
     refine (admits_iff f).mpr ⟨?_, ⟨List.nodup_nil, List.nodup_nil, rfl, rfl, rfl, rfl⟩, ?_, ?_,
@@ -297,18 +301,18 @@ theorem tell_unkept_separated :
   obtain ⟨P₁, s₁⟩ := R₁
   simp only at program₁ reached
   subst program₁ reached
-  rcases (Set.mem_union _ _ _).mp member with isIdle | isTell
+  rcases Program.mem_add.mp ⟨member.1, member.2⟩ with isIdle | isTell
   · -- The right did nothing. It tells `x = 5` with `x` opened as `y`, which it does not mention.
-    have same : rule = idle := isIdle
+    have same : rule = idle := Program.mem_singleton.mp isIdle
     subst same
     have rowsR₁ : (Firing.result X unmentioned
         (⟨idle, member, ext, ι, selection, seen⟩ :
-          Firing ℕ E ({idle} ∪ {tellX}) unmentioned.frame)).present = ∅ :=
+          Firing ℕ E ({idle} + {tellX}) unmentioned.frame)).present = ∅ :=
       result_rows_empty _ admittedG rfl rfl
     let s₁ := Firing.result X unmentioned
-      (⟨idle, member, ext, ι, selection, seen⟩ : Firing ℕ E ({idle} ∪ {tellX}) unmentioned.frame)
-    let h₁ : Firing ℕ E ({idle} ∪ {tellX}) s₁.frame :=
-      ⟨tellX, Or.inr (Set.mem_singleton _), PUnit.unit, fun _ => y, ⟨[], [], []⟩, []⟩
+      (⟨idle, member, ext, ι, selection, seen⟩ : Firing ℕ E ({idle} + {tellX}) unmentioned.frame)
+    let h₁ : Firing ℕ E ({idle} + {tellX}) s₁.frame :=
+      ⟨tellX, ⟨Sum.inr PUnit.unit, rfl⟩, PUnit.unit, fun _ => y, ⟨[], [], []⟩, []⟩
     have admittedH : h₁.Admits X s₁ := by
       refine (admits_iff h₁).mpr ⟨?_, ⟨List.nodup_nil, List.nodup_nil, rfl, rfl, rfl, rfl⟩, ?_, ?_,
         fun check inside => absurd inside List.not_mem_nil,
@@ -341,7 +345,7 @@ theorem tell_unkept_separated :
     have solvedL : X.Models (a := PUnit.unit) (b := PUnit.unit) sixAtY
         (Firing.result X (f.result X unmentioned)
           (⟨ruleL, memberL, extL, ιL, selectionL, seenL⟩ :
-            Firing ℕ E ({withTell idle (y, y)} ∪ {tellX}) (f.result X unmentioned).frame)).knowledge := by
+            Firing ℕ E ({withTell idle (y, y)} + {tellX}) (f.result X unmentioned).frame)).knowledge := by
       intro e inside
       rcases (mem_information _).mp inside with old | take | read | tells
       · have old' : e ∈ [(y, y)] := old
@@ -349,33 +353,33 @@ theorem tell_unkept_separated :
         subst old'
         rfl
       · obtain ⟨p, o, paired, -⟩ := (mem_matching _).mp take
-        rcases (Set.mem_union _ _ _).mp memberL with isTold | isTellX
-        · have same : ruleL = withTell idle (y, y) := isTold
+        rcases Program.mem_add.mp ⟨memberL.1, memberL.2⟩ with isTold | isTellX
+        · have same : ruleL = withTell idle (y, y) := Program.mem_singleton.mp isTold
           subst same
           exact absurd paired List.not_mem_nil
-        · have same : ruleL = tellX := isTellX
+        · have same : ruleL = tellX := Program.mem_singleton.mp isTellX
           subst same
           exact absurd paired List.not_mem_nil
       · obtain ⟨p, o, paired, -⟩ := (mem_matching _).mp read
-        rcases (Set.mem_union _ _ _).mp memberL with isTold | isTellX
-        · have same : ruleL = withTell idle (y, y) := isTold
+        rcases Program.mem_add.mp ⟨memberL.1, memberL.2⟩ with isTold | isTellX
+        · have same : ruleL = withTell idle (y, y) := Program.mem_singleton.mp isTold
           subst same
           exact absurd paired List.not_mem_nil
-        · have same : ruleL = tellX := isTellX
+        · have same : ruleL = tellX := Program.mem_singleton.mp isTellX
           subst same
           exact absurd paired List.not_mem_nil
-      · rcases (Set.mem_union _ _ _).mp memberL with isTold | isTellX
-        · have same : ruleL = withTell idle (y, y) := isTold
+      · rcases Program.mem_add.mp ⟨memberL.1, memberL.2⟩ with isTold | isTellX
+        · have same : ruleL = withTell idle (y, y) := Program.mem_singleton.mp isTold
           subst same
           have tells' : e ∈ [(Subst.applyTerm ιL y, Subst.applyTerm ιL y)] := tells
           rw [List.mem_singleton] at tells'
           subst tells'
           rfl
-        · have same : ruleL = tellX := isTellX
+        · have same : ruleL = tellX := Program.mem_singleton.mp isTellX
           subst same
           obtain ⟨w, opened, apart⟩ := opening_apart
             (⟨tellX, memberL, extL, ιL, selectionL, seenL⟩ :
-              Firing ℕ E ({withTell idle (y, y)} ∪ {tellX}) (f.result X unmentioned).frame)
+              Firing ℕ E ({withTell idle (y, y)} + {tellX}) (f.result X unmentioned).frame)
             freshL (v := 0) (by simp [tellX, Rule.terms, x])
           have tells' : e ∈ [(Subst.applyTerm ιL x, Subst.applyTerm ιL (c 5))] := tells
           rw [List.mem_singleton] at tells'
@@ -387,13 +391,13 @@ theorem tell_unkept_separated :
           rw [if_neg (apart leftMentions)]
     have rowsL : (Firing.result X (f.result X unmentioned)
         (⟨ruleL, memberL, extL, ιL, selectionL, seenL⟩ :
-          Firing ℕ E ({withTell idle (y, y)} ∪ {tellX}) (f.result X unmentioned).frame)).present = ∅ := by
+          Firing ℕ E ({withTell idle (y, y)} + {tellX}) (f.result X unmentioned).frame)).present = ∅ := by
       apply result_rows_empty _ admittedL leftRows
-      rcases (Set.mem_union _ _ _).mp memberL with isTold | isTellX
-      · have same : ruleL = withTell idle (y, y) := isTold
+      rcases Program.mem_add.mp ⟨memberL.1, memberL.2⟩ with isTold | isTellX
+      · have same : ruleL = withTell idle (y, y) := Program.mem_singleton.mp isTold
         subst same
         rfl
-      · have same : ruleL = tellX := isTellX
+      · have same : ruleL = tellX := Program.mem_singleton.mp isTellX
         subst same
         rfl
     -- A context adds a row `y`: at the right it is `5`, at the left it may be `6`.
@@ -404,20 +408,20 @@ theorem tell_unkept_separated :
     exact not_six_at_row 1 {0} boundR rowsR₂
       (candidate_congruent.barbs related₄.symm (pat (c 6)) atLeft)
   · -- The right told `x = 5` with `x` opened as an unknown `w`; a row `w` tells the two apart.
-    have same : rule = tellX := isTell
+    have same : rule = tellX := Program.mem_singleton.mp isTell
     subst same
     obtain ⟨freshG, -⟩ := (admits_iff _).mp admittedG
     obtain ⟨w, opened, -⟩ := opening_apart
-      (⟨tellX, member, ext, ι, selection, seen⟩ : Firing ℕ E ({idle} ∪ {tellX}) unmentioned.frame)
+      (⟨tellX, member, ext, ι, selection, seen⟩ : Firing ℕ E ({idle} + {tellX}) unmentioned.frame)
       freshG (v := 0) (by simp [tellX, Rule.terms, x])
     have opened' : ι 0 = .var w := opened
     have rowsR₁ : (Firing.result X unmentioned
         (⟨tellX, member, ext, ι, selection, seen⟩ :
-          Firing ℕ E ({idle} ∪ {tellX}) unmentioned.frame)).present = ∅ :=
+          Firing ℕ E ({idle} + {tellX}) unmentioned.frame)).present = ∅ :=
       result_rows_empty _ admittedG rfl rfl
     have boundR : (Term.var w, c 5) ∈ (Firing.result X unmentioned
         (⟨tellX, member, ext, ι, selection, seen⟩ :
-          Firing ℕ E ({idle} ∪ {tellX}) unmentioned.frame)).knowledge := by
+          Firing ℕ E ({idle} + {tellX}) unmentioned.frame)).knowledge := by
       show (Term.var w, c 5) ∈ ([] : EquationStore (Term atoms)) ++ [] ++ [] ++ [(ι 0, c 5)]
       rw [opened']
       exact List.mem_singleton_self _

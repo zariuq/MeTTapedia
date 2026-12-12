@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.NormalizationTermination
-import Mettapedia.Logic.HOL.BetaEtaConfluence
+module
+
+public import Mettapedia.Languages.Megalodon.NormalizationTermination
+public import Mettapedia.Logic.HOL.BetaEtaConfluence
 
 /-!
 # Stable native passes and typed beta/eta normal forms
@@ -9,6 +11,8 @@ relation. The native erasure premise restricts the theorem to the grammar the
 actual algorithm traverses; unsupported HOL connective nodes are encoded
 before this pass is run.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

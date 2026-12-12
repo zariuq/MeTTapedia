@@ -1,9 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorRootSearch
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorRootSearch
 
 /-! A completed shared root search contains every admitted typed ordinary
 constructor/vector instance. Empty publications can certify absence only
 after the search completes and the candidate instance is well typed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

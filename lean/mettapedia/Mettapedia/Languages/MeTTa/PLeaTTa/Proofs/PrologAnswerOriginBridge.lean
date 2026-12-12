@@ -8,7 +8,12 @@ Trusted boundary: none
 Main exports: AnswerOrigin, AnswerOrigin.toRawStep,
   RawStep.exactAnswer_origin
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallFrameZipperBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallFrameZipperBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologAnswerOriginBridge
 

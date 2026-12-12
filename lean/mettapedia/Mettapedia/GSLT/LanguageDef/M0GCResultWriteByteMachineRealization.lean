@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.M0GCCheckedByteMachineIR
+module
+
+public import Mettapedia.GSLT.LanguageDef.M0GCCheckedByteMachineIR
+import all Batteries.Data.Except
 
 /-!
 # Source-derived result writes in the checked byte-machine
@@ -23,6 +26,9 @@ iteration, or final observation.  The program uses the specification-level
 typed byte-machine and has not yet been rendered as StructuredC, Clight,
 Pancake, portable C, object code, or machine code.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

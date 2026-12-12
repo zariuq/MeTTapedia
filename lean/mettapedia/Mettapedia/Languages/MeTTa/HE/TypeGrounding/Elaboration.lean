@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Syntax.NamedElaboration
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.Logic.HOL.Syntax.NamedElaboration
+public import Mathlib.Data.List.Forall2
 
 /-!
 # Closed HOL elaboration of curried applications
@@ -9,6 +11,8 @@ application spines, for an arbitrary constant signature.  The HE groundings
 translate an expression `(h a₁ … aₙ)` to such a spine and read its type off
 these lemmas.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.TypeGrounding
 

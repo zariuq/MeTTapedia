@@ -182,5 +182,22 @@ theorem phase_does_not_factor (provider : Lean.Name) :
   change update (.visible true true) true (some .all) = some .all at more
   cases less.symm.trans more
 
+/-- Even the ordered provider names and the combined logical scope of two
+imports cannot recover their executable phases. A public ordinary occurrence
+can be paired with an internal meta occurrence of the very same provider. -/
+theorem direct_phases_do_not_factor_through_names_and_scope (provider : Lean.Name) :
+    ¬ ∃ classify : List Lean.Name → ImportScope → Option Lean.IRPhases,
+      ∀ first second : Lean.Import, first.module = second.module →
+        classify [first.module, second.module] ((root.follow first).join (root.follow second)).logical =
+          ((root.follow first).join (root.follow second)).irPhases := by
+  rintro ⟨classify, determines⟩
+  let ordinary : Lean.Import := { module := provider, isExported := true }
+  let internalMeta : Lean.Import := { module := provider, isExported := false, isMeta := true }
+  have runtime := determines ordinary ordinary rfl
+  have both := determines ordinary internalMeta rfl
+  change classify [provider, provider] (.visible false true) = some .runtime at runtime
+  change classify [provider, provider] (.visible false true) = some .all at both
+  cases runtime.symm.trans both
+
 end ImportAccess
 end Mettapedia.Languages.Lean.ModuleManifest

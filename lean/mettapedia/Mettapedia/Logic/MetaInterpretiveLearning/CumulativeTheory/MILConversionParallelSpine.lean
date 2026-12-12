@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ApplicationSpine
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionParallel
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ApplicationSpine
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILConversionParallel
+import all Init.Prelude
 
 /-!
 # Rigid application spines in completed parallel development
@@ -9,6 +12,9 @@ contraction. Parallel development therefore retains their names and recovers
 the development of each actual argument. These inversion lemmas distinguish
 that structural fact from unrestricted inversion of arbitrary applications.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

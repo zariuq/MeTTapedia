@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SortIndexedScopedOperationalPresentation
-import Mettapedia.GSLT.LanguageDef.CanonicalScopedPremise
+module
+
+public import Mettapedia.OSLF.Syntax.SortIndexedScopedOperationalPresentation
+public import Mettapedia.GSLT.LanguageDef.CanonicalScopedPremise
 
 /-!
 # Result sorts at authored recursive premise positions
@@ -16,6 +18,9 @@ scoped child judgments, including repeated positions and endpoints. The
 construction does not yet assert that instantiated child endpoints pass the
 chosen result sort; that requires the typed matching and substitution laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

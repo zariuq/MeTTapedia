@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceDirections
-import Mettapedia.GSLT.Compilation.Uniform.DeclaredRewriteReachability
-import Mettapedia.GSLT.LanguageDef.CaptureScope
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceDirections
+public import Mettapedia.GSLT.Compilation.Uniform.DeclaredRewriteReachability
+public import Mettapedia.GSLT.LanguageDef.CaptureScope
 
 /-! # Subject reduction for forward declared rewriting
 
@@ -9,6 +11,9 @@ applicable source rule. Declared uses are typed at their own binder paths.
 The resulting invariant applies to open objects and to finite paths taken by
 the ordinary reference step or found by the public directional backend.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL
@@ -84,7 +89,7 @@ theorem reference_preserves {l : LanguageDef} {ty : TypeExpr} (checked : subject
       have state := PremiseState.of_match valid deterministic typing.left matched start
       have sorted := state.sortedBindings distinct (fun _ _ h => h)
         (fun entry ins => List.contains_iff_mem.mp (List.all_eq_true.mp names entry ins))
-      rw [ReferenceStep.ruleReduct?_of_undeclared declared,Option.some.injEq] at reduced
+      rw [ReferenceStep.ruleReduct?_of_undeclared declared (typing.keepsCaptures quiet),Option.some.injEq] at reduced
       subst t
       rw [ReferenceStep.captureSites,quiet,LanguageDef.CaptureScope.applyBindingsScoped_congr
         (LanguageDef.CaptureScope.captureSitesOf_nil_alike r.left)]

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.LeanMinusExplicitExamples
+module
+
+public import Mettapedia.GSLT.Dedukti.LeanMinusExplicitExamples
 
 /-!
 # Type preservation under steps inside terms
@@ -27,6 +29,9 @@ rule `PUnit.rec fr Q h x ↪ h`, rule (β-rec-S) of the paper for a structure wi
 no field, gives `h : ε β (Q PUnit.unit)` the type `ε β (Q x)`, which needs
 `x ≡ PUnit.unit`, the unit eta that Lean⁻ removes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

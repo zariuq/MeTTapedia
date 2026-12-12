@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFibreReflection
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CallAbstraction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFibreReflection
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CallAbstraction
 
 /-!
 # Neutral spines over closed arrow types
@@ -12,6 +14,9 @@ impossible, since no closed arrow type is a dependent pair type.
 This is the inversion that reads η-long terms over translated telescopes back as second-order
 terms (`ContextualDependentFibreAdequacy`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.OpenTheory.Definitions
+module
+
+public import Mettapedia.Languages.OpenTheory.Definitions
 
 /-!
 # Package-level ownership of OpenTheory definition names
@@ -14,6 +16,8 @@ This module isolates that later ownership check.  It follows the behavior of
 the current package, a repeated definition from the same package is accepted,
 and ownership by a different package rejects the combination.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.OpenTheory
 

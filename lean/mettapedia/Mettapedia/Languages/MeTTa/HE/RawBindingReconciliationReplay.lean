@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingReconciliation
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingReconciliation
 
 /-!
 # Replaying completed class matching with more comparison evidence
@@ -9,6 +11,9 @@ Every reached read contributing to a completed word is itself completed.
 Thus extension preserves both the ordered word and the reads of a
 completed query, without licensing replay of an unfinished one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

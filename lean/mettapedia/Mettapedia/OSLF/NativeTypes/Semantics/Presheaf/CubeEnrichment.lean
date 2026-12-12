@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Derived
-import Mathlib.Data.Fintype.Basic
+module
+
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Derived
+public import Mathlib.Data.Fintype.Basic
 
 /-!
 # Free type-code carriers and independently gated kind formation
@@ -9,6 +11,8 @@ constants and generated type codes are different constructors of the free
 carrier. A slot assignment controls actual formation premises and conclusions;
 it supplies no interpretation of a sort as a predicate power or universe.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

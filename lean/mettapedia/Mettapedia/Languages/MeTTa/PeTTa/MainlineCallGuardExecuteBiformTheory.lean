@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardBiformTheory
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteOperational
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardBiformTheory
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteOperational
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardToStructuredCSemantics
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 

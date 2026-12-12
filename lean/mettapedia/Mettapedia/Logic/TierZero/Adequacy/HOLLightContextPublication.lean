@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextSemantics
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextSemantics
 
 /-!
 # Exact-context registered HOL publication on ordinary CMR authority systems
@@ -9,6 +11,9 @@ Every used premise is selected in protected space and retains its complete
 theorem codec, context identity, hypotheses and axiom dependencies. This is
 the same generic schema-publication authority path as the inference catalog.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

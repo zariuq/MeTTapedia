@@ -1,7 +1,11 @@
-import Mettapedia.Languages.Datalog.ClosureFinite
+module
+
+public import Mettapedia.Languages.Datalog.ClosureFinite
 
 /-! Executable, separately checked completion observations and a source-derived
 finite closure bound. A budget prefix never certifies absence by itself. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

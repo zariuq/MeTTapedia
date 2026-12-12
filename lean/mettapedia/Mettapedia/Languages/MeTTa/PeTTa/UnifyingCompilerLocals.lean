@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingAllocation
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingRefinement
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingAllocation
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingRefinement
 
 /-!
 # Fresh compiler locals in the actual source substitution
@@ -9,6 +11,8 @@ from the source terms it surrounds. The actual binding operation then keeps
 the old substitution literally, and resolution of source terms is unchanged.
 This is not permission to erase arbitrary latent branch bindings.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

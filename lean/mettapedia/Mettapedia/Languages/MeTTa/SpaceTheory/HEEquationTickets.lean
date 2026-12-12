@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECheckedLookupPort
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECheckedLookupPort
 
 /-! A captured equation frontier justifies its later suffixes. The
 evidence is keyed by the original annotated request and the raw work
 occurrences. Neither presentation equivalence nor a lookup in the reached
 world is used to recover it. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -31,13 +35,14 @@ structure Ticket where
 def capture {space : Space} {input : Input} {mode : Mode} (batch : Batch space input mode) : Ticket :=
   ⟨input, batch.val, fun _ present => CheckedAnnotatedUnification.frontier_candidate batch.property present⟩
 
-private def key (input : Input) : Atom × Atom := (valueData input.value, frameData input.frame)
+protected def key (input : Input) : Atom × Atom := (valueData input.value, frameData input.frame)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HEEquationTickets (key)
 
 private theorem key_equal {first second : Input} (same : key first = key second) :
     first.value = second.value ∧ first.frame = second.frame :=
   ⟨valueData_injective (congrArg Prod.fst same), frameData_injective (congrArg Prod.snd same)⟩
 
-private local instance : DecidableEq EquationWork :=
+protected local instance : DecidableEq EquationWork :=
   fun first second => decidable_of_iff (equationWorkData first = equationWorkData second)
     ⟨fun same => equationWorkData_injective same, congrArg equationWorkData⟩
 
@@ -46,7 +51,7 @@ abbrev Book := List Ticket
 def Ticket.matches (saved : Ticket) (input : Input) (work : List EquationWork) : Prop :=
   key input = key saved.input ∧ work <:+ saved.work
 
-private instance (saved : Ticket) (input : Input) (work : List EquationWork) :
+protected instance (saved : Ticket) (input : Input) (work : List EquationWork) :
     Decidable (saved.matches input work) := by unfold Ticket.matches; infer_instance
 
 theorem Ticket.authority {saved : Ticket} {input : Input} {work : List EquationWork}

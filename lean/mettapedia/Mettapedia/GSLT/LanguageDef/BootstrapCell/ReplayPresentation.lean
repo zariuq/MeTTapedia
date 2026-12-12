@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.BootstrapCell.ReplayCalculus
-import Mettapedia.GSLT.LanguageDef.RuleSchemaArityProjection
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.GSLT.LanguageDef.BootstrapCell.ReplayCalculus
+public import Mettapedia.GSLT.LanguageDef.RuleSchemaArityProjection
+public import Std.Data.String.ToNat
+import all Init.Data.Repr
 
 /-!
 # Generic validity of replay presentations, and the bootstrap tower
@@ -52,6 +55,9 @@ Two valid variants violate them and have invalid presentations: a formal
 named `#2` (`collidingCalculus_presentation_invalid`) and a rule identified
 as `I`, the binary constructor (`atomClashCalculus_presentation_invalid`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

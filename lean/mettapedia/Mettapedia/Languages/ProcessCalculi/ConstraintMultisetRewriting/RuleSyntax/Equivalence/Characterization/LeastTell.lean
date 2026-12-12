@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.Labels
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.Absorption
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.Labels
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.Absorption
 
 /-!
 # A positive program with no least enabling tell
@@ -19,6 +21,8 @@ make `7`". At one row labelled by the free unknown `x`:
 Both rules are positive (`either_positive`): their checks are equations and they have no collect query. The
 obstruction here is the choice between two firings, not absence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -40,7 +44,7 @@ def EnablesSix (L : EquationStore (Term atoms)) : Prop := Moves ⟨{readSix}, te
 theorem enablesSix_six : EnablesSix [(x, c 6)] := by
   let s := tellState rowX [(x, c 6)]
   let f : Firing ℕ E ({readSix} : Program Tm) s.frame :=
-    ⟨readSix, Set.mem_singleton _, PUnit.unit, fun v => .var (8 + v), ⟨[], [0], [1]⟩, []⟩
+    ⟨readSix, Program.singletonOccurrence _, PUnit.unit, fun v => .var (8 + v), ⟨[], [0], [1]⟩, []⟩
   have info : f.information X s = [(x, c 6), (.var 8, x)] := rfl
   have admitted : f.Admits X s := by
     refine (admits_iff f).mpr ⟨?_, ⟨List.nodup_nil, List.nodup_singleton _, rfl, rfl, rfl, rfl⟩, ?_,
@@ -85,7 +89,7 @@ theorem models_six_of_enablesSix {L : EquationStore (Term atoms)} (enables : Ena
     (σ : Subst atoms) (solves : X.Models (a := PUnit.unit) (b := PUnit.unit) σ L) :
     X.Models (a := PUnit.unit) (b := PUnit.unit) σ [(x, c 6)] := by
   obtain ⟨T, -, ⟨rule, member, ext, ι, ⟨taken, read, made⟩, seen⟩, admitted, -⟩ := enables
-  have isRule : rule = readSix := member
+  have isRule : rule = readSix := member.2.symm
   subst isRule
   obtain ⟨fresh, ⟨-, -, -, readLength, -, -⟩, -, -, checks, -⟩ := (admits_iff _).mp admitted
   obtain ⟨o, rest, rfl⟩ : ∃ o rest, read = o :: rest := by
@@ -135,10 +139,11 @@ def either : Program Tm := {readFive, readSix}
 
 /-- **The program is positive**: its checks are equations and it has no collect query. -/
 theorem either_positive : PositiveProgram either := by
-  rintro r (isFive | isSix)
+  intro r member
+  rcases Program.mem_insert.mp member with isFive | isSix
   · rw [isFive]
     exact ⟨fun check inside => ⟨x, c 5, List.mem_singleton.mp inside⟩, rfl⟩
-  · have same : r = readSix := isSix
+  · have same : r = readSix := Program.mem_singleton.mp isSix
     rw [same]
     exact ⟨fun check inside => ⟨x, c 6, List.mem_singleton.mp inside⟩, rfl⟩
 
@@ -149,13 +154,15 @@ def EnablesEither (L : EquationStore (Term atoms)) : Prop := Moves ⟨either, te
 theorem moves_of_subset {P P' : Program Tm} (sub : P ⊆ P') {s : State Tm ℕ} (moves : Moves ⟨P, s⟩) :
     Moves ⟨P', s⟩ := by
   obtain ⟨T, -, f, admitted, -⟩ := moves
-  exact ⟨_, reduces_of_admits (reprogram f (sub f.member)) admitted⟩
+  obtain ⟨j, atSite⟩ := sub f.member
+  exact ⟨_, reduces_of_admits (f.relocate ⟨j, atSite⟩) admitted⟩
 
 theorem enablesEither_five : EnablesEither [(x, c 5)] :=
-  moves_of_subset (fun _ isFive => Or.inl isFive) enablesRead_five
+  moves_of_subset (fun _ isFive => Program.mem_insert.mpr (.inl (Program.mem_singleton.mp isFive)))
+    enablesRead_five
 
 theorem enablesEither_six : EnablesEither [(x, c 6)] :=
-  moves_of_subset (fun _ isSix => Or.inr isSix) enablesSix_six
+  moves_of_subset (fun _ isSix => Program.mem_insert.mpr (.inr isSix)) enablesSix_six
 
 /-- **Every enabling tell entails `x = 5` or entails `x = 6`.** -/
 theorem entails_of_enablesEither {L : EquationStore (Term atoms)} (enables : EnablesEither L) :
@@ -169,17 +176,17 @@ theorem entails_of_enablesEither {L : EquationStore (Term atoms)} (enables : Ena
     left
     intro σ solves
     exact models_five_of_enablesRead
-      ⟨_, reduces_of_admits (⟨readFive, Set.mem_singleton _, ext, ι, selection, seen⟩ :
+      ⟨_, reduces_of_admits (⟨readFive, Program.singletonOccurrence _, ext, ι, selection, seen⟩ :
         Firing ℕ E ({readFive} : Program Tm) (tellState rowX L).frame) admitted⟩ σ solves
   · have isSix : rule = readSix := by
-      rcases member with same | same
-      · exact absurd same isFive
-      · exact same
+      obtain ⟨_ | i, atSite⟩ := member
+      · exact absurd atSite.symm isFive
+      · exact atSite.symm
     subst isSix
     right
     intro σ solves
     exact models_six_of_enablesSix
-      ⟨_, reduces_of_admits (⟨readSix, Set.mem_singleton _, ext, ι, selection, seen⟩ :
+      ⟨_, reduces_of_admits (⟨readSix, Program.singletonOccurrence _, ext, ι, selection, seen⟩ :
         Firing ℕ E ({readSix} : Program Tm) (tellState rowX L).frame) admitted⟩ σ solves
 
 /-- **No least enabling tell for a positive program**: no enabling tell context is entailed by every

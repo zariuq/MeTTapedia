@@ -1,5 +1,12 @@
-import Mettapedia.Logic.Prolog.SourceRuntime
-import Mettapedia.Logic.LP.RuntimeReadback
+module
+
+public import Mettapedia.Logic.Prolog.SourceRuntime
+public meta import Mettapedia.Logic.Prolog.SourceRuntime
+public import Mettapedia.Logic.LP.RuntimeReadback
+public import Mettapedia.Logic.Prolog.SourceSignature
+public meta import Mettapedia.Logic.Prolog.SourceSignature
+public import Mettapedia.Logic.Prolog.Syntax
+public meta import Mettapedia.Logic.Prolog.Syntax
 
 /-!
 # Concrete meta-call regressions
@@ -9,6 +16,9 @@ shared LP heap, and execute through `SourceRuntime`.  They discriminate
 dynamic heap decoding, `call/N` argument extension, DFS order, and the local
 cut boundary installed by the shared engine.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.SourceRuntimeRegression
 
@@ -127,7 +137,7 @@ def format2RejectsUnsupportedDirective : Bool :=
       | .terminal (.runtimeError .unsupportedFormatDirective _) _ => true
       | _ => false
 
-private def answerAtom? (answer : LP.RuntimeQuery.Answer Sigma) :
+def answerAtom? (answer : LP.RuntimeQuery.Answer Sigma) :
     Option String :=
   match answer.queryVarMap with
   | [(_, address)] =>
@@ -162,7 +172,7 @@ def collectCount : Nat → Nat → Session → Option (Nat × Nat × Nat)
       | .terminal (.raised _ _) _ => none
       | .answer _ resumed => collectCount answerBudget (count + 1) resumed
 
-private def answerTermFor? (identity : SourceSignature.Variable)
+def answerTermFor? (identity : SourceSignature.Variable)
     (answer : LP.RuntimeQuery.Answer Sigma) : Option (LP.Term Sigma.scoped) :=
   match answer.queryVarMap.find? fun entry =>
       decide (entry.1 = LP.ScopedVar.at 0 identity) with
@@ -1495,7 +1505,7 @@ def nestedFindall : SourceSignature.Goal :=
       innerVar)
     outerVar
 
-private def repeatedPairVariables? (term : LP.Term Sigma.scoped) :
+def repeatedPairVariables? (term : LP.Term Sigma.scoped) :
     Option (LP.ScopedVar SourceSignature.Variable ×
       LP.ScopedVar SourceSignature.Variable) :=
   match term with
@@ -1522,7 +1532,7 @@ private def repeatedPairVariables? (term : LP.Term Sigma.scoped) :
       | _, _ => none
   | _ => none
 
-private def oneSeparatedPair? (term : LP.Term Sigma.scoped) : Bool :=
+def oneSeparatedPair? (term : LP.Term Sigma.scoped) : Bool :=
   match term with
   | .app consSymbol consArguments =>
       match consSymbol.name, List.ofFn consArguments with
@@ -1566,7 +1576,7 @@ def answerThenLoopProgram : SourceSignature.Program := [
 def findallAnswerThenLoop : SourceSignature.Goal :=
   .findall x (SourceSignature.call "answer_then_loop" [x]) bagVar
 
-private def collectionAnswerCount :
+def collectionAnswerCount :
     List (LP.RuntimeQuery.ChoicePointCore Sigma
       (RuntimeControl.RuntimeGoal Sigma.scoped) SourceSignature.Clause) → Nat
   | [] => 0

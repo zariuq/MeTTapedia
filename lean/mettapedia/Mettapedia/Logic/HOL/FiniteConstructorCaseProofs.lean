@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.FiniteConstructorGuardElimination
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorGuardElimination
 
 /-!
 # Retained universal cases for constructor field telescopes
@@ -8,6 +10,9 @@ the original hypotheses. Its typed substitution parameter keeps surrounding
 variables explicit. Universal introduction binds the fresh fields in order;
 the existing existential eliminator then consumes the resulting case proof.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

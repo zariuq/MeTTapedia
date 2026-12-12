@@ -1,13 +1,15 @@
-import Mettapedia.Languages.Megalodon.NativeSessionControls
-import Mettapedia.Languages.Megalodon.NativePublication
-import Mettapedia.Languages.Megalodon.CursorEnvironment
-import Mettapedia.Languages.Megalodon.SealedInference
-import Mettapedia.Languages.Megalodon.SourceBinderRefinement
-import Mettapedia.Languages.Megalodon.OpenTypeParameters
-import Mettapedia.Languages.Megalodon.BorrowedProofCursorControls
-import Mettapedia.Languages.Megalodon.SourceCursor
-import Mettapedia.Languages.Megalodon.SourcePublication
-import Mettapedia.Languages.Megalodon.SourceGraph
+module
+
+public import Mettapedia.Languages.Megalodon.NativeSessionControls
+public import Mettapedia.Languages.Megalodon.NativePublication
+public import Mettapedia.Languages.Megalodon.CursorEnvironment
+public import Mettapedia.Languages.Megalodon.SealedInference
+public import Mettapedia.Languages.Megalodon.SourceBinderRefinement
+public import Mettapedia.Languages.Megalodon.OpenTypeParameters
+public import Mettapedia.Languages.Megalodon.BorrowedProofCursorControls
+public import Mettapedia.Languages.Megalodon.SourceCursor
+public import Mettapedia.Languages.Megalodon.SourcePublication
+public import Mettapedia.Languages.Megalodon.SourceGraph
 
 /-!
 # Native Megalodon integration
@@ -41,6 +43,8 @@ storage publication remain native refinement obligations. The logical seal
 and transaction results express their required invariants; decoding syntax
 or printing a profile name does not establish them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

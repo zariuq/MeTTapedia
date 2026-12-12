@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalHeaderFormation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalHeaderFormation
 
 /-!
 # Constructive ordered evidence for external rule premises
@@ -7,6 +9,8 @@ The evidence list is indexed by the actual authored premise judgments. Its
 position lookup eliminates the finite index as data, preserving proof-relevant
 derivations without eliminating a proposition into a type.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

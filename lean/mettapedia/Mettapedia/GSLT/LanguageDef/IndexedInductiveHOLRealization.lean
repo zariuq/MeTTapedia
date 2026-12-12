@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLTerms
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveBlockBridge
-import Mettapedia.Logic.HOL.IndexedContainerFieldGuards
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLTerms
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveBlockBridge
+public import Mettapedia.Logic.HOL.IndexedContainerFieldGuards
 
 /-!
 # Primitive interpretations of admitted arithmetic-indexed constructors
@@ -10,6 +12,8 @@ representation and primitive arithmetic laws determine all index-expression
 readings. Element membership remains a separate image predicate, so an empty
 source sort never requires an equivalence with an inhabited HOL carrier.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

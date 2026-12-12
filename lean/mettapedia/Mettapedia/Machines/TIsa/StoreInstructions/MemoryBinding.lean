@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBinding
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeWords
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBinding
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeWords
 
 /-!
 # Binding a term loaded from native memory
@@ -9,6 +11,9 @@ loads the occupancy and held term from the private slot, and the
 offered term from the candidate bank. The fixed register allocation
 keeps both base registers and the two occupancy constants live.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

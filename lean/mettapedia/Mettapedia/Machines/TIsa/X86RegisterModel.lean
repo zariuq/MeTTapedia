@@ -1,5 +1,10 @@
-import Mettapedia.Machines.TIsa.SailSupport
-import Mettapedia.Machines.TIsa.SailInteger
+module
+
+public import Mettapedia.Machines.TIsa.SailSupport
+public import Mettapedia.Machines.TIsa.SailInteger
+meta import Mettapedia.Machines.TIsa.ModelImport
+meta import Mettapedia.Machines.TIsa.SailSupport
+meta import Mettapedia.Machines.TIsa.SailInteger
 
 /-!
 # Sail-generated x86 general-register semantics
@@ -18,6 +23,9 @@ fetch, opcode-dispatch or whole-emitter theorem is asserted.
 -/
 
 -- The generated semantics takes its architecture and memory instances from the caller.
+
+@[expose] public section
+
 set_option linter.concreteInstances false
 
 set_option autoImplicit true

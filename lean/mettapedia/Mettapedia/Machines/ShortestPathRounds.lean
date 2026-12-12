@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ShortestPathWorklist
+module
+
+public import Mettapedia.Machines.ShortestPathWorklist
 
 /-!
 # Improvement-driven vertex-frontier rounds
@@ -10,6 +12,8 @@ soundness and finite strict label descent establish termination and shortest
 paths. This source-shaped scheduler is not an adequacy theorem for PeTTa's
 `unique` frontend or a correspondence for native work and allocation costs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

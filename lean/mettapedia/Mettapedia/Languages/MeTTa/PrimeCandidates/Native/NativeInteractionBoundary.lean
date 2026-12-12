@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ObservationRefinement
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionObservation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ObservationRefinement
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionObservation
 
 /-!
 # The proof-relevant boundary between Compρ observation and path admission
@@ -22,6 +24,9 @@ requirement for a proof-relevant execution refinement square before intrinsic
 Formerly `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeInteractionNIKBoundary`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeInteractionNIKBoundary`; it is now `Mettapedia.Languages.MeTTa.PrimeCandidates.NativeInteractionBoundary`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.NativeInteractionBoundary
 

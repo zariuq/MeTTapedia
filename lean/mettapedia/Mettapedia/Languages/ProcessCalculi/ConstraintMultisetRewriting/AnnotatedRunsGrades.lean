@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAnnotations
-import Mettapedia.GSLT.Core.GradedSelectionIrreducibility
-import Mettapedia.GSLT.Logic.GradedSupport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsAnnotations
+public import Mettapedia.GSLT.Core.GradedSelectionIrreducibility
+public import Mettapedia.GSLT.Logic.GradedSupport
 
 /-!
 # Grades, provenance and metering of the candidate step
@@ -48,6 +50,9 @@ whose update is the plain update without the fuel (`metered_erases`); and for gu
 firings without predicate queries a metered run erases to a run of the plain firings
 (`metered_run_erases`), so metering only removes runs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

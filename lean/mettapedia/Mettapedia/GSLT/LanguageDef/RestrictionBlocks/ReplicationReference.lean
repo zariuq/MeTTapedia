@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationLawShapes
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Coherence
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationLawShapes
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Coherence
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
 
 /-!
 # The reference relation and the static theory with replication
@@ -12,6 +14,9 @@ declaration in both relations, and a raw law's other side is instantiated alike.
 For a calculus with restriction and replication this holds (`equationStep_iff_replication`): every law has no premise,
 and a raw law (ν of inaction and the five laws of replication) binds no name (`raw_notDeeper`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,14 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.AnnotationBound
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation.AnnotationBound
 
 /-!
 Closure under explicitly typed weak-head prefixes. These theorems use real
 source reduction/equality evidence; they do not turn an arbitrary raw step
 and a typing assumption into preservation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.LogicalRelation
 open Mettapedia.Languages.Agda.StaticSpecification
@@ -99,7 +103,7 @@ theorem LogRel.expandTermEquality {bound : Nat} {Γ : RawContext n} {A : Ty n} {
         ⟨typedRedTrans (typedRedConvert rightPrefix red.equal) right⟩,
         comparison, applications⟩
 
-private def applyRed {Γ : RawContext n} {A C : Ty n} {B : TyAbs n}
+def applyRed {Γ : RawContext n} {A C : Ty n} {B : TyAbs n}
     {f g a : Term n} (path : TypedRed Γ f g C) (same : C = Ty.pi A B)
     (argument : Typing Γ a A) : TypedRed Γ (f.app a) (g.app a) (B.instantiate a) :=
   match path with

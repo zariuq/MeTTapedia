@@ -1,7 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeProofEvaluation
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeProducerChecks
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationAssembly
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeRightBundleComponents
+module
+
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeProofEvaluation
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeProducerChecks
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationAssembly
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveVectorTreeRightBundleComponents
+import all Init.Prelude
 
 /-!
 # Original VectorTree branch-target publication
@@ -11,6 +14,9 @@ exact intermediate types. The inner bundle is checked at its actual budget
 254; the same retained code is replayed before publication at the original
 endpoint budget 256. No fuel monotonicity or replacement evidence is used.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false

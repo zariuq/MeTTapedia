@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.OptimisticRetries
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.OptimisticRetries
 
 /-!
 # Remedies for starvation: the elder wins
@@ -60,6 +62,8 @@ the commit step; aging and a fixed order need only weak fairness of each transac
 - N. Francez, *Fairness*, Springer, 1986; L. Lamport, *Specifying Systems*, Addison-Wesley, 2002
   (weak vs. strong fairness).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

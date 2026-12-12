@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.Control
+module
+
+public import Mettapedia.Machines.TIsa.Control
 
 /-!
 # Continuations for arbitrary finite transform effects
@@ -7,6 +9,8 @@ Attach one linear control token to an existing cell recipe. Its data guard
 and finite read/write footprint remain unchanged. This composes register,
 memory and result operations without adding an instruction interpreter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

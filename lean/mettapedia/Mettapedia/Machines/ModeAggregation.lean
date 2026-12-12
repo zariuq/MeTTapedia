@@ -1,8 +1,10 @@
-import Mettapedia.Machines.JoinAggregation
-import Mathlib.Data.List.MinMax
-import Mathlib.Data.List.Sort
-import Mathlib.Data.Prod.Lex
-import Mathlib.Data.Finsupp.Multiset
+module
+
+public import Mettapedia.Machines.JoinAggregation
+public import Mathlib.Data.List.MinMax
+public import Mathlib.Data.List.Sort
+public import Mathlib.Data.Prod.Lex
+public import Mathlib.Data.Finsupp.Multiset
 
 /-!
 # Histogram aggregation with a smallest-label mode readout
@@ -12,6 +14,9 @@ Histograms compose by pointwise addition. The winner is only a readout: it is
 not asserted to compose on its own. Lexicographic scores make the tie rule
 explicit, independently of the order used to enumerate candidate labels.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,0 +1,2 @@
+; The lambda-calculus with booleans, with variables: a variable is assumed in typed, with one type.
+(assumption typed $x (typed $x $A))

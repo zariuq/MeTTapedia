@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.RelativeClosedQuantifiedRuleFrameControls
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedQuantifiedRuleFrameControls
 
 /-!
 # A nonidentity program comparison changes the actual reduct
@@ -10,6 +12,9 @@ at the zero/zero input, whereas omitting the outgoing program comparison
 reads zero-to-one. The whole quantified operator square applies to the same
 map with the unchanged native predicate presentation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

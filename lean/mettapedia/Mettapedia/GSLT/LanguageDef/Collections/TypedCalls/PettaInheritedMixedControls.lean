@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedFixtures
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeEquationScalarReduction
-import Mettapedia.Logic.LP.TotalUnificationStructural
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.RenameTypeVarsStructural
-import Mettapedia.Tools.KernelReducibleCopies
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedFixtures
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeEquationScalarReduction
+public import Mettapedia.Logic.LP.TotalUnificationStructural
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.RenameTypeVarsStructural
+public import Mettapedia.Tools.KernelReducibleCopies
 
 /-! # Kernel controls for nested handoff, refusal and delimiter preservation -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.SetExtensionality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.SetExtensionality
 
 /-!
 # Extensional equality of sets, computed from the codes and kept outside the knowledge
@@ -21,6 +23,9 @@ knowledge, which still equates terms only up to typed βη conversion.
 * `respType`: what a family of sets must carry to be transported: a term of
   `Π (S T : U0 → U0). setEq S T → P S → P T`. Transport is defined only for families with one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.GeneratedUniverseCoherence
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.LiftedFamilyModel
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FamilyIdentity
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialWType
+module
+
+public import Mettapedia.TypeTheory.GeneratedUniverseCoherence
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.LiftedFamilyModel
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FamilyIdentity
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialWType
 
 /-!
 # Generated enclosure of actual material dependent families
@@ -19,6 +21,8 @@ comparison describes the discrete equality model. The W-code is compared to
 an independently constructed material W-set retaining shapes and dependent
 positions; its decoder is constructed by accessibility and bounded rows.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

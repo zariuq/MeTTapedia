@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ComparableFiringFrame
-import Mettapedia.Languages.MeTTa.HE.AtomComparison
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ComparableFiringFrame
+public import Mettapedia.Languages.MeTTa.HE.AtomComparison
+public import Mathlib.Data.List.Forall2
 
 /-! # The existing HE literal atom observer on a partial class dictionary
 The worklist walks two encoded atom trees and compares variable names
 literally. No law about a native grounded callback is inferred from its name. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiteralComparisonAlignment
 open Mettapedia.Logic.LP VariantMatching PartialTermComparison
 variable {σ : LPSignature.{0,0,0,0}} {K : Type} [DecidableEq K] [DecidableEq σ.vars]

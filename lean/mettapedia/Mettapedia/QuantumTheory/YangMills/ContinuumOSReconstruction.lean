@@ -1,5 +1,7 @@
-import Mettapedia.QuantumTheory.YangMills.Clustering
-import Mettapedia.QuantumTheory.YangMills.ExtractionConstantBreak
+module
+
+public import Mettapedia.QuantumTheory.YangMills.Clustering
+public import Mettapedia.QuantumTheory.YangMills.ExtractionConstantBreak
 
 /-!
 # Yang-Mills Continuum OS Reconstruction Scaffold
@@ -21,6 +23,8 @@ Ben's route is also explicit: the standing `Lambda < 1` contraction must still
 be shown to imply the lattice gap and exponential clustering required by the
 OS reconstruction framework.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

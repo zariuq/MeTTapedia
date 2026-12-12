@@ -1,17 +1,19 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.CountedClasses
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.LiveRules.RunFibres
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.CountedClasses
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.LiveRules.RunFibres
 
 /-!
 # Answer multiplicities counted by origin fibres
 
-Over a firing of the set presentation by a rule `r`, the held presentation (`CountedTransitions`)
+Over a firing of the program presentation by a rule `r`, the held presentation (`CountedTransitions`)
 has one firing for each **origin** of `r`: the ambient control rule `r` itself, if `r` is one, and
 each held occurrence whose equation has the schema `r`. This module counts those origins and
 carries the count to classes of histories, to the bag of answers, and to the run fibres of the
 held-rule step.
 
 The constructions are those of `CountedTransitions` (both: a bag store of rows, one match per step,
-guards asked after the firing's own tells, one knowledge store), the set presentation with its rules
+guards asked after the firing's own tells, one knowledge store), the program presentation with its rules
 fixed beside the store as a set, the held presentation with the control rules fixed beside the store
 and the equations held in it as persistent occurrences indexed by their positions.
 
@@ -39,7 +41,7 @@ and the equations held in it as persistent occurrences indexed by their position
   schemas every count is one (`originWays_of_nodup`), and it gives back
   `Hosting.Alternatives.bag_of_rule_classes` (`bag_of_rule_classes_of_nodup`); without that
   hypothesis the counts are what the set of rules loses.
-* `held_run_fibre_card`: for every actual run of the set presentation with fixed openings and row
+* `held_run_fibre_card`: for every actual run of the program presentation with fixed openings and row
   identities, the actual runs of the held-rule step over it (the run fibres of
   `Interface.Bridges.LiveRules.Origins`) number the product of the origin counts of its rules: the
   same count, at the level of runs.
@@ -50,6 +52,9 @@ Concurrent executions and equivalences between them are not treated: the histori
 the histories of one alternative, in which each firing takes the row the firing before it made. The
 closed example and its controls are in `CountedExample`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -82,7 +87,7 @@ def heldCode : Use (CRule S) ℕ → CRule S
   | .held i => heldRule N P i
 
 theorem available_iff (s : HostState S) (u : Use (CRule S) ℕ) :
-    (heldState N P s).Available (controlRules N) u ↔ OriginAvailable N P u := by
+    (heldState N P s).Available (controlRules N).support u ↔ OriginAvailable N P u := by
   cases u <;> exact Iff.rfl
 
 theorem codeOf_eq (s : HostState S) (u : Use (CRule S) ℕ) :
@@ -309,7 +314,7 @@ section OverRules
 variable {D : Discipline S Γ star} {P : SourceLanguage.Program κ Γ star D.Ty}
   {supply : ℕ → Term S Γ star} (q : Comp κ Γ star D.Ty)
 
-/-- **Forgetting origins**: a held history is a history of the set presentation by the origins'
+/-- **Forgetting origins**: a held history is a history of the program presentation by the origins'
 rules. -/
 theorem ruleFrom_of_heldFrom {w : List (Use (CRule S) ℕ)} {s : HostState S} {a : ℕ}
     (held : HeldFrom N P q w s a) : RuleFrom N P q (w.map (heldCode N P)) s a :=
@@ -330,7 +335,7 @@ theorem heldFrom_available {w : List (Use (CRule S) ℕ)} {s : HostState S} {a :
         rw [use] at shapes
         exact (available_iff N P _ _).mp shapes
 
-/-- **Lifting a history of the set presentation along a word of available origins** of its rules. -/
+/-- **Lifting a history of the program presentation along a word of available origins** of its rules. -/
 theorem heldFrom_of_ruleFrom {ρ : List (CRule S)} {s : HostState S} {a : ℕ} (chain : RuleFrom N P q ρ s a) :
     ∀ {w : List (Use (CRule S) ℕ)}, w.map (heldCode N P) = ρ → (∀ u ∈ w, OriginAvailable N P u) →
       HeldFrom N P q w s a := by
@@ -418,7 +423,7 @@ theorem origin_fibre_card (plainP : PlainProgram P) (plainQ : PlainComp q)
   have heldOf : ∀ ν ∈ M, CompleteHeldClass N P q (ν.map (origin N)) := fun ν member =>
     (completeHeld_map_iff N q plainP plainQ unopened ν).mpr ((memM ν).mp member)
   by_cases complete : CompleteRuleClass N P q ρ
-  · rw [if_pos complete]
+  · rw [ite_eq_left complete]
     let toOrigins : {ν // ν ∈ M.filter fun ν => ν.filterMap (ruleNamed N P) = ρ} → OriginWords N P ρ :=
       fun ν => ⟨ν.1.map (origin N),
         ((rules_of_names N P ν.1 (validOf ν.1 (Multiset.mem_of_mem_filter ν.2))).1.symm.trans
@@ -439,7 +444,7 @@ theorem origin_fibre_card (plainP : PlainProgram P) (plainQ : PlainComp q)
     have nodupF : (M.filter fun ν => ν.filterMap (ruleNamed N P) = ρ).Nodup := Multiset.Nodup.filter _ nodupM
     rw [← card_of_nodup nodupF, Nat.card_congr (Equiv.ofBijective toOrigins bijective)]
     exact originWords_card N P ρ
-  · rw [if_neg complete, Multiset.card_eq_zero, Multiset.filter_eq_nil]
+  · rw [ite_eq_right complete, Multiset.card_eq_zero, Multiset.filter_eq_nil]
     intro ν member same
     have rules := (rules_of_names N P ν (validOf ν member)).1
     exact complete (same ▸ rules ▸ ((completeHeld_iff_rule N q _).mp (heldOf ν member)).1)
@@ -473,7 +478,7 @@ theorem bag_by_origin_counts (spaces : Term S Γ star → Multiset (Row κ Γ st
     by_cases completeRun : CompleteHeldRun N P q (μ.map (origin N))
     · obtain ⟨s, a, named, -⟩ := (completeHeldRun_map_iff N q plainP plainQ unopened μ).mp completeRun
       exact ⟨s, a, named⟩
-    · rw [if_neg completeRun] at positive
+    · rw [ite_eq_right completeRun] at positive
       exact absurd positive (lt_irrefl 0)
   obtain ⟨s₀, a₀, h₀⟩ := reachedOf ν member
   obtain ⟨s₀', a₀', h₀'⟩ := reachedOf ν' member'
@@ -509,7 +514,7 @@ theorem bag_by_rule_counts (spaces : Term S Γ star → Multiset (Row κ Γ star
     by_cases completeRun : CompleteHeldRun N P q (ν.map (origin N))
     · obtain ⟨s, a, named, -⟩ := (completeHeldRun_map_iff N q plainP plainQ unopened ν).mp completeRun
       exact chain_valid N named
-    · rw [if_neg completeRun] at positive
+    · rw [ite_eq_right completeRun] at positive
       exact absurd positive (lt_irrefl 0)
   refine ⟨M.map fun ν => ν.filterMap (ruleNamed N P), fun ρ => ?_, ?_⟩
   · rw [Multiset.count_map, ← fibres ρ]
@@ -543,8 +548,8 @@ theorem bag_of_rule_classes_of_nodup (spaces : Term S Γ star → Multiset (Row 
   rw [count ρ]
   by_cases complete : CompleteRuleClass N P q ρ
   · obtain ⟨_, _, chain, _⟩ := id complete
-    rw [if_pos complete, if_pos complete, originWays_of_nodup N P distinct ρ (chain_rules_mem chain)]
-  · rw [if_neg complete, if_neg complete]
+    rw [ite_eq_left complete, ite_eq_left complete, originWays_of_nodup N P distinct ρ (chain_rules_mem chain)]
+  · rw [ite_eq_right complete, ite_eq_right complete]
 
 end OverRules
 
@@ -556,7 +561,7 @@ open Interface.Bridges.LiveRules.Origins (Uses baseEvents ways HeldRuns projectR
 
 variable (P : SourceLanguage.Program κ Γ star Ty)
 
-/-- **The origins counted above a firing of the set presentation are the origins of its rule.** -/
+/-- **The origins counted above a firing of the program presentation are the origins of its rule.** -/
 def usesEquiv (state : HostState S)
     (firing : (baseEvents (Interface.Frames.contextual S) (RuleSyntax.Contextual.declarations S)
       (P := controlRules N) (Q := equationRules N P)).Choice state) :
@@ -565,7 +570,7 @@ def usesEquiv (state : HostState S)
       OriginsOf N P firing.val.rule :=
   Equiv.subtypeEquivRight fun u => and_congr (available_iff N P state u) (by rw [codeOf_eq N P state u])
 
-/-- **The ways of choosing origins along an execution of the set presentation** are the product of
+/-- **The ways of choosing origins along an execution of the program presentation** are the product of
 the origin counts of its rules. -/
 theorem ways_eq : ∀ {count : ℕ} {state : HostState S}
     (run : (baseEvents (Interface.Frames.contextual S) (RuleSyntax.Contextual.declarations S)
@@ -588,7 +593,7 @@ theorem ways_eq : ∀ {count : ℕ} {state : HostState S}
       unfold originWays
       rw [List.map_cons, List.prod_cons]
 
-/-- **The held-rule runs over one run of the set presentation are counted by the origin counts of
+/-- **The held-rule runs over one run of the program presentation are counted by the origin counts of
 its rules.** The run is fixed with its openings and row identities; the held-rule runs over it are
 the run fibre of `Interface.Bridges.LiveRules.Origins.run_fibre_card`. -/
 theorem held_run_fibre_card (state : HostState S) (count : ℕ)
@@ -599,7 +604,7 @@ theorem held_run_fibre_card (state : HostState S) (count : ℕ)
         projectRun (Interface.Frames.contextual S) (RuleSyntax.Contextual.declarations S) (fun _ => ())
           (offers N P) state count run =
           (RuleSyntax.step (Interface.Frames.contextual S) ℕ (RuleSyntax.Contextual.declarations S)
-            (controlRules N ∪ equationRules N P)).toStep.countedExecutionRunEquiv
+            (offeredRules (controlRules N) (equationRules N P))).toStep.countedExecutionRunEquiv
               (fun {_} firing => (firing.rule, firing.selection)) state count exec} =
       originWays N P (((baseEvents (Interface.Frames.contextual S) (RuleSyntax.Contextual.declarations S)
         (P := controlRules N) (Q := equationRules N P)).word exec).map Prod.fst) := by

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.ComputedConversion
-import Mettapedia.Languages.Megalodon.ConvLazyDefAcyclic
+module
+
+public import Mettapedia.Logic.TierZero.ComputedConversion
+public import Mettapedia.Languages.Megalodon.ConvLazyDefAcyclic
 
 /-!
 # Tier-0 Conversion Evidence for Megalodon's Lazy Conversion (`ConversionEvidence`)
@@ -52,6 +54,9 @@ without trusting any conversion machine or strategy.
      with provably no accepted tier-0 proof.
    - All exported theorems audited strictly within `[propext, Classical.choice, Quot.sound]`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -979,13 +984,13 @@ theorem convLazy_isPropEnv_iff_tier0_proof
 
 section Controls
 
-private def nmP : Name := .nil
-private def nmQ : Name := .o .nil
-private def nmF : Name := .i .nil
-private def nmId : Name := .o (.o .nil)
-private def nmD : Name := .i (.o .nil)
+def nmP : Name := .nil
+def nmQ : Name := .o .nil
+def nmF : Name := .i .nil
+def nmId : Name := .o (.o .nil)
+def nmD : Name := .i (.o .nil)
 
-private def etaEnv : TermEnv :=
+def etaEnv : TermEnv :=
   ⟨.nil, ttPutFn .nil nmF (.param (.arr .prop .prop)) .z⟩
 
 private theorem etaEnv_get_F : ttGetFn etaEnv.tt nmF = .param (.arr .prop .prop) := by decide
@@ -1082,7 +1087,7 @@ theorem control_needs_eta :
     cases heqab
   exact ⟨hcl, ⟨proof, root, hchk, by omega⟩, hnoBD⟩
 
-private def unfoldEnv : TermEnv :=
+def unfoldEnv : TermEnv :=
   ⟨.nil,
     ttPutFn (ttPutFn .nil nmQ (.param .prop) .z)
       nmId (.defn (.arr .prop .prop) (.lam .prop (.db .z))) (.s .z)⟩
@@ -1162,7 +1167,7 @@ theorem control_needs_unfold :
     cases heq
   exact ⟨hcl, ⟨proof, root, hchk, by omega⟩, hnoEConv⟩
 
-private def lateEnv : TermEnv :=
+def lateEnv : TermEnv :=
   ⟨.nil,
     ttPutFn
       (ttPutFn
@@ -1268,7 +1273,7 @@ theorem control_late_realized_param_tier0_proof :
       (by decide) (by decide) hia hib).mpr ⟨proof, root, hchk⟩
   exact ⟨hnotRanked, hcl, proof, root, hchk, by omega⟩
 
-private def twoParamEnv : TermEnv :=
+def twoParamEnv : TermEnv :=
   ⟨.nil, ttPutFn (ttPutFn .nil nmP (.param .prop) .z) nmQ (.param .prop) (.s .z)⟩
 
 private theorem twoParamEnv_get_P : ttGetFn twoParamEnv.tt nmP = .param .prop := by decide

@@ -1,8 +1,10 @@
-import Mettapedia.PLN.WorldModel.TerminalMeasureWorldModel
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.Evidence.BinEvNat
-import KnuthSkilling.Counterexamples.SigmaAdditivityNecessity
-import Mettapedia.ProbabilityTheory.BayesianNetworks.KSValuation
+module
+
+public import Mettapedia.PLN.WorldModel.TerminalMeasureWorldModel
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.Evidence.BinEvNat
+public import KnuthSkilling.Counterexamples.SigmaAdditivityNecessity
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.KSValuation
 
 /-!
 # The KS-Evidence-Measure Triangle
@@ -68,6 +70,8 @@ and are intentionally not claimed here.
 
 0 sorry.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Evidence.KSEvidenceMeasureBridge
 

@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveHOLNativeMixedSchemas
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveHOLNativeMixedSchemas
+import all Init.Prelude
 
 /-!
 # HOL decoder preservation with native computation available
@@ -7,6 +10,9 @@ The decoder's independently formed declarations are included through the
 proved rules morphism. Argument recovery and type-adjustment replay use
 the actual mixed conversion boundary.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

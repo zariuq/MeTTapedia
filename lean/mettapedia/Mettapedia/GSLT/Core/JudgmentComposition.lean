@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.ProofRelevantJudgment
+module
+
+public import Mettapedia.GSLT.Core.ProofRelevantJudgment
 
 /-!
 # Sequential composition of evidence-dependent judgments
@@ -12,6 +14,8 @@ judgment's evidence, including both selected witnesses. This is a composition
 contract for separately justified services, not an algorithm for deciding an
 arbitrary premise or a native-runtime realization.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

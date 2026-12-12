@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlWordDecode
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlScalarReading
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlWordDecode
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlScalarReading
 
 /-! Variant type and constructor identities are decoded from the
 compiler's existing unbounded canonical words, without truncation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

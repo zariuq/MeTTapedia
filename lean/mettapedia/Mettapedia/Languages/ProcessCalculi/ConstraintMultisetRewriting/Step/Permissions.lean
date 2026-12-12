@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RegionQueryAdapters
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Spaces
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.InteractionTypes.Facets
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RegionQueryAdapters
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Spaces
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.InteractionTypes.Facets
 
 /-!
 # Permissions on the step: restrictions of firings by rights at spaces
@@ -42,6 +44,9 @@ unboundedly many rows at `h` with no ticket at all (`Controls.rights_alone_unbou
 ticketed restriction permits none from a state without tickets (`Controls.ticketed_blocks`). The
 requirement is a restriction of the firings at the space, so no holder of a right can drop it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

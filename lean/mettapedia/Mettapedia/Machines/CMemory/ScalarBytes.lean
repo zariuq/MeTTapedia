@@ -1,5 +1,7 @@
-import Mettapedia.Machines.CMemory.Values
-import Mettapedia.GSLT.LanguageDef.NativeOpsCScalarRead
+module
+
+public import Mettapedia.Machines.CMemory.Values
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCScalarRead
 
 /-!
 # Typed byte requests at the cell-memory boundary
@@ -13,6 +15,9 @@ Unsigned multiplication wraps at its actual width. A successful wide guard
 then proves that the allocation multiplication does not wrap and requests
 exactly a whole number of cells. Unsupported types are not assigned a size.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

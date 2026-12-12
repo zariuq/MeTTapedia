@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostIterationElaboratedCarrier
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostIterationElaboratedCarrier
 
 /-!
 # The empowering face of the cost-layer iteration obstruction, for rho
@@ -28,6 +30,9 @@ it is strictly more control.  Cache keys, replay certificates, and
 scheduler policies defined on compact syntax cannot see distinctions that
 policies on the elaborated carrier can act on.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

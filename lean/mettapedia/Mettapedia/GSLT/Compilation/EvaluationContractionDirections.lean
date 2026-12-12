@@ -1,5 +1,47 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalControlDirections
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceCapture
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalControlDirections
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceCapture
+
+public meta import Mettapedia.GSLT.Compilation.EvaluationLocalControlDirections
+import all Mettapedia.GSLT.Compilation.EvaluationLocalControlDirections
+public meta import Mettapedia.GSLT.Compilation.EvaluationBindingSourceCapture
+import all Mettapedia.GSLT.Compilation.EvaluationBindingSourceCapture
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Termination
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! # Forward Transform clauses for source contractions
 
@@ -125,10 +167,12 @@ theorem contraction_direction (reading : DirectionalRow r) : DirectionalRow W :=
     have capW : captureCompatible W = true := by
       cases given : r.bindings with
       | none =>
-        have plain : (W).bindings = none := by simp [contractionRule,given]
-        simp [captureCompatible,wrapped_undeclared_direct n r i sort given direct,readsByCapture,plain]
+        have plainW : (W).bindings = none := by simp [contractionRule,given]
+        exact Bool.and_eq_true_iff.mpr ⟨wrapped_undeclared_direct n r i sort given direct, by simp [plainW]⟩
       | some spec =>
-        exact Bool.and_eq_true_iff.mpr ⟨wrapped_direct n r spec i sort given direct,wrapped_capture n r i sort given quiet read⟩
+        have readR : readsByCapture r = true := by simpa [given] using read
+        exact Bool.and_eq_true_iff.mpr ⟨wrapped_direct n r spec i sort given direct,
+          by simp [wrapped_capture n r i sort given quiet readR]⟩
     refine .capture capW quiet (canonical canon) ?_ ?_
     · simpa only [contractionRule,wrapRule,kindedRests,vectorRests,vectorRestsList,bagRests,bagRestsList,
         List.append_nil] using closed
@@ -147,3 +191,5 @@ theorem contraction_direction (reading : DirectionalRow r) : DirectionalRow W :=
 #print axioms contraction_direction
 #print axioms contraction_spines
 end Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
+
+end

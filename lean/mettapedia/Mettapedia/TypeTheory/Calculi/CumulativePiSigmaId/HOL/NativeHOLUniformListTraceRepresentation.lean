@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNaturalDeductionNativeTranslation
-import Mettapedia.Logic.HOL.Embedding.ZFSetUniformListTraceTermInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNaturalDeductionNativeTranslation
+public import Mettapedia.Logic.HOL.Embedding.ZFSetUniformListTraceTermInterpretation
 
 /-!
 # Trace meaning of represented native HOL terms
@@ -16,6 +18,9 @@ Thus constants passed to universal elimination cross the same semantic
 boundary as variables and lambda terms, while erasure remains literally the
 output of the pre-existing native representation.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

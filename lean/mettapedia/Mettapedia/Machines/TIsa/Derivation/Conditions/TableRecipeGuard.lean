@@ -1,6 +1,8 @@
-import Mettapedia.Machines.Specialization.ObservedPrefix
-import Mettapedia.Machines.TIsa.Derivation.Conditions.TableWork
-import Mettapedia.Machines.TIsa.Derivation.Conditions.ScopedTableRetention
+module
+
+public import Mettapedia.Machines.Specialization.ObservedPrefix
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.TableWork
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.ScopedTableRetention
 
 /-!
 # A table recipe must witness reuse and bound its work
@@ -11,6 +13,9 @@ A hit needs an earlier executed variant, not another spelling of the
 current state. The work gate includes a full probe of the earlier log
 as an upper bound, plus setup and the per-use table charges.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

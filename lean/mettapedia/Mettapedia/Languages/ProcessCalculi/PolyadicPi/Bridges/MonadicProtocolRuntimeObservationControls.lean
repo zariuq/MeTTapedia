@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeValueObservation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolRuntimeValueObservation
 
 /-!
 # Current and delayed function observations in real protocol states
@@ -10,6 +12,9 @@ public result listener in exactly three real communication steps. If result
 and reference names are deliberately aliased, an inactive stored function can
 produce a misleading public unary listener in the unrestricted lowering.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

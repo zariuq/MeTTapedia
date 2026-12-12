@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLImpredicativeDenotation
-import Mettapedia.Logic.HOL.Semantics.StandardTransport
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLImpredicativeDenotation
+public import Mettapedia.Logic.HOL.Semantics.StandardTransport
 
 /-!
 # Model comparison for actual native HOL denotations
@@ -14,6 +16,9 @@ The semantic interface is a displayed judgment on a declared signature. This
 comparison does not assert that arbitrary conflicting declarations define a
 single-valued interpretation, nor that arbitrary native conversion is sound.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

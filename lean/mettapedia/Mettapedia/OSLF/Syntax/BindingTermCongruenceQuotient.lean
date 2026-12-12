@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingEquationQuotientModel
+module
+
+public import Mettapedia.OSLF.Syntax.BindingEquationQuotientModel
 
 /-!
 # Quotienting full binding terms by a substitution congruence
@@ -9,6 +11,8 @@ typed environment. It constructs substitution by arbitrary quotient values,
 including the environment lift beneath every binder. No equation list or
 choice of canonical representative is part of the interface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

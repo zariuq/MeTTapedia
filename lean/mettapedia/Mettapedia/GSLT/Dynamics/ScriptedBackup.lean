@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.PrivilegedView
-import Mettapedia.GSLT.Logic.HennessyMilnerTransport
+module
+
+public import Mettapedia.GSLT.Logic.PrivilegedView
+public import Mettapedia.GSLT.Logic.HennessyMilnerTransport
 
 /-!
 # Recorded execution with a dormant backup
@@ -21,6 +23,8 @@ https://doi.org/10.2307/2026650 . It establishes neither physical realizability
 nor a consciousness assignment. Its activity labels are declared evaluator
 calls and table reads, not measurements of physical causal activity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

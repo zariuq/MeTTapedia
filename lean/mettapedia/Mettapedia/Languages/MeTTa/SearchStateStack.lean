@@ -1,9 +1,11 @@
-import Mathlib.Data.Multiset.Basic
-import Mettapedia.GSLT.Core.InferenceControl
-import Mettapedia.GSLT.Core.ObservationDemandControl
-import Mettapedia.GSLT.Core.ObservationScopeCompletion
-import Mettapedia.GSLT.Core.WeightedOccurrenceControl
-import Mettapedia.Languages.MeTTa.BindingVersions
+module
+
+public import Mathlib.Data.Multiset.Basic
+public import Mettapedia.GSLT.Core.InferenceControl
+public import Mettapedia.GSLT.Core.ObservationDemandControl
+public import Mettapedia.GSLT.Core.ObservationScopeCompletion
+public import Mettapedia.GSLT.Core.WeightedOccurrenceControl
+public import Mettapedia.Languages.MeTTa.BindingVersions
 
 /-!
 # Strategy-independent MeTTa search state and scoped control
@@ -35,6 +37,8 @@ Finally, binding capture uses `BindingVersions.Image`: exclusive local deltas
 are promoted to immutable shared versions only when a continuation escapes.
 The logical substitution is preserved exactly at that boundary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -324,7 +328,7 @@ namespace ScopedSnapshot
 def initial (roots : List Node) : ScopedSnapshot Node Answer :=
   ⟨[], roots⟩
 
-private def eventFor (node : Node) : Option Answer → List (Emission Node Answer)
+protected def eventFor (node : Node) : Option Answer → List (Emission Node Answer)
   | none => []
   | some answer => [⟨node, answer⟩]
 
@@ -340,7 +344,7 @@ def tick (kernel : ScopedKernel Node Answer) (scheduler : Scheduler Node)
         match expansion.commitScope with
         | none => pending
         | some scope => pruneScope kernel.scopes scope pending
-      { events := snapshot.events ++ eventFor node expansion.emit
+      { events := snapshot.events ++ ScopedSnapshot.eventFor node expansion.emit
         frontier := scheduler.integrate retained expansion.successors }
 
 def run (kernel : ScopedKernel Node Answer) (scheduler : Scheduler Node) :

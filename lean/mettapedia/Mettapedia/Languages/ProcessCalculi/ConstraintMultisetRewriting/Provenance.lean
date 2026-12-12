@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.TierZeroKernel
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.TierZeroKernel
 
 /-!
 # Theorem-space provenance under shared constraint refinement
@@ -15,6 +17,9 @@ not adequacy of those rules for any particular guest logic. Resource and
 binding authority must separately justify the publication boundary supplied
 to the system-step relation below.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

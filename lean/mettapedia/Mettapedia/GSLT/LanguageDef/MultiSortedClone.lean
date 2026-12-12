@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.MultiSortedClone.Core
-import Mathlib.CategoryTheory.Category.Basic
+module
+
+public import Mettapedia.GSLT.LanguageDef.MultiSortedClone.Core
+public import Mathlib.CategoryTheory.Category.Basic
 
 /-! # The category of ordered contexts for a multisorted clone -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.MultiSortedClone
 
@@ -13,7 +17,7 @@ variable {Sorts : Type u} (clone : MultiSortedClone.{u, v} Sorts)
 instances for different proof calculi from being conflated. -/
 structure ContextObject where
   context : List Sorts
-  private cloneMarker : clone = clone
+  cloneMarker : clone = clone
 
 /-- Bundle an ordered list as a context of the selected clone. -/
 def ContextObject.ofList (context : List Sorts) : ContextObject clone :=

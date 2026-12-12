@@ -1,5 +1,8 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeAuthoredVariableClaim
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileIntroductionSemantics
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeAuthoredVariableClaim
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileIntroductionSemantics
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
 
 /-!
 # A shared-world displayed model for the generated call-guard calculus
@@ -16,6 +19,9 @@ propositional truth values happen to agree.  Carrier typing and displayed
 modal meaning remain supplied by an external `CarrierModel`; neither checker
 acceptance nor generated derivability occurs below.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1368,7 +1374,7 @@ theorem guardRowSatisfies_iff_groundMeanings (model : CarrierModel)
 
 /-! ## Discriminating controls -/
 
-private abbrev skipHeadStar : Occurrence :=
+abbrev skipHeadStar : Occurrence :=
   ⟨2, by
     change 2 < selectedOccurrences.length
     rw [selectedOccurrences_count]
@@ -1403,13 +1409,13 @@ private theorem skipHeadStar_authoredBindings_exact :
     Pattern.freeFvarNames]
   decide
 
-private abbrev skipHeadRequestedName :
+abbrev skipHeadRequestedName :
     SelectedNativeTypeAuthoredVariableClaim.Binding demand skipHeadStar :=
   ⟨2, by
     rw [skipHeadStar_authoredBindings_exact]
     decide⟩
 
-private abbrev skipHeadDeclarationName :
+abbrev skipHeadDeclarationName :
     SelectedNativeTypeAuthoredVariableClaim.Binding demand skipHeadStar :=
   ⟨5, by
     rw [skipHeadStar_authoredBindings_exact]

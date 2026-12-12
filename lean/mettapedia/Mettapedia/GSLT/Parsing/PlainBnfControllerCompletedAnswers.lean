@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Parsing.PlainBnfControllerRunCompletion
-import Mettapedia.GSLT.Parsing.PlainBnfControllerAnswerOccurrences
-import Mettapedia.GSLT.Parsing.PlainBnfControllerReferenceIndex
-import Mettapedia.GSLT.Parsing.PlainBnfControllerReferenceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfControllerCoordinateExistence
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfControllerRunCompletion
+public import Mettapedia.GSLT.Parsing.PlainBnfControllerAnswerOccurrences
+public import Mettapedia.GSLT.Parsing.PlainBnfControllerReferenceIndex
+public import Mettapedia.GSLT.Parsing.PlainBnfControllerReferenceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfControllerCoordinateExistence
 
 /-!
 # Complete occurrence-valued answers of the authored discovery controller
@@ -13,6 +15,8 @@ preserves the answer at larger bounds. Thus sufficiently deep evaluation
 returns exactly one complete known packet. This concerns source contextual
 execution, not generated PeTTa, native runtime time limits, or a C theorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfControllerCompletedAnswers
 

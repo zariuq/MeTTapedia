@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.ArgFrameMachine
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ArgFrameMachine
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
 
 /-!
 # Argument traversal retaining selected values and pending siblings
@@ -14,6 +16,9 @@ The argument evaluator is an explicit parameter of this coarse traversal.
 Its internal execution, effects and native realization require separate
 contracts; one argument request is not assigned constant physical work.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

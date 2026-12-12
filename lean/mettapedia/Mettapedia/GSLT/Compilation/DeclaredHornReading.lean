@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.Compilation.CanonicalHornSemantics
+module
+
+public import Mettapedia.GSLT.Compilation.CanonicalHornSemantics
 
 /-! A declared positive Horn fragment has a demand-driven rule-module reading.
 Relate the actual occurrence-indexed compiler output to the authored least
 model. Finiteness of the text, finiteness of reachable calls and answers, and
 bounded work per implementation step are three different assertions. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DeclaredHornReading
 
@@ -110,14 +115,14 @@ section Fiber
 variable {p : HornCertificate.Program} {modes : Modes}
     {out : List (Clause (Signature (Label p)))} (ok : compileProgram? modes p = some out)
 
-private theorem safe (i : Label p) : RangeRestricted (lower (emitted ok) i) :=
+theorem safe (i : Label p) : RangeRestricted (lower (emitted ok) i) :=
   compileRule?_rangeRestricted (emitted_at ok i)
 
 def providers (p : HornCertificate.Program) (facts : Finset RawAtom) :
     Finset (Mettapedia.Logic.LP.Atom (Signature (Label p))) :=
   facts.image wrapAtom
 
-private theorem ground_providers {facts : Finset RawAtom} (g : ∀ a ∈ facts, a.isGround) :
+theorem ground_providers {facts : Finset RawAtom} (g : ∀ a ∈ facts, a.isGround) :
     ∀ a ∈ providers p facts, a.isGround := by
   intro a ha
   obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp ha
@@ -200,25 +205,25 @@ end Fiber
 namespace Controls
 open Mettapedia.Logic.LP (Term Subst)
 
-private def sym : HornUnification.RelationSymbol := ⟨"grow", 1⟩
-private def mode : Modes := fun h => if h = sym then some (.derived [true]) else none
-private def atom (t : HornCertificate.Term) : HornCertificate.Atom := ⟨"grow", .cons t .nil⟩
-private def program : HornCertificate.Program :=
+def sym : HornUnification.RelationSymbol := ⟨"grow", 1⟩
+def mode : Modes := fun h => if h = sym then some (.derived [true]) else none
+def atom (t : HornCertificate.Term) : HornCertificate.Atom := ⟨"grow", .cons t .nil⟩
+def program : HornCertificate.Program :=
   [⟨"grow-again", atom (.var 0), [atom (.app "s" (.cons (.var 0) .nil))]⟩]
-private abbrev D := Datum (Label program)
-private def call (x : D) : D := pack (.call sym 1) fun _ => x
-private def s (x : D) : D := pack (.authored ⟨"s", 1⟩) fun _ => x
-private def unitOut : D := pack (.outputs 0) Fin.elim0
-private def clauses : List (Clause (Signature (Label program))) :=
+abbrev D := Datum (Label program)
+def call (x : D) : D := pack (.call sym 1) fun _ => x
+def s (x : D) : D := pack (.authored ⟨"s", 1⟩) fun _ => x
+def unitOut : D := pack (.outputs 0) Fin.elim0
+def clauses : List (Clause (Signature (Label program))) :=
   [⟨⟨call (.var 0), unitOut⟩, [.intensional ⟨call (s (.var 0)), unitOut⟩]⟩]
-private theorem accepted : compileProgram? mode program = some clauses := by
+theorem accepted : compileProgram? mode program = some clauses := by
   change some [Clause.mk ⟨_, _⟩ [.intensional ⟨_, _⟩]] =
     some [Clause.mk ⟨_, _⟩ [.intensional ⟨_, _⟩]]
   simp only [Option.some.injEq, List.cons.injEq, Clause.mk.injEq, CallRow.mk.injEq,
     BodyLiteral.intensional.injEq, and_true]
   decide +kernel
 private def onlyLabel : Label program := ⟨0, by decide⟩
-private def tower : Nat → D
+def tower : Nat → D
   | 0 => .const (.atom "z")
   | n + 1 => s (tower n)
 

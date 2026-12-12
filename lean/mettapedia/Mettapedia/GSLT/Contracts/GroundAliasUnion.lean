@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.Contracts.LiveAliasRepair
+module
+
+public import Mettapedia.GSLT.Contracts.LiveAliasRepair
 
 /-! An atomic equation joins two existing equivalence classes. Which old
 key survives is an implementation choice. For a table with one physical
 key per occurrence, preserving the larger bucket minimizes point writes.
 This does not model congruence closure inside structured terms. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Contracts.GroundAliasUnion
 
@@ -97,7 +102,7 @@ theorem byWeight_exact (old : Setoid S) (key : S → K)
   · exact (orientation_irrelevant ..).symm.trans (redirect_exact old key exactKey a b x y)
   · exact redirect_exact old key exactKey a b x y
 
-private def fourRows (i : Fin 4) : Bool := decide (i.val = 0)
+def fourRows (i : Fin 4) : Bool := decide (i.val = 0)
 
 /-- The same new equality, one physical update instead of three. -/
 theorem one_not_three :

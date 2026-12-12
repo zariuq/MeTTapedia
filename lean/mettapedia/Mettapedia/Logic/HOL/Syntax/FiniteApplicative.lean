@@ -1,4 +1,7 @@
-import Mettapedia.Logic.HOL.Syntax.ClosedElaboration
+module
+
+public import Mettapedia.Logic.HOL.Syntax.ClosedElaboration
+import Mathlib.Data.List.Basic
 
 /-!
 # Finite interning for applicative type contracts
@@ -11,6 +14,9 @@ alias the last constant, and no two distinct supported types are identified.
 This construction prepares constant/application contracts for native checkers.
 It does not infer polymorphic instances or admit declarations on its own.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

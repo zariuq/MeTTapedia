@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryExecution
-import Mettapedia.OSLF.Syntax.VariablePosition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryExecution
+public import Mettapedia.OSLF.Syntax.VariablePosition
 
 /-!
 # Nominal worlds for the concrete unary-to-rho spine
@@ -14,6 +16,9 @@ The shared infrastructure channels are free reserved names, whereas source
 and allocated implementation names are quoted seeds. The actual rho channel
 comparator separates these representations and reflects source-name identity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

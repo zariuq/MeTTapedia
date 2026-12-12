@@ -1,6 +1,8 @@
-import Mettapedia.Ethics.ContingentChoicePolicy
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.FoundationalMeaningAgencyWMBridge
-import Mettapedia.Ethics.RecipientCenteredCare
+module
+
+public import Mettapedia.Ethics.ContingentChoicePolicy
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.FoundationalMeaningAgencyWMBridge
+public import Mettapedia.Ethics.RecipientCenteredCare
 
 /-! # Reading a foundational-meaning profile as a residual choice point
 
@@ -11,6 +13,9 @@ proposed actions. Feasibility and actual authority are independent checks.
 A positive prediction about a recipient has no operation that creates a
 decision from that recipient.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Ethics.FoundationalMeaningChoicePoint
 open Mettapedia.CognitiveArchitecture.GodelClaw.Ethics (FoundationalMeaningProfile)

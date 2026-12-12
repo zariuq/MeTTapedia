@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # A list view on declared sequence constructors
@@ -8,6 +10,8 @@ element patterns as authored. Nothing rewrites terms outside that view.
 The declaration is about constructor rows in an actual signature. A result
 sort with additional constructors is not implicitly quotiented by this view.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

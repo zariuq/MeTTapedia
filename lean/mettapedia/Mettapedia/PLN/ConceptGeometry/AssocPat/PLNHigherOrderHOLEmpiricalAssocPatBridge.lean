@@ -1,7 +1,9 @@
-import Mettapedia.KR.ConceptGeometry.Bridges.ProbabilityTheory.EmpiricalIntensionalFactorGraphBridge
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNHigherOrderHOLAssocPatBridge
-import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNTypedSemanticLayerAssocPatBridge
+module
+
+public import Mettapedia.KR.ConceptGeometry.Bridges.ProbabilityTheory.EmpiricalIntensionalFactorGraphBridge
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNHigherOrderHOLAssocPatBridge
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNTypedSemanticLayerAssocPatBridge
 
 /-!
 # Empirical ASSOC/PAT Source for HO Predicate Vocabulary
@@ -23,6 +25,9 @@ target.
 - D. Koller and N. Friedman, *Probabilistic Graphical Models: Principles and
   Techniques*, MIT Press (2009) (variable-elimination factor-graph marginals).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.ConceptGeometry.AssocPat.PLNHigherOrderHOLEmpiricalAssocPatBridge
 
@@ -248,19 +253,19 @@ noncomputable def witnessEquivalentFeatureMemberEvidence
   MembershipCounts.empiricalMemberEvidence witnessEquivalentFeatureCounts
     (MembershipCounts.fullObservationState witnessEquivalentFeatureCounts) x k
 
-private abbrev WIFConcept :=
+abbrev WIFConcept :=
   FormedConcept EvidenceGate.positiveSupport witnessImpliesFeatureMemberEvidence
 
-private abbrev WEFConcept :=
+abbrev WEFConcept :=
   FormedConcept EvidenceGate.positiveSupport witnessEquivalentFeatureMemberEvidence
 
-private noncomputable abbrev WIFInterp :=
+noncomputable abbrev WIFInterp :=
   formedConceptInterpretation EvidenceGate.positiveSupport witnessImpliesFeatureMemberEvidence
 
-private noncomputable abbrev WEFInterp :=
+noncomputable abbrev WEFInterp :=
   formedConceptInterpretation EvidenceGate.positiveSupport witnessEquivalentFeatureMemberEvidence
 
-private noncomputable abbrev WIFTableInterp :=
+noncomputable abbrev WIFTableInterp :=
   MembershipCounts.semanticInterpretation
     (FiniteWitnessFeatureTable.toMembershipCounts witnessImpliesFeatureTable)
 
@@ -279,8 +284,8 @@ noncomputable def witnessEquivalentFeatureFormedConcept (k : MembershipConcept) 
    ofCrispBaseConcept_mem_finiteConceptFamily EvidenceGate.positiveSupport
      witnessEquivalentFeatureMemberEvidence k⟩
 
-private noncomputable abbrev wifC := witnessImpliesFeatureFormedConcept
-private noncomputable abbrev wefC := witnessEquivalentFeatureFormedConcept
+noncomputable abbrev wifC := witnessImpliesFeatureFormedConcept
+noncomputable abbrev wefC := witnessEquivalentFeatureFormedConcept
 
 /-- In the tiny empirical canary table, `witness` inherits from `feature`
 because the witness extent is contained in the feature extent. -/

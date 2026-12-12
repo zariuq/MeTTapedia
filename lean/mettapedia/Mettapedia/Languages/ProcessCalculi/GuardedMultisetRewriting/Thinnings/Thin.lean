@@ -249,7 +249,7 @@ theorem sel_keepN (d : ℕ) (θ : Thin) (j : ℕ) :
           have := ih j
           simp only [keepN] at this
           simp only [keepN, List.replicate_succ, List.cons_append, sel_true_succ, this]
-          split_ifs <;> first | omega | (congr 1; omega) | skip
+          split_ifs <;> try (first | omega | (congr 1; omega))
           rw [show j + 1 - (d + 1) = j - d by omega]; omega
 
 theorem sel_keepN_lt {d : ℕ} (θ : Thin) {j : ℕ} (lt : j < d) : sel (keepN d θ) j = j := by

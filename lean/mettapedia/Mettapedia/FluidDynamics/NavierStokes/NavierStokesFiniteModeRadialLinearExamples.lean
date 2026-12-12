@@ -1,8 +1,13 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModePolynomialPressureMomentumClosure
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModePolynomialPressureMomentumClosure
 
 /-!
 # Radial-linear finite-mode examples and explicit affine-quadratic pressure closure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

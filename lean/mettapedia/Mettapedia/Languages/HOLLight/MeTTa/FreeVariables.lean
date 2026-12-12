@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.Transitivity
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.Transitivity
 
 /-!
 # The authored hypothesis-freshness test
@@ -8,6 +10,9 @@ ordered unions. Membership reflects the shared calculus's exact typed variable
 identity in a registered signature. The list test retains every hypothesis
 occurrence; its logical support is the existing finite-hypothesis condition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

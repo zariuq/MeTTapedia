@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedMatchEntry
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NestedQuerySource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedMatchEntry
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NestedQuerySource
 
 /-!
 # Nested query-leg execution with exact scoped residuals
@@ -10,6 +12,9 @@ later queries into an earlier snapshot. The supplied leaf implementation has
 its own checked source law. Reference handoff and suspension retain the exact
 reached cursor; completing the described branch does not finish its collector.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

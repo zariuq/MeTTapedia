@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.BagNormalFormSection
-import Mettapedia.GSLT.LanguageDef.EffectiveSection
-import Mettapedia.OSLF.MeTTaIL.CollectionCode
+module
+
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormSection
+public import Mettapedia.GSLT.LanguageDef.EffectiveSection
+public import Mettapedia.OSLF.MeTTaIL.CollectionCode
 
 /-!
 # The bag normal form is effective
@@ -16,6 +18,9 @@ Consequently the canonical section of every bag theory is effective: a
 computable function on term codes tracks it
 (`bagCanonicalSection_effective`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

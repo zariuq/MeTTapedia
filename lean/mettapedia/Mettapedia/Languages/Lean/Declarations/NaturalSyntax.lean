@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveSyntax
-import Mathlib.Data.Nat.BinaryRec
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveSyntax
+public import Mathlib.Data.Nat.BinaryRec
 
 /-!
 # Compact closed naturals in declaration syntax
@@ -9,6 +11,8 @@ contains one recursive numeral subtree per digit; it does not duplicate that
 subtree for addition. Zero and one retain their constructor presentation.
 The interpretation theorem checks the mathematical value of every encoding.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

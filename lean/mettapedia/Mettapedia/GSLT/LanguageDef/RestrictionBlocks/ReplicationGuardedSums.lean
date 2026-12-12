@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationPresentations
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationMultisets
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Substitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationPresentations
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationMultisets
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Substitution
 
 /-!
 # Guarded sums and canonical step infrastructure for restriction blocks with replication
@@ -21,9 +23,9 @@ restriction-block framework:
      `canonicalOf block` (`canonArgument_canonicalOf_equivalent`, `continuation_equivalent`,
      `canonicalOf_canonR_equivalent`).
    - Single-binder instantiation preservation (`hasType_instantiateBVar`,
-     `isObject_instantiateBVar`), canonical binder metadata (`binder_of_typed_pair`), and
-     parallel/restriction preservation helpers (`raw_par_typed_object`, `raw_res_typed_object`,
-     `step_block_par`, `step_block_res`).
+     `isObject_instantiateBVar`), and parallel/restriction preservation helpers
+     (`raw_par_typed_object`, `raw_res_typed_object`, `step_block_par`, `step_block_res`; a
+     restriction's display name is not read).
 2. **Guarded-sum normal forms (`GuardedSumSpec`)**:
    For any calculus whose unique named multiset constructor `sumLabel` forms a process from a
    hash-bag of guards of sort `guardSort` (e.g., CCS with guarded summation and replication,
@@ -46,6 +48,9 @@ restriction-block framework:
 - L. G. Meredith and M. Stay, *Operational Semantics in Logical Form*, 2020–2023
   (generalized rewrite theories over multiset collections).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -336,19 +341,6 @@ theorem isObject_instantiateBVar {datum body : Pattern}
   | zero => exact datumObject
   | succ => rfl
 
-/-- Canonical binder metadata forces the binder annotation on a typed binary constructor whose
-second argument is a lambda to be `none`. -/
-theorem binder_of_typed_pair {language : LanguageDef} {block : Block} [BlockSignature language block]
-    {free : FreeTypeContext} {bound : List TypeExpr} {sort label : String}
-    {first body : Pattern} {binder : Option String}
-    (typed : HasType language free bound (.apply label [first, .lambda binder body]) (.base sort))
-    (object : isObjectPattern (.apply label [first, .lambda binder body]) = true) :
-    binder = none := by
-  have canonical := (metadata_of_typed (block := block) _ typed object).1 ⟨_, rfl⟩
-  simp only [Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList, Bool.and_true,
-    Bool.and_eq_true, Option.isNone_iff_eq_none] at canonical
-  exact canonical.2.1
-
 /-- Updating a typed object bag by replacing two elements at erased indices `i`, `j` with `a`, `b`
 preserves typing and objectness. -/
 theorem raw_cons2_bag_typed_object {language : LanguageDef} {block : Block} [BlockSignature language block]
@@ -505,11 +497,13 @@ theorem step_block_res {language : LanguageDef} {block : ReplicationBlock} [lang
     ∃ count redex rest,
       ReplicationStepAt reactions free bound (.apply block.restrict [.lambda binder source])
         (.apply block.restrict [.lambda none target]) count redex rest := by
-  cases restriction_binder (block := block.toBlock) typed
   have bodyTyped := (lang.toBlockSignature.restriction_typed typed).1
   have bodyObject : isObjectPattern source = true := by rwa [isObject_restriction] at object
   obtain ⟨count, redex, rest, stepBlock⟩ := inner (context.cons block.name) bodyTyped bodyObject
-  exact ⟨count + 1, redex, rest, ReactsAt.restrict stepBlock⟩
+  have restricted := ReactsAt.restrict stepBlock
+  exact ⟨count + 1, redex, rest, ⟨restricted.members, restricted.objects,
+    .trans _ _ _ (relabel_equivalent (block := block.toBlock) (binder := binder) bodyTyped).toEquationEquiv
+      restricted.source, restricted.target⟩⟩
 
 /-! ## Guarded-sum restriction-block calculi -/
 

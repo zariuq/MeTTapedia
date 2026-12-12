@@ -1,4 +1,8 @@
-import Mettapedia.Computability.WordHomomorphismMachine
+module
+
+public import Mettapedia.Computability.WordHomomorphismMachine
+
+@[expose] public section
 
 /-!
 # Executed selection of complete framed fields
@@ -94,13 +98,17 @@ noncomputable def outputs (indices : List (Fin arity)) (fields : Fin arity → L
   rw [lift_exact] at lifted length
   have selected := Indexed.outputs (template indices) (liftedFields fields)
   rw [template_exact] at selected
+  have afterBridge : TM2OutputsInTime (Indexed.machine (template indices))
+      ((Indexed.argumentWire (liftedFields fields)).map (Equiv.refl (Option (Option Γ))))
+      (some (Indexed.frame (indices.map fields)))
+      (4 * ((template (Γ := Γ) indices).length + 1) * ((Indexed.argumentWire (liftedFields fields)).length + 1)) := by
+    change TM2OutputsInTime (Indexed.machine (template indices))
+      ((Indexed.argumentWire (liftedFields fields)).map id) _ _
+    simpa only [List.map_id] using selected
   have joined := StackMachineComposition.outputs
     (WordHomomorphismMachine.machine (liftSymbol (Γ := Γ))) (Indexed.machine (template indices))
     (Equiv.refl (Option (Option Γ))) (Indexed.argumentWire fields)
-    (Indexed.argumentWire (liftedFields fields)) (Indexed.frame (indices.map fields)) _ _ lifted (by
-      change TM2OutputsInTime (Indexed.machine (template indices))
-        ((Indexed.argumentWire (liftedFields fields)).map id) _ _
-      simpa only [List.map_id] using selected)
+    (Indexed.argumentWire (liftedFields fields)) (Indexed.frame (indices.map fields)) _ _ lifted afterBridge
   refine ⟨joined.toEvalsTo, joined.steps_le_m.trans ?_⟩
   simp only [template_length]
   change 2 * (Indexed.argumentWire fields).length + 2 * (Indexed.argumentWire (liftedFields fields)).length + 2 +

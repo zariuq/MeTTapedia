@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.ChurchLaws
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Erasure
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.ChurchLaws
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Erasure
 
 /-!
 # Readings that agree on a term, and constants defined by one equation
@@ -24,6 +26,8 @@ is read as the abstraction of `E` over `Θ` projected onto its declared type
 (`defConst`). At arguments that are elements of their parameter types it is `E`
 there, projected onto `T` there (`appSpine_defConst`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

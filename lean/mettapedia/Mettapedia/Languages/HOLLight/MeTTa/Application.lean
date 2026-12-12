@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.Transitivity
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.Transitivity
 
 /-!
 # Authored HOL application congruence
@@ -8,6 +10,9 @@ two applications. Shared STT typing justifies the applications; the retained
 source computes their equality, hypothesis union and dependency union.
 Premise admission remains a separate proof-cache history obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

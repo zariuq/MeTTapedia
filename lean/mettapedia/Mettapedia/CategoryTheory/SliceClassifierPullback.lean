@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.SliceClassifier
-import Mettapedia.CategoryTheory.LogicalClassifierComparison
-import Mathlib.CategoryTheory.Comma.Over.Pullback
+module
+
+public import Mettapedia.CategoryTheory.SliceClassifier
+public import Mettapedia.CategoryTheory.LogicalClassifierComparison
+public import Mathlib.CategoryTheory.Comma.Over.Pullback
 
 /-!
 # Logical preservation of slice classifiers
@@ -10,6 +12,8 @@ and replaces only the base coordinate. The comparison is an actual
 isomorphism of slice objects, commutes with truth, and is the canonical
 characteristic comparison of the mapped truth arrow.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

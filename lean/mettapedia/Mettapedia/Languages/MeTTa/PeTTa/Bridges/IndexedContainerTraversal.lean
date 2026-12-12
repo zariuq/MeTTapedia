@@ -1,12 +1,35 @@
-import Mettapedia.TypeTheory.IndexedPositiveContainer
-import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedPositiveVectorLowering
-import Mettapedia.GSLT.LanguageDef.ModuleSource.PositiveInductiveLoweringControls
-import Mettapedia.GSLT.LanguageDef.IndexedContainerWire
-import Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeForms
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CettaWireAtom
-import Mathlib.Tactic.FinCases
+module
+
+public import Mettapedia.TypeTheory.IndexedPositiveContainer
+import all Mettapedia.TypeTheory.IndexedPositiveContainer
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedPositiveVectorLowering
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedPositiveVectorLowering
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.PositiveInductiveLoweringControls
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.PositiveInductiveLoweringControls
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerWire
+import all Mettapedia.GSLT.LanguageDef.IndexedContainerWire
+public import Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
+import all Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeForms
+import all Mettapedia.Languages.MeTTa.PeTTa.BridgeForms
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CettaWireAtom
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CettaWireAtom
+public import Mathlib.Tactic.FinCases
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeKit
+import all Mettapedia.Languages.MeTTa.PeTTa.BridgeKit
+public meta import Mettapedia.Languages.MeTTa.PeTTa.BridgeKit
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 
 /-!
 # Execution of ordered inductive traversal and recursion
@@ -20,6 +43,9 @@ the admitted SearchTree answer-collecting algebra is a concrete instance.
 Open-term interpretation, arbitrary source-clause elaboration and native
 kernel grounding remain separate interfaces.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

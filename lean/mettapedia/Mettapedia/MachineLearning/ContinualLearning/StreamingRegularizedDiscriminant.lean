@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.ContinualLearning.StreamingLDACovariance
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.StreamingLDACovariance
 
 /-!
 # Streaming regularized discriminant covariance
@@ -28,6 +30,8 @@ The results concern covariance validity and invertibility.  They do not
 establish statistical consistency, optimal shrinkage selection, feature
 quality, or source-reported accuracy and runtime.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

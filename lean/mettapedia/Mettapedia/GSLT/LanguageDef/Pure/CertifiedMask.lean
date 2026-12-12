@@ -12,11 +12,14 @@ same boundary shape.  Real DTTBench authentication must remain on an explicitly
 proved conversion-capable LF/MIK route; neither acceptance nor traces are
 weakened here.
 -/
+module
 
-import Mathlib.Tactic
-import Mettapedia.GSLT.LanguageDef.CertifiedMask
-import Mettapedia.GSLT.LanguageDef.Pure.BetaAtomicRoot
-import Mettapedia.GSLT.LanguageDef.Pure.EtaDeliveryBoundary
+public import Mathlib.Tactic
+public import Mettapedia.GSLT.LanguageDef.CertifiedMask
+public import Mettapedia.GSLT.LanguageDef.Pure.BetaAtomicRoot
+public import Mettapedia.GSLT.LanguageDef.Pure.EtaDeliveryBoundary
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.PureCertifiedMask
 

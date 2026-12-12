@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.EventConcurrency
+module
+
+public import Mettapedia.GSLT.Causality.EventConcurrency
 
 /-!
 # Valuations of sites along swaps of independent events
@@ -26,6 +28,8 @@ the ordered word of the tokens consumed does not
 (`amountWord_not_descends`), because the swap of the firings on tokens `0` and
 `1` exchanges two different letters.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

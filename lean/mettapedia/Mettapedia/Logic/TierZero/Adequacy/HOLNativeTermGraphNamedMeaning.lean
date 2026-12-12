@@ -1,4 +1,9 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphNamed
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphNamed
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraph
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight

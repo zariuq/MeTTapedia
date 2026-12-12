@@ -1,7 +1,23 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseMachineExecution.Core
-import Mettapedia.Tools.KernelReflexivity
+module
 
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseMachineExecution.Core
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseMachineExecution.Core
+public import Mettapedia.Tools.KernelReflexivity
+import all Mettapedia.Tools.KernelReflexivity
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 /-! Native environment metadata, provider validation, and ground-pattern traversal. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096
@@ -133,9 +149,9 @@ private theorem env_capture (helper : EnvHelper) (caller : Subst) (state : State
       funext value; exact Mettapedia.Languages.ProcessCalculi.MORK.applySubst_nil value
     simpa only [unchanged, List.map_id] using captured.symm
 
-private abbrev specificationsValue (specifications : List (Nat × RuleBindingSpec)) : Atom :=
+abbrev specificationsValue (specifications : List (Nat × RuleBindingSpec)) : Atom :=
   Base.encoded (encodeList specificationTerm specifications)
-private abbrev specificationOptionValue (found : Option RuleBindingSpec) : Atom :=
+abbrev specificationOptionValue (found : Option RuleBindingSpec) : Atom :=
   Base.encoded (encodeOption InferenceCettaWire.AuthoredRule.bindingSpecTerm found)
 private def specificationConsBody : Atom :=
   Base.a "if" [Base.a "==" [Base.v "position", Base.v "index"], Base.a "Some" [Base.v "spec"],
@@ -206,7 +222,7 @@ theorem specification_returns (state : State) (env : Environment) (index : Nat) 
 #print axioms specification_list_returns
 #print axioms specification_returns
 
-private abbrev declarationsListValue (declarations : List GrammarRule) : Atom :=
+abbrev declarationsListValue (declarations : List GrammarRule) : Atom :=
   Base.encoded (encodeList InferenceCettaWire.AuthoredRule.typingDeclarationTerm declarations)
 private abbrev parametersValue (parameters : List TermParam) : Atom :=
   Base.encoded (InferenceCettaWire.encodeList InferenceCettaWire.AuthoredRule.parameterTerm parameters)
@@ -454,12 +470,12 @@ theorem source_type_captured_returns (caller : Subst) (state : State) (language 
 #print axioms source_type_returns
 #print axioms source_type_captured_returns
 
-private abbrev signatureValue (signature : GeneralPremise.Signature) : Atom := Base.encoded (signatureTerm signature)
-private abbrev signaturesValue (signatures : List GeneralPremise.Signature) : Atom :=
+abbrev signatureValue (signature : GeneralPremise.Signature) : Atom := Base.encoded (signatureTerm signature)
+abbrev signaturesValue (signatures : List GeneralPremise.Signature) : Atom :=
   Base.encoded (encodeList signatureTerm signatures)
 private abbrev modesValue (modes : List RelationArgMode) : Atom := Base.encoded (encodeList modeTerm modes)
-private abbrev providerValue (provider : GeneralPremise.ProviderSnapshot) : Atom := Base.encoded (providerTerm provider)
-private abbrev signatureOptionValue (signature : Option GeneralPremise.Signature) : Atom :=
+abbrev providerValue (provider : GeneralPremise.ProviderSnapshot) : Atom := Base.encoded (providerTerm provider)
+abbrev signatureOptionValue (signature : Option GeneralPremise.Signature) : Atom :=
   Base.encoded (encodeOption signatureTerm signature)
 
 private theorem env_length_returns {α : Type} (encoder : α → Term)
@@ -819,7 +835,7 @@ theorem check_values_captured_returns (caller : Subst) (state : State) (language
 #print axioms check_values_returns
 #print axioms check_values_captured_returns
 
-private abbrev providerRowValue (row : GeneralPremise.ProviderRow) : Atom := Base.encoded (providerRowTerm row)
+abbrev providerRowValue (row : GeneralPremise.ProviderRow) : Atom := Base.encoded (providerRowTerm row)
 private def rowCheckedBody : Atom :=
   Base.a "if" [Base.a "==" [Base.v "relation", Base.v "declared"],
     Base.a "gslt:premise:check-values" [Base.v "declarations", Base.v "free", Base.v "bound", Base.v "values", Base.v "types"],

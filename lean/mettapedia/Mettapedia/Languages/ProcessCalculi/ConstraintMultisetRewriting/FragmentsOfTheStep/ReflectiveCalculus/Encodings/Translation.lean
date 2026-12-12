@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Barbs
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.Translation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.Barbs
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.Translation
 
 /-!
 # The translation of closed processes into states, as a function on syntax
@@ -41,6 +43,9 @@ with a translation that is a homomorphism of the binding signatures, here `twin`
 homomorphic on parallel composition (`encodeRow_not_homomorphic`): the image of `0 | 0` has one row,
 and the tensor of the images has two.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,13 @@
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Core
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Context
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Substitution
-import Mettapedia.OSLF.MeTTaIL.Substitution
-import Mettapedia.OSLF.MeTTaIL.DecimalNames
+module
+
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Core
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Context
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Substitution
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+public import Mettapedia.OSLF.MeTTaIL.DecimalNames
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.PatternBridge
 

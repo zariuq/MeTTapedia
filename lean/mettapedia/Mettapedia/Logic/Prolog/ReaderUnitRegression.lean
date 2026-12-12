@@ -1,23 +1,29 @@
-import Mettapedia.Logic.Prolog.ReaderUnit
+module
+
+public import Mettapedia.Logic.Prolog.ReaderUnit
+public meta import Mettapedia.Logic.Prolog.ReaderUnit
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.ReaderUnitRegression
 
 open ReaderOperator ReaderUnit SourceSignature
 
-private def emptyImports : ReaderDirective.ImportProfile _root_.Unit :=
+def emptyImports : ReaderDirective.ImportProfile _root_.Unit :=
   fun _ => .ok []
 
-private def load (source : String) : Option ReaderUnit.Unit :=
+def load (source : String) : Option ReaderUnit.Unit :=
   match ReaderUnit.loadSourceWith
       (ReaderDirective.effectWith emptyImports) defaults source with
   | .ok unit => some unit
   | .error _ => none
 
-private def atomName? : SourceSignature.Term -> Option String
+def atomName? : SourceSignature.Term -> Option String
   | .const (.atom name) => some name
   | _ => none
 
-private def compoundName? : SourceSignature.Term -> Option String
+def compoundName? : SourceSignature.Term -> Option String
   | .app indicator _ => some indicator.name
   | _ => none
 

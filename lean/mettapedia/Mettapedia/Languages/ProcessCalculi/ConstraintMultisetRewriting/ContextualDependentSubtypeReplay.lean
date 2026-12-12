@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalChecking
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CheckingAlgorithm
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalChecking
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CheckingAlgorithm
 
 /-!
 # Replaying declarative subtyping as a checking certificate
@@ -9,6 +11,8 @@ of the source type. A true cumulative subtype judgment is replayed by the
 actual BelowAlgorithm relation, with conversion certificates for equal
 domains and recursive certificates for dependent codomains.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

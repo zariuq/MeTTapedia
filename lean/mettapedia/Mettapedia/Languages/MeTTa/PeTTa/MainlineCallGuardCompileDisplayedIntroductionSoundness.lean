@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileDisplayedModel
-import Mettapedia.GSLT.LanguageDef.ContextualInferenceInstantiation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileDisplayedModel
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+public import Mettapedia.GSLT.LanguageDef.ContextualInferenceInstantiation
 
 /-!
 # Grounded guarded-introduction soundness for the PeTTa call guard
@@ -14,6 +17,9 @@ authored cold occurrence.
 The construction is syntactic.  Relation truth, carrier typing, and modal
 membership enter only in the subsequent displayed-semantic proof.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

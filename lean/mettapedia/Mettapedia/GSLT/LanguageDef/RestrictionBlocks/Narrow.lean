@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.MoleculeSplit
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.MoleculeSplit
 
 /-!
 # Narrowing the scope of restrictions a part uses alone
@@ -9,6 +11,9 @@ that part inside the rest of the block: the block is the rest's block holding th
 restriction next, so no restriction goes unused; the rest is read without `S` (`Prenex.groupIndex count others`), and
 the part as a block of its own over `S` inside it (`copyOf`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

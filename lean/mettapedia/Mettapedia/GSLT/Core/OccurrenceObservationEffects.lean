@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.OccurrenceObservationGrowth
+module
+
+public import Mettapedia.GSLT.Core.OccurrenceObservationGrowth
 
 /-!
 # Transporting occurrence consumption and its residual frame
@@ -13,6 +15,8 @@ and the count theorem needs injectivity only on the selection. Labels and
 regions keep their independent interpretation map. Complete bag observations
 and commits with makes or exact predicate queries need their additional laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

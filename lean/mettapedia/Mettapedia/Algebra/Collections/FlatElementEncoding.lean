@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.TotalUnification
+module
+
+public import Mettapedia.Logic.LP.TotalUnification
 
 /-!
 # Flat element equations through the existing total unifier
@@ -7,6 +9,8 @@ Elements are constants or variables. The function-free signature has exactly
 these terms, so encoding and decoding are inverse and substitution commutes
 with them. Solver refusal is logical inconsistency, not resource exhaustion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

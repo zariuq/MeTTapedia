@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TierZero.Rights
-import Mettapedia.Logic.TierZero.Adequacy.CertificateGSLT
-import Mettapedia.Languages.HOLLight.FirstOrder.CalculusControls
+module
+
+public import Mettapedia.Logic.TierZero.Rights
+public import Mettapedia.Logic.TierZero.Adequacy.CertificateGSLT
+public import Mettapedia.Languages.HOLLight.FirstOrder.CalculusControls
 
 /-!
 # Examples for the tier-zero walk of a validated calculus
@@ -18,6 +20,9 @@ HOL Light's `⊢ x = x` at a Boolean variable is derivable (`hol_refl_derivable`
 (`hol_refl_checked`). A bare variable is not a judgment of that calculus, so it is not derivable
 (`hol_variable_not_derivable`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HETraceExtension
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HETraceExtension
 
 /-!
 # Names retained by a live HE computation
@@ -9,6 +11,9 @@ name a variable. The support below follows the existing renaming action through 
 control, the enclosing continuations, and the published values. It reserves names for
 transport without extending the scope in which a primitive operation demands freshness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

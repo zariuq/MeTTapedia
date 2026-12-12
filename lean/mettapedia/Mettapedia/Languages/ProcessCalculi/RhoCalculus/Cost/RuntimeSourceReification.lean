@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedImage
-import Mettapedia.OSLF.Syntax.RhoEquationEncoding
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedImage
+public import Mettapedia.OSLF.Syntax.RhoEquationEncoding
 
 /-!
 # Intrinsic source readout of the generated runtime image
@@ -10,6 +12,9 @@ inserted into the surrounding context. Signature names and resource purses
 are outside this source readout. Literal authority and authored origins remain
 in the original runtime and decoder values; they are not reconstructed here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

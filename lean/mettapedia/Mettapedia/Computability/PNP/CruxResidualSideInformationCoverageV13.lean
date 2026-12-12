@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationCoverageV13CollisionMass
-import Mettapedia.Computability.PNP.CruxResidualSideInformationCoverageV13ExactPostSwitch
-import Mettapedia.Computability.PNP.CruxResidualSideInformationCoverageV13AdvantageConsequences
-import Mettapedia.Computability.PNP.CruxResidualSideInformationCoverageV13Counterexample
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationCoverageV13CollisionMass
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationCoverageV13ExactPostSwitch
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationCoverageV13AdvantageConsequences
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationCoverageV13Counterexample
 
 /-!
 # PNP residual-side-information V13 subcoverage package
@@ -11,6 +13,8 @@ This compatibility module keeps the historical
 exact post-switch, advantage-consequence, and concrete counterexample layers
 live in focused sibling modules.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

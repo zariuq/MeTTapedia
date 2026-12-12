@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.DerivedContexts
-import Mettapedia.OSLF.MeTTaIL.Substitution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+public import Mettapedia.OSLF.MeTTaIL.Substitution
 
 /-!
 # Binding a free name in a plugged context
@@ -9,6 +11,8 @@ piece: on the siblings of the hole at the depth they sit at, and on what is
 plugged at the depth of the hole.  The depth of the hole is the number of
 binders above it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

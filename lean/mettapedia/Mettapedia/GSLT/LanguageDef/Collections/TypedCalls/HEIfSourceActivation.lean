@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIfOperatorSource
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEHeldSourceArguments
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIfOperatorSource
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEHeldSourceArguments
 
 /-!
 # Source-derived conditional activation for the authored range body
@@ -9,6 +11,8 @@ comparison/held-branch delivery are composed in the existing FunctionRel.
 The endpoint is the reached ordinary conditional call, before its equation
 body executes. No result of range recursion is supplied at this boundary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

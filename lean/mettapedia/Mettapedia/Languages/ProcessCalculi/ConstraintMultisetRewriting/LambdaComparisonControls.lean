@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LambdaComparison
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LambdaComparison
 
 /-!
 # Lambda transform controls and the demand-policy boundary
@@ -8,6 +10,8 @@ uniform comparison. A source variable cannot acquire an execution. Full
 beta reduction also admits an infinite reduction of unused work; recovering
 this source relation therefore does not establish call-by-need adequacy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

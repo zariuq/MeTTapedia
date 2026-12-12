@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeExecutionScope
-import Mettapedia.GSLT.LanguageDef.NativeOpsByteViews
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeExecutionScope
+public import Mettapedia.GSLT.LanguageDef.NativeOpsByteViews
 
 /-!
 Byte comparisons at the native execution interface. A scope lookup precedes
@@ -9,6 +11,9 @@ Source cells and target cells are inspected independently. Storage that is
 actually read must be live and byte-typed. Concrete addresses and buffer
 strides remain a pointer-realization obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -286,10 +291,10 @@ theorem target_views_with_contents (scope : Scope) (handle : Option Address)
       cases (observation.request.inputs.input1 == bytes.input1) <;>
       cases (observation.request.inputs.input2 == bytes.input2) <;> rfl
 
-private def emptySource : SourceMemory := ⟨fun _ _ => none, fun _ => none⟩
-private def emptyTarget : TargetMemory := ⟨fun _ _ => none, fun _ => none⟩
-private def base : Address := ⟨1, 0, []⟩
-private def firstByte : TargetMemory :=
+def emptySource : SourceMemory := ⟨fun _ _ => none, fun _ => none⟩
+def emptyTarget : TargetMemory := ⟨fun _ _ => none, fun _ => none⟩
+def base : Address := ⟨1, 0, []⟩
+def firstByte : TargetMemory :=
   ⟨fun storage index => if storage = 1 ∧ index = 0 then some (.byte 1) else none,
     fun _ => none⟩
 

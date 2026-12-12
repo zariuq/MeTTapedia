@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.Distributions.BetaBernoulli
-import Mettapedia.PLN.Evidence.EvidenceCounts
+module
+
+public import Mettapedia.ProbabilityTheory.Distributions.BetaBernoulli
+public import Mettapedia.PLN.Evidence.EvidenceCounts
 
 /-!
 # Expected successes over a horizon of predictive draws
@@ -19,6 +21,8 @@ A decision that weighs an expected gain per success against a fixed cost compare
 `H (n⁺ + 1) g` with `c (n⁺ + n⁻ + 2)`: exact integer arithmetic over the common denominator
 (`gain_exceeds_cost_iff`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory
 namespace BetaBernoulliPrior

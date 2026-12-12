@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Hosting
-import Mathlib.Computability.RE
-import Mathlib.Computability.Primrec.List
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Hosting
+public import Mathlib.Computability.RE
+public import Mathlib.Computability.Primrec.List
 
 /-!
 # What the may sense can host is semi-decidable, given a computable enumeration of successors
@@ -31,6 +33,9 @@ primitive recursive function. The search space is the one of `Effective.successo
 bag for its take and read patterns), at each point of which first-order matching decides the one successor;
 what is missing in the tree is a `Primcodable` instance for rows and bags and a primitive recursive matcher.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

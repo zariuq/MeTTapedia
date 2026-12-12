@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.MeTTaIL.NameSubstitutionLaws
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.RhoEncoding
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.MultiStep
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu
+module
+
+public import Mettapedia.OSLF.MeTTaIL.NameSubstitutionLaws
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.RhoEncoding
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.MultiStep
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MultiStep
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu
 
 /-!
 # Forward Simulation for Restriction-Free π→ρ Encoding
@@ -32,6 +34,8 @@ input, and output (no ν, no replication).
 - R. Milner, J. Parrow, and D. Walker, *A Calculus of Mobile Processes*, I&C 100(1):1–77, 1992.
 - A. Charguéraud, *The Locally Nameless Representation*, JAR 49(3):363–408, 2012.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation
 

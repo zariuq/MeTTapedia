@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.EquationalQuotient
-import Mettapedia.OSLF.Syntax.NormalFormStrength
+module
+
+public import Mettapedia.OSLF.Syntax.EquationalQuotient
+public import Mettapedia.OSLF.Syntax.NormalFormStrength
 
 /-!
 # An unfolding law destroys every numeric decomposition invariant
@@ -25,6 +27,8 @@ constant on classes, and the quotient is not free.  Unique decomposition in such
 a presentation is the hard theorem about processes, not the easy one about
 multisets.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

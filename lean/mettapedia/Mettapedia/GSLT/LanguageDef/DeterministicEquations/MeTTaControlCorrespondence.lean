@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaEmit
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaEmit
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
 
 /-!
 # Generated control in the independent minimal MeTTa semantics
@@ -10,6 +12,9 @@ entered frames. The raw ordered scan theorem applies when its pending scan
 syntax is fixed by materialization; empty entry bindings establish that
 condition. General chain and unification laws retain materialization explicitly.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -521,13 +526,15 @@ private theorem refused : UnifyNoMatchRel (.symbol "B") (.symbol "A") Bindings.e
 private theorem selected : UnifyCandidateRel (.symbol "B") (.var "x") Bindings.empty outputBindings := by
   have loop : Spec.Match.Merge.SemanticLoopFree outputBindings :=
     Spec.Match.Merge.semanticLoopFree_single_assignment (by intro occurs; cases occurs)
-  refine ⟨outputBindings, .nonVarVar rfl loop, ?_⟩
-  apply Spec.Match.Merge.MergeRel.logicalMerge
-    (.mk (by simp [Spec.Match.Merge.constraints, Bindings.empty]) .nil)
-  exact ⟨fun _ => .symbol "B", by
-    simp [outputBindings, Spec.Type.RuntimeRefinement.TypeBindingSatisfied,
-      Spec.Type.RuntimeRefinement.applyTypeValuation, Bindings.assign,
-      Bindings.empty, Bindings.isBound, Bindings.lookup]⟩
+  refine ⟨outputBindings, .nonVarVar rfl loop, ⟨?_, ?_⟩⟩
+  · apply Spec.Match.Merge.MergeRel.logicalMerge
+      (.mk (by simp [Spec.Match.Merge.constraints, Bindings.empty]) .nil)
+    exact ⟨fun _ => .symbol "B", by
+      simp [outputBindings, Spec.Type.RuntimeRefinement.TypeBindingSatisfied,
+        Spec.Type.RuntimeRefinement.applyTypeValuation, Bindings.assign,
+        Bindings.empty, Bindings.isBound, Bindings.lookup]⟩
+  · intro key target stored
+    simp [outputBindings, Bindings.assign, Bindings.empty, Bindings.isBound, Bindings.lookup] at stored
 
 /-- Two equal refused rows remain two physical prefix occurrences before
 the selected third row; the later viable row cannot take its place. -/

@@ -1,4 +1,8 @@
-import Mettapedia.Logic.HostingStyles.Weighted.KernelPreservation
+module
+
+public import Mettapedia.Logic.HostingStyles.Weighted.KernelPreservation
+
+@[expose] public section
 
 /-!
 # Weight preservation along semiring maps
@@ -504,3 +508,5 @@ theorem deadFan_not_supportPreserving :
   exact absurd (sourceSide.symm.trans (eq.trans targetSide)) (by decide)
 
 end Mettapedia.Logic.HostingStyles.Weighted
+
+end

@@ -1,10 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.WireCodecSupport
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompletePlanWire
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.StandardWire
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.WireCodecSupport
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompletePlanWire
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.StandardWire
 
 /-! Compositional support certificates for emitted plan data. The theorems
 follow the original encoders and do not evaluate admission decisions or
 rebuild a compiled plan to inspect its fixed wire vocabulary. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

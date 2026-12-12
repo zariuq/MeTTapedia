@@ -1,5 +1,7 @@
-import Mettapedia.Machines.AddressedOccurrencePaths
-import Mettapedia.Machines.BranchLocalNeed.LocalStepPaths
+module
+
+public import Mettapedia.Machines.AddressedOccurrencePaths
+public import Mettapedia.Machines.BranchLocalNeed.LocalStepPaths
 
 /-!
 # Need branch addresses separate actual successor occurrences
@@ -9,6 +11,9 @@ appended to the world path. Silent local transitions and other protocol steps
 preserve or extend that path. Distinct branches therefore cannot later share
 one completed address.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

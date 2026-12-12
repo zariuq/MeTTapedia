@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.GraphTheory.BetaEtaConfluence
-import Mettapedia.GSLT.GraphTheory.BudgetedBetaObserver
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.GraphTheory.BetaEtaConfluence
+public import Mettapedia.GSLT.GraphTheory.BudgetedBetaObserver
 
 /-!
 # The default observer with η: budgeted βη-normalisation
@@ -24,6 +26,8 @@ commitment `functionExtensionality`.  The control `extensionality_is_observed`
 shows the observer choice at work: on `λx. y x` against `y`, the β-observer
 refutes and the βη-observer establishes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

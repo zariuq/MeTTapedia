@@ -1,9 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AdministrativeFrame
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationCodeImage
-import Mettapedia.GSLT.LanguageDef.CostAuthoredAtom
-import Mettapedia.GSLT.LanguageDef.CostInteraction
-import Mettapedia.GSLT.LanguageDef.ClosedSchemaInstantiation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AdministrativeFrame
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationCodeImage
+public import Mettapedia.GSLT.LanguageDef.CostAuthoredAtom
+public import Mettapedia.GSLT.LanguageDef.CostInteraction
+public import Mettapedia.GSLT.LanguageDef.ClosedSchemaInstantiation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
 
 /-!
 # The runtime image of generated Cost syntax
@@ -28,6 +30,9 @@ positive key and a product keeps its own syntax. Quotation resets the binder sco
 core is exactly a pair. A generated funding has no channel, so the channel of every purse is a
 parameter of the configuration image.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

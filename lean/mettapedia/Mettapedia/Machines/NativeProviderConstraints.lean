@@ -1,4 +1,6 @@
-import Std
+module
+
+public import Std
 
 /-!
 # Provider constraints over a captured view and a transaction overlay
@@ -14,6 +16,8 @@ identity encoding, read-scope validation, C and filesystem behavior remain
 separate obligations. The finite trace is replayed through the actual MeTTa
 constraint/commit boundary and the SQLite reference.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.NativeProviderConstraints
 

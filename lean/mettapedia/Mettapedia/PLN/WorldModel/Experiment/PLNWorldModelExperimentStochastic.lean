@@ -1,6 +1,8 @@
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
-import Mettapedia.PLN.WorldModel.WorldModelCalculus
-import Mettapedia.ProbabilityTheory.MarkovCategory
+module
+
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
+public import Mettapedia.ProbabilityTheory.MarkovCategory
 
 /-!
 # WM Experiment Layer (Stochastic Channels)
@@ -13,6 +15,8 @@ Finite stochastic extension of the experiment WM layer:
 - value monotonicity (`optimalValue weak ≤ optimalValue strong`) under Blackwell factorization
 - bridge to existing `MarkovCategoryCore` abstraction
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperimentStochastic
 

@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCHeader
-import Mettapedia.GSLT.LanguageDef.NativeOpsIR
-import Mettapedia.GSLT.LanguageDef.NativeOpsLowering
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCHeader
+public import Mettapedia.GSLT.LanguageDef.NativeOpsIR
+public import Mettapedia.GSLT.LanguageDef.NativeOpsLowering
+import all Init.Data.Repr
 
 /-!
 # Typed operands of admitted native C
@@ -9,6 +12,9 @@ Names are resolved through the separately checked scalar/record/array layouts
 and current C scope. Address taking is restricted to source-visible locals
 and record fields. Compiler-private temporaries have no exposed addresses.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.MeTTa.TermInstantiation
-import Mettapedia.Languages.HOLLight.MeTTa.TypeMapletValidation
-import Mettapedia.Languages.HOLLight.MeTTa.InferenceExecution
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.TermInstantiation
+public import Mettapedia.Languages.HOLLight.MeTTa.TypeMapletValidation
+public import Mettapedia.Languages.HOLLight.MeTTa.InferenceExecution
 
 /-!
 # Executed theorem type instantiation
@@ -10,6 +12,9 @@ term and performs its actual insertion operation. Type substitution can make
 distinct hypotheses equal; the retained result follows that operation while
 its logical support is the shared calculus's extensional hypothesis image.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

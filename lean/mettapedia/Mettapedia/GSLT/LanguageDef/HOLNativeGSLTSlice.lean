@@ -1,7 +1,28 @@
-import Mettapedia.GSLT.LanguageDef.CheckedSource
-import Mettapedia.GSLT.LanguageDef.HOLNativeSourcePins
-import Mettapedia.GSLT.LanguageDef.InferenceExtraction
+module
 
+public import Mettapedia.GSLT.LanguageDef.CheckedSource
+import all Mettapedia.GSLT.LanguageDef.CheckedSource
+public meta import Mettapedia.GSLT.LanguageDef.CheckedSource
+public import Mettapedia.GSLT.LanguageDef.HOLNativeSourcePins
+import all Mettapedia.GSLT.LanguageDef.HOLNativeSourcePins
+public meta import Mettapedia.GSLT.LanguageDef.HOLNativeSourcePins
+public import Mettapedia.GSLT.LanguageDef.InferenceExtraction
+import all Mettapedia.GSLT.LanguageDef.InferenceExtraction
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
 /-!
 # Native GSLT slices for HOL Light and HOL4
 
@@ -15,6 +36,9 @@ covers `ASSUME` and `DISCH`.  They remain distinct definitions because their
 primitive kernel APIs and context operations are distinct.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.HOLNativeGSLTSlice
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -24,82 +48,83 @@ open Mettapedia.GSLT.LanguageDef.InferenceExtraction
 open Mettapedia.GSLT.LanguageDef.HOLSourceKernel
 open Mettapedia.GSLT.LanguageDef.HOLNativeSourcePins
 
-private def ty (name : String) : TypeExpr := .base name
+def ty (name : String) : TypeExpr := .base name
 
-private def termCtor (label category : String)
+def termCtor (label category : String)
     (parameters : List (String × String)) : GrammarRule :=
   { label
     category
     params := parameters.map fun (name, typeName) => .simple name (ty typeName)
     syntaxPattern := [] }
 
-private def app (head : String) (arguments : List Pattern := []) : Pattern :=
+def app (head : String) (arguments : List Pattern := []) : Pattern :=
   .apply head arguments
 
-private def pvar (name : String) : Pattern := .fvar name
+def pvar (name : String) : Pattern := .fvar name
 
-private def rw (name : String) (left right : Pattern) : RewriteRule :=
+def rw (name : String) (left right : Pattern) : RewriteRule :=
   { name, typeContext := [], premises := [], left, right }
 
-private def check (head : String) (proof : Pattern) : Pattern := app head [proof]
-private def ok (head : String) (evidence : Pattern) : Pattern := app head [evidence]
+def check (head : String) (proof : Pattern) : Pattern := app head [proof]
+def ok (head : String) (evidence : Pattern) : Pattern := app head [evidence]
 
-private def tyNil : Pattern := app "TyNil"
-private def tyCons (head tail : Pattern) : Pattern := app "TyCons" [head, tail]
-private def tyList (values : List Pattern) : Pattern := values.foldr tyCons tyNil
+/-- Constructors for the fixed source-name grammar used in these slices. -/
+def sliceTyNil : Pattern := app "TyNil"
+def sliceTyCons (head tail : Pattern) : Pattern := app "TyCons" [head, tail]
+def sliceTyList (values : List Pattern) : Pattern := values.foldr sliceTyCons sliceTyNil
 
-private def equalityNameHead : String := "$hol.name.61"
-private def implicationNameHead : String := "$hol.name.61.61.62"
-private def boolNameHead : String := "$hol.name.98.111.111.108"
-private def functionNameHead : String := "$hol.name.102.117.110"
-private def pNameHead : String := "$hol.name.112"
-private def qNameHead : String := "$hol.name.113"
+def equalityNameHead : String := "$hol.name.61"
+def implicationNameHead : String := "$hol.name.61.61.62"
+def boolNameHead : String := "$hol.name.98.111.111.108"
+def functionNameHead : String := "$hol.name.102.117.110"
+def pNameHead : String := "$hol.name.112"
+def qNameHead : String := "$hol.name.113"
 
-private def tyApp (name : Pattern) (arguments : List Pattern := []) : Pattern :=
-  app "TyApp" [name, tyList arguments]
+def sliceTyApp (name : Pattern) (arguments : List Pattern := []) : Pattern :=
+  app "TyApp" [name, sliceTyList arguments]
 
-private def boolTy : Pattern := app "$hol.type.bool"
-private def funTy (domain codomain : Pattern) : Pattern :=
-  tyApp (app functionNameHead) [domain, codomain]
+def boolTy : Pattern := app "$hol.type.bool"
+def sliceFunTy (domain codomain : Pattern) : Pattern :=
+  sliceTyApp (app functionNameHead) [domain, codomain]
 
-private def tmVar (name type : Pattern) : Pattern := app "TmVar" [name, type]
-private def tmConst (name type : Pattern) : Pattern :=
+def tmVar (name type : Pattern) : Pattern := app "TmVar" [name, type]
+def tmConst (name type : Pattern) : Pattern :=
   app "TmConst" [name, type]
-private def tmApp (function argument : Pattern) : Pattern :=
+def sliceTmApp (function argument : Pattern) : Pattern :=
   app "TmApp" [function, argument]
 
-private def eqTerm (type left right : Pattern) : Pattern :=
-  let equalityType := funTy type (funTy type boolTy)
-  tmApp (tmApp (tmConst (app equalityNameHead) equalityType) left) right
+def sliceEqTerm (type left right : Pattern) : Pattern :=
+  let equalityType := sliceFunTy type (sliceFunTy type boolTy)
+  sliceTmApp (sliceTmApp (tmConst (app equalityNameHead) equalityType) left) right
 
-private def impTerm (antecedent consequent : Pattern) : Pattern :=
-  let implicationType := funTy boolTy (funTy boolTy boolTy)
-  tmApp (tmApp (tmConst (app implicationNameHead) implicationType) antecedent)
+def impTerm (antecedent consequent : Pattern) : Pattern :=
+  let implicationType := sliceFunTy boolTy (sliceFunTy boolTy boolTy)
+  sliceTmApp (sliceTmApp (tmConst (app implicationNameHead) implicationType) antecedent)
     consequent
 
-private def hypsNil : Pattern := app "HypsNil"
-private def hypsCons (head tail : Pattern) : Pattern := app "HypsCons" [head, tail]
+def hypsNil : Pattern := app "HypsNil"
+def hypsCons (head tail : Pattern) : Pattern := app "HypsCons" [head, tail]
 
-private def theoremEvidence (hypotheses conclusion : Pattern) : Pattern :=
+def theoremEvidence (hypotheses conclusion : Pattern) : Pattern :=
   app "Thm" [hypotheses, conclusion]
-private def validTypeEvidence (type : Pattern) : Pattern := app "ValidType" [type]
-private def hasTypeEvidence (term type : Pattern) : Pattern :=
+def validTypeEvidence (type : Pattern) : Pattern := app "ValidType" [type]
+def hasTypeEvidence (term type : Pattern) : Pattern :=
   app "HasType" [term, type]
-private def isBoolEvidence (term : Pattern) : Pattern := app "IsBool" [term]
-private def validHypsEvidence (hypotheses : Pattern) : Pattern :=
+def isBoolEvidence (term : Pattern) : Pattern := app "IsBool" [term]
+def validHypsEvidence (hypotheses : Pattern) : Pattern :=
   app "ValidHyps" [hypotheses]
-private def alphaEqEvidence (left right : Pattern) : Pattern :=
+def alphaEqEvidence (left right : Pattern) : Pattern :=
   app "AlphaEq" [left, right]
-private def hypUnionEvidence (left right output : Pattern) : Pattern :=
+def hypUnionEvidence (left right output : Pattern) : Pattern :=
   app "HypUnion" [left, right, output]
-private def hypRemoveEvidence (term input output : Pattern) : Pattern :=
+def hypRemoveEvidence (term input output : Pattern) : Pattern :=
   app "HypRemove" [term, input, output]
 
-private def commonTypes : List TypeDecl :=
+def commonTypes : List TypeDecl :=
   [ "HolName", "HolType", "HolTypeList", "HolTerm", "HolHyps",
     "HolEvidence", "HolProof", "HolJudgment" ].map TypeDecl.plain
 
-private def commonDataTerms : List GrammarRule :=
+def commonDataTerms : List GrammarRule :=
   [ termCtor equalityNameHead "HolName" []
   , termCtor implicationNameHead "HolName" []
   , termCtor boolNameHead "HolName" []
@@ -138,7 +163,7 @@ private def commonDataTerms : List GrammarRule :=
   , termCtor "H4NativeCheck" "HolJudgment" [("proof", "HolProof")]
   , termCtor "H4NativeOk" "HolJudgment" [("evidence", "HolEvidence")] ]
 
-private def sideProofTerms : List GrammarRule :=
+def sideProofTerms : List GrammarRule :=
   [ termCtor "SC_BOOL_TYPE" "HolProof" []
   , termCtor "SC_VAR_TYPE" "HolProof"
       [("name", "HolName"), ("type", "HolType"),
@@ -156,7 +181,7 @@ private def sideProofTerms : List GrammarRule :=
   , termCtor "SC_REMOVE_SINGLETON" "HolProof"
       [("term", "HolTerm"), ("boolEvidence", "HolEvidence")] ]
 
-private def holLightProofTerms : List GrammarRule :=
+def holLightProofTerms : List GrammarRule :=
   [ termCtor "HL_REFL" "HolProof"
       [("term", "HolTerm"), ("type", "HolType"),
        ("typeEvidence", "HolEvidence")]
@@ -166,24 +191,24 @@ private def holLightProofTerms : List GrammarRule :=
       [("equality", "HolEvidence"), ("premise", "HolEvidence"),
        ("alphaEvidence", "HolEvidence"), ("unionEvidence", "HolEvidence")] ]
 
-private def hol4ProofTerms : List GrammarRule :=
+def hol4ProofTerms : List GrammarRule :=
   [ termCtor "H4_ASSUME" "HolProof"
       [("term", "HolTerm"), ("boolEvidence", "HolEvidence")]
   , termCtor "H4_DISCH" "HolProof"
       [("term", "HolTerm"), ("input", "HolEvidence"),
        ("boolEvidence", "HolEvidence"), ("removeEvidence", "HolEvidence")] ]
 
-private def N := pvar "N"
-private def T := pvar "T"
-private def P := pvar "P"
-private def Q := pvar "Q"
-private def Q2 := pvar "Q2"
-private def H := pvar "H"
-private def H1 := pvar "H1"
-private def H2 := pvar "H2"
-private def HO := pvar "HO"
+def N := pvar "N"
+def T := pvar "T"
+def P := pvar "P"
+protected def Q := pvar "HOLNativeGSLTSlice.Q"
+protected def Q2 := pvar "Q2"
+def H := pvar "H"
+protected def H1 := pvar "H1"
+protected def H2 := pvar "H2"
+protected def HO := pvar "HO"
 
-private def sideRewrites (checkHead okHead : String) : List RewriteRule :=
+def sideRewrites (checkHead okHead : String) : List RewriteRule :=
   [ rw "SC_BOOL_TYPE"
       (check checkHead (app "SC_BOOL_TYPE"))
       (ok okHead (validTypeEvidence boolTy))
@@ -215,33 +240,33 @@ private def sideRewrites (checkHead okHead : String) : List RewriteRule :=
         [P, isBoolEvidence P]))
       (ok okHead (hypRemoveEvidence P (hypsCons P hypsNil) hypsNil)) ]
 
-private def holLightRewrites : List RewriteRule :=
+def holLightRewrites : List RewriteRule :=
   [ rw "HL_REFL"
       (check "HLNativeCheck" (app "HL_REFL"
         [P, T, hasTypeEvidence P T]))
-      (ok "HLNativeOk" (theoremEvidence hypsNil (eqTerm T P P)))
+      (ok "HLNativeOk" (theoremEvidence hypsNil (sliceEqTerm T P P)))
   , rw "HL_ASSUME"
       (check "HLNativeCheck" (app "HL_ASSUME" [P, isBoolEvidence P]))
       (ok "HLNativeOk" (theoremEvidence (hypsCons P hypsNil) P))
   , rw "HL_EQ_MP"
       (check "HLNativeCheck" (app "HL_EQ_MP"
-        [ theoremEvidence H1 (eqTerm boolTy P Q)
-        , theoremEvidence H2 Q2
-        , alphaEqEvidence P Q2
-        , hypUnionEvidence H1 H2 HO ]))
-      (ok "HLNativeOk" (theoremEvidence HO Q)) ]
+        [ theoremEvidence HOLNativeGSLTSlice.H1 (sliceEqTerm boolTy P HOLNativeGSLTSlice.Q)
+        , theoremEvidence HOLNativeGSLTSlice.H2 HOLNativeGSLTSlice.Q2
+        , alphaEqEvidence P HOLNativeGSLTSlice.Q2
+        , hypUnionEvidence HOLNativeGSLTSlice.H1 HOLNativeGSLTSlice.H2 HOLNativeGSLTSlice.HO ]))
+      (ok "HLNativeOk" (theoremEvidence HOLNativeGSLTSlice.HO HOLNativeGSLTSlice.Q)) ]
 
-private def hol4Rewrites : List RewriteRule :=
+def hol4Rewrites : List RewriteRule :=
   [ rw "H4_ASSUME"
       (check "H4NativeCheck" (app "H4_ASSUME" [P, isBoolEvidence P]))
       (ok "H4NativeOk" (theoremEvidence (hypsCons P hypsNil) P))
   , rw "H4_DISCH"
       (check "H4NativeCheck" (app "H4_DISCH"
         [ P
-        , theoremEvidence H Q
+        , theoremEvidence H HOLNativeGSLTSlice.Q
         , isBoolEvidence P
-        , hypRemoveEvidence P H HO ]))
-      (ok "H4NativeOk" (theoremEvidence HO (impTerm P Q))) ]
+        , hypRemoveEvidence P H HOLNativeGSLTSlice.HO ]))
+      (ok "H4NativeOk" (theoremEvidence HOLNativeGSLTSlice.HO (impTerm P HOLNativeGSLTSlice.Q))) ]
 
 def holLightNativeSlice : LanguageDef :=
   { name := "HOLLightNativeGSLTSlice"
@@ -279,7 +304,7 @@ def hol4NativeDefinition? : Option CalculusLanguageDef :=
 
 /-- A failed extraction must remain invalid at the ordinary definition
 boundary; it must not silently turn into an admissible empty calculus. -/
-private def invalidExtractionDefinition (language : LanguageDef) :
+def invalidExtractionDefinition (language : LanguageDef) :
     CalculusLanguageDef :=
   CalculusLanguageDef.extend language
     { judgments := [{ head := "", arity := 0 }] }
@@ -294,11 +319,11 @@ def hol4NativeDefinition : CalculusLanguageDef :=
 
 private theorem holLightNativeSlice_rewrites :
     holLightNativeSlice.rewrites =
-      sideRewrites "HLNativeCheck" "HLNativeOk" ++ holLightRewrites := rfl
+      sideRewrites "HLNativeCheck" "HLNativeOk" ++ holLightRewrites := by rfl
 
 private theorem hol4NativeSlice_rewrites :
     hol4NativeSlice.rewrites =
-      sideRewrites "H4NativeCheck" "H4NativeOk" ++ hol4Rewrites := rfl
+      sideRewrites "H4NativeCheck" "H4NativeOk" ++ hol4Rewrites := by rfl
 
 theorem holLightNativeDefinition_eq_structural :
     holLightNativeDefinition =
@@ -353,11 +378,11 @@ private theorem nativeDefinitionRuleCheck_0 :
       holLightNativeProfile, termCtor, ty, rw, check, ok,
       validTypeEvidence, hasTypeEvidence, isBoolEvidence,
       validHypsEvidence, alphaEqEvidence, hypUnionEvidence,
-      hypRemoveEvidence, theoremEvidence, eqTerm, tyApp, funTy, tyList,
-      tyNil, boolTy, tmVar, tmConst, tmApp, hypsNil, hypsCons,
+      hypRemoveEvidence, theoremEvidence, sliceEqTerm, sliceTyApp, sliceFunTy, sliceTyList,
+      sliceTyNil, boolTy, tmVar, tmConst, sliceTmApp, hypsNil, hypsCons,
       app, equalityNameHead, implicationNameHead, boolNameHead,
-      functionNameHead, pNameHead, qNameHead, N, T, P, Q, Q2, H, H1,
-      H2, HO, pvar, EvidenceProfile.derived,
+      functionNameHead, pNameHead, qNameHead, N, T, P, HOLNativeGSLTSlice.Q, HOLNativeGSLTSlice.Q2, H, HOLNativeGSLTSlice.H1,
+      HOLNativeGSLTSlice.H2, HOLNativeGSLTSlice.HO, pvar, EvidenceProfile.derived,
       EvidenceProfile.relationHead, EvidenceProfile.relationJudgment,
       occurrenceEraseDups,
       RuleSchema.occurrences, RuleSchema.patterns,
@@ -385,11 +410,11 @@ private theorem nativeDefinitionRuleCheck_1 :
       holLightNativeProfile, termCtor, ty, rw, check, ok,
       validTypeEvidence, hasTypeEvidence, isBoolEvidence,
       validHypsEvidence, alphaEqEvidence, hypUnionEvidence,
-      hypRemoveEvidence, theoremEvidence, eqTerm, tyApp, funTy, tyList,
-      tyNil, boolTy, tmVar, tmConst, tmApp, hypsNil, hypsCons,
+      hypRemoveEvidence, theoremEvidence, sliceEqTerm, sliceTyApp, sliceFunTy, sliceTyList,
+      sliceTyNil, boolTy, tmVar, tmConst, sliceTmApp, hypsNil, hypsCons,
       app, equalityNameHead, implicationNameHead, boolNameHead,
-      functionNameHead, pNameHead, qNameHead, N, T, P, Q, Q2, H, H1,
-      H2, HO, pvar, EvidenceProfile.derived,
+      functionNameHead, pNameHead, qNameHead, N, T, P, HOLNativeGSLTSlice.Q, HOLNativeGSLTSlice.Q2, H, HOLNativeGSLTSlice.H1,
+      HOLNativeGSLTSlice.H2, HOLNativeGSLTSlice.HO, pvar, EvidenceProfile.derived,
       EvidenceProfile.relationHead, EvidenceProfile.relationJudgment,
       occurrenceEraseDups,
       RuleSchema.occurrences,
@@ -415,10 +440,10 @@ private theorem nativeDefinitionRuleCheck_2 :
       sideRewrites, hol4Rewrites, hol4NativeProfile, termCtor, ty, rw,
       check, ok, validTypeEvidence, hasTypeEvidence, isBoolEvidence,
       validHypsEvidence, alphaEqEvidence, hypUnionEvidence,
-      hypRemoveEvidence, theoremEvidence, impTerm, tyApp, funTy, tyList,
-      tyNil, boolTy, tmVar, tmConst, tmApp, hypsNil, hypsCons,
+      hypRemoveEvidence, theoremEvidence, impTerm, sliceTyApp, sliceFunTy, sliceTyList,
+      sliceTyNil, boolTy, tmVar, tmConst, sliceTmApp, hypsNil, hypsCons,
       app, equalityNameHead, implicationNameHead, boolNameHead,
-      functionNameHead, pNameHead, qNameHead, N, T, P, Q, H, HO, pvar,
+      functionNameHead, pNameHead, qNameHead, N, T, P, HOLNativeGSLTSlice.Q, H, HOLNativeGSLTSlice.HO, pvar,
       EvidenceProfile.derived,
       EvidenceProfile.relationHead, EvidenceProfile.relationJudgment,
       occurrenceEraseDups,
@@ -446,10 +471,10 @@ private theorem nativeDefinitionRuleCheck_3 :
       sideRewrites, hol4Rewrites, hol4NativeProfile, termCtor, ty, rw,
       check, ok, validTypeEvidence, hasTypeEvidence, isBoolEvidence,
       validHypsEvidence, alphaEqEvidence, hypUnionEvidence,
-      hypRemoveEvidence, theoremEvidence, impTerm, tyApp, funTy, tyList,
-      tyNil, boolTy, tmVar, tmConst, tmApp, hypsNil, hypsCons,
+      hypRemoveEvidence, theoremEvidence, impTerm, sliceTyApp, sliceFunTy, sliceTyList,
+      sliceTyNil, boolTy, tmVar, tmConst, sliceTmApp, hypsNil, hypsCons,
       app, equalityNameHead, implicationNameHead, boolNameHead,
-      functionNameHead, pNameHead, qNameHead, N, T, P, Q, H, HO, pvar,
+      functionNameHead, pNameHead, qNameHead, N, T, P, HOLNativeGSLTSlice.Q, H, HOLNativeGSLTSlice.HO, pvar,
       EvidenceProfile.derived,
       EvidenceProfile.relationHead, EvidenceProfile.relationJudgment,
       occurrenceEraseDups,
@@ -505,7 +530,7 @@ theorem hol4NativeDefinition_valid :
     rfl
   · decide
 
-private def proofProfilePayload : Pattern := app "ExactNativePremises"
+def proofProfilePayload : Pattern := app "ExactNativePremises"
 
 def holLightNativeSource : GSLTSource :=
   { identity := holLightIdentity
@@ -631,37 +656,37 @@ theorem checkAdmitted_exact {source : GSLTSource} {goal : Pattern}
         ⟨derivation, herasure⟩
       exact ⟨checked, derivation, rfl, herasure⟩
 
-private def node (ruleId : String) (arguments : List Pattern)
+def node (ruleId : String) (arguments : List Pattern)
     (children : List RawProof := []) : RawProof :=
   .node { ruleId := ⟨ruleId⟩, arguments } children
 
-private def nameP : Pattern := app pNameHead
-private def nameQ : Pattern := app qNameHead
-private def termP : Pattern := tmVar nameP boolTy
-private def termQ : Pattern := tmVar nameQ boolTy
-private def singletonP : Pattern := hypsCons termP hypsNil
+def nameP : Pattern := app pNameHead
+def nameQ : Pattern := app qNameHead
+def termP : Pattern := tmVar nameP boolTy
+def termQ : Pattern := tmVar nameQ boolTy
+def singletonP : Pattern := hypsCons termP hypsNil
 
-private def boolTypeProof : RawProof := node "SC_BOOL_TYPE" []
-private def termPTypeProof : RawProof :=
+def boolTypeProof : RawProof := node "SC_BOOL_TYPE" []
+def termPTypeProof : RawProof :=
   node "SC_VAR_TYPE" [nameP, boolTy] [boolTypeProof]
 private def termQTypeProof : RawProof :=
   node "SC_VAR_TYPE" [nameQ, boolTy] [boolTypeProof]
-private def termPBoolProof : RawProof :=
+def termPBoolProof : RawProof :=
   node "SC_IS_BOOL" [termP] [termPTypeProof]
 private def termQBoolProof : RawProof :=
   node "SC_IS_BOOL" [termQ] [termQTypeProof]
-private def termPAlphaProof : RawProof :=
+def termPAlphaProof : RawProof :=
   node "SC_ALPHA_REFL" [termP, boolTy] [termPTypeProof]
-private def singletonPValidProof : RawProof :=
+def singletonPValidProof : RawProof :=
   node "SC_HYPS_SINGLETON" [termP] [termPBoolProof]
-private def unionNilSingletonPProof : RawProof :=
+def unionNilSingletonPProof : RawProof :=
   node "SC_UNION_NIL_LEFT" [singletonP] [singletonPValidProof]
-private def removeSingletonPProof : RawProof :=
+def removeSingletonPProof : RawProof :=
   node "SC_REMOVE_SINGLETON" [termP] [termPBoolProof]
 
-private def holLightReflProof : RawProof :=
+def holLightReflProof : RawProof :=
   node "HL_REFL" [termP, boolTy] [termPTypeProof]
-private def holLightAssumeProof : RawProof :=
+def holLightAssumeProof : RawProof :=
   node "HL_ASSUME" [termP] [termPBoolProof]
 def holLightEqMpProof : RawProof :=
   node "HL_EQ_MP" [hypsNil, termP, termP, singletonP, termP, singletonP]
@@ -671,7 +696,7 @@ def holLightEqMpProof : RawProof :=
 def holLightGoal : Pattern :=
   holLightNativeProfile.derived (theoremEvidence singletonP termP)
 
-private def hol4AssumeProof : RawProof :=
+def hol4AssumeProof : RawProof :=
   node "H4_ASSUME" [termP] [termPBoolProof]
 def hol4DischProof : RawProof :=
   node "H4_DISCH" [termP, singletonP, termP, hypsNil]
@@ -716,11 +741,11 @@ local macro "hol_native_check_core" : tactic =>
         holLightRewrites, hol4Rewrites, holLightNativeProfile,
         hol4NativeProfile, termCtor, ty, rw, check, ok, validTypeEvidence,
         hasTypeEvidence, isBoolEvidence, validHypsEvidence, alphaEqEvidence,
-        hypUnionEvidence, hypRemoveEvidence, theoremEvidence, eqTerm, impTerm,
-        tyApp, funTy, tyList, tyCons, tyNil, boolTy, tmVar, tmConst, tmApp,
+        hypUnionEvidence, hypRemoveEvidence, theoremEvidence, sliceEqTerm, impTerm,
+        sliceTyApp, sliceFunTy, sliceTyList, sliceTyCons, sliceTyNil, boolTy, tmVar, tmConst, sliceTmApp,
         hypsNil, hypsCons, app, equalityNameHead, implicationNameHead,
-        boolNameHead, functionNameHead, pNameHead, qNameHead, N, T, P, Q,
-        Q2, H, H1, H2, HO, pvar, EvidenceProfile.derived,
+        boolNameHead, functionNameHead, pNameHead, qNameHead, N, T, P, HOLNativeGSLTSlice.Q,
+        HOLNativeGSLTSlice.Q2, H, HOLNativeGSLTSlice.H1, HOLNativeGSLTSlice.H2, HOLNativeGSLTSlice.HO, pvar, EvidenceProfile.derived,
         EvidenceProfile.relationHead, EvidenceProfile.relationJudgment,
         metavariableOccurrenceEq, occurrenceContains, occurrenceEraseDups,
         occurrenceEraseDupsAux, occurrenceKeepIn, occurrenceKeepOut,

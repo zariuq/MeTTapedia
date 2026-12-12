@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeFoundationTransport
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeFoundationTransport
 
 /-!
 # Grounded rewrite occurrences
@@ -13,6 +15,9 @@ coordinate. `groundedOccurrences` exposes its proof-carrying atoms, while
 `demandOfList` reconstructs the same batch coordinate. These maps are inverse
 up to proof irrelevance, and both preserve ordered append.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.RecursiveMachine
-import Mettapedia.GSLT.Core.GSLT
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RecursiveMachine
+public import Mettapedia.GSLT.Core.GSLT
 
 /-!
 # HE's theory at a fixed space
@@ -10,6 +12,9 @@ matching, bindings, and grounded dispatch. The second kind of rewrite
 publishes an answer. This is the fixed-space fibre of HE's contextual
 source relation; an execution that changes worlds is not in that fibre.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

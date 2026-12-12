@@ -1,6 +1,8 @@
-import Mettapedia.GraphTheory.Representation.RevisionPortfolio
-import Mettapedia.GraphTheory.Representation.MatrixBridge
-import Mettapedia.Logic.WorldModel.GSLTRealization
+module
+
+public import Mettapedia.GraphTheory.Representation.RevisionPortfolio
+public import Mettapedia.GraphTheory.Representation.MatrixBridge
+public import Mettapedia.Logic.WorldModel.GSLTRealization
 
 /-!
 # Finite graphs as exact world-model query GSLTs
@@ -11,6 +13,8 @@ world, while its one-cell query machine supplies an exact behavioral GSLT.
 Other graph layouts can share the same semantic authority and differ only in
 their revision/query resource accounts.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation.WorldModelGSLT
 

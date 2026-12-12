@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingReconciliation
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingReconciliation
 
 /-!
 # The raw reduced match used in HE type inference
@@ -9,6 +11,9 @@ grounded callbacks by the shared matcher. A match is checked for loops
 before it is merged on the left of the reached caller; the merged word
 is not filtered or required to have a finite valuation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ExactZABCompressionObstructionAffineFeature
+module
+
+public import Mettapedia.Computability.PNP.ExactZABCompressionObstructionAffineFeature
 
 /-!
 # Exact ZAB compression obstruction: sparse-threshold layers
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ExactZABCompressionObstructionAffineFeature
 This module contains the non-shared exact sparse-threshold target, recovery,
 ERM-family, and ERM-recovery surface bounds on `BitVec n`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

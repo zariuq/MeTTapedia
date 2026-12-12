@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSyncPrenexForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ForwardEquivalence
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ContextLabels
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiSyncPrenexForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ForwardEquivalence
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ContextLabels
 
 /-!
 # Synchronous π's parallel partners at the front door
@@ -20,6 +22,9 @@ replication (`PiSyncPrenexForms.reading`), and there:
 - **That bisimilarity is synchronous π's saturated reduction bisimilarity** (`forwardBisimilar_iff_saturated`), so the
   front door's partner-labelled native types characterize it (`agree_iff_saturated`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

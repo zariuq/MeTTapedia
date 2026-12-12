@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeExecutionScopeStorage
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeExecutionScopeStorage
 
 /-!
 Execution-scope nodes retain their own allocation addresses in addition to
@@ -9,6 +11,8 @@ scope; its uniqueness invariant is derived from reached scopes separately.
 The node sequence represents a live linked list, with concrete links and
 pointer realization remaining an ABI obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -43,10 +47,10 @@ theorem extraction_correspondence (nodes : List Node) (handle : Address) :
     by_cases same : node.entry.handle = handle
     · have equal : (node.entry.handle == handle) = true := beq_iff_eq.mpr same
       simp only [targetExtract, if_pos same, sourceExtract, List.findIdx_cons, equal,
-        Bool.cond_true, List.getElem?_cons_zero, bind, Option.bind_some, List.eraseIdx_cons_zero]
+        ↓reduceIte, List.getElem?_cons_zero, bind, Option.bind_some, List.eraseIdx_cons_zero]
     · have different : (node.entry.handle == handle) = false := beq_eq_false_iff_ne.mpr same
       simp only [targetExtract, if_neg same, ih, sourceExtract, List.findIdx_cons, different,
-        Bool.cond_false, List.getElem?_cons_succ, List.eraseIdx_cons_succ]
+        Bool.false_eq_true, ↓reduceIte, List.getElem?_cons_succ, List.eraseIdx_cons_succ]
       cases rest[rest.findIdx (fun current => current.entry.handle == handle)]? <;> rfl
 
 def remainder (nodes : List Node) (extracted : Option (Node × List Node)) : List Node :=

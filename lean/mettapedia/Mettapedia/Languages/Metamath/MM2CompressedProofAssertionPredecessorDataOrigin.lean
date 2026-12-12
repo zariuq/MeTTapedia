@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionPredecessorOrigin
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionFrame
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionPredecessorOrigin
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionFrame
 
 /-!
 # Assertion predecessor data-slice origin
@@ -7,6 +9,9 @@ import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionF
 The finite non-scheduler slice contains exactly its source-derived pending and
 lookup rows; every other row has a distinct fixed syntax head.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

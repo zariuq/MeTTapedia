@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.FormalFiniteLimitObjects
-import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedContextEmbedding
-import Mettapedia.OSLF.Syntax.RhoCommunicationSchema
+module
+
+public import Mettapedia.OSLF.Syntax.FormalFiniteLimitObjects
+public import Mettapedia.OSLF.Syntax.FiniteLimitGeneratedContextEmbedding
+public import Mettapedia.OSLF.Syntax.RhoCommunicationSchema
 
 /-!
 # The two finite-limit constructions on authored rho contexts
@@ -11,6 +13,8 @@ the existing terminal context. The ambient Yoneda closure preserves that
 context, so no finite-limit-preserving comparison from the ambient closure
 can extend the identity interpretation of authored contexts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

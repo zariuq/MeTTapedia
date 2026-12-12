@@ -1,4 +1,6 @@
-import Mettapedia.PLN.TruthValues.PLNDistributionalChainDominance
+module
+
+public import Mettapedia.PLN.TruthValues.PLNDistributionalChainDominance
 
 /-! # Calibration of the confidence product
 
@@ -7,6 +9,8 @@ deduction variance. With Beta(2,2) inputs and consequent strength ½, the
 intermediate strength ¾ separates overestimation from underestimation.
 These comparisons concern the real-valued deduction formula.
 -/
+
+@[expose] public section
 
 noncomputable section
 

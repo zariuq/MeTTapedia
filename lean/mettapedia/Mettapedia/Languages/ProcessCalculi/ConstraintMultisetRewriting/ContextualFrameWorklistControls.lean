@@ -1,5 +1,45 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameWorklist
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameWorklist
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameControls
+
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameWorklist
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingWorklist
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverSelect
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameRefutation
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrame
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingCase
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidualContext
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidSolver
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverCases
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualShapeRefutation
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EquationStore
+import all Mettapedia.OSLF.Syntax.BindingSignature
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Div.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.List.Basic
+import all Init.Data.List.Impl
+import all Init.Data.List.TakeDrop
+import all Init.Data.List.Sort.Basic
+import all Init.Data.List.Sort.Impl
+import all Init.Data.String.Basic
+import all Init.Data.String.Legacy
+import all Init.Data.String.Decode
+import all Init.Data.String.Slice
+import all Init.Data.String.Search
+import all Init.Data.String.Pattern.String
+import all Init.Data.ByteArray.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Bool
+
+@[expose] public section
 
 /-!
 # Executed fresh-frame worklist controls
@@ -112,7 +152,7 @@ theorem nonidentical_compound_applications_are_not_falsely_refuted :
     pendingCount (run 3 declaration nonidenticalCompoundProblem) = some 1 := by
   decide +kernel
 
-theorem zero_fuel_keeps_both_original_constraints : pendingCount (run 0 declaration constrained) = some 2 := rfl
+theorem zero_fuel_keeps_both_original_constraints : pendingCount (run 0 declaration constrained) = some 2 := by rfl
 
 theorem the_computed_fresh_frame_answer_solves_the_whole_original_queue :
     ∃ update, run 3 declaration constrained = .residual update ∧
@@ -281,7 +321,7 @@ theorem incompatible_later_equation_is_refuted :
   decide +kernel
 
 theorem uncompleted_prefix_is_not_discarded :
-    pending (runIncremental 0 0 past extra) = some 2 := rfl
+    pending (runIncremental 0 0 past extra) = some 2 := by rfl
 
 def forgetfulModel : Assignment declaration declaration := fun _ => atom
 

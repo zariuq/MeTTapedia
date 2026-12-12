@@ -1,5 +1,7 @@
-import Mettapedia.InformationTheory.KnowledgeQuantification.Entropic
-import Mettapedia.InformationTheory.MutualInformation
+module
+
+public import Mettapedia.InformationTheory.KnowledgeQuantification.Entropic
+public import Mettapedia.InformationTheory.MutualInformation
 
 /-!
 # Knowledge about hypotheses: two corrections
@@ -32,6 +34,8 @@ information then reduces to the mutual information (`condMutualInfo_of_const`), 
 numerator of `K` is `n_Y I(Y; X | T = τ)` in the tree's terms
 (`FiniteSystem.budget_explained_eq_condMutualInfo`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

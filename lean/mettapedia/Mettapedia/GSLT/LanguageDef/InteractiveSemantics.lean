@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.Core.InteractionEvent
-import Mettapedia.GSLT.LanguageDef.SemanticCategory
-import Mettapedia.GSLT.LanguageDef.ContinuedCategory
-import Mettapedia.GSLT.LanguageDef.InteractionCut
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.GSLT.Core.InteractionEvent
+public import Mettapedia.GSLT.LanguageDef.SemanticCategory
+public import Mettapedia.GSLT.LanguageDef.ContinuedCategory
+public import Mettapedia.GSLT.LanguageDef.InteractionCut
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # LanguageDef presentations of kernel interactive theories
@@ -16,6 +18,9 @@ claimed here.
 
 No new LanguageDef. No Foundation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

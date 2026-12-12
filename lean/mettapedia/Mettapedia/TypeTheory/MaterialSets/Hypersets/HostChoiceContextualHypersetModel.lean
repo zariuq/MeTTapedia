@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.HostChoiceContextualPresheafProfile
-import Mettapedia.TypeTheory.ContextualSmallFamilyIdentity
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetInfinity
+module
+
+public import Mettapedia.TypeTheory.HostChoiceContextualPresheafProfile
+public import Mettapedia.TypeTheory.ContextualSmallFamilyIdentity
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetInfinity
 
 /-!
 # Actual member families in the optional contextual hyperset model
@@ -16,6 +18,9 @@ Its dependent type formers retain the complete future cone. All data below
 are constructed from the site; no model, decoder or closure provider is an
 additional parameter. External host choice remains part of this comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

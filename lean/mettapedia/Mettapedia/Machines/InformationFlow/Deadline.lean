@@ -1,4 +1,6 @@
-import Mettapedia.Machines.InformationFlow.TimedSchedule
+module
+
+public import Mettapedia.Machines.InformationFlow.TimedSchedule
 
 /-!
 # Deadline admission and observable readiness
@@ -9,6 +11,8 @@ assuming a secret completion predicate. A public logical-step bound suffices
 for readiness in this worker model. Real deadlines additionally require a
 bound on the physical implementation of each reserved slot.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.InformationFlow.Deadline
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Readers.Rho.Tables
-import Mettapedia.GSLT.Readers.GrammarCorrespondence
+module
+
+public import Mettapedia.GSLT.Readers.Rho.Tables
+public import Mettapedia.GSLT.Readers.GrammarCorrespondence
 
 /-!
 # The mrho reader checks exactly the `.module` grammar
@@ -19,6 +21,9 @@ reference refuses. Not proved here: that the SLR engine finds a tree whenever on
 tables are untrusted), and the agreement of the engines' tokenizers with `TokenProfileV2.tokenize`
 (they are checked against each other on files).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -92,17 +97,17 @@ theorem reader_complete (P : Pattern) (s : String) (toks : List String)
 
 /-! ## Controls -/
 
-private def var (x : String) : Tree := .leaf "var_tok" x
-private def nil : Tree := .node "proc_nil" []
-private def at0 : Tree := .node "name_quote" [nil]
+def var (x : String) : Tree := .leaf "var_tok" x
+def nil : Tree := .node "proc_nil" []
+def at0 : Tree := .node "name_quote" [nil]
 
 /-- The reference's first example, `tests/rhocalc_run/core_comm_run.mrho`: a send on `@0` beside a
 receive on `@0` that drops what it receives. -/
-private def coreCommToks : List String :=
+def coreCommToks : List String :=
   ["(", "rho:par", "(", "rho:send", "(", "rho:quote", "rho:nil", ")", "rho:nil", ")", "(", "rho:recv",
     "(", "rho:quote", "rho:nil", ")", "$x", "(", "rho:drop", "$x", ")", ")", ")"]
 
-private def coreCommTree : Tree :=
+def coreCommTree : Tree :=
   .node "item_proc" [.node "proc_par" [.node "procs_more" [.node "proc_send" [at0, nil],
     .node "procs_more" [.node "proc_recv" [at0, var "$x", .node "proc_drop" [.node "name_var" [var "$x"]]],
       .node "procs_end" []]]]]

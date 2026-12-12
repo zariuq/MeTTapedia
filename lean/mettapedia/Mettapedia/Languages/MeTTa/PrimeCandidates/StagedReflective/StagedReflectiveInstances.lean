@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.Experimental.StagedReflective.Presentation
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.LanguageDef
-import Mettapedia.GSLT.Dynamics.RevisionedOccurrenceReturnedFibre
+module
+
+public import Mettapedia.Languages.MeTTa.Experimental.StagedReflective.Presentation
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.LanguageDef
+public import Mettapedia.GSLT.Dynamics.RevisionedOccurrenceReturnedFibre
 
 /-!
 # Selected-language instances of the staged-reflective theory
@@ -14,6 +16,9 @@ The revisioned-occurrence adaptation below uses the candidate's actual
 occurrence source and revision keying.  No separate operational model or
 candidate-shaped foundational interface is introduced.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflectiveInstances

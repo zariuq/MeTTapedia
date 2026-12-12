@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterValuePolicy
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogPrinterValuePolicy
+
+@[expose] public section
 
 /-! The whole-program printer preserves the declared identifier policy,
 including ordered arguments, duplicate statements and all directive names. -/
@@ -172,3 +176,5 @@ theorem program_holds (program : Program) (pattern : Pattern) (built : programTr
     ⟨empty_holds, items_holds _ (mapM_holds statement? statement_holds _ _ statementsRead), trivial⟩
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog.SourcePrinter.Policy
+
+end

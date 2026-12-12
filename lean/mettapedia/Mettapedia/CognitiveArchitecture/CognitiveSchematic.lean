@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.LooseRelationEquipment
+module
+
+public import Mettapedia.GSLT.Core.LooseRelationEquipment
 
 /-!
 # Proof-relevant cognitive schematics
@@ -47,6 +49,8 @@ References:
 * Bart Jacobs, *Categorical Logic and Type Theory*, on indexed predicates.
 * Dijkstra/Hoare predicate-transformer semantics for effectful computation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.CognitiveSchematic
 

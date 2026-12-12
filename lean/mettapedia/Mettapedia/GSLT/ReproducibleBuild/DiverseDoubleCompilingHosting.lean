@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.ReproducibleBuild.DiverseDoubleCompiling
-import Mettapedia.GSLT.ReproducibleBuild.Hosting
+module
+
+public import Mettapedia.GSLT.ReproducibleBuild.DiverseDoubleCompiling
+public import Mettapedia.GSLT.ReproducibleBuild.Hosting
 
 /-!
 # Diverse double-compiling at a GSLT hosting boundary
@@ -13,6 +15,9 @@ This bridge does not turn an observation-exact hosting example into a DDC
 instance.  The complete compiler-source and two-stage Wheeler premises remain
 separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

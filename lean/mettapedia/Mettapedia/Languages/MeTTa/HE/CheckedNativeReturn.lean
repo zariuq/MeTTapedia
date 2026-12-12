@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.ScopedCastSearch
-import Mettapedia.Languages.MeTTa.HE.EntryClassification
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ScopedCastSearch
+public import Mettapedia.Languages.MeTTa.HE.EntryClassification
 
 /-! A completed producer value is kept or cast without reentering its syntax. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -13,10 +17,10 @@ open Spec.Type.Conformance (isEmptyOrErrorRel_iff_isEmptyOrError)
 open ScopedInvocationSupport (boundedLookup)
 open Mettapedia.Algorithms.ExhaustiveSearch (Cover)
 
-private local instance (value : Atom) : Decidable (IsEmptyOrErrorRel value) :=
+protected local instance (value : Atom) : Decidable (IsEmptyOrErrorRel value) :=
   decidable_of_iff _ (isEmptyOrErrorRel_iff_isEmptyOrError value).symm
 
-private theorem keep_iff (value expected : Atom) :
+protected theorem keep_iff (value expected : Atom) :
     (IsEmptyOrErrorRel value ∨ expected = Atom.undefinedType ∨ EntryClassification.RawDemand value expected) ↔
       CompletedNativeKeepRel value expected := by
   constructor
@@ -30,6 +34,7 @@ private theorem keep_iff (value expected : Atom) :
     · exact .inr (.inl undefined)
     · exact .inr (.inr (.inl atom))
     · exact .inr (.inr (.inr ((metaTypeRel_iff.mp intrinsic) ▸ allowed)))
+open Mettapedia.Languages.MeTTa.HE.CheckedNativeReturn (keep_iff)
 
 local instance (value expected : Atom) : Decidable (CompletedNativeKeepRel value expected) :=
   decidable_of_iff _ (keep_iff value expected)
@@ -45,7 +50,7 @@ def check (alphabet scope : List String) (space : Space) (p : Policy) (frame : F
       | keep => rfl
       | cast denies _ _ => exact (denies keep).elim))
   else do
-    let choices ← ScopedCastSearch.check alphabet scope space p frame value expected allowance
+    let choices ← ScopedCastSearch.checkSingleton alphabet scope space p frame value expected allowance
     return choices.transport (fun _ => by
       constructor
       · rintro ⟨raw, selected, delivered⟩
@@ -60,7 +65,7 @@ theorem cast_checked {alphabet scope : List String} {space : Space} {p : Policy}
     (cannotKeep : ¬CompletedNativeKeepRel value.erase expected)
     {catalogue : Cover (NativeCompletedReturnRel space (boundedLookup alphabet scope space) p value expected frame)}
     (compiled : check alphabet scope space p frame value expected allowance = some catalogue) :
-    ∃ accepted, ScopedCastSearch.check alphabet scope space p frame value expected allowance = some accepted := by
+    ∃ accepted, ScopedCastSearch.checkSingleton alphabet scope space p frame value expected allowance = some accepted := by
   simp only [check, dif_neg cannotKeep] at compiled
   obtain ⟨choices, complete, _⟩ := Option.bind_eq_some_iff.mp compiled
   exact ⟨choices, complete⟩

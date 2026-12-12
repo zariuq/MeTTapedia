@@ -1,6 +1,8 @@
-import Mettapedia.Algebra.Collections.TermBagBasis
-import Mettapedia.Algebra.Collections.FlatBagBasis
-import Mathlib.Data.List.InsertIdx
+module
+
+public import Mettapedia.Algebra.Collections.TermBagBasis
+public import Mettapedia.Algebra.Collections.FlatBagBasis
+public import Mathlib.Data.List.InsertIdx
 
 /-!
 # Flat bags are the function-free instance of term bags
@@ -23,6 +25,8 @@ piece by piece:
   with the same representatives in the same order (`flat_basis_eq`,
   `flat_executable_eq`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

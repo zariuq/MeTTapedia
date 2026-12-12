@@ -1,6 +1,8 @@
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalProgramModel
-import Mathlib.Computability.Primrec.List
-import Mathlib.Data.Nat.Bits
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalProgramModel
+public import Mathlib.Computability.Primrec.List
+public import Mathlib.Data.Nat.Bits
 
 /-!
 # The exact dense natural-word codec on the shared foundations
@@ -11,6 +13,8 @@ arguments are reused here; the independent-interpreter bridge proves the
 explicit correspondence. Leading zero bits are retained, and every natural
 has an exact word preimage. These laws do not assert a machine-time bound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

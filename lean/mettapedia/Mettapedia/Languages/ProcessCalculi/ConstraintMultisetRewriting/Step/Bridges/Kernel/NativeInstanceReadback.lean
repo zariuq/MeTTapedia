@@ -1,4 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeFieldExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NativeFieldExecution
+
+@[expose] public section
 
 /-!
 # Reading native instance effects and permission
@@ -15,10 +19,13 @@ set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.Kernel.NativeInstanceReadback
 
 open Mettapedia.Logic Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
-open NativeClauseData NativeClauseReadback ReferenceBooleanSemantics
+open NativeClauseReadback ReferenceBooleanSemantics
 open ProofExecution TypeFamilySemantics
+open NativeFieldSchema (FieldIndex RecordSignature)
 
 universe w
+
+variable {Field : Type} [DecidableEq Field] [FieldIndex Field] {n : Nat}
 
 def allowType (native : NativeClauseReadback.Signature) : HOL.Ty AtomicTy :=
   native.state.arr (native.record.arr (native.state.arr .prop))
@@ -131,25 +138,26 @@ theorem effectEquation_meaning (full : model.FullDomains) (meanings : Meanings m
 
 end Signature
 
-def eventType (ops : Operations) : Ty := .op ops.o4 [t23 ops, t22 ops]
+/-- The source type of an event: a record and a state, paired by the contract's product. -/
+def eventType (R : RecordSignature Field) : Ty := .op R.product [R.record, R.state]
 
 /-- The source symbols retain their complete received declaration provenance. -/
-def signature? (ops : Operations) (symbols : ExportCodec.Symbols) : Option (Signature (signature ops)) := do
+def signature? (R : RecordSignature Field) (symbols : ExportCodec.Symbols) :
+    Option (Signature R.signature) := do
   let result ← List.lookup "nat_result" symbols.constants
   let inst ← List.lookup "nat_inst_step" symbols.constants
   return {
-    event := (eventType ops).toHOL
-    pair := .const (.constant ops.c4
-      (.function (t23 ops) (.function (t22 ops) (eventType ops)))
-      (by simp only [Ty.toHOL_function, t22_meaning, t23_meaning, signature]))
+    event := (eventType R).toHOL
+    pair := .const (.constant R.pair
+      (.function R.record (.function R.state (eventType R)))
+      (by simp only [Ty.toHOL_function, RecordSignature.signature]))
     result := .const (.constant result
-      (.function (t22 ops) (.function (t23 ops) (.function (t22 ops) (t22 ops))))
-      (by simp only [Ty.toHOL_function, t22_meaning, t23_meaning, signature]))
+      (.function R.state (.function R.record (.function R.state R.state)))
+      (by simp only [Ty.toHOL_function, RecordSignature.signature]))
     inst := .const (.constant inst
-      (.function (t27 ops) (.function (t22 ops)
-        (.function (eventType ops) (.function (t22 ops) Ty.bool))))
-      (by simp only [Ty.toHOL_function, t27_meaning, t22_meaning, Ty.toHOL_bool,
-        allowType, signature, h27, h26, h25, h24])) }
+      (.function (.function R.state (.function R.record (.function R.state Ty.bool)))
+        (.function R.state (.function (eventType R) (.function R.state Ty.bool))))
+      (by simp only [Ty.toHOL_function, Ty.toHOL_bool, allowType, RecordSignature.signature])) }
 
 structure Reading {native : NativeClauseReadback.Signature} (contract : Signature native) (state : Registered.State) where
   equation : ExactFormulaReadback.ReadFact state contract.equation
@@ -196,12 +204,12 @@ open NativeFieldSchema InterpretedFrames
 /-- The source instance call retains its concrete effect equality and
 permission while its case admission is supplied by an actual prepared
 field firing. Every premise is interpreted in the same received model. -/
-theorem received_prepared_instance {ops : Operations} (contract : Signature (signature ops))
-    (logical : NativeFieldMeaning.LogicalOperations ops) (table : Fin 29 → Syntax ops)
+theorem received_prepared_instance {R : RecordSignature Field} (contract : Signature (R.signature))
+    (logical : NativeFieldMeaning.LogicalOperations R) (table : Fin n → Syntax R)
     (commands : List Registered.Command) (state : Registered.State)
     (accepted : Registered.replayFrom SourceProfileModels.policy
       (Registered.empty SourceProfile.primitiveContext) commands = some state)
-    (cases : NativeClauseReadback.Reading (signature ops) (NativeFieldMeaning.clauses table) state)
+    (cases : NativeClauseReadback.Reading (R.signature) (NativeFieldMeaning.clauses table) state)
     (reading : Reading contract state)
     (other : OperatorFamilies.{w}) (assignment : Assignment.{w}) (generation : Field → Nat) :
     let model := (SourceProfileModels.sourceReplayFrame commands state accepted).frame.model other assignment
@@ -210,10 +218,10 @@ theorem received_prepared_instance {ops : Operations} (contract : Signature (sig
     ∀ allow source record effect target,
       contract.instanceValue model allow source record effect target ↔
         ∃ index values,
-          source = model.denote (pack ops (table index).before) values ∧
+          source = model.denote (pack R (table index).before) values ∧
           record = model.denote (table index).record values ∧
-          target = model.denote (pack ops (table index).after) values ∧
-          (RuleSyntax.step (frames (Value table model)) NativeFieldExecution.Occurrence extensions
+          target = model.denote (pack R (table index).after) values ∧
+          (RuleSyntax.step (frames (Value table model)) (NativeFieldExecution.Occurrence Field) extensions
             (program table model domains)).Admits
             (s := NativeFieldExecution.snapshot table model domains index values generation)
             (NativeFieldExecution.firing table model domains index generation) ∧

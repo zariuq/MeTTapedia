@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.DoCalculus.RegimeModel
-import Mettapedia.ProbabilityTheory.BayesianNetworks.FiniteDSeparation
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.RegimeModel
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.FiniteDSeparation
 
 /-!
 # Rules 2 and 3 discharged by the finite checker
@@ -21,6 +23,8 @@ Positivity of the conditioning mass is the remaining hypothesis. Rule 2 uses
 the `do(X)` mass. The `do(X ∪ Z)` mass follows from it. Rule 3 keeps both
 masses as hypotheses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

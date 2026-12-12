@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.StochasticInference
+module
+
+public import Mettapedia.ProbabilityTheory.StochasticInference
 
 /-!
 # A SupplyNet diagnosis with a shared sensor
@@ -8,6 +10,9 @@ Even with a clear front, a route can block. A second delay report from the
 same sensor contributes a second likelihood term conditional on sensor
 quality, while replay of the first report contributes nothing new.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -19,16 +24,16 @@ open Mettapedia.ProbabilityTheory.BayesianNetworks
 abbrev Domains := BinaryDomains 4
 abbrev Model := State String Domains
 
-private theorem positive : ∀ v, 0 < Domains v := binaryPositive 4
-private def schedule := Schedule.natural 4
+theorem positive : ∀ v, 0 < Domains v := binaryPositive 4
+def schedule := Schedule.natural 4
 
-private def p (value : ℚ) (nonneg : 0 ≤ value) (bounded : value ≤ 1) : UnitProbability :=
+def p (value : ℚ) (nonneg : 0 ≤ value) (bounded : value ≤ 1) : UnitProbability :=
   ⟨value, nonneg, bounded⟩
 
-private def half := p (1 / 2) (by decide +kernel) (by decide +kernel)
-private def clear := (binaryEvent (0 : Fin 4) false).asPotential
-private def blocked : Event Domains := binaryEvent 1 true
-private def reportScope : List (Fin 4) := [2, 3]
+def half := p (1 / 2) (by decide +kernel) (by decide +kernel)
+def clear := (binaryEvent (0 : Fin 4) false).asPotential
+def blocked : Event Domains := binaryEvent 1 true
+def reportScope : List (Fin 4) := [2, 3]
 
 def factors : List (Potential Domains) :=
   [bernoulli 0 half, binaryTransition 0 1 (by decide +kernel)
@@ -46,31 +51,31 @@ def report (reading : Bool) : Potential Domains :=
       reliability.atOutcome (decide (values 2 (by decide +kernel) = bitValue reading)))
     (fun _ => UnitProbability.atOutcome_nonneg _ _)
 
-private def independentReport : Potential Domains :=
+def independentReport : Potential Domains :=
   (binaryEvent (2 : Fin 4) true).weighted positive (3 / 4) (1 / 4) (by decide +kernel) (by decide +kernel)
 
-private def read (model : Model) : Option ℚ :=
+def read (model : Model) : Option ℚ :=
   model.probability? positive schedule blocked
 
-private def record (model : Model) (id : String) (likelihood : Potential Domains) :
+def record (model : Model) (id : String) (likelihood : Potential Domains) :
     Option Model :=
   match model.observe id likelihood with
   | .ok (.recorded, updated) => some updated
   | _ => none
 
-private def start : Option Model := record (.initial factors) "front" clear
+def start : Option Model := record (.initial factors) "front" clear
 
-private def send (model : Model) (id : String) (value : Bool) : Option Model :=
+def send (model : Model) (id : String) (value : Bool) : Option Model :=
   record model id (report value)
 
-private def first : Option Model := start.bind (fun w => send w "delay/7" true)
-private def second : Option Model := first.bind (fun w => send w "delay/8" true)
+def first : Option Model := start.bind (fun w => send w "delay/7" true)
+def second : Option Model := first.bind (fun w => send w "delay/8" true)
 
 theorem forecast_and_diagnosis :
     start.bind read = some (1 / 10) ∧ first.bind read = some (7 / 34) ∧
       second.bind read = some (221 / 770) := by decide +kernel
 
-private def replay (model : Model) : Option Model :=
+def replay (model : Model) : Option Model :=
   match model.observe "delay/7" (report true) with
   | .ok (.replay, same) => some same
   | _ => none
@@ -100,7 +105,7 @@ theorem zero_normalizer :
       let impossible ← record w "opposite front" (binaryEvent (0 : Fin 4) true).asPotential
       pure (read impossible)) = some none := by decide +kernel
 
-private def prepared :=
+def prepared :=
   let neutral := Potential.neutral positive reportScope (by decide +kernel)
   Retained.prepare positive
     ((factors ++ [clear, report true, neutral]).map Potential.table) [0, 2, 3]
@@ -119,7 +124,7 @@ private theorem covered : ∀ v : Fin 4, ∃ slot : Fin 11, v ∈ prepared.facto
   · exact ⟨⟨2, by decide +kernel⟩, by decide +kernel⟩
   · exact ⟨⟨3, by decide +kernel⟩, by decide +kernel⟩
 
-private def cachedPosterior : Option (ℚ × Nat) := do
+def cachedPosterior : Option (ℚ × Nat) := do
   let (edited, refreshed) ← prepared.tryReplace ⟨6, by decide +kernel⟩ (report true).table
   let result ← Retained.read? edited [1] blocked.table
   let posterior ← result.posterior?

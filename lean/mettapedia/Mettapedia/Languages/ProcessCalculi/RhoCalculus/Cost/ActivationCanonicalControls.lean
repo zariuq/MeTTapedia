@@ -1,5 +1,38 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationCanonicalSubstitution
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Runtime
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationCanonicalSubstitution
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Runtime
+-- Upstream Init/Batteries bodies needed for kernel reduction in decide proofs.
+import all Batteries.Data.List.Basic
+import all Init.Data.Array.Basic
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Char.Basic
+import all Init.Data.List.Sort.Basic
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
+import all Init.Data.String.Basic
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Compare
+import all Init.Data.String.Defs
+import all Init.Data.String.FindPos
+import all Init.Data.String.Legacy
+import all Init.Data.String.Modify
+import all Init.Data.String.OrderInstances
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Search
+import all Init.Data.String.Slice
+import all Init.Data.String.Subslice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.ToSlice
+import all Init.Data.UInt.Basic
+import all Init.Prelude
 
 /-!
 # Controls for canonical communication and exact authority observations
@@ -8,6 +41,8 @@ A nonempty receiver copies signed payload code. An open quoted name shows why
 whole-object quotation scope is required. Raw key collisions from unsorted
 signature lists are distinguished from distinct literal authority atoms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Control.StructuralTermRelayout
-import Mettapedia.Data.List.OptionMapM
+module
+
+public import Mettapedia.GSLT.Control.StructuralTermRelayout
+public import Mettapedia.Data.List.OptionMapM
 
 /-! # Constructing the image of a term under a field permutation
 
@@ -7,6 +9,9 @@ Constructor fields move together with their complete subtrees. Opaque
 leaves retain their representation. An ill-shaped application can have
 no image if its actual slots are not closed under the permutation.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.StructuralValues.Layout
 variable {V : TermView}

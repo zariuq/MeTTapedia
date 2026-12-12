@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostInvariantPositiveMass
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostInvariantPositiveMass
 
 /-!
 # Residual side-information resolution cost: full budget
 
 Full orbit-resolving mass and supportwise-correct classifiers over invariant bases.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

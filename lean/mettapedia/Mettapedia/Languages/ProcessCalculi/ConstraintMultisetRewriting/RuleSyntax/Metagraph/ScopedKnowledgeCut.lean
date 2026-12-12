@@ -1,11 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedKnowledgeHistory
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedKnowledgeHistory
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreStep
 
 /-! # A declared ask cut and joint consistency for live contextual guards
 Only selected matching constraints precede the before-tell cut. Full
 consistency is required at either timing. A failed trial to make terms
 equal is not a tell into the guest. The caller may use a fresh solver
 or reuse its cut; their completed permissions agree. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveKnowledge.Cut
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs

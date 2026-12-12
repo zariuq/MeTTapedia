@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FiniteFocusSession
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FiniteFocusSession
 
 /-!
 # Finite semantic arguments read from actual scoped event frames
@@ -8,6 +10,9 @@ Index arguments retain one fixed typed value; each rely domain contains the
 ordered values in the supplied frames. Cartesian coverage is still checked:
 reading two responses does not assert that their product is covered.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

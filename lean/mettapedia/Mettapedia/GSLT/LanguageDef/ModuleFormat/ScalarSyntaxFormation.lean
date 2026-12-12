@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxPrinting
-import Mettapedia.GSLT.Parsing.DeclaredPrinterTotality
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxPrinting
+public import Mettapedia.GSLT.Parsing.DeclaredPrinterTotality
 
 /-! Source-core formation is stated from grammar rows, parameter sorts and
 lexical class membership. Every formed term prints through the declared
 printer; formation does not assume that the printer has already succeeded. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Structural.StaticRenaming
+module
+
+public import Mettapedia.Languages.Agda.Structural.StaticRenaming
 
 /-!
 # Context formation recovered from structural static derivations
@@ -12,6 +14,9 @@ The algebra is parametrized by the evidence family so that extensions reuse
 these cases while allowing their own derivations in every recursive premise.
 It does not assume regularity as a field or add it as an inference rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

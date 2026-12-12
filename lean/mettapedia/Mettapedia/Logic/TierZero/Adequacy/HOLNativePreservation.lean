@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservationPrimitives
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservationPrimitives
 
 /-! # Incrementally certified issuance of all ten HOL rules
 
@@ -6,11 +8,14 @@ The two composite rules expose their actual intermediate graph values. Each
 growth segment is checked once from the previous summary frontier. Proofs of
 full cold agreement, name provenance and prior-row retention are erased.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservation
 open HOLNativeTermGraph HOLNativeInference
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight
 
-private def result (action : Option α) : Option {x // action = some x} :=
+def result (action : Option α) : Option {x // action = some x} :=
   match action with
   | none => none
   | some x => some ⟨x,rfl⟩
@@ -35,7 +40,7 @@ theorem Issued.stagesFor {g : Graph} {c : Cache g} (i : Issued c grants op ps) (
     exact ⟨v,good,world.earlier e⟩,
     world,ops,constants,c.names _ _ (input.model.injective_on_rows dataOK.1 dataOK.2.1 ops),c.earlier⟩
 
-private def issueSimple (c : Cache g) (grants : Array Id) (op : Primitive) (ps : List Parts)
+def issueSimple (c : Cache g) (grants : Array Id) (op : Primitive) (ps : List Parts)
     (single : Simple op) : Option (Issued c grants op ps) := do
   let ⟨(h,p),made⟩ ← result (fireWith graphBinding grants g op ps)
   have wrote := simpleGrowth single made
@@ -43,7 +48,7 @@ private def issueSimple (c : Cache g) (grants : Array Id) (op : Primitive) (ps :
   return ⟨h,p,cached,made,wrote,fun v reach => by
     have eq := simpleStage single reach; subst v; exact ⟨c.rows,c.checked,wrote.grows⟩⟩
 
-private def issueComb (c : Cache g) (grants : Array Id) (p q : Parts) :
+def issueComb (c : Cache g) (grants : Array Id) (p q : Parts) :
     Option (Issued c grants .mkComb [p,q]) := do
   let ⟨(f,f'),fn⟩ ← result (destEq? g p.conclusion)
   let ⟨(x,x'),arg⟩ ← result (destEq? g q.conclusion)
@@ -65,7 +70,7 @@ private def issueComb (c : Cache g) (grants : Array Id) (p q : Parts) :
       obtain ⟨rfl,rfl⟩ := Prod.mk.inj (Option.some.inj (r.symm.trans r'))
       exact ⟨mid.rows,mid.checked,last.grows⟩⟩
 
-private def issueAbs (c : Cache g) (grants : Array Id) (n : Name) (ty : Id) (p : Parts) :
+def issueAbs (c : Cache g) (grants : Array Id) (n : Name) (ty : Id) (p : Parts) :
     Option (Issued c grants (.abs n ty) [p]) := do
   let ⟨_,fresh⟩ ← result (guard (!p.hypotheses.any (fun h => (occurrences g n ty)[h]?.getD true)) : Option Unit)
   have freshB := SummaryChecker.guard_true fresh
@@ -114,7 +119,7 @@ def Cache.buildType (c : Cache g) (k : TyKey) : Option (Built c) := do
   have wrote := intern_mkType built
   return ⟨h,i,← c.extend h wrote,wrote.grows,fun _ _ read => wrote.names ▸ read⟩
 
-private theorem namedGrowth (ok : compileNamed g k = some (h,i)) : Interns g h := by
+theorem namedGrowth (ok : compileNamed g k = some (h,i)) : Interns g h := by
   cases k with
   | var => exact intern_mkFree ok
   | const => exact intern_mkConst ok
@@ -236,8 +241,9 @@ theorem run_three {grants : Array Id} {keys : Array Primitive} {fs : List FlatOp
   exact ⟨reached,flat.trans reached,frames.symm.trans reached⟩
 
 
-private theorem result_on {value : α} {action : Option α} (ok : action = some value) :
+protected theorem result_on {value : α} {action : Option α} (ok : action = some value) :
     result action = some ⟨value,ok⟩ := by cases ok; rfl
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservation (result_on)
 
 private theorem resumes {c : Cache g} {h : Graph} (growth : Interns g h)
     (cold : (checkTerms h).isSome = true) : ∃ next, c.extend h growth = some next := by

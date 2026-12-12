@@ -1,4 +1,6 @@
-import Metamath.Verify
+module
+
+public import Metamath.Verify
 
 /-!
 # Relational graph of a live Metamath assertion step
@@ -12,6 +14,8 @@ proof state.
 The relation describes only the live `mm-lean4` runtime.  It does not identify
 runtime steps with any generated inference calculus.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceRuntimeAssertionGraph
 
@@ -233,10 +237,10 @@ theorem AssertionLabelStepGraph.preserves_nonstack_fields
 
 /-! ## Executable boundaries -/
 
-private def constantBoundaryFormula : Formula :=
+def constantBoundaryFormula : Formula :=
   #[.const "T"]
 
-private def emptyBoundaryFrame : Frame :=
+def emptyBoundaryFrame : Frame :=
   ⟨#[], #[]⟩
 
 /-- Positive boundary: a constant assertion with no hypotheses has an explicit

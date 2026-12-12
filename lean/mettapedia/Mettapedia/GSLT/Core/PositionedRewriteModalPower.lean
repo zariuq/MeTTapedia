@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.PositionedRewritePredicatePower
-import Mettapedia.GSLT.Core.PositionedRewriteModal
+module
+
+public import Mettapedia.CategoryTheory.PositionedRewritePredicatePower
+public import Mettapedia.GSLT.Core.PositionedRewriteModal
 
 /-!
 # Parameterized native rewrite modalities
@@ -11,6 +13,8 @@ parameter substitution are earned from the native higher-order doctrine.
 The operational readout uses a supplied complete rule instance separately
 from the erased image predicate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

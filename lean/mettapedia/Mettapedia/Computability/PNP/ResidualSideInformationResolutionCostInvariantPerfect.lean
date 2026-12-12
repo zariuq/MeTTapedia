@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostInvariantVisiblePair
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostInvariantVisiblePair
 
 /-!
 # Residual side-information resolution cost: perfect correctness
 
 Perfect supported correctness over an invariant base forces full residual budget and visible-pair separation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeFixedPointComparison
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeFixedPointComparison
 
 /-!
 # Independent readout of emitted derived native fixed points
@@ -8,6 +10,9 @@ native grammar, to independently constructed least/greatest subfunctors.
 Atomic declaration comparisons do not supply the bound predicate variable:
 its application and both local quantifiers are derived by the evaluator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

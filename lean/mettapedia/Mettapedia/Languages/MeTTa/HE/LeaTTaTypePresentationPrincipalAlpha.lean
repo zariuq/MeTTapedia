@@ -1,5 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.PrincipalAlpha
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypeConformance
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.PrincipalAlpha
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypeConformance
+import all Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.PrincipalAlpha
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaTypeConformance
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -124,3 +130,5 @@ theorem variable_symbol_boundary_not_alpha :
   Spec.Type.Presentation.PrincipalAlpha.variable_symbol_not_alpha
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationPrincipalAlpha
+
+end

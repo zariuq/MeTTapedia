@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraBisimulation
-import Mathlib.Data.Quot
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraBisimulation
+public import Mathlib.Data.Quot
 
 /-!
 # Constructed contextual greatest-bisimulation quotient
@@ -15,6 +17,9 @@ equality. Compatible natural maps have a constructed unique factor, with
 no selection of representatives. This quotient does not supply a universal
 small coalgebra object or indexed finality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

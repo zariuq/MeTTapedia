@@ -1,7 +1,9 @@
-import Mettapedia.Languages.HOLLight.SourceSelectionProfile
-import Mettapedia.Languages.HOLLight.AdmittedPrimitiveProfiles
-import Mettapedia.Languages.HOLLight.RetainedCompilation
-import Mettapedia.Logic.HOL.VectorTreeFieldEmbedding
+module
+
+public import Mettapedia.Languages.HOLLight.SourceSelectionProfile
+public import Mettapedia.Languages.HOLLight.AdmittedPrimitiveProfiles
+public import Mettapedia.Languages.HOLLight.RetainedCompilation
+public import Mettapedia.Logic.HOL.VectorTreeFieldEmbedding
 
 /-!
 # Source-backed field embeddings at a complete constructor signature
@@ -15,6 +17,9 @@ The admitted solved/branch adapter uses one source payload instance for the
 constructor, payload selection and bottom children. These checked certificate
 constructions do not establish an external native replay result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -37,7 +42,7 @@ structure Inputs where
 
 def payload (supplied : Inputs) : Ty := AdmittedSourcePayloads.payload supplied.fields
 
-private def castSelection {first second : HOL.Ty AtomicTy} (same : first = second)
+def castSelection {first second : HOL.Ty AtomicTy} (same : first = second)
     (selection : HOL.ClosedTerm Symbol (HOL.SelectionProofs.Selection first)) :
     HOL.ClosedTerm Symbol (HOL.SelectionProofs.Selection second) := same ▸ selection
 
@@ -147,7 +152,7 @@ theorem compileRepresentedRetraction_conclusion (supplied : Inputs) (predicate :
         (HOL.ImpredicativeConnectives.expand (HOL.GuardedRetraction.law (decode supplied) (encode supplied)
           (representedPredicate supplied predicate))) := (compileRepresentedRetraction supplied predicate).conclusion_exact
 
-private def castNumber {first second payload space : HOL.Ty AtomicTy} (same : first = second)
+def castNumber {first second payload space : HOL.Ty AtomicTy} (same : first = second)
     (raw : HOL.ClosedTerm Symbol (first ⇒ payload ⇒ (first ⇒ space) ⇒ space)) :
     HOL.ClosedTerm Symbol (second ⇒ payload ⇒ (second ⇒ space) ⇒ space) := same ▸ raw
 

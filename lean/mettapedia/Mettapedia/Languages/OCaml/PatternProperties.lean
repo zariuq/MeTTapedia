@@ -1,9 +1,13 @@
-import Mettapedia.Languages.OCaml.PatternMatching
+module
+
+public import Mettapedia.Languages.OCaml.PatternMatching
 
 /-! Successful pattern matching supplies exactly the declared binder count.
 This is a property of the source operation, independent of GSLT matching and
 of the environment machine. Clause priority includes the separating case
 where several clauses match but return different values. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

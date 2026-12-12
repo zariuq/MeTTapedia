@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFiniteCarrier
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobCertifiedWork
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobFiniteWork
-import Mettapedia.OSLF.Framework.GeneralFiniteWorkUniqueness
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFiniteCarrier
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobCertifiedWork
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobFiniteWork
+public import Mettapedia.OSLF.Framework.GeneralFiniteWorkUniqueness
 
 /-!
 # Residual work of the general occurrence machine
@@ -11,6 +13,9 @@ The ordinary executor does not compute an expansion tree before advancing a
 matcher or a premise. Equation answer delivery pays for at most two new
 representative visits; visitation itself is bounded by the checked carrier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

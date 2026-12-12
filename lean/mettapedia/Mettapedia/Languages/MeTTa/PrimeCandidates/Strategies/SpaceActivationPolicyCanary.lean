@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SpaceActivationPolicyBoundary
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.SpaceOperationalViewCanary
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SpaceActivationPolicyBoundary
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.SpaceOperationalViewCanary
 
 /-!
 # Activation-policy specimen for quotation/choice views
@@ -9,6 +11,9 @@ Their explicit-trigger embeddings preserve the positive choice step and
 negative inert case.  Neither acquires an implicit communication step.
 -/
 
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

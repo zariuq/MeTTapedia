@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Parsing.SourceLexSegments
-import Batteries.Tactic.OpenPrivate
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.GSLT.Parsing.SourceLexSegments
+public import Batteries.Tactic.OpenPrivate
 
 /-!
 Quoted-state replay of the original carrier lexer. Each transition is checked
@@ -8,17 +11,21 @@ unfinished token belongs to a boundary point; historical token lists never
 need to be reduced by a later transition.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Parsing.SourceAccumulatorLex
 
-open private tokenizeAux from Algorithms.MeTTa.Simple.Parser
+open Algorithms.MeTTa.Simple.Parser (tokenizeAux)
 
 structure Point where
   inString : Bool
   escaped : Bool
   currentRev : List Char
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr Point
 
 def initialPoint : Point := ⟨false, false, []⟩
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.GuardLowering
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.GuardLowering
 
 /-!
 # The cost of a guard, charged at its firing
@@ -32,6 +34,8 @@ purse of `3` funds one interleaving of the history and refuses the other (`scan_
 The guard's cost must be charged by what the firing observes (its own certificate, or the collect query
 of its predicate query, `AnnotatedRuns.seen_region_card`), not by the store it runs against.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

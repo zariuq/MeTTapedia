@@ -1,0 +1,3 @@
+; Induct on a derivation. For each of its ten rules, check all truth assignments
+; to the formula metavariables. A discharged premise gets an extended context.
+(prove sound (preserves-truth nd) (induct derivation))

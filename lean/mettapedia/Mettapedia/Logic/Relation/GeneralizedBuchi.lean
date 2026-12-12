@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Relation.FiniteReachability
-import Mettapedia.Logic.Arithmetic.BuchiAutomaton
+module
+
+public import Mettapedia.Logic.Relation.FiniteReachability
+public import Mettapedia.Logic.Arithmetic.BuchiAutomaton
 
 /-! # Finite graphs with several recurring observations
 
@@ -8,6 +10,8 @@ path. A reachable pivot must lie on a nonempty cycle and have a round
 trip to each acceptance set. The tests use finite graph closures. The
 positive direction constructs one lasso by joining all the visits.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Relation.GeneralizedBuchi
 

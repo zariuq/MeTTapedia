@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.Interpretation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureExtensionFormation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.Interpretation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSignatureExtensionFormation
 
 /-!
 # Computed modal formation in the ambient focus signature
@@ -8,6 +10,9 @@ The original formation algorithm is instantiated at the curried focus
 interfaces, then embedded rule by rule into the source-and-classifier
 signature. Its certificate is consumed by the existing native checker.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

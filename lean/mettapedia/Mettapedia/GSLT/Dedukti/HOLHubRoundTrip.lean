@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.Dedukti.HOLHubPreservation
+module
+
+public import Mettapedia.GSLT.Dedukti.HOLHubPreservation
 
 /-!
 # Compile, normalize, decode: the round trip through the STTfa hub
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

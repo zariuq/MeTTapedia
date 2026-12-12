@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.PolarizedNeedInferenceFunction
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedEvaluationEquivalence
-import Mettapedia.TypeTheory.ContextualComputationAlgebra
-import Mettapedia.TypeTheory.ContextualAlgebraSequencing
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.PolarizedNeedInferenceFunction
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedEvaluationEquivalence
+public import Mettapedia.TypeTheory.ContextualComputationAlgebra
+public import Mettapedia.TypeTheory.ContextualAlgebraSequencing
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ScopedOperationalPresentation
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedOperationalPresentation
 
 /-!
 # Sort-indexed children of authored scoped rule constructors
@@ -9,6 +11,9 @@ This file retains those sorts in each child judgment and proves exact
 erasure to the existing ordered child list. It does not itself assert that
 the raw constructor endpoints pass the authored type checker.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

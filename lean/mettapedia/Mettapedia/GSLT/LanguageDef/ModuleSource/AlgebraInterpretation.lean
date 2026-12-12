@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.AlgebraExtraction
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ReplacementTyping
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderMatch
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.AlgebraExtraction
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ReplacementTyping
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderMatch
 
 /-!
 # Reading binary source equations in a collection-fold model
@@ -12,6 +14,9 @@ interpretation of a binary operation before its collection replacement.
 Its equations quantify over variable assignments independently of the
 syntactic recognizers used by admission.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

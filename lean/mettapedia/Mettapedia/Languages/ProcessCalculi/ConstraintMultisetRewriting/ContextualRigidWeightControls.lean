@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidWeight
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingWorklistControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidWeight
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingWorklistControls
 
 /-!
 # Constructor decomposition increases queue length but decreases term work
@@ -9,6 +11,8 @@ grows from one to two while structural weight drops from ten to eight.
 A lambda field retains its extended object context. These controls use
 ordinary compound applications, without assuming the pattern fragment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

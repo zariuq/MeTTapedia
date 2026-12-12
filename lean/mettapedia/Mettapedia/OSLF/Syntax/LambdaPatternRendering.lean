@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingPatternRendering
-import Mettapedia.OSLF.Syntax.LambdaScopedAuthoringComparison
+module
+
+public import Mettapedia.OSLF.Syntax.BindingPatternRendering
+public import Mettapedia.OSLF.Syntax.LambdaScopedAuthoringComparison
 
 /-!
 # The authored lambda rendering preserves contextual substitution
@@ -9,6 +11,9 @@ and `Lam` pattern constructors. The comparison with the existing authored
 encoder is proved recursively, so the resulting substitution theorem concerns
 the encoder used by the scoped LamCong declaration, not a parallel syntax.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

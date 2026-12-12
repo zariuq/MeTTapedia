@@ -1,12 +1,14 @@
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Data.Finset.Basic
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Tactic
+module
 
-import KnuthSkilling.Information.InformationEntropy
-import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.KLDivergenceBridge
-import Mettapedia.UniversalAI.SolomonoffPrior
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Tactic
+
+public import KnuthSkilling.Information.InformationEntropy
+public import Mettapedia.UniversalAI.GrainOfTruth.MeasureTheory.KLDivergenceBridge
+public import Mettapedia.UniversalAI.SolomonoffPrior
 
 /-!
 # Algorithmic weights and probability observations
@@ -18,6 +20,8 @@ condition on continuation, or retain the missing mass as a stopped outcome.
 KL against another predictor requires compatible supports for the real formula;
 extended KL retains support violations as infinity in the information layer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.KnuthSkilling
 

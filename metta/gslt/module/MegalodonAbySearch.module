@@ -1,0 +1,911 @@
+-- Megalodon bounded `aby` proof search compiled by `rulec --functional`.
+--
+-- Deterministic, proof-producing iterative-deepening search machine over
+-- `MegalodonKernel.module`'s exact `Tp`, `Tm`, `Pf`, `Name` syntax, validated
+-- by `rulec_validate` with strictly deterministic `(max_steps, max_depth)`
+-- budgets and graded-check outcomes (`ao.proved`, `ao.out-steps`,
+-- `ao.out-depth`; never logical refutation).
+--
+-- Companion declarative agenda contract: `MegalodonAbyAgenda.module` (tested via
+-- `lib/tcalc_gslt_control.metta` generalizing `LocalAssumptionSearch.module` and
+-- `ScopedImplication.module` without editing either).
+--
+-- Soundness barrier: every `Pf` emitted by `AbySearch` is untrusted search
+-- output that MUST pass `MegalodonKernel.module` before any authority is granted.
+Module MegalodonAbySearch {
+  Theory AbySearch() {
+    Empty
+    Types {
+      Nat; Bool; Cmp; Name; Tp; Tm; Pf; TmList;
+      DefEntry; DefTrie;
+      SpArg; Spine;
+      FactList; OptPf; OptTm;
+      MetaEnv; OptMetaEnv;
+      StepRes; AbyOut;
+      HoSpine; ImpChain; FoHead;
+    }
+    Terms {
+      -- naturals, booleans, comparisons (identical to MegalodonKernel.module)
+      "nat.z". |- "nat.z" : Nat;
+      "nat.s". n:Nat |- "nat.s" n : Nat;
+      "bool.t". |- "bool.t" : Bool;
+      "bool.f". |- "bool.f" : Bool;
+      "cmp.lt". |- "cmp.lt" : Cmp;
+      "cmp.eq". |- "cmp.eq" : Cmp;
+      "cmp.gt". |- "cmp.gt" : Cmp;
+      "nat.cmp". a:Nat, b:Nat |- "nat.cmp" a b : Cmp;
+      "nat.eq". a:Nat, b:Nat |- "nat.eq" a b : Bool;
+      "nat.add". a:Nat, b:Nat |- "nat.add" a b : Nat;
+      "nat.sub". a:Nat, b:Nat |- "nat.sub" a b : Nat;
+      "bool.and". a:Bool, b:Bool |- "bool.and" a b : Bool;
+      "bool.or". a:Bool, b:Bool |- "bool.or" a b : Bool;
+      "bool.not". a:Bool |- "bool.not" a : Bool;
+
+      -- names (LSB bit strings, identical to MegalodonKernel.module)
+      "nm.nil". |- "nm.nil" : Name;
+      "nm.o". n:Name |- "nm.o" n : Name;
+      "nm.i". n:Name |- "nm.i" n : Name;
+      "name.eq". a:Name, b:Name |- "name.eq" a b : Bool;
+
+      -- types (identical to MegalodonKernel.module)
+      "Tp.var". i:Nat |- "Tp.var" i : Tp;
+      "Tp.prop". |- "Tp.prop" : Tp;
+      "Tp.base". i:Nat |- "Tp.base" i : Tp;
+      "Tp.arr". a:Tp, b:Tp |- "Tp.arr" a b : Tp;
+      "Tp.all". a:Tp |- "Tp.all" a : Tp;
+      "tp.shift". c:Nat, k:Nat, a:Tp |- "tp.shift" c k a : Tp;
+      "tp.shift.go". o:Cmp, c:Nat, k:Nat, i:Nat |- "tp.shift.go" o c k i : Tp;
+      "tp.inst". d:Nat, b:Tp, a:Tp |- "tp.inst" d b a : Tp;
+      "tp.inst.go". o:Cmp, d:Nat, b:Tp, i:Nat |- "tp.inst.go" o d b i : Tp;
+      "tp.eq". a:Tp, b:Tp |- "tp.eq" a b : Bool;
+
+      -- terms (identical to MegalodonKernel.module)
+      "Tm.db". i:Nat |- "Tm.db" i : Tm;
+      "Tm.named". n:Name |- "Tm.named" n : Tm;
+      "Tm.prim". i:Nat |- "Tm.prim" i : Tm;
+      "Tm.app". f:Tm, x:Tm |- "Tm.app" f x : Tm;
+      "Tm.lam". a:Tp, b:Tm |- "Tm.lam" a b : Tm;
+      "Tm.imp". p:Tm, q:Tm |- "Tm.imp" p q : Tm;
+      "Tm.all". a:Tp, b:Tm |- "Tm.all" a b : Tm;
+      "Tm.typeApp". f:Tm, a:Tp |- "Tm.typeApp" f a : Tm;
+      "Tm.typeLam". b:Tm |- "Tm.typeLam" b : Tm;
+      "Tm.typeAll". b:Tm |- "Tm.typeAll" b : Tm;
+      "tm.shift". c:Nat, k:Nat, m:Tm |- "tm.shift" c k m : Tm;
+      "tm.shift.go". o:Cmp, k:Nat, i:Nat |- "tm.shift.go" o k i : Tm;
+      "tm.down". c:Nat, m:Tm |- "tm.down" c m : Tm;
+      "tm.down.go". o:Cmp, i:Nat |- "tm.down.go" o i : Tm;
+      "tm.tshift". c:Nat, k:Nat, m:Tm |- "tm.tshift" c k m : Tm;
+      "tm.inst". d:Nat, n:Tm, m:Tm |- "tm.inst" d n m : Tm;
+      "tm.inst.go". o:Cmp, n:Tm, i:Nat |- "tm.inst.go" o n i : Tm;
+      "tm.tinst". d:Nat, b:Tp, m:Tm |- "tm.tinst" d b m : Tm;
+      "tm.free". k:Nat, m:Tm |- "tm.free" k m : Bool;
+      "tm.free-lt". k:Nat, m:Tm |- "tm.free-lt" k m : Bool;
+      "tm.free-lt.go". o:Cmp |- "tm.free-lt.go" o : Bool;
+      "tm.eq". a:Tm, b:Tm |- "tm.eq" a b : Bool;
+      "tms.nil". |- "tms.nil" : TmList;
+      "tms.cons". m:Tm, rest:TmList |- "tms.cons" m rest : TmList;
+      "tms.rev". acc:TmList, l:TmList |- "tms.rev" acc l : TmList;
+      "tms.inst". d:Nat, n:Tm, l:TmList |- "tms.inst" d n l : TmList;
+
+      -- proofs (identical to MegalodonKernel.module)
+      "Pf.hyp". i:Nat |- "Pf.hyp" i : Pf;
+      "Pf.known". n:Name |- "Pf.known" n : Pf;
+      "Pf.termApp". d:Pf, m:Tm |- "Pf.termApp" d m : Pf;
+      "Pf.proofApp". d:Pf, e:Pf |- "Pf.proofApp" d e : Pf;
+      "Pf.proofLam". p:Tm, d:Pf |- "Pf.proofLam" p d : Pf;
+      "Pf.termLam". a:Tp, d:Pf |- "Pf.termLam" a d : Pf;
+      "Pf.typeApp". d:Pf, a:Tp |- "Pf.typeApp" d a : Pf;
+      "Pf.typeLam". d:Pf |- "Pf.typeLam" d : Pf;
+      "pf.shift". c:Nat, k:Nat, d:Pf |- "pf.shift" c k d : Pf;
+      "pf.shift.go". o:Cmp, k:Nat, i:Nat |- "pf.shift.go" o k i : Pf;
+      "pf.tmshift". c:Nat, k:Nat, d:Pf |- "pf.tmshift" c k d : Pf;
+
+      -- transparent definition radix trie (name -> closed body with Tm.typeLam prefix)
+      "de.none". |- "de.none" : DefEntry;
+      "de.def". b:Tm |- "de.def" b : DefEntry;
+      "dt.nil". |- "dt.nil" : DefTrie;
+      "dt.node". e:DefEntry, l:DefTrie, r:DefTrie |- "dt.node" e l r : DefTrie;
+      "dt.get". dt:DefTrie, n:Name |- "dt.get" dt n : DefEntry;
+      "dt.put". dt:DefTrie, n:Name, e:DefEntry |- "dt.put" dt n e : DefTrie;
+
+      -- spine weak-head normalizer (beta + type-beta + delta under deterministic fuel)
+      "spa.tm". x:Tm |- "spa.tm" x : SpArg;
+      "spa.tp". a:Tp |- "spa.tp" a : SpArg;
+      "sp.nil". |- "sp.nil" : Spine;
+      "sp.cons". a:SpArg, rest:Spine |- "sp.cons" a rest : Spine;
+      "sp.rebuild". h:Tm, sp:Spine |- "sp.rebuild" h sp : Tm;
+      "whnf.peel". dt:DefTrie, fuel:Nat, m:Tm, sp:Spine |- "whnf.peel" dt fuel m sp : Tm;
+      "whnf.named". dt:DefTrie, fuel:Nat, n:Name, e:DefEntry, sp:Spine |- "whnf.named" dt fuel n e sp : Tm;
+      "tm.whnf". dt:DefTrie, m:Tm |- "tm.whnf" dt m : Tm;
+
+      -- facts (local hypotheses + named hints in current de Bruijn scope)
+      "facts.nil". |- "facts.nil" : FactList;
+      "facts.cons". p:Tm, d:Pf, rest:FactList |- "facts.cons" p d rest : FactList;
+      "facts.pfshift1". fs:FactList |- "facts.pfshift1" fs : FactList;
+      "facts.tmshift1". fs:FactList |- "facts.tmshift1" fs : FactList;
+      "facts.drop". idx:Nat, fs:FactList |- "facts.drop" idx fs : FactList;
+      "opt.pf.none". |- "opt.pf.none" : OptPf;
+      "opt.pf.some". d:Pf |- "opt.pf.some" d : OptPf;
+      "opt.tm.none". |- "opt.tm.none" : OptTm;
+      "opt.tm.some". m:Tm |- "opt.tm.some" m : OptTm;
+      "facts.find". dt:DefTrie, fs:FactList, g:Tm |- "facts.find" dt fs g : OptPf;
+      "facts.find.eq". dt:DefTrie, eq:Bool, d:Pf, rest:FactList, g:Tm |- "facts.find.eq" dt eq d rest g : OptPf;
+
+      -- second-order Miller-pattern abstraction (replace target with bound var)
+      "tm.abstract". target:Tm, v:Nat, m:Tm |- "tm.abstract" target v m : Tm;
+      "tm.abstract.eq". eq:Bool, target:Tm, v:Nat, m:Tm |- "tm.abstract.eq" eq target v m : Tm;
+      "tm.abstract.rec". target:Tm, v:Nat, m:Tm |- "tm.abstract.rec" target v m : Tm;
+
+      -- implication chain splitting: (P1 -> ... -> Pm -> concl)
+      "imp.chain". prems:TmList, concl:Tm |- "imp.chain" prems concl : ImpChain;
+      "imp.split". dt:DefTrie, acc:TmList, m:Tm |- "imp.split" dt acc m : ImpChain;
+      "imp.split.wh". dt:DefTrie, acc:TmList, m:Tm |- "imp.split.wh" dt acc m : ImpChain;
+
+      -- higher-order predicate conclusion classifier (Q, Q a1, Q a1 a2)
+      "hos.none". |- "hos.none" : HoSpine;
+      "hos.p0". |- "hos.p0" : HoSpine;
+      "hos.p1". a1:Tm |- "hos.p1" a1 : HoSpine;
+      "hos.p2". a1:Tm, a2:Tm |- "hos.p2" a1 a2 : HoSpine;
+      "ho.classify". m:Tm |- "ho.classify" m : HoSpine;
+      "ho.classify.p1". free0:Bool, a1:Tm |- "ho.classify.p1" free0 a1 : HoSpine;
+      "ho.classify.p2". free0:Bool, a1:Tm, a2:Tm |- "ho.classify.p2" free0 a1 a2 : HoSpine;
+
+      -- first-order multi-binder matching (forall x0..x_{k-1}, P1 -> ... -> C)
+      "me.nil". |- "me.nil" : MetaEnv;
+      "me.cons". k:Nat, v:Tm, rest:MetaEnv |- "me.cons" k v rest : MetaEnv;
+      "ome.none". |- "ome.none" : OptMetaEnv;
+      "ome.some". env:MetaEnv |- "ome.some" env : OptMetaEnv;
+      "me.get". env:MetaEnv, k:Nat |- "me.get" env k : OptTm;
+      "me.get.eq". eq:Bool, v:Tm, rest:MetaEnv, k:Nat |- "me.get.eq" eq v rest k : OptTm;
+      "fo.head". k:Nat, prems:TmList, concl:Tm |- "fo.head" k prems concl : FoHead;
+      "fo.strip". dt:DefTrie, k:Nat, m:Tm |- "fo.strip" dt k m : FoHead;
+      "fo.match". k:Nat, bd:Nat, env:MetaEnv, pat:Tm, tgt:Tm |- "fo.match" k bd env pat tgt : OptMetaEnv;
+      "fo.match.db". k:Nat, bd:Nat, env:MetaEnv, i:Nat, tgt:Tm |- "fo.match.db" k bd env i tgt : OptMetaEnv;
+      "fo.match.db.lt". o:Cmp, k:Nat, bd:Nat, env:MetaEnv, i:Nat, tgt:Tm |- "fo.match.db.lt" o k bd env i tgt : OptMetaEnv;
+      "fo.match.db.meta". o:Cmp, k:Nat, bd:Nat, env:MetaEnv, m:Nat, tgt:Tm |- "fo.match.db.meta" o k bd env m tgt : OptMetaEnv;
+      "fo.match.bind". env:MetaEnv, m:Nat, free_bad:Bool, bd:Nat, tgt:Tm |- "fo.match.bind" env m free_bad bd tgt : OptMetaEnv;
+      "fo.match.bind.prev". env:MetaEnv, m:Nat, val:Tm, prev:OptTm |- "fo.match.bind.prev" env m val prev : OptMetaEnv;
+      "fo.match.eq". eq:Bool, env:MetaEnv |- "fo.match.eq" eq env : OptMetaEnv;
+      "fo.match.seq". k:Nat, bd:Nat, r:OptMetaEnv, p2:Tm, t2:Tm |- "fo.match.seq" k bd r p2 t2 : OptMetaEnv;
+      "tm.down.n". n:Nat, m:Tm |- "tm.down.n" n m : Tm;
+      "fo.inst.prems". env:MetaEnv, k:Nat, prems:TmList |- "fo.inst.prems" env k prems : TmList;
+      "fo.inst.prems.step". env:MetaEnv, k:Nat, v:OptTm, prems:TmList |- "fo.inst.prems.step" env k v prems : TmList;
+      "fo.inst.pf". env:MetaEnv, k:Nat, d:Pf |- "fo.inst.pf" env k d : OptPf;
+      "fo.inst.pf.step". env:MetaEnv, k:Nat, v:OptTm, d:Pf |- "fo.inst.pf.step" env k v d : OptPf;
+      "fo.all-bound". env:MetaEnv, k:Nat |- "fo.all-bound" env k : Bool;
+      "fo.all-bound.step". env:MetaEnv, k:Nat, v:OptTm |- "fo.all-bound.step" env k v : Bool;
+
+      -- search results and graded-check outcomes
+      "sr.ok". d:Pf, rem:Nat |- "sr.ok" d rem : StepRes;
+      "sr.fail". rem:Nat |- "sr.fail" rem : StepRes;
+      "sr.out". z:Nat |- "sr.out" z : StepRes;
+      "ao.proved". d:Pf, steps:Nat, depth:Nat |- "ao.proved" d steps depth : AbyOut;
+      "ao.out-steps". steps:Nat, depth:Nat |- "ao.out-steps" steps depth : AbyOut;
+      "ao.out-depth". steps:Nat, depth:Nat |- "ao.out-depth" steps depth : AbyOut;
+
+      -- core iterative-deepening search judgments
+      "aby.run". dt:DefTrie, fs:FactList, g:Tm, max_steps:Nat, max_depth:Nat |- "aby.run" dt fs g max_steps max_depth : AbyOut;
+      "aby.id". dt:DefTrie, fs:FactList, g:Tm, depth:Nat, max_depth:Nat, max_steps:Nat, rem:Nat |- "aby.id" dt fs g depth max_depth max_steps rem : AbyOut;
+      "aby.id.next". dt:DefTrie, fs:FactList, g:Tm, depth:Nat, max_depth:Nat, max_steps:Nat, r:StepRes |- "aby.id.next" dt fs g depth max_depth max_steps r : AbyOut;
+      "aby.id.cmp". dt:DefTrie, fs:FactList, g:Tm, depth:Nat, max_depth:Nat, max_steps:Nat, rem:Nat, o:Cmp |- "aby.id.cmp" dt fs g depth max_depth max_steps rem o : AbyOut;
+
+      "aby.prove". dt:DefTrie, fs:FactList, g:Tm, depth:Nat, steps:Nat |- "aby.prove" dt fs g depth steps : StepRes;
+      "aby.prove.wh". dt:DefTrie, fs:FactList, g:Tm, depth:Nat, steps:Nat |- "aby.prove.wh" dt fs g depth steps : StepRes;
+      "aby.prove.imp". a:Tm, r:StepRes |- "aby.prove.imp" a r : StepRes;
+      "aby.prove.all". a:Tp, r:StepRes |- "aby.prove.all" a r : StepRes;
+      "aby.prove.atom". dt:DefTrie, fs:FactList, g:Tm, depth:Nat, steps:Nat, hit:OptPf |- "aby.prove.atom" dt fs g depth steps hit : StepRes;
+
+      "aby.prove-list". dt:DefTrie, fs:FactList, prems:TmList, acc:Pf, depth:Nat, steps:Nat |- "aby.prove-list" dt fs prems acc depth steps : StepRes;
+      "aby.prove-list.next". dt:DefTrie, fs:FactList, rest:TmList, acc:Pf, depth:Nat, r:StepRes |- "aby.prove-list.next" dt fs rest acc depth r : StepRes;
+
+      "aby.try-facts". dt:DefTrie, all:FactList, cur:FactList, idx:Nat, g:Tm, depth:Nat, steps:Nat |- "aby.try-facts" dt all cur idx g depth steps : StepRes;
+      "aby.try-facts.next". dt:DefTrie, all:FactList, rest:FactList, idx:Nat, g:Tm, depth:Nat, r:StepRes |- "aby.try-facts.next" dt all rest idx g depth r : StepRes;
+
+      "aby.try-one". dt:DefTrie, all:FactList, idx:Nat, hp:Tm, hd:Pf, g:Tm, depth:Nat, steps:Nat |- "aby.try-one" dt all idx hp hd g depth steps : StepRes;
+      "aby.try-imp". dt:DefTrie, all:FactList, hd:Pf, ch:ImpChain, g:Tm, depth:Nat, steps:Nat |- "aby.try-imp" dt all hd ch g depth steps : StepRes;
+      "aby.try-imp.eq". dt:DefTrie, all:FactList, hd:Pf, prems:TmList, concl:Tm, eq:Bool, g:Tm, depth:Nat, steps:Nat |- "aby.try-imp.eq" dt all hd prems concl eq g depth steps : StepRes;
+      "aby.try-imp.efq". dt:DefTrie, all:FactList, hd:Pf, prems:TmList, g:Tm, depth:Nat, steps:Nat |- "aby.try-imp.efq" dt all hd prems g depth steps : StepRes;
+      "aby.try-imp.efq.wrap". g:Tm, r:StepRes |- "aby.try-imp.efq.wrap" g r : StepRes;
+
+      "aby.try-all". dt:DefTrie, all:FactList, idx:Nat, atp:Tp, body:Tm, hd:Pf, g:Tm, depth:Nat, steps:Nat |- "aby.try-all" dt all idx atp body hd g depth steps : StepRes;
+      "aby.try-all.ho". dt:DefTrie, all:FactList, idx:Nat, atp:Tp, body:Tm, prems:TmList, hos:HoSpine, hd:Pf, g:Tm, depth:Nat, steps:Nat |- "aby.try-all.ho" dt all idx atp body prems hos hd g depth steps : StepRes;
+      "aby.try-all.p2". dt:DefTrie, all:FactList, t1:Tp, t2:Tp, prems:TmList, a1:Tm, a2:Tm, hd:Pf, g:Tm, depth:Nat, steps:Nat |- "aby.try-all.p2" dt all t1 t2 prems a1 a2 hd g depth steps : StepRes;
+      "aby.try-all.p2.try". dt:DefTrie, all:FactList, qcand:Tm, nontrivial:Bool, prems:TmList, hd:Pf, depth:Nat, steps:Nat |- "aby.try-all.p2.try" dt all qcand nontrivial prems hd depth steps : StepRes;
+      "aby.try-all.p2.seq". dt:DefTrie, all:FactList, qcand:Tm, nontrivial:Bool, prems:TmList, hd:Pf, depth:Nat, r:StepRes |- "aby.try-all.p2.seq" dt all qcand nontrivial prems hd depth r : StepRes;
+
+      "aby.try-fo". dt:DefTrie, all:FactList, fh:FoHead, hd:Pf, g:Tm, depth:Nat, steps:Nat |- "aby.try-fo" dt all fh hd g depth steps : StepRes;
+      "aby.try-fo.matched". dt:DefTrie, all:FactList, k:Nat, prems:TmList, hd:Pf, ome:OptMetaEnv, depth:Nat, steps:Nat |- "aby.try-fo.matched" dt all k prems hd ome depth steps : StepRes;
+      "aby.try-fo.bound". dt:DefTrie, all:FactList, k:Nat, prems:TmList, hd:Pf, env:MetaEnv, ok:Bool, depth:Nat, steps:Nat |- "aby.try-fo.bound" dt all k prems hd env ok depth steps : StepRes;
+      "aby.try-fo.pf". dt:DefTrie, all:FactList, prems:TmList, pf:OptPf, depth:Nat, steps:Nat |- "aby.try-fo.pf" dt all prems pf depth steps : StepRes;
+      "aby.try-all.fallback". dt:DefTrie, all:FactList, full:Tm, hd:Pf, g:Tm, depth:Nat, r:StepRes |- "aby.try-all.fallback" dt all full hd g depth r : StepRes;
+    }
+    Rewrites {
+      -- ── naturals, booleans, names ─────────────────────────────────────────
+      "NAT-CMP-ZZ". |- "nat.cmp"("nat.z"(), "nat.z"()) ~> "cmp.eq"();
+      "NAT-CMP-ZS". b:Nat |- "nat.cmp"("nat.z"(), "nat.s"(b)) ~> "cmp.lt"();
+      "NAT-CMP-SZ". a:Nat |- "nat.cmp"("nat.s"(a), "nat.z"()) ~> "cmp.gt"();
+      "NAT-CMP-SS". a:Nat, b:Nat, r:Cmp | "nat.cmp"(a, b) ~> r |- "nat.cmp"("nat.s"(a), "nat.s"(b)) ~> r;
+      "NAT-EQ-EQ". a:Nat, b:Nat | "nat.cmp"(a, b) ~> "cmp.eq"() |- "nat.eq"(a, b) ~> "bool.t"();
+      "NAT-EQ-LT". a:Nat, b:Nat | "nat.cmp"(a, b) ~> "cmp.lt"() |- "nat.eq"(a, b) ~> "bool.f"();
+      "NAT-EQ-GT". a:Nat, b:Nat | "nat.cmp"(a, b) ~> "cmp.gt"() |- "nat.eq"(a, b) ~> "bool.f"();
+      "NAT-ADD-Z". b:Nat |- "nat.add"("nat.z"(), b) ~> b;
+      "NAT-ADD-S". a:Nat, b:Nat, c:Nat | "nat.add"(a, b) ~> c |- "nat.add"("nat.s"(a), b) ~> "nat.s"(c);
+      "NAT-SUB-Z". a:Nat |- "nat.sub"(a, "nat.z"()) ~> a;
+      "NAT-SUB-ZS". b:Nat |- "nat.sub"("nat.z"(), "nat.s"(b)) ~> "nat.z"();
+      "NAT-SUB-SS". a:Nat, b:Nat, r:Nat | "nat.sub"(a, b) ~> r |- "nat.sub"("nat.s"(a), "nat.s"(b)) ~> r;
+      "BOOL-AND-T". b:Bool |- "bool.and"("bool.t"(), b) ~> b;
+      "BOOL-AND-F". b:Bool |- "bool.and"("bool.f"(), b) ~> "bool.f"();
+      "BOOL-OR-T". b:Bool |- "bool.or"("bool.t"(), b) ~> "bool.t"();
+      "BOOL-OR-F". b:Bool |- "bool.or"("bool.f"(), b) ~> b;
+      "BOOL-NOT-T". |- "bool.not"("bool.t"()) ~> "bool.f"();
+      "BOOL-NOT-F". |- "bool.not"("bool.f"()) ~> "bool.t"();
+
+      "NAME-EQ-NN". |- "name.eq"("nm.nil"(), "nm.nil"()) ~> "bool.t"();
+      "NAME-EQ-NO". b:Name |- "name.eq"("nm.nil"(), "nm.o"(b)) ~> "bool.f"();
+      "NAME-EQ-NI". b:Name |- "name.eq"("nm.nil"(), "nm.i"(b)) ~> "bool.f"();
+      "NAME-EQ-ON". a:Name |- "name.eq"("nm.o"(a), "nm.nil"()) ~> "bool.f"();
+      "NAME-EQ-IN". a:Name |- "name.eq"("nm.i"(a), "nm.nil"()) ~> "bool.f"();
+      "NAME-EQ-OO". a:Name, b:Name, r:Bool | "name.eq"(a, b) ~> r |- "name.eq"("nm.o"(a), "nm.o"(b)) ~> r;
+      "NAME-EQ-OI". a:Name, b:Name |- "name.eq"("nm.o"(a), "nm.i"(b)) ~> "bool.f"();
+      "NAME-EQ-IO". a:Name, b:Name |- "name.eq"("nm.i"(a), "nm.o"(b)) ~> "bool.f"();
+      "NAME-EQ-II". a:Name, b:Name, r:Bool | "name.eq"(a, b) ~> r |- "name.eq"("nm.i"(a), "nm.i"(b)) ~> r;
+
+      -- ── types: shift, inst, eq ────────────────────────────────────────────
+      "TP-SHIFT-VAR". c:Nat, k:Nat, i:Nat, o:Cmp, r:Tp | "nat.cmp"(i, c) ~> o, "tp.shift.go"(o, c, k, i) ~> r |- "tp.shift"(c, k, "Tp.var"(i)) ~> r;
+      "TP-SHIFT-GO-LT". c:Nat, k:Nat, i:Nat |- "tp.shift.go"("cmp.lt"(), c, k, i) ~> "Tp.var"(i);
+      "TP-SHIFT-GO-EQ". c:Nat, k:Nat, i:Nat, j:Nat | "nat.add"(i, k) ~> j |- "tp.shift.go"("cmp.eq"(), c, k, i) ~> "Tp.var"(j);
+      "TP-SHIFT-GO-GT". c:Nat, k:Nat, i:Nat, j:Nat | "nat.add"(i, k) ~> j |- "tp.shift.go"("cmp.gt"(), c, k, i) ~> "Tp.var"(j);
+      "TP-SHIFT-PROP". c:Nat, k:Nat |- "tp.shift"(c, k, "Tp.prop"()) ~> "Tp.prop"();
+      "TP-SHIFT-BASE". c:Nat, k:Nat, i:Nat |- "tp.shift"(c, k, "Tp.base"(i)) ~> "Tp.base"(i);
+      "TP-SHIFT-ARR". c:Nat, k:Nat, a:Tp, b:Tp, a1:Tp, b1:Tp | "tp.shift"(c, k, a) ~> a1, "tp.shift"(c, k, b) ~> b1 |- "tp.shift"(c, k, "Tp.arr"(a, b)) ~> "Tp.arr"(a1, b1);
+      "TP-SHIFT-ALL". c:Nat, k:Nat, a:Tp, a1:Tp | "tp.shift"("nat.s"(c), k, a) ~> a1 |- "tp.shift"(c, k, "Tp.all"(a)) ~> "Tp.all"(a1);
+
+      "TP-INST-VAR". d:Nat, b:Tp, i:Nat, o:Cmp, r:Tp | "nat.cmp"(i, d) ~> o, "tp.inst.go"(o, d, b, i) ~> r |- "tp.inst"(d, b, "Tp.var"(i)) ~> r;
+      "TP-INST-GO-LT". d:Nat, b:Tp, i:Nat |- "tp.inst.go"("cmp.lt"(), d, b, i) ~> "Tp.var"(i);
+      "TP-INST-GO-EQ". d:Nat, b:Tp, i:Nat, r:Tp | "tp.shift"("nat.z"(), d, b) ~> r |- "tp.inst.go"("cmp.eq"(), d, b, i) ~> r;
+      "TP-INST-GO-GT". d:Nat, b:Tp, i:Nat, p:Nat | "nat.sub"(i, "nat.s"("nat.z"())) ~> p |- "tp.inst.go"("cmp.gt"(), d, b, i) ~> "Tp.var"(p);
+      "TP-INST-PROP". d:Nat, b:Tp |- "tp.inst"(d, b, "Tp.prop"()) ~> "Tp.prop"();
+      "TP-INST-BASE". d:Nat, b:Tp, i:Nat |- "tp.inst"(d, b, "Tp.base"(i)) ~> "Tp.base"(i);
+      "TP-INST-ARR". d:Nat, b:Tp, x:Tp, y:Tp, x1:Tp, y1:Tp | "tp.inst"(d, b, x) ~> x1, "tp.inst"(d, b, y) ~> y1 |- "tp.inst"(d, b, "Tp.arr"(x, y)) ~> "Tp.arr"(x1, y1);
+      "TP-INST-ALL". d:Nat, b:Tp, x:Tp, x1:Tp | "tp.inst"("nat.s"(d), b, x) ~> x1 |- "tp.inst"(d, b, "Tp.all"(x)) ~> "Tp.all"(x1);
+
+      "TP-EQ-VV". i:Nat, j:Nat, r:Bool | "nat.eq"(i, j) ~> r |- "tp.eq"("Tp.var"(i), "Tp.var"(j)) ~> r;
+      "TP-EQ-VP". i:Nat |- "tp.eq"("Tp.var"(i), "Tp.prop"()) ~> "bool.f"();
+      "TP-EQ-VB". i:Nat, j:Nat |- "tp.eq"("Tp.var"(i), "Tp.base"(j)) ~> "bool.f"();
+      "TP-EQ-VA". i:Nat, a:Tp, b:Tp |- "tp.eq"("Tp.var"(i), "Tp.arr"(a, b)) ~> "bool.f"();
+      "TP-EQ-VL". i:Nat, a:Tp |- "tp.eq"("Tp.var"(i), "Tp.all"(a)) ~> "bool.f"();
+      "TP-EQ-PV". j:Nat |- "tp.eq"("Tp.prop"(), "Tp.var"(j)) ~> "bool.f"();
+      "TP-EQ-PP". |- "tp.eq"("Tp.prop"(), "Tp.prop"()) ~> "bool.t"();
+      "TP-EQ-PB". j:Nat |- "tp.eq"("Tp.prop"(), "Tp.base"(j)) ~> "bool.f"();
+      "TP-EQ-PA". a:Tp, b:Tp |- "tp.eq"("Tp.prop"(), "Tp.arr"(a, b)) ~> "bool.f"();
+      "TP-EQ-PL". a:Tp |- "tp.eq"("Tp.prop"(), "Tp.all"(a)) ~> "bool.f"();
+      "TP-EQ-BV". i:Nat, j:Nat |- "tp.eq"("Tp.base"(i), "Tp.var"(j)) ~> "bool.f"();
+      "TP-EQ-BP". i:Nat |- "tp.eq"("Tp.base"(i), "Tp.prop"()) ~> "bool.f"();
+      "TP-EQ-BB". i:Nat, j:Nat, r:Bool | "nat.eq"(i, j) ~> r |- "tp.eq"("Tp.base"(i), "Tp.base"(j)) ~> r;
+      "TP-EQ-BA". i:Nat, a:Tp, b:Tp |- "tp.eq"("Tp.base"(i), "Tp.arr"(a, b)) ~> "bool.f"();
+      "TP-EQ-BL". i:Nat, a:Tp |- "tp.eq"("Tp.base"(i), "Tp.all"(a)) ~> "bool.f"();
+      "TP-EQ-AV". a:Tp, b:Tp, j:Nat |- "tp.eq"("Tp.arr"(a, b), "Tp.var"(j)) ~> "bool.f"();
+      "TP-EQ-AP". a:Tp, b:Tp |- "tp.eq"("Tp.arr"(a, b), "Tp.prop"()) ~> "bool.f"();
+      "TP-EQ-AB". a:Tp, b:Tp, j:Nat |- "tp.eq"("Tp.arr"(a, b), "Tp.base"(j)) ~> "bool.f"();
+      "TP-EQ-AA". a1:Tp, b1:Tp, a2:Tp, b2:Tp, r1:Bool, r2:Bool, r:Bool | "tp.eq"(a1, a2) ~> r1, "tp.eq"(b1, b2) ~> r2, "bool.and"(r1, r2) ~> r |- "tp.eq"("Tp.arr"(a1, b1), "Tp.arr"(a2, b2)) ~> r;
+      "TP-EQ-AL". a1:Tp, b1:Tp, a2:Tp |- "tp.eq"("Tp.arr"(a1, b1), "Tp.all"(a2)) ~> "bool.f"();
+      "TP-EQ-LV". a:Tp, j:Nat |- "tp.eq"("Tp.all"(a), "Tp.var"(j)) ~> "bool.f"();
+      "TP-EQ-LP". a:Tp |- "tp.eq"("Tp.all"(a), "Tp.prop"()) ~> "bool.f"();
+      "TP-EQ-LB". a:Tp, j:Nat |- "tp.eq"("Tp.all"(a), "Tp.base"(j)) ~> "bool.f"();
+      "TP-EQ-LA". a1:Tp, a2:Tp, b2:Tp |- "tp.eq"("Tp.all"(a1), "Tp.arr"(a2, b2)) ~> "bool.f"();
+      "TP-EQ-LL". a1:Tp, a2:Tp, r:Bool | "tp.eq"(a1, a2) ~> r |- "tp.eq"("Tp.all"(a1), "Tp.all"(a2)) ~> r;
+
+      -- ── terms: shift, down, tshift, inst, tinst, free, eq ─────────────────
+      "TM-SHIFT-DB". c:Nat, k:Nat, i:Nat, o:Cmp, r:Tm | "nat.cmp"(i, c) ~> o, "tm.shift.go"(o, k, i) ~> r |- "tm.shift"(c, k, "Tm.db"(i)) ~> r;
+      "TM-SHIFT-GO-LT". k:Nat, i:Nat |- "tm.shift.go"("cmp.lt"(), k, i) ~> "Tm.db"(i);
+      "TM-SHIFT-GO-EQ". k:Nat, i:Nat, j:Nat | "nat.add"(i, k) ~> j |- "tm.shift.go"("cmp.eq"(), k, i) ~> "Tm.db"(j);
+      "TM-SHIFT-GO-GT". k:Nat, i:Nat, j:Nat | "nat.add"(i, k) ~> j |- "tm.shift.go"("cmp.gt"(), k, i) ~> "Tm.db"(j);
+      "TM-SHIFT-NAMED". c:Nat, k:Nat, n:Name |- "tm.shift"(c, k, "Tm.named"(n)) ~> "Tm.named"(n);
+      "TM-SHIFT-PRIM". c:Nat, k:Nat, i:Nat |- "tm.shift"(c, k, "Tm.prim"(i)) ~> "Tm.prim"(i);
+      "TM-SHIFT-APP". c:Nat, k:Nat, f:Tm, x:Tm, f1:Tm, x1:Tm | "tm.shift"(c, k, f) ~> f1, "tm.shift"(c, k, x) ~> x1 |- "tm.shift"(c, k, "Tm.app"(f, x)) ~> "Tm.app"(f1, x1);
+      "TM-SHIFT-LAM". c:Nat, k:Nat, a:Tp, b:Tm, b1:Tm | "tm.shift"("nat.s"(c), k, b) ~> b1 |- "tm.shift"(c, k, "Tm.lam"(a, b)) ~> "Tm.lam"(a, b1);
+      "TM-SHIFT-IMP". c:Nat, k:Nat, p:Tm, q:Tm, p1:Tm, q1:Tm | "tm.shift"(c, k, p) ~> p1, "tm.shift"(c, k, q) ~> q1 |- "tm.shift"(c, k, "Tm.imp"(p, q)) ~> "Tm.imp"(p1, q1);
+      "TM-SHIFT-ALL". c:Nat, k:Nat, a:Tp, b:Tm, b1:Tm | "tm.shift"("nat.s"(c), k, b) ~> b1 |- "tm.shift"(c, k, "Tm.all"(a, b)) ~> "Tm.all"(a, b1);
+      "TM-SHIFT-TAPP". c:Nat, k:Nat, f:Tm, a:Tp, f1:Tm | "tm.shift"(c, k, f) ~> f1 |- "tm.shift"(c, k, "Tm.typeApp"(f, a)) ~> "Tm.typeApp"(f1, a);
+      "TM-SHIFT-TLAM". c:Nat, k:Nat, b:Tm, b1:Tm | "tm.shift"(c, k, b) ~> b1 |- "tm.shift"(c, k, "Tm.typeLam"(b)) ~> "Tm.typeLam"(b1);
+      "TM-SHIFT-TALL". c:Nat, k:Nat, b:Tm, b1:Tm | "tm.shift"(c, k, b) ~> b1 |- "tm.shift"(c, k, "Tm.typeAll"(b)) ~> "Tm.typeAll"(b1);
+
+      "TM-DOWN-DB". c:Nat, i:Nat, o:Cmp, r:Tm | "nat.cmp"(i, c) ~> o, "tm.down.go"(o, i) ~> r |- "tm.down"(c, "Tm.db"(i)) ~> r;
+      "TM-DOWN-GO-LT". i:Nat |- "tm.down.go"("cmp.lt"(), i) ~> "Tm.db"(i);
+      "TM-DOWN-GO-EQ". i:Nat, p:Nat | "nat.sub"(i, "nat.s"("nat.z"())) ~> p |- "tm.down.go"("cmp.eq"(), i) ~> "Tm.db"(p);
+      "TM-DOWN-GO-GT". i:Nat, p:Nat | "nat.sub"(i, "nat.s"("nat.z"())) ~> p |- "tm.down.go"("cmp.gt"(), i) ~> "Tm.db"(p);
+      "TM-DOWN-NAMED". c:Nat, n:Name |- "tm.down"(c, "Tm.named"(n)) ~> "Tm.named"(n);
+      "TM-DOWN-PRIM". c:Nat, i:Nat |- "tm.down"(c, "Tm.prim"(i)) ~> "Tm.prim"(i);
+      "TM-DOWN-APP". c:Nat, f:Tm, x:Tm, f1:Tm, x1:Tm | "tm.down"(c, f) ~> f1, "tm.down"(c, x) ~> x1 |- "tm.down"(c, "Tm.app"(f, x)) ~> "Tm.app"(f1, x1);
+      "TM-DOWN-LAM". c:Nat, a:Tp, b:Tm, b1:Tm | "tm.down"("nat.s"(c), b) ~> b1 |- "tm.down"(c, "Tm.lam"(a, b)) ~> "Tm.lam"(a, b1);
+      "TM-DOWN-IMP". c:Nat, p:Tm, q:Tm, p1:Tm, q1:Tm | "tm.down"(c, p) ~> p1, "tm.down"(c, q) ~> q1 |- "tm.down"(c, "Tm.imp"(p, q)) ~> "Tm.imp"(p1, q1);
+      "TM-DOWN-ALL". c:Nat, a:Tp, b:Tm, b1:Tm | "tm.down"("nat.s"(c), b) ~> b1 |- "tm.down"(c, "Tm.all"(a, b)) ~> "Tm.all"(a, b1);
+      "TM-DOWN-TAPP". c:Nat, f:Tm, a:Tp, f1:Tm | "tm.down"(c, f) ~> f1 |- "tm.down"(c, "Tm.typeApp"(f, a)) ~> "Tm.typeApp"(f1, a);
+      "TM-DOWN-TLAM". c:Nat, b:Tm, b1:Tm | "tm.down"(c, b) ~> b1 |- "tm.down"(c, "Tm.typeLam"(b)) ~> "Tm.typeLam"(b1);
+      "TM-DOWN-TALL". c:Nat, b:Tm, b1:Tm | "tm.down"(c, b) ~> b1 |- "tm.down"(c, "Tm.typeAll"(b)) ~> "Tm.typeAll"(b1);
+
+      "TM-DOWN-N-Z". m:Tm |- "tm.down.n"("nat.z"(), m) ~> m;
+      "TM-DOWN-N-S". n:Nat, m:Tm, m1:Tm, r:Tm | "tm.down"("nat.z"(), m) ~> m1, "tm.down.n"(n, m1) ~> r |- "tm.down.n"("nat.s"(n), m) ~> r;
+
+      "TM-TSHIFT-DB". c:Nat, k:Nat, i:Nat |- "tm.tshift"(c, k, "Tm.db"(i)) ~> "Tm.db"(i);
+      "TM-TSHIFT-NAMED". c:Nat, k:Nat, n:Name |- "tm.tshift"(c, k, "Tm.named"(n)) ~> "Tm.named"(n);
+      "TM-TSHIFT-PRIM". c:Nat, k:Nat, i:Nat |- "tm.tshift"(c, k, "Tm.prim"(i)) ~> "Tm.prim"(i);
+      "TM-TSHIFT-APP". c:Nat, k:Nat, f:Tm, x:Tm, f1:Tm, x1:Tm | "tm.tshift"(c, k, f) ~> f1, "tm.tshift"(c, k, x) ~> x1 |- "tm.tshift"(c, k, "Tm.app"(f, x)) ~> "Tm.app"(f1, x1);
+      "TM-TSHIFT-LAM". c:Nat, k:Nat, a:Tp, b:Tm, a1:Tp, b1:Tm | "tp.shift"(c, k, a) ~> a1, "tm.tshift"(c, k, b) ~> b1 |- "tm.tshift"(c, k, "Tm.lam"(a, b)) ~> "Tm.lam"(a1, b1);
+      "TM-TSHIFT-IMP". c:Nat, k:Nat, p:Tm, q:Tm, p1:Tm, q1:Tm | "tm.tshift"(c, k, p) ~> p1, "tm.tshift"(c, k, q) ~> q1 |- "tm.tshift"(c, k, "Tm.imp"(p, q)) ~> "Tm.imp"(p1, q1);
+      "TM-TSHIFT-ALL". c:Nat, k:Nat, a:Tp, b:Tm, a1:Tp, b1:Tm | "tp.shift"(c, k, a) ~> a1, "tm.tshift"(c, k, b) ~> b1 |- "tm.tshift"(c, k, "Tm.all"(a, b)) ~> "Tm.all"(a1, b1);
+      "TM-TSHIFT-TAPP". c:Nat, k:Nat, f:Tm, a:Tp, f1:Tm, a1:Tp | "tm.tshift"(c, k, f) ~> f1, "tp.shift"(c, k, a) ~> a1 |- "tm.tshift"(c, k, "Tm.typeApp"(f, a)) ~> "Tm.typeApp"(f1, a1);
+      "TM-TSHIFT-TLAM". c:Nat, k:Nat, b:Tm, b1:Tm | "tm.tshift"("nat.s"(c), k, b) ~> b1 |- "tm.tshift"(c, k, "Tm.typeLam"(b)) ~> "Tm.typeLam"(b1);
+      "TM-TSHIFT-TALL". c:Nat, k:Nat, b:Tm, b1:Tm | "tm.tshift"("nat.s"(c), k, b) ~> b1 |- "tm.tshift"(c, k, "Tm.typeAll"(b)) ~> "Tm.typeAll"(b1);
+
+      "TM-INST-DB". d:Nat, n:Tm, i:Nat, o:Cmp, r:Tm | "nat.cmp"(i, d) ~> o, "tm.inst.go"(o, n, i) ~> r |- "tm.inst"(d, n, "Tm.db"(i)) ~> r;
+      "TM-INST-GO-LT". n:Tm, i:Nat |- "tm.inst.go"("cmp.lt"(), n, i) ~> "Tm.db"(i);
+      "TM-INST-GO-EQ". n:Tm, i:Nat |- "tm.inst.go"("cmp.eq"(), n, i) ~> n;
+      "TM-INST-GO-GT". n:Tm, i:Nat, p:Nat | "nat.sub"(i, "nat.s"("nat.z"())) ~> p |- "tm.inst.go"("cmp.gt"(), n, i) ~> "Tm.db"(p);
+      "TM-INST-NAMED". d:Nat, n:Tm, x:Name |- "tm.inst"(d, n, "Tm.named"(x)) ~> "Tm.named"(x);
+      "TM-INST-PRIM". d:Nat, n:Tm, i:Nat |- "tm.inst"(d, n, "Tm.prim"(i)) ~> "Tm.prim"(i);
+      "TM-INST-APP". d:Nat, n:Tm, f:Tm, x:Tm, f1:Tm, x1:Tm | "tm.inst"(d, n, f) ~> f1, "tm.inst"(d, n, x) ~> x1 |- "tm.inst"(d, n, "Tm.app"(f, x)) ~> "Tm.app"(f1, x1);
+      "TM-INST-LAM". d:Nat, n:Tm, a:Tp, b:Tm, n1:Tm, b1:Tm | "tm.shift"("nat.z"(), "nat.s"("nat.z"()), n) ~> n1, "tm.inst"("nat.s"(d), n1, b) ~> b1 |- "tm.inst"(d, n, "Tm.lam"(a, b)) ~> "Tm.lam"(a, b1);
+      "TM-INST-IMP". d:Nat, n:Tm, p:Tm, q:Tm, p1:Tm, q1:Tm | "tm.inst"(d, n, p) ~> p1, "tm.inst"(d, n, q) ~> q1 |- "tm.inst"(d, n, "Tm.imp"(p, q)) ~> "Tm.imp"(p1, q1);
+      "TM-INST-ALL". d:Nat, n:Tm, a:Tp, b:Tm, n1:Tm, b1:Tm | "tm.shift"("nat.z"(), "nat.s"("nat.z"()), n) ~> n1, "tm.inst"("nat.s"(d), n1, b) ~> b1 |- "tm.inst"(d, n, "Tm.all"(a, b)) ~> "Tm.all"(a, b1);
+      "TM-INST-TAPP". d:Nat, n:Tm, f:Tm, a:Tp, f1:Tm | "tm.inst"(d, n, f) ~> f1 |- "tm.inst"(d, n, "Tm.typeApp"(f, a)) ~> "Tm.typeApp"(f1, a);
+      "TM-INST-TLAM". d:Nat, n:Tm, b:Tm, n1:Tm, b1:Tm | "tm.tshift"("nat.z"(), "nat.s"("nat.z"()), n) ~> n1, "tm.inst"(d, n1, b) ~> b1 |- "tm.inst"(d, n, "Tm.typeLam"(b)) ~> "Tm.typeLam"(b1);
+      "TM-INST-TALL". d:Nat, n:Tm, b:Tm, n1:Tm, b1:Tm | "tm.tshift"("nat.z"(), "nat.s"("nat.z"()), n) ~> n1, "tm.inst"(d, n1, b) ~> b1 |- "tm.inst"(d, n, "Tm.typeAll"(b)) ~> "Tm.typeAll"(b1);
+
+      "TM-TINST-DB". d:Nat, b:Tp, i:Nat |- "tm.tinst"(d, b, "Tm.db"(i)) ~> "Tm.db"(i);
+      "TM-TINST-NAMED". d:Nat, b:Tp, x:Name |- "tm.tinst"(d, b, "Tm.named"(x)) ~> "Tm.named"(x);
+      "TM-TINST-PRIM". d:Nat, b:Tp, i:Nat |- "tm.tinst"(d, b, "Tm.prim"(i)) ~> "Tm.prim"(i);
+      "TM-TINST-APP". d:Nat, b:Tp, f:Tm, x:Tm, f1:Tm, x1:Tm | "tm.tinst"(d, b, f) ~> f1, "tm.tinst"(d, b, x) ~> x1 |- "tm.tinst"(d, b, "Tm.app"(f, x)) ~> "Tm.app"(f1, x1);
+      "TM-TINST-LAM". d:Nat, b:Tp, a:Tp, body:Tm, a1:Tp, body1:Tm | "tp.inst"(d, b, a) ~> a1, "tm.tinst"(d, b, body) ~> body1 |- "tm.tinst"(d, b, "Tm.lam"(a, body)) ~> "Tm.lam"(a1, body1);
+      "TM-TINST-IMP". d:Nat, b:Tp, p:Tm, q:Tm, p1:Tm, q1:Tm | "tm.tinst"(d, b, p) ~> p1, "tm.tinst"(d, b, q) ~> q1 |- "tm.tinst"(d, b, "Tm.imp"(p, q)) ~> "Tm.imp"(p1, q1);
+      "TM-TINST-ALL". d:Nat, b:Tp, a:Tp, body:Tm, a1:Tp, body1:Tm | "tp.inst"(d, b, a) ~> a1, "tm.tinst"(d, b, body) ~> body1 |- "tm.tinst"(d, b, "Tm.all"(a, body)) ~> "Tm.all"(a1, body1);
+      "TM-TINST-TAPP". d:Nat, b:Tp, f:Tm, a:Tp, f1:Tm, a1:Tp | "tm.tinst"(d, b, f) ~> f1, "tp.inst"(d, b, a) ~> a1 |- "tm.tinst"(d, b, "Tm.typeApp"(f, a)) ~> "Tm.typeApp"(f1, a1);
+      "TM-TINST-TLAM". d:Nat, b:Tp, body:Tm, body1:Tm | "tm.tinst"("nat.s"(d), b, body) ~> body1 |- "tm.tinst"(d, b, "Tm.typeLam"(body)) ~> "Tm.typeLam"(body1);
+      "TM-TINST-TALL". d:Nat, b:Tp, body:Tm, body1:Tm | "tm.tinst"("nat.s"(d), b, body) ~> body1 |- "tm.tinst"(d, b, "Tm.typeAll"(body)) ~> "Tm.typeAll"(body1);
+
+      "TM-FREE-DB". k:Nat, i:Nat, r:Bool | "nat.eq"(i, k) ~> r |- "tm.free"(k, "Tm.db"(i)) ~> r;
+      "TM-FREE-NAMED". k:Nat, n:Name |- "tm.free"(k, "Tm.named"(n)) ~> "bool.f"();
+      "TM-FREE-PRIM". k:Nat, i:Nat |- "tm.free"(k, "Tm.prim"(i)) ~> "bool.f"();
+      "TM-FREE-APP". k:Nat, f:Tm, x:Tm, r1:Bool, r2:Bool, r:Bool | "tm.free"(k, f) ~> r1, "tm.free"(k, x) ~> r2, "bool.or"(r1, r2) ~> r |- "tm.free"(k, "Tm.app"(f, x)) ~> r;
+      "TM-FREE-LAM". k:Nat, a:Tp, b:Tm, r:Bool | "tm.free"("nat.s"(k), b) ~> r |- "tm.free"(k, "Tm.lam"(a, b)) ~> r;
+      "TM-FREE-IMP". k:Nat, p:Tm, q:Tm, r1:Bool, r2:Bool, r:Bool | "tm.free"(k, p) ~> r1, "tm.free"(k, q) ~> r2, "bool.or"(r1, r2) ~> r |- "tm.free"(k, "Tm.imp"(p, q)) ~> r;
+      "TM-FREE-ALL". k:Nat, a:Tp, b:Tm, r:Bool | "tm.free"("nat.s"(k), b) ~> r |- "tm.free"(k, "Tm.all"(a, b)) ~> r;
+      "TM-FREE-TAPP". k:Nat, f:Tm, a:Tp, r:Bool | "tm.free"(k, f) ~> r |- "tm.free"(k, "Tm.typeApp"(f, a)) ~> r;
+      "TM-FREE-TLAM". k:Nat, b:Tm, r:Bool | "tm.free"(k, b) ~> r |- "tm.free"(k, "Tm.typeLam"(b)) ~> r;
+      "TM-FREE-TALL". k:Nat, b:Tm, r:Bool | "tm.free"(k, b) ~> r |- "tm.free"(k, "Tm.typeAll"(b)) ~> r;
+
+      "TM-FREELT-DB". k:Nat, i:Nat, o:Cmp, r:Bool | "nat.cmp"(i, k) ~> o, "tm.free-lt.go"(o) ~> r |- "tm.free-lt"(k, "Tm.db"(i)) ~> r;
+      "TM-FREELT-GO-LT". |- "tm.free-lt.go"("cmp.lt"()) ~> "bool.t"();
+      "TM-FREELT-GO-EQ". |- "tm.free-lt.go"("cmp.eq"()) ~> "bool.f"();
+      "TM-FREELT-GO-GT". |- "tm.free-lt.go"("cmp.gt"()) ~> "bool.f"();
+      "TM-FREELT-NAMED". k:Nat, n:Name |- "tm.free-lt"(k, "Tm.named"(n)) ~> "bool.f"();
+      "TM-FREELT-PRIM". k:Nat, i:Nat |- "tm.free-lt"(k, "Tm.prim"(i)) ~> "bool.f"();
+      "TM-FREELT-APP". k:Nat, f:Tm, x:Tm, r1:Bool, r2:Bool, r:Bool | "tm.free-lt"(k, f) ~> r1, "tm.free-lt"(k, x) ~> r2, "bool.or"(r1, r2) ~> r |- "tm.free-lt"(k, "Tm.app"(f, x)) ~> r;
+      "TM-FREELT-LAM". k:Nat, a:Tp, b:Tm, r:Bool | "tm.free-lt"("nat.s"(k), b) ~> r |- "tm.free-lt"(k, "Tm.lam"(a, b)) ~> r;
+      "TM-FREELT-IMP". k:Nat, p:Tm, q:Tm, r1:Bool, r2:Bool, r:Bool | "tm.free-lt"(k, p) ~> r1, "tm.free-lt"(k, q) ~> r2, "bool.or"(r1, r2) ~> r |- "tm.free-lt"(k, "Tm.imp"(p, q)) ~> r;
+      "TM-FREELT-ALL". k:Nat, a:Tp, b:Tm, r:Bool | "tm.free-lt"("nat.s"(k), b) ~> r |- "tm.free-lt"(k, "Tm.all"(a, b)) ~> r;
+      "TM-FREELT-TAPP". k:Nat, f:Tm, a:Tp, r:Bool | "tm.free-lt"(k, f) ~> r |- "tm.free-lt"(k, "Tm.typeApp"(f, a)) ~> r;
+      "TM-FREELT-TLAM". k:Nat, b:Tm, r:Bool | "tm.free-lt"(k, b) ~> r |- "tm.free-lt"(k, "Tm.typeLam"(b)) ~> r;
+      "TM-FREELT-TALL". k:Nat, b:Tm, r:Bool | "tm.free-lt"(k, b) ~> r |- "tm.free-lt"(k, "Tm.typeAll"(b)) ~> r;
+
+      -- structural term equality (bound to O(1) pointer equality via intern + equal)
+      "TM-EQ-DD". i:Nat, j:Nat, r:Bool | "nat.eq"(i, j) ~> r |- "tm.eq"("Tm.db"(i), "Tm.db"(j)) ~> r;
+      "TM-EQ-DN". i:Nat, n:Name |- "tm.eq"("Tm.db"(i), "Tm.named"(n)) ~> "bool.f"();
+      "TM-EQ-DP". i:Nat, j:Nat |- "tm.eq"("Tm.db"(i), "Tm.prim"(j)) ~> "bool.f"();
+      "TM-EQ-DA". i:Nat, f:Tm, x:Tm |- "tm.eq"("Tm.db"(i), "Tm.app"(f, x)) ~> "bool.f"();
+      "TM-EQ-DL". i:Nat, a:Tp, b:Tm |- "tm.eq"("Tm.db"(i), "Tm.lam"(a, b)) ~> "bool.f"();
+      "TM-EQ-DI". i:Nat, p:Tm, q:Tm |- "tm.eq"("Tm.db"(i), "Tm.imp"(p, q)) ~> "bool.f"();
+      "TM-EQ-DF". i:Nat, a:Tp, b:Tm |- "tm.eq"("Tm.db"(i), "Tm.all"(a, b)) ~> "bool.f"();
+      "TM-EQ-DTA". i:Nat, f:Tm, a:Tp |- "tm.eq"("Tm.db"(i), "Tm.typeApp"(f, a)) ~> "bool.f"();
+      "TM-EQ-DTL". i:Nat, b:Tm |- "tm.eq"("Tm.db"(i), "Tm.typeLam"(b)) ~> "bool.f"();
+      "TM-EQ-DTF". i:Nat, b:Tm |- "tm.eq"("Tm.db"(i), "Tm.typeAll"(b)) ~> "bool.f"();
+
+      "TM-EQ-ND". n:Name, j:Nat |- "tm.eq"("Tm.named"(n), "Tm.db"(j)) ~> "bool.f"();
+      "TM-EQ-NN". n1:Name, n2:Name, r:Bool | "name.eq"(n1, n2) ~> r |- "tm.eq"("Tm.named"(n1), "Tm.named"(n2)) ~> r;
+      "TM-EQ-NP". n:Name, j:Nat |- "tm.eq"("Tm.named"(n), "Tm.prim"(j)) ~> "bool.f"();
+      "TM-EQ-NA". n:Name, f:Tm, x:Tm |- "tm.eq"("Tm.named"(n), "Tm.app"(f, x)) ~> "bool.f"();
+      "TM-EQ-NL". n:Name, a:Tp, b:Tm |- "tm.eq"("Tm.named"(n), "Tm.lam"(a, b)) ~> "bool.f"();
+      "TM-EQ-NI". n:Name, p:Tm, q:Tm |- "tm.eq"("Tm.named"(n), "Tm.imp"(p, q)) ~> "bool.f"();
+      "TM-EQ-NF". n:Name, a:Tp, b:Tm |- "tm.eq"("Tm.named"(n), "Tm.all"(a, b)) ~> "bool.f"();
+      "TM-EQ-NTA". n:Name, f:Tm, a:Tp |- "tm.eq"("Tm.named"(n), "Tm.typeApp"(f, a)) ~> "bool.f"();
+      "TM-EQ-NTL". n:Name, b:Tm |- "tm.eq"("Tm.named"(n), "Tm.typeLam"(b)) ~> "bool.f"();
+      "TM-EQ-NTF". n:Name, b:Tm |- "tm.eq"("Tm.named"(n), "Tm.typeAll"(b)) ~> "bool.f"();
+
+      "TM-EQ-PD". i:Nat, j:Nat |- "tm.eq"("Tm.prim"(i), "Tm.db"(j)) ~> "bool.f"();
+      "TM-EQ-PN". i:Nat, n:Name |- "tm.eq"("Tm.prim"(i), "Tm.named"(n)) ~> "bool.f"();
+      "TM-EQ-PP". i:Nat, j:Nat, r:Bool | "nat.eq"(i, j) ~> r |- "tm.eq"("Tm.prim"(i), "Tm.prim"(j)) ~> r;
+      "TM-EQ-PA". i:Nat, f:Tm, x:Tm |- "tm.eq"("Tm.prim"(i), "Tm.app"(f, x)) ~> "bool.f"();
+      "TM-EQ-PL". i:Nat, a:Tp, b:Tm |- "tm.eq"("Tm.prim"(i), "Tm.lam"(a, b)) ~> "bool.f"();
+      "TM-EQ-PI". i:Nat, p:Tm, q:Tm |- "tm.eq"("Tm.prim"(i), "Tm.imp"(p, q)) ~> "bool.f"();
+      "TM-EQ-PF". i:Nat, a:Tp, b:Tm |- "tm.eq"("Tm.prim"(i), "Tm.all"(a, b)) ~> "bool.f"();
+      "TM-EQ-PTA". i:Nat, f:Tm, a:Tp |- "tm.eq"("Tm.prim"(i), "Tm.typeApp"(f, a)) ~> "bool.f"();
+      "TM-EQ-PTL". i:Nat, b:Tm |- "tm.eq"("Tm.prim"(i), "Tm.typeLam"(b)) ~> "bool.f"();
+      "TM-EQ-PTF". i:Nat, b:Tm |- "tm.eq"("Tm.prim"(i), "Tm.typeAll"(b)) ~> "bool.f"();
+
+      "TM-EQ-AD". f:Tm, x:Tm, j:Nat |- "tm.eq"("Tm.app"(f, x), "Tm.db"(j)) ~> "bool.f"();
+      "TM-EQ-AN". f:Tm, x:Tm, n:Name |- "tm.eq"("Tm.app"(f, x), "Tm.named"(n)) ~> "bool.f"();
+      "TM-EQ-AP". f:Tm, x:Tm, j:Nat |- "tm.eq"("Tm.app"(f, x), "Tm.prim"(j)) ~> "bool.f"();
+      "TM-EQ-AA". f1:Tm, x1:Tm, f2:Tm, x2:Tm, r1:Bool, r2:Bool, r:Bool | "tm.eq"(f1, f2) ~> r1, "tm.eq"(x1, x2) ~> r2, "bool.and"(r1, r2) ~> r |- "tm.eq"("Tm.app"(f1, x1), "Tm.app"(f2, x2)) ~> r;
+      "TM-EQ-AL". f:Tm, x:Tm, a:Tp, b:Tm |- "tm.eq"("Tm.app"(f, x), "Tm.lam"(a, b)) ~> "bool.f"();
+      "TM-EQ-AI". f:Tm, x:Tm, p:Tm, q:Tm |- "tm.eq"("Tm.app"(f, x), "Tm.imp"(p, q)) ~> "bool.f"();
+      "TM-EQ-AF". f:Tm, x:Tm, a:Tp, b:Tm |- "tm.eq"("Tm.app"(f, x), "Tm.all"(a, b)) ~> "bool.f"();
+      "TM-EQ-ATA". f:Tm, x:Tm, f2:Tm, a:Tp |- "tm.eq"("Tm.app"(f, x), "Tm.typeApp"(f2, a)) ~> "bool.f"();
+      "TM-EQ-ATL". f:Tm, x:Tm, b:Tm |- "tm.eq"("Tm.app"(f, x), "Tm.typeLam"(b)) ~> "bool.f"();
+      "TM-EQ-ATF". f:Tm, x:Tm, b:Tm |- "tm.eq"("Tm.app"(f, x), "Tm.typeAll"(b)) ~> "bool.f"();
+
+      "TM-EQ-LD". a:Tp, b:Tm, j:Nat |- "tm.eq"("Tm.lam"(a, b), "Tm.db"(j)) ~> "bool.f"();
+      "TM-EQ-LN". a:Tp, b:Tm, n:Name |- "tm.eq"("Tm.lam"(a, b), "Tm.named"(n)) ~> "bool.f"();
+      "TM-EQ-LP". a:Tp, b:Tm, j:Nat |- "tm.eq"("Tm.lam"(a, b), "Tm.prim"(j)) ~> "bool.f"();
+      "TM-EQ-LA". a:Tp, b:Tm, f:Tm, x:Tm |- "tm.eq"("Tm.lam"(a, b), "Tm.app"(f, x)) ~> "bool.f"();
+      "TM-EQ-LL". a1:Tp, b1:Tm, a2:Tp, b2:Tm, r1:Bool, r2:Bool, r:Bool | "tp.eq"(a1, a2) ~> r1, "tm.eq"(b1, b2) ~> r2, "bool.and"(r1, r2) ~> r |- "tm.eq"("Tm.lam"(a1, b1), "Tm.lam"(a2, b2)) ~> r;
+      "TM-EQ-LI". a:Tp, b:Tm, p:Tm, q:Tm |- "tm.eq"("Tm.lam"(a, b), "Tm.imp"(p, q)) ~> "bool.f"();
+      "TM-EQ-LF". a:Tp, b:Tm, a2:Tp, b2:Tm |- "tm.eq"("Tm.lam"(a, b), "Tm.all"(a2, b2)) ~> "bool.f"();
+      "TM-EQ-LTA". a:Tp, b:Tm, f:Tm, a2:Tp |- "tm.eq"("Tm.lam"(a, b), "Tm.typeApp"(f, a2)) ~> "bool.f"();
+      "TM-EQ-LTL". a:Tp, b:Tm, b2:Tm |- "tm.eq"("Tm.lam"(a, b), "Tm.typeLam"(b2)) ~> "bool.f"();
+      "TM-EQ-LTF". a:Tp, b:Tm, b2:Tm |- "tm.eq"("Tm.lam"(a, b), "Tm.typeAll"(b2)) ~> "bool.f"();
+
+      "TM-EQ-ID". p:Tm, q:Tm, j:Nat |- "tm.eq"("Tm.imp"(p, q), "Tm.db"(j)) ~> "bool.f"();
+      "TM-EQ-IN". p:Tm, q:Tm, n:Name |- "tm.eq"("Tm.imp"(p, q), "Tm.named"(n)) ~> "bool.f"();
+      "TM-EQ-IP". p:Tm, q:Tm, j:Nat |- "tm.eq"("Tm.imp"(p, q), "Tm.prim"(j)) ~> "bool.f"();
+      "TM-EQ-IA". p:Tm, q:Tm, f:Tm, x:Tm |- "tm.eq"("Tm.imp"(p, q), "Tm.app"(f, x)) ~> "bool.f"();
+      "TM-EQ-IL". p:Tm, q:Tm, a:Tp, b:Tm |- "tm.eq"("Tm.imp"(p, q), "Tm.lam"(a, b)) ~> "bool.f"();
+      "TM-EQ-II". p1:Tm, q1:Tm, p2:Tm, q2:Tm, r1:Bool, r2:Bool, r:Bool | "tm.eq"(p1, p2) ~> r1, "tm.eq"(q1, q2) ~> r2, "bool.and"(r1, r2) ~> r |- "tm.eq"("Tm.imp"(p1, q1), "Tm.imp"(p2, q2)) ~> r;
+      "TM-EQ-IF". p:Tm, q:Tm, a:Tp, b:Tm |- "tm.eq"("Tm.imp"(p, q), "Tm.all"(a, b)) ~> "bool.f"();
+      "TM-EQ-ITA". p:Tm, q:Tm, f:Tm, a:Tp |- "tm.eq"("Tm.imp"(p, q), "Tm.typeApp"(f, a)) ~> "bool.f"();
+      "TM-EQ-ITL". p:Tm, q:Tm, b:Tm |- "tm.eq"("Tm.imp"(p, q), "Tm.typeLam"(b)) ~> "bool.f"();
+      "TM-EQ-ITF". p:Tm, q:Tm, b:Tm |- "tm.eq"("Tm.imp"(p, q), "Tm.typeAll"(b)) ~> "bool.f"();
+
+      "TM-EQ-FD". a:Tp, b:Tm, j:Nat |- "tm.eq"("Tm.all"(a, b), "Tm.db"(j)) ~> "bool.f"();
+      "TM-EQ-FN". a:Tp, b:Tm, n:Name |- "tm.eq"("Tm.all"(a, b), "Tm.named"(n)) ~> "bool.f"();
+      "TM-EQ-FP". a:Tp, b:Tm, j:Nat |- "tm.eq"("Tm.all"(a, b), "Tm.prim"(j)) ~> "bool.f"();
+      "TM-EQ-FA". a:Tp, b:Tm, f:Tm, x:Tm |- "tm.eq"("Tm.all"(a, b), "Tm.app"(f, x)) ~> "bool.f"();
+      "TM-EQ-FL". a:Tp, b:Tm, a2:Tp, b2:Tm |- "tm.eq"("Tm.all"(a, b), "Tm.lam"(a2, b2)) ~> "bool.f"();
+      "TM-EQ-FI". a:Tp, b:Tm, p:Tm, q:Tm |- "tm.eq"("Tm.all"(a, b), "Tm.imp"(p, q)) ~> "bool.f"();
+      "TM-EQ-FF". a1:Tp, b1:Tm, a2:Tp, b2:Tm, r1:Bool, r2:Bool, r:Bool | "tp.eq"(a1, a2) ~> r1, "tm.eq"(b1, b2) ~> r2, "bool.and"(r1, r2) ~> r |- "tm.eq"("Tm.all"(a1, b1), "Tm.all"(a2, b2)) ~> r;
+      "TM-EQ-FTA". a:Tp, b:Tm, f:Tm, a2:Tp |- "tm.eq"("Tm.all"(a, b), "Tm.typeApp"(f, a2)) ~> "bool.f"();
+      "TM-EQ-FTL". a:Tp, b:Tm, b2:Tm |- "tm.eq"("Tm.all"(a, b), "Tm.typeLam"(b2)) ~> "bool.f"();
+      "TM-EQ-FTF". a:Tp, b:Tm, b2:Tm |- "tm.eq"("Tm.all"(a, b), "Tm.typeAll"(b2)) ~> "bool.f"();
+
+      "TM-EQ-TAD". f:Tm, a:Tp, j:Nat |- "tm.eq"("Tm.typeApp"(f, a), "Tm.db"(j)) ~> "bool.f"();
+      "TM-EQ-TAN". f:Tm, a:Tp, n:Name |- "tm.eq"("Tm.typeApp"(f, a), "Tm.named"(n)) ~> "bool.f"();
+      "TM-EQ-TAP". f:Tm, a:Tp, j:Nat |- "tm.eq"("Tm.typeApp"(f, a), "Tm.prim"(j)) ~> "bool.f"();
+      "TM-EQ-TAA". f:Tm, a:Tp, f2:Tm, x:Tm |- "tm.eq"("Tm.typeApp"(f, a), "Tm.app"(f2, x)) ~> "bool.f"();
+      "TM-EQ-TAL". f:Tm, a:Tp, a2:Tp, b:Tm |- "tm.eq"("Tm.typeApp"(f, a), "Tm.lam"(a2, b)) ~> "bool.f"();
+      "TM-EQ-TAI". f:Tm, a:Tp, p:Tm, q:Tm |- "tm.eq"("Tm.typeApp"(f, a), "Tm.imp"(p, q)) ~> "bool.f"();
+      "TM-EQ-TAF". f:Tm, a:Tp, a2:Tp, b:Tm |- "tm.eq"("Tm.typeApp"(f, a), "Tm.all"(a2, b)) ~> "bool.f"();
+      "TM-EQ-TATA". f1:Tm, a1:Tp, f2:Tm, a2:Tp, r1:Bool, r2:Bool, r:Bool | "tm.eq"(f1, f2) ~> r1, "tp.eq"(a1, a2) ~> r2, "bool.and"(r1, r2) ~> r |- "tm.eq"("Tm.typeApp"(f1, a1), "Tm.typeApp"(f2, a2)) ~> r;
+      "TM-EQ-TATL". f:Tm, a:Tp, b:Tm |- "tm.eq"("Tm.typeApp"(f, a), "Tm.typeLam"(b)) ~> "bool.f"();
+      "TM-EQ-TATF". f:Tm, a:Tp, b:Tm |- "tm.eq"("Tm.typeApp"(f, a), "Tm.typeAll"(b)) ~> "bool.f"();
+
+      "TM-EQ-TLD". b:Tm, j:Nat |- "tm.eq"("Tm.typeLam"(b), "Tm.db"(j)) ~> "bool.f"();
+      "TM-EQ-TLN". b:Tm, n:Name |- "tm.eq"("Tm.typeLam"(b), "Tm.named"(n)) ~> "bool.f"();
+      "TM-EQ-TLP". b:Tm, j:Nat |- "tm.eq"("Tm.typeLam"(b), "Tm.prim"(j)) ~> "bool.f"();
+      "TM-EQ-TLA". b:Tm, f:Tm, x:Tm |- "tm.eq"("Tm.typeLam"(b), "Tm.app"(f, x)) ~> "bool.f"();
+      "TM-EQ-TLL". b:Tm, a:Tp, b2:Tm |- "tm.eq"("Tm.typeLam"(b), "Tm.lam"(a, b2)) ~> "bool.f"();
+      "TM-EQ-TLI". b:Tm, p:Tm, q:Tm |- "tm.eq"("Tm.typeLam"(b), "Tm.imp"(p, q)) ~> "bool.f"();
+      "TM-EQ-TLF". b:Tm, a:Tp, b2:Tm |- "tm.eq"("Tm.typeLam"(b), "Tm.all"(a, b2)) ~> "bool.f"();
+      "TM-EQ-TLTA". b:Tm, f:Tm, a:Tp |- "tm.eq"("Tm.typeLam"(b), "Tm.typeApp"(f, a)) ~> "bool.f"();
+      "TM-EQ-TLTL". b1:Tm, b2:Tm, r:Bool | "tm.eq"(b1, b2) ~> r |- "tm.eq"("Tm.typeLam"(b1), "Tm.typeLam"(b2)) ~> r;
+      "TM-EQ-TLTF". b:Tm, b2:Tm |- "tm.eq"("Tm.typeLam"(b), "Tm.typeAll"(b2)) ~> "bool.f"();
+
+      "TM-EQ-TFD". b:Tm, j:Nat |- "tm.eq"("Tm.typeAll"(b), "Tm.db"(j)) ~> "bool.f"();
+      "TM-EQ-TFN". b:Tm, n:Name |- "tm.eq"("Tm.typeAll"(b), "Tm.named"(n)) ~> "bool.f"();
+      "TM-EQ-TFP". b:Tm, j:Nat |- "tm.eq"("Tm.typeAll"(b), "Tm.prim"(j)) ~> "bool.f"();
+      "TM-EQ-TFA". b:Tm, f:Tm, x:Tm |- "tm.eq"("Tm.typeAll"(b), "Tm.app"(f, x)) ~> "bool.f"();
+      "TM-EQ-TFL". b:Tm, a:Tp, b2:Tm |- "tm.eq"("Tm.typeAll"(b), "Tm.lam"(a, b2)) ~> "bool.f"();
+      "TM-EQ-TFI". b:Tm, p:Tm, q:Tm |- "tm.eq"("Tm.typeAll"(b), "Tm.imp"(p, q)) ~> "bool.f"();
+      "TM-EQ-TFF". b:Tm, a:Tp, b2:Tm |- "tm.eq"("Tm.typeAll"(b), "Tm.all"(a, b2)) ~> "bool.f"();
+      "TM-EQ-TFTA". b:Tm, f:Tm, a:Tp |- "tm.eq"("Tm.typeAll"(b), "Tm.typeApp"(f, a)) ~> "bool.f"();
+      "TM-EQ-TFTL". b:Tm, b2:Tm |- "tm.eq"("Tm.typeAll"(b), "Tm.typeLam"(b2)) ~> "bool.f"();
+      "TM-EQ-TFTF". b1:Tm, b2:Tm, r:Bool | "tm.eq"(b1, b2) ~> r |- "tm.eq"("Tm.typeAll"(b1), "Tm.typeAll"(b2)) ~> r;
+
+      "TMS-REV-NIL". acc:TmList |- "tms.rev"(acc, "tms.nil"()) ~> acc;
+      "TMS-REV-CONS". acc:TmList, m:Tm, rest:TmList, r:TmList | "tms.rev"("tms.cons"(m, acc), rest) ~> r |- "tms.rev"(acc, "tms.cons"(m, rest)) ~> r;
+      "TMS-INST-NIL". d:Nat, n:Tm |- "tms.inst"(d, n, "tms.nil"()) ~> "tms.nil"();
+      "TMS-INST-CONS". d:Nat, n:Tm, m:Tm, rest:TmList, m1:Tm, r1:TmList | "tm.inst"(d, n, m) ~> m1, "tms.inst"(d, n, rest) ~> r1 |- "tms.inst"(d, n, "tms.cons"(m, rest)) ~> "tms.cons"(m1, r1);
+
+      -- ── proofs: hypothesis & term shifting ────────────────────────────────
+      "PF-SHIFT-HYP". c:Nat, k:Nat, i:Nat, o:Cmp, r:Pf | "nat.cmp"(i, c) ~> o, "pf.shift.go"(o, k, i) ~> r |- "pf.shift"(c, k, "Pf.hyp"(i)) ~> r;
+      "PF-SHIFT-GO-LT". k:Nat, i:Nat |- "pf.shift.go"("cmp.lt"(), k, i) ~> "Pf.hyp"(i);
+      "PF-SHIFT-GO-EQ". k:Nat, i:Nat, j:Nat | "nat.add"(i, k) ~> j |- "pf.shift.go"("cmp.eq"(), k, i) ~> "Pf.hyp"(j);
+      "PF-SHIFT-GO-GT". k:Nat, i:Nat, j:Nat | "nat.add"(i, k) ~> j |- "pf.shift.go"("cmp.gt"(), k, i) ~> "Pf.hyp"(j);
+      "PF-SHIFT-KNOWN". c:Nat, k:Nat, n:Name |- "pf.shift"(c, k, "Pf.known"(n)) ~> "Pf.known"(n);
+      "PF-SHIFT-TAPP". c:Nat, k:Nat, d:Pf, m:Tm, d1:Pf | "pf.shift"(c, k, d) ~> d1 |- "pf.shift"(c, k, "Pf.termApp"(d, m)) ~> "Pf.termApp"(d1, m);
+      "PF-SHIFT-PAPP". c:Nat, k:Nat, d:Pf, e:Pf, d1:Pf, e1:Pf | "pf.shift"(c, k, d) ~> d1, "pf.shift"(c, k, e) ~> e1 |- "pf.shift"(c, k, "Pf.proofApp"(d, e)) ~> "Pf.proofApp"(d1, e1);
+      "PF-SHIFT-PLAM". c:Nat, k:Nat, p:Tm, d:Pf, d1:Pf | "pf.shift"("nat.s"(c), k, d) ~> d1 |- "pf.shift"(c, k, "Pf.proofLam"(p, d)) ~> "Pf.proofLam"(p, d1);
+      "PF-SHIFT-TLAM". c:Nat, k:Nat, a:Tp, d:Pf, d1:Pf | "pf.shift"(c, k, d) ~> d1 |- "pf.shift"(c, k, "Pf.termLam"(a, d)) ~> "Pf.termLam"(a, d1);
+      "PF-SHIFT-TYAPP". c:Nat, k:Nat, d:Pf, a:Tp, d1:Pf | "pf.shift"(c, k, d) ~> d1 |- "pf.shift"(c, k, "Pf.typeApp"(d, a)) ~> "Pf.typeApp"(d1, a);
+      "PF-SHIFT-TYLAM". c:Nat, k:Nat, d:Pf, d1:Pf | "pf.shift"(c, k, d) ~> d1 |- "pf.shift"(c, k, "Pf.typeLam"(d)) ~> "Pf.typeLam"(d1);
+
+      "PF-TMSHIFT-HYP". c:Nat, k:Nat, i:Nat |- "pf.tmshift"(c, k, "Pf.hyp"(i)) ~> "Pf.hyp"(i);
+      "PF-TMSHIFT-KNOWN". c:Nat, k:Nat, n:Name |- "pf.tmshift"(c, k, "Pf.known"(n)) ~> "Pf.known"(n);
+      "PF-TMSHIFT-TAPP". c:Nat, k:Nat, d:Pf, m:Tm, d1:Pf, m1:Tm | "pf.tmshift"(c, k, d) ~> d1, "tm.shift"(c, k, m) ~> m1 |- "pf.tmshift"(c, k, "Pf.termApp"(d, m)) ~> "Pf.termApp"(d1, m1);
+      "PF-TMSHIFT-PAPP". c:Nat, k:Nat, d:Pf, e:Pf, d1:Pf, e1:Pf | "pf.tmshift"(c, k, d) ~> d1, "pf.tmshift"(c, k, e) ~> e1 |- "pf.tmshift"(c, k, "Pf.proofApp"(d, e)) ~> "Pf.proofApp"(d1, e1);
+      "PF-TMSHIFT-PLAM". c:Nat, k:Nat, p:Tm, d:Pf, p1:Tm, d1:Pf | "tm.shift"(c, k, p) ~> p1, "pf.tmshift"(c, k, d) ~> d1 |- "pf.tmshift"(c, k, "Pf.proofLam"(p, d)) ~> "Pf.proofLam"(p1, d1);
+      "PF-TMSHIFT-TLAM". c:Nat, k:Nat, a:Tp, d:Pf, d1:Pf | "pf.tmshift"("nat.s"(c), k, d) ~> d1 |- "pf.tmshift"(c, k, "Pf.termLam"(a, d)) ~> "Pf.termLam"(a, d1);
+      "PF-TMSHIFT-TYAPP". c:Nat, k:Nat, d:Pf, a:Tp, d1:Pf | "pf.tmshift"(c, k, d) ~> d1 |- "pf.tmshift"(c, k, "Pf.typeApp"(d, a)) ~> "Pf.typeApp"(d1, a);
+      "PF-TMSHIFT-TYLAM". c:Nat, k:Nat, d:Pf, d1:Pf | "pf.tmshift"(c, k, d) ~> d1 |- "pf.tmshift"(c, k, "Pf.typeLam"(d)) ~> "Pf.typeLam"(d1);
+
+      -- ── definition radix trie ─────────────────────────────────────────────
+      "DT-GET-NIL". n:Name |- "dt.get"("dt.nil"(), n) ~> "de.none"();
+      "DT-GET-HERE". e:DefEntry, l:DefTrie, r:DefTrie |- "dt.get"("dt.node"(e, l, r), "nm.nil"()) ~> e;
+      "DT-GET-O". e:DefEntry, l:DefTrie, r:DefTrie, n:Name, res:DefEntry | "dt.get"(l, n) ~> res |- "dt.get"("dt.node"(e, l, r), "nm.o"(n)) ~> res;
+      "DT-GET-I". e:DefEntry, l:DefTrie, r:DefTrie, n:Name, res:DefEntry | "dt.get"(r, n) ~> res |- "dt.get"("dt.node"(e, l, r), "nm.i"(n)) ~> res;
+
+      "DT-PUT-NN". e:DefEntry |- "dt.put"("dt.nil"(), "nm.nil"(), e) ~> "dt.node"(e, "dt.nil"(), "dt.nil"());
+      "DT-PUT-NO". n:Name, e:DefEntry, l1:DefTrie | "dt.put"("dt.nil"(), n, e) ~> l1 |- "dt.put"("dt.nil"(), "nm.o"(n), e) ~> "dt.node"("de.none"(), l1, "dt.nil"());
+      "DT-PUT-NI". n:Name, e:DefEntry, r1:DefTrie | "dt.put"("dt.nil"(), n, e) ~> r1 |- "dt.put"("dt.nil"(), "nm.i"(n), e) ~> "dt.node"("de.none"(), "dt.nil"(), r1);
+      "DT-PUT-CN". old:DefEntry, l:DefTrie, r:DefTrie, e:DefEntry |- "dt.put"("dt.node"(old, l, r), "nm.nil"(), e) ~> "dt.node"(e, l, r);
+      "DT-PUT-CO". old:DefEntry, l:DefTrie, r:DefTrie, n:Name, e:DefEntry, l1:DefTrie | "dt.put"(l, n, e) ~> l1 |- "dt.put"("dt.node"(old, l, r), "nm.o"(n), e) ~> "dt.node"(old, l1, r);
+      "DT-PUT-CI". old:DefEntry, l:DefTrie, r:DefTrie, n:Name, e:DefEntry, r1:DefTrie | "dt.put"(r, n, e) ~> r1 |- "dt.put"("dt.node"(old, l, r), "nm.i"(n), e) ~> "dt.node"(old, l, r1);
+
+      -- ── weak-head normalization (beta + type-beta + delta under fuel) ─────
+      "SP-REBUILD-NIL". h:Tm |- "sp.rebuild"(h, "sp.nil"()) ~> h;
+      "SP-REBUILD-TM". h:Tm, x:Tm, sp:Spine, r:Tm | "sp.rebuild"("Tm.app"(h, x), sp) ~> r |- "sp.rebuild"(h, "sp.cons"("spa.tm"(x), sp)) ~> r;
+      "SP-REBUILD-TP". h:Tm, a:Tp, sp:Spine, r:Tm | "sp.rebuild"("Tm.typeApp"(h, a), sp) ~> r |- "sp.rebuild"(h, "sp.cons"("spa.tp"(a), sp)) ~> r;
+
+      "WHNF-PEEL-APP". dt:DefTrie, fuel:Nat, f:Tm, x:Tm, sp:Spine, r:Tm | "whnf.peel"(dt, fuel, f, "sp.cons"("spa.tm"(x), sp)) ~> r |- "whnf.peel"(dt, fuel, "Tm.app"(f, x), sp) ~> r;
+      "WHNF-PEEL-TAPP". dt:DefTrie, fuel:Nat, f:Tm, a:Tp, sp:Spine, r:Tm | "whnf.peel"(dt, fuel, f, "sp.cons"("spa.tp"(a), sp)) ~> r |- "whnf.peel"(dt, fuel, "Tm.typeApp"(f, a), sp) ~> r;
+      "WHNF-PEEL-LAM-BETA". dt:DefTrie, fuel:Nat, a:Tp, b:Tm, x:Tm, sp:Spine, b1:Tm, r:Tm | "tm.inst"("nat.z"(), x, b) ~> b1, "whnf.peel"(dt, fuel, b1, sp) ~> r |- "whnf.peel"(dt, fuel, "Tm.lam"(a, b), "sp.cons"("spa.tm"(x), sp)) ~> r;
+      "WHNF-PEEL-LAM-NIL". dt:DefTrie, fuel:Nat, a:Tp, b:Tm |- "whnf.peel"(dt, fuel, "Tm.lam"(a, b), "sp.nil"()) ~> "Tm.lam"(a, b);
+      "WHNF-PEEL-LAM-TP". dt:DefTrie, fuel:Nat, a:Tp, b:Tm, t:Tp, sp:Spine, r:Tm | "sp.rebuild"("Tm.lam"(a, b), "sp.cons"("spa.tp"(t), sp)) ~> r |- "whnf.peel"(dt, fuel, "Tm.lam"(a, b), "sp.cons"("spa.tp"(t), sp)) ~> r;
+      "WHNF-PEEL-TLAM-BETA". dt:DefTrie, fuel:Nat, b:Tm, a:Tp, sp:Spine, b1:Tm, r:Tm | "tm.tinst"("nat.z"(), a, b) ~> b1, "whnf.peel"(dt, fuel, b1, sp) ~> r |- "whnf.peel"(dt, fuel, "Tm.typeLam"(b), "sp.cons"("spa.tp"(a), sp)) ~> r;
+      "WHNF-PEEL-TLAM-NIL". dt:DefTrie, fuel:Nat, b:Tm |- "whnf.peel"(dt, fuel, "Tm.typeLam"(b), "sp.nil"()) ~> "Tm.typeLam"(b);
+      "WHNF-PEEL-TLAM-TM". dt:DefTrie, fuel:Nat, b:Tm, x:Tm, sp:Spine, r:Tm | "sp.rebuild"("Tm.typeLam"(b), "sp.cons"("spa.tm"(x), sp)) ~> r |- "whnf.peel"(dt, fuel, "Tm.typeLam"(b), "sp.cons"("spa.tm"(x), sp)) ~> r;
+      "WHNF-PEEL-NAMED-Z". dt:DefTrie, n:Name, sp:Spine, r:Tm | "sp.rebuild"("Tm.named"(n), sp) ~> r |- "whnf.peel"(dt, "nat.z"(), "Tm.named"(n), sp) ~> r;
+      "WHNF-PEEL-NAMED-S". dt:DefTrie, f1:Nat, n:Name, sp:Spine, e:DefEntry, r:Tm | "dt.get"(dt, n) ~> e, "whnf.named"(dt, f1, n, e, sp) ~> r |- "whnf.peel"(dt, "nat.s"(f1), "Tm.named"(n), sp) ~> r;
+      "WHNF-NAMED-NONE". dt:DefTrie, fuel:Nat, n:Name, sp:Spine, r:Tm | "sp.rebuild"("Tm.named"(n), sp) ~> r |- "whnf.named"(dt, fuel, n, "de.none"(), sp) ~> r;
+      "WHNF-NAMED-DEF". dt:DefTrie, fuel:Nat, n:Name, body:Tm, sp:Spine, r:Tm | "whnf.peel"(dt, fuel, body, sp) ~> r |- "whnf.named"(dt, fuel, n, "de.def"(body), sp) ~> r;
+      "WHNF-PEEL-DB". dt:DefTrie, fuel:Nat, i:Nat, sp:Spine, r:Tm | "sp.rebuild"("Tm.db"(i), sp) ~> r |- "whnf.peel"(dt, fuel, "Tm.db"(i), sp) ~> r;
+      "WHNF-PEEL-PRIM". dt:DefTrie, fuel:Nat, i:Nat, sp:Spine, r:Tm | "sp.rebuild"("Tm.prim"(i), sp) ~> r |- "whnf.peel"(dt, fuel, "Tm.prim"(i), sp) ~> r;
+      "WHNF-PEEL-IMP". dt:DefTrie, fuel:Nat, p:Tm, q:Tm, sp:Spine, r:Tm | "sp.rebuild"("Tm.imp"(p, q), sp) ~> r |- "whnf.peel"(dt, fuel, "Tm.imp"(p, q), sp) ~> r;
+      "WHNF-PEEL-ALL". dt:DefTrie, fuel:Nat, a:Tp, b:Tm, sp:Spine, r:Tm | "sp.rebuild"("Tm.all"(a, b), sp) ~> r |- "whnf.peel"(dt, fuel, "Tm.all"(a, b), sp) ~> r;
+      "WHNF-PEEL-TALL". dt:DefTrie, fuel:Nat, b:Tm, sp:Spine, r:Tm | "sp.rebuild"("Tm.typeAll"(b), sp) ~> r |- "whnf.peel"(dt, fuel, "Tm.typeAll"(b), sp) ~> r;
+
+      -- 32 steps of head delta-beta expansion per whnf call
+      "TM-WHNF". dt:DefTrie, m:Tm, r:Tm | "whnf.peel"(dt, "nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.s"("nat.z"())))))))))))))))), m, "sp.nil"()) ~> r |- "tm.whnf"(dt, m) ~> r;
+
+      -- ── fact list helpers ─────────────────────────────────────────────────
+      "FACTS-PFSHIFT1-NIL". |- "facts.pfshift1"("facts.nil"()) ~> "facts.nil"();
+      "FACTS-PFSHIFT1-CONS". p:Tm, d:Pf, rest:FactList, d1:Pf, r1:FactList | "pf.shift"("nat.z"(), "nat.s"("nat.z"()), d) ~> d1, "facts.pfshift1"(rest) ~> r1 |- "facts.pfshift1"("facts.cons"(p, d, rest)) ~> "facts.cons"(p, d1, r1);
+
+      "FACTS-TMSHIFT1-NIL". |- "facts.tmshift1"("facts.nil"()) ~> "facts.nil"();
+      "FACTS-TMSHIFT1-CONS". p:Tm, d:Pf, rest:FactList, p1:Tm, d1:Pf, r1:FactList | "tm.shift"("nat.z"(), "nat.s"("nat.z"()), p) ~> p1, "pf.tmshift"("nat.z"(), "nat.s"("nat.z"()), d) ~> d1, "facts.tmshift1"(rest) ~> r1 |- "facts.tmshift1"("facts.cons"(p, d, rest)) ~> "facts.cons"(p1, d1, r1);
+
+      "FACTS-DROP-NIL". idx:Nat |- "facts.drop"(idx, "facts.nil"()) ~> "facts.nil"();
+      "FACTS-DROP-Z". p:Tm, d:Pf, rest:FactList |- "facts.drop"("nat.z"(), "facts.cons"(p, d, rest)) ~> rest;
+      "FACTS-DROP-S". i:Nat, p:Tm, d:Pf, rest:FactList, r1:FactList | "facts.drop"(i, rest) ~> r1 |- "facts.drop"("nat.s"(i), "facts.cons"(p, d, rest)) ~> "facts.cons"(p, d, r1);
+
+      "FACTS-FIND-NIL". dt:DefTrie, g:Tm |- "facts.find"(dt, "facts.nil"(), g) ~> "opt.pf.none"();
+      "FACTS-FIND-CONS". dt:DefTrie, p:Tm, d:Pf, rest:FactList, g:Tm, wp:Tm, eq:Bool, r:OptPf | "tm.whnf"(dt, p) ~> wp, "tm.eq"(wp, g) ~> eq, "facts.find.eq"(dt, eq, d, rest, g) ~> r |- "facts.find"(dt, "facts.cons"(p, d, rest), g) ~> r;
+      "FACTS-FIND-EQ-T". dt:DefTrie, d:Pf, rest:FactList, g:Tm |- "facts.find.eq"(dt, "bool.t"(), d, rest, g) ~> "opt.pf.some"(d);
+      "FACTS-FIND-EQ-F". dt:DefTrie, d:Pf, rest:FactList, g:Tm, r:OptPf | "facts.find"(dt, rest, g) ~> r |- "facts.find.eq"(dt, "bool.f"(), d, rest, g) ~> r;
+
+      -- ── capture-avoiding second-order abstraction ─────────────────────────
+      "TM-ABS". target:Tm, v:Nat, m:Tm, eq:Bool, r:Tm | "tm.eq"(m, target) ~> eq, "tm.abstract.eq"(eq, target, v, m) ~> r |- "tm.abstract"(target, v, m) ~> r;
+      "TM-ABS-EQ-T". target:Tm, v:Nat, m:Tm |- "tm.abstract.eq"("bool.t"(), target, v, m) ~> "Tm.db"(v);
+      "TM-ABS-EQ-F". target:Tm, v:Nat, m:Tm, r:Tm | "tm.abstract.rec"(target, v, m) ~> r |- "tm.abstract.eq"("bool.f"(), target, v, m) ~> r;
+      "TM-ABS-REC-DB". target:Tm, v:Nat, i:Nat |- "tm.abstract.rec"(target, v, "Tm.db"(i)) ~> "Tm.db"(i);
+      "TM-ABS-REC-NAMED". target:Tm, v:Nat, n:Name |- "tm.abstract.rec"(target, v, "Tm.named"(n)) ~> "Tm.named"(n);
+      "TM-ABS-REC-PRIM". target:Tm, v:Nat, i:Nat |- "tm.abstract.rec"(target, v, "Tm.prim"(i)) ~> "Tm.prim"(i);
+      "TM-ABS-REC-APP". target:Tm, v:Nat, f:Tm, x:Tm, f1:Tm, x1:Tm | "tm.abstract"(target, v, f) ~> f1, "tm.abstract"(target, v, x) ~> x1 |- "tm.abstract.rec"(target, v, "Tm.app"(f, x)) ~> "Tm.app"(f1, x1);
+      "TM-ABS-REC-LAM". target:Tm, v:Nat, a:Tp, b:Tm, t1:Tm, b1:Tm | "tm.shift"("nat.z"(), "nat.s"("nat.z"()), target) ~> t1, "tm.abstract"(t1, "nat.s"(v), b) ~> b1 |- "tm.abstract.rec"(target, v, "Tm.lam"(a, b)) ~> "Tm.lam"(a, b1);
+      "TM-ABS-REC-IMP". target:Tm, v:Nat, p:Tm, q:Tm, p1:Tm, q1:Tm | "tm.abstract"(target, v, p) ~> p1, "tm.abstract"(target, v, q) ~> q1 |- "tm.abstract.rec"(target, v, "Tm.imp"(p, q)) ~> "Tm.imp"(p1, q1);
+      "TM-ABS-REC-ALL". target:Tm, v:Nat, a:Tp, b:Tm, t1:Tm, b1:Tm | "tm.shift"("nat.z"(), "nat.s"("nat.z"()), target) ~> t1, "tm.abstract"(t1, "nat.s"(v), b) ~> b1 |- "tm.abstract.rec"(target, v, "Tm.all"(a, b)) ~> "Tm.all"(a, b1);
+      "TM-ABS-REC-TAPP". target:Tm, v:Nat, f:Tm, a:Tp, f1:Tm | "tm.abstract"(target, v, f) ~> f1 |- "tm.abstract.rec"(target, v, "Tm.typeApp"(f, a)) ~> "Tm.typeApp"(f1, a);
+      "TM-ABS-REC-TLAM". target:Tm, v:Nat, b:Tm, t1:Tm, b1:Tm | "tm.tshift"("nat.z"(), "nat.s"("nat.z"()), target) ~> t1, "tm.abstract"(t1, v, b) ~> b1 |- "tm.abstract.rec"(target, v, "Tm.typeLam"(b)) ~> "Tm.typeLam"(b1);
+      "TM-ABS-REC-TALL". target:Tm, v:Nat, b:Tm, t1:Tm, b1:Tm | "tm.tshift"("nat.z"(), "nat.s"("nat.z"()), target) ~> t1, "tm.abstract"(t1, v, b) ~> b1 |- "tm.abstract.rec"(target, v, "Tm.typeAll"(b)) ~> "Tm.typeAll"(b1);
+
+      -- ── implication chain splitting ───────────────────────────────────────
+      "IMP-SPLIT". dt:DefTrie, acc:TmList, m:Tm, wm:Tm, r:ImpChain | "tm.whnf"(dt, m) ~> wm, "imp.split.wh"(dt, acc, wm) ~> r |- "imp.split"(dt, acc, m) ~> r;
+      "IMP-SPLIT-IMP". dt:DefTrie, acc:TmList, p:Tm, q:Tm, r:ImpChain | "imp.split"(dt, "tms.cons"(p, acc), q) ~> r |- "imp.split.wh"(dt, acc, "Tm.imp"(p, q)) ~> r;
+      "IMP-SPLIT-DB". dt:DefTrie, acc:TmList, i:Nat, rev:TmList | "tms.rev"("tms.nil"(), acc) ~> rev |- "imp.split.wh"(dt, acc, "Tm.db"(i)) ~> "imp.chain"(rev, "Tm.db"(i));
+      "IMP-SPLIT-NAMED". dt:DefTrie, acc:TmList, n:Name, rev:TmList | "tms.rev"("tms.nil"(), acc) ~> rev |- "imp.split.wh"(dt, acc, "Tm.named"(n)) ~> "imp.chain"(rev, "Tm.named"(n));
+      "IMP-SPLIT-PRIM". dt:DefTrie, acc:TmList, i:Nat, rev:TmList | "tms.rev"("tms.nil"(), acc) ~> rev |- "imp.split.wh"(dt, acc, "Tm.prim"(i)) ~> "imp.chain"(rev, "Tm.prim"(i));
+      "IMP-SPLIT-APP". dt:DefTrie, acc:TmList, f:Tm, x:Tm, rev:TmList | "tms.rev"("tms.nil"(), acc) ~> rev |- "imp.split.wh"(dt, acc, "Tm.app"(f, x)) ~> "imp.chain"(rev, "Tm.app"(f, x));
+      "IMP-SPLIT-LAM". dt:DefTrie, acc:TmList, a:Tp, b:Tm, rev:TmList | "tms.rev"("tms.nil"(), acc) ~> rev |- "imp.split.wh"(dt, acc, "Tm.lam"(a, b)) ~> "imp.chain"(rev, "Tm.lam"(a, b));
+      "IMP-SPLIT-ALL". dt:DefTrie, acc:TmList, a:Tp, b:Tm, rev:TmList | "tms.rev"("tms.nil"(), acc) ~> rev |- "imp.split.wh"(dt, acc, "Tm.all"(a, b)) ~> "imp.chain"(rev, "Tm.all"(a, b));
+      "IMP-SPLIT-TAPP". dt:DefTrie, acc:TmList, f:Tm, a:Tp, rev:TmList | "tms.rev"("tms.nil"(), acc) ~> rev |- "imp.split.wh"(dt, acc, "Tm.typeApp"(f, a)) ~> "imp.chain"(rev, "Tm.typeApp"(f, a));
+      "IMP-SPLIT-TLAM". dt:DefTrie, acc:TmList, b:Tm, rev:TmList | "tms.rev"("tms.nil"(), acc) ~> rev |- "imp.split.wh"(dt, acc, "Tm.typeLam"(b)) ~> "imp.chain"(rev, "Tm.typeLam"(b));
+      "IMP-SPLIT-TALL". dt:DefTrie, acc:TmList, b:Tm, rev:TmList | "tms.rev"("tms.nil"(), acc) ~> rev |- "imp.split.wh"(dt, acc, "Tm.typeAll"(b)) ~> "imp.chain"(rev, "Tm.typeAll"(b));
+
+      -- ── higher-order predicate head classifier (db 0, (db 0) a1, ((db 0) a1) a2)
+      "HO-CLS-P0". |- "ho.classify"("Tm.db"("nat.z"())) ~> "hos.p0"();
+      "HO-CLS-DB-S". i:Nat |- "ho.classify"("Tm.db"("nat.s"(i))) ~> "hos.none"();
+      "HO-CLS-NAMED". n:Name |- "ho.classify"("Tm.named"(n)) ~> "hos.none"();
+      "HO-CLS-PRIM". i:Nat |- "ho.classify"("Tm.prim"(i)) ~> "hos.none"();
+      "HO-CLS-LAM". a:Tp, b:Tm |- "ho.classify"("Tm.lam"(a, b)) ~> "hos.none"();
+      "HO-CLS-IMP". p:Tm, q:Tm |- "ho.classify"("Tm.imp"(p, q)) ~> "hos.none"();
+      "HO-CLS-ALL". a:Tp, b:Tm |- "ho.classify"("Tm.all"(a, b)) ~> "hos.none"();
+      "HO-CLS-TAPP". f:Tm, a:Tp |- "ho.classify"("Tm.typeApp"(f, a)) ~> "hos.none"();
+      "HO-CLS-TLAM". b:Tm |- "ho.classify"("Tm.typeLam"(b)) ~> "hos.none"();
+      "HO-CLS-TALL". b:Tm |- "ho.classify"("Tm.typeAll"(b)) ~> "hos.none"();
+      "HO-CLS-P1". a1:Tm, f0:Bool, r:HoSpine | "tm.free"("nat.z"(), a1) ~> f0, "ho.classify.p1"(f0, a1) ~> r |- "ho.classify"("Tm.app"("Tm.db"("nat.z"()), a1)) ~> r;
+      "HO-CLS-P1-T". a1:Tm |- "ho.classify.p1"("bool.t"(), a1) ~> "hos.none"();
+      "HO-CLS-P1-F". a1:Tm, a1d:Tm | "tm.down"("nat.z"(), a1) ~> a1d |- "ho.classify.p1"("bool.f"(), a1) ~> "hos.p1"(a1d);
+      "HO-CLS-P2". a1:Tm, a2:Tm, f1:Bool, f2:Bool, f0:Bool, r:HoSpine | "tm.free"("nat.z"(), a1) ~> f1, "tm.free"("nat.z"(), a2) ~> f2, "bool.or"(f1, f2) ~> f0, "ho.classify.p2"(f0, a1, a2) ~> r |- "ho.classify"("Tm.app"("Tm.app"("Tm.db"("nat.z"()), a1), a2)) ~> r;
+      "HO-CLS-P2-T". a1:Tm, a2:Tm |- "ho.classify.p2"("bool.t"(), a1, a2) ~> "hos.none"();
+      "HO-CLS-P2-F". a1:Tm, a2:Tm, a1d:Tm, a2d:Tm | "tm.down"("nat.z"(), a1) ~> a1d, "tm.down"("nat.z"(), a2) ~> a2d |- "ho.classify.p2"("bool.f"(), a1, a2) ~> "hos.p2"(a1d, a2d);
+      "HO-CLS-APP-DBS". i:Nat, x:Tm |- "ho.classify"("Tm.app"("Tm.db"("nat.s"(i)), x)) ~> "hos.none"();
+      "HO-CLS-APP-NAMED". n:Name, x:Tm |- "ho.classify"("Tm.app"("Tm.named"(n), x)) ~> "hos.none"();
+      "HO-CLS-APP-PRIM". i:Nat, x:Tm |- "ho.classify"("Tm.app"("Tm.prim"(i), x)) ~> "hos.none"();
+      "HO-CLS-APP-LAM". a:Tp, b:Tm, x:Tm |- "ho.classify"("Tm.app"("Tm.lam"(a, b), x)) ~> "hos.none"();
+      "HO-CLS-APP-IMP". p:Tm, q:Tm, x:Tm |- "ho.classify"("Tm.app"("Tm.imp"(p, q), x)) ~> "hos.none"();
+      "HO-CLS-APP-ALL". a:Tp, b:Tm, x:Tm |- "ho.classify"("Tm.app"("Tm.all"(a, b), x)) ~> "hos.none"();
+      "HO-CLS-APP-TAPP". f:Tm, a:Tp, x:Tm |- "ho.classify"("Tm.app"("Tm.typeApp"(f, a), x)) ~> "hos.none"();
+      "HO-CLS-APP-TLAM". b:Tm, x:Tm |- "ho.classify"("Tm.app"("Tm.typeLam"(b), x)) ~> "hos.none"();
+      "HO-CLS-APP-TALL". b:Tm, x:Tm |- "ho.classify"("Tm.app"("Tm.typeAll"(b), x)) ~> "hos.none"();
+      "HO-CLS-APP-APP-DBS". i:Nat, x:Tm, y:Tm |- "ho.classify"("Tm.app"("Tm.app"("Tm.db"("nat.s"(i)), x), y)) ~> "hos.none"();
+      "HO-CLS-APP-APP-NAMED". n:Name, x:Tm, y:Tm |- "ho.classify"("Tm.app"("Tm.app"("Tm.named"(n), x), y)) ~> "hos.none"();
+      "HO-CLS-APP-APP-PRIM". i:Nat, x:Tm, y:Tm |- "ho.classify"("Tm.app"("Tm.app"("Tm.prim"(i), x), y)) ~> "hos.none"();
+      "HO-CLS-APP-APP-APP". f:Tm, a:Tm, b:Tm, c:Tm |- "ho.classify"("Tm.app"("Tm.app"("Tm.app"(f, a), b), c)) ~> "hos.none"();
+      "HO-CLS-APP-APP-LAM". a:Tp, b:Tm, x:Tm, y:Tm |- "ho.classify"("Tm.app"("Tm.app"("Tm.lam"(a, b), x), y)) ~> "hos.none"();
+      "HO-CLS-APP-APP-IMP". p:Tm, q:Tm, x:Tm, y:Tm |- "ho.classify"("Tm.app"("Tm.app"("Tm.imp"(p, q), x), y)) ~> "hos.none"();
+      "HO-CLS-APP-APP-ALL". a:Tp, b:Tm, x:Tm, y:Tm |- "ho.classify"("Tm.app"("Tm.app"("Tm.all"(a, b), x), y)) ~> "hos.none"();
+      "HO-CLS-APP-APP-TAPP". f:Tm, a:Tp, x:Tm, y:Tm |- "ho.classify"("Tm.app"("Tm.app"("Tm.typeApp"(f, a), x), y)) ~> "hos.none"();
+      "HO-CLS-APP-APP-TLAM". b:Tm, x:Tm, y:Tm |- "ho.classify"("Tm.app"("Tm.app"("Tm.typeLam"(b), x), y)) ~> "hos.none"();
+      "HO-CLS-APP-APP-TALL". b:Tm, x:Tm, y:Tm |- "ho.classify"("Tm.app"("Tm.app"("Tm.typeAll"(b), x), y)) ~> "hos.none"();
+
+      -- ── first-order multi-binder matching (named hints / general forall) ──
+      "ME-GET-NIL". k:Nat |- "me.get"("me.nil"(), k) ~> "opt.tm.none"();
+      "ME-GET-CONS". k0:Nat, v:Tm, rest:MetaEnv, k:Nat, eq:Bool, r:OptTm | "nat.eq"(k0, k) ~> eq, "me.get.eq"(eq, v, rest, k) ~> r |- "me.get"("me.cons"(k0, v, rest), k) ~> r;
+      "ME-GET-EQ-T". v:Tm, rest:MetaEnv, k:Nat |- "me.get.eq"("bool.t"(), v, rest, k) ~> "opt.tm.some"(v);
+      "ME-GET-EQ-F". v:Tm, rest:MetaEnv, k:Nat, r:OptTm | "me.get"(rest, k) ~> r |- "me.get.eq"("bool.f"(), v, rest, k) ~> r;
+
+      "FO-STRIP-ALL". dt:DefTrie, k:Nat, a:Tp, b:Tm, wb:Tm, r:FoHead | "tm.whnf"(dt, b) ~> wb, "fo.strip"(dt, "nat.s"(k), wb) ~> r |- "fo.strip"(dt, k, "Tm.all"(a, b)) ~> r;
+      "FO-STRIP-DB". dt:DefTrie, k:Nat, i:Nat |- "fo.strip"(dt, k, "Tm.db"(i)) ~> "fo.head"(k, "tms.nil"(), "Tm.db"(i));
+      "FO-STRIP-NAMED". dt:DefTrie, k:Nat, n:Name |- "fo.strip"(dt, k, "Tm.named"(n)) ~> "fo.head"(k, "tms.nil"(), "Tm.named"(n));
+      "FO-STRIP-PRIM". dt:DefTrie, k:Nat, i:Nat |- "fo.strip"(dt, k, "Tm.prim"(i)) ~> "fo.head"(k, "tms.nil"(), "Tm.prim"(i));
+      "FO-STRIP-APP". dt:DefTrie, k:Nat, f:Tm, x:Tm |- "fo.strip"(dt, k, "Tm.app"(f, x)) ~> "fo.head"(k, "tms.nil"(), "Tm.app"(f, x));
+      "FO-STRIP-LAM". dt:DefTrie, k:Nat, a:Tp, b:Tm |- "fo.strip"(dt, k, "Tm.lam"(a, b)) ~> "fo.head"(k, "tms.nil"(), "Tm.lam"(a, b));
+      "FO-STRIP-IMP". dt:DefTrie, k:Nat, p:Tm, q:Tm, ps:TmList, c:Tm | "imp.split"(dt, "tms.nil"(), "Tm.imp"(p, q)) ~> "imp.chain"(ps, c) |- "fo.strip"(dt, k, "Tm.imp"(p, q)) ~> "fo.head"(k, ps, c);
+      "FO-STRIP-TAPP". dt:DefTrie, k:Nat, f:Tm, a:Tp |- "fo.strip"(dt, k, "Tm.typeApp"(f, a)) ~> "fo.head"(k, "tms.nil"(), "Tm.typeApp"(f, a));
+      "FO-STRIP-TLAM". dt:DefTrie, k:Nat, b:Tm |- "fo.strip"(dt, k, "Tm.typeLam"(b)) ~> "fo.head"(k, "tms.nil"(), "Tm.typeLam"(b));
+      "FO-STRIP-TALL". dt:DefTrie, k:Nat, b:Tm |- "fo.strip"(dt, k, "Tm.typeAll"(b)) ~> "fo.head"(k, "tms.nil"(), "Tm.typeAll"(b));
+
+      "FO-MATCH-DB". k:Nat, bd:Nat, env:MetaEnv, i:Nat, tgt:Tm, r:OptMetaEnv | "fo.match.db"(k, bd, env, i, tgt) ~> r |- "fo.match"(k, bd, env, "Tm.db"(i), tgt) ~> r;
+      "FO-MATCH-DB-STEP". k:Nat, bd:Nat, env:MetaEnv, i:Nat, tgt:Tm, o:Cmp, r:OptMetaEnv | "nat.cmp"(i, bd) ~> o, "fo.match.db.lt"(o, k, bd, env, i, tgt) ~> r |- "fo.match.db"(k, bd, env, i, tgt) ~> r;
+      "FO-MATCH-DB-LT". k:Nat, bd:Nat, env:MetaEnv, i:Nat, tgt:Tm, eq:Bool, r:OptMetaEnv | "tm.eq"("Tm.db"(i), tgt) ~> eq, "fo.match.eq"(eq, env) ~> r |- "fo.match.db.lt"("cmp.lt"(), k, bd, env, i, tgt) ~> r;
+      "FO-MATCH-DB-GE-EQ". k:Nat, bd:Nat, env:MetaEnv, i:Nat, tgt:Tm, m:Nat, o:Cmp, r:OptMetaEnv | "nat.sub"(i, bd) ~> m, "nat.cmp"(m, k) ~> o, "fo.match.db.meta"(o, k, bd, env, m, tgt) ~> r |- "fo.match.db.lt"("cmp.eq"(), k, bd, env, i, tgt) ~> r;
+      "FO-MATCH-DB-GE-GT". k:Nat, bd:Nat, env:MetaEnv, i:Nat, tgt:Tm, m:Nat, o:Cmp, r:OptMetaEnv | "nat.sub"(i, bd) ~> m, "nat.cmp"(m, k) ~> o, "fo.match.db.meta"(o, k, bd, env, m, tgt) ~> r |- "fo.match.db.lt"("cmp.gt"(), k, bd, env, i, tgt) ~> r;
+      "FO-MATCH-META-YES". k:Nat, bd:Nat, env:MetaEnv, m:Nat, tgt:Tm, fb:Bool, r:OptMetaEnv | "tm.free-lt"(bd, tgt) ~> fb, "fo.match.bind"(env, m, fb, bd, tgt) ~> r |- "fo.match.db.meta"("cmp.lt"(), k, bd, env, m, tgt) ~> r;
+      "FO-MATCH-META-OUT-EQ". k:Nat, bd:Nat, env:MetaEnv, m:Nat, tgt:Tm, j:Nat, jbd:Nat, eq:Bool, r:OptMetaEnv | "nat.sub"(m, k) ~> j, "nat.add"(j, bd) ~> jbd, "tm.eq"("Tm.db"(jbd), tgt) ~> eq, "fo.match.eq"(eq, env) ~> r |- "fo.match.db.meta"("cmp.eq"(), k, bd, env, m, tgt) ~> r;
+      "FO-MATCH-META-OUT-GT". k:Nat, bd:Nat, env:MetaEnv, m:Nat, tgt:Tm, j:Nat, jbd:Nat, eq:Bool, r:OptMetaEnv | "nat.sub"(m, k) ~> j, "nat.add"(j, bd) ~> jbd, "tm.eq"("Tm.db"(jbd), tgt) ~> eq, "fo.match.eq"(eq, env) ~> r |- "fo.match.db.meta"("cmp.gt"(), k, bd, env, m, tgt) ~> r;
+
+      "FO-BIND-BAD". env:MetaEnv, m:Nat, bd:Nat, tgt:Tm |- "fo.match.bind"(env, m, "bool.t"(), bd, tgt) ~> "ome.none"();
+      "FO-BIND-OK". env:MetaEnv, m:Nat, bd:Nat, tgt:Tm, val:Tm, prev:OptTm, r:OptMetaEnv | "tm.down.n"(bd, tgt) ~> val, "me.get"(env, m) ~> prev, "fo.match.bind.prev"(env, m, val, prev) ~> r |- "fo.match.bind"(env, m, "bool.f"(), bd, tgt) ~> r;
+      "FO-BIND-NEW". env:MetaEnv, m:Nat, val:Tm |- "fo.match.bind.prev"(env, m, val, "opt.tm.none"()) ~> "ome.some"("me.cons"(m, val, env));
+      "FO-BIND-EXIST". env:MetaEnv, m:Nat, val:Tm, old:Tm, eq:Bool, r:OptMetaEnv | "tm.eq"(val, old) ~> eq, "fo.match.eq"(eq, env) ~> r |- "fo.match.bind.prev"(env, m, val, "opt.tm.some"(old)) ~> r;
+
+      "FO-MATCH-EQ-T". env:MetaEnv |- "fo.match.eq"("bool.t"(), env) ~> "ome.some"(env);
+      "FO-MATCH-EQ-F". env:MetaEnv |- "fo.match.eq"("bool.f"(), env) ~> "ome.none"();
+      "FO-MATCH-SEQ-N". k:Nat, bd:Nat, p2:Tm, t2:Tm |- "fo.match.seq"(k, bd, "ome.none"(), p2, t2) ~> "ome.none"();
+      "FO-MATCH-SEQ-S". k:Nat, bd:Nat, env:MetaEnv, p2:Tm, t2:Tm, r:OptMetaEnv | "fo.match"(k, bd, env, p2, t2) ~> r |- "fo.match.seq"(k, bd, "ome.some"(env), p2, t2) ~> r;
+
+      "FO-MATCH-NAMED". k:Nat, bd:Nat, env:MetaEnv, n:Name, tgt:Tm, eq:Bool, r:OptMetaEnv | "tm.eq"("Tm.named"(n), tgt) ~> eq, "fo.match.eq"(eq, env) ~> r |- "fo.match"(k, bd, env, "Tm.named"(n), tgt) ~> r;
+      "FO-MATCH-PRIM". k:Nat, bd:Nat, env:MetaEnv, i:Nat, tgt:Tm, eq:Bool, r:OptMetaEnv | "tm.eq"("Tm.prim"(i), tgt) ~> eq, "fo.match.eq"(eq, env) ~> r |- "fo.match"(k, bd, env, "Tm.prim"(i), tgt) ~> r;
+      "FO-MATCH-APP-APP". k:Nat, bd:Nat, env:MetaEnv, f1:Tm, x1:Tm, f2:Tm, x2:Tm, r1:OptMetaEnv, r:OptMetaEnv | "fo.match"(k, bd, env, f1, f2) ~> r1, "fo.match.seq"(k, bd, r1, x1, x2) ~> r |- "fo.match"(k, bd, env, "Tm.app"(f1, x1), "Tm.app"(f2, x2)) ~> r;
+      "FO-MATCH-APP-DB". k:Nat, bd:Nat, env:MetaEnv, f:Tm, x:Tm, j:Nat |- "fo.match"(k, bd, env, "Tm.app"(f, x), "Tm.db"(j)) ~> "ome.none"();
+      "FO-MATCH-APP-N". k:Nat, bd:Nat, env:MetaEnv, f:Tm, x:Tm, n:Name |- "fo.match"(k, bd, env, "Tm.app"(f, x), "Tm.named"(n)) ~> "ome.none"();
+      "FO-MATCH-APP-P". k:Nat, bd:Nat, env:MetaEnv, f:Tm, x:Tm, j:Nat |- "fo.match"(k, bd, env, "Tm.app"(f, x), "Tm.prim"(j)) ~> "ome.none"();
+      "FO-MATCH-APP-L". k:Nat, bd:Nat, env:MetaEnv, f:Tm, x:Tm, a:Tp, b:Tm |- "fo.match"(k, bd, env, "Tm.app"(f, x), "Tm.lam"(a, b)) ~> "ome.none"();
+      "FO-MATCH-APP-I". k:Nat, bd:Nat, env:MetaEnv, f:Tm, x:Tm, p:Tm, q:Tm |- "fo.match"(k, bd, env, "Tm.app"(f, x), "Tm.imp"(p, q)) ~> "ome.none"();
+      "FO-MATCH-APP-F". k:Nat, bd:Nat, env:MetaEnv, f:Tm, x:Tm, a:Tp, b:Tm |- "fo.match"(k, bd, env, "Tm.app"(f, x), "Tm.all"(a, b)) ~> "ome.none"();
+      "FO-MATCH-APP-TA". k:Nat, bd:Nat, env:MetaEnv, f:Tm, x:Tm, f2:Tm, a:Tp |- "fo.match"(k, bd, env, "Tm.app"(f, x), "Tm.typeApp"(f2, a)) ~> "ome.none"();
+      "FO-MATCH-APP-TL". k:Nat, bd:Nat, env:MetaEnv, f:Tm, x:Tm, b:Tm |- "fo.match"(k, bd, env, "Tm.app"(f, x), "Tm.typeLam"(b)) ~> "ome.none"();
+      "FO-MATCH-APP-TF". k:Nat, bd:Nat, env:MetaEnv, f:Tm, x:Tm, b:Tm |- "fo.match"(k, bd, env, "Tm.app"(f, x), "Tm.typeAll"(b)) ~> "ome.none"();
+
+      "FO-MATCH-IMP-IMP". k:Nat, bd:Nat, env:MetaEnv, p1:Tm, q1:Tm, p2:Tm, q2:Tm, r1:OptMetaEnv, r:OptMetaEnv | "fo.match"(k, bd, env, p1, p2) ~> r1, "fo.match.seq"(k, bd, r1, q1, q2) ~> r |- "fo.match"(k, bd, env, "Tm.imp"(p1, q1), "Tm.imp"(p2, q2)) ~> r;
+      "FO-MATCH-IMP-DB". k:Nat, bd:Nat, env:MetaEnv, p:Tm, q:Tm, j:Nat |- "fo.match"(k, bd, env, "Tm.imp"(p, q), "Tm.db"(j)) ~> "ome.none"();
+      "FO-MATCH-IMP-N". k:Nat, bd:Nat, env:MetaEnv, p:Tm, q:Tm, n:Name |- "fo.match"(k, bd, env, "Tm.imp"(p, q), "Tm.named"(n)) ~> "ome.none"();
+      "FO-MATCH-IMP-P". k:Nat, bd:Nat, env:MetaEnv, p:Tm, q:Tm, j:Nat |- "fo.match"(k, bd, env, "Tm.imp"(p, q), "Tm.prim"(j)) ~> "ome.none"();
+      "FO-MATCH-IMP-A". k:Nat, bd:Nat, env:MetaEnv, p:Tm, q:Tm, f:Tm, x:Tm |- "fo.match"(k, bd, env, "Tm.imp"(p, q), "Tm.app"(f, x)) ~> "ome.none"();
+      "FO-MATCH-IMP-L". k:Nat, bd:Nat, env:MetaEnv, p:Tm, q:Tm, a:Tp, b:Tm |- "fo.match"(k, bd, env, "Tm.imp"(p, q), "Tm.lam"(a, b)) ~> "ome.none"();
+      "FO-MATCH-IMP-F". k:Nat, bd:Nat, env:MetaEnv, p:Tm, q:Tm, a:Tp, b:Tm |- "fo.match"(k, bd, env, "Tm.imp"(p, q), "Tm.all"(a, b)) ~> "ome.none"();
+      "FO-MATCH-IMP-TA". k:Nat, bd:Nat, env:MetaEnv, p:Tm, q:Tm, f:Tm, a:Tp |- "fo.match"(k, bd, env, "Tm.imp"(p, q), "Tm.typeApp"(f, a)) ~> "ome.none"();
+      "FO-MATCH-IMP-TL". k:Nat, bd:Nat, env:MetaEnv, p:Tm, q:Tm, b:Tm |- "fo.match"(k, bd, env, "Tm.imp"(p, q), "Tm.typeLam"(b)) ~> "ome.none"();
+      "FO-MATCH-IMP-TF". k:Nat, bd:Nat, env:MetaEnv, p:Tm, q:Tm, b:Tm |- "fo.match"(k, bd, env, "Tm.imp"(p, q), "Tm.typeAll"(b)) ~> "ome.none"();
+
+      "FO-MATCH-LAM". k:Nat, bd:Nat, env:MetaEnv, a:Tp, b:Tm, tgt:Tm |- "fo.match"(k, bd, env, "Tm.lam"(a, b), tgt) ~> "ome.none"();
+      "FO-MATCH-ALL". k:Nat, bd:Nat, env:MetaEnv, a:Tp, b:Tm, tgt:Tm |- "fo.match"(k, bd, env, "Tm.all"(a, b), tgt) ~> "ome.none"();
+      "FO-MATCH-TAPP-TAPP". k:Nat, bd:Nat, env:MetaEnv, f1:Tm, a1:Tp, f2:Tm, a2:Tp, eq:Bool, r1:OptMetaEnv, r:OptMetaEnv | "tp.eq"(a1, a2) ~> eq, "fo.match.eq"(eq, env) ~> r1, "fo.match.seq"(k, bd, r1, f1, f2) ~> r |- "fo.match"(k, bd, env, "Tm.typeApp"(f1, a1), "Tm.typeApp"(f2, a2)) ~> r;
+      "FO-MATCH-TAPP-DB". k:Nat, bd:Nat, env:MetaEnv, f:Tm, a:Tp, j:Nat |- "fo.match"(k, bd, env, "Tm.typeApp"(f, a), "Tm.db"(j)) ~> "ome.none"();
+      "FO-MATCH-TAPP-N". k:Nat, bd:Nat, env:MetaEnv, f:Tm, a:Tp, n:Name |- "fo.match"(k, bd, env, "Tm.typeApp"(f, a), "Tm.named"(n)) ~> "ome.none"();
+      "FO-MATCH-TAPP-P". k:Nat, bd:Nat, env:MetaEnv, f:Tm, a:Tp, j:Nat |- "fo.match"(k, bd, env, "Tm.typeApp"(f, a), "Tm.prim"(j)) ~> "ome.none"();
+      "FO-MATCH-TAPP-A". k:Nat, bd:Nat, env:MetaEnv, f:Tm, a:Tp, f2:Tm, x:Tm |- "fo.match"(k, bd, env, "Tm.typeApp"(f, a), "Tm.app"(f2, x)) ~> "ome.none"();
+      "FO-MATCH-TAPP-L". k:Nat, bd:Nat, env:MetaEnv, f:Tm, a:Tp, a2:Tp, b:Tm |- "fo.match"(k, bd, env, "Tm.typeApp"(f, a), "Tm.lam"(a2, b)) ~> "ome.none"();
+      "FO-MATCH-TAPP-I". k:Nat, bd:Nat, env:MetaEnv, f:Tm, a:Tp, p:Tm, q:Tm |- "fo.match"(k, bd, env, "Tm.typeApp"(f, a), "Tm.imp"(p, q)) ~> "ome.none"();
+      "FO-MATCH-TAPP-F". k:Nat, bd:Nat, env:MetaEnv, f:Tm, a:Tp, a2:Tp, b:Tm |- "fo.match"(k, bd, env, "Tm.typeApp"(f, a), "Tm.all"(a2, b)) ~> "ome.none"();
+      "FO-MATCH-TAPP-TL". k:Nat, bd:Nat, env:MetaEnv, f:Tm, a:Tp, b:Tm |- "fo.match"(k, bd, env, "Tm.typeApp"(f, a), "Tm.typeLam"(b)) ~> "ome.none"();
+      "FO-MATCH-TAPP-TF". k:Nat, bd:Nat, env:MetaEnv, f:Tm, a:Tp, b:Tm |- "fo.match"(k, bd, env, "Tm.typeApp"(f, a), "Tm.typeAll"(b)) ~> "ome.none"();
+      "FO-MATCH-TLAM". k:Nat, bd:Nat, env:MetaEnv, b:Tm, tgt:Tm |- "fo.match"(k, bd, env, "Tm.typeLam"(b), tgt) ~> "ome.none"();
+      "FO-MATCH-TALL". k:Nat, bd:Nat, env:MetaEnv, b:Tm, tgt:Tm |- "fo.match"(k, bd, env, "Tm.typeAll"(b), tgt) ~> "ome.none"();
+
+      "FO-BOUND-Z". env:MetaEnv |- "fo.all-bound"(env, "nat.z"()) ~> "bool.t"();
+      "FO-BOUND-S". env:MetaEnv, k:Nat, v:OptTm, r:Bool | "me.get"(env, k) ~> v, "fo.all-bound.step"(env, k, v) ~> r |- "fo.all-bound"(env, "nat.s"(k)) ~> r;
+      "FO-BOUND-NONE". env:MetaEnv, k:Nat |- "fo.all-bound.step"(env, k, "opt.tm.none"()) ~> "bool.f"();
+      "FO-BOUND-SOME". env:MetaEnv, k:Nat, val:Tm, r:Bool | "fo.all-bound"(env, k) ~> r |- "fo.all-bound.step"(env, k, "opt.tm.some"(val)) ~> r;
+
+      "FO-INST-PREMS-Z". env:MetaEnv, prems:TmList |- "fo.inst.prems"(env, "nat.z"(), prems) ~> prems;
+      "FO-INST-PREMS-S". env:MetaEnv, k:Nat, prems:TmList, v:OptTm, r:TmList | "me.get"(env, k) ~> v, "fo.inst.prems.step"(env, k, v, prems) ~> r |- "fo.inst.prems"(env, "nat.s"(k), prems) ~> r;
+      "FO-INST-PREMS-N". env:MetaEnv, k:Nat, prems:TmList |- "fo.inst.prems.step"(env, k, "opt.tm.none"(), prems) ~> prems;
+      "FO-INST-PREMS-V". env:MetaEnv, k:Nat, val:Tm, prems:TmList, vs:Tm, p1:TmList, r:TmList | "tm.shift"("nat.z"(), k, val) ~> vs, "tms.inst"(k, vs, prems) ~> p1, "fo.inst.prems"(env, k, p1) ~> r |- "fo.inst.prems.step"(env, k, "opt.tm.some"(val), prems) ~> r;
+
+      "FO-INST-PF-Z". env:MetaEnv, d:Pf |- "fo.inst.pf"(env, "nat.z"(), d) ~> "opt.pf.some"(d);
+      "FO-INST-PF-S". env:MetaEnv, k:Nat, d:Pf, v:OptTm, r:OptPf | "me.get"(env, k) ~> v, "fo.inst.pf.step"(env, k, v, d) ~> r |- "fo.inst.pf"(env, "nat.s"(k), d) ~> r;
+      "FO-INST-PF-N". env:MetaEnv, k:Nat, d:Pf |- "fo.inst.pf.step"(env, k, "opt.tm.none"(), d) ~> "opt.pf.none"();
+      "FO-INST-PF-V". env:MetaEnv, k:Nat, val:Tm, d:Pf, r:OptPf | "fo.inst.pf"(env, k, "Pf.termApp"(d, val)) ~> r |- "fo.inst.pf.step"(env, k, "opt.tm.some"(val), d) ~> r;
+
+      -- ── iterative deepening outer loop (deterministic steps & depth; returns remaining steps)
+      "ABY-RUN". dt:DefTrie, fs:FactList, g:Tm, ms:Nat, md:Nat, r:AbyOut | "aby.id"(dt, fs, g, "nat.s"("nat.z"()), md, ms, ms) ~> r |- "aby.run"(dt, fs, g, ms, md) ~> r;
+      "ABY-ID". dt:DefTrie, fs:FactList, g:Tm, d:Nat, md:Nat, ms:Nat, rem:Nat, sr:StepRes, r:AbyOut | "aby.prove"(dt, fs, g, d, rem) ~> sr, "aby.id.next"(dt, fs, g, d, md, ms, sr) ~> r |- "aby.id"(dt, fs, g, d, md, ms, rem) ~> r;
+      "ABY-ID-OK". dt:DefTrie, fs:FactList, g:Tm, d:Nat, md:Nat, ms:Nat, pf:Pf, rem:Nat |- "aby.id.next"(dt, fs, g, d, md, ms, "sr.ok"(pf, rem)) ~> "ao.proved"(pf, rem, d);
+      "ABY-ID-OUT". dt:DefTrie, fs:FactList, g:Tm, d:Nat, md:Nat, ms:Nat, z:Nat |- "aby.id.next"(dt, fs, g, d, md, ms, "sr.out"(z)) ~> "ao.out-steps"("nat.z"(), d);
+      "ABY-ID-FAIL". dt:DefTrie, fs:FactList, g:Tm, d:Nat, md:Nat, ms:Nat, rem:Nat, o:Cmp, r:AbyOut | "nat.cmp"(d, md) ~> o, "aby.id.cmp"(dt, fs, g, d, md, ms, rem, o) ~> r |- "aby.id.next"(dt, fs, g, d, md, ms, "sr.fail"(rem)) ~> r;
+      "ABY-ID-MORE". dt:DefTrie, fs:FactList, g:Tm, d:Nat, md:Nat, ms:Nat, rem:Nat, r:AbyOut | "aby.id"(dt, fs, g, "nat.s"(d), md, ms, rem) ~> r |- "aby.id.cmp"(dt, fs, g, d, md, ms, rem, "cmp.lt"()) ~> r;
+      "ABY-ID-DONE-EQ". dt:DefTrie, fs:FactList, g:Tm, d:Nat, md:Nat, ms:Nat, rem:Nat |- "aby.id.cmp"(dt, fs, g, d, md, ms, rem, "cmp.eq"()) ~> "ao.out-depth"(rem, d);
+      "ABY-ID-DONE-GT". dt:DefTrie, fs:FactList, g:Tm, d:Nat, md:Nat, ms:Nat, rem:Nat |- "aby.id.cmp"(dt, fs, g, d, md, ms, rem, "cmp.gt"()) ~> "ao.out-depth"(rem, d);
+
+      -- ── invertible introductions + assumption check + focused backchain ───
+      "ABY-PROVE-Z". dt:DefTrie, fs:FactList, g:Tm, d:Nat |- "aby.prove"(dt, fs, g, d, "nat.z"()) ~> "sr.out"("nat.z"());
+      "ABY-PROVE-S". dt:DefTrie, fs:FactList, g:Tm, d:Nat, rem:Nat, wg:Tm, r:StepRes | "tm.whnf"(dt, g) ~> wg, "aby.prove.wh"(dt, fs, wg, d, rem) ~> r |- "aby.prove"(dt, fs, g, d, "nat.s"(rem)) ~> r;
+
+      "ABY-WH-IMP". dt:DefTrie, fs:FactList, a:Tm, b:Tm, d:Nat, rem:Nat, fs1:FactList, sub:StepRes, r:StepRes | "facts.pfshift1"(fs) ~> fs1, "aby.prove"(dt, "facts.cons"(a, "Pf.hyp"("nat.z"()), fs1), b, d, rem) ~> sub, "aby.prove.imp"(a, sub) ~> r |- "aby.prove.wh"(dt, fs, "Tm.imp"(a, b), d, rem) ~> r;
+      "ABY-IMP-OK". a:Tm, pf:Pf, rem:Nat |- "aby.prove.imp"(a, "sr.ok"(pf, rem)) ~> "sr.ok"("Pf.proofLam"(a, pf), rem);
+      "ABY-IMP-FAIL". a:Tm, rem:Nat |- "aby.prove.imp"(a, "sr.fail"(rem)) ~> "sr.fail"(rem);
+      "ABY-IMP-OUT". a:Tm, z:Nat |- "aby.prove.imp"(a, "sr.out"(z)) ~> "sr.out"(z);
+
+      "ABY-WH-ALL". dt:DefTrie, fs:FactList, a:Tp, b:Tm, d:Nat, rem:Nat, fs1:FactList, sub:StepRes, r:StepRes | "facts.tmshift1"(fs) ~> fs1, "aby.prove"(dt, fs1, b, d, rem) ~> sub, "aby.prove.all"(a, sub) ~> r |- "aby.prove.wh"(dt, fs, "Tm.all"(a, b), d, rem) ~> r;
+      "ABY-ALL-OK". a:Tp, pf:Pf, rem:Nat |- "aby.prove.all"(a, "sr.ok"(pf, rem)) ~> "sr.ok"("Pf.termLam"(a, pf), rem);
+      "ABY-ALL-FAIL". a:Tp, rem:Nat |- "aby.prove.all"(a, "sr.fail"(rem)) ~> "sr.fail"(rem);
+      "ABY-ALL-OUT". a:Tp, z:Nat |- "aby.prove.all"(a, "sr.out"(z)) ~> "sr.out"(z);
+
+      "ABY-WH-DB". dt:DefTrie, fs:FactList, i:Nat, d:Nat, rem:Nat, hit:OptPf, r:StepRes | "facts.find"(dt, fs, "Tm.db"(i)) ~> hit, "aby.prove.atom"(dt, fs, "Tm.db"(i), d, rem, hit) ~> r |- "aby.prove.wh"(dt, fs, "Tm.db"(i), d, rem) ~> r;
+      "ABY-WH-NAMED". dt:DefTrie, fs:FactList, n:Name, d:Nat, rem:Nat, hit:OptPf, r:StepRes | "facts.find"(dt, fs, "Tm.named"(n)) ~> hit, "aby.prove.atom"(dt, fs, "Tm.named"(n), d, rem, hit) ~> r |- "aby.prove.wh"(dt, fs, "Tm.named"(n), d, rem) ~> r;
+      "ABY-WH-PRIM". dt:DefTrie, fs:FactList, i:Nat, d:Nat, rem:Nat, hit:OptPf, r:StepRes | "facts.find"(dt, fs, "Tm.prim"(i)) ~> hit, "aby.prove.atom"(dt, fs, "Tm.prim"(i), d, rem, hit) ~> r |- "aby.prove.wh"(dt, fs, "Tm.prim"(i), d, rem) ~> r;
+      "ABY-WH-APP". dt:DefTrie, fs:FactList, f:Tm, x:Tm, d:Nat, rem:Nat, hit:OptPf, r:StepRes | "facts.find"(dt, fs, "Tm.app"(f, x)) ~> hit, "aby.prove.atom"(dt, fs, "Tm.app"(f, x), d, rem, hit) ~> r |- "aby.prove.wh"(dt, fs, "Tm.app"(f, x), d, rem) ~> r;
+      "ABY-WH-TAPP". dt:DefTrie, fs:FactList, f:Tm, a:Tp, d:Nat, rem:Nat, hit:OptPf, r:StepRes | "facts.find"(dt, fs, "Tm.typeApp"(f, a)) ~> hit, "aby.prove.atom"(dt, fs, "Tm.typeApp"(f, a), d, rem, hit) ~> r |- "aby.prove.wh"(dt, fs, "Tm.typeApp"(f, a), d, rem) ~> r;
+      "ABY-WH-LAM". dt:DefTrie, fs:FactList, a:Tp, b:Tm, d:Nat, rem:Nat |- "aby.prove.wh"(dt, fs, "Tm.lam"(a, b), d, rem) ~> "sr.fail"(rem);
+      "ABY-WH-TLAM". dt:DefTrie, fs:FactList, b:Tm, d:Nat, rem:Nat |- "aby.prove.wh"(dt, fs, "Tm.typeLam"(b), d, rem) ~> "sr.fail"(rem);
+      "ABY-WH-TALL". dt:DefTrie, fs:FactList, b:Tm, d:Nat, rem:Nat |- "aby.prove.wh"(dt, fs, "Tm.typeAll"(b), d, rem) ~> "sr.fail"(rem);
+
+      "ABY-ATOM-HIT". dt:DefTrie, fs:FactList, g:Tm, d:Nat, rem:Nat, pf:Pf |- "aby.prove.atom"(dt, fs, g, d, rem, "opt.pf.some"(pf)) ~> "sr.ok"(pf, rem);
+      "ABY-ATOM-D0". dt:DefTrie, fs:FactList, g:Tm, rem:Nat |- "aby.prove.atom"(dt, fs, g, "nat.z"(), rem, "opt.pf.none"()) ~> "sr.fail"(rem);
+      "ABY-ATOM-DS". dt:DefTrie, fs:FactList, g:Tm, d1:Nat, rem:Nat, r:StepRes | "aby.try-facts"(dt, fs, fs, "nat.z"(), g, d1, rem) ~> r |- "aby.prove.atom"(dt, fs, g, "nat.s"(d1), rem, "opt.pf.none"()) ~> r;
+
+      -- ── subgoal conjunction prover ────────────────────────────────────────
+      "ABY-PALL-NIL". dt:DefTrie, fs:FactList, acc:Pf, d:Nat, rem:Nat |- "aby.prove-list"(dt, fs, "tms.nil"(), acc, d, rem) ~> "sr.ok"(acc, rem);
+      "ABY-PALL-CONS". dt:DefTrie, fs:FactList, p:Tm, rest:TmList, acc:Pf, d:Nat, rem:Nat, sr:StepRes, r:StepRes | "aby.prove"(dt, fs, p, d, rem) ~> sr, "aby.prove-list.next"(dt, fs, rest, acc, d, sr) ~> r |- "aby.prove-list"(dt, fs, "tms.cons"(p, rest), acc, d, rem) ~> r;
+      "ABY-PALL-OK". dt:DefTrie, fs:FactList, rest:TmList, acc:Pf, d:Nat, sub:Pf, rem:Nat, r:StepRes | "aby.prove-list"(dt, fs, rest, "Pf.proofApp"(acc, sub), d, rem) ~> r |- "aby.prove-list.next"(dt, fs, rest, acc, d, "sr.ok"(sub, rem)) ~> r;
+      "ABY-PALL-FAIL". dt:DefTrie, fs:FactList, rest:TmList, acc:Pf, d:Nat, rem:Nat |- "aby.prove-list.next"(dt, fs, rest, acc, d, "sr.fail"(rem)) ~> "sr.fail"(rem);
+      "ABY-PALL-OUT". dt:DefTrie, fs:FactList, rest:TmList, acc:Pf, d:Nat, z:Nat |- "aby.prove-list.next"(dt, fs, rest, acc, d, "sr.out"(z)) ~> "sr.out"(z);
+
+      -- ── scan available facts ──────────────────────────────────────────────
+      "ABY-TF-NIL". dt:DefTrie, all:FactList, idx:Nat, g:Tm, d:Nat, rem:Nat |- "aby.try-facts"(dt, all, "facts.nil"(), idx, g, d, rem) ~> "sr.fail"(rem);
+      "ABY-TF-CONS". dt:DefTrie, all:FactList, hp:Tm, hd:Pf, rest:FactList, idx:Nat, g:Tm, d:Nat, rem:Nat, whp:Tm, sr:StepRes, r:StepRes | "tm.whnf"(dt, hp) ~> whp, "aby.try-one"(dt, all, idx, whp, hd, g, d, rem) ~> sr, "aby.try-facts.next"(dt, all, rest, "nat.s"(idx), g, d, sr) ~> r |- "aby.try-facts"(dt, all, "facts.cons"(hp, hd, rest), idx, g, d, rem) ~> r;
+      "ABY-TF-OK". dt:DefTrie, all:FactList, rest:FactList, idx:Nat, g:Tm, d:Nat, pf:Pf, rem:Nat |- "aby.try-facts.next"(dt, all, rest, idx, g, d, "sr.ok"(pf, rem)) ~> "sr.ok"(pf, rem);
+      "ABY-TF-OUT". dt:DefTrie, all:FactList, rest:FactList, idx:Nat, g:Tm, d:Nat, z:Nat |- "aby.try-facts.next"(dt, all, rest, idx, g, d, "sr.out"(z)) ~> "sr.out"(z);
+      "ABY-TF-FAIL". dt:DefTrie, all:FactList, rest:FactList, idx:Nat, g:Tm, d:Nat, rem:Nat, r:StepRes | "aby.try-facts"(dt, all, rest, idx, g, d, rem) ~> r |- "aby.try-facts.next"(dt, all, rest, idx, g, d, "sr.fail"(rem)) ~> r;
+
+      -- ── dispatch one fact: Form 1 (implication chain), Form 2/3/4 (forall)
+      "ABY-ONE-IMP". dt:DefTrie, all:FactList, idx:Nat, p:Tm, q:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat, ch:ImpChain, r:StepRes | "imp.split"(dt, "tms.nil"(), "Tm.imp"(p, q)) ~> ch, "aby.try-imp"(dt, all, hd, ch, g, d, rem) ~> r |- "aby.try-one"(dt, all, idx, "Tm.imp"(p, q), hd, g, d, rem) ~> r;
+      "ABY-ONE-ALL". dt:DefTrie, all:FactList, idx:Nat, a:Tp, b:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat, r:StepRes | "aby.try-all"(dt, all, idx, a, b, hd, g, d, rem) ~> r |- "aby.try-one"(dt, all, idx, "Tm.all"(a, b), hd, g, d, rem) ~> r;
+      "ABY-ONE-DB". dt:DefTrie, all:FactList, idx:Nat, i:Nat, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-one"(dt, all, idx, "Tm.db"(i), hd, g, d, rem) ~> "sr.fail"(rem);
+      "ABY-ONE-NAMED". dt:DefTrie, all:FactList, idx:Nat, n:Name, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-one"(dt, all, idx, "Tm.named"(n), hd, g, d, rem) ~> "sr.fail"(rem);
+      "ABY-ONE-PRIM". dt:DefTrie, all:FactList, idx:Nat, i:Nat, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-one"(dt, all, idx, "Tm.prim"(i), hd, g, d, rem) ~> "sr.fail"(rem);
+      "ABY-ONE-APP". dt:DefTrie, all:FactList, idx:Nat, f:Tm, x:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-one"(dt, all, idx, "Tm.app"(f, x), hd, g, d, rem) ~> "sr.fail"(rem);
+      "ABY-ONE-LAM". dt:DefTrie, all:FactList, idx:Nat, a:Tp, b:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-one"(dt, all, idx, "Tm.lam"(a, b), hd, g, d, rem) ~> "sr.fail"(rem);
+      "ABY-ONE-TAPP". dt:DefTrie, all:FactList, idx:Nat, f:Tm, a:Tp, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-one"(dt, all, idx, "Tm.typeApp"(f, a), hd, g, d, rem) ~> "sr.fail"(rem);
+      "ABY-ONE-TLAM". dt:DefTrie, all:FactList, idx:Nat, b:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-one"(dt, all, idx, "Tm.typeLam"(b), hd, g, d, rem) ~> "sr.fail"(rem);
+      "ABY-ONE-TALL". dt:DefTrie, all:FactList, idx:Nat, b:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-one"(dt, all, idx, "Tm.typeAll"(b), hd, g, d, rem) ~> "sr.fail"(rem);
+
+      -- Form 1: rigid implication backchaining + ex falso quodlibet (P1 -> ... -> False)
+      "ABY-IMP-CHAIN". dt:DefTrie, all:FactList, hd:Pf, prems:TmList, concl:Tm, g:Tm, d:Nat, rem:Nat, eq:Bool, r:StepRes | "tm.eq"(concl, g) ~> eq, "aby.try-imp.eq"(dt, all, hd, prems, concl, eq, g, d, rem) ~> r |- "aby.try-imp"(dt, all, hd, "imp.chain"(prems, concl), g, d, rem) ~> r;
+      "ABY-IMP-EQ-T". dt:DefTrie, all:FactList, hd:Pf, prems:TmList, concl:Tm, g:Tm, d:Nat, rem:Nat, r:StepRes | "aby.prove-list"(dt, all, prems, hd, d, rem) ~> r |- "aby.try-imp.eq"(dt, all, hd, prems, concl, "bool.t"(), g, d, rem) ~> r;
+      "ABY-IMP-EQ-F-EFQ". dt:DefTrie, all:FactList, hd:Pf, prems:TmList, g:Tm, d:Nat, rem:Nat, r:StepRes | "aby.try-imp.efq"(dt, all, hd, prems, g, d, rem) ~> r |- "aby.try-imp.eq"(dt, all, hd, prems, "Tm.all"("Tp.prop"(), "Tm.db"("nat.z"())), "bool.f"(), g, d, rem) ~> r;
+      "ABY-IMP-EQ-F-DB". dt:DefTrie, all:FactList, hd:Pf, prems:TmList, i:Nat, g:Tm, d:Nat, rem:Nat |- "aby.try-imp.eq"(dt, all, hd, prems, "Tm.db"(i), "bool.f"(), g, d, rem) ~> "sr.fail"(rem);
+      "ABY-IMP-EQ-F-NAMED". dt:DefTrie, all:FactList, hd:Pf, prems:TmList, n:Name, g:Tm, d:Nat, rem:Nat |- "aby.try-imp.eq"(dt, all, hd, prems, "Tm.named"(n), "bool.f"(), g, d, rem) ~> "sr.fail"(rem);
+      "ABY-IMP-EQ-F-PRIM". dt:DefTrie, all:FactList, hd:Pf, prems:TmList, i:Nat, g:Tm, d:Nat, rem:Nat |- "aby.try-imp.eq"(dt, all, hd, prems, "Tm.prim"(i), "bool.f"(), g, d, rem) ~> "sr.fail"(rem);
+      "ABY-IMP-EQ-F-APP". dt:DefTrie, all:FactList, hd:Pf, prems:TmList, f:Tm, x:Tm, g:Tm, d:Nat, rem:Nat |- "aby.try-imp.eq"(dt, all, hd, prems, "Tm.app"(f, x), "bool.f"(), g, d, rem) ~> "sr.fail"(rem);
+      "ABY-IMP-EQ-F-LAM". dt:DefTrie, all:FactList, hd:Pf, prems:TmList, a:Tp, b:Tm, g:Tm, d:Nat, rem:Nat |- "aby.try-imp.eq"(dt, all, hd, prems, "Tm.lam"(a, b), "bool.f"(), g, d, rem) ~> "sr.fail"(rem);
+      "ABY-IMP-EQ-F-IMP". dt:DefTrie, all:FactList, hd:Pf, prems:TmList, p:Tm, q:Tm, g:Tm, d:Nat, rem:Nat |- "aby.try-imp.eq"(dt, all, hd, prems, "Tm.imp"(p, q), "bool.f"(), g, d, rem) ~> "sr.fail"(rem);
+      "ABY-IMP-EQ-F-TAPP". dt:DefTrie, all:FactList, hd:Pf, prems:TmList, f:Tm, a:Tp, g:Tm, d:Nat, rem:Nat |- "aby.try-imp.eq"(dt, all, hd, prems, "Tm.typeApp"(f, a), "bool.f"(), g, d, rem) ~> "sr.fail"(rem);
+      "ABY-IMP-EQ-F-TLAM". dt:DefTrie, all:FactList, hd:Pf, prems:TmList, b:Tm, g:Tm, d:Nat, rem:Nat |- "aby.try-imp.eq"(dt, all, hd, prems, "Tm.typeLam"(b), "bool.f"(), g, d, rem) ~> "sr.fail"(rem);
+      "ABY-IMP-EQ-F-TALL". dt:DefTrie, all:FactList, hd:Pf, prems:TmList, b:Tm, g:Tm, d:Nat, rem:Nat |- "aby.try-imp.eq"(dt, all, hd, prems, "Tm.typeAll"(b), "bool.f"(), g, d, rem) ~> "sr.fail"(rem);
+      "ABY-IMP-EQ-F-ALL-V". dt:DefTrie, all:FactList, hd:Pf, prems:TmList, i:Nat, b:Tm, g:Tm, d:Nat, rem:Nat |- "aby.try-imp.eq"(dt, all, hd, prems, "Tm.all"("Tp.var"(i), b), "bool.f"(), g, d, rem) ~> "sr.fail"(rem);
+      "ABY-IMP-EQ-F-ALL-B". dt:DefTrie, all:FactList, hd:Pf, prems:TmList, i:Nat, b:Tm, g:Tm, d:Nat, rem:Nat |- "aby.try-imp.eq"(dt, all, hd, prems, "Tm.all"("Tp.base"(i), b), "bool.f"(), g, d, rem) ~> "sr.fail"(rem);
+      "ABY-IMP-EQ-F-ALL-AR". dt:DefTrie, all:FactList, hd:Pf, prems:TmList, a1:Tp, a2:Tp, b:Tm, g:Tm, d:Nat, rem:Nat |- "aby.try-imp.eq"(dt, all, hd, prems, "Tm.all"("Tp.arr"(a1, a2), b), "bool.f"(), g, d, rem) ~> "sr.fail"(rem);
+      "ABY-IMP-EQ-F-ALL-AL". dt:DefTrie, all:FactList, hd:Pf, prems:TmList, a1:Tp, b:Tm, g:Tm, d:Nat, rem:Nat |- "aby.try-imp.eq"(dt, all, hd, prems, "Tm.all"("Tp.all"(a1), b), "bool.f"(), g, d, rem) ~> "sr.fail"(rem);
+      "ABY-IMP-EQ-F-ALL-PS". dt:DefTrie, all:FactList, hd:Pf, prems:TmList, i:Nat, g:Tm, d:Nat, rem:Nat |- "aby.try-imp.eq"(dt, all, hd, prems, "Tm.all"("Tp.prop"(), "Tm.db"("nat.s"(i))), "bool.f"(), g, d, rem) ~> "sr.fail"(rem);
+      "ABY-IMP-EQ-F-ALL-PN". dt:DefTrie, all:FactList, hd:Pf, prems:TmList, n:Name, g:Tm, d:Nat, rem:Nat |- "aby.try-imp.eq"(dt, all, hd, prems, "Tm.all"("Tp.prop"(), "Tm.named"(n)), "bool.f"(), g, d, rem) ~> "sr.fail"(rem);
+      "ABY-IMP-EQ-F-ALL-PP". dt:DefTrie, all:FactList, hd:Pf, prems:TmList, i:Nat, g:Tm, d:Nat, rem:Nat |- "aby.try-imp.eq"(dt, all, hd, prems, "Tm.all"("Tp.prop"(), "Tm.prim"(i)), "bool.f"(), g, d, rem) ~> "sr.fail"(rem);
+      "ABY-IMP-EQ-F-ALL-PA". dt:DefTrie, all:FactList, hd:Pf, prems:TmList, f:Tm, x:Tm, g:Tm, d:Nat, rem:Nat |- "aby.try-imp.eq"(dt, all, hd, prems, "Tm.all"("Tp.prop"(), "Tm.app"(f, x)), "bool.f"(), g, d, rem) ~> "sr.fail"(rem);
+      "ABY-IMP-EQ-F-ALL-PL". dt:DefTrie, all:FactList, hd:Pf, prems:TmList, a:Tp, b:Tm, g:Tm, d:Nat, rem:Nat |- "aby.try-imp.eq"(dt, all, hd, prems, "Tm.all"("Tp.prop"(), "Tm.lam"(a, b)), "bool.f"(), g, d, rem) ~> "sr.fail"(rem);
+      "ABY-IMP-EQ-F-ALL-PI". dt:DefTrie, all:FactList, hd:Pf, prems:TmList, p:Tm, q:Tm, g:Tm, d:Nat, rem:Nat |- "aby.try-imp.eq"(dt, all, hd, prems, "Tm.all"("Tp.prop"(), "Tm.imp"(p, q)), "bool.f"(), g, d, rem) ~> "sr.fail"(rem);
+      "ABY-IMP-EQ-F-ALL-PF". dt:DefTrie, all:FactList, hd:Pf, prems:TmList, a:Tp, b:Tm, g:Tm, d:Nat, rem:Nat |- "aby.try-imp.eq"(dt, all, hd, prems, "Tm.all"("Tp.prop"(), "Tm.all"(a, b)), "bool.f"(), g, d, rem) ~> "sr.fail"(rem);
+      "ABY-IMP-EQ-F-ALL-PTA". dt:DefTrie, all:FactList, hd:Pf, prems:TmList, f:Tm, a:Tp, g:Tm, d:Nat, rem:Nat |- "aby.try-imp.eq"(dt, all, hd, prems, "Tm.all"("Tp.prop"(), "Tm.typeApp"(f, a)), "bool.f"(), g, d, rem) ~> "sr.fail"(rem);
+      "ABY-IMP-EQ-F-ALL-PTL". dt:DefTrie, all:FactList, hd:Pf, prems:TmList, b:Tm, g:Tm, d:Nat, rem:Nat |- "aby.try-imp.eq"(dt, all, hd, prems, "Tm.all"("Tp.prop"(), "Tm.typeLam"(b)), "bool.f"(), g, d, rem) ~> "sr.fail"(rem);
+      "ABY-IMP-EQ-F-ALL-PTF". dt:DefTrie, all:FactList, hd:Pf, prems:TmList, b:Tm, g:Tm, d:Nat, rem:Nat |- "aby.try-imp.eq"(dt, all, hd, prems, "Tm.all"("Tp.prop"(), "Tm.typeAll"(b)), "bool.f"(), g, d, rem) ~> "sr.fail"(rem);
+
+      "ABY-EFQ". dt:DefTrie, all:FactList, hd:Pf, prems:TmList, g:Tm, d:Nat, rem:Nat, sr:StepRes, r:StepRes | "aby.prove-list"(dt, all, prems, hd, d, rem) ~> sr, "aby.try-imp.efq.wrap"(g, sr) ~> r |- "aby.try-imp.efq"(dt, all, hd, prems, g, d, rem) ~> r;
+      "ABY-EFQ-OK". g:Tm, pf:Pf, rem:Nat |- "aby.try-imp.efq.wrap"(g, "sr.ok"(pf, rem)) ~> "sr.ok"("Pf.termApp"(pf, g), rem);
+      "ABY-EFQ-FAIL". g:Tm, rem:Nat |- "aby.try-imp.efq.wrap"(g, "sr.fail"(rem)) ~> "sr.fail"(rem);
+      "ABY-EFQ-OUT". g:Tm, z:Nat |- "aby.try-imp.efq.wrap"(g, "sr.out"(z)) ~> "sr.out"(z);
+
+      -- Form 2 (impredicative prop), Form 3 (HO predicate Q a1 / Q a1 a2), Form 4 (FO multi-binder)
+      "ABY-ALL-DISPATCH". dt:DefTrie, all:FactList, idx:Nat, atp:Tp, body:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat, prems:TmList, concl:Tm, hos:HoSpine, sr:StepRes, r:StepRes | "imp.split"(dt, "tms.nil"(), body) ~> "imp.chain"(prems, concl), "ho.classify"(concl) ~> hos, "aby.try-all.ho"(dt, all, idx, atp, body, prems, hos, hd, g, d, rem) ~> sr, "aby.try-all.fallback"(dt, all, "Tm.all"(atp, body), hd, g, d, sr) ~> r |- "aby.try-all"(dt, all, idx, atp, body, hd, g, d, rem) ~> r;
+
+      -- Form 2: forall p:prop, P1 -> ... -> p (and, or, iff, False, impredicative connectives)
+      "ABY-HO-P0-PROP". dt:DefTrie, all:FactList, idx:Nat, body:Tm, prems:TmList, hd:Pf, g:Tm, d:Nat, rem:Nat, iprems:TmList, all1:FactList, r:StepRes | "tms.inst"("nat.z"(), g, prems) ~> iprems, "facts.drop"(idx, all) ~> all1, "aby.prove-list"(dt, all1, iprems, "Pf.termApp"(hd, g), d, rem) ~> r |- "aby.try-all.ho"(dt, all, idx, "Tp.prop"(), body, prems, "hos.p0"(), hd, g, d, rem) ~> r;
+      "ABY-HO-P0-V". dt:DefTrie, all:FactList, idx:Nat, i:Nat, body:Tm, prems:TmList, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-all.ho"(dt, all, idx, "Tp.var"(i), body, prems, "hos.p0"(), hd, g, d, rem) ~> "sr.fail"(rem);
+      "ABY-HO-P0-B". dt:DefTrie, all:FactList, idx:Nat, i:Nat, body:Tm, prems:TmList, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-all.ho"(dt, all, idx, "Tp.base"(i), body, prems, "hos.p0"(), hd, g, d, rem) ~> "sr.fail"(rem);
+      "ABY-HO-P0-AR". dt:DefTrie, all:FactList, idx:Nat, t1:Tp, t2:Tp, body:Tm, prems:TmList, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-all.ho"(dt, all, idx, "Tp.arr"(t1, t2), body, prems, "hos.p0"(), hd, g, d, rem) ~> "sr.fail"(rem);
+      "ABY-HO-P0-AL". dt:DefTrie, all:FactList, idx:Nat, t1:Tp, body:Tm, prems:TmList, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-all.ho"(dt, all, idx, "Tp.all"(t1), body, prems, "hos.p0"(), hd, g, d, rem) ~> "sr.fail"(rem);
+
+      -- Form 3a: unary predicate quantification forall P : T1 -> prop, ... -> P a1
+      "ABY-HO-P1-OK". dt:DefTrie, all:FactList, idx:Nat, t1:Tp, body:Tm, prems:TmList, a1:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat, g1:Tm, a1s:Tm, abs1:Tm, nt:Bool, r:StepRes | "tm.shift"("nat.z"(), "nat.s"("nat.z"()), g) ~> g1, "tm.shift"("nat.z"(), "nat.s"("nat.z"()), a1) ~> a1s, "tm.abstract"(a1s, "nat.z"(), g1) ~> abs1, "tm.free"("nat.z"(), abs1) ~> nt, "aby.try-all.p2.try"(dt, all, "Tm.lam"(t1, abs1), nt, prems, hd, d, rem) ~> r |- "aby.try-all.ho"(dt, all, idx, "Tp.arr"(t1, "Tp.prop"()), body, prems, "hos.p1"(a1), hd, g, d, rem) ~> r;
+      "ABY-HO-P1-V". dt:DefTrie, all:FactList, idx:Nat, i:Nat, body:Tm, prems:TmList, a1:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-all.ho"(dt, all, idx, "Tp.var"(i), body, prems, "hos.p1"(a1), hd, g, d, rem) ~> "sr.fail"(rem);
+      "ABY-HO-P1-P". dt:DefTrie, all:FactList, idx:Nat, body:Tm, prems:TmList, a1:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-all.ho"(dt, all, idx, "Tp.prop"(), body, prems, "hos.p1"(a1), hd, g, d, rem) ~> "sr.fail"(rem);
+      "ABY-HO-P1-B". dt:DefTrie, all:FactList, idx:Nat, i:Nat, body:Tm, prems:TmList, a1:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-all.ho"(dt, all, idx, "Tp.base"(i), body, prems, "hos.p1"(a1), hd, g, d, rem) ~> "sr.fail"(rem);
+      "ABY-HO-P1-AL". dt:DefTrie, all:FactList, idx:Nat, t1:Tp, body:Tm, prems:TmList, a1:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-all.ho"(dt, all, idx, "Tp.all"(t1), body, prems, "hos.p1"(a1), hd, g, d, rem) ~> "sr.fail"(rem);
+      "ABY-HO-P1-AV". dt:DefTrie, all:FactList, idx:Nat, t1:Tp, i:Nat, body:Tm, prems:TmList, a1:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-all.ho"(dt, all, idx, "Tp.arr"(t1, "Tp.var"(i)), body, prems, "hos.p1"(a1), hd, g, d, rem) ~> "sr.fail"(rem);
+      "ABY-HO-P1-AB". dt:DefTrie, all:FactList, idx:Nat, t1:Tp, i:Nat, body:Tm, prems:TmList, a1:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-all.ho"(dt, all, idx, "Tp.arr"(t1, "Tp.base"(i)), body, prems, "hos.p1"(a1), hd, g, d, rem) ~> "sr.fail"(rem);
+      "ABY-HO-P1-AA". dt:DefTrie, all:FactList, idx:Nat, t1:Tp, t2:Tp, t3:Tp, body:Tm, prems:TmList, a1:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-all.ho"(dt, all, idx, "Tp.arr"(t1, "Tp.arr"(t2, t3)), body, prems, "hos.p1"(a1), hd, g, d, rem) ~> "sr.fail"(rem);
+      "ABY-HO-P1-AAL". dt:DefTrie, all:FactList, idx:Nat, t1:Tp, t2:Tp, body:Tm, prems:TmList, a1:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-all.ho"(dt, all, idx, "Tp.arr"(t1, "Tp.all"(t2)), body, prems, "hos.p1"(a1), hd, g, d, rem) ~> "sr.fail"(rem);
+
+      -- Form 3b: binary predicate quantification forall Q : T1 -> T2 -> prop, ... -> Q a1 a2
+      "ABY-HO-P2-OK". dt:DefTrie, all:FactList, idx:Nat, t1:Tp, t2:Tp, body:Tm, prems:TmList, a1:Tm, a2:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat, r:StepRes | "aby.try-all.p2"(dt, all, t1, t2, prems, a1, a2, hd, g, d, rem) ~> r |- "aby.try-all.ho"(dt, all, idx, "Tp.arr"(t1, "Tp.arr"(t2, "Tp.prop"())), body, prems, "hos.p2"(a1, a2), hd, g, d, rem) ~> r;
+      "ABY-HO-P2-V". dt:DefTrie, all:FactList, idx:Nat, i:Nat, body:Tm, prems:TmList, a1:Tm, a2:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-all.ho"(dt, all, idx, "Tp.var"(i), body, prems, "hos.p2"(a1, a2), hd, g, d, rem) ~> "sr.fail"(rem);
+      "ABY-HO-P2-P". dt:DefTrie, all:FactList, idx:Nat, body:Tm, prems:TmList, a1:Tm, a2:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-all.ho"(dt, all, idx, "Tp.prop"(), body, prems, "hos.p2"(a1, a2), hd, g, d, rem) ~> "sr.fail"(rem);
+      "ABY-HO-P2-B". dt:DefTrie, all:FactList, idx:Nat, i:Nat, body:Tm, prems:TmList, a1:Tm, a2:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-all.ho"(dt, all, idx, "Tp.base"(i), body, prems, "hos.p2"(a1, a2), hd, g, d, rem) ~> "sr.fail"(rem);
+      "ABY-HO-P2-AL". dt:DefTrie, all:FactList, idx:Nat, t1:Tp, body:Tm, prems:TmList, a1:Tm, a2:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-all.ho"(dt, all, idx, "Tp.all"(t1), body, prems, "hos.p2"(a1, a2), hd, g, d, rem) ~> "sr.fail"(rem);
+      "ABY-HO-P2-AV". dt:DefTrie, all:FactList, idx:Nat, t1:Tp, i:Nat, body:Tm, prems:TmList, a1:Tm, a2:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-all.ho"(dt, all, idx, "Tp.arr"(t1, "Tp.var"(i)), body, prems, "hos.p2"(a1, a2), hd, g, d, rem) ~> "sr.fail"(rem);
+      "ABY-HO-P2-AP". dt:DefTrie, all:FactList, idx:Nat, t1:Tp, body:Tm, prems:TmList, a1:Tm, a2:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-all.ho"(dt, all, idx, "Tp.arr"(t1, "Tp.prop"()), body, prems, "hos.p2"(a1, a2), hd, g, d, rem) ~> "sr.fail"(rem);
+      "ABY-HO-P2-AB". dt:DefTrie, all:FactList, idx:Nat, t1:Tp, i:Nat, body:Tm, prems:TmList, a1:Tm, a2:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-all.ho"(dt, all, idx, "Tp.arr"(t1, "Tp.base"(i)), body, prems, "hos.p2"(a1, a2), hd, g, d, rem) ~> "sr.fail"(rem);
+      "ABY-HO-P2-AAL". dt:DefTrie, all:FactList, idx:Nat, t1:Tp, t2:Tp, body:Tm, prems:TmList, a1:Tm, a2:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-all.ho"(dt, all, idx, "Tp.arr"(t1, "Tp.all"(t2)), body, prems, "hos.p2"(a1, a2), hd, g, d, rem) ~> "sr.fail"(rem);
+      "ABY-HO-P2-AAV". dt:DefTrie, all:FactList, idx:Nat, t1:Tp, t2:Tp, i:Nat, body:Tm, prems:TmList, a1:Tm, a2:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-all.ho"(dt, all, idx, "Tp.arr"(t1, "Tp.arr"(t2, "Tp.var"(i))), body, prems, "hos.p2"(a1, a2), hd, g, d, rem) ~> "sr.fail"(rem);
+      "ABY-HO-P2-AAB". dt:DefTrie, all:FactList, idx:Nat, t1:Tp, t2:Tp, i:Nat, body:Tm, prems:TmList, a1:Tm, a2:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-all.ho"(dt, all, idx, "Tp.arr"(t1, "Tp.arr"(t2, "Tp.base"(i))), body, prems, "hos.p2"(a1, a2), hd, g, d, rem) ~> "sr.fail"(rem);
+      "ABY-HO-P2-AAA". dt:DefTrie, all:FactList, idx:Nat, t1:Tp, t2:Tp, t3:Tp, t4:Tp, body:Tm, prems:TmList, a1:Tm, a2:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-all.ho"(dt, all, idx, "Tp.arr"(t1, "Tp.arr"(t2, "Tp.arr"(t3, t4))), body, prems, "hos.p2"(a1, a2), hd, g, d, rem) ~> "sr.fail"(rem);
+      "ABY-HO-P2-AAAL". dt:DefTrie, all:FactList, idx:Nat, t1:Tp, t2:Tp, t3:Tp, body:Tm, prems:TmList, a1:Tm, a2:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-all.ho"(dt, all, idx, "Tp.arr"(t1, "Tp.arr"(t2, "Tp.all"(t3))), body, prems, "hos.p2"(a1, a2), hd, g, d, rem) ~> "sr.fail"(rem);
+
+      "ABY-HO-NONE". dt:DefTrie, all:FactList, idx:Nat, atp:Tp, body:Tm, prems:TmList, hd:Pf, g:Tm, d:Nat, rem:Nat |- "aby.try-all.ho"(dt, all, idx, atp, body, prems, "hos.none"(), hd, g, d, rem) ~> "sr.fail"(rem);
+
+      -- 3 Miller-pattern abstractions for Q a1 a2: (both a1&a2), (a1 only), (a2 only)
+      "ABY-P2-TRY-ALL". dt:DefTrie, all:FactList, t1:Tp, t2:Tp, prems:TmList, a1:Tm, a2:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat, g2:Tm, a1s:Tm, a2s:Tm, ab1:Tm, ab12:Tm, ab2:Tm, f12a:Bool, f12b:Bool, nt12:Bool, nt1:Bool, nt2:Bool, r1:StepRes, r2:StepRes, r3:StepRes |
+        "tm.shift"("nat.z"(), "nat.s"("nat.s"("nat.z"())), g) ~> g2,
+        "tm.shift"("nat.z"(), "nat.s"("nat.s"("nat.z"())), a1) ~> a1s,
+        "tm.shift"("nat.z"(), "nat.s"("nat.s"("nat.z"())), a2) ~> a2s,
+        "tm.abstract"(a1s, "nat.s"("nat.z"()), g2) ~> ab1,
+        "tm.abstract"(a2s, "nat.z"(), ab1) ~> ab12,
+        "tm.abstract"(a2s, "nat.z"(), g2) ~> ab2,
+        "tm.free"("nat.s"("nat.z"()), ab12) ~> f12a,
+        "tm.free"("nat.z"(), ab12) ~> f12b,
+        "bool.and"(f12a, f12b) ~> nt12,
+        "tm.free"("nat.s"("nat.z"()), ab1) ~> nt1,
+        "tm.free"("nat.z"(), ab2) ~> nt2,
+        "aby.try-all.p2.try"(dt, all, "Tm.lam"(t1, "Tm.lam"(t2, ab12)), nt12, prems, hd, d, rem) ~> r1,
+        "aby.try-all.p2.seq"(dt, all, "Tm.lam"(t1, "Tm.lam"(t2, ab1)), nt1, prems, hd, d, r1) ~> r2,
+        "aby.try-all.p2.seq"(dt, all, "Tm.lam"(t1, "Tm.lam"(t2, ab2)), nt2, prems, hd, d, r2) ~> r3
+        |- "aby.try-all.p2"(dt, all, t1, t2, prems, a1, a2, hd, g, d, rem) ~> r3;
+
+      "ABY-P2-TRY-F". dt:DefTrie, all:FactList, qcand:Tm, prems:TmList, hd:Pf, d:Nat, rem:Nat |- "aby.try-all.p2.try"(dt, all, qcand, "bool.f"(), prems, hd, d, rem) ~> "sr.fail"(rem);
+      "ABY-P2-TRY-T". dt:DefTrie, all:FactList, qcand:Tm, prems:TmList, hd:Pf, d:Nat, rem:Nat, iprems:TmList, r:StepRes | "tms.inst"("nat.z"(), qcand, prems) ~> iprems, "aby.prove-list"(dt, all, iprems, "Pf.termApp"(hd, qcand), d, rem) ~> r |- "aby.try-all.p2.try"(dt, all, qcand, "bool.t"(), prems, hd, d, rem) ~> r;
+      "ABY-P2-SEQ-OK". dt:DefTrie, all:FactList, qcand:Tm, nt:Bool, prems:TmList, hd:Pf, d:Nat, pf:Pf, rem:Nat |- "aby.try-all.p2.seq"(dt, all, qcand, nt, prems, hd, d, "sr.ok"(pf, rem)) ~> "sr.ok"(pf, rem);
+      "ABY-P2-SEQ-OUT". dt:DefTrie, all:FactList, qcand:Tm, nt:Bool, prems:TmList, hd:Pf, d:Nat, z:Nat |- "aby.try-all.p2.seq"(dt, all, qcand, nt, prems, hd, d, "sr.out"(z)) ~> "sr.out"(z);
+      "ABY-P2-SEQ-FAIL". dt:DefTrie, all:FactList, qcand:Tm, nt:Bool, prems:TmList, hd:Pf, d:Nat, rem:Nat, r:StepRes | "aby.try-all.p2.try"(dt, all, qcand, nt, prems, hd, d, rem) ~> r |- "aby.try-all.p2.seq"(dt, all, qcand, nt, prems, hd, d, "sr.fail"(rem)) ~> r;
+
+      -- Form 4 fallback: first-order multi-binder matching when HO didn't close the goal
+      "ABY-FB-OK". dt:DefTrie, all:FactList, full:Tm, hd:Pf, g:Tm, d:Nat, pf:Pf, rem:Nat |- "aby.try-all.fallback"(dt, all, full, hd, g, d, "sr.ok"(pf, rem)) ~> "sr.ok"(pf, rem);
+      "ABY-FB-OUT". dt:DefTrie, all:FactList, full:Tm, hd:Pf, g:Tm, d:Nat, z:Nat |- "aby.try-all.fallback"(dt, all, full, hd, g, d, "sr.out"(z)) ~> "sr.out"(z);
+      "ABY-FB-FAIL". dt:DefTrie, all:FactList, full:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat, fh:FoHead, r:StepRes | "fo.strip"(dt, "nat.z"(), full) ~> fh, "aby.try-fo"(dt, all, fh, hd, g, d, rem) ~> r |- "aby.try-all.fallback"(dt, all, full, hd, g, d, "sr.fail"(rem)) ~> r;
+
+      "ABY-FO". dt:DefTrie, all:FactList, k:Nat, prems:TmList, concl:Tm, hd:Pf, g:Tm, d:Nat, rem:Nat, ome:OptMetaEnv, r:StepRes | "fo.match"(k, "nat.z"(), "me.nil"(), concl, g) ~> ome, "aby.try-fo.matched"(dt, all, k, prems, hd, ome, d, rem) ~> r |- "aby.try-fo"(dt, all, "fo.head"(k, prems, concl), hd, g, d, rem) ~> r;
+      "ABY-FO-M-N". dt:DefTrie, all:FactList, k:Nat, prems:TmList, hd:Pf, d:Nat, rem:Nat |- "aby.try-fo.matched"(dt, all, k, prems, hd, "ome.none"(), d, rem) ~> "sr.fail"(rem);
+      "ABY-FO-M-S". dt:DefTrie, all:FactList, k:Nat, prems:TmList, hd:Pf, env:MetaEnv, d:Nat, rem:Nat, ok:Bool, r:StepRes | "fo.all-bound"(env, k) ~> ok, "aby.try-fo.bound"(dt, all, k, prems, hd, env, ok, d, rem) ~> r |- "aby.try-fo.matched"(dt, all, k, prems, hd, "ome.some"(env), d, rem) ~> r;
+      "ABY-FO-B-F". dt:DefTrie, all:FactList, k:Nat, prems:TmList, hd:Pf, env:MetaEnv, d:Nat, rem:Nat |- "aby.try-fo.bound"(dt, all, k, prems, hd, env, "bool.f"(), d, rem) ~> "sr.fail"(rem);
+      "ABY-FO-B-T". dt:DefTrie, all:FactList, k:Nat, prems:TmList, hd:Pf, env:MetaEnv, d:Nat, rem:Nat, iprems:TmList, ipf:OptPf, r:StepRes | "fo.inst.prems"(env, k, prems) ~> iprems, "fo.inst.pf"(env, k, hd) ~> ipf, "aby.try-fo.pf"(dt, all, iprems, ipf, d, rem) ~> r |- "aby.try-fo.bound"(dt, all, k, prems, hd, env, "bool.t"(), d, rem) ~> r;
+      "ABY-FO-PF-N". dt:DefTrie, all:FactList, prems:TmList, d:Nat, rem:Nat |- "aby.try-fo.pf"(dt, all, prems, "opt.pf.none"(), d, rem) ~> "sr.fail"(rem);
+      "ABY-FO-PF-S". dt:DefTrie, all:FactList, prems:TmList, pf:Pf, d:Nat, rem:Nat, r:StepRes | "aby.prove-list"(dt, all, prems, pf, d, rem) ~> r |- "aby.try-fo.pf"(dt, all, prems, "opt.pf.some"(pf), d, rem) ~> r;
+    }
+  }
+}

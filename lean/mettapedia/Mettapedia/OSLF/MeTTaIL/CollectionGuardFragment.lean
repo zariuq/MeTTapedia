@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionNullaryFiring
-import Mettapedia.OSLF.MeTTaIL.CollectionInputFiring
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionNullaryFiring
+public import Mettapedia.OSLF.MeTTaIL.CollectionInputFiring
 
 /-!
 # Checked guard fragments for collection source coverage
@@ -9,6 +11,9 @@ input/output queries use canonical finite provider rows, checked object input
 templates and ordinary traced output matching. Complete premise histories
 and output assignments are preserved at every ambient context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

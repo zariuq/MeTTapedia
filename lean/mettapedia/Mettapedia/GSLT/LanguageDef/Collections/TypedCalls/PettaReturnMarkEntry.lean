@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkMachine
 
 /-!
 # Source-produced body entries compose with every retained finite run
@@ -8,6 +10,9 @@ frontier. The source head certificate and the existing scope-depth admission
 test then install the initial marks. No return contract on unrelated work or
 inherited frames is assumed, and no successful completion is required.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

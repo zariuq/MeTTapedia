@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ConstructorProjections
+module
+
+public import Mettapedia.Logic.HOL.ConstructorProjections
 
 /-!
 # Constructor projections restricted to an admitted argument relation
@@ -8,6 +10,8 @@ law and the selected witness retain that predicate. The constructor may erase
 its first argument; the selected second and third fields are recovered only
 at admitted inputs. No behavior outside the admitted image is specified.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

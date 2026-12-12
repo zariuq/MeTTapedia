@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.DerivedEvaluator
-import Mettapedia.GSLT.Compilation.Uniform.DeclaredRewriteReachability
+module
+
+public import Mettapedia.GSLT.Compilation.DerivedEvaluator
+public import Mettapedia.GSLT.Compilation.Uniform.DeclaredRewriteReachability
 
 /-! # Exact reach queries on the selected emitted program
 
@@ -8,6 +10,9 @@ directional backend observes finite forward reference paths, allowing genuine
 binder permutations. Both give a finite positive witness for every reachable
 endpoint and require a completed search to exclude an endpoint.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DerivedEvaluator
 open Mettapedia.OSLF.MeTTaIL.Syntax

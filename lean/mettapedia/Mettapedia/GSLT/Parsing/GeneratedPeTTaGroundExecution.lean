@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaEquationDispatch
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaTemplateInstantiation
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaGroundCondition
+module
+
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaEquationDispatch
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaTemplateInstantiation
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaGroundCondition
 
 /-!
 # Completed execution of selected ground generated PeTTa bodies
@@ -25,6 +27,9 @@ one answer occurrence. Larger lists are outside this profile: result constraints
 can select a later answer before PeTTa commits. Unknown tail outcomes are not a
 model of early success followed by divergence/effects.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.GeneratedPeTTaGroundExecution
 

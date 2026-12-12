@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Core.Composition
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.Core.Composition
 
 /-!
 # Sparse optional-effect trails
@@ -17,6 +20,8 @@ The last theorem is the decidable local cost certificate: the optimization is
 useful precisely when the presented machine's effect trace is sparse.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.CompiledPlanSparseEffectTrail
 
 universe uLogical uEffect
@@ -25,19 +30,22 @@ universe uLogical uEffect
 structure Checkpoint (Logical : Type uLogical) (Effect : Type uEffect) where
   logical : Logical
   effect : Option Effect
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.CompiledPlanSparseEffectTrail.Checkpoint
 
 /-- The hot checkpoint contains only logical state and one presence bit. -/
 structure HotCheckpoint (Logical : Type uLogical) where
   logical : Logical
   effectPresent : Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.CompiledPlanSparseEffectTrail.HotCheckpoint
 
 /-- Physical split representation.  Both lists are newest-first stacks. -/
 structure SparseTrail (Logical : Type uLogical) (Effect : Type uEffect) where
   hot : List (HotCheckpoint Logical)
   cold : List Effect
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.CompiledPlanSparseEffectTrail.SparseTrail
 
 def empty : SparseTrail Logical Effect := ⟨[], []⟩
 
@@ -202,14 +210,16 @@ structure MarkedHotCheckpoint (Logical : Type uLogical) where
   logical : Logical
   effectMark : Nat
   effectPresent : Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.CompiledPlanSparseEffectTrail.MarkedHotCheckpoint
 
 /-- Physical forward arrays.  Their last rows are the newest checkpoint and
 optional effect, respectively. -/
 structure MarkedTrail (Logical : Type uLogical) (Effect : Type uEffect) where
   hot : List (MarkedHotCheckpoint Logical)
   cold : List Effect
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.CompiledPlanSparseEffectTrail.MarkedTrail
 
 def markedEmpty : MarkedTrail Logical Effect := ⟨[], []⟩
 

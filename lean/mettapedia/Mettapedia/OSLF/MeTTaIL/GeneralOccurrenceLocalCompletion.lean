@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalCertificate
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceUniversalCompletion
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalCertificate
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceUniversalCompletion
 
 /-!
 # Effective completion from checked equation-free profiles
@@ -9,6 +11,9 @@ Together with the constructive local work bound this earns a complete retained
 frontier and its independently interpreted certificate for every admitted
 source, including arbitrary binder contexts and finite provider snapshots.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

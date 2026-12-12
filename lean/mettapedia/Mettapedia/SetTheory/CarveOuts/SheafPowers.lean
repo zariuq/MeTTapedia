@@ -1,8 +1,10 @@
-import Mettapedia.SetTheory.CarveOuts.Sheaves.Sections
-import Mettapedia.SetTheory.CarveOuts.Sheaves.Naturals
-import Mettapedia.SetTheory.CarveOuts.Sheaves.PowerClasses
-import Mettapedia.SetTheory.CarveOuts.Sheaves.Representability
-import Mettapedia.SetTheory.CarveOuts.Sheaves.CantorPowers
+module
+
+public import Mettapedia.SetTheory.CarveOuts.Sheaves.Sections
+public import Mettapedia.SetTheory.CarveOuts.Sheaves.Naturals
+public import Mettapedia.SetTheory.CarveOuts.Sheaves.PowerClasses
+public import Mettapedia.SetTheory.CarveOuts.Sheaves.Representability
+public import Mettapedia.SetTheory.CarveOuts.Sheaves.CantorPowers
 
 /-!
 # Power classes, natural numbers and representability for sheaves on a space

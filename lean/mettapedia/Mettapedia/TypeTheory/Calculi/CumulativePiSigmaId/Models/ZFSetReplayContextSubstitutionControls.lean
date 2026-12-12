@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayContextSubstitution
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayInterpretationControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayContextSubstitution
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayInterpretationControls
 
 /-!
 # Dependent substitution with computed telescope entries
@@ -10,6 +12,9 @@ proof image is reflexivity at that computed object. The generic context and
 membership transport laws check the actual substituted term and formation
 certificates, including redexes in the dependent result type.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -29,31 +34,31 @@ open ZFSetReplayInterpretationControls
 
 universe u
 
-private def zero : Tower.Head := .sort Tower.zero
-private def pairLevel : Tower.Head := .sort (.max Tower.zero Tower.zero)
-private def ground {n : Nat} : Tower.Tm n := .head .legacyGround
-private abbrev Replay (n : Nat) := Code Tower.Head NoConversion n
+protected def zero : Tower.Head := .sort Tower.zero
+protected def pairLevel : Tower.Head := .sort (.max Tower.zero Tower.zero)
+protected def ground {n : Nat} : Tower.Tm n := .head .legacyGround
+protected abbrev Replay (n : Nat) := Code Tower.Head NoConversion n
 
-def targetContext : Ctx Tower.Head 1 := .snoc .nil ground
-def targetContextCode : ContextCode Tower.Head NoConversion 1 := .snoc .nil zero .headType
+def targetContext : Ctx Tower.Head 1 := .snoc .nil ZFSetReplayContextSubstitutionControls.ground
+def targetContextCode : ContextCode Tower.Head NoConversion 1 := .snoc .nil ZFSetReplayContextSubstitutionControls.zero .headType
 
 def sourcePair : Tower.Tm 2 := .pair (.var 1) (.var 0)
-def sourcePairType : Tower.Tm 2 := .sigma ground (.id ground (.var 2) (.var 0))
-def sourcePairFormation : Replay 2 :=
-  .sigmaForm zero zero .headType (.idForm zero .headType .var .var)
-def sourcePairCode : Replay 2 := .pairIntro pairLevel sourcePairFormation .var .var
+def sourcePairType : Tower.Tm 2 := .sigma ZFSetReplayContextSubstitutionControls.ground (.id ZFSetReplayContextSubstitutionControls.ground (.var 2) (.var 0))
+def sourcePairFormation : ZFSetReplayContextSubstitutionControls.Replay 2 :=
+  .sigmaForm ZFSetReplayContextSubstitutionControls.zero ZFSetReplayContextSubstitutionControls.zero .headType (.idForm ZFSetReplayContextSubstitutionControls.zero .headType .var .var)
+def sourcePairCode : ZFSetReplayContextSubstitutionControls.Replay 2 := .pairIntro ZFSetReplayContextSubstitutionControls.pairLevel sourcePairFormation .var .var
 
 theorem source_pair_checked : check Tower.rules noConversionCheck identityContext
     sourcePair sourcePairType sourcePairCode = true := by decide
 
 theorem source_pair_formation_checked : check Tower.rules noConversionCheck identityContext
-    sourcePairType (.head pairLevel) sourcePairFormation = true := by decide
+    sourcePairType (.head ZFSetReplayContextSubstitutionControls.pairLevel) sourcePairFormation = true := by decide
 
 def objectImage : Tower.Tm 1 := .fst anchorApplication
 def proofImage : Tower.Tm 1 := .refl objectImage
 def dependentSubstitution : Sub Tower.Head 2 1 := Fin.cases proofImage (fun _ => objectImage)
-def imageCodes : Fin 2 → Replay 1 :=
-  Fin.cases (.reflIntro ground anchorFirstCode) (fun _ => anchorFirstCode)
+def imageCodes : Fin 2 → ZFSetReplayContextSubstitutionControls.Replay 1 :=
+  Fin.cases (.reflIntro ZFSetReplayContextSubstitutionControls.ground anchorFirstCode) (fun _ => anchorFirstCode)
 
 theorem image_codes_checked : ∀ index,
     check Tower.rules noConversionCheck targetContext (dependentSubstitution index)
@@ -65,15 +70,15 @@ theorem image_codes_checked : ∀ index,
 component of the substitution legitimately comes from this context. -/
 theorem wrong_proof_image_rejected :
     check Tower.rules noConversionCheck targetContext (.var 0)
-      (subst dependentSubstitution (identityContext.lookup 0)) (Code.var : Replay 1) = false := by
+      (subst dependentSubstitution (identityContext.lookup 0)) (Code.var : ZFSetReplayContextSubstitutionControls.Replay 1) = false := by
   decide
 
 def substitutedPair : Tower.Tm 1 := subst dependentSubstitution sourcePair
 def substitutedPairType : Tower.Tm 1 := subst dependentSubstitution sourcePairType
-def substitutedPairCode : Replay 1 := sourcePairCode.substitute noConversionRename
+def substitutedPairCode : ZFSetReplayContextSubstitutionControls.Replay 1 := sourcePairCode.substitute noConversionRename
   noConversionSubstitute dependentSubstitution imageCodes sourcePair sourcePairType
-def substitutedPairFormation : Replay 1 := sourcePairFormation.substitute noConversionRename
-  noConversionSubstitute dependentSubstitution imageCodes sourcePairType (.head pairLevel)
+def substitutedPairFormation : ZFSetReplayContextSubstitutionControls.Replay 1 := sourcePairFormation.substitute noConversionRename
+  noConversionSubstitute dependentSubstitution imageCodes sourcePairType (.head ZFSetReplayContextSubstitutionControls.pairLevel)
 
 theorem substituted_pair_syntax : substitutedPair = .pair objectImage proofImage := rfl
 
@@ -142,13 +147,13 @@ theorem substituted_pair_membership (h : CofinalInaccessibles.{u})
     (constants : DeclName → ZFSet.{u}) :
     check Tower.rules noConversionCheck targetContext substitutedPair substitutedPairType
       substitutedPairCode = true ∧
-    check Tower.rules noConversionCheck targetContext substitutedPairType (.head pairLevel)
+    check Tower.rules noConversionCheck targetContext substitutedPairType (.head ZFSetReplayContextSubstitutionControls.pairLevel)
       substitutedPairFormation = true ∧
     ∃ result resultType,
       assemble (interpretHead h ∅ (twoCode h).1 (fun _ => 0)) constants
         substitutedPairCode substitutedPair substitutedPairType = some result ∧
       assemble (interpretHead h ∅ (twoCode h).1 (fun _ => 0)) constants
-        substitutedPairFormation substitutedPairType (.head pairLevel) = some resultType ∧
+        substitutedPairFormation substitutedPairType (.head ZFSetReplayContextSubstitutionControls.pairLevel) = some resultType ∧
       ∀ env, targetValid h env → result.value env ∈ resultType.value env := by
   let heads := interpretHead h ∅ (twoCode h).1 (fun _ => 0)
   obtain ⟨types, atTypes, validity⟩ := substitution_valid_iff noConversionRename heads constants
@@ -160,7 +165,7 @@ theorem substituted_pair_membership (h : CofinalInaccessibles.{u})
     Tower.rules noConversionCheck (fun _ impossible => nomatch impossible)
     (fun _ impossible => nomatch impossible)
     identityContext identityContextCode targetContext (sourceValid h) (targetValid h)
-    sourcePair sourcePairType pairLevel sourcePairCode sourcePairFormation sourceMeaning
+    sourcePair sourcePairType ZFSetReplayContextSubstitutionControls.pairLevel sourcePairCode sourcePairFormation sourceMeaning
     (sourceTypeMeaning h) identity_context_checked source_pair_checked source_pair_formation_checked
     (source_context_assembles h constants) rfl rfl (source_pair_member h)
     dependentSubstitution imageCodes (imageMeanings h) types image_codes_checked
@@ -175,7 +180,7 @@ theorem nonempty_input_membership (h : CofinalInaccessibles.{u})
       assemble (interpretHead h ∅ (twoCode h).1 (fun _ => 0)) constants
         substitutedPairCode substitutedPair substitutedPairType = some result ∧
       assemble (interpretHead h ∅ (twoCode h).1 (fun _ => 0)) constants
-        substitutedPairFormation substitutedPairType (.head pairLevel) = some resultType ∧
+        substitutedPairFormation substitutedPairType (.head ZFSetReplayContextSubstitutionControls.pairLevel) = some resultType ∧
       result.value (fun _ => ZFSet.powerset ∅) ∈ resultType.value (fun _ => ZFSet.powerset ∅) := by
   obtain ⟨_, _, result, resultType, atResult, atType, member⟩ :=
     substituted_pair_membership h constants

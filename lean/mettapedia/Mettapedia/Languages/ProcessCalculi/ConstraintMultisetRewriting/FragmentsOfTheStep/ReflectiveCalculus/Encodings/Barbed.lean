@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.FirstHalf
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.FirstHalf
 
 /-!
 # Barbed bisimilarity indexed by a set of names: the translation is fully abstract
@@ -29,6 +31,9 @@ symmetric, answers a reduction by a run, and answers a barb over `N` by a run th
   the same state, are weakly barbed bisimilar (`weaklyBarbedBisimilar_tensor`). It does not preserve
   weak barbed bisimilarity: `not_congruence_represented` (in `Congruence`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

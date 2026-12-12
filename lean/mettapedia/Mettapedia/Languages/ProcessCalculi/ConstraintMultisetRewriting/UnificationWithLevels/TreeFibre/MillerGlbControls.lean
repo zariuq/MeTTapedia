@@ -1,6 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerGlb
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.TowerGlb
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerGlb
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.TowerGlb
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Control: a Miller permutation with incomparable codomains
@@ -11,6 +14,9 @@ and the Miller solver is stuck on it (`levelPerm_outside`, `levelPerm_stuck`). L
 `U_a ⊓ U_b = U0` is exact (`millerGlb_exact`); the Miller solver then commits on the lowered store
 (`levelPerm_lowered_committed`), so the store has a principal answer (`levelPerm_principal`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

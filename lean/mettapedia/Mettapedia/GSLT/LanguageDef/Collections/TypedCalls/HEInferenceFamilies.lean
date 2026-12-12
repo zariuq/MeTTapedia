@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESubtypeDemands
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESubtypeDemands
 
 /-!
 # Recursive assembly of HE type families
@@ -13,6 +15,9 @@ comparison. An empty word is evidence of rejection; an unfinished
 word is not. The separate gradual match used for call applicability
 does not supply this service.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Protocols.Nostr.Filter
+module
+
+public import Mettapedia.Protocols.Nostr.Filter
 
 /-!
 # A gated Nostr relay (NIP-01, NIP-09, NIP-42)
@@ -38,6 +40,9 @@ transport. Each step here is atomic. The real handler yields between the
 events of an answer, so an event published meanwhile can reach a subscription
 twice, live and in the answer, and readers deduplicate by identifier.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Protocols.Nostr
 

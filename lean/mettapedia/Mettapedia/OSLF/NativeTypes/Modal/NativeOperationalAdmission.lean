@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseWeakening
+module
+
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseWeakening
 
 /-!
 # Computed prerequisites for contextual operational evidence
@@ -13,6 +15,9 @@ Passing these checks establishes precisely the stated prerequisites. A
 complete firing substitution action and a two-sided query comparison are
 separate semantic obligations; this checker does not silently supply them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

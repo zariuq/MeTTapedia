@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondence
-import Mettapedia.GSLT.Compilation.Uniform.DeclaredTripleInstances
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplines
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondence
+public import Mettapedia.GSLT.Compilation.Uniform.DeclaredTripleInstances
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplines
 
 /-!
 # The compiled equation steps at typed places
@@ -42,14 +44,14 @@ a family closed under these binders (`BindersClosed`) holds every place (`focus_
 variable of a collection type are closed under binders of no collection type (`bindersClosed_collectionFree`).
 
 **The relation.** For a presentation whose equations the clauses read on object terms at the sorts `sorts`
-(`EquationsOnObjects`: the orientations the ordinary matcher reads are aligned rules, match-sorted at the scopes
-their sides give, an equation with a binding declaration declares distinct names, the step premises of the orientations
-step at sorts of `sorts`, and the sides are free of explicit substitutions), and a supply holding the constructors'
-labels wherever a converse chooses a name (`SuppliesChoices`), every derivation of the equation relation at the place
-of an object term in a family closed under its binders is one typed-place sorted equation step either way, to an
-object term of the place, and every such step is a derivation (`derives_equation_typed`). No condition on the heads of
-the sides or on the laws is asked: the place decides where a generator fires, the guard what a converse chooses, and
-the place's type which laws hold.
+(`EquationsOnObjects`: the orientations with clauses that the ordinary matcher reads are aligned rules, match-sorted at
+the scopes their sides give, an equation with a binding declaration declares distinct names, the step premises of the
+orientations step at sorts of `sorts`, and the sides are free of explicit substitutions), and a supply holding the
+constructors' labels wherever a converse chooses a name (`SuppliesChoices`), every derivation of the equation relation
+at the place of an object term in a family closed under its binders is one typed-place sorted equation step either way,
+to an object term of the place, and every such step is a derivation (`derives_equation_typed`). No condition on the
+heads of the sides or on the laws is asked: the place decides where a generator fires, the guard what a converse
+chooses, and the place's type which laws hold.
 
 **The run.** The object terms of one sort of `sorts` in a context of the family, moving by sorted steps and
 typed-place sorted equation steps either way (`ObjectMove`), are exactly the run of the compiled clauses at their
@@ -58,6 +60,9 @@ what the rewrites of `objectGSLT` reach modulo `objectEquations` (`objectMoves_i
 moves from the row of an object term (`compiledReach_iff`): every move from the row of an object term at a place is to
 the row of an object term there, so the run passes through no other row (`compiledReach_rows`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -121,29 +126,22 @@ section ReadBack
 variable {language : LanguageDef} {free : FreeTypeContext} {bound : List TypeExpr} {scope : BinderScope}
   {typeContext : List (String × TypeExpr)}
 
-/-- The representation an authored parameter asks of a schema is the one its matched data term has. -/
+/-- The representation an authored parameter asks of a schema is the one its matched term has: matching keeps a
+binder's shape, and the representation reads no label. -/
 theorem representation_of_match {parameter : TermParam} {schema target : Pattern} {bindings : Bindings}
-    (represented : MatchesParameterRepresentation parameter schema) (matched : MatchRel schema target bindings)
-    (data : isData target = true) : MatchesParameterRepresentation parameter target := by
+    (represented : MatchesParameterRepresentation parameter schema) (matched : MatchRel schema target bindings) :
+    MatchesParameterRepresentation parameter target := by
   cases parameter with
   | simple => trivial
   | abstractionNamed binderName bodyName type =>
-      obtain ⟨body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp represented
+      obtain ⟨label, body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp represented
       cases matched with
-      | lambda _ =>
-          rename_i binder _ _
-          simp only [isData, Bool.and_eq_true, Option.isNone_iff_eq_none] at data
-          rw [data.1]
-          trivial
+      | lambda _ => trivial
   | multiAbstractionNamed binderNames bodyName type =>
-      obtain ⟨arity, body, rfl⟩ :=
+      obtain ⟨arity, labels, body, rfl⟩ :=
         (matchesParameterRepresentation_multiAbstractionNamed_iff _ _ _ _).mp represented
       cases matched with
-      | multiLambda _ =>
-          rename_i binders _ _
-          simp only [isData, Bool.and_eq_true, List.isEmpty_iff] at data
-          rw [data.1]
-          trivial
+      | multiLambda _ => trivial
 
 /-- An element of a list is the one at an index or an element of the list with that index erased. -/
 private theorem mem_eraseIdx_or {α : Type} {list : List α} {index : ℕ} (inBounds : index < list.length) {x : α}
@@ -318,7 +316,7 @@ mutual
             obtain ⟨tail, tailObject⟩ := matchArgs_typed tailMatched tailSchemas
               (fun name value found => captured name value (mergeBindings_subsumed_right merged found))
               noSubst.2 data.2
-            exact ⟨.cons (representation_of_match represented headMatched data.1) expected head tail,
+            exact ⟨.cons (representation_of_match represented headMatched) expected head tail,
               by simp [isObjectPatternList, headObject, tailObject]⟩
   termination_by sizeOf schemas
 
@@ -728,12 +726,14 @@ theorem orientationStepsIn_of_premiseFree {language : LanguageDef} {sorts : Set 
 
 /-- **A presentation whose equations the compiled clauses read on object terms**, over the contexts `contexts` and at
 the sorts `sorts`: the orientations of its equations the ordinary matcher reads are rules the reference relation reads
-alike and match sorted at their sorts, an equation with a binding declaration declares distinct names, the step premises
-of its orientations step at sorts of `sorts`, and the sides of its equations are free of explicit substitutions. -/
+alike where the compiler gives them clauses (`EquationRules.orientationEmitted`), and match sorted at their sorts, an
+equation with a binding declaration declares distinct names, the step premises of its orientations step at sorts of
+`sorts`, and the sides of its equations are free of explicit substitutions. An orientation without clauses, such as one
+that moves a value out from under a binder, is typed nowhere; the other orientation's converse reads it. -/
 structure EquationsOnObjects (signatures : List LogicRelationDecl) (language : LanguageDef)
     (contexts : Set (List TypeExpr)) (sorts : Set TypeExpr) : Prop where
   aligned : ∀ e ∈ language.equations, readsRaw e = true → ∀ orientation,
-    ruleAligned (orientedRule e orientation) = true
+    EquationRules.orientationEmitted language e orientation = true → ruleAligned (orientedRule e orientation) = true
   matchSorted : ∀ e ∈ language.equations, readsRaw e = true → OrientationsMatchSorted signatures language contexts e
   distinct : ∀ e ∈ language.equations, readsRaw e = false → (e.typeContext.map Prod.fst).Nodup
   steps : ∀ e ∈ language.equations, OrientationStepsIn language sorts e
@@ -774,6 +774,18 @@ theorem orientedReduct_of_readsByCapture {equation : Equation} {orientation : Or
         (orientedRule equation orientation).right) := by
   rw [ruleReduct?_of_readsByCapture reads]
   simp only [captureSites, orientedRule_premises]
+
+/-- **The reduct of an orientation read by capture is the capture convention's instance** of its produced side. -/
+theorem orientedReduct_moved {equation : Equation} {orientation : Orientation}
+    (reads : readsByCapture (orientedRule equation orientation) = true) (bindings : Bindings) :
+    ruleReduct? (orientedRule equation orientation) bindings =
+      Mettapedia.OSLF.MeTTaIL.ReferenceStep.applyBindingsMoved?
+        (captureSitesOf (orientedRule equation orientation).left equation.premises) bindings 0
+        (orientedRule equation orientation).right := by
+  have moved := Mettapedia.OSLF.MeTTaIL.ReferenceStep.applyBindingsMoved?_of_keepsCaptures
+    (Mettapedia.OSLF.MeTTaIL.ReferenceStep.keepsCaptures_of_readsByCapture reads) bindings
+  simp only [captureSites, orientedRule_premises] at moved
+  rw [orientedReduct_of_readsByCapture reads, moved]
 
 /-- **The reduct of an orientation under its declaration** is its declared reduct at the support of its bindings, on
 bindings that cover its produced side: a declaration that reads by capture has the capture convention's reduct, which
@@ -874,6 +886,7 @@ theorem sortedInstance_of_reference (valid : language.validate = [])
       (fun name inside => by rw [rightRests] at inside; cases inside) reduct⟩,
       fun _ ⟨_, inside, _⟩ => absurd inside List.not_mem_nil⟩
   · have aligned := onObjects.aligned equation member raw orientation
+      (EquationRules.orientationEmitted_of binds inSorts)
     have sorted := onObjects.matchSorted equation member raw orientation binds inSorts
     have steps := onObjects.steps equation member orientation binds inSorts
     have premisesAligned := premisesAligned_of_ruleAligned aligned
@@ -922,14 +935,15 @@ theorem triple_sorted (valid : language.validate = []) (choice : CollectionChoic
   unfold EquationRules.orientationTriple at lowered
   split at lowered
   · rename_i raw
-    obtain ⟨target, outputIs, initial, final, witnesses, matchedRel, passed, rfl, -⟩ := triple_sound
+    obtain ⟨target, outputIs, initial, final, witnesses, matchedRel, passed, built, -⟩ := triple_sound
       rules.collections rules.build rules.forAlls (equations.shape equation member orientation raw emitted) lowered
       (fun _ _ _ asked => ⟨depth, asked⟩) (derivesAt_unfolds depth)
       (fun _ _ asked => step_of_derivesAt rules depth asked) input goals
     obtain ⟨instance', -⟩ := sortedInstance_of_reference valid choice profile evaluator presentation onObjects member
       binds inSorts declared matchedRel passed
-      (orientedReduct_of_readsByCapture (ruleAligned_parts (onObjects.aligned equation member raw orientation)).1
-        final) inContext sourceObject
+      ((orientedReduct_moved (ruleAligned_parts (onObjects.aligned equation member raw orientation
+        (EquationRules.orientationEmitted_of binds inSorts))).1
+        final).trans built) inContext sourceObject
     exact ⟨_, outputIs, instance', sortedEquationInstance_produces instance'⟩
   · rename_i notRaw
     split at lowered
@@ -1022,12 +1036,12 @@ theorem sorted_triple (valid : language.validate = []) (choice : CollectionChoic
   · rename_i raw
     have evaluator := engineBasePremises_sorted envRows builtinRows
     have aligned := onObjects.aligned equation member raw orientation
+      (EquationRules.orientationEmitted_of binds inSorts)
     have sorted := onObjects.matchSorted equation member raw orientation binds inSorts
     have steps := onObjects.steps equation member orientation binds inSorts
     have premisesAligned := premisesAligned_of_ruleAligned aligned
     have rulePremises := orientedRule_premises equation orientation
-    rw [orientedReduct_of_readsByCapture (ruleAligned_parts aligned).1, Option.some.injEq] at reduct
-    subst reduct
+    rw [orientedReduct_moved (ruleAligned_parts aligned).1] at reduct
     have closesHere : BagSettled final (kindedRests (orientedRule equation orientation).right) ∧
         ∀ step, (∃ witness ∈ witnesses, StepWithin step witness) →
           FromObject relEnv language FreeTypeContext.empty contexts sorts step := by
@@ -1047,7 +1061,7 @@ theorem sorted_triple (valid : language.validate = []) (choice : CollectionChoic
       (fromObject_keeps valid choice profile evaluator presentation)
       (fromObject_steps valid choice profile envRows builtinRows dataRows presentation rules)
       (isData_of_wellSorted sourceObject) (fun step inside _ _ valid' => ⟨step, closesHere.2 step inside, valid'⟩)
-      matchedRel passed closesHere.1
+      matchedRel passed closesHere.1 reduct
   · rename_i notRaw
     split at lowered
     · rename_i spec declaredIs
@@ -1100,9 +1114,9 @@ theorem converse_sorted (valid : language.validate = []) (choice : CollectionCho
         (fun _ _ _ asked => ⟨depth, asked⟩) (derivesAt_unfolds depth)
         (fun _ _ asked => step_of_derivesAt rules depth asked) (isData_of_wellSorted sourceObject) input goals
     refine ⟨target, outputIs, fun targetObject => ?_⟩
-    have reduct := orientedReduct_of_readsByCapture
-      (ruleAligned_parts (onObjects.aligned equation member raw orientation)).1 final
-    rw [built] at reduct
+    have reduct := (orientedReduct_moved
+      (ruleAligned_parts (onObjects.aligned equation member raw orientation
+        (EquationRules.orientationEmitted_of binds inSorts))).1 final).trans built
     exact (sortedInstance_of_reference valid choice profile evaluator presentation onObjects member binds inSorts
       declared matchedRel passed reduct inContext targetObject).1
   · rename_i notRaw
@@ -1215,6 +1229,7 @@ theorem sorted_converse (valid : language.validate = []) (choice : CollectionCho
   · rename_i raw
     have evaluator := engineBasePremises_sorted envRows builtinRows
     have aligned := onObjects.aligned equation member raw orientation
+      (EquationRules.orientationEmitted_of binds inSorts)
     have sorted := onObjects.matchSorted equation member raw orientation binds inSorts
     have steps := onObjects.steps equation member orientation binds inSorts
     have premisesAligned := premisesAligned_of_ruleAligned aligned
@@ -1223,8 +1238,7 @@ theorem sorted_converse (valid : language.validate = []) (choice : CollectionCho
       · exact (onObjects.plain equation member).2
       · exact (onObjects.plain equation member).1
     have rulePremises := orientedRule_premises equation orientation
-    rw [orientedReduct_of_readsByCapture (ruleAligned_parts aligned).1, Option.some.injEq] at reduct
-    subst reduct
+    rw [orientedReduct_moved (ruleAligned_parts aligned).1] at reduct
     have closesHere : BagSettled final (kindedRests (orientedRule equation orientation).right) ∧
         ∀ step, (∃ witness ∈ witnesses, StepWithin step witness) →
           FromObject relEnv language FreeTypeContext.empty contexts sorts step := by
@@ -1261,7 +1275,7 @@ theorem sorted_converse (valid : language.validate = []) (choice : CollectionCho
         exact supplied equation member orientation (List.ne_nil_of_mem free) rule ruleIn)
       (fun v inside => by
         rw [substValues_eq_nil _ _ 0 producedPlain] at inside
-        exact absurd inside List.not_mem_nil)
+        exact absurd inside List.not_mem_nil) reduct
   · rename_i notRaw
     split at lowered
     · rename_i spec declaredIs
@@ -1310,8 +1324,8 @@ theorem generator_typed (valid : language.validate = []) (choice : CollectionCho
     have guard := goals _ (List.mem_append_right _ List.mem_cons_self)
     simp only [EquationRules.compatibleGoal, goalHolds, RootRewritesOnTheStep.inst_appTerm,
       RootRewritesOnTheStep.inst_symTerm, tripleInput, outputIs] at guard
-    have compatible := (ObjectClauses.compatible_iff (equations.objects notFree) redexObject.2.1 contractum).mp
-      ⟨depth, guard⟩
+    have compatible := (ObjectClauses.compatible_iff (equations.objects notFree) redexObject.2.1
+      contractumObject.2.1).mp ⟨depth, guard⟩
     exact ⟨contractum, outputIs, contractumObject, .inl ⟨.inl instance', compatible⟩⟩
   · -- a converse at a sort of its orientation
     have notFree := EquationRules.notFree_of_equation eIn
@@ -1329,8 +1343,8 @@ theorem generator_typed (valid : language.validate = []) (choice : CollectionCho
     have laws := equations.laws notFree _ (EquationRules.premiseRelations_names relEnv language)
     have contractumObject := (ObjectClauses.placedObject_iff laws.typed (equations.objects notFree) bound type
       contractum).mp ⟨⟨depth, objectGuard⟩, ⟨depth, typedGuard⟩⟩
-    have compatible := (ObjectClauses.compatible_iff (equations.objects notFree) contractumObject.2.1 redex).mp
-      ⟨depth, compatibleGuard⟩
+    have compatible := (ObjectClauses.compatible_iff (equations.objects notFree) contractumObject.2.1
+      redexObject.2.1).mp ⟨depth, compatibleGuard⟩
     exact ⟨contractum, outputIs, contractumObject, .inr ⟨.inl (makeSorted contractumObject), compatible⟩⟩
   · -- a law at the type of the place
     have asked := goals _ List.mem_cons_self
@@ -1368,6 +1382,7 @@ theorem generator_derives (valid : language.validate = []) (choice : CollectionC
     (onObjects : EquationsOnObjects signatures language contexts sorts) {bound : List TypeExpr} {type : TypeExpr}
     {redex contractum : Pattern} (inContext : bound ∈ contexts)
     (redexObject : OpenPatternWellSorted language FreeTypeContext.empty bound type redex)
+    (contractumCanonical : contractum.hasCanonicalBinderMetadata = true)
     (generator : (SortedEquationGenerator (engineBasePremises relEnv) language bound type redex contractum ∧
         RepresentationCompatible redex contractum) ∨
       (SortedEquationGenerator (engineBasePremises relEnv) language bound type contractum redex ∧
@@ -1399,13 +1414,14 @@ theorem generator_derives (valid : language.validate = []) (choice : CollectionC
     cases instance' with
     | @oriented e orientation _ _ _ initial final member raw sourceObject found premises typed sortedBindings _
         applied =>
-        have aligned := onObjects.aligned e member raw orientation
-        have premisesAligned := premisesAligned_of_ruleAligned aligned
-        obtain ⟨witnesses, passed⟩ := premisesValid_of_premisesAt relEnv language profile premisesAligned premises
         have binds := EquationSorts.bindsDeclared_of_sorted (rule := orientedRule e orientation) binding found
           (by rw [orientedRule_premises]; exact premises) sortedBindings
         have inSorts := EquationSorts.orientationSorts_complete valid choice (onObjects.plain e member).1
           (onObjects.plain e member).2 (equations.sorted e member).1 typed raw
+        have aligned := onObjects.aligned e member raw orientation
+          (EquationRules.orientationEmitted_of binds inSorts)
+        have premisesAligned := premisesAligned_of_ruleAligned aligned
+        obtain ⟨witnesses, passed⟩ := premisesValid_of_premisesAt relEnv language profile premisesAligned premises
         exact ⟨e, orientation, initial, final, witnesses, member, binds, inSorts, sourceObject,
           matchPattern_sound found, passed, by rw [instantiate_oriented language aligned, applied]⟩
     | @declared e orientation _ _ _ _ bindings member notRaw premiseFree declaredIs sourceObject found typed _ _
@@ -1449,7 +1465,7 @@ theorem generator_derives (valid : language.validate = []) (choice : CollectionC
         simp only [EquationRules.compatibleGoal, goalHolds, RootRewritesOnTheStep.inst_appTerm,
           RootRewritesOnTheStep.inst_symTerm, sameInput, sameOutput, tripleInput, tripleOutput]
         exact (ObjectClauses.compatible_iff (equations.objects (EquationRules.notFree_of_equation member))
-          redexObject.2.1 contractum).mpr compatible)
+          redexObject.2.1 contractumCanonical).mpr compatible)
     have relationIs : (EquationRules.sortedTriple type triple).relation = equationRelation :=
       (EquationRules.orientationTriple_relation lowered : triple.relation = _)
     have placed' : inst _ (EquationRules.sortedTriple type triple).input = EquationRules.placeRow bound type redex :=
@@ -1495,7 +1511,8 @@ theorem generator_derives (valid : language.validate = []) (choice : CollectionC
         rcases inGuards with rfl | rfl | rfl
         · simp only [EquationRules.compatibleGoal, goalHolds, RootRewritesOnTheStep.inst_appTerm,
             RootRewritesOnTheStep.inst_symTerm, sameInput, sameOutput, converseInput, converseOutput]
-          exact (ObjectClauses.compatible_iff (equations.objects notFree) contractumObject.2.1 redex).mpr compatible
+          exact (ObjectClauses.compatible_iff (equations.objects notFree) contractumObject.2.1
+            redexObject.2.1).mpr compatible
         · simp only [goalHolds, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
             DemandTransformation.inst_unknown, contextIs, sameOutput, converseOutput]
           exact objectDerived
@@ -1518,14 +1535,14 @@ theorem generator_derives (valid : language.validate = []) (choice : CollectionC
   · have raw := derivedInstance_of_sorted derived
     exact EquationRules.lawStep_complete equations (EquationRules.notFree_of_derived raw)
       (CollectionLaws.law_complete (equations.laws (EquationRules.notFree_of_derived raw) _
-        (EquationRules.premiseRelations_names relEnv language)) (.inl derived))
+        (EquationRules.premiseRelations_names relEnv language)) redexObject.2.1 (.inl derived))
   · obtain ⟨e, orientation, initial, final, witnesses, member, binds, inSorts, contractumObject, matchedRel, passed,
       reduct⟩ := ofInstance instance'
     exact viaConverse member binds inSorts contractumObject matchedRel passed reduct compatible
   · have raw := derivedInstance_of_sorted derived
     exact EquationRules.lawStep_complete equations (EquationRules.notFree_of_derived raw)
       (CollectionLaws.law_complete (equations.laws (EquationRules.notFree_of_derived raw) _
-        (EquationRules.premiseRelations_names relEnv language)) (.inr derived))
+        (EquationRules.premiseRelations_names relEnv language)) redexObject.2.1 (.inr derived))
 
 end Generators
 
@@ -1739,25 +1756,25 @@ theorem derives_equation_typed (valid : language.validate = []) (choice : Collec
       exact ⟨_, rfl, (sortedEquationContextStep_carrier_iff step).mp sourceObject, .inl step⟩
     · have step := SortedEquationContextStep.inContext context replaced compatible generator
       exact ⟨_, rfl, (sortedEquationContextStep_carrier_iff step).mpr sourceObject, .inr step⟩
-  · rintro ⟨t, rfl, -, forward | backward⟩
+  · rintro ⟨t, rfl, targetObject, forward | backward⟩
     · cases forward with
       | inContext context selected compatible generator =>
           have replaced := TypedAt.replaceAt selected compatible
             (sortedEquationGenerator_target_typed generator selected.focus_typed)
-          exact EquationRules.complete_inContext valid choice equations (notFree_of_sortedGenerator generator)
+          exact EquationRules.complete_inContext valid equations (notFree_of_sortedGenerator generator)
             (generator_derives valid choice profile envRows builtinRows dataRows presentation rules equations
               dataClauses supplied onObjects (focus_inContext closed selected sourceObject.2.2.1 inContext)
-              (focus_object selected sourceObject) (.inl ⟨generator, compatible⟩)) selected replaced
-            sourceObject.2.2.1
+              (focus_object selected sourceObject) (focus_object replaced targetObject).2.1
+              (.inl ⟨generator, compatible⟩)) selected replaced sourceObject.2.2.1 targetObject.2.1
     · cases backward with
       | inContext context selected compatible generator =>
           have replaced := TypedAt.replaceAt selected compatible
             (sortedEquationGenerator_target_typed generator selected.focus_typed)
-          exact EquationRules.complete_inContext valid choice equations (notFree_of_sortedGenerator generator)
+          exact EquationRules.complete_inContext valid equations (notFree_of_sortedGenerator generator)
             (generator_derives valid choice profile envRows builtinRows dataRows presentation rules equations
               dataClauses supplied onObjects (focus_inContext closed replaced sourceObject.2.2.1 inContext)
-              (focus_object replaced sourceObject) (.inr ⟨generator, compatible⟩)) replaced selected
-            sourceObject.2.2.1
+              (focus_object replaced sourceObject) (focus_object selected targetObject).2.1
+              (.inr ⟨generator, compatible⟩)) replaced selected sourceObject.2.2.1 targetObject.2.1
 
 end Relation
 

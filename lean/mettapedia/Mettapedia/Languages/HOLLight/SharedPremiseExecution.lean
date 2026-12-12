@@ -1,4 +1,9 @@
-import Mettapedia.Languages.HOLLight.CachedClaimChecking
+module
+
+public import Mettapedia.Languages.HOLLight.CachedClaimChecking
+-- the kernel checks of the machine-output defs reduce the cache wires and reach
+-- List.mergeSort, which is not exposed upstream; with its body hidden they do not finish
+import all Init.Data.List.Sort.Basic
 
 /-!
 # Executed saved-premise branch of the direct calculus-to-HOL compiler
@@ -13,6 +18,9 @@ without copying or unfolding the saved derivation.
 The domain is the original codec image. Validity of the retained theorem and
 the checked chronological prefix belongs to the enclosing compiler invariant.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
@@ -58,7 +66,8 @@ noncomputable def rootOutputs (roots : Array Nat) (values : Array Theorem) (quer
   have joined := StackMachineComposition.outputs (Indexed.machine rootSelector)
     Mettapedia.GSLT.LanguageDef.SharedReferenceExecution.machine (Equiv.refl Alphabet)
     (inputWire roots values query goal) (referencePacket roots query) (physicalOutput roots[query]?)
-    _ _ selected (by
+    _ (4 * (referencePacket roots query).length ^ 2 + 20 * (referencePacket roots query).length + 20)
+    selected (by
       change TM2OutputsInTime Mettapedia.GSLT.LanguageDef.SharedReferenceExecution.machine
         ((referencePacket roots query).map id) _ _
       simpa only [List.map_id] using referenceOutputs roots query)
@@ -113,7 +122,9 @@ noncomputable def testedOutputs (roots : Array Nat) (values : Array Theorem) (qu
     (WordHomomorphismMachine.machine SourceQuantifierEmission.project) (Equiv.refl (Option Alphabet ⊕ Bool))
     (inputWire roots values query goal) (tagged roots values query goal)
     (SourceQuantifierEmission.status (CachedClaimChecking.result roots values query goal) :: inputWire roots values query goal)
-    _ _ (savedOutputs roots values query goal) (by
+    _ (2 * (tagged roots values query goal).length + 2 * (SourceQuantifierEmission.status
+        (CachedClaimChecking.result roots values query goal) :: inputWire roots values query goal).length + 2)
+    (savedOutputs roots values query goal) (by
       change TM2OutputsInTime (WordHomomorphismMachine.machine SourceQuantifierEmission.project)
         ((tagged roots values query goal).map id) _ _
       simpa only [List.map_id] using projected)
@@ -170,7 +181,8 @@ noncomputable def outputs (roots : Array Nat) (values : Array Theorem) (query : 
   have joined := StackMachineComposition.outputs testedMachine guardedMachine (Equiv.refl (Option Alphabet))
     (inputWire roots values query goal)
     (SourceQuantifierEmission.status (CachedClaimChecking.result roots values query goal) :: inputWire roots values query goal)
-    (physicalOutput (result roots values query goal)) _ _ (testedOutputs roots values query goal) (by
+    (physicalOutput (result roots values query goal)) _ (50 * ((inputWire roots values query goal).length + 1)^2)
+    (testedOutputs roots values query goal) (by
       change TM2OutputsInTime guardedMachine
         ((SourceQuantifierEmission.status (CachedClaimChecking.result roots values query goal) :: inputWire roots values query goal).map id) _ _
       simpa only [List.map_id] using guardedOutputs roots values query goal)

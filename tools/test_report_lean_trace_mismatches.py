@@ -44,6 +44,14 @@ class TraceMismatches(unittest.TestCase):
             "readers_by_fingerprint": {"b" * 16: ["ReaderA", "ReaderC"], "c" * 16: ["ReaderB"]},
         }])
 
+    def test_linked_download_without_input_records_is_explicit(self):
+        reader = self.add_reader("Reader", "a" * 16)
+        trace = reader.with_suffix(".trace")
+        record = json.loads(trace.read_text())
+        del record["inputs"]
+        trace.write_text(json.dumps(record))
+        self.assertEqual(audit(self.manifest)["coverage"], {"unrecorded_inputs": 1})
+
     def test_ignores_a_trace_for_a_different_output(self):
         self.add_reader("ReaderA", "b" * 16)
         self.add_reader("ReaderB", "c" * 16, trace_output="d" * 16)

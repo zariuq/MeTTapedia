@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.FisherGeometry
-import Mathlib.Analysis.InnerProductSpace.ProdL2
-import Mathlib.Tactic
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.FisherGeometry
+public import Mathlib.Analysis.InnerProductSpace.ProdL2
+public import Mathlib.Tactic
 
 /-!
 # Natural continual learning as prior-metric flow
@@ -27,6 +29,8 @@ The theorem is a local trust-region result.  It does not certify a Fisher
 estimator, a Kronecker approximation, a finite nonlinear loss decrease, or
 the paper's empirical continual-learning results.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 
@@ -422,7 +426,7 @@ noncomputable def anisotropicRawDirection : NCLPlane :=
 noncomputable def anisotropicNaturalDirection : NCLPlane :=
   WithLp.toLp 2 (1, 1)
 
-private noncomputable def scaleTwoReal : ℝ ≃L[ℝ] ℝ :=
+noncomputable def scaleTwoReal : ℝ ≃L[ℝ] ℝ :=
   ContinuousLinearEquiv.smulLeft (R₁ := ℝ) (M₁ := ℝ)
     (Units.mk0 (2 : ℝ) (by norm_num))
 

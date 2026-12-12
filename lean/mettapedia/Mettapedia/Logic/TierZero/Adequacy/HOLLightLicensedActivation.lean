@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextLicensing
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextActivation
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextLicensing
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextActivation
 
 /-!
 # Ordinary command, context transport and inclusion activations
@@ -14,6 +16,9 @@ This layer proves rooted licensing safety at the existence observation.
 Arbitrary duplicate license rows can add administrative read witnesses; answer
 count preservation additionally requires a canonical private registry.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

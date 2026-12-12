@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceReplacement
-import Mettapedia.OSLF.MeTTaIL.ClosingRepresentation
+module
+
+public import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceReplacement
+public import Mettapedia.OSLF.MeTTaIL.ClosingRepresentation
 
 /-!
 # Local open admission under licensed occurrence replacement
@@ -15,6 +17,8 @@ equality of all-depth admission profiles or additional whole-target scan is
 required. These are preservation theorems for the original typing and
 representation checks; they introduce no new evaluator or source judgment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.WellSorted

@@ -1,12 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.DividingLineControls
-import Mettapedia.OSLF.MeTTaIL.PatternCountability
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.DividingLineControls
+public import Mettapedia.OSLF.MeTTaIL.PatternCountability
 
 /-!
 # Counting: the positive step does not embed into the reflective calculus, for a reason that is not
 # a feature
 
-A program is a set of rules (`RuleSyntax.Program := Set (Rule …)`), so there are as many positive
-systems as sets of natural numbers, while closed processes of the reflective calculus are countable
+A program is a bag of rules, and the programs with the rules `takeRule ω m` for `m ∈ A`, once each,
+are as many as the sets `A` of natural numbers, while closed processes of the reflective calculus are countable
 (`Pattern` is countable). The criterion asks a translation to be homomorphic on parallel composition
 up to the target's static equivalence and to preserve and reflect reachable success. When that
 equivalence respects reachable success in both directions (the equations of the reflective calculus;
@@ -30,6 +32,9 @@ is involved.
   respect success, and with it the characteristic function of success is uniform
   (`oracle_with_total`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -83,18 +88,18 @@ abbrev takeRule (ω : G [] .nm) (n : ℕ) : RuleSyntax.Rule (RuleSyntax.Contextu
 theorem takeRule_positive (ω : G [] .nm) (n : ℕ) : RuleSyntax.Scope.Positive (takeRule ω n) :=
   ⟨fun _ inside => absurd inside List.not_mem_nil, rfl⟩
 
-/-- The rules `takeRule ω m` for `m ∈ A`. -/
-def programOf (ω : G [] .nm) (A : Set ℕ) : Prog := takeRule ω '' A
+/-- The rules `takeRule ω m` for `m ∈ A`, once each. -/
+def programOf (ω : G [] .nm) (A : Set ℕ) : Prog := RuleSyntax.Program.ofSet (takeRule ω '' A)
 
 /-- **The system of `A`**: the rules of `A`, and no row. -/
 def systemOf (ω : G [] .nm) (A : Set ℕ) : (positiveParallel ω).Term :=
   ⟨⟨programOf ω A, emptyState⟩, fun r member => by
-    obtain ⟨m, _, rfl⟩ := member
+    obtain ⟨m, _, rfl⟩ := RuleSyntax.Program.mem_ofSet.mp member
     exact takeRule_positive ω m⟩
 
 /-- **The test of `n`**: no rule, and the row of `n`. -/
 def testOf (ω : G [] .nm) (n : ℕ) : (positiveParallel ω).Term :=
-  ⟨⟨∅, single (rowOf n)⟩, fun r member => absurd member (Set.notMem_empty r)⟩
+  ⟨⟨∅, single (rowOf n)⟩, fun _ member => absurd member RuleSyntax.Program.notMem_empty⟩
 
 /-- The state of the composite. -/
 abbrev besideState (n : ℕ) : ByInstantiation.State := tensor emptyState (single (rowOf n))
@@ -117,9 +122,9 @@ theorem besideState_label (n : ℕ) :
 /-- The firing of `takeRule ω n` at the composite: it takes the test's row (identity `1`) and makes
 identity `0`. -/
 abbrev takeFiring (ω : G [] .nm) (A : Set ℕ) (n : ℕ) (inside : n ∈ A) :
-    RuleSyntax.Firing ℕ decl (programOf ω A ∪ ∅) (besideState n).frame :=
+    RuleSyntax.Firing ℕ decl (programOf ω A + ∅) (besideState n).frame :=
   RuleSyntax.Contextual.canonical (F := (besideState n).frame) (takeRule ω n)
-    (Set.mem_union_left _ ⟨n, inside, rfl⟩) ⟨[1], [], [0]⟩ []
+    ⟨Sum.inl ⟨takeRule ω n, n, inside, rfl⟩, rfl⟩ ⟨[1], [], [0]⟩ []
 
 theorem takeFiring_information (ω : G [] .nm) (A : Set ℕ) (n : ℕ) (inside : n ∈ A) :
     (takeFiring ω A n inside).information knowledge (besideState n) =
@@ -160,7 +165,7 @@ theorem takeFiring_admitted (ω : G [] .nm) (A : Set ℕ) (n : ℕ) (inside : n 
 theorem beside_succeeds (ω : G [] .nm) (A : Set ℕ) (n : ℕ) (inside : n ∈ A) :
     (positiveParallel ω).Succeeds ((positiveParallel ω).par (systemOf ω A) (testOf ω n)) := by
   refine (positive_succeeds_iff ω _).mpr ?_
-  refine ⟨⟨programOf ω A ∪ ∅, (takeFiring ω A n inside).result knowledge (besideState n)⟩,
+  refine ⟨⟨programOf ω A + ∅, (takeFiring ω A n inside).result knowledge (besideState n)⟩,
     .single ⟨rfl, takeFiring ω A n inside, takeFiring_admitted ω A n inside, rfl⟩, ?_⟩
   refine outBarb_of_ground (o := 0) ?_ ?_ ?_
   · change 0 ∈ fire ((∅ : Finset ℕ).map evenEmbedding ∪ ({0} : Finset ℕ).map oddEmbedding)
@@ -203,13 +208,14 @@ theorem row_no_barb (ω : G [] .nm) (n : ℕ) : ¬ OutBarb ω (besideState n) :=
 /-- **When `n ∉ A`, no firing is admitted at the composite**: a rule `takeRule ω m` with `m ≠ n` would
 equate the row of `m` with the row of `n`. -/
 theorem beside_stuck (ω : G [] .nm) (A : Set ℕ) (n : ℕ) (outside : n ∉ A)
-    (f : RuleSyntax.Firing ℕ decl (programOf ω A ∪ ∅) (besideState n).frame) :
+    (f : RuleSyntax.Firing ℕ decl (programOf ω A + ∅) (besideState n).frame) :
     ¬ f.Admits knowledge (besideState n) := by
-  obtain ⟨rule, member, ext, opening, ⟨taken, read, made⟩, seen⟩ := f
+  obtain ⟨rule, occurrence, ext, opening, ⟨taken, read, made⟩, seen⟩ := f
   obtain ⟨m, inA, rfl⟩ : ∃ m ∈ A, takeRule ω m = rule := by
-    rcases member with inside | inside
-    · exact inside
-    · exact inside.elim
+    obtain ⟨i | i, atSite⟩ := occurrence
+    · obtain ⟨_, m, inA, rfl⟩ := i
+      exact ⟨m, inA, atSite⟩
+    · exact nomatch i
   rintro ⟨⟨_, _, _, takeLength, _, _, _⟩, enabled, solvable, _⟩
   obtain ⟨o, rfl⟩ : ∃ o, taken = [o] := by
     match taken, takeLength with
@@ -223,8 +229,8 @@ theorem beside_stuck (ω : G [] .nm) (A : Set ℕ) (n : ℕ) (outside : n ∉ A)
   subst isOne
   obtain ⟨g, solves⟩ := (ByInstantiation.solvable_iff _).mp solvable
   have equated := RuleSyntax.Firing.take_solved (X := knowledge)
-    (⟨takeRule ω m, member, ext, opening, ⟨[1], read, made⟩, seen⟩ :
-      RuleSyntax.Firing ℕ decl (programOf ω A ∪ ∅) (besideState n).frame)
+    (⟨takeRule ω m, occurrence, ext, opening, ⟨[1], read, made⟩, seen⟩ :
+      RuleSyntax.Firing ℕ decl (programOf ω A + ∅) (besideState n).frame)
     (ByInstantiation.models_of_groundSolves solves)
     (p := knowledge.act opening (ByInstantiation.obs (rowOf m))) (o := 1) (List.mem_singleton_self _)
   have similar := equated (someGrounding groundFrame)
@@ -254,7 +260,7 @@ theorem beside_stuck (ω : G [] .nm) (A : Set ℕ) (n : ℕ) (outside : n ∉ A)
 theorem beside_never (ω : G [] .nm) (A : Set ℕ) (n : ℕ) (outside : n ∉ A) :
     ¬ (positiveParallel ω).Succeeds ((positiveParallel ω).par (systemOf ω A) (testOf ω n)) := by
   rw [positive_succeeds_iff]
-  exact never_succeeds_of_stuck (S := ⟨programOf ω A ∪ ∅, besideState n⟩) (beside_stuck ω A n outside)
+  exact never_succeeds_of_stuck (S := ⟨programOf ω A + ∅, besideState n⟩) (beside_stuck ω A n outside)
     (row_no_barb ω n)
 
 /-- **The test of `n` reads off membership of `n` in `A`.** -/

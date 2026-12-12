@@ -1,5 +1,7 @@
-import Mettapedia.Languages.VibeITP.Native.BuiltinArityCNormalization
-import Mettapedia.Languages.VibeITP.Native.BuiltinArityCorrespondence
+module
+
+public import Mettapedia.Languages.VibeITP.Native.BuiltinArityCNormalization
+public import Mettapedia.Languages.VibeITP.Native.BuiltinArityCorrespondence
 
 /-!
 # Execution of the body admitted from the builtin-arity artifact
@@ -9,6 +11,9 @@ independent target execution returns the specified builtin arity and restores
 the caller state. Theorems concern that admitted operational semantics;
 concrete C layout and machine execution are separate realization obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

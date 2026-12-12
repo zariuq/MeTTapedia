@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.PartialRecursive
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.PartialRecursive
 
 /-!
 # Divergence of the nineteen-rule program as an infinite run, and the knowledge along a run
@@ -26,6 +28,9 @@ the `n`-th state of every run from the start has `n` equations (`knowledge_lengt
 one row. Instance: the infinite run of `fix succ` on `[0]`, whose knowledge grows without bound
 (`loop_knowledge_unbounded`). The size of a state is not the size of the row it reads as.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -199,11 +204,11 @@ open Interface (Frames)
 open OneFrame (ext)
 
 /-- **Every admitted firing of the nineteen-rule program adds one equation to the knowledge.** -/
-theorem knowledge_length_after {s : SState ℕ} (g : Firing ℕ E {r | r ∈ program} s.frame)
+theorem knowledge_length_after {s : SState ℕ} (g : Firing ℕ E (Program.ofList program) s.frame)
     (admitted : (schematicStep ℕ program).Admits (s := s) g) :
     ((schematicStep ℕ program).result g admitted).knowledge.length = s.knowledge.length + 1 := by
   obtain ⟨-, ⟨-, -, takeLength, -, -, -⟩, -⟩ := (admits_iff g).mp admitted
-  obtain ⟨n, -, isRule⟩ := List.mem_map.mp g.member
+  obtain ⟨n, -, isRule⟩ := List.mem_map.mp (Program.mem_ofList.mp g.member)
   have takeOne : g.rule.body.take.length = 1 := by rw [← isRule]; rfl
   have readZero : g.rule.body.read.length = 0 := by rw [← isRule]; rfl
   have tellZero : g.rule.body.tell.length = 0 := by rw [← isRule]; rfl

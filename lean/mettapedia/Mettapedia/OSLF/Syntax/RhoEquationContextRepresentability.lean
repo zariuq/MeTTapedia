@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingEquationOperationRepresentable
-import Mettapedia.OSLF.Syntax.RhoSourceEquationModel
+module
+
+public import Mettapedia.OSLF.Syntax.BindingEquationOperationRepresentable
+public import Mettapedia.OSLF.Syntax.RhoSourceEquationModel
 
 /-!
 # The Chapter 7 rho name presheaf in the equation context category
@@ -11,6 +13,9 @@ proper quotient even at the categorical level: its context functor is not
 faithful because name reflection identifies two distinct substitution
 arrows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

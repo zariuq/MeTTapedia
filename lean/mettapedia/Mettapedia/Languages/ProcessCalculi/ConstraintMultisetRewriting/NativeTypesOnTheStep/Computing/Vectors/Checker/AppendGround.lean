@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Checker.Guarantee
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Checker.Guarantee
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Checker.Guarantee
 
 /-!
 # Every ground call of `append` answers, by induction
@@ -22,6 +25,9 @@ The proof is an induction on `xs`, not an evaluation:
 The written-out call of today's witness is an instance (`append_ground_example`), and so is its
 negative control (`append_ground_not_swapped`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

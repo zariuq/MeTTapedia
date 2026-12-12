@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSentences
-import Mettapedia.Logic.HOL.ProofSyntaxModuloStructural
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSentences
+public import Mettapedia.Logic.HOL.ProofSyntaxModuloStructural
+
+@[expose] public section
 
 /-!
 # Derivations about hereditarily finite sets from the laws of the empty set, the power set and separation
@@ -467,7 +471,9 @@ def describedWitness (laws : HasLaws Δ) (term : Pattern) (holds : IsHF term) :
     exact Proof.cast unbeta (Proof.betaReduce core rfl (conjunctionRight separated))
   · refine ((laws'.prepend _).separationAt (weaken (powerIter (height term)))
       (weaken (.lam (describesOne (membersOf term) (.var .vz)))) (.var .vz)).iffBackward (conjunctionIntro ?_ ?_)
-    · refine Proof.cast (by rw [weaken_powerIter]) (oneCases (membersOf term) (Proof.newest _) fun index => ?_)
+    · refine Proof.cast
+        (congrArg (member (.var .vz)) (weaken_powerIter (Γ := Γ) (σ := setTy) (height term)).symm)
+        (oneCases (membersOf term) (Proof.newest _) fun index => ?_)
       exact inPowerIter ((laws'.prepend _).prepend _) (height term) ((membersOf term).get index)
         (hf_members holds _ (List.get_mem _ _)) (height_member index).le (.var .vz) (Proof.newest _)
     · exact Proof.betaExpand core rfl (Proof.cast unbeta.symm (Proof.newest _))
@@ -554,7 +560,7 @@ theorem sameSet_iff : ∀ (term : Pattern), IsHF term → ∀ (other : Pattern),
         exact List.any_eq_true.mpr ⟨⟨value, member⟩, List.mem_attach _ _,
           (recurse value member value' (hf_members holdsOther _ member')).mpr found⟩
 termination_by term => height term
-decreasing_by all_goals exact height_lt_of_mem member
+decreasing_by exact height_lt_of_mem member
 
 /-- **The first position of a list that passes a test**, given that some element passes it. -/
 def chooseIndex {α : Type} (values : List α) (test : α → Bool) (found : ∃ value ∈ values, test value = true) :

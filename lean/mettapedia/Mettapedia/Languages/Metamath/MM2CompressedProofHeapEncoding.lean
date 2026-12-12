@@ -1,6 +1,33 @@
-import Mettapedia.GSLT.Core.OccurrenceHeapProtocol
-import Mettapedia.Languages.Metamath.MM2CompressedIndexSpine
+module
 
+public import Mettapedia.GSLT.Core.OccurrenceHeapProtocol
+import all Mettapedia.GSLT.Core.OccurrenceHeapProtocol
+public import Mettapedia.Languages.Metamath.MM2CompressedIndexSpine
+import all Mettapedia.Languages.Metamath.MM2CompressedIndexSpine
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
+import all Mettapedia.Languages.Metamath.MM2CompressedProofExecution
+import all Mettapedia.GSLT.Core.IndexedOperational
+import all Mettapedia.Languages.Metamath.MM2DataEncoding
+import all Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
+import all Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchRemoval
+import all Mettapedia.GSLT.Core.ClosureCriteria
+import all Mettapedia.GSLT.Core.UltrainfiniteTransport
+import all Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+import all Mettapedia.Languages.Metamath.SourceStateGSLT
+import all Mettapedia.Languages.ProcessCalculi.MORK.GSLTSemantics
+import all Mettapedia.Languages.ProcessCalculi.MORK.MM2Surface
+import all Mettapedia.Languages.ProcessCalculi.MORK.ProofRelevantGSLT
+import all Mettapedia.GSLT.Core.Composition
+import all Mettapedia.GSLT.Core.GSLT
+import all Mettapedia.GSLT.Core.NonFactorization
+import all Mettapedia.GSLT.Core.ProofRelevantGSLT
+import all Mettapedia.GSLT.Core.StepFree
+import all Mettapedia.GSLT.Core.Ultrainfinite
+import all Mettapedia.GSLT.LanguageDef.InferenceLanguageWireFormat
+import all Mettapedia.OSLF.Framework.DerivedModalities
+import all Mettapedia.OSLF.Framework.RewriteSystem
+import all Mettapedia.OSLF.Syntax.ObservationClosure
 /-!
 # Occurrence-heap representation for compressed Metamath proofs
 
@@ -13,6 +40,9 @@ Saving retains three independent coordinates: the fresh heap position, the
 proof-node identity, and the source occurrence that produced the node.  Equal
 formulas therefore do not collapse proof occurrences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

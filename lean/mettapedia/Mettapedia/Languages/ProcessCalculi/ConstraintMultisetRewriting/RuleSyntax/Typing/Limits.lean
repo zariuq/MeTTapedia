@@ -1,6 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Typing.Check
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Locality
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.ExactTransitions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Typing.Check
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Locality
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.ExactTransitions
+import all Init.Prelude
 
 /-!
 # What the judgment decides, what typing of the knowledge would be, and what typing does not give
@@ -31,8 +34,8 @@ types, and needs no typing of its own.
   answers.
 * **Absence beside another program** (`absence_not_compositional`): a well-typed rule takes `0 : nat`,
   asks for the absence of `1 : nat` and answers `2 : nat`, and its firing is admitted; beside another
-  well-typed rule that takes `0 : nat` and answers `1 : nat`, the union is well typed
-  (`WellTypedProgram.union`) with each made row designated as the answer to the taken row, a
+  well-typed rule that takes `0 : nat` and answers `1 : nat`, the sum is well typed
+  (`WellTypedProgram.add`) with each made row designated as the answer to the taken row, a
   designation that rejects an ill-typed rule of this package (`Programs.rigid_appendNil_not_wellTyped`);
   but after the other rule fires the same firing is refused, because the made row lies inside the
   absence region. Locality
@@ -43,6 +46,9 @@ types, and needs no typing of its own.
   absence check reads the store, and locality is what makes it compose: it is kept when the other
   program's changes lie outside the firing's regions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -130,9 +136,9 @@ abbrev secondTake : Equation (TotalTerm (secondFiring rigid).ext.frame) :=
 theorem program_tells_nothing :
     ∀ r ∈ program rigid, r.body.tell = [] ∧ r.body.checks = [] := by
   intro r member
-  rcases member with rfl | member
+  rcases Program.mem_insert.mp member with rfl | member
   · exact ⟨rfl, rfl⟩
-  · rw [Set.mem_singleton_iff] at member
+  · rw [Program.mem_singleton] at member
     subst member
     exact ⟨rfl, rfl⟩
 
@@ -177,9 +183,9 @@ def groundRule (body : RuleInstance (TotalTerm (empty rigid.R))) : Rule (Terms r
 
 /-- Its canonical firing at a frame. -/
 def groundFiring {P : Program (Terms rigid.R)} (body : RuleInstance (TotalTerm (empty rigid.R)))
-    (member : groundRule body ∈ P) (Γ : Context rigid.R) (selection : Selection ℕ) :
+    (occurrence : P.Occurrences (groundRule body)) (Γ : Context rigid.R) (selection : Selection ℕ) :
     Firing ℕ (helperExtensions (rules := rigid.R)) P Γ :=
-  canonicalFiring (.nil _) body [] member Γ selection []
+  canonicalFiring (.nil _) body [] occurrence Γ selection []
 
 /-- **An equation of naturals whose two sides have the same code is solved by every substitution.** -/
 theorem solves_same_code {Γ Θ : Context rigid.R} (σ : Θ ⟶ Γ) (e : Equation (TotalTerm Γ))
@@ -224,7 +230,7 @@ def spinProgram : Program (Terms rigid.R) := {spin}
 /-- **The program is well typed**: its answer `0 : nat` has its call's type. -/
 theorem spin_wellTyped : WellTypedProgram rigid.levels spinProgram (fun _ => [some 0]) := by
   intro r member
-  have same : r = spin := member
+  have same : r = spin := Program.mem_singleton.mp member
   subst same
   exact nat_answer_wellTyped zeroRow zeroRow [] rfl rfl
 
@@ -243,7 +249,7 @@ structure Spinning (s : State (Terms rigid.R) ℕ) (n : ℕ) : Prop where
 /-- The firing that takes row `n` and makes row `n + 1`. -/
 def spinFiring (s : State (Terms rigid.R) ℕ) (n : ℕ) :
     Firing ℕ (helperExtensions (rules := rigid.R)) spinProgram s.frame :=
-  groundFiring spinBody (Set.mem_singleton _) s.frame ⟨[n], [], [n + 1]⟩
+  groundFiring spinBody (Program.singletonOccurrence _) s.frame ⟨[n], [], [n + 1]⟩
 
 theorem spin_information {s : State (Terms rigid.R) ℕ} {n : ℕ} (spinning : Spinning s n) :
     ∀ e ∈ (spinFiring s n).information (frames rigid.levels) s, ZeroEquation e := by
@@ -329,9 +335,9 @@ def twoAnswers : Program (Terms rigid.R) := {groundRule (answerBody oneRow), gro
 
 theorem twoAnswers_wellTyped : WellTypedProgram rigid.levels twoAnswers (fun _ => [some 0]) := by
   intro r member
-  rcases member with rfl | member
+  rcases Program.mem_insert.mp member with rfl | member
   · exact nat_answer_wellTyped addRow oneRow [] rfl rfl
-  · have same : r = groundRule (answerBody zeroRow) := member
+  · have same : r = groundRule (answerBody zeroRow) := Program.mem_singleton.mp member
     subst same
     exact nat_answer_wellTyped addRow zeroRow [] rfl rfl
 
@@ -339,21 +345,22 @@ theorem twoAnswers_wellTyped : WellTypedProgram rigid.levels twoAnswers (fun _ =
 def callState : State (Terms rigid.R) ℕ := ⟨empty rigid.R, [], {0}, fun _ => addRow⟩
 
 /-- The firing of the rule answering by `made`, taking row `0` and making row `1`. -/
-def answerFiring (made : TotalTerm (empty rigid.R)) (member : groundRule (answerBody made) ∈ twoAnswers) :
+def answerFiring (made : TotalTerm (empty rigid.R))
+    (occurrence : twoAnswers.Occurrences (groundRule (answerBody made))) :
     Firing ℕ (helperExtensions (rules := rigid.R)) twoAnswers callState.frame :=
-  groundFiring (answerBody made) member callState.frame ⟨[0], [], [1]⟩
+  groundFiring (answerBody made) occurrence callState.frame ⟨[0], [], [1]⟩
 
 theorem answerFiring_admitted (made : TotalTerm (empty rigid.R))
-    (member : groundRule (answerBody made) ∈ twoAnswers) :
+    (occurrence : twoAnswers.Occurrences (groundRule (answerBody made))) :
     (step (frames rigid.levels) ℕ helperExtensions twoAnswers).Admits (s := callState)
-      (answerFiring made member) := by
+      (answerFiring made occurrence) := by
   refine (RuleSyntax.admits_iff _).mpr ⟨canonical_fresh rigid.levels _ _ _ _ _ _ _,
     ⟨List.nodup_singleton _, List.nodup_singleton _, rfl, rfl, rfl, rfl⟩, ?_,
     ⟨empty rigid.R, 𝟙 _, ?_⟩, fun c member => absurd member List.not_mem_nil,
     fun q member => absurd member List.not_mem_nil⟩
   · refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
       simp [answerFiring, groundFiring, canonicalFiring, callState, Selection.commit]
-  · have information : (answerFiring made member).information (frames rigid.levels) callState =
+  · have information : (answerFiring made occurrence).information (frames rigid.levels) callState =
         [(addRow.reindex (toEmpty (empty rigid.R)), addRow.reindex (𝟙 (empty rigid.R)))] := rfl
     rw [information]
     intro e inside
@@ -366,12 +373,12 @@ are admitted, they answer by `1` and by `0`, and no substitution equates the two
 theorem answers_not_unique :
     WellTypedProgram rigid.levels twoAnswers (fun _ => [some 0]) ∧
       (step (frames rigid.levels) ℕ helperExtensions twoAnswers).Admits (s := callState)
-        (answerFiring oneRow (Set.mem_insert _ _)) ∧
+        (answerFiring oneRow ⟨none, rfl⟩) ∧
       (step (frames rigid.levels) ℕ helperExtensions twoAnswers).Admits (s := callState)
-        (answerFiring zeroRow (Set.mem_insert_of_mem _ (Set.mem_singleton _))) ∧
-      ((answerFiring oneRow (Set.mem_insert _ _)).result (frames rigid.levels) callState).label 1 =
+        (answerFiring zeroRow ⟨some PUnit.unit, rfl⟩) ∧
+      ((answerFiring oneRow ⟨none, rfl⟩).result (frames rigid.levels) callState).label 1 =
         oneRow.reindex (toEmpty (empty rigid.R)) ∧
-      ((answerFiring zeroRow (Set.mem_insert_of_mem _ (Set.mem_singleton _))).result
+      ((answerFiring zeroRow ⟨some PUnit.unit, rfl⟩).result
           (frames rigid.levels) callState).label 1 = zeroRow.reindex (toEmpty (empty rigid.R)) ∧
       ∀ (Θ : Context rigid.R) (σ : Θ ⟶ empty rigid.R),
         ¬ (frames rigid.levels).E ((oneRow.reindex (toEmpty (empty rigid.R))).reindex σ)
@@ -390,18 +397,18 @@ def makerBody : RuleInstance (TotalTerm (empty rigid.R)) := ⟨[zeroRow], [], []
 /-- **The guarded program and the maker, side by side.** -/
 def guardedProgram : Program (Terms rigid.R) := {groundRule guardedBody}
 def makerProgram : Program (Terms rigid.R) := {groundRule makerBody}
-def both : Program (Terms rigid.R) := guardedProgram ∪ makerProgram
+def both : Program (Terms rigid.R) := guardedProgram + makerProgram
 
 /-- **The union is well typed with each made row the answer to the taken row**: `2 : nat` answers
 `0 : nat` in the guarded rule, and `1 : nat` answers `0 : nat` in the maker. -/
 theorem both_wellTyped : WellTypedProgram rigid.levels both (fun _ => [some 0]) :=
-  WellTypedProgram.union rigid.levels
+  WellTypedProgram.add rigid.levels
     (fun r member => by
-      have same : r = groundRule guardedBody := member
+      have same : r = groundRule guardedBody := Program.mem_singleton.mp member
       subst same
       exact nat_answer_wellTyped zeroRow twoRow [.predicate .none oneRow] rfl rfl)
     (fun r member => by
-      have same : r = groundRule makerBody := member
+      have same : r = groundRule makerBody := Program.mem_singleton.mp member
       subst same
       exact nat_answer_wellTyped zeroRow oneRow [] rfl rfl)
 
@@ -411,11 +418,11 @@ def pairState : State (Terms rigid.R) ℕ := ⟨empty rigid.R, [], {0, 5}, fun _
 /-- The guarded firing on row `0`, making row `9`, at a state of the empty frame. -/
 def guardedFiring (s : State (Terms rigid.R) ℕ) :
     Firing ℕ (helperExtensions (rules := rigid.R)) both s.frame :=
-  groundFiring guardedBody (Set.mem_union_left _ (Set.mem_singleton _)) s.frame ⟨[0], [], [9]⟩
+  groundFiring guardedBody ⟨Sum.inl PUnit.unit, rfl⟩ s.frame ⟨[0], [], [9]⟩
 
 /-- The maker's firing on row `5`, making row `6`. -/
 def makerFiring : Firing ℕ (helperExtensions (rules := rigid.R)) both pairState.frame :=
-  groundFiring makerBody (Set.mem_union_right _ (Set.mem_singleton _)) pairState.frame ⟨[5], [], [6]⟩
+  groundFiring makerBody ⟨Sum.inr PUnit.unit, rfl⟩ pairState.frame ⟨[5], [], [6]⟩
 
 /-- The state after the maker. -/
 def afterMaker : State (Terms rigid.R) ℕ := makerFiring.result (frames rigid.levels) pairState

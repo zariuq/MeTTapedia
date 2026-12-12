@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.RuleModuleSourceDefs
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridgeTactic
+module
+
+public import Mettapedia.Languages.Megalodon.RuleModuleSourceDefs
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridgeTactic
+
+@[expose] public section
 
 /-!
 # Source-Bound Soundness — Slice 03 (Rows 187–281: `tm.tfree`, `tm.closed`, `tm.prot`, reachability guards, `tm.tag`, `tm.eq`)

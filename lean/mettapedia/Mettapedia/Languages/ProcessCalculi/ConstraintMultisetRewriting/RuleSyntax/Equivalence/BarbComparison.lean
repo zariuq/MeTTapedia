@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Controls
 
 /-!
 # A success row against the may-barbs, at one frame
@@ -15,6 +17,8 @@ so the congruence for all may-barbs is contained in the congruence for the succe
   the one success barb as discriminating as the pattern barbs; a general theorem that the two
   congruences coincide needs a success row no program can make, and is not claimed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -64,9 +68,9 @@ theorem may_tells_five_from_six : MayBarb X (pat (c 5)) rowFive ∧ ¬ MayBarb X
 /-- Read a `5`, make a `1`. -/
 def readFiveMakeOne : Rule Tm := ⟨PUnit.unit, ⟨[], [c 5], [], [], [c 1]⟩, []⟩
 
-theorem readFive_moves : Moves ⟨∅ ∪ {readFiveMakeOne}, rowFive⟩ := by
-  let f : Firing ℕ E (∅ ∪ {readFiveMakeOne}) rowFive.frame :=
-    ⟨readFiveMakeOne, Or.inr (Set.mem_singleton _), PUnit.unit, Subst.id atoms, ⟨[], [0], [1]⟩, []⟩
+theorem readFive_moves : Moves ⟨∅ + {readFiveMakeOne}, rowFive⟩ := by
+  let f : Firing ℕ E (∅ + {readFiveMakeOne}) rowFive.frame :=
+    ⟨readFiveMakeOne, ⟨Sum.inr PUnit.unit, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[], [0], [1]⟩, []⟩
   have admitted : f.Admits X rowFive := by
     refine (admits_iff f).mpr ⟨?_, ⟨List.nodup_nil, List.nodup_singleton _, rfl, rfl, rfl, rfl⟩,
       ?_, ?_, ?_, ?_⟩
@@ -93,11 +97,11 @@ theorem readFive_moves : Moves ⟨∅ ∪ {readFiveMakeOne}, rowFive⟩ := by
       exact absurd inside List.not_mem_nil
   exact ⟨_, reduces_of_admits f admitted⟩
 
-theorem readFive_stuck : ¬ Moves ⟨∅ ∪ {readFiveMakeOne}, rowSix⟩ := by
+theorem readFive_stuck : ¬ Moves ⟨∅ + {readFiveMakeOne}, rowSix⟩ := by
   rintro ⟨T, -, ⟨rule, member, ext, ι, selection, seen⟩, admitted, -⟩
-  rcases (Set.mem_union _ _ _).mp member with none | isRule
-  · exact Set.notMem_empty _ none
-  have same : rule = readFiveMakeOne := isRule
+  rcases Program.mem_add.mp ⟨member.1, member.2⟩ with none | isRule
+  · exact Program.notMem_empty none
+  have same : rule = readFiveMakeOne := Program.mem_singleton.mp isRule
   subst same
   obtain ⟨-, ⟨-, -, -, readLength, -, -⟩, enabled, ⟨b, σ, solved⟩, -, -⟩ := (admits_iff _).mp admitted
   obtain ⟨o, read⟩ := List.length_eq_one_iff.mp readLength.symm

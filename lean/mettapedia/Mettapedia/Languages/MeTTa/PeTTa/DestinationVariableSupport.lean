@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.EagerDFS
-import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.EagerDFS
+public import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
 
 /-!
 # The first-order destination encoding preserves syntactic variable support
@@ -9,6 +11,9 @@ inventory. It need not execute the first-order term codec or inspect its
 dependent argument functions. This is raw syntactic support, including
 variables inside quotation, not a binding-aware notion of free variables.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

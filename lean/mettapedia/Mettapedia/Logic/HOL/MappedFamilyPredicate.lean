@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.RecursiveSpacePredicate
-import Mettapedia.Logic.HOL.PredicateFixedPointSemantics
-import Mettapedia.TypeTheory.IndexedPolynomialMappedPredicate
+module
+
+public import Mettapedia.Logic.HOL.RecursiveSpacePredicate
+public import Mettapedia.Logic.HOL.PredicateFixedPointSemantics
+public import Mettapedia.TypeTheory.IndexedPolynomialMappedPredicate
 
 /-!
 # HOL least predicates for encoded indexed families
@@ -10,6 +12,8 @@ three guards. It contains no fixed-point or family-membership premise. Their
 operator agreement and exact least-predicate membership follow from the
 indexed family's induction and the actual recursive payload map.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.MappedFamilyPredicate

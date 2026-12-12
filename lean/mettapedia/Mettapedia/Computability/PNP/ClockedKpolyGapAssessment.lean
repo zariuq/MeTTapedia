@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetFiniteCovers
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetLowerBounds
-import Mettapedia.Computability.PNP.ExactVisibleImageBudgetExactVisible
+module
+
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetFiniteCovers
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetLowerBounds
+public import Mettapedia.Computability.PNP.ExactVisibleImageBudgetExactVisible
 
 /-!
 # PNP clocked `Kpoly` gap assessment
@@ -15,6 +17,8 @@ Thus the accumulated bridge work closes the local bookkeeping and
 finite-counting layers.  It does not by itself prove the manuscript-specific
 small-image theorem for the actual switched predictors.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

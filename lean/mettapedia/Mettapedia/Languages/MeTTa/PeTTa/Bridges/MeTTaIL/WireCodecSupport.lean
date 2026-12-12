@@ -1,9 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.WireCodeSupport
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RulePlanWire
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.WireCodeSupport
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RulePlanWire
 
 /-! Uniform support laws for authored wire codecs. Constructor and variable
 names are literal payloads. Their contents cannot introduce evaluation heads
 into the encoded plan. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

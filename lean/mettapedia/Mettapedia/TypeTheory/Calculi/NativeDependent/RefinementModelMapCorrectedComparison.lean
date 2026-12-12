@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementModelMapContextComparison
-import Mettapedia.TypeTheory.ContextualCorrectedBaseLift
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementModelMapContextComparison
+public import Mettapedia.TypeTheory.ContextualCorrectedBaseLift
 
 /-!
 # Corrected display comparison of generated refinement interpretations
@@ -10,6 +12,9 @@ square cover every supplied source family, including dependent refinements.
 The inverse has the same complete coherence. Declaration-admitted uniqueness
 is a subsequent theorem, rather than a premise of this construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

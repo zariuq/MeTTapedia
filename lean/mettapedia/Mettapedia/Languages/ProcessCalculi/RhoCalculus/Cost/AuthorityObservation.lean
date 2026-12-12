@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceTransition
-import Mathlib.Algebra.FreeMonoid.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceTransition
+public import Mathlib.Algebra.FreeMonoid.Basic
 
 /-!
 # Authority receipts and lossy pricing observations
@@ -15,6 +17,9 @@ The authority receipt is the finest account of a funded run.  The spend total
 and the number of firings are that account read through a monoid
 homomorphism.
 -/
+
+
+@[expose] public section
 
 open CategoryTheory
 

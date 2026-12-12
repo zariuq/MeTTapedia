@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAlgebra.ModelHom
-import Mettapedia.UniversalAlgebra.Ultrapower
+module
+
+public import Mettapedia.UniversalAlgebra.ModelHom
+public import Mettapedia.UniversalAlgebra.Ultrapower
 
 /-!
 # Principal ultrapowers recover the selected model
@@ -9,6 +11,8 @@ homomorphisms. This contrasts with the non-diagonal point in the free
 natural-number ultrapower; carrier equivalence alone would not establish
 operation preservation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.FiniteUniformRecovery
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Rat.Cast.Order
-import Mettapedia.ProbabilityTheory.FiniteEventMass
+module
+
+public import Mettapedia.Computability.PNP.FiniteUniformRecovery
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Rat.Cast.Order
+public import Mettapedia.ProbabilityTheory.FiniteEventMass
 
 /-!
 # Uniform finite-sample densities
@@ -11,6 +13,8 @@ Nondeceptive samples complement deceptive samples; realizability places
 nondeceptive samples inside exact recovery. Nonempty domains justify the
 normalization and strict-positivity statements.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.EncodedFamily
 

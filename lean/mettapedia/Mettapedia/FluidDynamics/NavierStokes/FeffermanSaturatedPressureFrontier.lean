@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.FeffermanSeedBlendPressureFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.FeffermanSeedBlendPressureFrontier
 
 /-!
 # Saturated Pressure-Seeded Frontier
@@ -11,6 +13,8 @@ The candidate velocity is a saturated profile of the current tendril:
 Pressure remains identically zero.  This keeps all target-side certificates
 explicit while moving one step closer to a soft-cutoff style descendant route.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

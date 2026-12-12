@@ -1,8 +1,10 @@
-import Mathlib.Order.CompleteBooleanAlgebra
-import Mathlib.Data.Set.Lattice
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.NormNum
-import Mathlib.Data.Fintype.Basic
+module
+
+public import Mathlib.Order.CompleteBooleanAlgebra
+public import Mathlib.Data.Set.Lattice
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Data.Fintype.Basic
 
 /-!
 # Controls for graded execution, evidence algebra, choice and finite observation
@@ -39,6 +41,8 @@ The stream tail needs input depth `n + 1` for output depth `n` (`shift_modulus`)
 preserve depth (`shift_not_same_depth`): finite lookahead is broader than same-depth contraction.
 Pointwise maps do preserve depth (`pointwise_same_depth`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

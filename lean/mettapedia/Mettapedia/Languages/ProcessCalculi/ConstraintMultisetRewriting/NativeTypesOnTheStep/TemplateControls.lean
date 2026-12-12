@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.TemplateConversion
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.ComputableControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.TemplateConversion
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.ComputableControls
 
 /-!
 # Where conversion at the type is not enough: an application learned by matching
@@ -17,6 +19,9 @@ row `f a` at `U₀`.
   and the present step refuse it (`gap_separation`).
 * **Control**: the templating step refuses the η firing for every settler (`eta_templating_refused`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

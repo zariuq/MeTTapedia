@@ -1,4 +1,6 @@
-import Mettapedia.Machines.RegisterCode
+module
+
+public import Mettapedia.Machines.RegisterCode
 
 /-!
 # Prepared term is data, including its lexical slots
@@ -12,6 +14,8 @@ Closed source chunks are literals in this fragment. Native closed-chunk
 classification, quotation admission, pointer ownership and Need updates have
 separate implementation obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalMeaning
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedNaturalMeaning
 
 /-!
 # Backward source reconstruction through first-class Need protocol steps
@@ -13,6 +15,9 @@ These proofs assume meaning only for the successor, not a source evaluation
 of the predecessor. They preserve complete worlds and arbitrary outer stacks.
 Local source execution and the finite-path induction are separate proofs.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

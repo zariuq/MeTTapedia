@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingOrdinaryValidation
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingOrdinaryValidation
 
 /-! # Formation of the emitted unary binder and empty-continuation rows
 
@@ -6,6 +8,9 @@ The body register is declared at the abstraction's codomain; the outer
 continuation has its generated sort. The anonymous binder introduces no
 display name and both output registers occur on the matched side.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL
@@ -14,10 +19,10 @@ open Control.AuthoredEvaluation (Spec Machine)
 open LanguageDef.WellSorted
 open LanguageDef.RewriteValidationCertificate
 open SourceInventory
-open private outer_refs from Mettapedia.GSLT.Compilation.EvaluationBindingWrapperValidation
-open private parameter_names valid_ordered_row from Mettapedia.GSLT.Compilation.EvaluationBindingOrdinaryValidation
-open private ref_head from Mettapedia.GSLT.Compilation.EvaluationTypedFormation
-open private control_member from Mettapedia.GSLT.Compilation.EvaluationBindingValueSorts
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource (outer_refs)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource (parameter_names valid_ordered_row)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (ref_head)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.ValueSorts (control_member)
 
 theorem unary_row_valid (exit : ValueSorts.Exit) {m : Machine} {c : Code} (em : emit m = .ok c)
     {g : GrammarRule} (source : g ∈ m.language.terms) {p : TermParam} (field : g.params = [p])

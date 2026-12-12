@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidual
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidual
 
 /-!
 # Contextual queue mapping composes on the existing terms
@@ -7,6 +9,8 @@ The map instantiates both typed observations in every equation. Composition
 uses the common instantiation law, preserves the order of retained portions,
 and keeps every equation position, including duplicate-valued constraints.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

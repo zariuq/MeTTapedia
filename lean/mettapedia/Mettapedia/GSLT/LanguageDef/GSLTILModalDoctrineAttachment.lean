@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILOperationalEquipment
-import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILOperationalEquipment
+public import Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
 
 /-!
 # Attachment of the OSLF modal doctrine to the operational equipment
@@ -18,6 +20,9 @@ Thus the modal doctrine is contravariant structure over a subcategory of the
 tight waist.  It is not the loose-route equipment itself, and not every tight
 operational arrow supports exact modal reindexing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

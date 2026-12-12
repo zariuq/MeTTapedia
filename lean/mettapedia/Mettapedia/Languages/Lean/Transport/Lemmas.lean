@@ -1,5 +1,11 @@
-import Mettapedia.Languages.Lean.Transport.Readback
-import Mettapedia.Languages.Lean.Transport.Generalize
+module
+
+public import Mettapedia.Languages.Lean.Transport.Readback
+public import Mettapedia.Languages.Lean.Transport.Generalize
+public meta import Mettapedia.Languages.Lean.Transport.Readback
+public meta import Mettapedia.Languages.Lean.Transport.Generalize
+
+public meta section
 
 /-!
 # Lemmas stated from their occurrences, and proofs that cite them
@@ -301,3 +307,5 @@ elab_rules : command
       logInfo m!"CITATIONS theorems={theorems} citing={citing} refused={refused} lemmas={cs.size} cited={used.size} size {before} -> {after} + lemmas {usedSize} = {after + usedSize}"
 
 end Mettapedia.Languages.Lean.Transport.Lemmas
+
+end

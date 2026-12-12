@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Execution
-import Mettapedia.Languages.TuringMachine.ClassicMachines
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Execution
+public import Mettapedia.Languages.TuringMachine.ClassicMachines
 
 /-!
 # Equation-program execution controls
@@ -7,6 +9,9 @@ import Mettapedia.Languages.TuringMachine.ClassicMachines
 These examples retain actual tape contents and separate deterministic table
 execution, missing rows, indefinite growth, and nondeterministic equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

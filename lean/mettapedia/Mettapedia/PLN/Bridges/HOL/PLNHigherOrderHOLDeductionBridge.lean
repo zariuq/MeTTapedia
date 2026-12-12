@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCredalBridge
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionITVBridge
-import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLSimilarityBridge
+module
+
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCredalBridge
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionITVBridge
+public import Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLSimilarityBridge
 
 /-!
 # Higher-Order HOL Deduction Bridge
@@ -11,6 +13,8 @@ deduction semantics: the traditional point formula is transported through the
 five HOL premise strengths, then checked against the full admissible-allocation
 interval from `PLNDeductionITVBridge`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLDeductionBridge
 

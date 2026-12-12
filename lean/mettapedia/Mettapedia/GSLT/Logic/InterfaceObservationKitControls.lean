@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.InterfaceObservationKitRestriction
-import Mettapedia.GSLT.Logic.InterfaceModalAdequacyControls
+module
+
+public import Mettapedia.GSLT.Logic.InterfaceObservationKitRestriction
+public import Mettapedia.GSLT.Logic.InterfaceModalAdequacyControls
 
 /-!
 # Actual changing interfaces and a strict observer ceiling
@@ -13,6 +15,8 @@ admits the cross-interface firing, but has no observer at the result
 interface. The returned agents then agree at every admitted depth although
 an unrestricted actual diamond separates them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

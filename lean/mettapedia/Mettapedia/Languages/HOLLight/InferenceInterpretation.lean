@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.Rules
-import Mettapedia.Languages.OpenTheory.ExtensionalHOLInterpretation
+module
+
+public import Mettapedia.Languages.HOLLight.Rules
+public import Mettapedia.Languages.OpenTheory.ExtensionalHOLInterpretation
 
 /-!
 # Interpretation of individual HOL Light inference operations
@@ -11,6 +13,9 @@ hypothesis sets, while the original beta adapter supplies its axiom-free proof.
 The construction interprets actual source inference semantics; model construction
 for chronological declaration replay is a separate consumer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.HOLLight.InferenceInterpretation

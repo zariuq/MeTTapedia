@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.HornCertificate
-import Mettapedia.GSLT.Parsing.HornStream
+module
+
+public import Mettapedia.GSLT.Parsing.HornCertificate
+public import Mettapedia.GSLT.Parsing.HornStream
 
 /-!
 # Checked specialization of admitted Horn parse rules
@@ -10,6 +12,8 @@ premises with replayable Horn certificates, and recovers recursive stream
 edges from the instantiated `parse/4` atoms.  This module is the independently
 checked seam between the admitted Horn program and stream-path linearization.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.HornSpecialization
 

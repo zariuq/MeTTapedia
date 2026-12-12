@@ -1,11 +1,16 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceMachine
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceRules
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphIngress
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceMachine
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceRules
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphIngress
 
 /-! A receiving signature licenses the symbol table. The structural gates
 independently validate type/term metadata, binder ownership and the named
 redex table. A proof session keeps its externally supplied grant vector
 fixed across all proof methods. -/
+
+public section
+
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeInference
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight

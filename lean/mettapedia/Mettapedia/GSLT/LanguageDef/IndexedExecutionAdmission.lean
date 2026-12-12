@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.LooseRelationCompanions
-import Mettapedia.GSLT.Dynamics.CapabilityIndexedObservationArchitecture
-import Mettapedia.GSLT.LanguageDef.RevisionAlignedComposition
+module
+
+public import Mettapedia.GSLT.Core.LooseRelationCompanions
+public import Mettapedia.GSLT.Dynamics.CapabilityIndexedObservationArchitecture
+public import Mettapedia.GSLT.LanguageDef.RevisionAlignedComposition
 
 /-!
 # Admission of proof-relevant indexed executions
@@ -27,6 +29,9 @@ also embeds directly while retaining its event, container, and value layers.
 Formerly `Mettapedia.GSLT.LanguageDef.NIKIndexedExecutionAdmission`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKIndexedExecutionAdmission`; it is now `Mettapedia.GSLT.LanguageDef.IndexedExecutionAdmission`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.IndexedExecutionAdmission
 

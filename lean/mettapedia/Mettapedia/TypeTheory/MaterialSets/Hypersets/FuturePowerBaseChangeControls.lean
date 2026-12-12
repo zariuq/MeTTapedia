@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerBaseChange
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerSiteLift
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerBaseChange
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerSiteLift
 
 /-!
 # A substitution that omits a genuine future
@@ -9,6 +11,9 @@ erases a stable future predicate that differs from false. The missing
 future also witnesses failure of outgoing argument lifting. This functor
 is deliberately not the map of elements of a presheaf substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -43,7 +48,7 @@ def nowhere : Predicate domain 0 where
   closed _ unavailable := False.elim unavailable
 
 def omittedFuture : Arguments domain 0 :=
-  ⟨⟨1, homOfLE (Nat.zero_le 1)⟩, PUnit.unit⟩
+  { obj := ⟨1, homOfLE (Nat.zero_le 1)⟩, val := PUnit.unit }
 
 theorem later_at_omitted : later.holds omittedFuture := Nat.zero_lt_one
 
@@ -124,17 +129,17 @@ def family : growingTarget.Elements ⥤ Type where
     exact Fin.ext rfl
 
 def sourcePoint : growingSource.Elements :=
-  ⟨world 0, stageValue 0 0 Nat.zero_lt_one true⟩
+  { obj := world 0, val := stageValue 0 0 Nat.zero_lt_one true }
 
 def targetPoint : growingTarget.Elements := (PowerClassPresheafProducts.elementMap growingObservation).obj sourcePoint
 
-def nextPoint : growingTarget.Elements := ⟨world 1, ⟨0, Nat.zero_lt_succ 1⟩⟩
+def nextPoint : growingTarget.Elements := { obj := world 1, val := ⟨0, Nat.zero_lt_succ 1⟩ }
 
 def extension : targetPoint ⟶ nextPoint :=
   ⟨(homOfLE (Nat.zero_le 1)).op.op, Fin.ext rfl⟩
 
 def newArgument : Arguments family targetPoint :=
-  ⟨⟨nextPoint, extension⟩, ⟨1, Nat.lt_succ_self 1⟩⟩
+  { obj := ⟨nextPoint, extension⟩, val := ⟨1, Nat.lt_succ_self 1⟩ }
 
 /-- This predicate detects a newly available dependent argument, not only
 the advancement of its world. Actual argument transport preserves its index. -/

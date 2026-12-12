@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.ZILExactness
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.ZILExactness
 
 /-!
 # Hidden precision under fixed-prediction predictive coding
@@ -22,6 +24,8 @@ can produce different raw deviations while inducing the same weighted error
 and parameter update.  In contrast, changing output precision changes the
 boundary signal and can change every downstream update.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

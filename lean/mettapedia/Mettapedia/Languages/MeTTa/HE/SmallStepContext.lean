@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.SmallStep
-import Mettapedia.Languages.MeTTa.HE.BindingComposition
-import Mettapedia.Languages.MeTTa.HE.EvalSpec
+module
+
+public import Mettapedia.Languages.MeTTa.HE.SmallStep
+public import Mettapedia.Languages.MeTTa.HE.BindingComposition
+public import Mettapedia.Languages.MeTTa.HE.EvalSpec
 
 /-!
 # Context Transport Lemmas for the Master Absorption Theorem
@@ -28,6 +30,9 @@ The remaining (genuinely hard) part of M's congruence case is the
 head's declared types — analyzed but not provable by transport alone;
 see the design note.  We state only what we prove.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

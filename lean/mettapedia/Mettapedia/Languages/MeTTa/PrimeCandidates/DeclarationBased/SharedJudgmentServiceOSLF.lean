@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.ServiceEffectProtocol
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentServices
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.ScopedComputationEffectTree
+module
+
+public import Mettapedia.GSLT.Dynamics.ServiceEffectProtocol
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentServices
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.ScopedComputationEffectTree
 
 /-!
 # Operational and OSLF meaning of the shared judgment services
@@ -21,6 +23,9 @@ It is not a codec for external HOL proof bytes or a textual language frontend.
 Its finite continuation semantics does not establish termination of general
 proof search or completeness of arbitrary OSLF formula checking.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

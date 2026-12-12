@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Chaitin.GSLT.TuringAdequacy
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Universal
+module
+
+public import Mettapedia.Languages.Chaitin.GSLT.TuringAdequacy
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Universal
 
 /-!
 # Historical Lisp table programs in the PeTTa equation kernel
@@ -11,6 +13,9 @@ The compilation inputs are the table and initial configuration, not a
 terminal answer. This specializes the language comparison to table programs;
 it does not implement an interpreter for arbitrary Lisp expressions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

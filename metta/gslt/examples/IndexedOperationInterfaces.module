@@ -1,0 +1,22 @@
+Module IndexedOperationInterfaces {
+  Theory NatVectors() {
+    Operations {
+      Add (n : Nat, m : Nat) : Nat;
+      Append (A : Type, n : Nat, m : Nat, xs : Vec A n, ys : Vec A m) : Vec A (Add n m);
+    }
+  }
+  Theory SearchTrees() {
+    Operations {
+      Fold (A : Type, B : Type, leaf : A -> B, node : List B -> B, input : SearchTree A) : B;
+    }
+  }
+  Theory VectorTrees() {
+    Operations {
+      Fold (P : Type, S : Answer -> P, B : [n : Nat] Vector n VectorTree -> Vector n P -> P,
+        input : VectorTree) : P;
+    }
+  }
+  Theory WrongVectors() {
+    Operations { Add (n : Nat, m : Nat) : Nat; Append (A : Type, n : Nat, m : Nat, xs : Vec A n, ys : Vec A m) : Vec A n; }
+  }
+}

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveHOLProofListIntegration
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveHOLProofListIntegration
 
 /-!
 # Dependent List elimination in the common HOL/List environment
@@ -7,6 +9,9 @@ The eliminator is applied to independently typed arguments in an arbitrary
 context. Its motive may depend on the entire list; no constant-family
 restriction or additional computation rule is imposed.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

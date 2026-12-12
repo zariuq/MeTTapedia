@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedPresentedDriver
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeHOLProofQualifiedExecutionCospan
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeMixedPresentedDriver
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeHOLProofQualifiedExecutionCospan
 
 /-!
 # Retained HOL evidence and map execution through the presented driver
@@ -16,6 +18,9 @@ realization can be qualified: proof evidence, native computation, generic
 interpreter execution, and generated modal observation inhabit one connected
 construction.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

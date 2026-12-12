@@ -1,3 +1,6 @@
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
 /-!
 # Physical CeTTa S-expression carrier
 
@@ -5,6 +8,8 @@ CeTTa's authored data protocols distinguish symbols, quoted strings, natural
 numbers, and applications.  This module records that shared physical carrier
 once, independently of any grammar, calculus, or proof protocol.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -18,7 +23,7 @@ inductive Term where
   | string (value : String)
   | natural (value : Nat)
   | application (head : String) (arguments : List Term)
-deriving Repr
+derive_repr_matchers _root_.Mettapedia.GSLT.LanguageDef.CettaWire.Term
 
 mutual
 

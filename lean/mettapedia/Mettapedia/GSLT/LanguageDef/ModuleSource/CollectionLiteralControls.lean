@@ -1,8 +1,29 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-import Mettapedia.OSLF.MeTTaIL.Match
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
-import Mettapedia.GSLT.LanguageDef.ModuleSource.RuleSortControls
+module
 
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.OSLF.MeTTaIL.Match
+import all Mettapedia.OSLF.MeTTaIL.Match
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+import all Mettapedia.GSLT.LanguageDef.WellSortedChecker
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.RuleSortControls
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.RuleSortControls
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Std.Data.DHashMap.Internal.Raw
+import all Std.Data.HashMap.Basic
 /-!
 # Controls: collection literals through the reader, the printer and elaboration
 
@@ -20,6 +41,9 @@ Shared collection literals retain kind, order, rests and typed rule contexts thr
   excludes it. Nor has it a core: the core reduction refuses it at its sorts, naming `ys`
   (`written_guard_coreless`). Its text still round-trips.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

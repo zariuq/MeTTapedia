@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.MultiBinderPresheaf
+module
+
+public import Mettapedia.OSLF.Syntax.MultiBinderPresheaf
 
 /-!
 # Contextual function points for arbitrary presheaf results
@@ -8,6 +10,9 @@ presheaf is determined by its value at the extended ambient context. This
 generalizes the representable-result comparison and permits iteration for
 curried source binders without replacing them by arbitrary set functions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -21,7 +26,7 @@ open BindingSubstitutionAlgebra IntrinsicScopedConditionalPresheaf
 universe u
 variable {S : Signature}
 
-private def pointToTensorNat (A : BindingCloneAlgebra.Algebra.{u} S)
+def pointToTensorNat (A : BindingCloneAlgebra.Algebra.{u} S)
     (context : ContextObject A.substitution.toClone) (scope : Ctx S)
     (result : Base A ⥤ Type u)
     (body : result.obj (Opposite.op (concat A.substitution.toClone
@@ -50,7 +55,7 @@ private def pointToTensorNat (A : BindingCloneAlgebra.Algebra.{u} S)
     exact result.map_comp_apply (Opposite.op (pair A.substitution.toClone argument environment))
       substitution body
 
-private def tensorNatToPoint (A : BindingCloneAlgebra.Algebra.{u} S)
+def tensorNatToPoint (A : BindingCloneAlgebra.Algebra.{u} S)
     (context : ContextObject A.substitution.toClone) (scope : Ctx S)
     (result : Base A ⥤ Type u)
     (operation : (binders A scope ⊗ yoneda.obj context) ⟶ result) :

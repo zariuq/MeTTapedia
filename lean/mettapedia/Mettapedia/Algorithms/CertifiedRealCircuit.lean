@@ -1,6 +1,8 @@
-import Mettapedia.Algebra.IntervalHull
-import Mettapedia.Algorithms.CertifiedLogarithm
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Algebra.IntervalHull
+public import Mettapedia.Algorithms.CertifiedLogarithm
+public import Mathlib.Tactic
 
 /-!
 # Executable real circuits with rational enclosures
@@ -11,6 +13,8 @@ certify ordering; equal point bounds certify equality. Overlapping bounds
 leave the comparison unresolved. Raw circuit syntax is not asserted to be a
 semiring: its real interpretation supplies the algebraic laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

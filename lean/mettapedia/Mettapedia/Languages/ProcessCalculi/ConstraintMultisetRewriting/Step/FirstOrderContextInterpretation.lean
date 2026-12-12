@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderNativeRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ContextualTensorInterpretation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CoexistenceFootprints
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderNativeRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ContextualTensorInterpretation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CoexistenceFootprints
 
 /-!
 # The first-order consumer of shared contextual execution
@@ -12,6 +14,9 @@ guards and collect queries. A separate consumption condition is precisely the
 frame law needed to leave the other component unchanged. No guard blindness
 or disjointness of shared reads is imposed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

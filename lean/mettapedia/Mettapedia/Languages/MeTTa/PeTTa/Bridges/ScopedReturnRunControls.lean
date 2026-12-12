@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnFunction
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnFunction
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnFunction
 
 /-!
 # Recursive and effectful source-return controls
@@ -8,6 +11,9 @@ prefix call, nested collection, query templates and committed case choice.
 The closed run is an executed control; the all-budget contract is a kernel
 theorem instantiated from the checked source program.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 24000

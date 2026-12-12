@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Kernel-visible device reset epochs
@@ -7,6 +9,8 @@ A driver may choose how to rebuild its queues, but reset authority is indexed by
 one held device, one interrupt revision and one controller generation.  Begin,
 observed quiescence and queue-gated resume each append one causal event.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

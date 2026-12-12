@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramCompiledInterpreter
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramCompiledInterpreter
 
 /-!
 # Controls for the interpreter and its join with the compiled account
@@ -12,6 +14,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Prog
   `g` to every expression, and the interpreter reaches no answer at all, since its building code
   reads a variable no match bound. Without the hypothesis, `interpreter_iff` fails.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

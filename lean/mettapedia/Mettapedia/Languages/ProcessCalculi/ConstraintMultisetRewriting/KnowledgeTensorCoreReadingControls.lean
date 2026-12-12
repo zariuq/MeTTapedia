@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreReadingInstances
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreFirstOrderIdentitiesControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreReadingInstances
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreFirstOrderIdentitiesControls
 
 /-!
 # Controls for zoned readings
@@ -11,6 +13,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Knowledge
   that tells `1 = 2` fires in the zoned system and is no admitted firing, so the consistency of
   the final knowledge is a needed part of a reading.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

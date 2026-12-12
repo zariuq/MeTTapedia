@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SortedCommutativeSourceContexts
+module
+
+public import Mettapedia.OSLF.Syntax.SortedCommutativeSourceContexts
 
 /-!
 # The actual source-category inclusion
@@ -10,6 +12,8 @@ has all redex RPOs and literal all-context bisimulation congruence. No claim
 reflects extended observations or lifts arbitrary extended mediators back
 into the source category.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

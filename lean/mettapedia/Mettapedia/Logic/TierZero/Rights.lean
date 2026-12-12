@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Kernel
+module
+
+public import Mettapedia.Logic.TierZero.Kernel
 
 /-!
 # Only kernel steps make theorems: the rights the kernel's spaces need
@@ -19,6 +21,8 @@ into a theorem. This file states what makes that safe.
   so every presentation with an underivable judgment is broken. `tests/k02_forgery.metta` in the
   kernel's scratch folder is the same attack, run.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

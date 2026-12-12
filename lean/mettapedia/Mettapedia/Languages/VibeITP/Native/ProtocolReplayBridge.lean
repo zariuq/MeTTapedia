@@ -1,8 +1,12 @@
-import Mettapedia.Languages.VibeITP.Spec.ProtocolLogicalRuns
-import Mettapedia.Languages.VibeITP.Native.ProtocolRunSoundness
-import Mettapedia.Languages.VibeITP.Native.ProtocolRunControls
-import Mettapedia.Languages.VibeITP.Presentation.CompleteCorrespondence
-import Mettapedia.GSLT.LanguageDef.BootstrapCell.Replay
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.ProtocolLogicalRuns
+public import Mettapedia.Languages.VibeITP.Native.ProtocolRunSoundness
+public import Mettapedia.Languages.VibeITP.Native.ProtocolRunControls
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteCorrespondence
+public import Mettapedia.GSLT.LanguageDef.BootstrapCell.Replay
+
+@[expose] public section
 
 /-!
 The completed raw-byte protocol model presents its execution-free theorems to
@@ -145,3 +149,5 @@ theorem wrong_literal_goal_run_rejects :
   ProtocolRunControls.wrong_literal_goal_refused
 
 end Mettapedia.Languages.VibeITP.Native.ProtocolReplayBridge
+
+end

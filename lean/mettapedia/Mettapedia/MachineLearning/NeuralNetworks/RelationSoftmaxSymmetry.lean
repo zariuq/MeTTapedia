@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.EncoderEquivariance
-import Mettapedia.MachineLearning.NeuralNetworks.GridRelationSymmetry
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.EncoderEquivariance
+public import Mettapedia.MachineLearning.NeuralNetworks.GridRelationSymmetry
 
 /-!
 # Exact symmetry boundary for relation-masked softmax
@@ -15,6 +17,8 @@ classification.  It is reusable infrastructure for structured weight-space
 attention, but it does not by itself formalize the complete slice-attention
 equations of a Neural Functional Transformer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks
 

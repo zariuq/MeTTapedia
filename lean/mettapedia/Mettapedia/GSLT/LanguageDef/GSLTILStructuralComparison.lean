@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
-import Mettapedia.GSLT.Core.OperationalPathFibration
-import Mettapedia.GSLT.LanguageDef.GSLTILSyntax
-import Mettapedia.GSLT.LanguageDef.GSLTILFibreExecution
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
+module
+
+public import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
+public import Mettapedia.GSLT.Core.OperationalPathFibration
+public import Mettapedia.GSLT.LanguageDef.GSLTILSyntax
+public import Mettapedia.GSLT.LanguageDef.GSLTILFibreExecution
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
 
 /-!
 # Structural comparison obligations for GSLT-ML
@@ -18,6 +20,9 @@ functional indexed candidate without an additional admission condition or a
 relational completion.  This module records that boundary without choosing a
 particular equipment or double-categorical package.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GSLTIL.StructuralComparison
 
@@ -52,33 +57,33 @@ def functionalNaturalityDiamond
 
 namespace RelationalCanary
 
-private def atom (name : String) : Pattern := .apply name []
+def atom (name : String) : Pattern := .apply name []
 
-private def sourceSpace := atom "source-space"
-private def targetSpace := atom "target-space"
-private def input := atom "input"
-private def firstOutput := atom "first-output"
-private def secondOutput := atom "second-output"
+def sourceSpace := atom "source-space"
+def targetSpace := atom "target-space"
+def input := atom "input"
+def firstOutput := atom "first-output"
+def secondOutput := atom "second-output"
 
-private def route : RouteDecl :=
+def route : RouteDecl :=
   { occurrence := atom "route-occurrence"
     name := "choose"
     sourceSpace := sourceSpace
     targetSpace := targetSpace }
 
-private def firstRule : RouteRule :=
+def firstRule : RouteRule :=
   { occurrence := atom "first-occurrence"
     name := "choose"
     source := input
     target := firstOutput }
 
-private def secondRule : RouteRule :=
+def secondRule : RouteRule :=
   { occurrence := atom "second-occurrence"
     name := "choose"
     source := input
     target := secondOutput }
 
-private def program : Program :=
+def program : Program :=
   { spaceRules := []
     routes := [route]
     routeRules := [firstRule, secondRule] }
@@ -133,26 +138,26 @@ open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.OSLF.Framework.TypeSynthesis
 
-private def ready : Pattern := .apply "Ready" []
-private def done : Pattern := .apply "Done" []
+def ready : Pattern := .apply "Ready" []
+def done : Pattern := .apply "Done" []
 
-private def advance : RewriteRule :=
+def advance : RewriteRule :=
   { name := "advance", typeContext := [], premises := [], left := ready, right := done }
 
-private def active : LanguageDef :=
+def active : LanguageDef :=
   { name := "Active", types := ["State"],
     terms := [{ label := "Ready", category := "State", params := [], syntaxPattern := [] },
       { label := "Done", category := "State", params := [], syntaxPattern := [] }],
     equations := [], rewrites := [advance] }
 
-private def idle : LanguageDef := { active with name := "Idle", rewrites := [] }
+def idle : LanguageDef := { active with name := "Idle", rewrites := [] }
 
-private theorem active_validates : active.validate = [] := by decide +kernel
+theorem active_validates : active.validate = [] := by decide +kernel
 
-private theorem idle_validates : idle.validate = [] := by decide +kernel
+theorem idle_validates : idle.validate = [] := by decide +kernel
 
-private def activeObject : ValidatedLanguageDef := ⟨active, active_validates⟩
-private def idleObject : ValidatedLanguageDef := ⟨idle, idle_validates⟩
+def activeObject : ValidatedLanguageDef := ⟨active, active_validates⟩
+def idleObject : ValidatedLanguageDef := ⟨idle, idle_validates⟩
 
 /-- A declaration-preserving inclusion may add a target rewrite. -/
 def inclusion : StructuralMorphism idleObject activeObject where

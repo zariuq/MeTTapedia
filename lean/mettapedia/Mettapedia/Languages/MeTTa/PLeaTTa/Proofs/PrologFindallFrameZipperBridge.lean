@@ -8,7 +8,12 @@ Trusted boundary: none
 Main exports: activeCollectionCells, CollectionOccurrenceAgrees,
   enterActiveFindall_findallEnter_occurrence_prepend
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallEntryBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologFindallEntryBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologFindallFrameZipperBridge
 

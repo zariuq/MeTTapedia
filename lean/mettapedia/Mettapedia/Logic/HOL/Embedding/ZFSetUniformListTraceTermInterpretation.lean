@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetUniformListTraceTypeInterpretation
-import Mettapedia.Logic.HOL.ImpredicativeConnectives
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetUniformListTraceTypeInterpretation
+public import Mettapedia.Logic.HOL.ImpredicativeConnectives
 
 /-!
 # Uniform-list HOL terms in the trace representation
@@ -9,6 +11,8 @@ uses trace lambda/application at every arrow.  Decoding commutes with the
 existing `ZFSetUniformListModel` denotation, so the two sides share one list
 model and differ only in their function representation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

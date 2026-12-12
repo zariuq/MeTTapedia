@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.CarrierDecisionPipeline
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.CarrierDecisionPipeline
 
 /-!
 # Carrier decision-pipeline provenance
@@ -7,6 +9,8 @@ This ledger separates source-shaped ideal-real maps, reusable support
 theorems, and explicit scope boundaries. It counts theorem families rather
 than declarations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.CarrierDecisionPipelineProvenance
 

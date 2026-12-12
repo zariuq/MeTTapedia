@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedCanonicalEntry
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedCanonicalEntry
 
 /-!
 # Canonical entry at admitted closed locations
@@ -8,6 +10,9 @@ firing of the isolated whole-funded contact at the image of a closed channel
 (`NameImage.located_canonical_entry_path_rhs`) is `ConfigImage.funded_redex_fires_readback` with
 whole funding and an empty frame; the raw lemmas it used are in `ActivationFundedRedex`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

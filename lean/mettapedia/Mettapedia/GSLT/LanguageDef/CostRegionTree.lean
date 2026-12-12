@@ -1,12 +1,15 @@
-import Mettapedia.Data.List.OptionMapM
-import Mettapedia.GSLT.LanguageDef.ContextRenamingScope
-import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
-import Mettapedia.GSLT.LanguageDef.CostCanonicalSection
-import Mettapedia.GSLT.LanguageDef.Cost.StaticTypeThinning
-import Mettapedia.GSLT.LanguageDef.ReflectiveWellSortedChecker
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticAction
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticSourceTerm
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticPreimage
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.Data.List.OptionMapM
+public import Mettapedia.GSLT.LanguageDef.ContextRenamingScope
+public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
+public import Mettapedia.GSLT.LanguageDef.CostCanonicalSection
+public import Mettapedia.GSLT.LanguageDef.Cost.StaticTypeThinning
+public import Mettapedia.GSLT.LanguageDef.ReflectiveWellSortedChecker
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticAction
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticSourceTerm
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticPreimage
 
 /-!
 # Typed alternating regions for Cost canonicalization
@@ -23,6 +26,8 @@ binder support, and the agreement between each selected occurrence and its
 stored content are part of the node.  The first results below establish the
 decomposition/recomposition round trip and a typed one-stratum normalizer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -222,11 +227,9 @@ theorem WellSorted.matchesParameterRepresentation_mapTermParam_iff
   | simple parameterName parameterType =>
       cases argument <;> rfl
   | abstractionNamed binderName bodyName parameterType =>
-      cases argument <;> try rfl
-      case lambda binder body => cases binder <;> rfl
+      cases argument <;> rfl
   | multiAbstractionNamed binderNames bodyName parameterType =>
-      cases argument <;> try rfl
-      case multiLambda arity binders body => cases binders <;> rfl
+      cases argument <;> rfl
 
 
 /-- Declaration-classified maximal foreign occurrences of a complete Cost
@@ -2220,7 +2223,9 @@ typed element spine. -/
 inductive CostCollectionTypingChoice where
   | direct (sourceElementType : TypeExpr)
   | bare (sourceRule : GrammarRule) (sourceElementType : TypeExpr)
-deriving DecidableEq, Repr
+deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.CostCollectionTypingChoice
 
 namespace CostCollectionTypingChoice
 
@@ -4767,7 +4772,7 @@ theorem restorationAssignment_boundaryVariable {source : CIGSLT}
   simp [restorationAssignment, decodeCostRegionSourceVariableName_boundary,
     table.resolve_of_mem_entries boundary membership]
 
-private theorem restorationAssignment_openPatternWellSorted
+theorem restorationAssignment_openPatternWellSorted
     {source : CIGSLT} {color : CostStaticColor} {targetFree : WellSorted.FreeTypeContext}
     {occurrences : List CostRegionOccurrence}
     (table : TypedCostRegionBoundaryTable source color targetFree occurrences)
@@ -4828,7 +4833,7 @@ def assignment {source : CIGSLT} {color : CostStaticColor}
         | some resolved => resolved.2.1
         | none => .fvar name
 
-private theorem assignment_openPatternWellSorted
+theorem assignment_openPatternWellSorted
     {source : CIGSLT} {color : CostStaticColor} {targetFree : WellSorted.FreeTypeContext}
     {occurrences : List CostRegionOccurrence}
     (table : TypedCostRegionBoundaryTable source color targetFree occurrences)
@@ -6616,7 +6621,9 @@ inductive CostRegionBoundaryRole (parentColor : CostStaticColor) where
   | static
   | interactionPrincipal
   | apparatus (kind : CostApparatusConstructor)
-deriving DecidableEq, Repr
+deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.CostRegionBoundaryRole
 
 namespace CostRegionBoundaryRole
 
@@ -7158,22 +7165,22 @@ end
 are inspected through a fixed-index witness.  Matches on this witness have a
 constant motive, so compiler-generated dependent `Option.rec` terms do not
 leak into downstream agreement proofs. -/
-private inductive OptionWitness {α : Type} (result : Option α) : Type where
+inductive OptionWitness {α : Type} (result : Option α) : Type where
   | rejected (rejects : result = none) : OptionWitness result
   | accepted (value : α) (produces : result = some value) : OptionWitness result
 
-private def inspectOption {α : Type} :
+def inspectOption {α : Type} :
     (result : Option α) → OptionWitness result
   | none => .rejected rfl
   | some value => .accepted value rfl
 
-@[simp] private theorem inspectOption_eq_accepted {α : Type}
+@[simp] theorem inspectOption_eq_accepted {α : Type}
     {result : Option α} {value : α} (produces : result = some value) :
     inspectOption result = .accepted value produces := by
   subst result
   rfl
 
-@[simp] private theorem inspectOption_eq_rejected {α : Type}
+@[simp] theorem inspectOption_eq_rejected {α : Type}
     {result : Option α} (rejects : result = none) :
     inspectOption result = .rejected rejects := by
   subst result
@@ -10562,15 +10569,14 @@ section
 
 variable {source : CIGSLT} {color : CostStaticColor}
 variable {targetFree : WellSorted.FreeTypeContext}
-variable {measure : Pattern → Nat} (observe : CostRegionMeasure measure)
-
-include observe
+variable {measure : Pattern → Nat}
 
 mutual
   /-- Every finite boundary payload is no larger than the region fragment
   that emitted it.  Equality occurs only when the entire fragment is itself
   a foreign-color boundary. -/
   private theorem CostStaticRegionPlan.boundary_content_measure_le
+    (observe : CostRegionMeasure measure)
       {sourceBound targetBound : List TypeExpr}
       {thinning : CostStaticBinderThinning source color sourceBound targetBound}
       {sourceAvailable : List TypeExpr}
@@ -10594,18 +10600,18 @@ mutual
         rw [certified.content_eq]
     | application constructor rendered current preimage notBare children =>
         exact Nat.le_of_lt
-          (children.boundary_content_measure_lt_application boundary membership)
+          (children.boundary_content_measure_lt_application observe boundary membership)
     | lambda bodyPlan =>
         exact Nat.le_trans
-          (bodyPlan.boundary_content_measure_le boundary membership)
+          (bodyPlan.boundary_content_measure_le observe boundary membership)
           (Nat.le_of_lt (observe.lambda_lt _ _))
     | multiLambda bodyPlan =>
         exact Nat.le_trans
-          (bodyPlan.boundary_content_measure_le boundary membership)
+          (bodyPlan.boundary_content_measure_le observe boundary membership)
           (Nat.le_of_lt (observe.multiLambda_lt _ _ _))
     | collection choice selected children =>
         exact Nat.le_of_lt
-          (children.boundary_content_measure_lt_collection boundary membership)
+          (children.boundary_content_measure_lt_collection observe boundary membership)
     | boundaryCollection currentRejected oppositeChoice oppositeSelected
         certified certifies =>
         have equality : boundary = certified.typed := by
@@ -10617,6 +10623,7 @@ mutual
   /-- An argument boundary is a strict subterm of the full constructor
   application represented by the accumulated prefix and remaining spine. -/
   private theorem CostStaticArgumentPlan.boundary_content_measure_lt_application
+    (observe : CostRegionMeasure measure)
       {sourceBound targetBound : List TypeExpr}
       {thinning : CostStaticBinderThinning source color sourceBound targetBound}
       {sourceAvailable : List TypeExpr}
@@ -10642,12 +10649,12 @@ mutual
         rw [TypedCostRegionBoundaryTable.entries_append] at membership
         rcases List.mem_append.mp membership with headMembership | tailMembership
         · have headBound :=
-            head.boundary_content_measure_le boundary headMembership
+            head.boundary_content_measure_le observe boundary headMembership
           have argumentMembership :
               argument ∈ before ++ argument :: arguments := by simp
           exact Nat.lt_of_le_of_lt headBound (observe.argument_lt _ _ _ argumentMembership)
         · have tailBound :=
-            tail.boundary_content_measure_lt_application boundary tailMembership
+            tail.boundary_content_measure_lt_application observe boundary tailMembership
           have spineEquality :
               (before ++ [argument]) ++ arguments =
                 before ++ argument :: arguments := by
@@ -10658,6 +10665,7 @@ mutual
   /-- A homogeneous-element boundary is a strict subterm of the full
   collection represented by the accumulated prefix and remaining spine. -/
   private theorem CostStaticElementPlan.boundary_content_measure_lt_collection
+    (observe : CostRegionMeasure measure)
       {sourceBound targetBound : List TypeExpr}
       {thinning : CostStaticBinderThinning source color sourceBound targetBound}
       {sourceAvailable : List TypeExpr}
@@ -10684,12 +10692,12 @@ mutual
         rw [TypedCostRegionBoundaryTable.entries_append] at membership
         rcases List.mem_append.mp membership with headMembership | tailMembership
         · have headBound :=
-            head.boundary_content_measure_le boundary headMembership
+            head.boundary_content_measure_le observe boundary headMembership
           have elementMembership :
               element ∈ before ++ element :: elements := by simp
           exact Nat.lt_of_le_of_lt headBound (observe.element_lt _ _ _ _ elementMembership)
         · have tailBound :=
-            tail.boundary_content_measure_lt_collection boundary tailMembership
+            tail.boundary_content_measure_lt_collection observe boundary tailMembership
           have spineEquality :
               (before ++ [element]) ++ elements =
                 before ++ element :: elements := by
@@ -10699,6 +10707,7 @@ mutual
 end
 
 private theorem CostStaticRegionPlan.boundary_content_measure_lt_of_isStaticRoot
+    (observe : CostRegionMeasure measure)
     {sourceBound targetBound : List TypeExpr}
     {thinning : CostStaticBinderThinning source color sourceBound targetBound}
     {sourceAvailable : List TypeExpr}
@@ -16354,192 +16363,199 @@ mutual
             cases parameter <;>
               simp_all [WellSorted.MatchesParameterRepresentation] }
     | @CostRegionTree.static _ _ color outer node children =>
-        let values := children.normalizeValues (normalizeStatic := normalizeStatic)
-        let normalized := normalizeStatic node values
-        {
-          pattern := normalized.1
-          typed := normalized.2.1.1.extendOuter outer
-          canonicalBinderMetadata := fun _ => normalized.2.1.2.1
-          objectPattern := fun _ => normalized.2.1.2.2.1
-          reflectiveScope := by
-            intro presentation membership depth availableWithin safe
-            exact scopeSafeAt_mono
-              (normalized.2.2 presentation membership)
-              (by simpa using availableWithin)
-          matchesParameterRepresentation := by
-            intro parameter representation
-            exact matchesParameterRepresentation_of_base_typed parameter
-              (node.term.2.1.extendOuter outer) representation }
+        (fun (values : type_of% (children.normalizeValues (normalizeStatic := normalizeStatic))) =>
+          let normalized := normalizeStatic node values
+          {
+            pattern := normalized.1
+            typed := normalized.2.1.1.extendOuter outer
+            canonicalBinderMetadata := fun _ => normalized.2.1.2.1
+            objectPattern := fun _ => normalized.2.1.2.2.1
+            reflectiveScope := by
+              intro presentation membership depth availableWithin safe
+              exact scopeSafeAt_mono
+                (normalized.2.2 presentation membership)
+                (by simpa using availableWithin)
+            matchesParameterRepresentation := by
+              intro parameter representation
+              exact matchesParameterRepresentation_of_base_typed parameter
+                (node.term.2.1.extendOuter outer) representation })
+          (children.normalizeValues (normalizeStatic := normalizeStatic))
     | @CostRegionTree.neutralApplicationOrdinary _ _ available outer rule
         arguments membership notBareCollection constructor materializes neutral
         ordinary children =>
-        let normalized := children.normalize (normalizeStatic := normalizeStatic)
-        {
-          pattern := .apply rule.label normalized.patterns
-          typed := .constructor membership notBareCollection normalized.typed
-          canonicalBinderMetadata := by
-            intro canonical
-            exact normalized.canonicalBinderMetadata (by
-              simpa [Pattern.hasCanonicalBinderMetadata] using canonical)
-          objectPattern := by
-            intro objects
-            exact normalized.objectPatterns (by
-              simpa [WellSorted.isObjectPattern] using objects)
-          reflectiveScope := by
-            intro presentation presentationMembership depth availableWithin safe
-            have notThisQuote :=
-              ReflectiveContextSupport.not_sealing_of_ordinary presentationMembership ordinary
-            have inputList : scopeSafeListAt presentation.quoteScope presentation.quoteConstructor
-                depth arguments = true :=
-              scopeSafeListAt_of_apply notThisQuote safe
-            have outputList := normalized.reflectiveScope presentation
-              presentationMembership availableWithin inputList
-            exact scopeSafeAt_apply_of_arguments
-                (fun closed equality => (notThisQuote closed equality).elim)
-              outputList
-          matchesParameterRepresentation := by
-            intro parameter representation
-            cases parameter <;>
-              simp_all [WellSorted.MatchesParameterRepresentation] }
+        (fun (normalized : type_of% (children.normalize (normalizeStatic := normalizeStatic))) =>
+          {
+            pattern := .apply rule.label normalized.patterns
+            typed := .constructor membership notBareCollection normalized.typed
+            canonicalBinderMetadata := by
+              intro canonical
+              exact normalized.canonicalBinderMetadata (by
+                simpa [Pattern.hasCanonicalBinderMetadata] using canonical)
+            objectPattern := by
+              intro objects
+              exact normalized.objectPatterns (by
+                simpa [WellSorted.isObjectPattern] using objects)
+            reflectiveScope := by
+              intro presentation presentationMembership depth availableWithin safe
+              have notThisQuote :=
+                ReflectiveContextSupport.not_sealing_of_ordinary presentationMembership ordinary
+              have inputList : scopeSafeListAt presentation.quoteScope presentation.quoteConstructor
+                  depth arguments = true :=
+                scopeSafeListAt_of_apply notThisQuote safe
+              have outputList := normalized.reflectiveScope presentation
+                presentationMembership availableWithin inputList
+              exact scopeSafeAt_apply_of_arguments
+                  (fun closed equality => (notThisQuote closed equality).elim)
+                outputList
+            matchesParameterRepresentation := by
+              intro parameter representation
+              cases parameter <;>
+                simp_all [WellSorted.MatchesParameterRepresentation] })
+          (children.normalize (normalizeStatic := normalizeStatic))
     | @CostRegionTree.neutralApplicationQuote _ _ available outer rule
         arguments membership notBareCollection constructor materializes neutral
         quoted children =>
-        let normalized := children.normalize (normalizeStatic := normalizeStatic)
-        {
-          pattern := .apply rule.label normalized.patterns
-          typed := .constructor membership notBareCollection (by
-            simpa only [List.nil_append, List.append_assoc] using
-              normalized.typed)
-          canonicalBinderMetadata := by
-            intro canonical
-            exact normalized.canonicalBinderMetadata (by
-              simpa [Pattern.hasCanonicalBinderMetadata] using canonical)
-          objectPattern := by
-            intro objects
-            exact normalized.objectPatterns (by
-              simpa [WellSorted.isObjectPattern] using objects)
-          reflectiveScope := by
-            intro presentation presentationMembership depth _ safe
-            exact scopeSafeAt_apply_of_length_eq_of_list_preserving
-              normalized.length_eq
-              (fun localDepth inputList =>
-                normalized.reflectiveScope presentation
-                  presentationMembership (Nat.zero_le localDepth) inputList)
-              safe
-          matchesParameterRepresentation := by
-            intro parameter representation
-            cases parameter <;>
-              simp_all [WellSorted.MatchesParameterRepresentation] }
+        (fun (normalized : type_of% (children.normalize (normalizeStatic := normalizeStatic))) =>
+          {
+            pattern := .apply rule.label normalized.patterns
+            typed := .constructor membership notBareCollection (by
+              simpa only [List.nil_append, List.append_assoc] using
+                normalized.typed)
+            canonicalBinderMetadata := by
+              intro canonical
+              exact normalized.canonicalBinderMetadata (by
+                simpa [Pattern.hasCanonicalBinderMetadata] using canonical)
+            objectPattern := by
+              intro objects
+              exact normalized.objectPatterns (by
+                simpa [WellSorted.isObjectPattern] using objects)
+            reflectiveScope := by
+              intro presentation presentationMembership depth _ safe
+              exact scopeSafeAt_apply_of_length_eq_of_list_preserving
+                normalized.length_eq
+                (fun localDepth inputList =>
+                  normalized.reflectiveScope presentation
+                    presentationMembership (Nat.zero_le localDepth) inputList)
+                safe
+            matchesParameterRepresentation := by
+              intro parameter representation
+              cases parameter <;>
+                simp_all [WellSorted.MatchesParameterRepresentation] })
+          (children.normalize (normalizeStatic := normalizeStatic))
     | @CostRegionTree.lambda _ _ available outer binder body domain codomain
         bodyTree =>
-        let normalized := bodyTree.normalize (normalizeStatic := normalizeStatic)
-        {
-          pattern := .lambda binder normalized.pattern
-          typed := .lambda normalized.typed
-          canonicalBinderMetadata := by
-            intro canonical
-            simp only [Pattern.hasCanonicalBinderMetadata,
-              Bool.and_eq_true] at canonical ⊢
-            exact ⟨canonical.1,
-              normalized.canonicalBinderMetadata canonical.2⟩
-          objectPattern := by
-            intro object
-            simpa [WellSorted.isObjectPattern] using
-              normalized.objectPattern object
-          reflectiveScope := by
-            intro presentation presentationMembership depth availableWithin safe
-            simp only [scopeSafeAt_lambda] at safe ⊢
-            exact normalized.reflectiveScope presentation
-              presentationMembership (by simp; omega) safe
-          matchesParameterRepresentation := by
-            intro parameter representation
-            cases parameter <;> cases binder <;>
-              simp_all [WellSorted.MatchesParameterRepresentation] }
+        (fun (normalized : type_of% (bodyTree.normalize (normalizeStatic := normalizeStatic))) =>
+          {
+            pattern := .lambda binder normalized.pattern
+            typed := .lambda normalized.typed
+            canonicalBinderMetadata := by
+              intro canonical
+              simp only [Pattern.hasCanonicalBinderMetadata,
+                Bool.and_eq_true] at canonical ⊢
+              exact ⟨canonical.1,
+                normalized.canonicalBinderMetadata canonical.2⟩
+            objectPattern := by
+              intro object
+              simpa [WellSorted.isObjectPattern] using
+                normalized.objectPattern object
+            reflectiveScope := by
+              intro presentation presentationMembership depth availableWithin safe
+              simp only [scopeSafeAt_lambda] at safe ⊢
+              exact normalized.reflectiveScope presentation
+                presentationMembership (by simp; omega) safe
+            matchesParameterRepresentation := by
+              intro parameter representation
+              cases parameter <;> cases binder <;>
+                simp_all [WellSorted.MatchesParameterRepresentation] })
+          (bodyTree.normalize (normalizeStatic := normalizeStatic))
     | @CostRegionTree.multiLambda _ _ available outer arity binders body domain
         codomain bodyTree =>
-        let normalized := bodyTree.normalize (normalizeStatic := normalizeStatic)
-        {
-          pattern := .multiLambda arity binders normalized.pattern
-          typed := .multiLambda (by
-            simpa only [List.append_assoc] using normalized.typed)
-          canonicalBinderMetadata := by
-            intro canonical
-            simp only [Pattern.hasCanonicalBinderMetadata,
-              Bool.and_eq_true] at canonical ⊢
-            exact ⟨canonical.1,
-              normalized.canonicalBinderMetadata canonical.2⟩
-          objectPattern := by
-            intro object
-            simpa [WellSorted.isObjectPattern] using
-              normalized.objectPattern object
-          reflectiveScope := by
-            intro presentation presentationMembership depth availableWithin safe
-            simp only [scopeSafeAt_multiLambda] at safe ⊢
-            exact normalized.reflectiveScope presentation
-              presentationMembership (by
-                simp [List.length_append, List.length_replicate]
-                omega) safe
-          matchesParameterRepresentation := by
-            intro parameter representation
-            cases parameter <;> cases binders <;>
-              simp_all [WellSorted.MatchesParameterRepresentation] }
+        (fun (normalized : type_of% (bodyTree.normalize (normalizeStatic := normalizeStatic))) =>
+          {
+            pattern := .multiLambda arity binders normalized.pattern
+            typed := .multiLambda (by
+              simpa only [List.append_assoc] using normalized.typed)
+            canonicalBinderMetadata := by
+              intro canonical
+              simp only [Pattern.hasCanonicalBinderMetadata,
+                Bool.and_eq_true] at canonical ⊢
+              exact ⟨canonical.1,
+                normalized.canonicalBinderMetadata canonical.2⟩
+            objectPattern := by
+              intro object
+              simpa [WellSorted.isObjectPattern] using
+                normalized.objectPattern object
+            reflectiveScope := by
+              intro presentation presentationMembership depth availableWithin safe
+              simp only [scopeSafeAt_multiLambda] at safe ⊢
+              exact normalized.reflectiveScope presentation
+                presentationMembership (by
+                  simp [List.length_append, List.length_replicate]
+                  omega) safe
+            matchesParameterRepresentation := by
+              intro parameter representation
+              cases parameter <;> cases binders <;>
+                simp_all [WellSorted.MatchesParameterRepresentation] })
+          (bodyTree.normalize (normalizeStatic := normalizeStatic))
     | @CostRegionTree.subst _ _ available outer body replacement domain codomain
         bodyTree replacementTree =>
-        let normalizedBody := bodyTree.normalize (normalizeStatic := normalizeStatic)
-        let normalizedReplacement :=
-          replacementTree.normalize (normalizeStatic := normalizeStatic)
-        {
-          pattern := .subst normalizedBody.pattern normalizedReplacement.pattern
-          typed := .subst normalizedBody.typed normalizedReplacement.typed
-          canonicalBinderMetadata := by
-            intro canonical
-            simp only [Pattern.hasCanonicalBinderMetadata,
-              Bool.and_eq_true] at canonical ⊢
-            exact ⟨normalizedBody.canonicalBinderMetadata canonical.1,
-              normalizedReplacement.canonicalBinderMetadata canonical.2⟩
-          objectPattern := by
-            intro object
-            simp [WellSorted.isObjectPattern] at object
-          reflectiveScope := by
-            intro presentation presentationMembership depth availableWithin safe
-            simp only [scopeSafeAt_subst, Bool.and_eq_true] at safe ⊢
-            exact ⟨normalizedBody.reflectiveScope presentation
-                presentationMembership (by simp; omega) safe.1,
-              normalizedReplacement.reflectiveScope presentation
-                presentationMembership availableWithin safe.2⟩
-          matchesParameterRepresentation := by
-            intro parameter representation
-            cases parameter <;>
-              simp_all [WellSorted.MatchesParameterRepresentation] }
+        (fun (normalizedBody : type_of% (bodyTree.normalize (normalizeStatic := normalizeStatic)))
+            (normalizedReplacement : type_of% (replacementTree.normalize (normalizeStatic := normalizeStatic))) =>
+          {
+            pattern := .subst normalizedBody.pattern normalizedReplacement.pattern
+            typed := .subst normalizedBody.typed normalizedReplacement.typed
+            canonicalBinderMetadata := by
+              intro canonical
+              simp only [Pattern.hasCanonicalBinderMetadata,
+                Bool.and_eq_true] at canonical ⊢
+              exact ⟨normalizedBody.canonicalBinderMetadata canonical.1,
+                normalizedReplacement.canonicalBinderMetadata canonical.2⟩
+            objectPattern := by
+              intro object
+              simp [WellSorted.isObjectPattern] at object
+            reflectiveScope := by
+              intro presentation presentationMembership depth availableWithin safe
+              simp only [scopeSafeAt_subst, Bool.and_eq_true] at safe ⊢
+              exact ⟨normalizedBody.reflectiveScope presentation
+                  presentationMembership (by simp; omega) safe.1,
+                normalizedReplacement.reflectiveScope presentation
+                  presentationMembership availableWithin safe.2⟩
+            matchesParameterRepresentation := by
+              intro parameter representation
+              cases parameter <;>
+                simp_all [WellSorted.MatchesParameterRepresentation] })
+          (bodyTree.normalize (normalizeStatic := normalizeStatic))
+          (replacementTree.normalize (normalizeStatic := normalizeStatic))
     | @CostRegionTree.collection _ _ available outer collectionType elements
         rest elementType children =>
-        let normalized := children.normalize (normalizeStatic := normalizeStatic)
-        {
-          pattern := .collection collectionType normalized.patterns rest
-          typed := .collection normalized.typed
-          canonicalBinderMetadata := by
-            intro canonical
-            exact normalized.canonicalBinderMetadata (by
-              simpa [Pattern.hasCanonicalBinderMetadata] using canonical)
-          objectPattern := by
-            intro objects
-            have sourceParts : rest.isNone = true ∧
-                WellSorted.isObjectPatternList elements = true := by
-              simpa [WellSorted.isObjectPattern] using objects
-            simpa [WellSorted.isObjectPattern, sourceParts.1] using
-              normalized.objectPatterns sourceParts.2
-          reflectiveScope := by
-            intro presentation presentationMembership depth availableWithin safe
-            have inputList : scopeSafeListAt presentation.quoteScope presentation.quoteConstructor
-                depth elements = true := by
-              simpa [binderSafeAt] using safe
-            simpa [binderSafeAt] using
-              normalized.reflectiveScope presentation presentationMembership
-                availableWithin inputList
-          matchesParameterRepresentation := by
-            intro parameter representation
-            cases parameter <;>
-              simp_all [WellSorted.MatchesParameterRepresentation] }
+        (fun (normalized : type_of% (children.normalize (normalizeStatic := normalizeStatic))) =>
+          {
+            pattern := .collection collectionType normalized.patterns rest
+            typed := .collection normalized.typed
+            canonicalBinderMetadata := by
+              intro canonical
+              exact normalized.canonicalBinderMetadata (by
+                simpa [Pattern.hasCanonicalBinderMetadata] using canonical)
+            objectPattern := by
+              intro objects
+              have sourceParts : rest.isNone = true ∧
+                  WellSorted.isObjectPatternList elements = true := by
+                simpa [WellSorted.isObjectPattern] using objects
+              simpa [WellSorted.isObjectPattern, sourceParts.1] using
+                normalized.objectPatterns sourceParts.2
+            reflectiveScope := by
+              intro presentation presentationMembership depth availableWithin safe
+              have inputList : scopeSafeListAt presentation.quoteScope presentation.quoteConstructor
+                  depth elements = true := by
+                simpa [binderSafeAt] using safe
+              simpa [binderSafeAt] using
+                normalized.reflectiveScope presentation presentationMembership
+                  availableWithin inputList
+            matchesParameterRepresentation := by
+              intro parameter representation
+              cases parameter <;>
+                simp_all [WellSorted.MatchesParameterRepresentation] })
+          (children.normalize (normalizeStatic := normalizeStatic))
   termination_by tree.weight
   decreasing_by
     all_goals simp [CostRegionTree.weight]
@@ -16569,35 +16585,37 @@ mutual
             simp }
     | @CostRegionArgumentTrees.cons _ _ available outer argument arguments
         parameter parameters expected representation parameterType head tail =>
-        let normalizedHead := head.normalize (normalizeStatic := normalizeStatic)
-        let normalizedTail := tail.normalize (normalizeStatic := normalizeStatic)
-        {
-          patterns := normalizedHead.pattern :: normalizedTail.patterns
-          length_eq := by
-            simp [normalizedTail.length_eq]
-          typed := .cons
-            (normalizedHead.matchesParameterRepresentation _
-              representation)
-            parameterType normalizedHead.typed normalizedTail.typed
-          canonicalBinderMetadata := by
-            intro canonical
-            simp only [Pattern.hasCanonicalBinderMetadataList,
-              Bool.and_eq_true] at canonical ⊢
-            exact ⟨normalizedHead.canonicalBinderMetadata canonical.1,
-              normalizedTail.canonicalBinderMetadata canonical.2⟩
-          objectPatterns := by
-            intro objects
-            simp only [WellSorted.isObjectPatternList,
-              Bool.and_eq_true] at objects ⊢
-            exact ⟨normalizedHead.objectPattern objects.1,
-              normalizedTail.objectPatterns objects.2⟩
-          reflectiveScope := by
-            intro presentation presentationMembership depth availableWithin safe
-            simp only [scopeSafeListAt_cons, Bool.and_eq_true] at safe ⊢
-            exact ⟨normalizedHead.reflectiveScope presentation
-                presentationMembership availableWithin safe.1,
-              normalizedTail.reflectiveScope presentation
-                presentationMembership availableWithin safe.2⟩ }
+        (fun (normalizedHead : type_of% (head.normalize (normalizeStatic := normalizeStatic)))
+            (normalizedTail : type_of% (tail.normalize (normalizeStatic := normalizeStatic))) =>
+          {
+            patterns := normalizedHead.pattern :: normalizedTail.patterns
+            length_eq := by
+              simp [normalizedTail.length_eq]
+            typed := .cons
+              (normalizedHead.matchesParameterRepresentation _
+                representation)
+              parameterType normalizedHead.typed normalizedTail.typed
+            canonicalBinderMetadata := by
+              intro canonical
+              simp only [Pattern.hasCanonicalBinderMetadataList,
+                Bool.and_eq_true] at canonical ⊢
+              exact ⟨normalizedHead.canonicalBinderMetadata canonical.1,
+                normalizedTail.canonicalBinderMetadata canonical.2⟩
+            objectPatterns := by
+              intro objects
+              simp only [WellSorted.isObjectPatternList,
+                Bool.and_eq_true] at objects ⊢
+              exact ⟨normalizedHead.objectPattern objects.1,
+                normalizedTail.objectPatterns objects.2⟩
+            reflectiveScope := by
+              intro presentation presentationMembership depth availableWithin safe
+              simp only [scopeSafeListAt_cons, Bool.and_eq_true] at safe ⊢
+              exact ⟨normalizedHead.reflectiveScope presentation
+                  presentationMembership availableWithin safe.1,
+                normalizedTail.reflectiveScope presentation
+                  presentationMembership availableWithin safe.2⟩ })
+          (head.normalize (normalizeStatic := normalizeStatic))
+          (tail.normalize (normalizeStatic := normalizeStatic))
   termination_by trees.weight
   decreasing_by
     all_goals simp [CostRegionArgumentTrees.weight]
@@ -16626,32 +16644,34 @@ mutual
             simp }
     | @CostRegionElementTrees.cons _ _ available outer element elements
         elementType head tail =>
-        let normalizedHead := head.normalize (normalizeStatic := normalizeStatic)
-        let normalizedTail := tail.normalize (normalizeStatic := normalizeStatic)
-        {
-          patterns := normalizedHead.pattern :: normalizedTail.patterns
-          length_eq := by
-            simp [normalizedTail.length_eq]
-          typed := .cons normalizedHead.typed normalizedTail.typed
-          canonicalBinderMetadata := by
-            intro canonical
-            simp only [Pattern.hasCanonicalBinderMetadataList,
-              Bool.and_eq_true] at canonical ⊢
-            exact ⟨normalizedHead.canonicalBinderMetadata canonical.1,
-              normalizedTail.canonicalBinderMetadata canonical.2⟩
-          objectPatterns := by
-            intro objects
-            simp only [WellSorted.isObjectPatternList,
-              Bool.and_eq_true] at objects ⊢
-            exact ⟨normalizedHead.objectPattern objects.1,
-              normalizedTail.objectPatterns objects.2⟩
-          reflectiveScope := by
-            intro presentation presentationMembership depth availableWithin safe
-            simp only [scopeSafeListAt_cons, Bool.and_eq_true] at safe ⊢
-            exact ⟨normalizedHead.reflectiveScope presentation
-                presentationMembership availableWithin safe.1,
-              normalizedTail.reflectiveScope presentation
-                presentationMembership availableWithin safe.2⟩ }
+        (fun (normalizedHead : type_of% (head.normalize (normalizeStatic := normalizeStatic)))
+            (normalizedTail : type_of% (tail.normalize (normalizeStatic := normalizeStatic))) =>
+          {
+            patterns := normalizedHead.pattern :: normalizedTail.patterns
+            length_eq := by
+              simp [normalizedTail.length_eq]
+            typed := .cons normalizedHead.typed normalizedTail.typed
+            canonicalBinderMetadata := by
+              intro canonical
+              simp only [Pattern.hasCanonicalBinderMetadataList,
+                Bool.and_eq_true] at canonical ⊢
+              exact ⟨normalizedHead.canonicalBinderMetadata canonical.1,
+                normalizedTail.canonicalBinderMetadata canonical.2⟩
+            objectPatterns := by
+              intro objects
+              simp only [WellSorted.isObjectPatternList,
+                Bool.and_eq_true] at objects ⊢
+              exact ⟨normalizedHead.objectPattern objects.1,
+                normalizedTail.objectPatterns objects.2⟩
+            reflectiveScope := by
+              intro presentation presentationMembership depth availableWithin safe
+              simp only [scopeSafeListAt_cons, Bool.and_eq_true] at safe ⊢
+              exact ⟨normalizedHead.reflectiveScope presentation
+                  presentationMembership availableWithin safe.1,
+                normalizedTail.reflectiveScope presentation
+                  presentationMembership availableWithin safe.2⟩ })
+          (head.normalize (normalizeStatic := normalizeStatic))
+          (tail.normalize (normalizeStatic := normalizeStatic))
   termination_by trees.weight
   decreasing_by
     all_goals simp [CostRegionElementTrees.weight]
@@ -16671,24 +16691,25 @@ mutual
     | .nil => .nil
     | @CostRegionBoundaryTrees.cons _ _ color occurrence occurrences boundary
         content tail head children =>
-        let normalizedHead := head.normalize (normalizeStatic := normalizeStatic)
-        .cons
-          ⟨normalizedHead.pattern,
-            ⟨⟨by simpa only [List.append_nil] using normalizedHead.typed,
-              normalizedHead.canonicalBinderMetadata
-                boundary.contentCanonicalBinderMetadata,
-              normalizedHead.objectPattern boundary.contentObjectPattern,
-              by
-                change normalizedHead.pattern.isWellScopedAt
-                  boundary.boundary.targetSupport.length = true
-                simpa only [List.append_nil] using
-                  normalizedHead.typed.isWellScopedAt⟩,
-              by
-                intro presentation membership
-                exact normalizedHead.reflectiveScope presentation membership
-                  (Nat.le_refl boundary.boundary.targetSupport.length)
-                  (boundary.contentReflectiveScopeSafe presentation membership)⟩⟩
-          (children.normalizeValues (normalizeStatic := normalizeStatic))
+        (fun (normalizedHead : type_of% (head.normalize (normalizeStatic := normalizeStatic))) =>
+          .cons
+            ⟨normalizedHead.pattern,
+              ⟨⟨by simpa only [List.append_nil] using normalizedHead.typed,
+                normalizedHead.canonicalBinderMetadata
+                  boundary.contentCanonicalBinderMetadata,
+                normalizedHead.objectPattern boundary.contentObjectPattern,
+                by
+                  change normalizedHead.pattern.isWellScopedAt
+                    boundary.boundary.targetSupport.length = true
+                  simpa only [List.append_nil] using
+                    normalizedHead.typed.isWellScopedAt⟩,
+                by
+                  intro presentation membership
+                  exact normalizedHead.reflectiveScope presentation membership
+                    (Nat.le_refl boundary.boundary.targetSupport.length)
+                    (boundary.contentReflectiveScopeSafe presentation membership)⟩⟩
+            (children.normalizeValues (normalizeStatic := normalizeStatic)))
+          (head.normalize (normalizeStatic := normalizeStatic))
   termination_by trees.weight
   decreasing_by
     all_goals simp [CostRegionBoundaryTrees.weight]

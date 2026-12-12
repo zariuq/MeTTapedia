@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingContexts
-import Mathlib.CategoryTheory.Types.Basic
-import Mathlib.CategoryTheory.NatTrans
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingContexts
+public import Mathlib.CategoryTheory.Types.Basic
+public import Mathlib.CategoryTheory.NatTrans
 
 /-!
 # Context translation as a functor and compilation as a natural transformation
@@ -11,6 +13,8 @@ CwF or the whole native-type functor has been constructed. Plugging interprets
 each category in program families; the actual compiler is a natural
 transformation between those interpretations along context translation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

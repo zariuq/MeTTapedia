@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Prolog.ReaderConditional
-import Mettapedia.Logic.Prolog.ReaderDCG
+module
+
+public import Mettapedia.Logic.Prolog.ReaderConditional
+public import Mettapedia.Logic.Prolog.ReaderDCG
 
 /-!
 # Prolog source units on the canonical representation
@@ -15,6 +17,9 @@ Source order is retained explicitly.  Queries and malformed recognized loader
 directives fail closed.  Declarations and load-time goals remain visible until
 a loader with the corresponding semantics executes them.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.ReaderUnit
 
@@ -76,22 +81,22 @@ inductive Error (epsilon : Type) where
   | dcg (position : Nat) (error : ReaderDCG.Error)
   | malformedDirective (position : Nat) (name : String)
 
-private def arguments (atom : SourceSignature.Atom) :
+def arguments (atom : SourceSignature.Atom) :
     List SourceSignature.Term :=
   List.ofFn atom.args
 
-private def declarationName : String -> Bool
+def declarationName : String -> Bool
   | "dynamic" | "multifile" | "discontiguous" | "public"
   | "meta_predicate" | "module_transparent" | "thread_local"
   | "volatile" | "table" => true
   | _ => false
 
-private def declarationGoal : SourceSignature.Goal -> Bool
+def declarationGoal : SourceSignature.Goal -> Bool
   | .call atom => declarationName atom.symbol.name
   | .conj left right => declarationGoal left && declarationGoal right
   | _ => false
 
-private def directiveOfGoal (position : Nat) : SourceSignature.Goal ->
+def directiveOfGoal (position : Nat) : SourceSignature.Goal ->
     Except (Error epsilon) Directive
   | goal@(.call atom) =>
       match atom.symbol.name, arguments atom with
@@ -143,7 +148,7 @@ private def directiveOfGoal (position : Nat) : SourceSignature.Goal ->
       if declarationGoal goal then .ok (.declaration goal)
       else .ok (.loadGoal goal)
 
-private def itemsAux : Nat -> List ReaderSource.Form ->
+def itemsAux : Nat -> List ReaderSource.Form ->
     Except (Error epsilon) (List Item)
   | _, [] => .ok []
   | position, .clause clause :: rest => do

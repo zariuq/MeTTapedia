@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Eliminator
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Eliminator
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
 /-!
 # The cumulative tower with the identity eliminator
 
@@ -10,6 +12,8 @@ typing, and the root computation has the required shape. So injectivity,
 discrimination, preservation and soundness of the conversion algorithm hold
 for this presentation without hypotheses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

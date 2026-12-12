@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingSpec
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingSpec
 
 /-!
 # Source reachability and retained streaming prefixes
@@ -8,6 +10,8 @@ every finite rule path is realized by the runner. Resumption retains the
 entire agenda, collection markers, binding packets and reached shared world.
 Logical allocations, scope markers and completed answers never go backwards.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -85,6 +89,25 @@ against its newer world or reconstructing its pending alternatives. -/
 theorem advance_add (registry : SpaceSemantics.Program) (first second : Nat) (state : State) :
     advance registry (first + second) state = advance registry second (advance registry first state) :=
   BoundedDeterministicRun.run_add (step registry) first second state
+
+/-- A state with no pending job stays as it is. -/
+theorem advance_finished (registry : SpaceSemantics.Program) (world : World)
+    (answers : List Unifying.Answer) (next fuel : Nat) :
+    advance registry fuel ⟨world, [], answers, next⟩ = ⟨world, [], answers, next⟩ :=
+  BoundedDeterministicRun.run_of_none _ _ rfl fuel
+
+/-- Once the run has no pending job, more fuel changes nothing. -/
+theorem advance_stable {registry : SpaceSemantics.Program} {state : State} {m : Nat}
+    (done : (advance registry m state).agenda = []) :
+    ∀ n, m ≤ n → advance registry n state = advance registry m state := by
+  intro n bigger
+  rw [show n = m + (n - m) by omega, advance_add]
+  generalize advance registry m state = reached at done ⊢
+  cases reached with
+  | mk world agenda answers next =>
+      simp only at done
+      subst done
+      exact advance_finished registry world answers next _
 
 theorem path_answers_prefix {registry : SpaceSemantics.Program} {before after : State}
     (path : Relation.ReflTransGen (Transition registry) before after) :

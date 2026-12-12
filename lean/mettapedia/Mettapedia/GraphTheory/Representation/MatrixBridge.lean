@@ -1,6 +1,8 @@
-import Mettapedia.GraphTheory.Representation.Transformations
-import Mathlib.Data.Matrix.Basic
-import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+module
+
+public import Mettapedia.GraphTheory.Representation.Transformations
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 /-!
 # Standard-matrix semantics for the adjacency-matrix GSLT
@@ -11,6 +13,8 @@ type, proves that its simple-graph meaning is exactly Boolean matrix
 observation, and reflects the operational query GSLT into a raw-matrix query
 machine.  Resource accounting remains outside this semantic bridge.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation.MatrixBridge
 

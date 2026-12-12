@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationParts
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationParts
 
 /-!
 # Components read canonically, renamed
@@ -9,6 +11,9 @@ A block of atoms is told by its pattern (`toPattern_injective`), and a named mul
 injective renaming reads two components alike exactly when it read them alike before (`recanon_rename_iff`), given
 the canonical form below their size.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

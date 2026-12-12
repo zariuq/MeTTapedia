@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.WitnessedWorld
+module
+
+public import Mettapedia.Logic.HOL.WitnessedWorld
 
 /-!
 # Intuitionistic canonical worlds
@@ -23,6 +25,8 @@ deductive closure supplies the semantic carrier (`W.carrier`), and build
 prime-and-witnessed successors as directed `ω`-chain colimits (`theoryChainLimit`)
 driven by support-respecting schedulers.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 
@@ -2002,7 +2006,7 @@ structure RawAlternatingScheduledStageApprox
   avoids_layer : AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) theory
   avoids_stage : AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ N theory
 
-private theorem scheduledStageStepExists
+theorem scheduledStageStepExists
     {ℓ : Nat} {T : ClosedTheorySet (WithParams Const)}
     (S : RawAlternatingStageScheduler (Base := Base) (Const := Const) ℓ)
     {θ : ClosedFormula (WithParams Const)}
@@ -2597,7 +2601,7 @@ structure RawAlternatingStageApprox
   avoids_layer : AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + 1) theory
   avoids_stage : AvoidsParamStagesFrom (Base := Base) (Const := Const) ℓ N theory
 
-private theorem stageStepExists
+theorem stageStepExists
     {ℓ : Nat} {T : ClosedTheorySet (WithParams Const)}
     (bodyEnum : Nat → Body Const)
     (hfair : BodyFairAfter (Const := Const) bodyEnum)
@@ -3153,7 +3157,7 @@ structure RawAlternatingApprox
   omits : ¬ Provable (Const := WithParams Const) theory θ
   avoids : AvoidsParamLayersFrom (Base := Base) (Const := Const) (ℓ + N) theory
 
-private theorem layerStepExists
+theorem layerStepExists
     {ℓ : Nat} {T : ClosedTheorySet (WithParams Const)}
     (bodyEnum : Nat → Body Const)
     (hfair : BodyFairAfter (Const := Const) bodyEnum)

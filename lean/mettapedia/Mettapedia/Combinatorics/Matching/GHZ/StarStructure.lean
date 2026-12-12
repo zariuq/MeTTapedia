@@ -1,7 +1,9 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.GHZ.Configurations
-import Mettapedia.Combinatorics.Matching.GHZ.MatchingSum
-import Mettapedia.Combinatorics.Matching.GHZ.FourVertexRank
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.GHZ.Configurations
+public import Mettapedia.Combinatorics.Matching.GHZ.MatchingSum
+public import Mettapedia.Combinatorics.Matching.GHZ.FourVertexRank
 
 /-!
 # What a fully degenerate site forces
@@ -31,6 +33,8 @@ Nothing here assumes the number of sites, and nothing here assumes a solution ex
 The hypotheses are the defining equations plus degeneracy; the conclusion is a
 structure that any such configuration must display.
 -/
+
+@[expose] public section
 
 namespace GHZ.StarStructure
 

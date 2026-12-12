@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUpdate
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentTypedInversion
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentProjectionInversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUpdate
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentTypedInversion
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentProjectionInversion
 
 /-!
 # A computed flexible-variable elimination rule with typed eta
@@ -17,6 +19,8 @@ The operation accepts eta-expanded function heads and arbitrary dependent
 declared types. It is one driver rule, not a complete pattern-selection or
 pruning algorithm. A failed bounded check returns no update, not a refutation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

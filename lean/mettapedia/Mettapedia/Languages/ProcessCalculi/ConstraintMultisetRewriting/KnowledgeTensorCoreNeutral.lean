@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreFirstOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreFirstOrder
 
 /-!
 # The empty context is in every grade
@@ -18,6 +20,9 @@ beside it.
 The interface of placements has no pairing of two contexts, so the law that framing a run twice
 is framing it by the pair is not stated for an arbitrary step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

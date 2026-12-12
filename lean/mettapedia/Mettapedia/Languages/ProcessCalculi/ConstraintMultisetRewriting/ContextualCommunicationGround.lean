@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualCommunication
-import Mettapedia.OSLF.Syntax.ContextualRigidTerms
-import Mettapedia.OSLF.Syntax.RhoPayloadTranslation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualCommunication
+public import Mettapedia.OSLF.Syntax.ContextualRigidTerms
+public import Mettapedia.OSLF.Syntax.RhoPayloadTranslation
 
 /-!
 # Closed rho communication as an ordinary occurrence step
@@ -13,6 +15,9 @@ result under every solution of the generated equations. Each profile retains
 its existing binding signature and plugging operation. These are closed
 communication results, not whole-language correspondences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

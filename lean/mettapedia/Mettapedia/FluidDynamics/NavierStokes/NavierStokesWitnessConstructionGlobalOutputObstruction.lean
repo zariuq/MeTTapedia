@@ -1,8 +1,10 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPeriodizationLocalExistencePrerequisites
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionZero
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionTimeIndependent
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionPressureGauge
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionBoxed
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzPeriodizationLocalExistencePrerequisites
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionZero
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionTimeIndependent
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionPressureGauge
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionBoxed
 
 /-!
 # Witness-Construction Global-Output Obstruction
@@ -12,6 +14,8 @@ whole-space output surface for a fixed velocity/pressure pair. If a pair cannot
 occur even on one finite slab, then it cannot occur as a global explicit
 Navier--Stokes output either.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

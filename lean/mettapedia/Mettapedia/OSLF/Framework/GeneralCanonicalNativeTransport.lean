@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.GeneralCanonicalCongruenceAgreement
-import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
-import Mettapedia.GSLT.Core.GSLTConstructions
+module
+
+public import Mettapedia.OSLF.Framework.GeneralCanonicalCongruenceAgreement
+public import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
+public import Mettapedia.GSLT.Core.GSLTConstructions
 
 /-!
 # Native types are the same in the general and canonical semantics
@@ -18,6 +20,9 @@ The canonical side is restricted because the canonical engine is untyped: it als
 takes steps from terms outside the sort, which the general semantics never
 starts from.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

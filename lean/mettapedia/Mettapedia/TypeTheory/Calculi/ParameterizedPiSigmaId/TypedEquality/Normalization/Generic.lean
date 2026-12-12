@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.TypedReduction
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.TypedReduction
 
 /-!
 # Generic equality for the normalization model
@@ -18,6 +20,8 @@ A function in weak-head normal form is a lambda, a neutral term, or a constant
 spine that still lacks arguments; a pair in weak-head normal form is a pair or
 a neutral term.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

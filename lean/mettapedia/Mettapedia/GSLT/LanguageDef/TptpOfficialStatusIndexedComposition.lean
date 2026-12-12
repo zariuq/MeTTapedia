@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialStatusIndexedService
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialStatusIndexedService
 
 /-!
 # Semantic composition for status-indexed TSTP derivations
@@ -14,6 +16,9 @@ The common all-theorem profile is derived as a reusable specialization.  A
 mixed-status calculus must supply its own `CompositionPolicy`; unsupported
 mixtures cannot acquire theorem meaning through this module.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

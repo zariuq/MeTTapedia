@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SourceAssociatedLocatedExecution
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationLocatedControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SourceAssociatedLocatedExecution
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationLocatedControls
 
 /-!
 # Computed source authority at a nonempty quoted channel
@@ -10,6 +12,9 @@ from the genuine original pair, and an actual catalogue occurrence consumes
 one physical funding cell. A unit-key purse and a purse at the nil channel
 cannot authorize that isolated whole firing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

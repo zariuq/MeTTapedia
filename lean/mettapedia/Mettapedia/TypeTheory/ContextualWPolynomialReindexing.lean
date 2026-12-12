@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyWCone
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWCone
 
 /-!
 # Complete contextual polynomial reindexing
@@ -7,6 +9,9 @@ The polynomial contains one shape and a compatible result for every
 future arrow and dependent position. Actual context functors reindex
 those values, and all coherence laws preserve the full branch table.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

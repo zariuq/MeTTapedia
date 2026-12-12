@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.Protocol
+module
+
+public import Mettapedia.Machines.Cursor.Protocol
 
 /-!
 # Changing the client control representation
@@ -14,6 +16,8 @@ control translation locally, while a storage backend establishes its own
 step law independently. It does not assert that an arbitrary C compiler or
 resume table implements a coalgebra morphism.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

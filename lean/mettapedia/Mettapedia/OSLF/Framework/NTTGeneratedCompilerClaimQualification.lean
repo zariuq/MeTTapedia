@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.NTTClaimTracker
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedParallelActionComparisonControls
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedNativeControls
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedOperationalControls
+module
+
+public import Mettapedia.OSLF.Framework.NTTClaimTracker
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedParallelActionComparisonControls
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedNativeControls
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedOperationalControls
 
 /-!
 # Qualified generated compiler endpoint in the paper inventory
@@ -26,6 +28,8 @@ The full recursive calculus, an all-arity executor, unrestricted reflective
 observers and unconditional dependent product/classifier preservation remain
 separate extensions. The two other unresolved paper endpoints are unchanged.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

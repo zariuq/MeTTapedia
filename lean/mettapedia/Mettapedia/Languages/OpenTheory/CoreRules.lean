@@ -1,4 +1,6 @@
-import Mettapedia.Languages.OpenTheory.CoreTerm
+module
+
+public import Mettapedia.Languages.OpenTheory.CoreTerm
 
 /-!
 # The first six nonbinding OpenTheory kernel rules
@@ -12,6 +14,8 @@ The raw checker deliberately follows source partiality.  In particular, it
 does not impose a global Boolean-sequent gate on rules whose source
 implementations do not have one.  A verified wrapper is a separate profile.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.OpenTheory
 

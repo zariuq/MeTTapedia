@@ -1,6 +1,11 @@
-import Mettapedia.Languages.Lean.LeanSyntaxReadback4331
-import Mettapedia.Languages.Lean.ParserDescriptorProgress
-import Mettapedia.Languages.Lean.FrontendReplay4331
+module
+
+public import Mettapedia.Languages.Lean.LeanSyntaxReadback4331
+public import Mettapedia.Languages.Lean.ParserDescriptorProgress
+public import Mettapedia.Languages.Lean.FrontendReplay4331
+public meta import Mettapedia.Languages.Lean.LeanSyntaxReadback4331
+public meta import Mettapedia.Languages.Lean.ParserDescriptorProgress
+public meta import Mettapedia.Languages.Lean.FrontendReplay4331
 
 /-!
 # Host elaboration boundary for declarative grammar effects
@@ -10,6 +15,8 @@ declaration elaborator and supplies the resulting ParserDescr value. The
 portable source and compiled grammar states are then advanced by explicit
 effects. No source fragment is parsed to obtain those effects here.
 -/
+
+public meta section
 
 namespace Mettapedia.Languages.Lean.ParserHostEffects4331
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Frame
+module
+
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Frame
 
 /-!
 # Counting in a closed collection
@@ -18,6 +20,9 @@ Take the signature's equality and disequality rules, and no other rule applying 
 - the count zero is non-membership (`derives_count_zero_iff`);
 - a count is complemented by the other counts (`count_complemented`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -316,13 +321,13 @@ variable {relEnv : RelationEnv} {language : LanguageDef}
 nothing. -/
 theorem derives_of_judgmentPremise {sites source : Pattern} {bindings result : Bindings} {witness : Witness}
     {judgment : String} {arguments : List Pattern}
-    (instantiated : applyBindingsScoped sites bindings (stepDepth sites (.congruence source yes)) source =
-      .apply judgment arguments)
+    (instantiated : applyBindingsMoved? sites bindings (stepDepth sites (.congruence source yes)) source =
+      some (.apply judgment arguments))
     (valid : PremiseValid relEnv language sites bindings (.congruence source yes) witness result) :
     result = bindings ∧ Derives relEnv language judgment arguments := by
   cases valid with
   | base isBaseTrue _ => simp [isBase] at isBaseTrue
-  | step endpoints stepped matchedYes merged =>
+  | step endpoints moved stepped matchedYes merged =>
     simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
     obtain ⟨rfl, rfl⟩ := endpoints
     have isYes := eq_yes_of_mem_matchPattern matchedYes
@@ -331,22 +336,43 @@ theorem derives_of_judgmentPremise {sites source : Pattern} {bindings result : B
     simp only [↓reduceIte, List.mem_singleton] at matchedYes
     subst matchedYes
     rw [mergeBindings_nil_right, Option.some.injEq] at merged
-    rw [instantiated] at stepped
+    rw [instantiated, Option.some.injEq] at moved
+    subst moved
     exact ⟨merged.symm, _, stepped⟩
 
 theorem judgmentPremise_of_derives {sites source : Pattern} {bindings : Bindings} {judgment : String}
     {arguments : List Pattern}
-    (instantiated : applyBindingsScoped sites bindings (stepDepth sites (.congruence source yes)) source =
-      .apply judgment arguments)
+    (instantiated : applyBindingsMoved? sites bindings (stepDepth sites (.congruence source yes)) source =
+      some (.apply judgment arguments))
     (derived : Derives relEnv language judgment arguments) :
     ∃ witness, PremiseValid relEnv language sites bindings (.congruence source yes) witness bindings := by
   obtain ⟨step, stepped⟩ := derived
-  rw [← instantiated] at stepped
-  refine ⟨_, .step rfl stepped ?_ (mergeBindings_nil_right _)⟩
+  refine ⟨_, .step rfl instantiated stepped ?_ (mergeBindings_nil_right _)⟩
   rw [matchPattern_firstOrder yes_firstOrder]
   simp
 
 end Premises
+
+/-- First-order values move between depths unchanged, along a list. -/
+theorem mapM_moveBVars_firstOrder (capture use : ℕ) :
+    ∀ {values : List Pattern}, (∀ x ∈ values, FirstOrder x) → values.mapM (moveBVars capture use) = some values
+  | [], _ => rfl
+  | value :: values, first => by
+      rw [List.mapM_cons, moveBVars_firstOrder capture use (first value List.mem_cons_self),
+        mapM_moveBVars_firstOrder capture use fun x member => first x (List.mem_cons_of_mem _ member)]
+      rfl
+
+/-- **A rest bound to first-order elements is spliced as they are** by the capture convention. -/
+theorem restSpliceMoved?_of_found {rest : String} {lhs : Pattern} {bindings : Bindings} {depth : ℕ}
+    {remaining : List Pattern}
+    (found : bindings.find? (·.1 == rest) = some (rest, .collection kind remaining none))
+    (remainingFirst : ∀ x ∈ remaining, FirstOrder x) :
+    restSpliceMoved? lhs bindings depth kind (some rest) = some (remaining, none) := by
+  simp only [restSpliceMoved?, found, beq_self_eq_true, ↓reduceIte]
+  split
+  · rw [mapM_moveBVars_firstOrder _ _ remainingFirst]
+    rfl
+  · rfl
 
 /-- The count premise at bindings that read the element, the rest and the numeral. -/
 theorem instantiate_countRest {sites : Pattern} {depth : ℕ} {bindings : Bindings} {element smaller : Pattern}
@@ -354,24 +380,23 @@ theorem instantiate_countRest {sites : Pattern} {depth : ℕ} {bindings : Bindin
     (remainingFirst : ∀ x ∈ remaining, FirstOrder x) (atElement : applyBindings bindings (.fvar "p") = element)
     (atSmaller : applyBindings bindings (.fvar "n") = smaller)
     (atRest : bindings.find? (·.1 == "rest") = some ("rest", .collection kind remaining none)) :
-    applyBindingsScoped sites bindings depth
+    applyBindingsMoved? sites bindings depth
         (.apply countJudgment [.fvar "p", .collection kind [] (some "rest"), .fvar "n"]) =
-      .apply countJudgment [element, .collection kind remaining none, smaller] := by
-  rw [applyBindingsScoped_apply]
-  simp only [List.map_cons, List.map_nil]
-  rw [applyBindingsScoped_fvar elementFirst atElement, applyBindingsScoped_collection,
-    restSplice_of_found atRest remainingFirst, applyBindingsScoped_fvar smallerFirst atSmaller]
-  simp
+      some (.apply countJudgment [element, .collection kind remaining none, smaller]) := by
+  simp only [applyBindingsMoved?_apply, applyBindingsMovedList?_cons, applyBindingsMovedList?_nil,
+    applyBindingsMoved?_collection, applyBindingsMoved?_fvar elementFirst atElement,
+    applyBindingsMoved?_fvar smallerFirst atSmaller, restSpliceMoved?_of_found atRest remainingFirst,
+    Option.bind_some, Option.map_some, List.nil_append]
 
 /-- The disequality premise at bindings that read the element taken and the element counted. -/
 theorem instantiate_different {sites : Pattern} {depth : ℕ} {bindings : Bindings} {taken element : Pattern}
     (takenFirst : FirstOrder taken) (elementFirst : FirstOrder element)
     (atTaken : applyBindings bindings (.fvar "x") = taken) (atElement : applyBindings bindings (.fvar "p") = element) :
-    applyBindingsScoped sites bindings depth (.apply unequalJudgment [.fvar "x", .fvar "p"]) =
-      .apply unequalJudgment [taken, element] := by
-  rw [applyBindingsScoped_apply]
-  simp only [List.map_cons, List.map_nil]
-  rw [applyBindingsScoped_fvar takenFirst atTaken, applyBindingsScoped_fvar elementFirst atElement]
+    applyBindingsMoved? sites bindings depth (.apply unequalJudgment [.fvar "x", .fvar "p"]) =
+      some (.apply unequalJudgment [taken, element]) := by
+  simp only [applyBindingsMoved?_apply, applyBindingsMovedList?_cons, applyBindingsMovedList?_nil,
+    applyBindingsMoved?_fvar takenFirst atTaken, applyBindingsMoved?_fvar elementFirst atElement, Option.bind_some,
+    Option.map_some]
 
 /-! ## Counts, derived -/
 

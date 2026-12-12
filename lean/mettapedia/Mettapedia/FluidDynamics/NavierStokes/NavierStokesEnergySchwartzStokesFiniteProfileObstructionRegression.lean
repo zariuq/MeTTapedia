@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzStokesFiniteProfileObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzStokesFiniteProfileObstruction
 
 /-!
 # Regression checks for finite-profile Stokes Rayleigh-floor obstructions
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

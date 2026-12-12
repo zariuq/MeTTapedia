@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.Causality.Abstraction
-import Mettapedia.GSLT.Core.SemanticImplementation
-import Mettapedia.GSLT.Contexts.ContextMorphism
-import Mettapedia.GSLT.Contexts.TransitionProfile
-import Mettapedia.GSLT.Contexts.RelativeEquivalence
-import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
+module
+
+public import Mettapedia.GSLT.Causality.Abstraction
+public import Mettapedia.GSLT.Core.SemanticImplementation
+public import Mettapedia.GSLT.Contexts.ContextMorphism
+public import Mettapedia.GSLT.Contexts.TransitionProfile
+public import Mettapedia.GSLT.Contexts.RelativeEquivalence
+public import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
 
 /-!
 # Operational realization with admitted interventions
@@ -25,6 +27,8 @@ It works with equations rather than equality of raw representatives. A
 public macro-step relation can be used when host execution lowers one source
 step to several internal steps; no micro-step equality is imposed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

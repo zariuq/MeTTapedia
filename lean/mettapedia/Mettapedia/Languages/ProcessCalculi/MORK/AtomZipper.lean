@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MeTTaILBridge
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MeTTaILBridge
 
 /-!
 # Atom Zipper: Huet-style one-hole context for MORK Atoms
@@ -33,6 +35,9 @@ replacement at path `[i+1]` with `List.set i`.
 - `left` in `AtomCrumb` is stored reversed for O(1) cons (classic Huet zipper).
 - `List.set_eq_take_cons_drop` is the key identity for collection replacement.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 
@@ -198,9 +203,6 @@ theorem lensRel_put_put (z : AtomZipper) (newPart : Atom) :
   ⟨z, rfl, rfl, rfl⟩
 
 /-! ## Collection specialization -/
-
-private abbrev ILP := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
-private abbrev ILCT := Mettapedia.OSLF.MeTTaIL.Syntax.CollType
 
 /-- `morkPatternToAtomList` is `List.map morkPatternToAtom`.
     (Reproven here to avoid circular dependency with CollectionBridge.) -/

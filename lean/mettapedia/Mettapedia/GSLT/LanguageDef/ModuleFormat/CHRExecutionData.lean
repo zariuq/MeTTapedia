@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRRuleCompilation
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRRuleCompilation
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmission
 
 /-! Prepared CHR programs use the existing plan and physical Pattern wire.
 The controller metadata contains compact core instructions, not source CSTs.
 This is serialization/emission code; its source correspondence is a separate
 proof obligation. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

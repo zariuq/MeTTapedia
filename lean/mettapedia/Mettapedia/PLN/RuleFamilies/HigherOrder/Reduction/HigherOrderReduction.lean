@@ -1,5 +1,8 @@
-import Mettapedia.PLN.RuleFamilies.HigherOrder.Reduction.Basic
-import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.PBit
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.Reduction.Basic
+public import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.PBit
 
 /-!
 # Higher-Order to First-Order Reduction
@@ -34,6 +37,8 @@ All theorems proven without sorries.
 - `PLNFirstOrder/SatisfyingSet.lean`: diagonal relation definition
 - `QuantaleWeakness.lean`: weakness computation
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder.Reduction
 
@@ -1025,7 +1030,8 @@ inductive BenContextObj
   | benMath
   | benJuggle
   | other
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.PLN.RuleFamilies.HigherOrder.Reduction.BenContextObj
 
 instance : Fintype BenContextObj where
   elems := { .benMath, .benJuggle, .other }

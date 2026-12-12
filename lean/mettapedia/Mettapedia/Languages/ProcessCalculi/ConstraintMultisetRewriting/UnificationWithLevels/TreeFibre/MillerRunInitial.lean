@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.PatternInitiality
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerGlbDecided
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.PatternInitiality
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerGlbDecided
 
 /-!
 # Initial solutions for Miller patterns, pruning in place included
@@ -19,6 +21,9 @@ trimming is the initial solution (`millerGlb_solved_initial`, `millerGlb_initial
 * **Every round keeps it** (`millerGlbRound_inv`), so **the driver keeps it** (`drive_inv`), and at a solved state the
   trimming theorem for patterns (`initial_of_patternTrimmed`) applies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

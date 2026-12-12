@@ -1,10 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeTermCodec
-import Mettapedia.Languages.Maude.ACUFold
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeTermCodec
+public import Mettapedia.Languages.Maude.ACUFold
 
 /-! A separate physical bag presentation for a declared Maude ACU carrier.
 The raw tree codec remains unchanged. Reading a physical bag returns the
 source fold; the round trip is source equivalence rather than tree equality.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

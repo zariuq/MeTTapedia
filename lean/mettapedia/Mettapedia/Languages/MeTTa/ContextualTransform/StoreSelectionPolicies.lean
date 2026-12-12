@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.StoreOperations
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.StoreOperations
 
 /-!
 # First-occurrence removal and complete negative observations
@@ -8,6 +10,8 @@ been selected, the target publishes its take. Absence is different: it depends
 on the complete selected region, so a newly added matching occurrence changes
 admission even when it overlaps no positive take.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

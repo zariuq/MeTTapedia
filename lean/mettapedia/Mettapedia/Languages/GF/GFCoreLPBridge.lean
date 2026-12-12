@@ -1,8 +1,11 @@
-import Mettapedia.Logic.LP.Core
-import Mettapedia.Logic.LP.Semantics
-import Mettapedia.Logic.LP.FunctionFree
-import GFCore
-import Mettapedia.PLN.Evidence.EvidenceKind
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Logic.LP.Core
+public import Mettapedia.Logic.LP.Semantics
+public import Mettapedia.Logic.LP.FunctionFree
+public import GFCore
+public import Mettapedia.PLN.Evidence.EvidenceKind
 
 /-!
 # GFCoreLPBridge — Bridge from GFCore.Atom to LP Herbrand Model
@@ -34,6 +37,8 @@ GF ParseEng → GFCore.Atom → atomToLP → LP.GroundAtom gfSig
 - Lloyd, Foundations of Logic Programming, Ch. 2 (least Herbrand model)
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.GF
 
 open Mettapedia.PLN.Evidence
@@ -50,7 +55,8 @@ open GFCore
 inductive GFRelSym where
   | isa                                  -- arity 2: IsA(sub, sup)
   | pred (p : ConceptId) (arity : Nat)   -- arity n: Rel(p, [arg₁,...,argₙ])
-  deriving Repr, BEq, Inhabited
+derive_exposed_repr _root_.Mettapedia.Languages.GF.GFRelSym
+deriving instance BEq, Inhabited for _root_.Mettapedia.Languages.GF.GFRelSym
 
 instance : DecidableEq GFRelSym := by
   intro a b
@@ -309,7 +315,7 @@ inductive Provenance where
   | dbpedia (uri : String)
   | llmSuggestion (model : String) (prompt : String) (response : String)
   | derivation (rule : String) (from_ : List Provenance)
-  deriving Repr
+derive_repr_matchers _root_.Mettapedia.Languages.GF.Provenance
 
 /-- A request to an LLM oracle to fill a gap in the proof. -/
 structure GapQuery where

@@ -1,7 +1,9 @@
-import Mettapedia.Logic.ConstraintTypes.Semantics
-import Mathlib.Order.FixedPoints
-import Mathlib.Order.WellFounded
-import Mathlib.Data.Set.Lattice
+module
+
+public import Mettapedia.Logic.ConstraintTypes.Semantics
+public import Mathlib.Order.FixedPoints
+public import Mathlib.Order.WellFounded
+public import Mathlib.Data.Set.Lattice
 
 /-!
 # Quiescent propagation is independent of wake-up order
@@ -15,6 +17,8 @@ None of these hypotheses is asserted across arbitrary program edits.
 This is the order-theoretic store/propagator interpretation of deterministic
 constraint propagation, not a semantics for effects or committed search.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

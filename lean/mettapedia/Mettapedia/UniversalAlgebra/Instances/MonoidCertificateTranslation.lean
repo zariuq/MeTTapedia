@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAlgebra.Instances.MonoidConservativeExtension
-import Mettapedia.UniversalAlgebra.SemanticService.ConstructiveCertifiedTranslation
+module
+
+public import Mettapedia.UniversalAlgebra.Instances.MonoidConservativeExtension
+public import Mettapedia.UniversalAlgebra.SemanticService.ConstructiveCertifiedTranslation
 
 /-!
 # Constructive certificate translation for a redundant monoid extension
@@ -10,6 +12,9 @@ certificates.  The added occurrence expands to a three-node base derivation.
 The reverse translation embeds each original axiom occurrence into the
 extension.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

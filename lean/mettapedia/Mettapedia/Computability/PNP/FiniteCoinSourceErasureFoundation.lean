@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.FiniteCountIndependenceFoundation
+module
+
+public import Mettapedia.Computability.PNP.FiniteCountIndependenceFoundation
 
 /-!
 # P vs NP grassroots: finite-coin source erasure
@@ -17,6 +19,8 @@ These statements are grassroots infrastructure.  The crux modules remain the
 place where source-preserving side channels are shown to force large
 finite-count defects.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

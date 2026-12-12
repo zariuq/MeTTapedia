@@ -8,7 +8,11 @@ Candidates for adoption into `MettaHyperonFull/Proofs/Indexing.lean`
 next to `matchAll_nil` (re-proved privately here so this file depends only
 on the settled Core, not on Proofs files currently being rebuilt).
 -/
-import MettaHyperonFull.Core.Matching
+module
+
+public import MettaHyperonFull.Core.Matching
+
+@[expose] public section
 
 namespace Metta
 

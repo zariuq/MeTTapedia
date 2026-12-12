@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.ContextualPredicateFamilies
-import Mettapedia.TypeTheory.ContextualTypedPublication
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeUniverseFrames
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.ExactTransitions
+module
+
+public import Mettapedia.TypeTheory.ContextualPredicateFamilies
+public import Mettapedia.TypeTheory.ContextualTypedPublication
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeUniverseFrames
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.ExactTransitions
 
 /-!
 # A generic CwF does not make all type observations descend
@@ -17,6 +19,9 @@ The syntactic publication proof uses universe-coded types, and the actual
 set-family model separates substitutions by a context-valued term. Neither
 qualification follows from the bare CwF interface.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

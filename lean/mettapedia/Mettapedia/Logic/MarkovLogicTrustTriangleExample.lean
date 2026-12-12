@@ -1,6 +1,8 @@
-import Mettapedia.Logic.MarkovLogicIndividuation
-import Mettapedia.Logic.MarkovLogicDynamicIndividuation
-import Mettapedia.Logic.MarkovLogicInfiniteVariableNeighborhoodWorldOfViews
+module
+
+public import Mettapedia.Logic.MarkovLogicIndividuation
+public import Mettapedia.Logic.MarkovLogicDynamicIndividuation
+public import Mettapedia.Logic.MarkovLogicInfiniteVariableNeighborhoodWorldOfViews
 
 /-!
 # Capstone: The Trust Triangle — Ontology Extension Made Concrete
@@ -30,6 +32,9 @@ exterior neighbor).  The trust triangle works because the triangle is a
 **disconnected component** in the interaction graph — a genuinely autonomous
 community.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicTrustTriangleExample
 

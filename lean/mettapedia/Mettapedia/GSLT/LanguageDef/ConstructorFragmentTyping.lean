@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ConstructorSupport
+module
+
+public import Mettapedia.GSLT.LanguageDef.ConstructorSupport
 
 /-!
 # Typing transport on a declared constructor fragment
@@ -8,6 +10,8 @@ its label is absent from the raw pattern. Uniform symbol transport therefore
 needs row witnesses only for the labels admitted by that derivation. These
 lemmas require neither a second language hierarchy nor a map on excluded rows.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 open Mettapedia.OSLF.MeTTaIL.Syntax StructuralMorphism

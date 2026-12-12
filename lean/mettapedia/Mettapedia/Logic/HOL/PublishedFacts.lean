@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.ConstantSubstitutionSemantics
-import Mettapedia.Logic.HOL.ProofSyntaxModulo
-import Mettapedia.Logic.HOL.CanonicalTheory
-import Mettapedia.Logic.HOL.Semantics.ModelProperties
+module
+
+public import Mettapedia.Logic.HOL.ConstantSubstitutionSemantics
+public import Mettapedia.Logic.HOL.ProofSyntaxModulo
+public import Mettapedia.Logic.HOL.CanonicalTheory
+public import Mettapedia.Logic.HOL.Semantics.ModelProperties
 
 /-!
 # The facts a hosted proof library publishes, as source formulas
@@ -18,6 +20,8 @@ A proof library that links its proofs publishes facts it can realize:
   constructor the case `∀x⃗. P r₁ ⇒ ⋯ ⇒ P rₖ ⇒ P (c x⃗)`, with one hypothesis
   per recursive field in field order, and the conclusion `∀t. P t`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

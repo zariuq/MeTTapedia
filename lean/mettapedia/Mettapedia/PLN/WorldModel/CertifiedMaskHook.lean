@@ -7,8 +7,13 @@ proved proposition about the extracted evidence into an ordinary
 make a hard mask available.
 -/
 
-import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
-import Mettapedia.GSLT.LanguageDef.Gauthier.CertifiedMask
+module
+
+public import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
+public import Mettapedia.GSLT.LanguageDef.Gauthier.CertifiedMask
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.CertifiedMaskHook
 

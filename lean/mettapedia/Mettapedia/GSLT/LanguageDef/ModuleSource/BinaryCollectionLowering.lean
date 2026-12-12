@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ReplacementTransport
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ReplacementTransport
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
 
 /-!
 # Typed binary packing through the actual representation lowering
@@ -10,6 +12,9 @@ unwrapped. This comparison uses the executable replacement traversal and
 `CoreReduction.unwrap`; it does not infer collection equations or authorize
 normalization in a collection-data fibre.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -104,14 +109,15 @@ theorem translated_representation (target : LanguageDef) (old new : GrammarRule)
   cases parameter with
   | simple => trivial
   | abstractionNamed binder name type =>
-    obtain ⟨body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp represented
+    obtain ⟨label, body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp represented
     exact (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mpr
-      ⟨translated target old new kind body, by
+      ⟨label, translated target old new kind body, by
         simp only [translated, renameConstructor, CoreReduction.unwrap]⟩
   | multiAbstractionNamed binders name type =>
-    obtain ⟨arity, body, rfl⟩ := (matchesParameterRepresentation_multiAbstractionNamed_iff _ _ _ _).mp represented
+    obtain ⟨arity, labels, body, rfl⟩ :=
+      (matchesParameterRepresentation_multiAbstractionNamed_iff _ _ _ _).mp represented
     exact (matchesParameterRepresentation_multiAbstractionNamed_iff _ _ _ _).mpr
-      ⟨arity, translated target old new kind body, by
+      ⟨arity, labels, translated target old new kind body, by
         simp only [translated, renameConstructor, CoreReduction.unwrap]⟩
 
 private theorem homogeneous {language : LanguageDef} {free : FreeTypeContext}

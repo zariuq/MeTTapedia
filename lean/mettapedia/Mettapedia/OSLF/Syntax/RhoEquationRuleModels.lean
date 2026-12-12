@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoRulePolynomialMorphism
-import Mettapedia.OSLF.Syntax.IndexedOperationalModelsOver
+module
+
+public import Mettapedia.OSLF.Syntax.RhoRulePolynomialMorphism
+public import Mettapedia.OSLF.Syntax.IndexedOperationalModelsOver
 
 /-!
 # Initial binding-equation-and-rule model for the intrinsic rho presentation
@@ -12,6 +14,9 @@ combined intrinsic source-equation and rule scheme. A separate comparison is
 still required for the canonical LanguageDef hash-bag/collection-rest syntax
 and for the additional chosen function structure of the full classifier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -87,21 +92,21 @@ noncomputable def sourcePresentedIsInitial :
     IsInitial sourcePresented :=
   presentedIsInitial rhoSourceE
 
-private abbrev raw := BindingCloneAlgebra.terms sig
+protected abbrev raw := BindingCloneAlgebra.terms sig
 
-private noncomputable abbrev sourceAlgebra :=
+noncomputable abbrev sourceAlgebra :=
   (FreeBindingEquationModel.presented rhoSourceE).algebra
 
 /-- The raw syntax generates a genuine COMM firing tree for any authored
 continuation body, with no recursive premise invented. -/
 def rawCommTree (body : Term sig [Srt.nm] Srt.pr) :
-    (rules raw).Fix ()
-      (judgment raw
-        (commSource raw (Term.var Var.zero)
+    (rules RhoEquationRuleModels.raw).Fix ()
+      (judgment RhoEquationRuleModels.raw
+        (commSource RhoEquationRuleModels.raw (Term.var Var.zero)
           (Term.var (Var.succ Var.zero)) (openContinuation body))
-        (commTarget raw (Term.var (Var.succ Var.zero))
+        (commTarget RhoEquationRuleModels.raw (Term.var (Var.succ Var.zero))
           (openContinuation body))) :=
-  .roll (RuleShape.comm (A := raw) (Γ := G)
+  .roll (RuleShape.comm (A := RhoEquationRuleModels.raw) (Γ := G)
     (Term.var Var.zero) (Term.var (Var.succ Var.zero))
     (openContinuation body)) (fun impossible => impossible.elim)
 
@@ -110,10 +115,10 @@ history through the cartesian rule-presentation map. -/
 noncomputable def sourceCommTree (body : Term sig [Srt.nm] Srt.pr) :
     (rules sourceAlgebra).Fix ()
       (mapJudgment (FreeBindingClone.interpretHom sourceAlgebra)
-        (judgment raw
-          (commSource raw (Term.var Var.zero)
+        (judgment RhoEquationRuleModels.raw
+          (commSource RhoEquationRuleModels.raw (Term.var Var.zero)
             (Term.var (Var.succ Var.zero)) (openContinuation body))
-          (commTarget raw (Term.var (Var.succ Var.zero))
+          (commTarget RhoEquationRuleModels.raw (Term.var (Var.succ Var.zero))
             (openContinuation body)))) :=
   interpretTree (FreeBindingClone.interpretHom sourceAlgebra) _
     (rawCommTree body)
@@ -124,7 +129,7 @@ theorem sourceCommTree_authored_index
     (body : Term sig [Srt.nm] Srt.pr) :
     Nonempty ((rules sourceAlgebra).Fix ()
       (mapJudgment (FreeBindingClone.interpretHom sourceAlgebra)
-        (judgment raw
+        (judgment RhoEquationRuleModels.raw
           (instantiate (singleBody body) commLhs)
           (instantiate (singleBody body) commRhs)))) := by
   rw [← raw_comm_source_body, ← raw_comm_target_body]
@@ -133,18 +138,18 @@ theorem sourceCommTree_authored_index
 /-- The separately authored Drop rule has a one-node firing history in the
 same combined semantic presentation. -/
 def rawDropTree :
-    (rules raw).Fix ()
-      (judgment raw
-        (drop raw (quote raw (Term.var (Var.zero : Var [Srt.pr] .pr))))
+    (rules RhoEquationRuleModels.raw).Fix ()
+      (judgment RhoEquationRuleModels.raw
+        (drop RhoEquationRuleModels.raw (quote RhoEquationRuleModels.raw (Term.var (Var.zero : Var [Srt.pr] .pr))))
         (Term.var Var.zero)) :=
-  .roll (RuleShape.drop (A := raw) (Γ := [Srt.pr])
+  .roll (RuleShape.drop (A := RhoEquationRuleModels.raw) (Γ := [Srt.pr])
     (Term.var Var.zero)) (fun impossible => impossible.elim)
 
 noncomputable def sourceDropTree :
     (rules sourceAlgebra).Fix ()
       (mapJudgment (FreeBindingClone.interpretHom sourceAlgebra)
-        (judgment raw
-          (drop raw (quote raw (Term.var (Var.zero : Var [Srt.pr] .pr))))
+        (judgment RhoEquationRuleModels.raw
+          (drop RhoEquationRuleModels.raw (quote RhoEquationRuleModels.raw (Term.var (Var.zero : Var [Srt.pr] .pr))))
           (Term.var Var.zero))) :=
   interpretTree (FreeBindingClone.interpretHom sourceAlgebra) _
     rawDropTree
@@ -152,12 +157,12 @@ noncomputable def sourceDropTree :
 theorem sourceDropTree_authored_index :
     Nonempty ((rules sourceAlgebra).Fix ()
       (mapJudgment (FreeBindingClone.interpretHom sourceAlgebra)
-        (judgment raw (instantiate contDiscard dropLhs)
+        (judgment RhoEquationRuleModels.raw (instantiate contDiscard dropLhs)
           (instantiate contDiscard dropRhs)))) := by
   change Nonempty ((rules sourceAlgebra).Fix ()
     (mapJudgment (FreeBindingClone.interpretHom sourceAlgebra)
-      (judgment raw
-        (drop raw (quote raw (Term.var (Var.zero : Var [Srt.pr] .pr))))
+      (judgment RhoEquationRuleModels.raw
+        (drop RhoEquationRuleModels.raw (quote RhoEquationRuleModels.raw (Term.var (Var.zero : Var [Srt.pr] .pr))))
         (Term.var Var.zero))))
   exact ⟨sourceDropTree⟩
 

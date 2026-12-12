@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationWholeRealization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationWholeRealization
 
 /-!
 # Full RHS comparison of reified whole occurrences
@@ -9,6 +11,9 @@ The complete normalized source bag agrees literally with the runtime source;
 the successor comparison uses the full cost structural observer. The grouped
 source is not asserted to step in the one-rule authored language.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

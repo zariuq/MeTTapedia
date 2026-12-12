@@ -1,4 +1,7 @@
-import Mettapedia.Languages.Metamath.MMLean4Bridge
+module
+
+public import Mettapedia.Languages.Metamath.MMLean4Bridge
+meta import Mettapedia.Tools.ExposedRepr
 
 /-!
 # Canonical semantic views of `mm-lean4` source databases
@@ -7,6 +10,8 @@ This module contains only the order-independent semantic projection shared by
 source-admission clients.  Concrete syntax order, source spans, and proof
 payloads remain the responsibility of the grammar-derived source ledger.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.MMLean4SemanticView
 
@@ -19,7 +24,9 @@ inductive RuntimeObjectView where
   | assertion (formula : List Metamath.Verify.Sym)
       (distinctVariables : List (String × String))
       (hypotheses : List String) (label : String)
-deriving Repr, DecidableEq
+deriving DecidableEq
+
+derive_exposed_repr RuntimeObjectView
 
 def runtimeObjectView : Metamath.Verify.Object → RuntimeObjectView
   | .const name => .constant name
@@ -40,7 +47,9 @@ structure SemanticDatabaseView where
   finalDistinctVariables : List (String × String)
   finalHypotheses : List String
   objects : List (String × RuntimeObjectView)
-deriving Repr, DecidableEq
+deriving DecidableEq
+
+derive_exposed_repr SemanticDatabaseView
 
 def semanticDatabaseView
     (database : Metamath.Verify.DB) : SemanticDatabaseView :=

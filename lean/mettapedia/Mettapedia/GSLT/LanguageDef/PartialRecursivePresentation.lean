@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.SortedFirstOrderRules
-import Mathlib.Computability.Halting
+module
+
+public import Mettapedia.GSLT.LanguageDef.SortedFirstOrderRules
+public import Mathlib.Computability.Halting
 
 /-!
 # Partial recursive functions as a rule presentation
@@ -31,6 +33,9 @@ recursively enumerable and not computable (`halts_re`,
 `halts_undecidable`), and their complement is not recursively enumerable
 (`not_derivable_not_re`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

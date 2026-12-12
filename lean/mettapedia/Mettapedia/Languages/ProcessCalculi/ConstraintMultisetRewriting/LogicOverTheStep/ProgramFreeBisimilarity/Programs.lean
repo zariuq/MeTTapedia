@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ProgramFreeBisimilarity.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ProgramFreeBisimilarity.Controls
 
 /-!
 # One step up: the bisimilarity of a fixed program
@@ -46,6 +48,9 @@ consistent configuration says nothing, and a configuration is read through its *
   together, one row `T` and no rows are bisimilar, and beside a disjoint row `U` they are not. The
   context brings the missing half of what the take needs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

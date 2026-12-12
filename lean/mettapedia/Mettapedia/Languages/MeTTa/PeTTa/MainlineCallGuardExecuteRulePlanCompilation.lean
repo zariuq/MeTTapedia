@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecutePatternMatrixCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecutePatternMatrixCompilation
 
 /-!
 # First-order residual rule program for the completed-call executor
@@ -12,6 +14,9 @@ source-derived decision tree invokes these plans, and its complete ordered
 reduct list is proved equal to the canonical contextual semantics; on the
 encoded executor-state image its first result is the executor's successor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.AntiFoundation.Core
-import Mettapedia.SetTheory.Hyperuniverse.Membership
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Hyperset
+module
+
+public import Mettapedia.SetTheory.AntiFoundation.Core
+public import Mettapedia.SetTheory.Hyperuniverse.Membership
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Hyperset
 
 /-!
 # The closed-set limit as a graph of hypersets
@@ -9,6 +11,8 @@ Pointing the membership graph of the limit at a point and keeping the nodes
 reachable from it determines a hyperset. A hyperset belongs to that picture
 exactly when it is the picture of a member.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

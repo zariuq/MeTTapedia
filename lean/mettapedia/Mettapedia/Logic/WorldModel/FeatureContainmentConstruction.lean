@@ -1,5 +1,7 @@
-import Mettapedia.Logic.WorldModel.FeatureContainment
-import Mettapedia.Logic.WorldModel.ContainmentEncoding
+module
+
+public import Mettapedia.Logic.WorldModel.FeatureContainment
+public import Mettapedia.Logic.WorldModel.ContainmentEncoding
 
 /-!
 # Executable feature-containment construction
@@ -16,6 +18,8 @@ Embedding the wrapper in a particular universal prefix machine, and deriving
 the quantitative description-transfer premise from prefix-complexity chain
 rules, are separate obligations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.WorldModel.FeatureContainmentConstruction
 

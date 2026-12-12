@@ -1,7 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 
-import Mettapedia.Languages.MeTTa.PLeaTTa.HostProvenance
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PettaClawHistory
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.HostProvenance
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PettaClawHistory
 
 /-!
 # Host-provenance preservation
@@ -10,6 +12,9 @@ Live response injection appends exactly one classification unit to the
 existing transcript summary.  A successful replay resolution advances its
 cursor without changing the recorded transcript or its derived summary.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 namespace HostSession

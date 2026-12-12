@@ -1,5 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardSourceDerivedStructuredCQualification
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCProgram
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardSourceDerivedStructuredCQualification
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCProgram
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCSemantics
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardSourceDerivedStructuredCQualification
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileStructuredCProgram
+
+@[expose] public section
 
 /-!
 # Source-derived StructuredC program for the cold call guard
@@ -112,3 +119,5 @@ theorem sourceDerivedColdBody?_rejects_wrong_target
 #print axioms sourceDerivedColdBody?_rejects_wrong_target
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardSourceDerivedStructuredCProgram
+
+end

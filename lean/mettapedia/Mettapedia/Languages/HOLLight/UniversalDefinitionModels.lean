@@ -1,5 +1,9 @@
-import Mettapedia.Languages.HOLLight.UniversalDefinitionHistory
-import Mettapedia.Languages.HOLLight.DefinitionModelInstallation
+module
+
+public import Mettapedia.Languages.HOLLight.UniversalDefinitionHistory
+public import Mettapedia.Languages.HOLLight.DefinitionModelInstallation
+
+@[expose] public section
 
 /-!
 # Constructed models of universal-predecessor HOL histories

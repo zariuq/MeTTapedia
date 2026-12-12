@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Uniform.OrderedDataCarrier
-import Mettapedia.GSLT.Compilation.Hosting.Measures
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.OrderedDataCarrier
+public import Mettapedia.GSLT.Compilation.Hosting.Measures
 
 /-!
 # Rewriting with query premises, hosted strictly
@@ -29,6 +31,9 @@ under its steps (`QueryRulesOnTheStep.DataCarrier`). The hypotheses are those of
   fail in existing controls: an unbound input is refused (`QueryRulesOnTheStep.Controls.unbound_refused`), and a
   relation that looks at its output slot is not moded (`QueryPremises.Controls.peek_not_moded`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -174,7 +179,7 @@ theorem taken_single (compiled : compile inputs language = .ok program) {s : SSt
     (admitted : (step X O E (graphProgram relEnv language program)).Admits (s := s) g) :
     ∃ o, g.selection.taken = [o] ∧ g.selection.read = [] ∧ o ∈ s.present := by
   obtain ⟨-, ⟨-, -, takeLength, readLength, -, -⟩, enabled, -⟩ := (admits_iff g).mp admitted
-  obtain ⟨ρ, inProgram, points, -, -, ruleIs⟩ := g.member
+  obtain ⟨ρ, inProgram, points, -, -, ruleIs⟩ := ComputedConditions.mem_specialized.mp g.member
   obtain ⟨_, -, origin⟩ := (compile_origins compiled).2 ρ inProgram
   obtain ⟨_, _, _, -, -, rfl⟩ := origin.sides
   rw [ruleIs] at takeLength readLength

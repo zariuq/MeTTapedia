@@ -1,10 +1,12 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
-import Mettapedia.Languages.MeTTa.PeTTa.TypeSystem
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
-import Mettapedia.Languages.MeTTa.TypeSchemeActivation
-import Mettapedia.Machines.OrderedGuardPipeline
-import Mettapedia.Machines.RevisionedQueryFacts
-import Mettapedia.GSLT.LanguageDef.CommittedFallbackFusion
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+public import Mettapedia.Languages.MeTTa.PeTTa.TypeSystem
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+public import Mettapedia.Languages.MeTTa.TypeSchemeActivation
+public import Mettapedia.Machines.OrderedGuardPipeline
+public import Mettapedia.Machines.RevisionedQueryFacts
+public import Mettapedia.GSLT.LanguageDef.CommittedFallbackFusion
 
 /-!
 # PeTTa call plans and qualified guard optimization
@@ -26,6 +28,8 @@ claims, not a semantic license to reorder alternatives or prune duplicates.
 PeTTa retains its own ordered, effect-sensitive operational semantics.
 See https://www.mercurylang.org/information/doc-latest/mercury_reference_manual/Determinism.html.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

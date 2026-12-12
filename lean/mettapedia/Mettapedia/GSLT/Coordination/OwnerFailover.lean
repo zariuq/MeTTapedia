@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Coordination.MajorityEpochs
-import Mettapedia.GSLT.Coordination.HomeLocation
+module
+
+public import Mettapedia.GSLT.Coordination.MajorityEpochs
+public import Mettapedia.GSLT.Coordination.HomeLocation
 
 /-!
 # Owner failover: majority epochs, state transfer and fencing
@@ -80,6 +82,9 @@ enabled after the log and makes identities never seen before (`commitValid`):
   With Applications to Storage and Consensus*, Morgan & Claypool, 2012 (abstract intersecting
   quorum systems).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.RuntimeUnificationSoundness
+module
+
+public import Mettapedia.Logic.LP.RuntimeUnificationSoundness
 
 /-!
 # Exact structured-branch restoration on the shared query runtime
@@ -15,6 +17,9 @@ heap histories at persistent heap floor zero.  Persistent services,
 collections, transactions, and the semantic interpretation of control each
 need their own extensions; none are smuggled into this lemma.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 namespace RuntimeBranchInvariant

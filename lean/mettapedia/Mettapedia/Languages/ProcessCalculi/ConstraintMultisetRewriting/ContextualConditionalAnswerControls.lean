@@ -1,7 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalAnswers
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalAnswers
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachControls
 
 /-! # Zero-fuel conditional answers retain their constraint; erasure admits a wrong value -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

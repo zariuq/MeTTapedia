@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamedSpacesReach
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamedSpacesReach
 
 /-!
 # The confused-deputy discipline: literal spaces for a chosen rule set
@@ -41,6 +43,8 @@ publishes its conclusion at `thm`.
 The discipline is chosen for the boundary; other rules, the mind's own among them, keep variable
 spaces, search and indirection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

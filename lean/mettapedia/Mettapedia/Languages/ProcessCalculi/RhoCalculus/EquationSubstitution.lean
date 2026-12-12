@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.EquationSubstitution
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalSupport
+module
+
+public import Mettapedia.GSLT.LanguageDef.EquationSubstitution
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalSupport
 
 /-!
 # Supported equation substitution for rho
@@ -11,6 +13,9 @@ constructor.  This file records the syntax-directed facts that make the rho
 instance admissible without strengthening the authored equation relation or
 adding a second semantic presentation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.EquationSubstitution
 

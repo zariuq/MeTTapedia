@@ -1,6 +1,36 @@
-import Mettapedia.Computability.FramedHeadCall
-import Mettapedia.Computability.FramedFieldAssembly
-import Mettapedia.Computability.StackMachineCompositionTail
+module
+
+public import Mettapedia.Computability.FramedHeadCall
+public import Mettapedia.Computability.FramedFieldAssembly
+public import Mettapedia.Computability.StackMachineCompositionTail
+
+public meta import Mettapedia.Computability.FramedHeadCall
+import all Mettapedia.Computability.FramedHeadCall
+public meta import Mettapedia.Computability.FramedFieldAssembly
+import all Mettapedia.Computability.FramedFieldAssembly
+public meta import Mettapedia.Computability.StackMachineCompositionTail
+import all Mettapedia.Computability.StackMachineCompositionTail
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # Physical dependent source calls for a checked autoencoder
@@ -32,9 +62,9 @@ variable (source : FinTM2) [Inhabited (source.Γ source.k₀)]
 
 local instance : Fintype (source.Γ source.k₀) := source.Γk₀Fin
 
-def prepareFirst : FinTM2 := FramedFieldAssembly.machine (Γ := source.Γ source.k₀) firstGroups
-def prepareSecond : FinTM2 := FramedFieldAssembly.machine (Γ := source.Γ source.k₀) secondGroups
-def invocation : FinTM2 := FramedHeadCall.machine source bridge
+@[expose] def prepareFirst : FinTM2 := FramedFieldAssembly.machine (Γ := source.Γ source.k₀) firstGroups
+@[expose] def prepareSecond : FinTM2 := FramedFieldAssembly.machine (Γ := source.Γ source.k₀) secondGroups
+@[expose] def invocation : FinTM2 := FramedHeadCall.machine source bridge
 
 local instance : Fintype ((prepareFirst source).Γ (prepareFirst source).k₁) :=
   inferInstanceAs (Fintype (Option (source.Γ source.k₀)))
@@ -49,7 +79,7 @@ local instance : Fintype ((invocation source bridge).Γ (invocation source bridg
 local instance : Inhabited ((invocation source bridge).Γ (invocation source bridge).k₁) :=
   inferInstanceAs (Inhabited (Option (source.Γ source.k₀)))
 
-def firstStage : FinTM2 := StackMachineComposition.machine (prepareFirst source) (invocation source bridge)
+@[expose] def firstStage : FinTM2 := StackMachineComposition.machine (prepareFirst source) (invocation source bridge)
   (Equiv.refl (Option (source.Γ source.k₀)))
 
 local instance : Fintype ((firstStage source bridge).Γ (firstStage source bridge).k₁) :=
@@ -57,7 +87,7 @@ local instance : Fintype ((firstStage source bridge).Γ (firstStage source bridg
 local instance : Inhabited ((firstStage source bridge).Γ (firstStage source bridge).k₁) :=
   inferInstanceAs (Inhabited (Option (source.Γ source.k₀)))
 
-def secondStage : FinTM2 := StackMachineComposition.machine (firstStage source bridge) (prepareSecond source)
+@[expose] def secondStage : FinTM2 := StackMachineComposition.machine (firstStage source bridge) (prepareSecond source)
   (Equiv.refl (Option (source.Γ source.k₀)))
 
 local instance : Fintype ((secondStage source bridge).Γ (secondStage source bridge).k₁) :=
@@ -65,7 +95,7 @@ local instance : Fintype ((secondStage source bridge).Γ (secondStage source bri
 local instance : Inhabited ((secondStage source bridge).Γ (secondStage source bridge).k₁) :=
   inferInstanceAs (Inhabited (Option (source.Γ source.k₀)))
 
-def machine : FinTM2 := StackMachineComposition.machine (secondStage source bridge) (invocation source bridge)
+@[expose] def machine : FinTM2 := StackMachineComposition.machine (secondStage source bridge) (invocation source bridge)
   (Equiv.refl (Option (source.Γ source.k₀)))
 
 attribute [local implicit_reducible] prepareFirst prepareSecond invocation firstStage secondStage machine
@@ -225,3 +255,5 @@ theorem terminal_calls (descriptive feature original : List (source.Γ source.k�
   exact ⟨residual, ⟨firstCall⟩, rebuilt, sourceStoppedTwo, sourceRunTwo⟩
 
 end Mettapedia.Machines.ICSourceCalls
+
+end

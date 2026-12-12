@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
+module
+
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
 
 /-!
 # Retained execution without accumulating an event journal
@@ -13,6 +15,8 @@ observation. Individual transitions may still construct events and perform
 substantial work. Erasing the observation does not remove that work, execute
 an external request, or authorize dropping observable effects or provenance.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -69,7 +73,7 @@ theorem resume_add (machine : Machine State Event Verdict Request) (first later 
 
 namespace Controls
 
-private def machine : Machine Nat Nat Nat Nat where
+def machine : Machine Nat Nat Nat Nat where
   step state := match state with
     | 0 => some (.publish [7, 7] 1)
     | 1 => some (.finish 42)

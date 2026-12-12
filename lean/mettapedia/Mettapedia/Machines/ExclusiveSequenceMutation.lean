@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ResourceOwnership
+module
+
+public import Mettapedia.Machines.ResourceOwnership
 
 /-!
 # Appending to an exclusively owned logical sequence buffer
@@ -23,6 +25,8 @@ that address. Deep observations through elements that refer back to the buffer
 are not identified by this theorem. Physical capacity, allocator behavior,
 concurrent mutation and a concrete queue implementation are not modeled.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

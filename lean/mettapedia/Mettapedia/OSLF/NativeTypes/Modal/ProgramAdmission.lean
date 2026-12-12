@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Modal.ProgramCarriers
-import Mettapedia.OSLF.NativeTypes.Generation.TypedOccurrences.Checker
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.ProgramCarriers
+public import Mettapedia.OSLF.NativeTypes.Generation.TypedOccurrences.Checker
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

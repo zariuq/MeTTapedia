@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedMagnitudeRigidity
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedMagnitudeRigidity
 
 /-!
 # Saturated Same-Route Bridge Obstructions
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedMagnit
 This module was split out of `WindowedColeHopfHeatSaturatedObstruction.lean`
 to keep the saturated same-route obstruction organized by mathematical role.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

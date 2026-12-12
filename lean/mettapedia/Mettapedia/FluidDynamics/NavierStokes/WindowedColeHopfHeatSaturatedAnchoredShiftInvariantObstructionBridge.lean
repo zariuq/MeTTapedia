@@ -1,11 +1,15 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedAnchoredShiftInvariantObstructionCore
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelBridgeDichotomy
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedAnchoredShiftInvariantObstructionCore
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelBridgeDichotomy
 
 /-!
 # Anchored Shift-Invariant Top-Down Bridge Obstruction
 
 This module contains the corresponding exactness and obstruction surfaces for top-down bridges over anchored spatial-shift kernels.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

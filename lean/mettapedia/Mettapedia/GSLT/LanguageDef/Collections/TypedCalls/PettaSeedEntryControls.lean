@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSeededRegionEntry
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckpointFixtures
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSeededRegionEntry
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCheckpointFixtures
 
 /-!
 # A second protection pass is not literal source-entry equality
@@ -8,6 +10,9 @@ Both entries have a return invariant, but their reserved-name fields differ.
 The full-call connection must use the actual selected controls or prove the
 additional representation transport; it cannot substitute one state by reflexivity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

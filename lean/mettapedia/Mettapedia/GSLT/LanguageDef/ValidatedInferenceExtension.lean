@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
 
 /-!
 # Validated proof calculi as a fibre over term languages
@@ -15,6 +17,8 @@ identity and composition are inherited from implication.  This is the
 conservative-refinement structure used by proof consumers; raw list append is
 not treated as a categorical composition.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ValidatedInferenceExtension
 

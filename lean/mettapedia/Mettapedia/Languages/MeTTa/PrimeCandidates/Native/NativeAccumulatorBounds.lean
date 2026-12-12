@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.BoundedPublication
-import Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
-import Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
+module
+
+public import Mettapedia.GSLT.Core.BoundedPublication
+public import Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
+public import Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
 
 /-!
 # Source-associated bounds for a unary accumulator fragment
@@ -17,6 +19,9 @@ than from a priority supplied by the program. Constructor names must be inert
 in the surrounding profile; this module does not admit arbitrary foreign
 calls or prove a C-runtime refinement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

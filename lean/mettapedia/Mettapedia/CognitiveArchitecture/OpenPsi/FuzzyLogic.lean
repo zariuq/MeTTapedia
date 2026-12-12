@@ -19,12 +19,15 @@ This matches the fuzzy logic approach from:
 - https://wiki.opencog.org/w/OpenPsi_(2010)
 - Cai, Goertzel et al., "OpenPsi: Realizing Dörner's 'Psi' Cognitive Model" (2011)
 -/
+module
 
-import Mathlib.Data.Rat.Defs
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Data.Rat.Defs
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Algebra.Order.Field.Basic
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.OpenPsi
 

@@ -1,4 +1,10 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofFiniteInventoryRunCanary
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofFiniteInventoryRunCanary
+import all Mettapedia.Languages.Metamath.MM2CompressedProofFiniteInventoryRunCanary
+import all Mettapedia.Languages.Metamath.MM2CompressedProofOrderedActivationCanary
+import all Mettapedia.Languages.Metamath.MM2CompressedProofOrderedActivation
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

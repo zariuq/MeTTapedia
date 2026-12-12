@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CompiledPlanOptimizationPipeline
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompiledPlanOptimizationPipeline
 
 /-!
 # Composed certificates for compiled-plan optimizations
@@ -13,6 +15,8 @@ the executable head or body observation.
 The construction is vocabulary independent.  A rule contributes only its
 typed plan, finite slot inventory, and the result of the local recognizer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CompiledPlanOptimizationCertificate
 

@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.CoalgebraMonadDistributive
-import Mettapedia.OSLF.Syntax.DeterministicGSOSCofree
-import Mettapedia.OSLF.Syntax.DeterministicGSOSCoalgebraMonad
+module
+
+public import Mettapedia.CategoryTheory.CoalgebraMonadDistributive
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSCofree
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSCoalgebraMonad
 
 /-!
 # GSOS over the actual cofree behavior comonad
@@ -11,6 +13,8 @@ adjunction gives the distributive law. Each of the four Beck equations
 and recovery of the original operational behavior is inherited from the
 independently proved categorical construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

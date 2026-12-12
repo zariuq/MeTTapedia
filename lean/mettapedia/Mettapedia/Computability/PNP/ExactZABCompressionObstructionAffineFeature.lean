@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
-import Mettapedia.Computability.PNP.ExactZABERMInterface
+module
+
+public import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
+public import Mettapedia.Computability.PNP.ExactZABERMInterface
 
 /-!
 # Exact ZAB compression obstruction: affine-feature layers
@@ -7,6 +9,8 @@ import Mettapedia.Computability.PNP.ExactZABERMInterface
 This module contains the non-shared exact affine-feature target, recovery,
 ERM-family, and ERM-recovery surface bounds on `BitVec n`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

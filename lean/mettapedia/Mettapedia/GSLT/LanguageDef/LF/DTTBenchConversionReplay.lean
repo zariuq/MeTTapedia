@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.LF.PureCorrespondence
-import Mettapedia.GSLT.LanguageDef.Pure.DTTBench31
+module
+
+public import Mettapedia.GSLT.LanguageDef.LF.PureCorrespondence
+public import Mettapedia.GSLT.LanguageDef.Pure.DTTBench31
 
 /-!
 # DTTBench conversion replay
@@ -11,6 +13,8 @@ MettaKernel kind-result profile below.  The candidate and
 source artifacts are identified by SHA-256 strings; this module adds no
 benchmark-specific typing rule.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFDTTBenchConversionReplay
 

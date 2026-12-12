@@ -1,7 +1,12 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
 
 /-! Composition of retained premise sequences preserves their authored
 indices and concatenates their actual event histories. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,12 +1,29 @@
-import Mettapedia.Languages.MeTTa.HE.TypeFramePresentation
-import Mettapedia.Languages.MeTTa.HE.RecursiveMachine
-import Mettapedia.Languages.MeTTa.HE.CheckedTypeChoices
-import Mettapedia.Languages.MeTTa.HE.CheckedCastChoices
-import Mettapedia.Languages.MeTTa.HE.CheckedTypeReplay
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypeFramePresentation
+public meta import Mettapedia.Languages.MeTTa.HE.TypeFramePresentation
+public import Mettapedia.Languages.MeTTa.HE.RecursiveMachine
+public meta import Mettapedia.Languages.MeTTa.HE.RecursiveMachine
+public import Mettapedia.Languages.MeTTa.HE.CheckedTypeChoices
+public meta import Mettapedia.Languages.MeTTa.HE.CheckedTypeChoices
+public import Mettapedia.Languages.MeTTa.HE.CheckedCastChoices
+public meta import Mettapedia.Languages.MeTTa.HE.CheckedCastChoices
+public import Mettapedia.Languages.MeTTa.HE.CheckedTypeReplay
+public meta import Mettapedia.Languages.MeTTa.HE.CheckedTypeReplay
+public import Mettapedia.Languages.MeTTa.HE.RawMatchingSearch
+public meta import Mettapedia.Languages.MeTTa.HE.RawMatchingSearch
+public import Mettapedia.Languages.MeTTa.HE.RawMatchingKeySearch
+public meta import Mettapedia.Languages.MeTTa.HE.RawMatchingKeySearch
 
 /-! A raw type comparison can distinguish certified presentations of the
 same logical activation. The self-assignment repeats the conflict instead
-of deriving the new assignment; the equality edge admits it immediately. -/
+of deriving the new assignment; the equality edge admits it immediately.
+HE's `unify` never stores the self-assignment, a bare variable as a value:
+from the empty activation the reflexive `unify` reaches every equality
+presentation and not the self-assignment. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -20,19 +37,20 @@ open Spec.Type.Presentation.Theory (TypeSubstSatisfied)
 open Spec.Match.Merge
 open Spec.Bindings.ScopeObservation (specBindingVars)
 open Spec.Eval.Steps (UnifyCandidateRel)
+open Spec.Match.SolutionTheory (HEAssignmentsNonVariable)
 open RecursiveMachine.Contextual (LocalStepWith)
 open RecursiveTasks.Contextual (Task)
 open FramePresentation (Agrees)
 
-private def selfAssignment : Bindings := ⟨[("x", .var "x")], []⟩
-private def selfEquality : Bindings := ⟨[], [("x", "x")]⟩
+def selfAssignment : Bindings := ⟨[("x", .var "x")], []⟩
+def selfEquality : Bindings := ⟨[], [("x", "x")]⟩
 private def request : Bindings := Bindings.empty.assign "x" (.symbol "Wanted")
 
 def assignmentFrame : Frame := ⟨selfAssignment, [], ReadoutCertificate.of_normal_theory Frame.empty.certified.normal
   (fun _ => by simp [TypeSubstSatisfied, TypeBindingSatisfied, selfAssignment, applyTypeValuation,
     Spec.Eval.Entry.Value.eraseEnvironment])⟩
 
-private theorem canonicalAlias : BindingSourceAgreement selfAssignment selfEquality := by
+theorem canonicalAlias : BindingSourceAgreement selfAssignment selfEquality := by
   constructor
   · intro valuation; simp [selfAssignment, selfEquality, TypeBindingSatisfied, applyTypeValuation]
   · intro name; simp [selfAssignment, selfEquality, specBindingVars, Spec.Type.Presentation.TypeSubst.typeVars]
@@ -145,18 +163,19 @@ private def repeatedReturnBatch : Option Bool := do
 
 #guard repeatedReturnBatch == some true
 
-private def reflexive : Task := .minimal [] [] none (.expression .active
+def reflexive : Task := .minimal [] [] none (.expression .active
   [.symbol "unify", .var "x", .var "x", .var "x", .symbol "should-not-run"]) Frame.empty
 
 private theorem reflexive_outputs (admission : ArgumentService) (space : Space) (dispatch : Spec.Eval.GroundedDispatch)
     (lookup : CastLookup) (policy : Policy) (frame : Frame) (bindings : BindingSourceAgreement frame.bindings selfEquality)
+    (shape : HEAssignmentsNonVariable frame.bindings)
     (neutral : frame.environment = []) : LocalStepWith admission space dispatch lookup policy (.work reflexive, [])
       (.returning [(.var "x", frame)], []) := by
   have matched : MatchRel equalityGroundedSemantic (.var "x") (.var "x") selfEquality :=
     .varVar "x" "x" (semanticLoopFree_of_assignments_nil rfl)
   have candidate : UnifyCandidateRel (Spec.Eval.Entry.Value.var "x").erase (Spec.Eval.Entry.Value.var "x").erase
       Frame.empty.bindings frame.bindings := by
-    refine ⟨selfEquality, ?_, ⟨?_, frame.certified.satisfiable⟩⟩
+    refine ⟨selfEquality, ?_, ⟨⟨?_, frame.certified.satisfiable⟩, shape⟩⟩
     · simpa only [Spec.Eval.Entry.Value.erase] using matched
     · simpa only [Frame.empty, Bindings.empty, List.append_nil] using bindings
   have annotation : Spec.Eval.Entry.Value.UnifyRel policy.rebuilding Frame.empty.environment (.var "x") (.var "x")
@@ -172,19 +191,56 @@ private theorem reflexive_outputs (admission : ArgumentService) (space : Space) 
   rw [unchanged] at ordinary
   exact ordinary
 
-/-- This distinction is not confined to arbitrary fabricated inputs. The
-same source instruction from the empty activation can return either
-presentation. A whole-language proof must account for both. -/
-theorem both_presentations_follow_reflexive_unify (admission : ArgumentService) (space : Space)
+private theorem no_assignments {bindings : Bindings} (empty : bindings.assignments = []) :
+    HEAssignmentsNonVariable bindings :=
+  fun _ _ stored => by simp [empty] at stored
+
+/-- **The reflexive `unify` from the empty activation returns the equality
+presentation and never the self-assignment**: HE stores no bare variable as
+a value. The two presentations differ in the type comparison above only on
+inputs that HE's `unify` does not build. -/
+theorem reflexive_unify_presentations (admission : ArgumentService) (space : Space)
     (dispatch : Spec.Eval.GroundedDispatch) (lookup : CastLookup) (policy : Policy) :
-    LocalStepWith admission space dispatch lookup policy (.work reflexive, []) (.returning [(.var "x", assignmentFrame)], []) ∧
-    LocalStepWith admission space dispatch lookup policy (.work reflexive, []) (.returning [(.var "x", equalityFrame)], []) :=
-  ⟨reflexive_outputs admission space dispatch lookup policy assignmentFrame canonicalAlias rfl,
-    reflexive_outputs admission space dispatch lookup policy equalityFrame (.refl _) rfl⟩
+    LocalStepWith admission space dispatch lookup policy (.work reflexive, []) (.returning [(.var "x", equalityFrame)], []) ∧
+    ¬ LocalStepWith admission space dispatch lookup policy (.work reflexive, [])
+      (.returning [(.var "x", assignmentFrame)], []) := by
+  refine ⟨reflexive_outputs admission space dispatch lookup policy equalityFrame (.refl _)
+    (no_assignments rfl) rfl, fun step => ?_⟩
+  generalize before : ((RecursiveTasks.Contextual.Control.work reflexive, []) :
+    RecursiveTasks.Contextual.Control × List RecursiveTasks.Contextual.Continuation) = start at step
+  generalize after : ((RecursiveTasks.Contextual.Control.returning [(.var "x", assignmentFrame)], []) :
+    RecursiveTasks.Contextual.Control × List RecursiveTasks.Contextual.Continuation) = finish at step
+  cases step
+  case minimalUnifyYes =>
+    rename_i candidate _
+    obtain ⟨_, _, merged⟩ := candidate
+    injection after with returned
+    injection returned with results
+    injection results with result
+    injection result with _ reached
+    subst reached
+    exact merged.nonVariable "x" "x" (by simp [assignmentFrame, selfAssignment])
+  case minimalUnifyBadArity =>
+    rename_i arity
+    injection before with control _
+    injection control with task
+    injection task with _ _ _ instruction _
+    injection instruction with _ items
+    injection items with _ tailEq
+    rw [← tailEq] at arity
+    exact arity rfl
+  all_goals
+    simp only [reflexive, Prod.mk.injEq, RecursiveTasks.Contextual.Control.work.injEq,
+      RecursiveTasks.Contextual.Control.returning.injEq, RecursiveTasks.Contextual.Task.minimal.injEq,
+      List.cons.injEq] at before after
+  all_goals
+    casesm* _ ∧ _
+    subst_vars
+    simp_all
 
-private def repeated (n : Nat) : Bindings := ⟨[], List.replicate (n + 1) ("x", "x")⟩
+def repeated (n : Nat) : Bindings := ⟨[], List.replicate (n + 1) ("x", "x")⟩
 
-private theorem repeated_agrees (n : Nat) : BindingSourceAgreement selfEquality (repeated n) := by
+theorem repeated_agrees (n : Nat) : BindingSourceAgreement selfEquality (repeated n) := by
   constructor
   · intro valuation
     have base : TypeBindingSatisfied valuation selfEquality := by simp [selfEquality, TypeBindingSatisfied]
@@ -204,7 +260,8 @@ theorem repeated_presentations_are_reached (admission : ArgumentService) (space 
     (dispatch : Spec.Eval.GroundedDispatch) (lookup : CastLookup) (policy : Policy) (n : Nat) :
     LocalStepWith admission space dispatch lookup policy (.work reflexive, [])
       (.returning [(.var "x", repeatedFrame n)], []) :=
-  reflexive_outputs admission space dispatch lookup policy (repeatedFrame n) (repeated_agrees n).symm rfl
+  reflexive_outputs admission space dispatch lookup policy (repeatedFrame n) (repeated_agrees n).symm
+    (no_assignments rfl) rfl
 
 /-- A fixed finite list cannot cover all *exact records*, even allowing
 renaming. This is not a lower bound on the number of observable answers:

@@ -1,6 +1,8 @@
-import Mettapedia.Machines.Cursor.OwnedLifecycle
-import Mettapedia.GSLT.LanguageDef.NativeControlBoundedCursor
-import Mettapedia.GSLT.LanguageDef.NativeControlTwoStackCut
+module
+
+public import Mettapedia.Machines.Cursor.OwnedLifecycle
+public import Mettapedia.GSLT.LanguageDef.NativeControlBoundedCursor
+public import Mettapedia.GSLT.LanguageDef.NativeControlTwoStackCut
 
 /-!
 # Bounded cursor observation followed by scoped publication
@@ -17,6 +19,9 @@ an explicit protocol transition and a separate native implementation proof.
 Matching the owner set to native delimiter lifetimes, tracing compiled frames,
 and exporting concrete addresses are also native correspondence obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

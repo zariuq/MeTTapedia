@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationContinuation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationSyntaxConsumer
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationContinuation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationSyntaxConsumer
 
 /-!
 # A dependent consumer actually publishes after the interpreter runs
@@ -10,6 +12,9 @@ the computed value and publishes a proof whose annotation still mentions the
 original call. The complete state, source publication and occurrence update
 are retained; the extra action is not called a reduction of the value.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ExactRequestExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ExactRequestExecution
 
 /-!
 # Physical execution of one exact consume/read/produce interaction
@@ -8,6 +10,9 @@ selection. Fresh outputs preserve multiplicity. This is the existing atomic
 Step with its original selection validity, not a new transaction relation.
 Source activation and handle authority remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSampleKernelFrontier
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSampleKernelFrontier
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedFrontier
 
 /-!
 # Sample-Kernel Obstruction for the Windowed Saturated Frontier
@@ -7,6 +9,8 @@ import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedFronti
 This file shows that the concrete nonlinear saturated descendant does not fit
 the diagonal one-sample kernel shell except in rigid special cases.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

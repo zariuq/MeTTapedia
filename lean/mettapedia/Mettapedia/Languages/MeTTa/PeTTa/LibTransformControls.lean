@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
 
 /-!
 # Controls for the laws of PeTTa's transform library
@@ -55,18 +57,21 @@ Each law of `LibTransform` with a positive and a negative control, computed by t
   and in take mode leaves the same store (`collect_one_part_wraps`).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.LibTransform.Controls
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 
-private def sym (name : String) : Atom := .symbol name
-private def v (name : String) : Atom := .var name
-private def ex (items : List Atom) : Atom := .expression items
-private def p (x : Atom) : Atom := ex [sym "p", x]
-private def q (x : Atom) : Atom := ex [sym "q", x]
-private def tok : Atom := ex [sym "tok"]
+def sym (name : String) : Atom := .symbol name
+def v (name : String) : Atom := .var name
+def ex (items : List Atom) : Atom := .expression items
+def p (x : Atom) : Atom := ex [sym "p", x]
+def q (x : Atom) : Atom := ex [sym "q", x]
+def tok : Atom := ex [sym "tok"]
 
 /-! ## Law 1: reads alone -/
 
@@ -78,7 +83,7 @@ theorem reads_keep_duplicates :
       [sym "1", sym "2", sym "1"] := by
   decide
 
-private def joinStore : Store := [p (sym "1"), p (sym "2"), q (sym "2"), q (sym "2")]
+def joinStore : Store := [p (sym "1"), p (sym "2"), q (sym "2"), q (sym "2")]
 
 theorem reads_join :
     (transform (readSources [p (v "x"), q (v "x")] none) (ex [sym "both", v "x"])
@@ -96,7 +101,7 @@ theorem reads_all_every_pair :
       [p (sym "1"), q (sym "a"), q (sym "b"), p (sym "2")]) := by
   decide
 
-private def commaValue : Atom := ex [sym ",", sym "a", sym "b"]
+def commaValue : Atom := ex [sym ",", sym "a", sym "b"]
 
 /-- A value bound to a comma expression is one instance, to the caller and into a space. -/
 theorem comma_value_one_instance :
@@ -116,9 +121,9 @@ theorem comma_template_splits :
       [ex [sym ",", sym "1", sym "1"]] := by
   decide
 
-private def pq : Store := [p (sym "1"), p (sym "2"), q (sym "a"), q (sym "b")]
+def pq : Store := [p (sym "1"), p (sym "2"), q (sym "a"), q (sym "b")]
 
-private def readsOnce : Sources :=
+def readsOnce : Sources :=
   { kernel := [.pat .read (p (v "x"))], choice := [.pat .read (q (v "y"))] }
 
 /-- `(, (p $x) (once (q $y)))` only reads, yet answers the first `q` for each `p`, where
@@ -131,7 +136,7 @@ theorem reads_with_once_differ_from_match :
 
 /-! ## Law 2: atomicity -/
 
-private def twoTakes : Sources := { kernel := [.pat .take (sym "a"), .pat .take (sym "a")] }
+def twoTakes : Sources := { kernel := [.pat .take (sym "a"), .pat .take (sym "a")] }
 
 theorem double_take_one_copy :
     proposals [sym "a"] twoTakes = [[(.take, sym "a"), (.take, sym "a")]] ∧
@@ -145,7 +150,7 @@ theorem double_take_two_copies :
     (proposals [sym "a", sym "a"] twoTakes).length = 4 := by
   decide
 
-private def readAndTake : Sources := { kernel := [.pat .read (sym "a"), .pat .take (sym "a")] }
+def readAndTake : Sources := { kernel := [.pat .read (sym "a"), .pat .take (sym "a")] }
 
 theorem read_and_take_one_copy :
     (transform readAndTake (sym "done") [sym "a"]).drain = ([], [sym "a"]) := by
@@ -163,7 +168,7 @@ theorem take_one_of_two_moves_the_rest :
 
 /-! ## Law 3: branches -/
 
-private def contend : Sources :=
+def contend : Sources :=
   { kernel := [.pat .read (ex [sym "who", v "w"]), .pat .take tok] }
 
 theorem tokens_contend :
@@ -194,7 +199,7 @@ theorem tokens_disjoint :
 
 /-! ## Law 4: `once` -/
 
-private def c (x : Atom) : Atom := ex [sym "c", x]
+def c (x : Atom) : Atom := ex [sym "c", x]
 
 /-- The first proposal, `$x = 1`, takes `(c 1)` twice and does not validate; the first that
 holds is `$x = 2`. -/
@@ -251,7 +256,7 @@ theorem kernel_take_every_copy :
       ([sym "done", sym "done"], []) := by
   decide
 
-private def onceAll : Sources :=
+def onceAll : Sources :=
   { kernel := [], choice := [.pat .read (p (v "x"))], every := some [.pat .read (q (v "y"))] }
 
 /-- `(, (once (p $x)) (all (q $y)))`: one branch, whose firing commits the first `p` with
@@ -263,10 +268,10 @@ theorem once_then_all :
 
 /-! ## Conditions are those of the store at firing -/
 
-private def grow (third : Conj) : Sources :=
+def grow (third : Conj) : Sources :=
   { kernel := [.pat .read (ex [sym "tok", v "t"]), third] }
 
-private def start : Store := [ex [sym "tok", sym "a"], ex [sym "tok", sym "b"], p (sym "1")]
+def start : Store := [ex [sym "tok", sym "a"], ex [sym "tok", sym "b"], p (sym "1")]
 
 /-- The first branch routes `(p 2)` into the store; at the second branch `(p $x)` has two
 matches, so its `(unique (p $x))` fails and it fires nothing. -/
@@ -337,9 +342,9 @@ theorem collect_bound_before_fires :
 
 /-! ## Conditions over joint matches -/
 
-private def r (x : Atom) : Atom := ex [sym "r", x]
-private def tuple (items : List Atom) : Atom := ex (sym "," :: items)
-private def pxqx : Query := .conj [p (v "x"), q (v "x")]
+def r (x : Atom) : Atom := ex [sym "r", x]
+def tuple (items : List Atom) : Atom := ex (sym "," :: items)
+def pxqx : Query := .conj [p (v "x"), q (v "x")]
 
 /-- `(absent (, (p $x) (q $x)))` holds on `(p 1) (q 2)`: no joint match, though each part
 alone has one, so `absent` of either part blocks. -/

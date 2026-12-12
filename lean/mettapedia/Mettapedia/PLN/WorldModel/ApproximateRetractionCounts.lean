@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.ApproximateRetraction
-import Mettapedia.PLN.WorldModel.LedgerRetraction
+module
+
+public import Mettapedia.PLN.WorldModel.ApproximateRetraction
+public import Mettapedia.PLN.WorldModel.LedgerRetraction
 
 /-!
 # Approximate retraction on aggregated counts, and the two contracts
@@ -37,6 +39,9 @@ retraction: every reading of the ledger agrees with recomputation
 after forgetting (`Contracts.logged_not_erased`).  Causal deletion on the ledger keeps no withdrawn
 identity (`causalForget_avoids`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

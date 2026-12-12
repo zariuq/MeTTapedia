@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.BubbleJoin
+module
+
+public import Mettapedia.TypeTheory.BubbleJoin
 
 /-!
 # A justified rewrite is not a normalization procedure
@@ -24,6 +26,8 @@ The positive control is the recursion bubble alone: it is decided by its normal 
 (`BubbleConversion.Arith.conv_iff_norm`), and so is the completed join
 (`BubbleJoin.join_conv_iff_norm`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

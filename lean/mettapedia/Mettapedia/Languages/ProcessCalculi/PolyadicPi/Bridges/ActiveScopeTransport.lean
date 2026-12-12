@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarking
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarking
 
 /-!
 # Scope extrusion transports the actual actor marks in both directions
@@ -8,6 +10,9 @@ into one world. Neither direction copies, discards or reassigns their active
 prefix origins. These are constructor refinements of the existing scope
 equations, independent of any source compiler or execution authority.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

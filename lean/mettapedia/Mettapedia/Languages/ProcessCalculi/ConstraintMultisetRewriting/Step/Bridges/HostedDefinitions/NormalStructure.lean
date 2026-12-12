@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalRootMatching
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.NormalRootMatching
 
 /-!
 # Normality decomposes into the actual root probe and native children
@@ -9,6 +11,9 @@ universe fields are not recursive terms. The root test is connected to the
 actual source probe's fresh constraint admission. Completed scanner execution
 is a separate obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

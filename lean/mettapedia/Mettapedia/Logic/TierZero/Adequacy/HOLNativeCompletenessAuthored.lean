@@ -1,6 +1,11 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessNamedEmitter
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessNamedEmitter
 
 /-! # Constructing native instruction operands for every source primitive -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight HOLNativeTermGraph HOLNativeInference Compiler
 

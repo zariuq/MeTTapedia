@@ -1,5 +1,7 @@
-import Mettapedia.Languages.VibeITP.Spec.Encode
-import Mathlib.Data.List.Basic
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.Encode
+public import Mathlib.Data.List.Basic
 
 /-!
 # Machine-word domain of certificate instructions
@@ -8,6 +10,8 @@ The protocol is specified over natural numbers. Actual binary instructions
 carry bounded machine operands, including their variable-length counts. The
 bound here expresses that input domain, rather than a runtime resource cap.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

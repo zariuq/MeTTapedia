@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Carom
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.FiniteDampedSettling
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Carom
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.FiniteDampedSettling
 
 /-!
 # Content accounting for the CAROM formalization
@@ -8,6 +10,9 @@ This family-level ledger separates direct transport from new adapters and
 algebra, exact restatements, and proved scope boundaries.  It counts theorem
 families rather than individual declarations.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Carom
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ObservationControlContract
-import Mettapedia.GSLT.Core.PolicyFamilySufficiency
+module
+
+public import Mettapedia.GSLT.Core.ObservationControlContract
+public import Mettapedia.GSLT.Core.PolicyFamilySufficiency
 
 /-!
 # Semantic and operational interpretations of control influence
@@ -27,6 +29,8 @@ factor through the annotation readout.  This criterion does not privilege
 scalar weights: evidence states, structural features, learned vectors, and
 orders are all possible readouts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

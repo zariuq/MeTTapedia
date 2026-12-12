@@ -1,7 +1,60 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveVectorArray
-import Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
-import Mettapedia.Languages.MeTTa.PeTTa.BridgeForms
-import Mettapedia.Languages.MeTTa.PeTTa.StdLibCalls
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveVectorArray
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveVectorArray
+public import Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
+import all Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
+public import Mettapedia.Languages.MeTTa.PeTTa.BridgeForms
+import all Mettapedia.Languages.MeTTa.PeTTa.BridgeForms
+public import Mettapedia.Languages.MeTTa.PeTTa.StdLibCalls
+import all Mettapedia.Languages.MeTTa.PeTTa.StdLibCalls
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mettapedia.Languages.MeTTa.PeTTa.BridgeKit
+import all Mettapedia.Languages.MeTTa.PeTTa.PureData
+import all Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+import all Mettapedia.Languages.MeTTa.PeTTa.StdLib
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendSelectedTyping
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendTyping
+import all Mettapedia.Languages.MeTTa.PeTTa.Effects
+import all Mettapedia.Languages.MeTTa.PeTTa.Eval
+import all Mettapedia.Languages.MeTTa.PeTTa.StringLiteral
+import all Mettapedia.Languages.MeTTa.OSLFCore.ByteString
+import all Mettapedia.Languages.ProcessCalculi.MORK.MatchSpec
+import all Mettapedia.Data.FreshString
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendSourceMeaning
+import all Mettapedia.GSLT.Parsing.ExactDecimalLexeme
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorComputationProfiles
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSignaturePreservation
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTelescopeSpine
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
+import all Mettapedia.Languages.MeTTa.PeTTa.Answers
+import all Mettapedia.Languages.MeTTa.PeTTa.DeclarativeSpec
+import all Mettapedia.Languages.MeTTa.PeTTa.NamedSpaces
+import all Mettapedia.Languages.MeTTa.OSLFCore.Atom
+import all Mettapedia.Languages.ProcessCalculi.MORK.Space
+import all Mettapedia.Data.String.Utf8
+import all Mettapedia.GSLT.Core.GSLT
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendMeaning
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveAppendSource
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorProgramChecking
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveDeclarationSpine
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveDelta
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveDependencies
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSubjectReduction
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTyping
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TelescopeAbstraction
+@[expose] public section
 
 /-!
 # Array execution of the selected authored append program
@@ -222,3 +275,5 @@ theorem natural_add_returns (state : State) (left right : Natural.Carrier) :
 #print axioms actual_program_contract
 
 end Mettapedia.Languages.MeTTa.PeTTa.Bridges.IndexedInductiveAppend
+
+end

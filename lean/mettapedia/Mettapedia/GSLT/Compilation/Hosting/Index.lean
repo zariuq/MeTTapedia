@@ -1,50 +1,63 @@
-import Mettapedia.GSLT.Compilation.Hosting.BagInterchange
-import Mettapedia.GSLT.Compilation.Hosting.DemandSaturation
-import Mettapedia.GSLT.Compilation.Hosting.Binders
-import Mettapedia.GSLT.Compilation.Hosting.DemandRoute
-import Mettapedia.GSLT.Compilation.Hosting.EvaluationContextsControls
-import Mettapedia.GSLT.Compilation.Hosting.Premises.FirstOrder
-import Mettapedia.GSLT.Compilation.Hosting.Premises.Tabling
-import Mettapedia.GSLT.Compilation.Hosting.Premises.DescentLimits
-import Mettapedia.GSLT.Compilation.Hosting.Premises.BoundedCalls
-import Mettapedia.GSLT.Compilation.Hosting.Premises.NestedPerRule
-import Mettapedia.GSLT.Compilation.Hosting.Queries
-import Mettapedia.GSLT.Compilation.Hosting.ReadOnly
-import Mettapedia.GSLT.Compilation.Hosting.Restriction.Measures
-import Mettapedia.GSLT.Compilation.Hosting.Nested.Measures
-import Mettapedia.GSLT.Compilation.Hosting.Nested.Readiness
-import Mettapedia.GSLT.Compilation.Hosting.Nested.Boundaries
-import Mettapedia.GSLT.Compilation.Hosting.Replication.Unfolding
-import Mettapedia.GSLT.Compilation.Hosting.Limits
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Correctness
-import Mettapedia.GSLT.Compilation.Hosting.Soup.GenericMeasures
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Criteria
-import Mettapedia.GSLT.Compilation.Hosting.Soup.BagLaws
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Necessity
-import Mettapedia.GSLT.Compilation.Hosting.Soup.HeatingControl
-import Mettapedia.GSLT.Compilation.Hosting.Soup.PrefixCCSLanguage
-import Mettapedia.GSLT.Compilation.Hosting.Soup.SharedUnknown
-import Mettapedia.GSLT.Compilation.Hosting.Soup.RewritingModulo
-import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoReadBack
-import Mettapedia.GSLT.Compilation.Hosting.Soup.PrefixCCSAdmissible
-import Mettapedia.GSLT.Compilation.Hosting.Soup.PrefixCCSGrammar
-import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoPotential
-import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoPairingCriterion
-import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoRoundControls
-import Mettapedia.GSLT.Compilation.Hosting.SourceSemantics
-import Mettapedia.GSLT.Compilation.EvaluationMixedRuns
-import Mettapedia.GSLT.Compilation.EvaluationMixedPublicMust
-import Mettapedia.GSLT.Compilation.EvaluationStructuralConvergence
-import Mettapedia.GSLT.Compilation.EvaluationWireCodeReflection
-import Mettapedia.GSLT.Compilation.EvaluationWireCodeProposal
-import Mettapedia.GSLT.Compilation.EvaluationScopedRootCommit
-import Mettapedia.GSLT.Compilation.EvaluationCompoundRoot
-import Mettapedia.GSLT.Compilation.EvaluationCompoundUse
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedCoverage
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedSingleRaw
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedTrace
-import Mettapedia.GSLT.Compilation.EvaluationStoredEquationControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Singletons
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.BagInterchange
+public import Mettapedia.GSLT.Compilation.Hosting.DemandSaturation
+public import Mettapedia.GSLT.Compilation.Hosting.Binders
+public import Mettapedia.GSLT.Compilation.Hosting.DemandRoute
+public import Mettapedia.GSLT.Compilation.Hosting.EvaluationContextsControls
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.FirstOrder
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.Tabling
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.Tabling.Derivations
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.Tabling.OrderedReplies
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.ClauseCalls
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.ProductiveCalls
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.CertificateCalls
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.DescentLimits
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.BoundedCalls
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.NestedPerRule
+public import Mettapedia.GSLT.Compilation.ScopedPremiseCorrespondence
+public import Mettapedia.GSLT.Compilation.ScopedStepInference
+public import Mettapedia.GSLT.Compilation.Hosting.Queries
+public import Mettapedia.GSLT.Compilation.Hosting.ReadOnly
+public import Mettapedia.GSLT.Compilation.Hosting.Restriction.Measures
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.Measures
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.Readiness
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.Boundaries
+public import Mettapedia.GSLT.Compilation.Hosting.Replication.Unfolding
+public import Mettapedia.GSLT.Compilation.Hosting.Limits
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Correctness
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.GenericMeasures
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Criteria
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.BagLaws
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Necessity
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.HeatingControl
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.PrefixCCSLanguage
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.SharedUnknown
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.RewritingModulo
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoReadBack
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.PrefixCCSAdmissible
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.PrefixCCSGrammar
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoPotential
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoPairingCriterion
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoRoundControls
+public import Mettapedia.GSLT.Compilation.Hosting.SourceSemantics
+public import Mettapedia.GSLT.Compilation.EvaluationMixedRuns
+public import Mettapedia.GSLT.Compilation.EvaluationMixedPublicMust
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralConvergence
+public import Mettapedia.GSLT.Compilation.EvaluationWireCodeReflection
+public import Mettapedia.GSLT.Compilation.EvaluationWireCodeProposal
+public import Mettapedia.GSLT.Compilation.EvaluationScopedRootCommit
+public import Mettapedia.GSLT.Compilation.EvaluationCompoundRoot
+public import Mettapedia.GSLT.Compilation.EvaluationCompoundUse
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedCoverage
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedSingleRaw
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedTrace
+public import Mettapedia.GSLT.Compilation.EvaluationStoredEquationControls
+public import Mettapedia.GSLT.Compilation.EvaluationGuardedFrameAgreement
+public import Mettapedia.GSLT.Compilation.EvaluationGuardedEmittedRoot
+public import Mettapedia.GSLT.Compilation.Hosting.ScopedBagInterchangeControls
+public import Mettapedia.Machines.NativeCallDeliveryAudit
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Singletons
 
 /-!
 # The index of hostings, one entry per source class
@@ -79,11 +92,28 @@ name, what the emitted module and its derived evaluator preserve, each theorem w
 reachability with readback, values and inevitability on the module's reference step; inevitability over the commit
 executions on the transform step; and, for the evaluator's reflected code, the separation of stored equations from rule
 atoms, the order and multiplicity of the reflected entries, and the authority under which a reflected firing happens.
+For guarded evaluation with closed premises it records that the target step agrees with the source controller at each
+declared visit of an emitted frame, on entry and on resumption, and that an installed root returns the source's proof
+occurrences in declaration order, with their multiplicity: the proofs of a body's alternatives.
+`ScopedPremiseCorrespondence.compile_correct` relates finite call derivations to the original source witness.
+It covers relation reads, quantified premises, and scoped step premises with tree-shaped replies, including premises
+whose requests grow. The walk records the precise tuple and matching choice at a relation read.
+`ScopedPremiseCorrespondence.returns_iff_authored` carries the same source witnesses through inferred capture
+declarations. `ScopedStepInference.Authored.choice_iff` characterizes a typed call-closure firing by the shared assignment to
+its written endpoints and by its ordered premise citations. `FiringClosure.walk_iff_firing_closure` relates finite
+call walks to the least closure of such firings in a fixed entry world.
+`CallTableReplay.expands_iff` reads the finite source histories from the completed table's ordered alternatives.
+`CallTableReplay.countAt_eq_length` counts these histories by rule alternatives and premise ports at each depth.
+`Tabling.ReplyCursor.resume_after_publication` keeps the replies owed to a paused consumer in order as the table grows.
 A scoped rule at one live root (`scopedRoot`, a `ScopedRootEntry`) is a second path of that route, for one step: on
 any binding signature, a declaration whose one metavariable has its body captured once and used once beneath a
 destination context, read at a proper port, issues exactly its source contractions, and each issued clause fires at the
 root. A hand-specified guest schema instantiates it, and the directional compiler's refusal of a constructed use is a
 separate control. Reading such declarations from `.module` sources is not covered.
+The delivery of an original native return (`nativeDelivery`, a `NativeDeliveryEntry`) is kept apart from those proofs:
+an observer that compares the receipt at issue with the receipt at acceptance gives only the verdicts of the full
+receipt book, and an accepted delivery reads the branch it was issued on. Acceptance is not evidence that the
+alternatives of a call are exhausted, and no entry claims exhaustion after a cut.
 To add a class, add it to `SourceClass`, define its entry structure here, give its case of `SourceClass.Entry`, and give
 its entry in `entry`; do not add a placement beside the index.
 
@@ -112,6 +142,8 @@ on rules that take nothing it is the closure step (`PremisesEntry.readOnly`). Th
 the step of the program compiled from a soup presentation, over contextual terms with knowledge (`Soup.soupTarget`), and
 has no axis point. A hosting on another step gets entries of its own, related to these by theorems.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -167,7 +199,8 @@ theorem axisPoint (P : Program (OneFrame.Terms Tm)) : AxisPoint P :=
   ⟨fun s s' => JointFirings.succ_iff_single X ℕ E P s s', exists_reads⟩
 
 /-- **The two names of the step of a program at one frame are one system.** -/
-theorem stepSystem_eq (rules : List SRule) : stepSystem ℕ rules = programSystem ℕ {r | r ∈ rules} := rfl
+theorem stepSystem_eq (rules : List SRule) :
+    stepSystem ℕ rules = programSystem ℕ (RuleSyntax.Program.ofList rules) := rfl
 
 /-! ## The source classes -/
 
@@ -220,7 +253,7 @@ structure FlatRootEntry : Type 1 where
   /-- **Footprint**: every admitted firing at a hosting state uses the whole configuration, one row. -/
   wholeFootprint : ∀ (relEnv : RelationEnv) {language : LanguageDef} {schemas : List (Tm × Tm)}
     (compiled : RootRewritesOnTheStep.compile language = .ok schemas) {a : Pattern} {s : SState ℕ},
-      (hosting relEnv compiled).related a s → ∀ g : Firing ℕ E {r | r ∈ rootRules schemas} s.frame,
+      (hosting relEnv compiled).related a s → ∀ g : Firing ℕ E (RuleSyntax.Program.ofList (rootRules schemas)) s.frame,
         (schematicStep ℕ (rootRules schemas)).Admits (s := s) g →
           Hosting.footprint (schematicStep ℕ (rootRules schemas)).toStep g = s.present ∧ s.present.card = 1
   /-- **No residue**, on rows. -/
@@ -246,7 +279,7 @@ structure FlatRootEntry : Type 1 where
                   (stepSystem ℕ (rootRules schemas)),
                 Strict C ∧ ∀ s state, C.related s state ↔ ReadsBag state {encode s.1}
   /-- **Axis point** of the target step. -/
-  axis : ∀ schemas : List (Tm × Tm), AxisPoint {r | r ∈ rootRules schemas}
+  axis : ∀ schemas : List (Tm × Tm), AxisPoint (RuleSyntax.Program.ofList (rootRules schemas))
 
 /-- **The entry of bag rewriting.** A member is one row and the rest of the bag is the frame of a firing; the hosting
 is a strict weak correspondence from the language's reduction on multisets of members to the step of its program. -/
@@ -274,7 +307,7 @@ structure BagEntry : Type 1 where
   /-- **Footprint**: the rows of the matched members; the rest of the bag is the frame. -/
   matchedFootprint : ∀ (relEnv : RelationEnv) {language : LanguageDef} {program : List SRule}
     (compiled : BagRewritesOnTheStep.compile language = .ok program) {a : Multiset Pattern} {s : SState ℕ},
-      (hosting relEnv compiled).related a s → ∀ (g : Firing ℕ E {r | r ∈ program} s.frame)
+      (hosting relEnv compiled).related a s → ∀ (g : Firing ℕ E (RuleSyntax.Program.ofList program) s.frame)
         (admitted : (schematicStep ℕ program).Admits (s := s) g),
         ∃ rows : ℕ → Expr, Reads s rows ∧ s.present.val.map rows = a.map encode ∧
           ∃ matched made rest : Multiset Pattern, a = matched + rest ∧
@@ -298,7 +331,7 @@ structure BagEntry : Type 1 where
   rootNotUniform : ∀ {S : Type} [Nonempty S] (code : S → Expr) (par : S → S → S),
     ¬ ParallelIsUnion (Bag.OneRow code) par Scope.beside Bag.Composable
   /-- **Axis point** of the target step. -/
-  axis : ∀ program : List SRule, AxisPoint {r | r ∈ program}
+  axis : ∀ program : List SRule, AxisPoint (RuleSyntax.Program.ofList program)
 
 /-- **The entry of rewriting with query premises.** A configuration is one row, and the premises are answered at the
 graph of the relations, not read from the state. The hosting is a strict weak correspondence from the language's
@@ -665,23 +698,23 @@ structure ReadOnlyEntry : Type 1 where
   /-- The hosting on the set-store step, one member per firing. -/
   hosting : ∀ {signature : Mettapedia.Logic.LP.LPSignature.{0, 0, 0, 0}} [DecidableEq signature.vars]
     [DecidableEq signature.constants] [DecidableEq signature.functionSymbols]
-    {P : Program (OneFrame.Terms (Mettapedia.Logic.LP.Term signature))} (timing : SetStore.AskTiming),
+    {P : Program.{0, 0, 0} (OneFrame.Terms (Mettapedia.Logic.LP.Term signature))} (timing : SetStore.AskTiming),
     (∀ rule ∈ P, SetStoreSyntax.Propagates rule) → WeakCorrespondence (ReadOnly.source P) (ReadOnly.target timing P)
   /-- **Strict**: one firing for one source step. -/
   strict : ∀ {signature : Mettapedia.Logic.LP.LPSignature.{0, 0, 0, 0}} [DecidableEq signature.vars]
     [DecidableEq signature.constants] [DecidableEq signature.functionSymbols]
-    {P : Program (OneFrame.Terms (Mettapedia.Logic.LP.Term signature))} (timing : SetStore.AskTiming)
+    {P : Program.{0, 0, 0} (OneFrame.Terms (Mettapedia.Logic.LP.Term signature))} (timing : SetStore.AskTiming)
     (pure : ∀ rule ∈ P, SetStoreSyntax.Propagates rule), Strict (hosting timing pure)
   /-- **State structure**: a set of facts is hosted by the ground state that holds exactly those facts. -/
   state : ∀ {signature : Mettapedia.Logic.LP.LPSignature.{0, 0, 0, 0}} [DecidableEq signature.vars]
     [DecidableEq signature.constants] [DecidableEq signature.functionSymbols]
-    {P : Program (OneFrame.Terms (Mettapedia.Logic.LP.Term signature))} (timing : SetStore.AskTiming)
+    {P : Program.{0, 0, 0} (OneFrame.Terms (Mettapedia.Logic.LP.Term signature))} (timing : SetStore.AskTiming)
     (pure : ∀ rule ∈ P, SetStoreSyntax.Propagates rule) {facts state : Finset (Mettapedia.Logic.LP.Term signature)},
       (hosting timing pure).related facts state ↔ facts = state ∧ SetStoreSyntax.GroundRows state
   /-- **The target step is the source step** at every ground state: a one-member firing is one ground instance. -/
   stepIff : ∀ {signature : Mettapedia.Logic.LP.LPSignature.{0, 0, 0, 0}} [DecidableEq signature.vars]
     [DecidableEq signature.constants] [DecidableEq signature.functionSymbols]
-    {P : Program (OneFrame.Terms (Mettapedia.Logic.LP.Term signature))} (timing : SetStore.AskTiming),
+    {P : Program.{0, 0, 0} (OneFrame.Terms (Mettapedia.Logic.LP.Term signature))} (timing : SetStore.AskTiming),
     (∀ rule ∈ P, SetStoreSyntax.Propagates rule) → ∀ {rows after : Finset (Mettapedia.Logic.LP.Term signature)},
       SetStoreSyntax.GroundRows rows →
         (SetStoreSyntax.DisciplinedStep .one timing P rows after ↔
@@ -689,13 +722,13 @@ structure ReadOnlyEntry : Type 1 where
   /-- **Footprint**: an admitted firing takes no occurrence. -/
   noTakes : ∀ {signature : Mettapedia.Logic.LP.LPSignature.{0, 0, 0, 0}} [DecidableEq signature.vars]
     [DecidableEq signature.constants] [DecidableEq signature.functionSymbols]
-    {P : Program (OneFrame.Terms (Mettapedia.Logic.LP.Term signature))},
+    {P : Program.{0, 0, 0} (OneFrame.Terms (Mettapedia.Logic.LP.Term signature))},
     (∀ rule ∈ P, SetStoreSyntax.Propagates rule) → ∀ (rows : Finset (Mettapedia.Logic.LP.Term signature))
       (bag : SetStore.Candidate P), bag.Admits SetStoreSyntax.X (SetStore.represent rows) → bag.selection.taken = []
   /-- **Interchange**: two firings from one ground state are joined by at most one firing each. -/
   interchange : ∀ {signature : Mettapedia.Logic.LP.LPSignature.{0, 0, 0, 0}} [DecidableEq signature.vars]
     [DecidableEq signature.constants] [DecidableEq signature.functionSymbols]
-    {P : Program (OneFrame.Terms (Mettapedia.Logic.LP.Term signature))} (timing : SetStore.AskTiming),
+    {P : Program.{0, 0, 0} (OneFrame.Terms (Mettapedia.Logic.LP.Term signature))} (timing : SetStore.AskTiming),
     (∀ rule ∈ P, SetStoreSyntax.Propagates rule) → ∀ {rows first second : Finset (Mettapedia.Logic.LP.Term signature)},
       SetStoreSyntax.GroundRows rows → SetStoreSyntax.DisciplinedStep .one timing P rows first →
         SetStoreSyntax.DisciplinedStep .one timing P rows second →
@@ -705,7 +738,7 @@ structure ReadOnlyEntry : Type 1 where
   least closure of the seed. -/
   quiescent : ∀ {signature : Mettapedia.Logic.LP.LPSignature.{0, 0, 0, 0}} [DecidableEq signature.vars]
     [DecidableEq signature.constants] [DecidableEq signature.functionSymbols]
-    {P : Program (OneFrame.Terms (Mettapedia.Logic.LP.Term signature))} (timing : SetStore.AskTiming),
+    {P : Program.{0, 0, 0} (OneFrame.Terms (Mettapedia.Logic.LP.Term signature))} (timing : SetStore.AskTiming),
     (∀ rule ∈ P, SetStoreSyntax.Propagates rule) → ∀ {seed after : Finset (Mettapedia.Logic.LP.Term signature)},
       SetStoreSyntax.GroundRows seed → Relation.ReflTransGen (SetStoreSyntax.DisciplinedStep .one timing P) seed after →
         (SetStoreSyntax.TerminalWith .one timing P after ↔
@@ -715,10 +748,10 @@ structure ReadOnlyEntry : Type 1 where
   every match, maximal or unique firings reach the same terminal state from a ground seed. -/
   outcomesAgree : ∀ {signature : Mettapedia.Logic.LP.LPSignature.{0, 0, 0, 0}} [DecidableEq signature.vars]
     [DecidableEq signature.constants] [DecidableEq signature.functionSymbols]
-    {P : Program (OneFrame.Terms (Mettapedia.Logic.LP.Term signature))} (_slots : signature.vars ≃ ℕ)
+    {P : Program.{0, 0, 0} (OneFrame.Terms (Mettapedia.Logic.LP.Term signature))} (_slots : signature.vars ≃ ℕ)
     (first second : SetStoreSyntax.Discipline) (firstTiming secondTiming : SetStore.AskTiming),
     (∀ rule ∈ P, SetStoreSyntax.Propagates rule) →
-      ∀ (rules : List (Rule (OneFrame.Terms (Mettapedia.Logic.LP.Term signature)))), (∀ rule ∈ P, rule ∈ rules) →
+      ∀ (sites : List P.Site), (∀ i, i ∈ sites) →
         ∀ {seed left right : Finset (Mettapedia.Logic.LP.Term signature)}, SetStoreSyntax.GroundRows seed →
           Relation.ReflTransGen (SetStoreSyntax.DisciplinedStep first firstTiming P) seed left →
           Relation.ReflTransGen (SetStoreSyntax.DisciplinedStep second secondTiming P) seed right →
@@ -734,7 +767,7 @@ structure ReadOnlyEntry : Type 1 where
   a firing that takes a fact and whose result is the state is a step. -/
   stuttering : ∀ {signature : Mettapedia.Logic.LP.LPSignature.{0, 0, 0, 0}} [DecidableEq signature.vars]
     [DecidableEq signature.constants] [DecidableEq signature.functionSymbols]
-    {P : Program (OneFrame.Terms (Mettapedia.Logic.LP.Term signature))} (discipline : SetStoreSyntax.Discipline)
+    {P : Program.{0, 0, 0} (OneFrame.Terms (Mettapedia.Logic.LP.Term signature))} (discipline : SetStoreSyntax.Discipline)
     (timing : SetStore.AskTiming), (∀ rule ∈ P, SetStoreSyntax.Propagates rule) →
       ∀ {rows after : Finset (Mettapedia.Logic.LP.Term signature)},
         (SetStoreSyntax.DisciplinedStepWith .taking discipline timing P rows after ↔
@@ -748,7 +781,7 @@ structure ReadOnlyEntry : Type 1 where
   absent from the seed. -/
   cannotReadAbsence : ∀ {signature : Mettapedia.Logic.LP.LPSignature.{0, 0, 0, 0}} [DecidableEq signature.vars]
     [DecidableEq signature.constants] [DecidableEq signature.functionSymbols]
-    {P : Program (OneFrame.Terms (Mettapedia.Logic.LP.Term signature))}
+    {P : Program.{0, 0, 0} (OneFrame.Terms (Mettapedia.Logic.LP.Term signature))}
     (absent present : Mettapedia.Logic.LP.Term signature),
     ¬ ∀ seed : Finset (Mettapedia.Logic.LP.Term signature),
       present ∈ SetStoreClosure.closure (SetStoreSyntax.consequence (P := P)) seed ↔ absent ∉ seed
@@ -1084,6 +1117,18 @@ structure PremisesEntry : Type 1 where
   /-- **Saturation read at the source**: the rules saturate at the images of some terms exactly when each has finitely
   many calls, and each clause has finitely many rooted instances after each goal and finitely many answers. -/
   tabling : type_of% @Premises.Tabling.saturates_iff
+  /-- Completed private returns have the same answers as clause derivations. -/
+  privateReturns : type_of% @Premises.ClauseCalls.returns_iff_derives
+  /-- The demand program and the private calls give the same answers. -/
+  privateDemand : type_of% @Premises.ClauseCalls.returns_iff_demand_answer
+  /-- At a called request, the answer table agrees with private returns. -/
+  privateTables : type_of% @Premises.ClauseCalls.returns_iff_table_answer
+  /-- Matching a clause's inputs and then its premise replies in order gives exactly the grounded call answers. -/
+  productiveReturns : type_of% @Premises.ProductiveCalls.returns_iff_grounded_calls
+  /-- Productive calls and demand saturation give the same answers for moded clauses. -/
+  productiveDemand : type_of% @Premises.ProductiveCalls.returns_iff_demand_answer
+  /-- Passing ordered premise derivations to an open derivation computes its composite. -/
+  certificateReturn : type_of% @Premises.CertificateCalls.replay_arrow
   /-- **Where every clause binds its output, the answers follow**: finite tables are finitely many calls and
   instances. -/
   outputsBound : type_of% @Premises.Tabling.finiteTables_iff_of_outputs
@@ -1295,6 +1340,24 @@ structure EvaluatorEntry : Prop where
   and the machine checked is the one emitted. The observation is the support of returned values, without order or
   multiplicity. -/
   returnedValues : type_of% @EvaluationStructuralValues.Physical.public_convergence
+  /-- **Entering an emitted frame agrees with the source controller.** Class: guarded evaluation by a declared strategy
+  with closed premises, at an active constructor whose declared visits the machine realizes. From the wire of the
+  evaluation state, the successors on the reference step are exactly the wires of the controller's successors: the
+  target takes the operand of the first declared visit and saves the same frame. -/
+  frameEntry : type_of% @ClosedPremises.Reference.Frames.entry_agreement
+  /-- **Resuming a saved frame agrees with the source controller.** Class: the same, at a returning frame. Every
+  target firing on it has the successor the authored controller computes: the next declared visit, in either direction
+  between operand positions, or the reconstruction of the parent after the last visit. -/
+  frameResume : type_of% @ClosedPremises.Reference.Frames.resume_agreement
+  /-- **An ordinary root keeps every proof occurrence.** Class: an installed root whose rows pair one to one with the
+  guest's candidate rules. Its menu, read as named receipts, is the list of the guest's proof occurrences at the root,
+  in source order; an empty guest menu stays empty, with no closed-return clause needed. -/
+  rootOrdinary : type_of% @ClosedPremises.Reference.ordered_ordinary_root
+  /-- **Every target root firing is accounted for in source declaration order.** Class: every root linked by an
+  installed service. The menu of the root, read as named receipts, is the guest's root results: the proof occurrences in
+  declaration order, duplicate child proofs kept as distinct elements, and on an empty guest menu the one unchanged
+  return as the only administrative receipt. -/
+  rootOrdered : type_of% @ClosedPremises.Installation.Installed.ordered_root
 
 /-- **A scoped rule at one live root.** On any binding signature with a head presentation, a declaration
 (`EvaluationScopedRootRule.Rule`) gives the rigid shape around a source port, the binding arguments with which its one
@@ -1385,8 +1448,14 @@ the classes hosted are exactly those of its sorted closed processes; the hosting
 recovered from the compiler's theorem by read-back, with the relation, observation and potential of the calculus's own
 hosting. Its rounds are hosted too: after a common prefix of heating, the rounds of pairwise apart communications of
 the compiled program are the selections of source redexes, a decidable criterion says when the pairing on a balanced
-channel does not change the final bag, and two maximum pairings can end in different bags. The target is the step of
-the compiled program over contextual terms with knowledge, so the entry has no axis point. -/
+channel does not change the final bag, and two maximum pairings can end in different bags. Two independent reactions
+interchange on the compiled step: after one common heating, two compiled firings with apart takes and makes commute, the
+two orders end with the same occurrences under the same grounded labels, and their results are related by an
+isomorphism of states that exchanges the two fresh declaration blocks, keeps every equation with its multiplicity, and
+carries any continuation of one order to the other with the same firings. This is a square of actual firings and an
+isomorphism of their results, not yet the preservation of interchange in a transport of the step that the bag entry
+records. The target is the step of the compiled program over contextual terms with knowledge, so the entry has no axis
+point. -/
 structure StructuralCongruenceEntry : Type 1 where
   /-- **The hosting** of every presentation in the class by its compiled program. -/
   hosting : type_of% @Soup.soupHosting
@@ -1499,6 +1568,83 @@ structure StructuralCongruenceEntry : Type 1 where
   bareDerivedHosted : type_of% @Soup.Ccs.anyHosting
   /-- **The classes hosted for prefix CCS are exactly those of its sorted closed processes.** -/
   ccsSorted : type_of% @Soup.Ccs.hosted_iff_admissible
+  /-- **Independent reactions are two compiled firings that commute.** When a state holds the taken members of two
+  source reaction instances side by side, silent firings reach one state with two enabled compiled firings of those
+  instances whose takes and makes are apart; each order reaches the source successors, and the observations still tell
+  which occurrences each firing took. -/
+  interchange : type_of% @ScopedBagInterchange.independent_reactions
+  /-- **The residual of an apart firing stays enabled** after the other firing, with its original reaction, grounding
+  and occurrences: no sibling with an equal value is chosen instead, and no made member is taken. -/
+  interchangeResidual : type_of% @ScopedBagInterchange.residual
+  /-- **The square on the compiled step**: both orders of two apart firings are steps, and they end with the same
+  present occurrences, each with the same grounded label. -/
+  interchangeSquare : type_of% @ScopedBagInterchange.square
+  /-- **The two ends read alike**: under any solutions of their knowledge, the readings of a live occurrence at the two
+  ends are similar. -/
+  interchangeReadings : type_of% @ScopedBagInterchange.square_readings
+  /-- **Positive control: two communications of the reflective calculus.** Two distinct receivers, whose continuation
+  is open in both binders of the input, interchange with their two senders and keep their distinct instantiated
+  continuations. -/
+  interchangeRho : type_of% @ScopedBagInterchange.Controls.rho_two_selected_deliveries
+  /-- **Negative control: one receiver twice.** Two communications that take the same receiver both fire first, but
+  they are not apart, and after the first the second is not enabled. -/
+  interchangeSameReceiver : type_of% @ScopedBagInterchange.Controls.rho_same_receiver_refuses
+  /-- **The isomorphism of the two ends** on the compiled step: it exchanges the two fresh declaration blocks, renames
+  no occurrence, and equates the knowledge. It does not itself claim that either residual is admitted. -/
+  exchange : type_of% @ScopedBagInterchange.squareIso
+  /-- **The isomorphism keeps every label**, symbolically, before any assignment of the unknowns. -/
+  exchangeLabels : type_of% @ScopedBagInterchange.squareIso_labels
+  /-- **The whole equation list is carried**, duplicates included; only the order of the two blocks of match equations
+  can change. -/
+  exchangeEquations : type_of% @ScopedBagInterchange.square_equations
+  /-- **The two ends have the same models**, through the exchange of the declaration blocks. -/
+  exchangeModels : type_of% @ScopedBagInterchange.square_models
+  /-- **Negative control: the exchange is needed.** Read with one assignment and no exchange, the two ends give
+  different payloads at the same occurrence. -/
+  exchangeNeeded : type_of% @ScopedBagInterchange.Controls.rho_identity_confuses_fresh_bindings
+  /-- **Exchanging two blocks of fresh declarations** is an isomorphism of contextual frames that fixes the entry frame
+  and keeps the arity of each declaration. -/
+  declarationExchange : type_of% @RuleSyntax.Contextual.DeclarationExchange.iso
+  /-- **A continuation of one order is a continuation of the other**: an actual suffix of the compiled run after one
+  order is played back after the other, with the same selections and observations. -/
+  continuation : type_of% @ScopedBagInterchange.continueAfterExchange
+  /-- **Playback across a live isomorphism**, for every program over contextual terms: the given run is replayed
+  firing by firing, not replaced by a search for another run with equal results. -/
+  follow : type_of% @RuleSyntax.FrameContinuation.follow.{0}
+  /-- **Admission is the same across a live isomorphism**: a firing is admitted at one state exactly when its image is
+  admitted at the other. -/
+  liveAdmits : type_of% @RuleSyntax.FrameContinuation.LiveIso.admits_iff.{0}
+  /-- **Live isomorphisms compose**, keeping the multiplicity of every equation. -/
+  liveTrans : type_of% @RuleSyntax.FrameContinuation.LiveIso.trans
+  /-- **Reindexing a firing along an isomorphism of frames keeps its admission**: unsolved information does not become
+  an authorization. -/
+  reindexAdmits : type_of% @RuleSyntax.FrameReindex.admits_iff.{0}
+  /-- **The result of a reindexed firing is the reindexed result.** -/
+  reindexResult : type_of% @RuleSyntax.FrameReindex.result.{0}
+
+/-- **The delivery of an original native return.** A producer issues a completed answer or a request for host work; a
+request is a transfer only when the producer exposed a terminal continuation and the receiver can retire its ownership.
+An observer compares the receipt at issue with the receipt at acceptance, without running the payload. A bounded
+observer keeps only the latest occupant of an address: it may lose a verdict, and a different occupant licenses none.
+These are theorems about delivery alone, kept apart from the proofs of a body's alternatives (the ordered roots of the
+evaluator route). An accepted delivery is not evidence that the alternatives of the call are exhausted, and nothing here
+claims exhaustion after a cut. -/
+structure NativeDeliveryEntry.{u, v} : Prop where
+  /-- **The bounded observer earns its verdicts.** After any history of issues and acceptances from an empty observer,
+  every verdict the bounded receipt book gives is the verdict of the full book. -/
+  verdict : type_of% @Mettapedia.Machines.NativeCallDeliveryAudit.history_verdict.{u}
+  /-- **An accepted delivery is its issue**: the observer accepts exactly when the receipt issued at the audit key is
+  unconsumed, names the delivered receipt, and expects the delivered role. -/
+  agreement : type_of% @Mettapedia.Machines.NativeCallDeliveryAudit.agreement_exact.{u}
+  /-- **An accepted delivery reads the branch it was issued on**: in any later log, the ancestry of the delivered branch
+  is the ancestry of the issued branch in the log of the issue. -/
+  ancestry : type_of% @Mettapedia.Machines.NativeCallDeliveryAudit.accepted_ancestry.{v, u}
+  /-- **Negative control: the same branch with another ticket** gets no verdict, while the transfer issued at that
+  address is accepted. -/
+  otherTicket : type_of% @Mettapedia.Machines.NativeCallDeliveryAudit.Controls.identical_branch_different_ticket
+  /-- **Negative control: no transfer without ownership.** A terminal request for host work whose receiver cannot
+  retire its ownership is refused as a transfer. -/
+  noOwnership : type_of% @Mettapedia.Machines.NativeCallDeliveryAudit.Controls.terminal_without_ownership_is_not_transfer
 noncomputable def flatRoot : FlatRootEntry where
   rows := fun relEnv _ _ compiled => FlatRoot.rowsWeak relEnv compiled
   hosting := fun relEnv _ _ compiled => FlatRoot.stepWeak relEnv compiled
@@ -1622,9 +1768,9 @@ def readOnly : ReadOnlyEntry where
   noTakes := fun pure rows bag yes => ReadOnly.no_takes pure rows bag yes
   interchange := fun timing pure _ _ _ ground one other => ReadOnly.target_subcommutative timing pure ground one other
   quiescent := fun timing pure _ _ ground run => ReadOnly.quiescent_iff timing pure ground run
-  outcomesAgree := fun slots first second firstTiming secondTiming pure rules covers _ _ _ ground leftRun rightRun
+  outcomesAgree := fun slots first second firstTiming secondTiming pure sites covers _ _ _ ground leftRun rightRun
       leftEnd rightEnd leftUnique rightUnique =>
-    SetStoreSyntax.completed_outcomes_agree slots first second firstTiming secondTiming pure rules covers ground
+    SetStoreSyntax.completed_outcomes_agree slots first second firstTiming secondTiming pure sites covers ground
       leftRun rightRun leftEnd rightEnd leftUnique rightUnique
   union := fun related related' composable => ReadOnly.parallelIsUnion related related' composable
   stuttering := fun _ _ pure => SetStoreSyntax.disciplinedStepWith_taking_iff_of_no_takes fun rule inP =>
@@ -1711,6 +1857,12 @@ noncomputable def premises : PremisesEntry where
   exact := Premises.Saturation.hosted_iff_saturates
   tables := Premises.Tabling.closure_eq_tables
   tabling := Premises.Tabling.saturates_iff
+  privateReturns := Premises.ClauseCalls.returns_iff_derives
+  privateDemand := Premises.ClauseCalls.returns_iff_demand_answer
+  privateTables := Premises.ClauseCalls.returns_iff_table_answer
+  productiveReturns := Premises.ProductiveCalls.returns_iff_grounded_calls
+  productiveDemand := Premises.ProductiveCalls.returns_iff_demand_answer
+  certificateReturn := Premises.CertificateCalls.replay_arrow
   outputsBound := Premises.Tabling.finiteTables_iff_of_outputs
   hostedIffTables := Premises.Tabling.hosted_iff_finiteTables
   diverges := Premises.Saturation.diverges
@@ -1782,6 +1934,10 @@ theorem evaluator : EvaluatorEntry where
   entries := EvaluationWirePaths.CodeReflection.entries_exact
   history := EvaluationWirePaths.CodeReflection.named_history
   returnedValues := EvaluationStructuralValues.Physical.public_convergence
+  frameEntry := ClosedPremises.Reference.Frames.entry_agreement
+  frameResume := ClosedPremises.Reference.Frames.resume_agreement
+  rootOrdinary := ClosedPremises.Reference.ordered_ordinary_root
+  rootOrdered := ClosedPremises.Installation.Installed.ordered_root
 
 /-- A scoped rule at one live root. -/
 theorem scopedRoot : ScopedRootEntry where
@@ -1845,6 +2001,32 @@ noncomputable def structuralCongruence : StructuralCongruenceEntry where
   bareNotHosted := Soup.Ccs.derivedAny_not_hosted
   bareDerivedHosted := Soup.Ccs.anyHosting
   ccsSorted := Soup.Ccs.hosted_iff_admissible
+  interchange := ScopedBagInterchange.independent_reactions
+  interchangeResidual := ScopedBagInterchange.residual
+  interchangeSquare := ScopedBagInterchange.square
+  interchangeReadings := ScopedBagInterchange.square_readings
+  interchangeRho := ScopedBagInterchange.Controls.rho_two_selected_deliveries
+  interchangeSameReceiver := ScopedBagInterchange.Controls.rho_same_receiver_refuses
+  exchange := ScopedBagInterchange.squareIso
+  exchangeLabels := ScopedBagInterchange.squareIso_labels
+  exchangeEquations := ScopedBagInterchange.square_equations
+  exchangeModels := ScopedBagInterchange.square_models
+  exchangeNeeded := ScopedBagInterchange.Controls.rho_identity_confuses_fresh_bindings
+  declarationExchange := RuleSyntax.Contextual.DeclarationExchange.iso
+  continuation := ScopedBagInterchange.continueAfterExchange
+  follow := RuleSyntax.FrameContinuation.follow
+  liveAdmits := RuleSyntax.FrameContinuation.LiveIso.admits_iff
+  liveTrans := RuleSyntax.FrameContinuation.LiveIso.trans
+  reindexAdmits := RuleSyntax.FrameReindex.admits_iff
+  reindexResult := RuleSyntax.FrameReindex.result
+
+/-- The delivery of an original native return, apart from the proofs of a body's alternatives. -/
+theorem nativeDelivery.{u, v} : NativeDeliveryEntry.{u, v} where
+  verdict := Mettapedia.Machines.NativeCallDeliveryAudit.history_verdict
+  agreement := Mettapedia.Machines.NativeCallDeliveryAudit.agreement_exact
+  ancestry := Mettapedia.Machines.NativeCallDeliveryAudit.accepted_ancestry
+  otherTicket := Mettapedia.Machines.NativeCallDeliveryAudit.Controls.identical_branch_different_ticket
+  noOwnership := Mettapedia.Machines.NativeCallDeliveryAudit.Controls.terminal_without_ownership_is_not_transfer
 
 /-- **The limits of structural hosting** (`Hosting.Limits`): a computable weak hosting decides its source, the may grade
 is needed on an accepted presentation, and the uniform translations are the hostings where parallel composition is
@@ -1906,6 +2088,7 @@ noncomputable def entry : (c : SourceClass) → c.Entry
 #print axioms evaluator
 #print axioms scopedRoot
 #print axioms structuralCongruence
+#print axioms nativeDelivery
 #print axioms limits
 #print axioms disjoint_stores_meet
 #print axioms entry

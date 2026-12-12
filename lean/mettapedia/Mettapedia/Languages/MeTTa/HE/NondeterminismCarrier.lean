@@ -1,6 +1,8 @@
-import Mathlib.Data.Multiset.Bind
-import Mathlib.Data.Multiset.Functor
-import Mettapedia.Languages.MeTTa.HE.Types
+module
+
+public import Mathlib.Data.Multiset.Bind
+public import Mathlib.Data.Multiset.Functor
+public import Mettapedia.Languages.MeTTa.HE.Types
 
 /-!
 # Nondeterminism Carrier for MeTTa Evaluation
@@ -31,6 +33,9 @@ The correct fix: use `Multiset` as the semantic result type. Then:
 - Fujita (2025): n-superhyperstructures via iterated powerset
 - Mathlib: `LawfulMonad Multiset` (Data.Multiset.Functor)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

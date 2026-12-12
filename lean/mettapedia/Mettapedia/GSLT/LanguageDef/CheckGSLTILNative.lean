@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILNativeKernelWire
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILNativeKernelWire
 
 /-!
 # Executable native GSLT-ML command-journal client
@@ -14,6 +16,9 @@ running-time claims. It neither searches for missing proofs nor interprets
 unknown command frames in another language.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.GSLTIL.NativeKernel.Client
@@ -22,39 +27,39 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.Binding.WireCodec
 open Mettapedia.OSLF.Binding.WireCodec.Binary
 
-private def atom (name : String) : Pattern := .apply name []
-private def a := atom "a"
-private def b := atom "b"
-private def c := atom "c"
-private def finish := atom "finished"
-private def stage := atom "A"
-private def targetStage := atom "B"
-private def kind := atom "forward"
-private def route := atom "copy"
+def atom (name : String) : Pattern := .apply name []
+def a := atom "a"
+def b := atom "b"
+def c := atom "c"
+def finish := atom "finished"
+def stage := atom "A"
+def targetStage := atom "B"
+def kind := atom "forward"
+def route := atom "copy"
 
-private def firstRow : FibreRow := ⟨atom "local-rule", stage, a, b⟩
-private def laterRow : FibreRow := ⟨atom "later-rule", stage, b, c⟩
-private def firstTransport : TransportRow :=
+def firstRow : FibreRow := ⟨atom "local-rule", stage, a, b⟩
+def laterRow : FibreRow := ⟨atom "later-rule", stage, b, c⟩
+def firstTransport : TransportRow :=
   ⟨atom "transport-0", kind, route, stage, targetStage, b, finish⟩
-private def laterTransport : TransportRow :=
+def laterTransport : TransportRow :=
   ⟨atom "transport-1", kind, route, stage, targetStage, c, finish⟩
 
-private def catalog : Catalog :=
+def catalog : Catalog :=
   ⟨[firstRow, firstRow, laterRow], [firstTransport, laterTransport]⟩
-private def pending : Command := .via kind route stage targetStage a
-private def returned : Command := .at targetStage finish
+def pending : Command := .via kind route stage targetStage a
+def returned : Command := .at targetStage finish
 
-private def complete : List (Entry Nat Nat) := [.underneath b 0, .transport finish 0]
-private def longer : List (Entry Nat Nat) :=
+def complete : List (Entry Nat Nat) := [.underneath b 0, .transport finish 0]
+def longer : List (Entry Nat Nat) :=
   [.underneath b 1, .underneath c 2, .transport finish 1]
 
-private def authoredProgram : Syntax.Program :=
+def authoredProgram : Syntax.Program :=
   ⟨[⟨atom "authored-row", stage, a, b⟩], [], []⟩
-private def rawSubstitution := Pattern.subst (.bvar 0) a
-private def rawCatalog : Catalog :=
+def rawSubstitution := Pattern.subst (.bvar 0) a
+def rawCatalog : Catalog :=
   ⟨[⟨atom "raw-syntax", stage, rawSubstitution, b⟩], []⟩
 
-private def controls : List (String × Wire.Packet × Bool) :=
+def controls : List (String × Wire.Packet × Bool) :=
   [ ("catalog-two-rules", .catalog catalog pending returned complete, true)
   , ("catalog-three-rules", .catalog catalog pending returned longer, true)
   , ("first-equal-row-occurrence", .catalog catalog (.at stage a) (.at stage b) [.fibre b 0], true)
@@ -96,7 +101,7 @@ private def controls : List (String × Wire.Packet × Bool) :=
       (.at stage a) (.at stage b) [.fibre b 0], false)
   ]
 
-private def payloads : List Pattern :=
+def payloads : List Pattern :=
   [ .bvar 37, .fvar "$literal?"
   , .apply "λ🙂" [.fvar "x", .fvar "x"]
   , .lambda (some "named") (.bvar 0)
@@ -106,10 +111,10 @@ private def payloads : List Pattern :=
   , .collection .hashBag [b, a, a] none
   , .collection .hashSet [a, a, b] (some "rest") ]
 
-private def require (name : String) (passed : Bool) : IO Unit :=
+def require (name : String) (passed : Bool) : IO Unit :=
   unless passed do throw (IO.userError ("failed: " ++ name))
 
-private def runControls : IO UInt32 := do
+def runControls : IO UInt32 := do
   let mut assertions := 0
   for (name, packet, expected) in controls do
     let word := Wire.encode packet
@@ -161,7 +166,7 @@ private def runControls : IO UInt32 := do
   IO.println s!"native GSLT-ML command evidence: {assertions} controls PASS"
   return 0
 
-private def exportControls (directory : System.FilePath) : IO UInt32 := do
+def exportControls (directory : System.FilePath) : IO UInt32 := do
   IO.FS.createDirAll directory
   let mut rows := ["file\texpected"]
   for (name, packet, expected) in controls do
@@ -181,7 +186,7 @@ private def exportControls (directory : System.FilePath) : IO UInt32 := do
   IO.println s!"exported {controls.length + malformed.length} requests"
   return 0
 
-private def checkFile (path : System.FilePath) : IO UInt32 := do
+def checkFile (path : System.FilePath) : IO UInt32 := do
   let input ← IO.FS.readFile path
   match Text.parse input with
   | none => IO.eprintln "invalid request alphabet"; return 2

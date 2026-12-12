@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.TestedRewriting
-import Mettapedia.Computability.CellularAutomata.Ring
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.TestedRewriting
+public import Mettapedia.Computability.CellularAutomata.Ring
 
 /-!
 # Rows of a cellular automaton on a ring
@@ -14,6 +16,9 @@ The words of a ring automaton are constants `sym k`: a position `j` of the ring 
 position and its right neighbour (`ringBag`); a row `(right a b)` of it is a position and the next one
 (`mem_ringBag`). A row determines its head and items (`tuple_eq_tuple`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

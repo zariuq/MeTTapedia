@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseAdmission
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseAdmission
 
 /-!
 # Lexical quantifier bindings and syntactic freshness
@@ -8,6 +10,9 @@ the body runs, and the original contextual value is restored afterwards.
 Every other captured name survives a successful body. Freshness reads the
 actual instantiated subject; it is not an equality or a step premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Structural and modal formulas derived from a language
@@ -36,6 +38,9 @@ fibre over the core rather than inside it: the part that *is* determined is
 already available without being stored, and the part that is stored is
 provably not determined.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.StructuralModal
 
@@ -339,12 +344,12 @@ end
 
 /-! ### Multiplicity boundary of propositional native modalities -/
 
-private def oneEdgeSpan (source target : Pattern) : ReductionSpan Pattern where
+def oneEdgeSpan (source target : Pattern) : ReductionSpan Pattern where
   Edge := Unit
   source := fun _ => source
   target := fun _ => target
 
-private def twoEdgeSpan (source target : Pattern) : ReductionSpan Pattern where
+def twoEdgeSpan (source target : Pattern) : ReductionSpan Pattern where
   Edge := Bool
   source := fun _ => source
   target := fun _ => target

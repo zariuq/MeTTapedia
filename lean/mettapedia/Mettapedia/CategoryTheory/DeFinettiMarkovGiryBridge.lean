@@ -1,9 +1,11 @@
-import Mettapedia.CategoryTheory.DeFinettiKleisliGirySkeleton
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiMixtureRepresentation
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSequenceKernel
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSequenceKernelBorel
-import Mathlib.MeasureTheory.Measure.DiracProba
+module
+
+public import Mettapedia.CategoryTheory.DeFinettiKleisliGirySkeleton
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiMixtureRepresentation
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSequenceKernel
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSequenceKernelBorel
+public import Mathlib.MeasureTheory.Measure.DiracProba
 
 /-!
 # Markov de Finetti Bridge to Kleisli(Giry)
@@ -19,6 +21,9 @@ by integrating the canonical fixed-parameter sequence law
 `markovSequenceMeasure θ`. This still stops short of a full measurable kernel
 `MarkovParam k ⟶ G((Fin k)^ℕ)`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

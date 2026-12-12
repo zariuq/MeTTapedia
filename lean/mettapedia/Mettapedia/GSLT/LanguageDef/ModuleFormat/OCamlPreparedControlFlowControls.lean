@@ -1,10 +1,21 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedControlFlow
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedControlFlow
+public import Mettapedia.Languages.OCaml.Scope
+public meta import Mettapedia.Languages.OCaml.Scope
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProgramCompilation
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProgramCompilation
+public import Mettapedia.Languages.OCaml.Machine
+public meta import Mettapedia.Languages.OCaml.Machine
 
 /-! A closed capture example separates argument order, captured values
 and retained outer continuation. The GSLT path theorem uses the actual
 prepared program; executable checks establish nonvacuous preparation and
 independent source results.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

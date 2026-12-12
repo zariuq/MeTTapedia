@@ -1,7 +1,9 @@
-import Mathlib.CategoryTheory.Category.Basic
-import Mathlib.Data.List.Nodup
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+module
+
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mathlib.Data.List.Nodup
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
 
 /-!
 # Structural maps of validated language definitions
@@ -17,6 +19,8 @@ from operational simulations between languages.  Parsing notation, backend
 options, and proof-calculus declarations are not silently identified with the
 operational theory.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

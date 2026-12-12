@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.GraphTheory.FactorFlattening
-import Mettapedia.GSLT.GraphTheory.CompletionCodeReflection
-import Mettapedia.GSLT.GraphTheory.Interpretation
+module
+
+public import Mettapedia.GSLT.GraphTheory.FactorFlattening
+public import Mettapedia.GSLT.GraphTheory.CompletionCodeReflection
+public import Mettapedia.GSLT.GraphTheory.Interpretation
 
 /-!
 # Source factor comparison for the actual graph interpreter
@@ -11,6 +13,8 @@ uses the existing powerset interpreter and actual canonical completion;
 flattening is neither an injective encoding nor an assumed interpretation
 transport.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory.PartialPair.FactorInterpretation
 

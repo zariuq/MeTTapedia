@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceProtocol
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeSourceProtocol
 
 /-!
 # Read-only range execution inside a larger world and source context
@@ -8,6 +10,8 @@ The world is retained during range operations; a surrounding collector may
 change its snapshot store before or after this child execution. No port
 contains a completed range run or a completed conditional body.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -44,7 +48,8 @@ structure Ports (World : Type) where
   emptyFrontier : ∀ (world : World) (live : List Atom) (before : Frame),
     ∃ work : EquationWork,
       EquationFrontierRel (environment.view world label) live HERangeSourceProgram.emptyPattern before.bindings [work] ∧
-      work.pattern = HERangeSourceProgram.emptyPattern ∧ work.body = .symbol "Empty" ∧ work.bindings = before.bindings
+      work.pattern = HERangeSourceProgram.emptyPattern ∧ work.body = .symbol "Empty" ∧
+        work.bindings = (HEAliasExplicitFrames.explicitFrame before).bindings
   undefinedHead : ∀ (world : World) (names : List String) (before : Frame) (name : String),
     name = "range" ∨ name = "empty" →
     environment.lookup names (environment.view world label) before.bindings (.symbol name) Atom.undefinedType [Atom.undefinedType]

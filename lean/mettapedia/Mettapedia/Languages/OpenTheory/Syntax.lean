@@ -1,4 +1,6 @@
-import Mathlib.Data.List.GetD
+module
+
+public import Mathlib.Data.List.GetD
 
 /-!
 # OpenTheory source syntax and checked canonical terms
@@ -20,6 +22,8 @@ the displayed term but does not recursively validate provenance payloads or
 definition/theory-state admissibility.  Those checks belong at the later
 kernel-state ingress.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.OpenTheory
 
@@ -340,33 +344,33 @@ mutual
   termination_by sizeOf left
 end
 
-private def Ty.sharedComparison (left right : Ty) : Bool := (Ty.sharedSame left right).val
-private def TypeOp.sharedComparison (left right : TypeOp) : Bool := (TypeOp.sharedSame left right).val
-private def Const.sharedComparison (left right : Const) : Bool := (Const.sharedSame left right).val
-private def SourceTerm.sharedComparison (left right : SourceTerm) : Bool :=
+@[no_expose] def Ty.sharedComparison (left right : Ty) : Bool := (Ty.sharedSame left right).val
+@[no_expose] def TypeOp.sharedComparison (left right : TypeOp) : Bool := (TypeOp.sharedSame left right).val
+@[no_expose] def Const.sharedComparison (left right : Const) : Bool := (Const.sharedSame left right).val
+@[no_expose] def SourceTerm.sharedComparison (left right : SourceTerm) : Bool :=
   (SourceTerm.sharedSame left right).val
 
-@[csimp] private theorem Ty.same_eq_sharedComparison : Ty.same = Ty.sharedComparison := by
+@[csimp] theorem Ty.same_eq_sharedComparison : Ty.same = Ty.sharedComparison := by
   funext left right
   exact (Ty.sharedSame left right).property.symm
 
-@[csimp] private theorem TypeOp.same_eq_sharedComparison : TypeOp.same = TypeOp.sharedComparison := by
+@[csimp] theorem TypeOp.same_eq_sharedComparison : TypeOp.same = TypeOp.sharedComparison := by
   funext left right
   exact (TypeOp.sharedSame left right).property.symm
 
-@[csimp] private theorem Const.same_eq_sharedComparison : Const.same = Const.sharedComparison := by
+@[csimp] theorem Const.same_eq_sharedComparison : Const.same = Const.sharedComparison := by
   funext left right
   exact (Const.sharedSame left right).property.symm
 
-@[csimp] private theorem SourceTerm.same_eq_sharedComparison :
+@[csimp] theorem SourceTerm.same_eq_sharedComparison :
     SourceTerm.same = SourceTerm.sharedComparison := by
   funext left right
   exact (SourceTerm.sharedSame left right).property.symm
 
-private def sourceVarSharedSame (left right : Var Ty) : Bool :=
+@[no_expose] def sourceVarSharedSame (left right : Var Ty) : Bool :=
   decide (left.name = right.name) && (Ty.sharedSame left.ty right.ty).val
 
-@[csimp] private theorem sourceVarSame_eq_sharedComparison :
+@[csimp] theorem sourceVarSame_eq_sharedComparison :
     sourceVarSame = sourceVarSharedSame := by
   funext left right
   simp only [sourceVarSame, sourceVarSharedSame, (Ty.sharedSame left.ty right.ty).property]

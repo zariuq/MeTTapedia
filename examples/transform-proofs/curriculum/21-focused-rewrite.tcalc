@@ -1,0 +1,3 @@
+(given a Nat) (given b Nat)
+(premise h (= a b))
+(prove congr-succ (= (s a) (s b)) (rewrite h))

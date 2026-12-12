@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.Control.NamedEvaluationStrategy
-import Mettapedia.Data.List.ExceptMapM
+module
+
+public import Mettapedia.GSLT.Control.NamedEvaluationStrategy
+public import Mettapedia.Data.List.ExceptMapM
 
 /-! # Typed source coverage and observations for written one-hole patterns -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.AuthoredEvaluation.Named
 open Mettapedia.OSLF.MeTTaIL.Syntax

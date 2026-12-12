@@ -1,12 +1,14 @@
-import Mettapedia.Languages.MeTTa.EquationKernel.Judgment
-import Mettapedia.Languages.MeTTa.EquationKernel.Certificate
-import Mettapedia.Languages.MeTTa.EquationKernel.Execution
-import Mettapedia.Languages.MeTTa.EquationKernel.Hygiene
-import Mettapedia.Languages.MeTTa.EquationKernel.Matching
-import Mettapedia.Languages.MeTTa.EquationKernel.SpaceCheck
-import Mettapedia.Languages.MeTTa.EquationKernel.Sealed
-import Mettapedia.Languages.MeTTa.EquationKernel.Wire
-import Mettapedia.Languages.MeTTa.EquationKernel.Controls
+module
+
+public import Mettapedia.Languages.MeTTa.EquationKernel.Judgment
+public import Mettapedia.Languages.MeTTa.EquationKernel.Certificate
+public import Mettapedia.Languages.MeTTa.EquationKernel.Execution
+public import Mettapedia.Languages.MeTTa.EquationKernel.Hygiene
+public import Mettapedia.Languages.MeTTa.EquationKernel.Matching
+public import Mettapedia.Languages.MeTTa.EquationKernel.SpaceCheck
+public import Mettapedia.Languages.MeTTa.EquationKernel.Sealed
+public import Mettapedia.Languages.MeTTa.EquationKernel.Wire
+public import Mettapedia.Languages.MeTTa.EquationKernel.Controls
 
 /-!
 # The equation-application kernel
@@ -23,3 +25,5 @@ left-side bindings, so a step needs only its citation, position and
 right-only bindings. `Wire` renders the
 data read by the MeTTa checker, and `Controls` holds the worked examples.
 -/
+
+@[expose] public section

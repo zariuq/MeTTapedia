@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSortClash
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUniverseApartPairs
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSortClash
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentUniverseApartPairs
 
 /-!
 # The refutation of a universe in a component of a pair
@@ -22,6 +24,9 @@ projection of the left side is a type of `u` (`ContextualDependentUniverseInject
 The rule reads a pair written as a pair, with the universe written in the component. A nested pair, or a universe
 under a former inside the component, is not read.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

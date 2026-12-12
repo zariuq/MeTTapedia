@@ -1,6 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.ManuscriptChartDatum
-import Mettapedia.FluidDynamics.NavierStokes.ManuscriptTruncationPackage
-import Mathlib.Order.Filter.Tendsto
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ManuscriptChartDatum
+public import Mettapedia.FluidDynamics.NavierStokes.ManuscriptTruncationPackage
+public import Mathlib.Order.Filter.Tendsto
 
 /-!
 # Concrete Packaging of the Manuscript Chart Datum
@@ -10,6 +12,8 @@ combined truncation package.  The chart side is no longer only abstract:
 any kernel-founded finite-mode identity package can now be paired with the
 concrete `radiusSq` / `matchingObservable` chart data immediately.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

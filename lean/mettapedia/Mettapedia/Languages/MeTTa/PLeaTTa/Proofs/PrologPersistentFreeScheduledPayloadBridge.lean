@@ -10,8 +10,13 @@ Main exports:
   PersistentFreeScheduledPayloadState,
   RepresentativePersistentFreeScheduledPayloadState
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionPayloadTransitionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallChainBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCurrentSessionPayloadTransitionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologNestedCallChainBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologPersistentFreeScheduledPayloadBridge
 

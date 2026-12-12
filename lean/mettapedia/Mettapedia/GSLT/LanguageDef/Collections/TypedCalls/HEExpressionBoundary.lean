@@ -1,5 +1,7 @@
-import Mettapedia.Machines.OrderedBoundary
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReturns
+module
+
+public import Mettapedia.Machines.OrderedBoundary
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReturns
 
 /-!
 # The full one-level HE expression boundary
@@ -16,6 +18,9 @@ The factorization is unconditional for the existing finite all-candidate
 types, and preserves ordered duplicates. It is not a correspondence theorem
 for native first-success selection or a whole evaluator implementation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

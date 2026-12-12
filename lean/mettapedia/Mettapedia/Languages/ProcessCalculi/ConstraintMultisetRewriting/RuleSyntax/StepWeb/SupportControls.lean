@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.SupportSimulation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.SupportSimulation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
 
 /-!
 # Controls for the support simulation
@@ -44,6 +46,8 @@ hand and admitted by evaluation, so the controls do not depend on the simulation
 * **Divergence** (`again_diverges`): the bag store runs forever from one occurrence of `a`, while the
   set store has no step from `{a}`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -117,17 +121,17 @@ theorem grow_propagates : Propagates grow :=
 
 theorem again_pure : ∀ r ∈ againProgram, Propagates r := by
   intro r member
-  obtain rfl := Set.mem_singleton_iff.mp member
+  obtain rfl := Program.mem_singleton.mp member
   exact again_propagates
 
 theorem copy_pure : ∀ r ∈ copyProgram, Propagates r := by
   intro r member
-  obtain rfl := Set.mem_singleton_iff.mp member
+  obtain rfl := Program.mem_singleton.mp member
   exact copy_propagates
 
 theorem grow_pure : ∀ r ∈ growProgram, Propagates r := by
   intro r member
-  obtain rfl := Set.mem_singleton_iff.mp member
+  obtain rfl := Program.mem_singleton.mp member
   exact grow_propagates
 
 /-- **Taking is outside the fragment**, while the rules that take are positive. -/
@@ -193,7 +197,7 @@ theorem oneA_settled : Settled oneA :=
 /-! ## (a) Stuttering is needed -/
 
 def againFiring : Firing ℕ (E (signature := atoms)) againProgram PUnit.unit :=
-  ⟨again, rfl, PUnit.unit, Subst.id atoms, ⟨[], [0], [1]⟩, []⟩
+  ⟨again, ⟨PUnit.unit, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[], [0], [1]⟩, []⟩
 
 theorem againFiring_admitted : againFiring.Admits X oneA := by
   have info : againFiring.information X oneA = [(a, a)] := rfl
@@ -234,7 +238,7 @@ theorem again_stutters (timing : SetStore.AskTiming) :
 /-! ## A stutter through the knowledge -/
 
 def copyFiring : Firing ℕ (E (signature := atoms)) copyProgram PUnit.unit :=
-  ⟨copy, rfl, PUnit.unit, Subst.id atoms, ⟨[], [0], [1]⟩, []⟩
+  ⟨copy, ⟨PUnit.unit, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[], [0], [1]⟩, []⟩
 
 /-- The constant instantiation, sending every unknown to `a`. -/
 def toA : Subst atoms := fun _ => a
@@ -296,7 +300,7 @@ theorem copy_stutters :
 /-! ## A step that changes the support -/
 
 def growFiring : Firing ℕ (E (signature := atoms)) growProgram PUnit.unit :=
-  ⟨grow, rfl, PUnit.unit, Subst.id atoms, ⟨[], [0], [1]⟩, []⟩
+  ⟨grow, ⟨PUnit.unit, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[], [0], [1]⟩, []⟩
 
 theorem growFiring_admitted : growFiring.Admits X oneA := by
   have info : growFiring.information X oneA = [(a, a)] := rfl
@@ -327,7 +331,7 @@ theorem growFiring_support : support (growFiring.result X oneA) = {a, b} := by
 /-- The one ground instance of `grow`: every instance reads `{a}` and makes `{b}`. -/
 theorem grow_instance (m : GroundMatch growProgram) :
     (consequence m).read = {a} ∧ (consequence m).made = {b} := by
-  have rule : m.rule = grow := m.member
+  have rule : m.rule = grow := m.occurrence.2.symm
   have fixed : ∀ t : Term atoms, t.isGround → m.assignment.applyTerm t = t :=
     fun t ground => FirstOrder.ground_fixed _ t ground
   constructor
@@ -384,7 +388,7 @@ theorem twice_propagates : Propagates twice :=
 
 theorem twice_pure : ∀ r ∈ twiceProgram, Propagates r := by
   intro r member
-  obtain rfl := Set.mem_singleton_iff.mp member
+  obtain rfl := Program.mem_singleton.mp member
   exact twice_propagates
 
 theorem twice_rows : ∀ t ∈ twice.terms, t = a ∨ t = b := by
@@ -394,7 +398,7 @@ theorem twice_rows : ∀ t ∈ twice.terms, t = a ∨ t = b := by
 
 /-- Both read patterns select the one occurrence `0`. -/
 def twiceFiring : Firing ℕ (E (signature := atoms)) twiceProgram PUnit.unit :=
-  ⟨twice, rfl, PUnit.unit, Subst.id atoms, ⟨[], [0, 0], [1]⟩, []⟩
+  ⟨twice, ⟨PUnit.unit, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[], [0, 0], [1]⟩, []⟩
 
 theorem twiceFiring_admitted : twiceFiring.Admits X oneA := by
   have info : twiceFiring.information X oneA = [(a, a), (a, a)] := rfl
@@ -443,7 +447,7 @@ theorem twice_reads_one_occurrence (timing : SetStore.AskTiming) :
 /-! ## (b) Taking one of two equal copies -/
 
 def takeOneFiring : Firing ℕ (E (signature := atoms)) takeOneProgram PUnit.unit :=
-  ⟨takeOne, rfl, PUnit.unit, Subst.id atoms, ⟨[0], [], []⟩, []⟩
+  ⟨takeOne, ⟨PUnit.unit, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[0], [], []⟩, []⟩
 
 theorem takeOneFiring_admitted : takeOneFiring.Admits X twoA := by
   have info : takeOneFiring.information X twoA = [(a, a)] := rfl
@@ -473,7 +477,7 @@ theorem takeOne_stutters :
 /-! ## (c) Taking two equal copies -/
 
 def takeTwoFiring : Firing ℕ (E (signature := atoms)) takeTwoProgram PUnit.unit :=
-  ⟨takeTwo, rfl, PUnit.unit, Subst.id atoms, ⟨[0, 1], [], []⟩, []⟩
+  ⟨takeTwo, ⟨PUnit.unit, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[0, 1], [], []⟩, []⟩
 
 theorem takeTwoFiring_admitted : takeTwoFiring.Admits X twoA := by
   have info : takeTwoFiring.information X twoA = [(a, a), (a, a)] := rfl
@@ -504,7 +508,7 @@ theorem takeTwo_no_set_step (timing : SetStore.AskTiming) (after : Finset (Term 
   rintro ⟨candidate, nonempty, admitted, -⟩
   have yes := SetStore.admitted_after admitted
   obtain ⟨member, inside⟩ := List.exists_mem_of_ne_nil candidate.members nonempty
-  have rule : member.rule = takeTwo := member.member
+  have rule : member.rule = takeTwo := member.occurrence.2.symm
   have takeLength : member.selection.taken.length = 2 := by
     rw [← (yes.1.2.2.2 member inside).1, rule]
     rfl
@@ -546,9 +550,9 @@ theorem positive_does_not_suffice (timing : SetStore.AskTiming) :
       ¬ ∀ s s' : State (Terms (Term atoms)) ℕ, Succ (step X ℕ E takeTwoProgram).toStep s s' →
         support s' = support s ∨ SetStore.Step timing takeTwoProgram (support s) (support s') := by
   refine ⟨fun r member => ?_, fun r member => ?_, no_support_simulation timing⟩
-  · obtain rfl := Set.mem_singleton_iff.mp member
+  · obtain rfl := Program.mem_singleton.mp member
     exact takers_positive_not_propagating.2.2.1
-  · obtain rfl := Set.mem_singleton_iff.mp member
+  · obtain rfl := Program.mem_singleton.mp member
     exact takers_positive_not_propagating.2.2.2
 
 /-! ## Counts separate the bag store from the set store -/
@@ -570,7 +574,7 @@ theorem countTwo_rows : ∀ t ∈ countTwo.terms, t = a ∨ t = b := by
   exact inside
 
 def countFiring : Firing ℕ (E (signature := atoms)) countProgram PUnit.unit :=
-  ⟨countTwo, rfl, PUnit.unit, Subst.id atoms, ⟨[], [0], [2]⟩, []⟩
+  ⟨countTwo, ⟨PUnit.unit, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[], [0], [2]⟩, []⟩
 
 theorem countFiring_admitted : countFiring.Admits X twoA := by
   have info : countFiring.information X twoA = [(a, a)] := rfl
@@ -604,7 +608,7 @@ theorem count_no_set_step (timing : SetStore.AskTiming) (after : Finset (Term at
   rintro ⟨candidate, nonempty, admitted, -⟩
   have yes := SetStore.admitted_after admitted
   obtain ⟨member, inside⟩ := List.exists_mem_of_ne_nil candidate.members nonempty
-  have rule : member.rule = countTwo := member.member
+  have rule : member.rule = countTwo := member.occurrence.2.symm
   obtain ⟨⟨⟩, σ, solved⟩ := yes.2.2.1
   have holds := (yes.2.2.2 PUnit.unit σ solved member inside).1
     (Check.count (member.opening.applyTerm a) 2)
@@ -661,7 +665,7 @@ def onlyA : State (Terms (Term atoms)) Unit := ⟨PUnit.unit, [], {()}, fun _ =>
 theorem onlyA_stuck : ∀ s', ¬ Succ (step X Unit E growProgram).toStep onlyA s' := by
   rintro s' ⟨g, admitted, -⟩
   replace admitted : g.Admits X onlyA := admitted
-  have rule : g.rule = grow := g.member
+  have rule : g.rule = grow := g.occurrence.2.symm
   have lengths : g.rule.body.produce.length = g.selection.made.length := admitted.1.2.2.2.2.2.1
   rw [rule] at lengths
   have positive : 0 < g.selection.made.length := by
@@ -681,7 +685,7 @@ theorem identities_needed :
     rw [support_of_constants onlyA (fun _ inside => by cases inside) fun _ _ => a_ground]
     exact Finset.image_singleton _ _
   let m : GroundMatch growProgram :=
-    ⟨grow, rfl, grow_propagates, Subst.id atoms, fun _ inside => by
+    ⟨grow, ⟨PUnit.unit, rfl⟩, grow_propagates, Subst.id atoms, fun _ inside => by
       obtain rfl := List.mem_singleton.mp inside
       exact a_ground, fun _ _ inside => by cases inside⟩
   refine ⟨fun s' moved => absurd moved (onlyA_stuck s'), fun closed => ?_⟩
@@ -721,7 +725,7 @@ def chain : Program (Terms (Term oneUnknown)) := {first, second}
 
 theorem chain_pure : ∀ r ∈ chain, Propagates r := by
   intro r member
-  rcases member with rfl | rfl
+  rcases (Program.mem_insert.mp member).imp_right Program.mem_singleton.mp with rfl | rfl
   · exact ⟨rfl, rfl, ⟨fun _ inside => ⟨y, c 1, List.mem_singleton.mp inside⟩, rfl⟩,
       by simp [first, varsIn, c, Term.freeVars], by simp [first, varsIn, checkTerms, c, Term.freeVars]⟩
   · exact ⟨rfl, rfl, ⟨fun _ inside => ⟨y, c 2, List.mem_singleton.mp inside⟩, rfl⟩,
@@ -731,7 +735,7 @@ theorem chain_pure : ∀ r ∈ chain, Propagates r := by
 def seed : State (Terms (Term oneUnknown)) ℕ := ⟨PUnit.unit, [], {0}, fun _ => c 1⟩
 
 def firstFiring : Firing ℕ (E (signature := oneUnknown)) chain PUnit.unit :=
-  ⟨first, Or.inl rfl, PUnit.unit, Subst.id oneUnknown, ⟨[], [0], [1]⟩, []⟩
+  ⟨first, ⟨none, rfl⟩, PUnit.unit, Subst.id oneUnknown, ⟨[], [0], [1]⟩, []⟩
 
 theorem firstFiring_admitted : firstFiring.Admits X seed := by
   have info : firstFiring.information X seed = [(y, c 1)] := rfl
@@ -771,7 +775,7 @@ theorem no_fresh_opening (g : Firing ℕ (E (signature := oneUnknown)) chain fir
     ¬ g.Fresh X fired := by
   intro fresh
   have yRule : y ∈ g.rule.terms := by
-    rcases g.member with rule | rule
+    rcases (Program.mem_insert.mp g.member).imp_right Program.mem_singleton.mp with rule | rule
     · rw [rule]
       simp [Rule.terms, first]
     · rw [rule]
@@ -823,7 +827,7 @@ theorem unknowns_needed :
     fun s' ⟨g, admitted, _⟩ => absurd admitted.1.1 (no_fresh_opening g), fun closed => ?_⟩
   let toTwo : Subst oneUnknown := fun _ => c 2
   let m : GroundMatch chain :=
-    ⟨second, Or.inr rfl, chain_pure second (Or.inr rfl), toTwo,
+    ⟨second, ⟨some PUnit.unit, rfl⟩, chain_pure second ⟨some PUnit.unit, rfl⟩, toTwo,
       fun _ inside => by
         obtain rfl := List.mem_singleton.mp inside
         trivial,
@@ -852,7 +856,7 @@ theorem again_diverges (timing : SetStore.AskTiming) :
       ∀ n, Succ (step X ℕ E againProgram).toStep (run n) (run (n + 1))) ∧
       ∀ after, ¬ SetStore.Step timing againProgram {a} after := by
   let m : GroundMatch againProgram :=
-    ⟨again, rfl, again_propagates, Subst.id atoms, fun _ inside => by
+    ⟨again, ⟨PUnit.unit, rfl⟩, again_propagates, Subst.id atoms, fun _ inside => by
       obtain rfl := List.mem_singleton.mp inside
       exact a_ground, fun _ _ inside => by cases inside⟩
   have readA : (consequence m).read = {a} := by
@@ -868,7 +872,7 @@ theorem again_diverges (timing : SetStore.AskTiming) :
       rw [Finset.mem_singleton.mp inside]
       exact a_ground)
     intro other _
-    have rule : other.rule = again := other.member
+    have rule : other.rule = again := Program.mem_singleton.mp other.member
     change (other.rule.body.produce.map other.assignment.applyTerm).toFinset ⊆ {a}
     rw [rule]
     change ([other.assignment.applyTerm a]).toFinset ⊆ {a}

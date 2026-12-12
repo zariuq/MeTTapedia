@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResidualRunExchange
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.LawfulTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResidualRunExchange
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.LawfulTransport
 
 /-!
 # Exact solution-and-resource checks for native run exchange
@@ -8,6 +10,8 @@ The checks mention source shapes, physical enablement, compatible solutions
 and guards at those solutions. The existing coherent-residual theorem makes
 them equivalent to the crossing construction's native admissions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

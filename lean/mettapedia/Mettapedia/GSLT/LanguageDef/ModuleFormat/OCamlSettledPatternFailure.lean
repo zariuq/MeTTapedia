@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlForwardPattern
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceEpochInvariant
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlForwardPattern
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSourceEpochInvariant
 
 /-! Exhaustion authorizes source pattern failure at the actual pool
 occurrence. A successful source match would construct a compiled step,
 including when an identical pattern occurs earlier in the pool.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

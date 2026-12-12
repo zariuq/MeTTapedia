@@ -1,12 +1,14 @@
-import Mettapedia.Computability.PNP.PostSwitchInputObstruction
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionAdvantage
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionPairBounds
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionResolvedMass
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionPrediction
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionWitnesses
-import Mettapedia.Computability.PNP.InvariantScoreObstruction
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.PostSwitchInputObstruction
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionAdvantage
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionPairBounds
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionResolvedMass
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionPrediction
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionWitnesses
+public import Mettapedia.Computability.PNP.InvariantScoreObstruction
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Tactic.NormNum
 
 /-!
 # P vs NP crux: the exact post-switch input forces a sharp fork
@@ -23,6 +25,8 @@ clean specialized fork:
 
 This file packages that exact manuscript bridge in Lean.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

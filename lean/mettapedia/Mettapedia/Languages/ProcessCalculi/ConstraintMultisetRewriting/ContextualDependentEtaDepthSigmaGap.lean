@@ -1,6 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthArgGap
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthSigma
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthArgGap
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthArgGap
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthSigma
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthSigma
+public import Mettapedia.Tools.KernelReflexivity
+import all Mettapedia.Tools.KernelReflexivity
+import all Std.Data.DTreeMap.Internal.Operations
+import all Std.Data.TreeMap.Basic
+import all Std.Data.DHashMap.Internal.Raw
+import all Std.Data.HashMap.Basic
+import all Mathlib.Data.Multiset.Defs
 /-!
 # A gap in the spine decomposition: spines of one local at a Σ base, and its repair
 
@@ -27,6 +37,9 @@ reading along the reducts of the instantiated types reads projections of spines 
 η-expanded form the piece family commits (`pairedCombo_piece_committed`); the Σ family moves in its first round on the
 store itself (`combo_sigma_moves`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -112,12 +125,14 @@ theorem sigmaDistinct_piece_stuck : isStuck (run (pieceTower.solver 16) sigmaDis
 
 /-! ## The repair -/
 
+set_option maxHeartbeats 1500000 in
 /-- **The Σ family commits on the store.** -/
-theorem sigma_sigma_committed : (run (sigmaTower.solver 16) sigmaStore 8).readout = .commit := by decide +kernel
+theorem sigma_sigma_committed : (run (sigmaTower.solver 16) sigmaStore 8).readout = .commit := by kernel_reflexivity
 
+set_option maxHeartbeats 1500000 in
 /-- **The Σ family refutes the distinct store**, with a certified refutation. -/
 theorem sigmaDistinct_sigma_refuted : (run (sigmaTower.solver 16) sigmaDistinct 8).readout = .refuted := by
-  decide +kernel
+  kernel_reflexivity
 
 theorem sigmaDistinct_unsolvable : ¬ (frames setting.levels).Solvable sigmaDistinct :=
   Outcome.readout_eq_refuted sigmaDistinct_sigma_refuted
@@ -180,13 +195,15 @@ def pairedCombo : EquationStore (TotalTerm ctxAF) :=
     termIn ctxAF comboHigher (.lam (.lam (.pair (.fst (.app (.app (.var 1) arrowSigma) (.app (.var 2) (.var 0))))
       (.snd (.app (.app (.var 1) arrowSigma) (.app (.var 2) (.var 0))))))) (by decide +kernel))]
 
+set_option maxHeartbeats 1500000 in
 /-- **On the η-expanded form the piece family commits**: it decomposes the pairs, then reads the projections of the
 spines along the reducts of the instantiated types. -/
 theorem pairedCombo_piece_committed : (run (pieceTower.solver 16) pairedCombo 8).readout = .commit := by
-  decide +kernel
+  kernel_reflexivity
 
+set_option maxHeartbeats 1500000 in
 /-- **The Σ family moves in its first round on the store.** -/
-theorem combo_sigma_moves : isStuck (run (sigmaTower.solver 16) comboStore 1) = false := by decide +kernel
+theorem combo_sigma_moves : isStuck (run (sigmaTower.solver 16) comboStore 1) = false := by kernel_reflexivity
 
 /-- **R99's projection reading reads no pieces on the first projections**, at any budget: it reads the binders of
 the local's type literally. -/

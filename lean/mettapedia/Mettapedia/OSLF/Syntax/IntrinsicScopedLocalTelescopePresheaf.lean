@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalTreeSubstitution
-import Mettapedia.OSLF.Syntax.BindingTelescopeCwf
-import Mettapedia.GSLT.Core.ContextualLadderBaseCategory
-import Mettapedia.GSLT.Topos.ConstructivePresheafOperations
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalTreeSubstitution
+public import Mettapedia.OSLF.Syntax.BindingTelescopeCwf
+public import Mettapedia.GSLT.Core.ContextualLadderBaseCategory
+public import Mettapedia.GSLT.Topos.ConstructivePresheafOperations
 
 /-!
 # Local computation histories over raw telescopes
@@ -12,6 +14,9 @@ trees. Both endpoints are natural transformations. No typing evidence is
 selected or erased to define this action; admission can restrict the base
 later by ordinary precomposition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

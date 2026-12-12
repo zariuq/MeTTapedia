@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.RuleModuleSourceDefs
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridgeTactic
+module
+
+public import Mettapedia.Languages.Megalodon.RuleModuleSourceDefs
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.SourceBridgeTactic
+
+@[expose] public section
 
 /-!
 # Source-Bound Soundness — Slice 01 (Rows 0–90: Nat, Bool, Name, Names, Tp, TpList)
@@ -56,3 +60,5 @@ theorem slice01_rows_sound {Rel : Set (FAtom (Fin mgRows.length))} :
 #print axioms slice01_rows_sound
 
 end Mettapedia.Languages.Megalodon.RuleModuleSourceSlice01
+
+end

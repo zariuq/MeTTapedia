@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.AtomZipper
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.AtomZipper
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
 
 /-!
 # MORK execution of authored contextual steps
@@ -13,6 +15,9 @@ an execution detail compiled only from an accepted contextual reduction.
 No collection constructor is intrinsically reduction-active here.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -20,7 +25,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 
-private abbrev ILPattern := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
+abbrev ILPattern := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
 
 private theorem morkPatternToAtomList_eq_map (patterns : List ILPattern) :
     morkPatternToAtom.morkPatternToAtomList patterns =

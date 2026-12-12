@@ -1,5 +1,17 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceDeclarations
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceInputControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceDeclarations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceInputControls
+public import Std.Data.TreeMap.Lemmas
+-- Kernel evaluation in this file needs these upstream bodies (found by the hidden-body walk).
+import all Init.Data.ByteArray.Lex
+import all Init.Data.List.Sort.Basic
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
+import all Init.Data.String.Bootstrap
+import all Init.Prelude
+import all Lean.Data.Json.Basic
 
 /-!
 # Numbered declaration controls
@@ -14,6 +26,8 @@ Corrupted-metadata controls distinguish registered soundness from a faithful
 source-conclusion interpretation. They assert no new original trace or prod
 reception and use no separately supplied theorem or admission oracle.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,15 +1,19 @@
-import Mettapedia.Computability.PNP.SharedExactZABCompressionObstructionFeatureTargets
-import Mettapedia.Computability.PNP.SharedExactZABCompressionObstructionFeatureRecovery
-import Mettapedia.Computability.PNP.SharedExactZABCompressionObstructionFeatureERM
-import Mettapedia.Computability.PNP.SharedExactZABCompressionObstructionDecisionList
-import Mettapedia.Computability.PNP.SharedExactZABCompressionObstructionFinalERM
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.SharedExactZABCompressionObstructionFeatureTargets
+public import Mettapedia.Computability.PNP.SharedExactZABCompressionObstructionFeatureRecovery
+public import Mettapedia.Computability.PNP.SharedExactZABCompressionObstructionFeatureERM
+public import Mettapedia.Computability.PNP.SharedExactZABCompressionObstructionDecisionList
+public import Mettapedia.Computability.PNP.SharedExactZABCompressionObstructionFinalERM
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Shared Exact `(zfeat(z), a, b)` Route Regression
 
 Small theorem-level checks for the shared-basis exact `z+a+b` route.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

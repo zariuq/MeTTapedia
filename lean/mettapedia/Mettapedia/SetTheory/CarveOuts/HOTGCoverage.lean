@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseInterpretation
-import Mettapedia.SetTheory.Profiles.Ledger
-import Mettapedia.SetTheory.CarveOuts.WellFoundedBubble
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseInterpretation
+public import Mettapedia.SetTheory.Profiles.Ledger
+public import Mettapedia.SetTheory.CarveOuts.WellFoundedBubble
 
 /-!
 # HOTG as a child of the well-founded bubble: the coverage table
@@ -48,6 +50,8 @@ name and by the impredicative expansion of connectives
 (`ZFSetUniverseInterpretation.expanded_universeTheory_valid`); it is not checked against
 the C text by the kernel.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.LocalSections
-import Mettapedia.Ethics.FoundationalMeaningChoicePoint
+module
+
+public import Mettapedia.CategoryTheory.LocalSections
+public import Mettapedia.Ethics.FoundationalMeaningChoicePoint
 
 /-! # Local policies over observable situations
 
@@ -10,6 +12,9 @@ and its pointwise warrant glue uniquely when the selections agree on
 overlaps. Constraints coupling distinct decisions across time require
 their own semantics.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Ethics.FoundationalMeaningChoicePoint.PolicySections
 open _root_.CategoryTheory Opposite

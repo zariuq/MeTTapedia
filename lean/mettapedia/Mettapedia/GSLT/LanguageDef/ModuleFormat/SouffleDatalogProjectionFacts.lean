@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionGroundAtoms
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionGroundAtoms
 
 /-! The source fact wrapper erases only its trailing layout and uses the
 actual authored ground-atom child step. Finite tuples and literal subtrees
 remain governed by the recursively proved ground-atom compiler. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -21,6 +26,11 @@ def childSource : Pattern := .apply "ProjectGroundAtom" [.fvar "source"]
 def premise : Premise := .congruence childSource (.fvar "result")
 
 theorem rule_at : language.rewrites[20]? = some rule := by simp [rule]
+
+/-- The rule captures every metavariable at the root. -/
+theorem rule_sites_root :
+    ∀ name depth, captureDepth name 0 (ReferenceStep.captureSites rule) = some depth → depth = 0 :=
+  sites_root (List.mem_of_getElem? rule_at)
 theorem rule_left : rule.left = .apply "ProjectFact" [.apply "dl-src:fact"
     [.fvar "source",.fvar "gap"]] := by decide +kernel
 theorem rule_right : rule.right = .fvar "result" := by decide +kernel
@@ -49,10 +59,9 @@ theorem step (environment : Engine.RelationEnv) (atom gap result : Pattern)
     exact List.mem_singleton_self _
   · rw [rule_premises,ReferenceStep.premises_cons_iff]
     refine ⟨extended atom gap result,?_,⟨[],.nil _⟩⟩
-    rw [premise,ReferenceStep.congruence_iff]
+    rw [premise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root]
     refine ⟨result,[("result",result)],?_,by simp [matchPattern],?_⟩
-    · change ReferenceStep.Step environment language (applyBindingsScoped _ (initial atom gap) 0 childSource) result
-      rw [child_instantiated,GroundAtoms.reference_exact]
+    · rw [child_instantiated,GroundAtoms.reference_exact]
       exact projected
     · simp [initial,extended,mergeBindings]
 
@@ -77,7 +86,7 @@ theorem reference_of_step (environment : Engine.RelationEnv) (input target : Pat
   obtain ⟨middle,child,remaining⟩ := holds
   have finalEqual := (ReferenceStep.premises_nil_iff environment language _ _ _).mp remaining
   subst final
-  rw [premise,ReferenceStep.congruence_iff] at child
+  rw [premise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root] at child
   obtain ⟨result,extension,childStep,resultMatched,merged⟩ := child
   change ReferenceStep.Step environment language (applyBindingsScoped _ (initial atom gap) 0 childSource) result at childStep
   rw [child_instantiated,GroundAtoms.reference_exact] at childStep

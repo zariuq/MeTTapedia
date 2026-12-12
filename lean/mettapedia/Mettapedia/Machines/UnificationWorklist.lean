@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Keeping the active unification pair in a register
@@ -14,6 +16,8 @@ pointer lifetimes, the correctness of the inspection, bounded capacities
 and C correspondence are separate obligations. A pair includes any views
 or coordinates needed to identify its operands; no field is discarded.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

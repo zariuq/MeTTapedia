@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.RelativeClosedQuantifiedProgramMaps
-import Mettapedia.CategoryTheory.RelativeClosedQuantifiedProgramComparison
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedQuantifiedProgramMaps
+public import Mettapedia.CategoryTheory.RelativeClosedQuantifiedProgramComparison
 
 /-!+# Universal correspondence for quantified program maps
 
@@ -11,6 +13,9 @@ comparison with its generated extension. The comparison is unique when
 its complete base reading is fixed; no equality of raw context objects is
 required.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

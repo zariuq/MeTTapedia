@@ -12,7 +12,12 @@ Main exports:
   RetainedAlternativeSegment.exhaustionWitness,
   SourceControlResourceContextAgrees.classifyCatchup
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureResourceTransitionBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureResourceTransitionBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologBodyFailureExhaustedResourceTransitionBridge
 
@@ -254,7 +259,7 @@ theorem dropping_first_nonempty_marker_is_rejected
 
 /-! ## Inhabitation guard -/
 
-private def emptyPullWitnessResource : RetainedAlternativeSegment :=
+def emptyPullWitnessResource : RetainedAlternativeSegment :=
   { callIdentity :=
       { callGeneration := 0
         predicate := "empty-pull-witness"
@@ -272,7 +277,7 @@ private def emptyPullWitnessResource : RetainedAlternativeSegment :=
     alts := []
     finalCounter := 0 }
 
-private def livePullWitnessResource : RetainedAlternativeSegment :=
+def livePullWitnessResource : RetainedAlternativeSegment :=
   { emptyPullWitnessResource with
     barrier := 2
     alts := [.br [.call "witness" [] (.sym "result")] []] }

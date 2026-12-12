@@ -1,6 +1,8 @@
-import Mathlib.Data.Setoid.Basic
-import Mettapedia.GSLT.Core.PolicyFamilySufficiency
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTBindingRouteFunctorCanary
+module
+
+public import Mathlib.Data.Setoid.Basic
+public import Mettapedia.GSLT.Core.PolicyFamilySufficiency
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTBindingRouteFunctorCanary
 
 /-!
 # Observer-authorized quotients of binding-presentation routes
@@ -21,6 +23,9 @@ acceptance-only client, but cannot support a revision-sensitive client which
 also observes path length.  Thus equal answers authorize no unrequested
 collapse of authored history.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

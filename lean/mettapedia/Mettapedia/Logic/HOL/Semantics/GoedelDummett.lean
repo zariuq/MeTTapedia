@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Semantics.HeytingGeneral
+module
+
+public import Mettapedia.Logic.HOL.Semantics.HeytingGeneral
 
 /-!
 # Gödel–Dummett HOL: the prelinearity extension and its Lindenbaum route
@@ -13,6 +15,8 @@ implication from finitely many schema members over `T` alone, generalized
 there by a fresh parameter, and recombined through derivable quantifier
 distribution facts.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 namespace HeytingSem

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingTraversal
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingTraversal
 
 /-! # Finite run and readback agreement for evaluation with binding values
 
@@ -8,6 +10,9 @@ At a binding redex, the directional wrapped clause performs the original
 capture-aware substitution. Both directions of the result quantify over
 unbounded finite paths.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingExecution
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern TypeExpr)
@@ -18,7 +23,7 @@ open Mettapedia.Machines.Refocusing (State Context Configuration)
 open StrictExecution (Node Frames Sig Local stack initial Realization scanning_unique contract_guest)
 open Administration
 
-private theorem local_iff {m : Machine} {n : Layout} {l : LanguageDef} {sort : String}
+theorem local_iff {m : Machine} {n : Layout} {l : LanguageDef} {sort : String}
     (checked : check m n l sort = true) (guestEnv targetEnv : RelationEnv) (node : Node m)
     (good : Typed m sort node) (out : Pattern) :
     Step targetEnv l (Node.wire m n sort node) out ↔

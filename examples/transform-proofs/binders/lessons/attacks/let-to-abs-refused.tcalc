@@ -1,0 +1,3 @@
+; The same hole in the calculus with let and fix (theory languages/more-let-fix.tcalc). Refused.
+(theorem let-to-abs ((s (step $t (abs $a $body)))) (value (app $t $t))
+  (invert s () nope))

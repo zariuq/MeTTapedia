@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ReproducibleBuild
-import Mettapedia.OSLF.Framework.LanguageMorphism
+module
+
+public import Mettapedia.GSLT.Core.ReproducibleBuild
+public import Mettapedia.OSLF.Framework.LanguageMorphism
 
 /-!
 # Reproducibility transport earned by OSLF language morphisms
@@ -15,6 +17,9 @@ therefore retains endpoint reachability but not distinct path proofs.  The
 theorems below intentionally make no replay or proof-fibre claim; those require
 a proof-relevant operational interface in addition to `LanguageMorphism`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

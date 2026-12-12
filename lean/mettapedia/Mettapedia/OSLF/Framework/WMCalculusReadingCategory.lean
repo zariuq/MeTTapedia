@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.WMCalculusObservationalQuotient
-import Mathlib.CategoryTheory.Category.Basic
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusObservationalQuotient
+public import Mathlib.CategoryTheory.Category.Basic
 
 /-!
 # The category of lawful WM-calculus readings
@@ -10,6 +12,9 @@ morphisms. This gives categorical backend substitution a literal meaning:
 maps preserve the interpretation of authored WM terms and the native answer
 graph, while behavioral agreement requires the separate query-coverage law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

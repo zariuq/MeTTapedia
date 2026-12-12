@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfUniverseReadout
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.SourceCwfUniverseReadout
 
 /-!
 # Distinct original type presentations can have the same display family
@@ -9,6 +11,9 @@ independently generated raw type declarations differ. Full faithfulness on
 display maps and recovery of terms at a supplied source type therefore do
 not imply injectivity on original type presentations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

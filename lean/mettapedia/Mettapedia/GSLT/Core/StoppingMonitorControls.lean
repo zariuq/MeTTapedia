@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.StoppingMonitorCategory
-import Mettapedia.GSLT.Core.InevitableObservation
-import Mettapedia.GSLT.Core.PrefixVerdicts
+module
+
+public import Mettapedia.GSLT.Core.StoppingMonitorCategory
+public import Mettapedia.GSLT.Core.InevitableObservation
+public import Mettapedia.GSLT.Core.PrefixVerdicts
 
 /-! # Distinguishing stopping observations
 
@@ -8,6 +10,9 @@ A nonmonotone store can exhibit two facts in sequence without ever holding
 them together. A prefix with no failure yet need not settle an unbounded
 safety question. The available completions determine which claim is justified.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.StoppingMonitor.Controls
 

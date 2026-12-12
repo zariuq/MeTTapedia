@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Uniform.StateRulesOnTheStep
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.StateRulesOnTheStep
 
 /-!
 # Binding selected queries to the state they read
@@ -8,6 +10,9 @@ conditions receive that projection; neither the authored rewrite nor its
 result changes. Relating the selected call at this view to the ordinary
 relation gives exact readback of the whole firing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

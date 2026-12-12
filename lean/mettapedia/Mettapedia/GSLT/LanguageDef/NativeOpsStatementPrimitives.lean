@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsReadExpressionLowering
-import Mettapedia.GSLT.LanguageDef.NativeOpsSourceControl
-import Mettapedia.GSLT.LanguageDef.NativeOpsLocationLeaves
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsReadExpressionLowering
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSourceControl
+public import Mettapedia.GSLT.LanguageDef.NativeOpsLocationLeaves
 
 /-!
 # Statement effects and their exact source and target observations
@@ -10,6 +12,8 @@ actual memory updates; faults stop before later instructions; lexical cleanup
 keeps the existing monotone local counter. No call or allocation adequacy is
 postulated by this module.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

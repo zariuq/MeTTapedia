@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingClosedAuthoredPresentation
-import Mettapedia.OSLF.Syntax.BindingClosedControls
+module
+
+public import Mettapedia.OSLF.Syntax.BindingClosedAuthoredPresentation
+public import Mettapedia.OSLF.Syntax.BindingClosedControls
 
 /-!
 # Genuine function-valued schema and equation-admission controls
@@ -10,6 +12,9 @@ satisfies an authored hold equation, while the original retained-hold model
 rejects it. Distinct dependency positions and independently supplied functions
 are distinguished by the actual generated schema interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

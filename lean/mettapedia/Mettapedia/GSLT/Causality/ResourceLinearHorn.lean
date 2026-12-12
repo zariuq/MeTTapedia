@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LinearHorn.Derivation
-import Mettapedia.GSLT.Causality.ResourceProduct
+module
+
+public import Mettapedia.Logic.LinearHorn.Derivation
+public import Mettapedia.GSLT.Causality.ResourceProduct
 
 /-!
 # Pure resource firings and independent multiplicative Horn proofs
@@ -14,6 +16,8 @@ The equivalence keeps the complete final bag, including residual resources;
 it assumes no weakening, contraction or emptying of a leftover frame. Reads,
 guards, arbitrary linear-logic formulas and connection matings are separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

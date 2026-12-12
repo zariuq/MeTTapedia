@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationSupport
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationSupport
 
 /-!
 # Captured domains and balanced equation support
@@ -8,6 +10,9 @@ A premise extension preserves those whole contextual values. For a balanced
 equation the reduct refers only to those names, so new query outputs cannot
 enlarge its term support or replace its original captures.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.OSLF.MeTTaIL.GeneralEquationCaptureDomain

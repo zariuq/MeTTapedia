@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureRotate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureRotate
 
 /-!
 # Closure of the cumulative round: updates that keep the class under any prefix
@@ -15,6 +17,9 @@ include:
 
 A stable update with the empty prefix keeps the class (`StableKeeps.keeps`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

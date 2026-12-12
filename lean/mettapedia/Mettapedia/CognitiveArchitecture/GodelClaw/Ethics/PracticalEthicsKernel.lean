@@ -1,5 +1,10 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.ConflictLane
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.HyperseedBridge
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.ConflictLane
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.HyperseedBridge
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

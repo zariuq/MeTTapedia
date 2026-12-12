@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.WMCalculusAdditiveReading
-import Mettapedia.OSLF.Framework.WMCalculusNativeObservation
+module
+
+public import Mettapedia.PLN.WorldModel.WMCalculusAdditiveReading
+public import Mettapedia.OSLF.Framework.WMCalculusNativeObservation
 
 /-!
 # Multiplicity-space observations in the native predicate fibration
@@ -13,6 +15,9 @@ literal equality in this particular reading.
 
 Candidate lists are not claimed to be a matcher with variable bindings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -32,14 +37,14 @@ open Mettapedia.PLN.WorldModel.WMCalculusAdditiveReading
 
 variable {Atom : Type}
 
-private abbrev wmLanguage : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef :=
+protected abbrev wmLanguage : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef :=
   wmExtVertexLanguageDefWithCong wmExtVertexMinimal
 
 /-- A fixed candidate-list count is a native type on multiplicity spaces. -/
 def spaceCountNativeType
     (world : String → MSpace Atom) (query : String → List Atom)
     (candidates : List Atom) (count : ℕ) :
-    FullPresheafGrothendieckObj wmLanguage :=
+    FullPresheafGrothendieckObj WMCalculusNativeSpace.wmLanguage :=
   observationNativeType (additiveReading (Ev := ℕ) world query) .state
     (fun state => weightedAnswers state candidates = count)
 
@@ -48,10 +53,10 @@ candidate-list count. -/
 theorem spaceCountNativeType_encoded_iff
     (world : String → MSpace Atom) (query : String → List Atom)
     (candidates : List Atom) (count : ℕ)
-    (X : Opposite (Mettapedia.OSLF.Framework.ConstructorCategory.ConstructorObj wmLanguage))
+    (X : Opposite (Mettapedia.OSLF.Framework.ConstructorCategory.ConstructorObj WMCalculusNativeSpace.wmLanguage))
     (term : WMTerm .state) :
     (ULift.up (Mettapedia.OSLF.Framework.WMCalculusEncoding.encodeWM term) :
-      (languageProgramObj wmLanguage).obj X) ∈
+      (languageProgramObj WMCalculusNativeSpace.wmLanguage).obj X) ∈
       (spaceCountNativeType world query candidates count).fiber.obj X ↔
         weightedAnswers ((additiveReading (Ev := ℕ) world query).denote term)
           candidates = count := by
@@ -64,10 +69,10 @@ types. This is the dependent observation law used by the space consumer. -/
 def spaceCountRewriteTransport
     (world : String → MSpace Atom) (query : String → List Atom)
     (candidates : List Atom) (count : ℕ)
-    {Γ : languagePresheafObj wmLanguage}
-    {p q : Γ ⟶ languageProgramObj wmLanguage}
-    (step : (languageOperationalLambdaTheory wmLanguage).rewriteRel p q) :
-    FullPresheafGrothendieckHom wmLanguage
+    {Γ : languagePresheafObj WMCalculusNativeSpace.wmLanguage}
+    {p q : Γ ⟶ languageProgramObj WMCalculusNativeSpace.wmLanguage}
+    (step : (languageOperationalLambdaTheory WMCalculusNativeSpace.wmLanguage).rewriteRel p q) :
+    FullPresheafGrothendieckHom WMCalculusNativeSpace.wmLanguage
       (observationInContext (additiveReading (Ev := ℕ) world query) .state
         (fun state => weightedAnswers state candidates = count) Γ p)
       (observationInContext (additiveReading (Ev := ℕ) world query) .state

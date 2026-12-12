@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RacePair
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RacePair
 
 /-!
 # The determinate fragment: where the spectrum collapses
@@ -23,6 +25,8 @@ Hence **in the fragment, bisimilarity is trace equivalence** (`Fragment.bisimila
 `Q` has two firings under rule `A`, both admitted, both taking `a`: they race, they are not
 independent, and their results are not bisimilar.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

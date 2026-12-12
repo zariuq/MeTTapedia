@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.FirstSuccessBoundary
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEInvocationFrontier
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.FirstSuccessBoundary
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEInvocationFrontier
 
 /-!
 # Ordered collection of earned first-success regions
@@ -18,6 +20,8 @@ not recover information discarded earlier; a control below witnesses that
 failure. Native call-node correspondence must therefore connect the correct
 pre-selection frontier, or prove that the admitted result excludes that case.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.CellularAutomata.BirthDeath
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.CellularAutomata.Generations
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Singletons
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.CellularAutomata.BirthDeath
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.CellularAutomata.Generations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Singletons
 
 /-!
 # What does not synchronize a cellular automaton: four controls
@@ -27,6 +29,9 @@ control below removes one of the two and exhibits a concrete witness, on the rin
   its match at `6` takes, and completeness puts both in every bag. At the same rings the program that counts
   has a step (`BirthDeath.every_step`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -189,7 +194,7 @@ def fiveSixSeven : ZMod 8 → Bool := liveAt [5, 6, 7]
 automaton**: at `5 6 7`, the bag of the one birth at `4`. -/
 theorem synchronous_partial {O : Type} [DecidableEq O] [Infinite O] {s : SState O}
     (reads : ReadsBag s (onBag fiveSixSeven)) :
-    ∃ f : Bag O E {r | r ∈ twoRules} s.frame,
+    ∃ f : Bag O E (Program.ofList twoRules) s.frame,
       f.members ≠ [] ∧ f.Admits X s ∧ f.AdmitsOwn X s ∧ f.AdmitsSnapshot X s ∧
         ReadsBag (f.result X s) (onBag (liveAt [4, 5, 6, 7])) ∧
         liveAt [4, 5, 6, 7] ≠ ringTick rule110 fiveSixSeven ∧
@@ -437,23 +442,25 @@ theorem dieRead_matches (bagEq : s.present.val.map rows = onBag fourToSeven) (j 
 /-- **With neighbours read, `every` has no step**: at every state that reads as `4 5 6 7`, the death at `5`
 reads `(on 6)`, which the death at `6` takes. -/
 theorem reading_no_every (reads : ReadsBag s (onBag fourToSeven)) :
-    ∀ f : Bag O E {r | r ∈ program} s.frame, ¬ f.AdmitsEvery X s {r | r ∈ program} := by
+    ∀ f : Bag O E (Program.ofList program) s.frame, ¬ f.AdmitsEvery X s {r | r ∈ program} := by
   obtain ⟨rows, readsRows, bagEq⟩ := reads
   have member : dieRead ∈ program := List.mem_cons_self
+  -- the death rule that reads its neighbours is the first entry of the program
+  let site : (Program.ofList program).Occurrences dieRead := ⟨none, rfl⟩
   have fragment := program_fragment dieRead member
   have m5 := dieRead_matches bagEq 5 (by decide)
   have m6 := dieRead_matches bagEq 6 (by decide)
-  obtain ⟨a5, -⟩ := admitted_of_matches readsRows member fragment m5 le_rfl List.nodup_nil rfl
+  obtain ⟨a5, -⟩ := admitted_of_matches readsRows site fragment m5 le_rfl List.nodup_nil rfl
     (fun o inside => absurd inside List.not_mem_nil)
-  obtain ⟨a6, -⟩ := admitted_of_matches readsRows member fragment m6 le_rfl List.nodup_nil rfl
+  obtain ⟨a6, -⟩ := admitted_of_matches readsRows site fragment m6 le_rfl List.nodup_nil rfl
     (fun o inside => absurd inside List.not_mem_nil)
   have o6 := occ_spec (W := s.present) (rows := rows) (by rw [bagEq]; exact onRow_mem.mpr (by decide : fourToSeven 6 = true))
   have o5 := occ_spec (W := s.present) (rows := rows) (by rw [bagEq]; exact onRow_mem.mpr (by decide : fourToSeven 5 = true))
-  refine no_every_of_conflict X (g := ⟨dieRead, member, PUnit.unit, shift (stateBound s), ⟨_, _, []⟩, []⟩)
-    (g' := ⟨dieRead, member, PUnit.unit, shift (stateBound s), ⟨_, _, []⟩, []⟩) member member a5 a6 ?_
+  refine no_every_of_conflict X (g := ⟨dieRead, site, PUnit.unit, shift (stateBound s), ⟨_, _, []⟩, []⟩)
+    (g' := ⟨dieRead, site, PUnit.unit, shift (stateBound s), ⟨_, _, []⟩, []⟩) member member a5 a6 ?_
     (o := occ s.present rows (onRow 6)) (List.mem_singleton_self _) (Or.inr ?_)
   · intro same
-    have taken := congrArg (fun k : SRule × List O × List O => k.2.1) same
+    have taken := congrArg (fun k : (Program.ofList program).Site × List O × List O => k.2.1) same
     simp only [JointFirings.firingKey, List.cons.injEq, and_true] at taken
     have := congrArg rows taken
     rw [o5.2, o6.2] at this

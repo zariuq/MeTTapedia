@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Cross-task kernel flow and instantaneous forgetting
@@ -21,6 +23,8 @@ approximation, and empirical optimum are not proved here. The derivative
 theorem applies after a concrete residual trajectory has been shown to obey
 the declared cross-task flow at the point in question.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

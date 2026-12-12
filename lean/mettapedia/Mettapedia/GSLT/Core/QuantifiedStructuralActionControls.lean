@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.RelativeClosedQuantifiedProgramStructuralAction
-import Mettapedia.GSLT.Core.RelativeClosedStructuralImageControls
-import Mettapedia.GSLT.Core.RelativeClosedQuantifiedProgramMapControls
-import Mettapedia.CategoryTheory.HigherOrderInternalPredicateQuantifiedObject
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedQuantifiedProgramStructuralAction
+public import Mettapedia.GSLT.Core.RelativeClosedStructuralImageControls
+public import Mettapedia.GSLT.Core.RelativeClosedQuantifiedProgramMapControls
+public import Mettapedia.CategoryTheory.HigherOrderInternalPredicateQuantifiedObject
 
 /-!
 # Structural action with two inputs, a changed program reading and origins
@@ -19,6 +21,9 @@ Distinct authored constructors can have equal image predicates. Explicit
 origin/argument receipts remain distinct, so an image alone cannot recover
 the origin needed by an occurrence-sensitive consumer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

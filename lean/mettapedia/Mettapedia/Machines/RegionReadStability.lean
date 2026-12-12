@@ -1,4 +1,6 @@
-import Mettapedia.Machines.RegionReadCollection
+module
+
+public import Mettapedia.Machines.RegionReadCollection
 
 /-!
 # Local rely conditions for live read regions
@@ -14,6 +16,8 @@ operation. It is an explicit sequential-interleaving model, not a claim that
 native validation and use are atomic, or that arbitrary concurrent collectors
 and graph rewrites satisfy the condition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

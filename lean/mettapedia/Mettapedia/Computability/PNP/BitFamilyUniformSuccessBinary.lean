@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.BitFamilyUniformRecoveryBinary
-import Mettapedia.Computability.PNP.FiniteUniformSuccess
+module
+
+public import Mettapedia.Computability.PNP.BitFamilyUniformRecoveryBinary
+public import Mettapedia.Computability.PNP.FiniteUniformSuccess
 
 /-!
 # P vs NP grassroots: binary-input bit-family success rates
@@ -9,6 +11,8 @@ uniform exact-recovery rate.  The corresponding existential recovery theorem
 lives in `BitFamilyUniformRecoveryBinary.lean`; here the conclusion is that the
 uniform density of exact ERM recovery samples is strictly positive.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

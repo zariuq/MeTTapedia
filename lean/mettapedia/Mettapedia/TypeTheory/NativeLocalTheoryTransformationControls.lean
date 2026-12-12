@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.NativeLocalTheoryTransformation
-import Mettapedia.TypeTheory.DisplayedPresheafTheoryCwfTransformationControls
-import Mettapedia.TypeTheory.ContextualLocalUniversesControls
+module
+
+public import Mettapedia.TypeTheory.NativeLocalTheoryTransformation
+public import Mettapedia.TypeTheory.DisplayedPresheafTheoryCwfTransformationControls
+public import Mettapedia.TypeTheory.ContextualLocalUniversesControls
 
 /-!
 # Local presentation and evidence controls for theory cells
@@ -14,6 +16,9 @@ Two distinct external presentations of a varying finite family have equal
 decodings. The fully faithful decoder constructs the actual display map
 between them and preserves both the contextual point and supplied witness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Machines.QueryState
-import Mettapedia.GSLT.Core.NonFactorization
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.QueryState
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mathlib.Tactic
 
 /-!
 # Operator specialization relative to future observations
@@ -17,6 +19,8 @@ solution factorization and reflection of solvability. Neither condition is a
 runtime cost bound. All clients in this module are finite inductive programs;
 the cursor protocol separately treats suspension and nonterminating clients.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

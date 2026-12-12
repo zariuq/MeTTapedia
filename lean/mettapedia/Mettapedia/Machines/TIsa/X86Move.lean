@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86RegisterEncoding
-import Mettapedia.Machines.TIsa.X86Memory
+module
+
+public import Mettapedia.Machines.TIsa.X86RegisterEncoding
+public import Mettapedia.Machines.TIsa.X86Memory
 
 /-!
 # Register MOV obligations in the imported Sail handler
@@ -8,6 +10,9 @@ The register case is independent of the external memory primitives. These
 lemmas expose the handler's actual width, segment, pointer and register effects.
 Fetching and dispatching the instruction remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -201,7 +206,7 @@ namespace Controls
 
 local instance : MemoryPrimitives := X86Memory.ordinary
 
-private def initial : State :=
+def initial : State :=
   ⟨(((∅ : Std.ExtDHashMap Register RegisterType).insert .log_register_writes false).insert .rax 99).insert .r8 7,
     (), ∅, (), 0, #[]⟩
 

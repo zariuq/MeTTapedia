@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
 
 /-!
 # Exact executable comparison of complete premise histories
@@ -7,6 +9,9 @@ Provider positions, matcher alternatives, quantified occurrences and complete
 recursive child histories are compared structurally. Equal targets never
 replace these retained histories with an endpoint-only comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

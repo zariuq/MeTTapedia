@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ValuePatternLanguage
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ValuePatternLanguage
 
 /-! # Original PeTTa bindings characterize instances of a value pattern
 The two directions use the source's binding-threaded judgement. In the
 reverse direction a unification solution may contain unconstrained holes;
 only the actually matched parts must have a proper value reading. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.PeTTa.ValuePatternLanguage
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

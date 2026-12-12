@@ -1,8 +1,10 @@
-import Mathlib.Tactic
-import Mathlib.Data.Real.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions
-import Mettapedia.PLN.TruthValues.PLNWeightTV
+module
+
+public import Mathlib.Tactic
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions
+public import Mettapedia.PLN.TruthValues.PLNWeightTV
 
 /-!
 # PLN Bug Analysis: Formal Proofs and Corrections
@@ -27,6 +29,8 @@ This file analyzes the raw confidence-space-min line `w2c(min(c1, c2))`.
 The current local mirror in `Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions`
 uses the corrected weight-space formula instead.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PLNBugAnalysis
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneComparison
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneStability
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneComparison
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneStability
 
 /-!
 # Native fixed-point formula substitution and reindexing
@@ -8,6 +10,9 @@ The same checked native proposition remains valid after every base map.
 Independent fixed-point comparison, actual operator application naturality
 and the dependent argument square prove substitution of both emitted formulas.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

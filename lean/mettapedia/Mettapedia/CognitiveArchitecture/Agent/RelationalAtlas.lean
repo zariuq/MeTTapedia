@@ -1,5 +1,8 @@
-import Mettapedia.CognitiveArchitecture.Agent.ContextCertificate
-import Mettapedia.Logic.WorldModel.Generative
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.CognitiveArchitecture.Agent.ContextCertificate
+public import Mettapedia.Logic.WorldModel.Generative
 
 /-!
 # A weak relational Atlas world-model core
@@ -19,6 +22,8 @@ and relational generative semantics.  It does not introduce a second
 world-model foundation, a global gluing rule, or an action policy.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 -- The projection API keeps uniform decidable-carrier parameters.
@@ -35,7 +40,8 @@ An empty conflict set under `unchecked` is not positive evidence of gluing. -/
 inductive ConflictAudit where
   | unchecked
   | checked
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.RelationalAtlas.ConflictAudit
 
 /-- One finite, revision-bearing Atlas evidence state.  Identifiers are opaque:
 the type does not identify equality with hash equality. -/
@@ -60,7 +66,8 @@ inductive Status where
   | witnessedGlobal
   | contextualFamily
   | unavailable
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.RelationalAtlas.Status
 
 /-- An informative view retains projection loss and the visible/hidden split
 of explicit nongluing witnesses before exposing a status readout. -/
@@ -320,7 +327,8 @@ theorem hidden_conflict_prevents_global
 inductive LossAssertion where
   | lossless
   | lossy
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.RelationalAtlas.LossAssertion
 
 def lossAssertion
     (view : View Source Claim Conflict Revision Receipt) : LossAssertion :=
@@ -372,7 +380,8 @@ structure ReturnedResult
   viewId : ViewId
   receipt : Receipt
   status : Status
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.RelationalAtlas.ReturnedResult
 
 /-- Currentness compares revisions; it does not assert truth, completeness, or
 conflict freedom. -/

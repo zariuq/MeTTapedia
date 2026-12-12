@@ -1,7 +1,9 @@
-import Mettapedia.QuantumTheory.YangMills.RGBootstrap
-import Mathlib.Algebra.Field.GeomSum
-import Mathlib.Data.Nat.Choose.Sum
-import Mathlib.Tactic
+module
+
+public import Mettapedia.QuantumTheory.YangMills.RGBootstrap
+public import Mathlib.Algebra.Field.GeomSum
+public import Mathlib.Data.Nat.Choose.Sum
+public import Mathlib.Tactic
 
 /-!
 # Yang-Mills Extraction Constant: Displayed Sum Audit and Majorant Norm
@@ -36,6 +38,8 @@ dimension map `Δ`), so these are exact finite-sum inequalities, not statements
 about the actual infinite-dimensional space of lattice gauge observables.
 Nothing here derives `C1 = 2224` or touches the continuum Yang-Mills endpoint.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

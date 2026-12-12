@@ -1,6 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorMethodFormation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedContainerGuardedMethodContexts
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllReading
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorMethodFormation
+import all Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorMethodFormation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedContainerGuardedMethodContexts
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedContainerGuardedMethodContexts
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllReading
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllReading
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+@[expose] public section
 
 /-!
 # Reading every original mixed-constructor field and induction hypothesis
@@ -141,3 +150,5 @@ theorem colliding_universes_refuse_all :
 #print axioms missing_bundle_interpretation_refused
 
 end Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorMethodReading
+
+end

@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.Core.NonFactorization
-import Mathlib.Topology.Basic
-import Mathlib.Topology.Compactness.Compact
-import Mathlib.Order.GaloisConnection.Basic
-import Mathlib.Data.Real.Basic
-import Mathlib.Algebra.Order.Archimedean.Real.Hom
-import Mathlib.Tactic.Linarith
+module
+
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mathlib.Topology.Basic
+public import Mathlib.Topology.Compactness.Compact
+public import Mathlib.Order.GaloisConnection.Basic
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Algebra.Order.Archimedean.Real.Hom
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Chu spaces of specifications and the witness-open topology
@@ -34,6 +36,8 @@ capabilities and impossibility theorems:
 * quantitatively, a graded Chu space induces a directed supremum quasimetric obeying the
   directed triangle inequality (`gradedDefect_triangle`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

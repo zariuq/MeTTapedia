@@ -1,6 +1,24 @@
-import Mettapedia.GSLT.Parsing.CanonicalGrammar
-import Mettapedia.OSLF.Framework.GrammarDerives
+module
 
+public import Mettapedia.GSLT.Parsing.CanonicalGrammar
+import all Mettapedia.GSLT.Parsing.CanonicalGrammar
+public import Mettapedia.OSLF.Framework.GrammarDerives
+import all Mettapedia.OSLF.Framework.GrammarDerives
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
 /-!
 # Authored grammar rows as a lowered grammar
 
@@ -22,6 +40,9 @@ per-text uniqueness certificate of the rows makes the parse the printed term
 is injective on the rows' derivations (`canon_injective_rows`), which then
 derive one text per term (`canon_text_unique_rows`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

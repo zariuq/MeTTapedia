@@ -1,6 +1,15 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingEventPresheaf
-import Mettapedia.OSLF.NativeTypes.Modal.NativeOperationalTransportControls
-import Mettapedia.OSLF.NativeTypes.Generation.BindingSemanticAdmissionControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingEventPresheaf
+public meta import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingEventPresheaf
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeOperationalTransportControls
+public meta import Mettapedia.OSLF.NativeTypes.Modal.NativeOperationalTransportControls
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingSemanticAdmissionControls
+public meta import Mettapedia.OSLF.NativeTypes.Generation.BindingSemanticAdmissionControls
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedBindingLanguage
+public meta import Mettapedia.OSLF.NativeTypes.Generation.CurriedBindingLanguage
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingEventAction
+public meta import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingEventAction
 
 /-!
 # Original binder receipts through the common native program carrier
@@ -10,6 +19,9 @@ constructor printer, intrinsic substitution and operational event action.
 The controls execute an open beta step and a recursive step under a binder,
 then inspect the transported complete receipts through the certified checker.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Hosting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Hosting
 
 /-!
 # A weak correspondence along a functional bisimulation of its source
@@ -17,6 +19,9 @@ the same target when it is the first source read through a functional bisimulati
 * Positive example: the identity relation (`SourceBisimulation.refl`). Negative example: a relation that forgets a
   step of `inner` is no bisimulation (`not_forth_of_forgotten_step`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

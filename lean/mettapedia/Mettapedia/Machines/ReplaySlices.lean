@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
+module
+
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
 
 /-!
 # Composition of independently checked execution slices
@@ -7,6 +9,8 @@ A completed prefix certificate may be opaque. Composition needs only its
 actual exhaustion frontier and the suffix certificate, preserving prior
 events and every terminal disposition. It does not restart the prefix.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

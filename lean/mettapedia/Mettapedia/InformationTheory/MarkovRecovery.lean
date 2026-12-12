@@ -1,5 +1,7 @@
-import Mettapedia.InformationTheory.FiniteRecovery
-import Mettapedia.ProbabilityTheory.BayesianInference.Basic
+module
+
+public import Mettapedia.InformationTheory.FiniteRecovery
+public import Mettapedia.ProbabilityTheory.BayesianInference.Basic
 
 /-!
 # Markov projection as reference-conditioned recovery
@@ -13,6 +15,8 @@ PLN deduction with the same recovery operation used for belief compression.
 The construction includes zero marginal masses; support is derived from the
 actual joint law rather than postulated for positive cells only.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

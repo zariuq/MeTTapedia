@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ActualSwitchedHistoryBitVecBudgetObstruction
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedHistoryBitVecBudgetObstruction
 
 /-!
 # PNP `Kpoly` coverage anchors: switched-history wrappers
 
 Actual switched-history exact-visible and clocked-wrapper full-width interval obstructions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

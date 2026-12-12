@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.LiteralQuerySource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedCaseSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.LiteralQuerySource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedCaseSource
 
 /-!
 # Captured, effectful query bodies in retained source frames
@@ -15,6 +17,9 @@ rows or inconsistent captured frames request reference service at the same
 invocation, with its world and continuation intact. Native source-loading,
 open-fact freshening and host servicing of those requests remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

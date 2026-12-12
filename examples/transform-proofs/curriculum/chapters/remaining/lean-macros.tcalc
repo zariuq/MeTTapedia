@@ -1,0 +1,9 @@
+(rule product-zero (read (product-at 0 $n 0)) (make (product 0 $n 0)))
+(rule product-step (read (product-at $k1 $n $y) (product $k $n $x))
+ (check (< $k $k1) (<= $k1 (+ $k 1)) (<= $y (+ $x $n)) (<= (+ $x $n) $y))
+ (make (product $k1 $n $y)))
+(rule multiply-literal
+ (read (macro-body $sym multiply $k) (macro-call $id $sym $n $answer) (product $k $n $answer))
+ (make (expanded $id $sym $n $answer)))
+(rule elaborate-literal
+ (read (literal-body $sym $n) (literal-call $id $sym $n)) (make (literal-readback $id $sym $n)))

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.GSLT
-import Mettapedia.GSLT.Distinction.CausalGluing
+module
+
+public import Mettapedia.GSLT.Core.GSLT
+public import Mettapedia.GSLT.Distinction.CausalGluing
 
 /-!
 # Queryable revision theories
@@ -17,6 +19,8 @@ The event relation is intentionally relational rather than a fixed strategy.
 small common interface for world-model revision, reflective-space updates,
 and later certified parallel realizations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.QueryRevision
 

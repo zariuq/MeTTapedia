@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EquationStore
-import Mettapedia.OSLF.Syntax.ContextualFamilyObservations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EquationStore
+public import Mettapedia.OSLF.Syntax.ContextualFamilyObservations
 
 /-!
 # A common equation carrier for all contextual term indices
@@ -9,6 +11,8 @@ under different binder prefixes. Its substitution action is contextual
 instantiation on the existing binding terms. Equality reflects the complete
 metadata, so incompatible context or sort tags cannot be silently identified.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

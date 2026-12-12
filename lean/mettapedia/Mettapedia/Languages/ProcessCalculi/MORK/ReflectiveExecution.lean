@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ProofRelevantGSLT
-import Mettapedia.Languages.ProcessCalculi.MORK.GSLTSemantics
+module
+
+public import Mettapedia.GSLT.Core.ProofRelevantGSLT
+public import Mettapedia.Languages.ProcessCalculi.MORK.GSLTSemantics
 
 /-!
 # Reflective MM2 execution
@@ -25,6 +27,9 @@ variables, so a later pattern that meets them unifies with them
 an output variable that the input does not bind, as a fresh variable, where this
 module fails closed.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 
@@ -1441,20 +1446,20 @@ theorem no_reflective_event_of_no_supported
 
 /-! ## Positive and negative controls -/
 
-private def capturedPattern : Atom :=
+def capturedPattern : Atom :=
   .expression
     [.symbol ",", .expression [.symbol "task", .var "inner"]]
 
-private def capturedTemplate : Atom :=
+def capturedTemplate : Atom :=
   .expression
     [.symbol "O",
       .expression [.symbol "+",
         .expression [.symbol "done", .var "inner"]]]
 
-private def captureSubstitution : Subst :=
+def captureSubstitution : Subst :=
   [("patterns", capturedPattern), ("templates", capturedTemplate)]
 
-private def stagedExecTemplate : Atom :=
+def stagedExecTemplate : Atom :=
   .expression
     [.symbol "exec", .expression [.symbol "1", .symbol "next"],
       .var "patterns", .var "templates"]

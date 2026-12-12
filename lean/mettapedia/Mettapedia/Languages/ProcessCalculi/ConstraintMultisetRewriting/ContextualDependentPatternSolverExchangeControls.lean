@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternSolverControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternSolverControls
 
 /-!
 # Exchange so that the right metavariable is solved
@@ -8,6 +10,9 @@ does not mention `F`. The store `λ x y. F y x ≐ λ x y. Id T x y` constrains 
 solver exchanges `H` and `F` and solves `F` with a principal answer; without the exchange the
 pattern rule finds no pattern for the newest metavariable and the run is stuck.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

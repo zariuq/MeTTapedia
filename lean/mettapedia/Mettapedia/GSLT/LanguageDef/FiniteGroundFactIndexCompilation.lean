@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.Composition
-import Mettapedia.GSLT.LanguageDef.RigidCoordinateIndexCompilation
+module
+
+public import Mettapedia.GSLT.Core.Composition
+public import Mettapedia.GSLT.LanguageDef.RigidCoordinateIndexCompilation
 
 /-!
 # Certified rigid indexing for finite ground fact providers
@@ -16,6 +18,8 @@ fact: an accepted row is a ground instance of the query coordinate.  The main
 theorem preserves exact row order and occurrence multiplicity.  An open query
 has no rigid key and deliberately falls back to the complete source bag.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.FiniteGroundFactIndexCompilation
 

@@ -1,5 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeRetainedEventPersistence
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeResourceWaveControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeRetainedEventPersistence
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeResourceWaveControls
+-- Kernel evaluation in this file needs these core bodies (string order and rendering, numeral bit operations), which their modules keep private.
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.Repr
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Defs
 
 /-!
 # Independent execution and contested authority
@@ -11,6 +20,8 @@ candidate and an actual two-firing path. In the competing configuration, the
 single purse is consumed and neither the retained frame nor the actual
 successor can authorize another firing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

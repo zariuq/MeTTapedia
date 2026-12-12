@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.FramedMachines
-import Mettapedia.Languages.MeTTa.HE.RecursiveExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep.FramedMachines
+public import Mettapedia.Languages.MeTTa.HE.RecursiveExecution
 
 /-!
 # HE's retained-control machine on the step
@@ -66,6 +68,9 @@ interface relation `HE.HESmallStep` and the LeaTTa-based state-free machine are 
 are not covered here; the LeaTTa package is not on the default build path.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 noncomputable section
@@ -102,7 +107,7 @@ theorem localStep_framed {admission : ArgumentService} {space : Space}
       ∀ base', LocalStepWith admission space dispatch lookup policy (c, pop ++ base')
         (c', push ++ base') := by
   cases step
-  case delivered => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.delivered; all_goals assumption⟩
+  case delivered => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.delivered; assumption⟩
   case cast => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.cast; all_goals assumption⟩
   case atomTuple => exact ⟨[], [_, _], _, rfl, rfl, fun _ => by apply LocalStepWith.atomTuple; all_goals assumption⟩
   case atomFunction => exact ⟨[], [_], _, rfl, rfl, fun _ => by apply LocalStepWith.atomFunction; all_goals assumption⟩
@@ -112,37 +117,37 @@ theorem localStep_framed {admission : ArgumentService} {space : Space}
   case tupleSingleton => exact ⟨[], [_], _, rfl, rfl, fun _ => by apply LocalStepWith.tupleSingleton⟩
   case tupleCons => exact ⟨[], [_], _, rfl, rfl, fun _ => by apply LocalStepWith.tupleCons⟩
   case branchesNil => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.branchesNil⟩
-  case branchesStopped => exact ⟨[], [_], _, rfl, rfl, fun _ => by apply LocalStepWith.branchesStopped; all_goals assumption⟩
-  case branchesContinue => exact ⟨[], [_, _], _, rfl, rfl, fun _ => by apply LocalStepWith.branchesContinue; all_goals assumption⟩
+  case branchesStopped => exact ⟨[], [_], _, rfl, rfl, fun _ => by apply LocalStepWith.branchesStopped; assumption⟩
+  case branchesContinue => exact ⟨[], [_, _], _, rfl, rfl, fun _ => by apply LocalStepWith.branchesContinue; assumption⟩
   case argumentsNil => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.argumentsNil⟩
   case argumentsCons => exact ⟨[], [_], _, rfl, rfl, fun _ => by apply LocalStepWith.argumentsCons⟩
   case argumentBranchesNil => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.argumentBranchesNil⟩
-  case argumentBranchesStopped => exact ⟨[], [_], _, rfl, rfl, fun _ => by apply LocalStepWith.argumentBranchesStopped; all_goals assumption⟩
-  case argumentBranchesContinue => exact ⟨[], [_, _], _, rfl, rfl, fun _ => by apply LocalStepWith.argumentBranchesContinue; all_goals assumption⟩
-  case functionStart => exact ⟨[], [_], _, rfl, rfl, fun _ => by apply LocalStepWith.functionStart; all_goals assumption⟩
+  case argumentBranchesStopped => exact ⟨[], [_], _, rfl, rfl, fun _ => by apply LocalStepWith.argumentBranchesStopped; assumption⟩
+  case argumentBranchesContinue => exact ⟨[], [_, _], _, rfl, rfl, fun _ => by apply LocalStepWith.argumentBranchesContinue; assumption⟩
+  case functionStart => exact ⟨[], [_], _, rfl, rfl, fun _ => by apply LocalStepWith.functionStart; assumption⟩
   case functionBranchesNil => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.functionBranchesNil⟩
-  case functionBranchesStopped => exact ⟨[], [_], _, rfl, rfl, fun _ => by apply LocalStepWith.functionBranchesStopped; all_goals assumption⟩
-  case functionBranchesContinue => exact ⟨[], [_, _], _, rfl, rfl, fun _ => by apply LocalStepWith.functionBranchesContinue; all_goals assumption⟩
+  case functionBranchesStopped => exact ⟨[], [_], _, rfl, rfl, fun _ => by apply LocalStepWith.functionBranchesStopped; assumption⟩
+  case functionBranchesContinue => exact ⟨[], [_, _], _, rfl, rfl, fun _ => by apply LocalStepWith.functionBranchesContinue; assumption⟩
   case invocationsNil => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.invocationsNil⟩
   case invocationsCons => exact ⟨[], [_, _], _, rfl, rfl, fun _ => by apply LocalStepWith.invocationsCons⟩
   case callsNil => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.callsNil⟩
   case callsCons => exact ⟨[], [_], _, rfl, rfl, fun _ => by apply LocalStepWith.callsCons⟩
-  case callError => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.callError; all_goals assumption⟩
+  case callError => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.callError; assumption⟩
   case callEmbedded => exact ⟨[], [_], _, rfl, rfl, fun _ => by apply LocalStepWith.callEmbedded; all_goals assumption⟩
   case callAbsent => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.callAbsent; all_goals assumption⟩
   case callEquations => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.callEquations; all_goals assumption⟩
   case equationsNil => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.equationsNil⟩
   case equationsCons => exact ⟨[], [_, _], _, rfl, rfl, fun _ => by apply LocalStepWith.equationsCons; all_goals assumption⟩
-  case returnRefused => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.returnRefused; all_goals assumption⟩
-  case returnStopped => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.returnStopped; all_goals assumption⟩
+  case returnRefused => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.returnRefused; assumption⟩
+  case returnStopped => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.returnStopped; assumption⟩
   case returnEvaluate => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.returnEvaluate; all_goals assumption⟩
-  case minimalData => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.minimalData; all_goals assumption⟩
+  case minimalData => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.minimalData; assumption⟩
   case minimalEval => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.minimalEval⟩
   case minimalEvalc => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.minimalEvalc; all_goals assumption⟩
   case minimalChain => exact ⟨[], [_], _, rfl, rfl, fun _ => by apply LocalStepWith.minimalChain⟩
   case minimalUnifyYes => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.minimalUnifyYes; all_goals assumption⟩
-  case minimalUnifyNo => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.minimalUnifyNo; all_goals assumption⟩
-  case minimalUnifyBadArity => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.minimalUnifyBadArity; all_goals assumption⟩
+  case minimalUnifyNo => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.minimalUnifyNo; assumption⟩
+  case minimalUnifyBadArity => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.minimalUnifyBadArity; assumption⟩
   case minimalConsAtom => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.minimalConsAtom⟩
   case minimalDeconsAtom => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.minimalDeconsAtom⟩
   case minimalFunction => exact ⟨[], [_], _, rfl, rfl, fun _ => by apply LocalStepWith.minimalFunction; all_goals assumption⟩
@@ -155,20 +160,20 @@ theorem localStep_framed {admission : ArgumentService} {space : Space}
   case invocationEquationsNil => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.invocationEquationsNil⟩
   case invocationEquationsCons => exact ⟨[], [_], _, rfl, rfl, fun _ => by apply LocalStepWith.invocationEquationsCons; all_goals assumption⟩
   case boundaryChain => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.boundaryChain⟩
-  case boundaryBodyTerminal => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.boundaryBodyTerminal; all_goals assumption⟩
-  case boundaryBodyResume => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.boundaryBodyResume; all_goals assumption⟩
+  case boundaryBodyTerminal => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.boundaryBodyTerminal; assumption⟩
+  case boundaryBodyResume => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.boundaryBodyResume; assumption⟩
   case boundaryFunctionReturn => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.boundaryFunctionReturn⟩
-  case boundaryFunctionNoReturn => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.boundaryFunctionNoReturn; all_goals assumption⟩
-  case boundaryProducerRaw => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.boundaryProducerRaw; all_goals assumption⟩
-  case boundaryProducerFunction => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.boundaryProducerFunction; all_goals assumption⟩
+  case boundaryFunctionNoReturn => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.boundaryFunctionNoReturn; assumption⟩
+  case boundaryProducerRaw => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.boundaryProducerRaw; assumption⟩
+  case boundaryProducerFunction => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.boundaryProducerFunction; assumption⟩
   case boundaryReturned => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.boundaryReturned⟩
   case boundaryBatchNil => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.boundaryBatchNil⟩
   case boundaryBatchCons => exact ⟨[], [_], _, rfl, rfl, fun _ => by apply LocalStepWith.boundaryBatchCons⟩
   case boundaryNativeEmittedRaw => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.boundaryNativeEmittedRaw⟩
   case boundaryNativeEmittedReturn => exact ⟨[], [_], _, rfl, rfl, fun _ => by apply LocalStepWith.boundaryNativeEmittedReturn⟩
   case boundaryNativeCompletedRaw => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.boundaryNativeCompletedRaw⟩
-  case boundaryNativeCompletedReturn => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.boundaryNativeCompletedReturn; all_goals assumption⟩
-  case publish => exact ⟨[_], [], _, rfl, rfl, fun _ => by apply LocalStepWith.publish; all_goals assumption⟩
+  case boundaryNativeCompletedReturn => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.boundaryNativeCompletedReturn; assumption⟩
+  case publish => exact ⟨[_], [], _, rfl, rfl, fun _ => by apply LocalStepWith.publish; assumption⟩
   case singleton => exact ⟨[_], [], _, rfl, rfl, fun _ => by apply LocalStepWith.singleton⟩
   case branches => exact ⟨[_], [], _, rfl, rfl, fun _ => by apply LocalStepWith.branches⟩
   case tupleTail => exact ⟨[_], [], _, rfl, rfl, fun _ => by apply LocalStepWith.tupleTail⟩
@@ -181,7 +186,7 @@ theorem localStep_framed {admission : ArgumentService} {space : Space}
   case calls => exact ⟨[_], [], _, rfl, rfl, fun _ => by apply LocalStepWith.calls⟩
   case append => exact ⟨[_], [_], _, rfl, rfl, fun _ => by apply LocalStepWith.append⟩
   case prepend => exact ⟨[_], [], _, rfl, rfl, fun _ => by apply LocalStepWith.prepend⟩
-  case contextStep => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.contextStep; all_goals assumption⟩
+  case contextStep => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.contextStep; assumption⟩
   case contextReturn => exact ⟨[], [], _, rfl, rfl, fun _ => by apply LocalStepWith.contextReturn⟩
 
 /-- The `core` case of the world machine: an ordinary transition under the reached view. -/
@@ -229,12 +234,12 @@ theorem worldLocalStep_framed {admission : ArgumentService} {Context World : Typ
   case offersDiagnostic => exact ⟨[], [_], _, rfl, rfl, fun _ => .offersDiagnostic⟩
   case offersInvoke => exact ⟨[], [_], _, rfl, rfl, fun _ => .offersInvoke⟩
   case offersTuple => exact ⟨[], [_,_], _, rfl, rfl, fun _ => .offersTuple⟩
-  case context => exact ⟨[], [], _, rfl, rfl, fun _ => by apply WorldLocalStepWith.context; all_goals assumption⟩
+  case context => exact ⟨[], [], _, rfl, rfl, fun _ => by apply WorldLocalStepWith.context; assumption⟩
   case contextReturn => exact ⟨[], [], _, rfl, rfl, fun _ => by apply WorldLocalStepWith.contextReturn⟩
   case evalc => exact ⟨[], [], _, rfl, rfl, fun _ => by apply WorldLocalStepWith.evalc⟩
   case metta => exact ⟨[], [], _, rfl, rfl, fun _ => by apply WorldLocalStepWith.metta⟩
   case contextSpace => exact ⟨[], [], _, rfl, rfl, fun _ => by apply WorldLocalStepWith.contextSpace⟩
-  case native => exact ⟨[], [], _, rfl, rfl, fun _ => by apply WorldLocalStepWith.native; all_goals assumption⟩
+  case native => exact ⟨[], [], _, rfl, rfl, fun _ => by apply WorldLocalStepWith.native; assumption⟩
   case callGroundedDone => exact ⟨[], [], _, rfl, rfl, fun _ => by apply WorldLocalStepWith.callGroundedDone; all_goals assumption⟩
   case callGroundedResume => exact ⟨[], [], _, rfl, rfl, fun _ => by apply WorldLocalStepWith.callGroundedResume; all_goals assumption⟩
   case invocationGroundedDone => exact ⟨[], [], _, rfl, rfl, fun _ => by apply WorldLocalStepWith.invocationGroundedDone; all_goals assumption⟩

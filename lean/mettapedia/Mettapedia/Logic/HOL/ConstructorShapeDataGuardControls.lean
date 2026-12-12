@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ConstructorShapeDataGuard
-import Mettapedia.Logic.HOL.ConstructorDataPredicateProgramsControls
+module
+
+public import Mettapedia.Logic.HOL.ConstructorShapeDataGuard
+public import Mettapedia.Logic.HOL.ConstructorDataPredicateProgramsControls
 
 /-!
 # Complete shape elimination with a proper row-condition implication
@@ -9,6 +11,9 @@ tags. The first source row requires its first field and the negation of its
 second field; the target retains the first requirement. The second row is
 forbidden. The retained bridge acts on the original beta-wrapped payload.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

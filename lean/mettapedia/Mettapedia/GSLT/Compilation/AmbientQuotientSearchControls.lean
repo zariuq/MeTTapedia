@@ -1,9 +1,44 @@
-import Mettapedia.GSLT.Compilation.AmbientQuotientSearchReactions
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientNuControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientCommControls
-import Mettapedia.GSLT.Corpus.AmbientNu
-import Mettapedia.GSLT.Corpus.AmbientComm
+module
+
+public import Mettapedia.GSLT.Compilation.AmbientQuotientSearchReactions
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientNuControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientCommControls
+public import Mettapedia.GSLT.Corpus.AmbientNu
+public import Mettapedia.GSLT.Corpus.AmbientComm
+
+import all Mettapedia.GSLT.Compilation.AmbientQuotientSearchReactions
+import all Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientNuControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientCommControls
+import all Mettapedia.GSLT.Corpus.AmbientNu
+import all Mettapedia.GSLT.Corpus.AmbientComm
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! # Ambient quotient-search controls
 
@@ -33,9 +68,9 @@ theorem both_declare_boundary :
       "ScopeExtrusion@0" ∈ Corpus.ambientNu.equations.map Equation.name ∧
       "ScopeExtrusion@0" ∈ Corpus.ambientComm.equations.map Equation.name := by decide +kernel
 
-private def core (L : LanguageDef) := L.toCore.toOption.map (·.language)
+def core (L : LanguageDef) := L.toCore.toOption.map (·.language)
 
-private def moduleIdentifiers (L : LanguageDef) : LanguageDef :=
+def moduleIdentifiers (L : LanguageDef) : LanguageDef :=
   { L with
     name := L.name ++ "." ++ L.name
     equations := L.equations.map fun (e : Equation) => {e with name := e.name ++ "@0"}}
@@ -174,3 +209,5 @@ theorem typed_channels :
       [capStart] 1 0 .name capStart = [] := by decide +kernel
 
 end Mettapedia.GSLT.Compilation.AmbientQuotientSearch.Controls
+
+end

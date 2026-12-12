@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSerializationRuntime
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationSerializationRuntime
 
 /-!
 # Parser readback throughout actual finite executions
@@ -10,6 +12,9 @@ uses the original parser with the original external location index, comparing
 the complete normalized raw component multiset rather than quotation-erasing
 or receipt-only observations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

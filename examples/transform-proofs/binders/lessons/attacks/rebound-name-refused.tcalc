@@ -1,0 +1,13 @@
+; A name of a derivation inside the one inducted on, given again to something that is not. Refused.
+; (Theory languages/stlc-bool.tcalc.)
+(theorem mk-v ((v (value $v)))
+  (step (app (app (test tru $v $v) $v) $v) (app (app $v $v) $v))
+  (ST_App1 (ST_App1 (ST_TestTru))))
+(theorem mk-s ((s (step $a $b)))
+  (step (app (app (test tru $a $a) $a) $a) (app (app $a $a) $a))
+  (ST_App1 (ST_App1 (ST_TestTru))))
+(theorem on-hyp-shadow-false ((s (step (app $f $e) $u))) (eq bool (arrow bool bool))
+  (induct s
+    (ST_AppAbs (v) (invert (mk-v v) (v) (invert (ih v) () nope)))
+    (ST_App1 (s1) (invert (mk-s s1) (s1) (invert (ih s1) () nope)))
+    (ST_App2 (v s2) (invert (mk-v v) (v) (invert (ih v) () nope)))))

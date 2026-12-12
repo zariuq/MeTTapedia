@@ -1,7 +1,32 @@
-import Mettapedia.GSLT.Compilation.EvaluationCaptureControls
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationCaptureControls
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+-- Kernel evaluation in this file needs these upstream bodies (found by the hidden-body walk).
+import all Init.Data.Iterators.Basic
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Repr
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Defs
+import all Init.Data.String.FindPos
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Search
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.WFExtrinsicFix
+-- decide_cbv of String.startsWith reaches memcmpSlice/memcmpStr
+import all Init.Data.String.Pattern.Basic
+-- decide_cbv of numeric-literal reading reaches String.Slice.copy/foldl
+import all Init.Data.String.Basic
+import all Init.Data.String.Iterate
+-- decide_cbv compares Except results through the derived DecidableEq Except instance
+import all Batteries.Data.Except
 
 /-! # Kernel admission of the public beta program in both evaluation orders -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAddressedClauses.CaptureControls
 open Mettapedia.OSLF.MeTTaIL.Syntax

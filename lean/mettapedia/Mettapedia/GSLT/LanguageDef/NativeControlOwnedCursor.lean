@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.NativeControlBoundedCursor
-import Mettapedia.GSLT.LanguageDef.NativeControlTwoStackCut
-import Mettapedia.GSLT.LanguageDef.NativeControlOwnedCollection
-import Mettapedia.Machines.Cursor.OwnedLifecycle
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeControlBoundedCursor
+public import Mettapedia.GSLT.LanguageDef.NativeControlTwoStackCut
+public import Mettapedia.GSLT.LanguageDef.NativeControlOwnedCollection
+public import Mettapedia.Machines.Cursor.OwnedLifecycle
 
 /-!
 # Bounded observation, scoped cancellation, and answer ownership
@@ -24,6 +26,9 @@ Generic heap payloads may represent higher-order closures. Raised exceptions,
 effectful finalizers and concurrent mutation require additional transitions;
 they are not encoded as ordinary answer values here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

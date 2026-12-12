@@ -1,5 +1,7 @@
-import Mettapedia.Logic.WorldModel.Algorithmic
-import Mettapedia.Logic.WorldModel.OpenEnded
+module
+
+public import Mettapedia.Logic.WorldModel.Algorithmic
+public import Mettapedia.Logic.WorldModel.OpenEnded
 
 /-!
 # Uniform algorithmic features of open-ended worlds
@@ -13,6 +15,8 @@ This is stronger than asserting an unrelated compression witness at every
 stage.  It also exposes an unavoidable resource law: unbounded residual
 descriptions force unbounded source observations under strict compression.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.WorldModel.OpenEndedAlgorithmic
 

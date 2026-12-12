@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.Amplitude.TransferOperator
+module
+
+public import Mettapedia.GSLT.Amplitude.TransferOperator
+
+@[expose] public section
 
 /-!
 # Absorption, and halt tagging
@@ -310,3 +314,5 @@ theorem absorption_repaired :
 end Control
 
 end Mettapedia.GSLT.Amplitude
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Weakening
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Weakening
 
 /-!
 # Neutral terms are reducible
@@ -10,6 +12,8 @@ argument is again neutral, and at a pair type so are its projections, so these
 cases recurse on the codomain. At a universe a neutral term is a neutral type,
 reducible at the lower level.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

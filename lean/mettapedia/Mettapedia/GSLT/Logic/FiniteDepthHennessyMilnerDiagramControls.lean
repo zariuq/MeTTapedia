@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.FiniteDepthHennessyMilnerDiagram
+module
+
+public import Mettapedia.GSLT.Logic.FiniteDepthHennessyMilnerDiagram
 
 /-!
 # Genuine observation refinement and dependent witness controls
@@ -8,6 +10,8 @@ depth one. Restriction identifies their depth-zero classes and therefore
 has no inverse recovering every deeper class. A nonconstant family over
 the atomic reading retains a supplied certificate at every greater depth.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

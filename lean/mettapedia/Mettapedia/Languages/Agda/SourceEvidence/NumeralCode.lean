@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.SourceEvidence.RawCode
+module
+
+public import Mettapedia.Languages.Agda.SourceEvidence.RawCode
 
 /-!
 A direct constructive numeral encoding of finite binary codes. Diagonal
@@ -7,6 +9,8 @@ natural-number induction and checked arithmetic; no choice-based pairing
 bijection or generic Encodable derivation is used. This reference codec makes
 no efficiency claim about numeral search or large serialized trees.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceEvidence.Codec.Numeral
 

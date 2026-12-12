@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Eliminators
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Eliminators
 
 /-!
 # Laws of the interpretation of annotated terms
@@ -46,6 +48,8 @@ at every argument (`app_cinterp_lam`), and the projections onto the interpretati
 of `Π A B` and `Σ A B` decompose along `A` and `B` (`projT_cinterp_pi`,
 `projT_cinterp_sigma`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

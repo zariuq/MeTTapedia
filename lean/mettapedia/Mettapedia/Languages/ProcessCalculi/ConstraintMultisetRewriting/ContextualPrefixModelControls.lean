@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixPrincipals
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardSemantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixPrincipals
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardSemantics
 
 /-!
 # Unused future scopes add names, not their later caller constraints
@@ -8,6 +10,8 @@ A prefix model extends even when its original closed term sort is empty.
 Adding an unused higher-arity declaration does not equate two caller names;
 a later tell can equate them only in the later equation problem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

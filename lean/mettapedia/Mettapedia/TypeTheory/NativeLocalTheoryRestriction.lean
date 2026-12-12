@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.ContextualLocalUniversesMorphism
-import Mettapedia.TypeTheory.NativeLocalTypeDecoding
-import Mettapedia.TypeTheory.DisplayedPresheafLogicalActionCoherence
-import Mettapedia.TypeTheory.DisplayedPresheafTheoryRestrictionIso
-import Mettapedia.TypeTheory.DisplayedPresheafTheoryCwf
+module
+
+public import Mettapedia.TypeTheory.ContextualLocalUniversesMorphism
+public import Mettapedia.TypeTheory.NativeLocalTypeDecoding
+public import Mettapedia.TypeTheory.DisplayedPresheafLogicalActionCoherence
+public import Mettapedia.TypeTheory.DisplayedPresheafTheoryRestrictionIso
+public import Mettapedia.TypeTheory.DisplayedPresheafTheoryCwf
 
 /-!
 # Theory restriction of native local family presentations
@@ -16,6 +18,9 @@ is invertible only under the existing future-argument coverage condition.
 The comparison below applies the chosen native right-Kan product, rather
 than defining a second interpretation of dependent functions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

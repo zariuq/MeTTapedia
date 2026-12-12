@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
+module
+
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
 
 /-!
 # Constructors for binder-free first-order calculus declarations
@@ -6,6 +8,9 @@ import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
 These helpers build existing grammar and rule records. They add no semantic
 laws or admission bypass: validation and interpretation remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

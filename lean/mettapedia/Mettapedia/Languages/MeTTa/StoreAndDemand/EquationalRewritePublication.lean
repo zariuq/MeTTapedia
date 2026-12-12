@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.StoreAndDemand.MatchRewritePublication
-import Mettapedia.GSLT.Equations.OccurrenceChoices
-import Mathlib.Data.List.Dedup
+module
+
+public import Mettapedia.Languages.MeTTa.StoreAndDemand.MatchRewritePublication
+public import Mettapedia.GSLT.Equations.OccurrenceChoices
+public import Mathlib.Data.List.Dedup
 
 /-! # Coalesce raw replacements before ordered publication
 
@@ -11,6 +13,9 @@ replacement values, not the original witness multiplicities. Coalescing
 *inside* each occurrence's fibre does not coalesce equal stored rows.
 Nothing is equated by a mutable equation view when testing this agreement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

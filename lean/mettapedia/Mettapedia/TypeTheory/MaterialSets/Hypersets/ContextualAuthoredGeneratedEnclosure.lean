@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualAuthoredGeneratedFamilies
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualFamilyEnlargement
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualAuthoredGeneratedFamilies
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualFamilyEnlargement
 
 /-!
 # Constructed enclosures of authored generated families
@@ -15,6 +17,9 @@ these carriers. The complete native sections are decoded at every enlarged
 bound. Neither present carrier equality nor membership in the enclosure
 recovers a formation recipe.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

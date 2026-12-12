@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationInterpretation
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorExtension
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationInterpretation
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorExtension
 
 /-!
 # Coherent classification of the actual equation extension
@@ -14,6 +16,8 @@ The complete original diagram is recovered by restriction. No arbitrary
 natural transformation is declared to preserve function structure, and no
 model-category equivalence is inferred from object recovery.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkContracts
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnOperations
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaMarkedTyped
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkContracts
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnOperations
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaMarkedTyped
 
 /-!
 # Typed operations discharge the deterministic mark-update contracts
@@ -10,6 +12,9 @@ selected position; argument progress does not. An owned callee return pops
 the position, while the selected return retires it. Actual guard semantics
 remain those of the existing operation and its result-boundary theorems.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

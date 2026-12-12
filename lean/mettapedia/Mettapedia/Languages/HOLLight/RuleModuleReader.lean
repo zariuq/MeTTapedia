@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.RuleModuleComponents
+module
+
+public import Mettapedia.Languages.HOLLight.RuleModuleComponents
 
 /-!
 # The bindings of the HOLR stream reader
@@ -88,6 +90,8 @@ What the models leave out.
 * The compiled rules of the other judgments are not modelled here; the view theorems are what they
   rely on.  A refusal (`none`, except for `bnPred`) stops the run; it is never an answer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

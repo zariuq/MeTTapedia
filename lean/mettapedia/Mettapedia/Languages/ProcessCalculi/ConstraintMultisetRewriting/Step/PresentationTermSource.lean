@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationSourceRecovery
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationSourceRecovery
 
 /-! # Unique scalar readback of terms in the composed transform grammar -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

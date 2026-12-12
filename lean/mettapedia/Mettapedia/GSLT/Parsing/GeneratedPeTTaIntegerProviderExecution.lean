@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaGroundExecution
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaIntegerProviderBridge
-import Mettapedia.GSLT.Parsing.GeneratedPeTTaNativeTypeBinding
+module
+
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaGroundExecution
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaIntegerProviderBridge
+public import Mettapedia.GSLT.Parsing.GeneratedPeTTaNativeTypeBinding
 
 /-!
 # Executing the four actual generated Integer provider bodies
@@ -11,6 +13,9 @@ the resulting complete answer lists agree with independent source evaluation.
 This is body execution at the declared Integer environment, not whole-program
 dispatch, fixed-width C arithmetic or an installed-runtime adequacy theorem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.GeneratedPeTTaIntegerProviderExecution
 

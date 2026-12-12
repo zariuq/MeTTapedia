@@ -1,4 +1,35 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeListProofInputs
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeListProofInputs
+
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeListProofInputs
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeListProofInputs
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Applying the retained native fusion proof to predicate witnesses
@@ -62,7 +93,7 @@ theorem listType_native (element : Tower.Tm 0) :
 
 theorem mapped_native (element : Tower.Tm 0) (f xs : Tower.Tm n) :
     mapped element f xs = IntrinsicNativeListMapComputation.applyMap
-      (liftClosed element) (liftClosed element) f xs := rfl
+      (liftClosed element) (liftClosed element) f xs := by rfl
 
 theorem subst_lifted (sigma : Sub Tower.Head n m) (term : Tower.Tm 0) :
     subst sigma (liftClosed term) = liftClosed term := by
@@ -422,3 +453,5 @@ theorem predicate_result_not_decoder (element : Tower.Tm 0) (predicate : Fin n)
 
 end HOLNativeListProofConsumption
 end Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased
+
+end

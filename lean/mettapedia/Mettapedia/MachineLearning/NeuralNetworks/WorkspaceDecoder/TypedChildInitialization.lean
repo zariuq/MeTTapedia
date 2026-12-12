@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.FixedAddressFrontier
-import Mathlib.Analysis.SpecialFunctions.Artanh
-import Mathlib.Analysis.SpecialFunctions.Sigmoid
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.FixedAddressFrontier
+public import Mathlib.Analysis.SpecialFunctions.Artanh
+public import Mathlib.Analysis.SpecialFunctions.Sigmoid
 
 /-!
 # Typed child initialization for fixed-address carriers
@@ -18,6 +20,8 @@ composes them with the fixed-address transition.  A source checker separately
 pins the Python calls, clamps, heads, activations, and masks.  No binary32
 activation, trained-parameter, or full-decoder equivalence is claimed here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

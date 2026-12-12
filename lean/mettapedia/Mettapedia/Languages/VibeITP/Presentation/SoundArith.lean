@@ -1,5 +1,7 @@
-import Mettapedia.Languages.VibeITP.Presentation.Meaning
-import Mettapedia.Languages.VibeITP.Presentation.RuleShapes
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.Meaning
+public import Mettapedia.Languages.VibeITP.Presentation.RuleShapes
 
 /-!
 # Vibe-ITP presentation: soundness of the arithmetic and list rules
@@ -7,6 +9,9 @@ import Mettapedia.Languages.VibeITP.Presentation.RuleShapes
 Each lemma states that one rule preserves `Meaning`: if its premises hold,
 so does its conclusion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

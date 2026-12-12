@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.PostponingFragments
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.PostponingFragments
 
 /-!
 # Postponing classes of the tree's families, at one joint budget
@@ -27,6 +29,9 @@ is read by some rule of the family, or holds only at stores without a principal 
 here; the rows of the pattern rules (`patternLeft`, `patternRight`, `sameUnknown`, `twoUnknowns`) need the inversion,
 pruning, intersection and narrowing of `MillerSolver` and `CodomainNarrowing` as rules of the family.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

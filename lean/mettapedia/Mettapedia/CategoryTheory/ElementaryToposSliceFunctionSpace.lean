@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.ElementaryToposPartialMapAction
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposPartialMapAction
 
 /-!
 # Fibrewise function objects from partial maps
@@ -9,6 +11,8 @@ value to the base gives exactly the partial map with the specified source
 fibre as domain. It therefore enforces both domain totality and the base
 equation. Evaluation is recovered through the partial-map classifier.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

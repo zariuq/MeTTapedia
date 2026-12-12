@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedInstrumentCongruenceLogic
-import Mathlib.Data.Fintype.Order
+module
+
+public import Mettapedia.OSLF.Framework.SortedInstrumentCongruenceLogic
+public import Mathlib.Data.Fintype.Order
 
 /-!
 # Control: finite conjunctions need finite branching
@@ -16,6 +18,8 @@ adequacy theorem makes sound, separates them. Consequently the authored
 steps do not branch finitely, and the finite-conjunction characterization
 cannot be stated without its branching hypothesis.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

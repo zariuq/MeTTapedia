@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.Protocol
+module
+
+public import Mettapedia.Machines.Cursor.Protocol
 
 /-!
 # Independent cursor composition
@@ -11,6 +13,8 @@ This construction requires independent state. Aliased cursors, shared mutable
 spaces, and externally visible effects require a joint provider with its own
 laws; independence must not be inferred from the names of operations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

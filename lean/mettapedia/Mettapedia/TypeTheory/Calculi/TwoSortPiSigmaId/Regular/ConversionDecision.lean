@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Normalization
-import Mettapedia.TypeTheory.ConversionDecisionComparison
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.Normalization
+public import Mettapedia.TypeTheory.ConversionDecisionComparison
 
 /-!
 # Exact conversion for a regular two-sort dependent calculus
@@ -28,6 +30,9 @@ type changes when the binder is instantiated.  A negative canary separates
 the ground type from the formation marker, and the usual untyped looping term
 remains outside the normalization domain.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

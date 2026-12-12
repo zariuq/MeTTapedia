@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeEpochCache
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeEntryControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeEpochCache
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeEntryControls
 
 /-! # Publication-history and composed raw-source hit controls -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

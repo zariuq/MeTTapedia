@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.SortedEquationInstance
+module
+
+public import Mettapedia.GSLT.LanguageDef.SortedEquationInstance
 
 /-!
 # A decidable bound on the sorted equation steps
@@ -15,6 +17,9 @@ binder context and sort (`no_contextStep`). When the equations have no premises,
 one of its reducts, the instances of the matches of the orientations against it (`instanceReducts`,
 `reduct_mem_of_instance`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

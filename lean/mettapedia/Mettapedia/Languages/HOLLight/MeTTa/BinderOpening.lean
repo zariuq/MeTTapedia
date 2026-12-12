@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.Representation
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.Representation
 
 /-!
 # Executed opening of a checked positional binder
@@ -9,6 +11,9 @@ Checked input excludes indices beyond the discharged binder, so the source
 decrement branch and the shared canonical operation agree on this fragment.
 Their behavior on malformed open data is not identified.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

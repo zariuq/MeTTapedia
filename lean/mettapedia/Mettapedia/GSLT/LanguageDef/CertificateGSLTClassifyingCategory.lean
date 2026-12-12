@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpen
-import Mathlib.CategoryTheory.Category.Basic
-import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpen
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts
 
 /-!
 # The classifying category of a CertificateGSLT
@@ -27,6 +29,9 @@ derivation vectors (`pair`), and both projection laws hold exactly
 judgments at different positions remain different occurrences, and nothing
 below quotients derivations.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 

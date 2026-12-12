@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.Responsibility
-import Mettapedia.GSLT.Distinction.Constructive.Scale
+module
+
+public import Mettapedia.GSLT.Causality.Responsibility
+public import Mettapedia.GSLT.Distinction.Constructive.Scale
 
 /-!
 # Blame's ratio on the integer scale
@@ -17,6 +19,9 @@ is not a point of any integer scale, because a scale unit is positive.
 uncertain preemption example, has a positive denominator, and the weighted
 singleton of `expect` denotes the same point as the ratio it weights.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

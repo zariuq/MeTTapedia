@@ -1,7 +1,11 @@
-import Mettapedia.Logic.ASP.Watches
-import Mettapedia.Logic.ASP.SourcePointers
-import Mettapedia.Logic.ASP.Emission
-import Mettapedia.Logic.ASP.Freshness
+module
+
+public import Mettapedia.Logic.ASP.Watches
+public import Mettapedia.Logic.ASP.SourcePointers
+public import Mettapedia.Logic.ASP.Emission
+public import Mettapedia.Logic.ASP.Freshness
+
+@[expose] public section
 
 /-!
 # One propagation loop: watches, short nogoods and source pointers
@@ -1106,3 +1110,5 @@ end Program
 end Propagation
 
 end Mettapedia.Logic.ASP
+
+end

@@ -27,10 +27,37 @@ variable {{RootCode : Nat → Type}}
 
 """
 CONTEXT_END = f"end {CONTEXT_MODULE}\n"
+
+
+def modular_table_header(legacy):
+    """The module-format header for an exposed generated table."""
+    imports, marker, comment_and_body = legacy.partition("/-!")
+    assert marker and all(i.startswith("import ") for i in imports.splitlines() if i)
+    comment, end, body = comment_and_body.partition("-/")
+    assert end
+    body = re.sub(r"(?m)^private abbrev ", "abbrev ", body.lstrip("\n"))
+    exported_imports = "\n".join("public " + i for i in imports.splitlines() if i)
+    return ("module\n\n" + exported_imports + "\n\n/-!" + comment + "-/\n\n"
+            "@[expose] public section\n\n" + body)
+
+
+def table_header(source, legacy):
+    """Keep the verified header, including the module visibility boundary."""
+    if not source or source.startswith(legacy):
+        return legacy
+    modular = modular_table_header(legacy)
+    if source.startswith(modular):
+        return modular
+    raise ValueError("unexpected generated table header")
+
+
 CONTEXT_REFERENCE = re.compile(rf"\b{re.escape(CONTEXT_MODULE)}\.(place_[0-9a-f]{{20}})\b")
+CONTEXT_APPLICATION = re.compile(rf"{CONTEXT_REFERENCE.pattern} (e\d+)")
 SYNTAX_REFERENCE = re.compile(rf"{re.escape(SYNTAX_MODULE)}\.syntax_[0-9a-f]{{20}}")
 CONTEXT_ROW = re.compile(r"def (place_[0-9a-f]{20}) \(step : S RootCode (\d+)\)"
                          r" : S RootCode (\d+) :=\n(.+)", re.S)
+PATH_TEMPLATE = re.compile(r"(?:private )?def (path_[0-9a-f]{20}) \(ambient : Nat\)\n")
+PATH_APPLICATION = re.compile(r"(path_[0-9a-f]{20}) (\d+) step(?: (.+))?")
 STEP_ROW = re.compile(r"(?m)^private def (e\d+) : S (\d+) :=\n([^\n]+)(\n\n?)")
 STEP_REFERENCE = re.compile(r"\be\d+\b")
 
@@ -43,6 +70,8 @@ FRAMES = {
     ".congPairFst": (2, 0, 0), ".congPairSnd": (2, 1, 0),
     ".congFst": (1, 0, 0), ".congSnd": (1, 0, 0), ".congRefl": (1, 0, 0),
 }
+# These siblings sit below a binder even though the hole stays outside it.
+BOUND_SIBLINGS = {(".congPiDom", 1), (".congSigmaDom", 1)}
 
 
 @dataclass(frozen=True)
@@ -57,18 +86,82 @@ def signature(path):
     return "place_" + sha256(repr(path).encode()).hexdigest()[:20]
 
 
+def path_signature(constructors):
+    return "path_" + sha256(repr(constructors).encode()).hexdigest()[:20]
+
+
+def abstract_path(constructors):
+    """Keep the indexed hole and replace each sibling by a typed parameter."""
+    scope = 0
+    frames, siblings = [], []
+    for constructor in constructors:
+        arity, hole, binders = FRAMES[constructor]
+        arguments = []
+        for field in range(arity):
+            if field == hole:
+                arguments.append("@hole")
+            else:
+                arguments.append(f"sibling{len(siblings)}")
+                siblings.append(scope + int((constructor, field) in BOUND_SIBLINGS))
+        frames.append(Frame(scope, scope + binders, constructor, tuple(arguments)))
+        scope += binders
+    return tuple(frames), tuple(siblings)
+
+
+def ambient_depth(offset):
+    return "ambient" if offset == 0 else f"(ambient + {offset})"
+
+
+def render_path_template(constructors, *, public=False):
+    frames, siblings = abstract_path(constructors)
+    arguments = "".join(f"    (sibling{i} : Tower.Tm {ambient_depth(scope)})\n"
+                        for i, scope in enumerate(siblings))
+    visibility = "" if public else "private "
+    return (f"{visibility}def {path_signature(constructors)} (ambient : Nat)\n"
+            f"    (step : S RootCode {ambient_depth(frames[-1].inner)})\n"
+            f"{arguments}    : S RootCode ambient :=\n  {render_body(frames)}\n\n")
+
+
+def instantiate_path(constructors, ambient, siblings):
+    frames, depths = abstract_path(constructors)
+    if len(siblings) != len(depths) or not all(SYNTAX_REFERENCE.fullmatch(s) for s in siblings):
+        raise ValueError("invalid syntax arguments in congruence path application")
+    values = iter(siblings)
+    return tuple(Frame(frame.outer + ambient, frame.inner + ambient, frame.constructor,
+                       tuple(arg if arg == "@hole" else next(values) for arg in frame.arguments))
+                 for frame in frames)
+
+
 def read_contexts(table):
     if not table:
         return {}
-    if not table.startswith(CONTEXT_HEADER) or not table.endswith(CONTEXT_END):
+    header = table_header(table, CONTEXT_HEADER)
+    if not table.endswith(CONTEXT_END):
         raise ValueError("invalid congruence context module")
-    rows = table[len(CONTEXT_HEADER):-len(CONTEXT_END)].strip()
-    known = {}
+    public = header != CONTEXT_HEADER
+    rows = table[len(header):-len(CONTEXT_END)].strip()
+    known, templates = {}, {}
     for row in rows.split("\n\n") if rows else ():
+        if template := PATH_TEMPLATE.match(row):
+            path = tuple(re.findall(r"\.cong[A-Za-z]+", row.split(" :=\n", 1)[-1]))
+            if (not path or any(constructor not in FRAMES for constructor in path)
+                    or template[1] in templates or row != render_path_template(path, public=public).rstrip()):
+                raise ValueError(f"invalid congruence path template {template[1]}")
+            templates[template[1]] = path
+            continue
         match = CONTEXT_ROW.fullmatch(row)
         if match is None:
             raise ValueError("invalid congruence context declaration")
         name, inner, outer, body = match.groups()
+        if application := PATH_APPLICATION.fullmatch(body.strip()):
+            template, ambient, siblings = application.groups()
+            if template not in templates or ambient != outer:
+                raise ValueError(f"invalid congruence path application in {name}")
+            path = instantiate_path(templates[template], int(ambient), (siblings or "").split())
+            if path[-1].inner != int(inner) or name != signature(path) or name in known:
+                raise ValueError(f"congruence context {name} does not match its signature")
+            known[name] = path
+            continue
         words = iter(re.findall(r"[^\s()]+|[()]", body))
 
         def read_token(expected=None):
@@ -108,12 +201,20 @@ def read_contexts(table):
     return known
 
 
-def paths_in(source):
+def paths_in(source, known):
     scopes = {}
-    frames = {}
+    uses = {}
+    lines = {}
     for match in STEP_ROW.finditer(source):
         name, scope, body, _ = match.groups()
         scopes[name] = int(scope)
+        lines[name] = match[0].count("\n")
+        if application := CONTEXT_APPLICATION.fullmatch(body):
+            context, child = application.groups()
+            path = known.get(context)
+            if path and path[0].outer == int(scope) and path[-1].inner == scopes.get(child):
+                uses[name] = path, child
+            continue
         constructor, _, text = body.partition(" ")
         if constructor not in FRAMES:
             continue
@@ -127,16 +228,18 @@ def paths_in(source):
             continue
         arguments[hole] = "@hole"
         if all(arg == "@hole" or SYNTAX_REFERENCE.fullmatch(arg) for arg in arguments):
-            frames[name] = Frame(int(scope), inner, constructor, tuple(arguments)), child
+            uses[name] = (Frame(int(scope), inner, constructor, tuple(arguments)),), child
     references = Counter(STEP_REFERENCE.findall(source))
-    for root, (frame, child) in frames.items():
-        collected = [frame]
+    for root, (frames, child) in uses.items():
+        collected = list(frames)
         absorbed = []
-        while child in frames and references[child] == 2:
+        saved = 0
+        while child in uses and references[child] == 2:
             absorbed.append(child)
-            frame, child = frames[child]
-            collected.append(frame)
-            yield tuple(collected), root, child, tuple(absorbed)
+            saved += lines[child]
+            frames, child = uses[child]
+            collected.extend(frames)
+            yield tuple(collected), root, child, tuple(absorbed), saved
 
 
 def render_body(frames, depth=1):
@@ -148,17 +251,42 @@ def render_body(frames, depth=1):
     return frame.constructor + " " + ("\n" + "  " * (depth + 1)).join(args)
 
 
-def render_context(name, frames):
+def render_context(name, frames, template=None):
+    if template is None:
+        body = render_body(frames)
+    else:
+        siblings = (arg for frame in frames for arg in frame.arguments if arg != "@hole")
+        body = " ".join((template, str(frames[0].outer), "step", *siblings))
     return (f"def {name} (step : S RootCode {frames[-1].inner}) : S RootCode {frames[0].outer} :=\n"
-            f"  {render_body(frames)}\n\n")
+            f"  {body}\n\n")
+
+
+def render_table(contexts, header=CONTEXT_HEADER):
+    groups = defaultdict(list)
+    for name, frames in contexts.items():
+        groups[tuple(frame.constructor for frame in frames)].append((name, frames))
+    templates, applications = [], {}
+    for constructors, group in sorted(groups.items()):
+        if len(group) < 2:
+            continue
+        template = path_signature(constructors)
+        definition = render_path_template(constructors, public=header != CONTEXT_HEADER)
+        original_cost = sum(render_context(name, frames).count("\n") for name, frames in group)
+        shared_cost = definition.count("\n") + sum(
+            render_context(name, frames, template).count("\n") for name, frames in group)
+        if shared_cost < original_cost:
+            templates.append(definition)
+            applications.update((name, template) for name, _ in group)
+    table = "".join(render_context(name, contexts[name], applications.get(name)) for name in sorted(contexts))
+    return header + "".join(templates) + table + CONTEXT_END
 
 
 def choose_contexts(bundles, available):
     groups = defaultdict(list)
     for bundle, source in bundles.items():
-        for path, root, hole, absorbed in paths_in(source):
-            groups[path].append((bundle, root, hole, absorbed))
-    order = sorted(groups, key=lambda p: (-(len(p) - 1) * len(groups[p]), signature(p)))
+        for path, root, hole, absorbed, saved in paths_in(source, available):
+            groups[path].append((bundle, root, hole, absorbed, saved))
+    order = sorted(groups, key=lambda p: (-sum(entry[-1] for entry in groups[p]), signature(p)))
     reserved = defaultdict(set)
     programs = defaultdict(dict)
     for path in order:
@@ -166,16 +294,16 @@ def choose_contexts(bundles, available):
         cost = 0 if name in available else render_context(name, path).count("\n")
         marks = defaultdict(set)
         chosen = []
-        for bundle, root, hole, absorbed in groups[path]:
+        for bundle, root, hole, absorbed, saved in groups[path]:
             used = {root, hole, *absorbed}
             if used.isdisjoint(reserved[bundle] | marks[bundle]):
-                chosen.append((bundle, root, hole, absorbed))
+                chosen.append((bundle, root, hole, absorbed, saved))
                 marks[bundle].update(used)
-        if len(chosen) < (1 if name in available else 2) or 3 * (len(path) - 1) * len(chosen) <= cost:
+        if len(chosen) < (1 if name in available else 2) or sum(entry[-1] for entry in chosen) <= cost:
             continue
         if available.setdefault(name, path) != path:
             raise ValueError(f"duplicate context identifier {name}")
-        for bundle, root, hole, absorbed in chosen:
+        for bundle, root, hole, absorbed, _ in chosen:
             programs[bundle][root] = name, hole
             programs[bundle].update(dict.fromkeys(absorbed))
         for bundle, used in marks.items():
@@ -214,5 +342,5 @@ def share_step_contexts(bundles, previous):
         raise ValueError(f"unknown congruence contexts: {', '.join(sorted(missing))}")
     if not used:
         return bundles, ""
-    table = "".join(render_context(name, available[name]) for name in sorted(used))
-    return bundles, CONTEXT_HEADER + table + CONTEXT_END
+    return bundles, render_table({name: available[name] for name in sorted(used)},
+                                 header=table_header(previous, CONTEXT_HEADER))

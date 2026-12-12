@@ -1,5 +1,18 @@
-import Mettapedia.Languages.MM0.NaturalCarrier
+module
 
+public import Mettapedia.Languages.MM0.NaturalCarrier
+import all Mettapedia.Languages.MM0.NaturalCarrier
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.ByteArray.Basic
 /-!
 # Native HOL natural-subtype statements
 
@@ -9,6 +22,9 @@ induction statements retain all object-typing premises. This format interface
 reuses the common HOL wire constructors; native replay checks the actual
 proofs. It does not supply primitive recursion or full compiler refinement.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

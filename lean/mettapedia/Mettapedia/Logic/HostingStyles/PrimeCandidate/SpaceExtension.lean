@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
-import Mettapedia.Logic.HostingStyles.PrimeCandidate.PresentedSteps
+module
+
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
+public import Mettapedia.Logic.HostingStyles.PrimeCandidate.PresentedSteps
 
 /-!
 # A space as a term
@@ -31,6 +33,9 @@ adds no rewrite and no equation (`probeWithSpace`, validated:
   it is a rank (`silentSpaceRank`).  What an evaluator that answers the run
   premise does to it is the subject of `MatchingEvaluator`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

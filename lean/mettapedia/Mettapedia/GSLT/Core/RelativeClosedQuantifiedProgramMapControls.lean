@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.RelativeClosedQuantifiedProgramMaps
-import Mettapedia.GSLT.Core.PositionedRewriteProgramComparisonControls
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedQuantifiedProgramMaps
+public import Mettapedia.GSLT.Core.PositionedRewriteProgramComparisonControls
 
 /-!
 # An independently renamed native target for the program-map extension
@@ -11,6 +13,9 @@ and the actual supplied firing agree with the independent renamed rule.
 The zero/zero firing therefore reads one-to-zero; interpreting it as the
 original zero-to-one firing violates the complete target comparison.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

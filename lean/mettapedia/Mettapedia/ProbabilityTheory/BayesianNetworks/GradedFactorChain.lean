@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.IndexedFactorChain
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.GradedEinsum
-import Mettapedia.Machines.ReadOnlySpecialization
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.IndexedFactorChain
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.GradedEinsum
+public import Mettapedia.Machines.ReadOnlySpecialization
 
 /-!
 # Retained factor chains as graded contractions
@@ -11,6 +13,9 @@ entry and refresh functions of the chain are unchanged, with the operation
 supplied by the graded store. The adaptive-query example specializes one
 operand and leaves the other live.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -34,7 +39,7 @@ theorem contract_eq (left right : Matrix (Fin n) (Fin n) K) :
     contract left right = left * right :=
   matmul_productOf left right
 
-@[instance_reducible] private noncomputable def operation (n : Nat) : Mul (Matrix (Fin n) (Fin n) K) :=
+@[instance_reducible] noncomputable def operation (n : Nat) : Mul (Matrix (Fin n) (Fin n) K) :=
   ⟨contract⟩
 
 private theorem operation_eq (n : Nat) :
@@ -103,7 +108,7 @@ theorem specialize_left (before live : Bool → Matrix (Fin n) (Fin n) K)
   rw [(ReadOnlySpecialization.drive id before 2 query).exactOn live valid]
   simp [query, ReadOnlyQuery.run, contract_eq]
 
-private def oneScalar : Matrix (Fin 1) (Fin 1) Nat := fun _ _ => 1
+def oneScalar : Matrix (Fin 1) (Fin 1) Nat := fun _ _ => 1
 
 /-- Reusing a filled output region as the destination would accumulate it.
 Even one exact scalar output separates that operation from refresh. -/

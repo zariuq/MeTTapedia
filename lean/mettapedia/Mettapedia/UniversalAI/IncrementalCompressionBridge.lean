@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.CompressiveFeature
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalPrefixBridge
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.CompressiveFeature
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalPrefixBridge
 
 /-!
 # Incremental compression and conditional algorithmic probability
@@ -25,6 +27,8 @@ References:
 * Arthur Franz, Anton Antonenko, and Anton Soletskyi, "A Theory of
   Incremental Compression" (2021).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.IncrementalCompressionBridge
 

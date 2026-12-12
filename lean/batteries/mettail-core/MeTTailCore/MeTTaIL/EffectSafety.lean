@@ -1,6 +1,12 @@
-import MeTTailCore.MeTTaIL.Syntax
-import MeTTailCore.MeTTaIL.TransitionSpec
-import MeTTailCore.MeTTaIL.TransitionPlan
+module
+
+meta import MeTTailCore.Tools.EnumIndex
+meta import MeTTailCore.Tools.ReprMatchers
+public import MeTTailCore.MeTTaIL.Syntax
+public import MeTTailCore.MeTTaIL.TransitionSpec
+public import MeTTailCore.MeTTaIL.TransitionPlan
+
+@[expose] public section
 
 namespace MeTTailCore.MeTTaIL.EffectSafety
 
@@ -21,7 +27,9 @@ inductive EffectClass where
   | nondeterministicReadOnly
   | writesState
   | oracleIO
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.EffectSafety.EffectClass
+derive_enum_index _root_.MeTTailCore.MeTTaIL.EffectSafety.EffectClass
+deriving instance @[expose] BEq for _root_.MeTTailCore.MeTTaIL.EffectSafety.EffectClass
 
 /--
 Memoization shape matters:
@@ -32,7 +40,9 @@ Memoization shape matters:
 inductive MemoShape where
   | scalar
   | outcomeSet
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.EffectSafety.MemoShape
+derive_enum_index _root_.MeTTailCore.MeTTaIL.EffectSafety.MemoShape
+deriving instance @[expose] BEq for _root_.MeTTailCore.MeTTaIL.EffectSafety.MemoShape
 
 def EffectClass.rank : EffectClass → Nat
   | .pureStructural => 0
@@ -89,7 +99,8 @@ def premisesEffectClass? (profile : RelationEffectProfile) (premises : List Prem
 structure RuleEffectSummary where
   premiseEffect : EffectClass
   transitionEffect : EffectClass
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.MeTTaIL.EffectSafety.RuleEffectSummary
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.MeTTaIL.EffectSafety.RuleEffectSummary
 
 def RuleEffectSummary.overallEffect (summary : RuleEffectSummary) : EffectClass :=
   summary.premiseEffect.join summary.transitionEffect

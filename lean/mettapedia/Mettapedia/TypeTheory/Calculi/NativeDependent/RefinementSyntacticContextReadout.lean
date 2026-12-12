@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticReadoutFold
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementChosenContextFixedPoint
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPresentationEquality
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticReadoutFold
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementChosenContextFixedPoint
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPresentationEquality
 
 /-!
 # Mixed source context and annotation readbacks
@@ -11,6 +13,9 @@ native mixed, so the resulting semantic context is exactly the chosen
 presentation of the authored context. This uses the complete local constructor
 readouts; no header realization or whole-source inverse is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

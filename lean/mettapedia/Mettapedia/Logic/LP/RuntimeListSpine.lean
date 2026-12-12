@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.ListSpine
-import Mettapedia.Logic.LP.RuntimeQuery
+module
+
+public import Mettapedia.Logic.LP.ListSpine
+public import Mettapedia.Logic.LP.RuntimeQuery
 
 /-!
 # Inspecting list spines in the LP term graph
@@ -9,6 +11,9 @@ The result retains those roots and identifies the actual free representative
 at an open end. A back edge on the spine, a non-list terminal and a read
 error are different outcomes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -50,7 +55,7 @@ inductive Node (σ : LPSignature) where
   | ending (why : Ending σ)
   | more (root head tail : Addr)
 
-private def atCell [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
+def atCell [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
     (encoding : CollectionEncoding σ) (root : Addr) : Cell σ.scoped → Except QueryError (Node σ)
   | .var identity none => .ok (.ending (.free root identity))
   | .var _ (some _) => .error (.memory .illFormedHeap)

@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceTrackedState
-import Mathlib.Data.Multiset.Filter
+module
+
+public import Mettapedia.PLN.WorldModel.Provenance.PLNProvenanceTrackedState
+public import Mathlib.Data.Multiset.Filter
 
 /-!
 # Scope-Labelled Tracked Provenance State
@@ -15,6 +17,8 @@ if a revision is fully supported inside scope `S`, and the base state carries no
 chunks in `S`, then forgetting `S` after revision exactly recovers the base
 state.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.Provenance
 

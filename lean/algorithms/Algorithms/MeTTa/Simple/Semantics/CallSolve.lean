@@ -1,4 +1,9 @@
-import MeTTailCore
+module
+
+public import MeTTailCore
+
+
+@[expose] public section
 
 namespace Algorithms.MeTTa.Simple.Semantics.CallSolve
 
@@ -13,11 +18,11 @@ structure Interface (σ : Type) where
   hasCompatHeadConstraintRule : σ → String → Nat → Bool
   constrainedCallBindingsAndValues : σ → Pattern → σ × List (Bindings × Pattern)
 
-private def isCallLikePattern : Pattern → Bool
+def isCallLikePattern : Pattern → Bool
   | .apply _ (_ :: _) => true
   | _ => false
 
-private partial def patternVarNames : Pattern → List String
+partial def patternVarNames : Pattern → List String
   | .fvar x => [x]
   | .bvar _ => []
   | .apply _ args =>
@@ -28,10 +33,10 @@ private partial def patternVarNames : Pattern → List String
   | .collection _ elems _ =>
       elems.foldl (fun acc a => acc ++ patternVarNames a) []
 
-private def dedupNames (xs : List String) : List String :=
+def dedupNames (xs : List String) : List String :=
   (xs.foldl (fun acc x => if acc.contains x then acc else x :: acc) []).reverse
 
-private partial def hasAnyFVar : Pattern → Bool
+partial def hasAnyFVar : Pattern → Bool
   | .fvar _ => true
   | .bvar _ => false
   | .apply _ args => args.any hasAnyFVar
@@ -59,7 +64,7 @@ def recommendedSolveFuel (patTerm : Pattern) : Nat :=
   | 2 => 96
   | _ => 128
 
-private def resolvedPatternVars (I : Interface σ) (patVars : List String)
+def resolvedPatternVars (I : Interface σ) (patVars : List String)
     (bs : Bindings) : Option Bindings :=
   let resolved :=
     patVars.filterMap (fun x =>
@@ -72,7 +77,7 @@ private def resolvedPatternVars (I : Interface σ) (patVars : List String)
   else
     none
 
-private def mergeProducedWanted (I : Interface σ)
+def mergeProducedWanted (I : Interface σ)
     (baseBs : Bindings) (produced wanted : Pattern) :
     List Bindings :=
   let byL := I.matchPattern produced wanted
@@ -84,7 +89,7 @@ private def mergeProducedWanted (I : Interface σ)
     | some merged => some merged)
 
 mutual
-  private partial def candidateBindings (I : Interface σ) (fuel : Nat)
+  partial def candidateBindings (I : Interface σ) (fuel : Nat)
       (s : σ) (baseBs : Bindings) (produced wanted : Pattern) :
       σ × List Bindings :=
     let producedN := I.normalizePattern produced
@@ -135,7 +140,7 @@ mutual
               (sStruct, [])
         (sCall, I.dedupBindings (direct ++ structBs ++ callBs))
 
-  private partial def solveArgPairs (I : Interface σ) (fuel : Nat)
+  partial def solveArgPairs (I : Interface σ) (fuel : Nat)
       (s : σ) (states : List Bindings) (pairs : List (Pattern × Pattern)) :
       σ × List Bindings :=
     match pairs with

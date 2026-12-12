@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.PredicateVariables
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.PredicateVariables
 
 /-!
 # Complete common-grammar readouts of derived fixed-point formulas
@@ -9,6 +11,9 @@ the authored atoms are transported by the earned weakening/binder square.
 The full formulas are compared with independently constructed quantified
 native meanings, not defined by evaluating the formula itself.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

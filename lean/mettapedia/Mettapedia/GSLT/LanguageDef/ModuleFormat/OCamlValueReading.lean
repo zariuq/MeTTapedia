@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternReadback
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPatternReadback
 
 /-! Source values and captured environments have injective encodings.
 Closures retain their lambda/group/slot references and captured values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

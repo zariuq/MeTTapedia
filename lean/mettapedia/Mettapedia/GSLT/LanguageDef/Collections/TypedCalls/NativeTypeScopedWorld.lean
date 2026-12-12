@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedSafety
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypePlanRelated
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedSafety
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypePlanRelated
 
 /-!
 # World independence with occurrence-scoped recursive inference
@@ -10,6 +12,9 @@ instances. Resource closure is derived by recursion; the pairwise plan
 relation then transports the exact result and supply across external worlds.
 Neither completion nor whole-inference world stability is a premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

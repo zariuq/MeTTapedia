@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
 
 /-!
 # Raw HE invocation syntax and equation eligibility
@@ -8,6 +10,9 @@ operator is still a variable after readout. A variable atom itself is
 not an application. A minimal evalc names a space for one invocation;
 it does not replace the surrounding context of a returned function.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

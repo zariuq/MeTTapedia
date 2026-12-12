@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnScopes
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundSelectedOperations
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaMarkedTyped
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnScopes
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundSelectedOperations
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaMarkedTyped
 
 /-!
 # Compound obligations instantiate the computed typed-update proof
@@ -10,6 +12,9 @@ capture additionally requires the actual callable-head admission. All
 guard replies, duplicates and missing-service requests use the existing
 operation and its actual generated continuations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

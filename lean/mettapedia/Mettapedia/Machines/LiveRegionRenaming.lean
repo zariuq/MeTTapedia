@@ -1,4 +1,6 @@
-import Mettapedia.Machines.LiveWordRegions
+module
+
+public import Mettapedia.Machines.LiveWordRegions
 
 /-!
 # Admission follows semantic coordinates, not register spelling
@@ -13,6 +15,8 @@ This is a concrete protocol-coordinate theorem. Arbitrary source elaboration,
 alpha-normalization across binding frames and foreign identities require
 their own maps; no assertion about every surface rewrite is made here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESameInvocationDemand
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESameInvocationDemand
 
 /-!
 # The applicability law for closed demands and fixed wildcard ranges
@@ -8,6 +10,9 @@ type check they match without refining the frame. At evaluation entry
 `Atom` can hold the entire expression. The laws below transport the
 former check, and still require the latter entry to be justified.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

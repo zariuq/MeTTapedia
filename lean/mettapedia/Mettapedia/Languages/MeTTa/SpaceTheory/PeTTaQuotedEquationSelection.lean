@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaAddressedEquationBranch
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaAddressedEquationBranch
 
 /-! # From a stored equation occurrence to a word of inert data
 At an entered user call, matching is PeTTa's matching. When *each selected*
@@ -6,6 +8,9 @@ body is a quotation, it returns the instantiated payload in its own binding
 environment without evaluating that payload. This is a partial specialization:
 a miss, a nonquotation, and a selected empty collection are different cases.
 The general evaluator still handles effects and non-data bodies. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaQuotedEquationSelection
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawCastGrowingReplay
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawCastGrowingReplay
 
 /-!
 # A reached indexed symbolic cast uses growing type coordinates
@@ -8,6 +10,8 @@ binding record before the real annotation lookup runs. The proof
 leaves the ordered matching depth and the semantic subtype limit
 unchanged. Validation at a sufficient depth is a separate plan.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

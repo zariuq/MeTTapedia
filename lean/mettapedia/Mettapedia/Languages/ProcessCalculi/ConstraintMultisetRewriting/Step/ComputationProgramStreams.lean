@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationProgramAnswers
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationStreams
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationProgramAnswers
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationStreams
 
 /-!
 # Infinite runs of the descriptor program reflect source steps
@@ -10,6 +12,9 @@ every index. Thus this backend erases no administrative steps. The source
 relation here is explicitly the broad package relation, including head
 equality; no fairness or termination of an arbitrary scheduler is claimed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

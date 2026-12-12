@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternPreservation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidual
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternPreservation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualResidual
 
 /-!
 # Structural patterns on heterogeneous contextual equation queues
@@ -8,6 +10,8 @@ Both existing terms in each equation belong to the declared structural
 fragment. Instantiating with pattern images preserves this property across
 declaration families, object contexts and result sorts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,28 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Canonical
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ScopedCollectionExecution
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionAccounting
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionNames
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionHandoff
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Canonical
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ScopedCollectionExecution
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionAccounting
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionNames
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionHandoff
+
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Canonical
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ScopedCollectionExecution
+public meta import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionAccounting
+public meta import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionNames
+public meta import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionHandoff
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+public section
 
 /-!
 # Recursive collection matcher source and execution
@@ -35,11 +55,11 @@ def source : ProgramQuotation.QuotedProgram :=
     "../../../../../../../../metta/gslt/lib/gslt_recursive_collection.metta"
     sha256 "e4ed176d2a640e0f98edca03c71ca922c0b5bae94697a50fad9cc2c3496a7628"
 
-def library : BridgeKit.Library := RetainedMatchingWire.interpretedLibrary
+@[expose] def library : BridgeKit.Library := RetainedMatchingWire.interpretedLibrary
 
 theorem checked : library.check = true := RetainedMatchingWire.interpreted_checked
 
-def eventTerm (event : EquationalScopedReceipts.Event) : Term :=
+@[expose] def eventTerm (event : EquationalScopedReceipts.Event) : Term :=
   .application "CollectionEvent" [encodeList Term.natural event.path,
     encodeCollectionType event.kind, encodeList decisionTerm event.decisions]
 
@@ -76,7 +96,7 @@ theorem eventTerm_injective : Function.Injective eventTerm := by
   simpa only [decodeEvent?_eventTerm, Option.some.injEq] using decoded
 
 theorem decodeDecision?_invalid_retention (selected : Nat) :
-    decodeDecision? (.application "CollectionDecision" [.natural selected, .natural 2]) = none := rfl
+    decodeDecision? (.application "CollectionDecision" [.natural selected, .natural 2]) = none := by rfl
 
 #print axioms decodeDecision?_decisionTerm
 #print axioms decodeEvent?_eventTerm
@@ -84,7 +104,7 @@ theorem decodeDecision?_invalid_retention (selected : Nat) :
 #print axioms decodeDecision?_invalid_retention
 
 
-def answerTerm (answer : Answer) : Term :=
+@[expose] def answerTerm (answer : Answer) : Term :=
   .application "RecursiveCollectionAnswer" [scopedAssignmentTerm answer.assignment,
     encodeList eventTerm answer.trace]
 
@@ -116,11 +136,12 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open SpaceSemantics (Program Equation)
 open Eval BridgeKit
 
-private def recursiveProofSource : Program := (RuleExecutionProgram.interpretedPremiseSupportSources[10]'(by decide +kernel)).program
+-- Importers decide these proof heads in the kernel, so the metadata bodies are exposed.
+@[expose] def recursiveProofSource : Program := (RuleExecutionProgram.interpretedPremiseSupportSources[10]'(by decide +kernel)).program
 
 theorem recursiveProof_source_quote : recursiveProofSource = source.program := by rfl
 
-private def recursiveObservedInheritedHeads : List String :=
+def recursiveObservedInheritedHeads : List String :=
   ((recursiveProofSource.equations.flatMap (fun row => CompleteExecution.sourceLiteralHeads row.body)).filter
     (fun head => head.startsWith "gslt:" && !(recursiveProofSource.equations.map (·.head)).contains head)).eraseDups
 
@@ -136,38 +157,38 @@ theorem recursiveProof_inherited_count : recursiveObservedInheritedHeads.length 
   rw [recursiveProofInheritedHeads_derived]
   decide +kernel
 
-private def recursiveScopedMetadataEquations : List SpaceSemantics.Equation :=
+@[expose] def recursiveScopedMetadataEquations : List SpaceSemantics.Equation :=
   [RuleExecutionProgram.scopedProgram.equations[0]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.equations[1]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.equations[65]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.equations[176]'(by decide +kernel)]
 
-private def recursivePriorMetadataEquations : List SpaceSemantics.Equation :=
+@[expose] def recursivePriorMetadataEquations : List SpaceSemantics.Equation :=
   [(RuleExecutionProgram.interpretedPremiseSupportSources[4]'(by decide +kernel)).program.equations[16]'(by decide +kernel),
     (RuleExecutionProgram.interpretedPremiseSupportSources[4]'(by decide +kernel)).program.equations[17]'(by decide +kernel),
     (RuleExecutionProgram.interpretedPremiseSupportSources[4]'(by decide +kernel)).program.equations[19]'(by decide +kernel),
     (RuleExecutionProgram.interpretedPremiseSupportSources[5]'(by decide +kernel)).program.equations[4]'(by decide +kernel)]
 
-private def recursiveScopedMetadataDeclarations : List Atom :=
+@[expose] def recursiveScopedMetadataDeclarations : List Atom :=
   [RuleExecutionProgram.scopedProgram.declarations[0]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.declarations[1]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.declarations[65]'(by decide +kernel),
     RuleExecutionProgram.scopedProgram.declarations[176]'(by decide +kernel)]
 
-private def recursivePriorMetadataDeclarations : List Atom :=
+@[expose] def recursivePriorMetadataDeclarations : List Atom :=
   [(RuleExecutionProgram.interpretedPremiseSupportSources[4]'(by decide +kernel)).program.declarations[16]'(by decide +kernel),
     (RuleExecutionProgram.interpretedPremiseSupportSources[4]'(by decide +kernel)).program.declarations[17]'(by decide +kernel),
     (RuleExecutionProgram.interpretedPremiseSupportSources[4]'(by decide +kernel)).program.declarations[19]'(by decide +kernel),
     (RuleExecutionProgram.interpretedPremiseSupportSources[5]'(by decide +kernel)).program.declarations[4]'(by decide +kernel)]
 
-private def recursiveMetadataBase : Program where
+@[expose] def recursiveMetadataBase : Program where
   equations := recursiveScopedMetadataEquations ++ recursivePriorMetadataEquations
   declarations := recursiveScopedMetadataDeclarations ++ recursivePriorMetadataDeclarations
 
 /-- Bounded call and constructor metadata; execution remains in the shared Raw program. -/
-def recursiveProofLibrary : Library := ⟨recursiveMetadataBase, recursiveProofSource, ["gslt:recursive-collection:"]⟩
+@[expose] def recursiveProofLibrary : Library := ⟨recursiveMetadataBase, recursiveProofSource, ["gslt:recursive-collection:"]⟩
 
-def recursiveProofHeads (head : String) : Bool :=
+@[expose] def recursiveProofHeads (head : String) : Bool :=
   !head.startsWith "gslt:" || recursiveProofLibrary.owns head || recursiveProofInheritedHeads.contains head
 
 theorem recursiveProof_checked : recursiveProofLibrary.check = true := by decide +kernel
@@ -590,12 +611,12 @@ namespace Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RetainedMatchingWire
 open Mettapedia.GSLT.LanguageDef CettaWire
 open Mettapedia.OSLF.MeTTaIL CanonicalCompare RecursiveCollectionMachine
 
-def canonicalCodec : MatchingCodec RecursiveCollectionHandoff.canonicalMatchingExecution where
+@[expose] def canonicalCodec : MatchingCodec RecursiveCollectionHandoff.canonicalMatchingExecution where
   choiceTerm := RecursiveCollectionExecution.eventTerm
   stateTerm := RecursiveCollectionExecution.canonicalStateTerm
 
 theorem canonical_matcherAnswer (answer : RecursiveCollectionMachine.Answer) :
-    matcherAnswerTerm canonicalCodec answer = RecursiveCollectionExecution.canonicalAnswerTerm answer := rfl
+    matcherAnswerTerm canonicalCodec answer = RecursiveCollectionExecution.canonicalAnswerTerm answer := by rfl
 
 end Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RetainedMatchingWire
 
@@ -629,3 +650,5 @@ end Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RetainedMatchingWire
 #print axioms Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionExecution.canonicalAnswerTerm
 #print axioms Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RetainedMatchingWire.canonicalCodec
 #print axioms Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RetainedMatchingWire.canonical_matcherAnswer
+
+end

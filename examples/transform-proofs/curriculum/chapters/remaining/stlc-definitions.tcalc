@@ -1,0 +1,8 @@
+(fold subst ((x N) (s Tm) (t Tm)) Tm t
+ ((Var y) (ifTm (eqn x y) s (Var y)))
+ ((App f a) (App (rec-f x s) (rec-a x s)))
+ ((Abs y T b) (ifTm (eqn x y) (Abs y T b) (Abs y T (rec-b x s)))))
+(alias context (to N OptTy))
+(define empty () (to N OptTy) (fn ((x N)) none))
+(define update ((g (to N OptTy)) (x N) (T Ty)) (to N OptTy)
+ (fn ((y N)) (ifOpt (eqn x y) (present T) (g y))))

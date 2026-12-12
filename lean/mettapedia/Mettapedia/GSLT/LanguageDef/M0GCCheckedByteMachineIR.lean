@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.M0GCDisjointCertificateResultMemory
+module
+
+public import Mettapedia.GSLT.LanguageDef.M0GCDisjointCertificateResultMemory
+import all Batteries.Data.Except
 
 /-!
 # A checked, width-typed byte-machine IR for M0GC lowering
@@ -29,6 +32,9 @@ Clight, Pancake, portable C, verified compilation, object code, an OS,
 hardware, or the official MM0/MMB format.  Later layers must refine this
 machine and preserve its distinct reject/fault behavior.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayIdentityComparison
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedImageSearch
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedIdentityPaths
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayIdentityComparison
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedImageSearch
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedIdentityPaths
 
 /-!
 # Identity fibres compared through qualified endpoint evidence
@@ -11,6 +13,8 @@ structural interpretation. A separate search theorem also covers endpoints
 outside that structural fragment, including annotated lambdas: its successful
 searches retain finite paths ending in neutral-elimination certificates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,16 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleSharedExactZABSparseThresholdERMSampleWindowObstruction
-import Mathlib.Probability.Distributions.Uniform
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleSharedExactZABSparseThresholdERMSampleWindowObstruction
+public import Mathlib.Probability.Distributions.Uniform
+public import Mathlib.Tactic.NormNum
+public import Mettapedia.Computability.PNP.FinitePMFPointMassBound
+
+import all Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleSharedExactZABSparseThresholdERMSampleWindowObstruction
+import all Mathlib.Probability.Distributions.Uniform
+import all Mathlib.Tactic.NormNum
+import all Mettapedia.Computability.PNP.FinitePMFPointMassBound
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 
@@ -55,7 +65,7 @@ theorem boundedSamplePluginMajorityActualSwitchedLocalInterface_not_nonempty_sha
 theorem boundedSamplePluginMajorityActualSwitchedLocalInterface_not_nonempty_sharedExactZABSparseThresholdERMRecoveryData_bitVec1k0r0sampleBound3_regression :
     ¬ Nonempty
         (ActualSwitchedLocalInterface.SharedExactZABSparseThresholdERMRecoveryData
-          (μ := PMF.uniformOfFintype (ExactVisiblePostSwitchData (BitVec 1) 0))
+          (μ := PMF.uniformPMF (ExactVisiblePostSwitchData (BitVec 1) 0))
           (boundedSamplePluginMajorityActualSwitchedLocalInterface
             (BitVec 1) 0 3)
           constBitVec0BoundedSampleSampleWindow
@@ -67,7 +77,7 @@ theorem boundedSamplePluginMajorityActualSwitchedLocalInterface_not_nonempty_sha
       (k := 0)
       (sampleBound := 3)
       (zfeat := constBitVec0BoundedSampleSampleWindow)
-      (μ := PMF.uniformOfFintype (ExactVisiblePostSwitchData (BitVec 1) 0))
+      (μ := PMF.uniformPMF (ExactVisiblePostSwitchData (BitVec 1) 0))
       (q := 0)
       (by norm_num)
       (by norm_num)

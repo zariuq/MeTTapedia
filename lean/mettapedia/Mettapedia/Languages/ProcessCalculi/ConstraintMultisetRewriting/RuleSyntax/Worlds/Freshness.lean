@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ContextualCoupling
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ContextualCoupling
 
 /-!
 # What a state mentions decides an admission only through the freshness of the opening
@@ -25,6 +27,8 @@ So where unknowns enter only by extending a frame, adding an equation that says 
 admission; the condition "the two states mention the same unknowns" is asked for by openings into
 names of the state, and by nothing else.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -94,14 +98,14 @@ variable {S : Mettapedia.OSLF.Binding.Signature} {O : Type} [DecidableEq O]
 /-- **Adding `t = t` changes the admission of no firing that enters its unknowns by extending the
 frame.** -/
 theorem canonical_tautology_invariant (s : State (Contextual.Terms S) O)
-    (t : Contextual.Terms S s.frame) (r : Rule (Contextual.Terms S)) (member : r ∈ P)
+    (t : Contextual.Terms S s.frame) (r : Rule (Contextual.Terms S)) (occurrence : P.Occurrences r)
     (selection : Selection O) (seen : List (Finset O)) :
     Firing.Admits (Frames.contextual S) (withTautology s t)
-        (Contextual.canonical (F := s.frame) r member selection seen) ↔
+        (Contextual.canonical (F := s.frame) r occurrence selection seen) ↔
       Firing.Admits (Frames.contextual S) s
-        (Contextual.canonical (F := s.frame) r member selection seen) :=
-  tautology_admits_iff s t _ (Contextual.canonical_fresh s r member selection seen)
-    (Contextual.canonical_fresh (withTautology s t) r member selection seen)
+        (Contextual.canonical (F := s.frame) r occurrence selection seen) :=
+  tautology_admits_iff s t _ (Contextual.canonical_fresh s r occurrence selection seen)
+    (Contextual.canonical_fresh (withTautology s t) r occurrence selection seen)
 
 end Declarations
 
@@ -111,18 +115,18 @@ enters its rule's unknowns by extending the frame is admitted at one exactly whe
 firing that sends a rule's unknown to the name `m` of the state is admitted at the first and refused
 at the second. -/
 theorem mention_matters_off_canonical :
-    (∀ (r : Rule (Contextual.Terms tiny)) (member : r ∈ Contextual.CouplingControls.program)
+    (∀ (r : Rule (Contextual.Terms tiny)) (occurrence : Contextual.CouplingControls.program.Occurrences r)
         (selection : Selection ℕ) (seen : List (Finset ℕ)),
         Firing.Admits (Frames.contextual tiny) (stateWith mentionsM)
-            (Contextual.canonical (F := oneName) r member selection seen) ↔
+            (Contextual.canonical (F := oneName) r occurrence selection seen) ↔
           Firing.Admits (Frames.contextual tiny) (stateWith [])
-            (Contextual.canonical (F := oneName) r member selection seen)) ∧
+            (Contextual.canonical (F := oneName) r occurrence selection seen)) ∧
       (step (Frames.contextual tiny) ℕ (Contextual.declarations tiny)
         Contextual.CouplingControls.program).Admits (s := stateWith []) coupling ∧
       ¬ (step (Frames.contextual tiny) ℕ (Contextual.declarations tiny)
         Contextual.CouplingControls.program).Admits (s := stateWith mentionsM) coupling :=
-  ⟨fun r member selection seen =>
-      canonical_tautology_invariant (stateWith []) (nameAt oneName ()) r member selection seen,
+  ⟨fun r occurrence selection seen =>
+      canonical_tautology_invariant (stateWith []) (nameAt oneName ()) r occurrence selection seen,
     tautology_flips_coupling.2⟩
 
 #print axioms tautology_information

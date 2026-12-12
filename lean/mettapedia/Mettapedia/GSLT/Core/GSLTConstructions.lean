@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.Core.Composition
-import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.Ring.Nat
+module
+
+public import Mettapedia.GSLT.Core.Composition
+public import Mathlib.Algebra.Group.Defs
+public import Mathlib.Algebra.Ring.Nat
+
+@[expose] public section
 
 set_option linter.dupNamespace false
 

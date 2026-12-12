@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
-import Mettapedia.Languages.ProcessCalculi.MORK.ExecutableTemplateSafety
-import Mettapedia.Languages.ProcessCalculi.MORK.ExecutableSubtermSafety
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
+public import Mettapedia.Languages.ProcessCalculi.MORK.ExecutableTemplateSafety
+public import Mettapedia.Languages.ProcessCalculi.MORK.ExecutableSubtermSafety
+
+@[expose] public section
 
 /-!
 # Compatible-input executable replay safety
@@ -195,14 +199,6 @@ theorem cmatchInputSpec_compat_compatibleExecutableTemplateSafe_applySubst
 
 /-! ## Controls -/
 
-private def controlDirective : Atom :=
-  .expression [.symbol "exec", .symbol "location",
-    .expression [.symbol "I"], .expression [.symbol "O"]]
-
-private def controlRawDirective : RawExecFact :=
-  ⟨controlDirective, .symbol "location",
-    .expression [.symbol "I"], .expression [.symbol "O"]⟩
-
 /-- A compiler-fixed directive is accepted when it belongs to the fixed
 inventory. -/
 theorem fixed_authorized_directive_is_compatible_replay_safe :
@@ -239,3 +235,5 @@ section AxiomAudit
 end AxiomAudit
 
 end Mettapedia.Languages.ProcessCalculi.MORK.Conformance.Computable
+
+end

@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeListEliminationPreservation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeListEliminationPreservation
+import all Init.Prelude
 
 /-!
 # Selected-tail controls for refined native List elimination
@@ -9,6 +12,9 @@ recursive call while keeping the original redex is not one of the installed
 root computations. This is a root-receipt distinction, not a claim that the
 altered term is untypable or nonconvertible under the whole rule package.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicInterpretationFunctions
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedPredicateLogicInterpretationFunctions
 
 /-!
 # Independently evaluated ordered predicate and function scopes
@@ -8,6 +10,9 @@ Both coordinate arrows retain the complete supplied target predicate or
 function. These readings need only primitive meanings, not logical-law
 admission or any equation realization.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

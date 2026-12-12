@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.TermModel.Domain
+module
+
+public import Mettapedia.Logic.HOL.TermModel.Domain
 
 /-!
 # The canonical term-model truth lemma
@@ -15,6 +17,8 @@ so the `∀`/`∃` cases reduce to closed-term instances via `World.mem_all_iff`
 recursing on an instantiated formula.  This is exactly what dodges the
 prop-typed-quantifier trap.  The `imp`/`not` cases use the world's completeness.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 namespace ClosedTheorySet

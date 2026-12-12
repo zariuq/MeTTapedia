@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit
 
 /-!
 # Immutable snapshots of raw HE binding classes
@@ -9,6 +11,9 @@ nor a finite-tree solution. Reading a pair does not apply its bindings.
 The handle representation below is internal to one evaluation session.
 It is not a source-level test for equality of binding payloads.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -281,8 +286,8 @@ theorem distinct_handles_can_compare_as_equal_payloads (frame : Frame) :
   exact ⟨fun same => Nat.zero_ne_one (handle_injective same),
     frame,frame,⟨0,rfl,rfl⟩,⟨1,rfl,rfl⟩,rfl⟩
 
-private def shared : Frame := [⟨["x","y"],"x",none⟩]
-private def independent : Frame := [⟨["x"],"x",none⟩,⟨["y"],"y",none⟩]
+def shared : Frame := [⟨["x","y"],"x",none⟩]
+def independent : Frame := [⟨["x"],"x",none⟩,⟨["y"],"y",none⟩]
 
 /-- Equal payloads need not restore the same variable classes. The
 snapshot read keeps more than the source equality test observes. -/

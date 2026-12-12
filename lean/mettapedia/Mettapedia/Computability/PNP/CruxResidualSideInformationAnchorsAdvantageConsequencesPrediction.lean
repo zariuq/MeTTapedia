@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsAdvantageConsequencesStrictHalf
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsAdvantageConsequencesStrictHalf
 
 /-!
 # P vs NP crux: residual side-information prediction-separation consequences
 
 Prediction-separation route-coverage consequences for residual side information.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

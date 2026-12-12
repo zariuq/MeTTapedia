@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclaredBindingDependent
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceQualifiedExtensionalSemantics
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclaredBindingDependent
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeHOLTraceQualifiedExtensionalSemantics
 
 /-!
 # Declared bindings in the constructed contextual set model
@@ -15,6 +17,9 @@ does not assign a meaning to arbitrary opaque constants or assert soundness
 of arbitrary native conversion. Private-reference admission is the separate
 source typing judgment; spelling never supplies that admission.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

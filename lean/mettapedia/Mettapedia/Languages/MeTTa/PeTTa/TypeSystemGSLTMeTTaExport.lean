@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLT
-import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTGuard
-import Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
-import Mettapedia.GSLT.LanguageDef.InferenceRelationalMeTTaRender
-import Mettapedia.GSLT.LanguageDef.InferenceFiniteHornGSLTRender
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLT
+public import Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTGuard
+public import Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
+public import Mettapedia.GSLT.LanguageDef.InferenceRelationalMeTTaRender
+public import Mettapedia.GSLT.LanguageDef.InferenceFiniteHornGSLTRender
 
 /-!
 # Exporter: PeTTa typecheck-v2 core language → generated artifacts
@@ -27,6 +29,9 @@ Byte-identity between committed artifacts and fresh regeneration is the
 gate (`cmp -s`), per the Metamath export contract.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTMeTTaExport
 
 open Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLT
@@ -34,21 +39,21 @@ open Mettapedia.Languages.MeTTa.PeTTa.TypeSystemGSLTGuard
 open Mettapedia.GSLT.LanguageDef.InferenceMeTTaRender
 open Mettapedia.GSLT.LanguageDef.InferenceRelationalMeTTaRender
 
-private def executableHeader : String :=
+def executableHeader : String :=
   "; Generated from the admitted PeTTa typecheck-v2 GSLT root.\n" ++
   "; Edit the Lean source (Languages/MeTTa/PeTTa/TypeSystemGSLT.lean)\n" ++
   "; and regenerate this artifact.\n\n"
 
 /-- Guard-consult fuel: matches the depth cutoff of the runtime
 realization this artifact replaces. -/
-private def fuelLiteral : String := Nat.fold 64 (fun _ _ acc => s!"(FS {acc})") "FZ"
+def fuelLiteral : String := Nat.fold 64 (fun _ _ acc => s!"(FS {acc})") "FZ"
 
 /-- Environment bindings: the LexD-analog section.  `EnvDeclared` and
 `EnvDeclaredList` read the USER space's `(: subject type)` atoms through
 the ordinary `match` form (the machine resolves `&self` to the user space
 during sealed-equation evaluation) and reify through the generated reifier.
 Logic-free by construction: a `match`, a walker call, a unification. -/
-private def envBindings : String :=
+def envBindings : String :=
   "(= (EnvDeclared $n $rd)\n" ++
   "   (let $sd (match &self (: $n $s) $s)\n" ++
   "     (let $rd (ptg-reify-type $sd) ptg-true)))\n" ++
@@ -69,7 +74,7 @@ so a fallback equation may never overlap a table equation: each relation is
 one `if`-chain).  Base names from `syntaxBaseTypeTable`, arrows from
 `syntaxModeTable`, variadic union/list walkers, `TNominal` symbol
 fallback, `TCtor` constructor-shape fallback. -/
-private def reifier : String :=
+def reifier : String :=
   "(= (ptg-reify-type $t)\n" ++
   String.join (syntaxBaseTypeTable.map fun entry =>
     s!"   (if (== $t {entry.1}) {entry.2}\n") ++
@@ -142,7 +147,7 @@ conflicts); refuted wins, then established, else undetermined.  Evidence
 carries the diagnostic-class tag; the C trip plumbing assembles the
 pinned message text.  Runtime derivation-evidence emission (GIC-replayable
 per verdict) is a declared gap of this version. -/
-private def verdictHarness : String :=
+def verdictHarness : String :=
   "(= (ptg-reify-mode $m)\n" ++
   String.join (syntaxModeTable.map fun entry =>
     s!"   (if (== $m {entry.1}) {entry.2}\n") ++

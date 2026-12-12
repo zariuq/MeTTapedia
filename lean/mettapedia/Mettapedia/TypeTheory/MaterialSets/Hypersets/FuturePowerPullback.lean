@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerFunctor
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerFunctor
 
 /-!
 # Actual pullbacks and full-future image comparison
@@ -9,6 +11,9 @@ are constructed explicitly. Existential images and inverse images of stable
 future predicates satisfy Beck--Chevalley on this actual pullback, with all
 future labels and argument coordinates retained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

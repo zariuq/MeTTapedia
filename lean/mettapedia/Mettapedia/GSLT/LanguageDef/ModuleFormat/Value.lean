@@ -1,6 +1,10 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.String.Basic
-import Mettapedia.GSLT.LanguageDef.CettaWireTerm
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+meta import Mettapedia.Tools.ConstructorMatcher
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.String.Basic
+public import Mettapedia.GSLT.LanguageDef.CettaWireTerm
 
 /-!
 # Structured values at the MeTTaIL module boundary
@@ -12,6 +16,8 @@ structural value boundary, not a byte parser or a BLAKE3 implementation.
 Integers use `Int`; machine-width and canonical-value resource admission belong
 to the host boundary, outside the structural envelope.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -26,11 +32,12 @@ inductive Value where
   | floatBits : UInt64 → Value
   | boolean : Bool → Value
   | nil : Value
-  deriving Repr
+expose_constructor_matcher Value "instReprValue.repr.match_1"
+deriving instance Repr for Value
 
 mutual
 
-private def decEqValue : (first second : Value) → Decidable (first = second)
+def decEqValue : (first second : Value) → Decidable (first = second)
   | .record a, .record b =>
       match decEqFields a b with
       | isTrue equal => isTrue (by subst equal; rfl)
@@ -117,7 +124,7 @@ private def decEqValue : (first second : Value) → Decidable (first = second)
   | .nil, .floatBits _ => isFalse Value.noConfusion
   | .nil, .boolean _ => isFalse Value.noConfusion
 
-private def decEqValues : (first second : List Value) → Decidable (first = second)
+def decEqValues : (first second : List Value) → Decidable (first = second)
   | [], [] => isTrue rfl
   | x :: xs, y :: ys =>
       match decEqValue x y, decEqValues xs ys with
@@ -127,7 +134,7 @@ private def decEqValues : (first second : List Value) → Decidable (first = sec
   | [], _ :: _ => isFalse (by intro equal; cases equal)
   | _ :: _, [] => isFalse (by intro equal; cases equal)
 
-private def decEqFields :
+def decEqFields :
     (first second : List (String × Value)) → Decidable (first = second)
   | [], [] => isTrue rfl
   | (k, x) :: xs, (l, y) :: ys =>
@@ -193,7 +200,9 @@ path. Parsing a bare file path and its `file:` spelling yields the same key. -/
 inductive ModuleRef where
   | registry : String → ModuleRef
   | file : String → ModuleRef
-  deriving Repr, DecidableEq
+  deriving DecidableEq
+
+derive_exposed_repr ModuleRef
 
 namespace ModuleRef
 
@@ -250,7 +259,7 @@ namespace Value.Wire
 
 open Mettapedia.GSLT.LanguageDef.CettaWire (Term)
 
-private def integer : Int → Term
+def encodeInteger : Int → Term
   | .ofNat n => .application "Integer" [.natural n]
   | .negSucc n => .application "NegativeInteger" [.natural n]
 
@@ -259,7 +268,7 @@ private def integer? : Term → Option Int
   | .application "NegativeInteger" [.natural n] => some (.negSucc n)
   | _ => none
 
-private def byte? : Term → Option UInt8
+def decodeByte? : Term → Option UInt8
   | .natural n => if n < UInt8.size then some (UInt8.ofNat n) else none
   | _ => none
 
@@ -269,7 +278,7 @@ mutual
     | .list values => .application "List" (encodeValues values)
     | .string text => .string text
     | .bytes octets => .application "Bytes" (octets.map fun byte => .natural byte.toNat)
-    | .integer n => integer n
+    | .integer n => encodeInteger n
     | .floatBits bits => .application "FloatBits" [.natural bits.toNat]
     | .boolean true => .symbol "True"
     | .boolean false => .symbol "False"
@@ -289,7 +298,7 @@ mutual
     | .application "Record" fields => .record <$> decodeFields? fields
     | .application "List" values => .list <$> decodeValues? values
     | .string text => some (.string text)
-    | .application "Bytes" octets => .bytes <$> octets.mapM byte?
+    | .application "Bytes" octets => .bytes <$> octets.mapM decodeByte?
     | .application "Integer" [.natural n] => some (.integer (.ofNat n))
     | .application "NegativeInteger" [.natural n] => some (.integer (.negSucc n))
     | .application "FloatBits" [.natural bits] =>
@@ -314,10 +323,10 @@ mutual
 end
 
 private theorem bytes_roundtrip (bytes : List UInt8) :
-    (bytes.map fun byte => Term.natural byte.toNat).mapM byte? = some bytes := by
+    (bytes.map fun byte => Term.natural byte.toNat).mapM decodeByte? = some bytes := by
   induction bytes with
   | nil => rfl
-  | cons first rest ih => simp [byte?, UInt8.toNat_lt_size, ih]
+  | cons first rest ih => simp [decodeByte?, UInt8.toNat_lt_size, ih]
 
 mutual
   @[simp] theorem decode_encode (value : Value) : decode? (encode value) = some value := by
@@ -328,7 +337,7 @@ mutual
     | bytes bytes =>
         simp only [encode, decode?, bytes_roundtrip]
         rfl
-    | integer value => cases value <;> simp [encode, decode?, integer]
+    | integer value => cases value <;> simp [encode, decode?, encodeInteger]
     | floatBits bits => simp [encode, decode?, UInt64.toNat_lt_size]
     | boolean value => cases value <;> simp [encode, decode?]
     | nil => simp [encode, decode?]

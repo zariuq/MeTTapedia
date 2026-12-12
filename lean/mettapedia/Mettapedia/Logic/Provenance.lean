@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Distinction.Probabilistic.Semiring
-import Mettapedia.GSLT.Logic.WeightedAdequacy
-import Mathlib.Algebra.MvPolynomial.Eval
+module
+
+public import Mettapedia.GSLT.Distinction.Probabilistic.Semiring
+public import Mettapedia.GSLT.Logic.WeightedAdequacy
+public import Mathlib.Algebra.MvPolynomial.Eval
 
 /-!
 # Provenance: the free commutative semiring is universal, and support is the map to Booleans
@@ -24,6 +26,9 @@ Tannen, *Provenance semirings*, PODS 2007).
 
 Controls: over `ℤ` an annotation can be zero while its provenance is not (`Controls.int_cancels`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

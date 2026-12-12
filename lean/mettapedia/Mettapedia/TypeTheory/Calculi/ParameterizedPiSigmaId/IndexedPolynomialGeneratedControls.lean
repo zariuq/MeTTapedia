@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedPolynomialGeneratedReceipts
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedPolynomialGeneratedReceipts
+import all Init.Prelude
 
 /-!
 # Generated recursor controls
@@ -10,6 +13,9 @@ Receipts distinguish equal-endpoint source occurrences; declaration admission
 separately rejects the duplicate constructor names in that negative inventory.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
@@ -18,10 +24,10 @@ namespace IndexedPolynomialGenerated.Controls
 open TypedEquality Normalization Annotated
 open Mettapedia.TypeTheory
 
-private def name (text : String) : DeclName := Lean.Name.mkSimple text
-private def atom (value : Nat) : Tm Unit 0 := .const (.num .anonymous value)
-private def quote (_type : Tm Unit 0) (value : Nat) : Tm Unit 0 := atom value
-private abbrev Payload (_type : Tm Unit 0) := Nat
+def name (text : String) : DeclName := Lean.Name.mkSimple text
+def atom (value : Nat) : Tm Unit 0 := .const (.num .anonymous value)
+def quote (_type : Tm Unit 0) (value : Nat) : Tm Unit 0 := atom value
+abbrev Payload (_type : Tm Unit 0) := Nat
 
 abbrev naturalConstructors := exampleNat (Head := Unit)
 
@@ -103,7 +109,7 @@ theorem no_third_constructor_receipt (receipt : Receipt treeConstructors 0) :
   change receipt.origin.index < 2 at bound
   omega
 
-private def duplicateConstructors : List (DeclName × List (Field Unit)) :=
+def duplicateConstructors : List (DeclName × List (Field Unit)) :=
   [(name "same", []), (name "same", [])]
 
 def duplicateFirst : Receipt duplicateConstructors 0 where

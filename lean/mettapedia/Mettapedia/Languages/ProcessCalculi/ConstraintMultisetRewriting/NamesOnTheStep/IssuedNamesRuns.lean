@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.IssuedNamesControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.IssuedNamesControls
 
 /-!
 # Issuing is necessary, and not stricter than necessary: the runs
@@ -28,6 +30,8 @@ Concrete runs and refusals on the first-order step over ground terms (`IssuedNam
 * `codes_need_no_issuing`: the code of a closed term, and a constant, are written at the empty
   ledger.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

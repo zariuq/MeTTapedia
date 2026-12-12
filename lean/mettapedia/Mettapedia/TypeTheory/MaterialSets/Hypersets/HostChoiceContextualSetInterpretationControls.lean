@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetInterpretation
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetInfinity
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialCoalgebraControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetInterpretation
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetInfinity
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialCoalgebraControls
 
 /-!
 # Cyclic and infinite-context controls for internal membership
@@ -12,6 +14,9 @@ but acquires the empty set as a member later. This rules out reflection of
 identity from present child subsets alone. These controls use the optional
 external host-Choice final coalgebra, rather than constant hyperset membership.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

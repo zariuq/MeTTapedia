@@ -1,6 +1,10 @@
-import Mettapedia.Languages.HOLLight.UniformTypeDefinitionExtensions
-import Mettapedia.Languages.HOLLight.DefinitionModelFamily
-import Mettapedia.Languages.OpenTheory.PrimitiveEqualityFormation
+module
+
+public import Mettapedia.Languages.HOLLight.UniformTypeDefinitionExtensions
+public import Mettapedia.Languages.HOLLight.DefinitionModelFamily
+public import Mettapedia.Languages.OpenTheory.PrimitiveEqualityFormation
+
+@[expose] public section
 
 /-!
 # Original mixed definition chronology and preceding equation proofs
@@ -435,9 +439,58 @@ def afterTypeName : Name := Name.global "mixedRepresentationAlias"
 
 def emptyInstances : InstanceWitnesses := fun _ _ => TypeSubst.empty
 
+open DefinitionAdapters.ContextControls
+
+private theorem mixed_prior_names : DefinitionHistoryModels.Controls.polymorphicAliasResult.context.names =
+    insert (.constant (Name.global "polymorphicAlias"))
+      (insert (.constant (Name.global "polymorphicIdentity")) coreContext.names) := by
+  have identity := (admitConstantInTheory_result
+    (result := ModelInterpretation.Controls.polymorphicIdentityResult)
+    (Option.some_get ModelInterpretation.Controls.polymorphicIdentity_definition_admitted).symm).2.2.2.1
+  have aliasNames := (admitConstantInTheory_result
+    (result := DefinitionHistoryModels.Controls.polymorphicAliasResult)
+    (Option.some_get DefinitionHistoryModels.Controls.polymorphic_alias_admission).symm).2.2.2.1
+  rw [aliasNames, identity]
+
+private theorem mixed_first_type_names : polymorphicResult.context.names =
+    extendTypeNames DefinitionHistoryModels.Controls.polymorphicAliasResult.context.names
+      polymorphicRequest :=
+  (admitTypeInTheory_result (admitSourceTypeInTheory_result polymorphic_result_admitted).2.1).2.2.2.2.1
+
+private def afterTypeCanonical : CanonicalTerm :=
+  CanonicalTerm.constant polymorphicResult.output.representationConstant
+    (UniformTypeDefinitionModels.representationAnnotation
+      (request := polymorphicRequest) (result := polymorphicResult) TypeSubst.empty)
+
+private theorem after_type_parses : afterTypeSource.check = some afterTypeCanonical := by
+  apply (SourceTerm.check_eq_some_iff _ _).mpr
+  simp only [afterTypeSource, afterTypeCanonical, SourceTerm.toDB, CanonicalTerm.constant]
+
 theorem after_type_constant_admitted :
     (admitConstantInTheory polymorphicResult.context emptyInstances afterTypeName afterTypeSource).isSome = true := by
-  decide +kernel
+  let annotation := UniformTypeDefinitionModels.representationAnnotation
+    (request := polymorphicRequest) (result := polymorphicResult) TypeSubst.empty
+  have formed : TypeFormed polymorphicResult.context.signature annotation :=
+    UniformTypeDefinitionInstances.Controls.original_representation_schema_formed
+  have declared : constantInstanceB polymorphicResult.context.signature emptyInstances
+      polymorphicResult.output.representationConstant annotation = true := by
+    rw [constantInstanceB, (UniformTypeDefinitionInstances.new_constants_registered polymorphic_result_admitted).2]
+    simp [annotation, emptyInstances, TypeSubst.apply_empty, Ty.same_eq_true_iff]
+  have annotationCheck : annotationsFormedB polymorphicResult.context.signature emptyInstances
+      afterTypeCanonical.term = true := by
+    change annotationsFormedB polymorphicResult.context.signature emptyInstances
+      (.const polymorphicResult.output.representationConstant annotation) = true
+    simp only [annotationsFormedB, Bool.and_eq_true]
+    exact ⟨(typeFormedB_eq_true_iff _ _).mpr formed, declared⟩
+  apply (admitConstantInTheory_isSome_iff _ _ _ _).mpr
+  refine ⟨afterTypeCanonical, by simp [checkSource, after_type_parses, annotationCheck], formed,
+    ?_, ⟨afterTypeCanonical, after_type_parses, ?_, ?_⟩⟩
+  · rw [mixed_first_type_names, mixed_prior_names]
+    simp [afterTypeName, extendTypeNames, polymorphicRequest, coreContext, baseContext, booleanContext,
+      TheoryContext.addConstant, TheoryContext.addTypeOperator, TheoryContext.empty,
+      operatorName, constantName, Const.equality, TypeOp.function, TypeOp.bool, Name.global]
+  · exact .const
+  · simp [afterTypeCanonical, CanonicalTerm.constant, DBTerm.typeVariables]
 
 def afterTypeResult : ContextConstantDefinitionResult :=
   (admitConstantInTheory polymorphicResult.context emptyInstances afterTypeName afterTypeSource).get after_type_constant_admitted
@@ -477,9 +530,64 @@ def secondInstances : InstanceWitnesses := fun constant _ =>
   if constant.same Const.equality then ⟨[(DefinitionAdapters.ContextControls.equalityParameter, secondWitness.ty)]⟩
   else TypeSubst.empty
 
+private def secondPredicate : CanonicalTerm :=
+  CanonicalTerm.applicationOfFunction
+    (CanonicalTerm.constant Const.equality (Ty.equality secondWitness.ty))
+    secondWitness (.function secondWitness.ty Ty.bool) (Ty.destFunction?_function _ _)
+
+private theorem second_application :
+    CanonicalTerm.ApplicationSemantics secondPredicate secondWitness secondRequest.existence.sequent.concl :=
+  ⟨secondWitness.ty, Ty.bool, Ty.destFunction?_function _ _, rfl, rfl⟩
+
+private theorem second_parses : secondPredicateSource.check = some secondPredicate := by
+  apply (SourceTerm.check_eq_some_iff _ _).mpr
+  simp [secondPredicateSource, secondWitnessSource, secondWitness, secondPredicate,
+    SourceTerm.toDB, boundIndex, sourceVarSame, Ty.same_eq_true_iff,
+    CanonicalTerm.applicationOfFunction, CanonicalTerm.constant]
+
 theorem second_type_admitted :
     (admitSourceTypeInTheory afterTypeResult.context secondInstances secondRequest).isSome = true := by
-  decide +kernel
+  rw [admitSourceTypeInTheory_isSome_eq, admitTypeInTheory_eq_fromApplication _ _ _ _ _ second_application,
+    admitTypeInTheoryFromApplication_isSome_iff]
+  let sig := afterTypeResult.context.signature
+  let carrier := SourceTypeDefinitionTransport.sourceCarrierType polymorphicRequest TypeSubst.empty
+  have extension := (admitConstantInTheory_result after_type_result_admitted).2.2.1
+  have inherited := (DefinitionHistoryModels.Controls.polymorphicDefinitions.includes.trans
+    (admitSourceTypeInTheory_result polymorphic_result_admitted).1).trans extension
+  have inheritedBase := core_includes.trans inherited
+  have functionArity := inheritedBase.1 _ _ function_registered
+  have booleanArity := inheritedBase.1 _ _ boolean_registered
+  have equalityDecl := inherited.2 _ _ ConstantHistoryInstanceCoherence.Controls.core_equality_registered
+  have carrierFormed : TypeFormed sig carrier :=
+    ((TypeFormed.function_components _
+      UniformTypeDefinitionInstances.Controls.original_abstraction_schema_formed).2).mono extension
+  have witnessFormed : TypeFormed sig secondWitness.ty :=
+    TypeFormed.function _ functionArity carrierFormed carrierFormed
+  have boolFormed : TypeFormed sig Ty.bool := by
+    simp [Ty.bool, TypeFormed, booleanArity, sig]
+  have annotationFormed : TypeFormed sig (Ty.equality secondWitness.ty) :=
+    TypeFormed.function _ functionArity witnessFormed
+      (TypeFormed.function _ functionArity witnessFormed boolFormed)
+  have equalityInstance : constantInstanceB sig secondInstances Const.equality (Ty.equality secondWitness.ty) = true := by
+    rw [constantInstanceB, equalityDecl]
+    simp [secondInstances, Const.same, TypeSubst.lookup, TypeSubst.apply_function, Ty.equality, Ty.bool,
+      Ty.same_eq_true_iff]
+  have witnessAnnotations : annotationsFormedB sig secondInstances secondWitness.term = true := by
+    change annotationsFormedB sig secondInstances (.abs carrier (.bound 0)) = true
+    simp [annotationsFormedB, (typeFormedB_eq_true_iff _ _).mpr carrierFormed]
+  refine ⟨?_, witnessAnnotations, witnessFormed, functionArity, ?_⟩
+  · change annotationsFormedB sig secondInstances
+      (.app (.const Const.equality (Ty.equality secondWitness.ty)) secondWitness.term) = true
+    simp [annotationsFormedB, (typeFormedB_eq_true_iff _ _).mpr annotationFormed, equalityInstance,
+      witnessAnnotations]
+  · refine ⟨?_, ⟨secondPredicate, secondWitness, second_application, second_parses,
+      rfl, rfl, .app .const (.abs .bound), sortedParameters_nodup _, ?_⟩, rfl⟩
+    · rw [(admitConstantInTheory_result after_type_result_admitted).2.2.2.1, mixed_first_type_names, mixed_prior_names]
+      simp [TypeNamesFresh, secondRequest, extendTypeNames, polymorphicRequest, afterTypeName, coreContext,
+        baseContext, booleanContext, TheoryContext.addConstant, TheoryContext.addTypeOperator,
+        TheoryContext.empty, operatorName, constantName, Const.equality, TypeOp.function, TypeOp.bool, Name.global]
+    · exact (sortedParameters_support _).trans
+        (congrArg DBTerm.typeVariables ((SourceTerm.check_eq_some_iff _ _).mp second_parses))
 
 def secondResult : SourceTypeDefinitionResult :=
   (admitSourceTypeInTheory afterTypeResult.context secondInstances secondRequest).get second_type_admitted
@@ -517,12 +625,34 @@ symbols have actually been registered. -/
 theorem premature_alias_refused :
     admitConstantInTheory DefinitionHistoryModels.Controls.polymorphicAliasResult.context
       emptyInstances afterTypeName afterTypeSource = none := by
-  decide +kernel
+  have sourceNames := (admitSourceTypeInTheory_pointwise polymorphic_result_admitted).2.2.1
+  have unused : .constant (constantName polymorphicResult.output.representationConstant) ∉
+      DefinitionHistoryModels.Controls.polymorphicAliasResult.context.names := by
+    rw [sourceNames, mixed_prior_names]
+    simp [polymorphicRequest, constantName, coreContext, baseContext, booleanContext,
+      TheoryContext.addConstant, TheoryContext.addTypeOperator, TheoryContext.empty,
+      operatorName, Const.equality, TypeOp.function, TypeOp.bool, Name.global]
+  have absent := TheoryContext.constant_unregistered _ _ unused
+  unfold admitConstantInTheory
+  simp [checkSource, after_type_parses, afterTypeCanonical, CanonicalTerm.constant,
+    annotationsFormedB, constantInstanceB, absent]
 
 /-- A repeated original type request is refused after its first admission. -/
 theorem repeated_type_refused :
     admitSourceTypeInTheory polymorphicResult.context polymorphicCertificates polymorphicRequest = none := by
-  decide +kernel
+  cases trial : admitSourceTypeInTheory polymorphicResult.context polymorphicCertificates polymorphicRequest with
+  | none => rfl
+  | some duplicate =>
+      have core := (admitSourceTypeInTheory_result trial).2.1
+      have application := (admitTypeInTheory_result core).1
+      rw [admitTypeInTheory_eq_fromApplication _ _ _ _ _ application] at core
+      have admitted := (admitTypeInTheoryFromApplication_isSome_iff polymorphicResult.context
+        polymorphicCertificates polymorphicRequest duplicate.core.predicate duplicate.core.witness application).mp (by rw [core]; rfl)
+      have registered := (UniformTypeDefinitionModels.source_abstraction_registration polymorphic_result_admitted).1
+      have present := polymorphicResult.context.typeNames
+        (SourceTypeDefinitionTransport.operator polymorphicRequest) _ registered
+      exact False.elim (admitted.2.2.2.2.1.1 (by
+        simpa only [SourceTypeDefinitionTransport.operator, operatorName] using present))
 
 end Controls
 

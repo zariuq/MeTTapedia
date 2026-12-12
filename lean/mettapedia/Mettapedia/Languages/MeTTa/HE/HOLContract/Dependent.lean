@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.HOLContract.Signature
-import Mettapedia.Languages.MeTTa.HE.TypeGrounding.SpecBoundary
+module
+
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.Signature
+public import Mettapedia.Languages.MeTTa.HE.TypeGrounding.SpecBoundary
 
 /-!
 # Dependent HE judgments are not contract judgments
@@ -31,6 +33,9 @@ types `(useWitness other otherWitness)` and is declaration-invariant also types
 A contract that agrees has to type some symbol by its name rather than by its declaration, as
 symbol punning does: that is the cost of leaving invariance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -302,36 +307,36 @@ inductive DependentTyped (declarations : String → Option DependentDeclaration)
 
 /-! ## The dependent-binder signature -/
 
-private def sym (name : String) : Atom := .symbol name
+protected def sym (name : String) : Atom := .symbol name
 
-private def app (head : String) (arguments : List Atom) : Atom :=
+def app (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
 
 /-- The binder declarations of the dependent-binder conformance programme. -/
 def bindersDeclarations : String → Option DependentDeclaration
-  | "fact" => some (.plain (sym "Fact"))
-  | "other" => some (.plain (sym "Fact"))
-  | "goodWitness" => some (.plain (app "WitnessOf" [sym "fact"]))
-  | "otherWitness" => some (.plain (app "WitnessOf" [sym "other"]))
-  | "remember" => some (.telescope [("p", sym "Fact")] (app "WitnessOf" [.var "p"]))
-  | "useWitness" => some (.telescope [("p", sym "Fact"), ("w", app "WitnessOf" [.var "p"])]
+  | "fact" => some (.plain (HOLContract.sym "Fact"))
+  | "other" => some (.plain (HOLContract.sym "Fact"))
+  | "goodWitness" => some (.plain (app "WitnessOf" [HOLContract.sym "fact"]))
+  | "otherWitness" => some (.plain (app "WitnessOf" [HOLContract.sym "other"]))
+  | "remember" => some (.telescope [("p", HOLContract.sym "Fact")] (app "WitnessOf" [.var "p"]))
+  | "useWitness" => some (.telescope [("p", HOLContract.sym "Fact"), ("w", app "WitnessOf" [.var "p"])]
       (app "Checked" [.var "p", .var "w"]))
   | _ => none
 
 /-- The HE space of those declarations. -/
 def bindersSpace : Space :=
   Space.ofList
-    [SpecBoundary.annotation "Fact" (sym "Type"),
-     SpecBoundary.annotation "fact" (sym "Fact"),
-     SpecBoundary.annotation "other" (sym "Fact"),
-     SpecBoundary.annotation "WitnessOf" (.expression [sym "->", .var "p", sym "Type"]),
-     SpecBoundary.annotation "remember" ((DependentDeclaration.telescope [("p", sym "Fact")]
+    [SpecBoundary.annotation "Fact" (HOLContract.sym "Type"),
+     SpecBoundary.annotation "fact" (HOLContract.sym "Fact"),
+     SpecBoundary.annotation "other" (HOLContract.sym "Fact"),
+     SpecBoundary.annotation "WitnessOf" (.expression [HOLContract.sym "->", .var "p", HOLContract.sym "Type"]),
+     SpecBoundary.annotation "remember" ((DependentDeclaration.telescope [("p", HOLContract.sym "Fact")]
         (app "WitnessOf" [.var "p"])).atom),
-     SpecBoundary.annotation "goodWitness" (app "WitnessOf" [sym "fact"]),
-     SpecBoundary.annotation "otherWitness" (app "WitnessOf" [sym "other"]),
-     SpecBoundary.annotation "Checked" (.expression [sym "->", .var "p", .var "w", sym "Type"]),
+     SpecBoundary.annotation "goodWitness" (app "WitnessOf" [HOLContract.sym "fact"]),
+     SpecBoundary.annotation "otherWitness" (app "WitnessOf" [HOLContract.sym "other"]),
+     SpecBoundary.annotation "Checked" (.expression [HOLContract.sym "->", .var "p", .var "w", HOLContract.sym "Type"]),
      SpecBoundary.annotation "useWitness" ((DependentDeclaration.telescope
-        [("p", sym "Fact"), ("w", app "WitnessOf" [.var "p"])]
+        [("p", HOLContract.sym "Fact"), ("w", app "WitnessOf" [.var "p"])]
         (app "Checked" [.var "p", .var "w"])).atom)]
 
 /-- The dependent declarations are the space's declarations. -/
@@ -378,35 +383,35 @@ private theorem typed_constant {name : String} {type : Atom}
 
 /-- `(remember fact)` has type `(WitnessOf fact)`. -/
 theorem dependentTyped_remember_fact :
-    DependentTyped bindersDeclarations (app "remember" [sym "fact"])
-      (app "WitnessOf" [sym "fact"]) := by
+    DependentTyped bindersDeclarations (app "remember" [HOLContract.sym "fact"])
+      (app "WitnessOf" [HOLContract.sym "fact"]) := by
   have typed := DependentTyped.application (declarations := bindersDeclarations)
-    (name := "remember") (binders := [("p", sym "Fact")]) (result := app "WitnessOf" [.var "p"])
-    (arguments := [sym "fact"]) rfl rfl (by
+    (name := "remember") (binders := [("p", HOLContract.sym "Fact")]) (result := app "WitnessOf" [.var "p"])
+    (arguments := [HOLContract.sym "fact"]) rfl rfl (by
       intro index inBinders _
       simp only [List.length_cons, List.length_nil] at inBinders
       obtain rfl : index = 0 := by omega
-      simp only [List.getElem_cons_zero, sym, applyTypeValuation]
+      simp only [List.getElem_cons_zero, HOLContract.sym, applyTypeValuation]
       exact typed_constant rfl)
-  simpa [app, sym, applyTypeValuation, argumentValuation] using typed
+  simpa [app, HOLContract.sym, applyTypeValuation, argumentValuation] using typed
 
 /-- `(useWitness other otherWitness)` has type `(Checked other otherWitness)`. -/
 theorem dependentTyped_useWitness_other :
-    DependentTyped bindersDeclarations (app "useWitness" [sym "other", sym "otherWitness"])
-      (app "Checked" [sym "other", sym "otherWitness"]) := by
+    DependentTyped bindersDeclarations (app "useWitness" [HOLContract.sym "other", HOLContract.sym "otherWitness"])
+      (app "Checked" [HOLContract.sym "other", HOLContract.sym "otherWitness"]) := by
   have typed := DependentTyped.application (declarations := bindersDeclarations)
-    (name := "useWitness") (binders := [("p", sym "Fact"), ("w", app "WitnessOf" [.var "p"])])
+    (name := "useWitness") (binders := [("p", HOLContract.sym "Fact"), ("w", app "WitnessOf" [.var "p"])])
     (result := app "Checked" [.var "p", .var "w"])
-    (arguments := [sym "other", sym "otherWitness"]) rfl rfl (by
+    (arguments := [HOLContract.sym "other", HOLContract.sym "otherWitness"]) rfl rfl (by
       intro index inBinders _
       simp only [List.length_cons, List.length_nil] at inBinders
       rcases (show index = 0 ∨ index = 1 by omega) with rfl | rfl
-      · simp only [List.getElem_cons_zero, sym, applyTypeValuation]
+      · simp only [List.getElem_cons_zero, HOLContract.sym, applyTypeValuation]
         exact typed_constant rfl
-      · simp only [List.getElem_cons_succ, List.getElem_cons_zero, app, sym, applyTypeValuation,
+      · simp only [List.getElem_cons_succ, List.getElem_cons_zero, app, HOLContract.sym, applyTypeValuation,
           argumentValuation, List.map_cons, List.map_nil]
         exact typed_constant rfl)
-  simpa [app, sym, applyTypeValuation, argumentValuation] using typed
+  simpa [app, HOLContract.sym, applyTypeValuation, argumentValuation] using typed
 
 /-- The only type of a constant with a plain declaration is that declaration. -/
 private theorem dependentTyped_symbol_eq {name : String} {type declared : Atom}
@@ -420,28 +425,28 @@ private theorem dependentTyped_symbol_eq {name : String} {type declared : Atom}
 
 /-- The only type of `(remember other)` is `(WitnessOf other)`. -/
 theorem dependentTyped_remember_other_eq {type : Atom}
-    (typed : DependentTyped bindersDeclarations (app "remember" [sym "other"]) type) :
-    type = app "WitnessOf" [sym "other"] := by
+    (typed : DependentTyped bindersDeclarations (app "remember" [HOLContract.sym "other"]) type) :
+    type = app "WitnessOf" [HOLContract.sym "other"] := by
   cases typed with
   | application lookup lengths arguments =>
       rename_i binders result
       simp only [bindersDeclarations, Option.some.injEq,
         DependentDeclaration.telescope.injEq] at lookup
       obtain ⟨rfl, rfl⟩ := lookup
-      simp [app, sym, applyTypeValuation, argumentValuation]
+      simp [app, HOLContract.sym, applyTypeValuation, argumentValuation]
 
 /-- `(remember other)` does not have type `(WitnessOf fact)`. -/
 theorem not_dependentTyped_remember_other_fact :
-    ¬DependentTyped bindersDeclarations (app "remember" [sym "other"])
-      (app "WitnessOf" [sym "fact"]) := by
+    ¬DependentTyped bindersDeclarations (app "remember" [HOLContract.sym "other"])
+      (app "WitnessOf" [HOLContract.sym "fact"]) := by
   intro typed
   have equal := dependentTyped_remember_other_eq typed
-  simp [app, sym] at equal
+  simp [app, HOLContract.sym] at equal
 
 /-- **The golden refutation.**  `(useWitness fact otherWitness)` has no type: the witness
 belongs to the family of `other`. -/
 theorem not_dependentTyped_useWitness_fact (type : Atom) :
-    ¬DependentTyped bindersDeclarations (app "useWitness" [sym "fact", sym "otherWitness"]) type := by
+    ¬DependentTyped bindersDeclarations (app "useWitness" [HOLContract.sym "fact", HOLContract.sym "otherWitness"]) type := by
   intro typed
   cases typed with
   | application lookup lengths arguments =>
@@ -452,26 +457,26 @@ theorem not_dependentTyped_useWitness_fact (type : Atom) :
       have witness := arguments 1 (by simp) (by simp)
       simp only [List.getElem_cons_succ, List.getElem_cons_zero] at witness
       have equal := dependentTyped_symbol_eq (name := "otherWitness") rfl witness
-      simp [app, sym, applyTypeValuation, argumentValuation] at equal
+      simp [app, HOLContract.sym, applyTypeValuation, argumentValuation] at equal
 
 /-! ## No declaration-invariant relation agrees -/
 
 theorem swap_remember :
-    swapAtom "fact" "other" (app "remember" [sym "fact"]) = app "remember" [sym "other"] := by
-  simp [swapAtom, swapString, app, sym]
+    swapAtom "fact" "other" (app "remember" [HOLContract.sym "fact"]) = app "remember" [HOLContract.sym "other"] := by
+  simp [swapAtom, swapString, app, HOLContract.sym]
 
 theorem swap_useWitness :
-    swapAtom "fact" "other" (app "useWitness" [sym "other", sym "otherWitness"]) =
-      app "useWitness" [sym "fact", sym "otherWitness"] := by
-  simp [swapAtom, swapString, app, sym]
+    swapAtom "fact" "other" (app "useWitness" [HOLContract.sym "other", HOLContract.sym "otherWitness"]) =
+      app "useWitness" [HOLContract.sym "fact", HOLContract.sym "otherWitness"] := by
+  simp [swapAtom, swapString, app, HOLContract.sym]
 
 /-- **A declaration-invariant relation types the refuted golden.**  Whatever types
 `(useWitness other otherWitness)` and cannot tell `fact` from `other` also types
 `(useWitness fact otherWitness)`, at the same type. -/
 theorem declarationInvariant_types_refuted_golden {relation : Atom → Atom → Prop}
     (invariant : DeclarationInvariant bindersSpace relation) {type : Atom}
-    (typed : relation (app "useWitness" [sym "other", sym "otherWitness"]) type) :
-    relation (app "useWitness" [sym "fact", sym "otherWitness"]) type := by
+    (typed : relation (app "useWitness" [HOLContract.sym "other", HOLContract.sym "otherWitness"]) type) :
+    relation (app "useWitness" [HOLContract.sym "fact", HOLContract.sym "otherWitness"]) type := by
   rw [← swap_useWitness]
   exact (invariant "fact" "other" fact_other_equally_declared _ type).mpr typed
 

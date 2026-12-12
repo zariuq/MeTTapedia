@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Specification.Examples
+module
+
+public import Mettapedia.Languages.Agda.Specification.Examples
 
 /-!
 # Foundation audit for the independent application-only reference
@@ -6,6 +8,8 @@ import Mettapedia.Languages.Agda.Specification.Examples
 The audited declarations cover scope actions, finite computation, uniqueness,
 capture avoidance, spine composition, and the positive and negative controls.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.Specification
 

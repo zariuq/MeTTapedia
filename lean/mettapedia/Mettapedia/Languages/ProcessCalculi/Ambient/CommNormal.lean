@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.CommLaws
-import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingRoot
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.CommLaws
+public import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingRoot
 
 /-!
 # The path normal form decides the laws of paths
@@ -15,6 +17,9 @@ made by a typed capability carry the core's chains (`prefixes_fill`).
 - Luca Cardelli and Andrew D. Gordon, "Mobile Ambients", *Theoretical Computer Science*
   240(1):177–213 (2000), §4.2 (capability path equations `ε.P ≡ P` and `(M.M').P ≡ M.(M'.P)`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -412,8 +417,8 @@ theorem abstraction_argument {free : FreeTypeContext} {bound : List TypeExpr} {l
       rw [hparams] at arguments
       cases arguments with
       | cons repr _ _ _ =>
-          obtain ⟨body, same⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp repr
-          exact ⟨_, body, same⟩
+          obtain ⟨binder, body, same⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp repr
+          exact ⟨binder, body, same⟩
   | [] | .simple _ _ :: _ | .multiAbstractionNamed _ _ _ :: _ | _ :: _ :: _ => simp [hparams] at hp
 
 /-- **A law at an abstraction's position is in its body**: the context fills to abstractions on both sides, and no
@@ -480,9 +485,10 @@ theorem pathNF_fill {free : FreeTypeContext} {source target : Pattern}
       have binderArm : ∀ {label sort : String} {before after : List Pattern} {inner : OneHoleContext},
           label ≠ "ACap" → label ∈ ["ANu", "AInName", "AInCap"] →
           (∀ {binder body}, HasType ambientCoreCalc free bound (.apply label [.lambda binder body]) procType →
-            binder = none ∧ HasType ambientCoreCalc free (.base sort :: bound) body procType) →
-          (∀ {a b}, ProcEquiv ambientCoreCalc ambientBlock free (.base sort :: bound) a b →
-            ProcEquiv ambientCoreCalc ambientBlock free bound (.apply label [.lambda none a]) (.apply label [.lambda none b])) →
+            HasType ambientCoreCalc free (.base sort :: bound) body procType) →
+          (∀ {a b}, ProcEquiv ambientCoreCalc ambientBlock free (.base sort :: bound) a b → ∀ binder,
+            ProcEquiv ambientCoreCalc ambientBlock free bound (.apply label [.lambda binder a])
+              (.apply label [.lambda binder b])) →
           (before ++ inner.fill source :: after).length = 1 →
           size (.apply label (before ++ inner.fill source :: after)) < fuel + 1 →
           HasType ambientCoreCalc free bound (.apply label (before ++ inner.fill source :: after)) procType →
@@ -494,15 +500,16 @@ theorem pathNF_fill {free : FreeTypeContext} {source target : Pattern}
         intro label sort before after inner notCap listed inv fill length small sourceTyped targetTyped sourceObject targetObject
         obtain ⟨rfl, rfl⟩ := positions_one length
         simp only [List.nil_append] at small sourceTyped targetTyped sourceObject targetObject ⊢
-        obtain ⟨_, body, rfl⟩ := lambda_context shape (abstraction_argument listed sourceTyped) (abstraction_argument listed targetTyped)
+        obtain ⟨binder, body, rfl⟩ := lambda_context shape (abstraction_argument listed sourceTyped)
+          (abstraction_argument listed targetTyped)
         simp only [OneHoleContext.fill] at small sourceTyped targetTyped sourceObject targetObject ⊢
-        obtain ⟨rfl, bodyTyped⟩ := inv sourceTyped
-        obtain ⟨-, targetBodyTyped⟩ := inv targetTyped
+        have bodyTyped := inv sourceTyped
+        have targetBodyTyped := inv targetTyped
         have bodySmall : size (body.fill source) < fuel := by simp only [size, sizeList] at small; omega
         simp only [pathNF_apply_ne notCap, List.map_cons, List.map_nil, pathNF_lambda]
         exact fill (pathNF_fill shape fuel body bodySmall (baseContext.cons sort) bodyTyped targetBodyTyped
           (by simpa [isObjectPattern, isObjectPatternList] using sourceObject)
-          (by simpa [isObjectPattern, isObjectPatternList] using targetObject))
+          (by simpa [isObjectPattern, isObjectPatternList] using targetObject)) binder
       cases context with
       | hole =>
           simp only [OneHoleContext.fill] at sourceTyped targetTyped sourceObject targetObject ⊢
@@ -552,7 +559,8 @@ theorem pathNF_fill {free : FreeTypeContext} {source target : Pattern}
           · simp at length
           · exact absurd ⟨"ps", .hashBag, .base "Proc", rfl⟩ notBare
           · exact binderArm (sort := "Name") (by decide) (by simp) nu_inv
-              (restrict_fill (language := ambientCoreCalc) (block := ambientBlock))
+              (fun equivalent binder => restrict_fill (language := ambientCoreCalc) (block := ambientBlock) equivalent
+                binder)
               length small sourceTyped targetTyped sourceObject targetObject
           · obtain ⟨rfl, rfl⟩ := positions_one length
             simp only [List.nil_append] at small sourceTyped targetTyped sourceObject targetObject ⊢
@@ -589,7 +597,8 @@ theorem pathNF_fill {free : FreeTypeContext} {source target : Pattern}
                 capabilityTyped (by simp [isObjectPattern, isObjectPatternList] at sourceObject; exact sourceObject.1)
               rw [fills, fills]; exact SortedEquiv.fill prefixContext rebuild recurse
           · exact binderArm (sort := "Name") (by decide) (by simp) (input_inv (sort := "Name") List.mem_cons_self)
-              (Mettapedia.Languages.ProcessCalculi.Ambient.Full.input_fill (by simp))
+              (fun equivalent binder => Mettapedia.Languages.ProcessCalculi.Ambient.Full.input_fill (label := "AInName")
+                (sort := "Name") (by simp) equivalent binder)
               length small sourceTyped targetTyped sourceObject targetObject
           · obtain ⟨rfl, rfl⟩ := positions_one length
             simp only [List.nil_append] at sourceTyped targetTyped sourceObject targetObject
@@ -599,7 +608,8 @@ theorem pathNF_fill {free : FreeTypeContext} {source target : Pattern}
               (by simpa [isObjectPattern, isObjectPatternList] using targetObject)).elim
           · exact binderArm (sort := "Cap") (by decide) (by simp)
               (input_inv (sort := "Cap") (List.mem_cons_of_mem _ List.mem_cons_self))
-              (Mettapedia.Languages.ProcessCalculi.Ambient.Full.input_fill (by simp))
+              (fun equivalent binder => Mettapedia.Languages.ProcessCalculi.Ambient.Full.input_fill (label := "AInCap")
+                (sort := "Cap") (by simp) equivalent binder)
               length small sourceTyped targetTyped sourceObject targetObject
           · obtain ⟨rfl, rfl⟩ := positions_one length
             simp only [List.nil_append] at sourceTyped targetTyped sourceObject targetObject

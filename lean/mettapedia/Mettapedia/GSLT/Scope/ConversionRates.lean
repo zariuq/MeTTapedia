@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Scope.Holonomy
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Positivity
+module
+
+public import Mettapedia.GSLT.Scope.Holonomy
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Positivity
 
 /-!
 # Reversible conversion rates and their common measure
@@ -16,6 +18,8 @@ Connectedness is a truncated walk from a root. No finite graph or selected
 spanning tree is required. A common measure prices conversions; permission
 to execute an exchange remains separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

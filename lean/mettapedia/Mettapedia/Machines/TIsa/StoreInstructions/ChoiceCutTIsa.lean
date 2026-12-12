@@ -1,6 +1,11 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceCutMemory
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceCutMemory
 
 /-! The scoped-cut instruction as ordinary SourceSyntax loads, select and stores. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualGeneratedMemberSuccessorUniverse
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualGeneratedMemberSuccessorUniverse
 
 /-!
 # Successor decoding, comprehension and formation coherence
@@ -14,6 +16,9 @@ The lifted lower recipe and a freshly formed upper recipe remain distinct.
 These semantic laws do not introduce a code equation or identify the
 fixed-site code successor with a material-set or site universe lift.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

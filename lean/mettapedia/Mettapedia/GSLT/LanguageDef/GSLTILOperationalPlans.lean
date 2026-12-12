@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILFreePath
-import Mettapedia.TypeTheory.IndexedPolynomialFree
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILFreePath
+public import Mettapedia.TypeTheory.IndexedPolynomialFree
 
 /-!
 # Typed operational plans for authored GSLT-IL events
@@ -10,6 +12,9 @@ existing indexed polynomial terms with holes. Closed terms are equivalent to
 the existing `ProgramPath`; no second path carrier or operational relation is
 introduced. Filling a hole retains the prefix and reconstructs the same path.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GSLTIL.OperationalPlans
 

@@ -1,0 +1,8 @@
+(logic or_comm_prop ((P Prop) (Q Prop)) (implies (or P Q) (or Q P)) (intro h (either h p (inr p) q (inl q))))
+(finite bool_value (b) (decision (= b true) (= b false)) cases)
+(finite negb_true (b) (iff (is-true (negb b)) (not (is-true b))) cases)
+(logic and_proj ((P Prop) (Q Prop)) (implies (and P Q) P) (intro h (fst h)))
+(logic ex_not_forall_not ((P Predicate)) (implies (exists n (P n)) (implies (forall n (implies (P n) bottom)) bottom))
+  (intro ex (intro f (open ex n h (apply (apply f n) h)))))
+(finite bool_dec' (x y) (decision (= x y) (not (= x y))) cases)
+(finite is_true_dec (b) (decision (is-true b) (not (is-true b))) cases)

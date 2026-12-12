@@ -1,6 +1,37 @@
-import Mettapedia.Languages.HOLLight.SourceQuantifierEmission
-import Mettapedia.Languages.HOLLight.ScopedRuleSpecialization
-import Mettapedia.Computability.FramedWordMapping
+module
+
+public import Mettapedia.Languages.HOLLight.SourceQuantifierEmission
+public import Mettapedia.Languages.HOLLight.ScopedRuleSpecialization
+public import Mettapedia.Computability.FramedWordMapping
+
+public meta import Mettapedia.Languages.HOLLight.SourceQuantifierEmission
+import all Mettapedia.Languages.HOLLight.SourceQuantifierEmission
+public meta import Mettapedia.Languages.HOLLight.ScopedRuleSpecialization
+import all Mettapedia.Languages.HOLLight.ScopedRuleSpecialization
+public meta import Mettapedia.Computability.FramedWordMapping
+import all Mettapedia.Computability.FramedWordMapping
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+import all Mathlib.Logic.Equiv.Defs
+public section
 
 /-!
 # Coherent original raw and named operands through physical field execution
@@ -43,10 +74,10 @@ abbrev namedWord (pattern : Pattern) : List Alphabet :=
   encodeWith sourceTermCodec (checkedSource (renderedArgument pattern)).source
 
 def frameTemplate : WordTemplateMachine.Template (Option Alphabet) := [none,some none]
-def liftMachine : FinTM2 := WordHomomorphismMachine.machine (fun symbol : Alphabet => [some symbol])
+@[expose] def liftMachine : FinTM2 := WordHomomorphismMachine.machine (fun symbol : Alphabet => [some symbol])
 local instance : Fintype (liftMachine.Γ liftMachine.k₁) := inferInstanceAs (Fintype (Option Alphabet))
 local instance : Inhabited (liftMachine.Γ liftMachine.k₁) := inferInstanceAs (Inhabited (Option Alphabet))
-def frameMachine : FinTM2 := StackMachineComposition.machine liftMachine
+@[expose] def frameMachine : FinTM2 := StackMachineComposition.machine liftMachine
   (WordTemplateMachine.machine frameTemplate) (Equiv.refl (Option Alphabet))
 attribute [local implicit_reducible] liftMachine frameMachine
 
@@ -70,7 +101,7 @@ local instance : Fintype (SourceQuantifierEmission.rawMachine.Γ SourceQuantifie
   inferInstanceAs (Fintype Alphabet)
 local instance : Inhabited (SourceQuantifierEmission.rawMachine.Γ SourceQuantifierEmission.rawMachine.k₁) :=
   inferInstanceAs (Inhabited Alphabet)
-def rawFrameMachine : FinTM2 := StackMachineComposition.machine SourceQuantifierEmission.rawMachine frameMachine
+@[expose] def rawFrameMachine : FinTM2 := StackMachineComposition.machine SourceQuantifierEmission.rawMachine frameMachine
   (Equiv.refl Alphabet)
 def rawFrame (value : CanonicalTerm) : List (Option Alphabet) := (raw value).map some++[none]
 
@@ -90,12 +121,12 @@ noncomputable def rawFrameOutputs (value : CanonicalTerm) :
 def selector : Indexed.Template Alphabet 1 := [.inr 0]
 local instance : Fintype ((Indexed.machine selector).Γ (Indexed.machine selector).k₁) := inferInstanceAs (Fintype Alphabet)
 local instance : Inhabited ((Indexed.machine selector).Γ (Indexed.machine selector).k₁) := inferInstanceAs (Inhabited Alphabet)
-def selectedNamingMachine : FinTM2 := StackMachineComposition.machine (Indexed.machine selector)
+@[expose] def selectedNamingMachine : FinTM2 := StackMachineComposition.machine (Indexed.machine selector)
   ArgumentNamingMachine.machine (Equiv.refl Alphabet)
 local instance : Fintype (selectedNamingMachine.Γ selectedNamingMachine.k₁) := inferInstanceAs (Fintype Alphabet)
 local instance : Inhabited (selectedNamingMachine.Γ selectedNamingMachine.k₀) := inferInstanceAs (Inhabited (Option Alphabet))
 local instance : Inhabited (selectedNamingMachine.Γ selectedNamingMachine.k₁) := inferInstanceAs (Inhabited Alphabet)
-def namedPairMachine : FinTM2 := RetainedWordExecution.WithOutput.Framed.machine selectedNamingMachine
+@[expose] def namedPairMachine : FinTM2 := RetainedWordExecution.WithOutput.Framed.machine selectedNamingMachine
   (Equiv.refl (Option Alphabet)) (Equiv.refl Alphabet)
 def pairFields (pattern : Pattern) : Fin 2 → List Alphabet := ![raw (renderedArgument pattern),namedWord pattern]
 def pairWire (pattern : Pattern) : List (Option Alphabet) := Indexed.argumentWire (pairFields pattern)
@@ -143,7 +174,7 @@ noncomputable def namedPairOutputs (pattern : Pattern) :
 
 local instance : Fintype (rawFrameMachine.Γ rawFrameMachine.k₁) := inferInstanceAs (Fintype (Option Alphabet))
 local instance : Inhabited (rawFrameMachine.Γ rawFrameMachine.k₁) := inferInstanceAs (Inhabited (Option Alphabet))
-def machine : FinTM2 := StackMachineComposition.machine rawFrameMachine namedPairMachine (Equiv.refl (Option Alphabet))
+@[expose] def machine : FinTM2 := StackMachineComposition.machine rawFrameMachine namedPairMachine (Equiv.refl (Option Alphabet))
 
 noncomputable def outputs (pattern : Pattern) :
     TM2OutputsInTime machine (encodeWith canonicalCodec (renderedArgument pattern)) (some (pairWire pattern))
@@ -175,7 +206,7 @@ theorem pair_length (pattern : Pattern) :
 local instance : Fintype (machine.Γ machine.k₁) := inferInstanceAs (Fintype (Option Alphabet))
 local instance : Inhabited (machine.Γ machine.k₀) := inferInstanceAs (Inhabited Alphabet)
 local instance : Inhabited (machine.Γ machine.k₁) := inferInstanceAs (Inhabited (Option Alphabet))
-def nestedMachine : FinTM2 := FramedWordMapping.machine machine
+@[expose] def nestedMachine : FinTM2 := FramedWordMapping.machine machine
 
 def canonicalWire (pattern : Pattern) : List Alphabet := encodeWith canonicalCodec (renderedArgument pattern)
 def vectorInput (patterns : List Pattern) : List (Option Alphabet) := Indexed.frame (patterns.map canonicalWire)
@@ -243,7 +274,7 @@ theorem flatten_length_le (word : List (Option (Option Alphabet))) : (word.flatM
 
 local instance : Fintype (nestedMachine.Γ nestedMachine.k₁) := inferInstanceAs (Fintype (Option (Option Alphabet)))
 local instance : Inhabited (nestedMachine.Γ nestedMachine.k₁) := inferInstanceAs (Inhabited (Option (Option Alphabet)))
-def vectorMachine : FinTM2 := StackMachineComposition.machine nestedMachine
+@[expose] def vectorMachine : FinTM2 := StackMachineComposition.machine nestedMachine
   (WordHomomorphismMachine.machine flattenCell) (Equiv.refl (Option (Option Alphabet)))
 
 noncomputable def vectorOutputs (patterns : List Pattern) :
@@ -263,3 +294,5 @@ noncomputable def vectorOutputs (patterns : List Pattern) :
   omega
 
 end Mettapedia.Languages.HOLLight.SourceOperandPairing
+
+end

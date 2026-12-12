@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "programs": [
+    {
+      "name": "data",
+      "atoms": ["(done a)","(seed a)"],
+      "input": [[1,1]],
+      "rules": [{"take":[[1,1]],"make":[[0,1]]}],
+      "halt": [],
+      "checks": [
+        {"fuel":10,"growth":0,"cut":"finished","states":2,"work":2,"terminals":[[[0,1]]]},
+        {"fuel":10,"growth":1,"cut":"refused","states":1,"work":1,"terminals":[]},
+        {"fuel":1,"growth":2,"cut":"budget","states":2,"work":1,"terminals":[]},
+        {"fuel":10,"growth":2,"cut":"finished","states":2,"work":2,"terminals":[[[0,1]]]}
+      ]
+    },
+    {
+      "name": "definition",
+      "atoms": ["(done a)","(= (paint a) red)"],
+      "input": [[1,1]],
+      "rules": [{"take":[[1,1]],"make":[[0,1]]}],
+      "halt": [],
+      "checks": [
+        {"fuel":10,"growth":0,"cut":"finished","states":2,"work":2,"terminals":[[[0,1]]]},
+        {"fuel":10,"growth":1,"cut":"refused","states":1,"work":1,"terminals":[]},
+        {"fuel":1,"growth":2,"cut":"budget","states":2,"work":1,"terminals":[]},
+        {"fuel":10,"growth":2,"cut":"finished","states":2,"work":2,"terminals":[[[0,1]]]}
+      ]
+    },
+    {
+      "name": "type",
+      "atoms": ["(done a)","(: a T)"],
+      "input": [[1,1]],
+      "rules": [{"take":[[1,1]],"make":[[0,1]]}],
+      "halt": [],
+      "checks": [
+        {"fuel":10,"growth":0,"cut":"finished","states":2,"work":2,"terminals":[[[0,1]]]},
+        {"fuel":10,"growth":1,"cut":"refused","states":1,"work":1,"terminals":[]},
+        {"fuel":1,"growth":2,"cut":"budget","states":2,"work":1,"terminals":[]},
+        {"fuel":10,"growth":2,"cut":"finished","states":2,"work":2,"terminals":[[[0,1]]]}
+      ]
+    },
+    {
+      "name": "equation",
+      "atoms": ["(done a)","(=e (p a) (q a))"],
+      "input": [[1,1]],
+      "rules": [{"take":[[1,1]],"make":[[0,1]]}],
+      "halt": [],
+      "checks": [
+        {"fuel":10,"growth":0,"cut":"finished","states":2,"work":2,"terminals":[[[0,1]]]},
+        {"fuel":10,"growth":1,"cut":"refused","states":1,"work":1,"terminals":[]},
+        {"fuel":1,"growth":2,"cut":"budget","states":2,"work":1,"terminals":[]},
+        {"fuel":10,"growth":2,"cut":"finished","states":2,"work":2,"terminals":[[[0,1]]]}
+      ]
+    },
+    {
+      "name": "two-takes",
+      "atoms": ["(coin)","(paid)"],
+      "input": [[0,2]],
+      "rules": [{"take":[[0,2]],"make":[[1,1]]}],
+      "halt": [],
+      "checks": [
+        {"fuel":10,"growth":0,"cut":"finished","states":2,"work":2,"terminals":[[[1,1]]]},
+        {"fuel":10,"growth":1,"cut":"refused","states":1,"work":1,"terminals":[]}
+      ]
+    },
+    {
+      "name": "take-needs-two",
+      "atoms": ["(coin)","(paid)"],
+      "input": [[0,1]],
+      "rules": [{"take":[[0,2]],"make":[[1,1]]}],
+      "halt": [],
+      "checks": [
+        {"fuel":10,"growth":0,"cut":"finished","states":1,"work":1,"terminals":[[[0,1]]]},
+        {"fuel":10,"growth":1,"cut":"refused","states":1,"work":1,"terminals":[]}
+      ]
+    },
+    {
+      "name": "halt-before-write",
+      "atoms": ["(done)","(halted)"],
+      "input": [[1,1]],
+      "rules": [{"take":[[1,1]],"make":[[0,1]]}],
+      "halt": [1],
+      "checks": [
+        {"fuel":10,"growth":1,"cut":"finished","states":1,"work":1,"terminals":[[[1,1]]]}
+      ]
+    },
+    {
+      "name": "prior-terminal",
+      "atoms": ["(a-finished)","(done a)","(marker a)","(pad)","(start)"],
+      "input": [[4,1]],
+      "rules": [{"take":[[4,1]],"make":[[0,1]]},{"take":[[4,1]],"make":[[2,1],[3,64]]},{"take":[[2,1]],"make":[[1,1]]}],
+      "halt": [],
+      "checks": [
+        {"fuel":10,"growth":0,"cut":"finished","states":4,"work":4,"terminals":[[[0,1]],[[1,1],[3,64]]]},
+        {"fuel":10,"growth":1,"cut":"refused","states":1,"work":1,"terminals":[]},
+        {"fuel":10,"growth":2,"cut":"refused","states":3,"work":3,"terminals":[[[0,1]]],
+         "repairs":[{"fuel":0,"cut":"budget","states":3,"totalWork":3,"terminals":[[[0,1]]]},
+                    {"fuel":1,"cut":"budget","states":4,"totalWork":4,"terminals":[[[0,1]]]},
+                    {"fuel":2,"cut":"finished","states":4,"totalWork":5,"terminals":[[[0,1]],[[1,1],[3,64]]]}]},
+        {"fuel":1,"growth":2,"cut":"budget","states":3,"work":1,"terminals":[]},
+        {"fuel":2,"growth":2,"cut":"budget","states":3,"work":2,"terminals":[[[0,1]]]},
+        {"fuel":0,"growth":1,"cut":"budget","states":1,"work":0,"terminals":[]}
+      ]
+    },
+    {
+      "name": "prior-terminal-needs-two-markers",
+      "atoms": ["(a-finished)","(done a)","(marker a)","(pad)","(start)"],
+      "input": [[4,1]],
+      "rules": [{"take":[[4,1]],"make":[[0,1]]},{"take":[[4,1]],"make":[[2,1],[3,64]]},{"take":[[2,2]],"make":[[1,1]]}],
+      "halt": [],
+      "checks": [
+        {"fuel":10,"growth":2,"cut":"refused","states":3,"work":3,"terminals":[[[0,1]]]},
+        {"fuel":10,"growth":0,"cut":"finished","states":3,"work":3,"terminals":[[[0,1]],[[2,1],[3,64]]]}
+      ]
+    }
+  ]
+}

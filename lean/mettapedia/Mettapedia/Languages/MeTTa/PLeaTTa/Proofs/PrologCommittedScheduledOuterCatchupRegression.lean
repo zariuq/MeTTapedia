@@ -6,8 +6,13 @@ Purpose: Exercise the general committed-answer classifier on a reachable
   post-cut execution and reject a fabricated first-live outcome.
 Trusted boundary: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCommittedScheduledOuterCatchupBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMaterializedOperandRegression
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologCommittedScheduledOuterCatchupBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologMaterializedOperandRegression
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologCommittedScheduledOuterCatchupRegression
 

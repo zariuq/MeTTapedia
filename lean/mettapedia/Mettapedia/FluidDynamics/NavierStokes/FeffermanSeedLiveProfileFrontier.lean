@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.FeffermanFrozenGatePressureFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.FeffermanFrozenGatePressureFrontier
 
 /-!
 # Seed/Live Profile Pressure-Seeded Frontier
@@ -12,6 +14,8 @@ The existing scalar-rescaled, affine seed-blend, nonlinear saturated, and
 frozen-seed-gated frontiers are then recovered as concrete instances of this
 generic shell.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

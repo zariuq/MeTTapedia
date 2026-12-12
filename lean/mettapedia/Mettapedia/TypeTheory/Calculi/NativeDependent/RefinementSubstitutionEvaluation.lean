@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSubstitutionInterpretation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementPredicateCommutation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSubstitutionInterpretation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementPredicateCommutation
 
 /-!
 # Interpretation commutes with authored substitution
@@ -9,6 +11,9 @@ constructor. Successful evaluation commutes with a supplied raw substitution
 whose components evaluate to one actual map, including all target assumptions. Binder maps, dependent pair witnesses and
 full sum motives use their earned contextual substitution equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

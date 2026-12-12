@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentPayloadIPOSystem
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentPayloadIPOSystem
 
 /-!
 # Complete substitution of heterogeneous encoded context labels
@@ -11,6 +13,8 @@ associativity, and its action on arbitrary native values are earned.
 These categorical substitution equations do not assert preservation of
 arbitrary payload bisimilarity by an ambient native context.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

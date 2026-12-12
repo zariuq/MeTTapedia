@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayInterpretation
 
 /-!
 # Universe closure assumptions for the replay set interpretation
@@ -8,6 +10,8 @@ This package concerns only sets, their membership and the existing Pi, Sigma
 and identity codes. It does not assume soundness of typing replay, conversion,
 declarations or certificate comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

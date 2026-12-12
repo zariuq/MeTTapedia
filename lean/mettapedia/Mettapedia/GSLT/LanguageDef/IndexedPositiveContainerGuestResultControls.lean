@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestMethodSpecialization
-import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestMethodSpecialization
+public import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestControls
+import all Init.Prelude
 
 /-!
 # Source-code controls for mixed direct and Vector result arguments
@@ -11,6 +14,9 @@ The nested slot contains the actual native Vector result-projection prefix.
 These are source/interface and beta-computation controls; they do not admit
 the mixed constructor or decode an arbitrary open Vector variable.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

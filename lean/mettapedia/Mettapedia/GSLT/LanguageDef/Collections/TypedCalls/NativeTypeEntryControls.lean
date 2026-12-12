@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeEntryScope
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadScopeMemoControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeEntryScope
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadScopeMemoControls
 
 /-! # Native entry mode, incarnation and state-id controls -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

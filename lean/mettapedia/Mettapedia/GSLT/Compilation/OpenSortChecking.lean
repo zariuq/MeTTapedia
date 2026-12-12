@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.OpenSortConstraints
-import Mettapedia.GSLT.Compilation.Uniform.TypingClauses
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+module
+
+public import Mettapedia.GSLT.Compilation.OpenSortConstraints
+public import Mettapedia.GSLT.Compilation.Uniform.TypingClauses
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 
 /-! # Checking an expected sort with an inferred ambient context
 
@@ -9,6 +11,9 @@ de Bruijn index beyond the known binder prefix impose a requirement on a
 shared assignment. The loose-index key is its distance beyond that prefix,
 so it is stable when a subterm moves beneath another local binder.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Compilation.OpenSortChecking
 
@@ -127,7 +132,7 @@ theorem generate_correct (L : LanguageDef) (free : FreeTypeContext) (extra bound
     simp only [generate, checkHasType, Constraint.holds, authored]
     cases T <;> simp [Constraint.holds, elements] <;> congr 2
 
-private def width : Store → Nat
+def width : Store → Nat
   | [] => 0
   | (.free _,_) :: tail => width tail
   | (.loose i,_) :: tail => max (i+1) (width tail)
@@ -216,8 +221,9 @@ to the emitted unification relation, with no restriction on free names or loose 
 theorem open_iff_compiled {L : LanguageDef} {R program} (typed : TypedProgram L R program)
     (bound : List TypeExpr) (p : Pattern) (T : TypeExpr) (object : isObjectPattern p = true) :
     accepts L bound p T = true ↔
-      Derives R program typedRelation (.app (contextRow bound) (.app (encode p) (typeRow T))) (.sym 0) := by
-  rw [accepts_iff, typed_iff typed]
+      Derives R program typedRelation (.app (contextRow bound) (.app (encode p.eraseBinderMetadata) (typeRow T)))
+        (.sym 0) := by
+  rw [accepts_iff, typed_eraseBinderMetadata_iff typed]
   exact exists_congr fun _ => exists_congr fun _ => checkHasType_eq_true_iff object
 
 end Mettapedia.GSLT.Compilation.OpenSortChecking

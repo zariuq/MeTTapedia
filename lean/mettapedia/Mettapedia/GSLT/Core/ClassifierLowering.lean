@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.OperationalRealizationOSLF
+module
+
+public import Mettapedia.GSLT.Core.OperationalRealizationOSLF
 
 /-!
 # Two-step classifier lowerings
@@ -20,6 +22,9 @@ A later presentation transformer may emit a finite target rule inventory for a
 particular stage, while this module proves the reusable GSLT-to-GSLT path
 realization that such an emitted inventory must realize.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

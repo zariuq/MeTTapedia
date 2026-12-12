@@ -1,4 +1,6 @@
-import Mettapedia.Machines.IncrementalConformance.ForeignState
+module
+
+public import Mettapedia.Machines.IncrementalConformance.ForeignState
 
 /-!
 # Foreign lifecycle observations
@@ -13,6 +15,8 @@ does not turn rejection into a language-level exception or choose a search
 policy. Native handlers still determine what rejection, missing ownership and
 actual foreign exceptions mean at the language boundary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

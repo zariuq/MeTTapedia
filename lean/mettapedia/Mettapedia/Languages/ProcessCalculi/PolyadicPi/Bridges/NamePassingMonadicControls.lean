@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingMonadic
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentNativeControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingMonadic
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingEnvironmentNativeControls
 
 /-!
 # Joined unary execution and source-history controls
@@ -11,6 +13,9 @@ equal-endpoint carrier events have distinct owners; erasing those owners before
 compilation loses that distinction. Source history must therefore remain
 available beside the compiled execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

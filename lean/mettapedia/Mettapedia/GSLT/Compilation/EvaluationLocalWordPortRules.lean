@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordPublicationRules
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordPublicationRules
 
 /-! # Emission of the three named-field controller transfers
 
@@ -6,6 +8,9 @@ A register assignment applies to the whole transfer. The argument held in a
 saved frame has one hole at the selected field. The other argument registers,
 outer mode, suffix and stack link survive throughout a subsidiary call.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.PortRules
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

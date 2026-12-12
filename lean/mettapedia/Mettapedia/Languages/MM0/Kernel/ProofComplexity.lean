@@ -1,9 +1,12 @@
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mettapedia.GSLT.LanguageDef.ProofSystems
-import Mettapedia.Languages.MM0.Kernel.ProofChecking
-import Mettapedia.Languages.MM0.Kernel.TheoryAdmission
-import Mettapedia.Languages.MM0.Kernel.FirstOrderEnumeration
+module
+
+public import Mathlib.Algebra.Order.BigOperators.Group.List
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mettapedia.GSLT.LanguageDef.ProofSystems
+public import Mettapedia.Languages.MM0.Kernel.ProofChecking
+public import Mettapedia.Languages.MM0.Kernel.TheoryAdmission
+public import Mettapedia.Languages.MM0.Kernel.FirstOrderEnumeration
 
 /-!
 # The MM0 kernel is a proof system in the sense of Cook and Reckhow
@@ -36,6 +39,8 @@ Expressions are trees here, without the sharing of the binary format. For the bi
 format, `Formats.MMB.MachineCost` counts the reference machine's transitions, which are
 linear in the proof for fixed tables.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -236,7 +241,13 @@ theorem inferTime_le (signature : TermSignature) (context : Context) (expression
           exact Nat.add_le_add_right (bounded.trans widened) 1
         · exact Nat.add_le_add_right ihArgument 1
         · exact Nat.zero_le _
-      nlinarith
+      calc
+        _ ≤ function.size * (context.length + 3) + 1 +
+            (argument.size * (context.length + 3) + 1) :=
+          Nat.add_le_add (Nat.add_le_add_right ihFunction 1) choice
+        _ ≤ _ := by
+          rw [Nat.add_mul, Nat.add_mul, Nat.one_mul]
+          omega
 
 /-- Time of `Preterm.checkBinder`. -/
 def checkBinderTime (signature : TermSignature) (context : Context) (expression : Preterm) :

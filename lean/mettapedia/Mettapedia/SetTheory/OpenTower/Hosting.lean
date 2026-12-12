@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.OpenTower.ExternalTower
-import Mettapedia.Logic.HOL.Embedding.ZFSetHOLProofInterpretation
+module
+
+public import Mettapedia.SetTheory.OpenTower.ExternalTower
+public import Mettapedia.Logic.HOL.Embedding.ZFSetHOLProofInterpretation
 
 /-!
 # Hosting higher-order set theory and enclosing its model components
@@ -52,6 +54,8 @@ J and W, owes its own interpretation, coherence of substitution and identity pro
 Host choice is used by the replacement operation and by reading the value of a functional
 graph.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

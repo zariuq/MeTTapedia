@@ -1,4 +1,6 @@
-import Mettapedia.Computability.StackMachineComposition
+module
+
+public import Mettapedia.Computability.StackMachineComposition
 
 /-!
 # Executable status-dispatch table
@@ -7,6 +9,8 @@ The table takes only the physical keys, registers and original subroutine
 table. Its equality with the original finite status dispatcher lets native
 execution avoid enumeration of a composite machine's register states.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 

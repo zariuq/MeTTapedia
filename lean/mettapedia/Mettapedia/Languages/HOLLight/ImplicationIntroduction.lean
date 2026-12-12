@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.ConjunctionExpansion
+module
+
+public import Mettapedia.Languages.HOLLight.ConjunctionExpansion
 
 /-!
 # Constructive discharge in HOL Light
@@ -9,6 +11,9 @@ exporter erases exactly the discharged proposition from the hypothesis set;
 it retains the complete input axiom set. No derived inference is added to
 the checker.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

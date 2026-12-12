@@ -1,9 +1,11 @@
-import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
-import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceData
-import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceAffineFeature
-import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceSparseThreshold
-import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceDecisionList
-import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceDecisionListRecovery
+module
+
+public import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
+public import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceData
+public import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceAffineFeature
+public import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceSparseThreshold
+public import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceDecisionList
+public import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceDecisionListRecovery
 
 /-!
 # P vs NP crux: shared exact ZAB feature target obstruction
@@ -12,6 +14,8 @@ This module specializes exact visible surface-cardinality lower bounds to the
 shared-basis exact `(zfeat(z), a, b)` affine-feature and sparse-threshold target
 interfaces on `BitVec n`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 section

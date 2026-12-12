@@ -1,12 +1,16 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMZeroOutput
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationComponentBridge
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationEquivalences
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityTargetSurfaceTransfers
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityTargetZeroOutputTransfers
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMZeroOutput
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationComponentBridge
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEquationEquivalences
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityTargetSurfaceTransfers
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityTargetZeroOutputTransfers
 
 /-!
 # Continuation target transfer, BKM/uniform, repaired/unrepaired, and zero-output regression checks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

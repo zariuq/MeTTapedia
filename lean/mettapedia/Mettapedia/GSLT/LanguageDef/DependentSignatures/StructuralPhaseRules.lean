@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralOpenGuards
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralOpenGuards
 
 /-! # A before/after protocol for fixed guarded Transform rules
 
@@ -6,6 +8,9 @@ Equation rules preserve either phase. A rewrite rule consumes a before
 row and produces an after row. Equations and rewrites carry disjoint
 guard identifiers, and the original guards see the original payload.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralPhaseRules
@@ -18,7 +23,7 @@ open RuleSyntax.Machines (unknowns)
 open Mettapedia.GSLT.Compilation.RootRewritesOnTheStep (appTerm symTerm inst_appTerm inst_symTerm unknowns_appTerm unknowns_symTerm)
 open StructuralOpenGuards (schema ready needed table match_iff)
 open Relation (ReflTransGen)
-private abbrev Row := RuleSyntax.Presentation.Schematic.Tm
+abbrev Row := RuleSyntax.Presentation.Schematic.Tm
 
 /-- False is before a rewrite; true is after it. -/
 def frame (phase : Bool) (payload : Expr) : Expr := .app (.sym phase.toNat) payload
@@ -26,7 +31,7 @@ def frame (phase : Bool) (payload : Expr) : Expr := .app (.sym phase.toNat) payl
 @[simp] theorem frame_inj {p q : Bool} {x y : Expr} :
     frame p x = frame q y ↔ p = q ∧ x = y := by cases p <;> cases q <;> simp [frame]
 
-private def mark (phase : Bool) (t : Row) := appTerm (symTerm phase.toNat) t
+def mark (phase : Bool) (t : Row) := appTerm (symTerm phase.toNat) t
 
 private theorem inst_mark (θ : Nat → Expr) (p : Bool) (t : Row) :
     inst θ (mark p t) = frame p (inst θ t) := rfl
@@ -37,9 +42,9 @@ private theorem missing (p q : Bool) (l r : Row) : needed (mark p l) (mark q r) 
   unfold needed
   rw [marks,marks]
 
-private def guardID (rewrite : Bool) (index : Nat) := Nat.pair rewrite.toNat index
+def guardID (rewrite : Bool) (index : Nat) := Nat.pair rewrite.toNat index
 
-private def wrappedCondition (rewrite start : Bool) (c : Condition Nat Row) : Condition Nat Row where
+def wrappedCondition (rewrite start : Bool) (c : Condition Nat Row) : Condition Nat Row where
   name := guardID rewrite c.name
   arguments := c.arguments.map (mark start)
   value := c.value

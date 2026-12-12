@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.PresheafNativePredicateTail
+module
+
+public import Mettapedia.TypeTheory.PresheafNativePredicateTail
 
 /-!
 # Predicate comprehension with arbitrary complete context suffixes
@@ -10,6 +12,9 @@ inclusion. Its universal lift keeps every suffix value. For a native-family
 suffix, it is canonically isomorphic to the native reindexed comprehension,
 with both complete projections preserved.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

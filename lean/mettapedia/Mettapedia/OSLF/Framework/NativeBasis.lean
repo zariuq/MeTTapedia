@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.HOLLightBooleanDefinitions
-import Mettapedia.OSLF.Framework.BackwardSearch
+module
+
+public import Mettapedia.Logic.HOL.HOLLightBooleanDefinitions
+public import Mettapedia.OSLF.Framework.BackwardSearch
 
 /-!
 # The complete basis of OSLF: higher-order logic over a language's generators
@@ -27,6 +29,8 @@ In the standard model of a presentation (`model`), each term denotes the operato
 modalities of `DerivedModalities`; `denote_reach` gives backward reachability (`Reaches`), and
 `denote_lfp`, `denote_gfp` give Knaster–Tarski's fixed points.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

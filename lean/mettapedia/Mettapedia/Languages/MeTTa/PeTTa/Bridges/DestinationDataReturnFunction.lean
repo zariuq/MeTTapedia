@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnRun
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnRun
 
 /-!
 # Executable source certificates for compound-return function frontiers
@@ -9,6 +11,9 @@ It retains duplicate equations and rejects absent heads, missing formals,
 interpreted recipes and wrong return bodies. Native plan and symbol-table
 authority is not identified with this source checker.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

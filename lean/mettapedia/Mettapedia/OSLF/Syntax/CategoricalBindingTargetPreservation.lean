@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingTargetPreservationElements
-import Mettapedia.OSLF.Syntax.CategoricalBindingClassification
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingTargetPreservationElements
+public import Mettapedia.OSLF.Syntax.CategoricalBindingClassification
 
 /-!
 # Binding preservation under a change of categorical target
@@ -9,6 +11,8 @@ binding function objects preserves the constructor interpretation laws.
 The laws are derived from the original interpretation and the universal
 property of the mapped function objects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

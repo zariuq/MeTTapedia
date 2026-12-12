@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationOneStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationOneStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationSubstitution
 
 /-!
 # One polymorphic datum can supply two independent application premises
@@ -9,6 +11,9 @@ actual firing. The same two concrete readings cannot be supplied by one shared
 unknown under any single caller assignment. This distinguishes independently
 opened schematic data from merely unresolved shared data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

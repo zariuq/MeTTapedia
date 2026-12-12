@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitution
-import Mathlib.CategoryTheory.Category.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitution
+public import Mathlib.CategoryTheory.Category.Basic
 
 /-!
 # The category of contextual reduction judgments at a fixed sort
@@ -9,6 +11,8 @@ is an ordinary-variable substitution that sends both endpoints to the target
 pair. Thus substitution of individual firing evidence can be represented by
 an arrow independently of any authored rule constructor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

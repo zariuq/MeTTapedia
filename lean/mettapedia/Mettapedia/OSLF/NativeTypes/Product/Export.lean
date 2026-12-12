@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Printer
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.CollectionCarrierPolicy
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Printer
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Languages as `.module` files
@@ -19,6 +22,9 @@ declaration (`namedRow`), as the exchange of restrictions is written `ν x. ν y
 
 and the reader's direct reading (`Product.directReading`) reduces the rows with named binders and keeps the others.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.NativeTypes.Product
 

@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.PathCategory.Basic
-import Mathlib.Combinatorics.Quiver.Subquiver
+module
+
+public import Mathlib.CategoryTheory.PathCategory.Basic
+public import Mathlib.Combinatorics.Quiver.Subquiver
 
 /-!
 # Finite execution rectangles and their admitted shuffles
@@ -8,6 +10,8 @@ Vertices record remaining horizontal and vertical work. Each generator is a
 specific quiver edge. Admission is checked in one fixed wide subquiver, without
 choosing a scheduler or asserting that arbitrary diamonds are interchanges.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameSelection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameSelection
 
 /-!
 # Selecting two distinct contextual declarations
@@ -8,6 +10,8 @@ of frame selects arbitrary old identities, retains their complete arities,
 and leaves every other identity available. The declaration family need not
 be finite. Equal identities instead belong to the same-hole solver case.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

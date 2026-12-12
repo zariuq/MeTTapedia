@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedExecution
 
 /-!
 # Decoding an inherited boundary and executing its actual result protocol
@@ -8,6 +10,9 @@ handoff resolves the reached equations, then uses the original result guard.
 Missing service suspends at that state; served alternatives resume the actual
 caller once per guard occurrence, without replaying the body.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

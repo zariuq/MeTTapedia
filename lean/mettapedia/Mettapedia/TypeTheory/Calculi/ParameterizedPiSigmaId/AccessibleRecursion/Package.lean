@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Proofs
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.ConstantRenaming
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Proofs
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.ConstantRenaming
 
 /-!
 # The accessibility package: an inert recursor and its propositional unfolding
@@ -27,6 +29,8 @@ derivation of the extended one (`derivable_mono`). The declared types are
 formed (`recType_typed`, `unfoldType_typed`), so full applications are typed
 (`rec_apply`, `unfold_apply`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

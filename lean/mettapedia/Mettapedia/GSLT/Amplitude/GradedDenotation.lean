@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.GradedWhere
-import Mettapedia.Algebra.RationalComplexAmplitude
+module
+
+public import Mettapedia.Languages.MeTTa.GradedWhere
+public import Mettapedia.Algebra.RationalComplexAmplitude
 
 /-!
 # The graded denotation: transfer operator, budget and support
@@ -43,6 +45,9 @@ superposition of its successors, `step : X → Ans K X`, an element of the free 
   configuration reached along two paths of opposite amplitude is reachable and carries
   amplitude zero; the converse of support adequacy fails, and the failure is the interference.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

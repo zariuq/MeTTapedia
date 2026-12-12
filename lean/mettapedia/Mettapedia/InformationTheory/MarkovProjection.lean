@@ -1,4 +1,6 @@
-import Mettapedia.InformationTheory.FiniteDivergence
+module
+
+public import Mettapedia.InformationTheory.FiniteDivergence
 
 /-!
 # Markov projection and conditional information
@@ -8,6 +10,8 @@ independence. Its divergence from the joint law is conditional mutual
 information. These constructions use finite probability and divergence only;
 path decomposition is developed separately in `ConditionalMutualInformation`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.InformationTheory.FiniteRV
 

@@ -1,6 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeFixedPressureExactObstruction
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeVorticity
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionUniformVorticityObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeFixedPressureExactObstruction
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeVorticity
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionUniformVorticityObstruction
 
 /-!
 # Finite-Mode Fixed-Pressure Uniform-Vorticity Obstructions
@@ -13,6 +15,8 @@ positive-viscosity realization of the same velocity must realize the full
 viscous Laplacian residual as its pressure gradient on the slab. Adding a
 uniform slab vorticity bound does not weaken that exact witness obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

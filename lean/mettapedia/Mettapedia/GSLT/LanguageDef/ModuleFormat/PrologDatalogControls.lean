@@ -1,9 +1,19 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.PrologDatalog
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRExecutable
-import Mettapedia.Logic.Prolog.ReaderProfileState
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.PrologDatalog
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.PrologDatalog
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRExecutable
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRExecutable
+public import Mettapedia.Logic.Prolog.ReaderProfileState
+public meta import Mettapedia.Logic.Prolog.ReaderProfileState
+public import Mettapedia.Logic.Prolog.ReaderProfile
+public meta import Mettapedia.Logic.Prolog.ReaderProfile
 
 /-! ISO and SWI common-clause syntax enters the same Datalog IR and its
 existing preparation boundary. Controls include source-sharing failures. -/
+
+
+@[expose] public section
 
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000

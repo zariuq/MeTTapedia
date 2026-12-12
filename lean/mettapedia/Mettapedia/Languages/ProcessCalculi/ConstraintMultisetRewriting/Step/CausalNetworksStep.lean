@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CausalNetworks
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Intervention
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CausalNetworks
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Intervention
 
 /-!
 # A causal Bayesian network as a step program
@@ -36,6 +38,9 @@ The firing of the event `⟨v, (row, r, b)⟩` is Meredith's variable gadget wri
   history's rows. It reaches only the firings of the set variables, the only ones that make
   atoms at those handles (`doAt_other_variable`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

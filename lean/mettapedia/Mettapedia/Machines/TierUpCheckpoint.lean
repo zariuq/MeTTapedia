@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TierUpReplayCost
+module
+
+public import Mettapedia.Machines.TierUpReplayCost
 
 /-!
 # Switching at a delayed checkpoint
@@ -7,6 +9,8 @@ The waiting charge is the native saving foregone, while the redo charge is
 the native cost of the repeated prefix. Only already qualified, unobserved
 work can be redone. This file compares costs; it does not erase effects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

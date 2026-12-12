@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralConvertedPrograms
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralTreeFolds
-import Mettapedia.GSLT.LanguageDef.TierLattice
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralConvertedPrograms
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralTreeFolds
+public import Mettapedia.GSLT.LanguageDef.TierLattice
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Counting dependent Transform reactions modulo root equations
@@ -11,6 +15,9 @@ and zero or more equation firings. Each firing receives its own finite
 candidate list. The equations generate the equivalence closure used by
 `DependentSignatures.modulo`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.DependentSignatures.StructuralModuloPrograms

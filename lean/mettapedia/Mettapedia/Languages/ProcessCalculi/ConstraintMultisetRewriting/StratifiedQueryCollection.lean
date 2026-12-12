@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PredicateQuerySourceCompilation
-import Mettapedia.GSLT.LanguageDef.TemplateScope.RolesCollection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PredicateQuerySourceCompilation
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.RolesCollection
 
 /-!
 # Actual query collection at a stratified binding cut
@@ -16,6 +18,8 @@ constraints has the same declarative meaning in every order of those
 constraints. The row view and scanner order stay fixed in that result;
 changed rows and changed order require their own read validation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

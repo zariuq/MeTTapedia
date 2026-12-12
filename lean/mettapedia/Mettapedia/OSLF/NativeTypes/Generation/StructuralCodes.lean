@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Generation.Core
-import Mettapedia.OSLF.NativeTypes.Structural.Semantics
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.Core
+public import Mettapedia.OSLF.NativeTypes.Structural.Semantics
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

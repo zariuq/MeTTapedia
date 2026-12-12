@@ -1,4 +1,6 @@
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSource
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSource
 
 /-!
 # Compilation commutes with source-context plugging
@@ -13,6 +15,8 @@ Quotation and suspended argument producers are compilation contexts here.
 This is a syntactic compiler law, not a claim that evaluation-equivalent
 computations are interchangeable inside captured code.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

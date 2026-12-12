@@ -1,8 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseRuleCongruence
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticAdmission
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseRuleCongruence
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticAdmission
 
 /-! Static premise checks retain their results when rule elaboration changes
 metadata while preserving the declaration context and operational fields. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

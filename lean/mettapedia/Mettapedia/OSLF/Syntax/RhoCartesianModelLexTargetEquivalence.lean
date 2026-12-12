@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.CartesianModelLexTargetEquivalence
-import Mettapedia.OSLF.Syntax.RhoCartesianModelLexTarget
-import Mettapedia.OSLF.Syntax.RhoCartesianModelLexPresheafExtension
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelLexTargetEquivalence
+public import Mettapedia.OSLF.Syntax.RhoCartesianModelLexTarget
+public import Mettapedia.OSLF.Syntax.RhoCartesianModelLexPresheafExtension
 
 /-!
 # The relative finite-limit universal property for authored rho contexts
@@ -10,6 +12,9 @@ category. In particular, maps between left-exact rho interpretations are
 uniquely determined by, and exist for, maps between their authored
 cartesian-context interpretations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

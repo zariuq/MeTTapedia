@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordDataOrigin
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordDataOrigin
 
 /-! # Lookup agrees with enumeration for authored strategy plans
 
@@ -7,6 +9,9 @@ program emits a fact for each word in the entire catalogue. Successful
 source compilation gives unique mode keys and unique constructor keys in
 each table. This licenses the reverse reading of a plan fact.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.PlanKeys
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -48,11 +53,23 @@ private theorem catalogue {l all} {ds : List Declaration} {rs : List (String × 
           · exact resolved x
           · exact heads _ later⟩
 
-theorem compiled {l ds p} (success : compile l ds = .ok p) : Unique p := by
+private theorem scanned_catalogue {S : Strategies} {p : Program} (scanned : S.withRootScan = .ok p) :
+    p.catalogue = S.catalogue := by
+  simp only [Strategies.withRootScan] at scanned
+  split at scanned
+  · split at scanned
+    · cases scanned; rfl
+    · split at scanned
+      · cases scanned; rfl
+      · cases scanned
+  · cases scanned
+
+private theorem resolved_keys {l ds} {S : Strategies} (success : resolveStrategies l ds = .ok S) :
+    (S.catalogue.map Prod.fst).Nodup ∧ ∀ entry ∈ S.catalogue, (entry.2.rows.map Prod.fst).Nodup := by
   let keys := ds.map Declaration.key
   by_cases unique : keys.Nodup
   · have yes : (ds.map Declaration.key).Nodup := unique
-    unfold compile at success
+    unfold resolveStrategies at success
     simp [yes,bind,Except.bind,pure,Except.pure] at success
     generalize rs : List.mapM (m := Except String) (β := String × Resolved) _ ds = answer at success
     cases answer with
@@ -69,7 +86,21 @@ theorem compiled {l ds p} (success : compile l ds = .ok p) : Unique p := by
       · rw [same]; exact unique
       · intro entry h; rw [each entry h]; exact l.constructorLabels_nodup_of_validate_eq_nil (by assumption)
   · have no : ¬(ds.map Declaration.key).Nodup := unique
-    simp [compile,no,bind,Except.bind,throw] at success
+    simp [resolveStrategies,no,bind,Except.bind,throw] at success
+
+private theorem unique_of_resolved {l ds} {S : Strategies} {p : Program} (resolved : resolveStrategies l ds = .ok S)
+    (scanned : S.withRootScan = .ok p) : Unique p := by
+  obtain ⟨modes,heads⟩ := resolved_keys resolved
+  rw [← scanned_catalogue scanned] at modes heads
+  exact ⟨modes,heads⟩
+
+theorem compiled {l ds p} (success : compile l ds = .ok p) : Unique p := by
+  unfold compile at success
+  cases resolved : resolveStrategies l ds with
+  | error err => simp [resolved,bind,Except.bind] at success
+  | ok S =>
+    simp only [resolved,bind,Except.bind] at success
+    exact unique_of_resolved resolved success
 
 private theorem bind_ok {E A B : Type} {x : Except E A} {f : A → Except E B} {y} (h : (x >>= f) = .ok y) :
     ∃ a, x = .ok a ∧ f a = .ok y := by
@@ -82,8 +113,10 @@ theorem authored {lib doc key target p} (loaded : compileLocal lib doc key targe
   obtain ⟨⟨theoryName,l⟩,_,at_⟩ := bind_ok loaded
   change compileAt doc theoryName l key = .ok p at at_
   unfold compileAt at at_
-  obtain ⟨decls,_,ok⟩ := bind_ok at_
-  exact compiled ok
+  obtain ⟨strategies,resolvedAt,scanned⟩ := bind_ok at_
+  unfold resolveAt at resolvedAt
+  obtain ⟨decls,_,resolved⟩ := bind_ok resolvedAt
+  exact unique_of_resolved resolved scanned
 
 theorem checked {lib doc mode name text image} (checked : Frames.verifyReading lib doc mode name text = .ok image) :
     Unique image.source.program := by
@@ -119,7 +152,8 @@ theorem emitted_word {p m h word} (unique : Unique p)
   obtain ⟨⟨head,items⟩,member,eq⟩ := List.mem_map.mp found
   change form "w-plan" [str key,str head,Sites.word key items] = form "w-plan" [str m,str h,word] at eq
   obtain ⟨rfl,rfl,rfl⟩ := (by simpa [form,str] using eq : key = m ∧ head = h ∧ Sites.word key items = word)
-  simp [Program.interface,lookup_of_member unique.modes listed,lookup_of_member (unique.heads _ listed) member]
+  simp [Program.interface,Program.strategies,Strategies.interface,Strategies.word,
+    lookup_of_member unique.modes listed,lookup_of_member (unique.heads _ listed) member]
 
 /-- Every declaration selected from a live raw store by an authored machine
 reconstructs the exact source word for the same constructor and mode. -/

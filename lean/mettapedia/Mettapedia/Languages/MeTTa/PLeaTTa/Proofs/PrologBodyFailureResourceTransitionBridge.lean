@@ -14,8 +14,13 @@ Main exports:
   RejectedPullsN.sourceProductContextStepsNAt,
   SpinedActiveProductResourceRelatesAt.afterUnifyFailureRetained
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureBacktrackingBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologProductResourceTransitionBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureBacktrackingBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologProductResourceTransitionBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologBodyFailureResourceTransitionBridge
 

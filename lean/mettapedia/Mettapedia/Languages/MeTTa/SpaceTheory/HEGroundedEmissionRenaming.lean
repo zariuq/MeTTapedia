@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawGroundedSource
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawQueryConsumerRenaming
-import Mettapedia.Languages.MeTTa.HE.RawBindingSupportRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawGroundedSource
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawQueryConsumerRenaming
+public import Mettapedia.Languages.MeTTa.HE.RawBindingSupportRenaming
 
 /-!
 # Coordinates of an ordinary grounded reply
@@ -10,6 +12,8 @@ renewed in the reached world: a nonempty patch stays on the left of
 the merge with the caller. Renaming changes neither which merge is
 issued nor the order of its returned occurrences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BinderPositions
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ValueTransitions
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationPayloads
-import Mettapedia.GSLT.Compilation.EvaluationMetagraphValues
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BinderPositions
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ValueTransitions
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationPayloads
+public import Mettapedia.GSLT.Compilation.EvaluationMetagraphValues
 
 /-! # A scoped field edit on a shared metagraph
 
@@ -9,6 +11,9 @@ The syntax of the binding-tree presentation gives an independent, reversible
 encoding. Only field terms are editable here; constructor codes and binding
 arities are not semantic child positions. This layout witnesses the laws,
 rather than prescribing a physical layout for an implementation. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BinderHeap
 open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT.Position (Context prepend)
 open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT.Term (supportedAt)
@@ -20,7 +25,7 @@ def encode (t : Term) : Tree := tree (termPattern t)
 
 theorem faithful : Function.Injective encode := tree_injective.comp termPattern_injective
 
-private def fieldShell (xs : List (Nat × Term)) (d : Nat) (c : Shell) (ys : Fields) : Shell :=
+def fieldShell (xs : List (Nat × Term)) (d : Nat) (c : Shell) (ys : Fields) : Shell :=
   match xs with
   | [] => .underLink (tag "TcFieldsCons") [tree (indexPattern d)] c [tree (fieldsPattern ys)]
   | (n,t)::rest => .underLink (tag "TcFieldsCons") [tree (indexPattern n),encode t]

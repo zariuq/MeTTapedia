@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.MultiSortedClone
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTDAGTransport
+module
+
+public import Mettapedia.GSLT.LanguageDef.MultiSortedClone
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTDAGTransport
 
 /-!
 # The internal proof calculus of a CertificateGSLT
@@ -15,6 +17,9 @@ side judgments to the presented object theory.  Chronological DAGs are compact
 evidence for these operations, but their sharing-sensitive artifact identity
 is retained separately from the clone equations on expanded derivations.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 

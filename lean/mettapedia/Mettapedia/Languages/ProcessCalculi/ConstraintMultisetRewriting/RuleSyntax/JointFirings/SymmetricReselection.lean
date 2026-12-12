@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricFiringModels
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.PatternAssignmentOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.SymmetricFiringModels
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.PatternAssignmentOrder
 
 /-!
 # Permuting identical-pattern assignments preserves actual CMR admission
@@ -9,6 +11,8 @@ admission with guards after tells. The rule, opening, collect claims and made
 occurrences stay fixed. Selected occurrences are changed only when the bags
 of source-pattern/occurrence pairs are preserved.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -22,7 +26,7 @@ variable {signature : LPSignature} {O : Type} [DecidableEq O]
 
 def reselect {a : PUnit} (f : Firing O (ext (FirstOrder.action signature)) P a)
     (taken read : List O) : Firing O (ext (FirstOrder.action signature)) P a :=
-  ⟨f.rule, f.member, f.ext, f.opening, ⟨taken, read, f.selection.made⟩, f.seen⟩
+  ⟨f.rule, f.occurrence, f.ext, f.opening, ⟨taken, read, f.selection.made⟩, f.seen⟩
 
 omit [DecidableEq O] in
 theorem reselect_information_perm (s : State (Terms (Term signature)) O)

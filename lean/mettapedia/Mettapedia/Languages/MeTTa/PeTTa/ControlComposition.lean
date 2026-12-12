@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
 
 /-!
 # Source control composition with zero or many body answers
@@ -8,6 +10,8 @@ bodies may produce zero, one or many ordered answers and may change the store.
 These rules retain the existing evaluator's continuations and shared-state
 sequence. An empty body is not a Boolean false answer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

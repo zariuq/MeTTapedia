@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingReconciliation
-import Mettapedia.Logic.Relation.BoundedReachability
-import Mettapedia.Util.LinearHash
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingReconciliation
+public import Mettapedia.Logic.Relation.BoundedReachability
+public import Mettapedia.Util.LinearHash
 
 /-!
 # Dependency narrowing of raw HE bindings
@@ -12,6 +14,9 @@ have no binding to copy. Query-variable visits precede dependency-only
 visits. The first visited member of each retained class selects its new
 representative. Marks and the class's optional value are copied exactly.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -53,7 +58,7 @@ private theorem carrier_closed (frame : Frame) (roots : List String) :
   intro key _ target found
   exact dependencies_in_carrier frame roots key target (List.mem_toFinset.mp found)
 
-private def namedCarrier (frame : Frame) (roots : List String) : List String :=
+def namedCarrier (frame : Frame) (roots : List String) : List String :=
   (roots ++ frame.flatMap payloadNames).eraseDups
 
 def reachedNames (frame : Frame) (roots : List String) : List String :=
@@ -155,7 +160,7 @@ private theorem classOf_complete {frame : Frame} {name : String} {group : Class}
 
 def retained (visits : List String) (group : Class) : List String := visits.filter group.members.contains
 
-private def copy (frame : Frame) (visits : List String) (name : String) : Option Class := do
+def copy (frame : Frame) (visits : List String) (name : String) : Option Class := do
   let source ← classOf frame name
   match retained visits source with
   | [] => none
@@ -252,24 +257,24 @@ theorem narrow_names_exact {frame : Frame} {roots : List String} (unique : (name
 
 namespace Controls
 
-private def target : Class := ⟨["private","q"],"private",some (.expression .held [.symbol "Node",.var "dep"])⟩
-private def dependency : Class := ⟨["hidden","dep"],"hidden",some (.expression .active [.symbol "Link",.var "end"])⟩
-private def terminal : Class := ⟨["end"],"end",some (.expression .held [.symbol "Leaf"])⟩
-private def unrelated : Class := ⟨["unrelated"],"unrelated",some (.symbol "private")⟩
-private def input : Frame := [target,dependency,terminal,unrelated]
+def target : Class := ⟨["private","q"],"private",some (.expression .held [.symbol "Node",.var "dep"])⟩
+def dependency : Class := ⟨["hidden","dep"],"hidden",some (.expression .active [.symbol "Link",.var "end"])⟩
+def terminal : Class := ⟨["end"],"end",some (.expression .held [.symbol "Leaf"])⟩
+def unrelated : Class := ⟨["unrelated"],"unrelated",some (.symbol "private")⟩
+def input : Frame := [target,dependency,terminal,unrelated]
 
 theorem narrowing_follows_dependencies_and_keeps_original_payloads :
     narrow (supportOrder input ["q"]) =
       [⟨["q"],"q",target.payload⟩,⟨["dep"],"dep",dependency.payload⟩,terminal] := by cbv
 
-private def aliases : Frame := [⟨["hidden","x","y"],"hidden",none⟩]
+def aliases : Frame := [⟨["hidden","x","y"],"hidden",none⟩]
 
 theorem first_retained_name_not_the_old_representative_is_selected :
     RawBindingReadout.resolve (graph aliases) ⟨[],"y"⟩ = .value (.var "hidden") ∧
     RawBindingReadout.resolve (graph (narrow (supportOrder aliases ["x","y"]))) ⟨[],"y"⟩ = .value (.var "x") ∧
     RawBindingReadout.resolve (graph (narrow (supportOrder aliases ["y","x"]))) ⟨[],"x"⟩ = .value (.var "y") := by cbv
 
-private def cyclic : Frame := [⟨["x"],"x",some (.expression .held [.var "y"])⟩,
+def cyclic : Frame := [⟨["x"],"x",some (.expression .held [.var "y"])⟩,
   ⟨["y"],"y",some (.expression .active [.var "x"])⟩,unrelated]
 
 theorem a_cyclic_dependency_closes_without_keeping_unrelated_classes :

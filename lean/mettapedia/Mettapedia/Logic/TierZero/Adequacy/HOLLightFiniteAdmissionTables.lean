@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightFiniteContextSource
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextActivation
-import Mettapedia.Languages.HOLLight.MeTTa.TypeDefinitionTables
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightFiniteContextSource
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightContextActivation
+public import Mettapedia.Languages.HOLLight.MeTTa.TypeDefinitionTables
 
 /-!
 # Original local admission constructs the successor finite declaration table
@@ -10,6 +12,9 @@ owners. Its context index is the actual original local-check output. This
 is local source admission and table construction, never old proof/history
 replay. Logical source licensing remains a separate protected-premise law.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

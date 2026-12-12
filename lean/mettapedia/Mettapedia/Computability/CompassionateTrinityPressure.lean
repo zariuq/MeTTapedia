@@ -1,7 +1,9 @@
-import Mettapedia.Computability.ObservationCarrierTrinity
-import Mettapedia.Cybernetics.ReflexiveValence
-import Mettapedia.Cybernetics.StructurePreservingRepair
-import Mettapedia.GSLT.Core.OpenTotalityObservation
+module
+
+public import Mettapedia.Computability.ObservationCarrierTrinity
+public import Mettapedia.Cybernetics.ReflexiveValence
+public import Mettapedia.Cybernetics.StructurePreservingRepair
+public import Mettapedia.GSLT.Core.OpenTotalityObservation
 
 /-!
 # Compassionate observation pressures on the computational trinity
@@ -31,6 +33,8 @@ Together these results constrain a cognitive language without selecting one
 surface syntax: order, multiplicity, completion evidence, and preserved
 identity must remain available in some typed or proof-relevant layer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

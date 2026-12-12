@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassPresheafBaseChange
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassPresheafBaseChange
 
 /-!
 # Well-founded trees with contextual branches
@@ -9,6 +11,9 @@ Restriction precomposes those arrows. Hereditary naturality requires each
 child to be natural and compares its later restriction with the branch at
 the composite arrow. All context and position indices remain external.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

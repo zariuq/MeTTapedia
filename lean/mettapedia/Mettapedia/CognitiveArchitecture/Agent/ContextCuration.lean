@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.Agent.ContextEpoch
-import Mettapedia.GSLT.Core.TraceProjection
+module
+
+public import Mettapedia.CognitiveArchitecture.Agent.ContextEpoch
+public import Mettapedia.GSLT.Core.TraceProjection
 
 /-! # A private context curator and a foreground publisher
 
@@ -9,6 +11,8 @@ compares the captured epoch again. An observer retaining the writer and
 the published candidate sees exactly the finite traces of the atomic
 publication interface when the curator can prepare another candidate.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.CognitiveArchitecture.Agent.ContextCuration
 open ContextEpoch

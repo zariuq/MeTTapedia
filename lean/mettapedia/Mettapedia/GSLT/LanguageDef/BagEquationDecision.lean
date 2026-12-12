@@ -1,4 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.BagEquationDecision.OutputObservationLaws
+module
+
+public import Mettapedia.GSLT.LanguageDef.BagEquationDecision.OutputObservationLaws
+import all Mettapedia.GSLT.LanguageDef.BagEquationDecision.OutputObservationLaws
+import all Mathlib.Data.List.Sort
+import Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Find
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all MeTTailCore.MeTTaIL.Syntax
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -12,43 +24,43 @@ open _root_.Mettapedia.OSLF.MeTTaIL.Syntax
 open CollectionLaws CanonicalBags.RoleAware
 open Mettapedia.GSLT.LanguageDef.WellSorted EquationSemantics
 
-private def proc : TypeExpr := .base "P"
-private def dataType : TypeExpr := .collection .hashBag proc
-private def nestedType : TypeExpr := .collection .hashBag dataType
-private def bag (elements : List Pattern) : Pattern := .collection .hashBag elements none
-private def a : Pattern := .apply "A" []
-private def b : Pattern := .apply "B" []
-private def z : Pattern := .apply "Z" []
-private def zero : GrammarRule where
+def proc : TypeExpr := .base "P"
+def dataType : TypeExpr := .collection .hashBag proc
+def nestedType : TypeExpr := .collection .hashBag dataType
+def bag (elements : List Pattern) : Pattern := .collection .hashBag elements none
+def a : Pattern := .apply "A" []
+def b : Pattern := .apply "B" []
+def z : Pattern := .apply "Z" []
+def zero : GrammarRule where
   label := "Z"
   category := "P"
   params := []
   syntaxPattern := []
-private def atomA : GrammarRule := {zero with label := "A"}
-private def atomB : GrammarRule := {zero with label := "B"}
-private def carrier : GrammarRule where
+def atomA : GrammarRule := {zero with label := "A"}
+def atomB : GrammarRule := {zero with label := "B"}
+def carrier : GrammarRule where
   label := "Par"
   category := "P"
   params := [.simple "items" dataType]
   syntaxPattern := []
   algebra? := some {flatten := true, unit := some "Z"}
-private def wrapper : GrammarRule where
+def wrapper : GrammarRule where
   label := "Box"
   category := "P"
   params := [.simple "data" nestedType, .simple "algebra" proc]
   syntaxPattern := []
   collectionRepresentation := .wrapped
-private def language : LanguageDef where
+def language : LanguageDef where
   name := "RoleAwareSource"
   types := [TypeDecl.plain "P"]
   terms := [zero, atomA, atomB, carrier, wrapper]
   equations := []
   rewrites := []
-private def dataInput : Pattern := bag [bag [a], bag [z,a]]
-private def source : Pattern := .apply "Box" [dataInput, bag [bag [a,b], z]]
-private def result : Pattern := .apply "Box" [dataInput, bag [a,b]]
-private def subSource : Pattern := .subst (bag [bag [.bvar 0, .bvar 1], z]) a
-private def subResult : Pattern := .subst (bag [.bvar 0, .bvar 1]) a
+def dataInput : Pattern := bag [bag [a], bag [z,a]]
+def source : Pattern := .apply "Box" [dataInput, bag [bag [a,b], z]]
+def result : Pattern := .apply "Box" [dataInput, bag [a,b]]
+def subSource : Pattern := .subst (bag [bag [.bvar 0, .bvar 1], z]) a
+def subResult : Pattern := .subst (bag [.bvar 0, .bvar 1]) a
 
 private theorem declared : CollectionLaws.declared language = [⟨.hashBag, some "Z"⟩] := by cbv
 private theorem homogeneous : checkBareHomogeneous (CollectionLaws.declared language) language = true := by decide +kernel
@@ -187,15 +199,15 @@ open _root_.Mettapedia.OSLF.MeTTaIL.Syntax
 open CollectionLaws CanonicalBags.RoleAware
 open Mettapedia.GSLT.LanguageDef.WellSorted EquationSemantics
 
-private def wrongUnit : GrammarRule := {zero with label := "Wrong", category := "Q"}
-private def unlicensedCarrier : GrammarRule :=
+def wrongUnit : GrammarRule := {zero with label := "Wrong", category := "Q"}
+def unlicensedCarrier : GrammarRule :=
   {carrier with algebra? := some {flatten := true, unit := some "Wrong"}}
-private def unlicensedLanguage : LanguageDef :=
+def unlicensedLanguage : LanguageDef :=
   {language with
     types := [TypeDecl.plain "P", TypeDecl.plain "Q"]
     terms := [atomA, atomB, wrongUnit, unlicensedCarrier]}
-private def unlicensedSource : Pattern := bag [bag [a,b]]
-private def unlicensedTarget : Pattern := bag [a,b]
+def unlicensedSource : Pattern := bag [bag [a,b]]
+def unlicensedTarget : Pattern := bag [a,b]
 
 private theorem unlicensed_no_algebra {rule : GrammarRule} {kind : CollType} {algebra : CollectionAlgebra} :
     ¬ AlgebraRule unlicensedLanguage rule kind algebra := by
@@ -352,7 +364,7 @@ theorem substitution_output_source_collections : ReferenceStep.SourceCollections
   have actual : reduceAt (CollectionLaws.declared language) [proc] language FreeTypeContext.empty [proc] subSource proc = subResult := by cbv
   exact actual ▸ output
 
-private def algebraSlot : SourceOccurrence :=
+def algebraSlot : SourceOccurrence :=
   ⟨bag [bag [a,b],z], [1], .apply "Box" [dataInput] .hole [], bag [bag [a,b],z]⟩
 
 private theorem algebraSlot_typed :
@@ -418,10 +430,10 @@ open CollectionLaws CanonicalBags.RoleAware DerivedContexts
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open WithAuthoredEquations.AlgebraFocus RoleAwareReadout
 
-private def tracedData : Pattern := bag [bag [z,a,a]]
-private def tracedSource : Pattern := .apply "Box" [tracedData, bag [bag [a,a],z]]
-private def tracedTarget : Pattern := .apply "Box" [tracedData, bag [a,a]]
-private def actualTrace : TaggedReduction :=
+def tracedData : Pattern := bag [bag [z,a,a]]
+def tracedSource : Pattern := .apply "Box" [tracedData, bag [bag [a,a],z]]
+def tracedTarget : Pattern := .apply "Box" [tracedData, bag [a,a]]
+def actualTrace : TaggedReduction :=
   reduceAtTagged (CollectionLaws.declared language) [] language FreeTypeContext.empty [] tracedSource proc
 
 /-- The actual mixed traversal keeps the data Z and both distinct copies of
@@ -440,7 +452,7 @@ theorem mixed_trace_physical_account :
     by decide +kernel, reduceAtTagged_source_account _ _ _ _ _ _ _,
     reduceAtTagged_original_points _ _ _ _ _ _ _⟩
 
-private def originalUnitRecord : TypedOrigin :=
+def originalUnitRecord : TypedOrigin :=
   ⟨⟨z,[1,1],.apply "Box" [tracedData] (.collection .hashBag [bag [a,a]] .hole [] none) [],z⟩,
     [],some proc,some (0,zero)⟩
 
@@ -457,7 +469,7 @@ theorem wrong_trace_origin_rejected :
   change [1,0,0] = [1,1] at addresses
   cases addresses
 
-private def actualSubstitutionTrace : TaggedReduction :=
+def actualSubstitutionTrace : TaggedReduction :=
   reduceAtTagged (CollectionLaws.declared language) [proc] language FreeTypeContext.empty [proc] subSource proc
 
 /-- Both bound-variable visits retain the exact domain extension under the
@@ -487,14 +499,14 @@ open CollectionLaws CanonicalBags.RoleAware DerivedContexts
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open WithAuthoredEquations.AlgebraFocus RoleAwareReadout
 
-private def secondSort : TypeExpr := .base "Q"
-private def firstDomain : TypeExpr := .arrow proc proc
-private def selectedDomain : TypeExpr := .arrow secondSort secondSort
-private def domainChoiceLanguage : LanguageDef :=
+def secondSort : TypeExpr := .base "Q"
+def firstDomain : TypeExpr := .arrow proc proc
+def selectedDomain : TypeExpr := .arrow secondSort secondSort
+def domainChoiceLanguage : LanguageDef :=
   {language with types := [TypeDecl.plain "P", TypeDecl.plain "Q"]}
-private def identityReplacement : Pattern := .lambda none (.bvar 0)
-private def domainChoiceSource : Pattern := .subst a identityReplacement
-private def domainChoiceTrace : TaggedReduction :=
+def identityReplacement : Pattern := .lambda none (.bvar 0)
+def domainChoiceSource : Pattern := .subst a identityReplacement
+def domainChoiceTrace : TaggedReduction :=
   reduceAtTagged (CollectionLaws.declared domainChoiceLanguage) [selectedDomain,firstDomain]
     domainChoiceLanguage FreeTypeContext.empty [] domainChoiceSource proc
 
@@ -549,11 +561,11 @@ theorem mixed_trace_typed_normalization (relEnv : Engine.RelationEnv)
     reduceAtTagged_source_account _ _ _ _ _ _ _,
     (reduceAtTagged_original_partition _ _ _ _ _ _ _).2.1⟩
 
-private def binderInput : Pattern :=
+def binderInput : Pattern :=
   .lambda none (.multiLambda 2 [] (bag [bag [.bvar 3,.bvar 0,.bvar 1,.bvar 0],z]))
-private def binderOutput : Pattern :=
+def binderOutput : Pattern :=
   .lambda none (.multiLambda 2 [] (bag [.bvar 3,.bvar 0,.bvar 1,.bvar 0]))
-private def binderType : TypeExpr := .arrow proc (.arrow (.multiBinder proc) proc)
+def binderType : TypeExpr := .arrow proc (.arrow (.multiBinder proc) proc)
 
 /-- Lambda and multi-binder scopes retain the ambient variable and both local
 binders. The repeated local variable is not collapsed or relabelled. -/
@@ -666,7 +678,7 @@ theorem mixed_visits_typed_readback (relEnv : Engine.RelationEnv)
   intro index declaration recorded
   exact reduceAtTagged_visits_declared _ _ _ _ _ traced_open.1 traced_open.2.2.1 member recorded
 
-private def nestedDataVisit : TypedOrigin :=
+def nestedDataVisit : TypedOrigin :=
   ⟨⟨tracedData,[0],.apply "Box" [] .hole [bag [bag [a,a],z]],tracedData⟩,[],some nestedType,none⟩
 
 /-- The actual inverse captures a nested data container at its data type.
@@ -691,7 +703,7 @@ theorem nested_data_capture_typed_readback (relEnv : Engine.RelationEnv)
   have body := readout [] [] [] ⟨[],0,tracedData⟩ (by decide +kernel) spine recovered
   exact ⟨member,rfl,recovered,body.2.2⟩
 
-private def forgedTraceRoot : TypedOrigin := {actualTrace.root with declaration := some (3,wrapper)}
+def forgedTraceRoot : TypedOrigin := {actualTrace.root with declaration := some (3,wrapper)}
 
 /-- A genuine original zipper does not validate a forged declaration header.
 The actual traversal cannot publish this otherwise unchanged root record. -/
@@ -719,7 +731,7 @@ open CollectionLaws CanonicalBags.RoleAware DerivedContexts
 open Mettapedia.GSLT.LanguageDef.WellSorted EquationSemantics GeneralTypedOccurrence
 open WithAuthoredEquations.AlgebraFocus RoleAwareReadout OutputSites
 
-private def mixedOutputEntries : List OutputOrigin :=
+def mixedOutputEntries : List OutputOrigin :=
   (readOutput language [] proc actualTrace).getD []
 
 /-- Exact original records are paired with their new output positions.
@@ -763,13 +775,13 @@ theorem output_address_is_not_original_address :
   have refused : entry.site.address ≠ GeneralTypedSites.contextAddress entry.origin.source.context := by decide +kernel
   exact refused wrong
 
-private def scopedOutputSource : Pattern :=
+def scopedOutputSource : Pattern :=
   .lambda none (.multiLambda 2 [] (bag [bag [.bvar 0,.bvar 3],z]))
-private def scopedOutputType : TypeExpr := .arrow proc (.arrow (.multiBinder proc) proc)
-private def scopedOutputTrace : TaggedReduction :=
+def scopedOutputType : TypeExpr := .arrow proc (.arrow (.multiBinder proc) proc)
+def scopedOutputTrace : TaggedReduction :=
   reduceAtTagged (CollectionLaws.declared language) [] language FreeTypeContext.empty
     [proc] scopedOutputSource scopedOutputType
-private def scopedOutputEntries : List OutputOrigin :=
+def scopedOutputEntries : List OutputOrigin :=
   (readOutput language [proc] scopedOutputType scopedOutputTrace).getD []
 private theorem scopedOutputGood :
     OpenPatternWellSorted language FreeTypeContext.empty [proc] scopedOutputType scopedOutputSource := by
@@ -808,11 +820,11 @@ theorem scoped_output_capture_readback (relEnv : Engine.RelationEnv)
   rw [typeRead] at body
   exact ⟨accepted,entry,member,focusRead,boundRead,recovered,body.2.2⟩
 
-private def rootUnitTrace : TaggedReduction :=
+def rootUnitTrace : TaggedReduction :=
   reduceAtTagged (CollectionLaws.declared language) [] language FreeTypeContext.empty [] z proc
-private def rootUnitEntries : List OutputOrigin :=
+def rootUnitEntries : List OutputOrigin :=
   (readOutput language [] proc rootUnitTrace).getD []
-private def unsupportedUnitPresentation : TaggedReduction :=
+def unsupportedUnitPresentation : TaggedReduction :=
   let originalRoot := rootUnitTrace.root
   let presentedRoot : TypedOrigin := {originalRoot with source := {originalRoot.source with value := bag []}}
   {rootUnitTrace with
@@ -838,3 +850,5 @@ theorem unit_root_presentation_requires_output_declaration (relEnv : Engine.Rela
 
 
 end Mettapedia.GSLT.LanguageDef.BagNormalForm.RoleAwareSourceControls
+
+end

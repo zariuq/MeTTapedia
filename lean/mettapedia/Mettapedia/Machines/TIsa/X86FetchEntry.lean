@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86BareFetch
-import Mettapedia.Machines.TIsa.X86StateFrame
+module
+
+public import Mettapedia.Machines.TIsa.X86BareFetch
+public import Mettapedia.Machines.TIsa.X86StateFrame
 
 /-!
 # Instruction-entry facts independent of instruction length
@@ -8,6 +10,9 @@ Mode facts and the current RIP can be transported through an actual state
 frame. Bare ModRM and REX windows are then built using their own exact lengths.
 These structures contain observations and address geometry, not execution laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86FetchEntry

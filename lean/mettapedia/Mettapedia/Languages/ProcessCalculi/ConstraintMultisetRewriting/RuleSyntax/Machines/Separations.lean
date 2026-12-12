@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.Branching
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Equivariance
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.Branching
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Equivariance
 
 /-!
 # A system hosted in the weak sense and not one firing for one step
@@ -19,6 +21,9 @@ one-row bag of the constant `n` to the one-row bag of the constant `m`. This is 
 The encoding matters: an encoding that writes the parity of `n` into its row lets one rule fire exactly at the
 even numbers. The separation is for the encoding by constants.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

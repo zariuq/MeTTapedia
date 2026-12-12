@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.OperationalNormalization
-import Mettapedia.GSLT.Core.OperationalRealization
+module
+
+public import Mettapedia.GSLT.Core.OperationalNormalization
+public import Mettapedia.GSLT.Core.OperationalRealization
 
 /-!
 # Positive forward blocks do not exclude added implementation divergence
@@ -13,6 +15,9 @@ This separates preservation of source divergence from exclusion of target-only
 divergence. It complements the existing empty-block control: no source transition
 is erased here. A target-side progress certificate is an additional obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

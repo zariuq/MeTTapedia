@@ -1,5 +1,49 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoSourceRounds
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReactionControls
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoSourceRounds
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReactionControls
+
+import all Mettapedia.GSLT.Compilation.Hosting.Soup.RhoSourceRounds
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReactionControls
+import all Mettapedia.GSLT.Compilation.Hosting.Soup.RhoChannelCapacity
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReactionOccurrences
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.HennessyMilnerRho
+import all Mettapedia.GSLT.Compilation.Hosting.Soup.RhoChannelMembers
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalReaction
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.LexCanonical
+import all Mettapedia.Machines.ConstructorSummary
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalStepperCompleteness
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.HennessyMilnerInstance
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefSemanticAgreement
+import all Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Div.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.List.Basic
+import all Init.Data.List.Impl
+import all Init.Data.List.TakeDrop
+import all Init.Data.List.Sort.Basic
+import all Init.Data.List.Sort.Impl
+import all Init.Data.String.Basic
+import all Init.Data.String.Legacy
+import all Init.Data.String.Decode
+import all Init.Data.String.Slice
+import all Init.Data.String.Search
+import all Init.Data.String.Pattern.String
+import all Init.Data.ByteArray.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Bool
+
+import all Mathlib.Data.Nat.Pairing
+import all Mathlib.Data.List.Sort
+
+public section
 
 /-! # Two choices, two orders, and two different matchings
 With one receiver two identical sends give two choices but a round of at

@@ -1,7 +1,105 @@
-import Mettapedia.Logic.HostingStyles.StoredPrograms.SmallPrograms
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Running
-import Mettapedia.Languages.MM0.Presentation.Calculus
+module
 
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.SmallPrograms
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.SmallPrograms
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Running
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Running
+public import Mettapedia.Languages.MM0.Presentation.Calculus
+import all Mettapedia.Languages.MM0.Presentation.Calculus
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Candidate
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Firing
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.SharedHost
+import all Mettapedia.Languages.MM0.Presentation.AdmissionData
+import all Mettapedia.Languages.MM0.Presentation.ConversionCorrespondence
+import all Mettapedia.Languages.MM0.Presentation.ProofInstantiation
+import all Mettapedia.Languages.MM0.Presentation.TypingTheory
+import all Mettapedia.Languages.MM0.Presentation.UnfoldingTheory
+import all Mettapedia.GSLT.LanguageDef.AuthoredComputation
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalDifferenceProgram
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalLookupProgram
+import all Mettapedia.GSLT.LanguageDef.FirstOrderRules
+import all Mettapedia.GSLT.LanguageDef.RuleSchemaArityProjection
+import all Mettapedia.Languages.MM0.Kernel.SignatureExtension
+import all Mettapedia.Languages.MM0.Kernel.TheoryInvariant
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Lists
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.NormalForms
+import all Mettapedia.Languages.MM0.Presentation.ConversionChildren
+import all Mettapedia.Languages.MM0.Presentation.DefinitionAdmissionCorrespondence
+import all Mettapedia.Languages.MM0.Presentation.ProofProgram
+import all Mettapedia.Languages.MM0.Presentation.TypingCorrespondence
+import all Mettapedia.Languages.MM0.Presentation.UnfoldingCorrespondence
+import all Mettapedia.Logic.HostingStyles.AmbientSpace.Hosting
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.DataEquality
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.ListData
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalMembershipProgram
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalTableData
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramSuffix
+import all Mettapedia.GSLT.LanguageDef.InferenceChecker
+import all Mettapedia.GSLT.LanguageDef.InferenceComputedLeaves
+import all Mettapedia.GSLT.LanguageDef.InferenceInstantiationBridge
+import all Mettapedia.OSLF.MeTTaIL.PatternTokens
+import all Mettapedia.Languages.MM0.Kernel.DeclarationAdmission
+import all Mettapedia.Languages.MM0.Kernel.TheoryAdmission
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Naturals
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Simulation
+import all Mettapedia.Languages.MM0.Presentation.ConversionUnfolding
+import all Mettapedia.Languages.MM0.Presentation.DefinitionAdmissionExecution
+import all Mettapedia.Languages.MM0.Presentation.ProofData
+import all Mettapedia.Languages.MM0.Presentation.TypingLookup
+import all Mettapedia.Languages.MM0.Presentation.UnfoldingImages
+import all Mettapedia.Logic.HostingStyles.AmbientSpace.Steps
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.Data
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalArithmetic
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalProductDivision
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramExtension
+import all Mettapedia.GSLT.LanguageDef.InferenceChecker.Core
+import all Mettapedia.GSLT.LanguageDef.InferenceChecker.Fixtures
+import all Mettapedia.GSLT.LanguageDef.InferenceExtraction
+import all Mettapedia.OSLF.MeTTaIL.Match
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.Languages.MM0.Kernel.Proof
+import all Mettapedia.Languages.MM0.Kernel.ProofChecking
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Translation
+import all Mettapedia.Languages.MM0.Presentation.ConversionExecution
+import all Mettapedia.Languages.MM0.Presentation.DefinitionAdmissionProgram
+import all Mettapedia.Languages.MM0.Presentation.TypingProgram
+import all Mettapedia.Languages.MM0.Presentation.UnfoldingProgram
+import all Mettapedia.Logic.HostingStyles.AmbientSpace.Atoms
+import all Mettapedia.GSLT.LanguageDef.CalculusLanguageDef.Basic
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.HostExtension
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalData
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.Termination
+import all Mettapedia.OSLF.MeTTaIL.LogicSemantics
+import all Mettapedia.OSLF.MeTTaIL.Substitution
+import all Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+import all Mettapedia.Tools.ConstructorMatcher
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.Util.LinearHash
+import all Mettapedia.Languages.MM0.Kernel.Conversion
+import all Mettapedia.Languages.MM0.Kernel.SubstitutionTyping
+import all Mettapedia.Logic.HostingStyles.StoredPrograms.Encoding
+import all Mettapedia.Languages.MM0.Presentation.ContextData
+import all Mettapedia.Languages.MM0.Presentation.ConversionProgram
+import all Mettapedia.Languages.MM0.Presentation.DeclarationCorrespondence
+import all Mettapedia.Languages.MM0.Presentation.DefinitionData
+import all Mettapedia.Languages.MM0.Presentation.FreeVariablesCorrespondence
+import all Mettapedia.Languages.MM0.Presentation.FreshDummiesCorrespondence
+import all Mettapedia.Languages.MM0.Presentation.InstantiationCorrespondence
+import all Mettapedia.Logic.HostingStyles.AmbientSpace.Language
+import all Mettapedia.Logic.HostingStyles.AtomsReduce.Programs
+import all Mettapedia.Logic.HostingStyles.AtomsReduce.Summary
+import all Mettapedia.Logic.LP.Core
+import all Mettapedia.Logic.LP.FunctionFree
+import all Mettapedia.Logic.LP.Semantics
+import all Mettapedia.Data.List.EraseDups
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.Descent
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.ListAppendProgram
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramInsertion
+import all Mettapedia.GSLT.LanguageDef.DeterministicEquations.Typing
+import all Mettapedia.GSLT.LanguageDef.InferenceExtension
+import all Mettapedia.GSLT.LanguageDef.LogicExtension
+import all Mettapedia.OSLF.MeTTaIL.Engine
 /-!
 # One kernel operation, end to end: the theorem declared at an index
 
@@ -32,6 +130,9 @@ encoded second declaration (`lookup_instance_runs`), which the kernel's
 function returns (`lookup_instance_kernel`); the lookup of index four gives
 the refusal in twenty-two steps (`lookup_instance_refuses`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

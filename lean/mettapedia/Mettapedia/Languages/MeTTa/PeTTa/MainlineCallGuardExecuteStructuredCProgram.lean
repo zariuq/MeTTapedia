@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteControlProgram
-import Mettapedia.GSLT.LanguageDef.StructuredCBuilder
-import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteControlProgram
+public import Mettapedia.GSLT.LanguageDef.StructuredCBuilder
+public import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
 
 /-!
 # Source-derived StructuredC dispatch for hot PeTTa call guards
@@ -16,6 +18,9 @@ Every target switch case is produced by the corresponding source instruction.
 The lowering rejects a source inventory with a missing or duplicated
 load-bearing mode instruction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -77,11 +82,11 @@ def modeInventoryValid (source : List Instruction) : Bool :=
   decide source.Nodup &&
     requiredModeInstructions.all source.contains
 
-private def lowerActionCase (action : ActionCase) : Pattern :=
+def lowerActionCase (action : ActionCase) : Pattern :=
   caseBranch (valueSymbol action.inputSymbol)
     (statements [returnSymbol action.actionSymbol])
 
-private def actionFunction (source : List Instruction)
+def actionFunction (source : List Instruction)
     (decode : Instruction -> Option ActionCase)
     (name parameterName parameterType : String) : Pattern :=
   function name (namedType "CettaPeTTaCallGuardHotActionV1")

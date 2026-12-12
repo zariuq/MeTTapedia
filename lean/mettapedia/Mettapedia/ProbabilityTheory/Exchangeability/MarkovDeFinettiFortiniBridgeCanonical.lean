@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCore
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCore
 
 /-!
 # Markov de Finetti Fortini Bridge: Canonical Interface
@@ -12,6 +14,8 @@ Markov exchangeability + recurrence assumptions.
 Any bridge-style decomposition below is an optional fallback route and is
 explicitly marked as such.
 -/
+
+@[expose] public section
 
 noncomputable section
 

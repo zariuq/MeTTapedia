@@ -1,5 +1,7 @@
-import Mathlib.LinearAlgebra.Matrix.DotProduct
-import Mathlib.Tactic
+module
+
+public import Mathlib.LinearAlgebra.Matrix.DotProduct
+public import Mathlib.Tactic
 
 /-!
 # Task-overlap geometry and finite forgetting
@@ -22,6 +24,8 @@ large intermediate drifts; and an overlap computed from a stale feature map
 can be zero while the current feature geometry produces nonzero drift.  Thus
 the source's fixed-NTK and coefficient-size hypotheses are load-bearing.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

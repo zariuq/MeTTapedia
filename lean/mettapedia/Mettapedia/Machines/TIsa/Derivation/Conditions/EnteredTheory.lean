@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.RetainedAsks
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSequence
-import Mettapedia.GSLT.Core.PolicyFamilyContextClosure
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.RetainedAsks
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSequence
+public import Mettapedia.GSLT.Core.PolicyFamilyContextClosure
 
 /-!
 # Replace an entered computation without changing its read view
@@ -14,6 +16,9 @@ uses the live snapshot instead.
 The program rule list is fixed. Changes represented here are changes to the data and theory
 read by computed conditions in the declared snapshot region, not edits to the machine itself.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

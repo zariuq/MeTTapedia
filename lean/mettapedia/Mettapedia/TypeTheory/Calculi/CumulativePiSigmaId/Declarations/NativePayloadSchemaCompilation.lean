@@ -1,5 +1,7 @@
-import Mettapedia.Data.List.FiniteLookup
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeRecoveredArguments
+module
+
+public import Mettapedia.Data.List.FiniteLookup
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeRecoveredArguments
 
 /-!
 # Compiled argument recovery for native declaration schemas
@@ -15,6 +17,9 @@ recompiling after substitution could merge distinct schema variables. This is
 certificate construction for a schema; the caller still needs the declaration's
 separate license for the selected computation rule.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

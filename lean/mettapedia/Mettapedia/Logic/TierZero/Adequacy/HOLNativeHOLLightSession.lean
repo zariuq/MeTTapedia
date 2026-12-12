@@ -1,8 +1,13 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeRegisteredHistory
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeRegisteredHistory
 
 /-! HOL Light's public spelling for the function type is `fun`; the
 OpenTheory signature uses `->`. The same involution as the HOL export codec
 applies at native theory opening and every type declaration. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeHOLLightSession
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight DefinitionAdapters
 open HOLNativeDeclarations HOLNativeTermGraph

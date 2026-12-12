@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationBaseExtension
-import Mettapedia.CategoryTheory.RelativeClosedBaseCanonicalReadout
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationBaseExtension
+public import Mettapedia.CategoryTheory.RelativeClosedBaseCanonicalReadout
 
 /-!
 # Authored native inverse expressions for a weak base translation
@@ -10,6 +12,9 @@ of the weak base functor. These are independently typed target expressions.
 Old object and arrow expressions commute with the original inclusions by
 constructor recursion. No carrier-indexed semantic grammar is introduced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

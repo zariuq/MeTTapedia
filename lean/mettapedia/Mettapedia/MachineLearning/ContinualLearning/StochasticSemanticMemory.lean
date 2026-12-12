@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Stochastic semantic-memory updates
@@ -29,6 +31,8 @@ gain, not the two stochastic-update parameters separately.  These theorems do
 not claim a pathwise ordering, a moving-target guarantee, or a neural-loss
 retention result.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

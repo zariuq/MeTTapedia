@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.StagedScopedReflective.Model
+module
+
+public import Mettapedia.TypeTheory.Calculi.StagedScopedReflective.Model
 
 /-!
 # Staged scoped reflection with an explicit intensional equality policy
@@ -8,6 +10,9 @@ experiment. Their laws concern the displayed syntax and semantic structures,
 not a selected Prime language or the behavior of HE or PeTTa. Dialect profiles,
 direct dialect judgments and their assembly remain separate adapters.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit true
 namespace Mettapedia.TypeTheory.Calculi.StagedScopedReflective

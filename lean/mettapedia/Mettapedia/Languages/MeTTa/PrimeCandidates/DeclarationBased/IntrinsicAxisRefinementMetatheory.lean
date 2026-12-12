@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyArgumentTyping
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.IntrinsicRefinementAxis
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyArgumentTyping
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.IntrinsicRefinementAxis
+import all Init.Prelude
 
 /-!
 # Intrinsic axis-indexed refinement evidence
@@ -12,6 +15,9 @@ their evidence.
 
 The construction is independent of any checker, guest language, or runtime.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

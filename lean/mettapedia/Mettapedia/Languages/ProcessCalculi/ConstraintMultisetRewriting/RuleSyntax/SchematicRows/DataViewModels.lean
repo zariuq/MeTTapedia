@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.DataViews
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.DataViews
 
 /-! # Caller models compose with actual stored-data views -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

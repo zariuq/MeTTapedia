@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentElimFamily
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentElimFamily
 
 /-!
 # The mixed family as a compiled program, and its sweep
@@ -11,6 +13,9 @@ run read as an ending (`endingMixed`), which is the ending of the mixed family's
 rounds (`endingMixed_run`); and the verdict and the sweep of problems under the mixed family (`Problem.verdictMixed`,
 `sweepMixed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

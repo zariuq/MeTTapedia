@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineDeclarationPlanning
-import Mettapedia.Logic.ConstraintTypes.TraceProgress
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineDeclarationPlanning
+public import Mettapedia.Logic.ConstraintTypes.TraceProgress
 
 /-!
 # Ordered planning alternatives of a free PeTTa declaration
@@ -10,6 +12,8 @@ length, starting with no inputs. This is translation search. It is not a
 new arity selection after instantiation. The finite observation preserves
 its produced plans and leaves the unused search open.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

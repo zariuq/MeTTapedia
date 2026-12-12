@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeFiringObservation
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeObservationEntry
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeFiringObservation
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeObservationEntry
+
+@[expose] public section
 
 /-!
 # Solver output is the observation tape's input
@@ -76,3 +80,5 @@ theorem ready {state : Native} {start refused : ℕ} {sourceGraph : PackedTerms.
   | cons first rest => exact .first physical
 
 end Mettapedia.Machines.TIsa.StoreInstructions.FiringResolutionInput
+
+end

@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.PNPv13SwitchingFailureLocalization
+module
+
+public import Mettapedia.Computability.PNP.PNPv13SwitchingFailureLocalization
 
 /-!
 # PNP v13 Bool-pair: core examples
 
 Boolean-square switched steps, history fields, and success-determination facts used by the counterexample cluster.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

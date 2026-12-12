@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualCollectionGenerators
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedWitnessCollection
+module
+
+public import Mettapedia.TypeTheory.ContextualCollectionGenerators
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedWitnessCollection
 
 /-!
 # Constructed Collection generators for material dictionaries
@@ -15,6 +17,9 @@ It requires totality inside the actual generated witness bound. Neither
 construction selects witnesses from pointwise existence, and neither
 states Collection for arbitrary bare-material carrier functions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

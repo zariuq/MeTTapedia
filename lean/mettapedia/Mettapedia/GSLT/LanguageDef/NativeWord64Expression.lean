@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeWord64Scalar
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeWord64Scalar
 
 /-!
 # Composition of the native scalar primitive correspondence
@@ -15,6 +17,8 @@ and every related input environment.  Parsing, the compiler's Python AST,
 mutable storage, function bodies, and physical execution need their own
 connections to this primitive layer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

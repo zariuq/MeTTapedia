@@ -1,4 +1,8 @@
-import MeTTailCore
+module
+
+public import MeTTailCore
+
+@[expose] public section
 
 namespace Algorithms.MeTTa.Simple.Semantics.StreamOps
 
@@ -14,10 +18,10 @@ structure Preservation (I : Interface σ) (P : σ → Prop) where
       I.evalValues s expr = (s', out) →
       P s → P s'
 
-private def uniquePatterns (xs : List Pattern) : List Pattern :=
+def uniquePatterns (xs : List Pattern) : List Pattern :=
   (xs.foldl (fun acc x => if acc.contains x then acc else x :: acc) []).reverse
 
-private def removeFirstEq (x : Pattern) : List Pattern → Option (List Pattern)
+def removeFirstEq (x : Pattern) : List Pattern → Option (List Pattern)
   | [] => none
   | y :: ys =>
       if y == x then
@@ -27,21 +31,21 @@ private def removeFirstEq (x : Pattern) : List Pattern → Option (List Pattern)
         | none => none
         | some rest => some (y :: rest)
 
-private def multisetIntersection : List Pattern → List Pattern → List Pattern
+def multisetIntersection : List Pattern → List Pattern → List Pattern
   | [], _ => []
   | x :: xs, ys =>
       match removeFirstEq x ys with
       | some ys' => x :: multisetIntersection xs ys'
       | none => multisetIntersection xs ys
 
-private def multisetSubtract : List Pattern → List Pattern → List Pattern
+def multisetSubtract : List Pattern → List Pattern → List Pattern
   | [], _ => []
   | x :: xs, ys =>
       match removeFirstEq x ys with
       | some ys' => multisetSubtract xs ys'
       | none => x :: multisetSubtract xs ys
 
-private def streamValues (I : Interface σ) (s : σ) (expr : Pattern) : σ × List Pattern :=
+def streamValues (I : Interface σ) (s : σ) (expr : Pattern) : σ × List Pattern :=
   let (s1, out0) := I.evalValues s expr
   let out := if out0.isEmpty then [expr] else out0
   let vals := out.flatMap tupleElems

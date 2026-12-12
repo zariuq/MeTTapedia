@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostSemanticAtomReifyCongruence
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyed
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostSemanticAtomReifyCongruence
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyed
 
 /-!
 # Free-variable alignment through keyed canonicalization
@@ -14,6 +16,9 @@ only flexible leaves are free variables.  This file proves that exact relation
 is preserved by two endpoint-local keyed canonicalizers when aligned subterms
 receive equal keys.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedQuerySource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedQuerySource
 
 /-!
 # Captured query choices with ordered stateful bodies
@@ -12,6 +14,8 @@ The traversal theorem certifies successful completion. A failed private
 traversal alone does not authorize rollback of a publicly executed prefix;
 an implementation still needs its publication or residual contract.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

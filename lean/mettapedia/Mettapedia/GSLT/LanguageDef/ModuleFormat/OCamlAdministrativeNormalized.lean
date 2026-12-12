@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlAdministrativeSteps
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointCanonical
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlAdministrativeSteps
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointCanonical
 
 /-! Canonical execution commits retain the independent administrative source
 state. A reached runner tick either keeps its state or makes a strictly
 rank-decreasing, source-preserving step while administration is pending.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

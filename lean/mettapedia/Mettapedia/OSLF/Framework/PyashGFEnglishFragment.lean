@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.PyashGF
-import Mettapedia.OSLF.Framework.PyashGFInventory
+module
+
+public import Mettapedia.OSLF.Framework.PyashGF
+public import Mettapedia.OSLF.Framework.PyashGFInventory
 
 /-!
 # Pyash GF Controlled-English Fragment
@@ -8,6 +10,9 @@ A strict, well-defined English fragment aligned with the current PyashGF clause
 inventory. This module is intentionally controlled: it does not claim full
 natural-English parsing.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.PyashGFEnglishFragment
 

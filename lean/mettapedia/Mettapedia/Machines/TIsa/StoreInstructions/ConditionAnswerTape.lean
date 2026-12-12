@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.Instructions
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingWindow
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccurrences
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.Instructions
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingWindow
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccurrences
 
 /-!
 # A lowered answer tape for one entered condition
@@ -11,6 +13,9 @@ and repeated equal answers. A nonzero word names the extended bindings
 and the chosen point. Zero says the candidate did not match; it is not
 the end of the tape.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.InferencePatternSharing
-import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferencePatternSharing
+public import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
 
 /-!
 # Exact shared-Pattern carrier for SemanticService proof DAGs
@@ -10,6 +12,9 @@ target refer to that table; proof nodes retain the version-1 chronological
 edge discipline.  Materialization is an untrusted transport step: the
 ordinary admitted CertificateGSLT checker still decides acceptance.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.InferenceSharedCettaWire
 

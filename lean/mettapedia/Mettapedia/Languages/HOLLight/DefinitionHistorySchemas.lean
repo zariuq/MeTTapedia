@@ -1,4 +1,8 @@
-import Mettapedia.Languages.HOLLight.DefinitionSchemaSubstitution
+module
+
+public import Mettapedia.Languages.HOLLight.DefinitionSchemaSubstitution
+
+@[expose] public section
 
 /-!
 # Universal source schemas across original mixed definition histories
@@ -593,7 +597,7 @@ private theorem lastRow_bool : afterTwoTypesResult.output.definitionTheorem.sequ
     exact absurd member (Finset.notMem_empty _)
 
 noncomputable def lastRowAxiom : Theorem :=
-  Theorem.axiomResult afterTwoTypesResult.output.definitionTheorem.sequent lastRow_bool
+  Theorem.axiomResult afterTwoTypesResult.output.definitionTheorem.sequent (by exact lastRow_bool)
 
 theorem lastRow_derived : Mettapedia.Logic.Derives (HOLLight.Rule lastRowPolicy) lastRowAxiom := by
   refine Mettapedia.Logic.Derives.node [] lastRowAxiom ?_ ?_

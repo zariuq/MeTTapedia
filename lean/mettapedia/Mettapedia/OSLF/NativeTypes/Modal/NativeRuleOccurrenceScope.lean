@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeTracedMatchSubstitution
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeTracedMatchSubstitution
 
 /-!
 # Local scope of decoded authored occurrence arguments
@@ -7,6 +9,9 @@ Scope is obtained from the language's actual binding admission and its exact
 occurrence-depth lookup. No separate caller-supplied list of legal sites or
 dependency arguments is used.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mathlib.Data.List.Basic
-import Init.Data.ByteArray.Lemmas
-import Init.Data.String.Basic
+module
+
+public import Mathlib.Data.List.Basic
+public import Init.Data.ByteArray.Lemmas
+public import Init.Data.String.Basic
 
 /-!
 # ASCII bytes are their own UTF-8 encoding
@@ -10,6 +12,8 @@ that works on bytes can therefore name an ASCII token by a string without
 changing its bytes.  The bound is necessary: every byte from 128 up encodes to
 two bytes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

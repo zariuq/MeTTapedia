@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlIntegerResult
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlIntegerDecode
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.IntegerMultiplyExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlIntegerResult
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlIntegerDecode
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.IntegerMultiplyExecution
 
 /-! The loaded arithmetic helper decodes both source integers, performs
 exact target arithmetic and returns the source's wrapped result encoding.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

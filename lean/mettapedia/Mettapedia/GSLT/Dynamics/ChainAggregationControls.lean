@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Dynamics.ChainAggregation
-import Mettapedia.GSLT.Dynamics.WeightedResumptionControls
+module
+
+public import Mettapedia.GSLT.Dynamics.ChainAggregation
+public import Mettapedia.GSLT.Dynamics.WeightedResumptionControls
+
+@[expose] public section
 
 /-! # Noncommuting weights in the path aggregate -/
 
@@ -22,3 +26,5 @@ theorem swapping_path_coefficients_changes_answer :
     JoinAggregation.groupSum] using matrix_composition_is_ordered
 
 end Mettapedia.GSLT.Dynamics.ChainAggregation.Controls
+
+end

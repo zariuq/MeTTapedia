@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.LF.FirstOrderOperationalCorrespondence
+module
+
+public import Mettapedia.GSLT.LanguageDef.LF.FirstOrderOperationalCorrespondence
 
 /-!
 # Proof-producing normalization for constant-free LF
@@ -13,6 +15,9 @@ beta/eta compilers, and finite paths are composed only when their intermediate
 runtime endpoints coincide.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.LFFirstOrderCertifiedNormalization
 
 open Mettapedia.GSLT.LanguageDef
@@ -24,7 +29,7 @@ open Mettapedia.GSLT.LanguageDef.LFFirstOrderOperationalCorrespondence
 
 abbrev Certificate := ConversionCertificate
 
-private def betaAt
+def betaAt
     (outer : LFContextualBetaEta.Context)
     (domain body argument : Term) : Certificate :=
   .beta outer domain body argument
@@ -257,7 +262,7 @@ theorem firstBetaStep?_sound
 
 /-- Recognize one eta redex at an abstraction root.  Captured occurrences
 remain explicit failures of the certified eta compiler. -/
-private def etaAtLam?
+def etaAtLam?
     (outer : LFContextualBetaEta.Context)
     (domain body : Term) : Option Certificate :=
   match body with
@@ -795,7 +800,7 @@ theorem commonNormalFormCertificate?_sound
           · simp [commonNormalFormCertificate?, hleft, hright, htargets]
               at hcertificate
 
-private def twoStepInput : Term :=
+def twoStepInput : Term :=
   .app
     (.lam (.srt .type)
       (.app (.lam (.srt .type) (.var 0)) (.var 0)))

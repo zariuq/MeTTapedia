@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Presentation.ArgumentCorrespondence
-import Mettapedia.Languages.MM0.Kernel.FreshDummies
+module
+
+public import Mettapedia.Languages.MM0.Presentation.ArgumentCorrespondence
+public import Mettapedia.Languages.MM0.Kernel.FreshDummies
 
 /-!
 # Authored freshness checks for MM0 definition unfolding
@@ -10,6 +12,9 @@ so later dummies must also avoid earlier images. The equations reuse argument
 typing, dependency checking and list append; no guest primitive is added.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MM0.Presentation.ComputationalFreshDummies
@@ -17,8 +22,6 @@ namespace Mettapedia.Languages.MM0.Presentation.ComputationalFreshDummies
 open Kernel ComputationalContext ComputationalArguments ComputationalTyping
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 
-private def c (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
-private def v (name : String) : Term := .var name
 
 def freshEquations : Program := [
   ⟨"fresh-for", "mm0:fresh-for", [v "target", v "image", v "expression"],
@@ -64,7 +67,7 @@ def freshProgram : Program := argumentProgram ++ freshEquations
 theorem freshProgram_leftLinear : LeftLinear freshProgram := by
   simp only [freshProgram, LeftLinear, List.mem_append, or_imp, forall_and]
   refine ⟨argumentProgram_leftLinear, ?_⟩
-  simp [freshEquations, c, v, encodeBinder, encodeDependencies, encodeNaturals,
+  simp [freshEquations, c, v, encodeBinder, encodeDependencies_eq_sort, encodeNaturals,
     patternVarsList, patternVars, natural]
 
 theorem freshProgram_dataSeparated : DataSeparated freshProgram computationalHost where

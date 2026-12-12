@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.MatchDecisionContract
-import Mettapedia.Machines.MatchIndexProjection
+module
+
+public import Mettapedia.GSLT.LanguageDef.MatchDecisionContract
+public import Mettapedia.Machines.MatchIndexProjection
 
 /-!
 # Bounded selector observations before exact comparison
@@ -13,6 +15,8 @@ The model counts visited nodes, including cuts. Native leaf encoding, metadata
 truthfulness and C memory conformance remain separate implementation duties.
 No claim of optimal overall dispatch or physical running time is made.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.SelectorFingerprint

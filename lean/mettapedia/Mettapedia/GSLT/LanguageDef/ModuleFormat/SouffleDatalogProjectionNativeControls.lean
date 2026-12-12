@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionNativeAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionNativeAdmission
 
 /-! The compiler-only specialization uses the existing class emitter.
 Controls exercise recursive vector preservation and refuse malformed tails.
 The source module and general admission policy remain intact. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

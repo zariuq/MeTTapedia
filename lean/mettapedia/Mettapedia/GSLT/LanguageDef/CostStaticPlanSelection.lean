@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostStructuralSelection
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanContextView
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostStructuralSelection
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanContextView
 
 /-!
 # Selection inversion for Cost static-plan abstractions
@@ -13,6 +15,9 @@ The result uses the existing inventory context view.  In particular, it
 retains the selected sub-plan table or the exact intercepted boundary and its
 proof-relevant embedding into the root table.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

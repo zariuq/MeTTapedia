@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatGeneralShiftKernelIdentitySampleSpecialization
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelInvariantFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatGeneralShiftKernelIdentitySampleSpecialization
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedShiftKernelInvariantFrontier
 
 /-!
 # Saturated Frontier for Identity-Anchor Sample Kernels
@@ -14,6 +16,8 @@ the additional stationarity hypothesis between the seeded slice and the live
 slice, the sampled-kernel candidate itself coincides with the nonlinear
 saturated candidate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

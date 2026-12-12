@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.Space
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.Space
 
 /-!
 # Authored Three-Phase Protocol over MORK
@@ -28,6 +30,8 @@ query protocol. Future protocol realizations may:
 **Canary theorems** at the bottom of this file fail to compile if this authored
 protocol changes. They are not conformance canaries for raw upstream MORK.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 

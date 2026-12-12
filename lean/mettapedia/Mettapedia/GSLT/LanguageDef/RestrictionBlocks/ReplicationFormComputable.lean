@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationForm
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.FormComputable
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationForm
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.FormComputable
 
 /-!
 # The pieces of the canonical form with replication are computable on codes
@@ -9,6 +11,9 @@ A group of a block is coded by its restrictions and its components (`Coded Restr
 restrictions (`Prenex.prune`), keeping one of each replicated component (`dedupReplicated`), the signatures of the
 restrictions and the orders a block is read under (`readingOrders`) are computable on codes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

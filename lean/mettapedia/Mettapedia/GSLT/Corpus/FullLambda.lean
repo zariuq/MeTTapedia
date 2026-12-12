@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
 
 /-!
 # The λ-calculus with its congruences: the certified view of `FullLambda.module`
@@ -10,6 +12,9 @@ elaborated value (`fullLambda_loaded`), with the relation signatures elaboration
 (`fullLambdaSignatures`, `fullLambda_signatures`); its binders carry no display names, so it is its own canonical
 presentation (`fullLambda_canonical`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

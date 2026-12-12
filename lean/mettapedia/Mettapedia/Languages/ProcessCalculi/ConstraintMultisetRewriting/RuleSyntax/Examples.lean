@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
 
 /-!
 # Every feature of the rule fires: positive and negative examples
@@ -26,6 +28,8 @@ Admitted firings: `consume_admitted` (with its result, `consume_result_present`,
   same row labelled `x` passes the absence of `9` when the knowledge binds `x` to `5`, and fails it
   when nothing binds `x`, since a solution may send `x` to `9`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -111,7 +115,7 @@ def boundRequest : State Tm ℕ := ⟨PUnit.unit, [(x, c 5)], {0}, fun _ => x⟩
 
 /-- Take the token, make identity `1`. -/
 def consumeFiring : Firing ℕ E demo PUnit.unit :=
-  ⟨consume, Or.inl rfl, PUnit.unit, Subst.id atoms, ⟨[0], [], [1]⟩, []⟩
+  ⟨consume, ⟨none, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[0], [], [1]⟩, []⟩
 
 theorem consume_information :
     consumeFiring.information X tokenState = [(c 1, c 1)] := rfl
@@ -143,7 +147,7 @@ theorem consume_result_label : (consumeFiring.result X tokenState).label 1 = c 2
 
 /-- Read the request row with the rule's `x` opened as `x₁`. -/
 def answerFiring : Firing ℕ E demo PUnit.unit :=
-  ⟨answer, Or.inr (Or.inl rfl), PUnit.unit, shift, ⟨[], [0], []⟩, []⟩
+  ⟨answer, ⟨some none, rfl⟩, PUnit.unit, shift, ⟨[], [0], []⟩, []⟩
 
 theorem answer_information :
     answerFiring.information X openRequest = [(.var 1, x), (.var 1, c 5)] := rfl
@@ -188,7 +192,7 @@ theorem answer_binds_caller (σ : Subst atoms)
 
 /-- Opening the rule's `x` as the caller's `x` itself. -/
 def captureFiring : Firing ℕ E demo PUnit.unit :=
-  ⟨answer, Or.inr (Or.inl rfl), PUnit.unit, Subst.id atoms, ⟨[], [0], []⟩, []⟩
+  ⟨answer, ⟨some none, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[], [0], []⟩, []⟩
 
 /-- **Capturing the caller's unknown is not fresh.** -/
 theorem capture_not_fresh : ¬ captureFiring.Fresh X openRequest := by
@@ -204,14 +208,14 @@ theorem capture_refused : ¬ (step X ℕ E demo).Admits (s := openRequest) captu
 /-! ## A guard that holds and a guard that fails -/
 
 /-- Read the request row and guard `x₁ = n`. -/
-def guardFiring (n : ℕ) (member : guardAt n ∈ demo) : Firing ℕ E demo PUnit.unit :=
-  ⟨guardAt n, member, PUnit.unit, shift, ⟨[], [0], []⟩, []⟩
+def guardFiring (n : ℕ) (occurrence : demo.Occurrences (guardAt n)) : Firing ℕ E demo PUnit.unit :=
+  ⟨guardAt n, occurrence, PUnit.unit, shift, ⟨[], [0], []⟩, []⟩
 
-theorem guard_information (n : ℕ) (member : guardAt n ∈ demo) :
-    (guardFiring n member).information X boundRequest = [(x, c 5), (.var 1, x)] := rfl
+theorem guard_information (n : ℕ) (occurrence : demo.Occurrences (guardAt n)) :
+    (guardFiring n occurrence).information X boundRequest = [(x, c 5), (.var 1, x)] := rfl
 
-theorem guard_fresh (n : ℕ) (member : guardAt n ∈ demo) :
-    (guardFiring n member).Fresh X boundRequest := by
+theorem guard_fresh (n : ℕ) (occurrence : demo.Occurrences (guardAt n)) :
+    (guardFiring n occurrence).Fresh X boundRequest := by
   intro b g h
   refine ⟨fun v => if v = 1 then h 0 else g v, ?_, ?_⟩
   · rintro t (inside | inside | ⟨o, -, rfl⟩)
@@ -228,24 +232,24 @@ theorem guard_fresh (n : ℕ) (member : guardAt n ∈ demo) :
       List.not_mem_nil, or_false] at inside
     rcases inside with rfl | rfl | rfl <;> rfl
 
-theorem guard_solvable (n : ℕ) (member : guardAt n ∈ demo) :
-    X.Solvable ((guardFiring n member).information X boundRequest) := by
+theorem guard_solvable (n : ℕ) (occurrence : demo.Occurrences (guardAt n)) :
+    X.Solvable ((guardFiring n occurrence).information X boundRequest) := by
   rw [guard_information]
   refine ⟨PUnit.unit, everywhere 5, fun e inside => ?_⟩
   simp only [List.mem_cons, List.not_mem_nil, or_false] at inside
   rcases inside with rfl | rfl <;> rfl
 
 /-- Every solution of the guard firing's information sends `x₁` to `5`. -/
-theorem guard_solution (n : ℕ) (member : guardAt n ∈ demo) {σ : Subst atoms}
+theorem guard_solution (n : ℕ) (occurrence : demo.Occurrences (guardAt n)) {σ : Subst atoms}
     (solved : X.Models (a := PUnit.unit) (b := PUnit.unit) σ
-      ((guardFiring n member).information X boundRequest)) : σ 1 = c 5 := by
+      ((guardFiring n occurrence).information X boundRequest)) : σ 1 = c 5 := by
   rw [guard_information] at solved
   have bound : σ 0 = c 5 := solved (x, c 5) List.mem_cons_self
   have read : σ 1 = σ 0 := solved (.var 1, x) (List.mem_cons_of_mem _ List.mem_cons_self)
   exact read.trans bound
 
 theorem guardFive_admitted :
-    (step X ℕ E demo).Admits (s := boundRequest) (guardFiring 5 (Or.inr (Or.inr (Or.inl rfl)))) := by
+    (step X ℕ E demo).Admits (s := boundRequest) (guardFiring 5 ⟨some (some none), rfl⟩) := by
   refine (admits_iff _).mpr ⟨guard_fresh 5 _, ⟨List.nodup_nil, List.nodup_nil, rfl, rfl, rfl, rfl⟩,
     ?_, guard_solvable 5 _, ?_, ?_⟩
   · refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> simp [guardFiring, boundRequest, Selection.commit]
@@ -261,13 +265,13 @@ theorem guardFive_admitted :
 so the guard `x₁ = 6` fails there. -/
 theorem guardSix_refused :
     ¬ (step X ℕ E demo).Admits (s := boundRequest)
-      (guardFiring 6 (Or.inr (Or.inr (Or.inr (Or.inl rfl))))) := by
+      (guardFiring 6 ⟨some (some (some none)), rfl⟩) := by
   intro admitted
   obtain ⟨-, -, -, -, checks, -⟩ := (admits_iff _).mp admitted
   have solved : X.Models (a := PUnit.unit) (b := PUnit.unit) (everywhere 5)
-      ((guardFiring 6 (Or.inr (Or.inr (Or.inr (Or.inl rfl))))).information X boundRequest) := by
+      ((guardFiring 6 ⟨some (some (some none)), rfl⟩).information X boundRequest) := by
     intro e inside
-    have known : (guardFiring 6 (Or.inr (Or.inr (Or.inr (Or.inl rfl))))).information X boundRequest =
+    have known : (guardFiring 6 ⟨some (some (some none)), rfl⟩).information X boundRequest =
         [(x, c 5), (.var 1, x)] := rfl
     rw [known] at inside
     simp only [List.mem_cons, List.not_mem_nil, or_false] at inside
@@ -280,7 +284,8 @@ theorem guardSix_refused :
 
 /-- Ask the absence of `9`. -/
 def absentFiring : Firing ℕ E demo PUnit.unit :=
-  ⟨absentNine, Or.inr (Or.inr (Or.inr (Or.inr rfl))), PUnit.unit, Subst.id atoms, ⟨[], [], []⟩, []⟩
+  ⟨absentNine, ⟨some (some (some (some PUnit.unit))), rfl⟩, PUnit.unit, Subst.id atoms, ⟨[], [], []⟩,
+    []⟩
 
 theorem absent_fresh (s : State Tm ℕ) : Firing.Fresh X s absentFiring := by
   apply fresh_of_ground action s absentFiring

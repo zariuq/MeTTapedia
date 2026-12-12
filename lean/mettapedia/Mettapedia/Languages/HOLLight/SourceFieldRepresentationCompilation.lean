@@ -1,8 +1,10 @@
-import Mettapedia.Languages.HOLLight.SourceSelectionProfile
-import Mettapedia.Languages.HOLLight.AdmittedPrimitiveProfiles
-import Mettapedia.Languages.HOLLight.RetainedCompilation
-import Mettapedia.Logic.HOL.RepresentedConstructorReflection
-import Mettapedia.Logic.HOL.ConstructorPredicateRepresentation
+module
+
+public import Mettapedia.Languages.HOLLight.SourceSelectionProfile
+public import Mettapedia.Languages.HOLLight.AdmittedPrimitiveProfiles
+public import Mettapedia.Languages.HOLLight.RetainedCompilation
+public import Mettapedia.Logic.HOL.RepresentedConstructorReflection
+public import Mettapedia.Logic.HOL.ConstructorPredicateRepresentation
 
 /-!
 # Field recovery compiled against the exact source provider statements
@@ -13,6 +15,9 @@ Retained recovery derives field injectivity from that full law and uses the
 constructed decoder. Applying the compiled theorems to cache entries remains
 an explicit primitive discharge operation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -31,7 +36,7 @@ structure Inputs where
 def fields (supplied : Inputs) := [[supplied.number.toHOL,supplied.element.toHOL,supplied.number.toHOL]]
 def payload (supplied : Inputs) := AdmittedSourcePayloads.payload (fields supplied)
 
-private def castSelection {first second : HOL.Ty AtomicTy} (same : first = second)
+def castSelection {first second : HOL.Ty AtomicTy} (same : first = second)
     (operation : HOL.ClosedTerm Symbol (SelectionProofs.Selection first)) :
     HOL.ClosedTerm Symbol (SelectionProofs.Selection second) := same ▸ operation
 
@@ -132,7 +137,7 @@ theorem representedRetraction_free (supplied : Inputs) (predicate : HOL.ClosedTe
   RetainedCompilation.compileWithoutFunctionExtensionality emptyAxiomPolicy (representedRetraction supplied predicate)
     (representedRetraction_free supplied predicate) ReverseTranslation.Naming.empty ("source-represented-predicate-retraction",0)
 
-private def castNumber {first second payload space : HOL.Ty AtomicTy} (same : first = second)
+def castNumber {first second payload space : HOL.Ty AtomicTy} (same : first = second)
     (raw : HOL.ClosedTerm Symbol (first ⇒ payload ⇒ (first ⇒ space) ⇒ space)) :
     HOL.ClosedTerm Symbol (second ⇒ payload ⇒ (second ⇒ space) ⇒ space) := same ▸ raw
 

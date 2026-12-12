@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ConstructorDirect
-import Mettapedia.Languages.MeTTa.PeTTa.ConstructorAssembly
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ConstructorDirect
+public import Mettapedia.Languages.MeTTa.PeTTa.ConstructorAssembly
 
 /-!
 # The same completed schedules realized by native-cons expansion
@@ -10,6 +12,8 @@ actual operand paths and source-valid substitutions, not a promised equality
 between evaluators. Escaping faults and full prefix reflection are separate
 obligations from these completed-schedule realizations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentMillerClosureReorderControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentMillerClosureReorderControls
 
 /-!
 # The reordered store is outside the Miller class
@@ -14,6 +16,9 @@ last family starts with the twin at `G A B` and `G B A`: two neutral types of a 
 they differ up to heads, so the residual store is outside the class (`reorder_leaves_class`), while the store itself is
 in it (`reorder_stratifiedMiller`): the class is not closed under R86's in-place step (`inPlace_not_closed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

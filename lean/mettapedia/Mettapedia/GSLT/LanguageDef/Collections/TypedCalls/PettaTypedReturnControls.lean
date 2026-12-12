@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypedReturnDelivery
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSourceTypeServices
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypedReturnDelivery
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSourceTypeServices
 
 /-!
 # Return-boundary controls with live source type queries
@@ -8,6 +10,9 @@ These execute the actual typed overlay at its return boundary. They distinguish
 refusal, unserved queries, multiple typing alternatives and range erasure.
 The completed prefix's output is part of the retained world throughout.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 800000

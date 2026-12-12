@@ -1,5 +1,7 @@
-import Mettapedia.Languages.VibeITP.Presentation.OperationsWf
-import Mettapedia.Languages.VibeITP.Presentation.CompleteDefinitions
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.OperationsWf
+public import Mettapedia.Languages.VibeITP.Presentation.CompleteDefinitions
 
 /-!
 # Structural profiles of derived kernel statements
@@ -10,6 +12,9 @@ whose natural arities exceed the kernel's bound-variable formation bounds.
 Successful statement instantiation preserves the same profile through its
 actual symbol, value-depth and result-depth guards.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.HOLConversionBubble
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.HOLReadingCompile
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.HOLConversionBubble
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.HOLReadingCompile
 
 /-!
 # The simple computational image inside a dependent HOL reading
@@ -14,6 +16,9 @@ second term encoding. These are inclusion and computational preservation
 results. Reflection from arbitrary dependent inhabitants, a chosen classical
 axiom package, and an implementation of either checker are separate claims.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Logic.ObserverDetermination
-import Mettapedia.GSLT.Logic.ObserverPresheaf
-import Mettapedia.GSLT.Logic.TypedObservationRelation
-import Mettapedia.Logic.TheoryModel.IdentityCarve
-import Mettapedia.TypeTheory.Calculi.BooleanSTLC.ObservationalEquality
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Logic.ObserverDetermination
+public import Mettapedia.GSLT.Logic.ObserverPresheaf
+public import Mettapedia.GSLT.Logic.TypedObservationRelation
+public import Mettapedia.Logic.TheoryModel.IdentityCarve
+public import Mettapedia.TypeTheory.Calculi.BooleanSTLC.ObservationalEquality
 
 /-!
 # Identity as observation: eliminator observers and observational equality
@@ -59,6 +61,8 @@ from the definable stage loses nothing, while forgetting to the data-eliminator
 stage and from the code stage does lose distinctions; and the diagonal identity
 of the stage is thin.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

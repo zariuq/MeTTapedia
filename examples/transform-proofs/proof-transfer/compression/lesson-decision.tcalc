@@ -1,0 +1,11 @@
+; Extend the lesson-16 valuation library with HOL equivalence and constants.
+(truth iff true true true) (truth iff true false false) (truth iff false true false) (truth iff false false true)
+(rule hol-true (read (evaluate $e hol-true)) (make (value-at $e hol-true true)))
+(rule hol-false (read (evaluate $e hol-false)) (make (value-at $e hol-false false)))
+; The concrete case tree is the one published by the curriculum's finish-table rule.
+(rule replay-decision (read (proved lesson (valid $f) $tree) (interpret-goal $f $g))
+ (make (branch root $tree) (target $g)))
+(rule accepted-constructive (read (proved lesson (valid $f) $tree) (interpret-goal $f $g)
+ (valid root $g $proof)) (make (checked-decision $tree $proof)))
+(rule accepted-classical (read (proved lesson (valid $f) $tree) (interpret-goal $f $g)
+ (cert root $proof)) (make (checked-decision $tree $proof)))

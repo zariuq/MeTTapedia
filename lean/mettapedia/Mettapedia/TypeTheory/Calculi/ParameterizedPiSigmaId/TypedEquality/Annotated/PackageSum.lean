@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationFundamental
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Schemas
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationFundamental
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Schemas
 
 /-!
 # The sum of two annotated packages
@@ -19,6 +21,8 @@ second's type (`sumDecls_right`). Negative example: a name both declare has the 
 in the sum, so a second package that redeclares a name is not contained
 (`sumDecls_shadowed`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

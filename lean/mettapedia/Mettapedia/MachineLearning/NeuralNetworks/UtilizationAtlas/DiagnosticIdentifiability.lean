@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.Diagnostics
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.Diagnostics
 
 /-!
 # Diagnostic identifiability from deployed-cell telemetry
@@ -17,6 +19,9 @@ emit identical primitive telemetry but have different diagnostic values.
 Matrix-valued statistical identification and trained-nonlinear identification
 remain outside this file's declared scope.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas
 

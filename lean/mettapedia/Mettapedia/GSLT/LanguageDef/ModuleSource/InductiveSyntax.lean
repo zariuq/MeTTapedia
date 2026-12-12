@@ -1,3 +1,6 @@
+module
+
+meta import Mettapedia.Tools.ExposedRepr
 /-!
 # Authored inductive declarations
 
@@ -6,6 +9,8 @@ readers. Parameters, indices and constructor fields are separate ordered
 telescopes. Arrows remain syntax even when a selected admission fragment refuses
 them. Reading a declaration grants neither positivity nor computation authority.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -19,18 +24,21 @@ inductive Term where
   | pi (binder : String) (domain codomain : Term)
   /-- A kernel structure projection, retaining the owner and field position. -/
   | project (owner : String) (field : Nat) (record : Term)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveSyntax.Term
 
 structure Binder where
   name : String
   type : Term
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveSyntax.Binder
 
 structure Constructor where
   name : String
   fields : List Binder
   result : Term
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveSyntax.Constructor
 
 structure Family where
   name : String
@@ -38,7 +46,8 @@ structure Family where
   indices : List Binder
   sort : Term
   constructors : List Constructor
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveSyntax.Family
 
 /-- Parenthesized printing preserves application and arrow grouping. -/
 def Term.print : Term → String

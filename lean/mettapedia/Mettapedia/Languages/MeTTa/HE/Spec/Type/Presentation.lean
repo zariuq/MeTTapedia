@@ -1,5 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 
 /-!
@@ -329,8 +334,8 @@ def PackagedTypePresentationMatchRel
 
 /-! ## Positive and negative boundary examples -/
 
-private def tToA : TypeSubst := [("t", .symbol "A")]
-private def tToB : TypeSubst := [("t", .symbol "B")]
+def tToA : TypeSubst := [("t", .symbol "A")]
+def tToB : TypeSubst := [("t", .symbol "B")]
 
 /-- Positive: matching `$t` against `A` records the definite substitution. -/
 theorem variable_matches_symbol_presentation :

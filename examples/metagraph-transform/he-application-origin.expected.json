@@ -1,0 +1,15 @@
+{
+  "declarations": {
+    "exact": "(= (port-he-origin a) (println! equal-result))",
+    "generic": "(= (port-he-origin $x) (println! general))",
+    "added": "(= (port-he-origin miss) (println! new-miss))",
+    "left": "(= (port-he-origin open-case left) (println! same-body))",
+    "right": "(= (port-he-origin open-case right) (println! same-body))"
+  },
+  "queries": [
+    [["exact",0,"equal-result",null],["exact",1,"equal-result",null],["generic",0,"general",null]],
+    [["generic",0,"general",null]],
+    [["generic",0,"general",null],["added",0,"new-miss",null]],
+    [["left",0,"same-body","left"],["left",1,"same-body","left"],["right",0,"same-body","right"]]
+  ]
+}

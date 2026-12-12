@@ -1,8 +1,13 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.SingleRelyRequests
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.SingleRelyRequestProjection
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementScopeResize
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.SingleRelyRequests
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.SingleRelyRequestProjection
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementScopeResize
 
 /-! # Every generated request lies in the actual lifted continuation fibre -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

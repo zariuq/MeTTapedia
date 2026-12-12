@@ -1,7 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayDeclaredJSubstitution
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeDeclaredJPointConversion
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeDeclaredJPointFormation
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayDeclaredJPointTransport
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayDeclaredJSubstitution
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeDeclaredJPointConversion
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeDeclaredJPointFormation
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayDeclaredJPointTransport
+import all Init.Prelude
 
 /-!
 # Checked computed-point substitution for declared identity elimination
@@ -14,6 +17,9 @@ explicit checked conversion certificates. One point-conversion receipt
 generates both dependent casts. Its completed telescope is used directly by
 the declared J proof and its set-code interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 800000
@@ -34,22 +40,22 @@ open ZFSetUniverseClosure (CofinalInaccessibles)
 
 universe u
 
-private def pointType : Tower.Tm 4 := .var 3
-private def identityFunctionType : Tower.Tm 4 := .pi pointType (rename wk pointType)
+def pointType : Tower.Tm 4 := .var 3
+def identityFunctionType : Tower.Tm 4 := .pi pointType (rename wk pointType)
 def computedPoint : Tower.Tm 4 := .app (.lam (.var 0)) (.var 2)
 
-private def functionProposal : Tower.Tm 4 × Code 4 :=
+def functionProposal : Tower.Tm 4 × Code 4 :=
   (CertificateProposal.term 64 Intrinsic.contextAXPD identityFunctionType).get
     (by decide +kernel)
 
-private def functionLevel? : Option Tower.Head :=
+def functionLevel? : Option Tower.Head :=
   match functionProposal.1 with
   | .head level => some level
   | _ => none
 
-private def functionLevel : Tower.Head := functionLevel?.get (by decide +kernel)
+def functionLevel : Tower.Head := functionLevel?.get (by decide +kernel)
 
-private def computedPointCode : Code 4 :=
+def computedPointCode : Code 4 :=
   .appElim pointType (rename wk pointType)
     (.lamIntro functionLevel functionProposal.2 .var) .var
 
@@ -73,10 +79,10 @@ theorem naive_images_rejected :
       Intrinsic.contextAXPD pointSubstitution naiveImageCodes = false := by
   decide +kernel
 
-private def pointConversion : NativeRelatorConversionChecking.Code 4 :=
+def pointConversion : NativeRelatorConversionChecking.Code 4 :=
   .symm (.single (.betaPi (.var 0) (.var 2)))
 
-private theorem point_conversion_checked :
+theorem point_conversion_checked :
     NativeRelatorConversionChecking.check pointConversion (.var 2) computedPoint = true := by
   decide +kernel
 
@@ -151,7 +157,7 @@ private theorem function_formation_checked :
       identityFunctionType (.head functionLevel) functionProposal.2 = true := by
   decide +kernel
 
-private theorem point_supported :
+theorem point_supported :
     ZFSetTypeExpressionInterpretation.supported pointType = true := by
   decide
 

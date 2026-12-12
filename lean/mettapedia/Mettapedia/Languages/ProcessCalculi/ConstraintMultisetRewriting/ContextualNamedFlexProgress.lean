@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNamedFlexPair
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualHeterogeneousFlexProgress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActiveReindex
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNamedFlexPair
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualHeterogeneousFlexProgress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualActiveReindex
 
 /-!
 # Progress of the named flexible-pair frame update
@@ -10,6 +12,8 @@ witness. Reindexing preserves the actual active-model potential; their
 computed common helper then strictly decreases it. The proof concerns the
 same frame update that the executable worklist selects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

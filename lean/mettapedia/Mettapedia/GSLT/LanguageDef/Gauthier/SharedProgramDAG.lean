@@ -14,9 +14,12 @@ identity.  This module therefore separates two layers:
 Unfolding always delegates to the established Gauthier parser, so the DAG
 layer introduces neither a second syntax nor a second well-formedness notion.
 -/
+module
 
-import Mathlib.Tactic
-import Mettapedia.GSLT.LanguageDef.Gauthier.SkeletonTrace
+public import Mathlib.Tactic
+public import Mettapedia.GSLT.LanguageDef.Gauthier.SkeletonTrace
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierProgramDAG
 

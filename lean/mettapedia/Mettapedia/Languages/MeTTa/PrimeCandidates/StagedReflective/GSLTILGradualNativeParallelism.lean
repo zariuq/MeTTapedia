@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.GSLTILMultiworldNativeRealization
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeParallelGradualGuarantee
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.StagedReflective.GSLTILMultiworldNativeRealization
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeParallelGradualGuarantee
 
 /-!
 # Gradual native parallelism beneath relational GSLT-IL meanings
@@ -21,6 +23,9 @@ even when they share one runtime branch.  Conversely, the contested rho race
 retains two runtime branches beneath one authored world.  Native realization
 and deoptimization select neither axis.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.GSLTILGradualNativeParallelism
 

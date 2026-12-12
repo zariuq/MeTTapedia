@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.Weighting.WeightTheory
-import Mathlib.Data.Fintype.Sigma
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.GSLT.Weighting.WeightTheory
+public import Mathlib.Data.Fintype.Sigma
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Conservativity over summation-free stochastic π
@@ -22,6 +24,8 @@ bags with the same counts on every channel can have different propensities.
 Updates of the weights make the rate depend on the history
 (`DynamicWeights.no_term_rate`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

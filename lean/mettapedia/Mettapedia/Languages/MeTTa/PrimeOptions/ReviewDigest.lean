@@ -1,11 +1,15 @@
-import Mettapedia.GSLT.Distinction.OptionGraph
-import Mettapedia.Logic.TheoryModel.Forgetting
-import Mettapedia.SetTheory.CarveOuts.SheafPowers
-import Mettapedia.SetTheory.CarveOuts.Sites.Bridge
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualCoalgebraFinality
-import Mettapedia.GSLT.Causality.ContextBindings
-import Mettapedia.GSLT.Dynamics.DemandAgreement
-import Mettapedia.GSLT.Causality.StructuralModels
+module
+
+public import Mettapedia.GSLT.Distinction.OptionGraph
+public import Mettapedia.Logic.TheoryModel.Forgetting
+public import Mettapedia.SetTheory.CarveOuts.SheafPowers
+public import Mettapedia.SetTheory.CarveOuts.Sites.Bridge
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualCoalgebraFinality
+public import Mettapedia.GSLT.Causality.ContextBindings
+public import Mettapedia.GSLT.Dynamics.DemandAgreement
+public import Mettapedia.GSLT.Causality.StructuralModels
+
+@[expose] public section
 
 /-!
 # Choice points raised by the review, placed in the option graph
@@ -202,3 +206,5 @@ def witnesses : List Witness := [
 ]
 
 end Mettapedia.Languages.MeTTa.PrimeOptions.ReviewDigest
+
+end

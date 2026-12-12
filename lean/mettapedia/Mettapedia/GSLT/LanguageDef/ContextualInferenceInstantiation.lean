@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ContextualInferenceRule
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContextualInferenceRule
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
 
 /-!
 # Exact instantiation of explicit contextual sequents
@@ -15,6 +17,9 @@ only when their checker argument decodes as a canonical context.  Consequently
 order, duplicate occurrences, and the boundary between an explicit formula
 and an ambient context remain visible after instantiation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -313,7 +318,7 @@ theorem instantiateSequentAt?_eq_some_iff
 
 /-! ## Discriminating controls -/
 
-private def duplicateFormula : Pattern :=
+def duplicateFormula : Pattern :=
   .apply "context-instantiation:duplicate" [.fvar "x"]
 
 /-- Duplicate formula occurrences remain duplicate positions after one shared

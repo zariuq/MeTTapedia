@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.PolynomialReadoutEvaluation
-import Mettapedia.GSLT.LanguageDef.Cost.LiteralSignatureCommitment
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.LanguageDef.PolynomialReadoutEvaluation
+public import Mettapedia.GSLT.LanguageDef.Cost.LiteralSignatureCommitment
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Tactic
 
 /-!
 # Finite factor tables in the polynomial readout calculus
@@ -18,6 +20,9 @@ enumeration licenses the finite query-mass theorem. Repeating a world repeats
 its contribution. The operation account belongs to this reference tree
 evaluator and does not measure a native backend's time or allocation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Coordination.OwnerFailover
-import Mettapedia.GSLT.Timing.ClockModels
+module
+
+public import Mettapedia.GSLT.Coordination.OwnerFailover
+public import Mettapedia.GSLT.Timing.ClockModels
 
 /-!
 # Owner failover is live with a stable candidate, a correct quorum and eventual delivery
@@ -42,6 +44,9 @@ no other candidate starts an epoch, which is the stability assumption.
 * `Controls.unreachable_quorum_nothing_chosen`: with a stable candidate but only a minority of
   acceptors handling its messages, its log is never chosen.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

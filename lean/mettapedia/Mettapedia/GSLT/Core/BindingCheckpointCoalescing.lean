@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.BindingStoreCapabilityAlgebra
+module
+
+public import Mettapedia.GSLT.Core.BindingStoreCapabilityAlgebra
 
 /-!
 # Observer-delimited binding checkpoint coalescing
@@ -15,6 +17,8 @@ distinct.  Coalescing across such an observation would therefore erase a
 genuine rollback capability.  Replay remains a different advertised
 capability and is not silently substituted for direct rollback here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

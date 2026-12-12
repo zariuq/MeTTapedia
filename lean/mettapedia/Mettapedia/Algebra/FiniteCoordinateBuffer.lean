@@ -1,10 +1,12 @@
-import Mathlib.Data.List.OfFn
-import Mathlib.Data.List.GetD
-import Mathlib.Logic.Equiv.Fin.Basic
-import Mathlib.Data.Matrix.Mul
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Lean.Elab.Tactic.Omega
-import Mettapedia.Algorithms.CertifiedFiniteChoice
+module
+
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Data.List.GetD
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Lean.Elab.Tactic.Omega
+public import Mettapedia.Algorithms.CertifiedFiniteChoice
 
 /-!
 # Finite coordinate buffers
@@ -19,6 +21,8 @@ The comparison assumes the stated arithmetic laws. It does not establish a
 refinement of a language evaluator, a floating-point implementation or an
 arbitrary program-supplied algebra descriptor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

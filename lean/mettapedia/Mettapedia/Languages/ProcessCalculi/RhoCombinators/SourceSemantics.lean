@@ -56,7 +56,11 @@ congruence.
 to translated contexts as the draft requires. It is a definition, not a theorem;
 nothing below proves it.
 -/
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Compositionality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Compositionality
+
+@[expose] public section
 
 set_option autoImplicit false
 

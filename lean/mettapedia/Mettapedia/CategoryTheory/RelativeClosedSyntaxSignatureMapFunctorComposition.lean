@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapComposition
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapComposition
 
 /-!
 # Exact generated functor identity and composition
@@ -8,6 +10,8 @@ have equal complete object codes. Their mapped raw arrow codes also agree.
 Endpoint transport and quotient induction derive equality of the actual
 generated functors, with independent category and symbol sizes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

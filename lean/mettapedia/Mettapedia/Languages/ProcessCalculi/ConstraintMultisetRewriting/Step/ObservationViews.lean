@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Observation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Observation
 
 /-!
 # What private equivalence keeps: the client's view
@@ -30,6 +32,8 @@ on that scale its readout sits.
 A firing and its alternative under a fresh name are privately equivalent exactly when neither name
 has escaped (`fresh_alternative_equivalent_iff`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

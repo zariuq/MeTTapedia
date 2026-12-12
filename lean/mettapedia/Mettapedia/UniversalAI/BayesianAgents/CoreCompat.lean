@@ -1,4 +1,8 @@
-import Mettapedia.UniversalAI.BayesianAgents
+module
+
+public import Mettapedia.UniversalAI.BayesianAgents
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.BayesianAgents
 
@@ -53,7 +57,7 @@ theorem wellFormed_historyToCore (h : History) :
   classical
   -- `wellFormed` drops two elements at a time in the `act :: per :: rest` case,
   -- so we use strong induction on length.
-  refine Nat.strong_induction_on (p := fun n => ∀ h : History, h.length = n →
+  refine Nat.strong_induction_on (motive := fun n => ∀ h : History, h.length = n →
       Core.History.wellFormed (Action := Action) (Percept := Percept) (historyToCore h) =
         History.wellFormed h) h.length ?_ h rfl
   intro n ih h hn

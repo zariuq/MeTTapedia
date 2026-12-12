@@ -1,4 +1,6 @@
-import Mettapedia.QuantumTheory.YangMills.ProofState
+module
+
+public import Mettapedia.QuantumTheory.YangMills.ProofState
 
 /-!
 # Yang-Mills OS-gate canary audit
@@ -8,6 +10,8 @@ constructive-QFT/OS interface gate.  It does not construct a continuum
 Yang-Mills theory; it prevents finite RG evidence from being promoted past the
 constructive interface layer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

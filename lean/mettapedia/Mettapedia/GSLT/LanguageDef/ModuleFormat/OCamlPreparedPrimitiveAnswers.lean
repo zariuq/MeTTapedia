@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedBaseSteps
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlAdministrativeRequestTyping
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderMeaning
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedBaseSteps
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlAdministrativeRequestTyping
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderMeaning
 
 /-! Consumption of a source-authorized primitive result is an actual
 prepared GSLT step. Values retain the continuation and faults halt at the
 source fault; the provider's independent semantic meaning authorizes cache
 answers rather than their typing alone.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

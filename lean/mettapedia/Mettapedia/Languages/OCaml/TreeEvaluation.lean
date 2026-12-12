@@ -1,10 +1,14 @@
-import Mettapedia.Languages.OCaml.TreePatternMatching
-import Mettapedia.Languages.OCaml.Primitives
+module
+
+public import Mettapedia.Languages.OCaml.TreePatternMatching
+public import Mettapedia.Languages.OCaml.Primitives
 
 /-! Finite operational judgments for unallocated expression trees. Closures
 carry tree bodies and captures. The rules do not call assembly, code lookup,
 the indexed evaluator or a budgeted runner. The shared primitive profile is
 used only through its data/function-presence operand view. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

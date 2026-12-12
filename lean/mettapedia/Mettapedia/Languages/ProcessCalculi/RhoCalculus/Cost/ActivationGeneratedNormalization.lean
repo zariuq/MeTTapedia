@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGenerated
-import Mettapedia.OSLF.MeTTaIL.ReflectiveResolution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGenerated
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveResolution
 
 /-!
 # Generated reflective normalization through the pure erasure readout
@@ -8,6 +10,9 @@ The wrapped rho quote/drop equation survives apparatus erasure as an existing
 rho structural equation. This compares observations; it does not identify
 literal authority keys or turn structural normalization into a funded firing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

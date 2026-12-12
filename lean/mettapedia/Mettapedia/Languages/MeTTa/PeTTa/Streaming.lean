@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.ScopedSource
-import Mettapedia.Data.List.FirstSelection
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.ScopedSource
+public import Mettapedia.Data.List.FirstSelection
 
 /-!
 # Streaming source continuations over the existing unifying phases
@@ -14,6 +16,8 @@ changes their control composition; it does not claim equal schedules with the
 completed-operand profile or full SWI translator adequacy. In particular,
 functional-pattern preparation and backward output constraints are separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

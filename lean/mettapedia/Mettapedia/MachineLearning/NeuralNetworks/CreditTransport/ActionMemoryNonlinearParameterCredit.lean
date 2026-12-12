@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ActionMemoryGroupedInformationObjective
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ActionMemoryGroupedInformationObjective
 
 /-!
 # Detached slow-parameter credit for the nonlinear action-memory reasoner
@@ -13,6 +15,8 @@ The common theorem works with certified hidden-input curves.  Concrete
 corollaries then bind those curves to the dense drive maps, output projection,
 output gate, and bounded raw coupling parameters of `Parameters`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 namespace ActionMemoryNonlinearVectorPC
@@ -72,6 +76,16 @@ def HiddenCurveWitness.affine {width : ℕ}
     simpa using ((hasDerivAt_id (0 : ℝ)).mul_const
       (direction coordinate)).const_add (base coordinate)
 
+private theorem exactHasDerivAt_tanhAffine (base direction : ℝ) :
+    ExactRealHasDerivAt (fun time => Real.tanh (base + time * direction))
+      (tanhSlope base * direction) 0 := by
+  have affine : ExactRealHasDerivAt (fun time : ℝ => base + time * direction) direction 0 := by
+    simpa only [id_eq, one_mul] using ((hasDerivAt_id (0 : ℝ)).mul_const direction).const_add base
+  have composed : ExactRealHasDerivAt (fun time => Real.tanh (base + time * direction))
+      (direction • tanhSlope base) 0 :=
+    (hasDerivAt_tanhExact base).scomp_of_eq 0 affine (by simp only [zero_mul, add_zero])
+  simpa only [smul_eq_mul, mul_comm] using composed
+
 def HiddenCurveWitness.tanhAffine {width : ℕ}
     (base direction : Hidden width) : HiddenCurveWitness width where
   curve time := coordinateTanh (base + time • direction)
@@ -79,18 +93,9 @@ def HiddenCurveWitness.tanhAffine {width : ℕ}
   derivative := coordinateTanhSlope base direction
   curve_zero := by simp
   coordinateDerivative coordinate := by
-    have affine : ExactRealHasDerivAt
-        (fun time : ℝ => base coordinate + time * direction coordinate)
-        (direction coordinate) 0 := by
-      simpa using ((hasDerivAt_id (0 : ℝ)).mul_const
-        (direction coordinate)).const_add (base coordinate)
-    have composed :=
-      (hasDerivAt_tanhExact (base coordinate + 0 * direction coordinate)).comp 0 affine
-    have converted := algebraHasDerivAt_to_exact composed
-    convert converted using 1
-    · funext time
-      rfl
-    · simp only [zero_mul, add_zero, coordinateTanhSlope_apply]
+    simpa only [coordinateTanh_apply, PiLp.add_apply, PiLp.smul_apply,
+      smul_eq_mul, coordinateTanhSlope_apply] using
+      exactHasDerivAt_tanhAffine (base coordinate) (direction coordinate)
 
 def HiddenCurveWitness.add {width : ℕ}
     (left right : HiddenCurveWitness width) : HiddenCurveWitness width where
@@ -126,18 +131,14 @@ def HiddenCurveWitness.rawCoupling {width : ℕ}
   derivative := (limit * tanhSlope raw * rawDirection) • parent
   curve_zero := by simp
   coordinateDerivative coordinate := by
-    have affine : ExactRealHasDerivAt
-        (fun time : ℝ => raw + time * rawDirection) rawDirection 0 := by
-      simpa using ((hasDerivAt_id (0 : ℝ)).mul_const rawDirection).const_add raw
-    have tanhLine := (hasDerivAt_tanhExact
-      (raw + 0 * rawDirection)).comp 0 affine
+    have tanhLine := exactHasDerivAt_tanhAffine raw rawDirection
     have scaled := tanhLine.const_mul (limit * parent coordinate)
     have converted := algebraHasDerivAt_to_exact scaled
     convert converted using 1
     · funext time
-      simp only [PiLp.smul_apply, Function.comp_apply]
+      simp only [PiLp.smul_apply]
       ring
-    · simp only [zero_mul, add_zero, PiLp.smul_apply]
+    · simp only [PiLp.smul_apply]
       ring
 
 structure DetachedEnergyLine (width actions : ℕ) where
@@ -357,7 +358,7 @@ theorem hasDerivAt_batchDetachedEnergyAlong {rows width actions : ℕ}
                   (line.evidenceInput row).derivative)⟫_ℝ)
         else 0) 0 := by
     by_cases nonempty : selected.Nonempty
-    · simp only [nonempty, if_pos]
+    · simp only [nonempty, ite_eq_left]
       exact (HasDerivAt.fun_sum (u := selected)
         (fun row _ => rowDerivative row)).const_mul ((selected.card : ℝ)⁻¹)
     · simp only [nonempty]
@@ -412,18 +413,18 @@ theorem hasDerivAt_routedBatch_parameterPath {rows width actions : ℕ}
       batchDetachedEnergyAlong
     rw [taskPrecision_fixed time, readout_exact time]
     by_cases nonempty : (routedRows inputs).Nonempty
-    · simp only [nonempty, if_pos]
-      congr 2
-      congr 1
-      apply Finset.sum_congr rfl
-      intro row _
-      unfold residualEnergy activeResidual evidenceResidual
-      rw [residualPrecision_fixed time, activeInput_exact time row]
-      cases dynamics
-      · simp only [detachedEvidenceInput] at evidenceInput_exact
-        rw [evidenceInput_exact time row]
-      · simp only [detachedEvidenceInput] at evidenceInput_exact
-        rw [evidenceInput_exact time row]
+    · have rowEnergy (row : Fin rows) :
+          residualEnergy (varied time) (inputs row) dynamics (states row) =
+            parameters.residualPrecision / 2 *
+                ‖(states row).1 - coordinateTanh ((line.activeInput row).curve time)‖ ^ 2 +
+              parameters.residualPrecision / 2 *
+                ‖(states row).2 - coordinateTanh ((line.evidenceInput row).curve time)‖ ^ 2 := by
+        unfold residualEnergy activeResidual evidenceResidual
+        rw [residualPrecision_fixed time, activeInput_exact time row]
+        cases dynamics <;>
+          simp only [detachedEvidenceInput] at evidenceInput_exact <;>
+          rw [evidenceInput_exact time row]
+      simp only [nonempty, ite_eq_left, rowEnergy]
     · simp [nonempty]
   rw [functionEquality]
   exact derivative

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.IndexedPolynomialInduction
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialInduction
 
 /-!
 # Substitution coherence for polynomial dependent elimination
@@ -11,6 +13,8 @@ whether elimination is performed before or after the base substitution.
 The equalities are semantic coherence laws. They do not introduce conversion
 rules into an object language.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

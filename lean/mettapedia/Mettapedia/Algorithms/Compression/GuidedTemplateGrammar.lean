@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.Compression.TemplateGrammar
+module
+
+public import Mettapedia.Algorithms.Compression.TemplateGrammar
 
 /-!
 # Ranked template generation with simultaneous source guides
@@ -7,6 +9,8 @@ The template language and canonical hole state are those of TemplateGrammar.
 A capture stores an ordered vector of source subtrees. Equality of a repeated
 capture checks all guides; it does not deduplicate their occurrences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

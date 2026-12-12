@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredAdequacy
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERangeInferredAdequacy
 
 /-!
 # Inferred range controls and a real source-equation mutation
@@ -7,6 +9,8 @@ The negative program changes physical equation row three to a ground early
 return for the same call. Its typing declarations are unchanged. The source
 and worker derive the mutant result rather than merely comparing two lists.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -25,7 +29,8 @@ def query : Atom := .expression [.symbol "range", .grounded (.int 0), .grounded 
 def queryValue : Entry.Value := Entry.Value.ofAtom query
 def mutantRule : Atom := .expression [.symbol "=", query, .symbol "Empty"]
 def mutantSpace : Space := Space.ofList (space.atoms.set 3 mutantRule)
-def mutantWork (before : Frame) : EquationWork := ⟨3, query, .symbol "Empty", query, .symbol "Empty", before.bindings⟩
+def mutantWork (before : Frame) : EquationWork :=
+  ⟨3, query, .symbol "Empty", query, .symbol "Empty", (HEAliasExplicitFrames.explicitFrame before).bindings⟩
 
 def mutantEnvironment (minimal : Minimal.Services) (world : ExternalView) (active : String → Bool)
     (primitive : TypeNormalizationScope.Primitive) (unobservedClosure : List Atom → List Atom) :
@@ -60,8 +65,9 @@ theorem mutant_frontier (live : List Atom) (before : Frame) :
     .expression (.cons (.symSym "range" semanticLoopFree_empty) merge
       (.cons (scalar 0) merge (.cons (scalar 2) merge .nil))) semanticLoopFree_empty
   have hit : EquationRowResultsRel live query before.bindings 3 mutantRule [mutantWork before] :=
-    .hit 3 query (.symbol "Empty") query (.symbol "Empty") Bindings.empty before.bindings
-      (mutant_alpha live before.bindings) matched ⟨BindingSourceAgreement.refl _, before.certified.satisfiable⟩
+    .hit 3 query (.symbol "Empty") query (.symbol "Empty") Bindings.empty
+      (HEAliasExplicitFrames.explicitFrame before).bindings (mutant_alpha live before.bindings) matched
+      (HEMergeRel.empty_left before.certified.satisfiable)
   have scanned : EquationFrontierRel mutantSpace live query before.bindings
       ([[], [], [], [mutantWork before], [], [], [], []] : List (List EquationWork)).flatten := by
     apply EquationFrontierRel.completed
@@ -82,18 +88,21 @@ theorem mutant_call (minimal : Minimal.Services) (world : ExternalView) (active 
     (primitive : TypeNormalizationScope.Primitive) (unobservedClosure : List Atom → List Atom)
     (policy : Policy) (before : Frame) (live : List Atom) (scope : List String) (expected : Atom) :
     Stateful.CallRel (mutantEnvironment minimal world active primitive unobservedClosure) space () live scope queryValue expected before
-      [(.symbol "Empty", before)] () (policy := policy) := by
+      [(.symbol "Empty", HEAliasExplicitFrames.explicitFrame before)] () (policy := policy) := by
   let current := mutantEnvironment minimal world active primitive unobservedClosure
-  have read : before.read policy (.symbol "Empty") = .symbol "Empty" := by simp [Frame.read, Entry.Value.substitute]
+  have read : (HEAliasExplicitFrames.explicitFrame before).read policy (.symbol "Empty") = .symbol "Empty" := by
+    simp [HEAliasExplicitFrames.explicit_read, Frame.read, Entry.Value.substitute]
   have unified : Entry.Value.UnifyRel policy.rebuilding before.environment queryValue
-      (Entry.Value.ofAtom (mutantWork before).pattern) before.environment := .ordinary (.identical rfl)
+      (Entry.Value.ofAtom (mutantWork before).pattern) (HEAliasExplicitFrames.explicitFrame before).environment := .ordinary (.identical rfl)
   have producer : Stateful.BoundaryRel current space () (expected :: live) scope (some queryValue.erase) .producer
-      (before.read policy (Entry.Value.ofAtom (mutantWork before).body)) before [(.symbol "Empty", before)] () (policy := policy) := by
+      ((HEAliasExplicitFrames.explicitFrame before).read policy (Entry.Value.ofAtom (mutantWork before).body)) (HEAliasExplicitFrames.explicitFrame before)
+      [(.symbol "Empty", HEAliasExplicitFrames.explicitFrame before)] () (policy := policy) := by
     simpa [mutantWork, Entry.Value.ofAtom, read] using
-      (Stateful.BoundaryRel.producerRaw (environment := current) (value := Entry.Value.symbol "Empty") (frame := before)
+      (Stateful.BoundaryRel.producerRaw (environment := current) (value := Entry.Value.symbol "Empty")
+        (frame := HEAliasExplicitFrames.explicitFrame before)
         (by simp [FunctionPending, Minimal.IsFunction, Entry.Value.erase]))
   have returned : Stateful.BoundaryBatchRel current space () live scope none (.returned queryValue expected)
-      [(.symbol "Empty", before)] [(.symbol "Empty", before)] () (policy := policy) := by
+      [(.symbol "Empty", HEAliasExplicitFrames.explicitFrame before)] [(.symbol "Empty", HEAliasExplicitFrames.explicitFrame before)] () (policy := policy) := by
     apply Stateful.BoundaryBatchRel.single_iff.mpr
     exact .returned (.stopped (by simp [Entry.Value.erase, IsEmptyOrErrorRel, Atom.empty]))
   apply Stateful.CallRel.equations (works := [mutantWork before])
@@ -110,7 +119,8 @@ theorem mutant_source (minimal : Minimal.Services) (world : ExternalView) (activ
     (primitive : TypeNormalizationScope.Primitive) (unobservedClosure : List Atom → List Atom)
     (policy : Policy) (before : Frame) (live : List Atom) (scope : List String) :
     Stateful.AtomRel (mutantEnvironment minimal world active primitive unobservedClosure) space () live scope
-      (HERangeUntypedEntry.rangeCall 0 2) Atom.undefinedType before [(.symbol "Empty", before)] () (policy := policy) := by
+      (HERangeUntypedEntry.rangeCall 0 2) Atom.undefinedType before [(.symbol "Empty", HEAliasExplicitFrames.explicitFrame before)] ()
+      (policy := policy) := by
   let current := mutantEnvironment minimal world active primitive unobservedClosure
   let currentOps := HERangeTypeReadApplications.ops world active primitive unobservedClosure
   have numberSource (childLive : List Atom) (value : Int) :
@@ -144,7 +154,7 @@ theorem mutant_source (minimal : Minimal.Services) (world : ExternalView) (activ
         (by simp [Entry.Value.erase, IsEmptyOrErrorRel, IsErrorRel, Atom.empty])
         (tail ((Entry.Value.symbol "range").erase :: Atom.undefinedType :: live)) Stateful.TupleBranchesRel.nil
   exact HERangeUntypedEntry.atom_of_call_in current space () policy before live scope "range"
-    [.grounded (.int 0), .grounded (.int 2)] queryValue Atom.undefinedType [(.symbol "Empty", before)]
+    [.grounded (.int 0), .grounded (.int 2)] queryValue Atom.undefinedType [(.symbol "Empty", HEAliasExplicitFrames.explicitFrame before)]
     (by decide) (by decide) (by decide)
     (by simp [Entry.Value.erase, TypeSubst.typeVars, TypeSubst.typeVarsList])
     (HERangeInferredProtocol.undefined_head world active primitive unobservedClosure _ before "range" (Or.inl rfl)) tuple
@@ -159,13 +169,13 @@ theorem mutant_finished_rejects_interval (minimal : Minimal.Services) (world : E
     let current := mutantEnvironment minimal world active primitive unobservedClosure
     RecursiveMachine.Contextual.WorldSteps current.view current.services current.dispatch current.lookup policy
       ⟨(), space, .work (.atom live scope (HERangeUntypedEntry.rangeCall 0 2) Atom.undefinedType before), [], []⟩
-      ⟨(), space, .returning [], [], [(.symbol "Empty", before)]⟩ (admission := current.arguments) ∧
+      ⟨(), space, .returning [], [], [(.symbol "Empty", HEAliasExplicitFrames.explicitFrame before)]⟩ (admission := current.arguments) ∧
     [Entry.Value.symbol "Empty"] ≠ HERangeSourceAdequacy.values 0 2 ++ [.symbol "Empty"] ∧
-    ([((Entry.Value.symbol "Empty"), before)] : List Result).length ≠ 3 := by
+    ([((Entry.Value.symbol "Empty"), HEAliasExplicitFrames.explicitFrame before)] : List Result).length ≠ 3 := by
   let current := mutantEnvironment minimal world active primitive unobservedClosure
   have loaded : (RecursiveTasks.Contextual.WorldConfiguration.mk () space
       (.work (.atom live scope (HERangeUntypedEntry.rangeCall 0 2) Atom.undefinedType before)) [] []).SourceRel
-      current policy [(.symbol "Empty", before)] () :=
+      current policy [(.symbol "Empty", HEAliasExplicitFrames.explicitFrame before)] () :=
     ⟨_, _, (), .work (mutant_source minimal world active primitive unobservedClosure policy before live scope), .nil _, rfl⟩
   refine ⟨RecursiveExecution.Contextual.Stateful.source_to_finished loaded, ?_, by simp⟩
   intro same

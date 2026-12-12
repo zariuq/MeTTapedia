@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RawRelativeBindingExtension
+module
+
+public import Mettapedia.OSLF.Syntax.RawRelativeBindingExtension
 
 /-!
 # Full binder transport for relative expressions
@@ -9,6 +11,8 @@ The equations below hold in every independently specified target clone under
 every genuine generator morphism, including environments with added nodes.
 No quotient or free object is assumed by these soundness proofs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

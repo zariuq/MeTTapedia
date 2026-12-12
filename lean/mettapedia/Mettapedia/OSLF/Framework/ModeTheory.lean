@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.CategoryBridge
-import Mettapedia.OSLF.Framework.LanguageMorphism
+module
+
+public import Mettapedia.OSLF.Framework.CategoryBridge
+public import Mettapedia.OSLF.Framework.LanguageMorphism
 
 /-!
 # Mode-Theoretic Packaging for MeTTa-IL OSLF
@@ -17,6 +19,9 @@ It intentionally states only what is already proven in the codebase:
 This is the strongest current foundation for an "MTT/MaTT-style" claim
 without over-claiming a full mode-2-category theorem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.ModeTheory
 

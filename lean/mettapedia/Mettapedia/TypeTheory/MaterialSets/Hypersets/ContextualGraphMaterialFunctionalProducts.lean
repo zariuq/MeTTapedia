@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialProducts
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialProducts
 
 /-!
 # Constructed compatible material function families
@@ -12,6 +14,9 @@ For compatible terms, equality of the attached application graphs has
 exactly the uniform pointwise kernel. This is a statement about material
 functions, not a claim that every native section descends to one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

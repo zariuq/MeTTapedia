@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardedCutSemantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardedCutSemantics
 
 /-!
 # Guard-cut acyclicity constructs original selected executions
@@ -7,6 +9,8 @@ The unordered port conditions contain no source acceptance predicate. The
 existing measured Kahn service computes an enumeration; retained read aliases,
 exclusive consumption and the full physical residual boundary are preserved.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

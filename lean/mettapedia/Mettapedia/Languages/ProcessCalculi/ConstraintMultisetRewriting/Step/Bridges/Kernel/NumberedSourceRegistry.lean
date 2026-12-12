@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceInput
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceInput
 
 /-!
 # Visible registry extensions for numbered source certificates
@@ -11,6 +13,9 @@ This whole-visible-table licence is stronger than the support of one cache;
 a rebinding outside that support need not invalidate that cache.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.Kernel.NumberedSourceRegistry
@@ -20,7 +25,7 @@ open NumberedSourceSyntax NumberedSourceInput
 
 universe u
 
-private def lookupCheck {A : Type u} (same : A → A → Bool)
+def lookupCheck {A : Type u} (same : A → A → Bool)
     (before after : List (String × A)) : Bool :=
   (before.map Prod.fst).all fun key => match List.lookup key before, List.lookup key after with
     | none, _ => true

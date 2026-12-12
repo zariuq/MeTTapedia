@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Core
-import Mathlib.CategoryTheory.Types.Basic
+module
+
+public import Mathlib.CategoryTheory.Core
+public import Mathlib.CategoryTheory.Types.Basic
 
 /-!
 # Finite event sets with preserved labels
@@ -8,6 +10,8 @@ Objects retain a finite position set and its labeling. Morphisms are
 bijections preserving those labels. Equal labels do not identify positions.
 Forgetting the labels gives a functor to the core of the category of types.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Mettapedia.Languages.VibeITP.Presentation.AdmissionState
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.AdmissionState
+
+@[expose] public section
 
 /-!
 # Reached theories from static declaration admission
@@ -166,3 +170,5 @@ theorem AdmissionRun.theory_extension {before after : AdmissionState} {declarati
   | cons step tail ih => exact (step.theory_extension hosted).trans (ih (step.hosted hosted))
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalAdmission
+
+end

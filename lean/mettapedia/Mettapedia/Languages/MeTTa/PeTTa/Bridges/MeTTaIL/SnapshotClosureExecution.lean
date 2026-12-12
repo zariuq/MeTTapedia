@@ -1,5 +1,27 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureWire
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureWire
+import all Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureWire
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureWire
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.BridgeEval
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureSource
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureSource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureSource
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+
+@[expose] public section
 
 /-! The snapshot library is ordinary MeTTa loaded over the common runtime.
 Its source is retained verbatim. Local execution lemmas concern that source,
@@ -16,11 +38,6 @@ open Mettapedia.OSLF.MeTTaIL Syntax
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.Languages.MeTTa.PeTTa.Effects (State)
 open Eval BridgeKit WireKit
-open scoped ProgramQuotation
-
-def source : ProgramQuotation.QuotedProgram := petta_source_file%
-  "../../../../../../../../metta/gslt/lib/gslt_snapshot_closure.metta"
-  sha256 "218414e7a7db53f0237aad266f2bda83e802bbd1b4b94365f4a73a7a6e69102d"
 
 def library : Library := ⟨CompleteEmission.runtime,source.program,["gslt:snapshot:"]⟩
 def runtime := library.runtime
@@ -50,3 +67,5 @@ theorem rows_returns (state : State) (relation : String) : ∀ facts : List Patt
 #print axioms rows_returns
 
 end Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureExecution
+
+end

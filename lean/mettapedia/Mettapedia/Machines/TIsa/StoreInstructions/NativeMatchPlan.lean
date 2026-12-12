@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.OptionalBinding
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.OptionalBinding
 
 /-!
 # Executing a whole open match plan on projected candidate words
@@ -12,6 +14,9 @@ The source layout is a read-only path projection of one candidate.
 Building that projection and publishing the accepted next match
 level are separate from executing the plan.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

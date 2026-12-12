@@ -1,0 +1,3 @@
+; A hypothesis whose name is a list that reads as "what a theorem says of x". Refused.
+(theorem my-eq ((e (eq base base))) (eq base base) (refl))
+(theorem collide ((x (eq base base)) ((my-eq x) (value $v))) (eq base (arrow base base)) (invert (my-eq x) () nope))

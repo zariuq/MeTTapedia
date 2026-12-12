@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.Isometry
-import Mettapedia.GSLT.Core.OperationalRealizationAccounts
+module
+
+public import Mettapedia.GSLT.Distinction.Isometry
+public import Mettapedia.GSLT.Core.OperationalRealizationAccounts
 
 /-!
 # Metric transport at compilation blocks
@@ -37,6 +39,8 @@ distance only for a declared reading of target execution in blocks.
   so logical and behavioural distances transport
   (`CompiledBlocks.logicalDistance_eq`, `CompiledBlocks.behaviouralDistance_eq`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Natural.Provider
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Natural.Provider
 
 /-!
 # Recurrence of the counter on retained integer values
@@ -12,6 +14,9 @@ is not an edge and cannot be hidden by mathematical totality of successor.
 This is a provider contract, not a proof that a finite-memory native machine
 will run forever. No incoming coverage or scheduler fairness is inferred.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

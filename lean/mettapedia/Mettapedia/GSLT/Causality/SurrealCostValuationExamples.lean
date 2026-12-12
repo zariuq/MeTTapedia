@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.SurrealCostValuation
-import Mathlib.Order.WellFounded
+module
+
+public import Mettapedia.GSLT.Causality.SurrealCostValuation
+public import Mathlib.Order.WellFounded
 
 /-!
 # Budget and scheduling controls for the surreal cost reading
@@ -9,6 +11,8 @@ A state-sensitive charge on the same events admits one schedule under a budget
 of two and rejects the other. The numerical embedding retains that difference.
 The infinite positive halving ladder refutes well-foundedness of numeric order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

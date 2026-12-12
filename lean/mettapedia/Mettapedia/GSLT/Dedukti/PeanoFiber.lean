@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.Commutativity
+module
+
+public import Mettapedia.GSLT.Dedukti.Commutativity
 
 /-!
 # Addition by recursion: inside the fiber on numerals, commutativity outside it
@@ -27,6 +29,8 @@ passes the orthogonality test (`peano_check`), so its reduction is confluent.
   `plus v x` decides no set containing `plus x y` and `plus y x` by normal
   forms, whatever its other rules.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

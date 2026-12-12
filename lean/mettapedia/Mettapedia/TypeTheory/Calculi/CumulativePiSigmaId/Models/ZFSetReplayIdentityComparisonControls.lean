@@ -1,6 +1,12 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayBetaReductionControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayIdentityComparison
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayContextComparison
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayBetaReductionControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayIdentityComparison
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayContextComparison
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+import all Init.Prelude
+
+public section
 
 /-!
 # Identity fibres with independently checked endpoint certificates
@@ -30,23 +36,23 @@ open ZFSetReplayApplicationComparisonControls
 
 universe u
 
-private abbrev pairLevel : Tower.Head :=
+protected abbrev pairLevel : Tower.Head :=
   .sort (.max (.succ (.succ Tower.zero)) (.succ (.succ Tower.zero)))
-private abbrev raisedLevel : Tower.Head :=
+abbrev raisedLevel : Tower.Head :=
   .sort (.succ (.max (.succ (.succ Tower.zero)) (.succ (.succ Tower.zero))))
-private abbrev Replay (n : Nat) := Code Tower.Head NoConversion n
+protected abbrev Replay (n : Nat) := Code Tower.Head NoConversion n
 
 def identity : Tower.Tm 1 := .id pairType term term
-def lowerIdentityCode : Replay 1 := .idForm pairLevel pairFormation lowerCode lowerCode
-def mixedIdentityCode : Replay 1 := .idForm pairLevel pairFormation upperCode lowerCode
-def raisedIdentityCode : Replay 1 := .cumul pairLevel mixedIdentityCode
-def proofCode : Replay 1 := .reflIntro pairType lowerCode
+def lowerIdentityCode : ZFSetReplayIdentityComparisonControls.Replay 1 := .idForm ZFSetReplayIdentityComparisonControls.pairLevel pairFormation lowerCode lowerCode
+def mixedIdentityCode : ZFSetReplayIdentityComparisonControls.Replay 1 := .idForm ZFSetReplayIdentityComparisonControls.pairLevel pairFormation upperCode lowerCode
+def raisedIdentityCode : ZFSetReplayIdentityComparisonControls.Replay 1 := .cumul ZFSetReplayIdentityComparisonControls.pairLevel mixedIdentityCode
+def proofCode : ZFSetReplayIdentityComparisonControls.Replay 1 := .reflIntro pairType lowerCode
 
 theorem lower_identity_checked : check Tower.rules noConversionCheck context identity
-    (.head pairLevel) lowerIdentityCode = true := by decide
+    (.head ZFSetReplayIdentityComparisonControls.pairLevel) lowerIdentityCode = true := by decide
 
 theorem mixed_identity_checked : check Tower.rules noConversionCheck context identity
-    (.head pairLevel) mixedIdentityCode = true := by decide
+    (.head ZFSetReplayIdentityComparisonControls.pairLevel) mixedIdentityCode = true := by decide
 
 theorem raised_identity_checked : check Tower.rules noConversionCheck context identity
     (.head raisedLevel) raisedIdentityCode = true := by decide
@@ -57,11 +63,11 @@ theorem reflexivity_checked : check Tower.rules noConversionCheck context (.refl
 /-- Identity formation checks its carrier and each endpoint, rather than
 accepting an arbitrary truth-code construction as typing evidence. -/
 theorem wrong_carrier_rejected : check Tower.rules noConversionCheck context
-    (.id (.head (.sort Tower.zero)) term term) (.head pairLevel) mixedIdentityCode = false := by
+    (.id (.head (.sort Tower.zero)) term term) (.head ZFSetReplayIdentityComparisonControls.pairLevel) mixedIdentityCode = false := by
   decide
 
 theorem forged_endpoint_rejected : check Tower.rules noConversionCheck context identity
-    (.head pairLevel) (.idForm pairLevel pairFormation .var lowerCode) = false := by decide
+    (.head ZFSetReplayIdentityComparisonControls.pairLevel) (.idForm ZFSetReplayIdentityComparisonControls.pairLevel pairFormation .var lowerCode) = false := by decide
 
 noncomputable def lowerIdentityMeaning (h : CofinalInaccessibles.{u}) : Meaning.{u} 1 :=
   .plain (fun env => truthCode ((meaning h 0).value env = (meaning h 0).value env))
@@ -73,19 +79,19 @@ noncomputable def proofMeaning : Meaning.{u} 1 := .plain (fun _ => ∅)
 
 theorem lower_identity_assembles (h : CofinalInaccessibles.{u}) (constants : DeclName → ZFSet.{u}) :
     assemble (interpretHead h ∅ (twoCode h).1 (fun _ => 0)) constants lowerIdentityCode
-      identity (.head pairLevel) = some (lowerIdentityMeaning h) := rfl
+      identity (.head ZFSetReplayIdentityComparisonControls.pairLevel) = some (lowerIdentityMeaning h) := by rfl
 
 theorem mixed_identity_assembles (h : CofinalInaccessibles.{u}) (constants : DeclName → ZFSet.{u}) :
     assemble (interpretHead h ∅ (twoCode h).1 (fun _ => 0)) constants mixedIdentityCode
-      identity (.head pairLevel) = some (mixedIdentityMeaning h) := rfl
+      identity (.head ZFSetReplayIdentityComparisonControls.pairLevel) = some (mixedIdentityMeaning h) := by rfl
 
 theorem raised_identity_assembles (h : CofinalInaccessibles.{u}) (constants : DeclName → ZFSet.{u}) :
     assemble (interpretHead h ∅ (twoCode h).1 (fun _ => 0)) constants raisedIdentityCode
-      identity (.head raisedLevel) = some (mixedIdentityMeaning h) := rfl
+      identity (.head raisedLevel) = some (mixedIdentityMeaning h) := by rfl
 
 theorem reflexivity_assembles (h : CofinalInaccessibles.{u}) (constants : DeclName → ZFSet.{u}) :
     assemble (interpretHead h ∅ (twoCode h).1 (fun _ => 0)) constants proofCode
-      (.refl term) identity = some proofMeaning := rfl
+      (.refl term) identity = some proofMeaning := by rfl
 
 /-- Actual generation of the wrapped identity exposes the upper/lower
 endpoint certificates; checked root-beta comparison aligns their values with
@@ -93,7 +99,7 @@ the lower/lower identity. The admission premises come from the context. -/
 theorem assembled_identity_values_agree (h : CofinalInaccessibles.{u})
     (constants : DeclName → ZFSet.{u}) (first second : Meaning.{u} 1)
     (atFirst : assemble (interpretHead h ∅ (twoCode h).1 (fun _ => 0)) constants
-      lowerIdentityCode identity (.head pairLevel) = some first)
+      lowerIdentityCode identity (.head ZFSetReplayIdentityComparisonControls.pairLevel) = some first)
     (atSecond : assemble (interpretHead h ∅ (twoCode h).1 (fun _ => 0)) constants
       raisedIdentityCode identity (.head raisedLevel) = some second)
     (env : Environment.{u} 1) (admitted : valid h env) : first.value env = second.value env := by
@@ -101,8 +107,8 @@ theorem assembled_identity_values_agree (h : CofinalInaccessibles.{u})
     ZFSetReplayBetaReductionControls.PairProgram.pair_domains_admitted h constants env admitted
   exact identity_rootBeta_endpoints_coherent (interpretHead h ∅ (twoCode h).1 (fun _ => 0))
     constants Tower.rules lowerIdentityCode raisedIdentityCode body body (.var 0) (.var 0)
-    pairLevel pairLevel pairFormation lowerCode lowerCode pairFormation upperCode lowerCode
-    .hole (.cumul pairLevel .hole) first second reductCode reductCode
+    ZFSetReplayIdentityComparisonControls.pairLevel ZFSetReplayIdentityComparisonControls.pairLevel pairFormation lowerCode lowerCode pairFormation upperCode lowerCode
+    .hole (.cumul ZFSetReplayIdentityComparisonControls.pairLevel .hole) first second reductCode reductCode
     lower_identity_checked raised_identity_checked rfl rfl atFirst atSecond
     reduct_checked reduct_checked reduct_qualified reduct_qualified env
     lowerAdmitted upperAdmitted lowerAdmitted lowerAdmitted
@@ -139,7 +145,7 @@ theorem nonempty_input_reflexivity_member (h : CofinalInaccessibles.{u})
 
 def extendedContext : Tower.Ctx 2 := .snoc context identity
 def lowerExtendedCode : ContextCode Tower.Head NoConversion 2 :=
-  .snoc contextCode pairLevel lowerIdentityCode
+  .snoc contextCode ZFSetReplayIdentityComparisonControls.pairLevel lowerIdentityCode
 def mixedExtendedCode : ContextCode Tower.Head NoConversion 2 :=
   .snoc contextCode raisedLevel raisedIdentityCode
 
@@ -155,11 +161,11 @@ noncomputable def mixedExtendedValid (h : CofinalInaccessibles.{u}) : Environmen
 
 theorem lower_extension_assembles (h : CofinalInaccessibles.{u}) (constants : DeclName → ZFSet.{u}) :
     assembleContext (interpretHead h ∅ (twoCode h).1 (fun _ => 0)) constants
-      lowerExtendedCode extendedContext = some (lowerExtendedValid h) := rfl
+      lowerExtendedCode extendedContext = some (lowerExtendedValid h) := by rfl
 
 theorem mixed_extension_assembles (h : CofinalInaccessibles.{u}) (constants : DeclName → ZFSet.{u}) :
     assembleContext (interpretHead h ∅ (twoCode h).1 (fun _ => 0)) constants
-      mixedExtendedCode extendedContext = some (mixedExtendedValid h) := rfl
+      mixedExtendedCode extendedContext = some (mixedExtendedValid h) := by rfl
 
 /-- Full comprehension predicates agree because only valid prefix
 environments contribute, despite the identity fibres' raw-environment
@@ -167,7 +173,7 @@ counterexample below. Both predicates come from actual context assembly. -/
 theorem context_extensions_equal (h : CofinalInaccessibles.{u})
     (constants : DeclName → ZFSet.{u}) : lowerExtendedValid h = mixedExtendedValid h :=
   assembleContext_extension_eq (interpretHead h ∅ (twoCode h).1 (fun _ => 0)) constants
-    context identity contextCode contextCode pairLevel raisedLevel lowerIdentityCode raisedIdentityCode
+    context identity contextCode contextCode ZFSetReplayIdentityComparisonControls.pairLevel raisedLevel lowerIdentityCode raisedIdentityCode
     (valid h) (valid h) (lowerIdentityMeaning h) (mixedIdentityMeaning h)
     (lowerExtendedValid h) (mixedExtendedValid h)
     (context_assembles h constants) (context_assembles h constants)
@@ -269,3 +275,5 @@ end NeutralTelescope
 #print axioms NeutralTelescope.assembled_environments_equal
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.ZFSetReplayIdentityComparisonControls
+
+end

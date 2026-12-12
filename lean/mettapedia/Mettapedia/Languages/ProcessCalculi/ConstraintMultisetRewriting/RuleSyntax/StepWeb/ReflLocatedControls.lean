@@ -1,7 +1,24 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflLocated
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflNameTransport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotientControls
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflLocated
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflLocated
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflNameTransport
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflNameTransport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotientControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotientControls
+import all Mathlib.Data.List.Nodup
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Data.Multiset.Defs
 /-!
 # Controls of the located program
 
@@ -30,6 +47,9 @@ Each hypothesis of `ReflLocated` with the example that fails without it.
   refused while a row is left at the child (`close_root_waits`). These are hand-made states, not reached
   runs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -76,7 +96,7 @@ def guardedProgram (checks : List (Check Pattern)) : Program Tm := {guardedHeat 
 
 /-- The guarded heating at the syntactic frame: take `0`, make `1` and `2`. -/
 def guardedAt (checks : List (Check Pattern)) (ρ : PSubst) : Firing ℕ E (guardedProgram checks) PUnit.unit :=
-  ⟨guardedHeat checks, rfl, PUnit.unit, ρ, ⟨[0], [], [1, 2]⟩, []⟩
+  ⟨guardedHeat checks, ⟨PUnit.unit, rfl⟩, PUnit.unit, ρ, ⟨[0], [], [1, 2]⟩, []⟩
 
 /-- The parallel composition of two atoms at `0`. -/
 def rowsPair : ℕ → Pattern
@@ -159,7 +179,7 @@ theorem no_check_guard_at_quotient (checks : List (Check Pattern)) (ρ : PSubst)
 
 /-- The heating of the finite program at the syntactic frame: take `0`, make `1` and `2`. -/
 def heatX (ρ : PSubst) : Firing ℕ E program PUnit.unit :=
-  ⟨heatRule, heatRule_mem, PUnit.unit, ρ, ⟨[0], [], [1, 2]⟩, []⟩
+  ⟨heatRule, FiniteProgram.heatOccurrence, PUnit.unit, ρ, ⟨[0], [], [1, 2]⟩, []⟩
 
 /-- **At `QN` heating `A | B` is admitted and reads determinately**: at a fresh opening it is admitted, and
 every solution of its result reads the made rows as `A` and `B`. -/
@@ -195,12 +215,12 @@ def rowsTwo : ℕ → Pattern := fun o => if o = 0 then atLoc (rows 0) rootLoc e
 /-- **Rows at two locations are never taken by the root COMM**, at any frame for locations and any opening. -/
 theorem two_locations_refused {A : SubstitutionAction Pattern PSubst} (hA : LocatedFrame A) (ρ : PSubst) :
     ¬ (RuleSyntax.step (OneFrame.frames A) ℕ (OneFrame.ext A) located).Admits (s := embed rowsTwo start)
-      (rootFiring (A := A) (a := PUnit.unit) ⟨commRule, commRule_mem, PUnit.unit, ρ, commSelection 0 1 2 3, []⟩) := by
+      (rootFiring (A := A) (a := PUnit.unit) ⟨commRule, FiniteProgram.commOccurrence, PUnit.unit, ρ, commSelection 0 1 2 3, []⟩) := by
   intro admitted
   obtain ⟨_, _, _, ⟨_, σ, solved⟩, _, _⟩ := (RuleSyntax.admits_iff _).mp admitted
   have zipped : (A.apply ρ (atLoc (pFor secondPattern channelUnknown secondBody) rootLoc), (1 : ℕ)) ∈
       ((rootFiring (A := A) (a := PUnit.unit)
-          ⟨commRule, commRule_mem, PUnit.unit, ρ, commSelection 0 1 2 3, []⟩).opened (OneFrame.frames A)).take.zip
+          ⟨commRule, FiniteProgram.commOccurrence, PUnit.unit, ρ, commSelection 0 1 2 3, []⟩).opened (OneFrame.frames A)).take.zip
         [0, 1] := by
     show _ ∈ (([pFor firstPattern channelUnknown firstBody, pFor secondPattern channelUnknown secondBody].map
       fun t => atLoc t rootLoc).map (A.apply ρ)).zip [0, 1]
@@ -234,7 +254,7 @@ def startRefl : Configuration Pattern ℕ := ⟨[], {0}⟩
 
 /-- `openRoot` at the syntactic frame: read `0`, make `1` and `2`. -/
 def openAtX (ρ : PSubst) : Firing ℕ E located PUnit.unit :=
-  ⟨openRoot, openRoot_mem, PUnit.unit, ρ, ⟨[], [0], [1, 2]⟩, []⟩
+  ⟨openRoot, ReflLocated.openRootOccurrence, PUnit.unit, ρ, ⟨[], [0], [1, 2]⟩, []⟩
 
 /-- `X` read as `@0`, `P` as `0`. -/
 def reflectionParts : PSubst := fun v => if v = "X" then some demoChan else if v = "P" then some pZero else none
@@ -334,7 +354,7 @@ def startMerge : Configuration Pattern ℕ := ⟨[], {0, 1, 2}⟩
 
 /-- The step at a child: take `0`, `1`, `2`; make `3`, `4`, `5`. -/
 def commChildAt (ρ : PSubst) : Firing ℕ E located PUnit.unit :=
-  ⟨commChild, commChild_mem, PUnit.unit, ρ, ⟨[0, 1, 2], [], [3, 4, 5]⟩, []⟩
+  ⟨commChild, ReflLocated.commChildOccurrence, PUnit.unit, ρ, ⟨[0, 1, 2], [], [3, 4, 5]⟩, []⟩
 
 /-- The state's solution that identifies `l2` with `l1`, and reads `y` as `(0)`. -/
 def mergeState : PSubst := fun v => if v = "l2" then some locU₁ else if v = "y" then some zeroTerm else none
@@ -447,7 +467,7 @@ def startDesign : Configuration Pattern ℕ := ⟨[], {0, 1, 2}⟩
 
 /-- The design's close: take `0`, `1`, `2`; make `3`. -/
 def closeDesignAt (ρ : PSubst) : Firing ℕ E designProgram PUnit.unit :=
-  ⟨closeAsDesigned, rfl, PUnit.unit, ρ, ⟨[0, 1, 2], [], [3]⟩, []⟩
+  ⟨closeAsDesigned, ⟨PUnit.unit, rfl⟩, PUnit.unit, ρ, ⟨[0, 1, 2], [], [3]⟩, []⟩
 
 /-- The instance that closes the child, with the check's unknown on the taken row. -/
 def designInstance : PSubst := fun v =>
@@ -504,7 +524,7 @@ def leftConf : Configuration Pattern ℕ := ⟨[], {0, 1, 2}⟩
 
 /-- The close at the root: take `0` and `1`, make `3`. -/
 def closeRootAt (ρ : PSubst) : Firing ℕ E located PUnit.unit :=
-  ⟨closeRoot, closeRoot_mem, PUnit.unit, ρ, ⟨[0, 1], [], [3]⟩, []⟩
+  ⟨closeRoot, ReflLocated.closeRootOccurrence, PUnit.unit, ρ, ⟨[0, 1], [], [3]⟩, []⟩
 
 /-- The instance of the close, with the check's unknown on the leftover row. -/
 def closeInstance : PSubst := fun v =>

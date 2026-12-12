@@ -1,13 +1,15 @@
-import Mettapedia.PLN.TruthValues.PLNBinaryCounts
-import Mettapedia.PLN.TruthValues.PLNIndefiniteTruth
-import Mettapedia.PLN.TruthValues.PLNForcedQueries
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.WalleyBinaryIDM
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.WalleyMultinomialIDM
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.Basic
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveCredal
-import Mettapedia.ProbabilityTheory.Hypercube.ThetaSemantics
-import KnuthSkilling.Core.TotalityImprecision
+module
+
+public import Mettapedia.PLN.TruthValues.PLNBinaryCounts
+public import Mettapedia.PLN.TruthValues.PLNIndefiniteTruth
+public import Mettapedia.PLN.TruthValues.PLNForcedQueries
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.WalleyBinaryIDM
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.WalleyMultinomialIDM
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.Basic
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveCredal
+public import Mettapedia.ProbabilityTheory.Hypercube.ThetaSemantics
+public import KnuthSkilling.Core.TotalityImprecision
 
 /-!
 # PLN Truth Tower
@@ -45,6 +47,8 @@ level.
 - K. H. Knuth & J. Skilling (2012), *"Foundations of Inference"*, Axioms 1(1),
   38–73 (plausibility orders and scalar order-reflection boundaries).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PLNTruthTower
 

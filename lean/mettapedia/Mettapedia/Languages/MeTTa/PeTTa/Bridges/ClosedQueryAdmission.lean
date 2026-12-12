@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Effects
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Effects
 
 /-!
 # Closed-candidate admission for one-way data-query workers
@@ -12,6 +14,8 @@ This is a conservative live admission condition, not a full unifier theorem
 or a native index implementation. It keeps the source-profile boundary
 explicit while allowing unrelated open equation rows in a shared space.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

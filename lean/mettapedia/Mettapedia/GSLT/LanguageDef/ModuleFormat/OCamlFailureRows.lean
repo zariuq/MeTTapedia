@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlClassPatternFailure
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlValueReading
-import Mettapedia.OSLF.MeTTaIL.ProviderAppend
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlClassPatternFailure
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlValueReading
+public import Mettapedia.OSLF.MeTTaIL.ProviderAppend
 
 /-! Failure-cache rows carry source meaning independently of provider row
 typing. Appending a row for an actually failed pattern preserves that
 meaning, including when another request later reuses the cached answer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

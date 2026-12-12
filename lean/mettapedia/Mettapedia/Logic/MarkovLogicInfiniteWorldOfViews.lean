@@ -1,6 +1,8 @@
-import Mettapedia.Logic.MarkovLogicInfiniteInfluenceTransport
-import Mettapedia.Logic.MarkovLogicInfiniteBeliefLineExample
-import Mettapedia.Logic.MarkovLogicInfiniteBoundaryStability
+module
+
+public import Mettapedia.Logic.MarkovLogicInfiniteInfluenceTransport
+public import Mettapedia.Logic.MarkovLogicInfiniteBeliefLineExample
+public import Mettapedia.Logic.MarkovLogicInfiniteBoundaryStability
 
 /-!
 # Infinite World-of-Views MLN
@@ -21,6 +23,9 @@ uniformly bounded trust weights has a unique global equilibrium.
 Negative example: if some agents participate in an arbitrarily strong
 reinforcing echo chamber, the present theorem does not guarantee uniqueness.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteWorldOfViews
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerFamilies
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerFamilies
 
 /-!
 # Exact base change of full contextual power predicates
@@ -14,6 +16,9 @@ context lifts construct inverse future categories. These give an invertible
 full power-family comparison, rather than an assumption that arbitrary
 functors retain every future.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -63,10 +68,10 @@ theorem pullback_restriction (change : D ⥤ E) (A : E ⥤ Type u)
       FuturePowerFamilies.restrict (restrict change A) step (pullback change A first predicate) := by
   apply FuturePowerFamilies.Predicate.ext
   intro argument
-  change predicate.holds ⟨⟨change.obj argument.1.1,
-    change.map step ≫ change.map argument.1.2⟩, argument.2⟩ ↔
-      predicate.holds ⟨⟨change.obj argument.1.1,
-        change.map (step ≫ argument.1.2)⟩, argument.2⟩
+  change predicate.holds { obj := ⟨change.obj argument.1.1,
+    change.map step ≫ change.map argument.1.2⟩, val := argument.2 } ↔
+      predicate.holds { obj := ⟨change.obj argument.1.1,
+        change.map (step ≫ argument.1.2)⟩, val := argument.2 }
   rw [change.map_comp]
 
 def comparison (change : D ⥤ E) (A : E ⥤ Type u) :
@@ -109,7 +114,7 @@ theorem classified_square (change : D ⥤ E) (A : E ⥤ Type u)
   apply FuturePowerFamilies.StablePredicate.ext
   intro argument
   change (term.val (change.obj argument.1)).holds
-      ⟨⟨change.obj argument.1, change.map (𝟙 argument.1)⟩, argument.2⟩ ↔ _
+      { obj := ⟨change.obj argument.1, change.map (𝟙 argument.1)⟩, val := argument.2 } ↔ _
   rw [change.map_id]
   exact Iff.rfl
 
@@ -272,8 +277,8 @@ theorem pullback_identity (A : D ⥤ Type u) (point : D)
   apply heq_of_eq
   apply FuturePowerFamilies.Predicate.ext
   intro argument
-  rcases argument with ⟨⟨_, _⟩, _⟩
-  exact Iff.rfl
+  cases argument
+  rfl
 
 theorem pullback_preserves (change : D ⥤ E) (A : E ⥤ Type u) (point : D)
     (first second : FuturePowerFamilies.Predicate A (change.obj point))

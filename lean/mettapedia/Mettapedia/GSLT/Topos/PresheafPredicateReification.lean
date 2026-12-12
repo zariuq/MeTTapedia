@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Topos.PresheafPredicateTotalExponential
+module
+
+public import Mettapedia.GSLT.Topos.PresheafPredicateTotalExponential
 
 /-!
 # Function-object reification of predicate transformers
@@ -30,6 +32,8 @@ separately, so they cannot drift apart from it.
 - Jacobs, "Categorical Logic and Type Theory" (1999), Ch. 1 (direct image and
   reindexing as an adjoint pair) and Ch. 5.
 -/
+
+@[expose] public section
 
 open _root_.CategoryTheory MonoidalCategory CartesianMonoidalCategory
 

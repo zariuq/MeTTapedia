@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSDistributive
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSControls
-import Mettapedia.CategoryTheory.FiniteActionTreeObservations
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSDistributive
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSControls
+public import Mettapedia.CategoryTheory.FiniteActionTreeObservations
 
 /-!
 # Actual finite GSOS distributive trees and future controls
@@ -13,6 +15,8 @@ Root-only and omitted-child interpretations fail
 the same complete readout. The operational recovery uses the actual cofree
 unit, rather than a supplied compatibility or independently chosen decoder.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

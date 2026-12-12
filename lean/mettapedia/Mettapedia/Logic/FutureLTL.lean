@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Arithmetic.BuchiAutomaton
-import Mathlib.Data.Finset.Powerset
+module
+
+public import Mettapedia.Logic.Arithmetic.BuchiAutomaton
+public import Mathlib.Data.Finset.Powerset
 
 /-! # Future linear temporal logic on infinite words
 
@@ -8,6 +10,9 @@ and one Büchi recurrence condition for each strong until. Acceptance
 reads the initial letter at position zero. The construction is the
 subformula method of Vardi and Wolper (LICS 1986).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.FutureLTL
@@ -157,7 +162,7 @@ abbrev Obligation (f : Formula P) := ↥(f.subformulas.filter fun v => isUntil v
 
 def initial (f : Formula P) (s : State f) : Bool := decide (f ∈ s.val)
 
-private def Local (read : A → P → Bool) (letter : A) (s t : Finset (Formula P)) (f : Formula P) : Prop :=
+def Local (read : A → P → Bool) (letter : A) (s t : Finset (Formula P)) (f : Formula P) : Prop :=
   f ∈ s ↔ match f with
     | .top => True
     | .atom a => read letter a = true
@@ -166,7 +171,7 @@ private def Local (read : A → P → Bool) (letter : A) (s t : Finset (Formula 
     | .next p => p ∈ t
     | .untilF p q => q ∈ s ∨ p ∈ s ∧ f ∈ t
 
-private instance (letter : A) (s t : Finset (Formula P)) (f : Formula P) :
+instance (letter : A) (s t : Finset (Formula P)) (f : Formula P) :
     Decidable (Local read letter s t f) := by cases f <;> unfold Local <;> infer_instance
 
 def edge (read : A → P → Bool) (f : Formula P) (s : State f) (letter : A) (t : State f) : Bool :=
@@ -280,9 +285,9 @@ theorem tableau_correct (f : Formula P) : Accepts read f w ↔ Holds read w f 0 
       truth_legal read w f,truth_fair read w f⟩
 
 namespace Controls
-private def bit (v : Bool) (_ : Unit) := v
-private def waiting : Formula Unit := .untilF .top (.atom ())
-private def promise : State waiting := ⟨{.top,waiting},by decide⟩
+def bit (v : Bool) (_ : Unit) := v
+def waiting : Formula Unit := .untilF .top (.atom ())
+def promise : State waiting := ⟨{.top,waiting},by decide⟩
 
 /-- The constant promise satisfies every local condition on the all-false
 word. The required until discharge is never visited. No other accepting

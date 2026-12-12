@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetOperations
-import Mettapedia.OSLF.Syntax.CategoricalBindingDiagonalTargetControl
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTypeComparisonControls
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetOperations
+public import Mettapedia.OSLF.Syntax.CategoricalBindingDiagonalTargetControl
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTypeComparisonControls
 
 /-!
 # Operational diagonal target controls
@@ -10,6 +12,9 @@ category. Its LamCong rule acts on an actual premise under a binder, at a
 mixed generalized stage. Both classification and the mapped free operation
 arrow are compared with the transported model's actual rule action.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

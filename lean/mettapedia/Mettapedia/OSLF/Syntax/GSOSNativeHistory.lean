@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.DeterministicGSOSEdgeReadout
-import Mettapedia.CategoryTheory.PartialActionTree
+module
+
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSEdgeReadout
+public import Mettapedia.CategoryTheory.PartialActionTree
 
 /-!
 # Retained event histories and coalgebraic unfolding
@@ -11,6 +13,9 @@ cofree action tree, and this readout commutes with future-context maps.
 An action-tree reading forgets event origins; it is not a history receipt
 or a construction of a history monad.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

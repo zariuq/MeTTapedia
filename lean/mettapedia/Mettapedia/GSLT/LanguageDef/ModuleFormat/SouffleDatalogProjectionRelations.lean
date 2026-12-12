@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionAttributeLists
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionAttributeLists
 
 /-! Grouped relation declarations compile through their actual recursive rule.
 The theorem quantifies over arbitrary attribute and statement suffix vectors,
 so declaration order and duplicates are preserved. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -43,6 +48,11 @@ def rhs : Pattern := .apply "Program" [.collection .vec
     [.apply "Relation" [.apply "dl-src:qualified-name-one" [.fvar "identifier"]],.fvar "attrs"]]] (some "rest")]
 
 theorem rule_at (kind : Fin 2) : language.rewrites[10 + kind.val]? = some (rule kind) := by simp [rule]
+
+/-- The rule captures every metavariable at the root. -/
+theorem rule_sites_root (kind : Fin 2) :
+    ∀ name depth, captureDepth name 0 (ReferenceStep.captureSites (rule kind)) = some depth → depth = 0 :=
+  sites_root (List.mem_of_getElem? (rule_at kind))
 theorem rule_left (kind : Fin 2) : (rule kind).left = lhs kind := by fin_cases kind <;> decide +kernel
 theorem rule_right (kind : Fin 2) : (rule kind).right = rhs := by fin_cases kind <;> decide +kernel
 theorem one_premises : (rule 0).premises = [] := by decide +kernel
@@ -106,11 +116,9 @@ theorem more_step (environment : Engine.RelationEnv) (identifier before after re
     exact List.mem_singleton_self _
   · rw [more_premises,ReferenceStep.premises_cons_iff]
     refine ⟨extended identifier before after rest attributes tail result,?_,⟨[],.nil _⟩⟩
-    rw [premise,ReferenceStep.congruence_iff]
+    rw [premise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ (rule_sites_root _)]
     refine ⟨program result,[("rest",vector result)],?_,?_,?_⟩
-    · change ReferenceStep.Step environment language
-        (applyBindingsScoped _ (moreBindings identifier before after rest attributes tail) 0 childSource) _
-      rw [child_instantiated]
+    · rw [child_instantiated]
       exact child
     · simp [program,matchPattern,matchArgs,mergeBindings]
     · simp [extended,moreBindings,mergeBindings]
@@ -158,7 +166,7 @@ theorem reference_of_step (environment : Engine.RelationEnv) (input target : Pat
     obtain ⟨middle,child,remaining⟩ := holds
     have finalEqual := (ReferenceStep.premises_nil_iff environment language _ _ _).mp remaining
     subst final
-    rw [premise,ReferenceStep.congruence_iff] at child
+    rw [premise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ (rule_sites_root _)] at child
     obtain ⟨candidate,extension,childStep,resultMatched,merged⟩ := child
     change ReferenceStep.Step environment language
       (applyBindingsScoped _ (moreBindings identifier before after rest attributes tail) 0 childSource) candidate at childStep

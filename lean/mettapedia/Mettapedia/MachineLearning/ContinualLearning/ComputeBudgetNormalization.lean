@@ -1,4 +1,7 @@
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Tactic
 
 /-!
 # Operation-weighted continual-learning budgets
@@ -28,6 +31,8 @@ of classifier accuracy. Runtime comparisons must measure the declared work
 units or independently validate their cost model.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.MachineLearning.ContinualLearning
 
 namespace ComputeBudgetNormalization
@@ -38,7 +43,8 @@ covers method-specific operations such as teacher or selection forwards. -/
 structure IterationCost where
   primaryWork : ℕ
   auxiliaryWork : ℕ
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.MachineLearning.ContinualLearning.ComputeBudgetNormalization.IterationCost
 
 /-- Total declared work of one iteration. -/
 def workPerIteration (profile : IterationCost) : ℕ :=

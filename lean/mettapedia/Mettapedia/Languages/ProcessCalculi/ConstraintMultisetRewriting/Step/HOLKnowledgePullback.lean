@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLModelsSpecialization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLIndexedQuantifiers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLModelsSpecialization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLIndexedQuantifiers
 
 /-! # Solution pullback through encoded frame morphisms
 
@@ -7,6 +9,9 @@ The universal quantifiers range over the full raw HOL carriers. A solution
 supplies the validity evidence needed to recover an actual indexed future
 map; invalid representatives introduce no extra solutions or obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

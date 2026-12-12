@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.MeTTa.Kernel.Dependencies
-import Mettapedia.Languages.MM0.MeTTa.Kernel.ListSubstitution
-import Mettapedia.Languages.MM0.Kernel.FreshDummies
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.Dependencies
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.ListSubstitution
+public import Mettapedia.Languages.MM0.Kernel.FreshDummies
 
 /-!
 # Freshness of dummy images in the retained MM0 source
@@ -9,6 +11,9 @@ Freshness requires defined occurrence support as well as the absence of the
 candidate variable. Every parameter image is checked in order. An undefined
 parameter refuses; it is not silently classified as independent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -24,13 +29,13 @@ open Store (natural)
 open ListAccess (listValue viewValue)
 open ListSubstitution (expressionsValue)
 
-private def freshEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 65)[64]'(by decide)
-private def allEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 66)[65]'(by decide)
+def freshEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 65)[64]'(by decide)
+def allEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 66)[65]'(by decide)
 private def viewEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 67)[66]'(by decide)
 private def nextEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 68)[67]'(by decide)
-private def freshEnvironment (target : Context) (image : Nat) (expression : Preterm) : Subst :=
+def freshEnvironment (target : Context) (image : Nat) (expression : Preterm) : Subst :=
   [("expression", Data.preterm expression), ("image", natural image), ("target", Data.context target)]
-private def allEnvironment (target : Context) (image : Nat) (arguments : List Preterm) : Subst :=
+def allEnvironment (target : Context) (image : Nat) (arguments : List Preterm) : Subst :=
   [("arguments", expressionsValue arguments), ("image", natural image), ("target", Data.context target)]
 private def viewEnvironment (target : Context) (image : Nat) (arguments : List Preterm) : Subst :=
   [("image", natural image), ("target", Data.context target), ("valueInput", viewValue (arguments.map Data.preterm))]

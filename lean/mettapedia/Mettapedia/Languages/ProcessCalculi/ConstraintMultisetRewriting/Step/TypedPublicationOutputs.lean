@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.ConversionSettlingCore
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.ConversionSettlingCore
 
 /-!
 # Publication with a retained declared typing
@@ -9,6 +11,9 @@ forget the source annotation and search for another typing of the raw code.
 The comparison descends through agreement, using the existing conversion
 theorems. The realized value keeps the substituted source code.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.Profiles.CommonCore
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTWireFormat
+module
+
+public import Mettapedia.SetTheory.Profiles.CommonCore
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTWireFormat
 
 /-!
 # Finite source data for the existing material formulas
@@ -11,6 +13,9 @@ A structural fuel bound is explicit; enough fuel reconstructs every encoded
 formula, whereas exhaustion returns no interpretation. No predicate or set
 law is supplied by this symbolic serialization.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

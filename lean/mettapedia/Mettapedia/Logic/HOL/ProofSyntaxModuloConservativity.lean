@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ProofSyntaxModuloStructural
+module
+
+public import Mettapedia.Logic.HOL.ProofSyntaxModuloStructural
 
 /-!
 # Closed definitions are conservative for proofs modulo conversion
@@ -54,6 +56,8 @@ Violating a side condition does not by itself produce a counterexample:
 `c := c → c` violates acyclicity, yet it holds in the model with `c` true, so it
 proves no `∀p. p` (`loop_consistent`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

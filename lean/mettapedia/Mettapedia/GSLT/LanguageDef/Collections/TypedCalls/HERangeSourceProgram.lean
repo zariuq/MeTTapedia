@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConditionalSourceInvocation
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIfSourceActivation
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEUnconstrainedRangeAlias
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConditionalSourceInvocation
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIfSourceActivation
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEUnconstrainedRangeAlias
 
 /-!
 # The authored finite range program and its local primitive services
@@ -9,6 +11,8 @@ The source slice keeps the real range, if and empty equations. Only addition,
 comparison and superpose are primitive. Their local services do not evaluate
 recursive expressions; superpose emits its actual children with their marks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -116,7 +120,7 @@ theorem empty_miss (live : List Atom) (name : String) (arguments : List Atom) (b
   obtain ⟨rename, _, renamed, _, _⟩ := alpha
   have patternEq := EquationFreshening.alphaRename_eq renamed
   have fixed : otherPattern = emptyPattern := by simpa [emptyPattern, renameTypeVars] using patternEq
-  obtain ⟨valuation, model⟩ := candidate.2.2
+  obtain ⟨valuation, model⟩ := candidate.2.model
   have equal := ((UnifyCandidateRel.solutions ⟨matched, candidate.1, candidate.2⟩ valuation).mp model).1
   rw [fixed] at equal
   have heads := congrArg (fun atom : Atom => match atom with

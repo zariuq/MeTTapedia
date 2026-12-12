@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionRound
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFlexReorderControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionRound
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFlexReorderControls
 
 /-!
 # Controls for the intersection round
@@ -20,6 +22,9 @@ equation mentions `F`. It is the witness, at this budget, of what remains of int
 weight under the pruning instantiation at every other occurrence of `F`. The intersection step never refutes, so its
 refutation control is the absence of one: on every store the rule returns a progress or nothing (`Progress`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

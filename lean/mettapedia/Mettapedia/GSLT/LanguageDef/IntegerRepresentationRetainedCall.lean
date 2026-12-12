@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.IntegerRepresentationExternalCall
+module
+
+public import Mettapedia.GSLT.LanguageDef.IntegerRepresentationExternalCall
 
 /-!
 # Addition on retained integer representations
@@ -10,6 +12,9 @@ the implementation's storage branch. Successful calls compose independently
 of availability. Provider faults stop a sequence without becoming arithmetic
 answers. Native allocation, borrowing and ownership remain adapter obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

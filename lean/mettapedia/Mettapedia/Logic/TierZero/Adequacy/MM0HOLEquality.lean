@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TierZero.PresentationPushout
-import Mettapedia.Languages.MM0.Kernel.ProofChecking
-import Mettapedia.Languages.HOLLight.Rules
+module
+
+public import Mettapedia.Logic.TierZero.PresentationPushout
+public import Mettapedia.Languages.MM0.Kernel.ProofChecking
+public import Mettapedia.Languages.HOLLight.Rules
 
 /-! # A shared equality interface for MM0 and HOL Light
 
@@ -11,6 +13,9 @@ checker. The HOL side checks REFL or TRANS and reads its sequent. On these
 presentations the legs preserve and reflect open derivability. No reflection
 in the unrestricted native theories is required.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.MM0HOLEquality
 open Mettapedia.Languages
@@ -80,19 +85,19 @@ def holCheck (r : Step) : Option (List CanonicalTerm × CanonicalTerm) := do
   let result ← req.check
   return (req.premises.map (·.sequent.concl),result.sequent.concl)
 
-private theorem checkedMM (r : Step) :
+theorem checkedMM (r : Step) :
     mmCheck r = some ((premises r).map mmImage,mmImage (conclusion r)) := by
   cases r with
   | refl a => cases a <;> decide +kernel
   | trans a b c => cases a <;> cases b <;> cases c <;> decide +kernel
 
-private theorem checkedHOL (r : Step) :
+theorem checkedHOL (r : Step) :
     holCheck r = some ((premises r).map holImage,holImage (conclusion r)) := by
   cases r with
   | refl a => cases a <;> decide +kernel
   | trans a b c => cases a <;> cases b <;> cases c <;> decide +kernel
 
-private abbrev pres {J : Type} (inferStep : Step → Option (List J × J)) : Presentation where
+abbrev pres {J : Type} (inferStep : Step → Option (List J × J)) : Presentation where
   J := J
   R := Step
   A := Unit
@@ -102,7 +107,7 @@ abbrev base : Presentation := pres (fun r => some (premises r,conclusion r))
 abbrev mm : Presentation := pres mmCheck
 abbrev hol : Presentation := pres holCheck
 
-private theorem map_preserves {J : Type} {k : Step → Option (List J × J)} {f : Equation → J}
+theorem map_preserves {J : Type} {k : Step → Option (List J × J)} {f : Equation → J}
     (law : ∀ r, k r = some ((premises r).map f,f (conclusion r))) :
     Preserves base (pres k) f := by
   apply (implements_iff_preserves (P := base) (Q := pres k) f).mp

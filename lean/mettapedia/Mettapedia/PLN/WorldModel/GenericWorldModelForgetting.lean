@@ -1,4 +1,6 @@
-import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
+module
+
+public import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
 
 /-!
 # Generic World-Model Forgetting
@@ -19,6 +21,8 @@ world-model interface.
   and a revision with evidence outside the scope cannot be erased
   (`ForgettingLayer.not_erased_of_nonzero_outside_scope`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.GenericWorldModelForgetting
 

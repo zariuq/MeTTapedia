@@ -1,8 +1,55 @@
-import Mettapedia.GSLT.Compilation.RepresentativeSearch
-import Mettapedia.GSLT.Core.MultiRewrite.Comm
-import Mettapedia.GSLT.LanguageDef.BagNormalFormEquivalence
-import Mathlib.Data.Multiset.Sort
-import Mathlib.Data.Multiset.AddSub
+module
+
+public import Mettapedia.GSLT.Compilation.RepresentativeSearch
+public import Mettapedia.GSLT.Core.MultiRewrite.Comm
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormEquivalence
+public import Mathlib.Data.Multiset.Sort
+public import Mathlib.Data.Multiset.AddSub
+
+import all Mettapedia.GSLT.Compilation.RepresentativeSearch
+import all Mettapedia.GSLT.Core.MultiRewrite.Comm
+import all Mettapedia.GSLT.LanguageDef.BagNormalFormEquivalence
+import all Mathlib.Data.Multiset.Sort
+import all Mathlib.Data.Multiset.AddSub
+import all Mettapedia.GSLT.Core.GSLT
+import all Mettapedia.GSLT.LanguageDef.CanonicalSection
+import all Mettapedia.GSLT.LanguageDef.TierLattice
+import all Mettapedia.GSLT.Core.MultiRewrite
+import all Mettapedia.GSLT.LanguageDef.BagNormalFormSection
+import all Mettapedia.GSLT.LanguageDef.ContextSupport
+import all Mettapedia.GSLT.LanguageDef.SemanticCategory
+import all Mettapedia.GSLT.LanguageDef.VerificationTiers
+import all Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+import all Mettapedia.GSLT.Core.NonFactorization
+import all Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
+import all Mettapedia.GSLT.LanguageDef.Interaction.Freeness
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Div.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.List.Basic
+import all Init.Data.List.Impl
+import all Init.Data.List.TakeDrop
+import all Init.Data.List.Sort.Basic
+import all Init.Data.List.Sort.Impl
+import all Init.Data.String.Basic
+import all Init.Data.String.Legacy
+import all Init.Data.String.Decode
+import all Init.Data.String.Slice
+import all Init.Data.String.Search
+import all Init.Data.String.Pattern.String
+import all Init.Data.ByteArray.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Bool
+
+import all Mathlib.Data.Nat.Pairing
+import all Mathlib.Data.List.Sort
+
+@[expose] public section
 
 /-! # Labelled search for the permutation laws of a ground bag
 

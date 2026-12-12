@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.BroadcastProxy
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.BroadcastProxy
 
 /-!
 # Inverse targets, forward derivatives, and function evaluations
@@ -9,6 +11,8 @@ gradients consume an exact directional derivative.  Zeroth-order updates
 consume perturbed function values.  Algebraic coincidences on special
 objectives do not identify these oracle classes.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

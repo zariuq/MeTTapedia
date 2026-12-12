@@ -1,7 +1,9 @@
-import Mettapedia.PLN.TruthValues.PLNIndefiniteTruth
-import Mettapedia.PLN.WorldModel.SufficientStatisticEncoder
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.Basic
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.DesirableGambles
+module
+
+public import Mettapedia.PLN.TruthValues.PLNIndefiniteTruth
+public import Mettapedia.PLN.WorldModel.SufficientStatisticEncoder
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.Basic
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.DesirableGambles
 
 /-!
 # Forced Queries and Chosen ITV Projections
@@ -17,6 +19,8 @@ The point is deliberately modest.  It provides a reusable theorem interface for
 "same statistic, same answer" and canaries showing that generic indefinite
 truth values do not choose lower, midpoint, or upper by themselves.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PLNForcedQueries
 

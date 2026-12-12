@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.HostChoiceContextualObservedHypersetTypes
+module
+
+public import Mettapedia.GSLT.Logic.HostChoiceContextualObservedHypersetTypes
 
 /-!
 # Retained observed continuations and literal set members
@@ -13,6 +15,9 @@ Full future native sums, products and W apply to this retained family at
 the original bound, and the whole-family classifier decodes them. No child
 observation is recovered from an arbitrary literal set value or receipt.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

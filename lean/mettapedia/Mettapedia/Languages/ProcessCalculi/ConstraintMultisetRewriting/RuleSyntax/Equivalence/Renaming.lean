@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Congruence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.CheckAccepts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Congruence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.CheckAccepts
 
 /-!
 # Renaming the occurrence identities is a law
@@ -29,6 +31,8 @@ The hypothesis on contexts that matters is that an added row's identity is absen
 `AtOneFrame.overlap_separates` shows that a context allowed to overwrite a present identity separates a
 state from its renamed copy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -106,11 +110,11 @@ section Firings
 
 variable (X : Frames Tm Hom) {O : Type uOcc} [DecidableEq O] {E : Extensions.{uO, uH, uE} Hom}
 
-/-- **A firing with its identities renamed**: the same rule, extension and opening; the selected
-identities and the claimed collected rows renamed. -/
+/-- **A firing with its identities renamed**: the same rule occurrence, extension and opening; the
+selected identities and the claimed collected rows renamed. -/
 def renameFiring (π : Equiv.Perm O) {P : Program Tm} {a : Obj} (f : Firing O E P a) :
     Firing O E P a :=
-  ⟨f.rule, f.member, f.ext, f.opening,
+  ⟨f.rule, f.occurrence, f.ext, f.opening,
     ⟨f.selection.taken.map π, f.selection.read.map π, f.selection.made.map π⟩,
     f.seen.map (Finset.map π.toEmbedding)⟩
 

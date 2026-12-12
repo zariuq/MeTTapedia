@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryInjectiveConcentrationObstruction
-import Mettapedia.Computability.PNP.FinitePMFHeavyRegionCharacterization
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalSharedExactZABSparseThresholdERMRecoveryInjectiveConcentrationObstruction
+public import Mettapedia.Computability.PNP.FinitePMFHeavyRegionCharacterization
 
 /-!
 # P vs NP route characterization: heavy proper regions are exactly heavy
@@ -18,6 +20,8 @@ single visible point already has complement mass `> q`, i.e.
 So the injective recovery blocker does not require searching over arbitrary
 finite regions: the route is obstructed exactly when one point is too light.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

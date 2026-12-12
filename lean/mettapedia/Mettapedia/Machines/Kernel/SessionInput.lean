@@ -1,3 +1,5 @@
+module
+
 /-!
 # Private session input and its journal projection
 
@@ -5,6 +7,8 @@ The keyboard transport continues during authentication. Replay observes session
 boundaries and ordinary public effects. An admitted input receipt is private
 until the keyboard pipeline and its held inputs have settled.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationLimits
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxClosedReadout
-import Mathlib.CategoryTheory.Monoidal.Closed.Functor
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationLimits
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxClosedReadout
+public import Mathlib.CategoryTheory.Monoidal.Closed.Functor
 
 /-!
 # Actual closed preservation of an independently interpreted presentation
@@ -11,6 +13,8 @@ structure. At a common hom universe this computes Mathlib's canonical
 exponential comparison as the earned object-comparison arrow, and therefore
 proves closed preservation. No constructor preservation is a model field.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

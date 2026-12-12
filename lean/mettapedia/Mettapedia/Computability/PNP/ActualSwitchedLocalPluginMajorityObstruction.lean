@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginLookupObstruction
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalPluginLookupObstruction
 
 /-!
 # PNP grassroots: plug-in majority still permits full local rules
@@ -14,6 +16,8 @@ side for every visible input.
 Thus the blocker is not an artifact of replacing ERM by an arbitrary lookup
 table: the counted majority endpoint itself is already fully expressive.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

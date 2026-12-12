@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Types
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Types
 
 /-!
 # HE argument-result packets
@@ -9,6 +11,9 @@ An argument list beginning with `Error` is consequently distinct from an
 error returned by the argument computation. These definitions describe that
 packet boundary; they do not evaluate any of its payload atoms.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

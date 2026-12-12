@@ -1,4 +1,9 @@
-import Mettapedia.Languages.MeTTa.TermView
+module
+
+public import Mettapedia.Languages.MeTTa.TermView
+import all Batteries.Data.Except
+
+@[expose] public section
 
 /-!
 # Retained candidate selections
@@ -132,3 +137,5 @@ example : consumeSelection (m := Except (List Nat))
     (fun n : Nat => n) [1, 2, 3] [] = .error [1, 2] := by decide
 
 end Mettapedia.Languages.MeTTa.CandidateSelectionRefinement
+
+end

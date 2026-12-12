@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.BoundedPublication
-import Mathlib.Data.List.Dedup
-import Mettapedia.Machines.ResumableRegion
+module
+
+public import Mettapedia.GSLT.Core.BoundedPublication
+public import Mathlib.Data.List.Dedup
+public import Mettapedia.Machines.ResumableRegion
 
 /-!
 # Lazy enumeration of monotone rank graphs
@@ -15,6 +17,8 @@ The source is independently defined graph reachability.  The algorithm does
 not enumerate that source before selecting its first result.  A local cost
 law proves each published rank minimum among every remaining source rank.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

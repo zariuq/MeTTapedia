@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.AnnotatedRawMatching
-import Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit
-import Mettapedia.Languages.MeTTa.HE.RawBindingSnapshotEquality
+module
+
+public import Mettapedia.Languages.MeTTa.HE.AnnotatedRawMatching
+public import Mettapedia.Languages.MeTTa.HE.RawBindingScopeExit
+public import Mettapedia.Languages.MeTTa.HE.RawBindingSnapshotEquality
+
+@[expose] public section
 
 /-!
 # Reconciliation of annotated HE binding classes
@@ -89,7 +93,7 @@ def newlyAssigned (name : String) (value : Value) : Class :=
 def newlyEqual (first second : String) : Class :=
   ⟨if first == second then [first] else [first,second],first,none⟩
 
-private def updateAt (frame : Frame) (name : String) (changeClass : Class → Class) : Frame :=
+def updateAt (frame : Frame) (name : String) (changeClass : Class → Class) : Frame :=
   match frame with
   | [] => []
   | group :: remaining =>
@@ -112,7 +116,7 @@ inductive Edit where
   | binding (name : String) (value : Value)
   | equality (first second : String)
 
-private def schedule (right : Frame) (seen : List (String × String)) : List String → List Edit
+def schedule (right : Frame) (seen : List (String × String)) : List String → List Edit
   | [] => []
   | name :: rest => match classOf right name with
     | none => schedule right seen rest

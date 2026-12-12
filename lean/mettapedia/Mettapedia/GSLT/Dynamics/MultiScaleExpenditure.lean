@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.CostBoundedReachability
-import Mettapedia.Algebra.Order.Infinitesimal.Expenditure
+module
+
+public import Mettapedia.GSLT.Core.CostBoundedReachability
+public import Mettapedia.Algebra.Order.Infinitesimal.Expenditure
 
 /-!
 # Expenditure at several scales, as a graded lift
@@ -34,6 +36,8 @@ step performs the first one — because the content is in the grading and the tw
 laws, not in the term language. Any `GSLT` with a `StepSpend` into
 `Multiplicative Expenditure` gets the same two theorems.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

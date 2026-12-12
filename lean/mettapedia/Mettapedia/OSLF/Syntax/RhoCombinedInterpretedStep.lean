@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.RhoClosedDropComparison
-import Mettapedia.OSLF.Syntax.RhoParCongResidualSimulation
-import Mettapedia.OSLF.Syntax.RhoCommunicationEncoding
+module
+
+public import Mettapedia.OSLF.Syntax.RhoClosedDropComparison
+public import Mettapedia.OSLF.Syntax.RhoParCongResidualSimulation
+public import Mettapedia.OSLF.Syntax.RhoCommunicationEncoding
 
 /-!
 # The combined interpreted rho operational profile
@@ -10,6 +12,9 @@ recursive ParCong. This module gives their common least-step interface. It
 does not identify intrinsic binary firing trees with authored hash-bag
 histories; that comparison still needs an occurrence-preserving map.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,36 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Strong
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Confluence
-import Mettapedia.Algorithms.WellFoundedServices.Capabilities
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Strong
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Confluence
+public import Mettapedia.Algorithms.WellFoundedServices.Capabilities
+
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Strong
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Strong
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Confluence
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion.Confluence
+public meta import Mettapedia.Algorithms.WellFoundedServices.Capabilities
+import all Mettapedia.Algorithms.WellFoundedServices.Capabilities
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # The strong variant diverges at an abstract accessibility proof
@@ -698,7 +728,7 @@ def UnfoldsRecursor (S : Signature Head) (root? : RootOracle Head) : Prop :=
 theorem whStep_app_app {root? : RootOracle Head} {n : Nat} (f a b : Tm Head n) :
     whStep root? (.app (.app f a) b) =
       (root? (.app (.app f a) b)).orElse fun _ => (whStep root? (.app f a)).map fun g => .app g b :=
-  rfl
+  by rfl
 
 /-- **The checker makes progress on every reachable term.** -/
 theorem whStep_looping {root? : RootOracle Head} (fires : S.UnfoldsRecursor root?) {n : Nat}
@@ -995,3 +1025,5 @@ theorem loop_inert_not_conv (E : ConstructorPresentation S.rules)
 end Signature
 
 end Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AccessibleRecursion
+
+end

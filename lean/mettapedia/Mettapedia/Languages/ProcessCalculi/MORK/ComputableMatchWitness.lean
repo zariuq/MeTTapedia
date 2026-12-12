@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSourceExecAdd
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSourceExecAdd
 
 /-!
 # Symbolic witnesses for computable compatible matching
@@ -9,6 +11,9 @@ exact witness per factor should instead follow that witness path directly.
 This module records such paths and proves that they occur in the computable
 matcher without enumerating unrelated alternatives.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.VersionedValidation.Granularity
+module
+
+public import Mettapedia.Machines.VersionedValidation.Granularity
 
 /-!
 # Push and pull invalidation, and their costs
@@ -39,6 +41,8 @@ alarms of a global counter are the class alarms plus the gaps in which only the
 global counter moved (`global_alarms_eq`). Refreshing probes count gaps and push
 counts moves (`Controls.gaps_not_moves`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

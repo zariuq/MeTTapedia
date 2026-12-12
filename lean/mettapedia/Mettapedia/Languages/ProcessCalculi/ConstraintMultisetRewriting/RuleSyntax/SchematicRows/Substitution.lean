@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.State
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.State
 
 /-!
 # Instantiation and the captured source interface
@@ -8,6 +10,8 @@ Conversely, changing a caller assignment without changing the datum's ambient
 terms cannot change its readings. These laws separate parametric derivation
 from the invalid generalization of an arbitrary shared hypothesis.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

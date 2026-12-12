@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.HOLKernelRuleReadback
-import Mettapedia.Logic.HOL.ConversionNormalizationRecipes
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelRuleReadback
+public import Mettapedia.Logic.HOL.ConversionNormalizationRecipes
 
 /-!
 # Context-indexed reconstruction of native HOL proof trees
@@ -14,6 +16,9 @@ insufficient.
 Fuel bounds the recursive computation. Native acceptance, intrinsic source
 proof syntax and the equality of the read conclusion remain separate data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MM0.HOLKernelProofReadback

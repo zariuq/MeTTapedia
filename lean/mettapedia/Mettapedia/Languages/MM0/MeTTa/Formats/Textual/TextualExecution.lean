@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.MeTTa.Program
-import Mettapedia.Languages.MM0.MeTTa.Formats.Textual.TextualData
-import Mettapedia.Languages.MM0.MeTTa.Formation.SortFormation
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Program
+public import Mettapedia.Languages.MM0.MeTTa.Formats.Textual.TextualData
+public import Mettapedia.Languages.MM0.MeTTa.Formation.SortFormation
 
 /-!
 # Execution of the authored textual projection
@@ -10,6 +12,9 @@ execute in the existing PeTTa semantics and retain the complete state.
 The native parser and generated environment program are separate interfaces;
 these laws concern projection of their constructor data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

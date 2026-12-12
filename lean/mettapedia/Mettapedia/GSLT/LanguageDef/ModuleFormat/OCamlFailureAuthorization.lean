@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFailureRows
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFailureRows
 
 /-! The existing completed class runner supplies source authorization for
 failure-cache extension. Search budgets and empty pending pages cannot
 supply this evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

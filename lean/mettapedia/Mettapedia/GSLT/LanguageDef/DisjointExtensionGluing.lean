@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.CoproductExtensionPushout
-import Mettapedia.GSLT.LanguageDef.StructuralLanguageDefCategory
+module
+
+public import Mettapedia.CategoryTheory.CoproductExtensionPushout
+public import Mettapedia.GSLT.LanguageDef.StructuralLanguageDefCategory
 
 /-!
 # Disjoint-extension gluing for validated language definitions
@@ -21,6 +23,8 @@ The universal property is inherited from the proved structural coproducts.
 It concerns declaration-preserving maps only.  Operational semantics, typing,
 models, and observations require their own preservation theorems.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

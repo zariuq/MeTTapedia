@@ -1,4 +1,9 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedCoalgebras
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedCoalgebras
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedCoalgebras
+@[expose] public section
 
 /-!
 # The actual reachable contextual subcoalgebra
@@ -60,7 +65,7 @@ def smallEnumeration (point : D) (source : (reachable A original root).obj point
     CoveredFuturePowerFamilies.Enumeration (predicate A original root point source) where
   Carrier future := {receipt : (generated A original enumerations root).obj future.1 //
     (original.app point source.val).val.holds
-      ⟨future, (ContextualGeneratedCoalgebras.endpoint A original enumerations root).app future.1 receipt⟩}
+      { obj := future, val := (ContextualGeneratedCoalgebras.endpoint A original enumerations root).app future.1 receipt }}
   value future code := (cover A original enumerations root).app future.1 code.val
   covered future argument := by
     constructor
@@ -69,7 +74,7 @@ def smallEnumeration (point : D) (source : (reachable A original root).obj point
         ContextualGeneratedCoalgebras.reachable_covered A original enumerations root
           ⟨future.1, argument.val⟩ argument.property
       have truth : (original.app point source.val).val.holds
-          ⟨future, (ContextualGeneratedCoalgebras.endpoint A original enumerations root).app future.1 receipt⟩ := by
+          { obj := future, val := (ContextualGeneratedCoalgebras.endpoint A original enumerations root).app future.1 receipt } := by
         rw [same]
         exact available
       exact ⟨⟨receipt, truth⟩, Subtype.ext same⟩
@@ -92,17 +97,17 @@ def coalgebra : NaturalHom (reachable A original root)
     apply CoveredFuturePowerFamilies.Predicate.ext
     intro argument
     exact Iff.of_eq (congrArg (fun value : CoveredFuturePowerFamilies.Power A second =>
-      value.val.holds ⟨argument.1, argument.2.val⟩) (original.naturality step source.val))
+      value.val.holds { obj := argument.1, val := argument.2.val }) (original.naturality step source.val))
 
 theorem coalgebra_truth (point : D) (source : (reachable A original root).obj point)
     (argument : CoveredFuturePowerFamilies.Arguments (reachable A original root) point) :
     ((coalgebra A original enumerations root).app point source).val.holds argument ↔
-      (original.app point source.val).val.holds ⟨argument.1, argument.2.val⟩ := Iff.rfl
+      (original.app point source.val).val.holds { obj := argument.1, val := argument.2.val } := Iff.rfl
 
 /-- Reachability is closed under every admitted original future child. -/
 theorem future_closed (point : D) (source : (reachable A original root).obj point)
     (future : Future.Objects point) (argument : A.obj future.1)
-    (available : (original.app point source.val).val.holds ⟨future, argument⟩) :
+    (available : (original.app point source.val).val.holds { obj := future, val := argument }) :
     Relation.ReflTransGen (ContextualGeneratedCoalgebras.Step A original) root ⟨future.1, argument⟩ :=
   source.property.tail (.inr ⟨future.2, available⟩)
 
@@ -119,7 +124,7 @@ theorem inclusion_square :
   intro argument
   constructor
   · rintro ⟨child, same, available⟩
-    change (original.app point source.val).val.holds ⟨argument.1, child.val⟩ at available
+    change (original.app point source.val).val.holds { obj := argument.1, val := child.val } at available
     change child.val = argument.2 at same
     rw [same] at available
     exact available
@@ -146,10 +151,10 @@ lift preserves the whole reachable value, including its subtype proof. -/
 theorem cover_future_iff (point : D) (source : (generated A original enumerations root).obj point)
     (future : Future.Objects point) (argument : (reachable A original root).obj future.1) :
     ((coalgebra A original enumerations root).app point
-      ((cover A original enumerations root).app point source)).val.holds ⟨future, argument⟩ ↔
+      ((cover A original enumerations root).app point source)).val.holds { obj := future, val := argument } ↔
     ∃ child : (generated A original enumerations root).obj future.1,
       ((ContextualGeneratedCoalgebras.generatedCoalgebra A original enumerations root).app point source).val.holds
-        ⟨future, child⟩ ∧ (cover A original enumerations root).app future.1 child = argument := by
+        { obj := future, val := child } ∧ (cover A original enumerations root).app future.1 child = argument := by
   constructor
   · intro available
     obtain ⟨child, available, same⟩ :=
@@ -193,3 +198,5 @@ theorem cover_context {first second : D} (step : first ⟶ second)
   (cover A original enumerations root).naturality step source
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualReachableCoalgebras
+
+end

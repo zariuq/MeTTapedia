@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GroundAtomEffects
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.IndexedOccurrences
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GroundAtomEffects
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.IndexedOccurrences
 
 /-! # Finite transactional control over Transform occurrences
 
@@ -12,6 +14,8 @@ shared input intact. Occurrence receipts describe the successful path inside
 the private working state. These semantics concern finite, uninterrupted
 searches with an exhaustive candidate cursor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.TransactionalControl

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.PresheafNativePredicateIntroduction
+module
+
+public import Mettapedia.TypeTheory.PresheafNativePredicateIntroduction
 
 /-!
 # Change of base for predicate comprehension
@@ -8,6 +10,9 @@ context. The comparison acts on each original inhabitant, and its complete
 context lift commutes with forgetting, identities and composition. The
 introduction and elimination section squares use these same actual maps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

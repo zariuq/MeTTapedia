@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflNameFrame
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotientTransport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteHosting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflNameFrame
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotientTransport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteHosting
 
 /-!
 # The located program, and its exact arrow at one location
@@ -81,6 +83,9 @@ and at a child, where the read token is the child's `Pending` at every solution 
 this (`ReflLocated.Controls.no_check_guard_at_quotient`).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflLocated
@@ -89,7 +94,8 @@ open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
 open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus (pFor par pZero pPar tProc pReflect)
 open MeTTaOperationsComm (psubst psubst_none psubst_of_pvars_nil PSubst patternAction pvars)
 open MeTTaCalculus.Corrected (psubstList_eq_map)
-open FiniteProgram (commRule heatRule clearRule program mem_program program_finite heatRule_mem leftPart rightPart
+open FiniteProgram (commRule heatRule clearRule program mem_program program_finite heatRule_mem heatOccurrence
+  leftPart rightPart
   firstPattern secondPattern channelUnknown firstBody secondBody IsPar)
 open Comm (Tm)
 open OneFrame (embed)
@@ -139,8 +145,13 @@ context `At(·, l)`. -/
 def atRule (l : Pattern) (r : Rule Tm) : Rule Tm :=
   ⟨r.locals, r.body.map (fun t => atLoc t l), r.collect.map (fun t => atLoc t l)⟩
 
-/-- A program at a location. -/
-def atProgram (l : Pattern) (P : Program Tm) : Program Tm := atRule l '' P
+/-- **A program at a location**: the same sites, each holding its rule at the location. -/
+def atProgram (l : Pattern) (P : Program Tm) : Program Tm := ⟨P.Site, fun i => atRule l (P.rule i)⟩
+
+/-- The occurrence at a location of an occurrence: the same site. -/
+abbrev atOccurrence (l : Pattern) {P : Program Tm} {r : Rule Tm} (occurrence : P.Occurrences r) :
+    (atProgram l P).Occurrences (atRule l r) :=
+  ⟨occurrence.1, congrArg (atRule l) occurrence.2⟩
 
 /-- Labels at a location. -/
 def atLabel {O : Type*} (l : Pattern) (label : O → Pattern) : O → Pattern := fun o => atLoc (label o) l
@@ -216,23 +227,64 @@ def childRules : Program Tm := {commChild, heatChild, cool, closeRoot, closeChil
 /-- The opening rules. -/
 def openRules : Program Tm := {openRoot, openChild}
 
-/-- **The located program.** -/
-def located : Program Tm := rootRules ∪ childRules ∪ openRules
+/-- **The located program**: the root rules, the rules at children and the opening rules, side by side. -/
+def located : Program Tm := rootRules + childRules + openRules
 
-theorem rootRules_sub : rootRules ⊆ located := fun _ member => .inl (.inl member)
+/-- The occurrence in the located program of an occurrence of a root rule: its own site, among the root
+rules. -/
+abbrev rootOccurrence {r : Rule Tm} (occurrence : rootRules.Occurrences r) : located.Occurrences r :=
+  ⟨.inl (.inl occurrence.1), occurrence.2⟩
 
-theorem commChild_mem : commChild ∈ located := Or.inl (Or.inr (Set.mem_insert _ _))
+theorem rootRules_sub : rootRules ⊆ located := fun _ ⟨i, same⟩ => ⟨.inl (.inl i), same⟩
 
-theorem closeRoot_mem : closeRoot ∈ located :=
-  Or.inl (Or.inr (Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ (Set.mem_insert _ _)))))
+/-- The occurrence of `commChild` in the located program. -/
+abbrev commChildOccurrence : located.Occurrences commChild := ⟨.inl (.inr none), rfl⟩
 
-theorem openRoot_mem : openRoot ∈ located := Or.inr (Set.mem_insert _ _)
+/-- The occurrence of `heatChild` in the located program. -/
+abbrev heatChildOccurrence : located.Occurrences heatChild := ⟨.inl (.inr (some none)), rfl⟩
 
-/-- **The located program is finite.** -/
-theorem located_finite : located.Finite :=
-  ((program_finite.image _).union
-      (((((Set.finite_singleton closeChild).insert closeRoot).insert cool).insert heatChild).insert commChild)).union
-    ((Set.finite_singleton openChild).insert openRoot)
+/-- The occurrence of `cool` in the located program. -/
+abbrev coolOccurrence : located.Occurrences cool := ⟨.inl (.inr (some (some none))), rfl⟩
+
+/-- The occurrence of `closeRoot` in the located program. -/
+abbrev closeRootOccurrence : located.Occurrences closeRoot := ⟨.inl (.inr (some (some (some none)))), rfl⟩
+
+/-- The occurrence of `closeChild` in the located program. -/
+abbrev closeChildOccurrence : located.Occurrences closeChild :=
+  ⟨.inl (.inr (some (some (some (some PUnit.unit))))), rfl⟩
+
+/-- The occurrence of `openRoot` in the located program. -/
+abbrev openRootOccurrence : located.Occurrences openRoot := ⟨.inr none, rfl⟩
+
+/-- The occurrence of `openChild` in the located program. -/
+abbrev openChildOccurrence : located.Occurrences openChild := ⟨.inr (some PUnit.unit), rfl⟩
+
+theorem commChild_mem : commChild ∈ located := ⟨_, commChildOccurrence.2⟩
+
+theorem closeRoot_mem : closeRoot ∈ located := ⟨_, closeRootOccurrence.2⟩
+
+theorem openRoot_mem : openRoot ∈ located := ⟨_, openRootOccurrence.2⟩
+
+/-- **The located program is finite**: it has ten sites. -/
+theorem located_finite : Finite located.Site :=
+  inferInstanceAs (Finite ((Option (Option PUnit) ⊕ Option (Option (Option (Option PUnit)))) ⊕ Option PUnit))
+
+/-- The numbers of takes, reads, tells, checks and made rows of a rule. -/
+def ruleShape (r : Rule Tm) : ℕ × ℕ × ℕ × ℕ × ℕ :=
+  (r.body.take.length, r.body.read.length, r.body.tell.length, r.body.checks.length, r.body.produce.length)
+
+/-- **The ten rules of the located program are distinct**: they already differ in their numbers of takes,
+reads, tells, checks and made rows. -/
+theorem located_rule_injective : Function.Injective located.rule := by
+  have shapes : ∀ i j : (Option (Option PUnit) ⊕ Option (Option (Option (Option PUnit)))) ⊕ Option PUnit,
+      ruleShape (located.rule i) = ruleShape (located.rule j) → i = j := by
+    set_option synthInstance.maxSize 512 in decide
+  exact fun i j same => shapes i j (congrArg ruleShape same)
+
+/-- **Each rule occurs at most once** in the located program, so the occurrence a firing uses is
+determined by its rule. -/
+instance (r : Rule Tm) : Subsingleton (located.Occurrences r) :=
+  ⟨fun ⟨_, first⟩ ⟨_, second⟩ => Subtype.ext (located_rule_injective (first.trans second.symm))⟩
 
 theorem psubst_apply (σ : PSubst) (c : String) (args : List Pattern) :
     psubst σ (.apply c args) = .apply c (args.map (psubst σ)) := by
@@ -357,23 +409,26 @@ theorem atMap_reflects {l : Pattern} (ground : pvars l = []) : (atMap hA ground)
 sets. -/
 def atFiring (l : Pattern) {P : Program Tm} {a : PUnit.{1}} (f : Firing O (OneFrame.ext A) P a) :
     Firing O (OneFrame.ext A) (atProgram l P) a :=
-  ⟨atRule l f.rule, ⟨f.rule, f.member, rfl⟩, f.ext, f.opening, f.selection, f.seen⟩
+  ⟨atRule l f.rule, atOccurrence l f.occurrence, f.ext, f.opening, f.selection, f.seen⟩
 
-/-- A firing of a smaller program is a firing of a larger one. -/
-def widen {P Q : Program Tm} (sub : P ⊆ Q) {a : PUnit.{1}} (f : Firing O (OneFrame.ext A) P a) :
-    Firing O (OneFrame.ext A) Q a :=
-  ⟨f.rule, sub f.member, f.ext, f.opening, f.selection, f.seen⟩
+/-- A firing of a smaller program is a firing of a larger one: the same firing at the occurrence that a map
+of occurrences gives. -/
+def widen {P Q : Program Tm} (embed : ∀ {r : Rule Tm}, P.Occurrences r → Q.Occurrences r) {a : PUnit.{1}}
+    (f : Firing O (OneFrame.ext A) P a) : Firing O (OneFrame.ext A) Q a :=
+  ⟨f.rule, embed f.occurrence, f.ext, f.opening, f.selection, f.seen⟩
 
 omit hA in
-theorem widen_admits_iff [DecidableEq O] {P Q : Program Tm} (sub : P ⊆ Q) {s : State Tm O}
+theorem widen_admits_iff [DecidableEq O] {P Q : Program Tm}
+    (embed : ∀ {r : Rule Tm}, P.Occurrences r → Q.Occurrences r) {s : State Tm O}
     (f : Firing O (OneFrame.ext A) P s.frame) :
-    (RuleSyntax.step (OneFrame.frames A) O (OneFrame.ext A) Q).Admits (s := s) (widen sub f) ↔
+    (RuleSyntax.step (OneFrame.frames A) O (OneFrame.ext A) Q).Admits (s := s) (widen embed f) ↔
       (RuleSyntax.step (OneFrame.frames A) O (OneFrame.ext A) P).Admits (s := s) f := Iff.rfl
 
 omit hA in
-theorem widen_result [DecidableEq O] {P Q : Program Tm} (sub : P ⊆ Q) {s : State Tm O}
+theorem widen_result [DecidableEq O] {P Q : Program Tm}
+    (embed : ∀ {r : Rule Tm}, P.Occurrences r → Q.Occurrences r) {s : State Tm O}
     (f : Firing O (OneFrame.ext A) P s.frame) :
-    (widen sub f).result (OneFrame.frames A) s = f.result (OneFrame.frames A) s := rfl
+    (widen embed f).result (OneFrame.frames A) s = f.result (OneFrame.frames A) s := rfl
 
 omit hA in
 theorem checkTerms_map (g : Pattern → Pattern) (c : Check Pattern) : checkTerms (c.map g) = (checkTerms c).map g := by
@@ -599,7 +654,7 @@ abbrev rootState (label : O → Pattern) (C : Configuration Pattern O) : State T
 
 /-- **The root firing** of a firing of the finite program. -/
 def rootFiring {a : PUnit.{1}} (f : Firing O (OneFrame.ext A) program a) : Firing O (OneFrame.ext A) located a :=
-  widen rootRules_sub (atFiring rootLoc f)
+  widen rootOccurrence (atFiring rootLoc f)
 
 /-- Lists of one length: every member of the first is zipped with a member of the second. -/
 theorem exists_mem_zip {α β : Type*} : ∀ {xs : List α} {ys : List β}, xs.length = ys.length →
@@ -669,7 +724,7 @@ theorem root_preserves [DecidableEq O] (label : O → Pattern) (C : Configuratio
       (RuleSyntax.step (OneFrame.frames A) O (OneFrame.ext A) program).Admits (s := embed label C) f) ∧
       (rootFiring f).result (OneFrame.frames A) (rootState label C) =
         locate rootLoc (f.result (OneFrame.frames A) (embed label C)) :=
-  ⟨(widen_admits_iff rootRules_sub _).trans (atFiring_admits_iff hA pvars_rootLoc label C f),
+  ⟨(widen_admits_iff rootOccurrence _).trans (atFiring_admits_iff hA pvars_rootLoc label C f),
     atFiring_result hA pvars_rootLoc label C f⟩
 
 include hA in
@@ -680,32 +735,35 @@ theorem root_reflects [DecidableEq O] (label : O → Pattern) (C : Configuration
     (admitted : (RuleSyntax.step (OneFrame.frames A) O (OneFrame.ext A) located).Admits (s := rootState label C) g) :
     ∃ f : Firing O (OneFrame.ext A) program PUnit.unit, g = rootFiring f ∧
       (RuleSyntax.step (OneFrame.frames A) O (OneFrame.ext A) program).Admits (s := embed label C) f := by
-  obtain ⟨rule, member, ext, opening, selection, seen⟩ := g
-  rcases (Set.mem_union _ _ _).mp member with front | openRule
-  · rcases (Set.mem_union _ _ _).mp front with root | childRule
-    · obtain ⟨r, rMember, rfl⟩ := (Set.mem_image _ _ _).mp root
-      let f : Firing O (OneFrame.ext A) program PUnit.unit := ⟨r, rMember, ext, opening, selection, seen⟩
-      exact ⟨f, rfl, (root_preserves hA label C f).1.mp admitted⟩
-    · exfalso
-      simp only [childRules, Set.mem_insert_iff, Set.mem_singleton_iff] at childRule
-      rcases childRule with rfl | rfl | rfl | rfl | rfl
-      · exact refused_of_take hA label C _ (c := "Pending") (args := [locL, locM]) (by decide)
-          (by simp [commChild, pendingTok]) admitted
-      · exact refused_of_read hA label C _ (c := "Pending") (args := [locL, locM]) (by decide)
-          (by simp [heatChild, pendingTok]) admitted
-      · exact refused_of_take hA label C _ (c := "Done") (args := [locL, locM, accC]) (by decide)
-          (by simp [cool, doneTok]) admitted
-      · exact refused_of_take hA label C _ (c := "Done")
-          (args := [childLoc rootLoc channelUnknown reflP, rootLoc, accC]) (by decide)
-          (by simp [closeRoot, doneTok]) admitted
-      · exact refused_of_take hA label C _ (c := "Done")
-          (args := [childLoc locL channelUnknown reflP, locL, accC]) (by decide)
-          (by simp [closeChild, doneTok]) admitted
+  obtain ⟨rule, ⟨site, same⟩, ext, opening, selection, seen⟩ := g
+  rcases site with (i | i) | i
+  · subst same
+    let f : Firing O (OneFrame.ext A) program PUnit.unit := ⟨program.rule i, ⟨i, rfl⟩, ext, opening, selection, seen⟩
+    exact ⟨f, rfl, (root_preserves hA label C f).1.mp admitted⟩
   · exfalso
-    simp only [openRules, Set.mem_insert_iff, Set.mem_singleton_iff] at openRule
-    rcases openRule with rfl | rfl
-    · exact notOpen rfl
-    · exact refused_of_read hA label C _ (c := "Pending") (args := [locL, locM]) (by decide)
+    rcases i with _ | _ | _ | _ | ⟨⟩
+    · obtain rfl : rule = commChild := same.symm
+      exact refused_of_take hA label C _ (c := "Pending") (args := [locL, locM]) (by decide)
+        (by simp [commChild, pendingTok]) admitted
+    · obtain rfl : rule = heatChild := same.symm
+      exact refused_of_read hA label C _ (c := "Pending") (args := [locL, locM]) (by decide)
+        (by simp [heatChild, pendingTok]) admitted
+    · obtain rfl : rule = cool := same.symm
+      exact refused_of_take hA label C _ (c := "Done") (args := [locL, locM, accC]) (by decide)
+        (by simp [cool, doneTok]) admitted
+    · obtain rfl : rule = closeRoot := same.symm
+      exact refused_of_take hA label C _ (c := "Done")
+        (args := [childLoc rootLoc channelUnknown reflP, rootLoc, accC]) (by decide)
+        (by simp [closeRoot, doneTok]) admitted
+    · obtain rfl : rule = closeChild := same.symm
+      exact refused_of_take hA label C _ (c := "Done")
+        (args := [childLoc locL channelUnknown reflP, locL, accC]) (by decide)
+        (by simp [closeChild, doneTok]) admitted
+  · exfalso
+    rcases i with _ | ⟨⟩
+    · exact notOpen same.symm
+    · obtain rfl : rule = openChild := same.symm
+      exact refused_of_read hA label C _ (c := "Pending") (args := [locL, locM]) (by decide)
         (by simp [openChild, pendingTok]) admitted
 
 end Root
@@ -755,9 +813,11 @@ theorem conservative_at_root_syntactic {O : Type*} [DecidableEq O] (label : O �
 
 /-- **`openRoot` is no root rule.** -/
 theorem openRoot_not_root : openRoot ∉ rootRules := by
-  rintro ⟨r, member, same⟩
-  rcases mem_program.mp member with rfl | rfl | rfl <;>
-    simp [atRule, openRoot, commRule, heatRule, clearRule, RuleInstance.map] at same
+  rintro ⟨i, same⟩
+  have sizes := congrArg ruleShape same
+  rcases i with _ | _ | ⟨⟩ <;>
+    simp [rootRules, atProgram, program, atRule, openRoot, commRule, heatRule, clearRule, ruleShape,
+      RuleInstance.map] at sizes
 
 /-- The step of the located program without opening at the root. -/
 def locatedNoOpen (A : SubstitutionAction Pattern PSubst) (O : Type*) [DecidableEq O] :
@@ -780,7 +840,7 @@ theorem transitions_at_root {A : SubstitutionAction Pattern PSubst} (hA : Locate
   · rintro ⟨_, ⟨f, fAdmitted, rfl⟩, rfl⟩
     refine ⟨rootFiring f, ⟨(root_preserves hA label C f).1.mpr fAdmitted, fun same => ?_⟩,
       (root_preserves hA label C f).2⟩
-    exact openRoot_not_root (same ▸ ⟨f.rule, f.member, rfl⟩)
+    exact openRoot_not_root (same ▸ ⟨f.site, congrArg (atRule rootLoc) f.rule_site⟩)
 
 /-! ## Heating at the name frame -/
 
@@ -790,7 +850,7 @@ variable {O : Type*}
 
 /-- The heating firing of the finite program at the name frame: take `o`, make `m₁` and `m₂`. -/
 def heatN (ρ : PSubst) (o m₁ m₂ : O) : Firing O QNE program PUnit.unit :=
-  ⟨heatRule, heatRule_mem, PUnit.unit, ρ, ⟨[o], [], [m₁, m₂]⟩, []⟩
+  ⟨heatRule, heatOccurrence, PUnit.unit, ρ, ⟨[o], [], [m₁, m₂]⟩, []⟩
 
 theorem heatN_information (label : O → Pattern) (C : Configuration Pattern O) (ρ : PSubst) (o m₁ m₂ : O) :
     (heatN ρ o m₁ m₂).information QN (embed label C) =
@@ -801,13 +861,13 @@ theorem heatN_information (label : O → Pattern) (C : Configuration Pattern O) 
 theorem heatN_label₁ [DecidableEq O] (label : O → Pattern) (C : Configuration Pattern O) (ρ : PSubst)
     (o m₁ m₂ : O) : ((heatN ρ o m₁ m₂).result QN (embed label C)).label m₁ = psubst ρ leftPart := by
   show (if m₁ = m₁ then psubst ρ leftPart else _) = _
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 theorem heatN_label₂ [DecidableEq O] (label : O → Pattern) (C : Configuration Pattern O) (ρ : PSubst) (o : O)
     {m₁ m₂ : O}
     (madeDistinct : m₁ ≠ m₂) : ((heatN ρ o m₁ m₂).result QN (embed label C)).label m₂ = psubst ρ rightPart := by
   show (if m₂ = m₁ then _ else if m₂ = m₂ then psubst ρ rightPart else _) = _
-  rw [if_neg (Ne.symm madeDistinct), if_pos rfl]
+  rw [ite_eq_right (Ne.symm madeDistinct), ite_eq_left rfl]
 
 theorem psubst_par (σ : PSubst) (a b : Pattern) : psubst σ (par a b) = par (psubst σ a) (psubst σ b) := by
   simp only [par, pPar, psubst, psubstList_eq_map, List.map_cons, List.map_nil]
@@ -979,11 +1039,11 @@ theorem nameLaws_atLoc_left {a l q : Pattern} (h : NameLaws (atLoc a l) q) :
       rw [ReflNames.nameCanon_collection] at same
       cases same
 
-theorem heatChild_mem : heatChild ∈ located := Or.inl (Or.inr (Set.mem_insert_of_mem _ (Set.mem_insert _ _)))
+theorem heatChild_mem : heatChild ∈ located := ⟨_, heatChildOccurrence.2⟩
 
 /-- Heating at a child at the name frame: take `o`, read the token `p`, make `m₁` and `m₂`. -/
 def heatChildN (ρ : PSubst) (o p m₁ m₂ : O) : Firing O QNE located PUnit.unit :=
-  ⟨heatChild, heatChild_mem, PUnit.unit, ρ, ⟨[o], [p], [m₁, m₂]⟩, []⟩
+  ⟨heatChild, heatChildOccurrence, PUnit.unit, ρ, ⟨[o], [p], [m₁, m₂]⟩, []⟩
 
 theorem heatChildN_information (label : O → Pattern) (C : Configuration Pattern O) (ρ : PSubst) (o p m₁ m₂ : O) :
     (heatChildN ρ o p m₁ m₂).information QN (embed label C) =
@@ -1115,11 +1175,11 @@ theorem heatChild_reads_determinately [DecidableEq O] (label : O → Pattern) (C
   obtain ⟨readA, readB⟩ := nameLaws_pair_iff.mp pairRead
   have label₁ : ((heatChildN ρ o p m₁ m₂).result QN (embed label C)).label m₁ = psubst ρ (atLoc leftPart locL) := by
     show (if m₁ = m₁ then psubst ρ (atLoc leftPart locL) else _) = _
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
   have label₂ : ((heatChildN ρ o p m₁ m₂).result QN (embed label C)).label m₂ =
       psubst ρ (atLoc rightPart locL) := by
     show (if m₂ = m₁ then _ else if m₂ = m₂ then psubst ρ (atLoc rightPart locL) else _) = _
-    rw [if_neg (Ne.symm madeDistinct), if_pos rfl]
+    rw [ite_eq_right (Ne.symm madeDistinct), ite_eq_left rfl]
   rw [label₁, label₂]
   simp only [psubst_atLoc_any]
   exact ⟨(locatedFrame_name.atLoc_iff _ _ _ _).mpr ⟨left.trans readA, loc.trans locRead⟩,

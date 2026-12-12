@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.Correctness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.ModuleReading.Correctness
 
 /-!
 # Coalescing ground demands without forgetting the call
@@ -14,6 +16,8 @@ valid premise of the same concrete call. The selected call's tag is
 therefore retained. This is a fixed-relation, ground-cover profile;
 it does not assert correctness of symbolic open-call tabling.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

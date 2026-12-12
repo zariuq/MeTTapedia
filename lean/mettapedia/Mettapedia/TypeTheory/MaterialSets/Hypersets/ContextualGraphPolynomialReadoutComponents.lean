@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphPolynomialReadoutNodes
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphNaturalBodyEmbedding
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphPolynomialReadoutNodes
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphNaturalBodyEmbedding
 
 /-!
 # Actual body and component comparisons for polynomial readouts
@@ -8,6 +10,9 @@ All declared label and argument bodies are compared by the constructed
 node embeddings and exact child recovery. The two component embeddings
 of pairing preserve full future matching with their unwrapped values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

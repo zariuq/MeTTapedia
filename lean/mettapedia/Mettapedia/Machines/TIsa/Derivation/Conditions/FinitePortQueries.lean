@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.Rows
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.Rows
 
 /-!
 # Certified finite answers to decoded condition calls
@@ -7,6 +9,9 @@ The existing condition machine instantiates an argument list before reading the 
 finite table supplies a point only for an equal port and argument list. The certificate
 licenses every offered point; unlisted points have not been proved absent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

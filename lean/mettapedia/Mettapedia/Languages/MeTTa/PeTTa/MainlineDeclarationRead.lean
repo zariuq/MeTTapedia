@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineDeclarationAlternatives
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineRecursiveTypeCorrespondence
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineDeclarationAlternatives
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineRecursiveTypeCorrespondence
 
 /-!
 # Reading the authored assignments that feed PeTTa call planning
@@ -9,6 +11,8 @@ is private and is copied separately for each solution, as by `findall`.
 Neither reading nor copying presupposes an arrow. A stopped lookup is not
 permission to plan against a truncated set of declarations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

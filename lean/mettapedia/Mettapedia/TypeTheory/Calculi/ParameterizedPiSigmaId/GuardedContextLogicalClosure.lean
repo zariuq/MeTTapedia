@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedEnvironmentBindings
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.GuardedEnvironmentBindings
 
 /-!
 # Logical closure of guarded source continuations
@@ -8,6 +10,9 @@ input opens its original guarded source binder for a retained continuation.
 The continuation's result is independent of that input witness. Closed roots
 remain explicit, and no witness-selection operation is introduced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -65,7 +70,7 @@ theorem rebuild (context : GuardedContext P lex (carrier :: Γ)) :
   cases telescope
   rfl
 
-private def exposeGuard (front : List (HOL.Formula Const Γ))
+def exposeGuard (front : List (HOL.Formula Const Γ))
     (guard : HOL.Formula Const Γ) (tail : List (HOL.Formula Const Γ)) :
     HOL.ProofSyntax.HypothesisSubstitution (front ++ guard :: tail) (guard :: (front ++ tail)) :=
   HOL.ProofSyntax.HypothesisSubstitution.append front (guard :: tail) (guard :: (front ++ tail))

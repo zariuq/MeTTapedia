@@ -1,0 +1,93 @@
+--- a/src/term_universe.c
++++ b/src/term_universe.c
+@@ -7170,11 +7170,9 @@
+     return (uint32_t)bits;
+ }
+ 
+-/* The pointer table keeps, after its slots in the same allocation, a tag
+- * byte for each slot: the high byte of the hash of the atom an occupied
+- * slot names.  A probe compares tags before it decodes a slot's entry, so a
+- * lookup of an atom the table lacks costs a load or two a slot it passes,
+- * wherever the arenas placed the atoms. */
++/* The pointer table's control byte is zero exactly when its slot is empty.
++ * The other bytes summarize occupied slots' hashes. Probe the controls
++ * before loading ids, and check the exact pointer on a compatible tag. */
+ static inline uint8_t *term_universe_ptr_tags(const TermUniverse *universe) {
+     return universe->ptr_slots +
+            term_universe_slot_storage_width_bytes(universe) *
+@@ -7182,7 +7180,8 @@
+ }
+ 
+ static inline uint8_t term_universe_ptr_tag(uint32_t hash) {
+-    return (uint8_t)(hash >> 24);
++    uint8_t high = (uint8_t)(hash >> 24);
++    return high ? high : UINT8_MAX;
+ }
+ 
+ static bool term_universe_ptr_reserve(TermUniverse *universe,
+@@ -7269,12 +7268,13 @@
+     const uint8_t *tags = term_universe_ptr_tags(universe);
+     for (size_t probe = 0; probe <= universe->ptr_mask; probe++) {
+         size_t idx = ((size_t)h + probe) & universe->ptr_mask;
+-        uint64_t slot =
+-            term_universe_load_slot_value(universe, universe->ptr_slots, idx);
+-        if (slot == 0)
++        uint8_t control = tags[idx];
++        if (control == 0)
+             return CETTA_ATOM_ID_NONE;
+-        if (tags[idx] != tag)
++        if (control != tag)
+             continue;
++        uint64_t slot =
++            term_universe_load_slot_value(universe, universe->ptr_slots, idx);
+         AtomId id = slot - 1;
+         if (term_universe_decoded_atom_at_held(universe, id) == src)
+             return id;
+@@ -9349,6 +9349,7 @@
+     }
+     (void)term_universe_store_slot_value(format, universe->ptr_slots, hole,
+                                          0u);
++    term_universe_ptr_tags(universe)[hole] = 0u;
+     universe->ptr_used--;
+ }
+ 
+--- a/tests/test_term_universe_collection.c
++++ b/tests/test_term_universe_collection.c
+@@ -96,6 +96,26 @@
+     g_var_intern = NULL;
+ }
+ 
++static void check_pointer_controls(const TermUniverse *universe) {
++    if (!universe->ptr_slots) {
++        assert(universe->ptr_used == 0u);
++        return;
++    }
++    size_t count = universe->ptr_mask + 1u;
++    unsigned bits = term_universe_store_format_atom_id_width_bits(
++        term_universe_store_format(universe));
++    size_t width = cetta_atom_id_storage_width_bytes_from_bits(bits);
++    const uint8_t *controls = universe->ptr_slots + width * count;
++    size_t occupied = 0u;
++    for (size_t i = 0u; i < count; i++) {
++        AtomId slot = cetta_atom_id_storage_load_bits(
++            universe->ptr_slots + width * i, bits);
++        assert((controls[i] == 0u) == (slot == 0u));
++        occupied += slot != 0u;
++    }
++    assert(occupied == universe->ptr_used);
++}
++
+ /* The oracle: the entries a recursive walk from the roots reaches. */
+ static void oracle_reach(const TermUniverse *universe, AtomId id,
+                          bool *reached) {
+@@ -240,8 +260,10 @@
+             assert(terms[id]);
+         }
+ 
++        check_pointer_controls(&universe);
+         TermUniverseCollectionReport report;
+         assert(term_universe_collect(&universe, &report));
++        check_pointer_controls(&universe);
+         uint64_t expect_live = 0u;
+         for (size_t id = 0u; id < len; id++)
+             expect_live += reached[id];

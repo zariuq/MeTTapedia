@@ -1,4 +1,6 @@
-import Mettapedia.InformationTheory.SymmetryKeys.Graphs
+module
+
+public import Mettapedia.InformationTheory.SymmetryKeys.Graphs
 
 /-!
 # Colour-refinement keys are sound, and not complete
@@ -20,6 +22,9 @@ multiset of all its vertices' colours (`key`).
 * A positive control: a path and a triangle on three vertices differ after one round
   (`path_triangle_apart`).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.InformationTheory.SymmetryKeys
 

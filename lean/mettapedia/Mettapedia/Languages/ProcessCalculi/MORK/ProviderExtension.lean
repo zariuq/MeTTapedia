@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ForeignCapabilityLightcone
-import Mettapedia.GSLT.LanguageDef.OracleExtension
-import Mettapedia.Languages.ProcessCalculi.MORK.GSLTSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.ForeignCapabilityLightcone
+public import Mettapedia.GSLT.LanguageDef.OracleExtension
+public import Mettapedia.Languages.ProcessCalculi.MORK.GSLTSemantics
 
 /-!
 # Authored MM2 source and sink providers
@@ -18,6 +20,9 @@ may update the live space.  This is the semantic boundary needed by generated
 C or Rust plugin tables; it is not a host implementation stored in the
 language definition.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MORK.ProviderExtension
 
@@ -140,7 +145,7 @@ def providerAuthoringGSLT : DeclarationAuthoringGSLT ProviderDecl :=
 def providerDocumentGSLT : Mettapedia.GSLT.GSLT :=
   providerAuthoringGSLT.authoring.theory
 
-private def elaborateLibrary? (catalog : SemanticCatalog Fault)
+def elaborateLibrary? (catalog : SemanticCatalog Fault)
     (source : DeclarationDocument ProviderSyntax) :
     Option (AdmittedLibrary catalog) :=
   let declarations := providerCodec.elaborate source
@@ -149,7 +154,7 @@ private def elaborateLibrary? (catalog : SemanticCatalog Fault)
   else
     none
 
-private def quoteLibrary (catalog : SemanticCatalog Fault)
+def quoteLibrary (catalog : SemanticCatalog Fault)
     (library : AdmittedLibrary catalog) :
     DeclarationDocument ProviderSyntax :=
   providerCodec.quote library.1
@@ -185,7 +190,7 @@ def providerAbiLanguage : LanguageDef :=
   { LanguageDef.empty "mm2-provider-abi" with
     types := ["Atom", "Substitution", "Space", "Rows"] }
 
-private def providerOracleName (declaration : ProviderDecl) : String :=
+def providerOracleName (declaration : ProviderDecl) : String :=
   match declaration.role with
   | .source => "source/" ++ declaration.interface ++ "/" ++ declaration.semanticId
   | .sink => "sink/" ++ declaration.interface ++ "/" ++ declaration.semanticId
@@ -371,7 +376,7 @@ theorem returned_empty_ne_inert {Fault : Type} (original : Atom) :
 
 /-! ## The admitted support-core catalog -/
 
-private def sourceFactorFor (semanticId : String)
+def sourceFactorFor (semanticId : String)
     (arguments : List Atom) : Option SourceFactor :=
   match semanticId with
   | "support.snapshot-match.v1" =>
@@ -385,7 +390,7 @@ private def sourceFactorFor (semanticId : String)
         (.expression (.symbol "!=" :: arguments))
   | _ => none
 
-private def sinkFor (semanticId : String) (arguments : List Atom) : Option Sink :=
+def sinkFor (semanticId : String) (arguments : List Atom) : Option Sink :=
   match semanticId with
   | "support.add.v1" =>
       parseSupportedSink (.expression (.symbol "+" :: arguments))
@@ -397,7 +402,7 @@ private def sinkFor (semanticId : String) (arguments : List Atom) : Option Sink 
       parseSupportedSink (.expression (.symbol "tail" :: arguments))
   | _ => none
 
-private noncomputable def sourceContractFor (semanticId : String) (arity : Nat) :
+noncomputable def sourceContractFor (semanticId : String) (arity : Nat) :
     SourceContract String where
   arity := arity
   accepts := fun arguments =>
@@ -408,7 +413,7 @@ private noncomputable def sourceContractFor (semanticId : String) (arity : Nat) 
     | none => .ok []
     | some factor => .ok (matchSourceFactor substitution space factor)
 
-private noncomputable def sinkContractFor (semanticId : String) (arity : Nat) :
+noncomputable def sinkContractFor (semanticId : String) (arity : Nat) :
     SinkContract String where
   arity := arity
   accepts := fun arguments =>
@@ -464,7 +469,7 @@ retaining exactly which substitution/witness rows were produced. -/
 def SupportRowsRefine (native semantic : SourceRows) : Prop :=
   ∀ row, row ∈ native ↔ row ∈ semantic
 
-private def cSourceRun (semanticId : String) (substitution : Subst)
+def cSourceRun (semanticId : String) (substitution : Subst)
     (nativeSpace : List Atom) (arguments : List Atom) :
     Except String SourceRows :=
   match sourceFactorFor semanticId arguments with
@@ -544,7 +549,7 @@ theorem cSinkContractFor_refines
   exact congrArg Except.ok
     (cApplyMorkSinkBatch_toFinset rows nativeSpace [sink])
 
-private def cStageRow (_arguments : List Atom) (state : List Subst)
+def cStageRow (_arguments : List Atom) (state : List Subst)
     (row : Subst) : Except String (List Subst) :=
   .ok (state ++ [row])
 
@@ -560,7 +565,7 @@ private def cStageRow (_arguments : List Atom) (state : List Subst)
       congr 1
       simp [List.append_assoc]
 
-private def cSinkFinalize (semanticId : String) (arguments : List Atom)
+def cSinkFinalize (semanticId : String) (arguments : List Atom)
     (rows : List Subst) (nativeSpace : List Atom) :
     Except String (List Atom) :=
   match sinkFor semanticId arguments with

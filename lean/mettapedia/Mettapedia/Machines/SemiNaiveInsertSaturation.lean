@@ -1,4 +1,6 @@
-import Mettapedia.Machines.RecursiveInsertSaturation
+module
+
+public import Mettapedia.Machines.RecursiveInsertSaturation
 
 /-!
 # Delta-driven saturation on the shared Horn carrier
@@ -13,6 +15,8 @@ The finite ground universe and positive premises are admission conditions,
 not a proposed normal form for all source-language programs. Grounding and
 consumer-specific observation preservation are not inferred from this file.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

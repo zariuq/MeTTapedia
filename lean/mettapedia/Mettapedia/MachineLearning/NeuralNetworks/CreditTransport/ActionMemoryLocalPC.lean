@@ -1,10 +1,12 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.DirectionalTaskDescent
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.TransportedDirectionAlignment
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FiniteSolverSubstitution
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.SpecialFunctions.Artanh
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.Topology.MetricSpace.Contracting
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.DirectionalTaskDescent
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.TransportedDirectionAlignment
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FiniteSolverSubstitution
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.SpecialFunctions.Artanh
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Topology.MetricSpace.Contracting
 
 /-!
 # Local predictive coding for the routed action-memory reasoner
@@ -20,6 +22,8 @@ actually transported to the parameters.  Admission controls direction and
 scale and then delegates finite task descent to the existing directional
 upper-model theorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 namespace ActionMemoryLocalPC

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Elaboration
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Elaboration
 
 /-!
 # Tools for computing runs of MeTTa programs in the core
@@ -6,6 +8,8 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLan
 Names of the MeTTa key system, tuples at any context, how instantiation reads names, single steps,
 and how the answers of a configuration are read off.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

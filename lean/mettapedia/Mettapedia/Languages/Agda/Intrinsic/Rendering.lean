@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Intrinsic.Syntax
-import Mettapedia.OSLF.Syntax.BindingPatternRendering
+module
+
+public import Mettapedia.Languages.Agda.Intrinsic.Syntax
+public import Mettapedia.OSLF.Syntax.BindingPatternRendering
 
 /-!
 # Structural lowering to the generic execution carrier
@@ -9,6 +11,8 @@ below concerns the executor's actual pattern substitution, including open
 contexts and substitution beneath arbitrary binders. This is a syntax
 refinement, not a claim that an Agda source parser has been verified.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

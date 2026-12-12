@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Chaitin.ProgramInput
-import Mettapedia.Computability.KolmogorovComplexity.PrefixMass
+module
+
+public import Mettapedia.Languages.Chaitin.ProgramInput
+public import Mettapedia.Computability.KolmogorovComplexity.PrefixMass
 
 /-!
 # Length weight of actual completed Lisp programs
@@ -9,6 +11,8 @@ successful value and consumes its entire supplied input. The streaming
 semantics proves prefix-freeness; the existing Kraft development supplies
 the mass bound. No universality or computability of this mass is asserted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

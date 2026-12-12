@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.PredictiveBootstrap
-import Mettapedia.ProbabilityTheory.StochasticInference.AnytimeMixtures
+module
+
+public import Mettapedia.PLN.WorldModel.PredictiveBootstrap
+public import Mettapedia.ProbabilityTheory.StochasticInference.AnytimeMixtures
 
 /-!
 # Learning conditional partitions by bounded composition
@@ -9,6 +11,8 @@ Its prior is fixed before seeing the evidence. A separate ranking can
 learn which prefixes to visit from other tasks. The visited leaves
 determine the amount of posterior mass still unaccounted for.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
 
 /-!
 # Renaming names: the step is equivariant
@@ -83,6 +85,8 @@ unknowns among themselves is an automorphism too (`unknownsAutomorphism`), and r
   exchanged together is admitted at the renamed request (`answer_admitted_renamed`).
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.NameRenaming
@@ -116,9 +120,9 @@ theorem renameCheck_count (ρ : T → T) (pattern : T) (number : ℕ) :
     Check.map ρ (.count pattern number) = .count (ρ pattern) number :=
   rfl
 
-/-- **A program with its names renamed**: its rules, renamed. -/
+/-- **A program with its names renamed**: its sites, each holding its rule renamed. -/
 def renameProgram (ρ : T → T) (P : Program (Terms T)) : Program (Terms T) :=
-  renameRule ρ '' P
+  ⟨P.Site, fun i => renameRule ρ (P.rule i)⟩
 
 /-- **A state with its names renamed**: its knowledge and its labels renamed; the frame and the present
 occurrences stay. -/
@@ -129,7 +133,7 @@ def renameState (ρ : T → T) (s : State (Terms T) O) : State (Terms T) O :=
 extension; the renamed opening; the same selection and collect claims. -/
 def renameFiring {A : SubstitutionAction T S} (ρ : T → T) (ρS : S → S) {P : Program (Terms T)}
     {a : PUnit.{1}} (f : Firing O (ext A) P a) : Firing O (ext A) (renameProgram ρ P) a :=
-  ⟨renameRule ρ f.rule, Set.mem_image_of_mem (renameRule ρ) f.member, f.ext, ρS f.opening,
+  ⟨renameRule ρ f.rule, ⟨f.site, congrArg (renameRule ρ) f.rule_site⟩, f.ext, ρS f.opening,
     f.selection, f.seen⟩
 
 theorem check_map_map (f g : T → T) :
@@ -490,10 +494,9 @@ theorem result_renameFiring [DecidableEq O] {P : Program (Terms T)} {s : State (
 theorem exists_renameFiring {P : Program (Terms T)} {a : PUnit.{1}}
     (g : Firing O (ext A) (renameProgram ρ.term P) a) :
     ∃ f : Firing O (ext A) P a, renameFiring ρ.term ρ.subst f = g := by
-  obtain ⟨rule, member, extension, opening, selection, seen⟩ := g
-  obtain ⟨original, inside, rfl⟩ := member
-  exact ⟨⟨original, inside, extension, ρ.subst.symm opening, selection, seen⟩, by
-    simp only [renameFiring, Equiv.apply_symm_apply]⟩
+  obtain ⟨rule, ⟨i, rfl⟩, extension, opening, selection, seen⟩ := g
+  exact ⟨⟨P.rule i, ⟨i, rfl⟩, extension, ρ.subst.symm opening, selection, seen⟩, by
+    simp only [renameFiring, Equiv.apply_symm_apply]; rfl⟩
 
 theorem renameState_symm (s : State (Terms T) O) :
     renameState ρ.term.symm (renameState ρ.term s) = s := by
@@ -610,13 +613,8 @@ theorem outcomes_rename (s : State (Terms T) O) :
 /-- A renaming that fixes every rule of a program fixes the program. -/
 theorem renameProgram_eq_of_fixed (fixed : ∀ r ∈ P, renameRule ρ.term r = r) :
     renameProgram ρ.term P = P := by
-  ext r
-  constructor
-  · rintro ⟨r', inside, rfl⟩
-    rw [fixed r' inside]
-    exact inside
-  · intro inside
-    exact ⟨r, inside, fixed r inside⟩
+  obtain ⟨Site, rule⟩ := P
+  exact congrArg (Program.mk Site) (funext fun i => fixed (rule i) ⟨i, rfl⟩)
 
 /-- **Renaming a state under a program whose rules it fixes**: the reachable states of the renamed state
 are the renamed reachable states, for the same program. -/
@@ -1057,7 +1055,7 @@ def consumeOnly : Program (Terms (Term atoms)) := {consume}
 
 /-- Take the token at identity `0`, make identity `1`. -/
 def consumeOnlyFiring : Firing ℕ (ext action) consumeOnly PUnit.unit :=
-  ⟨consume, Set.mem_singleton consume, PUnit.unit, Subst.id atoms, ⟨[0], [], [1]⟩, []⟩
+  ⟨consume, Program.singletonOccurrence _, PUnit.unit, Subst.id atoms, ⟨[0], [], [1]⟩, []⟩
 
 theorem consumeOnly_information :
     consumeOnlyFiring.information (frames action) tokenState = [(c 1, c 1)] :=
@@ -1087,7 +1085,7 @@ theorem consumeOnly_terminal (v : State (Terms (Term atoms)) ℕ) :
     ¬ Succ (step (frames action) ℕ (ext action) consumeOnly).toStep
       (consumeOnlyFiring.result (frames action) tokenState) v := by
   rintro ⟨⟨rule, member, extension, opening, ⟨taken, read, made⟩, seen⟩, admitted, -⟩
-  have same : rule = consume := member
+  have same : rule = consume := member.2.symm
   subst same
   obtain ⟨⟨-, -, -, takeLength, -, -, -⟩, enabled, ⟨_, σ, solved⟩, -⟩ := admitted
   have one : taken.length = 1 := takeLength.symm
@@ -1222,7 +1220,7 @@ def zeroRow : State (Terms (Term atoms)) ℕ := ⟨PUnit.unit, [], {0}, fun _ =>
 
 /-- Take the row `0` for the pattern `1`. -/
 def takeFiring : Firing ℕ (ext collapsing) {takeOne} PUnit.unit :=
-  ⟨takeOne, Set.mem_singleton takeOne, PUnit.unit, Subst.id atoms, ⟨[0], [], []⟩, []⟩
+  ⟨takeOne, Program.singletonOccurrence _, PUnit.unit, Subst.id atoms, ⟨[0], [], []⟩, []⟩
 
 theorem takeFiring_information :
     takeFiring.information (frames collapsing) zeroRow = [(c 1, c 0)] :=
@@ -1322,7 +1320,7 @@ def sevenRow : State (Terms (Term atoms)) ℕ := ⟨PUnit.unit, [], {0}, fun _ =
 
 /-- Read the row `7` for the pattern `x`. -/
 def readFiring : Firing ℕ (ext action) {readAny} PUnit.unit :=
-  ⟨readAny, Set.mem_singleton readAny, PUnit.unit, Subst.id atoms, ⟨[], [0], []⟩, []⟩
+  ⟨readAny, Program.singletonOccurrence _, PUnit.unit, Subst.id atoms, ⟨[], [0], []⟩, []⟩
 
 theorem readFiring_information :
     readFiring.information (frames action) sevenRow = [(x, c 7)] :=

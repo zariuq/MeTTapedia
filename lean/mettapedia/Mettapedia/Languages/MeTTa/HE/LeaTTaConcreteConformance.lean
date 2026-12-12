@@ -1,6 +1,15 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaQueryObservationalAnchor
-import Mettapedia.Languages.MeTTa.HE.EvalSpec
-import Mettapedia.Languages.MeTTa.HE.Conformance
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaQueryObservationalAnchor
+public import Mettapedia.Languages.MeTTa.HE.EvalSpec
+public import Mettapedia.Languages.MeTTa.HE.Conformance
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
+import all MettaHyperonFull.Core.Substitution
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -346,7 +355,7 @@ counterexample rather than silently pretending the exact simulation theorem is
 already within reach.
 -/
 
-private def freshRhsBoundarySpace : Space :=
+def freshRhsBoundarySpace : Space :=
   Space.ofList [.expression [.symbol "=", .expression [.symbol "q"], .var "z"]]
 
 private theorem queryEquations_freshRhsBoundary :
@@ -374,10 +383,10 @@ private theorem freshRhsBoundary_empty_applyFull_z0 :
   rw [Bindings.applyFull_no_equalities (b := Bindings.empty) rfl]
   rfl
 
-private def freshRhsBoundaryQueryAtom : Metta.Atom :=
+def freshRhsBoundaryQueryAtom : Metta.Atom :=
   encodeModelAtom (.expression [.symbol "q"])
 
-private def freshRhsBoundaryQueryRule : Metta.Atom × Metta.Atom :=
+def freshRhsBoundaryQueryRule : Metta.Atom × Metta.Atom :=
   (encodeModelAtom (.expression [.symbol "q"]), encodeModelAtom (.var "z"))
 
 /-- At the exact counter-sensitive work-item layer targeted by
@@ -2477,7 +2486,7 @@ theorem freshRhsBoundary_leattaEquationMettaCallStep_counter5
         exact EvalAtom.type_pass (.var "z#0") Atom.undefinedType Bindings.empty
           rfl (Or.inr (Or.inr rfl)))
 
-private def groundObservedCallSpace : Space :=
+def groundObservedCallSpace : Space :=
   Space.ofList
     [.expression
       [.symbol "=", .expression [.symbol "foo"], .symbol "bar"]]
@@ -2607,14 +2616,14 @@ def unaryIdentitySpace (head var : String) : Space :=
 def unaryIdentityBindings (var value : String) : Bindings :=
   Bindings.empty.assign (unaryIdentityFresh0 var) (.symbol value)
 
-private def unaryIdentityQueryAtom (head value : String) : Metta.Atom :=
+def unaryIdentityQueryAtom (head value : String) : Metta.Atom :=
   encodeModelAtom (.expression [.symbol head, .symbol value])
 
-private def unaryIdentityQueryRule (head var : String) : Metta.Atom × Metta.Atom :=
+def unaryIdentityQueryRule (head var : String) : Metta.Atom × Metta.Atom :=
   (encodeModelAtom (.expression [.symbol head, .var var]),
     encodeModelAtom (.var var))
 
-private def unaryIdentityLeaBindings (var value : String) : Metta.Bindings :=
+def unaryIdentityLeaBindings (var value : String) : Metta.Bindings :=
   [Metta.BindingRel.val (unaryIdentityFresh0 var) (Metta.Atom.sym value)]
 
 @[simp] private theorem toString_string_self (s : String) :
@@ -3133,12 +3142,12 @@ theorem unaryIdentity_leattaEquationMettaCallStep_counter0_sound
       (unaryIdentity_leattaEquationMettaCallStep_counter0
         head var value h_not_special h_not_error h_recurse)
 
-private def nonGroundAssignmentSpace : Space :=
+def nonGroundAssignmentSpace : Space :=
   Space.ofList
     [.expression
       [.symbol "=", .expression [.symbol "id", .var "x"], .var "x"]]
 
-private def nonGroundAssignmentBindings : Bindings :=
+def nonGroundAssignmentBindings : Bindings :=
   Bindings.empty.assign "x#0" (.symbol "a")
 
 private def nonGroundAssignmentQueryAtom : Metta.Atom :=
@@ -3534,7 +3543,7 @@ the repaired visible-avoid HE query interface preserves the equality information
 but the instantiated-item shortcut below cannot transport it on its own.
 -/
 
-private def chainResolveBoundarySpace : Space :=
+def chainResolveBoundarySpace : Space :=
   Space.ofList
     [.expression
       [.symbol "=",
@@ -3545,7 +3554,7 @@ private def chainResolveBoundaryQueryBindings : Bindings :=
   { assignments := [("y#1", .symbol "a")]
   , equalities := [("y#1", "x#0")] }
 
-private def chainResolveBoundaryVisibleQueryBindings : Bindings :=
+def chainResolveBoundaryVisibleQueryBindings : Bindings :=
   { assignments := [("y#2", .symbol "a")]
   , equalities := [("y#1", "x#0")] }
 
@@ -3607,10 +3616,10 @@ theorem equation_match_chainResolveBoundary_step :
       .var "y#1" := by decide
   simpa only [preserved] using hstep
 
-private def chainResolveBoundaryQueryAtom : Metta.Atom :=
+def chainResolveBoundaryQueryAtom : Metta.Atom :=
   encodeModelAtom (.expression [.symbol "f", .var "y#1", .symbol "a"])
 
-private def chainResolveBoundaryQueryRule : Metta.Atom × Metta.Atom :=
+def chainResolveBoundaryQueryRule : Metta.Atom × Metta.Atom :=
   (encodeModelAtom (.expression [.symbol "f", .var "x", .var "y"]),
     encodeModelAtom (.var "x"))
 
@@ -5730,3 +5739,5 @@ theorem heFuelEvaluatorEngine_has_no_historical_bridge :
   all_goals simp_all [invocation, value, Space.empty, GroundedDispatch.none, isErrorAtom]
 
 end Mettapedia.Languages.MeTTa.HE.Conformance
+
+end

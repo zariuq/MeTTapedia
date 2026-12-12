@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.DependentSum
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.KuratowskiPair
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.DependentSum
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.KuratowskiPair
 
 /-!
 # Membership evidence of hypersets
@@ -32,6 +34,8 @@ Dependent replacement over an arbitrary family takes a `Presentation` of the hyp
 graphs; `Presentation.choice` supplies one through `Classical.choice`. Everything else here is
 choice-free.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

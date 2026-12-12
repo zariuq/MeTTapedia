@@ -1,5 +1,36 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationReplay
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationReplay
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationControls
+
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationReplay
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ComputationControls
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Original ordinals and malformed replay submissions
@@ -66,7 +97,7 @@ theorem code_origins_differ : first.code ≠ copied.code := by
   have impossible : (7 : Nat) = 21 := congrArg row equal
   omega
 
-theorem native_effects_agree : first.instruction.compile q 1 = copied.instruction.compile q 1 := rfl
+theorem native_effects_agree : first.instruction.compile q 1 = copied.instruction.compile q 1 := by rfl
 
 theorem original_row_admitted :
     (DependentFull.step setting.levels Nat).Admits (first.instruction.compile q 1) :=
@@ -76,3 +107,5 @@ end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Co
 
 #print axioms Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.ComputationReplay.Controls.code_origins_differ
 #print axioms Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.ComputationReplay.Controls.native_effects_agree
+
+end

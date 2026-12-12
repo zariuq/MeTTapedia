@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredSemantics
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredSemantics
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation
 /-!
 # The maintained pi-to-rho source fragment in the authored GSLT
 
@@ -10,6 +12,9 @@ for this source comparison; the rho compiler retains its separate safety
 hypotheses. This is a forward interpretation, not a reflection theorem for
 arbitrary authored steps or arbitrary rho schedules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance

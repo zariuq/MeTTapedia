@@ -1,5 +1,7 @@
-import Mettapedia.Logic.BDD.ADTranslation
-import Mettapedia.Logic.BDD.FirstOrderProbMeTTaBridge
+module
+
+public import Mettapedia.Logic.BDD.ADTranslation
+public import Mettapedia.Logic.BDD.FirstOrderProbMeTTaBridge
 
 /-!
 # First-Order Annotated Disjunctions via Grounding
@@ -17,6 +19,8 @@ Negative example:
 
 0 sorry.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.BDDCore
 

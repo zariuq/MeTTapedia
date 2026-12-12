@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Query
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Query
 
 /-!
 # Template scope: the query corpus
@@ -23,6 +25,8 @@ unbound.
 Each row is a probe that was also run on HE, PeTTa and the draft; the HE
 answer is quoted in the theorem's documentation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope.QueryCorpus
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.StructuredC
-import Mettapedia.GSLT.LanguageDef.StructuredCBuilder
+module
+
+public import Mettapedia.GSLT.LanguageDef.StructuredC
+public import Mettapedia.GSLT.LanguageDef.StructuredCBuilder
 
 /-!
 # Structural runtime relations for the flat StructuredC expression fragment
@@ -15,6 +17,9 @@ carriers fail closed instead of receiving an invented meaning.  Lowerings that
 use this runtime must separately prove that their generated expressions stay
 inside the admitted flat fragment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -162,7 +167,7 @@ def selectCase? (value defaultBranch : Pattern) : Pattern → Option Pattern
       else selectCase? value defaultBranch rest
   | _ => none
 
-private def evaluationRows (handler : ExternalHandler) :
+def evaluationRows (handler : ExternalHandler) :
     List Pattern → List (List Pattern)
   | expression :: environment :: receipt :: _ =>
       match evaluate? handler expression environment receipt with
@@ -175,21 +180,21 @@ private def evaluationRows (handler : ExternalHandler) :
       | none => []
   | _ => []
 
-private def storageRows : List Pattern → List (List Pattern)
+def storageRows : List Pattern → List (List Pattern)
   | environment :: slot :: value :: _ =>
       match store? environment slot value with
       | some next => [[environment, slot, value, next]]
       | none => []
   | _ => []
 
-private def branchRows : List Pattern → List (List Pattern)
+def branchRows : List Pattern → List (List Pattern)
   | value :: thenBranch :: elseBranch :: _ =>
       match selectBranch? value thenBranch elseBranch with
       | some selected => [[value, thenBranch, elseBranch, selected]]
       | none => []
   | _ => []
 
-private def caseRows : List Pattern → List (List Pattern)
+def caseRows : List Pattern → List (List Pattern)
   | authoredCases :: defaultBranch :: value :: _ =>
       match selectCase? value defaultBranch authoredCases with
       | some selected =>

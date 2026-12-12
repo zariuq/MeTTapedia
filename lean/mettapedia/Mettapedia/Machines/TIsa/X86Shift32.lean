@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86Shift
-import Mettapedia.Machines.TIsa.X86DataStore
+module
+
+public import Mettapedia.Machines.TIsa.X86Shift
+public import Mettapedia.Machines.TIsa.X86DataStore
 
 /-!
 # Original dword shift results and register forms
@@ -8,6 +10,9 @@ The three original 32-bit primitives compute Shift.evaluate. Register
 instruction contracts retain the hardware count mask and zero extension.
 The effective REX byte is zero for low registers, matching omitted prefixes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86Shift32

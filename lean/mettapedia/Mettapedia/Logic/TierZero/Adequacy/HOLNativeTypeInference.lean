@@ -1,9 +1,14 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceIngress
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTypeSubstitution
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceIngress
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTypeSubstitution
 
 /-! INST_TYPE computes the new rooted sequent in the graph and preserves its
 existing axiom authority. Several old hypotheses may become one after type
 instantiation. Their mathematical image is taken extensionally. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeInference
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight

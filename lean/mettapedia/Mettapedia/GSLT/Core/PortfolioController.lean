@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.AgeProtectedSchedule
-import Mettapedia.GSLT.Core.DemandExecution
+module
+
+public import Mettapedia.GSLT.Core.AgeProtectedSchedule
+public import Mettapedia.GSLT.Core.DemandExecution
 
 /-!
 # Independent queue views inside a resumable controller
@@ -9,6 +11,8 @@ cursor.  Its operational projection is proved step by step.  In particular,
 priority sorting never rewrites the age queue, and demand resumption retains
 the whole portfolio rather than reconstructing age from the latest sort.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

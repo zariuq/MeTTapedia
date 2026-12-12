@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Uniform.CompiledGSLT
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ElaboratedRows
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.CompiledGSLT
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ElaboratedRows
 
 /-! # Operational correspondence on the elaborator's own presentation
 
@@ -7,6 +9,9 @@ The module reader certifies its loaded value and its reduced core as
 optional views. When the source stores declarations in the core’s canonical
 form, the explicit binding-declaration attachment can be removed.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.ElaboratedOperationalCorrespondence
 
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef TypeExpr)

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalContextualConversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateInterpreter
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalContextualConversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateInterpreter
 
 /-!
 # Retained equality readings for incoming annotated derivations
@@ -9,6 +11,9 @@ HOL proof at one simple carrier. Composition computes carrier and midpoint
 agreement from reading coherence. The constructors use the existing primitive
 beta proof, natural row proofs and contextual congruence programs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

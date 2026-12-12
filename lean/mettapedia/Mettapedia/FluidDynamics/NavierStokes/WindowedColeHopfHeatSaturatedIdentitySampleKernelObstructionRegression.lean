@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedIdentitySampleKernelObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedIdentitySampleKernelObstruction
 
 /-!
 # Regression Tests for Componentwise Saturated Identity-Sample Obstruction
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

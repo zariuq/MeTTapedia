@@ -1,7 +1,12 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightLicensedGenesis
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ExactRequestExecution
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightLicensedGenesis
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ExactRequestExecution
 
 /-! # Constructive actual firings for rooted-license request activations -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

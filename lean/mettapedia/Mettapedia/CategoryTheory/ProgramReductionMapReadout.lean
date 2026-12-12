@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.ProgramReductionFunctorComparison
+module
+
+public import Mettapedia.CategoryTheory.ProgramReductionFunctorComparison
 
 /-!
 # Complete program and event readouts of compatible map comparisons
@@ -7,6 +9,8 @@ Each readout transports the complete supplied section through the actual
 context comparison. Naturality and the program square determine program
 readouts; the earned event square determines event readouts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

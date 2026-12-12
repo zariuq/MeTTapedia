@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalRows
-import Mettapedia.OSLF.Syntax.ContextualFiniteSupport
-import Mettapedia.OSLF.Syntax.ContextualReindexSupport
-import Mettapedia.OSLF.Syntax.ContextualSupportSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalRows
+public import Mettapedia.OSLF.Syntax.ContextualFiniteSupport
+public import Mettapedia.OSLF.Syntax.ContextualReindexSupport
+public import Mettapedia.OSLF.Syntax.ContextualSupportSubstitution
 
 /-!
 # Dense frames for contextual stored rows
@@ -11,6 +13,9 @@ frame. An open view borrows the code and supplies a scope. A private slot
 has identity (scope, slot), while a capture names its existing declaration.
 The same opening assignment is used for the value and all equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -23,8 +28,8 @@ open Mettapedia.Logic.LP (ScopedVar)
 variable {S : Signature} {Local Shared : Type}
   (locals : Local → MetaArity S) (captures : Shared → MetaArity S)
 
-private abbrev source := ContextualSelectionViews.source locals captures
-private abbrev target := ContextualSelectionViews.target locals captures
+abbrev source := ContextualSelectionViews.source locals captures
+abbrev target := ContextualSelectionViews.target locals captures
 
 /-! ## Private renaming at a fixed use -/
 
@@ -69,7 +74,7 @@ structure Code (Γ : Ctx S) (sort : S.Srt) where
   value : Term (signature S (declaration locals captures names)) Γ sort
   equations : ContextualResidual.Problem (declaration locals captures names)
 
-private def equationSupport {V : Type} {family : V → MetaArity S} :
+def equationSupport {V : Type} {family : V → MetaArity S} :
     ContextualResidual.Problem family → List V
   | [] => []
   | (left, right) :: rest =>
@@ -79,7 +84,7 @@ section Compile
 
 variable [DecidableEq Local] [DecidableEq Shared]
 
-private def compileEquations (names : List (Local ⊕ Shared)) :
+def compileEquations (names : List (Local ⊕ Shared)) :
     (problem : ContextualResidual.Problem (source locals captures)) →
     (∀ name ∈ equationSupport problem, name ∈ names) →
     ContextualResidual.Problem (declaration locals captures names)
@@ -151,7 +156,7 @@ variable {locals captures} {Γ : Ctx S} {sort : S.Srt}
 abbrev Code.Opened (code : Code locals captures Γ sort) :=
   ContextualFreshening.scopedDeclarations (declaration locals captures code.names) captures
 
-private def slotImage (code : Code locals captures Γ sort) (scope : Nat)
+def slotImage (code : Code locals captures Γ sort) (scope : Nat)
     (slot : Fin code.names.length) :
     (origin : Local ⊕ Shared) → code.names[slot] = origin →
       Term (signature S code.Opened) ((source locals captures) origin).1 ((source locals captures) origin).2
@@ -177,7 +182,7 @@ theorem Code.frame_eq_of_captures_only (code : Code locals captures Γ sort) (fi
     rfl
   exact independent _ rfl (captured slot)
 
-private def openedIdentity {width : Nat} (scope : Nat) (slot : Fin width) :
+def openedIdentity {width : Nat} (scope : Nat) (slot : Fin width) :
     Local ⊕ Shared → ScopedVar (Fin width) ⊕ Shared
   | .inl _ => .inl (ScopedVar.at scope slot)
   | .inr name => .inr name
@@ -186,7 +191,7 @@ def Code.identityAt (code : Code locals captures Γ sort) (scope : Nat)
     (slot : Fin code.names.length) : ScopedVar (Fin code.names.length) ⊕ Shared :=
   openedIdentity scope slot code.names[slot]
 
-private theorem slotImage_support (code : Code locals captures Γ sort) (scope : Nat)
+theorem slotImage_support (code : Code locals captures Γ sort) (scope : Nat)
     (slot : Fin code.names.length) (origin : Local ⊕ Shared) (located : code.names[slot] = origin) :
     support (slotImage code scope slot origin located) = [openedIdentity scope slot origin] := by
   cases origin with

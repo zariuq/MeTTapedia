@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingSubstitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingSubstitution
 
 /-!
 # A well-located block receiving an assignment
@@ -20,6 +22,9 @@ input's place (`WellLocated.instantiate`).
 - L. Gregory Meredith and Matthias Radestock, "Namespace Logic: A Logic for a Reflective
   Higher-Order Calculus", *ENTCS* 141(5):49–67 (2005).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -332,7 +337,7 @@ theorem messageOf_typed {free : FreeTypeContext} {bound : List TypeExpr} {compon
           simp only [messageOf] at isMessageOf
           split_ifs at isMessageOf with isOutput
           rw [Option.some.injEq] at isMessageOf; subst isMessageOf
-          rcases (pair_inv typed).2 with ⟨_, _, listed, -, -⟩ | ⟨_, listed, messageTyped⟩
+          rcases (pair_inv typed).2 with ⟨_, _, _, listed, -, -⟩ | ⟨_, listed, messageTyped⟩
           · exact absurd isOutput (not_output_of_input (by
               simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at listed
               rcases listed with ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> simp [inputs]))
@@ -526,7 +531,7 @@ theorem WellLocated.substituteOuter {isLoc : Pattern → Prop} {place : Pattern}
             simp only [substitute, Pattern.lambda.injEq] at hSec; obtain ⟨rfl, rfl⟩ := hSec
             obtain ⟨_, bodyTyped⟩ : ∃ sort : String, HasType locatedCalc free
                 (.base sort :: (List.replicate count nameType ++ bound)) oBody procType := by
-              rcases (pair_inv (typed _ inC)).2 with ⟨sort, _, -, same, typed'⟩ | ⟨_, listed', -⟩
+              rcases (pair_inv (typed _ inC)).2 with ⟨sort, _, _, -, same, typed'⟩ | ⟨_, listed', -⟩
               · obtain ⟨-, rfl⟩ := Pattern.lambda.inj same; exact ⟨sort, typed'⟩
               · exact absurd listed (not_input_of_output (by
                   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at listed'

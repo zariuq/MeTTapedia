@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventCategory
-import Mathlib.Combinatorics.Quiver.Subquiver
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventCategory
+public import Mathlib.Combinatorics.Quiver.Subquiver
 
 /-!
 # Prepared event proposals and the fixed admission subquiver
@@ -8,6 +10,8 @@ A prepared edge retains the complete candidate and endpoint without a success
 permission. The admitted subquiver is isomorphic, on its actual packets, to the
 existing admitted-event quiver. Forgetting permission creates no success receipt.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -41,7 +45,8 @@ def Event.preparedEvent {source target : State} (event : effect.Event allow sour
     effect.PreparedEvent source target := ⟨event.firing, event.prepared, event.target_eq⟩
 
 def admittedSubquiver : WideSubquiver effect.PreparedObject :=
-  fun _ _ event => allow event.firing event.prepared
+  fun source target =>
+    { event : effect.PreparedEvent source target | allow event.firing event.prepared }
 
 def admitGenerators : admittedSubquiver effect allow ⥤q effect.EventObject allow where
   obj state := state

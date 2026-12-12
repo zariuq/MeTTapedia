@@ -1,11 +1,15 @@
-import Mettapedia.Computability.PNP.CruxSynthesisRegressionKpolyBridgeExamplesData
-import Mettapedia.Computability.PNP.CruxKpolyActualLocalRecoveryPayload
+module
+
+public import Mettapedia.Computability.PNP.CruxSynthesisRegressionKpolyBridgeExamplesData
+public import Mettapedia.Computability.PNP.CruxKpolyActualLocalRecoveryPayload
 
 /-!
 # Kpoly bridge example payload-card anchors
 
 Regression anchors showing payload predictor-card and finite-probe obstructions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

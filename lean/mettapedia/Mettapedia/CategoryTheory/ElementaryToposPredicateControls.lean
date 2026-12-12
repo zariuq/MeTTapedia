@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.MonoArrowPredicateEquivalence
-import Mettapedia.CategoryTheory.TypeSubobjectClassifier
-import Mathlib.CategoryTheory.Limits.Types.Limits
-import Mathlib.CategoryTheory.Monoidal.Closed.Types
+module
+
+public import Mettapedia.CategoryTheory.MonoArrowPredicateEquivalence
+public import Mettapedia.CategoryTheory.TypeSubobjectClassifier
+public import Mathlib.CategoryTheory.Limits.Types.Limits
+public import Mathlib.CategoryTheory.Monoidal.Closed.Types
 
 /-!
 # Complete dependent witnesses in the elementary predicate doctrine
@@ -12,6 +14,8 @@ the supplied finite coordinate. The based total equivalence reconstructs
 that complete map. The identity map cannot enter the same proper display,
 because its zero coordinate violates the guard.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

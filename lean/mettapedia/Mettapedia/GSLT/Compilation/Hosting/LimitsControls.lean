@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Limits.Decision
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Limits.Decision
 
 /-!
 # Each hypothesis of the decision theorem is needed
@@ -39,6 +41,9 @@ decidable on codes, so by the theorem it fails the fifth. Every source is the ha
 of `Limits.decidable_of_strict` needed. `markHosting` and `searchHosting` are not strict: `related` and `potential`
 are needed only because of silent steps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

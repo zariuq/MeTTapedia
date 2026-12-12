@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnSourceActive
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnSourceActive
 
 /-!
 # Owned source handlers preserve pending typed-caller returns
@@ -9,6 +11,9 @@ refinement protects a suspended outer return when typed prefix calls are active.
 This module composes those facts through the actual owned dispatcher. It proves
 retained-state preservation, not a publication or native execution theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

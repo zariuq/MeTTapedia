@@ -1,10 +1,14 @@
-import Mettapedia.Languages.OCaml.TreeValue
-import Mettapedia.Languages.OCaml.ExpressionGraph
-import Mettapedia.Languages.OCaml.ValueShape
+module
+
+public import Mettapedia.Languages.OCaml.TreeValue
+public import Mettapedia.Languages.OCaml.ExpressionGraph
+public import Mettapedia.Languages.OCaml.ValueShape
 
 /-! Relating unallocated tree values to indexed values. Function closures
 carry an independent instruction-graph reading and related captures; their
 addresses are never inferred from a primitive operand view. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

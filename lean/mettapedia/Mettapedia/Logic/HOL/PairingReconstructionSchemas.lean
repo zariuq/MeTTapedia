@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.PairingReconstruction
+module
+
+public import Mettapedia.Logic.HOL.PairingReconstruction
 
 /-!
 # Uniform membership schemas for abstract pairing operations
@@ -7,6 +9,9 @@ Both operation terms remain explicit parameters. Membership specialization
 and ordered-field recovery produce retained proofs under the supplied schema;
 the schema must subsequently be proved and discharged for each representation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -65,14 +70,14 @@ theorem membershipStatement_form : weakenCtx Γ (membershipStatement membership 
   rw [← reading]
   simp only [membershipStatement, HOL.rename, rename_member, rename_pair, Rename.lift]
 
-private theorem substVariables {type : Ty Base} (term : Term Const Γ type) :
+theorem substVariables {type : Ty Base} (term : Term Const Γ type) :
     HOL.subst (fun {_} index => Term.var index) term = term := subst_id term
 
-private theorem substSuccessors {type added : Ty Base} (term : Term Const Γ type) :
+theorem substSuccessors {type added : Ty Base} (term : Term Const Γ type) :
     HOL.subst (fun {_} index => Term.var (Var.vs (σ := added) index)) term =
       HOL.rename Rename.weaken term := subst_ofRename Rename.weaken term
 
-private theorem substituteWeak {type added : Ty Base}
+theorem substituteWeak {type added : Ty Base}
     (point : Term Const Γ added) (term : Term Const Γ type) :
     HOL.subst (Subst.single point) (HOL.rename Rename.weaken term) = term := instantiate_weaken point term
 

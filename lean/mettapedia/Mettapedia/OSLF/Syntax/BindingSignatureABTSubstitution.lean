@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingSignatureABT
+module
+
+public import Mettapedia.OSLF.Syntax.BindingSignatureABT
 
 /-!
 # The common graft implements intrinsic contextual application
@@ -8,6 +10,8 @@ Consequently the existing physical graft, with its executable scope and
 arity checks, returns exactly the lowered intrinsic application. The proof
 retains every binding prefix and permits arbitrary argument terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

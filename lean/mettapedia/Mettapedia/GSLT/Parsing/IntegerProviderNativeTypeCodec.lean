@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.Parsing.SourceIntegerProviderNativeType
+module
+
+public import Mettapedia.GSLT.Parsing.SourceIntegerProviderNativeType
+import Std.Data.String.ToNat
+import all Init.Data.Repr
+import all Init.Data.String.Basic
 
 /-!
 # Structured export of inferred integer-provider completion types
@@ -17,6 +22,9 @@ Source binding is exact semantic S-expression syntax, not original whitespace
 or comment bytes. The embedded sources are compile-time input, not a runtime
 rule table.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.IntegerProviderNativeTypeCodec
 
@@ -53,7 +61,7 @@ def encodeInfo (info : BinaryTypeInfo) : SExpr :=
   .list [.atom "binary-integer-completion-v1", .atom (toString info.occurrence),
     .atom info.relation, encodePolarity info.notLess, encodeSuccessor info.successor]
 
-private def decodeInfoRaw : SExpr → Option BinaryTypeInfo
+def decodeInfoRaw : SExpr → Option BinaryTypeInfo
   | .list [.atom "binary-integer-completion-v1", .atom occurrence, .atom relation,
       polarity, successor] => do
       return ⟨← occurrence.toNat?, relation, ← decodePolarity polarity, ← decodeSuccessor successor⟩
@@ -95,7 +103,7 @@ def encodePacket (packet : Packet) : SExpr :=
     .list (.atom "source-composition" :: packet.sourceSyntax),
     .list (.atom "types" :: packet.types.map encodeInfo)]
 
-private def decodePacketRaw : SExpr → Option Packet
+def decodePacketRaw : SExpr → Option Packet
   | .list [.atom "integer-provider-native-types-v1",
       .list (.atom "source-composition" :: sources), .list (.atom "types" :: rows)] => do
       return ⟨sources, ← decodeList decodeInfo rows⟩

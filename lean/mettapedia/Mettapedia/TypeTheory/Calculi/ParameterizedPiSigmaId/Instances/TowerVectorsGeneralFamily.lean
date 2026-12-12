@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerVectorsIdentity
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerVectorsIdentity
 
 /-!
 # A general indexed family: a constructor at an index that is not a pattern
@@ -23,6 +25,9 @@ which is not a constructor pattern:
 * Controls: the eliminator is stuck on a variable (`elim_stuck`); the ill-indexed constructor
   application `mk zero : double (succ zero)` is rejected (`mk_ill_indexed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

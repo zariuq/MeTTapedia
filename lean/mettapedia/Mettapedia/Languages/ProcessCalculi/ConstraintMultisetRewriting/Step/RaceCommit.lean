@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceSteps
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RacePair
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverChoices
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceSteps
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RacePair
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverChoices
 
 /-!
 # Resolving a race with a record
@@ -33,6 +35,8 @@ A commit operator (`first`, `once`) resolves a race among firings. What can such
   The history of each run names its winner (`Twins.history_names_winner`) and its extended record
   is not fixed by the exchange (`Twins.record_breaks_symmetry`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingBlocks
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingBlocks
 
 /-!
 # Reading back reordered and re-read components
@@ -10,6 +12,9 @@ the reading only up to the ambient laws:
 - **components changed one by one**, each keeping its place and its marker's location and reading its own blocks
   equivalently, read equivalently at every place (`readPlaced_map`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

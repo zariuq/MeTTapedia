@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Basic
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Basic
 
 /-!
 # Realizations of the source document's assumptions
@@ -18,6 +20,9 @@ decoders and, when the proposition mentions an equation, the equation decoder.
 Induction mentions no equation, so its realization is typed at the represented
 proposition itself in the program's own rules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

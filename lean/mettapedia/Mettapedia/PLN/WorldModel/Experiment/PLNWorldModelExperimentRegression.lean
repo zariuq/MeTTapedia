@@ -1,4 +1,7 @@
-import Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperiment
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperiment
 
 /-!
 # WM Experiment Regression Fixture
@@ -11,6 +14,8 @@ Concrete finite fixture for the experiment-channel WM layer:
 - theorem-level check that the Blackwell wrapper yields WM consequence.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperimentRegression
 
 open Mettapedia.PLN.WorldModel
@@ -19,11 +24,13 @@ open scoped ENNReal
 
 inductive Hypothesis where
   | h0 | h1 | h2
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperimentRegression.Hypothesis
 
 inductive Obs where
   | o0 | o1 | o2
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperimentRegression.Obs
 
 /-- Strong channel keeps all three outcomes distinguishable. -/
 def strongChannel : ExperimentChannel Hypothesis Obs where

@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MM0.Presentation.DeclarationAccess
+module
+
+public import Mettapedia.Languages.MM0.Presentation.DeclarationAccess
 
 /-! # Authored checks of preceding-scope MM0 contexts -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2048
@@ -50,7 +55,7 @@ theorem bound_dependencies_computes (context : Context) (dependencies : Finset N
       decide (∀ index ∈ dependencies, Context.isBound context index = true) := by
     apply Bool.eq_iff_iff.mpr
     simp [List.all_eq_true]
-  simpa only [encodeDependencies, same] using bound_indices_computes context (dependencies.sort (· ≤ ·))
+  simpa only [encodeDependencies_eq_sort, same] using bound_indices_computes context (dependencies.sort (· ≤ ·))
 
 private theorem binder_dependencies_computes (known : Bool) (context : Context) (dependencies : Finset Nat) :
     Applies P H "mm0:form-binder-deps" [boolean known, encodeContext context, encodeDependencies dependencies]

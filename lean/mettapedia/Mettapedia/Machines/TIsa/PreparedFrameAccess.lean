@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.PreparedFrames
+module
+
+public import Mettapedia.Machines.TIsa.PreparedFrames
 
 /-!
 # Bounded access to a word activation
@@ -7,6 +9,9 @@ The capability, pointer register, and size of the metadata are inputs
 to the load template. A slot is interpreted in the same convention that
 licenses the frame.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

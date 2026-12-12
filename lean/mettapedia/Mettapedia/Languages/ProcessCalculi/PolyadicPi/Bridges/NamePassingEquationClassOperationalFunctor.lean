@@ -1,7 +1,9 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassingAuthoredClassified
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOperationalFunctor
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredEquations
-import Mettapedia.OSLF.Syntax.ContextualEquationClassEvents
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassingAuthoredClassified
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingOperationalFunctor
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.AuthoredEquations
+public import Mettapedia.OSLF.Syntax.ContextualEquationClassEvents
 
 /-!
 # The retained compiler occurrence functor on actual equation classes
@@ -17,6 +19,9 @@ including their genuine chosen composable-edge pullback. This is an
 equation-class operational comparison, not an asserted finite-limit or
 closed universal property of the free path construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

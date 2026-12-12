@@ -1,8 +1,42 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeSourceReading
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreePayloadRealizationControls
-import Mettapedia.Logic.HOL.ConstructorFunctionPairs
-import Mettapedia.Logic.HOL.VectorTabulationPrograms
-import Mettapedia.Logic.HOL.SuccessorOrderArithmetic
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeSourceReading
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreePayloadRealizationControls
+public import Mettapedia.Logic.HOL.ConstructorFunctionPairs
+public import Mettapedia.Logic.HOL.VectorTabulationPrograms
+public import Mettapedia.Logic.HOL.SuccessorOrderArithmetic
+
+import all Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeSourceReading
+import all Mettapedia.GSLT.LanguageDef.IndexedVectorTreePayloadRealizationControls
+import all Mettapedia.Logic.HOL.ConstructorFunctionPairs
+import all Mettapedia.Logic.HOL.VectorTabulationPrograms
+import all Mettapedia.Logic.HOL.SuccessorOrderArithmetic
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # A typed native witness world with independent original payloads
@@ -115,12 +149,12 @@ def coreTable : List Entry :=
    ⟨32,VectorTabulation.Shifted.Selection arrays.toSignature,choose (Native.N ⇒ VectorTabulation.Shifted.Result arrays.toSignature)⟩,
    ⟨33,VectorTabulation.Offset.Selection arrays.toSignature,choose (Native.N ⇒ VectorTabulation.Offset.Result arrays.toSignature)⟩]
 
-private def interpretation (tail : List Entry) : {type : Ty Native.Base} → Native.Const type → Ty.denote.{0,0} carrier type
+def interpretation (tail : List Entry) : {type : Ty Native.Base} → Native.Const type → Ty.denote.{0,0} carrier type
   | _,.parameter name type => (lookup (coreTable ++ tail) name type).getD (inhabitant type)
 
-private def modelWith (tail : List Entry) : HenkinModel.{0,0,0} Native.Base Native.Const :=
+def modelWith (tail : List Entry) : HenkinModel.{0,0,0} Native.Base Native.Const :=
   .standard carrier (interpretation tail)
-private def emptyWith (tail : List Entry) : (modelWith tail).Valuation [] := fun index => nomatch index
+def emptyWith (tail : List Entry) : (modelWith tail).Valuation [] := fun index => nomatch index
 private theorem fullWith (tail : List Entry) : (modelWith tail).FullDomains := HenkinModel.fullDomains_standard _ _
 
 def raw : ClosedTerm Native.Const Raw := Native.parameter 12 _
@@ -223,7 +257,7 @@ private theorem rawWith (tail : List Entry) :
     rcases n with ⟨n⟩
     exact congrFun child n
 
-private def pairInput : ConstructorFunctionPairs.Inputs arrays P where
+def pairInput : ConstructorFunctionPairs.Inputs arrays P where
   raw := raw
   tag := numeral 2
   payload := encode [[Native.N],[Native.N,Native.N]]
@@ -263,7 +297,7 @@ private theorem evaluatedPairSecond :
     ((modelWith []).functionsRespectEqv_of_fullDomains (fullWith []))
     (fun _ => trivial) (pairAssumptionsWith [])
 
-private def pairTable : List Entry :=
+def pairTable : List Entry :=
   [⟨7,Native.W ⇒ Native.W ⇒ Native.W,
       (modelWith []).denote (τ := Native.E ⇒ Native.E ⇒ Native.E) pairInput.operations.pair (emptyWith [])⟩,
    ⟨8,Native.W ⇒ Native.W,
@@ -345,3 +379,5 @@ theorem original_payload_type_distinct : Native.N ≠ Native.E := by decide +ker
 
 end
 end Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeWitnessModel
+
+end

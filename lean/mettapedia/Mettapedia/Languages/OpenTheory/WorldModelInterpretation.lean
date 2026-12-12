@@ -1,5 +1,7 @@
-import Mettapedia.Languages.OpenTheory.OperationalGSLTAdequacy
-import Mettapedia.Logic.WorldModel.Basic
+module
+
+public import Mettapedia.Languages.OpenTheory.OperationalGSLTAdequacy
+public import Mettapedia.Logic.WorldModel.Basic
 
 /-!
 # Theorem lists as a world of facts
@@ -13,6 +15,9 @@ This is an interpretation, not an identification with
 `Logic.WorldModel.GSLTRealization` query machines, and it is not HOL
 support.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

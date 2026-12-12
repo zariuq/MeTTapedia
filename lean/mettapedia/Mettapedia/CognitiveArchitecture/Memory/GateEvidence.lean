@@ -1,3 +1,6 @@
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
 /-!
 # When does a promotion gate mean something? Independent evidence and its count
 
@@ -40,6 +43,8 @@ Outside the model: authenticating principals, which is the real work, and
 the reliability of each principal, where weighted evidence would replace
 counts.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Memory.GateEvidence
 
@@ -157,7 +162,8 @@ theorem worked_quorums :
 structure Entry where
   principal : Nat
   confidence : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Memory.GateEvidence.Entry
 
 /-- A gate on the confidence the writer itself supplies. -/
 def confidenceGate (threshold : Nat) (e : Entry) : Bool := decide (threshold ≤ e.confidence)

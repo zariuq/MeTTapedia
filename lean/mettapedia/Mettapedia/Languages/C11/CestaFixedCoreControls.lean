@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.CestaFixedCore
-import Mettapedia.Languages.C11.FixedCoreControls
+module
+
+public import Mettapedia.Languages.C11.CestaFixedCore
+public import Mettapedia.Languages.C11.FixedCoreControls
 
 /-!
 # Cesta translation units on the fixed C core
@@ -10,6 +12,9 @@ into arrays and allocations, loops with `break` and `continue`, and a call to
 a host service run to the values GCC and Clang compute; sources outside the
 fragment or ill-formed are refused.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

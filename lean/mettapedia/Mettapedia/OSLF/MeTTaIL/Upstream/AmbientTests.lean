@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.Upstream.Ambient
-import Mettapedia.OSLF.MeTTaIL.LanguageProfiles
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Upstream.Ambient
+public meta import Mettapedia.OSLF.MeTTaIL.Upstream.Ambient
+public import Mettapedia.OSLF.MeTTaIL.LanguageProfiles
+public meta import Mettapedia.OSLF.MeTTaIL.LanguageProfiles
 
 /-!
 # Upstream MeTTaIL's ambient-calculus tests
@@ -15,6 +19,9 @@ name in a capability's continuation, moved by a rewrite under `new`):
 `conformanceLanguage` is the language the tests run in: upstream's text as written
 (`upstreamLiteral`) with the standard collection-laws profile, in core form.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

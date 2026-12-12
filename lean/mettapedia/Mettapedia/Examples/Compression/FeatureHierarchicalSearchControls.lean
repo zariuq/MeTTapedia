@@ -1,10 +1,48 @@
-import Mettapedia.Machines.ResumablePrefixClock
-import Mettapedia.Machines.HierarchicalPrefixSearch
-import Mettapedia.Machines.HierarchicalPrefixLaws
-import Mettapedia.Machines.HierarchicalPrefixCost
-import Mettapedia.Computability.KolmogorovComplexity.FeatureHierarchicalSearch
-import Mettapedia.Examples.Compression.FeatureDyadicSearchControls
-import Mettapedia.Logic.KernelFoundationManifest
+module
+
+public import Mettapedia.Machines.ResumablePrefixClock
+public import Mettapedia.Machines.HierarchicalPrefixSearch
+public import Mettapedia.Machines.HierarchicalPrefixLaws
+public import Mettapedia.Machines.HierarchicalPrefixCost
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureHierarchicalSearch
+public import Mettapedia.Examples.Compression.FeatureDyadicSearchControls
+public import Mettapedia.Logic.KernelFoundationManifest
+
+public meta import Mettapedia.Machines.ResumablePrefixClock
+import all Mettapedia.Machines.ResumablePrefixClock
+public meta import Mettapedia.Machines.HierarchicalPrefixSearch
+import all Mettapedia.Machines.HierarchicalPrefixSearch
+public meta import Mettapedia.Machines.HierarchicalPrefixLaws
+import all Mettapedia.Machines.HierarchicalPrefixLaws
+public meta import Mettapedia.Machines.HierarchicalPrefixCost
+import all Mettapedia.Machines.HierarchicalPrefixCost
+public meta import Mettapedia.Computability.KolmogorovComplexity.FeatureHierarchicalSearch
+import all Mettapedia.Computability.KolmogorovComplexity.FeatureHierarchicalSearch
+public meta import Mettapedia.Examples.Compression.FeatureDyadicSearchControls
+import all Mettapedia.Examples.Compression.FeatureDyadicSearchControls
+public meta import Mettapedia.Logic.KernelFoundationManifest
+import all Mettapedia.Logic.KernelFoundationManifest
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Competing nested searches, retained budgets and real machine controls
@@ -230,3 +268,5 @@ run_cmd do
     ("theorems", toJson theorems), ("auditedTheorems", toJson audited),
     ("separateCompilerImplementations", toJson compilerImplementations.size),
     ("compilerImplementations", toJson compilerImplementations)]).compress
+
+end

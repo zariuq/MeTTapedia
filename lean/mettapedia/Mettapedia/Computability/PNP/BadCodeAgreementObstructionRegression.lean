@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.BadCodeAgreementObstruction
+module
+
+public import Mettapedia.Computability.PNP.BadCodeAgreementObstruction
 
 /-!
 # Regression checks for atomic bad-code agreement obstructions
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.BadCodeAgreementObstruction
 These wrappers pin the strict pure-atom obstruction used to audit the PNP
 exact-ZAB ERM recovery route.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.BadCodeAgreementObstructionRegression
 

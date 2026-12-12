@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Typed region/hole plans
@@ -20,6 +22,8 @@ separate from the source presentation, while each hole receives an explicit
 interpretation.  The resulting denotation is the unique fold with those
 actions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

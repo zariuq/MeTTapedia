@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingContextSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingContextSubstitution
 
 /-!
 # Complete frame cancellation and retained outer slots
@@ -10,6 +12,8 @@ selected positions can have identical ground fillings. Slot codes retain
 the operator and selected position independently of variable contexts;
 capture-avoiding substitution preserves the actual outer slot code.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

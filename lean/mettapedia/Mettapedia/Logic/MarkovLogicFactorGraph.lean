@@ -1,5 +1,7 @@
-import Mettapedia.Logic.MarkovLogicFiniteRestriction
-import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorGraph
+module
+
+public import Mettapedia.Logic.MarkovLogicFiniteRestriction
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorGraph
 
 /-!
 # Finite Restriction as a Factor Graph
@@ -13,6 +15,8 @@ The construction is intentionally extensional:
 This is enough to obtain an exact factor-graph specialization without compromising
 the infinite-first architecture from the preceding modules.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicFactorGraph
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.DeclarativeSpec
-import Mettapedia.Languages.MeTTa.HE.MinimalMeTTa
-import Mettapedia.Languages.MeTTa.HE.ExecutableBoundary
-import Mettapedia.Languages.MeTTa.HE.Certification
+module
+
+public import Mettapedia.Languages.MeTTa.HE.DeclarativeSpec
+public import Mettapedia.Languages.MeTTa.HE.MinimalMeTTa
+public import Mettapedia.Languages.MeTTa.HE.ExecutableBoundary
+public import Mettapedia.Languages.MeTTa.HE.Certification
 
 /-!
 # HE Semantic Forms
@@ -29,6 +31,9 @@ Negative example:
 - a coarse `EvalAtom` derivation can still be transient and therefore fail to
   inhabit the certified boundary.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

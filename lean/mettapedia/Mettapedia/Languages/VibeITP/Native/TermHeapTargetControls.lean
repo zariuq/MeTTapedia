@@ -1,7 +1,11 @@
-import Mettapedia.Languages.VibeITP.Native.TermHeapTargetEffects
-import Mettapedia.Languages.VibeITP.Native.TermHeapAllocationControls
+module
+
+public import Mettapedia.Languages.VibeITP.Native.TermHeapTargetEffects
+public import Mettapedia.Languages.VibeITP.Native.TermHeapAllocationControls
 
 /-! Exact target-memory writes, allocation and missing-cell refusals. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

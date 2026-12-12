@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionSurface
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionSurface
 
 /-!
 # Finite frame for the decorated direct assertion handler
@@ -7,6 +9,9 @@ This module contains only the concrete row inventory.  Matching, scheduling,
 publication, and source representation are separate proof layers over this
 shared finite surface.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

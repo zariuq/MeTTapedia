@@ -1,7 +1,12 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeSession
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeSession
 
 /-! Public live HOL graph API. All theorem-producing operations use the same
 incrementally checked session, including calls from a pending frame. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeHosted
 open HOLNativeTermGraph HOLNativeSignature
 open HOLNativeInference (Primitive Instruction Frame Command FlatOp)

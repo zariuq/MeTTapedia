@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.EquationTransport
+module
+
+public import Mettapedia.OSLF.Syntax.EquationTransport
 
 /-!
 # Strict signature maps on metavariable schemas
@@ -7,6 +9,8 @@ Metavariable interfaces are translated by their argument and result sorts.
 Their identity is the declaration position; identifying sorts does not identify
 distinct metavariable declarations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

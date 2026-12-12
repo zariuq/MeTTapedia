@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentCoverage
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryFrames
+module
+
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentCoverage
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryFrames
 
 /-!
 # Suspended scoped execution with structural recursion depth
@@ -9,6 +11,9 @@ A root at depth `d+1` runs its premise calls at depth `d`; the structural
 admission theorem earns the sufficient initial depth from the actual source.
 Frames retain matcher states, provider states, assignments and continuations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

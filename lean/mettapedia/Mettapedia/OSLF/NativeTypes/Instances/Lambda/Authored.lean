@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Frontier
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Lambda.Frontier
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

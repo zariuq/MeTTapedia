@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ExecutionRectangleInterchange
-import Mathlib.CategoryTheory.Types.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ExecutionRectangleInterchange
+public import Mathlib.CategoryTheory.Types.Basic
 
 /-!
 # Complete observations can hide a failed local interchange
@@ -9,6 +11,8 @@ as their observation, yet one elementary square does not commute. The initial
 constant function hides its suffix. Local-square reflection therefore cannot
 be inferred from complete-boundary agreement without further hypotheses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

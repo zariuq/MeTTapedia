@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteNested
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteNested
 
 /-!
 # Renaming into the variable convention across parallel parts
@@ -31,6 +33,9 @@ carry the part's position (`partName`): the bound variables of the `i`-th part b
 Tameness is needed: outside it the closed form cannot tell a code from a bound occurrence, and renaming
 reaches less than the closed form (`Corrected.alphaEq_not_alpha_with_code`; see `FiniteConventionControls`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -136,7 +141,7 @@ theorem eq_pZero_of_canon {n : ℕ → ℕ → String} {D : ℕ} {p : Pattern} (
       simp only [canon, pZero, Pattern.apply.injEq] at zero
       obtain ⟨rfl, empty⟩ := zero
       have notFor : ¬ ("MZero" : String) = "MFor" := by decide
-      simp only [notFor, if_false, canonList_eq_map, List.map_eq_nil_iff] at empty
+      simp only [notFor, ite_false, canonList_eq_map, List.map_eq_nil_iff] at empty
       subst empty
       rfl
   | bvar k => simp [canon, pZero] at zero
@@ -240,7 +245,7 @@ theorem parts_apartFrom_of_not_par {avoid : List String} {k : ℕ} {p : Pattern}
   by_cases zero : p = pZero
   · subst zero
     simp [canon_pZero]
-  · rw [if_neg zero, if_neg (fun same => zero (eq_pZero_of_canon same))]
+  · rw [ite_eq_right zero, ite_eq_right (fun same => zero (eq_pZero_of_canon same))]
     simp
 
 /-- **The parts after renaming apart**: the `i`-th part is the canonical renaming of the `i`-th part, with the
@@ -450,7 +455,7 @@ theorem input_of_canon {n : ℕ → ℕ → String} {D : ℕ} {c t x A : Pattern
   | apply f args =>
       simp only [canon, pFor, Pattern.apply.injEq] at shape
       obtain ⟨rfl, same⟩ := shape
-      rw [if_pos rfl] at same
+      rw [ite_eq_left rfl] at same
       have three : args.length = 3 := by simpa [canonFor_length] using congrArg List.length same
       match args, three with
       | [t₀, x₀, A₀], _ => exact ⟨t₀, x₀, A₀, rfl⟩

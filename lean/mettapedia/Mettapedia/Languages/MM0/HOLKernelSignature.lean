@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.HOLKernelSyntax
-import Mettapedia.Languages.MM0.Formats.MMB.Statements
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelSyntax
+public import Mettapedia.Languages.MM0.Formats.MMB.Statements
 
 /-!
 # Reading the HOL constructor interface from decoded MM0 tables
@@ -13,6 +15,8 @@ Names are supplied by the caller's name-resolution table. Checking these
 constructor profiles is distinct from verifying the artifact's proofs or
 establishing its agreement with a textual specification.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

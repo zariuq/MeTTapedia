@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.PresheafEventImageComparison
-import Mettapedia.OSLF.Syntax.PresheafEventGraphTransport
-import Mettapedia.GSLT.Topos.PresheafPredicateProjection
+module
+
+public import Mettapedia.OSLF.Syntax.PresheafEventImageComparison
+public import Mettapedia.OSLF.Syntax.PresheafEventGraphTransport
+public import Mettapedia.GSLT.Topos.PresheafPredicateProjection
 
 /-!
 # Shared event, image and predicate interfaces
@@ -11,6 +13,9 @@ construction agrees with the older operational range, and reindexing computes
 that image at each stage. At a small presheaf base, the reduction is an object
 of the existing predicate total category with its actual cartesian lifts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

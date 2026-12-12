@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaAddressedEquationBranch
-import Mettapedia.Languages.MeTTa.PeTTa.EvalOnTheStep
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaAddressedEquationBranch
+public import Mettapedia.Languages.MeTTa.PeTTa.EvalOnTheStep
+import all Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef
 
 /-! # Supplying PeTTa's compiled application port from the captured atoms
 
@@ -9,6 +12,9 @@ read the user declarations, and return the resulting control. Malformed
 requests have no answer (as before). Other services are not replaced.
 This replacement computes the relation; it does not remove a premise from
 the compiled syntax, nor interpret absence in a changing space. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaStoredApplicationHost
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
@@ -26,8 +32,11 @@ def answer (atoms : List Atom) : List Pattern → List (List Pattern)
         (PeTTaStoredApplication.dispatch atoms head values))])
   | _ => []
 
-open private atom? list? text? encoded results from
-  Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef
+open Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef (results)
+open Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef (encoded)
+open Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef (text?)
+open Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef (list?)
+open Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef (atom?)
 
 /-- Every input, including a bad tag, arity or noncanonical encoding.
 The output position is treated exactly as in the actual relation. -/

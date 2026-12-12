@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.StochasticInference.Finite
+module
+
+public import Mettapedia.ProbabilityTheory.StochasticInference.Finite
 
 /-!
 # Binary probability models
@@ -7,6 +9,8 @@ Bernoulli priors and two-sided conditional tables use the same factor
 interface as arbitrary finite likelihoods. A transition contributes both
 rows of its conditional table.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

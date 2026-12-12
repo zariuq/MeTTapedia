@@ -1,5 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
+meta import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
+
+@[expose] public section
 
 /-!
 # The `collapse` collector

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreWeight
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreTraceControls
-import Mathlib.Algebra.FreeMonoid.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreWeight
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCoreTraceControls
+public import Mathlib.Algebra.FreeMonoid.Basic
 
 /-!
 # Controls for weights on the first-order step
@@ -17,6 +19,9 @@ import Mathlib.Algebra.FreeMonoid.Basic
   present occurrences" is not kept by placement, and the tensor of the reading run with the empty
   run beside the occurrence `9` does not weigh the product of the weights.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

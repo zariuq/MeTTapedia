@@ -1,7 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreOutcomes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreOpenControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreOutcomes
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreOpenControls
 
 /-! # A determinate unique step and a ground ambiguity control -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -18,12 +22,12 @@ def seed : Finset (Term atoms) := {c 5}
 
 theorem single_pure : ∀ rule ∈ singleProgram, Propagates rule := by
   intro rule member
-  obtain rfl := Set.mem_singleton_iff.mp member
+  obtain rfl := Program.mem_singleton.mp member
   exact choose_propagates _
 
 def singleMatch : GroundMatch singleProgram where
   rule := choose 5
-  member := rfl
+  occurrence := Program.singletonOccurrence _
   propagates := choose_propagates _
   assignment := Subst.id atoms
   groundReads term inside := by
@@ -40,7 +44,7 @@ theorem one_determinate : Determinate (P := singleProgram) seed := by
   intro first second firstYes secondYes
   have covers : ∀ rule ∈ singleProgram, rule ∈ [choose 5] := by
     intro rule member
-    simpa [singleProgram] using member
+    simpa [singleProgram] using Program.mem_singleton.mp member
   have firstCandidate := SymmetricMatches.admitted_presentation_is_candidate (SetStore.represent seed)
     [choose 5] covers first firstYes
   have secondCandidate := SymmetricMatches.admitted_presentation_is_candidate (SetStore.represent seed)
@@ -55,7 +59,7 @@ theorem one_determinate : Determinate (P := singleProgram) seed := by
 theorem unique_makes_progress (timing : SetStore.AskTiming) :
     ∃ after, DisciplinedStep .unique timing singleProgram seed after := by
   apply discipline_progress (Equiv.refl ℕ) .unique timing seed seed_ground single_pure
-    [choose 5] (fun rule member => by simpa [singleProgram] using member) (fun _ => one_determinate)
+    [PUnit.unit] (fun _ => List.mem_singleton_self _) (fun _ => one_determinate)
   intro closed
   have enabled : (consequence singleMatch).read ⊆ seed := by simp [consequence, singleMatch, choose, seed, c]
   have output := closed singleMatch enabled
@@ -67,7 +71,8 @@ def ambiguousSeed : Finset (Term atoms) := {c 5, c 6}
 
 def groundChoice (n : ℕ) (which : n = 5 ∨ n = 6) : GroundMatch SetStoreOpenControls.program where
   rule := choose n
-  member := by rcases which with rfl | rfl <;> simp [SetStoreOpenControls.program]
+  occurrence :=
+    if five : n = 5 then ⟨none, by rw [five]; rfl⟩ else ⟨some PUnit.unit, by rw [which.resolve_left five]; rfl⟩
   propagates := choose_propagates _
   assignment := Subst.id atoms
   groundReads term inside := by

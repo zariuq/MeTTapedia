@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Sharing
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Composition
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Located
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Sharing
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Composition
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Located
 
 /-!
 # Two notions of a shared row, and what an absence check reads: controls on first-order atoms
@@ -28,6 +30,8 @@ of `9`.
   check of `9` while another world holds the row `9`; the two can be merged (their joint knowledge is
   solvable, `besideJoining`); and in the merged world the check is refused.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -115,12 +119,15 @@ abbrev fiveRow : Rule Tm := snapshot boundRequest x
 /-- A reader that knows nothing and holds no row. -/
 def emptyReader : State Tm ℕ := ⟨PUnit.unit, [], ∅, fun _ => c 0⟩
 
-/-- The reader's rules: the rules of `demo`, and the space that holds the closed row. -/
-abbrev readerProgram : Program Tm := demo ∪ {fiveRow}
+/-- The reader's rules: the rules of `demo`, beside the space that holds the closed row. -/
+abbrev readerProgram : Program Tm := demo + Program.ofSet {fiveRow}
+
+/-- The site of the closed row, in the space beside `demo`. -/
+abbrev fiveRowSite : readerProgram.Occurrences fiveRow := ⟨Sum.inr ⟨fiveRow, Set.mem_singleton _⟩, rfl⟩
 
 /-- The reader fires the closed row, its unknown opened apart, and makes the copy at identity `0`. -/
 def importFiring : Firing ℕ E readerProgram PUnit.unit :=
-  ⟨fiveRow, Set.mem_union_right _ (Set.mem_singleton _), PUnit.unit, shift, ⟨[], [], [0]⟩, []⟩
+  ⟨fiveRow, fiveRowSite, PUnit.unit, shift, ⟨[], [], [0]⟩, []⟩
 
 theorem import_fresh : importFiring.Fresh X emptyReader := by
   intro b g h
@@ -139,7 +146,7 @@ An instance of `snapshot_importable`. -/
 theorem import_admitted : importFiring.Admits X emptyReader :=
   (snapshot_importable (X := X) (E := E) (P := readerProgram) (terminalFrame := PUnit.unit)
     (fun _ => ⟨Subst.id atoms⟩) boundRequest emptyReader x
-    (Set.mem_union_right _ (Set.mem_singleton _)) PUnit.unit shift 0 import_fresh
+    fiveRowSite PUnit.unit shift 0 import_fresh
     (Finset.notMem_empty 0)).mpr
     ⟨⟨PUnit.unit, Subst.id atoms, fun _ member => absurd member List.not_mem_nil⟩,
       ⟨PUnit.unit, everywhere 5, fun e member => by
@@ -151,10 +158,10 @@ theorem import_admitted : importFiring.Admits X emptyReader :=
 /-- **The row carries the knowledge**: after firing the closed row, the reader, who knew nothing,
 passes the absence check of `9` on its copy. -/
 theorem copy_passes_absence :
-    (widen (Q := readerProgram) Set.subset_union_left absentFiring).Admits X
+    (absentFiring.inl (Q := Program.ofSet {fiveRow})).Admits X
       (importFiring.result X emptyReader) := by
   refine ⟨⟨absent_fresh _, List.nodup_nil, List.nodup_nil, rfl, rfl, rfl, rfl⟩, ?_, ?_, ?_⟩
-  · refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> simp [widen, absentFiring, Selection.commit]
+  · refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> simp [Firing.inl, Firing.relocate, absentFiring, Selection.commit]
   · refine ⟨PUnit.unit, everywhere 5, fun e inside => ?_⟩
     change e ∈ [((Term.var 1 : Term atoms), c 5)] at inside
     rw [List.mem_singleton] at inside
@@ -201,7 +208,7 @@ theorem absence_reads_its_own_world :
       X.Solvable (besideJoining.join boundRequest nineHolder).knowledge ∧
       ¬ (step X ℕ E demo).Admits (s := Scope.beside boundRequest nineHolder) absentFiring := by
   refine ⟨Move.fire (family := events X ℕ E) ((⟨∅, nineHolder⟩ : System Tm ℕ) ::ₘ 0) ∅ ⟨demo, boundRequest⟩
-    ⟨widen Set.subset_union_left absentFiring, absent_admitted_when_bound⟩, ?_, ?_⟩
+    ⟨absentFiring.inl, absent_admitted_when_bound⟩, ?_, ?_⟩
   · refine ⟨PUnit.unit, everywhere 5, fun e member => ?_⟩
     change e ∈ [(x, c 5)] at member
     rw [List.mem_singleton] at member

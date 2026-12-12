@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Chaitin.Evaluator
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.Languages.Chaitin.Evaluator
+public import Mathlib.Logic.Relation
 
 /-!
 # Pure natural semantics for historical Chaitin Lisp
@@ -8,6 +10,8 @@ These derivations describe unbounded evaluations that perform no input or
 output effects. Function positions are evaluated, bindings are dynamic, and
 `eval` starts in the clean environment. Operand lists retain their order.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Chaitin.PureEvaluation
 

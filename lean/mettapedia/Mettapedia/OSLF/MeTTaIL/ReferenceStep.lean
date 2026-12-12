@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
-import Mettapedia.OSLF.MeTTaIL.ReferenceMatching
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
+public import Mettapedia.OSLF.MeTTaIL.ReferenceMatching
 
 /-!
 # The reference step relation
@@ -34,8 +36,11 @@ the capture convention's: a value is shifted from its capture depth to the depth
 number of its local binders and `c` the capture depth of its source metavariable:
 - when `c ≤ k`, the source moves under the local binders and is lifted by `k - c`;
 - when `c > k`, the source is stepped where it was captured, as an open term.
-A congruence premise is the case `k = 0`, and so is a scoped premise without binders. The target's
-metavariables are captured at the step depth.
+A congruence premise is the case `k = 0`, and so is a scoped premise without binders. The source is instantiated
+by the capture convention (`applyBindingsMoved?`): each value is moved from its capture depth to the depth where the
+source uses it, lifted when the use is deeper and lowered when it is shallower, and the premise has no instance when a
+value uses a binder it would leave. The target's metavariables are captured at the step depth; a quantified premise
+steps at the depth of its body (`premiseStepDepth?`).
 
 **Quantified premises.** `forAll collection parameter body` holds when the metavariable `collection`
 is bound to a closed collection and, at each element, the body holds with `parameter` bound to it
@@ -44,6 +49,9 @@ premise passes its bindings on unchanged. The parameter denotes an element of th
 element was captured where the collection was, so the body reads its binding sites with the parameter
 captured at the collection's depth (`bodySites`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -130,12 +138,311 @@ theorem captureDepth_captureSitesOf {matched : Pattern} {premises : List Premise
 /-- The capture depth of a metavariable of a rule, at its binding sites. -/
 def captureOf (rule : RewriteRule) (name : String) : ℕ := (captureDepth name 0 (captureSites rule)).getD 0
 
-/-- **A rule read by the capture convention**: one without a declaration, or one whose declaration gives each
-occurrence of its right side the capture spine of its capture, and its metavariable all its capture binders, in
-order, at its binding occurrence, each used under at least as many binders as it was captured under. -/
+/-- **The produced side uses every value under at least its capture binders**: each metavariable the matched side
+captures is used under as many binders as it was captured under, or more. -/
+def keepsCaptures (matched produced : Pattern) : Bool :=
+  (CaptureBindingSpec.spineOccurrences (fun _ => 0) .right [] 0 produced).all fun entry =>
+    (captureDepth entry.occurrence.name 0 matched).all fun captured => decide (captured ≤ entry.depth)
+
+/-- A value captured under `capture` binders, moved to a use under `use` binders: lifted past the binders it is moved
+under, or lowered past those it leaves; none when it uses one of the binders it leaves. -/
+def moveBVars (capture use : ℕ) (value : Pattern) : Option Pattern :=
+  if capture ≤ use then some (Substitution.liftBVars 0 (use - capture) value)
+  else Substitution.lowerBVars? 0 (capture - use) value
+
+/-- The elements a collection rest splices in, each moved from the capture of its metavariable to the depth of the
+use (`moveBVars`). -/
+def restSpliceMoved? (lhs : Pattern) (bindings : Bindings) (d : ℕ) (ct : CollType) :
+    Option String → Option (List Pattern × Option String)
+  | none => some ([], none)
+  | some rv =>
+      match bindings.find? (·.1 == rv) with
+      | some (_, .collection boundCt relems none) =>
+          if boundCt == ct then
+            match captureDepth rv 0 lhs with
+            | some dc => (relems.mapM (moveBVars dc d)).map fun moved => (moved, none)
+            | none => some (relems, none)
+          else some ([], some rv)
+      | _ => some ([], some rv)
+
+mutual
+/-- **Instantiation by the capture convention**: each value is moved from the depth where the matched side captured
+it to the depth where the produced side uses it (`moveBVars`), and there is none when a value would leave a binder it
+uses. When every use is at least as deep as its capture, this is the scope-correct applier
+(`applyBindingsMoved?_of_keeps`). -/
+def applyBindingsMoved? (lhs : Pattern) (bindings : Bindings) : ℕ → Pattern → Option Pattern
+  | d, .fvar x =>
+    match bindings.find? (·.1 == x) with
+    | some (_, val) =>
+        match captureDepth x 0 lhs with
+        | some dc => moveBVars dc d val
+        | none => some val
+    | none => some (.fvar x)
+  | _, .bvar n => some (.bvar n)
+  | d, .apply c args => (applyBindingsMovedList? lhs bindings d args).map (.apply c)
+  | d, .lambda nm body => (applyBindingsMoved? lhs bindings (d + 1) body).map (.lambda nm)
+  | d, .multiLambda n nms body => (applyBindingsMoved? lhs bindings (d + n) body).map (.multiLambda n nms)
+  | d, .subst body repl =>
+      (applyBindingsMoved? lhs bindings d repl).bind fun r =>
+        (applyBindingsMoved? lhs bindings (d + 1) body).map fun b => Substitution.instantiateBVar r b
+  | d, .collection ct elems rest =>
+      (applyBindingsMovedList? lhs bindings d elems).bind fun es =>
+        (restSpliceMoved? lhs bindings d ct rest).map fun spliced => .collection ct (es ++ spliced.1) spliced.2
+
+/-- Instantiation by the capture convention, along a list. -/
+def applyBindingsMovedList? (lhs : Pattern) (bindings : Bindings) : ℕ → List Pattern → Option (List Pattern)
+  | _, [] => some []
+  | d, p :: ps =>
+      (applyBindingsMoved? lhs bindings d p).bind fun q =>
+        (applyBindingsMovedList? lhs bindings d ps).map fun qs => q :: qs
+end
+
+theorem applyBindingsMoved?_apply (lhs : Pattern) (bindings : Bindings) (d : ℕ) (label : String)
+    (arguments : List Pattern) :
+    applyBindingsMoved? lhs bindings d (.apply label arguments) =
+      (applyBindingsMovedList? lhs bindings d arguments).map (.apply label) := by
+  simp only [applyBindingsMoved?]
+
+theorem applyBindingsMoved?_collection (lhs : Pattern) (bindings : Bindings) (d : ℕ) (kind : CollType)
+    (elements : List Pattern) (rest : Option String) :
+    applyBindingsMoved? lhs bindings d (.collection kind elements rest) =
+      (applyBindingsMovedList? lhs bindings d elements).bind fun es =>
+        (restSpliceMoved? lhs bindings d kind rest).map fun spliced => .collection kind (es ++ spliced.1) spliced.2 := by
+  simp only [applyBindingsMoved?]
+
+theorem applyBindingsMovedList?_nil (lhs : Pattern) (bindings : Bindings) (d : ℕ) :
+    applyBindingsMovedList? lhs bindings d [] = some [] := by
+  simp only [applyBindingsMovedList?]
+
+theorem applyBindingsMovedList?_cons (lhs : Pattern) (bindings : Bindings) (d : ℕ) (pattern : Pattern)
+    (patterns : List Pattern) :
+    applyBindingsMovedList? lhs bindings d (pattern :: patterns) =
+      (applyBindingsMoved? lhs bindings d pattern).bind fun q =>
+        (applyBindingsMovedList? lhs bindings d patterns).map fun qs => q :: qs := by
+  simp only [applyBindingsMovedList?]
+
+private theorem mapM_moveBVars_of_le {capture use : ℕ} (le : capture ≤ use) :
+    ∀ values : List Pattern,
+      values.mapM (moveBVars capture use) = some (values.map (Substitution.liftBVars 0 (use - capture)))
+  | [] => rfl
+  | value :: values => by
+      simp [List.mapM_cons, moveBVars, le, mapM_moveBVars_of_le le values]
+
+mutual
+/-- **When every use is at least as deep as its capture, instantiation by the capture convention is the scope-correct
+applier.** -/
+theorem applyBindingsMoved?_of_keeps {sites : Pattern} {bindings : Bindings} :
+    ∀ (path : List Nat) (depth : ℕ) (pattern : Pattern),
+      (∀ entry ∈ CaptureBindingSpec.spineOccurrences (fun _ => 0) .right path depth pattern,
+        (captureDepth entry.occurrence.name 0 sites).all (fun captured => decide (captured ≤ entry.depth)) = true) →
+      applyBindingsMoved? sites bindings depth pattern = some (applyBindingsScoped sites bindings depth pattern)
+  | _, _, .bvar _, _ => rfl
+  | path, depth, .fvar name, keeps => by
+      have here := keeps _ (List.mem_singleton_self _)
+      simp only [applyBindingsMoved?, applyBindingsScoped]
+      cases bindings.find? (·.1 == name) with
+      | none => rfl
+      | some found =>
+          obtain ⟨_, value⟩ := found
+          simp only
+          cases captured : captureDepth name 0 sites with
+          | none => rfl
+          | some dc =>
+              simp only [captured, Option.all_some, decide_eq_true_eq] at here
+              simp [moveBVars, here]
+  | path, depth, .apply label arguments, keeps => by
+      simp only [CaptureBindingSpec.spineOccurrences] at keeps
+      simp only [applyBindingsMoved?, applyBindingsScoped,
+        applyBindingsMovedList?_of_keeps path depth 0 arguments keeps, Option.map_some]
+  | path, depth, .lambda _ body, keeps => by
+      simp only [CaptureBindingSpec.spineOccurrences] at keeps
+      simp only [applyBindingsMoved?, applyBindingsScoped,
+        applyBindingsMoved?_of_keeps (path ++ [0]) (depth + 1) body keeps, Option.map_some]
+  | path, depth, .multiLambda arity _ body, keeps => by
+      simp only [CaptureBindingSpec.spineOccurrences] at keeps
+      simp only [applyBindingsMoved?, applyBindingsScoped,
+        applyBindingsMoved?_of_keeps (path ++ [0]) (depth + arity) body keeps, Option.map_some]
+  | path, depth, .subst body replacement, keeps => by
+      simp only [CaptureBindingSpec.spineOccurrences, List.mem_append] at keeps
+      simp only [applyBindingsMoved?, applyBindingsScoped,
+        applyBindingsMoved?_of_keeps (path ++ [1]) depth replacement (fun entry inside => keeps entry (.inr inside)),
+        applyBindingsMoved?_of_keeps (path ++ [0]) (depth + 1) body (fun entry inside => keeps entry (.inl inside)),
+        Option.bind_some, Option.map_some]
+  | path, depth, .collection kind elements rest, keeps => by
+      simp only [CaptureBindingSpec.spineOccurrences, List.mem_append] at keeps
+      have elementsSame := applyBindingsMovedList?_of_keeps (sites := sites) (bindings := bindings) path depth 0
+        elements fun entry inside => keeps entry (.inl inside)
+      have restSame : restSpliceMoved? sites bindings depth kind rest = some (restSplice sites bindings depth kind rest) := by
+        cases rest with
+        | none => rfl
+        | some name =>
+            have here := keeps ⟨⟨name, .right, path ++ [elements.length], CaptureBindingSpec.captureSpine 0 depth⟩,
+              depth, some kind⟩ (.inr (by simp))
+            simp only [restSpliceMoved?, restSplice]
+            cases bindings.find? (·.1 == name) with
+            | none => rfl
+            | some pair =>
+                obtain ⟨key, value⟩ := pair
+                cases value with
+                | collection boundKind members tail =>
+                    cases tail with
+                    | some _ => rfl
+                    | none =>
+                        simp only
+                        split
+                        · cases captured : captureDepth name 0 sites with
+                          | none => rfl
+                          | some dc =>
+                              simp only [captured, Option.all_some, decide_eq_true_eq] at here
+                              simp [mapM_moveBVars_of_le here]
+                        · rfl
+                | bvar _ => rfl
+                | fvar _ => rfl
+                | apply _ _ => rfl
+                | lambda _ _ => rfl
+                | multiLambda _ _ _ => rfl
+                | subst _ _ => rfl
+      simp only [applyBindingsMoved?, applyBindingsScoped, elementsSame, restSame, Option.bind_some, Option.map_some]
+
+/-- When every use is at least as deep as its capture, along a list. -/
+theorem applyBindingsMovedList?_of_keeps {sites : Pattern} {bindings : Bindings} :
+    ∀ (path : List Nat) (depth index : ℕ) (patterns : List Pattern),
+      (∀ entry ∈ CaptureBindingSpec.spineOccurrencesList (fun _ => 0) .right path depth index patterns,
+        (captureDepth entry.occurrence.name 0 sites).all (fun captured => decide (captured ≤ entry.depth)) = true) →
+      applyBindingsMovedList? sites bindings depth patterns = some (applyBindingsScopedList sites bindings depth patterns)
+  | _, _, _, [], _ => rfl
+  | path, depth, index, pattern :: patterns, keeps => by
+      simp only [CaptureBindingSpec.spineOccurrencesList, List.mem_append] at keeps
+      simp only [applyBindingsMovedList?, applyBindingsScopedList,
+        applyBindingsMoved?_of_keeps (path ++ [index]) depth pattern (fun entry inside => keeps entry (.inl inside)),
+        applyBindingsMovedList?_of_keeps path depth (index + 1) patterns (fun entry inside => keeps entry (.inr inside)),
+        Option.bind_some, Option.map_some]
+end
+
+mutual
+/-- **Instantiation by the capture convention reads only the capture depths and the values of the metavariables that
+occur.** -/
+theorem applyBindingsMoved?_congr {first second : Pattern} {firstBindings secondBindings : Bindings} :
+    ∀ (path : List Nat) (depth : ℕ) (pattern : Pattern),
+      (∀ entry ∈ CaptureBindingSpec.spineOccurrences (fun _ => 0) .right path depth pattern,
+        captureDepth entry.occurrence.name 0 first = captureDepth entry.occurrence.name 0 second ∧
+          firstBindings.find? (·.1 == entry.occurrence.name) = secondBindings.find? (·.1 == entry.occurrence.name)) →
+      applyBindingsMoved? first firstBindings depth pattern = applyBindingsMoved? second secondBindings depth pattern
+  | _, _, .bvar _, _ => rfl
+  | path, depth, .fvar name, agree => by
+      have here := agree _ (List.mem_singleton_self _)
+      simp only [applyBindingsMoved?, here.1, here.2]
+  | path, depth, .apply label arguments, agree => by
+      simp only [CaptureBindingSpec.spineOccurrences] at agree
+      simp only [applyBindingsMoved?, applyBindingsMovedList?_congr path depth 0 arguments agree]
+  | path, depth, .lambda _ body, agree => by
+      simp only [CaptureBindingSpec.spineOccurrences] at agree
+      simp only [applyBindingsMoved?, applyBindingsMoved?_congr (path ++ [0]) (depth + 1) body agree]
+  | path, depth, .multiLambda arity _ body, agree => by
+      simp only [CaptureBindingSpec.spineOccurrences] at agree
+      simp only [applyBindingsMoved?, applyBindingsMoved?_congr (path ++ [0]) (depth + arity) body agree]
+  | path, depth, .subst body replacement, agree => by
+      simp only [CaptureBindingSpec.spineOccurrences, List.mem_append] at agree
+      simp only [applyBindingsMoved?,
+        applyBindingsMoved?_congr (path ++ [1]) depth replacement (fun entry inside => agree entry (.inr inside)),
+        applyBindingsMoved?_congr (path ++ [0]) (depth + 1) body (fun entry inside => agree entry (.inl inside))]
+  | path, depth, .collection kind elements rest, agree => by
+      simp only [CaptureBindingSpec.spineOccurrences, List.mem_append] at agree
+      have elementsSame := applyBindingsMovedList?_congr (first := first) (second := second)
+        (firstBindings := firstBindings) (secondBindings := secondBindings) path depth 0 elements
+        fun entry inside => agree entry (.inl inside)
+      have restSame : restSpliceMoved? first firstBindings depth kind rest =
+          restSpliceMoved? second secondBindings depth kind rest := by
+        cases rest with
+        | none => rfl
+        | some name =>
+            have here := agree ⟨⟨name, .right, path ++ [elements.length], CaptureBindingSpec.captureSpine 0 depth⟩,
+              depth, some kind⟩ (.inr (by simp))
+            simp only [restSpliceMoved?, here.1, here.2]
+      simp only [applyBindingsMoved?, elementsSame, restSame]
+
+/-- Instantiation by the capture convention reads only the metavariables that occur, along a list. -/
+theorem applyBindingsMovedList?_congr {first second : Pattern} {firstBindings secondBindings : Bindings} :
+    ∀ (path : List Nat) (depth index : ℕ) (patterns : List Pattern),
+      (∀ entry ∈ CaptureBindingSpec.spineOccurrencesList (fun _ => 0) .right path depth index patterns,
+        captureDepth entry.occurrence.name 0 first = captureDepth entry.occurrence.name 0 second ∧
+          firstBindings.find? (·.1 == entry.occurrence.name) = secondBindings.find? (·.1 == entry.occurrence.name)) →
+      applyBindingsMovedList? first firstBindings depth patterns =
+        applyBindingsMovedList? second secondBindings depth patterns
+  | _, _, _, [], _ => rfl
+  | path, depth, index, pattern :: patterns, agree => by
+      simp only [CaptureBindingSpec.spineOccurrencesList, List.mem_append] at agree
+      simp only [applyBindingsMovedList?,
+        applyBindingsMoved?_congr (path ++ [index]) depth pattern (fun entry inside => agree entry (.inl inside)),
+        applyBindingsMovedList?_congr path depth (index + 1) patterns (fun entry inside => agree entry (.inr inside))]
+end
+
+/-- **A produced side that keeps its captures is instantiated by the scope-correct applier.** -/
+theorem applyBindingsMoved?_of_keepsCaptures {sites produced : Pattern} (keeps : keepsCaptures sites produced = true)
+    (bindings : Bindings) :
+    applyBindingsMoved? sites bindings 0 produced = some (applyBindingsScoped sites bindings 0 produced) :=
+  applyBindingsMoved?_of_keeps [] 0 produced (List.all_eq_true.mp keeps)
+
+/-- **Binding sites that capture every metavariable at the root keep every capture.** -/
+theorem keepsCaptures_of_captureDepth_zero {sites : Pattern}
+    (zero : ∀ name depth, captureDepth name 0 sites = some depth → depth = 0) (produced : Pattern) :
+    keepsCaptures sites produced = true := by
+  simp only [keepsCaptures, List.all_eq_true]
+  intro entry _
+  cases captured : captureDepth entry.occurrence.name 0 sites with
+  | none => rfl
+  | some depth => simp [zero _ _ captured]
+
+/-- **Binding sites without a binder keep every capture**: each metavariable is captured at the root. -/
+theorem keepsCaptures_of_binderFree {sites : Pattern} (free : binderFree sites = true) (produced : Pattern) :
+    keepsCaptures sites produced = true := by
+  simp only [keepsCaptures, List.all_eq_true]
+  intro entry _
+  cases captured : captureDepth entry.occurrence.name 0 sites with
+  | none => rfl
+  | some depth =>
+      have zero := captureDepth_of_binderFree entry.occurrence.name 0 sites free depth captured
+      simp [zero]
+
+/-- Patterns each free of binders form a list free of binders. -/
+theorem binderFreeList_of_mem : ∀ {patterns : List Pattern},
+    (∀ pattern ∈ patterns, binderFree pattern = true) → binderFreeList patterns = true
+  | [], _ => rfl
+  | pattern :: patterns, each => by
+      simp only [binderFreeList, Bool.and_eq_true]
+      exact ⟨each pattern List.mem_cons_self, binderFreeList_of_mem fun other member =>
+        each other (List.mem_cons_of_mem _ member)⟩
+
+/-- **The binding sites of a schema whose premises are relation queries** are its matched side and the queries'
+arguments, in order. -/
+theorem captureSitesOf_queries (matched : Pattern) (queries : List (String × List Pattern)) :
+    captureSitesOf matched (queries.map fun query => .relationQuery query.1 query.2) =
+      .apply "" (matched :: queries.flatMap Prod.snd) := by
+  have grows : ∀ (queries : List (String × List Pattern)) (sites : List Pattern),
+      (queries.map fun query => Premise.relationQuery query.1 query.2).foldl
+        (fun sites premise => sites ++ premiseSites sites premise) sites = sites ++ queries.flatMap Prod.snd := by
+    intro queries
+    induction queries with
+    | nil => intro sites; simp
+    | cons query queries ih =>
+        intro sites
+        simp only [List.map_cons, List.foldl_cons]
+        rw [show premiseSites sites (Premise.relationQuery query.1 query.2) = query.2 from rfl, ih,
+          List.flatMap_cons, List.append_assoc]
+  simp only [captureSitesOf, grows, List.singleton_append]
+
+/-- **A rule without premises whose left side has no binder keeps its captures.** -/
+theorem keepsCaptures_of_premiseFree {rule : RewriteRule} (none : rule.premises = [])
+    (free : binderFree rule.left = true) : keepsCaptures (captureSites rule) rule.right = true :=
+  keepsCaptures_of_binderFree (by simp [captureSites, captureSitesOf, none, binderFree, binderFreeList, free]) _
+
+/-- **A rule read by the scope-correct applier**: one without a declaration whose right side uses every value under at
+least its capture binders (`keepsCaptures`), or one whose declaration gives each occurrence of its right side the
+capture spine of its capture, and its metavariable all its capture binders, in order, at its binding occurrence, each
+used under at least as many binders as it was captured under. -/
 def readsByCapture (rule : RewriteRule) : Bool :=
   match rule.bindings with
-  | none => true
+  | none => keepsCaptures (captureSites rule) rule.right
   | some spec =>
       (CaptureBindingSpec.spineOccurrences (captureOf rule) .right [] 0 rule.right).all fun entry =>
         RuleBinding.arguments? rule spec entry.occurrence.name .right entry.occurrence.path ==
@@ -148,9 +455,11 @@ def readsByCapture (rule : RewriteRule) : Bool :=
           decide (captureOf rule entry.occurrence.name ≤ entry.depth)
 
 /-- **The reduct of a rule** at its final bindings: its right side instantiated under its binding declaration, at
-its binding sites. A rule without a declaration, or with one that reads by the capture convention (`readsByCapture`),
-is read by the scope-correct applier, every value shifted from its capture depth to the depth of its use
-(`applyBindingsScoped`). A rule with any other declaration has its declared reduct at the support of its bindings
+its binding sites. A rule without a declaration is read by the capture convention: each value is moved from its
+capture depth to the depth of its use, and there is no reduct when a value would leave a binder it uses
+(`applyBindingsMoved?`); when every use is at least as deep as its capture, this is the scope-correct applier
+(`applyBindingsScoped`). A rule whose declaration reads by the capture convention (`readsByCapture`) is read by the
+scope-correct applier. A rule with any other declaration has its declared reduct at the support of its bindings
 (`DeclaredInstantiation.declaredReduct?`): the scoped instantiation at their contextual values, which gives no reduct
 when a bound value is no instance of its binding occurrence. Both are the second-order instantiation of the right
 side at the declaration, so on bindings that cover the right side the declared reduct of a declaration that reads by
@@ -161,11 +470,25 @@ def ruleReduct? (rule : RewriteRule) (bindings : Bindings) : Option Pattern :=
       if readsByCapture rule then some (applyBindingsScoped (captureSites rule) bindings 0 rule.right)
       else DeclaredInstantiation.declaredReduct? rule spec (captureSites rule)
         (DeclaredInstantiation.support (captureSites rule) bindings) bindings
-  | none => some (applyBindingsScoped (captureSites rule) bindings 0 rule.right)
+  | none => applyBindingsMoved? (captureSites rule) bindings 0 rule.right
 
-theorem ruleReduct?_of_undeclared {rule : RewriteRule} (undeclared : rule.bindings = none) (bindings : Bindings) :
-    ruleReduct? rule bindings = some (applyBindingsScoped (captureSites rule) bindings 0 rule.right) := by
+/-- **A rule without a declaration whose binding sites have no binder reads by the capture convention.** -/
+theorem readsByCapture_of_binderFree {rule : RewriteRule} (undeclared : rule.bindings = none)
+    (free : binderFree (captureSites rule) = true) : readsByCapture rule = true := by
+  simp only [readsByCapture, undeclared]
+  exact keepsCaptures_of_binderFree free _
+
+/-- **A rule without a declaration is instantiated by the capture convention.** -/
+theorem ruleReduct?_of_undeclared_moved {rule : RewriteRule} (undeclared : rule.bindings = none)
+    (bindings : Bindings) : ruleReduct? rule bindings = applyBindingsMoved? (captureSites rule) bindings 0 rule.right := by
   simp [ruleReduct?, undeclared]
+
+/-- **A rule without a declaration whose uses keep their captures has the scope-correct applier's reduct.** -/
+theorem ruleReduct?_of_undeclared {rule : RewriteRule} (undeclared : rule.bindings = none)
+    (keeps : keepsCaptures (captureSites rule) rule.right = true) (bindings : Bindings) :
+    ruleReduct? rule bindings = some (applyBindingsScoped (captureSites rule) bindings 0 rule.right) := by
+  rw [ruleReduct?_of_undeclared_moved undeclared]
+  exact applyBindingsMoved?_of_keepsCaptures keeps bindings
 
 /-- **A rule read by the capture convention has the capture convention's reduct.** -/
 theorem ruleReduct?_of_readsByCapture {rule : RewriteRule} (reads : readsByCapture rule = true)
@@ -174,7 +497,9 @@ theorem ruleReduct?_of_readsByCapture {rule : RewriteRule} (reads : readsByCaptu
   unfold ruleReduct?
   split
   · rw [ite_eq_left reads]
-  · rfl
+  · rename_i undeclared
+    simp only [readsByCapture, undeclared] at reads
+    exact applyBindingsMoved?_of_keepsCaptures reads bindings
 
 /-- **A rule whose declaration does not read by capture has its declared reduct.** -/
 theorem ruleReduct?_of_declared {rule : RewriteRule} {spec : RuleBindingSpec} (declared : rule.bindings = some spec)
@@ -193,7 +518,7 @@ theorem readsByCapture_congr {rule other : RewriteRule} (left : rule.left = othe
   unfold readsByCapture
   rw [declared]
   cases other.bindings with
-  | none => rfl
+  | none => rw [sites, right]
   | some spec =>
       simp only [captures, sites, right, DeclaredInstantiation.bindingArguments?_congr left spec,
         CaptureBindingSpec.arguments?_congr (first := rule) (second := other) (site := .right)
@@ -256,6 +581,69 @@ theorem readsByCapture_captureBindingSpec {rule : RewriteRule} {sorts : String �
       rw [← captureDepth_captureSitesOf (premises := rule.premises) found]
       exact captured
 
+mutual
+private theorem spineOccurrences_depths (first second : String → ℕ) (site : RulePatternSite) :
+    ∀ (path : List Nat) (depth : ℕ) (pattern : Pattern),
+      (CaptureBindingSpec.spineOccurrences first site path depth pattern).map (fun e => (e.occurrence.name, e.depth)) =
+        (CaptureBindingSpec.spineOccurrences second site path depth pattern).map
+          (fun e => (e.occurrence.name, e.depth))
+  | _, _, .bvar _ => rfl
+  | _, _, .fvar _ => rfl
+  | path, depth, .apply _ arguments => by
+      simp only [CaptureBindingSpec.spineOccurrences]
+      exact spineOccurrencesList_depths first second site path depth 0 arguments
+  | path, depth, .lambda _ body => by
+      simp only [CaptureBindingSpec.spineOccurrences]
+      exact spineOccurrences_depths first second site (path ++ [0]) (depth + 1) body
+  | path, depth, .multiLambda arity _ body => by
+      simp only [CaptureBindingSpec.spineOccurrences]
+      exact spineOccurrences_depths first second site (path ++ [0]) (depth + arity) body
+  | path, depth, .subst body replacement => by
+      simp only [CaptureBindingSpec.spineOccurrences, List.map_append,
+        spineOccurrences_depths first second site (path ++ [0]) (depth + 1) body,
+        spineOccurrences_depths first second site (path ++ [1]) depth replacement]
+  | path, depth, .collection kind elements rest => by
+      simp only [CaptureBindingSpec.spineOccurrences, List.map_append,
+        spineOccurrencesList_depths first second site path depth 0 elements, List.map_map]
+      rfl
+
+private theorem spineOccurrencesList_depths (first second : String → ℕ) (site : RulePatternSite) :
+    ∀ (path : List Nat) (depth index : ℕ) (patterns : List Pattern),
+      (CaptureBindingSpec.spineOccurrencesList first site path depth index patterns).map
+          (fun e => (e.occurrence.name, e.depth)) =
+        (CaptureBindingSpec.spineOccurrencesList second site path depth index patterns).map
+          (fun e => (e.occurrence.name, e.depth))
+  | _, _, _, [] => rfl
+  | path, depth, index, pattern :: patterns => by
+      simp only [CaptureBindingSpec.spineOccurrencesList, List.map_append,
+        spineOccurrences_depths first second site (path ++ [index]) depth pattern,
+        spineOccurrencesList_depths first second site path depth (index + 1) patterns]
+end
+
+/-- **A rule read by the scope-correct applier uses every value at least as deep as its capture**, with a declaration
+or without. -/
+theorem keepsCaptures_of_readsByCapture {rule : RewriteRule} (reads : readsByCapture rule = true) :
+    keepsCaptures (captureSites rule) rule.right = true := by
+  unfold readsByCapture at reads
+  split at reads
+  · exact reads
+  · simp only [keepsCaptures, List.all_eq_true]
+    intro entry inside
+    have paired : (entry.occurrence.name, entry.depth) ∈
+        (CaptureBindingSpec.spineOccurrences (captureOf rule) .right [] 0 rule.right).map
+          (fun e => (e.occurrence.name, e.depth)) := by
+      rw [← spineOccurrences_depths (fun _ => 0) _ .right [] 0 rule.right]
+      exact List.mem_map.mpr ⟨entry, inside, rfl⟩
+    obtain ⟨other, otherInside, same⟩ := List.mem_map.mp paired
+    have held := List.all_eq_true.mp reads other otherInside
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at held
+    obtain ⟨⟨_, captured⟩, fits⟩ := held
+    simp only [Prod.mk.injEq] at same
+    obtain ⟨depth, found⟩ := Option.isSome_iff_exists.mp captured
+    rw [← same.1, found]
+    simp only [captureOf, found, Option.getD_some] at fits
+    simpa [← same.2] using fits
+
 /-- **Declaring the capture convention keeps a rule's meaning.** For a rule without a declaration, with distinct
 metavariable names, each metavariable of whose right side is declared, captured under as many binders as its sorts
 give it and used under at least as many, the reduct under `captureBindingSpec rule sorts` is the reduct the rule has
@@ -268,8 +656,21 @@ theorem ruleReduct?_captureBindingSpec {rule : RewriteRule} {sorts : String → 
         (sorts entry.occurrence.name).length ≤ entry.depth) :
     ruleReduct? { rule with bindings := some (CaptureBindingSpec.captureBindingSpec rule sorts) } bindings =
       ruleReduct? rule bindings := by
+  have keeps : keepsCaptures (captureSites rule) rule.right = true := by
+    simp only [keepsCaptures, List.all_eq_true]
+    intro entry inside
+    have paired : (entry.occurrence.name, entry.depth) ∈
+        (CaptureBindingSpec.spineOccurrences (fun name => (sorts name).length) .right [] 0 rule.right).map
+          (fun e => (e.occurrence.name, e.depth)) := by
+      rw [← spineOccurrences_depths (fun _ => 0) _ .right [] 0 rule.right]
+      exact List.mem_map.mpr ⟨entry, inside, rfl⟩
+    obtain ⟨other, otherInside, same⟩ := List.mem_map.mp paired
+    obtain ⟨-, captured, fits⟩ := reads other otherInside
+    simp only [Prod.mk.injEq] at same
+    rw [← same.1, captured]
+    simpa [← same.2] using fits
   rw [ruleReduct?_of_readsByCapture (readsByCapture_captureBindingSpec distinct reads),
-    ruleReduct?_of_undeclared undeclared]
+    ruleReduct?_of_undeclared undeclared keeps]
   rfl
 
 /-- **Bindings that cover a rule's right side**: each metavariable occurring there is bound, and a rest to a closed
@@ -348,6 +749,130 @@ def stepEndpoints : Premise → Option (Pattern × Pattern)
   | .scopedStep premise => some (premise.source, premise.target)
   | _ => none
 
+/-- **The depth at which a premise steps**: a step premise's step depth (`stepDepth`), and a quantified premise's
+that of its body at the body's binding sites (`bodySites`); a relation query and a freshness test step nothing. -/
+def premiseStepDepth? (sites : Pattern) : Premise → Option ℕ
+  | .congruence source target => some (stepDepth sites (.congruence source target))
+  | .scopedStep premise => some (stepDepth sites (.scopedStep premise))
+  | .forAll collection parameter body => premiseStepDepth? (bodySites sites collection parameter) body
+  | .relationQuery _ _ => none
+  | .freshness _ => none
+
+/-! ## Binding sites at the root -/
+
+/-- **A premise that adds binding sites only at the root**: a step premise with no local binder whose target has no
+binder, a relation query whose arguments have none, or a premise that adds no site. -/
+def addsRootSites : Premise → Bool
+  | .congruence _ target => binderFree target
+  | .scopedStep premise => premise.binders.isEmpty && binderFree premise.target
+  | .relationQuery _ arguments => binderFreeList arguments
+  | .freshness _ => true
+  | .forAll _ _ _ => true
+
+theorem captureDepthList_some_mem {name : String} {depth found : ℕ} :
+    ∀ {patterns : List Pattern}, captureDepthList name depth patterns = some found →
+      ∃ pattern ∈ patterns, captureDepth name depth pattern = some found
+  | [], listed => by simp [captureDepthList] at listed
+  | pattern :: patterns, listed => by
+      simp only [captureDepthList] at listed
+      split at listed
+      · rename_i here
+        cases listed
+        exact ⟨pattern, List.mem_cons_self, here⟩
+      · obtain ⟨other, inside, there⟩ := captureDepthList_some_mem listed
+        exact ⟨other, List.mem_cons_of_mem _ inside, there⟩
+
+theorem binderFree_of_mem_binderFreeList {pattern : Pattern} :
+    ∀ {patterns : List Pattern}, binderFreeList patterns = true → pattern ∈ patterns → binderFree pattern = true
+  | [], _, inside => absurd inside List.not_mem_nil
+  | head :: tail, free, inside => by
+      simp only [binderFreeList, Bool.and_eq_true] at free
+      rcases List.mem_cons.mp inside with rfl | later
+      · exact free.1
+      · exact binderFree_of_mem_binderFreeList free.2 later
+
+/-- A source read at sites that capture at the root is stepped at the root. -/
+theorem inPlaceDepth_root {sites : List Pattern}
+    (atRoot : ∀ site ∈ sites, ∀ name depth, captureDepth name 0 site = some depth → depth = 0) (source : Pattern) :
+    inPlaceDepth (.apply "" sites) source = 0 := by
+  cases source with
+  | fvar x =>
+      simp only [inPlaceDepth, captureDepth]
+      cases found : captureDepthList x 0 sites with
+      | none => rfl
+      | some depth =>
+          obtain ⟨site, inside, there⟩ := captureDepthList_some_mem found
+          simpa using atRoot site inside x depth there
+  | _ => rfl
+
+/-- **A premise adding sites at the root, after sites at the root, adds them at the root.** -/
+theorem premiseSites_root {sites : List Pattern}
+    (atRoot : ∀ site ∈ sites, ∀ name depth, captureDepth name 0 site = some depth → depth = 0) {premise : Premise}
+    (adds : addsRootSites premise = true) :
+    ∀ site ∈ premiseSites sites premise, ∀ name depth, captureDepth name 0 site = some depth → depth = 0 := by
+  intro site inside name depth captured
+  cases premise with
+  | congruence source target =>
+      simp only [premiseSites, stepDepth, inPlaceDepth_root atRoot, List.mem_singleton] at inside
+      subst inside
+      simp only [captureDepth, Nat.add_zero] at captured
+      exact captureDepth_of_binderFree name 0 target adds depth captured
+  | scopedStep premise =>
+      simp only [addsRootSites, Bool.and_eq_true, List.isEmpty_iff] at adds
+      simp only [premiseSites, stepDepth, inPlaceDepth_root atRoot, adds.1, List.length_nil, Nat.max_self,
+        List.mem_singleton] at inside
+      subst inside
+      simp only [captureDepth, Nat.add_zero] at captured
+      exact captureDepth_of_binderFree name 0 premise.target adds.2 depth captured
+  | relationQuery relation arguments =>
+      exact captureDepth_of_binderFree name 0 site (binderFree_of_mem_binderFreeList adds inside) depth captured
+  | freshness _ => simp [premiseSites] at inside
+  | forAll _ _ _ => simp [premiseSites] at inside
+
+/-- **A schema without binders, with premises adding sites at the root, captures every metavariable at the root.** -/
+theorem captureSitesOf_root {matched : Pattern} {premises : List Premise} (free : binderFree matched = true)
+    (rooted : premises.all addsRootSites = true) :
+    ∀ name depth, captureDepth name 0 (captureSitesOf matched premises) = some depth → depth = 0 := by
+  have grows : ∀ (premises : List Premise) (sites : List Pattern),
+      (∀ site ∈ sites, ∀ name depth, captureDepth name 0 site = some depth → depth = 0) →
+      premises.all addsRootSites = true →
+      ∀ site ∈ premises.foldl (fun sites premise => sites ++ premiseSites sites premise) sites,
+        ∀ name depth, captureDepth name 0 site = some depth → depth = 0 := by
+    intro premises
+    induction premises with
+    | nil => intro sites atRoot _; simpa using atRoot
+    | cons premise premises inner =>
+        intro sites atRoot all
+        simp only [List.all_cons, Bool.and_eq_true] at all
+        refine inner _ (fun site inside => ?_) all.2
+        rcases List.mem_append.mp inside with old | new
+        · exact atRoot site old
+        · exact premiseSites_root atRoot all.1 site new
+  intro name depth captured
+  simp only [captureSitesOf, captureDepth] at captured
+  obtain ⟨site, inside, there⟩ := captureDepthList_some_mem captured
+  refine grows premises [matched] (fun site inside => ?_) rooted site inside name depth there
+  rw [List.mem_singleton] at inside
+  subst inside
+  exact fun name depth => captureDepth_of_binderFree name 0 _ free depth
+
+/-- **Sites at the root stay there in a quantified body**: the parameter is captured where its collection is. -/
+theorem bodySites_root {sites : Pattern} (rooted : ∀ name depth, captureDepth name 0 sites = some depth → depth = 0)
+    (collection parameter : String) :
+    ∀ name depth, captureDepth name 0 (bodySites sites collection parameter) = some depth → depth = 0 := by
+  have collectionRoot : (captureDepth collection 0 sites).getD 0 = 0 := by
+    cases found : captureDepth collection 0 sites with
+    | none => rfl
+    | some depth => simpa using rooted collection depth found
+  intro name depth captured
+  simp only [bodySites, captureDepth] at captured
+  obtain ⟨site, inside, there⟩ := captureDepthList_some_mem captured
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at inside
+  rcases inside with rfl | rfl
+  · simp only [captureDepth, collectionRoot, Nat.add_zero] at there
+    exact captureDepth_of_binderFree name 0 (.fvar parameter) rfl depth there
+  · exact rooted name depth there
+
 /-! ## Internal boundary policies -/
 
 /-- The presentation policy keeps the literal internal premise boundaries. An equational policy
@@ -400,9 +925,10 @@ inductive PremiseValid (relEnv : RelationEnv) (language : LanguageDef) :
       isBase premise = true → result ∈ premiseStepWithEnv relEnv language bindings premise →
       PremiseValid relEnv language sites bindings premise (.base result) result
   | step {sites : Pattern} {bindings matched result : Bindings} {premise : Premise}
-      {source target candidate : Pattern} {step : Witness} :
+      {source target instantiated candidate : Pattern} {step : Witness} :
       stepEndpoints premise = some (source, target) →
-      StepValid relEnv language (applyBindingsScoped sites bindings (stepDepth sites premise) source) step candidate →
+      applyBindingsMoved? sites bindings (stepDepth sites premise) source = some instantiated →
+      StepValid relEnv language instantiated step candidate →
       matched ∈ matchPattern target candidate → mergeBindings bindings matched = some result →
       PremiseValid relEnv language sites bindings premise (.premiseStep step candidate matched result) result
   | forAll {sites : Pattern} {bindings : Bindings} {collection parameter : String} {body : Premise}
@@ -421,9 +947,10 @@ inductive PremiseValid (relEnv : RelationEnv) (language : LanguageDef) :
       PremiseValid relEnv language sites bindings (.relationQuery relation arguments) (.base result) result
         (.equational theory)
   | equationalStep {theory : Setoid Pattern} {sites : Pattern} {bindings matched result : Bindings}
-      {premise : Premise} {source target redex contractum candidate : Pattern} {step : Witness} :
+      {premise : Premise} {source target instantiated redex contractum candidate : Pattern} {step : Witness} :
       stepEndpoints premise = some (source, target) →
-      theory.r (applyBindingsScoped sites bindings (stepDepth sites premise) source) redex →
+      applyBindingsMoved? sites bindings (stepDepth sites premise) source = some instantiated →
+      theory.r instantiated redex →
       StepValid relEnv language redex step contractum (.equational theory) →
       theory.r contractum candidate →
       PresentedMatch theory target candidate matched →
@@ -449,9 +976,10 @@ inductive PremiseValid (relEnv : RelationEnv) (language : LanguageDef) :
       PremiseValid relEnv language sites bindings (.relationQuery relation arguments) (.base result) result
         (.presented present)
   | presentedStep {present : Pattern → List Pattern} {sites : Pattern} {bindings matched result : Bindings}
-      {premise : Premise} {source target redex contractum candidate : Pattern} {step : Witness} :
+      {premise : Premise} {source target instantiated redex contractum candidate : Pattern} {step : Witness} :
       stepEndpoints premise = some (source, target) →
-      redex ∈ present (applyBindingsScoped sites bindings (stepDepth sites premise) source) →
+      applyBindingsMoved? sites bindings (stepDepth sites premise) source = some instantiated →
+      redex ∈ present instantiated →
       StepValid relEnv language redex step contractum (.presented present) →
       candidate ∈ present contractum → matched ∈ matchPattern target candidate →
       mergeBindings bindings matched = some result →
@@ -603,10 +1131,13 @@ def checkPremise (sites : Pattern) (bindings : Bindings) : Premise → Witness �
       match stepEndpoints premise with
       | none => none
       | some (source, target) =>
-          if checkStep (applyBindingsScoped sites bindings (stepDepth sites premise) source) step = some candidate ∧
-              matched ∈ matchPattern target candidate ∧ mergeBindings bindings matched = some result then
-            some result
-          else none
+          match applyBindingsMoved? sites bindings (stepDepth sites premise) source with
+          | none => none
+          | some instantiated =>
+              if checkStep instantiated step = some candidate ∧
+                  matched ∈ matchPattern target candidate ∧ mergeBindings bindings matched = some result then
+                some result
+              else none
   | .forAll collection parameter body, .forAll bodies =>
       match bindings.lookup collection with
       | some (.collection _ elements none) =>
@@ -724,15 +1255,18 @@ theorem checkPremise_eq_some_iff : ∀ (witness : Witness) {sites : Pattern} {bi
       · cases checked
       · rename_i source target endpoints
         split at checked
-        · rename_i holds
-          cases checked
-          exact .step endpoints ((checkStep_eq_some_iff step).mp holds.1) holds.2.1 holds.2.2
         · cases checked
+        · rename_i instantiated moved
+          split at checked
+          · rename_i holds
+            cases checked
+            exact .step endpoints moved ((checkStep_eq_some_iff step).mp holds.1) holds.2.1 holds.2.2
+          · cases checked
     · intro valid
       cases valid with
-      | step endpoints stepped matchedMember merged =>
+      | step endpoints moved stepped matchedMember merged =>
         rw [endpoints]
-        simp only
+        simp only [moved]
         rw [ite_eq_left ⟨(checkStep_eq_some_iff step).mpr stepped, matchedMember, merged⟩]
   | .rule _ _ _, sites, bindings, result, premise => by
     cases premise <;> simp only [checkPremise, reduceCtorEq, false_iff] <;> intro valid <;> cases valid
@@ -889,8 +1423,8 @@ theorem premiseValid_equational_of_presentation (theory : Setoid Pattern) :
           | _ => cases baseCase
   | .premiseStep step candidate _ _, _, _, _, _, valid => by
       cases valid with
-      | step endpoints stepped matched merged =>
-          exact .equationalStep endpoints (theory.iseqv.refl _)
+      | step endpoints moved stepped matched merged =>
+          exact .equationalStep endpoints moved (theory.iseqv.refl _)
             (stepValid_equational_of_presentation theory step stepped) (theory.iseqv.refl _)
             (PresentedMatch.of_literal theory matched) merged
   | .forAll bodies, _, _, _, _, valid => by
@@ -954,10 +1488,10 @@ theorem premiseValid_presentation_of_equational {theory : Setoid Pattern}
       | equationalQuery query => exact .base rfl ((PresentedQuery.iff_literal literal).mp query)
   | .premiseStep step candidate _ _, _, _, _, _, valid => by
       cases valid with
-      | equationalStep endpoints before stepped after matched merged =>
+      | equationalStep endpoints moved before stepped after matched merged =>
           have ordinaryStep := stepValid_presentation_of_equational literal step stepped
           rw [← (literal _ _).mp before,(literal _ _).mp after] at ordinaryStep
-          exact .step endpoints ordinaryStep ((PresentedMatch.iff_literal literal).mp matched) merged
+          exact .step endpoints moved ordinaryStep ((PresentedMatch.iff_literal literal).mp matched) merged
   | .forAll bodies, _, _, _, _, valid => by
       cases valid with
       | equationalForAll selected body =>

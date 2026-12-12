@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.BindingCollectionEquationFamily
-import Mettapedia.OSLF.Syntax.BindingEqualityCertificates
+module
+
+public import Mettapedia.GSLT.LanguageDef.BindingCollectionEquationFamily
+public import Mettapedia.OSLF.Syntax.BindingEqualityCertificates
 
 /-!
 # Intrinsic provenance of the derived collection equations
@@ -13,6 +15,9 @@ of equal erased endpoints.
 All intended operations remain available. No equation is obtained by guessing
 the declaration or the type of an erased collection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

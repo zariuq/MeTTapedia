@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentationIdentityComparison
-import Mathlib.CategoryTheory.Discrete.Basic
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresentationIdentityComparison
+public import Mathlib.CategoryTheory.Discrete.Basic
 
 /-!
 # Material observation of dependent identity transport
@@ -15,6 +17,8 @@ on every loop. The two-occurrence symmetry violates that condition. This is
 a comparison between constructed identity models, not an adoption of native
 equality reflection or a construction of a complete groupoid CwF.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

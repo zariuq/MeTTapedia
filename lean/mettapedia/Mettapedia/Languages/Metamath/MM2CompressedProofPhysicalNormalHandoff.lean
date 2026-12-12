@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalDecoratedAssertionLaunch
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeOrderedPresentation
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofPhysicalDecoratedAssertionLaunch
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeOrderedPresentation
 
 /-!
 # Physical compressed-to-normal handoff
@@ -10,6 +12,9 @@ beside the source-derived assertion request, proves their provenance in the
 generated verifier program, and transports the scheduled physical launch to
 that bridge-ready state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

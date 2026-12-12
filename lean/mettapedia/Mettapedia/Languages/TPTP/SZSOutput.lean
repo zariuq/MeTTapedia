@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
+module
+
+public import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
 
 /-!
 # SZS output events and completion evidence
@@ -8,6 +10,8 @@ payload. Status words stay open strings. A block completes only through a
 matching end event. Raw-line recognition and native implementation refinement
 are separate obligations; the protocol does not certify a prover's claim.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

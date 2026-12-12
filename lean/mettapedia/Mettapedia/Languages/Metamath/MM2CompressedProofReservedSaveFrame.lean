@@ -1,6 +1,24 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofDataSpineAgreement
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeCapabilityOrigin
-import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDataSpineAgreement
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeCapabilityOrigin
+public import Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
+
+import all Mettapedia.Languages.Metamath.MM2CompressedProofDataSpineAgreement
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeCapabilityOrigin
+import all Mettapedia.Languages.ProcessCalculi.MORK.ComputableMatchExactness
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.Char.Basic
+import all Init.Data.Repr
+@[expose] public section
 
 /-!
 # Reserved physical frame for repeated compressed saves
@@ -30,7 +48,7 @@ open Mettapedia.Languages.Metamath.MM2CompressedProofExecution
 open Mettapedia.Languages.Metamath.MM2CompressedProofHeapEncoding
 open Mettapedia.Languages.Metamath.MM2CompressedProofOccurrenceLedger
 open Mettapedia.Languages.Metamath.MM2CompressedProofOccurrenceLedgerBridge
-open Mettapedia.Languages.Metamath.MM2CompressedProofSaveContinuous
+open Mettapedia.Languages.Metamath.MM2CompressedProofSaveContinuous hiding canonicalBoundaryRows_all_dynamic
 open Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeCapabilityOrigin
 open Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativePresentation
 open Mettapedia.Languages.Metamath.InferenceProjection
@@ -1262,3 +1280,5 @@ theorem one_edge_reservation_does_not_admit_second_save
 #print axioms one_edge_reservation_does_not_admit_second_save
 
 end Mettapedia.Languages.Metamath.MM2CompressedProofReservedSaveFrame
+
+end

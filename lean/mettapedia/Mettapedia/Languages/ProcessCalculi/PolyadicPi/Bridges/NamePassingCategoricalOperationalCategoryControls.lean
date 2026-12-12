@@ -1,5 +1,36 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingCategoricalOperationalCategory
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingCategoricalOperationalControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingCategoricalOperationalCategory
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingCategoricalOperationalControls
+
+import all Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingCategoricalOperationalCategory
+import all Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingCategoricalOperationalControls
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Complete native path composition and receipt controls
@@ -134,7 +165,7 @@ private theorem constant_endpoint (endpoint : events ⟶ operations.processes) :
     constantPath ≫ category.target = target ≫ constantProgram :=
   (includeReceipt_target constantReceipt).trans (constant_endpoint target)
 
-private def occurrences (world : Base)
+def occurrences (world : Base)
     {first last : InternalCategoryPathDiagram.Vertex CategoricalOperational.graph world}
     (path : InternalCategoryPathDiagram.Path CategoricalOperational.graph world first last) :
     List (events.obj world) :=
@@ -148,7 +179,7 @@ def inventory (world : Base) (path : CategoricalOperationalContinuations.pathEdg
 
 theorem one_edge_inventory (world : Base) (event : events.obj world) :
     inventory world (InternalCategoryPathDiagram.edge CategoricalOperational.graph world event) =
-      [event] := rfl
+      [event] := by rfl
 
 /-- The decoded whole path retains the original metadata occurrence. -/
 theorem constantPath_readout (world : Base) (event : events.obj world)
@@ -239,3 +270,5 @@ theorem no_continuation_endpoint_path_decoder :
     ((correct _).symm.trans ((congrArg decode pairs).trans (correct _)))
 
 end Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingCategoricalOperationalCategory.Controls
+
+end

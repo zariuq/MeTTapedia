@@ -1,3 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.LFCheckerEncoding.Program
-import Mettapedia.GSLT.LanguageDef.LFEngineParserSim
-import Mettapedia.GSLT.LanguageDef.LFCheckerEncoding.Verification
+module
+
+public import Mettapedia.GSLT.LanguageDef.LFCheckerEncoding.Program
+public import Mettapedia.GSLT.LanguageDef.LFEngineParserSim
+public import Mettapedia.GSLT.LanguageDef.LFCheckerEncoding.Verification
+
+@[expose] public section

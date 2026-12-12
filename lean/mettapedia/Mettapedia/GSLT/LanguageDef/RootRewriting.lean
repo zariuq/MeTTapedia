@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Stores
-import Mettapedia.GSLT.Contracts.ScopedAliasDispatch
-import Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
+module
+
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Stores
+public import Mettapedia.GSLT.Contracts.ScopedAliasDispatch
+public import Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
 
 /-!
 # Dispatch in the theory at one cut
@@ -11,6 +13,9 @@ not the meaning of a rewrite at that cut. This file uses the existing
 authored step and distinguishes an ordered list of eligible rule
 occurrences from the relation on their results.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

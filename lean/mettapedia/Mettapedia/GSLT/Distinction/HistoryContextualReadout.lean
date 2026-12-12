@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Distinction.HistoryObserver
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualEnumeratedCoalgebraReadout
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraMaterialReadout
+module
+
+public import Mettapedia.GSLT.Distinction.HistoryObserver
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualEnumeratedCoalgebraReadout
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCoalgebraMaterialReadout
 
 /-!
 # The history grammar through the contextual coalgebra readouts
@@ -47,6 +49,9 @@ dictionaries and the bisimulation kernels they supply are choice-free.
 `eventCode_injective` uses Mathlib's `Nat.pair_eq_pair`, which carries
 `Classical.choice` through its square-root lemmas.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObservationModulo
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObservationModulo
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
 
 /-!
 # Rows modulo the knowledge: the first-order profile and controls
@@ -47,6 +49,8 @@ equivalent and not equivalent modulo the knowledge (`pointwise_not_modulo`), so 
 no principal answer (`no_principal`), and equivalence modulo the knowledge is not fully abstract
 there: pointwise equivalence is.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

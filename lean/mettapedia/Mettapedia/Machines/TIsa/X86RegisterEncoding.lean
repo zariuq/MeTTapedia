@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86RegisterRefinement
+module
+
+public import Mettapedia.Machines.TIsa.X86RegisterRefinement
 
 /-!
 # Register encoding fields against the Sail x86 model
@@ -7,6 +9,9 @@ REX and ModRM bytes use the direct emitter's arithmetic layout. Their fields
 are read by the imported Sail accessors, including the REX extension bits.
 These results do not replace instruction fetch, opcode dispatch or execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 65536

@@ -1,5 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.DirectedAnswers.Calls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.Agreement
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.DirectedAnswers.Calls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.Agreement
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # The rows' own reduction reaches the answer of the compiled call
@@ -650,3 +655,5 @@ open NativeTypesOnTheStep.Computing.Definitions
 end Audit
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
+
+end

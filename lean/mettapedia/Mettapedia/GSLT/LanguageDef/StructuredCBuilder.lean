@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.StructuredC
+module
+
+public import Mettapedia.GSLT.LanguageDef.StructuredC
 
 /-!
 # Compositional builders for StructuredC syntax
@@ -8,6 +10,9 @@ provides the small vocabulary needed to assemble that carrier without repeating
 constructor spines throughout every lowering.  The builders create syntax only;
 sorting and operational adequacy remain independent obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

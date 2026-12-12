@@ -1,9 +1,11 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.InhabitationBoundary
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.BidirectionalCompleteness
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.SchemaElaboration
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticContextualCategory
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversionSkeleton
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypingGeneration
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.InhabitationBoundary
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.BidirectionalCompleteness
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.SchemaElaboration
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticContextualCategory
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversionSkeleton
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypingGeneration
 
 /-!
 # Object judgments at the regular/tower authority boundary
@@ -17,6 +19,9 @@ objects by `OutcomeContract`.
 The syntax is de Bruijn syntax, so the definitions are also a stable,
 name-independent encoding of the corresponding surface queries.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,4 +1,7 @@
-import Mettapedia.Machines.PortfolioReach.Embedding
+module
+
+public import Mettapedia.Machines.PortfolioReach.Embedding
+import all Batteries.Data.Except
 
 /-!
 # Relations with integer arithmetic, reads and writes
@@ -28,6 +31,9 @@ quotient CeTTa's `/` answers a float; the model stops there with the fault `inex
 path's `%` is written with Lean's floored remainder; the C computes the truncated remainder and
 moves it to the divisor's sign, which is the same number.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

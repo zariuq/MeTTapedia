@@ -1,4 +1,6 @@
-import Mettapedia.Computability.KolmogorovComplexity.KraftChaitinStream
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.KraftChaitinStream
 
 /-!
 # Effectivity of online Kraft–Chaitin request streams
@@ -13,6 +15,8 @@ an extensionally equal, index-based presentation assembled from the standard
 primitive-recursive list operations, then lifts it through the stream-state
 recursion and the unbounded readback search.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 

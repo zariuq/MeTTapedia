@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PreparedEvents
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.GuardedPaths
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PreparedEvents
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.GuardedPaths
 
 /-!
 # Actual admitted paths above prepared proposals
@@ -8,6 +10,8 @@ Permission lifting preserves and reflects the complete native event path.
 The erasure is injective: only proof evidence is removed, never candidates,
 preparations or their endpoint data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

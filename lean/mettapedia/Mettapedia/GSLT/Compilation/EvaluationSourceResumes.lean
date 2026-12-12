@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationSourceReturns
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationSourceReturns
 
 /-! # Symbolic admission of continuation transfer
 
@@ -6,6 +8,9 @@ A source-declared stage supplies its numbered row in the real generated
 block. Uniqueness of its source catalogue key excludes any competitor. The
 argument and result sorts can change at both ends of a resume.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL.Syntax

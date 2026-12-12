@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.X86EscapeFetch
-import Mettapedia.Machines.TIsa.X86SubImmediate
-import Mettapedia.Machines.TIsa.X86DwordLoad
+module
+
+public import Mettapedia.Machines.TIsa.X86EscapeFetch
+public import Mettapedia.Machines.TIsa.X86SubImmediate
+public import Mettapedia.Machines.TIsa.X86DwordLoad
 
 /-!
 # Original fetched SETE and byte zero-extension
@@ -15,6 +17,9 @@ Shared REX escape and ModRM decoding contracts live in the existing fetch
 and two-byte dispatch modules. Complete template/source/ABI joins remain
 separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

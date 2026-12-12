@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Probabilistic.Flattening
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mettapedia.Logic.HOL.Probabilistic.Flattening
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # Hierarchical ProbHOL Strength Bridge
@@ -8,6 +10,8 @@ This module is the PLN-facing readout of the core hierarchical `ProbHOL`
 flattening layer.  The Logic layer provides sentence probabilities; this bridge
 packages those probabilities as WM/PLN binary evidence and query strength.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.Probabilistic
 

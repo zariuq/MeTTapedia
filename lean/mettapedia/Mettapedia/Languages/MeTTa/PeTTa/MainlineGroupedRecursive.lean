@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineGroupedCalls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineGroupedCalls
 
 /-!
 # Recursive closure of the grouped PeTTa call boundary
@@ -9,6 +11,9 @@ expression. In the latter case its nested calls use the same grouped
 boundary. The unfolding bound is an observation of this finite model,
 not a rejection or a claim about the evaluator's step count.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mathlib.CategoryTheory.Functor.OfSequence
-import Lean4Lean.Theory.VDecl
-import Lean4Lean.Theory.Typing.Lemmas
-import Mettapedia.GSLT.Core.IndexedOperational
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mathlib.CategoryTheory.Functor.OfSequence
+public import Lean4Lean.Theory.VDecl
+public import Lean4Lean.Theory.Typing.Lemmas
+public import Mettapedia.GSLT.Core.IndexedOperational
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # Lean4Lean core environment growth as indexed GSLTs
@@ -26,6 +28,8 @@ Inductives, recursors, quotient installation, executable checking,
 proof-relevant derivation occurrences, and SemanticService admission remain separate
 obligations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Lean.Lean4LeanEnvironmentGrowth
 

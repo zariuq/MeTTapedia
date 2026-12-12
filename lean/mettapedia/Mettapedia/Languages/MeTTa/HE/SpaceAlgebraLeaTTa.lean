@@ -36,9 +36,13 @@ named spaces satisfy `CountedBagLaws` and provably fail `SetLaws`, so the two
 bundles separate a real engine rather than recording a distinction without a
 difference.
 -/
-import Mettapedia.Languages.MeTTa.HE.SpaceAlgebra
-import MettaHyperonFull.Proofs.Basic
-import MettaHyperonFull.Minimal.Interpreter
+module
+
+public import Mettapedia.Languages.MeTTa.HE.SpaceAlgebra
+public import MettaHyperonFull.Proofs.Basic
+public import MettaHyperonFull.Minimal.Interpreter
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.SpaceAlgebraLeaTTa
 

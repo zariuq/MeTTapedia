@@ -1,7 +1,9 @@
-import Mettapedia.SetTheory.AntiFoundation.Distinctions
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSeparationCollectionControls
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialIdentityObservation
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.UnfoldingIdentityComparison
+module
+
+public import Mettapedia.SetTheory.AntiFoundation.Distinctions
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSeparationCollectionControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialIdentityObservation
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.UnfoldingIdentityComparison
 
 /-!
 # General anti-foundation readouts and the finite menu
@@ -23,6 +25,9 @@ A supplied separation section can vary. Coverage of an infinite Nat-loop
 action is not a natural section, and the all-witness collection of that
 action is not coherent dependent choice.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

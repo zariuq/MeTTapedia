@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Members
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Members
 
 /-!
 # A bag whose members are admitted on their own is a run of its members
@@ -38,6 +40,8 @@ The statement `peel` is the counterpart, for the step of a program with fresh op
 made identities, of `AnnotatedRuns.Round.cons` for the first-order step with labels fixed once and for
 all.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

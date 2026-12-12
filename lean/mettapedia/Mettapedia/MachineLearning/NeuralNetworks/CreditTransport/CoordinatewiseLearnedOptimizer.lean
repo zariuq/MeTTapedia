@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Coordinatewise learned optimizers
@@ -23,6 +25,8 @@ parameters remain shared.
 No theorem here claims that a learned cell descends an objective, generalizes
 to new optimizees, or outperforms a hand-designed optimizer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

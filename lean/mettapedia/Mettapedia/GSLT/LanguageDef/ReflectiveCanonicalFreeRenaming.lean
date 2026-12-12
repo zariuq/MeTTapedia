@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ReflectiveSupportRenaming
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalInversion
+module
+
+public import Mettapedia.GSLT.LanguageDef.ReflectiveSupportRenaming
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalInversion
 
 /-!
 # Reflective canonicalization under free-variable renaming
@@ -14,6 +16,8 @@ This is strictly narrower than substitution stability.  Every image remains
 a free variable, so quotation cannot change its de Bruijn depth or expose a
 new binder occurrence.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

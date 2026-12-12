@@ -1,4 +1,20 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Unifying
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Unifying
+import Mettapedia.Tools.KernelReflexivity
+meta import Mettapedia.Tools.KernelReflexivity
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Mettapedia.Languages.MeTTa.PeTTa.Unifying
 
 /-!
 # Controls for PeTTa by two-way unification
@@ -12,6 +28,9 @@ The runtimes print an unbound variable as `$_0`, `$_1`, ... (CeTTa `$V0`, ...);
 here it keeps its renamed name, such as `$v#0`.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.Unifying.Controls
@@ -20,18 +39,18 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open SpaceSemantics (Program)
 open LiveEquations (Observation)
 
-private def int (value : Int) : Atom := .grounded (.int value)
-private def sym (name : String) : Atom := .symbol name
-private def var (name : String) : Atom := .var name
-private def expr (items : List Atom) : Atom := .expression items
-private def call (head : String) (arguments : List Atom) : Atom :=
+def int (value : Int) : Atom := .grounded (.int value)
+def sym (name : String) : Atom := .symbol name
+def var (name : String) : Atom := .var name
+def expr (items : List Atom) : Atom := .expression items
+def call (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
-private def eqn (head : String) (arguments : List Atom) (body : Atom) : Atom :=
+def eqn (head : String) (arguments : List Atom) (body : Atom) : Atom :=
   call "=" [call head arguments, body]
-private def truth : Atom := Effects.boolean true
-private def falsity : Atom := Effects.boolean false
-private def letIn (pattern value body : Atom) : Atom := call "let" [pattern, value, body]
-private def matchIn (pattern body : Atom) : Atom := call "match" [sym "&self", pattern, body]
+def truth : Atom := Effects.boolean true
+def falsity : Atom := Effects.boolean false
+def letIn (pattern value body : Atom) : Atom := call "let" [pattern, value, body]
+def matchIn (pattern body : Atom) : Atom := call "match" [sym "&self", pattern, body]
 
 /-- The program of the forms, as loading collects them. -/
 def load (forms : List Atom) : Program :=
@@ -55,7 +74,7 @@ theorem callee_let_binds_caller :
     answers [eqn "g" [var "x"] (letIn (var "x") (int 5) (var "x"))]
       [call "g" [var "u"], letIn (var "u") (int 5) (var "u")] =
       [.answers [int 5], .answers [int 5]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- c6: `(= (z 0) yes)`. A constant in the head binds the caller's variable
 (`(yes 0)`); a body alone leaves it unbound (`(yes $_0)`); a `let` pattern binds
@@ -68,7 +87,7 @@ theorem constructor_head_binds_caller :
        letIn (var "u") (int 1) (call "z" [var "u"])] =
       [.answers [expr [sym "yes", int 0]], .answers [expr [sym "yes", var "u"]],
        .answers [expr [sym "yes", int 0]], .answers []] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- u1: `(= (bindv $x) (let $x 7 ok))`: `!(let $r (bindv $w) ($r $w))` gives
 `(ok 7)`. PeTTa's `let` binds through the callee's parameter. -/
@@ -76,7 +95,7 @@ theorem let_binds_through_parameter :
     answers [eqn "bindv" [var "x"] (letIn (var "x") (int 7) (sym "ok"))]
       [letIn (var "r") (call "bindv" [var "w"]) (expr [var "r", var "w"])] =
       [.answers [expr [sym "ok", int 7]]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- u2: `(= (inc $x) (let $x (+ $x 1) $x))`: `!(inc 5)` has no answer: the
 `let` unifies `5` with `6`. -/
@@ -98,7 +117,7 @@ theorem branches_keep_their_bindings :
       [.answers [expr [sym "yes", int 0], expr [sym "no", int 1]],
        .answers [expr [expr [sym "yes", int 0], expr [sym "no", int 1]]],
        .answers [expr [sym "yes", sym "yes", int 0], expr [sym "no", sym "no", int 1]]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-! ## `match` unifies two ways; rows are fresh at each use (u3) -/
 
@@ -117,7 +136,7 @@ theorem match_unifies_two_ways :
          (letIn (var "q") (int 9) (var "p"))] =
       [.answers [int 2], .answers [int 1], .answers [expr [int 1, int 2]],
        .answers [expr [int 9, int 2]]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- u11: a `match` pattern has no list view: `(cons $a $b)` does not match the
 list `(1 2 3)`, and `($a $b $c)` does. -/
@@ -127,7 +146,7 @@ theorem match_pattern_has_no_list_view :
        call "collapse" [matchIn (call "row" [expr [var "a", var "b", var "c"]])
          (expr [var "a", var "b", var "c"])]] =
       [.answers [expr []], .answers [expr [expr [int 1, int 2, int 3]]]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-! ## `remove-atom` removes by unification (u4, u13) -/
 
@@ -142,7 +161,7 @@ theorem removal_by_unification :
        call "collapse" [matchIn (call "gen" [var "y"]) (sym "found")]] =
       [.answers [truth], .answers [expr []], .answers [expr [int 3]], .answers [truth],
        .answers [expr []]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- u13: removing an `=` row answers whether a row was removed (SWI-PeTTa;
 CeTTa answers `True` both times). `(= (f 1) (a 1))` unifies with the stored
@@ -153,7 +172,7 @@ theorem equation_removal_answers_whether_removed :
        call "remove-atom" [sym "&self", eqn "f" [int 1] (call "a" [int 1])],
        call "f" [int 2]] =
       [.answers [falsity], .answers [truth], .answers [call "f" [int 2]]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-! ## `case`, `let` patterns, fresh variables, `collapse` copies (u7, u9, u12) -/
 
@@ -169,7 +188,7 @@ theorem case_unifies_and_commits :
          (expr [var "r", var "u"])] =
       [.answers [expr [sym "zero", int 0]],
        .answers [expr [expr [int 5, sym "first"], int 1]]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- u9: a `let` pattern unifies two ways; each call of `(= (mk) $v)` makes a
 fresh variable; a variable shared in a callee's result stays shared. -/
@@ -183,7 +202,7 @@ theorem let_patterns_and_fresh_variables :
        call "mk" []] =
       [.answers [expr [int 1, int 2]], .answers [expr [int 1, int 2]], .answers [int 3],
        .answers [var "v#0"]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- u12: `collapse` collects copies, as `findall`: each answer's variables are
 renamed apart, and a later binding of the request's `$u` does not reach them. -/
@@ -192,7 +211,7 @@ theorem collapse_collects_copies :
       [letIn (var "c") (call "collapse" [call "superpose" [expr [var "u", var "u"]]])
          (letIn (var "u") (int 5) (expr [var "c", var "u"]))] =
       [.answers [expr [expr [var "u#0", var "u#1"], int 5]]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-! ## The occurs check (u6) -/
 
@@ -207,7 +226,7 @@ theorem occurs_check :
        call "collapse" [matchIn (call "p" [var "x", var "x"]) (sym "found")],
        call "collapse" [matchIn (call "p" [var "x", var "x"]) (var "x")]] =
       [.answers [], .answers [expr []], .answers [expr []]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-! ## The list view of a head pattern (u10, u10b) -/
 
@@ -220,7 +239,7 @@ theorem head_list_view :
        letIn (var "r") (call "hd" [var "u"]) (expr [var "r", var "u"])] =
       [.answers [int 1],
        .answers [expr [var "a#0", call "cons" [var "a#0", var "b#0"]]]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- u10b, a divergence of the finite carrier: the runtimes later read the open
 list `(cons $a $b)` as a list (`1`), while here it is an expression of three
@@ -229,7 +248,7 @@ theorem open_list_tail_is_not_a_list :
     answers [eqn "hd" [call "cons" [var "a", var "b"]] (var "a")]
       [letIn (var "r") (call "hd" [var "u"]) (letIn (var "u") (expr [int 1, int 2]) (var "r"))] =
       [.answers []] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-! ## The round-1 corpus on this machine (c1-c4) -/
 
@@ -238,7 +257,7 @@ theorem argument_list_element_by_element :
     answers [eqn "h" [sym "cons", var "a", var "b"] (var "b")]
       [call "h" [sym "cons", int 1, int 2], call "h" [int 7, int 8, int 9], call "h" [int 1, int 2]] =
       [.answers [int 2], .answers [], .answers [Eval.partialValue "h" [int 1, int 2]]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- c2a, c2b: arity first (P-APP-1). -/
 theorem arity_first :
@@ -250,7 +269,7 @@ theorem arity_first :
       [.answers [Eval.partialValue "h3" [int 1, int 2]], .answers [Eval.partialValue "h3" [int 2]],
        .answers [Eval.partialValue "g" []], .answers [sym "one"], .answers [sym "two"],
        .fault (.overApplication "f1" [1] 2)] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- c3, c3b: a `match` body runs once per row, and a matched value is not run
 again. -/
@@ -262,7 +281,7 @@ theorem match_bodies :
       [.printed [call "seen" [int 1], call "seen" [int 2], call "seen" [int 3]] [truth, truth, truth],
        .printed [] [expr [int 11, int 12, int 13]],
        .printed [] [call "+" [int 1, int 2]]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- c4, c4c: equations are live. Adding one defines it for later calls, removing
 one withdraws it, and a request is classified when it starts. -/
@@ -277,7 +296,7 @@ theorem live_equations :
        call "g" []] =
       [.answers [call "a" [int 1]], .answers [truth], .answers [call "a" [int 1], call "b" [int 1]],
        .answers [truth], .answers [call "b" [int 1]], .answers [call "g" []], .answers [int 5]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- c2c: a call longer than every arity faults, listing the arities. -/
 theorem over_application_lists_arities :
@@ -331,7 +350,7 @@ theorem unify_is_not_in_the_prelude :
         sym "none"]] =
       [.answers [call "unify" [call "f" [var "a", int 2], call "f" [int 1, var "b"],
         expr [var "a", var "b"], sym "none"]]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- c3 (rest), c3b (rest): a body that adds a row runs once per row, and the
 rows it added are read back; a matched value is a value. -/
@@ -342,7 +361,7 @@ theorem match_bodies_effects :
        matchIn (call "rule" [var "t"]) (var "t")] =
       [.answers [truth, truth, truth], .answers [expr [int 1, int 2, int 3]],
        .answers [call "+" [int 1, int 2]]] := by
-  decide +kernel
+  kernel_reflexivity
 
 /-- u14: a `let` that would bind `$u` to `(f $u)` has no answer, and neither has
 one that would bind `$b` to `(g $b)` through a shared pattern variable, as in
@@ -353,6 +372,6 @@ theorem let_occurs_check :
       [letIn (var "u") (call "f" [var "u"]) (sym "ok"),
        letIn (call "pair" [var "a", var "a"]) (call "pair" [var "b", call "g" [var "b"]]) (sym "done")] =
       [.answers [], .answers []] := by
-  decide +kernel
+  kernel_reflexivity
 
 end Mettapedia.Languages.MeTTa.PeTTa.Unifying.Controls

@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.FiniteConditionalStability
+module
+
+public import Mettapedia.ProbabilityTheory.FiniteConditionalStability
 
 /-!
 # Event masses and conditional readouts on a Boolean pair
@@ -6,6 +8,8 @@ import Mettapedia.ProbabilityTheory.FiniteConditionalStability
 These identities concern the independently defined finite sums. They make no
 normalization or independence assumption about the supplied table.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.WellFormedRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.WellFormedRuns
 
 /-!
 # A recursive function that uses its own result: two frames of one `let` pending at two depths
@@ -16,6 +18,8 @@ base case returns `Z` to the inner one, that alternative is scoped at run time a
 (`invariant_at_two_frames`): the levels keep the two copies of `$r` apart. The run theorem gives a
 frontier reached by the step with the same bag (`run_through_translation`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

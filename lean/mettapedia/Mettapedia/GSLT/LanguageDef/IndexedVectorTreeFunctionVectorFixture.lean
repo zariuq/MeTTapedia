@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeChildConditions
-import Mettapedia.Logic.HOL.VectorTreeSuccessorFixture
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeChildConditions
+public import Mettapedia.Logic.HOL.VectorTreeSuccessorFixture
 
 /-!
 # A function-vector profile over the actual recursive-space carrier
@@ -11,6 +13,9 @@ cons prepends, and head/tail observe zero/successor. Bare functions need not
 reflect the length when padding is a stored value. This profile makes no
 unindexed length-reflection or list-representation comparison claim.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

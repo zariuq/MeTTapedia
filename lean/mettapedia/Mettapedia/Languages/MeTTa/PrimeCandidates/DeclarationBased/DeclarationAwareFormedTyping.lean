@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareCheckedContext
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticTypedConversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.TypedConversion
-import Mettapedia.GSLT.LanguageDef.InferenceNewJudgmentConservativity
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareCheckedContext
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticTypedConversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.TypedConversion
+public import Mettapedia.GSLT.LanguageDef.InferenceNewJudgmentConservativity
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
 
 /-!
 # Formed declaration-aware cumulative-tower candidate judgments
@@ -25,6 +27,9 @@ formation of `Gamma`, they construct a displayed type and an intrinsic term in
 the syntactic contextual category.  Thus checking is an ingress theorem; the
 resulting native object does not contain or call a checker.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -199,16 +204,16 @@ def formedTypingDelta : CalculusLanguageExtension :=
     newJudgments := [{ head := "prime-formed-has-type", arity := 6 }]
     newRules := [formedTypingRule] }
 
-private theorem formedTypingDelta_disjoint :
+theorem formedTypingDelta_disjoint :
     formedTypingDelta.disjointFrom contextFormationExtension.target.1 = true := by
   decide
 
-private theorem formedTypingDelta_policy :
+theorem formedTypingDelta_policy :
     formedTypingDelta.policyHolds contextFormationExtension.target.1
       .newJudgmentsOnly = true := by
   decide
 
-private theorem formedTypingTarget_valid :
+theorem formedTypingTarget_valid :
     (formedTypingDelta.apply contextFormationExtension.target.1).isValid = true := by
   have validatedLanguage :
       (formedTypingDelta.apply
@@ -460,7 +465,7 @@ private theorem formedEncoding_not_contextTargetShape
     CalculusLanguageDef.hasJudgmentShape, CalculusLanguageDef.lookupJudgment?,
     encodeFormedTypingQuery, formedHasTypePattern]
 
-private theorem formedCodec_avoids_baseConclusions :
+theorem formedCodec_avoids_baseConclusions :
     CalculusLanguageConclusionsAvoid contextFormationExtension.target
       formedTypingQueryCodec := by
   intro ruleInstance premises conclusion application query equality
@@ -482,7 +487,7 @@ noncomputable def towerRootBaseSemantics :
     contextSemanticExtension.targetSemantics formedTypingQueryCodec
       IntrinsicFormedTyping formedCodec_avoids_baseConclusions
 
-private def formedTypingConclusion_reflects
+def formedTypingConclusion_reflects
     (query : FormedTypingQuery)
     (arityPattern contextPattern levelsPattern subjectPattern typePattern
       levelPattern : Pattern)
@@ -563,7 +568,7 @@ private def formedTypingConclusion_reflects
           type := type }
         subjectEquality }
 
-private def formedTypingAddedMeaning
+def formedTypingAddedMeaning
     (ruleInstance : RuleInstance) (premises : List Pattern)
     (conclusion : Pattern)
     (lookup :
@@ -757,7 +762,7 @@ def checkRaw (query : FormedTypingQuery) (proof : RawFormedProof) : Bool :=
         (encodeTypingClaim towerHeadCodec query.subjectClaim)
         proof.subjectTyping)
 
-private theorem structuralClaim_hasJudgmentShape
+theorem structuralClaim_hasJudgmentShape
     (claim : TypingClaim Tower.Head) :
     Structural.checked.1.hasJudgmentShape
       (encodeTypingClaim towerHeadCodec claim) = true := by
@@ -1085,7 +1090,7 @@ namespace Examples
 
 open DeclarationAwareStructuralTyping
 
-private abbrev simplePiLevel : LevelExpr Nat :=
+abbrev simplePiLevel : LevelExpr Nat :=
   .max (.succ Tower.zero) (.succ Tower.zero)
 
 def simplePiQuery : FormedTypingQuery where

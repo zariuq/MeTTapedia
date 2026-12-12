@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedCurrentReads
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedSlotJoin
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedCurrentReads
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDemandedSlotJoin
 
 /-!
 # The demanded source program under the current reader and publication rule
@@ -11,6 +13,8 @@ captures the completed result, and returns it through the emitted slot.
 Neither reader agreement nor successful source execution is assumed.
 Native pointer, frame, wildcard and mark codecs remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

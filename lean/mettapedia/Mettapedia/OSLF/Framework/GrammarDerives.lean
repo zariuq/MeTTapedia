@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Generic grammar derivability over a `LanguageDef`
@@ -26,6 +28,8 @@ certificates (`uniqueDerivationUpTo_of_enum`, and unconditionally
 `uniqueDerivation_of_enum` for consuming grammars). It is a certificate
 engine, not an efficient parser.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.GrammarDerives
 

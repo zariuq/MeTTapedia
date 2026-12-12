@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsLogicModalities
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsLogicModalities
 
 /-!
 # State predicates over stored patterns, and their invariance along programs
@@ -26,6 +28,8 @@ Controls, with "no stored `9`":
 * negative: `StoredControls.maker_breaks_noNine`: the run of the maker of `9` from the empty
   configuration does not.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

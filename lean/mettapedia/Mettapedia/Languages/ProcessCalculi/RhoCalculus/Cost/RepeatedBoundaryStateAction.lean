@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Cost.BoundaryRestorationCollision
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RepeatedBoundaryValueControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.BoundaryRestorationCollision
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RepeatedBoundaryValueControls
 
 /-!
 # A positional retained update invisible to current frame action
@@ -10,6 +12,9 @@ the existing semantic carrier, while the current frame action gives the
 same raw endpoint. This is reachability by the public retained update API;
 no authored runtime transition from input to zero is asserted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

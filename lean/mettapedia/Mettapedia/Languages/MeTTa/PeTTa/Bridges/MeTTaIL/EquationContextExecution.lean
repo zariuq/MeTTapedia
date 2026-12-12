@@ -1,7 +1,26 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.EquationContextExecutionProgram
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.EquationExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleTraceExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ContextualRuleExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.EquationContextExecutionProgram
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.EquationExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleTraceExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ContextualRuleExecution
+import Mettapedia.Tools.KernelReflexivity
+meta import Mettapedia.Tools.KernelReflexivity
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.EquationContextExecutionProgram
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.EquationExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleTraceExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ContextualRuleExecution
 
 /-!
 # Source execution of contextual equation certificates
@@ -12,6 +31,9 @@ reconstructed whole target. Reversed receipts first check the original
 conditional witness at its supplied predecessor. Canonical equation equivalence remains the source
 judgment; a refused certificate is not an inequivalence verdict.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -46,11 +68,11 @@ def variableEquationPlans? (plans : List RulePlan) : Option VariableEquationPlan
     some ⟨plans, List.all_eq_true.mp admitted⟩
   else none
 
-private abbrev a (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
+abbrev a (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
 private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
-private abbrev number (index : Nat) : Atom := encoded (.natural index)
-private abbrev listValue (terms : List Term) : Atom := encoded (encodeList id terms)
+abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
+abbrev number (index : Nat) : Atom := encoded (.natural index)
+abbrev listValue (terms : List Term) : Atom := encoded (encodeList id terms)
 
 def positionedReceiptTerm (receipt : PositionedReceipt) : Term :=
   .application "EqAt" [EquationExecution.pathTerm receipt.position,
@@ -213,7 +235,7 @@ private def splitCons : Atom := a "if" [a "==" [v "index", number 0], splitFirst
 private def splitCases : SpaceSemantics.Cases :=
   [(.symbol "LNil", .symbol "None"), (a "LCons" [v "head", v "rest"], splitCons)]
 private theorem split_shape : (equation .split).body = a "case" [v "children",
-    .expression (splitCases.map fun row => .expression [row.1, row.2])] := by decide +kernel
+    .expression (splitCases.map fun row => .expression [row.1, row.2])] := by kernel_reflexivity
 
 private theorem split_body_returns (state : State) (index : Nat) (children : List Term) :
     PureReturns program (environment .split [number index, listValue children]) state (equation .split).body state
@@ -351,7 +373,7 @@ private def focusCases : SpaceSemantics.Cases :=
    (.expression [a "LCons" [v "index", v "path"], a "PApp" [v "head", v "children"]], focusChild),
    (v "bad", .symbol "None")]
 private theorem focus_shape : (equation .focus).body = a "case" [.expression [v "position", v "subject"],
-    .expression (focusCases.map fun row => .expression [row.1, row.2])] := by decide +kernel
+    .expression (focusCases.map fun row => .expression [row.1, row.2])] := by kernel_reflexivity
 
 private theorem some_template (name : String) : PureData.Template program (a "Some" [v name]) := by
   apply data_template _ _ (by simp)
@@ -489,7 +511,7 @@ private def replaceCases : SpaceSemantics.Cases :=
    (.expression [a "LCons" [v "index", v "path"], a "PApp" [v "head", v "children"]], replaceSite),
    (v "bad", .symbol "None")]
 private theorem replace_shape : (equation .replace).body = a "case" [.expression [v "position", v "subject"],
-    .expression (replaceCases.map fun row => .expression [row.1, row.2])] := by decide +kernel
+    .expression (replaceCases.map fun row => .expression [row.1, row.2])] := by kernel_reflexivity
 
 private theorem replace_result_template : PureData.Template program replaceResult := by
   apply data_template _ _ (by simp)
@@ -670,7 +692,7 @@ theorem replace_captured_returns (caller : Subst) (state : State) (position : Su
       (encoded (replaceWireTerm position subject target)) :=
   helper_call .replace caller state _ _ _ rfl captured (replace_body_returns state position subject target)
 
-private abbrev rowsValue (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) : Atom :=
+abbrev rowsValue (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow) : Atom :=
   encoded (providerRowsTerm rows)
 
 private def validateAccept : Atom := a "if" [a "==" [v "actual", v "whole"], a "Some" [v "actual"], .symbol "None"]
@@ -698,7 +720,7 @@ private def validateCases : SpaceSemantics.Cases :=
     (a "EqPrevious" [v "predecessor", a "EqAt" [v "position", v "atomic", v "whole"]], validatePrevious),
     (v "bad", .symbol "None")]
 private theorem validate_shape : (equation .validate).body = a "case" [v "receipt",
-    .expression (validateCases.map fun row => .expression [row.1, row.2])] := by decide +kernel
+    .expression (validateCases.map fun row => .expression [row.1, row.2])] := by kernel_reflexivity
 
 private theorem pattern_equal_returns (caller : Subst) (state : State) (actual claimed : Pattern)
     (one two : String)
@@ -850,7 +872,7 @@ private def replayCases : SpaceSemantics.Cases :=
   [(.symbol "LNil", a "Some" [v "subject"]), (a "LCons" [v "receipt", v "rest"], replayValidate),
     (v "bad", .symbol "None")]
 private theorem replay_shape : (equation .replay).body = a "case" [v "receipts",
-    .expression (replayCases.map fun row => .expression [row.1, row.2])] := by decide +kernel
+    .expression (replayCases.map fun row => .expression [row.1, row.2])] := by kernel_reflexivity
 
 /-- Check the original oriented receipt before accepting its reversed edge. -/
 private theorem validate_previous_body_returns (state : State) (language : LanguageDef)
@@ -1298,7 +1320,7 @@ private def viewCases : SpaceSemantics.Cases :=
   [(a "GSLTLanguageDefWireV1" [v "name", v "types", v "terms", v "equations", v "rewrites"], viewResult),
    (v "bad", .symbol "None")]
 private theorem view_shape : (equation .directedView).body = a "case" [v "language",
-    .expression (viewCases.map fun row => .expression [row.1, row.2])] := by decide +kernel
+    .expression (viewCases.map fun row => .expression [row.1, row.2])] := by kernel_reflexivity
 
 private theorem view_body_returns (state : State) (language : LanguageDef) (types terms eqs : Term)
     (contexts fields : RewriteRule → Term) :
@@ -1344,7 +1366,7 @@ theorem directed_view_captured_returns (caller : Subst) (state : State) (languag
   helper_call .directedView caller state _ _ _ rfl (by simp only [List.map_cons, List.map_nil, captured])
     (view_body_returns state language types terms eqs contexts fields)
 
-private abbrev patternsValue (results : List Pattern) : Atom := encoded (InferenceCettaWire.encodePatterns results)
+abbrev patternsValue (results : List Pattern) : Atom := encoded (InferenceCettaWire.encodePatterns results)
 
 /-- This private selector chooses retained source bodies with the same
 continuation schedule; it carries no matching or equation semantics. -/
@@ -2192,7 +2214,7 @@ open MeTTaILFirstOrderEquationCompilation.Controls
 abbrev rows := EquationExecution.Controls.rows
 abbrev contexts := EquationExecution.Controls.contexts
 
-theorem literal_rows_admitted : RuleTraceExecution.providerFirstOrder rows = true := by decide +kernel
+theorem literal_rows_admitted : RuleTraceExecution.providerFirstOrder rows = true := by kernel_reflexivity
 
 theorem positioned_receipt_returns (state : State) :
     PureReturns program [] state (encoded (validateQueryTerm contexts compiled.plans rows pair firstPositioned)) state
@@ -2270,24 +2292,24 @@ theorem two_step_path_equivalent (state : State) :
   replays_canonical_equivalence state language rows literal_rows_admitted contexts compiled (List.all_eq_true.mp (by decide +kernel)) pair secondTarget
     [firstPositioned, secondPositioned] (two_step_path_derivation state)
 
-private def groundPlan (name left right : String) : RulePlan :=
+def groundPlan (name left right : String) : RulePlan :=
   ⟨name, [], [], atom left, atom right⟩
-private def moduloLanguage : LanguageDef :=
+def moduloLanguage : LanguageDef :=
   { name := "modulo", types := [], terms := [],
     equations := [equationOfPlan (groundPlan "ab" "a" "b"), equationOfPlan (groundPlan "cd" "c" "d")],
     rewrites := [(groundPlan "bc" "b" "c").erase, (groundPlan "bc" "b" "c").erase] }
-private def moduloCompiled : EquationProgram moduloLanguage.equations :=
+def moduloCompiled : EquationProgram moduloLanguage.equations :=
   ⟨[groundPlan "ab" "a" "b", groundPlan "cd" "c" "d"], rfl⟩
-private def moduloBefore : PositionedReceipt :=
+def moduloBefore : PositionedReceipt :=
   ⟨[], ⟨0, .forward, [], [], [], (atom "b").erase⟩, (atom "b").erase⟩
-private def moduloAfter : PositionedReceipt :=
+def moduloAfter : PositionedReceipt :=
   ⟨[], ⟨1, .forward, [], [], [], (atom "d").erase⟩, (atom "d").erase⟩
-private abbrev moduloEqContexts (_ : Mettapedia.OSLF.MeTTaIL.Syntax.Equation) : Term := .symbol "LNil"
-private abbrev moduloContexts (_ : RewriteRule) : Term := .symbol "RetainedContext"
-private abbrev moduloFields (_ : RewriteRule) : Term := .symbol "LNil"
-private theorem moduloProviderAdmitted : RuleTraceExecution.providerFirstOrder [] = true := by decide +kernel
+abbrev moduloEqContexts (_ : Mettapedia.OSLF.MeTTaIL.Syntax.Equation) : Term := .symbol "LNil"
+abbrev moduloContexts (_ : RewriteRule) : Term := .symbol "RetainedContext"
+abbrev moduloFields (_ : RewriteRule) : Term := .symbol "LNil"
+private theorem moduloProviderAdmitted : RuleTraceExecution.providerFirstOrder [] = true := by kernel_reflexivity
 private theorem moduloViewAdmitted : ContextualRuleExecution.languageAdmitted (directedView moduloLanguage) = true := by
-  decide +kernel
+  kernel_reflexivity
 private theorem moduloProjected : ∀ rule ∈ moduloLanguage.rewrites,
     ContextualRuleExecution.premisesTerm? rule.premises = some (moduloFields rule) := by
   intro rule member
@@ -2392,10 +2414,10 @@ theorem equation_only_does_not_authorize_reduction (state : State) (strategy : M
 open MeTTaILFirstOrderEquationCompilation.Controls
   (discardConditional discardPredecessor discardRelations discardLanguage discardCompiled discardReceipt)
 
-private def discardRows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow :=
+def discardRows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow :=
   [⟨"allowed", [(atom "b").erase]⟩, ⟨"allowed", [(atom "b").erase]⟩]
 
-private theorem discard_rows_admitted : RuleTraceExecution.providerFirstOrder discardRows = true := by decide +kernel
+private theorem discard_rows_admitted : RuleTraceExecution.providerFirstOrder discardRows = true := by kernel_reflexivity
 private theorem discard_provider_exact : providerEnv discardRows = discardRelations := by
   apply congrArg Mettapedia.OSLF.MeTTaIL.Engine.RelationEnv.mk
   funext relation arguments
@@ -2681,7 +2703,7 @@ private def liftCons : Atom := a "let" [v "tail",
 private def liftCases : SpaceSemantics.Cases :=
   [(.symbol "LNil", .symbol "LNil"), (a "LCons" [v "atomic", v "rest"], liftCons), (v "bad", .symbol "LNil")]
 private theorem lift_shape : (equation .lift).body = a "case" [v "receipts",
-    .expression (liftCases.map fun row => .expression [row.1, row.2])] := by decide +kernel
+    .expression (liftCases.map fun row => .expression [row.1, row.2])] := by kernel_reflexivity
 
 private theorem lift_result_template : PureData.Template program liftResult := by
   apply data_template _ _ (by simp)
@@ -2804,7 +2826,7 @@ private def frontierMatchesCases : SpaceSemantics.Cases :=
     (a "LCons" [a "Found" [v "position", v "occurrence", v "bindings"], v "rest"], frontierCons),
     (v "bad", .symbol "LNil")]
 private theorem frontier_matches_shape : (equation .frontierMatches).body = a "case" [v "matches",
-    .expression (frontierMatchesCases.map fun row => .expression [row.1, row.2])] := by decide +kernel
+    .expression (frontierMatchesCases.map fun row => .expression [row.1, row.2])] := by kernel_reflexivity
 
 private theorem frontier_matches_body_returns (state : State) (language : LanguageDef)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
@@ -2936,7 +2958,7 @@ private def frontierCases : SpaceSemantics.Cases :=
 private def frontierPattern : Atom := a "LCons" [a "FVar" [encoded (.string "EqFocus")], .symbol "LNil"]
 private theorem frontier_shape : (equation .frontier).body = a "case"
     [a "gslt:automata:top" [frontierPattern, v "subject"],
-      .expression (frontierCases.map fun row => .expression [row.1, row.2])] := by decide +kernel
+      .expression (frontierCases.map fun row => .expression [row.1, row.2])] := by kernel_reflexivity
 
 private theorem frontier_body_returns (state : State) (language : LanguageDef)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
@@ -3000,7 +3022,7 @@ private def findTargetReceipt : Atom := a "case" [v "receipt",
 private def findTargetCases : SpaceSemantics.Cases :=
   [(.symbol "LNil", .symbol "None"), (a "LCons" [v "receipt", v "rest"], findTargetReceipt), (v "bad", .symbol "None")]
 private theorem find_target_shape : (equation .findTarget).body = a "case" [v "receipts",
-    .expression (findTargetCases.map fun row => .expression [row.1, row.2])] := by decide +kernel
+    .expression (findTargetCases.map fun row => .expression [row.1, row.2])] := by kernel_reflexivity
 
 private theorem find_target_body_returns (state : State) (receipts : List PositionedReceipt) (target : Pattern) :
     PureReturns program (environment .findTarget [encoded (positionedReceiptsTerm receipts),
@@ -3083,7 +3105,7 @@ private def findSignedForwardCases : SpaceSemantics.Cases :=
 private def findSignedForward : Atom := a "case" [a "gslt:equation-context:find-target" [v "forward", v "target"],
   .expression (findSignedForwardCases.map fun row => .expression [row.1, row.2])]
 private theorem find_signed_shape : (equation .findSigned).body = a "let" [v "forward",
-    a "gslt:equation-context:frontier" [v "equations", v "rows", v "subject"], findSignedForward] := by decide +kernel
+    a "gslt:equation-context:frontier" [v "equations", v "rows", v "subject"], findSignedForward] := by kernel_reflexivity
 
 private theorem signed_previous_template : PureData.Template program (a "Some" [a "EqPrevious" [v "target", v "receipt"]]) := by
   apply data_template _ _ (by simp)
@@ -3219,7 +3241,7 @@ private def acquireStep : Atom := a "case"
 private def acquireCases : SpaceSemantics.Cases :=
   [(.symbol "LNil", a "Some" [.symbol "LNil"]), (a "LCons" [v "next", v "rest"], acquireStep), (v "bad", .symbol "None")]
 private theorem acquire_shape : (equation .acquirePath).body = a "case" [v "endpoints",
-    .expression (acquireCases.map fun row => .expression [row.1, row.2])] := by decide +kernel
+    .expression (acquireCases.map fun row => .expression [row.1, row.2])] := by kernel_reflexivity
 
 private theorem acquire_result_template : PureData.Template program acquireResult := by
   apply data_template _ _ (by simp)
@@ -3488,7 +3510,7 @@ theorem discarded_variable_roundtrip_acquired_derivation (state : State) :
       (EquationContextStep (engineBasePremises (providerEnv discardRows)) discardLanguage)
         left.erase right.erase)) discardPredecessor discardPredecessor :=
     .cons ⟨Or.inl edge⟩ (.cons ⟨Or.inr edge⟩ (.refl _))
-  have admitted : (directedView discardLanguage).isEquationFree = true := by decide +kernel
+  have admitted : (directedView discardLanguage).isEquationFree = true := by kernel_reflexivity
   obtain ⟨receipts, observed, replayed⟩ := native_canonical_route_acquisition state discardLanguage discardRows
     contexts discardCompiled (List.all_eq_true.mp (by decide +kernel)) admitted path
   change DeclarativeSpec.Runs program
@@ -3540,7 +3562,7 @@ end Controls
 #print axioms Controls.failed_later_endpoint_acquisition_refused_derivation
 
 
-private abbrev endpointTerm (subject : PatternPlan) : Term := InferenceCettaWire.encodePattern subject.erase
+abbrev endpointTerm (subject : PatternPlan) : Term := InferenceCettaWire.encodePattern subject.erase
 
 private theorem endpointsTerm_eq (endpoints : List PatternPlan) :
     encodeList endpointTerm endpoints = InferenceCettaWire.encodePatterns (erasePatterns endpoints) := by
@@ -3552,7 +3574,7 @@ private def acquiredReplayCases : SpaceSemantics.Cases :=
     a "gslt:equation-context:replay" [v "equations", v "rows", v "subject", v "receipts"])]
 private theorem acquired_replay_shape : (equation .acquiredReplay).body = a "case"
     [a "gslt:equation-context:acquire-path" [v "equations", v "rows", v "subject", v "endpoints"],
-      .expression (acquiredReplayCases.map fun row => .expression [row.1, row.2])] := by decide +kernel
+      .expression (acquiredReplayCases.map fun row => .expression [row.1, row.2])] := by kernel_reflexivity
 
 private theorem acquired_replay_body_returns (state : State) (language : LanguageDef)
     (rows : List Mettapedia.OSLF.MeTTaIL.GeneralPremise.ProviderRow)
@@ -3851,7 +3873,7 @@ theorem observes_acquired_witnessed_gslt_step (state : State)
 
 namespace Controls
 
-private abbrev fixtureAtom (name : String) : PatternPlan :=
+abbrev fixtureAtom (name : String) : PatternPlan :=
   _root_.Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderEquationCompilation.Controls.atom name
 
 private theorem acquiredModuloBefore :

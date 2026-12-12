@@ -1,5 +1,7 @@
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceRenaming
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceStrict
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceRenaming
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceStrict
 
 /-!
 # Transport of branch-local worlds
@@ -30,6 +32,8 @@ therefore also states that the semantics is invariant under renaming of cells
 and under unreachable cells. The controls show that dropping identity, roles or
 the branch's own world changes the answers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

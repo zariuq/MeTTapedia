@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.BelowDecidability
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.BelowDecidability
 
 /-!
 # Completeness of the kernel's bidirectional typing
@@ -22,6 +24,8 @@ The three mode switches are each a theorem here:
 * formation, that a term is a type, holds exactly when its synthesized type
   reduces to a universe.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

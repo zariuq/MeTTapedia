@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCore
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorWeightChance
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorCore
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorWeightChance
 
 /-!
 # Runs in random surroundings
@@ -27,6 +29,8 @@ independently it has a measure: the chance that the run survives being placed th
 All statements are for an arbitrary step over abstract frames, through any contextual run
 interpretation; the hypotheses are the grades of single firings.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

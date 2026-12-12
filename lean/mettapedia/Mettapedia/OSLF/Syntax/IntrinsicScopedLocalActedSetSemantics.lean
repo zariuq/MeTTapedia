@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedClassifier
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedClassifier
 
 /-!
 # Semantics of the rule-local classifier in a target
@@ -19,6 +21,9 @@ substitution action on the assigned witnesses.
 Points may be the interpretations themselves (Set-valued semantics) or
 generalized elements of a program object at a stage (semantics in a category).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

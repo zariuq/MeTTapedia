@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Parsing.PlainBnfHeapSourceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfReferenceSourceAdmission
-import Mettapedia.GSLT.Parsing.PlainBnfStructuredDenotation
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfHeapSourceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfReferenceSourceAdmission
+public import Mettapedia.GSLT.Parsing.PlainBnfStructuredDenotation
 
 /-!
 # Authored ordered grammar-reference collection
@@ -14,6 +16,9 @@ names are Strings encoded as canonical Unicode scalar lists. Arbitrary edited
 Integer text carriers, physical admission, and normalization are not asserted.
 This is not physical parsing, generated PeTTa, or whole-scheduler adequacy.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfReferenceCollectionSourceExecution
 
@@ -871,12 +876,12 @@ theorem graph_selected_family : graphSource.rewrites.filter
 theorem admission_selected_family : admissionSource.rewrites.filter
     (fun row => (splitCall? row.head).isSome) = lookupRows := by rfl
 
-private def location : SourceSpan := ⟨1, 2⟩
-private def digitFirst : LexicalDeclaration :=
+def location : SourceSpan := ⟨1, 2⟩
+def digitFirst : LexicalDeclaration :=
   ⟨"digit", "Digit", .points [48, 49], "digit-first", ⟨"control", 4⟩⟩
-private def digitSecond : LexicalDeclaration :=
+def digitSecond : LexicalDeclaration :=
   ⟨"digit", "OtherDigit", .points [50], "digit-second", ⟨"control", 9⟩⟩
-private def specimen : Expression :=
+def specimen : Expression :=
   ⟨[⟨[.literal "ignored" location, .reference "β" location, .reference "digit" location,
       .reference "β" location], location⟩,
     ⟨[], location⟩, ⟨[.reference "α" location], location⟩], location⟩

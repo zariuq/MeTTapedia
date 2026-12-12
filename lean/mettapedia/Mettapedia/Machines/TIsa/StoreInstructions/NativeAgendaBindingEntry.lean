@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaEntrySeal
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingRootMemory
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaEntrySeal
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingRootMemory
 
 /-!
 # The premise continuation establishes the solver's live view
@@ -8,6 +10,9 @@ The extent publication affects neither the term graph nor
 the substitution frame or trail. The solver's local and
 shared knowledge cursors are the actual fetched handles.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

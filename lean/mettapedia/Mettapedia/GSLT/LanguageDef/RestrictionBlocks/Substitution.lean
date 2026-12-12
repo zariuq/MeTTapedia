@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Generators
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Generators
 
 /-!
 # The static theory of restriction blocks is closed under substitution
@@ -10,6 +12,9 @@ with it, and the exchanged body's two inner names are untouched by it. The bag l
 acts on a bag member by member. So a received datum keeps equivalent continuations equivalent
 (`sortedEquiv_instantiate`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -284,7 +289,7 @@ theorem substitute_source_sort (assignment : Assignment) {source target : Patter
   cases generator with
   | nil binder =>
       rw [substitute_restriction] at typed
-      simpa using (laws.restriction_typed typed).2.1
+      simpa using (laws.restriction_typed typed).2
   | nilReverse =>
       rw [substitute_inaction] at typed
       obtain ⟨rule, member, labelIs, -, typeIs, -⟩ := hasType_apply_inversion typed
@@ -295,10 +300,10 @@ theorem substitute_source_sort (assignment : Assignment) {source target : Patter
       exact (laws.bag_members typed).2.1
   | extrusionReverse =>
       rw [substitute_restriction] at typed
-      simpa using (laws.restriction_typed typed).2.1
+      simpa using (laws.restriction_typed typed).2
   | exchange =>
       rw [substitute_restriction] at typed
-      simpa using (laws.restriction_typed typed).2.1
+      simpa using (laws.restriction_typed typed).2
   | emptyUnit label listed =>
       have emptyIs : substitute assignment (.apply label [.collection .hashBag [] none]) =
           .apply label [.collection .hashBag [] none] := by simp [substitute, substituteList_eq_map]
@@ -308,7 +313,7 @@ theorem substitute_source_sort (assignment : Assignment) {source target : Patter
       exact typeIs.trans ((laws.emptyUnitShape label listed).2 rule member labelIs.symm)
   | emptyUnitReverse label listed binder =>
       rw [substitute_restriction] at typed
-      simpa using (laws.restriction_typed typed).2.1
+      simpa using (laws.restriction_typed typed).2
   | derived derivedInstance =>
       cases derivedInstance <;> rw [substitute_bag] at typed <;> exact (laws.bag_members typed).2.1
 
@@ -360,9 +365,7 @@ theorem sortedEquiv_substitute {free : FreeTypeContext} {bound target : List Typ
           rcases holeKind with ⟨holeSort, rfl⟩ | multiset
           · obtain rfl := substitute_source_sort _ shape redexTyped
             have substituted := generator_substitute _ shape redexTyped
-            have redexObject := isObject_of_fill _ firstObject'
-            have canonical := (metadata_of_typed (block := block) _ redexTyped redexObject).1 ⟨block.proc, rfl⟩
-            exact SortedEquiv.fill _ rebuild (generator_equiv substituted canonical redexTyped)
+            exact SortedEquiv.fill _ rebuild (generator_equiv substituted redexTyped)
           · have derived := generator_at_multiset (substitute_structural (ContextSubstitution.atHole assignment context))
               (substitute_applies (ContextSubstitution.atHole assignment context)) holeContext shape multiset redexTyped
               contractumTyped (isObject_of_fill _ secondObject')

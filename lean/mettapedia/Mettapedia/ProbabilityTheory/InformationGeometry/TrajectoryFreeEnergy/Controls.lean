@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.InformationGeometry.TrajectoryFreeEnergy.Partitions
+module
+
+public import Mettapedia.ProbabilityTheory.InformationGeometry.TrajectoryFreeEnergy.Partitions
 
 /-!
 # Causal and statistical boundaries of trajectory reweighting
@@ -8,6 +10,8 @@ initial law. It need not satisfy a fixed-initial control constraint.
 Separately, two writes to distinct coordinates commute for every input and
 can have correlated outputs when they read a common random input.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

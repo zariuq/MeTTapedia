@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Structural.InterpretedCodes
-import Mettapedia.OSLF.NativeTypes.Instances.Rho.OrderedChecking
+module
+
+public import Mettapedia.OSLF.NativeTypes.Structural.InterpretedCodes
+public import Mettapedia.OSLF.NativeTypes.Instances.Rho.OrderedChecking
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

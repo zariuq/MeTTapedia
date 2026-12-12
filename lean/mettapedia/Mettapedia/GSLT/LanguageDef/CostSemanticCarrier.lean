@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostElaborationTransportSound
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostElaborationTransportSound
 
 /-!
 # Stable proof-relevant semantic Cost regions
@@ -8,6 +10,9 @@ finite boundary values while normalizing the represented Cost term in place.
 Compact syntax remains the checked execution boundary; semantic choices live in
 the indexed tree and are never recovered by reparsing an erasure.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

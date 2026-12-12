@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.MeTTa.DeclarationTable
-import Mettapedia.Languages.HOLLight.MeTTa.TermJudgment
-import Mettapedia.Languages.MeTTa.PeTTa.PureData
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.DeclarationTable
+public import Mettapedia.Languages.HOLLight.MeTTa.TermJudgment
+public import Mettapedia.Languages.MeTTa.PeTTa.PureData
 
 /-!
 # The authored HOL Light initial state and its registered signature
@@ -10,6 +12,9 @@ operator and constant tables, including their exact presentation order and
 schemas. The caller supplies the explicit commitment table. Proof caches and
 receipts start empty; initialization does not manufacture theorem evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

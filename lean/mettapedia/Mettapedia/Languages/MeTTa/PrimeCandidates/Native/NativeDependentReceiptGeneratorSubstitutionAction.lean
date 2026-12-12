@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.FreeWhiskeredCellTransportComposition
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeDependentReceiptSubstitutionTransport
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.RetainedStructuralSubstitutionCoherence
+module
+
+public import Mettapedia.TypeTheory.FreeWhiskeredCellTransportComposition
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeDependentReceiptSubstitutionTransport
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.RetainedStructuralSubstitutionCoherence
 
 /-!
 # Functorial substitution actions on dependent receipt generators
@@ -17,6 +19,9 @@ provides a positive action, while an arity-stamping family provides maps for
 every substitution but refutes composition.  Thus existence of all local maps
 still does not license a fused direct kernel.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

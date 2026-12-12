@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedReturnEntry
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedEvaluationEntry
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedReturnEntry
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedEvaluationEntry
 
 /-! Every actual prepared firing from an ordinary encoded source state enters
 an administrative control point for its independent successful source step.
 All source-machine and continuation constructors are covered.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

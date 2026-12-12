@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonicalTemplates
-import Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralRhoBinding
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonicalTemplates
+public import Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralRhoBinding
 
 /-!
 # Canonical-template admission for the operational consumers
@@ -9,6 +11,9 @@ These checks range over the whole authored presentations and the actual
 compiled declarations. They do not restrict object terms to a custom finite
 decoder or chosen ground examples.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

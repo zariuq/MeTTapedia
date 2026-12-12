@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
-import Mettapedia.ProbabilityTheory.BayesianInference.Basic
-import Mettapedia.ProbabilityTheory.Common.FrechetBounds
+module
+
+public import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
+public import Mettapedia.ProbabilityTheory.BayesianInference.Basic
+public import Mettapedia.ProbabilityTheory.Common.FrechetBounds
 
 /-!
 # Weighted observers: finite distributions over the draws of a GSLT
@@ -31,6 +33,8 @@ possibilistic observer is the support of the weighted one.  Two weightings of
 the same step with the same support are therefore invisible to every
 possibilistic observer, whatever their weights.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

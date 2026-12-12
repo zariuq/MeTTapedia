@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoScopeExpressionDecomposition
-import Mettapedia.OSLF.Syntax.RhoScopedScopeDecompositionControls
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopeExpressionDecomposition
+public import Mettapedia.OSLF.Syntax.RhoScopedScopeDecompositionControls
 
 /-!
 # Binary scope descriptions and their semantic boundaries
@@ -15,6 +17,8 @@ Repeated disjunction gives arbitrarily long distinct programs for the same
 nonempty scope. Supplied description length therefore retains information
 that cannot be recovered from the erased predicate alone.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

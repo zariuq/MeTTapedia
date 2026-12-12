@@ -1,10 +1,15 @@
-import Mettapedia.Languages.HOLLight.SavedRootInsertion
-import Mettapedia.Languages.HOLLight.ChronologicalInsertionProgram
+module
+
+public import Mettapedia.Languages.HOLLight.SavedRootInsertion
+public import Mettapedia.Languages.HOLLight.ChronologicalInsertionProgram
 /-!
 # Physical saved-root insertion instructions
 
 The table executes both original natural-codec field projections and the original resolver-table append. Complete key enumeration excludes register metadata from execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

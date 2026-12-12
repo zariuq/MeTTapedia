@@ -1,4 +1,6 @@
-import Mettapedia.Languages.VibeITP.Presentation.Instances
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.Instances
 
 /-!
 # Vibe-ITP presentation: rule instance shapes
@@ -8,6 +10,9 @@ Each named rule has its exact instance shape, a conditional soundness transfer,
 and an introduction lemma in any containing rule list. Built-in declaration
 rules are covered uniformly by the final three lemmas.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

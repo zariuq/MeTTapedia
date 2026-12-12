@@ -1,6 +1,9 @@
-import Mathlib.Data.Nat.Basic
-import Mathlib.Logic.Function.Basic
-import Mathlib.Data.List.OfFn
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Data.Nat.Basic
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Data.List.OfFn
 
 /-!
 # Named spaces and state cells
@@ -10,6 +13,8 @@ The executable evaluator instantiates this store with ordered Atom rows.
 The Pattern command specialization belongs to `PatternRewrite.Commands`, which
 depends on this store; the generic storage layer does not depend on an evaluator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -22,7 +27,9 @@ inductive Handle where
   | self
   | privateSpace (index : Nat)
   | namedSpace (name : Name)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr Handle
 
 universe uSpace uValue
 

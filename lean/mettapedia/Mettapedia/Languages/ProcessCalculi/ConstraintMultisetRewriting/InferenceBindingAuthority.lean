@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResolvedBindingAuthority
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceScopedExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResolvedBindingAuthority
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceScopedExecution
 
 /-!
 # Binding authorization for actual scoped inference receipts
@@ -15,6 +17,9 @@ raw triangular binding tables require their separate dereferencing contract.
 The underlying firing, solver receipt and source proof projection are unchanged.
 The native publication path has a separate obligation to enforce this check.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

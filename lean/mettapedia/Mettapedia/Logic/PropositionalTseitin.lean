@@ -1,7 +1,9 @@
-import Foundation.Propositional.ClassicalSemantics.Basic
-import Mettapedia.Logic.MarkovLogicClauseSemantics
-import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.Tactic.Tauto
+module
+
+public import Foundation.Propositional.ClassicalSemantics.Basic
+public import Mettapedia.Logic.MarkovLogicClauseSemantics
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Mathlib.Tactic.Tauto
 
 /-!
 # Definitional CNF with a unique auxiliary extension
@@ -14,6 +16,8 @@ An independent traversal evaluates all auxiliary values from the source.
 The size bounds count syntax occurrences and emitted clauses. They make no
 claim about a native implementation's time, allocation, or sharing policy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

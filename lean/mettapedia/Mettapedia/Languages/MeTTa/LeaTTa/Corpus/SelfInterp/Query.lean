@@ -1,11 +1,16 @@
-import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Checkpoints.IndexedEvaluation
-import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Checkpoints.KernelEvalReplay
+module
+
+public import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Checkpoints.IndexedEvaluation
+public meta import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Checkpoints.IndexedEvaluation
+public import Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp.Checkpoints.KernelEvalReplay
 
 /-!
 # Self-interpreter query and boundary checks
 
 Finite self-interpreter checks by kernel reduction over `MeTTaIL.eval`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.LeaTTa.Corpus.SelfInterp
 

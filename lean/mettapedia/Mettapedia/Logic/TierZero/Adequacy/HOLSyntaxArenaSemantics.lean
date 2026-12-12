@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLSyntaxArena
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLSyntaxArena
 
 /-! # Declarative readback of shared HOL syntax
 
@@ -6,6 +8,9 @@ The local judgments below describe constructors in ordinary HOL syntax, with
 no array reads and no evaluator calls. History requires each ordered premise
 to denote an occurrence already present in the source prefix.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLSyntaxArena
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight

@@ -1,6 +1,36 @@
-import Mettapedia.Languages.Megalodon.NaturalRecursionEvidence
-import Mettapedia.Languages.Megalodon.NaturalClosure
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.Languages.Megalodon.NaturalRecursionEvidence
+public import Mettapedia.Languages.Megalodon.NaturalClosure
+public import Mettapedia.Logic.HOL.Soundness
+
+public meta import Mettapedia.Languages.Megalodon.NaturalRecursionEvidence
+import all Mettapedia.Languages.Megalodon.NaturalRecursionEvidence
+public meta import Mettapedia.Languages.Megalodon.NaturalClosure
+import all Mettapedia.Languages.Megalodon.NaturalClosure
+public meta import Mettapedia.Logic.HOL.Soundness
+import all Mettapedia.Logic.HOL.Soundness
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # The generated recursion graph and its selected native evidence
@@ -485,10 +515,10 @@ section SourceDefinitions
 
 open HenkinTermInterpretation
 
-private abbrev SourceBase := HenkinTermInterpretation.Base
-private abbrev SourceConst := Constant ({} : Environment)
-private abbrev N : Ty SourceBase := .base (.inr 0)
-private abbrev A : Ty SourceBase := .base (.inl 0)
+abbrev SourceBase := HenkinTermInterpretation.Base
+abbrev SourceConst := Constant ({} : Environment)
+abbrev N : Ty SourceBase := .base (.inr 0)
+abbrev A : Ty SourceBase := .base (.inl 0)
 
 /-- The typed reference and the independently emitted source data have
 different origins; this comparison checks the actual definition's binders. -/
@@ -577,3 +607,5 @@ def verdicts : List (String × Bool) := [
 -- These are executable controls. A kernel replay certificate for the full
 -- batch remains separate from the proved semantic and syntax comparisons.
 end Mettapedia.Languages.Megalodon.NaturalRecursion
+
+end

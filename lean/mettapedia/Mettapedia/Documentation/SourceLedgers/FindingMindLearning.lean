@@ -1,4 +1,6 @@
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Finding Mind Chapter 21 source inventory
@@ -11,6 +13,8 @@ in the gap. Definitions and interpretative remarks are not theorem closures.
 The predation correction retains its restricted compiler and reaction profiles;
 the original full-context source claim remains partial.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1188,6 +1192,7 @@ def expectedIdentifiers : List (Kind × Nat) :=
   [(.conjectureEntry, 1)] ++
   (List.range 28).map (fun index => (.remarkEntry, index + 1))
 
+set_option maxRecDepth 8192 in
 /-- Inventory coverage only: every numbered source reference occurs once. -/
 theorem inventory_complete :
     (entries.map identifier).toFinset = expectedIdentifiers.toFinset := by decide

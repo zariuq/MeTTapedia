@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceReceiptKeys
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceTermination
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceReceiptKeys
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceTermination
 
 /-!
 # Executable retained coverage-certificate checks
@@ -10,6 +12,9 @@ full answer readouts of the retained drained executions. Equation adjacency
 is checked in both directions. Comparing complete occurrence keys retains
 declaration, typing, matcher and premise origins beside the endpoints.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

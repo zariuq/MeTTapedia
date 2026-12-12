@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Causality.WeightedObservers
-import Mettapedia.GSLT.Logic.WeightedAdequacy
-import Mathlib.Data.Finsupp.Defs
-import Mathlib.Basic.NNReal.Basic
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
+module
+
+public import Mettapedia.GSLT.Causality.WeightedObservers
+public import Mettapedia.GSLT.Logic.WeightedAdequacy
+public import Mathlib.Data.Finsupp.Defs
+public import Mathlib.Basic.NNReal.Basic
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 /-!
 # Probabilistic GSLTs, their support erasure, and Larsen–Skou bisimulation
@@ -47,6 +49,8 @@ Inf. Comput. 94, 1991).
   Larsen–Skou bisimulation is a bisimulation of the support.  The converse
   fails (`Controls`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

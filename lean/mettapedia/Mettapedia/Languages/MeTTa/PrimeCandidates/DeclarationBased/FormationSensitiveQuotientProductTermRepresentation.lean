@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveQuotientProductRepresentation
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveQuotientProductRepresentation
 
 /-!
 # Argument and lambda representatives across formed comprehension
@@ -13,6 +15,9 @@ These are comparisons in the existing formed quotient CwF. They do not
 identify raw context annotations, recover original syntax from a quotient,
 assume a total identity eliminator, or assert a full native model.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

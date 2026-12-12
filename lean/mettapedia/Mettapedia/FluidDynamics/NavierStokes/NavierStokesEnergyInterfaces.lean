@@ -1,14 +1,18 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyPressureSchwartzMean
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyPressureSchwartzLinear
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyPressureSchwartzSmooth
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyPressureSchwartzScalar
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyPressureSchwartzSlice
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyPressureSchwartzMean
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyPressureSchwartzLinear
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyPressureSchwartzSmooth
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyPressureSchwartzScalar
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergyPressureSchwartzSlice
 
 /-!
 # Navier-Stokes Energy: Interfaces
 
 Analytic seam predicates and scalar-Schwartz derivative/integrability interfaces for the energy lane.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.FiringReceipts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.FiringReceipts
 
 /-!
 # Resolving a constraint firing into the existing matching semantics
@@ -12,6 +14,9 @@ This is an observation theorem for resolved instances. It does not identify
 an unbound caller's raw frame with its resolved frame, nor turn a family of
 ground instances into a universally justified derived rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

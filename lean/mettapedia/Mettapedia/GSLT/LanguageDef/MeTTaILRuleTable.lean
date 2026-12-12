@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.MeTTaILFirstSuccess
+module
+
+public import Mettapedia.GSLT.LanguageDef.MeTTaILFirstSuccess
 
 /-!
 # Ordered rule lookup by constructor
@@ -7,6 +9,8 @@ A constructor selects those rules that can match it, in source order.
 The fallback for an unlisted constructor preserves the untagged rules.
 The table stores positions, so two equal rules can remain distinct.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

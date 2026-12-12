@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeProbeBundleContexts
-import Mettapedia.OSLF.Syntax.SortedCommutativeSourceErasureAction
-import Mettapedia.OSLF.Syntax.SortedCommutativeUnitContexts
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeProbeBundleContexts
+public import Mettapedia.OSLF.Syntax.SortedCommutativeSourceErasureAction
+public import Mettapedia.OSLF.Syntax.SortedCommutativeUnitContexts
 
 /-!
 # Identity reconstruction for pure administrative reaction contexts
@@ -10,6 +12,8 @@ the erased whole input then preserves the source unit; the independent AC1
 unit theorem identifies that entire context class with the identity. This
 uses neither faithful ground action nor an equation chosen for the output.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

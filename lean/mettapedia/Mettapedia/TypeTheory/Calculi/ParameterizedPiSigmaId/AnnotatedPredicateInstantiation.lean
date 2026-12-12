@@ -1,6 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateReading
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateReading
 
 /-! # Instantiation shared by application and equality readings -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

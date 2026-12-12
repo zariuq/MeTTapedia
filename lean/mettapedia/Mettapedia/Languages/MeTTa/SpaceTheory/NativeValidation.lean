@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.NativeVocabulary
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.NativeVocabulary
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
 
 /-!
 # Checking the declarations of an Atom space against its carrier
@@ -10,6 +12,9 @@ even if their presentation labels coincide. Check the actual sides of
 each contribution against its declared native Atom carrier. Do not
 turn this check into a certificate for a different syntax validator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -157,7 +162,7 @@ theorem prepared_declarations_typed (order : Order) (base : LanguageDef) (atoms 
 
 section Controls
 
-private def authored : Atom := (Content.definition
+def authored : Atom := (Content.definition
   (.expression [.symbol "add", .var "x", .grounded (.int 3)]) (.var "x")).syntax
 
 /-- Native typing does not discard an occurrence just because its

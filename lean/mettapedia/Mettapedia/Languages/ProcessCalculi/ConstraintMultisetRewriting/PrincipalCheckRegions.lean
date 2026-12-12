@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalChecks
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalChecks
 
 /-!
 # Certain and possible occurrence regions determine exact counts
@@ -12,6 +14,8 @@ An exact count is entailed precisely when the lower and upper regions coincide
 and have that count. The result needs neither an independence assumption on
 occurrences nor enumeration of simultaneous matching combinations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

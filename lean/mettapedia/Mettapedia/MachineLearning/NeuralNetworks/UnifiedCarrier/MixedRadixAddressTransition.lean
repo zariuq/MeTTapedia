@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.ActiveSlotRestriction
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.FixedAddressFrontier
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.ActiveSlotRestriction
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.FixedAddressFrontier
 
 /-!
 # Production addressed-packet fixture
@@ -16,6 +18,9 @@ types, finite binary32 packet payload, nonvacuity, and compact row widths.
 The packet-producing nonlinear heads and their floating-point evaluation are
 not reimplemented here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 namespace MixedRadixAddressTransition

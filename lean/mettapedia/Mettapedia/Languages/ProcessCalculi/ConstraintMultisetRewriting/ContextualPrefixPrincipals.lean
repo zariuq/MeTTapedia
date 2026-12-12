@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixModels
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualComputedFreshFrame
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixModels
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualComputedFreshFrame
 
 /-!
 # Unused declarations preserve prefix-model existence and principality
@@ -9,6 +11,8 @@ Every candidate supplies its own bodies for those declarations when it
 factors. No whole execution, globally inhabited term family or off-image
 inverse is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

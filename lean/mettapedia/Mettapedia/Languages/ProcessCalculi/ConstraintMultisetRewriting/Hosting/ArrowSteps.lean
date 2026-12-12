@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Arrows
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Arrows
 
 /-!
 # The two `let` moves, one firing each, both ways; and the control for hygiene
@@ -11,6 +13,8 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.A
 * `hygiene_needed`: an alternative that is not hygienic, on which the rule's readings are empty and
   the source's bind has a reading: without hygiene the bind's correspondence can fail.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -91,7 +95,7 @@ theorem simulation_letStart {n : ℕ} {K : List (Constraint κ Γ star)} {s : κ
     {ps : List (Data κ Γ star × Comp κ Γ star Ty)} {st : HostState S} {a : ℕ}
     (rep : Represents N P n ⟨K, .eval (.let_ s p c k), fs, ps⟩ st a) (live : Solvable K) :
     ∃ st' a', Fires N P st st' ∧ Represents N P n ⟨K, .eval c, .bindTo s p k :: fs, ps⟩ st' a' :=
-  fire_simple N (bindStartRule_mem N P) rfl rfl rfl rfl rep (fun _ q => transfer_bindStart N rfl q) live
+  fire_simple N (bindStartSite N P) rfl rfl rfl rfl rep (fun _ q => transfer_bindStart N rfl q) live
     (entails_of_no_checks rfl rfl) (branchBelow_letStart rep.fresh) rep.noPending
 
 /-- **`letBind` at a fresh scope is one firing of `bindValueRule`**, for a hygienic frame. -/
@@ -102,7 +106,7 @@ theorem simulation_letBind {n : ℕ} {K : List (Constraint κ Γ star)} {v : Dat
     (hygienic : FramePrivate s p k K v fs) (live : Solvable (K ++ [(instantiate (openAt κ s n) p, v)])) :
     ∃ st' a', Fires N P st st' ∧
       Represents N P (n + 1) ⟨K ++ [(instantiate (openAt κ s n) p, v)], .eval (k.inst (openAt κ s n)), fs, ps⟩ st' a' :=
-  fire_simple N (bindValueRule_mem N P) rfl rfl rfl rfl rep (fun _ q => transfer_bindValue N rep.fresh hygienic q)
+  fire_simple N (bindValueSite N P) rfl rfl rfl rfl rep (fun _ q => transfer_bindValue N rep.fresh hygienic q)
     live (entails_of_no_checks rfl rfl) (branchBelow_letBind rep.fresh) rep.noPending
 
 end Simulation
@@ -115,7 +119,7 @@ variable {D : Discipline S Γ star} {P : SourceLanguage.Program κ Γ star D.Ty}
 
 /-- **Every firing of `bindStartRule` is a source `letStart`.** -/
 theorem reflection_bindStart {w : World κ Γ star} {b : Branch κ Γ star D.Ty} {st : HostState S} {a : ℕ}
-    (rep : Represents N P w.scope b st a) {member : bindStartRule N ∈ translate N P}
+    (rep : Represents N P w.scope b st a) {member : (translate N P).Occurrences (bindStartRule N)}
     {ext : (RuleSyntax.Contextual.declarations S).Ext st.frame}
     {opening : Assignment (bindStartRule N).locals.arity ((RuleSyntax.Contextual.declarations S).target ext).arity}
     {selection : Selection ℕ} {seen : List (Finset ℕ)}
@@ -138,7 +142,7 @@ theorem reflection_bindStart {w : World κ Γ star} {b : Branch κ Γ star D.Ty}
 theorem reflection_bindValue {w : World κ Γ star} {b : Branch κ Γ star D.Ty} {st : HostState S} {a : ℕ}
     (rep : Represents N P w.scope b st a)
     (hygienic : ∀ K v s p k fs ps, b = ⟨K, .value v, .bindTo s p k :: fs, ps⟩ → FramePrivate s p k K v fs)
-    {member : bindValueRule N ∈ translate N P}
+    {member : (translate N P).Occurrences (bindValueRule N)}
     {ext : (RuleSyntax.Contextual.declarations S).Ext st.frame}
     {opening : Assignment (bindValueRule N).locals.arity ((RuleSyntax.Contextual.declarations S).target ext).arity}
     {selection : Selection ℕ} {seen : List (Finset ℕ)}

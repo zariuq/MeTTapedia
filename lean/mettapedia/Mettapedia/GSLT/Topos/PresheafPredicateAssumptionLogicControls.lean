@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.PresheafPredicateAssumptionLogic
-import Mathlib.CategoryTheory.Discrete.Basic
+module
+
+public import Mettapedia.GSLT.Topos.PresheafPredicateAssumptionLogic
+public import Mathlib.CategoryTheory.Discrete.Basic
 
 /-!
 # Satisfying contexts and image coverage controls
@@ -9,6 +11,8 @@ unrestricted false input. An actual pair section supplies an existential
 witness. A map omitting false shows why image elimination must retain its
 coverage premise.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

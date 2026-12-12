@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeEntry
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeEntry
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls
 
 /-!
 # A checked range can finish privately before the caller returns
@@ -9,6 +11,8 @@ The generated Atom demand delivers an active expression that the
 outer Symbol demand would interpret. The returned occurrence still
 needs the outer caller's reached scope and publication boundary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000
@@ -28,36 +32,55 @@ open Spec.Eval.Completed (Policy)
 open RawBindingScopeExit (Class Frame Schedule)
 open HELiveRawPublicReports (RenamedAnswer canonicalWord)
 open ScheduledAlternatives (EvalWork SourceStep)
-open private base casts payload site from Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawRangeDepthControls (base casts payload site)
 
-private abbrev ThisSite := Site Bool Nat
-private abbrev State := Session Unit Nat
-private abbrev Task := Work Bool Nat
-private abbrev Job := ExpressionCollection.Job Task Atom Answer
-private abbrev machine := machineInstruction (Parent := Nat) (base 10) .ready casts 0
+protected abbrev ThisSite := Site Bool Nat
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangePublicationControls (ThisSite)
+protected abbrev State := Session Unit Nat
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangePublicationControls (State)
+protected abbrev Task := Work Bool Nat
+protected abbrev Job := ExpressionCollection.Job HELiveRangePublicationControls.Task Atom Answer
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangePublicationControls (Job)
+protected abbrev machine := machineInstruction (Parent := Nat) (base 10) .ready casts 0
 
-private def caller : ThisSite := site.withTypeContext true
-private def received : Value := .expression .active [.symbol "Reply",.expression .held [.symbol "Keep",.var "outer"]]
-private def classes : Frame := [⟨["outer"],"outer",none⟩]
+protected def caller : ThisSite := site.withTypeContext true
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangePublicationControls (caller)
+protected def received : Value := .expression .active [.symbol "Reply",.expression .held [.symbol "Keep",.var "outer"]]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangePublicationControls (received)
+protected def classes : Frame := [⟨["outer"],"outer",none⟩]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangePublicationControls (classes)
 private def retain : Schedule := ⟨["outer"],[]⟩
-private def call : HERawEquationEntry.Call :=
+protected def call : HERawEquationEntry.Call :=
   ⟨.expression .active [.symbol "f",.var "outer"],Atom.atomType,[],["outer"],[]⟩
-private def outerDemand := ReturnDemand.ofCall call Atom.symbolType
-private def token := (base 10).rangeReturnToken
-private def saved := chain ⟨"result","returned"⟩ call (payload true) token ["outer"]
-private def atAddress : List String := saved.scope ++ ["arrived"]
-private def cursor : Cursor := ⟨evalOperand call (payload true),saved.scope,[],.rangeResult saved 0⟩
-private def resumed : Resumption := ⟨⟨call.reduced,received,.ofAtom Atom.atomType,payload true⟩,"returned",token⟩
-private def layout := resumed.layout saved.scope atAddress
-private def callerState (visible : Option (List String)) : State :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangePublicationControls (call)
+protected def outerDemand := ReturnDemand.ofCall call Atom.symbolType
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangePublicationControls (outerDemand)
+protected def token := (base 10).rangeReturnToken
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangePublicationControls (token)
+protected def saved := chain ⟨"result","returned"⟩ call (payload true) token ["outer"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangePublicationControls (saved)
+protected def atAddress : List String := saved.scope ++ ["arrived"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangePublicationControls (atAddress)
+protected def cursor : Cursor := ⟨evalOperand call (payload true),saved.scope,[],.rangeResult saved 0⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangePublicationControls (cursor)
+protected def resumed : Resumption := ⟨⟨call.reduced,received,.ofAtom Atom.atomType,payload true⟩,"returned",token⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangePublicationControls (resumed)
+protected def layout := resumed.layout saved.scope atAddress
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangePublicationControls (layout)
+protected def callerState (visible : Option (List String)) : State :=
   {ambient := (), names := ⟨["result","returned","outer"],5⟩, parentScope := fun _ => visible,
     sharedScopes := [atAddress], parentSourceDepth := fun _ => some 4}
-private def checked (visible : Option (List String)) :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangePublicationControls (callerState)
+protected def checked (visible : Option (List String)) :=
   prepareRangeCheck caller resumed layout classes (callerState visible)
-private def ready := callerState (some ["outer"])
-private def missing := callerState none
-private def initial : Job := .ordinary (.functionValue caller outerDemand cursor received classes)
-private def reported : Answer := .raw (received,classes)
+protected def ready := callerState (some ["outer"])
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangePublicationControls (ready)
+protected def missing := callerState none
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangePublicationControls (missing)
+protected def initial : Job := .ordinary (.functionValue caller outerDemand cursor received classes)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangePublicationControls (initial)
+protected def reported : Answer := .raw (received,classes)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangePublicationControls (reported)
 
 private theorem kept_at_arrival (visible : Option (List String)) :
     cursor.Exits (callerState visible).sharedScopes classes retain received received classes :=
@@ -65,19 +88,19 @@ private theorem kept_at_arrival (visible : Option (List String)) :
 
 private theorem resumes (visible : Option (List String)) :
     resumeRange (base 10) caller outerDemand saved 0 received classes (callerState visible) =
-      some (.rangeCheck caller outerDemand (checked visible).1 classes,(checked visible).2) := by
+      some (.rangeCheck caller outerDemand (HELiveRangePublicationControls.checked visible).1 classes,(HELiveRangePublicationControls.checked visible).2) := by
   apply resume_range_exact.mpr
   exact ⟨resumed,layout,by cbv,rfl,prepare_checked_range (by cbv)⟩
 
-private theorem entered (visible : Option (List String)) :
-    (checked visible).1.guard (base 10).maxStackDepth = .enter := rfl
+protected theorem entered (visible : Option (List String)) :
+    (HELiveRangePublicationControls.checked visible).1.guard (base 10).maxStackDepth = .enter := rfl
 
 private theorem delivers (visible : Option (List String)) :
-    HERawInvocationSyntax.mettaEntryAction Policy.ready.reentry (checked visible).1.args.received.status
-      (checked visible).1.args.received.erase (checked visible).1.args.range.erase = .deliver := by cbv
+    HERawInvocationSyntax.mettaEntryAction Policy.ready.reentry (HELiveRangePublicationControls.checked visible).1.args.received.status
+      (HELiveRangePublicationControls.checked visible).1.args.received.erase (HELiveRangePublicationControls.checked visible).1.args.range.erase = .deliver := by cbv
 
 private theorem private_word (visible : Option (List String)) :
-    Readback (checked visible).1.readback (received,classes) (received,classes) :=
+    Readback (HELiveRangePublicationControls.checked visible).1.readback (received,classes) (received,classes) :=
   HERawRangeContinuation.readback_of_fixed_word (by cbv)
 
 private theorem kept_at_caller :
@@ -85,21 +108,21 @@ private theorem kept_at_caller :
   (RawBindingScopeExit.exit_exact ..).mpr (by cbv)
 
 private theorem readback_publishes :
-    EvalWork machine (checked (some ["outer"])).2
-      (.ordinary (.rangeReadback caller (checked (some ["outer"])).1.readback received classes))
-      [reported] (checked (some ["outer"])).2 :=
+    EvalWork HELiveRangePublicationControls.machine (HELiveRangePublicationControls.checked (some ["outer"])).2
+      (.ordinary (.rangeReadback caller (HELiveRangePublicationControls.checked (some ["outer"])).1.readback received classes))
+      [reported] (HELiveRangePublicationControls.checked (some ["outer"])).2 :=
   completed_range_publication_iff.mpr ⟨(received,classes),["outer"],retain,received,classes,
     private_word _,rfl,kept_at_caller,rfl,rfl⟩
 
 theorem the_decoded_atom_demand_and_live_caller_return_the_marked_occurrence :
     HERawInvocationSyntax.mettaEntryAction Policy.ready.reentry received.status received.erase outerDemand.expected = .interpret ∧
-      EvalWork machine ready initial [reported] (checked (some ["outer"])).2 := by
+      EvalWork HELiveRangePublicationControls.machine ready initial [reported] (HELiveRangePublicationControls.checked (some ["outer"])).2 := by
   refine ⟨by cbv,(completed_range_arrival_iff (saved := saved) (address := 0) rfl rfl).mpr ?_⟩
   refine ⟨retain,received,classes,_,_,kept_at_arrival _,resumes _,?_⟩
-  exact (completed_checked_delivery_iff (entered _) (delivers _)).mpr readback_publishes
+  exact (completed_checked_delivery_iff (HELiveRangePublicationControls.entered _) (delivers _)).mpr readback_publishes
 
 theorem a_successful_private_check_cannot_publish_through_a_missing_caller
-    {reports : List Answer} {after : State} : ¬ EvalWork machine missing initial reports after := by
+    {reports : List Answer} {after : State} : ¬ EvalWork HELiveRangePublicationControls.machine missing initial reports after := by
   intro ran
   obtain ⟨schedule,projected,kept,next,reached,exits,opened,continued⟩ :=
     (completed_range_arrival_iff (saved := saved) (address := 0) rfl rfl).mp ran
@@ -113,24 +136,27 @@ theorem a_successful_private_check_cannot_publish_through_a_missing_caller
     ((RawBindingScopeExit.exits_retaining_all_iff covers).mp localExit).2
   obtain ⟨rfl,rfl⟩ := fixedProjection
   obtain ⟨rfl,rfl⟩ := Prod.mk.inj (Option.some.inj ((resumes none).symm.trans opened))
-  have read := (completed_checked_delivery_iff (entered none) (delivers none)).mp continued
+  have read := (completed_checked_delivery_iff (HELiveRangePublicationControls.entered none) (delivers none)).mp continued
   obtain ⟨_,_,_,_,_,_,unavailable,_,_,_⟩ := (completed_range_publication_iff (source := (received,classes))).mp read
   cases unavailable
 
 theorem the_nested_return_retains_its_occurrence_without_publishing :
-    SourceStep machine
+    SourceStep HELiveRangePublicationControls.machine
       ⟨ready,[.collect received.erase [.ordinary (.returnValue caller received classes)] [reported] (.selected none)],[reported]⟩
       ⟨ready,[.collect received.erase [] [reported,reported] (.selected none)],[reported]⟩ :=
   return_to_collector [] [] received.erase [reported] [reported] none rfl kept_at_caller
 
-private def p : Equiv.Perm String := Equiv.swap "outer" "renamed-outer"
-private def other : State := { (checked (some ["outer"])).2 with parentScope := fun _ => some ["renamed-outer"] }
-private def moved : Answer := .raw (received.rename p, RawBindingScopeExit.renameFrame p classes)
+protected def p : Equiv.Perm String := Equiv.swap "outer" "renamed-outer"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangePublicationControls (p)
+protected def other : State := { (HELiveRangePublicationControls.checked (some ["outer"])).2 with parentScope := fun _ => some ["renamed-outer"] }
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangePublicationControls (other)
+protected def moved : Answer := .raw (received.rename p, RawBindingScopeExit.renameFrame p classes)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangePublicationControls (moved)
 
 theorem a_second_occurrence_keeps_the_ordinal_of_its_earlier_alias :
     ∃ added,
-      Relation.ReflTransGen (SourceStep machine)
-        ⟨other,[.ordinary (.rangeReadback caller ((checked (some ["outer"])).1.readback.map
+      Relation.ReflTransGen (SourceStep HELiveRangePublicationControls.machine)
+        ⟨other,[.ordinary (.rangeReadback caller ((HELiveRangePublicationControls.checked (some ["outer"])).1.readback.map
           (HERawRangeContinuation.ReturnAction.rename p)) (received.rename p) (RawBindingScopeExit.renameFrame p classes))],
           [moved]⟩
         ⟨other,[],moved :: added⟩ ∧
@@ -141,9 +167,10 @@ theorem a_second_occurrence_keeps_the_ordinal_of_its_earlier_alias :
   exact range_appends_canonical_report (source := (received,classes)) (second := other) (right := caller)
     p [] ["outer"] (by simp [MachineReports.UpToRenaming.Fixes]) [] prior (by cbv) readback_publishes
 
-private def interpreted : PendingRange :=
-  let pending := (checked (some ["outer"])).1
+protected def interpreted : PendingRange :=
+  let pending := (HELiveRangePublicationControls.checked (some ["outer"])).1
   {pending with args := {pending.args with range := .ofAtom Atom.symbolType}}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangePublicationControls (interpreted)
 
 theorem an_interpreted_range_really_opens_a_private_child :
     (∃ region, Opens .ready (base 10).dispatch ready (interpreted.enter caller outerDemand classes) region ready ∧
@@ -168,8 +195,8 @@ theorem an_interpreted_range_really_opens_a_private_child :
   · intro offers reached direct
     unfold PendingRange.enter at direct
     cases direct with
-    | deliver entered => cases chooses.symm.trans entered
-    | cast entered _ _ _ => cases chooses.symm.trans entered
+    | deliver HELiveRangePublicationControls.entered => cases chooses.symm.trans HELiveRangePublicationControls.entered
+    | cast HELiveRangePublicationControls.entered _ _ _ => cases chooses.symm.trans HELiveRangePublicationControls.entered
 
 #print axioms the_decoded_atom_demand_and_live_caller_return_the_marked_occurrence
 #print axioms a_successful_private_check_cannot_publish_through_a_missing_caller
@@ -186,8 +213,7 @@ open Mettapedia.Languages.MeTTa.HE
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep
 open HELiveRawBodies
 open ScheduledAlternatives (EvalWork EvalAgenda Offer)
-open private machine entered producer armed frame rangeState checked rawError finalError key record presents failed_read
-  subject request casts from Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquationControls (machine entered producer armed frame rangeState checked rawError finalError key record presents failed_read subject request casts)
 
 theorem a_reached_range_binding_turns_the_cast_into_the_expected_diagnostic :
     EvalWork machine rangeState (.ordinary (armed.1.enter entered.site producer frame)) [.raw (finalError,[])] checked := by

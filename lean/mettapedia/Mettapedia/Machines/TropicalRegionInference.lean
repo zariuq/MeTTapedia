@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.TropicalAffineSummary
-import Mettapedia.Machines.KeyedImprovement
+module
+
+public import Mettapedia.Algebra.TropicalAffineSummary
+public import Mettapedia.Machines.KeyedImprovement
 
 /-!
 # Inferring ordered, bag and set regimes for tropical updates
@@ -13,6 +15,8 @@ Two separately commutative families need not commute with each other. A mixed
 cap/shift batch therefore retains order unless a stronger cross-family proof
 is supplied. No theorem chooses a native implementation by cost alone.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetList
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetList
 
 /-!
 # Set-coded lists in the existing contextual model
@@ -8,6 +10,8 @@ are sections of the existing graph-product families, with their actual
 application and computation laws. Context substitution is pullback, and the
 constructed operations commute with it without an injectivity assumption.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mathlib.Tactic
-import Mettapedia.UniversalAI.UniversalPrediction.PrefixMeasure
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.UniversalAI.UniversalPrediction.PrefixMeasure
 
 /-!
 # Markov-Beta Predictors as Prefix Measures (Binary Order-1 Case)
@@ -26,6 +28,8 @@ Later, this can be generalized to:
 * higher-order Markov models (block transition counts),
 * Markov-exchangeability / mixtures of Markov chains (Diaconis–Freedman).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -93,10 +97,10 @@ end TransCounts
 
 /-! ## One-step predictive probabilities -/
 
-private def stepDenom (α0 β0 α1 β1 : ℝ) (c : TransCounts) (prev : Bool) : ℝ :=
+def stepDenom (α0 β0 α1 β1 : ℝ) (c : TransCounts) (prev : Bool) : ℝ :=
   if prev then (c.tf + c.tt : ℝ) + α1 + β1 else (c.ff + c.ft : ℝ) + α0 + β0
 
-private def stepProb (α0 β0 α1 β1 : ℝ) (c : TransCounts) (prev next : Bool) : ℝ :=
+def stepProb (α0 β0 α1 β1 : ℝ) (c : TransCounts) (prev next : Bool) : ℝ :=
   let denom := stepDenom α0 β0 α1 β1 c prev
   if prev then
     if next then ((c.tt : ℝ) + α1) / denom else ((c.tf : ℝ) + β1) / denom
@@ -148,7 +152,7 @@ private lemma stepProb_sum (α0 β0 α1 β1 : ℝ)
 
 /-! ## Sequential prefix probability -/
 
-private def markovPrefixAux
+def markovPrefixAux
     (α0 β0 α1 β1 : ℝ)
     (hα0 : 0 < α0) (hβ0 : 0 < β0) (hα1 : 0 < α1) (hβ1 : 0 < β1)
     (prev : Bool) (c : TransCounts) : BinString → ENNReal
@@ -216,12 +220,12 @@ private theorem markovPrefixAux_additive
 
 /-! ## The Markov-Beta predictor as a PrefixMeasure -/
 
-private def initProb (_b : Bool) : ℝ := (1 / 2 : ℝ)
+def initProb (_b : Bool) : ℝ := (1 / 2 : ℝ)
 
 private lemma initProb_sum : initProb false + initProb true = 1 := by
   simp [initProb]; norm_num
 
-private def markovPrefix
+def markovPrefix
     (α0 β0 α1 β1 : ℝ)
     (hα0 : 0 < α0) (hβ0 : 0 < β0) (hα1 : 0 < α1) (hβ1 : 0 < β1) : BinString → ENNReal
   | [] => 1

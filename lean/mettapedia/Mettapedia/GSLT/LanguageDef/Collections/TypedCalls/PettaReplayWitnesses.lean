@@ -1,6 +1,12 @@
-import Lean
-import Mathlib.Data.Finset.Sort
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceOverlay
+module
+
+public meta import Lean
+public import Mathlib.Data.Finset.Sort
+public meta import Mathlib.Data.Finset.Sort
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceOverlay
+public meta import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaOccurrenceOverlay
+
+@[expose] public section
 
 /-!
 # Data witnesses for checked finite typed-host replays
@@ -26,21 +32,24 @@ open Mettapedia.Languages.MeTTa.PeTTa
 open Mettapedia.Languages.MeTTa.MetavariableFrameStore.Shared (Allocator Cell)
 open PettaOccurrenceOverlay
 
+def stringSet (names : List String) : Finset String := names.toFinset
+
+public meta section
+
 deriving instance ToExpr for GroundedValue
 deriving instance ToExpr for Atom
 deriving instance ToExpr for Sum
 deriving instance ToExpr for Ty
 
-def stringSet (names : List String) : Finset String := names.toFinset
 
-private unsafe def storedOrderUnsafe (names : Finset String) : List String := Quot.unquot names.val
+unsafe def storedOrderUnsafe (names : Finset String) : List String := Quot.unquot names.val
 
 /-- The representative list of a finite set as it is stored (evaluation only). -/
 @[implemented_by storedOrderUnsafe]
-private opaque storedOrder (names : Finset String) : List String
+opaque storedOrder (names : Finset String) : List String
 
 /-- `⟨names, h⟩ : Finset String`, where `h` decides that `names` has no duplicates. -/
-private def finsetExpr (names : List String) : Expr :=
+def finsetExpr (names : List String) : Expr :=
   let string := mkConst ``String
   let value := mkApp2 (mkConst ``Multiset.ofList [0]) string (toExpr names)
   let statement := mkApp2 (mkConst ``Multiset.Nodup [0]) string value
@@ -49,7 +58,7 @@ private def finsetExpr (names : List String) : Expr :=
     (mkApp2 (mkConst ``Eq.refl [1]) (mkConst ``Bool) (mkConst ``Bool.true))
   mkApp3 (mkConst ``Finset.mk [0]) string value proof
 
-private instance : ToExpr (Finset String) where
+local instance : ToExpr (Finset String) where
   toTypeExpr := mkApp (mkConst ``Finset [0]) (mkConst ``String)
   toExpr names := finsetExpr (storedOrder names)
 
@@ -84,4 +93,8 @@ def stateExpr (backing : Name) (state : State Unit) : Expr :=
       toTypeExpr (EagerDFS.Destination.CollectionCaller (Context Unit)), worldExpr backing state.2.world, toExpr state.2.scopes]
   mkApp4 (mkConst ``Prod.mk [0, 0]) (toTypeExpr Allocator) configurationType (toExpr state.1) config
 
+end
+
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReplayWitnesses
+
+end

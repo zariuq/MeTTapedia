@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESelectedConstructorSource
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEShownBuildCounterexample
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESelectedConstructorSource
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEShownBuildCounterexample
 
 /-!
 # Valid open constructors, annotations and completed-value marks
@@ -9,6 +11,8 @@ attached to the entire expression. A later requested type gate has its own
 reader and can reject; neither a held mark nor a diagnostic type list erases
 that distinction. All controls use existing source semantics.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

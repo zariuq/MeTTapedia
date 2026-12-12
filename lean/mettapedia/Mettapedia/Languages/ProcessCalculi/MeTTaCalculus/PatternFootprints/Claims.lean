@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.PolicyTable
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.PolicyTable
 
 /-!
 # Waves by claims: removals among positive steps
@@ -67,6 +69,9 @@ What claims do not cover: a guard that asks for an absence, and an answer that
 reads.  An addition invalidates those, and they are validated by what they read
 (`PatternFootprints.Validations`, `PatternFootprints.PatternWaves`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

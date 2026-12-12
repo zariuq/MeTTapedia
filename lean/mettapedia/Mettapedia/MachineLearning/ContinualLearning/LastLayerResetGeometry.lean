@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Last-layer reset and relearning geometry
@@ -30,6 +32,8 @@ The source's image experiments, random resampling distribution, sequential
 and batch schedule, meta-learning comparison, and transfer claims are not
 formalized here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

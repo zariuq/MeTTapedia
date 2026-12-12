@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadDatumSpan
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadStateScope
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadScopeReassociation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadDatumSpan
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadStateScope
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadScopeReassociation
 
 /-!
 # Deriving both actual firing freshness obligations from joint scopes
@@ -14,6 +16,8 @@ inhabitance or consumer-freshness conclusion is assumed.
 Scope members expose terms only. They are not asserted to be admitted batches
 or extra runtime steps.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -35,17 +39,17 @@ theorem specScope_terms (spec : Spec Tm C Z) : (specScope spec).terms = spec.ter
   exact List.append_nil spec.terms
 
 def datumMember (firing : RFiring O R E codes source) :
-    Member (Tm source.frame) E (Set.univ : RuleSyntax.Program Tm) firing.ext :=
-  ⟨specScope firing.spec, Set.mem_univ _, firing.opening, ⟨[], [], []⟩, []⟩
+    Member (Tm source.frame) E (RuleSyntax.Program.ofSet Set.univ : RuleSyntax.Program Tm) firing.ext :=
+  ⟨specScope firing.spec, RuleSyntax.Program.ofSetOccurrence (Set.mem_univ _),firing.opening, ⟨[], [], []⟩, []⟩
 
 def consumerMember (firing : RFiring O R E codes source)
     (consumer : RFiring O R (HeldReadScopeReassociation.identityExtensions X) codes (firing.result X)) :
-    Member (Tm source.frame) E (Set.univ : RuleSyntax.Program Tm) firing.ext :=
-  ⟨specScope consumer.spec, Set.mem_univ _, consumer.opening, ⟨[], [], []⟩, []⟩
+    Member (Tm source.frame) E (RuleSyntax.Program.ofSet Set.univ : RuleSyntax.Program Tm) firing.ext :=
+  ⟨specScope consumer.spec, RuleSyntax.Program.ofSetOccurrence (Set.mem_univ _),consumer.opening, ⟨[], [], []⟩, []⟩
 
 def scopes (firing : RFiring O R E codes source)
     (consumer : RFiring O R (HeldReadScopeReassociation.identityExtensions X) codes (firing.result X)) :
-    Bag (Tm source.frame) E (Set.univ : RuleSyntax.Program Tm) source.frame :=
+    Bag (Tm source.frame) E (RuleSyntax.Program.ofSet Set.univ : RuleSyntax.Program Tm) source.frame :=
   ⟨firing.ext, [consumerMember X firing consumer, datumMember firing]⟩
 
 theorem datum_fresh (firing : RFiring O R E codes source)

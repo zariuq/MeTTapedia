@@ -1,9 +1,11 @@
-import Mettapedia.QuantumTheory.YangMills.MassGap
-import Mettapedia.QuantumTheory.YangMills.RGBootstrap
-import Mettapedia.QuantumTheory.YangMills.RGCrux
-import Mettapedia.QuantumTheory.YangMills.ContinuumOSReconstruction
-import Mettapedia.QuantumTheory.YangMills.ExtractionConstantBreak
-import Mettapedia.QuantumTheory.YangMills.ExtractionStateRouteCollapse
+module
+
+public import Mettapedia.QuantumTheory.YangMills.MassGap
+public import Mettapedia.QuantumTheory.YangMills.RGBootstrap
+public import Mettapedia.QuantumTheory.YangMills.RGCrux
+public import Mettapedia.QuantumTheory.YangMills.ContinuumOSReconstruction
+public import Mettapedia.QuantumTheory.YangMills.ExtractionConstantBreak
+public import Mettapedia.QuantumTheory.YangMills.ExtractionStateRouteCollapse
 
 /-!
 # Yang-Mills proof state
@@ -12,6 +14,8 @@ This module records the current Yang-Mills route state as checked Lean data.
 It is an audit surface for the active formalization lane, not a solution of the
 Millennium problem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,12 +1,50 @@
-import Mettapedia.PLN.Bridges
-import Mettapedia.PLN.ConceptGeometry
-import Mettapedia.PLN.Comparisons
-import Mettapedia.PLN.Core
-import Mettapedia.PLN.Evidence
-import Mettapedia.PLN.InferenceControl
-import Mettapedia.PLN.RuleFamilies
-import Mettapedia.PLN.TruthValues
-import Mettapedia.PLN.WorldModel
+module
+
+public import Mettapedia.PLN.Bridges
+public import Mettapedia.PLN.ConceptGeometry
+public import Mettapedia.PLN.Comparisons
+public import Mettapedia.PLN.Core
+public import Mettapedia.PLN.Evidence
+public import Mettapedia.PLN.InferenceControl
+public import Mettapedia.PLN.RuleFamilies
+public import Mettapedia.PLN.TruthValues
+public import Mettapedia.PLN.WorldModel
+
+import all Mettapedia.PLN.Bridges
+import all Mettapedia.PLN.ConceptGeometry
+import all Mettapedia.PLN.Comparisons
+import all Mettapedia.PLN.Core
+import all Mettapedia.PLN.Evidence
+import all Mettapedia.PLN.InferenceControl
+import all Mettapedia.PLN.RuleFamilies
+import all Mettapedia.PLN.TruthValues
+import all Mettapedia.PLN.WorldModel
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Probabilistic Logic Networks
@@ -72,3 +110,5 @@ PLN and NARS are sibling formalizations.  They share source-neutral evidence
 mathematics through `Mettapedia.Evidence`; every PLN–NARS claim lives in
 `Mettapedia.NARS.Bridges.PLN`, with both agreement and obstruction theorems.
 -/
+
+end

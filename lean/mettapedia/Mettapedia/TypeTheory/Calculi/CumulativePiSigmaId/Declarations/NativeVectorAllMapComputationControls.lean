@@ -1,4 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllMapComputation
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllMapComputation
+
+@[expose] public section
 
 /-!
 # Closed controls for the native All cons computation
@@ -164,3 +168,5 @@ theorem forward_prefix_source_beta : Equal rules AllComputation.Cons.context
 #print axioms forward_prefix_source_beta
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeVectorAllMapComputationControls
+
+end

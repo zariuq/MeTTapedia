@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllOriginalInputUniverses
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllOriginalInputUniverses
+import all Init.Prelude
 
 /-!
 # A common recursor capacity for Vector evidence and result profiles
@@ -11,6 +14,9 @@ maps. Their four shared Nat declarations therefore agree literally.
 Formation of this assembly is distinct from interpreting its declarations,
 proving an observer comparison or qualifying a native implementation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -88,12 +94,12 @@ abbrev rules := extendRules Tower.rules signature
 theorem signature_formed : signature.Formed Tower.rules :=
   lower_formed.merge output_formed compatible
 
-theorem shared_natural_eliminator : output.entries natEliminateName = lower.entries natEliminateName := rfl
+theorem shared_natural_eliminator : output.entries natEliminateName = lower.entries natEliminateName := by rfl
 
-theorem lower_vector_retained : signature.typeOf? vecName = lower.typeOf? vecName := rfl
+theorem lower_vector_retained : signature.typeOf? vecName = lower.typeOf? vecName := by rfl
 
 theorem output_vector_retained : signature.typeOf? `CumulativeTower.VecUpper =
-    output.typeOf? `CumulativeTower.VecUpper := rfl
+    output.typeOf? `CumulativeTower.VecUpper := by rfl
 
 theorem evidence_profile_inclusion :
     NativeVectorAll.Universes.CumulativeElimination.rules.Morphism rules (fun head => head) :=

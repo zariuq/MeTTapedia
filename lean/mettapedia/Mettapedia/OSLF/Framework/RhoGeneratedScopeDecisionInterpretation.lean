@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeDecision
-import Mettapedia.OSLF.Framework.RhoScopeGeneratorInterpretation
+module
+
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeDecision
+public import Mettapedia.OSLF.Framework.RhoScopeGeneratorInterpretation
 
 /-!
 # Authored and native readings of the complete generated-scope guard
@@ -10,6 +12,9 @@ make the terminating guard a decision of those actual readings. Positive
 answers transport whenever the atomic premises transport. Negative answers
 are not asserted to remain negative under arbitrary future substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

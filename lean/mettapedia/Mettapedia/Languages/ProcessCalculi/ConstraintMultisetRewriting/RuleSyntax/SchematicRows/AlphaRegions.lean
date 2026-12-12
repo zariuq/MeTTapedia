@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.AlphaKey
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Regions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.AlphaKey
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Regions
 
 /-!
 # Alpha-normalized payloads preserve all observations of the same occurrences
@@ -10,6 +12,8 @@ select exactly the same physical occurrences for every pattern, so any region
 observation is preserved, including exact collect query and multiplicity-sensitive
 counts. No physical rows are deduplicated by this theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

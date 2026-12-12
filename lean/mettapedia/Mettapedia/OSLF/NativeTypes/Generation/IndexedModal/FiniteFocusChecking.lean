@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FocusResponseChecking
-import Mathlib.Data.List.Pi
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FocusResponseChecking
+public import Mathlib.Data.List.Pi
 
 /-!
 # Complete finite-rely certificates for generated focus classifiers
@@ -10,6 +12,9 @@ A certificate supplies actual source programs and complete firing payloads;
 every rely request must have an accepted response. Rejected certificates do
 not refute membership. The target remains mandatory with zero rely slots.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

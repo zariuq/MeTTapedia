@@ -1,12 +1,14 @@
-import Mettapedia.SetTheory.CarveOuts.Sites.ProductSite
-import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
-import Mathlib.CategoryTheory.Limits.Types.Pullbacks
-import Mathlib.CategoryTheory.Limits.Types.Coproducts
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
-import Mathlib.CategoryTheory.Subobject.Basic
-import Mathlib.CategoryTheory.Comma.Over.Pullback
-import Mathlib.Topology.Sets.Opens
-import Mathlib.Logic.Small.Basic
+module
+
+public import Mettapedia.SetTheory.CarveOuts.Sites.ProductSite
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
+public import Mathlib.CategoryTheory.Limits.Types.Pullbacks
+public import Mathlib.CategoryTheory.Limits.Types.Coproducts
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
+public import Mathlib.CategoryTheory.Subobject.Basic
+public import Mathlib.CategoryTheory.Comma.Over.Pullback
+public import Mathlib.Topology.Sets.Opens
+public import Mathlib.Logic.Small.Basic
 
 /-!
 # Classes of small maps: the basic small-map axioms
@@ -52,6 +54,8 @@ play no part in the proved axioms, and the category of sheaves, where epimorphis
 surjections, is not built here. None of Collection, power classes or universes is derived from
 the frame.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

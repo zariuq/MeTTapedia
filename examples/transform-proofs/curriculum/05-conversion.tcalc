@@ -1,0 +1,2 @@
+; Lean ICL04.eq_compute and Rocq ICL03.conv_compute ask exactly this.
+(prove two-plus-two (= (+ 2 2) 4) refl)

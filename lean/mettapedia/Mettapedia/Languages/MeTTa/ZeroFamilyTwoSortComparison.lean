@@ -26,7 +26,12 @@ primer: `MiniTm` exists only to make the negative theorems concrete and
 cheap — do not grow it into a real calculus here.  All proofs are
 `decide`/`simp`/`rfl`/`omega`-grade by design.
 -/
-import Mathlib.Data.Multiset.Dedup
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Multiset.Dedup
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.ZeroFamilyTwoSortComparison
 
@@ -53,7 +58,8 @@ inductive CoreCapability where
   | namedAbstraction
   /-- A single fused primitive combining match, binding use, and emission. -/
   | fusedExec
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.ZeroFamilyTwoSortComparison.CoreCapability
 
 /-- S-expressions over numbered symbols with pattern variables: the assumed
 carrier of the mm2 point, and an adequate memo-level stand-in for the zero
@@ -62,7 +68,8 @@ inductive SExprVar where
   | sym : Nat → SExprVar
   | var : Nat → SExprVar
   | cons : SExprVar → SExprVar → SExprVar
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.ZeroFamilyTwoSortComparison.SExprVar
 
 /-- A carrier-indexed candidate: `Carrier` is the data the language computes
 over; `capabilities` is the declared capability set.  Distinct carriers give
@@ -171,7 +178,8 @@ inductive MiniTm where
   /-- `lett e b` is `let x = e in b` with `b` binding de Bruijn index 0. -/
   | lett : MiniTm → MiniTm → MiniTm
   | quote : MiniTm → MiniTm
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.ZeroFamilyTwoSortComparison.MiniTm
 
 namespace MiniTm
 

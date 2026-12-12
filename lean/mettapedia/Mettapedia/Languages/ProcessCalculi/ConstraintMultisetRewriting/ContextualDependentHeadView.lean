@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalChecking
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalChecking
 
 /-!
 # A view of normal codes, and the classification of a pair of sides as a total function
@@ -22,6 +24,8 @@ pair of shapes is missed. The only tests are the ones the meaning needs: whether
 whether two heads are the same, whether two universes are the same, and whether two lists of eliminations have the
 same shape.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

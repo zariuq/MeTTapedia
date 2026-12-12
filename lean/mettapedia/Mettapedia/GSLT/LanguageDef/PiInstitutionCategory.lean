@@ -1,5 +1,9 @@
-import Mettapedia.Logic.Consequence.PiInstitution
-import Mathlib.CategoryTheory.Category.Cat
+module
+
+public import Mettapedia.Logic.Consequence.PiInstitution
+public import Mathlib.CategoryTheory.Category.Cat
+
+@[expose] public section
 
 open Mettapedia.Logic.Consequence
 

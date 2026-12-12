@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.Contracts.LiveTheoryProjections
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTa
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.LiveCountRegion
+module
+
+public import Mettapedia.GSLT.Contracts.LiveTheoryProjections
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTa
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.LiveCountRegion
 
 /-! Two PeTTa instances. Named directional-rule reads are the ordered frontier
 of the generated space language. Exact occurrence counts can be added over a
 resolved path, but a completed scan is not in general a single source firing. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.PeTTa.Bridges.LiveTheoryReadings
 
@@ -23,7 +28,7 @@ def classify (types equations : Atom → Option (Option String)) : Classifier St
   | .typing, a => types a
   | .equation, a => equations a
 
-private def decodeRules : Reply S Atom → List Equation
+def decodeRules : Reply S Atom → List Equation
   | .rows rs => rs.filterMap readEquation
   | .path _ => []
 

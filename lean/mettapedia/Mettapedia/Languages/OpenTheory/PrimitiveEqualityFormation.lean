@@ -1,4 +1,6 @@
-import Mettapedia.Languages.OpenTheory.SignatureFormation
+module
+
+public import Mettapedia.Languages.OpenTheory.SignatureFormation
 
 /-!
 # Formation from a registered polymorphic equality declaration
@@ -6,6 +8,8 @@ import Mettapedia.Languages.OpenTheory.SignatureFormation
 The equality instance is constructed by the actual type substitution.
 Result annotations also retain registered function and Boolean carriers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

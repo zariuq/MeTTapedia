@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveUnarySelectedBoundary
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveOriginAbsorption
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveUnarySelectedBoundary
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveOriginAbsorption
 
 /-!
 # Exact readback with the original retained unary server
@@ -10,6 +12,9 @@ receiver. Their guarded bodies come from the original syntax modulo its
 equations. The existing server absorbs those copies without adding a server
 or assuming replication is idempotent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

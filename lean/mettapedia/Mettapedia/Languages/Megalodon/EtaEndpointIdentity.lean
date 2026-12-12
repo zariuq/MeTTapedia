@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.EndpointIdentity
-import Mettapedia.Languages.Megalodon.EtaConversionKernel
+module
+
+public import Mettapedia.Languages.Megalodon.EndpointIdentity
+public import Mettapedia.Languages.Megalodon.EtaConversionKernel
 
 /-!
 # Megalodon eta conversion versus endpoint identity
@@ -9,6 +11,9 @@ terms.  SemanticService must check that evidence without redefining endpoint ide
 conversion equivalence.  This module records both facts for the exact
 Megalodon eta document.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Megalodon.EtaEndpointIdentity
 

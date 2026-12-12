@@ -1,4 +1,6 @@
-import Mettapedia.Protocols.Nostr.Event
+module
+
+public import Mettapedia.Protocols.Nostr.Event
 
 /-!
 # Registry versions: principals, keys, rotation and revocation
@@ -36,6 +38,9 @@ the authority's key, and equivocation, where the authority signs two versions wi
 Signatures by several authorities, and rotation committed to in advance (pre-rotation), are
 separate designs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -155,9 +160,9 @@ theorem revoked_until_reissued {R : Reader} {P : Primitives} (A : Authorship P)
 section Examples
 
 /-- Version 1 lists the key `old` for `alice`, and version 2 rotates her to `new`. -/
-private def v₀ : Version := ⟨0, fun _ => []⟩
-private def v₁ : Version := ⟨1, fun p => if p = "alice" then ["old"] else []⟩
-private def v₂ : Version := ⟨2, fun p => if p = "alice" then ["new"] else []⟩
+def v₀ : Version := ⟨0, fun _ => []⟩
+def v₁ : Version := ⟨1, fun p => if p = "alice" then ["old"] else []⟩
+def v₂ : Version := ⟨2, fun p => if p = "alice" then ["new"] else []⟩
 
 private def decodeV : String → Option Version := fun s =>
   if s = "v1" then some v₁ else if s = "v2" then some v₂ else none

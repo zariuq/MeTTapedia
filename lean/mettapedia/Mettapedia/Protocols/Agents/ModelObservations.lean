@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # The model controls: the menu's choices, the background refresh, the switch
@@ -35,6 +37,8 @@ before either writes it lose the first one's record.
 This is an abstract contract, not a refinement proof of
 `src/model_menu_cetta.metta`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -147,7 +151,7 @@ theorem one_child_per_interval (ttl retry start : ℕ) (r : Record) (hstart : 0 
     have ht : t < start + retry := htimes t (by simp)
     have hnot : ¬ due ttl retry t r' := by
       rintro ⟨-, h | h⟩ <;> omega
-    simp only [controls, control, hnot, if_false]
+    simp only [controls, control, hnot, ite_false]
     simpa using ih (fun t' h' => htimes t' (List.mem_cons_of_mem t h')) r' hstamp
 
 /-- A control finds a record it stamped itself not due within the interval. -/

@@ -1,4 +1,24 @@
-import Mettapedia.OSLF.Framework.GeneratedModalFamily
+module
+
+public import Mettapedia.OSLF.Framework.GeneratedModalFamily
+
+import all Mettapedia.OSLF.Framework.GeneratedModalFamily
+import all Mettapedia.Data.List.EraseDups
+import all Init.Data.List.Basic
+import all Init.Data.List.Impl
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.WF
+import all Init.Core
+import all Init.Prelude
+import all Init.Data.ToString.Basic
+import all Init.Data.ToString.Extra
+import all Init.Data.ByteArray.Basic
+import all Init.Data.Array.Basic
+import all Init.Data.Nat.Div.Basic
+import all Init.Data.Repr
+import all Init.Data.Char.Basic
+@[expose] public section
 
 /-!
 # Declaration extension by generated type-former vocabulary
@@ -83,18 +103,18 @@ theorem authored_retained (lang : LanguageDef) (typeSort : String) :
 /-- The rewrite-rule list is unchanged. This field equality alone does not
 establish semantic conservativity of the entire language extension. -/
 theorem rewrites_unchanged (lang : LanguageDef) (typeSort : String) :
-    (typeFormerExtension lang typeSort).rewrites = lang.rewrites := rfl
+    (typeFormerExtension lang typeSort).rewrites = lang.rewrites := by rfl
 
 /-- The equations are untouched too. -/
 theorem equations_unchanged (lang : LanguageDef) (typeSort : String) :
-    (typeFormerExtension lang typeSort).equations = lang.equations := rfl
+    (typeFormerExtension lang typeSort).equations = lang.equations := by rfl
 
 /-- **And so the sites are the same.**  Since sites are read off the rewrites
 and the rewrites do not move, the extension has exactly the sites the theory
 had -- which is why a second application would re-adjoin the formers the first
 one already declared. -/
 theorem redexSites_unchanged (lang : LanguageDef) (typeSort : String) :
-    redexSites (typeFormerExtension lang typeSort) = redexSites lang := rfl
+    redexSites (typeFormerExtension lang typeSort) = redexSites lang := by rfl
 
 /-! ## The composite is not the identity
 
@@ -220,3 +240,5 @@ theorem rhoTwice_rejected : rhoTwice.validate ≠ [] := by
   exact absurd labels (by decide)
 
 end Mettapedia.OSLF.Framework.TypeFormerExtension
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ClockedKpolyGapAssessment
-import Mettapedia.Computability.PNP.PNPv13ACCEIEnvelope
+module
+
+public import Mettapedia.Computability.PNP.ClockedKpolyGapAssessment
+public import Mettapedia.Computability.PNP.PNPv13ACCEIEnvelope
 
 /-!
 # PNP local route coverage: finite-kernel and envelope anchors
@@ -7,6 +9,8 @@ import Mettapedia.Computability.PNP.PNPv13ACCEIEnvelope
 Finite-learning kernel coverage and ACCEI/PNLD envelope-product route anchors
 for the local PNP crux packet.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

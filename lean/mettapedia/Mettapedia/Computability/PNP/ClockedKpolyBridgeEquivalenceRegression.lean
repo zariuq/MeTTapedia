@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ClockedKpolyBridgeEquivalence
+module
+
+public import Mettapedia.Computability.PNP.ClockedKpolyBridgeEquivalence
 
 /-!
 # Regression checks for the clocked `Kpoly` bridge equivalence
@@ -8,6 +10,8 @@ the existing exact bit-budget interface.  The clock is bookkeeping; the live
 mathematical burden remains the small-class theorem for the actual switched
 family.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.ClockedKpolyBridgeEquivalenceRegression
 

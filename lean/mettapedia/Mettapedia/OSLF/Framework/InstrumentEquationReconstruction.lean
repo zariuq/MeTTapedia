@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.InstrumentEquationDecomposition
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentEquationDecomposition
 
 /-!
 # Reconstruction of actual equation classes by a complete first-order kit
@@ -13,6 +15,8 @@ No raw-view equation admission, operational soundness field or global
 reconstruction hypothesis is used. Minimal-context/runtime correspondence
 and binding remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

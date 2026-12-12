@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86DataStore
-import Mettapedia.Machines.TIsa.X86BoundedLoad
+module
+
+public import Mettapedia.Machines.TIsa.X86DataStore
+public import Mettapedia.Machines.TIsa.X86BoundedLoad
 
 /-!
 # Complete checked stores with explicit byte effects
@@ -9,6 +11,9 @@ Only a successful bounds path requires the source-register and data-address
 observations. Rejection reads no source payload and changes no memory.
 Every fetched prefix preserves the declared register and byte frame.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86BoundedStore

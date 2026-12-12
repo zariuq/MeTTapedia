@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedStep
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaInheritedStep
 
 /-!
 # Complete host execution from a local typed region and a reached handoff
@@ -12,6 +14,9 @@ The equality below covers every finite budget and all existing outcomes,
 without a successful-run premise. It proves this representation and handoff,
 not correctness of an additional native compiler or a guard-elision rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingRefinement
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingRefinement
 
 /-!
 # Source continuations that return a protected variable
@@ -10,6 +12,8 @@ The recognized tail grammar is a profile of the existing source machine;
 constructor-pattern returns and normalization of other surface forms are
 separate interfaces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,3 +1,6 @@
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
 /-!
 # Soundness Invariants of the GSLT Translation Category
 
@@ -49,6 +52,8 @@ structural and semantic invariants of the directed GSLT translation arrows in
 Positive and negative controls are included for every invariant.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.Lean.GSLTTranslationSoundness
 
 /-! ## 1. `LeanCodeEqnsToMeTTa` Receipt Gate -/
@@ -56,17 +61,20 @@ namespace Mettapedia.Languages.Lean.GSLTTranslationSoundness
 inductive EReceipt where
   | none
   | thm (name : String)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Lean.GSLTTranslationSoundness.EReceipt
 
 structure EBranch where
   receipt : EReceipt
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Lean.GSLTTranslationSoundness.EBranch
 
 structure EFunction where
   name : String
   arity : Nat
   branches : List EBranch
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Lean.GSLTTranslationSoundness.EFunction
 
 def receiptOk : EReceipt → Bool
   | .none => false
@@ -127,12 +135,12 @@ inductive EPat where
   | nat (n : Nat)
   | succ (k : Nat) (inner : EPat)
   | ctor (nm : String) (args : List EPat)
-  deriving Repr
+derive_repr_matchers _root_.Mettapedia.Languages.Lean.GSLTTranslationSoundness.EPat
 
 inductive EVal where
   | nat (n : Nat)
   | ctor (nm : String) (args : List EVal)
-  deriving Repr
+derive_repr_matchers _root_.Mettapedia.Languages.Lean.GSLTTranslationSoundness.EVal
 
 mutual
   def shiftPat (off : Nat) : EPat → EPat
@@ -328,13 +336,15 @@ example : patMatch (.succ 2 (.var 0)) (.nat 1) = none := rfl
 inductive FieldSpec where
   | plain
   | selfRec
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Lean.GSLTTranslationSoundness.FieldSpec
 
 structure FieldInfo where
   len : Nat
   nihs : Nat
   ihs : List (Nat × Nat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Lean.GSLTTranslationSoundness.FieldInfo
 
 def countRec : List FieldSpec → Nat
   | [] => 0
@@ -494,7 +504,8 @@ inductive RecRHS where
   | mul (a b : RecRHS)
   | letE (val body : RecRHS)
   | selfCall (arg : RecRHS)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Lean.GSLTTranslationSoundness.RecRHS
 
 /-- Exact model of `LeanToLeanExport.module`'s `l2le.rec-expr` / `l2le.rec-app`:
 rewrites self-calls on recursive field binders (`i ≥ d`, `ihFind ihs (i - d) = some ihb`)
@@ -702,7 +713,8 @@ inductive MDet where
   | det
   | nondet
   | impure
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Lean.GSLTTranslationSoundness.MDet
 
 def detJoin : MDet → MDet → MDet
   | .impure, _ => .impure
@@ -728,7 +740,8 @@ inductive LRecKind where
   | nonRec
   | structural
   | general
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Lean.GSLTTranslationSoundness.LRecKind
 
 def recJoin : LRecKind → LRecKind → LRecKind
   | .general, _ => .general
@@ -759,7 +772,7 @@ inductive MAtom where
   | ite (c t e : MAtom)
   | superpose (alts : List MAtom)
   | effect (nm : String) (args : List MAtom)
-  deriving Repr
+derive_repr_matchers _root_.Mettapedia.Languages.Lean.GSLTTranslationSoundness.MAtom
 
 mutual
   def exprDet : MAtom → MDet
@@ -833,7 +846,8 @@ inductive MgTm where
   | lam (b : MgTm)
   | imp (p q : MgTm)
   | all (b : MgTm)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Lean.GSLTTranslationSoundness.MgTm
 
 inductive MgPf where
   | hyp (i : Nat)
@@ -842,7 +856,8 @@ inductive MgPf where
   | proofApp (d e : MgPf)
   | proofLam (p : MgTm) (d : MgPf)
   | termLam (d : MgPf)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Lean.GSLTTranslationSoundness.MgPf
 
 def tmShift (c k : Nat) : MgTm → MgTm
   | .db i => if i < c then .db i else .db (i + k)

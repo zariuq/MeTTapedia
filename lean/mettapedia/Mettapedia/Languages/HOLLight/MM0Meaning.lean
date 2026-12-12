@@ -1,7 +1,9 @@
-import Mettapedia.Languages.HOLLight.FirstOrder.GraphSimulation
-import Mettapedia.Languages.HOLLight.FirstOrder.Validation
-import Mettapedia.Languages.HOLLight.ModelInterpretation
-import Mettapedia.Languages.OpenTheory.ReachabilitySemantics
+module
+
+public import Mettapedia.Languages.HOLLight.FirstOrder.GraphSimulation
+public import Mettapedia.Languages.HOLLight.FirstOrder.Validation
+public import Mettapedia.Languages.HOLLight.ModelInterpretation
+public import Mettapedia.Languages.OpenTheory.ReachabilitySemantics
 
 /-!
 # MM0 acceptance and the meaning of configured HOL Light sequents
@@ -19,6 +21,9 @@ one finite axiom instance is insufficient when `INST` or `INST_TYPE` can use it
 as a schema. Definitions that are rendered as finite axioms retain this same
 explicit semantic obligation; conservativity is not inferred.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

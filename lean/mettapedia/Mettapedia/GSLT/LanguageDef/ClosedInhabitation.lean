@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mettapedia.Logic.LP.HypotheticalPropositional
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mettapedia.Logic.LP.HypotheticalPropositional
 
 /-!
 # Which sorts of a presentation have closed terms
@@ -21,6 +23,8 @@ closed term, these constants are its first closed elements. Every possibility
 type over `X` is then empty in the term model and every universally quantified
 claim over `X` holds vacuously.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

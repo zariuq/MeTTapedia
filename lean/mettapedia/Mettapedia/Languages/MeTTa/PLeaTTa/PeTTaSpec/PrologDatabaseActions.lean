@@ -8,7 +8,12 @@ Main exports:
   DatabaseActionKind, recognizeDatabaseAction, decodePredicateClause,
   RetractScan, DatabaseMutation, DatabaseChronology
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologResolver
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologResolver
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologCore.DatabaseActions
 
@@ -1051,7 +1056,7 @@ end DatabaseChronology
 
 /-! ## Anti-vacuity: duplicate identities mislabel retraction -/
 
-private def duplicateIdFirst : VersionedClause :=
+def duplicateIdFirst : VersionedClause :=
   { id := 0
     clause :=
       { predicate := "first"
@@ -1059,7 +1064,7 @@ private def duplicateIdFirst : VersionedClause :=
         body := [] }
     created := 0 }
 
-private def duplicateIdSecond : VersionedClause :=
+def duplicateIdSecond : VersionedClause :=
   { id := 0
     clause :=
       { predicate := "second"
@@ -1067,12 +1072,12 @@ private def duplicateIdSecond : VersionedClause :=
         body := [] }
     created := 0 }
 
-private def duplicateIdDatabase : Database :=
+def duplicateIdDatabase : Database :=
   { generation := 0
     nextId := 1
     history := [duplicateIdFirst, duplicateIdSecond] }
 
-private def duplicateIdAfter : Database :=
+def duplicateIdAfter : Database :=
   { generation := 1
     nextId := 1
     history :=

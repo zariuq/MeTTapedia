@@ -1,6 +1,12 @@
-import Mettapedia.GSLT.Corpus.HOLRStreamFields
+module
+
+public import Mettapedia.GSLT.Corpus.HOLRStreamFields
+public meta import Mettapedia.GSLT.Corpus.HOLRStreamFields
 
 /-! # The header and record stages of the HOL reader -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
@@ -10,13 +16,16 @@ open Mettapedia.GSLT.LanguageDef.ModuleSource
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.EntryViews
 open EntryStages
 
-private def headerCalls : List Path := [["header","Signature"],["header","Format"]]
-private def headerValue : Value × Nat := module_value_state% (inOrder importsOnly equalityValue headerCalls).toOption
+protected def headerCalls : List Path := [["header","Signature"],["header","Format"]]
+open Mettapedia.GSLT.Corpus.HOLRStream (headerCalls)
+protected def headerValue : Value × Nat := module_value_state% (inOrder importsOnly equalityValue headerCalls).toOption
+open Mettapedia.GSLT.Corpus.HOLRStream (headerValue)
 private theorem headerChecked : inOrder importsOnly equalityValue headerCalls = .ok headerValue := by
   apply ok_of_toOption
   decide +kernel
 
-private def recordsCalls : List Path := [["stream","Signature"],["stream","Format"]]
+protected def recordsCalls : List Path := [["stream","Signature"],["stream","Format"]]
+open Mettapedia.GSLT.Corpus.HOLRStream (recordsCalls)
 def recordsValue : Value × Nat := module_value_state% (inOrder importsOnly headerValue recordsCalls).toOption
 private theorem recordsChecked : inOrder importsOnly headerValue recordsCalls = .ok recordsValue := by
   apply ok_of_toOption

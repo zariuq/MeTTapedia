@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CompositionalJacobianBounds
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CompositionalJacobianBounds
 
 /-!
 # Transport from audited runtime centers
@@ -13,6 +15,9 @@ enlarged audited balls.
 No floating-point error model is assumed here.  IEEE-754 analysis or another
 trusted source may supply the two mismatch bounds later.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

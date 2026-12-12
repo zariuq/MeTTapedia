@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.Types
-import Mettapedia.Languages.MeTTa.HE.EqualityClosure
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Types
+public meta import Mettapedia.Languages.MeTTa.HE.Types
+public import Mettapedia.Languages.MeTTa.HE.EqualityClosure
 
 /-!
 # specification-grounded HE match and merge specification
@@ -25,6 +28,9 @@ matter, while presenting merge as a fold.  `MergeRel` therefore quantifies over
 every permutation of the right-hand constraints.  Concrete list chronology is
 not part of the declarative judgment.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge
 

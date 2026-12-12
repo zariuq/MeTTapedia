@@ -1,9 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFoldOpenParameters
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFoldFunction
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFoldOpenParameters
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFoldFunction
 
 /-! Source-order capture of the standard fold's data and variable operands.
 These are contextual unifier derivations, not assumptions about a finished
 invocation or substitutions reconstructed from erased result values. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

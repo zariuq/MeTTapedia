@@ -1,5 +1,7 @@
-import Mettapedia.KR.ConceptOntology.ConstructionBaseInheritance
-import Mettapedia.KR.ConceptGeometry.Bridges.PLN.InheritanceIntegration
+module
+
+public import Mettapedia.KR.ConceptOntology.ConstructionBaseInheritance
+public import Mettapedia.KR.ConceptGeometry.Bridges.PLN.InheritanceIntegration
 
 /-!
 # Construction-Base Inference Bridge
@@ -15,6 +17,8 @@ The point is narrow and theoremic:
 * `inheritanceThatsAll`, together with prior agreement, yields gate-invariant
   concept-native induction/abduction strengths.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptOntology
 

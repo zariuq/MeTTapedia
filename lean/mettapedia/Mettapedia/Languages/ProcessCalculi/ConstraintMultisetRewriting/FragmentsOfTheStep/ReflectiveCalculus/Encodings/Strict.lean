@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.RhoTarget
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings.RhoTarget
 
 /-!
 # A strict separation under one criterion, with composition restricted to solvable joint knowledge
@@ -15,18 +17,21 @@ on the pairs the source composes.
 **The step as a calculus with a parallel composition** (`stepParallelSolvable ω`): systems of the step
 at the contextual frames of the twin-binder signature, with the knowledge of the reflective placement
 (a program and a state, `RuleSyntax.Equivalence.System`); a system reduces by a step of its program;
-two systems are composed by the union of their programs and the tensor of their states (unknowns kept
-apart, identities renamed apart); **two systems are composable when their joint knowledge is
-solvable**, which holds exactly when each knowledge is solvable, since the tensor keeps the unknowns
-of the two sides apart (`tensor_solvable_iff`); success is the output barb on `ω`; the static
-equivalence is equality.
+two systems are composed by the sum of their programs (the rules of both, with their multiplicities)
+and the tensor of their states (unknowns kept apart, identities renamed apart); **two systems are
+composable when their joint knowledge is solvable**, which holds exactly when each knowledge is
+solvable, since the tensor keeps the unknowns of the two sides apart (`tensor_solvable_iff`); success
+is the output barb on `ω`; the static equivalence relates two systems with the same rules and the same
+state (`SameRules`). Multiplicities of rules are not seen by runs (`sameRules_runs`), so the static
+equivalence respects reachable success (`sameRules_succeeds`); it is not equality, since the sum of a
+program with itself holds each rule twice.
 
 **Both directions under that criterion, for every closed channel `ω`** (`strict_separation_solvable`):
 
 * the reflective calculus embeds into the step: `rhoIntoStepSolvable` sends `P` to the four-rule
-  program with the state `encode P`; it is homomorphic on the nose (`encode_par`), the images of any
-  two processes are composable (`image_composable`), and it is success sensitive
-  (`encode_successSensitive`);
+  program with the state `encode P`; it is homomorphic up to the same rules and state (`encode_par`;
+  the composite of two images holds the four rules twice), the images of any two processes are
+  composable (`image_composable`), and it is success sensitive (`encode_successSensitive`);
 * the step does not embed into the reflective calculus: in that composition the step is switchable
   (`solvable_switchable`): the system with one rule guarded by the absence of a row (make `ω!(0)` where
   no row is `*@0`) and no row succeeds, and beside the composable system with the row `*@0` and no
@@ -63,6 +68,9 @@ the context keeps reachable success of its first hole (`ParallelClosed.KeepsFirs
 a context that guards its hole (`ParallelClosed.Controls.guarded_context`), and it is not claimed.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Encodings
@@ -81,6 +89,7 @@ open MeTTaCalculus.OccurrenceCommits (Enabled fire mem_fire)
 open ByInstantiation (sig G Closed Similar ObsSimilar Grounding GroundSolves read inputT outputT zeroT
   bagT pnilT pconsT dropqT quoteT spine knowledge groundFrame someGrounding)
 open Interface.Frames (Frame)
+open RuleSyntax.Equivalence (SameRules)
 
 /-! ## Systems -/
 
@@ -91,18 +100,46 @@ abbrev System := RuleSyntax.Equivalence.System (RuleSyntax.Contextual.Terms sig)
 abbrev SystemReduces (S T : System) : Prop :=
   RuleSyntax.Equivalence.Reduces knowledge ℕ (RuleSyntax.Contextual.declarations sig) S T
 
-/-- **The step with every pair of systems composable**: the union of the programs and the tensor of the
+/-- **The step with every pair of systems composable**: the sum of the programs and the tensor of the
 states, for every two systems. Admission and the may-barb ask the whole knowledge to be solvable, so a
 neighbour whose knowledge has no solution switches off every system here (`junk_switches`); this
 calculus is the control for `stepParallelSolvable`, where composition asks for solvable joint
 knowledge. -/
-def stepParallel (ω : G [] .nm) : ParallelCalculus.{1} where
+def stepParallel (ω : G [] .nm) : ParallelCalculus.{2} where
   Term := System
   step := SystemReduces
-  par S T := ⟨S.program ∪ T.program, tensor S.state T.state⟩
+  par S T := ⟨S.program + T.program, tensor S.state T.state⟩
   composable _ _ := True
   success S := OutBarb ω S.state
-  same := Eq
+  same := SameRules
+
+/-- **Multiplicities of rules are not seen by runs**: a run from a system is a run, through the same
+states, from every system with the same rules and state. -/
+theorem sameRules_runs {S T : System} (same : SameRules S T) {S' : System}
+    (run : Relation.ReflTransGen SystemReduces S S') :
+    S'.program = S.program ∧ Relation.ReflTransGen SystemReduces T ⟨T.program, S'.state⟩ := by
+  induction run with
+  | refl =>
+      refine ⟨rfl, ?_⟩
+      rw [same.state]
+  | @tail B C _ last ih =>
+      obtain ⟨keeps, moved⟩ := last
+      obtain ⟨sameProgram, run⟩ := ih
+      have support : B.program.support = T.program.support := by
+        rw [sameProgram]
+        exact same.support
+      have step : RuleSyntax.Transition knowledge ℕ (RuleSyntax.Contextual.declarations sig) T.program
+          B.state C.state :=
+        (RuleSyntax.transition_iff_of_support support _ _).mp moved
+      exact ⟨keeps.trans sameProgram, run.tail ⟨rfl, step⟩⟩
+
+/-- **The static equivalence respects reachable success.** -/
+theorem sameRules_succeeds (ω : G [] .nm) {S T : System} (same : SameRules S T) :
+    (stepParallel ω).Succeeds S ↔ (stepParallel ω).Succeeds T := by
+  have move : ∀ {S T : System}, SameRules S T → (stepParallel ω).Succeeds S → (stepParallel ω).Succeeds T := by
+    intro S T same ⟨S', run, shows⟩
+    exact ⟨⟨T.program, S'.state⟩, (sameRules_runs same run).2, shows⟩
+  exact ⟨move same, move same.symm⟩
 
 /-- Runs of a system of the four-rule program are runs of the step. -/
 theorem systemRuns_program {s : ByInstantiation.State} {T : System}
@@ -136,16 +173,16 @@ theorem stepParallel_succeeds_iff (ω : G [] .nm) (s : ByInstantiation.State) :
 /-! ## The reflective calculus into the step, uniformly -/
 
 /-- **The uniform translation of the reflective calculus into the step with every pair composable**: a
-process goes to the four-rule program with the state `encode P`. Into the step with restricted
-composition it is `rhoIntoStepSolvable`, the same map. -/
+process goes to the four-rule program with the state `encode P`. The image of a composite has the
+four rules once, the composite of the images twice: the two have the same rules and state. Into the
+step with restricted composition it is `rhoIntoStepSolvable`, the same map. -/
 def rhoIntoStep {ω : G [] .nm} (closed : Closed ω) :
     UniformTranslation (rhoParallel ω) (stepParallel ω) where
   map P := ⟨ByInstantiation.program, encode P⟩
   homomorphic P Q _ := by
-    show (⟨ByInstantiation.program, encode (par P Q)⟩ : System) =
-      ⟨ByInstantiation.program ∪ ByInstantiation.program, tensor (encode P) (encode Q)⟩
-    rw [Set.union_self]
-    exact congrArg (fun s => (⟨ByInstantiation.program, s⟩ : System)) (encode_par P Q)
+    show SameRules ⟨ByInstantiation.program, encode (par P Q)⟩
+      ⟨ByInstantiation.program + ByInstantiation.program, tensor (encode P) (encode Q)⟩
+    exact ⟨by rw [RuleSyntax.Program.support_add, Set.union_self], encode_par P Q⟩
   preserves P succeeds :=
     (stepParallel_succeeds_iff ω _).mpr ((encode_successSensitive closed P).mp succeeds)
   reflects P succeeds :=
@@ -196,12 +233,12 @@ theorem outPattern_ground (c : G [] .nm) (q : G [] .pr) :
 
 /-- At the frames of the step, the canonical opening is fresh for the knowledge, for every program. -/
 theorem canonical_fresh_knowledge {P : RuleSyntax.Program (RuleSyntax.Contextual.Terms sig)}
-    (s : ByInstantiation.State) (r : RuleSyntax.Rule (RuleSyntax.Contextual.Terms sig)) (member : r ∈ P)
-    (selection : Selection ℕ) (seen : List (Finset ℕ)) :
-    (RuleSyntax.Contextual.canonical (F := s.frame) r member selection seen).Fresh knowledge s := by
+    (s : ByInstantiation.State) (r : RuleSyntax.Rule (RuleSyntax.Contextual.Terms sig))
+    (occurrence : P.Occurrences r) (selection : Selection ℕ) (seen : List (Finset ℕ)) :
+    (RuleSyntax.Contextual.canonical (F := s.frame) r occurrence selection seen).Fresh knowledge s := by
   intro B g h
   obtain ⟨u, state, rule⟩ :=
-    RuleSyntax.Contextual.canonical_fresh (S := sig) s r member selection seen B g h
+    RuleSyntax.Contextual.canonical_fresh (S := sig) s r occurrence selection seen B g h
   refine ⟨u, fun t mentioned => ?_, fun t inside => ?_⟩
   · exact (congrArg (fun x => ByInstantiation.Equal x ((Interface.Frames.contextual sig).act g t))
       (state t mentioned)).mpr (fun _ => ByInstantiation.obsSimilar_refl _)
@@ -212,15 +249,15 @@ theorem canonical_fresh_knowledge {P : RuleSyntax.Program (RuleSyntax.Contextual
 abbrev spawnFiring (ω : G [] .nm) :
     RuleSyntax.Firing ℕ (RuleSyntax.Contextual.declarations sig)
       ({guardedSpawn ω} : RuleSyntax.Program (RuleSyntax.Contextual.Terms sig)) emptyState.frame :=
-  RuleSyntax.Contextual.canonical (F := emptyState.frame) (guardedSpawn ω) (Set.mem_singleton _)
-    ⟨[], [], [0]⟩ []
+  RuleSyntax.Contextual.canonical (F := emptyState.frame) (guardedSpawn ω)
+    (RuleSyntax.Program.singletonOccurrence _) ⟨[], [], [0]⟩ []
 
 theorem spawn_information (ω : G [] .nm) :
     (spawnFiring ω).information knowledge emptyState = [] := rfl
 
 /-- **Alone, the guarded spawn fires.** -/
 theorem spawn_admitted (ω : G [] .nm) : (spawnFiring ω).Admits knowledge emptyState := by
-  refine ⟨⟨canonical_fresh_knowledge emptyState (guardedSpawn ω) (Set.mem_singleton _) _ _,
+  refine ⟨⟨canonical_fresh_knowledge emptyState (guardedSpawn ω) (RuleSyntax.Program.singletonOccurrence _) _ _,
     List.nodup_nil, List.nodup_singleton 0, rfl, rfl, rfl, rfl⟩, ?_, ?_, ?_⟩
   · change Enabled (fun _ : ℕ => ()) (∅ : Finset ℕ) ((⟨[], [], [0]⟩ : Selection ℕ).commit (T := Unit))
     decide
@@ -296,18 +333,18 @@ theorem blocked_no_barb (ω : G [] .nm) : ¬ OutBarb ω (tensor emptyState (sing
 /-- **Beside the blocker, the guarded spawn is refused**: every firing of the program at the tensor
 of the two states fails its absence check, at a solution of its information. -/
 theorem blocked_stuck (ω : G [] .nm) (f : RuleSyntax.Firing ℕ (RuleSyntax.Contextual.declarations sig)
-    ({guardedSpawn ω} ∪ ∅ : RuleSyntax.Program (RuleSyntax.Contextual.Terms sig))
+    ({guardedSpawn ω} + ∅ : RuleSyntax.Program (RuleSyntax.Contextual.Terms sig))
     (tensor emptyState (single blockerRow)).frame) :
     ¬ f.Admits knowledge (tensor emptyState (single blockerRow)) := by
-  obtain ⟨rule, member, ext, opening, selection, seen⟩ := f
+  obtain ⟨rule, occurrence, ext, opening, selection, seen⟩ := f
   have isSpawn : rule = guardedSpawn ω := by
-    rcases member with inside | inside
-    · exact inside
-    · exact inside.elim
+    obtain ⟨i | i, atSite⟩ := occurrence
+    · exact atSite.symm
+    · exact nomatch i
   subst isSpawn
   rintro ⟨_, _, _, entails⟩
   have information : RuleSyntax.Firing.information knowledge (tensor emptyState (single blockerRow))
-      ⟨guardedSpawn ω, member, ext, opening, selection, seen⟩ = [] := rfl
+      ⟨guardedSpawn ω, occurrence, ext, opening, selection, seen⟩ = [] := rfl
   have holds := entails groundFrame (someGrounding _) (by
     intro e inside
     rw [information] at inside
@@ -383,16 +420,16 @@ theorem tensor_solvable_iff (s t : ByInstantiation.State) :
       exact solvesT e₀ inT
 
 /-- **The step as a calculus with a parallel composition, composition restricted to solvable joint
-knowledge**: systems; a step of the system's program; the union of the programs with the tensor of the
+knowledge**: systems; a step of the system's program; the sum of the programs with the tensor of the
 states, defined on the pairs whose joint knowledge (the tensor's) is solvable; success the output barb
-on `ω`; equality as the static equivalence. -/
-def stepParallelSolvable (ω : G [] .nm) : ParallelCalculus.{1} where
+on `ω`; the same rules and state as the static equivalence. -/
+def stepParallelSolvable (ω : G [] .nm) : ParallelCalculus.{2} where
   Term := System
   step := SystemReduces
-  par S T := ⟨S.program ∪ T.program, tensor S.state T.state⟩
+  par S T := ⟨S.program + T.program, tensor S.state T.state⟩
   composable S T := knowledge.Solvable (tensor S.state T.state).knowledge
   success S := OutBarb ω S.state
-  same := Eq
+  same := SameRules
 
 /-- Reachable success does not depend on which pairs are composable. -/
 theorem succeeds_solvable_iff (ω : G [] .nm) (S : System) :
@@ -465,13 +502,14 @@ theorem strict_separation {ω : G [] .nm} (closed : Closed ω) :
     isEmpty_uniformTranslation (stepParallel_switchable ω) (rhoParallel_persistent ω)⟩
 
 /-- **`strict_separation_solvable` in Gorla's terms**: some translation of the reflective calculus into
-the step is homomorphic on parallel composition (Definition 5.2) and success sensitive (Property 5),
-and no translation of the step into the reflective calculus is homomorphic, up to the equations, on
-the pairs of systems with solvable joint knowledge, and success sensitive. Gorla's parallel
-composition is total; here the step's is defined on those pairs, and homomorphism is asked there. -/
+the step is homomorphic on parallel composition (Definition 5.2), up to the same rules and state, and
+success sensitive (Property 5), and no translation of the step into the reflective calculus is
+homomorphic, up to the equations, on the pairs of systems with solvable joint knowledge, and success
+sensitive. Gorla's parallel composition is total; here the step's is defined on those pairs, and
+homomorphism is asked there. -/
 theorem strict_separation_gorla {ω : G [] .nm} (closed : Closed ω) :
     (∃ map : RhoProcess → System,
-      (∀ P Q, map (par P Q) = (stepParallelSolvable ω).par (map P) (map Q)) ∧
+      (∀ P Q, SameRules (map (par P Q)) ((stepParallelSolvable ω).par (map P) (map Q))) ∧
         SuccessSensitive (L := ofParallel (rhoParallel ω) rhoProcessEquations.r)
           (M := ofParallel (stepParallelSolvable ω) Eq) map) ∧
       ¬ ∃ map : System → RhoProcess,

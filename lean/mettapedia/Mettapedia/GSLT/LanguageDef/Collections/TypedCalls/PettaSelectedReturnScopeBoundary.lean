@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnScopes
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnBoundary
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnScopes
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnBoundary
 
 /-!
 # Marked host scopes earn the selected result-boundary view
@@ -9,6 +11,9 @@ a saved caller without a corresponding scope caller, or a different frame
 position cannot supply this boundary evidence. Solver failure still remains
 a request in the actual dispatch theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.RegionRecipes
+module
+
+public import Mettapedia.GSLT.Dynamics.RegionRecipes
 
 /-!
 # Disjoint recipe regions
@@ -9,6 +11,8 @@ already selected order of publication; it does not permute the trace.
 An exact versioning gives completeness of the intervening stamp check,
 whereas its soundness needs only a covering versioning.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

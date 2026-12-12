@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.ProofPlans.Execution
-import Mettapedia.GSLT.Scope.ConsumerDescent
-import Mettapedia.PLN.Evidence.BinEvNat
+module
+
+public import Mettapedia.GSLT.ProofPlans.Execution
+public import Mettapedia.GSLT.Scope.ConsumerDescent
+public import Mettapedia.PLN.Evidence.BinEvNat
 
 /-!
 # Evidence records and provenance
@@ -39,6 +41,9 @@ distinct sources (`Controls.pln_revision_double_counts`).  Meets are idempotent,
 cannot see the sharing (`Controls.record_blind_to_sharing`): deduplication is
 exact for idempotent readouts and not for counts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

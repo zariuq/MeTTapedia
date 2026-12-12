@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.FibrationGenericObject
-import Mettapedia.CategoryTheory.FibrationCodomainAction
-import Mettapedia.CategoryTheory.MonoArrowFibration
-import Mathlib.CategoryTheory.Subobject.Classifier.Defs
+module
+
+public import Mettapedia.CategoryTheory.FibrationGenericObject
+public import Mettapedia.CategoryTheory.FibrationCodomainAction
+public import Mettapedia.CategoryTheory.MonoArrowFibration
+public import Mathlib.CategoryTheory.Subobject.Classifier.Defs
 
 /-!
 # The actual generic object of the monomorphism fibration
@@ -11,6 +13,8 @@ square gives a Cartesian total arrow from each supplied monomorphism.
 Conversely, a Cartesian arrow to truth forms that pullback, so the
 classifier's independent uniqueness theorem determines its base map.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

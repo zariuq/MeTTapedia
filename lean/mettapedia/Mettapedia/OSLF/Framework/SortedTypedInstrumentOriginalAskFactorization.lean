@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentProbeReadout
-import Mettapedia.OSLF.Syntax.SortedCommutativeContextOuterFrame
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentProbeReadout
+public import Mettapedia.OSLF.Syntax.SortedCommutativeContextOuterFrame
 
 /-!
 # Whole original-reaction factorization at a heterogeneous ask label
@@ -10,6 +12,8 @@ head and places the entire original redex in the body position. The inner
 context may change original sorts. Its complete typed filling equation and
 every sibling are retained, including when the redex is an AC1 unit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

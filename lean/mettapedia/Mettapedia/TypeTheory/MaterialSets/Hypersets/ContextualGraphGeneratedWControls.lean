@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphGeneratedWReadout
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualObservedGraphControls
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphUniverseLift
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphGeneratedWReadout
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualObservedGraphControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphUniverseLift
 
 /-!
 # Generated W readouts on the growing observed execution
@@ -12,6 +14,9 @@ is initially empty and later has terminal leaves. Its literal children
 retain the generated native trees, while their material bodies expose
 the constructed full-future unfolding.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MM0.MeTTa.Admission.SessionInitialization
-import Mettapedia.Languages.MM0.MeTTa.Formation.TheoremFormation
-import Mettapedia.Languages.MM0.MeTTa.Formation.TermFormation
-import Mettapedia.Languages.MM0.MeTTa.Formation.BodyFormation
-import Mettapedia.Languages.MM0.Kernel.TheoryAdmission
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Admission.SessionInitialization
+public import Mettapedia.Languages.MM0.MeTTa.Formation.TheoremFormation
+public import Mettapedia.Languages.MM0.MeTTa.Formation.TermFormation
+public import Mettapedia.Languages.MM0.MeTTa.Formation.BodyFormation
+public import Mettapedia.Languages.MM0.Kernel.TheoryAdmission
 
 /-!
 # Admission checks in the retained MM0 program
@@ -15,6 +17,9 @@ order, including checks performed after an earlier Boolean refusal.
 
 Specification matching and publication are separate operations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -210,7 +215,7 @@ private def branch : Admission → Atom
   | .axiomDecl _ _ => axiomBody
   | .theoremDecl _ _ _ _ => theoremBody
 
-private def environment (spaces : Spaces) (admission : Admission) : Subst :=
+def environment (spaces : Spaces) (admission : Admission) : Subst :=
   [("valueInputValue", admissionValue admission), ("valueInput", theoryValue spaces)]
 
 private def fields : Admission → Subst
@@ -816,17 +821,17 @@ theorem completed_frame (spaces : Spaces) (theory : Theory) (admission : Admissi
 
 namespace Controls
 
-private def spaces : Spaces :=
+def spaces : Spaces :=
   ⟨.privateSpace 0, .privateSpace 1, .privateSpace 2, .privateSpace 3, .privateSpace 4, .privateSpace 5⟩
-private def info : SortInfo := { provable := true }
-private def declarations : Theory := { sorts := [(0, info)] }
-private def initial : State :=
+def info : SortInfo := { provable := true }
+def declarations : Theory := { sorts := [(0, info)] }
+def initial : State :=
   { core := []
     next := 6
     spaces := fun index => if index = 2 then SortFormation.rows declarations.sorts.reverse else []
     cells := fun name => if name = InferenceCache.cell then some (Effects.handleValue spaces.cache) else none
     namedEmpty := [] }
-private def declaration : TheoremDecl :=
+def declaration : TheoremDecl :=
   { arguments := [.bound 0], hypotheses := [.var 0], conclusion := .var 0 }
 
 private theorem ready : Ready spaces declarations initial := by

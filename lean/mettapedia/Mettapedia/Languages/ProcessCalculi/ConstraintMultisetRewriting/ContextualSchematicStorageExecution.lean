@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSchematicStorageControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualCommonEventExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSchematicStorageControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualCommonEventExecution
 
 /-!
 # Stored-rule answers in an actual two-firing inventory path
@@ -9,6 +11,9 @@ and changing declaration frames. Both output equations are transported to
 the final inventory. Neither a returned solver update nor a path is a
 premise of the construction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -141,7 +146,7 @@ theorem firing_retains_stored_atom {S : Signature} {Local O : Type}
       subst after
       change ((ContextualActivatedStep.resultRows privateDecl before.declarations selection outputs before.inventory.rows) o).map
           privateDecl (ContextualComputedFreshFrame.includeSource update) = _
-      simp only [ContextualActivatedStep.resultRows,if_neg notMade,stored,ContextualStoredRows.map_store]
+      simp only [ContextualActivatedStep.resultRows,ite_eq_right notMade,stored,ContextualStoredRows.map_store]
       rfl
 
 /-- Actual family-changing firings retain both expected answers. The map

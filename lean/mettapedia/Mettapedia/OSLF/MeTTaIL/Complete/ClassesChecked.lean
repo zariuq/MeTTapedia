@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.Classes
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.Classes
 
 /-!
 # Every published target of the search modulo equations is well-sorted
@@ -7,6 +9,9 @@ A rule firing is published only when its target passes the well-sortedness check
 so every receipt in the log of a reached state has a checked target (`LogChecked`): it holds at
 the start (`logChecked_begin`) and rounds keep it (`logChecked_rounds`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCTyping
-import Mettapedia.GSLT.LanguageDef.StructuredCTransitionAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCTyping
+public import Mettapedia.GSLT.LanguageDef.StructuredCTransitionAdmission
+-- rfl/simp evaluate the lowered C bodies, which render numbers with Nat.repr/Int.repr (not exposed upstream)
+import all Init.Data.Int.Repr
+import all Init.Data.Repr
 
 /-!
 # Operational adequacy of the ExternalCall-to-StructuredC lowering
@@ -11,6 +16,8 @@ next receipt.  External output, status, step receipts, external-call receipts,
 and final outcome storage are therefore visible in the target configuration.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -18,70 +25,89 @@ open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.GSLT.LanguageDef.ArithmeticExtension.ExactInteger
-open Mettapedia.GSLT.LanguageDef.ExactArithmeticToExternalCall
+open Mettapedia.GSLT.LanguageDef.ExactArithmeticToExternalCall hiding run halted
 open Mettapedia.GSLT.LanguageDef.StructuredC
 open Mettapedia.GSLT.LanguageDef.StructuredCTransitionAdmission
 
-private def sc (label : String) (arguments : List Pattern := []) : Pattern :=
+protected def sc (label : String) (arguments : List Pattern := []) : Pattern :=
   .apply label arguments
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (sc)
 
-private def token (name : String) : Pattern := sc name
+protected def token (name : String) : Pattern := sc name
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (token)
 
-private def identifier (name : String) : Pattern :=
+protected def identifier (name : String) : Pattern :=
   sc "structured-c:identifier" [token name]
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (identifier)
 
-private def externalName (name : String) : Pattern :=
+protected def externalName (name : String) : Pattern :=
   sc "structured-c:external-name" [token name]
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (externalName)
 
-private def valueInteger (value : Int) : Pattern :=
+protected def valueInteger (value : Int) : Pattern :=
   sc "structured-c:value-integer" [token (toString value)]
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (valueInteger)
 
-private def valueSymbol (name : String) : Pattern :=
+protected def valueSymbol (name : String) : Pattern :=
   sc "structured-c:value-symbol" [identifier name]
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (valueSymbol)
 
-private def valueUnit : Pattern := sc "structured-c:value-unit"
+protected def valueUnit : Pattern := sc "structured-c:value-unit"
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (valueUnit)
 
-private def variableExpression (name : String) : Pattern :=
+protected def variableExpression (name : String) : Pattern :=
   sc "structured-c:expression-variable" [identifier name]
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (variableExpression)
 
-private def constantExpression (value : Pattern) : Pattern :=
+protected def constantExpression (value : Pattern) : Pattern :=
   sc "structured-c:expression-constant" [value]
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (constantExpression)
 
-private def expressionList : List Pattern → Pattern
+protected def expressionList : List Pattern → Pattern
   | [] => sc "structured-c:expressions-nil"
   | expression :: rest =>
-      sc "structured-c:expressions-cons" [expression, expressionList rest]
+      sc "structured-c:expressions-cons" [expression, Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics.expressionList rest]
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (expressionList)
 
-private def call (name : String) (arguments : List Pattern) : Pattern :=
+protected def call (name : String) (arguments : List Pattern) : Pattern :=
   sc "structured-c:expression-call"
     [externalName name, expressionList arguments]
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (call)
 
-private def statements : List Pattern → Pattern
+protected def statements : List Pattern → Pattern
   | [] => nilStatements
-  | statement :: rest => consStatement statement (statements rest)
+  | statement :: rest => consStatement statement (Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics.statements rest)
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (statements)
 
-private def effect (expression : Pattern) : Pattern :=
+protected def effect (expression : Pattern) : Pattern :=
   sc "structured-c:effect" [expression]
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (effect)
 
-private def returnExpression (expression : Pattern) : Pattern :=
+protected def returnExpression (expression : Pattern) : Pattern :=
   sc "structured-c:return" [expression]
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (returnExpression)
 
-private def namedType (name : String) : Pattern :=
+protected def namedType (name : String) : Pattern :=
   sc "structured-c:type-named" [identifier name]
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (namedType)
 
-private def caseStatement (value body : Pattern) : Pattern :=
+protected def caseStatement (value body : Pattern) : Pattern :=
   sc "structured-c:case" [value, body]
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (caseStatement)
 
-private def cases : List Pattern → Pattern
+protected def cases : List Pattern → Pattern
   | [] => sc "structured-c:cases-nil"
-  | one :: rest => sc "structured-c:cases-cons" [one, cases rest]
+  | one :: rest => sc "structured-c:cases-cons" [one, Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics.cases rest]
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (cases)
 
-private def environmentEmpty : Pattern :=
+protected def environmentEmpty : Pattern :=
   sc "structured-c:environment-empty"
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (environmentEmpty)
 
-private def environmentBind
+protected def environmentBind
     (name : String) (value rest : Pattern) : Pattern :=
   sc "structured-c:environment-bind" [identifier name, value, rest]
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (environmentBind)
 
 def initialEnvironment (first second : Int) : Pattern :=
   environmentBind "receipt" valueUnit
@@ -94,8 +120,9 @@ def resultEnvironment
   environmentBind "output" (valueInteger (targetValue operation first second))
     (initialEnvironment first second)
 
-private def externalValueStatus : Pattern :=
+protected def externalValueStatus : Pattern :=
   valueSymbol "CETTA_EXTERNAL_CALL_GENERATED_EXTERNAL_VALUE_V1"
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (externalValueStatus)
 
 def statusEnvironment
     (operation : CoreOp) (first second : Int) : Pattern :=
@@ -116,25 +143,29 @@ def externalReceipt (programCounter : Nat)
 def finishedReceipt (outcome prior : Pattern) : Pattern :=
   sc "structured-c:receipt-finished" [outcome, prior]
 
-private def falseValue : Pattern := valueSymbol "false"
-private def trueValue : Pattern := valueSymbol "true"
+protected def falseValue : Pattern := valueSymbol "false"
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (falseValue)
+protected def trueValue : Pattern := valueSymbol "true"
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (trueValue)
 
 private theorem trueValue_ne_falseValue : trueValue ≠ falseValue := by
   decide +kernel
 
-private def missingReceiptThen : Pattern :=
+protected def missingReceiptThen : Pattern :=
   statements [returnExpression (constantExpression
     (valueSymbol "CETTA_EXTERNAL_CALL_GENERATED_ENGINE_FAULT_V1"))]
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (missingReceiptThen)
 
-private def guardThen : Pattern :=
+protected def guardThen : Pattern :=
   statements [
     effect (call "cetta_external_call_generated_record_step_v1"
       [variableExpression "receipt", constantExpression (valueInteger 1)]),
     returnExpression (call "cetta_external_call_generated_finish_v1"
       [variableExpression "receipt", constantExpression
         (valueSymbol "CETTA_EXTERNAL_CALL_GENERATED_DECLINED_V1")])]
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (guardThen)
 
-private def resultCases (valueProgramCounter : Nat) : Pattern :=
+protected def resultCases (valueProgramCounter : Nat) : Pattern :=
   cases [
     caseStatement externalValueStatus
       (statements [
@@ -171,63 +202,75 @@ private def resultCases (valueProgramCounter : Nat) : Pattern :=
         returnExpression (call "cetta_external_call_generated_finish_v1"
           [variableExpression "receipt", constantExpression
             (valueSymbol "CETTA_EXTERNAL_CALL_GENERATED_RESOURCE_FAULT_V1")])])]
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (resultCases)
 
-private def defaultCase : Pattern :=
+protected def defaultCase : Pattern :=
   statements [
     effect (call "cetta_external_call_generated_mark_incomplete_v1"
       [variableExpression "receipt"]),
     returnExpression (call "cetta_external_call_generated_finish_v1"
       [variableExpression "receipt", constantExpression
         (valueSymbol "CETTA_EXTERNAL_CALL_GENERATED_ENGINE_FAULT_V1")])]
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (defaultCase)
 
-private def callProgramCounter (operation : CoreOp) : Nat :=
+protected def callProgramCounter (operation : CoreOp) : Nat :=
   if operation.isPartial then 2 else 0
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (callProgramCounter)
 
-private def valueProgramCounter (operation : CoreOp) : Nat :=
+protected def valueProgramCounter (operation : CoreOp) : Nat :=
   if operation.isPartial then 3 else 1
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (valueProgramCounter)
 
-private def missingCondition : Pattern :=
+protected def missingCondition : Pattern :=
   call "cetta_external_call_generated_receipt_missing_v1"
     [variableExpression "receipt"]
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (missingCondition)
 
-private def missingStatement : Pattern :=
+protected def missingStatement : Pattern :=
   sc "structured-c:if"
     [missingCondition, missingReceiptThen, nilStatements]
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (missingStatement)
 
-private def beginStatement : Pattern :=
+protected def beginStatement : Pattern :=
   effect (call "cetta_external_call_generated_begin_v1"
     [variableExpression "receipt"])
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (beginStatement)
 
-private def recordStepStatement (programCounter : Nat) : Pattern :=
+protected def recordStepStatement (programCounter : Nat) : Pattern :=
   effect (call "cetta_external_call_generated_record_step_v1"
     [variableExpression "receipt", constantExpression
       (valueInteger programCounter)])
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (recordStepStatement)
 
-private def zeroGuardStatement : Pattern :=
+protected def zeroGuardStatement : Pattern :=
   sc "structured-c:if"
     [call "cetta_external_call_exact_integer_is_zero_v1"
       [variableExpression "second"], guardThen, nilStatements]
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (zeroGuardStatement)
 
-private def invokeStatement (operation : CoreOp) : Pattern :=
+protected def invokeStatement (operation : CoreOp) : Pattern :=
   sc "structured-c:declare"
     [identifier "external_status",
      namedType "CettaExternalCallGeneratedExternalV1",
      call (targetLinkName operation)
        [variableExpression "first", variableExpression "second",
         variableExpression "output"]]
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (invokeStatement)
 
-private def recordExternalStatement (programCounter : Nat) : Pattern :=
+protected def recordExternalStatement (programCounter : Nat) : Pattern :=
   effect (call "cetta_external_call_generated_record_external_v1"
     [variableExpression "receipt", constantExpression
       (valueInteger programCounter), constantExpression (valueInteger 0),
      variableExpression "external_status"])
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (recordExternalStatement)
 
-private def dispatchStatement (operation : CoreOp) : Pattern :=
+protected def dispatchStatement (operation : CoreOp) : Pattern :=
   sc "structured-c:switch"
     [variableExpression "external_status",
      resultCases (valueProgramCounter operation), defaultCase]
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (dispatchStatement)
 
-private def operationStatements (operation : CoreOp) : List Pattern :=
+protected def operationStatements (operation : CoreOp) : List Pattern :=
   [missingStatement, beginStatement] ++
     (if operation.isPartial then
       [recordStepStatement 0, zeroGuardStatement]
@@ -236,28 +279,34 @@ private def operationStatements (operation : CoreOp) : List Pattern :=
      invokeStatement operation,
      recordExternalStatement (callProgramCounter operation),
      dispatchStatement operation]
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (operationStatements)
 
 private theorem loweredBody_is_operationStatements (operation : CoreOp) :
     ExternalCallToStructuredC.lowerCoreOperationBody operation =
       statements (operationStatements operation) := by
   cases operation <;> rfl
 
-private def receiptAtCall (operation : CoreOp) : Pattern :=
+protected def receiptAtCall (operation : CoreOp) : Pattern :=
   if operation.isPartial then stepReceipt 2 (stepReceipt 0 emptyReceipt)
   else stepReceipt 0 emptyReceipt
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (receiptAtCall)
 
-private def receiptAfterExternal (operation : CoreOp) : Pattern :=
+protected def receiptAfterExternal (operation : CoreOp) : Pattern :=
   externalReceipt (callProgramCounter operation) externalValueStatus
     (receiptAtCall operation)
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (receiptAfterExternal)
 
-private def receiptBeforeFinish (operation : CoreOp) : Pattern :=
+protected def receiptBeforeFinish (operation : CoreOp) : Pattern :=
   stepReceipt (valueProgramCounter operation) (receiptAfterExternal operation)
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (receiptBeforeFinish)
 
-private def valueOutcome : Pattern :=
+protected def valueOutcome : Pattern :=
   valueSymbol "CETTA_EXTERNAL_CALL_GENERATED_VALUE_V1"
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (valueOutcome)
 
-private def declinedOutcome : Pattern :=
+protected def declinedOutcome : Pattern :=
   valueSymbol "CETTA_EXTERNAL_CALL_GENERATED_DECLINED_V1"
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (declinedOutcome)
 
 def expectedOutcome (operation : CoreOp) (second : Int) : Pattern :=
   if targetUndefinedAt operation second then declinedOutcome else valueOutcome
@@ -273,7 +322,7 @@ def finalEnvironment
   if targetUndefinedAt operation second then initialEnvironment first second
   else statusEnvironment operation first second
 
-private def evaluateRows
+protected def evaluateRows
     (operation : CoreOp) (first second : Int) : List (List Pattern) :=
   let initial := initialEnvironment first second
   let afterStepZero := stepReceipt 0 emptyReceipt
@@ -339,8 +388,9 @@ private def evaluateRows
           [variableExpression "receipt", constantExpression valueOutcome],
         status, beforeFinish, evaluationValue valueOutcome, status,
         expectedReceipt operation second]]
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (evaluateRows)
 
-private def branchRows
+protected def branchRows
     (operation : CoreOp) (second : Int) : List (List Pattern) :=
   let missingRow := [falseValue, missingReceiptThen, nilStatements, nilStatements]
   if operation.isPartial then
@@ -351,8 +401,9 @@ private def branchRows
        guardThen, nilStatements, selected]]
   else
     [missingRow]
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (branchRows)
 
-private def caseRows (operation : CoreOp) : List (List Pattern) :=
+protected def caseRows (operation : CoreOp) : List (List Pattern) :=
   [[resultCases (valueProgramCounter operation), defaultCase,
     externalValueStatus,
     statements [
@@ -361,12 +412,14 @@ private def caseRows (operation : CoreOp) : List (List Pattern) :=
          constantExpression (valueInteger (valueProgramCounter operation))]),
       returnExpression (call "cetta_external_call_generated_finish_v1"
         [variableExpression "receipt", constantExpression valueOutcome])]]]
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (caseRows)
 
-private def storeRows
+protected def storeRows
     (operation : CoreOp) (first second : Int) : List (List Pattern) :=
   if targetUndefinedAt operation second then [] else
     [[resultEnvironment operation first second, identifier "external_status",
       externalValueStatus, statusEnvironment operation first second]]
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (storeRows)
 
 private theorem guardThen_ne_missingReceiptThen :
     guardThen ≠ missingReceiptThen := by
@@ -451,8 +504,9 @@ def done (operation : CoreOp) (first second : Int) : Pattern :=
     (finalEnvironment operation first second)
     (expectedReceipt operation second)
 
-private def afterMissing (operation : CoreOp) : Pattern :=
+protected def afterMissing (operation : CoreOp) : Pattern :=
   statements (operationStatements operation).tail
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (afterMissing)
 
 private theorem start_is_missing_phase
     (operation : CoreOp) (first second : Int) :
@@ -970,8 +1024,9 @@ theorem finish_value_phase_rewrite_exact
 private def zeroTestValue (operation : CoreOp) (second : Int) : Pattern :=
   if targetUndefinedAt operation second then trueValue else falseValue
 
-private def zeroSelectedBranch (operation : CoreOp) (second : Int) : Pattern :=
+protected def zeroSelectedBranch (operation : CoreOp) (second : Int) : Pattern :=
   if targetUndefinedAt operation second then guardThen else nilStatements
+open Mettapedia.GSLT.LanguageDef.ExternalCallToStructuredCSemantics (zeroSelectedBranch)
 
 private theorem zero_test_evaluation_tuples_exact
     (operation : CoreOp) (first second : Int)

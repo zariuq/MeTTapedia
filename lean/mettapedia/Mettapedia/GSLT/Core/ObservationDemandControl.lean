@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.GivenClauseLoop
+module
+
+public import Mettapedia.GSLT.Core.GivenClauseLoop
 
 /-!
 # Observation-indexed default control
@@ -20,6 +22,8 @@ A graded guard is carried by the observation demand but does not by itself
 grant batching, pruning, or transition authority.  A future weighted `where`
 surface may inhabit this parameter without changing the control law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

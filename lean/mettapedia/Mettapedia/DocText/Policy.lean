@@ -1,3 +1,5 @@
+module
+
 /-!
 # DocText Policy
 
@@ -21,6 +23,8 @@ Canonical ownership for repository prose generation:
 
 This file is normative guidance for AI agent work in this repository.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.DocText.Policy
 

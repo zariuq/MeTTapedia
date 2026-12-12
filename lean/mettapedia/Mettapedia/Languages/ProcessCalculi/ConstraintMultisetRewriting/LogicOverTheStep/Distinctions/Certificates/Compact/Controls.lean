@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Compact.Family
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.Certificates.Compact.Family
 
 /-!
 # Controls: what the lumping check must check
@@ -30,6 +32,9 @@ every size (`tooSmallCert_refused`), and its claim is false at every size (`tooS
 accepted (`identity_accepted`) and costs the incumbent's work plus the lumping check
 (`identity_work`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

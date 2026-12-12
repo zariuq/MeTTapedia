@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.ReferenceBooleanSemantics
-import Mettapedia.Logic.Metaphysics.DedekindCategoricity
+module
+
+public import Mettapedia.Languages.HOLLight.ReferenceBooleanSemantics
+public import Mettapedia.Logic.Metaphysics.DedekindCategoricity
 
 /-!
 # Categoricity of natural operations interpreted from source formulas
@@ -10,6 +12,9 @@ registered Boolean symbols. Their validity in a full-domain model yields a
 Peano structure and a zero/successor-preserving equivalence with `Nat`.
 No choice of a particular successor function is built into the interpretation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

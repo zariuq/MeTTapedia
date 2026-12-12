@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DependentProductRestrictionControls
-import Mettapedia.CategoryTheory.FunctorOriginImage
+module
+
+public import Mettapedia.TypeTheory.DependentProductRestrictionControls
+public import Mettapedia.CategoryTheory.FunctorOriginImage
 
 /-!
 # Object coverage is weaker than dependent future coverage
@@ -9,6 +11,8 @@ omits its outgoing nonidentity arrows. Distinct future-dependent functions
 then have identical restrictions. An image retaining arrow origins has
 the stronger categorical equivalence, even when the target forgets them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

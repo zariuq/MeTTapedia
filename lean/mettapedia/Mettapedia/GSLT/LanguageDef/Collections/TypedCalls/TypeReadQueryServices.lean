@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryWorlds
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryWorlds
 
 /-!
 # Actual primitive reads extend the private-coordinate world
@@ -8,6 +10,9 @@ intrinsic, metatype and head-classification reads. Recursive inquiry handling
 is not replaced by a total oracle. Original value subjects stay fixed while
 private type variables in closure seeds and replies are transported.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

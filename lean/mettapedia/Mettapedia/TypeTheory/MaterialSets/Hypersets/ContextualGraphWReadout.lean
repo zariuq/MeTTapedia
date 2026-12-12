@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphWBranchSpan
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphPolynomialReadout
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphWBranchSpan
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphPolynomialReadout
 
 /-!
 # Constructed material readings of hereditary future W trees
@@ -10,6 +12,9 @@ current branches and recursively reached children. It retains all future
 contexts through the hereditary W action. No material tree-reading or
 closure operator is supplied as construction data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

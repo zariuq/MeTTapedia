@@ -1,6 +1,9 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionMatch
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
+module
 
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionMatch
+import all Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedDirectAssertionMatch
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
+import all Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveGSLTNativeTypes
 /-!
 # Scheduled launch of the decorated speculative assertion handler
 
@@ -9,6 +12,9 @@ compiler-produced direct assertion handler is matched and scheduled with its
 cursor fallbacks, then one concrete MM2 transition publishes both the normal
 assertion interface and the admitted normal-dispatch bridge.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

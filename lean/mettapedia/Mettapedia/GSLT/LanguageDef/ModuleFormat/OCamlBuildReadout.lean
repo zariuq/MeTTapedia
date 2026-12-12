@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnGather
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnGather
 
 /-! Build requests retain all collected values. Source formation checks
 remain explicit for tuples and constructors; primitive evaluation remains
 an observable service request until its answer is returned.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.EffectiveSection
-import Mettapedia.GSLT.LanguageDef.Continued.Presentation
+module
+
+public import Mettapedia.GSLT.LanguageDef.EffectiveSection
+public import Mettapedia.GSLT.LanguageDef.Continued.Presentation
 
 /-!
 # Effectively continued theories
@@ -14,6 +16,9 @@ with its computability restored, and it is a restriction: an effectively
 continued theory has a static equivalence decidable along every computable
 family of terms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

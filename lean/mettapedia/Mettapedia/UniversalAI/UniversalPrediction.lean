@@ -1,7 +1,9 @@
-import Mathlib.Topology.Instances.ENNReal.Lemmas
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mettapedia.Computability.KolmogorovComplexity.PrefixComplexity
-import Mettapedia.UniversalAI.SolomonoffInduction
+module
+
+public import Mathlib.Topology.Instances.ENNReal.Lemmas
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mettapedia.Computability.KolmogorovComplexity.PrefixComplexity
+public import Mettapedia.UniversalAI.SolomonoffInduction
 
 /-!
 # Universal Sequence Prediction (Hutter 2005, Chapter 3)
@@ -22,6 +24,8 @@ This is designed to be the bridge from:
 Later, we will specialize `w i` to algorithmic weights such as `2^{-K(i)}` once
 prefix-free Kolmogorov complexity is available.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.UniversalPrediction
 
@@ -112,7 +116,7 @@ theorem xi_dominates_index {ι : Type*} (ν : ι → Semimeasure) (w : ι → EN
     (x : BinString) :
     w i * ν i x ≤ xiFun ν w x := by
   unfold xiFun
-  simpa using (ENNReal.le_tsum (f := fun j => w j * ν j x) i)
+  simpa using (le_tsum (fun j => w j * ν j x) i)
 
 /-- The mixture preserves the semimeasure (superadditivity) inequality. -/
 theorem xi_superadditive {ι : Type*} (ν : ι → Semimeasure) (w : ι → ENNReal) (x : BinString) :
@@ -122,13 +126,13 @@ theorem xi_superadditive {ι : Type*} (ν : ι → Semimeasure) (w : ι → ENNR
       (∑' i, w i * ν i (x ++ [false])) + (∑' i, w i * ν i (x ++ [true])) =
         ∑' i, (w i * ν i (x ++ [false]) + w i * ν i (x ++ [true])) := by
     simpa using
-      (ENNReal.tsum_add (f := fun i => w i * ν i (x ++ [false]))
+      (tsum_add (f := fun i => w i * ν i (x ++ [false]))
         (g := fun i => w i * ν i (x ++ [true]))).symm
   calc
     (∑' i, w i * ν i (x ++ [false])) + (∑' i, w i * ν i (x ++ [true]))
         = ∑' i, (w i * ν i (x ++ [false]) + w i * ν i (x ++ [true])) := hsum
     _ ≤ ∑' i, w i * ν i x := by
-        refine ENNReal.tsum_le_tsum ?_
+        refine tsum_le_tsum ?_
         intro i
         calc
           w i * ν i (x ++ [false]) + w i * ν i (x ++ [true])
@@ -143,7 +147,7 @@ theorem xi_root_le_tsum_weights {ι : Type*} (ν : ι → Semimeasure) (w : ι �
   have hterm : ∀ i, w i * ν i [] ≤ w i := by
     intro i
     simpa using (mul_le_mul_right ((ν i).root_le_one') (w i))
-  simpa using (ENNReal.tsum_le_tsum hterm)
+  simpa using (tsum_le_tsum hterm)
 
 /-- If the weights sum to at most 1, the mixture is a semimeasure. -/
 noncomputable def xiSemimeasure {ι : Type*} (ν : ι → Semimeasure) (w : ι → ENNReal)
@@ -264,8 +268,8 @@ theorem conditionalENN_eq_zero_of_eq_zero (μ : Semimeasure) (x y : BinString) (
 theorem xiFun_eq_zero_of_eq_zero {ι : Type*} (ν : ι → Semimeasure) (w : ι → ENNReal)
     (x y : BinString) (hx : xiFun ν w x = 0) : xiFun ν w (x ++ y) = 0 := by
   unfold xiFun at hx ⊢
-  have hterm0 : ∀ i : ι, w i * ν i x = 0 := (ENNReal.tsum_eq_zero).1 hx
-  refine (ENNReal.tsum_eq_zero).2 ?_
+  have hterm0 : ∀ i : ι, w i * ν i x = 0 := (tsum_eq_zero_iff).1 hx
+  refine (tsum_eq_zero_iff).2 ?_
   intro i
   have hmono : ν i (x ++ y) ≤ ν i x := (ν i).mono_append x y
   have hle : w i * ν i (x ++ y) ≤ w i * ν i x := mul_le_mul_right hmono (w i)
@@ -420,7 +424,7 @@ theorem xiKpfSemimeasure_mul_le_of_invariance (U V : KolmogorovComplexity.Refere
             simp [xiKpfSemimeasure, xiSemimeasure]
     _ = ∑' i : BinString, (2 : ENNReal) ^ (-(c : ℤ)) * (kpfWeight (U := V) i * ν i x) := hmul
     _ ≤ ∑' i : BinString, kpfWeight (U := U) i * ν i x := by
-          exact ENNReal.tsum_le_tsum hterm
+          exact tsum_le_tsum hterm
     _ = (xiKpfSemimeasure (U := U) ν) x := by
           simp [xiKpfSemimeasure, xiSemimeasure, xiFun]
 

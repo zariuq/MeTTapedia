@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HostingStyles.UniversalityAnchors
-import Mettapedia.Logic.HostingStyles.ProofNodes
-import Mettapedia.GSLT.LanguageDef.BootstrapCell.ReplayBijection
+module
+
+public import Mettapedia.Logic.HostingStyles.UniversalityAnchors
+public import Mettapedia.Logic.HostingStyles.ProofNodes
+public import Mettapedia.GSLT.LanguageDef.BootstrapCell.ReplayBijection
 
 /-!
 # Certificates of an authored calculus, read as derivations
@@ -46,6 +48,9 @@ reading.  It is hosting and exhausting
 identity it is still hosting (`writeStrictMap_hosting`): two derivations
 never share a certificate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

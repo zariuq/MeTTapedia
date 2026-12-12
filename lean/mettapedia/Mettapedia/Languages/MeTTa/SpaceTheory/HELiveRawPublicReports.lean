@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEvaluation
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawHostEvaluation
-import Mettapedia.Languages.MeTTa.SpaceTheory.HECanonicalReports
-import Mettapedia.Languages.MeTTa.HE.RawBindingReadoutRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEvaluation
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawHostEvaluation
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HECanonicalReports
+public import Mettapedia.Languages.MeTTa.HE.RawBindingReadoutRenaming
+
+@[expose] public section
 
 /-!
 # Public observation of live HE calls
@@ -218,3 +222,5 @@ theorem coherent_word_gets_the_same_ordinals (policy : Policy) (authored keys : 
   simpa only [List.map_map, Function.comp_def, List.map_cons, List.map_nil] using batches
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawPublicReports
+
+end

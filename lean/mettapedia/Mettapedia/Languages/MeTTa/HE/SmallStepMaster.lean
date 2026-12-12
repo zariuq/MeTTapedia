@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.SmallStepContext
-import Mettapedia.Languages.MeTTa.HE.SmallStepQuiescence
-import Mettapedia.Languages.MeTTa.HE.SmallStepSound
+module
+
+public import Mettapedia.Languages.MeTTa.HE.SmallStepContext
+public import Mettapedia.Languages.MeTTa.HE.SmallStepQuiescence
+public import Mettapedia.Languages.MeTTa.HE.SmallStepSound
 
 /-!
 # Master Absorption, Step S1: Atom-Level Tuple Transport
@@ -24,6 +26,9 @@ post-segment under the shifted thread, and Q-uniqueness
 (`selfEval_unique`, S0) pins the successor's spectator sub-derivations so
 the result atoms agree.  We state only what we prove.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

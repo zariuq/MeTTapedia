@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Typed frontier transitions
@@ -11,6 +13,8 @@ and the resulting child frontier can still fit the declared structural budget.
 This module is signature-parametric.  PeTTa, MM2, and future GSLT languages
 instantiate the same transition rather than selecting language modes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -156,18 +160,18 @@ end Signature
 
 /-! ## Executable positive and negative controls -/
 
-private inductive FixtureSort where
+inductive FixtureSort where
   | expr
   | nat
   deriving DecidableEq, Repr
 
-private inductive FixtureHead where
+inductive FixtureHead where
   | add
   | literal
   | successor
   deriving DecidableEq, Repr
 
-private abbrev fixtureSignature : Signature where
+abbrev fixtureSignature : Signature where
   SortType := FixtureSort
   Head := FixtureHead
   resultSort
@@ -178,15 +182,15 @@ private abbrev fixtureSignature : Signature where
     | .literal => []
     | .successor => [.nat]
 
-private def unitSortCost : FixtureSort → Nat := fun _ => 1
+def unitSortCost : FixtureSort → Nat := fun _ => 1
 
-private def expressionState (remaining : Nat) : State fixtureSignature :=
+def expressionState (remaining : Nat) : State fixtureSignature :=
   { holes := [.expr], remaining := remaining }
 
-private def addAction : Action fixtureSignature :=
+def addAction : Action fixtureSignature :=
   { holeIndex := 0, head := .add }
 
-private def successorAction : Action fixtureSignature :=
+def successorAction : Action fixtureSignature :=
   { holeIndex := 0, head := .successor }
 
 /-- The binary expression head is legal with one action plus two child slots. -/

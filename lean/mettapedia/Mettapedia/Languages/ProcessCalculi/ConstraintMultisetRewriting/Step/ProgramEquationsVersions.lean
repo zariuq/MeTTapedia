@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramEquationsControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramEquationsControls
 
 /-!
 # Changing definitions given by pattern equations: versions, citations and rechecks
@@ -30,6 +32,8 @@ The compiled account fixes the versions ahead: each installed version has its sc
 arbitrary new equations while running needs equations as data, which is the interpreter's form
 (`ProgramCompiledObstruction`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,11 @@
-import Mettapedia.Languages.Micromath.ModuleControls
+module
+
+public import Mettapedia.Languages.Micromath.ModuleControls
 
 /-! # Dependency audit for the authored Micromath read-premise controls -/
+
+
+@[expose] public section
 
 open Lean Elab Command
 

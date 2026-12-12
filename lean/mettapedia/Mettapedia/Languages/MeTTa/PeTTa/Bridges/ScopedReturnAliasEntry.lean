@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnEntry
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnLocal
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnEntry
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedReturnLocal
 
 /-!
 # Source alias-return entry and the separate ground-read boundary
@@ -9,6 +11,9 @@ input is open. Groundness is used only to compare the reached input read to
 the earlier read. Neither fact says that typing observations remain stable
 under changes to declarations, spaces, or other query dependencies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

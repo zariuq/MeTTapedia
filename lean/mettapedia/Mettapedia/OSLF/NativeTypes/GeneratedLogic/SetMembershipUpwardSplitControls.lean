@@ -1,5 +1,36 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipUpwardSplits
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSplitControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipUpwardSplits
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSplitControls
+
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipUpwardSplits
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSplitControls
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Controls: every-splits with upward parts, from the three laws
@@ -91,3 +122,5 @@ theorem everySplitKeepsOne_core_proofTerm :
 end Package
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings
+
+end

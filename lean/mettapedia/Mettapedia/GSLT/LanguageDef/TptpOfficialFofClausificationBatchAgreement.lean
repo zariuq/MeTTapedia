@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialRoleSemantics
-import Mettapedia.GSLT.LanguageDef.TptpOfficialFofClausificationPipelineAgreement
-import Mettapedia.GSLT.LanguageDef.TptpFofClausificationBatchGenerationAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialRoleSemantics
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialFofClausificationPipelineAgreement
+public import Mettapedia.GSLT.LanguageDef.TptpFofClausificationBatchGenerationAgreement
 
 /-!
 # Source-linked official FOF clausification batches
@@ -17,6 +19,8 @@ Consequently batch generation cannot inspect or rewrite a formula name,
 annotation or source span; it receives only the semantic data needed for the
 clausification arrow.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -44,8 +48,9 @@ abbrev SourceOccurrence :=
 end Batch
 
 
-private def a (label : String) (arguments : List Pattern := []) : Pattern :=
+protected def a (label : String) (arguments : List Pattern := []) : Pattern :=
   .apply label arguments
+open Mettapedia.GSLT.LanguageDef.TptpOfficialFofClausificationBatchAgreement (a)
 
 /-! ## Exact bridge from official occurrence identities -/
 

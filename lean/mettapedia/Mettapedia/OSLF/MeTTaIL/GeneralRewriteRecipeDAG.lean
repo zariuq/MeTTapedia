@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRewriteRecipeComposition
-import Mettapedia.OSLF.NativeTypes.Certificates.Shared.Cache
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRewriteRecipeComposition
+public import Mettapedia.OSLF.NativeTypes.Certificates.Shared.Cache
 
 /-!
 # Chronological sharing of original rewrite recipes
@@ -13,6 +15,9 @@ Local recipe checks admit internal rule codes. The existing shared-certificate
 checker then validates references and literal endpoint judgments. Submitted
 nodes contain no proof fields, and no memoizing emitter identifies events.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

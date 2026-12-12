@@ -1,10 +1,12 @@
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.List.Nodup
-import Mathlib.Probability.ProbabilityMassFunction.Basic
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
-import Mettapedia.GSLT.Causality.StructuralModels
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DiscreteSemantics
+module
+
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.List.Nodup
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mettapedia.GSLT.Causality.StructuralModels
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DiscreteSemantics
 
 /-!
 # Truncated factorization and surgery
@@ -26,6 +28,8 @@ The two agree. The weight carrier is Mathlib's `PMF`: each conditional table
 is already a `PMF`, and joints are its `ℝ≥0∞` values. A common finite alphabet
 is the value type `StructuralModels.surgery` acts on.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -439,7 +443,7 @@ private lemma localWeight_sum_eq_one (cpt : (network (β := β) graph acyclic).D
   exact pmf_fintype_sum (cpt.cpt v (toParentAssignment graph acyclic v pa))
 
 omit [Inhabited β] in
-private lemma noiseWeight_sum_eq_one (cpt : (network (β := β) graph acyclic).DiscreteCPT) :
+lemma noiseWeight_sum_eq_one (cpt : (network (β := β) graph acyclic).DiscreteCPT) :
     ∑ u : Noise (β := β) graph, noiseWeight graph acyclic cpt u = 1 := by
   unfold noiseWeight
   rw [sum_prod_pi (g := fun v f => localWeight graph acyclic cpt v f)]

@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryRepresentableStructuralComparison
-import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryRepresentableFamilies
-import Mettapedia.CategoryTheory.AsSmallYoneda
-import Mettapedia.GSLT.Core.LambdaTheory
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryRepresentableStructuralComparison
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryRepresentableFamilies
+public import Mettapedia.CategoryTheory.AsSmallYoneda
+public import Mettapedia.GSLT.Core.LambdaTheory
 
 /-!
 # Conservative generated native presentations of arbitrary closed theories
@@ -18,6 +20,9 @@ conservative original-theory comparison and canonical finite-limit/closed
 comparisons. This does not assert pseudo initiality or strict equality of
 independently chosen semantic type presentations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

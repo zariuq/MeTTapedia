@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelWave
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.FootprintedSpaceTransactions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParallelWave
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.FootprintedSpaceTransactions
 
 /-!
 # The rho COMM rule is a local bag rule
@@ -32,6 +34,9 @@ The diamond licenses reordering under its observer only.  An executor's own
 representation (indexes, queues, allocation) owes its own synchronization
 argument.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

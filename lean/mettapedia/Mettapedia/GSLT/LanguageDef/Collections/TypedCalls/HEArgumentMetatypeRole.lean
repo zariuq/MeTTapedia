@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEHeldSourceArguments
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeScopeMatcher
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeDemand
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedReads
-import Mettapedia.Languages.MeTTa.HE.ArgumentAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEHeldSourceArguments
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeScopeMatcher
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeDemand
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedReads
+public import Mettapedia.Languages.MeTTa.HE.ArgumentAdmission
 
 /-!
 # The metatype cut belongs to argument admission, not global typing
@@ -17,6 +19,8 @@ An observer-level encoding into the historical query-based argument checker
 requires an independently justified query/match. A cut is never itself a
 `TypeOf` fact or evidence that the inferred service returned the formal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

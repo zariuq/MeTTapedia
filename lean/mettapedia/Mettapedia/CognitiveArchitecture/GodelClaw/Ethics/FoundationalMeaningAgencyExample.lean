@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.FoundationalMeaningAgencyWMBridge
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.BodhisattvaExample
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.FoundationalMeaningAgencyWMBridge
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.BodhisattvaExample
 
 /-!
 # Foundational Meaning / Agency Example on the Trust Triangle
@@ -19,6 +21,9 @@ state a meaning/agency profile directly in WM queries, seed it from a tiny
 Hyperseed frontier, and then inherit the proved protected-goal stability
 results without going through a SUMO-level semantics.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.GodelClaw.Ethics
 

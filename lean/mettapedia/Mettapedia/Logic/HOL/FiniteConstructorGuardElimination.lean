@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.FiniteConstructorGuardProofs
-import Mettapedia.Logic.HOL.PredicateFixedPoint
+module
+
+public import Mettapedia.Logic.HOL.FiniteConstructorGuardProofs
+public import Mettapedia.Logic.HOL.PredicateFixedPoint
 
 /-!
 # Retained elimination of finite constructor guards
@@ -9,6 +11,9 @@ field telescopes are eliminated against a universally bound branch proof,
 with fresh fields kept in the actual HOL context. Both programs include
 empty inventories and empty field telescopes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -65,7 +70,7 @@ def argumentBranches : {Γ : Ctx Base} → (fields : List (Ty Base)) →
   | cons type rest previous =>
     simp only [argumentBranches, HOL.subst, previous, subst_weaken, Subst.lift]
 
-private def fresh_all {type : Ty Base} (body : Formula Const (type :: Γ))
+def fresh_all {type : Ty Base} (body : Formula Const (type :: Γ))
     (proof : ProofSyntax Const assumptions (.all body)) :
     ProofSyntax Const (weakenHyps assumptions) body := by
   apply ProofSyntax.castIndices rfl ?_

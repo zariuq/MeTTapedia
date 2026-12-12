@@ -1,10 +1,12 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Data.Fintype.Card
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mettapedia.KR.ConceptGeometry.AbstractInheritance
-import Mettapedia.KR.ConceptOntology.Basic
-import Mettapedia.InformationTheory.MutualInformation
+module
+
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mettapedia.KR.ConceptGeometry.AbstractInheritance
+public import Mettapedia.KR.ConceptOntology.Basic
+public import Mettapedia.InformationTheory.MutualInformation
 
 /-!
 # Intensional Inheritance: Semantic Base and Information-Theoretic Scores
@@ -20,6 +22,8 @@ The Chapter-12 information-theoretic scalar stays available here, but it is now
 understood as a score layered on top of semantic inheritance rather than as the
 primary semantic object itself.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptGeometry.IntensionalInheritance
 

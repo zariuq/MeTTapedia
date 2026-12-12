@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.Spaces
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.Race
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.BorrowedSteps
+module
+
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.Spaces
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.Race
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.BorrowedSteps
 
 /-!
 # Spaces with the atomic step
@@ -47,6 +49,8 @@ it clash (`OccurrenceCommits.Basis.keep_not_take_remake`, `not_encodes_keep`).
 * `Controls.absence_claims_seen`: two absence-guarded claims with different values at the empty
   space are hidden from nobody.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

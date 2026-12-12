@@ -1,7 +1,15 @@
-import Mettapedia.OSLF.NativeTypes.Instances.MeTTaHE.FrontDoor
-import Mettapedia.OSLF.NativeTypes.Instances.PeTTa.FrontDoor
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DeclaredReadings
-import Mettapedia.Languages.MeTTa.PeTTa.BoundCallControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.MeTTaHE.FrontDoor
+public meta import Mettapedia.OSLF.NativeTypes.Instances.MeTTaHE.FrontDoor
+public import Mettapedia.OSLF.NativeTypes.Instances.PeTTa.FrontDoor
+public meta import Mettapedia.OSLF.NativeTypes.Instances.PeTTa.FrontDoor
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DeclaredReadings
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DeclaredReadings
+public import Mettapedia.Languages.MeTTa.PeTTa.BoundCallControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.BoundCallControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Formula
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Formula
 
 /-!
 # Controls: the MeTTa dialects at the front door
@@ -14,6 +22,9 @@ HE MeTTa and PeTTa asked through the front door `ask`:
 - **PeTTa**, on the bound-call fixture program (`BoundCallControls`): its initial configuration has a step, is not
   stuck, and steps to exactly the configuration its executable evaluator `Eval.step` computes (`#guard`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

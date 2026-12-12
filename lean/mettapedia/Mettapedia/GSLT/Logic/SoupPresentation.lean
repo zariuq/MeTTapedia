@@ -27,8 +27,12 @@ rearrangement principle, and everything built on them — including the bag
 reactive-system reading, whose own load-bearing lemma is already generic in its
 carrier.
 -/
-import Mathlib.Data.Multiset.Basic
-import Mathlib.Data.Multiset.AddSub
+module
+
+public import Mathlib.Data.Multiset.Basic
+public import Mathlib.Data.Multiset.AddSub
+
+@[expose] public section
 
 set_option autoImplicit false
 

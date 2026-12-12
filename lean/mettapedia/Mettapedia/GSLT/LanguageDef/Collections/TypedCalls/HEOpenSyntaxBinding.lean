@@ -1,9 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshSyntaxBinding
-import Mettapedia.Languages.MeTTa.HE.ContextualAlias
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshSyntaxBinding
+public import Mettapedia.Languages.MeTTa.HE.ContextualAlias
 
 /-! Open variable-data capture uses the same contextual binder as closed
 capture. Fresh aliases retain their unassigned representative, and older
 closed values keep their full annotated representation. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

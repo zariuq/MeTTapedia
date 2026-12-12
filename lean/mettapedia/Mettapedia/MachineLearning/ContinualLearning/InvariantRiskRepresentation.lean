@@ -1,7 +1,9 @@
-import Mathlib.Analysis.Calculus.Gradient.Basic
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.Calculus.Gradient.Basic
+public import Mathlib.Analysis.Calculus.LocalExtr.Basic
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Tactic
 
 /-!
 # Invariant risk and scalar fixed classifiers
@@ -27,6 +29,8 @@ fixture uses a nonzero predictor and two opposed transverse gradients; the
 negative fixture shows that convex differentiability without orthogonality is
 insufficient.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 
@@ -190,16 +194,16 @@ noncomputable def affineRisk
 
 /-! ## Positive and negative fixtures -/
 
-private abbrev Plane :=
+abbrev Plane :=
   EuclideanSpace ℝ (Fin 2)
 
-private noncomputable def firstAxis : Plane :=
+noncomputable def firstAxis : Plane :=
   EuclideanSpace.single 0 1
 
-private noncomputable def secondAxis : Plane :=
+noncomputable def secondAxis : Plane :=
   EuclideanSpace.single 1 1
 
-private noncomputable def transverseRisks :
+noncomputable def transverseRisks :
     Bool → FirstOrderConvexRisk Plane
   | false => affineRisk secondAxis
   | true => affineRisk (-secondAxis)

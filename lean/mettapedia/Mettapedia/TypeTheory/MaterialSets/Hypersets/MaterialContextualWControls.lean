@@ -1,7 +1,15 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualWTypes
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualArgumentCodings
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassContextualMaterialization
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresheafIdentityWitness
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualWTypes
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualArgumentCodings
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassContextualMaterialization
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PresheafIdentityWitness
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualWTypes
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualArgumentCodings
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassContextualMaterialization
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.PresheafIdentityWitness
+@[expose] public section
 
 /-!
 # Material contextual W controls with parallel future arrows
@@ -55,7 +63,7 @@ def shapes : World ⥤ Type where
 def positions : shapes.Elements ⥤ Type where
   obj point := PresheafIdentityWitness.Witness point.2 (selectedShape true)
   map {first second} arrow := TypeCat.ofHom fun witness =>
-    PresheafIdentityWitness.encode (arrow.property.symm.trans (PresheafIdentityWitness.decode witness))
+    PresheafIdentityWitness.encode (arrow.map_val.symm.trans (PresheafIdentityWitness.decode witness))
   map_id point := by
     apply ConcreteCategory.hom_ext
     intro witness
@@ -111,7 +119,7 @@ theorem actual_leaf_and_node_members (X : World) :
 
 def branchEntry (label : Nat) : HSet :=
   HSet.kpair (ContextualWLabels.positionTag shapes positions worlds arrows shapeModels positionModels
-      ⟨initial, selectedShape true⟩ ⟨next, extension label, PresheafIdentityWitness.encode rfl⟩)
+      { obj := initial, val := selectedShape true } ⟨next, extension label, PresheafIdentityWitness.encode rfl⟩)
     ((model next).value (leaf next))
 
 theorem branchEntry_mem (label : Nat) : branchEntry label ∈ (model initial).value (node initial) :=
@@ -161,3 +169,5 @@ theorem badRaw_excluded :
   MaterialContextualWTypes.excluded_nonnatural shapes positions worlds arrows shapeModels positionModels badRaw badRaw_not_natural
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualWControls
+
+end

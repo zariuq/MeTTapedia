@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.VectorChildMembershipLawProduction
-import Mettapedia.Logic.HOL.VectorChildArrayControls
+module
+
+public import Mettapedia.Logic.HOL.VectorChildMembershipLawProduction
+public import Mettapedia.Logic.HOL.VectorChildArrayControls
 
 /-!
 # Array-law assembly and a necessary lookup premise
@@ -10,6 +12,9 @@ values but zero-valued interior entries: all other interface premises hold,
 yet interior membership fails. Thus its missing lookup law cannot be treated
 as an assumed implementation detail.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

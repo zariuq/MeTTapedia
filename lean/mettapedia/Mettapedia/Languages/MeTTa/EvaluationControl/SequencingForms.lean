@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
-import Mathlib.Data.List.Basic
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+public import Mathlib.Data.List.Basic
 
 /-!
 # Sequencing forms: `do`, `progn` and `let*`
@@ -27,6 +29,8 @@ computation to a name, or runs a computation and discards its answer.
   - `progn_multiplies`: a discarded statement with two answers runs the rest
     of the block twice.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

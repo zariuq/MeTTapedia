@@ -1,6 +1,30 @@
+module
+
 -- SPDX-License-Identifier: Apache-2.0
 
-import Mettapedia.Languages.MeTTa.PLeaTTa.PersistentSubst
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PersistentSubst
+
+public meta import Mettapedia.Languages.MeTTa.PLeaTTa.PersistentSubst
+import all Mettapedia.Languages.MeTTa.PLeaTTa.PersistentSubst
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.UInt.Basic
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Prelude
+public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 
@@ -514,7 +538,7 @@ def persistentSubstManyCertified (state : PersistentSubst.Scoped)
       PersistentSubst.PreparedAtom.ofAtom_valid value⟩,
     state)
 
-def reference : SubstEngine where
+@[expose] def reference : SubstEngine where
   State := Subst
   empty := []
   ofDenote := id
@@ -603,7 +627,7 @@ def reference : SubstEngine where
     (reference.substManyCertified state atoms).1.length = atoms.length := by
   simp [reference, referenceSubstManyCertified]
 
-def persistent : SubstEngine where
+@[expose] def persistent : SubstEngine where
   State := PersistentSubst.Scoped
   empty := PersistentSubst.Scoped.empty
   ofDenote := PersistentSubst.Scoped.ofList
@@ -704,7 +728,7 @@ def persistent : SubstEngine where
 /-- A substitution state paired with the engine invariant that justifies all
 denotational laws. The proof component is erased by code generation; at the
 Lean level it makes an incoherent executable state unrepresentable. -/
-def CheckedState (engine : SubstEngine) :=
+@[expose] def CheckedState (engine : SubstEngine) :=
   { state : engine.State // engine.Valid state }
 
 def checkedSubst (engine : SubstEngine) (state : CheckedState engine)
@@ -846,7 +870,7 @@ def checkedTrimFor (engine : SubstEngine) (state : CheckedState engine)
 /-- Refine an engine so every carried state contains its actual invariant
 proof. `Valid` is then structurally true because coherence has moved into the
 state type, not because the invariant was discarded. -/
-def checked (engine : SubstEngine) : SubstEngine where
+@[expose] def checked (engine : SubstEngine) : SubstEngine where
   State := CheckedState engine
   empty := ⟨engine.empty, engine.empty_valid⟩
   ofDenote := fun entries =>
@@ -3722,7 +3746,7 @@ theorem checkedUnifyPrepared_denote_raw (engine : SubstEngine)
 /-- A checked engine whose unification operation preserves prepared
 constraints through composition.  All other operations are inherited from
 the ordinary proof-carrying wrapper. -/
-def preparedChecked (engine : SubstEngine) : SubstEngine :=
+@[expose] def preparedChecked (engine : SubstEngine) : SubstEngine :=
 { checked engine with
   unify := checkedUnifyPrepared engine
   unify_valid := by intros; trivial
@@ -3735,9 +3759,11 @@ def preparedChecked (engine : SubstEngine) : SubstEngine :=
 /-- Executable persistent substitution engine.  The outer checked wrapper
 lets the existing generic machine simulation consume the optimized inner
 engine without a second proof path. -/
-def executablePersistent : SubstEngine :=
+@[expose] def executablePersistent : SubstEngine :=
   checked (preparedChecked persistent)
 
 end SubstEngine
 
 end Mettapedia.Languages.MeTTa.PLeaTTa
+
+end

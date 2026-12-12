@@ -1,10 +1,12 @@
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Module.Basic
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Tactic.NormNum
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.RowIndexedRotary
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.TypedRelationGraph
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Module.Basic
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Tactic.NormNum
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.RowIndexedRotary
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.TypedRelationGraph
 
 /-!
 # Equivariance of the relation-aware encoder block
@@ -17,6 +19,8 @@ Evaluation mode is deterministic.  During training, attention and feed-forward
 dropout are equivariant only when their realized multipliers are transported
 with the node relabeling; a finite counterexample records this boundary.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

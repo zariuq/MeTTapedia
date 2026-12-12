@@ -1,5 +1,9 @@
-import Mettapedia.Tools.AuditStandardAxioms
-import Mettapedia.Computability.PNP.V15RealEnsembleSpine
+module
+
+public import Mettapedia.Tools.AuditStandardAxioms
+public import Mettapedia.Computability.PNP.V15RealEnsembleSpine
+
+@[expose] public section
 
 /-!
 # Regression seal for the v15 real ensemble spine
@@ -1088,3 +1092,5 @@ set_option autoImplicit false
 #audit_standard_axioms [Mettapedia.Computability.PNP.PNPv13AppendixDLockedCore, Mettapedia.Computability.PNP.V15RealEnsembleSpine]
 
 end Mettapedia.Computability.PNP
+
+end

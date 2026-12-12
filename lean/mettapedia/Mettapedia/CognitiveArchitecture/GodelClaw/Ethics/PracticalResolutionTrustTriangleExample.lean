@@ -1,5 +1,10 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.EthicalComplexity
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.ChoicePointTrustTriangleExample
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.EthicalComplexity
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.ChoicePointTrustTriangleExample
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

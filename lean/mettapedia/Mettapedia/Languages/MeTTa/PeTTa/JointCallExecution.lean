@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.SchematicCallTyping
-import Mettapedia.Machines.OrderedGuardPipeline
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.SchematicCallTyping
+public import Mettapedia.Machines.OrderedGuardPipeline
 
 /-!
 # Joint call contracts inside effectful execution
@@ -14,6 +16,8 @@ These laws concern completed candidate observations. They do not identify
 an unfinished classifier search with rejection, or prove the SWI translator
 and its attributed-variable implementation correct.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -11,7 +11,13 @@ This is intentionally a small pilot over sentences from `README.md`.
 The wording is semantically close, not byte-identical.
 -/
 
-import Mettapedia.Languages.GF.HandCrafted.English.Examples
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.English.Examples
+public meta import Mettapedia.Languages.GF.HandCrafted.English.Examples
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.Examples.MainReadmeGFPilot
 
@@ -42,10 +48,10 @@ def literalNP (txt : String) (agr : Agr := .AgP3Sg .Neutr) : EnglishNP :=
     agr := agr
   }
 
-private def mkPresClause (subj : EnglishNP) (vp : EnglishVP) : String :=
+def mkPresClause (subj : EnglishNP) (vp : EnglishVP) : String :=
   linUseCl .Pres .Simul .CPos (linPredVP subj vp)
 
-private def regV2 (base : String) : EnglishV2 :=
+protected def regV2 (base : String) : EnglishV2 :=
   mkV2 (regV base)
 
 /-! ## English Linearization from Semantic Tree -/
@@ -54,32 +60,32 @@ def renderEnglish : RepoClaim → String
   | .workspaceIncludesTooling =>
       mkPresClause
         (literalNP "this workspace")
-        (complV2 (regV2 "include")
+        (complV2 (MainReadmeGFPilot.regV2 "include")
           (literalNP "Lean, Metamath, and ATP tooling"))
   | .mettapediaHostsInferenceProofs =>
       mkPresClause
         (literalNP "Mettapedia")
-        (complV2 (regV2 "host")
+        (complV2 (MainReadmeGFPilot.regV2 "host")
           (literalNP "foundations of inference proofs"))
   | .mmLean4ProvesVerifier =>
       mkPresClause
         (literalNP "mm-lean4")
-        (complV2 (regV2 "prove")
+        (complV2 (MainReadmeGFPilot.regV2 "prove")
           (literalNP "a Metamath verifier in Lean"))
   | .pverifyExercisesInteroperability =>
       mkPresClause
         (literalNP "pverify")
-        (complV2 (regV2 "exercise")
+        (complV2 (MainReadmeGFPilot.regV2 "exercise")
           (literalNP "cross-language verification interoperability"))
   | .tptpConvertersSupportInteroperability =>
       mkPresClause
         (literalNP "tools/tptp-metta converters" .AgP3Pl)
-        (complV2 (regV2 "support")
+        (complV2 (MainReadmeGFPilot.regV2 "support")
           (literalNP "TPTP and MeTTa interoperability"))
   | .statusChecksUseRgSorry =>
       mkPresClause
         (literalNP "status checks" .AgP3Pl)
-        (complV2 (regV2 "use")
+        (complV2 (MainReadmeGFPilot.regV2 "use")
           (literalNP "`rg \"sorry\"` in relevant code folders"))
 
 /-! ## Sample README Paragraph (generated) -/

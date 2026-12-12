@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
-import Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Instantiation
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Instantiation
+@[expose] public section
+
 /-
 Exact HE-image provenance for the repaired type-matching pipeline.
 
@@ -1670,3 +1674,5 @@ theorem heImage_expression_roundtrip_parts
 
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaTypeConformance
+
+end

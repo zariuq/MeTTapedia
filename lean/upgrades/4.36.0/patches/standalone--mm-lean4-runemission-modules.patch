@@ -1,0 +1,97 @@
+--- a/Metamath/PrefixProvability/Checker.lean
++++ b/Metamath/PrefixProvability/Checker.lean
+@@ -32,9 +32,14 @@
+ - `ProofGhost`: no longer requires `pr.frame = db.frame`
+ -/
+ 
+-import Metamath.ParserEquivalence
+-import Metamath.Verify.ParserState
+-import Metamath.Verify.Conformance
++module
++
++public import Metamath.ParserEquivalence
++public import Metamath.Verify.ParserState
++public import Metamath.Verify.Conformance
++import all Init.System.ST
++
++@[expose] public section
+ 
+ set_option autoImplicit false
+ 
+@@ -114,7 +119,7 @@
+ 
+     Crucially, this stores the mandatory-preload witness explicitly, so it can be
+     carried into compressed mode without reconstruction. -/
+-private def PreloadPhaseGhost (db : DB) (pr : ProofState) : Prop :=
++def PreloadPhaseGhost (db : DB) (pr : ProofState) : Prop :=
+   ∃ (preloads : List String)
+     (pr_start pr_mand pr_preload : ProofState),
+     pr_start.label = pr.label ∧
+@@ -135,7 +140,7 @@
+     stack and heap to match.
+ 
+     Like `PreloadPhaseGhost`, this retains the mandatory-preload witness. -/
+-private def CompressedFoldGhost (db : DB) (pr : ProofState) : Prop :=
++def CompressedFoldGhost (db : DB) (pr : ProofState) : Prop :=
+   ∃ (preloads : List String) (actions : List StepSaveAction)
+     (pr_start pr_mand pr_preload pr_fold : ProofState),
+     pr_start.label = pr.label ∧
+@@ -157,7 +162,7 @@
+     - `.normal`: `NormalProofReachable` (normal proof fold produces current stack)
+     - `.preload`: `PreloadPhaseGhost` (mandatory + individual preloads, no actions)
+     - `.compressed n`: `CompressedFoldGhost` (preloads + step/save actions) -/
+-private def proofGhostCore (db : DB) (pr : ProofState) : Prop :=
++def proofGhostCore (db : DB) (pr : ProofState) : Prop :=
+   db.trimFrame' pr.fmla = .ok pr.frame ∧
+   (pr.ptp = .start → pr.stack = #[] ∧ pr.heap = #[] ∧
+     ∀ lbl ∈ pr.frame.hyps.toList, lbl ∈ db.frame.hyps.toList) ∧
+@@ -1667,7 +1672,7 @@
+ 
+ /-- Every feedToken finishProof event during `s.feed base arr i rs` yields
+     `Spec.Provable`. Mirrors `feed`'s control flow exactly. -/
+-private def AllFeedEventsProvable (base : Nat) (arr : ByteArray) (i : Nat)
++def AllFeedEventsProvable (base : Nat) (arr : ByteArray) (i : Nat)
+     (rs : ParserState.FeedState) (s : ParserState) : Prop :=
+   if _ : i < arr.size then
+     let c := arr[i]
+@@ -5616,7 +5621,7 @@
+   cases body w <;> rfl
+ /-- `pure` applied to a world returns immediately. -/
+ theorem io_pure_apply {α : Type} (x : α) (w : Void IO.RealWorld) :
+-    (pure x : IO α) w = .ok x w := rfl
++    (pure x : IO α) w = .ok x w := (rfl)
+ 
+ /-- Any successful include resolution preserves the parser's database, token
+ mode, and base offset: resolution only touches include bookkeeping, the stack,
+--- a/Metamath/StoredStatementSoundness.lean
++++ b/Metamath/StoredStatementSoundness.lean
+@@ -9,8 +9,12 @@
+ set.
+ -/
+ 
+-import Metamath.PrefixProvability.Checker
+-import Metamath.Spec.StoredStatement
++module
++
++public import Metamath.PrefixProvability.Checker
++public import Metamath.Spec.StoredStatement
++
++@[expose] public section
+ 
+ set_option autoImplicit false
+ 
+--- a/Metamath/RunEmission.lean
++++ b/Metamath/RunEmission.lean
+@@ -22,7 +22,11 @@
+ run itself produced, in the order the run produced them.
+ -/
+ 
+-import Metamath.StoredStatementSoundness
++module
++
++public import Metamath.StoredStatementSoundness
++
++@[expose] public section
+ 
+ set_option autoImplicit false
+ 

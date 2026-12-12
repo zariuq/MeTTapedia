@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationExecution
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.TemplateControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationExecution
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.TemplateControls
 
 /-!
 # Learned function application is a source publication
@@ -9,6 +11,9 @@ and realization pipeline as ascribed values. Its source frame has f : X,
 so the application has no typing there at any type. Matching X with a
 function type licenses the template's variable uses and the actual result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

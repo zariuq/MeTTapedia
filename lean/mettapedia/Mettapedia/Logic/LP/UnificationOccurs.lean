@@ -1,8 +1,12 @@
-import Mettapedia.Logic.LP.UnificationComplete
+module
+
+public import Mettapedia.Logic.LP.UnificationComplete
 
 /-! The occurs-check obstruction follows from the proved complete derivation
 system. No caller can solve a variable/application equation containing that
 variable in a finite first-order term. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

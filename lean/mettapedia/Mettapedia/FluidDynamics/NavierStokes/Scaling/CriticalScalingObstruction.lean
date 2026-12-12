@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.Basic
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.Basic
 
 /-!
 # Navier-Stokes critical-scaling compatibility obstruction
@@ -7,6 +9,8 @@ This module makes the current finite-energy/BKM route's missing
 critical-scaling compatibility obligation first-class in the scaling
 cheap-falsification layer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

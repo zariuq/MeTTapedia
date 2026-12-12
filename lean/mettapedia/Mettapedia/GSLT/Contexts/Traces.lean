@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Contexts.ImageObservation
+module
+
+public import Mettapedia.GSLT.Contexts.ImageObservation
 
 /-!
 # The trace collapse
@@ -28,6 +30,8 @@ with the same traces (the control on transition tables extended at one
 state).  Both preservations hold of the maps that preserve and reflect
 transitions, and the two preorders are compared through those maps.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

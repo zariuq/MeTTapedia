@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86MemoryBounds
-import Mettapedia.Machines.TIsa.X86BoundsPrefixes
+module
+
+public import Mettapedia.Machines.TIsa.X86MemoryBounds
+public import Mettapedia.Machines.TIsa.X86BoundsPrefixes
 
 /-!
 # Source bounds failures realized by the original native checker
@@ -10,6 +12,9 @@ and the architectural entry facts are needed. No destination byte or payload
 register observation is required. Native rejection preserves every source
 readback, all memory and the architectural profile at every fetched prefix.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86MemoryFailure

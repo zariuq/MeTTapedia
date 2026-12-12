@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
 /-! The finite lists of subatoms of MeTTa syntax, with the atom itself
 first. Closure under children is independent of matching or typing. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

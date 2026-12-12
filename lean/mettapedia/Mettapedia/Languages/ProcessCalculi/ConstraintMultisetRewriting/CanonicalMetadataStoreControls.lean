@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CanonicalMetadataStore
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CanonicalMetadataStore
 
 /-! # Actual creation, lookup reuse, retained IDs and duplicate-row refusal -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

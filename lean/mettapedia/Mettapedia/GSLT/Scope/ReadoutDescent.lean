@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Scope.ConsumerDescent
-import Mettapedia.GSLT.Scope.PredicateDescent
+module
+
+public import Mettapedia.GSLT.Scope.ConsumerDescent
+public import Mettapedia.GSLT.Scope.PredicateDescent
 
 /-!
 # Readouts determined by a view
@@ -13,6 +15,8 @@ The comparison with Mathlib's `Function.FactorsThrough` connects the existing
 recovery-function interface to its fibrewise interface. A nonempty result
 type is needed when extending recovery to unrepresented views.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

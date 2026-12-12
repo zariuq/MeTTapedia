@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.UninterpretedVersions
-import Mettapedia.Logic.LP.VariantMatching
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.UninterpretedVersions
+public import Mettapedia.Logic.LP.VariantMatching
 
 /-!
 # Literal and ancestor comparison for HE types
@@ -11,6 +13,9 @@ use the existing first-order variant traversal. The supplied ground
 operation here is a total, pure comparison on the covered profile;
 this is a decision law, not a claim about native invocations or faults.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -74,7 +79,7 @@ theorem equivalent_structural (first second : Atom) :
 
 namespace Controls
 
-private def nested (first second : Atom) : Atom :=
+def nested (first second : Atom) : Atom :=
   .expression [.symbol "P",first,.expression [.symbol "Q",second]]
 
 theorem one_ancestor_renaming_crosses_the_nested_constructor :
@@ -85,7 +90,7 @@ theorem the_same_name_can_neither_split_nor_merge :
     equivalent (· == ·) (nested (.var "x") (.var "x")) (nested (.var "y") (.var "z")) = false ∧
       equivalent (· == ·) (nested (.var "x") (.var "z")) (nested (.var "y") (.var "y")) = false := by cbv
 
-private def advertisedEquality : GroundEquality
+def advertisedEquality : GroundEquality
   | .custom "Shade" _, .custom "Shade" _ => true
   | first, second => first == second
 

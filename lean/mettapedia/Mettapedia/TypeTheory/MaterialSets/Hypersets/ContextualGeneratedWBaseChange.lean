@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedUniverse
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWBaseChange
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGeneratedUniverse
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWBaseChange
 
 /-!
 # Generated contextual W families under substitution
@@ -13,6 +15,9 @@ material graph encoding of the same tree family.
 The enclosure statement uses the generated reindexing of the original W
 family. It does not identify universe codes from equality of carriers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

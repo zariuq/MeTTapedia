@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Topos.PresheafPredicateProjectionPreservation
-import Mathlib.CategoryTheory.Monoidal.Closed.Functor
-import Mettapedia.GSLT.Topos.PresheafPredicateLimits
+module
+
+public import Mettapedia.GSLT.Topos.PresheafPredicateProjectionPreservation
+public import Mathlib.CategoryTheory.Monoidal.Closed.Functor
+public import Mettapedia.GSLT.Topos.PresheafPredicateLimits
 
 /-!
 # Cartesian closed structure of the total predicate category
@@ -16,6 +18,8 @@ This is Proposition 14 of Williams and Stay, *Native Type Theory* (ACT 2021),
 for small categories and presheaves in the same universe. Together with
 `PresheafPredicateLimits`, it gives the total category's cosmic structure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

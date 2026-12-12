@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.ConversionDecision
-import Mettapedia.Logic.HOL.ConversionTiers
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.ConversionDecision
+public import Mettapedia.Logic.HOL.ConversionTiers
 
 /-!
 # The common beta fragment of the sealed tower and HOL
@@ -15,6 +17,9 @@ dependent types. In particular, HOL proves eta equality for a pair that the
 beta-only tower does not convert. Logical equality and a selected conversion
 policy are different interfaces even on these simple terms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

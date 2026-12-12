@@ -1,5 +1,11 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualGeneratedMemberSuccessorCoherence
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualGeneratedHypersetFamiliesControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualGeneratedMemberSuccessorCoherence
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualGeneratedHypersetFamiliesControls
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualGeneratedMemberSuccessorCoherence
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualGeneratedHypersetFamiliesControls
+@[expose] public section
 
 /-!+# Infinite, argument-dependent generated successor controls
 
@@ -32,7 +38,7 @@ open PowerClassPresheafDescent.Controls
 
 abbrev upperParameters := parametersUp raised
 abbrev upperPoint (stage : Stagesᵒᵖ) : upperParameters.Elements :=
-  ⟨stage, ULift.up (ULift.up PUnit.unit)⟩
+  { obj := stage, val := ULift.up (ULift.up PUnit.unit) }
 
 noncomputable def upperInput : Code.{0,0} upperParameters := liftCode generatedInput
 noncomputable def positiveProduct : Code.{0,0} upperParameters :=
@@ -72,7 +78,7 @@ theorem positive_product_inhabited :
 
 noncomputable def upperFutureLoopArgument :
     (ContextualSmallFamilyTypeFormers.futureDomain (decodeFamily upperInput) (upperPoint (world 0))).Elements :=
-  ⟨⟨world 1, advance⟩, loopArgument⟩
+  { obj := ⟨world 1, advance⟩, val := loopArgument }
 
 theorem upper_product_keeps_future_result
     (argument : (ContextualSmallFamilyTypeFormers.futureDomain (decodeFamily upperInput)
@@ -92,7 +98,7 @@ theorem future_cyclic_body_still_empty :
 theorem every_upper_present_argument_has_answer :
     ∀ argument : (decodeFamily upperInput).obj (upperPoint (world 0)),
       Nonempty ((ContextualSmallFamilyComprehension.indexedBody (decodeFamily upperInput)
-        (decodeFamily (liftBody generatedInput generatedPartialBody))).obj ⟨upperPoint (world 0), argument⟩) :=
+        (decodeFamily (liftBody generatedInput generatedPartialBody))).obj { obj := upperPoint (world 0), val := argument }) :=
   every_present_argument_has_answer
 
 theorem complete_upper_partial_product_empty :
@@ -170,3 +176,5 @@ noncomputable def whole_upper_product_sections :
   classificationSections _
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualGeneratedMemberSuccessorControls
+
+end

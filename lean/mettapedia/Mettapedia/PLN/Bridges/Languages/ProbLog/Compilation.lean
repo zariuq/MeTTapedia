@@ -1,11 +1,13 @@
-import Mettapedia.PLN.Bridges.Languages.ProbLog.DistributionSemantics
-import Mettapedia.Examples.PLN.BioHypothesisGeneration
-import Mettapedia.Logic.LP.Core
-import Mettapedia.Logic.LP.Semantics
-import Mettapedia.Logic.LP.FunctionFree
-import Mettapedia.Logic.LP.FunctionFreeEvaluation
-import Mettapedia.Logic.LP.Provenance
-import Provenance.Semirings.Which
+module
+
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.DistributionSemantics
+public import Mettapedia.Examples.PLN.BioHypothesisGeneration
+public import Mettapedia.Logic.LP.Core
+public import Mettapedia.Logic.LP.Semantics
+public import Mettapedia.Logic.LP.FunctionFree
+public import Mettapedia.Logic.LP.FunctionFreeEvaluation
+public import Mettapedia.Logic.LP.Provenance
+public import Provenance.Semirings.Which
 
 /-!
 # ProbLog Syntactic Compilation to WM-PLN
@@ -52,6 +54,8 @@ saturation algorithm.
 - De Raedt, Kimmig, Toivonen, "ProbLog: A Probabilistic Prolog", IJCAI 2007
 - Green, Karvounarakis, Tannen, "Provenance Semirings", PODS 2007
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Languages.ProbLog.Compilation
 

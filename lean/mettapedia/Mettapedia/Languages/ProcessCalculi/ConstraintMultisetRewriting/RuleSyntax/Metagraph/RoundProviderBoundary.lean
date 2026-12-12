@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NativeProviderContracts
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RoundPrefixWork
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NativeProviderContracts
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RoundPrefixWork
 
 /-! # Branch-local prefix reads through the checked storage projection
 The provider may reorder whole (identity, atom) pairs. Permuting atom
 values without their occurrence correspondence is not sufficient. A
 failed add invalidates the derived projection, not the authoritative
 entry bag; future replay then falls back to the latter. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RoundProviderBoundary
 open RoundPrefixView RoundPrefixReplay
 open NativeProviderContracts.ProjectionMove

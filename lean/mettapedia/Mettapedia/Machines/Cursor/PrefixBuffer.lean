@@ -1,6 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Prefix buffers: `cons` onto a flat list in amortized constant time
@@ -29,6 +31,8 @@ The model is sequential.  A native realization publishes the lowered front
 with one atomic compare-and-exchange, so that two threads cannot claim the
 same slot; this file states the sequential protocol that exchange realizes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryDescent
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalScopeCollapse
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryDescent
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalScopeCollapse
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 open Mettapedia.GSLT.LanguageDef.StructuralMorphism

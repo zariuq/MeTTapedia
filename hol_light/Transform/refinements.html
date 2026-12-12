@@ -1,0 +1,879 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Transform calculus in HOL Light</title><style>body{max-width:1100px;margin:3rem auto;padding:0 1.5rem;font:17px/1.55 system-ui;color:#18232d;background:#fafbf8}h1{font-size:2rem}input{font:inherit;padding:.6rem;width:95%;margin:1rem 0}details{border-top:1px solid #ccd6ce;padding:1rem 0}summary{cursor:pointer;font-weight:600}small{font-weight:400;color:#596b62;margin-left:1rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace;background:white;padding:1rem;border-radius:6px}</style><h1>Transform calculus in HOL Light</h1><p>Definitions and theorems printed by HOL Light. The exported theorem derivations were replayed by CeTTa. This view is for reading; the HOLR certificate carries the proof evidence.</p><p>Notation: <code>!</code> for all; <code>?</code> exists; <code>\</code> lambda; <code>/\</code> and; <code>\/</code> or; <code>==&gt;</code> implies; <code>&lt;=&gt;</code> iff.</p><input id="filter" aria-label="Filter declarations" placeholder="Filter by name, module, or formula…"><details open><summary>Definition tc_enabled <small>core.ml</small></summary><pre>|- forall taken read made present.
+       tc_enabled present taken read made &lt;=&gt;
+       (forall occ. taken occ ==&gt; present occ) /\
+       (forall occ. read occ ==&gt; present occ) /\
+       (forall occ. ~(taken occ /\ read occ)) /\
+       (forall occ. made occ ==&gt; ~present occ)</pre></details>
+<details open><summary>Definition tc_fire <small>core.ml</small></summary><pre>|- forall present taken made occ.
+       tc_fire present taken made occ &lt;=&gt;
+       present occ /\ ~taken occ \/ made occ</pre></details>
+<details open><summary>Definition tc_models <small>core.ml</small></summary><pre>|- forall hom a store eq b act sigma.
+       tc_models hom eq act a b sigma store &lt;=&gt;
+       hom a b sigma /\
+       (forall x y. store x y ==&gt; eq b (act sigma x) (act sigma y))</pre></details>
+<details open><summary>Definition tc_solvable <small>core.ml</small></summary><pre>|- forall hom eq act a store.
+       tc_solvable hom eq act a store &lt;=&gt;
+       (exists b sigma. tc_models hom eq act a b sigma store)</pre></details>
+<details open><summary>Definition tc_entails <small>core.ml</small></summary><pre>|- forall hom eq act a store holds.
+       tc_entails hom eq act a store holds &lt;=&gt;
+       (forall b sigma.
+            tc_models hom eq act a b sigma store ==&gt; holds b sigma)</pre></details>
+<details open><summary>Definition tc_map_store <small>core.ml</small></summary><pre>|- forall store u v act e.
+       tc_map_store act e store u v &lt;=&gt;
+       (exists x y. store x y /\ u = act e x /\ v = act e y)</pre></details>
+<details open><summary>Definition tc_separates <small>core.ml</small></summary><pre>|- forall apart eq b act sigma.
+       tc_separates eq act b sigma apart &lt;=&gt;
+       (forall x y. apart x y ==&gt; ~eq b (act sigma x) (act sigma y))</pre></details>
+<details open><summary>Definition tc_solution <small>core.ml</small></summary><pre>|- forall hom a store eq act b sigma apart.
+       tc_solution hom eq act a store apart b sigma &lt;=&gt;
+       tc_models hom eq act a b sigma store /\
+       tc_separates eq act b sigma apart</pre></details>
+<details open><summary>Definition tc_preparable <small>core.ml</small></summary><pre>|- forall ready solution.
+       tc_preparable ready solution &lt;=&gt; ready /\ (exists s. solution s)</pre></details>
+<details open><summary>Definition tc_admits <small>core.ml</small></summary><pre>|- forall ready solution holds.
+       tc_admits ready solution holds &lt;=&gt;
+       tc_preparable ready solution /\ (forall s. solution s ==&gt; holds s)</pre></details>
+<details open><summary>Definition tc_faithful <small>core.ml</small></summary><pre>|- forall terms c act j eq b.
+       tc_faithful terms eq act b c j &lt;=&gt;
+       (forall x y.
+            terms b x /\ terms b y /\ eq c (act j x) (act j y) ==&gt; eq b x y)</pre></details>
+<details open><summary>Definition tc_covers <small>core.ml</small></summary><pre>|- forall store hom r settled terms a eq act e.
+       tc_covers terms hom eq act a r e store settled &lt;=&gt;
+       (forall b sigma.
+            tc_models hom eq act a b sigma store
+            ==&gt; (exists c j tau.
+                     hom b c j /\
+                     tc_faithful terms eq act b c j /\
+                     tc_models hom eq act r c tau settled /\
+                     (forall t.
+                          terms a t
+                          ==&gt; eq c (act j (act sigma t)) (act tau (act e t)))))</pre></details>
+<details open><summary>Definition tc_same_target_covers <small>core.ml</small></summary><pre>|- forall store hom r settled terms a eq act e.
+       tc_same_target_covers terms hom eq act a r e store settled &lt;=&gt;
+       (forall b sigma.
+            tc_models hom eq act a b sigma store
+            ==&gt; (exists tau.
+                     tc_models hom eq act r b tau settled /\
+                     (forall t.
+                          terms a t
+                          ==&gt; eq b (act sigma t) (act tau (act e t)))))</pre></details>
+<details open><summary>Definition tc_covering_family <small>core.ml</small></summary><pre>|- forall source branch recovery.
+       tc_covering_family source branch recovery &lt;=&gt;
+       (forall i r. branch i r ==&gt; (exists s. recovery s i r)) /\
+       (forall i r s. branch i r /\ recovery s i r ==&gt; source s) /\
+       (forall s. source s ==&gt; (exists i r. branch i r /\ recovery s i r))</pre></details>
+<details open><summary>Definition tc_prepares <small>core.ml</small></summary><pre>|- forall ready solution preparation.
+       tc_prepares ready solution preparation &lt;=&gt;
+       (forall f.
+            tc_preparable (ready f) (solution f)
+            ==&gt; (exists p. preparation f p))</pre></details>
+<details open><summary>Definition tc_move <small>core.ml</small></summary><pre>|- forall ready solution holds preparation w result f.
+       tc_move ready solution holds preparation result f w &lt;=&gt;
+       tc_admits (ready f) (solution f) (holds f) /\
+       (exists p. preparation f p /\ w = result f p)</pre></details>
+<details open><summary>Definition tc_sound <small>core.ml</small></summary><pre>|- forall after before back.
+       tc_sound before after back &lt;=&gt; (forall r. after r ==&gt; before (back r))</pre></details>
+<details open><summary>Definition tc_frames <small>frames.ml</small></summary><pre>|- forall objects identity comp hom terms eq act.
+       tc_frames objects terms hom eq act identity comp &lt;=&gt;
+       (forall a t. terms a t ==&gt; objects a) /\
+       (forall a b f. hom a b f ==&gt; objects a /\ objects b) /\
+       (forall a. objects a ==&gt; hom a a (identity a)) /\
+       (forall a b c f g. hom a b f /\ hom b c g ==&gt; hom a c (comp g f)) /\
+       (forall a b f t. hom a b f /\ terms a t ==&gt; terms b (act f t)) /\
+       (forall a t. terms a t ==&gt; act (identity a) t = t) /\
+       (forall a b c f g t.
+            hom a b f /\ hom b c g /\ terms a t
+            ==&gt; act (comp g f) t = act g (act f t)) /\
+       (forall a t. terms a t ==&gt; eq a t t) /\
+       (forall a x y. terms a x /\ terms a y /\ eq a x y ==&gt; eq a y x) /\
+       (forall a x y z.
+            terms a x /\ terms a y /\ terms a z /\ eq a x y /\ eq a y z
+            ==&gt; eq a x z) /\
+       (forall a b f x y.
+            hom a b f /\ terms a x /\ terms a y /\ eq a x y
+            ==&gt; eq b (act f x) (act f y))</pre></details>
+<details open><summary>Definition tc_store <small>frames.ml</small></summary><pre>|- forall store terms a.
+       tc_store terms a store &lt;=&gt;
+       (forall x y. store x y ==&gt; terms a x /\ terms a y)</pre></details>
+<details open><summary>Definition tc_prepared_effect <small>prepared.ml</small></summary><pre>|- forall read terms a hom m b old extension next act settle information after present taken made.
+       tc_prepared_effect terms hom act a m b extension settle old
+       information
+       next
+       present
+       taken
+       read
+       made
+       after &lt;=&gt;
+       tc_store terms a old /\
+       tc_store terms m information /\
+       hom a m extension /\
+       hom m b settle /\
+       (forall x y.
+            old x y ==&gt; information (act extension x) (act extension y)) /\
+       (forall x y. next x y &lt;=&gt; tc_map_store act settle information x y) /\
+       (forall occ. after occ &lt;=&gt; tc_fire present taken made occ)</pre></details>
+<details open><summary>Definition tc_admitted_effect <small>prepared.ml</small></summary><pre>|- forall terms a b extension settle old next after shapes present taken read made hom eq act m information holds.
+       tc_admitted_effect terms hom eq act a m b extension settle old
+       information
+       next
+       present
+       taken
+       read
+       made
+       after
+       shapes
+       holds &lt;=&gt;
+       tc_prepared_effect terms hom act a m b extension settle old
+       information
+       next
+       present
+       taken
+       read
+       made
+       after /\
+       shapes /\
+       tc_enabled present taken read made /\
+       tc_solvable hom eq act m information /\
+       tc_entails hom eq act m information holds</pre></details>
+<details open><summary>Definition tc_path <small>runs.ml</small></summary><pre>|- (tc_path step [] s t &lt;=&gt; s = t) /\
+   (tc_path step (CONS event events) s t &lt;=&gt;
+    (exists u. step s event u /\ tc_path step events u t))</pre></details>
+<details open><summary>Definition tc_pullback <small>runs.ml</small></summary><pre>|- tc_pullback back [] value = value /\
+   tc_pullback back (CONS event events) value =
+   back event (tc_pullback back events value)</pre></details>
+<details open><summary>Definition tc_observes <small>runs.ml</small></summary><pre>|- forall step events s answer observe.
+       tc_observes step observe events s answer &lt;=&gt;
+       (exists t. tc_path step events s t /\ answer = observe t)</pre></details>
+<details open><summary>Definition tc_simulates <small>runs.ml</small></summary><pre>|- forall step target label encode.
+       tc_simulates step target encode label &lt;=&gt;
+       (forall s event t.
+            step s event t ==&gt; target (encode s) (label event) (encode t))</pre></details>
+<details open><summary>Definition tc_bisimulation <small>runs.ml</small></summary><pre>|- forall target step relation.
+       tc_bisimulation step target relation &lt;=&gt;
+       (forall s u event t.
+            relation s u /\ step s event t
+            ==&gt; (exists v. target u event v /\ relation t v)) /\
+       (forall s u event v.
+            relation s u /\ target u event v
+            ==&gt; (exists t. step s event t /\ relation t v))</pre></details>
+<details open><summary>Definition tc_absent <small>runs.ml</small></summary><pre>|- forall present region.
+       tc_absent present region &lt;=&gt;
+       (forall occ. ~(present occ /\ region occ))</pre></details>
+<details open><summary>Definition tc_constraint_context <small>constraints.ml</small></summary><pre>|- forall objects terms eq act identity a apart.
+       tc_constraint_context objects terms eq act identity a apart &lt;=&gt;
+       objects a /\
+       tc_store terms a apart /\
+       tc_separates eq act a (identity a) apart</pre></details>
+<details open><summary>Theorem TC_SEPARATES_UNION <small>constraints.ml</small></summary><pre>|- forall eq act b sigma one two.
+       tc_separates eq act b sigma (\x y. one x y \/ two x y) &lt;=&gt;
+       tc_separates eq act b sigma one /\ tc_separates eq act b sigma two</pre></details>
+<details open><summary>Theorem TC_SEPARATES_WEAKEN <small>constraints.ml</small></summary><pre>|- forall eq act b sigma small big.
+       (forall x y. small x y ==&gt; big x y) /\ tc_separates eq act b sigma big
+       ==&gt; tc_separates eq act b sigma small</pre></details>
+<details open><summary>Theorem TC_SEPARATES_EMPTY <small>constraints.ml</small></summary><pre>|- forall eq act b sigma. tc_separates eq act b sigma (\x y. false)</pre></details>
+<details open><summary>Theorem TC_SEPARATES_ACTION_AGREEMENT <small>constraints.ml</small></summary><pre>|- forall terms eq act a b f g apart.
+       tc_store terms a apart /\ (forall t. terms a t ==&gt; act f t = act g t)
+       ==&gt; (tc_separates eq act b f apart &lt;=&gt; tc_separates eq act b g apart)</pre></details>
+<details open><summary>Theorem TC_SEPARATES_ASSOC <small>constraints.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a b c d f g h apart.
+       tc_frames objects terms hom eq act identity comp /\
+       tc_store terms a apart /\
+       hom a b f /\
+       hom b c g /\
+       hom c d h
+       ==&gt; (tc_separates eq act d (comp h (comp g f)) apart &lt;=&gt;
+            tc_separates eq act d (comp (comp h g) f) apart)</pre></details>
+<details open><summary>Theorem TC_SEPARATES_COMP_ID <small>constraints.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a b f apart.
+       tc_frames objects terms hom eq act identity comp /\
+       tc_store terms a apart /\
+       objects a /\
+       hom a b f
+       ==&gt; (tc_separates eq act b (comp f (identity a)) apart &lt;=&gt;
+            tc_separates eq act b f apart)</pre></details>
+<details open><summary>Theorem TC_ACT_LEFT_UNIT <small>constraints.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a b f t.
+       tc_frames objects terms hom eq act identity comp /\
+       hom a b f /\
+       terms a t
+       ==&gt; act (comp (identity b) f) t = act f t</pre></details>
+<details open><summary>Theorem TC_SEPARATES_ID_COMP <small>constraints.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a b f apart.
+       tc_frames objects terms hom eq act identity comp /\
+       tc_store terms a apart /\
+       hom a b f
+       ==&gt; (tc_separates eq act b (comp (identity b) f) apart &lt;=&gt;
+            tc_separates eq act b f apart)</pre></details>
+<details open><summary>Theorem TC_SEPARATES_MAP_TYPED <small>constraints.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a b c f g apart.
+       tc_frames objects terms hom eq act identity comp /\
+       tc_store terms a apart /\
+       hom a b f /\
+       hom b c g
+       ==&gt; (tc_separates eq act c g (tc_map_store act f apart) &lt;=&gt;
+            tc_separates eq act c (comp g f) apart)</pre></details>
+<details open><summary>Theorem TC_SEPARATES_IDENTITY <small>constraints.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a apart.
+       tc_frames objects terms hom eq act identity comp /\
+       tc_store terms a apart
+       ==&gt; (tc_separates eq act a (identity a) apart &lt;=&gt;
+            (forall x y. apart x y ==&gt; ~eq a x y))</pre></details>
+<details open><summary>Theorem TC_LOCAL_PRESERVATION_EXACT <small>constraints.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a b f apart.
+       tc_frames objects terms hom eq act identity comp /\
+       tc_store terms a apart /\
+       hom a b f
+       ==&gt; (tc_constraint_context objects terms eq act identity b
+            (tc_map_store act f apart) &lt;=&gt;
+            tc_separates eq act b f apart)</pre></details>
+<details open><summary>Theorem TC_LOCAL_PRESERVATION_SOURCE_VALID <small>constraints.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a b f apart.
+       tc_frames objects terms hom eq act identity comp /\
+       tc_store terms a apart /\
+       hom a b f /\
+       tc_separates eq act b f apart
+       ==&gt; tc_constraint_context objects terms eq act identity a apart</pre></details>
+<details open><summary>Theorem TC_GLOBAL_REFLECTION_SUFFICES <small>constraints.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a b f apart.
+       tc_frames objects terms hom eq act identity comp /\
+       tc_constraint_context objects terms eq act identity a apart /\
+       tc_faithful terms eq act a b f
+       ==&gt; tc_separates eq act b f apart</pre></details>
+<details open><summary>Theorem TC_REFLECTION_IFF_ALL_CONTEXTS <small>constraints.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a b f.
+       tc_frames objects terms hom eq act identity comp /\ hom a b f
+       ==&gt; (tc_faithful terms eq act a b f &lt;=&gt;
+            (forall apart.
+                 tc_constraint_context objects terms eq act identity a apart
+                 ==&gt; tc_separates eq act b f apart))</pre></details>
+<details open><summary>Theorem TC_LOCAL_PRESERVATION_COMPOSE <small>constraints.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a b c f g apart.
+       tc_frames objects terms hom eq act identity comp /\
+       tc_store terms a apart /\
+       hom a b f /\
+       hom b c g /\
+       tc_separates eq act c g (tc_map_store act f apart)
+       ==&gt; tc_separates eq act c (comp g f) apart</pre></details>
+<details open><summary>Definition tc_constraint_arrow <small>constraints.ml</small></summary><pre>|- forall a hom b later eq act comp f apart.
+       tc_constraint_arrow hom eq act comp a apart b later f &lt;=&gt;
+       hom a b f /\
+       (forall c g.
+            hom b c g /\ tc_separates eq act c g later
+            ==&gt; tc_separates eq act c (comp g f) apart)</pre></details>
+<details open><summary>Theorem TC_CONSTRAINT_ARROW_MAP <small>constraints.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a b f apart.
+       tc_frames objects terms hom eq act identity comp /\
+       tc_store terms a apart /\
+       hom a b f
+       ==&gt; tc_constraint_arrow hom eq act comp a apart b
+           (tc_map_store act f apart)
+           f</pre></details>
+<details open><summary>Theorem TC_CONSTRAINT_ARROW_STRENGTHEN <small>constraints.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a b f apart later.
+       tc_frames objects terms hom eq act identity comp /\
+       tc_store terms a apart /\
+       hom a b f /\
+       (forall x y. apart x y ==&gt; later (act f x) (act f y))
+       ==&gt; tc_constraint_arrow hom eq act comp a apart b later f</pre></details>
+<details open><summary>Theorem TC_CONSTRAINT_ARROW_ID <small>constraints.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a apart.
+       tc_frames objects terms hom eq act identity comp /\
+       objects a /\
+       tc_store terms a apart
+       ==&gt; tc_constraint_arrow hom eq act comp a apart a apart (identity a)</pre></details>
+<details open><summary>Theorem TC_CONSTRAINT_ARROW_COMPOSE <small>constraints.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a b c f g one two three.
+       tc_frames objects terms hom eq act identity comp /\
+       tc_store terms a one /\
+       tc_constraint_arrow hom eq act comp a one b two f /\
+       tc_constraint_arrow hom eq act comp b two c three g
+       ==&gt; tc_constraint_arrow hom eq act comp a one c three (comp g f)</pre></details>
+<details open><summary>Theorem TC_CONSTRAINT_ARROW_SEPARATES <small>constraints.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a b f apart later.
+       tc_frames objects terms hom eq act identity comp /\
+       tc_store terms a apart /\
+       tc_constraint_context objects terms eq act identity b later /\
+       tc_constraint_arrow hom eq act comp a apart b later f
+       ==&gt; tc_separates eq act b f apart</pre></details>
+<details open><summary>Definition tc_local_admitted_effect <small>constraints.ml</small></summary><pre>|- forall a extension old next after terms b settle shapes present taken read made hom eq act m information apart holds.
+       tc_local_admitted_effect terms hom eq act a m b extension settle old
+       information
+       next
+       apart
+       present
+       taken
+       read
+       made
+       after
+       shapes
+       holds &lt;=&gt;
+       tc_prepared_effect terms hom act a m b extension settle old
+       information
+       next
+       present
+       taken
+       read
+       made
+       after /\
+       tc_store terms m apart /\
+       tc_separates eq act b settle apart /\
+       shapes /\
+       tc_enabled present taken read made /\
+       (exists c sigma. tc_solution hom eq act m information apart c sigma) /\
+       (forall c sigma.
+            tc_solution hom eq act m information apart c sigma
+            ==&gt; holds c sigma)</pre></details>
+<details open><summary>Theorem TC_LOCAL_RESULT_CONTEXT <small>constraints.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a m b extension settle old information next apart present taken read made after shapes holds.
+       tc_frames objects terms hom eq act identity comp /\
+       tc_local_admitted_effect terms hom eq act a m b extension settle old
+       information
+       next
+       apart
+       present
+       taken
+       read
+       made
+       after
+       shapes
+       holds
+       ==&gt; tc_constraint_context objects terms eq act identity b
+           (tc_map_store act settle apart)</pre></details>
+<details open><summary>Theorem TC_LOCAL_CURRENT_CONTEXT <small>constraints.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a m b extension settle old information next apart present taken read made after shapes holds.
+       tc_frames objects terms hom eq act identity comp /\
+       tc_local_admitted_effect terms hom eq act a m b extension settle old
+       information
+       next
+       apart
+       present
+       taken
+       read
+       made
+       after
+       shapes
+       holds
+       ==&gt; tc_constraint_context objects terms eq act identity m apart</pre></details>
+<details open><summary>Theorem TC_LOCAL_NO_CONSTRAINTS <small>constraints.ml</small></summary><pre>|- forall terms hom eq act a m b extension settle old information next present taken read made after shapes holds.
+       tc_local_admitted_effect terms hom eq act a m b extension settle old
+       information
+       next
+       (\x y. false)
+       present
+       taken
+       read
+       made
+       after
+       shapes
+       holds &lt;=&gt;
+       tc_admitted_effect terms hom eq act a m b extension settle old
+       information
+       next
+       present
+       taken
+       read
+       made
+       after
+       shapes
+       holds</pre></details>
+<details open><summary>Theorem TC_LOCAL_COLLAPSE_REFUSED <small>constraints.ml</small></summary><pre>|- forall terms hom eq act a m b extension settle old information next apart present taken read made after shapes holds x y.
+       apart x y /\ eq b (act settle x) (act settle y)
+       ==&gt; ~tc_local_admitted_effect terms hom eq act a m b extension settle
+            old
+            information
+            next
+            apart
+            present
+            taken
+            read
+            made
+            after
+            shapes
+            holds</pre></details>
+<details open><summary>Theorem TC_LOCAL_SOLUTION_BACK <small>constraints.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a m b extension settle old information next apart present taken read made after shapes holds c tau.
+       tc_frames objects terms hom eq act identity comp /\
+       tc_local_admitted_effect terms hom eq act a m b extension settle old
+       information
+       next
+       apart
+       present
+       taken
+       read
+       made
+       after
+       shapes
+       holds /\
+       tc_solution hom eq act b next (tc_map_store act settle apart) c tau
+       ==&gt; tc_solution hom eq act m information apart c (comp tau settle)</pre></details>
+<details open><summary>Theorem TC_FRAME_EQ_REFL <small>constraint_frames.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a x.
+       tc_frames objects terms hom eq act identity comp /\ terms a x
+       ==&gt; eq a x x</pre></details>
+<details open><summary>Theorem TC_FRAME_EQ_SYM <small>constraint_frames.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a x y.
+       tc_frames objects terms hom eq act identity comp /\
+       terms a x /\
+       terms a y /\
+       eq a x y
+       ==&gt; eq a y x</pre></details>
+<details open><summary>Theorem TC_FRAME_EQ_TRANS <small>constraint_frames.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a x y z.
+       tc_frames objects terms hom eq act identity comp /\
+       terms a x /\
+       terms a y /\
+       terms a z /\
+       eq a x y /\
+       eq a y z
+       ==&gt; eq a x z</pre></details>
+<details open><summary>Definition tc_context_terms <small>constraint_frames.ml</small></summary><pre>|- forall objects eq act identity terms point t.
+       tc_context_terms objects terms eq act identity point t &lt;=&gt;
+       tc_constraint_context objects terms eq act identity (FST point)
+       (SND point) /\
+       terms (FST point) t</pre></details>
+<details open><summary>Definition tc_context_hom <small>constraint_frames.ml</small></summary><pre>|- forall objects terms identity hom eq act comp source target f.
+       tc_context_hom objects terms hom eq act identity comp source target f &lt;=&gt;
+       tc_constraint_context objects terms eq act identity (FST source)
+       (SND source) /\
+       tc_constraint_context objects terms eq act identity (FST target)
+       (SND target) /\
+       tc_constraint_arrow hom eq act comp (FST source) (SND source)
+       (FST target)
+       (SND target)
+       f</pre></details>
+<details open><summary>Theorem TC_CONSTRAINT_FRAME_LIFT <small>constraint_frames.ml</small></summary><pre>|- forall objects terms hom eq act identity comp.
+       tc_frames objects terms hom eq act identity comp
+       ==&gt; tc_frames
+           (\point.
+                tc_constraint_context objects terms eq act identity
+                (FST point)
+                (SND point))
+           (tc_context_terms objects terms eq act identity)
+           (tc_context_hom objects terms hom eq act identity comp)
+           (\point x y. eq (FST point) x y)
+           act
+           (\point. identity (FST point))
+           comp</pre></details>
+<details open><summary>Theorem TC_LOCAL_CONTEXT_HOM_EXACT <small>constraint_frames.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a b f apart.
+       tc_frames objects terms hom eq act identity comp /\
+       tc_store terms a apart /\
+       hom a b f
+       ==&gt; (tc_context_hom objects terms hom eq act identity comp (a,apart)
+            (b,tc_map_store act f apart)
+            f &lt;=&gt;
+            tc_separates eq act b f apart)</pre></details>
+<details open><summary>Theorem TC_CONTEXT_MODEL_CANONICAL <small>constraint_frames.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a apart b f store.
+       tc_frames objects terms hom eq act identity comp /\
+       tc_constraint_context objects terms eq act identity a apart
+       ==&gt; (tc_models (tc_context_hom objects terms hom eq act identity comp)
+            (\point x y. eq (FST point) x y)
+            act
+            (a,apart)
+            (b,tc_map_store act f apart)
+            f
+            store &lt;=&gt;
+            tc_solution hom eq act a store apart b f)</pre></details>
+<details open><summary>Theorem TC_CONTEXT_MODEL_BASE <small>constraint_frames.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a apart b later f store.
+       tc_frames objects terms hom eq act identity comp /\
+       tc_models (tc_context_hom objects terms hom eq act identity comp)
+       (\point x y. eq (FST point) x y)
+       act
+       (a,apart)
+       (b,later)
+       f
+       store
+       ==&gt; tc_solution hom eq act a store apart b f</pre></details>
+<details open><summary>Theorem TC_CONSTRAINT_SOLVABLE_EXACT <small>constraint_frames.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a apart store.
+       tc_frames objects terms hom eq act identity comp /\
+       tc_constraint_context objects terms eq act identity a apart
+       ==&gt; (tc_solvable
+            (tc_context_hom objects terms hom eq act identity comp)
+            (\point x y. eq (FST point) x y)
+            act
+            (a,apart)
+            store &lt;=&gt;
+            (exists b f. tc_solution hom eq act a store apart b f))</pre></details>
+<details open><summary>Theorem TC_CONSTRAINT_ENTAILS_EXACT <small>constraint_frames.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a apart store holds.
+       tc_frames objects terms hom eq act identity comp /\
+       tc_constraint_context objects terms eq act identity a apart
+       ==&gt; (tc_entails
+            (tc_context_hom objects terms hom eq act identity comp)
+            (\point x y. eq (FST point) x y)
+            act
+            (a,apart)
+            store
+            (\point f. holds (FST point) f) &lt;=&gt;
+            (forall b f.
+                 tc_solution hom eq act a store apart b f ==&gt; holds b f))</pre></details>
+<details open><summary>Theorem TC_CONTEXT_STORE_TYPED <small>constraint_frames.ml</small></summary><pre>|- forall objects terms eq act identity a apart store.
+       tc_constraint_context objects terms eq act identity a apart /\
+       tc_store terms a store
+       ==&gt; tc_store (tc_context_terms objects terms eq act identity)
+           (a,apart)
+           store</pre></details>
+<details open><summary>Theorem TC_CARRIED_CONTEXT_HOM <small>constraint_frames.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a apart b later f.
+       tc_frames objects terms hom eq act identity comp /\
+       tc_constraint_context objects terms eq act identity a apart /\
+       tc_constraint_context objects terms eq act identity b later /\
+       hom a b f /\
+       (forall x y. apart x y ==&gt; later (act f x) (act f y))
+       ==&gt; tc_context_hom objects terms hom eq act identity comp (a,apart)
+           (b,later)
+           f</pre></details>
+<details open><summary>Theorem TC_LOCAL_PREPARED_EFFECT_LIFT <small>constraint_frames.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a m b extension settle old information next beforeApart currentApart present taken read made after.
+       tc_frames objects terms hom eq act identity comp /\
+       tc_prepared_effect terms hom act a m b extension settle old
+       information
+       next
+       present
+       taken
+       read
+       made
+       after /\
+       tc_constraint_context objects terms eq act identity a beforeApart /\
+       tc_store terms m currentApart /\
+       (forall x y.
+            beforeApart x y
+            ==&gt; currentApart (act extension x) (act extension y)) /\
+       tc_separates eq act b settle currentApart
+       ==&gt; tc_prepared_effect
+           (tc_context_terms objects terms eq act identity)
+           (tc_context_hom objects terms hom eq act identity comp)
+           act
+           (a,beforeApart)
+           (m,currentApart)
+           (b,tc_map_store act settle currentApart)
+           extension
+           settle
+           old
+           information
+           next
+           present
+           taken
+           read
+           made
+           after</pre></details>
+<details open><summary>Theorem TC_LOCAL_ADMISSION_LIFT <small>constraint_frames.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a m b extension settle old information next beforeApart currentApart present taken read made after shapes holds.
+       tc_frames objects terms hom eq act identity comp /\
+       tc_constraint_context objects terms eq act identity a beforeApart /\
+       (forall x y.
+            beforeApart x y
+            ==&gt; currentApart (act extension x) (act extension y)) /\
+       tc_local_admitted_effect terms hom eq act a m b extension settle old
+       information
+       next
+       currentApart
+       present
+       taken
+       read
+       made
+       after
+       shapes
+       holds
+       ==&gt; tc_admitted_effect
+           (tc_context_terms objects terms eq act identity)
+           (tc_context_hom objects terms hom eq act identity comp)
+           (\point x y. eq (FST point) x y)
+           act
+           (a,beforeApart)
+           (m,currentApart)
+           (b,tc_map_store act settle currentApart)
+           extension
+           settle
+           old
+           information
+           next
+           present
+           taken
+           read
+           made
+           after
+           shapes
+           (\point f. holds (FST point) f)</pre></details>
+<details open><summary>Theorem TC_CONTEXT_PREPARED_BASE <small>constraint_frames.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a m b extension settle old information next beforeApart currentApart afterApart present taken read made after.
+       tc_prepared_effect (tc_context_terms objects terms eq act identity)
+       (tc_context_hom objects terms hom eq act identity comp)
+       act
+       (a,beforeApart)
+       (m,currentApart)
+       (b,afterApart)
+       extension
+       settle
+       old
+       information
+       next
+       present
+       taken
+       read
+       made
+       after
+       ==&gt; tc_prepared_effect terms hom act a m b extension settle old
+           information
+           next
+           present
+           taken
+           read
+           made
+           after /\
+           tc_constraint_context objects terms eq act identity m currentApart /\
+           tc_constraint_context objects terms eq act identity b afterApart</pre></details>
+<details open><summary>Theorem TC_LOCAL_ADMISSION_REFLECT <small>constraint_frames.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a m b extension settle old information next beforeApart currentApart present taken read made after shapes holds.
+       tc_frames objects terms hom eq act identity comp /\
+       tc_admitted_effect (tc_context_terms objects terms eq act identity)
+       (tc_context_hom objects terms hom eq act identity comp)
+       (\point x y. eq (FST point) x y)
+       act
+       (a,beforeApart)
+       (m,currentApart)
+       (b,tc_map_store act settle currentApart)
+       extension
+       settle
+       old
+       information
+       next
+       present
+       taken
+       read
+       made
+       after
+       shapes
+       (\point f. holds (FST point) f)
+       ==&gt; tc_local_admitted_effect terms hom eq act a m b extension settle
+           old
+           information
+           next
+           currentApart
+           present
+           taken
+           read
+           made
+           after
+           shapes
+           holds</pre></details>
+<details open><summary>Theorem TC_LOCAL_ADMISSION_EXACT <small>constraint_frames.ml</small></summary><pre>|- forall objects terms hom eq act identity comp a m b extension settle old information next beforeApart currentApart present taken read made after shapes holds.
+       tc_frames objects terms hom eq act identity comp /\
+       tc_constraint_context objects terms eq act identity a beforeApart /\
+       (forall x y.
+            beforeApart x y
+            ==&gt; currentApart (act extension x) (act extension y))
+       ==&gt; (tc_local_admitted_effect terms hom eq act a m b extension settle
+            old
+            information
+            next
+            currentApart
+            present
+            taken
+            read
+            made
+            after
+            shapes
+            holds &lt;=&gt;
+            tc_admitted_effect
+            (tc_context_terms objects terms eq act identity)
+            (tc_context_hom objects terms hom eq act identity comp)
+            (\point x y. eq (FST point) x y)
+            act
+            (a,beforeApart)
+            (m,currentApart)
+            (b,tc_map_store act settle currentApart)
+            extension
+            settle
+            old
+            information
+            next
+            present
+            taken
+            read
+            made
+            after
+            shapes
+            (\point f. holds (FST point) f))</pre></details>
+<details open><summary>Definition tc_world_eq <small>constraint_controls.ml</small></summary><pre>|- forall a p q. tc_world_eq a p q &lt;=&gt; p = q</pre></details>
+<details open><summary>Definition tc_world_act <small>constraint_controls.ml</small></summary><pre>|- forall p h world. tc_world_act h p world &lt;=&gt; p (h world)</pre></details>
+<details open><summary>Definition tc_world_id <small>constraint_controls.ml</small></summary><pre>|- forall a world. tc_world_id a world = world</pre></details>
+<details open><summary>Definition tc_world_comp <small>constraint_controls.ml</small></summary><pre>|- forall f g world. tc_world_comp g f world = f (g world)</pre></details>
+<details open><summary>Definition tc_reset_first <small>constraint_controls.ml</small></summary><pre>|- forall world. tc_reset_first world = false,SND world</pre></details>
+<details open><summary>Definition tc_reset_second <small>constraint_controls.ml</small></summary><pre>|- forall world. tc_reset_second world = FST world,false</pre></details>
+<details open><summary>Definition tc_y_apart_true <small>constraint_controls.ml</small></summary><pre>|- forall p q. tc_y_apart_true p q &lt;=&gt; p = SND /\ q = (\world. true)</pre></details>
+<details open><summary>Definition tc_x_apart_false <small>constraint_controls.ml</small></summary><pre>|- forall p q. tc_x_apart_false p q &lt;=&gt; p = FST /\ q = (\world. false)</pre></details>
+<details open><summary>Definition tc_xy_apart <small>constraint_controls.ml</small></summary><pre>|- forall p q. tc_xy_apart p q &lt;=&gt; p = FST /\ q = SND</pre></details>
+<details open><summary>Theorem TC_WORLD_FRAME <small>constraint_controls.ml</small></summary><pre>|- tc_frames (\a. true) (\a p. true) (\a b h. true) tc_world_eq tc_world_act
+   tc_world_id
+   tc_world_comp</pre></details>
+<details open><summary>Theorem TC_WORLD_Y_CONTEXT <small>constraint_controls.ml</small></summary><pre>|- tc_constraint_context (\a. true) (\a p. true) tc_world_eq tc_world_act
+   tc_world_id
+   false
+   tc_y_apart_true</pre></details>
+<details open><summary>Theorem TC_WORLD_X_CONTEXT <small>constraint_controls.ml</small></summary><pre>|- tc_constraint_context (\a. true) (\a p. true) tc_world_eq tc_world_act
+   tc_world_id
+   false
+   tc_x_apart_false</pre></details>
+<details open><summary>Theorem TC_RESET_NOT_GLOBALLY_REFLECTING <small>constraint_controls.ml</small></summary><pre>|- ~tc_faithful (\a p. true) tc_world_eq tc_world_act false false
+    tc_reset_first</pre></details>
+<details open><summary>Theorem TC_RESET_PRESERVES_Y <small>constraint_controls.ml</small></summary><pre>|- tc_separates tc_world_eq tc_world_act false tc_reset_first tc_y_apart_true</pre></details>
+<details open><summary>Theorem TC_RESET_COLLAPSES_X <small>constraint_controls.ml</small></summary><pre>|- ~tc_separates tc_world_eq tc_world_act false tc_reset_first
+    tc_x_apart_false</pre></details>
+<details open><summary>Theorem TC_WORLD_Y_SOLVABLE <small>constraint_controls.ml</small></summary><pre>|- exists b f.
+       tc_solution (\a b h. true) tc_world_eq tc_world_act false
+       (\p q. false)
+       tc_y_apart_true
+       b
+       f</pre></details>
+<details open><summary>Theorem TC_WORLD_X_SOLVABLE <small>constraint_controls.ml</small></summary><pre>|- exists b f.
+       tc_solution (\a b h. true) tc_world_eq tc_world_act false
+       (\p q. false)
+       tc_x_apart_false
+       b
+       f</pre></details>
+<details open><summary>Theorem TC_LOCAL_COMMIT_Y_ADMITTED <small>constraint_controls.ml</small></summary><pre>|- tc_local_admitted_effect (\a p. true) (\a b h. true) tc_world_eq
+   tc_world_act
+   false
+   false
+   false
+   (tc_world_id false)
+   tc_reset_first
+   (\p q. false)
+   (\p q. false)
+   (\p q. false)
+   tc_y_apart_true
+   (\occ. ~occ)
+   (\occ. ~occ)
+   (\occ. false)
+   (\occ. occ)
+   (\occ. occ)
+   true
+   (\b h. true)</pre></details>
+<details open><summary>Theorem TC_LOCAL_COMMIT_X_REFUSED <small>constraint_controls.ml</small></summary><pre>|- ~tc_local_admitted_effect (\a p. true) (\a b h. true) tc_world_eq
+    tc_world_act
+    false
+    false
+    false
+    (tc_world_id false)
+    tc_reset_first
+    (\p q. false)
+    (\p q. false)
+    (\p q. false)
+    tc_x_apart_false
+    (\occ. ~occ)
+    (\occ. ~occ)
+    (\occ. false)
+    (\occ. occ)
+    (\occ. occ)
+    true
+    (\b h. true)</pre></details>
+<details open><summary>Theorem TC_LOCAL_RESTRICTED_GUARD_ADMITTED <small>constraint_controls.ml</small></summary><pre>|- tc_local_admitted_effect (\a p. true) (\a b h. true) tc_world_eq
+   tc_world_act
+   false
+   false
+   false
+   (tc_world_id false)
+   (tc_world_id false)
+   (\p q. false)
+   (\p q. false)
+   (\p q. false)
+   tc_x_apart_false
+   (\occ. ~occ)
+   (\occ. ~occ)
+   (\occ. false)
+   (\occ. occ)
+   (\occ. occ)
+   true
+   (\b h. tc_separates tc_world_eq tc_world_act b h tc_x_apart_false)</pre></details>
+<details open><summary>Theorem TC_UNRESTRICTED_GUARD_REFUSED <small>constraint_controls.ml</small></summary><pre>|- ~tc_admitted_effect (\a p. true) (\a b h. true) tc_world_eq tc_world_act
+    false
+    false
+    false
+    (tc_world_id false)
+    (tc_world_id false)
+    (\p q. false)
+    (\p q. false)
+    (\p q. false)
+    (\occ. ~occ)
+    (\occ. ~occ)
+    (\occ. false)
+    (\occ. occ)
+    (\occ. occ)
+    true
+    (\b h. tc_separates tc_world_eq tc_world_act b h tc_x_apart_false)</pre></details>
+<details open><summary>Theorem TC_LOCAL_STRICTLY_GENERALIZES_REFLECTION <small>constraint_controls.ml</small></summary><pre>|- tc_separates tc_world_eq tc_world_act false tc_reset_first tc_y_apart_true /\
+   ~tc_faithful (\a p. true) tc_world_eq tc_world_act false false
+    tc_reset_first /\
+   ~tc_separates tc_world_eq tc_world_act false tc_reset_first
+    tc_x_apart_false</pre></details>
+<details open><summary>Theorem TC_RESETS_SEPARATELY_COMPATIBLE <small>constraint_controls.ml</small></summary><pre>|- tc_separates tc_world_eq tc_world_act false tc_reset_first tc_xy_apart /\
+   tc_separates tc_world_eq tc_world_act false tc_reset_second tc_xy_apart</pre></details>
+<details open><summary>Theorem TC_RESETS_JOINTLY_CONFLICT <small>constraint_controls.ml</small></summary><pre>|- ~tc_separates tc_world_eq tc_world_act false
+    (tc_world_comp tc_reset_second tc_reset_first)
+    tc_xy_apart</pre></details>
+<details open><summary>Definition tc_witness_step <small>witnesses.ml</small></summary><pre>|- forall ready solution holds preparation t result s event.
+       tc_witness_step ready solution holds preparation result s event t &lt;=&gt;
+       tc_admits (ready s (FST event)) (solution s (FST event))
+       (holds s (FST event)) /\
+       preparation s (FST event) (SND event) /\
+       t = result s (FST event) (SND event)</pre></details>
+<details open><summary>Theorem TC_WITNESS_MOVE_EXACT <small>witnesses.ml</small></summary><pre>|- forall ready solution holds preparation result s f t.
+       tc_move (ready s) (solution s) (holds s) (preparation s) (result s) f
+       t &lt;=&gt;
+       (exists p.
+            tc_witness_step ready solution holds preparation result s (f,p) t)</pre></details>
+<details open><summary>Theorem TC_WITNESS_FIXED_EVENT_DETERMINISTIC <small>witnesses.ml</small></summary><pre>|- forall ready solution holds preparation result s event t u.
+       tc_witness_step ready solution holds preparation result s event t /\
+       tc_witness_step ready solution holds preparation result s event u
+       ==&gt; t = u</pre></details>
+<details open><summary>Theorem TC_WITNESS_LABEL_SIMULATION <small>witnesses.ml</small></summary><pre>|- forall ready solution holds preparation result.
+       tc_simulates (tc_witness_step ready solution holds preparation result)
+       (\s f t.
+            tc_move (ready s) (solution s) (holds s) (preparation s)
+            (result s)
+            f
+            t)
+       (\s. s)
+       FST</pre></details>
+<details open><summary>Theorem TC_WITNESS_PATH_ERASURE <small>witnesses.ml</small></summary><pre>|- forall ready solution holds preparation result events s t.
+       tc_path (tc_witness_step ready solution holds preparation result)
+       events
+       s
+       t
+       ==&gt; tc_path
+           (\s f t.
+                tc_move (ready s) (solution s) (holds s) (preparation s)
+                (result s)
+                f
+                t)
+           (MAP FST events)
+           s
+           t</pre></details>
+<details open><summary>Theorem TC_PATH_LABEL_REFINEMENT <small>witnesses.ml</small></summary><pre>|- forall coarse fine label.
+       (forall s event t.
+            coarse s event t &lt;=&gt;
+            (exists witness. label witness = event /\ fine s witness t))
+       ==&gt; (forall events s t.
+                tc_path coarse events s t
+                ==&gt; (exists witnesses.
+                         MAP label witnesses = events /\
+                         tc_path fine witnesses s t))</pre></details>
+<details open><summary>Theorem TC_WITNESS_PATH_REFINEMENT <small>witnesses.ml</small></summary><pre>|- forall ready solution holds preparation result events s t.
+       tc_path
+       (\s f t.
+            tc_move (ready s) (solution s) (holds s) (preparation s)
+            (result s)
+            f
+            t)
+       events
+       s
+       t
+       ==&gt; (exists witnesses.
+                MAP FST witnesses = events /\
+                tc_path
+                (tc_witness_step ready solution holds preparation result)
+                witnesses
+                s
+                t)</pre></details>
+<details open><summary>Theorem TC_WITNESS_PUBLIC_BISIMULATION <small>witnesses.ml</small></summary><pre>|- forall ready solution holds preparation result.
+       tc_bisimulation
+       (\s f t.
+            tc_move (ready s) (solution s) (holds s) (preparation s)
+            (result s)
+            f
+            t)
+       (\s f t.
+            exists p.
+                tc_witness_step ready solution holds preparation result s
+                (f,p)
+                t)
+       (\s t. s = t)</pre></details>
+<details open><summary>Theorem TC_WITNESS_OBSERVER_DESCENT <small>witnesses.ml</small></summary><pre>|- forall valid observe.
+       (exists erased. forall f p. valid f p ==&gt; observe (f,p) = erased f) &lt;=&gt;
+       (forall f p q.
+            valid f p /\ valid f q ==&gt; observe (f,p) = observe (f,q))</pre></details>
+<details open><summary>Theorem TC_TWO_PREPARATIONS_SAME_RESULT <small>witnesses.ml</small></summary><pre>|- tc_witness_step (\s f. true) (\s f v. true) (\s f v. true) (\s f p. true)
+   (\s f p. false)
+   false
+   (false,false)
+   false /\
+   tc_witness_step (\s f. true) (\s f v. true) (\s f v. true) (\s f p. true)
+   (\s f p. false)
+   false
+   (false,true)
+   false /\
+   ~(false,false = false,true)</pre></details>
+<details open><summary>Theorem TC_WITNESS_OBSERVER_CANNOT_FORGET <small>witnesses.ml</small></summary><pre>|- ~(exists erased. forall f p. SND (f,p) &lt;=&gt; erased f)</pre></details>
+<details open><summary>Theorem TC_ANSWER_OBSERVER_CAN_FORGET <small>witnesses.ml</small></summary><pre>|- exists erased. forall f p. (\event. false) (f,p) &lt;=&gt; erased f</pre></details><script>document.getElementById("filter").addEventListener("input",function(){const q=this.value.toLowerCase();document.querySelectorAll("details").forEach(d=>d.hidden=!d.textContent.toLowerCase().includes(q));});</script></html>

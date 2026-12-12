@@ -1,5 +1,7 @@
-import Mettapedia.GraphTheory.Walk.NativeTypeTheory
-import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
+module
+
+public import Mettapedia.GraphTheory.Walk.NativeTypeTheory
+public import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
 
 /-!
 # Prepared execution of the authored graph-walk rules
@@ -8,6 +10,9 @@ Use the existing first-order rule compiler on the graph-walk LanguageDef.
 Adjacency and the vertex map remain the declared relation inputs. The
 compiled frontier keeps the order and multiplicity of the authored rules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

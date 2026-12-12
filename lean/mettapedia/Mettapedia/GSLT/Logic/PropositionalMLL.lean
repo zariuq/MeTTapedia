@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mathlib.Data.List.Perm.Basic
-import Mettapedia.GSLT.Core.GSLT
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mathlib.Data.List.Perm.Basic
+public import Mettapedia.GSLT.Core.GSLT
 
 /-!
 # Propositional MLL as a GSLT
@@ -26,6 +28,8 @@ No Foundation. No LanguageDef.
   *Information and Computation* 157(1–2):84–141 (2000) (separating structural cut commutation
   from principal formula reductions).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

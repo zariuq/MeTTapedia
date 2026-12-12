@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.DispatchRunRefinement
+module
+
+public import Mettapedia.GSLT.Compilation.DispatchRunRefinement
 
 /-! # Recognizing an explicitly suspended dispatch
 
@@ -6,6 +8,9 @@ A guard can request suspension at a particular arm and store. The dispatch
 presentation publishes this outcome as `Waiting(arm,world)` inside the
 machine's Done state. An inconclusive search supplies no such witness.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchRunRefinement
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

@@ -1,8 +1,13 @@
-import Mettapedia.Logic.TierZero.Adequacy.DeduktiNativeTerms
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.DeduktiNativeTerms
 
 /-! A Dedukti signature keeps numeric addresses for declaration types, bodies
 and licensed rule patterns. The associated source theory is a proof-only
 interpretation; the native operations inspect the stored addresses. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.DeduktiNative
 open Mettapedia.GSLT.LanguageDef LF LFTyping
 open Mettapedia.GSLT.Dedukti (Theory RewriteRule HasType Conv)

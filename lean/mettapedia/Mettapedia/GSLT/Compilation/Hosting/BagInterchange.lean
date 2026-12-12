@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Hosting.Bag
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Bag
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
 
 /-!
 # Independent bag steps interchange on the first-order step
@@ -27,6 +29,9 @@ its row), for the ground instances of the compiled rules (`instances`).
   independent steps, whose interchange is preserved; on one token every firing that completes either of them takes
   the one occurrence, so no interchange of the two is preserved, in the first-order transport or any other.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

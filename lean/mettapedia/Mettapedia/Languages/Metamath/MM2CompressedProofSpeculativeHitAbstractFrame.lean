@@ -1,8 +1,10 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupRepresentation
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeDirectProofScheduling
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupHitSinkCanary
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchLastAdd
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchRemoval
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupRepresentation
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeDirectProofScheduling
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupHitSinkCanary
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchLastAdd
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveSinkBatchRemoval
 
 /-!
 # Symbolic frame for a generated speculative proof hit
@@ -13,6 +15,9 @@ position, semantic heap, and concrete live frame.  The exact matcher witness
 is explicit: a downstream source-to-MM2 realization must derive it from its
 canonical rows rather than assume that arbitrary target data is authorized.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

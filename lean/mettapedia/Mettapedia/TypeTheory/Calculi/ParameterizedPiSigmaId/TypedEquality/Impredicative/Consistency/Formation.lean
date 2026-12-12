@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Structure
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Structure
 
 /-!
 # Universes and type formers in the consistency model
@@ -16,6 +18,8 @@ Equal terms of a universe are types with one denotation, which gives
 conversion, and cumulativity of universes gives inclusion of their partial
 equivalences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

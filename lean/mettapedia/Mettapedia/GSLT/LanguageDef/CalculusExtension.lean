@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ExtensionComposition
-import Mettapedia.GSLT.LanguageDef.CalculusAsLanguage
+module
+
+public import Mettapedia.GSLT.LanguageDef.ExtensionComposition
+public import Mettapedia.GSLT.LanguageDef.CalculusAsLanguage
 
 /-!
 # Authored calculus extension
@@ -21,6 +23,8 @@ Thus judgments and inference rules reduce to `(T,E,R)` at the meta-level.  No
 opaque checker behavior is postulated beside the GSLT, and clients never carry
 a nested base/calculus pair.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CalculusExtension
 
@@ -374,23 +378,23 @@ theorem proofSearchRealization_adequate (language : LanguageDef)
 
 /-! ## Positive and negative canaries -/
 
-private def canaryLanguage : LanguageDef :=
+def canaryLanguage : LanguageDef :=
   LanguageDef.empty "calculus-extension-canary"
 
-private def canaryJudgment : JudgmentDecl := ⟨"Provable", 0⟩
+def canaryJudgment : JudgmentDecl := ⟨"Provable", 0⟩
 
-private def canaryRule : RuleSchema :=
+def canaryRule : RuleSchema :=
   { id := ⟨"provable"⟩
     metavariables := []
     premises := []
     conclusion := .apply "Provable" [] }
 
-private def canaryCalculus : ProofCalculus :=
+def canaryCalculus : ProofCalculus :=
   { judgments := [canaryJudgment], rules := [canaryRule] }
 
 private def canarySource : CalculusSyntax := quote canaryCalculus
 
-private theorem canaryValid :
+theorem canaryValid :
     (CalculusLanguageDef.extend canaryLanguage canaryCalculus).isValid = true := by
   have languageValid : canaryLanguage.validate = [] := by
     apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
@@ -415,10 +419,10 @@ private theorem canaryValid :
     Pattern.mapHead, Pattern.evalHead]
   constructor <;> decide
 
-private def canaryChecked : ValidatedCalculusLanguageDef :=
+def canaryChecked : ValidatedCalculusLanguageDef :=
   ⟨CalculusLanguageDef.extend canaryLanguage canaryCalculus, canaryValid⟩
 
-private def canaryAdmittedCalculus : AdmittedCalculusAt canaryLanguage :=
+def canaryAdmittedCalculus : AdmittedCalculusAt canaryLanguage :=
   ⟨canaryCalculus, canaryValid⟩
 
 private theorem canaryAdmitted :
@@ -456,7 +460,7 @@ theorem canary_realization_accepts :
     AdmittedCalculusAt.checked, canaryChecked] using
     canary_proofSearch_accepts
 
-private def undeclaredCalculus : ProofCalculus :=
+def undeclaredCalculus : ProofCalculus :=
   { rules := [canaryRule] }
 
 private theorem undeclaredInvalid :

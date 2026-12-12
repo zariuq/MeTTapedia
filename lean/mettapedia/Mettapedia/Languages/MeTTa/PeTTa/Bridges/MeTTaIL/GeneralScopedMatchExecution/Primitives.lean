@@ -1,7 +1,57 @@
-import Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleInstantiationExecution
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCertified
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleExecutionProgram
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
+import all Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleInstantiationExecution
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCertified
+import all Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCertified
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleExecutionProgram
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleExecutionProgram
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataBindingExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataProgram
+import all Mettapedia.Languages.MeTTa.PeTTa.Eval
+import all Mettapedia.Languages.MeTTa.PeTTa.ProgramLiteral
+import all Mettapedia.Languages.MeTTa.PeTTa.StdLibCalls
+import all Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineComparison
+import all Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCorrectness
+import all Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineTermination
+import all Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
+import all Mettapedia.GSLT.LanguageDef.ScopedBindingElaboration
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataDerivativeExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataSourceExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.BridgeKit
+import all Mettapedia.Languages.MeTTa.PeTTa.DeclarativeSpec
+import all Mettapedia.Languages.MeTTa.PeTTa.ProgramQuotation
+import all Mettapedia.Languages.MeTTa.PeTTa.PureData
+import all Mettapedia.Languages.MeTTa.PeTTa.StdLib
+import all Mettapedia.OSLF.MeTTaIL.BindingAgreement
+import all Mettapedia.OSLF.MeTTaIL.CanonicalRenaming
+import all Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Mettapedia.OSLF.MeTTaIL.DerivedContexts
+import all Mettapedia.OSLF.MeTTaIL.GeneralEquationCaptureDomain
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaTyping
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
+import all Mettapedia.OSLF.MeTTaIL.GeneralRuleJobs
+import all Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachine
+import all Mettapedia.OSLF.MeTTaIL.GeneralTypedSites
+import all Mettapedia.OSLF.MeTTaIL.Match
+import all Mettapedia.OSLF.MeTTaIL.RuleBinding
+import all Mettapedia.GSLT.Core.GSLT
+
+@[expose] public section
 
 /-!
 # Primitive execution and wire for the original general scoped matcher
@@ -23,10 +73,10 @@ namespace Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleInstantiationExec
 open Mettapedia.GSLT.LanguageDef CettaWire
 open Mettapedia.OSLF.MeTTaIL Syntax RuleBinding ScopedRuleMatching
 
-private abbrev MatcherWire_assignmentTerm (assignment : Assignment) : Term :=
+abbrev MatcherWire_assignmentTerm (assignment : Assignment) : Term :=
   RuleInstantiationExecution.ScopedCapture.scopedAssignmentTerm assignment
-private abbrev MatcherWire_naturalsTerm (indices : List Nat) : Term := encodeList Term.natural indices
-private abbrev MatcherWire_patternsTerm (patterns : List Pattern) : Term := InferenceCettaWire.encodePatterns patterns
+abbrev MatcherWire_naturalsTerm (indices : List Nat) : Term := encodeList Term.natural indices
+abbrev MatcherWire_patternsTerm (patterns : List Pattern) : Term := InferenceCettaWire.encodePatterns patterns
 
 def bagChoiceTerm (choice : GeneralScopedMatchMachine.BagChoice) : Term :=
   .application "BagChoice" [MatcherWire_naturalsTerm choice.path, .natural choice.selected]
@@ -550,39 +600,24 @@ theorem helper_raw (helper : Helper) (index : Nat) (bounded : index < helper.nam
     cases helper <;> decide +kernel
   exact List.all_eq_true.mp checked index (List.mem_range.mpr bounded)
 
+private theorem helper_row (helper : Helper) :
+    PureData.NamedRawRow program helper.head (equation helper) helper.names :=
+  ⟨by cases helper <;> rfl, by cases helper <;> rfl, by cases helper <;> decide,
+    by cases helper <;> decide, by cases helper <;> decide, by cases helper <;> decide, helper_raw helper⟩
+
 theorem helper_call (helper : Helper) (caller : Subst) (state : State)
     (arguments values : List Atom) (answer : Atom) (length : values.length = helper.names.length)
     (captured : arguments.map (applySubst caller) = values)
     (returned : PureReturns program (environment helper values) state (equation helper).body state answer) :
-    PureReturns program caller state (a helper.head arguments) state answer := by
-  apply PureData.raw_authored_call_return program caller (environment helper values) state state
-    helper.head arguments (equation helper).body answer
-    (by cases helper <;> decide) (by cases helper <;> decide) (by cases helper <;> decide)
-    (by cases helper <;> decide +kernel)
-  · intro index bounded
-    apply helper_raw helper index
-    have same : arguments.length = values.length := by simpa using congrArg List.length captured
-    omega
-  · rw [captured]
-    exact helper_clause helper values length
-  · exact returned
+    PureReturns program caller state (a helper.head arguments) state answer :=
+  (helper_row helper).returns caller state state arguments values answer length captured returned
 
 theorem helper_capture (helper : Helper) (caller : Subst) (state : State)
     (arguments values : List Atom) (answer : Atom) (length : values.length = helper.names.length)
     (captured : arguments.map (applySubst caller) = values)
     (returned : PureReturns program [] state (a helper.head values) state answer) :
-    PureReturns program caller state (a helper.head arguments) state answer := by
-  apply PureData.raw_capture_returns program [] caller state state helper.head values arguments answer
-  · cases helper <;> decide +kernel
-  · intro index bounded
-    apply helper_raw helper index
-    omega
-  · cases helper <;> decide
-  · have emptyFunction : applySubst [] = (id : Atom → Atom) :=
-      funext Mettapedia.Languages.ProcessCalculi.MORK.applySubst_nil
-    rw [emptyFunction, List.map_id]
-    exact captured.symm
-  · exact returned
+    PureReturns program caller state (a helper.head arguments) state answer :=
+  (helper_row helper).reuseClosed caller state state arguments values answer length captured returned
 
 theorem named_let_returns (caller : Subst) (state : State) (name : String)
     (expression value body answer : Atom)
@@ -828,46 +863,33 @@ open Eval GeneralScopedMatchExecution MachineProofs
 attribute [local simp] a v encoded number
 
 def termListValue (values : List Term) : Atom := encoded (encodeList id values)
-private def MatcherErase_eraseHead : String := "gslt:rule:scope-match-erase-at"
+def MatcherErase_eraseHead : String := "gslt:rule:scope-match-erase-at"
 private def MatcherErase_eraseNames : List String := ["index", "targets"]
 private def MatcherErase_eraseEquation : SpaceSemantics.Equation := eraseProgram.equations[0]'(by decide +kernel)
 private def MatcherErase_eraseEnvironment (values : List Atom) : Subst := (MatcherErase_eraseNames.zip values).reverse
 
-private theorem MatcherErase_erase_clause (values : List Atom) (length : values.length = 2) :
-    clauses program MatcherErase_eraseHead values = [.evaluate (MatcherErase_eraseEnvironment values) MatcherErase_eraseEquation.body] :=
-  PureData.named_equation_clause program MatcherErase_eraseHead MatcherErase_eraseEquation MatcherErase_eraseNames values
-    (by rfl) (by rfl) (by decide) length
+private theorem MatcherErase_erase_row :
+    PureData.NamedRawRow program MatcherErase_eraseHead MatcherErase_eraseEquation MatcherErase_eraseNames := by
+  refine ⟨rfl, rfl, by decide, by decide, by decide, by decide, ?_⟩
+  intro index bounded
+  have small : index = 0 ∨ index = 1 := by
+    simp only [MatcherErase_eraseNames, List.length_cons, List.length_nil] at bounded
+    omega
+  rcases small with rfl | rfl <;> decide +kernel
 
 private theorem MatcherErase_erase_call (caller : Subst) (state : State)
     (arguments values : List Atom) (answer : Atom) (length : values.length = 2)
     (captured : arguments.map (applySubst caller) = values)
     (returned : PureReturns program (MatcherErase_eraseEnvironment values) state MatcherErase_eraseEquation.body state answer) :
-    PureReturns program caller state (a MatcherErase_eraseHead arguments) state answer := by
-  apply PureData.raw_authored_call_return program caller (MatcherErase_eraseEnvironment values) state state
-    MatcherErase_eraseHead arguments MatcherErase_eraseEquation.body answer
-    (by decide) (by decide) (by decide) (by decide +kernel)
-  · intro index bounded
-    have same : arguments.length = 2 := by simpa [length] using congrArg List.length captured
-    have small : index = 0 ∨ index = 1 := by omega
-    rcases small with rfl | rfl <;> decide +kernel
-  · rw [captured]
-    exact MatcherErase_erase_clause values length
-  · exact returned
+    PureReturns program caller state (a MatcherErase_eraseHead arguments) state answer :=
+  MatcherErase_erase_row.returns caller state state arguments values answer length captured returned
 
 private theorem MatcherErase_erase_capture (caller : Subst) (state : State)
     (arguments values : List Atom) (answer : Atom) (length : values.length = 2)
     (captured : arguments.map (applySubst caller) = values)
     (returned : PureReturns program [] state (a MatcherErase_eraseHead values) state answer) :
-    PureReturns program caller state (a MatcherErase_eraseHead arguments) state answer := by
-  apply PureData.raw_capture_returns program [] caller state state MatcherErase_eraseHead values arguments answer
-    (by decide +kernel) _ (by decide) _ returned
-  · intro index bounded
-    have small : index = 0 ∨ index = 1 := by omega
-    rcases small with rfl | rfl <;> decide +kernel
-  · have emptyFunction : applySubst [] = (id : Atom → Atom) :=
-      funext Mettapedia.Languages.ProcessCalculi.MORK.applySubst_nil
-    rw [emptyFunction, List.map_id]
-    exact captured.symm
+    PureReturns program caller state (a MatcherErase_eraseHead arguments) state answer :=
+  MatcherErase_erase_row.reuseClosed caller state state arguments values answer length captured returned
 
 private def MatcherErase_eraseNextBody : Atom := a "let"
   [v "previous", a "-" [v "index", number 1],
@@ -973,7 +995,7 @@ open _root_.Mettapedia.Languages.MeTTa.PeTTa.Effects (State)
 open Eval GeneralScopedMatchExecution MachineProofs
 
 attribute [local simp] a v encoded number patternValue patternsValue assignmentValue requestValue stateValue
-private abbrev MatcherPrimitives_listValue (values : List Term) : Atom := encoded (encodeList id values)
+abbrev MatcherPrimitives_listValue (values : List Term) : Atom := encoded (encodeList id values)
 
 private inductive MatcherPrimitives_Primitive where
   | append | length | row | erase
@@ -1234,8 +1256,8 @@ open Eval GeneralScopedMatchExecution MachineProofs
 
 attribute [local simp] a v encoded number patternValue patternsValue assignmentValue requestValue stateValue
 
-private abbrev MatcherLists_listValue (values : List Term) : Atom := encoded (encodeList id values)
-private abbrev MatcherLists_splitValue (count : Nat) (values : List Term) : Atom :=
+abbrev MatcherLists_listValue (values : List Term) : Atom := encoded (encodeList id values)
+abbrev MatcherLists_splitValue (count : Nat) (values : List Term) : Atom :=
   a "ScopedMatcherSplit" [MatcherLists_listValue (values.take count), MatcherLists_listValue (values.drop count)]
 private def MatcherLists_splitResult : Atom := a "ScopedMatcherSplit" [a "LCons" [v "head", v "front"], v "back"]
 private def MatcherLists_splitCases : SpaceSemantics.Cases :=

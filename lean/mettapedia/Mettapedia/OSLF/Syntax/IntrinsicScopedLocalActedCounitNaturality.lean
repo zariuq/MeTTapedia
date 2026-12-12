@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedClassification
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedFunctorModelMaps
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedClassification
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedFunctorModelMaps
 
 /-!
 # Naturality of the comparison with a structure-preserving functor
@@ -10,6 +12,9 @@ transformation. The proof compares their represented valuations: recovering
 a model map moves precisely the program point and event-variable values of
 the original transformation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,12 @@
-import Mettapedia.Languages.Agda.Native.ReferenceMain
-import Lean.Elab.Command
+module
+
+public import Mettapedia.Languages.Agda.Native.ReferenceMain
+public import Lean.Elab.Command
 
 /-! Audit the compiled execution closure, including transitive imports. -/
+
+
+@[expose] public section
 
 open Lean Lean.Elab.Command
 

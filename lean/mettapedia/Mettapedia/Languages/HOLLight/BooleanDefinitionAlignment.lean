@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.HOLLightBooleanDefinitions
-import Mettapedia.Languages.OpenTheory.ReverseTranslation
-import Mettapedia.Languages.HOLLight.PrimitiveTransport
-import Mettapedia.Languages.OpenTheory.DerivedRulesConnectives
+module
+
+public import Mettapedia.Logic.HOL.HOLLightBooleanDefinitions
+public import Mettapedia.Languages.OpenTheory.ReverseTranslation
+public import Mettapedia.Languages.HOLLight.PrimitiveTransport
+public import Mettapedia.Languages.OpenTheory.DerivedRulesConnectives
 
 /-!
 # Native images of the original Boolean definition bodies
@@ -12,6 +14,9 @@ comparison concerns definition bodies, not registered source constants.
 Replacing a source constant still requires its checked defining equation;
 impredicative expansion has its separate proof obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

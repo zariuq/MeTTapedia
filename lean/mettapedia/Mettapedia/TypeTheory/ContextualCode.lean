@@ -1,6 +1,8 @@
-import Mettapedia.Computability.SplitReadoutComparison
-import Mettapedia.GSLT.Core.ContextualTypeCategory
-import Mettapedia.TypeTheory.SelectedModalIntroduction
+module
+
+public import Mettapedia.Computability.SplitReadoutComparison
+public import Mettapedia.GSLT.Core.ContextualTypeCategory
+public import Mettapedia.TypeTheory.SelectedModalIntroduction
 
 /-!
 # Contextual objects, explicit instantiation, and selected code splicing
@@ -21,6 +23,8 @@ routes, provenance, occurrence identity, or other intensional information.
 These interfaces do not choose a syntax representation, variable-identity
 scheme, staging calculus, evaluation policy, or surface quote form.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

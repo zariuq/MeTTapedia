@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.InferenceAssertionRawApplicationShape
-import Mettapedia.Languages.Metamath.InferenceAssertionApplication
+module
+
+public import Mettapedia.Languages.Metamath.InferenceAssertionRawApplicationShape
+public import Mettapedia.Languages.Metamath.InferenceAssertionApplication
 
 /-!
 # Canonical decoding of raw assertion bodies
@@ -15,6 +17,9 @@ premise vectors coincide with the existing canonical assertion vectors.  This
 is a static syntax theorem: it neither executes a checker nor reflects child
 derivations.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceProjection.AssertionApplication
 

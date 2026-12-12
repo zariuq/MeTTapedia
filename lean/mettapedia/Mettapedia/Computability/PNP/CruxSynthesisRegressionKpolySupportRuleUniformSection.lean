@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleUniformSection
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolySupportFullRuleUniformSection
 
 /-!
 # CruxSynthesisRegressionKpolySupportRuleUniformSection
 
 Uniform visible-section transfer and cardinality regressions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.ReflectionControls
-import Mettapedia.GSLT.LanguageDef.GSLTILFibreExecution
-import Mettapedia.GSLT.Meredith.GSLT
-import Mettapedia.OSLF.Framework.SuccessorFrontier
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.ReflectionControls
+public import Mettapedia.GSLT.LanguageDef.GSLTILFibreExecution
+public import Mettapedia.GSLT.Meredith.GSLT
+public import Mettapedia.OSLF.Framework.SuccessorFrontier
 
 /-!
 # Complete pi frontiers as a qualified command fibre
@@ -17,6 +19,9 @@ enumerate equation saturation or present the full named pi static quotient.
 The separate native predicates and modalities continue to use that declared
 equation relation. No route entries or alternative command rules are added.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

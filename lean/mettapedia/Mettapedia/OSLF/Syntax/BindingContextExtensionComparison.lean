@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingOperationPresheaf
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.BindingOperationPresheaf
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitution
 
 /-!
 # Categorical binder extension agrees with authored substitution
@@ -10,6 +12,9 @@ comparison holds for arbitrary ordered multisorted binder contexts and makes
 the closed presheaf interpretation of authored operations computationally
 compatible with their source substitution laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

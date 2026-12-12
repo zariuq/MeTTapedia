@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Structural.StaticAdmission
+module
+
+public import Mettapedia.Languages.Agda.Structural.StaticAdmission
 
 /-!
 # Dependent controls for admission by structural typing derivations
@@ -8,6 +10,9 @@ An actual typed substitution sends `X` to `Set 0` and `x` to `z`, changing
 the dependent type code. The negative controls reject an unsupported literal
 image and retain different typing histories for the same admitted term.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

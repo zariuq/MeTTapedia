@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ScopedOperationalHistory
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedOperationalHistory
 
 /-!
 # Oracle certification of fixed scoped operational shapes
@@ -8,6 +10,9 @@ selected its child histories from the evaluator's oracle. Certification adds
 precisely that missing occurrence condition. It keeps the distinction between
 free rule syntax and actually executed firings explicit.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,16 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedEditAlgebra
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedMemberSelection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedEditAlgebra
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedMemberSelection
 
 /-! # Weighted positive firings before and after an occurrence edit
 
 Takes select without replacement. Reads select with replacement from
 what remains. An annotation is not itself a resource count. Here the
 comparison really filters the input occurrences and repeats the search. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedEdits
 open CollectionMembers WeightedMembers
 variable {I A K : Type} [DecidableEq I] [DecidableEq A] [CommSemiring K]

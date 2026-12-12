@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.ScopedPremiseFrameLists
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedPremiseFrameLists
 
 /-!
 # Constructor frames for complete conditional rule firings
@@ -8,6 +10,9 @@ frames, and finishes with a reduct. The constructor frame retains all three
 stages and their evidence. Its comparison with the executable rule applier
 is exact at each finite recursion depth.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

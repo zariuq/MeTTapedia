@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualEnumerationCovers
+module
+
+public import Mettapedia.TypeTheory.ContextualEnumerationCovers
 
 /-!
 # Optional host-choice comparison for contextual small maps
@@ -14,6 +16,9 @@ These are metatheoretic host-choice comparisons. They do not install native
 choice, identify pointwise covers with natural small carrier diagrams, prove
 internal Collection, or assert a complete constructive model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

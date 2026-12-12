@@ -1,15 +1,20 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlBaseSchemaTyping
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorCaptureTyping
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingGrammarFirstOrder
-import Mettapedia.OSLF.MeTTaIL.Complete.DeepRoot
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorDefinedInput
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlStateClosed
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlBaseSchemaTyping
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorCaptureTyping
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingGrammarFirstOrder
+public import Mettapedia.OSLF.MeTTaIL.Complete.DeepRoot
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorDefinedInput
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlStateClosed
 
 /-! Actual selected base rows cover their encoded source instances. Capture
 typing is derived from the source and authored schema; it is not supplied as
 a target-correctness premise. Execution/source declaration indices remain
 separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

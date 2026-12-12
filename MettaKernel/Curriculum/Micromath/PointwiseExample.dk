@@ -1,0 +1,18 @@
+thm back : PointwiseRecipes.same PointwiseWorld.b PointwiseWorld.a :=
+  PointwiseRecipes.sym PointwiseWorld.a PointwiseWorld.b PointwiseWorld.grant.
+
+thm loop : PointwiseRecipes.same PointwiseWorld.a PointwiseWorld.a :=
+  PointwiseRecipes.trans PointwiseWorld.a PointwiseWorld.b PointwiseWorld.a PointwiseWorld.grant back.
+
+thm twice : PointwiseRecipes.same PointwiseWorld.a PointwiseWorld.a :=
+  PointwiseRecipes.trans PointwiseWorld.a PointwiseWorld.a PointwiseWorld.a loop loop.
+
+thm again : PointwiseRecipes.same PointwiseWorld.a PointwiseWorld.b :=
+  PointwiseRecipes.trans PointwiseWorld.a PointwiseWorld.a PointwiseWorld.b twice PointwiseWorld.grant.
+
+thm unchanged : PointwiseRecipes.same MmEquality.second MmEquality.second :=
+  PointwiseRecipes.refl MmEquality.second.
+
+thm answer : PointwiseRecipes.same PointwiseWorld.truth PointwiseWorld.challenge :=
+  PointwiseRecipes.congr PointwiseWorld.f PointwiseWorld.a PointwiseWorld.b
+    MmEquality.second MmEquality.second again unchanged.

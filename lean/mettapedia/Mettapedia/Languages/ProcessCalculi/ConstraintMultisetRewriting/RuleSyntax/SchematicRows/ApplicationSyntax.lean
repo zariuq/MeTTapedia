@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Terms
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreSyntax
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic.Terms
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreSyntax
 
 /-!
 # One curried application rule over the existing first-order row syntax
@@ -14,6 +16,9 @@ their application at its codomain. A logic's named inference rules can therefore
 be typed schematic data. This module establishes the rule and its instances;
 derivability and operational closure require their separate correspondences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Structural.RuleInterpretation
+module
+
+public import Mettapedia.Languages.Agda.Structural.RuleInterpretation
 
 /-!
 # Proof-relevant correspondence of root constructors
@@ -8,6 +10,9 @@ at each scoped endpoint pair. Both inverse laws retain the chosen declaration
 and the full local valuation. This comparison concerns root constructors;
 compatible closure adds the separately generated congruence constructors.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

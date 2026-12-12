@@ -1,5 +1,7 @@
-import MettaHyperonFull.Minimal.Interpreter
-import MettaHyperonFull.Proofs.CaptureAvoidingFreshening
+module
+
+public import MettaHyperonFull.Minimal.Interpreter
+public import MettaHyperonFull.Proofs.CaptureAvoidingFreshening
 
 /-!
 # Under-scoped argument-type freshening counterexamples
@@ -12,40 +14,42 @@ These witnesses permanently pin both the old public/private capture and the
 repaired full-boundary avoidance.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.HE.LeaTTaTypeInferenceScopeCounterexample
 
-private def pair (left right : Metta.Atom) : Metta.Atom :=
+def pair (left right : Metta.Atom) : Metta.Atom :=
   .expr [.sym "Pair", left, right]
 
-private def arrow : Metta.Atom :=
+def arrow : Metta.Atom :=
   .expr [.sym "->", .var "t", pair (.sym "B") (.var "t")]
 
-private def scopeEnv : Metta.Minimal.MinEnv :=
+def scopeEnv : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT [
     .expr [.sym ":", .sym "f", arrow],
     .expr [.sym ":", .sym "a", .var "u"]] []
 
-private def legacyRuntimeActualAvoid : List Metta.VarName :=
+def legacyRuntimeActualAvoid : List Metta.VarName :=
   Metta.Minimal.typeInferenceAvoid scopeEnv (.expr [.sym "a"])
       [.var "t", .var "u"] ++ Metta.Bindings.vars []
 
-private def capturedPublicName : Metta.VarName :=
+def capturedPublicName : Metta.VarName :=
   Metta.Minimal.captureAvoidingName legacyRuntimeActualAvoid 0 "u"
 
-private def capturedExpected : Metta.Atom :=
+def capturedExpected : Metta.Atom :=
   pair (.var capturedPublicName) (.sym "A")
 
-private def legacyFreshActual : Metta.Atom :=
+def legacyFreshActual : Metta.Atom :=
   Metta.Minimal.freshenTypeCandidate legacyRuntimeActualAvoid 0 (.var "u")
 
-private def repairedRuntimeActualAvoid : List Metta.VarName :=
+def repairedRuntimeActualAvoid : List Metta.VarName :=
   Metta.Minimal.applicationTypeInferenceScope capturedExpected [.sym "a"] ++
     legacyRuntimeActualAvoid
 
-private def repairedFreshName : Metta.VarName :=
+def repairedFreshName : Metta.VarName :=
   Metta.Minimal.captureAvoidingName repairedRuntimeActualAvoid 0 "u"
 
-private def repairedFreshActual : Metta.Atom :=
+def repairedFreshActual : Metta.Atom :=
   Metta.Minimal.freshenTypeCandidate repairedRuntimeActualAvoid 0 (.var "u")
 
 /-- The freshener deterministically chooses the very spelling forged in the

@@ -1,0 +1,18 @@
+; These slots have the same shape but different dependencies in this state.
+; Two copies of the first slot are one presence. The second slot is another.
+(step one)
+(store set)
+(left $x)
+(right $y)
+(slot $x)
+(slot $x)
+(slot $y)
+
+(rule take-left
+  (take (slot red))
+  (read (left red) (right blue))
+  (make (selected left)))
+(rule take-right
+  (take (slot red))
+  (read (left blue) (right red))
+  (make (selected right)))

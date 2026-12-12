@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceLogic
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceStepControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceLogic
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceStepControls
 
 /-!
 # Controls for the step and history logics
@@ -20,6 +22,8 @@ steps at one configuration are infinitely many, which the write hypothesis of
   second modality read off `(a | b) + a.b`, holds at `(a | b) + a.b` and fails at `a | b`, which are
   step bisimilar: only in the first does a `b` depend on an `a`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

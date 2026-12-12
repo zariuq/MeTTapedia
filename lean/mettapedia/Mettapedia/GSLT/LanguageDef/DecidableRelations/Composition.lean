@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Membership
+module
+
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Membership
 
 /-!
 # Composing complemented relations
@@ -15,6 +17,9 @@ derive neither `Equal(A, B)` nor `Unequal(A, B)`, so equality is not complemente
 generated for the joined signature `[A, B]` decide it (`whole_unequal`). Complements are generated over the final
 signature: composition is a join followed by a closure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

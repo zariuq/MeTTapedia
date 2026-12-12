@@ -1,16 +1,20 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
-import Mettapedia.Languages.MeTTa.OSLFCore.Bindings
-import Mettapedia.Languages.MeTTa.OSLFCore.Atomspace
-import Mettapedia.Languages.MeTTa.OSLFCore.State
-import Mettapedia.Languages.MeTTa.OSLFCore.PatternMatch
-import Mettapedia.Languages.MeTTa.OSLFCore.MinimalOps
-import Mettapedia.Languages.MeTTa.OSLFCore.RewriteRules
-import Mettapedia.Languages.MeTTa.OSLFCore.Types
-import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
-import Mettapedia.Languages.MeTTa.OSLFCore.Properties
-import Mettapedia.Languages.MeTTa.OSLFCore.Premises
-import Mettapedia.Languages.MeTTa.OSLFCore.FullPremises
-import Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageDef
-import Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageTests
-import Mettapedia.Languages.MeTTa.OSLFCore.SubjectReduction
-import Mettapedia.Languages.MeTTa.OSLFCore.Algebra
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+public import Mettapedia.Languages.MeTTa.OSLFCore.Bindings
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atomspace
+public import Mettapedia.Languages.MeTTa.OSLFCore.State
+public import Mettapedia.Languages.MeTTa.OSLFCore.PatternMatch
+public import Mettapedia.Languages.MeTTa.OSLFCore.MinimalOps
+public import Mettapedia.Languages.MeTTa.OSLFCore.RewriteRules
+public import Mettapedia.Languages.MeTTa.OSLFCore.Types
+public import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
+public import Mettapedia.Languages.MeTTa.OSLFCore.Properties
+public import Mettapedia.Languages.MeTTa.OSLFCore.Premises
+public import Mettapedia.Languages.MeTTa.OSLFCore.FullPremises
+public import Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageDef
+public import Mettapedia.Languages.MeTTa.OSLFCore.FullLanguageTests
+public import Mettapedia.Languages.MeTTa.OSLFCore.SubjectReduction
+public import Mettapedia.Languages.MeTTa.OSLFCore.Algebra
+
+@[expose] public section

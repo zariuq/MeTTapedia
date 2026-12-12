@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.RunSourceReadback
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.Languages.HOLLight.RunSourceReadback
+public import Mathlib.Logic.Relation
 
 /-!
 # The source trace operation and generated equivalence
@@ -9,6 +11,8 @@ respects the selected generating equations. Its interpreted relation is
 exactly the equivalence closure of those equations. Quantification uses the
 source model's full function domains, not a selected collection of tests.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -147,7 +151,7 @@ theorem formula_meaning : model.models signature.meaningFormula ↔
   have propositions (left right : ULift.{w+1} Prop) :
       model.Eqv .prop left right ↔ (left.down ↔ right.down) :=
     (model.eqv_iff_eq_of_fullDomains full (a := .prop) left right).trans
-      ⟨fun same => same ▸ Iff.rfl, fun same => ULift.ext left right (propext same)⟩
+      ⟨fun same => same ▸ Iff.rfl, fun same => ULift.ext (propext same)⟩
   dsimp only [relationType, observerType, HOL.Ty.denote]
   simp only [propositions]
   have observers (generators : signature.Carrier model → signature.Carrier model → ULift.{w+1} Prop)

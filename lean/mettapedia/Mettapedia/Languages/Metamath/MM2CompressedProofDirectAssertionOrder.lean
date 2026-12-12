@@ -1,8 +1,10 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeOrderPeerCanary
-import Mettapedia.Languages.Metamath.MM2CompressedProofCursorFaultOrderProofCanary
-import Mettapedia.Languages.Metamath.MM2CompressedProofCursorFaultOrderAssertionCanary
-import Mettapedia.Languages.Metamath.MM2CompressedProofCursorFaultOrderAdvanceCanary
-import Mettapedia.Languages.ProcessCalculi.MORK.PhysicalExecPrefixOrder
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeOrderPeerCanary
+public import Mettapedia.Languages.Metamath.MM2CompressedProofCursorFaultOrderProofCanary
+public import Mettapedia.Languages.Metamath.MM2CompressedProofCursorFaultOrderAssertionCanary
+public import Mettapedia.Languages.Metamath.MM2CompressedProofCursorFaultOrderAdvanceCanary
+public import Mettapedia.Languages.ProcessCalculi.MORK.PhysicalExecPrefixOrder
 
 /-!
 # Physical order of the direct assertion probe
@@ -11,6 +13,9 @@ The direct assertion probe has physical priority `00`; the retained cursor
 proof handler has priority `08`.  The comparison is made from their compact
 location prefixes, leaving both executable bodies opaque.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

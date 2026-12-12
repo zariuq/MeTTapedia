@@ -1,10 +1,19 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourceViews
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxExport
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourceViews
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourceViews
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxExport
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxExport
+public import Mettapedia.GSLT.Parsing.ClassAwareParserPackCorrespondence
+public meta import Mettapedia.GSLT.Parsing.ClassAwareParserPackCorrespondence
 
 /-! The fixed Datalog grammar's parser plan as closed data. Construction
 happens at elaboration; the equality is checked separately by conversion.
 Neither package loading nor individual verification needs to compile this
 plan from productions. This image contains no input or forest. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

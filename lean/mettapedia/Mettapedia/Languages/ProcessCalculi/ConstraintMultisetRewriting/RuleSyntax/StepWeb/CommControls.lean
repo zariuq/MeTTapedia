@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.CommOneFiring
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.CommOneFiring
 
 /-!
 # The manuscript's COMM as one firing: a computed example and the controls
@@ -47,6 +49,9 @@ with the rows and tells `(0) = z` (`example_knowledge`). Every solution of that 
   `@0 | a`. Renamed apart, `for(a1 <- @0)a1 | for(0 <- @0)a` satisfies the convention, and every solution
   reads the made rows as `@0` and as `a` read through it: the corrected reduct.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

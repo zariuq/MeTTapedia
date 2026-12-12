@@ -1,5 +1,7 @@
-import Mathlib.Data.Multiset.Filter
-import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelCategoricalBridge
+module
+
+public import Mathlib.Data.Multiset.Filter
+public import Mettapedia.PLN.Bridges.CategoryTheory.WorldModel.PLNWorldModelCategoricalBridge
 
 /-!
 # A counting WM hyperdoctrine
@@ -39,6 +41,8 @@ all contexts (`CountingState`).  The endpoint, Beck–Chevalley at the evidence
 layer, fails on a commuting square that is not a pullback
 (`endpointStatement_fails_off_pullback`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

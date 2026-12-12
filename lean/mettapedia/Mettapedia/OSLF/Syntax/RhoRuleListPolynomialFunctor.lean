@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.EventGraphNullaryPresentationFunctor
-import Mettapedia.OSLF.Syntax.RhoEventPolynomialComparison
+module
+
+public import Mettapedia.OSLF.Syntax.EventGraphNullaryPresentationFunctor
+public import Mettapedia.OSLF.Syntax.RhoEventPolynomialComparison
 
 /-!
 # The authored rho rule inclusion acts on retained firing trees
@@ -10,6 +12,9 @@ map of nullary rule presentations. Its action on a communication firing tree
 retains the original event occurrence and both equation-class endpoints. The
 Drop endpoint has a tree only in the larger profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

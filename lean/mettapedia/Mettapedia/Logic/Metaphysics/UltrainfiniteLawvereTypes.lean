@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalTypeControl
-import Mettapedia.Logic.Metaphysics.UltrainfiniteLawvere
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalTypeControl
+public import Mettapedia.Logic.Metaphysics.UltrainfiniteLawvere
 
 /-!
 # Why rational types keep the occurs check: every type is a One
@@ -28,6 +30,8 @@ So data may be rational, while the types that read it keep the occurs check: a s
 logic inhabits every type and collapses every model in types. The collapse decides equality
 classically (`subsingleton_of_surjective`); inhabitation (`nonempty_of_surjective`) does not.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

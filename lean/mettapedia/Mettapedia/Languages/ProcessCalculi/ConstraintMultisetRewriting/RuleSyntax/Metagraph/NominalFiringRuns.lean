@@ -1,9 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FiniteOpeningObservation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FiniteOpeningObservation
 
 /-! # Replay arbitrary finite continuations under one ambient renaming
 Occurrence IDs, selection order and every claimed collection stay fixed.
 Knowledge may be permuted but cannot lose duplicate equations. Actions
 are actual firings, not just unlabelled successor existence. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.NominalFiringRuns
 open OneFrame (Terms frames ext)
 open MeTTaCalculus.OccurrenceCommits (Enabled)

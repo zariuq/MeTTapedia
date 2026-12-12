@@ -1,0 +1,6 @@
+(define ImpredTrue Prop (forall ((p Prop)) (-> p p)))
+(prove example#1 ImpredTrue (intro (p h) h))
+(define BigProp Prop (forall ((A Type)) (-> A truth)))
+(prove eq_of_iff (forall ((a Prop) (b Prop)) (-> (iff a b) (peq a b))) extP)
+(prove em' (forall ((p Prop)) (either p (-> p bottom))) classical)
+(prove fun_ext (forall ((f (-> N N)) (g (-> N N))) (-> (forall ((x N)) (Eq N (f x) (g x))) (Eq (-> N N) f g))) extF)

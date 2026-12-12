@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.EngineAgreement
-import Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.EngineAgreement
+public import Mettapedia.Languages.MeTTa.PeTTa.ConfigurationLanguageDef
 
 /-!
 # PeTTa at the front door
@@ -14,6 +16,9 @@ computational premises a program supplies (`relationEnv`). The language is align
 - **and its executable evaluator's** (`sat_step_iff_eval`): exactly when `Eval.step` computes that configuration;
 - **a configuration has no step exactly when PeTTa has no transition from it** (`sat_stuck_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

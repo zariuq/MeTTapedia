@@ -1,4 +1,8 @@
-import Mettapedia.Logic.HostingStyles.SpacesAndRegions.SealedPart
+module
+
+public import Mettapedia.Logic.HostingStyles.SpacesAndRegions.SealedPart
+
+@[expose] public section
 
 /-!
 # Two readings of a written program, and three programs that tell them apart
@@ -989,3 +993,5 @@ theorem quotedUseProgram_sealing_not_plainResult (admits : Pattern → Bool) :
 #print axioms quotedUseProgram_sealing_not_plainResult
 
 end Mettapedia.Logic.HostingStyles.SpacesAndRegions
+
+end

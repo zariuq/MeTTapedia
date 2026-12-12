@@ -1,7 +1,9 @@
-import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
-import Mettapedia.PLN.Bridges.HOL.Probabilistic.BenchmarkBridge
-import Mettapedia.PLN.Bridges.HOL.Probabilistic.BeliefBridge
-import Mettapedia.PLN.Bridges.HOL.Probabilistic.HierarchicalStrengthBridge
+module
+
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
+public import Mettapedia.PLN.Bridges.HOL.Probabilistic.BenchmarkBridge
+public import Mettapedia.PLN.Bridges.HOL.Probabilistic.BeliefBridge
+public import Mettapedia.PLN.Bridges.HOL.Probabilistic.HierarchicalStrengthBridge
 
 /-!
 # Benchmark-to-Belief Bridge for Probabilistic HOL
@@ -25,6 +27,9 @@ References:
 - Scott Garrabrant, Tsvi Benson-Tilsen, Andrew Critch, Nate Soares, and
   Jessica Taylor, *Logical Induction*, arXiv:1609.03543v5 (2020)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.Probabilistic
 

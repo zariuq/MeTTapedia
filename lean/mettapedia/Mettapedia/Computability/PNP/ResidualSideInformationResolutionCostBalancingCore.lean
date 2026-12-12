@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostAdvantageVisiblePair
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostAdvantageVisiblePair
 
 /-!
 # Residual side-information resolution cost: visible-pair balancing
 
 Supportwise visible-pair balancing involutions and their direct advantage blockers.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

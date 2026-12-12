@@ -1,6 +1,8 @@
-import Mathlib.Logic.Relation
-import Mathlib.Tactic
-import Mettapedia.Machines.ResourceTraceWork
+module
+
+public import Mathlib.Logic.Relation
+public import Mathlib.Tactic
+public import Mettapedia.Machines.ResourceTraceWork
 
 /-!
 # Acyclicity evidence during a fixed foreign-term read
@@ -20,6 +22,9 @@ The final cost model prices validation by the number of nested list cells and
 charges one unit per materialized node. Its linear bound concerns this eager
 representation, not arbitrary observers, allocation bytes or native time.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialFofCnfSerializationPipelineAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialFofCnfSerializationPipelineAgreement
 
 /-!
 # Readiness of the official FOF-to-CNF serialization pipeline
@@ -10,6 +12,8 @@ source-derived lexical plan is sufficient for every clause produced by the
 pipeline; no unrelated serialization hypothesis is required at the final
 boundary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -334,10 +338,11 @@ theorem batchInput_nnfOriginalReady
   normalize_originalReady input.polarity input.pipeline.resolved
     (preparedInput_resolvedOriginalReady input.pipeline)
 
-private def RewritingOriginalReady {sourceDepth targetDepth : Nat}
+protected def RewritingOriginalReady {sourceDepth targetDepth : Nat}
     (rewriting : LO.FirstOrder.Rew TptpFofNormalizationSemantics.language
       Empty sourceDepth Empty targetDepth) : Prop :=
   forall index, ResolvedTermOriginalReady (rewriting (Semiterm.bvar index))
+open Mettapedia.GSLT.LanguageDef.TptpOfficialFofCnfSerializationPipelineReadiness (RewritingOriginalReady)
 
 theorem resolvedTermOriginalReady_rew {sourceDepth targetDepth : Nat}
     (rewriting : LO.FirstOrder.Rew TptpFofNormalizationSemantics.language
@@ -417,9 +422,10 @@ theorem nnfFormulaOriginalReady_rew {sourceDepth targetDepth : Nat}
   | ex body inductionHypothesis =>
       exact inductionHypothesis rewriting.q rewritingReady.q ready
 
-private def PrenexFormOriginalReady {depth : Nat}
+protected def PrenexFormOriginalReady {depth : Nat}
     (form : TptpFofPrenexSemantics.PrenexForm depth) : Prop :=
   NnfFormulaOriginalReady form.toFormula
+open Mettapedia.GSLT.LanguageDef.TptpOfficialFofCnfSerializationPipelineReadiness (PrenexFormOriginalReady)
 
 private theorem prenexFormOriginalReady_rew {sourceDepth targetDepth : Nat}
     (rewriting : LO.FirstOrder.Rew TptpFofNormalizationSemantics.language
@@ -521,10 +527,11 @@ theorem prenexNormalize_originalReady {depth : Nat}
     NnfFormulaOriginalReady (TptpFofPrenexSemantics.normalize formula) :=
   prenex_originalReady formula ready
 
-private def SkolemEnvironmentOriginalReady {sourceDepth targetDepth : Nat}
+protected def SkolemEnvironmentOriginalReady {sourceDepth targetDepth : Nat}
     (environment : Fin sourceDepth ->
       TptpFofSkolemizationSemantics.Term targetDepth) : Prop :=
   forall index, SourceTermOriginalReady (environment index)
+open Mettapedia.GSLT.LanguageDef.TptpOfficialFofCnfSerializationPipelineReadiness (SkolemEnvironmentOriginalReady)
 
 private theorem sourceTermOriginalReady_bShift {depth : Nat}
     (term : TptpFofSkolemizationSemantics.Term depth)

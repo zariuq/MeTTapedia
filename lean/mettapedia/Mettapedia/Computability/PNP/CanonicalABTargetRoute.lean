@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedABDecisionListRecoveryInterface
+module
+
+public import Mettapedia.Computability.PNP.SharedABDecisionListRecoveryInterface
 
 /-!
 # P vs NP grassroots: canonical raw `(a, b)` specialization of the target route
@@ -22,6 +24,8 @@ decision-list burden already studied elsewhere:
 So this file is a backward-chaining bridge from the clean target interface back
 toward the most concrete current route.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

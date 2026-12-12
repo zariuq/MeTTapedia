@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationContextOperations
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationContextOperations
 
 /-! # Context transport through owned query and case entrances -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

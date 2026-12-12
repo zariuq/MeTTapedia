@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Core.SemanticTransport
-import Mettapedia.GSLT.Dynamics.ContextualEffectValuation
-import Mettapedia.GSLT.Dynamics.DependentInteractionChoice
-import Mettapedia.GSLT.Dynamics.ObserverSemanticTransport
-import Mettapedia.TypeTheory.DisplayedEvidence
+module
+
+public import Mettapedia.GSLT.Core.SemanticTransport
+public import Mettapedia.GSLT.Dynamics.ContextualEffectValuation
+public import Mettapedia.GSLT.Dynamics.DependentInteractionChoice
+public import Mettapedia.GSLT.Dynamics.ObserverSemanticTransport
+public import Mettapedia.TypeTheory.DisplayedEvidence
 
 /-!
 # Evidence-indexed branching with a path-expanding realization
@@ -19,6 +21,9 @@ conserved by both systems and forms a commuting denotation square.  Thus
 semantic adequacy for the selected meaning does not authorize erasure of
 evidence, occurrence, history, or cost.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

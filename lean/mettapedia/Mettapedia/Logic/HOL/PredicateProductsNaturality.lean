@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.PredicateProducts
-import Mettapedia.Logic.HOL.ProofSyntaxRenamingSubstitution
+module
+
+public import Mettapedia.Logic.HOL.PredicateProducts
+public import Mettapedia.Logic.HOL.ProofSyntaxRenamingSubstitution
 
 /-!
 # Naturality of retained predicate-product congruence
@@ -7,6 +9,8 @@ import Mettapedia.Logic.HOL.ProofSyntaxRenamingSubstitution
 Substitution preserves the concrete proof construction for dependent-product
 predicates, including its two binders and ordered hypotheses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

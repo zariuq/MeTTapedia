@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.NonlinearForwardBackward
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.NonlinearForwardBackward
 
 /-!
 # Inexact nonlinear forward--backward inference
@@ -14,6 +16,9 @@ rule that remains sound for the inexact map.  A biased half-solver attains the
 error floor exactly and moves the fixed point, showing why nonzero approximation
 error cannot be treated as exact equilibrium preservation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

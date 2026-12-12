@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.StepSpace
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+module
+
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.StepSpace
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
 
 /-!
 # Where the step exceeds COMM: conditions on the whole space
@@ -53,6 +55,8 @@ relation (`remake_reduces_iff`), so weak barbs and interleaving bisimilarity can
 Independence does (`OccurrenceCommits.Basis.not_encodes_keep`): two peeks of one atom commute, two
 take-and-re-sends of it do not.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

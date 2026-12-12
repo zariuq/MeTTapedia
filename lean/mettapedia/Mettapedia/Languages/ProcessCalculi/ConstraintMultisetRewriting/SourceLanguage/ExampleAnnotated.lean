@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExampleHeldRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.ExampleHeldRuns
 
 /-!
 # Every position annotated: the same bag under every reading
@@ -16,6 +18,8 @@ reading (every strategy at every position, both bits) the elaborated program is 
 program (`elaborate_annotated`), and its run reaches the same bag
 `{(pair 1 (two)), (pair 2 (two))}` (`annotated_example`, stated for an arbitrary reading).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

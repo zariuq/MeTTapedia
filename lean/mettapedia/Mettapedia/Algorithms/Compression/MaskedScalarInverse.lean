@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Exact masked scalar inverses and conservative proposal constraints
@@ -9,6 +11,8 @@ relaxation. The numerical learner replays every proposed program through its
 original observation checker, including its precision and mask; it does not
 use field algebra to prune floating-point preimages.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

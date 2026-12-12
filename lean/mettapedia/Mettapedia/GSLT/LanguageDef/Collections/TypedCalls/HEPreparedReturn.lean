@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReturns
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReturns
 
 /-!
 # Matched-only prepared HE return regions
@@ -13,6 +15,9 @@ multiplicity and binding records.
 The boundary is the existing closed, single-applicability HE call theorem.
 It does not identify first-success selection with all-candidate evaluation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

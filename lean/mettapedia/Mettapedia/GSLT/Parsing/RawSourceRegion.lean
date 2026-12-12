@@ -1,9 +1,13 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-! Raw source regions are lexical carriers, independent of a guest grammar.
 The first closing fence determines the boundary; quotes and backslashes in
 the body retain their literal meaning. This specification does not assert
 correspondence of a native UTF-8 implementation or authorize guest execution. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

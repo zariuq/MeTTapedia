@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Cursor.ProductiveBlocks
-import Mettapedia.Machines.Cursor.Sequence
+module
+
+public import Mettapedia.Machines.Cursor.ProductiveBlocks
+public import Mettapedia.Machines.Cursor.Sequence
 
 /-!
 # Ordered cursor receipts and exact saved packets
@@ -8,6 +10,8 @@ Duplicate replies retain distinct source occurrences. Resuming after a reply
 continues its own child and provider tail; restarting a provider repeats a
 request against the wrong source state. Return inspection emits no receipt.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

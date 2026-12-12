@@ -1,7 +1,48 @@
-import Mettapedia.GSLT.Compilation.EvaluationAddressedExecution
-import Mettapedia.GSLT.Compilation.EvaluationAddressedCoverage
-import Mettapedia.GSLT.Compilation.EvaluationAddressedSource
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAddressedExecution
+public import Mettapedia.GSLT.Compilation.EvaluationAddressedCoverage
+public import Mettapedia.GSLT.Compilation.EvaluationAddressedSource
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+
+import all Mettapedia.GSLT.Compilation.EvaluationAddressedExecution
+import all Mettapedia.GSLT.Compilation.EvaluationAddressedCoverage
+import all Mettapedia.GSLT.Compilation.EvaluationAddressedSource
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public import Mettapedia.GSLT.Compilation.EvaluationAddressedClauses
+public meta import Mettapedia.GSLT.Compilation.EvaluationAddressedClauses
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRefusals
+public meta import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRefusals
+public meta import Mettapedia.GSLT.Compilation.EvaluationAddressedExecution
+public meta import Mettapedia.GSLT.Compilation.EvaluationAddressedCoverage
+public meta import Mettapedia.GSLT.Compilation.EvaluationAddressedSource
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+@[expose] public section
 
 /-! # Mixed rule placements in one public evaluation session -/
 set_option autoImplicit false
@@ -98,3 +139,5 @@ private def issues (m : LanguageDef.ModuleSource.Module) :=
 #guard issues RecursiveSteps.module == some []
 
 end Mettapedia.GSLT.Compilation.EvaluationAddressedClauses.Controls
+
+end

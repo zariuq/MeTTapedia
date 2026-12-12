@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ExactZABERMInterface
-import Mettapedia.Computability.PNP.BitVecZABERMInterface
+module
+
+public import Mettapedia.Computability.PNP.ExactZABERMInterface
+public import Mettapedia.Computability.PNP.BitVecZABERMInterface
 
 /-!
 # P vs NP crux: atomic-measure obstruction to bad-code agreement bounds
@@ -16,6 +18,8 @@ separates every bad code from the target on positive sampling mass.  This is not
 a finite-image consequence; it is an additional support/disagreement obligation
 on the actual switched predictor family.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

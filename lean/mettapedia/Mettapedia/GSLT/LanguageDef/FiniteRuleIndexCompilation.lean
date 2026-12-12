@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mettapedia.GSLT.Core.Composition
+module
+
+public import Mathlib.Data.List.Basic
+public import Mettapedia.GSLT.Core.Composition
 
 /-!
 # Certified finite rule indexing
@@ -15,6 +17,8 @@ looking up a compiled bucket returns exactly the source rules selected by a
 full scan.  A rule with no recognized key is rejected rather than placed in a
 fallback bucket.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.FiniteRuleIndexCompilation
 

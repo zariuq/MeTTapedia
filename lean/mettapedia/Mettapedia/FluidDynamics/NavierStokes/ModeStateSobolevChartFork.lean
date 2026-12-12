@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.ModeStateChartFork
-import Mathlib.Analysis.PSeries
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ModeStateChartFork
+public import Mathlib.Analysis.PSeries
 
 /-!
 # Sobolev-Style Chart Fork on the Shared Mode State
@@ -9,6 +11,8 @@ The inverse-square envelope controls the response uniformly in `m`, with tail
 error at most `1/N` for positive prefix length. Detecting any nonzero amplified
 mode instead gives exactly the original hard support detector.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypePolicySafety
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedWorld
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypePolicySafety
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedWorld
 
 /-!
 # External-world independence of the current application reader
@@ -9,6 +11,9 @@ source admission makes those observations stable. The proof follows the
 actual adaptive read plans and their occurrence-scoped recursion, including
 annotation-bearing applications; it does not assume completed inference.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

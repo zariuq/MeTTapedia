@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsPaths
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunUnfolding
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsPaths
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunUnfolding
 
 /-!
 # Events of the unfolding: firings with their causes
@@ -76,6 +78,8 @@ either of two tells gives one trace in which the tell before it differs between 
 linearizations, so no set of causes of the guarded firing is a property of its trace
 (`AnnotatedRunEventsControls.Guards.guard_or_causality`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

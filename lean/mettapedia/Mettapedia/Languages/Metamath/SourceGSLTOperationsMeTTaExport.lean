@@ -1,8 +1,13 @@
-import Mettapedia.Languages.Metamath.SourceGSLTOperations
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTOperations
 
 /-!
 # Export the source-derived Metamath operation GSLTs
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.SourceGSLTOperationsMeTTaExport
 

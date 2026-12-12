@@ -1,14 +1,18 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMConcreteEnvelopes
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMContinuationCore
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMTargetTransfersMillennium
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMTargetTransfersUniform
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMZeroOutput
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMConcreteEnvelopes
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMContinuationCore
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMTargetTransfersMillennium
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMTargetTransfersUniform
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMZeroOutput
 
 /-!
 # Navier-Stokes BKM Continuation Target Regression
 
 Small theorem-level checks for the unrepaired BKM target obstruction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

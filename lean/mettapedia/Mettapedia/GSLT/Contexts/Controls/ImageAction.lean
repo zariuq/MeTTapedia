@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Contexts.ContextMorphism
+module
+
+public import Mettapedia.GSLT.Contexts.ContextMorphism
 
 /-!
 # Image action need not be an ambient context functor
@@ -11,6 +13,8 @@ that transports transitions and preserves every probe's bisimilarity.
 This is an abstract contract control, not an authored language or an
 implementation of a language encoding.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

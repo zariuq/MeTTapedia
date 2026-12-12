@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 
 /-!
 # Source-Bound `MM0Kernel.module` Leaf
@@ -7,6 +9,9 @@ Loads the literal `metta/gslt/module/MM0Kernel.module` once via `#module_file` i
 isolated minimal-import leaf so downstream proof modules never re-elaborate the `.module` file
 or import the `.module` parser/elaborator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

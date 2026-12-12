@@ -1,7 +1,9 @@
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.WalleyBinaryIDM
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+module
+
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.WalleyBinaryIDM
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # PLN confidence degrees-of-freedom canaries
@@ -20,6 +22,8 @@ bounded-measurable credal layer expresses completion disagreement with
 `boundedMeasurableCredalSet_not_determines_of_strictWidth` proves that such
 completion freedom prevents a determined single readout.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PLNConfidenceDoFCanary
 

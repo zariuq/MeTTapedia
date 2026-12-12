@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Syntax.Closed
+module
+
+public import Mettapedia.Logic.HOL.Syntax.Closed
 
 /-!
 # Logical-Induction-Ready Coding of Closed HOL Syntax
@@ -15,6 +17,8 @@ This keeps the code layer honest and close to the existing Church-style HOL
 syntax while still giving a dedicated interface for future quoting, reflection,
 and trader-style reasoning.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.LogicalInduction
 

@@ -1,5 +1,53 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphReduce
-import Mettapedia.Logic.Prolog.SourceRuntime
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphReduce
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphReduce
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenApplication
+import all Mettapedia.Logic.LP.RuntimeListCompletion
+import all Mettapedia.Logic.Prolog.SourceRuntime
+import all Init.Data.List.Sort.Basic
+import all Init.Data.List.Sort.Impl
+import all Init.Data.List.Basic
+import all Init.Data.List.Erase
+import all Init.Data.List.Find
+import all Init.Data.Nat.Basic
+import all Init.Data.Array.Basic
+import all Init.WF
+import all Init.SizeOf
+public import Mettapedia.Logic.Prolog.SourceRuntime
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphData
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineReachedLength
+import all Mettapedia.Logic.Prolog.ClauseReflection
+import all Mettapedia.Logic.Prolog.ReaderNumber
+import all Mettapedia.Logic.Prolog.RuntimeClauseDecode
+import all Mettapedia.Logic.Prolog.RuntimeControl
+import all Mettapedia.Logic.Prolog.SourceSignature
+import all Mettapedia.Logic.Prolog.SourceTermOrder
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineLiveApplication
+import all Mettapedia.Logic.ConstraintTypes.TraceEnumeration
+import all Mettapedia.Logic.LP.RuntimeDatabase
+import all Mettapedia.Logic.LP.RuntimeListAppend
+import all Mettapedia.Logic.LP.RuntimeMaterializeSoundness
+import all Mettapedia.Logic.LP.RuntimeQuery
+import all Mettapedia.Logic.LP.RuntimeTermAcyclic
+import all Mettapedia.Logic.Prolog.ReaderLexer
+import all Mettapedia.Logic.Prolog.ReaderSource
+import all Mettapedia.Logic.Prolog.Syntax
+@[expose] public section
 
 /-! Executed controls for the composed graph reducer. -/
 
@@ -167,3 +215,5 @@ theorem cyclic_captured_lists_remain_pending_but_improper_captured_lists_fail :
     (runAt 12 (invalidCaptured false)).terminalFault.isNone = true := by decide +kernel
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphReduceControls
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
-import Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperimentRegression
+module
+
+public import Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
+public import Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperimentRegression
 
 /-!
 # WM Fixpoint Closure Regression Fixture
@@ -10,6 +12,8 @@ rules:
 - positive: Blackwell-derived rule adds a new query to least closure;
 - negative: with no rules, closure collapses to seed (no new query).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosureRegression
 

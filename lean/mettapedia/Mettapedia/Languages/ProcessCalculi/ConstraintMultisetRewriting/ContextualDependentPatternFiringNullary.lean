@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringInversion
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringInversion
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringControls
 
 /-!
 # The inversion row is inhabited: nullary patterns
@@ -16,6 +18,9 @@ the inversion row is not vacuous.
   firing theorem holds (`nullary_row`), and the firing round is not stuck on it from some budget on
   (`nullary_fires`); at budget 16 the firing solver commits (`nullary_committed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

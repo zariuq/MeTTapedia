@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.ScopedIdentity
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.Typing
-import Mettapedia.TypeTheory.Calculi.StagedScopedReflective.RegularTwoSortImage
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Contextual.SyntacticJudgmentalIdentityEliminator
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredDeclarationSignature
+module
+
+public import Mettapedia.TypeTheory.ScopedIdentity
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Permissive.Typing
+public import Mettapedia.TypeTheory.Calculi.StagedScopedReflective.RegularTwoSortImage
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Contextual.SyntacticJudgmentalIdentityEliminator
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredDeclarationSignature
 
 /-!
 # J, substitution and scoped identity profiles
@@ -20,6 +22,9 @@ theory.  In particular, proposition-valued typing evidence is a useful
 authorization boundary, but it cannot also serve as a proof-relevant account
 of how a judgment was obtained.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

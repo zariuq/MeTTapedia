@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.FirstOrderRules
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
-import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.FirstOrderRules
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
+public import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
 
 /-!
 # Many-sorted first-order inference rules
@@ -16,6 +18,9 @@ constructor applications. Numbering the formals is a representation change:
 named instantiation agrees with the shared context-substitution action.
 Object binders, collection forms and implicit computation are other fragments.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

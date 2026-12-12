@@ -1,5 +1,7 @@
-import Mettapedia.Protocols.Nostr.Bridge
-import Mettapedia.Protocols.Nostr.Sealed
+module
+
+public import Mettapedia.Protocols.Nostr.Bridge
+public import Mettapedia.Protocols.Nostr.Sealed
 
 /-!
 # The signature assumption of the Nostr model, derived
@@ -38,6 +40,8 @@ derivable. The consequences `client_no_impersonation`, `client_receipt_sound` an
 honest run, `a`'s mail is valid under the primitives of the run, authored, and signed by an
 uncompromised key (`honest_mail_authentic`), so the derived assumption is not vacuous.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Protocols.Nostr.Sealed
 

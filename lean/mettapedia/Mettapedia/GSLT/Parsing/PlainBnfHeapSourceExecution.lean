@@ -1,7 +1,10 @@
-import Mettapedia.GSLT.Parsing.PlainBnfRankSourceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfPairingHeapObservation
-import Mettapedia.GSLT.Parsing.PlainBnfIndexedCollectorSourceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfEnumerationSourceExecution
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfRankSourceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfPairingHeapObservation
+public import Mettapedia.GSLT.Parsing.PlainBnfIndexedCollectorSourceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfEnumerationSourceExecution
+import all Batteries.Data.PairingHeap
 
 /-!
 # Authored discovery heap merge
@@ -14,6 +17,9 @@ authored contextual rules; no provider computes a heap result.
 This selected source-language connection does not assert generated PeTTa or
 native runtime correspondence, whole-scheduler reachability, or heap combine.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfHeapSourceExecution
 

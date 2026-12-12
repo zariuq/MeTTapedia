@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.OrderedFirstOrderAdmission
-import Mettapedia.GSLT.LanguageDef.OrderedMatchMachineAdequacy
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralProgramResumptionExecution
-import Mathlib.Data.Multiset.ZeroCons
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.OrderedFirstOrderAdmission
+public import Mettapedia.GSLT.LanguageDef.OrderedMatchMachineAdequacy
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralProgramResumptionExecution
+public import Mathlib.Data.Multiset.ZeroCons
 
 /-!
 # Module realizations and their occurrence observations
@@ -20,6 +22,8 @@ captured publication and residual execution remain ordered internally; this
 does not impose a global MeTTa answer order or require every strategy's
 bounded selection to choose the same occurrences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

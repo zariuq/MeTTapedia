@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "programs": [
+    {"name":"same-bucket-missing-value","atoms":["alpha","beta","beta"],"take":[],"read":["gamma"],"make":[],"placements":[],"absent":[],"counts":[],"collect":[],"sites":[0],"deniedSites":[],"deniedWrites":[],"fresh":[],"expected":[]},
+    {"name":"two-takes-two-allocations","atoms":["a","a"],"take":["a","a"],"read":[],"make":["b"],"placements":[0],"absent":[],"counts":[],"collect":[],"sites":[0],"deniedSites":[],"deniedWrites":[],"fresh":[],"expected":[{"origin":0,"take":[0,1],"read":[],"make":[0],"seen":[],"state":[{"id":0,"value":"b"}]},{"origin":0,"take":[1,0],"read":[],"make":[1],"seen":[],"state":[{"id":1,"value":"b"}]}]},
+    {"name":"two-takes-not-one","atoms":["a"],"take":["a","a"],"read":[],"make":[],"placements":[],"absent":[],"counts":[],"collect":[],"sites":[0],"deniedSites":[],"deniedWrites":[],"fresh":[],"expected":[]},
+    {"name":"two-reads-four-witnesses","atoms":["a","a"],"take":[],"read":["a","a"],"make":[],"placements":[],"absent":[],"counts":[{"word":"a","count":2}],"collect":["a"],"sites":[0],"deniedSites":[],"deniedWrites":[],"fresh":[],"expected":[{"origin":0,"take":[],"read":[0,0],"make":[],"seen":[[0,1]],"state":[{"id":0,"value":"a"},{"id":1,"value":"a"}]},{"origin":0,"take":[],"read":[0,1],"make":[],"seen":[[0,1]],"state":[{"id":0,"value":"a"},{"id":1,"value":"a"}]},{"origin":0,"take":[],"read":[1,0],"make":[],"seen":[[0,1]],"state":[{"id":0,"value":"a"},{"id":1,"value":"a"}]},{"origin":0,"take":[],"read":[1,1],"make":[],"seen":[[0,1]],"state":[{"id":0,"value":"a"},{"id":1,"value":"a"}]}]},
+    {"name":"empty-rule-two-fresh-choices","atoms":[],"take":[],"read":[],"make":["z"],"placements":[null],"absent":[],"counts":[],"collect":[],"sites":[0],"deniedSites":[],"deniedWrites":[],"fresh":[3,7],"expected":[{"origin":0,"take":[],"read":[],"make":[3],"seen":[],"state":[{"id":3,"value":"z"}]},{"origin":0,"take":[],"read":[],"make":[7],"seen":[],"state":[{"id":7,"value":"z"}]}]},
+    {"name":"existing-fresh-id-is-not-fresh","atoms":["a"],"take":[],"read":[],"make":["x"],"placements":[null],"absent":[],"counts":[],"collect":[],"sites":[0],"deniedSites":[],"deniedWrites":[],"fresh":[0],"expected":[]},
+    {"name":"count-refused-by-duplicate","atoms":["a","a"],"take":[],"read":[],"make":[],"placements":[],"absent":[],"counts":[{"word":"a","count":1}],"collect":[],"sites":[0],"deniedSites":[],"deniedWrites":[],"fresh":[],"expected":[]},
+    {"name":"negative-guard","atoms":["a"],"take":[],"read":[],"make":[],"placements":[],"absent":["a"],"counts":[],"collect":[],"sites":[0],"deniedSites":[],"deniedWrites":[],"fresh":[],"expected":[]},
+    {"name":"empty-collection-is-evidence","atoms":["a"],"take":[],"read":[],"make":[],"placements":[],"absent":["absent"],"counts":[],"collect":["absent"],"sites":[0],"deniedSites":[],"deniedWrites":[],"fresh":[],"expected":[{"origin":0,"take":[],"read":[],"make":[],"seen":[[]],"state":[{"id":0,"value":"a"}]}]},
+    {"name":"cannot-read-your-take","atoms":["a"],"take":["a"],"read":["a"],"make":[],"placements":[],"absent":[],"counts":[],"collect":[],"sites":[0],"deniedSites":[],"deniedWrites":[],"fresh":[],"expected":[]},
+    {"name":"two-code-occurrences-not-one","atoms":[],"take":[],"read":[],"make":[],"placements":[],"absent":[],"counts":[],"collect":[],"sites":[1,0],"deniedSites":[],"deniedWrites":[],"fresh":[],"expected":[{"origin":0,"take":[],"read":[],"make":[],"seen":[],"state":[]},{"origin":1,"take":[],"read":[],"make":[],"seen":[],"state":[]}]},
+    {"name":"one-code-address-denied","atoms":[],"take":[],"read":[],"make":[],"placements":[],"absent":[],"counts":[],"collect":[],"sites":[0,1],"deniedSites":[0],"deniedWrites":[],"fresh":[],"expected":[{"origin":1,"take":[],"read":[],"make":[],"seen":[],"state":[]}]},
+    {"name":"not-selected-not-active","atoms":[],"take":[],"read":[],"make":[],"placements":[],"absent":[],"counts":[],"collect":[],"sites":[],"deniedSites":[],"deniedWrites":[],"fresh":[],"expected":[]},
+    {"name":"bad-placement","atoms":["a"],"take":["a"],"read":[],"make":["b"],"placements":[1],"absent":[],"counts":[],"collect":[],"sites":[0],"deniedSites":[],"deniedWrites":[],"fresh":[],"expected":[]},
+    {"name":"no-partial-publish","atoms":["a"],"take":[],"read":["a"],"make":["b","c"],"placements":[null,null],"absent":[],"counts":[],"collect":[],"sites":[0],"deniedSites":[],"deniedWrites":[3],"fresh":[2,3],"expected":[]},
+    {"name":"choose-same-directive-twice","atoms":[],"take":[],"read":[],"make":[],"placements":[],"absent":[],"counts":[],"collect":[],"sites":[0,0],"deniedSites":[],"deniedWrites":[],"fresh":[],"expected":[{"origin":0,"take":[],"read":[],"make":[],"seen":[],"state":[]},{"origin":0,"take":[],"read":[],"make":[],"seen":[],"state":[]}]}
+  ],
+  "captures": [
+    {"name":"two-spans-at-two-occurrences","word":"aa","letter":"a","copies":2,"port":0,"required":2,"sites":[0],"fresh":[3],"codec":true,"expected":[{"origin":0,"occurrence":0,"start":0,"length":1,"dest":3,"seen":[0,1]},{"origin":0,"occurrence":0,"start":1,"length":1,"dest":3,"seen":[0,1]},{"origin":0,"occurrence":1,"start":0,"length":1,"dest":3,"seen":[0,1]},{"origin":0,"occurrence":1,"start":1,"length":1,"dest":3,"seen":[0,1]}]},
+    {"name":"duplicate-code-each-span","word":"ba","letter":"a","copies":1,"port":0,"required":1,"sites":[0,1],"fresh":[3],"codec":true,"expected":[{"origin":0,"occurrence":0,"start":1,"length":1,"dest":3,"seen":[0]},{"origin":1,"occurrence":0,"start":1,"length":1,"dest":3,"seen":[0]}]},
+    {"name":"unicode-not-byte-offset","word":"πa","letter":"a","copies":1,"port":0,"required":1,"sites":[0],"fresh":[3],"codec":true,"expected":[{"origin":0,"occurrence":0,"start":1,"length":1,"dest":3,"seen":[0]}]},
+    {"name":"wrong-route","word":"aa","letter":"a","copies":2,"port":1,"required":2,"sites":[0],"fresh":[3],"codec":true,"expected":[]},
+    {"name":"capture-absent","word":"bb","letter":"a","copies":2,"port":0,"required":2,"sites":[0],"fresh":[3],"codec":true,"expected":[]},
+    {"name":"count-fails-before-output","word":"aa","letter":"a","copies":2,"port":0,"required":1,"sites":[0],"fresh":[3],"codec":true,"expected":[]},
+    {"name":"no-symbol-codec","word":"aa","letter":"a","copies":2,"port":0,"required":2,"sites":[0],"fresh":[3],"codec":false,"expected":[]},
+    {"name":"no-fresh-output","word":"aa","letter":"a","copies":2,"port":0,"required":2,"sites":[0],"fresh":[],"codec":true,"expected":[]}
+  ],
+  "edits": [
+    {"name":"takes-new-body","editSite":1,"editPath":[5,0],"worker":1,"pin":null,"editGrant":true,"readGrant":true,"published":true,"value":"new"},
+    {"name":"other-equal-copy-is-old","editSite":1,"editPath":[5,0],"worker":3,"pin":null,"editGrant":true,"readGrant":true,"published":true,"value":"old"},
+    {"name":"cached-old-refused","editSite":1,"editPath":[5,0],"worker":1,"pin":"old","editGrant":true,"readGrant":true,"published":true,"value":null},
+    {"name":"cached-new-allowed","editSite":1,"editPath":[5,0],"worker":1,"pin":"new","editGrant":true,"readGrant":true,"published":true,"value":"new"},
+    {"name":"cached-old-other-location","editSite":1,"editPath":[5,0],"worker":3,"pin":"old","editGrant":true,"readGrant":true,"published":true,"value":"old"},
+    {"name":"denied-edit-retains-old","editSite":1,"editPath":[5,0],"worker":1,"pin":"old","editGrant":false,"readGrant":true,"published":false,"value":"old"},
+    {"name":"denied-code-grant","editSite":1,"editPath":[5,0],"worker":3,"pin":"old","editGrant":true,"readGrant":false,"published":true,"value":null},
+    {"name":"self-edits-own-take","editSite":0,"editPath":[1,0],"worker":1,"pin":null,"editGrant":true,"readGrant":true,"published":true,"value":"old"},
+    {"name":"wrong-code-part","editSite":1,"editPath":[5,1],"worker":1,"pin":null,"editGrant":true,"readGrant":true,"published":false,"value":"old"}
+  ],
+  "wires": [
+    {"mutation":"noncanonical-slot","depth":1,"valid":false},
+    {"mutation":"invalid-regex","depth":3,"valid":false},
+    {"mutation":"malformed-capture","depth":2,"valid":false},
+    {"mutation":"unchanged","depth":0,"valid":true},
+    {"mutation":"unchanged","depth":5,"valid":true},
+    {"mutation":"wrong-head","depth":4,"valid":false},
+    {"mutation":"extra-field","depth":2,"valid":false},
+    {"mutation":"truncated","depth":0,"valid":false},
+    {"mutation":"wrong-frame","depth":1,"valid":false},
+    {"mutation":"inert","depth":3,"valid":false}
+  ]
+}

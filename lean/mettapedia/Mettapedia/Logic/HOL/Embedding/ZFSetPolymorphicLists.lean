@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetDependentProducts
-import Mettapedia.Logic.HOL.Embedding.ZFSetInductive
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProducts
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetDependentProducts
+public import Mettapedia.Logic.HOL.Embedding.ZFSetInductive
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProducts
 
 /-!
 # Lists over an arbitrary set
@@ -20,6 +22,9 @@ In a closed universe that has `ω` and the two tags as members, the lists over a
 member. The lists over the singleton of a closed universe are not a member of that universe:
 the one-element list of the universe would put the universe inside itself.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

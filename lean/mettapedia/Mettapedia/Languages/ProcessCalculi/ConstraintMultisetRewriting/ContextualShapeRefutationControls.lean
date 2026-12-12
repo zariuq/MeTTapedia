@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualShapeRefutation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUnrefutedPatternControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualShapeRefutation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualUnrefutedPatternControls
 
 /-!
 # Shape refusal detects a global cycle and respects the general language
@@ -10,6 +12,8 @@ not assert higher-order solvability. Conversely, a legal projecting model
 of repeated and compound applications can have inconsistent erased shapes;
 the checked pattern guard therefore leaves that queue unrefuted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

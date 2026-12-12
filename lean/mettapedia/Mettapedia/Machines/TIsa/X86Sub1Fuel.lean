@@ -1,7 +1,11 @@
-import Mettapedia.Machines.TIsa.X86Funding
-import Mettapedia.Machines.TIsa.X86Sub1Allowance
-import Mettapedia.Machines.TIsa.X86FrameStore
-import Mettapedia.Machines.TIsa.X86ControlFlags
+module
+
+public import Mettapedia.Machines.TIsa.X86Funding
+public import Mettapedia.Machines.TIsa.X86Sub1Allowance
+public import Mettapedia.Machines.TIsa.X86FrameStore
+public import Mettapedia.Machines.TIsa.X86ControlFlags
+
+@[expose] public section
 
 /-!
 # Allowance and receipt in the committed `sub1` image
@@ -548,3 +552,5 @@ end Mettapedia.Machines.TIsa.X86Sub1Fuel
 #print axioms Mettapedia.Machines.TIsa.X86Sub1Fuel.Receipt.receipt_value
 #print axioms Mettapedia.Machines.TIsa.X86Sub1Fuel.Controls.writeback_exact
 #print axioms Mettapedia.Machines.TIsa.X86Sub1Fuel.Controls.changed_receipt_store_offset
+
+end

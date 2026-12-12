@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.FeffermanSeededSelfModel
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.FeffermanSeededSelfModel
 
 /-!
 # Bounded Seeded Self-Model for the Fefferman Bridge
@@ -9,6 +11,8 @@ but now the target-side regularity slot for velocity is also nontrivial: it
 requires the same uniform pointwise bound already carried by the tendril
 envelope.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

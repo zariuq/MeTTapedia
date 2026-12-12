@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TraceObservationBoundary
-import Mathlib.Algebra.Order.BigOperators.Group.List
+module
+
+public import Mettapedia.Machines.TraceObservationBoundary
+public import Mathlib.Algebra.Order.BigOperators.Group.List
 
 /-!
 # Bounded prefixes shared by execution history consumers
@@ -9,6 +11,8 @@ Payload transport preserves those quantities. Complete readouts require every
 retained payload and causal graph to pass their own checks. This storage layer
 is independent of any controller or producer execution strategy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

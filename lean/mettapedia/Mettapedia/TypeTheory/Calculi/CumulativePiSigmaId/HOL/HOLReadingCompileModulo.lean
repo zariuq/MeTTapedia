@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerConversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.HOLReadingCompile
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompilerConversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.HOLReadingCompile
 
 /-!
 # The generic proof compiler in the selected typed judgment
@@ -22,6 +24,9 @@ type, and the constants. A reading of the signature in a code package
   (`Agrees.compileModulo_eq`), and every successful run of `compileModulo` is
   typed (`Laws.compileModulo_typedO_of_total`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

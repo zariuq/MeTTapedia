@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FlatQueryRowCodec
-import Mettapedia.Languages.MeTTa.PeTTa.DeclarativeSpec
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FlatQueryRowCodec
+public import Mettapedia.Languages.MeTTa.PeTTa.DeclarativeSpec
 
 /-!
 # Checked extraction of flat query patterns and source rows
@@ -10,6 +12,8 @@ a proved mismatch from an unsupported row: the latter refuses compilation,
 never supplies evidence of absence. Open row heads and unsupported values
 are not dropped from a candidate relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

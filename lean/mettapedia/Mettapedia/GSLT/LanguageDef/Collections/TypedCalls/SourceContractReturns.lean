@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SourceGroundBindFacts
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingReturns
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.SourceGroundBindFacts
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingReturns
 
 /-!
 # Typed results earned from compound source return continuations
@@ -13,6 +15,9 @@ This is the supported source return grammar, not a claim that all native
 plan annotations or constructor-pattern returns have been lowered to it.
 Declaration currentness and physical native metadata remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

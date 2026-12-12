@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Functor.Basic
-import Mettapedia.OSLF.Framework.SelectedNativeTypeFoundationRefinement
-import Mettapedia.OSLF.Framework.SelectedNativeTypeFoundationTransport
+module
+
+public import Mathlib.CategoryTheory.Functor.Basic
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeFoundationRefinement
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeFoundationTransport
 
 /-!
 # Selected native-type foundation requests
@@ -19,6 +21,9 @@ change with vertical demand growth.  The residual is explicit, so a morphism
 cannot silently delete, reorder, or merge already allocated carrier and
 occurrence slots.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 
@@ -235,7 +240,7 @@ theorem reindex_append_square
 
 namespace FoundationRequestCanary
 
-private def sourceLanguage : LanguageDef :=
+def sourceLanguage : LanguageDef :=
   { name := "selected-native-request:two-sorts"
     types := [TypeDecl.plain "selected-native-request:A",
       TypeDecl.plain "selected-native-request:B"]
@@ -243,35 +248,35 @@ private def sourceLanguage : LanguageDef :=
     equations := []
     rewrites := [] }
 
-private def targetLanguage : LanguageDef :=
+def targetLanguage : LanguageDef :=
   { name := "selected-native-request:one-sort"
     types := [TypeDecl.plain "selected-native-request:Merged"]
     terms := []
     equations := []
     rewrites := [] }
 
-private theorem sourceLanguage_valid : sourceLanguage.validate = [] := by
+theorem sourceLanguage_valid : sourceLanguage.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
     simp [sourceLanguage, LanguageDef.typeNames, TypeDecl.plain]
 
-private theorem targetLanguage_valid : targetLanguage.validate = [] := by
+theorem targetLanguage_valid : targetLanguage.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorOnly <;>
     simp [targetLanguage, LanguageDef.typeNames, TypeDecl.plain]
 
-private def sourceDefinition : ValidatedLanguageDef :=
+def sourceDefinition : ValidatedLanguageDef :=
   ⟨sourceLanguage, sourceLanguage_valid⟩
 
-private def targetDefinition : ValidatedLanguageDef :=
+def targetDefinition : ValidatedLanguageDef :=
   ⟨targetLanguage, targetLanguage_valid⟩
 
-private def collapseSymbols : LanguageDefSymbolMap where
+def collapseSymbols : LanguageDefSymbolMap where
   sort := fun _ => "selected-native-request:Merged"
   constructor := _root_.id
   relation := _root_.id
   equation := _root_.id
   rewrite := _root_.id
 
-private def collapse : StructuralMorphism sourceDefinition targetDefinition where
+def collapse : StructuralMorphism sourceDefinition targetDefinition where
   symbols := collapseSymbols
   mapsTypes declaration membership := by
     change List.Mem declaration
@@ -290,10 +295,10 @@ private def collapse : StructuralMorphism sourceDefinition targetDefinition wher
   mapsRewrites declaration membership := by
     exact False.elim (List.not_mem_nil membership)
 
-private def source : FoundationRequest :=
+def source : FoundationRequest :=
   ⟨sourceDefinition, Demand.empty sourceDefinition⟩
 
-private def target : FoundationRequest :=
+def target : FoundationRequest :=
   ⟨targetDefinition, Demand.empty targetDefinition⟩
 
 /-- Every generation request has a transformation identity. -/

@@ -1,4 +1,6 @@
-import Mettapedia.FoundationalMeaning.Basic
+module
+
+public import Mettapedia.FoundationalMeaning.Basic
 
 /-!
 # The M-structure, autonomy and the situation
@@ -39,6 +41,8 @@ makes it impossible (`Controls.hidden_pedestrian_unsolvable`).
 The converse slogan, "meaning generation without autonomy is pointless", is a
 claim about what meaning is for, not an implication; it is not formalized.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.PresheafPredicateCartesianClosed
-import Mathlib.CategoryTheory.Limits.Yoneda
+module
+
+public import Mettapedia.GSLT.Topos.PresheafPredicateCartesianClosed
+public import Mathlib.CategoryTheory.Limits.Yoneda
 
 /-!
 # Canonical closed comparison of the Yoneda embedding
@@ -10,6 +12,8 @@ element bijection from base transposition, the fully faithful Yoneda map,
 the canonical product comparison and presheaf transposition. Thus the
 representing isomorphism is earned from the selected base closed structure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

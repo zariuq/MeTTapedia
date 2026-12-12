@@ -1,6 +1,8 @@
-import Mettapedia.Languages.C11.EffectiveTypes
-import Mettapedia.Languages.C11.IntegerMemory
-import Mettapedia.Languages.C11.Sequencing
+module
+
+public import Mettapedia.Languages.C11.EffectiveTypes
+public import Mettapedia.Languages.C11.IntegerMemory
+public import Mettapedia.Languages.C11.Sequencing
 
 /-!
 # Whole-object integer lvalues connected to byte storage
@@ -22,6 +24,8 @@ nonoverlapping object regions, subobjects, union overlaps, pointer provenance
 and character views of part of an object remains separate. The catalog is
 not an authentication of a C declaration or committed host memory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

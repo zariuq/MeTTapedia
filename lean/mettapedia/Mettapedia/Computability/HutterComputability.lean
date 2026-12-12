@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Computability.Partrec
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import Mathlib.Order.Filter.AtTopBot.Basic
 

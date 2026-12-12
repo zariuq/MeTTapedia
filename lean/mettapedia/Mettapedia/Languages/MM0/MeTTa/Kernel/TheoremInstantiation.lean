@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.MeTTa.Kernel.AdmissibleSubstitution
-import Mettapedia.Languages.MM0.MeTTa.Kernel.SubstitutionValues
-import Mettapedia.Languages.MM0.MeTTa.Kernel.ListSubstitution
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.AdmissibleSubstitution
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.SubstitutionValues
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.ListSubstitution
 
 /-!
 # Theorem instances computed by the retained MM0 source
@@ -9,6 +11,9 @@ Admissible arguments are substituted simultaneously into the declared premises
 and conclusion. A missing image refuses the instance. The source does not
 search for premises or select a different theorem declaration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -34,13 +39,13 @@ def instanceValue : Option TheoremInstance → Atom
   | none => .symbol "None"
   | some instantiation => .expression [.symbol "MM0:Instance", expressionsValue instantiation.hypotheses, Data.preterm instantiation.conclusion]
 
-private def equation : SpaceSemantics.Equation := (kernelSource.program.equations.take 158)[157]'(by decide +kernel)
+def equation : SpaceSemantics.Equation := (kernelSource.program.equations.take 158)[157]'(by decide +kernel)
 private def admissibleEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 81)[80]'(by decide)
 private def preparedEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 82)[81]'(by decide)
 private def hypothesesEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 83)[82]'(by decide)
 private def conclusionEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 84)[83]'(by decide)
 private def imageValue (values : List Preterm) : Atom := linkedValue (values.map Data.preterm)
-private def environment (terms : Atom) (context : Context) (declaration : TheoremDecl) (arguments : List Preterm) : Subst :=
+def environment (terms : Atom) (context : Context) (declaration : TheoremDecl) (arguments : List Preterm) : Subst :=
   [("arguments", expressionsValue arguments), ("valueInput", declarationValue declaration),
     ("context", Data.context context), ("table", terms)]
 private def admissibleEnvironment (answer : Bool) (hypotheses : List Preterm) (conclusion : Preterm) (arguments : List Preterm) : Subst :=

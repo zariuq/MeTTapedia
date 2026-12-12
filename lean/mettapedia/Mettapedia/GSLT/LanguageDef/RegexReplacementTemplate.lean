@@ -1,6 +1,9 @@
-import Mettapedia.Data.String.UnicodeDecimal
-import Mettapedia.GSLT.LanguageDef.RegexDecimalValues
-import Mettapedia.Computability.RegularLanguages.RegexTraceRendering
+module
+
+public import Mettapedia.Data.String.UnicodeDecimal
+public import Mettapedia.GSLT.LanguageDef.RegexDecimalValues
+public import Mettapedia.Computability.RegularLanguages.RegexTraceRendering
+import all Batteries.Data.Except
 
 /-!
 # Replacement templates as syntax and original-observation rendering
@@ -15,6 +18,9 @@ The lexical judgments do not invoke the decoder. The decoder's finite work
 parameter exposes unfinished work; its ordinary entry point derives enough
 work from the source length rather than imposing a default cutoff.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -751,7 +757,7 @@ theorem unicode_compile_iff (layout : Layout) (source : List Char) (operations :
 
 namespace Controls
 
-private def decimal : DecimalProvider
+def decimal : DecimalProvider
   | '0' | '０' => some ⟨0, by decide⟩
   | '1' | '١' | '１' => some ⟨1, by decide⟩
   | '2' | '٢' | '２' => some ⟨2, by decide⟩
@@ -779,7 +785,7 @@ theorem unfinished_decode_is_not_malformed :
     decodeAux decimal 0 "$1".toList = .incomplete ∧
     decode decimal "$1".toList = .complete [.reference (.index 1)] := by decide
 
-private def observed : Observation :=
+def observed : Observation :=
   ⟨⟨1, 2⟩, [some ⟨1, 2⟩, none, some ⟨1, 1⟩], []⟩
 
 theorem original_unicode_capture_and_unmatched_expansion :

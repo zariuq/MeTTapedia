@@ -5,8 +5,10 @@ LLM Context:
 - countWorld sums E w for worlds where predicate holds
 - totalMass is Finset.univ.sum (worldWeight p)
 -/
-import Mettapedia.PLN.Bridges.Languages.ProbLog.DistributionSemantics
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNNoisyOr
+module
+
+public import Mettapedia.PLN.Bridges.Languages.ProbLog.DistributionSemantics
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNNoisyOr
 
 /-!
 # Concrete Biological Instantiation of the ProbLog–WM Bridge
@@ -41,6 +43,8 @@ This connects the ProbLog distribution semantics (Layer 1) to the concrete
 biological model (Layer 2), with the empirical benchmark (Layer 3) consuming
 both via the paper.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Examples.PLN.BioHypothesisGeneration
 

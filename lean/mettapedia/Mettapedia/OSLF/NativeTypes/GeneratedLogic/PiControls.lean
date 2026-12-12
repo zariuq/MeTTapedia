@@ -1,6 +1,123 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiCanonicalForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+module
 
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiCanonicalForms
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiCanonicalForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.BackwardReach
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Certificates
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.ClosedExploration
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.ComputedNormalForm
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.TypedReadingDomain
+import all Mettapedia.OSLF.Framework.FiniteModelSearch
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalProjection
+import all Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecorationBinding
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Typed
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredSemantics
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredStepReflection
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.Blocks
+import all Mettapedia.Machines.LevinSearch
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.AlgebraCanonicalForms
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.BoundedMorphism
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateEquations
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Exploration
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Finite
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.HigherOrder
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Transfer
+import all Mettapedia.OSLF.Framework.FiniteModelContexts
+import all Mettapedia.OSLF.Framework.FiniteModelContextual
+import all Mettapedia.OSLF.Framework.HerbrandBridge
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaInstantiationObjects
+import all Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
+import all Mettapedia.OSLF.MeTTaIL.MatchReflection
+import all Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepTabled
+import all Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
+import all Mettapedia.GSLT.LanguageDef.Continued.ContinuationDecoration
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Coherence
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationCompleteness
+import all Mettapedia.GSLT.LanguageDef.StructuralPatternBindingNaturality
+import all Mettapedia.GSLT.LanguageDef.TypedBoundSubstitution
+import all Mettapedia.GSLT.LanguageDef.WellSortedClosing
+import all Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CarrierTyping
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Generated
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Invariance
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Semantics
+import all Mettapedia.OSLF.Framework.BackwardNarrowing
+import all Mettapedia.OSLF.Framework.FiniteModels
+import all Mettapedia.OSLF.Framework.GeneralCanonicalAgreement
+import all Mettapedia.OSLF.Framework.NativeBasis
+import all Mettapedia.OSLF.Framework.PredFiniteSufficient
+import all Mettapedia.OSLF.MeTTaIL.ContextSubstitution
+import all Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaInstantiationTyping
+import all Mettapedia.OSLF.MeTTaIL.MatchSpec
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStep
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplines
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepPresented
+import all Mettapedia.OSLF.MeTTaIL.ReflectionProfile
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+import all Mettapedia.OSLF.MeTTaIL.Substitution
+import all Mettapedia.GSLT.LanguageDef.BagNormalForm
+import all Mettapedia.GSLT.LanguageDef.BagNormalFormSection
+import all Mettapedia.GSLT.LanguageDef.CalculusLanguageDef.StructuralCategory
+import all Mettapedia.GSLT.LanguageDef.CollectionAlgebraTransport
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Formula
+import all Mettapedia.OSLF.Framework.BackwardSearch
+import all Mettapedia.OSLF.Framework.BackwardSearchPlans
+import all Mettapedia.OSLF.Framework.ImageFinite
+import all Mettapedia.OSLF.Framework.SubstitutabilityTheorem1
+import all Mettapedia.OSLF.Framework.TypeSynthesis
+import all Mettapedia.OSLF.MeTTaIL.CanonicalTyping
+import all Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
+import all Mettapedia.OSLF.MeTTaIL.DeclaredMatching
+import all Mettapedia.OSLF.MeTTaIL.Engine
+import all Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderRootComparison
+import all Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalCertificate
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaProjection
+import all Mettapedia.OSLF.MeTTaIL.Match
+import all Mettapedia.OSLF.MeTTaIL.PatternCode
+import all Mettapedia.OSLF.MeTTaIL.ReferenceMatching
+import all Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution
+import all Mettapedia.OSLF.MeTTaIL.ScopedPattern
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
+import all Mettapedia.GSLT.LanguageDef.CanonicalSection
+import all Mettapedia.GSLT.LanguageDef.CaptureDeclaredAgreement
+import all Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+import all Mettapedia.GSLT.LanguageDef.ContextSubstitution
+import all Mettapedia.GSLT.LanguageDef.ContextSupport
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+import all Mettapedia.OSLF.Framework.DerivedModalities
+import all Mettapedia.OSLF.Framework.DistinctionGraph
+import all Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+import all Mettapedia.OSLF.Framework.KSUnificationSketch
+import all Mettapedia.OSLF.Framework.RewriteSystem
+import all Mettapedia.OSLF.MeTTaIL.CanonicalMatching
+import all Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation
+import all Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProfile
+import all Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderTyping
+import all Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceAdjacencyTracking
+import all Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceArchiveCoverage
+import all Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalWork
+import all Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceModalReadouts
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseProjectionTotality
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
+import all Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineComparison
+import all Mettapedia.OSLF.MeTTaIL.LogicSemantics
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+import all Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
+import all Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+import all Mettapedia.GSLT.Core.BranchingTemporal
+import all Mettapedia.GSLT.LanguageDef.CaptureScope
+import all Mettapedia.GSLT.LanguageDef.EquationInvariant
+import all Mettapedia.GSLT.LanguageDef.EquationSemantics
 /-!
 # Controls: the parallel fragment of π through the front door, modulo its laws
 
@@ -21,6 +138,9 @@ names `a` and `b`, and a bound variable for a restricted name.
   (`two_messages_one_result`).
 - An input and an output on different channels do not communicate (`different_channels_stuck`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

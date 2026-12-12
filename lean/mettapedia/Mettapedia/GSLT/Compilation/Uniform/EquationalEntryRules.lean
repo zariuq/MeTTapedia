@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Uniform.StateRulesOnTheStep
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.StateRulesOnTheStep
 
 /-!
 # A single relational entry step with equation evidence
@@ -8,6 +10,9 @@ second asks the ordinary entry question at that representative. Both
 read the same world and scope. Neither receives the enclosing stack or
 publication history; those pass through the rule structurally.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -35,13 +40,13 @@ def request (tag : Nat) (p : Pending) : Expr :=
 def entered (tag : Nat) (p : Pending) (captured : Expr) : Expr :=
   packet tag [p.world, p.scope, p.stack, p.parents, p.emitted, captured]
 
-private def input (tag : Nat) : Tm := pattern tag ([0, 1, 2, 3, 4, 5, 6].map .var)
-private def output (tag : Nat) : Tm := pattern tag ([0, 1, 2, 3, 4, 8].map .var)
+def input (tag : Nat) : Tm := pattern tag ([0, 1, 2, 3, 4, 5, 6].map .var)
+def output (tag : Nat) : Tm := pattern tag ([0, 1, 2, 3, 4, 8].map .var)
 
-private def equality (name : Nat) : Condition Nat Tm :=
+def equality (name : Nat) : Condition Nat Tm :=
   { name := name, arguments := [.var 0, .var 1, .var 6], value := .var 7 }
 
-private def selection (name : Nat) : Condition Nat Tm :=
+def selection (name : Nat) : Condition Nat Tm :=
   { name := name, arguments := [.var 0, .var 1, .var 5, .var 7], value := .var 8 }
 
 def rule (requestTag enteredTag equivalentAt selectAt : Nat) : RuleWithCondition Nat Tm :=

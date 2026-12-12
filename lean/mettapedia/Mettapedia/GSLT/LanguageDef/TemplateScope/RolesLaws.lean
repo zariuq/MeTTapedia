@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Roles
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Roles
 
 /-!
 # Binding by role: the laws, once
@@ -25,6 +27,8 @@ signature that meets the stated conditions.
 The counterexamples showing that each condition is needed are in
 `TemplateScope.RolesLawsNecessity`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope.Roles
 

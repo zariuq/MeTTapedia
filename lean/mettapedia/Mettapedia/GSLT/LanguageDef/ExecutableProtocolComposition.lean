@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ExecutableProtocolSafety
+module
+
+public import Mettapedia.GSLT.LanguageDef.ExecutableProtocolSafety
 
 /-!
 # Explicit protocol continuations
@@ -15,6 +17,8 @@ resource-role spellings are not a handoff proof. Host conformance to the two
 boundary contracts remains explicit. Symbolic continuation admission carries
 the first stage's irreversible bit instead of restarting it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureExecution
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureExecution
+
+@[expose] public section
 
 /-! The public result operation reads the retained machine's observation.
 Faults remain faults, and a pending machine is never read as completed. -/
@@ -31,3 +36,5 @@ theorem result_returns (state : State) (prepared : Executable.Prepared)
 #print axioms result_returns
 
 end Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureExecution
+
+end

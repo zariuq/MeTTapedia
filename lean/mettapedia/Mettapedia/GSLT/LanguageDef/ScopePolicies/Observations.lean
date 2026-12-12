@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ScopePolicies.Core
+module
+
+public import Mettapedia.GSLT.LanguageDef.ScopePolicies.Core
 
 /-!
 # What the static equivalence of the core keeps of an observation
@@ -24,6 +26,8 @@ the identity model.  This module says what such a chain keeps.
 along a chain.  For results whose answer is not first-order (a lambda, a
 quotation, contextual code) nothing more than the count is proved here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.CognitiveArchitecture.ContinuingRevision
+module
+
+public import Mettapedia.CognitiveArchitecture.ContinuingRevision
 
 /-! # Sampling and decoding as separate Transform firings
 
@@ -7,6 +9,9 @@ later, after external signals change. Each completed decode agrees with the
 signal at sampling if the ticket was clear and no intervening process added
 a different sample under that ticket.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.CognitiveArchitecture.SampledObservation
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
@@ -49,14 +54,14 @@ theorem completed_readout {start sampled later done : Conf} {ticket actual recor
   exact Multiset.mem_add.mpr (Or.inr (by simp [decode]))
 
 namespace Controls
-private def lit : Conf := ⟨[],{(signal 1,0)}⟩
-private def sense : Selection Occ := ⟨[],[(signal 1,0)],[(sample 0 1,0)]⟩
-private def buffered := sense.result Prod.fst (capture 0 1) lit
-private def switchOff : RuleInstance Expr := ⟨[signal 1],[],[],[],[signal 0]⟩
-private def flipLamp : Selection Occ := ⟨[(signal 1,0)],[],[(signal 0,0)]⟩
-private def dark := flipLamp.result Prod.fst switchOff buffered
-private def publishReading : Selection Occ := ⟨[(sample 0 1,0)],[],[(report 0 1,0)]⟩
-private def finish := publishReading.result Prod.fst (decode id 0 1) dark
+def lit : Conf := ⟨[],{(signal 1,0)}⟩
+def sense : Selection Occ := ⟨[],[(signal 1,0)],[(sample 0 1,0)]⟩
+def buffered := sense.result Prod.fst (capture 0 1) lit
+def switchOff : RuleInstance Expr := ⟨[signal 1],[],[],[],[signal 0]⟩
+def flipLamp : Selection Occ := ⟨[(signal 1,0)],[],[(signal 0,0)]⟩
+def dark := flipLamp.result Prod.fst switchOff buffered
+def publishReading : Selection Occ := ⟨[(sample 0 1,0)],[],[(report 0 1,0)]⟩
+def finish := publishReading.result Prod.fst (decode id 0 1) dark
 
 /-- All three steps fire on one actual store. Reading the now-dark lamp at
 decode time would give a different answer. -/

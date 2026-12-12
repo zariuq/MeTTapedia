@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.LexicalFresh
-import Mettapedia.GSLT.LanguageDef.TemplateScope.QuotedBinders
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.LexicalFresh
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.QuotedBinders
 
 /-!
 # Pattern quotations
@@ -11,6 +13,8 @@ position, and one map sends the slot model's name to the identity model's
 name. Sealing binds every parameter, so the free names of a sealed pattern
 quotation are its holes.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeProperties
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeProperties
 
 /-!
 # Raw wrapping preservation
@@ -8,6 +10,9 @@ grammar.  Lifting, COMM substitution, structural normalization, and component
 reassembly preserve that grammar.  In particular, substitution opens only a
 matched bound `drop`; quoted and free drops remain wrapped syntax.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

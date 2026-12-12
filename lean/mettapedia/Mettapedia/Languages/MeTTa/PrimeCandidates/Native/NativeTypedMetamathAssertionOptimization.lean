@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeTypedOptimizationImplementationModel
-import Mettapedia.Languages.Metamath.InferenceGeneratedProvesReceipt
-import Mettapedia.Languages.Metamath.InferencePreparedAssertionCompilation
-import Mettapedia.Languages.Metamath.InferencePreparedAssertionStepReceipt
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeTypedOptimizationImplementationModel
+public import Mettapedia.Languages.Metamath.InferenceGeneratedProvesReceipt
+public import Mettapedia.Languages.Metamath.InferencePreparedAssertionCompilation
+public import Mettapedia.Languages.Metamath.InferencePreparedAssertionStepReceipt
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 
@@ -42,7 +46,7 @@ abbrev spec :=
 abbrev source (projection : PrefixProjection) (queries : List String) :=
   assertionRecordSource projection queries
 
-private theorem recognitionSucceeded
+protected theorem recognitionSucceeded
     (projection : PrefixProjection) (queries : List String)
     (valid : prefixProjectionValid projection = true) :
     (SingleValuedDispatch.recognize (source projection queries)).isSome =
@@ -52,6 +56,7 @@ private theorem recognitionSucceeded
     simp_all [source, assertionRecordSource,
       assertionIndexShape_recognized,
       assertionRecordKeys_allDistinct projection valid]
+open Mettapedia.Languages.MeTTa.PrimeCandidates.NativeTypedMetamathAssertionOptimization (recognitionSucceeded)
 
 /-- The common optimization witness is computed by the common recognizer from
 the exact projected assertion table. -/

@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPreparedReturn
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDispatchDeopt
+module
 
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPreparedReturn
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPreparedReturn
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDispatchDeopt
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEDispatchDeopt
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEExpressionBoundary
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReturns
 /-!
 # Matched-only admission at the reached HE invocation
 
@@ -21,6 +26,9 @@ the existing per-call deoptimization theorem. Native compilation, complete
 source-query coverage and static return-classifier soundness remain separate.
 The finite evaluator's exhausted approximation is not a proof of source absence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

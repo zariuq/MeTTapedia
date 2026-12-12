@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ErrorCoordinateResidualSemantics
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ErrorCoordinateResidualSemantics
 
 /-!
 # Predictive credit at a carrier decision-state interface
@@ -18,6 +20,9 @@ adapter-only scope has an identically zero carrier coordinate and cannot equal
 a full credit whose carrier coordinate is nonzero.  A decision-only cut is
 also insufficient when the task has a nonzero direct memory bypass.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

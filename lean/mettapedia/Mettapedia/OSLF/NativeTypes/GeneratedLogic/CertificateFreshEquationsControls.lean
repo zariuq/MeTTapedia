@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateFreshEquations
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateFreshEquations
 
 /-!
 # Controls: a certificate for the η-law
@@ -18,6 +20,9 @@ term is its expansion, and an abstraction is contracted when it is the expansion
   (`self_application_apart`), the syntax theory included.
 - **A model that breaks η is refused** (`identity_refused`): with `Lam` read as the identity, the check fails.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

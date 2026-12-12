@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformPresentation
-import Mettapedia.Data.List.EraseDups
-import Mettapedia.OSLF.MeTTaIL.DecimalNames
-import Mettapedia.OSLF.Framework.GeneratedHypercube
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformPresentation
+public import Mettapedia.Data.List.EraseDups
+public import Mettapedia.OSLF.MeTTaIL.DecimalNames
+public import Mettapedia.OSLF.Framework.GeneratedHypercube
 
 /-!
 # The generated slot family, at every arity
@@ -18,6 +20,9 @@ one; the generated variable names have to be distinguishable, which is decimal
 printing being injective; and the deduplication the generator applies has to be
 shown to remove exactly the channel names the receiver repeats.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualPredicateRefinementDisplayPreservation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.RefinementContextualRefinementControls
+module
+
+public import Mettapedia.TypeTheory.ContextualPredicateRefinementDisplayPreservation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.RefinementContextualRefinementControls
 
 /-!
 # Retained values and erased base readings of actual refined displays
@@ -9,6 +11,9 @@ same refinement guard. Their complete display arrows and their forgotten
 ambient display arrows remain distinct. Their base projections coincide,
 showing why the base context alone cannot replace the retained data reading.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.CollectionRepresentation
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.CollectionRepresentation
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
 /-! # Renaming preserves collection representation selection
 
 The actual declaration pass commutes with the existing grammar-row action
@@ -7,6 +9,9 @@ when constructor names are renamed injectively. Sort maps need not be
 injective for this particular representation-selection law. A map that
 identifies constructor names has a separate obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource

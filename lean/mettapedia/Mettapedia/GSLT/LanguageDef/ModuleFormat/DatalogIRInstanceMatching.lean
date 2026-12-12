@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClauseDictionary
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorMatchInstance
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderScopedInstance
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClauseDictionary
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorMatchInstance
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderScopedInstance
 
 /-! Compiled atom instances admit real relational and scoped matches.
 Fixed-vector tuples use ordered matching and retain repeated-variable constraints. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofHeapLookupReservedFaultAdvanceCanary
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofHeapLookupReservedFaultAdvanceCanary
+import Std.Data.String.ToNat
+import all Init.Data.Repr
+import all Init.Data.String.Basic
 
 /-!
 # Anti-stall regression with a reserved heap successor
@@ -6,6 +11,9 @@ import Mettapedia.Languages.Metamath.MM2CompressedProofHeapLookupReservedFaultAd
 An extra successor edge beyond the live frontier does not suppress the
 scheduled frontier fault or permit the lookup to cross that frontier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

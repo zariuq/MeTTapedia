@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.TypingSourceViews
-import Mettapedia.Logic.LP.PrivateVariableRenaming
-import Mettapedia.Logic.LP.StructuralTestRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.TypingSourceViews
+public import Mettapedia.Logic.LP.PrivateVariableRenaming
+public import Mettapedia.Logic.LP.StructuralTestRenaming
 
 /-!
 # Fresh instances of numbered typing declarations
@@ -15,6 +17,8 @@ caller equations are added. This models the fresh variable table used by
 SWI's `varnumbers/2`; it does not verify the Prolog heap allocator, attributed
 variables, or the encoding of arbitrary source objects into numbered rows.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

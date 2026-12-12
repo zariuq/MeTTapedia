@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FixedRuleReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.FixedRuleReflection
 
 /-! # Self-modifying runs and their selected code occurrences
 The repository, allowed read sites, regular redex policy and write grants
@@ -6,6 +8,9 @@ can all depend on the *current* data state. The trace records the clause as
 read on entry and its address, including when its own firing edits it.
 Forgetting those labels gives exactly the dynamic displayed-program steps;
 the converse does not confer any privilege on an unselected occurrence. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RuleHistory
 open RuleDomains RuleData LiveRuleDispatch RulePositions Publication
 variable {Obj O C : Type} [DecidableEq C] [DecidableEq O] {H : Obj → Obj → Type} {E : Extensions H}

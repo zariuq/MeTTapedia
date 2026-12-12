@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.Syntax.Closed
-import Mettapedia.Logic.HOL.IntuitionisticWorld
-import Mettapedia.Logic.HOL.WorldEquality
+module
+
+public import Mettapedia.Logic.HOL.Syntax.Closed
+public import Mettapedia.Logic.HOL.IntuitionisticWorld
+public import Mettapedia.Logic.HOL.WorldEquality
 
 /-!
 # Substitutional Kripke-Henkin semantics
@@ -11,6 +13,8 @@ theories: a model supplies worlds, a preorder, monotone atomic and equality
 valuation, syntactic equality congruence/extensionality laws, and a forcing
 relation satisfying the substitutional Kripke clauses.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

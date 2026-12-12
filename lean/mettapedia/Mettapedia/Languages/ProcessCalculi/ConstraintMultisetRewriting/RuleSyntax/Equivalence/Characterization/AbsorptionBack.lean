@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.AbsorptionMoves
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.AbsorptionMoves
 
 /-!
 # Backward: a firing at one more row `5` is answered without it
@@ -11,6 +13,8 @@ keeps `d`, the answer also makes one row `5` at an identity absent from everythi
 results are statically equivalent: equal when `d` is taken, and equal up to exchanging the made row
 with `d` when it is kept.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -84,7 +88,8 @@ theorem terms_dropRow (r : Rule Tm) (T Rd : List ℕ) (d : ℕ) {extra : List (T
 /-- The answering firing. -/
 def dropFiring {a : State Tm ℕ} {d : ℕ} (g : Firing ℕ E everyRule (fiveMore a d).frame)
     (extra : List (Term atoms)) (ms : List ℕ) : Firing ℕ E everyRule a.frame :=
-  ⟨dropRow g.rule g.selection.taken g.selection.read d extra, Set.mem_univ _, g.ext, g.opening,
+  ⟨dropRow g.rule g.selection.taken g.selection.read d extra, Program.ofSetOccurrence (Set.mem_univ _),
+    g.ext, g.opening,
     ⟨(keepAway (g.rule.body.take.zip g.selection.taken) d).map Prod.snd,
       (keepAway (g.rule.body.read.zip g.selection.read) d).map Prod.snd, g.selection.made ++ ms⟩, []⟩
 

@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Bridges.GSLT.EvidenceWeightedScheduler
-import Mettapedia.PLN.Bridges.GSLT.InferenceControl
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
+module
+
+public import Mettapedia.PLN.Bridges.GSLT.EvidenceWeightedScheduler
+public import Mettapedia.PLN.Bridges.GSLT.InferenceControl
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
 
 /-!
 # PLN evidence readouts and cost-sensitive choice
@@ -20,6 +22,9 @@ becomes observable against an independently weighted alternative.  Finally, a
 cost-sensitive policy may combine propensity and predicted cost while the
 existing `Guidance` carrier retains both inputs separately.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.GSLT.EvidenceCostReadout
 

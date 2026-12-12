@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13LockedCoreLabCanaries
+module
+
+public import Mettapedia.Computability.PNP.PNPv13LockedCoreLabCanaries
 
 /-!
 # Regression checks for PNP v13 locked-core lab canaries
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.PNPv13LockedCoreLabCanaries
 Regression anchors for the finite locked-core ambiguity search and the
 public-message invariant repair surface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PNPv13LockedCoreLabCanariesRegression
 

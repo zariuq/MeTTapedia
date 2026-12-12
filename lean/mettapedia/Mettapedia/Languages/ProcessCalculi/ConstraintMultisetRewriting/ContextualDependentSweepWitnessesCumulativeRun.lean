@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesCumulative
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesCumulative
 
 /-!
 # Stuck stores where a local of a smaller universe is passed to an unknown declared at a larger one: the runs
@@ -16,6 +18,9 @@ no kernel statement of it is made.
 * `cross_two_answers`: `crossStore` is in the fragment, and two substitutions that send `Y` to different codes
   both solve it (`cross_answers_differ`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

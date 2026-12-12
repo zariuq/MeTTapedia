@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ContiguousSliceCompilation
-import Mettapedia.GSLT.LanguageDef.ReusableSlotBufferCompilation
-import Mettapedia.Languages.Metamath.InferenceAssertionFusedCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContiguousSliceCompilation
+public import Mettapedia.GSLT.LanguageDef.ReusableSlotBufferCompilation
+public import Mettapedia.Languages.Metamath.InferenceAssertionFusedCompilation
 
 /-!
 # Slice and region compilation for Metamath assertion substitution
@@ -17,6 +19,8 @@ complete value observation.  Persistent handles instead retain their
 immutable owner.  Thus allocation freedom and lifetime safety are consequences
 of separate representation and region laws, not assumptions about an arena.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceAssertionSliceCompilation
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.OpenTheory.Definitions
+module
+
+public import Mettapedia.Languages.OpenTheory.Definitions
 
 /-!
 # Nominal source evidence at the OpenTheory article boundary
@@ -8,6 +10,8 @@ pinned definition mechanisms store nominal source terms inside symbol
 provenance.  This module states the resulting information boundary without
 choosing a complete article-object representation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.OpenTheory
 

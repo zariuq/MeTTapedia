@@ -1,4 +1,6 @@
-import Mettapedia.Computability.WordTemplateMachine
+module
+
+public import Mettapedia.Computability.WordTemplateMachine
 
 /-!
 # Executed finite-alphabet word homomorphisms
@@ -8,6 +10,8 @@ position live in finite registers and labels; input and accumulated output
 remain on stacks. Every emitted symbol and the final reversal are charged.
 Empty images delete symbols, and arbitrary finite images retain their order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -44,7 +48,7 @@ inductive Phase (limit : Nat) where
 
 abbrev State := Option A × Option B
 
-private def selected (images : A → List B) (index : Nat) (state : State (A := A) (B := B)) : Option B :=
+def selected (images : A → List B) (index : Nat) (state : State (A := A) (B := B)) : Option B :=
   (state.1.map fun symbol => (images symbol)[index]?).join
 
 /-- The finite transition table operates directly on symbols and counters.
@@ -132,7 +136,7 @@ theorem reverse_nil (images : A → List B) (state : State (A := A) (B := B))
   simp [FinTM2.step, machine, program, config, Turing.TM2.step, Turing.TM2.stepAux]
 
 omit [Fintype B] [Inhabited B] in
-private theorem suffix_index (images : A → List B) (symbol : A) (preceding rest : List B)
+theorem suffix_index (images : A → List B) (symbol : A) (preceding rest : List B)
     (layout : images symbol = preceding ++ rest) : preceding.length < capacity images + 1 := by
   have bound := image_length_le images symbol
   rw [layout, List.length_append] at bound
@@ -209,14 +213,14 @@ def reverse_run (images : A → List B) (output result : List B)
     simpa [List.reverse_cons, List.append_assoc, Nat.add_assoc] using
       EvalsToInTime.trans _ 1 (tail.length + 1) _ _ _ first (ih (head :: result) (state.1, some head))
 
-private theorem init_eq (images : A → List B) (word : List A) :
+theorem init_eq (images : A → List B) (word : List A) :
     initList (machine images) word = config images (some .read) (none, none) word [] [] := by
   simp only [initList, machine, config]
   congr 1
   funext stack
   cases stack <;> simp
 
-private theorem halt_eq (images : A → List B) (word : List B) :
+theorem halt_eq (images : A → List B) (word : List B) :
     haltList (machine images) word = config images none (none, none) [] [] word := by
   simp only [haltList, machine, config]
   congr 1

@@ -1,4 +1,8 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Models
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Models
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

@@ -1,6 +1,36 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplaySupportedIdentityCoherence
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplaySupportedApplicationIdentity
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplaySupportedLambdaControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplaySupportedIdentityCoherence
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplaySupportedApplicationIdentity
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplaySupportedLambdaControls
+
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplaySupportedIdentityCoherence
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplaySupportedIdentityCoherence
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplaySupportedApplicationIdentity
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplaySupportedApplicationIdentity
+public meta import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplaySupportedLambdaControls
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplaySupportedLambdaControls
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Checked identity proofs after computed pair projection and application
@@ -32,13 +62,14 @@ open ZFSetReplaySupportedLambdaControls
 
 universe u
 
-private abbrev one : Tower.Head := .sort (.succ Tower.zero)
-private abbrev two : Tower.Head := .sort (.succ (.succ Tower.zero))
+protected abbrev one : Tower.Head := .sort (.succ Tower.zero)
+open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.ZFSetReplaySupportedIdentityControls (one)
+abbrev two : Tower.Head := .sort (.succ (.succ Tower.zero))
 private abbrev upperLevel : Tower.Head :=
   .sort (.max (.succ (.succ Tower.zero)) (.succ (.succ Tower.zero)))
 private abbrev aboveUpperLevel : Tower.Head :=
   .sort (.succ (.max (.succ (.succ Tower.zero)) (.succ (.succ Tower.zero))))
-private abbrev Replay (n : Nat) := Code Tower.Head NoConversion n
+abbrev Replay (n : Nat) := Code Tower.Head NoConversion n
 
 def wrappedArgumentCode : Replay 1 := .cumul one computedArgumentCode
 def structuralIdentity : Tower.Tm 1 :=
@@ -135,3 +166,5 @@ theorem checked_nonstructural_application_proof_member
 #print axioms checked_nonstructural_application_proof_member
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.ZFSetReplaySupportedIdentityControls
+
+end

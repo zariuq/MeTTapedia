@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.OpenSortChecking
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
-import Mettapedia.GSLT.LanguageDef.CostRegionTree
+module
+
+public import Mettapedia.GSLT.Compilation.OpenSortChecking
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+public import Mettapedia.GSLT.LanguageDef.CostRegionTree
 
 /-! # Expected sorts and the context of a type query
 
@@ -9,6 +11,8 @@ expected sort directly. The emitted unification relation existentially
 extends the bound context and chooses a free context. Compare the two
 algorithms at the same quantifiers.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Compilation.SortCheckingPolicies
 
@@ -22,10 +26,11 @@ open Mettapedia.GSLT.Compilation.RootRewritesOnTheStep (encode)
 theorem compiled_iff_expected_sort {language : LanguageDef} {R} {program}
     (typed : TypedProgram language R program) (bound : List TypeExpr) (p : Pattern) (T : TypeExpr)
     (object : isObjectPattern p = true) :
-    Derives R program typedRelation (.app (contextRow bound) (.app (encode p) (typeRow T))) (.sym 0) ↔
+    Derives R program typedRelation (.app (contextRow bound) (.app (encode p.eraseBinderMetadata) (typeRow T)))
+        (.sym 0) ↔
       ∃ (free : FreeTypeContext) (extra : List TypeExpr),
         checkHasType language free (bound ++ extra) p T = true := by
-  rw [typed_iff typed]
+  rw [typed_eraseBinderMetadata_iff typed]
   exact exists_congr fun _ => exists_congr fun _ => (checkHasType_eq_true_iff object).symm
 
 /-- With no free names to infer and every bound index resolved at its site,
@@ -36,7 +41,8 @@ theorem direct_iff_compiled {language : LanguageDef} {R} {program}
     (p : Pattern) (T : TypeExpr) (object : isObjectPattern p = true)
     (scopeSafe : p.isWellScopedAt bound.length = true) (noFree : p.freeFvarNames = []) :
     checkHasType language free bound p T = true ↔
-      Derives R program typedRelation (.app (contextRow bound) (.app (encode p) (typeRow T))) (.sym 0) := by
+      Derives R program typedRelation (.app (contextRow bound) (.app (encode p.eraseBinderMetadata) (typeRow T)))
+        (.sym 0) := by
   rw [compiled_iff_expected_sort typed bound p T object]
   constructor
   · intro checked
@@ -67,7 +73,8 @@ theorem directAnswer?_correct {language : LanguageDef} {R} {program} (typed : Ty
     {strategy free bound p T decision}
     (settled : directAnswer? strategy language free bound p T = some decision) :
     decision = true ↔
-      Derives R program typedRelation (.app (contextRow bound) (.app (encode p) (typeRow T))) (.sym 0) := by
+      Derives R program typedRelation (.app (contextRow bound) (.app (encode p.eraseBinderMetadata) (typeRow T)))
+        (.sym 0) := by
   cases strategy with
   | unify => cases settled
   | checkOpen =>

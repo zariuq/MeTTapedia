@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentWorklistRounds
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentWorklistRounds
 
 /-!
 # The fragment round: every rule of the dependent solver in one round
@@ -15,6 +17,9 @@ stores on which, from some budget on, it is not stuck and keeps its residual sto
 (`fragmentSettled`). Decisiveness at one joint budget on such a class follows from
 `Settled.decided`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

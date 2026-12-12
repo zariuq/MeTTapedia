@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERetainedNativeShortcut
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERetainedNativeBoundaryControls
-import Mettapedia.Languages.MeTTa.HE.CompletedNativeShortcutControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERetainedNativeShortcut
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERetainedNativeBoundaryControls
+public import Mettapedia.Languages.MeTTa.HE.CompletedNativeShortcutControls
 
 /-! # The checked native shortcut composed with its actual retained protocol -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

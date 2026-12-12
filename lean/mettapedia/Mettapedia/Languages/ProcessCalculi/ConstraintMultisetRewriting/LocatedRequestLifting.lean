@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedRequest
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedRequest
 
 /-!
 # Reverse physical lifting of ordinary request firings
@@ -11,6 +13,8 @@ payload resemblance never supplies a location premise.
 This converse is deliberately restricted to equality checks. Absence and
 count need their own region-sensitive observation correspondence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualPredicateValueSubstitution
-import Mettapedia.TypeTheory.ContextualComprehensionMorphism
-import Mettapedia.GSLT.Core.ContextualTypeReindexingCoherence
+module
+
+public import Mettapedia.TypeTheory.ContextualPredicateValueSubstitution
+public import Mettapedia.TypeTheory.ContextualComprehensionMorphism
+public import Mettapedia.GSLT.Core.ContextualTypeReindexingCoherence
 
 /-!
 # Actual displays of retained refinements
@@ -11,6 +13,9 @@ earned from the local forgetting law and the actual cartesian composition
 comparison. Refinement eta then proves monicity. This result does not assume
 that all predicates are context subobjects or supply monicity as a capability.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

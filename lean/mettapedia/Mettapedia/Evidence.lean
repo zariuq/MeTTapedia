@@ -1,6 +1,8 @@
-import Mettapedia.Evidence.SourceScope
-import Mettapedia.Evidence.SourceScoped
-import Mettapedia.Evidence.TwoLanguage
+module
+
+public import Mettapedia.Evidence.SourceScope
+public import Mettapedia.Evidence.SourceScoped
+public import Mettapedia.Evidence.TwoLanguage
 
 /-!
 # Evidence

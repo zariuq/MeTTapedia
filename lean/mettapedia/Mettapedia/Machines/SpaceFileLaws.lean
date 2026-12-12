@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # A space file's laws: reading back gives the same bag, and lookups agree
@@ -20,6 +22,8 @@ must answer as the facts it was made from do:
 Facts are lists of symbols (natural numbers); a fact with no fields has no
 first column and no lookup selects it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

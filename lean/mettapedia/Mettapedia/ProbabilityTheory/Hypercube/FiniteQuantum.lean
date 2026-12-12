@@ -1,7 +1,9 @@
-import Mettapedia.ProbabilityTheory.QuantumProbability.Basic
-import Mettapedia.InformationTheory.FiniteProbability
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Permutation
+module
+
+public import Mettapedia.ProbabilityTheory.QuantumProbability.Basic
+public import Mettapedia.InformationTheory.FiniteProbability
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Permutation
 
 /-!
 # Classical observations of finite quantum channels
@@ -10,6 +12,8 @@ The Born observation in a fixed basis sends a density matrix to a probability
 vector. A channel induces a classical transition on that vector precisely
 when its adjoint preserves the diagonal effects of the chosen basis.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.QuantumProbability
 

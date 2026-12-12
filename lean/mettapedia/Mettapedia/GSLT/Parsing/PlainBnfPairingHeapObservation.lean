@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.Parsing.PlainBnfSourceRank
-import Mettapedia.GSLT.Parsing.PlainBnfDependencyWorklist
-import Mathlib.Data.Multiset.Basic
+module
+
+import all Batteries.Data.PairingHeap
+public import Mettapedia.GSLT.Parsing.PlainBnfSourceRank
+public import Mettapedia.GSLT.Parsing.PlainBnfDependencyWorklist
+public import Mathlib.Data.Multiset.Basic
 
 /-!
 # Exact observations of the existing pairing heap
@@ -12,6 +15,8 @@ boundary, after the stronger multiset laws have been established.
 
 Source execution and the whole dependency scheduler are separate bridges.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfPairingHeapObservation
 

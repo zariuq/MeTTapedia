@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.NaturalRepresentations
-import Mettapedia.OSLF.NativeTypes.Instances.Natural.Representation
+module
+
+public import Mettapedia.TypeTheory.NaturalRepresentations
+public import Mettapedia.OSLF.NativeTypes.Instances.Natural.Representation
 
 /-!
 # Executable observations of material and surreal naturals
@@ -12,6 +14,9 @@ The incoming modality also detects the boundary between the natural surreal
 image and the full surreal carrier: natural zero has no predecessor, while
 full surreal zero has predecessor minus one under the same addition operation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

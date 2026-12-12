@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Resumption
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTa
-import Mathlib.Data.List.Chain
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Resumption
+import all Mettapedia.Languages.MeTTa.PeTTa.Resumption
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTa
+import all Mettapedia.Languages.MeTTa.SpaceTheory.PeTTa
+public import Mathlib.Data.List.Chain
 
 /-!
 # Finite evidence for original PeTTa configurations and execution
@@ -25,6 +29,9 @@ This is an executable-model evidence layer. Parser/native implementation
 refinement, a whole Prime dialect adapter and executed resource bounds are
 separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -445,7 +452,7 @@ theorem advanceSupported_split (program : Program) (first second : Nat)
 
 deriving instance DecidableEq for Target
 mutual
-private def controlDecEq : (first second : Control) → Decidable (first = second)
+def controlDecEq : (first second : Control) → Decidable (first = second)
   | .evaluate bindings expression, .evaluate otherBindings otherExpression =>
       if same : bindings = otherBindings ∧ expression = otherExpression then
         isTrue (by obtain ⟨rfl, rfl⟩ := same; rfl)
@@ -491,7 +498,7 @@ private def controlDecEq : (first second : Control) → Decidable (first = secon
   | .fault _, .returned _ => isFalse (by intro equal; cases equal)
 termination_by first _ => sizeOf first
 
-private def controlsDecEq : (first second : List Control) → Decidable (first = second)
+def controlsDecEq : (first second : List Control) → Decidable (first = second)
   | [], [] => isTrue rfl
   | [], _ :: _ | _ :: _, [] => isFalse (by intro equal; cases equal)
   | first :: rest, second :: others =>

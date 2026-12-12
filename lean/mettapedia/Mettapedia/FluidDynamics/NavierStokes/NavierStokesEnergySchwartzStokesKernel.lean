@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzSolutionObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzSolutionObstruction
 
 /-!
 # Slice-Schwartz Stokes-Flow Kernel
@@ -13,6 +15,8 @@ non-recurrence consequences of the universal energy identity.
 This is a reusable constraint packet for future canary searches.  It does not
 construct a positive-viscosity nonzero slice-Schwartz solution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

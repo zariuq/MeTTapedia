@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.BackwardNarrowing
-import Mettapedia.OSLF.Framework.PredFiniteSufficient
-import Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
-import Mettapedia.OSLF.Framework.GeneralCanonicalAgreement
+module
+
+public import Mettapedia.OSLF.Framework.BackwardNarrowing
+public import Mettapedia.OSLF.Framework.PredFiniteSufficient
+public import Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
+public import Mettapedia.OSLF.Framework.GeneralCanonicalAgreement
 
 /-!
 # First-order MeTTaIL patterns as Herbrand terms
@@ -18,6 +20,9 @@ Herbrand universe whose function symbols are constructor labels with their ariti
 
 These are the facts the step correspondence of `HerbrandSteps` uses.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

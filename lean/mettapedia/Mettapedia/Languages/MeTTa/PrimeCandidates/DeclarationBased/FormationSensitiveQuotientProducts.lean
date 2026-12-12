@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveQuotientComprehensionSyntax
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeQuotientCwfControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveQuotientComprehensionSyntax
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeQuotientCwfControls
 
 /-!
 # Actual native products and sums in the formed conversion CwF
@@ -16,6 +18,9 @@ This constructs product and sum structure in this particular syntactic CwF.
 It does not assert a full native interpretation, a semantic eta principle,
 normalization, equality reflection, K/UIP or a selected host.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

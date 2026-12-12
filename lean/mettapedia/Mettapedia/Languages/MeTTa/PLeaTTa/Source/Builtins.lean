@@ -18,7 +18,11 @@ Main exports: Builtins.toInt?, Builtins.toBool?, Builtins.toFloat?, Builtins.int
   Builtins.minMaxAtom, Builtins.indexAtom, Builtins.table
 Open obligations: none
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Grounding
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Grounding
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.Source
 

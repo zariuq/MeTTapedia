@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ExecutableProtocolComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.ExecutableProtocolComposition
 
 /-!
 # Bounded protocol iteration
@@ -13,6 +15,8 @@ nonvolatile uint64_t in generated C; its abstract observation has the same
 range. Native hook truth, physical ownership and compiler fidelity are separate
 implementation obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

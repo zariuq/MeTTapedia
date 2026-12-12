@@ -1,18 +1,20 @@
-import Mettapedia.GSLT.Core.GSLT
-import Mettapedia.GSLT.Core.GSLTConstructions
-import Mettapedia.GSLT.Core.InteractionEvent
-import Mettapedia.GSLT.Core.InteractionComposition
-import Mettapedia.GSLT.Causality.Trace
-import Mettapedia.GSLT.Dynamics.CostExactness
-import Mettapedia.GSLT.LanguageDef.Cost.Elaboration.ReplayKey
-import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.Group.Int.Defs
-import Mathlib.Algebra.Order.Group.Multiset
-import Mathlib.CategoryTheory.Category.Basic
-import Mathlib.CategoryTheory.Functor.Basic
-import Mathlib.Data.Multiset.AddSub
-import Mathlib.Data.Multiset.Basic
-import Mathlib.Data.Multiset.ZeroCons
+module
+
+public import Mettapedia.GSLT.Core.GSLT
+public import Mettapedia.GSLT.Core.GSLTConstructions
+public import Mettapedia.GSLT.Core.InteractionEvent
+public import Mettapedia.GSLT.Core.InteractionComposition
+public import Mettapedia.GSLT.Causality.Trace
+public import Mettapedia.GSLT.Dynamics.CostExactness
+public import Mettapedia.GSLT.LanguageDef.Cost.Elaboration.ReplayKey
+public import Mathlib.Algebra.Group.Defs
+public import Mathlib.Algebra.Group.Int.Defs
+public import Mathlib.Algebra.Order.Group.Multiset
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mathlib.CategoryTheory.Functor.Basic
+public import Mathlib.Data.Multiset.AddSub
+public import Mathlib.Data.Multiset.Basic
+public import Mathlib.Data.Multiset.ZeroCons
 
 /-!
 # Occurrence paths, zoom licence, independence tiles, writer cover
@@ -34,6 +36,8 @@ Prime zoom is a lattice of erasures on one GSLT, not two evaluators.
 
 No LanguageDef, no stored `(term, history)` GSLT, no runtime guard.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

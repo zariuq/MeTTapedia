@@ -1,4 +1,7 @@
-import Mathlib.Data.List.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
 
 /-! The mailbox component of the local Core Erlang machine. The scanned
 prefix and incoming rear are stored in reverse order. Delivery is constant
@@ -10,6 +13,8 @@ This module does not define the complete process scheduler or Core Erlang
 evaluation. In particular, an empty unread suffix is a local wait condition,
 not a proof that the whole configuration is blocked. -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.Erlang
@@ -18,7 +23,8 @@ structure Mailbox (α : Type*) where
   savedRev : List α := []
   front : List α := []
   rearRev : List α := []
-  deriving Repr, DecidableEq, BEq
+derive_exposed_repr _root_.Mettapedia.Languages.Erlang.Mailbox
+deriving instance DecidableEq, BEq for _root_.Mettapedia.Languages.Erlang.Mailbox
 
 namespace Mailbox
 

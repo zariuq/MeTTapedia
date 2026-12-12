@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.Compression.FramedTree
+module
+
+public import Mettapedia.Algorithms.Compression.FramedTree
 
 /-!
 # Compact record DAGs and their memoized interpretation
@@ -13,6 +15,8 @@ as such an algebra.
 Exact structural interning is an implementation optimization checked separately.
 Neither numeric ids nor decoded records confer runtime handle authority.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.Compression.CompactDag
 

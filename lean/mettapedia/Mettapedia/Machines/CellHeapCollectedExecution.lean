@@ -1,5 +1,7 @@
-import Mettapedia.Machines.CellHeapPackedCheckpoints
-import Mettapedia.Machines.CellHeapReportedExecution
+module
+
+public import Mettapedia.Machines.CellHeapPackedCheckpoints
+public import Mettapedia.Machines.CellHeapReportedExecution
 
 /-!
 # Executing after collection, including saved-only aliases
@@ -10,6 +12,8 @@ relocated, including its saved environments. The example makes the old
 middle alias disappear from the current graph by compression; its saved
 payload is the only reason that its address must be kept.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

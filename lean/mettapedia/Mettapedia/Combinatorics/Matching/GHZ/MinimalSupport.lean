@@ -1,10 +1,12 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.GHZ.Configurations
-import Mettapedia.Combinatorics.Matching.GHZ.Degenerate
-import Mettapedia.Combinatorics.Matching.GHZ.StarStructure
-import Mettapedia.Combinatorics.Matching.GHZ.LiveDegree
-import Mettapedia.Combinatorics.Matching.GHZ.CycleCoordinates
-import Mettapedia.Combinatorics.Matching.GHZ.Separation
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.GHZ.Configurations
+public import Mettapedia.Combinatorics.Matching.GHZ.Degenerate
+public import Mettapedia.Combinatorics.Matching.GHZ.StarStructure
+public import Mettapedia.Combinatorics.Matching.GHZ.LiveDegree
+public import Mettapedia.Combinatorics.Matching.GHZ.CycleCoordinates
+public import Mettapedia.Combinatorics.Matching.GHZ.Separation
 
 /-!
 # Minimal-support GHZ systems
@@ -18,6 +20,8 @@ sum of its live degrees.  An inert live pair can be zeroed without changing any
 amplitude, and doing so strictly decreases that sum.  Consequently every live
 pair of a minimal-support system participates in at least one amplitude.
 -/
+
+@[expose] public section
 
 namespace GHZ.MinimalSupport
 

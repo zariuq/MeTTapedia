@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECompletionMarkedFields
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECompletionMarkedFields
 
 /-!
 # Marked-ready provenance joined to actual compiled field recovery
@@ -9,6 +11,8 @@ program, including its EXPR/BIND/SAME operations. Its lowered SLOT result
 then agrees with the independently constructed source capture and body
 return. No successful body execution or nominal field typing is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionSelection
-import Mettapedia.OSLF.MeTTaIL.CanonicalBags
-import Mettapedia.OSLF.MeTTaIL.DerivedContexts
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionSelection
+public import Mettapedia.OSLF.MeTTaIL.CanonicalBags
+public import Mettapedia.OSLF.MeTTaIL.DerivedContexts
 
 /-!
 # Collection selection against the canonical collection model
@@ -14,6 +16,9 @@ These results concern a single collection layer. Licensed recursive site
 generation, scoped matching and admission consume additional typing and
 binding obligations; they are not discharged by this module.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

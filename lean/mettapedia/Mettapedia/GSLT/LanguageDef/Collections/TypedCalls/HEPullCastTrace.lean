@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullCast
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullCast
 
 /-!
 # Source observations of a cast cursor
@@ -9,6 +11,9 @@ limit needs neither a completed type enumeration nor evidence about a
 later type. A success does require a completed comparison at its chosen
 type, with the full matching family in order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

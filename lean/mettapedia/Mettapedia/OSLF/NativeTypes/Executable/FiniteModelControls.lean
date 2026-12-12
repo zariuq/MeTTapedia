@@ -1,5 +1,11 @@
-import Mettapedia.OSLF.Framework.FiniteModelSearch
-import Mettapedia.OSLF.NativeTypes.Executable.CounterAbstractions
+module
+
+public import Mettapedia.OSLF.Framework.FiniteModelSearch
+public meta import Mettapedia.OSLF.Framework.FiniteModelSearch
+public import Mettapedia.OSLF.NativeTypes.Executable.CounterAbstractions
+public meta import Mettapedia.OSLF.NativeTypes.Executable.CounterAbstractions
+public import Mettapedia.OSLF.Framework.FiniteModels
+public meta import Mettapedia.OSLF.Framework.FiniteModels
 
 /-!
 # Controls: finite-model certificates for a counter
@@ -18,6 +24,9 @@ step from even counters to `halted` makes the certificate invalid. A search over
 counter's constructors on three values finds a certificate with no hand-written part
 (`one_cannot_halt_by_search`); one value is too few, and no model proves that `counter 2` cannot halt.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

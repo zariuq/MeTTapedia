@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogueMeaning
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogueCertifiedVerification
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogueMeaning
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogueCertifiedVerification
 
 /-! The checks that admit execution compose. Certified whole-input coverage
 of the native forest and the selected-catalogue check entail that every
 selected whole-input interpretation of the input is returned by a submitted
 packet. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

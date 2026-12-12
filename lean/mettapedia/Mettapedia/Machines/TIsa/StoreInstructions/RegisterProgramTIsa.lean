@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.RegisterPlan
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.RegisterPlan
 
 /-!
 # A register region as one SourceSyntax program
@@ -7,6 +9,9 @@ Each stage loads its own operand bank. An advance copies the actual reply
 to the match register and enters the next stage; any other tag exits.
 Neither case publishes an object-space effect.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

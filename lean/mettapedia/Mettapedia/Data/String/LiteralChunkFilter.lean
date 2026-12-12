@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Infix
+module
+
+public import Mathlib.Data.List.Infix
 
 /-!
 # Literal occurrences across chunk seams
@@ -9,6 +11,8 @@ of that chunk followed by the new chunk. Cropping that suffix cannot suppress
 a crossing occurrence. This is a search-filter law, not native UTF-8 decoding,
 byte cropping, case normalization, or matcher adequacy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

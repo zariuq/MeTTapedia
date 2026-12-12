@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.CheckedSource
-import Mettapedia.GSLT.LanguageDef.AtomicRefinement
-import Mettapedia.GSLT.LanguageDef.CertifiedMask
-import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.PrefixProperties
+module
+
+public import Mettapedia.GSLT.LanguageDef.CheckedSource
+public import Mettapedia.GSLT.LanguageDef.AtomicRefinement
+public import Mettapedia.GSLT.LanguageDef.CertifiedMask
+public import Mettapedia.GSLT.LanguageDef.TypedGraphDecoding.PrefixProperties
 
 /-!
 # Source-derived typed graph decoders
@@ -16,6 +18,8 @@ admission boundary.  They do not claim that a concrete PeTTa or MM2 compiler
 already exists; construction of such a value requires the concrete compiler
 and all of its correspondence proofs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

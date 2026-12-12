@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.CallArityDispatch
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.CallArityDispatch
 
 /-!
 # Body holding belongs to the selected literal declaration family
@@ -11,6 +13,8 @@ the body. Partial-family selection is proved here, not its execution protocol.
 Explicit execution escapes, source declaration readout and native scheduling
 are separate correspondence obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

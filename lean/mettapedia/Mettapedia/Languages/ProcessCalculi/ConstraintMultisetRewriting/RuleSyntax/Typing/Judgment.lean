@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.DependentEq
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullTelescopes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.DependentEq
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullTelescopes
 
 /-!
 # Typing as a property of programs at dependent frames
@@ -22,8 +24,8 @@ are equal only where addition computes.
 * **`WellTypedRule levels r answers`**: at every solution of the rule's own tells, every answer has the
   type of the take pattern it answers (`HasType`). With no tells this is type equality in the rule's
   frame (`wellTypedRule_iff_of_tell_nil`), a judgment of the framework.
-* **`WellTypedProgram levels P answers`**: every rule of the program is well typed; the union of two
-  well-typed programs is well typed (`WellTypedProgram.union`).
+* **`WellTypedProgram levels P answers`**: every rule of the program is well typed; the sum of two
+  well-typed programs is well typed (`WellTypedProgram.add`).
 * **A typing of a state** gives each occurrence an expected type at the state's frame, and
   **`WellTypedState levels s Δ`** says that every present row has its expected type at every solution
   of the knowledge. Every state is well typed at the rows' own types (`wellTypedState_own`).
@@ -56,6 +58,8 @@ A rule whose unknowns are a closed telescope `T` (`telescopeRule`) opens at any 
 telescope copied over `Γ`, by the lift of the unique map to the empty frame (`canonicalFiring`). The
 copy is a pullback, so this opening is fresh at every state (`canonical_fresh`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -174,18 +178,18 @@ def telescopeRule (T : Helpers (empty rules)) (body : RuleInstance (TotalTerm T.
 by the lift of the unique map to the empty frame. -/
 def canonicalFiring {P : Program (Terms rules)} (T : Helpers (empty rules))
     (body : RuleInstance (TotalTerm T.frame)) (collect : List (TotalTerm T.frame))
-    (member : telescopeRule T body collect ∈ P) (Γ : Context rules) (selection : Selection O)
+    (occurrence : P.Occurrences (telescopeRule T body collect)) (Γ : Context rules) (selection : Selection O)
     (seen : List (Finset O)) : Firing O (helperExtensions (rules := rules)) P Γ :=
-  ⟨telescopeRule T body collect, member, T.reindex (toEmpty Γ), Helpers.lift (toEmpty Γ) T,
+  ⟨telescopeRule T body collect, occurrence, T.reindex (toEmpty Γ), Helpers.lift (toEmpty Γ) T,
     selection, seen⟩
 
 /-- **Canonical openings are fresh**: a substitution of the state's frame and one of the rule's
 telescope agree on the empty frame, so they factor together through the copy, which is a pullback. -/
 theorem canonical_fresh {P : Program (Terms rules)} (T : Helpers (empty rules))
     (body : RuleInstance (TotalTerm T.frame)) (collect : List (TotalTerm T.frame))
-    (member : telescopeRule T body collect ∈ P) (s : State (Terms rules) O) (selection : Selection O)
-    (seen : List (Finset O)) :
-    (canonicalFiring T body collect member s.frame selection seen).Fresh (frames levels) s := by
+    (occurrence : P.Occurrences (telescopeRule T body collect)) (s : State (Terms rules) O)
+    (selection : Selection O) (seen : List (Finset O)) :
+    (canonicalFiring T body collect occurrence s.frame selection seen).Fresh (frames levels) s := by
   intro b g h
   obtain ⟨u, weakened, lifted⟩ := copy_factors T g h
   exact ⟨u, fun t _ => equivalent_of_eq levels (reindex_factor t _ u g weakened),
@@ -217,11 +221,11 @@ def WellTypedProgram (P : Program (Terms rules)) (answers : Rule (Terms rules) �
     Prop :=
   ∀ r ∈ P, WellTypedRule levels r (answers r)
 
-/-- **Typing composes**: the union of two well-typed programs is well typed. -/
-theorem WellTypedProgram.union {P Q : Program (Terms rules)}
+/-- **Typing composes**: the sum of two well-typed programs is well typed. -/
+theorem WellTypedProgram.add {P Q : Program (Terms rules)}
     {answers : Rule (Terms rules) → List (Option ℕ)} (left : WellTypedProgram levels P answers)
-    (right : WellTypedProgram levels Q answers) : WellTypedProgram levels (P ∪ Q) answers :=
-  fun r member => member.elim (left r) (right r)
+    (right : WellTypedProgram levels Q answers) : WellTypedProgram levels (P + Q) answers :=
+  fun r member => (Program.mem_add.mp member).elim (left r) (right r)
 
 /-- **Without tells, the judgment is type equality in the rule's frame.** -/
 theorem wellTypedRule_iff_of_tell_nil (r : Rule (Terms rules)) (answers : List (Option ℕ))
@@ -496,7 +500,7 @@ theorem made_rows_typed {s : Interface.DependentFull.State rules O}
 end Judgment
 
 #print axioms canonical_fresh
-#print axioms WellTypedProgram.union
+#print axioms WellTypedProgram.add
 #print axioms wellTypedRule_iff_of_tell_nil
 #print axioms wellTypedState_own
 #print axioms answerOf_eq_some

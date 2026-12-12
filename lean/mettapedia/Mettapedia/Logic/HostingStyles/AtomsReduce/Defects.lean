@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.AtomsReduce.Contexts
-import Mettapedia.Logic.HostingStyles.AtomsReduce.Programs
+module
+
+public import Mettapedia.Logic.HostingStyles.AtomsReduce.Contexts
+public import Mettapedia.Logic.HostingStyles.AtomsReduce.Programs
 
 /-!
 # What the five recorded defects of the probe became
@@ -16,6 +18,9 @@ whether it is absent from the candidate in which atoms reduce, or remains.
 | a critical pair between the equation of quotation and dropping and the rewrite of reflected demand | **remains, in a form that joins**: `criticalPair_remains`.  The rewrite of reflected demand is absent; the release of a dropped quotation reads the atom beneath a quotation too |
 | an evaluator of the premises that reads how its subject is written | **absent from the candidate**, whose evaluator is fixed and respects the static equivalence, `evaluator_fixed`; **possible for the presentation**, which like every presentation takes any evaluator, `spellingEvaluator_not_respectsStatics_atomsReduce` |
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

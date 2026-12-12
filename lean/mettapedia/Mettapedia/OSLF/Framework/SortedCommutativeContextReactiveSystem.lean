@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SortedCommutativeContextCategory
+module
+
+public import Mettapedia.OSLF.Syntax.SortedCommutativeContextCategory
 
 /-!
 # Complete RPOs in the actual sorted raw equation/context category
@@ -9,6 +11,8 @@ spans in the independently formed raw quotient category consequently have
 RPOs. Literal IPO bisimulation for any actual reaction family is preserved by
 every raw context class, including designated Cut and other free frames.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

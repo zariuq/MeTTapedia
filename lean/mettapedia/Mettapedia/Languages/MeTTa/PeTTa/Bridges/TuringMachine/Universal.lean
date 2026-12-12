@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Execution
-import Mettapedia.Languages.TuringMachine.UniversalTable
-import Mettapedia.Languages.TuringMachine.Bridges.Computability.ConditionalPrefix
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.TuringMachine.Execution
+public import Mettapedia.Languages.TuringMachine.UniversalTable
+public import Mettapedia.Languages.TuringMachine.Bridges.Computability.ConditionalPrefix
 
 /-!
 # A universal finite equation program and prefix machines
@@ -12,6 +14,9 @@ Effective conditional prefix machines use the same bridge, preserving their
 binary-program halting domains. This does not supply a historical Lisp
 interpreter or a streaming protocol inside a target runtime.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

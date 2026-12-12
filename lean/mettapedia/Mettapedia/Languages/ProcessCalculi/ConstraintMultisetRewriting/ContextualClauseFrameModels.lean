@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalRealizations
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseFrames
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalRealizations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseFrames
 
 /-!
 # Source clause models fill their native activation frame without new assumptions
@@ -10,6 +12,8 @@ images. The resulting valuation retracts the source-frame embedding, in
 the same future family. This is needed when several ports are interpreted
 jointly, without silently changing their shared query assignment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

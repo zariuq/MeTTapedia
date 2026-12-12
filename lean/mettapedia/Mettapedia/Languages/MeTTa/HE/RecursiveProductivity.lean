@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.RecursiveWork
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RecursiveWork
 
 /-!
 # Productive advances and finishing budgets for retained HE control
@@ -8,6 +10,9 @@ no stuck configuration. Its source-fuel profile always completes within a
 derived budget, with every answer occurrence drained in order. This concerns
 the explicit fuelled evaluator, not termination of unbounded source programs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

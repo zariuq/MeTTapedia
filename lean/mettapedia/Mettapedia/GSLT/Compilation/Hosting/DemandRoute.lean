@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.Hosting.DemandRunCollapse
-import Mettapedia.GSLT.Compilation.Hosting.Premises.PerRule
-import Mettapedia.GSLT.Compilation.ModuleProgram
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.DemandRunCollapse
+public import Mettapedia.GSLT.Compilation.Hosting.Premises.PerRule
+public import Mettapedia.GSLT.Compilation.ModuleProgram
 
 /-!
 # The demand route: hosted in the may sense, and in no weak correspondence
@@ -26,6 +28,9 @@ hosts its source on the step it targets, `RuleSyntax.step` of the run's program 
   correspondence relates the row to that state. This is the bag-level `DemandCommitTraces.Controls.silent_forever`,
   on the step at one frame and for every program.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

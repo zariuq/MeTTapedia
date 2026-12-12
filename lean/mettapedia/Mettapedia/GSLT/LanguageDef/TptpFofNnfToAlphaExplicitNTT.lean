@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.TptpFofNnfToAlphaExplicitLanguageDef
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.OSLF.StructuralModal.Formula
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpFofNnfToAlphaExplicitLanguageDef
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.OSLF.StructuralModal.Formula
 
 /-!
 # OSLF native types for the NNF-to-alpha presentation transform
@@ -11,6 +13,9 @@ does not add a naming algorithm: the exact execution theorem in the source
 module already identifies the unique alpha-explicit result with the
 independent semantic labeller.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

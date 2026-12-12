@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Adequacy.AdministrativeReflectionRules
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.AdministrativeReflectionRules
 
 /-!
 # Reflection of every administrative static derivation
@@ -12,6 +14,9 @@ On the embedded source fragment, inhabitedness is conserved in both directions
 for all five core judgments. No equivalence of proof histories or computation
 preservation theorem is asserted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

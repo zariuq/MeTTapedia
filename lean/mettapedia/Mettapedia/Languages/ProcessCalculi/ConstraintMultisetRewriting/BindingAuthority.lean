@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProtectedParameters
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProtectedParameters
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Controls
 
 /-!
 # Binding authority follows resolved dependencies
@@ -12,6 +14,8 @@ resolved value. The counterexample shows why this closure is necessary.
 This is the substitution law required of an authority boundary; it does not
 assert that a native publication path already enforces that boundary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,12 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationObstruction
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostInvariantPerfect
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionAdvantage
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionPairBounds
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionResolvedMass
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionPrediction
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionWitnesses
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationObstruction
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostInvariantPerfect
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionAdvantage
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionPairBounds
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionResolvedMass
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionPrediction
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionWitnesses
 
 /-!
 # PNP residual-side-information anchors: source-fiber collisions
@@ -12,6 +14,8 @@ import Mettapedia.Computability.PNP.ResolutionDemandObstructionWitnesses
 This module collects direct source-fiber collision anchors and the toy
 two-point residual collision witness.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

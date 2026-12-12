@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MatchAuthority
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MatchAuthority
+
+@[expose] public section
 
 /-!
 # Original complete assertion theorem matching
@@ -508,3 +512,5 @@ theorem accepted_iff_match {history : List Atom} (built : ConstructedHistory his
       pointer value node (some final) matched state [boolean true] [] []).mpr (by simp)
 
 end Mettapedia.Languages.MM0.MeTTa.MMBTheoremMatchExecution
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.MeTTa.InferenceHistory
-import Mettapedia.Languages.HOLLight.MeTTa.CacheAuthorizationControls
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.InferenceHistory
+public import Mettapedia.Languages.HOLLight.MeTTa.CacheAuthorizationControls
 
 /-!
 # Binary inference after actual source assumptions
@@ -9,6 +11,9 @@ their records, then a binary inference consumes those returned records.
 The source case expressions compose all three events without a trusted
 initial proof cache.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

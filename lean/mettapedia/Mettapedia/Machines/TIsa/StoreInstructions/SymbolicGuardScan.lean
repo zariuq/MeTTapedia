@@ -1,5 +1,22 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.IndexedGuard
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderLicence
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.IndexedGuard
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderLicence
+import Mettapedia.Tools.KernelReflexivity
+meta import Mettapedia.Tools.KernelReflexivity
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Mettapedia.Machines.TIsa.StoreInstructions.IndexedGuard
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderLicence
 
 /-!
 # Streamable guard decisions under residual knowledge
@@ -10,6 +27,9 @@ occurrence that could match but is not assured to match. It also
 fails as soon as the requested number of assured matches is
 exceeded. None of these decisions needs to materialize a set.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -137,7 +157,7 @@ theorem entails_check {problem : EquationStore (Term σ)} {answer : Subst σ}
 
 namespace Examples
 
-private abbrev atoms : LPSignature where
+abbrev atoms : LPSignature where
   vars := ℕ
   constants := Bool
   functionSymbols := Empty
@@ -149,12 +169,12 @@ private instance : DecidableEq atoms.vars := inferInstanceAs (DecidableEq ℕ)
 private instance : DecidableEq atoms.constants := inferInstanceAs (DecidableEq Bool)
 private instance : DecidableEq atoms.functionSymbols := inferInstanceAs (DecidableEq Empty)
 
-private def label (i : ℕ) : Term atoms := if i < 2 then .const true else .var 0
+def label (i : ℕ) : Term atoms := if i < 2 then .const true else .var 0
 
-private def query (mode : Query) (ordinals : List ℕ) : Bool :=
+def query (mode : Query) (ordinals : List ℕ) : Bool :=
   scan (assures (Subst.id atoms) label (.const true)) (permits (Subst.id atoms) label (.const true)) mode ordinals
 
-theorem two_assured_occurrences_have_constant_count : query (.count 2) [0, 1] = true := by decide +kernel
+theorem two_assured_occurrences_have_constant_count : query (.count 2) [0, 1] = true := by kernel_reflexivity
 
 private theorem variable_is_not_assured : assures (Subst.id atoms) label (.const true) 2 = false := by
   apply decide_eq_false

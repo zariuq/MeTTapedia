@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilySubstitution
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedGeneratedIdentity
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilySubstitution
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedGeneratedIdentity
 
 /-!
 # Dependent identity elimination through constructed contextual receipts
@@ -11,6 +13,9 @@ represented by newly constructed graphs; dependent J, computation and
 substitution commute on whole sections through those receipt decoders.
 Graph matching is not used as native identity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 
 /-! Module text round trips retain nonidentifier and keyword constructor
 heads as well as escaped literal data in nested patterns and syntax rows. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

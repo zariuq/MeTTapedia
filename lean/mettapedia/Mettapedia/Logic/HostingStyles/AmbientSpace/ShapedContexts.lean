@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.AmbientSpace.Atoms
+module
+
+public import Mettapedia.Logic.HostingStyles.AmbientSpace.Atoms
 
 /-!
 # The image of a context of λΠ terms, in every candidate that carries atoms
@@ -21,6 +23,9 @@ This is the construction `atomContextAt` of the module
 `AtomsReduce.ScopedContexts`, for an arbitrary presentation that carries atoms
 and for arbitrary leaves.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedBaseSteps
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSelectionRequestTyping
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlClauseDispatch
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedBaseSteps
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlSelectionRequestTyping
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlClauseDispatch
 
 /-! Actual prepared GSLT steps enter an ordered clause list, test its
 first clause and fault at its empty boundary. Skipping a failed clause
 remains an explicit provider-authorized step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

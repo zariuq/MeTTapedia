@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Metamath.InferenceNormalByteLedger
-import Mettapedia.Languages.Metamath.InferenceProjectionDVFixture
+module
+
+public import Mettapedia.Languages.Metamath.InferenceNormalByteLedger
+public meta import Mettapedia.Languages.Metamath.InferenceNormalByteLedger
+public import Mettapedia.Languages.Metamath.InferenceProjectionDVFixture
+public meta import Mettapedia.Languages.Metamath.InferenceProjectionDVFixture
 
 /-!
 # Exact-byte fixture for the normal Metamath ledger
@@ -13,6 +17,9 @@ The negative checks demonstrate two boundaries that ordinary proof execution
 alone cannot enforce: an ambient frame can be laundered through a successful
 `finishProof`, and a post-insertion database can validate a literal self-use.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

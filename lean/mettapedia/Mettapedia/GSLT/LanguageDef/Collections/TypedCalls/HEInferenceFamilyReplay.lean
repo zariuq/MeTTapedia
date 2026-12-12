@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEInferenceFamilyWords
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERawInferenceFamilies
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEInferenceFamilyWords
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERawInferenceFamilies
+
+@[expose] public section
 
 /-!
 # Replaying completed recursive inference with more comparison coverage
@@ -126,3 +130,5 @@ theorem completed_imported_family_replays (object : RawReducedTypes.UndefinedObj
 end HERawInferenceFamilies
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls
+
+end

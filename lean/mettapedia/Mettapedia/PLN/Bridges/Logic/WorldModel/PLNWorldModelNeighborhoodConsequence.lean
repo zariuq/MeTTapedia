@@ -1,13 +1,15 @@
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelNeighborhoodCompleteness
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeConsequence
-import Mettapedia.Logic.GovernanceReasoning.Core
-import Foundation.Modal.Neighborhood.Logic.EMT
-import Foundation.Modal.Neighborhood.Logic.ED
-import Foundation.Modal.Neighborhood.Logic.EK
-import Foundation.Modal.Neighborhood.Logic.EC
-import Foundation.Modal.Neighborhood.Logic.EMK
-import Foundation.Modal.Neighborhood.Logic.EMC
-import Foundation.Modal.Entailment.Basic
+module
+
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelNeighborhoodCompleteness
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeConsequence
+public import Mettapedia.Logic.GovernanceReasoning.Core
+public import Foundation.Modal.Neighborhood.Logic.EMT
+public import Foundation.Modal.Neighborhood.Logic.ED
+public import Foundation.Modal.Neighborhood.Logic.EK
+public import Foundation.Modal.Neighborhood.Logic.EC
+public import Foundation.Modal.Neighborhood.Logic.EMK
+public import Foundation.Modal.Neighborhood.Logic.EMC
+public import Foundation.Modal.Entailment.Basic
 
 /-!
 # Neighborhood WM Consequence Rules (Modal/Deontic-Style Layer)
@@ -20,6 +22,8 @@ This module extends neighborhood WM closure beyond implication-only endpoints:
    - reflexive-style: `□φ ⪯ φ` (T-like)
    - obligation/permission-style: `□φ ⪯ ◇φ` (D-like)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelNeighborhoodConsequence
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.GuardDependencies
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.MaximalOneExtension
-import Mathlib.Data.List.FinRange
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.GuardDependencies
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.MaximalOneExtension
+public import Mathlib.Data.List.FinRange
 
 /-!
 # Finite admission profiles
@@ -11,6 +13,8 @@ properties characterize the rooted finite families closed under bounded
 unions. The two real dependency programs below fit the same positive and
 negative observations but cannot both be included in one such profile.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

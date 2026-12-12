@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.QueryBagErasure
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilPublicationSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.QueryBagErasure
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilPublicationSource
 
 /-!
 # Typed current-frontier cleanup
@@ -12,6 +14,9 @@ filter excluding precisely that formula and round; its decoding is derived.
 The source theorem here is the batch `Eval.PureReturns` judgment. It does not
 identify that judgment with a retained scoped call or a whole recursive driver.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

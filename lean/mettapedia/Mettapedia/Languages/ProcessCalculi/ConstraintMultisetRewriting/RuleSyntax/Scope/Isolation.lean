@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Hiding
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Hiding
 
 /-!
 # Isolation of two spaces whose unknowns are private to each
@@ -32,6 +34,8 @@ labelled by one unknown `x`; a read-and-tell at one binds `x` and refuses the re
 other. With the other row labelled by its own unknown, the theorem applies
 (`IsolationControls.private_unknowns_isolated`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

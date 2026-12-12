@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CompletionCorrectness
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionSaturation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CompletionCorrectness
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionSaturation
 
 /-!
 # Completion rules as firings of the guarded step
@@ -39,6 +41,8 @@ the rule: the match of its premises and its order condition.
 Joinable critical pairs are not independent firings: joinability is confluence of one rewrite
 system, while independence asks that each firing survive the other.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

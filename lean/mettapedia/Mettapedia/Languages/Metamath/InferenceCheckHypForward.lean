@@ -1,10 +1,12 @@
-import Mettapedia.Languages.Metamath.InferenceAssertionProjectionInvariants
-import Mettapedia.Languages.Metamath.InferenceCheckHypGraph
-import Mettapedia.Languages.Metamath.InferenceFormulaLookupAgreement
-import Mettapedia.Languages.Metamath.InferenceProjectionFidelity
-import Mettapedia.Languages.Metamath.InferenceProjectionRuntimeClassification
-import Mettapedia.Languages.Metamath.InferenceRuntimeSubstitutionRelation
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.Languages.Metamath.InferenceAssertionProjectionInvariants
+public import Mettapedia.Languages.Metamath.InferenceCheckHypGraph
+public import Mettapedia.Languages.Metamath.InferenceFormulaLookupAgreement
+public import Mettapedia.Languages.Metamath.InferenceProjectionFidelity
+public import Mettapedia.Languages.Metamath.InferenceProjectionRuntimeClassification
+public import Mettapedia.Languages.Metamath.InferenceRuntimeSubstitutionRelation
+public import Mathlib.Data.List.Forall2
 
 /-!
 # Forward bridge from projected assertion semantics to `DB.checkHyp`
@@ -16,6 +18,9 @@ substitution is the verifier's source-order insertion fold; it is related to
 the visible finite substitution extensionally, rather than by structural
 `HashMap` equality.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceCheckHypForward
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RestAwareBoundSubstitution
-import Mettapedia.GSLT.LanguageDef.TypedOccurrenceSubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestAwareBoundSubstitution
+public import Mettapedia.GSLT.LanguageDef.TypedOccurrenceSubstitution
 
 /-!
 # Rest-aware typing at executable rule occurrences
@@ -9,6 +11,8 @@ as the operational executor. Dependency arguments may themselves contain
 typed collection rests. The runtime comparison follows from forgetting to
 ordinary typing, while the stronger result retains every rest premise.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RestAwareTyping
 

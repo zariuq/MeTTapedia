@@ -1,4 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Generation.Occurrences.Typing
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.Occurrences.Typing
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

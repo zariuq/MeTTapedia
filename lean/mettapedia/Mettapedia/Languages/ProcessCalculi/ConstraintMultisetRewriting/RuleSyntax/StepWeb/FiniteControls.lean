@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteHosting
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.CommControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteHosting
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.CommControls
 
 /-!
 # The finite program: the manuscript's example, a second redex shape, and the controls
@@ -52,6 +54,9 @@ manuscript's reduct (`example_run`).
 Whether every finite program needs the representation's quotes: `undotted_misreads` is about this
 program only.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

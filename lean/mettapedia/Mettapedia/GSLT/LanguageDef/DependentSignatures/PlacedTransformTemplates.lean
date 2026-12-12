@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.FramedTransform
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.CheckedPlacedSearch
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.FramedTransform
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.CheckedPlacedSearch
 
 /-! # Structural return templates for dependent evaluation places
 
@@ -7,6 +9,9 @@ The fixed return pattern includes every enclosing constructor and the
 abstractions contributed by the local telescope. Its condition can supply
 only the transported variable fields required by that pattern.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.DependentSignatures.PlacedTransformTemplates
@@ -20,13 +25,13 @@ open RuleSyntax.Presentation.Schematic (inst inst_congr)
 open Mettapedia.GSLT.Compilation.RootRewritesOnTheStep (appTerm symTerm inst_appTerm)
 open StructuralPhaseRules (frame)
 open FramedTransform
-private abbrev Row := RuleSyntax.Presentation.Schematic.Tm
+abbrev Row := RuleSyntax.Presentation.Schematic.Tm
 
-private def base (t : Row) := t.freeVars.sup id + 1
+def base (t : Row) := t.freeVars.sup id + 1
 
 /-- Three fresh registers hold the caller display, saved subject, and
 returned child row. All other registers retain their ordinary slot/depth reading. -/
-private def assign (template : Row) (ty subject reply : Expr) (θ : Nat → Expr) (i : Nat) : Expr :=
+def assign (template : Row) (ty subject reply : Expr) (θ : Nat → Expr) (i : Nat) : Expr :=
   if i = base template then ty else if i = base template + 1 then subject else if i = base template + 2 then reply else θ i
 
 private theorem inst_assign (t : Row) (ty s v : Expr) (θ : Nat → Expr) : inst (assign t ty s v θ) t = inst θ t := by
@@ -39,7 +44,7 @@ private theorem inst_assign (t : Row) (ty s v : Expr) (θ : Nat → Expr) : inst
     if_neg (Nat.ne_of_lt (lt.trans_le (Nat.le_add_right _ 2)))]
 
 
-private def parts : Expr → Option (Expr × Expr)
+def parts : Expr → Option (Expr × Expr)
   | .app a b => some (a,b)
   | _ => none
 

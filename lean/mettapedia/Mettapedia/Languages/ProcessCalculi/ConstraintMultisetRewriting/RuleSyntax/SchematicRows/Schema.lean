@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Step
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Step
+public import Mathlib.Data.List.Forall2
 
 /-!
 # Schematic row closures and their shared interface
@@ -15,6 +17,8 @@ opening, freshness predicate or solver is defined here. The reading predicate
 states the denotation of a closure; its connection to actual fresh firings is
 a separate operational theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

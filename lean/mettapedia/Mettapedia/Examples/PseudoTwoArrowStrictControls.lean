@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.PseudoTwoArrowStrict
-import Mettapedia.CategoryTheory.StrictTwoCategoryControls
+module
+
+public import Mettapedia.CategoryTheory.PseudoTwoArrowStrict
+public import Mettapedia.CategoryTheory.StrictTwoCategoryControls
 
 /-!
 # Stored comparison controls in the strict pseudo-arrow category
@@ -11,6 +13,8 @@ Composition retains this distinction, including two and three successive
 swaps. Strict unit and associativity equalities concern those complete
 square morphisms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

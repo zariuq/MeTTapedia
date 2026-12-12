@@ -1,6 +1,8 @@
-import Mettapedia.Logic.MarkovLogicInfiniteClusterFrontend
-import Mettapedia.Logic.MarkovLogicCountableProjectiveLimit
-import Mettapedia.Logic.MarkovLogicAbstract
+module
+
+public import Mettapedia.Logic.MarkovLogicInfiniteClusterFrontend
+public import Mettapedia.Logic.MarkovLogicCountableProjectiveLimit
+public import Mettapedia.Logic.MarkovLogicAbstract
 
 /-!
 # Infinite MLN Limiting Projective Families
@@ -13,6 +15,9 @@ It does not yet prove existence of a global Gibbs measure.  Instead it provides
 the exact "limit family" object that a later cluster-point/existence theorem
 should target.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteLimitFamily
 

@@ -1,6 +1,8 @@
-import Mathlib.Data.Finset.Prod
-import Mettapedia.GSLT.Parsing.FiniteHornSaturation
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DirectedGraph
+module
+
+public import Mathlib.Data.Finset.Prod
+public import Mettapedia.GSLT.Parsing.FiniteHornSaturation
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DirectedGraph
 
 /-!
 # Executable finite graph reachability via exact unary Horn saturation
@@ -16,6 +18,8 @@ language has Horn semantics.  The declarative `DirectedGraph.Path` relation
 remains primary; finite saturation is a proved accelerator for this one
 observer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

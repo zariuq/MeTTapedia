@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpineEtaRound
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentInPlaceClosure
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSpineEtaRound
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentInPlaceClosure
 
 /-!
 # The last family: what it keeps, and a conditional decision
@@ -20,6 +22,9 @@ exact; on `crossStore` they stop postponed (`UnificationWithLevels.DependentFibr
 `StratifiedShort` and not `Stratified`, because an in-place answer leaves `Stratified`
 (`ContextualDependentInPlaceClosure.witness_first_round`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Specialize
-import Mettapedia.Languages.MeTTa.PLeaTTa.PersistentSubstCore
-import Std.Data.HashMap.Lemmas
-import Std.Data.TreeMap.Lemmas
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.Specialize
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PersistentSubstCore
+public import Std.Data.HashMap.Lemmas
+public import Std.Data.TreeMap.Lemmas
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PersistentSubst
 
@@ -1644,7 +1649,7 @@ def State.lookup (state : State) (name : String) : Option Atom :=
     state.lookup name = Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup state.denotation name :=
   state.coherent name
 
-private def substNWithLookup (lookup : String → Option Atom) : Nat → Atom → Atom
+def substNWithLookup (lookup : String → Option Atom) : Nat → Atom → Atom
   | 0, atom => atom
   | fuel + 1, Atom.var name =>
       match lookup name with
@@ -1654,7 +1659,7 @@ private def substNWithLookup (lookup : String → Option Atom) : Nat → Atom �
       Atom.expr (atoms.map (substNWithLookup lookup (fuel + 1)))
   | _ + 1, atom => atom
 
-private def substNWithIndex (fuel : Nat) (index : Index) (atom : Atom) : Atom :=
+def substNWithIndex (fuel : Nat) (index : Index) (atom : Atom) : Atom :=
   substNWithLookup (fun name => index[name]?) fuel atom
 
 def State.subst (state : State) (atom : Atom) : Atom :=

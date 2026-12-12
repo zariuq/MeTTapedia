@@ -1,5 +1,7 @@
-import Mettapedia.Machines.CMemory.ExecutableStorage
-import Mettapedia.Machines.CMemory.Values
+module
+
+public import Mettapedia.Machines.CMemory.ExecutableStorage
+public import Mettapedia.Machines.CMemory.Values
 
 /-!
 # Executable lifetime, initialization and allocation controls
@@ -8,6 +10,8 @@ These controls use the existing typed scalar values. They exercise the
 executable storage operations and their logical ownership correspondence;
 they do not claim native byte layout or a complete C expression interpreter.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

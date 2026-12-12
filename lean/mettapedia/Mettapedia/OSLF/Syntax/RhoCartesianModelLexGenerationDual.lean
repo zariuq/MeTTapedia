@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CartesianModelLexGenerationDual
-import Mettapedia.OSLF.Syntax.RhoCartesianModelFiniteGeneration
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelLexGenerationDual
+public import Mettapedia.OSLF.Syntax.RhoCartesianModelFiniteGeneration
 
 /-!
 # Finite-limit generation for authored rho contexts
@@ -7,6 +9,9 @@ import Mettapedia.OSLF.Syntax.RhoCartesianModelFiniteGeneration
 The general dual generation theorem specializes to the actual two-sorted rho
 context category, retaining its authored context-product equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Parsing.PlainBnfLexicalScalarSemantics
-import Mettapedia.GSLT.Parsing.PlainBnfStructuredDenotation
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfLexicalScalarSemantics
+public import Mettapedia.GSLT.Parsing.PlainBnfStructuredDenotation
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+public import Mathlib.Tactic
 
 /-!
 # Independent semantic admission for structured plain BNF
@@ -23,6 +25,9 @@ on public structured input. The predicates below check Unicode range, surrogate
 exclusion, nonemptiness, and strict ordering for lexical matcher scalars.
 Arbitrary edited signed text and span fields remain outside this model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -488,16 +493,16 @@ def AdmittedInput.validatedLanguage (input : AdmittedInput) :
 
 /-! ## Positive and negative controls -/
 
-private def span : SourceSpan := { start := 0, stop := 1 }
+def span : SourceSpan := { start := 0, stop := 1 }
 
-private def lexicalA : LexicalDeclaration :=
+def lexicalA : LexicalDeclaration :=
   { referenceName := "letter"
     className := "letter-class"
     matcher := .points [97]
     ruleLabel := "letter-rule"
     origin := { authority := "example", occurrence := 0 } }
 
-private def validDocument : Document :=
+def validDocument : Document :=
   { entries := [
       .rule "start"
         { alternatives := [
@@ -507,7 +512,7 @@ private def validDocument : Document :=
         span]
     span }
 
-private def validAuthority : GrammarAuthority :=
+def validAuthority : GrammarAuthority :=
   { startName := "start", lexicalDeclarations := [lexicalA] }
 
 theorem valid_grammar_is_admitted :

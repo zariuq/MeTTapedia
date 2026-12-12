@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalCheckRegions
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CheckStability
-import Mettapedia.Logic.LP.TermEquality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PrincipalCheckRegions
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.CheckStability
+public import Mettapedia.Logic.LP.TermEquality
 
 /-!
 # Executable certain-check admission for the first-order profile
@@ -16,6 +18,8 @@ A false result denies this certain-check admission. It may represent a
 pending guard, rather than a proof that the guard is false in every model.
 This profile does not restrict other term theories or unification fragments.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ScopedIdentity
+module
+
+public import Mettapedia.TypeTheory.ScopedIdentity
 
 /-!
 # Independent capabilities of proof-relevant identity routes
@@ -19,6 +21,8 @@ proposition: that erasure is injective precisely when route UIP holds.
 These are criteria and countermodels, not a selection of an identity type,
 K, univalence, or equality reflection for any object calculus.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

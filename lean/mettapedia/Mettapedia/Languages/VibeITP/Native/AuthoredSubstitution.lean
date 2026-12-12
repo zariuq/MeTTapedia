@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.AuthoredComputation
-import Mettapedia.Languages.VibeITP.Native.ComputedSubstitution
-import Mettapedia.Languages.VibeITP.Presentation.SubstitutionSignature
+module
+
+public import Mettapedia.GSLT.LanguageDef.AuthoredComputation
+public import Mettapedia.Languages.VibeITP.Native.ComputedSubstitution
+public import Mettapedia.Languages.VibeITP.Presentation.SubstitutionSignature
+
+@[expose] public section
 
 /-!
 # Vibe substitution leaves computed by the authored program
@@ -89,3 +93,5 @@ def qualification {T : Theory} {allocation : Nat} (hosted : Hosted T allocation)
     exact checkRaw_soundness checked
 
 end Mettapedia.Languages.VibeITP.Native.AuthoredSubstitution
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Cursor.ReadScopeComposition
-import Mettapedia.Machines.Cursor.LetPlacement
+module
+
+public import Mettapedia.Machines.Cursor.ReadScopeComposition
+public import Mettapedia.Machines.Cursor.LetPlacement
 
 /-!
 # Join order under caller effects, and a current-joint alternative
@@ -17,6 +19,8 @@ equality. Native indexing, ordering policy, identity allocation and cost are
 not proved here. In particular this is not an unconditional replacement for
 either a snapshot query or the nested source computation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

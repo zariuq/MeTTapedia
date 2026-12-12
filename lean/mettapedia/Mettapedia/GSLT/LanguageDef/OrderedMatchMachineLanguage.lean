@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.RewriteValidationNameTraversal
-import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
-import Mettapedia.GSLT.LanguageDef.BindingDecisionLanguage
-import Mettapedia.GSLT.LanguageDef.OrderedDecisionRuleFusion
-import Mettapedia.GSLT.LanguageDef.MeTTaILPatternMatrixCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationNameTraversal
+public import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
+public import Mettapedia.GSLT.LanguageDef.BindingDecisionLanguage
+public import Mettapedia.GSLT.LanguageDef.OrderedDecisionRuleFusion
+public import Mettapedia.GSLT.LanguageDef.MeTTaILPatternMatrixCompilation
 
 /-!
 # The ordered-match machine language
@@ -34,6 +36,9 @@ Its erased successor list is proved equal to the declared language executor.
 Receipt annotations retain the source occurrence, captured bindings and query
 row choices at the operations that produce them; finished states publish once.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -672,7 +677,7 @@ theorem emission?_target (current : ReceiptState) (emission : RuleEmission Nat)
 
 /-! ## Authored syntax -/
 
-private def constructor (label category : String)
+def constructor (label category : String)
     (parameters : List (String × TypeExpr)) : GrammarRule :=
   { label
     category

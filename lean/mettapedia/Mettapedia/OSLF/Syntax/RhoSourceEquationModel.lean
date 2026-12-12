@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingEquationExtension
-import Mettapedia.OSLF.Syntax.RhoEquationEncoding
+module
+
+public import Mettapedia.OSLF.Syntax.BindingEquationExtension
+public import Mettapedia.OSLF.Syntax.RhoEquationEncoding
 
 /-!
 # The source rho equations and their free binding model
@@ -10,6 +12,9 @@ sort. These are two distinct equation presentations over the same scoped
 syntax. Their model categories, initial models, quotient comparison and
 authored-pattern interpretation are related below.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

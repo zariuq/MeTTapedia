@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.InternalPredicateQuantifiedObject
-import Mettapedia.CategoryTheory.PositionedModalOutgoingComparison
+module
+
+public import Mettapedia.CategoryTheory.InternalPredicateQuantifiedObject
+public import Mettapedia.CategoryTheory.PositionedModalOutgoingComparison
 
 /-!
 # Complete identity, composition and isomorphism laws for internal quantifiers
@@ -10,6 +12,8 @@ the complete function-object arrows. At an actual carrier isomorphism,
 both quantifiers are inverse precomposition. These are earned coherence
 laws, independent of any chosen presentation of a native predicate model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

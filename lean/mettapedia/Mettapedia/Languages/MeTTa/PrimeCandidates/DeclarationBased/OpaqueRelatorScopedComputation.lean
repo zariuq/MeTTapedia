@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.OpaqueRelatorExtension
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeRelatorCompatibility
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.ScopedComputationContextViews
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.OpaqueRelatorExtension
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLNativeRelatorCompatibility
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.ScopedComputationContextViews
 
 /-!
 # The existing scoped handler in extended native List/J/relator environments
@@ -17,6 +19,9 @@ that argument. Opacity is needed separately when using the old conversion
 theory to reject a wrong dependent index. Neither statement establishes the
 consistency of arbitrary added declarations or chooses an evaluation strategy.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

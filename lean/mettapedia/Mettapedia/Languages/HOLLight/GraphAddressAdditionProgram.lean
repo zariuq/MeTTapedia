@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.GraphAddressAddition
-import Mettapedia.Languages.HOLLight.ClaimCheckingProgram
+module
+
+public import Mettapedia.Languages.HOLLight.GraphAddressAddition
+public import Mettapedia.Languages.HOLLight.ClaimCheckingProgram
 
 /-!
 # Physical instructions for original graph-address addition
@@ -8,6 +10,9 @@ The extracted instructions equal the existing composed address machine.
 Exhaustive snapshots retain each original stack separately. Counted execution
 refreshes the configuration by equality and counts original transitions.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 set_option allowUnsafeReducibility true

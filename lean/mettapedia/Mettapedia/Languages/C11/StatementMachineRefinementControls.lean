@@ -1,7 +1,39 @@
-import Mettapedia.Languages.C11.StatementMachineRefinement
-import Mettapedia.Languages.C11.StatementDataControls
-import Mettapedia.Languages.C11.FixedCoreControls
-import Mettapedia.Languages.C11.LocatedExpressionControls
+module
+
+public import Mettapedia.Languages.C11.StatementMachineRefinement
+public import Mettapedia.Languages.C11.StatementDataControls
+public import Mettapedia.Languages.C11.FixedCoreControls
+public import Mettapedia.Languages.C11.LocatedExpressionControls
+
+public meta import Mettapedia.Languages.C11.StatementMachineRefinement
+import all Mettapedia.Languages.C11.StatementMachineRefinement
+public meta import Mettapedia.Languages.C11.StatementDataControls
+import all Mettapedia.Languages.C11.StatementDataControls
+public meta import Mettapedia.Languages.C11.FixedCoreControls
+import all Mettapedia.Languages.C11.FixedCoreControls
+public meta import Mettapedia.Languages.C11.LocatedExpressionControls
+import all Mettapedia.Languages.C11.LocatedExpressionControls
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Concrete refinement, suspension and divergence controls
@@ -350,9 +382,9 @@ abbrev six := FixedCoreControls.six
 abbrev zero := FixedCoreControls.zero
 abbrev maximum := FixedCoreControls.intMax
 
-def first : Expression model := .arithmetic .add (.value two) (.value three)
-def second : Expression model := .arithmetic .add (.value six) (.value one)
-def product : Expression model := .arithmetic .multiply first second
+@[expose] def first : Expression model := .arithmetic .add (.value two) (.value three)
+@[expose] def second : Expression model := .arithmetic .add (.value six) (.value one)
+@[expose] def product : Expression model := .arithmetic .multiply first second
 
 def productSource : FixedCore.Expression model := .binary .multiply
   (.binary .add (.constant two) (.constant three)) (.binary .add (.constant six) (.constant one))
@@ -392,9 +424,9 @@ theorem lowered_product_has_general_schedule_theorem
   cases observed
   exact ⟨rfl, unchanged⟩
 
-def overflowing : Expression model := .arithmetic .add (.value maximum) (.value one)
-def dividing : Expression model := .arithmetic .divide (.value one) (.value zero)
-def twoFaults : Expression model := .arithmetic .multiply overflowing dividing
+@[expose] def overflowing : Expression model := .arithmetic .add (.value maximum) (.value one)
+@[expose] def dividing : Expression model := .arithmetic .divide (.value one) (.value zero)
+@[expose] def twoFaults : Expression model := .arithmetic .multiply overflowing dividing
 
 def twoFaultsSource : FixedCore.Expression model := .binary .multiply
   (.binary .add (.constant maximum) (.constant one)) (.binary .divide (.constant one) (.constant zero))
@@ -431,7 +463,7 @@ def scopes : List (FixedCore.Scope model) :=
   [⟨⟨[("x", IntegerMemoryControls.integer)], [7]⟩, []⟩]
 def arrays : ArrayPointers.Catalog := [(7, ⟨7, 4, 4, 1⟩)]
 def loadSource : FixedCore.Expression model := .read (.named "x")
-def loadTarget : Expression model := .load ⟨IntegerMemoryControls.integer, .int, rfl⟩
+@[expose] def loadTarget : Expression model := .load ⟨IntegerMemoryControls.integer, .int, rfl⟩
 def missingCatalog : ObjectAccessMemory.State model.characters := ⟨memory.storage, []⟩
 
 theorem named_read_lowers_to_checked_location : lower memory arrays scopes loadSource = some loadTarget := by cbv
@@ -757,3 +789,5 @@ theorem suspended_fault_still_has_its_source_and_receipt_history :
   exact ⟨source, events, sourceHistory, reached, history, List.length_eq_zero_iff.mp zero⟩
 
 end Mettapedia.Languages.C11.StatementMachineRefinementControls.FixedLocated
+
+end

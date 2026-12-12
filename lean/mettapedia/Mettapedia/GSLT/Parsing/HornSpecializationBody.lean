@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.HornSpecializationHead
+module
+
+public import Mettapedia.GSLT.Parsing.HornSpecializationHead
 
 /-!
 # Semantic authority for specialization side premises
@@ -9,6 +11,8 @@ body checker to the bounded Horn derivability relation, so an accepted
 specialization cannot smuggle an engine-only side condition into the compiled
 grammar.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.HornSpecializationBody
 

@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.SharedExactZABAffineDecisionListFiberObstruction
+module
+
+public import Mettapedia.Computability.PNP.SharedExactZABAffineDecisionListFiberObstruction
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

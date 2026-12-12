@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.KnowledgeUnderBinders
-import Mettapedia.Logic.Relation.Normalization
+module
+
+public import Mettapedia.TypeTheory.KnowledgeUnderBinders
+public import Mettapedia.Logic.Relation.Normalization
 
 /-!
 # Where a typing asks for a conversion, and uniqueness of types up to conversion
@@ -33,6 +35,8 @@ of a bubble the first three hold when the rules are stable under substitution
 For a frame whose knowledge the bubble proves, uniqueness is inherited
 (`typedKnowing_unique_of_sound`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

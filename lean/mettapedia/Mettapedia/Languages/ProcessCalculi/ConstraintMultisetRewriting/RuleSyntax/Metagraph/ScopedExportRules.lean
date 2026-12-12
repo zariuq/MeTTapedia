@@ -1,10 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportObservations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportObservations
 
 /-! # A producing or consuming application, with a value-sensitive writer
 The use spine is authored once and opened at the selected activation.
 Capturing a previously exported unknown is an ordinary contextual match.
 The writer receives both the recovered body and the actual proposed value.
 Its own decisions are never inferred from equality of final stores. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedOpening.Export
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs

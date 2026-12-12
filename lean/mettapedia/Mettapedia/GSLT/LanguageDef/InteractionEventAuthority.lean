@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.InteractionEvent
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTFiniteTraceAuthority
+module
+
+public import Mettapedia.GSLT.Core.InteractionEvent
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTFiniteTraceAuthority
 
 /-!
 # SemanticService authorities generated from proof-relevant interaction events
@@ -14,6 +16,9 @@ checks that both submitted endpoints equal the endpoints carried by that
 event.  Controllers therefore remain evidence producers: neither selection
 nor scheduling contributes semantic authority.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.InteractionEventAuthority
 
@@ -190,9 +195,9 @@ links and the final endpoint check. -/
 def finiteTraceAuthorityByIdentity {AuthorityId : Type uAuthority}
     (authorityId : AuthorityId) {theory : GSLT}
     (identity : ExactEndpointIdentity.{uIdentity} theory.Term)
-    (presentation : InteractionPresentation.{uSite, uEvent} theory) := by
+    (presentation : InteractionPresentation.{uSite, uEvent} theory) :=
   letI := identity.termDecidableEq
-  exact CertificateGSLT.finiteTraceAuthority
+  CertificateGSLT.finiteTraceAuthority
     (stepAuthorityByIdentity authorityId identity presentation)
 
 /-- For a complete presentation, certificate existence is exactly finite

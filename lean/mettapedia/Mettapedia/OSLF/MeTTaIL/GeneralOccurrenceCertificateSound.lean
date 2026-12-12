@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceCertificate
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobArchiveCoverage
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobCoverage
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceCertificate
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobArchiveCoverage
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobCoverage
 
 /-!
 # Independent semantic meaning of a retained frontier certificate
@@ -9,6 +11,9 @@ The checker earns equation-class closure and full primitive occurrence
 coverage from the actual archived executions. The semantic judgments are
 independent of the machine; no completeness field is supplied by a caller.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

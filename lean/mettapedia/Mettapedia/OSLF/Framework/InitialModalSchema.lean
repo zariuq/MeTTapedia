@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.SimulationPreservation
-import Mettapedia.OSLF.Framework.DerivedModalities
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
-import Mettapedia.Logic.Derivation
+module
+
+public import Mettapedia.OSLF.Framework.SimulationPreservation
+public import Mettapedia.OSLF.Framework.DerivedModalities
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
+public import Mettapedia.Logic.Derivation
 
 /-!
 # The OSLF schema as an initial modal algebra; derivability as the least rule-closed set
@@ -38,6 +40,9 @@ the object rules, which this file does not compose.  OSLF adds the first object 
 top of the second: the rules of a hosted OSLF proof system are sound for the
 initial-algebra semantics as soon as each rule is (`oslf_rules_sound_by_initiality`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

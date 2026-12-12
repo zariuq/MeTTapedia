@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.MonotoneUniqueIndexCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.MonotoneUniqueIndexCompilation
 
 /-!
 # Checked first-binding coordinate compilation
@@ -12,6 +14,8 @@ The fast result is exact when the admitted binding suffix was built by fresh
 insertion.  This is the same local property used by append-only rule-machine
 environments; no guest-language role or constructor is mentioned here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CheckedBindingCoordinateCompilation
 

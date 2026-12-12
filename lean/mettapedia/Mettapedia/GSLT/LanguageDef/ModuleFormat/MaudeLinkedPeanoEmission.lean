@@ -1,11 +1,15 @@
-import Mettapedia.Languages.Maude.SchemaLink
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudePeanoEmissionAgreement
+module
+
+public import Mettapedia.Languages.Maude.SchemaLink
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudePeanoEmissionAgreement
 
 /-! The certified Peano realizer interprets the actual linked IR theory.
 Linking checks complete structure and supplies an equality witness. Display
 names may differ; equation paths transport through the proved name change.
 The source-to-IR frontend remains a separate correctness boundary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

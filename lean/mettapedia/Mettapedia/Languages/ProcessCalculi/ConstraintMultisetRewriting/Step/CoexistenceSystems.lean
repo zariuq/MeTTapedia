@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Coexistence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Coexistence
 
 /-!
 # Finite coexistence of complete native states
@@ -21,6 +23,8 @@ Former names (until 2026-11-11): `append` was `par`; `append_assoc`,
 `present_append` and `fold_append` were `par_assoc`, `unit_par`, `par_unit`,
 `par_symmetry`, `models_par`, `present_par` and `fold_par`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

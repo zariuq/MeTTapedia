@@ -1,9 +1,14 @@
-import Mettapedia.Logic.Prolog.ReaderOperator
+module
+
+public import Mettapedia.Logic.Prolog.ReaderOperator
 
 /-! Source-reading choices, separate from Prolog control and Datalog admission.
 The ISO operator inventory follows 13211-1 with Corrigendum 2; SWI retains
 the existing pinned inventory. A profile is not a completeness certificate
 for a lexer, parser, or executable implementation. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.ReaderProfile
 

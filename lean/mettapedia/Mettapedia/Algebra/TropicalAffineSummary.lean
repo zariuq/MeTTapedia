@@ -1,6 +1,8 @@
-import Mettapedia.Algebra.AffineMonoid
-import Mathlib.Algebra.Tropical.Basic
-import Mathlib.Data.Rat.Defs
+module
+
+public import Mettapedia.Algebra.AffineMonoid
+public import Mathlib.Algebra.Tropical.Basic
+public import Mathlib.Data.Rat.Defs
 
 /-!
 # Min-plus affine summaries
@@ -35,6 +37,8 @@ The max-plus maps `x ↦ max (x + a) b` over an ordered additive group are the m
 the negated state; the integer instance is in `Mettapedia.GSLT.TropicalExpression`. These are laws
 of exact arithmetic in `G`. Overflow, cost and effects are outside this module.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

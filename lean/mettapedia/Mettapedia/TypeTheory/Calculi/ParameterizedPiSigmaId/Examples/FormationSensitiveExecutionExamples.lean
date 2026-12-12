@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveExecution
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativePreservation
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.CumulativeEmbedding
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveExecution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativePreservation
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.CumulativeEmbedding
 
 /-!
 # Typed contextual execution controls in the existing simple fragment
@@ -13,6 +15,8 @@ preserving the same actual formation-sensitive judgment.
 The profile has no declaration-specific root rules. These controls instantiate
 native beta computation, not an interpretation of a complete guest checker.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

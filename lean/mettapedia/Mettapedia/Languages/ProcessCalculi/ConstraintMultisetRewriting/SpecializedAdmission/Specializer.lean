@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecializedAdmission.Reference
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SpecializedAdmission.Reference
 
 /-!
 # The specializer: rule schemas to decision programs
@@ -32,6 +34,8 @@ host guards; each tell, in order, has a side whose locals the parameters, the pa
 earlier tells determine; the makes and the asks are determined. A state is in the fragment when
 its frame has no variables and no live disequations; parameters must be closed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoSourceOutputPredicate
-import Mettapedia.OSLF.Syntax.BindingConstructorPredicatePresheaf
+module
+
+public import Mettapedia.OSLF.Syntax.RhoSourceOutputPredicate
+public import Mettapedia.OSLF.Syntax.BindingConstructorPredicatePresheaf
 
 /-!
 # Constructor observations at the actual rho source quotient
@@ -11,6 +13,9 @@ Argument receipts keep distinctions lost by that observation. Independently
 refined parallel arguments and a bound input continuation use the nonconstant
 source output predicate, with failed refinements as negative controls.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

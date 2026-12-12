@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.BindingProjection
-import Mettapedia.Languages.MeTTa.HE.Matching
-import Mettapedia.Languages.MeTTa.HE.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.HE.BindingProjection
+public import Mettapedia.Languages.MeTTa.HE.Matching
+public import Mettapedia.Languages.MeTTa.HE.Eval
 
 /-!
 # Consumer-qualified binding projection
@@ -16,6 +18,9 @@ show why matching under an empty record can select a different branch.
 These are continuation/projection laws, not a native case/nop implementation
 or a complete source-level adequacy theorem for those library functions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationStep
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationStep
 
 /-!
 # Canonical forms keep free names
@@ -10,6 +12,9 @@ keeps every name the block uses past its restrictions (`absorbs_freeIn`), as do 
 uses exactly the names of the pattern it reads (`freeIn_canonicalOf`), every restriction of a canonical block is
 used (`used_normal`), and a canonical form decomposes into its canonical block (`decompose_canonicalOf`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

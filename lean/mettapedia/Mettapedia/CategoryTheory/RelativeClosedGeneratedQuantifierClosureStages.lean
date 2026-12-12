@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureSignature
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureSignature
 
 /-!
 # Actual finite-stage maps into quantifier closure
@@ -9,6 +11,9 @@ formed headers. The merged category therefore has earned finite limits and
 function objects, and each stage inclusion is a finite-limit and closed map.
 Whole source objects and arrows agree along the successor inclusions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

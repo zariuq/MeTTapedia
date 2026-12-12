@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Sort
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.IncrementalCompressionExternalArtifactChecker
+module
+
+public import Mathlib.Data.List.Sort
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.IncrementalCompressionExternalArtifactChecker
+import all Mathlib.Data.List.Sort
 
 /-!
 # Exact description-length ranking artifacts
@@ -17,6 +20,9 @@ sorting preserves source order when exact rates tie.  Sorting is proved to be
 a permutation before the existing external checker validates it against the
 complete request family.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates
 namespace IncrementalCompressionRankingArtifact

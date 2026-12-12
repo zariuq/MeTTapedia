@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialLift
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialSubstitution
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialLift
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialSubstitution
 
 /-!
 # Independent material dependent sums at the successor bound
@@ -9,6 +11,9 @@ body. Its native receipts retain both components, and its actual ordered
 pair readings match the lifted lower readings. The comparison also covers
 arbitrary upper members and entire literal sections.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

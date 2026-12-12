@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.FibrationTwoCategory
-import Mettapedia.CategoryTheory.MonoArrowFunctor
+module
+
+public import Mettapedia.CategoryTheory.FibrationTwoCategory
+public import Mettapedia.CategoryTheory.MonoArrowFunctor
 
 /-!+# Codomain and predicate fibrations in the fibration two-category
 
@@ -10,6 +12,8 @@ compatible total/base cells. Full comprehension is a Cartesian-preserving
 one-cell over the identity base. No preservation of dependent products or
 classifiers is inferred from these finite-limit hypotheses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

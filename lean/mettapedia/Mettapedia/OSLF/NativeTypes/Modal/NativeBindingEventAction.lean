@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingRendering
-import Mettapedia.OSLF.NativeTypes.Modal.NativeOperationalReceiptTransport
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedBindingSourceCoverage
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingRendering
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeOperationalReceiptTransport
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedBindingSourceCoverage
 
 /-!
 # Complete operational events over the actual contextual program carrier
@@ -11,6 +13,9 @@ independent firing in the substituted source fibre. Both source and specified
 target are actual authored program inhabitants; complete histories, capture
 origins and declaration indices remain in the event.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

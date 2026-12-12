@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FamilyCwf
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FamilyDescent
-import Mettapedia.TypeTheory.ContextualIdentitySubstitution
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FamilyCwf
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FamilyDescent
+public import Mettapedia.TypeTheory.ContextualIdentitySubstitution
 
 /-!
 # Identity and full dependent J in the material hyperset family model
@@ -19,6 +21,8 @@ identity separation and witness decoding require no additional selection.
 All contexts and families remain hypersets at level `u`, with member carriers
 at `Type (u + 1)`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

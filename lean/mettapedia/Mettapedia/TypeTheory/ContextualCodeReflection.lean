@@ -1,5 +1,7 @@
-import Mettapedia.Computability.ReflectiveCode
-import Mettapedia.TypeTheory.ContextualCode
+module
+
+public import Mettapedia.Computability.ReflectiveCode
+public import Mettapedia.TypeTheory.ContextualCode
 
 /-!
 # Contextual code as an equality-level reflective interface
@@ -19,6 +21,8 @@ reflection.  In particular, it does not manufacture free execution from a
 quote/drop equation, erase proof-relevant execution receipts, or select a
 modal type theory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

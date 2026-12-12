@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Contexts.HostingInvariants
-import Mettapedia.GSLT.Contexts.ReductionProfiles
-import Mettapedia.GSLT.Dedukti.TableEvaluator
+module
+
+public import Mettapedia.GSLT.Contexts.HostingInvariants
+public import Mettapedia.GSLT.Contexts.ReductionProfiles
+public import Mettapedia.GSLT.Dedukti.TableEvaluator
 
 /-!
 # Ranks: a bound on the length of reductions, and what it excludes
@@ -24,6 +26,9 @@ The rule-table evaluator has a cyclic reduction under every table: the term
 `(λ x. x x) (λ x. x x)` contracts to itself (`omega_step`,
 `tableEvaluator_cycle`).  Every theory of the λΠ-calculus modulo has it too.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

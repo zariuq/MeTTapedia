@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.IdentityRouteCapabilities
-import Mettapedia.TypeTheory.OperationalIntensionalExtensionalLocalTruncation
+module
+
+public import Mettapedia.TypeTheory.IdentityRouteCapabilities
+public import Mettapedia.TypeTheory.OperationalIntensionalExtensionalLocalTruncation
 
 /-!
 # Mode-comparison thinness is independent of identity-route structure
@@ -24,6 +26,8 @@ infinite groupoid tower.  The matrix therefore keeps the object-language
 identity discipline open while preventing the current mode-sector theorem
 from selecting it accidentally.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

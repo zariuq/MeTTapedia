@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationCanonicalScope
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationCanonicalScope
 
 /-!
 # Canonical communication under the full cost structural observation
@@ -9,6 +11,9 @@ preserves the independent observation of all cost constructors. Parallel
 occurrences form bags; seals, authority strings and ordered purse cells remain
 fields of the observation. Literal raw equality is a separate stronger claim.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HostingStyles.StoredPrograms.TableCheck
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Overlap
-import Mettapedia.Logic.HostingStyles.StoredPrograms.Letters
+module
+
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.TableCheck
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Overlap
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.Letters
 
 /-!
 # The table of a separated program is orthogonal
@@ -30,6 +32,9 @@ equations are separated, a value that the engine returns for a call is a
 reduct of the call, and the only normal form that the call reaches
 (`separated_normalForm_unique`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmissionExecution
-import Mettapedia.Languages.MeTTa.PeTTa.ExecutableOnTheStep
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmissionExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.ExecutableOnTheStep
 
 /-!
 # Executing emitted GSLT explorers on Transform rules
@@ -10,6 +12,8 @@ which this computation returns the explorer's states, and its completed
 runs have exactly that result. The target runner uses the finite program
 and its named built-in data operations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

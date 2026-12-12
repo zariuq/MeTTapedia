@@ -1,0 +1,5 @@
+(theorem p9eta ((x tm) (z tm)) () (eq (lam z (lam x (app (app (ch) z) x))) (lam z (app (ch) z))) ()
+  (abs (z (lam x (app (app (ch) z) x)) (app (ch) z)) (eta (x (app (ch) z)))))
+(theorem lemK ((x tm) (t tm ()) (c tm ())) () (eq (app (lam x t) c) t) ()
+  (beta (x c t t) (sb_nf (x c t))))
+(theorem p9exchange ((x tm) (u tm) (v tm)) () (eq (app (lam x v) u) v) () (lemK (x v u)))

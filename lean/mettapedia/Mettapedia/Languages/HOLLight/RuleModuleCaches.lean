@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.RuleModuleInterning
+module
+
+public import Mettapedia.Languages.HOLLight.RuleModuleInterning
 
 /-!
 # Caches of the rule-module runtime: the interning store's front cache, reading and writing atoms
@@ -74,6 +76,8 @@ Notes for proving here: the mutually inductive judgments and the nested types ar
 mutual structural recursion (term-mode `match` with every index as a pattern); after a case split
 on a scrutinee, `dsimp only` reduces the matches before the next split.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUBagCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeACUBagCompilation
 
 /-! A ground-head ACU search pattern with one residual bag variable is a
 shared matcher request. Its result is the variable's actual residual bag.
 This stage selects observations; it does not add transitions to the source
 rewrite system or approximate a Maude equational condition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

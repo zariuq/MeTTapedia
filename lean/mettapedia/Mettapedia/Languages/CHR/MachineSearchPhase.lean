@@ -1,9 +1,13 @@
-import Mettapedia.Languages.CHR.MachineSelection
+module
+
+public import Mettapedia.Languages.CHR.MachineSelection
 
 /-! The search phase of the machine. A frame stack has a finite weight that
 every silent move decreases, so a search reaches a decision after finitely
 many ticks; the decision is the one `judge` makes in a single pass over the
 pending selections. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

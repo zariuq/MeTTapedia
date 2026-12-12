@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.GrammarInferenceExtraction
+module
+
+public import Mettapedia.GSLT.LanguageDef.GrammarInferenceExtraction
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 
@@ -49,7 +54,7 @@ parser exporter and the certificate checker consume the same authored data.
 The generic `LanguageDef` remains free of lexer-specific fields.
 -/
 
-private def integersFrom (first count : Nat) : List Nat :=
+def integersFrom (first count : Nat) : List Nat :=
   (List.range count).map (first + ·)
 
 def dollarCodepoint : Nat := 36
@@ -88,7 +93,7 @@ structure LiteralBinding where
   classifiedToken : String
   deriving DecidableEq, Repr
 
-private def literalBinding (codepoints : List Nat) (parserRef : String)
+def literalBinding (codepoints : List Nat) (parserRef : String)
     (classifiedToken : String) : LiteralBinding :=
   { codepoints
     spelling := String.ofList (codepoints.map Char.ofNat)
@@ -123,13 +128,13 @@ def lexicalParserBindings : List (String × String) :=
    (compressedWordTokenSort, "compressed-token"),
    (includePathTokenSort, "include-token")]
 
-private def lookupPairBinding? (bindings : List (String × String))
+def lookupPairBinding? (bindings : List (String × String))
     (key : String) : Option String :=
   match bindings.find? fun binding => binding.1 == key with
   | none => none
   | some binding => some binding.2
 
-private def literalBinding? (token : String) : Option LiteralBinding :=
+def literalBinding? (token : String) : Option LiteralBinding :=
   literalBindings.find? fun binding => binding.spelling == token
 
 def literalReference (token : String) : Option String :=
@@ -152,10 +157,10 @@ def literalTokens : List String := literalBindings.map (·.spelling)
 example : literalCodepoints "$p" = some [36, 112] := by decide
 example : literalCodepoints "$q" = none := by decide
 
-private def serializedCodepoints (text : String) : List Nat :=
+def serializedCodepoints (text : String) : List Nat :=
   text.toUTF8.toList.map UInt8.toNat
 
-private def nonemptyMembersOf (allowed : List Nat) (text : String) : Bool :=
+def nonemptyMembersOf (allowed : List Nat) (text : String) : Bool :=
   !text.isEmpty && (serializedCodepoints text).all (· ∈ allowed)
 
 /-- Recheck one producer-supplied lexical observation against the authored
@@ -180,10 +185,10 @@ class names are evidence to verify, never authority supplied by a parser. -/
 def lexicallyValidSource (source : ClassifiedSource) : Bool :=
   source.tokens.all lexicallyValidToken
 
-private def parameter (name sort : String) : TermParam :=
+def parameter (name sort : String) : TermParam :=
   .simple name (.base sort)
 
-private def production (label category : String)
+def production (label category : String)
     (params : List TermParam) (syntaxPattern : List SyntaxItem) : GrammarRule :=
   { label, category, params, syntaxPattern }
 
@@ -326,7 +331,7 @@ theorem normalProofUnknownProductions_present :
       sourceProductions.any (fun rule => rule.label == "proof_unknown_more") = true := by
   decide
 
-private def normalProofUnknownFixture : ClassifiedSource :=
+def normalProofUnknownFixture : ClassifiedSource :=
   { identity := "metamath-normal-proof-unknown"
     tokens :=
       [{ serialized := "th", literalName := none, className := "mm-label" },
@@ -336,14 +341,14 @@ private def normalProofUnknownFixture : ClassifiedSource :=
        { serialized := "?", literalName := none, className := "" },
        { serialized := "$.", literalName := none, className := "" }] }
 
-private def oneSymbolDisjointFixture : ClassifiedSource :=
+def oneSymbolDisjointFixture : ClassifiedSource :=
   { identity := "metamath-one-symbol-disjoint"
     tokens :=
       [{ serialized := "$d", literalName := none, className := "" },
        { serialized := "x", literalName := none, className := "mm-symbol" },
        { serialized := "$.", literalName := none, className := "" }] }
 
-private def includeInsideBlockFixture : ClassifiedSource :=
+def includeInsideBlockFixture : ClassifiedSource :=
   { identity := "metamath-include-inside-block"
     tokens :=
       [{ serialized := "${", literalName := none, className := "" },
@@ -353,7 +358,7 @@ private def includeInsideBlockFixture : ClassifiedSource :=
        { serialized := "$]", literalName := none, className := "" },
        { serialized := "$}", literalName := none, className := "" }] }
 
-private def constantInsideBlockFixture : ClassifiedSource :=
+def constantInsideBlockFixture : ClassifiedSource :=
   { identity := "metamath-constant-inside-block"
     tokens :=
       [{ serialized := "${", literalName := none, className := "" },

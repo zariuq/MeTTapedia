@@ -1,11 +1,15 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMTargetTransfersApplications
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMTargetTransfersMillennium
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMTargetTransfersUniform
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityZeroOutput
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMTargetTransfersApplications
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMTargetTransfersMillennium
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMTargetTransfersUniform
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesUniformVorticityZeroOutput
 
 /-!
 # Zero-data operational consequences, zero-output transfers, and false unrepaired BKM target result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.Pairing
-import Mettapedia.Combinatorics.Matching.Amplitude
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.Pairing
+public import Mettapedia.Combinatorics.Matching.Amplitude
 
 /-!
 # Bridging the two representations of a perfect matching
@@ -17,6 +19,8 @@ the same thing: a matching built by exchange can be handed to the amplitude, and
 matching indexing an amplitude term can be exchanged.  Everything here is uniform
 in the vertex set.
 -/
+
+@[expose] public section
 
 namespace MatchingBridge
 

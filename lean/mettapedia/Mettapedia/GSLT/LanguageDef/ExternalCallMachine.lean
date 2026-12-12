@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
+module
+
+public import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
 
 /-!
 # External-call operational GSLT and native-type diagnostics
@@ -12,6 +14,9 @@ machine configurations, five completion classes, ordered receipt events, fuel
 boundary, and external-call boundary are authored independently of any C
 structure, interpreter, emitter, compiler, or linked library.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ExternalCallMachine
 
@@ -439,20 +444,20 @@ theorem no_store_outcome_crossing :
       unaryCrossings externalCallLanguage := by
   decide
 
-private def natZero : Pattern := a "external-call:nat-zero"
-private def labelZero : Pattern := a "external-call:label" [natZero]
-private def fuelZero : Pattern := a "external-call:fuel-zero"
-private def fuelOne : Pattern := a "external-call:fuel-succ" [fuelZero]
-private def receiptNil : Pattern := a "external-call:receipt-nil"
-private def storeNil : Pattern := a "external-call:store-nil"
-private def returnDeclined : Pattern := a "external-call:return-declined"
-private def instructionNil : Pattern := a "external-call:instruction-nil"
-private def externalNil : Pattern := a "external-call:external-nil"
-private def demoProgram : Pattern :=
+def natZero : Pattern := a "external-call:nat-zero"
+def labelZero : Pattern := a "external-call:label" [natZero]
+def fuelZero : Pattern := a "external-call:fuel-zero"
+def fuelOne : Pattern := a "external-call:fuel-succ" [fuelZero]
+def receiptNil : Pattern := a "external-call:receipt-nil"
+def storeNil : Pattern := a "external-call:store-nil"
+def returnDeclined : Pattern := a "external-call:return-declined"
+def instructionNil : Pattern := a "external-call:instruction-nil"
+def externalNil : Pattern := a "external-call:external-nil"
+def demoProgram : Pattern :=
   a "external-call:program"
     [a "external-call:instruction-cons" [returnDeclined, instructionNil],
      externalNil, labelZero]
-private def stepLimitFault : Pattern :=
+def stepLimitFault : Pattern :=
   a "external-call:fault" [a "external-call:step-limit"]
 
 /-- A finite, explicit relation environment for the executable diagnostics.
@@ -480,10 +485,10 @@ theorem externalCallLanguage_galois :
       (langBoxUsing externalCallDemoRelationEnv externalCallLanguage) :=
   langGaloisUsing externalCallDemoRelationEnv externalCallLanguage
 
-private def declineStart : Pattern :=
+def declineStart : Pattern :=
   run demoProgram labelZero storeNil fuelOne receiptNil
 
-private def declineDone : Pattern :=
+def declineDone : Pattern :=
   halted (a "external-call:outcome-declined") (stepReceipt labelZero receiptNil)
 
 /-- Positive executable control: the authored return-declined instruction

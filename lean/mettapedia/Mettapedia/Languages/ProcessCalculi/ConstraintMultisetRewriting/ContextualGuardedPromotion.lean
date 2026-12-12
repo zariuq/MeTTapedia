@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFactorization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPreparationNaturality
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPreparationExtensions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFactorization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPreparationNaturality
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPreparationExtensions
 
 /-!
 # Reusable contextual firing interfaces retain every instance guard
@@ -12,6 +14,8 @@ At each use, consistency and every retained check must hold in that use's
 problem and row world. The theorem does not construct an anti-unifier or
 authorize installation of an arbitrary logical rule.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency.types false

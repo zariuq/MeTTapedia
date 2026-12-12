@@ -1,7 +1,14 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SetReading
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueSound
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Linking
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLReadingCompileModulo
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SetReading
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SetReading
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueSound
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueSound
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Linking
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Linking
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLReadingCompileModulo
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLReadingCompileModulo
+@[expose] public section
 
 /-!
 # Linked proofs are terms of the object package
@@ -155,7 +162,7 @@ linked term. -/
 theorem zeroAdd_compiledO :
     setReading.compile zeroAddProof Fin.elim0 (fun i => (zeroAddPublished i).realization) =
       some linkedZeroAdd :=
-  rfl
+  by rfl
 
 theorem zeroAddStatement_read : setReading.term zeroAddStatement = some zeroAddCode := rfl
 
@@ -230,3 +237,5 @@ theorem zeroAdd_compileModulo_typedO :
 end CodeModel
 
 end Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel
+
+end

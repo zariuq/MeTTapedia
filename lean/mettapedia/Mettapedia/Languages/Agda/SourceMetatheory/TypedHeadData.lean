@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Agda.SourceMetatheory.World
+module
+
+public import Mettapedia.Languages.Agda.SourceMetatheory.World
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.SourceMetatheory.TypedHeadData
 open Mettapedia.Languages.Agda.StaticSpecification

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.Necessity
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.Necessity
 
 /-!
 # Prefix CCS: an instance of the hosting theorem, and two limits of the derivation
@@ -28,6 +30,9 @@ solvable, heating fires at every occurrence, and the prefix CCS program derived 
 presentation violates `takes_members` (`Ccs.derivedIdle_violates`), and no weak correspondence hosts `0` at its
 initial state (`Ccs.derivedIdle_not_hosted`). A rule that takes a bare unknown is accepted (`ccsAny_accepted`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

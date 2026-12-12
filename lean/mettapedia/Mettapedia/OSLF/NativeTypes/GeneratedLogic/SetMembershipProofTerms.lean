@@ -1,7 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipProofs
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSplits
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetProofs
-import Mettapedia.Logic.HOL.ProofSyntaxModuloConservativity
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipProofs
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipSplits
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetProofs
+public import Mettapedia.Logic.HOL.ProofSyntaxModuloConservativity
+
+@[expose] public section
 
 /-!
 # Front-door verdicts as closed proof terms of the package of set theory
@@ -367,3 +371,5 @@ theorem verdict_proofTerms :
 end Package
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings
+
+end

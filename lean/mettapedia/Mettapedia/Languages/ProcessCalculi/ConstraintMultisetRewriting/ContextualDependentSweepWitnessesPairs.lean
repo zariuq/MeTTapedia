@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesSort
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesSort
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # An unknown of a pair type, equated at a pair type with a raised component
@@ -15,6 +18,9 @@ type, so this store is not read at `Σ (_ : U0). U0`, where the families below c
 type of `U0`, and `U0` is not equal to a type of `U0`. The refutation of a universe reads an equation of types; it
 does not read the components of a pair.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

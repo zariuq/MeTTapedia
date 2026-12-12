@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntax
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxExport
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntax
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntax
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxExport
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxExport
 
 /-!
 # Candidate expression and interaction presentations
@@ -12,6 +16,9 @@ Neither candidate changes a shipped dialect or selects a Prime foundation.
 Grammar elaboration and portable recovery do not alone establish lowering or
 evaluation correctness. Those are downstream interpretation obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

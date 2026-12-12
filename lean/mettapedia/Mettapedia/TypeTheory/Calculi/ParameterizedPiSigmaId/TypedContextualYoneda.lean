@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualCwf
-import Mettapedia.TypeTheory.CwfYonedaCoherence
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedContextualCwf
+public import Mettapedia.TypeTheory.CwfYonedaCoherence
 
 /-!
 # Native presheaf interpretation of typed dependent classes
@@ -16,6 +18,9 @@ comparison and recovers the substituted class. These are properties of the
 represented image, not arbitrary-model interpretation or a classifying
 universal property. No additional type-former preservation is asserted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

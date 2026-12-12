@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.OperationalRealization
-import Mettapedia.GSLT.LanguageDef.Cost.Layer.Basic
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.WorkSpan
+module
+
+public import Mettapedia.GSLT.Core.OperationalRealization
+public import Mettapedia.GSLT.LanguageDef.Cost.Layer.Basic
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.WorkSpan
 
 /-!
 # Operational adequacy boundary for proof-relevant cost layer
@@ -19,6 +21,9 @@ configurations for execution without using them as exact cache identities.
 Work/span is derived from the retained schedule.  It is not a field of the
 cost layer object and it does not replace the event receipt or state identity.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Cost.Layer.Operational
 

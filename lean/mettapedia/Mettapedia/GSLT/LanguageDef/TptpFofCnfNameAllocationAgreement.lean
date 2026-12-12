@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TptpFofCnfNameAllocationLanguageDef
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpFofCnfNameAllocationLanguageDef
 
 /-!
 # Exact execution of source-indexed CNF name allocation
@@ -8,6 +10,9 @@ list function.  Execution preserves the complete source batch as an exact
 subterm, preserves clause identity, order, and multiplicity, assigns a
 consecutive collision-free name interval, and returns the first unused name.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

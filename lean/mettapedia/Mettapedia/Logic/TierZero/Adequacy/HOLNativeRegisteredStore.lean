@@ -1,9 +1,14 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDeclarationSession
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDeclarations
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDeclarationSession
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDeclarations
 
 /-! Synchronizing live theorem handles with an evolving registered HOL theory.
 A declaration changes the interpretation of fresh numeric symbol addresses.
 Previously issued occurrences keep their theorems under that interpretation. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeRegisteredStore
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight DefinitionAdapters
 open HOLNativeTermGraph HOLNativeInference HOLNativePreservation HOLNativeDeclarations

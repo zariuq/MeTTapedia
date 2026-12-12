@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightCanonicalLicenses
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.IndexedOccurrences
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Rename
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightCanonicalLicenses
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.IndexedOccurrences
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Rename
 
 /-!
 # Canonical private presence in a full physical CMR occurrence world
@@ -10,6 +12,9 @@ canonical private store. Physical locations keep those rows from supplying
 metadata witnesses. The core's count-one ask is exactly one canonical private
 read witness, independently of the substitution and the unrelated frame.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiMoleculeSoundness
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.CongruenceSubstitution
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiMoleculeSoundness
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.CongruenceSubstitution
 
 /-!
 # Harmony: π's reductions are the molecules' communications
@@ -17,6 +19,9 @@ set the restricted and lifted names must avoid (`Realized`):
 - under a restriction, the binder is renamed to a fresh name and joins the scope;
 - structural congruence is absorbed, since it is closed under substitution (`congruent_substList`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

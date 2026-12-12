@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedBaseSteps
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedBaseSteps
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlPointTyping
 
 /-! An authored base instance between source control points constructs an
 actual prepared step. Preparation supplies admission and source control
 points supply closed typing at both endpoints.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

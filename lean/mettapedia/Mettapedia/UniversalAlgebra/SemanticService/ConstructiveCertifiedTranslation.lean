@@ -1,6 +1,8 @@
-import Mettapedia.UniversalAlgebra.CertificateSubstitution
-import Mettapedia.UniversalAlgebra.SemanticService.RejectedCertificate
-import Mettapedia.UniversalAlgebra.SemanticService.TheoryEquivalence
+module
+
+public import Mettapedia.UniversalAlgebra.CertificateSubstitution
+public import Mettapedia.UniversalAlgebra.SemanticService.RejectedCertificate
+public import Mettapedia.UniversalAlgebra.SemanticService.TheoryEquivalence
 
 /-!
 # Constructive authority translations from axiom certificates
@@ -16,6 +18,9 @@ No proof search or classical certificate selection occurs in the compiler.
 Formerly `Mettapedia.UniversalAlgebra.NIK.ConstructiveCertifiedTranslation`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.UniversalAlgebra.NIK`; it is now `Mettapedia.UniversalAlgebra.SemanticService`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

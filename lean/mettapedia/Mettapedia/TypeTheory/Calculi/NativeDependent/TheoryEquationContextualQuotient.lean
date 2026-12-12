@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Quotient
-import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationContextualCategory
+module
+
+public import Mathlib.CategoryTheory.Quotient
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationContextualCategory
 
 /-!
 # Equation-extended native quotient
@@ -9,6 +11,8 @@ It includes authored theory equations wherever the logical and structural
 rules can use them, rather than imposing a second quotient only on the
 represented-context image. Both sides of pairing descend through it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,16 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FocusChecking
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.CheckingLaws
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.ReceiptChecking
-import Mettapedia.OSLF.NativeTypes.Generation.BindingControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FocusChecking
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.CheckingLaws
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.ReceiptChecking
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingControls
+import all Mathlib.Tactic.DeriveEncodable
+meta import Mathlib.Tactic.DeriveEncodable
 
 /-! # Formation, carrier, vocabulary and authored-language separating controls -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -18,7 +25,19 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 inductive Carrier where
   | focus
   | program
-  deriving DecidableEq, Encodable, Repr
+  deriving DecidableEq, Repr
+
+namespace CarrierEncoding
+local elab "derive_private_carrier_encodable" : command => do
+  Lean.Elab.Command.withScope (fun scope => { scope with isPublic := false }) do
+    unless ← Mathlib.Deriving.Encodable.mkEncodableInstance #[``Carrier] do
+      Lean.throwError "Carrier Encodable derivation failed"
+derive_private_carrier_encodable
+attribute [-instance] instEncodableCarrier
+end CarrierEncoding
+
+@[no_expose] instance instEncodableCarrier : Encodable Carrier :=
+  CarrierEncoding.instEncodableCarrier
 
 /-- Only the classifier alphabet is supplied here; the modal operations are
 the generated declarations tested below. -/

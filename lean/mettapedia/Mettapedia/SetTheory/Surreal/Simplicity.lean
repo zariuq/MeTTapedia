@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.Surreal.SignExpansion
+module
+
+public import Mettapedia.SetTheory.Surreal.SignExpansion
 
 /-!
 # The simplicity theorem, on sign expansions
@@ -30,6 +32,8 @@ expansions all agree.  At `δ` the value `z` takes is either above `x`'s — and
 then, since `y` still agrees with `x` there, `z` is above `y` as well — or
 below `x`'s, and then `z` is below `x`.  Either way `z` is not between them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

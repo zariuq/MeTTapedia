@@ -1,9 +1,14 @@
-import Lean.Elab.Command
-import Lean.Elab.Term
-import Lean.PrettyPrinter
-import Lean.Util.CollectAxioms
-import Lean.Data.Json.Printer
-import Lean.Compiler.Old
+module
+
+public meta import Lean.Elab.Command
+public meta import Lean.Elab.Term
+public meta import Lean.PrettyPrinter
+public meta import Lean.Util.CollectAxioms
+public meta import Lean.Data.Json.Printer
+public meta import Lean.Compiler.Old
+public meta import Lean.Compiler.ImplementedByAttr
+public meta import Lean.Meta.Constructions.CtorIdx
+public meta import Lean.OriginalConstKind
 
 /-!
 # Inspecting foundations in the checked environment
@@ -28,39 +33,47 @@ different roles. A theory profile must still supply its signature and laws;
 the manifests expose the checking environment of the supplied declarations.
 -/
 
+public meta section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.KernelFoundationManifest
 
 open Lean Elab Command
 
+/-- Original constant kind before module-boundary export erasure. -/
+def originalKind (env : Environment) (info : ConstantInfo) : ConstantKind :=
+  (Lean.getOriginalConstKind? env info.name).getD (ConstantKind.ofConstantInfo info)
+
 /-- A declaration's role in the checked environment. -/
-def declarationKind : ConstantInfo → String
-  | .axiomInfo _ => "axiom"
-  | .defnInfo _ => "definition"
-  | .thmInfo _ => "theorem"
-  | .opaqueInfo _ => "opaque"
-  | .quotInfo _ => "kernelQuotient"
-  | .inductInfo _ => "inductive"
-  | .ctorInfo _ => "constructor"
-  | .recInfo _ => "recursor"
+def declarationKind (env : Environment) (info : ConstantInfo) : String :=
+  match originalKind env info with
+  | .axiom => "axiom"
+  | .defn => "definition"
+  | .thm => "theorem"
+  | .opaque => "opaque"
+  | .quot => "kernelQuotient"
+  | .induct => "inductive"
+  | .ctor => "constructor"
+  | .recursor => "recursor"
 
 /-- Presence in the kernel environment alone does not certify a body: unsafe
 and partial declarations may also have entries there. -/
-def hasCheckedBody (info : ConstantInfo) : Bool :=
-  !info.isUnsafe && !info.isPartial && match info with
-    | .defnInfo _ | .thmInfo _ | .opaqueInfo _ => true
+def hasCheckedBody (env : Environment) (info : ConstantInfo) : Bool :=
+  !info.isUnsafe && !info.isPartial &&
+    match originalKind env info with
+    | .defn | .thm | .opaque => true
     | _ => false
 
 /-- Distinguish checked bodies, kernel typing rules, primitive assumptions and
 nonlogical implementations. This is not a set-theory-profile classification. -/
-def checkingRole (info : ConstantInfo) : String :=
+def checkingRole (env : Environment) (info : ConstantInfo) : String :=
   if info.isUnsafe || info.isPartial then "nonLogicalImplementation"
-  else match info with
-    | .axiomInfo _ => "primitiveAxiom"
-    | .quotInfo _ => "kernelQuotientPrimitive"
-    | .inductInfo _ | .ctorInfo _ | .recInfo _ => "kernelInductiveTyping"
-    | .defnInfo _ | .thmInfo _ | .opaqueInfo _ => "checkedBody"
+  else match originalKind env info with
+    | .axiom => "primitiveAxiom"
+    | .quot => "kernelQuotientPrimitive"
+    | .induct | .ctor | .recursor => "kernelInductiveTyping"
+    | .defn | .thm | .opaque => "checkedBody"
 
 private def namesJson (names : Array Name) : Json :=
   .arr (names.map fun name => .str name.toString)
@@ -85,8 +98,8 @@ def runtimeCounterpart? (env : Environment) (name : Name) : Option Name := do
     let parent ← Lean.Compiler.isUnsafeRecName? name <|> ctorIdxImplementationOwner? env name
     let parentInfo ← env.checked.get.find? parent
     if parentInfo.isUnsafe || parentInfo.isPartial then none else do
-      match parentInfo with
-      | .defnInfo _ | .opaqueInfo _ =>
+      match originalKind env parentInfo with
+      | .defn | .opaque =>
           if info.type == parentInfo.type && info.levelParams == parentInfo.levelParams &&
               declarationOrigin env name == declarationOrigin env parent then some parent
           else none
@@ -104,9 +117,9 @@ def declarationSummary (name : Name) : MetaM Json := do
   return Json.mkObj [
     ("name", .str name.toString),
     ("originModule", .str (declarationOrigin env name).toString),
-    ("kind", .str (declarationKind info)),
-    ("checkingRole", .str (checkingRole info)),
-    ("hasCheckedBody", .bool (hasCheckedBody info)),
+    ("kind", .str (declarationKind env info)),
+    ("checkingRole", .str (checkingRole env info)),
+    ("hasCheckedBody", .bool (hasCheckedBody env info)),
     ("universeParameters", namesJson info.levelParams.toArray),
     ("fullType", .str (← renderType info.type)),
     ("unsafe", .bool info.isUnsafe),
@@ -182,7 +195,7 @@ def moduleManifest (moduleName : Name) : MetaM Json := do
         nonLogical := nonLogical.push (← declarationSummary name)
       else
         checked := checked.push (← declarationManifest name)
-        if hasCheckedBody info then checkedBodyCount := checkedBodyCount + 1
+        if hasCheckedBody env info then checkedBodyCount := checkedBodyCount + 1
     else if moduleData.extraConstNames.contains name then
       compilerOnly := compilerOnly.push name
     else

@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13ConcreteSATReadoutObstruction
+module
+
+public import Mettapedia.Computability.PNP.PNPv13ConcreteSATReadoutObstruction
 
 /-!
 # PNP v13: manuscript CNF readout core
@@ -11,6 +13,8 @@ Appendix I.4. The manuscript proves CNF-level constancy from three ingredients:
 * valid witnesses for a supported public instance satisfy the single-message
   promise.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

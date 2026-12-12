@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.BindingSignatureReification
-import Mettapedia.GSLT.LanguageDef.NamedFreeContext
-import Mettapedia.OSLF.MeTTaIL.Match
+module
+
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureReification
+public import Mettapedia.GSLT.LanguageDef.NamedFreeContext
+public import Mettapedia.OSLF.MeTTaIL.Match
 
 /-!
 # Open first-order reification from authored declarations
@@ -11,6 +13,9 @@ language declarations and a finite named context. It neither introduces a
 second constructor inventory nor interprets binders or collections as
 first-order constructors.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.BindingSyntax.OpenReification
 

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationModels
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationComposition
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationModels
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationComposition
 
 /-!
 # Complete model identity and composition for coded translations
@@ -10,6 +12,9 @@ model by an identity or a composite recovers the whole independent model,
 including every supplied arrow and declared local equation. These are model
 equalities, rather than asserted equality of raw generated objects.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

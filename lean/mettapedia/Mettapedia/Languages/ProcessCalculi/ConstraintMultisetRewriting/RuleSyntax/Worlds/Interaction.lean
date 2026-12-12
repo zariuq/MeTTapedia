@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Controls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Confinement
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Algebra
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Controls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Confinement
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Algebra
 
 /-!
 # Where worlds interact: the joint information of a used premise, and publications against checks
@@ -37,6 +39,8 @@ Controls on first-order atoms (`RuleSyntax.Examples`), continuing `Worlds.Contro
   (`fire_publish_commute`).
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
@@ -58,15 +62,18 @@ open Interface (Frames)
 /-- Read two rows against one unknown. -/
 def twice : Rule Tm := ⟨PUnit.unit, ⟨[], [x, x], [], [], []⟩, []⟩
 
-/-- The rules of the reader: `twice`, and the space that holds the closed row. -/
-abbrev jointProgram : Program Tm := {twice} ∪ {fiveRow}
+/-- The rules of the reader: `twice`, beside the space that holds the closed row. -/
+abbrev jointProgram : Program Tm := {twice} + Program.ofSet {fiveRow}
+
+/-- The site of the closed row, in the space beside `twice`. -/
+abbrev jointRowSite : jointProgram.Occurrences fiveRow := ⟨Sum.inr ⟨fiveRow, Set.mem_singleton _⟩, rfl⟩
 
 /-- A reader with its own row `x`, which it knows to be `6`. -/
 def sixReader : State Tm ℕ := ⟨PUnit.unit, [(x, c 6)], {0}, fun _ => x⟩
 
 /-- The reader fires the closed row, its unknown opened as `x₁`, and makes the copy at identity `1`. -/
 def importSix : Firing ℕ E jointProgram PUnit.unit :=
-  ⟨fiveRow, Set.mem_union_right _ (Set.mem_singleton _), PUnit.unit, shift, ⟨[], [], [1]⟩, []⟩
+  ⟨fiveRow, jointRowSite, PUnit.unit, shift, ⟨[], [], [1]⟩, []⟩
 
 theorem importSix_fresh : importSix.Fresh X sixReader := by
   intro b g h
@@ -91,7 +98,7 @@ about unknowns the opening keeps apart. -/
 theorem importSix_admitted : importSix.Admits X sixReader :=
   (snapshot_importable (X := X) (E := E) (P := jointProgram) (terminalFrame := PUnit.unit)
     (fun _ => ⟨Subst.id atoms⟩) boundRequest sixReader x
-    (Set.mem_union_right _ (Set.mem_singleton _)) PUnit.unit shift 1 importSix_fresh
+    jointRowSite PUnit.unit shift 1 importSix_fresh
     (fun inside => absurd (Finset.mem_singleton.mp inside) (by decide))).mpr
     ⟨⟨PUnit.unit, everywhere 6, fun e member => by
         change e ∈ [(x, c 6)] at member
@@ -106,7 +113,7 @@ theorem importSix_admitted : importSix.Admits X sixReader :=
 
 /-- Read the reader's row and the copy against one unknown, opened as `x₂`. -/
 def twiceFiring : Firing ℕ E jointProgram PUnit.unit :=
-  ⟨twice, Set.mem_union_left _ (Set.mem_singleton _), PUnit.unit, fun v => Term.var (v + 2),
+  ⟨twice, ⟨Sum.inl PUnit.unit, rfl⟩, PUnit.unit, fun v => Term.var (v + 2),
     ⟨[], [0, 1], []⟩, []⟩
 
 /-- The information of that firing: the reader's knowledge, the row's knowledge, and the match. -/
@@ -171,8 +178,7 @@ theorem joint_not_pairwise :
 
 /-- The reader fires the closed row with the row's unknown opened as the reader's own `x`. -/
 def importCapturing : Firing ℕ E jointProgram PUnit.unit :=
-  ⟨fiveRow, Set.mem_union_right _ (Set.mem_singleton _), PUnit.unit, Subst.id atoms,
-    ⟨[], [], [1]⟩, []⟩
+  ⟨fiveRow, jointRowSite, PUnit.unit, Subst.id atoms, ⟨[], [], [1]⟩, []⟩
 
 /-- **Control for freshness**: with the row's unknown opened as the reader's own, the two knowledges
 are about one unknown, and the firing is refused although each knowledge is solvable. -/
@@ -185,7 +191,7 @@ theorem importCapturing_refused : ¬ importCapturing.Admits X sixReader := by
 
 /-- The reader fires the closed row and makes the copy at an identity that is present. -/
 def importOntoARow : Firing ℕ E jointProgram PUnit.unit :=
-  ⟨fiveRow, Set.mem_union_right _ (Set.mem_singleton _), PUnit.unit, shift, ⟨[], [], [0]⟩, []⟩
+  ⟨fiveRow, jointRowSite, PUnit.unit, shift, ⟨[], [], [0]⟩, []⟩
 
 /-- **Control for the new identity**: a copy made at a present identity is refused. -/
 theorem importOntoARow_refused : ¬ importOntoARow.Admits X sixReader := by
@@ -196,7 +202,7 @@ theorem importOntoARow_refused : ¬ importOntoARow.Admits X sixReader := by
 /-- **The copy is the atom, renamed by the opening**: an instance of `import_label`. -/
 theorem copy_label : (importFiring.result X emptyReader).label 0 = (Term.var 1 : Term atoms) :=
   import_label (X := X) (E := E) (P := readerProgram) boundRequest emptyReader x
-    (Set.mem_union_right _ (Set.mem_singleton _)) PUnit.unit shift 0 [] import_admitted
+    fiveRowSite PUnit.unit shift 0 [] import_admitted
 
 /-! ## A world whose knowledge has no solution -/
 
@@ -210,7 +216,7 @@ theorem deadPublisher_dead : ¬ X.Solvable deadPublisher.knowledge := by
 
 /-- **A row published from that world is fired by no world, and beside any bag the world is no
 neighbour**: instances of `snapshot_dead_never_fires` and `dead_world_is_no_neighbour_mayBarb`. -/
-theorem dead_publisher_confined (p : Pattern Tm) (ws : Multiset (System Tm ℕ)) (R : Program Tm) :
+theorem dead_publisher_confined (p : Pattern Tm) (ws : Multiset (System Tm ℕ)) (R : Set (Rule Tm)) :
     (∀ (P : Program Tm) (t : State Tm ℕ) (f : Firing ℕ E P t.frame),
         f.rule = snapshot deadPublisher (c 7) → ¬ f.Admits X t) ∧
       ((bagParallel X besideJoining (events X ℕ E) (MayBarb X p)).Succeeds
@@ -225,21 +231,22 @@ theorem distribute_instance :
     Relation.ReflTransGen (Move X besideJoining (events X ℕ E))
       ⟨(⟨demo, boundRequest⟩ : System Tm ℕ) ::ₘ (⟨demo, boundRequest⟩ : System Tm ℕ) ::ₘ
         (⟨∅, nineHolder⟩ : System Tm ℕ) ::ₘ 0, ∅⟩
-      ⟨(⟨demo ∪ ∅, Scope.beside boundRequest nineHolder⟩ : System Tm ℕ) ::ₘ
-        (⟨demo ∪ ∅, Scope.beside boundRequest nineHolder⟩ : System Tm ℕ) ::ₘ 0, ∅⟩ :=
+      ⟨(⟨demo + ∅, Scope.beside boundRequest nineHolder⟩ : System Tm ℕ) ::ₘ
+        (⟨demo + ∅, Scope.beside boundRequest nineHolder⟩ : System Tm ℕ) ::ₘ 0, ∅⟩ :=
   merge_distributes 0 ∅ ⟨demo, boundRequest⟩ ⟨demo, boundRequest⟩ ⟨∅, nineHolder⟩
     absence_reads_its_own_world.2.1 absence_reads_its_own_world.2.1
 
 /-! ## A publication gives a firing that was not there -/
 
 /-- The closed row is no rule of `demo`. -/
-theorem fiveRow_not_demo : fiveRow ∉ demo ∪ (∅ : Program Tm) := by
+theorem fiveRow_not_demo : fiveRow ∉ demo + Program.ofSet ∅ := by
   intro member
-  rcases (Set.mem_union _ _ _).mp member with inDemo | inEmpty
-  · rcases inDemo with same | same | same | same | same <;>
+  rcases Program.mem_add.mp member with inDemo | inEmpty
+  · simp only [demo, Program.mem_insert, Program.mem_singleton] at inDemo
+    rcases inDemo with same | same | same | same | same <;>
       exact absurd (congrArg (fun r : Rule Tm => (r.body.read.length, r.body.tell.length)) same)
         (by decide)
-  · exact absurd inEmpty (Set.notMem_empty _)
+  · exact absurd (Program.mem_ofSet.mp inEmpty) (Set.notMem_empty _)
 
 /-- **A publication gives a firing that was not there.** The world that knows `x = 5` publishes its
 row; the reader then fires the published row; before the publication no firing of the reader has that
@@ -254,13 +261,13 @@ theorem publication_enables :
           (⟨∅, withoutRow boundRequest 0⟩ : System Tm ℕ) ::ₘ 0, insert fiveRow ∅⟩
         ⟨(⟨demo, importFiring.result X emptyReader⟩ : System Tm ℕ) ::ₘ
           (⟨∅, withoutRow boundRequest 0⟩ : System Tm ℕ) ::ₘ 0, insert fiveRow ∅⟩ ∧
-      ∀ f : Firing ℕ E (demo ∪ (∅ : Program Tm)) PUnit.unit, f.rule ≠ fiveRow :=
+      ∀ f : Firing ℕ E (demo + Program.ofSet ∅) PUnit.unit, f.rule ≠ fiveRow :=
   ⟨Move.cast (Move.publish (family := events X ℕ E) ((⟨demo, emptyReader⟩ : System Tm ℕ) ::ₘ 0) ∅ ⟨∅, boundRequest⟩ 0
       (Finset.mem_singleton_self 0)) (swap_worlds _ _ _ _) (swap_worlds _ _ _ _),
     Move.fire (family := events X ℕ E) ((⟨∅, withoutRow boundRequest 0⟩ : System Tm ℕ) ::ₘ 0) (insert fiveRow ∅)
       ⟨demo, emptyReader⟩
-      ⟨widen (Set.union_subset_union_right _ fun _ same => Set.mem_insert_iff.mpr (Or.inl same))
-        importFiring, import_admitted⟩,
+      ⟨widenSpace (R := {fiveRow}) (fun _ same => Set.mem_insert_iff.mpr (Or.inl same)) importFiring,
+        import_admitted⟩,
     fun f => not_before_publication fiveRow_not_demo f⟩
 
 /-! ## A located row that a check reads -/

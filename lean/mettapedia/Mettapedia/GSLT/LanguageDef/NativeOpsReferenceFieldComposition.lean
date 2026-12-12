@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsReferenceFieldProfiles
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsReferenceFieldProfiles
 
 /-!
 # Composable reference-field child laws
@@ -7,6 +9,9 @@ Read results are typed only by a separately established fact about the actual
 source memory. Frame preservation and both execution directions come from the
 existing lowerer and execution relations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

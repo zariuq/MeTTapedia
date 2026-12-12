@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.ConstructorPositionEdges
-import Mettapedia.Logic.HOL.CurriedPredicateProofs
-import Mettapedia.Logic.HOL.PredicateFixedPoint
-import Mettapedia.Logic.HOL.IndexedConstructorRootProofs
+module
+
+public import Mettapedia.Logic.HOL.ConstructorPositionEdges
+public import Mettapedia.Logic.HOL.CurriedPredicateProofs
+public import Mettapedia.Logic.HOL.PredicateFixedPoint
+public import Mettapedia.Logic.HOL.IndexedConstructorRootProofs
 
 /-!
 # Retained beta programs for curried constructor queries
@@ -9,6 +11,9 @@ import Mettapedia.Logic.HOL.IndexedConstructorRootProofs
 The two- and three-argument programs retain each beta step. Their result is
 the actual sequential typed substitution under the remaining binders.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -197,13 +202,13 @@ theorem rootIndex_subst (theta : Subst Const Γ Ξ) (value : Term Const Γ space
 
 variable {assumptions : List (Formula Const Γ)}
 
-private theorem cancel_beneath_two {first second type : Ty Base}
+theorem cancel_beneath_two {first second type : Ty Base}
     (a : Term Const Γ first) (b : Term Const Γ second) (term : Term Const Γ type) :
     HOL.subst (Subst.single b) (HOL.subst (Subst.lift (Subst.single a)) (HOL.subst beneathTwo term)) = term := by
   rw [HOL.subst_comp, HOL.subst_comp]
   exact ProofSyntax.term_subst_of_identity (fun _ => rfl) term
 
-private theorem cancel_weaken {first type : Ty Base}
+theorem cancel_weaken {first type : Ty Base}
     (a : Term Const Γ first) (term : Term Const Γ type) :
     HOL.subst (Subst.single a) (HOL.rename Rename.weaken term) = term :=
   PredicateFixedPoint.subst_single_weaken a term

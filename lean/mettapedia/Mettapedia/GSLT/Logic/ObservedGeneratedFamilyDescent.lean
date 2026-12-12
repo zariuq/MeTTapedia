@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.ObservedGeneratedModel
+module
+
+public import Mettapedia.GSLT.Logic.ObservedGeneratedModel
 
 /-!
 # Source material transport of interpreted observed families
@@ -13,6 +15,9 @@ These constructions apply directly to decoded generated codes. They do not
 choose a formation derivation or infer arbitrary raw-family admissibility
 from predicate support.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -217,7 +222,7 @@ theorem reinterpret_carrier (point : (ObservedGeneratedModel.context profile wor
       (rawTransport profile worlds domain) { obj := point.1, val := source }).trans
       (congrArg (fun point => (domain.model point).carrier) points))
 
-private def sameCarrierEquiv {first second : HSet.{u}} (same : first = second) :
+def sameCarrierEquiv {first second : HSet.{u}} (same : first = second) :
     {value : HSet.{u} // value ∈ first} ≃ {value : HSet.{u} // value ∈ second} := by
   cases same
   exact Equiv.refl _

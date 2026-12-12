@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Two readings of a source constructor named `cons` in PeTTa
@@ -20,6 +22,8 @@ of `f` and `(a b)`. A lowering of the language to PeTTa must say what a source t
 So a lowering that keeps the source constructors free reads `cons` as data: a pattern for it is a
 list of three whose first item is the name.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

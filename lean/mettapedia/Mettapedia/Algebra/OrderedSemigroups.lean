@@ -1,4 +1,6 @@
-import OrderedSemigroups
+module
+
+public import OrderedSemigroups
 
 /-!
 # Ordered Semigroups

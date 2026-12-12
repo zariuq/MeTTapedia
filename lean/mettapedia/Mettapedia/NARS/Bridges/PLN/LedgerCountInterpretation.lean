@@ -1,6 +1,8 @@
-import Mettapedia.NARS.Bridges.PLN.FiniteEvidenceChart
-import Mettapedia.PLN.Evidence.CountRegimes
-import Mettapedia.PLN.WorldModel.EvidenceContracts
+module
+
+public import Mettapedia.NARS.Bridges.PLN.FiniteEvidenceChart
+public import Mettapedia.PLN.Evidence.CountRegimes
+public import Mettapedia.PLN.WorldModel.EvidenceContracts
 
 /-!
 # Identified observation counts interpreted through NARS revision
@@ -14,6 +16,9 @@ This is an observational interpretation. It does not identify an arbitrary
 NARS deduction path with direct observations of its conclusion. Tensor fusion
 and paired-sample multiplication retain their distinct meanings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -63,7 +68,7 @@ theorem ledger_revision_counts_overlap (world : Id → W) (query : W → Bool)
 
 namespace Controls
 
-private def observations (source : Fin 3) : Bool := source ≠ 2
+def observations (source : Fin 3) : Bool := source ≠ 2
 
 /-- Two nonempty disjoint bodies give the exact same merged counts through
 the NARS core and the identified-observation union model. -/

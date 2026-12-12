@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.ReceiptCodecs
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.GroundReachability
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.ReceiptCodecs
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.GroundReachability
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec
 
 /-!
 # A fair, computable source of typed dependent rewrite certificates
@@ -10,6 +12,9 @@ alphabet. Every valid receipt occurs at a finite ticket. Local candidate
 generators can be interleaved without removing or delaying a ticket.
 Each stage computes a finite checked reachability closure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.DependentSignatures.FairReceiptSearch

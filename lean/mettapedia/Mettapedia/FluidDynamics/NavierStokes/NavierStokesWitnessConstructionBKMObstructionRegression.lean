@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionBKMObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionBKMObstruction
 
 /-!
 # Navier-Stokes Witness-Construction BKM Obstruction Regression
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionBKMO
 Small theorem-level checks for lifting finite-time witness obstructions to the
 BKM-packaged data surface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

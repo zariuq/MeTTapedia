@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RepresentedEffects
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventObserverLifting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RepresentedEffects
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventObserverLifting
 
 /-!
 # Finite paths of represented effects
@@ -10,6 +12,8 @@ all mathematical native firings. Under coverage, every permitted semantic path
 from a represented state lifts. Faithful candidate interpretation additionally
 gives uniqueness; state injectivity is not required for this outgoing-path law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

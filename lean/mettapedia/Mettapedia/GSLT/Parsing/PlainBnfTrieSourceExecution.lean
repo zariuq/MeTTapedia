@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Parsing.PlainBnfCollectorSourceExecution
-import Mettapedia.GSLT.Parsing.PlainBnfCollectorSourceAdmission
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfCollectorSourceExecution
+public import Mettapedia.GSLT.Parsing.PlainBnfCollectorSourceAdmission
+import all Init.Data.Int.Repr
+import all Init.Data.Repr
 
 /-!
 # Authored sparse-trie source execution
@@ -11,6 +15,9 @@ The scalar-parametric codec has proved canonical Nat and Integer instances;
 the Integer instance covers signed structured text without changing the trie.
 These are source/contextual laws, not a physical integer-runtime refinement.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfTrieSourceExecution
 
@@ -80,7 +87,7 @@ def trieRule? (source : Mettapedia.GSLT.LanguageDef.CanonicalSourceGSLT.Rewrite)
     left := pattern input
     right := pattern output }
 
-private def ruleAt? (index : Nat) : Option RewriteRule :=
+def ruleAt? (index : Nat) : Option RewriteRule :=
   PlainBnfCollectorSourceAdmission.indexSource.rewrites[index]? >>= trieRule?
 
 def language : LanguageDef :=
@@ -893,7 +900,7 @@ theorem lookup_exhaustion_is_not_a_missing_answer (key : (List Scalar)) (index :
 
 /-- The canonical negative Integer spelling is retained in the source atom. -/
 theorem negative_scalar_wire (magnitude : Nat) :
-    scalar (Int.negSucc magnitude) = .atom ("-" ++ Nat.repr (magnitude + 1)) := rfl
+    scalar (Int.negSucc magnitude) = .atom ("-" ++ Nat.repr (magnitude + 1)) := by rfl
 
 theorem signed_scalar_disequality :
     scalarRelations.tuples "different" [encode (scalar (-7 : Int)), encode (scalar (7 : Int))] =

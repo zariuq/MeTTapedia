@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualSumComprehension
-import Mettapedia.TypeTheory.DisplayedPresheafSigma
+module
+
+public import Mettapedia.TypeTheory.ContextualSumComprehension
+public import Mettapedia.TypeTheory.DisplayedPresheafSigma
 
 /-!
 # Source dependent sums and complete native pair families
@@ -9,6 +11,9 @@ comprehension isomorphism. Representing that isomorphism identifies the
 source sum family with the native dependent sum, retaining both original
 display-map witnesses in every contextual fibre.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -9,7 +9,12 @@ Main exports: TreeMayUnify,
   nonreflexive_float_refutes_legacy_matchCompat_conservativity,
   nonreflexive_float_legacy_filter_is_repaired
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivationMacro
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologActivationMacro
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologActivationBridge
 

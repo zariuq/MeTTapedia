@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTInterpretation
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTInterpretation
 
 /-!
 # A proof-plan fixture calculus
@@ -35,6 +37,9 @@ derivations `A ⊢ B ⊢ C` and `axA₁`.  The unsound library has the single ru
 `lib-bogus : ⊢ G`, and admits no interpretation into the kernel
 (`badLibrary_no_elaboration`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -440,7 +445,7 @@ def same (x y : Bool) : Pattern := .apply "SD-Same" [bit x, bit y]
 /-- `Diff(x, y)`. -/
 def diff (x y : Bool) : Pattern := .apply "SD-Diff" [bit x, bit y]
 
-private def bitConstructor (label : String) : GrammarRule :=
+def bitConstructor (label : String) : GrammarRule :=
   { label := label, category := "SDBit", params := [], syntaxPattern := [] }
 
 def sameTT : RuleSchema := groundRule "sd-same-tt" [] (same true true)
@@ -450,7 +455,7 @@ def diffFT : RuleSchema := groundRule "sd-diff-ft" [] (diff false true)
 
 def sameDiffRules : List RuleSchema := [sameTT, sameFF, diffTF, diffFT]
 
-private def sameDiffLanguage : LanguageDef :=
+def sameDiffLanguage : LanguageDef :=
   { name := "same-diff"
     types := [TypeDecl.plain "SDBit"]
     terms := [bitConstructor "sd-t", bitConstructor "sd-f"]

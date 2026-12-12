@@ -1,9 +1,11 @@
-import Mettapedia.InformationTheory.KnowledgeQuantification.Amortization
-import Mettapedia.InformationTheory.CodebookRelativity
-import Mettapedia.InformationTheory.CountablePriorCoding
-import Mettapedia.InformationTheory.FinitePriorCoding
-import Mettapedia.InformationTheory.RelationStoreKolmogorov
-import Mettapedia.Enactive.Razor
+module
+
+public import Mettapedia.InformationTheory.KnowledgeQuantification.Amortization
+public import Mettapedia.InformationTheory.CodebookRelativity
+public import Mettapedia.InformationTheory.CountablePriorCoding
+public import Mettapedia.InformationTheory.FinitePriorCoding
+public import Mettapedia.InformationTheory.RelationStoreKolmogorov
+public import Mettapedia.Enactive.Razor
 
 /-!
 # Knowledge and codes: codebook relativity, Kolmogorov floors and razors
@@ -38,6 +40,8 @@ matters.
   profiles (`Enactive.Razor`); on the pair of `mdl_choice_ne_knowledge_choice` they disagree,
   and their product leaves the pair incomparable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

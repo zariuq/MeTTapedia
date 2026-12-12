@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeStepBisimControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeStepBisimControls
 
 /-!
 # Carrying live firings up to dead names is not total
@@ -17,6 +19,8 @@ So a `Transport` up to dead names cannot have a total `move` that commutes with 
 firings; programs must not see dead names (`NativeDead.DeadInvariant`), which is the hypothesis the
 bisimulation uses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

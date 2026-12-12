@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBodyCheckpoint
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypedReturnDelivery
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaBodyCheckpoint
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaTypedReturnDelivery
 
 /-!
 # A retained, source-earned checkpoint dispatches the actual result guard
@@ -9,6 +11,9 @@ replacing a computed body value. Its reached return equation selects the
 guard input. Missing service retains that exact state; served alternatives
 restore the caller with the exact protocol multiplicity.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

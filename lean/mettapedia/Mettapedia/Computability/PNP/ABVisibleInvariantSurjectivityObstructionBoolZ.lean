@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionSupport
+module
+
+public import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionSupport
 
 /-!
 # P vs NP crux: concrete hidden-`z` AB-invariance obstruction
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ABVisibleInvariantSurjectivityObstructionSup
 This module specializes the support/agreement-mass obstruction to the hidden
 `z` projection target over `Bool`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 section Core

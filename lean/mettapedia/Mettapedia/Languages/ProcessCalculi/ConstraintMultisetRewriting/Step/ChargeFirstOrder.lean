@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Charge
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ModelFirstOrder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverFirstOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Charge
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ModelFirstOrder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverFirstOrder
 
 /-!
 # Conserved charges of the one-frame instance
@@ -32,6 +34,8 @@ Every occurrence labelled `0`; the transport renames occurrences keeping labels.
 * **Traced is not conserved** (`length_traced_not_conserved`): the length of a run is a property of
   traces, and no invariant charge takes one per firing and makes nothing, since the cycle folds.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

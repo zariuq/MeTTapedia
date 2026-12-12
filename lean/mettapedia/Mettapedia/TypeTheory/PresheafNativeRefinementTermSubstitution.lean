@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.PresheafNativeStableRefinement
-import Mettapedia.TypeTheory.NativeLocalTypeOperations
+module
+
+public import Mettapedia.TypeTheory.PresheafNativeStableRefinement
+public import Mettapedia.TypeTheory.NativeLocalTypeOperations
 
 /-!
 # Substitution of actual native refinement terms
@@ -10,6 +12,9 @@ native sum projection square. Truth-family substitution supplies the exact
 codomain comparison, and membership proofs remain subsingleton. Both
 introduction and forgetting commute with the actual local CwF term action.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

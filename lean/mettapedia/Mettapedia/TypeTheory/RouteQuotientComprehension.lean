@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.RouteFamilyTypeFormers
+module
+
+public import Mettapedia.TypeTheory.RouteFamilyTypeFormers
 
 /-!
 # Comprehension for the route-quotient dependent right adjoint
@@ -9,6 +11,8 @@ equivalent to the extensional dependent total space.  This is the missing
 context comparison needed to study preservation of dependent type formers by
 the quotient dependent right adjoint.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

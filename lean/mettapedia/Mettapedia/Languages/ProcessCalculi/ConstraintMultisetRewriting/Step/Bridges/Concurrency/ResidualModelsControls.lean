@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.ResidualModels
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.FamilyInformationControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.ResidualModels
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.FamilyInformationControls
 
 /-!
 # A real residual retains two visible unresolved values
@@ -10,6 +12,8 @@ fresh extension lift preserves their difference; the existing weak-terminal
 amalgam identifies their images. The same actual execution also transports a
 whole remaining family's given solution data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

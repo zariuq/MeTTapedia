@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.RelativeClosedBareLogicalReadout
-import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedControls
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedBareLogicalReadout
+public import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedControls
 
 /-!
 # Independent renamed-relation controls for the bare logical extension
@@ -12,6 +14,9 @@ original interpretation repacks every context with the terminal object;
 its compatible comparison is extended without additional primitive
 admission.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

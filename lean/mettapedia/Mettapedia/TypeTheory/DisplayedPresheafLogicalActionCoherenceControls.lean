@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.DisplayedPresheafLogicalActionCoherence
-import Mettapedia.TypeTheory.DependentProductRestrictionControls
-import Mettapedia.TypeTheory.DisplayedPresheafTheoryTransformationCoherenceControls
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafLogicalActionCoherence
+public import Mettapedia.TypeTheory.DependentProductRestrictionControls
+public import Mettapedia.TypeTheory.DisplayedPresheafTheoryTransformationCoherenceControls
 
 /-!
 # Function-sensitive controls for logical theory action
@@ -10,6 +12,9 @@ only to the initial world loses that argument and collapses their selected
 native representations. A nonidentity change exchanging the two routes
 still transports their actual application values by the canonical map.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldCopyConsumer
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldCopyConsumer
 
 /-!
 # Models and admission of the private materialized-row consumer
@@ -10,6 +12,9 @@ source mentions. Conversely every result model restricts to a source model.
 Physical availability and the fresh output occurrence remain separate from
 these model laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

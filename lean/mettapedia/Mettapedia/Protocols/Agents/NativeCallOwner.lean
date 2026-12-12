@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # A provider-call owner: one claim, at most one submission, spent after delivery
@@ -21,6 +23,8 @@ This is an abstract transition contract. It is not a refinement proof of the
 MeTTa owner or of the provider ledger, and it says nothing about whether a
 lost reply's remote effect happened; that remains an uncertain outcome.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

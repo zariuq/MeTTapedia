@@ -1,10 +1,12 @@
-import Mathlib.Probability.ProbabilityMassFunction.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Logic.Equiv.Prod
-import Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork
-import Mettapedia.ProbabilityTheory.BayesianNetworks.EventSets
-import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorGraph
+module
+
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Logic.Equiv.Prod
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.EventSets
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.FactorGraph
 
 /-!
 # Finite Discrete Semantics for Bayesian Networks
@@ -18,6 +20,8 @@ This file constructs the probabilistic semantics of finite discrete Bayesian net
 The conditional-independence results are developed in `DiscreteLocalMarkov`
 and `DSeparationSoundness`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks
 
@@ -88,7 +92,7 @@ one factor per node with scope `{v} ∪ parents(v)` and potential equal to the C
 noncomputable abbrev toFactorGraph (cpt : bn.DiscreteCPT) : FactorGraph V ℝ≥0∞ where
   stateSpace := bn.stateSpace
   factors := V
-  scope := fun v => insert v (parentsFinset (bn := bn) v)
+  scope := fun v => insert v (Finset.univ.filter fun u : V => bn.graph.edges u v)
   potential := fun v x =>
     -- Build the parent assignment from the factor-scope configuration.
     let pa : bn.ParentAssignment v := fun u hu =>

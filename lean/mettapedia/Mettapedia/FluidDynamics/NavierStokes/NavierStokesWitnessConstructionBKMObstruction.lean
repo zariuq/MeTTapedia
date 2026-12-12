@@ -1,9 +1,11 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMContinuationCore
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeVorticity
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionZero
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionTimeIndependent
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionPressureGauge
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionBoxed
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMContinuationCore
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeVorticity
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionZero
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionTimeIndependent
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionPressureGauge
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionBoxed
 
 /-!
 # Witness-Construction BKM Obstruction
@@ -13,6 +15,8 @@ surface.  Adding a vorticity envelope and an integral budget cannot rescue a
 velocity/pressure pair that already fails the exact finite-time witness
 obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

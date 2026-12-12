@@ -8,7 +8,11 @@ Tests for WAM formalization including:
 - Execution
 -/
 
-import Mettapedia.AutoBooks.ClaudeProcWam.WAM
+module
+
+public import Mettapedia.AutoBooks.ClaudeProcWam.WAM
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.ClaudeProcWam.WAM.Regression
 

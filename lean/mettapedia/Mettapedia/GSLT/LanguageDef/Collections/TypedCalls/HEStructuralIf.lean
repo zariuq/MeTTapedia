@@ -1,5 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStructuralBoundary
+module
 
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStructuralBoundary
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStructuralBoundary
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEConstructorAdmission
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPreparedReturn
+import all Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReturns
 /-!
 # HE conditionals at closed structural expected types
 
@@ -8,6 +15,9 @@ type, including compound structural types. The chosen branch retains that
 record. This is an actual HE interpreter equation, not an untyped replacement
 for the conditional.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

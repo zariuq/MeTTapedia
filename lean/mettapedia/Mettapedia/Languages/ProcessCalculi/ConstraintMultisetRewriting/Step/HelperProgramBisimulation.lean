@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperProgramRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperProgramRuns
 
 /-!
 # Component equivalence at the declaration-shape observation
@@ -8,6 +10,8 @@ pending head. Equality of the complete ordered declaration shapes therefore
 supplies an event-fibre bisimulation. It says nothing about observations of
 the helpers' values or of resource identities.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

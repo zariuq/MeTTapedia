@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PersistentInferenceCategoryObjects
-import Mathlib.CategoryTheory.Equivalence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.PersistentInferenceCategoryObjects
+public import Mathlib.CategoryTheory.Equivalence
 
 /-!
 # The persistent inference execution category at proof observation
@@ -15,6 +17,9 @@ of CertificateGSLT's classifying category.
 The quotient deliberately forgets request traffic, allocation identities,
 unselected work and cost. It does not identify raw physical histories.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachineEpisodes
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedCopyObservation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachineEpisodes
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedCopyObservation
 
 /-!
 # Behavioral observation at source-instruction boundaries
@@ -11,6 +13,9 @@ The proved episode comparison supplies the event map and outgoing lifting.
 Native modal transport then applies to source predicates and future-only
 formulas with positive fixed-point bodies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

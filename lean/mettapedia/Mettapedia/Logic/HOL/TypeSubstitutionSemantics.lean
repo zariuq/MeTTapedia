@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Syntax.TypeSubstitution
-import Mettapedia.Logic.HOL.Semantics.ModelProperties
+module
+
+public import Mettapedia.Logic.HOL.Syntax.TypeSubstitution
+public import Mettapedia.Logic.HOL.Semantics.ModelProperties
 
 /-!
 # Type-derived interpretations in full-domain models
@@ -12,6 +14,8 @@ This construction does not assert an arbitrary Henkin-model reduct. A source
 base carrier contains all its ambient values, whereas a target function type
 may have a restricted admissible domain.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

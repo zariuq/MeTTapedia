@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.TermModel.PreModelWrapper
+module
+
+public import Mettapedia.Logic.HOL.TermModel.PreModelWrapper
 
 /-!
 # The fundamental lemma and `models ↔ membership`
@@ -12,6 +14,8 @@ never appears.  The `eq` case uses the `Eqv`-realization coincidence; the `λ`-c
 
 The `prop` corollary at the empty environment is `models_iff_mem`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 namespace ClosedTheorySet

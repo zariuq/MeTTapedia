@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialLogic
-import Mettapedia.SetTheory.CarveOuts.HeytingValued.DoubleNegation
-import Mettapedia.GSLT.Core.NonFactorization
-import Mathlib.CategoryTheory.Action.Concrete
-import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialLogic
+public import Mettapedia.SetTheory.CarveOuts.HeytingValued.DoubleNegation
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mathlib.CategoryTheory.Action.Concrete
+public import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
 
 /-!
 # The truth values of contextual forcing
@@ -51,6 +53,8 @@ preorder it forgets nothing (`reach_injective_of_preorder`). It fails in two way
   (`fiber_reach_idempotent`). The cosieves of this one-object category are not determined by
   the identity (`collapseCosieve`), unlike those of a group (see `GSets`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceTransition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceTransition
 
 /-!
 # Chronological writer observation of funded executions
@@ -13,6 +15,9 @@ raw spend.  This account is a chronological word rather than a signature total.
 The observation does not reconstruct a funded transition from an arbitrary
 word, and is not the authored Cost language transformer.
 -/
+
+
+@[expose] public section
 
 open CategoryTheory
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventCategory
-import Mathlib.CategoryTheory.SingleObj
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventCategory
+public import Mathlib.CategoryTheory.SingleObj
 
 /-! # Monoid accounts are interpretations of the free event category
 
@@ -8,6 +10,8 @@ event grades. The opposite monoid compensates for Mathlib's convention that
 composition in a one-object category multiplies in reverse order. No
 commutativity assumption is introduced.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

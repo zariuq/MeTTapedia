@@ -1,9 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.EquationRefocus
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.EquationRefocus
 
 /-! # Independent ordered reference for redex discovery
 Enumerate the complete ordered word of eligible *occurrence paths* before
 taking its head. This specification is not the short-circuit search.
 No eligible site is lost, even if several paths reach equal subterms. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.EquationRefocus
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

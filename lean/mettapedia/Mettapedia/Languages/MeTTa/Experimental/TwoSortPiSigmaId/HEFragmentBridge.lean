@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.AbstractMachineBoundary
-import Mettapedia.Languages.MeTTa.Translation.HEPeTTaSound
+module
+
+public import Mettapedia.Languages.MeTTa.AbstractMachineBoundary
+public import Mettapedia.Languages.MeTTa.Translation.HEPeTTaSound
 
 /-!
 # HE -> TwoSortPiSigmaId Fragment Bridge
@@ -22,6 +24,9 @@ Negative example:
 - the current `twoSortDependent` rewrite interface is not the direct `R_exec₀` runtime
   fragment.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.HEFragmentBridge
 

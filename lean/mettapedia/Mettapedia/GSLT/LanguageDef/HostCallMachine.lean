@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DestinationPassingRefinement
+module
+
+public import Mettapedia.GSLT.LanguageDef.DestinationPassingRefinement
 
 /-!
 # Host calls in the shared-continuation machine
@@ -52,6 +54,8 @@ stopped.  A nested engine held by a host frame has the same interface.  The
 model fixes this interface; the enclosing machine's own evaluation is the
 host's `pull`.  It is a model, not a verified translation of the C.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

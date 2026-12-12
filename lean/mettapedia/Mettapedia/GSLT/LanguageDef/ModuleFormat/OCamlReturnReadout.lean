@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInstructionInstantiation
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorRootReadout
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorInstanceAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInstructionInstantiation
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorRootReadout
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorInstanceAgreement
 
 /-! The actual shared root-firing witnesses for O0 structural return rows
 read back to their authored transitions. Selected plan ordinals and original
 module row positions are distinct evidence, retained throughout the proof.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 6000000

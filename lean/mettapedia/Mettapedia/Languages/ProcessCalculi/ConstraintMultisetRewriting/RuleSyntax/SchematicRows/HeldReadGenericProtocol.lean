@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadGenericAdmission
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadGenericExtensions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadGenericAdmission
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadGenericExtensions
 
 /-!
 # The generic read expansion is an actual two-firing dependent run
@@ -12,6 +14,8 @@ identities, removes its temporary, and still has two chronological events.
 This is an isolated protocol law. Private access and protected contextual
 composition are separate from freshness and endpoint agreement.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

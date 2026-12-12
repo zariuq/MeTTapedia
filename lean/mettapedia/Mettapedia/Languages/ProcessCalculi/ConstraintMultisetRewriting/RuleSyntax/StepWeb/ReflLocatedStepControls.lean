@@ -1,6 +1,22 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflLocatedStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflLocatedControls
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflLocatedStep
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflLocatedStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflLocatedControls
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflLocatedControls
+import all Mathlib.Data.List.Nodup
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Data.Multiset.Defs
 /-!
 # Controls of the one-step token and of the close's guard, at the name frame
 
@@ -14,6 +30,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSynta
   admitted while a row is left at the child, and quotes the accumulator `0` instead of the child's bag
   (`partial_quote_differs`). The located program's close is refused there (`guarded_close_refused`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -42,7 +61,7 @@ def freeProgram : Program Tm := {commFree}
 
 /-- The token-free COMM at the syntactic frame: take `first` and `second`, make `made₁` and `made₂`. -/
 def freeAtX (ρ : PSubst) (first second made₁ made₂ : ℕ) : Firing ℕ E freeProgram PUnit.unit :=
-  ⟨commFree, rfl, PUnit.unit, ρ, commSelection first second made₁ made₂, []⟩
+  ⟨commFree, ⟨PUnit.unit, rfl⟩, PUnit.unit, ρ, commSelection first second made₁ made₂, []⟩
 
 /-- The same firing at the name frame. -/
 abbrev freeAt (ρ : PSubst) (first second made₁ made₂ : ℕ) : Firing ℕ QNE freeProgram PUnit.unit :=
@@ -212,11 +231,11 @@ def partialConf : Configuration Pattern ℕ := ⟨[], {0, 1, 2}⟩
 
 /-- The unguarded close at the syntactic frame: take `0` and `1`, make `3`. -/
 def unguardedAtX (ρ : PSubst) : Firing ℕ E unguardedProgram PUnit.unit :=
-  ⟨closeUnguarded, rfl, PUnit.unit, ρ, ⟨[0, 1], [], [3]⟩, []⟩
+  ⟨closeUnguarded, ⟨PUnit.unit, rfl⟩, PUnit.unit, ρ, ⟨[0, 1], [], [3]⟩, []⟩
 
 /-- The located close at the syntactic frame on the same rows. -/
 def guardedAtX (ρ : PSubst) : Firing ℕ E located PUnit.unit :=
-  ⟨closeRoot, closeRoot_mem, PUnit.unit, ρ, ⟨[0, 1], [], [3]⟩, []⟩
+  ⟨closeRoot, ReflLocated.closeRootOccurrence, PUnit.unit, ρ, ⟨[0, 1], [], [3]⟩, []⟩
 
 /-- The instance of the close's unknowns, with the check's `Y` on the leftover row. -/
 def closeInstance : PSubst := fun v =>

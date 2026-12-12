@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CanonicalZABERMInterface
+module
+
+public import Mettapedia.Computability.PNP.CanonicalZABERMInterface
 
 /-!
 # P vs NP grassroots: exact ERM routes from projected bit-valued local data
@@ -10,6 +12,8 @@ of local extractors: coordinate projections out of a bit-valued local datum
 So the remaining extractor burden is reduced from “arbitrary `zfeat`” to “pick a
 finite list of coordinates of `z`”.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

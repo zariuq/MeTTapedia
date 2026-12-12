@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeRenaming
-import Mettapedia.Languages.Agda.Structural.SpineTypedSubstitution
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeRenaming
+public import Mettapedia.Languages.Agda.Structural.SpineTypedSubstitution
 
 /-!
 # Typed substitution for administrative equality
@@ -8,6 +10,9 @@ The actual typed-image record and prior rule algebra are reused. Recursive
 substitution transforms all equality children without extracting action
 endpoints from a conditional equality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

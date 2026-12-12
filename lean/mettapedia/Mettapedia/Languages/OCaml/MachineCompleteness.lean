@@ -1,10 +1,14 @@
-import Mettapedia.Languages.OCaml.MachineCorrectness
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.Languages.OCaml.MachineCorrectness
+public import Mathlib.Logic.Relation
 
 /-! Finite source evaluation derivations are realized by the actual
 environment machine. The induction is strengthened over continuations so
 recursive calls, right-to-left argument gathering and faults compose.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

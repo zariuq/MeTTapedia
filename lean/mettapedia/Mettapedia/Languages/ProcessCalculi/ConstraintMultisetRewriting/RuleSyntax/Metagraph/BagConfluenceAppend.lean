@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagConfluenceEdits
-import Mathlib.Tactic.Linarith
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagConfluenceEdits
+public import Mathlib.Tactic.Linarith
 
 /-! # Check only the new critical pairs of an accepted positive bag program
 An old joining path still exists after an append. New/old pairs and
@@ -8,6 +10,9 @@ without a step and the opposite orientation gives the same question.
 This licenses neither deleting rules nor transferring a *negative*
 old verdict. The stated work bound counts peak questions, not the cost
 of searching for a join. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagConfluenceEdits
 open GroundBagConfluence BagJoinWitnesses Relation
@@ -67,6 +72,13 @@ private theorem cover (test : B → B → Bool) (refl : ∀ x,test x x=true)
         rearranged x (List.mem_append_left _ hx) y (List.mem_append_left _ hy)
       exact Bool.and_eq_true_iff.mpr ⟨List.all_eq_true.mpr (fun x mem =>
         enlarged _ (List.mem_cons_self ..) _ (List.mem_cons_of_mem _ mem)),(ih _ enlarged).mpr rearranged⟩
+/-- Starting with no known rules, one orientation of each distinct
+pair suffices for a reflexive and symmetric test. -/
+theorem visit_fresh_iff (test : B → B → Bool) (refl : ∀ x,test x x=true)
+    (sym : ∀ x y, test x y=true → test y x=true) (xs : List B) :
+    visit test [] xs=true ↔ ∀ u ∈ xs, ∀ v ∈ xs, test u v=true := by
+  simpa only [List.nil_append,Good] using cover test refl sym [] xs (by simp [Good])
+
 end Pairs
 
 variable {A : Type} [DecidableEq A]

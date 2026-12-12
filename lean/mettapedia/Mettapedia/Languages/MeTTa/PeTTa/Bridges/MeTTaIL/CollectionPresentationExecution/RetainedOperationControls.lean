@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.RetainedTransitionJoin
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.RetainedTransitionJoin
 
 /-! Retained operation controls preserve complete continuations, zippers,
 physical occurrences and ordered candidate accounts. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false

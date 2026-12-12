@@ -1,6 +1,10 @@
-import Mettapedia.Languages.SUMO.Native.CheckerAuthority
-import Mettapedia.Languages.SUMO.Native.SourceElaboration
-import Mettapedia.Languages.SUMO.Native.SourceTheory
+module
+
+public import Mettapedia.Languages.SUMO.Native.CheckerAuthority
+public import Mettapedia.Languages.SUMO.Native.SourceElaboration
+public import Mettapedia.Languages.SUMO.Native.SourceTheory
+import all Batteries.Data.Except
+public import Batteries.Data.Except
 
 /-!
 # Executable canaries for direct SUO-KIF elaboration
@@ -10,26 +14,29 @@ intrinsic scope resolver.  They are kept out of the library module so Lean's
 kernel does not build enormous reduction proofs for source strings.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.SUMO.Native.SourceElaborationCanary
 
 open Mettapedia.Languages.SUMO.Native
 open Mettapedia.Languages.SUMO.Native.SourceElaboration
 
-private def emptySignature : SourceSignature :=
+def emptySignature : SourceSignature :=
   SourceSignature.empty
 
-private def formulaSignature : SourceSignature :=
+def formulaSignature : SourceSignature :=
   { formulaArguments := [("believes", 2)] }
 
-private def selfApplication : Sentence String String :=
+def selfApplication : Sentence String String :=
   .atom (.constant "instance")
     (.term (.constant "instance")
       (.term (.constant "BinaryPredicate") .nil))
 
-private def variableRelation : Sentence String String :=
+def variableRelation : Sentence String String :=
   .allObject (.atom (.var 0) (.singleton (.constant "Human")))
 
-private def formulaArgument : Sentence String String :=
+def formulaArgument : Sentence String String :=
   .atom (.constant "believes")
     (.term (.constant "Mary")
       (.term
@@ -39,7 +46,7 @@ private def formulaArgument : Sentence String String :=
               (.term (.constant "Sue") .nil))))
         .nil))
 
-private def mixedRowQuantifier : Sentence String String :=
+def mixedRowQuantifier : Sentence String String :=
   .allRow
     (.allObject
       (.equal
@@ -48,30 +55,30 @@ private def mixedRowQuantifier : Sentence String String :=
         (.application (.constant "ListFn")
           (.row 0 (.term (.var 0) .nil)))))
 
-private def kappaFormula : Sentence String String :=
+def kappaFormula : Sentence String String :=
   .equal
     (.kappa
       (.atom (.constant "instance")
         (.term (.var 0) (.term (.constant "Human") .nil))))
     (.constant "HumanClass")
 
-private def assertedFormulaVariable : Sentence String String :=
+def assertedFormulaVariable : Sentence String String :=
   .allObject (.not (.asserted (.var 0)))
 
-private def implicationIdentityCertificate : Certificate String String 0 0 :=
+def implicationIdentityCertificate : Certificate String String 0 0 :=
   .implicationIntroduction selfApplication (.hypothesis 0)
 
 /-- A complete source-to-native-SemanticService receipt.  Source elaboration and proof
 checking are independent computations: the former resolves SUO-KIF syntax and
 scope, while the latter reconstructs a conclusion solely from native rules. -/
-private def sourceToNativeAdmissionReceipt : Bool :=
+def sourceToNativeAdmissionReceipt : Bool :=
   match elaborateSource emptySignature
       "(=> (instance instance BinaryPredicate) (instance instance BinaryPredicate))" with
   | .ok sourceFormula =>
       CheckerAuthority.checker.check sourceFormula implicationIdentityCertificate
   | .error _ => false
 
-private def sourceMortalEntailment : Option CheckerAuthority.EntailmentClaim :=
+def sourceMortalEntailment : Option CheckerAuthority.EntailmentClaim :=
   match elaborateSource emptySignature
       "(=> (instance instance BinaryPredicate) (mortal Socrates))",
       elaborateSource emptySignature "(instance instance BinaryPredicate)",
@@ -80,20 +87,20 @@ private def sourceMortalEntailment : Option CheckerAuthority.EntailmentClaim :=
       some { assumptions := [rule, premise], conclusion := conclusion }
   | _, _, _ => none
 
-private def sourceContextualAdmissionReceipt : Bool :=
+def sourceContextualAdmissionReceipt : Bool :=
   match sourceMortalEntailment with
   | some claim =>
       CheckerAuthority.entailmentChecker.check claim CheckerAuthority.mortalCertificate
   | none => false
 
-private def reversedSourceModusPonensRejected : Bool :=
+def reversedSourceModusPonensRejected : Bool :=
   match sourceMortalEntailment with
   | some claim =>
       !CheckerAuthority.entailmentChecker.check claim
         (.implicationElimination (.hypothesis 1) (.hypothesis 0))
   | none => false
 
-private def assembledSourceTheoryAdmissionReceipt : Bool :=
+def assembledSourceTheoryAdmissionReceipt : Bool :=
   let theory := SourceTheory.assemble
     [{ sourceId := "modus-ponens-source"
        text :=
@@ -106,7 +113,7 @@ private def assembledSourceTheoryAdmissionReceipt : Bool :=
           (theory.entailmentClaim conclusion) CheckerAuthority.mortalCertificate
   | .error _ => false
 
-private def checks : List (String × Bool) :=
+def checks : List (String × Bool) :=
   [ ("self-application",
       decide (elaborateSource emptySignature
         "(instance instance BinaryPredicate)" = .ok selfApplication)),

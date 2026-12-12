@@ -1,5 +1,9 @@
-import Mathlib.Combinatorics.SimpleGraph.Basic
-import Mathlib.Data.Finset.Card
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Data.Finset.Card
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory
 

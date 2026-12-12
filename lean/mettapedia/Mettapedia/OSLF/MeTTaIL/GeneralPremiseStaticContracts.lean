@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticReadiness
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalFlow
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticReadiness
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalFlow
 
 /-!
 # Derived contracts for admitted continuation goals
@@ -8,6 +10,9 @@ The contracts retain typing, canonical captured bodies and finite/atomic
 refinements. Each condition follows from authored syntax, declared provider
 rows, and actual matching. No field asserts completeness or termination.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -120,7 +125,7 @@ def GoalAdmitted.quantifiedFromRead {environment : Environment} {context : Conte
     (read : finiteCollection? context.bound.length assignment collection = some (kind, elements)) :
     GoalAdmitted environment (.quantified context parameter body 0 elements assignment) := by
   simp only [premiseFlow, Bool.and_eq_true] at supported
-  split at supported <;> try simp at supported
+  split at supported <;> simp at supported
   rename_i collectionKind elementType parameterType collectionDeclared parameterDeclared
   have same := supported.1.2.1
   subst parameterType
@@ -131,7 +136,6 @@ def GoalAdmitted.quantifiedFromRead {environment : Environment} {context : Conte
 theorem step_source_typed {environment : Environment} {context : Context}
     {refinement : Refinement} {source target actual : Pattern} {assignment : Assignment} {type : TypeExpr}
     (facts : InputFacts environment context refinement assignment)
-    (zero : checkZeroDependencies context.spec = true)
     (supported : (premiseFlow environment.language environment.provider context.rule context.spec
       context.premiseIndex context.quantifierDepth refinement (.congruence source target)).supported = true)
     (typeFound : sourceType? environment.language context.rule source = some type)
@@ -142,14 +146,13 @@ theorem step_source_typed {environment : Environment} {context : Context}
   have schemaTyped := schemaValuesChecked_sound supported.1.1.1
   cases schemaTyped with
   | cons schemaTyped restTyped =>
-    have typed := instantiateAt?_typed (locals := []) facts.typed zero supported.1.2 schemaTyped projected
+    have typed := instantiateAt?_typed (locals := []) facts.typed supported.1.2 schemaTyped projected
     exact ⟨typed, instantiateAt?_canonical facts.canonical supported.1.1.2 supported.1.2 projected,
       instantiateAt?_objects facts.typed.2 supported.1.2 projected, typed.isWellScopedAt⟩
 
 theorem scoped_source_typed {environment : Environment} {context : Context}
     {refinement : Refinement} {step : ScopedStepPremise} {actual : Pattern} {assignment : Assignment}
     (facts : InputFacts environment context refinement assignment)
-    (zero : checkZeroDependencies context.spec = true)
     (supported : (premiseFlow environment.language environment.provider context.rule context.spec
       context.premiseIndex context.quantifierDepth refinement (.scopedStep step)).supported = true)
     (projected : instantiateAt? context.rule context.spec context.bound.length
@@ -160,7 +163,7 @@ theorem scoped_source_typed {environment : Environment} {context : Context}
   have schemaTyped := schemaValuesChecked_sound supported.1.1.1
   cases schemaTyped with
   | cons schemaTyped restTyped =>
-    have typed := instantiateAt?_typed facts.typed zero supported.1.2 schemaTyped projected
+    have typed := instantiateAt?_typed facts.typed supported.1.2 schemaTyped projected
     exact ⟨typed, instantiateAt?_canonical facts.canonical supported.1.1.2 supported.1.2 projected,
       instantiateAt?_objects facts.typed.2 supported.1.2 projected, typed.isWellScopedAt⟩
 

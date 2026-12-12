@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineRecursiveTypeQuery
-import Mettapedia.Logic.ConstraintTypes.TraceAnswers
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineRecursiveTypeQuery
+public import Mettapedia.Logic.ConstraintTypes.TraceAnswers
 
 /-! Every published type-query answer solves an extension of the caller's
 constraint system. A private presence test does not extend the caller's
 system. Allocation and clause activation can enlarge the name supply but
 do not replace the caller's solution. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

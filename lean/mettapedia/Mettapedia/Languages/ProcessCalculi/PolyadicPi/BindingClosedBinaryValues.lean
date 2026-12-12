@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedStructuralValues
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedStructuralValues
 
 /-!
 # Complete two-name structural metadata
@@ -8,6 +10,9 @@ authored order. Its actual argument-tuple function is compared with the
 canonical binary function object using the genuine associator and unit
 comparison. Both binder positions remain distinct in these readings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

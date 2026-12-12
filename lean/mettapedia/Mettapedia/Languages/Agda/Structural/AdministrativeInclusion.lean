@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeStatics
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeStatics
 
 /-!
 # Retaining prior static histories
@@ -7,6 +9,9 @@ The cartesian inclusion preserves each premise address and is injective on
 complete prior histories. Canonical inclusion factors through this prior
 inclusion. Neither claim identifies new administrative equality histories.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

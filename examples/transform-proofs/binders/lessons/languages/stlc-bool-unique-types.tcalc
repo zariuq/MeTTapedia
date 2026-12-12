@@ -1,0 +1,11 @@
+; StlcProp.v, Theorem unique_types (line 462), for the calculus with booleans and variables.
+(theorem arrow-result ((e (eq (arrow $a $r) (arrow $b $s)))) (eq $r $s) (invert e () (refl)))
+(theorem same-argument ((e (eq $r $s))) (eq (arrow $a $r) (arrow $a $s)) (invert e () (refl)))
+(theorem unique_types ((d (typed $e $T)) (d2 (typed $e $T2))) (eq $T $T2)
+  (induct d
+    (arm T_App (f a) (invert d2 (f2 a2) (arrow-result (ih f f2)))
+    (arm T_Abs (body) (invert d2 (body2) (suppose body (v b) (same-argument (ih b (body2 v)))))
+    (arm T_Tru () (invert d2 () (refl))
+    (arm T_Fls () (invert d2 () (refl))
+    (arm T_Test (c t e) (invert d2 (c2 t2 e2) (ih t t2))
+    (arm variable () (invert d2 () (refl)) end))))))))

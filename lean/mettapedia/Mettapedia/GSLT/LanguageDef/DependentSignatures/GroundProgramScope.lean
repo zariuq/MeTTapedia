@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.GroundProgram
-import Mathlib.Data.Set.Finite.Basic
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.GroundProgram
+public import Mathlib.Data.Set.Finite.Basic
 
 /-! # Scope of a finite ground compilation
 
@@ -7,6 +9,9 @@ A finite pool validates only finitely many distinct source states. This
 bounds fixed literal rules independently of path length, the target builtin
 environment or the cost of validating the certificates.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.DependentSignatures.GroundProgram
 

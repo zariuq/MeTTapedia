@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverAbstraction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverAbstraction
 
 /-!
 # Full abstraction for records of sighted sets
@@ -28,6 +30,8 @@ needed (`AnnotatedRuns.AbstractionControls.supported_not_abstract`); for relatio
 (`AnnotatedRuns.RelationControls.relation_not_abstract`): adjacent and opposite occurrences of a
 directed 4-cycle agree on all of them, and no automorphism of the cycle relates them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

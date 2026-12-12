@@ -1,5 +1,36 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.PlacedTransform
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.CheckedPlacedControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.PlacedTransform
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.CheckedPlacedControls
+
+import all Mettapedia.GSLT.LanguageDef.DependentSignatures.PlacedTransform
+import all Mettapedia.GSLT.LanguageDef.DependentSignatures.CheckedPlacedControls
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! # Entering a lambda and returning its scoped reduct on Transform
 
@@ -23,7 +54,7 @@ abbrev scalars := PatternCodec.binaryScalars
 abbrev heads := Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.PatternCodec.WithScalars.towerHeadCodec scalars
 abbrev wire (n : Nat) := StructuralConvertedPrograms.wire (n := n) heads scalars
 
-private theorem exists_packet : binderPacket.isSome = true := by decide +kernel
+theorem exists_packet : binderPacket.isSome = true := by decide +kernel
 def packet := binderPacket.get exists_packet
 
 def machine := PlacedTransform.install heads scalars decoder atoms eqs rules named packet ambient (underBinder.display lhs)
@@ -77,3 +108,5 @@ theorem wrong_display_refused : next wrongDisplay = [] := by
     lhs (.var 1) (fun eq => by cases eq) z fired
 
 end Mettapedia.GSLT.LanguageDef.DependentSignatures.PlacedTransformControls
+
+end

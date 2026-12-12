@@ -1,9 +1,11 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticScope
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticPrimitiveReadout
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticSigmaReadout
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticRefinementReadout
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractConstructorInterpretation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractPredicateCommutation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticScope
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticPrimitiveReadout
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticSigmaReadout
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntacticRefinementReadout
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractConstructorInterpretation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractPredicateCommutation
 
 /-!
 # Simultaneous mixed-source readout induction
@@ -14,6 +16,9 @@ constructor readouts are earned locally, including the full-motive sum case
 and its typed packing comparison. No whole-evaluator or whole-derivation
 soundness assumption is used.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

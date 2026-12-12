@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Limits.Final.Type
-import Mettapedia.TypeTheory.ModeIndexedFamilyDoctrine
+module
+
+public import Mathlib.CategoryTheory.Limits.Final.Type
+public import Mettapedia.TypeTheory.ModeIndexedFamilyDoctrine
 
 /-!
 # Terms and comprehension for mode-indexed dependent families
@@ -20,6 +22,8 @@ variable coherently.  These constructions are universe-polymorphic, so they
 apply directly to semantic mode pseudofunctors whose categories have distinct
 object and morphism universes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,31 @@
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveSearchTreeGuest
-import Mettapedia.GSLT.LanguageDef.PositiveInductiveSearchTreeGuestControls
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveOperationSource
-import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestPlans
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListMapComputation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSignaturePreservation
+module
+
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveSearchTreeGuest
+import all Mettapedia.GSLT.LanguageDef.PositiveInductiveSearchTreeGuest
+public import Mettapedia.GSLT.LanguageDef.PositiveInductiveSearchTreeGuestControls
+import all Mettapedia.GSLT.LanguageDef.PositiveInductiveSearchTreeGuestControls
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveOperationSource
+import all Mettapedia.GSLT.LanguageDef.IndexedInductiveOperationSource
+public import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestPlans
+import all Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestPlans
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListMapComputation
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListMapComputation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSignaturePreservation
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSignaturePreservation
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 
 /-!
 # Source folds through the registered List SearchTree eliminator
@@ -19,6 +40,9 @@ The finite source-expression reader and independent formation-sensitive
 replay remain separate. The computation statements concern the selected
 declarations, not admission of arbitrary raw nested iota equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

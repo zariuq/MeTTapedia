@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedCoalgebraBisimulation
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.IndexedCoalgebraBisimulation
 
 /-!
 # Constructed indexed behavioral quotient
@@ -13,6 +15,9 @@ Behavioral equality within a fixed base fibre is equality in the quotient.
 Across distinct base fibres no identification is forced. This does not
 construct a final indexed object for all possible source coalgebras.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

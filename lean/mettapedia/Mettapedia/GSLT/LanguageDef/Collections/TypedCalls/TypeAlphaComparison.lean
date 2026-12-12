@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeFreshReadEquivalence
-import Mettapedia.Logic.LP.VariantMatching
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeFreshReadEquivalence
+public import Mettapedia.Logic.LP.VariantMatching
 
 /-!
 # Executable alpha comparison for the type-query carrier
@@ -11,6 +13,9 @@ relation. This instantiates the alpha-comparison parameter used by subtype
 cycle checks and primitive selection. It does not equate opaque native
 equality with structural equality or verify a native graph walker.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

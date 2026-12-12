@@ -1,6 +1,8 @@
-import Mettapedia.Data.ScopedString
-import Mettapedia.Languages.MeTTa.PeTTa.PrivateCode
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingPrefixes
+module
+
+public import Mettapedia.Data.ScopedString
+public import Mettapedia.Languages.MeTTa.PeTTa.PrivateCode
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingPrefixes
 
 /-!
 # Scoped requests at the unifying evaluator's source boundary
@@ -16,6 +18,8 @@ The existing machine supplies separate copy boundaries for parsing, input,
 enumerated stored rows and assignment. A whole-configuration support invariant
 and open-answer readout remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

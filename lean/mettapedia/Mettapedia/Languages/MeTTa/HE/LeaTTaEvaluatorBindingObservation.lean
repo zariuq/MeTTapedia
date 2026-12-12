@@ -1,6 +1,12 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorConfigurationConformance
-import Mettapedia.Languages.MeTTa.HE.LeaTTaExpectedBindingThreadingConformance
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.BindingTheory
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorConfigurationConformance
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaExpectedBindingThreadingConformance
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.BindingTheory
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorConfigurationConformance
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaExpectedBindingThreadingConformance
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -1516,10 +1522,10 @@ theorem serviceAwareBindingRuntimeRel_empty_continuationMerge
   · simp [Metta.Bindings.empty, Metta.Bindings.hasLoop,
       Metta.Bindings.vars]
 
-private def runtimeXIsA : Metta.Bindings :=
+def runtimeXIsA : Metta.Bindings :=
   [.val "x" (.sym "A")]
 
-private def runtimeXIsB : Metta.Bindings :=
+def runtimeXIsB : Metta.Bindings :=
   [.val "x" (.sym "B")]
 
 /-- Negative continuation canary: replacing a public assignment is not a
@@ -1717,3 +1723,5 @@ theorem dropped_public_binding_not_observed (services : Services) :
           exact expression_symbol_variable_not_alpha alpha
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaEvaluatorBindingObservation
+
+end

@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RegexDependentObservation
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexDependentObservation
+
+@[expose] public section
 
 /-!
 # Completed local observations and variable-length lookbehind
@@ -277,7 +281,7 @@ theorem ranked_observation_uses_smaller_core {states groups : Nat}
 
 namespace Controls
 
-private def sample (choices : List Bool) (start : Fin 5) : Winner 1 0 4 :=
+def sample (choices : List Bool) (start : Fin 5) : Winner 1 0 4 :=
   ⟨⟨0, 4, Fin.elim0⟩, choices, start⟩
 
 theorem written_priority_precedes_start_distance :
@@ -292,3 +296,5 @@ theorem later_start_cannot_override_better_written_branch :
 end Controls
 
 end Mettapedia.GSLT.LanguageDef.RegexDependentObservation
+
+end

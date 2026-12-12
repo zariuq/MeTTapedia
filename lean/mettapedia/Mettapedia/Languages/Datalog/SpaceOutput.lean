@@ -1,10 +1,14 @@
-import Mettapedia.Languages.Datalog.ClosureSemantics
-import Mettapedia.Machines.SetOutputPublication
+module
+
+public import Mettapedia.Languages.Datalog.ClosureSemantics
+public import Mettapedia.Machines.SetOutputPublication
 
 /-! The output interface of one completed positive Datalog run. It selects
 declared output relations and adds their facts without erasing occurrences
 already in the destination. Capturing and decoding native Space inputs,
 native publication and source-profile admission remain separate boundaries. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

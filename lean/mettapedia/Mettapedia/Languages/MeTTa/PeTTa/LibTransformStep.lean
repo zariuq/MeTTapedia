@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.OrderedStore
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.OrderedStore
 
 /-!
 # A firing of the library's model is an occurrence commit
@@ -36,6 +38,8 @@ is kept.
 Scope: this is the occurrence level. The equations a firing tells (its patterns against the
 labels it selected) and the admission of the first-order step come on top of it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

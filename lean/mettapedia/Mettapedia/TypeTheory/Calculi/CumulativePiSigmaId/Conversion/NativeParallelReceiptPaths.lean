@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeParallelReceiptJoin
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeParallelReceiptJoin
 
 /-!
 # Computed finite confluence for native receipts
@@ -9,6 +11,9 @@ retained continuation paths. Authored replay uses the unchanged finite-code
 checker. This accepts supplied parallel evidence, not a conversion-search
 oracle or a normalization assumption.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

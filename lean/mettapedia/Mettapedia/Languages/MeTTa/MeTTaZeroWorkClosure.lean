@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ClosureCriteria
-import Mettapedia.Languages.MeTTa.MeTTaZero
+module
+
+public import Mettapedia.GSLT.Core.ClosureCriteria
+public import Mettapedia.Languages.MeTTa.MeTTaZero
 
 /-!
 # Work closure at the MeTTa Zero boundary
@@ -16,6 +18,9 @@ status-aware re-entry construction needed for ordinary evaluation chaining.
 It does not add the runner to the Zero kernel and it does not choose a
 scheduler.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.MeTTaZero
 

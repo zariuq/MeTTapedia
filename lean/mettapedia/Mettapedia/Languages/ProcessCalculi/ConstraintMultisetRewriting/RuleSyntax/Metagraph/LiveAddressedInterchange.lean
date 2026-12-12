@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TracedFiringPolicy
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedFiringDiamond
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TracedFiringPolicy
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.GuardedFiringDiamond
 
 /-! # A guarded diamond at live, addressed commit boundaries
 Each proposal has its own policy and writer. The other edit must preserve
 the reads actually used by its strategy and writer as well as the rule's
 guarded selection. Commuting the data edits by themselves is insufficient. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LiveAddressed
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

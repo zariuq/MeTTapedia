@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.ModuleSpace
-import Mathlib.Data.Set.Lattice
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ModuleSpace
+public import Mathlib.Data.Set.Lattice
 
 /-!
 # Shared declarations and import
@@ -9,6 +11,9 @@ Two independently written occurrences of the same atom are not one
 declaration; the same occurrence reached twice through a shared module is.
 This gluing law does not equate the answer order of every enumeration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

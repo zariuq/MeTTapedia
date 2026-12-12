@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunUnfoldingWorlds
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MeTTaOperationsCollapse
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunEvents
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunUnfoldingWorlds
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.MeTTaOperationsCollapse
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunEvents
 
 /-!
 # Branch collection: `superpose` and `collapse` over the unfolding
@@ -46,6 +48,8 @@ not define `collapse` anew.
   stratified cut of every world, it is the bag of w10's `collectQueries` over the solved stores
   (`collectAtCut_eq_collectQueries`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeTermSelection
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeDecisionTargets
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedTermEdges
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeTermSelection
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeDecisionTargets
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedTermEdges
 
 /-!
 # Native term dispatch with no preselected headers
@@ -10,6 +12,9 @@ arena, loads the selected headers, and branches to the next
 unification action. The raw handles and selected record addresses
 remain available to the continuations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

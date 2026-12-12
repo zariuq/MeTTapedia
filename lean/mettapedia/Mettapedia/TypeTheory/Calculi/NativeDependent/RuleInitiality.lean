@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.PresheafInterpretation
-import Mettapedia.TypeTheory.JudgmentDerivation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.PresheafInterpretation
+public import Mettapedia.TypeTheory.JudgmentDerivation
 
 /-!
 # The native quantifier proof grammar as an initial rule algebra
@@ -13,6 +15,9 @@ This is initiality for the stated declaration/substitution/Pi-introduction/
 application/Sigma-pair rules. It is not classifying initiality for arbitrary
 context comprehension, nor does it identify proof trees before computation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

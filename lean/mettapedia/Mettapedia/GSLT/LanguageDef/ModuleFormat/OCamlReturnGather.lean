@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnBoolean
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnBoolean
 
 /-! Gather continuations retain the unevaluated code suffix and the values
 already collected. The last return emits a build request rather than
 pretending that construction and primitive evaluation are one rewrite.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 8000000

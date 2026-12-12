@@ -1,8 +1,10 @@
-import Mettapedia.Machines.TIsa.X86RegisterModel
-import Mettapedia.Machines.TIsa.Registers
-import Mettapedia.Machines.TIsa.Widths
-import Mathlib.Tactic.FinCases
-import Mathlib.Data.Fintype.Fin
+module
+
+public import Mettapedia.Machines.TIsa.X86RegisterModel
+public import Mettapedia.Machines.TIsa.Registers
+public import Mettapedia.Machines.TIsa.Widths
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Data.Fintype.Fin
 
 /-!
 # Physical-register correspondence for the Sail x86 fragment
@@ -11,6 +13,9 @@ The independent register map below connects native register numbers to the
 Sail state. The execution lemmas concern the imported accessors, including
 missing-register refusal and preservation of the remaining machine state.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

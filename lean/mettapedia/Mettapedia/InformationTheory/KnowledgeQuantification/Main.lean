@@ -1,11 +1,13 @@
-import Mettapedia.InformationTheory.KnowledgeQuantification.Basic
-import Mettapedia.InformationTheory.KnowledgeQuantification.Amortization
-import Mettapedia.InformationTheory.KnowledgeQuantification.Entropic
-import Mettapedia.InformationTheory.KnowledgeQuantification.Hypotheses
-import Mettapedia.InformationTheory.KnowledgeQuantification.Resolution
-import Mettapedia.InformationTheory.KnowledgeQuantification.Coding
-import Mettapedia.InformationTheory.KnowledgeQuantification.Causal
-import Mettapedia.InformationTheory.KnowledgeQuantification.ProofSharing
+module
+
+public import Mettapedia.InformationTheory.KnowledgeQuantification.Basic
+public import Mettapedia.InformationTheory.KnowledgeQuantification.Amortization
+public import Mettapedia.InformationTheory.KnowledgeQuantification.Entropic
+public import Mettapedia.InformationTheory.KnowledgeQuantification.Hypotheses
+public import Mettapedia.InformationTheory.KnowledgeQuantification.Resolution
+public import Mettapedia.InformationTheory.KnowledgeQuantification.Coding
+public import Mettapedia.InformationTheory.KnowledgeQuantification.Causal
+public import Mettapedia.InformationTheory.KnowledgeQuantification.ProofSharing
 
 /-!
 # Knowledge as standardized compression (entry point)
@@ -35,3 +37,5 @@ the explanation compresses.
 * `Causal`: interventional knowledge on structural models; correlation without causation.
 * `ProofSharing`: theoretical knowledge of shared and unshared proofs.
 -/
+
+@[expose] public section

@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawSharedEvalFrames
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEquationFixtures
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawSharedEvalFrames
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEquationFixtures
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
+-- Kernel cbv reduction needs Nat.repr body from Init.Data.Repr.
+import all Init.Data.Repr
 
 /-!
 # A named HE query, its nested function, and the current context
@@ -10,6 +14,8 @@ The named query uses a non-symbolic operator reached by reading bindings.
 Its returned function does an ordinary eval. The source spaces disagree
 on that eval's subject, separating the lookup context from the receiver.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2000
@@ -37,29 +43,48 @@ open HERawEquationEntry (Call)
 open HERawFunctionFrames (Chain Cursor)
 open ScheduledAlternatives (Offer Source SourceStep)
 
-private def address (label : Bool) : GroundedValue := .custom "Space" (if label then "named" else "current")
-private def route := "route"
-private def scope := [route]
-private def target : Atom := .grounded (.int 7)
-private def routeValue : Value := .ofAtom target
-private def argument : Value := .expression .active [.expression .active [.var route,.symbol "k"],.symbol "v"]
-private def resolved : Atom := .expression [.expression [target,.symbol "k"],.symbol "v"]
-private def probe : Value := .symbol "probe"
-private def fromHere : Value := .symbol "from-current"
-private def fromThere : Value := .symbol "from-named"
-private def code (binder : String) : Atom :=
+protected def address (label : Bool) : GroundedValue := .custom "Space" (if label then "named" else "current")
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (address)
+protected def route := "route"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (route)
+protected def scope := [route]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (scope)
+protected def target : Atom := .grounded (.int 7)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (target)
+protected def routeValue : Value := .ofAtom target
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (routeValue)
+protected def argument : Value := .expression .active [.expression .active [.var route,.symbol "k"],.symbol "v"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (argument)
+protected def resolved : Atom := .expression [.expression [target,.symbol "k"],.symbol "v"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (resolved)
+protected def probe : Value := .symbol "probe"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (probe)
+protected def fromHere : Value := .symbol "from-current"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (fromHere)
+protected def fromThere : Value := .symbol "from-named"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (fromThere)
+protected def code (binder : String) : Atom :=
   .expression [.symbol "function",.expression [.symbol "chain",.expression [.symbol "eval",probe.erase],
     .var binder,.expression [.symbol "return",.var binder]]]
-private def equation (input result : Atom) : Atom := .expression [.symbol "=",input,result]
-private def homeEquation := equation probe.erase fromHere.erase
-private def foreignProbe := equation probe.erase fromThere.erase
-private def nativeBinder := "inner"
-private def instantiatedBinder := "inner#1"
-private def foreignEquation := equation resolved (code nativeBinder)
-private def home : Space := .ofList [homeEquation]
-private def foreignSpace : Space := .ofList [foreignEquation,foreignProbe]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (code)
+protected def equation (input result : Atom) : Atom := .expression [.symbol "=",input,result]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (equation)
+protected def homeEquation := equation probe.erase fromHere.erase
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (homeEquation)
+protected def foreignProbe := equation probe.erase fromThere.erase
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (foreignProbe)
+protected def nativeBinder := "inner"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (nativeBinder)
+protected def instantiatedBinder := "inner#1"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (instantiatedBinder)
+protected def foreignEquation := equation resolved (code nativeBinder)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (foreignEquation)
+protected def home : Space := .ofList [homeEquation]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (home)
+protected def foreignSpace : Space := .ofList [foreignEquation,foreignProbe]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (foreignSpace)
 
-private def env : Environment Bool Unit where
+protected def env : Environment Bool Unit where
   view _ label := if label then foreignSpace else home
   services := {contextPayload := address, nativeCall := fun _ _ _ _ _ _ _ _ => False}
   dispatch := {executable := fun _ => False, outcome := fun _ _ _ => False}
@@ -67,46 +92,76 @@ private def env : Environment Bool Unit where
   equations _ label := HELiveRawEquationFixtures.authored
     (if label then [foreignEquation,foreignProbe] else [homeEquation])
   classes := fun _ _ => RawBindingReconciliation.structural
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (env)
 
-private def snapshot : HEImportedSymbolTypes.Snapshot := ⟨⟨⟨home,[]⟩,fun _ => .ofList []⟩,1⟩
-private def casts : CastReads Unit := ⟨TypeSubst,HEImportedPullControls.source,⟨8,10⟩,fun _ => snapshot.read,none⟩
-private def bounds := 9
-private def routeClass : RawBindingScopeExit.Class := ⟨[route],route,some routeValue⟩
-private def frame : RawBindingScopeExit.Frame := [routeClass]
-private def start : Session Unit Nat := { ambient := (), names := ⟨[],0⟩, parentScope := fun _ => some scope }
-private def root : Value := .expression .active [.symbol "caller"]
-private def outerDemand : ReturnDemand := ⟨root.erase,root,Atom.atomType,[],none⟩
-private def signature : SelectedTypePolicy := ⟨.expression [.symbol "->",Atom.atomType],[],Atom.atomType,rfl⟩
-private def site : Site Bool Nat :=
+protected def snapshot : HEImportedSymbolTypes.Snapshot := ⟨⟨⟨home,[]⟩,fun _ => .ofList []⟩,1⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (snapshot)
+protected def casts : CastReads Unit := ⟨TypeSubst,HEImportedPullControls.source,⟨8,10⟩,fun _ => snapshot.read,none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (casts)
+protected def bounds := 9
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (bounds)
+protected def routeClass : RawBindingScopeExit.Class := ⟨[route],route,some routeValue⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (routeClass)
+protected def frame : RawBindingScopeExit.Frame := [routeClass]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (frame)
+protected def start : Session Unit Nat := { ambient := (), names := ⟨[],0⟩, parentScope := fun _ => some scope }
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (start)
+protected def root : Value := .expression .active [.symbol "caller"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (root)
+protected def outerDemand : ReturnDemand := ⟨root.erase,root,Atom.atomType,[],none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (outerDemand)
+protected def signature : SelectedTypePolicy := ⟨.expression [.symbol "->",Atom.atomType],[],Atom.atomType,rfl⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (signature)
+protected def site : Site Bool Nat :=
   ⟨0,.head ⟨⟨[],scope,.active,.symbol "caller",[],Atom.undefinedType⟩,signature⟩,false,[],[],none,none⟩
-private def template (binder : String) : Value := .expression .active [.symbol "return",.var binder]
-private def outerChain : Chain := ⟨"outer",template "outer",scope,.active⟩
-private def outer : Cursor := ⟨.expression .active [.symbol "evalc",argument,.grounded (address true)],
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (site)
+protected def template (binder : String) : Value := .expression .active [.symbol "return",.var binder]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (template)
+protected def outerChain : Chain := ⟨"outer",template "outer",scope,.active⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (outerChain)
+protected def outer : Cursor := ⟨.expression .active [.symbol "evalc",argument,.grounded (address true)],
   scope,[outerChain],.functionResult⟩
-private def outerReceiver : Receiver := .minimal outerDemand outer []
-private def foreignCall := evalCall outerDemand outer argument frame
-private def foreignTarget := HERawSpaceQuery.queryTarget foreignCall start.names
-private def foreignNames := (IndexedSpaceQuery.allocate
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (outer)
+protected def outerReceiver : Receiver := .minimal outerDemand outer []
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (outerReceiver)
+protected def foreignCall := evalCall outerDemand outer argument frame
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (foreignCall)
+protected def foreignTarget := HERawSpaceQuery.queryTarget foreignCall start.names
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (foreignTarget)
+protected def foreignNames := (IndexedSpaceQuery.allocate
   (IndexedSpaceQuery.beginQuery foreignTarget.supply foreignTarget.term) nativeBinder).supply
-private def innerScope := evalInvocationScope foreignCall outerReceiver
-private def codeKey := "query-result#0"
-private def codeFrame : RawBindingScopeExit.Frame := ⟨[codeKey],codeKey,some (.ofAtom (code instantiatedBinder))⟩ :: frame
-private def foreignHit : HERawSpaceQuery.Hit := ⟨0,.ofAtom (code instantiatedBinder),codeFrame⟩
-private def afterNamed : Session Unit Nat :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (foreignNames)
+protected def innerScope := evalInvocationScope foreignCall outerReceiver
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (innerScope)
+protected def codeKey := "query-result#0"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (codeKey)
+protected def codeFrame : RawBindingScopeExit.Frame := ⟨[codeKey],codeKey,some (.ofAtom (code instantiatedBinder))⟩ :: frame
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (codeFrame)
+protected def foreignHit : HERawSpaceQuery.Hit := ⟨0,.ofAtom (code instantiatedBinder),codeFrame⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (foreignHit)
+protected def afterNamed : Session Unit Nat :=
   installEvalScopes {start with names := foreignNames} foreignCall outerReceiver
     (opened site foreignCall outerReceiver (.bodies Atom.undefinedType foreignHit []))
-private def innerDemand := ReturnDemand.ofCall foreignCall foreignCall.range
-private def innerChain : Chain := ⟨instantiatedBinder,template instantiatedBinder,innerScope,.active⟩
-private def inner : Cursor := ⟨.expression .active [.symbol "eval",probe],innerScope,[innerChain],.functionResult⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (afterNamed)
+protected def innerDemand := ReturnDemand.ofCall foreignCall foreignCall.range
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (innerDemand)
+protected def innerChain : Chain := ⟨instantiatedBinder,template instantiatedBinder,innerScope,.active⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (innerChain)
+protected def inner : Cursor := ⟨.expression .active [.symbol "eval",probe],innerScope,[innerChain],.functionResult⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (inner)
 private def invocationFrame : Cursor :=
   ⟨(HERawFunctionFrames.WrapperFrame.function .active innerScope).savedAtom,innerScope,[],
     .callResult foreignCall.input start.sharedScopes.length⟩
 private def parents : LocalParents := [(innerDemand,invocationFrame),(outerDemand,outer)]
 private def homeReceiver : Receiver := .minimal innerDemand inner parents
-private def homeCall := evalCall innerDemand inner probe frame
-private def homeTarget := HERawSpaceQuery.queryTarget homeCall afterNamed.names
-private def homeNames := (IndexedSpaceQuery.beginQuery homeTarget.supply homeTarget.term).supply
-private def afterCurrent : Session Unit Nat := {afterNamed with names := homeNames}
+protected def homeCall := evalCall innerDemand inner probe frame
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (homeCall)
+protected def homeTarget := HERawSpaceQuery.queryTarget homeCall afterNamed.names
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (homeTarget)
+protected def homeNames := (IndexedSpaceQuery.beginQuery homeTarget.supply homeTarget.term).supply
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (homeNames)
+protected def afterCurrent : Session Unit Nat := {afterNamed with names := homeNames}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (afterCurrent)
 private def valueKey := "query-result#2"
 private def homeFrame : RawBindingScopeExit.Frame := ⟨[valueKey],valueKey,some fromHere⟩ :: frame
 private def homeHit : HERawSpaceQuery.Hit := ⟨0,fromHere,homeFrame⟩
@@ -186,15 +241,22 @@ private theorem named_query :
 private theorem current_query :
     env.readEquation afterNamed false bounds homeCall = some (.bodies Atom.undefinedType homeHit [],homeNames) := by cbv
 
-private abbrev State := Session Unit Nat
-private abbrev Task := Work Bool Nat
-private abbrev Configuration := Source State Task Answer
-private abbrev instruction : ScheduledAlternatives.Instruction State Task Answer := Instruction env .ready (fun _ => casts) bounds
-private abbrev Step := SourceStep instruction
-private abbrev Path := Relation.ReflTransGen Step
+protected abbrev State := Session Unit Nat
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (State)
+protected abbrev Task := Work Bool Nat
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (Task)
+protected abbrev Configuration := Source State Task Answer
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (Configuration)
+protected abbrev instruction : ScheduledAlternatives.Instruction State Task Answer := Instruction env .ready (fun _ => casts) bounds
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (instruction)
+protected abbrev Step := SourceStep instruction
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (Step)
+protected abbrev Path := Relation.ReflTransGen Step
 
-private def pending (state : State) (work : Task) : Configuration := ⟨state,[work],[]⟩
-private def finished (state : State) (result : Answer) : Configuration := ⟨state,[],[result]⟩
+protected def pending (state : State) (work : Task) : Configuration := ⟨state,[work],[]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (pending)
+protected def finished (state : State) (result : Answer) : Configuration := ⟨state,[],[result]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (finished)
 
 private theorem move {before after : State} {work job : Task}
     (action : instruction work before [.pending job] after) : Step (pending before work) (pending after job) :=
@@ -206,10 +268,12 @@ private theorem emit {before after : State} {work : Task} {answer : Answer}
 
 private def namedRequest : Task := .invoke site foreignCall outerReceiver (.named true)
 private def currentRequest : Task := .invoke site homeCall homeReceiver
-private def starts : Configuration := pending start (.functionBody site outerDemand outer frame)
-private def ends : Configuration := finished afterCurrent (.raw (fromHere,frame))
+protected def starts : Configuration := pending start (.functionBody site outerDemand outer frame)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (starts)
+protected def ends : Configuration := finished afterCurrent (.raw (fromHere,frame))
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (ends)
 
-theorem named_query_does_not_change_a_functions_current_context : Path starts ends := by
+theorem named_query_does_not_change_a_functions_current_context : HELiveRawInvocationControls.Path starts ends := by
   have requestForeign : Step starts (pending start namedRequest) :=
     move (Instruction.functionInvoke (.evalc identifies_foreign))
   have forForeign : Step (pending start namedRequest)
@@ -298,7 +362,8 @@ theorem the_named_query_fires_but_the_current_answer_publishes :
       observePath (publication (ScheduledAlternatives.machine Unit instruction)) path = [.raw (fromHere,frame)] :=
   ScheduledAlternatives.source_run_fires Unit named_query_does_not_change_a_functions_current_context
 
-private def unresolved : Call := {foreignCall with frame := []}
+protected def unresolved : Call := {foreignCall with frame := []}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (unresolved)
 
 private def unresolvedTarget := HERawSpaceQuery.queryTarget unresolved start.names
 private def unresolvedNames := (IndexedSpaceQuery.allocate
@@ -306,7 +371,8 @@ private def unresolvedNames := (IndexedSpaceQuery.allocate
 private def unresolvedOffer : OrderedSpaceReads.Offer :=
   ⟨0,routeClass :: foreignOffer.frame⟩
 private def unresolvedHit : HERawSpaceQuery.Hit := ⟨0,foreignHit.result,unresolvedOffer.frame⟩
-private def refused := enterTypedEvalc env site true start scope unresolved
+protected def refused := enterTypedEvalc env site true start scope unresolved
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (refused)
 
 set_option maxHeartbeats 5000000 in
 private theorem unrestricted_space_reply :
@@ -360,14 +426,16 @@ theorem an_ambiguous_payload_cannot_select_either_context (label : Bool) :
   | false => cases chosen.unique true rfl
   | true => cases chosen.unique false rfl
 
-private def getContext : Value := .expression .active [.symbol "context-space"]
-private def contextCursor : Cursor :=
+protected def getContext : Value := .expression .active [.symbol "context-space"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (getContext)
+protected def contextCursor : Cursor :=
   {outer with atom := .expression .active [.symbol "evalc",getContext,.grounded (address true)]}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (contextCursor)
 private def contextCall := evalCall outerDemand contextCursor getContext frame
 private def contextReceiver : Receiver := .minimal outerDemand contextCursor []
 
 theorem context_space_under_evalc_still_returns_the_current_context :
-    Path (pending start (.functionBody site outerDemand contextCursor frame))
+    HELiveRawInvocationControls.Path (pending start (.functionBody site outerDemand contextCursor frame))
       (pending start (.functionValue site outerDemand contextCursor (.grounded (address false)) frame)) := by
   have opens : Step (pending start (.functionBody site outerDemand contextCursor frame))
       (pending start (.invoke site contextCall contextReceiver (.named true))) :=
@@ -383,12 +451,16 @@ theorem context_space_under_evalc_still_returns_the_current_context :
       exact HERawInvocationSyntax.LocalMinimal.contextSpace
   exact (Relation.ReflTransGen.single opens).tail reads
 
-private def held : Value := .expression .held [.symbol "template"]
-private def tail : List Value := [.symbol "more"]
-private def consCursor : Cursor :=
+protected def held : Value := .expression .held [.symbol "template"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (held)
+protected def tail : List Value := [.symbol "more"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (tail)
+protected def consCursor : Cursor :=
   {outer with atom := .expression .active [.symbol "cons-atom",held,.expression .held tail]}
-private def deconsCursor : Cursor :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (consCursor)
+protected def deconsCursor : Cursor :=
   {outer with atom := .expression .active [.symbol "decons-atom",.expression .active (held :: tail)]}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (deconsCursor)
 
 theorem local_cons_and_decons_keep_the_held_child :
     instruction (.functionBody site outerDemand consCursor frame) start
@@ -398,8 +470,10 @@ theorem local_cons_and_decons_keep_the_held_child :
         frame)] start :=
   ⟨Instruction.functionLocal .cons, Instruction.functionLocal .decons⟩
 
-private def printedError : Value := .ofAtom (Atom.error (.symbol "source") (.symbol "failure"))
-private def errorCall : Call := {foreignCall with reduced := printedError}
+protected def printedError : Value := .ofAtom (Atom.error (.symbol "source") (.symbol "failure"))
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (printedError)
+protected def errorCall : Call := {foreignCall with reduced := printedError}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawInvocationControls (errorCall)
 
 theorem a_typed_error_bypasses_lookup :
     instruction (.invoke site errorCall) start [.pending (.returnValue site printedError frame)] start := by

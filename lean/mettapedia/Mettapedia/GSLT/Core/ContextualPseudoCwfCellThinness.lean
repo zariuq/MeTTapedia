@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.ContextualPseudoCwfBasePseudofunctor
+module
+
+public import Mettapedia.GSLT.Core.ContextualPseudoCwfBasePseudofunctor
 
 /-!
 # Local thinness transfer for corrected pseudo-CwF transformations
@@ -14,6 +16,8 @@ transformations between the same pseudo-CwF morphisms.  A genuinely distinct
 corrected transformation must already project to a distinct context-level
 natural transformation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

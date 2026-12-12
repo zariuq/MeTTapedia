@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryWorlds
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadQueryWorlds
+import all Mettapedia.Languages.MeTTa.HE.EquationFreshening
 
 /-!
 # Actual type matching under a growing private-name relation
@@ -7,6 +10,9 @@ The selected substitution is the result of the existing total ordered
 matcher. The proof retains its finite alias support; mere agreement on a
 Boolean acceptance result is insufficient for a later formal or range.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -17,7 +23,7 @@ open Mettapedia.Languages.MeTTa.HE
 open Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation
 open TypeDependencyAdmission TypeReadQueryWorlds
 open RetainedTypePayloads (ExternalView)
-open private atomVariables_eq_typeVars from Mettapedia.Languages.MeTTa.HE.EquationFreshening
+open Mettapedia.Languages.MeTTa.HE.EquationFreshening (atomVariables_eq_typeVars)
 
 theorem initial (world : Coordinates) : BindingRelated world Atom.var Atom.var :=
   ⟨fun _ => rfl, OpenFrameEffects.Local.identity _, (TypeFreshReadEquivalence.initial_state_fixed world.names).symm⟩

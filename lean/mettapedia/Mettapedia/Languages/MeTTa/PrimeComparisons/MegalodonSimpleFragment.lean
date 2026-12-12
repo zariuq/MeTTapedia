@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.SimpleTypeFragment
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.TypedEqualityEmbedding
+module
+
+public import Mettapedia.Languages.Megalodon.SimpleTypeFragment
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.TypedEqualityEmbedding
 
 /-!
 # One simple fragment checked in two independently specified kernels
@@ -14,6 +16,8 @@ This joins the two typing comparisons only. Substitution and beta preservation
 on the dependent side are supplied by `TypedEqualityEmbedding`; a corresponding
 general Mathdata substitution comparison is not asserted here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

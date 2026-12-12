@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaLiveOnTheStep
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaLiveOnTheStep
 
 /-! Concrete ordered reads before and after actual edits of the core space. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -12,26 +17,26 @@ open Mettapedia.Languages.MeTTa.PeTTa
 open ProgramReplay
 open PeTTaLiveOnTheStep (theory)
 
-private def token : Atom := .symbol "Token"
-private def call : Atom := .expression [.symbol "fresh", token]
-private def definition : Atom :=
+def token : Atom := .symbol "Token"
+def call : Atom := .expression [.symbol "fresh", token]
+def definition : Atom :=
   .expression [.symbol "=", .expression [.symbol "fresh", .var "x"], .var "x"]
 
-private def edit (direction : String) : Atom := .expression [.symbol direction, .symbol "&self", definition]
-private def bind (name : String) (value body : Atom) : Atom :=
+def edit (direction : String) : Atom := .expression [.symbol direction, .symbol "&self", definition]
+def bind (name : String) (value body : Atom) : Atom :=
   .expression [.symbol "let", .var name, value, body]
 
-private def sequence : Atom :=
+def sequence : Atom :=
   bind "installed" (edit "add-atom") <|
     bind "first" call <|
       bind "removed" (edit "remove-atom") <|
         .expression [.symbol "pair", .var "first", call]
 
-private def initial : Snapshot :=
+def initial : Snapshot :=
   { core := [], spaces := [], cells := [], control := .evaluate [] sequence, frames := [], input := [], output := [] }
 
-private def answer : Atom := .expression [.symbol "pair", token, call]
-private def endSnapshot : Snapshot := LiveRegistry.nativeAdvance 96 initial
+def answer : Atom := .expression [.symbol "pair", token, call]
+def endSnapshot : Snapshot := LiveRegistry.nativeAdvance 96 initial
 
 private theorem finished : endSnapshot.core = [] ∧ endSnapshot.control = .returned [answer] ∧ endSnapshot.frames = [] := by
   decide +kernel
@@ -57,10 +62,10 @@ theorem pinned_initial_registry_misses_the_new_definition :
     (retainedSnapshot (PeTTaExecution.programAt []) 96 initial).control ≠ endSnapshot.control := by
   decide +kernel
 
-private def selected : List Eval.Control :=
+def selected : List Eval.Control :=
   Eval.clauses (PeTTaExecution.programAt [definition, definition]) "fresh" [token]
 
-private def pending : Snapshot :=
+def pending : Snapshot :=
   { initial with control := .sequence selected [] }
 
 /-- The selected alternatives come from two equal occurrences before the
@@ -75,12 +80,12 @@ theorem captured_definitions_survive_missing_source :
   obtain ⟨final, fired, done, length⟩ := PeTTaLiveOnTheStep.realizes_snapshot_budget 24 pending shown
   exact ⟨start, final, shown, fired, done, length, by decide +kernel⟩
 
-private def operand : Atom := .expression [.symbol "add-atom", .symbol "&self", .symbol "effect"]
-private def awaiting : Snapshot :=
+def operand : Atom := .expression [.symbol "add-atom", .symbol "&self", .symbol "effect"]
+def awaiting : Snapshot :=
   { initial with core := [definition], control := .arguments [] (.function "fresh") [operand] [] 0 }
-private def rawAssignment : Atom :=
+def rawAssignment : Atom :=
   .expression [.symbol ":", .symbol "fresh", .expression [.symbol "->", .symbol "Atom", .symbol "Atom"]]
-private def newlyTyped : Snapshot := { awaiting with core := [definition, rawAssignment] }
+def newlyTyped : Snapshot := { awaiting with core := [definition, rawAssignment] }
 
 /-- A type assignment in the reached space governs the next argument.
 The untyped task schedules an evaluation; the typed one returns the

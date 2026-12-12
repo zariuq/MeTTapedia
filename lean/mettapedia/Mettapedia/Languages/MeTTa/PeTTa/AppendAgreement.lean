@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+
+@[expose] public section
 
 set_option autoImplicit false
 

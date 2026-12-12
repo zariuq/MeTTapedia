@@ -1,7 +1,162 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Resumption
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Resumption
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalForms
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Resumption
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+import all Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
+import all Mettapedia.OSLF.MeTTaIL.CanonicalBags
+import all Mettapedia.OSLF.MeTTaIL.MatchSpec
+import all Mettapedia.GSLT.LanguageDef.WellSortedChecker
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Equality
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Printer
+import all Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
+import all Mettapedia.GSLT.LanguageDef.LanguageSortInference
+import all Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
+import all Mettapedia.OSLF.MeTTaIL.DerivedContexts
+import all Mettapedia.OSLF.MeTTaIL.PatternLexOrder
+import all Mettapedia.OSLF.MeTTaIL.CollectionLaws
+import all Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
+import all Mettapedia.OSLF.MeTTaIL.SetFree
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.BinderArity
+import all Mettapedia.OSLF.MeTTaIL.Substitution
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.CollectionLiteralKinds
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.OSLF.MeTTaIL.ContextSubstitution
+import all Mettapedia.OSLF.MeTTaIL.ScopedPattern
+import all Mettapedia.GSLT.LanguageDef.SchemaSortInference
+import all Mettapedia.Data.List.EraseDups
+import all Mettapedia.GSLT.LanguageDef.ContextSubstitution
+import all Mettapedia.GSLT.LanguageDef.TypedBoundSubstitution
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.BoundedMorphism
+import all Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepPresented
+import all Mettapedia.OSLF.MeTTaIL.PatternTreeSize
+import all Mettapedia.OSLF.MeTTaIL.Engine
+import all Mettapedia.GSLT.LanguageDef.StructuralCategory
+import all Mettapedia.GSLT.LanguageDef.CarrierExtension
+import all Mettapedia.GSLT.LanguageDef.CanonicalPresentation
+import all Mettapedia.GSLT.Core.Composition
+import all Mettapedia.GSLT.LanguageDef.Extension
+import all Mettapedia.GSLT.LanguageDef.EquationSortInference
+import all Mettapedia.OSLF.MeTTaIL.ExplicitSubstitution
+import all Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+import all Mettapedia.Util.LinearHash
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.Tools.ConstructorMatcher
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Finite
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Transfer
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Invariance
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+import all Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+import all Mettapedia.GSLT.LanguageDef.SortedStep
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Generated
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Semantics
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
+import all Mettapedia.OSLF.MeTTaIL.PatternCode
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateEquations
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.HigherOrder
+import all Mettapedia.OSLF.Framework.HerbrandBridge
+import all Mettapedia.OSLF.Framework.FiniteModelContextual
+import all Mettapedia.GSLT.LanguageDef.SortedEquationInstance
+import all Mettapedia.GSLT.LanguageDef.RestAwareChecker
+import all Mettapedia.GSLT.LanguageDef.ContextSupport
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaInstantiationObjects
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalProjection
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Formula
+import all Mettapedia.OSLF.MeTTaIL.ReferenceMatching
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplines
+import all Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CarrierTyping
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.RhoOpening
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
+import all Mettapedia.OSLF.Framework.FiniteModels
+import all Mettapedia.GSLT.LanguageDef.EquationSemantics
+import all Mettapedia.GSLT.LanguageDef.ScopedSchemaTyping
+import all Mettapedia.GSLT.LanguageDef.DeclaredSchemaTyping
+import all Mettapedia.GSLT.LanguageDef.RestAwareTyping
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaInstantiationTyping
+import all Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation
+import all Mettapedia.OSLF.MeTTaIL.DeclaredMatching
+import all Mettapedia.GSLT.LanguageDef.CaptureDeclaredAgreement
+import all Mettapedia.GSLT.LanguageDef.ReflectionExtension
+import all Mettapedia.Logic.LP.TotalUnification
+import all Mettapedia.GSLT.LanguageDef.BagNormalForm
+import all Mettapedia.GSLT.LanguageDef.DeclaredOccurrences
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaProjection
+import all Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec
+import all Mettapedia.OSLF.MeTTaIL.CanonicalMatching
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
+import all Mettapedia.GSLT.LanguageDef.CaptureScope
+import all Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderTyping
+import all Mettapedia.Logic.LP.UnificationComplete
+import all Mettapedia.OSLF.MeTTaIL.LogicSemantics
+import all Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProfile
+import all Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineComparison
+import all Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalWork
+import all Mettapedia.GSLT.LanguageDef.EquationInvariant
+import all Mettapedia.GSLT.LanguageDef.ContextRenamingTyping
+import all Mettapedia.GSLT.LanguageDef.InferenceChecker
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseProjectionTotality
+import all Mettapedia.OSLF.MeTTaIL.CanonicalRenaming
+import all Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderMatch
+import all Mettapedia.OSLF.Formula
+import all Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderScopedInstance
+import all Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderSubstitution
+import all Mettapedia.OSLF.MeTTaIL.GeneralRuleJobFiniteWork
+import all Mettapedia.OSLF.MeTTaIL.GeneralRuleJobCoverage
+import all Mettapedia.GSLT.LanguageDef.InferenceChecker.Core
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseFlow
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseTyping
+import all Init.WF
+import all Init.Core
+import all Init.Prelude
+import all Init.Control.Basic
+import all Init.Control.Except
+import all Init.Control.State
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.List.Basic
+import all Init.Data.List.Impl
+import all Init.Data.List.Attach
+import all Init.Data.List.Find
+import all Init.Data.List.Lemmas
+import all Init.Data.Array.Basic
+import all Init.Data.Array.Lemmas
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.Fin.Basic
+import all Init.Data.Fin.Fold
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Div.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.UInt.Basic
+import all Init.Data.Repr
+@[expose] public section
 
 /-!
 # Controls: Petri nets modulo their bag laws
@@ -544,3 +699,5 @@ theorem guarded_core : core CollectionNestedGuardedPetri.language = guardedCore 
 theorem inspected_core : core CollectionNestedInputPetri.language = inspectedCore := by cbv
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.PetriControls
+
+end

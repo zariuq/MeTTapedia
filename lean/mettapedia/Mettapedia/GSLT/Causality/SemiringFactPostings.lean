@@ -1,13 +1,18 @@
-import Mettapedia.GSLT.Causality.SemiringFactDeltas
-import Mettapedia.Util.ListBuckets
-import Std.Data.HashSet.Lemmas
-import Mathlib.Data.List.Perm.Basic
+module
+
+public import Mettapedia.GSLT.Causality.SemiringFactDeltas
+public import Mettapedia.Util.ListBuckets
+public import Std.Data.HashSet.Lemmas
+public import Mathlib.Data.List.Perm.Basic
 
 /-! # Follow changed premise keys to numbered rule occurrences
 A posting lookup qualifies the full key even on a hash collision. Union
 several lookups by *rule ordinal*, not by rule value or by proof identity.
 The selected rule's full premise list still enters its product. No input
 facts or rule weights are retained by a read-key posting. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Causality.ResourceInteraction.Deltas.Postings
 open Mettapedia.Util.ListBuckets (build build_eq)

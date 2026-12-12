@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.BubbleConversion
-import Mettapedia.Logic.TheoryModel.Weakness
-import Mettapedia.Logic.TheoryModel.DegenerateTop
+module
+
+public import Mettapedia.TypeTheory.BubbleConversion
+public import Mettapedia.Logic.TheoryModel.Weakness
+public import Mettapedia.Logic.TheoryModel.DegenerateTop
 
 /-!
 # The weakness order of conversion bubbles
@@ -70,6 +72,8 @@ Scope: strict models here are congruences of the raw expression syntax of the
 core, with binders as ordinary term formers.  Models of a full judgmental
 theory (categories with families with strict equations) are not formalized.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostHereditaryFrameNormalization
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryFrameNormalization
 
 /-!
 # Naturality of hereditary Cost canonicalization
@@ -13,6 +15,9 @@ The two depths are intentionally distinct: reflective quotation resets the
 quote-visible depth used by the semantic key, whereas ambient-binder insertion
 continues to count the structural depth below the quote.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

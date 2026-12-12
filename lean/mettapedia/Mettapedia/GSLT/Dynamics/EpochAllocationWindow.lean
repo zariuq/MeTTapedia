@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.EpochScopedSweep
-import Mathlib.Data.Fintype.Prod
+module
+
+public import Mettapedia.GSLT.Dynamics.EpochScopedSweep
+public import Mathlib.Data.Fintype.Prod
 
 /-!
 # A bound over an allocating run
@@ -9,6 +11,9 @@ graph and its actual deletion queue. At the allocation-window boundary a request
 sweep at an eligible point or wait without changing the universe. The byte bound includes
 whole retained epochs, private storage, and mark slots including their tombstones.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

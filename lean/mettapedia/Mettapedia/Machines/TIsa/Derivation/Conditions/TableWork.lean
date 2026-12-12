@@ -1,4 +1,6 @@
-import Mettapedia.Machines.DemandSummary
+module
+
+public import Mettapedia.Machines.DemandSummary
 
 /-!
 # When a repeated call pays for tabling
@@ -11,6 +13,9 @@ The repeated-subcall example uses the existing demand graph. Its two child edges
 occurrences, even though they request the same key. Sharing removes the duplicate combinations,
 not the edge requests or the two uses of the child's result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

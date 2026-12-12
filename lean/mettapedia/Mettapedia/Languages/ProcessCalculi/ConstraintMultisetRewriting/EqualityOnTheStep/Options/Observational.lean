@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EqualityOnTheStep.Options.Observability
-import Mettapedia.TypeTheory.ContextualPredicateFamilies
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EqualityOnTheStep.Options.Observability
+public import Mettapedia.TypeTheory.ContextualPredicateFamilies
 
 /-!
 # The observational option, in the predicate-family model
@@ -72,6 +74,9 @@ separate answers. Only a knowledge that reflected propositional equality into ju
 would identify them (`Consequences.rowR`), and its equality would then have to decide logical
 equivalence of the propositions it contains.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Structural
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.TypedReduction
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Structural
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.TypedReduction
 
 /-!
 # Types, formed contexts and syntactic validity of the annotated judgment
@@ -15,6 +17,8 @@ universes have a level model. It is the annotated form of
 `Derivable.presupposed`; the abstraction rules give their right side's typing
 through context conversion along the equality of the two domains.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

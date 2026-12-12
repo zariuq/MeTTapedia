@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Isolation
-import Mettapedia.Logic.EvidenceStateInsufficiency
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.Regions.Isolation
+public import Mettapedia.Logic.EvidenceStateInsufficiency
 
 /-!
 # Branch-local observations as a count
@@ -12,6 +14,9 @@ count of the one committed run of those alternatives together when that run's
 answers are the branch-local bag. Pure answers are that case. The region of
 probe p1 (`SharedSpace`) is a case where the two counts differ.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

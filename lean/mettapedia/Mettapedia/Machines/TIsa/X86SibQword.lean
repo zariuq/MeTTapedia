@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86SibStore
+module
+
+public import Mettapedia.Machines.TIsa.X86SibStore
 
 /-!
 # Fetched qword accesses through R12
@@ -7,6 +9,9 @@ The base-only SIB encoding contributes one byte to the instruction.
 Both operations read the four displacement bytes and use the same
 aligned qword address. The store has exactly the eight-byte footprint.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeChildConditions
-import Mettapedia.Logic.HOL.IndexedChildHypotheses
-import Mettapedia.Logic.HOL.SuccessorOrderSubstitution
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllPositionEvidence
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeChildConditions
+public import Mettapedia.Logic.HOL.IndexedChildHypotheses
+public import Mettapedia.Logic.HOL.SuccessorOrderSubstitution
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllPositionEvidence
 
 /-!
 # Positional induction evidence for the original Vector-tree All interface
@@ -12,6 +14,9 @@ induction contract supply motive evidence at that value. The original All
 producer consumes these positional proofs with its own explicit computation
 laws. Evidence remains existential; no global witness is selected.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

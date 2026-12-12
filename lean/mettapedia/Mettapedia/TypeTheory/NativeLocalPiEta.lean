@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.NativeLocalTypeOperations
-import Mettapedia.TypeTheory.ContextualPiEta
+module
+
+public import Mettapedia.TypeTheory.NativeLocalTypeOperations
+public import Mettapedia.TypeTheory.ContextualPiEta
 
 /-!
 # Generic-variable eta for native local products
@@ -9,6 +11,9 @@ complete evaluation section. The context-comprehension identity supplies
 the dependent result transport; the native abstraction equivalence then
 recovers the original function.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

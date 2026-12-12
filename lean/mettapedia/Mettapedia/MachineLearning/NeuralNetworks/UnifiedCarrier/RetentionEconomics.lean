@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.NonstationaryFusion
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.NonstationaryFusion
 
 /-!
 # Retention economics for a persistent evidence plane
@@ -24,6 +26,8 @@ The result is a scoped habitat criterion, not a claim about trained-network
 loss or wall-clock time.  Those quantities must be supplied by a later
 experiment or a separately justified surrogate map.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

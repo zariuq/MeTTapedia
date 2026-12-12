@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementEvidenceExtraction
-import Mettapedia.TypeTheory.NativeLocalSumElimination
-import Mettapedia.TypeTheory.NativeLocalPiEta
-import Mathlib.CategoryTheory.Functor.Const
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementEvidenceExtraction
+public import Mettapedia.TypeTheory.NativeLocalSumElimination
+public import Mettapedia.TypeTheory.NativeLocalPiEta
+public import Mathlib.CategoryTheory.Functor.Const
 
 /-!
 # Complete generated predicate and refinement certificates
@@ -18,6 +20,9 @@ laws. Only independent primitive meanings and their local declaration-header
 realization are supplied. Variable scopes, program-client contexts and runtime
 states remain distinct; an explicit interface connects the first two.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,12 @@
-import Mettapedia.Languages.OCaml.ComparisonOutcome
+module
+
+public import Mettapedia.Languages.OCaml.ComparisonOutcome
 
 /-! The six source comparison primitives share the same value comparison,
 mapping a successful order to a Boolean and retaining source refusal/fault.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

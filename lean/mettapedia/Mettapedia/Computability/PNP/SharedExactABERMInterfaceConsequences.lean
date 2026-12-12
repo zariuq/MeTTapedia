@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedExactABERMInterfaceData
+module
+
+public import Mettapedia.Computability.PNP.SharedExactABERMInterfaceData
 
 /-!
 # Shared exact `(a,b)` ERM interface consequences
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.SharedExactABERMInterfaceData
 This module derives target, compression, surface-card, non-surjectivity, and
 recovery consequences from final shared exact AB ERM recovery data.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

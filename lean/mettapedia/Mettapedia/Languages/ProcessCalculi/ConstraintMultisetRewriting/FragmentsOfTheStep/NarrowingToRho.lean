@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.RhoChannelFragment
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.RhoChannelFragment
 
 /-!
 # The narrowing from the whole store to rho's observations
@@ -45,6 +47,9 @@ kept as well (`LinearTake.union_monotone`), and reads alone are not carried by t
 by the narrowing; no theorem links `KeptBeside` to the narrowing. Absence is seen by the whole-store
 view.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

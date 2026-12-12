@@ -1,9 +1,15 @@
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.TypedLangDef
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.RecursorDecl
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.Inst0BridgeDerived
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.CoreEmbedding
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.CheckingService
-import Provenance.Util.ValueTypeString
+module
+
+import all Init.Prelude
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.TypedLangDef
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.RecursorDecl
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.Inst0BridgeDerived
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.CoreEmbedding
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Services.CheckingService
+public import Provenance.Util.ValueTypeString
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.CICGuestBridge
 
@@ -198,61 +204,66 @@ theorem cicStage3ClosedTerm_profileBridge
     TwoSortProfileTheoryStepStar (quoteClosedTm t) (quoteClosedTm t) :=
   (cicStage3ClosedTerm_subjectReduction_and_profileBridge ht).2
 
+private theorem cicStage3TypeOfSpec {spec : DeclSpec}
+    (member : spec ∈ cicStage3Specs) :
+    typeOf? cicStage3DeclEnv spec.name = some spec.type :=
+  typeOf_envOfSpecs_eq_of_mem_of_nodup cicStage3SignatureWellFormed.noShadowing member
+
 @[simp] theorem typeOf_cicSort :
     typeOf? cicStage3DeclEnv cicSortName = some (.u0 : ScopedTerm 0) := by
-  decide
+  exact cicStage3TypeOfSpec (spec := cicSortSpec) (by simp [cicStage3Specs])
 
 @[simp] theorem typeOf_cicProp :
     typeOf? cicStage3DeclEnv cicPropName = some (cicSortTm : ScopedTerm 0) := by
-  decide
+  exact cicStage3TypeOfSpec (spec := cicPropSpec) (by simp [cicStage3Specs])
 
 @[simp] theorem typeOf_cicType :
     typeOf? cicStage3DeclEnv cicTypeName =
       some (.pi (cicNatTm : ScopedTerm 0) (cicSortTm : ScopedTerm 1)) := by
-  decide
+  exact cicStage3TypeOfSpec (spec := cicTypeSpec) (by simp [cicStage3Specs])
 
 @[simp] theorem typeOf_cicUniv :
     typeOf? cicStage3DeclEnv cicUnivName = some (.pi (cicSortTm : ScopedTerm 0) .u0) := by
-  decide
+  exact cicStage3TypeOfSpec (spec := cicUnivSpec) (by simp [cicStage3Specs])
 
 @[simp] theorem typeOf_cicSortSucc :
     typeOf? cicStage3DeclEnv cicSortSuccName =
       some (.pi (cicSortTm : ScopedTerm 0) (cicSortTm : ScopedTerm 1)) := by
-  decide
+  exact cicStage3TypeOfSpec (spec := cicSortSuccSpec) (by simp [cicStage3Specs])
 
 @[simp] theorem typeOf_cicRule :
     typeOf? cicStage3DeclEnv cicRuleName =
       some (.pi (cicSortTm : ScopedTerm 0) (.pi (cicSortTm : ScopedTerm 1) (cicSortTm : ScopedTerm 2))) := by
-  decide
+  exact cicStage3TypeOfSpec (spec := cicRuleSpec) (by simp [cicStage3Specs])
 
 @[simp] theorem typeOf_cicTerm :
     typeOf? cicStage3DeclEnv cicTermName =
       some (.pi (cicSortTm : ScopedTerm 0) (.pi (cicUniv (.var 0)) .u0)) := by
-  decide
+  exact cicStage3TypeOfSpec (spec := cicTermSpec) (by simp [cicStage3Specs])
 
 @[simp] theorem typeOf_cicUnivCtor :
     typeOf? cicStage3DeclEnv cicUnivCtorName =
       some (.pi (cicSortTm : ScopedTerm 0) (cicUniv (cicSortSucc (.var 0)))) := by
-  decide
+  exact cicStage3TypeOfSpec (spec := cicUnivCtorSpec) (by simp [cicStage3Specs])
 
 @[simp] theorem typeOf_cicZero :
     typeOf? cicStage3DeclEnv cicZeroName = some (cicNatTm : ScopedTerm 0) := by
-  decide
+  exact cicStage3TypeOfSpec (spec := cicZeroSpec) (by simp [cicStage3Specs])
 
 @[simp] theorem typeOf_cicNatSucc :
     typeOf? cicStage3DeclEnv cicNatSuccName =
       some (.pi (cicNatTm : ScopedTerm 0) (cicNatTm : ScopedTerm 1)) := by
-  decide
+  exact cicStage3TypeOfSpec (spec := cicNatSuccSpec) (by simp [cicStage3Specs])
 
 @[simp] theorem typeOf_cicNatMax :
     typeOf? cicStage3DeclEnv cicNatMaxName =
       some (.pi (cicNatTm : ScopedTerm 0) (.pi (cicNatTm : ScopedTerm 1) (cicNatTm : ScopedTerm 2))) := by
-  decide
+  exact cicStage3TypeOfSpec (spec := cicNatMaxSpec) (by simp [cicStage3Specs])
 
 @[simp] theorem typeOf_cicMax :
     typeOf? cicStage3DeclEnv cicMaxName =
       some (.pi (cicSortTm : ScopedTerm 0) (.pi (cicSortTm : ScopedTerm 1) (cicSortTm : ScopedTerm 2))) := by
-  decide
+  exact cicStage3TypeOfSpec (spec := cicMaxSpec) (by simp [cicStage3Specs])
 
 theorem hasType_cicSort {Γ : Ctx n} :
     HasTypeDecl cicStage3DeclEnv Γ cicSortTm .u0 :=
@@ -799,12 +810,15 @@ theorem cicStage3Type0Type0IndexRecNormalize :
 theorem cicStage3Type0Type0IndexRecConv :
     GeneratedRecursorContractClosedIotaConv natRecContract
       cicStage3Type0Type0IndexRecSource
-      cicStage3Type0Type0IndexRecTarget :=
-  (generatedRecursorContractClosedIotaConv_iff_normalize_eq
-    (contract := natRecContract)
-    (t := cicStage3Type0Type0IndexRecSource)
-    (u := cicStage3Type0Type0IndexRecTarget)).2
-      cicStage3Type0Type0IndexRecNormalize
+      cicStage3Type0Type0IndexRecTarget := by
+  apply generatedRecursorContractClosedIotaConv_iff_normalize_eq.mpr
+  rw [cicStage3Type0Type0IndexRecNormalize]
+  symm
+  rw [← cicStage3Type0Type0IndexRecNormalize]
+  exact generatedRecursorContractClosedIotaNormalize_complete
+    Relation.ReflTransGen.refl
+    (generatedRecursorContractClosedIotaNormalize_irreducible natRecContract
+      cicStage3Type0Type0IndexRecSource)
 
 theorem natRecContract_admitted :
     GeneratedRecursorContractAdmitted natRecContract := by
@@ -5282,7 +5296,9 @@ end DIndGResolvedArtifactTermCorrespondence
 inductive DIndGArtifactSort where
   | type
   | kind
-deriving DecidableEq, Repr
+deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Adapters.CICGuestBridge.DIndGArtifactSort
 
 /-- Raw term syntax needed to name the DIndG artifact's signatures and
 generated-iota witnesses. This is data for the bridge, not a Lean evaluator for

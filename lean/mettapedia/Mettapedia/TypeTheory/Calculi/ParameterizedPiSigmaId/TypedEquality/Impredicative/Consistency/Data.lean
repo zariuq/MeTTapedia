@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Cast
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Structural
-import Mathlib.Logic.Relation
-import Mathlib.Data.Fin.Tuple.Basic
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.Cast
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Structural
+public import Mathlib.Logic.Relation
+public import Mathlib.Data.Fin.Tuple.Basic
 
 /-!
 # Carriers, data, readings and worlds
@@ -36,6 +38,8 @@ The consistency model reads codes by truth values: its data setting relates
 terms with a common numeral, its meanings are Lean propositions, and it has no
 neutral codes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

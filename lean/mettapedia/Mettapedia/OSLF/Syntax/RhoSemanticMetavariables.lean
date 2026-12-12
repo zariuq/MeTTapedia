@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingEquationalModels
-import Mettapedia.OSLF.Syntax.RhoCommunicationSchema
+module
+
+public import Mettapedia.OSLF.Syntax.BindingEquationalModels
+public import Mettapedia.OSLF.Syntax.RhoCommunicationSchema
 
 /-!
 # A semantic continuation metavariable in the reflective presentation
@@ -11,6 +13,9 @@ them to the quoted payload gives distinct processes. The comparison uses the
 actual rho signature and authored continuation bodies.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.Binding.RhoSemanticMetavariables
@@ -19,10 +24,10 @@ open Mettapedia.OSLF.Binding.RhoSchema
 open Mettapedia.OSLF.Binding.FreeBindingTerms
 open Mettapedia.OSLF.Binding.BindingEquationalModels
 
-private def quotedPayload : Term sig G Srt.nm :=
+def quotedPayload : Term sig G Srt.nm :=
   .op Op.quo (.cons (.var (.succ .zero)) .nil)
 
-private def payloadArgs :
+def payloadArgs :
     FamilyArgs sig (Term sig) [([], Srt.nm)] G :=
   .cons quotedPayload .nil
 

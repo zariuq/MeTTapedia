@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.DoCalculus.Identification
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.Identification
 
 /-!
 # An intervention that reaches neither the outcome nor a covariate
@@ -8,6 +10,9 @@ Edges `U → A`, `U → B`, `U → C`, and `A → C`, with latent set `{U}`.
 both see a hedge. No directed path runs from `A` to `B`, so
 `P(B | do(A))` is the observational marginal `P(B)`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -98,9 +103,9 @@ theorem idle_identify_fuel0_is_marginal :
     idle_misses_forward
   unfold identify
   split
-  · rw [if_neg hparents, if_neg hdelete]
+  · rw [ite_eq_right hparents, ite_eq_right hdelete]
     unfold identifyRest
-    rw [if_pos hmiss]
+    rw [ite_eq_left hmiss]
   · rename_i hsucc
     cases hsucc
 
@@ -120,8 +125,8 @@ theorem idle_identify_is_marginal :
   split
   · rename_i hzero
     cases hzero
-  · rw [if_neg hparents, if_neg hdelete, if_pos (rfl : (∅ : Finset Idle) = ∅)]
+  · rw [ite_eq_right hparents, ite_eq_right hdelete, ite_eq_left (rfl : (∅ : Finset Idle) = ∅)]
     rw [idle_no_front_mediator, idle_no_napkin, idle_no_singleton_backdoor]
-    rw [if_pos hmiss]
+    rw [ite_eq_left hmiss]
 
 end Mettapedia.GSLT.Causality.DoCalculus

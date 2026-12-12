@@ -1,5 +1,7 @@
-import Mettapedia.Machines.DemandSummary
-import Mettapedia.Machines.Cursor.ListCells
+module
+
+public import Mettapedia.Machines.DemandSummary
+public import Mettapedia.Machines.Cursor.ListCells
 
 /-!
 # Answer normalization behind quotation and callable boundaries
@@ -19,6 +21,9 @@ Bindings have already been applied. A graph and its interpretation stay fixed
 for a cache session. The results do not justify memoizing an unresolved root,
 reusing an arena address after reset, or treating quoted payloads as collector-free.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

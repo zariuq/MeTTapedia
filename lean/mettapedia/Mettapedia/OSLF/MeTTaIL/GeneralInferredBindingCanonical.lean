@@ -1,9 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonicalSyntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleBindingInference
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonicalSyntax
 
 /-! Inference-generated occurrence spines use canonical bound variables.
 Authored binding declarations retain their separate metadata check.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

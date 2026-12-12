@@ -1,11 +1,15 @@
-import Mettapedia.Languages.Maude.DecidableEquality
-import Mettapedia.Languages.Maude.EquationReduction
+module
+
+public import Mettapedia.Languages.Maude.DecidableEquality
+public import Mettapedia.Languages.Maude.EquationReduction
 
 /-! A structural schema link checks every signature field, equation and rule.
 Only the module's display name may differ. The checker returns an equality
 witness, and that witness transports equation paths to the actual theory.
 This is an IR certificate boundary, not a source parser correctness theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

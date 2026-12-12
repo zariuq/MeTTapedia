@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MM0.Presentation.SupportCorrespondence
-import Mettapedia.Languages.MM0.Kernel.FreeVariables
+module
+
+public import Mettapedia.Languages.MM0.Presentation.SupportCorrespondence
+public import Mettapedia.Languages.MM0.Kernel.FreeVariables
 
 /-! # Occurrence-support controls, including its distinction from free variables -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -10,7 +15,7 @@ namespace Mettapedia.Languages.MM0.Presentation.ComputationalSupport.Controls
 open Kernel ComputationalContext
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 
-private def context : Context := [.bound 0, .regular 1 {0, 2}, .bound 0]
+def context : Context := [.bound 0, .regular 1 {0, 2}, .bound 0]
 
 private theorem sorted_dependencies : ({0, 2} : Finset Nat).sort (· ≤ ·) = [0, 2] := by
   rw [Finset.sort_insert (· ≤ ·) (by simp) (by decide)]
@@ -81,11 +86,11 @@ theorem zero_fuel_does_not_mean_empty_or_refused :
     apply supportProgram computationalHost 0 "mm0:support"
       [encodeContext context, encode (.term 0)] = .exhausted := rfl
 
-private def bindingSignature : TermSignature
+def bindingSignature : TermSignature
   | 0 => some ⟨[.bound 0, .regular 1 {0}], 1, {}⟩
   | _ => none
 
-private def bindingTerm : Preterm := .applyArgs (.term 0) [.var 0, .var 1]
+def bindingTerm : Preterm := .applyArgs (.term 0) [.var 0, .var 1]
 
 theorem binding_does_not_erase_occurrence_support :
     Applies supportProgram computationalHost "mm0:support" [encodeContext context, encode bindingTerm]

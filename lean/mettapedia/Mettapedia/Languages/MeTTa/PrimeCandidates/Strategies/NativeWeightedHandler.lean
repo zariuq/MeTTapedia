@@ -1,23 +1,26 @@
-import Mettapedia.Machines.BranchLocalNeed.WeightedResumption
-import Mettapedia.Machines.BranchLocalNeed.DependentService
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeDerivationGrades
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeGradeAttachment
-import Mettapedia.GSLT.Dynamics.ResumptionCategory
-import Mettapedia.GSLT.Causality.OccurrenceMachineHistory
-import Mettapedia.GSLT.Core.InferenceRecording
-import Mettapedia.GSLT.Core.FiniteSearchCertificate
-import Mathlib.Tactic.Convert
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachine
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachineExamples
-import Mettapedia.Machines.ProductiveCoreAdapters
-import Mettapedia.Machines.SourceProducerCardinality.Core
-import Mettapedia.Machines.Cursor.ReadOnlyQuery
-import Mettapedia.GSLT.LanguageDef.NativeControlCursor
-import Mettapedia.GSLT.LanguageDef.OperationCostProtocol
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeReceiptCorrespondence
-import Mathlib.Logic.Encodable.Basic
-import Mathlib.Data.List.Sigma
-import Mettapedia.GSLT.Distinction.LevelAccounts
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.WeightedResumption
+public import Mettapedia.Machines.BranchLocalNeed.DependentService
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeDerivationGrades
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeGradeAttachment
+public import Mettapedia.GSLT.Dynamics.ResumptionCategory
+public import Mettapedia.GSLT.Causality.OccurrenceMachineHistory
+public import Mettapedia.GSLT.Core.InferenceRecording
+public import Mettapedia.GSLT.Core.FiniteSearchCertificate
+public import Mathlib.Tactic.Convert
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachine
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.PolarizedNeedMachineExamples
+public import Mettapedia.Machines.ProductiveCoreAdapters
+public import Mettapedia.Machines.SourceProducerCardinality.Core
+public import Mettapedia.Machines.Cursor.ReadOnlyQuery
+public import Mettapedia.GSLT.LanguageDef.NativeControlCursor
+public import Mettapedia.GSLT.LanguageDef.OperationCostProtocol
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.NativeReceiptCorrespondence
+public import Mathlib.Logic.Encodable.Basic
+public import Mathlib.Data.List.Sigma
+public import Mettapedia.GSLT.Distinction.LevelAccounts
+import all Batteries.Data.Except
 
 /-!
 # Native equation weights as a resumption handler
@@ -36,6 +39,9 @@ add no Need instruction; completed coefficient work is not counted twice.
 Caller agreement is supplied by the common nested handler and actual captures;
 it preserves suspended states without identifying equal occurrences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

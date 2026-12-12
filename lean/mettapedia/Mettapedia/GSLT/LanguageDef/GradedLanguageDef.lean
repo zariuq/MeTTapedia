@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
-import Mettapedia.GSLT.Core.GSLTConstructions
-import Mettapedia.GSLT.Core.WeightedMuScheduler
+module
+
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
+public import Mettapedia.GSLT.Core.GSLTConstructions
+public import Mettapedia.GSLT.Core.WeightedMuScheduler
 
 /-!
 # Graded languages, built from the generic constructors
@@ -52,6 +54,9 @@ parent any such syntax must elaborate into.  The framing of grades as the
 value dial of an observation discipline follows Meredith's *Observation
 Disciplines*, read against this project's five-field core.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -773,7 +778,7 @@ private def exampleRule : RewriteRule where
   right := .fvar "x"
 
 /-- A concrete rule the table does not mention. -/
-private def exampleSilentRule : RewriteRule where
+def exampleSilentRule : RewriteRule where
   name := "administrate"
   typeContext := []
   premises := []
@@ -801,7 +806,7 @@ example : coveredExample.definition.ruleGrade? exampleRule = some 3 := by
   rfl
 
 /-- A declaration with one executable rule and no grade row. -/
-private def uncoveredGraded : GradedLanguageDef ℕ where
+def uncoveredGraded : GradedLanguageDef ℕ where
   toLanguageDef :=
     { LanguageDef.empty "uncovered" with rewrites := [exampleSilentRule] }
   weights := []

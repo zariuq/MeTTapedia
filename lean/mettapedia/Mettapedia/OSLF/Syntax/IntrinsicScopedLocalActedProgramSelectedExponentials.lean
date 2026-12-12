@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramExponentialEvaluation
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedYonedaParameterContext
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramExponentialEvaluation
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedYonedaParameterContext
 
 /-!
 # Selected binder exponentials for the authored operational Yoneda model
@@ -9,6 +11,9 @@ object as its exponential into the result-sort object. The structure is derived
 from the actual standard internal hom and the actual parameter-product
 comparison, including at operational stages carrying event variables.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

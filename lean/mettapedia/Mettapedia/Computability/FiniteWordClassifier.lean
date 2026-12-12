@@ -1,5 +1,7 @@
-import Mettapedia.Computability.StackMachineComposition
-import Mathlib.Data.List.TakeDrop
+module
+
+public import Mettapedia.Computability.StackMachineComposition
+public import Mathlib.Data.List.TakeDrop
 
 /-!
 # Finite dictionaries over complete words
@@ -9,6 +11,8 @@ advances all still-possible cursors, without retaining unbounded input data in
 control registers. Classification chooses the first matching authored entry;
 the dynamic word is restored in the output.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Computability.FiniteWordClassifier

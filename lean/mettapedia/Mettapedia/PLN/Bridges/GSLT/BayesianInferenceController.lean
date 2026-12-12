@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.GSLT.InferenceControl
-import Mettapedia.ProbabilityTheory.BayesianInference.ExperimentDecision
+module
+
+public import Mettapedia.PLN.Bridges.GSLT.InferenceControl
+public import Mettapedia.ProbabilityTheory.BayesianInference.ExperimentDecision
 
 /-!
 # Bayesian control of certified search
@@ -11,6 +13,9 @@ by predicted net reward. Forecast weights are not observation-count confidence.
 The branching authority still determines successors and certificate emissions.
 Soundness holds for every update; liveness additionally requires fairness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

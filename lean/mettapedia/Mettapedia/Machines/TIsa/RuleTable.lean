@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Forall2
-import Mathlib.Data.Finset.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Forall2
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Declarative tuple rules and flattened guard/gather plans
@@ -12,6 +15,8 @@ Tags include the source constructor and space identity. Payload lengths are
 logical arities; physical slot padding belongs to the layout boundary.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.TIsa.RuleTable
@@ -21,17 +26,20 @@ abbrev Word := BitVec 64
 structure Tuple where
   tag : Nat
   fields : List Word
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.TIsa.RuleTable.Tuple
 
 inductive Atom where
   | variable (name : Nat)
   | literal (value : Word)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.TIsa.RuleTable.Atom
 
 structure Pattern where
   tag : Nat
   fields : List Atom
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.TIsa.RuleTable.Pattern
 
 abbrev Assignment := Nat → Word
 
@@ -45,7 +53,8 @@ def Pattern.instantiate (assignment : Assignment) (pattern : Pattern) : Tuple :=
 structure Rule where
   premises : List Pattern
   conclusion : Pattern
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.TIsa.RuleTable.Rule
 
 /-- The declarative meaning retains the shared assignment across every tuple. -/
 def Derives (rule : Rule) (premises : List Tuple) (conclusion : Tuple) : Prop :=
@@ -56,7 +65,8 @@ def Derives (rule : Rule) (premises : List Tuple) (conclusion : Tuple) : Prop :=
 structure Coordinate where
   premise : Nat
   field : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.TIsa.RuleTable.Coordinate
 
 def Coordinate.read (premises : List Tuple) (coordinate : Coordinate) : Option Word := do
   let tuple ← premises[coordinate.premise]?
@@ -65,7 +75,8 @@ def Coordinate.read (premises : List Tuple) (coordinate : Coordinate) : Option W
 inductive Source where
   | field (coordinate : Coordinate)
   | literal (value : Word)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.TIsa.RuleTable.Source
 
 def Source.read (premises : List Tuple) : Source → Option Word
   | .field coordinate => coordinate.read premises
@@ -74,7 +85,8 @@ def Source.read (premises : List Tuple) : Source → Option Word
 structure Guard where
   left : Source
   right : Source
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.TIsa.RuleTable.Guard
 
 def Guard.accepts (premises : List Tuple) (guard : Guard) : Bool :=
   match guard.left.read premises, guard.right.read premises with
@@ -98,7 +110,8 @@ theorem Guard.accepts_iff (premises : List Tuple) (guard : Guard) :
 structure Shape where
   tag : Nat
   arity : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.TIsa.RuleTable.Shape
 
 def Tuple.shape (tuple : Tuple) : Shape := ⟨tuple.tag, tuple.fields.length⟩
 
@@ -109,7 +122,8 @@ structure Plan where
   guards : List Guard
   outputTag : Nat
   outputFields : List Source
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.TIsa.RuleTable.Plan
 
 def gather (premises : List Tuple) : List Source → Option (List Word)
   | [] => some []

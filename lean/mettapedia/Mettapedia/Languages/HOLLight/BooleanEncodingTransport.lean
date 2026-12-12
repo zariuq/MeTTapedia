@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.HOLLightBooleanProofs
-import Mettapedia.Languages.HOLLight.RetainedCompilation
+module
+
+public import Mettapedia.Logic.HOL.HOLLightBooleanProofs
+public import Mettapedia.Languages.HOLLight.RetainedCompilation
 
 /-!
 # Primitive certificates between the two Boolean connective presentations
@@ -10,6 +12,9 @@ certificate templates prove their equality. Conjunction arguments remain
 free Boolean parameters, and the existing typed substitution block supplies
 instances without recompiling the template or introducing an axiom.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.MemberCoordinates
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.MemberCoordinates
 
 /-!
 # Local-coordinate transport of actual jointly fresh CMR bags
@@ -8,6 +10,8 @@ own-information guards after tells. Local valuation correspondence preserves
 joint freshness. Equal opened syntax then gives actual admission and results,
 not only equality of match keys.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

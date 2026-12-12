@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.CartesianModelLexTargetEquivalence
-import Mettapedia.OSLF.Syntax.CartesianModelLexPresheafFullness
-import Mettapedia.OSLF.Syntax.IndexedOperationalModelReindex
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelLexTargetEquivalence
+public import Mettapedia.OSLF.Syntax.CartesianModelLexPresheafFullness
+public import Mettapedia.OSLF.Syntax.IndexedOperationalModelReindex
 
 /-!
 # Relative finite-limit interpretation with conditional-rule algebras
@@ -13,6 +15,8 @@ finite-limit and operational layers; it does not yet construct the chosen
 function objects or the contextual substitution action required by the
 complete Chapter 7 classifier.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.checkUnivs false

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.Trimming
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.GlbGroups
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.Trimming
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.GlbGroups
 
 /-!
 # Initial solutions on the fragment of glb groups
@@ -17,6 +19,9 @@ solved unknowns gives the initial solution (`glbGroup_solved_initial`).
 * **The rules are such steps** (`glbGroupRound_inPlace`): delete, domain raising, the true meet and the
   greatest-lower-bound rule, in either orientation; **the driver keeps the shape** (`drive_inPlace`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

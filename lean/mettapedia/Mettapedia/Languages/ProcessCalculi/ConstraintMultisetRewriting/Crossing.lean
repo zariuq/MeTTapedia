@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopedVariables
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Spectrum
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopedVariables
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Spectrum
 
 /-!
 # Existing crossing sets select fresh or captured variable identities
@@ -9,6 +11,8 @@ default ownership. Its output is translated into the local/shared variable
 coordinates used by first-order rule freshening. This translation changes
 identities before solving equations; it does not change the unifier.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

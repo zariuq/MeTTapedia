@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.DefinitionalBaseLanguage
-import Mettapedia.GSLT.LanguageDef.DefinitionalAdmission
-import Mettapedia.GSLT.Contracts.EquationalIndex
+module
+
+public import Mettapedia.GSLT.LanguageDef.DefinitionalBaseLanguage
+public import Mettapedia.GSLT.LanguageDef.DefinitionalAdmission
+public import Mettapedia.GSLT.Contracts.EquationalIndex
 
 /-! Ordered dispatch at a literal key, modulo the equations of one language.
 Only keys are normalized: the caller still receives the original occurrences.
 This is not unification modulo equations or rewriting under arbitrary contexts. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Contracts.ScopedAliasDispatch
 
@@ -229,10 +234,10 @@ theorem skip_both (defs : List Row) (key : R → Pattern) (q : Pattern) (rs : Li
 theorem empty_equations (key : R → Pattern) (q : Pattern) (rs : List R) :
     lookup (expand [] q) (index (expand []) key rs) = lookup q (index id key rs) := rfl
 
-private def cold : Pattern := .apply "Cold" []
-private def warm : Pattern := .apply "Warm" []
-private def defs : List Row := [⟨"Cold", [], warm⟩]
-private def stored := [(cold, 1), (warm, 2), (cold, 1)]
+def cold : Pattern := .apply "Cold" []
+def warm : Pattern := .apply "Warm" []
+def defs : List Row := [⟨"Cold", [], warm⟩]
+def stored := [(cold, 1), (warm, 2), (cold, 1)]
 
 /-- The query is already normal. Raw lookup still misses two occurrences;
 the prepared lookup preserves their positions and does not rewrite their payloads. -/

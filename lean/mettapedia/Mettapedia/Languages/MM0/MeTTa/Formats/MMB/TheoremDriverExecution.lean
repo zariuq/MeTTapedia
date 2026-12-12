@@ -1,4 +1,39 @@
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremApplicationExecution
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremApplicationExecution
+
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremApplicationExecution
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremMatchExecution
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.RecordedWitnessAuthority
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MatchAuthority
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremCommandExecution
+import all Mettapedia.Languages.MM0.MeTTa.Session.Sharing
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.AllocationExecution
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremExecution
+import all Mettapedia.Languages.MM0.MeTTa.Data.VectorInitialization
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.TheoremSignatureExecution
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.RecursiveMatchExecution
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.Application
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.ProofRunExecution
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.Proof
+import all Mettapedia.Languages.MM0.MeTTa.Data.SpaceClearing
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.SlotExecution
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMU.MMUResolution
+import all Mettapedia.Languages.MM0.MeTTa.Data.Data
+import all Mettapedia.Languages.MM0.MeTTa.Data.ListAccess
+import all Mettapedia.Languages.MM0.MeTTa.Data.Lookup
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.AssertionMatchExecution
+import all Mettapedia.Languages.MeTTa.PeTTa.PureData
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.MMBExecution
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.Hypothesis
+import all Mettapedia.Languages.MM0.Kernel.ProofChecking
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.Conversion
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.TheoremInstantiation
+import all Mettapedia.Languages.MM0.MeTTa.Kernel.ProofResults
+import all Mettapedia.Languages.MM0.Presentation.CalculusWitness
+import all Mettapedia.Languages.MeTTa.OSLFCore.ByteString
+import all Mettapedia.Languages.MM0.MeTTa.Data.VectorAccess
+@[expose] public section
 
 /-!
 # Original binary theorem command: lookup, decoding and application
@@ -504,3 +539,5 @@ theorem record_authority (history : List Atom) (base : List Preterm) (recorded :
           simpa only [fields.1,fields.2] using rootReference
 
 end Mettapedia.Languages.MM0.MeTTa.MMBTheoremDriverExecution
+
+end

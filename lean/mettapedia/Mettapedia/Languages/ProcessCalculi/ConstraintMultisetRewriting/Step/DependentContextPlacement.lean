@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentRunContextQueries
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentStateGroupoid
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentRunContextQueries
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentStateGroupoid
 
 /-!
 # Placing an actual dependent helper firing in a larger occurrence context
@@ -10,6 +12,8 @@ fresh outputs, resources that the context retains, and newly matching query
 rows. Admission and the complete resulting state are derived from those local
 conditions. No admission conclusion is a field of the license.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

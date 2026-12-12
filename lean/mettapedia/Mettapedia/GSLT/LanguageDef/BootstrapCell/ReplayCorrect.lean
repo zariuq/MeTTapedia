@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.BootstrapCell.CheckingWeakness
+module
+
+public import Mettapedia.GSLT.LanguageDef.BootstrapCell.CheckingWeakness
 
 /-!
 # Exact replay correctness and independent semantic qualification
@@ -11,6 +13,8 @@ The soundness and rejection laws apply to every such interpretation.
 Formerly `Mettapedia.GSLT.LanguageDef.BootstrapCell.CoreNIK`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 Renamed declarations: `CoreNIK` → `ReplayCorrect`, `coreNIK_replay` → `replay_correct`, `coreNIK_checkRaw` → `checkRaw_correct`, `not_coreNIK_tooStrong` → `tooStrong_not_replay_correct`; `ReflexiveCell` and `CheckingClaim` moved to `BootstrapCell.ReflexiveLayer`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

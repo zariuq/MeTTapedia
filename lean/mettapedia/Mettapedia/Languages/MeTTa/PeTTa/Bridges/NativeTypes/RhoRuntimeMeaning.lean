@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.RhoRuntime
-import Mettapedia.OSLF.NativeTypes.Instances.Normalized.RhoProfile
-import Mettapedia.OSLF.NativeTypes.Instances.Normalized.Meaning
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.RhoRuntime
+public import Mettapedia.OSLF.NativeTypes.Instances.Normalized.RhoProfile
+public import Mettapedia.OSLF.NativeTypes.Instances.Normalized.Meaning
 
 /-!
 # Returned rho packets denote native membership at the original source
@@ -12,6 +14,8 @@ receipts. Checking the complete returned packet also retains its operational
 history; quotient endpoint correspondence alone does not establish a bijection
 between histories at distinct presentations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

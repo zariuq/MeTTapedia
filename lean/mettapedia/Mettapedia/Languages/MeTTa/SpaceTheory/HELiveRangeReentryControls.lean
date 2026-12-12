@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveInstalledRangeReturn
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedSymbolReplyAgendaControls
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveInstalledRangeReturn
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedSymbolReplyAgendaControls
 
 /-!
 # A genuine cast is a reached continuation, not a local return
@@ -8,6 +10,8 @@ The literal occurrence from the typed native word enters its actual
 indexed cast. That source continuation witnesses the other case of
 the return split.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
@@ -20,9 +24,8 @@ open Mettapedia.Languages.MeTTa.HE
 open HELiveRawBodies
 open Spec.Eval.Entry (Value)
 open HERawRangeContinuation (reached_readback_exact)
-open private limits from Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedRawCastControls
-open private env reads call entered entry reached once reports cursor range demand resumed layout armed subject subject_checks
-  lastOffered completed_literal from Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedSymbolReplyAgendaControls
+open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedRawCastControls (limits)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedSymbolReplyAgendaControls (env reads call entered entry reached once reports cursor range demand resumed layout armed subject subject_checks lastOffered completed_literal)
 
 theorem the_issued_symbolic_cast_has_a_reached_evaluation_continuation :
     ReenteredRange env .ready (reads limits.sourceDepth) 0 entered.site demand cursor range.saved entry.address

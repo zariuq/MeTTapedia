@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.Compilation.Uniform.TypedEquations
-import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceControls
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.Corpus.Aliased
-import Mettapedia.GSLT.Corpus.Rho
-import Mettapedia.GSLT.Corpus.UnivAlg
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TypedEquations
+public import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceControls
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.Corpus.Aliased
+public import Mettapedia.GSLT.Corpus.Rho
+public import Mettapedia.GSLT.Corpus.UnivAlg
 
 /-!
 # Controls: the compiled equation steps at typed places
@@ -31,6 +33,9 @@ theorems (`TypedEquations.derives_equation_typed`, `TypedEquations.compiledMove_
 
 Equations that move a value across a binder, scope extrusion among them, are controlled in `ScopeExtrusionControls`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

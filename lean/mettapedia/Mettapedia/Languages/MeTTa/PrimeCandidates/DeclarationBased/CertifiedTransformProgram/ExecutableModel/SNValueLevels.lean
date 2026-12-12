@@ -1,6 +1,9 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueInstances
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Identity
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.TransportReadout
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.ExecutableModel.SNValueInstances
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Identity
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.TransportReadout
+import all Init.Prelude
 
 /-!
 # Identity elimination and large elimination at every level in the transport value model
@@ -24,6 +27,9 @@ On the skeleton-free value side of the model of every extension of the transport
   the tower (`TExtension.valid_iter_sorts`), from `TExtension.valid_iter_at` and the
   typing of its type in the stage of the numbers (`iterTypeAt_typed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

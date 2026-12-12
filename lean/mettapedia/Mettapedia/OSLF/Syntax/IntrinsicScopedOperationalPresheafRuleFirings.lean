@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafRuleFunctions
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalSubstitutionModel
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafRuleFunctions
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalSubstitutionModel
 
 /-!
 # Actual retained rule firings in the operational presheaf
@@ -9,6 +11,9 @@ at each actual clone context. The original local model then fires that actual
 occurrence with every individual premise witness. Its genuine substitution law
 makes the resulting retained event natural.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

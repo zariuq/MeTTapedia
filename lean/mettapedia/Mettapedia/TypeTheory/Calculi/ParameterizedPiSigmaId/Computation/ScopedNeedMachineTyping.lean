@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachine
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedComputationTyping
-import Mettapedia.Machines.BranchLocalNeed.AllocationBound
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachine
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedComputationTyping
+public import Mettapedia.Machines.BranchLocalNeed.AllocationBound
 
 /-!
 # Native typing at scoped Need closure and heap boundaries
@@ -17,6 +19,9 @@ environment. Native Sigma continuations preserve their dependent pair type,
 and faults remain faults. These are local preservation and heap-extension
 lemmas; an all-control-stack machine preservation theorem is separate.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

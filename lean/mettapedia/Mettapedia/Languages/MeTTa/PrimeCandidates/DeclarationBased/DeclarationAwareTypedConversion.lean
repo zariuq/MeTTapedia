@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareFormedTyping
-import Mettapedia.GSLT.LanguageDef.InferenceNewJudgmentConservativity
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareFormedTyping
+public import Mettapedia.GSLT.LanguageDef.InferenceNewJudgmentConservativity
 
 /-!
 # Declaration-aware typed conversion in the cumulative-tower candidate root
@@ -21,6 +23,9 @@ rule is the first generic-checker image; native Pi beta is a strictly richer
 inhabitant of the same semantic family.  Raw ill-typed beta remains outside
 that family even though an untyped structural beta receipt exists.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -48,7 +53,7 @@ open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation.Syntactic
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.TypeTheory.JudgmentalEquality
 
-private abbrev retainedTower :=
+abbrev retainedTower :=
   SyntacticJudgmentalPi.TowerExamples.retainedTower
 
 /-! ## Exact judgment index -/
@@ -190,16 +195,16 @@ def typedConversionDelta : CalculusLanguageExtension :=
     newJudgments := [{ head := "prime-typed-conversion", arity := 7 }]
     newRules := [typedConversionReflRule] }
 
-private theorem typedConversionDelta_disjoint :
+theorem typedConversionDelta_disjoint :
     typedConversionDelta.disjointFrom formedTypingExtension.target.1 = true := by
   decide
 
-private theorem typedConversionDelta_policy :
+theorem typedConversionDelta_policy :
     typedConversionDelta.policyHolds formedTypingExtension.target.1
       .newJudgmentsOnly = true := by
   decide
 
-private theorem typedConversionTarget_valid :
+theorem typedConversionTarget_valid :
     (typedConversionDelta.apply
       formedTypingExtension.target.1).isValid = true := by
   have validatedLanguage :
@@ -416,7 +421,7 @@ private theorem conversionEncoding_not_formedTargetShape
     CalculusLanguageDef.hasJudgmentShape, CalculusLanguageDef.lookupJudgment?,
     encodeTypedConversionQuery, typedConversionPattern]
 
-private theorem typedConversionCodec_avoids_baseConclusions :
+theorem typedConversionCodec_avoids_baseConclusions :
     CalculusLanguageConclusionsAvoid formedTypingExtension.target
       typedConversionQueryCodec := by
   intro ruleInstance premises conclusion application query equality
@@ -438,7 +443,7 @@ noncomputable def towerConversionBaseSemantics :
       typedConversionQueryCodec IntrinsicTypedConversion
       typedConversionCodec_avoids_baseConclusions
 
-private def typedConversionReflConclusion_reflects
+def typedConversionReflConclusion_reflects
     (query : TypedConversionQuery)
     (arityPattern contextPattern levelsPattern termPattern typePattern
       levelPattern : Pattern)
@@ -479,7 +484,7 @@ private def typedConversionReflConclusion_reflects
   exact IntrinsicTypedConversion.reflOfFormed
     (premiseMeaning.1.2 formedQuery formedEquality)
 
-private def typedConversionAddedMeaning
+def typedConversionAddedMeaning
     (ruleInstance : RuleInstance) (premises : List Pattern)
     (conclusion : Pattern)
     (lookup :

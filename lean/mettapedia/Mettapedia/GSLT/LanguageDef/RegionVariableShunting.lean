@@ -1,5 +1,7 @@
-import Mathlib.Data.Finset.Card
-import Mettapedia.Languages.MeTTa.FreshFrameOccursCheck
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mettapedia.Languages.MeTTa.FreshFrameOccursCheck
 
 /-!
 # Variable shunting in the region collector
@@ -99,6 +101,8 @@ every reachable region).
 **Not covered.**  The renaming of reached cells to consecutive indices, the
 compaction of the trail and of frame marks, and the copying of region memory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -313,7 +317,7 @@ theorem shuntVar_of_not_mem {x : Var} {u : Atom} (bound : σ x = some u)
   · next u' bound' =>
       rw [bound] at bound'
       cases bound'
-      simp only [included, if_false]
+      simp only [included, ite_false]
       apply SubstitutionAlgebra.subst_congr_on_vars
       intro y member
       simp [member, shuntVar]
@@ -838,7 +842,7 @@ theorem Keeps.step {origin r r' : Region} (keeps : Keeps origin r) (step : Step 
       · intro y permanent
         change unbindAll r.cells (r.trail.drop m) y = origin.cells y
         unfold unbindAll
-        rw [if_neg (fun member => keeps.suffix_clear y (mem_drop_of_le above member) permanent)]
+        rw [ite_eq_right (fun member => keeps.suffix_clear y (mem_drop_of_le above member) permanent)]
         exact keeps.permanent_fixed y permanent
   | pop m older top =>
       exact ⟨fun k member => keeps.frames_above k (by rw [top]; exact List.mem_cons_of_mem _ member),

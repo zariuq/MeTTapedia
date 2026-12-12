@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementNativeAbstractComparison
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractEvidenceExtraction
-import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.RefinementInterpretationControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementNativeAbstractComparison
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractEvidenceExtraction
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.Examples.RefinementInterpretationControls
 
 /-!
 # A varying native instance of the local-model refinement interpreter
@@ -12,6 +14,9 @@ value. A nonidentity argument map selects the newer data variable. Removing
 the assumption rejects refinement, while distinct positive inputs retain
 distinct values. Higher-order predicates use actual function-valued inputs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeCompatiblePreservation
-import Mettapedia.Languages.Agda.Structural.AdministrativeRegularityControls
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeCompatiblePreservation
+public import Mettapedia.Languages.Agda.Structural.AdministrativeRegularityControls
 
 /-!
 # Controls for native administrative preservation
@@ -9,6 +11,9 @@ append roots, and compatible positions. Changing an argument changes its
 dependent result code, so the right action must retain native conversion.
 Different computational occurrences retain their distinct step evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

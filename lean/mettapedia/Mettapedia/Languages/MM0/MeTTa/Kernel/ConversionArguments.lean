@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.MeTTa.Kernel.ConversionResults
-import Mettapedia.Languages.MM0.MeTTa.Kernel.BinderChecking
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.ConversionResults
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.BinderChecking
 
 /-!
 # Conversion argument guards in the retained MM0 source
@@ -9,6 +11,9 @@ binder. These source components preserve the actual evaluation order, arity
 checks and completed refusals. Conversion's structural witness/list theorem
 supplies their recursive child and remaining-argument executions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -25,23 +30,23 @@ open ListAccess (listValue)
 open TableAccess (tableValue declarationRows)
 open Presentation.ComputationalTyping (signatureOf)
 
-private def sortEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 34)[33]'(by decide)
-private def checkedEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 35)[34]'(by decide)
-private def argumentEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 33)[32]'(by decide)
+def sortEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 34)[33]'(by decide)
+def checkedEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 35)[34]'(by decide)
+def argumentEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 33)[32]'(by decide)
 private def listEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 31)[30]'(by decide)
-private def viewEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 32)[31]'(by decide)
+def viewEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 32)[31]'(by decide)
 private def listEnvironment (terms definitions : Atom) (context : Kernel.Context) (children : List Atom) (binders : Kernel.Context) : Subst :=
   [("formal", Data.context binders), ("children", listValue children), ("context", Data.context context), ("definitions", definitions), ("table", terms)]
-private def viewEnvironment (terms definitions : Atom) (context : Kernel.Context) (children : List Atom) (binders : Kernel.Context) : Subst :=
+def viewEnvironment (terms definitions : Atom) (context : Kernel.Context) (children : List Atom) (binders : Kernel.Context) : Subst :=
   [("context", Data.context context), ("definitions", definitions), ("table", terms),
     ("valueInputValue", ListAccess.viewValue (binders.map Data.binder)), ("valueInput", ListAccess.viewValue children)]
-private def argumentEnvironment (result : Option Kernel.ConversionResult) (terms definitions : Atom)
+def argumentEnvironment (result : Option Kernel.ConversionResult) (terms definitions : Atom)
     (context : Kernel.Context) (children : Atom) (binder : Binder) (binders : Kernel.Context) : Subst :=
   [("binders", Data.context binders), ("binder", Data.binder binder), ("children", children),
     ("context", Data.context context), ("definitions", definitions), ("table", terms),
     ("valueInput", ConversionResults.resultValue result)]
-private def sortEnvironment (binder : Binder) : Subst := [("valueInput", Data.binder binder)]
-private def checkedEnvironment (sortOK leftOK rightOK : Bool) (terms definitions context children binders left right : Atom) : Subst :=
+def sortEnvironment (binder : Binder) : Subst := [("valueInput", Data.binder binder)]
+def checkedEnvironment (sortOK leftOK rightOK : Bool) (terms definitions context children binders left right : Atom) : Subst :=
   [("right", right), ("left", left), ("binders", binders), ("children", children), ("context", context),
     ("definitions", definitions), ("table", terms), ("right-okInput", boolean rightOK),
     ("left-okInput", boolean leftOK), ("sort-okInput", boolean sortOK)]

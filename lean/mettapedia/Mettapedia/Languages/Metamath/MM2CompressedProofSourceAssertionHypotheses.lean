@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSourceMandatoryHypotheses
-import Mettapedia.Languages.Metamath.MM2NormalDVAddressed
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSourceMandatoryHypotheses
+public import Mettapedia.Languages.Metamath.MM2NormalDVAddressed
+
+@[expose] public section
 
 /-!
 # Source assertion boundary with all mandatory hypotheses
@@ -35,7 +39,7 @@ open Mettapedia.Languages.Metamath.SourceInferenceProjection
 open Mettapedia.Languages.ProcessCalculi.MORK
 open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
-private theorem sourceAssertion_dvPairNamesDistinct
+theorem sourceAssertion_dvPairNamesDistinct
     (projection : PrefixProjection) (target : ValidatedCalculusLanguageDef)
     (presentation :
       calculusLanguageDefOfProjection? projection = some target.1)
@@ -258,3 +262,5 @@ section AxiomAudit
 end AxiomAudit
 
 end Mettapedia.Languages.Metamath.MM2CompressedProofSourceAssertionHypotheses
+
+end

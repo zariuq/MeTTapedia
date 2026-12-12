@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEWorldCallBoundary
-import Mettapedia.Languages.MeTTa.HE.ArgumentAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEWorldCallBoundary
+public import Mettapedia.Languages.MeTTa.HE.ArgumentAdmission
 
 /-!
 # Ordered applicability in the HE call protocol
@@ -10,6 +12,9 @@ candidate emits its diagnostic at that position. Applicability is not the
 evaluation of the arguments. The finite traversal below retains the order
 of supplied inference and match streams, including duplicate occurrences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

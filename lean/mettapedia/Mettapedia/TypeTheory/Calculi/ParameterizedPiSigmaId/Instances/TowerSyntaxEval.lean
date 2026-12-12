@@ -1,6 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerSyntaxRecursion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Completeness
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.NeutralHeads
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerSyntaxRecursion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Completeness
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.NeutralHeads
+import all Init.Prelude
 
 /-!
 # Typed expressions and their interpreter in the normalization model
@@ -32,6 +35,9 @@ literal is rejected (`lit_not_bool`), the recursion is stuck on a variable expre
 (`expRec_stuck_variable`), and the typing relation is not constantly the unit type
 (`typing_rbool_tnum`, `void_ne_unit`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.MeTTaIL.MatchBindingExtension
-import Mettapedia.OSLF.MeTTaIL.BindingAgreement
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.MeTTaIL.MatchBindingExtension
+public import Mettapedia.OSLF.MeTTaIL.BindingAgreement
 
 /-!
 # Denotations of first-order patterns, and soundness of authored rewriting
@@ -24,6 +26,9 @@ under a certified environment, at any contextual depth, preserves the
 denotation of its source.  Preservation is one-directional: a source without a
 denotation constrains nothing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

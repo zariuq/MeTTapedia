@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.SortedCommutativePayloadReconstruction
-import Mettapedia.OSLF.Framework.SortedCommutativePayloadContextAction
-import Mettapedia.OSLF.Framework.SortedCommutativeCombinedReconstructionControls
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativePayloadReconstruction
+public import Mettapedia.OSLF.Framework.SortedCommutativePayloadContextAction
+public import Mettapedia.OSLF.Framework.SortedCommutativeCombinedReconstructionControls
 
 /-!
 # Actual process payloads and complete administrative successors
@@ -11,6 +13,8 @@ also rejects unequal source payloads at an identical frame shape. AC1
 equations preserve payload readings without collapsing ordered ask targets
 or independently supplied origins. Unit-rule get competition remains real.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservation
+module
+
+public import Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservation
 
 /-!
 # Paths of Proof-Backed Meta-Goal-Preserving Rewrites
@@ -15,6 +17,9 @@ family of WM goals up to a shell bound.  A path of such steps therefore gives:
 This is the natural path-level form of proof-guided self-modification with
 stable semantic identity.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GodelMachine.MetaGoalShellPreservation
 

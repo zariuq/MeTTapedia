@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CanonicalSection
-import Mettapedia.GSLT.LanguageDef.ContextSupport
-import Mettapedia.GSLT.LanguageDef.ReflectiveEquationSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.CanonicalSection
+public import Mettapedia.GSLT.LanguageDef.ContextSupport
+public import Mettapedia.GSLT.LanguageDef.ReflectiveEquationSemantics
 
 /-!
 # Canonical sections indexed by an admitted reflection extension
@@ -12,6 +14,9 @@ typed carrier, which is the useful interface for staging, while its section
 laws explicitly name the extended relation.  A separate preservation law
 shows that the normalizer restricts to the profile's quote-safe subcarrier.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedLiveReplay
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedLiveReplay
 
 /-!
 # HE's same rules with entered asks specialized
@@ -8,6 +10,8 @@ with a compiled plan for that store and checked offer family. The
 prefix and report theorems retain the whole name correspondence;
 they do not freshen each result independently.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

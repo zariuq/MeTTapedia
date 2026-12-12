@@ -1,10 +1,12 @@
-import Mettapedia.OSLF.Framework.InstrumentCutEquationRules
-import Mettapedia.OSLF.Framework.InstrumentSourceRelativePushout
-import Mettapedia.OSLF.Framework.InstrumentSourceTransitions
-import Mettapedia.OSLF.Framework.InstrumentSourceEquationComparison
-import Mettapedia.OSLF.Framework.InstrumentCutObservations
-import Mettapedia.OSLF.Framework.InstrumentCutSourceReactions
-import Mettapedia.CategoryTheory.GroundPathSingleFrameIPO
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentCutEquationRules
+public import Mettapedia.OSLF.Framework.InstrumentSourceRelativePushout
+public import Mettapedia.OSLF.Framework.InstrumentSourceTransitions
+public import Mettapedia.OSLF.Framework.InstrumentSourceEquationComparison
+public import Mettapedia.OSLF.Framework.InstrumentCutObservations
+public import Mettapedia.OSLF.Framework.InstrumentCutSourceReactions
+public import Mettapedia.CategoryTheory.GroundPathSingleFrameIPO
 
 /-!
 # Actual cut, hole-position, equation and occurrence controls
@@ -15,6 +17,8 @@ contexts and form an actual IPO. An extra common outer frame fails IPO
 minimality. A unary-unit source equation changes the raw head while preserving
 the actual quotient exposure. Duplicate authored origins stay distinct.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

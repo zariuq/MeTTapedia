@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.PositionEnumeration
-import Mettapedia.OSLF.Syntax.ContextualMetavariableAssignment
+module
+
+public import Mettapedia.OSLF.Syntax.PositionEnumeration
+public import Mettapedia.OSLF.Syntax.ContextualMetavariableAssignment
 
 /-!
 # Equations as a first-class component
@@ -29,6 +31,8 @@ failure is not universal: under the structural equations an author actually
 writes for a parallel operator -- associativity and commutativity -- occurrence
 counts are invariant, so for those theories the condition does descend.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

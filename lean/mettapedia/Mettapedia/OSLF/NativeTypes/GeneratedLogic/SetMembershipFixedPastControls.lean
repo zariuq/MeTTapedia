@@ -1,5 +1,47 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPastProofs
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastProofControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPastProofs
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastProofControls
+
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPastProofs
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPastProofs
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastProofControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastProofControls
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Termination
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Controls: past types with fixed-point bodies, as proof terms of the package
@@ -136,3 +178,5 @@ theorem fixed_refuted_controls :
 end Package
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings
+
+end

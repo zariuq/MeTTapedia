@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeResults
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardedScheduleProblem
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSurvivingProductions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNativeResults
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardedScheduleProblem
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSurvivingProductions
 
 /-!
 # Ordinary outputs retain independent creation-time instances
@@ -15,6 +17,8 @@ The ordinary-output theorem applies the existing conditional producer's
 row semantics to that comparison. The compiled firing and its world
 comparison are joined in `ContextualNativeProgramResult`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

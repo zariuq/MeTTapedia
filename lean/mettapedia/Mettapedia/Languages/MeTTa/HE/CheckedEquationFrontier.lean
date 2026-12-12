@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.EquationBatchAllocation
-import Mettapedia.Languages.MeTTa.HE.QueryBindingProjection
+module
+
+public import Mettapedia.Languages.MeTTa.HE.EquationBatchAllocation
+public import Mettapedia.Languages.MeTTa.HE.QueryBindingProjection
 
 /-!
 # Finite execution of an HE equation frontier
@@ -11,14 +13,17 @@ The allocation is a parameter so evaluating one fresh-name convention does not c
 independent frontier judgment or identify independent equality patterns.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.HE.CheckedEquationFrontier
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Spec.Eval.Steps
-open Spec.Bindings.ScopeObservation (LogicalMergeRel)
-open QueryBindingProjection.AliasReadout (unifyReadouts unifyReadouts_source covered_unifyReadouts_iff_source)
+open QueryBindingProjection.AliasReadout (unifyReadouts unifyReadouts_source covered_unifyReadouts_iff_source
+  unifyReadouts_nonVariable)
 open EquationBatchAllocation (Allocation protectedNames allocate instanceOf legal_instance)
 
 def candidate (query : Atom) (incoming : Bindings) (budget position : Nat)
@@ -45,7 +50,10 @@ theorem candidate_sound {space : Space} {live : List Atom} {query : Atom} {incom
       subst work
       apply EquationFreshening.row_miss_of_instance stored variant
       intro matched output possible
-      obtain ⟨entry, found⟩ := (covered_unifyReadouts_iff_source covered).mpr ⟨output, matched, possible⟩
+      obtain ⟨heOutput, heMerge⟩ :=
+        (Spec.Eval.Steps.HEMergeRel.exists_iff_logical matched incoming).mpr ⟨output, possible.2⟩
+      obtain ⟨entry, found⟩ :=
+        (covered_unifyReadouts_iff_source covered).mpr ⟨heOutput, matched, possible.1, heMerge⟩
       rw [read] at found
       cases found
     | cons first tail =>
@@ -54,7 +62,8 @@ theorem candidate_sound {space : Space} {live : List Atom} {query : Atom} {incom
       obtain rfl := (Option.some.inj accepted).symm
       have found : (bindings, table) ∈ unifyReadouts query pattern incoming budget := read ▸ (by simp)
       obtain ⟨matched, derivation, solutions, inhabited, _, _⟩ := unifyReadouts_source (.refl incoming) found
-      exact .hit position left right pattern body matched bindings variant derivation ⟨solutions, inhabited⟩
+      exact .hit position left right pattern body matched bindings variant derivation
+        ⟨⟨solutions, inhabited⟩, unifyReadouts_nonVariable found⟩
   · cases accepted
 
 /-- The form of a stored rule is checked before matching; unrelated atoms are not renumbered. -/

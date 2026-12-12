@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.MMLean4Bridge
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mettapedia.Languages.Metamath.MMLean4Bridge
+public import Mathlib.Data.Finset.Basic
+meta import Mettapedia.Tools.ExposedRepr
+import all Init.Data.String.Compare
+import all Init.Data.ByteArray.Lex
 
 /-!
 # Metamath's explicit substitution and distinct-variable discipline
@@ -12,6 +17,8 @@ its independence condition. The declarative control shows that this is a
 semantic constraint, not merely a parser convention.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.Metamath.CheckingDiscipline
@@ -21,7 +28,9 @@ open _root_.Metamath
 inductive Operation where
   | lookup | syntaxComparison | typecodeChecking | substitution
   | distinctVariableChecking | stackOperations | implicitNormalization
-deriving DecidableEq, Repr
+deriving DecidableEq
+
+derive_exposed_repr Operation
 
 abbrev Basis := Finset Operation
 

@@ -1,10 +1,18 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaMinimalControlReturn
-import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.QueryOpBridge
-import Mettapedia.Languages.MeTTa.HE.QueryBindingProjection
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
-import Mettapedia.Languages.MeTTa.HE.ScopedEquationQuery
-import Mettapedia.Languages.MeTTa.HE.LeaTTaQueryObservationalAnchor
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaMinimalControlReturn
+public import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.QueryOpBridge
+public import Mettapedia.Languages.MeTTa.HE.QueryBindingProjection
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.Completeness
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+public import Mettapedia.Languages.MeTTa.HE.ScopedEquationQuery
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaQueryObservationalAnchor
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaMinimalControlReturn
+import all MettaHyperonFull.Core.Substitution
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBridge
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaBindingTransport
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -1174,7 +1182,8 @@ theorem unifyCandidateBindings_sound
       (leaMatchAtoms_result_heImage (leaAtomHEImage_encodeModelAtom target)
         (leaAtomHEImage_encodeModelAtom pattern) matching) merging
   exact ⟨specOutput, ⟨specMatched, specMatch, specMerge.logicalMerge
-      ⟨_, Spec.Bindings.ScopeObservation.ModelTransport.specTypeBindingSatisfied_of_heBindingSatisfied specSatisfied⟩⟩,
+      ⟨_, Spec.Bindings.ScopeObservation.ModelTransport.specTypeBindingSatisfied_of_heBindingSatisfied specSatisfied⟩,
+      nonvariable⟩,
     ⟨⟨theory, nonvariable, runtime⟩, image⟩⟩
 
 /-- Every independent candidate has an actual surviving finite-scan endpoint
@@ -1308,7 +1317,8 @@ theorem unifyCandidateBindings_nonempty_iff_common_model
         incomingSatisfied paired.semantic.specAssignmentsNonVariable
     have candidate : Spec.Eval.Steps.UnifyCandidateRel target pattern specIncoming output :=
       ⟨matched, matching, merging.logicalMerge
-        ⟨_, Spec.Bindings.ScopeObservation.ModelTransport.specTypeBindingSatisfied_of_heBindingSatisfied outputSatisfied⟩⟩
+        ⟨_, Spec.Bindings.ScopeObservation.ModelTransport.specTypeBindingSatisfied_of_heBindingSatisfied outputSatisfied⟩,
+        nonvariable⟩
     obtain ⟨native, member, _⟩ := unifyCandidateBindings_complete paired candidate
     simp [empty] at member
 
@@ -1340,7 +1350,7 @@ theorem unifyOp_endpoint_sound
   obtain ⟨matched, matching, merging, noLoop⟩ := mem_unifyCandidateBindings_iff.mp member
   have ⟨_, _, logical⟩ := candidate
   obtain ⟨result, materialized⟩ :=
-    Spec.Type.Presentation.BindingTheory.BindingMaterializationRel.exists_of_satisfiable logical.2 yes
+    Spec.Type.Presentation.BindingTheory.BindingMaterializationRel.exists_of_satisfiable logical.model yes
   refine ⟨specOutput, result, .unifySuccess space target pattern yes no result specIncoming specOutput
     candidate (.historical _ _) materialized, materialized, outputPaired,
     unify_candidate_exact previous _ _ _ _ incoming matched output matching merging noLoop, ?_⟩
@@ -1548,7 +1558,7 @@ theorem unify_shared_variable_success
     [] matched output matching merging noLoop
   have ⟨_, _, logical⟩ := candidate
   obtain ⟨result, materialized⟩ :=
-    Spec.Type.Presentation.BindingTheory.BindingMaterializationRel.exists_of_satisfiable logical.2 yes
+    Spec.Type.Presentation.BindingTheory.BindingMaterializationRel.exists_of_satisfiable logical.model yes
   have source : Spec.Eval.Minimal.CoreStepRel space dispatch live
       (.expression [.symbol "unify", target, pattern, yes, .symbol "refused"])
       Bindings.empty (result, specOutput) (typing := typing) :=
@@ -1615,3 +1625,5 @@ theorem unify_fallback_alias_is_raw (previous : Stack) (yes : Atom) :
   · exact Metta.instantiate_singleton_val_var_of_not_mem _ _ (by simp [Atom.vars])
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaMinimalControlExecution
+
+end

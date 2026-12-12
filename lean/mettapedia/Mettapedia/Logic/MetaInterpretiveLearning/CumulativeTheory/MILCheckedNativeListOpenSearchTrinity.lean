@@ -1,5 +1,7 @@
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILCheckedNativeListPrograms
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTLedgerDependentFamily
+module
+
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILCheckedNativeListPrograms
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTLedgerDependentFamily
 
 /-!
 # The checked recursive List program in the exact-ledger trinity
@@ -11,6 +13,9 @@ empty premise context. It then obtains an exact-ledger displayed point and
 an OSLF closure-completion receipt without replacing the program by a more
 convenient proof. The malformed missing-tail program remains impossible.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
@@ -29,10 +34,10 @@ open Mettapedia.GSLT.LanguageDef.CertificateGSLT
 open Mettapedia.GSLT.LanguageDef.CertificateGSLT.OpenSearchMachine
 open MILCheckedNativeListPrograms
 
-private abbrev programGoal : Pattern :=
+abbrev programGoal : Pattern :=
   mapRel successor singletonSource singletonTarget
 
-private def programContext : ClassifyingContext learned.target := ⟨[]⟩
+def programContext : ClassifyingContext learned.target := ⟨[]⟩
 
 /-- Every checked raw recursive List program enters the exact displayed
 proof family with its very same checked certificate. -/

@@ -1,8 +1,10 @@
-import Mettapedia.Languages.HOLLight.CachedSourceProfileTransport
-import Mettapedia.Languages.HOLLight.RecursiveSpaceModelComparison
-import Mettapedia.Languages.HOLLight.BooleanDefinitionAlignment
-import Mettapedia.Logic.HOL.HOLLightBooleanConversions
-import Mettapedia.Logic.HOL.ConstructorInjectivity
+module
+
+public import Mettapedia.Languages.HOLLight.CachedSourceProfileTransport
+public import Mettapedia.Languages.HOLLight.RecursiveSpaceModelComparison
+public import Mettapedia.Languages.HOLLight.BooleanDefinitionAlignment
+public import Mettapedia.Logic.HOL.HOLLightBooleanConversions
+public import Mettapedia.Logic.HOL.ConstructorInjectivity
 
 /-!
 # Constructor injectivity through the shared source-profile transport
@@ -12,6 +14,9 @@ Both source conjunctions are converted by the retained selector proof before
 the result enters the native logical profile. Constructor laws remain actual
 source premises, rather than assumptions of the conversion itself.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

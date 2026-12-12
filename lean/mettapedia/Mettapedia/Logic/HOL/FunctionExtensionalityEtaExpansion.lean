@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ContextualTrinity
+module
+
+public import Mettapedia.Logic.HOL.ContextualTrinity
 
 /-!
 # Expanding the function-extensionality rule through eta
@@ -13,6 +15,8 @@ The recursive expansion replaces every direct funExt node by that recipe.
 Its rule-use observation reports primitive funExt occurrences, not semantic
 intensionality, proof identity, axiom-policy independence or execution cost.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

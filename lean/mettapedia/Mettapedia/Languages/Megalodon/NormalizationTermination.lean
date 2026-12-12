@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Megalodon.RetainedNormalization
-import Mettapedia.Logic.HOL.BetaEtaNormalization
-import Mettapedia.Languages.Megalodon.DeltaNormalInvariant
+module
+
+public import Mettapedia.Languages.Megalodon.RetainedNormalization
+public import Mettapedia.Logic.HOL.BetaEtaNormalization
+public import Mettapedia.Languages.Megalodon.DeltaNormalInvariant
 
 /-!
 # Termination of Megalodon's typed monomorphic normalization
@@ -15,6 +17,8 @@ algorithm. The full native pipeline has the same guarantee on a term with no
 expandable declaration in its support. Recursive definitions and prefix type
 computation remain separate boundaries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

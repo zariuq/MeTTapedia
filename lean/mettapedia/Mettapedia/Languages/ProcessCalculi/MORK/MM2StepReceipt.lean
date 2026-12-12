@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MatchingBatch
-import Mettapedia.Languages.ProcessCalculi.MORK.ProofRelevantGSLT
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MatchingBatch
+public import Mettapedia.Languages.ProcessCalculi.MORK.ProofRelevantGSLT
 
 /-!
 # Checking a supplied reflective MM2 firing receipt
@@ -26,6 +28,9 @@ invalidate a receipt while preserving all of its positive witnesses. Native
 byte order, compact-variable unification, output-local binders, foreign effects
 and unmodeled source/sink factories need their own source correspondence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

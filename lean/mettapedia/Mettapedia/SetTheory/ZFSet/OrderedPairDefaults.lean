@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.ZFSet.OrderedPair
+module
+
+public import Mettapedia.SetTheory.ZFSet.OrderedPair
 
 /-!
 # Total projection values outside the ordered-pair image
@@ -7,6 +9,8 @@ The component-collecting definitions return the empty set when no ordered
 pair has the supplied representation. The pair computation laws retain
 their usual values on the image.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.SetTheory.ZFSetOrderedPair
 universe u

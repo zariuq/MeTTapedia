@@ -7,6 +7,11 @@
 --   Tao/Kolmogorov (proper Value type), Buzzard/Voevodsky (no sorry).
 -- `eval` is partial (Lean can't prove termination through evalList HOF), but fully
 -- implemented — validated by #eval.
+module
+
+meta import MeTTailCore.Tools.EnumIndex
+meta import MeTTailCore.Tools.ReprMatchers
+@[expose] public section
 
 namespace MeTTailCore.EvalIR
 
@@ -19,7 +24,8 @@ inductive EvalValue where
   | int : Int → EvalValue
   | bool : Bool → EvalValue
   | str : String → EvalValue
-deriving Repr, DecidableEq, BEq, ReflBEq, LawfulBEq
+derive_repr_matchers _root_.MeTTailCore.EvalIR.EvalValue
+deriving instance @[expose] DecidableEq, @[expose] BEq, ReflBEq, LawfulBEq for _root_.MeTTailCore.EvalIR.EvalValue
 
 /-- Evaluator IR nodes. Supports the recursive evaluation fragment:
     integer/boolean/string literals, conditionals, scalar equality, arithmetic,
@@ -35,14 +41,15 @@ inductive EvalNode where
   | userCall : String → List EvalNode → EvalNode
   | strLit : String → EvalNode
   | eqStr : EvalNode → EvalNode → EvalNode
-deriving Repr, BEq
+derive_repr_matchers _root_.MeTTailCore.EvalIR.EvalNode
+deriving instance @[expose] BEq for _root_.MeTTailCore.EvalIR.EvalNode
 
 /-- A user-defined rule: head name, parameter names, body expression. -/
 structure EvalRule where
   head : String
   params : List String
   body : EvalNode
-deriving Repr
+derive_repr_matchers _root_.MeTTailCore.EvalIR.EvalRule
 
 -- ═══════════════════════════════════════════════════════════════════════════
 -- § Reference Evaluator
@@ -1226,7 +1233,9 @@ theorem trace_memo_sound (rules : List EvalRule) (node : EvalNode) (v : EvalValu
     Mirrors the Rust IntArithOp enum in MORK kernel/src/sinks.rs. -/
 inductive ArithOp where
   | add | sub | mul | eq
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.EvalIR.ArithOp
+derive_enum_index _root_.MeTTailCore.EvalIR.ArithOp
+deriving instance @[expose] BEq for _root_.MeTTailCore.EvalIR.ArithOp
 
 /-- Semantics of a single grounded arithmetic step.
     This is the specification of what IntArithSink computes. -/
@@ -1243,7 +1252,7 @@ structure GroundedStep where
   argA : Int
   argB : Int
   result : EvalValue := arithEval op argA argB
-deriving Repr
+derive_repr_matchers _root_.MeTTailCore.EvalIR.GroundedStep
 
 -- ═══════════════════════════════════════════════════════════════════════════
 -- § MM2 Request/Result/Join Protocol — Base Layer
@@ -1261,7 +1270,8 @@ inductive ReqId where
   | sub1 : ReqId → ReqId      -- right sub-request (second arg of binary op)
   | cond : ReqId → ReqId      -- condition sub-request (for ifCond)
   | arg : Nat → ReqId → ReqId -- argument sub-request (for userCall arg evaluation)
-deriving Repr, DecidableEq, BEq, ReflBEq, LawfulBEq
+derive_repr_matchers _root_.MeTTailCore.EvalIR.ReqId
+deriving instance @[expose] DecidableEq, @[expose] BEq, ReflBEq, LawfulBEq for _root_.MeTTailCore.EvalIR.ReqId
 
 /-- An MM2 fact in the request/result protocol.
     These are the atoms that live in MORK's PathMap during evaluation.
@@ -1274,7 +1284,8 @@ inductive MM2Fact where
   | waitUser : ReqId → String → Nat → MM2Fact  -- waiting for arg evaluation (head, argCount)
   | memo : String → List EvalValue → EvalValue → MM2Fact  -- cached result for (head, args) → value
   | memoPending : ReqId → String → List EvalValue → MM2Fact  -- awaiting result to cache
-deriving Repr, BEq
+derive_repr_matchers _root_.MeTTailCore.EvalIR.MM2Fact
+deriving instance @[expose] BEq for _root_.MeTTailCore.EvalIR.MM2Fact
 
 -- ── Base MORK Steps ──────────────────────────────────────────────────────
 -- Pure structural rewriting. Any MORK installation can execute these.
@@ -1300,7 +1311,7 @@ inductive BaseStep where
   | foldIfTrue : ReqId → EvalNode → EvalNode → BaseStep
   /-- Fold if-false: `(waitIf id t e)` + `(res (cond id) (bool false))` → `(req id e)` -/
   | foldIfFalse : ReqId → EvalNode → EvalNode → BaseStep
-deriving Repr
+derive_repr_matchers _root_.MeTTailCore.EvalIR.BaseStep
 
 /-- Facts consumed by a base step. -/
 def BaseStep.consumes : BaseStep → List MM2Fact
@@ -1335,7 +1346,7 @@ def BaseStep.produces : BaseStep → List MM2Fact
     Produces: `(res id (arithEval op a b))` -/
 inductive IntArithStep where
   | foldArith : ArithOp → ReqId → Int → Int → IntArithStep
-deriving Repr
+derive_repr_matchers _root_.MeTTailCore.EvalIR.IntArithStep
 
 /-- Facts consumed by an IntArithSink step. -/
 def IntArithStep.consumes : IntArithStep → List MM2Fact
@@ -1355,7 +1366,7 @@ def IntArithStep.producesAt : IntArithStep → List MM2Fact
 inductive ExtStep where
   | base : BaseStep → ExtStep
   | intArith : IntArithStep → ExtStep
-deriving Repr
+derive_repr_matchers _root_.MeTTailCore.EvalIR.ExtStep
 
 /-- Is this step purely base (no extension)? -/
 def ExtStep.isBase : ExtStep → Bool
@@ -1472,7 +1483,9 @@ theorem argsToValues?_sound {args : List EvalNode} {vs : List EvalValue}
 inductive HybridOwner where
   | scheduler
   | backend
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.EvalIR.HybridOwner
+derive_enum_index _root_.MeTTailCore.EvalIR.HybridOwner
+deriving instance @[expose] BEq for _root_.MeTTailCore.EvalIR.HybridOwner
 
 /-- Try memo hit: if args are all literals AND (memo HEAD ARGS RESULT) exists,
     produce result directly without body expansion. -/
@@ -1768,7 +1781,8 @@ inductive EvalParamPattern where
   | boolLit : Bool → EvalParamPattern
   | strLit : String → EvalParamPattern
   | var : String → EvalParamPattern
-deriving Repr, DecidableEq, BEq
+derive_repr_matchers _root_.MeTTailCore.EvalIR.EvalParamPattern
+deriving instance @[expose] DecidableEq, @[expose] BEq for _root_.MeTTailCore.EvalIR.EvalParamPattern
 
 /-- A front-end recursive clause before compilation into core `EvalRule`. -/
 structure EvalClause where
@@ -1776,7 +1790,7 @@ structure EvalClause where
   patterns : List EvalParamPattern
   guard? : Option EvalNode := none
   body : EvalNode
-deriving Repr
+derive_repr_matchers _root_.MeTTailCore.EvalIR.EvalClause
 
 /-- Sentinel node for "no clause matched". Since no rule is defined for this
     head, evaluation fails cleanly with `none`. -/

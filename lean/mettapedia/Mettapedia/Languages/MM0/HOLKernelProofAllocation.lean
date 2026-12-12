@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.HOLKernelSignature
-import Mettapedia.Languages.MM0.Kernel.ContextExtension
-import Mettapedia.Logic.HOL.ProofSyntaxBindingDepth
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelSignature
+public import Mettapedia.Languages.MM0.Kernel.ContextExtension
+public import Mettapedia.Logic.HOL.ProofSyntaxBindingDepth
 
 /-!
 # Finite native allocation for a retained HOL proof
@@ -13,6 +15,8 @@ the declared native object sort; existing context positions are unchanged.
 The construction proves slot availability and separation. It supplies no
 recursive proof compiler or bound on the execution cost of native checking.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MM0.HOLKernelProofAllocation

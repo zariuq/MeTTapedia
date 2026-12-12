@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ContextSubstitution
-import Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted
+module
+
+public import Mettapedia.GSLT.LanguageDef.ContextSubstitution
+public import Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted
 
 /-!
 # Binder-context support for open structural parameters
@@ -16,6 +18,8 @@ second typing judgment.  A support assignment chooses one suffix of the
 bound context for each free variable; structural substitution then weakens
 the chosen filling by exactly the remaining prefix.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -1816,11 +1820,9 @@ private theorem matchesParameterRepresentation_substituteSupportedAt
   | abstractionNamed binderName bodyName type =>
       cases pattern <;>
         simp [MatchesParameterRepresentation, ContextSupport.substituteAt]
-      case lambda binder body => cases binder <;> simp
   | multiAbstractionNamed binderNames bodyName type =>
       cases pattern <;>
         simp [MatchesParameterRepresentation, ContextSupport.substituteAt]
-      case multiLambda arity binders body => cases binders <;> simp
 
 /-- Reflective supported substitution preserves the concrete binder
 representation selected by an authored constructor parameter. -/
@@ -1838,12 +1840,10 @@ theorem MatchesParameterRepresentation.substituteReflectiveAt
       cases pattern <;>
         simp [MatchesParameterRepresentation,
           ReflectiveContextSupport.substituteAt]
-      case lambda binder body => cases binder <;> simp
   | multiAbstractionNamed binderNames bodyName type =>
       cases pattern <;>
         simp [MatchesParameterRepresentation,
           ReflectiveContextSupport.substituteAt]
-      case multiLambda arity binders body => cases binders <;> simp
 
 mutual
   /-- Reflective support substitution preserves typing while retaining the

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCollectionInputTransport
-import Mettapedia.OSLF.MeTTaIL.CanonicalFiring
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseCollectionInputTransport
+public import Mettapedia.OSLF.MeTTaIL.CanonicalFiring
 
 /-!
 # Source firing transport for canonical provider queries
@@ -9,6 +11,9 @@ provider rows. It retains output captures, provider occurrences and complete
 histories while the recursive matcher reconstructs an ordinary presentation.
 Whole-variable input guards remain a specialization.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

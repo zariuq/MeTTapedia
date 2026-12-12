@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Step.Seeker
-import Mathlib.Order.Interval.Finset.Nat
+module
+
+public import Mettapedia.Machines.Step.Seeker
+public import Mathlib.Order.Interval.Finset.Nat
 
 /-!
 # The residual reader: a key and an entry stamp
@@ -55,6 +57,8 @@ The store-level reader in row order (`Cursor.StampedSnapshots`) is the case
 where the key is the slot number.  This file does not restate it; it gives the
 same law over any ordered key, which is what a keyed or priority reader needs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

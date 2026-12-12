@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.RhoScopedScopeDecomposition
-import Mettapedia.Algebra.NameSupportedDecomposition
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedScopeDecomposition
+public import Mettapedia.Algebra.NameSupportedDecomposition
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context
 
 /-!
 # Actual channel supports and the detection condition for scoped decomposition
@@ -11,6 +13,9 @@ component separation when the left scope detects every admitted component
 by a channel. Faithful quotation readback then earns unique quoted halves.
 All statements use the original equation quotient in arbitrary source contexts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

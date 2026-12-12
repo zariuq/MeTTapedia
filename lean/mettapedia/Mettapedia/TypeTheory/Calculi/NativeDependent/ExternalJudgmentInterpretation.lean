@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalPairContextInterpretation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalJudgments
-import Mettapedia.TypeTheory.ContextualPiEta
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalPairContextInterpretation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalJudgments
+public import Mettapedia.TypeTheory.ContextualPiEta
 
 /-!
 # Concrete semantic judgments for the external presentation
@@ -10,6 +12,9 @@ type, term or substitution. Equations require both independently evaluated
 sides to yield the same actual model datum. Primitive declaration agreement
 is local to its parameter header and result; source soundness is not a field.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

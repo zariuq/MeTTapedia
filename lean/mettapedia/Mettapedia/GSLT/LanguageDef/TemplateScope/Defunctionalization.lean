@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Dropping
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Dropping
 
 /-!
 # Template scope, naming part 2: defunctionalization
@@ -66,6 +68,8 @@ activation renames sealed code, on either side.  `defun_needs_sealed` shows the
 condition is needed: an inner lambda whose sealed code names the outer lambda's
 own name is renamed per call in the source and not in the machine.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope
 

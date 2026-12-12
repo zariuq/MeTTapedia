@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRReceiptCanonical
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureProvider
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRReceiptCanonical
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureProvider
 
 /-! Every reachable closure snapshot has the canonical encoder's physical
 representation. Decoding that actual snapshot therefore yields an aligned
 source fact list, rather than an assumed representation witness. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

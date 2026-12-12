@@ -20,8 +20,13 @@ This module investigates the formal expressiveness of OpenPsi and MicroPsi:
 - Russell, "Human Compatible" (value alignment in AI)
 -/
 
-import Mettapedia.CognitiveArchitecture.Bridges.OpenPsiMicroPsiBridge
-import Mathlib.Data.Real.Basic
+module
+
+public import Mettapedia.CognitiveArchitecture.Bridges.OpenPsiMicroPsiBridge
+public import Mathlib.Data.Real.Basic
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Bridges.Expressiveness
 

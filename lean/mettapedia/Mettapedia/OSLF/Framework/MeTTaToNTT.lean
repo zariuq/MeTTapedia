@@ -1,9 +1,11 @@
-import Mettapedia.OSLF.Framework.MeTTaFullInstance
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.Framework.EvidenceSemantics
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
-import Mettapedia.PLN.Bridges.CategoryTheory.EvidenceFibration
-import Mettapedia.CategoryTheory.PLNInstance
+module
+
+public import Mettapedia.OSLF.Framework.MeTTaFullInstance
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.Framework.EvidenceSemantics
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
+public import Mettapedia.PLN.Bridges.CategoryTheory.EvidenceFibration
+public import Mettapedia.CategoryTheory.PLNInstance
 
 /-!
 # MeTTaFullLegacy OSLF -> NTT Bridge
@@ -11,6 +13,9 @@ import Mettapedia.CategoryTheory.PLNInstance
 This module provides the direct evidence-to-NTT bridge for the MeTTaFullLegacy OSLF
 instance, parallel to the GF `OSLFToNTT` composition layer.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.MeTTaToNTT
 

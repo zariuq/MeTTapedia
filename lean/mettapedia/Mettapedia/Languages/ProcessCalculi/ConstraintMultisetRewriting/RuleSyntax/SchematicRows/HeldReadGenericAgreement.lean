@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadGenericProtocol
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.LiveObservations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.HeldReadGenericProtocol
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.LiveObservations
 
 /-!
 # The direct and held read return the same complete public live view
@@ -9,6 +11,8 @@ Its knowledge, public identities and all live raw row labels agree with the
 direct result. This includes schema code and variable sharing, not just one
 selected answer. Dead temporary label slots are deliberately not observed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

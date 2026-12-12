@@ -1,5 +1,7 @@
-import Mettapedia.Machines.RevisionedQueryFacts
-import Mathlib.Data.Finset.Card
+module
+
+public import Mettapedia.Machines.RevisionedQueryFacts
+public import Mathlib.Data.Finset.Card
 
 /-!
 # Exact service-computation count for a revision-scoped query history
@@ -10,6 +12,8 @@ service computation. The count says nothing about key acquisition, lookup,
 allocation or the internal cost of the service. Repeated occurrences and
 their answers are still present in the history.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

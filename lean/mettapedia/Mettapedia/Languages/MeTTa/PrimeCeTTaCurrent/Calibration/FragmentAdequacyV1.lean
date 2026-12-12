@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCeTTaCurrent.Calibration.PackageIdentityV1
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCeTTaCurrent.Calibration.PackageIdentityV1
+public meta import Mettapedia.Languages.MeTTa.PrimeCeTTaCurrent.Calibration.PackageIdentityV1
+public import Mathlib.Tactic
 
 /-!
 # CeTTa V1 calibration: bounded MeTTa-fragment adequacy
@@ -15,6 +18,9 @@ fragment.  The generic checker permits unclassified ground metavariable
 payloads, so it would be false to claim that every pattern it accepts is a
 typed MeTTa value.  No parser or syntax table participates in proof checking.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -153,12 +159,12 @@ inductive SourceDecl where
   | closure (declaration : ClosureDecl)
 deriving Repr, DecidableEq
 
-private def app (head : String) (arguments : List Pattern := []) : Pattern :=
+def app (head : String) (arguments : List Pattern := []) : Pattern :=
   .apply head arguments
 
-private def pvar (name : String) : Pattern := .fvar name
+def pvar (name : String) : Pattern := .fvar name
 
-private def schema (id : String) (metavariables : List (String × Nat))
+def schema (id : String) (metavariables : List (String × Nat))
     (premises : List Pattern) (conclusion : Pattern) : RuleSchema :=
   { id := ⟨id⟩, metavariables, premises, conclusion }
 
@@ -238,14 +244,14 @@ def canonicalSource : List SourceDecl :=
 
 def canonicalRules : List RuleSchema := compileSource canonicalSource
 
-private def dataConstructor (label : String) (arity : Nat) : GrammarRule :=
+def dataConstructor (label : String) (arity : Nat) : GrammarRule :=
   { label
     category := calibrationCacheProfile.dataSort
     params := (List.range arity).map fun index =>
       .simple ("argument" ++ toString index) (.base calibrationCacheProfile.dataSort)
     syntaxPattern := [] }
 
-private def cacheLanguage : LanguageDef :=
+def cacheLanguage : LanguageDef :=
   { name := calibrationCacheProfile.cacheName
     types := [TypeDecl.plain calibrationCacheProfile.dataSort]
     terms := [dataConstructor "wex.add" 2,
@@ -260,7 +266,7 @@ private def cacheLanguage : LanguageDef :=
     equations := []
     rewrites := [] }
 
-private def cacheCalculus :
+def cacheCalculus :
     Mettapedia.GSLT.LanguageDef.InferenceExtension.ProofCalculus :=
   { judgments := [
       { head := "wex1.Evals", arity := 2 },
@@ -566,7 +572,7 @@ theorem checkRaw_pattern_sound {goal : Pattern} {proof : RawProof}
   exact derivation.sound_of_ruleApplications PatternMeaning
     rule_application_sound
 
-private def ruleInstance (id : String) (arguments : List Pattern := []) :
+def ruleInstance (id : String) (arguments : List Pattern := []) :
     RuleInstance :=
   { ruleId := ⟨id⟩, arguments }
 

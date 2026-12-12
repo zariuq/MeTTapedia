@@ -1,6 +1,36 @@
-import Mettapedia.Languages.MeTTa.HE.TypedApplyMachine
-import Mettapedia.Languages.MeTTa.HE.EvalSpec
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceExecution
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypedApplyMachine
+public import Mettapedia.Languages.MeTTa.HE.EvalSpec
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceExecution
+
+public meta import Mettapedia.Languages.MeTTa.HE.TypedApplyMachine
+import all Mettapedia.Languages.MeTTa.HE.TypedApplyMachine
+public meta import Mettapedia.Languages.MeTTa.HE.EvalSpec
+import all Mettapedia.Languages.MeTTa.HE.EvalSpec
+public meta import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceExecution
+import all Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceExecution
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Per-position execution evidence and admitted sequential arguments
@@ -216,3 +246,5 @@ theorem empty_chain_cannot_change_record (space : Space) (fuel : Nat)
 
 end TypedApplySourceControls
 end Mettapedia.Languages.MeTTa.HE
+
+end

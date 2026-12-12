@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.WideMix
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.WideMix
 
 /-!
 # The glb join under a permutation
@@ -14,6 +16,9 @@ position kept is exact for every value (`pruned_all`), and the equation then rea
   answer's unknown, its domains equal to or above the binders', is replaced by its β-contracted instance.
 * **The permutation** (`permuteUpdate`): exact, and it does not raise the weight (`weight_permute_le`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

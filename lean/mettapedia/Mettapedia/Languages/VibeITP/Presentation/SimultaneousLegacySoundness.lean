@@ -1,5 +1,7 @@
-import Mettapedia.Languages.VibeITP.Presentation.SimultaneousMeaning
-import Mettapedia.Languages.VibeITP.Presentation.Soundness
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SimultaneousMeaning
+public import Mettapedia.Languages.VibeITP.Presentation.Soundness
 
 /-!
 # Legacy rules under the v2 theorem meaning
@@ -9,6 +11,9 @@ heads. Only modus ponens and single instantiation consume theorem premises;
 their existing syntax inversions now use the v2 closure laws. No legacy rule,
 meaning, validated package, or portable artifact is modified.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.VibeITP.Presentation.SimultaneousPresentation

@@ -1,6 +1,8 @@
-import Mettapedia.Logic.WorldModel.OpenEndedAlgorithmic
-import Mettapedia.UniversalAI.IncrementalCompressionBridge
-import Mettapedia.UniversalAI.OptimalityBoundary
+module
+
+public import Mettapedia.Logic.WorldModel.OpenEndedAlgorithmic
+public import Mettapedia.UniversalAI.IncrementalCompressionBridge
+public import Mettapedia.UniversalAI.OptimalityBoundary
 
 /-!
 # Open-ended compression as stagewise Solomonoff evidence
@@ -20,6 +22,8 @@ itself provide an extractor or a strict description-length improvement.  Nor
 does stagewise predictive evidence select a unique optimal policy: the finite
 optimality boundary remains in force.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.OpenEndedCompressionBridge
 

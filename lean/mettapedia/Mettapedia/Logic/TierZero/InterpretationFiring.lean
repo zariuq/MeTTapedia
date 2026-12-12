@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.PresentationPushout
-import Mettapedia.Logic.TierZero.ScopedTransform
+module
+
+public import Mettapedia.Logic.TierZero.PresentationPushout
+public import Mettapedia.Logic.TierZero.ScopedTransform
 
 /-! # Publishing an interpreted judgment by Transform
 
@@ -8,6 +10,8 @@ occurrence in the target space. Meaning is supplied by implementation of each
 source primitive in the target calculus. The two-stage route has exactly one
 additional intermediate occurrence when compared at the level of label bags.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.InterpretationFiring

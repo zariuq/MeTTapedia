@@ -1,7 +1,9 @@
-import Mettapedia.Machines.TIsa.X86DwordShift
-import Mettapedia.Machines.TIsa.X86Normalize32
-import Mettapedia.Machines.TIsa.X86WordPrimitive
-import Mettapedia.Machines.TIsa.X86Conditional
+module
+
+public import Mettapedia.Machines.TIsa.X86DwordShift
+public import Mettapedia.Machines.TIsa.X86Normalize32
+public import Mettapedia.Machines.TIsa.X86WordPrimitive
+public import Mettapedia.Machines.TIsa.X86Conditional
 
 /-!
 # Typed narrow shift templates over existing t-ISA resource recipes
@@ -10,6 +12,9 @@ The emitted template copies only distinct source/destination registers,
 performs a dword shift, then normalizes the returned carrier. Its source
 meaning is the existing ScalarInstructions recipe, including count admission.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86TypedShiftBlock

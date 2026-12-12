@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Erlang.MachineDenotation
+module
+
+public import Mettapedia.Languages.Erlang.MachineDenotation
 
 /-!
 # The machine's utility judgments
@@ -8,6 +10,9 @@ dispatch group whose first match computes the function of `Machine.lean` or `Syn
 (`…_dispatches`), whose arms are sound in the value view (`…_sound`), and whose lowered rules make every closed step
 relation answer it (`…_complete`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.Compilation.Hosting.Limits.Decision
-import Mettapedia.GSLT.Compilation.Hosting.LimitsControls
-import Mettapedia.GSLT.Compilation.Hosting.Limits.Undecidable
-import Mettapedia.GSLT.Compilation.Hosting.Limits.FlatRootControl
-import Mettapedia.GSLT.Compilation.Hosting.Limits.Uniformity
-import Mettapedia.GSLT.Compilation.Hosting.Limits.MayGrade
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Limits.Decision
+public import Mettapedia.GSLT.Compilation.Hosting.LimitsControls
+public import Mettapedia.GSLT.Compilation.Hosting.Limits.Undecidable
+public import Mettapedia.GSLT.Compilation.Hosting.Limits.FlatRootControl
+public import Mettapedia.GSLT.Compilation.Hosting.Limits.Uniformity
+public import Mettapedia.GSLT.Compilation.Hosting.Limits.MayGrade
 
 /-!
 # The limits of structural hosting
@@ -36,6 +38,9 @@ import Mettapedia.GSLT.Compilation.Hosting.Limits.MayGrade
   the hosting theory's terms (`separation`, `separationRho`, `separationBag`, `characteristic`); composability for the
   soup, bag and restriction hostings (`rho`, `bag`, `restriction`, `occurrencesApart`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

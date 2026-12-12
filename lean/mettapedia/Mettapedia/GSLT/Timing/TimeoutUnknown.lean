@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Timing.ClockModels
-import Mettapedia.GSLT.Coordination.Deduplication
-import Mettapedia.Logic.EvidenceKinds.Verdicts
+module
+
+public import Mettapedia.GSLT.Timing.ClockModels
+public import Mettapedia.GSLT.Coordination.Deduplication
+public import Mettapedia.Logic.EvidenceKinds.Verdicts
 
 /-!
 # A timeout yields "unknown": never failure, never a blind rerun
@@ -52,6 +54,8 @@ This connects the deadline arm of a timed `await` (`TimedAwait`) to the durable-
 rule: the timed-out continuation resumes with "unknown", and only the key at the effect's
 boundary makes a retry safe.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dedukti.PureTypeSystem
+module
+
+public import Mettapedia.GSLT.Dedukti.PureTypeSystem
 
 /-!
 # A sound type inference procedure for sorted pure type systems
@@ -20,6 +22,8 @@ an exhausted budget makes the procedure abstain, never accept.
 The procedure is computable and reduces in the kernel, so a derivation of a
 concrete judgment can be obtained by evaluating it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

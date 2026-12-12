@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotientFrame
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotientFrame
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflQuotientFrame
+import all Mathlib.Data.Multiset.Defs
 /-!
 # The pattern frame modulo the bag laws of quoted processes
 
@@ -32,6 +35,9 @@ clearing), as in the finite hosting.
   the spine is not (`spine_as_written`), nor the process of a reflection, which steps rather than being quoted
   (`reflected_process_as_written`); `QX` relates both (`spine_related_at_bag_frame`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -218,12 +224,12 @@ theorem nameCanon_apply (c : String) (args : List Pattern) :
 
 theorem nameCanon_quote {c : String} (quoting : IsQuote c) (p : Pattern) :
     nameCanon (.apply c [p]) = .apply c [bagCanon p] := by
-  rw [nameCanon_apply, if_pos ⟨quoting, rfl⟩]
+  rw [nameCanon_apply, ite_eq_left ⟨quoting, rfl⟩]
   rfl
 
 theorem nameCanon_apply_of_not_quote {c : String} (other : ¬ IsQuote c) (args : List Pattern) :
     nameCanon (.apply c args) = .apply c (args.map nameCanon) := by
-  rw [nameCanon_apply, if_neg fun h => other h.1]
+  rw [nameCanon_apply, ite_eq_right fun h => other h.1]
 
 theorem nameCanon_collection (ct : CollType) (elems : List Pattern) (rest : Option String) :
     nameCanon (.collection ct elems rest) = .collection ct (elems.map nameCanon) rest := by
@@ -238,9 +244,9 @@ theorem nameCanon_nameRewrite {p q : Pattern} (h : NameRewrite p q) : nameCanon 
       have lengths : (IsQuote c ∧ (pre ++ a :: post).length = 1) ↔ (IsQuote c ∧ (pre ++ b :: post).length = 1) := by
         simp
       by_cases quoteOne : IsQuote c ∧ (pre ++ a :: post).length = 1
-      · rw [if_pos quoteOne, if_pos (lengths.mp quoteOne)]
+      · rw [ite_eq_left quoteOne, ite_eq_left (lengths.mp quoteOne)]
         simp only [List.map_append, List.map_cons, bagCanon_eq_of_bagLaws (bagLaws_of_nameRewrite r)]
-      · rw [if_neg quoteOne, if_neg fun h => quoteOne (lengths.mpr h)]
+      · rw [ite_eq_right quoteOne, ite_eq_right fun h => quoteOne (lengths.mpr h)]
         simp only [List.map_append, List.map_cons, ih]
   | lambda nm _ ih => simp only [nameCanon, ih]
   | multiLambda n nms _ ih => simp only [nameCanon, ih]

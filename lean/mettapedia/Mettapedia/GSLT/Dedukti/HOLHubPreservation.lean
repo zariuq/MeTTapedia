@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dedukti.HOLHubAdequacyForall
-import Mettapedia.GSLT.Dedukti.TypePreservation
+module
+
+public import Mettapedia.GSLT.Dedukti.HOLHubAdequacyForall
+public import Mettapedia.GSLT.Dedukti.TypePreservation
 
 /-!
 # Type preservation in the typed STTfa hub
@@ -32,6 +34,9 @@ In the earlier typed hub, which declared `eps` and nothing else of the theory
 file, `eta bool` is a type whose one-step reduct has no type
 (`formerHub_not_typePreserving`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

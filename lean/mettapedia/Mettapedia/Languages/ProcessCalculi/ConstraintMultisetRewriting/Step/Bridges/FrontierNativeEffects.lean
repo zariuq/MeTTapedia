@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierNative
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierNativeCoreEffects
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierNative
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierNativeCoreEffects
 
 /-!
 # Actual rule-step runs behind a native frontier expansion
@@ -13,6 +15,9 @@ The independent frontier frame law carries arbitrary other leaves unchanged.
 It adds no consistency premise on their knowledge. Shared-store interaction
 is not represented by this independent-leaf composition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

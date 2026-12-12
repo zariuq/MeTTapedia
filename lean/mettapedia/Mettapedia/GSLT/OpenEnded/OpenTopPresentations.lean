@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.OpenEnded.CarrierBubbles
-import Mathlib.Order.FixedPoints
-import Mathlib.Data.Fintype.Pigeonhole
-import Mathlib.Data.Set.Finite.Lattice
+module
+
+public import Mettapedia.GSLT.OpenEnded.CarrierBubbles
+public import Mathlib.Order.FixedPoints
+public import Mathlib.Data.Fintype.Pigeonhole
+public import Mathlib.Data.Set.Finite.Lattice
 
 /-!
 # Finite presentations of infinite least computation bubbles
@@ -29,6 +31,8 @@ So whether an infinite least bubble has a finite-state presentation is a
 property of the calculus, while its inductive and coinductive presentations
 always exist.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

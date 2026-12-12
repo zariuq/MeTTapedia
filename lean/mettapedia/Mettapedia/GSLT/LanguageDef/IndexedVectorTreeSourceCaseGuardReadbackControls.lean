@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseGuardReadback
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseGuardReadback
+-- kernel decide on the annotated context compares constant names (Lean.Name.beq) and reaches Nat.land
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Prelude
 
 /-!
 # Source case-guard readback at a permuted symbolic environment
@@ -9,6 +14,8 @@ wrapped case functions. The exact source guards still read back to the
 declared products. Requests dropping the method's All argument or changing
 the result-evidence carrier are refused by the actual complete-context reader.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -21,8 +28,9 @@ open Native
 abbrev context : Ctx Base :=
   [E ⇒ .prop,E ⇒ .prop,Source.motiveCarrier,E ⇒ E,N ⇒ V ⇒ E,Source.solvedCaseCarrier,Source.branchCaseCarrier]
 
-private def variableAt (type : Ty Base) (position : Fin context.length)
+protected def variableAt (type : Ty Base) (position : Fin context.length)
     (same : context.get position = type) : Var context type := same ▸ Var.ofFin context position
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseGuardReadbackControls (variableAt)
 
 def answer : Term Const context (E ⇒ .prop) := .var (variableAt _ ⟨0,by decide +kernel⟩ (by decide +kernel))
 def family : Term Const context (E ⇒ .prop) := .var (variableAt _ ⟨1,by decide +kernel⟩ (by decide +kernel))

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateArgumentFraming
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateArgumentFraming
 
 /-!
 # Chronological traversal of the original shared certificate
@@ -8,6 +10,9 @@ by the final open proof. It retains all submitted rows, including unused rows,
 and preserves their physical order and repeated payloads. A separate source
 checker still decides rule, goal, argument and reference admission.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.DependentProductRestrictionCoverage
-import Mettapedia.TypeTheory.DependentProductNativeComparison
-import Mettapedia.GSLT.Topos.ClassifierRestriction
-import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
-import Mathlib.Logic.Equiv.Bool
+module
+
+public import Mettapedia.TypeTheory.DependentProductRestrictionCoverage
+public import Mettapedia.TypeTheory.DependentProductNativeComparison
+public import Mettapedia.GSLT.Topos.ClassifierRestriction
+public import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
+public import Mathlib.Logic.Equiv.Bool
 
 /-!
 # Evidence-sensitive controls for change of theory
@@ -12,6 +14,8 @@ dependent functions then restrict to the same function. Classifier values
 also collapse. Equivalences of theories give the positive product and
 classifier comparisons through the independently constructed canonical maps.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

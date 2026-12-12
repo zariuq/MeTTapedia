@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec
-import Mettapedia.OSLF.MeTTaIL.ScopedStepPremise
-import Mettapedia.GSLT.Compilation.Uniform.ScopeClauses
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec
+public import Mettapedia.OSLF.MeTTaIL.ScopedStepPremise
+public import Mettapedia.GSLT.Compilation.Uniform.ScopeClauses
 
 /-!
 # Instantiating an unknown that has a scope is clause substitution
@@ -31,6 +33,9 @@ The existing results used: `ContextSubstitution.substitute_lift_single` (one ind
 `eraseBinderMetadata_substitute`, and the two clause theorems. `CaptureBindingSpec.instantiateValue?_captureSpine` is
 the case where every argument is a binder of the capture; here the arguments are arbitrary terms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

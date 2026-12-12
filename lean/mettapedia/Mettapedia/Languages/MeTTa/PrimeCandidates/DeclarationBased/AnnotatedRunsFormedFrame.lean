@@ -1,5 +1,15 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AnnotatedRunsFormedProjection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunBranchCollection
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AnnotatedRunsFormedProjection
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AnnotatedRunsFormedProjection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunBranchCollection
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunBranchCollection
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Data.Multiset.Defs
+@[expose] public section
 
 /-!
 # The certified computation beside a client: the frame law through the partial tensor
@@ -583,3 +593,5 @@ theorem row_refused : ¬ rowFiring.Valid action rowLabel finalWithRow := by
 
 end FrameControls
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsFormed
+
+end

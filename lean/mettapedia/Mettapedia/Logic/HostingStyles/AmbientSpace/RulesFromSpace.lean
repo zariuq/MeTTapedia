@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.AmbientSpace.Hosting
+module
+
+public import Mettapedia.Logic.HostingStyles.AmbientSpace.Hosting
 
 /-!
 # What the family assumes of its evaluators: the rules come from the space
@@ -29,6 +31,9 @@ with nothing.**
 So what separates the two families is the property, and neither hosting nor
 the static equivalence (`rulesFromSpace_separates`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

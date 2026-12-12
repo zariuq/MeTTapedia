@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeSyntax
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Step
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeSyntax
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Step
 
 /-!
 # Raw configuration decoding
@@ -8,6 +10,9 @@ The executable runtime presents configurations as occurrence-bearing lists.
 Decoding forgets occurrence order while retaining multiplicity in the typed
 cost configuration.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

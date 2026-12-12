@@ -1,8 +1,12 @@
-import Mettapedia.Algorithms.ExhaustiveSearch
+module
+
+public import Mettapedia.Algorithms.ExhaustiveSearch
 
 /-! Independent checked choices at ordered input occurrences. An empty
 local cover leaves no complete vector; a declined input does not certify
 an empty cover. Repeated inputs still give separate coordinates. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

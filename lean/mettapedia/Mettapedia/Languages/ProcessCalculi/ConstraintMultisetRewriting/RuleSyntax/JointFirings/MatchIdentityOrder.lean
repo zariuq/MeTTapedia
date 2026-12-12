@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.MatchIdentity
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Independent
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.MatchIdentity
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Independent
 
 /-!
 # CMR completeness and uniqueness survive member enumeration order
@@ -8,6 +10,8 @@ Profile: one occurrence-bag store, ambient rules, finite own-information
 bags with guards after tells. An explicit match identity and region remain
 parameters. This is not a law about chronological effect observers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

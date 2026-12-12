@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.LawRenaming
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.LawRenaming
 
 /-!
 # Renaming bound names: an instance, and the control
@@ -12,6 +14,8 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLan
   `(= (f $x $x) $x)`, under which `(f 1 2)` is unmatched: the bag is `{(f 1 2)}` (`merged_example`).
   The law needs the inverse.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

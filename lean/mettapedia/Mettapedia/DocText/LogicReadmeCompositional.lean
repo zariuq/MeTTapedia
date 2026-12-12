@@ -1,8 +1,18 @@
-import Mettapedia.Languages.GF.HandCrafted.English.Examples
-import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-import Mettapedia.DocText.ReadmeGFHelpers
-import Mettapedia.DocText.ReadmeTree
-import Mettapedia.DocText.ReadmeStructuredParse
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.English.Examples
+public meta import Mettapedia.Languages.GF.HandCrafted.English.Examples
+public import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
+public meta import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
+public import Mettapedia.DocText.ReadmeGFHelpers
+public meta import Mettapedia.DocText.ReadmeGFHelpers
+public import Mettapedia.DocText.ReadmeTree
+public meta import Mettapedia.DocText.ReadmeTree
+public import Mettapedia.DocText.ReadmeStructuredParse
+public meta import Mettapedia.DocText.ReadmeStructuredParse
+
+
+@[expose] public section
 
 namespace Mettapedia.DocText.LogicReadmeCompositional
 
@@ -12,32 +22,32 @@ open Mettapedia.Languages.GF.HandCrafted.English.Verbs
 open Mettapedia.Languages.GF.HandCrafted.English.Adjectives
 open Mettapedia.Languages.GF.HandCrafted.English.Syntax
 open Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-open Mettapedia.DocText.ReadmeGFHelpers
+open Mettapedia.DocText.ReadmeGFHelpers hiding ensurePeriod
 open Mettapedia.DocText.ReadmeTree
 open Mettapedia.DocText.ReadmeStructuredParse
 
-private def module_N := regN "module"
+def module_N := regN "module"
 private def network_N := regN "network"
 private def bridge_N := regN "bridge"
-private def tree_N := regN "tree"
-private def regression_N := regN "regression"
-private def theorem_N := regN "theorem"
-private def proof_N := regN "proof"
-private def overview_N := regN "overview"
-private def thesis_N := regN "thesis"
-private def subdirectory_N := regN "subdirectory"
+def tree_N := regN "tree"
+def regression_N := regN "regression"
+def theorem_N := regN "theorem"
+def proof_N := regN "proof"
+def overview_N := regN "overview"
+def thesis_N := regN "thesis"
+def subdirectory_N := regN "subdirectory"
 private def package_N := regN "package"
 private def family_N := regN "family"
-private def index_N := regN "index"
-private def graph_N := regN "graph"
-private def insight_N := regN "insight"
-private def fix_N := regN "fix"
-private def build_N := regN "build"
-private def reference_N := regN "reference"
+def index_N := regN "index"
+def graph_N := regN "graph"
+def insight_N := regN "insight"
+def fix_N := regN "fix"
+def build_N := regN "build"
+def reference_N := regN "reference"
 private def section_N := regN "section"
 private def command_N := regN "command"
-private def canary_N := regN "canary"
-private def purpose_N := regN "purpose"
+def canary_N := regN "canary"
+def purpose_N := regN "purpose"
 
 inductive LogicClaim where
   | moduleFormalizesPlnAndBridges
@@ -252,49 +262,49 @@ inductive LogicHeading where
   | references
   deriving Repr, DecidableEq, BEq
 
-private def headingNP (cn : EnglishCN) : String :=
+protected def headingNP (cn : EnglishCN) : String :=
   capitalizeFirst <| (linMassNP cn).s (.NCase .Nom)
 
-private def headingPlNP (cn : EnglishCN) : String :=
+protected def headingPlNP (cn : EnglishCN) : String :=
   capitalizeFirst <| (linMassPluralNP cn).s (.NCase .Nom)
 
 def renderLogicHeading : LogicHeading → String
   | .title =>
-      headingNP (linAdjCN (linPositA (regA "Mettapedia")) (linAdjCN (linPositA (regA "logic")) (linUseN module_N)))
+      LogicReadmeCompositional.headingNP (linAdjCN (linPositA (regA "Mettapedia")) (linAdjCN (linPositA (regA "logic")) (linUseN module_N)))
   | .moduleOverview =>
-      headingNP (linUseN overview_N)
+      LogicReadmeCompositional.headingNP (linUseN overview_N)
   | .semanticsDecisionTree =>
-      headingNP (linAdjCN (linPositA (regA "semantics")) (linUseN tree_N))
+      LogicReadmeCompositional.headingNP (linAdjCN (linPositA (regA "semantics")) (linUseN tree_N))
   | .quantifierRegression =>
-      headingNP (linAdjCN (linPositA (regA "quantifier")) (linUseN regression_N))
+      LogicReadmeCompositional.headingNP (linAdjCN (linPositA (regA "quantifier")) (linUseN regression_N))
   | .intensionalInheritanceRegression =>
-      headingNP (linAdjCN (linPositA (regA "intensional")) (linAdjCN (linPositA (regA "inheritance")) (linUseN regression_N)))
+      LogicReadmeCompositional.headingNP (linAdjCN (linPositA (regA "intensional")) (linAdjCN (linPositA (regA "inheritance")) (linUseN regression_N)))
   | .inferenceControlRegression =>
-      headingNP (linAdjCN (linPositA (compoundA "inference-control")) (linUseN regression_N))
+      LogicReadmeCompositional.headingNP (linAdjCN (linPositA (compoundA "inference-control")) (linUseN regression_N))
   | .unificationThesis =>
-      headingNP (linAdjCN (linPositA (regA "unification")) (linUseN thesis_N))
+      LogicReadmeCompositional.headingNP (linAdjCN (linPositA (regA "unification")) (linUseN thesis_N))
   | .criticalProvenTheorems =>
-      headingNP (linAdjCN (linPositA (regA "critical")) (linAdjCN (linPositA (regA "proven")) (linUseN theorem_N)))
+      LogicReadmeCompositional.headingNP (linAdjCN (linPositA (regA "critical")) (linAdjCN (linPositA (regA "proven")) (linUseN theorem_N)))
   | .proofsForNbAndKnn =>
-      headingNP (linAdvCN (linUseN proof_N)
+      LogicReadmeCompositional.headingNP (linAdvCN (linUseN proof_N)
         (ppAdv for_Prep (properNameNP "PLN covering NB and k-NN")))
   | .proofsForNarsComparison =>
-      headingNP (linAdvCN (linUseN proof_N)
+      LogicReadmeCompositional.headingNP (linAdvCN (linUseN proof_N)
         (ppAdv for_Prep (properNameNP "PLN↔NARS rule comparison")))
   | .subdirectories =>
-      headingPlNP (linUseN subdirectory_N)
+      LogicReadmeCompositional.headingPlNP (linUseN subdirectory_N)
   | .fileIndexByPurpose =>
-      headingNP (linAdvCN (linUseN index_N) (ppAdv by_Prep (linUseN purpose_N |> linMassNP)))
+      LogicReadmeCompositional.headingNP (linAdvCN (linUseN index_N) (ppAdv by_Prep (linUseN purpose_N |> linMassNP)))
   | .dependencyGraph =>
-      headingNP (linAdjCN (linPositA (regA "dependency")) (linUseN graph_N))
+      LogicReadmeCompositional.headingNP (linAdjCN (linPositA (regA "dependency")) (linUseN graph_N))
   | .keyInsight =>
-      headingNP (linAdjCN (linPositA (regA "key")) (linUseN insight_N))
+      LogicReadmeCompositional.headingNP (linAdjCN (linPositA (regA "key")) (linUseN insight_N))
   | .weightSpaceBugFix =>
-      headingNP (linAdjCN (linPositA (compoundA "weight-space")) (linUseN fix_N))
+      LogicReadmeCompositional.headingNP (linAdjCN (linPositA (compoundA "weight-space")) (linUseN fix_N))
   | .build =>
-      headingNP (linUseN build_N)
+      LogicReadmeCompositional.headingNP (linUseN build_N)
   | .references =>
-      headingPlNP (linUseN reference_N)
+      LogicReadmeCompositional.headingPlNP (linUseN reference_N)
 
 def allLogicHeadings : List LogicHeading :=
   [ .title
@@ -340,7 +350,7 @@ private theorem parse_render_heading_image (heading : LogicHeading) :
         decide (renderLogicHeading candidate = renderLogicHeading heading))
         (a := found) (l := allLogicHeadings) equation
 
-private def claimBullet (c : LogicClaim) : ClaimBullet :=
+def claimBullet (c : LogicClaim) : ClaimBullet :=
   { text := renderLogicClaim c }
 
 def logicReadmeBlocks : List ReadmeBlock :=
@@ -524,7 +534,7 @@ theorem logic_heading_image_witness
     parseLogicHeadingLine? renderLogicHeading logicReadmeBlocks
     logic_heading_images hMem
 
-private def insertRenderedBucket (acc : List (String × List LogicClaim)) (rendered : String) (c : LogicClaim) :
+def insertRenderedBucket (acc : List (String × List LogicClaim)) (rendered : String) (c : LogicClaim) :
     List (String × List LogicClaim) :=
   match acc with
   | [] => [(rendered, [c])]

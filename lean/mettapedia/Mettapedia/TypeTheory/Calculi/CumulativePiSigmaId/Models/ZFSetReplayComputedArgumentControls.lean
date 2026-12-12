@@ -1,5 +1,13 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayIdentityComparisonControls
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayComputedArgument
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayIdentityComparisonControls
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayComputedArgument
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayIdentityComparisonControls
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayComputedArgument
+
+@[expose] public section
 
 /-!
 # Computed universe arguments at arbitrary finite depth
@@ -31,9 +39,9 @@ open ZFSetReplayApplicationComparisonControls (context contextCode context_check
 
 universe u
 
-private abbrev zero : Tower.Head := .sort Tower.zero
-private abbrev one : Tower.Head := .sort (.succ Tower.zero)
-private abbrev Replay (n : Nat) := Code Tower.Head NoConversion n
+abbrev zero : Tower.Head := .sort Tower.zero
+abbrev one : Tower.Head := .sort (.succ Tower.zero)
+abbrev Replay (n : Nat) := Code Tower.Head NoConversion n
 
 def program : Nat → Tower.Tm 1
   | 0 => .var 0
@@ -273,7 +281,7 @@ theorem invalid_input_distinguishes (h : CofinalInaccessibles.{u}) :
 
 namespace DependentFamily
 
-private abbrev level : Tower.Head := .sort (.succ (.succ Tower.zero))
+abbrev level : Tower.Head := .sort (.succ (.succ Tower.zero))
 
 def family : Tower.Tm 2 := .id (.head one) (.var 0) (.var 0)
 def familyCode : Replay 2 := .idForm level .headType .var .var
@@ -320,7 +328,7 @@ theorem unreduced_family_rejects_terminal_reflexivity (depth : Nat) :
 older context variable. Its value therefore depends on the argument. -/
 def anchoredFamily : Tower.Tm 2 := .id (.head one) (.var 0) (.var 1)
 def anchoredCode : Replay 2 := .idForm level .headType .var (.cumul zero .var)
-private abbrev higherLevel : Tower.Head := .sort (.succ (.succ (.succ Tower.zero)))
+abbrev higherLevel : Tower.Head := .sort (.succ (.succ (.succ Tower.zero)))
 def raisedAnchoredCode : Replay 2 := .cumul level anchoredCode
 
 theorem anchored_checked : check Tower.rules noConversionCheck (.snoc context (.head one))
@@ -414,9 +422,9 @@ namespace Consumer
 
 open ZFSetReplayApplicationComparisonControls (pairType pairFormation body upperFormation upperBodyCode)
 
-private abbrev pairLevel : Tower.Head :=
+abbrev pairLevel : Tower.Head :=
   .sort (.max (.succ (.succ Tower.zero)) (.succ (.succ Tower.zero)))
-private abbrev level : Tower.Head :=
+abbrev level : Tower.Head :=
   .sort (.max (.succ (.succ Tower.zero)) (.max (.succ (.succ Tower.zero)) (.succ (.succ Tower.zero))))
 
 def term (depth : Nat) : Tower.Tm 1 := .app (.lam body) (program depth)
@@ -612,3 +620,5 @@ end Consumer
 #print axioms Consumer.reflexivity_member_independent_formation
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.ZFSetReplayComputedArgumentControls
+
+end

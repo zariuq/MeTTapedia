@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedRawInterpretation
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxSoundness
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedRawInterpretation
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxSoundness
 
 /-!
 # Independent complete argument-first function readouts
@@ -9,6 +11,8 @@ and parameter context. The exchange required by the raw context-first
 evaluation is cancelled explicitly. No realized whole model or semantic
 application law is supplied as an assumption.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

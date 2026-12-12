@@ -1,9 +1,13 @@
-import Mettapedia.Languages.CHR.MachineGoalSteps
+module
+
+public import Mettapedia.Languages.CHR.MachineGoalSteps
 
 /-! Scan ticks. A removed active constraint ends its scan; otherwise the
 operational scan skips the occurrences of other keys up to the machine's
 next occurrence, or to the end, and a search starts there with every
 selection of the occurrence pending. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

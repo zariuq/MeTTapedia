@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.GraftSemantics
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Scope
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.GraftSemantics
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Scope
 
 /-!
 # Capture-free partial application and grafting on shared references
@@ -10,6 +12,8 @@ shifted past the still-open parameters; store extensions preserve every
 remaining argument reference. The specification is the common ABT prefix
 application, and full application is exactly the common graft.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

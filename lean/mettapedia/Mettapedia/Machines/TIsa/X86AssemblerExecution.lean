@@ -1,7 +1,9 @@
-import Mettapedia.Machines.TIsa.X86Assembler
-import Mettapedia.Machines.TIsa.X86UnconditionalJump
-import Mettapedia.Machines.TIsa.X86CodePlacement
-import Mettapedia.Machines.TIsa.X86EscapeFetch
+module
+
+public import Mettapedia.Machines.TIsa.X86Assembler
+public import Mettapedia.Machines.TIsa.X86UnconditionalJump
+public import Mettapedia.Machines.TIsa.X86CodePlacement
+public import Mettapedia.Machines.TIsa.X86EscapeFetch
 
 /-!
 # Assembled near branches executed by the original x86 model
@@ -11,6 +13,9 @@ target equation. The original fetched-instruction contract supplies execution
 and its register/memory frame. Entry mode, canonical placement and quiet
 register logging remain explicit; no native result or target equation is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

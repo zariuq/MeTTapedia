@@ -1,10 +1,12 @@
-import Mettapedia.OSLF.Syntax.RhoQuotationRetract
-import Mettapedia.OSLF.Syntax.RhoScopeOperationalSeparation
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeStratumSubstitution
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeControls
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeNativeControls
-import Mettapedia.OSLF.Framework.RhoScopeGeneratorInterpretation
-import Mettapedia.OSLF.Framework.RhoScopeExpressionLaws
+module
+
+public import Mettapedia.OSLF.Syntax.RhoQuotationRetract
+public import Mettapedia.OSLF.Syntax.RhoScopeOperationalSeparation
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeStratumSubstitution
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeControls
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeNativeControls
+public import Mettapedia.OSLF.Framework.RhoScopeGeneratorInterpretation
+public import Mettapedia.OSLF.Framework.RhoScopeExpressionLaws
 
 /-!
 # Equation-compatible rho scope foundation
@@ -22,3 +24,5 @@ equation-class membership decision procedures, unique spatial decompositions
 under additional source hypotheses, finite-stratum cardinality bounds and
 the complete canonical rho carrier comparison remain separate obligations.
 -/
+
+@[expose] public section

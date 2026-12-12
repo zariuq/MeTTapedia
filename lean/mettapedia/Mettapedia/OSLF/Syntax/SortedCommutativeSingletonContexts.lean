@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SortedCommutativeContextCategory
+module
+
+public import Mettapedia.OSLF.Syntax.SortedCommutativeContextCategory
 
 /-!
 # Complete contexts producing one constructor head
@@ -9,6 +11,8 @@ the unit class. Stripping those siblings by the generated local equations
 leaves either the actual context identity or a complete outer constructor
 frame, retaining its selected position, all siblings and inner context.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

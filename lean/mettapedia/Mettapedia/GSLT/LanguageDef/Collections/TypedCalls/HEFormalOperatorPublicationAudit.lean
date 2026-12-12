@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFormalOperatorPublication
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFormalOperatorPublication
 
 /-! # Forward formal-applicability/operator-cast audit -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls
 

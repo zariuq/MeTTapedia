@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.FunctionArrayPrepend
-import Mettapedia.Logic.HOL.VectorRecursionProofs
-import Mettapedia.Logic.HOL.IndexedVectorPredicate
+module
+
+public import Mettapedia.Logic.HOL.FunctionArrayPrepend
+public import Mettapedia.Logic.HOL.VectorRecursionProofs
+public import Mettapedia.Logic.HOL.IndexedVectorPredicate
 
 /-!
 # Function arrays containing a vector followed by a supplied suffix
@@ -11,6 +13,9 @@ retain their distinct selection and recursion instances. Constructor equations
 are derived from the original head/tail projections. A mixed child array has
 one leading child, the vector's children, one trailing child and constant padding.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

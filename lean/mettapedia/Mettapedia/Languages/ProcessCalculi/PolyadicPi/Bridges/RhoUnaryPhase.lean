@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryRoles
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryRoles
 
 /-!
 # Exact contractums of every unary compiler phase
@@ -9,6 +11,9 @@ scope consumes the actual returned seed; it does not assume which request
 produced that reply. All equations are computed using the core rho COMM
 substitution and the concrete compiler.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

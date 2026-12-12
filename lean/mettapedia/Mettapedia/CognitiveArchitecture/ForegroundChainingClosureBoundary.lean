@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.ForegroundChainingActivationPolicy
-import Mettapedia.GSLT.Dynamics.SpaceExecutionClosureBoundary
+module
+
+public import Mettapedia.CognitiveArchitecture.ForegroundChainingActivationPolicy
+public import Mettapedia.GSLT.Dynamics.SpaceExecutionClosureBoundary
 
 /-!
 # Foreground chaining: activation versus closure
@@ -15,6 +17,9 @@ activation proves the goal and reaches an inspected quiescent store.  Thus
 background assistance, one OS-style activation, and run-to-quiescence remain
 three distinct facts over one foreground store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

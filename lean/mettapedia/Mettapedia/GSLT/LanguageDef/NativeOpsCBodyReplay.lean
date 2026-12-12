@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCBodyTextAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCBodyTextAgreement
+public meta import Mettapedia.GSLT.LanguageDef.NativeOpsCBodyTextAgreement
+public meta import Lean
 
 /-!
 # Checked replay of generated native C bodies
@@ -13,14 +17,19 @@ set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.NativeOps.NativeC
 
+public section
 open Lean Elab Command
+public meta section
 
 private def bodyField (native : Ident) (suffix : String) : Ident :=
   mkIdentFrom native (native.getId.appendAfter suffix)
 
+end
+
 /-- Compare the normalized target body with the independently lowered source. -/
 syntax (name := nativeCBodyCheck) "native_c_body_check " ident "(" term ")" "(" term ")" : command
 
+public meta section
 elab_rules : command
   | `(command| native_c_body_check $native:ident ($representation:term) ($source:term)) => do
     let bodyChecked := bodyField native "_body_checked"
@@ -32,6 +41,8 @@ elab_rules : command
         NativeLowering.function? ($representation).interface $source = some function :=
       (bodyAgreement_iff _ _ _).mp $bodyChecked))
 
+end
+
 /-- Relate the checked body to a complete source read. The arguments after
 the function are type names, representation, characters, tokens, and source
 function. A segmented read provides its lexical proof and composition lemma. -/
@@ -39,6 +50,7 @@ syntax (name := nativeCBodyReplay) "native_c_body_replay " ident
   "(" term ")" "(" term ")" "(" term ")" "(" term ")" "(" term ")"
   ("using " ident " with " ident)? : command
 
+public meta section
 elab_rules : command
   | `(command| native_c_body_replay $native:ident ($names:term) ($representation:term)
         ($characters:term) ($tokens:term) ($source:term) $[using $lexed:ident with $compose:ident]?) => do
@@ -70,4 +82,6 @@ elab_rules : command
         NativeLowering.function? ($representation).interface $source = some function :=
       (textBodyAgreement_iff _ _ _ _).mp $textChecked))
 
+end
+end
 end Mettapedia.GSLT.LanguageDef.NativeOps.NativeC

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitTransitions
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentKitTransitions
 
 /-!
 # Instrument-set monotonicity for the actual typed IPO systems
@@ -9,6 +11,8 @@ reconstructs an old declaration and its complete old target by the earned
 hereditary support argument. This proves the downward behavioral implication
 for the actual supported categories, independently of structural test syntax.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.PartialRecursive
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.RootOnly
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Equivariance
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.PartialRecursive
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines.RootOnly
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Equivariance
 
 /-!
 # The oracle of the even numerals in unary notation is the rewriting of no finite list of range-restricted rules
@@ -32,6 +34,9 @@ So no finite range-restricted positive program presents the oracle of the even c
 fixed finite program computes every partial recursive function (`Machines.PartialRecursive.computes_partrec`).
 What one step of a finite program can do is bounded by its patterns; what it computes is a matter of runs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -365,8 +370,8 @@ theorem unaryEvens_not_finite (rules : List SRule) (restricted : ∀ r ∈ rules
       rcases spine θ _ p matched with ⟨x, -, ⟨i, θx, bound⟩, shallow, pump⟩ | high
       · have deepEnough : D + 1 ≤ i := by omega
         let θ' : ℕ → Expr := fun v => if v = x then .app (.sym 1) (θ x) else θ v
-        have pumpX : θ' x = .app (.sym 1) (θ x) := if_pos rfl
-        have others : ∀ v, v ≠ x → θ' v = θ v := fun v other => if_neg other
+        have pumpX : θ' x = .app (.sym 1) (θ x) := ite_eq_left rfl
+        have others : ∀ v, v ≠ x → θ' v = θ v := fun v other => ite_eq_right other
         have pumpedX : θ' x = eNat (i + 1) := by
           rw [pumpX, θx]
           rfl
@@ -414,10 +419,10 @@ theorem unaryEvens_not_finite (rules : List SRule) (restricted : ∀ r ∈ rules
 /-- **On the step: no finite range-restricted positive program presents the oracle of the even unary
 numerals.** -/
 theorem unaryEvens_not_presented (rules : List SRule) (fragment : ∀ r ∈ rules, RangeRestrictedPositive r) :
-    ¬ Presents ℕ {r | r ∈ rules} (Oracle evenNumerals) := fun presents =>
+    ¬ Presents ℕ (Program.ofList rules) (Oracle evenNumerals) := fun presents =>
   unaryEvens_not_finite rules (fun r member => (fragment r member).2.2) fun M M' =>
     (rewrites_iff_set rules M M').trans
-      (setRewrites_of_presents (fun r member => fragment r member) presents M M')
+      (setRewrites_of_presents (fun r member => fragment r (Program.mem_ofList.mp member)) presents M M')
 
 /-! ## The necessary conditions hold -/
 
@@ -436,12 +441,12 @@ theorem unaryEvens_successors_finite (M : Multiset Expr) : {M' | Oracle evenNume
 theorem swap_eNat {c d : ℕ} (largeC : 2 ≤ c) (largeD : 2 ≤ d) : ∀ n : ℕ, swapRow c d (eNat n) = eNat n
   | 0 => by
       show (if 0 = c then Expr.sym d else if 0 = d then Expr.sym c else Expr.sym 0) = Expr.sym 0
-      rw [if_neg (by omega), if_neg (by omega)]
+      rw [ite_eq_right (by omega), ite_eq_right (by omega)]
   | n + 1 => by
       show Expr.app (swapRow c d (.sym 1)) (swapRow c d (eNat n)) = Expr.app (.sym 1) (eNat n)
       rw [swap_eNat largeC largeD n]
       show Expr.app (if 1 = c then Expr.sym d else if 1 = d then Expr.sym c else Expr.sym 1) (eNat n) = _
-      rw [if_neg (by omega), if_neg (by omega)]
+      rw [ite_eq_right (by omega), ite_eq_right (by omega)]
 
 /-- **Exchanging two constants beyond the three the relation mentions leaves it unchanged.** -/
 theorem unaryEvens_swap {c d : ℕ} (largeC : 2 ≤ c) (largeD : 2 ≤ d) {M M' : Multiset Expr}

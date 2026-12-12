@@ -1,10 +1,15 @@
-import Mettapedia.Logic.TierZero.Adequacy.DeduktiNativeArena
-import Mettapedia.GSLT.Dedukti.Metatheory
-import Std.Data.HashMap.Lemmas
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.DeduktiNativeArena
+public import Mettapedia.GSLT.Dedukti.Metatheory
+public import Std.Data.HashMap.Lemmas
 
 /-! Addressed capture-avoiding binding operations. Each sweep memoizes the
 pair (source address, binder depth), so a shared node is revisited only when
 its surrounding depth changes. The implementation never constructs LF trees. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.DeduktiNative
 open Mettapedia.GSLT.LanguageDef LF LFTyping
 
@@ -16,11 +21,11 @@ structure Answer (g : Arena) where
   value : Built g
   memo : Memo
 
-private def record (memo : Memo) (depth i : Nat) (result : Option (Built g)) : Option (Answer g) := do
+def record (memo : Memo) (depth i : Nat) (result : Option (Built g)) : Option (Answer g) := do
   let value ← result
   return ⟨value,memo.insert (depth,i) value.addr⟩
 
-private def walk (src : Arena) (variableOp : VariableOp) : Nat → Nat → Nat → (g : Arena) → Memo → Option (Answer g)
+def walk (src : Arena) (variableOp : VariableOp) : Nat → Nat → Nat → (g : Arena) → Memo → Option (Answer g)
   | 0,_,_,_,_ => none
   | fuel+1,depth,i,g,memo => do
     if let some previous := memo[(depth,i)]? then

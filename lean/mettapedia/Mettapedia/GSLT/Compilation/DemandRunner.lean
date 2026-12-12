@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.DemandCompletion
+module
+
+public import Mettapedia.GSLT.Compilation.DemandCompletion
 
 /-!
 # A reference runner for the emitted Transform program
@@ -9,6 +11,9 @@ output of a commit. The soundness and completeness theorems concern the
 compiler's `Moves` relation. The existing correspondence realizes every
 computed move by actual firings of `runRules`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

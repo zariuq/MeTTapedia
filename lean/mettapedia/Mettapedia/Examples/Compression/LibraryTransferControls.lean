@@ -1,8 +1,13 @@
-import Mettapedia.Algorithms.Compression.LibraryTransfer
+module
+
+public import Mettapedia.Algorithms.Compression.LibraryTransfer
 
 /-! Noncommuting recovery/replay controls on a declaration-prefix source.
 The receiving source differs from the donor; copied definitions remain fixed.
 Malformed late entries and the wrong replay order are negative controls. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -11,28 +16,28 @@ namespace Mettapedia.Examples.Compression.LibraryTransferControls
 open Algorithms.Compression Algorithms.Compression.LayeredSource
 open Algorithms.Compression.LibraryTransfer
 
-private def oldCodec := octets [76, 67, 49]
-private def outputCodec := octets [76, 67, 50]
-private def nameA := octets [97]
-private def nameB := octets [98]
-private def layerA : Layer := ⟨oldCodec, nameA⟩
-private def layerB : Layer := ⟨outputCodec, nameB⟩
+def oldCodec := octets [76, 67, 49]
+def outputCodec := octets [76, 67, 50]
+def nameA := octets [97]
+def nameB := octets [98]
+def layerA : Layer := ⟨oldCodec, nameA⟩
+def layerB : Layer := ⟨outputCodec, nameB⟩
 
-private def expected (layer : Layer) : Option Nat :=
+def expected (layer : Layer) : Option Nat :=
   if layer.name = nameA then some 7 else if layer.name = nameB then some 11 else none
 
-private def extract (layer : Layer) : List Nat → Option Nat
+def extract (layer : Layer) : List Nat → Option Nat
   | [] => none
   | definition :: _ => if expected layer = some definition then some definition else none
 
-private def undo (layer : Layer) : List Nat → Option (List Nat)
+def undo (layer : Layer) : List Nat → Option (List Nat)
   | [] => none
   | definition :: source => if expected layer = some definition then some source else none
 
-private def install (stage : Stage Nat) (source : List Nat) : Option (List Nat) :=
+def install (stage : Stage Nat) (source : List Nat) : Option (List Nat) :=
   if expected stage.layer = some stage.definition then some (stage.definition :: source) else none
 
-private def recovered : List (Stage Nat) := [⟨layerA, 7⟩, ⟨layerB, 11⟩]
+def recovered : List (Stage Nat) := [⟨layerA, 7⟩, ⟨layerB, 11⟩]
 
 theorem fixed_stages_recovered :
     recover extract undo [layerA, layerB] [7, 11, 5] = some recovered := by decide

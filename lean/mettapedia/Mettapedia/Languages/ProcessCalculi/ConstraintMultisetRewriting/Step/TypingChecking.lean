@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentHelpers
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CheckingAlgorithm
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentHelpers
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.CheckingAlgorithm
 
 /-!
 # Bidirectional checking as firings
@@ -35,6 +37,8 @@ existing soundness of the kernel's algorithm (`CheckingAlgorithm.sound`).
 Controls (`TypingCheckingControls`): `λx.x ⇐ g → g` in the two-head package is checked by a
 completed run of three firings.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

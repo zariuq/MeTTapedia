@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.KpolyQuantaleShortcutRemovalCanary
+module
+
+public import Mettapedia.Computability.PNP.KpolyQuantaleShortcutRemovalCanary
 
 /-!
 # Regression checks for the shortcut-removal route canary
 
 These checks keep the route-class inhabitance proof from silently disappearing.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

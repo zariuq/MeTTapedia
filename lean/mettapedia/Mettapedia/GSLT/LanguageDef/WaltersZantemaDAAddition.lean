@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.WaltersZantemaDASemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.WaltersZantemaDASemantics
 
 /-!
 # Certified digit addition for Walters--Zantema DA
@@ -8,6 +10,9 @@ This file follows the paper rules themselves.  `incrementDigits` is rules
 the contextual closure of the generated root rules; arithmetic correctness is
 then a corollary of the previously proved step soundness.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.WaltersZantemaDA
 

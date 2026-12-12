@@ -1,7 +1,10 @@
-import Mettapedia.Languages.GF.USConstitution.Canaries
-import Mettapedia.Languages.GF.USConstitution.GeneratedConformance
-import Mettapedia.Languages.GF.USConstitution.MainText
-import Mettapedia.Languages.GF.USConstitution.Pretty
+module
+
+public import Mettapedia.Languages.GF.USConstitution.Canaries
+public import Mettapedia.Languages.GF.USConstitution.GeneratedConformance
+public meta import Mettapedia.Languages.GF.USConstitution.GeneratedConformance
+public import Mettapedia.Languages.GF.USConstitution.MainText
+public import Mettapedia.Languages.GF.USConstitution.Pretty
 
 /-!
 # US Constitution GF-to-Lean Diagnostics
@@ -13,6 +16,9 @@ Small executable checks for the Constitution experiment:
 * known ungrounded fragments stay visible as parse failures;
 * the shallow semantic record is satisfiable by a tiny nonempty model.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.USConstitution.Diagnostics
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.InductiveConsequences
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.InductiveConsequences
 
 /-!
 # The computation rules of a recursor as a root computation
@@ -10,6 +12,8 @@ applications of the recursor with a constructor form as scrutinee, and they
 are deterministic when the constructors have distinct names. In a rule package
 declaring the type, they preserve typing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

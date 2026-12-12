@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Laws
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.DecoderShape
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Laws
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.DecoderShape
 
 /-!
 # Decoder coherence in the conversion model
@@ -40,6 +42,8 @@ Together: a code and its decoding have one pack, and the realizers of each value
 of it relate the same terms at the code's decoder spine as at its decoding
 (`NInterp.decoder_coherent_realizers`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mathlib.Data.Option.Basic
-import Mathlib.Logic.Equiv.Defs
+module
+
+public import Mathlib.Data.Option.Basic
+public import Mathlib.Logic.Equiv.Defs
 
 /-! # Inhabited raw carriers for possibly empty indexed families
 
@@ -7,6 +9,8 @@ An option of the dependent sum is inhabited even when every fibre is empty.
 The extra value is invalid at every index. Projection checks the index and
 returns no value on a mismatch; it never supplies a default fibre inhabitant.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

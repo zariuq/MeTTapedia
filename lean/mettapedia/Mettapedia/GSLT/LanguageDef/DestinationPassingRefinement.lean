@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DestinationPassingActivation
+module
+
+public import Mettapedia.GSLT.LanguageDef.DestinationPassingActivation
 
 /-!
 # Output-first refines output-at-return
@@ -75,6 +77,8 @@ costs.  Not proved: that a given run is moded (only the pointwise criteria
 above), and that the repeated late binding leaves a substitution store unchanged
 term by term (only its solutions).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

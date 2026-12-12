@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelUniverseCommutation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModelUniverseCommutation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualInterpretation
 
 /-!
 # Complete mixed declaration realization after a carrier change
@@ -9,6 +11,9 @@ Supplied substitutions retain their exact arrow. The four primitive
 realization obligations follow from expression and context comparison;
 the local product equations then qualify the lifted dependent model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

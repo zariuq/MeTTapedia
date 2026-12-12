@@ -1,4 +1,7 @@
-import Mathlib.Data.Option.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Option.Basic
 
 /-!
 # Exact presentations of one sorted abstract syntax
@@ -14,6 +17,8 @@ reader with a source lexer, establish native parser correctness, or provide
 operational semantics for the represented language.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Parsing.ExactPresentation
@@ -23,7 +28,8 @@ universe uSort uAst uSurface uOther uThird uObservation
 structure Key where
   name : String
   version : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.ExactPresentation.Key
 
 /-- The sort index belongs to the abstract syntax, independently of the
 chosen presentation. The section law is a required obligation, not an axiom. -/

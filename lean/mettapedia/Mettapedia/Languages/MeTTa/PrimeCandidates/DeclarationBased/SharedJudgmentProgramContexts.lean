@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentPublicContext
-import Mettapedia.GSLT.Core.PolicyFamilyContextClosure
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentPublicContext
+public import Mettapedia.GSLT.Core.PolicyFamilyContextClosure
 
 /-!
 # Public computation contexts and retained worlds
@@ -15,6 +17,9 @@ conversion, equal evaluation costs, or a claim about arbitrary reflection,
 thunk capture, sharing or resampling. The latter need their own context
 operations and consumers. Native admission remains independently required.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,7 +1,12 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.MetaEthicsKernel
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.EthicalDecisionProblems
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.PracticalResolutionTrustTriangleExample
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.GewirthTrustTriangleExample
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.MetaEthicsKernel
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.EthicalDecisionProblems
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.PracticalResolutionTrustTriangleExample
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.Ontology.GewirthTrustTriangleExample
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

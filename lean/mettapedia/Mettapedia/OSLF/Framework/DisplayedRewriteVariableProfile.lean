@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.ContextualModalSignature
+module
+
+public import Mettapedia.OSLF.Framework.ContextualModalSignature
 
 /-!
 # Variable roles at one displayed rewrite occurrence
@@ -15,6 +17,9 @@ free-variable support of the selected rewrite source, and every retained name
 has an authored type in that rewrite's type context.  This boundary is purely
 source-derived; it does not inspect a generated calculus or a derivation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

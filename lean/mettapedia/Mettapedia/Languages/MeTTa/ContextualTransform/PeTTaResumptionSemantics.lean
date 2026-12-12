@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaWorldSemantics
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransformRunner
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaWorldSemantics
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransformRunner
 
 /-!
 # Translation decisions on resumption
@@ -25,6 +27,9 @@ search residual. It retains the pending proposals while routing each firing
 from the reached store. Selection, routing, and prior values have distinct
 lifetimes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -161,24 +166,24 @@ open Mettapedia.Languages.ProcessCalculi.MORK (Subst)
 open PeTTaWorldSemantics (Expr Model eval invokeAtEntry)
 open PeTTaWorldSemantics.Search (pure append)
 
-private def helper : Atom := .expression [.symbol "helper"]
-private def value : Atom := .grounded (.int 42)
-private def truth : Atom := .symbol "true"
+def helper : Atom := .expression [.symbol "helper"]
+def value : Atom := .grounded (.int 42)
+def truth : Atom := .symbol "true"
 
-private def equation (name : String) (body : Atom) : Atom :=
+def equation (name : String) (body : Atom) : Atom :=
   .expression [.symbol "=", .expression [.symbol name], body]
 
-private def installed : Atom := equation "helper" value
+def installed : Atom := equation "helper" value
 
 /-- A nullary fragment suffices to distinguish the read times. A stored row
 identifies a candidate. Its body here is an opaque value. -/
-private def equations (world : Store) (head : String) : List Atom :=
+def equations (world : Store) (head : String) : List Atom :=
   world.filterMap fun row => match row with
   | .expression [.symbol "=", .expression [.symbol name], body] =>
       if name = head then some body else none
   | _ => none
 
-private def nullaryModel : Model Store String Atom Atom Atom where
+def nullaryModel : Model Store String Atom Atom Atom where
   update row world := world ++ [row]
   editValue _ := truth
   argumentModes _ _ := []
@@ -187,11 +192,11 @@ private def nullaryModel : Model Store String Atom Atom Atom where
   candidates := equations
   runCandidate candidate _ := pure candidate
 
-private def install : Search Store Atom := eval nullaryModel (.edit installed)
+def install : Search Store Atom := eval nullaryModel (.edit installed)
 
-private def observe (world : Store) (head : String) : Bool := !(equations world head).isEmpty
+def observe (world : Store) (head : String) : Bool := !(equations world head).isEmpty
 
-private def named (policy : Policy) (boundary : Boundary) (preparedIn : Store)
+def named (policy : Policy) (boundary : Boundary) (preparedIn : Store)
     (head : String) : Search Store Atom :=
   evalAt policy boundary observe preparedIn (.read head .pure) fun callable =>
     if callable then invokeAtEntry nullaryModel head [] else pure (nullaryModel.data head [])
@@ -234,15 +239,15 @@ theorem existing_call_reads_new_equations :
         [truth, .symbol "old", value] := by
   decide +kernel
 
-private def colorRules : Store :=
+def colorRules : Store :=
   [equation "color" (.symbol "red"), equation "color" (.symbol "blue")]
 
-private def color (policy : Policy) : Search Store Atom :=
+def color (policy : Policy) : Search Store Atom :=
   (PeTTaLiveCallability.candidatesAtEntry fun world => equations world "color").bind
     fun body =>
       if body = .symbol "blue" then named policy .resume colorRules "helper" else pure body
 
-private def consumeColor (answer : Atom) : Search Store Atom := fun world =>
+def consumeColor (answer : Atom) : Search Store Atom := fun world =>
   if answer = .symbol "red" then
     pure answer (world ++ [installed, equation "color" (.symbol "green")])
   else pure answer world
@@ -257,7 +262,7 @@ theorem entered_call_retains_candidates_and_resumes_body :
       [.symbol "red", .symbol "blue", .symbol "green"] := by
   decide +kernel
 
-private def installButFail : Search Store Atom :=
+def installButFail : Search Store Atom :=
   install.bind fun _ => Trace.done
 
 theorem answerless_edit_reaches_next_alternative :
@@ -276,14 +281,14 @@ theorem collecting_requests_and_binding_differ :
       ([], [installed]) := by
   decide +kernel
 
-private def one : Atom := .grounded (.int 1)
-private def two : Atom := .grounded (.int 2)
-private def three : Atom := .grounded (.int 3)
-private def addition : Atom := .expression [.symbol "+", one, two]
+def one : Atom := .grounded (.int 1)
+def two : Atom := .grounded (.int 2)
+def three : Atom := .grounded (.int 3)
+def addition : Atom := .expression [.symbol "+", one, two]
 
 /-- The Boolean models whether the declaration holding argument two has
 been installed. The only held expression used by the control is `(+ 1 2)`. -/
-private def modeModel : Model Bool String Atom Unit String where
+def modeModel : Model Bool String Atom Unit String where
   update _ _ := true
   editValue _ := truth
   argumentModes world head :=
@@ -294,7 +299,7 @@ private def modeModel : Model Bool String Atom Unit String where
   runCandidate head args :=
     if head = "+" then pure three else pure (.expression (.symbol "held" :: args))
 
-private def twoArg (first : Expr String Atom Unit) : Expr String Atom Unit :=
+def twoArg (first : Expr String Atom Unit) : Expr String Atom Unit :=
   let plus : Expr String Atom Unit := .apply "+" (.cons (.value one) (.cons (.value two) .nil))
   .apply "two-arg" (.cons first (.cons plus .nil))
 
@@ -309,25 +314,25 @@ theorem argument_declaration_affects_the_next_invocation :
 
 /-! ### Transform demand and an intervening installation -/
 
-private def start : Store := [.symbol "red", .symbol "blue"]
+def start : Store := [.symbol "red", .symbol "blue"]
 
-private def transformSources : Sources := ⟨[.pat .take (.var "x")], [], none⟩
+def transformSources : Sources := ⟨[.pat .take (.var "x")], [], none⟩
 
-private def emit : Subst → Answers :=
+def emit : Subst → Answers :=
   Mettapedia.Languages.MeTTa.PeTTa.LibTransform.instances (.var "x")
 
-private def route (policy : Policy) (packet : Answers) : Search Store Atom :=
+def route (policy : Policy) (packet : Answers) : Search Store Atom :=
   if packet = [.symbol "red"] then pure (.symbol "red") else named policy .resume start "helper"
 
-private def afterConsumer (store : Store) : Store := store ++ [installed, .symbol "green"]
+def afterConsumer (store : Store) : Store := store ++ [installed, .symbol "green"]
 
 /-- Observe the first answer, let its consumer install data and an equation,
 then observe the actual continuation. -/
-private def consumeFirst : Trace Store Atom → Option (Atom × Store × (List Atom × Store))
+def consumeFirst : Trace Store Atom → Option (Atom × Store × (List Atom × Store))
   | .done _ => none
   | .answer first here resume => some (first, here, (resume (afterConsumer here)).drain)
 
-private def transformRun (policy : Policy) : Search Store Atom :=
+def transformRun (policy : Policy) : Search Store Atom :=
   transformWith (route policy) transformSources emit
 
 theorem transform_first_answer_preserves_pending_work (policy : Policy) :

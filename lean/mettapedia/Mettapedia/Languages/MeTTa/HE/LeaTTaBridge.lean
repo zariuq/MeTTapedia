@@ -1,21 +1,34 @@
-import Mettapedia.Languages.MeTTa.HE.BindingComposition
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
-import Mettapedia.Languages.MeTTa.HE.SmallStep
-import Mettapedia.Languages.MeTTa.HE.DeclMatchSpec
-import Mettapedia.Languages.MeTTa.HE.Space
-import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.RuntimeCorrectness
-import MettaHyperonFull.Minimal.Interpreter
-import MettaHyperonFull.Operational.Properties
-import MettaHyperonFull.Proofs.Alpha
-import MettaHyperonFull.Proofs.IndexingComplete
-import MettaHyperonFull.Proofs.Preservation
-import MettaHyperonFull.Proofs.Substitution
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.Languages.MeTTa.HE.BindingComposition
+import all Mettapedia.Languages.MeTTa.HE.BindingComposition
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+import all Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+public import Mettapedia.Languages.MeTTa.HE.SmallStep
+import all Mettapedia.Languages.MeTTa.HE.SmallStep
+public import Mettapedia.Languages.MeTTa.HE.DeclMatchSpec
+import all Mettapedia.Languages.MeTTa.HE.DeclMatchSpec
+public import Mettapedia.Languages.MeTTa.HE.Space
+import all Mettapedia.Languages.MeTTa.HE.Space
+public import Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.RuntimeCorrectness
+import all Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.RuntimeCorrectness
+public import MettaHyperonFull.Minimal.Interpreter
+public import MettaHyperonFull.Operational.Properties
+public import MettaHyperonFull.Proofs.Alpha
+public import MettaHyperonFull.Proofs.IndexingComplete
+public import MettaHyperonFull.Proofs.Preservation
+public import MettaHyperonFull.Proofs.Substitution
+public import Batteries.Tactic.OpenPrivate
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 
-open private lookup_eq_some_of_mem_assignment_nodup
-  from Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
+open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory (lookup_eq_some_of_mem_assignment_nodup)
 
 /-!
 # LeaTTa representation and implementation comparisons
@@ -52,11 +65,11 @@ theorem encodeModelGround_ne_error (g : GroundedValue) (msg : String) :
     encodeModelGround g ≠ .error msg := by
   cases g <;> simp [encodeModelGround]
 
-@[simp] private theorem substOccurs_symbol (v s : String) :
+@[simp] theorem substOccurs_symbol (v s : String) :
     Metta.Subst.occurs v (Metta.Atom.sym s) = false := by
   simp [Metta.Subst.occurs]
 
-@[simp] private theorem substOccurs_grounded (v : String) (g : Metta.Ground) :
+@[simp] theorem substOccurs_grounded (v : String) (g : Metta.Ground) :
     Metta.Subst.occurs v (Metta.Atom.gnd g) = false := by
   simp [Metta.Subst.occurs]
 
@@ -863,7 +876,7 @@ interface as HE's `Bindings.lookup`. -/
 
 /-- Direct-value projection deliberately hides bare-variable substitution
 targets: `Bindings.ofSubst` preserves those as equality relations. -/
-private def directSubstValue : Metta.Atom → Option Metta.Atom
+def directSubstValue : Metta.Atom → Option Metta.Atom
   | .var _ => none
   | value => some value
 
@@ -943,7 +956,7 @@ binding order has the same direct lookup behavior as the substitution-oriented
 translation. This is the exact extensional bridge needed for transporting HE
 matcher witnesses into LeaTTa matcher witnesses without losing substitution
 meaning. -/
-private def LeaLookupExt (b : Bindings) (lb : Metta.Bindings) : Prop :=
+def LeaLookupExt (b : Bindings) (lb : Metta.Bindings) : Prop :=
   ∀ v,
     (Metta.Bindings.resolve lb v).getD (.var v) =
       (Metta.Bindings.resolve (toLeaTTaMatchBindings b) v).getD (.var v)

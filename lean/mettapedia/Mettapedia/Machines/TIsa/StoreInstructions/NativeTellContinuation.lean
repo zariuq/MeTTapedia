@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeTellSuffix
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeNestedSearch
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeTellSuffix
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeNestedSearch
 
 /-!
 # Tells between indexed search and its chosen continuation
@@ -8,6 +10,8 @@ The compiled tell suffix is shared by the siblings.
 The next continuation receives the enlarged branch,
 not a reconstructed firing from the entry point.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3200000

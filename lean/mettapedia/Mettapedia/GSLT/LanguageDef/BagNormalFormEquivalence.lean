@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.BagNormalFormSection
-import Mathlib.Data.Multiset.Defs
+module
+
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormSection
+public import Mathlib.Data.Multiset.Defs
 
 /-! The extensional mathematical interface of the declared bag laws. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.BagNormalForm

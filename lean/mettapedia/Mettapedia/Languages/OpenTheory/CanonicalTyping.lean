@@ -1,4 +1,6 @@
-import Mettapedia.Languages.OpenTheory.FunctionRecognition
+module
+
+public import Mettapedia.Languages.OpenTheory.FunctionRecognition
 
 /-!
 # Canonical term typing
@@ -6,6 +8,8 @@ import Mettapedia.Languages.OpenTheory.FunctionRecognition
 Successful checking determines exact application and abstraction types and
 bounds every de Bruijn index by the context and binder depth.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.OpenTheory.DBTerm
 

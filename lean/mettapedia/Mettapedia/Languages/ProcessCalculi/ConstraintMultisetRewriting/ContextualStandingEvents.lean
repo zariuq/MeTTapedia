@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStandingEntry
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSourceRejection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStandingEntry
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSourceRejection
 
 /-!
 # Indexed source firings as concrete reactive events
@@ -15,6 +17,8 @@ Source readiness is independently stated with source admission. The compiler
 constructs an invocation at any finite budget. Labels carry these dependent
 mathematical indices; this is not a runtime world-copying prescription.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

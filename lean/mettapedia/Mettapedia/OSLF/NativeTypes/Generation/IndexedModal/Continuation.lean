@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.ClassifierFormation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.ClassifierFormation
 
 /-! # Ordered rely binders for a mandatory dependent target classifier -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

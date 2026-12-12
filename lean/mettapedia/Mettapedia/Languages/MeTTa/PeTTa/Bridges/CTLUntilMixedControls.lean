@@ -1,8 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilMixedCapture
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceRowsControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilMixedCapture
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilMixedCapture
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceRowsControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceRowsControls
 
 /-! Interleaved integer-labeled rows, retained open declarations, publication
 stability, live output membership and unsupported-row refusal. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

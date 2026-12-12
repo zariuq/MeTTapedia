@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.Compilation.Uniform.CompiledGSLT
-import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceProcessCalculi
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.CompiledGSLT
+public import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceProcessCalculi
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.Corpus.Pi
+public meta import Mettapedia.GSLT.Corpus.Pi
 
 /-!
 # The compiled run of π modulo its equations, its restriction exchange under its binding declaration
@@ -31,6 +35,9 @@ the right, and elaboration gives the exchange that declaration (`ElaboratedRows.
   (`DeclaredExchangeControls`) run the exchange followed by a communication, and move `ν x. ν y. y<x>` to
   `ν x. ν y. x<y>`, which the run of the capture convention never reaches.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

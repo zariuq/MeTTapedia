@@ -1,9 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Certificates
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ClosedExploration
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BackwardReach
-import Mettapedia.OSLF.Framework.FiniteModelSearch
-import Mettapedia.Machines.LevinSearch
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Certificates
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ClosedExploration
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BackwardReach
+public import Mettapedia.OSLF.Framework.FiniteModelSearch
+public import Mettapedia.Machines.LevinSearch
 
 /-!
 # Searching for explanations
@@ -33,6 +35,9 @@ decodes to it. Levin search runs every code in rounds, giving a code of descript
   explanation (`ask_open`). Every certificate that decides the question is reached by enough rounds
   (`ask_complete`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FlatQueryOutputDomain
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NestedQuerySource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FlatQueryOutputDomain
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NestedQuerySource
 
 /-!
 # Fixed value domains across mutable query reads
@@ -11,6 +13,8 @@ is reused merely because this invariant survives a write.
 The row classifier refuses relevant open or unsupported values. This is the
 plain directional-query profile, not a replacement for stored-ID unification.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

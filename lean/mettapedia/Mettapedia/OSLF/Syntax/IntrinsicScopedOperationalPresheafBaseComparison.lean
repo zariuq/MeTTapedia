@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafFoldComparison
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafFoldComparison
 
 /-!
 # The named program-base interpretation in clone presheaves
@@ -9,6 +11,9 @@ classifier restricts to this same functor on its event-free objects. This
 comparison concerns program substitutions; retained event data is supplied
 separately by the actual operational model.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

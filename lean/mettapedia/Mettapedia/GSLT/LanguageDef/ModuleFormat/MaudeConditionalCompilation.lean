@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeCompilation
-import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
-import Mettapedia.Languages.Maude.ConditionalMax
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeCompilation
+public import Mettapedia.OSLF.MeTTaIL.GeneralExecutionAdmission
+public import Mettapedia.Languages.Maude.ConditionalMax
 
 /-! Conditional source equations use the existing typed relation-query
 premises. A bounded snapshot is generated per input, with exact source
 equality evidence for every numeral comparison it contains. The bound's
 coverage and module import/canonical-form certificates remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

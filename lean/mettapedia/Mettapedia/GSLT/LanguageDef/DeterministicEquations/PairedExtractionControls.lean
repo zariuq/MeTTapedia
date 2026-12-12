@@ -1,7 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.PairedExtraction
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.PairedExtraction
+public import Mathlib.Tactic.NormNum
+public meta import Mettapedia.GSLT.LanguageDef.DeterministicEquations.LeanExtractionProof
+-- decide/rfl on the extracted programs reach these upstream bodies (Nat.repr, Nat.land, String search)
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Repr
+import all Init.Data.String.Search
 
 /-! # Source extraction, reflection and refusal controls -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -11,11 +20,13 @@ open Lean Meta Elab Command
 open Mettapedia.Languages
 open Paired
 
-private def bytesHead : String :=
+protected def bytesHead : String :=
   "nik:extracted:Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Paired.bytesProgram"
+open Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Controls (bytesHead)
 
-private def substitutionHead : String :=
+protected def substitutionHead : String :=
   "nik:extracted:Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Paired.substitutionProgram"
+open Mettapedia.GSLT.LanguageDef.DeterministicEquations.Extraction.Controls (substitutionHead)
 
 theorem bytes_empty (value : Nat) :
     Applies bytesProgram productDivisionHost bytesHead [natural 0, natural value] (.list []) :=

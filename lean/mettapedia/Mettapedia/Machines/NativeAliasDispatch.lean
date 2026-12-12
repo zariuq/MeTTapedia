@@ -1,5 +1,7 @@
-import Mettapedia.Machines.NativeCallReturn
-import Mettapedia.Machines.OwnedPullDriver
+module
+
+public import Mettapedia.Machines.NativeCallReturn
+public import Mettapedia.Machines.OwnedPullDriver
 
 /-!
 # Native aliases preserve entered control and occurrence delivery
@@ -18,6 +20,8 @@ The primitive worker, error-blame predicate, C pointer/arena lifetime and native
 implementation correspondence remain qualification obligations. Expression-role
 occurrences retain their role here; this model does not execute pending syntax.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

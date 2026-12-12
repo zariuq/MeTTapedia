@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.PBit
-import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.CDLogic
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.PBit
+public import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.CDLogic
 
 /-!
 # Structural properties of PLN's evidence algebra
@@ -56,6 +58,8 @@ Until that is written, the asymmetry is motivation, not a result.
 - ProbLog: De Raedt et al., "ProbLog: A Probabilistic Prolog" (2007)
 - MLN: Richardson & Domingos, "Markov Logic Networks" (2006)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Comparisons
 

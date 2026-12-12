@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalModelPresheaf
-import Mettapedia.OSLF.Syntax.MonoidEquationRung
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalModelPresheaf
+public import Mettapedia.OSLF.Syntax.MonoidEquationRung
 
 /-!
 # A lawful interpretation with additional target firings
@@ -10,6 +12,9 @@ nevertheless supply additional evidence at every well-sorted pair of terms.
 The unique interpretation from the free model preserves every source event,
 but cannot cover the target's new events or reflect its reduction predicate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -23,10 +28,10 @@ open Mettapedia.OSLF.Binding.IntrinsicScopedConditionalModelPresheaf
 open Mettapedia.OSLF.Binding.IntrinsicScopedConditionalPresheaf
 open Mettapedia.OSLF.Binding.IntrinsicScopedConditionalPolynomial
 
-private noncomputable abbrev A : BindingCloneAlgebra.Algebra sig :=
+noncomputable abbrev A : BindingCloneAlgebra.Algebra sig :=
   (FreeBindingEquationModel.presented monoidE).algebra
 
-private abbrev R : List (Rule sig metas) := []
+abbrev R : List (Rule sig metas) := []
 
 /-- A genuine target operational model with one extra piece of evidence at
 every pair of well-sorted monoid terms. It interprets no rule constructors,

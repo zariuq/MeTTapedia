@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceSyntax
-import Mettapedia.Languages.HOLLight.StandardTheoryInterpretation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.NumberedSourceSyntax
+public import Mettapedia.Languages.HOLLight.StandardTheoryInterpretation
+import all Lean.Data.Json.Basic
 
 /-!
 # Independent numbered JSON prefix and annotation/refusal controls
@@ -9,6 +12,8 @@ cache licences from empty. The resulting term is compared with the established
 truth definition and consumed by constant admission. Syntax decoding alone
 does not certify operator arity, constant annotation instances or term typing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -89,39 +94,39 @@ theorem truth_constant_admitted :
   exact StandardTheoryInterpretation.Source.truthAdmitted
 
 theorem wrong_number_refused :
-    numberedBody? 0 (.arr #[.num 1,.arr #[.str "var",.str "p",.num 0]]) = none := rfl
+    numberedBody? 0 (.arr #[.num 1,.arr #[.str "var",.str "p",.num 0]]) = none := by rfl
 
-theorem type_bad_record_arity : typeRow? (.arr #[.str "op",.str "bool"]) = none := rfl
-theorem type_bad_tag : typeRow? (.arr #[.str "arrow",.str "bool",.arr #[]]) = none := rfl
-theorem term_bad_record_arity : termRow? (.arr #[.str "var",.str "p"]) = none := rfl
-theorem term_bad_tag : termRow? (.arr #[.str "apply",.num 0,.num 0]) = none := rfl
+theorem type_bad_record_arity : typeRow? (.arr #[.str "op",.str "bool"]) = none := by rfl
+theorem type_bad_tag : typeRow? (.arr #[.str "arrow",.str "bool",.arr #[]]) = none := by rfl
+theorem term_bad_record_arity : termRow? (.arr #[.str "var",.str "p"]) = none := by rfl
+theorem term_bad_tag : termRow? (.arr #[.str "apply",.num 0,.num 0]) = none := by rfl
 
 theorem type_self_reference_refused :
-    typeStep? symbols typeCache 1 (.arr #[.str "op",.str "fun",.arr #[.num 1,.num 0]]) = none := rfl
+    typeStep? symbols typeCache 1 (.arr #[.str "op",.str "fun",.arr #[.num 1,.num 0]]) = none := by rfl
 theorem type_forward_reference_refused :
-    typeStep? symbols typeCache 1 (.arr #[.str "op",.str "fun",.arr #[.num 2,.num 0]]) = none := rfl
+    typeStep? symbols typeCache 1 (.arr #[.str "op",.str "fun",.arr #[.num 2,.num 0]]) = none := by rfl
 theorem missing_type_cache_refused :
-    typeStep? symbols (fun _ => none) 1 (.arr #[.str "op",.str "fun",.arr #[.num 0,.num 0]]) = none := rfl
+    typeStep? symbols (fun _ => none) 1 (.arr #[.str "op",.str "fun",.arr #[.num 0,.num 0]]) = none := by rfl
 theorem missing_operator_refused :
-    typeStep? symbols typeCache 4 (.arr #[.str "op",.str "missing",.arr #[]]) = none := rfl
+    typeStep? symbols typeCache 4 (.arr #[.str "op",.str "missing",.arr #[]]) = none := by rfl
 
 theorem term_self_reference_refused :
-    termStep? symbols typeCache termCache 3 (.arr #[.str "app",.num 3,.num 1]) = none := rfl
+    termStep? symbols typeCache termCache 3 (.arr #[.str "app",.num 3,.num 1]) = none := by rfl
 theorem term_forward_reference_refused :
-    termStep? symbols typeCache termCache 3 (.arr #[.str "app",.num 4,.num 1]) = none := rfl
+    termStep? symbols typeCache termCache 3 (.arr #[.str "app",.num 4,.num 1]) = none := by rfl
 theorem missing_term_cache_refused :
-    termStep? symbols typeCache (fun _ => none) 3 (.arr #[.str "app",.num 2,.num 1]) = none := rfl
+    termStep? symbols typeCache (fun _ => none) 3 (.arr #[.str "app",.num 2,.num 1]) = none := by rfl
 theorem missing_annotation_cache_refused :
-    termStep? symbols (fun _ => none) termCache 0 (.arr #[.str "var",.str "p",.num 0]) = none := rfl
+    termStep? symbols (fun _ => none) termCache 0 (.arr #[.str "var",.str "p",.num 0]) = none := by rfl
 theorem missing_constant_refused :
-    termStep? symbols typeCache termCache 2 (.arr #[.str "const",.str "missing",.num 0]) = none := rfl
+    termStep? symbols typeCache termCache 2 (.arr #[.str "const",.str "missing",.num 0]) = none := by rfl
 theorem nonvariable_binder_refused :
-    termStep? symbols typeCache termCache 5 (.arr #[.str "abs",.num 2,.num 0]) = none := rfl
+    termStep? symbols typeCache termCache 5 (.arr #[.str "abs",.num 2,.num 0]) = none := by rfl
 
 /-- Operator annotation syntax and operator arity are distinct checks. -/
 theorem malformed_operator_annotation_parses :
     typeStep? symbols typeCache 4 (.arr #[.str "op",.str "fun",.arr #[.num 0]]) =
-      some (.op TypeOp.function [Ty.bool]) := rfl
+      some (.op TypeOp.function [Ty.bool]) := by rfl
 
 theorem malformed_operator_annotation_unformed :
     typeFormedB SourceProfile.primitiveContext.signature (.op TypeOp.function [Ty.bool]) = false := by decide +kernel
@@ -129,7 +134,7 @@ theorem malformed_operator_annotation_unformed :
 /-- The decoder preserves the written annotation; the signature checker refuses it. -/
 theorem equality_annotation_parses :
     termStep? symbols typeCache termCache 5 (.arr #[.str "const",.str "=",.num 0]) =
-      some (.const Const.equality Ty.bool) := rfl
+      some (.const Const.equality Ty.bool) := by rfl
 
 theorem equality_annotation_infers : (SourceTerm.const Const.equality Ty.bool).inferType = some Ty.bool := by
   simp only [SourceTerm.inferType]
@@ -141,7 +146,7 @@ theorem equality_annotation_signature_refused :
 
 theorem illtyped_application_parses :
     termStep? symbols typeCache termCache 5 (.arr #[.str "app",.num 0,.num 0]) =
-      some (.app (.var (.global "p") Ty.bool) (.var (.global "p") Ty.bool)) := rfl
+      some (.app (.var (.global "p") Ty.bool) (.var (.global "p") Ty.bool)) := by rfl
 
 theorem illtyped_application_refused :
     (SourceTerm.app (.var (.global "p") Ty.bool) (.var (.global "p") Ty.bool)).check.isNone = true := by decide +kernel

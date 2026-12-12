@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachineRounds
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachineEntry
-import Mettapedia.GSLT.Contracts.OccurrenceExecution
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachineRounds
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NeedMachineEntry
+public import Mettapedia.GSLT.Contracts.OccurrenceExecution
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # Prime's fixed-program Need evaluation on Transform
@@ -11,6 +13,9 @@ theory. The round can contain several actual firings, but its terminal
 answer is not available before publication. This preserves the source
 clock, not a count of the implementation's internal copy steps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.FiniteRuleSearch
-import Mettapedia.OSLF.Syntax.FiniteRuleLabelledProofWire
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteRuleSearch
+public import Mettapedia.OSLF.Syntax.FiniteRuleLabelledProofWire
 
 /-!
 # Serialized proof production and exact independent replay
@@ -9,6 +11,8 @@ accepts only a complete tree with the specified ordered premise judgments.
 A serialized success replays to the exact produced tree, not merely another
 proof with the same conclusion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

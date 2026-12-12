@@ -17,8 +17,13 @@ Ported from: gf-rgl/src/czech/ResCze.gf (lines 625-846)
 7. **coForms** - interrogative "what"
 -/
 
-import Mettapedia.Languages.GF.HandCrafted.Czech.Morphology
-import Mettapedia.Languages.GF.HandCrafted.Czech.Adjectives
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Morphology
+public import Mettapedia.Languages.GF.HandCrafted.Czech.Adjectives
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.Czech.Pronouns
 
@@ -84,7 +89,7 @@ Source: GF ResCze.gf lines 635-721
 -/
 
 /-- Helper: build a PronForms with all fields set -/
-private def mkPronForms (a : Agr) (nom gen cgen pgen acc cacc pacc dat cdat pdat loc ins pins : String) : PronForms :=
+def mkPronForms (a : Agr) (nom gen cgen pgen acc cacc pacc dat cdat pdat loc ins pins : String) : PronForms :=
   { nom := nom, cnom := "", gen := gen, cgen := cgen, pgen := pgen
   , acc := acc, cacc := cacc, pacc := pacc
   , dat := dat, cdat := cdat, pdat := pdat
@@ -139,7 +144,7 @@ def adjFormsToDemPron (af : AdjForms) : DemPronForms :=
   , pgen := af.pgen, pdat := af.msins, pins := af.pins }
 
 /-- Helper: invariable DemPronForms (all fields = s) -/
-private def invarDemPron (s : String) : DemPronForms :=
+def invarDemPron (s : String) : DemPronForms :=
   { msnom := s, fsnom := s, nsnom := s, msgen := s, fsgen := s
   , msdat := s, fsacc := s, msloc := s, msins := s, fsins := s
   , mpnom := s, fpnom := s, pgen := s, pdat := s, pins := s }

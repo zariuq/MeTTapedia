@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Contracts.PaperRhoBinder
+module
+
+public import Mettapedia.GSLT.Contracts.PaperRhoBinder
 
 /-!
 # Structural congruence as the rho paper uses it
@@ -23,6 +25,8 @@ The whole-name binder test is the same in both readings
 (`nameEquivalence_bound_iff_nameEq`), so semantic substitution and the
 communication premise against a binder do not depend on the choice.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

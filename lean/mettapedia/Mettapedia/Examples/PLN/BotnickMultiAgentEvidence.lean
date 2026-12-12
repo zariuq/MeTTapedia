@@ -1,5 +1,7 @@
-import Mathlib.Tactic
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNMultiPathDependency
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNMultiPathDependency
 
 /-!
 # Botnick multi-agent evidence example
@@ -8,6 +10,8 @@ The Botnick-style lesson is source accounting.  Independent agents combine by
 noisy-OR; agents sharing a source combine by measured overlap; duplicate
 reports do not create new evidence.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Examples.PLN.BotnickMultiAgentEvidence
 

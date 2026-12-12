@@ -1,7 +1,11 @@
-import Mettapedia.Languages.CHR.Syntax
+module
+
+public import Mettapedia.Languages.CHR.Syntax
 
 /-! Independent IR versions of the fixed ground-CHR reference programs.
 These are ordinary programs consumed by the general compiler/controller. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

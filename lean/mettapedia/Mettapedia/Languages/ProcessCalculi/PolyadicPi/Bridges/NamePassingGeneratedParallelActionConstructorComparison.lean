@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedParallelActionCategoryComparison
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedConstructorCanonicalRemaining
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedParallelActionCategoryComparison
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingGeneratedConstructorCanonicalRemaining
 
 /-!
 # Complete constructor images in the parallel-action guest
@@ -10,6 +12,9 @@ own ordered products, function objects, evaluation and abstraction. Whole
 arrow transport identifies these independently formed constructors with the
 postcomposed compiler images, retaining all padded and function arguments.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -240,7 +245,7 @@ def targetValue : NamePassing.Presentation.Operator .tm → ArrowValue Target.{k
   | .definition => ⟨ordinary.termObject ⊗ ordinary.boundBodyObject, ordinary.termObject, ordinary.definition⟩
   | .carrier => ⟨ordinary.names ⊗ (ordinary.termObject ⊗ ordinary.termObject), ordinary.termObject, ordinary.carrier⟩
 
-private def mapValue (value : ArrowValue Original.{k}) : ArrowValue Target :=
+def mapValue (value : ArrowValue Original.{k}) : ArrowValue Target :=
   ⟨quotient.obj value.source, quotient.obj value.target, quotient.map value.arrow⟩
 
 theorem whole_target_constructor (operator : NamePassing.Presentation.Operator .tm) :

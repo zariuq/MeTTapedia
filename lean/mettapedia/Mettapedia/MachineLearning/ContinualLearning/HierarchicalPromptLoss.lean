@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Hierarchical continual-learning loss decomposition
@@ -26,6 +28,8 @@ No claim is made about learned prompts, representation distributions,
 Gaussian pseudo-features, optimization of the three heads, rehearsal freedom,
 or empirical accuracy.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

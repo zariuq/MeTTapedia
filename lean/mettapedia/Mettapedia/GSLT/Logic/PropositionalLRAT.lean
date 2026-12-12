@@ -1,7 +1,17 @@
-import Mettapedia.GSLT.Logic.PropositionalResolutionAuthority
-import Mettapedia.GSLT.LanguageDef.KernelCheckingClasses
-import Std.Tactic.BVDecide.LRAT.Checker
-import Std.Tactic.BVDecide.LRAT.Parser
+module
+
+public import Mettapedia.GSLT.Logic.PropositionalResolutionAuthority
+public import Mettapedia.GSLT.LanguageDef.KernelCheckingClasses
+public import Std.Tactic.BVDecide.LRAT.Checker
+public import Std.Tactic.BVDecide.LRAT.Parser
+import all Std.Tactic.BVDecide.LRAT.Internal.Checker
+import all Std.Tactic.BVDecide.LRAT.Internal.Empty
+import all Std.Tactic.BVDecide.LRAT.Internal.Rup
+import all Std.Tactic.BVDecide.LRAT.Internal.Basic
+import all Std.Tactic.BVDecide.LRAT.Internal.Assignment
+import all Std.Sat.CNF.Basic
+
+@[expose] public section
 
 /-!
 # LRAT refutations over the native propositional clauses
@@ -63,11 +73,15 @@ theorem literal_semantics (valuation : Nat → Bool) (literal : Literal) :
 
 theorem clause_semantics (valuation : Nat → Bool) (clause : Clause) :
     Std.Sat.CNF.Clause.eval valuation (encodeClause clause) = Clause.sat valuation clause := by
-  simp only [Std.Sat.CNF.Clause.eval, encodeClause, Std.Sat.CNF.Clause.literals_ofLiterals,
-    List.any_map, Clause.sat]
-  congr 1
-  funext literal
-  exact literal_semantics valuation literal
+  rw [Bool.eq_iff_iff, ← Std.Sat.CNF.Clause.sat_def, Std.Sat.CNF.Clause.sat_iff_exists_mem_eq]
+  simp only [← Std.Sat.CNF.Clause.mem_literals_iff, encodeClause,
+    Std.Sat.CNF.Clause.literals_ofLiterals, List.mem_map, Clause.sat, List.any_eq_true]
+  constructor
+  · rintro ⟨_, ⟨literal, member, rfl⟩, matched⟩
+    exact ⟨literal, member, (literal_semantics valuation literal) ▸ beq_iff_eq.mpr matched⟩
+  · rintro ⟨literal, member, satisfied⟩
+    exact ⟨encodeLiteral literal, ⟨literal, member, rfl⟩,
+      beq_iff_eq.mp ((literal_semantics valuation literal).trans satisfied)⟩
 
 theorem formula_semantics (valuation : Nat → Bool) (formula : CNF) :
     Std.Sat.CNF.eval valuation (encode formula) = CNF.sat valuation formula := by
@@ -131,7 +145,12 @@ def xorFormula : CNF :=
 def xorProof : Proof := #[.addRup 5 #[2] #[1, 2], .addEmpty 6 #[5, 3, 4]]
 
 theorem unknown_hint_refused :
-    checker.check PropositionalResolution.clash #[.addEmpty 3 #[17]] = false := by decide +kernel
+    checker.check PropositionalResolution.clash #[.addEmpty 3 #[17]] = false := by
+  change Std.Tactic.BVDecide.LRAT.Internal.check.go
+    (Std.Tactic.BVDecide.LRAT.Internal.State.ofCNF (encode PropositionalResolution.clash))
+    #[.addEmpty 3 #[17]] 0 = false
+  rw [Std.Tactic.BVDecide.LRAT.Internal.check.go]
+  decide +kernel
 
 /-- Executable controls use the real standard-library checker, whose hash
 tables depend on the host word width. These are runtime tests, separate from
@@ -171,3 +190,5 @@ theorem repetition_preserved :
 
 end Controls
 end Mettapedia.GSLT.Logic.PropositionalLRAT
+
+end

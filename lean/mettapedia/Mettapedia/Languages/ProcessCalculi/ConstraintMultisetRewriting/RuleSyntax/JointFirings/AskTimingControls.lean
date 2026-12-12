@@ -1,7 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.AskTiming
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Knowledge
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.AskTiming
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Knowledge
 
 /-! # Separating and positive controls for ask timing -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -22,7 +26,7 @@ def selfRule : Rule Tm :=
 def selfProgram : Program Tm := {selfRule}
 def emptyState : State Tm ℕ := ⟨PUnit.unit, [], ∅, fun _ => v 0⟩
 def selfFiring : Firing ℕ E selfProgram PUnit.unit :=
-  ⟨selfRule, Set.mem_singleton _, PUnit.unit, Subst.id atoms, ⟨[], [], []⟩, []⟩
+  ⟨selfRule, ⟨PUnit.unit, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[], [], []⟩, []⟩
 
 theorem self_fresh : selfFiring.Fresh X emptyState := by
   intro b g h
@@ -108,7 +112,7 @@ namespace Inconsistent
 def rule : Rule Tm := ⟨PUnit.unit, ⟨[], [], [(v 0, c 5), (v 0, c 6)], [], []⟩, []⟩
 def program : Program Tm := {rule}
 def firing : Firing ℕ E program PUnit.unit :=
-  ⟨rule, Set.mem_singleton _, PUnit.unit, Subst.id atoms, ⟨[], [], []⟩, []⟩
+  ⟨rule, ⟨PUnit.unit, rfl⟩, PUnit.unit, Subst.id atoms, ⟨[], [], []⟩, []⟩
 
 theorem after_refused : ¬ firing.Admits X emptyState := by
   intro admitted
@@ -134,9 +138,9 @@ def pinRule : Rule Tm := ⟨PUnit.unit, ⟨[], [c 5], [], [], []⟩, []⟩
 def program : Program Tm := {demandRule, pinRule}
 def start : State Tm ℕ := ⟨PUnit.unit, [], {0}, fun _ => v 0⟩
 def demand : OneMember action ℕ program :=
-  ⟨demandRule, Or.inl rfl, (fun n => v (n + 1)), ⟨[], [0], []⟩, []⟩
+  ⟨demandRule, ⟨none, rfl⟩, (fun n => v (n + 1)), ⟨[], [0], []⟩, []⟩
 def pin : OneMember action ℕ program :=
-  ⟨pinRule, Or.inr rfl, Subst.id atoms, ⟨[], [0], []⟩, []⟩
+  ⟨pinRule, ⟨some PUnit.unit, rfl⟩, Subst.id atoms, ⟨[], [0], []⟩, []⟩
 def both : Bag ℕ E program PUnit.unit := bagOf action [demand, pin]
 
 theorem fresh : both.Fresh X start := by

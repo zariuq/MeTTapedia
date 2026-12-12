@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.ReproducibleBuild.TrajectoryReplay
+module
+
+public import Mettapedia.GSLT.ReproducibleBuild.TrajectoryReplay
 
 /-!
 # Hatta's AGI-oriented reproducible-build requirements R1--R5
@@ -19,6 +21,8 @@ between an owner's required supply-chain steps and authenticated evidence for
 particular executions.  It abstracts authentication rather than claiming a
 particular cryptographic scheme.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshRangeAlias
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshRangeAlias
 
 /-!
 # Operator lookup after an unconstrained schematic range selection
@@ -7,6 +9,9 @@ A wildcard demand does not constrain a fresh result variable. The subsequent
 whole-arrow lookup introduces another fresh result variable and links the two
 unvalued classes. This is an actual source merge, not a numeric-range rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

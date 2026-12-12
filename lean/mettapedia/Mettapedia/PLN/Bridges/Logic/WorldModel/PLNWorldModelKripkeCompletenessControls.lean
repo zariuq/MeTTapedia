@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeCompleteness
+module
+
+public import Mettapedia.PLN.Bridges.Logic.WorldModel.PLNWorldModelKripkeCompleteness
 
 /-!
 # Controls for the Kripke world-model strength transport
@@ -16,6 +18,8 @@ Negative: the transport does not run backwards along an unprovable implication: 
 state `⊥` has strength `0` and `p₀` has strength `1` (`point_strength_bot_lt_atom`), so
 `p₀ ➝ ⊥` is not a theorem of `K` (`atom_imp_bot_not_provable_K`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

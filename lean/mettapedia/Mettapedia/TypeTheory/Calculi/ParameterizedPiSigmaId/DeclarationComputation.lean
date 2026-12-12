@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.JudgmentalEquality
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypingGeneration
+module
+
+public import Mettapedia.TypeTheory.JudgmentalEquality
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSignature
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypingGeneration
 
 /-!
 # Typed computation receipts for declaration-aware presentations
@@ -23,6 +25,8 @@ The distinction exposed here is important:
 Thus a raw signature is never promoted to computational authority merely
 because its equations are stable under renaming and substitution.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

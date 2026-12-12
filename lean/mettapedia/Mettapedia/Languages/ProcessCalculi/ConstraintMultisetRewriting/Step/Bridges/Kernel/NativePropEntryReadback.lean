@@ -1,5 +1,8 @@
-import Mettapedia.Machines.TIsa.X86MemoryBounds
-import Mettapedia.Machines.TIsa.X86PropRefinement
+module
+
+public import Mettapedia.Machines.TIsa.X86MemoryBounds
+public import Mettapedia.Machines.TIsa.X86PropRefinement
+public import Mettapedia.Machines.TIsa.X86AddressBounds
 
 /-!
 # Finite observations at the public proposition-rule caller
@@ -9,6 +12,8 @@ not require backing for its unread suffix or for the old output. Source region
 declarations fix the observed modes; they do not certify an issuer or hosting
 authority. The complete call retains its register, stack and receipt effects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -29,7 +34,7 @@ noncomputable def declaredModes (region : Fin 9) : Word :=
 theorem captured_declarations :
     X86LoadCapture.propImage.source.regions = X86LoadCapture.propImage.regions := by
   apply ProgramCapture.Program.regions_exact
-  kernel_reflexivity
+  exact List.all_eq_true.mp ImportedBundle.all_source_fields_checked _ (List.getElem_mem _)
 
 theorem declared_modes : declaredModes 0 = (1#64) ∧ declaredModes 1 = (2#64) := by
   constructor <;> kernel_reflexivity
@@ -108,16 +113,16 @@ def boundsFacts (keys : Finset Key) (modes : Fin 9 → Word) (values : Key → W
   have baseRead : wordAt? (memory state) (values (.register 0) + BitVec.ofNat 64 (16 * layout.region.val)) =
       some (values (.capabilityBase layout.region.val)) := by
     have fieldRead : field? state (16 * layout.region.val) = some (values (.capabilityBase layout.region.val)) := by
-      simpa only [readback,if_neg (by have := layout.region.isLt; omega : layout.region.val ≠ 255),
-        if_pos layout.region.isLt] using known (.capabilityBase layout.region.val) basePresent
+      simpa only [readback,ite_eq_right (by have := layout.region.isLt; omega : layout.region.val ≠ 255),
+        ite_eq_left layout.region.isLt] using known (.capabilityBase layout.region.val) basePresent
     unfold field? at fieldRead
     rw [frameKnown] at fieldRead
     exact fieldRead
   have lengthRead : wordAt? (memory state) (values (.register 0) + BitVec.ofNat 64 (16 * layout.region.val + 8)) =
       some (values (.capabilityLength layout.region.val)) := by
     have fieldRead : field? state (16 * layout.region.val + 8) = some (values (.capabilityLength layout.region.val)) := by
-      simpa only [readback,if_neg (by have := layout.region.isLt; omega : layout.region.val ≠ 255),
-        if_pos layout.region.isLt] using known (.capabilityLength layout.region.val) lengthPresent
+      simpa only [readback,ite_eq_right (by have := layout.region.isLt; omega : layout.region.val ≠ 255),
+        ite_eq_left layout.region.isLt] using known (.capabilityLength layout.region.val) lengthPresent
     unfold field? at fieldRead
     rw [frameKnown] at fieldRead
     exact fieldRead
@@ -210,15 +215,6 @@ theorem EntryReadback.byte_known {state : State} (input : EntryReadback state) (
   rw [BitVec.ofNat_add,BitVec.ofNat_toNat] at found
   exact found
 
-theorem offset_upper (pointer : Word) (size offset count : Nat) (positive : 0 < size)
-    (area : X86CanonicalSpan.Area pointer size) (inside : offset < size) (fits : offset + count ≤ size) :
-    (address (X86CanonicalSpan.narrow pointer).toInt offset).toInt + count ≤ (2 ^ 47 : Int) := by
-  rw [← X86CanonicalSpan.narrow_offset pointer size offset positive area inside,
-    X86CanonicalSpan.narrow_toInt _ (area.2 offset inside),
-    X86CanonicalSpan.offset_signed pointer size offset positive area inside]
-  have upper := X86CanonicalSpan.area_signed_upper pointer size positive area
-  omega
-
 theorem span_member (pointer : Word) (size first byte : Nat) (positive : 0 < size)
     (area : X86CanonicalSpan.Area pointer size) (inside : first + byte < size) :
     X86WriteWords.physicalAddress (address (X86CanonicalSpan.narrow pointer).toInt first) byte ∈ spanReads pointer size := by
@@ -268,7 +264,7 @@ noncomputable def EntryReadback.data {state : State} (input : EntryReadback stat
     outputFits := input.outputFits
     field := decodeField input.bytes
     fieldAddress := address (X86CanonicalSpan.narrow (input.values (.register 1))).toInt 8
-    fieldUpper := offset_upper _ 24 8 8 (by decide) input.premiseArea (by decide) (by decide)
+    fieldUpper := X86CanonicalSpan.offset_upper _ 24 8 8 (by decide) input.premiseArea (by decide) (by decide)
     fieldEffective := (X86CanonicalSpan.offset_representation _ 24 8 (by decide) input.premiseArea (by decide)).symm
     fieldAligned := X86CanonicalSpan.offset_aligned _ 24 8 (by decide) input.premiseArea (by decide) input.premiseAligned (by decide)
     fieldBytes := fun byte within => input.field_bytes ⟨byte,within⟩
@@ -327,7 +323,7 @@ noncomputable def EntryReadback.levelReadable {state : State} (input : EntryRead
   refine {
     dataAddress := address (X86CanonicalSpan.narrow (input.values (.register 1))).toInt 16
     effective := (X86CanonicalSpan.offset_representation _ 24 16 (by decide) input.premiseArea (by decide)).symm
-    upper := offset_upper _ 24 16 8 (by decide) input.premiseArea (by decide) (by decide)
+    upper := X86CanonicalSpan.offset_upper _ 24 16 8 (by decide) input.premiseArea (by decide) (by decide)
     aligned := X86CanonicalSpan.offset_aligned _ 24 16 (by decide) input.premiseArea (by decide) input.premiseAligned (by decide)
     bytes := ?_ }
   intro byte within

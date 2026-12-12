@@ -1,4 +1,7 @@
-import Lean
+module
+
+public meta import Lean
+meta import Mettapedia.Tools.ExposedRepr
 
 /-!
 # Import the grammar section of a TPP1 version-2 snapshot
@@ -14,22 +17,30 @@ checks subsequent statements about the imported constructor data; it does not
 prove the filesystem read or correspondence of this decoder with the C reader.
 -/
 
+public meta section
+
 namespace Mettapedia.GSLT.Parsing.ParserTableSnapshotGrammarSource
 
 open Lean Elab Term
+
+@[expose] section
 
 structure Symbol where
   kind : Nat
   name : String
   scope : Option String
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr Symbol
 
 structure Production where
   label : String
   category : String
   rhs : List Symbol
   authored : Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr Production
 
 structure Grammar where
   syntaxDigest : String
@@ -40,7 +51,11 @@ structure Grammar where
   tags : List String
   skipTags : List Nat
   productions : List Production
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr Grammar
+
+end
 
 private structure Cursor where
   bytes : ByteArray

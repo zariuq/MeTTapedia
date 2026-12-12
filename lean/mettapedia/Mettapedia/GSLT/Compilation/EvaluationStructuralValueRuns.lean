@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationStructuralTransitions
-import Mettapedia.GSLT.Compilation.EvaluationRootSteps
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralTransitions
+public import Mettapedia.GSLT.Compilation.EvaluationRootSteps
 
 /-! # Exact physical runs for typed recursive values
 
@@ -7,6 +9,9 @@ Every visited value constructor is checked against the rule table once.
 The resulting run theorem covers unbounded input depth and arbitrary
 continuations. A completed root returns through the public halt row.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues.Physical
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
@@ -92,7 +97,8 @@ private theorem value_shape {V : Control.TermView} {r : Control.StructuralValues
 
 theorem value_run {p : Program} {n : Layout} {l : LanguageDef} (env : Engine.RelationEnv) {root : String}
     (checked : check p n l root = true) {t : Pattern} (value : Value (V := Control.TermView.ofPattern) p.code.fields t)
-    {free : FreeTypeContext} {bound sort} (typed : HasType p.language free bound t (.base sort)) (outer : Pattern) :
+    {free : FreeTypeContext} {bound sort} (typed : HasType p.language free bound t (.base sort))
+    (canonical : t.hasCanonicalBinderMetadata = true) (outer : Pattern) :
     Forced (Step env l) (.apply (n.eval sort) [t,outer]) (returnCost p.code t) (.apply (n.ret sort) [t,outer]) := by
   obtain ⟨head,args,shape⟩ := value_shape value
   change t = .apply head args at shape
@@ -106,7 +112,7 @@ theorem value_run {p : Program} {n : Layout} {l : LanguageDef} (env : Engine.Rel
   | nil =>
     simp only [checkRow,declared] at row
     rw [returnCost,declared]
-    exact shallow_only row env types outer
+    exact shallow_only row env types canonical outer
   | cons first more =>
     simp only [checkRow,declared] at row
     cases read : (p.code.demand.order g.label).mapM (readPort g) with
@@ -126,7 +132,8 @@ theorem value_run {p : Program} {n : Layout} {l : LanguageDef} (env : Engine.Rel
         have hi : port.index.val < args.length := by simp [types.length_eq]
         rw [List.getElem?_eq_getElem hi] at got
         obtain rfl := Option.some.inj got
-        exact value_run env checked val (typed_port types located) k
+        exact value_run env checked val (typed_port types located)
+          ((Pattern.hasCanonicalBinderMetadataList_eq_true_iff args).mp canonical _ (List.getElem_mem ..)) k
       have start := Forced.one (transfer_step_iff enter env as outer)
       have path := (start.append (walk env p.code as outer ps 0 stages children)).append (exit_only exit_ env as outer)
       have cost := ports_cost (code := p.code) as read
@@ -141,21 +148,23 @@ decreasing_by
   subst_vars
   exact Control.Pattern.size_arg (List.getElem_mem ..)
 
-/-- Only the original input can be published after loading a typed value.
+/-- Only the original input can be published after loading a typed value with canonical binder metadata.
 Every physical successor on the way to publication is forced. -/
 theorem loaded_value {p : Program} {n : Layout} {l : LanguageDef} (env : Engine.RelationEnv) {sort : String}
     (checked : check p n l sort = true) {t : Pattern} (value : Value (V := Control.TermView.ofPattern) p.code.fields t)
-    {free : FreeTypeContext} {bound} (typed : HasType p.language free bound t (.base sort)) :
+    {free : FreeTypeContext} {bound} (typed : HasType p.language free bound t (.base sort))
+    (canonical : t.hasCanonicalBinderMetadata = true) :
     Forced (Step env l) (load n sort t) (returnCost p.code t + 1) (EvaluationMachineLowering.value n sort t) := by
   have halt := (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp checked).1).2
-  exact (value_run env checked value typed (.apply (n.halt sort) [])).append
+  exact (value_run env checked value typed canonical (.apply (n.halt sort) [])).append
     (Forced.one (fun u => publish_step_iff halt env t u))
 
 theorem published_iff {p : Program} {n : Layout} {l : LanguageDef} (env : Engine.RelationEnv) {sort : String}
     (checked : check p n l sort = true) {t : Pattern} (val : Value (V := Control.TermView.ofPattern) p.code.fields t)
-    {free : FreeTypeContext} {bound} (typed : HasType p.language free bound t (.base sort)) (u : Pattern) :
+    {free : FreeTypeContext} {bound} (typed : HasType p.language free bound t (.base sort))
+    (canonical : t.hasCanonicalBinderMetadata = true) (u : Pattern) :
     Relation.ReflTransGen (Step env l) (load n sort t) (value n sort u) ↔ u = t := by
-  have path := loaded_value env checked val typed
+  have path := loaded_value env checked val typed canonical
   have terminal := (Bool.and_eq_true_iff.mp checked).2
   constructor
   · intro run

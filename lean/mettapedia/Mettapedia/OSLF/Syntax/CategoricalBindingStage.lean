@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingStageCore
-import Mettapedia.OSLF.Syntax.CategoricalBindingEquations
-import Mettapedia.OSLF.Syntax.SecondOrderEquationModelNaturality
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingStageCore
+public import Mettapedia.OSLF.Syntax.CategoricalBindingEquations
+public import Mettapedia.OSLF.Syntax.SecondOrderEquationModelNaturality
 
 /-!
 # The binding clone of generalized elements at a stage
@@ -13,6 +15,9 @@ interpreted by its representative, sound because the model satisfies the
 equations, and restaged along `x`. Reindexing `x` along a class of contextual
 assignments is instantiating the metavariables by that assignment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

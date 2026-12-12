@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.V13GaugeBufferedLockedInterface
+module
+
+public import Mettapedia.Computability.PNP.V13GaugeBufferedLockedInterface
 
 /-!
 # PNP v13 public-input interface battery
@@ -8,6 +10,8 @@ abstract gauge-buffered locked interface.  The full-public-read decomposition
 test is deliberately stated with one explicit concrete obligation: a primitive
 public read whose CD-ENF contains only neutral leaves must be target-blind.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

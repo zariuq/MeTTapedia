@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalExecutionControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalExecutionControls
 
 /-!
 # A source clause consumes another source clause's pending answer
@@ -7,6 +9,8 @@ The first clause publishes x with x = 1 still pending. The second clause
 opens that row, binds its own query variable and produces (1, 7). Both are
 actual zero-fuel compiler firings. A source take of 2 has no compiled result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

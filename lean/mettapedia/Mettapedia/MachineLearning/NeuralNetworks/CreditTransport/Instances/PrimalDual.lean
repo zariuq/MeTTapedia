@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.Predictive
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.Predictive
 
 /-!
 # Primal-dual predictive-credit instances
@@ -14,6 +16,8 @@ specialization fixes leak and initial dual state to zero and uses the final
 primal step of the published PC-ALM schedule.  No convergence or nonlinear
 scale claim is made here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

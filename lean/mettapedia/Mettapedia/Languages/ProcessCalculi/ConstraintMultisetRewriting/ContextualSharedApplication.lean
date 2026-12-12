@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFamilies
-import Mettapedia.OSLF.Syntax.BindingSignatureABTSubstitution
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.SharedApplication
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFamilies
+public import Mettapedia.OSLF.Syntax.BindingSignatureABTSubstitution
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.SharedApplication
 
 /-!
 # Contextual application through the common shared-reference graft
@@ -14,6 +16,8 @@ characterizes the two-sided equation, with both sides instantiated.
 These laws concern represented inputs. Native allocation and schema-selection
 correspondence are separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

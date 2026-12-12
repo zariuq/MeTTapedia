@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.SemanticServiceInvocation
-import Mettapedia.GSLT.Dynamics.ServiceResumption
+module
+
+public import Mettapedia.GSLT.LanguageDef.SemanticServiceInvocation
+public import Mettapedia.GSLT.Dynamics.ServiceResumption
 
 /-!
 # Nested invocation of semantically qualified services
@@ -22,6 +24,9 @@ OSLF realization nor an interpretation shared by different native languages.
 Formerly `Mettapedia.GSLT.LanguageDef.NIKServiceResumption`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.GSLT.LanguageDef.NIKServiceResumption`; it is now `Mettapedia.GSLT.LanguageDef.SemanticServiceResumption`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

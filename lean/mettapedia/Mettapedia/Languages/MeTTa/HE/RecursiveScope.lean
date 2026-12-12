@@ -1,6 +1,12 @@
-import Mettapedia.Languages.MeTTa.HE.RecursiveEncoding
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.Languages.MeTTa.HE.EquationFreshening
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RecursiveEncoding
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.Languages.MeTTa.HE.EquationFreshening
+import all Mettapedia.Languages.MeTTa.HE.EquationFreshening
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -30,8 +36,7 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open RecursiveTasks RecursiveEncoding Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Spec.Match.Merge Spec.Match.ModelTheory Spec.Eval.Steps
 
-open private atomVariables_eq_typeVars
-  from Mettapedia.Languages.MeTTa.HE.EquationFreshening
+open Mettapedia.Languages.MeTTa.HE.EquationFreshening (atomVariables_eq_typeVars)
 
 /-- The low structural inventory agrees with the existing translated reading. -/
 theorem configurationNames_translated (configuration : Configuration) :

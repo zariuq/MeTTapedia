@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataSourceExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataSourceExecution
 
 /-!
 # The position derivative executes in the retained PeTTa source
@@ -9,6 +11,9 @@ proved by composing the actual equation, native equality, first-match cases
 and recursive calls. There is no primitive that asks the Lean derivative for
 its result.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -22,9 +27,9 @@ open _root_.Mettapedia.Languages.MeTTa.PeTTa.Effects (State)
 open Eval MatchAutomataProgram
 open MatchAutomataSourceExecution (listValue)
 
-private abbrev a (head : String) (arguments : List Atom) : Atom :=
+abbrev a (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
-private abbrev v (name : String) : Atom := .var name
+abbrev v (name : String) : Atom := .var name
 
 def positionTerm (position : SubtermMatching.Position) : Term := encodeList Term.natural position
 def keyTerm (key : ConstructorKey Term) : Term := .application "MKey" [key.head, .natural key.arity]
@@ -56,7 +61,7 @@ private theorem keyTerm_injective : Function.Injective keyTerm := by
   have arities := (List.cons.inj (List.cons.inj arguments).2).1
   exact congrArg₂ ConstructorKey.mk heads (Term.natural.inj arities)
 
-private def deriveEquation : SpaceSemantics.Equation :=
+def deriveEquation : SpaceSemantics.Equation :=
   (equations "gslt:automata:derive")[0]'(by decide +kernel)
 
 private def recursiveCall : Atom := a "gslt:automata:derive" [a "Observe" [v "position", v "key"], v "rest"]
@@ -75,7 +80,7 @@ private theorem shape : deriveEquation.body =
     a "case" [v "pending", .expression (cases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
-private def environment (observation : TopDownMatchDerivatives.Observation Term)
+def environment (observation : TopDownMatchDerivatives.Observation Term)
     (pending : List (TopDownMatchDerivatives.Obligation Term)) : Subst :=
   [("pending", listValue (pending.map obligationTerm)),
     ("key", CettaWireAtom.encode (keyTerm observation.key)),
@@ -252,7 +257,7 @@ def locationTerm (location : SubtermMatching.Location) : Term :=
 def goalTerm (goal : TopDownMatchDerivatives.Goal Term) : Term :=
   .application "MGoal" [locationTerm goal.location, encodeList obligationTerm goal.pending]
 
-private def goalsEquation : SpaceSemantics.Equation :=
+def goalsEquation : SpaceSemantics.Equation :=
   (equations "gslt:automata:derive-goals")[0]'(by decide +kernel)
 private def goalsRecursive : Atom := a "gslt:automata:derive-goals" [v "observation", v "rest"]
 private def goalsRetained : Atom := a "LCons" [a "MGoal" [v "location", v "remaining"], v "tail"]
@@ -270,7 +275,7 @@ private theorem goals_shape : goalsEquation.body =
     a "case" [v "goals", .expression (goalsCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
-private def goalsEnvironment (observation : TopDownMatchDerivatives.Observation Term)
+def goalsEnvironment (observation : TopDownMatchDerivatives.Observation Term)
     (goals : List (TopDownMatchDerivatives.Goal Term)) : Subst :=
   [("goals", listValue (goals.map goalTerm)), ("observation", CettaWireAtom.encode (obligationTerm observation))]
 
@@ -399,8 +404,8 @@ theorem deriveGoals_returns (state : State) (observation : TopDownMatchDerivativ
 def finishedTerm (goals : List (TopDownMatchDerivatives.Goal Term)) (dispatches : Nat) : Term :=
   .application "MFinished" [encodeList goalTerm goals, .natural dispatches]
 
-private abbrev number (count : Nat) : Atom := CettaWireAtom.encode (.natural count)
-private def executeEquation : SpaceSemantics.Equation :=
+abbrev number (count : Nat) : Atom := CettaWireAtom.encode (.natural count)
+def executeEquation : SpaceSemantics.Equation :=
   (equations "gslt:automata:execute")[0]'(by decide +kernel)
 private def executePairs : List Atom :=
   [.expression [v "count", a "gslt:automata:length" [v "goals"]],
@@ -416,7 +421,7 @@ private theorem execute_shape : executeEquation.body =
     a "case" [v "observations", .expression (executeCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
-private def executeEnvironment (observations : List (TopDownMatchDerivatives.Observation Term))
+def executeEnvironment (observations : List (TopDownMatchDerivatives.Observation Term))
     (goals : List (TopDownMatchDerivatives.Goal Term)) (dispatches : Nat) : Subst :=
   [("dispatches", number dispatches), ("goals", listValue (goals.map goalTerm)),
     ("observations", listValue (observations.map obligationTerm))]
@@ -560,7 +565,7 @@ theorem execute_completed_iff (state : State)
   pure_returns_derivation_iff program [] state state _ _
     (execute_returns state observations goals dispatches) after answers input output
 
-private def completedEquation : SpaceSemantics.Equation :=
+def completedEquation : SpaceSemantics.Equation :=
   (equations "gslt:automata:completed")[0]'(by decide +kernel)
 private def completedRetained : Atom := a "LCons" [v "location", v "tail"]
 private def completedCons : Atom :=
@@ -574,7 +579,7 @@ private theorem completed_shape : completedEquation.body =
     a "case" [v "goals", .expression (completedCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
-private def completedEnvironment (goals : List (TopDownMatchDerivatives.Goal Term)) : Subst :=
+def completedEnvironment (goals : List (TopDownMatchDerivatives.Goal Term)) : Subst :=
   [("goals", listValue (goals.map goalTerm))]
 
 private theorem completed_clause (goals : List (TopDownMatchDerivatives.Goal Term)) :

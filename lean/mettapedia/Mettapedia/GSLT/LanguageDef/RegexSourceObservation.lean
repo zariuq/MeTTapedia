@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.RegexSourceAuthored
-import Mettapedia.GSLT.LanguageDef.RegexSourcePike
-import Mettapedia.GSLT.LanguageDef.RegexCaptureObservation
-import Mettapedia.GSLT.LanguageDef.RegexSourceProjection
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexSourceAuthored
+public import Mettapedia.GSLT.LanguageDef.RegexSourcePike
+public import Mettapedia.GSLT.LanguageDef.RegexCaptureObservation
+public import Mettapedia.GSLT.LanguageDef.RegexSourceProjection
+
+@[expose] public section
 
 /-!
 # Authored compiler execution to public source observations
@@ -266,13 +270,13 @@ theorem projected_pike_winner {text : List Char} {input : Term} (helperFuel trav
 
 namespace Controls
 
-private def initial (pattern : Pattern) : Thread (Graph.Owned (compile pattern)) 0 :=
+def initial (pattern : Pattern) : Thread (Graph.Owned (compile pattern)) 0 :=
   ⟨(⟨.root, by simpa [compile] using Graph.compile_entry_owned pattern⟩, 0), CaptureObservation.initialRegisters 0, []⟩
 
-private def probe : Probe Graph.CharacterClass String 0 := ⟨fun _ _ => false, fun _ _ => false⟩
+def probe : Probe Graph.CharacterClass String 0 := ⟨fun _ _ => false, fun _ _ => false⟩
 
-private def emptyCapture : Observation := ⟨⟨0, 0⟩, [some ⟨0, 0⟩, some ⟨0, 0⟩], []⟩
-private def absentCapture : Observation := ⟨⟨0, 0⟩, [some ⟨0, 0⟩, none], [false]⟩
+def emptyCapture : Observation := ⟨⟨0, 0⟩, [some ⟨0, 0⟩, some ⟨0, 0⟩], []⟩
+def absentCapture : Observation := ⟨⟨0, 0⟩, [some ⟨0, 0⟩, none], [false]⟩
 
 /-- This invokes the actual authored compiler and actual Pike driver before
 concluding independent winning source meaning and valid public captures. -/
@@ -313,3 +317,5 @@ theorem authored_pike_cannot_return_inverted_capture :
 end Controls
 
 end Mettapedia.GSLT.LanguageDef.RegexSelection.Source.Observation
+
+end

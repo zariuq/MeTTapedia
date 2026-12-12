@@ -1,13 +1,14 @@
-import Mettapedia.GSLT.Poly.CollectionIndexedComplete
-import Mathlib.Data.Fin.Pigeonhole
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.List.FinRange
-import Mathlib.Data.List.Forall2
-import Mathlib.Data.List.GetD
-import Mathlib.Data.List.Perm.Basic
-import Mathlib.Logic.Basic
-import Mathlib.Logic.Equiv.Basic
-import Mathlib.Logic.Equiv.Defs
+module
+
+public import Mettapedia.GSLT.Poly.CollectionIndexedComplete
+public import Mathlib.Data.Fin.Pigeonhole
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.List.FinRange
+public import Mathlib.Data.List.Forall2
+public import Mathlib.Data.List.GetD
+public import Mathlib.Data.List.Perm.Basic
+public import Mathlib.Logic.Equiv.Basic
+public import Mathlib.Logic.Equiv.Defs
 
 /-!
 # Quotient of an indexed collection tree
@@ -16,6 +17,8 @@ Permuting one bag or set parameter, and deleting one duplicate set child, is
 the same equivalence on closed patterns and on indexed trees. A vector has no
 such step, so its quotient is the tree.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CommFootprint
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CommFootprint
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Context
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu
+public import Mathlib.Logic.Relation
 
 /-!
 # Running the rho COMM step on parallel workers
@@ -38,6 +40,9 @@ of one copy followed by the COMM step, in the derived calculus with replication
 (`persistentComm_realizes`), and every valid run is a sequence of such steps and structural
 congruences (`run_realizes_derived`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

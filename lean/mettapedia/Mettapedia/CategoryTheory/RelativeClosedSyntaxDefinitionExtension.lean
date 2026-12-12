@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxArrowInterpretation
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationInterpretation
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapComposition
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationReadout
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxArrowInterpretation
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationInterpretation
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapComposition
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationReadout
 
 /-!
 # Independently named arrows with authored defining expressions
@@ -12,6 +14,8 @@ equation. Independent target arrows extend a realized interpretation exactly
 when their complete values agree with the independently evaluated bodies.
 All original expressions and quotient arrows are recovered by restriction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

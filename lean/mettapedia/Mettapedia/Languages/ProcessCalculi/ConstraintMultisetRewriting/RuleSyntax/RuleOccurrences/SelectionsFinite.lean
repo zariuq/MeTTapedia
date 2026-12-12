@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.RowLocality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.RowLocality
 
 /-!
 # Finitely many selections
@@ -17,6 +19,9 @@ identities (`RuleSyntax.Controls.made_choices_infinite`), the opening off the ru
 (`FreeData.free_data`), and the made rule identities (`WritingBack.Atoms.new_identity_free`). The set
 is not empty in general: `UsedUp.once_admitted` is a member of its own.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

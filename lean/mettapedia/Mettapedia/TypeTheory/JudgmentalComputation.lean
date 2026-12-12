@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Core.LooseRelationEquipment
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.Core.LooseRelationEquipment
 
 /-!
 # Judgment-indexed proof-relevant computation
@@ -21,6 +24,8 @@ connects an ordinary extrinsic typing judgment and a raw step relation to this
 form: a preservation lift is precisely the missing datum needed to turn a raw
 step from a typed source into a judgment-indexed step.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory
 
@@ -154,7 +159,8 @@ namespace ErasureCanary
 inductive CanaryIndex where
   | first
   | second
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.TypeTheory.JudgmentalComputation.ErasureCanary.CanaryIndex
 
 def canaryComputation : JudgmentalComputation CanaryIndex where
   State := fun _ => Unit

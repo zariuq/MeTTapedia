@@ -1,5 +1,7 @@
-import Mathlib.Logic.Relation
-import Mettapedia.GSLT.LanguageDef.IndexedCheckerOperational
+module
+
+public import Mathlib.Logic.Relation
+public import Mettapedia.GSLT.LanguageDef.IndexedCheckerOperational
 
 /-!
 # An Agda-shaped core nucleus as operational and checking GSLTs
@@ -27,6 +29,8 @@ The annotated lambda is a checking artifact, not a claim about Agda syntax.  A
 future source-faithfulness theorem must relate parsed Agda binders
 and elaborated internal terms to this carrier.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Agda.CoreGSLT
 

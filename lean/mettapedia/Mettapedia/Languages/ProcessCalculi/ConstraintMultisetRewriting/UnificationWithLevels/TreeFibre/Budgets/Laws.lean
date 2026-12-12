@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.BudgetedConversion
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchOutcome
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.BudgetedConversion
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SearchOutcome
 
 /-!
 # Budgets as outcomes: the laws of a budgeted decision procedure
@@ -41,6 +43,9 @@ itself, its only reduct is itself, so no normalizer answers it, and the pair is 
 (`omega_undecided`). With the declared addition's normalizer, a normal pair outside its first-order fragment is
 exhausted at every budget too (`lam_undecided`, `conversion_not_answered_everywhere`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

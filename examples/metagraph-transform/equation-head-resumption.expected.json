@@ -1,0 +1,4 @@
+{
+  "all": [["yes","yes"], ["call","write:first","yield:cooked","write:published","redo","write:resumed","yield:cooked","write:published","redo","write:failed","fail"]],
+  "first": [["yes"], ["call","write:first","yield:cooked","write:published"]]
+}

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Erlang.GuardTotality
-import Mettapedia.Languages.Erlang.ClauseDispatch
+module
+
+public import Mettapedia.Languages.Erlang.GuardTotality
+public import Mettapedia.Languages.Erlang.ClauseDispatch
 
 /-!
 # The machine's clause choice is Erlang's clause selection
@@ -14,6 +16,9 @@ verdicts given by running them (`guardVerdict`). The choice is reached in finite
 * Patterns that need the identity profile beside a guard that does not return `true` pass to the next clause, in the
   machine as in selection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

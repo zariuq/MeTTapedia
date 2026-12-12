@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.RelativeClosedPositionedModalLocalModels
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionCoherent
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorCanonicalExtension
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedPositionedModalLocalModels
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionCoherent
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorCanonicalExtension
 
 /-!
 # Coherent classification of the complete positioned-modal presentation
@@ -17,6 +19,9 @@ cells; their complete uniqueness is derived. Canonical admission and the
 identity comparison are calibrated by the independent evaluator. No literal
 raw-header equality or varying-theory free/forgetful action is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

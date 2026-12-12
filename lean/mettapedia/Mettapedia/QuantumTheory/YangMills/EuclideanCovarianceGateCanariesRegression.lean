@@ -1,8 +1,12 @@
-import Mettapedia.QuantumTheory.YangMills.EuclideanCovarianceGateCanaries
+module
+
+public import Mettapedia.QuantumTheory.YangMills.EuclideanCovarianceGateCanaries
 
 /-!
 # Yang-Mills Euclidean-covariance gate canary regression
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

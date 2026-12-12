@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeShearAccelerationObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeShearAccelerationObstruction
 
 /-!
 # Affine and quadratic finite-mode pressure basis.
@@ -7,6 +9,9 @@ This module contains the reusable pressure modes and gradient-synthesis facts.
 Closure, obstruction, and concrete reconstruction examples live in downstream
 modules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

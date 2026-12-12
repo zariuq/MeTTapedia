@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldReportRenaming
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEControlOnTransform
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEWorldReportRenaming
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEControlOnTransform
 
 /-!
 # Transport live HE reports on its existing Transform rules
@@ -8,6 +10,9 @@ The source path transports by the laws of its ports; both paths then use the ver
 Transform presentation. This correspondence is about the relation of those rules, not yet
 completeness of an executable selection of their finite condition replies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

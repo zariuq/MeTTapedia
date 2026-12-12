@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingConstructorClassifying
-import Mettapedia.Languages.LambdaCalculus.NamePassingPresentation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingConstructorClassifying
+public import Mettapedia.Languages.LambdaCalculus.NamePassingPresentation
 
 /-!
 # Open name-passing trees in the generated closed constructor category
@@ -13,6 +15,8 @@ The independently typed raw arrow retains all products, projections and
 abstraction annotations. It gives a quotient arrow only after its genuine
 generated admission tree has been constructed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

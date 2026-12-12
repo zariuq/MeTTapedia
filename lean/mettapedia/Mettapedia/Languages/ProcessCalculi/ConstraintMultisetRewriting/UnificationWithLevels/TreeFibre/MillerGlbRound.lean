@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerGlb
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerDecided
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerGlb
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.MillerDecided
 
 /-!
 # The Miller solver without the chain of codomains: lowering to the greatest lower bound as a round
@@ -20,6 +22,9 @@ exact (`millerGlb_exact`). After it the two codomains are both `g`, so the solvi
 * **The solver** (`stepViewGlb`, `millerGlbRound`, `millerGlbSolver`): the Miller round, except that the shape it is
   stuck on is lowered and solved, for a greatest lower bound given by a function (`glb`, with its specification).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

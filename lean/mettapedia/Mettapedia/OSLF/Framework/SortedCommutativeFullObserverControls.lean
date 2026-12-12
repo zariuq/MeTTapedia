@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeFullObserverSeparation
-import Mettapedia.OSLF.Framework.SortedCommutativeProbeReconstructionControls
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeFullObserverSeparation
+public import Mettapedia.OSLF.Framework.SortedCommutativeProbeReconstructionControls
 
 /-!
 # Full future assays versus current root names and empty receipts
@@ -11,6 +13,9 @@ representatives differ. If receipt origins are empty, every actual firing
 is impossible and two independently distinct source classes are bisimilar;
 the inhabited-origin qualifier is necessary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -34,7 +39,7 @@ theorem full_observers_separate_independently_distinct_source_heads :
   exact SortedCommutativeSourceControls.source_values_are_distinct
     ((full_observer_bisimilar_iff_source_equal (arity := arity) (Origins := Nat) ⟨7⟩ _ _).mp related)
 
-private def sourceHeadName
+def sourceHeadName
     (head : Head (signature := Source.signature arity) (Parallel := Source.Parallel arity) (ULift.up ())) : Symbol :=
   match head with
   | .node symbol _arguments => symbol

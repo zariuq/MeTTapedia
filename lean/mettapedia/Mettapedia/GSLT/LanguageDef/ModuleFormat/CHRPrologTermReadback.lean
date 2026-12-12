@@ -1,11 +1,20 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologReadback
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologSyntax
-import Mettapedia.Logic.Prolog.ReaderLexerPrinted
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologReadback
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologSyntax
+public import Mettapedia.Logic.Prolog.ReaderLexerPrinted
+-- rfl/decide on the Prolog term readback reach these upstream bodies (Int/Nat repr and Nat.digitChar, Nat.land, string defs)
+import all Init.Data.Int.Repr
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.String.Defs
+import all Init.Data.Repr
 
 /-! Printed C0 sentences read back as their source terms. The canonical
 printer's sentences lex to tokens whose operator structure the reference
 term reader, under the CHR profile, parses into exactly the source terms
 that `CHRPrologReadback` lowers. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -14,7 +23,7 @@ namespace Mettapedia.GSLT.LanguageDef.ModuleFormat.CHRPrologTermReadback
 open Mettapedia.Logic.Prolog
 open Mettapedia.Languages
 open Mettapedia.Logic.Prolog.ReaderOperator
-open private parseNatBase parseNatBase.loop asciiDigit? from Mettapedia.Logic.Prolog.ReaderNumber
+open Mettapedia.Logic.Prolog.ReaderNumber (parseNatBase parseNatBase.loop asciiDigit?)
 
 /-! ## Decimal numbers -/
 
@@ -233,9 +242,7 @@ theorem postfixes_none (name : String) : postfixes chr.operators name = [] := by
 /-! ## One step of the reader -/
 
 open Mettapedia.Logic.Prolog.ReaderTerm (State Parsed)
-open private parseExpressionAux parsePrefixOrPrimaryAux parsePrefixAux parsePrimaryAux parseApplicationAux
-  parseArgumentsAux parseTailAux consumePunctuation adjacent tokenStartsTerm operatorName? firstEligiblePrefix
-  firstEligibleInfix firstEligiblePostfix eligible eligiblePrefix negateConstant from Mettapedia.Logic.Prolog.ReaderTerm
+open Mettapedia.Logic.Prolog.ReaderTerm (parseExpressionAux parsePrefixOrPrimaryAux parsePrefixAux parsePrimaryAux parseApplicationAux parseArgumentsAux parseTailAux consumePunctuation adjacent tokenStartsTerm operatorName? firstEligiblePrefix firstEligibleInfix firstEligiblePostfix eligible eligiblePrefix negateConstant)
 
 theorem quoted_not_prefix (name : String) (maximum : Nat) (quotedOperator : chr.quotedOperator name = true) :
     firstEligiblePrefix chr.operators name maximum = none := by
@@ -2246,7 +2253,7 @@ theorem variable_chars (index : Nat) :
     (CHRPrologPrinter.variableName index).toList = (indexed index).chars := by
   simp [CHRPrologPrinter.variableName, indexed, Lexeme.chars]
 
-theorem intercalate_single (text : String) : String.intercalate ", " [text] = text := rfl
+theorem intercalate_single (text : String) : String.intercalate ", " [text] = text := by rfl
 
 mutual
   theorem value_chars : ∀ datum : CHR.Value,
@@ -2387,7 +2394,7 @@ theorem rule_chars (rule : CHR.Rule) :
 
 /-! ## The printed lexemes lex back -/
 
-open private isIdentifierContinue fullStopFollows from Mettapedia.Logic.Prolog.ReaderLexer
+open Mettapedia.Logic.Prolog.ReaderLexer (isIdentifierContinue fullStopFollows)
 
 /-- Every lexeme of the sequence reads, given the text after the sequence. -/
 inductive ReadsBefore : List Lexeme → List Char → Prop

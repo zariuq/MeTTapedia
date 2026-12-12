@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAI.SelfModification.FiniteHorizon
+module
+
+public import Mettapedia.UniversalAI.SelfModification.FiniteHorizon
 
 /-!
 # Three finite evaluation profiles
@@ -11,6 +13,8 @@ horizon: it does not implement a sequence of utility-changing actions.
 These are evaluations of supplied policies, not suprema over policies. Utilities
 are real-valued and coefficients are raw weights unless `ProbabilityRows` holds.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.SelfModification
 

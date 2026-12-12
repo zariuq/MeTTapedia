@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationConstructorTyping
-import Mettapedia.GSLT.Compilation.EvaluationArrowValue
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationConstructorTyping
+public import Mettapedia.GSLT.Compilation.EvaluationArrowValue
+import all Mettapedia.GSLT.Compilation.EvaluationArrowValue
+import all Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 
 /-! # The evaluator's generated row for a unary binding value
 
@@ -7,6 +11,9 @@ The source signature fixes how the reader expands the operand register.
 On an anonymous abstraction the expanded row returns the entire body under
 the original binder, for arbitrary loose indices and continuation terms.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 
@@ -16,8 +23,10 @@ open Control.AuthoredEvaluation (Spec)
 open SourceInventory
 open Administration (rawRows ControlShape arrowValueRule Fires)
 open LanguageDef.ModuleSource
-open private operand continuation rawArrowRule from Mettapedia.GSLT.Compilation.EvaluationArrowValue
-open private sortCtors from Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.Administration (rawArrowRule)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.Administration (continuation)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.Administration (operand)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering (sortCtors)
 
 /-- The pattern passes in the representation phase of the public module reader,
 applied to one rewrite. The last pass only accesses the grammar. -/

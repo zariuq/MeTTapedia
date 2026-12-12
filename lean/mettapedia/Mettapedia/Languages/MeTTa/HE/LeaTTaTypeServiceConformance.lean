@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.HE.EvaluatorBindingExtension
-import Mettapedia.Languages.MeTTa.HE.LeaTTaSpecTypeService
-import Mettapedia.Languages.MeTTa.HE.LeaTTaBranchLocalTypeScanConformance
-import Mettapedia.Languages.MeTTa.HE.LeaTTaSelectedTypePolicyConformance
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationSelectionConformance
-import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.SelectionEquivariance
+module
+
+public import Mettapedia.Languages.MeTTa.HE.EvaluatorBindingExtension
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaSpecTypeService
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaBranchLocalTypeScanConformance
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaSelectedTypePolicyConformance
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationSelectionConformance
+public import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.SelectionEquivariance
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -6451,16 +6455,16 @@ theorem preparedPackageTypeService_runtimeConformance_ofAtomsGT
 
 /-! ## Boundary canaries -/
 
-private def identityPreparation : TypePreparationOracle where
+def identityPreparation : TypePreparationOracle where
   prepare := fun _ atom prepared => prepared = atom
 
-private def nullaryExpression : Atom :=
+def nullaryExpression : Atom :=
   .expression [.symbol "f"]
 
-private def nullaryFunctionType : Atom :=
+def nullaryFunctionType : Atom :=
   .expression [.symbol "->", .symbol "R"]
 
-private def nullaryPolicy : SelectedTypePolicy :=
+def nullaryPolicy : SelectedTypePolicy :=
   ⟨nullaryFunctionType, [], .symbol "R", rfl⟩
 
 private theorem noArgumentPreparation :
@@ -6630,3 +6634,5 @@ theorem prepared_evalAtomRawRel_bindingTheoryExtends
     (preparedPackageTypeService_bindingLaws oracle) derivation
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaTypeServiceConformance
+
+end

@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.VectorTabulationPrograms
-import Mettapedia.Logic.HOL.SuccessorOrderPositionBounds
-import Mettapedia.Logic.HOL.SuccessorOrderSubstitution
+module
+
+public import Mettapedia.Logic.HOL.VectorTabulationPrograms
+public import Mettapedia.Logic.HOL.SuccessorOrderPositionBounds
+public import Mettapedia.Logic.HOL.SuccessorOrderSubstitution
 
 /-!
 # Bounded element guards for the actual shifted-array tabulator
@@ -11,6 +13,9 @@ Selection, recursion at `(number ⇒ element) ⇒ vector`, and natural induction
 remain separate retained premises. Neither a supplied vector nor a full
 element predicate is used to establish the vector guard.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,0 +1,3 @@
+; A hypothesis named by a list of two members. A name is one symbol, so this is no hypothesis the proof can
+; use, and the theorem is not proved (it would be true with a name).
+(theorem named-by-two (((n1 n2) (eq base base))) (eq base base) (n1 n2))

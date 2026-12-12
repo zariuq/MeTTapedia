@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.DependentFunctionComparison
-import Mettapedia.TypeTheory.FibrewiseFullyFaithfulCwfMorphism
-import Mettapedia.TypeTheory.SplitReadoutMorphism
+module
+
+public import Mettapedia.TypeTheory.DependentFunctionComparison
+public import Mettapedia.TypeTheory.FibrewiseFullyFaithfulCwfMorphism
+public import Mettapedia.TypeTheory.SplitReadoutMorphism
 
 /-!
 # Simple-to-dependent squares for extensional readouts
@@ -21,6 +23,8 @@ this supplies a positive and a negative control for the architectural seam:
 a well-behaved simple fragment inside a dependent theory neither selects
 function extensionality nor licenses erasure of retained routes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

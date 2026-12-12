@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparationReadback
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparationReadback
 
 /-! Every source instruction and resolved pattern has its actual generated
 row in a successful prepared compiler result. Row positions remain source
 compiler evidence; execution-plan admission is the next boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

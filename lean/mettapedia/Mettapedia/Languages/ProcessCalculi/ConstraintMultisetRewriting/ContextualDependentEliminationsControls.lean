@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEliminations
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEliminations
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPatternFiringControls
 
 /-!
 # Controls for the reader of elimination spines
@@ -14,6 +16,9 @@ The two classification rows that R99's family leaves suspended with a rigid base
 * **a clash of eliminations**, `fst (fst (g X)) ≐ snd (fst (g A))`: no reading (`clash_unread`), as the skeleton
   clash refutes it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

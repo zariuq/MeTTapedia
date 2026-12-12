@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Progress
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.TransitionMaps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Progress
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.TransitionMaps
 
 /-!
 # Existing strong transition comparisons as operational correspondences
@@ -8,6 +10,9 @@ These adapters retain the supplied relation and actual endpoint laws. They
 add no admission rule. Strong step comparisons earn positive implementation
 blocks and target administrative progress, but do not earn event bijections.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

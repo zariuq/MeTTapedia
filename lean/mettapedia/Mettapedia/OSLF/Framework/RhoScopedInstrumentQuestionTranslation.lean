@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RhoScopedInstrumentAdmission
-import Mettapedia.OSLF.Framework.RhoScopedFundedInspection
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopedInstrumentAdmission
+public import Mettapedia.OSLF.Framework.RhoScopedFundedInspection
 
 /-!
 # Actual funded modal questions in the binding observer logic
@@ -15,6 +17,9 @@ meaning in the original operational system and in every binding instrument
 kit. This comparison does not turn finite confirmation into a certificate
 of the full greatest fixed point.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

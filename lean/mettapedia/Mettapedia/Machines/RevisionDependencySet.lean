@@ -1,9 +1,11 @@
-import Mettapedia.Machines.RevisionedOccurrenceStore
-import Mettapedia.Machines.BindingPublication
-import Mettapedia.Machines.ReadOnlyQuery
-import Mathlib.Data.Finset.Image
-import Mettapedia.Machines.LinkedScopeStack
-import Mettapedia.Machines.Cursor.OwnedLifecycle
+module
+
+public import Mettapedia.Machines.RevisionedOccurrenceStore
+public import Mettapedia.Machines.BindingPublication
+public import Mettapedia.Machines.ReadOnlyQuery
+public import Mathlib.Data.Finset.Image
+public import Mettapedia.Machines.LinkedScopeStack
+public import Mettapedia.Machines.Cursor.OwnedLifecycle
 
 /-!
 # Finite dependencies on revision-scoped store occurrences
@@ -21,6 +23,8 @@ This is a source-validity contract, not a cache implementation.  Cache
 invalidation may use the contract, but deleting or retaining physical entries
 is a separate operational decision.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

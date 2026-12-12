@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ExactEndpointCodec
+module
+
+public import Mettapedia.GSLT.LanguageDef.ExactEndpointCodec
 
 /-!
 # Exact endpoint identity realizations
@@ -17,6 +19,9 @@ obligations:
 The last distinction keeps cryptographic addressing outside the logical
 equality trusted by a checker.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.EndpointIdentityRealizations
 

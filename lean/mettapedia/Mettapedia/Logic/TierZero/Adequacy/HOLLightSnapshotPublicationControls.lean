@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotPublication
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotPhysicalControls
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotPublication
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotPhysicalControls
 
 /-!
 # Independent source extraction from the complete actual coupled firing
@@ -9,6 +11,9 @@ canonical successor registry and both output theorems are independently
 justified after the physical interaction. A client retains no private take
 or publication authority merely by possessing the public command data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

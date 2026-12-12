@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeDeclaredRootExecution
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeDependentCongruence
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeDeclaredRootExecution
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeDependentCongruence
 
 /-!
 # Selected contextual computation of native typing certificates
@@ -15,6 +17,9 @@ driver's public soundness follows from its independent replay gates. The
 companion `NativeContextualComputationCompleteness` proves total success on
 every admitted source matching a supplied contextual step.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

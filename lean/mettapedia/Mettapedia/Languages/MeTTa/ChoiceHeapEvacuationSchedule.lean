@@ -1,5 +1,8 @@
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Fintype.Fin
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Fintype.Fin
 
 /-!
 # Choice-heap evacuation scheduling
@@ -24,6 +27,8 @@ the concrete C visitors and their declared root set remains an implementation
 conformance obligation, checked separately by relocation and sanitizer tests.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.ChoiceHeapEvacuationSchedule
 
 /-- The information available at the end of a choice-aware collection. -/
@@ -32,7 +37,8 @@ structure CollectionState where
   survivorBytes : Nat
   tenuredBytes : Nat
   rootVectorBytes : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.ChoiceHeapEvacuationSchedule.CollectionState
 
 /--
 The next nursery threshold.  The four terms respectively bound tiny-heap

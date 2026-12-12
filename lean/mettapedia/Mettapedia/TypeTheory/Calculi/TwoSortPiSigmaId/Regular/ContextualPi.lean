@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.ContextualCandidates
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular.ContextualCandidates
 
 /-!
 # The dependent function candidate over realized contexts
@@ -12,6 +14,9 @@ Argument reduction therefore changes the codomain environment.  The proof uses
 both directions of contextual reduction coherence; no arbitrary backward
 closure of strong normalization is assumed.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular
 

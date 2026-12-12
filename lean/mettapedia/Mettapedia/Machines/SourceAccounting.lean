@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ContextualCBPV
-import Mathlib.Data.Nat.Pairing
+module
+
+public import Mettapedia.Machines.ContextualCBPV
+public import Mathlib.Data.Nat.Pairing
 
 /-!
 # Source receipts and charged residual execution
@@ -18,6 +20,8 @@ This is an accounting refinement for a retained instruction schedule. The C
 elaborator's complete syntax traversal, pointer lifetimes, dynamic call stacks
 and specialized regions still require their concrete correspondence laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

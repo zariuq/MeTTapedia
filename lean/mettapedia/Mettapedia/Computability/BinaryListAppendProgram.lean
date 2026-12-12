@@ -1,6 +1,13 @@
-import Mettapedia.Computability.BinaryListAppend
-import Mettapedia.Computability.RetainedWordProgram
-import Mettapedia.Computability.StackMachineDispatchProgram
+module
+
+public import Mettapedia.Computability.BinaryListAppend
+public import Mettapedia.Computability.RetainedWordProgram
+public import Mettapedia.Computability.StackMachineDispatchProgram
+public import Lean.Meta.AppBuilder
+public meta import Mettapedia.Computability.BinaryListAppend
+public meta import Mettapedia.Computability.RetainedWordProgram
+public meta import Mettapedia.Computability.StackMachineDispatchProgram
+public meta import Lean.Meta.AppBuilder
 
 /-!
 # Original binary list append through physical instruction tables
@@ -12,6 +19,9 @@ cleanup checks without enumerating register values. Completed codec-image runs
 have the original exact word, canonical halt state and linear clock bound.
 The contract concerns codec images; checking arbitrary list bodies is separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -227,7 +237,7 @@ theorem registers_eq : registers=target.initialState := rfl
 
 
 open Lean Elab Tactic Meta in
-private partial def literalEquality (type : Expr) : MetaM Expr := do
+private meta partial def literalEquality (type : Expr) : MetaM Expr := do
   let type ← withTransparency .all (whnf type)
   match type.getAppFn.constName?,type.getAppArgs.toList with
   | some ``Option,[child] =>
@@ -297,7 +307,7 @@ theorem initial_eq (word : List (Option Alphabet)) : initial word=initList targe
   · have different : key≠target.k₀ := same
     simp only [dite_eq_right same,dite_eq_right different]
 
-private def joinedKeys {Left Right : Type} (left : List Left) (right : List Right) :
+def joinedKeys {Left Right : Type} (left : List Left) (right : List Right) :
     List (Option (Left ⊕ Right)) := none::(left.map (some ∘ Sum.inl)++right.map (some ∘ Sum.inr))
 private theorem joinedKeys_complete {Left Right : Type} (left : List Left) (right : List Right)
     (allLeft : ∀ key,key∈left) (allRight : ∀ key,key∈right) : ∀ key,key∈joinedKeys left right := by
@@ -317,13 +327,13 @@ private theorem joinedKeys_complete {Left Right : Type} (left : List Left) (righ
       apply List.mem_append_right
       exact List.mem_map_of_mem (allRight key)
 
-private def homKeys : List WordHomomorphismMachine.Stack := [.input,.output,.result]
+def homKeys : List WordHomomorphismMachine.Stack := [.input,.output,.result]
 private theorem homKeys_complete : ∀ key,key∈homKeys := by intro key; cases key <;> simp [homKeys]
-private def indexedKeys : List Indexed.Stack := [.input,.result,.output,.temporary]
+def indexedKeys : List Indexed.Stack := [.input,.result,.output,.temporary]
 private theorem indexedKeys_complete : ∀ key,key∈indexedKeys := by intro key; cases key <;> simp [indexedKeys]
-private def suffixKeys : List FramedWordSuffixRemoval.Stack := [.input,.output,.result]
+def suffixKeys : List FramedWordSuffixRemoval.Stack := [.input,.output,.result]
 private theorem suffixKeys_complete : ∀ key,key∈suffixKeys := by intro key; cases key <;> simp [suffixKeys]
-private def templateKeys : List WordTemplateMachine.Stack := [.input,.temporary,.output]
+def templateKeys : List WordTemplateMachine.Stack := [.input,.temporary,.output]
 private theorem templateKeys_complete : ∀ key,key∈templateKeys := by intro key; cases key <;> simp [templateKeys]
 
 def selectedKeys : List selected.K := joinedKeys homKeys indexedKeys

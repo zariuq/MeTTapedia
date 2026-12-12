@@ -1,5 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.CandidateSoundness
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.Square
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.CandidateSoundness
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerInterpretation.Square
+import all Init.Prelude
 
 /-!
 # Rigid proposition codes over the tower: lifting, soundness and consistency
@@ -30,6 +33,9 @@ Controls: the rigid codes derive the typings of their constants (`prop_typed`, `
 package declaring a constant at a type with an abstraction is not rigid
 (`lamDeclared_not_rigid`), although it has no root step either.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

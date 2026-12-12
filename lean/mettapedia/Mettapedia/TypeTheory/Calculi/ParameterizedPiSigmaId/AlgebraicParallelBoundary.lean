@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicParallel
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicParallel
 
 /-!
 # The repeated-metavariable boundary of elementary parallel reduction
@@ -15,6 +18,8 @@ nonconfluent.  It says that a left-linearity-free one-step diamond theorem is
 false: a richer residual/coherence argument is genuinely required.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 namespace AlgebraicParallel
 namespace NonlinearBoundary
@@ -28,7 +33,8 @@ inductive ToyTerm where
   | atom
   | result
   | node : ToyTerm → ToyTerm → ToyTerm
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation.AlgebraicParallel.NonlinearBoundary.ToyTerm
 
 /-- Parallel development for the toy algebra.  `collapse` is the single
 non-left-linear algebraic rule: its argument occurs in both source slots. -/

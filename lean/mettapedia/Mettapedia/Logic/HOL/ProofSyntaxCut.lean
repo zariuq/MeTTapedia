@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ProofSyntaxStructural
+module
+
+public import Mettapedia.Logic.HOL.ProofSyntaxStructural
 
 /-!
 # A retained cut with one supplied premise receipt
@@ -7,6 +9,8 @@ The continuation can use the premise as a hypothesis. Implication
 introduction and elimination attach the supplied receipt once. The exact
 proof-node count is independent of how often that hypothesis occurs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.ProofSyntax

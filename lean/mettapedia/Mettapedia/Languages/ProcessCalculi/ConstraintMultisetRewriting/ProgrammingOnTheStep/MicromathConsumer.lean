@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.MicromathSoundness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep.MicromathSoundness
 
 /-!
 # The Micromath consumer: a run, its theorem, and a model
@@ -17,6 +19,8 @@ exercises that consumer at both ends.
   has a model, and does not prove every theorem; this is a semantic fact about the declared rules,
   established by a model, not by agreement of an executable checker.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

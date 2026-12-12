@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingValueNative
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRho
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryInputObservation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingValueNative
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRho
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryInputObservation
 
 /-!
 # Returned-function types at the actual unary and rho interfaces
@@ -12,6 +14,9 @@ source returned functions are exactly the lowered program's public inputs.
 The actual rho implementation reflects these observations and realizes them
 after its finite administrative initialization.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

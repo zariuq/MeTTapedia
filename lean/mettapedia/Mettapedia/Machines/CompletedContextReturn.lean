@@ -1,4 +1,6 @@
-import Mettapedia.Machines.NativeCallReturn
+module
+
+public import Mettapedia.Machines.NativeCallReturn
 
 /-!
 # Closed readback of completed contextual returns
@@ -14,6 +16,8 @@ cycles bounded by inspection fuel and constructor multiplicity. It does not
 model C graph ownership, every atom representation, constraint registration or
 authored source fuel. The inspection bound here is an admission allowance.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

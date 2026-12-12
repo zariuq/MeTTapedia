@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRestorationRelation
 
 /-!
 # Which partners a semantic leaf can have
@@ -27,6 +29,9 @@ at `(support name).length` (where the lift is trivial) and at
 `(support name).length + shift`.  Truncated subtraction is what makes the
 first instantiation land exactly on `liftBVars 0 0`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

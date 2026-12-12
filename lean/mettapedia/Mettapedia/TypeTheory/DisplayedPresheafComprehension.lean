@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.DisplayedPresheafTransport
-import Mathlib.Logic.Equiv.Sum
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
-import Mathlib.CategoryTheory.Limits.Final.Type
-import Mettapedia.Computability.ComputationalTrinityDependentDescent
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafTransport
+public import Mathlib.Logic.Equiv.Sum
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+public import Mathlib.CategoryTheory.Limits.Final.Type
+public import Mettapedia.Computability.ComputationalTrinityDependentDescent
 
 /-!
 # Proof-relevant points of a displayed presheaf family
@@ -17,6 +19,9 @@ The total presheaf additionally collects the base values and their displayed
 evidence at each context, with a natural value projection. This is semantic
 context extension, not an authored dependent former or a complete CwF.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -234,7 +239,7 @@ theorem sectionLift_injective
   have samePoint := congrArg (fun map => map.app context value) same
   exact eq_of_heq (Sigma.mk.inj samePoint).2
 
-private def evidenceAt
+def evidenceAt
     (smallFamily : DisplayedFamily.{uContext, vContext, uBase, uBase} smallBase)
     {context : Contextᵒᵖ} {value : smallBase.obj context}
     (receipt : TotalAt smallFamily context) (same : receipt.1 = value) :
@@ -252,7 +257,7 @@ private theorem evidenceAt_pair
   cases same
   rfl
 
-private theorem lift_base_value
+theorem lift_base_value
     (smallFamily : DisplayedFamily.{uContext, vContext, uBase, uBase} smallBase)
     (lift : smallBase ⟶ totalSpace smallFamily)
     (splits : lift ≫ totalProjection smallFamily = 𝟙 smallBase)
@@ -479,7 +484,7 @@ theorem totalReindexMap_jointly_injective
   cases sameEvidence
   rfl
 
-private theorem compatible_base_value
+theorem compatible_base_value
     {probe : Face.{uContext, vContext, uBase} Context}
     (toReplacement : probe ⟶ replacementBase)
     (toTotal : probe ⟶ totalSpace originalFamily)
@@ -490,7 +495,7 @@ private theorem compatible_base_value
       change.app context (toReplacement.app context value) :=
   (congrArg (fun map => map.app context value) compatible).symm
 
-private def compatible_lift_at
+def compatible_lift_at
     {probe : Face.{uContext, vContext, uBase} Context}
     (toReplacement : probe ⟶ replacementBase)
     (toTotal : probe ⟶ totalSpace originalFamily)

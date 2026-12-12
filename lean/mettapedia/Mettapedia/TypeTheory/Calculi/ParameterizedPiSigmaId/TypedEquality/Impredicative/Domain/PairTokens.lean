@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.ChurchLaws
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.ChurchLaws
 
 /-!
 # The typed component tokens of pairs
@@ -21,6 +23,8 @@ For a dependent pair type `csigma A G` with a continuous family:
   the first projection, is the component of a typed token of the element whose
   dependency is a finite typed part of the first projection (`Ideal.typed_snd_token`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

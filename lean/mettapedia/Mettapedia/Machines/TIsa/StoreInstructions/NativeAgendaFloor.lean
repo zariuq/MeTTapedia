@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingMemory
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingMemory
 
 /-!
 # A live equation prefix is not solver scratch
@@ -8,6 +10,9 @@ extent are not: preparation and solving may extend the
 arena and move a cursor, but a suspended alternative
 can still read its own prefix afterward.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

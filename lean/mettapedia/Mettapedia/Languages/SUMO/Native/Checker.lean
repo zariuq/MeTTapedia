@@ -1,4 +1,6 @@
-import Mettapedia.Languages.SUMO.Native.Soundness
+module
+
+public import Mettapedia.Languages.SUMO.Native.Soundness
 
 /-!
 # An executable checker for native SUMO proofs
@@ -12,6 +14,9 @@ The checker therefore validates SUMO formulas at their native logical level:
 it does not accept generic rule labels, imported target-logic theorems, or an
 unchecked conclusion field.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -563,7 +568,7 @@ implication is rejected. -/
 example : infer ([] : List (Sentence String Unit))
     (.implicationElimination .topIntroduction .topIntroduction) = none := rfl
 
-private def eightArguments : Spine String Unit 0 0 :=
+def eightArguments : Spine String Unit 0 0 :=
   Spine.ofTerms
     [(.constant "a"), (.constant "b"), (.constant "c"), (.constant "d"),
       (.constant "e"), (.constant "f"), (.constant "g"), (.constant "h")]
@@ -573,7 +578,7 @@ def eightArgumentTruth : Certificate String Unit 0 0 :=
 
 example : infer [] eightArgumentTruth = some .top := rfl
 
-private def twoArguments : Spine String Unit 0 0 :=
+def twoArguments : Spine String Unit 0 0 :=
   Spine.ofTerms [(.constant "a"), (.constant "b")]
 
 def everyExplicitMemberTruth : Certificate String Unit 0 0 :=

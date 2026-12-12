@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Composition
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.Composition
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Examples
 
 /-!
 # Controls for composition: each hypothesis is needed
@@ -31,6 +33,8 @@ request holds one row labelled by the caller's unknown `x`; alone it fires and s
   is removed by renaming the opening, not by any change of knowledge.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Scope.CompositionControls
@@ -58,14 +62,14 @@ def request : State Tm ℕ := ⟨PUnit.unit, [], {0}, fun _ => x⟩
 
 /-- Read the request with the rule's `y` opened as `x₁`, make identity `1`. -/
 def tellAt : Firing ℕ E tellProgram PUnit.unit :=
-  ⟨tellRule, rfl, PUnit.unit, shift, ⟨[], [0], [1]⟩, []⟩
+  ⟨tellRule, Program.singletonOccurrence _, PUnit.unit, shift, ⟨[], [0], [1]⟩, []⟩
 
 /-- The opening that renames each unknown `n` to `n + 2`. -/
 def shiftTwo : Subst atoms := fun v => Term.var (v + 2)
 
 /-- The same firing with the rule's `y` opened as `x₂`. -/
 def tellAtTwo : Firing ℕ E tellProgram PUnit.unit :=
-  ⟨tellRule, rfl, PUnit.unit, shiftTwo, ⟨[], [0], [1]⟩, []⟩
+  ⟨tellRule, Program.singletonOccurrence _, PUnit.unit, shiftTwo, ⟨[], [0], [1]⟩, []⟩
 
 theorem request_mentions {t : Term atoms} (mentioned : request.Mentions t) : t = x := by
   rcases mentioned with first | second | ⟨o, -, rfl⟩
@@ -223,7 +227,7 @@ row, so its information equates `5` and `6` through `x`. -/
 theorem nothing_admitted_beside (g : Firing ℕ E tellProgram PUnit.unit) :
     ¬ (step X ℕ E tellProgram).Admits (s := beside neighbour request) g := by
   obtain ⟨rule, member, ext, opening, ⟨taken, read, made⟩, seen⟩ := g
-  have isTell : rule = tellRule := member
+  have isTell : rule = tellRule := member.2.symm
   subst isTell
   intro admitted
   obtain ⟨-, ⟨-, -, takeLength, readLength, -, -⟩, enabled, ⟨_, σ, solved⟩, -, -⟩ :=
@@ -330,7 +334,7 @@ def groundRow : State Tm ℕ := ⟨PUnit.unit, [], {0}, fun _ => c 7⟩
 
 /-- The spawn firing, making identity `1`. -/
 def spawnAt : Firing ℕ E spawnProgram PUnit.unit :=
-  ⟨spawnRule, rfl, PUnit.unit, Subst.id atoms, ⟨[], [], [1]⟩, []⟩
+  ⟨spawnRule, Program.singletonOccurrence _, PUnit.unit, Subst.id atoms, ⟨[], [], [1]⟩, []⟩
 
 theorem spawnAt_admitted : (step X ℕ E spawnProgram).Admits (s := emptyState) spawnAt := by
   refine (admits_iff spawnAt).mpr ⟨?_, ⟨List.nodup_nil, List.nodup_singleton 1, rfl, rfl, rfl, rfl⟩,
@@ -390,7 +394,7 @@ def collectProgram : Program Tm := {collectRule}
 
 /-- The collect query firing, making identity `1`, seeing no row. -/
 def collectAt : Firing ℕ E collectProgram PUnit.unit :=
-  ⟨collectRule, rfl, PUnit.unit, Subst.id atoms, ⟨[], [], [1]⟩, [∅]⟩
+  ⟨collectRule, Program.singletonOccurrence _, PUnit.unit, Subst.id atoms, ⟨[], [], [1]⟩, [∅]⟩
 
 theorem collectAt_admitted : (step X ℕ E collectProgram).Admits (s := emptyState) collectAt := by
   refine (admits_iff collectAt).mpr ⟨?_, ⟨List.nodup_nil, List.nodup_singleton 1, rfl, rfl, rfl, rfl⟩,

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialSections
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodySubstitution
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialSections
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodySubstitution
 
 /-!
 # Reindexing actual material dependent families
@@ -10,6 +12,9 @@ the retained carrier. Dependent sums are compared by their genuine native
 pairs and actual component readings, rather than equality of authored
 diagrams.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

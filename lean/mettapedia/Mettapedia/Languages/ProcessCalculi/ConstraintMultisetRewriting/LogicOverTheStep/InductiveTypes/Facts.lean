@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.WhenTypesApply.TwoKinds
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchemaPublicationAuthority
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.WhenTypesApply.TwoKinds
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchemaPublicationAuthority
 
 /-!
 # An inductive type on the step: three facts, three conditions
@@ -44,6 +46,9 @@ The facts are stated for contents, the labels of present occurrences, on the gro
 label is its own meaning. With logic variables a label means its instances in the solutions of the
 knowledge; the tree's provenance reading (`Provenance.AllDerivable`) quantifies over them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

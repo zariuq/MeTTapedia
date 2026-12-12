@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.TptpLexicalSymbolEscape
+module
+
+public import Mettapedia.GSLT.Parsing.TptpLexicalSymbolEscape
 
 /-!
 # One portable compact-name spelling across host readers
@@ -10,6 +12,9 @@ the reversible escape. Admission of that escape also requires every reader
 to return exactly the emitted symbol. The readers here are parameters; their
 binding to concrete runtime entry points is an implementation obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

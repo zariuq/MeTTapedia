@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Kernel.SexOSGenesis
+module
+
+public import Mettapedia.Machines.Kernel.SexOSGenesis
 
 /-!
 # Executable observations of the capability-kernel model
@@ -12,6 +14,8 @@ The projection includes all ordinary ring/frame capabilities, FIFO contents, pen
 reply slots, frame ownership, mappings and access to each declared domain's key. Shared key 14,
 device/input capabilities, allocation failures and hardware memory accesses are outside this test.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -38,15 +42,15 @@ theorem finalState_reachable {start s : State Dom} (h : Reachable config start s
 theorem finalState_good (events : List (Dom × Op Dom)) : Good config (finalState initial events) :=
   (finalState_reachable Reachable.init events).good (genesis_good config caps caps_no_frames)
 
-private def cat (parts : List String) : String := String.join parts
+def cat (parts : List String) : String := String.join parts
 
-private def capText (s : State Dom) (d : Dom) (slot : Nat) : String :=
+def capText (s : State Dom) (d : Dom) (slot : Nat) : String :=
   match s.caps d slot with
   | some ⟨.ring target, _⟩ => s!"c{slot}:r{key target},"
   | some ⟨.frame frame, _⟩ => s!"c{slot}:f{frame},"
   | none => ""
 
-private def domainText (s : State Dom) (d : Dom) : String :=
+def domainText (s : State Dom) (d : Dom) : String :=
   let cs := cat ((List.range 31).map fun n => capText s d (n + 1))
   let q := cat ((s.ring d).map fun (sender, word) => s!"{key sender}:{word},")
   let p := cat (domains.map fun sender =>
@@ -72,7 +76,7 @@ def resultText : Result Dom → String
   | .empty => "E"
   | .refused => "R"
 
-private def findDomain (n : Nat) : Except String Dom :=
+def findDomain (n : Nat) : Except String Dom :=
   match domains.find? fun d => key d == n with
   | some d => .ok d
   | none => .error s!"unknown domain key: {n}"

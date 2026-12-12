@@ -1,6 +1,8 @@
-import Mettapedia.Machines.LiveRegionRenaming
-import Mettapedia.Machines.InterleavedProtocolRegions
-import Mettapedia.Machines.RegionDependencyStability
+module
+
+public import Mettapedia.Machines.LiveRegionRenaming
+public import Mettapedia.Machines.InterleavedProtocolRegions
+public import Mettapedia.Machines.RegionDependencyStability
 
 /-!
 # Dynamic region entry, exit, re-entry and contextual controls
@@ -12,6 +14,8 @@ and a later subtraction permits re-entry. The mode log is an optimization
 receipt, not a source answer. Generic client and interleaving laws are imported,
 not inferred from these finite examples.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

@@ -1,12 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEncodedShapes
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorTypedMatch
-import Mettapedia.OSLF.MeTTaIL.GeneralLanguageTyping
-import Mettapedia.GSLT.LanguageDef.RestAwareLanguageTransport
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEncodedShapes
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorTypedMatch
+public import Mettapedia.OSLF.MeTTaIL.GeneralLanguageTyping
+public import Mettapedia.GSLT.LanguageDef.RestAwareLanguageTransport
 
 /-! The actual inferred binding contexts of the authored O0 base rows type
 their left schemas. Certificates are computed over the declarations and
 then transported only along equality of the grammar vocabulary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

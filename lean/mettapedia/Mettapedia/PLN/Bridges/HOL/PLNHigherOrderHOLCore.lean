@@ -1,8 +1,12 @@
-import Mettapedia.Logic.HOL.Syntax.Type
-import Mettapedia.Logic.HOL.Syntax.Term
-import Mettapedia.Logic.HOL.Syntax.Closed
-import Mettapedia.Logic.HOL.Derivation
-import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore
+module
+
+public import Mettapedia.Logic.HOL.Syntax.Type
+public import Mettapedia.Logic.HOL.Syntax.Term
+public import Mettapedia.Logic.HOL.Syntax.Closed
+public import Mettapedia.Logic.HOL.Derivation
+public import Mettapedia.PLN.Bridges.HOL.PLNWorldModelHOLCore
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.PLNHigherOrderHOLCore
 

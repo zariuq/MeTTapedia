@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.RegexRankedObservation
-import Mettapedia.GSLT.LanguageDef.RegexOrdinaryReachability
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexRankedObservation
+public import Mettapedia.GSLT.LanguageDef.RegexOrdinaryReachability
+
+@[expose] public section
 
 /-!
 # Certificate-independent observation recursion
@@ -223,17 +227,17 @@ theorem certificate_independent {states groups length : Nat}
 
 namespace Controls
 
-private def interpretation : Interpretation := ⟨id⟩
-private def emptyInput : Fin 0 → Nat := Fin.elim0
-private def accepts (_ : Fin 1) : Instruction 1 0 := .accept
-private def rejects (_ : Fin 1) : Instruction 1 0 := .dead
+def interpretation : Interpretation := ⟨id⟩
+def emptyInput : Fin 0 → Nat := Fin.elim0
+def accepts (_ : Fin 1) : Instruction 1 0 := .accept
+def rejects (_ : Fin 1) : Instruction 1 0 := .dead
 
-private def acceptsCertificate (value : Nat) : Certificate accepts where
+def acceptsCertificate (value : Nat) : Certificate accepts where
   rank := fun _ => value
   ordinary := by intro pc next edge; simp [accepts, ordinaryTargets] at edge
   body := by intro pc kind entry next equation; cases equation
 
-private def rejectsCertificate (value : Nat) : Certificate rejects where
+def rejectsCertificate (value : Nat) : Certificate rejects where
   rank := fun _ => value
   ordinary := by intro pc next edge; simp [rejects, ordinaryTargets] at edge
   body := by intro pc kind entry next equation; cases equation
@@ -264,3 +268,5 @@ theorem dead_program_does_not_invent_an_answer :
 end Controls
 
 end Mettapedia.GSLT.LanguageDef.RegexObservationKernel
+
+end

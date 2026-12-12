@@ -1,5 +1,7 @@
-import Mettapedia.Machines.DeferredLocalUpdate
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mettapedia.Machines.DeferredLocalUpdate
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Process history and cell ownership give different information
@@ -16,6 +18,8 @@ have authority, and makes exposure an explicit event. This explains which
 windows can ignore other participants' writes. It does not implement a
 reference count, memory ordering, pointer lifetime, or foreign access.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

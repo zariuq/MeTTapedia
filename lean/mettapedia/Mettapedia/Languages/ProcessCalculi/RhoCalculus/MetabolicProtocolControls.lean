@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MetabolicReflection
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.MetabolicSignatureCodec
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MetabolicReflection
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.MetabolicSignatureCodec
+import all Init.Data.List.Sort.Basic
 
 /-!
 # Complete operational controls for structural metabolic stacks
@@ -11,6 +14,9 @@ stacks cannot complete a debit, and spent messages cannot restart an exhausted
 owner. These controls use the canonical signature codec and occurrence rules.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 noncomputable section
@@ -21,7 +27,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.Framework.ConstructorCategory
 open Canonical CanonicalBag LanguageDefGSLT ResourcePredation ResourceClaimHistory
 
-private def encoding : Encoding (Cost.CostSig Nat) where
+def encoding : Encoding (Cost.CostSig Nat) where
   code := Cost.Metabolic.SignatureCodec.signatureCode
   typed := fun head => Cost.Metabolic.SignatureCodec.signature_typed head []
   safe := Cost.Metabolic.SignatureCodec.signature_safe
@@ -34,7 +40,7 @@ def secondHead : Cost.CostSig Nat := {1}
 def fundedStack : Stack (Cost.CostSig Nat) := .cell firstHead (.cell secondHead .empty)
 
 /-- The offered purse is environmental; the claimant and controller are owned. -/
-private def originOf (pattern : Pattern) : Origin :=
+def originOf (pattern : Pattern) : Origin :=
   if pattern = canonicalize (offer encoding fundedStack) then .context else .computation
 
 def initial : Configuration := annotate (acquisitionSource encoding fundedStack 2 []) originOf 17

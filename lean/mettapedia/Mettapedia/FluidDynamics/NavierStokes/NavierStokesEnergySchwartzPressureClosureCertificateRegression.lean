@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzPressureClosureCertificate
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesEnergySchwartzPressureClosureCertificate
 
 /-!
 # Regression checks for pressure-closure obstruction certificates
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

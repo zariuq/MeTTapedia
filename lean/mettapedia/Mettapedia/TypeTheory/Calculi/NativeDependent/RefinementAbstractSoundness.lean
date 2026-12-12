@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractComputationSoundness
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractAssumptionSubstitutionSoundness
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractSoundnessAssumptions
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractComputationSoundness
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractAssumptionSubstitutionSoundness
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractSoundnessAssumptions
 
 /-!
 # Generated dependent judgments in arbitrary local predicate models
@@ -16,6 +18,9 @@ whole-interpreter commutation or complete-judgment soundness fields. Product
 stability, beta and eta are stated explicitly. Source classifying universality
 and comparison of independently chosen model maps remain separate theorems.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

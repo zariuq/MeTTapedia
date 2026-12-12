@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationStoreLaws
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationSupport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationStoreLaws
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationSupport
 
 /-!
 # Earlier data remain available through actual application runs
@@ -10,6 +12,9 @@ run preserving the entry interpretation also preserves all its hypotheses.
 These are the transport laws needed to join separately derived premises in
 one execution, rather than pretending that unrelated singleton runs compose.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

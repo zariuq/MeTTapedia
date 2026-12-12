@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Selectivity
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Selectivity
 
 /-!
 # Sequential scalar selectivity with Riccati propagation
@@ -15,6 +17,8 @@ gains: the sharp cross-product condition is
 condition.  These are scalar linear-Gaussian results, not claims about trained
 nonlinear selective decoders.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

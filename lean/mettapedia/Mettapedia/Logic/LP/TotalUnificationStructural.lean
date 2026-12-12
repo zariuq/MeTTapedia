@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.TotalUnification
-import Mettapedia.Tools.KernelReflexivity
+module
+
+public import Mettapedia.Logic.LP.TotalUnification
+public import Mettapedia.Tools.KernelReflexivity
 
 /-!
 # Total unification by structural recursion
@@ -11,6 +13,8 @@ on two fuel bounds: eliminations consume one round (each removes a variable),
 and every other rule consumes one unit of the size bound, which restarts after
 each elimination. The bounds never run out, so the two functions are equal.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

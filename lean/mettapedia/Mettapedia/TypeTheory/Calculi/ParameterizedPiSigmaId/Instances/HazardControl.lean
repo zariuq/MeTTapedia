@@ -1,7 +1,40 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Hazards
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Fundamental
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.CodeConstants
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Hazards
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Fundamental
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.CodeConstants
+
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Hazards
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Hazards
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.Tower
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Fundamental
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.Fundamental
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.CodeConstants
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.StrongNormalizationModel.CodeConstants
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+import all Init.Prelude
+public section
 
 /-!
 # The normalization model rejects a code destructor
@@ -387,7 +420,7 @@ def realizerRoles : Roles Tower.Head := fun name =>
   else if name = sucName then .constructor 1
   else .rigid
 
-theorem realizerRoles_prop : realizerRoles codes.prop = .rigid := rfl
+theorem realizerRoles_prop : realizerRoles codes.prop = .rigid := by rfl
 
 theorem realizerDecoderRoles : DecoderRoles realizerRoles codes.decoders where
   holds := rfl
@@ -601,3 +634,5 @@ end Hazards
 end Impredicative
 end TypedEquality
 end Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
+
+end

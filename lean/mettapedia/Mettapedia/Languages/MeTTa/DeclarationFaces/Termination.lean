@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.DeclarationFaces.Syntax
+module
+
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.Syntax
 
 /-!
 # Structural descent: every evaluation order terminates
@@ -24,6 +26,8 @@ Positive example: the two equations of addition descend at position 0
 the same argument and does not descend (`Examples.loop_not_descends`); it has an infinite sequence
 of steps (`Examples.loop_not_terminating`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

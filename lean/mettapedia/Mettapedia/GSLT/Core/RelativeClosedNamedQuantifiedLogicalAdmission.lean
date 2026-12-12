@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedNormalizedPredicates
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedNormalizedPredicates
 
 /-!
 # Logical primitive admission is earned from the candidate
@@ -9,6 +11,9 @@ qualifier transport results identify the actual raw declaration spellings;
 their finite diagrams and whole-operation uniqueness earn all five cases.
 No logical primitive-admission hypothesis is required.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

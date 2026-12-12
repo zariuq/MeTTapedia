@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalEqualizer
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentVariableFactorization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalEqualizer
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentVariableFactorization
 
 /-!
 # Computed dependent equalizers of parameter maps
@@ -11,6 +13,8 @@ Normal context selection therefore computes a typed equalizer. Typed equality
 of two normal instances of one endpoint forces both its value and annotation
 through that equalizer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

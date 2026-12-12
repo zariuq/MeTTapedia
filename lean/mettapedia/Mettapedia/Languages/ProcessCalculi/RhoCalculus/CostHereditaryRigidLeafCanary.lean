@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticStructuralClosure
-import Mettapedia.GSLT.LanguageDef.CostStaticRootView
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticRootClassification
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticStructuralClosure
+public import Mettapedia.GSLT.LanguageDef.CostStaticRootView
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticRootClassification
 
 /-!
 # Bound-variable collapse canaries for hereditary rho Cost
@@ -19,6 +21,9 @@ object carrier.  Recording both facts prevents the typable canary from being
 misreported as an admitted object.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 
 open Mettapedia.GSLT.LanguageDef
@@ -30,15 +35,15 @@ open Mettapedia.OSLF.MeTTaIL.ScopedPattern
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
 
-private def rhoRigidLeafFree : FreeTypeContext := fun _ => none
+def rhoRigidLeafFree : FreeTypeContext := fun _ => none
 
-private def rhoRigidNameBound : List TypeExpr :=
+def rhoRigidNameBound : List TypeExpr :=
   [.base (costBaseSortName "Name")]
 
-private def rhoRigidProcBound : List TypeExpr :=
+def rhoRigidProcBound : List TypeExpr :=
   [.base (costBaseSortName "Proc")]
 
-private def rhoRigidBaseDeclaration : ReflectivePresentationDecl :=
+def rhoRigidBaseDeclaration : ReflectivePresentationDecl :=
   costStaticReflectivePresentationDecl rhoCIGSLT .base
     rhoReflectivePresentation.toReflectivePresentationDecl
 
@@ -159,7 +164,7 @@ theorem rhoParallelSingletonBVarLeft_wellSorted :
   exact ⟨rhoParallelSingletonBVarLeft_typed, rfl, rfl,
     rhoParallelSingletonBVarLeft_typed.isWellScopedAt⟩
 
-private theorem rhoParallelSingletonBVarLeft_reflectiveScopeSafe :
+theorem rhoParallelSingletonBVarLeft_reflectiveScopeSafe :
     ReflectiveWellSorted.ReflectiveScopeSafeAt
       rhoCIGSLT.costWholeReflectionProfile rhoRigidProcBound.length
       rhoParallelSingletonBVarLeft := by
@@ -189,10 +194,10 @@ def rhoParallelSingletonBVarTerm :
     rhoParallelSingletonBVarLeft_wellSorted,
     rhoParallelSingletonBVarLeft_reflectiveScopeSafe⟩
 
-private def rhoRigidParallelChoice : CostCollectionTypingChoice :=
+def rhoRigidParallelChoice : CostCollectionTypingChoice :=
   .bare rhoCalc.terms[3] (.base "Proc")
 
-private theorem rhoRigidParallelChoice_mem :
+theorem rhoRigidParallelChoice_mem :
     rhoRigidParallelChoice ∈
       costStaticCollectionTypingChoices rhoCIGSLT .base rhoRigidLeafFree
         rhoRigidProcBound .hashBag [rhoParallelSingletonBVarRight]
@@ -206,7 +211,7 @@ private theorem rhoRigidParallelChoice_mem :
     (rhoRigidRule_mem 3 (by omega))
   exact ⟨"ps", .hashBag, .base "Proc", rfl⟩
 
-private def rhoParallelSingletonBVarElementPlan (outer : OneHoleContext) :
+def rhoParallelSingletonBVarElementPlan (outer : OneHoleContext) :
     CostStaticRegionPlan rhoCIGSLT .base rhoRigidLeafFree
       (CostStaticTypeThinning.sourceContextOfTarget rhoCIGSLT.theory .base
         rhoRigidProcBound)
@@ -238,7 +243,7 @@ private def rhoParallelSingletonBVarElementPlan (outer : OneHoleContext) :
     rw [CostStaticTypeThinning.sourceContextOfTarget_map]
     decide
 
-private def rhoParallelSingletonBVarPlan :
+def rhoParallelSingletonBVarPlan :
     CostStaticRegionPlan rhoCIGSLT .base rhoRigidLeafFree
       (CostStaticTypeThinning.sourceContextOfTarget rhoCIGSLT.theory .base
         rhoRigidProcBound)
@@ -254,19 +259,19 @@ private def rhoParallelSingletonBVarPlan :
       (OneHoleContext.collection .hashBag [] .hole [] none))
     .nil
 
-private def rhoParallelSingletonBVarNode :
+def rhoParallelSingletonBVarNode :
     CostStaticRegionNode rhoCIGSLT .base rhoRigidLeafFree :=
   CostStaticRegionNode.ofPlan rhoParallelSingletonBVarTerm.toCore
     rhoParallelSingletonBVarPlan rfl
 
-private def rhoParallelSingletonBVarChildren :
+def rhoParallelSingletonBVarChildren :
     CostRegionBoundaryTrees rhoCIGSLT rhoRigidLeafFree .base
       rhoParallelSingletonBVarNode.finiteBoundaryTable :=
   CostRegionBoundaryTrees.ofEntriesEqNil
     rhoParallelSingletonBVarNode.finiteBoundaryTable (by rfl)
 
 /-- The singleton static tree at the node's intrinsic dependent indices. -/
-private def rhoParallelSingletonBVarStaticTree :
+def rhoParallelSingletonBVarStaticTree :
     CostRegionTree rhoCIGSLT rhoRigidLeafFree
       rhoParallelSingletonBVarNode.targetBound []
       rhoParallelSingletonBVarNode.term.1
@@ -274,16 +279,16 @@ private def rhoParallelSingletonBVarStaticTree :
         rhoParallelSingletonBVarNode.sourceSort).1) :=
   .static rhoParallelSingletonBVarNode rhoParallelSingletonBVarChildren
 
-private theorem rhoParallelSingletonBVarNode_targetBound :
+theorem rhoParallelSingletonBVarNode_targetBound :
     rhoParallelSingletonBVarNode.targetBound = rhoRigidProcBound := by
   rfl
 
-private theorem rhoParallelSingletonBVarNode_term_pattern :
+theorem rhoParallelSingletonBVarNode_term_pattern :
     rhoParallelSingletonBVarNode.term.1 =
       rhoParallelSingletonBVarLeft := by
   rfl
 
-private theorem rhoParallelSingletonBVarNode_resultType :
+theorem rhoParallelSingletonBVarNode_resultType :
     (.base (CostStaticColor.base.mapLangSort rhoCIGSLT
       rhoParallelSingletonBVarNode.sourceSort).1 : TypeExpr) =
         .base (costBaseSortName "Proc") := by
@@ -535,17 +540,17 @@ theorem rhoParallelSingletonBVar_canonical :
 
 /-! ## Exact zero-atom inventories -/
 
-private def rhoRigidEmptyTable :
+def rhoRigidEmptyTable :
     TypedCostRegionBoundaryTable rhoCIGSLT .base rhoRigidLeafFree [] := .nil
 
-private def rhoRigidEmptyValues :
+def rhoRigidEmptyValues :
     TypedCostRegionBoundaryTable.Values rhoCIGSLT .base rhoRigidLeafFree
       rhoRigidEmptyTable := .nil
 
-private def rhoQuoteDropBVarSourceFrame : Pattern :=
+def rhoQuoteDropBVarSourceFrame : Pattern :=
   .apply "NQuote" [.apply "PDrop" [.bvar 0]]
 
-private def rhoQuoteDropBVarInventory :
+def rhoQuoteDropBVarInventory :
     CostStaticParameterInventory rhoCIGSLT .base rhoRigidLeafFree
       rhoRigidEmptyTable rhoRigidEmptyValues rhoQuoteDropBVarSourceFrame where
   entries := []
@@ -553,7 +558,7 @@ private def rhoQuoteDropBVarInventory :
     simp [CostStaticFVarOccurrence.enumerate, rhoQuoteDropBVarSourceFrame,
       Pattern.freeFvarNames]
 
-private def rhoParallelSingletonBVarInventory :
+def rhoParallelSingletonBVarInventory :
     CostStaticParameterInventory rhoCIGSLT .base rhoRigidLeafFree
       rhoRigidEmptyTable rhoRigidEmptyValues rhoParallelSingletonBVarLeft where
   entries := []

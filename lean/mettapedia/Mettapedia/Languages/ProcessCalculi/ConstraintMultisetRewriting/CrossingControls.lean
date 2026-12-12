@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Crossing
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SafetyControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Crossing
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SafetyControls
 
 /-!
 # Local rebinding and shared output arguments use the same unifier
@@ -9,6 +11,8 @@ the computed value is 6. Lexical identity permits a fresh local to hold 6;
 crossing asks whether the already constrained outer variable can also be 6.
 The latter fails without changing the unification mechanism.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

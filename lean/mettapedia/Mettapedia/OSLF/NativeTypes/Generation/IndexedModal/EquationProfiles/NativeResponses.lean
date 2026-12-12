@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.RootReceipts
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FiniteFocusChecking
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.EquationProfiles.RootReceipts
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FiniteFocusChecking
 
 /-!
 # Generated contextual native observations of general root receipts
@@ -11,6 +13,9 @@ context and program type. Transport through a declared equation/collection
 profile remains an explicit local obligation; no invariance of arbitrary
 native continuations is inferred from equality of their result patterns.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

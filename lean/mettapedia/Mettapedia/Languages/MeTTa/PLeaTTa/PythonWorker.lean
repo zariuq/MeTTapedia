@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.PLeaTTa.HostProtocol
-import Lean.Data.Json
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.HostProtocol
+public import Lean.Data.Json
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 
@@ -27,7 +31,7 @@ def start (script : System.FilePath) (python : String := "python3") :
   }
   pure { child }
 
-private def protocolFailure {α : Type} (worker : PythonWorker) (message : String) :
+def protocolFailure {α : Type} (worker : PythonWorker) (message : String) :
     IO α := do
   let exited ← worker.child.tryWait
   let suffix ← match exited with

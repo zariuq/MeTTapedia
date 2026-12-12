@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.SourceObservation
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.DescentExpand
-import Mettapedia.OSLF.NativeTypes.Generation.CertifiedExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.SourceObservation
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.DescentExpand
+public import Mettapedia.OSLF.NativeTypes.Generation.CertifiedExecution
 
 /-!
 # Native source observations through the proved descent executor
@@ -11,6 +13,9 @@ The envelope retains both the source goal and the finite operational
 environment. A decoded envelope alone is not evidence of a complete search:
 the execution correspondence supplies its replay provenance.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -33,7 +38,7 @@ private theorem payloads_term (environment : Environment) (source : Source)
   funext result
   exact ReceiptCodec.answerTerm_eq_encodePayload result
 
-private abbrev v (name : String) : Atom := .var name
+abbrev v (name : String) : Atom := .var name
 
 private theorem quoted_returns (program : SpaceSemantics.Program)
     (caller : Mettapedia.Languages.ProcessCalculi.MORK.Subst) (state : Effects.State)

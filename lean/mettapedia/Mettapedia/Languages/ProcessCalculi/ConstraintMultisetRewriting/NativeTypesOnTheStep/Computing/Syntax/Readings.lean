@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Syntax.Qualified
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableSchemaSelection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Syntax.Qualified
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.ExecutableSchemaSelection
+import all Init.Prelude
 
 /-!
 # The interpreter, run by the package's rows
@@ -16,6 +19,9 @@ answer has the call's type `val tnum` and is typed-equal to the call (`eval_answ
 runs out is its own outcome (`eval_budget`). The conditional runs at the Booleans:
 `eval (ite (iszero (lit 0)) (lit 2) (lit 3))` is `2` (`ite_runs`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

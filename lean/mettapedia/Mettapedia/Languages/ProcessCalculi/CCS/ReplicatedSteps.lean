@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.CCS.Replicated
-import Mettapedia.Languages.ProcessCalculi.CCS.Reflection
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationGuardedSums
+module
+
+public import Mettapedia.Languages.ProcessCalculi.CCS.Replicated
+public import Mettapedia.Languages.ProcessCalculi.CCS.Reflection
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationGuardedSums
 
 /-!
 # CCS with replication: steps through the canonical form
@@ -17,6 +19,9 @@ presentation of CCS with restriction and replication (Milner 1989; Milner 1992).
 at its front (`step_block`), so some unfolding of its canonical form steps to an equivalent contractum
 (`simulation`), and so does a presentation of the canonical form (`presented`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

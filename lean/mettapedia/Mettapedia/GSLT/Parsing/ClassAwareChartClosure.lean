@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.Parsing.ClassAwareGroundedChart
-import Mettapedia.GSLT.Parsing.ClassAwareChartIndex
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareGroundedChart
+public import Mettapedia.GSLT.Parsing.ClassAwareChartIndex
 
 /-! Consequence-driven reference-chart construction. A budget limits work;
 only an independently checked fixed point supplies parser completeness.
 The completed chart is pruned after saturation, before native coverage is
 compared, so irrelevant local families are not required in the native forest. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

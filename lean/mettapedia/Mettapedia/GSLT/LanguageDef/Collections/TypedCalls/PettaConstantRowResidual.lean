@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ConstantInstances
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaContractRowIsolation
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ConstantInstances
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaContractRowIsolation
 
 /-!
 # Constant guards in the residual coordinates of their actual derivation
@@ -12,6 +14,9 @@ then proves that changing the paired residual variable leaves all other
 nonconstant formals unchanged. Authored demand is never recomputed from those
 instantiated types.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

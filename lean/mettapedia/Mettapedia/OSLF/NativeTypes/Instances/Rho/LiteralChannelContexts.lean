@@ -1,6 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRhoFrontierControls
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
-import Mettapedia.OSLF.NativeTypes.Generation.Core
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRhoFrontierControls
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralRhoFrontierControls
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
+public import Mettapedia.OSLF.NativeTypes.Generation.Core
+public meta import Mettapedia.OSLF.NativeTypes.Generation.Core
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

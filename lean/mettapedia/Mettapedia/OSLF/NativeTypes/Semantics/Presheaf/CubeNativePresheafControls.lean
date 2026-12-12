@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativePresheafCertificates
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeControls
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubePresheafUniversalProperty
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativePresheafCertificates
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubeNativeControls
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.CubePresheafUniversalProperty
 
 /-!
 # Discriminating controls for the actual cube presheaf meanings
@@ -9,6 +11,9 @@ Changing a computed input slot removes actual native fibre inhabitants;
 changing its output slot changes the inhabited fibre. Operational carrier
 values retain their origin and do not acquire an implicit kind.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

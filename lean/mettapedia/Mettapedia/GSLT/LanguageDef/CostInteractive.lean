@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteReflection
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteReflection
 
 /-!
 # Interactive closure of the generic Cost presentation
@@ -8,6 +10,9 @@ interactive hierarchy by selecting declarations from that exact validated
 language.  The wrapped carrier, binary contact constructor, and funded rewrite
 are not copied into a neighboring presentation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

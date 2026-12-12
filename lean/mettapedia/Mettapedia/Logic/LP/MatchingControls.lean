@@ -1,4 +1,9 @@
-import Mettapedia.Logic.LP.Matching
+module
+
+public import Mettapedia.Logic.LP.Matching
+public meta import Mettapedia.Logic.LP.Matching
+public import Mettapedia.Logic.LP.Core
+public meta import Mettapedia.Logic.LP.Core
 
 /-!
 # Ground matching consistency controls
@@ -7,6 +12,9 @@ These executable controls distinguish repeated pattern holes from independent
 holes, including repetitions across separate atom arguments. The public
 soundness laws are `matchTerm_sound` and `matchAtom_sound` in `Matching`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.MatchingControls
 

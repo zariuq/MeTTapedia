@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceProvenance
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceHistoriesControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceProvenance
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceHistoriesControls
 
 /-!
 # Controls for provenance bisimilarity and single assignment
@@ -28,6 +30,8 @@ reuse-freedom without enumerating runs.
   `o`. From `∅`: nothing made is present and makers are unique; after `mk, use`, `mk` makes `o`
   again.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

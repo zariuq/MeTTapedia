@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.ScopedBindingElaboration
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.FiniteBinding
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler
+module
+
+public import Mettapedia.GSLT.LanguageDef.ScopedBindingElaboration
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.FiniteBinding
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.Compiler
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

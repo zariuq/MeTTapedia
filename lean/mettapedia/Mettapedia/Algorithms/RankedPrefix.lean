@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.MonotoneRankEnumeration
-import Mathlib.Data.List.Perm.Basic
+module
+
+public import Mettapedia.Algorithms.MonotoneRankEnumeration
+public import Mathlib.Data.List.Perm.Basic
 
 /-!
 # Certificates for ranked source prefixes
@@ -10,6 +12,8 @@ are no dearer. Search allowance and requested size are separate: a fresh
 slice certifies the smaller of those two quotas, or exhausts the source.
 The source is graph reachability, independently of the extraction algorithm.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

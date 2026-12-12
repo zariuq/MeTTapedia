@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationCells
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorNormalizationCells
 
 /-!
 # Independently selected primitive presentations of a weak closed map
@@ -12,6 +14,8 @@ readout, finite-limit preservation and closedness are consequences.
 No arrow declaration, expression interpretation or extension universal
 property is part of this primitive presentation data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

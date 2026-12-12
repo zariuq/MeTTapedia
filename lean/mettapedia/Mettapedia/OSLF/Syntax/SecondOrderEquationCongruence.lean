@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SecondOrderContextCategory
-import Mettapedia.OSLF.Syntax.EquationalQuotient
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderContextCategory
+public import Mettapedia.OSLF.Syntax.EquationalQuotient
 
 /-!
 # Equational congruence for second-order instantiation
@@ -9,6 +11,9 @@ assignments must act alike on every term, including a metavariable applied to
 arguments whose own terms lie beneath binders. This is the right-composition
 congruence needed when context morphisms are quotiented by authored equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -161,18 +166,18 @@ namespace Controls
 
 variable (S : Signature) (sort : S.Srt)
 
-private abbrev TwoGenerators : List (MetaArity S) :=
+abbrev TwoGenerators : List (MetaArity S) :=
   [([], sort), ([], sort)]
 
-private def first : Term (withMetas S (TwoGenerators S sort)) [] sort :=
+def first : Term (withMetas S (TwoGenerators S sort)) [] sort :=
   metaVar (M := TwoGenerators S sort) ⟨0, by simp [TwoGenerators]⟩
 
-private def second : Term (withMetas S (TwoGenerators S sort)) [] sort :=
+def second : Term (withMetas S (TwoGenerators S sort)) [] sort :=
   metaVar (M := TwoGenerators S sort) ⟨1, by simp [TwoGenerators]⟩
 
 /-- An authored equation can identify two generators that the raw
 second-order context category keeps apart. -/
-private def identifyGenerators :
+def identifyGenerators :
     EqAxiom (withMetas S (TwoGenerators S sort)) [] where
   ctx := []
   sort := sort

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.InterpLaws
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.InterpLaws
 
 /-!
 # Decoding: inversion of truth, and stuck eliminations
@@ -13,6 +15,8 @@ an application or a projection is stuck: it is neither a numeral, nor a code,
 nor an interpreted type. Every partial equivalence of the model that relates
 one stuck term to itself relates it to every stuck term.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

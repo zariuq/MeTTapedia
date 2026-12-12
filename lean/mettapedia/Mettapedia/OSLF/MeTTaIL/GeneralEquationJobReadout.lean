@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobCertifiedWork
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobCertifiedWork
 
 /-!
 # Origin-preserving readouts of the actual equation scheduler
@@ -7,6 +9,9 @@ Every published receipt comes from the requested authored declaration and
 licensed zipper. These readouts do not identify equal endpoints or erase
 independent match and premise histories.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

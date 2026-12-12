@@ -1,10 +1,15 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFrontier
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFrontier
 
 /-!+# Exact outer cursor transitions
 
 These equations expose the actual publication, continuation and archival
 steps while retaining their dependent source and occurrence evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

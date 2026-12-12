@@ -1,6 +1,8 @@
-import Mathlib.Topology.Sheaves.Sheaf
-import Mathlib.Logic.Function.Basic
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzOperations
+module
+
+public import Mathlib.Topology.Sheaves.Sheaf
+public import Mathlib.Logic.Function.Basic
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzOperations
 
 /-!
 # Exponential Objects in Étale Spaces
@@ -25,6 +27,8 @@ Under the equivalence Sh(X) ≃ Etale/X, the exponential of sheaves corresponds 
 the internal hom of étale spaces. The fiber of E^F at x ∈ X consists of germs at x
 of continuous families of maps F_y → E_y.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

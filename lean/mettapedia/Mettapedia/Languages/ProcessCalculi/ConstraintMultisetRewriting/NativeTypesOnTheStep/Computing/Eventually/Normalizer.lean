@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConversionBudget
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentExecutableJoin
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Qualification
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentConversionBudget
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentExecutableJoin
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Qualification
 
 /-!
 # The executable normalizer of a package eventually returns the normal form
@@ -27,6 +29,9 @@ of steps from the term is finite. Every qualified package has weak-head normal f
 * **A directed normal form is a weak-head normal form** (`whnf_of_normal`), so the normalizer's answer is what
   a weak-head comparison needs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

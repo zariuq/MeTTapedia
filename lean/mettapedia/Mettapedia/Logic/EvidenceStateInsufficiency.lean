@@ -1,5 +1,8 @@
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.FieldSimp
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.FieldSimp
 
 /-!
 # Strength alone cannot implement evidence revision
@@ -31,12 +34,15 @@ minimality and its distinction from source-aware revision are proved in
 `Mettapedia.PLN.Evidence.RevisionMemory`.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Logic.EvidenceStateInsufficiency
 
 structure Counts where
   pos : Nat
   neg : Nat
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Logic.EvidenceStateInsufficiency.Counts
 
 def Counts.total (counts : Counts) : Nat := counts.pos + counts.neg
 

@@ -10,11 +10,21 @@ Literal policy:
 This module targets `Mettapedia/OSLF/README.md`.
 -/
 
-import Mettapedia.Languages.GF.HandCrafted.English.Examples
-import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-import Mettapedia.DocText.ReadmeGFHelpers
-import Mettapedia.DocText.ReadmeTree
-import Mettapedia.DocText.ReadmeStructuredParse
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.English.Examples
+public meta import Mettapedia.Languages.GF.HandCrafted.English.Examples
+public import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
+public meta import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
+public import Mettapedia.DocText.ReadmeGFHelpers
+public meta import Mettapedia.DocText.ReadmeGFHelpers
+public import Mettapedia.DocText.ReadmeTree
+public meta import Mettapedia.DocText.ReadmeTree
+public import Mettapedia.DocText.ReadmeStructuredParse
+public meta import Mettapedia.DocText.ReadmeStructuredParse
+
+
+@[expose] public section
 
 namespace Mettapedia.DocText.OSLFReadmeCompositional
 
@@ -30,61 +40,61 @@ open Mettapedia.DocText.ReadmeStructuredParse
 
 /-! ## Domain Lexicon -/
 
-private def system_N := regN "system"
-private def interface_N := regN "interface"
-private def relation_N := regN "relation"
-private def engine_N := regN "engine"
-private def bridge_N := regN "bridge"
-private def corollary_N := regN "corollary"
-private def operator_N := regN "operator"
-private def checker_N := regN "checker"
-private def semantics_N := regN "semantics"
-private def property_N := regN "property"
-private def construction_N := regN "construction"
-private def outcome_N := regN "outcome"
-private def representation_N := regN "representation"
-private def pipeline_N := regN "pipeline"
-private def target_N := regN "target"
-private def validation_N := regN "validation"
-private def parser_N := regN "parser"
-private def standard_N := regN "standard"
-private def proof_N := regN "proof"
-private def theorem_N := regN "theorem"
-private def substitute_N := regN "substitute"
-private def implementation_N := regN "implementation"
-private def pattern_N := regN "pattern"
-private def slice_N := regN "slice"
-private def premise_N := regN "premise"
-private def subset_N := regN "subset"
-private def boundary_N := regN "boundary"
-private def script_N := regN "script"
-private def path_N := regN "path"
-private def claim_N := regN "claim"
-private def decidability_N := regN "decidability"
-private def interpreter_N := regN "interpreter"
+def system_N := regN "system"
+def interface_N := regN "interface"
+def relation_N := regN "relation"
+def engine_N := regN "engine"
+def bridge_N := regN "bridge"
+def corollary_N := regN "corollary"
+def operator_N := regN "operator"
+def checker_N := regN "checker"
+def semantics_N := regN "semantics"
+def property_N := regN "property"
+def construction_N := regN "construction"
+def outcome_N := regN "outcome"
+def representation_N := regN "representation"
+def pipeline_N := regN "pipeline"
+def target_N := regN "target"
+def validation_N := regN "validation"
+def parser_N := regN "parser"
+def standard_N := regN "standard"
+def proof_N := regN "proof"
+def theorem_N := regN "theorem"
+def substitute_N := regN "substitute"
+def implementation_N := regN "implementation"
+def pattern_N := regN "pattern"
+def slice_N := regN "slice"
+def premise_N := regN "premise"
+def subset_N := regN "subset"
+def boundary_N := regN "boundary"
+def script_N := regN "script"
+def path_N := regN "path"
+def claim_N := regN "claim"
+def decidability_N := regN "decidability"
+def interpreter_N := regN "interpreter"
 private def promise_N := regN "promise"
-private def computability_N := regN "computability"
-private def equality_N := regN "equality"
-private def contract_N := regN "contract"
-private def scope_N := regN "scope"
-private def tracker_N := regN "tracker"
-private def parity_N := regN "parity"
-private def overview_N := regN "overview"
-private def usage_N := regN "usage"
-private def point_N := regN "point"
-private def client_N := regN "client"
-private def workflow_N := regN "workflow"
-private def note_N := regN "note"
-private def status_N := regN "status"
-private def api_N := regN "API"
-private def example_N := regN "example"
-private def level_N := regN "level"
-private def component_N := regN "component"
-private def limit_N := regN "limit"
-private def sketch_N := regN "sketch"
+def computability_N := regN "computability"
+def equality_N := regN "equality"
+def contract_N := regN "contract"
+def scope_N := regN "scope"
+def tracker_N := regN "tracker"
+def parity_N := regN "parity"
+def overview_N := regN "overview"
+def usage_N := regN "usage"
+def point_N := regN "point"
+def client_N := regN "client"
+def workflow_N := regN "workflow"
+def note_N := regN "note"
+def status_N := regN "status"
+def api_N := regN "API"
+def example_N := regN "example"
+def level_N := regN "level"
+def component_N := regN "component"
+def limit_N := regN "limit"
+def sketch_N := regN "sketch"
 
-private def into_Prep : EnglishPrep := mkPrep "into"
-private def on_top_of_Prep : EnglishPrep := mkPrep "on top of"
+def into_Prep : EnglishPrep := mkPrep "into"
+def on_top_of_Prep : EnglishPrep := mkPrep "on top of"
 
 /-! ## Semantic Claim Tree
 
@@ -664,10 +674,10 @@ def renderOSLFClaim : OSLFClaim → String
 /-! ## Document Tree -/
 
 /-- Wrapper: claim-rendered bullet text. -/
-private def claimBullet (c : OSLFClaim) : ClaimBullet :=
+def claimBullet (c : OSLFClaim) : ClaimBullet :=
   { text := renderOSLFClaim c }
 
-private def canonicalApiItems : List ApiItem :=
+def canonicalApiItems : List ApiItem :=
   [ { path := "Mettapedia/OSLF/Framework/TypeSynthesis.lean"
       members := [ "langRewriteSystemUsing"
                  , "langDiamondUsing"
@@ -683,7 +693,7 @@ private def canonicalApiItems : List ApiItem :=
                  , "exists_mem_rewriteAt_iff_step" ] }
   ]
 
-private def synthPathApiItems : List ApiItem :=
+def synthPathApiItems : List ApiItem :=
   [ { path := "Mettapedia/OSLF/Framework/TypeSynthesis.lean"
       members := [ "langRewriteSystemUsing"
                  , "langDiamondUsing"
@@ -693,7 +703,7 @@ private def synthPathApiItems : List ApiItem :=
                  ] }
   ]
 
-private def premiseAwareApiItems : List ApiItem :=
+def premiseAwareApiItems : List ApiItem :=
   [ { path := "Mettapedia/OSLF/MeTTaIL/Syntax.lean"
       members := [ "Premise", "RewriteRule", "LanguageDef" ] }
   , { path := "Mettapedia/OSLF/MeTTaIL/Engine.lean"
@@ -703,12 +713,12 @@ private def premiseAwareApiItems : List ApiItem :=
                  , "exists_mem_rewriteAt_iff_step" ] }
   ]
 
-private def formulaApiItems : List ApiItem :=
+def formulaApiItems : List ApiItem :=
   [ { path := "Mettapedia/OSLF/Formula.lean"
       members := [ "OSLFFormula", "sem", "checkLangUsing" ] }
   ]
 
-private def nttEndpointApiItems : List ApiItem :=
+def nttEndpointApiItems : List ApiItem :=
   [ { path := "Construction.lean"
       members := [ "NativeType", "piType", "sigmaType", "TheoryMorphism" ] }
   , { path := "CodomainFibration.lean"
@@ -717,7 +727,7 @@ private def nttEndpointApiItems : List ApiItem :=
       members := [ "AssumptionNecessity.types_nonempty_necessary_for_piSigma" ] }
   ]
 
-private def mettaSyntaxItems : List SyntaxItem :=
+def mettaSyntaxItems : List SyntaxItem :=
   [ { label := "State syntax"
       pattern := .seq
         [ .quoted "<", .ident "instr", .quoted "|", .ident "space"
@@ -744,7 +754,7 @@ private def mettaSyntaxItems : List SyntaxItem :=
         ] ", " }
   ]
 
-private def workflowSyntaxItems : List SyntaxItem :=
+def workflowSyntaxItems : List SyntaxItem :=
   [ { label := "LanguageDef"
       pattern := .seq [.ident "types", .ident "terms", .ident "rewrites", .ident "Premise"] ", " }
   , { label := "RelationEnv"
@@ -755,31 +765,31 @@ private def workflowSyntaxItems : List SyntaxItem :=
       pattern := .seq [.ident "plus", .ident "soundness", .ident "bridges"] " " }
   ]
 
-private def startingPathItems : List PathItem :=
+def startingPathItems : List PathItem :=
   [ { path := "Mettapedia/OSLF/CoreMain.lean" }
   , { path := "Mettapedia/OSLF/Main.lean" }
   ]
 
-private def beginnerPathItems : List PathItem :=
+def beginnerPathItems : List PathItem :=
   [ { path := "Mettapedia/OSLF/CoreMain.lean" }
   , { path := "Mettapedia/OSLF/Framework/TypeSynthesis.lean" }
   , { path := "Mettapedia/OSLF/Formula.lean" }
   , { path := "Mettapedia/OSLF/MeTTaIL/Syntax.lean" }
   ]
 
-private def paperBoundaryPathItems : List PathItem :=
+def paperBoundaryPathItems : List PathItem :=
   [ { path := "Mettapedia/OSLF/Framework/PaperClaimTracker.lean" }
   , { path := "Mettapedia/OSLF/Framework/NTTClaimTracker.lean" }
   , { path := "Mettapedia/OSLF/Framework/FULLStatus.lean" }
   ]
 
-private def currentEntryPointPathItems : List PathItem :=
+def currentEntryPointPathItems : List PathItem :=
   [ { path := "Mettapedia/OSLF/CoreMain.lean" }
   , { path := "Mettapedia/OSLF/Main.lean" }
   , { path := "Mettapedia/Languages/ProcessCalculi.lean" }
   ]
 
-private def concreteClientPathItems : List PathItem :=
+def concreteClientPathItems : List PathItem :=
   [ { path := "Mettapedia/OSLF/Framework/TinyMLInstance.lean" }
   , { path := "Mettapedia/OSLF/Framework/MeTTaMinimalInstance.lean" }
   , { path := "Mettapedia/OSLF/Framework/MeTTaFullInstance.lean" }
@@ -787,12 +797,12 @@ private def concreteClientPathItems : List PathItem :=
   , { path := "Mettapedia/OSLF/MeTTaCore/Premises.lean" }
   ]
 
-private def processCalculusPathItems : List PathItem :=
+def processCalculusPathItems : List PathItem :=
   [ { path := "Mettapedia/Languages/ProcessCalculi/PiCalculus.lean" }
   , { path := "Mettapedia/Languages/ProcessCalculi/RhoCalculus.lean" }
   ]
 
-private def roundtripScriptPathItems : List PathItem :=
+def roundtripScriptPathItems : List PathItem :=
   [ { path := "scripts/roundtrip_tinymlsmoke.sh" }
   , { path := "scripts/roundtrip_mettaminimal.sh" }
   ]
@@ -828,86 +838,86 @@ inductive OSLFHeading where
   | leanRustRoundtripStatus
   deriving Repr, DecidableEq, BEq
 
-private def headingNP (cn : EnglishCN) : String :=
+protected def headingNP (cn : EnglishCN) : String :=
   capitalizeFirst <| (linMassNP cn).s (.NCase .Nom)
 
-private def headingPlNP (cn : EnglishCN) : String :=
+protected def headingPlNP (cn : EnglishCN) : String :=
   capitalizeFirst <| (linMassPluralNP cn).s (.NCase .Nom)
 
-private def headingFromClaim (c : OSLFClaim) : String :=
+def headingFromClaim (c : OSLFClaim) : String :=
   capitalizeFirst <| stripTerminalPeriod (renderOSLFClaim c)
 
 def renderOSLFHeading : OSLFHeading → String
   | .title =>
-      headingNP (linAdjCN (linPositA (regA "OSLF")) (linUseN overview_N))
+      OSLFReadmeCompositional.headingNP (linAdjCN (linPositA (regA "OSLF")) (linUseN overview_N))
   | .whatOSLFIs =>
       headingFromClaim .oslfIsConstruction
   | .surveyEndToEnd =>
-      headingNP (linAdjCN (linPositA (compoundA "end-to-end")) (linUseN (regN "survey")))
+      OSLFReadmeCompositional.headingNP (linAdjCN (linPositA (compoundA "end-to-end")) (linUseN (regN "survey")))
   | .useOSLFInLean =>
-      headingNP (linAdvCN (linAdjCN (linPositA (regA "OSLF")) (linUseN usage_N))
+      OSLFReadmeCompositional.headingNP (linAdvCN (linAdjCN (linPositA (regA "OSLF")) (linUseN usage_N))
         (ppAdv in_Prep (properNameNP "Lean")))
   | .minimalPathSketch =>
-      headingNP (linAdjCN (linPositA (regA "minimal"))
+      OSLFReadmeCompositional.headingNP (linAdjCN (linPositA (regA "minimal"))
         (linAdjCN (linPositA (regA "path")) (linUseN sketch_N)))
   | .canonicalAPIs =>
-      headingPlNP (linAdjCN (linPositA (regA "canonical")) (linUseN api_N))
+      OSLFReadmeCompositional.headingPlNP (linAdjCN (linPositA (regA "canonical")) (linUseN api_N))
   | .startingPoints =>
-      headingPlNP (linAdjCN (linPositA (regA "starting")) (linUseN point_N))
+      OSLFReadmeCompositional.headingPlNP (linAdjCN (linPositA (regA "starting")) (linUseN point_N))
   | .beginnerPaths =>
-      headingPlNP (linAdjCN (linPositA (regA "beginner")) (linUseN path_N))
+      OSLFReadmeCompositional.headingPlNP (linAdjCN (linPositA (regA "beginner")) (linUseN path_N))
   | .whatOSLFIsNotLocal =>
-      headingNP (linAdjCN (linPositA (regA "OSLF")) (linUseN limit_N))
+      OSLFReadmeCompositional.headingNP (linAdjCN (linPositA (regA "OSLF")) (linUseN limit_N))
   | .paperLiteratureBoundary =>
-      headingNP (linAdjCN (linPositA (compoundA "paper/literature"))
+      OSLFReadmeCompositional.headingNP (linAdjCN (linPositA (compoundA "paper/literature"))
         (linAdjCN (linPositA (regA "alignment")) (linUseN boundary_N)))
   | .mettaSlice =>
-      headingNP (linAdjCN (linPositA (regA "MeTTa"))
+      OSLFReadmeCompositional.headingNP (linAdjCN (linPositA (regA "MeTTa"))
         (linAdjCN (linPositA (compoundA "spec-facing")) (linUseN slice_N)))
   | .examplesFromDefinition =>
-      headingPlNP (linAdvCN (linUseN example_N)
+      OSLFReadmeCompositional.headingPlNP (linAdvCN (linUseN example_N)
         (ppAdv from_Prep (linDetCN theDefArt (linUseN (regN "definition")))))
   | .positiveExample =>
-      headingNP (linAdjCN (linPositA (regA "positive")) (linUseN example_N))
+      OSLFReadmeCompositional.headingNP (linAdjCN (linPositA (regA "positive")) (linUseN example_N))
   | .negativeExample =>
-      headingNP (linAdjCN (linPositA (regA "negative")) (linUseN example_N))
+      OSLFReadmeCompositional.headingNP (linAdjCN (linPositA (regA "negative")) (linUseN example_N))
   | .sameExampleLeanLevel =>
-      headingNP (linAdvCN
+      OSLFReadmeCompositional.headingNP (linAdvCN
         (linAdjCN (linPositA (regA "same")) (linUseN example_N))
         (ppAdv at_Prep (linDetCN theDefArt
           (linAdjCN (linPositA (regA "Lean")) (linUseN level_N)))))
   | .currentEntryPoints =>
-      headingNP (linAdjCN (linPositA (regA "current"))
+      OSLFReadmeCompositional.headingNP (linAdjCN (linPositA (regA "current"))
         (linAdjCN (linPositA (regA "entry")) (linUseN point_N)))
   | .whatIsImplemented =>
-      headingPlNP (linAdjCN (linPositA (regA "implemented")) (linUseN component_N))
+      OSLFReadmeCompositional.headingPlNP (linAdjCN (linPositA (regA "implemented")) (linUseN component_N))
   | .languageDefToTypeSystem =>
       capitalizeFirst <| stripTerminalPeriod <|
         mkPresPos (properNameNP "LanguageDef")
           (complV2 (mkV2 (regV "derive"))
             (properNameNP "RewriteSystem and OSLFTypeSystem"))
   | .premiseAwareOperationalSemantics =>
-      headingNP (linAdjCN (linPositA (compoundA "premise-aware"))
+      OSLFReadmeCompositional.headingNP (linAdjCN (linPositA (compoundA "premise-aware"))
         (linAdjCN (linPositA (regA "operational")) (linUseN semantics_N)))
   | .formulaLayerCheckerSoundness =>
-      headingNP (linAdjCN (linPositA (compoundA "formula-layer"))
+      OSLFReadmeCompositional.headingNP (linAdjCN (linPositA (compoundA "formula-layer"))
         (linAdjCN (linPositA (compoundA "checker-soundness")) (linUseN status_N)))
   | .nativeTypeEndpoints =>
-      headingPlNP (linAdjCN (linPositA (compoundA "native-type")) (linUseN (regN "endpoint")))
+      OSLFReadmeCompositional.headingPlNP (linAdjCN (linPositA (compoundA "native-type")) (linUseN (regN "endpoint")))
   | .presheafToposLiftStatus =>
-      headingNP (linAdjCN (linPositA (compoundA "presheaf/topos-lift")) (linUseN status_N))
+      OSLFReadmeCompositional.headingNP (linAdjCN (linPositA (compoundA "presheaf/topos-lift")) (linUseN status_N))
   | .concreteClients =>
-      headingPlNP (linAdjCN (linPositA (regA "concrete")) (linUseN client_N))
+      OSLFReadmeCompositional.headingPlNP (linAdjCN (linPositA (regA "concrete")) (linUseN client_N))
   | .practicalWorkflow =>
-      headingNP (linAdjCN (linPositA (regA "practical")) (linUseN workflow_N))
+      OSLFReadmeCompositional.headingNP (linAdjCN (linPositA (regA "practical")) (linUseN workflow_N))
   | .build =>
-      headingNP (linUseN (regN "build"))
+      OSLFReadmeCompositional.headingNP (linUseN (regN "build"))
   | .notes =>
-      headingPlNP (linUseN note_N)
+      OSLFReadmeCompositional.headingPlNP (linUseN note_N)
   | .whatOSLFIsNotFinal =>
-      headingNP (linAdjCN (linPositA (regA "OSLF")) (linUseN limit_N))
+      OSLFReadmeCompositional.headingNP (linAdjCN (linPositA (regA "OSLF")) (linUseN limit_N))
   | .leanRustRoundtripStatus =>
-      headingNP (linAdjCN (linPositA (compoundA "Lean-Rust-roundtrip")) (linUseN status_N))
+      OSLFReadmeCompositional.headingNP (linAdjCN (linPositA (compoundA "Lean-Rust-roundtrip")) (linUseN status_N))
 
 def allOSLFHeadings : List OSLFHeading :=
   [ .title
@@ -1309,7 +1319,7 @@ theorem oslf_heading_image_witness
     parseOSLFHeadingLine? renderOSLFHeading oslfReadmeBlocks
     oslf_heading_images hMem
 
-private def insertRenderedBucket (acc : List (String × List OSLFClaim)) (rendered : String) (c : OSLFClaim) :
+def insertRenderedBucket (acc : List (String × List OSLFClaim)) (rendered : String) (c : OSLFClaim) :
     List (String × List OSLFClaim) :=
   match acc with
   | [] => [(rendered, [c])]

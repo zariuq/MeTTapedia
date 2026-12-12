@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightFiniteContextSource
-import Mettapedia.Languages.HOLLight.MeTTa.TypeDefinitionTables
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightFiniteContextSource
+public import Mettapedia.Languages.HOLLight.MeTTa.TypeDefinitionTables
 
 /-!
 # Exact finite context roundtrips and malformed-data controls
@@ -9,6 +11,9 @@ original constant/type declaration table constructors. Negative controls
 refuse missing names, conflicting declaration identities and undeclared
 constant-schema operators. Identical repeated rows are harmless data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

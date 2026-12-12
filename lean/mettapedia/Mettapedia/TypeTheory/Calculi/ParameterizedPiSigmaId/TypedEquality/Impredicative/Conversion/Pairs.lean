@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Functions
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Functions
 
 /-!
 # Dependent pairs in the conversion model
@@ -28,6 +30,8 @@ related realizers of a pair realize the projections of the pair
 From these: validity of pairing and of the projections, their congruences, β
 for both projections and η.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

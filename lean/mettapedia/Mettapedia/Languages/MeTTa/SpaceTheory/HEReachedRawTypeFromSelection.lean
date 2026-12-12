@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawTypedPreparation
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedRawTypeReturnOnTransform
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawTypedPreparation
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedRawTypeReturnOnTransform
+
+@[expose] public section
 
 /-!
 # One ordered Transform path from raw selection to the late `BadType`
@@ -35,22 +39,22 @@ open HERawTypedPreparation
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.HEOnTheStep
 open Mettapedia.Machines.ProgressObservation (observePath)
 
-private def site : Site := ⟨[], [], .active, .symbol "weave", [.symbol "a", .symbol "b"], Atom.undefinedType⟩
-private def signature : SelectedTypePolicy :=
+def site : Site := ⟨[], [], .active, .symbol "weave", [.symbol "a", .symbol "b"], Atom.undefinedType⟩
+def signature : SelectedTypePolicy :=
   ⟨HEReachedRawTypeCycle.arrow, [firstDomain, secondDomain], Atom.atomType, rfl⟩
-private def job : Job := ⟨site, signature⟩
-private def pickedHead : Value := .symbol "weave"
-private def pickedFirst : Value := .symbol "a"
+def job : Job := ⟨site, signature⟩
+def pickedHead : Value := .symbol "weave"
+def pickedFirst : Value := .symbol "a"
 private def first : Request := ⟨pickedFirst, .ofAtom exposedFirst⟩
 private def saved : Request := ⟨.symbol "b", .ofAtom savedSecond⟩
-private def last : Request := ⟨.symbol "b", .ofAtom reachedSecond⟩
+def last : Request := ⟨.symbol "b", .ofAtom reachedSecond⟩
 
-private def emits : FramedPreparation.Instruction Unit Work (Control Space) Continuation :=
+def emits : FramedPreparation.Instruction Unit Work (Control Space) Continuation :=
   Move (fun _ => space) scopedLookup .ready none
 
 def machine := FramedPreparation.machine HEReachedRawTypeReturnOnTransform.machine emits
 
-private def preparing (work : Work) : Config Unit (Work ⊕ Control Space) Continuation Result := ⟨(), .inl work, [], []⟩
+def preparing (work : Work) : Config Unit (Work ⊕ Control Space) Continuation Result := ⟨(), .inl work, [], []⟩
 
 private theorem proceed {current next : Work} (step : emits () current [] () (.inl next) []) :
     machine.Step (preparing current) (preparing next) :=
@@ -183,7 +187,7 @@ theorem preparation_reaches_the_ordinary_argument_continuation :
   apply Relation.ReflTransGen.tail _ (proceed particular_head_cast)
   exact Relation.ReflTransGen.single (proceed particular_selection)
 
-private def finished : WorldConfiguration Space Unit :=
+def finished : WorldConfiguration Space Unit :=
   ⟨(),space,.returning [],[],[HEReachedRawTypeReturnOnTransform.reported]⟩
 
 theorem selection_through_publication_is_one_transform_path :
@@ -216,9 +220,9 @@ theorem uninspected_applicability_does_not_commit {out : Work ⊕ Control Space}
     ¬emits () (.select site Bindings.empty 0) [] () out push :=
   uncovered_cannot_select (by cbv)
 
-private def splitPayload : Value := .ofAtom (HEReachedRawTypeCycle.unary "F" (.var "u"))
-private def singleX : RawBindingScopeExit.Class := ⟨["x"], "x", some splitPayload⟩
-private def splitHead : RawBindingScopeExit.Frame :=
+def splitPayload : Value := .ofAtom (HEReachedRawTypeCycle.unary "F" (.var "u"))
+def singleX : RawBindingScopeExit.Class := ⟨["x"], "x", some splitPayload⟩
+def splitHead : RawBindingScopeExit.Frame :=
   [singleX, ⟨["v"],"v",some splitPayload⟩, ⟨["hx"],"hx",some splitPayload⟩] ++ beforeHeadReturn.tail
 
 /-- Duplicating an assignment for each alias preserves every immediate
@@ -243,3 +247,5 @@ theorem equal_lookups_do_not_license_a_split_alias_class :
 #print axioms equal_lookups_do_not_license_a_split_alias_class
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HEReachedRawTypeFromSelection
+
+end

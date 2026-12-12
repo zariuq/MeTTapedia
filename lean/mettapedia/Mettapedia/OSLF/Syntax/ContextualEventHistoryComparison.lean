@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ContextualEquationClassEvents
-import Mettapedia.OSLF.Syntax.RewriteClassEventHistory
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualEquationClassEvents
+public import Mettapedia.OSLF.Syntax.RewriteClassEventHistory
 
 /-!
 # Comparing contextual events with the earlier closed event graph
@@ -11,6 +13,8 @@ retained. The map lands at the same equation-class endpoints. The earlier
 graph also permits extra representative choices around a firing, so this file
 does not claim an event-object equivalence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartnerAdequacy
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiMoleculeRepresentation
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.ReadBackCanonical
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexReflection
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartnerAdequacy
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiMoleculeRepresentation
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.ReadBackCanonical
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexReflection
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Erasure
 
 /-!
 # π's front door and the named π-calculus
@@ -17,10 +20,15 @@ agree:
 - **A named reduction is a reduction of the translation** (`named_reduces`), the block of the translation read as a
   molecule, a server firing through a copy of its input unfolded beside it; so the named calculus's saturated reduction
   bisimilarity is `piCalc`'s beside named partners (`saturated_iff_namedSaturated`), and the front door's
-  partner-labelled native types under named partners characterize it (`agree_iff_named`).
+  partner-labelled native types under named partners characterize it (`agree_iff_named`). Named partners carry no
+  binder display names, as translations do not: the static theory relates a restriction's display name to none, but
+  not an input's.
 - **Replication goes beyond the named calculus** (`replicated_output_not_named`): `piCalc` replicates any process, the
   named calculus inputs only, so a replicated output is a partner no named process translates to.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -204,19 +212,60 @@ theorem result_reads {avoid : Finset Name} {names : List Name} (nodup : names.No
     exact (parList_append _ _).symm
 
 open Mettapedia.GSLT.LanguageDef.RestrictionBlocks (decompose decompose_sound restricts_typed body_perm_equivalent
-  bag_typed)
+  bag_typed decompose_canonical restricts_canonical body_canonical)
 open Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPrenexForms (step_iff_raw)
 open Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartners (isState_of_process)
+open Mettapedia.GSLT.LanguageDef.BagNormalForm (hasCanonicalBinderMetadataList_iff)
+open Mettapedia.OSLF.MeTTaIL.GeneralPremise (instantiateBVarAt_canonical)
+
+/-- **A step keeps a process without binder display names without them**: a communication puts a received name
+without them into a body without them, and a step under a restriction leaves its binder without one. -/
+theorem canonical_of_raw {source target : Pattern} (step : PiRawStep source target) :
+    source.hasCanonicalBinderMetadata = true → target.hasCanonicalBinderMetadata = true := by
+  induction step with
+  | @comm elements tail i hi j hj channel binder body datum input output =>
+      intro canonical
+      simp only [Pattern.hasCanonicalBinderMetadata, hasCanonicalBinderMetadataList_iff] at canonical ⊢
+      have inputCanonical := canonical _ (List.getElem_mem hi)
+      have outputCanonical := canonical _ (List.mem_of_mem_eraseIdx (List.getElem_mem hj))
+      rw [input] at inputCanonical
+      rw [output] at outputCanonical
+      simp only [Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList, Bool.and_eq_true,
+        Bool.and_true] at inputCanonical outputCanonical
+      intro element member
+      rcases List.mem_cons.mp member with rfl | inRest
+      · exact instantiateBVarAt_canonical 0 inputCanonical.2.2 outputCanonical.2
+      · exact canonical element (List.mem_of_mem_eraseIdx (List.mem_of_mem_eraseIdx inRest))
+  | @par elements tail i hi target inner recurse =>
+      intro canonical
+      simp only [Pattern.hasCanonicalBinderMetadata, hasCanonicalBinderMetadataList_iff] at canonical ⊢
+      intro element member
+      rcases List.mem_cons.mp member with rfl | inRest
+      · exact recurse (canonical _ (List.getElem_mem hi))
+      · exact canonical element (List.mem_of_mem_eraseIdx inRest)
+  | @res binder source target inner recurse =>
+      intro canonical
+      simp only [Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList, Bool.and_eq_true,
+        Bool.and_true, Option.isNone_none, Bool.true_and] at canonical ⊢
+      exact recurse canonical.2
+
+/-- A block whose components carry no binder display names carries none. -/
+theorem block_canonical {count : Nat} {elements : List Pattern}
+    (canonical : ∀ element ∈ elements, element.hasCanonicalBinderMetadata = true) :
+    (Prenex.restricts piBlock count (.collection .hashBag elements none)).hasCanonicalBinderMetadata = true :=
+  restricts_canonical (block := piBlock) count (by
+    simpa only [Pattern.hasCanonicalBinderMetadata, hasCanonicalBinderMetadataList_iff] using canonical)
 
 /-- A block's front-door facts: a process equivalent to the translation, whose read-back after a step is equivalent
-to the step's target. -/
+to the step's target, when the target carries no binder display names. -/
 theorem reduct_equivalent {avoid : Finset Name} {target : Pattern} (targetIn : processes target)
-    (targetReadable : Readable avoid ([] : List Name).length target) :
+    (targetReadable : Readable avoid ([] : List Name).length target)
+    (targetCanonical : target.hasCanonicalBinderMetadata = true) :
     ObjectEquivalent RelationEnv.empty piCalc reading (piToPattern (readBack avoid [] target)) target := by
   have typed := typed_of_domain targetIn
   rw [targetReadable.translation, openWith_nil]
   obtain ⟨normalTyped, normalEquivalent⟩ :=
-    normal_equivalent _ (Nat.lt_succ_self _) typed.1 typed.2 targetReadable.named
+    normal_equivalent _ (Nat.lt_succ_self _) typed.1 typed.2 targetCanonical targetReadable.named
   have normalIn : processes (normal target) := domain_of_typed normalTyped
     (named_object _ (Nat.lt_succ_self _) (named_normal _ (Nat.lt_succ_self _) targetReadable.named))
   exact .symm _ _ (equivalent_of_equation targetIn normalIn normalEquivalent)
@@ -258,6 +307,9 @@ theorem named_reduces {source reduct : Process} (step : Nonempty (source ⇝ red
   generalize formIs : decompose piBlock (piToPattern source) = form at reads members blockEquivalent
   have objects : ∀ component ∈ form.components, isObjectPattern component = true := fun component member =>
     named_object _ (Nat.lt_succ_self _) (reads.readable component member).named
+  have formCanonical : ∀ component ∈ form.components, component.hasCanonicalBinderMetadata = true := by
+    rw [← formIs]
+    exact decompose_canonical (block := piBlock) _ (piToPattern_admissible source).canonical
   have namesLength : (freshNames avoid form.count).length = form.count := freshNames_length _ _
   have namesNodup := freshNames_nodup form.count avoid
   have namesFresh : ∀ name ∈ freshNames avoid form.count, name ∉ avoid := fun _ member => freshNames_fresh _ member
@@ -382,9 +434,12 @@ theorem named_reduces {source reduct : Process} (step : Nonempty (source ⇝ red
       rcases List.mem_cons.mp member with rfl | inRest
       · exact ⟨receivedFacts.1, by simpa [namesLength] using receivedFacts.2.1, receivedFacts.2.2⟩
       · exact (reads.readable element (restMember element inRest))
+    have targetCanonical := canonical_of_raw raw
+      (block_canonical fun element member => formCanonical element (componentsPerm.symm.subset member))
     refine ⟨_, ⟨isState_of_process sourceIn, isState_of_process targetIn, _, _, witness,
       block_equivalent sourceIn members blockEquivalent.toEquationEquiv componentsPerm blockIn, isState_of_process blockIn, valid,
-      isState_of_process targetIn, .refl _, rfl⟩, readBack avoid [] _, ?_, reduct_equivalent targetIn targetReadable⟩
+      isState_of_process targetIn, .refl _, rfl⟩, readBack avoid [] _, ?_,
+      reduct_equivalent targetIn targetReadable targetCanonical⟩
     rw [bodyMinus] at resultDenotes
     simp only [add_zero] at resultDenotes
     exact reductReads.trans ((denotes_congruent resultDenotes' resultDenotes).trans
@@ -527,10 +582,20 @@ theorem named_reduces {source reduct : Process} (step : Nonempty (source ⇝ red
       rcases List.mem_cons.mp member with rfl | inOthers
       · exact ⟨receivedFacts.1, by simpa [namesLength] using receivedFacts.2.1, receivedFacts.2.2⟩
       · exact (othersReadable element inOthers).depth (by simp [namesLength])
+    have targetCanonical := canonical_of_raw raw (block_canonical fun element member => by
+      simp only [List.mem_cons] at member
+      rcases member with rfl | rfl | rfl | inRest
+      · have serverCanonical := formCanonical _ firstMember
+        simpa [serverIs, Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList] using
+          serverCanonical
+      · exact formCanonical _ secondMember
+      · exact formCanonical _ firstMember
+      · exact formCanonical element (restMember element inRest))
     refine ⟨_, ⟨isState_of_process sourceIn, isState_of_process targetIn, _, _, witness,
       .trans _ _ _ (block_equivalent sourceIn members blockEquivalent.toEquationEquiv componentsPerm blockIn)
         (equivalent_of_equation blockIn unfoldedIn unfolding), isState_of_process unfoldedIn, valid,
-      isState_of_process targetIn, .refl _, rfl⟩, readBack avoid [] _, ?_, reduct_equivalent targetIn targetReadable⟩
+      isState_of_process targetIn, .refl _, rfl⟩, readBack avoid [] _, ?_,
+      reduct_equivalent targetIn targetReadable targetCanonical⟩
     rw [bodyMinus] at resultDenotes
     have sameResult : ↑(rest.map (toPrime avoid names.reverse)) +
         {⟨.replicate (nameOf names.reverse channel') (Mettapedia.FreshString.fresh (avoid ∪ names.reverse.toFinset))
@@ -687,7 +752,16 @@ theorem reduces_named {source : Process} {target : Pattern} (step : Reduces (piT
   have targetReadable : Readable avoid ([] : List Name).length target' :=
     ⟨targetNamed, by simpa using (typed_of_domain targetIn).1.isWellScopedAt,
       fun name free => Finset.mem_union_right _ (List.mem_toFinset.mpr free)⟩
-  exact .trans _ _ _ (reduct_equivalent targetIn targetReadable)
+  -- the block of a translation carries no binder display names, nor does its step's target
+  have formCanonical : ∀ component ∈ form.components, component.hasCanonicalBinderMetadata = true :=
+    decompose_canonical (block := piBlock) _ (piToPattern_admissible source).canonical
+  have targetCanonical := canonical_of_raw stepped (restricts_canonical (block := piBlock) form.count
+    (body_canonical (block := piBlock) fun component inAll => by
+      rcases List.mem_append.mp inAll with inForm | inCopies
+      · exact formCanonical component inForm
+      · have serverCanonical := formCanonical _ (copiesIn component inCopies)
+        simpa [Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList] using serverCanonical))
+  exact .trans _ _ _ (reduct_equivalent targetIn targetReadable targetCanonical)
     (.trans _ _ _ (equivalent_of_equation targetIn nextIn equivalent') (.symm _ _ equivalent))
 
 /-! ## Reductions up to the laws -/
@@ -730,19 +804,22 @@ theorem par_congr_right {first partner partner' : Pattern} (firstIn : processes 
   exact .trans _ _ _ (swap firstIn partnerIn) (.trans _ _ _ (par_congr partnerIn partnerIn' firstIn equivalent)
     (swap partnerIn' firstIn))
 
-/-- **A named process read back from a named process pattern**, its translation equivalent to the pattern. -/
-theorem named_translation {partner : Pattern} (partnerIn : processes partner) (named : Named partner = true) :
+/-- **A named process read back from a named process pattern without binder display names**, its translation
+equivalent to the pattern. -/
+theorem named_translation {partner : Pattern} (partnerIn : processes partner) (named : Named partner = true)
+    (canonical : partner.hasCanonicalBinderMetadata = true) :
     ∃ process : Process, ObjectEquivalent RelationEnv.empty piCalc reading (piToPattern process) partner :=
   ⟨readBack (freeVars partner).toFinset [] partner, reduct_equivalent partnerIn
     ⟨named, by simpa using (typed_of_domain partnerIn).1.isWellScopedAt,
-      fun name free => List.mem_toFinset.mpr free⟩⟩
+      fun name free => List.mem_toFinset.mpr free⟩ canonical⟩
 
 /-! ## Saturated bisimilarity beside named partners -/
 
-/-- **A saturated reduction bisimulation beside named partners**: beside every named process, a reduction of either
-side is matched by one of the other, to related processes. -/
+/-- **A saturated reduction bisimulation beside named partners**: beside every named process without binder display
+names, a reduction of either side is matched by one of the other, to related processes. -/
 def IsNamedSaturated (relation : Pattern → Pattern → Prop) : Prop :=
   ∀ ⦃first second⦄, relation first second → ∀ partner, processes partner → Named partner = true →
+    partner.hasCanonicalBinderMetadata = true →
     (∀ next, Reduces (par first partner) next →
       ∃ matched, Reduces (par second partner) matched ∧ relation next matched) ∧
     (∀ next, Reduces (par second partner) next →
@@ -756,7 +833,7 @@ def NamedSaturatedBisimilar (first second : Pattern) : Prop :=
 theorem namedSaturated_of_saturated {first second : Pattern}
     (bisimilar : PiPartners.SaturatedReductionBisimilar first second) : NamedSaturatedBisimilar first second := by
   obtain ⟨relation, saturated, inProcesses, related⟩ := bisimilar
-  exact ⟨relation, fun _ _ relatedHere partner partnerIn _ => saturated relatedHere partner partnerIn, inProcesses,
+  exact ⟨relation, fun _ _ relatedHere partner partnerIn _ _ => saturated relatedHere partner partnerIn, inProcesses,
     related⟩
 
 /-- **The named calculus's saturated bisimilarity is closed under structural congruence.** -/
@@ -800,7 +877,8 @@ theorem named_of_namedSaturated {first second : Process}
       (reduces_of_congruent (Congruent.par leftCongruent.symm (Congruent.refl _)) step (Congruent.refl _))
     have stepped := reduces_source (translation_process _) (par_process leftIn contextIn) leftBag targetStep
     obtain ⟨matched, matchedStep, relatedNext⟩ :=
-      (saturated relatedHere _ contextIn (named_piToPattern context)).1 target stepped
+      (saturated relatedHere _ contextIn (named_piToPattern context) (piToPattern_admissible context).canonical).1
+        target stepped
     have back := reduces_source (par_process rightIn contextIn) (translation_process _) (.symm _ _ rightBag)
       matchedStep
     obtain ⟨reduct, reductStep, reductEquivalent⟩ := reduces_named back
@@ -811,7 +889,8 @@ theorem named_of_namedSaturated {first second : Process}
       (reduces_of_congruent (Congruent.par rightCongruent.symm (Congruent.refl _)) step (Congruent.refl _))
     have stepped := reduces_source (translation_process _) (par_process rightIn contextIn) rightBag targetStep
     obtain ⟨matched, matchedStep, relatedNext⟩ :=
-      (saturated relatedHere _ contextIn (named_piToPattern context)).2 target stepped
+      (saturated relatedHere _ contextIn (named_piToPattern context) (piToPattern_admissible context).canonical).2
+        target stepped
     have back := reduces_source (par_process leftIn contextIn) (translation_process _) (.symm _ _ leftBag)
       matchedStep
     obtain ⟨reduct, reductStep, reductEquivalent⟩ := reduces_named back
@@ -829,8 +908,8 @@ theorem namedSaturated_of_named {first second : Process} (bisimilar : SaturatedR
     fun _ _ both => ⟨both.1, both.2.1⟩, translation_process _, translation_process _, first, second, bisimilar,
     .refl _, .refl _⟩
   rintro left right ⟨leftIn, rightIn, left', right', bisimilarHere, leftEquivalent, rightEquivalent⟩ partner partnerIn
-    partnerNamed
-  obtain ⟨context, contextEquivalent⟩ := named_translation partnerIn partnerNamed
+    partnerNamed partnerCanonical
+  obtain ⟨context, contextEquivalent⟩ := named_translation partnerIn partnerNamed partnerCanonical
   have contextIn := translation_process context
   have leftBag : ObjectEquivalent RelationEnv.empty piCalc reading (piToPattern (left' ||| context))
       (par left partner) :=
@@ -876,12 +955,12 @@ theorem named_of_saturated {first second : Process}
 
 /-! ## Named partners at the front door -/
 
-/-- Whether a partner label's partner is a named process. -/
+/-- Whether a partner label's partner is a named process without binder display names. -/
 def namedPartner : StepLabel → Bool
-  | .context _ (.collection .hashBag [_, partner] none) .any => Named partner
+  | .context _ (.collection .hashBag [_, partner] none) .any => Named partner && partner.hasCanonicalBinderMetadata
   | _ => false
 
-/-- **A named partner's label**: a partner label whose partner is named. -/
+/-- **A named partner's label**: a partner label whose partner is named and carries no binder display names. -/
 def isNamedPartnerLabel (label : StepLabel) : Bool := isPartnerLabel label && namedPartner label
 
 theorem isPartnerLabel_of_named {label : StepLabel} (named : isNamedPartnerLabel label = true) :
@@ -892,19 +971,22 @@ theorem isPartnerLabel_of_named {label : StepLabel} (named : isNamedPartnerLabel
 theorem exists_of_isNamedPartnerLabel {label : StepLabel} (named : isNamedPartnerLabel label = true) :
     ∃ hole partner, label = partnerLabel hole partner ∧
       Mettapedia.OSLF.NativeTypes.GeneratedLogic.avoidsHole hole partner = true ∧
-        processes partner ∧ Named partner = true := by
+        processes partner ∧ Named partner = true ∧ partner.hasCanonicalBinderMetadata = true := by
   obtain ⟨hole, partner, rfl, avoids, partnerIn⟩ :=
     PiPartners.exists_of_isPartnerLabel (isPartnerLabel_of_named named)
   simp only [isNamedPartnerLabel, Bool.and_eq_true] at named
-  exact ⟨hole, partner, rfl, avoids, partnerIn, by simpa [namedPartner, partnerLabel, partnerContext] using named.2⟩
+  have partnerNamed : Named partner = true ∧ partner.hasCanonicalBinderMetadata = true := by
+    simpa [namedPartner, partnerLabel, partnerContext] using named.2
+  exact ⟨hole, partner, rfl, avoids, partnerIn, partnerNamed⟩
 
 theorem isNamedPartnerLabel_partnerLabel {hole : String} {partner : Pattern}
     (avoids : Mettapedia.OSLF.NativeTypes.GeneratedLogic.avoidsHole hole partner = true)
-    (partnerIn : processes partner) (named : Named partner = true) :
+    (partnerIn : processes partner) (named : Named partner = true)
+    (canonical : partner.hasCanonicalBinderMetadata = true) :
     isNamedPartnerLabel (partnerLabel hole partner) = true := by
   have partnerOf := isPartnerLabel_partnerLabel avoids partnerIn
   simp only [isNamedPartnerLabel, partnerOf, Bool.true_and]
-  simpa [namedPartner, partnerLabel, partnerContext] using named
+  simpa [namedPartner, partnerLabel, partnerContext] using ⟨named, canonical⟩
 
 theorem closedUnderNamed : frontDoor.ClosedUnder isNamedPartnerLabel processes :=
   fun _ _ _ sourceIn named step => closedUnder sourceIn (isPartnerLabel_of_named named) step
@@ -929,9 +1011,9 @@ theorem forwardBisimilar_iff_namedSaturated {first second : Pattern} (firstIn : 
   · rintro ⟨relation, bisimulation, related⟩
     refine ⟨fun left right => processes left ∧ processes right ∧ relation left right, ?_,
       fun _ _ both => ⟨both.1, both.2.1⟩, firstIn, secondIn, related⟩
-    rintro left right ⟨leftIn, rightIn, relatedHere⟩ partner partnerIn named
+    rintro left right ⟨leftIn, rightIn, relatedHere⟩ partner partnerIn named canonical
     obtain ⟨hole, avoids⟩ := exists_hole partnerIn
-    have admitted := isNamedPartnerLabel_partnerLabel avoids partnerIn named
+    have admitted := isNamedPartnerLabel_partnerLabel avoids partnerIn named canonical
     refine ⟨fun next step => ?_, fun next step => ?_⟩
     · obtain ⟨matched, step', relatedNext⟩ := bisimulation.forth relatedHere admitted
         ((step_partner_iff avoids partnerIn leftIn).mpr step)
@@ -946,15 +1028,19 @@ theorem forwardBisimilar_iff_namedSaturated {first second : Pattern} (firstIn : 
   · rintro ⟨relation, saturated, inProcesses, related⟩
     refine ⟨relation, ⟨?_, ?_⟩, related⟩
     · intro left right label next relatedHere named step
-      obtain ⟨hole, partner, rfl, avoids, partnerIn, partnerNamed⟩ := exists_of_isNamedPartnerLabel named
+      obtain ⟨hole, partner, rfl, avoids, partnerIn, partnerNamed, partnerCanonical⟩ :=
+        exists_of_isNamedPartnerLabel named
       obtain ⟨leftIn, rightIn⟩ := inProcesses relatedHere
-      obtain ⟨matched, step', relatedNext⟩ := (saturated relatedHere partner partnerIn partnerNamed).1 next
+      obtain ⟨matched, step', relatedNext⟩ :=
+        (saturated relatedHere partner partnerIn partnerNamed partnerCanonical).1 next
         ((step_partner_iff avoids partnerIn leftIn).mp step)
       exact ⟨matched, (step_partner_iff avoids partnerIn rightIn).mpr step', relatedNext⟩
     · intro left right label next' relatedHere named step
-      obtain ⟨hole, partner, rfl, avoids, partnerIn, partnerNamed⟩ := exists_of_isNamedPartnerLabel named
+      obtain ⟨hole, partner, rfl, avoids, partnerIn, partnerNamed, partnerCanonical⟩ :=
+        exists_of_isNamedPartnerLabel named
       obtain ⟨leftIn, rightIn⟩ := inProcesses relatedHere
-      obtain ⟨matched, step', relatedNext⟩ := (saturated relatedHere partner partnerIn partnerNamed).2 next'
+      obtain ⟨matched, step', relatedNext⟩ :=
+        (saturated relatedHere partner partnerIn partnerNamed partnerCanonical).2 next'
         ((step_partner_iff avoids partnerIn rightIn).mp step)
       exact ⟨matched, (step_partner_iff avoids partnerIn leftIn).mpr step', relatedNext⟩
 

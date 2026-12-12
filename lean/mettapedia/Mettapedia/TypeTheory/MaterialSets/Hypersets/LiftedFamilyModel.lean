@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseLift
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.DependentProduct
-import Mettapedia.TypeTheory.MaterialSets.MembershipEvidence
-import Mathlib.Logic.Small.Basic
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseLift
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.DependentProduct
+public import Mettapedia.TypeTheory.MaterialSets.MembershipEvidence
+public import Mathlib.Logic.Small.Basic
 
 /-!
 # Constructed dependent families at a raised hyperset bound
@@ -20,6 +22,8 @@ The level increase is essential: this is not a same-level collection theorem,
 a universal set, or the selection of a native foundational axiom package.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.TypeTheory.MaterialSets.Hypersets.LiftedFamilyModel
@@ -30,7 +34,7 @@ abbrev Elements (X : HSet.{u}) := El (fun x X : HSet.{u} => x ∈ X) X
 abbrev Section (X : HSet.{u}) (B : Elements X → HSet.{u}) :=
   (a : Elements X) → Elements (B a)
 
-private theorem propositionalMembership :
+theorem propositionalMembership :
     PropositionalMembership (fun x X : HSet.{u} => x ∈ X) := fun _ _ => inferInstance
 
 /-- Construct an actual raised graph from the original dependent member values. -/

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaLiveCallability
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaLiveCallability
 
 /-!
 # World-threaded PeTTa evaluation
@@ -56,6 +58,8 @@ does not by itself certify SWI-PeTTa's translator: that still requires a
 simulation showing that its generated Prolog goals implement these boundaries
 without losing relational demand or exception propagation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

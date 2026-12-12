@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafEvidenceUniversal
-import Mettapedia.TypeTheory.SliceBeckChevalley
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafEvidenceUniversal
+public import Mettapedia.TypeTheory.SliceBeckChevalley
 
 /-!
 # Substitution of proof-retaining native sums
@@ -9,6 +11,9 @@ composition. Pullback pasting then supplies Beck--Chevalley for these
 same evidence families. The comparison is a map of complete certificates,
 not merely an equivalence of their support predicates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

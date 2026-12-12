@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatAnchoredShiftKernelFrontier
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatAnchoredShiftKernelFrontier
 
 /-!
 # Windowed shift-kernel regression checks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

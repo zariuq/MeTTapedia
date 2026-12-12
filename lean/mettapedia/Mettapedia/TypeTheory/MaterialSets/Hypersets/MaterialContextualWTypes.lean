@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWTypes
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWLabels
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWTypes
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWLabels
 
 /-!
 # Actual material encodings of contextual indexed W trees
@@ -15,6 +17,9 @@ decoders. Shape and position dictionaries are existing actual material
 models. The W graph carrier, root/child readout, accessibility and inverse
 are constructed here; none is supplied. All graphs remain at that same bound.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

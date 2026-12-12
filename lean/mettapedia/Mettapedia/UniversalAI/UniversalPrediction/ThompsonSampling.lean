@@ -1,8 +1,10 @@
-import Mettapedia.UniversalAI.BayesianAgents
-import Mettapedia.UniversalAI.BayesianAgents.PosteriorSampling
-import Mettapedia.ProbabilityTheory.Distributions.BetaBernoulli
-import Mathlib.Data.ENNReal.Basic
-import Mathlib.Tactic.Linarith
+module
+
+public import Mettapedia.UniversalAI.BayesianAgents
+public import Mettapedia.UniversalAI.BayesianAgents.PosteriorSampling
+public import Mettapedia.ProbabilityTheory.Distributions.BetaBernoulli
+public import Mathlib.Data.ENNReal.Basic
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Thompson Sampling for Multi-Armed Bandits
@@ -37,6 +39,8 @@ theorem proven in BayesianAgents.lean!
 - Hutter, M. (2005). "Universal Artificial Intelligence" (AIXI framework)
 
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.UniversalPrediction.ThompsonSampling
 

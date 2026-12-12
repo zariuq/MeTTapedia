@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractInterpretation
 
 /-!
 # Complete constructor readouts in local predicate models
@@ -8,6 +10,9 @@ its supplied domain, codomain and complete component sections. Dependent sum
 elimination retains the full pair-context motive and branch. No whole-program
 interpretation or substitution theorem is an input.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

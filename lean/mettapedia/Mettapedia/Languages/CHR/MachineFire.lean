@@ -1,10 +1,14 @@
-import Mettapedia.Languages.CHR.MachineSkip
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.Languages.CHR.MachineSkip
+public import Mathlib.Data.List.Forall2
 
 /-! A selection the machine reaches is an operational selection. Its picks
 become the kept and removed head occurrences, the rest of the store contents
 the unselected frame; the reached environment matches the rule over the
 store contents, with the active constraint at its head position. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

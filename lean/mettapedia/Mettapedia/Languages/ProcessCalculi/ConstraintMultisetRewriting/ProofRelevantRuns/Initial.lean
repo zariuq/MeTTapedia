@@ -1,6 +1,8 @@
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorInitial
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorProofTerms
+module
+
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorInitial
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorProofTerms
 
 /-!
 # Witnessed runs, and proof-relevant initiality
@@ -34,6 +36,8 @@ The laws of a model are exactly the generators of `ProofTerm.Eqv`; they are what
 interpretation of runs keep the operations. Index equations of the multisets and of the
 knowledge are carried by `recast`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

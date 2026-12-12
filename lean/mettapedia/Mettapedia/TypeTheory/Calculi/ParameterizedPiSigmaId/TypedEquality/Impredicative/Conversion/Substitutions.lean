@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Validity
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Validity
 
 /-!
 # Valuations of the conversion model
@@ -26,6 +28,8 @@ pack, and a variable is a neutral term, related to itself by every candidate
 (`ValidCtxN.formed`), so the daimon valuation of a valid context is a related
 valuation of it (`EqSubstN.daimonIds`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

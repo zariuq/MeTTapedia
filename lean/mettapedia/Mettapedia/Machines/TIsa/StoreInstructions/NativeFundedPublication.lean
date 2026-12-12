@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeFiringGate
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBatchPublication
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeFiringGate
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBatchPublication
+
+@[expose] public section
 
 /-!
 # A refused firing never enters its publication block
@@ -132,3 +136,5 @@ theorem fetched (codes : PackedOccurrences.Codes V) (classify : V → Fin keys)
       (framed.lookup 14 registers.allowance).trans fuel, published, selected, physical, exact, atEnd⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeFundedPublication
+
+end

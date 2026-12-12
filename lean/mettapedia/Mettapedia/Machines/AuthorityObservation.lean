@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Direct comparison of an authority observation
@@ -14,6 +16,8 @@ Native field/getter correspondence and the absence of language-visible getter
 effects remain implementation obligations. This is not an authority cache or
 a replacement for source, library or ownership admission.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

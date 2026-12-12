@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeOriginalAskExclusion
-import Mettapedia.OSLF.Framework.SortedCommutativeUnitReactionControls
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeOriginalAskExclusion
+public import Mettapedia.OSLF.Framework.SortedCommutativeUnitReactionControls
 
 /-!
 # Complete ask readouts with independently authored original reactions
@@ -11,6 +13,8 @@ origins. Original declarations cannot replace an empty administrative origin
 type. An independently chosen nonidentity prefix gives a genuine commuting
 ask square which is excluded by its explicit smaller candidate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

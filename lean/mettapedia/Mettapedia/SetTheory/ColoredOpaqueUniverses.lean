@@ -1,8 +1,10 @@
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Data.Set.Basic
-import Mathlib.Logic.Function.Basic
-import Mathlib.Logic.Relation
+module
+
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Logic.Relation
 
 /-!
 # Colored set universes with opaque atoms
@@ -53,6 +55,8 @@ At class scale the same construction is the domain of algebraic set theory
 (small maps, powerclass functors, and their initial algebras and final
 coalgebras); nothing here presumes that machinery.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

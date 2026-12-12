@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionSquareControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionSquareControls
 
 /-! The typed range/square child, its actual capture, and the common-world
 fold service instance. The outer collapse wrapper remains separate. -/
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls
 

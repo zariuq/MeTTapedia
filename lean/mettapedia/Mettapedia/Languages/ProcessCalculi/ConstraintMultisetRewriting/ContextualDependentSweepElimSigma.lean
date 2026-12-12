@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepMixed
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentElimSigma
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepMixed
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentElimSigma
 
 /-!
 # The family above the mixed family as a compiled program, and its sweep
@@ -10,6 +12,9 @@ restates (`elimSigmaRoundC_eq`); the compiled round of the tower (`towerElimSigm
 ending (`endingTop`), which is the ending of the family's run at every budget and number of rounds
 (`endingTop_run`); and the verdict and the sweep of problems under the family (`Problem.verdictTop`, `sweepTop`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

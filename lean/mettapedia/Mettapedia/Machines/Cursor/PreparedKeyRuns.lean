@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Cursor.ContiguousKeyRuns
-import Mettapedia.Machines.Cursor.IndexedKeyLookup
+module
+
+public import Mettapedia.Machines.Cursor.ContiguousKeyRuns
+public import Mettapedia.Machines.Cursor.IndexedKeyLookup
 
 /-!
 # Reusable distinct-key arrays with complete occurrence payloads
@@ -9,6 +11,8 @@ Lookup navigates the key array by binary search and retrieves the selected
 payload by position. It does not regroup, sort or filter the source rows.
 The reference filter occurs only in the correctness statement.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Computability.ComputationalTrinity
-import Mathlib.CategoryTheory.Subfunctor.Image
+module
+
+public import Mettapedia.Computability.ComputationalTrinity
+public import Mathlib.CategoryTheory.Subfunctor.Image
 
 /-!
 # Base change of derivability along lossless translations
@@ -29,6 +31,8 @@ of variables; MM0 derivability does not have it
 context maps between translated contexts come only from admissible source maps,
 as with an apartness judgment for bound variables, imposes nothing new.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

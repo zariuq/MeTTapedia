@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
+module
+
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
 
 /-!
 # Normal-Gamma Evidence: Information Order and Monotonicity
@@ -33,6 +35,8 @@ not tensor algebra.
 
 0 sorry.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGammaLattice
 

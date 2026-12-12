@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ScopedOperationalEvidenceExponential
-import Mettapedia.OSLF.Syntax.SemanticScopedPremiseInterpretation
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedOperationalEvidenceExponential
+public import Mettapedia.OSLF.Syntax.SemanticScopedPremiseInterpretation
 
 /-!
 # Authored premise evidence in contextual function form
@@ -10,6 +12,9 @@ with contextual functions whose read-back has exactly that judgment. The
 endpoint condition is separate from the function-space construction, and
 different evidence values at the same endpoints remain different functions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

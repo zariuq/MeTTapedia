@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaRead
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeAgendaRead
 
 /-!
 # The emitted entry and dispatch of a packed solver iteration
@@ -8,6 +10,9 @@ registers. The next bytes select the term records and transfer
 to the continuation for the chosen action. In particular the
 header comparisons do not overwrite the advanced agenda root.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

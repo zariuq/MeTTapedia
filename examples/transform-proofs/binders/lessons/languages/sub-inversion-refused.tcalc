@@ -1,0 +1,6 @@
+; The arrow inversion whose transitivity case composes the argument subtypings the covariant way. Refused.
+(theorem sub_inversion_arrow ((s (subtype $U (arrow $V1 $V2)))) (arrow-below $U $V1 $V2)
+  (induct s
+    (S_Refl () (arrow-below-is (S_Refl) (S_Refl)))
+    (S_Trans (s1 s2) (invert (ih s2) (c d) (invert (ih s1) (a b) (arrow-below-is (S_Trans a c) (S_Trans b d)))))
+    (S_Arrow (a b) (arrow-below-is a b))))

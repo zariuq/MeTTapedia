@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.LiveRules.RunFibres
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.LiveRules.RunFibres
 
 /-!
 # Row states and origin words of the counted run correspondence
@@ -7,6 +9,9 @@ The fibre decomposition retains the actual final state and the sequence of
 ambient or held origins. Its inverse constructs an admitted run, not only a
 transition path with erased events.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -57,7 +62,7 @@ theorem project_liftOrigins {count : Nat} {state : State Tm O}
     (base : (baseEvents X E (P := P) (Q := Q)).Execution count state)
     (origins : Decorations X E (ids := ids) (code := code) zone base) :
     projectRun X E zone offers state count (liftOrigins X E zone offers base origins) =
-      (step X O E (P ∪ Q)).toStep.countedExecutionRunEquiv
+      (step X O E (offeredRules P Q)).toStep.countedExecutionRunEquiv
         (fun {_} firing => (firing.rule, firing.selection)) state count base := by
   unfold projectRun liftOrigins
   rw [Equiv.apply_symm_apply]
@@ -67,7 +72,7 @@ theorem liftOrigins_last {count : Nat} {state : State Tm O}
     (origins : Decorations X E (ids := ids) (code := code) zone base) :
     (liftOrigins X E zone offers base origins).val.last =
       holding ((baseEvents X E).last base) ids code zone := by
-  change ((rstep X O R E (ofRules Z) P).toStep.runOfExecution (fun {_} firing => firing.use)
+  change ((rstep X O R E (ofRules Z) P.support).toStep.runOfExecution (fun {_} firing => firing.use)
     ((realization X E offers zone).bisimulation.executions count rfl
       (joinExecution X E zone ⟨base, origins⟩))).last = _
   rw [Step.runOfExecution_last]
@@ -81,10 +86,10 @@ theorem liftOrigins_word {count : Nat} {state : State Tm O}
     (origins : Decorations X E (ids := ids) (code := code) zone base) :
     (liftOrigins X E zone offers base origins).val.word.map (fun entry => entry.2.use) =
       originWord X E zone base origins := by
-  change ((rstep X O R E (ofRules Z) P).toStep.runOfExecution (fun {_} firing => firing.use)
+  change ((rstep X O R E (ofRules Z) P.support).toStep.runOfExecution (fun {_} firing => firing.use)
     ((realization X E offers zone).bisimulation.executions count rfl
       (joinExecution X E zone ⟨base, origins⟩))).word.map _ = _
-  exact ((rstep X O R E (ofRules Z) P).toStep.runOfExecution_word _ _).trans
+  exact ((rstep X O R E (ofRules Z) P.support).toStep.runOfExecution_word _ _).trans
     (((realization X E offers zone).bisimulation.execution_word rfl _).trans
       (join_word X E zone base origins))
 
@@ -96,7 +101,7 @@ theorem projectRun_last {state : State Tm O} {count : Nat}
     (runDecorations X E zone offers state count).symm_apply_apply run
   rw [← restored, liftOrigins_last, project_liftOrigins]
   change holding ((baseEvents X E).last data.1) ids code zone =
-    holding ((step X O E (P ∪ Q)).toStep.runOfExecution _ data.1).last ids code zone
+    holding ((step X O E (offeredRules P Q)).toStep.runOfExecution _ data.1).last ids code zone
   rw [Step.runOfExecution_last]
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.LiveRules.Origins

@@ -1,5 +1,31 @@
-import Mettapedia.GSLT.Parsing.SourceAccumulatorScan
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.GSLT.Parsing.SourceAccumulatorScan
+public import Batteries.Tactic.OpenPrivate
+
+public meta import Mettapedia.GSLT.Parsing.SourceAccumulatorScan
+import all Mettapedia.GSLT.Parsing.SourceAccumulatorScan
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! Closing and publishing checked scanner segments with preceding forms. -/
 
@@ -8,8 +34,9 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.Parsing.SourceScanFinished
 
 open SourceScanSegments SourceAccumulatorScan
-open private stepScan parserDialectOf pushChar finalizeCurr grammarLineCommentStartChar?
-  grammarSExprOpenChar grammarSExprCloseChar splitProgramForms ParserDialect.grammarSpec from Algorithms.MeTTa.Simple.Parser
+open Algorithms.MeTTa.Simple.Parser
+  (stepScan parserDialectOf pushChar finalizeCurr grammarLineCommentStartChar? grammarSExprOpenChar
+    grammarSExprCloseChar splitProgramForms ParserDialect.grammarSpec)
 
 theorem close_form (line start : Nat) (current : List Char) (forms : List (Nat × String)) (source : String)
     (text : String.ofList (')' :: current).reverse = source)
@@ -68,3 +95,5 @@ theorem split_of_finished (source : String) (line : Nat) (forms : List (Nat × S
   simp [finalizeCurr, emptyFlag]
 
 end Mettapedia.GSLT.Parsing.SourceScanFinished
+
+end

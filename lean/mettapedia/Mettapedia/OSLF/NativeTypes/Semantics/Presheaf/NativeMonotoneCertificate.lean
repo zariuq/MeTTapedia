@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneNaming
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneNaming
 
 /-!
 # Native proof certificates earn the complete lattice operator
@@ -8,6 +10,9 @@ proves monotonicity of the actual native operator's complete predicate
 readout. The lattice operator is constructed from this proof, rather than
 receiving a semantic monotonicity law in a model interface.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

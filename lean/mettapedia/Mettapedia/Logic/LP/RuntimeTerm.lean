@@ -1,6 +1,12 @@
-import Mettapedia.Logic.LP.Core
-import Mathlib.Init
-import Mathlib.Data.List.FinRange
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.Logic.LP.Core
+public import Mathlib.Init
+public import Mathlib.Data.List.FinRange
+
+@[expose] public section
+
 
 /-!
 # Runtime term graphs for Prolog execution
@@ -182,50 +188,28 @@ structure Memory (σ : LPSignature) where
   heap : Heap σ
   trail : Array (TrailEntry σ)
 
-private def Cell.decisionCode {σ : LPSignature} : Cell σ →
-    (σ.vars × Option Addr) ⊕ (σ.constants ⊕ (σ.functionSymbols × Array Addr))
-  | .var identity link => .inl (identity, link)
-  | .const symbol => .inr (.inl symbol)
-  | .app symbol args => .inr (.inr (symbol, args))
-
-private theorem Cell.decisionCode_injective {σ : LPSignature} :
-    Function.Injective (Cell.decisionCode (σ := σ)) := by
-  intro left right h
-  cases left <;> cases right <;> simp_all [Cell.decisionCode]
-
 instance {σ : LPSignature} [DecidableEq σ.vars] [DecidableEq σ.constants]
-    [DecidableEq σ.functionSymbols] : DecidableEq (Cell σ) :=
-  Cell.decisionCode_injective.decidableEq
-
-private def TrailEntry.decisionCode {σ : LPSignature}
-    (entry : TrailEntry σ) : Addr × Cell σ :=
-  (entry.address, entry.previous)
-
-private theorem TrailEntry.decisionCode_injective {σ : LPSignature} :
-    Function.Injective (TrailEntry.decisionCode (σ := σ)) := by
-  intro left right h
-  cases left
-  cases right
-  simp_all [TrailEntry.decisionCode]
+    [DecidableEq σ.functionSymbols] : DecidableEq (Cell σ) := by
+  let code : Cell σ →
+      (σ.vars × Option Addr) ⊕ (σ.constants ⊕ (σ.functionSymbols × Array Addr))
+    | .var identity link => .inl (identity, link)
+    | .const symbol => .inr (.inl symbol)
+    | .app symbol args => .inr (.inr (symbol, args))
+  exact Function.Injective.decidableEq (f := code) (by
+    intro left right h
+    cases left <;> cases right <;> simp_all [code])
 
 instance {σ : LPSignature} [DecidableEq σ.vars] [DecidableEq σ.constants]
     [DecidableEq σ.functionSymbols] : DecidableEq (TrailEntry σ) :=
-  TrailEntry.decisionCode_injective.decidableEq
-
-private def Memory.decisionCode {σ : LPSignature}
-    (memory : Memory σ) : Heap σ × Array (TrailEntry σ) :=
-  (memory.heap, memory.trail)
-
-private theorem Memory.decisionCode_injective {σ : LPSignature} :
-    Function.Injective (Memory.decisionCode (σ := σ)) := by
-  intro left right h
-  cases left
-  cases right
-  simp_all [Memory.decisionCode]
+  Function.Injective.decidableEq (f := fun entry => (entry.address, entry.previous)) (by
+    rintro ⟨_, _⟩ ⟨_, _⟩ h
+    simp_all)
 
 instance {σ : LPSignature} [DecidableEq σ.vars] [DecidableEq σ.constants]
     [DecidableEq σ.functionSymbols] : DecidableEq (Memory σ) :=
-  Memory.decisionCode_injective.decidableEq
+  Function.Injective.decidableEq (f := fun memory => (memory.heap, memory.trail)) (by
+    rintro ⟨_, _⟩ ⟨_, _⟩ h
+    simp_all)
 
 /-- Structured failures of the total runtime-memory API. -/
 inductive MemoryError where
@@ -237,7 +221,9 @@ inductive MemoryError where
   | corruptTrailAddress (address : Addr)
   | illShapedCell
   | illFormedHeap
-deriving DecidableEq, Repr
+deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Logic.LP.RuntimeTerm.MemoryError
 
 namespace Memory
 
@@ -254,7 +240,9 @@ the trail would leak all term copies allocated after the choice. -/
 structure Checkpoint where
   heapSize : Nat
   trailSize : Nat
-deriving DecidableEq, Repr
+deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Logic.LP.RuntimeTerm.Memory.Checkpoint
 
 def checkpoint {σ : LPSignature} (memory : Memory σ) : Checkpoint := {
   heapSize := memory.heap.size
@@ -694,7 +682,9 @@ compound root. -/
 inductive DerefResult where
   | root (address : Addr)
   | variableCycle (address : Addr)
-deriving DecidableEq, Repr
+deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Logic.LP.RuntimeTerm.DerefResult
 
 namespace Heap
 

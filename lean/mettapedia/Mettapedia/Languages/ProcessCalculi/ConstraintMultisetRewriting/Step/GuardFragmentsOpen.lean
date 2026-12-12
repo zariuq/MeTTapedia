@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.GuardFragments
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionGuarded
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.GuardFragments
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.SuperpositionGuarded
 
 /-!
 # Polarity on open data: Sigma guards decide at a principal answer, Pi guards wait
@@ -24,6 +26,8 @@ never remove it.
   open data a Pi guard waits until its datum is determined; it is refuted, never certified, by
   what is known so far.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -104,7 +108,7 @@ theorem toySucc_stable : StepsStable toy toySucc := by
       split_ifs at step with h
       · rw [Finset.mem_singleton.mp step]
         show some 1 ∈ (if some n = some 0 then {some 1} else ∅)
-        rw [if_pos h]
+        rw [ite_eq_left h]
         exact Finset.mem_singleton_self _
       · simp at step
 

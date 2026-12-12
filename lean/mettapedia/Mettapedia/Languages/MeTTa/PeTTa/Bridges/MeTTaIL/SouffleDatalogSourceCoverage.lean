@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SouffleDatalogSourceExecution
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRExecutableCoverage
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SouffleDatalogSourceExecution
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRExecutableCoverage
 
 /-! Typed, supported ordinary-source programs reach the retained MeTTa
 closure without assuming compiler preparation success. Parser packet
 selection remains an explicit frontend boundary. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

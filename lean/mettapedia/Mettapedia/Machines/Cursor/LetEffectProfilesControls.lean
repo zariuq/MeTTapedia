@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.LetEffectProfilesNesting
+module
+
+public import Mettapedia.Machines.Cursor.LetEffectProfilesNesting
 
 /-!
 # Distinguishing effect and nesting disciplines
@@ -7,6 +9,8 @@ These controls execute the actual adaptive programs and services. They separate
 late refusal from an unreached prefix, buffered events from immediate events,
 pre-state from overlay reads, and a child receipt from an outer receipt.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

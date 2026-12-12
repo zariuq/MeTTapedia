@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.TierZeroKernel
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.TierZeroKernel
 
 /-!
 # Receipts identify the occurrences actually selected by a guarded rewriting firing
@@ -14,6 +16,9 @@ checks mention no variable of the conclusion. The abstract construction uses
 the semantic region; an executable matcher must separately realize that
 region on its admitted input profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

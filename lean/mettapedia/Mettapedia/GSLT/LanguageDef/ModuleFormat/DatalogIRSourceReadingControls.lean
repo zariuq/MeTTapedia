@@ -1,7 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRReceiptSoundness
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRReceiptSoundness
+public import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticAdmission
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticAdmission
 
 /-! The source-reading profile accepts a real join with a numeric guard,
 and separates unsafe source, failed guards and inconsistent shared variables. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

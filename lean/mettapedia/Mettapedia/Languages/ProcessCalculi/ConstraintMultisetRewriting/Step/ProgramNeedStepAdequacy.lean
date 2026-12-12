@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNeedStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNeedStep
 
 /-!
 # Call by need on the step: adequacy
@@ -12,6 +14,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Prog
   of the step representing its final rows, and every such run is a by-need evaluation, with the
   final heap read on the listed locations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

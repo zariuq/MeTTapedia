@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedMatchPreparation
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedGuardedCandidateBatch
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedMatchPreparation
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NamedGuardedCandidateBatch
 
 /-!
 # Checked source match entry with current-world capture
@@ -9,6 +11,9 @@ admission refusal retains the reached invocation, including its new handle
 equation. Its proof is assembled from source steps, not from running the
 reference machine. Captured controls retain their exact body-head shape.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

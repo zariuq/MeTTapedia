@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.ClassAwareNativeForestParserCompleteness
-import Mettapedia.GSLT.Parsing.FiniteHornSaturation
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestParserCompleteness
+public import Mettapedia.GSLT.Parsing.FiniteHornSaturation
 
 /-!
 # Finite grounded charts for class-aware ParserPack plans
@@ -15,6 +17,9 @@ Physical lexical and structural table positions remain part of each family.
 Consequently coverage detects a backend that retains one equal-looking
 alternative while dropping another occurrence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -834,36 +839,36 @@ theorem validateResolvedReferenceCompleteRepresentation_sound
 
 /-! ### Positive and negative occurrence controls -/
 
-private def coverageRoot : NodeKey := ⟨"Root", 0, 1⟩
+def coverageRoot : NodeKey := ⟨"Root", 0, 1⟩
 
-private def coverageFamily (position : Nat) : Family := {
+def coverageFamily (position : Nat) : Family := {
   parent := coverageRoot
   production := .lexical position
   children := [.terminal (.char 97) 0 1]
 }
 
-private def unreachableFamily : Family := {
+def unreachableFamily : Family := {
   parent := ⟨"Unused", 0, 1⟩
   production := .lexical 2
   children := [.terminal (.char 97) 0 1]
 }
 
-private def coverageUnpruned : Forest := {
+def coverageUnpruned : Forest := {
   roots := [coverageRoot]
   families := [coverageFamily 0, coverageFamily 1, unreachableFamily]
 }
 
-private def coverageReference : Forest := {
+def coverageReference : Forest := {
   roots := [coverageRoot]
   families := [coverageFamily 0, coverageFamily 1]
 }
 
-private def coverageBackendWithExtra : Forest := {
+def coverageBackendWithExtra : Forest := {
   roots := [coverageRoot]
   families := [unreachableFamily, coverageFamily 1, coverageFamily 0]
 }
 
-private def coverageBackendMissingOccurrence : Forest := {
+def coverageBackendMissingOccurrence : Forest := {
   roots := [coverageRoot]
   families := [coverageFamily 0]
 }

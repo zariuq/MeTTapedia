@@ -1,4 +1,6 @@
-import Mettapedia.Logic.GovernanceReasoning.Subsumption
+module
+
+public import Mettapedia.Logic.GovernanceReasoning.Subsumption
 
 /-!
 # Treaty Kernel: Proof-Carrying AI-to-AI Subcontracting
@@ -30,6 +32,8 @@ Following GPT-5.2 Pro review:
 - governance-reasoning-engine/reason/judgement_level.metta
 - GPT-5.2 Pro review (2026-03-02)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.GovernanceReasoning.TreatyKernel
 

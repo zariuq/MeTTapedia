@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86BranchCompiler
-import Mettapedia.Machines.TIsa.X86BlockCompiler
+module
+
+public import Mettapedia.Machines.TIsa.X86BranchCompiler
+public import Mettapedia.Machines.TIsa.X86BlockCompiler
 
 /-!
 # Adjacent guarded source branches in one generated region
@@ -9,6 +11,9 @@ assembler's label environment. The first true continuation enters the second
 source branch; native readiness is derived from the first execution's frame,
 flags and retained image rather than supplied as a second execution premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

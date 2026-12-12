@@ -1,6 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RegexControls
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RegexControls
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RegexControls
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
 
 /-!
 # Controls: CeTTa's core module format, read by the Lean reader
@@ -18,6 +21,9 @@ a theory and no entry.
 - **The language has a core**: its evaluation premises, an instance of a pattern stepping to a pattern, are lowered
   (`LanguageDef.toCore`), so the command line answers over it (`artifacts/oslf-languages/matrix.txt`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

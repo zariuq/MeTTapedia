@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ConstructorShapeDataGuard
+module
+
+public import Mettapedia.Logic.HOL.ConstructorShapeDataGuard
 
 /-!
 # Substitution of retained constructor-row implications
@@ -9,6 +11,9 @@ hypothesis occurrences are transported through an explicit equality of
 the substituted premise lists. Both endpoint casts retain the original
 callback's proof tree.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.LFCheckerEncoding.Verification
-import Mettapedia.Tools.KernelReflexivity
+module
+
+public import Mettapedia.GSLT.LanguageDef.LFCheckerEncoding.Verification
+public import Mettapedia.Tools.KernelReflexivity
 
 /-! Closed engine evaluations for the beta-discard regression. -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFCheckerSim
 

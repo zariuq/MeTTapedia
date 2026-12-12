@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.DeclarationFaces.Admission
-import Mettapedia.Languages.MeTTa.DeclarationFaces.Controls
-import Mettapedia.Languages.MeTTa.TransformQuantifiers
-import Mettapedia.Languages.MeTTa.DeclarationFaces.CollectionTypes
+module
+
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.Admission
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.Controls
+public import Mettapedia.Languages.MeTTa.TransformQuantifiers
+public import Mettapedia.Languages.MeTTa.DeclarationFaces.CollectionTypes
 
 /-!
 # Space rules as typed declarations: formation typing of transforms and preservation
@@ -29,6 +31,9 @@ Negative control: a Petri net step whose sink writes `(tok red)` into a store of
 refused by the check (`Controls.illTyped_refused`), and firing it from a well-typed store gives a store
 that is not well typed (`Controls.illTyped_breaks_preservation`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

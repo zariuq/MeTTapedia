@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalPolynomial
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalPolynomial
 
 /-!
 # Complete raw readouts of rule-local binding occurrences
@@ -7,6 +9,9 @@ The actual semantic conclusion and each binder-local premise in the term
 clone agree with the independently defined contextual schema instantiator.
 The premise comparison retains its ordered position and complete extension.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

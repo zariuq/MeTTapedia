@@ -7,9 +7,12 @@ executable memo key: repeated disagreement pairs reuse exactly one hole, while
 the same pair in code and value positions cannot alias.  Numeric hole names
 are an export concern and have no bearing on canonicity.
 -/
+module
 
-import Mathlib.Tactic
-import Mettapedia.GSLT.LanguageDef.Gauthier.SharedProgramDAG
+public import Mathlib.Tactic
+public import Mettapedia.GSLT.LanguageDef.Gauthier.SharedProgramDAG
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierRoleAntiUnification
 

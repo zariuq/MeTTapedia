@@ -1,0 +1,1 @@
+(world binders (accepted (beta-ok abs-ok)) (rules (beta abs beta-ok)))

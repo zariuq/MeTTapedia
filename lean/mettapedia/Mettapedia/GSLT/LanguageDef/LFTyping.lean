@@ -16,7 +16,12 @@ Reuse audit before implementation:
 * MetaCoq/MetaRocq provides a Coq/Rocq PCUIC verified checker, too large and not Lean-adaptable here.
 * LeaTTa/Metatheory provide beta-reduction and confluence infrastructure, but E2c-1 avoids SN/confluence.
 -/
-import Mettapedia.GSLT.LanguageDef.LF
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.LanguageDef.LF
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFTyping
 
@@ -28,7 +33,8 @@ abbrev Ctx := List Term
 inductive Decl where
   | const : String -> Term -> Decl
   | defn : String -> Term -> Term -> Decl
-  deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.LFTyping.Decl
+deriving instance DecidableEq for _root_.Mettapedia.GSLT.LanguageDef.LFTyping.Decl
 
 abbrev Sig := List Decl
 

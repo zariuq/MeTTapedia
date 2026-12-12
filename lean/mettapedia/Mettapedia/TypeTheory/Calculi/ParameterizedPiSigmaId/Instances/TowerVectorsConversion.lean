@@ -1,6 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerVectorsPrograms
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Decidability
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.NeutralHeads
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerVectorsPrograms
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.Decidability
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.NeutralHeads
+import all Init.Prelude
 
 /-!
 # Conversion is decided in the tower with vectors
@@ -31,6 +34,9 @@ The ways across the second point are programs of the package: a coercion by recu
 length (`TowerVectorsCoercion`), and transport along a proof of `add n zero = n`
 (`TowerVectorsIdentity`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

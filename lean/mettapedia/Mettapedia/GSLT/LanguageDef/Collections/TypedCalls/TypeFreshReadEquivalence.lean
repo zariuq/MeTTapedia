@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeScopeRenaming
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadSupplyVariants
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ScopeObservation
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeScopeRenaming
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.TypeReadSupplyVariants
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ScopeObservation
 
 /-!
 # Different lawful private allocators preserve ordered type admission
@@ -12,6 +14,9 @@ fixed, candidate positions are not reordered, and no completed-result oracle
 is introduced. This connects fresh-instance evidence to an operational
 matching result rather than just to a syntactic alpha judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

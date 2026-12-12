@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
-import Mettapedia.Machines.OrderedProtocol
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+public import Mettapedia.Machines.OrderedProtocol
 
 /-!
 # Stateful HE chain contexts and ordered resumption
@@ -13,6 +15,9 @@ binding frame. No snapshot of the mutable world is saved in a continuation.
 The correspondence is for completed derivations. It neither assumes producer
 termination nor supplies a streaming-prefix theorem for this big-step profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

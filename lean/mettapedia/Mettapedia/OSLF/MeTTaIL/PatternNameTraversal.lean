@@ -1,6 +1,10 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-! Ordered observations of free names and binder annotations. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -10,7 +14,7 @@ structure PatternNames where
   free : List String
   binders : List String
 
-private def PatternNames.append (left right : PatternNames) : PatternNames :=
+def PatternNames.append (left right : PatternNames) : PatternNames :=
   ⟨left.free ++ right.free, left.binders ++ right.binders⟩
 
 mutual

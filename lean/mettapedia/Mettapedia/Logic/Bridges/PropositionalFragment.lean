@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.Logic.PropositionalFormula
-import Mettapedia.GSLT.Logic.PropositionalResolution
-import Mettapedia.GSLT.Logic.PropositionalCut
-import Mettapedia.GSLT.Logic.PropositionalMLL
-import Mettapedia.GSLT.Logic.MLLSession
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.GSLT.Logic.PropositionalFormula
+public import Mettapedia.GSLT.Logic.PropositionalResolution
+public import Mettapedia.GSLT.Logic.PropositionalCut
+public import Mettapedia.GSLT.Logic.PropositionalMLL
+public import Mettapedia.GSLT.Logic.MLLSession
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # The propositional fragment as several GSLTs
@@ -24,6 +26,8 @@ Foundation is not imported. These are kernel instances:
 
 No FOL, no additives, no exponentials, no Hauptsatz-as-rewrite.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

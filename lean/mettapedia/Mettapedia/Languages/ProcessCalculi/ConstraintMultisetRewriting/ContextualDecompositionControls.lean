@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDecomposition
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDecomposition
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingControls
 
 /-!
 # Decomposition controls for binders, metadata and rigid clashes
@@ -9,6 +11,8 @@ Declared unary dependence is accepted; a nullary hole cannot capture that
 binder. Closed-looking physical trees at different context tags remain
 different observations. Heterogeneous fields retain both their sorts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

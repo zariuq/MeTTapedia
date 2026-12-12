@@ -1,6 +1,8 @@
-import Mettapedia.Machines.FinitePullProducer
-import Mettapedia.Machines.SuperposeFusion
-import Mettapedia.Languages.MeTTa.PeTTa.ValueOccurrences
+module
+
+public import Mettapedia.Machines.FinitePullProducer
+public import Mettapedia.Machines.SuperposeFusion
+public import Mettapedia.Languages.MeTTa.PeTTa.ValueOccurrences
 
 /-!
 # Checked lowering of finite collection producers
@@ -21,6 +23,8 @@ native-runtime correspondence. Data constructors and numeral construction are
 total semantic primitives. Their runtime realizations, captures, dialect plans,
 revision stability, allocation, and interruption behavior require refinement.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

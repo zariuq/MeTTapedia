@@ -1,15 +1,20 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLEnc
-import Mettapedia.Languages.OpenTheory.DefinitionsCanary
-import Mettapedia.Languages.OpenTheory.DerivedRulesEquality
-import Mettapedia.Languages.HOLLight.RuleModuleKernelSyntax
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualSubstitution
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLEnc
+public import Mettapedia.Languages.OpenTheory.DefinitionsCanary
+public import Mettapedia.Languages.OpenTheory.DerivedRulesEquality
+public import Mettapedia.Languages.HOLLight.RuleModuleKernelSyntax
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.ContextualSubstitution
 
 /-! Installation of the source-checked OpenTheory declarations in the HOL
 presentation. Kernel rule instances observe an encoded sequent. The declaration
 bundle retains the provenance and grant support of the source witness. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.ArticleDefinitions
 open Mettapedia.Languages.OpenTheory
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
 open Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings
 open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Sources
@@ -79,7 +84,7 @@ theorem constant_firing {name : Name} {body : SourceTerm} {out : ConstantDefinit
   simp only [Rule.instance,Rule.kinds,instKinds,List.map_nil,List.length_nil,ite_true]
   rw [result]
 
-private def newOp (r : TypeOperatorDefinitionRequest) : TypeOp := .mk r.typeName (.defined r.predicateSource r.typeVariables)
+def newOp (r : TypeOperatorDefinitionRequest) : TypeOp := .mk r.typeName (.defined r.predicateSource r.typeVariables)
 private def carrier (r : TypeOperatorDefinitionRequest) : Ty := .op (newOp r) (r.typeVariables.map Ty.var)
 
 private theorem schema_vars (xs : List Name) : schemas (xs.map Ty.var) = (xs.map Name.component).map HolTy.tyvar := by
@@ -93,7 +98,7 @@ def typeRules (r : TypeOperatorDefinitionRequest) (p w : CanonicalTerm) :=
   newBasicTypeDefinitionRules (opName (newOp r)) r.abstractionName.component r.representationName.component
     (r.typeVariables.map Name.component) (schema w.ty) (literal (encCT p)) (literal (encCT w))
 
-private def emptyThm (t : CanonicalTerm) := jd "hol.thm" [setT [], encCT t]
+def emptyThm (t : CanonicalTerm) := jd "hol.thm" [setT [], encCT t]
 
 def TypeRulesFire (r : TypeOperatorDefinitionRequest) (p w : CanonicalTerm)
     (out : TypeOperatorDefinitionResult) (fr : Frame) : Prop :=
@@ -235,10 +240,10 @@ theorem type_firings {r : TypeOperatorDefinitionRequest} {out : TypeOperatorDefi
 
 namespace Controls
 open DefinitionCanary (closedBooleanSource closedBooleanCanonical)
-private def existenceTerm := CanonicalTerm.equalityOfSameType closedBooleanCanonical closedBooleanCanonical rfl
-private def existence := Theorem.emptyResult ∅ existenceTerm
-private def predSource : SourceTerm := .app (.const .equality (Ty.equality Ty.bool)) closedBooleanSource
-private def request : TypeOperatorDefinitionRequest :=
+def existenceTerm := CanonicalTerm.equalityOfSameType closedBooleanCanonical closedBooleanCanonical rfl
+def existence := Theorem.emptyResult ∅ existenceTerm
+def predSource : SourceTerm := .app (.const .equality (Ty.equality Ty.bool)) closedBooleanSource
+def request : TypeOperatorDefinitionRequest :=
   ⟨.global "selected",.global "absSelected",.global "repSelected",[],predSource,existence⟩
 
 /-- The selected existence theorem is obtained by REFL without granting any axiom. -/
@@ -247,17 +252,17 @@ theorem witness_derivable : Mettapedia.Logic.Derives (PolicyPrimitiveRule emptyA
   exact .node op.premises existence ⟨op,rfl,trivial,⟨.core (.refl existenceTerm ⟨rfl,rfl⟩ ⟨rfl,rfl,rfl⟩)⟩⟩
     (by simp [op,PrimitiveRequest.premises])
 
-private def pred : CanonicalTerm :=
+def pred : CanonicalTerm :=
   CanonicalTerm.applicationOfFunction (CanonicalTerm.constant .equality (Ty.equality Ty.bool))
     closedBooleanCanonical (.function Ty.bool Ty.bool) (Ty.destFunction?_function _ _)
-private def fr : Frame := ⟨0,[]⟩
-private def table := envOf (typeRules request pred closedBooleanCanonical)
-private def issue : List (String × List Mettapedia.Logic.TierZero.Kid) :=
+def fr : Frame := ⟨0,[]⟩
+def table := envOf (typeRules request pred closedBooleanCanonical)
+def issue : List (String × List Mettapedia.Logic.TierZero.Kid) :=
   [("hol:tydef.selected.abs-rep",[.hyp 0]),("hol:tydef.selected.rep-abs",[.hyp 0])]
-private theorem app : CanonicalTerm.ApplicationSemantics pred closedBooleanCanonical existenceTerm :=
+theorem app : CanonicalTerm.ApplicationSemantics pred closedBooleanCanonical existenceTerm :=
   ⟨Ty.bool,Ty.bool,Ty.destFunction?_function _ _,rfl,rfl⟩
-private def point := makePointwiseTypeOperatorDefinition request pred closedBooleanCanonical app rfl
-private def functional := makeTypeOperatorDefinition request pred closedBooleanCanonical app rfl
+def point := makePointwiseTypeOperatorDefinition request pred closedBooleanCanonical app rfl
+def functional := makeTypeOperatorDefinition request pred closedBooleanCanonical app rfl
 
 private theorem parsed_pred : predSource.check = some pred := by
   rw [SourceTerm.check_eq_some_iff]
@@ -272,10 +277,10 @@ theorem accepted_functional : checkTypeOperatorDefinition request = some functio
   checkTypeOperatorDefinition_eq_make request pred closedBooleanCanonical app rfl parsed_pred
     rfl (.app .const .const) (by decide) type_parameters
 
-private def grant := Sequent.mk ∅ existenceTerm
-private def markedExistence := Theorem.axiomResult grant ⟨rfl,by simp [grant]⟩
-private def markedRequest := {request with existence := markedExistence}
-private def markedFunctional := makeTypeOperatorDefinition markedRequest pred closedBooleanCanonical app rfl
+def grant := Sequent.mk ∅ existenceTerm
+def markedExistence := Theorem.axiomResult grant ⟨rfl,by simp [grant]⟩
+def markedRequest := {request with existence := markedExistence}
+def markedFunctional := makeTypeOperatorDefinition markedRequest pred closedBooleanCanonical app rfl
 
 /-- The identical witness sequent may be supplied by an authorized grant.
     Both resulting definition theorems then carry that particular grant. -/

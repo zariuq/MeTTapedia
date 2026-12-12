@@ -1,4 +1,30 @@
-import Mettapedia.Languages.MM0.SpecPrinterRoundTrip.Stage1Printer
+module
+
+public import Mettapedia.Languages.MM0.SpecPrinterRoundTrip.Stage1Printer
+
+public meta import Mettapedia.Languages.MM0.SpecPrinterRoundTrip.Stage1Printer
+import all Mettapedia.Languages.MM0.SpecPrinterRoundTrip.Stage1Printer
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Stage 2 Math Expression Printer & Round-Trip (Phase D.4, Layer 2)
@@ -1037,3 +1063,5 @@ theorem printSExprMath_elabFormula
     ⟨ee, sn', hel, env_toProvable_refl henv.coeNil henv.sortsNodup hmemS ee⟩, hse⟩
 
 end Mettapedia.Languages.MM0.SpecPrinterRoundTrip
+
+end

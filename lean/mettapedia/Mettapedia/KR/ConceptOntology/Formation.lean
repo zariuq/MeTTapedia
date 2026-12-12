@@ -1,5 +1,7 @@
-import Mathlib.Data.SetLike.Fintype
-import Mettapedia.KR.ConceptGeometry.AbstractInheritance
+module
+
+public import Mathlib.Data.SetLike.Fintype
+public import Mettapedia.KR.ConceptGeometry.AbstractInheritance
 
 /-!
 # Finite Concept-Family Formation
@@ -11,6 +13,8 @@ existing ontology foundations:
 - the gated finite concept family induced by evidence-valued membership
 - thin wrappers for world-state contexts and aggregated observations
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptGeometry.AbstractInheritance
 

@@ -1,11 +1,16 @@
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Derived
-import Mettapedia.OSLF.NativeTypes.Modal.Rules
-import Mettapedia.OSLF.NativeTypes.Modal.Formation
-import Mettapedia.OSLF.NativeTypes.Modal.SourceCarriers
-import Mettapedia.OSLF.NativeTypes.Modal.ProgramAdmission
-import Mettapedia.OSLF.NativeTypes.Structural.Logic
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceUniversalCompletion
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceModalReadouts
+module
+
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Derived
+public import Mettapedia.OSLF.NativeTypes.Modal.Rules
+public import Mettapedia.OSLF.NativeTypes.Modal.Formation
+public import Mettapedia.OSLF.NativeTypes.Modal.SourceCarriers
+public import Mettapedia.OSLF.NativeTypes.Modal.ProgramAdmission
+public import Mettapedia.OSLF.NativeTypes.Structural.Logic
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceUniversalCompletion
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceModalReadouts
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

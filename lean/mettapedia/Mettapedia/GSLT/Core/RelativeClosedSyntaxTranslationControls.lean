@@ -1,8 +1,10 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationComposition
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationClosed
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationInterpretation
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationModels
-import Mettapedia.GSLT.Core.RelativeClosedFunctorReconstructionControls
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationComposition
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationClosed
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationInterpretation
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslationModels
+public import Mettapedia.GSLT.Core.RelativeClosedFunctorReconstructionControls
 
 /-!
 # Complete context-expression translation controls
@@ -13,6 +15,9 @@ its result. The native readout retains the supplied function and argument.
 The target's scalar negation name cannot inhabit the translated function
 header. Identity and composition read the actual generated quotient functors.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

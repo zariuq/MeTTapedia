@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Compilation.Uniform.CompiledGSLT
-import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceControls
-import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
-import Mettapedia.GSLT.Corpus.HOLRData
-import Mettapedia.GSLT.Corpus.MicromathKernel
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.CompiledGSLT
+public import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceControls
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
+public import Mettapedia.GSLT.Corpus.HOLRData
+public import Mettapedia.GSLT.Corpus.MicromathKernel
 
 /-!
 # The checks on the authored corpus
@@ -33,6 +35,9 @@ convention in `DeclaredCalculiControls`).
 
 The quoted views of `univAlg` and `rholang` have kernel certificates relating them to their respective module entries.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

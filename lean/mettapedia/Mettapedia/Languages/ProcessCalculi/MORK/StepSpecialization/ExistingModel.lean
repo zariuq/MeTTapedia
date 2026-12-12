@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2RowMajorWrites
+module
+
+public import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2RowMajorWrites
 
 /-!
 # The existing GSLT model of MM2 publishes the step's `every`, on supports
@@ -23,6 +25,9 @@ Example: over `(edge a b)` and `(edge b c)`, the sinks `(O (+ $x) (- $y))` stage
 for the add and `{b, c}` for the removal, so the support left is `({a, b} ∪ S) \ {b, c}` whatever
 the order of the two rows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

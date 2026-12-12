@@ -1,6 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRecPartnerAdequacy
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRecControls
+module
 
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRecPartnerAdequacy
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRecPartnerAdequacy
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRecControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRecControls
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
 /-!
 # Controls: least partners of CCS with recursion
 
@@ -19,6 +25,9 @@ In the environment of the definitions of `CCSRecControls`, among them the silent
   `D` does not, though both step beside the plain partner `~a.0` (`act_loop_steps_beside`, `loop_steps_beside`). The
   server `A(a)` answers and stays a server (`server_performs`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

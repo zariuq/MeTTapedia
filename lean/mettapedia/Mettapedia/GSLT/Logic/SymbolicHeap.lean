@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Logic.WeakestPrecondition
+module
+
+public import Mettapedia.GSLT.Logic.WeakestPrecondition
+public meta import Lean.Elab.Tactic
 
 /-!
 # Symbolic heaps: frame inference, framed facts and entailment
@@ -57,6 +60,8 @@ false.
   (`Controls.absent_footprint_not_split`), and the search reports failure on
   it rather than returning a split (the `#guard_msgs` test below it).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -404,7 +409,7 @@ macro "sep_norm" loc:(Lean.Parser.Tactic.location)? : tactic =>
       sepConj_exists_right, sepConj_or_left, sepConj_or_right, sepConj_false_left,
       sepConj_false_right, sepConj_emp, emp_sepConj] $[$loc]?)
 
-section Meta
+public meta section Meta
 
 open Lean Elab Tactic Meta
 

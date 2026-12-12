@@ -1,5 +1,7 @@
-import Mettapedia.Logic.FutureLTL
-import Mettapedia.Logic.Relation.GeneralizedBuchi
+module
+
+public import Mettapedia.Logic.FutureLTL
+public import Mettapedia.Logic.Relation.GeneralizedBuchi
 
 /-! # Temporal queries on a finite GSLT transition graph
 
@@ -7,6 +9,9 @@ The product follows one object execution and one formula tableau at once.
 All until obligations must recur in that same execution. The infinite-run
 query and the query which stutters at a deadlock have distinct entry points.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Compilation.FiniteTemporalQueries
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.GraphTheory.ParallelReduction
+module
+
+public import Mettapedia.GSLT.GraphTheory.ParallelReduction
 
 /-!
 # βη-reduction is Church–Rosser
@@ -20,6 +22,8 @@ One-step β- and η-reduction on de Bruijn λ-terms, where the η-redex is
 * hence βη-reduction is confluent (`betaEtaStar_confluent`) and βη-conversion
   is joinability (`join_of_betaEtaConv`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

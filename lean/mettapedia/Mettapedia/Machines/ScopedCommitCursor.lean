@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ScopedCommitSelection
-import Mettapedia.GSLT.LanguageDef.NativeControlBoundedCursor
+module
+
+public import Mettapedia.Machines.ScopedCommitSelection
+public import Mettapedia.GSLT.LanguageDef.NativeControlBoundedCursor
 
 /-!
 # Delimited source selection through the common cursor
@@ -15,6 +17,9 @@ The adapter does not bound work inside a source pull: source primitive actions
 are total and the source plan is finite. It does not establish cancellation or
 native C lifetime safety. Those obligations remain separate from selection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

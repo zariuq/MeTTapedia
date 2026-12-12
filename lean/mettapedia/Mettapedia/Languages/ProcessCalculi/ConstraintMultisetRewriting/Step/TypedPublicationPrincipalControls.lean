@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationAgreementControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.VectorAppend
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationAgreementControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.VectorAppend
 
 /-!
 # An initial solution does not decide arbitrary raw output typing
@@ -10,6 +12,9 @@ rechecked at U0 -> U0. Another solution inserts a typed beta-redex at the
 original function type, and cannot be rechecked at U0 -> U0. Thus even this
 initial answer does not license universal raw output typing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

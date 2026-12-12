@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.KSUnificationSketch
+module
+
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.KSUnificationSketch
 
 /-!
 # Bounded OSLF Image-Finiteness
@@ -13,6 +15,9 @@ congruence premise.  Recovering unbounded image-finiteness therefore requires
 a separate guarded-context theorem for the particular language; it is not a
 property of the shared `Pattern` representation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.ImageFinite
 

@@ -1,0 +1,9 @@
+; A checked local definition can be cited in its own telescope or a descendant.
+(rule cite-here (read (cite-local $s $k $s $q) (lf-has $s $q $t $a))
+  (make (lf-has $s $k $t $a)))
+(rule cite-out (read (cite-local $s $k $origin $q) (lf-child $s $parent $x $a))
+  (check (/= $s $origin)) (make (cite-local $parent $k $origin $q)))
+(rule cite-in (read (cite-local $s $k $origin $q) (lf-child $s $parent $x $a)
+  (lf-has $parent $k $t $ty)) (make (lf-has $s $k $t $ty)))
+(rule checked-let (read (finish-let $s $k $v $a $body) (lf-has $s $v $init $a)
+  (lf-has $s $body $out $ty)) (make (lf-has $s $k $out $ty)))

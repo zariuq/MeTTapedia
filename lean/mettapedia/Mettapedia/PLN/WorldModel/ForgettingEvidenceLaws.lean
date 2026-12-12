@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.PLNWorldModelSupportForgetting
-import Mettapedia.PLN.WorldModel.WorldModelConservationPack
+module
+
+public import Mettapedia.PLN.WorldModel.PLNWorldModelSupportForgetting
+public import Mettapedia.PLN.WorldModel.WorldModelConservationPack
 
 /-!
 # Forgetting laws: exact unlearning, no manufactured evidence, support closure and relevance
@@ -72,6 +74,8 @@ reset-to-prior layer satisfies idempotence and outside invariance and
 manufactures evidence, whereas a zeroing layer satisfies the evidence law with
 nothing further assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

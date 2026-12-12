@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruneIntersection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternFlexControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternDispatchControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentPruneIntersection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternFlexControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentGeneralPatternDispatchControls
 
 /-!
 # Pruning `F x y ≐ G y z` to the intersection `{y}`
@@ -18,6 +20,9 @@ metavariable, ready to be solved by the pattern step (`F := λ a b. H b`).
 A restriction that does not cover the intersection is not accepted: keeping no binder of `G`
 leaves the covering obligation for `y` unprovable, and it is refuted below.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

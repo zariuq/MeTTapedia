@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilAdmissionFrame
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilAdmissionFrame
 
 /-!
 # Uniform admission of the reached EU publication leaf
@@ -8,6 +10,9 @@ The request is constructed from the reached principal reading, and both
 admission checkers return their actual certificates. Complete decoded rows
 exclude reference handoff; allocation suspension remains a source outcome.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

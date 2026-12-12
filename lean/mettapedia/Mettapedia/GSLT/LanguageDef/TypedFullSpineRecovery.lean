@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.TypedRootPremiseAssignment
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedRootPremiseAssignment
 
 /-!
 # Typed recovery at a complete local-variable spine
@@ -8,6 +10,9 @@ recover the exact supplied term as its contextual value. This includes the
 binder-local target of LamCong. Partial and permuted spines require a
 separate inverse-substitution typing argument.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RestAwareTyping
 

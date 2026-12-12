@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullStructuralComparison
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullStructuralComparison
+
+@[expose] public section
 
 /-!
 # Raw and contextually renewed HE comparison words
@@ -154,3 +158,5 @@ theorem no_finite_verdict {policy : Policy} {before : Frame} {left right : Atom}
 #print axioms no_finite_verdict
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawComparison
+
+end

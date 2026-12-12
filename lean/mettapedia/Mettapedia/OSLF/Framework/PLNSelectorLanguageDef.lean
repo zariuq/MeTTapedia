@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.PLNSelectorGSLT
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Formula
+module
+
+public import Mettapedia.OSLF.Framework.PLNSelectorGSLT
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Formula
 
 /-!
 # PLN Selector LanguageDef Bridge (GSLT ↔ OSLF LanguageDef)
@@ -22,6 +24,9 @@ and prove one-way soundness:
 We also add checker-facing `sat -> sem` plumbing plus concrete `.sat` / `.unsat`
 examples for the selector language.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.PLNSelectorLanguageDef
 

@@ -1,7 +1,14 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeOrderedPresentation
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionContinuous
-import Mettapedia.Languages.ProcessCalculi.MORK.SupportedExecErasure
+module
 
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeOrderedPresentation
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeOrderedPresentation
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionContinuous
+import all Mettapedia.Languages.Metamath.MM2CompressedProofAssertionContinuous
+public import Mettapedia.Languages.ProcessCalculi.MORK.SupportedExecErasure
+import all Mettapedia.Languages.ProcessCalculi.MORK.SupportedExecErasure
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
 /-!
 # Decorated speculative direct-assertion surface
 
@@ -11,6 +18,9 @@ direct assertion probe has one additional owned bridge premise and one
 additional opaque rule output.  This module exposes that actual compiler
 result as a structured directive.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

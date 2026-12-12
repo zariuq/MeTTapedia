@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Substitutability
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Substitutability
 
 /-!
 # Substitutability for `RuleSyntax.step`, through the instance-set form
@@ -11,6 +13,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSynta
 (`stateBarbs`), and the barbed types at the stores of two embedded states agree exactly when the states are
 bisimilar for `RuleSyntax.step`'s label-keeping firings (`substitutability_keeping`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -39,15 +44,16 @@ theorem stateBarbs_embed (t : Expr) (C : Configuration Expr O) :
 /-- **The step of the program as a set of ground instances and the label-keeping `RuleSyntax.step` have the same
 successors**, through the embedding. -/
 theorem succ_keeping_iff (positive : ∀ r ∈ rules, Positive r) (C C' : Configuration Expr O) :
-    Succ (program ground label (bodies {r | r ∈ rules})) C C' ↔
-      Succ (keeping ground {r | r ∈ rules}) (embed label C) (embed label C') :=
-  (OneFrame.instanceSet_eq (fun _ _ _ _ _ => rfl) (fun r member => (positive r member).1) C C').trans
+    Succ (program ground label (bodies (Program.ofList rules))) C C' ↔
+      Succ (keeping ground (Program.ofList rules)) (embed label C) (embed label C') :=
+  (OneFrame.instanceSet_eq (fun _ _ _ _ _ => rfl)
+    (fun r member => (positive r (Program.mem_ofList.mp member)).1) C C').trans
     (OneFrame.firstOrder_eq C C')
 
 /-- **Bisimilarity transfers** between the two steps, observing row barbs. -/
 theorem bisimilar_keeping_iff (positive : ∀ r ∈ rules, Positive r) (C D : Configuration Expr O) :
-    (stepSystem (program ground label (bodies {r | r ∈ rules})) (barbs label)).Bisimilar C D ↔
-      (stepSystem (keeping ground {r | r ∈ rules}) stateBarbs).Bisimilar (embed label C) (embed label D) := by
+    (stepSystem (program ground label (bodies (Program.ofList rules))) (barbs label)).Bisimilar C D ↔
+      (stepSystem (keeping ground (Program.ofList rules)) stateBarbs).Bisimilar (embed label C) (embed label D) := by
   constructor
   · rintro ⟨relation, ⟨forward, backward, atoms⟩, related⟩
     refine ⟨fun s t => ∃ A B, s = embed label A ∧ t = embed label B ∧ relation A B, ⟨?_, ?_, ?_⟩,
@@ -83,7 +89,7 @@ theorem substitutability_keeping {relEnv : RelationEnv} (supply : Supply label) 
     (∀ φ : Formula 0, Barbed φ →
       ((referenceStructure relEnv (present rules)).sat Env.closed φ (stateStore (embed label C)) ↔
         (referenceStructure relEnv (present rules)).sat Env.closed φ (stateStore (embed label D)))) ↔
-      (stepSystem (keeping ground {r | r ∈ rules}) stateBarbs).Bisimilar (embed label C) (embed label D) :=
+      (stepSystem (keeping ground (Program.ofList rules)) stateBarbs).Bisimilar (embed label C) (embed label D) :=
   (substitutability label supply positive knowledgeC knowledgeD).trans (bisimilar_keeping_iff label positive C D)
 
 #print axioms succ_keeping_iff

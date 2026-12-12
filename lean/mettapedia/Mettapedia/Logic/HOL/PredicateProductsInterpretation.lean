@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.PredicateProducts
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.Logic.HOL.PredicateProducts
+public import Mettapedia.Logic.HOL.Soundness
 
 /-!
 # Interpreting guarded dependent products
@@ -8,6 +10,8 @@ The denotation retains both admissibility and the domain predicate. The
 codomain is interpreted in the valuation extended by the actual argument.
 Neither domain nor codomain is required to be inhabited.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

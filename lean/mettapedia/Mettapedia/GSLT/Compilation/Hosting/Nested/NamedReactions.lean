@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.Hosting.Nested.HeatedBlocks
-import Mettapedia.GSLT.Compilation.Hosting.Nested.WorldReadback
-import Mettapedia.Languages.ProcessCalculi.Ambient.ReadReflection
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.HeatedBlocks
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.WorldReadback
+public import Mettapedia.Languages.ProcessCalculi.Ambient.ReadReflection
 
 /-!
 # A source step read at a heated state's named block
@@ -13,6 +15,9 @@ replicated component, so the block is its only unfolding and the step's reaction
 reaction of it; a reaction of the canonical block of a plain well-located block is a reaction of the block's own
 components (`Steps.reflect_canonical_redex`). The reacted named block reads back as the step's contractum.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

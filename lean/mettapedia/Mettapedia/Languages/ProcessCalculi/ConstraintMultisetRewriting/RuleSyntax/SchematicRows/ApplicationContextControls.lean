@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationContextCost
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationContextCost
 
 /-!
 # A genuine repeated-application control for full-context growth
@@ -8,6 +10,9 @@ runs of arbitrary length keep the same reading set after the first step, but
 their unfolded captured interfaces grow exponentially. This is not a vacuous
 conditional bound or a claim about physical memory allocation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

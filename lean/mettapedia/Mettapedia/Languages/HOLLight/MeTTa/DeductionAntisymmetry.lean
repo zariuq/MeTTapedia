@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.MeTTa.TheoremMetadata
-import Mettapedia.Languages.HOLLight.MeTTa.InferenceExecution
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.TheoremMetadata
+public import Mettapedia.Languages.HOLLight.MeTTa.InferenceExecution
 
 /-!
 # Deduction antisymmetry in the authored checker
@@ -13,6 +15,9 @@ The dispatcher reads both premise occurrences through the existing cache
 lookup. Rule preservation requires derivations of those cached premises;
 the validity of a complete insertion history is a separate obligation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -358,17 +363,17 @@ theorem authored_deduct_shared_derivation (world : DefinitionAdapters.TheoryCont
 
 namespace Controls
 
-private def proposition : CanonicalTerm :=
+def proposition : CanonicalTerm :=
   ⟨.free ⟨Name.global "p", Ty.bool⟩, Ty.bool, by simp [DBTerm.inferType]⟩
 private def assumption : Theorem := Theorem.emptyResult {proposition} proposition
-private def key : Atom := .symbol "assumption"
-private def operators : Atom := OperatorTable.tableAtom DeclarationTable.sourcePrimitive.operators
+def key : Atom := .symbol "assumption"
+def operators : Atom := OperatorTable.tableAtom DeclarationTable.sourcePrimitive.operators
   (fun _ => .symbol "HOL:Primitive")
-private def declarations : Atom := DeclarationTable.tableAtom DeclarationTable.sourcePrimitive DeclarationTable.primitiveIdentity
-private def cache : List (Atom × Atom) :=
+def declarations : Atom := DeclarationTable.tableAtom DeclarationTable.sourcePrimitive DeclarationTable.primitiveIdentity
+def cache : List (Atom × Atom) :=
   [(key, theoremAtom DeclarationTable.primitiveIdentity [] proposition.term
     ([proposition, proposition].map (TheoremMetadata.hypothesisAtom DeclarationTable.primitiveIdentity)) [] (.symbol "ASSUME"))]
-private def captured : Subst :=
+def captured : Subst :=
   [("request", .expression [.symbol "DEDUCT_ANTISYM_RULE", key, key]),
    ("state", ProofLookup.sourceState operators declarations (.symbol "HOL:Nil") (.symbol "HOL:Nil") cache)]
 private theorem boolean_formed : SignatureFormation.TypeFormed SourceProfile.primitiveContext.signature Ty.bool :=

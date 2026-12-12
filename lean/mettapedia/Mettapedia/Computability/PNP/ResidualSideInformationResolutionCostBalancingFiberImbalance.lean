@@ -1,11 +1,15 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostBalancingSourceOnly
-import Mathlib.Data.Fintype.Prod
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostBalancingSourceOnly
+public import Mathlib.Data.Fintype.Prod
 
 /-!
 # Residual side-information resolution cost: visible-fiber imbalance
 
 Visible-pair fiber-imbalance criteria and fiber-balance obstructions for positive and strict-half success.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.MeetNarrowing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.MeetNarrowing
 
 /-!
 # The solver with meet narrowing: decision on compatible groups
@@ -31,6 +33,8 @@ declarations lies outside where `a < b`, and the solver solves it with a princip
 the fragment the transitions are still exact and terminate, so a run there ends solved, refuted, or postponed with an
 exact residual.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

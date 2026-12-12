@@ -1,0 +1,6 @@
+(logic imp_id ((P Prop)) (implies P P) (intro h h))
+(logic and_comm_thm ((P Prop) (Q Prop)) (implies (and P Q) (and Q P)) (intro h (pair (snd h) (fst h))))
+(logic or_comm_thm ((P Prop) (Q Prop)) (implies (or P Q) (or Q P)) (intro h (either h p (inr p) q (inl q))))
+(finite demorgan (P Q) (iff (not (or P Q)) (and (not P) (not Q))) cases)
+(prove arith_decide ((n Nat)) (= (lt n (s n)) true) (induct n))
+(prove simp_zero ((n Nat)) (= (plus n 0) n) (induct n))

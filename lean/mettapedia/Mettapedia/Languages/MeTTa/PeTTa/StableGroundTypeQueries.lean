@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StableIntrinsicTypeQueryCompletion
-import Mettapedia.Logic.LP.ConjunctiveUnification
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StableIntrinsicTypeQueryCompletion
+public import Mettapedia.Logic.LP.ConjunctiveUnification
 
 /-!
 # Queries of ground uninterpreted data
@@ -8,6 +10,8 @@ Admission is local to the symbols actually present in the value. Unrelated
 overloaded declarations are permitted. The structural schema below is used
 only under `GroundUninterpreted`; it is not a typing rule for open terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

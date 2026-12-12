@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeCollectMemory
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeCollectMemory
+
+@[expose] public section
 
 /-!
 # Writing one classified occurrence
@@ -103,3 +107,5 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
   exact ⟨after, ran, all, ⟨pointerKept, marks⟩, endpoint⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeCollectMark
+
+end

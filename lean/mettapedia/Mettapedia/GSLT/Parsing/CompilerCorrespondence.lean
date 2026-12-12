@@ -1,4 +1,7 @@
-import Mathlib.Data.Set.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Set.Basic
 
 /-!
 # Scannerless syntax-GSLT compiler correspondence
@@ -14,6 +17,8 @@ Guards and packed-forest sharing are subsequent conservative extensions of
 this core.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.Parsing.CompilerCorrespondence
 
 abbrev Codepoint := Nat
@@ -25,7 +30,8 @@ inductive SourceSymbol where
   | exact (codepoint : Codepoint)
   | any
   | call (category : Category)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.CompilerCorrespondence.SourceSymbol
 
 /-- One normalized source rule.  `sourceRule` is the identity of the admitted
 Horn rule from which the stream path was recovered. -/
@@ -33,13 +39,15 @@ structure SourceRule where
   sourceRule : RuleId
   category : Category
   symbols : List SourceSymbol
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.CompilerCorrespondence.SourceRule
 
 /-- The normalized source fragment selected from one admitted presentation. -/
 structure SourceDefinition where
   start : Category
   rules : List SourceRule
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.CompilerCorrespondence.SourceDefinition
 
 /-- Language-neutral symbols consumed by the packed parser plan. -/
 inductive CompiledSymbol where
@@ -47,7 +55,8 @@ inductive CompiledSymbol where
   | anyTerminal
   | oneOfTerminal (codepoints : List Codepoint)
   | nonterminal (category : Category)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.CompilerCorrespondence.CompiledSymbol
 
 /-- One production in the compiled grammar IR. -/
 structure CompiledProduction where
@@ -55,20 +64,22 @@ structure CompiledProduction where
   category : Category
   symbols : List CompiledSymbol
   sourceRule : RuleId
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.CompilerCorrespondence.CompiledProduction
 
 /-- The language-neutral grammar IR consumed by packed backends. -/
 structure CompiledGrammar where
   start : Category
   productions : List CompiledProduction
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Parsing.CompilerCorrespondence.CompiledGrammar
 
 /-- Parse trees retain terminals and the exact source-rule identity. -/
 inductive ParseTree where
   | terminal (codepoint : Codepoint)
   | node (sourceRule : RuleId) (category : Category)
       (children : List ParseTree)
-  deriving Repr
+derive_repr_matchers _root_.Mettapedia.GSLT.Parsing.CompilerCorrespondence.ParseTree
 
 def compileSymbol : SourceSymbol → CompiledSymbol
   | .exact codepoint => .terminal codepoint
@@ -338,14 +349,14 @@ structure TerminalCompaction (raw compacted : CompiledGrammar) : Prop where
         rawProduction.sourceRule = compactedProduction.sourceRule ∧
         rawProduction.symbols = rawSymbols
 
-private def forwardCompactionMatch
+def forwardCompactionMatch
     (rawProduction compactedProduction : CompiledProduction) : Bool :=
   decide (
     compactedProduction.category = rawProduction.category ∧
     compactedProduction.sourceRule = rawProduction.sourceRule ∧
     rawProduction.symbols ∈ expandSymbols compactedProduction.symbols)
 
-private def backwardCompactionMatch
+def backwardCompactionMatch
     (rawProduction compactedProduction : CompiledProduction)
     (rawSymbols : List CompiledSymbol) : Bool :=
   decide (
@@ -598,7 +609,7 @@ inductive Certificate where
   | terminal (codepoint : Codepoint) (start stop : Nat)
   | node (sourceRule : RuleId) (category : Category) (start stop : Nat)
       (children : List Certificate)
-  deriving Repr
+derive_repr_matchers _root_.Mettapedia.GSLT.Parsing.CompilerCorrespondence.Certificate
 
 def Certificate.start : Certificate → Nat
   | .terminal _ start _ => start

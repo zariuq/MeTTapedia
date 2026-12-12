@@ -1,8 +1,10 @@
-import Mettapedia.Languages.HOLLight.SavedRootInsertion
-import Mettapedia.Languages.HOLLight.AuthoredNodeDispatch
-import Mettapedia.Languages.HOLLight.SharedPremiseExecution
-import Mettapedia.Languages.HOLLight.ChronologicalTaskEncoding
-import Mettapedia.Computability.BinaryListAppend
+module
+
+public import Mettapedia.Languages.HOLLight.SavedRootInsertion
+public import Mettapedia.Languages.HOLLight.AuthoredNodeDispatch
+public import Mettapedia.Languages.HOLLight.SharedPremiseExecution
+public import Mettapedia.Languages.HOLLight.ChronologicalTaskEncoding
+public import Mettapedia.Computability.BinaryListAppend
 
 /-!
 # Physical chronological visit transitions
@@ -27,6 +29,8 @@ For states reached by the original controller, `SourceScope` earns that conditio
 from actual admitted rule conclusions and preserves it through every task,
 including close and save. The physical claim checker still executes its test.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -398,10 +402,9 @@ noncomputable def outputs (roots : Array Nat) (cache : Array Theorem) (query : N
     (SharedPremiseExecution.inputWire roots cache query goal)
     (physicalOutput (SharedPremiseExecution.result roots cache query goal))
     (rootWord (SharedPremiseExecution.result roots cache query goal)) _ _
-    (SharedPremiseExecution.outputs roots cache query goal) (by
-      change TM2OutputsInTime conversionMachine
-        ((physicalOutput (SharedPremiseExecution.result roots cache query goal)).map id) _ _
-      simpa only [List.map_id] using converted)
+    (SharedPremiseExecution.outputs roots cache query goal)
+    (cast (congrArg (fun x => TM2OutputsInTime conversionMachine x _ _)
+      (by simp only [List.map_id] : (physicalOutput (SharedPremiseExecution.result roots cache query goal)).map id = _).symm) converted)
   exact joined
 
 theorem run_decodes (roots : Array Nat) (cache : Array Theorem) (query : Nat) (goal : Pattern)
@@ -609,9 +612,9 @@ noncomputable def outputs (second : Bool) (first last : Data) :
     (1 : Alphabet) (encodeData selected) (encodeData selected) _ (by decide) copied
   have joined := StackMachineComposition.outputs (CertificateDataTraversal.ProductField.machine second)
     stripMachine (Equiv.refl Alphabet) (encodeData (.pair first last))
-    ((1 : Alphabet) :: encodeData selected) (encodeData selected) _ _ parsed (by
-      change TM2OutputsInTime stripMachine ((1 :: encodeData selected).map id) _ _
-      simpa only [stripMachine, List.map_id] using stripped)
+    ((1 : Alphabet) :: encodeData selected) (encodeData selected) _ _ parsed
+    (cast (congrArg (fun x => TM2OutputsInTime stripMachine x _ _)
+      (by simp only [List.map_id] : ((1 : Alphabet) :: encodeData selected).map id = _).symm) stripped)
   apply WordEqualityMachine.within joined
   have bounded : (encodeData selected).length ≤ (encodeData (.pair first last)).length := by
     cases second <;> dsimp [selected, CertificateDataTraversal.ProductField.selected] <;>
@@ -1091,9 +1094,9 @@ noncomputable def pathPairOutputs (input : Input) :
   rw [constructed] at paired
   have joined := StackMachineComposition.outputs pathSelector (WordTemplateMachine.machine nilTemplate)
     (Equiv.refl (Option Alphabet)) (Indexed.argumentWire (rawFields input)) (selectedPath input)
-    (pairedPath input) _ _ selected (by
-      change TM2OutputsInTime (WordTemplateMachine.machine nilTemplate) ((selectedPath input).map id) _ _
-      simpa only [List.map_id] using paired)
+    (pairedPath input) _ _ selected
+    (cast (congrArg (fun x => TM2OutputsInTime (WordTemplateMachine.machine nilTemplate) x _ _)
+      (by simp only [List.map_id] : (selectedPath input).map id = _).symm) paired)
   exact joined
 
 noncomputable def pathStemOutputs (input : Input) :
@@ -1426,9 +1429,10 @@ noncomputable def queuePayloadOutputs {arity : Nat} (input : Input) (jobs : Fin 
     (Indexed.machine (queueTemplate arity)) (Equiv.refl (Option Alphabet))
     ((Indexed.argumentWire words).map Sum.inl) (Indexed.argumentWire words)
     ((1 : Alphabet) :: encodePacket (visits input.site jobs ++ .close input.goal input.ruleInstance (premises jobs) input.site :: input.tail,
-      (input.returned,input.saved))) _ _ restored (by
-      change TM2OutputsInTime (Indexed.machine (queueTemplate arity)) ((Indexed.argumentWire words).map id) _ _
-      simpa only [List.map_id] using queueOutputs input.ruleInstance input.goal input.proofs input.site input.tail input.saved input.returned jobs)
+      (input.returned,input.saved))) _ _ restored
+    (cast (congrArg (fun x => TM2OutputsInTime (Indexed.machine (queueTemplate arity)) x _ _)
+      (by simp only [List.map_id]; rfl : (Indexed.argumentWire words).map id = _).symm)
+      (queueOutputs input.ruleInstance input.goal input.proofs input.site input.tail input.saved input.returned jobs))
   apply WordEqualityMachine.within ran
   simp only [List.length_map, words]
   omega
@@ -1447,9 +1451,9 @@ noncomputable def queueOutputsGuarded {arity : Nat} (input : Input) (jobs : Fin 
     (.inr true : GuardCell) ((Indexed.argumentWire words).map Sum.inl) output _ (by decide) payload
   have joined := StackMachineComposition.outputs (queueTagMachine arity) (queueDispatch arity) (Equiv.refl GuardCell)
     (Indexed.argumentWire words) (.inr true :: (Indexed.argumentWire words).map Sum.inl) output _ _
-    (queueTagOutputs input jobs) (by
-      change TM2OutputsInTime (queueDispatch arity) ((.inr true :: (Indexed.argumentWire words).map Sum.inl).map id) _ _
-      simpa only [List.map_id, queueDispatch] using dispatched)
+    (queueTagOutputs input jobs)
+    (cast (congrArg (fun x => TM2OutputsInTime (queueDispatch arity) x _ _)
+      (by simp only [List.map_id] : ((.inr true : GuardCell) :: (Indexed.argumentWire words).map Sum.inl).map id = _).symm) dispatched)
   apply WordEqualityMachine.within joined
   simp only [queueClock, List.length_cons, List.length_map, words]
   omega
@@ -1691,9 +1695,9 @@ noncomputable def queueRefusedOutputs (arity : Nat) (input : Input) :
     (.inr false : GuardCell) ((refusedWire input).map Sum.inl) (by decide)
   have joined := StackMachineComposition.outputs (queueTagMachine arity) (queueDispatch arity) (Equiv.refl GuardCell)
     (refusedWire input) (.inr false :: (refusedWire input).map Sum.inl) [(0 : Alphabet)] _ _
-    (queueRefusedTagOutputs arity input) (by
-      change TM2OutputsInTime (queueDispatch arity) ((.inr false :: (refusedWire input).map Sum.inl).map id) _ _
-      simpa only [List.map_id, queueDispatch] using refused)
+    (queueRefusedTagOutputs arity input)
+    (cast (congrArg (fun x => TM2OutputsInTime (queueDispatch arity) x _ _)
+      (by simp only [List.map_id] : ((.inr false : GuardCell) :: (refusedWire input).map Sum.inl).map id = _).symm) refused)
   apply WordEqualityMachine.within joined
   simp only [List.length_cons, List.length_map, queueClock]
   omega
@@ -1786,10 +1790,10 @@ noncomputable def rowSelectorOutputs (definition : CalculusLanguageDef) (input :
   have ran := StackMachineComposition.outputs (Indexed.machine ([.inr 0] : Indexed.Template Alphabet 9))
     (CertificateRuleAdmission.machine definition) (Equiv.refl Alphabet) (Indexed.argumentWire (stemFields input))
     (encodeWith CertificateDataEncoding.instanceCodec input.ruleInstance) (CertificateRuleAdmission.output definition input.ruleInstance)
-    _ _ picked (by
-      change TM2OutputsInTime (CertificateRuleAdmission.machine definition)
-        ((encodeWith CertificateDataEncoding.instanceCodec input.ruleInstance).map id) _ _
-      simpa only [List.map_id] using CertificateRuleAdmission.outputs definition input.ruleInstance)
+    _ _ picked
+    (cast (congrArg (fun x => TM2OutputsInTime (CertificateRuleAdmission.machine definition) x _ _)
+      (by simp only [List.map_id] : (encodeWith CertificateDataEncoding.instanceCodec input.ruleInstance).map id = _).symm)
+      (CertificateRuleAdmission.outputs definition input.ruleInstance))
   apply WordEqualityMachine.within ran
   simp only [rowSelectorClock, List.length_cons, List.length_nil]
   omega
@@ -1892,9 +1896,9 @@ noncomputable def selectedPositiveOutputs (definition : ValidatedCalculusLanguag
   have joined := StackMachineComposition.outputs (rowSelection definition.1) (rowDispatcher definition.1)
     (Equiv.refl (Option Alphabet ⊕ Option (Row definition.1))) (Indexed.argumentWire (stemFields input))
     (selectedWire definition.1 input) ((1 : Alphabet) :: encodePacket (positivePacket input computedPremises)) _ _
-    (rowSelectionOutputs definition.1 input) (by
-      change TM2OutputsInTime (rowDispatcher definition.1) ((selectedWire definition.1 input).map id) _ _
-      simpa only [List.map_id, rowDispatcher] using dispatched)
+    (rowSelectionOutputs definition.1 input)
+    (cast (congrArg (fun x => TM2OutputsInTime (rowDispatcher definition.1) x _ _)
+      (by simp only [List.map_id] : (selectedWire definition.1 input).map id = _).symm) dispatched)
   apply WordEqualityMachine.within joined
   simp only [selectedNodeClock, selected, Option.map_some, Option.getD_some, selectedWire,
     List.length_cons, List.length_map]
@@ -1959,9 +1963,9 @@ noncomputable def selectedAbsentOutputs (definition : ValidatedCalculusLanguageD
   rw [← tagged] at dispatched
   have joined := StackMachineComposition.outputs (rowSelection definition.1) (rowDispatcher definition.1)
     (Equiv.refl (Option Alphabet ⊕ Option (Row definition.1))) (Indexed.argumentWire (stemFields input))
-    (selectedWire definition.1 input) [(0 : Alphabet)] _ _ (rowSelectionOutputs definition.1 input) (by
-      change TM2OutputsInTime (rowDispatcher definition.1) ((selectedWire definition.1 input).map id) _ _
-      simpa only [List.map_id, rowDispatcher] using dispatched)
+    (selectedWire definition.1 input) [(0 : Alphabet)] _ _ (rowSelectionOutputs definition.1 input)
+    (cast (congrArg (fun x => TM2OutputsInTime (rowDispatcher definition.1) x _ _)
+      (by simp only [List.map_id] : (selectedWire definition.1 input).map id = _).symm) dispatched)
   apply WordEqualityMachine.within joined
   simp only [selectedNodeClock, absent, Option.map_none, Option.getD_none, selectedWire,
     List.length_cons, List.length_map]
@@ -1991,9 +1995,9 @@ noncomputable def selectedRefusedOutputs (definition : ValidatedCalculusLanguage
   rw [← tagged] at dispatched
   have joined := StackMachineComposition.outputs (rowSelection definition.1) (rowDispatcher definition.1)
     (Equiv.refl (Option Alphabet ⊕ Option (Row definition.1))) (Indexed.argumentWire (stemFields input))
-    (selectedWire definition.1 input) [(0 : Alphabet)] _ _ (rowSelectionOutputs definition.1 input) (by
-      change TM2OutputsInTime (rowDispatcher definition.1) ((selectedWire definition.1 input).map id) _ _
-      simpa only [List.map_id, rowDispatcher] using dispatched)
+    (selectedWire definition.1 input) [(0 : Alphabet)] _ _ (rowSelectionOutputs definition.1 input)
+    (cast (congrArg (fun x => TM2OutputsInTime (rowDispatcher definition.1) x _ _)
+      (by simp only [List.map_id] : (selectedWire definition.1 input).map id = _).symm) dispatched)
   apply WordEqualityMachine.within joined
   simp only [selectedNodeClock, selected, Option.map_some, Option.getD_some, selectedWire,
     List.length_cons, List.length_map]
@@ -2540,9 +2544,9 @@ noncomputable def returnPayloadOutputs (input : TaskInput) (address : Nat) (foun
   rw [return_instantiates input address found] at packet
   have joined := StackMachineComposition.outputs (WordHomomorphismMachine.machine Node.restoreImage) (Indexed.machine returnTemplate)
     (Equiv.refl (Option Alphabet)) ((Indexed.argumentWire (bodyFields input)).map Sum.inl) (Indexed.argumentWire (bodyFields input))
-    ((1 : Alphabet) :: encodePacket (positivePacket input address)) _ _ restored (by
-      change TM2OutputsInTime (Indexed.machine returnTemplate) ((Indexed.argumentWire (bodyFields input)).map id) _ _
-      simpa only [List.map_id] using packet)
+    ((1 : Alphabet) :: encodePacket (positivePacket input address)) _ _ restored
+    (cast (congrArg (fun x => TM2OutputsInTime (Indexed.machine returnTemplate) x _ _)
+      (by simp only [List.map_id] : (Indexed.argumentWire (bodyFields input)).map id = _).symm) packet)
   apply WordEqualityMachine.within joined
   simp only [List.length_map]
   omega
@@ -2574,9 +2578,9 @@ noncomputable def returnPositiveOutputs (input : TaskInput) (address : Nat) (fou
   rw [found] at tagged
   have joined := StackMachineComposition.outputs returnTagMachine returnDispatch (Equiv.refl Node.GuardCell)
     (Indexed.argumentWire (bodyFields input)) (.inr true :: (Indexed.argumentWire (bodyFields input)).map Sum.inl)
-    ((1 : Alphabet) :: encodePacket (positivePacket input address)) _ _ tagged (by
-      change TM2OutputsInTime returnDispatch ((.inr true :: (Indexed.argumentWire (bodyFields input)).map Sum.inl).map id) _ _
-      simpa only [List.map_id, returnDispatch] using dispatched)
+    ((1 : Alphabet) :: encodePacket (positivePacket input address)) _ _ tagged
+    (cast (congrArg (fun x => TM2OutputsInTime returnDispatch x _ _)
+      (by simp only [List.map_id] : ((.inr true : Node.GuardCell) :: (Indexed.argumentWire (bodyFields input)).map Sum.inl).map id = _).symm) dispatched)
   apply WordEqualityMachine.within joined
   simp only [returnClock, returnTagClock, List.length_cons, List.length_map]
   omega
@@ -2590,9 +2594,9 @@ noncomputable def returnRefusedOutputs (input : TaskInput) (missing : resultRoot
   rw [missing] at tagged
   have joined := StackMachineComposition.outputs returnTagMachine returnDispatch (Equiv.refl Node.GuardCell)
     (Indexed.argumentWire (bodyFields input)) (.inr false :: (Indexed.argumentWire (bodyFields input)).map Sum.inl)
-    [(0 : Alphabet)] _ _ tagged (by
-      change TM2OutputsInTime returnDispatch ((.inr false :: (Indexed.argumentWire (bodyFields input)).map Sum.inl).map id) _ _
-      simpa only [List.map_id, returnDispatch] using refused)
+    [(0 : Alphabet)] _ _ tagged
+    (cast (congrArg (fun x => TM2OutputsInTime returnDispatch x _ _)
+      (by simp only [List.map_id] : ((.inr false : Node.GuardCell) :: (Indexed.argumentWire (bodyFields input)).map Sum.inl).map id = _).symm) refused)
   apply WordEqualityMachine.within joined
   simp only [returnClock, returnTagClock, List.length_cons, List.length_map]
   omega

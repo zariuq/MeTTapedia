@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclaredEquationStructuralAdmission
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SourceFactsOSLFSemantics
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareConversionOSLFBoundary
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclaredEquationStructuralAdmission
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SourceFactsOSLFSemantics
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareConversionOSLFBoundary
 
 /-!
 # Declared equation facts do not counterfeit typed computation
@@ -17,6 +19,9 @@ still lies strictly beyond the enlarged generic checker.  Closing that gap
 requires either stronger authored conversion rules or an explicitly stronger
 native capability; fact admission alone cannot decide between them.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatch
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedSubtypeCursorControls
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatch
+-- decide evaluates Nat.repr on fresh binder names
+import all Init.Data.Repr
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedSubtypeCursorControls
 
 /-!
 # Controls from a native transition with a repeated reply
@@ -8,6 +12,8 @@ The named producer changes the world and sends two occurrences of the
 same variable and patch. The ordinary typed scheduler retains both.
 Materializing a different patch can instead reveal a function wrapper.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3500000
@@ -31,15 +37,21 @@ open RawBindingReconciliation (structural structural_renaming newlyAssigned)
 open RawBindingScopeExit (Class Frame renameFrame)
 open IndexedSpaceQuery (NameExtension)
 open ScheduledAlternatives (SourceStep)
-open private view ground external from Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedSubtypeCursorControls
+open Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIndexedSubtypeCursorControls (view ground external)
 
-private def hook : GroundedValue := .custom "Executor" "publish-later"
-private def expected : Atom := .symbol "Ticket"
-private def invoke : Value := .expression .active [.grounded hook]
-private def call : Call := ⟨invoke,expected,[],[],[]⟩
-private def signature : SelectedTypePolicy := ⟨.expression [.symbol "->",expected],[],expected,rfl⟩
-private def site : Site Bool Nat := ⟨0,.head ⟨⟨[],[],.active,.grounded hook,[],expected⟩,signature⟩,false,[],[],none,none⟩
-private def base : Environment Bool Nat where
+protected def hook : GroundedValue := .custom "Executor" "publish-later"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (hook)
+protected def expected : Atom := .symbol "Ticket"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (expected)
+protected def invoke : Value := .expression .active [.grounded hook]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (invoke)
+protected def call : Call := ⟨invoke,expected,[],[],[]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (call)
+protected def signature : SelectedTypePolicy := ⟨.expression [.symbol "->",expected],[],expected,rfl⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (signature)
+protected def site : Site Bool Nat := ⟨0,.head ⟨⟨[],[],.active,.grounded hook,[],expected⟩,signature⟩,false,[],[],none,none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (site)
+protected def base : Environment Bool Nat where
   view _ _ := Space.empty
   services := {
     contextPayload := fun named => .custom "Space" (if named then "named" else "current")
@@ -48,29 +60,43 @@ private def base : Environment Bool Nat where
   lookup := scopedLookup
   equations := fun _ _ _ _ _ => none
   classes := fun _ _ => structural
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (base)
 
-private def casts (_ : Bool) : CastReads Nat := CastReads.indexedAt (fun _ => view) 1
+protected def casts (_ : Bool) : CastReads Nat := CastReads.indexedAt (fun _ => view) 1
   ⟨"type-match"⟩ external "annotation" ground 8 ⟨8,8⟩
-private def patch (name : String) (value : Value) : Frame := [newlyAssigned name value]
-private def occurrence (name : String) : NativeOccurrence := (.var name,patch name (.symbol "ticket"))
-private def word (name : String) : List NativeOccurrence := [occurrence name,occurrence name]
-private def response (name : String) : PrimitiveReply := .ok ((word name).map fun one => (one.1,some one.2))
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (casts)
+protected def patch (name : String) (value : Value) : Frame := [newlyAssigned name value]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (patch)
+protected def occurrence (name : String) : NativeOccurrence := (.var name,patch name (.symbol "ticket"))
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (occurrence)
+protected def word (name : String) : List NativeOccurrence := [occurrence name,occurrence name]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (word)
+protected def response (name : String) : PrimitiveReply := .ok ((word name).map fun one => (one.1,some one.2))
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (response)
 
-private def executeAt (name : String) : ExecuteBindings Bool Nat :=
+protected def executeAt (name : String) : ExecuteBindings Bool Nat :=
   fun named before operator arguments reply after =>
     named = true ∧ before = 0 ∧ operator = hook ∧ arguments = [] ∧ reply = response name ∧ after = 1
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (executeAt)
 
-private abbrev State := Session Nat Nat
-private def live : List String := ["old"]
-private def p : Equiv.Perm String := Equiv.swap "old" "moved-old"
-private def first : State := {ambient := 0, names := ⟨live,0⟩, parentScope := fun _ => some live, sharedScopes := [live]}
-private def second : State :=
+protected abbrev State := Session Nat Nat
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (State)
+protected def live : List String := ["old"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (live)
+protected def p : Equiv.Perm String := Equiv.swap "old" "moved-old"
+protected def first : State := {ambient := 0, names := ⟨live,0⟩, parentScope := fun _ => some live, sharedScopes := [live]}
+protected def second : State :=
   {ambient := 0, names := ⟨["moved-old"],11⟩, parentScope := fun _ => some ["moved-old"], sharedScopes := [["moved-old"]]}
-private def a := enterTypedEvalc base site true first live call
-private def b := enterTypedEvalc base site true second (live.map p) (call.rename p)
-private def beforeReports : List Answer := [.raw (.var "old",[])]
-private def otherReports : List Answer := [.raw (.var "moved-old",[])]
-private abbrev machine (name : String) := machineInstruction (Parent := Nat) (installExecution base (executeAt name)) .ready casts 8
+protected def a := enterTypedEvalc base site true HELiveTypedEmissionDispatchControls.first live call
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (a)
+protected def b := enterTypedEvalc base site true HELiveTypedEmissionDispatchControls.second (live.map HELiveTypedEmissionDispatchControls.p) (call.rename HELiveTypedEmissionDispatchControls.p)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (b)
+protected def beforeReports : List Answer := [.raw (.var "old",[])]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (beforeReports)
+protected def otherReports : List Answer := [.raw (.var "moved-old",[])]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (otherReports)
+protected abbrev machine (name : String) := machineInstruction (Parent := Nat) (installExecution base (executeAt name)) .ready casts 8
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (machine)
 
 private theorem occurrence_renamed (q : Equiv.Perm String) (name : String) :
     renameOccurrence q (occurrence name) = occurrence (q name) := by
@@ -95,7 +121,7 @@ private theorem served (name : String) :
     (.occurrences (word name)) 1).mpr
     ⟨rfl,rfl,rfl,.active,hook,[],response name,by cbv,rfl,⟨rfl,rfl,rfl,rfl,rfl,rfl⟩,by rfl⟩
 
-private theorem clean : ¬IsErrorRel call.reduced.erase := by simp [call,invoke,Value.erase,IsErrorRel]
+private theorem clean : ¬IsErrorRel call.reduced.erase := by simp [call,HELiveTypedEmissionDispatchControls.invoke,Value.erase,IsErrorRel]
 
 private theorem plain (name : String) (leaf : startsFunction (readValue .materialized (occurrence name).2 (occurrence name).1) = false) :
     ∀ one ∈ word name, startsFunction (readValue .materialized one.2 one.1) = false := by
@@ -105,20 +131,20 @@ private theorem plain (name : String) (leaf : startsFunction (readValue .materia
   exact leaf
 
 theorem both_native_steps_keep_two_occurrences_and_their_reached_world :
-    SourceStep (machine "old") ⟨first,[.ordinary (.invoke site call .typed (.named true))],beforeReports⟩
+    SourceStep (machine "old") ⟨HELiveTypedEmissionDispatchControls.first,[.ordinary (.invoke site call .typed (.named true))],beforeReports⟩
       ⟨afterGrounded a.state 1 (.occurrences (word "old")),nativePendingWord a.site a.receiver call (word "old"),beforeReports⟩ ∧
-    SourceStep (machine "moved-old") ⟨second,[.ordinary (.invoke site (call.rename p) .typed (.named true))],otherReports⟩
+    SourceStep (machine "moved-old") ⟨HELiveTypedEmissionDispatchControls.second,[.ordinary (.invoke site (call.rename HELiveTypedEmissionDispatchControls.p) .typed (.named true))],otherReports⟩
       ⟨afterGrounded b.state 1 (.occurrences (word "moved-old")),
-        nativePendingWord b.site b.receiver (call.rename p) (word "moved-old"),otherReports⟩ := by
-  have rightNames : live.map p ⊆ second.names.used := by
-    rw [show live.map p = second.names.used from by cbv]
+        nativePendingWord b.site b.receiver (call.rename HELiveTypedEmissionDispatchControls.p) (word "moved-old"),otherReports⟩ := by
+  have rightNames : live.map HELiveTypedEmissionDispatchControls.p ⊆ HELiveTypedEmissionDispatchControls.second.names.used := by
+    rw [show live.map HELiveTypedEmissionDispatchControls.p = HELiveTypedEmissionDispatchControls.second.names.used from by cbv]
   have profiles : ∀ q : Equiv.Perm String, RawBindingReconciliation.ProfileRenaming q
-      (base.bindingProfile {first with ambient := 1} true) (base.bindingProfile {second with ambient := 1} true) :=
+      (base.bindingProfile {HELiveTypedEmissionDispatchControls.first with ambient := 1} true) (base.bindingProfile {HELiveTypedEmissionDispatchControls.second with ambient := 1} true) :=
     structural_renaming
-  have oldScopes : first.sharedScopes.flatten ⊆ live := by simp [first]
+  have oldScopes : HELiveTypedEmissionDispatchControls.first.sharedScopes.flatten ⊆ live := by simp [HELiveTypedEmissionDispatchControls.first]
   obtain ⟨q,reached,growth,_,_,_,_,_,_,_,one,replay⟩ := paired_typed_emission_dispatch
     base (executeAt "old") (executeAt "moved-old") .ready 8 casts site site (.named true) (.named true)
-    first second 1 1 call (word "old") p live live [] [] beforeReports otherReports clean rfl (by cbv) rfl
+    HELiveTypedEmissionDispatchControls.first HELiveTypedEmissionDispatchControls.second 1 1 call (word "old") HELiveTypedEmissionDispatchControls.p live live [] [] beforeReports otherReports clean rfl (by cbv) rfl
     (fun _ member => member) rightNames (by cbv) oldScopes
     (fun next _ _ => profiles next)
     (fun next names registered => execute_related next
@@ -131,7 +157,7 @@ theorem both_native_steps_keep_two_occurrences_and_their_reached_world :
   rw [same] at two
   exact ⟨one,two⟩
 
-private def functionBody : Value := .expression .held
+def functionBody : Value := .expression .held
   [.symbol "function",.expression .active [.symbol "return",.symbol "ticket"]]
 
 theorem the_materialized_value_not_the_unread_variable_decides_the_function_branch :
@@ -139,25 +165,40 @@ theorem the_materialized_value_not_the_unread_variable_decides_the_function_bran
     startsFunction (readValue .materialized (patch "old" functionBody) (.var "old")) = true :=
   ⟨by cbv,by cbv⟩
 
-private def range := prepareTypedRange (base.services.contextPayload true) base.rangeReturnToken first.names live call
-private def cursor := range.cursor call (base.services.contextPayload true) first.sharedScopes.length
-private def demand := ReturnDemand.ofCall call call.range
-private def ticket : Value := .symbol "ticket"
-private def resumed : HERawRangeContinuation.Resumption :=
+protected def range := prepareTypedRange (base.services.contextPayload true) base.rangeReturnToken HELiveTypedEmissionDispatchControls.first.names live call
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (range)
+private def cursor := range.cursor call (base.services.contextPayload true) HELiveTypedEmissionDispatchControls.first.sharedScopes.length
+protected def demand := ReturnDemand.ofCall call call.range
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (demand)
+protected def ticket : Value := .symbol "ticket"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (ticket)
+protected def resumed : HERawRangeContinuation.Resumption :=
   ⟨⟨call.reduced,ticket,.ofAtom call.range,base.services.contextPayload true⟩,range.allocation.names.returned,base.rangeReturnToken⟩
-private def layout := resumed.layout range.saved.scope range.saved.scope
-private def future := (HERawRangeContinuation.allocateCheck a.state.names layout []).binder
-private def collisionWord : List NativeOccurrence := [occurrence future,(ticket,[])]
-private def beforeCheck : State := afterGrounded a.state 1 (.occurrences collisionWord)
-private def check := prepareRangeCheck a.site resumed layout [] beforeCheck
-private def collisionReply : PrimitiveReply := .ok [(.var future,some (patch future ticket)),(ticket,none)]
-private def collisionExecute : ExecuteBindings Bool Nat :=
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (resumed)
+protected def layout := resumed.layout range.saved.scope range.saved.scope
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (layout)
+protected def future := (HERawRangeContinuation.allocateCheck a.state.names layout []).binder
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (future)
+protected def collisionWord : List NativeOccurrence := [occurrence future,(ticket,[])]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (collisionWord)
+protected def beforeCheck : State := afterGrounded a.state 1 (.occurrences collisionWord)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (beforeCheck)
+protected def check := prepareRangeCheck a.site resumed layout [] beforeCheck
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (check)
+protected def collisionReply : PrimitiveReply := .ok [(.var future,some (patch future ticket)),(ticket,none)]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (collisionReply)
+protected def collisionExecute : ExecuteBindings Bool Nat :=
   fun named before operator arguments reply after =>
     named = true ∧ before = 0 ∧ operator = hook ∧ arguments = [] ∧ reply = collisionReply ∧ after = 1
-private def collisionEnv := installExecution base collisionExecute
-private abbrev collisionMachine := machineInstruction (Parent := Nat) collisionEnv .ready casts 8
-private abbrev Job := ExpressionCollection.Job (Work Bool Nat) Atom Answer
-private def waitingSibling : Job := .ordinary (.nativeOccurrence a.site a.receiver call .materialized .emitted (occurrence future))
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (collisionExecute)
+protected def collisionEnv := installExecution base collisionExecute
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (collisionEnv)
+protected abbrev collisionMachine := machineInstruction (Parent := Nat) collisionEnv .ready casts 8
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (collisionMachine)
+protected abbrev Job := ExpressionCollection.Job (Work Bool Nat) Atom Answer
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (Job)
+protected def waitingSibling : Job := .ordinary (.nativeOccurrence a.site a.receiver call .materialized .emitted (occurrence future))
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (waitingSibling)
 
 private theorem collision_served :
     collisionEnv.groundedAt a.state a.lookup call 8 .materialized .emitted (.occurrences collisionWord) 1 :=
@@ -169,12 +210,12 @@ private theorem collision_served :
 sibling. The same source path installs a check using a different name. -/
 theorem the_waiting_sibling_blocks_reusing_its_name :
     Relation.ReflTransGen (SourceStep collisionMachine)
-      ⟨first,[.ordinary (.invoke site call .typed (.named true))],beforeReports⟩
+      ⟨HELiveTypedEmissionDispatchControls.first,[.ordinary (.invoke site call .typed (.named true))],beforeReports⟩
       ⟨check.2,[waitingSibling,.ordinary (.rangeCheck a.site demand check.1 [])],beforeReports⟩ ∧
     a.state.names.used.contains future = false ∧ beforeCheck.names.used.contains future = true ∧
     check.1.readback.any (fun instruction => instruction.names.contains future) = false := by
   refine ⟨?_,by cbv,by cbv,by cbv⟩
-  have issue := generated_plain_grounded_word_step collisionEnv .ready casts 8 site (.named true) first live call
+  have issue := generated_plain_grounded_word_step collisionEnv .ready casts 8 site (.named true) HELiveTypedEmissionDispatchControls.first live call
     .materialized collisionWord 1 [] beforeReports clean rfl collision_served (by cbv)
   have unwrap : SourceStep collisionMachine
       ⟨beforeCheck,[waitingSibling,.ordinary (.nativeOccurrence a.site a.receiver call .materialized .emitted (ticket,[]))],
@@ -188,14 +229,15 @@ theorem the_waiting_sibling_blocks_reusing_its_name :
     SourceStep.pop (waiting := [waitingSibling]) (past := beforeReports)
       (ExpressionCollection.Instruction.ordinary (Instruction.emittedValue (by simp [functionHead,ticket,Value.erase])))
   have arrives := range_receives_at_suffix (env := collisionEnv) (policy := .ready) (casts := casts) (bounds := 8)
-    (site := a.site) (demand := demand) (cursor := cursor) (saved := range.saved) (address := first.sharedScopes.length)
+    (site := a.site) (demand := demand) (cursor := cursor) (saved := range.saved) (address := HELiveTypedEmissionDispatchControls.first.sharedScopes.length)
     (before := beforeCheck) (value := ticket) (projected := ticket) (frame := []) (kept := []) (schedule := ⟨[],[]⟩)
     [waitingSibling] beforeReports rfl rfl ((RawBindingScopeExit.exit_exact ..).mpr (by cbv))
     (resume_range_exact.mpr ⟨resumed,layout,by cbv,rfl,prepare_checked_range (by cbv)⟩)
   exact (((Relation.ReflTransGen.single issue).tail unwrap).tail resume).trans arrives
 
-private def carriedClasses : Frame :=
+protected def carriedClasses : Frame :=
   [⟨["member"],"representative",some (.expression .held [.symbol "Payload",.var "contained"])⟩]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveTypedEmissionDispatchControls (carriedClasses)
 
 theorem reservation_reaches_the_representative_and_the_stored_payload :
     let packet := Outcome.occurrences [(.symbol "result",carriedClasses)]

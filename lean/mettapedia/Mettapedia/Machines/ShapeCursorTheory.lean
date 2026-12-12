@@ -1,7 +1,9 @@
-import Mettapedia.Machines.PolynomialContexts
-import Mettapedia.Machines.ShapeCutComposition
-import Mettapedia.Machines.OrderedDissection
-import Mettapedia.Machines.HybridShapeStore
+module
+
+public import Mettapedia.Machines.PolynomialContexts
+public import Mettapedia.Machines.ShapeCutComposition
+public import Mettapedia.Machines.OrderedDissection
+public import Mettapedia.Machines.HybridShapeStore
 
 /-!
 # Composing shape-store cuts and ordered cursors
@@ -13,6 +15,8 @@ that chunked traversal and a change of canonical cut preserve the same ground
 term. DAG realizations, unifier universal properties, transducer compilation and
 cut optimization are not supplied by this entry point.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -36,8 +40,9 @@ theorem complete_beginRow (r : SizedRow α) : complete id (beginRow r) = r.val.2
   | mk s f =>
     rw [hp] at hr
     unfold beginRow
-    rw [hp, complete_start]
-    exact congrArg (fun q : SizedRow α => q.val.2) hr
+    rw [hp]
+    exact (complete_start (arity := Skel.holes (α := α)) (id : Tm α → Tm α) s f).trans
+      (congrArg (fun q : SizedRow α => q.val.2) hr)
 
 def readback (c : RowCursor α) : Option (Tm α) := reassemble (c.shape, complete id c)
 

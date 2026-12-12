@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.MarkovCategory
-import Mathlib.Probability.Kernel.Composition.Comp
+module
+
+public import Mettapedia.ProbabilityTheory.MarkovCategory
+public import Mathlib.Probability.Kernel.Composition.Comp
 
 /-!
 # Kernel Instance for `MarkovCategoryCore`
@@ -7,6 +9,8 @@ import Mathlib.Probability.Kernel.Composition.Comp
 This file instantiates `MarkovCategoryCore` for measurable spaces with
 Markov kernels as morphisms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

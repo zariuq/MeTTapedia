@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ChoicePoints.LanguageDef
+module
+
+public import Mettapedia.Languages.ChoicePoints.LanguageDef
 
 /-!
 # Consequences computed by a world program
@@ -29,6 +31,9 @@ off reduction.
   The set of worlds in which it can depends only on what the world program
   computes, so Rice's theorem for the machine applies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

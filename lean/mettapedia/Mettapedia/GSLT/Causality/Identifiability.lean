@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.Hierarchy
-import Mettapedia.GSLT.Logic.ObserverDetermination
+module
+
+public import Mettapedia.GSLT.Causality.Hierarchy
+public import Mettapedia.GSLT.Logic.ObserverDetermination
 
 /-!
 # Identifiability on Pearl's ladder: the determination criterion at every rung
@@ -48,6 +50,8 @@ one new arm that breaks it separates a pair the old experiment identified.
   necessity-and-sufficiency query separates them at rung three, and
   withholding treatment is again the arm that breaks the agreement.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Cursor.IndexedCyclicIntersection
-import Mettapedia.Machines.Cursor.IndexedMultiwayProjection
+module
+
+public import Mettapedia.Machines.Cursor.IndexedCyclicIntersection
+public import Mettapedia.Machines.Cursor.IndexedMultiwayProjection
 
 /-!
 # Preparing and charging cyclic indexed intersection
@@ -9,6 +11,8 @@ head ordering uses a counted insertion sort. All initial comparisons and all
 binary-seek comparisons belong to the returned execution. Range construction
 and the physical implementation of random access remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

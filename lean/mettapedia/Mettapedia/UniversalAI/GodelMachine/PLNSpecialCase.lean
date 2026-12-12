@@ -1,8 +1,10 @@
-import Mettapedia.UniversalAI.GodelMachine.SolomonoffBridge
-import Mettapedia.UniversalAI.SolomonoffExchangeable
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mathlib.Data.Bool.Count
+module
+
+public import Mettapedia.UniversalAI.GodelMachine.SolomonoffBridge
+public import Mettapedia.UniversalAI.SolomonoffExchangeable
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mathlib.Data.Bool.Count
 
 /-!
 # PLN as the Exchangeable Special Case of Solomonoff-Gödel Machines
@@ -41,6 +43,9 @@ This means a Gödel Machine using PLN for exchangeable domains achieves:
 - Wan & Mei (2025), "LLMs as Computable Approximations to Solomonoff Induction"
 - De Finetti, "Theory of Probability" (exchangeability and representation theorem)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.GodelMachine.PLNSpecialCase
 

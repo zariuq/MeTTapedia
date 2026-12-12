@@ -1,18 +1,20 @@
-import Mettapedia.Algebra.SharedCoefficientLedger
-import Mettapedia.Machines.Cursor.SharedOccurrenceOwnership
-import Mettapedia.Machines.DemandBoundary
-import Mettapedia.Machines.BranchLocalNeed.WeightedResumption
-import Mettapedia.Machines.BranchLocalNeed.QualifiedReplay
-import Mettapedia.Machines.BranchLocalNeed.InteractionAuthority
-import Mettapedia.GSLT.Core.InferenceControl
-import Mettapedia.GSLT.Dynamics.EffectTraceInterleaving
-import Mettapedia.GSLT.Dynamics.IndexedEventValuation
-import Mettapedia.GSLT.Dynamics.IndependentEventValuationProduct
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSpec
-import Mettapedia.Machines.OwnedPullDriver
-import Mettapedia.Machines.Cursor.PermutationInvariantFold
-import Mettapedia.GSLT.Core.InferenceRecording
-import Mettapedia.Machines.NativeCostLedger
+module
+
+public import Mettapedia.Algebra.SharedCoefficientLedger
+public import Mettapedia.Machines.Cursor.SharedOccurrenceOwnership
+public import Mettapedia.Machines.DemandBoundary
+public import Mettapedia.Machines.BranchLocalNeed.WeightedResumption
+public import Mettapedia.Machines.BranchLocalNeed.QualifiedReplay
+public import Mettapedia.Machines.BranchLocalNeed.InteractionAuthority
+public import Mettapedia.GSLT.Core.InferenceControl
+public import Mettapedia.GSLT.Dynamics.EffectTraceInterleaving
+public import Mettapedia.GSLT.Dynamics.IndexedEventValuation
+public import Mettapedia.GSLT.Dynamics.IndependentEventValuationProduct
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSpec
+public import Mettapedia.Machines.OwnedPullDriver
+public import Mettapedia.Machines.Cursor.PermutationInvariantFold
+public import Mettapedia.GSLT.Core.InferenceRecording
+public import Mettapedia.Machines.NativeCostLedger
 
 /-!
 # Owned producer-account transport
@@ -105,6 +107,9 @@ account in `LiveRoots`.
 The native names are an obligation map checked against the current source.
 They are not compiled-code verification. This file does not change C.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -2227,7 +2232,7 @@ theorem payload_singleton_spine_needs_recorded
                     exact (others leaf tailMember).trans firstSpine
   exact eq_of_spine_eq _ _ (leaves leaf member) stored spineEq
 
-private def payloadResources (machine : PayloadMachine)
+def payloadResources (machine : PayloadMachine)
     (recorded : machine.world.heap.Recorded)
     (closed : payloadDiscipline.heapClosed machine.world.heap) :=
   payloadInventory.resourceHeap machine.world.heap recorded closed payloadWeight
@@ -3555,7 +3560,7 @@ def restartPaid : PayloadCut :=
 /-- Path, successor trace, payment, receipt ledger, and halted flag.
 The semantic production ledger is not stored here. It is the history
 account proved from `productionLedger`. -/
-private def executionView (cut : PayloadCut) :
+def executionView (cut : PayloadCut) :
     List (List Nat × List Nat × Nat × PayloadReceiptLedger × Bool) :=
   cut.map fun item =>
     let occurrence := retained item.1
@@ -11189,7 +11194,7 @@ private theorem returned_request_is_issued :
 
 /-- The account submitted to replay. Refusal returns this value, including its
 paid ledger. Acceptance does not. -/
-private def accountWithCut (cert : SourceCertificate) (cut : JointCut) : PresentedAccount :=
+def accountWithCut (cert : SourceCertificate) (cut : JointCut) : PresentedAccount :=
   ⟨cut, cert.ledger, cert.roots, cert.rights, cert.rights, none⟩
 
 /-- Account built from a replayed machine. The tag is `isHalted` of that

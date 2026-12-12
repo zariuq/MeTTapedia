@@ -1,4 +1,8 @@
-import Mettapedia.Languages.HOLLight.UniformTypeDefinitionInstances
+module
+
+public import Mettapedia.Languages.HOLLight.UniformTypeDefinitionInstances
+
+@[expose] public section
 
 /-!
 # Fresh operator preservation of uniform witnessed source models
@@ -389,7 +393,16 @@ open UniformTypeDefinitionFamily.Controls DefinitionAdapters.ContextControls
 def laterOperator : TypeOp := .mk (Name.global "LaterScalar") .undefined
 
 theorem later_operator_fresh : polymorphicResult.context.signature.typeOperators laterOperator = none := by
-  decide +kernel
+  have different : laterOperator ≠ SourceTypeDefinitionTransport.operator polymorphicRequest := by
+    intro equal
+    have names := congrArg operatorName equal
+    simp [laterOperator, SourceTypeDefinitionTransport.operator, polymorphicRequest, operatorName, Name.global] at names
+  rw [UniformTypeDefinitionInstances.source_signature polymorphic_result_admitted]
+  simp [Signature.addConstant, Signature.addTypeOperator, TypeOp.same_eq_true_iff, different]
+  rw [ConstantHistoryExpandedTypes.history_typeOperators DefinitionHistoryModels.Controls.polymorphicDefinitions]
+  apply TheoryContext.operator_unregistered
+  simp [coreContext, baseContext, booleanContext, TheoryContext.addConstant, TheoryContext.addTypeOperator,
+    TheoryContext.empty, operatorName, constantName, laterOperator, Const.equality, TypeOp.function, TypeOp.bool, Name.global]
 
 theorem later_operator_nonprimitive : laterOperator ≠ TypeOp.bool ∧ laterOperator ≠ TypeOp.function := by
   constructor
@@ -471,7 +484,10 @@ theorem original_alias_new_carrier_preserved (other : OperatorFamilies.{w})
 /-- Total ambient model data never licences an undeclared old source type. -/
 theorem later_raw_type_not_previously_formed :
     typeFormedB polymorphicResult.context.signature (.op laterOperator []) = false := by
-  decide +kernel
+  apply Bool.eq_false_iff.mpr
+  intro checked
+  have formed := (typeFormedB_eq_true_iff _ _).mp checked
+  simp [TypeFormed, later_operator_fresh] at formed
 
 theorem later_raw_type_formed_after_registration :
     typeFormedB (polymorphicResult.context.signature.addTypeOperator laterOperator 0) (.op laterOperator []) = true := by
@@ -483,7 +499,8 @@ theorem original_wrong_arity_refused (other : OperatorFamilies.{w})
     (replacement : List Domain.{w} → Domain.{w}) :
     family? DefinitionHistoryModels.Controls.polymorphicDefinitions polymorphic_result_admitted
       polymorphic_existence_proven (extend other laterOperator replacement) [] = none :=
-  family?_wrong_arity _ polymorphic_result_admitted polymorphic_existence_proven _ _ (by decide +kernel)
+  family?_wrong_arity _ polymorphic_result_admitted polymorphic_existence_proven _ _
+    (by simp [polymorphic_parameter_arity])
 
 end Controls
 

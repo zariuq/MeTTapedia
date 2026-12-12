@@ -1,5 +1,9 @@
-import Mettapedia.Tools.AuditStandardAxioms
-import Mettapedia.Computability.PNP.V13RealRungOneQRowBound
+module
+
+public import Mettapedia.Tools.AuditStandardAxioms
+public import Mettapedia.Computability.PNP.V13RealRungOneQRowBound
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 
@@ -960,3 +964,5 @@ theorem
 #audit_current_standard_axioms
 
 end Mettapedia.Computability.PNP
+
+end

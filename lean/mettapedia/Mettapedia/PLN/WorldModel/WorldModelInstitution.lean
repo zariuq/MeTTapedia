@@ -1,4 +1,6 @@
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
+module
+
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
 
 /-!
 # WM Institution Layer (BinaryEvidence-Valued)
@@ -18,6 +20,8 @@ The world model reindexed from the target is one construction that satisfies it
 (`satisfactionAlong_reindex`); signatures read through morphisms into one common
 signature give a whole institution (`WMInstitution.overTop`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.WorldModelInstitution
 

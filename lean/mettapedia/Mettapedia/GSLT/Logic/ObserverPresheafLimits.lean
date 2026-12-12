@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.ObserverPresheafControls
+module
+
+public import Mettapedia.GSLT.Logic.ObserverPresheafControls
 
 /-!
 # Limits of observer towers
@@ -21,6 +23,8 @@ Does the supremum observe more than all members of the family together?
   separated at the limit (`BranchingTower.not_continuous`): without
   image-finiteness the limit observer sees what no finite stage sees.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # Ground binding application is stable under consistent extension
@@ -8,6 +10,8 @@ instance of a constructor schema. The existing `isMatchCorrect` predicate
 specifies the binder-free constructor fragment; the result does not assume
 that the bindings originated from a particular matching derivation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

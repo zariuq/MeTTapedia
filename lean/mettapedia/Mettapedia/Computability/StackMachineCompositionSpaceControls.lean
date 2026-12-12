@@ -1,5 +1,7 @@
-import Mettapedia.Computability.StackMachineCompositionSpace
-import Mettapedia.Computability.WordHomomorphismMachine
+module
+
+public import Mettapedia.Computability.StackMachineCompositionSpace
+public import Mettapedia.Computability.WordHomomorphismMachine
 
 /-!
 # Expansion followed by erasure
@@ -8,6 +10,8 @@ The first original word machine doubles each symbol. The second erases every
 symbol. Final output size is zero, but both stages and their physical handoff
 reach four live cells. Sequential peak is four, rather than the sum eight.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 
 namespace Mettapedia.Computability.StackMachineCompositionSpace.Controls

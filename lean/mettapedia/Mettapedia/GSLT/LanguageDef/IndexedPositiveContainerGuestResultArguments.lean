@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestPlans
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedPositiveContainerGuestPlans
 
 /-!
 # Result-argument adapters from registered constructor codes
@@ -15,6 +17,9 @@ and the source function's result-view interface. Interpreting arbitrary open
 container variables and proving each registered projection remain separate
 source-specific obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

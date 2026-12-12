@@ -1,5 +1,7 @@
-import Mathlib.Logic.Equiv.Prod
-import Mettapedia.TypeTheory.IndexedPositiveContainer
+module
+
+public import Mathlib.Logic.Equiv.Prod
+public import Mettapedia.TypeTheory.IndexedPositiveContainer
 
 /-!
 # Induction bundles for arbitrary registered indexed containers
@@ -21,6 +23,8 @@ representations. With a separately supplied traversal order, the bundle is
 equivalent to a dependent list of position witnesses. These are semantic
 constructions; they do not provide a guest-language decoder for an open term.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

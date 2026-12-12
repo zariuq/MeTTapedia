@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsScalarLowering
-import Mettapedia.GSLT.LanguageDef.NativeOpsTemporaryFrames
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsScalarLowering
+public import Mettapedia.GSLT.LanguageDef.NativeOpsTemporaryFrames
 
 /-!
 # Observable outcomes of emitted scalar evaluation
@@ -10,6 +12,8 @@ successful expression value. The exact operational post-state is retained in
 both cases. The results below relate actual target runs to the independent
 source primitive, in both directions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

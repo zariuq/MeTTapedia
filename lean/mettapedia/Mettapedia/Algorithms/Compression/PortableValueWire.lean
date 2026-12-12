@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.Compression.FramedTree
+module
+
+public import Mettapedia.Algorithms.Compression.FramedTree
 
 /-!
 # PV1 wire values over the common framed record codec
@@ -9,6 +11,8 @@ unsigned integers and CTN1 payload admission are separate checks; this layer
 does not turn an arbitrary payload into a valid native value or an executable
 operation. In particular the theorem is not a C or floating-point proof.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

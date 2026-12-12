@@ -1,11 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.UnknownAtPart
-import Mettapedia.Logic.LP.TotalUnificationStructural
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.UnknownAtPart
+public import Mettapedia.Logic.LP.TotalUnificationStructural
 
 /-! # Which parts of an open atom can already be read?
 A child port must exist in the current solution; an unknown at an ancestor
 is not an atom with no children. A substitution may expose a previously
 blocked port, but cannot change a rigid constructor's arity. Paths exclude
 the head symbol. Model quantifiers include open substitutions. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.PrincipalPart
 open Mettapedia.Logic.LP
 variable {σ : LPSignature}

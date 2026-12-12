@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.TH0InterchangeAlgorithmBoundary
+module
+
+public import Mettapedia.TypeTheory.TH0InterchangeAlgorithmBoundary
 
 /-!
 # Portable simultaneous substitution for TH0
@@ -20,6 +22,9 @@ implementation.  Successful outputs reflect to intrinsic substitution;
 ill-scoped, ill-typed, length-mismatched, and context-incompatible requests
 fail closed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

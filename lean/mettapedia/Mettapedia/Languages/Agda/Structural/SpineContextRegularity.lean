@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.SpineRenaming
-import Mettapedia.Languages.Agda.Structural.StaticContextRegularity
+module
+
+public import Mettapedia.Languages.Agda.Structural.SpineRenaming
+public import Mettapedia.Languages.Agda.Structural.StaticContextRegularity
 
 /-!
 # Context regularity with recursively admitted spine terms
@@ -9,6 +11,9 @@ presentations. An elimination obtains its context formation from its typed
 head. A conditional spine action by itself need not have a formed context;
 in particular its empty rule provides no such evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

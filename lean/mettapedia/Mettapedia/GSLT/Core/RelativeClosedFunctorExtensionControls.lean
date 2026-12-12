@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorCanonicalExtension
-import Mettapedia.GSLT.Core.RelativeClosedFunctorReconstructionControls
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorCanonicalExtension
+public import Mettapedia.GSLT.Core.RelativeClosedFunctorReconstructionControls
 
 /-!
 # Generator admission distinguishes actual coherent closed extensions
@@ -13,6 +15,8 @@ cell; the admitted canonical cell remains uniquely determined.
 Both cells are defined on the complete generated finite-limit closed category,
 including its exponential and authored equalizer objects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

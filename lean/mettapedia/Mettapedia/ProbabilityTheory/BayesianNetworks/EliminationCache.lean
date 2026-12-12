@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.EliminationPlan
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.EliminationPlan
 
 /-!
 # Retained tables for exact evidence updates
@@ -8,6 +10,9 @@ intermediate rational table and the input slots on which it depends.
 Replacement rebuilds dependent nodes and keeps the other tables. The
 execution count measures newly materialized intermediate tables.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -63,11 +68,11 @@ def support {plan : EliminationPlan n m} : Cache domains m plan → Finset (Fin 
   | .input slot _ => {slot}
   | .mul _ _ _ slots | .sumOut _ _ _ slots => slots
 
-private def combine (positive : ∀ v, 0 < domains v) {left right : EliminationPlan n m}
+def combine (positive : ∀ v, 0 < domains v) {left right : EliminationPlan n m}
     (a : Cache domains m left) (b : Cache domains m right) : Cache domains m (.mul left right) :=
   .mul a b (a.table.mul domains positive b.table) (a.support ∪ b.support)
 
-private def eliminate (positive : ∀ v, 0 < domains v) {body : EliminationPlan n m}
+def eliminate (positive : ∀ v, 0 < domains v) {body : EliminationPlan n m}
     (v : Fin n) (child : Cache domains m body) : Cache domains m (.sumOut v body) :=
   .sumOut v child (child.table.sumOut domains positive v) child.support
 
@@ -273,7 +278,7 @@ theorem table_exact (runtime : Runtime positive scopes order) :
         (List.ofFn (fun i : Fin m => runtime.factors[i])) order) := by
   rw [table, Retained.table_exact, evaluate_compile positive _ scopes runtime.scopes_match]
 
-private theorem vector_set_eq_update (factors : Vector (Table domains) m)
+theorem vector_set_eq_update (factors : Vector (Table domains) m)
     (slot : Fin m) (replacement : Table domains) :
     (fun i : Fin m => (factors.set slot.val replacement slot.isLt)[i]) =
       Function.update (fun i : Fin m => factors[i]) slot replacement := by

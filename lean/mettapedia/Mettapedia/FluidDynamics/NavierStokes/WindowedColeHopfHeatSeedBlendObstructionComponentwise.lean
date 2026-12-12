@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedBlendObstructionBridge
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedBlendObstructionBridge
 
 /-!
 # Seed-Blend Componentwise Bridge Obstructions
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedBlendObstru
 Componentwise-bound transfers of the seed-blend top-down bridge laws and
 no-bridge corollaries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

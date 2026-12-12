@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Uniform.ApartChannelsControls
-import Mettapedia.GSLT.Compilation.Hosting.DemandRunCollapse
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.ApartChannelsControls
+public import Mettapedia.GSLT.Compilation.Hosting.DemandRunCollapse
 
 /-!
 # The demand run of the ρ-calculus, measured on three processes
@@ -22,6 +24,9 @@ that presentation, with the compiler's own output.
   equal by `QuoteDrop`. No store is at the rows of both, so the hosting does not absorb the equation, and from the
   image of the first a store at the row of the second costs at least eight firings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

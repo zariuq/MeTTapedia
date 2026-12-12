@@ -1,6 +1,6 @@
 Module MicromathKernel {
   Theory Inference() {
-    Types { MmSymbol; MmClaim; MmStore; MmCommand; }
+    Types { MmSymbol; MmClaim; MmStore; MmCommand; MmWorld; MmConfig; }
     Terms {
       X . |- "X" : MmSymbol;
       Y . |- "Y" : MmSymbol;
@@ -9,11 +9,24 @@ Module MicromathKernel {
       Store . claims:HashSet(MmClaim)
         |- "{" claims.*sep(",") "}" : MmStore;
       AdmitProj1 . a:MmSymbol, b:MmSymbol, store:MmStore
-        |- "proj1" a b store : MmCommand;
+        |- "proj1" a b store : MmStore;
       AdmitProj2 . a:MmSymbol, b:MmSymbol, store:MmStore
-        |- "proj2" a b store : MmCommand;
+        |- "proj2" a b store : MmStore;
       AdmitRefl . a:MmSymbol, store:MmStore
-        |- "refl" a store : MmCommand;
+        |- "refl" a store : MmStore;
+      World0 . |- "world0" : MmWorld;
+      WorldOpaque . w:MmWorld, s:MmSymbol
+        |- "opaque" w s : MmWorld;
+      WorldDefine . w:MmWorld, s:MmSymbol, f:MmSymbol, x:MmSymbol, y:MmSymbol
+        |- "defined" w s f x y : MmWorld;
+      Config . w:MmWorld, store:MmStore
+        |- "config" w store : MmConfig;
+      AdmitOpaque . w:MmWorld, store:MmStore
+        |- "admit-opaque" w store : MmConfig;
+      AdmitDefine . f:MmSymbol, x:MmSymbol, y:MmSymbol, w:MmWorld, store:MmStore
+        |- "admit-define" f x y w store : MmConfig;
+      AdmitDefineAs . s:MmSymbol, f:MmSymbol, x:MmSymbol, y:MmSymbol, w:MmWorld, store:MmStore
+        |- "admit-define-as" s f x y w store : MmConfig;
     }
     Rewrites {
       Proj1Rule : (AdmitProj1 a b (Store #{...rest}))
@@ -36,6 +49,27 @@ Module MicromathKernel {
         "collection-member"(claims, (EQ w1 w a b)),
         "collection-member"(claims, (EQ x1 t u1 w1)) |-
         (Store #{...claims}) ~> (Store #{(EQ x1 x a b), ...claims});
+      OpaqueRule . w:MmWorld, s:MmSymbol, claims:HashSet(MmClaim) |
+        "FreshSymbol"(w, s) |-
+        (AdmitOpaque w (Store #{...claims}))
+        ~> (Config (WorldOpaque w s) (Store #{...claims}));
+      DefineRule . f:MmSymbol, x:MmSymbol, y:MmSymbol, w:MmWorld, s:MmSymbol, claims:HashSet(MmClaim) |
+        "InScope"(w, f),
+        "InScope"(w, x),
+        "InScope"(w, y),
+        "FreshSymbol"(w, s) |-
+        (AdmitDefine f x y w (Store #{...claims}))
+        ~> (Config (WorldDefine w s f x y) (Store #{(EQ s f x y), ...claims}));
+      DefineAsRule . s:MmSymbol, f:MmSymbol, x:MmSymbol, y:MmSymbol, w:MmWorld, claims:HashSet(MmClaim) |
+        "InScope"(w, f),
+        "InScope"(w, x),
+        "InScope"(w, y),
+        "FreshSymbol"(w, s) |-
+        (AdmitDefineAs s f x y w (Store #{...claims}))
+        ~> (Config (WorldDefine w s f x y) (Store #{(EQ s f x y), ...claims}));
+      ConfigStep . w:MmWorld, st:MmStore, st2:MmStore |
+        st ~> st2 |-
+        (Config w st) ~> (Config w st2);
     }
   }
   theory Inference()

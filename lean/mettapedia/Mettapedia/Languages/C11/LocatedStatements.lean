@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.LocatedExpressionData
+module
+
+public import Mettapedia.Languages.C11.LocatedExpressionData
 
 /-!
 # Located C11 statement control and complete expression continuations
@@ -13,6 +15,9 @@ The memory is the established byte/catalog model. Declarations, automatic
 object lifetimes, function calls and nonlocal labels require further control
 and ownership components; a declaration-free block supplies no cleanup action.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

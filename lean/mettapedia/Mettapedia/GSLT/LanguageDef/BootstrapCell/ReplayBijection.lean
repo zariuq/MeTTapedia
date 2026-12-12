@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.BootstrapCell.Replay
-import Mathlib.Logic.Equiv.Basic
+module
+
+public import Mettapedia.GSLT.LanguageDef.BootstrapCell.Replay
+public import Mathlib.Logic.Equiv.Basic
 
 /-!
 # Accepted raw certificates are in bijection with derivations
@@ -20,6 +22,8 @@ The inverse is given here by unique existence.  A computed inverse, by
 recursion over the certificate, is `reconstruct` in
 `Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.MILNativeMaterialization`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

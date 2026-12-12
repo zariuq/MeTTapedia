@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.CoreExecution
-import Mettapedia.Languages.MeTTa.PeTTa.BoundCallControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.CoreExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.BoundCallControls
 
 /-! Positive and negative boundaries for conservative captured-call transport.
 The authored program is the pinned fixture, except for the explicitly separate
 control-word example. These controls do not equate distinct dialects. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

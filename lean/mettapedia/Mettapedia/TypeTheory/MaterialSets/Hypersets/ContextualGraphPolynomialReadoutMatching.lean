@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphPolynomialReadoutChildren
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphPolynomialReadoutChildren
 
 /-!
 # Full-future matching of constructed polynomial observations
@@ -9,6 +11,9 @@ builds the relation on every pairing node and embedded body, then
 coiterates the complete future graph matcher. Branch replies retain
 their receipts and successor relation; no state readout is supplied.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

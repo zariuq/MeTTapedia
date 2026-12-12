@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Kernel.ProofChecking
+module
+
+public import Mettapedia.Languages.MM0.Kernel.ProofChecking
 
 /-!
 # The theorem-table dependencies of a submitted MM0 witness
@@ -14,6 +16,8 @@ may name an axiom or a previously admitted theorem; its transitive theory
 justification is a separate admission obligation. These results isolate the
 policy needed before source-theory reflection can be considered.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

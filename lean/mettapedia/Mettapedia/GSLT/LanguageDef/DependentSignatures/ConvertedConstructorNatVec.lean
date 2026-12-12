@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.ConvertedConstructorPlaces
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorConversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.DeclarationRewriting
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.ConvertedConstructorPlaces
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorConversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.DeclarationRewriting
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-! # Rewriting the length of a vector constructor
 
@@ -8,6 +12,9 @@ The authored AddZero row steps forward. Its interpreted natural recursor
 also has a selected zero computation rule, which supplies the separate
 conversion used to keep the original displayed vector length.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

@@ -1,9 +1,14 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEquationalOnTheStep
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEquationalReplacement
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEquationalOnTheStep
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaEquationalReplacement
 
 /-! A nonlinear request enters from the written atom, and both selected
 copies reach the ordinary ordered return. The absent-equation control
 still enters an empty frontier rather than obtaining a spurious match. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -18,22 +23,22 @@ open PeTTaEquationalOnTheStep (Request Shows source theory)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Machines (exists_reads)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Schematic (SState)
 
-private def a : Atom := .symbol "A"
-private def b : Atom := .symbol "B"
-private def ok : Atom := .symbol "OK"
-private def pendingCall : Atom := .expression [.symbol "same", a, b]
+def a : Atom := .symbol "A"
+def b : Atom := .symbol "B"
+def ok : Atom := .symbol "OK"
+def pendingCall : Atom := .expression [.symbol "same", a, b]
 private def representative : Atom := .expression [.symbol "same", a, a]
-private def fn : Atom := (Content.definition (.expression [.symbol "same", .var "x", .var "x"]) ok).syntax
-private def writtenEq : Atom := (Content.equation .rightward a b []).syntax
+def fn : Atom := (Content.definition (.expression [.symbol "same", .var "x", .var "x"]) ok).syntax
+def writtenEq : Atom := (Content.equation .rightward a b []).syntax
 
-private def initial : Snapshot :=
+def initial : Snapshot :=
   { core := [fn, writtenEq, fn], spaces := [], cells := [],
     control := .returned [], frames := [], input := [.symbol "keep-input"], output := [.symbol "keep-output"] }
 
-private def requestOf (initial : Snapshot) : Request :=
+def requestOf (initial : Snapshot) : Request :=
   ⟨initial.decode.state, pendingCall, initial.frames, initial.input, initial.output⟩
 
-private def selected : List Eval.Control :=
+def selected : List Eval.Control :=
   Eval.clauses (PeTTaExecution.programAt initial.core) "same" [a, a]
 
 private theorem licensed :
@@ -51,8 +56,8 @@ private theorem visible (initial : Snapshot) : ∃ start : SState Nat, Shows (.r
   obtain ⟨start, read⟩ := exists_reads {PeTTaEquationalOnTheStep.encode (.ready (requestOf initial)) initial.cellNames}
   exact ⟨start, initial.cellNames, initial.decode_empty_tail, initial.decode_cell_support, read⟩
 
-private def entered : Snapshot := {initial with control := .sequence selected []}
-private def finished : Snapshot := LiveRegistry.nativeAdvance 24 entered
+def entered : Snapshot := {initial with control := .sequence selected []}
+def finished : Snapshot := LiveRegistry.nativeAdvance 24 entered
 
 theorem raw_alias_returns_both_occurrences :
     ∃ start final, Shows (.ready (requestOf initial)) start ∧
@@ -93,8 +98,8 @@ theorem aliased_call_reports_two_on_transform :
   exact (petta_equational_reports_iff shown .count (2 : Nat)).mp
     ⟨trace, returned, congrArg List.length ordered⟩
 
-private def diagnostics : Atom := .symbol "diagnostics"
-private def live : Snapshot := {initial with core := initial.core ++ [diagnostics]}
+def diagnostics : Atom := .symbol "diagnostics"
+def live : Snapshot := {initial with core := initial.core ++ [diagnostics]}
 
 theorem aliased_call_reuses_older_snapshot :
     ∃ mark : SState Nat, Shows (.ready (requestOf live)) mark ∧
@@ -131,7 +136,7 @@ theorem aliased_call_reuses_older_snapshot :
     (PeTTaEquationalReplacement.protected_reports_on_transform _ shown guarded .count (2 : Nat)).mp
       ⟨trace, returned, congrArg List.length ordered⟩⟩
 
-private def edited : Snapshot := {initial with core := [fn, fn]}
+def edited : Snapshot := {initial with core := [fn, fn]}
 
 private theorem no_generator (lhs rhs : Atom) : ¬ AtomEquations.Generator edited.core lhs rhs := by
   rintro ⟨preference, opposite, others, member, _⟩

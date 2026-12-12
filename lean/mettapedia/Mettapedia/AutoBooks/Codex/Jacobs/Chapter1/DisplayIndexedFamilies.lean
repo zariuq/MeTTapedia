@@ -1,5 +1,9 @@
-import Mathlib.Data.Set.Basic
-import Mathlib.Logic.Equiv.Basic
+module
+
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Logic.Equiv.Basic
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.Jacobs.Chapter1
 

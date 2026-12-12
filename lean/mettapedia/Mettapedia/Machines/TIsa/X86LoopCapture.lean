@@ -1,6 +1,10 @@
-import Mettapedia.Machines.TIsa.X86LoopBottomLatch
-import Mettapedia.Machines.TIsa.X86LoopHeader
-import Mettapedia.Machines.TIsa.X86LoadCapture
+module
+
+public import Mettapedia.Machines.TIsa.X86LoopBottomLatch
+public import Mettapedia.Machines.TIsa.X86LoopHeader
+public import Mettapedia.Machines.TIsa.X86LoadCapture
+
+@[expose] public section
 
 /-!
 # Actual ordinary-flat loop control joined to native and resource semantics
@@ -404,3 +408,5 @@ theorem latch_realizes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandle
   exact Control.counter_increment_no_wrap (before (.inr 6)) (before (.inr 5)) less
 
 end Mettapedia.Machines.TIsa.X86LoopCapture
+
+end

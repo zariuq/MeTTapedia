@@ -1,7 +1,13 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeAuthoredAdmissionData
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessCompiler
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeAuthoredAdmissionData
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessCompiler
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormationAbstraction
 
 /-! # Fresh terms of the authored emitter are covered by its returned source operand -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeAuthoredAdmission
 open Mettapedia.Languages.OpenTheory HOLNativeTermGraph HOLNativeCompleteness HOLNativeDemandFormation Compiler
 open private concat insertion cap_lambda typeSameTerms from Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormationAbstraction

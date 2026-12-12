@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
-import Mettapedia.Machines.HEProducerCompletion
-import Mettapedia.Machines.Cursor.OwnedLifecycle
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LibTransform
+public import Mettapedia.Machines.HEProducerCompletion
+public import Mettapedia.Machines.Cursor.OwnedLifecycle
 
 /-!
 # Dialect observations of first-answer demand
@@ -15,6 +17,8 @@ HE's error-valued frontier and PeTTa's raised-fault continuation are kept separa
 No theorem moves HE operand evaluation or preferred-success completion across
 a first-demand boundary. Storage cancellation uses the existing owned lifecycle.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

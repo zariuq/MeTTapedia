@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.WMCalculusNativeBindingSpace
-import Mathlib.Algebra.BigOperators.Finsupp.Basic
+module
+
+public import Mettapedia.PLN.WorldModel.WMCalculusNativeBindingSpace
+public import Mathlib.Algebra.BigOperators.Finsupp.Basic
 
 /-!
 # Finite-support binding spaces
@@ -13,6 +15,9 @@ is a world-model reading without an external candidate-list parameter.
 This certifies the abstract finite-support implementation, not the candidate
 index or scoping rules of a particular MeTTa runtime.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

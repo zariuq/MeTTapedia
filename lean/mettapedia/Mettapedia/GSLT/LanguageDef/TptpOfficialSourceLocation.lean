@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TptpOfficialAbstractSyntax
-import Std.Data.String.ToInt
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpOfficialAbstractSyntax
+public import Std.Data.String.ToInt
 
 /-!
 # Source-location refinement for official TPTP abstract syntax
@@ -11,6 +13,9 @@ input.  The statements use the generated constructor names directly, so an
 arity or constructor change must update this refinement boundary.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option maxRecDepth 10000
 
@@ -20,8 +25,8 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef.CarrierWellSorted
 open Mettapedia.GSLT.LanguageDef.WellSorted
 
-private def a (name : String) (arguments : List Pattern := []) : Pattern :=
-  .apply name arguments
+local notation "a" =>
+  (fun (name : String) (arguments : optParam (List Pattern) []) => Pattern.apply name arguments)
 
 def symbolicInputContext : WellSorted.FreeTypeContext := fun name =>
   if name = "formula" then
@@ -86,7 +91,7 @@ private theorem symbolicSpanTyped :
       rw [TptpOfficialAbstractSyntax.sourceSpanRule_shape]
       simp [WellSorted.UsesBareCollection])
     argumentsTyped
-  simpa [TptpOfficialAbstractSyntax.sourceSpanRule_shape, a] using typed
+  simpa [TptpOfficialAbstractSyntax.sourceSpanRule_shape] using typed
 
 theorem symbolic_located_input_has_type :
     CarrierWellSorted.HasType TptpOfficialAbstractSyntax.language
@@ -110,7 +115,7 @@ theorem symbolic_located_input_has_type :
       simp [WellSorted.UsesBareCollection])
     argumentsTyped
   simpa [TptpOfficialAbstractSyntax.annotatedInputRule_shape,
-    symbolicLocatedInput, a] using typed
+    symbolicLocatedInput] using typed
 
 theorem symbolic_located_input_is_admitted :
     CarrierWellSorted.checkHasType TptpOfficialAbstractSyntax.language
@@ -141,7 +146,7 @@ theorem symbolic_located_include_has_type :
       simp [WellSorted.UsesBareCollection])
     argumentsTyped
   simpa [TptpOfficialAbstractSyntax.includeInputRule_shape,
-    symbolicLocatedInclude, a] using typed
+    symbolicLocatedInclude] using typed
 
 theorem symbolic_located_include_is_admitted :
     CarrierWellSorted.checkHasType TptpOfficialAbstractSyntax.language

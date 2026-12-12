@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MatchingCursor
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2ResumableExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MatchingCursor
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2ResumableExecution
 
 /-!
 # Resumable matching and atomic MM2 batch publication
@@ -16,6 +18,9 @@ workspace. Sink finalization remains a finite whole-batch operation here.
 Foreign source/sink effects and output-local binder extensions are separate
 contracts. No equality with an arbitrary Rust or C execution is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

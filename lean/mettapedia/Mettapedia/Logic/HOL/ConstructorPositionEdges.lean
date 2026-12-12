@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ConstructorPositionPrograms
+module
+
+public import Mettapedia.Logic.HOL.ConstructorPositionPrograms
 
 /-!
 # Root-index checks for data-dependent positions
@@ -8,6 +10,8 @@ predicate. Constructor data and payload agreement are retained. The curried
 programs preserve the original parameter context and expose activity, child
 index and edge checks without imposing a constant recursive arity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.IndexedConstructorGuards.PositionPrograms

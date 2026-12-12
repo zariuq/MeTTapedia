@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.StochasticInference.Finite
-import Mettapedia.PLN.WorldModel.EvidenceSpaces
+module
+
+public import Mettapedia.ProbabilityTheory.StochasticInference.Finite
+public import Mettapedia.PLN.WorldModel.EvidenceSpaces
 
 /-!
 # E-step statistics from exact stochastic inference
@@ -8,6 +10,9 @@ A Bernoulli row contributes a positive or negative occurrence only in
 worlds where its context is active. Each count is an expectation in the
 same posterior. It can be used to fit a parameter for this snapshot.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

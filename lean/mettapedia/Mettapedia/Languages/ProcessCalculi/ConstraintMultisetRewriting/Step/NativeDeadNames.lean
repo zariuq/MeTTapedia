@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeResidual
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeResidual
 
 /-!
 # Native states up to dead names: inclusions, and live firings carried along them
@@ -39,6 +41,8 @@ A live firing is carried by carrying its rule, outputs and query patterns (`Incl
   (`ContextualGuardMatching.Extension.liftModel`), so a solution of the smaller state's information
   never needs a term for a dead name.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

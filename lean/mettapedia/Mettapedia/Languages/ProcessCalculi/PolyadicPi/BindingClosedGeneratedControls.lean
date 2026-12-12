@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedGeneratedOperations
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationNormalization
-import Mathlib.CategoryTheory.Monoidal.Closed.Types
-import Mathlib.CategoryTheory.Limits.Types.Limits
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedGeneratedOperations
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretationNormalization
+public import Mathlib.CategoryTheory.Monoidal.Closed.Types
+public import Mathlib.CategoryTheory.Limits.Types.Limits
 
 /-!
 # All-arity function and independent equation-admission controls
@@ -16,6 +18,9 @@ Ordered process trees reject the actual structural commutativity schema.
 They therefore test constructor reconstruction without masquerading as a
 model of the generated pi equation guest.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

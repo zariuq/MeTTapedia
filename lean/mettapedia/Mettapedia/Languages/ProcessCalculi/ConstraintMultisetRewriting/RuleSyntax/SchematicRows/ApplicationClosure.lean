@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationCompleteness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ApplicationCompleteness
 
 /-!
 # Actual application closure equals DTL derivability
@@ -8,6 +10,9 @@ the entry interpretation. This is not a terminal-state, chronological or
 multiplicity observer. Derivation completeness constructs the run; run
 soundness and source-interface transport prove the converse.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompiler
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLNativeGenericProofCompiler
 
 /-!
 # Typing correctness of the generic HOL proof compiler
@@ -8,6 +10,9 @@ once, independently of any particular source signature or native proof
 implementation, that every successful compilation is typed at the proof
 family indexed by the represented source conclusion.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

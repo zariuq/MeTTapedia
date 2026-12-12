@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventMultiplicity
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventMultiplicity
 
 /-!
 # Exact event realization and transfer of the parallel congruence
@@ -8,6 +10,8 @@ commute, and the event map is a bijection. Surjectivity excludes hidden target
 events. Such a realization transports event bisimilarity, including the
 independent asynchronous congruence, to an implementing system.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

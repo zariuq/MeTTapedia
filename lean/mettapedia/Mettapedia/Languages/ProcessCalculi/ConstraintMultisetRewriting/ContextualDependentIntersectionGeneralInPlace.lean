@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralOlder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentInPlaceRounds
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralOlder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentInPlaceRounds
 
 /-!
 # General intersection in place, below later declarations that mention the metavariable
@@ -21,6 +23,9 @@ pruning answer.
 The **in-place round** is the older round, and when that round is stuck, the in-place general intersection at every
 depth below the newest declaration (`inPlaceRound`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

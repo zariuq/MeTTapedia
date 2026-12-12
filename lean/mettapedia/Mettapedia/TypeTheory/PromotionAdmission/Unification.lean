@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.PromotionAdmission.Terms
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Prod.Lex
+module
+
+public import Mettapedia.TypeTheory.PromotionAdmission.Terms
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Prod.Lex
 
 /-!
 # Unification at a fuel, with three honest answers
@@ -23,6 +25,8 @@ The definition is structural in the fuel, so the kernel evaluates it on concrete
 Positive example: `add x zero` and `add y zero` unify. Negative examples: `add x zero` and
 `add zero (succ y)` clash; `x` and `succ x` fail the occurs check.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

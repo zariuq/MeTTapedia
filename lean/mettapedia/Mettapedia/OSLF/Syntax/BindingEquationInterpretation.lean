@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.SemanticSchemaNaturality
-import Mettapedia.OSLF.Syntax.BindingContextualEquationInterpretation
-import Mettapedia.OSLF.Syntax.EquationalQuotient
+module
+
+public import Mettapedia.OSLF.Syntax.SemanticSchemaNaturality
+public import Mettapedia.OSLF.Syntax.BindingContextualEquationInterpretation
+public import Mettapedia.OSLF.Syntax.EquationalQuotient
 
 /-!
 # Interpreting authored binding equation schemas
@@ -10,6 +12,8 @@ separate declared dependencies, captured ambient values and ordinary schema
 variables. The argument fold retains every operator's binder context.
 Dependency-only satisfaction remains a separately named condition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

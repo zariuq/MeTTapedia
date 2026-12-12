@@ -1,10 +1,14 @@
-import Mathlib.Data.Nat.Basic
-import Mathlib.Tactic.Linarith
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mathlib.Data.Nat.Basic
+public import Mathlib.Tactic.Linarith
+public import Lean.Elab.Tactic.Omega
 
 /-! Nonnegative division by doubling the positive divisor and recovering
 one quotient bit on return. Correctness uses quotient/remainder uniqueness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

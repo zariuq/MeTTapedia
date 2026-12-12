@@ -1,12 +1,16 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SouffleDatalogPrintedExecution
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogCapturedInputTyping
-import Mettapedia.Languages.Datalog.SpaceOutput
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SouffleDatalogPrintedExecution
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogCapturedInputTyping
+public import Mettapedia.Languages.Datalog.SpaceOutput
 
 /-! Ordinary selected source, captured host inputs, retained execution and
 declared output observations compose. Input typing follows from successful
 capture. The isolated observation is a fact set; publication retains the
 destination's existing occurrences. Native Space lifetime/effect adapters
 remain implementation boundaries of these value-level laws. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

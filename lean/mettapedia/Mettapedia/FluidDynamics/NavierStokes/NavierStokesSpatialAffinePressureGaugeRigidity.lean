@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeFixedPressureExactClassification
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesPressureGaugeRigidity
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeFixedPressureExactClassification
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesPressureGaugeRigidity
 
 /-!
 # Spatial-Affine Pressure Gauge Rigidity
@@ -13,6 +15,8 @@ finite-time and exact global-output surfaces for a fixed velocity depend only on
 the spatial affine coefficient `c`.  The time-only scalar term `π` and the idle
 Schwartz profile `q` are pure gauge.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

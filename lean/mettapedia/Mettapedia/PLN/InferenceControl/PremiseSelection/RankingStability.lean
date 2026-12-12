@@ -1,8 +1,10 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mettapedia.PLN.InferenceControl.PremiseSelection.Optimality
-import Mettapedia.PLN.InferenceControl.PremiseSelection.PUCalibration
+module
+
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.Optimality
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.PUCalibration
 
 /-!
 # Ranking Stability Under Bounded Perturbations
@@ -17,6 +19,8 @@ then pairwise order is preserved.
 
 We also provide a Bayes-ranking transfer theorem under tie-equivariant perturbations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.InferenceControl.PremiseSelection.Optimality
 

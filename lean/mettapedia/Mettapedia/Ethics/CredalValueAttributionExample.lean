@@ -1,4 +1,6 @@
-import Mettapedia.Ethics.CredalValueAttributionCaseTable
+module
+
+public import Mettapedia.Ethics.CredalValueAttributionCaseTable
 
 /-!
 # Credal Value Attribution from Cases
@@ -16,6 +18,8 @@ The resulting example shows both a stable attribution and a genuinely ambiguous
 one, giving the first ethics-facing target for uncertainty-native concept
 formation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Ethics
 

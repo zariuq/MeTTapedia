@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.FiniteModelContextual
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
+module
+
+public import Mettapedia.OSLF.Framework.FiniteModelContextual
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
 
 /-!
 # Certificates that respect a language's equations
@@ -23,6 +25,9 @@ equations keeps the value at every environment (`derived_eval_eq`, `authored_eva
 passes the checks respects the equations (`respectsEquations_of_equationsValid`). This covers the
 ρ-calculus: a bag with a flattening algebra and unit, and the authored `@(*N) = N`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -189,7 +194,7 @@ theorem premiseValid_extends {relEnv : RelationEnv} {language : LanguageDef} {si
     | forAll _ _ _ =>
       rw [(Mettapedia.OSLF.MeTTaIL.Engine.mem_forAllStep_iff.mp member).1]
       exact fun _ _ found => found
-  | step _ _ _ merged => exact fun _ _ found => mergeBindings_subsumed_left merged found
+  | step _ _ _ _ merged => exact fun _ _ found => mergeBindings_subsumed_left merged found
   | forAll _ _ => exact fun _ _ found => found
 
 /-- **Premises only add bindings.** -/

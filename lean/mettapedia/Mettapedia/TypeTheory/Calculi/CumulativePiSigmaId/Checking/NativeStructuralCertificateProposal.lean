@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeJudgmentReplay
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeJudgmentReplay
 
 /-!
 # Finite structural certificate proposals for native declarations
@@ -12,6 +14,9 @@ a refutation of typing, and success alone is not an admission judgment.
 Its consumers construct fixed open-schema certificates and independently check
 them, rather than selecting certificates from propositional existence proofs.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

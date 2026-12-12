@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.EngineCoded.Matching
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
-import Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.EngineCoded.Matching
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
 
 /-!
 # Rule application computed on codes
@@ -13,6 +15,9 @@ computable on codes. Without reflective data a rule matches by the structural
 matcher and substitutes scope-correctly, so matching a rule and building its
 reduct are computable on codes too.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

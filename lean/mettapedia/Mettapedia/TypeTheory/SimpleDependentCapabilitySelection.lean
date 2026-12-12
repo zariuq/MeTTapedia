@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.SimpleDependentInstitutionBridge
+module
+
+public import Mettapedia.TypeTheory.SimpleDependentInstitutionBridge
 
 /-!
 # Weakest sufficient simple/dependent family semantics
@@ -16,6 +18,9 @@ used by that comparison.  In particular, it neither postulates a decision
 procedure for essential-image membership nor chooses identity, universe, or
 extensionality principles.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedSchemasSemantics
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBindingClosedSchemasSemantics
 
 /-!
 # Complete application beneath a schema reference binder
@@ -7,6 +9,9 @@ The curried reference-body application is compared with the independently
 formed continuation operation. Precomposition by the actual unit insertion
 and naturality of currying preserve every supplied metavariable function.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

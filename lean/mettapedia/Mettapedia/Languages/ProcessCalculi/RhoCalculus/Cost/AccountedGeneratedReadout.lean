@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeSourceReification
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedCommitments
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedImageReadback
-import Mettapedia.GSLT.LanguageDef.Cost.FreeAccountBindingAdjunction
-import Mettapedia.GSLT.LanguageDef.Cost.AtomicSignatureInterpretation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeSourceReification
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedCommitments
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationGeneratedImageReadback
+public import Mettapedia.GSLT.LanguageDef.Cost.FreeAccountBindingAdjunction
+public import Mettapedia.GSLT.LanguageDef.Cost.AtomicSignatureInterpretation
 
 /-!
 # Source-indexed accounted readout of actual generated code
@@ -18,6 +20,9 @@ Ordinary clone substitution is retained before the separately selected
 reflective computation; process drop/quote computation is not added as an
 equation of the name-only reflective quotient.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

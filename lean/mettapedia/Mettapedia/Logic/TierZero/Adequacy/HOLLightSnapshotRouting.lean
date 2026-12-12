@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotActivation
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightSnapshotActivation
 
 /-!
 # Earned routing for the actual data-resident source catalog
@@ -9,6 +11,9 @@ that invariant; it does not recheck declaration histories or assume source
 rule soundness. Its activation is exactly the original local activation,
 wrapped with the private snapshot read and its public request envelope.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

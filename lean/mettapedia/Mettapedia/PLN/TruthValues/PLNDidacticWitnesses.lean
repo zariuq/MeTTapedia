@@ -1,5 +1,7 @@
-import Mettapedia.PLN.TruthValues.PLNConfidenceWeightRevision
-import Mettapedia.PLN.TruthValues.PLNAmplitudePhase
+module
+
+public import Mettapedia.PLN.TruthValues.PLNConfidenceWeightRevision
+public import Mettapedia.PLN.TruthValues.PLNAmplitudePhase
 
 /-!
 # Didactic Witnesses for PLN Truth-Value Degrees of Freedom
@@ -9,6 +11,8 @@ discussion of strength, confidence charts, information geometry, and
 amplitude/phase.  The core theory lives in the imported modules; this file
 proves the exact numbers used by the examples.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PLNDidacticWitnesses
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.GeneralFiniteCursorWork
+module
+
+public import Mettapedia.OSLF.Framework.GeneralFiniteCursorWork
 
 /-!
 # Uniqueness of actual finite scheduler work
@@ -8,6 +10,9 @@ that task's actual transition. Independent tree witnesses therefore have
 identical work and readouts. Proof-only residual witnesses do not introduce
 an execution policy or a chosen completion bound.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

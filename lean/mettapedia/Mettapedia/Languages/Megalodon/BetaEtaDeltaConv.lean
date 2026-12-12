@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Megalodon.RuleModuleLazyConvComplete
-import Mettapedia.Languages.Megalodon.KernelExactAdmission
+module
+
+public import Mettapedia.Languages.Megalodon.RuleModuleLazyConvComplete
+public import Mettapedia.Languages.Megalodon.KernelExactAdmission
 
 /-!
 # Plain-Function βηδ-Conversion for Megalodon (`BetaEtaDeltaConv`)
@@ -36,6 +38,9 @@ function `defs : Name → Option ETm` (and its `Tm`-level companion `TmBetaEtaDe
      (plus convenience corollaries for `TmInferEnv` + `tmProt` and `TmIsPropEnv` + `tmProt`).
 5. **Positive & Negative Controls + Strict Axiom Audit** (`[propext, Classical.choice, Quot.sound]`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1463,14 +1468,14 @@ theorem betaEtaDeltaConv_iff_normEq_genProp
 
 section Controls
 
-private def nmP : Name := .o .nil
-private def nmQ : Name := .i .nil
-private def nmId : Name := .o (.o .nil)
-private def nmEtaId : Name := .i (.o .nil)
+def nmP : Name := .o .nil
+def nmQ : Name := .i .nil
+def nmId : Name := .o (.o .nil)
+def nmEtaId : Name := .i (.o .nil)
 
 /-- Plain function `Name → Option ETm` with two chained definitions:
 `nmId ↦ λx. x` and `nmEtaId ↦ λf. λx. nmId (f x)`. -/
-private def plainDefs : Name → Option ETm
+def plainDefs : Name → Option ETm
   | .o (.o .nil) => some (.lam (.db 0))
   | .i (.o .nil) => some (.lam (.lam (.app (ETm.named nmId) (.app (.db 1) (.db 0)))))
   | _ => none

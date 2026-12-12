@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SignatureGluing
-import Mettapedia.GSLT.Dedukti.Interpretation
-import Mettapedia.GSLT.Dedukti.TypingSubstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.SignatureGluing
+public import Mettapedia.GSLT.Dedukti.Interpretation
+public import Mettapedia.GSLT.Dedukti.TypingSubstitution
 
 /-!
 # Closed-term interpretations of module constant inventories
@@ -20,6 +22,8 @@ arguments, so joining a module does not silently restrict substitutions to a
 component's source signature. Complete source coverage is handled by the
 existing interpretation's `of_fragments` lemmas.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

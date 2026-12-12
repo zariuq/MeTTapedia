@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Metamath.InferenceGeneratedProvesExecution
+module
+
+public import Mettapedia.Languages.Metamath.InferenceGeneratedProvesExecution
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

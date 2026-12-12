@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualEnumerationCovers
+module
+
+public import Mettapedia.TypeTheory.ContextualEnumerationCovers
 
 /-!
 # A constructed universe of coherent small future families
@@ -14,6 +16,9 @@ pointwise existence of small fibres are distinct inputs; neither is used
 to select a coherent decoded family here. No native foundation or
 unrestricted realignment law is installed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

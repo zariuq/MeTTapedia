@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCertificate
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSubstitution
-import Mettapedia.TypeTheory.BubbleReindexing
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCertificate
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSubstitution
+public import Mettapedia.TypeTheory.BubbleReindexing
 
 /-!
 # Conversion trees elaborated into the maintained structural certificates
@@ -14,6 +16,8 @@ The substitution law compares full finite codes, including cited rules and
 their arguments. It does not infer typing, interpretation or normalization
 from a bare code.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

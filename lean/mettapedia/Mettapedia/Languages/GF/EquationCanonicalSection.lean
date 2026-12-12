@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CanonicalSection
-import Mettapedia.Languages.GF.OSLFBridge_handcrafted
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.GSLT.LanguageDef.CanonicalSection
+public import Mettapedia.Languages.GF.OSLFBridge_handcrafted
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # Canonical representatives for the GF equation theory
@@ -15,6 +17,9 @@ the equation relation generated from the `LanguageDef`; it is used by
 equation-invariant evidence observations without introducing a second GF
 semantics.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.EquationCanonicalSection
 

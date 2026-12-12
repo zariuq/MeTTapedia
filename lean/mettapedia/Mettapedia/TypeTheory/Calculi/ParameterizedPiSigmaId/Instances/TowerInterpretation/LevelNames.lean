@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerLevelSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerLevelSubstitution
 
 /-!
 # Level names: the levels as terms
@@ -44,6 +46,8 @@ Negative examples: the name of a level is not a name below that level
 Scope: the rules of the heads and their annotated package without declarations. Functions on
 the level names are in `LevelFamilies`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

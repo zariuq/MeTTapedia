@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEnabledRowOrigin
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedInputQueries
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEnabledRowOrigin
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedInputQueries
 
 /-! Every actual selected O0 row has dependency-free captures, derived
 from its compiler origin and the real inferred binding specification.
 No row-specific binding certificate is assumed by this source entry.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

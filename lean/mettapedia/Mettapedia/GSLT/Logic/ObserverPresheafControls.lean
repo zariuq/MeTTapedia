@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Logic.ObserverPresheaf
-import Mettapedia.GSLT.Logic.SaturatedRelativeBisimilarityControls
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Logic.ObserverPresheaf
+public import Mettapedia.GSLT.Logic.SaturatedRelativeBisimilarityControls
 
 /-!
 # Controls for the observer presheaf
@@ -31,6 +33,8 @@ import Mettapedia.GSLT.Logic.SaturatedRelativeBisimilarityControls
   - Two observers reading independent coordinates amalgamate and their join is
     separated (`amalgamates`, `separated_join`), so both gluing conditions hold.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

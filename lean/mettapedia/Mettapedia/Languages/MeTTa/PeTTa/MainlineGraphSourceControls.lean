@@ -1,6 +1,60 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSource
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphReduceControls
-import Mettapedia.Machines.OrderedProtocol.PredicateScope
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSource
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphReduceControls
+public import Mettapedia.Machines.OrderedProtocol.PredicateScope
+
+public meta import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSource
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphReduceControls
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphReduceControls
+public meta import Mettapedia.Machines.OrderedProtocol.PredicateScope
+import all Mettapedia.Machines.OrderedProtocol.PredicateScope
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphReduce
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineReachedLength
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphData
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineLiveApplication
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenApplication
+import all Mettapedia.Logic.LP.RuntimeQuery
+import all Mettapedia.Logic.Prolog.ClauseReflection
+import all Mettapedia.Logic.Prolog.ReachedQuery
+import all Mettapedia.Logic.Prolog.RuntimeControl
+import all Mettapedia.Logic.Prolog.SourceRuntime
+import all Mettapedia.Logic.Prolog.SourceSignature
+import all Mettapedia.Logic.ConstraintTypes.TraceEnumeration
+import all Mettapedia.Logic.LP.RuntimeDatabase
+import all Mettapedia.Logic.LP.RuntimeListAppend
+import all Mettapedia.Logic.LP.RuntimeListCompletion
+import all Mettapedia.Logic.LP.RuntimeMaterializeSoundness
+import all Mettapedia.Logic.LP.RuntimeTermAcyclic
+import all Mettapedia.Logic.Prolog.ReaderLexer
+import all Mettapedia.Logic.Prolog.ReaderNumber
+import all Mettapedia.Logic.Prolog.ReaderSource
+import all Mettapedia.Logic.Prolog.RuntimeClauseDecode
+import all Mettapedia.Logic.Prolog.SourceTermOrder
+import all Mettapedia.Logic.Prolog.Syntax
+import all Mettapedia.Machines.OrderedProtocol.Offers
+@[expose] public section
 
 /-! Source predicates reached through the graph reducer, with no operand readback. -/
 
@@ -73,7 +127,7 @@ def collect (fuel : Nat) (entered : Invocation Sigma) (session : Session Sigma)
     (fun fault cursor => ⟨.fault (if fault.isRaise then .languageRaise else .runtimeFault), cursor⟩)
     (fun _ cursor => ⟨.fault .window, cursor⟩) (.active session)
 
-def sourceWorld (program : SourceSignature.Program) (graph : Memory Sigma.scoped) : World Sigma :=
+@[expose] def sourceWorld (program : SourceSignature.Program) (graph : Memory Sigma.scoped) : World Sigma :=
   ⟨Database.ofProgram program, graph, 1, []⟩
 
 def execute (program : SourceSignature.Program) (request : Application Sigma) (consumer : Consumer := passive)
@@ -265,3 +319,5 @@ theorem a_control_goal_is_not_its_ordinary_predicate_word :
   simp
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSourceControls
+
+end

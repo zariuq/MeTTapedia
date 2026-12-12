@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.ObservedGradedFamilyDescent
-import Mettapedia.GSLT.Logic.ObservedMaterialization
+module
+
+public import Mettapedia.GSLT.Logic.ObservedGradedFamilyDescent
+public import Mettapedia.GSLT.Logic.ObservedMaterialization
 
 /-!
 # Actual reduction occurrences with decreasing observation depth
@@ -15,6 +17,8 @@ predicates on the observed depth states. Predecessor box still requires
 its separate target-lifting law; occurrence-sensitive consumers require the
 stronger occurrence laws. None is inferred from finite future agreement.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

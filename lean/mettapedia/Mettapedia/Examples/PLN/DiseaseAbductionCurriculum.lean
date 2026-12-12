@@ -1,5 +1,7 @@
-import Mathlib.Tactic
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNAlgorithmicAbductionBridge
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNAlgorithmicAbductionBridge
 
 /-!
 # Disease abduction curriculum example
@@ -8,6 +10,8 @@ This file gives a small diagnostic-abduction example over the existing
 algorithmic-prior abduction bridge.  A symptom score is just the imported
 `priorWeightedPoint`: hypothesis prior times symptom likelihood.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Examples.PLN.DiseaseAbductionCurriculum
 

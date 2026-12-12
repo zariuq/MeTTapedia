@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.WaltersZantemaDA
+module
 
+public import Mettapedia.GSLT.LanguageDef.WaltersZantemaDA
+import all Mettapedia.GSLT.LanguageDef.WaltersZantemaDA
 /-!
 # Contextual semantics of Walters--Zantema DA
 
@@ -9,6 +11,9 @@ substitution followed by closure under the DA constructors.  Administrative
 congruence rules used by an executable generic engine belong to a later
 realization and are not counted as paper rules.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.WaltersZantemaDA
 
@@ -330,7 +335,7 @@ theorem multiStep_sound {schema : Schema} {source target : SemanticTerm}
 
 /-! ## Positive and negative semantic controls -/
 
-private def emptySubstitution : String → SemanticTerm :=
+def emptySubstitution : String → SemanticTerm :=
   fun _ => .empty
 
 /-- The generated carry rule really contracts `1 + 1` to binary `10`. -/

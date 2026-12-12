@@ -1,4 +1,6 @@
-import Mettapedia.KR.ConceptOntology.FCA
+module
+
+public import Mettapedia.KR.ConceptOntology.FCA
 
 /-!
 # Distinction-Preserving Representation Layer
@@ -13,6 +15,8 @@ The quotient is relative to the supplied membership matrix. Arbitrary labels
 need not descend, agreement at one gate need not imply evidence equivalence,
 and a later revision may split formerly indistinguishable profiles.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptOntology
 

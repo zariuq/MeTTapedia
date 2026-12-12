@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Preservation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Preservation
 
 /-!
 # Soundness of the conversion algorithm
@@ -15,6 +17,8 @@ universe presentation: cumulativity is a preorder compatible with head
 equality, and joins are least upper bounds. The explicit tower of levels has
 it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

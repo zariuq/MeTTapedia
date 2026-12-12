@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentFiringIdentity
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentStoresPrepared
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentFiringIdentity
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentFragmentStoresPrepared
 
 /-!
 # The pattern and prune rules read only the newest metavariable
@@ -15,6 +17,9 @@ This is the reach of newest-first elimination: a metavariable that a later decla
 is solved neither directly nor after exchange or rotation, which both need it to be independent of
 what comes after it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeExecutionScope
-import Mettapedia.GSLT.LanguageDef.NativeOpsMemoryEffects
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeExecutionScope
+public import Mettapedia.GSLT.LanguageDef.NativeOpsMemoryEffects
 
 /-!
 The observation-pointer publication suffix of the native execution interface.
@@ -10,6 +12,9 @@ and target stores are independent, and the proof retains their exact memory
 effects. Null scope/output checks precede the physical call. Actual physical
 execution and concrete pointer realization are explicit separate boundaries.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -198,11 +203,11 @@ theorem target_success_preserves_reached (contract : Contract) (scope : Scope)
   exact source_success_preserves_reached contract scope reached source caller handle observation
     fresh physical sourcePost sourcePublished
 
-private def caller : Address := ⟨1, 0, []⟩
-private def oldHandle : Address := ⟨2, 0, []⟩
-private def completedHandle : Address := ⟨3, 0, []⟩
-private def emptyObservation : Observation := ⟨⟨⟨[], [], []⟩, 0⟩, []⟩
-private def callerMemory : SourceMemory :=
+def caller : Address := ⟨1, 0, []⟩
+def oldHandle : Address := ⟨2, 0, []⟩
+def completedHandle : Address := ⟨3, 0, []⟩
+def emptyObservation : Observation := ⟨⟨⟨[], [], []⟩, 0⟩, []⟩
+def callerMemory : SourceMemory :=
   ⟨fun storage element => if storage = 1 ∧ element = 0 then
       some (.reference (some oldHandle)) else none, fun _ => none⟩
 

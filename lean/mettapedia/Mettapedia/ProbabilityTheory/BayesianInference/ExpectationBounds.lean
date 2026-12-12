@@ -1,6 +1,8 @@
-import Mettapedia.InformationTheory.Pinsker
-import Mettapedia.ProbabilityTheory.BayesianInference.PriorReduction
-import Mettapedia.ProbabilityTheory.BayesianInference.Variational
+module
+
+public import Mettapedia.InformationTheory.Pinsker
+public import Mettapedia.ProbabilityTheory.BayesianInference.PriorReduction
+public import Mettapedia.ProbabilityTheory.BayesianInference.Variational
 
 /-!
 # Expectation error from a variational posterior gap
@@ -15,6 +17,8 @@ estimate. Comparing logarithms needs a positive lower bound on both the
 estimate and the ratio: `Real.log 0 = 0` identifies a zero estimate with the
 logarithm of a unit ratio.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianInference
 

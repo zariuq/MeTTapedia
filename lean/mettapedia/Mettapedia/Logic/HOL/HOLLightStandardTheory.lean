@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.StandardAxiomProperties
-import Mettapedia.Logic.HOL.TypeDefinitionSemantics
+module
+
+public import Mettapedia.Logic.HOL.StandardAxiomProperties
+public import Mettapedia.Logic.HOL.TypeDefinitionSemantics
 
 /-!
 # A constructed model of the HOL Light standard commitments
@@ -13,6 +15,8 @@ actual typed constant interpreted by the constructed choice operation.
 This supplies the standard-theory model obligation. Source-term admission,
 the source kernel and proof-artifact replay are separate interpretations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -50,7 +54,7 @@ def theory : ClosedTheorySet (Symbol Base) :=
   {sentence | (∃ domain codomain, sentence = etaFormula domain codomain) ∨
     (∃ type, sentence = selectionFormula type) ∨ sentence = infinityFormula}
 
-private abbrev natural := HenkinModel.ModelPropertyCanary.naturalBaseModel
+abbrev natural := HenkinModel.ModelPropertyCanary.naturalBaseModel
 
 /-- Construct selection from the actual full carrier domains and retained
 base inhabitants, independently of any proposed selection constant. -/

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.AbsenceNotCompositional
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.TransitionMaps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.AbsenceNotCompositional
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.TransitionMaps
 
 /-!
 # Context grades: which predicates and modalities survive an added store
@@ -34,6 +36,9 @@ contexts (`grade_and`, `grade_or`, `grade_union`).
   (`successorBox_not_kept`): "no successor" holds of the store holding `U` and fails beside the store
   holding `T`, where `drop` fires.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

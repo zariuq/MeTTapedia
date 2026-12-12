@@ -1,10 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudePeanoModelAgreement
-import Mettapedia.OSLF.MeTTaIL.Complete.Normalized
-import Mettapedia.OSLF.MeTTaIL.Complete.Explore
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudePeanoModelAgreement
+public import Mettapedia.OSLF.MeTTaIL.Complete.Normalized
+public import Mettapedia.OSLF.MeTTaIL.Complete.Explore
+import all Init.Data.Repr
+import all Init.Data.String.Basic
 
 /-! The normalized shared class runner preserves source Peano paths at
 every budget. A completed run has exactly the source normalizer's result;
 each source firing remains discoverable by the shared search. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

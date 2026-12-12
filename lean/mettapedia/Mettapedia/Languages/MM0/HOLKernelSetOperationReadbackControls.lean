@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.HOLKernelSetOperationSequentReadback
-import Mettapedia.Languages.MM0.HOLKernelTermAssignmentReadback
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelSetOperationSequentReadback
+public import Mettapedia.Languages.MM0.HOLKernelTermAssignmentReadback
 
 /-!
 # Representation and inference boundaries of material HOL readback
@@ -14,6 +16,9 @@ differ. The canonical image check retains the exact chosen spelling. Reading
 a false statement supplies its exact syntax. Source derivability is a separate
 boundary checked with the actual material model in the companion module.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MM0.HOLKernelSetOperationReadbackControls

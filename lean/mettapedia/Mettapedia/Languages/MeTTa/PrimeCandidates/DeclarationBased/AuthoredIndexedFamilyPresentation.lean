@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredDeclarationSignature
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationHostedJudgments
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyDeclaration
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredDeclarationSignature
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationHostedJudgments
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.IndexedFamilyDeclaration
 
 /-!
 # Source-directed presentations of native indexed families
@@ -19,6 +21,9 @@ It becomes a computational host only after the independent preservation family
 is supplied.  No source decoder, universal checker, or new typing calculus is
 introduced.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

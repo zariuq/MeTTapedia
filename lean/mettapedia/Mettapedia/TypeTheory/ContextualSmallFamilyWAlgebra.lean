@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyWPolynomialCone
-import Mettapedia.TypeTheory.ContextualSmallFamilyWSubstitution
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWPolynomialCone
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWSubstitution
 
 /-!
 # Constructed full future W constructors and local algebra recursion
@@ -10,6 +12,9 @@ on the independently constructed polynomial induces a local algebra on
 every small future cone, where indexed well-founded recursion supplies
 the fold. Global coherence is treated separately from these constructions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

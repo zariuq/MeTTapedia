@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.AmbientSpace.Atoms
+module
+
+public import Mettapedia.Logic.HostingStyles.AmbientSpace.Atoms
 
 /-!
 # Located atoms: the run distributes over application and over the two binders
@@ -48,6 +50,9 @@ which would take the space out from under the binder, is not read: a
 generator relates the run of an abstraction to the abstraction of the runs,
 and the converse is that relation read backwards.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

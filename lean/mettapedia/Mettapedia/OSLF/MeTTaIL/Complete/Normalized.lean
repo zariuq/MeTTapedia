@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.Classes
-import Mettapedia.OSLF.MeTTaIL.CanonicalBags
-import Mettapedia.OSLF.MeTTaIL.QuoteDropLaws
-import Mettapedia.OSLF.MeTTaIL.WrapperLaws
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.Classes
+public import Mettapedia.OSLF.MeTTaIL.CanonicalBags
+public import Mettapedia.OSLF.MeTTaIL.QuoteDropLaws
+public import Mettapedia.OSLF.MeTTaIL.WrapperLaws
 
 /-!
 # Runs under declared collection laws
@@ -28,6 +30,9 @@ well.
 That normalized execution agrees with rewriting modulo the declared laws is a separate
 coherence property of a language.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ImplicitEquilibrium
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ImplicitEquilibrium
+public import Mathlib.Analysis.Calculus.FDeriv.Add
 
 /-!
 # Local KKT sensitivity under dual-leak continuation
@@ -9,6 +12,8 @@ in the multiplier equation.  Combining that identity with the implicit
 equilibrium theorem yields an explicit inverse-Jacobian sensitivity and a
 conditioning-aware norm certificate.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 
@@ -155,30 +160,35 @@ end LeakKKTContinuationAt
 
 /-! ## Nondegenerate linearized KKT fixture -/
 
-private noncomputable def scalarKKTParameter :
+protected noncomputable def scalarKKTParameter :
     (ℝ × (ℝ × ℝ)) →L[ℝ] ℝ :=
   ContinuousLinearMap.fst ℝ ℝ (ℝ × ℝ)
+open Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ContinuationKKTSensitivity (scalarKKTParameter)
 
-private noncomputable def scalarKKTPrimal :
+protected noncomputable def scalarKKTPrimal :
     (ℝ × (ℝ × ℝ)) →L[ℝ] ℝ :=
   ContinuousLinearMap.fst ℝ ℝ ℝ ∘L
     ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ)
+open Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ContinuationKKTSensitivity (scalarKKTPrimal)
 
-private noncomputable def scalarKKTMultiplier :
+protected noncomputable def scalarKKTMultiplier :
     (ℝ × (ℝ × ℝ)) →L[ℝ] ℝ :=
   ContinuousLinearMap.snd ℝ ℝ ℝ ∘L
     ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ)
+open Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ContinuationKKTSensitivity (scalarKKTMultiplier)
 
-private noncomputable def scalarKKTDerivative :
+protected noncomputable def scalarKKTDerivative :
     (ℝ × (ℝ × ℝ)) →L[ℝ] (ℝ × ℝ) :=
   (2 • scalarKKTPrimal + scalarKKTMultiplier).prod
     (scalarKKTPrimal - scalarKKTParameter)
+open Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ContinuationKKTSensitivity (scalarKKTDerivative)
 
-private noncomputable def scalarKKTStateJacobian :
+protected noncomputable def scalarKKTStateJacobian :
     (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) :=
   let primal := ContinuousLinearMap.fst ℝ ℝ ℝ
   let multiplier := ContinuousLinearMap.snd ℝ ℝ ℝ
   (2 • primal + multiplier).prod primal
+open Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ContinuationKKTSensitivity (scalarKKTStateJacobian)
 
 private noncomputable def scalarKKTStateJacobianInverse :
     (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) :=
@@ -204,15 +214,17 @@ private theorem scalarKKTStateJacobian_inverse_comp :
     simp [scalarKKTStateJacobian, scalarKKTStateJacobianInverse,
       ContinuousLinearMap.comp_apply]
 
-private theorem scalarKKTStateJacobian_isInvertible :
+protected theorem scalarKKTStateJacobian_isInvertible :
     scalarKKTStateJacobian.IsInvertible :=
   ContinuousLinearMap.IsInvertible.of_inverse
     scalarKKTStateJacobian_comp_inverse
     scalarKKTStateJacobian_inverse_comp
+open Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ContinuationKKTSensitivity (scalarKKTStateJacobian_isInvertible)
 
-private noncomputable def linearizedUnitKKTResidual
+protected noncomputable def linearizedUnitKKTResidual
     (point : ℝ × (ℝ × ℝ)) : ℝ × ℝ :=
   (-1, 0) + scalarKKTDerivative point
+open Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ContinuationKKTSensitivity (linearizedUnitKKTResidual)
 
 theorem linearizedUnitKKTResidual_formula
     (leak primal multiplier : ℝ) :
@@ -227,7 +239,7 @@ theorem linearizedUnitKKTResidual_formula
       scalarKKTPrimal, scalarKKTMultiplier,
       ContinuousLinearMap.comp_apply]
 
-private noncomputable def linearizedUnitKKTImplicit :
+protected noncomputable def linearizedUnitKKTImplicit :
     ImplicitEquilibriumAt ℝ (ℝ × ℝ) where
   residual := linearizedUnitKKTResidual
   state0 := (0, 1)
@@ -248,6 +260,7 @@ private noncomputable def linearizedUnitKKTImplicit :
     exact scalarKKTStateJacobian_isInvertible
   residualAtFree := by
     norm_num [linearizedUnitKKTResidual_formula]
+open Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.ContinuationKKTSensitivity (linearizedUnitKKTImplicit)
 
 /-- Positive fixture: the hard endpoint has multiplier one and exact
 multiplier-only leak forcing. -/

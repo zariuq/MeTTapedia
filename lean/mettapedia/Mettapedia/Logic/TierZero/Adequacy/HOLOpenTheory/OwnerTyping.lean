@@ -1,11 +1,16 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Owner
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Compiler
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Owner
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Compiler
 
 /-! Article compilation discharges all formation obligations from the fixed
 owner signature and source syntax. The only fresh inputs are ordinary data
 citations; no typing or theorem fact is supplied on the client's authority. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.OwnerTyping
-open Mettapedia.Logic.TierZero.Kernel2 Mettapedia.Logic.TierZero
+open Mettapedia.Logic.TierZero.LogicalFramework Mettapedia.Logic.TierZero
 open Mettapedia.Languages.OpenTheory
 open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
 open Compilation DeclaredFormation

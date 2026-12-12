@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.IndexedConstructorRootGuards
-import Mettapedia.Logic.HOL.IndexedConstructorGuards
+module
+
+public import Mettapedia.Logic.HOL.IndexedConstructorRootGuards
+public import Mettapedia.Logic.HOL.IndexedConstructorGuards
 
 /-!
 # Edges guarded by the parent's computed child index
@@ -10,6 +12,8 @@ that same index. Its meaning eliminates the intermediate index witness and
 retains the parent data, slot and child equation. Every accepted edge has an
 active parent slot.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

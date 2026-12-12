@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceLockOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.AtomicResourceLockOrder
 
 /-!
 # Speculative all-or-rollback occurrence claims
@@ -9,6 +11,9 @@ list order.  A failed attempt returns the original ownership state, so no
 partially acquired prefix is observable.  This is a protocol obligation, not
 an encoding of the operation into binary rho.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

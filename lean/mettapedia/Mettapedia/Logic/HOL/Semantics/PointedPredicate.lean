@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.PointedPredicate
-import Mettapedia.Logic.HOL.Soundness
-import Mettapedia.Logic.HOL.Semantics.ModelProperties
+module
+
+public import Mettapedia.Logic.HOL.PointedPredicate
+public import Mettapedia.Logic.HOL.Soundness
+public import Mettapedia.Logic.HOL.Semantics.ModelProperties
 
 /-!
 # Full-domain interpretation of pointed predicate carriers
@@ -14,6 +16,8 @@ The source-denotation comparison assumes full Henkin domains explicitly.
 The inverse of the semantic equivalence uses choice and is not a runtime
 encoder or decoder. Native type admission is a separate checked operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.PointedPredicate.Semantics

@@ -1,4 +1,7 @@
-import Mettapedia.Languages.Megalodon.MathdataKernel
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.Languages.Megalodon.MathdataKernel
 
 /-!
 # Megalodon publication hash roots
@@ -13,6 +16,8 @@ The recursive equations and numeric domains mirror Megalodon's `Mathdata`
 hash-root layer.  Hashing a serialized type and resolving an authored hash name
 are explicit inputs because both cross the logical-kernel/publication boundary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -137,7 +142,8 @@ inductive DocumentItem where
   | known (proposition : Tm)
   | conjecture (proposition : Tm)
   | proofOf (proposition : Tm) (proof : Pf)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.PublicationHashRoot.DocumentItem
 
 abbrev Document := List DocumentItem
 
@@ -156,7 +162,7 @@ inductive PartialDocument (Hash : Type) where
   | conjecture (proposition : Tm) (tail : PartialDocument Hash)
   | proofOf (proposition : Tm) (proof : Pf) (tail : PartialDocument Hash)
   | proofOfHash (payloadRoot : Hash) (tail : PartialDocument Hash)
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.Languages.Megalodon.PublicationHashRoot.PartialDocument
 
 /-- Root of one document item, using the exact Mathdata tags 172 through 177. -/
 def documentItemRoot? (operations : HashOps Hash) :
@@ -301,18 +307,17 @@ example :
       documentRoot? symbolicOps canaryDocument := by
   exact partialDocumentRoot?_ofDocument symbolicOps canaryDocument
 
-private def collapsingOps : HashOps Unit where
-  hashInt32 _ := ()
-  hashPair _ _ := ()
-  hashTag _ _ := ()
-  typeRoot? _ := some ()
-  namedRoot? _ := some ()
-
 /-- A publication root is not exact logical identity without a separate
 injectivity assumption: this valid hash algebra collapses distinct documents. -/
 theorem publication_root_does_not_imply_document_identity :
     let left : Document := [.known (.prim 0)]
     let right : Document := [.conjecture (.prim 0)]
+    let collapsingOps : HashOps Unit :=
+      { hashInt32 := fun _ => ()
+        hashPair := fun _ _ => ()
+        hashTag := fun _ _ => ()
+        typeRoot? := fun _ => some ()
+        namedRoot? := fun _ => some () }
     left ≠ right ∧
       documentRoot? collapsingOps left = documentRoot? collapsingOps right := by
   dsimp

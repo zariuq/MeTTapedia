@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.LanguageDef.ExtensionComposition
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.LanguageDef.ExtensionComposition
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # Coherence between authoring and semantic native-type readouts
@@ -21,6 +23,8 @@ The semantic denotation itself remains additional law-bearing data.  A final
 fixture gives the same unit payload two denotations whose generated diamonds
 differ, proving that elaboration alone cannot choose the semantic NTT.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TwoNTTCoherence
 

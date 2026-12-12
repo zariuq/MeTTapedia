@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionCollapseAudit
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionConsumerControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionHeldTypeRead
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionProbeControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionCollapseAudit
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionConsumerControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionHeldTypeRead
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionProbeControls
 
 /-!
 # Authored collection components, fresh callers and numeric-consumer dependencies
@@ -10,6 +12,8 @@ The audit includes the existing generalized binary helpers, marked-data
 ingress, actual outer-let capture, and complete authored-probe composition.
 It does not establish correspondence with a native completed-fold shortcut.
 -/
+
+@[expose] public section
 
 open Lean Elab Command
 
@@ -53,7 +57,9 @@ private def roots : List Name :=
     for (name, info) in env.constants.toList do
       if root.isPrefixOf name then
         match info with
-        | .thmInfo _ =>
+        -- Imported theorems are exported without their proofs, as axioms; `collectAxioms`
+        -- still reports their recorded axioms, so both kinds are audited the same way.
+        | .thmInfo _ | .axiomInfo _ =>
             checked := checked + 1
             let axioms ← liftCoreM (collectAxioms name)
             let bad := axioms.filter (· ∉ allowed)

@@ -1,4 +1,20 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.Program
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.Program
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.Program
+import all Init.Data.Repr
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.ByteArray.Basic
+import all Mathlib.Data.Multiset.Defs
 
 /-!
 # The soup compiler: one rule per reaction, heating and clearing per bag former
@@ -30,6 +46,9 @@ that the heating rule of the placement is the generic one at its bag former.
 **Text** (`programText`): the program in tcalc notation, one `take`/`make` rule per compiled rule
 (`rho_programText`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -161,7 +180,7 @@ theorem mem_foldr_insert (B : BagFormer S) (reactions : List (Reaction S B.proc)
   induction reactions with
   | nil => simp
   | cons x xs ih =>
-      simp only [List.foldr_cons, Set.mem_insert_iff, ih, List.mem_cons, exists_eq_or_imp]
+      simp only [List.foldr_cons, RuleSyntax.Program.mem_insert, ih, List.mem_cons, exists_eq_or_imp]
       exact or_assoc.symm
 
 /-- **What the compiler emits**: the rules of the reactions, heating, and the two clearings. -/
@@ -170,7 +189,42 @@ theorem mem_compile (P : Presentation S) (r : RuleSyntax.Rule (RuleSyntax.Contex
       r = P.former.clearBagRule ∨ r = P.former.clearUnitRule := by
   unfold compile
   rw [mem_foldr_insert]
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+  simp only [RuleSyntax.Program.mem_insert, RuleSyntax.Program.mem_singleton]
+
+/-! ## The sites of the compiled program
+
+Each listed reaction has its own site, in order, so a reaction listed twice occurs twice; the three
+structural rules follow. -/
+
+/-- **The site of the `k`-th listed reaction** in a program its rules are inserted into. -/
+def listedSite (B : BagFormer S) : (reactions : List (Reaction S B.proc)) →
+    (rest : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)) → Fin reactions.length →
+      (reactions.foldr (fun x rules => insert (B.reactionRule x) rules) rest).Site
+  | [], _, k => k.elim0
+  | _ :: _, _, ⟨0, _⟩ => none
+  | _ :: reactions, rest, ⟨k + 1, small⟩ => some (listedSite B reactions rest ⟨k, Nat.lt_of_succ_lt_succ small⟩)
+
+theorem rule_listedSite (B : BagFormer S) : (reactions : List (Reaction S B.proc)) →
+    (rest : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)) → (k : Fin reactions.length) →
+      (reactions.foldr (fun x rules => insert (B.reactionRule x) rules) rest).rule (listedSite B reactions rest k) =
+        B.reactionRule reactions[k]
+  | [], _, k => k.elim0
+  | _ :: _, _, ⟨0, _⟩ => rfl
+  | _ :: reactions, rest, ⟨k + 1, small⟩ => rule_listedSite B reactions rest ⟨k, Nat.lt_of_succ_lt_succ small⟩
+
+/-- **The site of a rule of the rest** in a program the listed reactions' rules are inserted into. -/
+def restSite (B : BagFormer S) : (reactions : List (Reaction S B.proc)) →
+    (rest : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)) → rest.Site →
+      (reactions.foldr (fun x rules => insert (B.reactionRule x) rules) rest).Site
+  | [], _, i => i
+  | _ :: reactions, rest, i => some (restSite B reactions rest i)
+
+theorem rule_restSite (B : BagFormer S) : (reactions : List (Reaction S B.proc)) →
+    (rest : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)) → (i : rest.Site) →
+      (reactions.foldr (fun x rules => insert (B.reactionRule x) rules) rest).rule (restSite B reactions rest i) =
+        rest.rule i
+  | [], _, _ => rfl
+  | _ :: reactions, rest, i => rule_restSite B reactions rest i
 
 /-! ## The knowledge and the step -/
 

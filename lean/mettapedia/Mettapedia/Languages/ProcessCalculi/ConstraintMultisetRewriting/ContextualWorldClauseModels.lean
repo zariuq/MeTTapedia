@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldComparison
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualMatchedClauseModels
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseGuardViews
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualWorldComparison
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualMatchedClauseModels
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseGuardViews
 
 /-!
 # Complete clause models transfer through exposed world environments
@@ -10,6 +12,8 @@ own interpretation of those captures. Model transfer preserves the shared
 query assignment and the related old-world interpretation, while fresh
 row witnesses remain private to each port.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

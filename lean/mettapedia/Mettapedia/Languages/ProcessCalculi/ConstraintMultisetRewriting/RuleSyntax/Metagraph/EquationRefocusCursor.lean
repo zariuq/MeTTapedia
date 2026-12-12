@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.EquationRefocus
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.EquationRefocus
 
 /-! # A retained redex search that can stop before walking its parents
 
@@ -7,6 +9,8 @@ only an observer asking for a root-relative path has to spell it out.
 On a miss, pop one frame, search the unvisited right siblings, then test
 the parent. Publication to an immutable root and validation of a dynamic
 placement map have separate costs. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.EquationRefocusCursor
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
@@ -26,12 +30,12 @@ def address : List Layer → Path → Path
   | [],p => p
   | l::rest,p => address rest (l.left.length::p)
 
-private def remaining (m : Policy) (test : Tree → Bool) (l : Layer) (t : Tree) : Search :=
+def remaining (m : Policy) (test : Tree → Bool) (l : Layer) (t : Tree) : Search :=
   let xs := l.left++t::l.right
   next (ports m test (m l.tag xs) (l.left.length+1) l.right)
     (fun _ => atRoot test (.node l.tag xs))
 
-private def fold (m : Policy) (test : Tree → Bool) : List Layer → Tree → Search → Search
+def fold (m : Policy) (test : Tree → Bool) : List Layer → Tree → Search → Search
   | [],_,a => a
   | l::rest,t,a => fold m test rest (l.wrap t)
       (next (down l.left.length a) (fun _ => remaining m test l t))

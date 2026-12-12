@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.MeTTa.CacheUnion
-import Mettapedia.Languages.HOLLight.MeTTa.TypeInstantiation
-import Mettapedia.Languages.HOLLight.MeTTa.TermInstantiationRule
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.CacheUnion
+public import Mettapedia.Languages.HOLLight.MeTTa.TypeInstantiation
+public import Mettapedia.Languages.HOLLight.MeTTa.TermInstantiationRule
 
 /-!
 # Source instantiation in an authorized cache
@@ -9,6 +11,9 @@ The hypothesis image uses the source's right-to-left insertion order. Equal
 encoded results coalesce while their logical image is retained. Formation is
 constructed from the actual admitted maplets; axiom dependencies are unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

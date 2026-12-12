@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.Sequence
+module
+
+public import Mettapedia.Machines.Cursor.Sequence
 
 /-!
 # Preparing structural summaries for retained tails
@@ -16,6 +18,8 @@ The work meter counts summary-combiner calls and later lookups. Array
 construction, allocation, ownership, and the cost inside a combiner remain
 implementation obligations; the theorem does not predict wall time.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

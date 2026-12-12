@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86Bounds
+module
+
+public import Mettapedia.Machines.TIsa.X86Bounds
 
 /-!
 # Frames for every fetched prefix of the actual bounds checker
@@ -9,6 +11,9 @@ including overflow, short buffers and range rejection. Its execution length is
 the established outcome-dependent boundsSteps; no execution or frame is assumed.
 The same result specializes to every prefix of a successful checked access.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

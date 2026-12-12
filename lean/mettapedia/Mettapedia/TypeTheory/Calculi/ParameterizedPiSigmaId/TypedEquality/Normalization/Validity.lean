@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Uniqueness
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Uniqueness
 
 /-!
 # Validity
@@ -20,6 +22,8 @@ Since a reducible type has one pack, validity quantifies over packs instead of
 carrying them. Valid substitutions are closed under the worlds of the model:
 renaming their target into a formed context keeps them valid.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

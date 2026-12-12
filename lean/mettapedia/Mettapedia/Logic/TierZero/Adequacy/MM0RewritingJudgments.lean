@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0ContextualPatterns
-import Mettapedia.Languages.MM0.Kernel.Proof
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0ContextualPatterns
+public import Mettapedia.Languages.MM0.Kernel.Proof
 
 /-!
 # MM0 judgment templates in guarded rewriting's contextual pattern language
@@ -9,6 +11,8 @@ use the same contextual patterns as MM0 theorem arguments. Exact decoding
 checks the dependency-bearing representation, rather than merely discarding
 the dependency fields of a regular variable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

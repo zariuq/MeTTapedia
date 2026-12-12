@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseViewModels
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalSourceAdmission
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualClauseViewModels
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualConditionalSourceAdmission
 
 /-!
 # Clause guards depend on shared bindings and conditional row observations
@@ -8,6 +10,8 @@ Guard terms may already be evaluated in the model family while stored rows
 retain their own captured declarations. This presentation separates the two
 without changing absence, counts or the original world being observed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

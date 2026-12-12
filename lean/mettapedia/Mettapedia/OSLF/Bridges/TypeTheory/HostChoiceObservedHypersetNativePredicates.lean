@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.HostChoiceContextualObservedHypersetTypes
-import Mettapedia.GSLT.Logic.HostChoiceContextualObservedHypersetContinuations
-import Mettapedia.OSLF.Bridges.TypeTheory.ContextualObservedNativeReadout
+module
+
+public import Mettapedia.GSLT.Logic.HostChoiceContextualObservedHypersetTypes
+public import Mettapedia.GSLT.Logic.HostChoiceContextualObservedHypersetContinuations
+public import Mettapedia.OSLF.Bridges.TypeTheory.ContextualObservedNativeReadout
 
 /-!
 # Existing native sieve classifiers on structured observed set values
@@ -16,6 +18,9 @@ and comprehension images. Their class images agree with support of the
 reindexed full family on the retained class. These are predicate comparisons;
 the actual dependent terms and full future products remain in their families.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSchematicStorage
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResolutionFiring
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSchematicStorage
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ResolutionFiring
 
 /-!
 # Resolution through the read port
@@ -42,6 +44,8 @@ first-order variable.
 * **Two reads of one clause never share helpers** (`two_reads_apart`): successive firings reserve
   disjoint scopes, so the opened copies of one stored clause have disjoint fresh variables.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

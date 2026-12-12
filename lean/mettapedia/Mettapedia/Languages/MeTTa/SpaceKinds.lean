@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.SpaceQueryPolicy
-import Mathlib.Data.Finset.Sort
-import Mathlib.Data.Multiset.Sort
-import Mathlib.Data.List.Sort
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceQueryPolicy
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Data.Multiset.Sort
+public import Mathlib.Data.List.Sort
 
 /-!
 # Space kinds: one space view, several insertion disciplines
@@ -71,6 +73,9 @@ set kind (`set_roundtrip_iff`), and nondecreasing, for the atom kind
 gives the list back exactly when it has no repetition
 (`orderedSet_thaw_eq_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Controls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ArrowSteps
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Alternatives.Controls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.ArrowSteps
 
 /-!
 # Every named history of the first fragment has a canonical history with the same word
@@ -55,6 +57,8 @@ Nothing here counts histories of the native step.
   has a canonical named history `[eqn 0]` whose last state represents no alternative of the
   fragment (`eqn_let_represents_no_plain`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -462,7 +466,7 @@ theorem copair_swapped {F B : Interface.Frames.Frame S} (g : Assignment F.arity 
 /-- The firing of `ret` opened by `swappedOpening`, taking the row `a` and making the row `k`. -/
 def swappedRet {κ : Keys S} {Ty : Type} (P : SourceLanguage.Program κ Γ star Ty) (s : HostState S)
     (a k : ℕ) : RuleSyntax.Firing ℕ (RuleSyntax.Contextual.declarations S) (translate N P) s.frame :=
-  ⟨retRule N, retRule_mem N P, controlFrame Γ star, swappedOpening (Γ := Γ) (star := star) s.frame,
+  ⟨retRule N, retSite N P, controlFrame Γ star, swappedOpening (Γ := Γ) (star := star) s.frame,
     ⟨[a], [], [k]⟩, []⟩
 
 theorem swappedRet_simple {κ : Keys S} {Ty : Type} (P : SourceLanguage.Program κ Γ star Ty)
@@ -524,7 +528,8 @@ theorem retPattern_datum {B : Interface.Frames.Frame S} {o₁ o₂ : Assignment 
 /-- **The canonical firing of `ret` does not make the swapped firing's state**, from a state with no
 knowledge, whatever rows the two make: the knowledge records the opening. -/
 theorem canonical_ne_swapped {κ : Keys S} {Ty : Type} (P : SourceLanguage.Program κ Γ star Ty)
-    (s : HostState S) (noKnowledge : s.knowledge = []) (member : retRule N ∈ translate N P) (a k k' : ℕ) :
+    (s : HostState S) (noKnowledge : s.knowledge = []) (member : (translate N P).Occurrences (retRule N))
+    (a k k' : ℕ) :
     (RuleSyntax.Contextual.canonical (F := s.frame) (retRule N) member ⟨[a], [], [k']⟩ []).result
         (Interface.Frames.contextual S) s ≠
       (swappedRet N P s a k).result (Interface.Frames.contextual S) s := by
@@ -781,17 +786,16 @@ theorem eqn_let_represents_no_plain :
       Chain (FiresNamedCanonical N letP) (Hosting.start N letP q3) 1 [.eqn 0] s a ∧
       ¬ ∃ (w : World mkeys [] ()) (b : Branch mkeys [] () MTy),
         Represents N letP w.scope b s a ∧ PlainBranch b := by
-  have member : eLet ∈ letP.equations := List.mem_singleton_self _
   have present : (Hosting.start N letP q3).present = insert 1 (Finset.range 1) := rfl
-  obtain ⟨admitted, rep⟩ := fire_simple_canonical N (schema_mem N letP member) ⟨rfl, rfl, rfl⟩ rfl
+  obtain ⟨admitted, rep⟩ := fire_simple_canonical N (schemaSite N letP (i := 0) rfl) ⟨rfl, rfl, rfl⟩ rfl
     q3_letP_start (fun B q => transfer_schema N eLet rfl q3_letP_start.fresh q) matchedStore_live
     (k := 2) (by rw [present]; simp) (entails_of_no_checks rfl rfl)
     (branchBelow_call q3_letP_start.fresh eLet) q3_letP_start.noPending
   have fired : FiresNamedCanonical N letP (.eqn 0) (Hosting.start N letP q3) 1
       ((RuleSyntax.Contextual.canonical (F := (Hosting.start N letP q3).frame) (schema N eLet)
-        (schema_mem N letP member) ⟨[1], [], [2]⟩ []).result (Interface.Frames.contextual MSig)
+        (schemaSite N letP (i := 0) rfl) ⟨[1], [], [2]⟩ []).result (Interface.Frames.contextual MSig)
         (Hosting.start N letP q3)) 2 :=
-    ⟨_, schema_mem N letP member, rfl, admitted, rfl⟩
+    ⟨_, schemaSite N letP (i := 0) rfl, rfl, admitted, rfl⟩
   refine ⟨_, 2, Chain.single (FiresNamedCanonical.firesNamed N fired), Chain.single fired, ?_⟩
   rintro ⟨_, _, rep', plain⟩
   exact no_plain_beside_let N rep rfl matchedStore_live rep' plain

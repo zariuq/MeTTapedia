@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FiniteNestedQueryIteration
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FiniteNestedQueryIteration
 
 /-!
 # Authored PeTTa drivers for finite fresh-insertion phases
@@ -9,6 +11,8 @@ counts the phase, stops on zero and otherwise invokes itself through ordinary
 source dispatch. Its source result is true and the final state; the private
 worker's phase-count trace is separate evidence, not fabricated output.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

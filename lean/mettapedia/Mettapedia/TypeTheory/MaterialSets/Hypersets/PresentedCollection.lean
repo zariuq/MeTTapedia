@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GeneratedMaterialDecoder
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GeneratedMaterialDecoder
 
 /-!
 # Constructed dependent collection in the generated material model
@@ -14,6 +16,9 @@ interpreter. This establishes typed collection and unique replacement for
 that concrete model. It does not identify them with unrestricted same-level
 collection over the entire bare hyperset carrier.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -205,11 +210,11 @@ open GeneratedMaterialDecoder LiftedFamilyModel
 
 def singletonFamily (X : HSet.{u}) (member : Elements X) : HSet.{u} := {member.1}
 
-private theorem singletonTotal (X : HSet.{u}) (member : Elements X) :
+theorem singletonTotal (X : HSet.{u}) (member : Elements X) :
     ∃ _result : Elements (singletonFamily X member), True :=
   ⟨⟨member.1, HSet.mem_singleton.mpr rfl⟩, trivial⟩
 
-private theorem singletonFunctional (X : HSet.{u}) (member : Elements X)
+theorem singletonFunctional (X : HSet.{u}) (member : Elements X)
     (first second : Elements (singletonFamily X member)) (_ : True) (_ : True) : first = second :=
   Mettapedia.TypeTheory.MaterialSets.El.ext HSet.propositional
     ((HSet.mem_singleton.mp first.2).trans (HSet.mem_singleton.mp second.2).symm)

@@ -1,26 +1,110 @@
-import Mettapedia.Languages.Metamath.MM2SourceActionExecution
-import Mettapedia.Languages.Metamath.MM2SourceActionRuleInventory
-import Mettapedia.Languages.Metamath.MM2SourceActionKindDispatch
-import Mettapedia.Languages.Metamath.MM2NormalLabelLookup
-import Mettapedia.Languages.Metamath.MM2NormalLabelLookupAgreement
-import Mettapedia.Languages.Metamath.MM2SourceConstantDeclaration
-import Mettapedia.Languages.Metamath.MM2SourceVariableDeclaration
-import Mettapedia.Languages.Metamath.MM2SourceScopeExecution
-import Mettapedia.Languages.Metamath.MM2SourceFloatingDeclaration
-import Mettapedia.Languages.Metamath.MM2SourceDVDeclaration
-import Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration
-import Mettapedia.Languages.Metamath.MM2SourceAssertionPlan
-import Mettapedia.Languages.Metamath.MM2SourceAssertionExecution
-import Mettapedia.Languages.Metamath.MM2CompressedProofExecution
-import Mettapedia.Languages.Metamath.MM2CompressedProofOrderedActivation
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeOrderedPresentation
-import Mettapedia.Languages.Metamath.MM2Transformation
-import Mettapedia.Languages.Metamath.MM2VerifierProgram
-import Mettapedia.Languages.Metamath.MM2TwoTransformProgram
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenSemantics
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenUTF8
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenExecution
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenRuleScopedExecution
+module
+
+public import Mettapedia.Languages.Metamath.MM2SourceActionExecution
+public import Mettapedia.Languages.Metamath.MM2SourceActionRuleInventory
+public import Mettapedia.Languages.Metamath.MM2SourceActionKindDispatch
+public import Mettapedia.Languages.Metamath.MM2NormalLabelLookup
+public import Mettapedia.Languages.Metamath.MM2NormalLabelLookupAgreement
+public import Mettapedia.Languages.Metamath.MM2SourceConstantDeclaration
+public import Mettapedia.Languages.Metamath.MM2SourceVariableDeclaration
+public import Mettapedia.Languages.Metamath.MM2SourceScopeExecution
+public import Mettapedia.Languages.Metamath.MM2SourceFloatingDeclaration
+public import Mettapedia.Languages.Metamath.MM2SourceDVDeclaration
+public import Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration
+public import Mettapedia.Languages.Metamath.MM2SourceAssertionPlan
+public import Mettapedia.Languages.Metamath.MM2SourceAssertionExecution
+public import Mettapedia.Languages.Metamath.MM2CompressedProofExecution
+public import Mettapedia.Languages.Metamath.MM2CompressedProofOrderedActivation
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeOrderedPresentation
+public import Mettapedia.Languages.Metamath.MM2Transformation
+public import Mettapedia.Languages.Metamath.MM2VerifierProgram
+public import Mettapedia.Languages.Metamath.MM2TwoTransformProgram
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenSemantics
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenUTF8
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenExecution
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenRuleScopedExecution
+
+public meta import Mettapedia.Languages.Metamath.MM2SourceActionExecution
+import all Mettapedia.Languages.Metamath.MM2SourceActionExecution
+public meta import Mettapedia.Languages.Metamath.MM2SourceActionRuleInventory
+import all Mettapedia.Languages.Metamath.MM2SourceActionRuleInventory
+public meta import Mettapedia.Languages.Metamath.MM2SourceActionKindDispatch
+import all Mettapedia.Languages.Metamath.MM2SourceActionKindDispatch
+public meta import Mettapedia.Languages.Metamath.MM2NormalLabelLookup
+import all Mettapedia.Languages.Metamath.MM2NormalLabelLookup
+public meta import Mettapedia.Languages.Metamath.MM2NormalLabelLookupAgreement
+import all Mettapedia.Languages.Metamath.MM2NormalLabelLookupAgreement
+public meta import Mettapedia.Languages.Metamath.MM2SourceConstantDeclaration
+import all Mettapedia.Languages.Metamath.MM2SourceConstantDeclaration
+public meta import Mettapedia.Languages.Metamath.MM2SourceVariableDeclaration
+import all Mettapedia.Languages.Metamath.MM2SourceVariableDeclaration
+public meta import Mettapedia.Languages.Metamath.MM2SourceScopeExecution
+import all Mettapedia.Languages.Metamath.MM2SourceScopeExecution
+public meta import Mettapedia.Languages.Metamath.MM2SourceFloatingDeclaration
+import all Mettapedia.Languages.Metamath.MM2SourceFloatingDeclaration
+public meta import Mettapedia.Languages.Metamath.MM2SourceDVDeclaration
+import all Mettapedia.Languages.Metamath.MM2SourceDVDeclaration
+public meta import Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration
+import all Mettapedia.Languages.Metamath.MM2SourceEssentialDeclaration
+public meta import Mettapedia.Languages.Metamath.MM2SourceAssertionPlan
+import all Mettapedia.Languages.Metamath.MM2SourceAssertionPlan
+public meta import Mettapedia.Languages.Metamath.MM2SourceAssertionExecution
+import all Mettapedia.Languages.Metamath.MM2SourceAssertionExecution
+public meta import Mettapedia.Languages.Metamath.MM2CompressedProofExecution
+import all Mettapedia.Languages.Metamath.MM2CompressedProofExecution
+public meta import Mettapedia.Languages.Metamath.MM2CompressedProofOrderedActivation
+import all Mettapedia.Languages.Metamath.MM2CompressedProofOrderedActivation
+public meta import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeOrderedPresentation
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeOrderedPresentation
+public meta import Mettapedia.Languages.Metamath.MM2Transformation
+import all Mettapedia.Languages.Metamath.MM2Transformation
+public meta import Mettapedia.Languages.Metamath.MM2VerifierProgram
+import all Mettapedia.Languages.Metamath.MM2VerifierProgram
+public meta import Mettapedia.Languages.Metamath.MM2TwoTransformProgram
+import all Mettapedia.Languages.Metamath.MM2TwoTransformProgram
+public meta import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenSemantics
+import all Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenSemantics
+public meta import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenUTF8
+import all Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenUTF8
+public meta import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenExecution
+import all Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenExecution
+public meta import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenRuleScopedExecution
+import all Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenRuleScopedExecution
+import all Init.Core
+import all Init.Prelude
+import all Init.WF
+import all Init.SizeOf
+import all Init.WFTactics
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.String.PosRaw
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Termination
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Export one raw Metamath unit fixture through the two MM2 transformations
@@ -492,114 +576,114 @@ theorem composeProgram_successful_render_ruleScoped_native_type_trace
 
 /-! ## Directly authored declaration controls -/
 
-private def authoredSpan (start stop : Nat) :
+def authoredSpan (start stop : Nat) :
     Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical.LocatedByteSpan :=
   { fileId := "authored.mm2", start, stop }
 
-private def authoredName (name : String) (start stop : Nat) :
+def authoredName (name : String) (start stop : Nat) :
     Mettapedia.Languages.Metamath.SourceGSLTRawSourceComposition.LocatedName :=
   { span := authoredSpan start stop, name }
 
-private def authoredOwner : Atom := .symbol "authored-declaration-control"
+def authoredOwner : Atom := .symbol "authored-declaration-control"
 
-private def authoredDuplicateStatement : RawStatement :=
+def authoredDuplicateStatement : RawStatement :=
   .constDecl (authoredSpan 0 2)
     [authoredName "a" 3 4, authoredName "b" 5 6,
       authoredName "a" 7 8]
     (authoredSpan 9 11)
 
-private def authoredOccupiedName : LocatedName :=
+def authoredOccupiedName : LocatedName :=
   authoredName "occupied" 20 28
 
-private def authoredOccupiedEntry : ObjectOccurrence :=
+def authoredOccupiedEntry : ObjectOccurrence :=
   { kind := .constant, occurrence := authoredOccupiedName }
 
-private def authoredLateOccupiedStatement : RawStatement :=
+def authoredLateOccupiedStatement : RawStatement :=
   .constDecl (authoredSpan 0 2)
     [authoredName "fresh" 3 8, authoredName "occupied" 9 17]
     (authoredSpan 18 20)
 
-private def authoredDuplicateVariableStatement : RawStatement :=
+def authoredDuplicateVariableStatement : RawStatement :=
   .varDecl (authoredSpan 0 2)
     [authoredName "x" 3 4, authoredName "x" 5 6]
     (authoredSpan 7 9)
 
-private def authoredActiveVariable : LocatedName :=
+def authoredActiveVariable : LocatedName :=
   authoredName "x" 20 21
 
-private def authoredActiveVariableEntry : ObjectOccurrence :=
+def authoredActiveVariableEntry : ObjectOccurrence :=
   { kind := .variable, occurrence := authoredActiveVariable }
 
-private def authoredLateActiveVariableStatement : RawStatement :=
+def authoredLateActiveVariableStatement : RawStatement :=
   .varDecl (authoredSpan 0 2)
     [authoredName "fresh" 3 8, authoredName "x" 9 10]
     (authoredSpan 11 13)
 
-private def authoredFloatingTypecode : LocatedName :=
+def authoredFloatingTypecode : LocatedName :=
   authoredName "wff" 40 43
 
-private def authoredHistoricalTypecode : LocatedName :=
+def authoredHistoricalTypecode : LocatedName :=
   authoredName "class" 44 49
 
-private def authoredFloatingVariable : LocatedName :=
+def authoredFloatingVariable : LocatedName :=
   authoredName "x" 50 51
 
-private def authoredFloatingTypecodeEntry : ObjectOccurrence :=
+def authoredFloatingTypecodeEntry : ObjectOccurrence :=
   { kind := .constant, occurrence := authoredFloatingTypecode }
 
-private def authoredHistoricalTypecodeEntry : ObjectOccurrence :=
+def authoredHistoricalTypecodeEntry : ObjectOccurrence :=
   { kind := .constant, occurrence := authoredHistoricalTypecode }
 
-private def authoredFloatingVariableEntry : ObjectOccurrence :=
+def authoredFloatingVariableEntry : ObjectOccurrence :=
   { kind := .variable, occurrence := authoredFloatingVariable }
 
-private def authoredFloatingStatement : RawStatement :=
+def authoredFloatingStatement : RawStatement :=
   .floating (authoredSpan 0 2) (authoredName "wx" 3 5)
     (authoredName "wff" 6 9) (authoredName "x" 10 11)
     (authoredSpan 12 14)
 
-private def authoredEssentialLabel : LocatedName :=
+def authoredEssentialLabel : LocatedName :=
   authoredName "ex" 60 62
 
-private def authoredEssentialStatement : RawStatement :=
+def authoredEssentialStatement : RawStatement :=
   .essential (authoredSpan 0 2) authoredEssentialLabel
     authoredFloatingTypecode [authoredFloatingVariable]
     (authoredSpan 12 14)
 
-private def authoredEssentialFormula :
+def authoredEssentialFormula :
     Mettapedia.Languages.Metamath.InferenceEncoding.ConstantHeadedFormula :=
   { typecode := "wff", body := [.var "x"] }
 
-private def authoredWrongEssentialFormula :
+def authoredWrongEssentialFormula :
     Mettapedia.Languages.Metamath.InferenceEncoding.ConstantHeadedFormula :=
   { typecode := "wff", body := [.const "x"] }
 
-private def authoredEssentialEntry : ObjectOccurrence :=
+def authoredEssentialEntry : ObjectOccurrence :=
   { kind := .label, occurrence := authoredEssentialLabel }
 
-private def authoredPriorVariableTypecode : VariableTypecodeOccurrence :=
+def authoredPriorVariableTypecode : VariableTypecodeOccurrence :=
   { statementPosition := 17
     label := authoredName "oldx" 52 56
     typecode := authoredHistoricalTypecode
     variableName := authoredFloatingVariable }
 
-private def authoredCloseScopeStatement : RawStatement :=
+def authoredCloseScopeStatement : RawStatement :=
   .closeScope (authoredSpan 30 32)
 
-private def authoredRootCheckpoint : ScopeCheckpoint :=
+def authoredRootCheckpoint : ScopeCheckpoint :=
   { activeVariableFrontier := objectRootKey
     activeHypothesisFrontier := objectRootKey
     activeDistinctFrontier := objectRootKey
     dvOccurrenceFrontier := natAtom 0 }
 
-private def authoredNestedEnvironment : Atom :=
+def authoredNestedEnvironment : Atom :=
   sourceEnvironmentAtom authoredOwner
     (listAtom id [scopeCheckpointAtom authoredRootCheckpoint]) 0 0
 
-private def authoredInitialScopedRows : List Atom :=
+def authoredInitialScopedRows : List Atom :=
   emptyScopedActivityRows authoredOwner ++ dvOccurrenceRows authoredOwner []
 
-private def directlyAuthoredDeclarationProgram
+def directlyAuthoredDeclarationProgram
     (statement : RawStatement) (inventory : List ObjectOccurrence) : List Atom :=
   genericVerifierProgram authoredMetamathVerifierGSLT ++
     [sourceCurrentAtom authoredOwner 0 1 statement,
@@ -668,7 +752,7 @@ def authoredScopeUnderflowProgram : List Atom :=
       variableTypecodeLedgerRows authoredOwner [] ++
       authoredInitialScopedRows
 
-private def directlyAuthoredEssentialProgram
+def directlyAuthoredEssentialProgram
     (candidateFormula :
       Mettapedia.Languages.Metamath.InferenceEncoding.ConstantHeadedFormula)
     (inventory : List ObjectOccurrence) : List Atom :=
@@ -827,3 +911,5 @@ def exportAuthoredDeclarationControlFromEnvironment : IO UInt32 := do
       IO.eprintln
         "set METTAPEDIA_MM2_AUTHORED_DECLARATION_MODE and METTAPEDIA_MM2_AUTHORED_DECLARATION_OUTPUT"
       return 2
+
+end

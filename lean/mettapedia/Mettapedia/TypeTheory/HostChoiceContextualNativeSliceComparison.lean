@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.HostChoiceWiderPresheafNativeAdjunction
-import Mettapedia.TypeTheory.ContextualSmallFamilyNativeSigma
+module
+
+public import Mettapedia.TypeTheory.HostChoiceWiderPresheafNativeAdjunction
+public import Mettapedia.TypeTheory.ContextualSmallFamilyNativeSigma
 
 /-!
 # Comparison with the successor-ambient native slice interface
@@ -10,6 +12,9 @@ compared with the chosen native pullback. This optional interface inherits
 the external assumptions of the native category and limit constructions;
 the underlying original-bound coordinate constructions remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

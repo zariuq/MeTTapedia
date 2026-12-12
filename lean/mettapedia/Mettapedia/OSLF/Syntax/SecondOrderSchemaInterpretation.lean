@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SecondOrderBindingAlgebraMap
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderBindingAlgebraMap
 
 /-!
 # Authored schemas in an extended binding signature
@@ -6,6 +8,8 @@ import Mettapedia.OSLF.Syntax.SecondOrderBindingAlgebraMap
 Schema inclusion and its interpretation laws are independent of equation
 closure, quotient categories and their semantic soundness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

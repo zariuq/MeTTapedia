@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.AffineFeatureFamily
-import Mettapedia.Computability.PNP.FirstActiveFeature
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import Mettapedia.Computability.PNP.AffineFeatureFamily
+public import Mettapedia.Computability.PNP.FirstActiveFeature
+public import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # P vs NP grassroots: affine decision-list predictors on the VV column view
@@ -22,6 +24,8 @@ So if the switched predictors collapse to an affine decision-list algebra on
 the VV column view, the optimistic route gets an even smaller explicit encoded
 class than the sparse-threshold family.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

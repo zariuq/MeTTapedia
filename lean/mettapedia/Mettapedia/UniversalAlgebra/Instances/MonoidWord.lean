@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAlgebra.Instances.Monoid
-import Mettapedia.UniversalAlgebra.BoundedTerm
+module
+
+public import Mettapedia.UniversalAlgebra.Instances.Monoid
+public import Mettapedia.UniversalAlgebra.BoundedTerm
 
 /-!
 # Ordered word semantics for monoid terms
@@ -9,6 +11,8 @@ The resulting word retains order and multiplicity. Evaluating that word by
 the free-monoid lift agrees with the independently defined term evaluator;
 simultaneous substitution replaces each occurrence by its supplied word.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

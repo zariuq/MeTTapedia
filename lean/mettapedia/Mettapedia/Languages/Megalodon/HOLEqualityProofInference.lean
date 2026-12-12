@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.HOLEqualityProofTemplates
-import Mettapedia.Languages.Megalodon.HOLProofSpecialization
+module
+
+public import Mettapedia.Languages.Megalodon.HOLEqualityProofTemplates
+public import Mettapedia.Languages.Megalodon.HOLProofSpecialization
+
+@[expose] public section
 
 /-!
 # Native equality inference for typed HOL arguments
@@ -210,3 +214,5 @@ theorem eta (function : Term (Constant environment) gamma (domain ⇒ result))
 #print axioms eta
 
 end Mettapedia.Languages.Megalodon.HOLEqualityProofInference
+
+end

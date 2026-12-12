@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceKindEngine
-import Mettapedia.GSLT.Core.IndexedOperational
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceKindEngine
+public import Mettapedia.GSLT.Core.IndexedOperational
 
 /-!
 # Space kinds as GSLTs
@@ -44,6 +46,9 @@ the GSLT closed under its steps (`freshGSLT`, `fresh_step`), the map is a
 covered translation into the bag (`freshToBag`) that keeps `match`
 (`matchAt_freshToBag`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.UniverseLevel.Extension
+module
+
+public import Mettapedia.TypeTheory.UniverseLevel.Extension
 
 /-!
 # Initiality is needed for bounds
@@ -16,6 +18,8 @@ is still allowed, but `ω + 2` does not lie under `ω + 1`.
 The unbounded theorem still applies to this embedding. This module does not
 use the comparison of level notations with ordinals.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mathlib.Computability.Language
-import Mathlib.Data.List.TakeDrop
+module
+
+public import Mathlib.Computability.Language
+public import Mathlib.Data.List.TakeDrop
 
 /-!
 # Language-founded longest-prefix and leftmost-longest search
@@ -8,6 +10,9 @@ The algorithms query membership in a formal language. Their specifications
 refer to that language independently of how its membership decision is
 implemented. Empty matches are included, including at the end of the input.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -23,7 +28,7 @@ def PrefixMatch (L : Language α) (input : List α) (n : Nat) : Prop :=
 variable (L : Language α) [DecidablePred (· ∈ L)]
 
 /-- Test prefix lengths in descending order, including the empty prefix. -/
-private def longestPrefixUpTo (input : List α) : Nat → Option Nat
+def longestPrefixUpTo (input : List α) : Nat → Option Nat
   | 0 => if input.take 0 ∈ L then some 0 else none
   | n + 1 => if input.take (n + 1) ∈ L then some (n + 1)
       else longestPrefixUpTo input n
@@ -370,8 +375,8 @@ theorem search_longest (input : List α) (span : MatchSpan)
 
 section Examples
 
-private def oneOrTwoA : Language Char := {word | word = ['a'] ∨ word = ['a', 'a']}
-private instance : DecidablePred (· ∈ oneOrTwoA) := fun word =>
+def oneOrTwoA : Language Char := {word | word = ['a'] ∨ word = ['a', 'a']}
+instance : DecidablePred (· ∈ oneOrTwoA) := fun word =>
   inferInstanceAs (Decidable (word = ['a'] ∨ word = ['a', 'a']))
 
 /-- Ordered alternatives do not override longest-match selection. -/

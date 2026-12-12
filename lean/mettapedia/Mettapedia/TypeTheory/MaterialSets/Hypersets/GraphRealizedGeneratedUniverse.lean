@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedContextualFamilies
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualAuthoredGeneratedClassification
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedContextualFamilies
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualAuthoredGeneratedClassification
 
 /-!
 # Generated graph receipts in the constructed family universe
@@ -15,6 +17,9 @@ The generated recipe and whole native family remain retained data. This
 construction does not recover them from a present material carrier or
 assert internally small code universes or transfinite closure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

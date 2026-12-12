@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveMeTTaData
-import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecSourceControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveMeTTaData
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedNatVecSourceControls
 
 /-! # Declaration-data controls through the existing indexed interpretation -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveMeTTaDataControls
 

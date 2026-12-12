@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightLicensedPublication
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightLicensedPublication
 
 /-!
 # Actual entry installation preserves rooted context and private authority
@@ -8,6 +10,9 @@ Client processes, their own activation and all actor rights remain unchanged.
 The actual rebuilt system retains prior firings and runs, and every later
 protected publication retains the rooted context and original source theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

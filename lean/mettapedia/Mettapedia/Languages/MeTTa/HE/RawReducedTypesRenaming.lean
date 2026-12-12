@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.RawReducedTypes
-import Mettapedia.Languages.MeTTa.HE.RawBindingTransitionRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawReducedTypes
+public import Mettapedia.Languages.MeTTa.HE.RawBindingTransitionRenaming
 
 /-!
 # Coherent coordinates through reduced type inference
@@ -8,6 +10,9 @@ The internal undefined object is not renamed. A variable can still
 capture it before the grounded hook runs. The covered match word and
 its range readback use the same variable action.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

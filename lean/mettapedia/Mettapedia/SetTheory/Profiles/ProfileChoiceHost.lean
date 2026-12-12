@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.Profiles.ProfileChoice
+module
+
+public import Mettapedia.SetTheory.Profiles.ProfileChoice
 
 /-!
 # Explicit host-Choice witness extraction
@@ -9,6 +11,8 @@ operation here, implemented with Lean's named `Classical.choice`. It supplies
 new witnesses and does not invert the loss of original occurrence evidence.
 This host operation adopts no native extensional set-Choice law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

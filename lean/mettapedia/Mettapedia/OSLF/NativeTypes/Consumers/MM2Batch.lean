@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2RowMajorResumable
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2RowMajorResumable
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+
+@[expose] public section
 
 /-!
 # Generated native observations for captured MM2 batch publication
@@ -340,3 +344,5 @@ theorem inhabits_iff_check_proves (profile : Profile) (scope : ProgrammableSpace
     exact (check_proved profile scope current target checkpoint grant spent receipt accepted).1
 
 end Mettapedia.OSLF.NativeTypes.Consumers.MM2Batch
+
+end

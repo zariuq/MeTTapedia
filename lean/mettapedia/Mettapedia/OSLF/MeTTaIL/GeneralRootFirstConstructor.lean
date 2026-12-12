@@ -1,9 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralRootConstructor
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralRootConstructor
 
 /-! A fixed constructor in a rule's first argument is retained by an
 actual root match. These nested head constraints distinguish request and
 answer variants without relying on rule order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

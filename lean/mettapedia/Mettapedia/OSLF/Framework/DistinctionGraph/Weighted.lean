@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.DistinctionGraph
-import Mettapedia.OSLF.Framework.EvidenceSemantics
-import Mettapedia.PLN.Evidence.EvidenceKSBridge
-import Mettapedia.PLN.Evidence.HeytingValuationOnEvidence
+module
+
+public import Mettapedia.OSLF.Framework.DistinctionGraph
+public import Mettapedia.OSLF.Framework.EvidenceSemantics
+public import Mettapedia.PLN.Evidence.EvidenceKSBridge
+public import Mettapedia.PLN.Evidence.HeytingValuationOnEvidence
 
 /-!
 # Weighted Distinction Graph + Projection Separation
@@ -28,6 +30,9 @@ one-way scalar fidelity.
 - Goertzel, "Graphtropy" (2026)
 - Goertzel, "Graph Probability" (2026)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.DistinctionGraph.Weighted
 

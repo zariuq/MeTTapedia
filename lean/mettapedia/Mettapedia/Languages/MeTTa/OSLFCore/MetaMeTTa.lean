@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.State
-import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.State
+public import Mettapedia.Languages.MeTTa.SubstitutionAlgebra
+public import Mathlib.Logic.Relation
 
 /-!
 # Finite extensional register rules of Meta-MeTTa
@@ -21,6 +23,8 @@ equation-LHS condition; it is not silently strengthened to contextual coverage.
 The displayed indexing does not settle whether empty matching families are
 allowed. Both named policies are retained, with the same nonempty controls.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.SourceIntegerProvider
-import Mettapedia.OSLF.Framework.RelationalCompletionTypeSynthesis
+module
+
+public import Mettapedia.GSLT.Parsing.SourceIntegerProvider
+public import Mettapedia.OSLF.Framework.RelationalCompletionTypeSynthesis
 
 /-!
 # Completion types inferred directly from authored provider equations
@@ -15,6 +17,9 @@ integer comparison, optional exact successor, quoted input echo and completed
 failure. A judgment concerns one occurrence, not whole-program rule
 uniqueness, arbitrary caller binding, machine integer bounds or full PeTTa.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -156,7 +161,7 @@ def checkBinaryType (sources : List Source) (info : BinaryTypeInfo)
     (names : String × String) : Option (BinaryJudgment sources) :=
   if valid : info.Authentic sources names then some ⟨info, names, valid⟩ else none
 
-private def inferBinaryCandidates (sources : List Source) (occurrence : Nat)
+def inferBinaryCandidates (sources : List Source) (occurrence : Nat)
     (relation : String) (names : String × String) :
     List (Bool × Bool) → Option (BinaryJudgment sources)
   | [] => none

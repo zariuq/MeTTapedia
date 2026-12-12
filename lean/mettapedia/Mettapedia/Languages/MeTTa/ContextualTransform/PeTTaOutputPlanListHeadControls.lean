@@ -1,9 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanProgramFormation
-import Lean.Elab.Tactic.Cbv
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.OutputPlanProgramFormation
+public import Lean.Elab.Tactic.Cbv
 
 /-! Static list heads are data, while a head needing another call/dispatch
 cannot use that emission. The source's unsupported regions keep their meaning
 outside this compiler component rather than becoming empty answers. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

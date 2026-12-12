@@ -1,7 +1,9 @@
-import Mettapedia.Machines.TIsa.X86ControlFlags
-import Mettapedia.Machines.TIsa.X86FrameIncrement
-import Mettapedia.Machines.TIsa.X86FuelPrefix
-import Mettapedia.Machines.TIsa.Loop
+module
+
+public import Mettapedia.Machines.TIsa.X86ControlFlags
+public import Mettapedia.Machines.TIsa.X86FrameIncrement
+public import Mettapedia.Machines.TIsa.X86FuelPrefix
+public import Mettapedia.Machines.TIsa.Loop
 
 /-!
 # Fetched register counter increment from the original immediate handler
@@ -17,6 +19,9 @@ immediate controls are included. Source loop admission supplies the stronger
 no-wrap condition; loop latch/backedge, body invariants and public ABI
 composition remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -225,11 +230,11 @@ theorem executes (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandlers)
 
 
 namespace Controls
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def cells (destination : Fin 16) : List (Nat × BitVec 8) :=
+def cells (destination : Fin 16) : List (Nat × BitVec 8) :=
   (List.range 4).map fun index => (4096 + index, BitVec.ofNat 8 (((code destination)[index]?).getD 0))
 
 private theorem distinct (destination : Fin 16) :
@@ -239,7 +244,7 @@ private theorem distinct (destination : Fin 16) :
     decide
   simpa only [List.nodup_iff_pairwise_ne, List.pairwise_map, beq_eq_false_iff_ne] using keys
 
-private noncomputable def before (destination : Fin 16) (value : Word) : State :=
+noncomputable def before (destination : Fin 16) (value : Word) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl
@@ -306,7 +311,7 @@ theorem wraparound (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandlers)
 
 theorem changed_destination : code 12 ≠ code 13 := by decide
 
-private noncomputable def changed (destination : Fin 16) (value : Word) : State :=
+noncomputable def changed (destination : Fin 16) (value : Word) : State :=
   { before destination value with mem := (before destination value).mem.insert 4099 (2#8) }
 
 theorem changed_immediate_rejected (destination : Fin 16) (value : Word) :

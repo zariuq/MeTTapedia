@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlArithmeticAdequacy
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlArithmeticAdequacy
 
 /-! An independently evaluated source result and an actual loaded service
 execution compose into preservation and reflection over encoded results.
 The two premises remain separate proof obligations for each primitive.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

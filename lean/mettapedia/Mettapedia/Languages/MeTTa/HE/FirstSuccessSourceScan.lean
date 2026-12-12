@@ -1,4 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceApplicability
+module
+
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceApplicability
+
+@[expose] public section
 
 /-!
 # Constructed first-success scan through actual qualified callbacks

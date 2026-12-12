@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicExecution
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicExecution
 
 /-!
 # Compiling the ports of a symbolic firing
@@ -8,6 +10,9 @@ code. The emitted t-ISA MATCH only checks resource use and records
 the equation. Different occurrences with equal labels can still
 take different slots; reads may share a live occurrence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

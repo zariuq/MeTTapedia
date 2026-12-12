@@ -1,12 +1,17 @@
-import Mathlib.Tactic
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNUntrustedOracleAdapters
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderCertifiedChainingRegression
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNUntrustedOracleAdapters
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderCertifiedChainingRegression
 
 /-!
 # Untrusted Oracle Adapter Regression
 
 Concrete canaries for the theorem-facing untrusted-oracle adapter layer.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder
 

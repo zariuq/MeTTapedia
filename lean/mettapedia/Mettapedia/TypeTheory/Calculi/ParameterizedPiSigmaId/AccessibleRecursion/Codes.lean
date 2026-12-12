@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Package
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Structural
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Package
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Structural
 
 /-!
 # The accessibility code
@@ -27,6 +29,8 @@ Substitution and renaming commute with each builder (`subst_acc`,
 typed (`Laws.acc_typed`), and the natural-deduction rules of implication and of
 both quantifiers hold in the package (`Laws.impIntro`, `Laws.allIntro`, …).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

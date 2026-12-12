@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.ModalEquivalence
-import Mettapedia.OSLF.Framework.GeneratedTyping
+module
+
+public import Mettapedia.OSLF.Framework.ModalEquivalence
+public import Mettapedia.OSLF.Framework.GeneratedTyping
 
 /-!
 # Derived Typing from Constructor Category + Change-of-Base
@@ -34,6 +36,9 @@ the constructor category's change-of-base structure (Phase B-C).
 - Meredith & Stay, "Operational Semantics in Logical Form" §5-§6
 - Williams & Stay, "Native Type Theory" (ACT 2021) §3
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.DerivedTyping
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.MeTTa.Formation.SortFormation
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formation.SortFormation
 
 /-!
 # Dummy-sort admission in the retained MM0 source
@@ -7,6 +9,9 @@ Named parameters and fresh dummies have different restrictions. This source
 traversal accepts exactly the kernel's known, non-strict, non-free dummy
 sorts. It retains list order, stops on refusal and changes no store or cell.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -23,7 +28,7 @@ open Store (natural)
 open ListAccess (listValue viewValue)
 open TableAccess (tableValue)
 
-private def equation : SpaceSemantics.Equation := (kernelSource.program.equations.take 103)[102]'(by decide)
+def equation : SpaceSemantics.Equation := (kernelSource.program.equations.take 103)[102]'(by decide)
 private def viewEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 104)[103]'(by decide)
 private def nextEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 105)[104]'(by decide)
 private def casesOf (body : Atom) : SpaceSemantics.Cases :=
@@ -33,7 +38,7 @@ private def casesOf (body : Atom) : SpaceSemantics.Cases :=
 private def cases := casesOf viewEquation.body
 private def nextCases := casesOf nextEquation.body
 private def consBody := (cases[1]'(by decide)).2
-private def environment (handle : Handle) (dummies : List Nat) : Subst :=
+def environment (handle : Handle) (dummies : List Nat) : Subst :=
   [("dummies", listValue (dummies.map natural)), ("sorts", tableValue handle)]
 private def viewEnvironment (handle : Handle) (dummies : List Nat) : Subst :=
   [("sorts", tableValue handle), ("valueInput", viewValue (dummies.map natural))]

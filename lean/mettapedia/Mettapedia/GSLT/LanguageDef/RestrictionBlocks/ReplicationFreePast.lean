@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationShapes
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.CopyTwins
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationShapes
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.CopyTwins
 
 /-!
 # Free names past a block, below a size
@@ -11,6 +13,9 @@ under an order (`freePast_reading`), so a canonical block uses past its restrict
 uses (`freePast_normal`). These hold below a size, so the induction on size that establishes the laws of absorption
 can carry them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

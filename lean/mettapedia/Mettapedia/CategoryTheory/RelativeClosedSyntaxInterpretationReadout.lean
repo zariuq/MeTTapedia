@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctor
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxClosed
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxLimits
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctor
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxClosed
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxLimits
 
 /-!
 # Native structural readouts of the quotient interpretation
@@ -11,6 +13,8 @@ equalizer-inclusion readouts retain the complete native arrows. Their
 endpoint comparisons are earned from the deterministic evaluator, rather
 than supplied as interpretation or preservation capabilities.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

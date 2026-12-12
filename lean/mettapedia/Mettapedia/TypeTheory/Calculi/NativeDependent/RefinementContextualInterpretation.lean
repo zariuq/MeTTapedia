@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractEvidenceExtraction
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualCwf
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPredicates
-import Mettapedia.GSLT.Core.ContextualLadderBaseCategory
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractEvidenceExtraction
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualCwf
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPredicates
+public import Mettapedia.GSLT.Core.ContextualLadderBaseCategory
 
 /-!
 # Actual semantic values of generated refinement equation classes
@@ -15,6 +17,9 @@ descent to the independently authored quotients.
 Raw contexts remain objects. The semantic readouts retain supplied dependent
 values; no complete interpreter or classifying property is a model field.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

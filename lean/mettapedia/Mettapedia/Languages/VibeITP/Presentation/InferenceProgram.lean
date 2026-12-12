@@ -1,4 +1,21 @@
-import Mettapedia.Languages.VibeITP.Presentation.InstantiationSignature
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.InstantiationSignature
+
+public meta import Mettapedia.Languages.VibeITP.Presentation.InstantiationSignature
+import all Mettapedia.Languages.VibeITP.Presentation.InstantiationSignature
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+@[expose] public section
 
 /-!
 # Authored static inference operand checks
@@ -21,12 +38,12 @@ namespace Mettapedia.Languages.VibeITP.Presentation.ComputationalInference
 open ComputationalData ComputationalShift ComputationalSubstitution ComputationalInstantiation
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 
-private def call (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
-private def slot (name : String) : Term := .var name
-private def equation (name head : String) (arguments : List Term) (body : Term) : Equation :=
-  ⟨name, head, arguments, body⟩
-
-def inferenceEquations : Program := [
+def inferenceEquations : Program :=
+  let call (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
+  let slot (name : String) : Term := .var name
+  let equation (name head : String) (arguments : List Term) (body : Term) : Equation :=
+    ⟨name, head, arguments, body⟩
+  [
   equation "term-equal-bound" "vibe:term-eq"
     [call "Vibe:BVar" [slot "i"], call "Vibe:BVar" [slot "j"]]
     (call "nik:nat-eq" [slot "i", slot "j"]),
@@ -152,7 +169,7 @@ theorem inferenceEquations_disjoint :
 
 theorem inferenceProgram_leftLinear : LeftLinear inferenceProgram := by
   have additional : LeftLinear inferenceEquations := by
-    simp [LeftLinear, inferenceEquations, equation, call, slot, natural, Spec.Builtin.slot,
+    simp [LeftLinear, inferenceEquations, natural, Spec.Builtin.slot,
       patternVarsList, patternVars]
   intro equation member
   rcases List.mem_append.mp member with old | added
@@ -165,7 +182,7 @@ theorem inferenceProgram_dataSeparated : DataSeparated inferenceProgram computat
     have old := instantiationProgram_dataSeparated.undefined head member
     have added : inferenceEquations.defines head = false := by
       simp [constructorHeads] at member
-      rcases member with rfl | rfl | rfl <;> simp [Program.defines, inferenceEquations, equation]
+      rcases member with rfl | rfl | rfl <;> simp [Program.defines, inferenceEquations]
     change (instantiationProgram ++ inferenceEquations).any _ = false
     rw [List.any_append]
     change (instantiationProgram.defines head || inferenceEquations.defines head) = false
@@ -239,3 +256,5 @@ theorem inference_apply (head : String) (used : head ∈ inferenceEquations.map 
     ← inference_dispatch.defines head used, ← inference_dispatch.select head used arguments]
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalInference
+
+end

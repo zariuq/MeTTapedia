@@ -1,5 +1,7 @@
-import Mathlib.Data.Finset.Basic
-import Mettapedia.Logic.HOL.LogicalInduction.Code
+module
+
+public import Mathlib.Data.Finset.Basic
+public import Mettapedia.Logic.HOL.LogicalInduction.Code
 
 /-!
 # Deductive Processes for HOL Logical-Induction Infrastructure
@@ -11,6 +13,8 @@ Following Garrabrant, Benson-Tilsen, Critch, Soares, and Taylor,
 *Logical Induction*, arXiv:1609.03543v5 (2020), the belief process is
 parameterized by a slow deductive process rather than a hard-coded prover.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.LogicalInduction
 

@@ -1,8 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedQueryControls
 
 /-! Authored CTL EU round with nested current-state queries, a named presence
 guard and two writes per genuinely new predecessor. This is a round control,
 not the complete EU driver/fixed-point theorem. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

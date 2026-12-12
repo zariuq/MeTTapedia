@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.ConstructivePresheafFunctionPredicates
-import Mettapedia.GSLT.Topos.PresheafEventModalControls
+module
+
+public import Mettapedia.GSLT.Topos.ConstructivePresheafFunctionPredicates
+public import Mettapedia.GSLT.Topos.PresheafEventModalControls
 
 /-!
 # Function-object and future-argument controls
@@ -9,6 +11,8 @@ values. A predicate with no arguments at stage zero gains an argument later;
 checking a function only against its current arguments therefore misses a
 violation. The internal function predicate detects that later argument.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

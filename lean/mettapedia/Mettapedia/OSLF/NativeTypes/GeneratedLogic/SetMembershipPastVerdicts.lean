@@ -1,4 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastSentences
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipPastSentences
+
+@[expose] public section
 
 /-!
 # Verdicts on past modalities and quantifiers over a type, from representatives
@@ -273,3 +277,5 @@ theorem everyVerdict_iff (plain : body.toFormula.plainModal = true) (type : Type
     · exact Or.inr ((sat_iff_eval plain rHolds).mp (every (hfOf rHolds) ((typePlain_eval_iff type rHolds).mp typed)))
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings
+
+end

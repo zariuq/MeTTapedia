@@ -1,4 +1,6 @@
-import Mettapedia.Cybernetics.HierarchicalComplexity.Basic
+module
+
+public import Mettapedia.Cybernetics.HierarchicalComplexity.Basic
 
 /-!
 # Binary composition, commutation, and hierarchical order
@@ -7,6 +9,8 @@ Binary schedules form a chain exactly when their composites agree at the
 initial state. Separated updates commute; interaction alone does not entail
 order sensitivity. The rank laws require the declared child homogeneity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

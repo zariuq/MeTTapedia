@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.QuantifierArgumentEmission
-import Lean
+module
+
+public import Mettapedia.Languages.HOLLight.QuantifierArgumentEmission
+public import Lean
 /-!
 # Executable instruction table for naming followed by SPEC emission
 
@@ -9,6 +11,9 @@ runtime arguments. The instruction table, initial state and transition
 function equal the machines used in the complete naming/emission clock.
 The final template is held in an array with its length supplied once.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option allowUnsafeReducibility true
@@ -125,9 +130,9 @@ theorem body_exact (template : Indexed.Template Alphabet 3) :
 
 abbrev Key := Option (preparedMachine.K ⊕ Indexed.Stack)
 
-private def optionEquality {A : Type} (equality : DecidableEq A) : DecidableEq (Option A) :=
+def optionEquality {A : Type} (equality : DecidableEq A) : DecidableEq (Option A) :=
   @Option.instDecidableEq A equality
-private def sumEquality {A B : Type} (left : DecidableEq A) (right : DecidableEq B) : DecidableEq (A ⊕ B) :=
+def sumEquality {A B : Type} (left : DecidableEq A) (right : DecidableEq B) : DecidableEq (A ⊕ B) :=
   fun x y => @instDecidableEqSum A B left right x y
 
 def keyEquality : DecidableEq Key :=

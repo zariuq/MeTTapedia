@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseApplications
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseApplicationInputs
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllInterpretation
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseApplications
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseApplicationInputs
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllInterpretation
 
 /-!
 # Original case applications with a genuine nonempty All input
@@ -11,6 +13,8 @@ of All evidence. The case guards are explicit, independently realized input
 premises. The parent result is derived by applying those guards; it is not
 an input premise. Existential use keeps the All witness local.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

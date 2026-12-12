@@ -1,10 +1,12 @@
-import Mettapedia.Languages.C11.StatementDataInteraction
-import Mettapedia.Languages.C11.FixedCoreStatements
-import Mettapedia.Languages.C11.StatementHistory
-import Mettapedia.Languages.C11.ExpressionEventHistory
-import Mettapedia.GSLT.Distinction.SimulationComposition
-import Mettapedia.GSLT.Distinction.SpanTransport
-import Mettapedia.Machines.ProductiveCoreAdapters
+module
+
+public import Mettapedia.Languages.C11.StatementDataInteraction
+public import Mettapedia.Languages.C11.FixedCoreStatements
+public import Mettapedia.Languages.C11.StatementHistory
+public import Mettapedia.Languages.C11.ExpressionEventHistory
+public import Mettapedia.GSLT.Distinction.SimulationComposition
+public import Mettapedia.GSLT.Distinction.SpanTransport
+public import Mettapedia.Machines.ProductiveCoreAdapters
 
 /-!
 # A constructed statement-machine refinement stage
@@ -46,6 +48,9 @@ first failure diagnostic; individual located histories retain those exact
 receipts. Allocation, function calls and nested effectful operands are outside
 this common fragment, and are not replaced by vacuous transitions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

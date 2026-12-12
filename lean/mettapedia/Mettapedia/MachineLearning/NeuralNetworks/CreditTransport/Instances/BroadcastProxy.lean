@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Core
-import Mathlib.Tactic
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Core
+public import Mathlib.Tactic
 
 /-!
 # Broadcast and learned-proxy credit
@@ -9,6 +11,8 @@ common finite credit-transport interface.  Broadcast output error is classified
 as broadcast-local.  A learned proxy is module-local when consumed, while its
 teacher dependence remains explicit in the oracle audit.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

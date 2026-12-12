@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTJudgmentEmbedding
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTJudgmentEmbedding
 
 /-!
 # Judgment embeddings presented by rule images
@@ -24,6 +26,9 @@ application is determined by the rule's arguments, so a claim map that does
 not commute with instantiation leaves no image application with the mapped
 conclusion in any target.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

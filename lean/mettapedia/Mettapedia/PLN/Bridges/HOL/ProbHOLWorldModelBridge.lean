@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.Probabilistic.Semantics
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
+module
+
+public import Mettapedia.Logic.HOL.Probabilistic.Semantics
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
 
 /-!
 # Thin WM-Facing Bridge for Probabilistic HOL Semantics
@@ -18,6 +20,8 @@ This separation is important for future Logical Induction work in the sense of
 Garrabrant, Benson-Tilsen, Critch, Soares, and Taylor, *Logical Induction*,
 arXiv:1609.03543v5 (2020).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.ProbHOLWorldModelBridge
 

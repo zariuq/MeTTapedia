@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingRoles
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingRoles
 
 /-!
 # What reading from a place reaches
@@ -7,6 +9,9 @@ Reading back from a place reads the components sitting there, and under each mar
 reached from the marker's location among those placed elsewhere (`Reaches`). Components sitting at no reached place
 are never read (`readPlaced_unreached`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

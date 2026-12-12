@@ -7,7 +7,11 @@ Main exports: Runs, RunsAll, AliasFinalizationBisimulation,
   aliasFinalizationBisimulation, alias_then_identity_succeeds,
   if_before_alias_fails, if_after_alias_succeeds
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.OpenSubstitution
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.OpenSubstitution
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologCore.OpenOrdered
 

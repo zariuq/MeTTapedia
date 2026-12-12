@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HELiteralWorkerDelivery
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HELiteralWorkerDelivery
 
 /-! # Literal worker delivery theorem dependencies -/
+
+@[expose] public section
 
 #print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HELiteralWorkerDelivery.raw_numeric
 #print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HELiteralWorkerDelivery.scoped_numeric

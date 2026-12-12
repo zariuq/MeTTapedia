@@ -1,0 +1,4 @@
+(exercise (given n MyNat)
+  (prove myAdd_zero (= (myAdd n mz) n) refl))
+(exercise (given a Element) (given l MyList)
+  (prove myLength_cons (= (myLength (cons a l)) (s (myLength l))) refl))

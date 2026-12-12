@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
 
 /-!
 # Exact lookup in finite inference signatures
@@ -8,6 +10,9 @@ This is the generic finite-signature fact used by generated and authored
 calculi alike; individual language families need only prove membership and
 head uniqueness.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -64,10 +69,10 @@ theorem CalculusLanguageDef.lookupJudgment?_eq_some_of_mem
 
 namespace Canary
 
-private def first : JudgmentDecl := ⟨"lookup:first", 1⟩
-private def second : JudgmentDecl := ⟨"lookup:second", 2⟩
+def first : JudgmentDecl := ⟨"lookup:first", 1⟩
+def second : JudgmentDecl := ⟨"lookup:second", 2⟩
 
-private def uniqueDefinition : CalculusLanguageDef :=
+def uniqueDefinition : CalculusLanguageDef :=
   { name := "inference-signature-lookup"
     types := []
     terms := []
@@ -82,7 +87,7 @@ theorem unique_member_is_found :
   · decide
   · simp [uniqueDefinition]
 
-private def duplicateDefinition : CalculusLanguageDef :=
+def duplicateDefinition : CalculusLanguageDef :=
   { uniqueDefinition with judgments := [first, first] }
 
 /-- Duplicate heads are rejected by lookup rather than resolved by order. -/

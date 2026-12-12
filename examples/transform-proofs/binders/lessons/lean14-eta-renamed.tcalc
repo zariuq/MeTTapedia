@@ -1,0 +1,3 @@
+; The same claim with the bound variable renamed: the checker is given the same nameless claim.
+(given f function)
+(prove eta-for-functions (= f (fn y (f y))) eta)

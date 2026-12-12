@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LinearHornAdequacy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LinearHornAdequacy
 
 /-!
 # Horn proofs retain installed schemas and computed activation origins
@@ -14,6 +16,8 @@ adds proof objects and origin-preserving comparisons, not another activation
 engine or transition interpreter. Scope allocation, contextual stored-row
 views and publication authority remain profile obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

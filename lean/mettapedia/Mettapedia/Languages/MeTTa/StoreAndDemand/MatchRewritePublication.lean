@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStoreSelection
-import Mettapedia.Languages.MeTTa.HE.Space
-import Mettapedia.Languages.ProcessCalculi.MORK.AtomRenaming
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.OrderedStore
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Spaces
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStoreSelection
+public import Mettapedia.Languages.MeTTa.HE.Space
+public import Mettapedia.Languages.ProcessCalculi.MORK.AtomRenaming
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.OrderedStore
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Spaces
 
 /-!
 # Ordered publication of an occurrence census
@@ -13,6 +15,9 @@ occurrence alone. An incomplete or ambiguous read refuses preparation. The
 ordered Transform step consumes the selected identities and appends the
 materialized outputs with independently scoped variables.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import Mettapedia.Logic.ASP.Certificate
-import Mettapedia.Logic.ASP.Checker
+module
+
+public import Mettapedia.Logic.ASP.Certificate
+public import Mettapedia.Logic.ASP.Checker
+
+@[expose] public section
 
 /-!
 # Controls for Hall steps in certificates
@@ -163,3 +167,5 @@ theorem cPig32_without_hole_refused :
   decide +kernel
 
 end Mettapedia.Logic.ASP.HallStepControls
+
+end

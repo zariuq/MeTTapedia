@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoDirectInventory
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DirectBagControls
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Soup.RhoDirectInventory
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DirectBagControls
 
 /-! # Boundaries between literal and equational channel matching
 A quotation of a drop is an alias, not a negative-channel example.
 Selecting occurrences is independent of which equality the redex uses.
 A parallel frame can also introduce a communication not possible inside
 either single-member component. -/
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Compilation.Hosting.Soup.RhoDirectInventory.Controls
 open Mettapedia.Languages.ProcessCalculi.RhoCalculus
 open Canonical (canonicalize)

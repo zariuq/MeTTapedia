@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.TptpLexicalNames
+module
+
+public import Mettapedia.GSLT.Parsing.TptpLexicalNames
 
 /-!
 # Reader-parametric lexical symbol escaping
@@ -20,6 +22,9 @@ formalize any native reader, configure its tokenizer, or guarantee that a
 formula cannot be evaluated by user equations. The larger expression/string
 printer boundary is also separate from symbol spelling admission.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Machines.KeyedImprovementTransactions
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.Machines.KeyedImprovementTransactions
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Information sufficient for a keyed improvement
@@ -13,6 +15,8 @@ replacement. A consumer without the old store needs still more information:
 for natural-number candidate `c`, the result has exactly `c + 2` classes.
 These are interface-relative bounds, not bounds on total implementation memory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

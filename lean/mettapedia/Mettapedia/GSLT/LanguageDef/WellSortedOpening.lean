@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.WellSortedClosing
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSortedClosing
 
 /-!
 # Opening an outer bound slot into a declared free name
@@ -7,6 +9,8 @@ Every authored constructor and binder is preserved. The opened slot is
 outside the existing bound context, so its replacement introduces a named
 free occurrence without shifting or conflating the surviving bound indices.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -24,11 +28,9 @@ theorem matchesParameterRepresentation_openFVar_iff
   | abstractionNamed =>
       cases pattern <;> simp only [openBVar] <;> try rfl
       case bvar => split_ifs <;> rfl
-      case lambda binder body => cases binder <;> simp only [MatchesParameterRepresentation]
   | multiAbstractionNamed =>
       cases pattern <;> simp only [openBVar] <;> try rfl
       case bvar => split_ifs <;> rfl
-      case multiLambda arity binders body => cases binders <;> simp only [MatchesParameterRepresentation]
 
 mutual
   theorem HasType.openLast {language : LanguageDef} {free : FreeTypeContext}

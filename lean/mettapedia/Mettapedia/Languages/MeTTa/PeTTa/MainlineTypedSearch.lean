@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineClauseExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineClauseExecution
 
 /-!
 # Live search for prepared PeTTa typed calls
@@ -9,6 +11,8 @@ protocol controls *when* they are entered. In particular, the continuation
 of a later operand can change the world in which an earlier producer is
 retried. Its logical frame still belongs to the earlier choice.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -62,6 +66,19 @@ def advanceArguments (services : Services Code World Fault Result) (reenter : Ev
           (services.plannedEmpty job) frame (.var session.nextName :: reserved) reached
         bind (pureTrace guarded) fun checked =>
           advanceArguments services reenter entryGround rememberSeen rest checked.frame (nextBindings pending reached checked)
+
+/-- Revalidating only the pending delivery modes gives this same
+continuation on the reached frame. The guarded type services and nested
+evaluator still read the reached world; reusing modes does not freeze it. -/
+theorem resume_same_jobs (services : Services Code World Fault Result)
+    (reenter : Evaluate World Fault Result) (entryGround rememberSeen : Bool)
+    (entry reached : List MainlineOpenTypeGuard.Chain) (args : List TypeTerm) (used : Nat)
+    (frame : Frame World) (pending : Bindings)
+    (agrees : ∀ i, used ≤ i → i < args.length →
+      MainlineOpenTypeGuard.heldAt entry i = MainlineOpenTypeGuard.heldAt reached i) :
+    advanceArguments services reenter entryGround rememberSeen ((newJobs entry args).drop used) frame pending =
+      advanceArguments services reenter entryGround rememberSeen ((newJobs reached args).drop used) frame pending := by
+  rw [(MainlineArgumentExecution.pendingJobs_exact entry reached args used).mpr agrees]
 
 def captured (services : Services Code World Fault Result) (reenter : Evaluate World Fault Result)
     (request : Request) (live : List TypeTerm) : Flow (Frame World) World Fault Result :=

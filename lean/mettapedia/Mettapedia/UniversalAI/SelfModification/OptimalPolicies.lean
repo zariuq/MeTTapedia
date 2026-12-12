@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.SelfModification.RealisticAgents
-import Mettapedia.UniversalAI.SelfModification.CompactnessBridge
+module
+
+public import Mettapedia.UniversalAI.SelfModification.RealisticAgents
+public import Mettapedia.UniversalAI.SelfModification.CompactnessBridge
 
 /-!
 # Appendix A: Optimal Policy Existence
@@ -29,6 +31,8 @@ Consistent Discounting" (Theoretical Computer Science, Theorem 10).
   Appendix A, p. 10
 - Lattimore & Hutter, "General Time Consistent Discounting" (TCS 2014)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.SelfModification
 

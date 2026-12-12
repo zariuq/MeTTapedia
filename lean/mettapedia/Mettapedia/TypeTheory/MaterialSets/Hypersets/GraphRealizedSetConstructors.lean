@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphSetOperations
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphSetOperations
 
 /-!
 # Finite ordinals and infinity with matching receipts
@@ -8,6 +10,8 @@ is the disjoint union of the finite ordinal graphs. Its empty member and
 successor closure are constructed from actual membership receipts.
 No erased witness is selected.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

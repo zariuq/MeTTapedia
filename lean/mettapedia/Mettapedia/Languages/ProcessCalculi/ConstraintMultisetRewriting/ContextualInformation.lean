@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardSemantics
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixAsks
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardSemantics
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixAsks
 
 /-!
 # Information in a contextual interaction
@@ -9,6 +11,8 @@ constraints; refinement restricts its solutions, and asks observe every
 future-family solution without adding a constraint. Representation changes
 must preserve those future solutions, not just one returned assignment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

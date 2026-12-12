@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.SetCodeOperators
-import Mettapedia.Logic.HOL.Embedding.ZFSetTotalProjectionInterpretation
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProductProofInterpretation
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofDecoding
+module
+
+public import Mettapedia.Logic.HOL.SetCodeOperators
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTotalProjectionInterpretation
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProductProofInterpretation
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProofDecoding
 
 /-!
 # The closed set-code operators have the existing actual set meanings
@@ -10,6 +12,9 @@ The eight lambda bodies are compared to the independently defined trace,
 pairing, total projection and truth-code operations. The projection comparison
 retains the specified empty-default interpretation of the selector.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.Semantics.ModelProperties
+module
+
+public import Mettapedia.Logic.HOL.Semantics.ModelProperties
 
 /-!
 # Typed statements for the two Boolean values
@@ -7,6 +9,8 @@ The native HOL proposition carrier is a lifted meta-level proposition. Its
 classical two-value comparison is explicit; it does not identify every data
 type with propositions. The statements use the existing intrinsic HOL syntax.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Executable.ExploredCompiled
-import Mettapedia.OSLF.MeTTaIL.Complete.Controls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Executable.ExploredCompiled
+public meta import Mettapedia.OSLF.NativeTypes.Executable.ExploredCompiled
+public import Mettapedia.OSLF.MeTTaIL.Complete.Controls
+public meta import Mettapedia.OSLF.MeTTaIL.Complete.Controls
 
 /-!
 # Controls: verdicts on the explorer of compiled languages
@@ -15,6 +19,9 @@ property of the plan's steps (`verdict_proved`, `verdict_refuted`).
   and too small an allowance for the checker.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.NativeTypes.Executable.Explored.Controls
@@ -24,7 +31,7 @@ open Mettapedia.OSLF.NativeTypes.Semantics.ModalFormula
 open Mettapedia.Logic.ModalMuCalculus
 open Compiled
 
-private def light : TypeExpr := .base "Light"
+def light : TypeExpr := .base "Light"
 
 def constant (label : String) : GrammarRule where
   label := label

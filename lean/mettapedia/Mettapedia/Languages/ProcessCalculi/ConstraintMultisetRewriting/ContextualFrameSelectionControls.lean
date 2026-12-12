@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameSelection
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDecompositionControls
-import Mettapedia.OSLF.Syntax.BindingArgumentSlotPositions
-import Mettapedia.OSLF.Syntax.BindingVariableSpines
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameSelection
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDecompositionControls
+public import Mettapedia.OSLF.Syntax.BindingArgumentSlotPositions
+public import Mettapedia.OSLF.Syntax.BindingVariableSpines
 
 /-!
 # Typed frame and spine controls
@@ -12,6 +14,8 @@ factors. Repeated field declarations keep distinct positions. Variable-spine
 recognition accepts repetition, and declines a compound argument without
 declaring that application or its equation impossible.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -19,7 +19,11 @@ That is the honest frontier; it is not yet proved and this file states no unprov
 
 Integrity: 0 sorry / 0 native_decide; `#print axioms` clean.
 -/
-import MeTTaIL.Semantics.Eval
+module
+
+public import MeTTaIL.Semantics.Eval
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.LFUniv
 

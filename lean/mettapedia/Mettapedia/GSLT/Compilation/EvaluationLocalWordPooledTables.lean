@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordScopeTermination
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordGuestReadback
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordScopeTermination
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordGuestReadback
 
 /-! # Finite shared beta tables
 
@@ -8,6 +10,9 @@ alongside it may have come from another root. Such an answer still proves
 the same Horn premise, so advancing the stage stays inside the first
 root's table. Compact register tuples are images of those full stages.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.PooledTables
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting

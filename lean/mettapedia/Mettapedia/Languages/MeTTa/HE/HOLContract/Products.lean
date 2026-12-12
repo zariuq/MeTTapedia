@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.HOLContract.Signature
-import Mettapedia.Logic.HOL.Semantics.Henkin
+module
+
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.Signature
+public import Mettapedia.Logic.HOL.Semantics.Henkin
 
 /-!
 # HE tuples are products
@@ -31,6 +33,9 @@ consequences of the signature: a standard model whose constants denote
 constant functions refutes `∀ a b. FST (a, b) = a`
 (`constantModel_not_models_fstPairLaw`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -499,10 +504,10 @@ end Standard
 section Control
 
 /-- Every base type carries the Booleans. -/
-private abbrev boolCarrier : Atom → Type 1 := fun _ => ULift.{1} Bool
+abbrev boolCarrier : Atom → Type 1 := fun _ => ULift.{1} Bool
 
 /-- A value of every type over the Boolean carriers. -/
-private def defaultValue : (type : Ty Atom) → Ty.denote.{0, 0} boolCarrier type
+def defaultValue : (type : Ty Atom) → Ty.denote.{0, 0} boolCarrier type
   | .prop => ULift.up True
   | .base _ => ULift.up false
   | .arr _ codomain => fun _ => defaultValue codomain

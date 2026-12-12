@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverPatternAvailability
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSolverPatternAvailability
 
 /-!
 # Every supplied solvable structural pattern problem finishes in the actual driver
@@ -14,6 +16,8 @@ This theorem concerns supplied solvable structural pattern problems. General
 applications may retain residual equations, and termination on arbitrary
 unsatisfiable inputs is a separate obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

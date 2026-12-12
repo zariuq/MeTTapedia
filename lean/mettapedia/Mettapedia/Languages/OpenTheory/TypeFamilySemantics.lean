@@ -1,9 +1,11 @@
-import Mettapedia.Languages.OpenTheory.ExtensionalHOLInterpretation
-import Mettapedia.Languages.OpenTheory.SignatureFormation
-import Mettapedia.Logic.HOL.TypeSubstitutionModelCoherence
-import Mettapedia.Logic.HOL.Semantics.ModelProperties
-import Mettapedia.Logic.HOL.TypeDefinitionSemantics
-import Mettapedia.Logic.HOL.HOLLightStandardTheory
+module
+
+public import Mettapedia.Languages.OpenTheory.ExtensionalHOLInterpretation
+public import Mettapedia.Languages.OpenTheory.SignatureFormation
+public import Mettapedia.Logic.HOL.TypeSubstitutionModelCoherence
+public import Mettapedia.Logic.HOL.Semantics.ModelProperties
+public import Mettapedia.Logic.HOL.TypeDefinitionSemantics
+public import Mettapedia.Logic.HOL.HOLLightStandardTheory
 
 /-!
 # Inhabited type-operator families and semantic type instantiation
@@ -18,6 +20,9 @@ assignment. Its identity and composition laws hold for the complete carrier
 data, including the retained inhabitant. Interpretation in the existing HOL
 model uses the already constructed translation of source types.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

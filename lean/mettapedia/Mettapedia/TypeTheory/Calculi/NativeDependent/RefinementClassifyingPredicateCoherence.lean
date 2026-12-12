@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementClassifyingCellUniqueness
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementClassifyingCellUniqueness
 
 /-!
 # Predicate coherence of admitted classifying comparisons
@@ -13,6 +15,9 @@ Thus predicate coherence is a consequence of local model-map laws and
 source readbacks. It is not an all-expression or all-cell preservation
 assumption, and definable predicates are not identified with all subobjects.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

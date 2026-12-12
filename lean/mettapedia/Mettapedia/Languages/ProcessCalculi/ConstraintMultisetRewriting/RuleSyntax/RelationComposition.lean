@@ -1,5 +1,7 @@
-import Mettapedia.Machines.Specialization.RelationComposition
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreClosure
+module
+
+public import Mettapedia.Machines.Specialization.RelationComposition
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreClosure
 
 /-! # Publishing first-class relation composition by a positive transform
 
@@ -7,6 +9,8 @@ The declaration and both premise occurrences are reads. The made row retains the
 two proof trees and their common endpoint. The set observer identifies identical
 rows. An occurrence-sensitive producer supplies distinct identifiers in its leaves.
 Declarations bound the set of relation expressions that the store may publish. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,12 @@
-import Mettapedia.Ethics.GewirthPGC
-import Mettapedia.Logic.DDLPlus.Core
-import Mettapedia.Logic.DDLPlus.Theorems
-import Mettapedia.OSLF.Framework.GovernanceInstance
+module
+
+public import Mettapedia.Ethics.GewirthPGC
+public import Mettapedia.Logic.DDLPlus.Core
+public import Mettapedia.Logic.DDLPlus.Theorems
+public import Mettapedia.OSLF.Framework.GovernanceInstance
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

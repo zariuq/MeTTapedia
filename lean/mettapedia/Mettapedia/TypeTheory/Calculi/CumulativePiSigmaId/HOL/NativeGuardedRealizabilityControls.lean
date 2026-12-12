@@ -1,5 +1,27 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateRealizability
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalVectorProfileControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateRealizability
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalVectorProfileControls
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalVectorProfileControls
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateRealizability
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.DeclarationLevelInstantiation
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalAnnotatedConversion
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateEquality
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateReading
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypingGeneration
+import all Mettapedia.TypeTheory.BubbleConversion
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalAnnotatedReading
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.DecoderComputation
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeNaturalPredicateReading
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionElaboration
+import all Mettapedia.Logic.HOL.Syntax.TypeSubstitution
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSubstitution
+
+@[expose] public section
 
 /-!
 # Open predicate variables, retained functions and genuine substitutions
@@ -277,3 +299,5 @@ theorem no_uniform_closed_value (closed : HOL.ClosedTerm Const number) :
 #print axioms empty_guard_refuses
 #print axioms no_vector_former_value
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeGuardedRealizability.Controls
+
+end

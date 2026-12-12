@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CheckedScalarSpans
+module
+
+public import Mettapedia.GSLT.LanguageDef.CheckedScalarSpans
 
 /-!
 # From live span permissions to machine address ranges
@@ -9,6 +11,8 @@ incarnations and numerical addresses remain distinct. Permission admission can
 prove exclusive access; this interpretation is what connects that fact to
 physical non-overlap. Compiler code/stack separation is an additional ABI duty.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

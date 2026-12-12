@@ -1,7 +1,11 @@
-import Mathlib.Data.Multiset.AddSub
-import Mathlib.Data.Multiset.Count
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermQuotient
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
+module
+
+public import Mathlib.Data.Multiset.AddSub
+public import Mathlib.Data.Multiset.Count
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.ClosedTermQuotient
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

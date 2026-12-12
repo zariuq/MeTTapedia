@@ -1,7 +1,9 @@
-import Mettapedia.SetTheory.CarveOuts.Sheaves.Forcing
-import Mettapedia.SetTheory.CarveOuts.Sites.SmallMaps
-import Mathlib.CategoryTheory.Sites.Limits
-import Mathlib.CategoryTheory.Sites.Subsheaf
+module
+
+public import Mettapedia.SetTheory.CarveOuts.Sheaves.Forcing
+public import Mettapedia.SetTheory.CarveOuts.Sites.SmallMaps
+public import Mathlib.CategoryTheory.Sites.Limits
+public import Mathlib.CategoryTheory.Sites.Subsheaf
 
 /-!
 # Small maps on sheaves over a space: epimorphisms are local surjections
@@ -31,6 +33,8 @@ algebraic set theory III: sheaves* (§4.2).
 (P1), (I), (R) and (E) are left as hypotheses (`sheaf_basicSmallMapAxioms`). Collection is
 in `Sheaves.Collection`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

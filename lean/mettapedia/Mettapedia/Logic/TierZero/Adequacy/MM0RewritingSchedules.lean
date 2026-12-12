@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingRuleLibrary
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingRuleLibrary
 
 /-!
 # Composing actual guarded rewriting runs with supplied request packets
@@ -7,6 +9,9 @@ A block records a finite batch of ordinary requests and a proof of the
 existing process-step closure. Appending blocks uses the proved frame law for
 these data-guarded rules. It does not add a proof execution relation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

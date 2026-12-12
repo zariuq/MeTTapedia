@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.Scaling.Basic
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.Scaling.Basic
 
 /-!
 # Navier-Stokes Reynolds-stress obstruction
@@ -6,6 +8,8 @@ import Mettapedia.FluidDynamics.NavierStokes.Scaling.Basic
 This module makes the current finite-energy/BKM route's missing Reynolds-stress
 closure obligation first-class in the scaling cheap-falsification layer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,9 +1,11 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceCompletedCertificate
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceModalReadouts
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceTermination
-import Mettapedia.Machines.ResumableSearchRunner
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonical
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceUniversalCompletion
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceCompletedCertificate
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceModalReadouts
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceTermination
+public import Mettapedia.Machines.ResumableSearchRunner
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationCanonical
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceUniversalCompletion
 
 /-!
 # The equation-aware frontier as a resumable search
@@ -23,6 +25,9 @@ answer is a valid receipt of the plan's GSLT modulo its equations.
 - `search_complete_of_total`: under checked totality some finite run is complete, not only
   drained. The work is an existence claim; `cost` is noncomputable and gives no time bound.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

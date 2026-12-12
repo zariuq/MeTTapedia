@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.MetabolicStackInternalization
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MetabolicInitialConfiguration
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MetabolicReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.MetabolicStackInternalization
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MetabolicInitialConfiguration
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MetabolicReflection
 
 /-!
 # Located funding receipts executed by the pure rho stack protocol
@@ -13,6 +15,9 @@ communications are counted separately from the source's signing-atom ledger.
 This construction does not assert a compiler for arbitrary cost terms or a
 shared-channel composition of independently isolated sessions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

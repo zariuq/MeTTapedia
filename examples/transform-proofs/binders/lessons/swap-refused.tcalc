@@ -1,0 +1,6 @@
+; The other direction: "for every x some y" swapped into "some y for every x". The y a learner would name as
+; the witness exists only inside the proof for one x. This claim is refused.
+(given R relation)
+(claim each-has-some-gives-some-for-all
+  (implies (forall x (exists y (R x y))) (exists y (forall x (R x y))))
+  (intro h (witness y (intro x (open (apply h x) y k k)))))

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativePresheaf
-import Mettapedia.Languages.Agda.Structural.AdministrativeRegularityControls
-import Mettapedia.Languages.Agda.Structural.PresentationCorrespondence
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativePresheaf
+public import Mettapedia.Languages.Agda.Structural.AdministrativeRegularityControls
+public import Mettapedia.Languages.Agda.Structural.PresentationCorrespondence
 
 /-!
 # Formed-world predicate and retained-event controls
@@ -10,6 +12,9 @@ substitution, change a dependent annotation, and retain distinct computation
 histories with identical endpoints. Raw contexts remain distinct after
 admission even when a supported identity-image substitution relates them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

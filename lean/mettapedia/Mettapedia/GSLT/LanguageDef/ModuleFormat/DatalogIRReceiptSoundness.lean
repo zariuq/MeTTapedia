@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRPlanReading
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRRootTotality
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRPlanReading
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRRootTotality
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticAdmission
 
 /-! Actual shared-plan receipts reflect to independently derivable Datalog
 facts. Zero-dependency scope evidence comes from the existing static checker. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

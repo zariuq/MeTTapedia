@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.DAGLevelization
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.DAGLevelization
 
 /-!
 # Reverse-error uniqueness on arbitrary computation DAGs
@@ -21,6 +23,8 @@ the terminal error identity.  It does not claim that an arbitrary discretized
 settling loop converges, nor that a free-equilibrium parameter gradient uses
 the forward-pass activation required by ordinary backpropagation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ConversionRuns
+module
+
+public import Mettapedia.TypeTheory.ConversionRuns
 
 /-!
 # Two conversion goals side by side
@@ -25,6 +27,8 @@ Scope: two goals of one bubble in one fibre, each with its own ledger, so that t
 agree as states and not only up to a permutation of what was told. That every two runs with the
 same two traces differ by exchanges of adjacent firings at different goals is not proved here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,3 +1,5 @@
-import Mettapedia.ProbabilityTheory.MarkovChain.Restart
-import Mettapedia.ProbabilityTheory.MarkovChain.SuccessorRepresentation
-import Mettapedia.ProbabilityTheory.MarkovChain.FiniteMassTransport
+module
+
+public import Mettapedia.ProbabilityTheory.MarkovChain.Restart
+public import Mettapedia.ProbabilityTheory.MarkovChain.SuccessorRepresentation
+public import Mettapedia.ProbabilityTheory.MarkovChain.FiniteMassTransport

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
-import Mettapedia.Logic.Diagonal.Lawvere
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Reduction
+public import Mettapedia.Logic.Diagonal.Lawvere
 
 /-!
 # Replication through reflection: Lawvere's fixed point in rho
@@ -52,6 +54,8 @@ theorems about communication depend on `propext`, `Classical.choice` and
 under structural congruence and parallel contexts) on raw patterns, for every
 process `P` and every channel satisfying `ChannelInert`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

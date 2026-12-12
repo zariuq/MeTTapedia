@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureDyadicSearch
-import Mettapedia.Examples.Compression.FeatureGlobalSearchControls
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureDyadicSearch
+public import Mettapedia.Examples.Compression.FeatureGlobalSearchControls
 
 /-!
 # Dyadic allocation, real-machine and codec controls
@@ -10,6 +12,8 @@ compiled successor machine needs nine actual four-stack transitions; its
 initial input cannot be mistaken for a completed answer. Noncanonical output
 codes and extra output values are refused.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

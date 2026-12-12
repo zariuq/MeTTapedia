@@ -1,5 +1,7 @@
-import Mettapedia.Logic.WorldModel.Basic
-import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
+module
+
+public import Mettapedia.Logic.WorldModel.Basic
+public import Mettapedia.PLN.WorldModel.PLNWorldModelGeneric
 
 /-!
 # WorldModel Hierarchy Bridges
@@ -11,6 +13,8 @@ gives rise to the more general ones above it:
 
 These are `def`s, not `instance`s, to avoid typeclass diamonds.
 -/
+
+@[expose] public section
 
 open Mettapedia.PLN.Evidence.EvidenceClass
 open Mettapedia.PLN.Evidence

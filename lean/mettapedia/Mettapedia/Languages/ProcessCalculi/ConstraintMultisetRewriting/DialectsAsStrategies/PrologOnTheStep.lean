@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.LanguageOnTheStep
-import Mettapedia.Languages.Prolog.Eval
-import Mettapedia.Logic.LP.SLD
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.LanguageOnTheStep
+public import Mettapedia.Languages.Prolog.Eval
+public import Mettapedia.Logic.LP.SLD
 
 /-!
 # Prolog resolution as a core step plus a strategy
@@ -83,6 +85,9 @@ retracted clause and not the asserted one, while a goal started afterwards sees 
   of the step only after choosing fresh renamings, which `SLDScopedTree` makes explicit with
   activation scopes; mapping scopes to fresh occurrences and renamings is the remaining work.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

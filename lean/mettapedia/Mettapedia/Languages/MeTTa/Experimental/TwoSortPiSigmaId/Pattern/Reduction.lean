@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Typing
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Fragment
+module
+
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Typing
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Fragment
 
 /-!
 # the two-sort experiment: Reduction Relation
@@ -18,6 +20,9 @@ This is a standard CBN-style open reduction (under all constructors).
 
 - Adjedj et al., "Martin-Löf à la Coq" (2023)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Reduction
 

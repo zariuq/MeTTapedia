@@ -1,7 +1,10 @@
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.Languages.MeTTa.HE.RawBindingSupport
-import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
-import Mettapedia.Languages.MeTTa.HE.EquationFreshening
+module
+
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.Languages.MeTTa.HE.RawBindingSupport
+public import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
+public import Mettapedia.Languages.MeTTa.HE.EquationFreshening
+import all Mettapedia.Languages.MeTTa.HE.EquationFreshening
 
 /-!
 # Names observed in the raw binding presentation
@@ -11,6 +14,9 @@ outside the binding record. For a frame with disjoint members, a
 class member reads the actual slot of that class.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.HE.RawBindingReadout
@@ -18,7 +24,7 @@ namespace Mettapedia.Languages.MeTTa.HE.RawBindingReadout
 open Spec.Eval.Entry (Value)
 open Spec.Bindings.ScopeObservation (specBindingVars)
 open RawBindingReconciliation (termSupport)
-open private atomVariables_eq_typeVars from Mettapedia.Languages.MeTTa.HE.EquationFreshening
+open Mettapedia.Languages.MeTTa.HE.EquationFreshening (atomVariables_eq_typeVars)
 
 private def recordValues (bindings : Bindings) : Value.Environment :=
   bindings.assignments.map fun (name, value) => (name, Value.ofAtom value)

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.ResponseIndexedProtocolObservation
-import Mettapedia.TypeTheory.ResponseIndexedIdentityComparison
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ResponseIndexedProtocolObservation
+public import Mettapedia.TypeTheory.ResponseIndexedIdentityComparison
 
 /-!
 # Extensional observation of response-indexed identity boundaries
@@ -15,6 +17,9 @@ comparison theorems on their shared protocol.  It neither selects a HOL
 logical-principle package nor promotes completion equality to source identity,
 judgmental conversion, or dependent transport.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

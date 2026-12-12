@@ -1,10 +1,14 @@
-import Mettapedia.Machines.ImprovementDescriptionLength
-import Mettapedia.Machines.ImprovementPublication
-import Mettapedia.Machines.ImprovementPlanSelection
-import Mettapedia.Logic.KernelFoundationManifest
+module
+
+public import Mettapedia.Machines.ImprovementDescriptionLength
+public import Mettapedia.Machines.ImprovementPublication
+public import Mettapedia.Machines.ImprovementPlanSelection
+public import Mettapedia.Logic.KernelFoundationManifest
 
 /-! Owner-module and primitive-axiom inventory for information-qualified keyed
 improvement. Source lowering and native resource refinement remain separate. -/
+
+@[expose] public section
 
 #print axioms Mettapedia.Machines.KeyedImprovement.Information.plan_exact_iff
 #print axioms Mettapedia.Machines.KeyedImprovement.Information.decision_requires_two_codes

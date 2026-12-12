@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.CarveOuts.Sheaves.Collection
+module
+
+public import Mettapedia.SetTheory.CarveOuts.Sheaves.Collection
 
 /-!
 # Sections of sheaves on a space: gluing, products, pullbacks and subobjects
@@ -23,6 +25,8 @@ Working tools for sheaves of sets on a topological space, stated with the covers
 Mathlib's limits in the category of sheaves are chosen limits; the lemmas here read them through
 the evaluation functors, which preserve and jointly reflect them.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

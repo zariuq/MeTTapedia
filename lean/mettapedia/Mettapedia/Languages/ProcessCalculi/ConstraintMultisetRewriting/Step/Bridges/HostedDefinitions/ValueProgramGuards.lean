@@ -1,7 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ValueWorkerInvariant
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RowPhases
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ValueWorkerInvariant
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RowPhases
 
 /-! # Literal phase exclusion for the compiled value worker -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -60,7 +65,7 @@ theorem avoiding_cannot_value {rule : Rule} (checked : avoidsWorker rule = true)
   change some "hd-value" = some phase at actual
   have same := (Option.some.inj actual).symm
   subst phase
-  rw [if_neg (by decide : "hd-value" ≠ "hd-resume")] at passed
+  rw [ite_eq_right (by decide : "hd-value" ≠ "hd-resume")] at passed
   exact Bool.false_ne_true passed
 
 theorem avoiding_cannot_resume {rule : Rule} (checked : avoidsWorker rule = true)
@@ -72,7 +77,7 @@ theorem avoiding_cannot_resume {rule : Rule} (checked : avoidsWorker rule = true
   change some "hd-resume" = some phase at actual
   have same := (Option.some.inj actual).symm
   subst phase
-  rw [if_pos rfl] at passed
+  rw [ite_eq_left rfl] at passed
   obtain ⟨tag, tagged, different⟩ := (Option.any_eq_true _ _).mp passed
   have actualTag := answer_symbol answered tagged
   rw [resume_stack_symbol] at actualTag

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCLayoutComposition
-import Mettapedia.GSLT.LanguageDef.NativeOpsNames
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCLayoutComposition
+public import Mettapedia.GSLT.LanguageDef.NativeOpsNames
 
 /-!
 # Shared finite native declaration facts
@@ -8,6 +10,9 @@ Character-level identifier and type certificates compose through the original
 declaration reader. These laws avoid repeatedly rebuilding closed UTF-8
 strings while preserving every parameter, field, pointer level and symbol.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

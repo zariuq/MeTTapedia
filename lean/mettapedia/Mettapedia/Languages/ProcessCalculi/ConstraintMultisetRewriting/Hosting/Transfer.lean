@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Represents
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Represents
 
 /-!
 # How each rule transforms the readings of an alternative
@@ -16,6 +18,8 @@ of the store extended with the source's copy of the equation (`solvable_copy_iff
 The shape lemmas (`shape_*`) read the alternative back from one reading: if a rule's take pattern
 reads as a reading of an alternative, the alternative has the rule's shape.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

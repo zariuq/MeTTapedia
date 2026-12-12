@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceStepReadouts
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceCertificate
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceStepReadouts
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceCertificate
 
 /-!
 # Retained visits of both equation-edge endpoints
@@ -8,6 +10,9 @@ A newly recorded edge schedules its neighbors at already visited endpoints.
 A later representative visit scans earlier edges in both directions. Pending
 visits and edge scans therefore retain every required neighbor through pauses.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

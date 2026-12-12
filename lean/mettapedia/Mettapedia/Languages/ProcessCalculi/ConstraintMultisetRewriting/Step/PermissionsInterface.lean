@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Permissions
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DisequalityFramesStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFull
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Permissions
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DisequalityFramesStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFull
 
 /-!
 # Read polarity of permissions at the interface
@@ -29,6 +31,9 @@ admitted firing does not make keeps its label, read along the firing's morphism 
   present row without making it, at a space without `send`, is permitted and spoils the absence. The
   law is the exact hypothesis that rules this out.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
-import Mettapedia.OSLF.Framework.WMCalculusLanguageDef
-import Mettapedia.PLN.WorldModel.PLNWorldModelSupportForgetting
-import Mettapedia.PLN.WorldModel.WorldModelConservationPack
+module
+
+public import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
+public import Mettapedia.OSLF.Framework.WMCalculusLanguageDef
+public import Mettapedia.PLN.WorldModel.PLNWorldModelSupportForgetting
+public import Mettapedia.PLN.WorldModel.WorldModelConservationPack
 
 /-!
 # Certified relation-provider boundary for WM forgetting and conservation
@@ -31,6 +33,9 @@ them, on a ledger of observation identities, from the premise-free rule
 premises that name no scope, and outside-scope invariance from its
 premise-free form.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.WMCalculusCheckedScopeRelationProvider
 

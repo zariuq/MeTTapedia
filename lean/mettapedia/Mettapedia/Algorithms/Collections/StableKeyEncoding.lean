@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Nodup
+module
+
+public import Mathlib.Data.List.Nodup
 
 /-!
 First-occurrence key encoding. The dictionary grows only at its right edge;
@@ -6,6 +8,8 @@ codes retain every input occurrence. Runtime hashing is admissible only when
 its equality agrees with the equality used here. In particular, this model
 does not justify hashing a non-equivalence numeric matching relation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.Collections.StableKeyEncoding
 

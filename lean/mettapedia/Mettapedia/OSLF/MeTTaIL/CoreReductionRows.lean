@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.BinderReading
+module
+
+public import Mettapedia.OSLF.MeTTaIL.BinderReading
 
 /-!
 # The core of a row reads the signature only
@@ -17,6 +19,9 @@ A row carrying the declaration its binder names give, in canonical form, carries
 reads its sides as they stand, binder names erased (`reduceRewrite_readDeclaration`); so does every row of a language
 whose rows carry them (`withReadDeclarations_core`), as an elaborated language's do.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -248,11 +253,18 @@ theorem corePremise_withRows_at (expanded : List (String × Nat)) : ∀ premise 
     coreRow (withRows language equations rewrites) rule = coreRow language rule := by
   simp only [coreRow, bareLabels_withRows, slotDepths_withRows, coreSpelling_withRows, corePremise_withRows]
 
+theorem bindingAtSort_withRows (sorts : List (String × TypeExpr)) (bound : List String)
+    (premises : List Premise) (binders : List TypeExpr) (expected : TypeExpr)
+    (pattern : Pattern) (site : Site) :
+    bindingAtSort (withRows language equations rewrites) sorts bound premises binders expected pattern site =
+      bindingAtSort language sorts bound premises binders expected pattern site := by
+  simp only [bindingAtSort,occurrenceAt?_withRows]
+
 theorem bindingAt_withRows (sorts : List (String × TypeExpr)) (bound : List String) (premises : List Premise)
     (pattern : Pattern) (site : Site) :
     bindingAt (withRows language equations rewrites) sorts bound premises pattern site =
       bindingAt language sorts bound premises pattern site := by
-  simp only [bindingAt, rootSorts_withRows, occurrenceAt?_withRows]
+  simp only [bindingAt,rootSorts_withRows,bindingAtSort_withRows]
 
 @[simp] theorem dependencySortsDeclared_withRows :
     RuleBinding.dependencySortsDeclared (withRows language equations rewrites) =
@@ -277,7 +289,14 @@ theorem lowerPremise_withRows (rule : AuthoredRule) (expanded : List (String × 
       intro depth known
       cases source <;> cases target <;>
         simp only [coreAt.lowerPremise, coreSpelling_withRows, bindingAt_withRows]
-  | scopedStep step => intro depth known; simp only [coreAt.lowerPremise]
+  | scopedStep step =>
+      intro depth known
+      have signature :
+          ({ withRows language equations rewrites with equations := [], rewrites := [] } : LanguageDef) =
+            { language with equations := [], rewrites := [] } := rfl
+      obtain ⟨binders,result,source,target⟩ := step
+      cases source <;> cases target <;>
+        simp only [coreAt.lowerPremise,coreSpelling_withRows,bindingAtSort_withRows,signature]
   | relationQuery relation patterns =>
       intro depth known
       simp only [coreAt.lowerPremise, coreSpelling_withRows, bindingAt_withRows]

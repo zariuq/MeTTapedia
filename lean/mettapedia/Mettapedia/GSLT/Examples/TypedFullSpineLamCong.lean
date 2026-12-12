@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.TypedFullSpineStepResults
-import Mettapedia.GSLT.Examples.TypedScopedLamCongOccurrence
+module
+
+public import Mettapedia.GSLT.LanguageDef.TypedFullSpineStepResults
+public import Mettapedia.GSLT.Examples.TypedScopedLamCongOccurrence
 
 /-!
 # Typed capture at the authored LamCong premise
@@ -9,6 +11,9 @@ The executable matcher recovers an open bound variable without treating it as
 an unbound ambient variable. The declaration, sorted judgment and runtime
 capture are checked against the same occurrence site.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Examples.TypedFullSpineLamCong
 
@@ -22,18 +27,18 @@ open Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
 
 set_option autoImplicit false
 
-private def term : TypeExpr := localStep.resultType
-private def free : FreeTypeContext :=
+def term : TypeExpr := localStep.resultType
+def free : FreeTypeContext :=
   FreeTypeContext.ofList lamCongRule.typeContext
-private def spec : RuleBindingSpec :=
+def spec : RuleBindingSpec :=
   lamCongRule.bindings.getD { dependencies := [] }
-private def captured : ContextualValue :=
+def captured : ContextualValue :=
   { dependencies := [term], ambient := 0, body := .bvar 0 }
-private def capturedB : ContextualValue :=
+def capturedB : ContextualValue :=
   { dependencies := [term], ambient := 0, body := openRedex }
-private def initialB : Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.Assignment :=
+def initialB : Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.Assignment :=
   [("B", capturedB)]
-private def completed : Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.Assignment :=
+def completed : Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.Assignment :=
   [("C", captured), ("B", capturedB)]
 
 private theorem open_target_typed :

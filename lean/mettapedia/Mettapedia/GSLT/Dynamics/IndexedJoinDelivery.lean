@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.IndexedJoinMaterialization
-import Mathlib.Data.Multiset.Bind
-import Mathlib.Data.List.Nodup
+module
+
+public import Mettapedia.GSLT.Dynamics.IndexedJoinMaterialization
+public import Mathlib.Data.Multiset.Bind
+public import Mathlib.Data.List.Nodup
 
 /-!
 # Complete indexed join delivery with occurrence bags
@@ -15,6 +17,8 @@ product traversal. It is an abstract work bound, not a native layout or
 wall-clock theorem. Ordered source consumers do not acquire permission to
 use this bag route.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

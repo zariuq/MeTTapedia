@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Substitution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Substitution
 
 /-!
 # Stored data viewed after a change of source frame
@@ -7,6 +9,8 @@ The view lists actual present occurrences and transports only their ambient
 parts. Private schema code is unchanged. The reading equivalence preserves the
 caller point explicitly; the list is not a set or a deduplication operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

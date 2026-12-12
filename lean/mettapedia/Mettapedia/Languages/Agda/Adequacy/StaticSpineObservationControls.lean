@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Adequacy.StaticSpineObservation
-import Mettapedia.Languages.Agda.StaticSpecification.Examples
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.StaticSpineObservation
+public import Mettapedia.Languages.Agda.StaticSpecification.Examples
 
 /-!
 # Actual typing witnesses for administrative observation
@@ -9,6 +11,9 @@ an administrative argument, append, and both conversion directions use the
 six constructor interpretations. Distinct native representations and histories
 can have the same observation; their native trees remain in the witnesses.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

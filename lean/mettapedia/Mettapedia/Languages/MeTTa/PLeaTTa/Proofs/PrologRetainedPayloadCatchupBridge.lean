@@ -11,8 +11,13 @@ Main exports:
   FirstLivePayloadSuffix.snapshotAtFinish,
   FirstLivePayloadSuffix.snapshotAfterPulledHead
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetainedPayloadSnapshotBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureOuterResourceCatchupBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologRetainedPayloadSnapshotBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologBodyFailureOuterResourceCatchupBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologRetainedPayloadCatchupBridge
 

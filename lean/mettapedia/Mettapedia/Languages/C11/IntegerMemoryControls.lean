@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.IntegerMemoryProfiles
-import Mettapedia.Languages.C11.IntegerAssignment
+module
+
+public import Mettapedia.Languages.C11.IntegerMemoryProfiles
+public import Mettapedia.Languages.C11.IntegerAssignment
 
 /-!
 # Mixed integer layout and assignment controls
@@ -10,6 +12,8 @@ assignment conversion from representation aliases, and reject type/extent,
 qualifier, lifetime and alignment violations. Character stores preserve
 effective-type information; non-character stores can establish it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

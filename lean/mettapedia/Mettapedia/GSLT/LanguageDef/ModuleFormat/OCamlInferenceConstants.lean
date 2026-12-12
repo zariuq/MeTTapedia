@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInstructionShapes
-import Mettapedia.OSLF.MeTTaIL.GeneralVectorAddressNames
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlInstructionShapes
+public import Mettapedia.OSLF.MeTTaIL.GeneralVectorAddressNames
 
 /-! Compact source constants introduce no binding-inference addresses.
 The statement holds at every rule site and address prefix.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

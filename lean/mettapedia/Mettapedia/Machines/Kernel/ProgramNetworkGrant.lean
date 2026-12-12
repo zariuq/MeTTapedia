@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Kernel.InvocationContext
+module
+
+public import Mettapedia.Machines.Kernel.InvocationContext
 
 /-!
 # An installed program's Network grant
@@ -9,6 +11,8 @@ its current run. Use of the register Web lane requires that run to be live
 and the stamped task to match the grant. Files continues to use run-scoped
 authority with either continuation strategy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

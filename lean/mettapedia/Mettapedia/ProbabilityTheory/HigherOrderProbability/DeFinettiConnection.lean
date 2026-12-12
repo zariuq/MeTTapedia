@@ -1,15 +1,17 @@
-import Mettapedia.ProbabilityTheory.HigherOrderProbability.LatentReuse
-import Mettapedia.ProbabilityTheory.Exchangeability.DeFinetti
-import Mettapedia.ProbabilityTheory.FiniteMeasureSupport
-import Exchangeability.Core
-import Mathlib.MeasureTheory.Integral.Lebesgue.Map
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Measure.GiryMonad
-import Mathlib.MeasureTheory.Measure.Restrict
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Order.GroupWithZero.Basic
-import Mathlib.Data.Fin.Tuple.Basic
+module
+
+public import Mettapedia.ProbabilityTheory.HigherOrderProbability.LatentReuse
+public import Mettapedia.ProbabilityTheory.Exchangeability.DeFinetti
+public import Mettapedia.ProbabilityTheory.FiniteMeasureSupport
+public import Exchangeability.Core
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Map
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Measure.GiryMonad
+public import Mathlib.MeasureTheory.Measure.Restrict
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.GroupWithZero.Basic
+public import Mathlib.Data.Fin.Tuple.Basic
 
 /-!
 # De Finetti as Kyburg Flattening
@@ -23,6 +25,8 @@ The key theorem is the singleton-level identification:
 
 This is the precise "De Finetti is Kyburg" bridge needed by the higher-order PLN story.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -146,7 +150,7 @@ private lemma ofReal_bernoulliPMF_add (θ : Theta) :
   rw [← ENNReal.ofReal_add (bernoulliPMF_nonneg θ true) (bernoulliPMF_nonneg θ false)]
   simp [bernoulliPMF]
 
-private lemma sum_weight_eq_one (n : ℕ) (θ : Theta) :
+lemma sum_weight_eq_one (n : ℕ) (θ : Theta) :
     (∑ xs : Fin n → Bool, weight (n := n) θ xs) = 1 := by
   classical
   have hweight (xs : Fin n → Bool) :

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Kernel.ProofChecking
+module
+
+public import Mettapedia.Languages.MM0.Kernel.ProofChecking
 
 /-!
 # MM0 proof checking under context extension
@@ -18,6 +20,8 @@ variables depend only on already declared bound names, so every appended
 index is independent of every previously typed expression. A malformed
 forward dependency separates allocation from merely appending a list.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MM0.Kernel

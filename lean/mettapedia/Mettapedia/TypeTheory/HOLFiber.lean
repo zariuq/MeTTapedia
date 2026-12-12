@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.HOLFiber.Fiber
-import Mettapedia.TypeTheory.HOLFiber.PropositionalDecision
-import Mettapedia.TypeTheory.HOLFiber.Universes
+module
+
+public import Mettapedia.TypeTheory.HOLFiber.Fiber
+public import Mettapedia.TypeTheory.HOLFiber.PropositionalDecision
+public import Mettapedia.TypeTheory.HOLFiber.Universes
 
 /-!
 # The HOL fiber of the impredicative code package

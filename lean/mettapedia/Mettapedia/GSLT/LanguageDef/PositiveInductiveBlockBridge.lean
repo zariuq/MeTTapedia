@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.PositiveInductiveBlock
-import Mettapedia.TypeTheory.IndexedPolynomialEquivalence
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveExamples
+module
+
+public import Mettapedia.TypeTheory.PositiveInductiveBlock
+public import Mettapedia.TypeTheory.IndexedPolynomialEquivalence
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveExamples
 
 /-!
 # Direct indexed-positive blocks enter the staged admission flower
@@ -11,6 +13,8 @@ output-index constraints.  This is the source-level bridge; a complete
 equality of the two compiled polynomial position families remains a separate
 comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

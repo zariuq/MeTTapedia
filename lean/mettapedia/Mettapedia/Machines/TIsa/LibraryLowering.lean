@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.NativeRefinement
+module
+
+public import Mettapedia.Machines.TIsa.NativeRefinement
 
 /-!
 # Derived operation libraries over the existing program semantics
@@ -12,6 +14,8 @@ The native transfer reuses the established machine boundary. It does not
 infer atomicity, frames, resource erasure or concrete native certificates
 from program expansion; those remain obligations of the selected interface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.LibraryLowering

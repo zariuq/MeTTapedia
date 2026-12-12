@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosurePatternNewest
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosurePatternNewest
 
 /-!
 # Closure of the cumulative round: R99's rotation
@@ -9,6 +11,9 @@ a renaming isomorphism of the context, then runs R75's pattern rule there. The r
 (`PatternAnswer.ofRenaming`), so the moved store stays in the permuted class, and the pattern rule keeps it
 (`rotateRule_keeps`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

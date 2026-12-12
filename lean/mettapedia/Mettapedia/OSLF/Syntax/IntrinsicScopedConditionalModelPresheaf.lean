@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingFunctionArgumentComparison
-import Mettapedia.OSLF.Syntax.IntrinsicScopedJudgmentActionPresheaf
+module
+
+public import Mettapedia.OSLF.Syntax.BindingFunctionArgumentComparison
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedJudgmentActionPresheaf
 
 /-!
 # Event presheaves of arbitrary substitution-operational models
@@ -10,6 +12,9 @@ presheaf on the same clone context category as its program states. This
 construction retains all evidence values and uses the model's actual
 substitution action; it does not replace events by an endpoint predicate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

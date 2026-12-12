@@ -1,9 +1,13 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportFutures
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedExportFutures
 
 /-! # A contextual capture can read an earlier exported unknown
 After a successful producer, the next capture need not be fixed by the
 allocation permutation. Transport the recovered body itself, including
 earlier exports. The inverse direction preserves scope-escape refusals. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedOpening.Export
 open Mettapedia.OSLF.Binding hiding instantiate instantiateArgs

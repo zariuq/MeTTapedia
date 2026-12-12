@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.PlainBnfStructuredDiscoveryGraph
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfStructuredDiscoveryGraph
 
 /-!
 # Exact history and saturation of the existing discovery reference trace
@@ -9,6 +11,9 @@ meaning. No additional Run interpreter or controller state is introduced.
 The fuel bound counts fresh publications, not source-contextual depth or
 native-runtime work.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfControllerReferenceHistory
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceSchemaSemantics
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedRequest
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchemaPublicationRuns
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceSchemaSemantics
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LocatedRequest
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchemaPublicationRuns
 
 /-!
 # Installed inference schemas publish only independently derived judgments
@@ -11,6 +13,9 @@ activation origin. Client source schemas are arbitrary, but their send rights
 cannot publish to protected judgment space. Logical validity uses only the
 actual selected protected premises, never proof-shaped public request data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

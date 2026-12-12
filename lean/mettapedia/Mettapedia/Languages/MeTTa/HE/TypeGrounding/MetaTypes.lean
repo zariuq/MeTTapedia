@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval
-import Mettapedia.Logic.HOL.Semantics.Henkin
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval
+public import Mettapedia.Logic.HOL.Semantics.Henkin
 
 /-!
 # HE meta-types as HOL predicates over a base type of atoms
@@ -24,6 +26,9 @@ formula in every Henkin model, and `metaRejects_iff_entailed`: it fails
 exactly when the theory entails the negation.  The meta-type relation used is
 the spec's `MetaTypeRel`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.TypeGrounding.MetaTypes
 

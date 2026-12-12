@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.LiveRules.RunFibres
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Counting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.LiveRules.RunFibres
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.RuleOccurrences.Counting
 
 /-!
 # Finite held-origin counts and the ambient-overlap control
@@ -9,6 +11,9 @@ exactly the held identities carrying its rule. With an ambient occurrence as
 well, that origin is additional. The latter is why both conditions of `Once`
 are necessary for the event bijection that forgets origins.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -31,13 +36,13 @@ def heldUsesEquiv (state : State Tm O)
   toFun origin := by
     obtain ⟨use, available, aligned⟩ := origin
     cases use with
-    | ambient rule => exact False.elim (Set.notMem_empty rule available)
+    | ambient rule => exact False.elim (Program.notMem_empty (Program.mem_support.mp available))
     | held identity => exact ⟨identity, available, aligned⟩
   invFun origin := ⟨.held origin.val, origin.property.1, origin.property.2⟩
   left_inv origin := by
     obtain ⟨use, available, aligned⟩ := origin
     cases use with
-    | ambient rule => exact False.elim (Set.notMem_empty rule available)
+    | ambient rule => exact False.elim (Program.notMem_empty (Program.mem_support.mp available))
     | held identity => rfl
   right_inv origin := by cases origin; rfl
 
@@ -65,10 +70,10 @@ def originCases (state : State Tm O)
   toFun origin := by
     obtain ⟨use, available, aligned⟩ := origin
     cases use with
-    | ambient rule => exact .inl ⟨(), aligned ▸ available⟩
+    | ambient rule => exact .inl ⟨(), Program.mem_support.mp (aligned ▸ available)⟩
     | held identity => exact .inr ⟨identity, available, aligned⟩
   invFun
-    | .inl available => ⟨.ambient firing.val.rule, available.property, rfl⟩
+    | .inl available => ⟨.ambient firing.val.rule, Program.mem_support.mpr available.property, rfl⟩
     | .inr available => ⟨.held available.val, available.property.1, available.property.2⟩
   left_inv origin := by
     obtain ⟨use, available, aligned⟩ := origin
@@ -115,7 +120,7 @@ theorem run_fibre_finite [DecidableEq R] (offers : Offers Q ids code)
     (state : State Tm O) (count : Nat) (base : BaseRuns X E (P := P) (Q := Q) state count) :
     Finite {run : HeldRuns X E (P := P) (ids := ids) (code := code) zone state count //
       projectRun X E zone offers state count run = base} := by
-  let path := ((step X O E (P ∪ Q)).toStep.countedExecutionRunEquiv
+  let path := ((step X O E (offeredRules P Q)).toStep.countedExecutionRunEquiv
     (fun {_} firing => (firing.rule, firing.selection)) state count).symm base
   let : Finite (Decorations X E (ids := ids) (code := code) zone path) := decorations_finite X E zone path
   exact Finite.of_equiv _ (runFibreEquiv X E zone offers state count base).symm
@@ -135,7 +140,8 @@ theorem ambient_and_held_origins {state : State Tm O}
     (ambient : firing.val.rule ∈ P) (held : identity ∈ ids) (label : code identity = firing.val.rule) :
     ∃ first second : Uses X E (ids := ids) (code := code) zone state firing,
       first.val = .ambient firing.val.rule ∧ second.val = .held identity ∧ first ≠ second := by
-  refine ⟨⟨.ambient firing.val.rule, ambient, rfl⟩, ⟨.held identity, held, label⟩, rfl, rfl, ?_⟩
+  refine ⟨⟨.ambient firing.val.rule, Program.mem_support.mpr ambient, rfl⟩, ⟨.held identity, held, label⟩, rfl,
+    rfl, ?_⟩
   intro same
   have uses := congrArg Subtype.val same
   cases uses

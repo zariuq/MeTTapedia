@@ -1,11 +1,13 @@
-import Mettapedia.CognitiveArchitecture.CollectiveAgency.Lifecycle
-import Mettapedia.CognitiveArchitecture.CollectiveAgency.Memory
-import Mettapedia.CognitiveArchitecture.CollectiveAgency.Participation
-import Mettapedia.CognitiveArchitecture.CollectiveAgency.Protocol
-import Mettapedia.CognitiveArchitecture.CollectiveAgency.InferenceHive
-import Mettapedia.CognitiveArchitecture.CollectiveAgency.DecisionMemory
-import Mettapedia.CognitiveArchitecture.CollectiveAgency.Swarm
-import Mettapedia.GSLT.Contracts.CertifiedJournal
+module
+
+public import Mettapedia.CognitiveArchitecture.CollectiveAgency.Lifecycle
+public import Mettapedia.CognitiveArchitecture.CollectiveAgency.Memory
+public import Mettapedia.CognitiveArchitecture.CollectiveAgency.Participation
+public import Mettapedia.CognitiveArchitecture.CollectiveAgency.Protocol
+public import Mettapedia.CognitiveArchitecture.CollectiveAgency.InferenceHive
+public import Mettapedia.CognitiveArchitecture.CollectiveAgency.DecisionMemory
+public import Mettapedia.CognitiveArchitecture.CollectiveAgency.Swarm
+public import Mettapedia.GSLT.Contracts.CertifiedJournal
 
 /-!
 # Collective agency
@@ -24,3 +26,5 @@ conditional finite-quorum progress; it is not a general live consensus protocol.
 Knowledge, consent, authority, factual truth and physical compliance are
 different obligations throughout these interfaces.
 -/
+
+@[expose] public section

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IndexedRuleFiniteContexts
-import Mettapedia.OSLF.Syntax.CartesianModelLexTargetEquivalence
-import Mathlib.CategoryTheory.Limits.Shapes.Equivalence
+module
+
+public import Mettapedia.OSLF.Syntax.IndexedRuleFiniteContexts
+public import Mettapedia.OSLF.Syntax.CartesianModelLexTargetEquivalence
+public import Mathlib.CategoryTheory.Limits.Shapes.Equivalence
 
 /-!
 # Finite-list presentation of operational contexts
@@ -10,6 +12,8 @@ variables. A presentation by a finite list of judgment labels gives a
 universe-small source category when the judgment and rule signatures are
 small. The comparison below keeps the actual free-tree substitution maps.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

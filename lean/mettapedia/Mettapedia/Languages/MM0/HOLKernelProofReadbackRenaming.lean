@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.Kernel.ContextExtension
-import Mettapedia.Languages.MM0.HOLKernelReadbackRenaming
-import Mettapedia.Languages.MM0.HOLKernelProofReadback
+module
+
+public import Mettapedia.Languages.MM0.Kernel.ContextExtension
+public import Mettapedia.Languages.MM0.HOLKernelReadbackRenaming
+public import Mettapedia.Languages.MM0.HOLKernelProofReadback
 
 /-!
 # Name-frame transport of independently admitted HOL proofs
@@ -16,6 +18,9 @@ the extended context can then be read in a new frame agreeing on that prefix.
 This is a theorem about the submitted witness; it does not infer admission
 from its source derivation or assert that all compiler outputs are admitted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MM0.HOLKernelBindingInterpretation

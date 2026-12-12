@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Forward-unlocked signal propagation
@@ -33,6 +35,8 @@ a task objective.
 Source artifact SHA-256:
 `8db57a91ed76fa22058c1fe9e4b6b7dfd5a22ceebc9990ebf34324305c9d8ef1`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.CarveOuts.Sheaves.SmallMaps
+module
+
+public import Mettapedia.SetTheory.CarveOuts.Sheaves.SmallMaps
 
 /-!
 # Small maps on families of sheaves over the contexts
@@ -12,6 +14,8 @@ families is locally surjective at every context.
 Collection for families is not proved here: a covering square must be functorial in the
 contexts, and the sheaf-level construction is made one context at a time.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

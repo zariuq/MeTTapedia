@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartnerAdequacy
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartnerAdequacy
 
 /-!
 # A store for π-processes: canonical blocks and a communication index
@@ -19,6 +21,9 @@ Both hold when every replicated component of the store copies one component (`fl
 input and output does; otherwise the store lists the front door's successors (`storeSuccessors`). π's modal decider
 runs on the store (`decider`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

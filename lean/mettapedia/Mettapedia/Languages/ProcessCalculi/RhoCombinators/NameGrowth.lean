@@ -30,9 +30,13 @@ the first premise outright, since the carrier of names is not a set of subterms
 of the program. Whether the second survives is a separate question about the
 classifier and is not settled here.
 -/
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.RedexDecomposition
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Seeds
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Gate
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.RedexDecomposition
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Seeds
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Gate
+
+@[expose] public section
 
 set_option autoImplicit false
 

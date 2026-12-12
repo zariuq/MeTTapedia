@@ -1,5 +1,7 @@
-import Mettapedia.Languages.VibeITP.Presentation.SoundDefinitions
-import Mettapedia.Languages.VibeITP.Presentation.RuleShapes
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SoundDefinitions
+public import Mettapedia.Languages.VibeITP.Presentation.RuleShapes
 
 /-!
 # Vibe-ITP presentation: assembled fixed-rule semantics
@@ -9,6 +11,9 @@ independent specification meanings. The dispatcher covers every named
 kernel rule; built-in declarations and theory admissions are handled
 by the admission module.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

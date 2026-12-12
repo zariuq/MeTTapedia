@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.TaskRelativeMemory
-import Mettapedia.GSLT.Contracts.AppendAuthority
-import Mathlib.Data.Finset.Lattice.Basic
+module
+
+public import Mettapedia.GSLT.Logic.TaskRelativeMemory
+public import Mettapedia.GSLT.Contracts.AppendAuthority
+public import Mathlib.Data.Finset.Lattice.Basic
 
 /-!
 # Persistent traces of temporary collectives
@@ -19,6 +21,8 @@ The lifecycle motivation is Hakim Bey's temporary and periodic collectives:
 https://theanarchistlibrary.org/library/hakim-bey-the-periodic-autonomous-zone
 https://theanarchistlibrary.org/library/hakim-bey-t-a-z-the-temporary-autonomous-zone-ontological-anarchy-poetic-terrorism
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

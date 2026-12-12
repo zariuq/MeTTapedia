@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceHeat
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceHeat
 
 /-!
 # The REFL correspondence at the name frame: reflection of the whole child segment
@@ -10,6 +12,9 @@ cells that are inputs, EVERY cooling run and EVERY close, the commit is the sour
 made row reads as the listener of the represented reduct (`refl_reflects`). `child_reflects` states the two
 together.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

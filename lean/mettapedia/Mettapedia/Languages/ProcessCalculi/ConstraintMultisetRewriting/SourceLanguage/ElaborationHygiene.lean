@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Elaboration
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Hygiene
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Elaboration
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Hygiene
 
 /-!
 # The elaboration's reading of text as code is hygienic
@@ -15,6 +17,8 @@ the reading is hygienic (`reading_hygienic`).
   text or an unopened slot.
 * **Sites** (`elabText_sites`): every binder site of the code made below a path extends that path.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

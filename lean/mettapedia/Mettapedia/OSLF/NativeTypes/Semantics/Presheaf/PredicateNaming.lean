@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.FixedPointEvaluation
-import Mettapedia.TypeTheory.ContextualPiEta
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.FixedPointEvaluation
+public import Mettapedia.TypeTheory.ContextualPiEta
 
 /-!
 # Complete native predicate naming and generic application
@@ -9,6 +11,9 @@ Substitution of its generic variable recovers that exact supplied function.
 The corresponding application retains the complete argument and predicate
 readout. This is the actual CwF beta law, not a global predicate lookup.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

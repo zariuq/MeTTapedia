@@ -1,7 +1,11 @@
-import Mettapedia.Machines.TIsa.PreparedWordGuards
+module
+
+public import Mettapedia.Machines.TIsa.PreparedWordGuards
 
 /-! A native expression word names a backing record and its visible start.
 Projection advances the word. Escape or another consumer may read its fields. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

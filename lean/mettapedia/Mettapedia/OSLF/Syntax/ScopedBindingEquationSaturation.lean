@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingEquationEvents
-import Mettapedia.GSLT.Logic.IndexedContextActionQuotient
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingEquationEvents
+public import Mettapedia.GSLT.Logic.IndexedContextActionQuotient
 
 /-!
 # Saturated behavioral congruence for permitted binding events modulo equations
@@ -14,6 +16,8 @@ The semantic quotient of context actions gives the same behavior. This is
 not a higher-order GSOS admission theorem, an executable equation matcher,
 or a proof that raw minimal-context criteria descend through the equations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.RuntimeRestoration
+module
+
+public import Mettapedia.Logic.LP.RuntimeRestoration
 
 /-!
 # Unifier soundness: run invariants of the graph unification machine
@@ -8,6 +10,9 @@ by bindings only (a real write history, size-exact), and preserve
 descending links; failing runs restore the entry memory verbatim.
 Readback is total on the ordered function-free heaps these runs preserve.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 namespace RuntimeUnificationSoundness

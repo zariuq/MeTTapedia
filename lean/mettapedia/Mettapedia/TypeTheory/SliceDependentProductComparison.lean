@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.SliceFunctorPullbackComparison
-import Mettapedia.TypeTheory.CodomainClosedComprehension
-import Mathlib.CategoryTheory.Adjunction.Mates
+module
+
+public import Mettapedia.CategoryTheory.SliceFunctorPullbackComparison
+public import Mettapedia.TypeTheory.CodomainClosedComprehension
+public import Mathlib.CategoryTheory.Adjunction.Mates
 
 /-!
 # Dependent-product comparison of a finite-limit functor
@@ -10,6 +12,8 @@ It retains the whole dependent evaluation, abstraction and argument body.
 Evaluation uniquely determines it. Invertibility is a separate property
 and is not assumed for a finite-limit functor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

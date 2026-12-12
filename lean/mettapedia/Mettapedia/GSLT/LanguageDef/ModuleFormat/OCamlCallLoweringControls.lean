@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlRootFiringControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlRootFiringControls
 
 /-! A reachable identity-function call takes one source machine transition
 and three compiled root firings. The actual shared search traverses apply,
 pattern-request and body-entry states before reaching the encoded successor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

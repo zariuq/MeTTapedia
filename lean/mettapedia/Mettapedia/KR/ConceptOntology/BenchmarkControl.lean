@@ -1,5 +1,7 @@
-import Mettapedia.KR.ConceptOntology.FCARecovery
-import Mettapedia.KR.ConceptOntology.CredalFormation
+module
+
+public import Mettapedia.KR.ConceptOntology.FCARecovery
+public import Mettapedia.KR.ConceptOntology.CredalFormation
 
 /-!
 # Concept-Formation Benchmark Control
@@ -7,6 +9,8 @@ import Mettapedia.KR.ConceptOntology.CredalFormation
 This module provides a small reusable benchmark interface for exact FCA contexts
 and a tiny control dataset with both exact and credal gate variation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptOntology
 

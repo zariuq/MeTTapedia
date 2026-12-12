@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Context
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Reduction
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Context
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Reduction
 
 /-!
 # Regular judgments for the two-sort Pi/Sigma/Id fragment
@@ -13,6 +15,8 @@ The complete judgment pairs typing with a regular-context derivation.
 Quotation into Pattern syntax and comparisons with more permissive typing
 relations are separate adapters, not prerequisites of these definitions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Regular
 

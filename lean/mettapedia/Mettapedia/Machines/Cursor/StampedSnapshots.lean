@@ -1,4 +1,7 @@
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Tactic
 
 /-!
 # Stable-slot readers under timestamped retirement
@@ -17,6 +20,8 @@ The functional slot lookup is an abstract interface, not a constant-time
 implementation claim.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.Cursor.StampedSnapshots
@@ -27,7 +32,8 @@ structure Row (Value : Type) where
   value : Value
   born : Nat
   death : Option Nat
-  deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.Cursor.StampedSnapshots.Row
+deriving instance DecidableEq for _root_.Mettapedia.Machines.Cursor.StampedSnapshots.Row
 
 structure Store (Value : Type) where
   clock : Nat
@@ -113,7 +119,8 @@ structure Reader where
   time : Nat
   ceiling : Nat
   position : Nat
-  deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.Cursor.StampedSnapshots.Reader
+deriving instance DecidableEq for _root_.Mettapedia.Machines.Cursor.StampedSnapshots.Reader
 
 def start (store : Store Value) : Reader := ⟨store.clock, store.next, 0⟩
 
@@ -174,7 +181,8 @@ inductive Reply (Value : Type) where
   | skip
   | value (occurrence : Nat) (payload : Value)
   | silent
-  deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.Cursor.StampedSnapshots.Reply
+deriving instance DecidableEq for _root_.Mettapedia.Machines.Cursor.StampedSnapshots.Reply
 
 def slotReply : Option (Nat × Value) → Reply Value
   | none => .skip
@@ -233,7 +241,8 @@ theorem admissible_step (store : Store Value) (reader : Reader)
 structure Captured (Value : Type) where
   slots : List (Option (Nat × Value))
   position : Nat
-  deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.Cursor.StampedSnapshots.Captured
+deriving instance DecidableEq for _root_.Mettapedia.Machines.Cursor.StampedSnapshots.Captured
 
 def capture (store : Store Value) (reader : Reader) : Captured Value :=
   ⟨snapshot store reader, reader.position⟩
@@ -325,7 +334,8 @@ inductive Event (Value : Type) where
   | read (reader : Nat)
   | clone (source target : Nat) (back : Bool)
   | close (reader : Nat)
-  deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.Cursor.StampedSnapshots.Event
+deriving instance DecidableEq for _root_.Mettapedia.Machines.Cursor.StampedSnapshots.Event
 
 def apply (machine : Machine Value) : Event Value → Machine Value × Reply Value
   | .add value => ({ machine with store := add machine.store value }, .silent)

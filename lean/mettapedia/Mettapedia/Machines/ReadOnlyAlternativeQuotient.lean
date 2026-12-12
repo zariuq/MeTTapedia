@@ -1,8 +1,12 @@
-import Mettapedia.Machines.ReadOnlyAlternativeClosure
+module
+
+public import Mettapedia.Machines.ReadOnlyAlternativeClosure
 
 /-! Recode finite read layers by idempotent keys. The coupling checks the
 continuation on every pair of related replies, not only on equal replies.
 A recoded witness has an exact preimage at the same search depth. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

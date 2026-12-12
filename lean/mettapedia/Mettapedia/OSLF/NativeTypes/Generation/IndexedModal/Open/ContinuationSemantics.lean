@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.ContinuationSyntax
-import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.Realization
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSoundness
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.IndexSemantics
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.ResponseSemantics
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.ContinuationSyntax
+public import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.Realization
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSoundness
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.IndexSemantics
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.ResponseSemantics
 
 /-!
 # Semantic requests and dependent targets from the generated continuation
@@ -13,6 +15,9 @@ by its membership evidence. Applying the mandatory continuation in that
 context yields a certified classifier at the declared target carrier.
 No restriction to operational values is imposed on these native requests.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

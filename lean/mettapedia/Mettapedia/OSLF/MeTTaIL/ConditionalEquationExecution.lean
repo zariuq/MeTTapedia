@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution
-import Mettapedia.OSLF.MeTTaIL.FocusedRelationQueryExecution
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution
+public import Mettapedia.OSLF.MeTTaIL.FocusedRelationQueryExecution
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 
 /-!
 # Typed conditional equation and rule occurrences
@@ -16,6 +18,9 @@ Both use the same scoped matcher, query interpreter and reduct operation.
 The relational query judgment below reads provider rows and ordered matching
 choices independently of the whole-rule executor.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

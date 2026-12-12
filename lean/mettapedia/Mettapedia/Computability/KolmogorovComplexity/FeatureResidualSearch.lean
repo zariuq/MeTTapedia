@@ -1,4 +1,6 @@
-import Mettapedia.Computability.KolmogorovComplexity.FeatureSourceInformation
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.FeatureSourceInformation
 
 /-!
 # Effective selection of a reconstructing residual
@@ -9,6 +11,8 @@ whenever one exists, even if earlier candidate computations do not terminate.
 The search selects a residual; it does not recover an arbitrarily prescribed
 residual or decide that none exists.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.RawBindingReconciliation
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawBindingReconciliation
 
 /-!
 # Preparing the branches of raw minimal HE unify
@@ -8,6 +10,9 @@ match rejects loops before any merge. Each remaining match is merged on
 the left of the reached caller and tested for loops again. Only a
 completed empty word permits the unread else branch.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -190,22 +195,22 @@ namespace Controls
 
 open RawBindingReconciliation (structural newlyAssigned)
 
-private def unary (tag : String) (name : String) : Value := .expression .held [.symbol tag,.var name]
-private def caller : Frame := [newlyAssigned "x" (unary "F" "y")]
-private def patch : Frame := [newlyAssigned "y" (unary "G" "x")]
-private def cycle : Frame := patch ++ caller
-private def lhs : Value := .var "y"
-private def rhs : Value := unary "G" "x"
+def unary (tag : String) (name : String) : Value := .expression .held [.symbol tag,.var name]
+def caller : Frame := [newlyAssigned "x" (unary "F" "y")]
+def patch : Frame := [newlyAssigned "y" (unary "G" "x")]
+def cycle : Frame := patch ++ caller
+def lhs : Value := .var "y"
+def rhs : Value := unary "G" "x"
 
 theorem acyclic_standalone_match_can_loop_after_merge :
     evaluate structural 10 (.atoms lhs rhs) = some [patch] ∧ looping patch = false ∧
       looping caller = false ∧ evaluate structural 10 (.merge patch caller) = some [cycle] ∧
       looping cycle = true ∧ capture structural caller lhs rhs 10 = some [] := by cbv
 
-private def hooked : GroundedValue := .custom "StandAloneMatch" "cycle"
-private def forbidden : Frame := [newlyAssigned "x" (unary "F" "x")]
-private def conflict : Frame := [newlyAssigned "x" (.symbol "other")]
-private def missingComparison : Profile :=
+def hooked : GroundedValue := .custom "StandAloneMatch" "cycle"
+def forbidden : Frame := [newlyAssigned "x" (unary "F" "x")]
+def conflict : Frame := [newlyAssigned "x" (.symbol "other")]
+def missingComparison : Profile :=
   { structural with
     sameAtom := fun _ _ => none
     matchGrounded := fun token _ => if token = hooked then some [forbidden] else none }
@@ -219,7 +224,7 @@ theorem standalone_loop_is_discarded_before_a_suspending_merge :
 
 theorem cutoff_is_not_unifys_else_branch : capture structural caller lhs rhs 0 = none := by cbv
 
-private def aliased : Frame := [⟨["x","y"],"x",none⟩]
+def aliased : Frame := [⟨["x","y"],"x",none⟩]
 
 theorem an_unvalued_alias_remains_a_class :
     capture structural [] (.var "x") (.var "y") 10 = some [aliased] ∧

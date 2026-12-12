@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.EtaConversion
-import Mettapedia.Logic.HOL.Syntax.PartialRenaming
-import Mettapedia.Logic.Relation.Normalization
+module
+
+public import Mettapedia.Logic.HOL.EtaConversion
+public import Mettapedia.Logic.HOL.Syntax.PartialRenaming
+public import Mettapedia.Logic.Relation.Normalization
 
 /-!
 # Termination of typed eta contraction
@@ -11,6 +13,8 @@ Renaming preserves this measure. These results concern eta contraction;
 termination of an interleaved beta/eta algorithm additionally needs their
 interaction laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

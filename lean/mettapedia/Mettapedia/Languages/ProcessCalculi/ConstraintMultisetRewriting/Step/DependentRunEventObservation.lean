@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunRearrangementLabels
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentRunControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunRearrangementControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunRearrangementLabels
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentRunControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RunRearrangementControls
 
 /-!
 # Occurrence provenance in dependent run comparisons
@@ -11,6 +13,9 @@ the event bijection through every composed comparison. An arbitrary rule
 label need not be such an observation: the existing publication control
 deliberately admits alike firings with different Boolean labels.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

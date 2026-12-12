@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRPlanAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRCanonicalProvider
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSnapshotTermination
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRPlanAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRCanonicalProvider
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRSnapshotTermination
 
 /-! Global admission of prepared immutable snapshots. Registered references,
 canonical provider rows, finite query strata and the selected collection
 profile discharge their existing checks. Language validation is retained as
 an explicit hypothesis until the generated rewrite rows are validated. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

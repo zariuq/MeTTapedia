@@ -1,11 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlServiceSourcePreservation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCompletedPreservation
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlServiceSourcePreservation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlCompletedPreservation
 
 /-! A source relation for the actual controller wire value. Running values
 retain an epoch invariant, a reached runner and a finite independent source
 result witness. Complete values retain the exact source result and histories.
 This is an observation invariant, not an additional executor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

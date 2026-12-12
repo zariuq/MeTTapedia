@@ -1,8 +1,11 @@
-import Mathlib.Algebra.Group.Pi.Lemmas
-import Mathlib.Algebra.Group.Action.Defs
-import Mathlib.Algebra.Group.TypeTags.Basic
-import Mathlib.Algebra.Group.Nat.Defs
-import Mathlib.Data.Finset.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Algebra.Group.Pi.Lemmas
+public import Mathlib.Algebra.Group.Action.Defs
+public import Mathlib.Algebra.Group.TypeTags.Basic
+public import Mathlib.Algebra.Group.Nat.Defs
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Located updates: overwriting, accumulating, and when two updates commute
@@ -85,6 +88,8 @@ validation protocol, and a commuting pair of updates says nothing about the
 chronology an observer of intermediate states sees.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Algebra.LocatedUpdates
@@ -97,7 +102,8 @@ universe u v w
 inductive Overwrite (β : Type u) where
   | keep
   | set (value : β)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Algebra.LocatedUpdates.Overwrite
 
 namespace Overwrite
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualAssumptions
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualFibres
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualAssumptions
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualFibres
 
 /-!
 # Generated predicate fibres over mixed contexts
@@ -9,6 +11,8 @@ through both that equality and the actual substitution-arrow quotient.
 Entailment remains generated proof inhabitation. These are the definable
 predicates of the source calculus, rather than all subobjects of its category.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedRawConstructions
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxArrowExtension
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedRawConstructions
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxArrowExtension
 
 /-!
 # Predicate function syntax at arbitrary generated objects and arrows
@@ -11,6 +13,8 @@ Power inputs, precomposition and ordered-pair equalizers are constructed
 from the existing raw product, evaluation and abstraction operations.
 Translation retains the same proposition and conjunction declarations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

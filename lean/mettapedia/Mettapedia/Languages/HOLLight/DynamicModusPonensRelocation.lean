@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.RelocatedCertificateInsertion
-import Mettapedia.Languages.HOLLight.DynamicModusPonensTemplates
+module
+
+public import Mettapedia.Languages.HOLLight.RelocatedCertificateInsertion
+public import Mettapedia.Languages.HOLLight.DynamicModusPonensTemplates
 
 /-!
 # Original MP fields, relocation and chronological insertion
@@ -11,6 +13,9 @@ and supplies the complete physical relocation, certificate parsing and receipt
 append path with its original input clock. Earlier-root authorization belongs
 to the chronological driver.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

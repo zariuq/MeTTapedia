@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.Dynamics.AffineFoldCompilation
+module
+
+public import Mettapedia.GSLT.Dynamics.AffineFoldCompilation
+
+@[expose] public section
 
 /-!
 # Symmetric affine folds: translations and scalings
@@ -290,3 +294,5 @@ theorem oddHomothety_not_admitted :
 end Compiled
 
 end Mettapedia.GSLT.Dynamics.SymmetricAffineFold
+
+end

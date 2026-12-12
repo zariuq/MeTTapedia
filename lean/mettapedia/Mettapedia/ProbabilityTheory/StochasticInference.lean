@@ -1,7 +1,9 @@
-import Mettapedia.ProbabilityTheory.StochasticInference.Binary
-import Mettapedia.ProbabilityTheory.StochasticInference.Readouts
-import Mettapedia.ProbabilityTheory.StochasticInference.Propagation
-import Mettapedia.ProbabilityTheory.StochasticInference.History
+module
+
+public import Mettapedia.ProbabilityTheory.StochasticInference.Binary
+public import Mettapedia.ProbabilityTheory.StochasticInference.Readouts
+public import Mettapedia.ProbabilityTheory.StochasticInference.Propagation
+public import Mettapedia.ProbabilityTheory.StochasticInference.History
 
 /-!
 # Stochastic inference over finite rational models
@@ -22,3 +24,5 @@ constructs truncated products of binary mechanisms, and
 `StochasticInference.EvidenceInvariance` gives laws for fixed likelihood
 permutations and re-admission of entailed events.
 -/
+
+@[expose] public section

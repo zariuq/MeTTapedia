@@ -1,8 +1,10 @@
-import Mettapedia.Logic.LP.Semantics
-import Mettapedia.Logic.LP.RangeRestriction
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.Languages.ProcessCalculi.MORK.MeTTaILBridge
-import Mathlib.Data.Matrix.Basic
+module
+
+public import Mettapedia.Logic.LP.Semantics
+public import Mettapedia.Logic.LP.RangeRestriction
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.Languages.ProcessCalculi.MORK.MeTTaILBridge
+public import Mathlib.Data.Matrix.Basic
 
 /-!
 # MeTTaIL ↔ LP Bridge: Grounding OSLF in LP Semantics
@@ -60,19 +62,22 @@ bidirectional operational-semantics equivalence.
   after building `groundAtom = encodeReduces`.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.OSLF.MeTTaIL.LPBridge
 
 open Mettapedia.Logic.LP
 
 /-! ## MeTTaIL type aliases -/
 
-private abbrev ILPat  := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
-private abbrev ILCT   := Mettapedia.OSLF.MeTTaIL.Syntax.CollType
-private abbrev ILRule := Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule
-private abbrev ILLang := Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef
-private abbrev ILBind := Mettapedia.OSLF.MeTTaIL.Match.Bindings
+abbrev ILPat  := Mettapedia.OSLF.MeTTaIL.Syntax.Pattern
+abbrev ILCT   := Mettapedia.OSLF.MeTTaIL.Syntax.CollType
+abbrev ILRule := Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule
+abbrev ILLang := Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef
+abbrev ILBind := Mettapedia.OSLF.MeTTaIL.Match.Bindings
 
-private abbrev ilApplyBindings : ILBind → ILPat → ILPat :=
+abbrev ilApplyBindings : ILBind → ILPat → ILPat :=
   Mettapedia.OSLF.MeTTaIL.Match.applyBindings
 
 /-! ## LP Signature (single binary pairing function) -/
@@ -222,7 +227,7 @@ open Mettapedia.Languages.ProcessCalculi.MORK (morkTranslatable morkTranslatable
     `g.groundTerm (patternToLPTerm p) = patternToLPGroundTerm (applyBindings g p)`
     for morkTranslatable p. Proved by mutual well-founded recursion on sizeOf. -/
 mutual
-private theorem commute_pat (bs : ILBind) (p : ILPat) (hmt : morkTranslatable p = true) :
+theorem commute_pat (bs : ILBind) (p : ILPat) (hmt : morkTranslatable p = true) :
     (bindingsToGrounding bs).groundTerm (patternToLPTerm p) =
     patternToLPGroundTerm (ilApplyBindings bs p) := by
   match p with

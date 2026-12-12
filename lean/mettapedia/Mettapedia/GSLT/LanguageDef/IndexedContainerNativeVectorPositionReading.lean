@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorMethodReading
-import Mettapedia.Logic.HOL.IndexedContainerConstructorPrograms
-import Mettapedia.Logic.HOL.IndexedContainerDirectPositions
-import Mettapedia.Logic.HOL.OrderedMixedPositionCoverage
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorMethodReading
+public import Mettapedia.Logic.HOL.IndexedContainerConstructorPrograms
+public import Mettapedia.Logic.HOL.IndexedContainerDirectPositions
+public import Mettapedia.Logic.HOL.OrderedMixedPositionCoverage
+
+@[expose] public section
 
 /-!
 # Position reading of the original mixed Vector source constructor
@@ -274,3 +278,5 @@ theorem sourceInactiveAddress_free {Γ : Ctx Base} {Δ : List (Formula Const Γ)
 #print axioms planEquations_free
 #print axioms sourceInactiveAddress_free
 end Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorPositionReading
+
+end

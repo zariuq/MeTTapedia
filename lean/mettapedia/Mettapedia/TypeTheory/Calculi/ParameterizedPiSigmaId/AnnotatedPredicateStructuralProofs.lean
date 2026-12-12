@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateStructuralProfile
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateStructuralProfile
 
 /-!
 # Retained evidence operations for the selected structural profile
@@ -7,6 +9,8 @@ Identity introduction retains both endpoint-domain proofs. Elimination exposes
 those guards and the designated witness equation. These are operations for the
 explicit HOL equality profile, without an intensional Id/J reflection claim.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

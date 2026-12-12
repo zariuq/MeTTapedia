@@ -1,7 +1,9 @@
-import Mettapedia.Languages.HOLLight.SharedPremiseExecution
-import Mettapedia.Languages.HOLLight.CachedClaimCheckingProgram
-import Mettapedia.Computability.RetainedWordProgram
-import Mettapedia.Computability.StackMachineDispatchProgram
+module
+
+public import Mettapedia.Languages.HOLLight.SharedPremiseExecution
+public import Mettapedia.Languages.HOLLight.CachedClaimCheckingProgram
+public import Mettapedia.Computability.RetainedWordProgram
+public import Mettapedia.Computability.StackMachineDispatchProgram
 
 /-!
 # Executable instructions for the original saved-premise compiler branch
@@ -15,6 +17,8 @@ The counted evaluator takes fuel and snapshot period as parameters. Its
 complete, duplicate-free stack enumeration earns configuration-preserving
 snapshots and an exact original transition-count theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -84,7 +88,7 @@ local instance : Inhabited (Option Alphabet) := ClaimCheckingProgram.alphabet1De
 local instance : Fintype (Option Alphabet ⊕ Bool) := ClaimCheckingProgram.alphabet4Finite
 local instance : Inhabited (Option Alphabet ⊕ Bool) := ClaimCheckingProgram.alphabet4Default
 
-private theorem sequence_exact (first second : FinTM2)
+protected theorem sequence_exact (first second : FinTM2)
     [Fintype (first.Γ first.k₁)] [Inhabited (first.Γ first.k₁)]
     (bridge : first.Γ first.k₁ ≃ second.Γ second.k₀)
     {firstBody : first.Λ → first.Stmt} {secondBody : second.Λ → second.Stmt}
@@ -94,6 +98,7 @@ private theorem sequence_exact (first second : FinTM2)
   cases firstSame
   cases secondSame
   exact StackMachineComposition.body_eq first second bridge
+open Mettapedia.Languages.HOLLight.SharedPremiseProgram (sequence_exact)
 
 def rootSelectorTable : {body : (Indexed.machine rootSelector).Λ → (Indexed.machine rootSelector).Stmt //
     body = (Indexed.machine rootSelector).m} := by extract_rule_program (Indexed.machine rootSelector).m
@@ -171,9 +176,11 @@ theorem initial_exact (word : List (Option Alphabet)) : initial word = initList 
   · subst key; simp
   · simp [same]
 
-private def added {Key : Type} (keys : List Key) := none :: keys.map some
-private def joined {Left Right : Type} (left : List Left) (right : List Right) :=
+protected def added {Key : Type} (keys : List Key) := none :: keys.map some
+open Mettapedia.Languages.HOLLight.SharedPremiseProgram (added)
+protected def joined {Left Right : Type} (left : List Left) (right : List Right) :=
   none :: (left.map (some ∘ Sum.inl) ++ right.map (some ∘ Sum.inr))
+open Mettapedia.Languages.HOLLight.SharedPremiseProgram (joined)
 private theorem added_all {Key : Type} (keys : List Key) (complete : ∀ key, key ∈ keys) :
     ∀ key : Option Key, key ∈ added keys := by
   intro key
@@ -201,9 +208,12 @@ private theorem joined_nodup {Left Right : Type} {left : List Left} {right : Lis
     simp at firstSame secondSame
     rw [← firstSame] at secondSame
     cases secondSame
-private def homKeys : List WordHomomorphismMachine.Stack := [.input, .output, .result]
-private def indexedKeys : List Indexed.Stack := [.input, .temporary, .output, .result]
-private def referenceKeys : List Mettapedia.GSLT.LanguageDef.SharedReferenceExecution.Stack := [.input, .query, .temporary, .result]
+protected def homKeys : List WordHomomorphismMachine.Stack := [.input, .output, .result]
+open Mettapedia.Languages.HOLLight.SharedPremiseProgram (homKeys)
+protected def indexedKeys : List Indexed.Stack := [.input, .temporary, .output, .result]
+open Mettapedia.Languages.HOLLight.SharedPremiseProgram (indexedKeys)
+protected def referenceKeys : List Mettapedia.GSLT.LanguageDef.SharedReferenceExecution.Stack := [.input, .query, .temporary, .result]
+open Mettapedia.Languages.HOLLight.SharedPremiseProgram (referenceKeys)
 def keys : List target.K := joined (joined (added (added (added CachedClaimCheckingProgram.keys))) homKeys)
   (joined indexedKeys referenceKeys)
 local instance : BEq target.K := ⟨fun a b => decide (a = b)⟩

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRoundProofPlan
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeRule
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRoundProofPlan
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeRule
 
 /-!
 # The cumulative round: conservativity, firing, eventual constancy
@@ -11,6 +13,9 @@ The cumulative round makes the move of the flexible-base round wherever that rou
 stuck (`cumulativeSettledOfConst`). Retyping reads the budget only through type formation and checking, which keep
 their results (`retypeAt_const`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

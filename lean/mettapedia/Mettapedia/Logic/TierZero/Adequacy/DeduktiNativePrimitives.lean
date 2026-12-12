@@ -1,8 +1,13 @@
-import Mettapedia.Logic.TierZero.Adequacy.DeduktiNativeWorld
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.DeduktiNativeWorld
 
 /-! Live Dedukti primitive issuance. The caller supplies syntax addresses
 and prior typing/convertibility occurrences. Each operation constructs its
 conclusion in the same graph. Semantic evidence is erased by compilation. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.DeduktiNative
 open Mettapedia.GSLT.LanguageDef LF LFTyping
 open Mettapedia.GSLT.Dedukti (Theory HasType Conv RootStep Step)
@@ -41,7 +46,7 @@ structure Issued (g : Arena) (θ : Theory) where
 
 def unchanged (g : Arena) (j : Judgment) (v : Valid θ g j) : Issued g θ := ⟨g,.refl _,j,v⟩
 
-private def issueSort (θ : Theory) (g : Arena) (ctx : List Nat) : Option (Issued g θ) := do
+def issueSort (θ : Theory) (g : Arena) (ctx : List Nat) : Option (Issued g θ) := do
   if valid : known g ctx then
     let ⟨a,ma⟩ ← observed (make g (.sort .type))
     let ⟨b,mb⟩ ← observed (make a.arena (.sort .kind))
@@ -52,7 +57,7 @@ private def issueSort (θ : Theory) (g : Arena) (ctx : List Nat) : Option (Issue
       by simp only [Judgment.Holds,ra.den_eq,rb.den_eq]; exact .sort rfl⟩⟩
   else none
 
-private def issueVar (θ : Theory) (g : Arena) (ctx : List Nat) (k : Nat) : Option (Issued g θ) := do
+def issueVar (θ : Theory) (g : Arena) (ctx : List Nat) (k : Nat) : Option (Issued g θ) := do
   if ok : known g ctx then
     let cx := (known_iff ..).mp ok
     let ⟨j,atJ⟩ ← observed ctx[k]?
@@ -69,7 +74,7 @@ private def issueVar (θ : Theory) (g : Arena) (ctx : List Nat) (k : Nat) : Opti
       exact .var (by simp [source_lookup,atJ])⟩⟩
   else none
 
-private def issueConst (g : Arena) (w : World) (cert : w.Live g) (ctx : List Nat) (n : String) :
+def issueConst (g : Arena) (w : World) (cert : w.Live g) (ctx : List Nat) (n : String) :
     Option (Issued g (w.source g)) := do
   if ok : known g ctx then
     let ⟨entry,atE⟩ ← observed (w.find n)
@@ -81,7 +86,7 @@ private def issueConst (g : Arena) (w : World) (cert : w.Live g) (ctx : List Nat
       exact .con (by simp [World.source,atE])⟩⟩
   else none
 
-private def formPi (g : Arena) (θ : Theory) {ctx dom sort declared cod sc}
+def formPi (g : Arena) (θ : Theory) {ctx dom sort declared cod sc}
     (domOK : Valid θ g (.typing ctx dom sort)) (bodyOK : Valid θ g (.typing declared cod sc)) :
     Option (Issued g θ) := do
   if localCtx : declared = dom :: ctx then
@@ -104,7 +109,7 @@ private def formPi (g : Arena) (θ : Theory) {ctx dom sort declared cod sc}
     else none
   else none
 
-private def formLam (g : Arena) (θ : Theory) {ctx dom sort localCtx body ty sortCtx formedTy codSort}
+def formLam (g : Arena) (θ : Theory) {ctx dom sort localCtx body ty sortCtx formedTy codSort}
     (domOK : Valid θ g (.typing ctx dom sort)) (bodyOK : Valid θ g (.typing localCtx body ty))
     (formation : Valid θ g (.typing sortCtx formedTy codSort)) : Option (Issued g θ) := do
   if scope : localCtx = dom :: ctx ∧ sortCtx = dom :: ctx ∧ formedTy = ty then
@@ -131,7 +136,7 @@ private def formLam (g : Arena) (θ : Theory) {ctx dom sort localCtx body ty sor
     else none
   else none
 
-private def formApp (g : Arena) (θ : Theory) {ctx f ty ctx' x a}
+def formApp (g : Arena) (θ : Theory) {ctx f ty ctx' x a}
     (fn : Valid θ g (.typing ctx f ty)) (arg : Valid θ g (.typing ctx' x a)) : Option (Issued g θ) := do
   let ⟨row,r⟩ ← observed g.rows[ty]?
   match shape : row with
@@ -156,7 +161,7 @@ private def formApp (g : Arena) (θ : Theory) {ctx f ty ctx' x a}
     else none
   | _ => none
 
-private def convert (g : Arena) (θ : Theory) {ctx t old a b ctx' target sort}
+def convert (g : Arena) (θ : Theory) {ctx t old a b ctx' target sort}
     (source : Valid θ g (.typing ctx t old)) (eq : Valid θ g (.equal a b))
     (toType : Valid θ g (.typing ctx' target sort)) : Option (Issued g θ) := do
   let ⟨s,atS⟩ ← observed (sortAt g sort)

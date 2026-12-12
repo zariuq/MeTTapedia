@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.ModeStateProductTopologyObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ModeStateProductTopologyObstruction
 
 /-!
 # Tail-Sensitivity Obstruction on the Shared Mode State
@@ -8,6 +10,8 @@ observable is constant on the remote single-spike family `tailSpikeMode N` but
 takes a different value at `modeZero`, then it is not continuous at `modeZero`.
 The same obstruction lifts to cutoff potentials and their Cole-Hopf transforms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

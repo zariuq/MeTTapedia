@@ -1,4 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.AtomNegativeSchematicReading
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.AtomNegativeSchematicReading
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -12,27 +17,27 @@ open RuleSyntax SchematicRows
 open AtomNegativeFreshNamespaces (Frame Hom X)
 open AtomNegativeSchematicReads (Terms E closures bound opening direct)
 
-private def integer (value : Int) : Atom := .grounded (.int value)
-private def pair (first second : Atom) : Atom := .expression [.symbol "Pair", first, second]
-private def source : Frame := ⟨[(.var "x", integer 7)], by
+def integer (value : Int) : Atom := .grounded (.int value)
+def pair (first second : Atom) : Atom := .expression [.symbol "Pair", first, second]
+def source : Frame := ⟨[(.var "x", integer 7)], by
   intro equation member
   obtain rfl := List.mem_singleton.mp member
   change Atom.var "x" ≠ integer 7
   decide +kernel⟩
-private def callerAssignment : Subst := fun name => if name = "x" then some (integer 9) else none
-private theorem caller_separates : Disequality.Separates atomAction callerAssignment source.1 := by
+def callerAssignment : Subst := fun name => if name = "x" then some (integer 9) else none
+theorem caller_separates : Disequality.Separates atomAction callerAssignment source.1 := by
   intro equation member
   obtain rfl := List.mem_singleton.mp member
   change integer 9 ≠ integer 7
   decide +kernel
-private def target : Frame := Disequality.image callerAssignment source.1 caller_separates
-private def caller : Hom source target := Disequality.toImage source callerAssignment caller_separates
-private def ordinary : RuleSyntax.State Terms Nat :=
+def target : Frame := Disequality.image callerAssignment source.1 caller_separates
+def caller : Hom source target := Disequality.toImage source callerAssignment caller_separates
+def ordinary : RuleSyntax.State Terms Nat :=
   ⟨source, [(.var "x", integer 9)], {0}, fun _ => .expression [.symbol "Saved", .var "x"]⟩
-private def rows : Finset Nat := {0}
-private def data (_ : Nat) : AtomNegativeSchematicReads.RowData :=
+def rows : Finset Nat := {0}
+def data (_ : Nat) : AtomNegativeSchematicReads.RowData :=
   ⟨[], [.var "capture"], pair (.var "x") (.var "capture")⟩
-private def arguments (_ : Nat) : List Atom := [.var "x"]
+def arguments (_ : Nat) : List Atom := [.var "x"]
 private def localAssignment : Subst := fun name =>
   if name = "x" then some (integer 7)
   else if name = "capture" then some (integer 9) else none
@@ -78,7 +83,7 @@ theorem actual_two_event_run_returns_the_independently_read_value :
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
     caller known _ independent_reading_keeps_caller_nine_and_local_seven
 
-private def inconsistentData : AtomNegativeSchematicReads.RowData :=
+def inconsistentData : AtomNegativeSchematicReads.RowData :=
   ⟨[(.var "capture", integer 7)], [.var "capture"], .var "capture"⟩
 
 theorem incompatible_local_knowledge_and_capture_have_no_reading (value : Atom) :

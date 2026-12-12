@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceAbsence
-import Mettapedia.Machines.ReadOnlyQuery
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.SourceAbsence
+public import Mettapedia.Machines.ReadOnlyQuery
 
 /-!
 # Source queries on the retained read machine
@@ -16,6 +18,8 @@ includes empty regions and distinct occurrences with equal labels. The
 construction neither assumes a whole-program correspondence nor certifies a
 native scanner merely because it returns a list.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

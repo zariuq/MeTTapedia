@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Micromath.Kernel
-import Mettapedia.Logic.Derivation
+module
+
+public import Mettapedia.Languages.Micromath.Kernel
+public import Mettapedia.Logic.Derivation
 
 /-!
 # Static Micromath on the common finitary proof checker
@@ -13,6 +15,8 @@ This concerns static finite proof trees. Fresh definitions, mutable slots,
 UInt64 limits, binary decoding, native C and GSLT categories are separate
 connections. Equal premise formulas need not identify their proof trees.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.Micromath.Checking

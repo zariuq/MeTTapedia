@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryPairRecursion
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalCollapse
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalOrderAgnosticDepths
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryBoundVariableExposure
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticPairApex
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryPairRecursion
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalCollapse
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalOrderAgnosticDepths
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryBoundVariableExposure
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticPairApex
 
 /-!
 # Static process boundaries in the Cost translation of rho
@@ -12,6 +14,9 @@ sorts.  This distinction is important below a selected quotation: its payload
 has the selected process type, so a collection at that position cannot become
 an opposite-colour static boundary.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

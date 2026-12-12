@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflSystemBackwardCells
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflSystemBackwardCells
 
 /-!
 # COMM admissibility and global 3-phase location invariant (`P5` state layer)
@@ -8,6 +10,9 @@ soundness (`rootCells_comm_admissible`, `cellsU_comm_admissible`), and the globa
 invariant (`ActiveEntry`, `SystemInvBy`, `SystemInvN`, `SystemInvC`, `BackwardReadyN`,
 `BackwardReadyC`) together with its apartness, token-identification, and opening helpers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -453,7 +458,7 @@ theorem cellsU_comm_admissible {m x p : Pattern} {label : O → Pattern} {C : Co
           (embed label C)).label madeTok = psubst ρ (doneTok locL locM pZero) := by
         show (if madeTok = made₁ then _ else if madeTok = made₂ then _ else
           if madeTok = madeTok then _ else _) = _
-        rw [if_neg m₁NeMT.symm, if_neg m₂NeMT.symm, if_pos rfl]; rfl
+        rw [ite_eq_right m₁NeMT.symm, ite_eq_right m₂NeMT.symm, ite_eq_left rfl]; rfl
       refine ⟨b₁, b₂, ?_⟩
       change NameLaws (psubst σ (((commChildAt ρ first second tk made₁ made₂ madeTok).result QN
         (embed label C)).label madeTok)) _

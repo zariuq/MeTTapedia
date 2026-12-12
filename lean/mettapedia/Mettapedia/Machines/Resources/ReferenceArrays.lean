@@ -1,5 +1,7 @@
-import Mettapedia.Machines.CMemory.Borrowing
-import Mathlib.Data.Fin.Basic
+module
+
+public import Mettapedia.Machines.CMemory.Borrowing
+public import Mathlib.Data.Fin.Basic
 
 /-!
 # Pointwise reference contracts and array ranges
@@ -10,6 +12,8 @@ footprint; distinct constant indices give disjoint element ranges. Pointwise
 replacement preserves a uniform field contract only when the replacement
 establishes that same contract.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

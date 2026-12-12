@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.GSOSNativeFiringOccurrences
-import Mettapedia.OSLF.Syntax.DeterministicGSOSControls
-import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
+module
+
+public import Mettapedia.OSLF.Syntax.GSOSNativeFiringOccurrences
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSControls
+public import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
 
 /-!
 # Actual negative-only and repeated-positive GSOS firings
@@ -11,6 +13,9 @@ right argument. A noninjective world map collapses Nat variables to Unit.
 Duplicate rule and premise occurrences retain their identities, and the
 native postcondition has a genuinely target-dependent finite witness type.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

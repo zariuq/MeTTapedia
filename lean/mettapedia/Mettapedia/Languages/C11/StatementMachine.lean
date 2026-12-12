@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.StatementExecution
+module
+
+public import Mettapedia.Languages.C11.StatementExecution
 
 /-!
 # Retained statement machine, faults and productive resumption
@@ -13,6 +15,9 @@ The byte-memory admission profile does not classify every possible C fault.
 A refused occurrence or malformed residual is therefore distinct from a
 proved source unsequenced conflict or an exact terminal arithmetic outcome.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

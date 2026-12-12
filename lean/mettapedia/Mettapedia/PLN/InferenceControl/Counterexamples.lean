@@ -1,4 +1,6 @@
-import Mettapedia.PLN.InferenceControl.Counterexamples.PLNLargeScaleInferenceCounterexamples
+module
+
+public import Mettapedia.PLN.InferenceControl.Counterexamples.PLNLargeScaleInferenceCounterexamples
 
 /-!
 # PLN inference-control counterexamples

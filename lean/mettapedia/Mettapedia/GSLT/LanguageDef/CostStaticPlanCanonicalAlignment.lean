@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanParallelChildren
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanProducers
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanParallelChildren
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanProducers
 
 /-!
 # Canonical alignment of static-plan abstractions
@@ -11,3 +13,5 @@ The content now lives in four modules, split along compilation seams:
 alignment beneath a bare parallel), and `CostStaticPlanProducers` (the public
 entry points).
 -/
+
+@[expose] public section

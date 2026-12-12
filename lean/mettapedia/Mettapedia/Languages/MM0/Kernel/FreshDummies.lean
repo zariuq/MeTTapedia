@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Kernel.SubstitutionTyping
+module
+
+public import Mettapedia.Languages.MM0.Kernel.SubstitutionTyping
 
 /-!
 # Fresh dummy images for MM0 definition unfolding
@@ -11,6 +13,8 @@ would incorrectly permit two dummy variables to collapse to one.
 This module checks images in an existing target context. Admission of the
 definition itself is responsible for its allowed dummy sorts and body.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

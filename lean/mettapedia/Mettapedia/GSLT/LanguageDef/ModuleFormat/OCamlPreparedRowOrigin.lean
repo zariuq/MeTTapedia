@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedRows
-import Mettapedia.Data.List.ExceptMapM
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedRows
+public import Mettapedia.Data.List.ExceptMapM
 
 /-! Every compiled rewrite has an actual authored kernel, source
 instruction, function or pattern origin. This is the inverse of row
 coverage and applies to arbitrary successfully prepared programs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

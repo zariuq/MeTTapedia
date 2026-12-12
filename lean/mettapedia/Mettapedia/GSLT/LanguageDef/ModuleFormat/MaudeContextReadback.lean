@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeTyping
 
 /-! A constructor context found in an encoded typed source term reads back
 to its actual many-sorted source argument context. Siblings retain their
 order, source terms, sorts and declaration. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

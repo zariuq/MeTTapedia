@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ProofSyntaxModulo
+module
+
+public import Mettapedia.Logic.HOL.ProofSyntaxModulo
 
 /-!
 # Kripke models of proofs modulo conversion
@@ -21,6 +23,8 @@ A two-world model refutes excluded middle, so, unlike Henkin models, these
 models separate intuitionistic from classical consequences of proofs modulo
 conversion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

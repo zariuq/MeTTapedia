@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Compilation.PositionedEvaluation
+module
+
+public import Mettapedia.GSLT.Compilation.PositionedEvaluation
 
 /-! # Computing the selected occurrence path from the evaluator declaration -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.PositionedEvaluation
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveQuotientIdentity
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FormationSensitiveQuotientIdentity
 
 /-!
 # Representative independence of admitted native based J
@@ -13,6 +15,9 @@ The inputs retain the fixed native declaration's actual telescope and
 universe restrictions. This does not construct an all-level total J,
 identify raw contexts, or add a conversion rule or identity principle.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -45,7 +50,7 @@ private theorem witness_conversion (first second : Based.Admitted context)
 
 /-- Typing is reused from the existing double-extension comparison. The
 adapter changes only its explicit telescope presentation, not its variables. -/
-private def comparisonHom (first second : Based.Admitted context)
+def comparisonHom (first second : Based.Admitted context)
     (types : Conv (OpaqueRelatorExtension.rules signature).headEq first.type second.type
       (OpaqueRelatorExtension.rules signature).computation)
     (lefts : Conv (OpaqueRelatorExtension.rules signature).headEq first.left second.left
@@ -79,14 +84,14 @@ def inputComparison (first second : Based.Admitted context)
       (OpaqueRelatorExtension.rules signature).computation)
     (lefts : Conv (OpaqueRelatorExtension.rules signature).headEq first.left second.left
       (OpaqueRelatorExtension.rules signature).computation) :
-    (inputComparison first second types lefts).hom.substitution = ids := rfl
+    (inputComparison first second types lefts).hom.substitution = ids := by rfl
 
 @[simp] theorem inputComparison_inv_substitution (first second : Based.Admitted context)
     (types : Conv (OpaqueRelatorExtension.rules signature).headEq first.type second.type
       (OpaqueRelatorExtension.rules signature).computation)
     (lefts : Conv (OpaqueRelatorExtension.rules signature).headEq first.left second.left
       (OpaqueRelatorExtension.rules signature).computation) :
-    (inputComparison first second types lefts).inv.substitution = ids := rfl
+    (inputComparison first second types lefts).inv.substitution = ids := by rfl
 
 theorem motive_type_transport (first second : Based.Admitted context)
     (types : Conv (OpaqueRelatorExtension.rules signature).headEq first.type second.type

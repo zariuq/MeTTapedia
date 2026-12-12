@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Core
-import Mettapedia.KR.ConceptOntology.ConstructionBase
+module
+
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Core
+public import Mettapedia.KR.ConceptOntology.ConstructionBase
 
 /-!
 # Snapshots: closed-world verdicts and "that's all"
@@ -24,6 +26,9 @@ of membership in the full closure (`thatsAllAt_iff_full_complemented`). Where it
 `Controls` gives a base where a narrow vantage holds a provisional universal verdict that the full world refutes, and
 the full vantage holds "that's all".
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

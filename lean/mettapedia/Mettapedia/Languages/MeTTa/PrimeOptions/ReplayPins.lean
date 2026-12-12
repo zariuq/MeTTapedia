@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.Distinction.OptionGraph
+module
+
+public import Mettapedia.GSLT.Distinction.OptionGraph
+
+@[expose] public section
 
 /-!
 # Replay pins of the fixtures the Prime option graph cites
@@ -108,3 +112,5 @@ def fixturePins : List FixturePin := [
 ]
 
 end Mettapedia.Languages.MeTTa.PrimeOptions.ReplayPins
+
+end

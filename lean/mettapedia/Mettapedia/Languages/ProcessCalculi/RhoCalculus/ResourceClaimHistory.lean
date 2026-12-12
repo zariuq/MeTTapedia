@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ResourcePredation
-import Mathlib.Data.List.Nodup
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ResourcePredation
+public import Mathlib.Data.List.Nodup
 
 /-!
 # Complete firing histories and exclusive resource claims
@@ -10,6 +12,9 @@ occurrences, including their activation origins. A uniquely keyed output can
 be consumed at most once in any such execution, even when a continuation
 reissues an equal message. Fresh reissues are different occurrences.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

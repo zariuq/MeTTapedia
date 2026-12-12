@@ -1,7 +1,22 @@
-import Mettapedia.Machines.TIsa.X86StoreCapture
-import Mettapedia.Machines.TIsa.X86FieldLoadCapture
-import Mettapedia.Machines.TIsa.X86Immediate32
-import Mettapedia.Machines.TIsa.X86FailureHandler
+module
+
+public import Mettapedia.Machines.TIsa.X86StoreCapture
+public import Mettapedia.Machines.TIsa.X86FieldLoadCapture
+public import Mettapedia.Machines.TIsa.X86Immediate32
+public import Mettapedia.Machines.TIsa.X86FailureHandler
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+
+@[expose] public section
 
 /-!
 # Output construction and successful completion in the actual t-ISA image
@@ -550,16 +565,16 @@ theorem completes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (
     exact (correct.frame.memory _ (codeApart byte within)).trans (middleImage byte within)
 
 namespace Controls
-private def modeControl : Vector (BitVec 64) 7 := Vector.ofFn (fun index => if index.val = 0 then 0x400 else 0)
-private def attributes : Vector (BitVec 16) 6 := Vector.ofFn (fun index => if index.val = 1 then 0x200 else 0)
-private def controls : Vector (BitVec 64) 17 := Vector.replicate 17 0
-private def visible : Vector (BitVec 16) 6 := Vector.replicate 6 0
-private def descriptor (byte : Nat) : BitVec 8 :=
+def modeControl : Vector (BitVec 64) 7 := Vector.ofFn (fun index => if index.val = 0 then 0x400 else 0)
+def attributes : Vector (BitVec 16) 6 := Vector.ofFn (fun index => if index.val = 1 then 0x200 else 0)
+def controls : Vector (BitVec 64) 17 := Vector.replicate 17 0
+def visible : Vector (BitVec 16) 6 := Vector.replicate 6 0
+def descriptor (byte : Nat) : BitVec 8 :=
   if byte < 8 then (12288#64).extractLsb' (8 * byte) 8
   else if byte < 16 then (32#64).extractLsb' (8 * (byte - 8)) 8
   else if byte < 24 then (16384#64).extractLsb' (8 * (byte - 16)) 8
   else (32#64).extractLsb' (8 * (byte - 24)) 8
-private def premise (field : Word) (byte : Nat) : BitVec 8 :=
+def premise (field : Word) (byte : Nat) : BitVec 8 :=
   if byte < 4 then (6661#32).extractLsb' (8 * byte) 8
   else if byte < 8 then 0
   else if byte < 16 then field.extractLsb' (8 * (byte - 8)) 8
@@ -567,7 +582,7 @@ private def premise (field : Word) (byte : Nat) : BitVec 8 :=
 /-- The allowance budget `0x1000` at `frame + 0xa0` and the prior receipt `0x10` at `frame + 0xa8`. -/
 def fuelWord (byte : Nat) : BitVec 8 :=
   if byte < 8 then (0x1000#64).extractLsb' (8 * byte) 8 else (0x10#64).extractLsb' (8 * (byte - 8)) 8
-private noncomputable def cells (field : Word) : List (Nat × BitVec 8) :=
+noncomputable def cells (field : Word) : List (Nat × BitVec 8) :=
   (List.range 647).map (fun byte => (4096 + byte, BitVec.ofNat 8 (Lean.RArray.get image.data byte))) ++
   (List.range 32).map (fun byte => (8192 + byte,descriptor byte)) ++
   (List.range 24).map (fun byte => (12288 + byte,premise field byte)) ++
@@ -602,7 +617,7 @@ private theorem distinct (field : Word) : (cells field).Pairwise (fun left right
       | exact range_apart _ _ _ _ (by decide)
       | exact range_apart_below _ _ _ _ (by decide)
   simpa only [List.nodup_iff_pairwise_ne,List.pairwise_map,beq_eq_false_iff_ne] using keys
-private noncomputable def before (field : Word) : State :=
+noncomputable def before (field : Word) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl
@@ -630,7 +645,7 @@ private noncomputable def before (field : Word) : State :=
   let registers := registers.insert .seg_visibles visible
   let registers := registers.insert .log_register_writes false
   ⟨registers,(),Std.ExtHashMap.ofList (cells field),(),0,#[]⟩
-private theorem cell (field : Word) (location : Nat) (byte : BitVec 8) (member : (location,byte) ∈ cells field) :
+theorem cell (field : Word) (location : Nat) (byte : BitVec 8) (member : (location,byte) ∈ cells field) :
     (before field).mem.get? location = some byte :=
   Std.ExtHashMap.getElem?_ofList_of_mem (by simp) (distinct field) member
 
@@ -645,7 +660,7 @@ private theorem end_not_contains (field : Word) : ((cells field).map Prod.fst).c
       omega
   simpa only [List.contains_eq_mem,decide_eq_false_iff_not] using missing
 
-private theorem control_end_unmapped (field : Word) : (before field).mem.get? 12320 = none :=
+theorem control_end_unmapped (field : Word) : (before field).mem.get? 12320 = none :=
   Std.ExtHashMap.getElem?_ofList_of_contains_eq_false (l := cells field) (k := 12320) (end_not_contains field)
 
 private theorem descriptor_cell (field : Word) (byte : Fin 32) :
@@ -675,7 +690,7 @@ theorem positive_address (base offset : Nat) (within : base + offset < 2 ^ 47) :
   have unsigned := BitVec.toInt_eq_toNat_of_lt (BitVec.toInt_pos_iff.mp nonnegative)
   rw [signed] at unsigned
   exact_mod_cast unsigned.symm
-private def controlOrigin (field : Word) : X86LegacyFetch.Basis (before field) where
+def controlOrigin (field : Word) : X86LegacyFetch.Basis (before field) where
   address := 4245#48
   opcodeAddress := 4246#48
   modrmAddress := 4247#48
@@ -693,16 +708,16 @@ private def controlOrigin (field : Word) : X86LegacyFetch.Basis (before field) w
   codeMode := by decide
   application := by simp [before,Std.ExtDHashMap.get?_insert]
   rip := by simp [before,Std.ExtDHashMap.get?_insert]
-private def controlLayout (output : Bool) : X86Bounds.Layout :=
+def controlLayout (output : Bool) : X86Bounds.Layout :=
   if output then X86StoreCapture.boundsLayout 0 else X86FieldLoadCapture.layout
-private def controlBase (output : Bool) : Word := if output then 16384 else 12288
-private def baseAddress (output : Bool) : BitVec 48 := if output then 8208 else 8192
-private def lengthAddress (output : Bool) : BitVec 48 := if output then 8216 else 8200
+def controlBase (output : Bool) : Word := if output then 16384 else 12288
+def baseAddress (output : Bool) : BitVec 48 := if output then 8208 else 8192
+def lengthAddress (output : Bool) : BitVec 48 := if output then 8216 else 8200
 private theorem base_descriptor : ∀ output : Bool, ∀ byte : Fin 8,
     descriptor ((if output then 16 else 0) + byte.val) = (controlBase output).extractLsb' (8 * byte.val) 8 := by decide
 private theorem length_descriptor : ∀ output : Bool, ∀ byte : Fin 8,
     descriptor ((if output then 24 else 8) + byte.val) = (32#64).extractLsb' (8 * byte.val) 8 := by decide
-private def controlFacts (field : Word) (output : Bool) : X86Bounds.Facts (controlLayout output) (before field) where
+def controlFacts (field : Word) (output : Bool) : X86Bounds.Facts (controlLayout output) (before field) where
   frame := 8192#64
   base := controlBase output
   pointer := controlBase output
@@ -755,7 +770,7 @@ private def controlFacts (field : Word) (output : Bool) : X86Bounds.Facts (contr
     exact (descriptor_cell field ⟨(if output then 24 else 8) + byte,by cases output <;> simp <;> omega⟩).trans
       (congrArg some (length_descriptor output ⟨byte,within⟩))
 private theorem byte_bounds : (List.range 647).all (fun byte => decide (Lean.RArray.get image.data byte ≤ 255)) = true := by kernel_reflexivity
-private theorem loaded (field : Word) : X86LoadCapture.Loaded image (before field) 4096 := by
+theorem loaded (field : Word) : X86LoadCapture.Loaded image (before field) 4096 := by
   intro byte within
   have bounded : byte < 647 := by simpa only [X86LoadCapture.byte_extent] using within
   have member : (4096 + byte,BitVec.ofNat 8 (Lean.RArray.get image.data byte)) ∈ cells field := by
@@ -775,7 +790,7 @@ private theorem outside (location : Nat) (below : location < 16384) : location �
   have points : ∀ i : Fin 32, X86WriteWords.physicalAddress (16384#48) i.val = 16384 + i.val := by decide
   rw [← same,points ⟨byte,bounded⟩] at below
   omega
-private def controlInput (field : Word) : Inputs (before field) (controlOrigin field) where
+def controlInput (field : Word) : Inputs (before field) (controlOrigin field) where
   base := 4096
   lower := by decide
   upper := by decide
@@ -860,7 +875,7 @@ theorem cannot_truncate_high_word (state : State) (output : BitVec 48) (correct 
   have different : encoded (0x100000000#64) 12 ≠ encoded 0 12 := by decide
   exact different (Option.some.inj lost)
 
-private def controlReceipt (field : Word) : X86FailureHandler.FrameFacts (before field) where
+def controlReceipt (field : Word) : X86FailureHandler.FrameFacts (before field) where
   frame := 8192#64
   statusAddress := 8336#48
   resultAddress := 8344#48
@@ -1126,3 +1141,5 @@ end Controls
 #print axioms Controls.fixture
 #print axioms Controls.fixture_end_unmapped
 end Mettapedia.Machines.TIsa.X86OutputCapture
+
+end

@@ -1,11 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.StructuralInclusion
-import Mettapedia.GSLT.LanguageDef.RewriteFreeLanguage
-import Mettapedia.GSLT.LanguageDef.TptpFofDefinitionalCnfLanguageDef
-import Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
-import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
-import Mettapedia.GSLT.LanguageDef.TotalGSLT
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+module
+
+public import Mettapedia.GSLT.LanguageDef.StructuralInclusion
+public import Mettapedia.GSLT.LanguageDef.RewriteFreeLanguage
+public import Mettapedia.GSLT.LanguageDef.TptpFofDefinitionalCnfLanguageDef
+public import Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
+public import Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+public import Mettapedia.GSLT.LanguageDef.TotalGSLT
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
 
 /-!
 # Source-indexed FOF clausification batches
@@ -29,6 +31,9 @@ The carrier is inert.  Role policy, concrete fresh names, serialization, and
 proof search are separate transformations.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.TptpFofClausificationBatchLanguageDef
@@ -44,7 +49,7 @@ open Mettapedia.GSLT.LanguageDef.CarrierWellSorted
 open Mettapedia.GSLT.LanguageDef.TotalGSLT
 open Mettapedia.OSLF.Framework.TypeSynthesis
 
-private def ctor (label category : String)
+def ctor (label category : String)
     (parameters : List (String × String)) : GrammarRule := {
   label
   category
@@ -54,7 +59,7 @@ private def ctor (label category : String)
   evalPolicy? := none
 }
 
-private def a (label : String) (arguments : List Pattern := []) : Pattern :=
+def a (label : String) (arguments : List Pattern := []) : Pattern :=
   .apply label arguments
 
 def addedTypes : List TypeDecl := [
@@ -89,7 +94,7 @@ def addedTerms : List GrammarRule := [
      ("entries", "TptpFofBatch:ClauseEntries")]
 ]
 
-private def base : CalculusLanguageDef :=
+def base : CalculusLanguageDef :=
   CalculusLanguageDef.extend
     TptpFofDefinitionalCnfLanguageDef.language {}
 
@@ -233,8 +238,8 @@ theorem every_constructor_is_inert :
     language.terms.all (fun term => term.evalPolicy? = none) = true := by
   decide +kernel
 
-theorem no_equations : language.equations = [] := rfl
-theorem no_rewrites : language.rewrites = [] := rfl
+theorem no_equations : language.equations = [] := by rfl
+theorem no_rewrites : language.rewrites = [] := by rfl
 
 def theory : Mettapedia.GSLT.GSLT :=
   languageGSLT language (ReductionRespectsEquations.of_equation_free rfl)

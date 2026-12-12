@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.PatternABTCarrier
-import Mettapedia.GSLT.LanguageDef.ABTHeadMapping
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ABTProtectedParameters
+module
+
+public import Mettapedia.GSLT.LanguageDef.PatternABTCarrier
+public import Mettapedia.GSLT.LanguageDef.ABTHeadMapping
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ABTProtectedParameters
 
 /-!
 # Existing inference schemas activate as ordinary constraint rules
@@ -16,6 +18,9 @@ fields. Premise and conclusion judgments use the established injective raw
 Pattern carrier. No guest syntax, logic or proof interpreter enters this
 generic boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

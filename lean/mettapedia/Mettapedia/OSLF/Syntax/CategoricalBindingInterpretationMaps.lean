@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingGroupoid
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingGroupoid
 
 /-!
 # Interpretation maps for the second-order binding classifier
@@ -13,6 +15,8 @@ their interpreted contextual assignments. Its classifying-functor map is
 constructed from the function-object components and their proven assignment
 law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ProofSearch.PolynomialPlans
-import Mettapedia.TypeTheory.IndexedPolynomialPlanCategory
+module
+
+public import Mettapedia.Logic.ProofSearch.PolynomialPlans
+public import Mettapedia.TypeTheory.IndexedPolynomialPlanCategory
 
 /-!
 # Expanding composed proof refinements into retained primitive plans
@@ -15,6 +17,8 @@ This interface specializes the shared interpretation's uniform universe to
 small goals, solutions, and route inventories. It does not introduce another
 refinement structure, free syntax, or proof authority.
 -/
+
+@[expose] public section
 
 
 set_option autoImplicit false

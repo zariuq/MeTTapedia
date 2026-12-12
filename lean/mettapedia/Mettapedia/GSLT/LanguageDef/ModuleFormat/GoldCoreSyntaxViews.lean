@@ -1,13 +1,24 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldCoreSyntax
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxViewLaws
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxPrinting
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.Parsing.GrammarArgumentLayoutLaws
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldCoreSyntax
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.GoldCoreSyntax
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceSyntaxViewLaws
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxPrinting
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.Parsing.GrammarArgumentLayoutLaws
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxCore
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxCore
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-! Closed views of the three actual source grammar/profile replies.
 Each equality is kernel checked against its authored module. The shared
 source-syntax construction and printer are instantiated with finite
 declaration facts, without assuming any language's runtime semantics. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

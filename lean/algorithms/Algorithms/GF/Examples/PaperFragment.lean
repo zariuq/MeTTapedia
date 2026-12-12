@@ -1,4 +1,8 @@
-import Algorithms.GF.Generated.PaperAmbiguityIR
+module
+
+public import Algorithms.GF.Generated.PaperAmbiguityIR
+
+@[expose] public section
 
 namespace Algorithms.GF.Examples.PaperFragment
 
@@ -38,10 +42,10 @@ def czechTelescopeRootCats : Array CatId :=
 def czechAnnaRootCats : Array CatId :=
   czechAnnaParses'.map (fun p => p.derivation.rootCat)
 
-private def containsTree (xs : Array ExportedTree) (target : ExportedTree) : Bool :=
+def containsTree (xs : Array ExportedTree) (target : ExportedTree) : Bool :=
   xs.any (fun x => x == target)
 
-private def sameTreeSet (xs ys : Array ExportedTree) : Bool :=
+def sameTreeSet (xs ys : Array ExportedTree) : Bool :=
   xs.size == ys.size &&
     xs.toList.all (containsTree ys) &&
     ys.toList.all (containsTree xs)

@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Confluence
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.DeclaredComputations
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.Confluence
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.DeclaredComputations
+import all Init.Prelude
 
 /-!
 # The executable package of the certified-transform program
@@ -19,6 +22,9 @@ package computes by their union. The stages of the package, in which the
 declared types and right-hand sides are typed, restrict one table of
 declarations and computations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -227,23 +233,23 @@ def behaviour (name : DeclName) : Behaviour :=
 def roles : Roles Tower.Head := fun name =>
   if name = numN then .inductive ctors else (behaviour name).role
 
-theorem roles_num : roles numN = .inductive ctors := rfl
-theorem roles_zero : roles zeroN = .constructor 0 := rfl
-theorem roles_suc : roles sucN = .constructor 1 := rfl
-theorem roles_numRec : roles numRecName = .computes 4 (.split 3 .constructor fun _ => .leaf) := rfl
-theorem roles_add : roles addN = .computes 2 (.split 1 .constructor fun _ => .leaf) := rfl
-theorem roles_pow : roles powN = .computes 2 (.split 0 .constructor fun _ => .leaf) := rfl
-theorem roles_j : roles jName = .computes 6 (.split 5 .constructor fun _ => .leaf) := rfl
-theorem roles_eqAt : roles eqAtName = .computes 1 .leaf := rfl
-theorem roles_sucMove : roles sucMoveName = .computes 2 .leaf := rfl
-theorem roles_keep : roles keepName = .computes 4 .leaf := rfl
-theorem roles_transport : roles transportName = .computes 6 .leaf := rfl
-theorem roles_compose : roles composeName = .computes 6 .leaf := rfl
-theorem roles_iter : roles iterName = .computes 6 (.split 0 .constructor fun _ => .leaf) := rfl
-theorem roles_returnIter : roles returnIterName = .computes 1 .leaf := rfl
-theorem roles_sucStep : roles sucStepName = .computes 2 .leaf := rfl
-theorem roles_set : roles setN = .rigid := rfl
-theorem roles_power : roles powerN = .rigid := rfl
+theorem roles_num : roles numN = .inductive ctors := by rfl
+theorem roles_zero : roles zeroN = .constructor 0 := by rfl
+theorem roles_suc : roles sucN = .constructor 1 := by rfl
+theorem roles_numRec : roles numRecName = .computes 4 (.split 3 .constructor fun _ => .leaf) := by rfl
+theorem roles_add : roles addN = .computes 2 (.split 1 .constructor fun _ => .leaf) := by rfl
+theorem roles_pow : roles powN = .computes 2 (.split 0 .constructor fun _ => .leaf) := by rfl
+theorem roles_j : roles jName = .computes 6 (.split 5 .constructor fun _ => .leaf) := by rfl
+theorem roles_eqAt : roles eqAtName = .computes 1 .leaf := by rfl
+theorem roles_sucMove : roles sucMoveName = .computes 2 .leaf := by rfl
+theorem roles_keep : roles keepName = .computes 4 .leaf := by rfl
+theorem roles_transport : roles transportName = .computes 6 .leaf := by rfl
+theorem roles_compose : roles composeName = .computes 6 .leaf := by rfl
+theorem roles_iter : roles iterName = .computes 6 (.split 0 .constructor fun _ => .leaf) := by rfl
+theorem roles_returnIter : roles returnIterName = .computes 1 .leaf := by rfl
+theorem roles_sucStep : roles sucStepName = .computes 2 .leaf := by rfl
+theorem roles_set : roles setN = .rigid := by rfl
+theorem roles_power : roles powerN = .rigid := by rfl
 
 /-- The only inductive type is `num`. -/
 theorem roles_inductive {T : DeclName} {cs : List (DeclName × List CtorField)}

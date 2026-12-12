@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupHitInputData
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookupHitInputData
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

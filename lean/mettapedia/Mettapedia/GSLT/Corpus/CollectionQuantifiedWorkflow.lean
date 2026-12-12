@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
 
 /-!
 # The certified view of `CollectionQuantifiedWorkflow.module`
@@ -10,6 +12,9 @@ certified against the elaborated value (`quantifiedWorkflow_loaded`), with the r
 for its queries (`quantifiedWorkflowSignatures`, `quantifiedWorkflow_signatures`); its binders carry no display names,
 so it is its own canonical presentation (`quantifiedWorkflow_canonical`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

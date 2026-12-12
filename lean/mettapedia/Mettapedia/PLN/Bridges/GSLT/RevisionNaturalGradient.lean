@@ -1,5 +1,7 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic.FieldSimp
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Tactic.FieldSimp
 
 /-!
 # PLN revision as an implicit natural-gradient step
@@ -25,6 +27,8 @@ Statements are over ℝ in the (strength, count) chart, matching the paper.
 The score of a Bernoulli observation x at strength s is
 (x − s)/(s(1−s)); the Fisher information at count n is n/(s(1−s)).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.GSLT.RevisionNaturalGradient
 

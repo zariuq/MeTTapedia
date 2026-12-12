@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.OccurrenceRenaming
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Clashes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.OccurrenceRenaming
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Clashes
 
 /-!
 # Anonymous choice and a unique-token race
@@ -10,6 +12,9 @@ selector can choose one of their real firings equivariantly. A take race can
 instead offer both outcomes and enforce single consumption.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Election
@@ -17,7 +22,7 @@ namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSy
 open Examples (Tm X E)
 open EveryControls (twoTokens tokens tokensAt takeAt firing_shape takeAt_admitted)
 
-private def flip : Equiv.Perm ℕ := Equiv.swap 0 1
+def flip : Equiv.Perm ℕ := Equiv.swap 0 1
 
 theorem both_tokens_offer :
     ((takeAt 0 10).firing.Admits X twoTokens ∧ (takeAt 1 10).firing.Admits X twoTokens) ∧

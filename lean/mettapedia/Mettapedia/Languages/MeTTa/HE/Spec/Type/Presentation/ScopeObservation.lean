@@ -1,5 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ApplicationEquivariance
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ApplicationEquivariance
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation.ModelTransport
 
@@ -1011,8 +1016,8 @@ theorem CorePlusR2TypePresentationMatchRel.outputTheoryEquivAt
         ⟨leftIncomingSatisfied, leftConsistent⟩,
       agrees⟩
 
-private def privateA : TypeSubst := [("t", .var "uA")]
-private def privateB : TypeSubst := [("t", .var "uB")]
+def privateA : TypeSubst := [("t", .var "uA")]
+def privateB : TypeSubst := [("t", .var "uB")]
 
 /-- With no observed names, two satisfiable private spellings have the same
 empty-scope observations. -/

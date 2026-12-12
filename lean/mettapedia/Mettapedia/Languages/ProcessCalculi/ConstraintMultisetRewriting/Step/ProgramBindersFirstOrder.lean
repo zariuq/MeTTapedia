@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersControls
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramCompiledGround
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersControls
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramCompiledGround
 
 /-!
 # The join with the first-order equation core
@@ -20,6 +22,9 @@ First-order rows embed into the λ-terms of the binder-bearing core.
 - `step_join` and `execution_join`: with `eqStep_ground_iff` and `eqRuns_ground`, the binder-bearing
   core on the contextual step agrees with the first-order equation core (`EqStep`) on ground threads.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

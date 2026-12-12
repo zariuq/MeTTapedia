@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationComparisonTables
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationComparisonTables
 
 /-! # Exact positive and negative entries for ordered comparison tables
 
@@ -8,6 +10,9 @@ When a head has competing rules the selected fact names that head as
 well as the relation. This prevents a choice made for one constructor
 from authorizing a different constructor's shadowed rewrite.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationComparison.Tables
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -17,7 +22,7 @@ inductive TableId where
   | scoped (head relation : String)
   deriving DecidableEq, Repr
 
-private def matching (h : String) (ds : List LookupRule) := ds.filter (fun d => d.head == h)
+def matching (h : String) (ds : List LookupRule) := ds.filter (fun d => d.head == h)
 
 def tableId (ds : List LookupRule) (h rel : String) :=
   if 1 < (matching h ds).length then TableId.scoped h rel else .plain rel

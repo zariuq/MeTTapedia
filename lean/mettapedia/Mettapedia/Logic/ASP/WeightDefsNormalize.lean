@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ASP.WeightDefs
+module
+
+public import Mettapedia.Logic.ASP.WeightDefs
 
 /-!
 # Weight definitions and the normalization by sequential weight counters
@@ -36,6 +38,8 @@ Composed with the normalization theorem (`WProgram.normalize_correct`), not re-p
 * `DefProgram.restrict_normalize`: the same restricted further to any set of atoms, such as the
   atoms other than the definitions'.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -216,7 +220,7 @@ theorem toWProgram_of_stable (wf : Q.WellFormed) (acyclic : Q.Acyclic) {S : Set 
       change x ∈ (Q.given S).step Y S at hx
       have xS : x ∈ S := by
         rw [← fixedS]
-        exact (Q.given S).step_mono (fun y hy => hy.1) le_rfl hx
+        exact (Q.given S).step_mono (fun (y : A) (hy : y ∈ Y) => hy.1) le_rfl hx
       refine ⟨xS, fun H => ?_⟩
       rw [step_given] at hx
       rcases hx with ⟨r, hr, rfl, holds⟩ | ⟨d, hd, rfl, -⟩

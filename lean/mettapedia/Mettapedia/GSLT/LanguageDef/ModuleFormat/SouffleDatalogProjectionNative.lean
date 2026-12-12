@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionNativeSlice
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionAgreement
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionNativeSlice
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionAgreement
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmission
 
 /-! The projector's certified rule selection is an ordinary input to the
 shared emitter. The authored structural operations have two-way agreement
 with the independent evaluator, including whole program projection. Source
 formation, literal interpretation and Datalog execution are separate joins. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

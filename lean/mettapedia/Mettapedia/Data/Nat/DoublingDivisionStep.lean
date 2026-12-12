@@ -1,8 +1,12 @@
-import Mettapedia.Data.Nat.DoublingDivision
+module
+
+public import Mettapedia.Data.Nat.DoublingDivision
 
 /-! Recovering one quotient bit from division by a doubled divisor.
 The equations characterize the original quotient and remainder uniquely.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

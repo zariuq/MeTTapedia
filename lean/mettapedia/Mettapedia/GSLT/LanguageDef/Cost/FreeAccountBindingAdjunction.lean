@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Cost.FreeAccountBindingExtension
-import Mathlib.CategoryTheory.Monad.Adjunction
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.FreeAccountBindingExtension
+public import Mathlib.CategoryTheory.Monad.Adjunction
 
 /-!
 # The relative free-account adjunction for full binding clones
@@ -10,6 +12,9 @@ retaining every marked value, all source operators, substitution and the
 source observation.  This auxiliary algebraic adjunction is not identified
 with the authored Cost language transformer or its resource execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

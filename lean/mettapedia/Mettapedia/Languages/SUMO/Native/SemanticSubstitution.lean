@@ -1,4 +1,6 @@
-import Mettapedia.Languages.SUMO.Native.Semantics
+module
+
+public import Mettapedia.Languages.SUMO.Native.Semantics
 
 /-!
 # Semantic naturality of native SUMO renaming and substitution
@@ -7,6 +9,8 @@ This file proves the environment equations needed by quantified proof rules.
 In particular, ordinary and row instantiation are interpreted by extending the
 corresponding semantic environment, including beneath nested binders.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

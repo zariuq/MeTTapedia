@@ -1,4 +1,8 @@
-import Mettapedia.Languages.VibeITP.Presentation.DefinitionCorrespondence
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.DefinitionCorrespondence
+
+@[expose] public section
 
 /-!
 # Definition queries for arbitrary signatures
@@ -175,3 +179,5 @@ theorem admittedDefinition_check_exists {theory : Spec.Theory} {allocated : Nat}
   simp only [DefinitionRequest.result, formed, authorized, Bool.true_and, ↓reduceIte]
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalDefinitions
+
+end

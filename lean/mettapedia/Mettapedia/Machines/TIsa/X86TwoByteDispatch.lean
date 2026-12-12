@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86NearBranch
+module
+
+public import Mettapedia.Machines.TIsa.X86NearBranch
 
 /-!
 # Original two-byte dispatch for admitted conditional branches
@@ -10,6 +12,9 @@ conditional-branch selection proof holds for every such handler assignment.
 The decoder reads the actual second opcode byte and advances its internal
 pointer before entering the original near-branch handler.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

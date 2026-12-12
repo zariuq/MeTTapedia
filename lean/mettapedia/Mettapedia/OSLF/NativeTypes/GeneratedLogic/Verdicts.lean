@@ -1,10 +1,52 @@
-import Mettapedia.TypeTheory.DisplayedEvidence
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Persistence
-import Mettapedia.OSLF.NativeTypes.Decision.Reference.Core
-import Mettapedia.OSLF.NativeTypes.Executable.ExploredCompiled
-import Mettapedia.OSLF.NativeTypes.Executable.FiniteModelKripke
-import Mettapedia.OSLF.Framework.BackwardSearchPlans
+module
+
+public import Mettapedia.TypeTheory.DisplayedEvidence
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Persistence
+public import Mettapedia.OSLF.NativeTypes.Decision.Reference.Core
+public import Mettapedia.OSLF.NativeTypes.Executable.ExploredCompiled
+public import Mettapedia.OSLF.NativeTypes.Executable.FiniteModelKripke
+public import Mettapedia.OSLF.Framework.BackwardSearchPlans
+
+public meta import Mettapedia.TypeTheory.DisplayedEvidence
+import all Mettapedia.TypeTheory.DisplayedEvidence
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Persistence
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Persistence
+public meta import Mettapedia.OSLF.NativeTypes.Decision.Reference.Core
+import all Mettapedia.OSLF.NativeTypes.Decision.Reference.Core
+public meta import Mettapedia.OSLF.NativeTypes.Executable.ExploredCompiled
+import all Mettapedia.OSLF.NativeTypes.Executable.ExploredCompiled
+public meta import Mettapedia.OSLF.NativeTypes.Executable.FiniteModelKripke
+import all Mettapedia.OSLF.NativeTypes.Executable.FiniteModelKripke
+public meta import Mettapedia.OSLF.Framework.BackwardSearchPlans
+import all Mettapedia.OSLF.Framework.BackwardSearchPlans
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # One verdict type
@@ -35,7 +77,7 @@ open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.NativeTypes.Decision.Reference.Core (Outcome)
 
 /-- **Propositions as a displayed family**: exact evidence for a proposition is a proof of it. -/
-def propositions : Family where
+@[expose] def propositions : Family where
   Raw := Prop
   Exact statement := PLift statement
 
@@ -251,3 +293,5 @@ def ofKripke (certificate : Certificate A) (language : LanguageDef) {n : ℕ}
 end Certificates
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.Verdicts
+
+end

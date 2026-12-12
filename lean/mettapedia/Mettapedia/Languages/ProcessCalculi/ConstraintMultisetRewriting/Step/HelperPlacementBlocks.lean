@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperPlacementCoherence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ContextualRunComposition
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperPlacementCoherence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ContextualRunComposition
 
 /-!
 # Coherence of complete contextual declaration blocks
@@ -9,6 +11,8 @@ Both resulting source embeddings and the complete joint store are retained.
 These placement laws do not identify execution histories; native trace
 interchange additionally needs the corresponding event squares.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

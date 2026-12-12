@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.AdvisoryWork
+module
+
+public import Mettapedia.GSLT.Core.AdvisoryWork
 
 /-!
 # Revoking a pure consumer generation
@@ -14,6 +16,8 @@ This boundary applies to detached pure consumers, not effectful work or jobs
 on which source production depends. A new goal must admit its own consumer
 work over retained witnesses; revocation does not manufacture that work.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

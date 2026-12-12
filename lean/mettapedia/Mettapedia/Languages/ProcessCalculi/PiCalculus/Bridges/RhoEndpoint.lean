@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoEncodingTyping
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingStepRF
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredRFComparison
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalStepperCompleteness
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoEncodingTyping
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingStepRF
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredRFComparison
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalStepperCompleteness
 
 /-!
 # Actual communication endpoints of the maintained pi-to-rho compiler
@@ -16,6 +18,9 @@ components under the explicit variable convention. The unrestricted
 name-server and arbitrary structural-representative reflection problems are
 separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoEndpoint

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.SortedSignatureIndexedABT
+module
+
+public import Mettapedia.GSLT.LanguageDef.SortedSignatureIndexedABT
 
 /-!
 # Simultaneous renaming for sorted abstract binding trees
@@ -14,6 +16,8 @@ an explicit coordinate-wise premise, and signature preservation retains the
 complete authored binder lists. No object-language typing, evaluation, or
 substitution of computations for mathematical terms is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -265,13 +269,15 @@ end
 
 section Controls
 
-private inductive Axis where
+/-- The variable sorts used by the mixed-axis observation controls. -/
+inductive Axis where
   | value
   | need
   deriving DecidableEq
 
-private def mixedReplacement : Term Axis Unit :=
-  .node () (.cons [] (.idx .value 0) (.cons [] (.idx .need 0) .nil))
+local notation "mixedReplacement" =>
+  (Term.node () (Fields.cons [] (Term.idx Axis.value 0)
+    (Fields.cons [] (Term.idx Axis.need 0) Fields.nil)) : Term Axis Unit)
 
 /-- A replacement's outer need reference is weakened even when its value
 variables stay at the same depth. -/

@@ -5,9 +5,12 @@ This file lifts the WM-PLN property-analysis lane into Lean for the scalar E1 `o
 The first certified layer is deliberately conservative: every positive claim is proved against the
 real `eval` relation from `E1.lean`, and unknown cases stay unknown rather than becoming hypotheses.
 -/
+module
 
-import Mathlib.Tactic
-import Mettapedia.GSLT.LanguageDef.Gauthier.E1
+public import Mathlib.Tactic
+public import Mettapedia.GSLT.LanguageDef.Gauthier.E1
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierProperties
 

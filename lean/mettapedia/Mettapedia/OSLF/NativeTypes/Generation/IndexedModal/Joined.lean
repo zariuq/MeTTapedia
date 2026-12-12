@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.SourceInjection
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.SemanticReceipts
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FocusChecking
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.SourceInjection
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.SemanticReceipts
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FocusChecking
 
 /-!
 # One installation for full modal formation, source values and native receipts
@@ -10,6 +12,9 @@ by a typed injection. Full modal parameters and their focus projections use
 the original certificate checker. Operational receipts enter the existing
 independent native event interpretation without erasing source indices.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

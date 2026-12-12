@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseGuardReadback
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllExistence
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseGuardReadback
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorAllExistence
 
 /-!
 # Applying the original guarded case methods
@@ -9,6 +11,8 @@ The branch keeps its length, Vector and supplied All witness distinct.
 Existential elimination scopes that witness locally; it does not choose a
 global evidence function or assume the desired parent predicate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -24,8 +28,9 @@ variable {Γ : Ctx Base} {Δ : List (Formula Const Γ)}
   (solved : Term Const Γ (E ⇒ E)) (branch : Term Const Γ (N ⇒ V ⇒ E))
   (solvedCase : Term Const Γ (E ⇒ W)) (branchCase : Term Const Γ (N ⇒ V ⇒ W ⇒ W))
 
-private def solvedResult : Term Const (E :: Γ) (W ⇒ .prop) :=
+protected def solvedResult : Term Const (E :: Γ) (W ⇒ .prop) :=
   .app (weaken motive) (.app (weaken solved) (.var .vz))
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseApplications (solvedResult)
 
 @[irreducible] def solvedApply (field : Term Const Γ E)
     (caseGuard : ProofSyntax Const Δ (.app (Guard.solvedCaseGuardFor answer motive solved) solvedCase))
@@ -44,18 +49,20 @@ theorem solvedApply_free (field : Term Const Γ E)
   apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
   exact PredicateProducts.eliminate_free _ _ _ _ _ _ caseFree fieldFree
 
-private def afterVector (n : Term Const Γ N) (vector : Term Const Γ V) : Term Const Γ ((W ⇒ W) ⇒ .prop) :=
+protected def afterVector (n : Term Const Γ N) (vector : Term Const Γ V) : Term Const Γ ((W ⇒ W) ⇒ .prop) :=
   PredicateProducts.pi (NativeVectorAll.Reading.allCode original pairs witness selection family motive n vector)
     (.app (weaken motive) (.app (.app (weaken branch) (weaken n)) (weaken vector)))
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseApplications (afterVector)
 
-private def afterNumber (n : Term Const Γ N) : Term Const Γ ((V ⇒ W ⇒ W) ⇒ .prop) :=
+protected def afterNumber (n : Term Const Γ N) : Term Const Γ ((V ⇒ W ⇒ W) ⇒ .prop) :=
   PredicateProducts.pi (NativeVectorAll.Reading.vectorCode original selection family n)
     (PredicateProducts.pi
       (NativeVectorAll.Reading.allCode original pairs witness selection (weaken family) (weaken motive) (weaken n) (.var .vz))
       (.app (weaken (weaken motive))
         (.app (.app (weaken (weaken branch)) (weaken (weaken n))) (.var (.vs .vz)))))
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseApplications (afterNumber)
 
-private def numberResult : Term Const (N :: Γ) ((V ⇒ W ⇒ W) ⇒ .prop) :=
+protected def numberResult : Term Const (N :: Γ) ((V ⇒ W ⇒ W) ⇒ .prop) :=
   PredicateProducts.pi
     (NativeVectorAll.Reading.vectorCode original selection (weaken family) (.var .vz))
     (PredicateProducts.pi
@@ -63,36 +70,41 @@ private def numberResult : Term Const (N :: Γ) ((V ⇒ W ⇒ W) ⇒ .prop) :=
         (weaken (weaken motive)) (.var (.vs .vz)) (.var .vz))
       (.app (weaken (weaken (weaken motive)))
         (.app (.app (weaken (weaken (weaken branch))) (.var (.vs (.vs .vz)))) (.var (.vs .vz)))))
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseApplications (numberResult)
 
-private def vectorResult (n : Term Const Γ N) : Term Const (V :: Γ) ((W ⇒ W) ⇒ .prop) :=
+protected def vectorResult (n : Term Const Γ N) : Term Const (V :: Γ) ((W ⇒ W) ⇒ .prop) :=
   PredicateProducts.pi
     (NativeVectorAll.Reading.allCode original pairs witness selection (weaken family) (weaken motive) (weaken n) (.var .vz))
     (.app (weaken (weaken motive))
       (.app (.app (weaken (weaken branch)) (weaken (weaken n))) (.var (.vs .vz))))
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseApplications (vectorResult)
 
-private theorem numberResult_instantiate (n : Term Const Γ N) :
+protected theorem numberResult_instantiate (n : Term Const Γ N) :
     instantiate n (numberResult family motive branch) = afterNumber family motive branch n := by
   simp only [numberResult,afterNumber,instantiate,PredicateProducts.subst_pi,
     NativeVectorAll.Reading.vectorCode,NativeVectorAll.Reading.subst_allCode,HOL.subst,
     subst_weakenCtx,subst_weaken,Subst.single,Subst.lift,PredicateFixedPoint.subst_single_weaken]
   rfl
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseApplications (numberResult_instantiate)
 
-private theorem vectorResult_instantiate (n : Term Const Γ N) (vector : Term Const Γ V) :
+protected theorem vectorResult_instantiate (n : Term Const Γ N) (vector : Term Const Γ V) :
     instantiate vector (vectorResult family motive branch n) = afterVector family motive branch n vector := by
   simp only [vectorResult,afterVector,instantiate,PredicateProducts.subst_pi,
     NativeVectorAll.Reading.subst_allCode,HOL.subst,subst_weaken,Subst.single,Subst.lift,
     PredicateFixedPoint.subst_single_weaken]
   rfl
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseApplications (vectorResult_instantiate)
 
-@[irreducible] private def applyNumber (n : Term Const Γ N)
+@[irreducible] protected def applyNumber (n : Term Const Γ N)
     (caseGuard : ProofSyntax Const Δ (.app (Guard.branchCaseGuardFor family motive branch) branchCase)) :
     ProofSyntax Const Δ (.app (afterNumber family motive branch n) (.app branchCase n)) :=
   .castIndices rfl (congrArg (fun predicate => Term.app predicate (.app branchCase n))
     (numberResult_instantiate family motive branch n))
     (PredicateProducts.eliminate (PredicateProducts.full N) (numberResult family motive branch) branchCase n caseGuard
       (.impE (.eqPropER (.beta n .top)) .topI))
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseApplications (applyNumber)
 
-@[irreducible] private def applyVector (n : Term Const Γ N) (vector : Term Const Γ V)
+@[irreducible] protected def applyVector (n : Term Const Γ N) (vector : Term Const Γ V)
     (caseGuard : ProofSyntax Const Δ (.app (Guard.branchCaseGuardFor family motive branch) branchCase))
     (vectorGuard : ProofSyntax Const Δ (.app (NativeVectorAll.Reading.vectorCode original selection family n) vector)) :
     ProofSyntax Const Δ (.app (afterVector family motive branch n vector) (.app (.app branchCase n) vector)) :=
@@ -101,6 +113,7 @@ private theorem vectorResult_instantiate (n : Term Const Γ N) (vector : Term Co
     (PredicateProducts.eliminate (NativeVectorAll.Reading.vectorCode original selection family n)
       (vectorResult family motive branch n) (.app branchCase n) vector
       (applyNumber family motive branch branchCase n caseGuard) vectorGuard)
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseApplications (applyVector)
 
 private theorem applyNumber_free (n : Term Const Γ N)
     (caseGuard : ProofSyntax Const Δ (.app (Guard.branchCaseGuardFor family motive branch) branchCase))
@@ -146,21 +159,24 @@ theorem branchApply_free (n : Term Const Γ N) (vector : Term Const Γ V) (evide
 def parentExists (n : Term Const Γ N) (vector : Term Const Γ V) : Formula Const Γ :=
   CurriedPredicates.existsValue [] (.app motive (.app (.app branch n) vector))
 
-private def allArgument (n : Term Const Γ N) (vector : Term Const Γ V) : Formula Const (W :: Γ) :=
+protected def allArgument (n : Term Const Γ N) (vector : Term Const Γ V) : Formula Const (W :: Γ) :=
   .app (weaken (NativeVectorAll.Reading.allCode original pairs witness selection family motive n vector)) (.var .vz)
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseApplications (allArgument)
 
-private theorem vectorCode_rename {Ξ : Ctx Base} (rho : Rename Base Γ Ξ)
+protected theorem vectorCode_rename {Ξ : Ctx Base} (rho : Rename Base Γ Ξ)
     (predicate : Term Const Γ (E ⇒ .prop)) (n : Term Const Γ N) :
     HOL.rename rho (NativeVectorAll.Reading.vectorCode original selection predicate n) =
       NativeVectorAll.Reading.vectorCode original selection (HOL.rename rho predicate) (HOL.rename rho n) := by
   simp only [NativeVectorAll.Reading.vectorCode,HOL.rename,rename_weakenCtx]
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseApplications (vectorCode_rename)
 
-private theorem existsValue_rename {Ξ : Ctx Base} (rho : Rename Base Γ Ξ) (predicate : Term Const Γ (W ⇒ .prop)) :
+protected theorem existsValue_rename {Ξ : Ctx Base} (rho : Rename Base Γ Ξ) (predicate : Term Const Γ (W ⇒ .prop)) :
     HOL.rename rho (CurriedPredicates.existsValue [] predicate) =
       CurriedPredicates.existsValue [] (HOL.rename rho predicate) := by
   simpa only [subst_ofRename] using CurriedPredicates.existsValue_subst (Subst.ofRename rho) [] predicate
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseApplications (existsValue_rename)
 
-@[irreducible] private def existentialStep (n : Term Const Γ N) (vector : Term Const Γ V)
+@[irreducible] protected def existentialStep (n : Term Const Γ N) (vector : Term Const Γ V)
     (caseGuard : ProofSyntax Const Δ (.app (Guard.branchCaseGuardFor family motive branch) branchCase))
     (vectorGuard : ProofSyntax Const Δ (.app (NativeVectorAll.Reading.vectorCode original selection family n) vector)) :
     ProofSyntax Const (allArgument family motive n vector :: weakenHyps Δ)
@@ -195,6 +211,7 @@ private theorem existsValue_rename {Ξ : Ctx Base} (rho : Rename Base Γ Ξ) (pr
       HOL.rename Rename.weaken (CurriedPredicates.existsValue [] (.app motive (.app (.app branch n) vector)))
   rw [existsValue_rename]
   rfl
+open Mettapedia.GSLT.LanguageDef.IndexedVectorTreeSourceCaseApplications (existentialStep)
 
 @[irreducible] def branchExists (n : Term Const Γ N) (vector : Term Const Γ V)
     (caseGuard : ProofSyntax Const Δ (.app (Guard.branchCaseGuardFor family motive branch) branchCase))

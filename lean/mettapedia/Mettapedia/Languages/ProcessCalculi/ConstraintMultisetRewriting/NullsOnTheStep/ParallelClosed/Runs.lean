@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.StepSource
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.ParallelClosed.StepSource
 
 /-!
 # Reachability under a program is reachability by the step's own runs
@@ -9,6 +11,9 @@ program (`reaches_iff_run`). So "success is reachable", "no run shows success" a
 runs are statements about the step's runs, not about a separate relation (`succeeds_iff_run`,
 `blocked_on_runs`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

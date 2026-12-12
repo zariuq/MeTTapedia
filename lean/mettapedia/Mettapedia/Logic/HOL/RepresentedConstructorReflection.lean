@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ConstructorFieldRepresentation
-import Mettapedia.Logic.HOL.ConstructorPayloadTransport
+module
+
+public import Mettapedia.Logic.HOL.ConstructorFieldRepresentation
+public import Mettapedia.Logic.HOL.ConstructorPayloadTransport
 
 /-!
 # Constructor reflection with a constructed field retraction
@@ -9,6 +11,8 @@ The constructor law and the two selection principles remain distinct provider
 inputs. Source fields must belong to the embedding's image; no global decoder
 law or full-domain source constructor injectivity is asserted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

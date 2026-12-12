@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.Engine
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
-import Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Engine
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
 
 /-!
 # Rewrite execution with an explicit reflection profile
@@ -10,6 +12,9 @@ reflection profile is additional authored information, so an execution that
 uses reflective matching or substitution must receive that profile
 explicitly.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.ReflectiveEngine
 

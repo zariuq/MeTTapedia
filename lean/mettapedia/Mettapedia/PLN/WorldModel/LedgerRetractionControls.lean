@@ -1,4 +1,6 @@
-import Mettapedia.PLN.WorldModel.LedgerRetraction
+module
+
+public import Mettapedia.PLN.WorldModel.LedgerRetraction
 
 /-!
 # The retracted sighting: forgetting policies against the laws
@@ -46,6 +48,9 @@ unlearning (`overDelete_four_laws`, `overDelete_not_exact`).
 Relevance, positively: under causal deletion, and under every retraction layer on the ledger, the
 ravens claim keeps its evidence exactly (`causal_relevance`, `retraction_relevance`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

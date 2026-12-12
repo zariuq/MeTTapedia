@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Normalized.Meaning
-import Mettapedia.OSLF.MeTTaIL.Complete.Classes
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Normalized.Meaning
+public import Mettapedia.OSLF.MeTTaIL.Complete.Classes
 
 /-!
 # Native observations from retained class-search receipts
@@ -10,6 +12,9 @@ settlement of every search lane. The local normalization certificate connects
 this operational search to the full chosen model equality; eventual graph
 exploration is not a finite-closure premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

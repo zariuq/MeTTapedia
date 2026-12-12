@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.CommutativeCutContexts
-import Mettapedia.CategoryTheory.GroundMultisetRelativePushout
-import Mettapedia.GSLT.Logic.RelativePushoutFunctor
+module
+
+public import Mettapedia.OSLF.Syntax.CommutativeCutContexts
+public import Mettapedia.CategoryTheory.GroundMultisetRelativePushout
+public import Mettapedia.GSLT.Logic.RelativePushoutFunctor
 
 /-!
 # Actual AC1 context comparison and retained interaction firings
@@ -15,6 +17,8 @@ binary redex operands and their entire reactum. Supplied occurrence receipts
 add raw context representatives and actual equation proofs, independently of
 the existential transition predicate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

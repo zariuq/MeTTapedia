@@ -1,5 +1,10 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormationOrdinary
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessInstType
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormationOrdinary
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessInstType
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessTypeScope
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormationAbstraction
+import all Mettapedia.Logic.TierZero.Adequacy.HOLNativeTypeSubstitution
 
 /-! # Exact typed binder formation under type instantiation
 
@@ -7,13 +12,17 @@ Type rewriting can merge distinct type IDs. Every reached source occurrence
 receives a translated lexical context along its actual incoming path. The
 binding and bound-use types in that path use the same type action.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormation
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight HOLNativeTermGraph
 open HOLNativeInference HOLNativeCompleteness HOLNativeInference.TypeInstantiation
 
 open private typeSameTerms from Mettapedia.Logic.TierZero.Adequacy.HOLNativeDemandFormationAbstraction
 open private Good Good.size Good.rows Good.growth terms_correct from Mettapedia.Logic.TierZero.Adequacy.HOLNativeTypeSubstitution
-open private ScopeImage typeLive from Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessTypeScope
+open private typeLive from Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessTypeScope
+open Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness (ScopeImage)
 
 private theorem type_write {g : Graph} {w : WrittenType g k} (built : TypeInstantiation.writeType g i k = some w) :
     w.graph.terms = g.terms := by

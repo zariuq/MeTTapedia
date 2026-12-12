@@ -1,6 +1,8 @@
-import Mettapedia.Machines.VariableIndex
-import Mathlib.Data.BitVec
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.VariableIndex
+public import Mathlib.Data.BitVec
+public import Mathlib.Tactic
 
 /-!
 # Full-identity inventories before native epoch replacement
@@ -21,6 +23,8 @@ This models successful inventory allocation and the nonzero-base branch.
 It does not verify the allocator, the graph walk, or the separate 64-bit
 frame-handle/generation codec. The older packed-word layout is not imported.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

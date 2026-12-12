@@ -1,5 +1,9 @@
-import Mettapedia.TypeTheory.NamedValueContexts
-import Mettapedia.TypeTheory.MonoidIndexedTransportCoherence
+module
+
+public import Mettapedia.TypeTheory.NamedValueContexts
+public meta import Mettapedia.TypeTheory.NamedValueContexts
+public import Mettapedia.TypeTheory.MonoidIndexedTransportCoherence
+public meta import Mettapedia.TypeTheory.MonoidIndexedTransportCoherence
 
 /-!
 # Retained references and representative recovery
@@ -25,6 +29,9 @@ garbage-collection policy, runtime allocation requirement, or native J model.
 The retained reference is explicit data; which component a scope exposes is a
 separate interface decision.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

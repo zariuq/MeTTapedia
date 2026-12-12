@@ -1,4 +1,6 @@
-import Mettapedia.Logic.GunkyMereology
+module
+
+public import Mettapedia.Logic.GunkyMereology
 
 /-!
 # Sider's argument against mereological nihilism (formal philosophy)
@@ -33,6 +35,8 @@ Tie-in to the Stone-duality development: a world is gunky iff its Stone space is
 *discrete*-Stone pole. The two poles are both realized, which is exactly why premise 1 is not
 a logical truth.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Metaphysics
 

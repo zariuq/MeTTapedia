@@ -1,7 +1,12 @@
-import GFCore.Check
-import Algorithms.GF.Generated.USConstitutionMainSig
-import Mettapedia.Languages.GF.USConstitution.Generated.ContextCompletions
-import Mettapedia.Languages.GF.USConstitution.Generated.Witnesses
+module
+
+public import GFCore.Check
+public import Algorithms.GF.Generated.USConstitutionMainSig
+public meta import Algorithms.GF.Generated.USConstitutionMainSig
+public import Mettapedia.Languages.GF.USConstitution.Generated.ContextCompletions
+public meta import Mettapedia.Languages.GF.USConstitution.Generated.ContextCompletions
+public import Mettapedia.Languages.GF.USConstitution.Generated.Witnesses
+public meta import Mettapedia.Languages.GF.USConstitution.Generated.Witnesses
 
 /-!
 # US Constitution GF Witness Conformance
@@ -12,6 +17,9 @@ Constitution fragments. The boundary is intentionally syntactic:
 
 Legal meaning is handled in `MainText.lean`, not smuggled into the grammar.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.USConstitution.GeneratedConformance
 
@@ -43,7 +51,7 @@ def treeChecks (t : ExportedTree) : Bool :=
   | .ok _ => true
   | .error _ => false
 
-private def collectAcceptedTrees : List ClauseId → List ExportedTree
+def collectAcceptedTrees : List ClauseId → List ExportedTree
   | [] => []
   | cid :: rest => clauseParses cid ++ collectAcceptedTrees rest
 
@@ -53,7 +61,7 @@ def allAcceptedTrees : List ExportedTree :=
 def allAcceptedTreesCheck : Bool :=
   allAcceptedTrees.all treeChecks
 
-private def collectContextCorrectionTrees
+def collectContextCorrectionTrees
     : List Mettapedia.Languages.GF.USConstitution.Generated.ContextCompletions.CorrectionId →
       List ExportedTree
   | [] => []

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.BindingPlans
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.BindingPlans
 
 /-!
 # Portable templates for a binding plan
@@ -9,6 +11,8 @@ at its lexically compiled slots. Representations may decline any
 instruction. An accepted sequence has a representation-independent
 readback. A finite word representation supplies a checked instance.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -12,7 +12,7 @@ def trunc (n : Nat) (x : (BitVec k_m)) : (BitVec (8 * n)) :=
   (sail_mask (8 *i n) x)
 
 def bitslice (x : (BitVec k_n)) (low : Int) (width : Int) : SailM (BitVec width) := do
-  assert (((Sail.BitVec.length x) ≥b 0) && ((low ≥b 0) && (width >b 0))) "prelude.sail:135.38-135.39"
+  X86Registers.assert (((Sail.BitVec.length x) ≥b 0) && ((low ≥b 0) && (width >b 0))) "prelude.sail:135.38-135.39"
   if (((low +i width) ≤b (Sail.BitVec.length x)) : Bool)
   then (pure (Sail.BitVec.extractLsb x ((low +i width) -i 1) low))
   else
@@ -23,7 +23,7 @@ def bitslice (x : (BitVec k_n)) (low : Int) (width : Int) : SailM (BitVec width)
     else (pure (BitVec.zero width)))
 
 def b_xor (i : Int) (j : Int) : SailM Int := do
-  assert ((0 ≤b i) && ((i ≤b 1) && ((0 ≤b j) && (j ≤b 1)))) "prelude.sail:191.41-191.42"
+  X86Registers.assert ((0 ≤b i) && ((i ≤b 1) && ((0 ≤b j) && (j ≤b 1)))) "prelude.sail:191.41-191.42"
   if ((i == 0) : Bool)
   then
     (if ((j == 0) : Bool)

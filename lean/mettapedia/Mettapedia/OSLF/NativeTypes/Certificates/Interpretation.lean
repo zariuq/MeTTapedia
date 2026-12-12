@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Certificates.RefinementChecking
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementPresheafCertificates
+module
+
+public import Mettapedia.OSLF.NativeTypes.Certificates.RefinementChecking
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementPresheafCertificates
 
 /-!
 # Checked raw certificates and their native presheaf evidence
@@ -9,6 +11,9 @@ generated dependent derivation. Its existing full-rule interpreter then earns
 the native meaning and value-section readout. Primitive declaration meanings
 remain the independent interpretation inputs; whole-tree soundness is proved.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

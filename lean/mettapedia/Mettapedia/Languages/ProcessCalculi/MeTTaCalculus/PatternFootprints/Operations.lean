@@ -1,9 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.PatternWaves
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.Patterns
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.MatcherRows
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.Compatibility
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.PolicyTable
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.Claims
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.PatternWaves
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.Patterns
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.MatcherRows
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.Compatibility
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.PolicyTable
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.PatternFootprints.Claims
 
 /-!
 # The operations of a space at the grain of kinds: one table
@@ -51,6 +53,9 @@ computed in `OperationControls.conflicts_on_writes` and
 | a guard for absence (`addKindUnless`, `addWhereNoneOf`) | the kind watched; the kind added (`addKindUnless_footprint`); for a pattern, exactly the kinds it accepts (`addWhereNoneOf_reads_all`), so no finite set where there are infinitely many (`addWhereNoneOf_not_effectFootprinted`); for the whole bag, every kind (`emptinessTest_setEffectFootprinted_iff`) | no (`addKindUnless_not_monotone`), and not positive (`addKindUnless_not_positive`) | as the addition it guards; and by installation two such guards publish a state of no serial run (`ValidationControls.write_skew`) | also with what writes a kind watched: real against an addition (`addKind_then_addKindUnless`, `PatternControls.guard_and_even`), not against a removal (`addKindUnless_after_removeKind`); for a pattern the test is computed (`PatternDelta.decidableIndependent`, `PatternControls.guard_and_odd`) |
 | a cell write (`replaceKind`) | nothing declared, and it fires only where the old value is (`fire_replaceKind_eq_some_iff`); the old and the new value (`replaceKind_footprint`) | no (`replaceKind_not_monotone`); positive (`replaceKind_positive`) | with what writes the old or the new value; two writers of one cell, real (`replaceKind_twice`) | also with what reads the old or the new value; real against a read of the old value (`replaceKind_then_seeKind_of_once`) |
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

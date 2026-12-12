@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.Hosting.Nested.WorldProcesses
-import Mettapedia.GSLT.Compilation.Hosting.Nested.Realization
-import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingReacts
-import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingTyped
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.WorldProcesses
+public import Mettapedia.GSLT.Compilation.Hosting.Nested.Realization
+public import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingReacts
+public import Mettapedia.Languages.ProcessCalculi.Ambient.EncodingTyped
 
 /-!
 # Nested worlds read back under their issued names
@@ -23,6 +25,9 @@ closed names reads back, in the context of the restrictions, as the closed proce
   processes, and a sound state shows at most one source state (`shows_unique`): two enumerations of its issued names
   differ by an order of the restrictions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -202,7 +207,7 @@ theorem fill_extrude : ∀ (context : Context Pattern) {world world' : World Pat
       have recurse := fill_extrude context innerTyped same equivalent
       have bodyTyped : HasType ambientCoreCalc nameContext (nameType :: bound)
           (toProcess ((context.map (liftBVars 0 1)).fill world')) procType :=
-        (nu_inv ((SortedEquiv.typed_iff recurse).mp (toProcess_typed innerTyped))).2
+        nu_inv ((SortedEquiv.typed_iff recurse).mp (toProcess_typed innerTyped))
       have liftedName : HasType ambientCoreCalc nameContext (nameType :: bound) (liftBVars 0 1 name) nameType := by
         simpa using lift_typed (language := ambientCoreCalc) (inner := []) (inserted := [nameType]) (outer := bound)
           nameTyped

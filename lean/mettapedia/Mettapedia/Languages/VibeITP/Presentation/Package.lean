@@ -1,5 +1,22 @@
-import Mettapedia.Languages.VibeITP.Presentation.Rules
-import Mettapedia.GSLT.LanguageDef.RuleSchemaArityProjection
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.Rules
+public import Mettapedia.GSLT.LanguageDef.RuleSchemaArityProjection
+import Mettapedia.Tools.KernelReflexivity
+meta import Mettapedia.Tools.KernelReflexivity
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Mettapedia.Languages.VibeITP.Presentation.Rules
+import all Mettapedia.GSLT.LanguageDef.RuleSchemaArityProjection
 
 /-!
 # Vibe-ITP presentation: the kernel as a calculus language definition
@@ -12,6 +29,9 @@ This presentation targets Mirek Olšák's
 [Vibe-ITP](https://git.olsak.net/mirek/Vibe-ITP). See
 `Mettapedia.Languages.VibeITP.Spec.Basic` for the reference revision and sources.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -39,6 +59,6 @@ def kernelDefinition : CalculusLanguageDef := kernelDefinitionWith []
 
 set_option maxRecDepth 100000 in
 theorem kernelDefinition_valid : kernelDefinition.isValid = true := by
-  decide +kernel
+  kernel_reflexivity
 
 end Mettapedia.Languages.VibeITP.Presentation

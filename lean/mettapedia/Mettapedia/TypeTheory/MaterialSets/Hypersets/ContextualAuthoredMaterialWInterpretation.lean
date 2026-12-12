@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualAuthoredMaterialCwf
-import Mettapedia.TypeTheory.ContextualSmallFamilyWiderInitiality
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualAuthoredMaterialCwf
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWiderInitiality
 
 /-!
 # Natural material consumers and hereditary W elimination
@@ -13,6 +15,9 @@ that equation is the constructed fold.
 The parameter presheaf may be larger than the receipt universe. Neither
 inverse chooses a quotient representative or a decoder from mere existence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

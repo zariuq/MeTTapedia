@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.PathMap.Trie.Morphisms
-import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
+module
+
+public import Mettapedia.OSLF.PathMap.Trie.Morphisms
+public import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
 
 /-!
 # Morphism Correctness — Connecting Theorems
@@ -15,6 +17,8 @@ produces the same answer as direct structural recursion.
 Follows `TrieRefinement.lean:120-223` — mutual theorems in a separate
 file from the mutual definitions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.Trie
 

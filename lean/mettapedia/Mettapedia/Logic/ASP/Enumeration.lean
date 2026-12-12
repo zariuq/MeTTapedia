@@ -1,4 +1,8 @@
-import Mettapedia.Logic.ASP.Driver
+module
+
+public import Mettapedia.Logic.ASP.Driver
+
+@[expose] public section
 
 /-!
 # Enumerating all stable models by blocking
@@ -309,3 +313,5 @@ end Program
 end Enumeration
 
 end Mettapedia.Logic.ASP
+
+end

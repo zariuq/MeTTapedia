@@ -1,7 +1,14 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRepForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiControls
+module
 
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRepForms
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRepForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiControls
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
 /-!
 # Controls: CCS with replication through the front door
 
@@ -20,6 +27,9 @@ guards is written `[g + …]`, and `!P` replicates `P`.
 - Without the canonical forms the front door leaves the server open: the unfolding is a law, not a rule
   (`server_open_without_forms`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

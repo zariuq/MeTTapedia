@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RuntimeSubstitutionProgress
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.RuntimeSubstitutionProgress
 
 /-!
 # Scoped executions and adversarial controls for the source helper
@@ -8,6 +10,9 @@ caller continuation that resembles an internal frame remains opaque until the
 public port. An added looping clause demonstrates why the helper's progress
 theorems do not extend to arbitrary surrounding programs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

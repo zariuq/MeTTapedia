@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNamedSelfPair
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelfPairActive
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualNamedSelfPair
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelfPairActive
 
 /-!
 # Secondary progress of the named same-hole frame update
@@ -9,6 +11,8 @@ port. Pruning different maps cannot increase the actual residual image
 potential, and strictly decreases its active parameter cost. The selected
 equation is discharged; every other instantiated equation remains.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

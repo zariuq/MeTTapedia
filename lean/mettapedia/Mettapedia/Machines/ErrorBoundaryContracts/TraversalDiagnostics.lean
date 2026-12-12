@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ErrorBoundaryContracts.SearchDiagnostics
+module
+
+public import Mettapedia.Machines.ErrorBoundaryContracts.SearchDiagnostics
 
 /-!
 # Recording diagnostics during ordered source work
@@ -8,6 +10,9 @@ returned error occurrences. It preserves the source traversal and its
 effects. Completing publication can hide an error from the answers, but
 does not remove it from a journal that the caller requested.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -65,7 +70,7 @@ theorem publication_with_journal_iff
 
 namespace Examples
 
-private def work (name before : Nat) (results : List (Outcome Nat String)) (after : Nat) : Prop :=
+def work (name before : Nat) (results : List (Outcome Nat String)) (after : Nat) : Prop :=
   results = (if name = 0 then [.raised "seen failure"] else [.value name]) ∧ after = before + 1
 
 theorem only_the_answer_view_discards_the_diagnostic :

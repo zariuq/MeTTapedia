@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReportsHEFrontier
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.MachineReportsHEFrontier
 
 /-!
 # HE's reports up to renaming of fresh names
@@ -9,8 +11,8 @@ that identification and the reduction of the machine's report theorem to a one-s
 
 * `ResultEquiv`: **two results are equivalent** when a renaming that fixes the visible names takes
   the first to a presentation of the second: the same value, the same readout environment, and
-  binding records with the same solutions and the same names (`BindingSourceAgreement`, the
-  equivalence the logical merge works up to). It is an equivalence (`resultEquiv_equivalence`).
+  binding records with the same solutions and the same names (`BindingSourceAgreement`, which holds
+  between any two outputs of HE's merge). It is an equivalence (`resultEquiv_equivalence`).
 * `ObservationEquiv`: the equivalence lifted to the observation of every demand: pointwise for the
   ordered and the timed trace, by a matching for the bag and the first answer, and equality for
   count, presence and absence. It is an equivalence at every demand
@@ -29,6 +31,9 @@ that identification and the reduction of the machine's report theorem to a one-s
 Whether some finite enumeration makes `Follows` hold for HE's lookups is settled in
 `MachineReportsUpToRenamingControls`: one fresh renaming per lookup does not suffice.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

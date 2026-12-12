@@ -1,8 +1,12 @@
+module
+
 /-!
 # PNP bit-vector basics
 
 Shared finite Boolean vectors used by the PNP obstruction library.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

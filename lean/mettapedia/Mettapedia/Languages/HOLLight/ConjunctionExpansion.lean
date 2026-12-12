@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.HypothesisExpansion
-import Mettapedia.Languages.HOLLight.ImplicationExpansion
+module
+
+public import Mettapedia.Languages.HOLLight.HypothesisExpansion
+public import Mettapedia.Languages.HOLLight.ImplicationExpansion
 
 /-!
 # Constructive conjunction introduction in HOL Light
@@ -10,6 +12,9 @@ the original BETA/INST rules. All hypotheses and axiom dependencies of both
 inputs are retained. The selector is explicitly fresh in the inputs; its
 choice is independent of the two proof roots.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

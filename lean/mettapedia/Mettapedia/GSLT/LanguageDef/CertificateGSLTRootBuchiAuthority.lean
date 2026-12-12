@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTBuchiAuthority
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTBuchiAuthority
 
 /-!
 # Exact finite evidence for recurrence from a selected root
@@ -17,6 +19,9 @@ This is an exact certificate authority for a fixed deterministic controller on
 a finite carrier.  It does not decide arbitrary S1S or S2S formulas, synthesize
 a controller, or establish recurrence for unselected nondeterministic choices.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.CertificateGSLT
 

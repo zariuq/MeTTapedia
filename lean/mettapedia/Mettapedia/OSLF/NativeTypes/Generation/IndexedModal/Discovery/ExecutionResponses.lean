@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.Execution
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.Execution
 
 /-!
 # Exact contextual-response filtering of produced source certificates
@@ -8,6 +10,9 @@ existing source-response checker, including selected origin, focus, fixed
 indices, rely assignments and the dependent target. A negative result earns
 semantic force only after every supplied source session has drained.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

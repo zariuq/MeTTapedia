@@ -1,5 +1,9 @@
-import Mettapedia.Logic.HostingStyles.SpacesAndRegions.Readings
-import Mettapedia.Logic.HostingStyles.SpacesAndRegions.SealedAsWritten
+module
+
+public import Mettapedia.Logic.HostingStyles.SpacesAndRegions.Readings
+public import Mettapedia.Logic.HostingStyles.SpacesAndRegions.SealedAsWritten
+
+@[expose] public section
 
 /-!
 # The reducts of a sealed program, as terms of the theory
@@ -434,3 +438,5 @@ theorem quotedUseProgram_sealing_not_plainResult_on_terms (admits : Pattern → 
 #print axioms quotedUseProgram_sealing_not_plainResult_on_terms
 
 end Mettapedia.Logic.HostingStyles.SpacesAndRegions
+
+end

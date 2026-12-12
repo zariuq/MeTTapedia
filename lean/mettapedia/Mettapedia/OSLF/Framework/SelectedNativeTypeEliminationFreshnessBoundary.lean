@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeContextualCalculus
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeContextualCalculus
 
 /-!
 # Grounding boundary for selected-native hypothetical elimination
@@ -19,6 +21,9 @@ usable eliminator must therefore represent binding in closed syntax or extend
 the rule-application boundary with explicit freshness authority.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.OSLF.Framework.SelectedNativeTypeEliminationFreshnessBoundary
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -28,12 +33,12 @@ open Mettapedia.GSLT.LanguageDef.ContextualInference
 open Mettapedia.OSLF.Framework.SelectedNativeTypeContextualCalculus
 open Mettapedia.OSLF.Framework.SelectedNativeTypeContextualCalculus.Canary
 
-private abbrev demand := middleDemand .star
+abbrev demand := middleDemand .star
 
-private abbrev slot : Occurrence demand :=
+abbrev slot : Occurrence demand :=
   ⟨0, by simp [middleDemand]⟩
 
-private def atom (name : String) : Pattern :=
+def atom (name : String) : Pattern :=
   .apply name []
 
 /-- A deliberately closed value placed in the argument position named

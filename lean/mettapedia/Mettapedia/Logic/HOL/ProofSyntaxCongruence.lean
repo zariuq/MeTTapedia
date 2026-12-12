@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.ContextualTrinity
+module
+
+public import Mettapedia.Logic.HOL.ContextualTrinity
 
 /-!
 # Retained congruence proofs for HOL term constructors
@@ -8,6 +10,8 @@ using the existing one-hole comparison. Each result is a retained source
 proof at the same context and ordered assumptions. Universal and existential
 congruence remain in ContextualTrinity, with their explicit weakened contexts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.ProofSyntax

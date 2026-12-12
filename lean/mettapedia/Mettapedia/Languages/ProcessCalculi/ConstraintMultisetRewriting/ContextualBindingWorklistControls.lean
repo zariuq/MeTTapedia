@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingWorklist
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualBindingWorklist
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualFrameControls
 
 /-!
 # Executed worklist controls for open contextual equations
@@ -10,6 +12,8 @@ to discharge the first one. A repeated or compound application by itself
 remains explicit. Rigid conflicts are refuted; an undeclared ambient capture
 does not get admitted by the binding pass.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

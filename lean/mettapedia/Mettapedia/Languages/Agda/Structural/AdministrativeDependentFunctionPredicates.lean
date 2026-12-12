@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeFunctionPredicates
-import Mettapedia.GSLT.Topos.ConstructivePresheafDependentPredicates
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeFunctionPredicates
+public import Mettapedia.GSLT.Topos.ConstructivePresheafDependentPredicates
 
 /-!
 # Dependent Agda application as an internal function predicate
@@ -13,6 +15,9 @@ The dependent application rule proves the internal predicate after every
 supported substitution. This neither replaces static typing by a behavioral
 test nor constructs dependent product objects for arbitrary slice categories.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalObservations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentNormalObservations
 
 /-!
 # Pointwise renaming agreement on native support
@@ -8,6 +10,8 @@ agree at every variable used by that term. Fresh function observation and
 both pair projections preserve the information needed to recover this
 pointwise agreement. No injectivity assumption is needed for these laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

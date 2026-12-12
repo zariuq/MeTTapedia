@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachRealization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPublicationExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchematicReachRealization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPublicationExecution
 
 /-!
 # Reach admission constructs reusable publication in the same event
@@ -9,6 +11,8 @@ physical selection, source equations and guards are the same ones admitted
 by actor reach. Reusable payload variables are copied from the computed
 answer, while the destination remains the resolved space name.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

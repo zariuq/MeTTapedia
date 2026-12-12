@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidActivation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualRigidActivation
 
 /-!
 # Actual completed contextual returns reflect rigid occurrence firings
@@ -9,6 +11,8 @@ every prior, take, read and told equation through the structural encoding.
 No executable-completeness axiom, fuel-success convention or abstract
 existence-of-a-solution predicate replaces that returned result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

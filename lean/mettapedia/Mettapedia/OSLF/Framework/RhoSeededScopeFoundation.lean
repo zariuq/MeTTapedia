@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.RhoSeededScopeGuard
+module
+
+public import Mettapedia.OSLF.Framework.RhoSeededScopeGuard
 
 /-!
 # Actual seeded rho scope foundation
@@ -13,3 +15,5 @@ negative controls preserve its distinction from the displayed atomic-part
 generator and from arbitrary rho names. General atomic scope decision and
 operational or observer adequacy remain separate contracts.
 -/
+
+@[expose] public section

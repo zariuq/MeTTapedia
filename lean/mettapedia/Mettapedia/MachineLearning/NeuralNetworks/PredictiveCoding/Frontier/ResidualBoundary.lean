@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.TrustRegion
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.TrustRegion
 
 /-!
 # Plain and residual depth recurrences
@@ -15,6 +17,8 @@ counterexample rather than importing an infinite-width probability claim.
 For comparison, the stronger deterministic scaling `1 / depth` has the
 uniform bound `exp 1`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier
 

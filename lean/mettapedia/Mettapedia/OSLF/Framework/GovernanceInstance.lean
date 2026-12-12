@@ -1,10 +1,12 @@
-import Mettapedia.OSLF.Framework.PyashCoreModel
-import Mettapedia.OSLF.Framework.LanguageMorphism
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.Logic.DDLPlus.Core
-import Mettapedia.Logic.DDLPlus.Theorems
-import Mettapedia.Logic.DDLPlus.DTSBridge
-import Mettapedia.Logic.GovernanceReasoning.Core
+module
+
+public import Mettapedia.OSLF.Framework.PyashCoreModel
+public import Mettapedia.OSLF.Framework.LanguageMorphism
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.Logic.DDLPlus.Core
+public import Mettapedia.Logic.DDLPlus.Theorems
+public import Mettapedia.Logic.DDLPlus.DTSBridge
+public import Mettapedia.Logic.GovernanceReasoning.Core
 
 /-!
 # Governance OSLF Instance: DDLPlus over PyashCore Semantics
@@ -48,6 +50,9 @@ Layer 1: PyashCore (reduction, dispatch, state machine)
 ```
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.OSLF.Framework.GovernanceInstance
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -62,7 +67,7 @@ open Mettapedia.Logic.GovernanceReasoning.Core
 /-- Every authored PyashCore predicate is semantic because this presentation
 declares the identity equation theory.  Keeping the emptiness proof at this
 boundary makes adding equations a proof-breaking semantic change. -/
-private def pyashPredicate (predicate : Pattern → Prop) :
+def pyashPredicate (predicate : Pattern → Prop) :
     GSLTTypeSynthesis.EquationPredicate (langGSLT pyashCore) :=
   equationPredicateOfEquationFree (by rfl) predicate
 

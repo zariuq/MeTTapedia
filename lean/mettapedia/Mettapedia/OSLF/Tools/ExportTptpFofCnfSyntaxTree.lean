@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.TptpFofCnfSyntaxTree
+module
+
+public import Mettapedia.GSLT.LanguageDef.TptpFofCnfSyntaxTree
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef.TptpFofCnfSyntaxTree
 

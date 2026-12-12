@@ -1,4 +1,8 @@
-import Mettapedia.Languages.Megalodon.SetOperationCompilerAcceptance
+module
+
+public import Mettapedia.Languages.Megalodon.SetOperationCompilerAcceptance
+
+@[expose] public section
 
 /-!
 # Canonical contexts and changed conclusions in material HOL compilation
@@ -86,3 +90,5 @@ theorem duplicate_occurrences :
 #print axioms duplicate_occurrences
 
 end Mettapedia.Languages.Megalodon.SetOperationCompilerControls
+
+end

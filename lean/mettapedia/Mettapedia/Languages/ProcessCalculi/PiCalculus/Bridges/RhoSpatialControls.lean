@@ -1,4 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoSpatial
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoSpatial
+
+@[expose] public section
 
 /-!
 # Spatial compiler controls
@@ -87,3 +91,5 @@ theorem dropped_frame_discriminates (namespaceName valueName : String) :
   exact target_dropped_wand_fails
 
 end Mettapedia.Languages.ProcessCalculi.PiCalculus.Bridges.RhoSpatialControls
+
+end

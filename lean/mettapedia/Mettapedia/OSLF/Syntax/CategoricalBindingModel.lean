@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.BindingSignature
-import Mathlib.CategoryTheory.Monoidal.Cartesian.Basic
-import Mathlib.CategoryTheory.Monoidal.Closed.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.BindingSignature
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Basic
+public import Mathlib.CategoryTheory.Monoidal.Closed.Basic
 
 /-!
 # Models of a binding signature in a category with chosen function objects
@@ -15,6 +17,8 @@ Any monoidal closed category with chosen finite products carries these function
 objects, so every cartesian closed target is admitted. The interpretation of
 terms and the classifying functor are constructed separately.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

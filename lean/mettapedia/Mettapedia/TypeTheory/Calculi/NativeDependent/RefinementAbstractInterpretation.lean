@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModel
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractModel
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalInterpretation
 
 /-!
 # Evaluation of authored syntax in local predicate models
@@ -11,6 +13,9 @@ assumption contexts restrict evaluation through their model inclusion.
 The internal lifts align independently sized semantic carriers and add no
 object-language universe. Soundness and substitution are separate theorems.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

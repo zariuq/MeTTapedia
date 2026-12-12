@@ -1,6 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteOperational
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteStructuredCProgram
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardStructuredCPass
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteOperational
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteOperational
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteStructuredCProgram
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteStructuredCProgram
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardStructuredCPass
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardStructuredCPass
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all MeTTailCore.MeTTaIL.Syntax
+@[expose] public section
 
 /-!
 # The hot dispatch as a pass
@@ -393,3 +401,5 @@ end Canary
 #print axioms Canary.negative_canary
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardHotStructuredCPass
+
+end

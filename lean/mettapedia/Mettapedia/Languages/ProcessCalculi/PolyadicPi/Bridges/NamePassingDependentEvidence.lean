@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingObserverFunctor
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingObserverAdequacy
-import Mettapedia.TypeTheory.DisplayedPresheafEvidenceCoherence
-import Mettapedia.TypeTheory.PresheafDependentIdentity
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingObserverFunctor
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingObserverAdequacy
+public import Mettapedia.TypeTheory.DisplayedPresheafEvidenceCoherence
+public import Mettapedia.TypeTheory.PresheafDependentIdentity
 
 /-!
 # Proof-retaining native families at the name-passing compiler interface
@@ -13,6 +15,9 @@ compilation. Public-return validity is checked by executing the emitted rho
 program through the established spine. This interface does not identify the
 observer-context category with a variable-substitution classifying theory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

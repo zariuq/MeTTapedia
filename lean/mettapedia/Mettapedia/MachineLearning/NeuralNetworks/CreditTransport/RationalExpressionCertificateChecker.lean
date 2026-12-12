@@ -1,4 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RegisteredUnaryExpressionCertificate
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.RegisteredUnaryExpressionCertificate
+
+@[expose] public section
 
 /-!
 # Decidable rational expression-certificate checker
@@ -25,7 +29,7 @@ open RegisteredUnaryExpressionCertificate
 universe u
 
 /-- Rational scalar used by Boolean mask evaluation. -/
-def boolRational : Bool → ℚ
+@[expose] def boolRational : Bool → ℚ
   | false => 0
   | true => 1
 
@@ -493,61 +497,61 @@ theorem WireCertificate.check_sound {Variable : Type u}
 
 /-! ## Positive and corrupt-record fixtures -/
 
-private abbrev OneVariable := Fin 1
+protected abbrev OneVariable := Fin 1
 
-private def environment : OneVariable → ℚ := fun _ => 2
+protected def environment : RationalExpressionCertificateChecker.OneVariable → ℚ := fun _ => 2
 
-private def input : WireCertificate OneVariable :=
+protected def input : WireCertificate RationalExpressionCertificateChecker.OneVariable :=
   .var 0 (21 / 10) 2 (1 / 10)
 
-private def square : WireCertificate OneVariable :=
-  .multiply input input (441 / 100) 4 0 (41 / 100)
+protected def square : WireCertificate RationalExpressionCertificateChecker.OneVariable :=
+  .multiply RationalExpressionCertificateChecker.input RationalExpressionCertificateChecker.input (441 / 100) 4 0 (41 / 100)
 
-private def squarePlusOne : WireCertificate OneVariable :=
-  .add square (.constant 1 1 1 0) (541 / 100) 5 0 (41 / 100)
+protected def squarePlusOne : WireCertificate RationalExpressionCertificateChecker.OneVariable :=
+  .add RationalExpressionCertificateChecker.square (.constant 1 1 1 0) (541 / 100) 5 0 (41 / 100)
 
 /-- A complete rational multiplication-and-addition record is accepted by
 kernel reduction. -/
 theorem squarePlusOne_is_accepted :
-    squarePlusOne.check environment = true := by
-  norm_num [squarePlusOne, square, input, WireCertificate.check,
+    RationalExpressionCertificateChecker.squarePlusOne.check RationalExpressionCertificateChecker.environment = true := by
+  norm_num [RationalExpressionCertificateChecker.squarePlusOne, RationalExpressionCertificateChecker.square, RationalExpressionCertificateChecker.input, WireCertificate.check,
     WireCertificate.runtimeValue, WireCertificate.exactRadius,
-    WireCertificate.errorRadius, environment]
+    WireCertificate.errorRadius, RationalExpressionCertificateChecker.environment]
 
 /-- The accepted wire record yields a theorem about the compiled real
 expression. -/
 theorem squarePlusOne_real_error :
     |((541 / 100 : ℚ) : ℝ) -
-        squarePlusOne.expression.realEval (realEnvironment environment)| ≤
+        RationalExpressionCertificateChecker.squarePlusOne.expression.realEval (realEnvironment RationalExpressionCertificateChecker.environment)| ≤
       ((41 / 100 : ℚ) : ℝ) := by
-  exact squarePlusOne.check_sound squarePlusOne_is_accepted
+  exact RationalExpressionCertificateChecker.squarePlusOne.check_sound squarePlusOne_is_accepted
 
-private def corruptGlobalError : WireCertificate OneVariable :=
-  .add square (.constant 1 1 1 0) (541 / 100) 5 0 0
+protected def corruptGlobalError : WireCertificate RationalExpressionCertificateChecker.OneVariable :=
+  .add RationalExpressionCertificateChecker.square (.constant 1 1 1 0) (541 / 100) 5 0 0
 
 /-- Understating the composed global error is rejected. -/
 theorem corrupt_global_error_is_rejected :
-    corruptGlobalError.check environment = false := by
-  norm_num [corruptGlobalError, square, input, WireCertificate.check,
+    RationalExpressionCertificateChecker.corruptGlobalError.check RationalExpressionCertificateChecker.environment = false := by
+  norm_num [RationalExpressionCertificateChecker.corruptGlobalError, RationalExpressionCertificateChecker.square, RationalExpressionCertificateChecker.input, WireCertificate.check,
     WireCertificate.runtimeValue, WireCertificate.exactRadius,
-    WireCertificate.errorRadius, environment]
+    WireCertificate.errorRadius, RationalExpressionCertificateChecker.environment]
 
-private def corruptInputRange : WireCertificate OneVariable :=
+protected def corruptInputRange : WireCertificate RationalExpressionCertificateChecker.OneVariable :=
   .var 0 2 1 0
 
-/-- A range claim smaller than the exact input magnitude is rejected. -/
+/-- A range claim smaller than the exact RationalExpressionCertificateChecker.input magnitude is rejected. -/
 theorem corrupt_input_range_is_rejected :
-    corruptInputRange.check environment = false := by
-  norm_num [corruptInputRange, WireCertificate.check, environment]
+    RationalExpressionCertificateChecker.corruptInputRange.check RationalExpressionCertificateChecker.environment = false := by
+  norm_num [RationalExpressionCertificateChecker.corruptInputRange, WireCertificate.check, RationalExpressionCertificateChecker.environment]
 
-private def unsupportedSiLU : WireCertificate OneVariable :=
-  .unary .silu input 0 0 0 0
+protected def unsupportedSiLU : WireCertificate RationalExpressionCertificateChecker.OneVariable :=
+  .unary .silu RationalExpressionCertificateChecker.input 0 0 0 0
 
 /-- Naming a registered nonlinear operation is not a substitute for a
 source-bound transcendental evaluation certificate. -/
 theorem unsupported_silu_is_rejected :
-    unsupportedSiLU.check environment = false := by
-  rfl
+    RationalExpressionCertificateChecker.unsupportedSiLU.check RationalExpressionCertificateChecker.environment = false := by
+  exact Eq.refl _
 
 #print axioms WireCertificate.check_eq_true_iff
 #print axioms WireCertificate.valid_exactRange
@@ -561,3 +565,5 @@ theorem unsupported_silu_is_rejected :
 end RationalExpressionCertificateChecker
 
 end Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
+
+end

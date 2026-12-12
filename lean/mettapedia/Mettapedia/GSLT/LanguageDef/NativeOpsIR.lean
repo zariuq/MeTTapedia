@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsRuntimeState
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.GSLT.LanguageDef.NativeOpsRuntimeState
 
 /-!
 # Typed native control and data intermediate representation
@@ -9,6 +12,8 @@ This representation contains no raw C body, guest-name dispatch or semantic
 template selector. Function and primitive names are references to the
 separately admitted typed tables.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -21,7 +26,9 @@ inductive Atom where
   | word (value : BitVec 64)
   | zero (type : NativeType)
   | unit
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.NativeIR.Atom
 
 def Atom.type : Atom → NativeType
   | .temporary _ type => type
@@ -37,7 +44,9 @@ inductive Place where
   | local (name : String) (type : NativeType)
   | arrayData (array : Atom) (element : NativeType)
   | arrayLength (array : Atom)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.NativeIR.Place
 
 def Place.type : Place → NativeType
   | .temporary _ type | .local _ type => type
@@ -47,16 +56,22 @@ def Place.type : Place → NativeType
 inductive Condition where
   | value (value : Atom)
   | negated (value : Atom)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.NativeIR.Condition
 
 inductive LabelKind where
   | entry | exit
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.NativeIR.LabelKind
 
 structure Label where
   kind : LabelKind
   identity : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.NativeIR.Label
 
 /-- Pure C operations read already evaluated operands. -/
 inductive PureOperation where
@@ -73,7 +88,7 @@ inductive PureOperation where
   | length (array : Atom)
   | unary (operation : Unary) (operand : Atom)
   | binary (operation : Binary) (left right : Atom)
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.NativeIR.PureOperation
 
 /-- Calls to the checked shared data runtime. Size operands use the declared ABI layout. -/
 inductive MemoryOperation where
@@ -82,12 +97,14 @@ inductive MemoryOperation where
   | slice (array start count : Atom) (element : NativeType)
   | allocate (count : Atom) (element : NativeType)
   | release (value : Atom) (element : NativeType)
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.NativeIR.MemoryOperation
 
 inductive CallTarget where
   | function (name : String)
   | external (name : String)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.NativeIR.CallTarget
 
 /-- A jump can leave several nested scopes, unlike a switch's ordinary arm exit. -/
 inductive Instruction where
@@ -109,29 +126,33 @@ inductive Instruction where
   | label (label : Label)
   | jump (label : Label)
   | return (value : Atom)
-  deriving Repr
+derive_partial_repr_matchers _root_.Mettapedia.GSLT.LanguageDef.NativeOps.NativeIR.Instruction
 
 structure Function where
   header : Header
   body : List Instruction
   temporaryCount : Nat
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.NativeIR.Function
 
 structure Program where
   name : String
   interface : Interface
   functions : List Function
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.NativeIR.Program
 
 structure LoopLabels where
   entry : Label
   exit : Label
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.NativeIR.LoopLabels
 
 /-- The temporary counter belongs to compilation and does not cap guest evaluation. -/
 structure Supply where
   next : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.NativeIR.Supply
 
 def fresh (supply : Supply) : Nat × Supply := (supply.next + 1, ⟨supply.next + 1⟩)
 

@@ -1,12 +1,14 @@
-import Mettapedia.Computability.PNP.ExactZABTargetInterface
-import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceData
-import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceAffineFeature
-import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceSparseThreshold
-import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceDecisionList
-import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceDecisionListRecovery
-import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
-import Mettapedia.Computability.PNP.ProductSuccessKpolyBridgeObstructionClockedObstructions
-import Init.Omega
+module
+
+public import Mettapedia.Computability.PNP.ExactZABTargetInterface
+public import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceData
+public import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceAffineFeature
+public import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceSparseThreshold
+public import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceDecisionList
+public import Mettapedia.Computability.PNP.SharedExactZABTargetInterfaceDecisionListRecovery
+public import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
+public import Mettapedia.Computability.PNP.ProductSuccessKpolyBridgeObstructionClockedObstructions
+public import Init.Omega
 
 /-!
 # P vs NP crux: small exact-ZAB classes miss the full exact-visible rule family
@@ -24,6 +26,8 @@ full-family obstructions:
 * the shared exact sparse-threshold class;
 * the shared exact affine-decision-list class.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

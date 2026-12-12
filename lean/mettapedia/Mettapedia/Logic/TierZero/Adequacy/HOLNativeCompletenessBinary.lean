@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessElimination
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessElimination
 
 /-! # Constructive reverse simulation for binary HOL primitives
 
@@ -7,6 +9,9 @@ and concrete residents for its two premise conclusions. Each conclusion is
 constructed by the native issuer. Ordered parents themselves are checked at
 the enclosing step; the exact numeric hypothesis and grant updates are shown.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight HOLNativeTermGraph HOLNativeInference Compiler

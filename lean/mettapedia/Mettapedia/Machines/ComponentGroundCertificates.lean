@@ -1,4 +1,6 @@
-import Mettapedia.Machines.BindingClosedCertificates
+module
+
+public import Mettapedia.Machines.BindingClosedCertificates
 
 /-!
 # Independent closed-component certificates
@@ -11,6 +13,8 @@ preserves it, while rollback in general does not.
 This is a certificate-extraction model, not a verification of native graph
 marks, pending-stack indices, allocator behavior or pointer lifetime.
 -/
+
+@[expose] public section
 namespace Mettapedia.Machines.ComponentGroundCertificates
 open ContextualCarrierSupport BindingClosedCertificates
 

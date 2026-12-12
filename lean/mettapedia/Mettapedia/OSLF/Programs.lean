@@ -1,11 +1,13 @@
-import Mettapedia.OSLF.Programs.NativeType
-import Mettapedia.OSLF.Programs.LanguageDefInstance
-import Mettapedia.OSLF.Programs.Completion
-import Mettapedia.OSLF.Programs.GradualTypes
-import Mettapedia.OSLF.Programs.GradualGuarantee
-import Mettapedia.OSLF.Programs.DynamicGuarantee
-import Mettapedia.OSLF.Programs.HoleEvaluation
-import Mettapedia.OSLF.Programs.Composition
+module
+
+public import Mettapedia.OSLF.Programs.NativeType
+public import Mettapedia.OSLF.Programs.LanguageDefInstance
+public import Mettapedia.OSLF.Programs.Completion
+public import Mettapedia.OSLF.Programs.GradualTypes
+public import Mettapedia.OSLF.Programs.GradualGuarantee
+public import Mettapedia.OSLF.Programs.DynamicGuarantee
+public import Mettapedia.OSLF.Programs.HoleEvaluation
+public import Mettapedia.OSLF.Programs.Composition
 
 /-!
 # OSLF applied to programs
@@ -39,3 +41,5 @@ compositions.
   holonomy-invariant completions, and joint realisability of observational
   views as amalgamation.
 -/
+
+@[expose] public section

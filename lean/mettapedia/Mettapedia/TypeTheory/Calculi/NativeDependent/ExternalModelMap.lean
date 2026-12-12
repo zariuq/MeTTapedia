@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalConstructorInterpretation
-import Mettapedia.TypeTheory.ContextualTelescopeMorphism
-import Mettapedia.TypeTheory.ContextualSumMorphism
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalConstructorInterpretation
+public import Mettapedia.TypeTheory.ContextualTelescopeMorphism
+public import Mettapedia.TypeTheory.ContextualSumMorphism
 
 /-!
 # Local maps between independent external dependent models
@@ -11,6 +13,9 @@ meaning. There is no compatibility field for complete expressions or
 generated judgments. The image equations retain the chosen type
 presentations; general pseudo logical comparisons are a separate interface.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

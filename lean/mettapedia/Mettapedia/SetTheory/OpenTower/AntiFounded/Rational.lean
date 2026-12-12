@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.OpenTower.AntiFounded.AFAStages
-import Mettapedia.SetTheory.OpenTower.AntiFounded.Size
+module
+
+public import Mettapedia.SetTheory.OpenTower.AntiFounded.AFAStages
+public import Mettapedia.SetTheory.OpenTower.AntiFounded.Size
 
 /-!
 # Height `ω` under anti-foundation: the rational hypersets
@@ -25,6 +27,9 @@ of the height map over `ω` is the interval from `R_ω` to `B_ℵ₀`
 (`afaClosed_fibre_omega`), while over each inaccessible height it is a single stage
 (`afaClosed_iff_eq_branching`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

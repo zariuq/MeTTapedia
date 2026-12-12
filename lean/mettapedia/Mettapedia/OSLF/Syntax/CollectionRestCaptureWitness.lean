@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Match
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Match
 
 /-!
 # The rest variable of a collection is a scope, and firing must respect it
@@ -18,6 +20,8 @@ The rule used is the smallest one that can see the difference: it matches a bag
 index into the emitted term must be shifted by one to keep naming the binder it
 was matched against.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Syntax.CollectionRestCapture
 

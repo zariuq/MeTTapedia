@@ -1,6 +1,8 @@
-import Mettapedia.Languages.HOLLight.MeTTa.Program
-import Mettapedia.Languages.HOLLight.Rules
-import Mettapedia.Languages.MeTTa.PeTTa.CoreExecution
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.Program
+public import Mettapedia.Languages.HOLLight.Rules
+public import Mettapedia.Languages.MeTTa.PeTTa.CoreExecution
 
 /-!
 # Ordered premise occurrences computed by the authored MeTTa program
@@ -10,6 +12,9 @@ existing evaluation relation. It covers every primitive inference kind and
 arbitrary captured proof keys. It proves the receipt component, not the
 logical correctness of the whole MeTTa checker.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

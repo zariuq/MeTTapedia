@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingFunctor
-import Mettapedia.OSLF.Syntax.SecondOrderEquationContext
-import Mettapedia.OSLF.Syntax.ContextualMetavariableAssignment
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingFunctor
+public import Mettapedia.OSLF.Syntax.SecondOrderEquationContext
+public import Mettapedia.OSLF.Syntax.ContextualMetavariableAssignment
 
 /-!
 # Satisfaction of authored equation presentations
@@ -8,6 +10,8 @@ import Mettapedia.OSLF.Syntax.ContextualMetavariableAssignment
 The model contract is stated independently of quotient soundness and
 interpretation functors.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Machines.TIsa.X86Stack
-import Mettapedia.Machines.TIsa.X86Epilogue
-import Mettapedia.Machines.TIsa.X86FuelPrefix
-import Mettapedia.Machines.TIsa.X86CodePlacement
+module
+
+public import Mettapedia.Machines.TIsa.X86Stack
+public import Mettapedia.Machines.TIsa.X86Epilogue
+public import Mettapedia.Machines.TIsa.X86FuelPrefix
+public import Mettapedia.Machines.TIsa.X86CodePlacement
 
 /-!
 # The public native prologue establishes saved-stack provenance
@@ -16,6 +18,9 @@ The saved-word and return-address proofs construct the existing epilogue's
 stack facts. Body/control composition, complete ABI calls, source admission
 and full native compiler refinement remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -363,15 +368,15 @@ theorem any_run_refines (other : OtherOpcodeHandlers) (vector : VectorOpcodeHand
   exact finished_result state input
 
 namespace Controls
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def visible : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
-private def controls : Vector (BitVec 64) 17 := Vector.replicate 17 (0#64)
-private def saved (index : Fin 5) : Word :=
+def visible : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
+def controls : Vector (BitVec 64) 17 := Vector.replicate 17 (0#64)
+def saved (index : Fin 5) : Word :=
   #[7#64, 99#64, 42#64, 0x0123456789abcdef#64, 0xfedcba9876543210#64][index.val]'(by exact index.isLt)
-private def cells : List (Nat × BitVec 8) :=
+def cells : List (Nat × BitVec 8) :=
   (List.range 9).map (fun index => (4096 + index, BitVec.ofNat 8 ((expected[index]?).getD 0))) ++
   (List.range 10).map (fun index => (4105 + index, BitVec.ofNat 8 ((X86Epilogue.expected[index]?).getD 0))) ++
   (List.range 48).map (fun index => (8192 + index, if index < 40 then (0#8) else
@@ -383,7 +388,7 @@ private theorem distinct : cells.Pairwise (fun left right => (left.1 == right.1)
     decide
   simpa only [List.nodup_iff_pairwise_ne, List.pairwise_map, beq_eq_false_iff_ne] using keys
 
-private def before : State :=
+def before : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl

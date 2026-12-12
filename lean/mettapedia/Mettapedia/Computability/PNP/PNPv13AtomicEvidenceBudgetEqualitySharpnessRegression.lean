@@ -1,8 +1,12 @@
-import Mettapedia.Computability.PNP.PNPv13AtomicEvidenceBudgetEqualitySharpness
+module
+
+public import Mettapedia.Computability.PNP.PNPv13AtomicEvidenceBudgetEqualitySharpness
 
 /-!
 # Regression checks for the PNP v13 atomic evidence budget equality sharpness
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PNPv13AtomicEvidenceBudgetEqualitySharpnessRegression
 

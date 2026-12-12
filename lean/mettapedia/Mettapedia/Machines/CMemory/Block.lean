@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.SeparationProduct
+module
+
+public import Mettapedia.GSLT.Logic.SeparationProduct
 
 /-!
 # Block memory as a separation algebra
@@ -41,6 +43,8 @@ specification says "the old block is dead".
 * **Negative.**  Two whole permissions on one cell are never separate
   (`Controls.whole_not_separate_whole`); neither are two headers of one block.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

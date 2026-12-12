@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.Scheduling
+module
+
+public import Mettapedia.Machines.Cursor.Scheduling
 
 /-!
 # State-dependent budgets for retained cursor execution
@@ -22,6 +24,8 @@ An opaque provider transition has no internal scheduling points here. Progress
 requires enough cumulative budget; it does not follow merely from having a
 policy. No search optimality or physical-time fairness claim is made.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

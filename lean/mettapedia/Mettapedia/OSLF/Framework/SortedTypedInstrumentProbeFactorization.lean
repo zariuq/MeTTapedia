@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.SortedTypedInstrumentProbeSupport
-import Mettapedia.OSLF.Syntax.SortedCommutativeSingletonContexts
-import Mettapedia.OSLF.Syntax.SortedCommutativeConstructorReadout
+module
+
+public import Mettapedia.OSLF.Framework.SortedTypedInstrumentProbeSupport
+public import Mettapedia.OSLF.Syntax.SortedCommutativeSingletonContexts
+public import Mettapedia.OSLF.Syntax.SortedCommutativeConstructorReadout
 
 /-!
 # Whole-body factorization of heterogeneous fresh probe contexts
@@ -11,6 +13,8 @@ reach a probe assay only by the identity or its complete body frame. Actual
 AC1 units are stripped by generated context equations; the factorization
 retains the whole inner context, every sibling and the typed body equation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -26,7 +30,7 @@ universe u v
 variable {source : Mettapedia.OSLF.SortedConstructors.Signature.{u,v}}
   {Parallel : source.Srt → Prop}
 
-private def headConstructor {sort : Srt source Parallel}
+def headConstructor {sort : Srt source Parallel}
     (head : Head (signature := signature source Parallel) (Parallel := NativeParallel) sort) :
     Constructor source Parallel :=
   match head with

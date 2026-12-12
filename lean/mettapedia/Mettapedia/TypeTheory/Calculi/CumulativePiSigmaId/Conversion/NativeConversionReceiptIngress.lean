@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeParallelReceiptPaths
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeConversionPaths
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeParallelReceiptPaths
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeConversionPaths
 
 /-!
 # Checked authored conversion enters native parallel paths
@@ -11,6 +13,9 @@ certificates. The resulting graph prefunctor maps the existing checked
 symmetric path, preserving its selected edges and orientations. Joining that
 path computes two directed continuations, without searching for conversion.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -58,7 +63,7 @@ def rootReceipt {n : Nat} (code : NativeRelatorRootConversionCode.Code n)
         (Receipt.reflexive h) (Receipt.reflexive k) (Receipt.reflexive t) (Receipt.reflexive u)
         (Receipt.reflexive he) (Receipt.reflexive te)
 
-private def mapReceipt {n m : Nat}
+def mapReceipt {n m : Nat}
     (wrap : Tower.Tm n → Tower.Tm m)
     (preserves : {a b : Tower.Tm n} → Receipt a b → Receipt (wrap a) (wrap b))
     (endpoints : Option (Tower.Tm n × Tower.Tm n))

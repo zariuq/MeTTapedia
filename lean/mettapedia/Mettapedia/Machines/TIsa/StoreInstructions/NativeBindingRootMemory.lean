@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingStep
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeLiveRootEntry
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingStep
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeLiveRootEntry
 
 /-!
 # Regions retained across the native binding continuation
@@ -9,6 +11,9 @@ term record and any occurrence that owns it. The root pass
 writes only that vector. The graph, agenda and trail phases
 leave the vector and its descriptor alone.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1200000

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryUniversal
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionCoherent
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryUniversal
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionCoherent
 
 /-!
 # Native base extension of the category-model universal comparison
@@ -9,6 +11,8 @@ primitive readings suffice: the added native comparison arrows are forced
 by their inverse equations. The seven target diagrams and the unique whole
 comparison are earned without a target realization or category-law field.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

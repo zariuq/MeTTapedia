@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.GodelMachine.Basic
-import Mettapedia.UniversalAI.Omega.Basic
+module
+
+public import Mettapedia.UniversalAI.GodelMachine.Basic
+public import Mettapedia.UniversalAI.Omega.Basic
 
 /-!
 # Exact Gödel-machine improvement bridge for Omega
@@ -15,6 +17,8 @@ Gödel encoding, diagonalization theorem, or complete self-description.  Those
 stronger claims require a syntactic formal system and its own representation
 theorems.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.Omega.GodelMachineBridge
 

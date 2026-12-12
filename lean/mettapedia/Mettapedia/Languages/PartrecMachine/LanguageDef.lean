@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.Framework.RuleRestriction
-import Mettapedia.GSLT.LanguageDef.SchemaTyping
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
-import Mathlib.Computability.TuringMachine.Config
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.Framework.RuleRestriction
+public import Mettapedia.GSLT.LanguageDef.SchemaTyping
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+public import Mathlib.Computability.TuringMachine.Config
 
 /-!
 # The partial-recursive machine as a language definition
@@ -33,6 +35,9 @@ context.  The reference controls pin one case's behaviour against the engine.
 That reduction agrees with Mathlib's machine on every configuration is the
 subject of the adequacy module, not of this one.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

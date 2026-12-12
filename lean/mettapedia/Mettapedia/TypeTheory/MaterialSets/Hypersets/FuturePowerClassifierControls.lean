@@ -1,5 +1,18 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerClassifier
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualPowerFamiliesControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerClassifier
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualPowerFamiliesControls
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerClassifier
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualPowerFamiliesControls
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Infinite, varying parameter controls for the contextual power classifier
@@ -34,15 +47,15 @@ abbrev parameters := free (E := actualContext.base.Elements)
 def initialParameter : parameters.obj initialPoint := seed initialPoint
 
 def historyPredicate (label : Nat) : StablePredicate (product parameters domain.family) where
-  holds point := ∃ rest, point.2.1.2.val.unop.unop.val = label :: rest
+  holds point := ∃ rest, point.2.1.2.hom.unop.unop.val = label :: rest
   closed {first second} step available := by
     obtain ⟨rest, starts⟩ := available
     have parameterEq : parameters.map step.1 first.2.1 = second.2.1 := congrArg Prod.fst step.2
     have triangle := congrArg
-      (fun receipt : parameters.obj second.1 => receipt.2.val.unop.unop.val) parameterEq
-    change first.2.1.2.val.unop.unop.val ++ step.1.val.unop.unop.val =
-      second.2.1.2.val.unop.unop.val at triangle
-    refine ⟨rest ++ step.1.val.unop.unop.val, ?_⟩
+      (fun receipt : parameters.obj second.1 => receipt.2.hom.unop.unop.val) parameterEq
+    change first.2.1.2.hom.unop.unop.val ++ step.1.hom.unop.unop.val =
+      second.2.1.2.hom.unop.unop.val at triangle
+    refine ⟨rest ++ step.1.hom.unop.unop.val, ?_⟩
     rw [← triangle, starts]
     rfl
 
@@ -55,8 +68,8 @@ theorem initial_history_predicate (label : Nat) :
     (historyClassifier label).app initialPoint initialParameter = startsWith label := by
   apply Predicate.ext
   intro argument
-  change (∃ rest, (𝟙 initialPoint ≫ argument.1.2).val.unop.unop.val = label :: rest) ↔
-    ∃ rest, argument.1.2.val.unop.unop.val = label :: rest
+  change (∃ rest, (𝟙 initialPoint ≫ argument.1.2).hom.unop.unop.val = label :: rest) ↔
+    ∃ rest, argument.1.2.hom.unop.unop.val = label :: rest
   rw [Category.id_comp]
 
 theorem initial_future_truth (label other : Nat) :
@@ -91,7 +104,7 @@ def laterParameter (label : Nat) : parameters.obj (nextPoint 0) :=
 
 theorem laterParameter_injective : Function.Injective laterParameter := by
   intro first second same
-  have paths := congrArg (fun receipt : parameters.obj (nextPoint 0) => receipt.2.val.unop.unop.val) same
+  have paths := congrArg (fun receipt : parameters.obj (nextPoint 0) => receipt.2.hom.unop.unop.val) same
   change [first] = [second] at paths
   exact List.singleton_injective paths
 
@@ -106,8 +119,8 @@ theorem parameter_restriction_not_surjective (label : Nat) :
   change receipt.1 = nextPoint label at generators
   have generatorLength := congrArg (fun point : actualContext.base.Elements => point.1.unop.unop.length) generators
   change receipt.1.1.unop.unop.length = 1 at generatorLength
-  have bound := receipt.2.val.unop.unop.property
-  change receipt.1.1.unop.unop.length + receipt.2.val.unop.unop.val.length = 0 at bound
+  have bound := receipt.2.hom.unop.unop.property
+  change receipt.1.1.unop.unop.length + receipt.2.hom.unop.unop.val.length = 0 at bound
   omega
 
 def materialHistory (label : Nat) : HSet :=
@@ -188,3 +201,5 @@ theorem actual_domain_varies :
         (positiveSection.val (observedPoint model worldCoding newRaw)) := section_values_differ
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerClassifierControls
+
+end

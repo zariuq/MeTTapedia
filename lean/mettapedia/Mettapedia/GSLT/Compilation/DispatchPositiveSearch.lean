@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.DispatchSourceResolution
-import Mettapedia.GSLT.Control.ApproximatingSearch
+module
+
+public import Mettapedia.GSLT.Compilation.DispatchSourceResolution
+public import Mettapedia.GSLT.Control.ApproximatingSearch
 
 /-! # Fair positive search through authored guard and trial rules
 
@@ -8,6 +10,9 @@ service grow with the query budget. Replies are combined along the declared
 arm order. Each answer has a finite witness even if another execution of the
 same guard, or an earlier private trial, can continue forever.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchPositiveSearch
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)

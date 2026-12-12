@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.HOLKernelTermReadbackCoherence
-import Mettapedia.Languages.MM0.HOLKernelSetOperationReadback
-import Mettapedia.Languages.MM0.HOLKernelSetOperationSyntax
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelTermReadbackCoherence
+public import Mettapedia.Languages.MM0.HOLKernelSetOperationReadback
+public import Mettapedia.Languages.MM0.HOLKernelSetOperationSyntax
 
 /-!
 # Exact source reconstruction for the common MM0 HOL representation
@@ -10,6 +12,8 @@ native-spine decoder. Name-bank bounds and distinct constructor references
 state the representation conditions explicitly. No theorem-table acceptance
 or source proof is an input to the decoder.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.MM0.HOLKernelSetOperationReadback

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CheckedBytePlans
+module
+
+public import Mettapedia.GSLT.LanguageDef.CheckedBytePlans
 
 /-!
 # Control-flow safety of byte-buffer permission plans
@@ -8,6 +10,8 @@ Admission covers all such executions, not one sampled path or a loop-unroll
 bound. Native calls are interpreted by their declared permission transitions.
 This does not claim that arbitrary native implementations meet those contracts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

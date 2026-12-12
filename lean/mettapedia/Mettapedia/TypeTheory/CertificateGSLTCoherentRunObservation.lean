@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.CertificateGSLTFiniteSearchAcceleration
-import Mettapedia.Coalgebra.CoherentPrefixTower
+module
+
+public import Mettapedia.TypeTheory.CertificateGSLTFiniteSearchAcceleration
+public import Mettapedia.Coalgebra.CoherentPrefixTower
 
 /-!
 # Coherent open-ended observations of scheduled certificate search
@@ -28,6 +30,9 @@ the resumption equation for a one-step system.
 No completeness, Horn, first-order, higher-order, or termination assumption
 is made.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Logic
 set_option autoImplicit false

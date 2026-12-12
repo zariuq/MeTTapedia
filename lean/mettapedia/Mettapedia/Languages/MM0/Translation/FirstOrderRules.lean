@@ -1,9 +1,11 @@
-import Mettapedia.Languages.MM0.Translation.FirstOrderConversion
-import Mettapedia.GSLT.LanguageDef.SortedFirstOrderAdmission
-import Mettapedia.GSLT.LanguageDef.DefinitionalAdmission
-import Mettapedia.Languages.MM0.Kernel.TheoryAdmission
-import Mettapedia.Languages.MM0.Kernel.ProofChecking
-import Mettapedia.Data.List.FiniteLookup
+module
+
+public import Mettapedia.Languages.MM0.Translation.FirstOrderConversion
+public import Mettapedia.GSLT.LanguageDef.SortedFirstOrderAdmission
+public import Mettapedia.GSLT.LanguageDef.DefinitionalAdmission
+public import Mettapedia.Languages.MM0.Kernel.TheoryAdmission
+public import Mettapedia.Languages.MM0.Kernel.ProofChecking
+public import Mettapedia.Data.List.FiniteLookup
 
 /-!
 # Compiling many-sorted inference rules to MM0 axioms
@@ -24,6 +26,9 @@ certificate checker. A language without equations is the case with no
 definitions, where conversion steps change nothing:
 `derivability_iff_of_equationFree`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,9 @@
-import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex.ConfidenceCoordinates
+module
+
+public import Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex.ConfidenceCoordinates
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PLNTruthTheoryIndex
 

@@ -1,11 +1,13 @@
-import Mathlib.Algebra.Polynomial.Basic
-import Mathlib.Algebra.Polynomial.Eval.Defs
-import Mathlib.Computability.Encoding
-import Mathlib.Data.Nat.Size
-import Mathlib.Data.Num.Lemmas
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mettapedia.GSLT.LanguageDef.KernelAuthority
+module
+
+public import Mathlib.Algebra.Polynomial.Basic
+public import Mathlib.Algebra.Polynomial.Eval.Defs
+public import Mathlib.Computability.Encoding
+public import Mathlib.Data.Nat.Size
+public import Mathlib.Data.Num.Lemmas
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mettapedia.GSLT.LanguageDef.KernelAuthority
 
 /-!
 # Proof systems, simulations and elaboration
@@ -39,6 +41,8 @@ a polynomial declared translation-time account. The converse fails because a
 translation would have to write certificates exponentially longer than its input. A checker with empty certificates computes the witness, and
 elaborates into the binary checker.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

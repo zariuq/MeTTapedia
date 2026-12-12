@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardSourceDerivedStructuredCLifecycle
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardSourceDerivedStructuredCInputs
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardSourceDerivedStructuredCResults
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardSourceDerivedStructuredCLifecycle
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardSourceDerivedStructuredCInputs
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardSourceDerivedStructuredCResults
+
+@[expose] public section
 
 /-!
 # Complete qualification of source-derived call-guard bodies
@@ -108,3 +112,5 @@ example :
 #print axioms sourceDerivedBodies?_avoid_broad_hooks
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardSourceDerivedStructuredC
+
+end

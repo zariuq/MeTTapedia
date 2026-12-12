@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ZFSetModel
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.DependentProduct
-import Mathlib.Logic.Equiv.Basic
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ZFSetModel
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.DependentProduct
+public import Mathlib.Logic.Equiv.Basic
 
 /-!
 # Dependent families over the well-founded inclusion
@@ -16,6 +18,8 @@ quotient.  They do not erase graph edges or provenance.  No presentation or
 choice of a graph is used.  The ambient carriers and their member fibres are in
 `Type (u + 1)`; families may take values in any `Sort v`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.FiniteServiceReplies
+module
+
+public import Mettapedia.GSLT.Compilation.FiniteServiceReplies
 
 /-! # Replacing a service call by its small steps
 
@@ -7,6 +9,9 @@ reply advances to its own continuation. Matching every outgoing edge at
 these intermediate states suffices to realize and reflect finite success and
 universal eventual publication, including a service that can run forever.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.ServiceContinuation
 open InevitableObservation (Inevitable)

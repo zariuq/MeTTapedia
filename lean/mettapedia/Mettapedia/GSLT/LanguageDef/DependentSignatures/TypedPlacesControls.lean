@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.PlaceMatching
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.IdentityConversionBoundary
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.PlaceMatching
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.IdentityConversionBoundary
 
 /-! # A changing index in an intensional identity family
 
@@ -9,6 +11,9 @@ source to a. The constant-result placement under a lambda is valid. In
 the one-hole context refl(−), its contractum cannot retain the source's
 indexed identity type. The separation uses Church--Rosser.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.DependentSignatures.TypedPlacesControls
@@ -76,7 +81,7 @@ abbrev rhs : Tower.Tm 3 := .var 0
 the left side. It does not add a conversion rule to the type theory. -/
 def chooseArgument : Schema Tower.Head := ⟨3,pointsContext,lhs,rhs,indexType,indexType⟩
 
-private theorem typed_index : Judgment Tower.rules pointsContext indexType (.head (.sort level)) :=
+theorem typed_index : Judgment Tower.rules pointsContext indexType (.head (.sort level)) :=
   ⟨points_context_formed,.var 2⟩
 
 private theorem typed_left : Judgment Tower.rules pointsContext lhs indexType := by
@@ -118,7 +123,7 @@ def underBinder : TypedPlace Tower.rules ambient where
   single := rfl
   judgment := ⟨.snoc points_context_formed typed_index.typing (.sort level),.var 0⟩
 
-private def bindersOnly (k : Nat) (Γ : Tower.Ctx k) (p : TypedPlace Tower.rules Γ) := p.scope = k+1 ∧ p.body = .var 0
+def bindersOnly (k : Nat) (Γ : Tower.Ctx k) (p : TypedPlace Tower.rules Γ) := p.scope = k+1 ∧ p.body = .var 0
 
 theorem placed_under_binder :
     Placed Tower.rules ∅ {chooseArgument} bindersOnly ambient

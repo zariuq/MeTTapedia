@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Calculator.Section
-import Mettapedia.GSLT.LanguageDef.EffectiveSection
-import Mettapedia.OSLF.MeTTaIL.UnaryNumeralCode
+module
+
+public import Mettapedia.Languages.Calculator.Section
+public import Mettapedia.GSLT.LanguageDef.EffectiveSection
+public import Mettapedia.OSLF.MeTTaIL.UnaryNumeralCode
 
 /-!
 # The calculator's normal form is effective
@@ -15,6 +17,9 @@ and the normal-form section of the calculator is effective.
 The calculator has no interaction, so this is effectiveness of a section on
 the closed terms of a sort, not of the section of an iGSLT.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

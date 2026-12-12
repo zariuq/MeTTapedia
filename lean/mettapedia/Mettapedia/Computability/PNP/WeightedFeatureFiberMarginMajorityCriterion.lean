@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.WeightedFeatureFiberMarginMajoritySums
+module
+
+public import Mettapedia.Computability.PNP.WeightedFeatureFiberMarginMajoritySums
 
 /-!
 # Weighted feature-fiber margin: majority criterion
 
 Majority-classifier optimality and exact equivalence between positive visible margin and fiber imbalance.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

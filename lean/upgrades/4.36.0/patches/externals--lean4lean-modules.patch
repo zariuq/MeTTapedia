@@ -1,0 +1,122 @@
+--- a/Lean4Lean/Std/Basic.lean
++++ b/Lean4Lean/Std/Basic.lean
+@@ -1,8 +1,12 @@
+-import Batteries.CodeAction
+-import Batteries.Data.Array.Lemmas
+-import Batteries.Data.HashMap.Basic
+-import Batteries.Data.UnionFind.Basic
+-import Batteries.Tactic.SeqFocus
++module
++
++public import Batteries.CodeAction
++public import Batteries.Data.Array.Lemmas
++public import Batteries.Data.HashMap.Basic
++public import Batteries.Data.UnionFind.Basic
++public import Batteries.Tactic.SeqFocus
++
++@[expose] public section
+ 
+ open Std
+ 
+--- a/Lean4Lean/Std/VariableBang.lean
++++ b/Lean4Lean/Std/VariableBang.lean
+@@ -1,4 +1,8 @@
+-import Lean
++module
++
++public import Lean
++
++@[expose] public section
+ 
+ macro "variable!" args:(ppSpace colGt bracketedBinder)+ " in"
+     cmd:ppDedent(command) : command => do
+--- a/Lean4Lean/Theory/VLevel.lean
++++ b/Lean4Lean/Theory/VLevel.lean
+@@ -1,4 +1,9 @@
+-import Lean4Lean.Std.Basic
++module
++
++import all Lean.Level
++public import Lean4Lean.Std.Basic
++
++@[expose] public section
+ 
+ namespace Lean4Lean
+ open Lean4Lean
+--- a/Lean4Lean/Theory/VExpr.lean
++++ b/Lean4Lean/Theory/VExpr.lean
+@@ -1,5 +1,10 @@
+-import Lean
+-import Lean4Lean.Theory.VLevel
++module
++
++meta import Batteries.Tactic.Alias
++public import Lean
++public import Lean4Lean.Theory.VLevel
++
++@[expose] public section
+ 
+ namespace Lean4Lean
+ open Lean4Lean
+--- a/Lean4Lean/Theory/VEnv.lean
++++ b/Lean4Lean/Theory/VEnv.lean
+@@ -1,4 +1,8 @@
+-import Lean4Lean.Theory.VExpr
++module
++
++public import Lean4Lean.Theory.VExpr
++
++@[expose] public section
+ 
+ namespace Lean4Lean
+ 
+--- a/Lean4Lean/Theory/VDecl.lean
++++ b/Lean4Lean/Theory/VDecl.lean
+@@ -1,4 +1,8 @@
+-import Lean4Lean.Theory.VEnv
++module
++
++public import Lean4Lean.Theory.VEnv
++
++@[expose] public section
+ 
+ namespace Lean4Lean
+ 
+--- a/Lean4Lean/Theory/Typing/Basic.lean
++++ b/Lean4Lean/Theory/Typing/Basic.lean
+@@ -1,4 +1,8 @@
+-import Lean4Lean.Theory.VEnv
++module
++
++public import Lean4Lean.Theory.VEnv
++
++@[expose] public section
+ 
+ namespace Lean4Lean
+ open Lean4Lean
+--- a/Lean4Lean/Theory/Typing/Lemmas.lean
++++ b/Lean4Lean/Theory/Typing/Lemmas.lean
+@@ -1,5 +1,9 @@
+-import Lean4Lean.Theory.Typing.Basic
+-import Lean4Lean.Std.VariableBang
++module
++
++public import Lean4Lean.Theory.Typing.Basic
++public import Lean4Lean.Std.VariableBang
++
++@[expose] public section
+ 
+ namespace Lean4Lean
+ 
+--- a/Lean4Lean/Theory/Typing/Strong.lean
++++ b/Lean4Lean/Theory/Typing/Strong.lean
+@@ -1,4 +1,8 @@
+-import Lean4Lean.Theory.Typing.Lemmas
++module
++
++public import Lean4Lean.Theory.Typing.Lemmas
++
++@[expose] public section
+ 
+ namespace Lean4Lean
+ open Lean4Lean

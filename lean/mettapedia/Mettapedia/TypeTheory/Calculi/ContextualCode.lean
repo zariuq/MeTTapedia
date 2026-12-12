@@ -1,13 +1,15 @@
-import Mettapedia.Tools.AuditStandardAxioms
-import Mettapedia.TypeTheory.Calculi.ContextualCode.Syntax
-import Mettapedia.TypeTheory.Calculi.ContextualCode.Reduction
-import Mettapedia.TypeTheory.Calculi.ContextualCode.Confluence
-import Mettapedia.TypeTheory.Calculi.ContextualCode.Embedding
-import Mettapedia.TypeTheory.Calculi.ContextualCode.Matching
-import Mettapedia.TypeTheory.Calculi.ContextualCode.Controls
-import Mettapedia.TypeTheory.Calculi.ContextualCode.Surface
-import Mettapedia.TypeTheory.Calculi.ContextualCode.Destructuring
-import Mettapedia.TypeTheory.Calculi.ContextualCode.Freshness
+module
+
+public import Mettapedia.Tools.AuditStandardAxioms
+public import Mettapedia.TypeTheory.Calculi.ContextualCode.Syntax
+public import Mettapedia.TypeTheory.Calculi.ContextualCode.Reduction
+public import Mettapedia.TypeTheory.Calculi.ContextualCode.Confluence
+public import Mettapedia.TypeTheory.Calculi.ContextualCode.Embedding
+public import Mettapedia.TypeTheory.Calculi.ContextualCode.Matching
+public import Mettapedia.TypeTheory.Calculi.ContextualCode.Controls
+public import Mettapedia.TypeTheory.Calculi.ContextualCode.Surface
+public import Mettapedia.TypeTheory.Calculi.ContextualCode.Destructuring
+public import Mettapedia.TypeTheory.Calculi.ContextualCode.Freshness
 
 /-!
 # Contextual code
@@ -42,6 +44,8 @@ inside code are rigid for matching.
   binder apart.
 * `no_self_code`: no program reaches its own name.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.ContextualCode
 

@@ -1,4 +1,7 @@
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Tactic
 
 /-!
 # An operation-paced clock for retained resource roots
@@ -22,6 +25,8 @@ protected by those roots. Mixed syntax copying needs its own work account.
 The negative controls show why neither follows from the root clock alone.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.ResourceCollectionClock
@@ -33,7 +38,8 @@ def threshold (floor survivors : Nat) : Nat := max floor (2 * survivors)
 structure Clock where
   resources : Nat
   nextAt : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ResourceCollectionClock.Clock
 
 def afterCollection (floor survivors : Nat) : Clock :=
   ⟨survivors, threshold floor survivors⟩
@@ -138,7 +144,8 @@ theorem prepoll_bound (floor bound initial burst : Nat) (positive : 0 < floor)
 inductive DeclineScale where
   | twice
   | fourfold
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.ResourceCollectionClock.DeclineScale
 
 def DeclineScale.factor : DeclineScale → Nat
   | .twice => 2

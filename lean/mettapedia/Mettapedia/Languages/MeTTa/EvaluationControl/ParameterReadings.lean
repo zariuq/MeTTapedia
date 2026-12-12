@@ -1,3 +1,5 @@
+module
+
 /-!
 # Declared parameter types: which arguments are held, which run, and what a check sees
 
@@ -58,6 +60,8 @@ pattern's variables are those of the row or request it is written in, so nested 
 distinct names. A row added by `add-atom` is stored as written with its data and value roles
 dropped; a need cell inside it is not forced (the examples add only closed rows).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

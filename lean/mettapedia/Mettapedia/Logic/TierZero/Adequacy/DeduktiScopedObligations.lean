@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.Dedukti.TypePreservation
-import Mettapedia.GSLT.Dedukti.OrthogonalCheck
+module
+
+public import Mettapedia.GSLT.Dedukti.TypePreservation
+public import Mettapedia.GSLT.Dedukti.OrthogonalCheck
 
 /-! Scoped equations for admissibility of a Dedukti rewrite. A hypothesis
 extracted from a pattern holds at each typable instance, including instances
 in open contexts. It may affect the type of the RHS while checking this rule.
 The results concern the independent λΠ-modulo judgment. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

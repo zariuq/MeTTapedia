@@ -1,8 +1,13 @@
-import Mettapedia.Languages.MeTTa.HE.CheckedTypeChoices
+module
+
+public import Mettapedia.Languages.MeTTa.HE.CheckedTypeChoices
 
 /-! Replay exact outcomes of a finite typed batch without exhausting
 the other raw binding records. A request to reject a type still needs
 a negative certificate; a depth limit never turns into an error. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

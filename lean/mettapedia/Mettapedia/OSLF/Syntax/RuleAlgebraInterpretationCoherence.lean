@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.LambdaRuleDerivationPolynomial
-import Mettapedia.OSLF.Syntax.IndexedRuleAlgebraMorphisms
-import Mettapedia.OSLF.Syntax.IndexedRuleAlgebraCategory
-import Mathlib.CategoryTheory.Limits.Shapes.Terminal
+module
+
+public import Mettapedia.OSLF.Syntax.LambdaRuleDerivationPolynomial
+public import Mettapedia.OSLF.Syntax.IndexedRuleAlgebraMorphisms
+public import Mettapedia.OSLF.Syntax.IndexedRuleAlgebraCategory
+public import Mathlib.CategoryTheory.Limits.Shapes.Terminal
 
 /-!
 # Morphisms and coherence for proof-relevant rule interpretations
@@ -16,6 +18,8 @@ of firings. It covers a root beta step and a step under a binder. Counting
 deliberately forgets rule names; the full history algebra remains available
 to consumers that require those observations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.JudgmentCode
-import Mettapedia.Logic.DerivationGraph
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.JudgmentCode
+public import Mettapedia.Logic.DerivationGraph
 
 /-!
 # Replay of annotated typing, equality and subtyping derivations
@@ -9,6 +11,8 @@ annotated judgment. Complete derivations keep the original premise lists,
 including declared-root obligations. The source judgment does not require
 context formation at every rule; formation remains a separate checked input.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

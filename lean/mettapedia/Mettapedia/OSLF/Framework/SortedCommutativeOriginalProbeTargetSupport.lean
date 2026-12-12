@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeOriginalProbeExclusion
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeOriginalProbeExclusion
 
 /-!
 # Every original probe successor retains the complete assay support
@@ -8,6 +10,8 @@ The actual firing square and complete output equation therefore preserve
 the whole input-plus-label support in the result. This holds even for
 source unit rules, without assuming IPO exclusion or unique get results.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

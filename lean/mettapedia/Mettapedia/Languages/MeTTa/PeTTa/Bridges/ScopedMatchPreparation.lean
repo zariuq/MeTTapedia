@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedInsertionSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedInsertionSource
 
 /-!
 # Authored match preparation in a retained frame
@@ -7,6 +9,9 @@ The canonical handle operand is evaluated once into a fresh slot. Pattern
 and body remain raw syntax. The resulting equation is retained by every
 captured child; it is not erased when later query frames are assembled.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

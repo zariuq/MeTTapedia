@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Systems
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Systems
 
 /-!
 # Reduction-closed barbed congruence on the step of a program
@@ -35,8 +37,12 @@ chosen, see `Systems`).
   congruence is contained in it.
 * **Replacing part of a program** (`replace_congruent`): when every admitted firing of `P₁` is answered
   at the same state by an admitted firing of `P₂` with a congruent result, and conversely, then
-  `P₁ ∪ Q` and `P₂ ∪ Q` are congruent at every state, for every `Q`.
+  `P₁ + Q` and `P₂ + Q` are congruent at every state, for every `Q`.
+* **Multiplicities are not seen** (`SameRules.congruent`, `congruent_of_support`): systems whose
+  programs have one support, at one state, are congruent.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -162,7 +168,7 @@ theorem congruent_equivalence : Equivalence (Congruent X O E obs) :=
 /-- **Adding rules.** -/
 theorem Congruent.addRules {S T : System Tm O} (related : Congruent X O E obs S T)
     (added : Program Tm) :
-    Congruent X O E obs ⟨S.program ∪ added, S.state⟩ ⟨T.program ∪ added, T.state⟩ := by
+    Congruent X O E obs ⟨S.program + added, S.state⟩ ⟨T.program + added, T.state⟩ := by
   obtain ⟨_, -, related'⟩ := candidate_congruent.context related (.rules added)
     (Basic.applies_of_ids_empty rfl S)
   exact related'
@@ -306,19 +312,6 @@ theorem congruent_of_upTo {R : System Tm O → System Tm O → Prop}
 
 /-! ### Replacing part of a program -/
 
-/-- A firing of one program, as a firing of another program that contains its rule. -/
-def reprogram {P P' : Program Tm} {a : Obj} (f : Firing O E P a) (member : f.rule ∈ P') :
-    Firing O E P' a :=
-  ⟨f.rule, member, f.ext, f.opening, f.selection, f.seen⟩
-
-theorem admits_reprogram {P P' : Program Tm} {s : State Tm O} (f : Firing O E P s.frame)
-    (member : f.rule ∈ P') : (reprogram f member).Admits X s ↔ f.Admits X s :=
-  Iff.rfl
-
-theorem result_reprogram {P P' : Program Tm} {s : State Tm O} (f : Firing O E P s.frame)
-    (member : f.rule ∈ P') : (reprogram f member).result X s = f.result X s :=
-  rfl
-
 variable (X O E obs) in
 /-- **One program answers another**: at every state, every admitted firing of `P₁` has an admitted
 firing of `P₂` whose result is congruent to its result, beside every program. -/
@@ -327,58 +320,105 @@ def Answers (P₁ P₂ : Program Tm) : Prop :=
     ∃ g : Firing O E P₂ s.frame, g.Admits X s ∧
       ∀ Q : Program Tm, Congruent X O E obs ⟨Q, f.result X s⟩ ⟨Q, g.result X s⟩
 
-/-- A firing of `P₁ ∪ Q` is answered by a firing of `P₂ ∪ Q`. -/
-theorem Answers.union {P₁ P₂ : Program Tm} (answers : Answers X O E obs P₁ P₂) (Q : Program Tm)
-    (s : State Tm O) (f : Firing O E (P₁ ∪ Q) s.frame) (admitted : f.Admits X s) :
-    ∃ g : Firing O E (P₂ ∪ Q) s.frame, g.Admits X s ∧
-      ∀ Q' : Program Tm, Congruent X O E obs ⟨Q', f.result X s⟩ ⟨Q', g.result X s⟩ := by
-  rcases (Set.mem_union _ _ _).mp f.member with inP | inQ
-  · obtain ⟨g, admittedG, related⟩ := answers s (reprogram f inP) admitted
-    exact ⟨reprogram g (Or.inl g.member), admittedG, related⟩
-  · exact ⟨reprogram f (Or.inr inQ), admitted, fun _ => Congruent.refl _⟩
+/-- **Beside a program**: if `P₁` answers `P₂`, then `P₁ + Q` answers `P₂ + Q`. A firing at a site of
+`P₁` is answered by `P₂`, and a firing at a site of `Q` answers itself. -/
+theorem Answers.add {P₁ P₂ : Program Tm} (answers : Answers X O E obs P₁ P₂) (Q : Program Tm) :
+    Answers X O E obs (P₁ + Q) (P₂ + Q) := by
+  rintro s ⟨rule, ⟨i | j, holds⟩, ext, opening, selection, seen⟩ admitted
+  · obtain ⟨g, admittedG, related⟩ :=
+      answers s (⟨rule, ⟨i, holds⟩, ext, opening, selection, seen⟩ : Firing O E P₁ s.frame) admitted
+    exact ⟨g.inl, admittedG, related⟩
+  · exact ⟨⟨rule, ⟨.inr j, holds⟩, ext, opening, selection, seen⟩, admitted, fun _ => Congruent.refl _⟩
 
-/-- **Replacing part of a program**: if `P₁` and `P₂` answer each other, then `P₁ ∪ Q` and `P₂ ∪ Q`
+/-- A program with programs added after it, one after another. -/
+def addAll (P : Program Tm) (added : List (Program Tm)) : Program Tm :=
+  added.foldl (· + ·) P
+
+theorem addAll_append (P : Program Tm) (added : List (Program Tm)) (A : Program Tm) :
+    addAll P (added ++ [A]) = addAll P added + A := by
+  simp [addAll, List.foldl_append]
+
+/-- If `P₁` answers `P₂`, then `P₁` with programs added answers `P₂` with the same programs added. -/
+theorem Answers.addAll {P₁ P₂ : Program Tm} (answers : Answers X O E obs P₁ P₂)
+    (added : List (Program Tm)) : Answers X O E obs (addAll P₁ added) (addAll P₂ added) := by
+  induction added using List.reverseRecOn with
+  | nil => exact answers
+  | append_singleton added A ih =>
+      rw [addAll_append, addAll_append]
+      exact ih.add A
+
+/-- **Replacing part of a program**: if `P₁` and `P₂` answer each other, then `P₁ + Q` and `P₂ + Q`
 are congruent at every state, for every `Q`. -/
 theorem replace_congruent {P₁ P₂ : Program Tm} (forward : Answers X O E obs P₁ P₂)
     (backward : Answers X O E obs P₂ P₁) (Q : Program Tm) (s : State Tm O) :
-    Congruent X O E obs ⟨P₁ ∪ Q, s⟩ ⟨P₂ ∪ Q, s⟩ := by
-  let R : System Tm O → System Tm O → Prop := fun S T => S.state = T.state ∧ ∃ Q : Program Tm,
-    (S.program = P₁ ∪ Q ∧ T.program = P₂ ∪ Q) ∨ (S.program = P₂ ∪ Q ∧ T.program = P₁ ∪ Q)
-  refine congruent_of_upTo (R := R) ?_ ?_ ?_ ?_ ⟨rfl, Q, .inl ⟨rfl, rfl⟩⟩
-  · rintro S T ⟨same, Q, orient⟩
-    refine ⟨same.symm, Q, ?_⟩
+    Congruent X O E obs ⟨P₁ + Q, s⟩ ⟨P₂ + Q, s⟩ := by
+  let R : System Tm O → System Tm O → Prop := fun S T => S.state = T.state ∧
+    ∃ added : List (Program Tm), (S.program = addAll P₁ added ∧ T.program = addAll P₂ added) ∨
+      (S.program = addAll P₂ added ∧ T.program = addAll P₁ added)
+  refine congruent_of_upTo (R := R) ?_ ?_ ?_ ?_ ⟨rfl, [Q], .inl ⟨rfl, rfl⟩⟩
+  · rintro S T ⟨same, added, orient⟩
+    refine ⟨same.symm, added, ?_⟩
     rcases orient with ⟨left, right⟩ | ⟨left, right⟩
     · exact .inr ⟨right, left⟩
     · exact .inl ⟨right, left⟩
   · rintro S T ⟨same, -⟩ β holds
     rw [← same]
     exact holds
-  · rintro ⟨SP, Ss⟩ ⟨TP, Ts⟩ ⟨same, Q, orient⟩ ⟨S'P, S's⟩ ⟨programSame, f, admitted, reached⟩
+  · rintro ⟨SP, Ss⟩ ⟨TP, Ts⟩ ⟨same, added, orient⟩ ⟨S'P, S's⟩ ⟨programSame, f, admitted, reached⟩
     simp only at same programSame
     subst same programSame
     have reached' : f.result X Ss = S's := reached
     subst reached'
     rcases orient with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · obtain ⟨g, admittedG, related⟩ := forward.union Q Ss f admitted
-      exact ⟨⟨P₂ ∪ Q, g.result X Ss⟩, reduces_of_admits g admittedG, ⟨P₁ ∪ Q, g.result X Ss⟩,
-        ⟨P₂ ∪ Q, g.result X Ss⟩, related (P₁ ∪ Q), ⟨rfl, Q, .inl ⟨rfl, rfl⟩⟩, Congruent.refl _⟩
-    · obtain ⟨g, admittedG, related⟩ := backward.union Q Ss f admitted
-      exact ⟨⟨P₁ ∪ Q, g.result X Ss⟩, reduces_of_admits g admittedG, ⟨P₂ ∪ Q, g.result X Ss⟩,
-        ⟨P₁ ∪ Q, g.result X Ss⟩, related (P₂ ∪ Q), ⟨rfl, Q, .inr ⟨rfl, rfl⟩⟩, Congruent.refl _⟩
-  · rintro ⟨SP, Ss⟩ ⟨TP, Ts⟩ ⟨same, Q, orient⟩ c applies
+    · obtain ⟨g, admittedG, related⟩ := forward.addAll added Ss f admitted
+      exact ⟨⟨addAll P₂ added, g.result X Ss⟩, reduces_of_admits g admittedG,
+        ⟨addAll P₁ added, g.result X Ss⟩, ⟨addAll P₂ added, g.result X Ss⟩, related (addAll P₁ added),
+        ⟨rfl, added, .inl ⟨rfl, rfl⟩⟩, Congruent.refl _⟩
+    · obtain ⟨g, admittedG, related⟩ := backward.addAll added Ss f admitted
+      exact ⟨⟨addAll P₁ added, g.result X Ss⟩, reduces_of_admits g admittedG,
+        ⟨addAll P₂ added, g.result X Ss⟩, ⟨addAll P₁ added, g.result X Ss⟩, related (addAll P₂ added),
+        ⟨rfl, added, .inr ⟨rfl, rfl⟩⟩, Congruent.refl _⟩
+  · rintro ⟨SP, Ss⟩ ⟨TP, Ts⟩ ⟨same, added, orient⟩ c applies
     simp only at same
     subst same
     refine ⟨1, by rw [Basic.rename_one]; exact applies, ?_⟩
     rw [Basic.rename_one]
     cases c with
-    | rows ids label => exact ⟨rfl, Q, orient⟩
-    | rules added =>
-        refine ⟨rfl, Q ∪ added, ?_⟩
+    | rows ids label => exact ⟨rfl, added, orient⟩
+    | rules more =>
+        refine ⟨rfl, added ++ [more], ?_⟩
         rcases orient with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-        · exact .inl ⟨Set.union_assoc _ _ _, Set.union_assoc _ _ _⟩
-        · exact .inr ⟨Set.union_assoc _ _ _, Set.union_assoc _ _ _⟩
-    | tell equations => exact ⟨rfl, Q, orient⟩
-    | extend extension => exact ⟨rfl, Q, orient⟩
+        · exact .inl ⟨(addAll_append _ _ _).symm, (addAll_append _ _ _).symm⟩
+        · exact .inr ⟨(addAll_append _ _ _).symm, (addAll_append _ _ _).symm⟩
+    | tell equations => exact ⟨rfl, added, orient⟩
+    | extend extension => exact ⟨rfl, added, orient⟩
+
+/-- **Systems with the same rules and state are congruent**: a step depends only on the rule it fires,
+so the congruence does not see how often a rule occurs. Answer counts are seen by counting
+(`RuleSyntax.AnswerCounts`), not by barbs. -/
+theorem SameRules.congruent {S T : System Tm O} (same : SameRules S T) : Congruent X O E obs S T := by
+  refine congruent_of_upTo (R := SameRules) SameRules.symm ?_ ?_ ?_ same
+  · intro S T same β holds
+    rw [← same.state]
+    exact holds
+  · rintro ⟨SP, Ss⟩ ⟨TP, Ts⟩ ⟨supports, states⟩ ⟨S'P, S's⟩ ⟨programSame, f, admitted, reached⟩
+    simp only at states supports programSame
+    subst Ts S'P
+    have reached' : f.result X Ss = S's := reached
+    subst reached'
+    have inT : f.rule ∈ TP.support := supports ▸ (f.member : f.rule ∈ SP.support)
+    obtain ⟨j, holds⟩ := inT
+    exact ⟨⟨TP, f.result X Ss⟩, reduces_of_admits (f.relocate ⟨j, holds⟩) admitted,
+      ⟨SP, f.result X Ss⟩, ⟨TP, f.result X Ss⟩, Congruent.refl _, ⟨supports, rfl⟩, Congruent.refl _⟩
+  · intro S T same c applies
+    refine ⟨1, by rw [Basic.rename_one]; exact same.applies applies, ?_⟩
+    rw [Basic.rename_one]
+    exact same.apply X c
+
+/-- **Programs with one support are congruent**, at every state. -/
+theorem congruent_of_support {P₁ P₂ : Program Tm} (same : P₁.support = P₂.support) (s : State Tm O) :
+    Congruent X O E obs ⟨P₁, s⟩ ⟨P₂, s⟩ :=
+  SameRules.congruent ⟨same, rfl⟩
 
 end Theory
 
@@ -399,7 +439,10 @@ end Theory
 #print axioms Congruent.moves
 #print axioms Congruent.of_barbs
 #print axioms congruent_of_upTo
-#print axioms Answers.union
+#print axioms Answers.add
+#print axioms Answers.addAll
+#print axioms SameRules.congruent
+#print axioms congruent_of_support
 #print axioms replace_congruent
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence

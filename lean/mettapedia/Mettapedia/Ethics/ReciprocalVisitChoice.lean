@@ -1,4 +1,6 @@
-import Mettapedia.Ethics.MeaningProfileChoices
+module
+
+public import Mettapedia.Ethics.MeaningProfileChoices
 
 /-! # One visit, two recipients, and an answer that belongs to the recipient
 
@@ -9,6 +11,9 @@ honor that person's answer. An inspection can reveal need. Only a reply
 from the person asked can authorize a visit. Declining, silence and an
 unasked question have distinct operational consequences.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Ethics.ReciprocalVisitChoice
 open ContingentChoice FoundationalMeaningChoicePoint

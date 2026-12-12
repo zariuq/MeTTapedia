@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.BindingSignature
+module
+
+public import Mettapedia.OSLF.Syntax.BindingSignature
 
 /-!
 # Metavariable assignments with an ambient context
@@ -9,6 +11,8 @@ Occurrences still use `Term (withMetas S M)` and its explicit argument spine.
 Instantiation substitutes the spine for the declared arguments and transports
 the ambient variables under each argument's declared binders.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveCredal
+module
+
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveCredal
 
 /-!
 # Finite-Window Realization for Projective Credal Systems
@@ -16,6 +18,8 @@ incompatible values of the same global coordinate cannot satisfy the joint
 local-coherence predicate for the two-window family, or cannot satisfy the
 carrier-realization predicate.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.ImpreciseProbability.ProjectiveCredal
 

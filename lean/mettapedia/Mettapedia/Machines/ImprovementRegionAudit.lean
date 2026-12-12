@@ -1,8 +1,12 @@
-import Mettapedia.Machines.ImprovementRegionControls
-import Mettapedia.Logic.KernelFoundationManifest
+module
+
+public import Mettapedia.Machines.ImprovementRegionControls
+public import Mettapedia.Logic.KernelFoundationManifest
 
 /-! Owner-module and primitive-axiom inventory for the keyed-improvement
 region. Native implementation and costs are separate qualification duties. -/
+
+@[expose] public section
 
 #print axioms Mettapedia.Machines.KeyedImprovement.row_improve_refines
 #print axioms Mettapedia.Machines.KeyedImprovement.Transactions.refresh_exact

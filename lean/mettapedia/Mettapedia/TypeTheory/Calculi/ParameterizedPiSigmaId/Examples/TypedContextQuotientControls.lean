@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTypedContextQuotient
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.TypedQuotientControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTypedContextQuotient
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.TypedQuotientControls
 
 /-!
 # The base category must use the same typed equations as its fibres
@@ -11,6 +13,9 @@ although its typed family action is identical. The typed substitution
 quotient identifies the actual arrows and retains their dependent fibre
 action.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

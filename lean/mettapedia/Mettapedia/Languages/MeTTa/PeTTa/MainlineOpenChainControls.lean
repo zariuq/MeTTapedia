@@ -1,9 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenChains
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineBoundMetatype
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenOutput
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenChains
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineBoundMetatype
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenOutput
 
 /-! Open guarded occurrences with genuinely shared variables, and a
 metatype request whose bound and fresh modes differ. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

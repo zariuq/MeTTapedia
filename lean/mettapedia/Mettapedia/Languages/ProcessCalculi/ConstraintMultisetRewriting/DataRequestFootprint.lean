@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RequestResolution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RequestResolution
 
 /-!
 # Data-only request soundness needs only its selected occurrences
@@ -10,6 +12,9 @@ only the irrelevant query snapshot is recomputed on the smaller world.
 This theorem concerns request recipes whose condition reads finite supplied
 data, not arbitrary absence/count or world-dependent guards.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

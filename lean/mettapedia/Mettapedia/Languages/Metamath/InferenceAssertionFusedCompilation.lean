@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.FirstOrderFrameCompilation
-import Mettapedia.Languages.Metamath.InferenceAssertionProjectionInvariants
+module
+
+public import Mettapedia.GSLT.LanguageDef.FirstOrderFrameCompilation
+public import Mettapedia.Languages.Metamath.InferenceAssertionProjectionInvariants
 
 /-!
 # Fused compilation of Metamath assertion substitution
@@ -21,6 +23,8 @@ A duplicate-key counterexample shows why the functionality premise is
 necessary: the relational source semantics may select either occurrence,
 whereas a deterministic compiler must select one.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceAssertionFusedCompilation
 
@@ -147,7 +151,7 @@ theorem instantiate_bodyTemplate_of_semantics
   induction semantics with
   | nil => rfl
   | const tail inductionHypothesis =>
-      simp [bodyTemplate, templateAtom, instantiate]
+      simp [bodyTemplate, templateAtom, instantiate, Option.bind_eq_some_iff]
       simpa only [bodyTemplate] using inductionHypothesis
   | @var variableName replacement sourceTail resultTail member tail
       inductionHypothesis =>
@@ -308,7 +312,7 @@ theorem runFusedEssentialMatches_iff
               simpa [runFusedEssentialMatches, EssentialMatches] using
                 inductionHypothesis actuals
           | essential label formula =>
-              simp [runFusedEssentialMatches, EssentialMatches,
+              simp [runFusedEssentialMatches, EssentialMatches, Option.bind_eq_some_iff,
                 fusedMatch_formula_iff unique formula actual,
                 inductionHypothesis actuals]
 
@@ -379,27 +383,33 @@ theorem projected_assertionApplicationSemantics_iff_fused
 
 namespace Examples
 
-private def emptyFrame : RuntimeFrame := ⟨#[], #[]⟩
+protected def emptyFrame : RuntimeFrame := ⟨#[], #[]⟩
+open Mettapedia.Languages.Metamath.InferenceAssertionFusedCompilation.Examples (emptyFrame)
 
-private def replacementA : ConstantHeadedFormula :=
+protected def replacementA : ConstantHeadedFormula :=
   ⟨"wff", [.const "A"]⟩
+open Mettapedia.Languages.Metamath.InferenceAssertionFusedCompilation.Examples (replacementA)
 
-private def essentialTemplate : ConstantHeadedFormula :=
+protected def essentialTemplate : ConstantHeadedFormula :=
   ⟨"|-", [.var "x"]⟩
+open Mettapedia.Languages.Metamath.InferenceAssertionFusedCompilation.Examples (essentialTemplate)
 
-private def resultA : ConstantHeadedFormula :=
+protected def resultA : ConstantHeadedFormula :=
   ⟨"|-", [.const "A"]⟩
+open Mettapedia.Languages.Metamath.InferenceAssertionFusedCompilation.Examples (resultA)
 
-private def assertion : AssertionView :=
+protected def assertion : AssertionView :=
   { label := "ax-fused"
     formula := essentialTemplate
     frame := emptyFrame
     hypotheses :=
       [.floating "wx" "wff" "x",
        .essential "hx" essentialTemplate] }
+open Mettapedia.Languages.Metamath.InferenceAssertionFusedCompilation.Examples (assertion)
 
-private def actuals : List ConstantHeadedFormula :=
+protected def actuals : List ConstantHeadedFormula :=
   [replacementA, resultA]
+open Mettapedia.Languages.Metamath.InferenceAssertionFusedCompilation.Examples (actuals)
 
 private def sourceSemantics :
     AssertionApplicationSemantics emptyFrame assertion actuals resultA := by
@@ -431,14 +441,17 @@ theorem fused_assertion_positive :
   (assertionApplicationSemantics_iff_fused emptyFrame assertion actuals
     resultA (by decide)).1 sourceSemantics
 
-private def replacementB : ConstantHeadedFormula :=
+protected def replacementB : ConstantHeadedFormula :=
   ⟨"wff", [.const "B"]⟩
+open Mettapedia.Languages.Metamath.InferenceAssertionFusedCompilation.Examples (replacementB)
 
-private def duplicateSubstitution : FiniteSubstitution :=
+protected def duplicateSubstitution : FiniteSubstitution :=
   [⟨"x", replacementA⟩, ⟨"x", replacementB⟩]
+open Mettapedia.Languages.Metamath.InferenceAssertionFusedCompilation.Examples (duplicateSubstitution)
 
-private def variableFormula : ConstantHeadedFormula :=
+protected def variableFormula : ConstantHeadedFormula :=
   ⟨"wff", [.var "x"]⟩
+open Mettapedia.Languages.Metamath.InferenceAssertionFusedCompilation.Examples (variableFormula)
 
 /-- The relational source may select the later duplicate occurrence. -/
 theorem duplicate_relationally_selects_later :

@@ -1,9 +1,11 @@
-import Mettapedia.CategoryTheory.ElementaryToposGeometric
-import Mettapedia.CategoryTheory.TypeSubobjectClassifier
-import Mettapedia.GSLT.Topos.SubobjectClassifier
-import Mettapedia.GSLT.Core.LambdaTheoryClosedControls
-import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposGeometric
+public import Mettapedia.CategoryTheory.TypeSubobjectClassifier
+public import Mettapedia.GSLT.Topos.SubobjectClassifier
+public import Mettapedia.GSLT.Core.LambdaTheoryClosedControls
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
 
 /-!
 # Geometric inverse-image controls
@@ -15,6 +17,8 @@ a supplied component value. The Boolean power functor is finite-limit
 preserving but cannot be a left adjoint: two maps agree on its mapped
 coproduct injections and disagree on an independently supplied function.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

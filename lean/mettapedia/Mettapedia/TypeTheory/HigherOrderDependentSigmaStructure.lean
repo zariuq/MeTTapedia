@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.FibrationAdjunctionTwoCategory
-import Mettapedia.CategoryTheory.FibrationGenericObject
-import Mettapedia.TypeTheory.ProjectionIndexedComprehension
+module
+
+public import Mettapedia.CategoryTheory.FibrationAdjunctionTwoCategory
+public import Mettapedia.CategoryTheory.FibrationGenericObject
+public import Mettapedia.TypeTheory.ProjectionIndexedComprehension
 
 /-!
 # General higher-order dependent structures with strong sums
@@ -15,6 +17,8 @@ Genericity requires a unique base classifier and an existing Cartesian
 total arrow. Neither the types nor the kinds must be preorders, and no
 monicity or predicate-doctrine presentation is imposed on general models.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

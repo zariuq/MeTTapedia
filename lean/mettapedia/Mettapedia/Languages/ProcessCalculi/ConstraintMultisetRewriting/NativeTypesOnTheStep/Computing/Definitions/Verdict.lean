@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.Compile
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Definitions.Compile
 
 /-!
 # The checker of definitions as functions, and what its verdict guarantees
@@ -33,6 +35,9 @@ compiled term, not derived from the row checker's certificate: that bridge needs
 the declarative typing with the function a variable (the tree has it for the algorithmic checking with
 the function a constant, `bodyTyped_of_check`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

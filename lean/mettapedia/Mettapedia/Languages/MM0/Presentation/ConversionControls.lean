@@ -1,6 +1,14 @@
-import Mettapedia.Languages.MM0.Presentation.ConversionCorrespondence
+module
+
+public import Mettapedia.Languages.MM0.Presentation.ConversionCorrespondence
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-! # Supplied conversion evidence: positive and adversarial executions -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2048
@@ -10,14 +18,14 @@ namespace Mettapedia.Languages.MM0.Presentation.ComputationalConversion.Controls
 open Kernel ComputationalContext ComputationalTyping ComputationalArguments ComputationalDefinitions
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 
-private def table : SignatureTable := [
+def table : SignatureTable := [
   (0, ⟨[], 0, ∅⟩), (1, ⟨[.regular 0 ∅], 0, ∅⟩),
   (2, ⟨[.bound 0], 0, {0}⟩), (3, ⟨[], 1, ∅⟩),
   (4, ⟨[.regular 0 ∅, .regular 0 ∅], 0, ∅⟩), (5, ⟨[], 0, ∅⟩)]
-private def definitions : DefinitionTable := [(1, ⟨[], .var 0⟩), (5, ⟨[0, 0], .var 0⟩)]
-private def context : Context := [.bound 0, .regular 0 ∅, .bound 1]
-private def identity (expression : Preterm) : Preterm := .app (.term 1) expression
-private def unfoldIdentity (expression : Preterm) : ConvWitness := .unfold 1 [expression] []
+def definitions : DefinitionTable := [(1, ⟨[], .var 0⟩), (5, ⟨[0, 0], .var 0⟩)]
+def context : Context := [.bound 0, .regular 0 ∅, .bound 1]
+def identity (expression : Preterm) : Preterm := .app (.term 1) expression
+def unfoldIdentity (expression : Preterm) : ConvWitness := .unfold 1 [expression] []
 
 private theorem accepted (witness : ConvWitness) (left right : Preterm) (sort : Nat)
     (computed : ConvWitness.conversion? (signatureOf table) (definitionsOf definitions) context witness =

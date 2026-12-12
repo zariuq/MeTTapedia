@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Decision.Spatial.BagModel
+module
+
+public import Mettapedia.OSLF.NativeTypes.Decision.Spatial.BagModel
 
 /-!
 # A resumable strategy for the finite bag fragment
@@ -9,6 +11,9 @@ not an instruction bound for the host evaluator or for split enumeration.
 The strategy is admitted only for propositions, bag leaves and separation at
 index zero. Unsupported formulas do not acquire a semantic judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

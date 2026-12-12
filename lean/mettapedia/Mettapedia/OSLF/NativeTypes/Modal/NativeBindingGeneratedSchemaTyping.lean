@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeEventDeclarations
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingTypedFocusCoverage
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeEventDeclarations
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingTypedFocusCoverage
 
 /-!
 # Actual typing descents retained by every generated modal schema
@@ -8,6 +10,9 @@ The finite schema catalogue is derived from authored rules and the checked
 typed occurrence generator. This comparison recovers its independent typing
 descent, exact local binder prefix and original address for every entry.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

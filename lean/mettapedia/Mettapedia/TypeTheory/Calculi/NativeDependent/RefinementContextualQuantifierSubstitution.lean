@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualQuantifiers
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPredicateAction
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualRefinements
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualQuantifiers
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPredicateAction
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualRefinements
 
 /-!
 # Quantifiers on the chosen generated dependent model
@@ -9,6 +11,8 @@ Predicate equations descend through both quantifiers. Equal domain
 presentations compare through their actual context isomorphism. These
 comparisons prove base change for the chosen CwF display substitution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

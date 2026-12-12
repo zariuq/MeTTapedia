@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Topos.PresheafElementaryTopos
-import Mettapedia.GSLT.Topos.PresheafTheoryPseudofunctor
-import Mettapedia.GSLT.Topos.PresheafTheoryKanAdjunctions
+module
+
+public import Mettapedia.GSLT.Topos.PresheafElementaryTopos
+public import Mettapedia.GSLT.Topos.PresheafTheoryPseudofunctor
+public import Mettapedia.GSLT.Topos.PresheafTheoryKanAdjunctions
 
 /-!
 # The reversed presheaf action into elementary topoi
@@ -11,6 +13,8 @@ ordinary source natural transformations act in the reversed direction.
 The identity, composition and horizontal comparisons are the complete
 precomposition comparisons, now in the genuine geometric target.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

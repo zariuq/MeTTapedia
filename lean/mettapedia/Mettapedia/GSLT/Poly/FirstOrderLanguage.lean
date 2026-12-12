@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Poly.SortedSignature
-import Mettapedia.GSLT.LanguageDef.WellSorted
+module
+
+public import Mettapedia.GSLT.Poly.SortedSignature
+public import Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-!
 # The first-order constructors of a language as an indexed polynomial
@@ -19,6 +21,8 @@ Binding parameters, collection parameters and explicit substitutions are outside
 this fragment: a binder argument is a `lambda` node typed at an arrow type, and a
 collection argument is not a constructor tree.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

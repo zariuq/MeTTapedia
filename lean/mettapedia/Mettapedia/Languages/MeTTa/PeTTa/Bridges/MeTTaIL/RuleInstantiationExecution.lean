@@ -1,8 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleExecutionProgram
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataBindingExecution
-import Mettapedia.Languages.MeTTa.PeTTa.StdLibCalls
-import Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
-import Mettapedia.GSLT.LanguageDef.ScopedBindingElaboration
+module
+
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RuleExecutionProgram
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataBindingExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.StdLibCalls
+public import Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
+public import Mettapedia.GSLT.LanguageDef.ScopedBindingElaboration
 
 /-!
 # Canonical right-hand-side instantiation through retained rule equations
@@ -26,6 +32,8 @@ They preserve ambient-context metadata and uniqueness-sensitive refusals.
 Contextual rewrite authorization remains a separate obligation.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 set_option maxRecDepth 8192
 
@@ -40,13 +48,13 @@ open _root_.Mettapedia.Languages.MeTTa.PeTTa.Effects (State)
 open Eval RuleExecutionProgram
 open MatchAutomataBindingExecution (bindingsTerm patternOptionTerm)
 
-private abbrev a (head : String) (arguments : List Atom) : Atom :=
+abbrev a (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
 private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
-private abbrev number (value : Nat) : Atom := encoded (.natural value)
-private abbrev patternValue (pattern : Pattern) : Atom := encoded (InferenceCettaWire.encodePattern pattern)
-private abbrev patternsValue (patterns : List Pattern) : Atom := encoded (InferenceCettaWire.encodePatterns patterns)
+abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
+abbrev number (value : Nat) : Atom := encoded (.natural value)
+abbrev patternValue (pattern : Pattern) : Atom := encoded (InferenceCettaWire.encodePattern pattern)
+abbrev patternsValue (patterns : List Pattern) : Atom := encoded (InferenceCettaWire.encodePatterns patterns)
 
 attribute [local simp] a v encoded number patternValue patternsValue
 
@@ -769,12 +777,12 @@ private theorem automata_returns {caller : Subst} {before after : State} {code a
     PureReturns program caller before code after answer :=
   RuleExecutionProgram.automata_captured_returns supported returned
 
-private abbrev bindingsValue (bindings : Bindings) : Atom :=
+abbrev bindingsValue (bindings : Bindings) : Atom :=
   encoded (MatchAutomataBindingExecution.bindingsTerm bindings)
 private abbrev optionValue (value : Option Pattern) : Atom :=
   encoded (MatchAutomataBindingExecution.patternOptionTerm value)
-private abbrev kindValue (kind : CollType) : Atom := encoded (InferenceCettaWire.encodeCollectionType kind)
-private abbrev restValue (rest : Option String) : Atom := encoded (InferenceCettaWire.encodeRest rest)
+abbrev kindValue (kind : CollType) : Atom := encoded (InferenceCettaWire.encodeCollectionType kind)
+abbrev restValue (rest : Option String) : Atom := encoded (InferenceCettaWire.encodeRest rest)
 attribute [local simp] bindingsValue optionValue kindValue restValue
 
 private theorem binding_lookup_returns (caller : Subst) (state : State) (name : String) (bindings : Bindings)
@@ -1591,7 +1599,7 @@ theorem instantiate_derivation_iff (state : State) (bindings : Bindings) (plan :
 
 /-! ## Ordered observations after premise execution -/
 
-private abbrev resultsValue (results : List Bindings) : Atom :=
+abbrev resultsValue (results : List Bindings) : Atom :=
   encoded (encodeList bindingsTerm results)
 
 private def resultsEquation : SpaceSemantics.Equation :=
@@ -2182,7 +2190,7 @@ end Controls
 
 namespace RowLookup
 
-private abbrev number (value : Nat) : Atom := encoded (.natural value)
+protected abbrev number (value : Nat) : Atom := encoded (.natural value)
 private abbrev listValue (values : List Term) : Atom := encoded (encodeList id values)
 private def optionTerm : Option Term → Term
   | none => .symbol "None"
@@ -2193,14 +2201,14 @@ private def rowAtEquation : SpaceSemantics.Equation :=
   (RuleExecutionProgram.equations "gslt:rule:row-at")[0]'(by decide +kernel)
 
 private def rowAtEnvironment (index : Nat) (values : List Term) : Subst :=
-  [("rewrites", listValue values), ("index", number index)]
+  [("rewrites", listValue values), ("index", RowLookup.number index)]
 
 private def rowAtNextBody : Atom :=
-  a "let" [v "previous", a "-" [v "index", number 1],
+  a "let" [v "previous", a "-" [v "index", RowLookup.number 1],
     a "gslt:rule:row-at" [v "previous", v "rest"]]
 
 private def rowAtConsBody : Atom :=
-  a "if" [a "==" [v "index", number 0], a "Some" [v "row"], rowAtNextBody]
+  a "if" [a "==" [v "index", RowLookup.number 0], a "Some" [v "row"], rowAtNextBody]
 
 private def rowAtCases : SpaceSemantics.Cases :=
   [(.symbol "LNil", .symbol "None"), (a "LCons" [v "row", v "rest"], rowAtConsBody)]
@@ -2210,7 +2218,7 @@ private theorem rowAt_shape : rowAtEquation.body =
   decide +kernel
 
 private theorem rowAt_clause (index : Nat) (values : List Term) :
-    clauses program "gslt:rule:row-at" [number index, listValue values] =
+    clauses program "gslt:rule:row-at" [RowLookup.number index, listValue values] =
       [.evaluate (rowAtEnvironment index values) rowAtEquation.body] := by
   rw [clauses_use_only_the_named_equations]
   have filtered : program.equations.filter (fun row => row.head == "gslt:rule:row-at") =
@@ -2223,7 +2231,7 @@ private theorem rowAt_clause (index : Nat) (values : List Term) :
 
 private theorem rowAt_call (caller : Subst) (state : State) (index : Nat) (values : List Term)
     (one two answer : Atom)
-    (captured : [one, two].map (applySubst caller) = [number index, listValue values])
+    (captured : [one, two].map (applySubst caller) = [RowLookup.number index, listValue values])
     (returned : PureReturns program (rowAtEnvironment index values) state rowAtEquation.body state answer) :
     PureReturns program caller state (a "gslt:rule:row-at" [one, two]) state answer := by
   apply PureData.raw_authored_call_return program caller (rowAtEnvironment index values) state state
@@ -2254,7 +2262,7 @@ private theorem rowAt_body_returns (state : State) (index : Nat) (values : List 
       let caller := rowAtEnvironment index (value :: values)
       let selected := ("rest", listValue values) :: ("row", encoded value) :: caller
       have tested := CettaWireAtom.equality_evaluated_returns program selected state (.natural index) (.natural 0)
-        (v "index") (number 0) (by decide +kernel) (by decide +kernel)
+        (v "index") (RowLookup.number 0) (by decide +kernel) (by decide +kernel)
         (by simpa [selected, caller, rowAtEnvironment, applySubst, Subst.lookup] using
           variable_returns program selected state "index")
         (grounded_returns program selected state (.int 0))
@@ -2281,10 +2289,10 @@ private theorem rowAt_body_returns (state : State) (index : Nat) (values : List 
             simp only [Term.natural.injEq, Nat.add_one_ne_zero, decide_false]
             rw [show (Effects.boolean false == Effects.boolean true) = false from by decide +kernel]
             simp only [Bool.false_eq_true, ↓reduceIte, List.getElem?_cons_succ]
-            let bound := ("previous", number index) :: selected
-            have previous : PureReturns program selected state (a "-" [v "index", number 1]) state (number index) := by
+            let bound := ("previous", RowLookup.number index) :: selected
+            have previous : PureReturns program selected state (a "-" [v "index", RowLookup.number 1]) state (RowLookup.number index) := by
               apply native_binary_call_returns program selected state state state state "-"
-                (v "index") (number 1) (number (index + 1)) (number 1) (number index)
+                (v "index") (RowLookup.number 1) (RowLookup.number (index + 1)) (RowLookup.number 1) (RowLookup.number index)
                 (by decide) (by decide) (by decide +kernel) (by decide +kernel) _ _ _ (by decide)
               · simpa [selected, caller, rowAtEnvironment, applySubst, Subst.lookup] using
                   variable_returns program selected state "index"
@@ -2333,14 +2341,14 @@ namespace ScopedCapture
 open Mettapedia.OSLF.MeTTaIL
 open scoped ProgramQuotation
 
-private abbrev a (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
+protected abbrev a (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
 private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
-private abbrev number (value : Nat) : Atom := encoded (.natural value)
-private abbrev patternValue (pattern : Pattern) : Atom := encoded (InferenceCettaWire.encodePattern pattern)
-private abbrev patternsValue (patterns : List Pattern) : Atom := encoded (InferenceCettaWire.encodePatterns patterns)
+abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
+protected abbrev number (value : Nat) : Atom := encoded (.natural value)
+protected abbrev patternValue (pattern : Pattern) : Atom := encoded (InferenceCettaWire.encodePattern pattern)
+protected abbrev patternsValue (patterns : List Pattern) : Atom := encoded (InferenceCettaWire.encodePatterns patterns)
 
-attribute [local simp] a v encoded number patternValue patternsValue
+attribute [local simp] ScopedCapture.a v encoded ScopedCapture.number ScopedCapture.patternValue ScopedCapture.patternsValue
 
 private inductive Helper where
   | scoped | scopedList | index | spine | assignment | substitute | substituteList
@@ -2377,20 +2385,6 @@ private def equation (helper : Helper) : SpaceSemantics.Equation :=
 private def environment (helper : Helper) (values : List Atom) : Subst :=
   (helper.names.zip values).reverse
 
-private theorem helper_clause (helper : Helper) (values : List Atom)
-    (length : values.length = helper.names.length) :
-    clauses program helper.head values = [.evaluate (environment helper values) (equation helper).body] := by
-  rw [clauses_use_only_the_named_equations]
-  have rows : program.equations.filter (fun row => row.head == helper.head) = [equation helper] := by
-    cases helper <;> rfl
-  rw [rows]
-  have arguments : (equation helper).arguments = helper.names.map v := by
-    cases helper <;> decide +kernel
-  simp only [List.filterMap_cons, List.filterMap_nil, arguments]
-  rw [PureData.match_variable_values helper.names values []
-    (by cases helper <;> decide) length (by intro name member; rfl)]
-  simp [environment]
-
 private theorem helper_raw (helper : Helper) (index : Nat) (bounded : index < helper.names.length) :
     argumentIsRaw program helper.head index = true := by
   cases helper <;> simp only [Helper.names, List.length_cons, List.length_nil] at bounded
@@ -2398,43 +2392,35 @@ private theorem helper_raw (helper : Helper) (index : Nat) (bounded : index < he
     have small : index = 0 ∨ index = 1 ∨ index = 2 ∨ index = 3 ∨ index = 4 := by omega
     rcases small with rfl | rfl | rfl | rfl | rfl <;> first | omega | decide +kernel
 
+private theorem helper_plan (helper : Helper) :
+    PureData.NamedRawRow program helper.head (equation helper) helper.names := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, helper_raw helper⟩
+  · cases helper <;> rfl
+  · cases helper <;> first | rfl | decide +kernel
+  · cases helper <;> first | decide | decide +kernel
+  all_goals cases helper <;> decide
+
 private theorem helper_call (helper : Helper) (caller : Subst) (state : State)
     (arguments values : List Atom) (answer : Atom)
     (length : values.length = helper.names.length)
     (captured : arguments.map (applySubst caller) = values)
     (returned : PureReturns program (environment helper values) state (equation helper).body state answer) :
-    PureReturns program caller state (a helper.head arguments) state answer := by
-  apply PureData.raw_authored_call_return program caller (environment helper values) state state
-    helper.head arguments (equation helper).body answer
-    (by cases helper <;> decide) (by cases helper <;> decide) (by cases helper <;> decide)
-    (by cases helper <;> decide +kernel)
-  · intro index bounded
-    apply helper_raw helper index
-    have same : arguments.length = values.length := by simpa using congrArg List.length captured
-    omega
-  · rw [captured]
-    exact helper_clause helper values length
-  · exact returned
+    PureReturns program caller state (ScopedCapture.a helper.head arguments) state answer :=
+  (helper_plan helper).returns caller state state arguments values answer length captured returned
 
 private theorem helper_capture (helper : Helper) (caller : Subst) (state : State)
     (arguments values : List Atom) (answer : Atom)
     (length : values.length = helper.names.length)
     (captured : arguments.map (applySubst caller) = values)
-    (returned : PureReturns program [] state (a helper.head values) state answer) :
-    PureReturns program caller state (a helper.head arguments) state answer := by
-  apply PureData.raw_capture_returns program [] caller state state helper.head values arguments answer
-    (by cases helper <;> decide +kernel) _ (by cases helper <;> decide) _ returned
-  · intro index bounded
-    exact helper_raw helper index (by omega)
-  · have unchanged : applySubst [] = id := by
-      funext value; exact Mettapedia.Languages.ProcessCalculi.MORK.applySubst_nil value
-    simpa only [unchanged, List.map_id] using captured.symm
+    (returned : PureReturns program [] state (ScopedCapture.a helper.head values) state answer) :
+    PureReturns program caller state (ScopedCapture.a helper.head arguments) state answer :=
+  (helper_plan helper).reuseClosed caller state state arguments values answer length captured returned
 
 private theorem bool_if_returns (caller : Subst) (state : State) (condition : Atom)
     (value : Bool) (yes no answer : Atom)
     (tested : PureReturns program caller state condition state (Effects.boolean value))
     (returned : PureReturns program caller state (if value then yes else no) state answer) :
-    PureReturns program caller state (a "if" [condition, yes, no]) state answer := by
+    PureReturns program caller state (ScopedCapture.a "if" [condition, yes, no]) state answer := by
   apply if_returns program caller state state state condition (Effects.boolean value) yes no answer tested
   have same : (Effects.boolean value == Effects.boolean true) = value := by cases value <;> decide +kernel
   simpa only [same] using returned
@@ -2443,43 +2429,43 @@ private theorem named_let_returns (caller : Subst) (state : State) (name : Strin
     (expression value body answer : Atom) (fresh : Subst.lookup caller name = none)
     (computed : PureReturns program caller state expression state value)
     (continued : PureReturns program ((name, value) :: caller) state body state answer) :
-    PureReturns program caller state (a "let" [v name, expression, body]) state answer := by
+    PureReturns program caller state (ScopedCapture.a "let" [v name, expression, body]) state answer := by
   apply let_returns program caller ((name, value) :: caller) state state state
     (v name) expression body value answer computed _ continued
   simp [SpaceSemantics.matchBinding, SpaceSemantics.matchValue, matchAtom, fresh]
 
 private theorem add_variables_returns (caller : Subst) (state : State) (left right : Nat)
     (first second : String)
-    (leftCaptured : applySubst caller (v first) = number left)
-    (rightCaptured : applySubst caller (v second) = number right) :
-    PureReturns program caller state (a "+" [v first, v second]) state (number (left + right)) := by
+    (leftCaptured : applySubst caller (v first) = ScopedCapture.number left)
+    (rightCaptured : applySubst caller (v second) = ScopedCapture.number right) :
+    PureReturns program caller state (ScopedCapture.a "+" [v first, v second]) state (ScopedCapture.number (left + right)) := by
   apply native_variable_call_returns program caller state state "+" [first, second] _
     (by decide) (by decide) _ (by decide)
   simp only [List.map_cons, List.map_nil, leftCaptured, rightCaptured]
-  simpa only [number, encoded, CettaWireAtom.encode, Int.natCast_add] using
+  simpa only [ScopedCapture.number, encoded, CettaWireAtom.encode, Int.natCast_add] using
     StdLib.integer_addition state (left : Int) (right : Int)
 
 private theorem add_one_returns (caller : Subst) (state : State) (value : Nat) (name : String)
-    (captured : applySubst caller (v name) = number value) :
-    PureReturns program caller state (a "+" [v name, number 1]) state (number (value + 1)) := by
+    (captured : applySubst caller (v name) = ScopedCapture.number value) :
+    PureReturns program caller state (ScopedCapture.a "+" [v name, ScopedCapture.number 1]) state (ScopedCapture.number (value + 1)) := by
   apply native_binary_call_returns program caller state state state state "+"
-    (v name) (number 1) (number value) (number 1) _
+    (v name) (ScopedCapture.number 1) (ScopedCapture.number value) (ScopedCapture.number 1) _
     (by decide) (by decide) (by decide +kernel) (by decide +kernel) _ _ _ (by decide)
   · simpa only [captured] using variable_returns program caller state name
   · exact grounded_returns program caller state (.int 1)
-  · simpa only [number, encoded, CettaWireAtom.encode, Int.natCast_add, Int.natCast_one] using
+  · simpa only [ScopedCapture.number, encoded, CettaWireAtom.encode, Int.natCast_add, Int.natCast_one] using
       StdLib.integer_addition state (value : Int) 1
 
 private theorem lt_variables_returns (caller : Subst) (state : State) (left right : Nat)
     (first second : String)
-    (leftCaptured : applySubst caller (v first) = number left)
-    (rightCaptured : applySubst caller (v second) = number right) :
-    PureReturns program caller state (a "<" [v first, v second]) state
+    (leftCaptured : applySubst caller (v first) = ScopedCapture.number left)
+    (rightCaptured : applySubst caller (v second) = ScopedCapture.number right) :
+    PureReturns program caller state (ScopedCapture.a "<" [v first, v second]) state
       (Effects.boolean (decide (left < right))) := by
   apply native_variable_call_returns program caller state state "<" [first, second] _
     (by decide) (by decide) _ (by decide)
   simp only [List.map_cons, List.map_nil, leftCaptured, rightCaptured]
-  simp [number, encoded, CettaWireAtom.encode]
+  simp [ScopedCapture.number, encoded, CettaWireAtom.encode]
 
 private inductive ScopeForm where | pattern | patterns
 
@@ -2494,93 +2480,93 @@ private def ScopeForm.formal : ScopeForm → String
 attribute [local simp] ScopeForm.helper ScopeForm.formal
 
 private def scopeBinderBody (many : Bool) : Atom :=
-  a "let" [v "next", a "+" [v "depth", if many then v "arity" else number 1],
-    a Helper.scoped.head [v "next", v "body"]]
+  ScopedCapture.a "let" [v "next", ScopedCapture.a "+" [v "depth", if many then v "arity" else ScopedCapture.number 1],
+    ScopedCapture.a Helper.scoped.head [v "next", v "body"]]
 
 private def scopeSubstBody : Atom :=
-  a "let" [v "next", a "+" [v "depth", number 1],
-    a "if" [a Helper.scoped.head [v "next", v "body"],
-      a Helper.scoped.head [v "depth", v "replacement"], (Effects.boolean false)]]
+  ScopedCapture.a "let" [v "next", ScopedCapture.a "+" [v "depth", ScopedCapture.number 1],
+    ScopedCapture.a "if" [ScopedCapture.a Helper.scoped.head [v "next", v "body"],
+      ScopedCapture.a Helper.scoped.head [v "depth", v "replacement"], (Effects.boolean false)]]
 
 private def scopeListBody : Atom :=
-  a "if" [a Helper.scoped.head [v "depth", v "pattern"],
-    a Helper.scopedList.head [v "depth", v "rest"], (Effects.boolean false)]
+  ScopedCapture.a "if" [ScopedCapture.a Helper.scoped.head [v "depth", v "pattern"],
+    ScopedCapture.a Helper.scopedList.head [v "depth", v "rest"], (Effects.boolean false)]
 
 private def scopeCases : ScopeForm → SpaceSemantics.Cases
   | .pattern =>
-      [(a "Var" [v "index"], a "<" [v "index", v "depth"]),
-       (a "FVar" [v "name"], (Effects.boolean true)),
-       (a "PApp" [v "head", v "children"], a Helper.scopedList.head [v "depth", v "children"]),
-       (a "PLam" [v "binder", v "body"], scopeBinderBody false),
-       (a "PMultiLam" [v "arity", v "binders", v "body"], scopeBinderBody true),
-       (a "PSubst" [v "body", v "replacement"], scopeSubstBody),
-       (a "PCollection" [v "kind", v "elements", v "rest"],
-         a Helper.scopedList.head [v "depth", v "elements"]),
+      [(ScopedCapture.a "Var" [v "index"], ScopedCapture.a "<" [v "index", v "depth"]),
+       (ScopedCapture.a "FVar" [v "name"], (Effects.boolean true)),
+       (ScopedCapture.a "PApp" [v "head", v "children"], ScopedCapture.a Helper.scopedList.head [v "depth", v "children"]),
+       (ScopedCapture.a "PLam" [v "binder", v "body"], scopeBinderBody false),
+       (ScopedCapture.a "PMultiLam" [v "arity", v "binders", v "body"], scopeBinderBody true),
+       (ScopedCapture.a "PSubst" [v "body", v "replacement"], scopeSubstBody),
+       (ScopedCapture.a "PCollection" [v "kind", v "elements", v "rest"],
+         ScopedCapture.a Helper.scopedList.head [v "depth", v "elements"]),
        (v "invalid", (Effects.boolean false))]
   | .patterns =>
       [(.symbol "LNil", (Effects.boolean true)),
-       (a "LCons" [v "pattern", v "rest"], scopeListBody),
+       (ScopedCapture.a "LCons" [v "pattern", v "rest"], scopeListBody),
        (v "invalid", (Effects.boolean false))]
 
 private theorem scope_shape (form : ScopeForm) : (equation form.helper).body =
-    a "case" [v form.formal,
+    ScopedCapture.a "case" [v form.formal,
       .expression ((scopeCases form).map fun row => .expression [row.1, row.2])] := by
   cases form <;> decide +kernel
 
 private theorem scope_case_returns (form : ScopeForm) (state : State) (depth : Nat)
     (value : Atom) (selected : Subst) (body answer : Atom)
-    (matched : SpaceSemantics.selectCase (environment form.helper [number depth, value])
+    (matched : SpaceSemantics.selectCase (environment form.helper [ScopedCapture.number depth, value])
       value (scopeCases form) = some (selected, body))
     (returned : PureReturns program selected state body state answer) :
-    PureReturns program [] state (a form.helper.head [number depth, value]) state answer := by
-  apply helper_call form.helper [] state [number depth, value] [number depth, value] answer
+    PureReturns program [] state (ScopedCapture.a form.helper.head [ScopedCapture.number depth, value]) state answer := by
+  apply helper_call form.helper [] state [ScopedCapture.number depth, value] [ScopedCapture.number depth, value] answer
     (by cases form <;> rfl) (by simp [Mettapedia.Languages.ProcessCalculi.MORK.applySubst_nil]) ?_
   rw [scope_shape]
-  apply case_returns program (environment form.helper [number depth, value]) selected state state state
+  apply case_returns program (environment form.helper [ScopedCapture.number depth, value]) selected state state state
     (v form.formal) value body answer _ (scopeCases form) (read_cases_encoded _) _ matched returned
   cases form with
   | pattern =>
       simpa [environment, Helper.names, applySubst, Subst.lookup] using
-        variable_returns program (environment .scoped [number depth, value]) state "pattern"
+        variable_returns program (environment .scoped [ScopedCapture.number depth, value]) state "pattern"
   | patterns =>
       simpa [environment, Helper.names, applySubst, Subst.lookup] using
-        variable_returns program (environment .scopedList [number depth, value]) state "patterns"
+        variable_returns program (environment .scopedList [ScopedCapture.number depth, value]) state "patterns"
 
 private theorem scope_capture (form : ScopeForm) (caller : Subst) (state : State)
     (depth : Nat) (value one two answer : Atom)
-    (captured : [one, two].map (applySubst caller) = [number depth, value])
-    (returned : PureReturns program [] state (a form.helper.head [number depth, value]) state answer) :
-    PureReturns program caller state (a form.helper.head [one, two]) state answer :=
-  helper_capture form.helper caller state [one, two] [number depth, value] answer
+    (captured : [one, two].map (applySubst caller) = [ScopedCapture.number depth, value])
+    (returned : PureReturns program [] state (ScopedCapture.a form.helper.head [ScopedCapture.number depth, value]) state answer) :
+    PureReturns program caller state (ScopedCapture.a form.helper.head [one, two]) state answer :=
+  helper_capture form.helper caller state [one, two] [ScopedCapture.number depth, value] answer
     (by cases form <;> rfl) captured returned
 
 private theorem scope_list_from_elements (state : State) (depth : Nat) (patterns : List Pattern)
     (elements : ∀ pattern ∈ patterns, PureReturns program [] state
-      (a Helper.scoped.head [number depth, patternValue pattern]) state
+      (ScopedCapture.a Helper.scoped.head [ScopedCapture.number depth, ScopedCapture.patternValue pattern]) state
       (Effects.boolean (pattern.isWellScopedAt depth))) :
-    PureReturns program [] state (a Helper.scopedList.head [number depth, patternsValue patterns]) state
+    PureReturns program [] state (ScopedCapture.a Helper.scopedList.head [ScopedCapture.number depth, ScopedCapture.patternsValue patterns]) state
       (Effects.boolean (Pattern.isWellScopedListAt depth patterns)) := by
   induction patterns with
   | nil =>
-      simp only [patternsValue, encoded, InferenceCettaWire.encodePatterns, CettaWireAtom.encode,
+      simp only [ScopedCapture.patternsValue, encoded, InferenceCettaWire.encodePatterns, CettaWireAtom.encode,
         Pattern.isWellScopedListAt]
-      change PureReturns program [] state (a Helper.scopedList.head [number depth, .symbol "LNil"])
+      change PureReturns program [] state (ScopedCapture.a Helper.scopedList.head [ScopedCapture.number depth, .symbol "LNil"])
         state (Effects.boolean true)
       apply scope_case_returns .patterns state depth (.symbol "LNil")
-        (environment .scopedList [number depth, .symbol "LNil"]) ((Effects.boolean true))
+        (environment .scopedList [ScopedCapture.number depth, .symbol "LNil"]) ((Effects.boolean true))
       · simp [scopeCases, SpaceSemantics.selectCase, SpaceSemantics.matchValue, matchAtom]
       · exact grounded_returns program _ state (.bool true)
   | cons pattern patterns ih =>
-      let caller := environment .scopedList [number depth, patternsValue (pattern :: patterns)]
-      let selected := ("rest", patternsValue patterns) :: ("pattern", patternValue pattern) :: caller
-      apply scope_case_returns .patterns state depth (patternsValue (pattern :: patterns))
+      let caller := environment .scopedList [ScopedCapture.number depth, ScopedCapture.patternsValue (pattern :: patterns)]
+      let selected := ("rest", ScopedCapture.patternsValue patterns) :: ("pattern", ScopedCapture.patternValue pattern) :: caller
+      apply scope_case_returns .patterns state depth (ScopedCapture.patternsValue (pattern :: patterns))
         selected scopeListBody
       · simp [scopeCases, InferenceCettaWire.encodePatterns, CettaWireAtom.encode,
           CettaWireAtom.encodeMany, SpaceSemantics.selectCase, SpaceSemantics.matchValue,
           SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup, selected, caller,
           environment, Helper.names]
       · apply bool_if_returns selected state _ (pattern.isWellScopedAt depth) _ _ _
-        · exact scope_capture .pattern selected state depth (patternValue pattern) (v "depth")
+        · exact scope_capture .pattern selected state depth (ScopedCapture.patternValue pattern) (v "depth")
             (v "pattern") _ (by simp [selected, caller, environment, Helper.names, applySubst,
               Subst.lookup]) (elements pattern (by simp))
         · cases scopeResult : pattern.isWellScopedAt depth with
@@ -2589,7 +2575,7 @@ private theorem scope_list_from_elements (state : State) (depth : Nat) (patterns
                 grounded_returns program selected state (.bool false)
           | true =>
               simpa [Effects.boolean, scopeListBody, scopeResult, Pattern.isWellScopedListAt] using
-                scope_capture .patterns selected state depth (patternsValue patterns) (v "depth")
+                scope_capture .patterns selected state depth (ScopedCapture.patternsValue patterns) (v "depth")
                   (v "rest") _ (by simp [selected, caller, environment, Helper.names, applySubst,
                     Subst.lookup]) (ih (fun child member => elements child (List.mem_cons_of_mem _ member)))
 
@@ -2598,10 +2584,10 @@ theorem well_scoped_returns (state : State) (pattern : Pattern) (depth : Nat) :
       (Effects.boolean (pattern.isWellScopedAt depth)) := by
   induction pattern using Pattern.inductionOn generalizing depth with
   | hbvar index =>
-      let caller := environment .scoped [number depth, patternValue (.bvar index)]
-      let selected := ("index", number index) :: caller
-      apply scope_case_returns .pattern state depth (patternValue (.bvar index)) selected
-        (a "<" [v "index", v "depth"])
+      let caller := environment .scoped [ScopedCapture.number depth, ScopedCapture.patternValue (.bvar index)]
+      let selected := ("index", ScopedCapture.number index) :: caller
+      apply scope_case_returns .pattern state depth (ScopedCapture.patternValue (.bvar index)) selected
+        (ScopedCapture.a "<" [v "index", v "depth"])
       · simp [scopeCases, InferenceCettaWire.encodePattern, CettaWireAtom.encode,
           CettaWireAtom.encodeMany, SpaceSemantics.selectCase, SpaceSemantics.matchValue,
           SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup, selected, caller,
@@ -2610,78 +2596,78 @@ theorem well_scoped_returns (state : State) (pattern : Pattern) (depth : Nat) :
           (by simp [selected, caller, environment, Helper.names, applySubst, Subst.lookup])
           (by simp [selected, caller, environment, Helper.names, applySubst, Subst.lookup])
   | hfvar name =>
-      let caller := environment .scoped [number depth, patternValue (.fvar name)]
+      let caller := environment .scoped [ScopedCapture.number depth, ScopedCapture.patternValue (.fvar name)]
       let selected := ("name", encoded (.string name)) :: caller
-      apply scope_case_returns .pattern state depth (patternValue (.fvar name)) selected ((Effects.boolean true))
+      apply scope_case_returns .pattern state depth (ScopedCapture.patternValue (.fvar name)) selected ((Effects.boolean true))
       · simp [scopeCases, InferenceCettaWire.encodePattern, CettaWireAtom.encode,
           CettaWireAtom.encodeMany, SpaceSemantics.selectCase, SpaceSemantics.matchValue,
           SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup, selected, caller,
           environment, Helper.names]
       · exact grounded_returns program selected state (.bool true)
   | happly head children ih =>
-      let caller := environment .scoped [number depth, patternValue (.apply head children)]
-      let selected := ("children", patternsValue children) :: ("head", encoded (.string head)) :: caller
-      apply scope_case_returns .pattern state depth (patternValue (.apply head children)) selected
-        (a Helper.scopedList.head [v "depth", v "children"])
+      let caller := environment .scoped [ScopedCapture.number depth, ScopedCapture.patternValue (.apply head children)]
+      let selected := ("children", ScopedCapture.patternsValue children) :: ("head", encoded (.string head)) :: caller
+      apply scope_case_returns .pattern state depth (ScopedCapture.patternValue (.apply head children)) selected
+        (ScopedCapture.a Helper.scopedList.head [v "depth", v "children"])
       · simp [scopeCases, InferenceCettaWire.encodePattern, CettaWireAtom.encode,
           CettaWireAtom.encodeMany, SpaceSemantics.selectCase, SpaceSemantics.matchValue,
           SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup, selected, caller,
           environment, Helper.names]
-      · exact scope_capture .patterns selected state depth (patternsValue children) (v "depth")
+      · exact scope_capture .patterns selected state depth (ScopedCapture.patternsValue children) (v "depth")
           (v "children") _ (by simp [selected, caller, environment, Helper.names, applySubst,
             Subst.lookup]) (scope_list_from_elements state depth children (fun child member => ih child member depth))
   | hlambda binder body ih =>
-      let caller := environment .scoped [number depth, patternValue (.lambda binder body)]
-      let selected := ("body", patternValue body) ::
+      let caller := environment .scoped [ScopedCapture.number depth, ScopedCapture.patternValue (.lambda binder body)]
+      let selected := ("body", ScopedCapture.patternValue body) ::
         ("binder", encoded (InferenceCettaWire.encodeBinder binder)) :: caller
-      let bound := ("next", number (depth + 1)) :: selected
-      apply scope_case_returns .pattern state depth (patternValue (.lambda binder body)) selected
+      let bound := ("next", ScopedCapture.number (depth + 1)) :: selected
+      apply scope_case_returns .pattern state depth (ScopedCapture.patternValue (.lambda binder body)) selected
         (scopeBinderBody false)
       · simp [scopeCases, InferenceCettaWire.encodePattern, CettaWireAtom.encode,
           CettaWireAtom.encodeMany, SpaceSemantics.selectCase, SpaceSemantics.matchValue,
           SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup, selected, caller,
           environment, Helper.names]
-      · apply named_let_returns selected state "next" _ (number (depth + 1))
+      · apply named_let_returns selected state "next" _ (ScopedCapture.number (depth + 1))
         · simp [selected, caller, environment, Helper.names, Subst.lookup]
         · exact add_one_returns selected state depth "depth"
             (by simp [selected, caller, environment, Helper.names, applySubst, Subst.lookup])
-        · exact scope_capture .pattern bound state (depth + 1) (patternValue body)
+        · exact scope_capture .pattern bound state (depth + 1) (ScopedCapture.patternValue body)
             (v "next") (v "body") _ (by simp [bound, selected, caller, environment, Helper.names,
               applySubst, Subst.lookup]) (ih (depth + 1))
   | hmultiLambda arity binders body ih =>
-      let caller := environment .scoped [number depth, patternValue (.multiLambda arity binders body)]
-      let selected := ("body", patternValue body) ::
-        ("binders", encoded (InferenceCettaWire.encodeList Term.string binders)) :: ("arity", number arity) :: caller
-      let bound := ("next", number (depth + arity)) :: selected
-      apply scope_case_returns .pattern state depth (patternValue (.multiLambda arity binders body)) selected
+      let caller := environment .scoped [ScopedCapture.number depth, ScopedCapture.patternValue (.multiLambda arity binders body)]
+      let selected := ("body", ScopedCapture.patternValue body) ::
+        ("binders", encoded (InferenceCettaWire.encodeList Term.string binders)) :: ("arity", ScopedCapture.number arity) :: caller
+      let bound := ("next", ScopedCapture.number (depth + arity)) :: selected
+      apply scope_case_returns .pattern state depth (ScopedCapture.patternValue (.multiLambda arity binders body)) selected
         (scopeBinderBody true)
       · simp [scopeCases, InferenceCettaWire.encodePattern, CettaWireAtom.encode,
           CettaWireAtom.encodeMany, SpaceSemantics.selectCase, SpaceSemantics.matchValue,
           SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup, selected, caller,
           environment, Helper.names]
-      · apply named_let_returns selected state "next" _ (number (depth + arity))
+      · apply named_let_returns selected state "next" _ (ScopedCapture.number (depth + arity))
         · simp [selected, caller, environment, Helper.names, Subst.lookup]
         · exact add_variables_returns selected state depth arity "depth" "arity"
             (by simp [selected, caller, environment, Helper.names, applySubst, Subst.lookup])
             (by simp [selected, caller, environment, Helper.names, applySubst, Subst.lookup])
-        · exact scope_capture .pattern bound state (depth + arity) (patternValue body)
+        · exact scope_capture .pattern bound state (depth + arity) (ScopedCapture.patternValue body)
             (v "next") (v "body") _ (by simp [bound, selected, caller, environment, Helper.names,
               applySubst, Subst.lookup]) (ih (depth + arity))
   | hsubst body replacement bodyIH replacementIH =>
-      let caller := environment .scoped [number depth, patternValue (.subst body replacement)]
-      let selected := ("replacement", patternValue replacement) :: ("body", patternValue body) :: caller
-      let bound := ("next", number (depth + 1)) :: selected
-      apply scope_case_returns .pattern state depth (patternValue (.subst body replacement)) selected scopeSubstBody
+      let caller := environment .scoped [ScopedCapture.number depth, ScopedCapture.patternValue (.subst body replacement)]
+      let selected := ("replacement", ScopedCapture.patternValue replacement) :: ("body", ScopedCapture.patternValue body) :: caller
+      let bound := ("next", ScopedCapture.number (depth + 1)) :: selected
+      apply scope_case_returns .pattern state depth (ScopedCapture.patternValue (.subst body replacement)) selected scopeSubstBody
       · simp [scopeCases, InferenceCettaWire.encodePattern, CettaWireAtom.encode,
           CettaWireAtom.encodeMany, SpaceSemantics.selectCase, SpaceSemantics.matchValue,
           SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup, selected, caller,
           environment, Helper.names]
-      · apply named_let_returns selected state "next" _ (number (depth + 1))
+      · apply named_let_returns selected state "next" _ (ScopedCapture.number (depth + 1))
         · simp [selected, caller, environment, Helper.names, Subst.lookup]
         · exact add_one_returns selected state depth "depth"
             (by simp [selected, caller, environment, Helper.names, applySubst, Subst.lookup])
         · apply bool_if_returns bound state _ (body.isWellScopedAt (depth + 1))
-          · exact scope_capture .pattern bound state (depth + 1) (patternValue body)
+          · exact scope_capture .pattern bound state (depth + 1) (ScopedCapture.patternValue body)
               (v "next") (v "body") _ (by simp [bound, selected, caller, environment, Helper.names,
                 applySubst, Subst.lookup]) (bodyIH (depth + 1))
           · cases scopeResult : body.isWellScopedAt (depth + 1) with
@@ -2689,21 +2675,21 @@ theorem well_scoped_returns (state : State) (pattern : Pattern) (depth : Nat) :
                 simpa [Effects.boolean, scopeResult, Pattern.isWellScopedAt] using grounded_returns program bound state (.bool false)
             | true =>
                 simpa [Effects.boolean, scopeResult, Pattern.isWellScopedAt] using
-                  scope_capture .pattern bound state depth (patternValue replacement)
+                  scope_capture .pattern bound state depth (ScopedCapture.patternValue replacement)
                     (v "depth") (v "replacement") _
                     (by simp [bound, selected, caller, environment, Helper.names, applySubst, Subst.lookup])
                     (replacementIH depth)
   | hcollection kind elements rest ih =>
-      let caller := environment .scoped [number depth, patternValue (.collection kind elements rest)]
+      let caller := environment .scoped [ScopedCapture.number depth, ScopedCapture.patternValue (.collection kind elements rest)]
       let selected := ("rest", encoded (InferenceCettaWire.encodeRest rest)) ::
-        ("elements", patternsValue elements) :: ("kind", encoded (InferenceCettaWire.encodeCollectionType kind)) :: caller
-      apply scope_case_returns .pattern state depth (patternValue (.collection kind elements rest)) selected
-        (a Helper.scopedList.head [v "depth", v "elements"])
+        ("elements", ScopedCapture.patternsValue elements) :: ("kind", encoded (InferenceCettaWire.encodeCollectionType kind)) :: caller
+      apply scope_case_returns .pattern state depth (ScopedCapture.patternValue (.collection kind elements rest)) selected
+        (ScopedCapture.a Helper.scopedList.head [v "depth", v "elements"])
       · simp [scopeCases, InferenceCettaWire.encodePattern, CettaWireAtom.encode,
           CettaWireAtom.encodeMany, SpaceSemantics.selectCase, SpaceSemantics.matchValue,
           SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup, selected, caller,
           environment, Helper.names]
-      · exact scope_capture .patterns selected state depth (patternsValue elements) (v "depth")
+      · exact scope_capture .patterns selected state depth (ScopedCapture.patternsValue elements) (v "depth")
           (v "elements") _ (by simp [selected, caller, environment, Helper.names, applySubst,
             Subst.lookup]) (scope_list_from_elements state depth elements (fun child member => ih child member depth))
 
@@ -2716,14 +2702,14 @@ theorem well_scoped_captured_returns (caller : Subst) (state : State) (pattern :
     (one two : Atom) (captured : [one, two].map (applySubst caller) = [CettaWireAtom.encode (.natural depth), CettaWireAtom.encode (InferenceCettaWire.encodePattern pattern)]) :
     PureReturns program caller state (Atom.expression (Atom.symbol "gslt:rule:scope-well-scoped" :: [one, two])) state
       (Effects.boolean (pattern.isWellScopedAt depth)) :=
-  scope_capture .pattern caller state depth (patternValue pattern) one two _ captured
+  scope_capture .pattern caller state depth (ScopedCapture.patternValue pattern) one two _ captured
     (well_scoped_returns state pattern depth)
 
 theorem well_scoped_list_captured_returns (caller : Subst) (state : State) (patterns : List Pattern) (depth : Nat)
     (one two : Atom) (captured : [one, two].map (applySubst caller) = [CettaWireAtom.encode (.natural depth), CettaWireAtom.encode (InferenceCettaWire.encodePatterns patterns)]) :
     PureReturns program caller state (Atom.expression (Atom.symbol "gslt:rule:scope-well-scoped-list" :: [one, two])) state
       (Effects.boolean (Pattern.isWellScopedListAt depth patterns)) :=
-  scope_capture .patterns caller state depth (patternsValue patterns) one two _ captured
+  scope_capture .patterns caller state depth (ScopedCapture.patternsValue patterns) one two _ captured
     (well_scoped_list_returns state patterns depth)
 
 def naturalOptionTerm : Option Nat → Term
@@ -2735,7 +2721,7 @@ private abbrev indicesValue (indices : List Nat) : Atom :=
 
 attribute [local simp] indicesValue
 
-private def indexResult (index : Nat) (indices : List Nat) : Option Nat :=
+def indexResult (index : Nat) (indices : List Nat) : Option Nat :=
   if index ∈ indices then some (indices.idxOf index) else none
 
 private theorem index_result_cons (index first : Nat) (indices : List Nat) :
@@ -2749,42 +2735,42 @@ private theorem index_result_cons (index first : Nat) (indices : List Nat) :
 
 private theorem some_returns (caller : Subst) (state : State) (code value : Atom)
     (returned : PureReturns program caller state code state value) :
-    PureReturns program caller state (a "Some" [code]) state (a "Some" [value]) := by
+    PureReturns program caller state (ScopedCapture.a "Some" [code]) state (ScopedCapture.a "Some" [value]) := by
   apply PureData.constructor_return program caller state "Some" [code] [value]
     (by decide +kernel) (by decide)
   exact .cons returned .nil
 
 private def indexNextBody : Atom :=
-  a "let" [v "next", a "+" [v "position", number 1], a "Some" [v "next"]]
+  ScopedCapture.a "let" [v "next", ScopedCapture.a "+" [v "position", ScopedCapture.number 1], ScopedCapture.a "Some" [v "next"]]
 
 private def indexResultCases : SpaceSemantics.Cases :=
-  [(.symbol "None", .symbol "None"), (a "Some" [v "position"], indexNextBody)]
+  [(.symbol "None", .symbol "None"), (ScopedCapture.a "Some" [v "position"], indexNextBody)]
 
 private def indexConsBody : Atom :=
-  a "if" [a "==" [v "index", v "first"], a "Some" [number 0],
-    a "case" [a Helper.index.head [v "index", v "rest"],
+  ScopedCapture.a "if" [ScopedCapture.a "==" [v "index", v "first"], ScopedCapture.a "Some" [ScopedCapture.number 0],
+    ScopedCapture.a "case" [ScopedCapture.a Helper.index.head [v "index", v "rest"],
       .expression (indexResultCases.map fun row => .expression [row.1, row.2])]]
 
 private def indexCases : SpaceSemantics.Cases :=
   [(.symbol "LNil", .symbol "None"),
-   (a "LCons" [v "first", v "rest"], indexConsBody), (v "invalid", .symbol "None")]
+   (ScopedCapture.a "LCons" [v "first", v "rest"], indexConsBody), (v "invalid", .symbol "None")]
 
 private theorem index_shape : (equation .index).body =
-    a "case" [v "indices", .expression (indexCases.map fun row => .expression [row.1, row.2])] := by
+    ScopedCapture.a "case" [v "indices", .expression (indexCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
 theorem index_returns (state : State) (index : Nat) (indices : List Nat) :
     PureReturns program [] state (Atom.expression (Atom.symbol "gslt:rule:scope-index" :: [CettaWireAtom.encode (.natural index), CettaWireAtom.encode (InferenceCettaWire.encodeList Term.natural indices)])) state
       (CettaWireAtom.encode (naturalOptionTerm (if index ∈ indices then some (indices.idxOf index) else none))) := by
   change PureReturns program [] state
-    (a Helper.index.head [number index, indicesValue indices]) state
+    (ScopedCapture.a Helper.index.head [ScopedCapture.number index, indicesValue indices]) state
     (encoded (naturalOptionTerm (indexResult index indices)))
   induction indices with
   | nil =>
-      apply helper_call .index [] state [number index, indicesValue []] [number index, indicesValue []] _ rfl
+      apply helper_call .index [] state [ScopedCapture.number index, indicesValue []] [ScopedCapture.number index, indicesValue []] _ rfl
         (by simp only [List.map_cons, List.map_nil, Mettapedia.Languages.ProcessCalculi.MORK.applySubst_nil]) ?_
       rw [index_shape]
-      let caller := environment .index [number index, indicesValue []]
+      let caller := environment .index [ScopedCapture.number index, indicesValue []]
       apply case_returns program caller caller state state state (v "indices") (.symbol "LNil")
         (.symbol "None") _ _ indexCases (read_cases_encoded _)
       · simpa [caller, environment, Helper.names, InferenceCettaWire.encodeList,
@@ -2792,10 +2778,10 @@ theorem index_returns (state : State) (index : Nat) (indices : List Nat) :
       · simp [indexCases, SpaceSemantics.selectCase, SpaceSemantics.matchValue, matchAtom]
       · exact symbol_returns program caller state "None"
   | cons first indices ih =>
-      let caller := environment .index [number index, indicesValue (first :: indices)]
-      let selected := ("rest", indicesValue indices) :: ("first", number first) :: caller
-      apply helper_call .index [] state [number index, indicesValue (first :: indices)]
-        [number index, indicesValue (first :: indices)] _ rfl
+      let caller := environment .index [ScopedCapture.number index, indicesValue (first :: indices)]
+      let selected := ("rest", indicesValue indices) :: ("first", ScopedCapture.number first) :: caller
+      apply helper_call .index [] state [ScopedCapture.number index, indicesValue (first :: indices)]
+        [ScopedCapture.number index, indicesValue (first :: indices)] _ rfl
         (by simp only [List.map_cons, List.map_nil, Mettapedia.Languages.ProcessCalculi.MORK.applySubst_nil]) ?_
       rw [index_shape]
       apply case_returns program caller selected state state state (v "indices")
@@ -2805,7 +2791,7 @@ theorem index_returns (state : State) (index : Nat) (indices : List Nat) :
       · simp [indexCases, InferenceCettaWire.encodeList, CettaWireAtom.encode,
           SpaceSemantics.selectCase, SpaceSemantics.matchValue,
           SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup, selected, caller, environment, Helper.names]
-      · have compared : PureReturns program selected state (a "==" [v "index", v "first"]) state
+      · have compared : PureReturns program selected state (ScopedCapture.a "==" [v "index", v "first"]) state
             (Effects.boolean (decide (index = first))) := by
           simpa only [Term.natural.injEq] using
             CettaWireAtom.equality_captured_returns program selected state (.natural index) (.natural first)
@@ -2816,44 +2802,44 @@ theorem index_returns (state : State) (index : Nat) (indices : List Nat) :
         rw [index_result_cons]
         by_cases same : index = first
         · simpa [same, naturalOptionTerm, CettaWireAtom.encode, CettaWireAtom.encodeMany] using
-            some_returns selected state (number 0) (number 0)
+            some_returns selected state (ScopedCapture.number 0) (ScopedCapture.number 0)
               (grounded_returns program selected state (.int 0))
         · simp only [same, decide_false, Bool.false_eq_true, ite_false]
           have recursive := helper_capture .index selected state [v "index", v "rest"]
-            [number index, indicesValue indices] _ rfl
+            [ScopedCapture.number index, indicesValue indices] _ rfl
             (by simp [selected, caller, environment, Helper.names, applySubst, Subst.lookup]) ih
           cases found : indexResult index indices with
           | none =>
               apply case_returns program selected selected state state state
-                (a Helper.index.head [v "index", v "rest"]) (.symbol "None") (.symbol "None")
+                (ScopedCapture.a Helper.index.head [v "index", v "rest"]) (.symbol "None") (.symbol "None")
                 _ _ indexResultCases (read_cases_encoded _)
               · simpa [found, naturalOptionTerm, CettaWireAtom.encode] using recursive
               · simp [indexResultCases, SpaceSemantics.selectCase, SpaceSemantics.matchValue, matchAtom]
               · exact symbol_returns program selected state "None"
           | some position =>
-              let bound := ("position", number position) :: selected
-              let final := ("next", number (position + 1)) :: bound
+              let bound := ("position", ScopedCapture.number position) :: selected
+              let final := ("next", ScopedCapture.number (position + 1)) :: bound
               apply case_returns program selected bound state state state
-                (a Helper.index.head [v "index", v "rest"]) (a "Some" [number position]) indexNextBody
+                (ScopedCapture.a Helper.index.head [v "index", v "rest"]) (ScopedCapture.a "Some" [ScopedCapture.number position]) indexNextBody
                 _ _ indexResultCases (read_cases_encoded _)
               · simpa [found, naturalOptionTerm, CettaWireAtom.encode, CettaWireAtom.encodeMany] using recursive
               · simp [indexResultCases, SpaceSemantics.selectCase, SpaceSemantics.matchValue,
                   SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup, bound, selected, caller,
                   environment, Helper.names]
-              · apply named_let_returns bound state "next" _ (number (position + 1))
+              · apply named_let_returns bound state "next" _ (ScopedCapture.number (position + 1))
                 · simp [bound, selected, caller, environment, Helper.names, Subst.lookup]
                 · exact add_one_returns bound state position "position"
                     (by simp [bound, applySubst, Subst.lookup])
                 · simpa [found, naturalOptionTerm, CettaWireAtom.encode, CettaWireAtom.encodeMany,
                     final, applySubst, Subst.lookup] using
-                    some_returns final state (v "next") (number (position + 1))
+                    some_returns final state (v "next") (ScopedCapture.number (position + 1))
                       (by simpa [final, applySubst, Subst.lookup] using variable_returns program final state "next")
 
 theorem index_captured_returns (caller : Subst) (state : State) (index : Nat) (indices : List Nat)
     (one two : Atom) (captured : [one, two].map (applySubst caller) = [CettaWireAtom.encode (.natural index), CettaWireAtom.encode (InferenceCettaWire.encodeList Term.natural indices)]) :
     PureReturns program caller state (Atom.expression (Atom.symbol "gslt:rule:scope-index" :: [one, two])) state
       (CettaWireAtom.encode (naturalOptionTerm (if index ∈ indices then some (indices.idxOf index) else none))) :=
-  helper_capture .index caller state [one, two] [number index, indicesValue indices] _ rfl captured
+  helper_capture .index caller state [one, two] [ScopedCapture.number index, indicesValue indices] _ rfl captured
     (index_returns state index indices)
 
 def spineOptionTerm : Option (List Nat) → Term
@@ -2891,22 +2877,22 @@ private theorem variable_spine_nonvariable (depth : Nat) (pattern : Pattern) (ar
 
 private theorem member_indices_returns (caller : Subst) (state : State) (index : Nat) (indices : List Nat)
     (first second : String)
-    (indexCaptured : applySubst caller (v first) = number index)
+    (indexCaptured : applySubst caller (v first) = ScopedCapture.number index)
     (indicesCaptured : applySubst caller (v second) = indicesValue indices) :
-    PureReturns program caller state (a "gslt:automata:member" [v first, v second]) state
+    PureReturns program caller state (ScopedCapture.a "gslt:automata:member" [v first, v second]) state
       (Effects.boolean (decide (index ∈ indices))) := by
   have closed : PureReturns MatchAutomataProgram.program [] state
-      (a "gslt:automata:member" [number index, indicesValue indices]) state
+      (ScopedCapture.a "gslt:automata:member" [ScopedCapture.number index, indicesValue indices]) state
         (Effects.boolean (decide (index ∈ indices))) := by
-    simpa only [a, number, indicesValue, encoded, InferenceCettaWire.encodeList,
+    simpa only [ScopedCapture.a, ScopedCapture.number, indicesValue, encoded, InferenceCettaWire.encodeList,
       MatchAutomataSourceExecution.listValue, encodeList_map,
       Function.comp_def, id_eq, List.mem_map, Term.natural.injEq, exists_eq_right] using
       MatchAutomataSourceExecution.member_returns state (.natural index) (indices.map Term.natural)
   have captured : PureReturns MatchAutomataProgram.program caller state
-      (a "gslt:automata:member" [v first, v second]) state
+      (ScopedCapture.a "gslt:automata:member" [v first, v second]) state
         (Effects.boolean (decide (index ∈ indices))) := by
     apply PureData.raw_capture_returns MatchAutomataProgram.program [] caller state state
-      "gslt:automata:member" [number index, indicesValue indices] [v first, v second] _
+      "gslt:automata:member" [ScopedCapture.number index, indicesValue indices] [v first, v second] _
       (by decide +kernel) _ (by decide) _ closed
     · intro position bounded
       have small : position = 0 ∨ position = 1 := by simp only [List.length_cons, List.length_nil] at bounded; omega
@@ -2917,34 +2903,34 @@ private theorem member_indices_returns (caller : Subst) (state : State) (index :
     (by simp [codeWithin, expressionHeadWithin, RuleExecutionProgram.matcherHead]) captured
 
 private def spineSomeBody : Atom :=
-  a "if" [a "gslt:automata:member" [v "index", v "indices"], .symbol "None",
-    a "let" [v "all", a "LCons" [v "index", v "indices"], a "Some" [v "all"]]]
+  ScopedCapture.a "if" [ScopedCapture.a "gslt:automata:member" [v "index", v "indices"], .symbol "None",
+    ScopedCapture.a "let" [v "all", ScopedCapture.a "LCons" [v "index", v "indices"], ScopedCapture.a "Some" [v "all"]]]
 
 private def spineResultCases : SpaceSemantics.Cases :=
-  [(.symbol "None", .symbol "None"), (a "Some" [v "indices"], spineSomeBody)]
+  [(.symbol "None", .symbol "None"), (ScopedCapture.a "Some" [v "indices"], spineSomeBody)]
 
 private def spineVarBody : Atom :=
-  a "if" [a "<" [v "index", v "depth"],
-    a "case" [a Helper.spine.head [v "depth", v "rest"],
+  ScopedCapture.a "if" [ScopedCapture.a "<" [v "index", v "depth"],
+    ScopedCapture.a "case" [ScopedCapture.a Helper.spine.head [v "depth", v "rest"],
       .expression (spineResultCases.map fun row => .expression [row.1, row.2])], .symbol "None"]
 
 private def spineArgumentCases : SpaceSemantics.Cases :=
-  [(a "Var" [v "index"], spineVarBody), (v "nonvariable", .symbol "None")]
+  [(ScopedCapture.a "Var" [v "index"], spineVarBody), (v "nonvariable", .symbol "None")]
 
 private def spineConsBody : Atom :=
-  a "case" [v "argument", .expression (spineArgumentCases.map fun row => .expression [row.1, row.2])]
+  ScopedCapture.a "case" [v "argument", .expression (spineArgumentCases.map fun row => .expression [row.1, row.2])]
 
 private def spineCases : SpaceSemantics.Cases :=
-  [(.symbol "LNil", a "Some" [.symbol "LNil"]),
-   (a "LCons" [v "argument", v "rest"], spineConsBody), (v "invalid", .symbol "None")]
+  [(.symbol "LNil", ScopedCapture.a "Some" [.symbol "LNil"]),
+   (ScopedCapture.a "LCons" [v "argument", v "rest"], spineConsBody), (v "invalid", .symbol "None")]
 
 private theorem spine_shape : (equation .spine).body =
-    a "case" [v "arguments", .expression (spineCases.map fun row => .expression [row.1, row.2])] := by
+    ScopedCapture.a "case" [v "arguments", .expression (spineCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
 private theorem encoded_nonvariable_refuses (caller : Subst) (pattern : Pattern)
     (notVariable : ∀ index, pattern ≠ .bvar index) :
-    SpaceSemantics.matchValue caller (a "Var" [v "index"]) (patternValue pattern) = none := by
+    SpaceSemantics.matchValue caller (ScopedCapture.a "Var" [v "index"]) (ScopedCapture.patternValue pattern) = none := by
   cases pattern with
   | bvar index => exact False.elim (notVariable index rfl)
   | fvar | apply | lambda | multiLambda | subst | collection =>
@@ -2953,11 +2939,11 @@ private theorem encoded_nonvariable_refuses (caller : Subst) (pattern : Pattern)
 
 private theorem spine_argument_nonvariable_returns (caller : Subst) (state : State) (pattern : Pattern)
     (notVariable : ∀ index, pattern ≠ .bvar index)
-    (captured : applySubst caller (v "argument") = patternValue pattern)
+    (captured : applySubst caller (v "argument") = ScopedCapture.patternValue pattern)
     (fresh : Subst.lookup caller "nonvariable" = none) :
     PureReturns program caller state spineConsBody state (.symbol "None") := by
-  let rejected := ("nonvariable", patternValue pattern) :: caller
-  apply case_returns program caller rejected state state state (v "argument") (patternValue pattern)
+  let rejected := ("nonvariable", ScopedCapture.patternValue pattern) :: caller
+  apply case_returns program caller rejected state state state (v "argument") (ScopedCapture.patternValue pattern)
     (.symbol "None") (.symbol "None") _ spineArgumentCases (read_cases_encoded _)
   · simpa only [captured] using variable_returns program caller state "argument"
   · simp [spineArgumentCases, SpaceSemantics.selectCase, encoded_nonvariable_refuses caller pattern notVariable,
@@ -2967,17 +2953,17 @@ private theorem spine_argument_nonvariable_returns (caller : Subst) (state : Sta
 private theorem spine_cons_case (state : State) (depth : Nat) (pattern : Pattern) (arguments : List Pattern)
     (answer : Atom)
     (returned : PureReturns program
-      (("rest", patternsValue arguments) :: ("argument", patternValue pattern) ::
-        environment .spine [number depth, patternsValue (pattern :: arguments)]) state spineConsBody state answer) :
-    PureReturns program [] state (a Helper.spine.head [number depth, patternsValue (pattern :: arguments)])
+      (("rest", ScopedCapture.patternsValue arguments) :: ("argument", ScopedCapture.patternValue pattern) ::
+        environment .spine [ScopedCapture.number depth, ScopedCapture.patternsValue (pattern :: arguments)]) state spineConsBody state answer) :
+    PureReturns program [] state (ScopedCapture.a Helper.spine.head [ScopedCapture.number depth, ScopedCapture.patternsValue (pattern :: arguments)])
       state answer := by
-  apply helper_call .spine [] state [number depth, patternsValue (pattern :: arguments)]
-    [number depth, patternsValue (pattern :: arguments)] _ rfl
+  apply helper_call .spine [] state [ScopedCapture.number depth, ScopedCapture.patternsValue (pattern :: arguments)]
+    [ScopedCapture.number depth, ScopedCapture.patternsValue (pattern :: arguments)] _ rfl
     (by simp only [List.map_cons, List.map_nil, Mettapedia.Languages.ProcessCalculi.MORK.applySubst_nil]) ?_
   rw [spine_shape]
-  let caller := environment .spine [number depth, patternsValue (pattern :: arguments)]
-  let selected := ("rest", patternsValue arguments) :: ("argument", patternValue pattern) :: caller
-  apply case_returns program caller selected state state state (v "arguments") (patternsValue (pattern :: arguments))
+  let caller := environment .spine [ScopedCapture.number depth, ScopedCapture.patternsValue (pattern :: arguments)]
+  let selected := ("rest", ScopedCapture.patternsValue arguments) :: ("argument", ScopedCapture.patternValue pattern) :: caller
+  apply case_returns program caller selected state state state (v "arguments") (ScopedCapture.patternsValue (pattern :: arguments))
     spineConsBody answer _ spineCases (read_cases_encoded _)
   · simpa [caller, environment, Helper.names, applySubst, Subst.lookup] using
       variable_returns program caller state "arguments"
@@ -2992,25 +2978,25 @@ theorem variable_spine_returns (state : State) (depth : Nat) (arguments : List P
   induction arguments with
   | nil =>
       rw [variable_spine_nil]
-      apply helper_call .spine [] state [number depth, patternsValue []] [number depth, patternsValue []] _ rfl
+      apply helper_call .spine [] state [ScopedCapture.number depth, ScopedCapture.patternsValue []] [ScopedCapture.number depth, ScopedCapture.patternsValue []] _ rfl
         (by simp only [List.map_cons, List.map_nil, Mettapedia.Languages.ProcessCalculi.MORK.applySubst_nil]) ?_
       rw [spine_shape]
-      let caller := environment .spine [number depth, patternsValue []]
+      let caller := environment .spine [ScopedCapture.number depth, ScopedCapture.patternsValue []]
       apply case_returns program caller caller state state state (v "arguments") (.symbol "LNil")
-        (a "Some" [.symbol "LNil"]) _ _ spineCases (read_cases_encoded _)
+        (ScopedCapture.a "Some" [.symbol "LNil"]) _ _ spineCases (read_cases_encoded _)
       · simpa [caller, environment, Helper.names, InferenceCettaWire.encodePatterns,
           CettaWireAtom.encode, applySubst, Subst.lookup] using variable_returns program caller state "arguments"
       · simp [spineCases, SpaceSemantics.selectCase, SpaceSemantics.matchValue, matchAtom]
       · exact some_returns caller state (.symbol "LNil") (.symbol "LNil")
           (symbol_returns program caller state "LNil")
   | cons pattern arguments ih =>
-      let caller := environment .spine [number depth, patternsValue (pattern :: arguments)]
-      let selected := ("rest", patternsValue arguments) :: ("argument", patternValue pattern) :: caller
+      let caller := environment .spine [ScopedCapture.number depth, ScopedCapture.patternsValue (pattern :: arguments)]
+      let selected := ("rest", ScopedCapture.patternsValue arguments) :: ("argument", ScopedCapture.patternValue pattern) :: caller
       apply spine_cons_case state depth pattern arguments _ ?_
       cases pattern with
       | bvar index =>
-          let bound := ("index", number index) :: selected
-          apply case_returns program selected bound state state state (v "argument") (patternValue (.bvar index))
+          let bound := ("index", ScopedCapture.number index) :: selected
+          apply case_returns program selected bound state state state (v "argument") (ScopedCapture.patternValue (.bvar index))
             spineVarBody _ _ spineArgumentCases (read_cases_encoded _)
           · simpa [selected, applySubst, Subst.lookup] using variable_returns program selected state "argument"
           · simp [spineArgumentCases, InferenceCettaWire.encodePattern, CettaWireAtom.encode,
@@ -3025,12 +3011,12 @@ theorem variable_spine_returns (state : State) (depth : Nat) (arguments : List P
             by_cases bounded : index < depth
             · simp only [bounded, decide_true, ite_true]
               have recursive := helper_capture .spine bound state [v "depth", v "rest"]
-                [number depth, patternsValue arguments] _ rfl
+                [ScopedCapture.number depth, ScopedCapture.patternsValue arguments] _ rfl
                 (by simp [bound, selected, caller, environment, Helper.names, applySubst, Subst.lookup]) ih
               cases tail : Mettapedia.OSLF.MeTTaIL.RuleBinding.variableSpine? depth arguments with
               | none =>
                   apply case_returns program bound bound state state state
-                    (a Helper.spine.head [v "depth", v "rest"]) (.symbol "None") (.symbol "None")
+                    (ScopedCapture.a Helper.spine.head [v "depth", v "rest"]) (.symbol "None") (.symbol "None")
                     _ _ spineResultCases (read_cases_encoded _)
                   · simpa [tail, spineOptionTerm, CettaWireAtom.encode] using recursive
                   · simp [spineResultCases, SpaceSemantics.selectCase, SpaceSemantics.matchValue, matchAtom]
@@ -3039,7 +3025,7 @@ theorem variable_spine_returns (state : State) (depth : Nat) (arguments : List P
                   let found := ("indices", indicesValue indices) :: bound
                   let allBound := ("all", indicesValue (index :: indices)) :: found
                   apply case_returns program bound found state state state
-                    (a Helper.spine.head [v "depth", v "rest"]) (a "Some" [indicesValue indices])
+                    (ScopedCapture.a Helper.spine.head [v "depth", v "rest"]) (ScopedCapture.a "Some" [indicesValue indices])
                     spineSomeBody _ _ spineResultCases (read_cases_encoded _)
                   · simpa [tail, spineOptionTerm, CettaWireAtom.encode, CettaWireAtom.encodeMany] using recursive
                   · simp [spineResultCases, SpaceSemantics.selectCase, SpaceSemantics.matchValue,
@@ -3105,7 +3091,7 @@ theorem variable_spine_captured_returns (caller : Subst) (state : State) (depth 
     (one two : Atom) (captured : [one, two].map (applySubst caller) = [CettaWireAtom.encode (.natural depth), CettaWireAtom.encode (InferenceCettaWire.encodePatterns arguments)]) :
     PureReturns program caller state (Atom.expression (Atom.symbol "gslt:rule:scope-variable-spine" :: [one, two])) state
       (CettaWireAtom.encode (spineOptionTerm (Mettapedia.OSLF.MeTTaIL.RuleBinding.variableSpine? depth arguments))) :=
-  helper_capture .spine caller state [one, two] [number depth, patternsValue arguments] _ rfl captured
+  helper_capture .spine caller state [one, two] [ScopedCapture.number depth, ScopedCapture.patternsValue arguments] _ rfl captured
     (variable_spine_returns state depth arguments)
 
 
@@ -3133,62 +3119,62 @@ attribute [local simp] descriptorValue
 
 private theorem subtract_variables_returns (caller : Subst) (state : State) (left right : Nat)
     (first second : String) (bounded : right ≤ left)
-    (leftCaptured : applySubst caller (v first) = number left)
-    (rightCaptured : applySubst caller (v second) = number right) :
-    PureReturns program caller state (a "-" [v first, v second]) state (number (left - right)) := by
+    (leftCaptured : applySubst caller (v first) = ScopedCapture.number left)
+    (rightCaptured : applySubst caller (v second) = ScopedCapture.number right) :
+    PureReturns program caller state (ScopedCapture.a "-" [v first, v second]) state (ScopedCapture.number (left - right)) := by
   apply native_variable_call_returns program caller state state "-" [first, second] _
     (by decide) (by decide) _ (by decide)
   simp only [List.map_cons, List.map_nil, leftCaptured, rightCaptured]
   have castSubtraction : ((left - right : Nat) : Int) = (left : Int) - (right : Int) := by omega
-  simpa only [number, encoded, CettaWireAtom.encode, castSubtraction] using
+  simpa only [ScopedCapture.number, encoded, CettaWireAtom.encode, castSubtraction] using
     StdLib.integer_subtraction state (left : Int) (right : Int)
 
 private def shiftedAssignmentBody (base shift : String) : Atom :=
-  a "let*" [.expression
-    [.expression [v "offset", a "-" [v "index", v base]],
-     .expression [v "shifted", a "+" [v shift, v "offset"]]],
-    a "Var" [v "shifted"]]
+  ScopedCapture.a "let*" [.expression
+    [.expression [v "offset", ScopedCapture.a "-" [v "index", v base]],
+     .expression [v "shifted", ScopedCapture.a "+" [v shift, v "offset"]]],
+    ScopedCapture.a "Var" [v "shifted"]]
 
 private def occurrenceAssignmentCases : SpaceSemantics.Cases :=
-  [(.symbol "None", a "Var" [number 0]), (a "Some" [v "value"], v "value")]
+  [(.symbol "None", ScopedCapture.a "Var" [ScopedCapture.number 0]), (ScopedCapture.a "Some" [v "value"], v "value")]
 
 private def occurrenceAssignmentBody : Atom :=
-  a "if" [a "<" [v "index", v "dependencies"],
-    a "case" [a "gslt:rule:row-at" [v "index", v "arguments"],
+  ScopedCapture.a "if" [ScopedCapture.a "<" [v "index", v "dependencies"],
+    ScopedCapture.a "case" [ScopedCapture.a "gslt:rule:row-at" [v "index", v "arguments"],
       .expression (occurrenceAssignmentCases.map fun row => .expression [row.1, row.2])],
     shiftedAssignmentBody "dependencies" "depth"]
 
 private def recoveryAssignmentCases : SpaceSemantics.Cases :=
-  [(.symbol "None", a "let" [v "outside", a "+" [v "dependencies", v "ambient"], a "Var" [v "outside"]]),
-   (a "Some" [v "position"], a "Var" [v "position"])]
+  [(.symbol "None", ScopedCapture.a "let" [v "outside", ScopedCapture.a "+" [v "dependencies", v "ambient"], ScopedCapture.a "Var" [v "outside"]]),
+   (ScopedCapture.a "Some" [v "position"], ScopedCapture.a "Var" [v "position"])]
 
 private def recoveryAssignmentBody : Atom :=
-  a "if" [a "<" [v "index", v "depth"],
-    a "case" [a Helper.index.head [v "index", v "indices"],
+  ScopedCapture.a "if" [ScopedCapture.a "<" [v "index", v "depth"],
+    ScopedCapture.a "case" [ScopedCapture.a Helper.index.head [v "index", v "indices"],
       .expression (recoveryAssignmentCases.map fun row => .expression [row.1, row.2])],
     shiftedAssignmentBody "depth" "dependencies"]
 
 private def assignmentCases : SpaceSemantics.Cases :=
-  [(a "OccurrenceAssignment" [v "dependencies", v "depth", v "arguments"], occurrenceAssignmentBody),
-   (a "RecoveryAssignment" [v "depth", v "dependencies", v "ambient", v "indices"], recoveryAssignmentBody),
+  [(ScopedCapture.a "OccurrenceAssignment" [v "dependencies", v "depth", v "arguments"], occurrenceAssignmentBody),
+   (ScopedCapture.a "RecoveryAssignment" [v "depth", v "dependencies", v "ambient", v "indices"], recoveryAssignmentBody),
    (v "invalid", .symbol "None")]
 
 private theorem assignment_shape : (equation .assignment).body =
-    a "case" [v "assignment", .expression (assignmentCases.map fun row => .expression [row.1, row.2])] := by
+    ScopedCapture.a "case" [v "assignment", .expression (assignmentCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
 private theorem shifted_assignment_returns (caller : Subst) (state : State) (index base shift : Nat)
     (baseName shiftName : String) (bounded : base ≤ index)
-    (indexCaptured : applySubst caller (v "index") = number index)
-    (baseCaptured : applySubst caller (v baseName) = number base)
-    (shiftCaptured : applySubst caller (v shiftName) = number shift)
+    (indexCaptured : applySubst caller (v "index") = ScopedCapture.number index)
+    (baseCaptured : applySubst caller (v baseName) = ScopedCapture.number base)
+    (shiftCaptured : applySubst caller (v shiftName) = ScopedCapture.number shift)
     (offsetFresh : Subst.lookup caller "offset" = none)
     (shiftedFresh : Subst.lookup caller "shifted" = none)
     (shiftNotOffset : shiftName ≠ "offset") :
     PureReturns program caller state (shiftedAssignmentBody baseName shiftName) state
-      (patternValue (.bvar (shift + (index - base)))) := by
-  let offsetBound := ("offset", number (index - base)) :: caller
-  let final := ("shifted", number (shift + (index - base))) :: offsetBound
+      (ScopedCapture.patternValue (.bvar (shift + (index - base)))) := by
+  let offsetBound := ("offset", ScopedCapture.number (index - base)) :: caller
+  let final := ("shifted", ScopedCapture.number (shift + (index - base))) :: offsetBound
   have offsetReturned := subtract_variables_returns caller state index base "index" baseName bounded
     indexCaptured baseCaptured
   have shiftedFreshAtOffset : Subst.lookup offsetBound "shifted" = none := by
@@ -3198,8 +3184,8 @@ private theorem shifted_assignment_returns (caller : Subst) (state : State) (ind
     (by simp [offsetBound, applySubst, Subst.lookup])
   unfold shiftedAssignmentBody
   apply PureData.let_bindings_return
-    (pairs := [(v "offset", a "-" [v "index", v baseName]),
-      (v "shifted", a "+" [v shiftName, v "offset"])]) (final := final)
+    (pairs := [(v "offset", ScopedCapture.a "-" [v "index", v baseName]),
+      (v "shifted", ScopedCapture.a "+" [v shiftName, v "offset"])]) (final := final)
   · apply PureData.BindingsReturn.cons (bound := offsetBound) offsetReturned
     · simp [SpaceSemantics.matchBinding, SpaceSemantics.matchValue, matchAtom, offsetFresh, offsetBound]
     · apply PureData.BindingsReturn.cons (bound := final) shiftReturned
@@ -3210,14 +3196,14 @@ private theorem shifted_assignment_returns (caller : Subst) (state : State) (ind
       constructor_variables_return program final state "Var" ["shifted"] (by decide +kernel) (by decide)
 
 private theorem patterns_as_list (patterns : List Pattern) :
-    patternsValue patterns = MatchAutomataSourceExecution.listValue
+    ScopedCapture.patternsValue patterns = MatchAutomataSourceExecution.listValue
       (patterns.map InferenceCettaWire.encodePattern) := by
-  rw [patternsValue, InferenceCettaWire.encodePatterns_eq_encodeList]
+  rw [ScopedCapture.patternsValue, InferenceCettaWire.encodePatterns_eq_encodeList]
   simp [MatchAutomataSourceExecution.listValue, encodeList_map]
 
 private theorem row_at_patterns_returns (caller : Subst) (state : State) (index : Nat) (arguments : List Pattern)
-    (captured : [v "index", v "arguments"].map (applySubst caller) = [number index, patternsValue arguments]) :
-    PureReturns program caller state (a "gslt:rule:row-at" [v "index", v "arguments"]) state
+    (captured : [v "index", v "arguments"].map (applySubst caller) = [ScopedCapture.number index, ScopedCapture.patternsValue arguments]) :
+    PureReturns program caller state (ScopedCapture.a "gslt:rule:row-at" [v "index", v "arguments"]) state
       (encoded (MatchAutomataBindingExecution.payloadOptionTerm (arguments[index]?.map InferenceCettaWire.encodePattern))) := by
   have returned := RuleInstantiationExecution.RowLookup.row_at_captured_returns caller state index
     (arguments.map InferenceCettaWire.encodePattern) (v "index") (v "arguments")
@@ -3228,15 +3214,15 @@ private theorem row_at_patterns_returns (caller : Subst) (state : State) (index 
 theorem assignment_returns (state : State) (descriptor : AssignmentDescriptor) (index : Nat) :
     PureReturns program [] state (Atom.expression (Atom.symbol "gslt:rule:scope-assignment" :: [CettaWireAtom.encode descriptor.term, CettaWireAtom.encode (.natural index)])) state
       (CettaWireAtom.encode (InferenceCettaWire.encodePattern (descriptor.interpret index))) := by
-  apply helper_call .assignment [] state [descriptorValue descriptor, number index]
-    [descriptorValue descriptor, number index] _ rfl
+  apply helper_call .assignment [] state [descriptorValue descriptor, ScopedCapture.number index]
+    [descriptorValue descriptor, ScopedCapture.number index] _ rfl
     (by simp only [List.map_cons, List.map_nil, Mettapedia.Languages.ProcessCalculi.MORK.applySubst_nil]) ?_
   rw [assignment_shape]
-  let caller := environment .assignment [descriptorValue descriptor, number index]
+  let caller := environment .assignment [descriptorValue descriptor, ScopedCapture.number index]
   cases descriptor with
   | occurrence dependencies depth arguments =>
-      let selected := ("arguments", patternsValue arguments) :: ("depth", number depth) ::
-        ("dependencies", number dependencies) :: caller
+      let selected := ("arguments", ScopedCapture.patternsValue arguments) :: ("depth", ScopedCapture.number depth) ::
+        ("dependencies", ScopedCapture.number dependencies) :: caller
       apply case_returns program caller selected state state state (v "assignment")
         (descriptorValue (.occurrence dependencies depth arguments)) occurrenceAssignmentBody _ _
         assignmentCases (read_cases_encoded _)
@@ -3257,19 +3243,19 @@ theorem assignment_returns (state : State) (descriptor : AssignmentDescriptor) (
             cases found : arguments[index]? with
             | none =>
                 apply case_returns program selected selected state state state
-                  (a "gslt:rule:row-at" [v "index", v "arguments"]) (.symbol "None") (a "Var" [number 0])
+                  (ScopedCapture.a "gslt:rule:row-at" [v "index", v "arguments"]) (.symbol "None") (ScopedCapture.a "Var" [ScopedCapture.number 0])
                   _ _ occurrenceAssignmentCases (read_cases_encoded _)
                 · simpa [found, MatchAutomataBindingExecution.payloadOptionTerm, CettaWireAtom.encode] using lookup
                 · simp [occurrenceAssignmentCases, SpaceSemantics.selectCase, SpaceSemantics.matchValue, matchAtom]
                 · simpa [AssignmentDescriptor.interpret, Mettapedia.OSLF.MeTTaIL.RuleBinding.occurrenceAssignment,
                     bounded, List.getD_eq_getElem?_getD, found, InferenceCettaWire.encodePattern,
                     CettaWireAtom.encode, CettaWireAtom.encodeMany] using
-                    unary_constructor_of_returns program selected state state "Var" (number 0) (number 0)
+                    unary_constructor_of_returns program selected state state "Var" (ScopedCapture.number 0) (ScopedCapture.number 0)
                       (by decide +kernel) (by decide) (grounded_returns program selected state (.int 0))
             | some value =>
-                let final := ("value", patternValue value) :: selected
+                let final := ("value", ScopedCapture.patternValue value) :: selected
                 apply case_returns program selected final state state state
-                  (a "gslt:rule:row-at" [v "index", v "arguments"]) (a "Some" [patternValue value]) (v "value")
+                  (ScopedCapture.a "gslt:rule:row-at" [v "index", v "arguments"]) (ScopedCapture.a "Some" [ScopedCapture.patternValue value]) (v "value")
                   _ _ occurrenceAssignmentCases (read_cases_encoded _)
                 · simpa [found, MatchAutomataBindingExecution.payloadOptionTerm, CettaWireAtom.encode, CettaWireAtom.encodeMany] using lookup
                 · simp [occurrenceAssignmentCases, SpaceSemantics.selectCase, SpaceSemantics.matchValue,
@@ -3285,8 +3271,8 @@ theorem assignment_returns (state : State) (descriptor : AssignmentDescriptor) (
                 (by simp [selected, caller, environment, Helper.names, Subst.lookup])
                 (by simp [selected, caller, environment, Helper.names, Subst.lookup]) (by decide)
   | recovery depth dependencies ambient indices =>
-      let selected := ("indices", indicesValue indices) :: ("ambient", number ambient) ::
-        ("dependencies", number dependencies) :: ("depth", number depth) :: caller
+      let selected := ("indices", indicesValue indices) :: ("ambient", ScopedCapture.number ambient) ::
+        ("dependencies", ScopedCapture.number dependencies) :: ("depth", ScopedCapture.number depth) :: caller
       apply case_returns program caller selected state state state (v "assignment")
         (descriptorValue (.recovery depth dependencies ambient indices)) recoveryAssignmentBody _ _
         assignmentCases (read_cases_encoded _)
@@ -3304,10 +3290,10 @@ theorem assignment_returns (state : State) (descriptor : AssignmentDescriptor) (
             have lookup := index_captured_returns selected state index indices (v "index") (v "indices")
               (by simp [selected, caller, environment, Helper.names, applySubst, Subst.lookup])
             by_cases member : index ∈ indices
-            · let final := ("position", number (indices.idxOf index)) :: selected
+            · let final := ("position", ScopedCapture.number (indices.idxOf index)) :: selected
               apply case_returns program selected final state state state
-                (a Helper.index.head [v "index", v "indices"]) (a "Some" [number (indices.idxOf index)])
-                (a "Var" [v "position"]) _ _ recoveryAssignmentCases (read_cases_encoded _)
+                (ScopedCapture.a Helper.index.head [v "index", v "indices"]) (ScopedCapture.a "Some" [ScopedCapture.number (indices.idxOf index)])
+                (ScopedCapture.a "Var" [v "position"]) _ _ recoveryAssignmentCases (read_cases_encoded _)
               · simpa [indexResult, member, naturalOptionTerm, CettaWireAtom.encode, CettaWireAtom.encodeMany] using lookup
               · simp [recoveryAssignmentCases, SpaceSemantics.selectCase, SpaceSemantics.matchValue,
                   SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup, final, selected, caller,
@@ -3316,14 +3302,14 @@ theorem assignment_returns (state : State) (descriptor : AssignmentDescriptor) (
                   bounded, member, InferenceCettaWire.encodePattern, CettaWireAtom.encode, CettaWireAtom.encodeMany,
                   final, applySubst, Subst.lookup] using
                   constructor_variables_return program final state "Var" ["position"] (by decide +kernel) (by decide)
-            · let final := ("outside", number (dependencies + ambient)) :: selected
+            · let final := ("outside", ScopedCapture.number (dependencies + ambient)) :: selected
               apply case_returns program selected selected state state state
-                (a Helper.index.head [v "index", v "indices"]) (.symbol "None")
-                (a "let" [v "outside", a "+" [v "dependencies", v "ambient"], a "Var" [v "outside"]])
+                (ScopedCapture.a Helper.index.head [v "index", v "indices"]) (.symbol "None")
+                (ScopedCapture.a "let" [v "outside", ScopedCapture.a "+" [v "dependencies", v "ambient"], ScopedCapture.a "Var" [v "outside"]])
                 _ _ recoveryAssignmentCases (read_cases_encoded _)
               · simpa [indexResult, member, naturalOptionTerm, CettaWireAtom.encode] using lookup
               · simp [recoveryAssignmentCases, SpaceSemantics.selectCase, SpaceSemantics.matchValue, matchAtom]
-              · apply named_let_returns selected state "outside" _ (number (dependencies + ambient))
+              · apply named_let_returns selected state "outside" _ (ScopedCapture.number (dependencies + ambient))
                 · simp [selected, caller, environment, Helper.names, Subst.lookup]
                 · exact add_variables_returns selected state dependencies ambient "dependencies" "ambient"
                     (by simp [selected, applySubst, Subst.lookup]) (by simp [selected, applySubst, Subst.lookup])
@@ -3342,7 +3328,7 @@ theorem assignment_captured_returns (caller : Subst) (state : State) (descriptor
     (one two : Atom) (captured : [one, two].map (applySubst caller) = [CettaWireAtom.encode descriptor.term, CettaWireAtom.encode (.natural index)]) :
     PureReturns program caller state (Atom.expression (Atom.symbol "gslt:rule:scope-assignment" :: [one, two])) state
       (CettaWireAtom.encode (InferenceCettaWire.encodePattern (descriptor.interpret index))) :=
-  helper_capture .assignment caller state [one, two] [descriptorValue descriptor, number index] _ rfl captured
+  helper_capture .assignment caller state [one, two] [descriptorValue descriptor, ScopedCapture.number index] _ rfl captured
     (assignment_returns state descriptor index)
 
 open Mettapedia.OSLF.MeTTaIL
@@ -3380,121 +3366,121 @@ private def SubstitutionForm.formal : SubstitutionForm → String
 attribute [local simp] SubstitutionForm.helper SubstitutionForm.formal
 
 private def substituteBvarBody : Atom :=
-  a "if" [a "<" [v "index", v "prefix"], v "pattern",
-    a "let*" [.expression
-      [.expression [v "original", a "-" [v "index", v "prefix"]],
-       .expression [v "image", a Helper.assignment.head [v "assignment", v "original"]]],
-      a "gslt:rule:lift-bvars" [number 0, v "prefix", v "image"]]]
+  ScopedCapture.a "if" [ScopedCapture.a "<" [v "index", v "prefix"], v "pattern",
+    ScopedCapture.a "let*" [.expression
+      [.expression [v "original", ScopedCapture.a "-" [v "index", v "prefix"]],
+       .expression [v "image", ScopedCapture.a Helper.assignment.head [v "assignment", v "original"]]],
+      ScopedCapture.a "gslt:rule:lift-bvars" [ScopedCapture.number 0, v "prefix", v "image"]]]
 
 private def substituteAppBody : Atom :=
-  a "let" [v "values", a Helper.substituteList.head [v "assignment", v "prefix", v "children"],
-    a "PApp" [v "head", v "values"]]
+  ScopedCapture.a "let" [v "values", ScopedCapture.a Helper.substituteList.head [v "assignment", v "prefix", v "children"],
+    ScopedCapture.a "PApp" [v "head", v "values"]]
 
 private def substituteBinderBody (many : Bool) : Atom :=
-  a "let*" [.expression
-    [.expression [v "next", a "+" [v "prefix", if many then v "arity" else number 1]],
-     .expression [v "value", a Helper.substitute.head [v "assignment", v "next", v "body"]]],
-    if many then a "PMultiLam" [v "arity", v "binders", v "value"] else a "PLam" [v "binder", v "value"]]
+  ScopedCapture.a "let*" [.expression
+    [.expression [v "next", ScopedCapture.a "+" [v "prefix", if many then v "arity" else ScopedCapture.number 1]],
+     .expression [v "value", ScopedCapture.a Helper.substitute.head [v "assignment", v "next", v "body"]]],
+    if many then ScopedCapture.a "PMultiLam" [v "arity", v "binders", v "value"] else ScopedCapture.a "PLam" [v "binder", v "value"]]
 
 private def substituteSubstBody : Atom :=
-  a "let*" [.expression
-    [.expression [v "next", a "+" [v "prefix", number 1]],
-     .expression [v "value", a Helper.substitute.head [v "assignment", v "next", v "body"]],
-     .expression [v "replacement-value", a Helper.substitute.head [v "assignment", v "prefix", v "replacement"]]],
-    a "PSubst" [v "value", v "replacement-value"]]
+  ScopedCapture.a "let*" [.expression
+    [.expression [v "next", ScopedCapture.a "+" [v "prefix", ScopedCapture.number 1]],
+     .expression [v "value", ScopedCapture.a Helper.substitute.head [v "assignment", v "next", v "body"]],
+     .expression [v "replacement-value", ScopedCapture.a Helper.substitute.head [v "assignment", v "prefix", v "replacement"]]],
+    ScopedCapture.a "PSubst" [v "value", v "replacement-value"]]
 
 private def substituteCollectionBody : Atom :=
-  a "let" [v "values", a Helper.substituteList.head [v "assignment", v "prefix", v "elements"],
-    a "PCollection" [v "kind", v "values", v "rest"]]
+  ScopedCapture.a "let" [v "values", ScopedCapture.a Helper.substituteList.head [v "assignment", v "prefix", v "elements"],
+    ScopedCapture.a "PCollection" [v "kind", v "values", v "rest"]]
 
 private def substituteConsBody : Atom :=
-  a "let*" [.expression
-    [.expression [v "head", a Helper.substitute.head [v "assignment", v "prefix", v "pattern"]],
-     .expression [v "tail", a Helper.substituteList.head [v "assignment", v "prefix", v "rest"]]],
-    a "LCons" [v "head", v "tail"]]
+  ScopedCapture.a "let*" [.expression
+    [.expression [v "head", ScopedCapture.a Helper.substitute.head [v "assignment", v "prefix", v "pattern"]],
+     .expression [v "tail", ScopedCapture.a Helper.substituteList.head [v "assignment", v "prefix", v "rest"]]],
+    ScopedCapture.a "LCons" [v "head", v "tail"]]
 
 private def substitutionCases : SubstitutionForm → SpaceSemantics.Cases
   | .pattern =>
-      [(a "Var" [v "index"], substituteBvarBody), (a "FVar" [v "name"], v "pattern"),
-       (a "PApp" [v "head", v "children"], substituteAppBody),
-       (a "PLam" [v "binder", v "body"], substituteBinderBody false),
-       (a "PMultiLam" [v "arity", v "binders", v "body"], substituteBinderBody true),
-       (a "PSubst" [v "body", v "replacement"], substituteSubstBody),
-       (a "PCollection" [v "kind", v "elements", v "rest"], substituteCollectionBody),
+      [(ScopedCapture.a "Var" [v "index"], substituteBvarBody), (ScopedCapture.a "FVar" [v "name"], v "pattern"),
+       (ScopedCapture.a "PApp" [v "head", v "children"], substituteAppBody),
+       (ScopedCapture.a "PLam" [v "binder", v "body"], substituteBinderBody false),
+       (ScopedCapture.a "PMultiLam" [v "arity", v "binders", v "body"], substituteBinderBody true),
+       (ScopedCapture.a "PSubst" [v "body", v "replacement"], substituteSubstBody),
+       (ScopedCapture.a "PCollection" [v "kind", v "elements", v "rest"], substituteCollectionBody),
        (v "invalid", .symbol "None")]
   | .patterns =>
-      [(.symbol "LNil", .symbol "LNil"), (a "LCons" [v "pattern", v "rest"], substituteConsBody),
+      [(.symbol "LNil", .symbol "LNil"), (ScopedCapture.a "LCons" [v "pattern", v "rest"], substituteConsBody),
        (v "invalid", .symbol "None")]
 
 private theorem substitution_shape (form : SubstitutionForm) : (equation form.helper).body =
-    a "case" [v form.formal, .expression ((substitutionCases form).map fun row => .expression [row.1, row.2])] := by
+    ScopedCapture.a "case" [v form.formal, .expression ((substitutionCases form).map fun row => .expression [row.1, row.2])] := by
   cases form <;> decide +kernel
 
 private theorem substitution_case_returns (form : SubstitutionForm) (state : State)
     (descriptor : AssignmentDescriptor) (binderPrefix : Nat) (value : Atom) (selected : Subst) (body answer : Atom)
-    (matched : SpaceSemantics.selectCase (environment form.helper [descriptorValue descriptor, number binderPrefix, value])
+    (matched : SpaceSemantics.selectCase (environment form.helper [descriptorValue descriptor, ScopedCapture.number binderPrefix, value])
       value (substitutionCases form) = some (selected, body))
     (returned : PureReturns program selected state body state answer) :
-    PureReturns program [] state (a form.helper.head [descriptorValue descriptor, number binderPrefix, value]) state answer := by
-  apply helper_call form.helper [] state [descriptorValue descriptor, number binderPrefix, value]
-    [descriptorValue descriptor, number binderPrefix, value] answer (by cases form <;> rfl)
+    PureReturns program [] state (ScopedCapture.a form.helper.head [descriptorValue descriptor, ScopedCapture.number binderPrefix, value]) state answer := by
+  apply helper_call form.helper [] state [descriptorValue descriptor, ScopedCapture.number binderPrefix, value]
+    [descriptorValue descriptor, ScopedCapture.number binderPrefix, value] answer (by cases form <;> rfl)
     (by simp only [List.map_cons, List.map_nil, Mettapedia.Languages.ProcessCalculi.MORK.applySubst_nil]) ?_
   rw [substitution_shape]
-  apply case_returns program (environment form.helper [descriptorValue descriptor, number binderPrefix, value])
+  apply case_returns program (environment form.helper [descriptorValue descriptor, ScopedCapture.number binderPrefix, value])
     selected state state state (v form.formal) value body answer _ (substitutionCases form) (read_cases_encoded _)
     _ matched returned
   cases form with
   | pattern => simpa [environment, Helper.names, applySubst, Subst.lookup] using
-      variable_returns program (environment .substitute [descriptorValue descriptor, number binderPrefix, value]) state "pattern"
+      variable_returns program (environment .substitute [descriptorValue descriptor, ScopedCapture.number binderPrefix, value]) state "pattern"
   | patterns => simpa [environment, Helper.names, applySubst, Subst.lookup] using
-      variable_returns program (environment .substituteList [descriptorValue descriptor, number binderPrefix, value]) state "patterns"
+      variable_returns program (environment .substituteList [descriptorValue descriptor, ScopedCapture.number binderPrefix, value]) state "patterns"
 
 private theorem substitution_capture (form : SubstitutionForm) (caller : Subst) (state : State)
     (descriptor : AssignmentDescriptor) (binderPrefix : Nat) (value one two three answer : Atom)
-    (captured : [one, two, three].map (applySubst caller) = [descriptorValue descriptor, number binderPrefix, value])
-    (returned : PureReturns program [] state (a form.helper.head [descriptorValue descriptor, number binderPrefix, value]) state answer) :
-    PureReturns program caller state (a form.helper.head [one, two, three]) state answer :=
-  helper_capture form.helper caller state [one, two, three] [descriptorValue descriptor, number binderPrefix, value]
+    (captured : [one, two, three].map (applySubst caller) = [descriptorValue descriptor, ScopedCapture.number binderPrefix, value])
+    (returned : PureReturns program [] state (ScopedCapture.a form.helper.head [descriptorValue descriptor, ScopedCapture.number binderPrefix, value]) state answer) :
+    PureReturns program caller state (ScopedCapture.a form.helper.head [one, two, three]) state answer :=
+  helper_capture form.helper caller state [one, two, three] [descriptorValue descriptor, ScopedCapture.number binderPrefix, value]
     answer (by cases form <;> rfl) captured returned
 
 private theorem substitution_list_from_elements (state : State) (descriptor : AssignmentDescriptor)
     (binderPrefix : Nat) (patterns : List Pattern)
     (elements : ∀ pattern ∈ patterns, PureReturns program [] state
-      (a Helper.substitute.head [descriptorValue descriptor, number binderPrefix, patternValue pattern]) state
-      (patternValue (substitutionResult descriptor binderPrefix pattern))) :
+      (ScopedCapture.a Helper.substitute.head [descriptorValue descriptor, ScopedCapture.number binderPrefix, ScopedCapture.patternValue pattern]) state
+      (ScopedCapture.patternValue (substitutionResult descriptor binderPrefix pattern))) :
     PureReturns program [] state
-      (a Helper.substituteList.head [descriptorValue descriptor, number binderPrefix, patternsValue patterns]) state
-      (patternsValue (substitutionListResult descriptor binderPrefix patterns)) := by
+      (ScopedCapture.a Helper.substituteList.head [descriptorValue descriptor, ScopedCapture.number binderPrefix, ScopedCapture.patternsValue patterns]) state
+      (ScopedCapture.patternsValue (substitutionListResult descriptor binderPrefix patterns)) := by
   induction patterns with
   | nil =>
-      apply substitution_case_returns .patterns state descriptor binderPrefix (patternsValue [])
-        (environment .substituteList [descriptorValue descriptor, number binderPrefix, patternsValue []]) (.symbol "LNil")
+      apply substitution_case_returns .patterns state descriptor binderPrefix (ScopedCapture.patternsValue [])
+        (environment .substituteList [descriptorValue descriptor, ScopedCapture.number binderPrefix, ScopedCapture.patternsValue []]) (.symbol "LNil")
       · simp [substitutionCases, InferenceCettaWire.encodePatterns, CettaWireAtom.encode,
           SpaceSemantics.selectCase, SpaceSemantics.matchValue, matchAtom]
       · simpa [substitutionListResult, Mettapedia.OSLF.MeTTaIL.ContextSubstitution.substituteList, InferenceCettaWire.encodePatterns,
           CettaWireAtom.encode] using symbol_returns program _ state "LNil"
   | cons pattern patterns ih =>
-      let caller := environment .substituteList [descriptorValue descriptor, number binderPrefix, patternsValue (pattern :: patterns)]
-      let selected := ("rest", patternsValue patterns) :: ("pattern", patternValue pattern) :: caller
-      let headBound := ("head", patternValue (substitutionResult descriptor binderPrefix pattern)) :: selected
-      let final := ("tail", patternsValue (substitutionListResult descriptor binderPrefix patterns)) :: headBound
-      apply substitution_case_returns .patterns state descriptor binderPrefix (patternsValue (pattern :: patterns)) selected substituteConsBody
+      let caller := environment .substituteList [descriptorValue descriptor, ScopedCapture.number binderPrefix, ScopedCapture.patternsValue (pattern :: patterns)]
+      let selected := ("rest", ScopedCapture.patternsValue patterns) :: ("pattern", ScopedCapture.patternValue pattern) :: caller
+      let headBound := ("head", ScopedCapture.patternValue (substitutionResult descriptor binderPrefix pattern)) :: selected
+      let final := ("tail", ScopedCapture.patternsValue (substitutionListResult descriptor binderPrefix patterns)) :: headBound
+      apply substitution_case_returns .patterns state descriptor binderPrefix (ScopedCapture.patternsValue (pattern :: patterns)) selected substituteConsBody
       · simp [substitutionCases, InferenceCettaWire.encodePatterns, CettaWireAtom.encode, CettaWireAtom.encodeMany,
           SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues,
           matchAtom, Subst.lookup, selected, caller, environment, Helper.names]
       · unfold substituteConsBody
         apply PureData.let_bindings_return
-          (pairs := [(v "head", a Helper.substitute.head [v "assignment", v "prefix", v "pattern"]),
-            (v "tail", a Helper.substituteList.head [v "assignment", v "prefix", v "rest"])]) (final := final)
+          (pairs := [(v "head", ScopedCapture.a Helper.substitute.head [v "assignment", v "prefix", v "pattern"]),
+            (v "tail", ScopedCapture.a Helper.substituteList.head [v "assignment", v "prefix", v "rest"])]) (final := final)
         · apply PureData.BindingsReturn.cons (bound := headBound)
-          · exact substitution_capture .pattern selected state descriptor binderPrefix (patternValue pattern)
+          · exact substitution_capture .pattern selected state descriptor binderPrefix (ScopedCapture.patternValue pattern)
               (v "assignment") (v "prefix") (v "pattern") _
               (by simp [selected, caller, environment, Helper.names, applySubst, Subst.lookup])
               (elements pattern (by simp))
           · simp [SpaceSemantics.matchBinding, SpaceSemantics.matchValue, matchAtom, Subst.lookup,
               headBound, selected, caller, environment, Helper.names]
           · apply PureData.BindingsReturn.cons (bound := final)
-            · exact substitution_capture .patterns headBound state descriptor binderPrefix (patternsValue patterns)
+            · exact substitution_capture .patterns headBound state descriptor binderPrefix (ScopedCapture.patternsValue patterns)
                 (v "assignment") (v "prefix") (v "rest") _
                 (by simp [headBound, selected, caller, environment, Helper.names, applySubst, Subst.lookup])
                 (ih (fun child member => elements child (List.mem_cons_of_mem _ member)))
@@ -3509,13 +3495,13 @@ theorem substitute_returns (state : State) (descriptor : AssignmentDescriptor) (
     PureReturns program [] state (Atom.expression (Atom.symbol "gslt:rule:scope-substitute" :: [CettaWireAtom.encode descriptor.term, CettaWireAtom.encode (.natural binderPrefix), CettaWireAtom.encode (InferenceCettaWire.encodePattern pattern)])) state
       (CettaWireAtom.encode (InferenceCettaWire.encodePattern (Mettapedia.OSLF.MeTTaIL.ContextSubstitution.substitute (Mettapedia.OSLF.MeTTaIL.ContextSubstitution.lift binderPrefix (descriptor).interpret) pattern))) := by
   change PureReturns program [] state
-    (a Helper.substitute.head [descriptorValue descriptor, number binderPrefix, patternValue pattern]) state
-    (patternValue (substitutionResult descriptor binderPrefix pattern))
+    (ScopedCapture.a Helper.substitute.head [descriptorValue descriptor, ScopedCapture.number binderPrefix, ScopedCapture.patternValue pattern]) state
+    (ScopedCapture.patternValue (substitutionResult descriptor binderPrefix pattern))
   induction pattern using Pattern.inductionOn generalizing binderPrefix with
   | hbvar index =>
-      let caller := environment .substitute [descriptorValue descriptor, number binderPrefix, patternValue (.bvar index)]
-      let selected := ("index", number index) :: caller
-      apply substitution_case_returns .pattern state descriptor binderPrefix (patternValue (.bvar index)) selected substituteBvarBody
+      let caller := environment .substitute [descriptorValue descriptor, ScopedCapture.number binderPrefix, ScopedCapture.patternValue (.bvar index)]
+      let selected := ("index", ScopedCapture.number index) :: caller
+      apply substitution_case_returns .pattern state descriptor binderPrefix (ScopedCapture.patternValue (.bvar index)) selected substituteBvarBody
       · simp [substitutionCases, InferenceCettaWire.encodePattern, CettaWireAtom.encode, CettaWireAtom.encodeMany,
           SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues,
           matchAtom, Subst.lookup, selected, caller, environment, Helper.names]
@@ -3529,11 +3515,11 @@ theorem substitute_returns (state : State) (descriptor : AssignmentDescriptor) (
               selected, caller, environment, Helper.names, applySubst, Subst.lookup] using
               variable_returns program selected state "pattern"
           · simp only [bounded, decide_false, Bool.false_eq_true, ite_false]
-            let originalBound := ("original", number (index - binderPrefix)) :: selected
-            let final := ("image", patternValue (descriptor.interpret (index - binderPrefix))) :: originalBound
+            let originalBound := ("original", ScopedCapture.number (index - binderPrefix)) :: selected
+            let final := ("image", ScopedCapture.patternValue (descriptor.interpret (index - binderPrefix))) :: originalBound
             apply PureData.let_bindings_return
-              (pairs := [(v "original", a "-" [v "index", v "prefix"]),
-                (v "image", a Helper.assignment.head [v "assignment", v "original"])]) (final := final)
+              (pairs := [(v "original", ScopedCapture.a "-" [v "index", v "prefix"]),
+                (v "image", ScopedCapture.a Helper.assignment.head [v "assignment", v "original"])]) (final := final)
             · apply PureData.BindingsReturn.cons (bound := originalBound)
               · exact subtract_variables_returns selected state index binderPrefix "index" "prefix" (by omega)
                   (by simp [selected, applySubst, Subst.lookup])
@@ -3549,29 +3535,29 @@ theorem substitute_returns (state : State) (descriptor : AssignmentDescriptor) (
                 · exact .nil _ _
             · simpa [substitutionResult, Mettapedia.OSLF.MeTTaIL.ContextSubstitution.substitute, Mettapedia.OSLF.MeTTaIL.ContextSubstitution.lift, bounded] using
                 RuleInstantiationExecution.lift_bvars_captured_returns final state 0 binderPrefix
-                  (descriptor.interpret (index - binderPrefix)) (number 0) (v "prefix") (v "image")
+                  (descriptor.interpret (index - binderPrefix)) (ScopedCapture.number 0) (v "prefix") (v "image")
                   (by simp [final, originalBound, selected, caller, environment, Helper.names, applySubst, Subst.lookup])
   | hfvar name =>
-      let caller := environment .substitute [descriptorValue descriptor, number binderPrefix, patternValue (.fvar name)]
+      let caller := environment .substitute [descriptorValue descriptor, ScopedCapture.number binderPrefix, ScopedCapture.patternValue (.fvar name)]
       let selected := ("name", encoded (.string name)) :: caller
-      apply substitution_case_returns .pattern state descriptor binderPrefix (patternValue (.fvar name)) selected (v "pattern")
+      apply substitution_case_returns .pattern state descriptor binderPrefix (ScopedCapture.patternValue (.fvar name)) selected (v "pattern")
       · simp [substitutionCases, InferenceCettaWire.encodePattern, CettaWireAtom.encode, CettaWireAtom.encodeMany,
           SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues,
           matchAtom, Subst.lookup, selected, caller, environment, Helper.names]
       · simpa [substitutionResult, Mettapedia.OSLF.MeTTaIL.ContextSubstitution.substitute, selected, caller, environment, Helper.names,
           applySubst, Subst.lookup] using variable_returns program selected state "pattern"
   | happly head children ih =>
-      let caller := environment .substitute [descriptorValue descriptor, number binderPrefix, patternValue (.apply head children)]
-      let selected := ("children", patternsValue children) :: ("head", encoded (.string head)) :: caller
-      let final := ("values", patternsValue (substitutionListResult descriptor binderPrefix children)) :: selected
-      apply substitution_case_returns .pattern state descriptor binderPrefix (patternValue (.apply head children)) selected substituteAppBody
+      let caller := environment .substitute [descriptorValue descriptor, ScopedCapture.number binderPrefix, ScopedCapture.patternValue (.apply head children)]
+      let selected := ("children", ScopedCapture.patternsValue children) :: ("head", encoded (.string head)) :: caller
+      let final := ("values", ScopedCapture.patternsValue (substitutionListResult descriptor binderPrefix children)) :: selected
+      apply substitution_case_returns .pattern state descriptor binderPrefix (ScopedCapture.patternValue (.apply head children)) selected substituteAppBody
       · simp [substitutionCases, InferenceCettaWire.encodePattern, CettaWireAtom.encode, CettaWireAtom.encodeMany,
           SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues,
           matchAtom, Subst.lookup, selected, caller, environment, Helper.names]
       · unfold substituteAppBody
-        apply named_let_returns selected state "values" _ (patternsValue (substitutionListResult descriptor binderPrefix children))
+        apply named_let_returns selected state "values" _ (ScopedCapture.patternsValue (substitutionListResult descriptor binderPrefix children))
         · simp [selected, caller, environment, Helper.names, Subst.lookup]
-        · exact substitution_capture .patterns selected state descriptor binderPrefix (patternsValue children)
+        · exact substitution_capture .patterns selected state descriptor binderPrefix (ScopedCapture.patternsValue children)
             (v "assignment") (v "prefix") (v "children") _
             (by simp [selected, caller, environment, Helper.names, applySubst, Subst.lookup])
             (substitution_list_from_elements state descriptor binderPrefix children (fun child member => ih child member binderPrefix))
@@ -3580,27 +3566,27 @@ theorem substitute_returns (state : State) (descriptor : AssignmentDescriptor) (
             applySubst, Subst.lookup] using
             constructor_variables_return program final state "PApp" ["head", "values"] (by decide +kernel) (by decide)
   | hlambda binder body ih =>
-      let caller := environment .substitute [descriptorValue descriptor, number binderPrefix, patternValue (.lambda binder body)]
-      let selected := ("body", patternValue body) :: ("binder", encoded (InferenceCettaWire.encodeBinder binder)) :: caller
-      let nextBound := ("next", number (binderPrefix + 1)) :: selected
-      let final := ("value", patternValue (substitutionResult descriptor (binderPrefix + 1) body)) :: nextBound
+      let caller := environment .substitute [descriptorValue descriptor, ScopedCapture.number binderPrefix, ScopedCapture.patternValue (.lambda binder body)]
+      let selected := ("body", ScopedCapture.patternValue body) :: ("binder", encoded (InferenceCettaWire.encodeBinder binder)) :: caller
+      let nextBound := ("next", ScopedCapture.number (binderPrefix + 1)) :: selected
+      let final := ("value", ScopedCapture.patternValue (substitutionResult descriptor (binderPrefix + 1) body)) :: nextBound
       rw [substitution_result_lambda]
-      apply substitution_case_returns .pattern state descriptor binderPrefix (patternValue (.lambda binder body)) selected (substituteBinderBody false)
+      apply substitution_case_returns .pattern state descriptor binderPrefix (ScopedCapture.patternValue (.lambda binder body)) selected (substituteBinderBody false)
       · simp [substitutionCases, InferenceCettaWire.encodePattern, CettaWireAtom.encode, CettaWireAtom.encodeMany,
           SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues,
           matchAtom, Subst.lookup, selected, caller, environment, Helper.names]
       · unfold substituteBinderBody
         simp only [Bool.false_eq_true, ite_false]
         apply PureData.let_bindings_return
-          (pairs := [(v "next", a "+" [v "prefix", number 1]),
-            (v "value", a Helper.substitute.head [v "assignment", v "next", v "body"])]) (final := final)
+          (pairs := [(v "next", ScopedCapture.a "+" [v "prefix", ScopedCapture.number 1]),
+            (v "value", ScopedCapture.a Helper.substitute.head [v "assignment", v "next", v "body"])]) (final := final)
         · apply PureData.BindingsReturn.cons (bound := nextBound)
           · exact add_one_returns selected state binderPrefix "prefix"
               (by simp [selected, caller, environment, Helper.names, applySubst, Subst.lookup])
           · simp [SpaceSemantics.matchBinding, SpaceSemantics.matchValue, matchAtom, Subst.lookup,
               nextBound, selected, caller, environment, Helper.names]
           · apply PureData.BindingsReturn.cons (bound := final)
-            · exact substitution_capture .pattern nextBound state descriptor (binderPrefix + 1) (patternValue body)
+            · exact substitution_capture .pattern nextBound state descriptor (binderPrefix + 1) (ScopedCapture.patternValue body)
                 (v "assignment") (v "next") (v "body") _
                 (by simp [nextBound, selected, caller, environment, Helper.names, applySubst, Subst.lookup]) (ih (binderPrefix + 1))
             · simp [SpaceSemantics.matchBinding, SpaceSemantics.matchValue, matchAtom, Subst.lookup,
@@ -3610,21 +3596,21 @@ theorem substitute_returns (state : State) (descriptor : AssignmentDescriptor) (
             final, nextBound, selected, applySubst, Subst.lookup] using
             constructor_variables_return program final state "PLam" ["binder", "value"] (by decide +kernel) (by decide)
   | hmultiLambda arity binders body ih =>
-      let caller := environment .substitute [descriptorValue descriptor, number binderPrefix, patternValue (.multiLambda arity binders body)]
-      let selected := ("body", patternValue body) ::
-        ("binders", encoded (InferenceCettaWire.encodeList Term.string binders)) :: ("arity", number arity) :: caller
-      let nextBound := ("next", number (binderPrefix + arity)) :: selected
-      let final := ("value", patternValue (substitutionResult descriptor (binderPrefix + arity) body)) :: nextBound
+      let caller := environment .substitute [descriptorValue descriptor, ScopedCapture.number binderPrefix, ScopedCapture.patternValue (.multiLambda arity binders body)]
+      let selected := ("body", ScopedCapture.patternValue body) ::
+        ("binders", encoded (InferenceCettaWire.encodeList Term.string binders)) :: ("arity", ScopedCapture.number arity) :: caller
+      let nextBound := ("next", ScopedCapture.number (binderPrefix + arity)) :: selected
+      let final := ("value", ScopedCapture.patternValue (substitutionResult descriptor (binderPrefix + arity) body)) :: nextBound
       rw [substitution_result_multiLambda]
-      apply substitution_case_returns .pattern state descriptor binderPrefix (patternValue (.multiLambda arity binders body)) selected (substituteBinderBody true)
+      apply substitution_case_returns .pattern state descriptor binderPrefix (ScopedCapture.patternValue (.multiLambda arity binders body)) selected (substituteBinderBody true)
       · simp [substitutionCases, InferenceCettaWire.encodePattern, CettaWireAtom.encode, CettaWireAtom.encodeMany,
           SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues,
           matchAtom, Subst.lookup, selected, caller, environment, Helper.names]
       · unfold substituteBinderBody
         simp only [ite_true]
         apply PureData.let_bindings_return
-          (pairs := [(v "next", a "+" [v "prefix", v "arity"]),
-            (v "value", a Helper.substitute.head [v "assignment", v "next", v "body"])]) (final := final)
+          (pairs := [(v "next", ScopedCapture.a "+" [v "prefix", v "arity"]),
+            (v "value", ScopedCapture.a Helper.substitute.head [v "assignment", v "next", v "body"])]) (final := final)
         · apply PureData.BindingsReturn.cons (bound := nextBound)
           · exact add_variables_returns selected state binderPrefix arity "prefix" "arity"
               (by simp [selected, caller, environment, Helper.names, applySubst, Subst.lookup])
@@ -3632,7 +3618,7 @@ theorem substitute_returns (state : State) (descriptor : AssignmentDescriptor) (
           · simp [SpaceSemantics.matchBinding, SpaceSemantics.matchValue, matchAtom, Subst.lookup,
               nextBound, selected, caller, environment, Helper.names]
           · apply PureData.BindingsReturn.cons (bound := final)
-            · exact substitution_capture .pattern nextBound state descriptor (binderPrefix + arity) (patternValue body)
+            · exact substitution_capture .pattern nextBound state descriptor (binderPrefix + arity) (ScopedCapture.patternValue body)
                 (v "assignment") (v "next") (v "body") _
                 (by simp [nextBound, selected, caller, environment, Helper.names, applySubst, Subst.lookup]) (ih (binderPrefix + arity))
             · simp [SpaceSemantics.matchBinding, SpaceSemantics.matchValue, matchAtom, Subst.lookup,
@@ -3642,34 +3628,34 @@ theorem substitute_returns (state : State) (descriptor : AssignmentDescriptor) (
             final, nextBound, selected, applySubst, Subst.lookup] using
             constructor_variables_return program final state "PMultiLam" ["arity", "binders", "value"] (by decide +kernel) (by decide)
   | hsubst body replacement ihBody ihReplacement =>
-      let caller := environment .substitute [descriptorValue descriptor, number binderPrefix, patternValue (.subst body replacement)]
-      let selected := ("replacement", patternValue replacement) :: ("body", patternValue body) :: caller
-      let nextBound := ("next", number (binderPrefix + 1)) :: selected
-      let valueBound := ("value", patternValue (substitutionResult descriptor (binderPrefix + 1) body)) :: nextBound
-      let final := ("replacement-value", patternValue (substitutionResult descriptor binderPrefix replacement)) :: valueBound
+      let caller := environment .substitute [descriptorValue descriptor, ScopedCapture.number binderPrefix, ScopedCapture.patternValue (.subst body replacement)]
+      let selected := ("replacement", ScopedCapture.patternValue replacement) :: ("body", ScopedCapture.patternValue body) :: caller
+      let nextBound := ("next", ScopedCapture.number (binderPrefix + 1)) :: selected
+      let valueBound := ("value", ScopedCapture.patternValue (substitutionResult descriptor (binderPrefix + 1) body)) :: nextBound
+      let final := ("replacement-value", ScopedCapture.patternValue (substitutionResult descriptor binderPrefix replacement)) :: valueBound
       rw [substitution_result_subst]
-      apply substitution_case_returns .pattern state descriptor binderPrefix (patternValue (.subst body replacement)) selected substituteSubstBody
+      apply substitution_case_returns .pattern state descriptor binderPrefix (ScopedCapture.patternValue (.subst body replacement)) selected substituteSubstBody
       · simp [substitutionCases, InferenceCettaWire.encodePattern, CettaWireAtom.encode, CettaWireAtom.encodeMany,
           SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues,
           matchAtom, Subst.lookup, selected, caller, environment, Helper.names]
       · unfold substituteSubstBody
         apply PureData.let_bindings_return
-          (pairs := [(v "next", a "+" [v "prefix", number 1]),
-            (v "value", a Helper.substitute.head [v "assignment", v "next", v "body"]),
-            (v "replacement-value", a Helper.substitute.head [v "assignment", v "prefix", v "replacement"])]) (final := final)
+          (pairs := [(v "next", ScopedCapture.a "+" [v "prefix", ScopedCapture.number 1]),
+            (v "value", ScopedCapture.a Helper.substitute.head [v "assignment", v "next", v "body"]),
+            (v "replacement-value", ScopedCapture.a Helper.substitute.head [v "assignment", v "prefix", v "replacement"])]) (final := final)
         · apply PureData.BindingsReturn.cons (bound := nextBound)
           · exact add_one_returns selected state binderPrefix "prefix"
               (by simp [selected, caller, environment, Helper.names, applySubst, Subst.lookup])
           · simp [SpaceSemantics.matchBinding, SpaceSemantics.matchValue, matchAtom, Subst.lookup,
               nextBound, selected, caller, environment, Helper.names]
           · apply PureData.BindingsReturn.cons (bound := valueBound)
-            · exact substitution_capture .pattern nextBound state descriptor (binderPrefix + 1) (patternValue body)
+            · exact substitution_capture .pattern nextBound state descriptor (binderPrefix + 1) (ScopedCapture.patternValue body)
                 (v "assignment") (v "next") (v "body") _
                 (by simp [nextBound, selected, caller, environment, Helper.names, applySubst, Subst.lookup]) (ihBody (binderPrefix + 1))
             · simp [SpaceSemantics.matchBinding, SpaceSemantics.matchValue, matchAtom, Subst.lookup,
                 valueBound, nextBound, selected, caller, environment, Helper.names]
             · apply PureData.BindingsReturn.cons (bound := final)
-              · exact substitution_capture .pattern valueBound state descriptor binderPrefix (patternValue replacement)
+              · exact substitution_capture .pattern valueBound state descriptor binderPrefix (ScopedCapture.patternValue replacement)
                   (v "assignment") (v "prefix") (v "replacement") _
                   (by simp [valueBound, nextBound, selected, caller, environment, Helper.names, applySubst, Subst.lookup]) (ihReplacement binderPrefix)
               · simp [SpaceSemantics.matchBinding, SpaceSemantics.matchValue, matchAtom, Subst.lookup,
@@ -3679,18 +3665,18 @@ theorem substitute_returns (state : State) (descriptor : AssignmentDescriptor) (
             final, valueBound, nextBound, applySubst, Subst.lookup] using
             constructor_variables_return program final state "PSubst" ["value", "replacement-value"] (by decide +kernel) (by decide)
   | hcollection kind elements rest ih =>
-      let caller := environment .substitute [descriptorValue descriptor, number binderPrefix, patternValue (.collection kind elements rest)]
-      let selected := ("rest", encoded (InferenceCettaWire.encodeRest rest)) :: ("elements", patternsValue elements) ::
+      let caller := environment .substitute [descriptorValue descriptor, ScopedCapture.number binderPrefix, ScopedCapture.patternValue (.collection kind elements rest)]
+      let selected := ("rest", encoded (InferenceCettaWire.encodeRest rest)) :: ("elements", ScopedCapture.patternsValue elements) ::
         ("kind", encoded (InferenceCettaWire.encodeCollectionType kind)) :: caller
-      let final := ("values", patternsValue (substitutionListResult descriptor binderPrefix elements)) :: selected
-      apply substitution_case_returns .pattern state descriptor binderPrefix (patternValue (.collection kind elements rest)) selected substituteCollectionBody
+      let final := ("values", ScopedCapture.patternsValue (substitutionListResult descriptor binderPrefix elements)) :: selected
+      apply substitution_case_returns .pattern state descriptor binderPrefix (ScopedCapture.patternValue (.collection kind elements rest)) selected substituteCollectionBody
       · simp [substitutionCases, InferenceCettaWire.encodePattern, CettaWireAtom.encode, CettaWireAtom.encodeMany,
           SpaceSemantics.selectCase, SpaceSemantics.matchValue, SpaceSemantics.matchValue.matchValues,
           matchAtom, Subst.lookup, selected, caller, environment, Helper.names]
       · unfold substituteCollectionBody
-        apply named_let_returns selected state "values" _ (patternsValue (substitutionListResult descriptor binderPrefix elements))
+        apply named_let_returns selected state "values" _ (ScopedCapture.patternsValue (substitutionListResult descriptor binderPrefix elements))
         · simp [selected, caller, environment, Helper.names, Subst.lookup]
-        · exact substitution_capture .patterns selected state descriptor binderPrefix (patternsValue elements)
+        · exact substitution_capture .patterns selected state descriptor binderPrefix (ScopedCapture.patternsValue elements)
             (v "assignment") (v "prefix") (v "elements") _
             (by simp [selected, caller, environment, Helper.names, applySubst, Subst.lookup])
             (substitution_list_from_elements state descriptor binderPrefix elements (fun child member => ih child member binderPrefix))
@@ -3704,7 +3690,7 @@ theorem substitute_captured_returns (caller : Subst) (state : State) (descriptor
     (captured : [one, two, three].map (applySubst caller) = [CettaWireAtom.encode descriptor.term, CettaWireAtom.encode (.natural binderPrefix), CettaWireAtom.encode (InferenceCettaWire.encodePattern pattern)]) :
     PureReturns program caller state (Atom.expression (Atom.symbol "gslt:rule:scope-substitute" :: [one, two, three])) state
       (CettaWireAtom.encode (InferenceCettaWire.encodePattern (Mettapedia.OSLF.MeTTaIL.ContextSubstitution.substitute (Mettapedia.OSLF.MeTTaIL.ContextSubstitution.lift binderPrefix (descriptor).interpret) pattern))) :=
-  substitution_capture .pattern caller state descriptor binderPrefix (patternValue pattern) one two three _ captured
+  substitution_capture .pattern caller state descriptor binderPrefix (ScopedCapture.patternValue pattern) one two three _ captured
     (substitute_returns state descriptor pattern binderPrefix)
 
 theorem substitute_list_returns (state : State) (descriptor : AssignmentDescriptor) (binderPrefix : Nat) (patterns : List Pattern) :
@@ -3717,7 +3703,7 @@ theorem substitute_list_captured_returns (caller : Subst) (state : State) (descr
     (captured : [one, two, three].map (applySubst caller) = [CettaWireAtom.encode descriptor.term, CettaWireAtom.encode (.natural binderPrefix), CettaWireAtom.encode (InferenceCettaWire.encodePatterns patterns)]) :
     PureReturns program caller state (Atom.expression (Atom.symbol "gslt:rule:scope-substitute-list" :: [one, two, three])) state
       (CettaWireAtom.encode (InferenceCettaWire.encodePatterns (Mettapedia.OSLF.MeTTaIL.ContextSubstitution.substituteList (Mettapedia.OSLF.MeTTaIL.ContextSubstitution.lift binderPrefix (descriptor).interpret) patterns))) :=
-  substitution_capture .patterns caller state descriptor binderPrefix (patternsValue patterns) one two three _ captured
+  substitution_capture .patterns caller state descriptor binderPrefix (ScopedCapture.patternsValue patterns) one two three _ captured
     (substitute_list_returns state descriptor binderPrefix patterns)
 
 open InferenceCettaWire.AuthoredRule (contextualValueTerm contextualValueTerm_injective)
@@ -3754,7 +3740,7 @@ theorem scoped_lookup_wire (assignment : ScopedRuleMatching.Assignment) (name : 
 private theorem contextual_binding_returns (caller : Subst) (state : State)
     (assignment : ScopedRuleMatching.Assignment) (name : String)
     (captured : [v "name", v "assignment"].map (applySubst caller) = [encoded (.string name), assignmentWire assignment]) :
-    PureReturns program caller state (a "gslt:automata:binding" [v "name", v "assignment"]) state
+    PureReturns program caller state (ScopedCapture.a "gslt:automata:binding" [v "name", v "assignment"]) state
       (encoded (MatchAutomataBindingExecution.payloadOptionTerm
         ((ScopedRuleMatching.lookup assignment name).map contextualValueTerm))) := by
   apply RuleExecutionProgram.automata_captured_returns (by decide +kernel)
@@ -3764,19 +3750,19 @@ private theorem contextual_binding_returns (caller : Subst) (state : State)
       (by simpa only [assignmentWire, scopedAssignmentTerm] using captured)
 
 private def assignMissingBody : Atom :=
-  a "let*" [.expression
-    [.expression [v "entry", a "Binding" [v "name", v "value"]],
-     .expression [v "extended", a "LCons" [v "entry", v "assignment"]]],
-    a "Some" [v "extended"]]
+  ScopedCapture.a "let*" [.expression
+    [.expression [v "entry", ScopedCapture.a "Binding" [v "name", v "value"]],
+     .expression [v "extended", ScopedCapture.a "LCons" [v "entry", v "assignment"]]],
+    ScopedCapture.a "Some" [v "extended"]]
 
 private def assignRepeatBody : Atom :=
-  a "if" [a "==" [v "prior", v "value"], a "Some" [v "assignment"], .symbol "None"]
+  ScopedCapture.a "if" [ScopedCapture.a "==" [v "prior", v "value"], ScopedCapture.a "Some" [v "assignment"], .symbol "None"]
 
 private def assignCases : SpaceSemantics.Cases :=
-  [(.symbol "None", assignMissingBody), (a "Some" [v "prior"], assignRepeatBody)]
+  [(.symbol "None", assignMissingBody), (ScopedCapture.a "Some" [v "prior"], assignRepeatBody)]
 
 private theorem assign_shape : (equation .assign).body =
-    a "case" [a "gslt:automata:binding" [v "name", v "assignment"],
+    ScopedCapture.a "case" [ScopedCapture.a "gslt:automata:binding" [v "name", v "assignment"],
       .expression (assignCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
@@ -3796,14 +3782,14 @@ theorem assign_returns (state : State) (assignment : ScopedRuleMatching.Assignme
       let entryBound := ("entry", encoded (MatchAutomataBindingExecution.payloadBindingTerm (name, contextualValueTerm value))) :: caller
       let final := ("extended", assignmentWire ((name, value) :: assignment)) :: entryBound
       apply case_returns program caller caller state state state
-        (a "gslt:automata:binding" [v "name", v "assignment"]) (.symbol "None") assignMissingBody _ _
+        (ScopedCapture.a "gslt:automata:binding" [v "name", v "assignment"]) (.symbol "None") assignMissingBody _ _
         assignCases (read_cases_encoded _)
       · simpa [found, MatchAutomataBindingExecution.payloadOptionTerm, CettaWireAtom.encode] using looked
       · simp [assignCases, SpaceSemantics.selectCase, SpaceSemantics.matchValue, matchAtom]
       · unfold assignMissingBody
         apply PureData.let_bindings_return
-          (pairs := [(v "entry", a "Binding" [v "name", v "value"]),
-            (v "extended", a "LCons" [v "entry", v "assignment"])]) (final := final)
+          (pairs := [(v "entry", ScopedCapture.a "Binding" [v "name", v "value"]),
+            (v "extended", ScopedCapture.a "LCons" [v "entry", v "assignment"])]) (final := final)
         · apply PureData.BindingsReturn.cons (bound := entryBound)
           · simpa [MatchAutomataBindingExecution.payloadBindingTerm, CettaWireAtom.encode, CettaWireAtom.encodeMany,
               caller, environment, Helper.names, applySubst, Subst.lookup] using
@@ -3827,7 +3813,7 @@ theorem assign_returns (state : State) (assignment : ScopedRuleMatching.Assignme
   | some prior =>
       let selected := ("prior", valueWire prior) :: caller
       apply case_returns program caller selected state state state
-        (a "gslt:automata:binding" [v "name", v "assignment"]) (a "Some" [valueWire prior]) assignRepeatBody _ _
+        (ScopedCapture.a "gslt:automata:binding" [v "name", v "assignment"]) (ScopedCapture.a "Some" [valueWire prior]) assignRepeatBody _ _
         assignCases (read_cases_encoded _)
       · simpa [found, MatchAutomataBindingExecution.payloadOptionTerm, CettaWireAtom.encode, CettaWireAtom.encodeMany] using looked
       · simp [assignCases, SpaceSemantics.selectCase, SpaceSemantics.matchValue,
@@ -3868,16 +3854,16 @@ private theorem dependencies_as_list (dependencies : List TypeExpr) :
 
 private theorem length_list_returns (caller : Subst) (state : State) (values : List Term) (name : String)
     (captured : applySubst caller (v name) = MatchAutomataSourceExecution.listValue values) :
-    PureReturns program caller state (a "gslt:automata:length" [v name]) state (number values.length) := by
+    PureReturns program caller state (ScopedCapture.a "gslt:automata:length" [v name]) state (ScopedCapture.number values.length) := by
   apply RuleExecutionProgram.automata_captured_returns
     (by simp [codeWithin, expressionHeadWithin, RuleExecutionProgram.matcherHead])
   exact MatchAutomataSourceExecution.length_captured_returns caller state values (v name) captured
 
 private theorem equal_numbers_returns (caller : Subst) (state : State) (left right : Nat)
     (first second : String)
-    (leftCaptured : applySubst caller (v first) = number left)
-    (rightCaptured : applySubst caller (v second) = number right) :
-    PureReturns program caller state (a "==" [v first, v second]) state
+    (leftCaptured : applySubst caller (v first) = ScopedCapture.number left)
+    (rightCaptured : applySubst caller (v second) = ScopedCapture.number right) :
+    PureReturns program caller state (ScopedCapture.a "==" [v first, v second]) state
       (Effects.boolean (decide (left = right))) := by
   simpa only [Term.natural.injEq] using
     CettaWireAtom.equality_captured_returns program caller state (.natural left) (.natural right)
@@ -3911,33 +3897,33 @@ private theorem instantiate_value_equation (value : Mettapedia.OSLF.MeTTaIL.Rule
   · simp [RuleBinding.instantiateValue?, context]
 
 private def instantiateResultBody : Atom :=
-  a "if" [a Helper.scoped.head [v "target-depth", v "result"], a "Some" [v "result"], .symbol "None"]
+  ScopedCapture.a "if" [ScopedCapture.a Helper.scoped.head [v "target-depth", v "result"], ScopedCapture.a "Some" [v "result"], .symbol "None"]
 private def instantiateSubstitutionBody : Atom :=
-  a "let*" [.expression
-    [.expression [v "assignment", a "OccurrenceAssignment" [v "arity", v "depth", v "arguments"]],
-     .expression [v "result", a Helper.substitute.head [v "assignment", number 0, v "body"]]],
+  ScopedCapture.a "let*" [.expression
+    [.expression [v "assignment", ScopedCapture.a "OccurrenceAssignment" [v "arity", v "depth", v "arguments"]],
+     .expression [v "result", ScopedCapture.a Helper.substitute.head [v "assignment", ScopedCapture.number 0, v "body"]]],
     instantiateResultBody]
 private def instantiateArgumentsBody : Atom :=
-  a "if" [a Helper.scopedList.head [v "target-depth", v "arguments"], instantiateSubstitutionBody, .symbol "None"]
+  ScopedCapture.a "if" [ScopedCapture.a Helper.scopedList.head [v "target-depth", v "arguments"], instantiateSubstitutionBody, .symbol "None"]
 private def instantiateSourceBody : Atom :=
-  a "if" [a Helper.scoped.head [v "source-depth", v "body"], instantiateArgumentsBody, .symbol "None"]
+  ScopedCapture.a "if" [ScopedCapture.a Helper.scoped.head [v "source-depth", v "body"], instantiateArgumentsBody, .symbol "None"]
 private def instantiateDepthBody : Atom :=
-  a "let*" [.expression
-    [.expression [v "source-depth", a "+" [v "arity", v "ambient"]],
-     .expression [v "target-depth", a "+" [v "depth", v "ambient"]]], instantiateSourceBody]
+  ScopedCapture.a "let*" [.expression
+    [.expression [v "source-depth", ScopedCapture.a "+" [v "arity", v "ambient"]],
+     .expression [v "target-depth", ScopedCapture.a "+" [v "depth", v "ambient"]]], instantiateSourceBody]
 private def instantiateArityBody : Atom :=
-  a "if" [a "==" [v "supplied", v "arity"], instantiateDepthBody, .symbol "None"]
+  ScopedCapture.a "if" [ScopedCapture.a "==" [v "supplied", v "arity"], instantiateDepthBody, .symbol "None"]
 private def instantiateLengthsBody : Atom :=
-  a "let*" [.expression
-    [.expression [v "arity", a "gslt:automata:length" [v "dependencies"]],
-     .expression [v "supplied", a "gslt:automata:length" [v "arguments"]]], instantiateArityBody]
+  ScopedCapture.a "let*" [.expression
+    [.expression [v "arity", ScopedCapture.a "gslt:automata:length" [v "dependencies"]],
+     .expression [v "supplied", ScopedCapture.a "gslt:automata:length" [v "arguments"]]], instantiateArityBody]
 private def instantiateBody : Atom :=
-  a "if" [a "==" [v "stored-ambient", v "ambient"], instantiateLengthsBody, .symbol "None"]
+  ScopedCapture.a "if" [ScopedCapture.a "==" [v "stored-ambient", v "ambient"], instantiateLengthsBody, .symbol "None"]
 private def instantiateCases : SpaceSemantics.Cases :=
-  [(a "ContextualValue" [v "dependencies", v "stored-ambient", v "body"], instantiateBody),
+  [(ScopedCapture.a "ContextualValue" [v "dependencies", v "stored-ambient", v "body"], instantiateBody),
    (v "invalid", .symbol "None")]
 private theorem instantiate_shape : (equation .instantiate).body =
-    a "case" [v "value", .expression (instantiateCases.map fun row => .expression [row.1, row.2])] := by
+    ScopedCapture.a "case" [v "value", .expression (instantiateCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
 private abbrev patternOptionValue (value : Option Pattern) : Atom :=
@@ -3950,12 +3936,12 @@ theorem instantiate_value_returns (state : State) (value : Mettapedia.OSLF.MeTTa
       (CettaWireAtom.encode (MatchAutomataBindingExecution.patternOptionTerm (RuleBinding.instantiateValue? value ambient depth arguments))) := by
   rw [instantiate_value_equation]
   apply helper_call .instantiate [] state
-    [valueWire value, number ambient, number depth, patternsValue arguments]
-    [valueWire value, number ambient, number depth, patternsValue arguments] _ rfl
+    [valueWire value, ScopedCapture.number ambient, ScopedCapture.number depth, ScopedCapture.patternsValue arguments]
+    [valueWire value, ScopedCapture.number ambient, ScopedCapture.number depth, ScopedCapture.patternsValue arguments] _ rfl
     (by simp only [List.map_cons, List.map_nil, Mettapedia.Languages.ProcessCalculi.MORK.applySubst_nil]) ?_
   rw [instantiate_shape]
-  let caller := environment .instantiate [valueWire value, number ambient, number depth, patternsValue arguments]
-  let selected := ("body", patternValue value.body) :: ("stored-ambient", number value.ambient) ::
+  let caller := environment .instantiate [valueWire value, ScopedCapture.number ambient, ScopedCapture.number depth, ScopedCapture.patternsValue arguments]
+  let selected := ("body", ScopedCapture.patternValue value.body) :: ("stored-ambient", ScopedCapture.number value.ambient) ::
     ("dependencies", dependenciesWire value.dependencies) :: caller
   apply case_returns program caller selected state state state (v "value") (valueWire value)
     instantiateBody _ _ instantiateCases (read_cases_encoded _)
@@ -3972,11 +3958,11 @@ theorem instantiate_value_returns (state : State) (value : Mettapedia.OSLF.MeTTa
     · by_cases context : value.ambient = ambient
       · simp only [context, ite_true, decide_true]
         unfold instantiateLengthsBody
-        let arityBound := ("arity", number value.dependencies.length) :: selected
-        let lengthsBound := ("supplied", number arguments.length) :: arityBound
+        let arityBound := ("arity", ScopedCapture.number value.dependencies.length) :: selected
+        let lengthsBound := ("supplied", ScopedCapture.number arguments.length) :: arityBound
         apply PureData.let_bindings_return
-          (pairs := [(v "arity", a "gslt:automata:length" [v "dependencies"]),
-            (v "supplied", a "gslt:automata:length" [v "arguments"])]) (final := lengthsBound)
+          (pairs := [(v "arity", ScopedCapture.a "gslt:automata:length" [v "dependencies"]),
+            (v "supplied", ScopedCapture.a "gslt:automata:length" [v "arguments"])]) (final := lengthsBound)
         · apply PureData.BindingsReturn.cons (bound := arityBound)
           · simpa only [List.length_map] using
               length_list_returns selected state (value.dependencies.map InferenceCettaWire.AuthoredRule.typeTerm) "dependencies"
@@ -3989,7 +3975,7 @@ theorem instantiate_value_returns (state : State) (value : Mettapedia.OSLF.MeTTa
             · simpa only [List.length_map] using
                 length_list_returns arityBound state (arguments.map InferenceCettaWire.encodePattern) "arguments"
                   (by simpa only [patterns_as_list] using
-                    (show applySubst arityBound (v "arguments") = patternsValue arguments by
+                    (show applySubst arityBound (v "arguments") = ScopedCapture.patternsValue arguments by
                       simp [arityBound, selected, caller, environment, Helper.names, applySubst, Subst.lookup]))
             · simp [SpaceSemantics.matchBinding, SpaceSemantics.matchValue, matchAtom, Subst.lookup,
                 lengthsBound, arityBound, selected, caller, environment, Helper.names]
@@ -4002,11 +3988,11 @@ theorem instantiate_value_returns (state : State) (value : Mettapedia.OSLF.MeTTa
           · by_cases arity : arguments.length = value.dependencies.length
             · simp only [arity, ite_true, decide_true]
               unfold instantiateDepthBody
-              let sourceBound := ("source-depth", number (value.dependencies.length + ambient)) :: lengthsBound
-              let depthBound := ("target-depth", number (depth + ambient)) :: sourceBound
+              let sourceBound := ("source-depth", ScopedCapture.number (value.dependencies.length + ambient)) :: lengthsBound
+              let depthBound := ("target-depth", ScopedCapture.number (depth + ambient)) :: sourceBound
               apply PureData.let_bindings_return
-                (pairs := [(v "source-depth", a "+" [v "arity", v "ambient"]),
-                  (v "target-depth", a "+" [v "depth", v "ambient"])]) (final := depthBound)
+                (pairs := [(v "source-depth", ScopedCapture.a "+" [v "arity", v "ambient"]),
+                  (v "target-depth", ScopedCapture.a "+" [v "depth", v "ambient"])]) (final := depthBound)
               · apply PureData.BindingsReturn.cons (bound := sourceBound)
                 · exact add_variables_returns lengthsBound state value.dependencies.length ambient "arity" "ambient"
                     (by simp [lengthsBound, arityBound, applySubst, Subst.lookup])
@@ -4046,10 +4032,10 @@ theorem instantiate_value_returns (state : State) (value : Mettapedia.OSLF.MeTTa
                             let descriptor := AssignmentDescriptor.occurrence value.dependencies.length depth arguments
                             let assignmentBound := ("assignment", descriptorValue descriptor) :: depthBound
                             let result := Mettapedia.OSLF.MeTTaIL.ContextSubstitution.substitute descriptor.interpret value.body
-                            let resultBound := ("result", patternValue result) :: assignmentBound
+                            let resultBound := ("result", ScopedCapture.patternValue result) :: assignmentBound
                             apply PureData.let_bindings_return
-                              (pairs := [(v "assignment", a "OccurrenceAssignment" [v "arity", v "depth", v "arguments"]),
-                                (v "result", a Helper.substitute.head [v "assignment", number 0, v "body"])]) (final := resultBound)
+                              (pairs := [(v "assignment", ScopedCapture.a "OccurrenceAssignment" [v "arity", v "depth", v "arguments"]),
+                                (v "result", ScopedCapture.a Helper.substitute.head [v "assignment", ScopedCapture.number 0, v "body"])]) (final := resultBound)
                             · apply PureData.BindingsReturn.cons (bound := assignmentBound)
                               · simpa [descriptorValue, descriptor, AssignmentDescriptor.term, CettaWireAtom.encode,
                                   CettaWireAtom.encodeMany, depthBound, sourceBound, lengthsBound, arityBound, selected,
@@ -4063,7 +4049,7 @@ theorem instantiate_value_returns (state : State) (value : Mettapedia.OSLF.MeTTa
                               · apply PureData.BindingsReturn.cons (bound := resultBound)
                                 · simpa only [result, substitutionResult, Mettapedia.OSLF.MeTTaIL.ContextSubstitution.lift_zero] using
                                     substitute_captured_returns assignmentBound state descriptor 0 value.body
-                                      (v "assignment") (number 0) (v "body")
+                                      (v "assignment") (ScopedCapture.number 0) (v "body")
                                       (by simp [assignmentBound, depthBound, sourceBound, lengthsBound, arityBound, selected,
                                         caller, environment, Helper.names, applySubst, Subst.lookup])
                                 · simp [SpaceSemantics.matchBinding, SpaceSemantics.matchValue, matchAtom, Subst.lookup,
@@ -4102,7 +4088,7 @@ theorem instantiate_value_captured_returns (caller : Subst) (state : State) (val
     PureReturns program caller state (Atom.expression (Atom.symbol "gslt:rule:scope-instantiate-value" :: [one, two, three, four])) state
       (CettaWireAtom.encode (MatchAutomataBindingExecution.patternOptionTerm (RuleBinding.instantiateValue? value ambient depth arguments))) :=
   helper_capture .instantiate caller state [one, two, three, four]
-    [valueWire value, number ambient, number depth, patternsValue arguments] _ rfl captured
+    [valueWire value, ScopedCapture.number ambient, ScopedCapture.number depth, ScopedCapture.patternsValue arguments] _ rfl captured
     (instantiate_value_returns state value ambient depth arguments)
 
 def contextualValueOptionTerm (value : Option Mettapedia.OSLF.MeTTaIL.RuleBinding.ContextualValue) : Term :=
@@ -4133,28 +4119,28 @@ private theorem recover_value_equation (dependencies : List TypeExpr) (ambient d
           · simp [RuleBinding.recoverValue?, targetScoped, spine, arity]
 
 private def recoverResultBody : Atom :=
-  a "if" [a "==" [v "forward", a "Some" [v "target"]], a "Some" [v "value"], .symbol "None"]
+  ScopedCapture.a "if" [ScopedCapture.a "==" [v "forward", ScopedCapture.a "Some" [v "target"]], ScopedCapture.a "Some" [v "value"], .symbol "None"]
 private def recoverSubstitutionBody : Atom :=
-  a "let*" [.expression
-    [.expression [v "assignment", a "RecoveryAssignment" [v "depth", v "arity", v "ambient", v "indices"]],
-     .expression [v "body", a Helper.substitute.head [v "assignment", number 0, v "target"]],
-     .expression [v "value", a "ContextualValue" [v "dependencies", v "ambient", v "body"]],
-     .expression [v "forward", a Helper.instantiate.head [v "value", v "ambient", v "depth", v "arguments"]]],
+  ScopedCapture.a "let*" [.expression
+    [.expression [v "assignment", ScopedCapture.a "RecoveryAssignment" [v "depth", v "arity", v "ambient", v "indices"]],
+     .expression [v "body", ScopedCapture.a Helper.substitute.head [v "assignment", ScopedCapture.number 0, v "target"]],
+     .expression [v "value", ScopedCapture.a "ContextualValue" [v "dependencies", v "ambient", v "body"]],
+     .expression [v "forward", ScopedCapture.a Helper.instantiate.head [v "value", v "ambient", v "depth", v "arguments"]]],
     recoverResultBody]
 private def recoverArityBody : Atom :=
-  a "if" [a "==" [v "supplied", v "arity"], recoverSubstitutionBody, .symbol "None"]
+  ScopedCapture.a "if" [ScopedCapture.a "==" [v "supplied", v "arity"], recoverSubstitutionBody, .symbol "None"]
 private def recoverLengthsBody : Atom :=
-  a "let*" [.expression
-    [.expression [v "arity", a "gslt:automata:length" [v "dependencies"]],
-     .expression [v "supplied", a "gslt:automata:length" [v "indices"]]], recoverArityBody]
+  ScopedCapture.a "let*" [.expression
+    [.expression [v "arity", ScopedCapture.a "gslt:automata:length" [v "dependencies"]],
+     .expression [v "supplied", ScopedCapture.a "gslt:automata:length" [v "indices"]]], recoverArityBody]
 private def recoverSpineCases : SpaceSemantics.Cases :=
-  [(.symbol "None", .symbol "None"), (a "Some" [v "indices"], recoverLengthsBody)]
+  [(.symbol "None", .symbol "None"), (ScopedCapture.a "Some" [v "indices"], recoverLengthsBody)]
 private def recoverScopeBody : Atom :=
-  a "if" [a Helper.scoped.head [v "target-depth", v "target"],
-    a "case" [a Helper.spine.head [v "depth", v "arguments"],
+  ScopedCapture.a "if" [ScopedCapture.a Helper.scoped.head [v "target-depth", v "target"],
+    ScopedCapture.a "case" [ScopedCapture.a Helper.spine.head [v "depth", v "arguments"],
       .expression (recoverSpineCases.map fun row => .expression [row.1, row.2])], .symbol "None"]
 private theorem recover_shape : (equation .recover).body =
-    a "let" [v "target-depth", a "+" [v "depth", v "ambient"], recoverScopeBody] := by
+    ScopedCapture.a "let" [v "target-depth", ScopedCapture.a "+" [v "depth", v "ambient"], recoverScopeBody] := by
   decide +kernel
 
 theorem recover_value_returns (state : State) (dependencies : List TypeExpr) (ambient depth : Nat)
@@ -4165,14 +4151,14 @@ theorem recover_value_returns (state : State) (dependencies : List TypeExpr) (am
       (CettaWireAtom.encode (contextualValueOptionTerm (RuleBinding.recoverValue? dependencies ambient depth arguments target))) := by
   rw [recover_value_equation]
   apply helper_call .recover [] state
-    [dependenciesWire dependencies, number ambient, number depth, patternsValue arguments, patternValue target]
-    [dependenciesWire dependencies, number ambient, number depth, patternsValue arguments, patternValue target] _ rfl
+    [dependenciesWire dependencies, ScopedCapture.number ambient, ScopedCapture.number depth, ScopedCapture.patternsValue arguments, ScopedCapture.patternValue target]
+    [dependenciesWire dependencies, ScopedCapture.number ambient, ScopedCapture.number depth, ScopedCapture.patternsValue arguments, ScopedCapture.patternValue target] _ rfl
     (by simp only [List.map_cons, List.map_nil, Mettapedia.Languages.ProcessCalculi.MORK.applySubst_nil]) ?_
   rw [recover_shape]
-  let caller := environment .recover [dependenciesWire dependencies, number ambient, number depth,
-    patternsValue arguments, patternValue target]
-  let depthBound := ("target-depth", number (depth + ambient)) :: caller
-  apply named_let_returns caller state "target-depth" _ (number (depth + ambient))
+  let caller := environment .recover [dependenciesWire dependencies, ScopedCapture.number ambient, ScopedCapture.number depth,
+    ScopedCapture.patternsValue arguments, ScopedCapture.patternValue target]
+  let depthBound := ("target-depth", ScopedCapture.number (depth + ambient)) :: caller
+  apply named_let_returns caller state "target-depth" _ (ScopedCapture.number (depth + ambient))
   · simp [caller, environment, Helper.names, Subst.lookup]
   · exact add_variables_returns caller state depth ambient "depth" "ambient"
       (by simp [caller, environment, Helper.names, applySubst, Subst.lookup])
@@ -4192,7 +4178,7 @@ theorem recover_value_returns (state : State) (dependencies : List TypeExpr) (am
           cases spine : RuleBinding.variableSpine? depth arguments with
           | none =>
               apply case_returns program depthBound depthBound state state state
-                (a Helper.spine.head [v "depth", v "arguments"]) (.symbol "None") (.symbol "None") _ _
+                (ScopedCapture.a Helper.spine.head [v "depth", v "arguments"]) (.symbol "None") (.symbol "None") _ _
                 recoverSpineCases (read_cases_encoded _)
               · simpa [spine, spineOptionTerm, CettaWireAtom.encode] using spineReturned
               · simp [recoverSpineCases, SpaceSemantics.selectCase, SpaceSemantics.matchValue, matchAtom]
@@ -4201,18 +4187,18 @@ theorem recover_value_returns (state : State) (dependencies : List TypeExpr) (am
           | some indices =>
               let selected := ("indices", indicesValue indices) :: depthBound
               apply case_returns program depthBound selected state state state
-                (a Helper.spine.head [v "depth", v "arguments"]) (a "Some" [indicesValue indices]) recoverLengthsBody _ _
+                (ScopedCapture.a Helper.spine.head [v "depth", v "arguments"]) (ScopedCapture.a "Some" [indicesValue indices]) recoverLengthsBody _ _
                 recoverSpineCases (read_cases_encoded _)
               · simpa [spine, spineOptionTerm, CettaWireAtom.encode, CettaWireAtom.encodeMany] using spineReturned
               · simp [recoverSpineCases, SpaceSemantics.selectCase, SpaceSemantics.matchValue,
                   SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup,
                   selected, depthBound, caller, environment, Helper.names]
               · unfold recoverLengthsBody
-                let arityBound := ("arity", number dependencies.length) :: selected
-                let lengthsBound := ("supplied", number indices.length) :: arityBound
+                let arityBound := ("arity", ScopedCapture.number dependencies.length) :: selected
+                let lengthsBound := ("supplied", ScopedCapture.number indices.length) :: arityBound
                 apply PureData.let_bindings_return
-                  (pairs := [(v "arity", a "gslt:automata:length" [v "dependencies"]),
-                    (v "supplied", a "gslt:automata:length" [v "indices"])]) (final := lengthsBound)
+                  (pairs := [(v "arity", ScopedCapture.a "gslt:automata:length" [v "dependencies"]),
+                    (v "supplied", ScopedCapture.a "gslt:automata:length" [v "indices"])]) (final := lengthsBound)
                 · apply PureData.BindingsReturn.cons (bound := arityBound)
                   · simpa only [List.length_map] using
                       length_list_returns selected state (dependencies.map InferenceCettaWire.AuthoredRule.typeTerm) "dependencies"
@@ -4242,14 +4228,14 @@ theorem recover_value_returns (state : State) (dependencies : List TypeExpr) (am
                       let value : Mettapedia.OSLF.MeTTaIL.RuleBinding.ContextualValue := ⟨dependencies, ambient, body⟩
                       let forward := RuleBinding.instantiateValue? value ambient depth arguments
                       let assignmentBound := ("assignment", descriptorValue descriptor) :: lengthsBound
-                      let bodyBound := ("body", patternValue body) :: assignmentBound
+                      let bodyBound := ("body", ScopedCapture.patternValue body) :: assignmentBound
                       let valueBound := ("value", valueWire value) :: bodyBound
                       let forwardBound := ("forward", patternOptionValue forward) :: valueBound
                       apply PureData.let_bindings_return
-                        (pairs := [(v "assignment", a "RecoveryAssignment" [v "depth", v "arity", v "ambient", v "indices"]),
-                          (v "body", a Helper.substitute.head [v "assignment", number 0, v "target"]),
-                          (v "value", a "ContextualValue" [v "dependencies", v "ambient", v "body"]),
-                          (v "forward", a Helper.instantiate.head [v "value", v "ambient", v "depth", v "arguments"])])
+                        (pairs := [(v "assignment", ScopedCapture.a "RecoveryAssignment" [v "depth", v "arity", v "ambient", v "indices"]),
+                          (v "body", ScopedCapture.a Helper.substitute.head [v "assignment", ScopedCapture.number 0, v "target"]),
+                          (v "value", ScopedCapture.a "ContextualValue" [v "dependencies", v "ambient", v "body"]),
+                          (v "forward", ScopedCapture.a Helper.instantiate.head [v "value", v "ambient", v "depth", v "arguments"])])
                         (final := forwardBound)
                       · apply PureData.BindingsReturn.cons (bound := assignmentBound)
                         · simpa [descriptorValue, descriptor, AssignmentDescriptor.term, CettaWireAtom.encode,
@@ -4263,7 +4249,7 @@ theorem recover_value_returns (state : State) (dependencies : List TypeExpr) (am
                         · apply PureData.BindingsReturn.cons (bound := bodyBound)
                           · simpa only [body, substitutionResult, Mettapedia.OSLF.MeTTaIL.ContextSubstitution.lift_zero] using
                               substitute_captured_returns assignmentBound state descriptor 0 target
-                                (v "assignment") (number 0) (v "target")
+                                (v "assignment") (ScopedCapture.number 0) (v "target")
                                 (by simp [assignmentBound, lengthsBound, arityBound, selected, depthBound, caller,
                                   environment, Helper.names, applySubst, Subst.lookup])
                           · simp [SpaceSemantics.matchBinding, SpaceSemantics.matchValue, matchAtom, Subst.lookup,
@@ -4295,7 +4281,7 @@ theorem recover_value_returns (state : State) (dependencies : List TypeExpr) (am
                         · have tested := CettaWireAtom.equality_evaluated_returns program forwardBound state
                             (MatchAutomataBindingExecution.patternOptionTerm forward)
                             (MatchAutomataBindingExecution.patternOptionTerm (some target))
-                            (v "forward") (a "Some" [v "target"]) (by decide +kernel) (by decide +kernel)
+                            (v "forward") (ScopedCapture.a "Some" [v "target"]) (by decide +kernel) (by decide +kernel)
                             (by simpa [forwardBound, applySubst, Subst.lookup] using variable_returns program forwardBound state "forward")
                             (by simpa [MatchAutomataBindingExecution.patternOptionTerm, CettaWireAtom.encode,
                                 CettaWireAtom.encodeMany, forwardBound, valueBound, bodyBound, assignmentBound,
@@ -4323,7 +4309,7 @@ theorem recover_value_captured_returns (caller : Subst) (state : State) (depende
     PureReturns program caller state (Atom.expression (Atom.symbol "gslt:rule:scope-recover-value" :: [one, two, three, four, five])) state
       (CettaWireAtom.encode (contextualValueOptionTerm (RuleBinding.recoverValue? dependencies ambient depth arguments target))) :=
   helper_capture .recover caller state [one, two, three, four, five]
-    [dependenciesWire dependencies, number ambient, number depth, patternsValue arguments, patternValue target]
+    [dependenciesWire dependencies, ScopedCapture.number ambient, ScopedCapture.number depth, ScopedCapture.patternsValue arguments, ScopedCapture.patternValue target]
     _ rfl captured (recover_value_returns state dependencies ambient depth arguments target)
 
 namespace Controls
@@ -4384,7 +4370,7 @@ theorem Input.returns (input : Input) (state : State) :
     PureReturns program [] state (CettaWireAtom.encode input.queryTerm) state (CettaWireAtom.encode input.expectedTerm) := by
   cases input with
   | wellScoped depth pattern =>
-      change PureReturns program [] state (a "if" [a Helper.scoped.head [number depth, patternValue pattern],
+      change PureReturns program [] state (ScopedCapture.a "if" [ScopedCapture.a Helper.scoped.head [ScopedCapture.number depth, ScopedCapture.patternValue pattern],
         .symbol "ScopedYes", .symbol "ScopedNo"]) state _
       apply bool_if_returns [] state _ (pattern.isWellScopedAt depth)
       · exact well_scoped_returns state pattern depth
@@ -4392,7 +4378,7 @@ theorem Input.returns (input : Input) (state : State) :
         | false => simpa [Input.expectedTerm, checked, CettaWireAtom.encode] using symbol_returns program [] state "ScopedNo"
         | true => simpa [Input.expectedTerm, checked, CettaWireAtom.encode] using symbol_returns program [] state "ScopedYes"
   | wellScopedList depth patterns =>
-      change PureReturns program [] state (a "if" [a Helper.scopedList.head [number depth, patternsValue patterns],
+      change PureReturns program [] state (ScopedCapture.a "if" [ScopedCapture.a Helper.scopedList.head [ScopedCapture.number depth, ScopedCapture.patternsValue patterns],
         .symbol "ScopedYes", .symbol "ScopedNo"]) state _
       apply bool_if_returns [] state _ (Pattern.isWellScopedListAt depth patterns)
       · exact well_scoped_list_returns state patterns depth
@@ -4640,21 +4626,21 @@ namespace ScopedMetadata
 
 open Mettapedia.OSLF.MeTTaIL
 
-private abbrev a (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
+abbrev a (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
 private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
-private abbrev number (value : Nat) : Atom := encoded (.natural value)
-private abbrev patternValue (pattern : Pattern) : Atom := encoded (InferenceCettaWire.encodePattern pattern)
-private abbrev patternsValue (patterns : List Pattern) : Atom := encoded (InferenceCettaWire.encodePatterns patterns)
+abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
+abbrev number (value : Nat) : Atom := encoded (.natural value)
+abbrev patternValue (pattern : Pattern) : Atom := encoded (InferenceCettaWire.encodePattern pattern)
+abbrev patternsValue (patterns : List Pattern) : Atom := encoded (InferenceCettaWire.encodePatterns patterns)
 
 attribute [local simp] a v encoded number patternValue patternsValue
 
-private inductive Helper where
+inductive Helper where
   | dependencyRows | dependencies | occurrenceRows | quantifiedBody | sitePremise
   | premisePattern | premiseDepth | sitePattern | siteDepth | occurrenceName
   | occurrenceDepth | depthAtSite | occurrenceDeclared | arguments | capture | captureRest
 
-private def Helper.head : Helper → String
+def Helper.head : Helper → String
   | .dependencyRows => "gslt:rule:scope-metadata-dependency-rows"
   | .dependencies => "gslt:rule:scope-metadata-dependencies"
   | .occurrenceRows => "gslt:rule:scope-metadata-occurrence-rows"
@@ -4697,15 +4683,6 @@ private def equation (helper : Helper) : SpaceSemantics.Equation :=
 private def environment (helper : Helper) (values : List Atom) : Subst :=
   (helper.names.zip values).reverse
 
-private theorem helper_clause (helper : Helper) (values : List Atom)
-    (length : values.length = helper.names.length) :
-    clauses program helper.head values = [.evaluate (environment helper values) (equation helper).body] := by
-  apply PureData.named_equation_clause program helper.head (equation helper) helper.names values
-  · cases helper <;> rfl
-  · cases helper <;> decide +kernel
-  · cases helper <;> decide
-  · exact length
-
 private theorem lookup_cons (caller : Subst) (name query : String) (value : Atom) :
     Subst.lookup ((name, value) :: caller) query =
       if name == query then some value else Subst.lookup caller query := by
@@ -4733,37 +4710,29 @@ private theorem helper_raw (helper : Helper) (index : Nat) (bounded : index < he
     cases helper <;> decide +kernel
   exact List.all_eq_true.mp checked index (List.mem_range.mpr bounded)
 
+private theorem helper_plan (helper : Helper) :
+    PureData.NamedRawRow program helper.head (equation helper) helper.names := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, helper_raw helper⟩
+  · cases helper <;> rfl
+  · cases helper <;> first | rfl | decide +kernel
+  · cases helper <;> first | decide | decide +kernel
+  all_goals cases helper <;> decide
+
 private theorem helper_call (helper : Helper) (caller : Subst) (state : State)
     (arguments values : List Atom) (answer : Atom)
     (length : values.length = helper.names.length)
     (captured : arguments.map (applySubst caller) = values)
     (returned : PureReturns program (environment helper values) state (equation helper).body state answer) :
-    PureReturns program caller state (a helper.head arguments) state answer := by
-  apply PureData.raw_authored_call_return program caller (environment helper values) state state
-    helper.head arguments (equation helper).body answer
-    (by cases helper <;> decide) (by cases helper <;> decide) (by cases helper <;> decide)
-    (by cases helper <;> decide +kernel)
-  · intro index bounded
-    apply helper_raw helper index
-    have same : arguments.length = values.length := by simpa using congrArg List.length captured
-    omega
-  · rw [captured]
-    exact helper_clause helper values length
-  · exact returned
+    PureReturns program caller state (a helper.head arguments) state answer :=
+  (helper_plan helper).returns caller state state arguments values answer length captured returned
 
 private theorem helper_capture (helper : Helper) (caller : Subst) (state : State)
     (arguments values : List Atom) (answer : Atom)
     (length : values.length = helper.names.length)
     (captured : arguments.map (applySubst caller) = values)
     (returned : PureReturns program [] state (a helper.head values) state answer) :
-    PureReturns program caller state (a helper.head arguments) state answer := by
-  apply PureData.raw_capture_returns program [] caller state state helper.head values arguments answer
-    (by cases helper <;> decide +kernel) _ (by cases helper <;> decide) _ returned
-  · intro index bounded
-    exact helper_raw helper index (by omega)
-  · have unchanged : applySubst [] = id := by
-      funext value; exact Mettapedia.Languages.ProcessCalculi.MORK.applySubst_nil value
-    simpa only [unchanged, List.map_id] using captured.symm
+    PureReturns program caller state (a helper.head arguments) state answer :=
+  (helper_plan helper).reuseClosed caller state state arguments values answer length captured returned
 
 private theorem bool_if_returns (caller : Subst) (state : State) (condition : Atom)
     (value : Bool) (yes no answer : Atom)
@@ -4817,17 +4786,17 @@ private theorem lt_variables_returns (caller : Subst) (state : State) (left righ
   simp [number, encoded, CettaWireAtom.encode]
 
 
-private abbrev stringValue (name : String) : Atom := encoded (.string name)
+abbrev stringValue (name : String) : Atom := encoded (.string name)
 private abbrev typeListValue (sorts : List TypeExpr) : Atom := encoded (encodeList InferenceCettaWire.AuthoredRule.typeTerm sorts)
-private abbrev dependencyRowsValue (rows : List (String × List TypeExpr)) : Atom :=
+abbrev dependencyRowsValue (rows : List (String × List TypeExpr)) : Atom :=
   encoded (encodeList InferenceCettaWire.AuthoredRule.dependencyTerm rows)
-private abbrev occurrenceRowsValue (rows : List MetavariableOccurrence) : Atom :=
+abbrev occurrenceRowsValue (rows : List MetavariableOccurrence) : Atom :=
   encoded (encodeList InferenceCettaWire.AuthoredRule.occurrenceTerm rows)
-private abbrev specValue (spec : RuleBindingSpec) : Atom := encoded (InferenceCettaWire.AuthoredRule.bindingSpecTerm spec)
-private abbrev siteValue (site : RulePatternSite) : Atom := encoded (InferenceCettaWire.AuthoredRule.siteTerm site)
-private abbrev pathValue (path : List Nat) : Atom := encoded (encodeList Term.natural path)
-private abbrev ruleValue (rule : RewriteRule) : Atom := encoded (InferenceCettaWire.AuthoredRule.rewriteTerm rule)
-private abbrev premiseValue (premise : Premise) : Atom := encoded (InferenceCettaWire.AuthoredRule.premiseTerm premise)
+abbrev specValue (spec : RuleBindingSpec) : Atom := encoded (InferenceCettaWire.AuthoredRule.bindingSpecTerm spec)
+abbrev siteValue (site : RulePatternSite) : Atom := encoded (InferenceCettaWire.AuthoredRule.siteTerm site)
+abbrev pathValue (path : List Nat) : Atom := encoded (encodeList Term.natural path)
+abbrev ruleValue (rule : RewriteRule) : Atom := encoded (InferenceCettaWire.AuthoredRule.rewriteTerm rule)
+abbrev premiseValue (premise : Premise) : Atom := encoded (InferenceCettaWire.AuthoredRule.premiseTerm premise)
 
 private theorem some_returns (caller : Subst) (state : State) (code value : Atom)
     (returned : PureReturns program caller state code state value) :
@@ -6810,7 +6779,7 @@ theorem occurrence_declared_captured_returns (caller : Subst) (state : State)
     [ruleValue rule, encoded (InferenceCettaWire.AuthoredRule.occurrenceTerm occurrence)] _ rfl captured
     (occurrence_declared_returns state rule occurrence)
 
-private abbrev argumentsValue (value : Option (List Pattern)) : Atom :=
+abbrev argumentsValue (value : Option (List Pattern)) : Atom :=
   encoded (MatchAutomataBindingExecution.payloadOptionTerm (value.map InferenceCettaWire.encodePatterns))
 private def argumentsLengthBody : Atom :=
   a "let*" [.expression [
@@ -7515,8 +7484,8 @@ def Fixture.expectedTerm (fixture : Fixture) : Term := fixture.input.expectedTer
 theorem Fixture.returns (fixture : Fixture) (state : State) :
     PureReturns program [] state (encoded fixture.queryTerm) state (encoded fixture.expectedTerm) := fixture.input.returns state
 
-private def nameSort : TypeExpr := .base "Name"
-private def procSort : TypeExpr := .base "Proc"
+def nameSort : TypeExpr := .base "Name"
+def procSort : TypeExpr := .base "Proc"
 
 def binderSpec (arguments : List Pattern) (dependencies : List TypeExpr := [nameSort]) : RuleBindingSpec :=
   ⟨[("body", dependencies)], [⟨"body", .left, [0], arguments⟩]⟩
@@ -7546,12 +7515,12 @@ def restRule : RewriteRule where
   right := .fvar "tail"
   bindings := some ⟨[("tail", [])], []⟩
 
-private def capturedBody : RuleBinding.ContextualValue := ⟨[nameSort], 0, .bvar 0⟩
-private def duplicateDependencies : RuleBindingSpec := ⟨[("body", [nameSort]), ("body", [nameSort])], (binderSpec [.bvar 1]).occurrences⟩
-private def duplicateOccurrences : RuleBindingSpec := ⟨[("body", [nameSort])],
+def capturedBody : RuleBinding.ContextualValue := ⟨[nameSort], 0, .bvar 0⟩
+def duplicateDependencies : RuleBindingSpec := ⟨[("body", [nameSort]), ("body", [nameSort])], (binderSpec [.bvar 1]).occurrences⟩
+def duplicateOccurrences : RuleBindingSpec := ⟨[("body", [nameSort])],
   [⟨"body", .left, [0], [.bvar 1]⟩, ⟨"body", .left, [0], [.bvar 1]⟩]⟩
-private def noOccurrenceSpec : RuleBindingSpec := ⟨[("body", [nameSort])], []⟩
-private def wrongAritySpec : RuleBindingSpec := binderSpec []
+def noOccurrenceSpec : RuleBindingSpec := ⟨[("body", [nameSort])], []⟩
+def wrongAritySpec : RuleBindingSpec := binderSpec []
 
 def fixtures : List Fixture :=
   [⟨"dependency-filter-retains-authored-order", .dependencyRows [("body", [nameSort]), ("other", []), ("body", [])] "body"⟩,
@@ -7691,19 +7660,19 @@ open SpaceSemantics (Program)
 open Eval
 open scoped ProgramQuotation
 
-private abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
-private abbrev a (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
+abbrev encoded (term : Term) : Atom := CettaWireAtom.encode term
+abbrev a (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
 private abbrev v (name : String) : Atom := .var name
-private abbrev number (value : Nat) : Atom := encoded (.natural value)
-private abbrev patternValue (pattern : Pattern) : Atom := encoded (InferenceCettaWire.encodePattern pattern)
-private abbrev patternsValue (patterns : List Pattern) : Atom := encoded (InferenceCettaWire.encodePatterns patterns)
+abbrev number (value : Nat) : Atom := encoded (.natural value)
+abbrev patternValue (pattern : Pattern) : Atom := encoded (InferenceCettaWire.encodePattern pattern)
+protected abbrev patternsValue (patterns : List Pattern) : Atom := encoded (InferenceCettaWire.encodePatterns patterns)
 
-attribute [local simp] encoded a v number patternValue patternsValue
+attribute [local simp] encoded a v number patternValue ScopedMatching.patternsValue
 
-private inductive Helper where
+inductive Helper where
   | match | arguments | argumentResults | vector | vectorResults | rule
 
-private def Helper.head : Helper → String
+def Helper.head : Helper → String
   | .match => "gslt:rule:scope-match"
   | .arguments => "gslt:rule:scope-match-arguments"
   | .argumentResults => "gslt:rule:scope-match-arguments-results"
@@ -7725,38 +7694,27 @@ private def equation (helper : Helper) : SpaceSemantics.Equation :=
 private def environment (helper : Helper) (values : List Atom) : Subst :=
   (helper.names.zip values).reverse
 
-private theorem helper_clause (helper : Helper) (values : List Atom)
-    (length : values.length = helper.names.length) :
-    clauses program helper.head values = [.evaluate (environment helper values) (equation helper).body] := by
-  apply PureData.named_equation_clause program helper.head (equation helper) helper.names values
-  · cases helper <;> rfl
-  · cases helper <;> rfl
-  · cases helper <;> decide +kernel
-  · exact length
-
 private theorem helper_raw (helper : Helper) (index : Nat) (within : index < helper.names.length) :
     argumentIsRaw program helper.head index = true := by
   have checked : (List.range helper.names.length).all (fun index => argumentIsRaw program helper.head index) = true := by
     cases helper <;> decide +kernel
   exact List.all_eq_true.mp checked index (List.mem_range.mpr within)
 
+private theorem helper_plan (helper : Helper) :
+    PureData.NamedRawRow program helper.head (equation helper) helper.names := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, helper_raw helper⟩
+  · cases helper <;> rfl
+  · cases helper <;> first | rfl | decide +kernel
+  · cases helper <;> first | decide | decide +kernel
+  all_goals cases helper <;> decide
+
 private theorem helper_call (helper : Helper) (caller : Subst) (state : State)
     (arguments values : List Atom) (answer : Atom)
     (length : values.length = helper.names.length)
     (captured : arguments.map (applySubst caller) = values)
     (returned : PureReturns program (environment helper values) state (equation helper).body state answer) :
-    PureReturns program caller state (a helper.head arguments) state answer := by
-  apply PureData.raw_authored_call_return program caller (environment helper values) state state
-    helper.head arguments (equation helper).body answer
-    (by cases helper <;> decide) (by cases helper <;> decide) (by cases helper <;> decide)
-    (by cases helper <;> decide +kernel)
-  · intro index within
-    apply helper_raw helper index
-    have same : arguments.length = values.length := by simpa using congrArg List.length captured
-    omega
-  · rw [captured]
-    exact helper_clause helper values length
-  · exact returned
+    PureReturns program caller state (a helper.head arguments) state answer :=
+  (helper_plan helper).returns caller state state arguments values answer length captured returned
 
 private theorem lookup_cons (caller : Subst) (name query : String) (value : Atom) :
     Subst.lookup ((name, value) :: caller) query =
@@ -7782,14 +7740,8 @@ private theorem helper_capture (helper : Helper) (caller : Subst) (state : State
     (length : values.length = helper.names.length)
     (captured : arguments.map (applySubst caller) = values)
     (returned : PureReturns program [] state (a helper.head values) state answer) :
-    PureReturns program caller state (a helper.head arguments) state answer := by
-  apply PureData.raw_capture_returns program [] caller state state helper.head values arguments answer
-    (by cases helper <;> decide +kernel) _ (by cases helper <;> decide) _ returned
-  · intro index bounded
-    exact helper_raw helper index (by omega)
-  · have unchanged : applySubst [] = id := by
-      funext value; exact Mettapedia.Languages.ProcessCalculi.MORK.applySubst_nil value
-    simpa only [unchanged, List.map_id] using captured.symm
+    PureReturns program caller state (a helper.head arguments) state answer :=
+  (helper_plan helper).reuseClosed caller state state arguments values answer length captured returned
 
 private theorem named_let_returns (caller : Subst) (state : State) (name : String)
     (expression value body answer : Atom) (fresh : Subst.lookup caller name = none)
@@ -7809,19 +7761,19 @@ private theorem bool_if_returns (caller : Subst) (state : State) (condition : At
   have same : (Effects.boolean value == Effects.boolean true) = value := by cases value <;> decide +kernel
   simpa only [same] using returned
 
-private abbrev ruleValue (rule : RewriteRule) : Atom :=
+abbrev ruleValue (rule : RewriteRule) : Atom :=
   encoded (InferenceCettaWire.AuthoredRule.rewriteTerm rule)
-private abbrev siteValue (site : RulePatternSite) : Atom :=
+abbrev siteValue (site : RulePatternSite) : Atom :=
   encoded (InferenceCettaWire.AuthoredRule.siteTerm site)
-private abbrev pathValue (path : List Nat) : Atom := encoded (encodeList Term.natural path)
-private abbrev assignmentValue (assignment : ScopedRuleMatching.Assignment) : Atom :=
+abbrev pathValue (path : List Nat) : Atom := encoded (encodeList Term.natural path)
+abbrev assignmentValue (assignment : ScopedRuleMatching.Assignment) : Atom :=
   encoded (RuleInstantiationExecution.ScopedCapture.scopedAssignmentTerm assignment)
 
 /-- The existing contextual assignments in their original ordered list wire. -/
 def assignmentsTerm (assignments : List ScopedRuleMatching.Assignment) : Term :=
   encodeList RuleInstantiationExecution.ScopedCapture.scopedAssignmentTerm assignments
 
-private abbrev resultsValue (assignments : List ScopedRuleMatching.Assignment) : Atom :=
+abbrev resultsValue (assignments : List ScopedRuleMatching.Assignment) : Atom :=
   encoded (assignmentsTerm assignments)
 
 private theorem append_results_returns (caller : Subst) (state : State)
@@ -7855,9 +7807,9 @@ private def ResultKind.extraNames : ResultKind → List String
   | .vector => ["index", "patterns", "rest", "targets"]
 private def ResultKind.extraValues (kind : ResultKind) (index : Nat) (patterns : List Pattern)
     (rest : Option String) (targets : List Pattern) : List Atom :=
-  [number index, patternsValue patterns] ++
+  [number index, ScopedMatching.patternsValue patterns] ++
     (match kind with | .arguments => [] | .vector => [encoded (InferenceCettaWire.encodeRest rest)]) ++
-    [patternsValue targets]
+    [ScopedMatching.patternsValue targets]
 private def ResultKind.values (kind : ResultKind) (rule : RewriteRule) (ambient : Nat)
     (site : RulePatternSite) (path : List Nat) (results : List ScopedRuleMatching.Assignment)
     (index : Nat) (patterns : List Pattern) (rest : Option String) (targets : List Pattern) : List Atom :=
@@ -8059,7 +8011,7 @@ private def matchCases : SpaceSemantics.Cases :=
 private theorem matching_shape : (equation .match).body =
     a "case" [v "schema", .expression (matchCases.map fun row => .expression [row.1, row.2])] := by decide +kernel
 
-private def matchValues (rule : RewriteRule) (ambient : Nat) (site : RulePatternSite) (path : List Nat)
+def matchValues (rule : RewriteRule) (ambient : Nat) (site : RulePatternSite) (path : List Nat)
     (assignment : ScopedRuleMatching.Assignment) (schema target : Pattern) : List Atom :=
   [ruleValue rule, number ambient, siteValue site, pathValue path, assignmentValue assignment,
     patternValue schema, patternValue target]
@@ -8078,12 +8030,12 @@ private def schemaForm : Pattern → MatchForm
 private def schemaSelected (caller : Subst) : Pattern → Subst
   | .fvar name => ("name", encoded (.string name)) :: caller
   | .bvar index => ("index", number index) :: caller
-  | .apply label patterns => ("patterns", patternsValue patterns) :: ("label", encoded (.string label)) :: caller
+  | .apply label patterns => ("patterns", ScopedMatching.patternsValue patterns) :: ("label", encoded (.string label)) :: caller
   | .lambda display body => ("body", patternValue body) :: ("display", encoded (InferenceCettaWire.encodeBinder display)) :: caller
   | .multiLambda arity display body => ("body", patternValue body) ::
       ("display", encoded (encodeList Term.string display)) :: ("arity", number arity) :: caller
   | .subst body replacement => ("replacement", patternValue replacement) :: ("body", patternValue body) :: caller
-  | .collection .vec patterns rest => ("rest", encoded (InferenceCettaWire.encodeRest rest)) :: ("patterns", patternsValue patterns) :: caller
+  | .collection .vec patterns rest => ("rest", encoded (InferenceCettaWire.encodeRest rest)) :: ("patterns", ScopedMatching.patternsValue patterns) :: caller
   | schema => ("other", patternValue schema) :: caller
 
 private theorem schema_case_returns (state : State) (rule : RewriteRule) (ambient : Nat)
@@ -8122,13 +8074,13 @@ private def targetNames : MatchForm → List String
   | .vector => ["targets", "other"]
   | _ => []
 private def targetSelected (caller : Subst) : MatchForm → Pattern → Subst
-  | .application, .apply actual targets => ("targets", patternsValue targets) :: ("actual", encoded (.string actual)) :: caller
+  | .application, .apply actual targets => ("targets", ScopedMatching.patternsValue targets) :: ("actual", encoded (.string actual)) :: caller
   | .lambda, .lambda display body => ("actual-body", patternValue body) ::
       ("actual-display", encoded (InferenceCettaWire.encodeBinder display)) :: caller
   | .multiLambda, .multiLambda arity display body => ("actual-body", patternValue body) ::
       ("actual-display", encoded (encodeList Term.string display)) :: ("actual-arity", number arity) :: caller
   | .substitution, .subst body replacement => ("actual-replacement", patternValue replacement) :: ("actual-body", patternValue body) :: caller
-  | .vector, .collection .vec targets none => ("targets", patternsValue targets) :: caller
+  | .vector, .collection .vec targets none => ("targets", ScopedMatching.patternsValue targets) :: caller
   | _, target => ("other", patternValue target) :: caller
 private def targetCode : MatchForm → Pattern → Atom
   | .application, .apply _ _ => applicationBody
@@ -8217,16 +8169,16 @@ private theorem arguments_shape : (equation .arguments).body =
 private def argumentValues (rule : RewriteRule) (ambient : Nat) (site : RulePatternSite) (path : List Nat)
     (assignment : ScopedRuleMatching.Assignment) (index : Nat) (patterns targets : List Pattern) : List Atom :=
   [ruleValue rule, number ambient, siteValue site, pathValue path, assignmentValue assignment,
-    number index, patternsValue patterns, patternsValue targets]
+    number index, ScopedMatching.patternsValue patterns, ScopedMatching.patternsValue targets]
 private def argumentEnvironment (rule : RewriteRule) (ambient : Nat) (site : RulePatternSite) (path : List Nat)
     (assignment : ScopedRuleMatching.Assignment) (index : Nat) (patterns targets : List Pattern) : Subst :=
   environment .arguments (argumentValues rule ambient site path assignment index patterns targets)
 private def argumentsSelected (caller : Subst) : List Pattern → List Pattern → Subst
   | [], [] => caller
   | pattern :: patterns, target :: targets =>
-      ("rest", patternsValue targets) :: ("target", patternValue target) ::
-        ("tail", patternsValue patterns) :: ("pattern", patternValue pattern) :: caller
-  | patterns, targets => ("other", .expression [patternsValue patterns, patternsValue targets]) :: caller
+      ("rest", ScopedMatching.patternsValue targets) :: ("target", patternValue target) ::
+        ("tail", ScopedMatching.patternsValue patterns) :: ("pattern", patternValue pattern) :: caller
+  | patterns, targets => ("other", .expression [ScopedMatching.patternsValue patterns, ScopedMatching.patternsValue targets]) :: caller
 private def argumentsCode : List Pattern → List Pattern → Atom
   | [], [] => a "LCons" [v "assignment", .symbol "LNil"]
   | _ :: _, _ :: _ => argumentsConsBody
@@ -8243,7 +8195,7 @@ private theorem arguments_case_returns (state : State) (rule : RewriteRule) (amb
   let caller := argumentEnvironment rule ambient site path assignment index patterns targets
   rw [arguments_shape]
   apply case_returns program caller (argumentsSelected caller patterns targets) state state state
-    (.expression [v "patterns", v "targets"]) (.expression [patternsValue patterns, patternsValue targets])
+    (.expression [v "patterns", v "targets"]) (.expression [ScopedMatching.patternsValue patterns, ScopedMatching.patternsValue targets])
     (argumentsCode patterns targets) answer _ argumentsCases (read_cases_encoded _) _ _ continued
   · simpa [caller, argumentEnvironment, argumentValues, environment, Helper.names, applySubst, Subst.lookup] using
       PureData.variables_return program caller state ["patterns", "targets"]
@@ -8280,14 +8232,14 @@ private def vectorValues (rule : RewriteRule) (ambient : Nat) (site : RulePatter
     (assignment : ScopedRuleMatching.Assignment) (index : Nat) (patterns : List Pattern) (rest : Option String)
     (targets : List Pattern) : List Atom :=
   [ruleValue rule, number ambient, siteValue site, pathValue path, assignmentValue assignment,
-    number index, patternsValue patterns, encoded (InferenceCettaWire.encodeRest rest), patternsValue targets]
+    number index, ScopedMatching.patternsValue patterns, encoded (InferenceCettaWire.encodeRest rest), ScopedMatching.patternsValue targets]
 private def vectorEnvironment (rule : RewriteRule) (ambient : Nat) (site : RulePatternSite) (path : List Nat)
     (assignment : ScopedRuleMatching.Assignment) (index : Nat) (patterns : List Pattern) (rest : Option String)
     (targets : List Pattern) : Subst :=
   environment .vector (vectorValues rule ambient site path assignment index patterns rest targets)
 private def vectorSelected (caller : Subst) : List Pattern → Subst
   | [] => caller
-  | pattern :: patterns => ("tail", patternsValue patterns) :: ("pattern", patternValue pattern) :: caller
+  | pattern :: patterns => ("tail", ScopedMatching.patternsValue patterns) :: ("pattern", patternValue pattern) :: caller
 private def vectorCode : List Pattern → Atom
   | [] => vectorNilBody
   | _ :: _ => vectorTargetsBody
@@ -8302,7 +8254,7 @@ private theorem vector_case_returns (state : State) (rule : RewriteRule) (ambien
   let caller := vectorEnvironment rule ambient site path assignment index patterns rest targets
   rw [vector_shape]
   apply case_returns program caller (vectorSelected caller patterns) state state state (v "patterns")
-    (patternsValue patterns) (vectorCode patterns) answer _ vectorCases (read_cases_encoded _) _ _ continued
+    (ScopedMatching.patternsValue patterns) (vectorCode patterns) answer _ vectorCases (read_cases_encoded _) _ _ continued
   · simpa [caller, vectorEnvironment, vectorValues, environment, Helper.names, applySubst, Subst.lookup] using
       variable_returns program caller state "patterns"
   · cases patterns <;> simp [vectorSelected, vectorCode, vectorCases, caller, vectorEnvironment, vectorValues,
@@ -8559,52 +8511,52 @@ private theorem vector_rest_case_returns (caller : Subst) (state : State) (rest 
 
 private theorem vector_none_target_returns (caller : Subst) (state : State)
     (assignment : ScopedRuleMatching.Assignment) (targets : List Pattern)
-    (capturedTargets : applySubst caller (v "targets") = patternsValue targets)
+    (capturedTargets : applySubst caller (v "targets") = ScopedMatching.patternsValue targets)
     (capturedAssignment : applySubst caller (v "assignment") = assignmentValue assignment)
     (fresh : Subst.lookup caller "other" = none) :
     PureReturns program caller state vectorNoneBody state
       (resultsValue (if targets.isEmpty then [assignment] else [])) := by
-  have evaluated : PureReturns program caller state (v "targets") state (patternsValue targets) := by
+  have evaluated : PureReturns program caller state (v "targets") state (ScopedMatching.patternsValue targets) := by
     simpa only [capturedTargets] using variable_returns program caller state "targets"
   let cases := [(.symbol "LNil", a "LCons" [v "assignment", .symbol "LNil"]), (v "other", .symbol "LNil")]
   cases targets with
   | nil =>
-      simp only [patternsValue, InferenceCettaWire.encodePatterns, CettaWireAtom.encode] at evaluated
+      simp only [ScopedMatching.patternsValue, InferenceCettaWire.encodePatterns, CettaWireAtom.encode] at evaluated
       apply case_returns program caller caller state state state (v "targets") (.symbol "LNil")
         (a "LCons" [v "assignment", .symbol "LNil"]) _ _ cases (read_cases_encoded _) evaluated _
         (singleton_returns caller state assignment capturedAssignment)
       simp [cases, SpaceSemantics.selectCase, SpaceSemantics.matchValue, matchAtom]
   | cons first targets =>
-      apply case_returns program caller (("other", patternsValue (first :: targets)) :: caller) state state state
-        (v "targets") (patternsValue (first :: targets)) (.symbol "LNil") _ _ cases (read_cases_encoded _)
+      apply case_returns program caller (("other", ScopedMatching.patternsValue (first :: targets)) :: caller) state state state
+        (v "targets") (ScopedMatching.patternsValue (first :: targets)) (.symbol "LNil") _ _ cases (read_cases_encoded _)
         evaluated _ (symbol_returns program _ state "LNil")
       simp [cases, SpaceSemantics.selectCase, matchValue_symbol, matchValue_variable,
         InferenceCettaWire.encodePatterns, CettaWireAtom.encode, CettaWireAtom.encodeMany, matchAtom, fresh]
 
 private theorem vector_targets_case_returns (caller : Subst) (state : State) (targets : List Pattern)
-    (answer : Atom) (captured : applySubst caller (v "targets") = patternsValue targets)
+    (answer : Atom) (captured : applySubst caller (v "targets") = ScopedMatching.patternsValue targets)
     (targetFresh : Subst.lookup caller "target" = none)
     (remainingFresh : Subst.lookup caller "remaining" = none)
     (otherFresh : Subst.lookup caller "other" = none)
     (continued : PureReturns program (match targets with
       | [] => ("other", .symbol "LNil") :: caller
-      | target :: remaining => ("remaining", patternsValue remaining) :: ("target", patternValue target) :: caller)
+      | target :: remaining => ("remaining", ScopedMatching.patternsValue remaining) :: ("target", patternValue target) :: caller)
       state (match targets with | [] => .symbol "LNil" | _ :: _ => vectorConsBody) state answer) :
     PureReturns program caller state vectorTargetsBody state answer := by
-  have evaluated : PureReturns program caller state (v "targets") state (patternsValue targets) := by
+  have evaluated : PureReturns program caller state (v "targets") state (ScopedMatching.patternsValue targets) := by
     simpa only [captured] using variable_returns program caller state "targets"
   let cases := [(a "LCons" [v "target", v "remaining"], vectorConsBody), (v "other", .symbol "LNil")]
   cases targets with
   | nil =>
-      simp only [patternsValue, InferenceCettaWire.encodePatterns, CettaWireAtom.encode] at evaluated
+      simp only [ScopedMatching.patternsValue, InferenceCettaWire.encodePatterns, CettaWireAtom.encode] at evaluated
       apply case_returns program caller (("other", .symbol "LNil") :: caller) state state state
         (v "targets") (.symbol "LNil") (.symbol "LNil") answer _ cases (read_cases_encoded _) evaluated _ continued
       simp [cases, SpaceSemantics.selectCase, SpaceSemantics.matchValue,
         matchAtom, otherFresh]
   | cons target remaining =>
       apply case_returns program caller
-        (("remaining", patternsValue remaining) :: ("target", patternValue target) :: caller) state state state
-        (v "targets") (patternsValue (target :: remaining)) vectorConsBody answer _ cases
+        (("remaining", ScopedMatching.patternsValue remaining) :: ("target", patternValue target) :: caller) state state state
+        (v "targets") (ScopedMatching.patternsValue (target :: remaining)) vectorConsBody answer _ cases
         (read_cases_encoded _) evaluated _ continued
       simp [cases, SpaceSemantics.selectCase, matchValue_application, matchValue_variable, matchValue_symbol,
         SpaceSemantics.matchValue.matchValues, InferenceCettaWire.encodePatterns,
@@ -8683,7 +8635,7 @@ private theorem vector_returns_from_elements (state : State)
           let caller := vectorSelected
             (vectorEnvironment rule ambient site path assignment index (first :: patterns) rest (target :: targets))
             (first :: patterns)
-          let selected := ("remaining", patternsValue targets) :: ("target", patternValue target) :: caller
+          let selected := ("remaining", ScopedMatching.patternsValue targets) :: ("target", patternValue target) :: caller
           let nested := ("nested", pathValue (path ++ [index])) :: selected
           let heads := ScopedRuleMatching.matchAt rule spec ambient site (path ++ [index]) depth assignment first target
           let headBound := ("heads", resultsValue heads) :: nested
@@ -9228,9 +9180,8 @@ theorem authored_left_returns (state : State) (language : LanguageDef)
     PureReturns program [] state
       (encoded (ruleTerm (language.rewrites.get ruleIndex) ambient target)) state
       (resultsValue (ScopedRuleMatching.matchRuleAt (language.rewrites.get ruleIndex) left.spec ambient target)) := by
-  have supported := elaborateAuthoredSchema?_ordered language left found
-  have source : left.source = (language.rewrites.get ruleIndex).left := (Option.some.inj left.atSite).symm
-  rw [source] at supported
+  have supported : OrderedPattern (language.rewrites.get ruleIndex).left :=
+    elaborateAuthoredSchema?_site_ordered language left found rfl
   simpa only [ruleResults, left.attached] using rule_returns state _ ambient target supported
 
 theorem authored_left_completed_iff (state after : State) (language : LanguageDef)
@@ -9293,13 +9244,13 @@ theorem Fixture.returns (fixture : Fixture) (state : State) :
     PureReturns program [] state (encoded fixture.queryTerm) state (encoded fixture.expectedTerm) :=
   rule_returns state fixture.rule fixture.ambient fixture.target fixture.supported
 
-private def atom (name : String) : Pattern := .apply name []
-private theorem atom_ordered (name : String) : OrderedPattern (atom name) :=
+def atom (name : String) : Pattern := .apply name []
+theorem atom_ordered (name : String) : OrderedPattern (atom name) :=
   .apply name [] (by intro pattern member; cases member)
-private def nameSort : TypeExpr := .base "Name"
-private def emptySpec : RuleBindingSpec := ⟨[], []⟩
+def nameSort : TypeExpr := .base "Name"
+def emptySpec : RuleBindingSpec := ⟨[], []⟩
 
-private def fixture (name : String) (left : Pattern) (supported : OrderedPattern left) (target : Pattern)
+def fixture (name : String) (left : Pattern) (supported : OrderedPattern left) (target : Pattern)
     (spec : Option RuleBindingSpec := some emptySpec) (ambient : Nat := 0) : Fixture :=
   ⟨name, {
       name := "scoped-match-control"
@@ -9309,36 +9260,36 @@ private def fixture (name : String) (left : Pattern) (supported : OrderedPattern
       right := atom "done"
       bindings := spec }, ambient, target, supported⟩
 
-private def captureSpec (arguments : List Pattern) (dependencies : List TypeExpr := [nameSort]) : RuleBindingSpec :=
+def captureSpec (arguments : List Pattern) (dependencies : List TypeExpr := [nameSort]) : RuleBindingSpec :=
   ⟨[("body", dependencies)], [⟨"body", .left, [0], arguments⟩]⟩
-private def lambdaSource : Pattern := .lambda none (.fvar "body")
-private theorem lambda_ordered : OrderedPattern lambdaSource := .lambda none (.fvar "body") (.fvar "body")
-private def multiSource : Pattern := .multiLambda 2 ["x", "y"] (.fvar "body")
-private theorem multi_ordered : OrderedPattern multiSource := .multiLambda 2 ["x", "y"] (.fvar "body") (.fvar "body")
-private def repeatedSource : Pattern := .apply "pair" [multiSource, multiSource]
-private theorem repeated_ordered : OrderedPattern repeatedSource := .apply "pair" _ (by
+def lambdaSource : Pattern := .lambda none (.fvar "body")
+theorem lambda_ordered : OrderedPattern lambdaSource := .lambda none (.fvar "body") (.fvar "body")
+def multiSource : Pattern := .multiLambda 2 ["x", "y"] (.fvar "body")
+theorem multi_ordered : OrderedPattern multiSource := .multiLambda 2 ["x", "y"] (.fvar "body") (.fvar "body")
+def repeatedSource : Pattern := .apply "pair" [multiSource, multiSource]
+theorem repeated_ordered : OrderedPattern repeatedSource := .apply "pair" _ (by
   intro pattern member
   have same : pattern = multiSource := by
     simpa only [List.mem_cons, List.not_mem_nil, or_false, or_self] using member
   rw [same]
   exact multi_ordered)
-private def repeatedSpec : RuleBindingSpec :=
+def repeatedSpec : RuleBindingSpec :=
   ⟨[("body", [nameSort])], [⟨"body", .left, [0, 0], [.bvar 0]⟩, ⟨"body", .left, [1, 0], [.bvar 1]⟩]⟩
-private def box (index : Nat) : Pattern := .apply "box" [.bvar index]
-private def repeatedTarget (first second : Pattern) : Pattern :=
+def box (index : Nat) : Pattern := .apply "box" [.bvar index]
+def repeatedTarget (first second : Pattern) : Pattern :=
   .apply "pair" [.multiLambda 2 [] first, .multiLambda 2 [] second]
-private def vectorSource (rest : Option String) : Pattern := .collection .vec [atom "fixed"] rest
-private theorem vector_ordered (rest : Option String) : OrderedPattern (vectorSource rest) :=
+def vectorSource (rest : Option String) : Pattern := .collection .vec [atom "fixed"] rest
+theorem vector_ordered (rest : Option String) : OrderedPattern (vectorSource rest) :=
   .vector [atom "fixed"] rest (by
     intro pattern member
     have same : pattern = atom "fixed" := by simpa only [List.mem_singleton] using member
     rw [same]
     exact atom_ordered "fixed")
-private def restSpec : RuleBindingSpec := ⟨[("tail", [])], []⟩
-private def substitutionSource : Pattern := .subst (.fvar "body") (.fvar "replacement")
-private theorem substitution_ordered : OrderedPattern substitutionSource :=
+def restSpec : RuleBindingSpec := ⟨[("tail", [])], []⟩
+def substitutionSource : Pattern := .subst (.fvar "body") (.fvar "replacement")
+theorem substitution_ordered : OrderedPattern substitutionSource :=
   .subst (.fvar "body") (.fvar "replacement") (.fvar "body") (.fvar "replacement")
-private def substitutionSpec : RuleBindingSpec :=
+def substitutionSpec : RuleBindingSpec :=
   ⟨[("body", [nameSort]), ("replacement", [])], [⟨"body", .left, [0], [.bvar 0]⟩]⟩
 
 def fixtures : List Fixture :=
@@ -9397,7 +9348,7 @@ open SchemaElaboration
 private theorem compiled_left_found : elaborateAuthoredSchema? outputLanguage outputIndex .left (.base "T") = some outputLeft := by
   exact Option.eq_some_of_isSome second_physical_position_both_sides_admitted.1
 
-private theorem source_supported : OrderedPattern outputRule.left := by
+theorem source_supported : OrderedPattern outputRule.left := by
   have supported := Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.SchemaElaboration.elaborateAuthoredSchema?_ordered outputLanguage outputLeft compiled_left_found
   have same : outputLeft.source = outputRule.left := (Option.some.inj outputLeft.atSite).symm
   exact same ▸ supported
@@ -9405,10 +9356,10 @@ private theorem source_supported : OrderedPattern outputRule.left := by
 def closedFixture : Fixture := ⟨"typed-authored-second-row-closed-capture", outputRule, 0, sourceTarget, source_supported⟩
 def openFixture : Fixture := ⟨"typed-authored-open-ambient-capture", outputRule, 1, openSourceTarget, source_supported⟩
 
-private def malformedSpec : RuleBindingSpec := { outputSpec with
+def malformedSpec : RuleBindingSpec := { outputSpec with
   dependencies := outputSpec.dependencies ++ [("unused", []), ("unused", [])] }
-private def malformedRule : RewriteRule := { outputRule with bindings := some malformedSpec }
-private def malformedLanguage : LanguageDef := { outputLanguage with rewrites := [malformedRule] }
+def malformedRule : RewriteRule := { outputRule with bindings := some malformedSpec }
+def malformedLanguage : LanguageDef := { outputLanguage with rewrites := [malformedRule] }
 
 theorem unused_malformed_metadata_refused : RuleBinding.admittedFor malformedRule malformedSpec = false := by decide +kernel
 
@@ -9505,16 +9456,16 @@ open Mettapedia.Languages.ProcessCalculi.MORK (Subst applySubst matchAtom)
 open _root_.Mettapedia.Languages.MeTTa.PeTTa.Effects (State)
 open _root_.Mettapedia.Languages.MeTTa.PeTTa.Eval RuleExecutionProgram
 
-private abbrev a (head : String) (arguments : List Atom) : Atom :=
+abbrev a (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
 private abbrev v (name : String) : Atom := .var name
-private abbrev encoded (value : CettaTerm) : Atom := CettaWireAtom.encode value
-private abbrev patternValue (value : Pattern) : Atom := encoded (encodePattern value)
-private abbrev patternsValue (values : List Pattern) : Atom := encoded (encodePatterns values)
+abbrev encoded (value : CettaTerm) : Atom := CettaWireAtom.encode value
+abbrev patternValue (value : Pattern) : Atom := encoded (encodePattern value)
+protected abbrev patternsValue (values : List Pattern) : Atom := encoded (encodePatterns values)
 private abbrev listValue (values : List CettaTerm) : Atom :=
   encoded (Mettapedia.GSLT.LanguageDef.CettaWire.encodeList id values)
-private abbrev contextValue (context : OneHoleContext) : Atom := encoded (contextTerm context)
-private abbrev permissionValue (permissions : OperationalPermissions) : Atom := encoded (permissionsTerm permissions)
+abbrev contextValue (context : OneHoleContext) : Atom := encoded (contextTerm context)
+abbrev permissionValue (permissions : OperationalPermissions) : Atom := encoded (permissionsTerm permissions)
 
 private inductive Helper where | permitted | fill
 private def Helper.head : Helper → String
@@ -9527,49 +9478,34 @@ private def equation (helper : Helper) : SpaceSemantics.Equation :=
   (program.equations.filter fun row => row.head == helper.head)[0]'(by cases helper <;> decide +kernel)
 private def environment (helper : Helper) (values : List Atom) : Subst := (helper.names.zip values).reverse
 
-private theorem helper_clause (helper : Helper) (values : List Atom)
-    (length : values.length = helper.names.length) :
-    clauses program helper.head values = [.evaluate (environment helper values) (equation helper).body] :=
-  PureData.named_equation_clause program helper.head (equation helper) helper.names values
-    (by cases helper <;> rfl) (by cases helper <;> decide +kernel) (by cases helper <;> decide) length
-
 private theorem helper_raw (helper : Helper) (index : Nat) (bounded : index < helper.names.length) :
     argumentIsRaw program helper.head index = true := by
   cases helper <;> simp only [Helper.names, List.length_cons, List.length_nil] at bounded
   all_goals interval_cases index <;> decide +kernel
+
+private theorem helper_plan (helper : Helper) :
+    PureData.NamedRawRow program helper.head (equation helper) helper.names := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, helper_raw helper⟩
+  · cases helper <;> rfl
+  · cases helper <;> first | rfl | decide +kernel
+  · cases helper <;> first | decide | decide +kernel
+  all_goals cases helper <;> decide
 
 private theorem helper_call (helper : Helper) (caller : Subst) (state : State)
     (arguments values : List Atom) (answer : Atom)
     (length : values.length = helper.names.length)
     (captured : arguments.map (applySubst caller) = values)
     (returned : PureReturns program (environment helper values) state (equation helper).body state answer) :
-    PureReturns program caller state (a helper.head arguments) state answer := by
-  apply PureData.raw_authored_call_return program caller (environment helper values) state state
-    helper.head arguments (equation helper).body answer
-    (by cases helper <;> decide) (by cases helper <;> decide) (by cases helper <;> decide)
-    (by cases helper <;> decide +kernel)
-  · intro index bounded
-    apply helper_raw helper index
-    have same : arguments.length = values.length := by simpa using congrArg List.length captured
-    omega
-  · rw [captured]
-    exact helper_clause helper values length
-  · exact returned
+    PureReturns program caller state (a helper.head arguments) state answer :=
+  (helper_plan helper).returns caller state state arguments values answer length captured returned
 
 private theorem helper_capture (helper : Helper) (caller : Subst) (state : State)
     (arguments values : List Atom) (answer : Atom)
     (length : values.length = helper.names.length)
     (captured : arguments.map (applySubst caller) = values)
     (returned : PureReturns program [] state (a helper.head values) state answer) :
-    PureReturns program caller state (a helper.head arguments) state answer := by
-  apply PureData.raw_capture_returns program [] caller state state helper.head values arguments answer
-    (by cases helper <;> decide +kernel) _ (by cases helper <;> decide) _ returned
-  · intro index bounded
-    exact helper_raw helper index (by omega)
-  · have unchanged : applySubst [] = id := by
-      funext value
-      exact Mettapedia.Languages.ProcessCalculi.MORK.applySubst_nil value
-    simpa only [unchanged, List.map_id] using captured.symm
+    PureReturns program caller state (a helper.head arguments) state answer :=
+  (helper_plan helper).reuseClosed caller state state arguments values answer length captured returned
 
 private theorem named_let_returns (caller : Subst) (state : State) (name : String)
     (expression value body answer : Atom) (fresh : Subst.lookup caller name = none)
@@ -9694,8 +9630,8 @@ private theorem fill_shape : (equation .fill).body =
 private def frameBindings : OneHoleContext → Subst
   | .hole => []
   | .apply head before inner after =>
-      [("after", patternsValue after), ("inner", contextValue inner),
-        ("before", patternsValue before), ("head", encoded (.string head))]
+      [("after", ContextObservation.patternsValue after), ("inner", contextValue inner),
+        ("before", ContextObservation.patternsValue before), ("head", encoded (.string head))]
   | .lambda binder inner => [("inner", contextValue inner), ("binder", encoded (encodeBinder binder))]
   | .multiLambda arity binders inner =>
       [("inner", contextValue inner), ("binders", encoded (encodeList CettaTerm.string binders)),
@@ -9703,8 +9639,8 @@ private def frameBindings : OneHoleContext → Subst
   | .substBody inner replacement => [("replacement", patternValue replacement), ("inner", contextValue inner)]
   | .substReplacement body inner => [("inner", contextValue inner), ("body", patternValue body)]
   | .collection kind before inner after rest =>
-      [("rest", encoded (encodeRest rest)), ("after", patternsValue after),
-        ("inner", contextValue inner), ("before", patternsValue before), ("kind", encoded (encodeCollectionType kind))]
+      [("rest", encoded (encodeRest rest)), ("after", ContextObservation.patternsValue after),
+        ("inner", contextValue inner), ("before", ContextObservation.patternsValue before), ("kind", encoded (encodeCollectionType kind))]
 
 private def frameFillBody : OneHoleContext → Atom
   | .hole => v "pattern"
@@ -9758,29 +9694,29 @@ private theorem fill_ordered_returns (caller : Subst) (state : State) (inner : O
     (freshTail : Subst.lookup caller "tail" = none)
     (freshArguments : Subst.lookup caller "arguments" = none)
     (captured : [v "inner", v "pattern"].map (applySubst caller) = [contextValue inner, patternValue pattern])
-    (readBefore : applySubst caller (v "before") = patternsValue before)
-    (readAfter : applySubst caller (v "after") = patternsValue after)
+    (readBefore : applySubst caller (v "before") = ContextObservation.patternsValue before)
+    (readAfter : applySubst caller (v "after") = ContextObservation.patternsValue after)
     (output : applySubst
-      (("arguments", patternsValue (before ++ inner.fill pattern :: after)) ::
-       ("tail", patternsValue (inner.fill pattern :: after)) ::
+      (("arguments", ContextObservation.patternsValue (before ++ inner.fill pattern :: after)) ::
+       ("tail", ContextObservation.patternsValue (inner.fill pattern :: after)) ::
        ("filled", patternValue (inner.fill pattern)) :: caller)
       (a constructor.head (names.map v)) = patternValue target)
     (recursive : PureReturns program [] state (a Helper.fill.head [contextValue inner, patternValue pattern]) state
       (patternValue (inner.fill pattern))) :
     PureReturns program caller state (fillOrderedBody constructor names) state (patternValue target) := by
   let filled := ("filled", patternValue (inner.fill pattern)) :: caller
-  let tail := ("tail", patternsValue (inner.fill pattern :: after)) :: filled
+  let tail := ("tail", ContextObservation.patternsValue (inner.fill pattern :: after)) :: filled
   apply named_let_returns caller state "filled" _ (patternValue (inner.fill pattern)) _ _ freshFilled
   · exact helper_capture .fill caller state _ _ _ rfl captured recursive
-  · apply named_let_returns filled state "tail" _ (patternsValue (inner.fill pattern :: after)) _ _
+  · apply named_let_returns filled state "tail" _ (ContextObservation.patternsValue (inner.fill pattern :: after)) _ _
       (by simpa only [filled, lookup_cons_ne "filled" "tail" _ _ (by decide)] using freshTail)
     · have afterRead := readAfter
       simp only [applySubst, Subst.lookup] at afterRead
       simpa [filled, applySubst, applySubst.applySubstList, Subst.lookup, afterRead,
-        patternsValue, patternValue, encoded, encodePatterns, CettaWireAtom.encode, CettaWireAtom.encodeMany] using
+        ContextObservation.patternsValue, patternValue, encoded, encodePatterns, CettaWireAtom.encode, CettaWireAtom.encodeMany] using
         PureData.template_return program filled state (a "LCons" [v "filled", v "after"])
           (constructor_template .cons ["filled", "after"])
-    · apply named_let_returns tail state "arguments" _ (patternsValue (before ++ inner.fill pattern :: after)) _ _
+    · apply named_let_returns tail state "arguments" _ (ContextObservation.patternsValue (before ++ inner.fill pattern :: after)) _ _
         (by simpa only [tail, filled, lookup_cons_ne "tail" "arguments" _ _ (by decide),
           lookup_cons_ne "filled" "arguments" _ _ (by decide)] using freshArguments)
       · have computed := append_returns tail state (before.map encodePattern)
@@ -9789,10 +9725,10 @@ private theorem fill_ordered_returns (caller : Subst) (state : State) (inner : O
             have beforeRead := readBefore
             simp only [applySubst, Subst.lookup] at beforeRead
             simp [tail, filled, applySubst, Subst.lookup, beforeRead,
-              patternsValue, listValue, encodePatterns_eq_encodeList,
+              ContextObservation.patternsValue, listValue, encodePatterns_eq_encodeList,
               Mettapedia.GSLT.LanguageDef.CettaWire.encodeList_map,
               Mettapedia.GSLT.LanguageDef.CettaWire.encodeList])
-        simpa only [← List.map_cons, ← List.map_append, listValue, patternsValue, encodePatterns_eq_encodeList,
+        simpa only [← List.map_cons, ← List.map_append, listValue, ContextObservation.patternsValue, encodePatterns_eq_encodeList,
           Mettapedia.GSLT.LanguageDef.CettaWire.encodeList_map, Function.id_comp] using computed
       · rw [← output]
         exact PureData.template_return program _ state _ (constructor_template constructor names)
@@ -9813,7 +9749,7 @@ theorem fill_returns (state : State) (context : OneHoleContext) (pattern : Patte
       all_goals first
         | exact ih
         | simp [frameBindings, environment, Helper.names, applySubst, applySubst.applySubstList,
-            Subst.lookup, Constructor.head, encoded, patternValue, patternsValue, encodePattern,
+            Subst.lookup, Constructor.head, encoded, patternValue, ContextObservation.patternsValue, encodePattern,
             CettaWireAtom.encode, CettaWireAtom.encodeMany, OneHoleContext.fill]
   | lambda binder inner ih =>
       apply fill_frame_returns
@@ -9853,7 +9789,7 @@ theorem fill_returns (state : State) (context : OneHoleContext) (pattern : Patte
       all_goals first
         | exact ih
         | simp [frameBindings, environment, Helper.names, applySubst, applySubst.applySubstList,
-            Subst.lookup, Constructor.head, encoded, patternValue, patternsValue, encodePattern,
+            Subst.lookup, Constructor.head, encoded, patternValue, ContextObservation.patternsValue, encodePattern,
             CettaWireAtom.encode, CettaWireAtom.encodeMany, OneHoleContext.fill]
 
 theorem fill_captured_returns (caller : Subst) (state : State) (context : OneHoleContext)
@@ -9996,7 +9932,7 @@ theorem permitted_returns (state : State) (permissions : OperationalPermissions)
       · simp [caller, permittedCaller, frameBindings, permissionFields, environment, Helper.names, Subst.lookup]
       · have returned := length_returns caller state (before.map encodePattern) (v "before") (by
           simp [caller, permittedCaller, frameBindings, permissionFields, environment, Helper.names,
-            applySubst, Subst.lookup, listValue, patternsValue, encodePatterns_eq_encodeList,
+            applySubst, Subst.lookup, listValue, ContextObservation.patternsValue, encodePatterns_eq_encodeList,
             Mettapedia.GSLT.LanguageDef.CettaWire.encodeList_map])
         simpa only [List.length_map] using returned
       · apply named_let_returns indexed state "slot" _ (encoded (slotTerm (head, before.length))) _ _

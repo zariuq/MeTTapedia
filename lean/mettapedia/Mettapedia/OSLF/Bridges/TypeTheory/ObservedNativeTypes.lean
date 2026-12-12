@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.ObservedFamilyEnclosure
-import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
+module
+
+public import Mettapedia.GSLT.Logic.ObservedFamilyEnclosure
+public import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
 
 /-!
 # Native predicates on actual observed material states
@@ -18,6 +20,9 @@ derived from faithful readout; predecessor box additionally needs incoming
 lifting. No equation, occurrence or continuation identity is erased by a
 claim about predicate support.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

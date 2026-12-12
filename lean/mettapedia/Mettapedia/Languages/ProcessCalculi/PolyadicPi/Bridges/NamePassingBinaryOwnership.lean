@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingSourceInventory
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBinaryResidual
-import Mettapedia.Languages.LambdaCalculus.NamePassingReturningLambda
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingSourceInventory
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingBinaryResidual
+public import Mettapedia.Languages.LambdaCalculus.NamePassingReturningLambda
 
 /-!
 # Private call ownership recovers the actual source beta site
@@ -12,6 +14,9 @@ one-shot declarations on that path are retained, while nested applications
 own different private channels. The resulting certificate identifies both
 source origins and computes the source successor before target execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInstructionStreamCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInstructionStreamCompilation
+import all Batteries.Data.Except
 
 /-!
 # Fused indexed-effect machine compilation
@@ -14,6 +17,9 @@ first decoding the complete byte stream and then executing the resulting
 instruction list.  The fused form is therefore a semantics-preserving
 streaming realization, not a second handwritten semantics.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.IndexedEffectMachineCompilation
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.LocatedPermittedHistoryFunctor
-import Mettapedia.GSLT.Causality.LocatedPermittedProjectionControls
+module
+
+public import Mettapedia.GSLT.Causality.LocatedPermittedHistoryFunctor
+public import Mettapedia.GSLT.Causality.LocatedPermittedProjectionControls
 
 /-!
 # Dependent consumers of projected paid history receipts
@@ -9,6 +11,8 @@ Two orders with the same complete endpoint carry different certificates
 about their first receive. No predicate on the endpoint alone represents
 that dependent consumer on all original receipts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

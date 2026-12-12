@@ -1,5 +1,9 @@
-import Algorithms.MeTTa.HE.Lowering
-import Algorithms.MeTTa.PeTTa.Lowering
+module
+
+public import Algorithms.MeTTa.HE.Lowering
+public import Algorithms.MeTTa.PeTTa.Lowering
+
+public section
 
 namespace Algorithms.MeTTa.ProfileChecksum
 
@@ -150,3 +154,5 @@ def checksumFrozenPeTTaConfig (cfg : FrozenPeTTaConfig) : Nat :=
   mix h4 cfg.maxNodes
 
 end Algorithms.MeTTa.ProfileChecksum
+
+end

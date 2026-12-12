@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESelectedCallComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HESelectedCallComposition
 
 /-!
 # Ordered operator-result branches at retained HE caller stacks
@@ -13,6 +15,8 @@ Child argument runs are local components at their exact saved stacks. Their
 source judgments are retained independently. This is a composition theorem,
 not native callback adequacy or a new evaluator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

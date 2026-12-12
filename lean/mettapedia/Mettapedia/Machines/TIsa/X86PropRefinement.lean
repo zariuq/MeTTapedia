@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.ImportedTheory
-import Mettapedia.Machines.TIsa.X86RejectionCapture
+module
+
+public import Mettapedia.Machines.TIsa.ImportedTheory
+public import Mettapedia.Machines.TIsa.X86RejectionCapture
+
+@[expose] public section
 
 /-!
 # The actual proposition rule related to native call observations
@@ -260,3 +264,5 @@ end Controls
 #print axioms Controls.wrong_tag_refused
 #print axioms Controls.wrong_conclusion_refused
 end Mettapedia.Machines.TIsa.X86PropRefinement
+
+end

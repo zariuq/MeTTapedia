@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeJudgmentReplayCoherence
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeJudgmentReplayCoherence
 
 /-!
 # Checked substitutions retaining native argument certificates
@@ -13,6 +15,9 @@ category. This comparison retains raw term substitutions, not their conversion
 classes. It is not a classifying or initiality theorem for the candidate.
 -/
 
+
+@[expose] public section
+
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
 
@@ -24,7 +29,7 @@ namespace Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeCheckedSubstit
 open Presentation NativeIndexedFamilies NativeJudgmentReplay
 open _root_.CategoryTheory
 
-private abbrev replay {n : Nat} := StructuralTypingReplay.check IntrinsicRelator.rules
+abbrev replay {n : Nat} := StructuralTypingReplay.check IntrinsicRelator.rules
   NativeRelatorConversionChecking.check (n := n)
 
 structure Context where

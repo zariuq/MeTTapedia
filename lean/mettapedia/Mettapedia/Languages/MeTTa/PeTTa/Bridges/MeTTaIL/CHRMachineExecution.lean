@@ -1,9 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachineSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.StrictCallKit
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.IntegerWireExecution
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachineSource
+public meta import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CHRMachineSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.StrictCallKit
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.IntegerWireExecution
 
 /-! The CHR machine source executes as `Mettapedia.Languages.CHR.Machine`:
 lists. Values are plain atoms; each function is called by value. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

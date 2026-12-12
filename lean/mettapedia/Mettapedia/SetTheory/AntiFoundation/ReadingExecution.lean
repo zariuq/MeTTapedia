@@ -1,7 +1,43 @@
-import Mettapedia.SetTheory.AntiFoundation.ReadingFinite
-import Mettapedia.SetTheory.AntiFoundation.ReadingRelations
-import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutFiniteBoolean
-import Mettapedia.GSLT.Core.GSLT
+module
+
+public import Mettapedia.SetTheory.AntiFoundation.ReadingFinite
+public import Mettapedia.SetTheory.AntiFoundation.ReadingRelations
+public import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutFiniteBoolean
+public import Mettapedia.GSLT.Core.GSLT
+
+public meta import Mettapedia.SetTheory.AntiFoundation.ReadingFinite
+import all Mettapedia.SetTheory.AntiFoundation.ReadingFinite
+public meta import Mettapedia.SetTheory.AntiFoundation.ReadingRelations
+import all Mettapedia.SetTheory.AntiFoundation.ReadingRelations
+public meta import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutFiniteBoolean
+import all Mettapedia.SetTheory.Profiles.ProfileGraphReadoutFiniteBoolean
+public meta import Mettapedia.GSLT.Core.GSLT
+import all Mettapedia.GSLT.Core.GSLT
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+import all Mettapedia.SetTheory.AntiFoundation.Graphs
+import all Mettapedia.SetTheory.AntiFoundation.ReadingFixedPoints
+import all Mettapedia.SetTheory.Profiles.ProfileGraphReadoutFiniteFoundation
+import all Mettapedia.Order.FiniteSetFixedPoints
+@[expose] public section
 
 /-!
 # Certified stopping of finite graph readings
@@ -46,7 +82,7 @@ inductive Step : State α → State α → Prop where
       (stable : tablesAgree elems M (matrixStep elems edgeB M) = true) :
       Step (.active n M) (.done n M)
 
-def theory : GSLT where
+@[expose] def theory : GSLT where
   Term := State α
   equations := ⟨Eq, ⟨Eq.refl, Eq.symm, Eq.trans⟩⟩
   rewrites := Step elems edgeB
@@ -235,3 +271,5 @@ theorem seeds_select_different_readings :
 end Controls
 
 end Mettapedia.SetTheory.AntiFoundation.ReadingExecution
+
+end

@@ -1,6 +1,11 @@
-import Mettapedia.Languages.Agda.Adequacy.AdministrativePreservation
-import Mettapedia.Languages.Agda.Structural.PresentationCorrespondence
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalPaths
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.AdministrativePreservation
+public import Mettapedia.Languages.Agda.Structural.PresentationCorrespondence
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalPaths
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

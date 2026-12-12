@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoSourceEquationModel
-import Mettapedia.OSLF.Syntax.BindingConstructorPredicates
+module
+
+public import Mettapedia.OSLF.Syntax.RhoSourceEquationModel
+public import Mettapedia.OSLF.Syntax.BindingConstructorPredicates
 
 /-!
 # A nonconstant structural predicate on the complete rho equation quotient
@@ -10,6 +12,9 @@ is stable under arbitrary quotient-valued substitution. The zero predicate
 is a current-context observation: substituting an output for a process
 variable shows that it is not a substitution-stable native family.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

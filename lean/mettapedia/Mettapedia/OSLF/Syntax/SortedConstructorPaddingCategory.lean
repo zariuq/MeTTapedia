@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SortedConstructorPaddingContexts
+module
+
+public import Mettapedia.OSLF.Syntax.SortedConstructorPaddingContexts
 
 /-!
 # The actual term-and-context quotient for unary padding equations
@@ -9,6 +11,8 @@ context classes. Composition descends actual filling and path concatenation.
 The independently earned normalization bijections give a based equivalence
 with the original sorted constructor/context category.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.PartialRenaming
+module
+
+public import Mettapedia.OSLF.Syntax.PartialRenaming
 
 /-!
 # Common dependencies of one hole at two parameter maps
@@ -10,6 +12,8 @@ maps therefore has a unique body over this retained interface.
 The resulting strengthening operation is the existing one. These are
 structural binding laws, without a conversion or normalization assumption.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

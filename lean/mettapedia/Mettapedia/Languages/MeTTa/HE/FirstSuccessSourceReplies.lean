@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessRecursiveExecution
-import Mettapedia.Languages.MeTTa.HE.NativeArgumentControlMachine
-import Mettapedia.Languages.MeTTa.HE.EquationFreshening
+module
+
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessRecursiveExecution
+public import Mettapedia.Languages.MeTTa.HE.NativeArgumentControlMachine
+public import Mettapedia.Languages.MeTTa.HE.EquationFreshening
+
+@[expose] public section
 
 /-!
 # Constructed source replies at the independent HE boundary
@@ -377,13 +381,13 @@ namespace ScopedControls
 open Spec.Type.RuntimeRefinement Spec.Type.Presentation
 open Spec.Type.Presentation.Exact Spec.Bindings.ScopeObservation Spec.Match.Merge
 
-private def caller : Bindings :=
+@[no_expose] def caller : Bindings :=
   ⟨[("kept",.var "representative"),("scheme",.symbol "Number")],[("linked","representative")]⟩
 private def context : Space := Space.ofList [.expression [.symbol ":",.symbol "datum",.var "scheme"]]
-private def state : RecursiveTasks.Configuration :=
+@[no_expose] def state : RecursiveTasks.Configuration :=
   {RecursiveTasks.Configuration.initial context (.atom (.symbol "datum") (.var "wanted") caller 0 [.var "caller"]) with
     stack := [.prepend [(.var "saved",caller)]], emitted := [(.var "published",caller)]}
-private def scope : List String := ["caller","saved","published"]
+@[no_expose] def scope : List String := ["caller","saved","published"]
 
 private theorem retained : ∀ name ∈ scope, name ∈ RecursiveScope.configurationNames state := by decide +kernel
 
@@ -425,10 +429,10 @@ theorem changed_alias_cast_survives_every_grant :
 
 theorem cast_really_changes_constraints : caller.addEquality "wanted" "chosen" ≠ caller := by decide +kernel
 
-private def duplicateContext : Space := Space.ofList
+@[no_expose] def duplicateContext : Space := Space.ofList
   [.expression [.symbol ":",.symbol "datum",.symbol "A"],
    .expression [.symbol ":",.symbol "datum",.symbol "A"]]
-private def duplicateState : RecursiveTasks.Configuration :=
+@[no_expose] def duplicateState : RecursiveTasks.Configuration :=
   RecursiveTasks.Configuration.initial duplicateContext (.atom (.symbol "datum") (.symbol "B") caller 0 [])
 
 private theorem duplicate_query : FirstSuccessRecursiveExecution.invocationTypes duplicateState caller

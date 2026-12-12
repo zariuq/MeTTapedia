@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.HE.IncrementalTableSemantics
-import Mettapedia.Languages.MeTTa.HE.SpaceQuerySupport
-import Mettapedia.Languages.MeTTa.HE.NondeterminismCarrier
-import Mettapedia.Languages.MeTTa.HE.MonadMorphismChain
+module
+
+public import Mettapedia.Languages.MeTTa.HE.IncrementalTableSemantics
+public import Mettapedia.Languages.MeTTa.HE.SpaceQuerySupport
+public import Mettapedia.Languages.MeTTa.HE.NondeterminismCarrier
+public import Mettapedia.Languages.MeTTa.HE.MonadMorphismChain
 
 /-!
 # Bridge Matrix: PathMap / CeTTa / HE / MORK Architecture
@@ -84,6 +86,9 @@ Each contract is a statement that a runtime component must satisfy for
 correctness. The Lean theorems PROVE these contracts hold at the semantic level.
 Runtime implementations must PRESERVE them.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE
 

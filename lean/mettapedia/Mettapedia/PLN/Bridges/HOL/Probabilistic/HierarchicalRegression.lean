@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Bridges.HOL.Probabilistic.BenchmarkBridge
-import Mettapedia.PLN.Bridges.HOL.Probabilistic.HierarchicalStrengthBridge
-import Mettapedia.PLN.Bridges.HOL.Probabilistic.Regression
+module
+
+public import Mettapedia.PLN.Bridges.HOL.Probabilistic.BenchmarkBridge
+public import Mettapedia.PLN.Bridges.HOL.Probabilistic.HierarchicalStrengthBridge
+public import Mettapedia.PLN.Bridges.HOL.Probabilistic.Regression
 
 /-!
 # Hierarchical Regression Interface for Probabilistic HOL
@@ -19,6 +21,9 @@ The intended reading follows the Kyburg/Gaifman/Atkinson line:
 The benchmark bridge remains a concrete finite instance of the same semantic
 pattern, not a replacement for the general hierarchy.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.HOL.Probabilistic
 

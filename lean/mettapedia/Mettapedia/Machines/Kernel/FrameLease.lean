@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Kernel.EpochMemory
+module
+
+public import Mettapedia.Machines.Kernel.EpochMemory
 
 /-!
 # Allocation-incarnation frame leases
@@ -7,6 +9,8 @@ This models the bounded lease table's exact-identity detachment operation.
 Detachment changes custody metadata; unmapping and translation invalidation
 remain separate architectural obligations of the kernel caller.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

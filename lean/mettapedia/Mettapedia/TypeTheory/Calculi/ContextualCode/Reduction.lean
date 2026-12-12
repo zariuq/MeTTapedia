@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ContextualCode.Syntax
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ContextualCode.Syntax
+public import Mathlib.Logic.Relation
 
 /-!
 # Reduction of contextual code
@@ -27,6 +29,8 @@ has normal code.
 
 `Step.subst` shows that a step survives every substitution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

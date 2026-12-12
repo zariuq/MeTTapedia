@@ -1,8 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ObservationCoverageReversals
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderChecksControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ObservationCoverageReversals
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrderChecksControls
 
 /-! A real first-order constraint model separates equality of absence
 verdicts from preservation of all physical matching occurrences. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

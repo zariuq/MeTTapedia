@@ -1,11 +1,13 @@
-import Mettapedia.TypeTheory.HostChoiceContextualSmallMapRepresentation
-import Mettapedia.TypeTheory.HostChoiceContextualSmallMapClassifier
-import Mettapedia.TypeTheory.HostChoiceContextualCollection
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerFunctor
-import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
-import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
-import Mathlib.CategoryTheory.Limits.Types.Colimits
-import Mathlib.CategoryTheory.Extensive
+module
+
+public import Mettapedia.TypeTheory.HostChoiceContextualSmallMapRepresentation
+public import Mettapedia.TypeTheory.HostChoiceContextualSmallMapClassifier
+public import Mettapedia.TypeTheory.HostChoiceContextualCollection
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerFunctor
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
+public import Mathlib.CategoryTheory.Limits.Types.Colimits
+public import Mathlib.CategoryTheory.Extensive
 
 /-!
 # Fixed-successor presheaf small-map conditions with external host choice
@@ -21,6 +23,9 @@ host choice are kept distinct from the internal presheaf logic. In particular,
 the indexed natural number object and its recursion laws are constructed,
 while Collection uses the independently constructed covering diagram.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

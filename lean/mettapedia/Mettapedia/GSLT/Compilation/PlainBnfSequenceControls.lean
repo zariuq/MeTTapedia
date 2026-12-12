@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.DeclaredSequence
-import Mettapedia.GSLT.Parsing.PlainBnfInputCarrier
+module
+
+public import Mettapedia.GSLT.Compilation.DeclaredSequence
+public import Mettapedia.GSLT.Parsing.PlainBnfInputCarrier
 
 /-!
 # A declared scalar sequence in the authored BNF data language
@@ -7,6 +9,9 @@ import Mettapedia.GSLT.Parsing.PlainBnfInputCarrier
 This is the carrier of the source scalar fields, before Unicode or order
 admission. It does not make arbitrary constructor applications into lists.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

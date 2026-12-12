@@ -1,9 +1,11 @@
-import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionTargets
-import Mettapedia.Computability.PNP.ExactZABFeatureERMRoute
-import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteFamilies
-import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteTargets
-import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteRecovery
-import Mettapedia.Computability.PNP.SharedExactZABERMRoute
+module
+
+public import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionTargets
+public import Mettapedia.Computability.PNP.ExactZABFeatureERMRoute
+public import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteFamilies
+public import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteTargets
+public import Mettapedia.Computability.PNP.SharedExactZABFeatureERMRouteRecovery
+public import Mettapedia.Computability.PNP.SharedExactZABERMRoute
 
 /-!
 # P vs NP crux: exact ZAB visible collision ERM wrappers
@@ -11,6 +13,8 @@ import Mettapedia.Computability.PNP.SharedExactZABERMRoute
 This module applies the noninjective-`zfeat` collision obstruction to the exact
 and shared exact ZAB ERM family constructors.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 section Route

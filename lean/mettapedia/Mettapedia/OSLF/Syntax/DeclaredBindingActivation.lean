@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.DeclaredBindingOperational
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Spectrum
+module
+
+public import Mettapedia.OSLF.Syntax.DeclaredBindingOperational
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Spectrum
 
 /-!
 # Declared local binding and the existing lexical-fresh activation
@@ -15,6 +17,9 @@ the beta argument. The target beta equation is proved separately, including
 open values. No statement here identifies every evaluation profile or the
 native runtime with the scope-model evaluator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

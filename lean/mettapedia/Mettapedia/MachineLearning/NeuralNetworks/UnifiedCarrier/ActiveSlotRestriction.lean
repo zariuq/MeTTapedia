@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.RoutedTensorTransition
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.RoutedTensorTransition
 
 /-!
 # Active-slot restriction for routed unified-carrier updates
@@ -13,6 +15,9 @@ and other global readers can couple retained and discarded slots.  The final
 fixture gives an explicit two-slot producer for which producing then
 restricting differs from restricting then producing.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

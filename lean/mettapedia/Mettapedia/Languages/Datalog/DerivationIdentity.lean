@@ -1,8 +1,12 @@
-import Mettapedia.Languages.Datalog.Grounding
+module
+
+public import Mettapedia.Languages.Datalog.Grounding
 
 /-! Logical firing identity projects a joined row onto the clause's named
 variables in first-occurrence order. Validation positions stay in the row.
 The positional grounding representation is indexed by this clause context. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

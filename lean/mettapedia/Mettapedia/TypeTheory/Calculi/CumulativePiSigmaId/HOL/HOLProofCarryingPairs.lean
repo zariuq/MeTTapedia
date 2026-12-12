@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ProofCarryingPipeline
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLDependentProofExecution
+module
+
+public import Mettapedia.Logic.HOL.ProofCarryingPipeline
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLDependentProofExecution
 
 /-!
 # Retained HOL invariants as native dependent pairs
@@ -11,6 +13,9 @@ from the logical signature, not requested as a new client assumption.
 Arbitrary typed object substitutions and retained source hypotheses are
 supported. This construction does not validate the source assumptions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

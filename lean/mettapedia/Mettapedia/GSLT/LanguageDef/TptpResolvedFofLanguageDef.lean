@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.RewriteFreeLanguage
-import Mettapedia.GSLT.LanguageDef.TptpFofBinderResolution
-import Mettapedia.GSLT.LanguageDef.TptpFofSymbolLanguageDef
-import Mettapedia.GSLT.LanguageDef.TotalGSLT
-import Mettapedia.GSLT.LanguageDef.CanonicalWire
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.GSLT.LanguageDef.RewriteFreeLanguage
+public import Mettapedia.GSLT.LanguageDef.TptpFofBinderResolution
+public import Mettapedia.GSLT.LanguageDef.TptpFofSymbolLanguageDef
+public import Mettapedia.GSLT.LanguageDef.TotalGSLT
+public import Mettapedia.GSLT.LanguageDef.CanonicalWire
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # Binder-resolved semantic FOF LanguageDef
@@ -20,6 +22,9 @@ preceding authored transformation; connective normalization belongs to the
 following authored transformation.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.TptpResolvedFofLanguageDef
@@ -33,7 +38,7 @@ open Mettapedia.GSLT.LanguageDef.TotalGSLT
 open Mettapedia.GSLT.LanguageDef.TptpFofNormalizationSemantics
 open Mettapedia.GSLT.LanguageDef.TptpFofSymbolLanguageDef
 
-private def ctor (label category : String)
+def resolvedCtor (label category : String)
     (parameters : List (String × String)) : GrammarRule := {
   label
   category
@@ -44,53 +49,53 @@ private def ctor (label category : String)
 }
 
 def ownTerms : List GrammarRule := [
-  ctor "tptp-fof-resolved:index-zero" "TptpResolvedFof:Index" [],
-  ctor "tptp-fof-resolved:index-succ" "TptpResolvedFof:Index"
+  resolvedCtor "tptp-fof-resolved:index-zero" "TptpResolvedFof:Index" [],
+  resolvedCtor "tptp-fof-resolved:index-succ" "TptpResolvedFof:Index"
     [("predecessor", "TptpResolvedFof:Index")],
-  ctor "tptp-fof-resolved:term-variable" "TptpResolvedFof:Term"
+  resolvedCtor "tptp-fof-resolved:term-variable" "TptpResolvedFof:Term"
     [("index", "TptpResolvedFof:Index")],
-  ctor "tptp-fof-resolved:term-function" "TptpResolvedFof:Term"
+  resolvedCtor "tptp-fof-resolved:term-function" "TptpResolvedFof:Term"
     [("function", "TptpFofSymbol:FunctionHead"),
      ("arguments", "TptpResolvedFof:Terms")],
-  ctor "tptp-fof-resolved:terms-nil" "TptpResolvedFof:Terms" [],
-  ctor "tptp-fof-resolved:terms-cons" "TptpResolvedFof:Terms"
+  resolvedCtor "tptp-fof-resolved:terms-nil" "TptpResolvedFof:Terms" [],
+  resolvedCtor "tptp-fof-resolved:terms-cons" "TptpResolvedFof:Terms"
     [("head", "TptpResolvedFof:Term"), ("tail", "TptpResolvedFof:Terms")],
-  ctor "tptp-fof-resolved:verum" "TptpResolvedFof:Formula" [],
-  ctor "tptp-fof-resolved:falsum" "TptpResolvedFof:Formula" [],
-  ctor "tptp-fof-resolved:predicate" "TptpResolvedFof:Formula"
+  resolvedCtor "tptp-fof-resolved:verum" "TptpResolvedFof:Formula" [],
+  resolvedCtor "tptp-fof-resolved:falsum" "TptpResolvedFof:Formula" [],
+  resolvedCtor "tptp-fof-resolved:predicate" "TptpResolvedFof:Formula"
     [("relation", "TptpFofSymbol:PredicateHead"),
      ("arguments", "TptpResolvedFof:Terms")],
-  ctor "tptp-fof-resolved:equal" "TptpResolvedFof:Formula"
+  resolvedCtor "tptp-fof-resolved:equal" "TptpResolvedFof:Formula"
     [("left", "TptpResolvedFof:Term"), ("right", "TptpResolvedFof:Term")],
-  ctor "tptp-fof-resolved:not" "TptpResolvedFof:Formula"
+  resolvedCtor "tptp-fof-resolved:not" "TptpResolvedFof:Formula"
     [("body", "TptpResolvedFof:Formula")],
-  ctor "tptp-fof-resolved:and" "TptpResolvedFof:Formula"
+  resolvedCtor "tptp-fof-resolved:and" "TptpResolvedFof:Formula"
     [("left", "TptpResolvedFof:Formula"),
      ("right", "TptpResolvedFof:Formula")],
-  ctor "tptp-fof-resolved:or" "TptpResolvedFof:Formula"
+  resolvedCtor "tptp-fof-resolved:or" "TptpResolvedFof:Formula"
     [("left", "TptpResolvedFof:Formula"),
      ("right", "TptpResolvedFof:Formula")],
-  ctor "tptp-fof-resolved:iff" "TptpResolvedFof:Formula"
+  resolvedCtor "tptp-fof-resolved:iff" "TptpResolvedFof:Formula"
     [("left", "TptpResolvedFof:Formula"),
      ("right", "TptpResolvedFof:Formula")],
-  ctor "tptp-fof-resolved:implies" "TptpResolvedFof:Formula"
+  resolvedCtor "tptp-fof-resolved:implies" "TptpResolvedFof:Formula"
     [("left", "TptpResolvedFof:Formula"),
      ("right", "TptpResolvedFof:Formula")],
-  ctor "tptp-fof-resolved:reverse-implies" "TptpResolvedFof:Formula"
+  resolvedCtor "tptp-fof-resolved:reverse-implies" "TptpResolvedFof:Formula"
     [("left", "TptpResolvedFof:Formula"),
      ("right", "TptpResolvedFof:Formula")],
-  ctor "tptp-fof-resolved:xor" "TptpResolvedFof:Formula"
+  resolvedCtor "tptp-fof-resolved:xor" "TptpResolvedFof:Formula"
     [("left", "TptpResolvedFof:Formula"),
      ("right", "TptpResolvedFof:Formula")],
-  ctor "tptp-fof-resolved:nor" "TptpResolvedFof:Formula"
+  resolvedCtor "tptp-fof-resolved:nor" "TptpResolvedFof:Formula"
     [("left", "TptpResolvedFof:Formula"),
      ("right", "TptpResolvedFof:Formula")],
-  ctor "tptp-fof-resolved:nand" "TptpResolvedFof:Formula"
+  resolvedCtor "tptp-fof-resolved:nand" "TptpResolvedFof:Formula"
     [("left", "TptpResolvedFof:Formula"),
      ("right", "TptpResolvedFof:Formula")],
-  ctor "tptp-fof-resolved:all" "TptpResolvedFof:Formula"
+  resolvedCtor "tptp-fof-resolved:all" "TptpResolvedFof:Formula"
     [("body", "TptpResolvedFof:Formula")],
-  ctor "tptp-fof-resolved:ex" "TptpResolvedFof:Formula"
+  resolvedCtor "tptp-fof-resolved:ex" "TptpResolvedFof:Formula"
     [("body", "TptpResolvedFof:Formula")]
 ]
 
@@ -145,32 +150,32 @@ def wire : String :=
 def writeWire (path : System.FilePath) : IO Unit :=
   IO.FS.writeFile path wire
 
-private def a (label : String) (arguments : List Pattern := []) : Pattern :=
+protected def a (label : String) (arguments : List Pattern := []) : Pattern :=
   .apply label arguments
 
 def encodeString (value : String) : Pattern :=
-  a value
+  TptpResolvedFofLanguageDef.a value
 
 def encodeNatIndex : Nat → Pattern
-  | 0 => a "tptp-fof-resolved:index-zero"
+  | 0 => TptpResolvedFofLanguageDef.a "tptp-fof-resolved:index-zero"
   | index + 1 =>
-      a "tptp-fof-resolved:index-succ" [encodeNatIndex index]
+      TptpResolvedFofLanguageDef.a "tptp-fof-resolved:index-succ" [encodeNatIndex index]
 
 def encodeIndex {depth : Nat} (index : Fin depth) : Pattern :=
   encodeNatIndex index.val
 
 def encodeTermPatterns : List Pattern → Pattern
-  | [] => a "tptp-fof-resolved:terms-nil"
+  | [] => TptpResolvedFofLanguageDef.a "tptp-fof-resolved:terms-nil"
   | term :: terms =>
-      a "tptp-fof-resolved:terms-cons" [term, encodeTermPatterns terms]
+      TptpResolvedFofLanguageDef.a "tptp-fof-resolved:terms-cons" [term, encodeTermPatterns terms]
 
 noncomputable def encodeTerm {depth : Nat} (term : Term depth) : Pattern :=
   LO.FirstOrder.Semiterm.rec (motive := fun _ => Pattern)
     (fun index =>
-      a "tptp-fof-resolved:term-variable" [encodeIndex index])
+      TptpResolvedFofLanguageDef.a "tptp-fof-resolved:term-variable" [encodeIndex index])
     (fun impossible => nomatch impossible)
     (fun {arity} (function : FunctionSymbol arity) _ encodedArguments =>
-      a "tptp-fof-resolved:term-function"
+      TptpResolvedFofLanguageDef.a "tptp-fof-resolved:term-function"
         [encodeFunctionHead ⟨function.kind, function.name⟩,
          encodeTermPatterns (List.ofFn encodedArguments)])
     term
@@ -180,34 +185,34 @@ noncomputable def encodeTerms {depth : Nat}
   encodeTermPatterns (terms.map encodeTerm)
 
 noncomputable def encodeFormula {depth : Nat} : Formula depth → Pattern
-  | .verum => a "tptp-fof-resolved:verum"
-  | .falsum => a "tptp-fof-resolved:falsum"
+  | .verum => TptpResolvedFofLanguageDef.a "tptp-fof-resolved:verum"
+  | .falsum => TptpResolvedFofLanguageDef.a "tptp-fof-resolved:falsum"
   | .predicate predicate arguments =>
-      a "tptp-fof-resolved:predicate"
+      TptpResolvedFofLanguageDef.a "tptp-fof-resolved:predicate"
         [encodePredicateHead ⟨predicate.kind, predicate.name⟩,
          encodeTerms (List.ofFn arguments)]
   | .equal left right =>
-      a "tptp-fof-resolved:equal" [encodeTerm left, encodeTerm right]
-  | .not body => a "tptp-fof-resolved:not" [encodeFormula body]
+      TptpResolvedFofLanguageDef.a "tptp-fof-resolved:equal" [encodeTerm left, encodeTerm right]
+  | .not body => TptpResolvedFofLanguageDef.a "tptp-fof-resolved:not" [encodeFormula body]
   | .and left right =>
-      a "tptp-fof-resolved:and" [encodeFormula left, encodeFormula right]
+      TptpResolvedFofLanguageDef.a "tptp-fof-resolved:and" [encodeFormula left, encodeFormula right]
   | .or left right =>
-      a "tptp-fof-resolved:or" [encodeFormula left, encodeFormula right]
+      TptpResolvedFofLanguageDef.a "tptp-fof-resolved:or" [encodeFormula left, encodeFormula right]
   | .iff left right =>
-      a "tptp-fof-resolved:iff" [encodeFormula left, encodeFormula right]
+      TptpResolvedFofLanguageDef.a "tptp-fof-resolved:iff" [encodeFormula left, encodeFormula right]
   | .implies left right =>
-      a "tptp-fof-resolved:implies" [encodeFormula left, encodeFormula right]
+      TptpResolvedFofLanguageDef.a "tptp-fof-resolved:implies" [encodeFormula left, encodeFormula right]
   | .reverseImplies left right =>
-      a "tptp-fof-resolved:reverse-implies"
+      TptpResolvedFofLanguageDef.a "tptp-fof-resolved:reverse-implies"
         [encodeFormula left, encodeFormula right]
   | .xor left right =>
-      a "tptp-fof-resolved:xor" [encodeFormula left, encodeFormula right]
+      TptpResolvedFofLanguageDef.a "tptp-fof-resolved:xor" [encodeFormula left, encodeFormula right]
   | .nor left right =>
-      a "tptp-fof-resolved:nor" [encodeFormula left, encodeFormula right]
+      TptpResolvedFofLanguageDef.a "tptp-fof-resolved:nor" [encodeFormula left, encodeFormula right]
   | .nand left right =>
-      a "tptp-fof-resolved:nand" [encodeFormula left, encodeFormula right]
-  | .all body => a "tptp-fof-resolved:all" [encodeFormula body]
-  | .ex body => a "tptp-fof-resolved:ex" [encodeFormula body]
+      TptpResolvedFofLanguageDef.a "tptp-fof-resolved:nand" [encodeFormula left, encodeFormula right]
+  | .all body => TptpResolvedFofLanguageDef.a "tptp-fof-resolved:all" [encodeFormula body]
+  | .ex body => TptpResolvedFofLanguageDef.a "tptp-fof-resolved:ex" [encodeFormula body]
 
 namespace Canary
 
@@ -217,19 +222,19 @@ def shadowingTarget : Formula 0 :=
     (.ex (.equal (.bvar 0) (.bvar 0)))
 
 def shadowingEncoded : Pattern :=
-  a "tptp-fof-resolved:all" [
-    a "tptp-fof-resolved:and" [
-      a "tptp-fof-resolved:equal" [
-        a "tptp-fof-resolved:term-variable" [
-          a "tptp-fof-resolved:index-zero"],
-        a "tptp-fof-resolved:term-variable" [
-          a "tptp-fof-resolved:index-zero"]],
-      a "tptp-fof-resolved:ex" [
-        a "tptp-fof-resolved:equal" [
-          a "tptp-fof-resolved:term-variable" [
-            a "tptp-fof-resolved:index-zero"],
-          a "tptp-fof-resolved:term-variable" [
-          a "tptp-fof-resolved:index-zero"]]]]]
+  TptpResolvedFofLanguageDef.a "tptp-fof-resolved:all" [
+    TptpResolvedFofLanguageDef.a "tptp-fof-resolved:and" [
+      TptpResolvedFofLanguageDef.a "tptp-fof-resolved:equal" [
+        TptpResolvedFofLanguageDef.a "tptp-fof-resolved:term-variable" [
+          TptpResolvedFofLanguageDef.a "tptp-fof-resolved:index-zero"],
+        TptpResolvedFofLanguageDef.a "tptp-fof-resolved:term-variable" [
+          TptpResolvedFofLanguageDef.a "tptp-fof-resolved:index-zero"]],
+      TptpResolvedFofLanguageDef.a "tptp-fof-resolved:ex" [
+        TptpResolvedFofLanguageDef.a "tptp-fof-resolved:equal" [
+          TptpResolvedFofLanguageDef.a "tptp-fof-resolved:term-variable" [
+            TptpResolvedFofLanguageDef.a "tptp-fof-resolved:index-zero"],
+          TptpResolvedFofLanguageDef.a "tptp-fof-resolved:term-variable" [
+          TptpResolvedFofLanguageDef.a "tptp-fof-resolved:index-zero"]]]]]
 
 theorem shadowing_encoding_is_exact :
     encodeFormula shadowingTarget = shadowingEncoded := by

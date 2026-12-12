@@ -1,8 +1,12 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeIdentity
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.HeadMorphism
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearch
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Conservativity
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeIdentity
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.HeadMorphism
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaboration
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearch
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Conservativity
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+import all Init.Prelude
 
 /-!
 # Object congruence from declared identity elimination
@@ -19,6 +23,9 @@ control rejects a term that ignores its path and claims reflexivity at the
 other endpoint. Producer refusal is not a non-derivability result.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -33,9 +40,9 @@ def identityType := RussellTarski.substLevelsTm identityLevels
 local instance : DecidableRel Tower.rules.headEq :=
   fun h u => LevelTower.instDecidableHeadEq h u
 
-private def decoder : StructuralConversionCode.RootDecoder Tower.rules.computation := .ofEmpty _ rfl
+def decoder : StructuralConversionCode.RootDecoder Tower.rules.computation := .ofEmpty _ rfl
 
-private def choices : FormationSensitiveElaboration.Choices Tower.Head decoder.Code where
+def choices : FormationSensitiveElaboration.Choices Tower.Head decoder.Code where
   headType head := some (StructuralTypingReplay.TowerDecisions.headTarget head)
   join first second := match first, second with
     | .sort first, .sort second => some (.sort (.max first second))

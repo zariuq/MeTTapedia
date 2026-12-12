@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationComputation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationComputation
 
 /-!
 # Proof-carrying indexed-family declarations
@@ -17,6 +19,8 @@ as are occurrences in a dependent-function domain.  Renaming preserves the
 discipline; substitution preserves it when the substituted terms are free of
 the family constant.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.PNPv13ForcedStepObstruction
-import Mettapedia.Computability.PNP.PNPv13FieldRefinement
+module
+
+public import Mettapedia.Computability.PNP.PNPv13ForcedStepObstruction
+public import Mettapedia.Computability.PNP.PNPv13FieldRefinement
 
 /-!
 # PNP local route coverage: fielded v13 anchors
@@ -7,6 +9,8 @@ import Mettapedia.Computability.PNP.PNPv13FieldRefinement
 Route-coverage propositions and theorem-backed anchors for the fielded v13
 ledger entries in the current local PNP crux packet.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.LazyUnionPrefixes
+module
+
+public import Mettapedia.Algorithms.LazyUnionPrefixes
 
 /-!
 # Shared k-best derivations in a finite acyclic dependency hypergraph
@@ -13,6 +15,8 @@ All child and alternative combinations retain derivation identities. Costs
 are additive; this is a constructive monotone instance, not a theorem for
 arbitrary nonmonotone scoring functions or cyclic dependency graphs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

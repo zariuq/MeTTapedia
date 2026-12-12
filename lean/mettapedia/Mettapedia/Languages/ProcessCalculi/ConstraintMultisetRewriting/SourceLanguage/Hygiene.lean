@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.WellFormed
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.WellFormed
 
 /-!
 # Text read as code without capture: uniform binders along every run
@@ -30,6 +32,8 @@ What these do not say: that a binder's own names occur nowhere outside it when i
 every step of every run of the whole language. For program text without `run` that is the hygiene of
 `let` along runs; for the whole language it is not proved here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

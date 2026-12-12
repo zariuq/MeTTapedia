@@ -1,0 +1,26 @@
+Module ObserverChecks {
+  Theory Unjoined() {
+    Types { Time; }
+    Terms {
+      "A" . |- "a" : Time;
+      "B" . |- "b" : Time;
+      "C" . |- "c" : Time;
+      "Wrap" . t:Time |- "wrap" t : Time;
+    }
+    Equations {
+      "ToB" . |- "Wrap"("A") = "B";
+      "ToC" . |- "Wrap"("A") = "C";
+    }
+  }
+  Theory Uncovered() {
+    Types { Time; }
+    Terms {
+      "A" . |- "a" : Time;
+      "B" . |- "b" : Time;
+      "Wrap" . t:Time |- "wrap" t : Time;
+    }
+    Equations { "Erase" . |- "Wrap"("A") = "A"; }
+    Rewrites { "OnlyWrapped" . |- "Wrap"("A") ~> "B"; }
+  }
+  theory Unjoined()
+}

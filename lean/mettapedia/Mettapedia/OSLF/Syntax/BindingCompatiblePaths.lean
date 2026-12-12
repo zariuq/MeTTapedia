@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingCompatibleDerivations
-import Mathlib.Combinatorics.Quiver.Path
+module
+
+public import Mettapedia.OSLF.Syntax.BindingCompatibleDerivations
+public import Mathlib.Combinatorics.Quiver.Path
 
 /-!
 # Finite paths of compatible structural computation
@@ -8,6 +10,8 @@ Paths retain each reduction occurrence. They do not imply that every
 reduction sequence terminates. The constructor lifting visits argument
 positions in order, with the argument's binder context retained.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

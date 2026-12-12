@@ -1,10 +1,15 @@
-import Mettapedia.Languages.GF.GFWMConnections
+module
+
+public import Mettapedia.Languages.GF.GFWMConnections
 
 /-!
 # GF ↔ WM Connections Regression
 
 Small theorem-level fixtures that consume the `GFWMConnections` endpoints.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.GFWMConnectionsRegression
 

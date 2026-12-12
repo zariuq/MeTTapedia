@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.PathMap.HEBridge
-import Mettapedia.OSLF.PathMap.Trie.LookupEntries
-import Mettapedia.OSLF.PathMap.Trie.EntriesKeys
-import Mettapedia.OSLF.PathMap.Trie.SubtreeSorted
-import Mettapedia.Languages.MeTTa.HE.BagSupportBridge
+module
+
+public import Mettapedia.OSLF.PathMap.HEBridge
+public import Mettapedia.OSLF.PathMap.Trie.LookupEntries
+public import Mettapedia.OSLF.PathMap.Trie.EntriesKeys
+public import Mettapedia.OSLF.PathMap.Trie.SubtreeSorted
+public import Mettapedia.Languages.MeTTa.HE.BagSupportBridge
 
 /-!
 # Candidate-Selector Architecture: PathMap Candidates + Native Match
@@ -40,6 +42,9 @@ Trie membership changes iff multiplicity crosses the 0↔1 boundary.
 - BagSupportBridge.lean: support projection
 - HEBridge.lean: PathMap realizes support
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.CandidateArchitecture
 

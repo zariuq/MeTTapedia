@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.Syntax
-import Mettapedia.OSLF.Syntax.BindingCompatibleDerivations
+module
+
+public import Mettapedia.Languages.Agda.Structural.Syntax
+public import Mettapedia.OSLF.Syntax.BindingCompatibleDerivations
 
 /-!
 # Computation of explicit elimination spines
@@ -14,6 +16,8 @@ Root occurrences and compatible derivations are Type-valued. Their
 connection with the separately sourced Agda specification belongs to the
 adequacy modules, rather than to either definition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

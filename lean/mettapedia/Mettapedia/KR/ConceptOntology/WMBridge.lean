@@ -1,5 +1,7 @@
-import Mettapedia.KR.ConceptOntology.WeakRepresentation
-import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel
+module
+
+public import Mettapedia.KR.ConceptOntology.WeakRepresentation
+public import Mettapedia.PLN.ConceptGeometry.AssocPat.PLNIntensionalWorldModel
 
 /-!
 # World-Model Bridge for Evidence-Valued Concept Ontology
@@ -11,6 +13,8 @@ This module connects typed world-model query extraction to the ontology core:
 - current pairwise extensional hooks can be stated as downstream summaries of
   extent inclusion, via an explicit factorization witness
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptOntology
 

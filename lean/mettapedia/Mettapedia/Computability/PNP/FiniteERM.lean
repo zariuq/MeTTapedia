@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.HypothesisClass
-import Mathlib.Data.Fintype.Lattice
-import Mathlib.Data.List.Count
+module
+
+public import Mettapedia.Computability.PNP.HypothesisClass
+public import Mathlib.Data.Fintype.Lattice
+public import Mathlib.Data.List.Count
 
 /-!
 # P vs NP background theory: finite-class empirical risk minimization
@@ -17,6 +19,8 @@ is the finite combinatorial kernel behind empirical risk minimization (ERM):
 This is the clean learning-theoretic step that becomes available as soon as the
 switched family is compressed into a finite hypothesis class.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

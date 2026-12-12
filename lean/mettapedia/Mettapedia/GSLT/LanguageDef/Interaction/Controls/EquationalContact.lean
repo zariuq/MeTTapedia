@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Interaction.Freeness
-import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
-import Mettapedia.GSLT.LanguageDef.EquationInvariant
-import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
+module
+
+public import Mettapedia.GSLT.LanguageDef.Interaction.Freeness
+public import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
+public import Mettapedia.GSLT.LanguageDef.EquationInvariant
+public import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
 
 /-!
 # Equations on a contact forge position
@@ -29,6 +31,9 @@ any term, so a contact is equal to a term that is not a contact.  An equation
 between closed terms headed by other constructors leaves every contact in
 place while changing its operands.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

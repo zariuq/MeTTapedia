@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.BindingResolutionReadSupport
-import Mathlib.Data.Finset.Card
+module
+
+public import Mettapedia.Languages.MeTTa.HE.BindingResolutionReadSupport
+public import Mathlib.Data.Finset.Card
 
 /-!
 # Support-preserving projection of HE assignments
@@ -15,6 +17,9 @@ roots of a native continuation, model closure execution or resource finalizers,
 or authorize projection of equality relations. Assignment-count bounds are
 separate from the byte size of assignment values and retained authority.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

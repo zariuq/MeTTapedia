@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.FiniteConditionalConstraints
-import Mettapedia.Logic.Arithmetic.FourierMotzkin
+module
+
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.FiniteConditionalConstraints
+public import Mettapedia.Logic.Arithmetic.FourierMotzkin
 
 /-!
 # Certified exact bounds for finite conditional constraints
@@ -10,6 +12,8 @@ so its mass on `C` is one, then project onto the mass of `A ∩ C`. Projection o
 these non-strict inequalities is again closed. This establishes attainment
 without assuming a positive lower bound on conditioning mass across models.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

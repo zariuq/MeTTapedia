@@ -1,6 +1,8 @@
-import Mettapedia.Logic.LP.ConjunctiveUnification
-import Mettapedia.Machines.NestedQueryEffects
-import Mettapedia.Languages.MeTTa.OSLFCore.Atom
+module
+
+public import Mettapedia.Logic.LP.ConjunctiveUnification
+public import Mettapedia.Machines.NestedQueryEffects
+public import Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
 /-!
 # PeTTa nested matches answered by one join
@@ -51,6 +53,8 @@ Controls: a template meeting a later pattern is rejected
 and a removal template meeting no later pattern can still delete an open row
 a later pattern reads (`open_row_defeats_pattern_test`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

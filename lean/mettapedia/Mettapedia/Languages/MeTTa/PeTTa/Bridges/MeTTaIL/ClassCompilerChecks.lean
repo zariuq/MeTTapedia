@@ -1,8 +1,13 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmission
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmission
 
 /-! The class realization discharges child stratification. Its remaining
 compiler checks can be certified independently, without evaluating the
 stratification graph whose result the class profile erases. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

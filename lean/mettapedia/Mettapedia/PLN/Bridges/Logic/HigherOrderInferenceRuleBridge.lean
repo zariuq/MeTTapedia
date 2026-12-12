@@ -1,6 +1,8 @@
-import Mettapedia.PLN.RuleFamilies.HigherOrder.Reduction.HigherOrderReduction
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
-import Mettapedia.PLN.Evidence.EvidenceSTVBridge
+module
+
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.Reduction.HigherOrderReduction
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
+public import Mettapedia.PLN.Evidence.EvidenceSTVBridge
 
 /-!
 # Bridge to Existing PLN Inference Rules
@@ -32,6 +34,8 @@ when the HO measure bridge is formalized.
 - PLNInferenceRules.lean lines 369-401: memberToInheritance formula
 - HigherOrderReduction.lean: Our Inheritance definition
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Logic.HigherOrderInferenceRuleBridge
 

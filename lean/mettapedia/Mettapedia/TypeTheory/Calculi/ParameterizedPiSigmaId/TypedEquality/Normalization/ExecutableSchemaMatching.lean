@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicSchema
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicSchema
 
 /-!
 # Executable matching of open algebraic schemas
@@ -11,6 +13,8 @@ scoped grammar and instantiate by capture-avoiding substitution.
 Matching is separate from priority, declaration admission and normalization.
 It does not identify a failed match with a permanently false equation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

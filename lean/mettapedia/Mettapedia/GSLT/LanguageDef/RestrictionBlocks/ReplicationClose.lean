@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationPar
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationPar
 
 /-!
 # Renaming and closing canonical blocks
@@ -10,6 +12,9 @@ new restriction (`isCopy_close`), and closing a block reads it only through its 
 (`normal_close_normal`). Reading a block's components again under an order of its restrictions, one of each
 replicated component, keeps its canonical form (`normal_reading`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.ContextGeometryCwf
-import Mettapedia.GSLT.Core.ContextualJudgments
+module
+
+public import Mettapedia.Languages.Agda.Structural.ContextGeometryCwf
+public import Mettapedia.GSLT.Core.ContextualJudgments
 
 /-!
 # Parameters for finite-universe Pi rules over structural syntax
@@ -13,6 +15,8 @@ The supported source constructors are the relevant Pi fragment of Agda 2.8.0.2
 (`Agda.Syntax.Internal`, `Abs`, `El`, `Pi`, `Lam`) and Cockx's Agda Core
 (`Syntax.agda`, `TApp`/`EArg`). Universe levels here are closed natural numbers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

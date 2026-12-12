@@ -1,5 +1,15 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionPaths
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeRelatorConversionChecking
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionPaths
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionPaths
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeRelatorConversionChecking
+public meta import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeRelatorConversionChecking
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
+public import Mathlib.Combinatorics.Quiver.Symmetric
+public meta import Mathlib.Combinatorics.Quiver.Symmetric
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeRelatorRootConversionCode
+public meta import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeRelatorRootConversionCode
 
 /-!
 # Executable path receipts for native conversion
@@ -16,6 +26,9 @@ graph into that receipt graph, and NativeConversionComponents computes
 Pi/Sigma component certificates. Neither construction asserts a diamond for
 authored one-step reduction.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

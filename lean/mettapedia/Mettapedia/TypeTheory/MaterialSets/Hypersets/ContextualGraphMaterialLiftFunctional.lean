@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialLiftProducts
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialFunctionalProducts
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialLiftProducts
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphMaterialFunctionalProducts
 
 /-!
 # Compatible material products at independently formed universe levels
@@ -10,6 +12,9 @@ lifted lower subfamily have inverse natural receipt maps, matching material
 function bodies and matching enclosing carriers. No certificate is selected
 from the classification proposition.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

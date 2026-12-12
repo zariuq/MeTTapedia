@@ -1,6 +1,30 @@
-import Mettapedia.Logic.Prolog.RuntimeControl
-import Mettapedia.Logic.LP.RuntimeRetainedCheckpoint
-import Mettapedia.Machines.OrderedProtocol.Offers
+module
+
+public import Mettapedia.Logic.Prolog.RuntimeControl
+public import Mettapedia.Logic.LP.RuntimeRetainedCheckpoint
+public import Mettapedia.Machines.OrderedProtocol.Offers
+
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.OrderInstances
+import all Init.Data.String.Legacy
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.Char.Lemmas
+import all Init.Data.List.Lex
+import all Init.Data.ByteArray.Basic
+import all Mettapedia.Logic.Prolog.RuntimeControl
+import all Mettapedia.Logic.LP.RuntimeRetainedCheckpoint
+import all Mettapedia.Machines.OrderedProtocol.Offers
+
+public section
 
 /-!
 # Prolog queries over already reached roots
@@ -309,3 +333,5 @@ theorem offer_window_add
   offerWith_window_add (fun current => .ok (stepSession current)) id emit atWindow first more
 
 end Mettapedia.Logic.Prolog.ReachedQuery
+
+end

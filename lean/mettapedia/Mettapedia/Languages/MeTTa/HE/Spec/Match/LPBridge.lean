@@ -1,5 +1,10 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Match.ModelTheory
-import Mettapedia.Logic.LP.UnificationComplete
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Match.ModelTheory
+public import Mettapedia.Logic.LP.UnificationComplete
+
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 
 /-!

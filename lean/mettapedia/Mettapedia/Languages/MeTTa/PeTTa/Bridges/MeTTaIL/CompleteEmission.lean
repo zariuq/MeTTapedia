@@ -1,13 +1,25 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceAdmission
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompletePlanWire
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.RunnerSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.StandardWire
-import Mettapedia.OSLF.MeTTaIL.Complete.ClassesReady
-import Mettapedia.OSLF.MeTTaIL.CollectionRootCoverage
-import Mettapedia.Languages.MeTTa.PeTTa.DeclarativeSpec
-import Mettapedia.Languages.MeTTa.PeTTa.StdLib
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
-import Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRender
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceAdmission
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompletePlanWire
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.RunnerSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.StandardWire
+public import Mettapedia.OSLF.MeTTaIL.Complete.ClassesReady
+public import Mettapedia.OSLF.MeTTaIL.CollectionRootCoverage
+public import Mettapedia.Languages.MeTTa.PeTTa.DeclarativeSpec
+public import Mettapedia.Languages.MeTTa.PeTTa.StdLib
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+public import Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRender
+import all Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceAdmission
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompletePlanWire
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.RunnerSource
+import all Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.StandardWire
+import all Mettapedia.OSLF.MeTTaIL.Complete.ClassesReady
+import all Mettapedia.OSLF.MeTTaIL.CollectionRootCoverage
+import all Mettapedia.Languages.MeTTa.PeTTa.DeclarativeSpec
+import all Mettapedia.Languages.MeTTa.PeTTa.StdLib
+import all Mettapedia.Languages.MeTTa.PeTTa.Eval
+import all Mettapedia.Languages.MeTTa.PeTTa.ReadAfterRender
 
 /-!
 # Emitting a runnable MeTTa module for the complete machine
@@ -54,6 +66,9 @@ itself.
 `emitted_text_reads_back`: the emitted text reads back as exactly the emitted program.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteEmission
@@ -65,8 +80,8 @@ open SpaceSemantics (Program)
 open Eval
 open CompletePlanWire (planTerm)
 
-private abbrev a (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
-private abbrev v (name : String) : Atom := .var name
+abbrev a (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
+abbrev v (name : String) : Atom := .var name
 
 /-- What a module is emitted for: a plan, the bound types of its sources (empty for closed
 sources), the type of its states, and how its runs commit targets. -/

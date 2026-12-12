@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetTransport
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetPostcompositionCoherence
-import Mettapedia.OSLF.Syntax.CategoricalBindingTargetCoherence
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetTransport
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedTargetPostcompositionCoherence
+public import Mettapedia.OSLF.Syntax.CategoricalBindingTargetCoherence
 
 /-!
 # Coherence of qualified operational target changes
@@ -9,6 +11,9 @@ Identity and successive target changes compare by natural model
 isomorphisms. Their classification comparisons are inherited from actual
 postcomposition through the proved model equivalence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

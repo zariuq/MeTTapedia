@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationFirstOrderRepresentation
-import Mettapedia.GSLT.Compilation.EvaluationReadTraversal
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationFirstOrderRepresentation
+public import Mettapedia.GSLT.Compilation.EvaluationReadTraversal
 
 /-! # Reading first-order evaluator rows from module declarations
 
@@ -8,6 +10,9 @@ Projection, algebra extraction and bare-collection unwrapping preserve
 first-order rewrite rows; representation, sort inference and binding
 installation then preserve their operational fields.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL

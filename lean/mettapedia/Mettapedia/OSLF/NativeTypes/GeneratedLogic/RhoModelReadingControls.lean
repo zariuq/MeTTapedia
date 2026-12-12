@@ -1,6 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoModelReading
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorAgreement
-import Mettapedia.OSLF.NativeTypes.Instances.Normalized.RhoControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoModelReading
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorAgreement
+public import Mettapedia.OSLF.NativeTypes.Instances.Normalized.RhoControls
+-- decide reads generated answers whose bags are ordered by List.insertionSort (not exposed upstream)
+import all Mathlib.Data.List.Sort
 
 /-!
 # Controls: the normalized ρ profile through both front doors
@@ -13,6 +17,8 @@ the model language's canonical forms (`RhoModel.forms`), agrees with the runtime
 The processes are those of the runtime controls: an output on `@(*@0)` beside an input on `@0` that drops what it
 receives (`positive`), the same with the output on `@0` (`canonical`), and with the output on `@{}` (`negative`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

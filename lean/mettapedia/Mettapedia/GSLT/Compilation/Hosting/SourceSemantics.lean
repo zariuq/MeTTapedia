@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EquationFreeModuleReach
-import Mettapedia.GSLT.Compilation.Hosting.Bag
+module
+
+public import Mettapedia.GSLT.Compilation.EquationFreeModuleReach
+public import Mettapedia.GSLT.Compilation.Hosting.Bag
 
 /-!
 # The two source semantics of the hostings
@@ -32,6 +34,9 @@ sorted equation step either way. This module states where the two agree, and sep
     their laws, and the language is not equation-free (`LanguageDef.isEquationFree` excludes
     `usesCollection .hashBag`), so `ModuleProgram.no_equation_at` does not apply there either.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

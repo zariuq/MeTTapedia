@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrencePaidReadouts
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseControls
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceUniversalCompletion
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrencePaidReadouts
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseStaticAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseControls
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceUniversalCompletion
 
 /-!
 # A compiled authored profile with every supported premise form
@@ -11,6 +13,9 @@ finite from its sort. A literal freshness probe, structural substitution,
 duplicate query rows, lexical quantification and a directed binder-local child
 all run through the selected declarations of the generated environment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -101,7 +106,7 @@ theorem compiled_rules (rows : List Pattern) :
     show (snapshot rows).language = language from rfl, compiled_bindings.1,
     compiled_bindings.2, Option.bind_some, (compiled_premises rows).1,
     (compiled_premises rows).2, compiled_templates.1, compiled_templates.2.1,
-    compiled_templates.2.2.1, compiled_templates.2.2.2, Bool.and_self, ↓reduceIte]
+    compiled_templates.2.2.1, compiled_templates.2.2.2, Bool.and_self]
   rfl
 
 def runtimeEnvironment (rows : List Pattern) : Environment where
@@ -215,5 +220,93 @@ theorem resumed_hidden_firing :
       (targets [zero] [zero, zero]) = [.apply "Accept" [zero]]
   rw [← run_add]
   exact actual_compiled_all_forms
+
+private def guardedEquation (binderSort : TypeExpr) : Equation where
+  name := "guarded-under-binder"
+  typeContext := [("P", term)]
+  left := .apply "Scope" [.lambda none (.fvar "P")]
+  right := .apply "Opened" [.lambda none (.fvar "P")]
+  premises := [.scopedStep ⟨[binderSort], term,
+    .apply "Successor" [.fvar "P"], .fvar "P"⟩]
+  bindings := some {
+    dependencies := [("P", [term])]
+    occurrences := [
+      ⟨"P", .left, [0, 0], [.bvar 0]⟩,
+      ⟨"P", .right, [0, 0], [.bvar 0]⟩,
+      ⟨"P", .premise 0 0 0, [0], [.bvar 0]⟩,
+      ⟨"P", .premise 0 0 1, [], [.bvar 0]⟩] }
+
+private def guardedEquationPlan (binderSort : TypeExpr) : Plan :=
+  GeneralExecutionAdmission.compile
+    ⟨{ language with
+        rewrites := [child]
+        equations := [guardedEquation binderSort]
+        terms := language.terms ++
+          [{label := "Scope", category := "Term",
+            params := [.abstraction "body" (.arrow term term)], syntaxPattern := []},
+           {label := "Opened", category := "Term",
+            params := [.abstraction "body" (.arrow term term)], syntaxPattern := []}] },
+      [], ⟨[], [], []⟩⟩
+    { sites := .rootOnly
+      equationDirections := [.forward]
+      includeDerivedEquations := false }
+
+/-- The contextual metavariable requires a term at each dependency
+position, even if a later capture does not use it. -/
+private theorem guardedEquation_checks_dependency_sort :
+    (guardedEquationPlan term).equations.map (·.declarationIndex) = [0] ∧
+      (guardedEquationPlan term).obligations = [] ∧
+      (guardedEquationPlan name).equations = [] ∧
+      (guardedEquationPlan name).obligations = [.equationBinding 0 .forward] := by
+  decide +kernel
+
+open Mettapedia.GSLT.LanguageDef.WellSorted (HasType)
+
+private def guardedPlan : EquationPlan :=
+  let equation := guardedEquation term
+  ⟨0, equation, .forward, ⟨equation.bindings.getD { dependencies := [] }, .authored⟩, true⟩
+
+private def guardedContext : Context :=
+  ⟨0, guardedPlan.rule, guardedPlan.binding.spec, [name], 0, 0⟩
+
+private def guardedEnvironment : Environment :=
+  let snapshot := (guardedEquationPlan term).snapshot
+  { language := snapshot.language
+    free := snapshot.free
+    provider := snapshot.provider
+    specifications := [] }
+
+private def guardedCapture : Assignment := [("P", ⟨[term], 1, .bvar 0⟩)]
+
+/-- The guarded equation's checked declaration types both instantiated
+endpoints under a local term binder and the caller's outer name binder. -/
+private theorem guardedEquation_typed_endpoints :
+    (instantiateAt? guardedContext.rule guardedContext.spec 1 (guardedContext.site 0) [] 1
+      guardedCapture (.apply "Successor" [.fvar "P"]) = some (.apply "Successor" [.bvar 0]) ∧
+    HasType guardedEnvironment.language guardedEnvironment.free [term, name]
+      (.apply "Successor" [.bvar 0]) term) ∧
+    (instantiateAt? guardedContext.rule guardedContext.spec 1 (guardedContext.site 1) [] 1
+        guardedCapture (.fvar "P") = some (.bvar 0) ∧
+      HasType guardedEnvironment.language guardedEnvironment.free [term, name] (.bvar 0) term) := by
+  let snapshot := (guardedEquationPlan term).snapshot
+  have compiled : equationPlan? snapshot 0 (guardedEquation term) .forward = some guardedPlan := by
+    decide +kernel
+  let domains := SchemaTyping.declaredDomains guardedEnvironment.language guardedContext.rule
+  have checkedPlan : SchemaTyping.scopedTelescopesChecked guardedEnvironment.language domains
+      guardedContext.rule guardedContext.spec = true := equationPlan_scopedPremises compiled
+  let step : ScopedStepPremise := ⟨[term], term, .apply "Successor" [.fvar "P"], .fvar "P"⟩
+  have here : guardedContext.rule.premises[0]? = some (.scopedStep step) := rfl
+  have endpoints := SchemaTyping.scopedTelescopesChecked_at checkedPlan here (depth := 0) rfl
+  have typed : TypedAssignment guardedEnvironment guardedContext guardedCapture :=
+    checkTypedAssignment_sound (by decide +kernel)
+  have formed := typed.instantiateScopedEndpoints endpoints
+  have sourceRead : instantiateAt? guardedContext.rule guardedContext.spec 1 (guardedContext.site 0) [] 1
+      guardedCapture step.source = some (.apply "Successor" [.bvar 0]) := by decide +kernel
+  have targetRead : instantiateAt? guardedContext.rule guardedContext.spec 1 (guardedContext.site 1) [] 1
+      guardedCapture step.target = some (.bvar 0) := by decide +kernel
+  exact ⟨⟨sourceRead, formed.1 sourceRead⟩, ⟨targetRead, formed.2 targetRead⟩⟩
+
+#print axioms guardedEquation_typed_endpoints
+#print axioms guardedEquation_checks_dependency_sort
 
 end Mettapedia.OSLF.MeTTaIL.GeneralAuthoredExecutionControls

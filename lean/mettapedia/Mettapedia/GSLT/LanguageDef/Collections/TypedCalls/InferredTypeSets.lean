@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Sections
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.StaticEvidence
+module
+
+public import Mathlib.Data.List.Sections
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.StaticEvidence
 
 /-!
 # Inferred typing sets of untyped heads
@@ -78,6 +80,9 @@ reads the bound node again at each use. A member is the set of ground instances
 of CeTTa's member type, which is what CeTTa's unifier computes for its fresh
 copies when no `%Undefined%` occurs inside them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

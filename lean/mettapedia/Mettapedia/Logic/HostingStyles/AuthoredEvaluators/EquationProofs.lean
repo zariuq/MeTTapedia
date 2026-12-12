@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.MatchingSpec
+module
+
+public import Mettapedia.Logic.HostingStyles.AuthoredEvaluators.MatchingSpec
 
 /-!
 # Writing equation programs on patterns, and proving what they compute
@@ -25,6 +27,9 @@ a given function.
 Nothing here is assumed of a program: each use of the two tactics produces a
 proof term over the engine's own `Applies` and `Evaluates`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

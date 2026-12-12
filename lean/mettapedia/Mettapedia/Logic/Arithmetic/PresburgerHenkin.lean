@@ -1,6 +1,8 @@
-import Mettapedia.Logic.Arithmetic.PresburgerBubble
-import Mettapedia.Logic.HOL.Semantics.Henkin
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.Logic.Arithmetic.PresburgerBubble
+public import Mettapedia.Logic.HOL.Semantics.Henkin
+public import Mettapedia.Logic.HOL.Soundness
 
 /-!
 # Presburger sentences in Henkin models
@@ -20,6 +22,8 @@ with zero, one, and addition, every formula denotes the same proposition as
 verdict agrees with truth in `arithStandard` and with truth in every
 admissible premodel on the same carrier, Henkin models included.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

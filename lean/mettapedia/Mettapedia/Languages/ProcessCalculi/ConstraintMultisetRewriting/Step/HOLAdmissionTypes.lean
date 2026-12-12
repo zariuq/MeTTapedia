@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLBodySyntax
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLBodySyntax
 
 /-! # Types of the general preparation and admission parameters -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

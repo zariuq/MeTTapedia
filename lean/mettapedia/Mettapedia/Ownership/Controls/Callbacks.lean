@@ -1,11 +1,16 @@
-import Mettapedia.Ownership.Callbacks
-import Mettapedia.Ownership.Controls.InterfaceRefinement
+module
+
+public import Mettapedia.Ownership.Callbacks
+public import Mettapedia.Ownership.Controls.InterfaceRefinement
 
 /-!
 # Controls: callbacks
 
 The axiom audit of the named theorems.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

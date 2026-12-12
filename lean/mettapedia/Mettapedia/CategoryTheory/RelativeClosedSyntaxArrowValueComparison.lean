@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretation
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxInterpretation
 
 /-!
 # Complete arrow values through independently read endpoints
@@ -7,6 +9,8 @@ Equality of both endpoint objects and the transported entire arrow earns
 equality of complete dependent arrow values. Equality of a selected output
 alone is not an input to this comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

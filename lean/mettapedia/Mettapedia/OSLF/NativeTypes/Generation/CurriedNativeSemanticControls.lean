@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeSourceFibres
-import Mettapedia.OSLF.NativeTypes.Generation.BindingSemanticAdmissionControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeSourceFibres
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingSemanticAdmissionControls
 
 /-!
 # Original authored native-model consumers and separating controls
@@ -9,6 +11,9 @@ model. The contracts quantify over every installed declaration and context.
 Nested binder parameters, named free variables and unequal raw metadata
 exercise the independent source comparison rather than a language adapter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

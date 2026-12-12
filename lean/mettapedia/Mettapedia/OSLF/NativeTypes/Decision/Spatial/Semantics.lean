@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # Structural separation and certified finite decompositions
@@ -7,6 +9,8 @@ A structural declaration supplies a ternary decomposition relation independent
 of its executable enumeration. Coverage compares both components modulo the
 language equations. Decompositions are structural evidence, not transitions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

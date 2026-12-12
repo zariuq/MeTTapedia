@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ConstraintTypes.TraceAnswers
-import Mettapedia.Logic.ConstraintTypes.TraceProgress
+module
+
+public import Mettapedia.Logic.ConstraintTypes.TraceAnswers
+public import Mettapedia.Logic.ConstraintTypes.TraceProgress
 
 /-!
 # Resuming ordered enumeration
@@ -9,6 +11,8 @@ the next index. A branch which raises ends the enumeration. An administrative
 window ends instead with the next index and the state needed to continue;
 resuming it does not repeat any earlier answers or effects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

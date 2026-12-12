@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.ProgramText
+module
+
+public import Mettapedia.GSLT.Compilation.ProgramText
 
 /-!
 # A library of clauses, as rules of a program text
@@ -15,6 +17,9 @@ For any program that contains the rules of some clauses (`Clause.rules`):
 * **what can be answered is answered** (`answered`): a question that a clause matches gets the answer of the clause, as soon
   as the questions it asks get theirs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

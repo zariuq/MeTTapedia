@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipExtensional
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RelationalTranslation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetLaws
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipExtensional
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RelationalTranslation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetLaws
 
 /-!
 # Native types of the membership language as propositions of the set package
@@ -26,6 +28,9 @@ over the tower inside the sets.
 - **The front door's verdicts are propositions of the package** (`kernel_verdicts`): every descent from `3` ends
   and `0 ∈ 2` have proofs in the model, and `3 ∈ 3` has none.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

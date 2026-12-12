@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Timing.TimedLeases
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.FairRuns
+module
+
+public import Mettapedia.GSLT.Timing.TimedLeases
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.FairRuns
 
 /-!
 # Every task is eventually done: fair claim service, eventual expiry, eventual synchrony
@@ -60,6 +62,8 @@ under an unknown bound (`Timing.TimedLeases.Controls.fixed_duration_fails`).
 
 `Controls.fifo_instance` is a run that meets every hypothesis.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.Agent.RevisionLineage
-import Mettapedia.Enactive.ProtectedFreedom
+module
+
+public import Mettapedia.CognitiveArchitecture.Agent.RevisionLineage
+public import Mettapedia.Enactive.ProtectedFreedom
 
 /-!
 # Protected-family whole-mind revision
@@ -13,6 +15,8 @@ The interface is intentionally sufficient rather than universal.  It proves
 preservation only for family-mapped revisions and does not identify parent and
 child minds.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.OSLFCore.MetaMeTTa
-import Mettapedia.Languages.MeTTa.OSLFCore.RewriteRules
+module
+
+public import Mettapedia.Languages.MeTTa.OSLFCore.MetaMeTTa
+public import Mettapedia.Languages.MeTTa.OSLFCore.RewriteRules
 
 /-!
 # Source register steps and the older workspace prototype are different
@@ -9,6 +11,9 @@ multiset of one reachable state. It allows any finite number of prototype
 steps. It does not exclude a different encoding or a different observation
 such as collecting results across separate nondeterministic branches.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type
 
 /-!
 # Operands against a symbol that no annotation names
@@ -16,6 +18,9 @@ The fact reads only the annotations that name the symbol
 without disturbing it.  Declaring the symbol replaces the default type with
 its declared types; `%Undefined%` remains a type if explicitly declared.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.UndeclaredOperandType
 

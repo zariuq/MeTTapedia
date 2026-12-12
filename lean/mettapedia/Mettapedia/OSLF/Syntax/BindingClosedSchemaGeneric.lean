@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.BindingClosedSchemaSemantics
-import Mettapedia.OSLF.Syntax.CategoricalBindingFunctor
+module
+
+public import Mettapedia.OSLF.Syntax.BindingClosedSchemaSemantics
+public import Mettapedia.OSLF.Syntax.CategoricalBindingFunctor
 
 /-!
 # Generic schema arrows classify complete natural-family equality
@@ -9,6 +11,8 @@ context and actual metavariable function family. Naturality then reconstructs
 every supplied-stage evaluation. Equality of those generic arrow images is
 equivalent to equality of the complete independent natural-family readings.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

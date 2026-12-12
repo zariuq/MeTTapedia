@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.OrderedPositionFunctionality
-import Mettapedia.Logic.HOL.OrderedPositionProofControls
+module
+
+public import Mettapedia.Logic.HOL.OrderedPositionFunctionality
+public import Mettapedia.Logic.HOL.OrderedPositionProofControls
 
 /-!
 # Realizable heterogeneous-position controls
@@ -8,6 +10,9 @@ Two live segments return distinct Boolean indices at different slots. Their
 Peano premises hold in the existing standard natural-number model. This
 separates functional lookup at one slot from uniform alignment of all slots.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersAbsence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersCached
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersAbsence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersCached
 
 /-!
 # Unmatched calls under binders return themselves
@@ -26,6 +28,8 @@ equations (`EquationTransition`); the unmatched firing is the return rule with i
   unmatched firing reach exactly the values of the reference semantics. The direction from runs needs
   no hypothesis; the converse needs determinate equations, as for R98's runs with solvers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

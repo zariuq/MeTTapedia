@@ -1,6 +1,11 @@
-import Mettapedia.Languages.MM0.Presentation.FreeVariablesImages
+module
+
+public import Mettapedia.Languages.MM0.Presentation.FreeVariablesImages
 
 /-! # Authored subtraction of each MM0 argument's declared bindings -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 2048
@@ -9,6 +14,7 @@ namespace Mettapedia.Languages.MM0.Presentation.ComputationalFreeVariables
 
 open Kernel ComputationalContext ComputationalTyping ComputationalArguments
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations
+open Mettapedia.Data.Nat.SortedNaturals (sortedNaturals_eq_sort)
 
 local notation "P" => freeVariablesProgram
 local notation "A" => freeVariablesEquations
@@ -94,6 +100,7 @@ private theorem contributions_regular (target full : Context) (arguments : List 
       [listView ((Kernel.Binder.regular sort dependencies :: formal).map encodeBinder),
         listView ((free :: freeLists).map encodeNaturals), encodeContext target, encodeContext full,
         encodeExpressions arguments] result := by
+  rw [← sortedNaturals_eq_sort] at next
   refine free_equation (equation := A[25])
     (environment := [("sort", natural sort), ("dependencies", encodeDependencies dependencies),
       ("formal", encodeContext formal), ("free", encodeNaturals free), ("free-lists", encodeFreeLists freeLists),

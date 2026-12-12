@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierArrowNames
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.FrontierArrowNames
 
 /-!
 # Named arrow moves and actual native firings
@@ -7,6 +9,9 @@ The two sequencing cases use the existing binding transfer laws. Frame
 privacy is explicit at bind-value; the actual scoped-source invariant later
 discharges it. Equation ordinals remain names even if concrete schemas agree.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -28,12 +33,12 @@ theorem simulation (arrowP : ArrowProgram P) {w w' : World κ Γ star} {b b' : B
   obtain ⟨framesOk, shape⟩ := arrow
   cases move with
   | ret K t fs ps =>
-      obtain ⟨s', fired, rep'⟩ := fire_simple_at N (retRule_mem N P) ⟨rfl, rfl, rfl⟩ rfl rep
+      obtain ⟨s', fired, rep'⟩ := fire_simple_at N (retSite N P) ⟨rfl, rfl, rfl⟩ rfl rep
         (fun B q => transfer_ret N rfl q) live hk (entails_of_no_checks rfl rfl)
         (branchBelow_focus rep.fresh rfl rfl (by simp [focusData, Comp.data])) rep.noPending
       exact ⟨s', ⟨_, rfl, fired⟩, rep', framesOk, .inr ⟨t, rfl⟩⟩
   | unmatched K t fs ps none =>
-      obtain ⟨s', fired, rep'⟩ := fire_simple_at N (unmatchedRule_mem N P) ⟨rfl, rfl, rfl⟩ rfl rep
+      obtain ⟨s', fired, rep'⟩ := fire_simple_at N (unmatchedSite N P) ⟨rfl, rfl, rfl⟩ rfl rep
         (fun B q => transfer_unmatched N rfl q) live hk (unmatched_guard N rep none)
         (branchBelow_focus rep.fresh rfl rfl (by simp [focusData, Comp.data])) rep.noPending
       exact ⟨s', ⟨_, rfl, fired⟩, rep', framesOk, .inr ⟨t, rfl⟩⟩
@@ -42,7 +47,7 @@ theorem simulation (arrowP : ArrowProgram P) {w w' : World κ Γ star} {b b' : B
         rcases shape with ⟨c', same, pc⟩ | ⟨_, same⟩
         · cases same; exact pc
         · cases same
-      obtain ⟨s', fired, rep'⟩ := fire_simple_at N (choiceLeftRule_mem N P) ⟨rfl, rfl, rfl⟩ rfl rep
+      obtain ⟨s', fired, rep'⟩ := fire_simple_at N (choiceLeftSite N P) ⟨rfl, rfl, rfl⟩ rfl rep
         (fun B q => transfer_choiceLeft N rfl q) live hk (entails_of_no_checks rfl rfl)
         (branchBelow_focus rep.fresh rfl rfl
           (fun t' member => by simp only [focusData, Comp.data] at member ⊢; exact List.mem_append_left _ member))
@@ -53,7 +58,7 @@ theorem simulation (arrowP : ArrowProgram P) {w w' : World κ Γ star} {b b' : B
         rcases shape with ⟨c', same, pc⟩ | ⟨_, same⟩
         · cases same; exact pc
         · cases same
-      obtain ⟨s', fired, rep'⟩ := fire_simple_at N (choiceRightRule_mem N P) ⟨rfl, rfl, rfl⟩ rfl rep
+      obtain ⟨s', fired, rep'⟩ := fire_simple_at N (choiceRightSite N P) ⟨rfl, rfl, rfl⟩ rfl rep
         (fun B q => transfer_choiceRight N rfl q) live hk (entails_of_no_checks rfl rfl)
         (branchBelow_focus rep.fresh rfl rfl
           (fun t' member => by simp only [focusData, Comp.data] at member ⊢; exact List.mem_append_right _ member))
@@ -61,7 +66,7 @@ theorem simulation (arrowP : ArrowProgram P) {w w' : World κ Γ star} {b b' : B
       exact ⟨s', ⟨_, rfl, fired⟩, rep', framesOk, .inl ⟨d, rfl, arrowCD.2⟩⟩
   | eqn K t fs ps i e get matched =>
       have eMember : e ∈ P.equations := List.mem_of_getElem? get
-      obtain ⟨s', fired, rep'⟩ := fire_simple_at N (schema_mem N P eMember) ⟨rfl, rfl, rfl⟩ rfl rep
+      obtain ⟨s', fired, rep'⟩ := fire_simple_at N (schemaSite N P get) ⟨rfl, rfl, rfl⟩ rfl rep
         (fun B q => transfer_schema N e rfl rep.fresh q) live hk (entails_of_no_checks rfl rfl)
         (branchBelow_call rep.fresh e) rep.noPending
       refine ⟨s', ⟨_, by simp [catalogue, lookup, get], fired⟩, rep', framesOk, .inl ⟨_, rfl, ?_⟩⟩
@@ -69,12 +74,12 @@ theorem simulation (arrowP : ArrowProgram P) {w w' : World κ Γ star} {b b' : B
 
   | letStart K site p c k fs ps =>
       have arrowCK : ArrowComp c ∧ ArrowComp k := arrow_eval shape
-      obtain ⟨s', fired, rep'⟩ := fire_simple_at N (bindStartRule_mem N P) ⟨rfl, rfl, rfl⟩ rfl rep
+      obtain ⟨s', fired, rep'⟩ := fire_simple_at N (bindStartSite N P) ⟨rfl, rfl, rfl⟩ rfl rep
         (fun B q => transfer_bindStart N rfl q) live hk (entails_of_no_checks rfl rfl)
         (branchBelow_letStart rep.fresh) rep.noPending
       exact ⟨s', ⟨_, rfl, fired⟩, rep', ⟨arrowCK.2, framesOk⟩, .inl ⟨c, rfl, arrowCK.1⟩⟩
   | letBind K value site p k fs ps =>
-      obtain ⟨s', fired, rep'⟩ := fire_simple_at N (bindValueRule_mem N P) ⟨rfl, rfl, rfl⟩ rfl rep
+      obtain ⟨s', fired, rep'⟩ := fire_simple_at N (bindValueSite N P) ⟨rfl, rfl, rfl⟩ rfl rep
         (fun B q => transfer_bindValue N rep.fresh (hygienic K value site p k fs ps rfl) q)
         live hk (entails_of_no_checks rfl rfl) (branchBelow_letBind rep.fresh) rep.noPending
       exact ⟨s', ⟨_, rfl, fired⟩, rep', framesOk.2, .inl ⟨_, rfl, arrowComp_mapData _ _ framesOk.1⟩⟩

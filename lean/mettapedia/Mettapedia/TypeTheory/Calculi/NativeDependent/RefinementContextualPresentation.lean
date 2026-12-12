@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualComparison
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualModel
-import Mettapedia.TypeTheory.ContextualPredicateModelScopes
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualComparison
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualModel
+public import Mettapedia.TypeTheory.ContextualPredicateModelScopes
 
 /-!
 # Chosen presentations of generated mixed contexts
@@ -17,6 +19,9 @@ objects. Conjugation gives the normalization functor and determines coherent
 context cells from their components on this chosen presentation image.
 No interpretation into another model or classifying assertion is assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

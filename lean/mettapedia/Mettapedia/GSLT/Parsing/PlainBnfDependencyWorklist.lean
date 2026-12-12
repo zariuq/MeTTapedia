@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Parsing.PlainBnfOrderedGraphDiscovery
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.Fintype.Fin
-import Mathlib.Data.List.Sort
+module
+
+public import Mettapedia.GSLT.Parsing.PlainBnfOrderedGraphDiscovery
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Fintype.Fin
+public import Mathlib.Data.List.Sort
 
 /-!
 # Dependency-local ordered discovery for plain BNF
@@ -15,6 +17,8 @@ This is a finite grammar algorithm, not a grammar logic or a generic evaluator.
 The source-GSLT and native-realization bridges are separate. The finite-set
 reference queue is not claimed to be an asymptotically optimal priority queue.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfDependencyWorklist
 
@@ -394,26 +398,26 @@ theorem discover_saturated {size : Nat} (grammar : Grammar size) (known : Known 
   apply run_stable
   exact (Finset.card_filter_le _ _).trans_eq (by simp)
 
-private def cascade : Grammar 3 := fun position =>
+protected def cascade : Grammar 3 := fun position =>
   if position = 1 then [⟨[0], true⟩] else [⟨[], true⟩]
 
 theorem cascade_precedes_independent_seed :
-    discover cascade (fun _ => false) = [⟨0, 0⟩, ⟨0, 1⟩, ⟨0, 2⟩] := by decide
+    discover PlainBnfDependencyWorklist.cascade (fun _ => false) = [⟨0, 0⟩, ⟨0, 1⟩, ⟨0, 2⟩] := by decide
 
 /-- A stale or absent incidence index misses a real discovery, even though
 every initial seed is still present. The index is a semantic input. -/
 theorem missing_dependency_changes_trace :
-    run cascade #[] 3 (fun _ => false) (initialQueue cascade (fun _ => false)) 0 0 =
+    run PlainBnfDependencyWorklist.cascade #[] 3 (fun _ => false) (initialQueue PlainBnfDependencyWorklist.cascade (fun _ => false)) 0 0 =
       [⟨0, 0⟩, ⟨0, 2⟩] ∧
-      discover cascade (fun _ => false) ≠ [⟨0, 0⟩, ⟨0, 2⟩] := by decide
+      discover PlainBnfDependencyWorklist.cascade (fun _ => false) ≠ [⟨0, 0⟩, ⟨0, 2⟩] := by decide
 
-private def deferred : Grammar 3 := fun position =>
+protected def deferred : Grammar 3 := fun position =>
   if position = 0 then [⟨[1], true⟩]
   else if position = 1 then [⟨[], true⟩]
   else [⟨[0], true⟩]
 
 theorem deferred_publication_preserves_round :
-    discover deferred (fun _ => false) = [⟨0, 1⟩, ⟨1, 0⟩, ⟨1, 2⟩] := by decide
+    discover PlainBnfDependencyWorklist.deferred (fun _ => false) = [⟨0, 1⟩, ⟨1, 0⟩, ⟨1, 2⟩] := by decide
 
 /-- The dependency index may notify a target once because this algorithm
 rechecks all its reference occurrences; it does not decrement an occurrence

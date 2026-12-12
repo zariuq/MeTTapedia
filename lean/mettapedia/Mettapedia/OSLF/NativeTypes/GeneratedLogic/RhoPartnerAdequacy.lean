@@ -1,8 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ForwardEquivalence
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ContextLabels
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoCanonicalForms
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalPartnerCoalgebra
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LexCanonical
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ForwardEquivalence
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ContextLabels
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RhoCanonicalForms
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalPartnerCoalgebra
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LexCanonical
+
+@[expose] public section
 
 /-!
 # ρ's parallel partners at the front door
@@ -267,3 +271,5 @@ theorem agree_iff_partnerBisimilar (first second : RhoProcess) :
   (agree_iff_forwardBisimilar first second).trans (forwardBisimilar_iff_partnerBisimilar first second)
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.Rho.Partners
+
+end

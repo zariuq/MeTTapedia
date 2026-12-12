@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScopeSupport
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardedStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualScopeSupport
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualGuardedStep
 
 /-!
 # Occupied scopes cover the complete finite root inventory
@@ -15,6 +17,8 @@ equations. The reserved ledger covers that result. Schema publication adds
 its actual capture footprint; it does not establish logical admission or
 authority. Enumeration of a native engine's roots remains a refinement task.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

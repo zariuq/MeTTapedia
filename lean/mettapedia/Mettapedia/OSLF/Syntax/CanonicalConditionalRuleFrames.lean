@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.FiniteRulePremiseLists
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteRulePremiseLists
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # Conditional authored rules as ordered constructor frames
@@ -16,6 +18,9 @@ The resulting rule constructor is equivalent to the existing bounded
 `ContextualStep.StepAt` relation. It is the source-level shape needed to feed
 the finite-premise rule polynomial.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

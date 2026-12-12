@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # AArch64 Phase-5 SVC and Phase-6A detection laws
@@ -7,6 +9,8 @@ The register-level mechanism proved by the pinned ARM gate: exact-width SVC
 results, capability refusal, completion evidence, and the corrected feature
 field positions.  It deliberately makes no POE enforcement claim.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

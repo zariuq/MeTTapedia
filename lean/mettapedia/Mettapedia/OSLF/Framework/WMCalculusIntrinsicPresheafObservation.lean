@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.WMCalculusBindingSignature
-import Mettapedia.OSLF.Syntax.SyntacticTermPresheaf
-import Mettapedia.OSLF.PresheafNativeType.InternalLanguage
-import Mathlib.CategoryTheory.Limits.Shapes.FunctorToTypes
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusBindingSignature
+public import Mettapedia.OSLF.Syntax.SyntacticTermPresheaf
+public import Mettapedia.OSLF.PresheafNativeType.InternalLanguage
+public import Mathlib.CategoryTheory.Limits.Shapes.FunctorToTypes
 
 /-!
 # World-model observation over intrinsic syntactic contexts
@@ -16,6 +18,9 @@ This is an entry point into the native dependent-type machinery, not a claim
 that the complete classifying λ-theory or internal-language functor exists.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.OSLF.Framework.WMCalculusIntrinsicPresheafObservation
 
 open _root_.CategoryTheory
@@ -26,18 +31,18 @@ open Mettapedia.OSLF.Framework.WMCalculusBindingSignature
 set_option autoImplicit false
 
 abbrev WMCtxt := Syntactic.Ctxt WMSignature
-private abbrev State := Mettapedia.OSLF.MeTTaIL.Syntax.TypeExpr.base "State"
-private abbrev Query := Mettapedia.OSLF.MeTTaIL.Syntax.TypeExpr.base "Query"
-private abbrev Evidence := Mettapedia.OSLF.MeTTaIL.Syntax.TypeExpr.base "BinaryEvidence"
+protected abbrev State := Mettapedia.OSLF.MeTTaIL.Syntax.TypeExpr.base "State"
+protected abbrev Query := Mettapedia.OSLF.MeTTaIL.Syntax.TypeExpr.base "Query"
+protected abbrev Evidence := Mettapedia.OSLF.MeTTaIL.Syntax.TypeExpr.base "BinaryEvidence"
 
 /-- Intrinsically sorted WM state terms over syntactic contexts. -/
-def stateTerms : (WMCtxt)ᵒᵖ ⥤ Type := termPresheaf WMSignature State
+def stateTerms : (WMCtxt)ᵒᵖ ⥤ Type := termPresheaf WMSignature WMCalculusIntrinsicPresheafObservation.State
 
 /-- Intrinsically sorted WM query terms over syntactic contexts. -/
-def queryTerms : (WMCtxt)ᵒᵖ ⥤ Type := termPresheaf WMSignature Query
+def queryTerms : (WMCtxt)ᵒᵖ ⥤ Type := termPresheaf WMSignature WMCalculusIntrinsicPresheafObservation.Query
 
 /-- Intrinsically sorted WM evidence terms over syntactic contexts. -/
-def evidenceTerms : (WMCtxt)ᵒᵖ ⥤ Type := termPresheaf WMSignature Evidence
+def evidenceTerms : (WMCtxt)ᵒᵖ ⥤ Type := termPresheaf WMSignature WMCalculusIntrinsicPresheafObservation.Evidence
 
 /-- Pairs of states in one context, with simultaneous substitution. -/
 def statePairs : (WMCtxt)ᵒᵖ ⥤ Type := FunctorToTypes.prod stateTerms stateTerms
@@ -89,15 +94,15 @@ def extractNat : observationInputs ⟶ evidenceTerms where
 /-- The component at a context is precisely the authored intrinsic `Extract`.
 No second operation is inserted by the presheaf packaging. -/
 theorem extractNat_app (X : (WMCtxt)ᵒᵖ)
-    (world : Term WMSignature X.unop.vars State)
-    (query : Term WMSignature X.unop.vars Query) :
+    (world : Term WMSignature X.unop.vars WMCalculusIntrinsicPresheafObservation.State)
+    (query : Term WMSignature X.unop.vars WMCalculusIntrinsicPresheafObservation.Query) :
     extractNat.app X (world, query) = extract world query := rfl
 
 /-- Natural reindexing says that observation commutes with every sorted
 simultaneous substitution, including substitutions that duplicate variables. -/
 theorem extractNat_substitution {X Y : (WMCtxt)ᵒᵖ} (f : X ⟶ Y)
-    (world : Term WMSignature X.unop.vars State)
-    (query : Term WMSignature X.unop.vars Query) :
+    (world : Term WMSignature X.unop.vars WMCalculusIntrinsicPresheafObservation.State)
+    (query : Term WMSignature X.unop.vars WMCalculusIntrinsicPresheafObservation.Query) :
     (evidenceTerms.map f) (extractNat.app X (world, query)) =
       extractNat.app Y ((observationInputs.map f) (world, query)) := by
   exact bind_extract f.unop world query
@@ -166,15 +171,15 @@ def constantRawPatterns : (WMCtxt)ᵒᵖ ⥤ Type :=
 every component: a genuine substitution changes a bound-variable index. -/
 theorem no_constant_erasure_nat :
     ¬ ∃ α : stateTerms ⟶ constantRawPatterns,
-      ∀ (X : (WMCtxt)ᵒᵖ) (t : Term WMSignature X.unop.vars State),
+      ∀ (X : (WMCtxt)ᵒᵖ) (t : Term WMSignature X.unop.vars WMCalculusIntrinsicPresheafObservation.State),
         α.app X t = Mettapedia.GSLT.LanguageDef.BindingSyntax.erase t := by
   rintro ⟨α, hα⟩
-  let σ : (⟨[State]⟩ : WMCtxt) ⟶ (⟨[State, State]⟩ : WMCtxt) :=
-    extend (Term.var (S := WMSignature) (Γ := [State]) .zero)
-  let t : Term WMSignature [State, State] State := .var (.succ .zero)
+  let σ : (⟨[WMCalculusIntrinsicPresheafObservation.State]⟩ : WMCtxt) ⟶ (⟨[WMCalculusIntrinsicPresheafObservation.State, WMCalculusIntrinsicPresheafObservation.State]⟩ : WMCtxt) :=
+    extend (Term.var (S := WMSignature) (Γ := [WMCalculusIntrinsicPresheafObservation.State]) .zero)
+  let t : Term WMSignature [WMCalculusIntrinsicPresheafObservation.State, WMCalculusIntrinsicPresheafObservation.State] WMCalculusIntrinsicPresheafObservation.State := .var (.succ .zero)
   have hnat := NatTrans.naturality_apply α (Quiver.Hom.op σ) t
-  rw [hα (Opposite.op ⟨[State]⟩) ((stateTerms.map (Quiver.Hom.op σ)) t),
-    hα (Opposite.op ⟨[State, State]⟩) t] at hnat
+  rw [hα (Opposite.op ⟨[WMCalculusIntrinsicPresheafObservation.State]⟩) ((stateTerms.map (Quiver.Hom.op σ)) t),
+    hα (Opposite.op ⟨[WMCalculusIntrinsicPresheafObservation.State, WMCalculusIntrinsicPresheafObservation.State]⟩) t] at hnat
   have hChanged := erasure_not_constant_under_substitution
   apply hChanged
   change Mettapedia.GSLT.LanguageDef.BindingSyntax.erase (bind σ t) =

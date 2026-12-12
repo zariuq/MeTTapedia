@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Corpus.CCS
-import Mettapedia.GSLT.Corpus.Pi
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSPartnerAdequacy
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartnerAdequacy
-import Mettapedia.GSLT.Compilation.RepresentativeSearch
+module
+
+public import Mettapedia.GSLT.Corpus.CCS
+public import Mettapedia.GSLT.Corpus.Pi
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSPartnerAdequacy
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartnerAdequacy
+public import Mettapedia.GSLT.Compilation.RepresentativeSearch
 
 /-! # Authored reactions and restriction-block standard forms
 
@@ -12,6 +14,9 @@ modules has the same actions, premises and binding application as the
 source calculus specifications, at every fuel and source. Their static
 equations are compared separately.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.HostGoalMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.HostGoalMachine
 
 /-!
 # The two runs of a host goal
@@ -36,6 +38,8 @@ and `goal_successors_doomed`.  These are `activations_embed`,
 statements fix `FramesRel`, proved again for the goal's base; only the base
 cases differ.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

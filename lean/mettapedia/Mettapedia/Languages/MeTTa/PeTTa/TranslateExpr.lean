@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.PeTTa.PrologBridge
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
-import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Space
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.PrologBridge
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Space
+
+@[expose] public section
 
 /-!
 # Translate-Expr: MeTTa → Prolog Goal Compilation
@@ -559,3 +563,5 @@ theorem unique_fix_correct {f : List Pattern → List Pattern}
   hf.mem_iff bodyAnswers out
 
 end Mettapedia.Languages.MeTTa.PeTTa
+
+end

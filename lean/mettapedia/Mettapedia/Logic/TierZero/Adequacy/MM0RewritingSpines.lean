@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingGuardedArguments
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingGuardedArguments
 
 /-!
 # Positional argument spines for MM0 inference templates
@@ -7,6 +9,8 @@ The common contextual graft instantiates constructor spines from finite
 argument segments. Offsets distinguish left and right congruence arguments
 and keep definition parameters separate from fresh dummy images.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

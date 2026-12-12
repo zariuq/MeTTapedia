@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphGeneratedFamilies
-import Mettapedia.GSLT.Logic.ConstructiveObservedGeneratedEnclosure
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphGeneratedFamilies
+public import Mettapedia.GSLT.Logic.ConstructiveObservedGeneratedEnclosure
 
 /-!
 # Generated observed families in the varying receipt graph universe
@@ -10,6 +12,9 @@ Its generated product has no full-future value despite the empty present
 argument fibre. These are receipt comparisons, not claims that the leaf
 representation preserves the material denotation of those continuations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

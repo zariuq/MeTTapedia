@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneFormation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneFormation
 
 /-!
 # Finite evidence for native monotone operators
@@ -7,6 +9,9 @@ The witnesses below are ordinary trees of the generated native rules. Their
 certificates are checked against the complete higher-order monotonicity
 proposition, rather than an external variance or semantic oracle.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

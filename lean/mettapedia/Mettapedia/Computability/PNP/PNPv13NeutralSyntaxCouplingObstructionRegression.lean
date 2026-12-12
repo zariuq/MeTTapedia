@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.PNPv13NeutralSyntaxCouplingObstruction
+module
+
+public import Mettapedia.Computability.PNP.PNPv13NeutralSyntaxCouplingObstruction
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 
@@ -39,3 +43,5 @@ namespace Mettapedia.Computability.PNP
 #print axioms v13M4OpenConstructionObligations_uninhabited
 
 end Mettapedia.Computability.PNP
+
+end

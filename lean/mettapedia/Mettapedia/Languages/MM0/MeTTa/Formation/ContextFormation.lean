@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.MeTTa.Formation.SortFormation
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Formation.SortFormation
 
 /-!
 # Ordered context admission in the retained MM0 source
@@ -7,6 +9,9 @@ The source checks dependencies in the preceding context. These execution
 proofs cover both successful and refused formation, leave every store and
 cell unchanged, and use the independent kernel's context judgments.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -23,9 +28,9 @@ open Store (natural)
 open ListAccess (listValue optionValue viewValue)
 open TableAccess (tableValue)
 
-private def indexEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 87)[86]'(by decide)
+def indexEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 87)[86]'(by decide)
 private def itemEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 88)[87]'(by decide)
-private def indicesEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 89)[88]'(by decide)
+def indicesEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 89)[88]'(by decide)
 private def viewEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 90)[89]'(by decide)
 private def nextEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 91)[90]'(by decide)
 
@@ -38,11 +43,11 @@ private def viewCases := casesOf viewEquation.body
 private def nextCases := casesOf nextEquation.body
 private def consBody := (viewCases[1]'(by decide)).2
 
-private def indexEnvironment (context : Context) (index : Nat) : Subst :=
+def indexEnvironment (context : Context) (index : Nat) : Subst :=
   [("index", natural index), ("context", Data.context context)]
 private def itemEnvironment (item : Option Binder) : Subst :=
   [("valueInput", optionValue (item.map Data.binder))]
-private def indicesEnvironment (context : Context) (indices : List Nat) : Subst :=
+def indicesEnvironment (context : Context) (indices : List Nat) : Subst :=
   [("indices", listValue (indices.map natural)), ("context", Data.context context)]
 private def viewEnvironment (context : Context) (indices : List Nat) : Subst :=
   [("context", Data.context context), ("valueInput", viewValue (indices.map natural))]
@@ -238,12 +243,12 @@ theorem indices_captured_returns (bindings : Subst) (state : State) (context : C
   indices_call_from_body bindings state context indices contextName indicesName capturedContext capturedIndices
     (indices_body_returns context indices state)
 
-private def binderEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 94)[93]'(by decide)
+def binderEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 94)[93]'(by decide)
 private def depsEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 95)[94]'(by decide)
 private def binderCases := casesOf binderEquation.body
 private def depsCases := casesOf depsEquation.body
 private def regularBody := (binderCases[1]'(by decide)).2
-private def binderEnvironment (handle : Handle) (context : Context) (binder : Binder) : Subst :=
+def binderEnvironment (handle : Handle) (context : Context) (binder : Binder) : Subst :=
   [("valueInput", Data.binder binder), ("context", Data.context context), ("sorts", tableValue handle)]
 private def depsEnvironment (answer : Bool) (context : Context) (deps : Finset Nat) : Subst :=
   [("deps", Data.dependencies deps), ("context", Data.context context), ("conditionInput", boolean answer)]
@@ -351,22 +356,22 @@ theorem binder_captured_returns (bindings : Subst) (state : State) (handle : Han
   simp [capturedSorts, capturedContext, capturedBinder, binder_formals, SpaceSemantics.matchValue,
     SpaceSemantics.matchValue.matchValues, matchAtom, Subst.lookup, binderEnvironment]
 
-private def fromEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 96)[95]'(by decide)
+def fromEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 96)[95]'(by decide)
 private def contextViewEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 97)[96]'(by decide)
 private def contextNextEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 98)[97]'(by decide)
-private def contextEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 99)[98]'(by decide)
+def contextEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 99)[98]'(by decide)
 private def contextViewCases := casesOf contextViewEquation.body
 private def contextNextCases := casesOf contextNextEquation.body
 private def contextConsBody := (contextViewCases[1]'(by decide)).2
 private def extendBody := (contextNextCases[1]'(by decide)).2
-private def fromEnvironment (handle : Handle) (initial remaining : Context) : Subst :=
+def fromEnvironment (handle : Handle) (initial remaining : Context) : Subst :=
   [("remaining", Data.context remaining), ("initial", Data.context initial), ("sorts", tableValue handle)]
 private def contextViewEnvironment (handle : Handle) (initial remaining : Context) : Subst :=
   [("initial", Data.context initial), ("sorts", tableValue handle), ("valueInput", viewValue (remaining.map Data.binder))]
 private def contextNextEnvironment (answer : Bool) (handle : Handle) (initial : Context) (binder : Binder) (remaining : Context) : Subst :=
   [("remaining", Data.context remaining), ("binder", Data.binder binder), ("initial", Data.context initial),
     ("sorts", tableValue handle), ("conditionInput", boolean answer)]
-private def contextEnvironment (handle : Handle) (context : Context) : Subst :=
+def contextEnvironment (handle : Handle) (context : Context) : Subst :=
   [("context", Data.context context), ("sorts", tableValue handle)]
 private theorem from_unique : program.equations.filter (fun e => e.head == "mm0:form-context-from") = [fromEquation] := by decide
 private theorem context_view_unique : program.equations.filter (fun e => e.head == "mm0:form-context-view") = [contextViewEquation] := by decide

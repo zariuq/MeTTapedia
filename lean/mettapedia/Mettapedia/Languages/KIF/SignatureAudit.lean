@@ -1,5 +1,7 @@
-import Mettapedia.Languages.KIF.BindingAudit
-import Std.Data.HashMap.Basic
+module
+
+public import Mettapedia.Languages.KIF.BindingAudit
+public import Std.Data.HashMap.Basic
 
 /-!
 # Source-derived operator signatures for SUO-KIF
@@ -12,6 +14,9 @@ separately rather than treated as errors; that list is the exact dependency
 surface needed for a later multi-source check.
  -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.KIF
@@ -22,17 +27,17 @@ structure OperatorUse where
   span : SourceSpan
   deriving DecidableEq, Repr
 
-private structure ApplicationInventory where
+structure ApplicationInventory where
   uses : List OperatorUse
   exhausted : List SourceSpan
   deriving Repr
 
-private def ApplicationInventory.append
+def ApplicationInventory.append
     (left right : ApplicationInventory) : ApplicationInventory :=
   ⟨left.uses ++ right.uses, left.exhausted ++ right.exhausted⟩
 
 mutual
-  private def applicationsInTerm : Nat → Term → ApplicationInventory
+  def applicationsInTerm : Nat → Term → ApplicationInventory
     | 0, term => ⟨[], [term.span]⟩
     | fuel + 1, term =>
         match term with
@@ -48,24 +53,24 @@ mutual
                     { nested with
                       uses := ⟨head.text, arguments.length, head.span⟩ :: nested.uses }
 
-  private def applicationsInTerms : Nat → List Term → ApplicationInventory
+  def applicationsInTerms : Nat → List Term → ApplicationInventory
     | _, [] => ⟨[], []⟩
     | fuel, term :: rest =>
         (applicationsInTerm fuel term).append (applicationsInTerms fuel rest)
 end
 
-private def applicationInventory (fuel : Nat) (parsed : Parsed) :
+def applicationInventory (fuel : Nat) (parsed : Parsed) :
     ApplicationInventory :=
   applicationsInTerms fuel parsed.forms
 
-private def subclassEdges (declarations : List SuoDeclaration) :
+def subclassEdges (declarations : List SuoDeclaration) :
     List (String × String) :=
   declarations.filterMap fun
     | .subclass child parent =>
         parent.asSymbol?.map fun parentSymbol => (child.text, parentSymbol.text)
     | _ => none
 
-private def fixedArityClasses : List (String × Nat) :=
+def fixedArityClasses : List (String × Nat) :=
   [ ("NullaryPredicate", 0), ("UnaryPredicate", 1),
     ("BinaryPredicate", 2), ("TernaryPredicate", 3),
     ("QuaternaryPredicate", 4), ("QuintaryPredicate", 5),
@@ -74,7 +79,7 @@ private def fixedArityClasses : List (String × Nat) :=
     ("TernaryFunction", 3), ("QuaternaryFunction", 4),
     ("QuintaryFunction", 5), ("SextaryFunction", 6) ]
 
-private def builtinFixedArity? : String → Option Nat
+def builtinFixedArity? : String → Option Nat
   | "not" => some 1
   | "=>" | "<=>" => some 2
   | "forall" | "exists" => some 2
@@ -84,34 +89,34 @@ private def builtinFixedArity? : String → Option Nat
   | "documentation" => some 3
   | _ => none
 
-private def builtinVariableArity : String → Bool
+def builtinVariableArity : String → Bool
   | "and" | "or" => true
   | _ => false
 
-private abbrev ArityMap := Std.HashMap String (List Nat)
-private abbrev MarkerMap := Std.HashMap String Bool
+abbrev ArityMap := Std.HashMap String (List Nat)
+abbrev MarkerMap := Std.HashMap String Bool
 
-private structure ClassMetadata where
+structure ClassMetadata where
   arities : ArityMap
   variableArity : MarkerMap
   complete : Bool
 
-private structure PropagationState where
+structure PropagationState where
   arities : ArityMap
   variableArity : MarkerMap
   changed : Bool
 
-private def unionArities (left right : List Nat) : List Nat :=
+def unionArities (left right : List Nat) : List Nat :=
   (left ++ right).eraseDups
 
-private def seedClassArities : ArityMap :=
+def seedClassArities : ArityMap :=
   fixedArityClasses.foldl
     (fun arities entry => arities.insert entry.1 [entry.2]) {}
 
-private def seedVariableArity : MarkerMap :=
+def seedVariableArity : MarkerMap :=
   ({} : MarkerMap).insert "VariableArityRelation" true
 
-private def propagateClassEdge
+def propagateClassEdge
     (state : PropagationState) (edge : String × String) : PropagationState :=
   let childArities := state.arities.getD edge.1 []
   let parentArities := state.arities.getD edge.2 []
@@ -132,7 +137,7 @@ private def propagateClassEdge
 one previously absent inherited fact, so one pass per subclass edge plus a
 stability pass is sufficient. The completion flag makes exhaustion observable
 rather than silently accepting a partial signature environment. -/
-private def propagateClassMetadata :
+def propagateClassMetadata :
     Nat → List (String × String) → ArityMap → MarkerMap → ClassMetadata
   | 0, _, arities, variableArity => ⟨arities, variableArity, false⟩
   | fuel + 1, edges, arities, variableArity =>
@@ -143,19 +148,19 @@ private def propagateClassMetadata :
       else
         ⟨pass.arities, pass.variableArity, true⟩
 
-private structure OperatorMetadata where
+structure OperatorMetadata where
   arities : ArityMap
   variableArity : MarkerMap
   domainMax : Std.HashMap String Nat
   hasInstance : MarkerMap
 
-private def recordDomainPosition
+def recordDomainPosition
     (state : OperatorMetadata) (relation : LocatedSymbol) (position : Nat) :
     OperatorMetadata :=
   let previous := state.domainMax.getD relation.text 0
   { state with domainMax := state.domainMax.insert relation.text (max previous position) }
 
-private def addOperatorMetadata
+def addOperatorMetadata
     (classes : ClassMetadata) (state : OperatorMetadata)
     (declaration : SuoDeclaration) : OperatorMetadata :=
   match declaration with
@@ -175,7 +180,7 @@ private def addOperatorMetadata
       recordDomainPosition state relation position
   | _ => state
 
-private structure SignatureEnvironment where
+structure SignatureEnvironment where
   operatorArities : ArityMap
   classArities : ArityMap
   variableOperators : MarkerMap
@@ -184,7 +189,7 @@ private structure SignatureEnvironment where
   declaredIndividuals : MarkerMap
   closureComplete : Bool
 
-private def signatureEnvironment
+def signatureEnvironment
     (declarations : List SuoDeclaration) : SignatureEnvironment :=
   let edges := subclassEdges declarations
   let classes := propagateClassMetadata (edges.length + 1) edges
@@ -195,7 +200,7 @@ private def signatureEnvironment
     classes.variableArity, operators.domainMax, operators.hasInstance,
     classes.complete⟩
 
-private def declaredArities
+def declaredArities
     (environment : SignatureEnvironment) (name : String) : List Nat :=
   if environment.variableOperators.getD name false then []
   else
@@ -209,18 +214,18 @@ private def declaredArities
           []
     | arities => arities
 
-private def inheritedClassArities
+def inheritedClassArities
     (environment : SignatureEnvironment) (name : String) : List Nat :=
   if environment.variableClasses.getD name false then []
   else environment.classArities.getD name []
 
-private def isVariableArity
+def isVariableArity
     (environment : SignatureEnvironment) (name : String) : Bool :=
   builtinVariableArity name ||
     environment.variableOperators.getD name false ||
     environment.variableClasses.getD name false
 
-private def expectedArities
+def expectedArities
     (environment : SignatureEnvironment) (name : String) : List Nat :=
   match builtinFixedArity? name with
   | some arity => [arity]
@@ -245,7 +250,7 @@ structure OperatorSummary where
   firstSpan : SourceSpan
   deriving DecidableEq, Repr
 
-private def addOperatorSummary
+def addOperatorSummary
     (summaries : List OperatorSummary) (use : OperatorUse) :
     List OperatorSummary :=
   match summaries.find? fun summary => summary.name = use.name with
@@ -258,22 +263,22 @@ private def addOperatorSummary
         else
           summary
 
-private def summarizeUses (uses : List OperatorUse) : List OperatorSummary :=
+def summarizeUses (uses : List OperatorUse) : List OperatorSummary :=
   uses.foldl addOperatorSummary []
 
-private def instanceNames (declarations : List SuoDeclaration) : List String :=
+def instanceNames (declarations : List SuoDeclaration) : List String :=
   (declarations.filterMap fun
     | .instance individual _ => some individual.text
     | _ => none).eraseDups
 
-private def firstDeclarationSpan
+def firstDeclarationSpan
     (declarations : List SuoDeclaration) (name : String) : Option SourceSpan :=
   declarations.findSome? fun
     | .instance individual _ =>
         if individual.text = name then some individual.span else none
     | _ => none
 
-private def conflictIssues
+def conflictIssues
     (environment : SignatureEnvironment)
     (declarations : List SuoDeclaration) :
     List SignatureIssue :=
@@ -286,12 +291,12 @@ private def conflictIssues
     else
       none
 
-private def fixedArityIssue? (use : OperatorUse) (expected : Nat) :
+def fixedArityIssue? (use : OperatorUse) (expected : Nat) :
     Option SignatureIssue :=
   if expected = use.arity then none
   else some ⟨.wrongApplicationArity use.name expected use.arity, use.span⟩
 
-private def useIssues
+def useIssues
     (environment : SignatureEnvironment) (uses : List OperatorUse) :
     List SignatureIssue :=
   uses.filterMap fun use =>
@@ -299,7 +304,7 @@ private def useIssues
     | [expected] => fixedArityIssue? use expected
     | _ => none
 
-private def domainIssues
+def domainIssues
     (environment : SignatureEnvironment)
     (declarations : List SuoDeclaration) :
     List SignatureIssue :=

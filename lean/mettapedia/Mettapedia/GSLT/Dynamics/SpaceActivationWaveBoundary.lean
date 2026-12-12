@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.SpaceActivationPolicy
-import Mettapedia.GSLT.Core.ResourceAwareControl
+module
+
+public import Mettapedia.GSLT.Dynamics.SpaceActivationPolicy
+public import Mettapedia.GSLT.Core.ResourceAwareControl
 
 /-!
 # Capability composition does not grant parallel-wave authority
@@ -15,6 +17,8 @@ their two orders reach different observed states.  Consequently no certified
 parallel batch exists.  A repeated increment batch is serializable and does
 receive the complete certificate, preserving duplicate occurrence positions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

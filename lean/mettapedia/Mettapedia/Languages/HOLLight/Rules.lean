@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.InferenceAdapters
-import Mettapedia.Languages.OpenTheory.TheoryReplay
+module
+
+public import Mettapedia.Languages.HOLLight.InferenceAdapters
+public import Mettapedia.Languages.OpenTheory.TheoryReplay
 
 /-!
 # The ten HOL Light inference operations through shared STT
@@ -13,6 +15,9 @@ Each operation calls the existing shared kernel. Source-specific beta
 admission, transitivity and substitution-list conventions are retained by
 the checked adapters. No theorem name establishes derivability.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

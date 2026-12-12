@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionSelectionCanonical
-import Mettapedia.OSLF.MeTTaIL.CanonicalSites
-import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionSelectionCanonical
+public import Mettapedia.OSLF.MeTTaIL.CanonicalSites
+public import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrence
 
 /-!
 # Licensed collection contexts modulo collection equality
@@ -13,6 +15,9 @@ existing binder and constructor frames.
 This is a collection-layer transport theorem. A recursive generator and its
 admission certificate must still consume it before set descent is enabled.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

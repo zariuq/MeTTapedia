@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MM0.HOLKernelCongruence
-import Mettapedia.Languages.MM0.HOLKernelTermCongruence
+module
+
+public import Mettapedia.Languages.MM0.HOLKernelCongruence
+public import Mettapedia.Languages.MM0.HOLKernelTermCongruence
+
+@[expose] public section
 
 /-!
 # Dependent-body alpha-renaming through maintained HOL logical constructors
@@ -236,3 +240,5 @@ def closedArgumentSubstitution (signature : Signature sorts terms)
 #print axioms closedArgumentSubstitution
 
 end Mettapedia.Languages.MM0.HOLKernelCongruenceControls
+
+end

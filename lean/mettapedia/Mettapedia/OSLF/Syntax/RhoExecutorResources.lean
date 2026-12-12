@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.RhoPayloadResources
-import Mettapedia.OSLF.Syntax.RhoPayloadExecutorComparison
-import Mettapedia.GSLT.Causality.ResourceReads
+module
+
+public import Mettapedia.OSLF.Syntax.RhoPayloadResources
+public import Mettapedia.OSLF.Syntax.RhoPayloadExecutorComparison
+public import Mettapedia.GSLT.Causality.ResourceReads
 
 /-!
 # The authored rho executor fires on bags of atoms
@@ -19,6 +21,9 @@ executor steps in either order, meeting in one bag of atoms. An output wanted
 by two inputs is taken by one of them: after either communication, the other
 is not enabled.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

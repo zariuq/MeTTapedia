@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.FirstOrderIndependence
 
 /-!
 # Guards of the one-frame step as predicates of a solution
@@ -46,6 +48,8 @@ closure's ask at every solution holds exactly when the guard holds at **every** 
 (`entails_closure_iff_complete`), while the guard holds at some solution exactly when it holds at
 **some** member (`exists_iff_complete`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

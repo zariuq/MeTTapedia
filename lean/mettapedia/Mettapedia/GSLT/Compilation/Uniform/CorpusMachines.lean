@@ -1,19 +1,25 @@
-import Mettapedia.GSLT.Compilation.Uniform.TotalityCorpus
-import Mettapedia.GSLT.Corpus.PythonSemantics
-import Mettapedia.GSLT.Corpus.Radix16
-import Mettapedia.GSLT.Corpus.ErlangData
-import Mettapedia.GSLT.Corpus.ErlangMailbox
-import Mettapedia.GSLT.Corpus.ErlangChannel
-import Mettapedia.GSLT.Corpus.OCamlIR
-import Mettapedia.GSLT.Corpus.OCamlMachine
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TotalityCorpus
+public import Mettapedia.GSLT.Corpus.PythonSemantics
+public import Mettapedia.GSLT.Corpus.Radix16
+public import Mettapedia.GSLT.Corpus.ErlangData
+public import Mettapedia.GSLT.Corpus.ErlangMailbox
+public import Mettapedia.GSLT.Corpus.ErlangChannel
+public import Mettapedia.GSLT.Corpus.OCamlIR
+public import Mettapedia.GSLT.Corpus.OCamlMachine
+public import Mettapedia.GSLT.Corpus.NetworkBackpressure
 
 /-!
-# The checks on the authored corpus: the Python, Erlang and OCaml machines
+# The checks on the authored corpus: the Python, Erlang and OCaml machines, and the events of tcalc
 
 At every sort it declares, each presentation here passes the checks (`CompiledGSLT.checks`), so the compiler's output
 for it runs as its sorted GSLT there (`CompiledGSLT.compile_correct_at`): `pythonSemantics`, `radix16`, `erlangData`,
-`erlangMailbox`, `erlangChannel`, `ocamlIR`, `ocamlMachine`. The census of the whole corpus is in `TotalityCorpus`.
+`erlangMailbox`, `erlangChannel`, `ocamlIR`, `ocamlMachine`, `tcalcEvents` and `networkService`. The census of the whole corpus is in `TotalityCorpus`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -32,7 +38,8 @@ open TypedCorrespondenceControls (empty_rows)
 open TotalityCorpus (declaredSorts)
 open Mettapedia.GSLT.Corpus (pythonSemantics pythonSemantics_canonical radix16 radix16_canonical erlangData
   erlangData_canonical erlangMailbox erlangMailbox_canonical erlangChannel erlangChannel_canonical ocamlIR
-  ocamlIR_canonical ocamlMachine ocamlMachine_canonical ocamlMachineSignatures)
+  ocamlIR_canonical ocamlMachine ocamlMachine_canonical ocamlMachineSignatures tcalcEvents
+  tcalcEvents_canonical tcalcSignatures networkService networkService_canonical)
 
 /-- **The semantics of the Python fragment**: at every sort it declares, the compiled run is its sorted GSLT. -/
 theorem pythonSemantics_compiledGSLT :
@@ -82,6 +89,29 @@ theorem ocamlMachine_compiledGSLT (relEnv : RelationEnv)
     ∀ type ∈ declaredSorts ocamlMachine, RunsAsSortedGSLT relEnv ocamlMachine ocamlMachine type [] :=
   compile_correct_at ocamlMachine_canonical (by decide_presentation_checks) (by decide_by_evaluation) envRows dataRows
 
+/-- **The events of tcalc, with their preparation and permission queries**: at every sort it declares, in every
+relation environment whose rows are sorted by its signatures and which answers queries asked with data with data, the
+compiled run is its sorted GSLT. -/
+theorem tcalcEvents_compiledGSLT (relEnv : RelationEnv)
+    (envRows : ∀ {relation : String} {asked row : List Pattern} {argTypes : List TypeExpr},
+      relationArgTypes? tcalcSignatures relation asked.length = some argTypes →
+      row ∈ relEnv.tuples relation asked → RowSorted tcalcEvents FreeTypeContext.empty argTypes row)
+    (dataRows : DataRows relEnv tcalcEvents) :
+    ∀ type ∈ declaredSorts tcalcEvents, RunsAsSortedGSLT relEnv tcalcEvents tcalcEvents type [] :=
+  compile_correct_at tcalcEvents_canonical (by decide_presentation_checks) (by decide_by_evaluation) envRows dataRows
+
+/-- **The network service at the tcalc boundary**, with the queries of tcalc: at every sort it declares, in every
+relation environment whose rows are sorted by its signatures and which answers queries asked with data with data, the
+compiled run is its sorted GSLT. -/
+theorem networkService_compiledGSLT (relEnv : RelationEnv)
+    (envRows : ∀ {relation : String} {asked row : List Pattern} {argTypes : List TypeExpr},
+      relationArgTypes? tcalcSignatures relation asked.length = some argTypes →
+      row ∈ relEnv.tuples relation asked → RowSorted networkService FreeTypeContext.empty argTypes row)
+    (dataRows : DataRows relEnv networkService) :
+    ∀ type ∈ declaredSorts networkService, RunsAsSortedGSLT relEnv networkService networkService type [] :=
+  compile_correct_at networkService_canonical (by decide_presentation_checks) (by decide_by_evaluation) envRows
+    dataRows
+
 end Mettapedia.GSLT.Compilation.Uniform.CorpusMachines
 
 #print axioms Mettapedia.GSLT.Compilation.Uniform.CorpusMachines.pythonSemantics_compiledGSLT
@@ -91,3 +121,5 @@ end Mettapedia.GSLT.Compilation.Uniform.CorpusMachines
 #print axioms Mettapedia.GSLT.Compilation.Uniform.CorpusMachines.erlangChannel_compiledGSLT
 #print axioms Mettapedia.GSLT.Compilation.Uniform.CorpusMachines.ocamlIR_compiledGSLT
 #print axioms Mettapedia.GSLT.Compilation.Uniform.CorpusMachines.ocamlMachine_compiledGSLT
+#print axioms Mettapedia.GSLT.Compilation.Uniform.CorpusMachines.tcalcEvents_compiledGSLT
+#print axioms Mettapedia.GSLT.Compilation.Uniform.CorpusMachines.networkService_compiledGSLT

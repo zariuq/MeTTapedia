@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dedukti.PeanoFiber
-import Mettapedia.GSLT.Dedukti.Separation
-import Mettapedia.GSLT.Core.IndexedOperational
+module
+
+public import Mettapedia.GSLT.Dedukti.PeanoFiber
+public import Mettapedia.GSLT.Dedukti.Separation
+public import Mettapedia.GSLT.Core.IndexedOperational
 
 /-!
 # The normal-form fiber of the λΠ-calculus modulo rewriting
@@ -63,6 +65,8 @@ The first boundary is shared with the meet-closed fiber of least sufficient
 bubbles, where disjunction is the obstruction; the second and the third are
 specific to deciding an equation by orienting it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

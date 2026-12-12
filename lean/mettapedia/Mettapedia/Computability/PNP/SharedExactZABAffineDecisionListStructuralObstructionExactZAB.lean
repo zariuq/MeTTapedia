@@ -1,8 +1,10 @@
-import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
-import Mettapedia.Computability.PNP.SharedExactZABAffineDecisionListCharacterization
-import Mettapedia.Computability.PNP.SharedExactZABAffineDecisionListStructuralObstructionRawBitVec
-import Mettapedia.Computability.PNP.SharedExactZABAffineFeatureSharpness
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.BitVecZABCompressionObstruction
+public import Mettapedia.Computability.PNP.SharedExactZABAffineDecisionListCharacterization
+public import Mettapedia.Computability.PNP.SharedExactZABAffineDecisionListStructuralObstructionRawBitVec
+public import Mettapedia.Computability.PNP.SharedExactZABAffineFeatureSharpness
+public import Mathlib.Tactic.NormNum
 
 /-!
 # P vs NP crux: exact-ZAB transport for shared affine decision-list obstruction
@@ -10,6 +12,8 @@ import Mathlib.Tactic.NormNum
 The raw `BitVec` first-active affine-signature obstruction is transported
 through the canonical exact-ZAB visible-data bijection for identity extractors.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

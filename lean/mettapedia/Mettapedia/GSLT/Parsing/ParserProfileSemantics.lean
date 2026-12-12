@@ -1,3 +1,5 @@
+module
+
 /-!
 # Language-neutral ParserPack lexical profiles
 
@@ -9,6 +11,8 @@ distinct constructors; both are restricted to Unicode scalar values.
 The definitions mirror the data consumed by the ParserPack compiler without
 making any particular C structure or parser backend authoritative.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.ParserProfileSemantics
 
@@ -73,7 +77,7 @@ def ParserProfileLayer.ClassEvidence (profile : ParserProfileLayer)
 
 /-! ## Generic calibration and negative controls -/
 
-private def calibrationProfile : ParserProfileLayer := {
+def calibrationProfile : ParserProfileLayer := {
   name := "Calibration"
   startSort := "Start"
   classes := [

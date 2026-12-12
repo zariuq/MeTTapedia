@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Parsing.MeTTaAtomConstruction
-import Mettapedia.GSLT.Parsing.SourceSExprPatternInstantiation
-import Mettapedia.GSLT.Parsing.ParserActionSlotTransport
-import Mettapedia.GSLT.Parsing.ParserActionSubstitution
+module
+
+public import Mettapedia.GSLT.Parsing.MeTTaAtomConstruction
+public import Mettapedia.GSLT.Parsing.SourceSExprPatternInstantiation
+public import Mettapedia.GSLT.Parsing.ParserActionSlotTransport
+public import Mettapedia.GSLT.Parsing.ParserActionSubstitution
 
 /-!
 # Typed MeTTa construction action compilation
@@ -21,6 +23,9 @@ This module establishes its model, codec and compilation correspondence; the
 native implementation connection and its integer representation are separate
 obligations, not consequences of the Lean model alone.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -214,7 +219,7 @@ theorem primitive_cons_rejects_extra (head extra : Atom) (tail : List Atom) :
 value primitives. This is not a second action IR. -/
 abbrev CompiledAction := GrammarConstructorActions.Action Atom Primitive
 
-private def construct (head : String) (arguments : List Atom) : Option Atom :=
+def construct (head : String) (arguments : List Atom) : Option Atom :=
   some (.expression (.symbol head :: arguments))
 
 def execute (slots : List Atom) (action : CompiledAction) : Option Atom :=
@@ -803,7 +808,7 @@ open scoped Mettapedia.OSLF.MeTTaIL.MeTTaSyntaxQuotation
 def authoredSyntax : SExpr :=
   metta_sexpr_file% petta "../../../../../metta/cetta/experiments/gslt2parse_foundation/presentations/compiler/parser_action_bytecode_compiler_v1.metta"
 
-private def app (head : String) (arguments : List SExpr) : SExpr :=
+def app (head : String) (arguments : List SExpr) : SExpr :=
   .list (.atom head :: arguments)
 
 private def primitiveRow : Rewrite :=

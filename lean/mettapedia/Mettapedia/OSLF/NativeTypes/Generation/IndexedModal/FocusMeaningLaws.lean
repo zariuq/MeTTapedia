@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FocusMeaning
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.FocusMeaning
 
 /-! # Variance, fixed ambient captures and specified reducts -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

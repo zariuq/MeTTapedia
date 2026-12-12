@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ProducerReadReuse
+module
+
+public import Mettapedia.Machines.ProducerReadReuse
 
 /-!
 # First-revision capture for recursive producers
@@ -9,6 +11,8 @@ certificate validates exactly the complete read trace. The association list is
 an independent specification of the native hashed representation; hash probes,
 allocation and native correspondence are controlled separately.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

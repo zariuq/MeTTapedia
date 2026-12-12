@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Reindex
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RegionQuerySupport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Reindex
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RegionQuerySupport
 
 /-!
 # Exact query data as an alphabet of the actual region-query step
@@ -11,6 +13,8 @@ effects and admission are inherited. Fixed sightings and staged instructions
 use this explicit profile. No exact set is recovered from an arbitrary
 acceptance predicate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

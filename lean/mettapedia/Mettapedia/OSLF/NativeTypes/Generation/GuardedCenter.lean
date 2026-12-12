@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.ActiveSystem
-import Mettapedia.OSLF.NativeTypes.Generation.ModalCodes
-import Mettapedia.OSLF.NativeTypes.Generation.StructuralCodes
+module
+
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Laws.ActiveSystem
+public import Mettapedia.OSLF.NativeTypes.Generation.ModalCodes
+public import Mettapedia.OSLF.NativeTypes.Generation.StructuralCodes
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

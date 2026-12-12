@@ -1,18 +1,22 @@
-import Mettapedia.Languages.MM0.Kernel.Typing
+module
+
+public import Mettapedia.Languages.MM0.Kernel.Typing
 
 /-! # Saturation, sorts and bound-slot controls for MM0 expression typing -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MM0.Kernel.TypingControls
 
-private def signature : TermSignature
+def signature : TermSignature
   | 0 => some ⟨[.bound 0, .regular 1 {0}], 1, ∅⟩
   | 1 => some ⟨[], 0, ∅⟩
   | 2 => some ⟨[.regular 0 ∅], 1, ∅⟩
   | _ => none
 
-private def context : Context := [.bound 0, .regular 1 {0}, .regular 0 ∅, .bound 1]
+def context : Context := [.bound 0, .regular 1 {0}, .regular 0 ∅, .bound 1]
 
 theorem partial_application_retains_binders :
     Preterm.infer signature context (.app (.term 0) (.var 0)) =

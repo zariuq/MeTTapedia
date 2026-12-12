@@ -1,8 +1,10 @@
-import Mettapedia.Computability.PNP.PNPv13CruxLedgerReadoutCore
-import Mettapedia.Computability.PNP.PNPv13CruxLedgerReadoutAmbiguity
-import Mettapedia.Computability.PNP.PNPv13CruxLedgerBoolReadoutCounterexample
-import Mettapedia.Computability.PNP.PNPv13CruxLedgerBoolProductCore
-import Mettapedia.Computability.PNP.PNPv13CruxLedgerBoolPairProduct
+module
+
+public import Mettapedia.Computability.PNP.PNPv13CruxLedgerReadoutCore
+public import Mettapedia.Computability.PNP.PNPv13CruxLedgerReadoutAmbiguity
+public import Mettapedia.Computability.PNP.PNPv13CruxLedgerBoolReadoutCounterexample
+public import Mettapedia.Computability.PNP.PNPv13CruxLedgerBoolProductCore
+public import Mettapedia.Computability.PNP.PNPv13CruxLedgerBoolPairProduct
 
 /-!
 # PNP v13 evidence-normalization boundary
@@ -15,6 +17,8 @@ residual target-relevant non-neutral atom, and the positive-score variant
 pinpoints the remaining theorem needed if the manuscript tries to ignore
 zero-score residuals.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

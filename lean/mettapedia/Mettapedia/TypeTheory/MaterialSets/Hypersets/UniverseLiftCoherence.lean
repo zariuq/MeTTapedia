@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseLift
-import Mathlib.Logic.Small.Basic
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.UniverseLift
+public import Mathlib.Logic.Small.Basic
 
 /-!
 # Membership recovery and set operations across universe lifting
@@ -13,6 +15,8 @@ preserves power sets and union, as well as the pairs proved in `UniverseLift`.
 These are bounded recovery laws. They do not give a global inverse on the
 larger carrier, whose proper extension was proved in `UniverseLift`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

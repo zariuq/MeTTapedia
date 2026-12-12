@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PreparedWords
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLPreparedRunEncoding
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PreparedWords
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLPreparedRunEncoding
 
 /-!
 # Complete proposed words on actual native preparation packets
@@ -9,6 +11,9 @@ actual admission profile. Invalid raw values remain invalid. The result
 fold itself does not inspect permission. A valid domain gives an existing
 native event path, retaining the complete firing/preparation word.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

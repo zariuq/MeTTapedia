@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.IndexedVectorPredicate
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorEncodedConstructor
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateContexts
+module
+
+public import Mettapedia.Logic.HOL.IndexedVectorPredicate
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorEncodedConstructor
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateContexts
 
 /-!
 # The constructed indexed guard in the original Vec reading
@@ -13,6 +15,9 @@ the earlier computation-only lexical table.
 This does not interpret every universe-valued term or establish a typing
 fundamental theorem for the complete source calculus.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.ProgrammableSpaceEvidenceBatch
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualArgumentCodings
+module
+
+public import Mettapedia.GSLT.Logic.ProgrammableSpaceEvidenceBatch
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualArgumentCodings
 
 /-!
 # Faithful material readings of retained derivation trees
@@ -14,6 +16,9 @@ Both source carriers and graph nodes live at the stated bound `u`. Faithful
 atom and origin dictionaries are explicit data; no graph presentation is
 selected from an existential claim.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

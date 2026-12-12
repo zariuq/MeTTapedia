@@ -1,4 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DefEq
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DefEq
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId
 

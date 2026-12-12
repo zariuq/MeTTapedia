@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeConstructorModel
-import Mettapedia.OSLF.NativeTypes.Generation.NativeModalSignature
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeConstructorModel
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeModalSignature
 
 /-!
 # Constructor and operational families in one native source model
@@ -10,6 +12,9 @@ Comprehension recovers the complete event presheaf, and every operational
 projection is interpreted through the same native carriers as constructors.
 The declaration evaluator's agreement is proved from these constructions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

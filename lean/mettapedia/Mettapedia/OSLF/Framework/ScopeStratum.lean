@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.GeneratedScope
+module
+
+public import Mettapedia.OSLF.Framework.GeneratedScope
 
 /-!
 # Strata and generator length: the gap the construction is for
@@ -27,6 +29,9 @@ That observation is made a theorem here, in three pieces.
 The descent these rest on is already in place: quoting a part of a composition is
 strictly smaller than quoting the whole.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.ScopeStratum
 

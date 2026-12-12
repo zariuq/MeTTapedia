@@ -1,11 +1,15 @@
-import Mettapedia.Languages.HOLLight.TemplateInstantiationMachine
-import Mettapedia.Computability.WordHomomorphismMachine
-import Mettapedia.Computability.BinaryStackArithmetic
-import Mettapedia.Computability.StackMachineRegisters
-import Mettapedia.Languages.HOLLight.InferenceStorageBounds
-import Mettapedia.GSLT.LanguageDef.CertificateDataEncoding
-import Mettapedia.GSLT.LanguageDef.CertificateArgumentFraming
-import Mettapedia.GSLT.LanguageDef.PatternSpanExecution
+module
+
+public import Mettapedia.Languages.HOLLight.TemplateInstantiationMachine
+public import Mettapedia.Computability.WordHomomorphismMachine
+public import Mettapedia.Computability.BinaryStackArithmetic
+public import Mettapedia.Computability.StackMachineRegisters
+public import Mettapedia.Languages.HOLLight.InferenceStorageBounds
+public import Mettapedia.GSLT.LanguageDef.CertificateDataEncoding
+public import Mettapedia.GSLT.LanguageDef.CertificateArgumentFraming
+public import Mettapedia.GSLT.LanguageDef.PatternSpanExecution
+
+@[expose] public section
 
 /-!
 # Executed source argument rendering components
@@ -2089,13 +2093,13 @@ theorem route_depth (state : State) (symbols : List Hooks.Symbol) :
       simp only [route,List.length_cons]
       omega
 
-private theorem init_eq (symbols : List Hooks.Symbol) : initList machine symbols = startConfig symbols := by
+theorem init_eq (symbols : List Hooks.Symbol) : initList machine symbols = startConfig symbols := by
   simp only [initList,machine,startConfig,config,initial,registers]
   congr 1
   funext key
   cases key <;> simp
 
-private theorem halt_eq (word : List Symbol) :
+theorem halt_eq (word : List Symbol) :
     haltList machine word = config none (registers initial) [] [] word [] := by
   simp only [haltList,machine,config]
   congr 1
@@ -2863,7 +2867,7 @@ def forkRun (state : Control) (markers : List Unit) (storage : Storage) :
       convert joined using 1
       all_goals simp only [List.length_cons,List.reverse_cons,List.append_assoc,List.singleton_append]
 
-private def counterStorage (base : Storage) (source : ∀ key, List (BinaryStackArithmetic.MarkerCounting.Cells key)) : Storage :=
+def counterStorage (base : Storage) (source : ∀ key, List (BinaryStackArithmetic.MarkerCounting.Cells key)) : Storage :=
   {base with countMarkers:=source none,bits:=source (some false),bitTemporary:=source (some true)}
 
 def counterConfig (base : Storage) (state : Control) (source : BinaryStackArithmetic.MarkerCounting.Cfg) : Cfg :=
@@ -2898,7 +2902,7 @@ theorem counter_step (base : Storage) (state : Control) (before after : BinarySt
     (fun _ => rfl) (fun _ _ => rfl) (counter_read base) (counter_write base)
     BinaryStackArithmetic.MarkerCounting.program program before after (fun _ _ => rfl) executed
 
-private def arrowStorage (base : Storage) (source : ∀ key, List (WordTemplateMachine.Wrapping.Alphabet (Γ:=Alphabet) key)) : Storage :=
+def arrowStorage (base : Storage) (source : ∀ key, List (WordTemplateMachine.Wrapping.Alphabet (Γ:=Alphabet) key)) : Storage :=
   {base with arrowMarkers:=source .input,arrowClosing:=source .closing,typeScratch:=source .output,typeWord:=source .result}
 
 def arrowConfig (base : Storage) (state : Control)
@@ -3086,7 +3090,7 @@ theorem components_exact (arity : Nat) :
   have cases : digit=0 ∨ digit=1 := by omega
   rcases cases with equal | equal <;> subst digit <;> simp [digitImage]
 
-private theorem counter_config (base : Storage) (state : Control)
+theorem counter_config (base : Storage) (state : Control)
     (phase : Option BinaryStackArithmetic.MarkerCounting.Phase)
     (sourceState : BinaryStackArithmetic.MarkerCounting.Control) (markers : List Unit)
     (bits temporary : List Bool) :
@@ -3094,7 +3098,7 @@ private theorem counter_config (base : Storage) (state : Control)
       config (some (phase.elim (.arrow .read) Phase.count)) {state with counter:=sourceState}
         {base with countMarkers:=markers,bits:=bits,bitTemporary:=temporary} := rfl
 
-private theorem arrow_config (base : Storage) (state : Control) (phase : Option ArrowPhase)
+theorem arrow_config (base : Storage) (state : Control) (phase : Option ArrowPhase)
     (sourceState : WordTemplateMachine.Wrapping.State (Γ:=Alphabet)) (markers closing : List Unit)
     (scratch output : List Alphabet) :
     arrowConfig base state (WordTemplateMachine.Wrapping.config arrowPrefix (encodeData (putTy dataType)) arrowSuffix
@@ -3102,7 +3106,7 @@ private theorem arrow_config (base : Storage) (state : Control) (phase : Option 
       config (some (phase.elim .opening Phase.arrow)) {state with arrow:=sourceState}
         {base with arrowMarkers:=markers,arrowClosing:=closing,typeScratch:=scratch,typeWord:=output} := rfl
 
-private theorem arrow_init (arity : Nat) :
+theorem arrow_init (arity : Nat) :
     initList (WordTemplateMachine.Wrapping.machine arrowPrefix (encodeData (putTy dataType)) arrowSuffix)
       (List.replicate arity ()) =
       WordTemplateMachine.Wrapping.config arrowPrefix (encodeData (putTy dataType)) arrowSuffix
@@ -3111,7 +3115,7 @@ private theorem arrow_init (arity : Nat) :
   congr 1
   funext key; cases key <;> simp
 
-private theorem arrow_halt (word : List Alphabet) :
+theorem arrow_halt (word : List Alphabet) :
     haltList (WordTemplateMachine.Wrapping.machine arrowPrefix (encodeData (putTy dataType)) arrowSuffix) word =
       WordTemplateMachine.Wrapping.config arrowPrefix (encodeData (putTy dataType)) arrowSuffix
         none (false,none) [] [] [] word := by
@@ -3815,7 +3819,7 @@ structure Control where
   present : Bool
   accepted : Bool
 
-private abbrev Registers := (Constructor.Completion.Control) × (Continuation.Control) × (Option Alphabet) × (WordHomomorphismMachine.State (A:=Alphabet) (B:=Continuation.Cell)) × (Unit×Bool) × (Mode) × (Option Routing.Symbol) × (Option Continuation.Cell) × (Bool) × (Bool)
+abbrev Registers := (Constructor.Completion.Control) × (Continuation.Control) × (Option Alphabet) × (WordHomomorphismMachine.State (A:=Alphabet) (B:=Continuation.Cell)) × (Unit×Bool) × (Mode) × (Option Routing.Symbol) × (Option Continuation.Cell) × (Bool) × (Bool)
 
 set_option synthInstance.maxSize 1024 in
 instance : Fintype Control := Fintype.ofEquiv Registers {

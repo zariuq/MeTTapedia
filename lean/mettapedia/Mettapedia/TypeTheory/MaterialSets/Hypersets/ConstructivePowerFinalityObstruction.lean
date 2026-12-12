@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerFamilies
-import Mettapedia.TypeTheory.ContextualWitnessCover
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerFamilies
+public import Mettapedia.TypeTheory.ContextualWitnessCover
 
 /-!
 # The full-future Russell obstruction at the original small bound
@@ -15,6 +17,9 @@ It is constructive and applies at every inhabited site. It rules out an
 originally small full-power fixed point; it does not rule out the wider
 receipt-covered recipients whose predicates have a separate small bound.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

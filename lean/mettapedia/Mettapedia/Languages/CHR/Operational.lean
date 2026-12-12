@@ -1,5 +1,7 @@
-import Mettapedia.Languages.CHR.Syntax
-import Mathlib.Data.List.Perm.Basic
+module
+
+public import Mettapedia.Languages.CHR.Syntax
+public import Mathlib.Data.List.Perm.Basic
 
 /-! Ground CHR's refined operational relation. Constraint occurrences, rule
 occurrences, and propagation keys are distinct data. The relation does not
@@ -8,6 +10,8 @@ continues, and a body may remove an occurrence whose continuation is parked.
 
 Partner selection is nondeterministic within one rule occurrence. A concrete
 executor's partner-selection order is a further realization choice. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

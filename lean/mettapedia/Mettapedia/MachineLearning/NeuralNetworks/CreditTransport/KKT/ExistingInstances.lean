@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.KKT.ForwardComposition
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.KKT.OccurrenceExtensionality
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.ExactReverse
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.KKT.ForwardComposition
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.KKT.OccurrenceExtensionality
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Instances.ExactReverse
 
 /-!
 # Concrete occurrence-aware KKT instances
@@ -9,6 +11,8 @@ This module connects the general occurrence calculus to two executable scalar
 computations: a shared residual diamond with a tied parameter, and an unrolled
 two-step recurrence.  Both examples retain every use occurrence explicitly.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.KKT
 

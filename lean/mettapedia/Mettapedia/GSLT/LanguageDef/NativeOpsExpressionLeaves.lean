@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsTemporaryFrames
-import Mettapedia.GSLT.LanguageDef.NativeOpsSourceComposition
-import Mettapedia.GSLT.LanguageDef.NativeOpsScalarObservation
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsTemporaryFrames
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSourceComposition
+public import Mettapedia.GSLT.LanguageDef.NativeOpsScalarObservation
 
 /-!
 # Actual lowering of pure source leaves
@@ -11,6 +13,8 @@ reads, record zeros and nullable references. Private-result freshness is a
 separate compilation invariant. These leaves preserve the whole runtime
 state and do not suppress an existing context fault.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

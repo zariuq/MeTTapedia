@@ -1,22 +1,30 @@
-import Mettapedia.GSLT.Compilation.Uniform.CollectionMatching
-import Mettapedia.GSLT.Compilation.Uniform.ScopeClauses
-import Mettapedia.GSLT.Compilation.Uniform.DataClauses
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.CollectionMatching
+public import Mettapedia.GSLT.Compilation.Uniform.ScopeClauses
+public import Mettapedia.GSLT.Compilation.Uniform.DataClauses
 
 /-!
-# Instantiating a pattern scope-correctly, as clauses
+# Instantiating a pattern by the capture convention, as clauses
 
-The source instantiates a pattern at a depth (`Match.applyBindingsScoped`): a matched value is lifted from the depth
-where the sites captured it to the depth where the pattern uses it, a bag's or a vector's rest is spliced in lifted
-the same way, and an explicit substitution is evaluated. The instantiation lowering (`buildRow`) gives the row pattern
-of the instance with its goals: unwrap a rest, lift a value, instantiate a substitution. Its row is the instance's row
-whenever its goals hold (`buildRow_sound`), and then every bag or set rest it splices is bound to a closed collection of
-the rest's kind (`buildRow_closes`); its goals hold at every instance that binds them so (`buildRow_complete`).
+The source instantiates a pattern at a depth by the capture convention (`ReferenceStep.applyBindingsMoved?`): a matched
+value is moved from the depth where the sites captured it to the depth where the pattern uses it, lifted past the
+binders it is moved under or lowered past the binders it leaves, and there is no instance when it would leave a binder
+it uses; a bag's or a vector's rest is spliced in moved the same way, and an explicit substitution is evaluated. When
+every use is at least as deep as its capture this is the scope-correct applier (`Match.applyBindingsScoped`). The
+instantiation lowering (`buildRow`) gives the row pattern of the instance with its goals: unwrap a rest, move a value
+(`moved`), instantiate a substitution. Its goals hold only where there is an instance, and then its row is the
+instance's row (`buildRow_sound`), and every bag or set rest it splices is bound to a closed collection of the rest's
+kind (`buildRow_closes`); its goals hold at every instance that binds them so (`buildRow_complete`).
 
 An instance is read back by the converses of its goals, the last goal's first (`buildConverses`): lowering for a lift,
-wrapping for an unwrap, and for a substitution, its value chosen as a datum over the supply and the instance abstracted
-over it (`buildConverse_instantiate`). The values so chosen are exactly the values the instance substitutes
+lifting for a lowering, wrapping for an unwrap, and for a substitution, its value chosen as a datum over the supply and
+the instance abstracted over it (`buildConverse_instantiate`). The values so chosen are exactly the values the instance substitutes
 (`substValues`, `buildRow_substituted`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -24,7 +32,9 @@ namespace Mettapedia.GSLT.Compilation.Uniform.Instantiation
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match
-open Mettapedia.OSLF.MeTTaIL.Substitution (liftBVars liftBVars_zero instantiateBVar instantiateBVarAt)
+open Mettapedia.OSLF.MeTTaIL.Substitution (liftBVars liftBVars_zero instantiateBVar instantiateBVarAt lowerBVars?
+  lowerBVarsList?)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (applyBindingsMoved? applyBindingsMovedList? restSpliceMoved? moveBVars)
 open Mettapedia.OSLF.MeTTaIL.PatternCode (collectionCode)
 open Mettapedia.OSLF.Framework.PredFiniteSufficient (lookupOrFvar)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
@@ -48,39 +58,52 @@ open PatternRows (encode_closed_inv)
 
 /-! ## The instance of a name and of a rest -/
 
-/-- How far a name's value is lifted where a pattern uses it at a depth: beyond the depth where the sites capture
-it. -/
-def shiftOf (sites : Pattern) (name : String) (depth : ℕ) : ℕ :=
+/-- **How a name's value moves** where a pattern uses it at a depth: the relation that moves it, and by how many
+binders. A value used at least as deep as its capture is lifted past the binders beyond it (`liftRelation`, or
+`liftListRelation` for a list of values); a value used shallower is lowered past the binders it leaves
+(`lowerRelation`, `lowerListRelation`). A name with no capture site stays: a lift by none. -/
+def moveOf (list : Bool) (sites : Pattern) (name : String) (depth : ℕ) : ℕ × ℕ :=
   match captureDepth name 0 sites with
-  | some captured => depth - captured
-  | none => 0
+  | some captured =>
+      if captured ≤ depth then (if list then liftListRelation else liftRelation, depth - captured)
+      else (if list then lowerListRelation else lowerRelation, captured - depth)
+  | none => (if list then liftListRelation else liftRelation, 0)
 
-theorem applyBindingsScoped_fvar (sites : Pattern) (witness : Bindings) (depth : ℕ) (name : String) :
-    applyBindingsScoped sites witness depth (.fvar name) =
-      liftBVars 0 (shiftOf sites name depth) (lookupOrFvar witness name) := by
-  simp only [applyBindingsScoped, shiftOf, lookupOrFvar, applyBindings]
+/-- **A value moved where a pattern uses it at a depth**: from the depth where the sites capture its name
+(`ReferenceStep.moveBVars`); none when it would leave a binder it uses. A name with no capture site keeps its value. -/
+def moveValue (sites : Pattern) (name : String) (depth : ℕ) (value : Pattern) : Option Pattern :=
+  match captureDepth name 0 sites with
+  | some captured => moveBVars captured depth value
+  | none => some value
+
+/-- The values of a rest moved together, from the depth where the sites capture the rest's name. -/
+def moveValues (sites : Pattern) (name : String) (depth : ℕ) (values : List Pattern) : Option (List Pattern) :=
+  match captureDepth name 0 sites with
+  | some captured => values.mapM (moveBVars captured depth)
+  | none => some values
+
+theorem applyBindingsMoved?_fvar (sites : Pattern) (witness : Bindings) (depth : ℕ) (name : String) :
+    applyBindingsMoved? sites witness depth (.fvar name) = moveValue sites name depth (lookupOrFvar witness name) := by
+  simp only [applyBindingsMoved?, moveValue, lookupOrFvar, applyBindings]
   cases witness.find? (·.1 == name) with
-  | none => simp [liftBVars]
+  | none =>
+      cases captureDepth name 0 sites with
+      | none => rfl
+      | some captured =>
+          simp only [moveBVars]
+          split <;> simp [liftBVars, lowerBVars?]
   | some entry =>
       obtain ⟨_, value⟩ := entry
-      cases captureDepth name 0 sites with
-      | none => simp [liftBVars_zero]
-      | some captured => rfl
+      rfl
 
-theorem restSplice_bound {sites : Pattern} {witness : Bindings} {depth : ℕ} {kind : CollType} {rest : String}
+theorem restSpliceMoved?_bound {sites : Pattern} {witness : Bindings} {depth : ℕ} {kind : CollType} {rest : String}
     {tail : List Pattern} (bound : witness.find? (·.1 == rest) = some (rest, .collection kind tail none)) :
-    restSplice sites witness depth kind (some rest) = (tail.map (liftBVars 0 (shiftOf sites rest depth)), none) := by
-  simp only [restSplice, bound, beq_self_eq_true, ↓reduceIte, shiftOf]
-  cases captureDepth rest 0 sites with
-  | none => simp [map_liftBVars_zero]
-  | some captured => rfl
+    restSpliceMoved? sites witness depth kind (some rest) = (moveValues sites rest depth tail).map (·, none) := by
+  simp only [restSpliceMoved?, bound, beq_self_eq_true, ↓reduceIte, moveValues]
+  cases captureDepth rest 0 sites <;> rfl
 
-theorem applyBindingsScoped_collection (sites : Pattern) (witness : Bindings) (depth : ℕ) (kind : CollType)
-    (elements : List Pattern) (rest : Option String) :
-    applyBindingsScoped sites witness depth (.collection kind elements rest) =
-      .collection kind (elements.map (applyBindingsScoped sites witness depth) ++
-        (restSplice sites witness depth kind rest).1) (restSplice sites witness depth kind rest).2 := by
-  simp [applyBindingsScoped]
+theorem restSpliceMoved?_none (witness : Bindings) (depth : ℕ) (kind : CollType) {sites : Pattern} :
+    restSpliceMoved? sites witness depth kind none = some ([], none) := rfl
 
 /-! ## A lifted value -/
 
@@ -182,6 +205,148 @@ theorem lifted_moded (relation shift source fresh : ℕ) {bound : List ℕ} (sou
 
 end Lifted
 
+/-- **A name's value moved into a fresh unknown**: by the goal of `moveOf`, or as the value's own unknown when it
+stays. -/
+abbrev moved (list : Bool) (sites : Pattern) (name : String) (depth source fresh : ℕ) : Tm × List Goal :=
+  lifted (moveOf list sites name depth).1 (moveOf list sites name depth).2 source fresh
+
+section Moved
+
+variable {R : Relations} {program : List Clause}
+
+/-- **A moved value whose goal holds is the moved value.** -/
+theorem moved_sound (lowers : LowerProgram program) {sites : Pattern} {name : String} {depth source fresh : ℕ}
+    {θ : ℕ → Expr} {value : Pattern} (valued : θ source = encode value)
+    (goals : ∀ g ∈ (moved false sites name depth source fresh).2, goalHolds R (Derives R program) θ g) :
+    ∃ q, moveValue sites name depth value = some q ∧ inst θ (moved false sites name depth source fresh).1 = encode q := by
+  simp only [moved, moveOf, moveValue] at goals ⊢
+  cases captured : captureDepth name 0 sites with
+  | none =>
+      simp only [captured, Bool.false_eq_true, ↓reduceIte] at goals ⊢
+      exact ⟨value, rfl, by simpa [liftBVars_zero] using lifted_sound lowers.scope valued goals⟩
+  | some c =>
+      simp only [captured, Bool.false_eq_true, ↓reduceIte] at goals ⊢
+      by_cases le : c ≤ depth
+      · simp only [le, ↓reduceIte] at goals ⊢
+        exact ⟨_, by simp [moveBVars, le], lifted_sound lowers.scope valued goals⟩
+      · simp only [le, ↓reduceIte] at goals ⊢
+        have away : c - depth ≠ 0 := by omega
+        simp only [lifted, away, ↓reduceIte, List.mem_singleton, forall_eq] at goals ⊢
+        simp only [goalHolds, triple, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
+          RootRewritesOnTheStep.inst_numeralTerm, DemandTransformation.inst_unknown, valued] at goals
+        obtain ⟨q, lowered, isQ⟩ := (ScopeClauses.lower_iff lowers 0 (c - depth) value).mp goals
+        exact ⟨q, by simp [moveBVars, le, lowered], by simpa using isQ⟩
+
+/-- **A moved list whose goal holds is the moved list.** -/
+theorem movedList_sound (lowers : LowerProgram program) {sites : Pattern} {name : String} {depth source fresh : ℕ}
+    {θ : ℕ → Expr} {values : List Pattern} (valued : θ source = encodeList values)
+    (goals : ∀ g ∈ (moved true sites name depth source fresh).2, goalHolds R (Derives R program) θ g) :
+    ∃ qs, moveValues sites name depth values = some qs ∧
+      inst θ (moved true sites name depth source fresh).1 = encodeList qs := by
+  simp only [moved, moveOf, moveValues] at goals ⊢
+  cases captured : captureDepth name 0 sites with
+  | none =>
+      simp only [captured, ↓reduceIte] at goals ⊢
+      exact ⟨values, rfl, by simpa [map_liftBVars_zero] using liftedList_sound lowers.scope valued goals⟩
+  | some c =>
+      simp only [captured, ↓reduceIte] at goals ⊢
+      by_cases le : c ≤ depth
+      · simp only [le, ↓reduceIte] at goals ⊢
+        refine ⟨_, ?_, liftedList_sound lowers.scope valued goals⟩
+        clear goals valued
+        induction values with
+        | nil => rfl
+        | cons v vs ih => simp [List.mapM_cons, ih, moveBVars, le]
+      · simp only [le, ↓reduceIte] at goals ⊢
+        have away : c - depth ≠ 0 := by omega
+        simp only [lifted, away, ↓reduceIte, List.mem_singleton, forall_eq] at goals ⊢
+        simp only [goalHolds, triple, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
+          RootRewritesOnTheStep.inst_numeralTerm, DemandTransformation.inst_unknown, valued] at goals
+        obtain ⟨qs, lowered, isQs⟩ := (ScopeClauses.lowerList_iff lowers 0 (c - depth) values).mp goals
+        refine ⟨qs, ?_, by simpa using isQs⟩
+        have pointwise : values.mapM (moveBVars c depth) = values.mapM (lowerBVars? 0 (c - depth)) := by
+          congr 1
+          funext v
+          simp [moveBVars, le]
+        rw [pointwise, lowered]
+
+/-- **A value that moves is reached**: its goal holds where the fresh unknown holds the moved value. -/
+theorem moved_complete (lowers : LowerProgram program) {sites : Pattern} {name : String} {depth source fresh : ℕ}
+    {θ : ℕ → Expr} {value q : Pattern} (valued : θ source = encode value) (distinct : source ≠ fresh)
+    (movedTo : moveValue sites name depth value = some q) :
+    let θ' := Function.update θ fresh (encode q)
+    inst θ' (moved false sites name depth source fresh).1 = encode q ∧
+      ∀ g ∈ (moved false sites name depth source fresh).2, goalHolds R (Derives R program) θ' g := by
+  intro θ'
+  have sourceKept : θ' source = encode value := by simp [θ', Function.update_of_ne distinct, valued]
+  simp only [moved, moveOf, moveValue] at movedTo ⊢
+  cases captured : captureDepth name 0 sites with
+  | none =>
+      simp only [captured, Option.some.injEq] at movedTo
+      subst movedTo
+      simp only [↓reduceIte, lifted]
+      exact ⟨by simp [sourceKept], fun _ inside => absurd inside List.not_mem_nil⟩
+  | some c =>
+      simp only [captured] at movedTo
+      simp only [Bool.false_eq_true, ↓reduceIte]
+      by_cases le : c ≤ depth
+      · simp only [moveBVars, le, ↓reduceIte, Option.some.injEq] at movedTo
+        subst movedTo
+        simp only [le, ↓reduceIte]
+        exact lifted_complete lowers.scope valued distinct
+      · simp only [moveBVars, le, ↓reduceIte] at movedTo
+        simp only [le, ↓reduceIte]
+        have away : c - depth ≠ 0 := by omega
+        simp only [lifted, away, ↓reduceIte, List.mem_singleton, forall_eq]
+        refine ⟨by simp [θ'], ?_⟩
+        simp only [goalHolds, triple, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
+          RootRewritesOnTheStep.inst_numeralTerm, DemandTransformation.inst_unknown, sourceKept]
+        exact (ScopeClauses.lower_iff lowers 0 (c - depth) value).mpr ⟨q, movedTo, by simp [θ']⟩
+
+/-- **A list that moves is reached**: its goal holds where the fresh unknown holds the moved list. -/
+theorem movedList_complete (lowers : LowerProgram program) {sites : Pattern} {name : String} {depth source fresh : ℕ}
+    {θ : ℕ → Expr} {values qs : List Pattern} (valued : θ source = encodeList values) (distinct : source ≠ fresh)
+    (movedTo : moveValues sites name depth values = some qs) :
+    let θ' := Function.update θ fresh (encodeList qs)
+    inst θ' (moved true sites name depth source fresh).1 = encodeList qs ∧
+      ∀ g ∈ (moved true sites name depth source fresh).2, goalHolds R (Derives R program) θ' g := by
+  intro θ'
+  have sourceKept : θ' source = encodeList values := by simp [θ', Function.update_of_ne distinct, valued]
+  simp only [moved, moveOf, moveValues] at movedTo ⊢
+  cases captured : captureDepth name 0 sites with
+  | none =>
+      simp only [captured, Option.some.injEq] at movedTo
+      subst movedTo
+      simp only [↓reduceIte, lifted]
+      exact ⟨by simp [sourceKept], fun _ inside => absurd inside List.not_mem_nil⟩
+  | some c =>
+      simp only [captured] at movedTo
+      simp only [↓reduceIte]
+      by_cases le : c ≤ depth
+      · have lifted' : values.mapM (moveBVars c depth) = some (values.map (liftBVars 0 (depth - c))) := by
+          clear movedTo sourceKept valued
+          induction values with
+          | nil => rfl
+          | cons v vs ih => simp [List.mapM_cons, ih, moveBVars, le]
+        rw [lifted', Option.some.injEq] at movedTo
+        subst movedTo
+        simp only [le, ↓reduceIte]
+        exact liftedList_complete lowers.scope valued distinct
+      · have pointwise : values.mapM (moveBVars c depth) = values.mapM (lowerBVars? 0 (c - depth)) := by
+          congr 1
+          funext v
+          simp [moveBVars, le]
+        rw [pointwise] at movedTo
+        simp only [le, ↓reduceIte]
+        have away : c - depth ≠ 0 := by omega
+        simp only [lifted, away, ↓reduceIte, List.mem_singleton, forall_eq]
+        refine ⟨by simp [θ'], ?_⟩
+        simp only [goalHolds, triple, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
+          RootRewritesOnTheStep.inst_numeralTerm, DemandTransformation.inst_unknown, sourceKept]
+        exact (ScopeClauses.lowerList_iff lowers 0 (c - depth) values).mpr ⟨qs, movedTo, by simp [θ']⟩
+
+end Moved
+
 /-! ## The instantiation lowering -/
 
 theorem unknowns_toTerm : ∀ e : Expr, unknowns (toTerm e) = []
@@ -199,8 +364,7 @@ mutual
   list; every other rest holds its value, which a goal unwraps into its list. -/
   def buildRow (rests avoid : List String) (sites : Pattern) : ℕ → ℕ → Pattern → Option (Tm × List Goal × ℕ)
     | depth, next, .fvar name =>
-        let found := lifted (if name ∈ rests then liftListRelation else liftRelation) (shiftOf sites name depth)
-          (labelCode name) (listUnknown avoid next)
+        let found := moved (decide (name ∈ rests)) sites name depth (labelCode name) (listUnknown avoid next)
         some (if name ∈ rests then vectorTerm found.1 else found.1, found.2, next + 1)
     | _, next, .bvar index => some (appTerm (symTerm 0) (numeralTerm index), [], next)
     | depth, next, .apply label arguments => (buildRows rests avoid sites depth next arguments (symTerm 0)).map
@@ -221,27 +385,27 @@ mutual
     | depth, next, .collection .vec elements (some rest) =>
         if rest ∈ rests then
           (buildRows rests avoid sites depth (next + 1) elements
-            (lifted liftListRelation (shiftOf sites rest depth) (labelCode rest) (listUnknown avoid next)).1).map
+            (moved true sites rest depth (labelCode rest) (listUnknown avoid next)).1).map
             fun found => (vectorTerm found.1,
-              (lifted liftListRelation (shiftOf sites rest depth) (labelCode rest) (listUnknown avoid next)).2 ++
+              (moved true sites rest depth (labelCode rest) (listUnknown avoid next)).2 ++
                 found.2.1, found.2.2)
         else
-          (buildRows rests avoid sites depth (next + 2) elements (lifted liftListRelation (shiftOf sites rest depth)
+          (buildRows rests avoid sites depth (next + 2) elements (moved true sites rest depth
             (listUnknown avoid next) (listUnknown avoid (next + 1))).1).map fun found =>
             (collectionTerm .vec found.1, .ask unwrapRelation (.var (labelCode rest))
               (appTerm (symTerm (collectionCode .vec)) (.var (listUnknown avoid next))) ::
-                (lifted liftListRelation (shiftOf sites rest depth) (listUnknown avoid next)
+                (moved true sites rest depth (listUnknown avoid next)
                   (listUnknown avoid (next + 1))).2 ++ found.2.1, found.2.2)
     | depth, next, .collection .hashBag elements none =>
         (buildRows rests avoid sites depth next elements (symTerm 0)).map fun found =>
           (collectionTerm .hashBag found.1, found.2.1, found.2.2)
     | depth, next, .collection .hashBag elements (some rest) =>
         if rest ∉ rests then
-          (buildRows rests avoid sites depth (next + 2) elements (lifted liftListRelation (shiftOf sites rest depth)
+          (buildRows rests avoid sites depth (next + 2) elements (moved true sites rest depth
             (listUnknown avoid next) (listUnknown avoid (next + 1))).1).map fun found =>
             (collectionTerm .hashBag found.1, .ask unwrapRelation (.var (labelCode rest))
               (appTerm (symTerm (collectionCode .hashBag)) (.var (listUnknown avoid next))) ::
-                (lifted liftListRelation (shiftOf sites rest depth) (listUnknown avoid next)
+                (moved true sites rest depth (listUnknown avoid next)
                   (listUnknown avoid (next + 1))).2 ++ found.2.1, found.2.2)
         else none
     | depth, next, .collection .hashSet elements none =>
@@ -249,11 +413,11 @@ mutual
           (collectionTerm .hashSet found.1, found.2.1, found.2.2)
     | depth, next, .collection .hashSet elements (some rest) =>
         if rest ∉ rests then
-          (buildRows rests avoid sites depth (next + 2) elements (lifted liftListRelation (shiftOf sites rest depth)
+          (buildRows rests avoid sites depth (next + 2) elements (moved true sites rest depth
             (listUnknown avoid next) (listUnknown avoid (next + 1))).1).map fun found =>
             (collectionTerm .hashSet found.1, .ask unwrapRelation (.var (labelCode rest))
               (appTerm (symTerm (collectionCode .hashSet)) (.var (listUnknown avoid next))) ::
-                (lifted liftListRelation (shiftOf sites rest depth) (listUnknown avoid next)
+                (moved true sites rest depth (listUnknown avoid next)
                   (listUnknown avoid (next + 1))).2 ++ found.2.1, found.2.2)
         else none
 
@@ -268,87 +432,122 @@ end
 
 /-! ## The row of an instance -/
 
-/-- **The clauses an instantiation's goals ask**: unwrapping, lifting and instantiating. -/
+/-- **The clauses an instantiation's goals ask**: unwrapping, moving and instantiating. -/
 structure BuildClauses (program : List Clause) : Prop where
-  scope : ScopeProgram program
+  lowers : LowerProgram program
   unwraps : ∀ c ∈ unwrapClauses, c ∈ program
   onlyUnwraps : ∀ c ∈ program, c.relation = unwrapRelation → c ∈ unwrapClauses
+
+/-- The clauses of scopes, beside the clauses of lowering. -/
+theorem BuildClauses.scope {program : List Clause} (build : BuildClauses program) : ScopeProgram program :=
+  build.lowers.scope
+
+/-- Lowering a list is lowering each of its patterns. -/
+theorem lowerBVarsList?_eq_mapM (cutoff shift : ℕ) :
+    ∀ ps : List Pattern, lowerBVarsList? cutoff shift ps = ps.mapM (lowerBVars? cutoff shift)
+  | [] => rfl
+  | p :: ps => by
+      simp only [lowerBVarsList?, List.mapM_cons, lowerBVarsList?_eq_mapM cutoff shift ps]
+      cases lowerBVars? cutoff shift p with
+      | none => rfl
+      | some q => cases ps.mapM (lowerBVars? cutoff shift) <;> rfl
+
+/-- **A vector of values moves as its elements do.** -/
+theorem moveValue_vector (sites : Pattern) (name : String) (depth : ℕ) (tail : List Pattern) :
+    moveValue sites name depth (.collection .vec tail none) =
+      (moveValues sites name depth tail).map (.collection .vec · none) := by
+  simp only [moveValues, moveValue]
+  cases captureDepth name 0 sites with
+  | none => rfl
+  | some c =>
+      dsimp only
+      by_cases le : c ≤ depth
+      · have lifts : tail.mapM (moveBVars c depth) = some (tail.map (liftBVars 0 (depth - c))) := by
+          induction tail with
+          | nil => rfl
+          | cons v vs ih => simp [List.mapM_cons, ih, moveBVars, le]
+        rw [lifts]
+        simp [moveBVars, le, liftBVars, Mettapedia.OSLF.MeTTaIL.Substitution.liftBVarsList_eq_map]
+      · have pointwise : tail.mapM (moveBVars c depth) = tail.mapM (lowerBVars? 0 (c - depth)) := by
+          congr 1
+          funext v
+          simp [moveBVars, le]
+        rw [pointwise]
+        simp only [moveBVars, le, ↓reduceIte, lowerBVars?, lowerBVarsList?_eq_mapM]
 
 section BuildSound
 
 variable {R : Relations} {program : List Clause} {rests avoid : List String} {sites : Pattern}
 
-theorem restSplice_none (witness : Bindings) (depth : ℕ) (kind : CollType) :
-    restSplice sites witness depth kind none = ([], none) := rfl
-
 mutual
-  /-- **An instantiation whose goals hold is the instance's row.** -/
+  /-- **An instantiation whose goals hold is an instance's row**: there is an instance, and its row is the row. -/
   theorem buildRow_sound (build : BuildClauses program) : ∀ (p : Pattern) {depth next next' : ℕ} {t : Tm}
       {goals : List Goal}, buildRow rests avoid sites depth next p = some (t, goals, next') →
       ∀ {θ : ℕ → Expr} {witness : Bindings}, (∀ name ∈ names p, Holds rests θ witness name) →
       (∀ g ∈ goals, goalHolds R (Derives R program) θ g) →
-      inst θ t = encode (applyBindingsScoped sites witness depth p)
+      ∃ q, applyBindingsMoved? sites witness depth p = some q ∧ inst θ t = encode q
     | .fvar name, depth, next, _, _, _, lowered, θ, witness, holds, goals => by
         simp only [buildRow, Option.some.injEq, Prod.mk.injEq] at lowered
         obtain ⟨rfl, rfl, rfl⟩ := lowered
         have held := holds name (by simp [names])
-        rw [applyBindingsScoped_fvar]
+        rw [applyBindingsMoved?_fvar]
         unfold Holds at held
         split at held
         · rename_i inRests
           obtain ⟨tail, value, listed⟩ := held
-          simp only [ite_eq_left inRests] at goals ⊢
-          rw [OrderedRows.inst_vectorTerm (liftedList_sound build.scope listed goals), value]
-          simp [liftBVars]
+          simp only [inRests, decide_true, ↓reduceIte] at goals ⊢
+          obtain ⟨moved', movedTo, rowIs⟩ := movedList_sound build.lowers listed goals
+          exact ⟨.collection .vec moved' none, by rw [value, moveValue_vector, movedTo]; rfl,
+            OrderedRows.inst_vectorTerm rowIs⟩
         · rename_i outside
-          simp only [ite_eq_right outside] at goals ⊢
-          exact lifted_sound build.scope held goals
-    | .bvar _, _, _, _, _, _, lowered, θ, _, _, _ => by
+          simp only [outside, decide_false, ↓reduceIte] at goals ⊢
+          exact moved_sound build.lowers held goals
+    | .bvar index, _, _, _, _, _, lowered, θ, _, _, _ => by
         simp only [buildRow, Option.some.injEq, Prod.mk.injEq] at lowered
         obtain ⟨rfl, rfl, rfl⟩ := lowered
-        simp [applyBindingsScoped, encode]
+        exact ⟨.bvar index, rfl, by simp [encode]⟩
     | .apply label arguments, depth, _, _, _, _, lowered, θ, witness, holds, goals => by
         simp only [buildRow, Option.map_eq_some_iff, Prod.mk.injEq] at lowered
         obtain ⟨⟨list, argumentGoals, last⟩, found, rfl, rfl, rfl⟩ := lowered
-        have listed := buildRows_sound build arguments found
+        obtain ⟨qs, movedTo, listed⟩ := buildRows_sound build arguments found
           (fun name inside => holds name (by simpa [names] using inside)) goals (tail := []) (by simp [encodeList])
         rw [List.append_nil] at listed
-        simp [applyBindingsScoped, encode, listed]
+        exact ⟨.apply label qs, by simp [applyBindingsMoved?, movedTo], by simp [encode, listed]⟩
     | .lambda binder body, depth, _, _, _, _, lowered, θ, witness, holds, goals => by
         simp only [buildRow, Option.map_eq_some_iff, Prod.mk.injEq] at lowered
         obtain ⟨⟨bodyRow, bodyGoals, last⟩, found, rfl, rfl, rfl⟩ := lowered
-        have bodyIs := buildRow_sound build body found
+        obtain ⟨b, movedTo, bodyIs⟩ := buildRow_sound build body found
           (fun name inside => holds name (by simpa [names] using inside)) goals
-        simp [applyBindingsScoped, encode, inst_toTerm, bodyIs]
+        exact ⟨.lambda binder b, by simp [applyBindingsMoved?, movedTo], by simp [encode, inst_toTerm, bodyIs]⟩
     | .multiLambda arity binders body, depth, _, _, _, _, lowered, θ, witness, holds, goals => by
         simp only [buildRow, Option.map_eq_some_iff, Prod.mk.injEq] at lowered
         obtain ⟨⟨bodyRow, bodyGoals, last⟩, found, rfl, rfl, rfl⟩ := lowered
-        have bodyIs := buildRow_sound build body found
+        obtain ⟨b, movedTo, bodyIs⟩ := buildRow_sound build body found
           (fun name inside => holds name (by simpa [names] using inside)) goals
-        simp [applyBindingsScoped, encode, inst_toTerm, bodyIs]
+        exact ⟨.multiLambda arity binders b, by simp [applyBindingsMoved?, movedTo], by simp [encode, inst_toTerm, bodyIs]⟩
     | .subst body value, depth, _, _, _, _, lowered, θ, witness, holds, goals => by
         simp only [buildRow, Option.bind_eq_some_iff, Option.map_eq_some_iff, Prod.mk.injEq] at lowered
         obtain ⟨⟨bodyRow, bodyGoals, middle⟩, bodyFound, ⟨valueRow, valueGoals, last⟩, valueFound, rfl, rfl, rfl⟩ :=
           lowered
-        have bodyIs := buildRow_sound build body bodyFound
+        obtain ⟨b, bodyMoved, bodyIs⟩ := buildRow_sound build body bodyFound
           (fun name inside => holds name (by simp [names, inside]))
           (fun g inside => goals g (List.mem_append_left _ (List.mem_append_left _ inside)))
-        have valueIs := buildRow_sound build value valueFound
+        obtain ⟨v, valueMoved, valueIs⟩ := buildRow_sound build value valueFound
           (fun name inside => holds name (by simp [names, inside]))
           (fun g inside => goals g (List.mem_append_left _ (List.mem_append_right _ inside)))
         have asked := goals _ (List.mem_append_right _ List.mem_cons_self)
         simp only [goalHolds, triple, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
           DemandTransformation.inst_unknown, bodyIs, valueIs] at asked
+        refine ⟨instantiateBVar v b, by simp [applyBindingsMoved?, valueMoved, bodyMoved], ?_⟩
         rw [DemandTransformation.inst_unknown, (instantiate_iff build.scope 0 _ _).mp asked]
-        simp [applyBindingsScoped, instantiateBVar]
+        simp [instantiateBVar]
     | .collection .vec elements none, depth, _, _, _, _, lowered, θ, witness, holds, goals => by
         simp only [buildRow, Option.map_eq_some_iff, Prod.mk.injEq] at lowered
         obtain ⟨⟨list, elementGoals, last⟩, found, rfl, rfl, rfl⟩ := lowered
-        have listed := buildRows_sound build elements found
+        obtain ⟨qs, movedTo, listed⟩ := buildRows_sound build elements found
           (fun name inside => holds name (by simpa [names] using inside)) goals (tail := []) (by simp [encodeList])
         rw [List.append_nil] at listed
-        rw [OrderedRows.inst_vectorTerm listed, applyBindingsScoped_collection, restSplice_none]
-        simp
+        exact ⟨.collection .vec qs none, by simp [applyBindingsMoved?, movedTo, restSpliceMoved?_none], OrderedRows.inst_vectorTerm listed⟩
     | .collection .vec elements (some restName), depth, next, _, _, _, lowered, θ, witness, holds, goals => by
         simp only [buildRow] at lowered
         split at lowered
@@ -358,13 +557,14 @@ mutual
           have restHolds := holds restName (by simp [names])
           simp only [Holds, ite_eq_left inRests] at restHolds
           obtain ⟨tail, restValue, restListed⟩ := restHolds
-          have closeIs := liftedList_sound build.scope restListed
+          obtain ⟨moved', restMoved, closeIs⟩ := movedList_sound build.lowers restListed
             (fun g inside => goals g (List.mem_append_left _ inside))
-          have listed := buildRows_sound build elements found
+          obtain ⟨qs, elementsMoved, listed⟩ := buildRows_sound build elements found
             (fun name inside => holds name (by simp [names, inside]))
             (fun g inside => goals g (List.mem_append_right _ inside)) closeIs
-          rw [OrderedRows.inst_vectorTerm listed, applyBindingsScoped_collection,
-            restSplice_bound (find_of_lookup_collection restValue)]
+          refine ⟨.collection .vec (qs ++ moved') none, ?_, OrderedRows.inst_vectorTerm listed⟩
+          simp [applyBindingsMoved?, elementsMoved, restSpliceMoved?_bound (find_of_lookup_collection restValue),
+            restMoved]
         · rename_i notRest
           simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered
           obtain ⟨⟨list, elementGoals, last⟩, found, rfl, rfl, rfl⟩ := lowered
@@ -375,21 +575,22 @@ mutual
           have restHolds := holds restName (by simp [names])
           simp only [Holds, ite_eq_right notRest] at restHolds
           obtain ⟨items, restValue, listIs⟩ := encode_closed_inv (restHolds.symm.trans restRow).symm
-          have closeIs := liftedList_sound build.scope listIs
+          obtain ⟨moved', restMoved, closeIs⟩ := movedList_sound build.lowers listIs
             (fun g inside => goals g (List.mem_cons_of_mem _ (List.mem_append_left _ inside)))
-          have listed := buildRows_sound build elements found
+          obtain ⟨qs, elementsMoved, listed⟩ := buildRows_sound build elements found
             (fun name inside => holds name (by simp [names, inside]))
             (fun g inside => goals g (List.mem_cons_of_mem _ (List.mem_append_right _ inside))) closeIs
-          rw [inst_collectionTerm, listed, applyBindingsScoped_collection,
-            restSplice_bound (find_of_lookup_collection restValue), encode_collection]
+          refine ⟨.collection .vec (qs ++ moved') none, ?_, by rw [inst_collectionTerm, listed, encode_collection]⟩
+          simp [applyBindingsMoved?, elementsMoved, restSpliceMoved?_bound (find_of_lookup_collection restValue),
+            restMoved]
     | .collection .hashBag elements none, depth, _, _, _, _, lowered, θ, witness, holds, goals => by
         simp only [buildRow, Option.map_eq_some_iff, Prod.mk.injEq] at lowered
         obtain ⟨⟨list, elementGoals, last⟩, found, rfl, rfl, rfl⟩ := lowered
-        have listed := buildRows_sound build elements found
+        obtain ⟨qs, movedTo, listed⟩ := buildRows_sound build elements found
           (fun name inside => holds name (by simpa [names] using inside)) goals (tail := []) (by simp [encodeList])
         rw [List.append_nil] at listed
-        rw [inst_collectionTerm, listed, applyBindingsScoped_collection, restSplice_none, encode_collection]
-        simp
+        exact ⟨.collection .hashBag qs none, by simp [applyBindingsMoved?, movedTo, restSpliceMoved?_none],
+          by rw [inst_collectionTerm, listed, encode_collection]⟩
     | .collection .hashBag elements (some restName), depth, next, _, _, _, lowered, θ, witness, holds, goals => by
         simp only [buildRow] at lowered
         split at lowered
@@ -403,22 +604,23 @@ mutual
           have restHolds := holds restName (by simp [names])
           simp only [Holds, ite_eq_right notRest] at restHolds
           obtain ⟨items, restValue, listIs⟩ := encode_closed_inv (restHolds.symm.trans restRow).symm
-          have closeIs := liftedList_sound build.scope listIs
+          obtain ⟨moved', restMoved, closeIs⟩ := movedList_sound build.lowers listIs
             (fun g inside => goals g (List.mem_cons_of_mem _ (List.mem_append_left _ inside)))
-          have listed := buildRows_sound build elements found
+          obtain ⟨qs, elementsMoved, listed⟩ := buildRows_sound build elements found
             (fun name inside => holds name (by simp [names, inside]))
             (fun g inside => goals g (List.mem_cons_of_mem _ (List.mem_append_right _ inside))) closeIs
-          rw [inst_collectionTerm, listed, applyBindingsScoped_collection,
-            restSplice_bound (find_of_lookup_collection restValue), encode_collection]
+          refine ⟨.collection .hashBag (qs ++ moved') none, ?_, by rw [inst_collectionTerm, listed, encode_collection]⟩
+          simp [applyBindingsMoved?, elementsMoved, restSpliceMoved?_bound (find_of_lookup_collection restValue),
+            restMoved]
         · cases lowered
     | .collection .hashSet elements none, depth, _, _, _, _, lowered, θ, witness, holds, goals => by
         simp only [buildRow, Option.map_eq_some_iff, Prod.mk.injEq] at lowered
         obtain ⟨⟨list, elementGoals, last⟩, found, rfl, rfl, rfl⟩ := lowered
-        have listed := buildRows_sound build elements found
+        obtain ⟨qs, movedTo, listed⟩ := buildRows_sound build elements found
           (fun name inside => holds name (by simpa [names] using inside)) goals (tail := []) (by simp [encodeList])
         rw [List.append_nil] at listed
-        rw [inst_collectionTerm, listed, applyBindingsScoped_collection, restSplice_none, encode_collection]
-        simp
+        exact ⟨.collection .hashSet qs none, by simp [applyBindingsMoved?, movedTo, restSpliceMoved?_none],
+          by rw [inst_collectionTerm, listed, encode_collection]⟩
     | .collection .hashSet elements (some restName), depth, next, _, _, _, lowered, θ, witness, holds, goals => by
         simp only [buildRow] at lowered
         split at lowered
@@ -432,13 +634,14 @@ mutual
           have restHolds := holds restName (by simp [names])
           simp only [Holds, ite_eq_right notRest] at restHolds
           obtain ⟨items, restValue, listIs⟩ := encode_closed_inv (restHolds.symm.trans restRow).symm
-          have closeIs := liftedList_sound build.scope listIs
+          obtain ⟨moved', restMoved, closeIs⟩ := movedList_sound build.lowers listIs
             (fun g inside => goals g (List.mem_cons_of_mem _ (List.mem_append_left _ inside)))
-          have listed := buildRows_sound build elements found
+          obtain ⟨qs, elementsMoved, listed⟩ := buildRows_sound build elements found
             (fun name inside => holds name (by simp [names, inside]))
             (fun g inside => goals g (List.mem_cons_of_mem _ (List.mem_append_right _ inside))) closeIs
-          rw [inst_collectionTerm, listed, applyBindingsScoped_collection,
-            restSplice_bound (find_of_lookup_collection restValue), encode_collection]
+          refine ⟨.collection .hashSet (qs ++ moved') none, ?_, by rw [inst_collectionTerm, listed, encode_collection]⟩
+          simp [applyBindingsMoved?, elementsMoved, restSpliceMoved?_bound (find_of_lookup_collection restValue),
+            restMoved]
         · cases lowered
 
   theorem buildRows_sound (build : BuildClauses program) : ∀ (patterns : List Pattern) {depth next next' : ℕ}
@@ -447,19 +650,22 @@ mutual
       ∀ {θ : ℕ → Expr} {witness : Bindings}, (∀ name ∈ namesList patterns, Holds rests θ witness name) →
       (∀ g ∈ goals, goalHolds R (Derives R program) θ g) → ∀ {tail : List Pattern},
       inst θ close = encodeList tail →
-      inst θ list = encodeList (patterns.map (applyBindingsScoped sites witness depth) ++ tail)
+      ∃ qs, applyBindingsMovedList? sites witness depth patterns = some qs ∧ inst θ list = encodeList (qs ++ tail)
     | [], _, _, _, _, _, _, lowered, θ, _, _, _, tail, closed => by
         simp only [buildRows, Option.some.injEq, Prod.mk.injEq] at lowered
         obtain ⟨rfl, rfl, rfl⟩ := lowered
-        simpa using closed
+        exact ⟨[], rfl, by simpa using closed⟩
     | pattern :: patterns, _, _, _, _, _, _, lowered, θ, witness, holds, goals, tail, closed => by
         simp only [buildRows, Option.bind_eq_some_iff, Option.map_eq_some_iff, Prod.mk.injEq] at lowered
         obtain ⟨⟨head, headGoals, middle⟩, headFound, ⟨tailRow, tailGoals, last⟩, tailFound, rfl, rfl, rfl⟩ := lowered
-        simp only [RootRewritesOnTheStep.inst_appTerm, List.map_cons, List.cons_append, encodeList]
-        rw [buildRow_sound build pattern headFound (fun name inside => holds name (by simp [namesList, inside]))
-            (fun g inside => goals g (List.mem_append_left _ inside)),
-          buildRows_sound build patterns tailFound (fun name inside => holds name (by simp [namesList, inside]))
-            (fun g inside => goals g (List.mem_append_right _ inside)) closed]
+        obtain ⟨q, headMoved, headIs⟩ := buildRow_sound build pattern headFound
+          (fun name inside => holds name (by simp [namesList, inside]))
+          (fun g inside => goals g (List.mem_append_left _ inside))
+        obtain ⟨qs, tailMoved, tailIs⟩ := buildRows_sound build patterns tailFound
+          (fun name inside => holds name (by simp [namesList, inside]))
+          (fun g inside => goals g (List.mem_append_right _ inside)) closed
+        exact ⟨q :: qs, by simp [applyBindingsMovedList?, headMoved, tailMoved],
+          by simp [RootRewritesOnTheStep.inst_appTerm, encodeList, headIs, tailIs]⟩
 end
 
 /-- **An unwrapped rest is a closed collection of its kind**: the goal unwrapping it reads its value so. -/
@@ -641,12 +847,12 @@ theorem lifted_scope {names' : List String} {name : String} (named : name ∈ na
 theorem bagRest_scope {kind : CollType} {elements : List Pattern} {restName : String} {depth next last : ℕ}
     {list : Tm} {elementGoals : List Goal} (ordered : next + 2 ≤ last)
     (within : ∀ u ∈ unknowns list ++ elementGoals.flatMap goalUnknowns,
-      u ∈ unknowns (lifted liftListRelation (shiftOf sites restName depth) (listUnknown avoid next)
+      u ∈ unknowns (moved true sites restName depth (listUnknown avoid next)
         (listUnknown avoid (next + 1))).1 ∨ InScope avoid (namesList elements) (next + 2) last u) :
     next ≤ last ∧ ∀ u ∈ unknowns (collectionTerm kind list) ++
       (Goal.ask unwrapRelation (.var (labelCode restName))
         (appTerm (symTerm (collectionCode kind)) (.var (listUnknown avoid next))) ::
-        ((lifted liftListRelation (shiftOf sites restName depth) (listUnknown avoid next)
+        ((moved true sites restName depth (listUnknown avoid next)
           (listUnknown avoid (next + 1))).2 ++ elementGoals)).flatMap goalUnknowns,
       InScope avoid (names (.collection kind elements (some restName))) next last u := by
   refine ⟨by omega, fun u inside => ?_⟩
@@ -655,9 +861,8 @@ theorem bagRest_scope {kind : CollType} {elements : List Pattern} {restName : St
     rintro v (rfl | rfl)
     · exact .inr ⟨next, le_rfl, by omega, rfl⟩
     · exact .inr ⟨next + 1, by omega, by omega, rfl⟩
-  have closeSide : ∀ v ∈ unknowns (lifted liftListRelation (shiftOf sites restName depth)
-      (listUnknown avoid next) (listUnknown avoid (next + 1))).1 ++ (lifted liftListRelation
-      (shiftOf sites restName depth) (listUnknown avoid next) (listUnknown avoid (next + 1))).2.flatMap goalUnknowns,
+  have closeSide : ∀ v ∈ unknowns (moved true sites restName depth
+      (listUnknown avoid next) (listUnknown avoid (next + 1))).1 ++ (moved true sites restName depth (listUnknown avoid next) (listUnknown avoid (next + 1))).2.flatMap goalUnknowns,
       InScope avoid (names (.collection kind elements (some restName))) next last v :=
     fun v member => freshSide v (lifted_unknowns _ _ _ _ v member)
   rw [CollectionMatching.unknowns_collectionTerm, List.flatMap_cons, List.flatMap_append] at inside
@@ -763,7 +968,7 @@ mutual
           dsimp only
           refine ⟨by omega, fun u inside => ?_⟩
           have restSide := lifted_scope (avoid := avoid) (names' := names (.collection .vec elements (some restName)))
-            (name := restName) (by simp [names]) (relation := liftListRelation) (shift := shiftOf sites restName depth)
+            (name := restName) (by simp [names]) (relation := (moveOf true sites restName depth).1) (shift := (moveOf true sites restName depth).2)
             (show next < last by omega)
           rw [CollectionMatching.unknowns_vectorTerm, List.flatMap_append, List.mem_append, List.mem_append] at inside
           rcases inside with inList | inRestGoals | inGoals
@@ -863,29 +1068,27 @@ theorem lifted_untouched {name : String} (named : name ∈ avoid) {relation shif
     omega
 
 /-- The case of completeness of instantiation for a rest held as a value, once its elements are complete: the rest is
-unwrapped into a fresh list, which is lifted into another. -/
+unwrapped into a fresh list, which is moved into another. -/
 theorem bagRest_complete (build : BuildClauses program) {kind : CollType}
     {elements : List Pattern} {restName : String} {depth next last : ℕ} {list : Tm} {elementGoals : List Goal}
     (ordered : next + 2 ≤ last) (outside : restName ∉ rests)
     (named : ∀ name ∈ names (.collection kind elements (some restName)), name ∈ avoid)
-    {witness : Bindings} {items : List Pattern}
+    {witness : Bindings} {items moved' qs : List Pattern}
     (bound : witness.find? (·.1 == restName) = some (restName, .collection kind items none))
+    (restMoved : moveValues sites restName depth items = some moved')
     {θ : ℕ → Expr} (holds : ∀ name ∈ names (.collection kind elements (some restName)), Holds rests θ witness name)
     (elementsComplete : ∀ θ₁ : ℕ → Expr, (∀ name ∈ namesList elements, Holds rests θ₁ witness name) →
-      inst θ₁ (lifted liftListRelation (shiftOf sites restName depth) (listUnknown avoid next)
-        (listUnknown avoid (next + 1))).1 = encodeList (items.map (liftBVars 0 (shiftOf sites restName depth))) →
-      (∀ u ∈ unknowns (lifted liftListRelation (shiftOf sites restName depth) (listUnknown avoid next)
+      inst θ₁ (moved true sites restName depth (listUnknown avoid next)
+        (listUnknown avoid (next + 1))).1 = encodeList moved' →
+      (∀ u ∈ unknowns (moved true sites restName depth (listUnknown avoid next)
         (listUnknown avoid (next + 1))).1, Untouched avoid (next + 2) last u) →
-      ∃ θ', AgreeOutside avoid (next + 2) last θ₁ θ' ∧
-        inst θ' list = encodeList (elements.map (applyBindingsScoped sites witness depth) ++
-          items.map (liftBVars 0 (shiftOf sites restName depth))) ∧
+      ∃ θ', AgreeOutside avoid (next + 2) last θ₁ θ' ∧ inst θ' list = encodeList (qs ++ moved') ∧
         ∀ g ∈ elementGoals, goalHolds R (Derives R program) θ' g) :
     ∃ θ', AgreeOutside avoid next last θ θ' ∧
-      inst θ' (collectionTerm kind list) =
-        encode (applyBindingsScoped sites witness depth (.collection kind elements (some restName))) ∧
+      inst θ' (collectionTerm kind list) = encode (.collection kind (qs ++ moved') none) ∧
       ∀ g ∈ Goal.ask unwrapRelation (.var (labelCode restName))
           (appTerm (symTerm (collectionCode kind)) (.var (listUnknown avoid next))) ::
-          ((lifted liftListRelation (shiftOf sites restName depth) (listUnknown avoid next)
+          ((moved true sites restName depth (listUnknown avoid next)
             (listUnknown avoid (next + 1))).2 ++ elementGoals),
         goalHolds R (Derives R program) θ' g := by
   have restNamed := named restName (by simp [names])
@@ -897,17 +1100,15 @@ theorem bagRest_complete (build : BuildClauses program) {kind : CollType}
   obtain ⟨θ₁, θ₁Is⟩ : ∃ θ₁ : ℕ → Expr, θ₁ = Function.update θ (listUnknown avoid next) (encodeList items) :=
     ⟨_, rfl⟩
   have unwrappedIs : θ₁ (listUnknown avoid next) = encodeList items := by simp [θ₁Is]
-  obtain ⟨closeIs, closeHolds⟩ := liftedList_complete (R := R) build.scope (shift := shiftOf sites restName depth)
-    unwrappedIs lists
-  set θ₂ := Function.update θ₁ (listUnknown avoid (next + 1))
-    (encodeList (items.map (liftBVars 0 (shiftOf sites restName depth)))) with θ₂Is
+  obtain ⟨closeIs, closeHolds⟩ := movedList_complete (R := R) build.lowers unwrappedIs lists restMoved
+  set θ₂ := Function.update θ₁ (listUnknown avoid (next + 1)) (encodeList moved') with θ₂Is
   have onNames : ∀ name ∈ names (.collection kind elements (some restName)), θ₂ (labelCode name) = θ (labelCode name) :=
     fun name inside => by
       rw [θ₂Is, Function.update_of_ne (namesUntouched name inside _).symm, θ₁Is,
         Function.update_of_ne (namesUntouched name inside _).symm]
-  have closeUntouched : ∀ u ∈ unknowns (lifted liftListRelation (shiftOf sites restName depth)
-      (listUnknown avoid next) (listUnknown avoid (next + 1))).1 ++ (lifted liftListRelation
-      (shiftOf sites restName depth) (listUnknown avoid next) (listUnknown avoid (next + 1))).2.flatMap goalUnknowns,
+  have closeUntouched : ∀ u ∈ unknowns (moved true sites restName depth
+      (listUnknown avoid next) (listUnknown avoid (next + 1))).1 ++ (moved true sites restName depth
+      (listUnknown avoid next) (listUnknown avoid (next + 1))).2.flatMap goalUnknowns,
       Untouched avoid (next + 2) last u := by
     intro u inside
     rcases lifted_unknowns _ _ _ _ u inside with rfl | rfl <;>
@@ -921,7 +1122,7 @@ theorem bagRest_complete (build : BuildClauses program) {kind : CollType}
   · rw [agree u fun k low high => untouched k (by omega) high, θ₂Is,
       Function.update_of_ne (untouched (next + 1) (by omega) (by omega)), θ₁Is,
       Function.update_of_ne (untouched next le_rfl (by omega))]
-  · rw [inst_collectionTerm, listed, applyBindingsScoped_collection, restSplice_bound bound, encode_collection]
+  · rw [inst_collectionTerm, listed, encode_collection]
   · rcases List.mem_cons.mp inside with rfl | later
     · have restHolds := holds restName (by simp [names])
       simp only [Holds, ite_eq_right outside] at restHolds
@@ -941,6 +1142,28 @@ theorem bagRest_complete (build : BuildClauses program) {kind : CollType}
       · exact goals_agree (fun u inU => agree u (closeUntouched u (List.mem_append_right _ inU))) closeHolds g inLift
       · exact goalsHold g inElements
 
+/-- The instance of a collection with a bound rest: its elements' instances, then the rest's elements moved. -/
+theorem applyBindingsMoved?_collection_bound {witness : Bindings} {depth : ℕ} {kind : CollType}
+    {elements : List Pattern} {restName : String} {items : List Pattern} {q : Pattern}
+    (bound : witness.find? (·.1 == restName) = some (restName, .collection kind items none))
+    (instance_ : applyBindingsMoved? sites witness depth (.collection kind elements (some restName)) = some q) :
+    ∃ qs moved', applyBindingsMovedList? sites witness depth elements = some qs ∧
+      moveValues sites restName depth items = some moved' ∧ q = .collection kind (qs ++ moved') none := by
+  simp only [applyBindingsMoved?, restSpliceMoved?_bound bound, Option.bind_eq_some_iff, Option.map_map,
+    Option.map_eq_some_iff, Function.comp_def] at instance_
+  obtain ⟨qs, elementsMoved, moved', restMoved, rfl⟩ := instance_
+  exact ⟨qs, moved', elementsMoved, restMoved, rfl⟩
+
+/-- The instance of a collection with no rest: its elements' instances. -/
+theorem applyBindingsMoved?_collection_none {witness : Bindings} {depth : ℕ} {kind : CollType}
+    {elements : List Pattern} {q : Pattern}
+    (instance_ : applyBindingsMoved? sites witness depth (.collection kind elements none) = some q) :
+    ∃ qs, applyBindingsMovedList? sites witness depth elements = some qs ∧ q = .collection kind qs none := by
+  simp only [applyBindingsMoved?, restSpliceMoved?_none, Option.map_some, Option.bind_eq_some_iff,
+    Option.some.injEq, List.append_nil] at instance_
+  obtain ⟨qs, elementsMoved, rfl⟩ := instance_
+  exact ⟨qs, elementsMoved, rfl⟩
+
 mutual
   /-- **Every instance of a pattern is a clause instance whose goals hold**, changed only at the lowering's own
   fresh unknowns. -/
@@ -949,74 +1172,82 @@ mutual
       (∀ name ∈ names p, name ∈ avoid) → ∀ {witness : Bindings}, Settled witness (vectorRests p) →
       BagSettled witness (bagRests p) →
       ∀ {θ : ℕ → Expr}, (∀ name ∈ names p, Holds rests θ witness name) →
-      ∃ θ', AgreeOutside avoid next next' θ θ' ∧ inst θ' t = encode (applyBindingsScoped sites witness depth p) ∧
+      ∀ {q : Pattern}, applyBindingsMoved? sites witness depth p = some q →
+      ∃ θ', AgreeOutside avoid next next' θ θ' ∧ inst θ' t = encode q ∧
         ∀ g ∈ goals, goalHolds R (Derives R program) θ' g
-    | .fvar name, depth, next, _, _, _, lowered, named, witness, _, _, θ, holds => by
+    | .fvar name, depth, next, _, _, _, lowered, named, witness, _, _, θ, holds, q, instance_ => by
         simp only [buildRow, Option.some.injEq, Prod.mk.injEq] at lowered
         obtain ⟨rfl, rfl, rfl⟩ := lowered
         have held := holds name (by simp [names])
         have distinct : labelCode name ≠ listUnknown avoid next :=
           (listUnknown_ne (named name (by simp [names])) next).symm
-        rw [applyBindingsScoped_fvar]
+        rw [applyBindingsMoved?_fvar] at instance_
         by_cases inRests : name ∈ rests
         · simp only [Holds, ite_eq_left inRests] at held
           obtain ⟨tail, value, listed⟩ := held
-          obtain ⟨rowIs, goalsHold⟩ := liftedList_complete (R := R) build.scope (shift := shiftOf sites name depth)
-            listed distinct
-          refine ⟨Function.update θ (listUnknown avoid next) (encodeList (tail.map
-            (liftBVars 0 (shiftOf sites name depth)))), fun u untouched =>
-              Function.update_of_ne (untouched next le_rfl (by omega)) _ _, ?_, ?_⟩
-          · simp only [inRests, ↓reduceIte]
-            rw [OrderedRows.inst_vectorTerm rowIs, value]
-            simp [liftBVars]
-          · simpa only [inRests, ↓reduceIte] using goalsHold
+          rw [value, moveValue_vector, Option.map_eq_some_iff] at instance_
+          obtain ⟨moved', restMoved, rfl⟩ := instance_
+          obtain ⟨rowIs, goalsHold⟩ := movedList_complete (R := R) build.lowers listed distinct restMoved
+          refine ⟨Function.update θ (listUnknown avoid next) (encodeList moved'), fun u untouched =>
+            Function.update_of_ne (untouched next le_rfl (by omega)) _ _, ?_, ?_⟩
+          · simp only [inRests, decide_true, ↓reduceIte]
+            exact OrderedRows.inst_vectorTerm rowIs
+          · simpa only [inRests, decide_true, ↓reduceIte] using goalsHold
         · simp only [Holds, ite_eq_right inRests] at held
-          obtain ⟨rowIs, goalsHold⟩ := lifted_complete (R := R) build.scope (shift := shiftOf sites name depth)
-            held distinct
-          refine ⟨Function.update θ (listUnknown avoid next) (encode (liftBVars 0 (shiftOf sites name depth)
-            (lookupOrFvar witness name))), fun u untouched =>
-              Function.update_of_ne (untouched next le_rfl (by omega)) _ _, ?_, ?_⟩
-          · simpa only [inRests, ↓reduceIte] using rowIs
-          · simpa only [inRests, ↓reduceIte] using goalsHold
-    | .bvar _, _, _, _, _, _, lowered, _, _, _, _, θ, _ => by
+          obtain ⟨rowIs, goalsHold⟩ := moved_complete (R := R) build.lowers held distinct instance_
+          refine ⟨Function.update θ (listUnknown avoid next) (encode q), fun u untouched =>
+            Function.update_of_ne (untouched next le_rfl (by omega)) _ _, ?_, ?_⟩
+          · simpa only [inRests, decide_false, ↓reduceIte] using rowIs
+          · simpa only [inRests, decide_false, ↓reduceIte] using goalsHold
+    | .bvar _, _, _, _, _, _, lowered, _, _, _, _, θ, _, q, instance_ => by
         simp only [buildRow, Option.some.injEq, Prod.mk.injEq] at lowered
         obtain ⟨rfl, rfl, rfl⟩ := lowered
-        exact ⟨θ, AgreeOutside.refl θ, by simp [applyBindingsScoped, encode],
-          fun _ inside => absurd inside List.not_mem_nil⟩
-    | .apply label arguments, depth, _, _, _, _, lowered, named, witness, vectors, bags, θ, holds => by
+        simp only [applyBindingsMoved?, Option.some.injEq] at instance_
+        subst instance_
+        exact ⟨θ, AgreeOutside.refl θ, by simp [encode], fun _ inside => absurd inside List.not_mem_nil⟩
+    | .apply label arguments, depth, _, _, _, _, lowered, named, witness, vectors, bags, θ, holds, q, instance_ => by
         simp only [buildRow, Option.map_eq_some_iff, Prod.mk.injEq] at lowered
         obtain ⟨⟨list, argumentGoals, last⟩, found, rfl, rfl, rfl⟩ := lowered
+        simp only [applyBindingsMoved?, Option.map_eq_some_iff] at instance_
+        obtain ⟨qs, argumentsMoved, rfl⟩ := instance_
         obtain ⟨θ', agree, listed, goalsHold⟩ := buildRows_complete build arguments found
           (fun name inside => named name (by simpa [names] using inside))
           (fun rest member => vectors rest (by simp [vectorRests, member]))
           (fun pair member => bags pair (by simpa [bagRests] using member))
           (fun name inside => holds name (by simpa [names] using inside)) (tail := []) (by simp [encodeList])
-          (fun u inside => by simp at inside)
+          (fun u inside => by simp at inside) argumentsMoved
         refine ⟨θ', agree, ?_, goalsHold⟩
         rw [List.append_nil] at listed
-        simp [applyBindingsScoped, encode, listed]
-    | .lambda binder body, depth, _, _, _, _, lowered, named, witness, vectors, bags, θ, holds => by
+        simp [encode, listed]
+    | .lambda binder body, depth, _, _, _, _, lowered, named, witness, vectors, bags, θ, holds, q, instance_ => by
         simp only [buildRow, Option.map_eq_some_iff, Prod.mk.injEq] at lowered
         obtain ⟨⟨bodyRow, bodyGoals, last⟩, found, rfl, rfl, rfl⟩ := lowered
+        simp only [applyBindingsMoved?, Option.map_eq_some_iff] at instance_
+        obtain ⟨b, bodyMoved, rfl⟩ := instance_
         obtain ⟨θ', agree, bodyIs, goalsHold⟩ := buildRow_complete build body found
           (fun name inside => named name (by simpa [names] using inside))
           (fun rest member => vectors rest (by simp [vectorRests, member]))
           (fun pair member => bags pair (by simpa [bagRests] using member))
-          (fun name inside => holds name (by simpa [names] using inside))
-        exact ⟨θ', agree, by simp [applyBindingsScoped, encode, inst_toTerm, bodyIs], goalsHold⟩
-    | .multiLambda arity binders body, depth, _, _, _, _, lowered, named, witness, vectors, bags, θ, holds => by
+          (fun name inside => holds name (by simpa [names] using inside)) bodyMoved
+        exact ⟨θ', agree, by simp [encode, inst_toTerm, bodyIs], goalsHold⟩
+    | .multiLambda arity binders body, depth, _, _, _, _, lowered, named, witness, vectors, bags, θ, holds, q,
+        instance_ => by
         simp only [buildRow, Option.map_eq_some_iff, Prod.mk.injEq] at lowered
         obtain ⟨⟨bodyRow, bodyGoals, last⟩, found, rfl, rfl, rfl⟩ := lowered
+        simp only [applyBindingsMoved?, Option.map_eq_some_iff] at instance_
+        obtain ⟨b, bodyMoved, rfl⟩ := instance_
         obtain ⟨θ', agree, bodyIs, goalsHold⟩ := buildRow_complete build body found
           (fun name inside => named name (by simpa [names] using inside))
           (fun rest member => vectors rest (by simp [vectorRests, member]))
           (fun pair member => bags pair (by simpa [bagRests] using member))
-          (fun name inside => holds name (by simpa [names] using inside))
-        exact ⟨θ', agree, by simp [applyBindingsScoped, encode, inst_toTerm, bodyIs], goalsHold⟩
-    | .subst body value, depth, next, _, _, _, lowered, named, witness, vectors, bags, θ, holds => by
+          (fun name inside => holds name (by simpa [names] using inside)) bodyMoved
+        exact ⟨θ', agree, by simp [encode, inst_toTerm, bodyIs], goalsHold⟩
+    | .subst body value, depth, next, _, _, _, lowered, named, witness, vectors, bags, θ, holds, q, instance_ => by
         simp only [buildRow, Option.bind_eq_some_iff, Option.map_eq_some_iff, Prod.mk.injEq] at lowered
         obtain ⟨⟨bodyRow, bodyGoals, middle⟩, bodyFound, ⟨valueRow, valueGoals, last⟩, valueFound, rfl, rfl, rfl⟩ :=
           lowered
+        simp only [applyBindingsMoved?, Option.bind_eq_some_iff, Option.map_eq_some_iff] at instance_
+        obtain ⟨v, valueMoved, b, bodyMoved, rfl⟩ := instance_
         dsimp only at valueFound ⊢
         obtain ⟨bodyOrdered, bodyScope⟩ := buildRow_scope body bodyFound
         obtain ⟨valueOrdered, valueScope⟩ := buildRow_scope value valueFound
@@ -1027,16 +1258,17 @@ mutual
         obtain ⟨θ₁, agree₁, bodyIs, bodyHolds⟩ := buildRow_complete build body bodyFound bodyNamed
           (fun rest member => vectors rest (by simp [vectorRests, member]))
           (fun pair member => bags pair (by simp [bagRests, member]))
-          (fun name inside => holds name (by simp [names, inside]))
+          (fun name inside => holds name (by simp [names, inside])) bodyMoved
         have onValueNames : ∀ name ∈ names value, θ₁ (labelCode name) = θ (labelCode name) :=
           fun name inside => agree₁ _ (untouched_name (valueNamed name inside) _ _)
         obtain ⟨θ₂, agree₂, valueIs, valueHolds⟩ := buildRow_complete build value valueFound valueNamed
           (fun rest member => vectors rest (by simp [vectorRests, member]))
           (fun pair member => bags pair (by simp [bagRests, member]))
           (fun name inside => holds_congr (onValueNames name inside) (holds name (by simp [names, inside])))
+          valueMoved
         have bodyStays : ∀ u ∈ unknowns bodyRow ++ bodyGoals.flatMap goalUnknowns, θ₂ u = θ₁ u :=
           fun u inside => agree₂ u ((bodyScope u inside).untouched bodyNamed (.inl le_rfl))
-        have bodyIs₂ : inst θ₂ bodyRow = encode (applyBindingsScoped sites witness (depth + 1) body) := by
+        have bodyIs₂ : inst θ₂ bodyRow = encode b := by
           rw [DemandTransformation.inst_agree bodyRow fun u inside => bodyStays u (List.mem_append_left _ inside),
             bodyIs]
         have bodyFresh : ∀ u ∈ unknowns bodyRow ++ bodyGoals.flatMap goalUnknowns, u ≠ listUnknown avoid last :=
@@ -1045,8 +1277,7 @@ mutual
         have valueFresh : ∀ u ∈ unknowns valueRow ++ valueGoals.flatMap goalUnknowns, u ≠ listUnknown avoid last :=
           fun u inside => InScope.untouched (c := last) (d := last + 1) (valueScope u inside) valueNamed
             (.inl le_rfl) last le_rfl (by omega)
-        refine ⟨Function.update θ₂ (listUnknown avoid last)
-          (encode (applyBindingsScoped sites witness depth (.subst body value))), fun u untouched => ?_, ?_,
+        refine ⟨Function.update θ₂ (listUnknown avoid last) (encode (instantiateBVar v b)), fun u untouched => ?_, ?_,
           fun g inside => ?_⟩
         · rw [Function.update_of_ne (untouched last (by omega) (by omega))]
           exact (agree₁.trans agree₂ bodyOrdered valueOrdered) u fun k low high => untouched k low (by omega)
@@ -1063,21 +1294,23 @@ mutual
                 Function.update_of_ne (valueFresh u (List.mem_append_left _ inU)) _ _, valueIs,
               DemandTransformation.inst_agree bodyRow fun u inU =>
                 Function.update_of_ne (bodyFresh u (List.mem_append_left _ inU)) _ _, bodyIs₂]
-            exact (instantiate_iff build.scope 0 _ _).mpr (by simp [applyBindingsScoped, instantiateBVar])
-    | .collection .vec elements none, depth, _, _, _, _, lowered, named, witness, vectors, bags, θ, holds => by
+            exact (instantiate_iff build.scope 0 _ _).mpr (by simp [instantiateBVar])
+    | .collection .vec elements none, depth, _, _, _, _, lowered, named, witness, vectors, bags, θ, holds, q,
+        instance_ => by
         simp only [buildRow, Option.map_eq_some_iff, Prod.mk.injEq] at lowered
         obtain ⟨⟨list, elementGoals, last⟩, found, rfl, rfl, rfl⟩ := lowered
+        obtain ⟨qs, elementsMoved, rfl⟩ := applyBindingsMoved?_collection_none instance_
         obtain ⟨θ', agree, listed, goalsHold⟩ := buildRows_complete build elements found
           (fun name inside => named name (by simpa [names] using inside))
           (fun rest member => vectors rest (by simp [vectorRests, member]))
           (fun pair member => bags pair (by simpa [bagRests] using member))
           (fun name inside => holds name (by simpa [names] using inside)) (tail := []) (by simp [encodeList])
-          (fun u inside => by simp at inside)
+          (fun u inside => by simp at inside) elementsMoved
         refine ⟨θ', agree, ?_, goalsHold⟩
         rw [List.append_nil] at listed
-        rw [OrderedRows.inst_vectorTerm listed, applyBindingsScoped_collection, restSplice_none]
-        simp
-    | .collection .vec elements (some restName), depth, next, _, _, _, lowered, named, witness, vectors, bags, θ, holds => by
+        exact OrderedRows.inst_vectorTerm listed
+    | .collection .vec elements (some restName), depth, next, _, _, _, lowered, named, witness, vectors, bags, θ, holds,
+        q, instance_ => by
         simp only [buildRow] at lowered
         split at lowered
         · rename_i inRests
@@ -1089,12 +1322,13 @@ mutual
           have restHolds := holds restName (by simp [names])
           simp only [Holds, ite_eq_left inRests] at restHolds
           obtain ⟨tail, restValue, restListed⟩ := restHolds
-          obtain ⟨closeIs, closeHolds⟩ := liftedList_complete (R := R) build.scope
-            (shift := shiftOf sites restName depth) restListed (listUnknown_ne restNamed next).symm
-          set θ₁ := Function.update θ (listUnknown avoid next)
-            (encodeList (tail.map (liftBVars 0 (shiftOf sites restName depth)))) with θ₁Is
-          have closeUntouched := lifted_untouched (avoid := avoid) (relation := liftListRelation)
-            (shift := shiftOf sites restName depth) restNamed (next := next) (first := next + 1) (last := last)
+          obtain ⟨qs, moved', elementsMoved, restMoved, rfl⟩ :=
+            applyBindingsMoved?_collection_bound (find_of_lookup_collection restValue) instance_
+          obtain ⟨closeIs, closeHolds⟩ := movedList_complete (R := R) build.lowers restListed
+            (listUnknown_ne restNamed next).symm restMoved
+          set θ₁ := Function.update θ (listUnknown avoid next) (encodeList moved') with θ₁Is
+          have closeUntouched := lifted_untouched (avoid := avoid) (relation := (moveOf true sites restName depth).1)
+            (shift := (moveOf true sites restName depth).2) restNamed (next := next) (first := next + 1) (last := last)
             (by omega)
           obtain ⟨θ₂, agree₂, listed, goalsHold⟩ := buildRows_complete build elements found
             (fun name inside => named name (by simp [names, inside]))
@@ -1104,12 +1338,10 @@ mutual
               rw [θ₁Is]
               exact Function.update_of_ne (listUnknown_ne (named name (by simp [names, inside])) next).symm _ _)
               (holds name (by simp [names, inside]))) closeIs
-            (fun u inside => closeUntouched u (List.mem_append_left _ inside))
-          refine ⟨θ₂, fun u untouched => ?_, ?_, fun g inside => ?_⟩
+            (fun u inside => closeUntouched u (List.mem_append_left _ inside)) elementsMoved
+          refine ⟨θ₂, fun u untouched => ?_, OrderedRows.inst_vectorTerm listed, fun g inside => ?_⟩
           · rw [agree₂ u fun k low high => untouched k (by omega) high, θ₁Is]
             exact Function.update_of_ne (untouched next le_rfl (by omega)) _ _
-          · rw [OrderedRows.inst_vectorTerm listed, applyBindingsScoped_collection,
-              restSplice_bound (find_of_lookup_collection restValue)]
           · rcases List.mem_append.mp inside with inClose | inElements
             · exact goals_agree (fun u inU => agree₂ u (closeUntouched u (List.mem_append_right _ inU))) closeHolds g
                 inClose
@@ -1118,64 +1350,69 @@ mutual
           simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered
           obtain ⟨⟨list, elementGoals, last⟩, found, rfl, rfl, rfl⟩ := lowered
           obtain ⟨items, bound⟩ := vectors restName (by simp [vectorRests])
-          exact bagRest_complete build (buildRows_scope elements found).1 outside named bound holds
+          obtain ⟨qs, moved', elementsMoved, restMoved, rfl⟩ := applyBindingsMoved?_collection_bound bound instance_
+          exact bagRest_complete build (buildRows_scope elements found).1 outside named bound restMoved holds
             fun θ₁ holds₁ closed untouched => buildRows_complete build elements found
               (fun name inside => named name (by simp [names, inside]))
               (fun rest member => vectors rest (by simp [vectorRests, member]))
-              (fun pair member => bags pair (by simp [bagRests, member])) holds₁ closed untouched
-    | .collection .hashBag elements none, depth, _, _, _, _, lowered, named, witness, vectors, bags, θ, holds => by
+              (fun pair member => bags pair (by simp [bagRests, member])) holds₁ closed untouched elementsMoved
+    | .collection .hashBag elements none, depth, _, _, _, _, lowered, named, witness, vectors, bags, θ, holds, q,
+        instance_ => by
         simp only [buildRow, Option.map_eq_some_iff, Prod.mk.injEq] at lowered
         obtain ⟨⟨list, elementGoals, last⟩, found, rfl, rfl, rfl⟩ := lowered
+        obtain ⟨qs, elementsMoved, rfl⟩ := applyBindingsMoved?_collection_none instance_
         obtain ⟨θ', agree, listed, goalsHold⟩ := buildRows_complete build elements found
           (fun name inside => named name (by simpa [names] using inside))
           (fun rest member => vectors rest (by simp [vectorRests, member]))
           (fun pair member => bags pair (by simpa [bagRests] using member))
           (fun name inside => holds name (by simpa [names] using inside)) (tail := []) (by simp [encodeList])
-          (fun u inside => by simp at inside)
+          (fun u inside => by simp at inside) elementsMoved
         refine ⟨θ', agree, ?_, goalsHold⟩
         rw [List.append_nil] at listed
-        rw [inst_collectionTerm, listed, applyBindingsScoped_collection, restSplice_none, encode_collection]
-        simp
+        rw [inst_collectionTerm, listed, encode_collection]
     | .collection .hashBag elements (some restName), depth, next, _, _, _, lowered, named, witness, vectors, bags, θ,
-        holds => by
+        holds, q, instance_ => by
         simp only [buildRow] at lowered
         split at lowered
         · rename_i outside
           simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered
           obtain ⟨⟨list, elementGoals, last⟩, found, rfl, rfl, rfl⟩ := lowered
           obtain ⟨items, bound⟩ := bags (restName, .hashBag) (by simp [bagRests])
-          exact bagRest_complete build (buildRows_scope elements found).1 outside named bound holds
+          obtain ⟨qs, moved', elementsMoved, restMoved, rfl⟩ := applyBindingsMoved?_collection_bound bound instance_
+          exact bagRest_complete build (buildRows_scope elements found).1 outside named bound restMoved holds
             fun θ₁ holds₁ closed untouched => buildRows_complete build elements found
               (fun name inside => named name (by simp [names, inside]))
               (fun rest member => vectors rest (by simp [vectorRests, member]))
-              (fun pair member => bags pair (by simp [bagRests, member])) holds₁ closed untouched
+              (fun pair member => bags pair (by simp [bagRests, member])) holds₁ closed untouched elementsMoved
         · cases lowered
-    | .collection .hashSet elements none, depth, _, _, _, _, lowered, named, witness, vectors, bags, θ, holds => by
+    | .collection .hashSet elements none, depth, _, _, _, _, lowered, named, witness, vectors, bags, θ, holds, q,
+        instance_ => by
         simp only [buildRow, Option.map_eq_some_iff, Prod.mk.injEq] at lowered
         obtain ⟨⟨list, elementGoals, last⟩, found, rfl, rfl, rfl⟩ := lowered
+        obtain ⟨qs, elementsMoved, rfl⟩ := applyBindingsMoved?_collection_none instance_
         obtain ⟨θ', agree, listed, goalsHold⟩ := buildRows_complete build elements found
           (fun name inside => named name (by simpa [names] using inside))
           (fun rest member => vectors rest (by simp [vectorRests, member]))
           (fun pair member => bags pair (by simpa [bagRests] using member))
           (fun name inside => holds name (by simpa [names] using inside)) (tail := []) (by simp [encodeList])
-          (fun u inside => by simp at inside)
+          (fun u inside => by simp at inside) elementsMoved
         refine ⟨θ', agree, ?_, goalsHold⟩
         rw [List.append_nil] at listed
-        rw [inst_collectionTerm, listed, applyBindingsScoped_collection, restSplice_none, encode_collection]
-        simp
+        rw [inst_collectionTerm, listed, encode_collection]
     | .collection .hashSet elements (some restName), depth, next, _, _, _, lowered, named, witness, vectors, bags, θ,
-        holds => by
+        holds, q, instance_ => by
         simp only [buildRow] at lowered
         split at lowered
         · rename_i outside
           simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered
           obtain ⟨⟨list, elementGoals, last⟩, found, rfl, rfl, rfl⟩ := lowered
           obtain ⟨items, bound⟩ := bags (restName, .hashSet) (by simp [bagRests])
-          exact bagRest_complete build (buildRows_scope elements found).1 outside named bound holds
+          obtain ⟨qs, moved', elementsMoved, restMoved, rfl⟩ := applyBindingsMoved?_collection_bound bound instance_
+          exact bagRest_complete build (buildRows_scope elements found).1 outside named bound restMoved holds
             fun θ₁ holds₁ closed untouched => buildRows_complete build elements found
               (fun name inside => named name (by simp [names, inside]))
               (fun rest member => vectors rest (by simp [vectorRests, member]))
-              (fun pair member => bags pair (by simp [bagRests, member])) holds₁ closed untouched
+              (fun pair member => bags pair (by simp [bagRests, member])) holds₁ closed untouched elementsMoved
         · cases lowered
 
   theorem buildRows_complete (build : BuildClauses program) : ∀ (patterns : List Pattern) {depth next next' : ℕ}
@@ -1185,17 +1422,21 @@ mutual
       Settled witness (vectorRestsList patterns) → BagSettled witness (bagRestsList patterns) → ∀ {θ : ℕ → Expr},
       (∀ name ∈ namesList patterns, Holds rests θ witness name) →
       ∀ {tail : List Pattern}, inst θ close = encodeList tail → (∀ u ∈ unknowns close, Untouched avoid next next' u) →
-      ∃ θ', AgreeOutside avoid next next' θ θ' ∧
-        inst θ' list = encodeList (patterns.map (applyBindingsScoped sites witness depth) ++ tail) ∧
+      ∀ {qs : List Pattern}, applyBindingsMovedList? sites witness depth patterns = some qs →
+      ∃ θ', AgreeOutside avoid next next' θ θ' ∧ inst θ' list = encodeList (qs ++ tail) ∧
         ∀ g ∈ goals, goalHolds R (Derives R program) θ' g
-    | [], _, _, _, _, _, _, lowered, _, _, _, _, θ, _, tail, closed, _ => by
+    | [], _, _, _, _, _, _, lowered, _, _, _, _, θ, _, tail, closed, _, qs, instances => by
         simp only [buildRows, Option.some.injEq, Prod.mk.injEq] at lowered
         obtain ⟨rfl, rfl, rfl⟩ := lowered
+        simp only [applyBindingsMovedList?, Option.some.injEq] at instances
+        subst instances
         exact ⟨θ, AgreeOutside.refl θ, by simpa using closed, fun _ inside => absurd inside List.not_mem_nil⟩
     | pattern :: patterns, depth, next, _, close, _, _, lowered, named, witness, vectors, bags, θ, holds, tail, closed,
-        closeUntouched => by
+        closeUntouched, qs, instances => by
         simp only [buildRows, Option.bind_eq_some_iff, Option.map_eq_some_iff, Prod.mk.injEq] at lowered
         obtain ⟨⟨head, headGoals, middle⟩, headFound, ⟨tailRow, tailGoals, last⟩, tailFound, rfl, rfl, rfl⟩ := lowered
+        simp only [applyBindingsMovedList?, Option.bind_eq_some_iff, Option.map_eq_some_iff] at instances
+        obtain ⟨q, headMoved, rest, tailMoved, rfl⟩ := instances
         dsimp only at tailFound closeUntouched ⊢
         obtain ⟨headOrdered, headScope⟩ := buildRow_scope pattern headFound
         obtain ⟨tailOrdered, -⟩ := buildRows_scope patterns tailFound
@@ -1206,7 +1447,7 @@ mutual
         obtain ⟨θ₁, agree₁, headIs, headHolds⟩ := buildRow_complete build pattern headFound headNamed
           (fun rest member => vectors rest (by simp [vectorRestsList, member]))
           (fun pair member => bags pair (by simp [bagRestsList, member]))
-          fun name inside => holds name (by simp [namesList, inside])
+          (fun name inside => holds name (by simp [namesList, inside])) headMoved
         have onTailNames : ∀ name ∈ namesList patterns, θ₁ (labelCode name) = θ (labelCode name) :=
           fun name inside => agree₁ _ (untouched_name (tailNamed name inside) _ _)
         obtain ⟨θ₂, agree₂, tailIs, tailHolds⟩ := buildRows_complete build patterns tailFound tailNamed
@@ -1216,11 +1457,11 @@ mutual
           (tail := tail)
           (by rw [← closed]; exact DemandTransformation.inst_agree close fun u inside =>
             agree₁ u fun k low high => closeUntouched u inside k low (by omega))
-          (fun u inside k low high => closeUntouched u inside k (by omega) high)
+          (fun u inside k low high => closeUntouched u inside k (by omega) high) tailMoved
         have headStays : ∀ u ∈ unknowns head ++ headGoals.flatMap goalUnknowns, θ₂ u = θ₁ u := fun u inside =>
           agree₂ u ((headScope u inside).untouched headNamed (.inl le_rfl))
         refine ⟨θ₂, agree₁.trans agree₂ headOrdered tailOrdered, ?_, fun g inside => ?_⟩
-        · simp only [RootRewritesOnTheStep.inst_appTerm, List.map_cons, List.cons_append, encodeList, tailIs]
+        · simp only [RootRewritesOnTheStep.inst_appTerm, List.cons_append, encodeList, tailIs]
           rw [DemandTransformation.inst_agree head fun u inside => headStays u (List.mem_append_left _ inside),
             headIs]
         · rcases List.mem_append.mp inside with inHead | inTail
@@ -1229,6 +1470,47 @@ mutual
 end
 
 end BuildComplete
+
+/-! ## Where a pattern keeps its captures -/
+
+/-- **A pattern used at a depth keeps its captures**: each name with a capture site is used at least as deep as the
+sites capture it, so no value moves out from under a binder, and the capture convention is the scope-correct applier
+(`applyBindingsMoved?_of_keepsCapturesAt`). -/
+def keepsCapturesAt (sites : Pattern) (depth : ℕ) (p : Pattern) : Bool :=
+  (Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.spineOccurrences (fun _ => 0) .right [] depth p).all fun entry =>
+    (captureDepth entry.occurrence.name 0 sites).all fun captured => decide (captured ≤ entry.depth)
+
+theorem applyBindingsMoved?_of_keepsCapturesAt {sites : Pattern} {depth : ℕ} {p : Pattern}
+    (keeps : keepsCapturesAt sites depth p = true) (witness : Bindings) :
+    applyBindingsMoved? sites witness depth p = some (applyBindingsScoped sites witness depth p) :=
+  Mettapedia.OSLF.MeTTaIL.ReferenceStep.applyBindingsMoved?_of_keeps [] depth p (List.all_eq_true.mp keeps)
+
+section Keeps
+
+variable {R : Relations} {program : List Clause} {rests avoid : List String} {sites : Pattern}
+
+/-- **Where the pattern keeps its captures, an instantiation whose goals hold is the scoped instance's row.** -/
+theorem buildRow_sound_of_keeps (build : BuildClauses program) {p : Pattern} {depth next next' : ℕ} {t : Tm}
+    {goals : List Goal} (keeps : keepsCapturesAt sites depth p = true)
+    (lowered : buildRow rests avoid sites depth next p = some (t, goals, next')) {θ : ℕ → Expr} {witness : Bindings}
+    (holds : ∀ name ∈ names p, Holds rests θ witness name)
+    (goalsHold : ∀ g ∈ goals, goalHolds R (Derives R program) θ g) :
+    inst θ t = encode (applyBindingsScoped sites witness depth p) := by
+  obtain ⟨q, instance_, rowIs⟩ := buildRow_sound build p lowered holds goalsHold
+  rw [applyBindingsMoved?_of_keepsCapturesAt keeps, Option.some.injEq] at instance_
+  rw [rowIs, instance_]
+
+/-- **Where the pattern keeps its captures, every scoped instance is a clause instance whose goals hold.** -/
+theorem buildRow_complete_of_keeps (build : BuildClauses program) {p : Pattern} {depth next next' : ℕ} {t : Tm}
+    {goals : List Goal} (keeps : keepsCapturesAt sites depth p = true)
+    (lowered : buildRow rests avoid sites depth next p = some (t, goals, next'))
+    (named : ∀ name ∈ names p, name ∈ avoid) {witness : Bindings} (vectors : Settled witness (vectorRests p))
+    (bags : BagSettled witness (bagRests p)) {θ : ℕ → Expr} (holds : ∀ name ∈ names p, Holds rests θ witness name) :
+    ∃ θ', AgreeOutside avoid next next' θ θ' ∧ inst θ' t = encode (applyBindingsScoped sites witness depth p) ∧
+      ∀ g ∈ goals, goalHolds R (Derives R program) θ' g :=
+  buildRow_complete build p lowered named vectors bags holds (applyBindingsMoved?_of_keepsCapturesAt keeps witness)
+
+end Keeps
 
 /-! ## The goals of an instantiation in order -/
 
@@ -1239,24 +1521,24 @@ variable {rests avoid : List String} {sites : Pattern}
 /-- The modes of the rest of a bag or a set: unwrapped from its name, lifted, then the elements. -/
 theorem bagRest_moded {kind : CollType} {restName : String} {depth next : ℕ} {list : Tm} {elementGoals : List Goal}
     {bound : List ℕ} (restBound : labelCode restName ∈ bound)
-    (elements : ∀ {bound' : List ℕ}, (∀ u ∈ unknowns (lifted liftListRelation (shiftOf sites restName depth)
+    (elements : ∀ {bound' : List ℕ}, (∀ u ∈ unknowns (moved true sites restName depth
         (listUnknown avoid next) (listUnknown avoid (next + 1))).1, u ∈ bound') → (∀ u ∈ bound, u ∈ bound') →
       InputsBound bound' elementGoals ∧ ∀ u ∈ unknowns list, u ∈ bound' ++ elementGoals.flatMap goalUnknowns) :
     InputsBound bound (Goal.ask unwrapRelation (.var (labelCode restName))
         (appTerm (symTerm (collectionCode kind)) (.var (listUnknown avoid next))) ::
-        ((lifted liftListRelation (shiftOf sites restName depth) (listUnknown avoid next)
+        ((moved true sites restName depth (listUnknown avoid next)
           (listUnknown avoid (next + 1))).2 ++ elementGoals)) ∧
       ∀ u ∈ unknowns (collectionTerm kind list), u ∈ bound ++ (Goal.ask unwrapRelation (.var (labelCode restName))
         (appTerm (symTerm (collectionCode kind)) (.var (listUnknown avoid next))) ::
-        ((lifted liftListRelation (shiftOf sites restName depth) (listUnknown avoid next)
+        ((moved true sites restName depth (listUnknown avoid next)
           (listUnknown avoid (next + 1))).2 ++ elementGoals)).flatMap goalUnknowns := by
   set unwrapGoal : Goal := .ask unwrapRelation (.var (labelCode restName))
     (appTerm (symTerm (collectionCode kind)) (.var (listUnknown avoid next)))
-  set found := lifted liftListRelation (shiftOf sites restName depth) (listUnknown avoid next)
+  set found := moved true sites restName depth (listUnknown avoid next)
     (listUnknown avoid (next + 1))
   have listBound : listUnknown avoid next ∈ bound ++ goalUnknowns unwrapGoal := by
     simp [unwrapGoal, goalUnknowns]
-  obtain ⟨liftFlows, liftBound⟩ := lifted_moded liftListRelation (shiftOf sites restName depth)
+  obtain ⟨liftFlows, liftBound⟩ := lifted_moded (moveOf true sites restName depth).1 (moveOf true sites restName depth).2
     (listUnknown avoid next) (listUnknown avoid (next + 1)) listBound
   obtain ⟨elementFlows, rowBound⟩ := elements (bound' := bound ++ goalUnknowns unwrapGoal ++ found.2.flatMap goalUnknowns)
     (fun u inside => liftBound u inside) (fun u inside => List.mem_append_left _ (List.mem_append_left _ inside))
@@ -1352,10 +1634,10 @@ mutual
         split at lowered
         · simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered
           obtain ⟨⟨list, elementGoals, last⟩, found, rfl, rfl, rfl⟩ := lowered
-          obtain ⟨liftFlows, liftBound⟩ := lifted_moded liftListRelation (shiftOf sites restName depth)
+          obtain ⟨liftFlows, liftBound⟩ := lifted_moded (moveOf true sites restName depth).1 (moveOf true sites restName depth).2
             (labelCode restName) (listUnknown avoid next) (named restName (by simp [names]))
           obtain ⟨flows, rowBound⟩ := buildRows_moded elements found
-            (bound := bound ++ (lifted liftListRelation (shiftOf sites restName depth) (labelCode restName)
+            (bound := bound ++ (moved true sites restName depth (labelCode restName)
               (listUnknown avoid next)).2.flatMap goalUnknowns)
             fun name inside => List.mem_append_left _ (named name (by simp [names, inside]))
           refine ⟨liftFlows.append flows, fun u inside => ?_⟩
@@ -1449,6 +1731,48 @@ section ScopedData
 open OrderedMatching (isData isDataList isDataList_iff DataOn Settled)
 open MatchesAndInstances (vectorRests vectorRestsList)
 open Mettapedia.OSLF.MeTTaIL.Substitution (instantiateBVarAt liftBVarsList_eq_map)
+
+/-- **How far the scope-correct applier lifts a name's value** (`Match.applyBindingsScoped`) where a pattern uses it at a
+depth: by the binders beyond the depth where the sites capture it, and not at all where the use is shallower. -/
+def shiftOf (sites : Pattern) (name : String) (depth : ℕ) : ℕ :=
+  match captureDepth name 0 sites with
+  | some captured => depth - captured
+  | none => 0
+
+/-- A use at depth zero is never lifted. -/
+theorem shiftOf_zero (sites : Pattern) (name : String) : shiftOf sites name 0 = 0 := by
+  unfold shiftOf
+  split <;> simp
+
+theorem applyBindingsScoped_fvar (sites : Pattern) (witness : Bindings) (depth : ℕ) (name : String) :
+    applyBindingsScoped sites witness depth (.fvar name) =
+      liftBVars 0 (shiftOf sites name depth) (lookupOrFvar witness name) := by
+  simp only [applyBindingsScoped, shiftOf, lookupOrFvar, applyBindings]
+  cases witness.find? (·.1 == name) with
+  | none => simp [liftBVars]
+  | some entry =>
+      obtain ⟨_, value⟩ := entry
+      cases captureDepth name 0 sites with
+      | none => simp [liftBVars_zero]
+      | some captured => rfl
+
+theorem restSplice_bound {sites : Pattern} {witness : Bindings} {depth : ℕ} {kind : CollType} {rest : String}
+    {tail : List Pattern} (bound : witness.find? (·.1 == rest) = some (rest, .collection kind tail none)) :
+    restSplice sites witness depth kind (some rest) = (tail.map (liftBVars 0 (shiftOf sites rest depth)), none) := by
+  simp only [restSplice, bound, beq_self_eq_true, ↓reduceIte, shiftOf]
+  cases captureDepth rest 0 sites with
+  | none => simp [map_liftBVars_zero]
+  | some captured => rfl
+
+theorem applyBindingsScoped_collection (sites : Pattern) (witness : Bindings) (depth : ℕ) (kind : CollType)
+    (elements : List Pattern) (rest : Option String) :
+    applyBindingsScoped sites witness depth (.collection kind elements rest) =
+      .collection kind (elements.map (applyBindingsScoped sites witness depth) ++
+        (restSplice sites witness depth kind rest).1) (restSplice sites witness depth kind rest).2 := by
+  simp [applyBindingsScoped]
+
+theorem restSplice_none (witness : Bindings) (depth : ℕ) (kind : CollType) {sites : Pattern} :
+    restSplice sites witness depth kind none = ([], none) := rfl
 
 /-- What a rest contributes depends on the value of its name. -/
 theorem restSplice_some (sites : Pattern) (witness : Bindings) (depth : ℕ) (kind : CollType) (rest : String) :
@@ -1638,17 +1962,220 @@ mutual
             (fun pair inside => bags pair (by simp [bagRestsList, inside]))⟩
 end
 
+/-- An element of a list mapped with a partial function comes from an element of the list. -/
+theorem mem_of_mapM_some {α β : Type} {f : α → Option β} : ∀ {l : List α} {l' : List β}, l.mapM f = some l' →
+    ∀ {b : β}, b ∈ l' → ∃ a ∈ l, f a = some b
+  | [], l', found, b, member => by
+      simp only [List.mapM_nil, Option.pure_def, Option.some.injEq] at found
+      subst found
+      exact absurd member List.not_mem_nil
+  | a :: l, l', found, b, member => by
+      have unfolded : (a :: l).mapM f = (f a).bind fun x => (l.mapM f).bind fun rest => some (x :: rest) := by
+        simp [List.mapM_cons]
+      rw [unfolded, Option.bind_eq_some_iff] at found
+      obtain ⟨x, fx, found'⟩ := found
+      obtain ⟨rest, restFound, same⟩ := Option.bind_eq_some_iff.mp found'
+      cases same
+      rcases List.mem_cons.mp member with rfl | inRest
+      · exact ⟨a, List.mem_cons_self, fx⟩
+      · obtain ⟨a', inL, fa'⟩ := mem_of_mapM_some restFound inRest
+        exact ⟨a', List.mem_cons_of_mem _ inL, fa'⟩
+
+/-- Moving a value keeps whether it is data: only its indices change. -/
+theorem isData_of_moveBVars {capture use : ℕ} {value moved' : Pattern} (movedTo : moveBVars capture use value = some moved') :
+    isData moved' = isData value := by
+  simp only [moveBVars] at movedTo
+  split at movedTo
+  · simp only [Option.some.injEq] at movedTo
+    subst movedTo
+    exact isData_liftBVars 0 _ value
+  · rw [← Mettapedia.OSLF.MeTTaIL.Substitution.liftBVars_of_lowerBVars? movedTo, isData_liftBVars]
+
+/-- What a rest contributes, moved, depends on the value of its name. -/
+theorem restSpliceMoved?_some (sites : Pattern) (witness : Bindings) (depth : ℕ) (kind : CollType) (rest : String) :
+    restSpliceMoved? sites witness depth kind (some rest) =
+      match lookupOrFvar witness rest with
+      | .collection boundKind tail none =>
+          if boundKind == kind then (moveValues sites rest depth tail).map (·, none) else some ([], some rest)
+      | _ => some ([], some rest) := by
+  simp only [restSpliceMoved?, lookupOrFvar, applyBindings, moveValues]
+  cases found : witness.find? (·.1 == rest) with
+  | none => rfl
+  | some entry =>
+      obtain ⟨key, value⟩ := entry
+      cases value with
+      | collection boundKind tail open_ =>
+          cases open_ with
+          | none =>
+              simp only
+              split
+              · cases captureDepth rest 0 sites <;> rfl
+              · rfl
+          | some _ => rfl
+      | _ => rfl
+
+mutual
+  /-- **An instance by the capture convention depends only on the values of the pattern's names.** -/
+  theorem applyBindingsMoved?_agree (sites : Pattern) {first second : Bindings} : ∀ (depth : ℕ) (p : Pattern),
+      (∀ name ∈ names p, lookupOrFvar first name = lookupOrFvar second name) →
+      applyBindingsMoved? sites first depth p = applyBindingsMoved? sites second depth p
+    | depth, .fvar name, agree => by
+        rw [applyBindingsMoved?_fvar, applyBindingsMoved?_fvar, agree name (by simp [names])]
+    | _, .bvar _, _ => rfl
+    | depth, .apply label arguments, agree => by
+        simp only [applyBindingsMoved?]
+        rw [applyBindingsMovedList?_agree sites depth arguments fun name inside => agree name (by simpa [names] using inside)]
+    | depth, .lambda binder body, agree => by
+        simp only [applyBindingsMoved?]
+        rw [applyBindingsMoved?_agree sites (depth + 1) body fun name inside => agree name (by simpa [names] using inside)]
+    | depth, .multiLambda arity binders body, agree => by
+        simp only [applyBindingsMoved?]
+        rw [applyBindingsMoved?_agree sites (depth + arity) body
+          fun name inside => agree name (by simpa [names] using inside)]
+    | depth, .subst body value, agree => by
+        simp only [applyBindingsMoved?]
+        rw [applyBindingsMoved?_agree sites (depth + 1) body fun name inside => agree name (by simp [names, inside]),
+          applyBindingsMoved?_agree sites depth value fun name inside => agree name (by simp [names, inside])]
+    | depth, .collection kind elements rest, agree => by
+        simp only [applyBindingsMoved?]
+        rw [applyBindingsMovedList?_agree sites depth elements fun name inside => agree name (by simp [names, inside])]
+        cases rest with
+        | none => rfl
+        | some restName =>
+            rw [restSpliceMoved?_some, restSpliceMoved?_some, agree restName (by simp [names])]
+
+  theorem applyBindingsMovedList?_agree (sites : Pattern) {first second : Bindings} :
+      ∀ (depth : ℕ) (ps : List Pattern),
+      (∀ name ∈ namesList ps, lookupOrFvar first name = lookupOrFvar second name) →
+      applyBindingsMovedList? sites first depth ps = applyBindingsMovedList? sites second depth ps
+    | _, [], _ => rfl
+    | depth, p :: ps, agree => by
+        simp only [applyBindingsMovedList?]
+        rw [applyBindingsMoved?_agree sites depth p fun name inside => agree name (by simp [namesList, inside]),
+          applyBindingsMovedList?_agree sites depth ps fun name inside => agree name (by simp [namesList, inside])]
+end
+
+mutual
+  /-- **An instance by the capture convention of a pattern without binder names, under data whose rests are settled,
+  is data.** -/
+  theorem moved_instance_data {bindings : Bindings} (values : DataOn bindings) (sites : Pattern) :
+      ∀ (depth : ℕ) (p : Pattern), p.hasCanonicalBinderMetadata = true → Settled bindings (vectorRests p) →
+        BagSettled bindings (bagRests p) → ∀ {q : Pattern}, applyBindingsMoved? sites bindings depth p = some q →
+          isData q = true
+    | depth, .fvar name, _, _, _, q, instance_ => by
+        rw [applyBindingsMoved?_fvar] at instance_
+        simp only [moveValue] at instance_
+        split at instance_
+        · rw [isData_of_moveBVars instance_]
+          exact lookupOrFvar_data values name
+        · simp only [Option.some.injEq] at instance_
+          subst instance_
+          exact lookupOrFvar_data values name
+    | _, .bvar _, _, _, _, q, instance_ => by
+        simp only [applyBindingsMoved?, Option.some.injEq] at instance_
+        subst instance_
+        rfl
+    | depth, .apply _ arguments, canonical, settled, bags, q, instance_ => by
+        simp only [Pattern.hasCanonicalBinderMetadata] at canonical
+        simp only [applyBindingsMoved?, Option.map_eq_some_iff] at instance_
+        obtain ⟨qs, argumentsMoved, rfl⟩ := instance_
+        simp only [isData]
+        exact moved_instanceList_data values sites depth arguments canonical settled bags argumentsMoved
+    | depth, .lambda _ body, canonical, settled, bags, q, instance_ => by
+        simp only [Pattern.hasCanonicalBinderMetadata, Bool.and_eq_true] at canonical
+        simp only [applyBindingsMoved?, Option.map_eq_some_iff] at instance_
+        obtain ⟨b, bodyMoved, rfl⟩ := instance_
+        simp only [isData, Bool.and_eq_true]
+        exact ⟨canonical.1, moved_instance_data values sites (depth + 1) body canonical.2 settled bags bodyMoved⟩
+    | depth, .multiLambda arity _ body, canonical, settled, bags, q, instance_ => by
+        simp only [Pattern.hasCanonicalBinderMetadata, Bool.and_eq_true] at canonical
+        simp only [applyBindingsMoved?, Option.map_eq_some_iff] at instance_
+        obtain ⟨b, bodyMoved, rfl⟩ := instance_
+        simp only [isData, Bool.and_eq_true]
+        exact ⟨canonical.1, moved_instance_data values sites (depth + arity) body canonical.2 settled bags bodyMoved⟩
+    | depth, .subst body value, canonical, settled, bags, q, instance_ => by
+        simp only [Pattern.hasCanonicalBinderMetadata, Bool.and_eq_true] at canonical
+        simp only [applyBindingsMoved?, Option.bind_eq_some_iff, Option.map_eq_some_iff] at instance_
+        obtain ⟨v, valueMoved, b, bodyMoved, rfl⟩ := instance_
+        simp only [instantiateBVar]
+        exact isData_instantiateBVarAt
+          (moved_instance_data values sites depth value canonical.2
+            (fun rest inside => settled rest (by simp [vectorRests, inside]))
+            (fun pair inside => bags pair (by simp [bagRests, inside])) valueMoved)
+          0 _ (moved_instance_data values sites (depth + 1) body canonical.1
+            (fun rest inside => settled rest (by simp [vectorRests, inside]))
+            (fun pair inside => bags pair (by simp [bagRests, inside])) bodyMoved)
+    | depth, .collection kind elements rest, canonical, settled, bags, q, instance_ => by
+        simp only [Pattern.hasCanonicalBinderMetadata] at canonical
+        cases rest with
+        | none =>
+            obtain ⟨qs, elementsMoved, rfl⟩ := applyBindingsMoved?_collection_none instance_
+            simp only [isData, Option.isNone_none, Bool.true_and]
+            exact moved_instanceList_data values sites depth elements canonical
+              (fun name inside => settled name (by cases kind <;> simp [vectorRests, inside]))
+              (fun pair inside => bags pair (by cases kind <;> simp [bagRests, inside])) elementsMoved
+        | some restName =>
+            obtain ⟨tail, bound⟩ : ∃ tail, bindings.find? (·.1 == restName) =
+                some (restName, .collection kind tail none) := by
+              cases kind with
+              | vec => exact settled restName (by simp [vectorRests])
+              | hashBag => exact bags (restName, .hashBag) (by simp [bagRests])
+              | hashSet => exact bags (restName, .hashSet) (by simp [bagRests])
+            have back : isDataList tail = true := by
+              simpa [isData] using values restName _ bound
+            obtain ⟨qs, moved', elementsMoved, restMoved, rfl⟩ := applyBindingsMoved?_collection_bound bound instance_
+            have front := isDataList_iff.mp (moved_instanceList_data values sites depth elements canonical
+              (fun name inside => settled name (by cases kind <;> simp [vectorRests, inside]))
+              (fun pair inside => bags pair (by cases kind <;> simp [bagRests, inside])) elementsMoved)
+            have restData : isDataList moved' = true := by
+              simp only [moveValues] at restMoved
+              split at restMoved
+              · refine isDataList_iff.mpr fun term member => ?_
+                obtain ⟨original, inTail, movedOriginal⟩ := mem_of_mapM_some restMoved member
+                rw [isData_of_moveBVars movedOriginal]
+                exact isDataList_iff.mp back original inTail
+              · simp only [Option.some.injEq] at restMoved
+                subst restMoved
+                exact back
+            simp only [isData, Option.isNone_none, Bool.true_and]
+            refine isDataList_iff.mpr fun term member => ?_
+            rcases List.mem_append.mp member with inFront | inBack
+            · exact front term inFront
+            · exact isDataList_iff.mp restData term inBack
+
+  theorem moved_instanceList_data {bindings : Bindings} (values : DataOn bindings) (sites : Pattern) :
+      ∀ (depth : ℕ) (ps : List Pattern), Pattern.hasCanonicalBinderMetadataList ps = true →
+        Settled bindings (vectorRestsList ps) → BagSettled bindings (bagRestsList ps) →
+        ∀ {qs : List Pattern}, applyBindingsMovedList? sites bindings depth ps = some qs → isDataList qs = true
+    | _, [], _, _, _, qs, instances => by
+        simp only [applyBindingsMovedList?, Option.some.injEq] at instances
+        subst instances
+        rfl
+    | depth, p :: ps, canonical, settled, bags, qs, instances => by
+        simp only [Pattern.hasCanonicalBinderMetadataList, Bool.and_eq_true] at canonical
+        simp only [applyBindingsMovedList?, Option.bind_eq_some_iff, Option.map_eq_some_iff] at instances
+        obtain ⟨q, headMoved, rest, tailMoved, rfl⟩ := instances
+        simp only [isDataList, Bool.and_eq_true]
+        exact ⟨moved_instance_data values sites depth p canonical.1
+            (fun name inside => settled name (by simp [vectorRestsList, inside]))
+            (fun pair inside => bags pair (by simp [bagRestsList, inside])) headMoved,
+          moved_instanceList_data values sites depth ps canonical.2
+            (fun name inside => settled name (by simp [vectorRestsList, inside]))
+            (fun pair inside => bags pair (by simp [bagRestsList, inside])) tailMoved⟩
+end
+
 /-! ## The values an instance substitutes -/
 
 mutual
-  /-- **The values an instance substitutes**: at each explicit substitution of a pattern, the instance of its value. -/
+  /-- **The values an instance substitutes**: at each explicit substitution of a pattern, the instance of its value by
+  the capture convention, where there is one. -/
   def substValues (sites : Pattern) (witness : Bindings) : ℕ → Pattern → List Pattern
     | _, .fvar _ => []
     | _, .bvar _ => []
     | depth, .apply _ arguments => substValuesList sites witness depth arguments
     | depth, .lambda _ body => substValues sites witness (depth + 1) body
     | depth, .multiLambda arity _ body => substValues sites witness (depth + arity) body
-    | depth, .subst body value => applyBindingsScoped sites witness depth value ::
+    | depth, .subst body value => (applyBindingsMoved? sites witness depth value).toList ++
         (substValues sites witness (depth + 1) body ++ substValues sites witness depth value)
     | depth, .collection _ elements _ => substValuesList sites witness depth elements
 
@@ -1676,7 +2203,7 @@ mutual
           agree name (by simpa [names] using inside)
     | depth, .subst body value, agree => by
         simp only [substValues]
-        rw [applyBindingsScoped_agree sites depth value fun name inside => agree name (by simp [names, inside]),
+        rw [applyBindingsMoved?_agree sites depth value fun name inside => agree name (by simp [names, inside]),
           substValues_agree sites (depth + 1) body fun name inside => agree name (by simp [names, inside]),
           substValues_agree sites depth value fun name inside => agree name (by simp [names, inside])]
     | depth, .collection _ elements _, agree => by
@@ -1694,7 +2221,7 @@ mutual
 end
 
 mutual
-  /-- **The values a scope-correct instance substitutes are data**, under data whose rests are settled. -/
+  /-- **The values an instance substitutes are data**, under data whose rests are settled. -/
   theorem substValues_data {bindings : Bindings} (values : DataOn bindings) (sites : Pattern) :
       ∀ (depth : ℕ) (p : Pattern), p.hasCanonicalBinderMetadata = true → Settled bindings (vectorRests p) →
         BagSettled bindings (bagRests p) → ∀ v ∈ substValues sites bindings depth p, isData v = true
@@ -1722,9 +2249,9 @@ mutual
           settled rest (by simp [vectorRests, member])
         have valueBags : BagSettled bindings (bagRests value) := fun pair member =>
           bags pair (by simp [bagRests, member])
-        simp only [substValues, List.mem_cons, List.mem_append] at inside
-        rcases inside with rfl | inBody | inValue
-        · exact scoped_data values sites depth value canonical.2 valueSettled valueBags
+        simp only [substValues, List.mem_append, Option.mem_toList] at inside
+        rcases inside with valueMoved | inBody | inValue
+        · exact moved_instance_data values sites depth value canonical.2 valueSettled valueBags valueMoved
         · exact substValues_data values sites (depth + 1) body canonical.1 bodySettled bodyBags v inBody
         · exact substValues_data values sites depth value canonical.2 valueSettled valueBags v inValue
     | depth, .collection kind elements rest, canonical, settled, bags, v, inside => by
@@ -1785,7 +2312,8 @@ theorem appTerm_inj {a b c d : Tm} (same : appTerm a b = appTerm c d) : a = c �
 
 /-- **The converses of a goal of an instantiation**: lowering for a lift, wrapping for an unwrap. For an instantiation
 of a substitution, the value is not read off the instance: it is chosen as a datum over the supply, and the instance
-is abstracted over it, which reads every body back. -/
+is abstracted over it, which reads every body back. A lowering is read back by lifting, which recovers the value it
+lowered, and then by the lowering itself, as a check. -/
 def buildConverse? : Goal → Option (List Goal)
   | .ask relation input output =>
       if relation = liftRelation then
@@ -1797,6 +2325,12 @@ def buildConverse? : Goal → Option (List Goal)
         (splitRow? input).bind fun split => (splitRow? split.1).map fun inner =>
           [.ask DataClauses.datumRelation DataClauses.unitTerm inner.2,
             .ask abstractRelation (appTerm split.1 output) split.2]
+      else if relation = lowerRelation then
+        (splitRow? input).map fun split => [.ask liftRelation (appTerm split.1 output) split.2,
+          .ask lowerRelation input output]
+      else if relation = lowerListRelation then
+        (splitRow? input).map fun split => [.ask liftListRelation (appTerm split.1 output) split.2,
+          .ask lowerListRelation input output]
       else none
   | .query _ => none
 
@@ -1834,9 +2368,12 @@ structure ConverseClauses (program : List Clause) : Prop where
   wraps : ∀ c ∈ wrapClauses, c ∈ program
   onlyWraps : ∀ c ∈ program, c.relation = wrapRelation → c ∈ wrapClauses
 
-/-- **A goal an instantiation asks**: a lift of a value or of a list by a shift, an unwrap, or an instantiation. -/
+/-- **A goal an instantiation asks**: a lift or a lowering of a value or of a list by a shift, an unwrap, or an
+instantiation. -/
 inductive BuildGoal : Goal → Prop
   | lift {relation shift : ℕ} {source fresh : Tm} : relation = liftRelation ∨ relation = liftListRelation →
+      BuildGoal (.ask relation (triple (symTerm 0) (numeralTerm shift) source) fresh)
+  | lower {relation shift : ℕ} {source fresh : Tm} : relation = lowerRelation ∨ relation = lowerListRelation →
       BuildGoal (.ask relation (triple (symTerm 0) (numeralTerm shift) source) fresh)
   | unwrap {rest list : Tm} : BuildGoal (.ask unwrapRelation rest list)
   | instantiate {input output : Tm} : BuildGoal (.ask instantiateRelation input output)
@@ -1875,7 +2412,7 @@ theorem buildConverse_sound (build : BuildClauses program) (converses : Converse
   | query _ => simp [buildConverse?] at found
   | ask relation input output =>
       simp only [buildConverse?] at found
-      split_ifs at found with isLift isList isUnwrap isInstantiate
+      split_ifs at found with isLift isList isUnwrap isInstantiate isLower isLowerList
       · obtain ⟨⟨function, argument⟩, split, rfl⟩ := Option.map_eq_some_iff.mp found
         subst isLift
         rw [splitRow?_some split]
@@ -1901,6 +2438,12 @@ theorem buildConverse_sound (build : BuildClauses program) (converses : Converse
         simp only [goalHolds, RootRewritesOnTheStep.inst_appTerm] at held ⊢
         obtain ⟨depth, derived⟩ := held
         exact ScopeClauses.abstract_instantiate converses.abstracts depth _ _ _ derived
+      · obtain ⟨⟨function, argument⟩, -, rfl⟩ := Option.map_eq_some_iff.mp found
+        subst isLower
+        exact holds _ (List.mem_cons_of_mem _ List.mem_cons_self)
+      · obtain ⟨⟨function, argument⟩, -, rfl⟩ := Option.map_eq_some_iff.mp found
+        subst isLowerList
+        exact holds _ (List.mem_cons_of_mem _ List.mem_cons_self)
 
 /-- **The converses of a goal an instantiation asks hold when the goal does**, and the values it chooses hold. -/
 theorem buildConverse_complete (build : BuildClauses program) (converses : ConverseClauses program)
@@ -1930,6 +2473,34 @@ theorem buildConverse_complete (build : BuildClauses program) (converses : Conve
           RootRewritesOnTheStep.inst_numeralTerm] at holds ⊢
         obtain ⟨depth, derived⟩ := holds
         exact ScopeClauses.liftList_lower converses.lowers depth _ _ _ _ derived
+  | lower isLower =>
+      rcases isLower with rfl | rfl
+      · simp only [buildConverse?, show lowerRelation ≠ liftRelation by decide,
+          show lowerRelation ≠ liftListRelation by decide, show lowerRelation ≠ unwrapRelation by decide,
+          show lowerRelation ≠ instantiateRelation by decide, ↓reduceIte, triple, splitRow?_appTerm, Option.map_some,
+          Option.some.injEq] at found
+        subst found
+        intro g inside
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at inside
+        rcases inside with rfl | rfl
+        · simp only [goalHolds, triple, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
+            RootRewritesOnTheStep.inst_numeralTerm] at holds ⊢
+          obtain ⟨depth, derived⟩ := holds
+          exact ScopeClauses.lower_lift converses.lowers depth _ _ _ derived
+        · exact holds
+      · simp only [buildConverse?, show lowerListRelation ≠ liftRelation by decide,
+          show lowerListRelation ≠ liftListRelation by decide, show lowerListRelation ≠ unwrapRelation by decide,
+          show lowerListRelation ≠ instantiateRelation by decide, show lowerListRelation ≠ lowerRelation by decide,
+          ↓reduceIte, triple, splitRow?_appTerm, Option.map_some, Option.some.injEq] at found
+        subst found
+        intro g inside
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at inside
+        rcases inside with rfl | rfl
+        · simp only [goalHolds, triple, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
+            RootRewritesOnTheStep.inst_numeralTerm] at holds ⊢
+          obtain ⟨depth, derived⟩ := holds
+          exact ScopeClauses.lowerList_lift converses.lowers depth _ _ _ derived
+        · exact holds
   | unwrap =>
       simp only [buildConverse?, show unwrapRelation ≠ liftRelation by decide,
         show unwrapRelation ≠ liftListRelation by decide, ↓reduceIte, Option.some.injEq] at found
@@ -2021,7 +2592,7 @@ theorem datum_of_converses : ∀ {goals inverse : List Goal}, buildConverses goa
         | query _ => simp [buildConverse?] at converseFound
         | ask relation input output =>
             simp only [buildConverse?] at converseFound
-            split_ifs at converseFound with isLift isList isUnwrap isInstantiate
+            split_ifs at converseFound with isLift isList isUnwrap isInstantiate isLower isLowerList
             · obtain ⟨_, -, rfl⟩ := Option.map_eq_some_iff.mp converseFound
               exact absurd (Goal.ask.inj (List.mem_singleton.mp here)).1 (by decide)
             · obtain ⟨_, -, rfl⟩ := Option.map_eq_some_iff.mp converseFound
@@ -2040,6 +2611,12 @@ theorem datum_of_converses : ∀ {goals inverse : List Goal}, buildConverses goa
                 rw [splitRow?_some split, splitRow?_some inner]
                 exact List.mem_cons_self
               · exact absurd (Goal.ask.inj same).1 (by decide)
+            · obtain ⟨_, -, rfl⟩ := Option.map_eq_some_iff.mp converseFound
+              simp only [List.mem_cons, List.not_mem_nil, or_false] at here
+              rcases here with same | same <;> exact absurd (Goal.ask.inj same).1 (by decide)
+            · obtain ⟨_, -, rfl⟩ := Option.map_eq_some_iff.mp converseFound
+              simp only [List.mem_cons, List.not_mem_nil, or_false] at here
+              rcases here with same | same <;> exact absurd (Goal.ask.inj same).1 (by decide)
 
 /-- **Substitutions read back**: at each instantiation of a substitution among the goals, an instance that is a term has
 a value of data and a body, which instantiate to it. -/
@@ -2084,14 +2661,34 @@ theorem lifted_goals {relation shift source fresh : ℕ}
     subst inside
     exact .lift isLift
 
+/-- The relation that moves a value is a lift or a lowering. -/
+theorem moveOf_relation (list : Bool) (sites : Pattern) (name : String) (depth : ℕ) :
+    ((moveOf list sites name depth).1 = liftRelation ∨ (moveOf list sites name depth).1 = liftListRelation) ∨
+      ((moveOf list sites name depth).1 = lowerRelation ∨ (moveOf list sites name depth).1 = lowerListRelation) := by
+  unfold moveOf
+  split
+  · split <;> cases list <;> simp
+  · cases list <;> simp
+
+theorem moved_goals {list : Bool} {sites : Pattern} {name : String} {depth source fresh : ℕ} :
+    ∀ g ∈ (moved list sites name depth source fresh).2, BuildGoal g := by
+  intro g inside
+  rcases moveOf_relation list sites name depth with isLift | isLower
+  · exact lifted_goals isLift g inside
+  · by_cases zero : (moveOf list sites name depth).2 = 0
+    · simp [moved, lifted, zero] at inside
+    · simp only [moved, lifted, zero, ↓reduceIte, List.mem_singleton] at inside
+      subst inside
+      exact .lower isLower
+
 mutual
-  /-- **An instantiation lowering asks lifts, unwraps and instantiations only.** -/
+  /-- **An instantiation lowering asks lifts, lowerings, unwraps and instantiations only.** -/
   theorem buildRow_goals : ∀ (p : Pattern) {depth next next' : ℕ} {t : Tm} {goals : List Goal},
       buildRow rests avoid sites depth next p = some (t, goals, next') → ∀ g ∈ goals, BuildGoal g
     | .fvar name, depth, next, _, _, _, lowered => by
         simp only [buildRow, Option.some.injEq, Prod.mk.injEq] at lowered
         obtain ⟨-, rfl, -⟩ := lowered
-        exact lifted_goals (by split <;> simp)
+        exact moved_goals
     | .bvar _, _, _, _, _, _, lowered => by
         simp only [buildRow, Option.some.injEq, Prod.mk.injEq] at lowered
         obtain ⟨-, rfl, -⟩ := lowered
@@ -2128,7 +2725,7 @@ mutual
           obtain ⟨⟨_, _, _⟩, found, -, rfl, -⟩ := lowered
           intro g inside
           rcases List.mem_append.mp inside with inLift | inElements
-          · exact lifted_goals (.inr rfl) g inLift
+          · exact moved_goals g inLift
           · exact buildRows_goals elements found g inElements
         · simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered
           obtain ⟨⟨_, _, _⟩, found, -, rfl, -⟩ := lowered
@@ -2136,7 +2733,7 @@ mutual
           simp only [List.mem_cons, List.mem_append] at inside
           rcases inside with (rfl | inLift) | inElements
           · exact .unwrap
-          · exact lifted_goals (.inr rfl) g inLift
+          · exact moved_goals g inLift
           · exact buildRows_goals elements found g inElements
     | .collection .hashBag elements none, depth, _, _, _, _, lowered => by
         simp only [buildRow, Option.map_eq_some_iff, Prod.mk.injEq] at lowered
@@ -2151,7 +2748,7 @@ mutual
           simp only [List.mem_cons, List.mem_append] at inside
           rcases inside with (rfl | inLift) | inElements
           · exact .unwrap
-          · exact lifted_goals (.inr rfl) g inLift
+          · exact moved_goals g inLift
           · exact buildRows_goals elements found g inElements
         · cases lowered
     | .collection .hashSet elements none, depth, _, _, _, _, lowered => by
@@ -2167,7 +2764,7 @@ mutual
           simp only [List.mem_cons, List.mem_append] at inside
           rcases inside with (rfl | inLift) | inElements
           · exact .unwrap
-          · exact lifted_goals (.inr rfl) g inLift
+          · exact moved_goals g inLift
           · exact buildRows_goals elements found g inElements
         · cases lowered
 
@@ -2219,6 +2816,62 @@ theorem lifted_converses {relation shift source fresh : ℕ}
       subst inside
       exact rowBound _ (by simp [lifted, zero])
 
+/-- **The converses of a lowered value read the value back from the row**: lifting it, then checking the lowering. -/
+theorem lowered_converses {relation shift source fresh : ℕ}
+    (isLower : relation = lowerRelation ∨ relation = lowerListRelation) :
+    ∃ inverse, buildConverses (lifted relation shift source fresh).2 = some inverse ∧
+      ∀ {bound : List ℕ}, (∀ u ∈ unknowns (lifted relation shift source fresh).1, u ∈ bound) →
+        InputsBound bound inverse ∧ source ∈ bound ++ inverse.flatMap goalUnknowns := by
+  by_cases zero : shift = 0
+  · refine ⟨[], by simp [lifted, zero, buildConverses], fun rowBound => ⟨.nil _, ?_⟩⟩
+    have here := rowBound source (by simp [lifted, zero])
+    simpa using here
+  · have freshBound : ∀ {bound : List ℕ}, (∀ u ∈ unknowns (lifted relation shift source fresh).1, u ∈ bound) →
+        fresh ∈ bound := fun rowBound => rowBound _ (by simp [lifted, zero])
+    rcases isLower with rfl | rfl
+    · refine ⟨[.ask liftRelation (appTerm (appTerm (symTerm 0) (numeralTerm shift)) (.var fresh)) (.var source),
+        .ask lowerRelation (triple (symTerm 0) (numeralTerm shift) (.var source)) (.var fresh)],
+        by simp [lifted, zero, buildConverses, buildConverse?, triple, splitRow?_appTerm,
+          show lowerRelation ≠ liftRelation by decide, show lowerRelation ≠ liftListRelation by decide,
+          show lowerRelation ≠ unwrapRelation by decide, show lowerRelation ≠ instantiateRelation by decide],
+        fun rowBound => ⟨.cons (fun x inside => ?_) (.cons (fun x inside => ?_) (.nil _)), by simp [goalUnknowns]⟩⟩
+      · simp only [goalInputs, RootRewritesOnTheStep.unknowns_appTerm, RootRewritesOnTheStep.unknowns_symTerm,
+          RootRewritesOnTheStep.unknowns_numeralTerm, DemandTransformation.unknowns_unknown, List.nil_append,
+          List.mem_singleton] at inside
+        subst inside
+        exact freshBound rowBound
+      · simp only [goalInputs, triple, RootRewritesOnTheStep.unknowns_appTerm, RootRewritesOnTheStep.unknowns_symTerm,
+          RootRewritesOnTheStep.unknowns_numeralTerm, DemandTransformation.unknowns_unknown, List.nil_append,
+          List.mem_singleton] at inside
+        subst inside
+        simp [goalUnknowns]
+    · refine ⟨[.ask liftListRelation (appTerm (appTerm (symTerm 0) (numeralTerm shift)) (.var fresh)) (.var source),
+        .ask lowerListRelation (triple (symTerm 0) (numeralTerm shift) (.var source)) (.var fresh)],
+        by simp [lifted, zero, buildConverses, buildConverse?, triple, splitRow?_appTerm,
+          show lowerListRelation ≠ liftRelation by decide, show lowerListRelation ≠ liftListRelation by decide,
+          show lowerListRelation ≠ unwrapRelation by decide, show lowerListRelation ≠ instantiateRelation by decide,
+          show lowerListRelation ≠ lowerRelation by decide],
+        fun rowBound => ⟨.cons (fun x inside => ?_) (.cons (fun x inside => ?_) (.nil _)), by simp [goalUnknowns]⟩⟩
+      · simp only [goalInputs, RootRewritesOnTheStep.unknowns_appTerm, RootRewritesOnTheStep.unknowns_symTerm,
+          RootRewritesOnTheStep.unknowns_numeralTerm, DemandTransformation.unknowns_unknown, List.nil_append,
+          List.mem_singleton] at inside
+        subst inside
+        exact freshBound rowBound
+      · simp only [goalInputs, triple, RootRewritesOnTheStep.unknowns_appTerm, RootRewritesOnTheStep.unknowns_symTerm,
+          RootRewritesOnTheStep.unknowns_numeralTerm, DemandTransformation.unknowns_unknown, List.nil_append,
+          List.mem_singleton] at inside
+        subst inside
+        simp [goalUnknowns]
+
+/-- **The converses of a moved value read the value back from the row.** -/
+theorem moved_converses {list : Bool} {sites : Pattern} {name : String} {depth source fresh : ℕ} :
+    ∃ inverse, buildConverses (moved list sites name depth source fresh).2 = some inverse ∧
+      ∀ {bound : List ℕ}, (∀ u ∈ unknowns (moved list sites name depth source fresh).1, u ∈ bound) →
+        InputsBound bound inverse ∧ source ∈ bound ++ inverse.flatMap goalUnknowns := by
+  rcases moveOf_relation list sites name depth with isLift | isLower
+  · exact lifted_converses isLift
+  · exact lowered_converses isLower
+
 theorem buildRows_close : ∀ (patterns : List Pattern) {depth next next' : ℕ} {close list : Tm} {goals : List Goal},
     buildRows rests avoid sites depth next patterns close = some (list, goals, next') →
       ∀ u ∈ unknowns close, u ∈ unknowns list
@@ -2236,8 +2889,7 @@ theorem buildRows_close : ∀ (patterns : List Pattern) {depth next next' : ℕ}
 /-- The converses of the instantiation of a bag's or a set's rest: the elements, the list lowered, then wrapped. -/
 theorem bagRest_converses {kind : CollType} {elements : List Pattern} {restName : String} {depth next last : ℕ}
     {list : Tm} {elementGoals : List Goal}
-    (elementsFound : buildRows rests avoid sites depth (next + 2) elements (lifted liftListRelation
-      (shiftOf sites restName depth) (listUnknown avoid next) (listUnknown avoid (next + 1))).1 =
+    (elementsFound : buildRows rests avoid sites depth (next + 2) elements (moved true sites restName depth (listUnknown avoid next) (listUnknown avoid (next + 1))).1 =
         some (list, elementGoals, last))
     (elementsConverses : ∀ {inverse : List Goal}, buildConverses elementGoals = some inverse →
       ∀ {bound : List ℕ}, (∀ u ∈ unknowns list, u ∈ bound) →
@@ -2246,15 +2898,14 @@ theorem bagRest_converses {kind : CollType} {elements : List Pattern} {restName 
     {inverse : List Goal}
     (found : buildConverses (Goal.ask unwrapRelation (.var (labelCode restName))
       (appTerm (symTerm (collectionCode kind)) (.var (listUnknown avoid next))) ::
-        (lifted liftListRelation (shiftOf sites restName depth) (listUnknown avoid next)
+        (moved true sites restName depth (listUnknown avoid next)
           (listUnknown avoid (next + 1))).2 ++ elementGoals) = some inverse)
     {bound : List ℕ} (rowBound : ∀ u ∈ unknowns (collectionTerm kind list), u ∈ bound) :
     InputsBound bound inverse ∧
       ∀ name ∈ names (.collection kind elements (some restName)), labelCode name ∈
         bound ++ inverse.flatMap goalUnknowns := by
-  obtain ⟨liftInverse, liftFound, liftBound⟩ := lifted_converses (relation := liftListRelation)
-    (shift := shiftOf sites restName depth) (source := listUnknown avoid next)
-    (fresh := listUnknown avoid (next + 1)) (.inr rfl)
+  obtain ⟨liftInverse, liftFound, liftBound⟩ := moved_converses (list := true) (sites := sites) (name := restName)
+    (depth := depth) (source := listUnknown avoid next) (fresh := listUnknown avoid (next + 1))
   rw [buildConverses_append] at found
   simp only [buildConverses, liftFound, buildConverse?, show unwrapRelation ≠ liftRelation by decide,
     show unwrapRelation ≠ liftListRelation by decide, ↓reduceIte, Option.bind_some, Option.map_some,
@@ -2291,12 +2942,11 @@ mutual
     | .fvar name, depth, next, _, _, _, lowered, inverse, found, bound, rowBound => by
         simp only [buildRow, Option.some.injEq, Prod.mk.injEq] at lowered
         obtain ⟨rfl, rfl, -⟩ := lowered
-        obtain ⟨computed, computedFound, computedBound⟩ := lifted_converses (relation := if name ∈ rests then
-          liftListRelation else liftRelation) (shift := shiftOf sites name depth) (source := labelCode name)
-          (fresh := listUnknown avoid next) (by split <;> simp)
+        obtain ⟨computed, computedFound, computedBound⟩ := moved_converses (list := decide (name ∈ rests))
+          (sites := sites) (name := name) (depth := depth) (source := labelCode name) (fresh := listUnknown avoid next)
         obtain rfl : inverse = computed := Option.some.inj (found.symm.trans computedFound)
-        have bound' : ∀ u ∈ unknowns (lifted (if name ∈ rests then liftListRelation else liftRelation)
-            (shiftOf sites name depth) (labelCode name) (listUnknown avoid next)).1, u ∈ bound := by
+        have bound' : ∀ u ∈ unknowns (moved (decide (name ∈ rests)) sites name depth (labelCode name)
+            (listUnknown avoid next)).1, u ∈ bound := by
           intro u inside
           apply rowBound u
           split
@@ -2385,9 +3035,8 @@ mutual
         split at lowered
         · simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered
           obtain ⟨⟨list, elementGoals, last⟩, elementsFound, rfl, rfl, -⟩ := lowered
-          obtain ⟨liftInverse, liftFound, liftBound⟩ := lifted_converses (relation := liftListRelation)
-            (shift := shiftOf sites restName depth) (source := labelCode restName)
-            (fresh := listUnknown avoid next) (.inr rfl)
+          obtain ⟨liftInverse, liftFound, liftBound⟩ := moved_converses (list := true) (sites := sites)
+            (name := restName) (depth := depth) (source := labelCode restName) (fresh := listUnknown avoid next)
           rw [buildConverses_append, liftFound] at found
           simp only [Option.bind_eq_some_iff, Option.map_eq_some_iff, Option.some.injEq, exists_eq_left'] at found
           obtain ⟨elementInverse, elementInverseFound, rfl⟩ := found
@@ -2534,11 +3183,60 @@ theorem liftedList_captures (build : BuildClauses program) {shift source fresh :
     obtain ⟨depth, derived⟩ := asked
     exact ScopeClauses.liftList_decode build.scope depth _ _ _ items derived
 
+/-- What a moved value's goals and its row hold, when the row is a term: the source is a term too. -/
+theorem moved_captures (build : BuildClauses program) {sites : Pattern} {name : String} {depth source fresh : ℕ}
+    {θ : ℕ → Expr} {s : Pattern} (rowIs : inst θ (moved false sites name depth source fresh).1 = encode s)
+    (goals : ∀ g ∈ (moved false sites name depth source fresh).2, goalHolds R (Derives R program) θ g) :
+    ∃ value, θ source = encode value := by
+  simp only [moved, moveOf] at rowIs goals
+  cases captured : captureDepth name 0 sites with
+  | none =>
+      simp only [captured, Bool.false_eq_true, ↓reduceIte] at rowIs goals
+      exact lifted_captures build rowIs goals
+  | some c =>
+      simp only [captured, Bool.false_eq_true, ↓reduceIte] at rowIs goals
+      by_cases le : c ≤ depth
+      · simp only [le, ↓reduceIte] at rowIs goals
+        exact lifted_captures build rowIs goals
+      · simp only [le, ↓reduceIte] at rowIs goals
+        have away : c - depth ≠ 0 := by omega
+        simp only [lifted, away, ↓reduceIte, DemandTransformation.inst_unknown] at rowIs goals
+        have asked := goals _ List.mem_cons_self
+        simp only [goalHolds, triple, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
+          DemandTransformation.inst_unknown, RootRewritesOnTheStep.inst_numeralTerm, rowIs] at asked
+        obtain ⟨depth', derived⟩ := asked
+        obtain ⟨depth'', lifted'⟩ := ScopeClauses.lower_lift build.lowers depth' _ _ _ derived
+        exact ⟨_, (lift_iff build.scope 0 (c - depth) s).mp ⟨depth'', lifted'⟩⟩
+
+/-- What a moved list's goals and its row hold, when the row is a list of terms: the source is one too. -/
+theorem movedList_captures (build : BuildClauses program) {sites : Pattern} {name : String} {depth source fresh : ℕ}
+    {θ : ℕ → Expr} {items : List Pattern} (rowIs : inst θ (moved true sites name depth source fresh).1 = encodeList items)
+    (goals : ∀ g ∈ (moved true sites name depth source fresh).2, goalHolds R (Derives R program) θ g) :
+    ∃ tail, θ source = encodeList tail := by
+  simp only [moved, moveOf] at rowIs goals
+  cases captured : captureDepth name 0 sites with
+  | none =>
+      simp only [captured, ↓reduceIte] at rowIs goals
+      exact liftedList_captures build rowIs goals
+  | some c =>
+      simp only [captured, ↓reduceIte] at rowIs goals
+      by_cases le : c ≤ depth
+      · simp only [le, ↓reduceIte] at rowIs goals
+        exact liftedList_captures build rowIs goals
+      · simp only [le, ↓reduceIte] at rowIs goals
+        have away : c - depth ≠ 0 := by omega
+        simp only [lifted, away, ↓reduceIte, DemandTransformation.inst_unknown] at rowIs goals
+        have asked := goals _ List.mem_cons_self
+        simp only [goalHolds, triple, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
+          DemandTransformation.inst_unknown, RootRewritesOnTheStep.inst_numeralTerm, rowIs] at asked
+        obtain ⟨depth', derived⟩ := asked
+        obtain ⟨depth'', lifted'⟩ := ScopeClauses.lowerList_lift build.lowers depth' _ _ _ derived
+        exact ⟨_, ScopeClauses.liftList_sound build.scope depth'' 0 (c - depth) items _ lifted'⟩
+
 /-- What the instantiation of a bag's or a set's rest holds: its elements' names, and the rest a collection. -/
 theorem bagRest_captures (build : BuildClauses program) {kind : CollType} {elements : List Pattern}
     {restName : String} {depth next last : ℕ} {list : Tm} {elementGoals : List Goal} (outside : restName ∉ rests)
-    (elementsFound : buildRows rests avoid sites depth (next + 2) elements (lifted liftListRelation
-      (shiftOf sites restName depth) (listUnknown avoid next) (listUnknown avoid (next + 1))).1 =
+    (elementsFound : buildRows rests avoid sites depth (next + 2) elements (moved true sites restName depth (listUnknown avoid next) (listUnknown avoid (next + 1))).1 =
         some (list, elementGoals, last))
     (elementsCaptured : ∀ {inverse : List Goal}, buildConverses elementGoals = some inverse →
       ∀ {θ : ℕ → Expr} {items : List Pattern}, inst θ list = encodeList items →
@@ -2547,16 +3245,16 @@ theorem bagRest_captures (build : BuildClauses program) {kind : CollType} {eleme
     {inverse : List Goal}
     (found : buildConverses (Goal.ask unwrapRelation (.var (labelCode restName))
       (appTerm (symTerm (collectionCode kind)) (.var (listUnknown avoid next))) ::
-        (lifted liftListRelation (shiftOf sites restName depth) (listUnknown avoid next)
+        (moved true sites restName depth (listUnknown avoid next)
           (listUnknown avoid (next + 1))).2 ++ elementGoals) = some inverse)
     {θ : ℕ → Expr} {s : Pattern} (rowIs : inst θ (collectionTerm kind list) = encode s)
     (goals : ∀ g ∈ Goal.ask unwrapRelation (.var (labelCode restName))
       (appTerm (symTerm (collectionCode kind)) (.var (listUnknown avoid next))) ::
-        (lifted liftListRelation (shiftOf sites restName depth) (listUnknown avoid next)
+        (moved true sites restName depth (listUnknown avoid next)
           (listUnknown avoid (next + 1))).2 ++ elementGoals, goalHolds R (Derives R program) θ g)
     (read : SubstitutionsRead θ (Goal.ask unwrapRelation (.var (labelCode restName))
       (appTerm (symTerm (collectionCode kind)) (.var (listUnknown avoid next))) ::
-        (lifted liftListRelation (shiftOf sites restName depth) (listUnknown avoid next)
+        (moved true sites restName depth (listUnknown avoid next)
           (listUnknown avoid (next + 1))).2 ++ elementGoals)) :
     ∀ name ∈ names (.collection kind elements (some restName)), OrderedRows.Captured rests θ name := by
   rw [CollectionMatching.inst_collectionTerm] at rowIs
@@ -2569,7 +3267,7 @@ theorem bagRest_captures (build : BuildClauses program) {kind : CollType} {eleme
       (fun g inside' => goals g (List.mem_append_right _ inside'))
       (read.mono fun _ inside' => List.mem_append_right _ inside') name inElements
   · obtain ⟨rest, restIs⟩ := buildRows_tail elements elementsFound itemsIs
-    obtain ⟨tail, tailIs⟩ := liftedList_captures build restIs fun g inside' =>
+    obtain ⟨tail, tailIs⟩ := movedList_captures build restIs fun g inside' =>
       goals g (List.mem_append_left _ (List.mem_cons_of_mem _ inside'))
     have unwrapped := goals _ (List.mem_append_left _ List.mem_cons_self)
     simp only [goalHolds, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
@@ -2595,10 +3293,10 @@ mutual
         · rw [ite_eq_left inRests]
           simp only [inRests, ↓reduceIte] at rowIs goals
           obtain ⟨items, itemsIs⟩ := OrderedRows.list_of_vectorTerm rowIs
-          exact liftedList_captures build itemsIs goals
+          exact movedList_captures build itemsIs goals
         · rw [ite_eq_right inRests]
           simp only [inRests, ↓reduceIte] at rowIs goals
-          exact lifted_captures build rowIs goals
+          exact moved_captures build rowIs goals
     | .bvar _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, inside => by simp [names] at inside
     | .apply _ arguments, depth, _, _, _, _, lowered, _, found, θ, s, rowIs, goals, read, name, inside => by
         simp only [buildRow, Option.map_eq_some_iff, Prod.mk.injEq] at lowered
@@ -2657,7 +3355,7 @@ mutual
           · obtain ⟨rest, restIs⟩ := buildRows_tail elements elementsFound itemsIs
             unfold OrderedRows.Captured
             rw [ite_eq_left inRests]
-            exact liftedList_captures build restIs fun g inside' => goals g (List.mem_append_left _ inside')
+            exact movedList_captures build restIs fun g inside' => goals g (List.mem_append_left _ inside')
         · rename_i outside
           simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered
           obtain ⟨⟨list, elementGoals, last⟩, elementsFound, rfl, rfl, -⟩ := lowered
@@ -2778,11 +3476,66 @@ theorem liftedList_data (build : BuildClauses program) {shift source fresh : ℕ
     rw [← isDataList_liftBVars 0 shift tail, ← RootRewritesOnTheStep.encodeList_inj _ _ lifted]
     exact data
 
+/-- What a moved value's goals and its row hold is data where the row is: the source. -/
+theorem moved_data (build : BuildClauses program) {sites : Pattern} {name : String} {depth source fresh : ℕ}
+    {θ : ℕ → Expr} {s : Pattern} (rowIs : inst θ (moved false sites name depth source fresh).1 = encode s)
+    (data : OrderedMatching.isData s = true)
+    (goals : ∀ g ∈ (moved false sites name depth source fresh).2, goalHolds R (Derives R program) θ g) :
+    ∀ value, θ source = encode value → OrderedMatching.isData value = true := by
+  simp only [moved, moveOf] at rowIs goals
+  cases captured : captureDepth name 0 sites with
+  | none =>
+      simp only [captured, Bool.false_eq_true, ↓reduceIte] at rowIs goals
+      exact lifted_data build rowIs data goals
+  | some c =>
+      simp only [captured, Bool.false_eq_true, ↓reduceIte] at rowIs goals
+      by_cases le : c ≤ depth
+      · simp only [le, ↓reduceIte] at rowIs goals
+        exact lifted_data build rowIs data goals
+      · simp only [le, ↓reduceIte] at rowIs goals
+        intro value valueIs
+        have away : c - depth ≠ 0 := by omega
+        simp only [lifted, away, ↓reduceIte, DemandTransformation.inst_unknown] at rowIs goals
+        have asked := goals _ List.mem_cons_self
+        simp only [goalHolds, triple, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
+          DemandTransformation.inst_unknown, RootRewritesOnTheStep.inst_numeralTerm, rowIs, valueIs] at asked
+        obtain ⟨q, lowered, same⟩ := (ScopeClauses.lower_iff build.lowers 0 (c - depth) value).mp asked
+        rw [← Mettapedia.OSLF.MeTTaIL.Substitution.liftBVars_of_lowerBVars? lowered, isData_liftBVars,
+          RootRewritesOnTheStep.encode_injective same.symm]
+        exact data
+
+/-- What a moved list's goals and its row hold is data where the row is: the source. -/
+theorem movedList_data (build : BuildClauses program) {sites : Pattern} {name : String} {depth source fresh : ℕ}
+    {θ : ℕ → Expr} {items : List Pattern} (rowIs : inst θ (moved true sites name depth source fresh).1 = encodeList items)
+    (data : OrderedMatching.isDataList items = true)
+    (goals : ∀ g ∈ (moved true sites name depth source fresh).2, goalHolds R (Derives R program) θ g) :
+    ∀ tail, θ source = encodeList tail → OrderedMatching.isDataList tail = true := by
+  simp only [moved, moveOf] at rowIs goals
+  cases captured : captureDepth name 0 sites with
+  | none =>
+      simp only [captured, ↓reduceIte] at rowIs goals
+      exact liftedList_data build rowIs data goals
+  | some c =>
+      simp only [captured, ↓reduceIte] at rowIs goals
+      by_cases le : c ≤ depth
+      · simp only [le, ↓reduceIte] at rowIs goals
+        exact liftedList_data build rowIs data goals
+      · simp only [le, ↓reduceIte] at rowIs goals
+        intro tail tailIs
+        have away : c - depth ≠ 0 := by omega
+        simp only [lifted, away, ↓reduceIte, DemandTransformation.inst_unknown] at rowIs goals
+        have asked := goals _ List.mem_cons_self
+        simp only [goalHolds, triple, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
+          DemandTransformation.inst_unknown, RootRewritesOnTheStep.inst_numeralTerm, rowIs, tailIs] at asked
+        obtain ⟨qs, lowered, same⟩ := (ScopeClauses.lowerList_iff build.lowers 0 (c - depth) tail).mp asked
+        rw [← ScopeClauses.mapM_lowerBVars?_eq_some_iff.mp lowered, isDataList_liftBVars,
+          RootRewritesOnTheStep.encodeList_inj _ _ same.symm]
+        exact data
+
 /-- What the instantiation of a bag's or a set's rest holds is data: its elements' names, and the rest. -/
 theorem bagRest_data (build : BuildClauses program) {kind : CollType} {elements : List Pattern}
     {restName : String} {depth next last : ℕ} {list : Tm} {elementGoals : List Goal} (outside : restName ∉ rests)
-    (elementsFound : buildRows rests avoid sites depth (next + 2) elements (lifted liftListRelation
-      (shiftOf sites restName depth) (listUnknown avoid next) (listUnknown avoid (next + 1))).1 =
+    (elementsFound : buildRows rests avoid sites depth (next + 2) elements (moved true sites restName depth (listUnknown avoid next) (listUnknown avoid (next + 1))).1 =
         some (list, elementGoals, last))
     (elementsData : ∀ {inverse : List Goal}, buildConverses elementGoals = some inverse →
       ∀ {θ : ℕ → Expr} {items : List Pattern}, inst θ list = encodeList items →
@@ -2791,17 +3544,17 @@ theorem bagRest_data (build : BuildClauses program) {kind : CollType} {elements 
     {inverse : List Goal}
     (found : buildConverses (Goal.ask unwrapRelation (.var (labelCode restName))
       (appTerm (symTerm (collectionCode kind)) (.var (listUnknown avoid next))) ::
-        (lifted liftListRelation (shiftOf sites restName depth) (listUnknown avoid next)
+        (moved true sites restName depth (listUnknown avoid next)
           (listUnknown avoid (next + 1))).2 ++ elementGoals) = some inverse)
     {θ : ℕ → Expr} {s : Pattern} (rowIs : inst θ (collectionTerm kind list) = encode s)
     (data : OrderedMatching.isData s = true)
     (goals : ∀ g ∈ Goal.ask unwrapRelation (.var (labelCode restName))
       (appTerm (symTerm (collectionCode kind)) (.var (listUnknown avoid next))) ::
-        (lifted liftListRelation (shiftOf sites restName depth) (listUnknown avoid next)
+        (moved true sites restName depth (listUnknown avoid next)
           (listUnknown avoid (next + 1))).2 ++ elementGoals, goalHolds R (Derives R program) θ g)
     (read : SubstitutionsRead θ (Goal.ask unwrapRelation (.var (labelCode restName))
       (appTerm (symTerm (collectionCode kind)) (.var (listUnknown avoid next))) ::
-        (lifted liftListRelation (shiftOf sites restName depth) (listUnknown avoid next)
+        (moved true sites restName depth (listUnknown avoid next)
           (listUnknown avoid (next + 1))).2 ++ elementGoals)) :
     ∀ name ∈ names (.collection kind elements (some restName)), DataHeld rests θ name := by
   rw [CollectionMatching.inst_collectionTerm] at rowIs
@@ -2816,11 +3569,11 @@ theorem bagRest_data (build : BuildClauses program) {kind : CollType} {elements 
       (read.mono fun _ inside' => List.mem_append_right _ inside') name inElements
   · rw [same]
     obtain ⟨rest, restIs, restData⟩ := buildRows_tail_data elements elementsFound itemsIs data
-    have liftGoals : ∀ g ∈ (lifted liftListRelation (shiftOf sites restName depth) (listUnknown avoid next)
+    have liftGoals : ∀ g ∈ (moved true sites restName depth (listUnknown avoid next)
         (listUnknown avoid (next + 1))).2, goalHolds R (Derives R program) θ g :=
       fun g inside' => goals g (List.mem_append_left _ (List.mem_cons_of_mem _ inside'))
-    obtain ⟨tail, tailIs⟩ := liftedList_captures build restIs liftGoals
-    have tailData := liftedList_data build restIs restData liftGoals tail tailIs
+    obtain ⟨tail, tailIs⟩ := movedList_captures build restIs liftGoals
+    have tailData := movedList_data build restIs restData liftGoals tail tailIs
     have unwrapped := goals _ (List.mem_append_left _ List.mem_cons_self)
     simp only [goalHolds, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
       DemandTransformation.inst_unknown, tailIs] at unwrapped
@@ -2850,10 +3603,10 @@ mutual
           simp only [vectorTerm, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm] at rowIs
           obtain ⟨items, rfl, itemsIs⟩ := encode_closed_inv rowIs
           simp only [OrderedMatching.isData, Option.isNone_none, Bool.true_and] at data
-          exact liftedList_data build itemsIs data goals
+          exact movedList_data build itemsIs data goals
         · rw [ite_eq_right inRests]
           simp only [inRests, ↓reduceIte] at rowIs goals
-          exact lifted_data build rowIs data goals
+          exact moved_data build rowIs data goals
     | .bvar _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, inside => by simp [names] at inside
     | .apply _ arguments, depth, _, _, _, _, lowered, _, found, θ, s, rowIs, data, goals, read, name, inside => by
         simp only [buildRow, Option.map_eq_some_iff, Prod.mk.injEq] at lowered
@@ -2922,7 +3675,7 @@ mutual
           · obtain ⟨rest, restIs, restData⟩ := buildRows_tail_data elements elementsFound itemsIs data
             unfold DataHeld
             rw [ite_eq_left inRests]
-            exact liftedList_data build restIs restData fun g inside' => goals g (List.mem_append_left _ inside')
+            exact movedList_data build restIs restData fun g inside' => goals g (List.mem_append_left _ inside')
         · rename_i outside
           simp only [Option.map_eq_some_iff, Prod.mk.injEq] at lowered
           obtain ⟨⟨list, elementGoals, last⟩, elementsFound, rfl, rfl, -⟩ := lowered
@@ -3031,6 +3784,18 @@ theorem buildConverse_unknowns {goal : Goal} {converse : List Goal} (found : bui
           RootRewritesOnTheStep.unknowns_appTerm, RootRewritesOnTheStep.unknowns_symTerm, List.nil_append,
           List.mem_append] at inside ⊢
         tauto
+      · obtain ⟨⟨function, argument⟩, split, rfl⟩ := Option.map_eq_some_iff.mp found
+        rw [splitRow?_some split]
+        intro u inside
+        simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, goalUnknowns,
+          RootRewritesOnTheStep.unknowns_appTerm, List.mem_append] at inside ⊢
+        tauto
+      · obtain ⟨⟨function, argument⟩, split, rfl⟩ := Option.map_eq_some_iff.mp found
+        rw [splitRow?_some split]
+        intro u inside
+        simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, goalUnknowns,
+          RootRewritesOnTheStep.unknowns_appTerm, List.mem_append] at inside ⊢
+        tauto
 
 theorem buildConverses_unknowns : ∀ {goals inverse : List Goal}, buildConverses goals = some inverse →
     ∀ u ∈ inverse.flatMap goalUnknowns, u ∈ goals.flatMap goalUnknowns
@@ -3060,6 +3825,11 @@ theorem lifted_not_instantiate {relation shift source fresh : ℕ} (other : rela
   · simp only [lifted, zero, ↓reduceIte, List.mem_singleton] at member
     exact other (Goal.ask.inj member).1.symm
 
+/-- Moving a value instantiates nothing. -/
+theorem moveOf_ne_instantiate {list : Bool} {sites : Pattern} {name : String} {depth : ℕ} :
+    (moveOf list sites name depth).1 ≠ instantiateRelation := by
+  rcases moveOf_relation list sites name depth with (same | same) | (same | same) <;> rw [same] <;> decide
+
 mutual
   /-- **The values an instance's goals substitute are the values the instance substitutes**: each instantiation of a
   substitution among the goals has a value whose row is one of them, and each of them is the row of such a value. -/
@@ -3074,7 +3844,7 @@ mutual
     | .fvar name, depth, next, _, _, _, lowered, θ, witness, holds, goals => by
         simp only [buildRow, Option.some.injEq, Prod.mk.injEq] at lowered
         obtain ⟨rfl, rfl, rfl⟩ := lowered
-        refine ⟨fun member => absurd member (lifted_not_instantiate (by split <;> decide)), fun s inside => ?_⟩
+        refine ⟨fun member => absurd member (lifted_not_instantiate moveOf_ne_instantiate), fun s inside => ?_⟩
         simp [substValues] at inside
     | .bvar _, _, _, _, _, _, lowered, _, _, _, _ => by
         simp only [buildRow, Option.some.injEq, Prod.mk.injEq] at lowered
@@ -3112,7 +3882,7 @@ mutual
           fun g inside => goals g (List.mem_append_left _ (List.mem_append_right _ inside))
         obtain ⟨bodyIn, bodyOut⟩ := buildRow_substituted build body bodyFound bodyHolds bodyGoalsHold
         obtain ⟨valueIn, valueOut⟩ := buildRow_substituted build value valueFound valueHolds valueGoalsHold
-        have valueIs := buildRow_sound build value valueFound valueHolds valueGoalsHold
+        obtain ⟨v, valueMoved, valueIs⟩ := buildRow_sound build value valueFound valueHolds valueGoalsHold
         constructor
         · intro depthRow value' body' out member
           simp only [List.mem_append, List.mem_singleton] at member
@@ -3124,11 +3894,12 @@ mutual
           · obtain ⟨-, rowSame, -⟩ := Goal.ask.inj same
             obtain ⟨front, -⟩ := appTerm_inj rowSame
             obtain ⟨-, rfl⟩ := appTerm_inj front
-            exact ⟨_, List.mem_cons_self, valueIs⟩
+            exact ⟨v, by simp [substValues, valueMoved], valueIs⟩
         · intro s inside
-          simp only [substValues, List.mem_cons, List.mem_append] at inside
-          rcases inside with rfl | inBody | inValue
-          · exact ⟨symTerm 0, valueRow, bodyRow, .var (listUnknown avoid last),
+          simp only [substValues, List.mem_append, Option.mem_toList] at inside
+          rcases inside with sMoved | inBody | inValue
+          · obtain rfl : v = s := Option.some.inj (valueMoved.symm.trans sMoved)
+            exact ⟨symTerm 0, valueRow, bodyRow, .var (listUnknown avoid last),
               List.mem_append_right _ List.mem_cons_self, valueIs⟩
           · obtain ⟨d, v, b, o, member, isS⟩ := bodyOut s inBody
             exact ⟨d, v, b, o, List.mem_append_left _ (List.mem_append_left _ member), isS⟩
@@ -3151,7 +3922,7 @@ mutual
           simp only [substValues]
           refine ⟨fun member => ?_, fun s inside => ?_⟩
           · rcases List.mem_append.mp member with inLift | inElements
-            · exact absurd inLift (lifted_not_instantiate (by decide))
+            · exact absurd inLift (lifted_not_instantiate moveOf_ne_instantiate)
             · exact elementsIn inElements
           · obtain ⟨d, v, b, o, member, isS⟩ := elementsOut s inside
             exact ⟨d, v, b, o, List.mem_append_right _ member, isS⟩
@@ -3165,7 +3936,7 @@ mutual
           · rcases List.mem_append.mp member with inRest | inElements
             · rcases List.mem_cons.mp inRest with same | inLift
               · exact absurd (Goal.ask.inj same).1 (by decide)
-              · exact absurd inLift (lifted_not_instantiate (by decide))
+              · exact absurd inLift (lifted_not_instantiate moveOf_ne_instantiate)
             · exact elementsIn inElements
           · obtain ⟨d, v, b, o, member, isS⟩ := elementsOut s inside
             exact ⟨d, v, b, o, List.mem_append_right _ member, isS⟩
@@ -3188,7 +3959,7 @@ mutual
           · rcases List.mem_append.mp member with inRest | inElements
             · rcases List.mem_cons.mp inRest with same | inLift
               · exact absurd (Goal.ask.inj same).1 (by decide)
-              · exact absurd inLift (lifted_not_instantiate (by decide))
+              · exact absurd inLift (lifted_not_instantiate moveOf_ne_instantiate)
             · exact elementsIn inElements
           · obtain ⟨d, v, b, o, member, isS⟩ := elementsOut s inside
             exact ⟨d, v, b, o, List.mem_append_right _ member, isS⟩
@@ -3212,7 +3983,7 @@ mutual
           · rcases List.mem_append.mp member with inRest | inElements
             · rcases List.mem_cons.mp inRest with same | inLift
               · exact absurd (Goal.ask.inj same).1 (by decide)
-              · exact absurd inLift (lifted_not_instantiate (by decide))
+              · exact absurd inLift (lifted_not_instantiate moveOf_ne_instantiate)
             · exact elementsIn inElements
           · obtain ⟨d, v, b, o, member, isS⟩ := elementsOut s inside
             exact ⟨d, v, b, o, List.mem_append_right _ member, isS⟩

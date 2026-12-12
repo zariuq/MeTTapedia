@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionBridgeCanary
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionRejoinContinuous
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionBridgeCanary
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionRejoinContinuous
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

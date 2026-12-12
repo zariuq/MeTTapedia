@@ -1,4 +1,11 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeSchwartzBKMBridgeCore
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeSchwartzBKMBridgeCore
+import all Init.Data.Zero
+import all Mathlib.Algebra.Notation.Pi.Defs
+import all Mathlib.Analysis.Distribution.SchwartzSpace.Basic
+
+@[expose] public section
 
 /-!
 # Navier-Stokes Finite-Mode Schwartz BKM: SchwartzPressure
@@ -397,7 +404,7 @@ theorem twoModeSchwartzDivergenceFreeInitialVelocity_exhibits_BKMContinuationPre
     cases hvel
     cases hpress
     simp [zeroFiniteTimeRegularityWitness]
-    constructor
+    constructor <;> rfl
   exact ⟨W, hWcanon, hWzero, hWpress, hEnv, hInt⟩
 
 /-- Time-only pressure-gauge audit for the equal-amplitude anti-profile branch.
@@ -529,3 +536,5 @@ theorem twoModeSchwartzDivergenceFreeInitialVelocity_exhibits_BKMContinuationPre
 end NavierStokes
 end FluidDynamics
 end Mettapedia
+
+end

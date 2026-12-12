@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedQuantifiedUniversal
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedQuantifiedUniversal
 
 /-!
 # Both weak-map hom roundtrips for quantified completion
@@ -9,6 +11,9 @@ interpretation. The earned comparison from the restricted local structure
 determines each arbitrary candidate on all objects and arrows. Compatible
 natural-isomorphism classes therefore have an actual hom equivalence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

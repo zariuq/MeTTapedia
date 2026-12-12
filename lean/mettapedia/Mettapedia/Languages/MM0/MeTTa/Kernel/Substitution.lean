@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MM0.MeTTa.Data.Lookup
-import Mettapedia.Languages.MM0.MeTTa.Data.Data
-import Mettapedia.Languages.MM0.Upstream.Lean3Dependencies
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Data.Lookup
+public import Mettapedia.Languages.MM0.MeTTa.Data.Data
+public import Mettapedia.Languages.MM0.Upstream.Lean3Dependencies
 
 /-!
 # Simultaneous substitution in the retained MM0 source
@@ -10,6 +12,9 @@ agrees with the independent structural substitution judgment for every MM0
 preterm and supplied substitution list, including missing variable images.
 Variables are replaced simultaneously; their images are not substituted again.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -25,11 +30,11 @@ open ListAccess (linkedValue optionValue)
 open Kernel (Preterm)
 open Upstream.Lean3Typing.Reference (SExpr)
 
-private def valuesCode (values : List Preterm) : Atom := linkedValue (values.map Data.preterm)
+def valuesCode (values : List Preterm) : Atom := linkedValue (values.map Data.preterm)
 
-private def resultCode (result : Option Preterm) : Atom := optionValue (result.map Data.preterm)
+def resultCode (result : Option Preterm) : Atom := optionValue (result.map Data.preterm)
 
-private def environment (source : Preterm) (values : List Preterm) : Subst :=
+def environment (source : Preterm) (values : List Preterm) : Subst :=
   [("values", valuesCode values), ("expression", Data.preterm source)]
 
 private def functionEnvironment (result : Option Preterm) (argument : Preterm)

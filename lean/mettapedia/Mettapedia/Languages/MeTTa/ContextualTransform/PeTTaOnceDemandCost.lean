@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaTransformDemand
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaTransformDemand
 
 /-!
 # The work of `once` over ordered alternatives, and the first-firing rule
@@ -47,6 +49,9 @@ its search visits them; a transform whose result feeds other work belongs to an
 These are models. Agreement with the C implementation comes from fixtures and
 probes, not from these proofs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

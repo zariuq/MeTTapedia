@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.SharedABFeatureObstructionFullExactPullback
+module
+
+public import Mettapedia.Computability.PNP.SharedABFeatureObstructionFullExactPullback
 
 /-!
 # PNP crux: shared raw `(a,b)` feature routes need a strict subclass theorem

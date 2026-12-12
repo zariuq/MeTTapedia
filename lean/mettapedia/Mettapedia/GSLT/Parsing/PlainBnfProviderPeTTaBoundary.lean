@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.GroundedOracle
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.GroundedOracle
 
 /-!
 # PeTTa target-semantics boundary for generated BNF providers
@@ -11,6 +13,8 @@ existing relations, not a replacement evaluator or a claimed native refinement.
 In particular, absence of a derivation here is a limitation of the formal
 interface, not a claim that the corresponding running PeTTa program fails.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSRuleQuotient
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSReceipts
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSControls
-import Mathlib.Tactic.FinCases
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSRuleQuotient
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSReceipts
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSControls
+public import Mathlib.Tactic.FinCases
 
 /-!
 # Multiple positive occurrences, passive arguments and negative guards
@@ -13,6 +15,8 @@ clause's denotation. Its reconstructed finite-rule law roundtrip exercises
 the general converse. Variable identification merges four complete targets
 into one, while duplicate clause identifiers remain distinct in receipts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

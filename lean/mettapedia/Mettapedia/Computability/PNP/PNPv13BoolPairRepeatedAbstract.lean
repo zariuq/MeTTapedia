@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.PNPv13BoolPairPrefixObstructions
+module
+
+public import Mettapedia.Computability.PNP.PNPv13BoolPairPrefixObstructions
 
 /-!
 # PNP v13 Bool-pair: repeated abstract obstruction
 
 Repeated-success counts, prefix-half failure, and abstract v13 product-bound obstruction for two identical cuts.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

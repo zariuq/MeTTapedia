@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedTerms
-import Mathlib.CategoryTheory.Category.ULift
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableIndexedTerms
+public import Mathlib.CategoryTheory.Category.ULift
 
 /-!
 # Generated indexed values over an independently supplied presheaf map
@@ -9,6 +11,9 @@ world correspond to actual pointwise fibre values. Both roundtrips use the
 Yoneda equivalence: evaluation retains the complete original value, and
 encoding reconstructs its whole coherent future section.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

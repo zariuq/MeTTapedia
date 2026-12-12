@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransportCoherence
-import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransportControls
+module
+
+public import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransportCoherence
+public import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransportControls
 
 /-!
 # Actual future cells on complete operational paths
@@ -11,6 +13,8 @@ identifiers. The zero change identifies paths with different original
 endpoints, despite retaining their origins; a cell needs its own inverse
 before complete path recovery is possible.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

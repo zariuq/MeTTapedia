@@ -1,4 +1,6 @@
-import Mettapedia.Machines.NameSupplies.Pools
+module
+
+public import Mettapedia.Machines.NameSupplies.Pools
 
 /-!
 # Positions in the spawn tree
@@ -14,6 +16,8 @@ Every fork and every join moves one level down the tree (`pedigree_piece_depth`,
 `pedigree_join_depth`), so a supply that keeps forking reaches every depth
 (`pedigree_kept_depth`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

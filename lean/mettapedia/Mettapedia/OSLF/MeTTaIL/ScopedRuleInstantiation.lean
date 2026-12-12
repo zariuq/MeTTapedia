@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
-import Mettapedia.OSLF.MeTTaIL.ReflectiveInstantiation
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ScopedRuleExecution
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveInstantiation
 
 /-!
 # Scoped rule instantiation with an explicit binder operation
@@ -9,6 +11,9 @@ values are unchanged. Only the interpretation of its explicit substitution
 node is parameterized. Ordinary specialization is proved to recover the
 existing scoped interpreter. No matching or binding authority is introduced.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

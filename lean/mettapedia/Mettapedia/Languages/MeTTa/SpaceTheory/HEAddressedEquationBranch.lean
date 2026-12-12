@@ -1,9 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.ContextualData
-import Mettapedia.Languages.MeTTa.HE.CheckedEquationFrontier
-import Mettapedia.Languages.MeTTa.HE.RecursiveMachine
-import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
-import Mettapedia.GSLT.Compilation.EvaluationMetagraphValues
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CataloguePublication
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ContextualData
+public import Mettapedia.Languages.MeTTa.HE.CheckedEquationFrontier
+public import Mettapedia.Languages.MeTTa.HE.RecursiveMachine
+public import Mettapedia.Languages.MeTTa.OSLFCore.Bridge
+public import Mettapedia.GSLT.Compilation.EvaluationMetagraphValues
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CataloguePublication
 
 /-! # The HE equation branch as an addressed Transform publication
 
@@ -12,6 +14,9 @@ a producer and keeps the remaining alternatives in a continuation. Here
 the selected declaration is read at its *pinned occurrence*. The write
 updates just the addressed control slot, before recursive body evaluation.
 This is not eager replacement of arbitrary syntax by a printed RHS. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.HEAddressedEquationBranch
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

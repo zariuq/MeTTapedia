@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.StructuralRenamingSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.StructuralRenamingSemantics
 
 /-!
 # Conservative coproducts of validated language definitions
@@ -23,6 +25,8 @@ for the concrete rewrite and typing relations.  No general model-theoretic or
 semantic coproduct is inferred merely from the declaration-level universal
 property.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.StructuralCoproduct
 

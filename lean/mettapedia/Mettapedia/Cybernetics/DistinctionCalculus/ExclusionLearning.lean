@@ -1,4 +1,6 @@
-import Mettapedia.Cybernetics.DistinctionCalculus.Exclusion
+module
+
+public import Mettapedia.Cybernetics.DistinctionCalculus.Exclusion
 
 /-!
 # Learning a concept by exclusion
@@ -41,6 +43,8 @@ theory of Dignāga*, Journal of Indian and Buddhist Studies 28 (1979); T. Mitche
 M. T. Bennett, *The optimal choice of hypothesis is the weakest, not the shortest*
 (AGI 2023), for choosing the largest consistent extension.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

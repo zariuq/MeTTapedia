@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.TruthLaws
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Consistency.TruthLaws
 
 /-!
 # Determinism of truth, and generics read as themselves
@@ -14,6 +16,8 @@ A generic applied to arguments reads, at the generic carrier that remains, as
 its own meaning applied to the arguments' meanings. In particular a generic
 reads as its meaning.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

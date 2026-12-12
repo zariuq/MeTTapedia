@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.IndexedMotiveInhabitance
-import Mettapedia.Logic.HOL.FiniteConstructorEncodingControls
+module
+
+public import Mettapedia.Logic.HOL.IndexedMotiveInhabitance
+public import Mettapedia.Logic.HOL.FiniteConstructorEncodingControls
 
 /-!
 # Retained motive witnesses and empty indexed fibres
@@ -8,6 +10,8 @@ The motive depends on its index, point and result. Elimination uses the
 opened result witness to prove a separate existential. A false point has
 no result although the Boolean result carrier itself is inhabited.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

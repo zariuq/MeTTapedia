@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentContextNormalization
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentTowerBudget
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentContextNormalization
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentTowerBudget
 
 /-!
 # Every formed cumulative telescope reaches a normal presentation
@@ -8,6 +10,9 @@ Strong normalization is applied to each independently formed declaration
 in its original prefix. A single maximum budget covers the finite context,
 and every larger budget succeeds. No closed point of the context is used.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

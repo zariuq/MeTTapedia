@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.OSLF.Framework.RewriteSystem
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalTyping
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
+module
+
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.OSLF.Framework.RewriteSystem
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalTyping
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
 
 /-!
 # The closed rho rewrite system derived from `rhoCalc`
@@ -12,6 +14,9 @@ the sorts authored by `rhoCalc`.  This module packages that derived carrier in
 the existing `RewriteSystem` structure.  Its process reduction is the least
 relation compiled from the authored `Comm` and `ParCong` rules.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefRewriteSystem
 

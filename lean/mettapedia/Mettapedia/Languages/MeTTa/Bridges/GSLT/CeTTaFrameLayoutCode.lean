@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.LayoutCodes
+module
+
+public import Mettapedia.GSLT.LanguageDef.LayoutCodes
 
 /-!
 # CeTTa's frame-identity layout, as data
@@ -9,6 +11,8 @@ This module only states it, so that admissions can compare a declared layout
 with it without importing the runtime bridge. `CeTTaFrameLayout` proves that
 this layout is the codec `CeTTaFrameWriteback.NativeFrames` restates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

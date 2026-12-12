@@ -1,49 +1,56 @@
-import Mettapedia.Logic.Prolog.ReaderModuleLink
-import Mettapedia.Logic.Prolog.ReaderSWIProfile
+module
+
+public import Mettapedia.Logic.Prolog.ReaderModuleLink
+public meta import Mettapedia.Logic.Prolog.ReaderModuleLink
+public import Mettapedia.Logic.Prolog.ReaderSWIProfile
+public meta import Mettapedia.Logic.Prolog.ReaderSWIProfile
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.ReaderModuleLinkRegression
 
 open ReaderModuleLink ReaderUnitClosure SourceSignature
 
-private def emptyImports : ReaderDirective.ImportProfile Unit := fun _ => .ok []
+def emptyImports : ReaderDirective.ImportProfile Unit := fun _ => .ok []
 
-private def rootSource : String :=
+def rootSource : String :=
   ":- use_module(lib).\n\
    :- initialization(boot(started)).\n\
    exp(user).\n\
    run(X) :- helper(X).\n\
    auto(X) :- available(X)."
 
-private def librarySource : String :=
+def librarySource : String :=
   ":- module(lib, [helper/1]).\n\
    :- use_module(other).\n\
    helper(X) :- worker(X).\n\
    worker(lib).\n\
    exp(module)."
 
-private def otherSource : String :=
+def otherSource : String :=
   ":- module(other, [available/1, boot/1]).\n\
    available(implicit).\n\
    boot(ready)."
 
-private def sourceKey? : SourceSignature.Term → Option String
+def sourceKey? : SourceSignature.Term → Option String
   | .const (.atom name) => some name
   | _ => none
 
-private def resolver : ReaderUnitClosure.Resolver String Unit := fun request =>
+def resolver : ReaderUnitClosure.Resolver String Unit := fun request =>
   match sourceKey? request.source with
   | some "lib" => .ok [.source "lib" librarySource]
   | some "other" => .ok [.source "other" otherSource]
   | _ => .error ()
 
-private def closure? : Option (ReaderUnitClosure.Closure String) :=
+def closure? : Option (ReaderUnitClosure.Closure String) :=
   match ReaderUnitClosure.loadWith 8
       (ReaderDirective.effectWith emptyImports) ReaderOperator.defaults
       resolver "root" rootSource with
   | .ok closure => some closure
   | .error _ => none
 
-private def linked? : Option (ReaderUnitClosure.FlatLink String) := do
+def linked? : Option (ReaderUnitClosure.FlatLink String) := do
   let closure ← closure?
   match ReaderModuleLink.link sourceKey? closure with
   | .ok linked => some linked
@@ -128,20 +135,20 @@ that a direct call used only by a loader goal participates in unique-export
 resolution rather than escaping qualification. -/
 #guard pendingTarget == some "other:boot"
 
-private def ambiguousRootSource : String :=
+def ambiguousRootSource : String :=
   ":- use_module(loader).\n\
    ambiguous(X) :- candidate(X)."
 
-private def ambiguousLoaderSource : String :=
+def ambiguousLoaderSource : String :=
   ":- module(loader, []).\n\
    :- use_module(a).\n\
    :- use_module(b)."
 
-private def candidateSource (moduleName value : String) : String :=
+def candidateSource (moduleName value : String) : String :=
   ":- module(" ++ moduleName ++ ", [candidate/1]).\n" ++
     "candidate(" ++ value ++ ")."
 
-private def ambiguousResolver : ReaderUnitClosure.Resolver String Unit :=
+def ambiguousResolver : ReaderUnitClosure.Resolver String Unit :=
     fun request =>
   match sourceKey? request.source with
   | some "loader" => .ok [.source "loader" ambiguousLoaderSource]
@@ -163,7 +170,7 @@ def ambiguousUniqueExportFails : Bool :=
 /- Static autoload never chooses between two loaded exporters by accident. -/
 #guard ambiguousUniqueExportFails
 
-private def encodedCollisionRoot : String :=
+def encodedCollisionRoot : String :=
   ":- use_module(lib).\n\
    'lib:helper'(literal)."
 

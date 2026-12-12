@@ -15,7 +15,13 @@ Grounding:
   * `repos/oeis-synthesis/src/exec_prnn.sml` lines 348-372: `prog`, `embv`, `seq`, and `execv`.
 -/
 
-import Mettapedia.GSLT.LanguageDef.Gauthier.E1
+module
+
+public import Mettapedia.GSLT.LanguageDef.Gauthier.E1
+public meta import Mettapedia.GSLT.LanguageDef.Gauthier.E1
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GauthierPrnn
 

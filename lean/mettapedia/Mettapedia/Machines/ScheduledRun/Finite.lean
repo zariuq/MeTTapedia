@@ -1,7 +1,9 @@
-import Mettapedia.Machines.ScheduledRun.Periodicity
-import Mathlib.Data.Fintype.Pigeonhole
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.Machines.ScheduledRun.Periodicity
+public import Mathlib.Data.Fintype.Pigeonhole
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Logic.Relation
 
 /-!
 # Finite-state completeness of scheduled live-return certificates
@@ -12,6 +14,8 @@ The common clock is the LCM of visited arities; nontermination proves all of
 them positive. Pigeonhole is applied to state/phase pairs, never to states
 alone. An arbitrary future cutoff is supported for epoch-reset monitors.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Ground constructor cases and identity type protocols
@@ -17,6 +19,8 @@ The optimality result is deliberately about the opaque-root query model.  It
 does not claim that parsing, evaluation, allocation, or the surrounding
 scheduler has zero cost.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.GroundCaseAndIdentityProtocol
 

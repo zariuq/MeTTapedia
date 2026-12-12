@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.StructuralCoproduct
-import Mettapedia.GSLT.LanguageDef.SymbolMapSimulation
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.GSLT.LanguageDef.StructuralCoproduct
+public import Mettapedia.GSLT.LanguageDef.SymbolMapSimulation
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # Premise-aware operational conservativity for structural coproducts
@@ -12,6 +14,9 @@ The only semantic input is an explicit commuting law for the non-contextual
 premise evaluator; constructor matching, ordered rule choice, contextual
 recursion, result order, and multiplicity are all handled by the theorem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.StructuralCoproductOperational
 

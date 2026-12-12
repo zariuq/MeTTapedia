@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.GuardFragments
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.FairRuns
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Commits
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.GuardFragments
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Liveness.FairRuns
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Commits
 
 /-!
 # Fair search on the step: monotone search firings are complete in the limit, linear ones are not
@@ -53,6 +55,8 @@ state is reached, make the fact that its successor is (`exploration`). Identitie
   (`repair_fair_proves`). An identity of searches that keeps fair completeness must see the
   branching property `AG EF`, which reachability cannot.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

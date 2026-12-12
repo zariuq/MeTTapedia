@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Formula
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.OSLF.Formula
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # OSLF Decidability: Bounded Reflection and Incompleteness
@@ -29,6 +31,9 @@ import Mettapedia.OSLF.Framework.TypeSynthesis
 
 This makes `check_sat_iff_semFuel` a true biconditional, not just soundness.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Formula
 

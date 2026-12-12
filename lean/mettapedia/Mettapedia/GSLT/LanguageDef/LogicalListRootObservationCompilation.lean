@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RootResolvedBindingViewCompilation
+module
+
+public import Mettapedia.GSLT.LanguageDef.RootResolvedBindingViewCompilation
 
 /-!
 # Logical-list observation through root and tag views
@@ -23,6 +25,8 @@ lane-classification theorem, or an ownership/rollback theorem. A changed store
 requires a changed view. Root-work exhaustion is a physical decline and falls
 back to eager forcing rather than asserting mismatch.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -396,14 +400,14 @@ theorem peekFields?_exact (store : Store) (admitted : check store = true)
                           layer := Option.some.inj completed
                       rw [tagExact] at selected
                       by_cases isTag : encodedIsConsTag authored (force store tag) = true
-                      · rw [if_pos isTag] at selected
+                      · rw [ite_eq_left isTag] at selected
                         subst layer
                         simp only [force] at isTag
                         simp [Layer.map, encodedFieldsOut, substituteOpenTerms, force, isTag]
-                      · rw [if_neg isTag] at selected
+                      · rw [ite_eq_right isTag] at selected
                         subst layer
                         simp only [force] at isTag
-                        simpa only [encodedFieldsOut, substituteOpenTerms, if_neg isTag]
+                        simpa only [encodedFieldsOut, substituteOpenTerms, ite_eq_right isTag]
                           using flat_map_force store (.cons tag (.cons head (.cons tail .nil)))
               | cons next rest =>
                   simp only [peekFields?, Option.some.injEq] at completed
@@ -444,11 +448,11 @@ theorem peekRoot?_exact (store : Store) (admitted : check store = true)
               have selected : Layer.invalidEncoding = layer := Option.some.inj completed
               subst layer
               rfl
-        · simp only [peekRoot?, if_neg expression, if_neg privateTag,
+        · simp only [peekRoot?, ite_eq_right expression, ite_eq_right privateTag,
             Option.some.injEq] at completed
           subst layer
           simp only [force, substituteOpen, encodedOut,
-            if_neg expression, if_neg privateTag, Layer.map]
+            ite_eq_right expression, ite_eq_right privateTag, Layer.map]
 
 /-- Every completed borrowed observation agrees with eager substitution.
 Neither a known tag nor a known non-tag is assumed: both follow from the
@@ -517,18 +521,29 @@ theorem outView_raw_exact (store : RawStore)
 
 namespace Canaries
 
-private def op : LogicVariable := ⟨4, 0⟩
-private def aliasSlot : LogicVariable := ⟨4, 1⟩
-private def tailSlot : LogicVariable := ⟨4, 2⟩
-private def otherOp : LogicVariable := ⟨5, 0⟩
-private def unit : Value := .expression .nil
-private def triple (first second third : Value) : Value :=
+protected def op : LogicVariable := ⟨4, 0⟩
+open Mettapedia.GSLT.LanguageDef.LogicalListRootObservationCompilation.Canaries (op)
+protected def aliasSlot : LogicVariable := ⟨4, 1⟩
+open Mettapedia.GSLT.LanguageDef.LogicalListRootObservationCompilation.Canaries (aliasSlot)
+protected def tailSlot : LogicVariable := ⟨4, 2⟩
+open Mettapedia.GSLT.LanguageDef.LogicalListRootObservationCompilation.Canaries (tailSlot)
+protected def otherOp : LogicVariable := ⟨5, 0⟩
+open Mettapedia.GSLT.LanguageDef.LogicalListRootObservationCompilation.Canaries (otherOp)
+protected def unit : Value := .expression .nil
+open Mettapedia.GSLT.LanguageDef.LogicalListRootObservationCompilation.Canaries (unit)
+protected def triple (first second third : Value) : Value :=
   .expression (.cons first (.cons second (.cons third .nil)))
-private def privateCons (head tail : Value) : Value := triple .privateConsTag head tail
-private def symbolicCons (head tail : Value) : Value := triple (.symbol consName) head tail
-private def tagStore : RawStore := [(op, .variable aliasSlot), (aliasSlot, .privateConsTag)]
-private def symbolicTagStore : RawStore := [(op, .symbol consName)]
-private def tagSource : Value := triple (.variable op) (.integer 7) (.variable tailSlot)
+open Mettapedia.GSLT.LanguageDef.LogicalListRootObservationCompilation.Canaries (triple)
+protected def privateCons (head tail : Value) : Value := triple .privateConsTag head tail
+open Mettapedia.GSLT.LanguageDef.LogicalListRootObservationCompilation.Canaries (privateCons)
+protected def symbolicCons (head tail : Value) : Value := triple (.symbol consName) head tail
+open Mettapedia.GSLT.LanguageDef.LogicalListRootObservationCompilation.Canaries (symbolicCons)
+protected def tagStore : RawStore := [(op, .variable aliasSlot), (aliasSlot, .privateConsTag)]
+open Mettapedia.GSLT.LanguageDef.LogicalListRootObservationCompilation.Canaries (tagStore)
+protected def symbolicTagStore : RawStore := [(op, .symbol consName)]
+open Mettapedia.GSLT.LanguageDef.LogicalListRootObservationCompilation.Canaries (symbolicTagStore)
+protected def tagSource : Value := triple (.variable op) (.integer 7) (.variable tailSlot)
+open Mettapedia.GSLT.LanguageDef.LogicalListRootObservationCompilation.Canaries (tagSource)
 
 theorem private_tag_and_symbol_have_distinct_encodings :
     encode .privateConsTag ≠ encode (.symbol privateTagCode) ∧
@@ -578,14 +593,15 @@ theorem exact_arity_is_required :
       (encode (.expression (.cons .privateConsTag (.cons (.integer 7) .nil)))) =
         some (.flat [encode .privateConsTag, .integer 7]) := by decide
 
-private def irrelevant : Nat → Value
+protected def irrelevant : Nat → Value
   | 0 => .variable tailSlot
-  | depth + 1 => .expression (.cons (.symbol [9]) (.cons (irrelevant depth) .nil))
+  | depth + 1 => .expression (.cons (.symbol [9]) (.cons (Mettapedia.GSLT.LanguageDef.LogicalListRootObservationCompilation.Canaries.irrelevant depth) .nil))
+open Mettapedia.GSLT.LanguageDef.LogicalListRootObservationCompilation.Canaries (irrelevant)
 
 theorem an_unrelated_subtree_is_returned_borrowed :
     borrowed? (encodeStore tagStore) false 1 3
       (encode (triple (.variable op) (irrelevant 32) (.variable tailSlot))) =
-        some (.cons (encode (irrelevant 32)) (.variable tailSlot)) := by decide
+        some (.cons (encode (irrelevant 32)) (.variable tailSlot)) := by decide +kernel
 
 theorem repeated_children_retain_one_identity :
     borrowed? [] false 1 1
@@ -601,8 +617,9 @@ theorem insufficient_outer_or_tag_allowance_declines :
     borrowed? (encodeStore tagStore) false 0 3 (encode tagSource) = none ∧
       borrowed? (encodeStore tagStore) false 1 1 (encode tagSource) = none := by decide
 
-private def tagView : View :=
+protected def tagView : View :=
   ⟨encodeStore tagStore, aliases_to_private_tag_are_admitted, encode tagSource⟩
+open Mettapedia.GSLT.LanguageDef.LogicalListRootObservationCompilation.Canaries (tagView)
 
 theorem declined_tag_observation_falls_back_exactly :
     (outView false 1 0 tagView).map View.force =
@@ -626,16 +643,19 @@ theorem structural_and_alias_cycles_are_not_admitted :
 
 /-- A finite diagnostic for the complete logical list length. Exhaustion,
 an unbound tail, and a non-list tail return no length. It is not a unifier. -/
-private def listLength? (authored : Bool) : Nat → Value → Option Nat
+protected def listLength? (authored : Bool) : Nat → Value → Option Nat
   | 0, _ => none
   | fuel + 1, value =>
       match out authored value with
-      | .cons _ tail => (listLength? authored fuel tail).map Nat.succ
+      | .cons _ tail => (Mettapedia.GSLT.LanguageDef.LogicalListRootObservationCompilation.Canaries.listLength? authored fuel tail).map Nat.succ
       | .flat fields => some fields.length
       | _ => none
+open Mettapedia.GSLT.LanguageDef.LogicalListRootObservationCompilation.Canaries (listLength?)
 
-private def privateOne : Value := privateCons (.integer 7) unit
-private def rawThree : Value := triple (.variable op) (.integer 7) unit
+protected def privateOne : Value := privateCons (.integer 7) unit
+open Mettapedia.GSLT.LanguageDef.LogicalListRootObservationCompilation.Canaries (privateOne)
+protected def rawThree : Value := triple (.variable op) (.integer 7) unit
+open Mettapedia.GSLT.LanguageDef.LogicalListRootObservationCompilation.Canaries (rawThree)
 
 /-- The independent first-order unifier accepts by capturing the private tag,
 yet these values have unequal logical list lengths. Structural success alone

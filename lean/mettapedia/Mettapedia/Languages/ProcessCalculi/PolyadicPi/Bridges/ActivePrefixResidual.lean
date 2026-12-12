@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarking
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveMarking
 
 /-!
 # Removing selected non-replicated prefixes preserves the static frame
@@ -10,6 +12,9 @@ replicated bodies; that hypothesis rules out contracting a selected linear
 actor with an equal persistent server. Counts retain duplicate occurrences,
 in contrast to the set of available header observations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

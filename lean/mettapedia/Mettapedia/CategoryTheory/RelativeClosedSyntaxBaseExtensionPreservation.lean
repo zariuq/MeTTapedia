@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtension
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapClosed
-import Mettapedia.CategoryTheory.RelativeClosedBaseClosed
-import Mettapedia.CategoryTheory.CartesianClosedFunctorCoherence
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtension
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapClosed
+public import Mettapedia.CategoryTheory.RelativeClosedBaseClosed
+public import Mettapedia.CategoryTheory.CartesianClosedFunctorCoherence
 
 /-!
 # Preserved base structures in the actual augmented presentation
@@ -12,6 +14,8 @@ closed preservation transports the local base comparisons to that actual
 category. The whole base functor equality supplies the final comparison;
 preservation of the augmented base is a derived theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Metamath.Spec.Equivalence
+module
+
+public import Metamath.Spec.Equivalence
 
 /-!
 # Finite support and renaming for declarative Metamath proofs
@@ -19,6 +21,8 @@ The theorem does not assume that an arbitrary finite frame can represent
 arbitrary semantic variable identifiers.  Constructing a fresh, source-valid
 dummy extension and a suitable renaming is the next, separate obligation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceSemanticFiniteSupport
 

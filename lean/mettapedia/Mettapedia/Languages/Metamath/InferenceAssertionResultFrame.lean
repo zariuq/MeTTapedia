@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Metamath.InferenceAssertionStepForward
+module
+
+public import Mettapedia.Languages.Metamath.InferenceAssertionStepForward
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

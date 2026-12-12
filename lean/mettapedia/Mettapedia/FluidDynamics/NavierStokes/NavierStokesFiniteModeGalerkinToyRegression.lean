@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeGalerkinToy
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeGalerkinToy
 
 /-!
 # Regression Tests for the Finite-Mode Galerkin Toy ODE
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

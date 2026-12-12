@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPrivateTypePublication
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERepeatedFormalSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPrivateTypePublication
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HERepeatedFormalSource
 
 /-!
 # Exact annotated operator-alias frames
@@ -11,6 +13,8 @@ instead binds the fresh operator name once and reads that value at the
 second occurrence. The resulting annotated table is derived independently
 and then certified against the source equality record.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -161,16 +165,16 @@ theorem alias_frame (policy : Policy) (before : Frame) (front suffix : List Stri
         (constraints (HERepeatedFormalSource.aliases left right)) by
         rw [HERepeatedFormalSource.repeated_constraint_packet])).mpr
     exact HEFreshRangeAlias.alias_merge before.bindings left right value.erase isolated assigned fresh
-  have candidate : UnifyCandidateRel (Entry.Value.ofAtom (arrow front suffix left)).erase
+  have candidate : Spec.Eval.Steps.UnifyConstraintRel (Entry.Value.ofAtom (arrow front suffix left)).erase
       (Entry.Value.ofAtom (arrow front suffix right)).erase before.bindings (before.bindings.addEquality left right) := by
     simpa only [Entry.Value.erase_ofAtom] using
-      (show UnifyCandidateRel (arrow front suffix left) (arrow front suffix right)
+      (show Spec.Eval.Steps.UnifyConstraintRel (arrow front suffix left) (arrow front suffix right)
         before.bindings (before.bindings.addEquality left right) from
         ⟨_, arrow_match front suffix left right, LogicalMergeRel.comm (merged.logicalMerge model)⟩)
   have contextual := arrow_contextual_match policy before front suffix left right value closed read fresh
   let after : Frame := ⟨before.bindings.addEquality left right,
     (bindFrame policy before right value fresh (by simp [closed])).environment,
-    contextual.certifies before.certified candidate⟩
+    contextual.certifies_constraint before.certified candidate⟩
   exact ⟨after, rfl, HEPrivateTypePublication.fresh_environment policy before right value fresh closed,
     policyMatch, contextual⟩
 

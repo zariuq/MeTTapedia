@@ -1,12 +1,17 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservationGrowth
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphIngress
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceBinding
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservationGrowth
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphIngress
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceBinding
 
 /-! # Resuming the checked HOL metadata pass at its verified frontier
 
 The accumulated summary array is retained. The kernel proves that resuming on
 new rows yields exactly the cold checker's result for the resulting graph.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativePreservation
 open HOLNativeTermGraph HOLNativeTermGraph.SummaryChecker
 
@@ -125,7 +130,7 @@ theorem Cache.earlier (s : Cache g) : HOLNativeInference.EarlierTerms g := by
   intro i n read
   exact all i (size ▸ (Array.getElem?_eq_some_iff.mp read).1) n read
 
-private def extraTypes (base : Nat) (g : Graph) : Bool :=
+def extraTypes (base : Nat) (g : Graph) : Bool :=
   (List.range' base (g.types.size-base)).all (fun i => (g.types[i]?).any (typeRowOK g.ops i))
 
 private theorem typeKeys_later (wrote : Interns g h) (clean : Canonical g) (old : checkTypeKeys g = true)
@@ -143,7 +148,7 @@ private theorem typeKeys_later (wrote : Interns g h) (clean : Canonical g) (old 
     simpa [read,wrote.grows.types read,wrote.grows.ops] using earlier
   · exact List.all_eq_true.mp new i (List.mem_range'_1.mpr ⟨by omega,by omega⟩)
 
-private theorem checked_later {g h : Graph} (wrote : Interns g h) (s : Cache g)
+theorem checked_later {g h : Graph} (wrote : Interns g h) (s : Cache g)
     (types : extraTypes g.types.size h = true)
     (run : plainRun h (h.terms.size-g.terms.size) s.rows = some rows)
     (size : rows.size = h.terms.size) : checkTerms h = some rows := by
@@ -158,7 +163,7 @@ private theorem checked_later {g h : Graph} (wrote : Interns g h) (s : Cache g)
   have typeOK := typeKeys_later wrote canonical oldKeys types
   simp [checkTerms,typeOK,(wrote.unique canonical).terms,all,size]
 
-private theorem retainNames (wrote : Interns g h) (s : Cache g) : ∀ τ κ, FaithfulTypes h τ → NamedWF h τ κ := by
+theorem retainNames (wrote : Interns g h) (s : Cache g) : ∀ τ κ, FaithfulTypes h τ → NamedWF h τ κ := by
   intro τ κ faithful i n read
   have fromOld : g.named[i]? = some n := wrote.names ▸ read
   obtain ⟨t,nt,ct⟩ := s.names τ κ (fun a b la lb =>

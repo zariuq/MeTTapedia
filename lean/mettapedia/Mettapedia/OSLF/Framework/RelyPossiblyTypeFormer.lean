@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.GeneratedModality
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.GSLT.LanguageDef.DerivedEquationCanaries
+module
+
+public import Mettapedia.OSLF.Framework.GeneratedModality
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.GSLT.LanguageDef.DerivedEquationCanaries
 
 /-!
 # The rely-possibly modality as a type former
@@ -23,6 +25,9 @@ the equations, and it agrees with the raw modality exactly on presentations
 where the raw modality is already invariant.  That last condition is named and
 carried, not assumed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

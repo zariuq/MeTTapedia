@@ -1,8 +1,12 @@
-import Mettapedia.Languages.Megalodon.ProofCompilation
-import Mettapedia.Languages.Megalodon.HOLExistentialProofInference
-import Mettapedia.Languages.Megalodon.HOLExtensionalityProofInference
-import Mettapedia.Languages.Megalodon.HOLTypeSubstitutionEncoding
-import Mettapedia.Logic.HOL.ProofSyntaxTypeSubstitution
+module
+
+public import Mettapedia.Languages.Megalodon.ProofCompilation
+public import Mettapedia.Languages.Megalodon.HOLExistentialProofInference
+public import Mettapedia.Languages.Megalodon.HOLExtensionalityProofInference
+public import Mettapedia.Languages.Megalodon.HOLTypeSubstitutionEncoding
+public import Mettapedia.Logic.HOL.ProofSyntaxTypeSubstitution
+
+@[expose] public section
 
 /-!
 # All-constructor HOL proof compilation under explicit native policies
@@ -354,3 +358,5 @@ theorem inferred {gamma : Ctx SourceBase}
 #print axioms inferred
 
 end Mettapedia.Languages.Megalodon.HOLProofCompilationCorrectness
+
+end

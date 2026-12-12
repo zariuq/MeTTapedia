@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.Hypercube.FiniteBelief
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.FiniteBelief
 
 /-! # The full expectation interval of a finite belief assignment
 
@@ -7,6 +9,8 @@ focal set. For any real-valued payoff the least expectation assigns each
 mass to a minimizer on that set, and the greatest assigns it to a
 maximizer. Interpolating the two allocations realizes every value between.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube.FocalExpectations
 

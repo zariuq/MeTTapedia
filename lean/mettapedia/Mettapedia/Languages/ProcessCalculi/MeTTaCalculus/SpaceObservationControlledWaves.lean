@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ResourceAwareControl
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.FootprintedSpaceTransactions
+module
+
+public import Mettapedia.GSLT.Core.ResourceAwareControl
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.FootprintedSpaceTransactions
 
 /-!
 # Observation-controlled waves over located MeTTa spaces
@@ -19,6 +21,9 @@ requests at distinct locations, successful steps from one source construct:
 The negative control uses two same-location consumes.  Their structural work
 is still two, but a singleton occurrence store cannot fund their demand.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

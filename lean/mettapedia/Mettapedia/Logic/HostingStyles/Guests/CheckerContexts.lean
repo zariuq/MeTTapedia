@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HostingStyles.ContextReadings.SeparateSort
-import Mettapedia.Logic.HostingStyles.Guests.CertificateChecker
+module
+
+public import Mettapedia.Logic.HostingStyles.ContextReadings.SeparateSort
+public import Mettapedia.Logic.HostingStyles.Guests.CertificateChecker
 
 /-!
 # The check of a certificate with its contexts
@@ -44,6 +46,9 @@ constructor, **under every evaluator of its premises**
 of steps under a suitable evaluator; with contexts it hosts no check that has
 a step, because of where it reduces.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

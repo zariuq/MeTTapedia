@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationCalculus
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationPayloadInterpretation
-import Mettapedia.OSLF.MeTTaIL.OraclePremiseTransport
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationCalculus
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationPayloadInterpretation
+public import Mettapedia.OSLF.MeTTaIL.OraclePremiseTransport
 
 /-! # The composed authored transform language
 
@@ -10,6 +12,9 @@ declarations retain one origin. `Events` remains the reusable abstract event
 interface; the module entry is its concrete syntactic extension. The authored
 `Execute` rewrite is shared by both, not copied into a second rule table.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

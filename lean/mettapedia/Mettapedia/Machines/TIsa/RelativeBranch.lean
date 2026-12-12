@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Bytes
-import Mettapedia.Machines.TIsa.Widths
+module
+
+public import Mettapedia.Machines.TIsa.Bytes
+public import Mettapedia.Machines.TIsa.Widths
 
 /-!
 # Exact signed relative-displacement bytes
@@ -8,6 +10,8 @@ The x86 near-branch displacement is measured from the end of its four-byte
 field. This interface checks actual field bytes and nonwrapping target
 arithmetic. It does not replace instruction decoding or flag semantics.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

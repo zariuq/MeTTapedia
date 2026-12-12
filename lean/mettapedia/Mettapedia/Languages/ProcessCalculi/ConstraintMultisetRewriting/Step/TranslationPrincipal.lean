@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TranslationReflection
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TranslationReflection
 
 /-!
 # Principal answers do not survive the translation without eta
@@ -18,6 +20,9 @@ Take two unary metavariables `m, n` of one sort and the pattern equation `m(x) �
 The second-order instance only observes metavariables applied to their parameters; the dependent
 instance also observes the bare variable `m : Π s. s`, and there `m` and `λx. m x` differ.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

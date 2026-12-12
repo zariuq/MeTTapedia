@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16Inverse
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxCore
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Radix16Inverse
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ScalarSyntaxCore
 
 /-! Successful lexical printing retains the exact canonical scalar leaf and
 its declared character-class evidence. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

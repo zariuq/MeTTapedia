@@ -1,6 +1,11 @@
-import Mettapedia.Languages.GF.USConstitution.MainText
-import Mettapedia.Languages.GF.USConstitution.Pretty
-import Mettapedia.Logic.DDLPlus.Core
+module
+
+public import Mettapedia.Languages.GF.USConstitution.MainText
+public import Mettapedia.Languages.GF.USConstitution.Pretty
+public import Mettapedia.Logic.DDLPlus.Core
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

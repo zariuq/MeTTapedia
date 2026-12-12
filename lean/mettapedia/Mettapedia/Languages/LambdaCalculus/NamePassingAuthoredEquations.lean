@@ -1,6 +1,8 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassingPresentationEquations
-import Mettapedia.OSLF.Syntax.EquationalQuotient
-import Mettapedia.OSLF.Syntax.BindingEquationQuotientModel
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassingPresentationEquations
+public import Mettapedia.OSLF.Syntax.EquationalQuotient
+public import Mettapedia.OSLF.Syntax.BindingEquationQuotientModel
 
 /-!
 # Exact authored scope schemas for the open name-passing presentation
@@ -11,6 +13,8 @@ stored value is outside that binder. Their generated equation closure is
 proved equal to the existing static relation at every open context and
 inside every constructor. No recursive-definition equation is added.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

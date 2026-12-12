@@ -1,5 +1,7 @@
-import Mettapedia.Ethics.DeonticValueDivergence
-import Mettapedia.Ethics.MoralParadigmEquivalence
+module
+
+public import Mettapedia.Ethics.DeonticValueDivergence
+public import Mettapedia.Ethics.MoralParadigmEquivalence
 
 /-!
 # Normative grades beside deontic and value tags
@@ -39,6 +41,8 @@ translations between them are theorems.
   reading with an empty supererogatory band; a higher threshold opens it
   (`supererogation_needs_threshold`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

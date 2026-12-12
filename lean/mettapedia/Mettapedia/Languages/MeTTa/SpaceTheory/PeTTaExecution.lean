@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTa
-import Mettapedia.Languages.MeTTa.PeTTa.ProgramReplay
-import Mettapedia.Languages.MeTTa.PeTTa.EvalOnTheStep
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTa
+public import Mettapedia.Languages.MeTTa.PeTTa.ProgramReplay
+public import Mettapedia.Languages.MeTTa.PeTTa.EvalOnTheStep
 
 /-!
 # PeTTa execution in a space
@@ -11,6 +13,9 @@ store of the running configuration. A segment at one theory can retain
 space edits, and can be transported to or from live execution when the
 program questions asked along that segment have the same answers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -419,10 +424,10 @@ end Transform
 
 section Controls
 
-private def request : Configuration :=
+def request : Configuration :=
   { state := Effects.empty, control := .evaluate [] (.expression [.symbol "new", .symbol "A"]) }
 
-private def definition : Atom := .expression
+def definition : Atom := .expression
   [.symbol "=", .expression [.symbol "new", .var "x"], .var "x"]
 
 theorem a_new_definition_changes_entry :

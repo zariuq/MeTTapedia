@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostElaborationTransport
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostElaborationTransport
 
 /-!
 # Semantic soundness of proof-relevant Cost transport
@@ -8,6 +10,9 @@ equation semantics.  The static-region case is isolated as the one
 substitution/occurrence kernel; every surrounding frame is discharged by
 generic typed contextual congruence.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 
@@ -655,7 +660,7 @@ theorem lambda_semanticEquations
   | abstractionNamed binderName bodyName declared =>
       cases binder with
       | some display =>
-          simp [WellSorted.MatchesParameterRepresentation] at leftRepresentation
+          simp [Pattern.hasCanonicalBinderMetadata] at leftCanonical
       | none =>
           have leftBodyCanonical :
               leftBody.hasCanonicalBinderMetadata = true := by
@@ -836,7 +841,7 @@ theorem multiLambda_semanticEquations
   | multiAbstractionNamed binderNames bodyName declared =>
       cases binders with
       | cons display displays =>
-          simp [WellSorted.MatchesParameterRepresentation] at leftRepresentation
+          simp [Pattern.hasCanonicalBinderMetadata] at leftCanonical
       | nil =>
           have leftBodyCanonical :
               leftBody.hasCanonicalBinderMetadata = true := by

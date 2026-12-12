@@ -1,6 +1,10 @@
-import Mettapedia.Logic.HOL.Henkin1950.PrimeExtensions
-import Mettapedia.Logic.HOL.CanonicalTheory
-import Mettapedia.Logic.HOL.LindenbaumSet
+module
+
+public import Mettapedia.Logic.HOL.Henkin1950.PrimeExtensions
+public import Mettapedia.Logic.HOL.CanonicalTheory
+public import Mettapedia.Logic.HOL.LindenbaumSet
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.Henkin1950
 

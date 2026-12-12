@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.ParserProfileSemantics
-import Mettapedia.GSLT.LanguageDef.CettaWireTerm
+module
+
+public import Mettapedia.GSLT.Parsing.ParserProfileSemantics
+public import Mettapedia.GSLT.LanguageDef.CettaWireTerm
 
 /-!
 # Canonical parser-profile wire
@@ -9,27 +11,30 @@ generic ParserPack compiler consumes them.  The renderer contains no language
 dispatch and emits every lexical class and state in source order.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.GSLT.Parsing.ParserProfileWire
 
 open Mettapedia.GSLT.Parsing.ParserProfileSemantics
 
-private def quote (text : String) : String :=
+def quote (text : String) : String :=
   "\"" ++ (text.replace "\\" "\\\\").replace "\"" "\\\"" ++ "\""
 
-private def renderList (entries : List String) : String :=
+def renderList (entries : List String) : String :=
   entries.foldr (fun entry rest => s!"(LCons {entry} {rest})") "LNil"
 
-private def renderCodepoints (codepoints : List Nat) : String :=
+def renderCodepoints (codepoints : List Nat) : String :=
   renderList (codepoints.map toString)
 
-private def renderClass (declaration : LexicalClassDecl) : String :=
+def renderClass (declaration : LexicalClassDecl) : String :=
   match declaration.kind with
   | .points codepoints =>
       s!"(LexicalClassPoints {quote declaration.name} {renderCodepoints codepoints})"
   | .except excluded =>
       s!"(LexicalClassExcept {quote declaration.name} {renderCodepoints excluded})"
 
-private def renderState (state : LexicalStateDecl) : String :=
+def renderState (state : LexicalStateDecl) : String :=
   s!"(LexicalState {quote state.resultSort} {quote state.className} " ++
     s!"{quote state.ruleLabel})"
 
@@ -61,7 +66,7 @@ and state occurrence; lexical validity and parser completeness are separate.
 
 open Mettapedia.GSLT.LanguageDef.CettaWire (Term encodeList decodeList)
 
-private def natural? : Term → Option Nat
+def natural? : Term → Option Nat
   | .natural value => some value
   | _ => none
 

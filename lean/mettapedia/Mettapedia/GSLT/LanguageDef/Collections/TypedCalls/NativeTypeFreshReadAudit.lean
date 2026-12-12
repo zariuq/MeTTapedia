@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeFreshReadControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeFreshReadControls
 
 /-! # Polymorphic read-occurrence boundary audit -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeFreshReadControls
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.StoredPrograms.TableCheck
+module
+
+public import Mettapedia.Logic.HostingStyles.StoredPrograms.TableCheck
 
 /-!
 # The equality of names as steps
@@ -29,6 +31,9 @@ Negative: a table that answers the test of `a` and `b` itself does not leave
 the test to the family, and with the family the test has two normal forms
 (`answeringTable_not_leavesNames`, `answeringTable_not_confluent`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

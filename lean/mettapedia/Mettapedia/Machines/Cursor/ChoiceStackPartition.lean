@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.RetainedWork
+module
+
+public import Mettapedia.Machines.Cursor.RetainedWork
 
 /-!
 # Partitioning nested alternatives without duplicating the older search
@@ -14,6 +16,8 @@ the permutation required by retained work's route-switch law. Native binding
 checkpoints, owners, effects and capture admission remain implementation
 obligations; this model does not erase them or justify reordering effects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

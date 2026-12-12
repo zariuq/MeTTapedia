@@ -1,0 +1,12 @@
+--- a/space.c
++++ b/space.c
+@@ -19009,7 +19009,8 @@
+     if (!space_tracks_atom_ids(s) || space_has_dependencies(s) ||
+         space_has_overlay_base(s) ||
+         (s->match_backend.kind != SPACE_ENGINE_NATIVE &&
+-         s->match_backend.kind != SPACE_ENGINE_NATIVE_CANDIDATE_EXACT))
++         s->match_backend.kind != SPACE_ENGINE_NATIVE_CANDIDATE_EXACT) ||
++        !atom_id_is_exact_indexable(s, atom_id))
+         return space_contains_atom_id(s, atom_id);
+     /* A set answers from its presence index, kept current by the rows
+      * added since; another space from its exact index, rebuilt here when

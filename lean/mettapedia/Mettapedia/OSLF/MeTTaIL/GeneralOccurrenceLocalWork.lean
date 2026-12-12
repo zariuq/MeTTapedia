@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFrontier
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobFiniteWork
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceFrontier
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobFiniteWork
 
 /-!
 # Local work for genuinely equation-free occurrence frontiers
@@ -12,6 +14,9 @@ expansion forests and answer-delivery cursors.
 Ordinary budgeted execution does not construct its future expansion forest.
 The separate work-bound function computes an exhaustive budget when requested.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

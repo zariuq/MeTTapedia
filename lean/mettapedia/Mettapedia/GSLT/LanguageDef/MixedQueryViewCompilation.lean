@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.TermView
-import Mathlib.Data.List.OfFn
+module
+
+public import Mettapedia.Languages.MeTTa.TermView
+public import Mathlib.Data.List.OfFn
+
+@[expose] public section
 
 /-!
 # Mixed query children at the structural matching boundary
@@ -639,22 +643,22 @@ theorem observe_runResumed_exact (fuel : Nat)
 
 namespace Canaries
 
-private def emptyEnvironment : OpenEnvironment := fun _ => none
+def emptyEnvironment : OpenEnvironment := fun _ => none
 
-private def boundEnvironment : OpenEnvironment :=
+def boundEnvironment : OpenEnvironment :=
   fun slot => if slot = 0 then some (.integer 9) else none
 
-private def sourceView (generation : UInt32) (environment : OpenEnvironment)
+def sourceView (generation : UInt32) (environment : OpenEnvironment)
     (source : CompiledPlanAdmission.Term) : SourceView Nat Nat :=
   { owner := 1, revision := 5, generation, environment, source }
 
-private def mixedComputed : Value Nat Nat :=
+def mixedComputed : Value Nat Nat :=
   .query { head := [10], children :=
     [.eager (.integer 2),
      .delayed (sourceView 10 boundEnvironment
        (.application [20] (.cons (.variable 0) .nil)))] }
 
-private def computedRule : Value Nat Nat :=
+def computedRule : Value Nat Nat :=
   .binding (.eager (.application [10]
     (.cons (.integer 2)
       (.cons (.application [20]
@@ -668,7 +672,7 @@ theorem computed_and_borrowed_capture :
         stop := .success } := by
   rfl
 
-private def unevaluatedArithmetic : Value Nat Nat :=
+def unevaluatedArithmetic : Value Nat Nat :=
   .query { head := [10], children :=
     [.delayed (sourceView 10 boundEnvironment
        (.application [43] (.cons (.integer 1) (.cons (.integer 1) .nil)))),
@@ -682,23 +686,23 @@ theorem original_arithmetic_is_not_the_computed_child :
       .constructorConflict := by
   rfl
 
-private def openX : Value Nat Nat :=
+def openX : Value Nat Nat :=
   .binding (.delayed (sourceView 10 emptyEnvironment (.variable 0)))
 
-private def openY : Value Nat Nat :=
+def openY : Value Nat Nat :=
   .binding (.delayed (sourceView 20 emptyEnvironment (.variable 0)))
 
-private def boxX : Value Nat Nat :=
+def boxX : Value Nat Nat :=
   .binding (.delayed (sourceView 10 emptyEnvironment
     (.application [20] (.cons (.variable 0) .nil))))
 
-private def crossChildQuery : Value Nat Nat :=
+def crossChildQuery : Value Nat Nat :=
   .query { head := [10], children :=
     [.delayed (sourceView 10 emptyEnvironment (.variable 0)),
      .delayed (sourceView 10 emptyEnvironment
        (.application [20] (.cons (.variable 0) .nil)))] }
 
-private def repeatedRule : Value Nat Nat :=
+def repeatedRule : Value Nat Nat :=
   .binding (.delayed (sourceView 20 emptyEnvironment
     (.application [10] (.cons (.variable 0) (.cons (.variable 0) .nil)))))
 
@@ -725,7 +729,7 @@ theorem generations_are_logical_identity :
     (runMixed 2 [(boxX, openX)]).stop = .occursCheck := by
   exact ⟨rfl, rfl⟩
 
-private def capturedAlias : BindingValue Nat Nat :=
+def capturedAlias : BindingValue Nat Nat :=
   .delayed (sourceView 10
     (fun slot => if slot = 0 then
       some (.variable { generation := 30, slot := 4 }) else none)
@@ -767,7 +771,7 @@ theorem resume_after_computed_capture :
               (.application [20] (.cons (.variable 0) .nil)))))]) := by
   exact resume_after_right_capture _ (.integer 2) (by intro other; simp) rfl 6 _
 
-private def pinnedRegistry : SnapshotRegistry Nat Nat where
+def pinnedRegistry : SnapshotRegistry Nat Nat where
   retains owner revision _ := owner = 1 ∧ revision = 5
 
 /-- Origin/revision are physical retention evidence, not fresh logical
@@ -779,7 +783,7 @@ theorem physical_origin_is_not_logical_generation :
       pinnedRegistry.Admitted current ∧ ¬ pinnedRegistry.Admitted stale := by
   simp [sourceView, SourceView.force, pinnedRegistry, SnapshotRegistry.Admitted]
 
-private def twoCaptureRule : Value Nat Nat :=
+def twoCaptureRule : Value Nat Nat :=
   .binding (.delayed (sourceView 20 emptyEnvironment
     (.application [10] (.cons (.variable 0)
       (.cons (.application [20] (.cons (.variable 1) .nil)) .nil)))))
@@ -802,7 +806,7 @@ theorem fully_resumed_fuel_boundary :
     observe (runResumed 4 [(mixedComputed, twoCaptureRule)]) = none := by
   exact ⟨rfl, rfl, rfl⟩
 
-private def twoCaptureOccursQuery : Value Nat Nat :=
+def twoCaptureOccursQuery : Value Nat Nat :=
   .query { head := [10], children :=
     [.eager (.integer 2),
      .delayed (sourceView 10 emptyEnvironment
@@ -810,7 +814,7 @@ private def twoCaptureOccursQuery : Value Nat Nat :=
      .delayed (sourceView 10 emptyEnvironment
        (.application [20] (.cons (.variable 0) .nil)))] }
 
-private def twoCaptureOccursRule : Value Nat Nat :=
+def twoCaptureOccursRule : Value Nat Nat :=
   .binding (.delayed (sourceView 20 emptyEnvironment
     (.application [10] (.cons (.variable 0)
       (.cons (.application [21] (.cons (.variable 1) .nil))
@@ -859,3 +863,5 @@ end Canaries
 #print axioms Canaries.fully_resumed_failed_captures_are_not_published
 
 end Mettapedia.GSLT.LanguageDef.MixedQueryViewCompilation
+
+end

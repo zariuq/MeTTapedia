@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ResourceOwnershipOptimality
-import Mettapedia.Machines.RememberedSetTrace
+module
+
+public import Mettapedia.Machines.ResourceOwnershipOptimality
+public import Mettapedia.Machines.RememberedSetTrace
 
 /-!
 # Minimum safe promotion across a lifetime boundary
@@ -14,6 +16,9 @@ include traversal, synchronization, or foreign finalization. A closed durable
 region need not be retraced, but a mutable old-to-young edge still needs the
 remembered-set contract.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -196,7 +201,7 @@ theorem barrier_free_iff_closed (heap : Heap Address Value) (durable : Finset Ad
 
 namespace Controls
 
-private def heap : Heap Bool Nat where
+def heap : Heap Bool Nat where
   lookup a := some (if a then ⟨17, ∅, 8⟩ else ⟨23, {true}, 8⟩)
   allocated := {false, true}
   allocated_iff := by intro a; cases a <;> simp

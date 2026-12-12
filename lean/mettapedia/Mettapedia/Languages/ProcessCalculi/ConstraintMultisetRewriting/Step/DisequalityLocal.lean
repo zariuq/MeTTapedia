@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DisequalityFramesStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DisequalityFramesStep
 
 /-!
 # Disequations preserved by the actual prepared settlement
@@ -11,6 +13,8 @@ The local condition is a structural condition on a lifted firing. It never
 requires the base guard to hold. `withLocalDisequations` is a genuine `Step`;
 the existing global construction is recovered with identical admitted results.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

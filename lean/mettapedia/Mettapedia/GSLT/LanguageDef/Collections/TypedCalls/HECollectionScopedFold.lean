@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFoldWorldServices
-import Mettapedia.Languages.MeTTa.HE.EquationProtectedNames
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFoldWorldServices
+public import Mettapedia.Languages.MeTTa.HE.EquationProtectedNames
 
 /-!
 # The collection fold retains unrelated live caller variables
@@ -9,6 +11,8 @@ the snapshot world. The fold's only new binding support therefore comes from
 its actual selected source equation. Freshening and matcher support derive
 the preservation law; it is not a premise about a completed fold.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

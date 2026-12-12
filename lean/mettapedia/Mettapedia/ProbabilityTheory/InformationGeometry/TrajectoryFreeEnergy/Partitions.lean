@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.InformationGeometry.TrajectoryFreeEnergy.Pressure
+module
+
+public import Mettapedia.ProbabilityTheory.InformationGeometry.TrajectoryFreeEnergy.Pressure
 
 /-!
 # Product references, fixed repertoires and integration
@@ -10,6 +12,8 @@ pressures therefore increase that information without Gaussian or
 differentiability assumptions. The admissible set may impose further,
 nonconvex restrictions, provided both comparisons use the same set.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

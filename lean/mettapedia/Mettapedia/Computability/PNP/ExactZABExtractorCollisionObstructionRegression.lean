@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ExactZABExtractorCollisionObstruction
+module
+
+public import Mettapedia.Computability.PNP.ExactZABExtractorCollisionObstruction
 
 /-!
 # Regression checks for exact ZAB extractor-collision obstructions
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.ExactZABExtractorCollisionObstruction
 These wrappers keep the noninjective-extractor route blocker small and
 reusable on the exact `(zfeat(z), a, b)` decision-list surface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.ExactZABExtractorCollisionObstructionRegression
 

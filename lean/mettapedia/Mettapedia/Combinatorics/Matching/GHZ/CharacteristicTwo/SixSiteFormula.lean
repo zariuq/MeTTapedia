@@ -1,4 +1,9 @@
-import Mathlib.Tactic.Sat.FromLRAT
+module
+
+public meta import Mathlib.Tactic.Sat.FromLRAT
+import all Mathlib.Tactic.Sat.FromLRAT
+
+@[expose] public meta section
 
 /-!
 # The six-site lemma as a propositional certificate
@@ -136,15 +141,15 @@ lrat_proof sixUnsat
   (include_str "Certificates" / "six.lrat")
 
 /-- The formula parsed from the committed DIMACS file. -/
-noncomputable abbrev sixCtx : Sat.Fmla := sixUnsat.ctx_67
+private noncomputable abbrev sixCtx : Sat.Fmla := sixUnsat.ctx_68
 
 /-- Its kernel-checked refutation. -/
-theorem sixCtx_proof : sixCtx.proof Sat.Clause.nil := sixUnsat.proof_68
+private theorem sixCtx_proof : sixCtx.proof Sat.Clause.nil := sixUnsat.proof_69
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 /-- The committed DIMACS file is exactly the formula built above. -/
-theorem sixCtx_eq : sixCtx = sixFmla := by
+private theorem sixCtx_eq : sixCtx = sixFmla := by
   let : DecidableEq Sat.Literal := literalDecEq
   let : DecidableEq Sat.Clause := clauseDecEq
   decide
@@ -154,3 +159,5 @@ theorem sixFmla_unsat (v : Sat.Valuation) (h : ∀ c ∈ sixFmla, v.satisfies c)
   sixCtx_proof v ⟨fun c hc => h c (sixCtx_eq ▸ hc)⟩
 
 end GHZ.CharacteristicTwo.SixCNF
+
+end

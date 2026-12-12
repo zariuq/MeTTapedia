@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayQualifiedBetaSearch
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayHigherOrderApplicationControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplayQualifiedBetaSearch
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayHigherOrderApplicationControls
 
 /-!
 # Searching the retained computations of a higher-order application
@@ -10,6 +12,9 @@ the executable certificate search on both components. The semantic result
 is then the checked dependent application's comparison and membership law.
 Search success alone never substitutes for checking the source judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

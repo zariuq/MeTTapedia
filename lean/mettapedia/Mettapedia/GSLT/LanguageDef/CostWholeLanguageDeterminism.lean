@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteReflection
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteReflection
 
 /-!
 # Label determinism of the generated Cost language
@@ -9,6 +11,9 @@ labels, so distinct generated rules never share a wire label.  This
 discharges the label-determinism hypothesis of the typed fill descent for
 every continued interactive GSLT at once.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

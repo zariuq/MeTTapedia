@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedNormalizedQuantifiers
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedNormalizedQuantifiers
 
 /-!
 # Independently determined truth and binary predicate values
@@ -8,6 +10,9 @@ conjunctive squares determine truth and conjunction, while the finite
 implication qualifications determine implication. These results compare
 entire dependent arrow values, including independently formed headers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

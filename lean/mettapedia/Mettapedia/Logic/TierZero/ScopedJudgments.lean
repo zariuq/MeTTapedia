@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Dataflow
+module
+
+public import Mettapedia.Logic.TierZero.Dataflow
 
 /-!
 # Inference with premise-local contexts
@@ -13,6 +15,8 @@ The lowering uses sequents as the judgments of the existing tier-zero walk. Its
 nodes retain hypothesis and earlier-node addresses, so the same node may supply
 more than one premise. Imported facts carry their scope as well as their claim.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Scoped

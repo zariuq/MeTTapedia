@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanCoverageCanary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanCoverageCanary
 
 /-!
 # Same-declaration localization rejection canary
@@ -8,6 +10,9 @@ cell endpoints must also localize to the selected occurrence endpoints.  This
 small module keeps that negative boundary independent of the larger coverage
 fixture elaboration.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanCoverageTieCanary
 

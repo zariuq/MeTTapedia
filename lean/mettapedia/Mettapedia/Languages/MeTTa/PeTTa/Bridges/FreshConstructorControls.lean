@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshConstructorSource
-import Mettapedia.Tools.KernelReflexivity
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FreshConstructorSource
+public import Mettapedia.Tools.KernelReflexivity
 
 /-! Bound constructor capture and raw insertion controls. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

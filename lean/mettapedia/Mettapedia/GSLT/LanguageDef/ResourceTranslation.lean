@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.HeterogeneousTheory
-import Mettapedia.GSLT.LanguageDef.ProofSystemExecution
+module
+
+public import Mettapedia.GSLT.LanguageDef.HeterogeneousTheory
+public import Mettapedia.GSLT.LanguageDef.ProofSystemExecution
 
 /-!
 # Resource-aware translations of configured authorities
@@ -17,6 +19,9 @@ physical word handoff. Its unit is a TM2 statement step, not wall-clock time.
 The encoding interface concerns encoded packets; malformed byte admission is
 a further machine obligation and is not implied by this interface.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteInteraction
-import Mettapedia.GSLT.LanguageDef.LambdaContinuedInteraction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.FiniteContinuationControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteInteraction
+public import Mettapedia.GSLT.LanguageDef.LambdaContinuedInteraction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.FiniteContinuationControls
 
 /-!
 # Finite Cost interaction controls
@@ -14,6 +16,9 @@ An actual funded synchronous interaction consumes one matching head, retains
 its nonempty tail, substitutes the quoted sent payload, and releases the
 output continuation. Empty or mismatched authority does not enable a step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

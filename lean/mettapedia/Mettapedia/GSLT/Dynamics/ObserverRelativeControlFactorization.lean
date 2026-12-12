@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Core.OpenTotalityObservation
-import Mettapedia.GSLT.Core.ObservationControlContract
-import Mettapedia.GSLT.Core.ControlInfluenceSeparation
-import Mettapedia.GSLT.Dynamics.CapabilityIndexedObservationArchitecture
-import Mettapedia.GSLT.Dynamics.ScheduleObservationFactorization
+module
+
+public import Mettapedia.GSLT.Core.OpenTotalityObservation
+public import Mettapedia.GSLT.Core.ObservationControlContract
+public import Mettapedia.GSLT.Core.ControlInfluenceSeparation
+public import Mettapedia.GSLT.Dynamics.CapabilityIndexedObservationArchitecture
+public import Mettapedia.GSLT.Dynamics.ScheduleObservationFactorization
 
 /-!
 # Observer-relative control over capability-indexed executions
@@ -42,6 +44,9 @@ Finally, budget exhaustion remains distinct from closed absence.  An
 exhausted computation may export a resumable residual only through explicit
 capture admission, but exhaustion alone never establishes refutation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

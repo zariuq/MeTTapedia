@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.RawReducedTypes
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RawReducedTypes
 
 /-!
 # Controls for the raw reduced type match
@@ -6,6 +8,9 @@ import Mettapedia.Languages.MeTTa.HE.RawReducedTypes
 Exercise the grounded undefined object, ordered matching occurrences,
 and the distinction between the standalone and reached binding frames.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 1800
@@ -18,11 +23,11 @@ open Spec.Eval.Entry (Value)
 open RawBindingScopeExit (Frame)
 open RawBindingReconciliation (Profile structural collectWords looping newlyAssigned)
 
-private def hidden : UndefinedObject := ⟨"type-inference"⟩
-private def red : Atom := .symbol "Red"
-private def blue : Atom := .symbol "Blue"
-private def box (child : Atom) : Atom := .expression [.symbol "Box",child]
-private def slot : Atom := .var "t"
+def hidden : UndefinedObject := ⟨"type-inference"⟩
+def red : Atom := .symbol "Red"
+def blue : Atom := .symbol "Blue"
+def box (child : Atom) : Atom := .expression [.symbol "Box",child]
+def slot : Atom := .var "t"
 
 theorem below_the_root_undefined_is_a_matcher_but_atom_is_not :
     compare hidden structural 18 [] (box Atom.undefinedType) (box red) = some [[]] ∧
@@ -45,16 +50,16 @@ theorem cutoff_and_completed_rejection_differ :
     compare hidden structural 0 [] red blue = none ∧
       compare hidden structural 8 [] red blue = some [] := by cbv
 
-private def incoming : Frame := [newlyAssigned "t" (.symbol "Red")]
-private def unreadEquality : Profile := {structural with sameAtom := fun _ _ => none}
+def incoming : Frame := [newlyAssigned "t" (.symbol "Red")]
+def unreadEquality : Profile := {structural with sameAtom := fun _ _ => none}
 
 theorem a_reached_merge_must_also_complete :
     (compare hidden structural 20 incoming red slot).map (List.map fun frame => readRange frame slot) = some [red] ∧
       compare hidden unreadEquality 20 incoming red slot = none := by cbv
 
-private def bindingWith (name : String) : Frame := [newlyAssigned "t" (.symbol name)]
-private def repeated : GroundedValue := .custom "Fixture" "three-occurrences"
-private def choices : Profile :=
+def bindingWith (name : String) : Frame := [newlyAssigned "t" (.symbol name)]
+def repeated : GroundedValue := .custom "Fixture" "three-occurrences"
+def choices : Profile :=
   { structural with
     matchGrounded := fun token _ =>
       if token = repeated then some [bindingWith "Red",bindingWith "Blue",bindingWith "Red"]
@@ -64,14 +69,14 @@ theorem the_ordered_match_word_keeps_duplicate_occurrences :
     (compare hidden choices 20 [] (.grounded repeated) blue).map
       (List.map fun frame => readRange frame slot) = some [red,blue,red] := by cbv
 
-private def pair (first second : Atom) : Atom := .expression [.symbol "Pair",first,second]
-private def application (head name : String) : Atom := .expression [.symbol head,.var name]
-private def firstActual : Atom := pair (application "F" "u") (.var "u")
-private def secondActual : Atom := pair (application "G" "v") (.var "v")
-private def firstFormal : Atom := pair (.var "x") (.var "y")
-private def secondFormal : Atom := pair (.var "y") (.var "x")
+def pair (first second : Atom) : Atom := .expression [.symbol "Pair",first,second]
+def application (head name : String) : Atom := .expression [.symbol head,.var name]
+def firstActual : Atom := pair (application "F" "u") (.var "u")
+def secondActual : Atom := pair (application "G" "v") (.var "v")
+def firstFormal : Atom := pair (.var "x") (.var "y")
+def secondFormal : Atom := pair (.var "y") (.var "x")
 
-private def twoMatches : Option (List Frame) :=
+def twoMatches : Option (List Frame) :=
   (compare hidden structural 30 [] firstActual firstFormal).bind fun earlier =>
     collectWords earlier (fun caller => compare hidden structural 30 caller secondActual secondFormal)
 

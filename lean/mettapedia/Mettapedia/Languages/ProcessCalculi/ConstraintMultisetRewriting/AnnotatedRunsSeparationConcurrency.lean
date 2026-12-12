@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsSeparationFrame
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunEvents
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsSeparationFrame
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunEvents
 
 /-!
 # Concurrent separation logic over runs
@@ -42,6 +44,9 @@ what it reads together with every occurrence in a region its predicate queries o
   one configuration, with a consistent joint problem, form a round exactly when their footprints are
   compatible. R26's tensor asks for disjoint spaces, the exclusive case; rounds allow shared reads.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

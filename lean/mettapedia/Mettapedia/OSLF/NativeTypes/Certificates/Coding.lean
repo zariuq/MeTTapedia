@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Certificates.FiniteTree
-import Mettapedia.OSLF.Syntax.FiniteRuleLabelledProofWire
-import Mathlib.Data.W.Basic
-import Mathlib.Data.Nat.Size
+module
+
+public import Mettapedia.OSLF.NativeTypes.Certificates.FiniteTree
+public import Mettapedia.OSLF.Syntax.FiniteRuleLabelledProofWire
+public import Mathlib.Data.W.Basic
+public import Mathlib.Data.Nat.Size
 
 /-!
 # Exact coding of ordered finite derivation certificates
@@ -11,6 +13,8 @@ are represented by the standard finitely branching W type; its constructive
 codec supplies an enumeration without a completeness oracle. The wire-size
 bound is the bit length of this complete encoding, rather than a node count.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.Compression.SourceFrame
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Algorithms.Compression.SourceFrame
+public import Mathlib.Tactic
 
 /-!
 # Transporting helper ports and rigid source locals
@@ -14,6 +16,8 @@ The reconstruction law does not establish arbitrary argument readiness or
 binding admission. The source profile separately establishes lexical scope,
 and the argument-sharing laws separately require established input values.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

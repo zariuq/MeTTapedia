@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationFoldConformance
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationCompleteness
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ApplicationEquivariance
-import Mathlib.Logic.Equiv.Fintype
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationFoldConformance
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationCompleteness
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.ApplicationEquivariance
+public import Mathlib.Logic.Equiv.Fintype
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -1159,3 +1163,5 @@ theorem unequal_arity_has_no_success (expected returnType : Atom) :
       | nil => simp at shape
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationApplicationExact
+
+end

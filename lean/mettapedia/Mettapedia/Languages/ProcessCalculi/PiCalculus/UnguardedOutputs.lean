@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.Reduction
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.Reduction
 
 /-!
 # A pi process with no unguarded output does not reduce
@@ -8,6 +10,8 @@ replication.  The number of such outputs is invariant under structural
 congruence, including the unfolding of a replication, whose copy stays
 beneath its input.  Every reducing process has one.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

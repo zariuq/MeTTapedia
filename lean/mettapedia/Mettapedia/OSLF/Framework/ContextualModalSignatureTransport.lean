@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.ContextualModalSignatureCompiler
-import Mettapedia.OSLF.Framework.SelectedNativeTypeFoundationTransport
+module
+
+public import Mettapedia.OSLF.Framework.ContextualModalSignatureCompiler
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeFoundationTransport
 
 /-!
 # Transport of the contextual modal signature compiler
@@ -17,12 +19,15 @@ These are transport laws for the existing compiler, not a free generated
 typing construction or an adjunction. No local modal profile is selected.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.OSLF.Framework
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef
 
-private def mapExtensionName (f : String → String)
+def mapExtensionName (f : String → String)
     (extension : CalculusLanguageExtension) : CalculusLanguageExtension :=
   { extension with rename := extension.rename.map f }
 
@@ -321,18 +326,18 @@ namespace ContextualModalTransportCanary
 
 open ContextualModalSignature
 
-private def symbols : LanguageDefSymbolMap where
+def symbols : LanguageDefSymbolMap where
   sort := fun name => "transported:" ++ name
   constructor := fun name => "transported:" ++ name
   relation := fun name => "transported:" ++ name
   equation := fun name => "transported:" ++ name
   rewrite := fun name => "transported:" ++ name
 
-private def targetLanguage : LanguageDef :=
+def targetLanguage : LanguageDef :=
   StructuralCoproduct.renameLanguage "contextual-modal-transport-target"
     symbols Canary.sourceLanguage
 
-private theorem target_valid : targetLanguage.validate = [] := by
+theorem target_valid : targetLanguage.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
   case hequations => rfl
   case htypes => decide +kernel
@@ -362,9 +367,9 @@ private theorem target_valid : targetLanguage.validate = [] := by
     intro name membership
     simpa [TypeExpr.baseNames] using membership
 
-private def target : ValidatedLanguageDef := ⟨targetLanguage, target_valid⟩
+def target : ValidatedLanguageDef := ⟨targetLanguage, target_valid⟩
 
-private def morphism : StructuralMorphism Canary.source target where
+def morphism : StructuralMorphism Canary.source target where
   symbols := symbols
   mapsTypes _ membership := List.mem_map_of_mem membership
   mapsTerms _ membership := List.mem_map_of_mem membership
@@ -375,7 +380,7 @@ private theorem sortInjective : Function.Injective morphism.symbols.sort := by
   intro first second same
   exact (String.append_right_inj "transported:").mp same
 
-private def occurrence : GroundedRewriteOccurrence Canary.source where
+def occurrence : GroundedRewriteOccurrence Canary.source where
   typing := Canary.middleTyping
   grounded := by
     intro object membership name nameMembership

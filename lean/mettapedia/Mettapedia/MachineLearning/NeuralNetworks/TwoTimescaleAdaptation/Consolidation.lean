@@ -1,7 +1,9 @@
-import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.Cadence
-import Mettapedia.MachineLearning.ContinualLearning.EvidenceLedger
-import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.InterferenceGram
-import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.PCPlasticity
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.Cadence
+public import Mettapedia.MachineLearning.ContinualLearning.EvidenceLedger
+public import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.InterferenceGram
+public import Mettapedia.MachineLearning.NeuralNetworks.UtilizationAtlas.PCPlasticity
 
 /-!
 # Two-timescale adaptation: consolidation laws
@@ -15,6 +17,9 @@ This file proves three boundaries for repeated consolidations:
 * matched target progress protects prior capability only on the same residual
   branch (H5), with the reflected endpoint as a checked failure case.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation
 

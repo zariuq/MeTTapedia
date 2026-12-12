@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramTranslation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramTranslation
 
 /-!
 # Schemas over open rows: unification in both directions, and its firings on the step
@@ -27,6 +29,8 @@ through `μ` (`ORepresents`).
 A most general unifier is the semantic notion (`IsMGU`); the total unifier `unifyTotal` provides
 one whenever a unifier exists (`isMGU_of_unifyTotal`, `exists_isMGU`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

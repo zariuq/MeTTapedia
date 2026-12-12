@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.LanguageDefGrammarAlgebra
-import Mettapedia.GSLT.LanguageDef.ConstructionProvenance.ManySortedEvaluation
+module
+
+public import Mettapedia.GSLT.Parsing.LanguageDefGrammarAlgebra
+public import Mettapedia.GSLT.LanguageDef.ConstructionProvenance.ManySortedEvaluation
 
 /-!
 # Grammar-derived folds and their operational native types
@@ -15,6 +17,9 @@ to the original `LanguageDef` derivation relation, in both directions. A
 compact interpretation still needs its own representation-preservation law,
 and no native C backend correspondence is asserted here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

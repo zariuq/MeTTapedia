@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ManySorted
-import Mettapedia.OSLF.Framework.SortedTypedStructuralObservations
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ManySorted
+public import Mettapedia.OSLF.Framework.SortedTypedStructuralObservations
 
 /-!
 # The sorted structural logic, embedded in many-sorted native types
@@ -15,6 +17,8 @@ the classes of terms modulo associativity, commutativity and the unit of the cut
 - **It is exact** (`holds_iff`): a structural formula holds of a class exactly when its embedding holds there, when
   constructors have distinct names.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

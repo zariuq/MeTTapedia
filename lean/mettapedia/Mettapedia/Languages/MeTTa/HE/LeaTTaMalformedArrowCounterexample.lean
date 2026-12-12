@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Exact
-import MettaHyperonFull.Minimal.Interpreter
-import MettaHyperonFull.Proofs.Substitution
-import Std.Data.HashMap.Lemmas
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Presentation.Exact
+public import MettaHyperonFull.Minimal.Interpreter
+public import MettaHyperonFull.Proofs.Substitution
+public import Std.Data.HashMap.Lemmas
+
+@[expose] public section
 
 /-!
 # Malformed-arrow candidate counterexample
@@ -24,14 +28,14 @@ open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Spec.Type.Presentation
 open Spec.Type.Presentation.Exact
 
-private def bareArrow : Metta.Atom :=
+def bareArrow : Metta.Atom :=
   .expr [.sym "->"]
 
-private def validNullaryArrow : Metta.Atom :=
+def validNullaryArrow : Metta.Atom :=
   .expr [.sym "->", .sym "R"]
 
 /-- The application-candidate scan used before the malformed-arrow repair. -/
-private def legacyApplicationTypeResults
+def legacyApplicationTypeResults
     (functionTypes actualTypes : List Metta.Atom) : List Metta.Atom :=
   functionTypes.filterMap fun type =>
     match type with
@@ -53,10 +57,10 @@ theorem legacy_mixed_arrows_emit_spurious_undefined :
     Metta.Minimal.matchApplicationTypeArguments, Metta.Bindings.empty,
     Metta.instantiate_nil]
 
-private def malformedNativeArrow : Atom :=
+def malformedNativeArrow : Atom :=
   .expression [.symbol "->"]
 
-private def validNativeNullaryArrow : Atom :=
+def validNativeNullaryArrow : Atom :=
   .expression [.symbol "->", .symbol "R"]
 
 private theorem malformedArrowNoSuccess (result : TypePackage) :
@@ -93,12 +97,12 @@ theorem spec_mixed_arrow_scan_emits_only_valid_return :
     · exact ApplicationPackageOutcomeRel.success validNullaryArrowSuccess
     · exact ApplicationPackageScanRel.nil
 
-private def mixedArrowEnv : Metta.Minimal.MinEnv :=
+def mixedArrowEnv : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT [
     .expr [.sym ":", .sym "mixed", bareArrow],
     .expr [.sym ":", .sym "mixed", validNullaryArrow]] []
 
-private def mixedArrowCall : Metta.Atom :=
+def mixedArrowCall : Metta.Atom :=
   .expr [.sym "mixed"]
 
 /-- Positive executable canary: the repaired scan skips the malformed first

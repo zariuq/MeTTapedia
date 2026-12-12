@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.ScopedBindingInstrumentLogic
+module
+
+public import Mettapedia.OSLF.Framework.ScopedBindingInstrumentLogic
 
 /-!
 # Equation-compatible structural tests as actual binding instrument interactions
@@ -11,6 +13,9 @@ authored equations through the earned base action and observation laws.
 The theorem concerns the explicit instrument extension. It does not convert
 an inspection transition beneath a binder into an original reduction step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

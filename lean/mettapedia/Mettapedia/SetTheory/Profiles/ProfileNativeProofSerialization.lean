@@ -1,7 +1,9 @@
-import Mettapedia.SetTheory.Profiles.ProfileNativeProofCompilation
-import Mettapedia.SetTheory.Profiles.CommonCoreSyntax
-import Mettapedia.Logic.HOL.Syntax.DecidableEq
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.SetTheory.Profiles.ProfileNativeProofCompilation
+public import Mettapedia.SetTheory.Profiles.CommonCoreSyntax
+public import Mettapedia.Logic.HOL.Syntax.DecidableEq
+public import Mettapedia.Logic.HOL.Soundness
 
 /-!
 # Typed recovery of retained material proof data
@@ -13,6 +15,9 @@ reader are distinct boundaries. Structural equality proof forms require an
 explicit native logical-equality bundle. Runtime qualification of that
 reader is separate from kernel recovery of the annotated constructor data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -1078,9 +1083,9 @@ def renderObjectType : ObjectType → String
   | .arr domain codomain =>
       "(-> " ++ renderObjectType domain ++ " " ++ renderObjectType codomain ++ ")"
 
-private def localName (depth : Nat) : String := "_ps_local_" ++ toString depth
+def localName (depth : Nat) : String := "_ps_local_" ++ toString depth
 
-private def renderVariable (depth index : Nat) : String :=
+def renderVariable (depth index : Nat) : String :=
   if index < depth then localName (depth - 1 - index)
   else "(pf:var " ++ toString (index - depth) ++ ")"
 
@@ -1161,7 +1166,7 @@ theorem renderRawTerm_encode {context : ObjectContext} {type : ObjectType}
   | const constant => cases constant; rfl
   | _ => simp_all [renderRawTerm, encodeTerm, renderTerm]
 
-private def annotate (goal body : String) : String := "(pf:typed " ++ goal ++ " " ++ body ++ ")"
+def annotate (goal body : String) : String := "(pf:typed " ++ goal ++ " " ++ body ++ ")"
 
 /-- The twelve authored target forms, each with its exact typed conclusion.
 Printing alone neither checks the raw tree nor adopts a profile rule. -/

@@ -1,9 +1,14 @@
-import Mettapedia.Languages.Maude.ConditionalMaxBoolModel
-import Mettapedia.Languages.Maude.ConditionalMaxBoolAlgebra
+module
+
+public import Mettapedia.Languages.Maude.ConditionalMaxBoolModel
+public import Mettapedia.Languages.Maude.ConditionalMaxBoolAlgebra
 
 /-! Ground equality hooks compare explicit canonical constructor terms.
 Their specification does not appeal to the equational relation whose
 soundness and conservativity are being proved. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

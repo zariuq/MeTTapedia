@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.GraphTheory.PartialPair
-import Mathlib.Data.Finset.Option
+module
+
+public import Mettapedia.GSLT.GraphTheory.PartialPair
+public import Mathlib.Data.Finset.Option
 
 /-!
 # Primitive factor embeddings of partial pairs
@@ -9,6 +11,8 @@ These original-carrier coding laws suffice for the canonical completion's
 factor comparison. No interpreter, closure preservation, or theory-inclusion
 result is an assumption of this interface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory.PartialPair
 

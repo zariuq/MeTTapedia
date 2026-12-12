@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.SharedExactABFeatureERMInterfaceAffine
-import Mettapedia.Computability.PNP.SharedExactABFeatureERMInterfaceSparseThreshold
+module
+
+public import Mettapedia.Computability.PNP.SharedExactABFeatureERMInterfaceAffine
+public import Mettapedia.Computability.PNP.SharedExactABFeatureERMInterfaceSparseThreshold
 
 /-!
 # P vs NP grassroots: final ERM interface for shared raw exact `(a, b)` features

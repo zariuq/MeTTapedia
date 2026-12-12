@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.PathMap.PLNBridge
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
-import Mathlib.Data.Multiset.Filter
+module
+
+public import Mettapedia.OSLF.PathMap.PLNBridge
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
+public import Mathlib.Data.Multiset.Filter
 
 /-!
 # PathMap → BinaryWorldModel Bridge
@@ -37,6 +39,8 @@ For the weighted generalization (`weightedPathEvidence`), the natural state type
 is `α →₀ ℝ≥0∞` (finitely-supported weight functions with pointwise `+`).  This
 extension is future work; the Multiset case covers the counting evidence.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.WorldModelBridge
 

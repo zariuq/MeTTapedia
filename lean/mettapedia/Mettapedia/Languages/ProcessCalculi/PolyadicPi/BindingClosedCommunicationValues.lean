@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedBinaryValues
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.BindingClosedBinaryValues
 
 /-!
 # Complete unary and binary COMM conclusion values
@@ -8,6 +10,9 @@ on supplied complete receiver functions. Ordered arguments and binder-unit
 insertions are retained. They are semantic readings of declarations, not
 operational evidence or assumptions about syntactic receiver representation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

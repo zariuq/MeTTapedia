@@ -1,5 +1,7 @@
-import Mettapedia.PLN.WorldModel.BayesNet.PLNBayesNetWorldModel
-import Mettapedia.PLN.WorldModel.BayesNet.PLNBayesNetInference
+module
+
+public import Mettapedia.PLN.WorldModel.BayesNet.PLNBayesNetWorldModel
+public import Mettapedia.PLN.WorldModel.BayesNet.PLNBayesNetInference
 
 /-!
 # PLN Bayesian-network world-model sublayer

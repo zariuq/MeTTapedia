@@ -1,4 +1,6 @@
-import Mettapedia.Machines.Cursor.SharedFactor
+module
+
+public import Mettapedia.Machines.Cursor.SharedFactor
 
 /-!
 # Completed PeTTa table and memo view retention
@@ -10,6 +12,9 @@ reuse of already selected, immutable answers; they do not merge independent
 choice instances, infer an equation's forwarding eligibility, or reclaim a
 reader-owned allocation when a cache entry is evicted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -67,7 +72,7 @@ theorem incomplete_not_exhausted [DecidableEq Input] (entry : Entry Input)
     lookup mode caller edition (some entry) = none := by
   simp [lookup, admissible, incomplete]
 
-private def saved : Entry Nat := ⟨⟨7, 0, 2, true⟩, 3⟩
+def saved : Entry Nat := ⟨⟨7, 0, 2, true⟩, 3⟩
 
 theorem table_and_memo_have_different_update_policies :
     lookup .tabled 7 4 (some saved) = some saved.view ∧

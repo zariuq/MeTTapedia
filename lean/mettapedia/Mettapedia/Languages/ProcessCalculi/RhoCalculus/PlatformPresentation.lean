@@ -1,6 +1,9 @@
-import Mettapedia.OSLF.Framework.RedexPosition
-import Mettapedia.OSLF.Framework.GeneratedHypercube
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.OSLF.Framework.RedexPosition
+public import Mettapedia.OSLF.Framework.GeneratedHypercube
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Init.Data.Repr
 
 /-!
 # A platform presentation: N-ary joins, persistence, and guarded firing
@@ -29,6 +32,9 @@ them as an ordinary `LanguageDef`:
   Ω-valued rather than Boolean, and it is checked below on a guard with two rows
   and on one with none.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

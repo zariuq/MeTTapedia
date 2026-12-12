@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementRenamingEvaluation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementBinderSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementRenamingEvaluation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementBinderSubstitution
 
 /-!
 # Actual substitutions between mixed semantic scopes
@@ -9,6 +11,9 @@ map. Ordered checking also verifies every target assumption. Lifting supplies
 the new generic section and weakens each older component through the real
 dependent comprehension projection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

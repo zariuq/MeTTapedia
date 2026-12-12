@@ -1,5 +1,10 @@
-import Mettapedia.Languages.SUMO.Native.DomainGuardElaboration
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.Languages.SUMO.Native.DomainGuardElaboration
+public import Std.Data.String.ToNat
+-- Definitional unfolding of the canary signature needs these upstream bodies (hash-map emptiness and lookup, Nat max).
+import all Std.Data.DHashMap.Basic
+import all Init.Data.Order.Factories
 
 /-!
 # Semantic realization of a finite SUMO source signature
@@ -13,6 +18,8 @@ Positions in source declarations are one-based.  Positions in the native
 operator profile are zero-based.  For a variable-arity operator, the native
 profile entry at its minimum arity repeats the final source domain.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -209,10 +216,11 @@ def exampleSignature : SourceSignature :=
 
 abbrev ExampleCarrier := Sum (Unit -> Prop) String
 
-private def exampleSymbol (name : String) : ExampleCarrier :=
+protected def exampleSymbol (name : String) : ExampleCarrier :=
   .inr name
+open Mettapedia.Languages.SUMO.Native.SignatureSemantics.SignatureSemanticsCanary (exampleSymbol)
 
-private def exampleRelation
+protected def exampleRelation
     (operator : ExampleCarrier) (arguments : List ExampleCarrier) : Prop :=
   match operator with
   | .inl _ => False
@@ -240,6 +248,7 @@ private def exampleRelation
               classValue = .inr "Class"
         | _ => False
       else False
+open Mettapedia.Languages.SUMO.Native.SignatureSemantics.SignatureSemanticsCanary (exampleRelation)
 
 /-- A concrete nontrivial model: `alice` satisfies the first domain,
 `Mammal` satisfies the repeated class domain, and unrelated values do not. -/

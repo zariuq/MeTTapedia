@@ -1,5 +1,7 @@
-import Mettapedia.Machines.CMemory.ProductiveBlocks
-import Mettapedia.Machines.CMemory.Values
+module
+
+public import Mettapedia.Machines.CMemory.ProductiveBlocks
+public import Mettapedia.Machines.CMemory.Values
 
 /-!
 # Primitive memory trace, resumption and allocator-request controls
@@ -10,6 +12,8 @@ saved memory instead faults at the read. A refused allocator identity asks
 for another choice without a memory effect, whereas a repeated free stops
 with the complete fault state.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

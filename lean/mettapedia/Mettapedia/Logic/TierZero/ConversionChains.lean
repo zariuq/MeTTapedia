@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.ComputedConversion
+module
+
+public import Mettapedia.Logic.TierZero.ComputedConversion
 
 /-!
 # A chain of firings is a conversion proof
@@ -9,6 +11,8 @@ is the comparison's own work. `Chain.proof` turns a chain of at most `n` firings
 `3 * n + 1` nodes: a reflexivity, then for each firing the firing, a symmetry when it is used backwards, and a
 transitivity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -110,7 +114,7 @@ inductive DirectedFiring.Linked (C : DeclaredComputation.{u}) : C.T → List (Di
 
 abbrev ConversionArticle (C : DeclaredComputation.{u}) := List (Node (conversion C)) × Kid
 
-private def writeFrom (a x : C.T) (index : Nat) (root : Kid) : List (DirectedFiring C) → ConversionArticle C
+def writeFrom (a x : C.T) (index : Nat) (root : Kid) : List (DirectedFiring C) → ConversionArticle C
   | [] => ([],root)
   | .forward r p y :: rest =>
     let tail := writeFrom a y (index+2) (.node (index+1)) rest

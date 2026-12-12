@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphCheck
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphCheck
 
 /-! # Cold validation of physical scopes and open term occurrences
 
@@ -6,6 +8,9 @@ A binder scope carries its own physical row even when another binder has the
 same parent and type. Each occurrence checks the type requirements of its
 template at its explicit owner. No term tree is materialized.
 -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraph
 open Mettapedia.Languages.OpenTheory
 
@@ -15,18 +20,18 @@ inductive ScopeAt (g : Graph) : Id → List Id → Prop where
       (live : row.domain < g.types.size) (parent : ScopeAt g row.parent ctx) :
       ScopeAt g (pc+1) (row.domain::ctx)
 
-private structure ScopePrefix (g : Graph) where
+structure ScopePrefix (g : Graph) where
   rows : Array (List Id)
   nonempty : 0 < rows.size
   checked {i : Id} {ctx : List Id} : rows[i]? = some ctx → ScopeAt g i ctx
 
-private def ScopePrefix.root (g : Graph) : ScopePrefix g :=
+def ScopePrefix.root (g : Graph) : ScopePrefix g :=
   ⟨#[[]],by simp,by
     intro i ctx read
     cases i <;> simp_all
     exact .root⟩
 
-private def nextScope (g : Graph) (s : ScopePrefix g) : Option (ScopePrefix g) := do
+def nextScope (g : Graph) (s : ScopePrefix g) : Option (ScopePrefix g) := do
   match read : g.scopes[s.rows.size-1]? with
   | none => none
   | some node =>
@@ -46,11 +51,11 @@ private def nextScope (g : Graph) (s : ScopePrefix g) : Option (ScopePrefix g) :
           · exact s.checked (by simpa [Array.getElem?_push,fresh] using seen)⟩
       else none
 
-private def scopeRows (g : Graph) : Nat → ScopePrefix g → Option (ScopePrefix g)
+def scopeRows (g : Graph) : Nat → ScopePrefix g → Option (ScopePrefix g)
   | 0,s => some s
   | n+1,s => do scopeRows g n (← nextScope g s)
 
-private def useOK (scopes : Array (List Id)) (summaries : Array Summary) (u : Occurrence) : Bool :=
+def useOK (scopes : Array (List Id)) (summaries : Array Summary) (u : Occurrence) : Bool :=
   ((scopes[u.scope]?).bind (fun ctx => (summaries[u.term]?).map (fun s =>
     decide (∀ p ∈ s.demands, ctx[p.1]? = some p.2)))).getD false
 

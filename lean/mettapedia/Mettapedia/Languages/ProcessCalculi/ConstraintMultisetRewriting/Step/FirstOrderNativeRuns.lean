@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventCategory
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeCoexistence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsTensor
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventCategory
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeCoexistence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.AnnotatedRunsTensor
 
 /-!
 # Raw native runs and the existing first-order executable schedules
@@ -9,6 +11,9 @@ The translation retains every firing and the actual endpoint. Consistency is
 the only additional condition at an empty schedule. A nonempty native run
 already supplies that condition through admission.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

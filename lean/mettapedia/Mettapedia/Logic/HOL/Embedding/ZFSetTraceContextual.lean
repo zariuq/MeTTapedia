@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProducts
-import Mettapedia.Logic.HOL.Embedding.ZFSetContextualInterpretation
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProducts
+public import Mettapedia.Logic.HOL.Embedding.ZFSetContextualInterpretation
 
 /-!
 # Trace-coded products in the existing set-coded contextual model
@@ -10,6 +12,8 @@ arbitrary dependent set families, beta--eta and strict substitution laws.
 Typed graph/trace comparison preserves application and abstraction; no
 untyped recovery of a function's domain is asserted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

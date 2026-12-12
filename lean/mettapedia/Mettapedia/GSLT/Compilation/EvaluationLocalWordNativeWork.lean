@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordJoinCoverage
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordMeteredStore
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordDelivery
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordJoinCoverage
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordMeteredStore
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordDelivery
 
 /-! # The initial facts and observable work of a native word evaluation
 
@@ -9,6 +11,9 @@ presentation supplies them by unconditional firings. Preloading lies between
 a source round and the following one. A terminal outcomes snapshot contains
 the entire least closure, and therefore the unique source publication.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.NativeWork
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep

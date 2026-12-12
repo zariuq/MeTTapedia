@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Evidence.EvidentialLedger
+module
+
+public import Mettapedia.PLN.Evidence.EvidentialLedger
 
 /-!
 # GJP Forecasting Demo: Reliability-Weighted Aggregation with Sleep/Online Equivalence
@@ -37,6 +39,8 @@ Results files: results/forecasting_gjp/gjp_reliability_results.json,
 
 0 sorry.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Examples.PLN.GJPForecastDemo
 

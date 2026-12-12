@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneComposition
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.NativeMonotoneComposition
 
 /-!
 # Stability of the earned native monotonicity proposition
@@ -9,6 +11,9 @@ all generalized elements. Applying this argument to the already earned
 hereditary native operator proves the complete monotonicity proposition
 after every context substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MachineHeadSelection
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MachineHeadSelection
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -7,10 +12,10 @@ namespace Mettapedia.Languages.MeTTa.PeTTa.MachineHeadSelection.Controls
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open ListView Unifying
 
-private def integer (value : Int) : Atom := .grounded (.int value)
-private def head (value : Atom) : Atom := MachineClauseReads.head (.expression [value])
-private def stored (index : Int) (value : Atom) : Atom := row (.symbol "f") (integer index) (head value)
-private def query (value : Atom) : Atom := row (.symbol "f") (.var "index") (head value)
+def integer (value : Int) : Atom := .grounded (.int value)
+def head (value : Atom) : Atom := MachineClauseReads.head (.expression [value])
+def stored (index : Int) (value : Atom) : Atom := row (.symbol "f") (integer index) (head value)
+def query (value : Atom) : Atom := row (.symbol "f") (.var "index") (head value)
 
 theorem one_open_head_has_one_occurrence :
     verdict (snapshot [] (query (integer 7)) [stored 0 (.var "x")]) = .unique 0 := by
@@ -37,7 +42,7 @@ theorem theory_growth_can_invalidate_snapshot_uniqueness :
       verdict (snapshot [] (query (integer 7)) [stored 0 (.var "x"), stored 1 (integer 7)]) =
         .nonunique := by decide +kernel
 
-private def incomplete (position : Fin 2) : Unified :=
+def incomplete (position : Fin 2) : Unified :=
   if position = 0 then .ok [] else .exhausted
 
 theorem one_found_answer_is_not_unique_while_another_probe_is_pending :

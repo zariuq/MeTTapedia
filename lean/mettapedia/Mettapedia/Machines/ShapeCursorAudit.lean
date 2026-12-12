@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ShapeCursorTheory
-import Mettapedia.Logic.KernelFoundationManifest
+module
+
+public import Mettapedia.Machines.ShapeCursorTheory
+public import Mettapedia.Logic.KernelFoundationManifest
 
 /-!
 # Module-owned foundation inventory for the shape/cursor theory slice
@@ -9,6 +11,8 @@ compiler-only and nonlogical entries are listed separately and receive no
 mathematical proof credit. The ordinary modules also print the foundation
 dependencies of their main laws.
 -/
+
+@[expose] public section
 
 #foundation_manifest_module Mettapedia.Machines.PolynomialContexts
 #foundation_manifest_module Mettapedia.Machines.ShapeCutComposition

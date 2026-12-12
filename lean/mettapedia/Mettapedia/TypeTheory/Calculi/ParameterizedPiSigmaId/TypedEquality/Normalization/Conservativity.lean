@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.AlgorithmSoundness
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.EmptyRootConversion
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.AlgorithmSoundness
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.EmptyRootConversion
 
 /-!
 # Conservativity over untyped conversion
@@ -11,6 +13,8 @@ formation-sensitive typing derivation, whose conversion rule uses untyped
 conversion, is a typing derivation of the typed equality, and results proved
 about the formation-sensitive judgment transfer along this map.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

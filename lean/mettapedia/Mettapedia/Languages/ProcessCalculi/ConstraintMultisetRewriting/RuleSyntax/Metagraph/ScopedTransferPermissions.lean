@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferInterchange
-import Mettapedia.Machines.ReadOnlyQuery
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransferInterchange
+public import Mettapedia.Machines.ReadOnlyQuery
 
 /-! # Current demand and writer for scoped transfers
 Queries are finite read-only programs. A permission can read a typed part
@@ -7,6 +9,8 @@ at an indirect address and distinguish a missing part. The writer is asked
 about the actual assignment for this firing. The returned ordered decision
 words are retained separately; ignoring their interleaving is an observer
 choice, not a change to the guest's schedule. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ScopedTransfers.Live
 open Mettapedia.OSLF.Binding

@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.DestinationScopeRefinement
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.DestinationScopeRefinement
+public meta import Mettapedia.Languages.MeTTa.PeTTa.DestinationScopeRefinement
 
 /-!
 # Surface match: occurrence-fresh rows and source template recipes
@@ -9,6 +12,9 @@ retain the caller equations and schedule the template as source, in order.
 An unsupported ownership decision is a staged canonical request, not a
 choice to ignore either the builtin or the authored alternatives.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -59,14 +65,14 @@ theorem selected_records_refine_caller {control : Control} {pattern template des
 
 namespace Controls
 
-private def num (n : Int) : Atom := .grounded (.int n)
-private def call (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
-private def row : Atom := call "row" [num 7]
-private def program : SpaceSemantics.Program :=
+def num (n : Int) : Atom := .grounded (.int n)
+def call (head : String) (arguments : List Atom) : Atom := .expression (.symbol head :: arguments)
+def row : Atom := call "row" [num 7]
+def program : SpaceSemantics.Program :=
   {equations := [], declarations := [], facts := [row, row], layout := [.fact, .fact]}
-private def pattern : Atom := call "row" [.var "x"]
-private def code : Atom := call "+" [num 1, num 2]
-private def initial (template : Atom) (bindings : Equations := []) : ScopedCursor Unit :=
+def pattern : Atom := call "row" [.var "x"]
+def code : Atom := call "+" [num 1, num 2]
+def initial (template : Atom) (bindings : Equations := []) : ScopedCursor Unit :=
   let control : Control :=
     {bindings, goals := [.query (.symbol "&self") pattern template (.var "out")], destination := .var "out"}
   (Allocator.empty 0 0,
@@ -74,11 +80,11 @@ private def initial (template : Atom) (bindings : Equations := []) : ScopedCurso
       [⟨[(control, (), [])], [], none⟩]⟩)
 
 /-- Only the existing productive driver is used; every step is scopeStep. -/
-private def driver (registry : SpaceSemantics.Program) :
+def driver (registry : SpaceSemantics.Program) :
     Machine (ScopedCursor Unit) CollectedAnswer (ScopedCursor Unit) ScopeBoundary where
   step state := some (scopeStep .eagerValue registry state)
 
-private def answers (template : Atom) (bindings : Equations := []) : List Atom :=
+def answers (template : Atom) (bindings : Equations := []) : List Atom :=
   ((driver program).run 40 (initial template bindings)).1.map CollectedAnswer.value
 
 #guard answers code == [num 3, num 3]
@@ -90,7 +96,7 @@ theorem primitive_match_entry_remains_distinct :
     Goal.invoke "match" [.var "space", pattern, code] (.var "out") ≠
       Goal.query (.var "space") pattern code (.var "out") := by decide +kernel
 
-private def shadowed : SpaceSemantics.Program :=
+def shadowed : SpaceSemantics.Program :=
   {program with equations := [{head := "match", arguments := [.var "s", .var "p", .var "t"], body := .symbol "override"}]}
 
 theorem authored_match_is_not_intrinsically_owned : queryOwned shadowed = false := by decide +kernel

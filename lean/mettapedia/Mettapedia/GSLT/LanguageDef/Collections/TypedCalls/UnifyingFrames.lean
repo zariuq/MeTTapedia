@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.UnifyingRegions
-import Mettapedia.Logic.LP.UnificationReadSupport
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.UnifyingRegions
+public import Mettapedia.Logic.LP.UnificationReadSupport
 
 /-!
 # Support-indexed frames across two-way binding
@@ -21,6 +23,9 @@ visible syntax is ground. Native admission must exclude such values or expose
 those ports through its codec/support relation; `Machines.CapturedBindingProjection`
 formalizes why visible groundness alone is insufficient.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

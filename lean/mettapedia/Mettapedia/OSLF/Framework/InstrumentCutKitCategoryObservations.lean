@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.InstrumentCutKitMonotonicity
-import Mettapedia.OSLF.Framework.InstrumentCutInteractiveReconstruction
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentCutKitMonotonicity
+public import Mettapedia.OSLF.Framework.InstrumentCutInteractiveReconstruction
 
 /-!
 # Independent structural observations of the complete kit category
@@ -9,6 +11,8 @@ full IPO matches recover the supplied original constructor and exact children.
 This earns necessary partial tests and exact reconstruction on the fully
 opened source subalgebra, with arbitrary proper source reactions retained.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

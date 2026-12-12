@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2Grammar
-import Mathlib.Data.List.Perm.Basic
+module
+
+public import Mettapedia.GSLT.LanguageDef.ProgrammableSpaceMM2Grammar
+public import Mathlib.Data.List.Perm.Basic
 
 /-!
 # Two orders of the same instantiated MM2 writes
@@ -16,6 +18,9 @@ first and then finalizes the other sinks: on `(edge a b) (edge b c)`, the direct
 `(exec 0 (, (edge $x $y)) (O (+ $x) (- $y)))` leaves `a` in the kernel and both
 `a` and `b` in this profile.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.QuantaleWeakness
-import Mettapedia.CategoryTheory.FuzzyFrame
+module
+
+public import Mettapedia.Algebra.QuantaleWeakness
+public import Mettapedia.CategoryTheory.FuzzyFrame
 
 /-!
 # The bounded Hyperseed p-bit quantale
@@ -18,6 +20,8 @@ whole carriers would require an explicit normalization map and its laws.
 The source presents material implication as one convenient, replaceable
 choice.  It is intentionally not made part of this algebraic core.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

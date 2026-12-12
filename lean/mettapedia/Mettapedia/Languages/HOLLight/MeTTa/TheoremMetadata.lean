@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.Transitivity
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.Transitivity
 
 /-!
 # Logical support of retained theorem metadata
@@ -9,6 +11,9 @@ the precise support interpretation without discarding the original lists.
 Faithful readback is qualified by the actual registered identities, not by
 constant spellings or the presence of theorem-shaped data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

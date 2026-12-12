@@ -1,4 +1,7 @@
-import Mathlib.Data.Multiset.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Multiset.Basic
 
 /-!
 # MeTTaCore Atom Datatype
@@ -18,6 +21,8 @@ Hyperon Experimental documentation and Meta-MeTTa paper.
 * Meta-MeTTa paper (Meredith, Goertzel, Warrell, Vandervorst)
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.OSLFCore
 
 /-! ## Grounded Values -/
@@ -29,7 +34,8 @@ inductive GroundedValue where
   | string : String → GroundedValue
   | bool : Bool → GroundedValue
   | custom : (typeName : String) → (data : String) → GroundedValue
-deriving Repr, Inhabited, DecidableEq
+derive_repr_matchers _root_.Mettapedia.Languages.MeTTa.OSLFCore.GroundedValue
+deriving instance Inhabited, @[expose] DecidableEq for _root_.Mettapedia.Languages.MeTTa.OSLFCore.GroundedValue
 
 namespace GroundedValue
 
@@ -65,7 +71,8 @@ inductive Atom where
   | var : String → Atom           -- renamed from `variable` to avoid keyword
   | grounded : GroundedValue → Atom
   | expression : List Atom → Atom
-deriving Repr, Inhabited
+derive_repr_matchers _root_.Mettapedia.Languages.MeTTa.OSLFCore.Atom
+deriving instance Inhabited for _root_.Mettapedia.Languages.MeTTa.OSLFCore.Atom
 
 /-! ### DecidableEq for nested inductive -/
 

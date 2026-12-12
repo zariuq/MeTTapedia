@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseLocal
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachine
-import Mettapedia.OSLF.MeTTaIL.ScopedReflectiveExecution
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseLocal
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachine
+public import Mettapedia.OSLF.MeTTaIL.ScopedReflectiveExecution
 
 /-!
 # Independent semantics of typed authored premises
@@ -12,6 +14,9 @@ retains duplicates. Each body starts from the enclosing assignment with its
 parameter rebound; body outputs remain local. A child premise denotes an
 actual directed authored firing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -159,24 +164,95 @@ theorem QueryHolds.extension {environment : Environment} {context : Context}
   | row _ _ _ arguments _ => exact arguments.extension
   | dynamicRow _ _ _ _ _ _ arguments _ => exact arguments.extension
 
+/-- The types of an author's matching occurrence. The local binders are
+inside the ambient context, so their types precede the ambient types. -/
+structure MatchingScope where
+  ambient : List TypeExpr
+  localBound : List TypeExpr
+  expected : TypeExpr
+  deriving DecidableEq, Repr
+
 /-- The logical choices used at authored matching and input occurrences.
-The retained evaluator is a realization of an interpretation, not its
-semantic definition. Allocation traces remain separate from assignments. -/
+Typed callers supply the scope of the occurrence. Allocation traces remain
+separate from assignments. -/
 structure MatchingInterpretation (Choice : Type) where
-  Input : GeneralScopedMatchMachine.Request → Prop
-  Matches : GeneralScopedMatchMachine.Request → List Choice → Assignment → Prop
-  extension : ∀ {request trace final}, Matches request trace final →
+  InputAt : GeneralScopedMatchMachine.Request → Option MatchingScope → Prop
+  MatchesAt : GeneralScopedMatchMachine.Request → List Choice → Assignment → Option MatchingScope → Prop
+  extensionAt : ∀ {request trace final scope}, MatchesAt request trace final scope →
     Extension request.initial final
+
+abbrev MatchingInterpretation.Input {Choice : Type} (meaning : MatchingInterpretation Choice)
+    (request : GeneralScopedMatchMachine.Request) : Prop :=
+  meaning.InputAt request none
+
+abbrev MatchingInterpretation.Matches {Choice : Type} (meaning : MatchingInterpretation Choice)
+    (request : GeneralScopedMatchMachine.Request) (trace : List Choice) (final : Assignment) : Prop :=
+  meaning.MatchesAt request trace final none
+
+theorem MatchingInterpretation.extension {Choice : Type} (meaning : MatchingInterpretation Choice)
+    {request : GeneralScopedMatchMachine.Request} {trace : List Choice} {final : Assignment}
+    (matched : meaning.Matches request trace final) : Extension request.initial final :=
+  meaning.extensionAt matched
+
+/-- Interpret a typed or untyped request through its structural erasure. -/
+abbrev MatchingInterpretation.ofUntyped {Choice : Type}
+    (input : GeneralScopedMatchMachine.Request → Prop)
+    (matching : GeneralScopedMatchMachine.Request → List Choice → Assignment → Prop)
+    (extension : ∀ {request trace final}, matching request trace final → Extension request.initial final) :
+    MatchingInterpretation Choice where
+  InputAt := fun request _ => input request
+  MatchesAt := fun request trace final _ => matching request trace final
+  extensionAt := fun matched => extension matched
+
+theorem MatchingInterpretation.ofUntyped_matches {Choice : Type}
+    {input : GeneralScopedMatchMachine.Request → Prop}
+    {matching : GeneralScopedMatchMachine.Request → List Choice → Assignment → Prop}
+    {extension : ∀ {request trace final}, matching request trace final → Extension request.initial final}
+    {request : GeneralScopedMatchMachine.Request} {trace : List Choice} {final : Assignment}
+    {scope : Option MatchingScope} :
+    (ofUntyped input matching extension).MatchesAt request trace final scope ↔ matching request trace final :=
+  Iff.rfl
+
+/-- At a provider column, the caller's binders enclose a value of the
+sort declared for that column. -/
+def Context.argumentScope (context : Context) (argumentTypes : List TypeExpr)
+    (argument : Nat) : Option MatchingScope :=
+  argumentTypes[argument]?.map (fun type => ⟨context.bound, [], type⟩)
+
+def Context.premiseScope (context : Context) (argumentTypes : List TypeExpr) :
+    RulePatternSite → Option MatchingScope
+  | .premise _ _ argument => context.argumentScope argumentTypes argument
+  | _ => none
+
+/-- Interpret the arguments of a provider row at the selected signature's
+sorts. The argument judgment already records the column in the request. -/
+abbrev MatchingInterpretation.atArguments {Choice : Type} (meaning : MatchingInterpretation Choice)
+    (context : Context) (argumentTypes : List TypeExpr) : MatchingInterpretation Choice :=
+  .ofUntyped
+    (fun request => meaning.InputAt request (context.premiseScope argumentTypes request.site))
+    (fun request trace final => meaning.MatchesAt request trace final
+      (context.premiseScope argumentTypes request.site))
+    (fun matched => meaning.extensionAt matched)
+
+theorem MatchingInterpretation.ofUntyped_atArguments {Choice : Type}
+    {input : GeneralScopedMatchMachine.Request → Prop}
+    {matching : GeneralScopedMatchMachine.Request → List Choice → Assignment → Prop}
+    {extension : ∀ {request trace final}, matching request trace final → Extension request.initial final}
+    (context : Context) (argumentTypes : List TypeExpr) :
+    (ofUntyped input matching extension).atArguments context argumentTypes =
+      ofUntyped input matching extension :=
+  rfl
 
 /-- The established structural semantics is one interpretation of the shared
 premise judgments. All source instantiation and typing operations are shared. -/
-abbrev ordinaryInterpretation : MatchingInterpretation GeneralScopedMatchMachine.BagChoice where
-  Input := fun request => instantiateAt? request.rule request.spec request.ambient
-    request.site request.path request.depth request.initial request.schema = some request.target
-  Matches := fun request trace final => GeneralScopedMatchMachine.TracedMatches
-    request.rule request.spec request.ambient request.site request.path request.depth
-    request.initial request.schema request.target trace final
-  extension := fun matched => matched.matching.extends
+abbrev ordinaryInterpretation : MatchingInterpretation GeneralScopedMatchMachine.BagChoice :=
+  .ofUntyped
+    (fun request => instantiateAt? request.rule request.spec request.ambient
+      request.site request.path request.depth request.initial request.schema = some request.target)
+    (fun request trace final => GeneralScopedMatchMachine.TracedMatches
+      request.rule request.spec request.ambient request.site request.path request.depth
+      request.initial request.schema request.target trace final)
+    (fun matched => matched.matching.extends)
 
 /-- Runtime histories retain every provider declaration, quantified occurrence
 and directed child firing. Matcher traces are retained by the query machine
@@ -226,7 +302,8 @@ inductive TracedQuery {Choice : Type} (meaning : MatchingInterpretation Choice) 
       environment.provider.rows[rowIndex]? = some row →
       signature? environment.provider relation arguments.length = some signature →
       RowTyped environment.language environment.free context.bound signature row →
-      TracedArgumentsHold meaning context 0 initial arguments row.values signature.modes final origins →
+      TracedArgumentsHold (meaning.atArguments context signature.argumentTypes) context
+        0 initial arguments row.values signature.modes final origins →
       TypedAssignment environment context final →
       TracedQuery meaning environment context relation arguments initial rowIndex final origins
   | dynamicRow {nativeIndex : Nat} {signature : Signature} {final : Assignment}
@@ -238,7 +315,8 @@ inductive TracedQuery {Choice : Type} (meaning : MatchingInterpretation Choice) 
       environment.dynamic.Source relation resolved rows →
       rows[nativeIndex]? = some values →
       RowTyped environment.language environment.free context.bound signature ⟨relation, values⟩ →
-      TracedArgumentsHold meaning context 0 initial arguments values signature.modes final origins →
+      TracedArgumentsHold (meaning.atArguments context signature.argumentTypes) context
+        0 initial arguments values signature.modes final origins →
       TypedAssignment environment context final →
       TracedQuery meaning environment context relation arguments initial
         (environment.provider.rows.length + nativeIndex) final origins
@@ -411,6 +489,25 @@ mutual
   exact .refl _
 end
 
+/-- An inferred step agrees with an explicit root premise at that sort. -/
+theorem congruence_iff_scoped_root {Choice : Type} {meaning : MatchingInterpretation Choice}
+    {environment : Environment} {context : Context} {source target : Pattern} {type : TypeExpr}
+    {before after : Assignment} {event : Event Choice}
+    (inferred : sourceType? environment.language context.rule source = some type) :
+    PremiseHolds meaning environment context (.congruence source target) before after event ↔
+      PremiseHolds meaning environment context (.scopedStep (.root type source target)) before after event := by
+  constructor
+  · intro holds
+    cases holds with
+    | step found input firing output typed =>
+        have same := Option.some.inj (found.symm.trans inferred)
+        cases same
+        exact .scopedStep input firing output typed
+  · intro holds
+    cases holds with
+    | scopedStep input firing output typed =>
+        exact .step inferred input firing output typed
+
 end Interpreted
 
 /-- The ordinary executor uses the structural specialization of the shared
@@ -505,9 +602,18 @@ structure MatchingInterpretation.Hom {Left Right : Type}
     (left : MatchingInterpretation Left) (right : MatchingInterpretation Right) where
   trace : List Left → List Right
   empty : trace [] = []
-  input : ∀ {request}, left.Input request → right.Input request
-  matching : ∀ {request origins final}, left.Matches request origins final →
-    right.Matches request (trace origins) final
+  input : ∀ {request scope}, left.InputAt request scope → right.InputAt request scope
+  matching : ∀ {request origins final scope}, left.MatchesAt request origins final scope →
+    right.MatchesAt request (trace origins) final scope
+
+def MatchingInterpretation.Hom.atArguments {Left Right : Type}
+    {left : MatchingInterpretation Left} {right : MatchingInterpretation Right}
+    (hom : left.Hom right) (context : Context) (argumentTypes : List TypeExpr) :
+    (left.atArguments context argumentTypes).Hom (right.atArguments context argumentTypes) where
+  trace := hom.trace
+  empty := hom.empty
+  input := fun held => hom.input held
+  matching := fun matched => hom.matching matched
 
 mutual
 /-- Change only matcher evidence. Declaration coordinates, instantiated
@@ -564,9 +670,10 @@ theorem TracedQuery.transport {Left Right : Type}
       (origins.map fun origin => (origin.1, hom.trace origin.2)) := by
   cases held with
   | row selected declared sorted arguments typed =>
-      exact .row selected declared sorted (arguments.transport hom) typed
+      exact .row selected declared sorted (arguments.transport (hom.atArguments context _)) typed
   | dynamicRow registered declared resolved source selected sorted arguments typed =>
-      exact .dynamicRow registered declared resolved source selected sorted (arguments.transport hom) typed
+      exact .dynamicRow registered declared resolved source selected sorted
+        (arguments.transport (hom.atArguments context _)) typed
 
 mutual
 /-- Primitive matching correspondence lifts through the entire premise AST,

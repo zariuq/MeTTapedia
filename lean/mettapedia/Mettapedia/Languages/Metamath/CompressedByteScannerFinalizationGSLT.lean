@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.TerminatingStreamingFinalization
-import Mettapedia.Languages.Metamath.CompressedByteClassifierCore
+module
+
+public import Mettapedia.GSLT.Core.TerminatingStreamingFinalization
+public import Mettapedia.Languages.Metamath.CompressedByteClassifierCore
 
 /-!
 # Composing compressed-byte scanning with end-of-input finalization
@@ -14,6 +16,9 @@ This is a semantic GSLT-to-GSLT composition.  It neither decompresses a proof
 nor invokes the MM2 scheduler; the later MM2 inventory and dynamic-data
 bridges remain separate realization stages.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -55,12 +60,12 @@ def reachabilityNTT (Owner : Type) :=
   Mettapedia.GSLT.ClassifierLowering.TerminatingStreaming.Finalization.reachabilityNTT
     (scannerStreamStage Owner) finalizerStage
 
-private def terminalA : ByteOccurrence Unit where
+def terminalA : ByteOccurrence Unit where
   owner := ()
   position := 0
   byte := UInt8.ofNat 65
 
-private def invalidOpenByte : ByteOccurrence Unit where
+def invalidOpenByte : ByteOccurrence Unit where
   owner := ()
   position := 0
   byte := UInt8.ofNat 48
@@ -106,7 +111,7 @@ theorem invalid_open_stops_before_finalizer_target_length :
     invalidOpenStopsBeforeFinalizer.targetPath.length = 2 := by
   rfl
 
-private def openPrefixPhase : Phase := .open [1]
+def openPrefixPhase : Phase := .open [1]
 
 /-- Positive finalizer control: an already completed compact proof reaches a
 normal completed outcome at end of input. -/

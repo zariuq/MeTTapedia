@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.PatternAsBindingSignature
-import Mettapedia.OSLF.Syntax.StepRelationCaptureWitness
+module
+
+public import Mettapedia.OSLF.Syntax.PatternAsBindingSignature
+public import Mettapedia.OSLF.Syntax.StepRelationCaptureWitness
 
 /-!
 # A guard that fails loudly if substitution captures
@@ -25,6 +27,8 @@ variable to itself.  The identity has become self-application.  Both theorems
 are stated below, so the difference is a fact about the two terms rather than a
 remark about indices.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

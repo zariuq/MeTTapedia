@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxRandomizedResidualCoverageV13Spec
+module
+
+public import Mettapedia.Computability.PNP.CruxRandomizedResidualCoverageV13Spec
 
 /-!
 # PNP randomized-residual V13 subcoverage proofs
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.CruxRandomizedResidualCoverageV13Spec
 The theorem-backed V13 randomized-residual subcoverage is factored into named
 finite-coin and exact-post-switch subcoverages.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.RewriteValidationVocabulary
-import Mettapedia.GSLT.LanguageDef.BaseSortOperatorRows
-import Mettapedia.GSLT.LanguageDef.StructuralInclusion
-import Mettapedia.GSLT.LanguageDef.TptpFofCnfAllocatedBatchLanguageDef
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
-import Mettapedia.GSLT.LanguageDef.StructuralCategory
-import Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationVocabulary
+public import Mettapedia.GSLT.LanguageDef.BaseSortOperatorRows
+public import Mettapedia.GSLT.LanguageDef.StructuralInclusion
+public import Mettapedia.GSLT.LanguageDef.TptpFofCnfAllocatedBatchLanguageDef
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+public import Mettapedia.GSLT.LanguageDef.StructuralCategory
+public import Mettapedia.GSLT.LanguageDef.ConstructorSignatureExtension
 
 /-!
 # Authored fresh-name allocation for source-indexed CNF batches
@@ -18,6 +20,9 @@ This is allocation, not TPTP rendering.  Mapping the abstract allocated names
 to official name tokens and concrete text is a separate transformation.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.TptpFofCnfNameAllocationLanguageDef
@@ -26,7 +31,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.GSLT.LanguageDef
 open Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
 
-private def ctor (label category : String)
+def ctor (label category : String)
     (parameters : List (String × String)) : GrammarRule := {
   label
   category
@@ -134,15 +139,15 @@ def consRule : RewriteRule :=
 
 def rewrites : List RewriteRule := [startRule, nilRule, consRule]
 
-private def signatureBase : CalculusLanguageDef :=
+def signatureBase : CalculusLanguageDef :=
   CalculusLanguageDef.extend
     TptpFofCnfAllocatedBatchLanguageDef.language {}
 
-private def signatureExtension : CalculusLanguageExtension :=
+def signatureExtension : CalculusLanguageExtension :=
   ConstructorSignatureExtension.ofLists addedTypes addedTerms
     (some "TptpFofCnfNameAllocationV1")
 
-private def signatureCalculusLanguage : CalculusLanguageDef :=
+def signatureCalculusLanguage : CalculusLanguageDef :=
   signatureExtension.apply signatureBase
 
 def signatureLanguage : LanguageDef :=

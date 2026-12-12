@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.QuoteDropMatching
+module
+
+public import Mettapedia.OSLF.MeTTaIL.QuoteDropMatching
 
 /-!
 # Reflective substitution and the quote-drop equation
@@ -17,6 +19,9 @@ because the substitution looks only at normal forms of names.
 - `reflectiveOperation_normal`: so does the reflective binder operation, for replacements with one
   normalized form.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

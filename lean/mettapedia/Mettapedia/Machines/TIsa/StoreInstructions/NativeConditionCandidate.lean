@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.ConditionAnswerTape
-import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingCursor
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.ConditionAnswerTape
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativePostingCursor
 
 /-!
 # Native next-candidate instruction for a condition
@@ -9,6 +11,9 @@ position. A branch on the actual word distinguishes a rejected
 candidate from a successful binding extension. Exhaustion takes the
 cursor's separate exit and does not write the position.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2800000

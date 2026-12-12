@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EvidenceInterface
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DisequalityFramesControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EvidenceInterface
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DisequalityFramesControls
 
 /-!
 # Four ways of not finding a row, at dependent frames
@@ -26,6 +28,9 @@ two members agree on the four probes. At the refutation member the absence holds
 equates `Ground` with `Ground → Ground` (a rigid clash); at the disequality member, because every
 admitted solution keeps `X` apart from `Ground`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

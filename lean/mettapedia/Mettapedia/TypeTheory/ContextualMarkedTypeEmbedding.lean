@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualMarkedTypes
+module
+
+public import Mettapedia.TypeTheory.ContextualMarkedTypes
 
 /-!
 # Supplied constant marks as a logical contextual embedding
@@ -8,6 +10,9 @@ by actual substitution. The underlying family and supplied sections are
 unchanged. Local product and sum preservation follows from the explicit
 marked constructors, including their genuine annotation transports.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

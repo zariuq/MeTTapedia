@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Perm.Basic
+module
+
+public import Mathlib.Data.List.Perm.Basic
 
 /-! # A finite key for words modulo the licensed adjacent exchanges
 For a symmetric, irreflexive independence test, record the word projected
@@ -6,6 +8,8 @@ onto each *dependent* pair of labels, including each diagonal. A class
 preserves the order of dependent events and the multiplicity of repeated
 events. The converse proof exposes a movable head one swap at a time; it
 does not identify histories by their final stores. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TraceProjections
 variable {I : Type*}
 

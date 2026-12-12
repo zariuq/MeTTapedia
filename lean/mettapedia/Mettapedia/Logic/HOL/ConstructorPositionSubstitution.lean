@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.ConstructorActiveProgramProofs
-import Mettapedia.Logic.HOL.IndexedConstructorInduction
+module
+
+public import Mettapedia.Logic.HOL.ConstructorActiveProgramProofs
+public import Mettapedia.Logic.HOL.IndexedConstructorInduction
 
 /-!
 # Substitution through constructor-position programs
@@ -8,6 +10,9 @@ The generated active and edge programs transport their original field
 guards and relations through binder insertion. Their contextual recursive
 signature therefore commutes with the same typed substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

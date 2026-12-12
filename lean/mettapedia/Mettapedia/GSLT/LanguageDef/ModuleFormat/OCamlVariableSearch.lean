@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlVariableFiring
-import Mettapedia.OSLF.MeTTaIL.Complete.DeepRoot
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlVariableFiring
+public import Mettapedia.OSLF.MeTTaIL.Complete.DeepRoot
 
 /-! Actual variable search publishes exactly source-authorized indexed
 lookup results. Only a completed search can certify missing lookup.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

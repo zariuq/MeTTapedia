@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CartesianModelLexPresheafExtension
-import Mettapedia.OSLF.Syntax.RhoCartesianModelLexTarget
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelLexPresheafExtension
+public import Mettapedia.OSLF.Syntax.RhoCartesianModelLexTarget
 
 /-!
 # A presheaf extension of the authored rho context embedding
@@ -9,6 +11,9 @@ generic pointwise extension supplies a left-exact interpretation of all
 relative rho presentations and recovers this authored embedding on
 restriction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryReadback
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HeaderExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryReadback
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.HeaderExecution
 
 /-!
 # Concrete header selections enter the authored rho theory
@@ -9,6 +11,9 @@ The generated theory then permits independently supplied sorted equation
 representatives at both ends. This bridge preserves the selected literal
 contractum; it does not replace a supplied execution by a chosen schedule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

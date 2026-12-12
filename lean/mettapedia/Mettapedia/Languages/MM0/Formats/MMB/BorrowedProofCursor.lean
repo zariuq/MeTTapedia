@@ -1,6 +1,38 @@
-import Mettapedia.Languages.MM0.Formats.MMB.MachineCost
-import Mettapedia.Languages.MM0.Formats.MMB.MachineControls
-import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.ExecutedSoundness
+module
+
+public import Mettapedia.Languages.MM0.Formats.MMB.MachineCost
+public import Mettapedia.Languages.MM0.Formats.MMB.MachineControls
+public import Mettapedia.Languages.MM0.MeTTa.Formats.MMB.ExecutedSoundness
+
+import all Mettapedia.Languages.MM0.Formats.MMB.MachineCost
+import all Mettapedia.Languages.MM0.Formats.MMB.MachineControls
+import all Mettapedia.Languages.MM0.MeTTa.Formats.MMB.ExecutedSoundness
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Borrowing the original MMB proof-command stream
@@ -17,6 +49,7 @@ MMB verdict. This module establishes neither C ownership nor byte decoding.
 -/
 
 set_option autoImplicit false
+set_option maxHeartbeats 600000
 
 namespace Mettapedia.Languages.MM0.Formats.MMB.BorrowedProofCursor
 
@@ -423,12 +456,12 @@ theorem reads_ofCommands (scope : Scope) (commands : List ProofCmd) :
 
 namespace Controls
 
-private def scope : Scope := ⟨7, 19, 3⟩
-private def initial : State := ⟨[], [], [], [], 0, 0⟩
-private def pStore : List Alloc := [⟨.app 0 [], MMB.Controls.constant 0⟩]
-private def pResult : State := ⟨pStore, [.proof 0], [], [], 0, 0⟩
-private def theoremCommands : List ProofCmd := [.term 0, .thm 0]
-private def source : Source := .ofCommands scope theoremCommands
+def scope : Scope := ⟨7, 19, 3⟩
+def initial : State := ⟨[], [], [], [], 0, 0⟩
+def pStore : List Alloc := [⟨.app 0 [], MMB.Controls.constant 0⟩]
+def pResult : State := ⟨pStore, [.proof 0], [], [], 0, 0⟩
+def theoremCommands : List ProofCmd := [.term 0, .thm 0]
+def source : Source := .ofCommands scope theoremCommands
 
 /-- A pause really is inside the existing theorem unifier, and its next
 command position already follows the consumed theorem command. -/
@@ -449,7 +482,7 @@ theorem split_inside_unification :
     (eventMachine MMB.Controls.tables .assertion source).run 6 (start source initial) := by
   exact (run_add MMB.Controls.tables .assertion source 2 4 (start source initial)).symm
 
-private def repeatedReferences : Source :=
+def repeatedReferences : Source :=
   .ofCommands scope [.termSave 0, .ref 0, .ref 0]
 
 /-- Equal references preserve one allocation and three distinct stack uses. -/
@@ -459,10 +492,10 @@ theorem repeated_references_one_allocation :
       .finished (some ⟨pStore, [.expr 0, .expr 0, .expr 0], [.expr 0], [], 0, 0⟩) := by
   rfl
 
-private def savedConversion : Source :=
+def savedConversion : Source :=
   .ofCommands scope [.termSave 0, .ref 0, .thm 0, .conv, .refl]
 
-private def copiedConversion : Source :=
+def copiedConversion : Source :=
   .ofCommands scope [.term 0, .term 0, .thm 0, .conv, .refl]
 
 theorem saved_identity_accepted :
@@ -478,19 +511,19 @@ theorem separately_allocated_equal_terms_refused :
       (start copiedConversion initial)).2 = .finished none := by
   rfl
 
-private def missingSource : Source := { source with read := fun _ => none }
+def missingSource : Source := { source with read := fun _ => none }
 
 theorem missing_source_is_stuck :
     ((eventMachine MMB.Controls.tables .assertion missingSource).run 4
       (start missingSource initial)).2 = .stuck (start missingSource initial) := by
   rfl
 
-private def changedUsedSource : Source :=
+def changedUsedSource : Source :=
   { source with
     scope := ⟨scope.owner, scope.source, scope.revision + 1⟩
     read := fun position => if position = 0 then some (.term 1) else source.read position }
 
-private def afterFirst : Cursor := ⟨scope, 1, .commands
+def afterFirst : Cursor := ⟨scope, 1, .commands
   ⟨pStore, [.expr 0], [], [], 0, 0⟩⟩
 
 theorem changed_used_source_stops :
@@ -500,7 +533,7 @@ theorem changed_used_source_stops :
 theorem changed_used_source_has_no_verdict : answer changedUsedSource afterFirst = none := by
   decide
 
-private def changedReadSameStamp : Source :=
+def changedReadSameStamp : Source :=
   { source with read := fun position => if position = 0 then some (.term 1) else source.read position }
 
 /-- Exact dependency validation catches a changed used command even when all
@@ -509,7 +542,7 @@ theorem changed_read_with_same_stamp_refused :
     usedReadsAgree source changedReadSameStamp afterFirst = false := by
   decide
 
-private def changedUnreadCommand : Source :=
+def changedUnreadCommand : Source :=
   { source with
     scope := ⟨scope.owner, scope.source, scope.revision + 1⟩
     read := fun position => if position = 1 then some (.term 1) else source.read position }
@@ -518,7 +551,7 @@ theorem unread_change_preserves_source_prefix :
     usedReadsAgree source changedUnreadCommand afterFirst = true := by
   decide
 
-private def foreignOwner : Source :=
+def foreignOwner : Source :=
   { source with scope := ⟨scope.owner + 1, scope.source, scope.revision⟩ }
 
 theorem another_owner_stops : next MMB.Controls.tables .assertion foreignOwner afterFirst = none := by
@@ -533,3 +566,5 @@ theorem submitted_commands_correspond :
 end Controls
 
 end Mettapedia.Languages.MM0.Formats.MMB.BorrowedProofCursor
+
+end

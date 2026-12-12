@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedInputQueries
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderEncoding
-import Mettapedia.OSLF.MeTTaIL.GeneralQueryRowReadout
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedInputQueries
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderEncoding
+public import Mettapedia.OSLF.MeTTaIL.GeneralQueryRowReadout
 
 /-! Every actual selected primitive-query firing reads a source-encoded
 cache row for the same operator and arguments. Its result and retained
 continuation therefore have the independent source meaning.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

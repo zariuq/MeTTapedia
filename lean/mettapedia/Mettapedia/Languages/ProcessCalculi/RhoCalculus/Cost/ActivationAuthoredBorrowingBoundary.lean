@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAuthoredContextBoundary
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAmbientCanonicalEntry
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAuthoredContextBoundary
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAmbientCanonicalEntry
 
 /-!
 # Generated free contacts and actual ambient borrowing
@@ -10,6 +12,9 @@ purses. The concrete runtime can borrow the outer head. The unchanged
 one-rule authored language cannot descend through the inner contact or
 regroup that free syntax into its R1 left side.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

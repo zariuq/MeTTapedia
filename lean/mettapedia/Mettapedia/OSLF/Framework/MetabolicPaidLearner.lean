@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.MetabolicPaidTrace
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MetabolicInitialConfiguration
+module
+
+public import Mettapedia.OSLF.Framework.MetabolicPaidTrace
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.MetabolicInitialConfiguration
 
 /-!
 # Structural funding for actual learner events
@@ -10,6 +12,9 @@ after a debit is already present in the initial process. Coupled paths project
 to the original learner path and to an occurrence execution of the structural
 rho protocol, retaining the remaining stack at every event boundary.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

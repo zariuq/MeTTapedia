@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Hygiene
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Toolkit
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Hygiene
 
 /-!
 # The control: a reading that puts its arrows at the same sites at every run captures a name
@@ -24,6 +26,8 @@ that reads `(pair 1 (k2 c d 2))` (`captured_reading`), although the argument it 
 to `$w` (`capture`). The elaboration's reading puts its arrows at sites fresh for the text it reads,
 and the same program and choice do not capture (`ExampleCaptureRepaired`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

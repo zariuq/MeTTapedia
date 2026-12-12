@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.FamilyEnclosingUniverseTower
-import Mettapedia.TypeTheory.TarskiClosureRankObstruction
-import Mettapedia.TypeTheory.TarskiDecodedFamilyCoherence
-import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
-import Mathlib.SetTheory.Cardinal.Defs
+module
+
+public import Mettapedia.TypeTheory.FamilyEnclosingUniverseTower
+public import Mettapedia.TypeTheory.TarskiClosureRankObstruction
+public import Mettapedia.TypeTheory.TarskiDecodedFamilyCoherence
+public import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
+public import Mathlib.SetTheory.Cardinal.Defs
 
 /-!
 # Cumulative formation routes need code-level coherence
@@ -28,6 +30,8 @@ The arbitrary semantic motive is not claimed to be definable or admitted in
 the native language. No native unsoundness, necessary observer policy, full
 model existence, or change of assembly/profile follows from this result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

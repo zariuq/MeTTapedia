@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.ContextualFutureSiteWCones
-import Mettapedia.TypeTheory.ContextualSmallFamilyWSignatureNaturality
-import Mettapedia.TypeTheory.ContextualSiteWAlgebra
-import Mettapedia.TypeTheory.ContextualSmallFamilyWiderInitiality
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftFamilies
+module
+
+public import Mettapedia.TypeTheory.ContextualFutureSiteWCones
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWSignatureNaturality
+public import Mettapedia.TypeTheory.ContextualSiteWAlgebra
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWiderInitiality
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualSetSiteLiftFamilies
 
 /-!
 # Independently formed material W families in the successor model
@@ -17,6 +19,9 @@ is supplied among the construction data.
 Member recovery uses the explicitly external Choice of the host set
 model. The structural tree maps themselves are indexed recursion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

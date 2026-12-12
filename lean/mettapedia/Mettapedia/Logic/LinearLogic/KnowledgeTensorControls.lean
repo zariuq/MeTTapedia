@@ -1,5 +1,7 @@
-import Mathlib.Data.Set.Basic
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorFrameGrades
+module
+
+public import Mathlib.Data.Set.Basic
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorFrameGrades
 
 /-!
 # Controls for tensor proofs over a knowledge zone
@@ -31,6 +33,8 @@ or refuted.
 * **Not knowing.** The test that a fact is not yet known is not stable under refinement
   (`not_knowing_is_not_a_guard`), so it is not a guard.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

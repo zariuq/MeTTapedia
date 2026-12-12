@@ -1,9 +1,11 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationContexts
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationAnnotations
-import Mettapedia.OSLF.Framework.GeneralFiniteTermUniverseSupport
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
-import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceReplacement
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationContexts
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationAnnotations
+public import Mettapedia.OSLF.Framework.GeneralFiniteTermUniverseSupport
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
+public import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceReplacement
 
 /-!
 # Generic equation jobs and checked local completion
@@ -18,6 +20,9 @@ orientation remain available beside the canonical endpoint.
 This module does not label an externally supplied answer list complete.
 Eventual batch coverage is earned by draining the actual premise machine.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.OSLF.MeTTaIL.GeneralEquationJobs

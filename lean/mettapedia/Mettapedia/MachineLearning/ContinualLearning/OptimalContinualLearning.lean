@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Optimal continual learning: equivalence classes and perfect memory
@@ -26,6 +28,8 @@ is the set-theoretic, finite-observation content of the paper's perfect-memory
 argument.  No theorem here claims the paper's NP-hardness result; that requires
 a separate encoding and complexity-preserving reduction.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

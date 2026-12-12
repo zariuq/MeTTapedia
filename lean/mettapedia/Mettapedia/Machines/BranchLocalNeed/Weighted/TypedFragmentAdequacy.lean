@@ -1,14 +1,16 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Fintype.Option
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Data.Fintype.Sum
-import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSpec
-import Mettapedia.Machines.BranchLocalNeed.Weighted.WeightedRelNeedModel
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.Option
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Fintype.Sum
+public import Mettapedia.Machines.BranchLocalNeed.CallTimeChoiceSpec
+public import Mettapedia.Machines.BranchLocalNeed.Weighted.WeightedRelNeedModel
 
 /-!
 # Typed CBPV Fragment and Core Adequacy Theorems against `CallTimeChoice`
@@ -57,6 +59,8 @@ and proves their quantitative adequacy against `CallTimeChoice.Derives` and `Cal
   Sánchez-Hernández, *A Simple Rewrite Notion for Call-Time Choice Semantics*, PPDP 2007 —
   call-time choice (`need`) versus run-time choice (`delay`) semantics.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

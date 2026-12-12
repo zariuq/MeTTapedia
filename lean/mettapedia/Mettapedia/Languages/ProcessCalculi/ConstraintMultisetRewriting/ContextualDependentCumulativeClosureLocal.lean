@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureScoped
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosureScoped
 
 /-!
 # Closure of the cumulative round: R99's decomposition of local applications
@@ -11,6 +13,9 @@ normal form of `x a` is `x` applied to a normal form of `a`, so the arguments ha
 (`argument_reduct`); the replacement is stable (`replaced_stable`), the pattern rule is (`patternRule_stable`), and the
 rule keeps the permuted class (`decomposeSearch_keeps`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

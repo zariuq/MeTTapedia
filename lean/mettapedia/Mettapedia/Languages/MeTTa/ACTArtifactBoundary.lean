@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceEngineBoundary
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceEngineBoundary
 
 /-!
 # ACT artifacts carry no execution authority
@@ -16,6 +18,8 @@ the target space already had it (`act_never_grants_exec`). In particular a
 space opened from an ACT file can be queried but not stepped
 (`act_open_query_without_exec`), so exec facts stored in the file stay data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

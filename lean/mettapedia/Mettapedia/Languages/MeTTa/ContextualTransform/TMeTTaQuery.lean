@@ -1,9 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualQueryAnswers
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.CountedTransitions
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.BindingIntegrationRows
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.NativeMatchKernel
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.AnswerCollection
-import Mettapedia.Machines.Cursor.StampedSnapshots
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualQueryAnswers
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.CountedTransitions
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.BindingIntegrationRows
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.NativeMatchKernel
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.AnswerCollection
+public import Mettapedia.Machines.Cursor.StampedSnapshots
 
 /-!
 # A tmetta equation with a held match body
@@ -14,6 +16,9 @@ to the contextual match rule. Count choices by equation and row occurrence.
 This observation forgets fresh administrative names. It retains the caller's
 logical names when a constrained answer is reopened.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -36,7 +41,7 @@ structure Clause where
   pattern : MData
   template : MData
 
-private def requesting (store : List (Constraint mkeys [] ())) (pattern template : MData)
+def requesting (store : List (Constraint mkeys [] ())) (pattern template : MData)
     (frames : List (Frame mkeys [] () MTy)) : Branch mkeys [] () MTy :=
   ⟨store, .eval (.query (sym "&self") pattern (.ret template)), frames, []⟩
 
@@ -124,8 +129,7 @@ theorem fires_iff (which : Origin clauses rows)
     have get : p.equations[which.1.val]? = some e.equation := by
       simp [p, program, e, which.1.isLt]
     have rep := start_represents mettaNodes p (.apply call) unopened
-    have inProgram := schema_mem mettaNodes (P := p) (List.mem_of_getElem? get)
-    obtain ⟨admitted, next⟩ := fire_simple_canonical mettaNodes inProgram ⟨rfl, rfl, rfl⟩ rfl rep
+    obtain ⟨admitted, next⟩ := fire_simple_canonical mettaNodes (schemaSite mettaNodes p get) ⟨rfl, rfl, rfl⟩ rfl rep
       (fun _ q => transfer_schema mettaNodes e.equation rfl rep.fresh q) callLive
       (freshId_not_mem s) (entails_of_no_checks rfl rfl) (branchBelow_call rep.fresh e.equation) rep.noPending
     have named : FiresNamed mettaNodes p (.eqn which.1) s p.equations.length _ (freshId s) :=
@@ -146,13 +150,13 @@ section
 variable {S : Signature} {V : Type} [DecidableEq V] [DecidableEq S.Srt]
   [∀ sort, DecidableEq (S.Op sort)] {source : V → MetaArity S}
 
-private def allowed (equation : Equation (Observation S source)) : Bool :=
+def allowed (equation : Equation (Observation S source)) : Bool :=
   ContextualPatternFragment.check equation.1.2.2 && ContextualPatternFragment.check equation.2.2.2
 
 /-- Normalize the whole conjunction, then choose supported equations from it.
 An unchecked equation stays in the residual while other equations can bind
 its head or arguments. -/
-private def runNative (fuel : Nat) {Names : Type} [DecidableEq Names]
+def runNative (fuel : Nat) {Names : Type} [DecidableEq Names]
     (declaration : Names → MetaArity S) (problem : Problem declaration) : Result problem :=
   if ContextualPatternFragment.checkProblem problem then
     run fuel declaration problem
@@ -381,7 +385,7 @@ theorem unmatchedAfterInput_sound (hadAdmission : Bool) (clauses : List Clause) 
   | residual update =>
     simp only [next, Bool.false_eq_true] at result
 
-private def countStores (fuel : Nat) : List (List (Constraint mkeys [] ())) → Option Nat
+def countStores (fuel : Nat) : List (List (Constraint mkeys [] ())) → Option Nat
   | [] => some 0
   | store :: rest => do
     let result := solve fuel store
@@ -532,9 +536,9 @@ namespace CapturedRow
 
 open NativeQuery.MatchKernel
 
-private def captured := foD [4] [0] 0
+def captured := foD [4] [0] 0
 def row : Row mkeys [] () := ⟨captured, []⟩
-private def caller : List (Constraint mkeys [] ()) := [(captured, sym "red")]
+def caller : List (Constraint mkeys [] ()) := [(captured, sym "red")]
 
 /-- One read has already equated a shared capture with red. The next
 read of blue must respect that image even using another occurrence scope.
@@ -676,16 +680,16 @@ theorem stale_absent {time : Nat} (stale : time ≠ view.clock) :
   split <;> simp [row, absent]
 
 variable {prog : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)}
-  (member : Hosted.rule (S := S) (Γ := []) (star := star) N ∈ prog)
+  (site : prog.Occurrences (Hosted.rule (S := S) (Γ := []) (star := star) N))
   (control time : Nat)
 
 abbrev select :=
-  NativeQuery.MatchKernel.Hosted.firing N member (withRead N host address view occurrence) control
+  NativeQuery.MatchKernel.Hosted.firing N site (withRead N host address view occurrence) control
     (rowId host occurrence) (revisionId host time) (freshId (withRead N host address view occurrence))
 
 theorem stale_refused (stale : time ≠ view.clock) :
-    ¬ (select N host address view occurrence member control time).Admits ReadFrames (withRead N host address view occurrence) :=
-  Hosted.stale_refused N member (withRead N host address view occurrence) control (rowId host occurrence)
+    ¬ (select N host address view occurrence site control time).Admits ReadFrames (withRead N host address view occurrence) :=
+  Hosted.stale_refused N site (withRead N host address view occurrence) control (rowId host occurrence)
     (revisionId host time) (freshId (withRead N host address view occurrence))
     (stale_absent N host address view occurrence stale)
 
@@ -699,7 +703,7 @@ theorem current_models {target : Interface.Frames.Frame S} {datum : ClosedTerm}
     (waiting : host.label control = observe (Hosted.request N space pattern template stack))
     (caller : Assignment host.frame.arity target.arity) (value : ReadTerm target) :
     let state := withRead N host address view occurrence
-    let f := select N host address view occurrence member control view.clock
+    let f := select N host address view occurrence site control view.clock
     ((ReadFrames).Models caller host.knowledge ∧
       instantiate caller space = Rigid.includeTerm target.arity address ∧
       instantiate caller pattern = Rigid.includeTerm target.arity datum ∧
@@ -708,7 +712,7 @@ theorem current_models {target : Interface.Frames.Frame S} {datum : ClosedTerm}
       Assignment.compose point ((ReadExtensions).weaken f.ext) = caller ∧
       (ReadFrames).Models point (f.result ReadFrames state).knowledge ∧
       instantiateObservation point ((f.result ReadFrames state).label (freshId state)) = value := by
-  have model := NativeQuery.MatchKernel.Hosted.models N member (withRead N host address view occurrence)
+  have model := NativeQuery.MatchKernel.Hosted.models N site (withRead N host address view occurrence)
     control (rowId host occurrence) (revisionId host view.clock) (freshId (withRead N host address view occurrence))
     space pattern template stack (Rigid.includeTerm host.frame.arity address)
     (Rigid.includeTerm host.frame.arity datum) (Rigid.includeTerm host.frame.arity address)
@@ -746,7 +750,7 @@ theorem enabled (present : control ∈ host.present) {datum : ClosedTerm}
 theorem fires_iff {datum : ClosedTerm} (found : atTime view view.clock occurrence = some (occurrence, datum))
     (present : control ∈ host.present) (space pattern template stack : ReadBody host.frame)
     (waiting : host.label control = observe (Hosted.request N space pattern template stack)) :
-    (select N host address view occurrence member control time).Admits ReadFrames (withRead N host address view occurrence) ↔
+    (select N host address view occurrence site control time).Admits ReadFrames (withRead N host address view occurrence) ↔
       time = view.clock ∧
       ∃ (target : Interface.Frames.Frame S) (caller : Assignment host.frame.arity target.arity),
         (ReadFrames).Models caller host.knowledge ∧
@@ -758,19 +762,19 @@ theorem fires_iff {datum : ClosedTerm} (found : atTime view view.clock occurrenc
     refine ⟨?_, ?_⟩
     · rintro ⟨_, target, point, models⟩
       let state := withRead N host address view occurrence
-      let f := select N host address view occurrence member control view.clock
+      let f := select N host address view occurrence site control view.clock
       let caller : Assignment host.frame.arity target.arity := Assignment.compose point ((ReadExtensions).weaken f.ext)
-      have answer := (current_models N host address view occurrence member control found present
+      have answer := (current_models N host address view occurrence site control found present
         space pattern template stack waiting caller
         (instantiateObservation point ((f.result ReadFrames state).label (freshId state)))).mpr
         ⟨point, rfl, models, rfl⟩
       exact ⟨target, caller, answer.1, answer.2.1, answer.2.2.1⟩
     · rintro ⟨target, caller, known, loc, fits⟩
-      obtain ⟨point, _, model, _⟩ := (current_models N host address view occurrence member control found
+      obtain ⟨point, _, model, _⟩ := (current_models N host address view occurrence site control found
         present space pattern template stack waiting caller _).mp ⟨known, loc, fits, rfl⟩
       exact ⟨enabled N host address view occurrence control present found, target, point, model⟩
   · simp only [current, false_and, iff_false]
-    exact stale_refused N host address view occurrence member control time current
+    exact stale_refused N host address view occurrence site control time current
 
 end Ground
 
@@ -812,13 +816,13 @@ theorem after_call {P : SourceLanguage.Program mkeys [] () MTy} {n : Nat}
     (issued : FiresAt (translate mettaNodes P) (schema mettaNodes clause.equation) before input host output)
     (store : List (Constraint mkeys [] ())) (pattern template : MData) (frames : List (Frame mkeys [] () MTy))
     (hosted : Represents mettaNodes P n (requesting store pattern template frames) host output)
-    {prog : RuleSyntax.Program Tm} (member : (Hosted.rule mettaNodes) ∈ prog) :
-    (select mettaNodes host (csym "&self") view occurrence member output time).Admits X
+    {prog : RuleSyntax.Program Tm} (site : prog.Occurrences (Hosted.rule mettaNodes)) :
+    (select mettaNodes host (csym "&self") view occurrence site output time).Admits X
       (withRead mettaNodes host (csym "&self") view occurrence) ↔
     time = view.clock ∧ Solvable (store ++ [(pattern, Rigid.includeTerm (fam mkeys) datum)]) := by
   have present : output ∈ host.present := by rw [hosted.present]; exact Finset.mem_insert_self _ _
   obtain ⟨sp, pat, body, stack, waiting⟩ := issued_request clause issued
-  rw [fires_iff mettaNodes host (csym "&self") view occurrence member output time found present sp pat body stack waiting]
+  rw [fires_iff mettaNodes host (csym "&self") view occurrence site output time found present sp pat body stack waiting]
   apply and_congr_right
   intro _
   constructor
@@ -862,7 +866,7 @@ local notation "ReadTerm" => RuleSyntax.Contextual.Terms S
 local notation "ReadFrames" => Interface.Frames.contextual S
 local notation "ReadExtensions" => RuleSyntax.Contextual.declarations S
 
-private def revisionState (host : HostState S) (address : ClosedTerm) (time : Nat) : HostState S :=
+def revisionState (host : HostState S) (address : ClosedTerm) (time : Nat) : HostState S :=
   withRead N host address ⟨time, 0, fun _ => none⟩ 0
 
 def closureAt {F : Interface.Frames.Frame S} (view : Store Nat)
@@ -887,11 +891,11 @@ abbrev openSchema :=
 abbrev openedState := (openSchema N host address view catalogue occurrence).result ReadFrames |>.toState
 
 variable {prog : RuleSyntax.Program (RuleSyntax.Contextual.Terms S)}
-  (member : Hosted.rule (S := S) (Γ := []) (star := star) N ∈ prog) (control time : Nat)
+  (site : prog.Occurrences (Hosted.rule (S := S) (Γ := []) (star := star) N)) (control time : Nat)
 
 abbrev readSchema :=
   let s := openedState N host address view catalogue occurrence
-  Hosted.firing N member s control (rowId host occurrence) (revisionId host time) (freshId s)
+  Hosted.firing N site s control (rowId host occurrence) (revisionId host time) (freshId s)
 
 private theorem opening_fresh :
     rowId host occurrence ∉ (revisionState N host address view.clock).present := by
@@ -904,7 +908,7 @@ private theorem opening_fresh :
   simp [revisionState, withRead, atTime, different, absent]
 
 theorem stale_schema_read (stale : time ≠ view.clock) :
-    ¬ (readSchema N host address view catalogue occurrence member control time).Admits ReadFrames
+    ¬ (readSchema N host address view catalogue occurrence site control time).Admits ReadFrames
       (openedState N host address view catalogue occurrence) := by
   apply Hosted.stale_refused N
   rw [activation_present]
@@ -977,7 +981,7 @@ theorem schema_answer_models {target : Interface.Frames.Frame S} {key : Nat}
     (wellFormed : (catalogue key).WellFormed)
     (caller : Assignment host.frame.arity target.arity) (returnedValue : ReadTerm target) :
     let s := openedState N host address view catalogue occurrence
-    let f := readSchema N host address view catalogue occurrence member control view.clock
+    let f := readSchema N host address view catalogue occurrence site control view.clock
     let lift := weakenNames S host.frame (closureAt view catalogue occurrence).schema.locals
     ((ReadFrames).Models caller host.knowledge ∧ instantiate caller space = Rigid.includeTerm target.arity address ∧
       (catalogue key).ReadsAt ReadFrames caller (observe (Hosted.fact N (Rigid.includeTerm target.arity address)
@@ -990,7 +994,7 @@ theorem schema_answer_models {target : Interface.Frames.Frame S} {key : Nat}
   dsimp only
   let base := revisionState N host address view.clock
   let s := openedState N host address view catalogue occurrence
-  let f := readSchema N host address view catalogue occurrence member control view.clock
+  let f := readSchema N host address view catalogue occurrence site control view.clock
   let locals := (closureAt view catalogue occurrence).schema.locals
   let lift := weakenNames S host.frame locals
   let loc : ReadBody s.frame := Rigid.includeTerm s.frame.arity address
@@ -1004,7 +1008,7 @@ theorem schema_answer_models {target : Interface.Frames.Frame S} {key : Nat}
   have materialize := activation_models_iff base (liveIds view) (closureAt view catalogue)
     occurrence (rowId host occurrence) well caller reply
   have read (u : Assignment s.frame.arity target.arity) :=
-    Hosted.models N member s control (rowId host occurrence) (revisionId host view.clock)
+    Hosted.models N site s control (rowId host occurrence) (revisionId host view.clock)
       (freshId s) _ _ _ _ loc (instantiate opened body) loc issued rowLabel version u returnedValue
   have lifted (u : Assignment s.frame.arity target.arity) (same : Assignment.compose u lift = caller)
       (term : ReadBody host.frame) : instantiate u (instantiate lift term) = instantiate caller term :=
@@ -1074,7 +1078,7 @@ theorem schema_admits_iff {key : Nat}
     (wellFormed : (catalogue key).WellFormed) :
     let s := openedState N host address view catalogue occurrence
     ((openSchema N host address view catalogue occurrence).Admits ReadFrames ∅ ∧
-      (readSchema N host address view catalogue occurrence member control time).Admits ReadFrames s) ↔
+      (readSchema N host address view catalogue occurrence site control time).Admits ReadFrames s) ↔
     time = view.clock ∧
       ∃ (target : Interface.Frames.Frame S) (caller : Assignment host.frame.arity target.arity),
         (ReadFrames).Models caller host.knowledge ∧ instantiate caller space = Rigid.includeTerm target.arity address ∧
@@ -1085,13 +1089,13 @@ theorem schema_admits_iff {key : Nat}
     simp only [eq_self, true_and]
     let base := revisionState N host address view.clock
     let s := openedState N host address view catalogue occurrence
-    let f := readSchema N host address view catalogue occurrence member control view.clock
+    let f := readSchema N host address view catalogue occurrence site control view.clock
     let lift := weakenNames S host.frame (closureAt view catalogue occurrence).schema.locals
     have held := closureAt_exact view catalogue here
     have well : (closureAt view catalogue occurrence).WellFormed := held ▸ wellFormed
     have premises {target : Interface.Frames.Frame S} (caller : Assignment host.frame.arity target.arity)
         (result : ReadTerm target) :=
-      schema_answer_models N host address view catalogue occurrence member control here present
+      schema_answer_models N host address view catalogue occurrence site control here present
         space pattern template stack waiting value label wellFormed caller result
     constructor
     · rintro ⟨_, read⟩
@@ -1110,7 +1114,7 @@ theorem schema_admits_iff {key : Nat}
       exact (Hosted.admitted_iff ..).mpr
         ⟨schema_read_enabled N host address view catalogue occurrence control present, target, point, model⟩
   · simp only [current, false_and, iff_false]
-    exact fun both => stale_schema_read N host address view catalogue occurrence member control time current both.2
+    exact fun both => stale_schema_read N host address view catalogue occurrence site control time current both.2
 
 open Classical in
 /-- The complete stamped traversal selects exactly the admitted schematic reads
@@ -1118,7 +1122,7 @@ in slot order. The equality concerns occurrence lists, including duplicate
 payloads and repeated uses of one schema. -/
 theorem schema_collect_exact (host : HostState S) (address : ClosedTerm)
     (view : Store Nat) (catalogue : Nat → Closure ReadTerm host.frame)
-    {prog : RuleSyntax.Program ReadTerm} (member : (Hosted.rule N) ∈ prog)
+    {prog : RuleSyntax.Program ReadTerm} (site : prog.Occurrences (Hosted.rule N))
     (control time : Nat) (present : control ∈ host.present)
     (space pattern template stack : ReadBody host.frame)
     (waiting : host.label control = observe (Hosted.request N space pattern template stack))
@@ -1127,7 +1131,7 @@ theorem schema_collect_exact (host : HostState S) (address : ClosedTerm)
         observe (Hosted.fact N (Rigid.includeTerm (catalogue key).schema.locals.arity address) body)) :
     (liveRows view).filter (fun (i, _) => decide
       ((openSchema N host address view catalogue i).Admits ReadFrames ∅ ∧
-        (readSchema N host address view catalogue i member control time).Admits ReadFrames
+        (readSchema N host address view catalogue i site control time).Admits ReadFrames
           (openedState N host address view catalogue i))) =
     (liveRows view).filter (fun (_, key) => decide (time = view.clock ∧
       ∃ (target : Interface.Frames.Frame S) (caller : Assignment host.frame.arity target.arity),
@@ -1137,7 +1141,7 @@ theorem schema_collect_exact (host : HostState S) (address : ClosedTerm)
   apply List.filter_congr
   rintro ⟨i, key⟩ here
   obtain ⟨wellFormed, body, label⟩ := located i key here
-  have same := schema_admits_iff N host address view catalogue i member control time here
+  have same := schema_admits_iff N host address view catalogue i site control time here
     present space pattern template stack waiting body label wellFormed
   simp only [same]
 
@@ -1176,12 +1180,13 @@ section CurrentView
 open Mettapedia.Machines.Cursor.StampedSnapshots
 open NativeQuery.MatchKernel (X E Tm)
 
-private def closedFact := ctuple [csym "edge", csym "a", csym "b"]
-private def view : Store MClosed := add (add empty closedFact) closedFact
-private def readProgram : RuleSyntax.Program Tm :=
-  translate mettaNodes (program clauses) ∪ {(NativeQuery.MatchKernel.Hosted.rule mettaNodes)}
-private theorem readRule : (NativeQuery.MatchKernel.Hosted.rule mettaNodes) ∈ readProgram :=
-  .inr (Set.mem_singleton _)
+def closedFact := ctuple [csym "edge", csym "a", csym "b"]
+def view : Store MClosed := add (add empty closedFact) closedFact
+def readProgram : RuleSyntax.Program Tm :=
+  translate mettaNodes (program clauses) + {(NativeQuery.MatchKernel.Hosted.rule mettaNodes)}
+/-- The site of the read rule: the right summand. -/
+def readRule : readProgram.Occurrences (NativeQuery.MatchKernel.Hosted.rule mettaNodes) :=
+  ⟨Sum.inr PUnit.unit, rfl⟩
 
 /-- Each counted equation origin feeds a versioned read of its selected
 physical fact into the same scoped request and caller continuation. -/
@@ -1275,9 +1280,9 @@ theorem reflect_count_zero : ((bag.reflect (world facts) caller).answers (D := D
 The two queries run at different fresh scopes. Their selected rows are closed. -/
 abbrev sourceEq := clause.equation
 variable (sourceP : SourceLanguage.Program mkeys [] () MTy)
-private abbrev W := world facts
+abbrev W := world facts
 private abbrev called := callBranch D 0 [] (q x) [] [] sourceEq
-private abbrev snapshot := answer clauses facts (q x) (0, 0)
+abbrev snapshot := answer clauses facts (q x) (0, 0)
 private abbrev returning : Branch mkeys [] () MTy := { snapshot with focus := .eval (.ret (opened y)) }
 
 private theorem snapshot_live : Solvable snapshot.store :=

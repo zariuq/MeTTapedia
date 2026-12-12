@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.KernelFlipInvolution
-import Mettapedia.Computability.PNP.NoThreadingLemma
+module
+
+public import Mettapedia.Computability.PNP.KernelFlipInvolution
+public import Mettapedia.Computability.PNP.NoThreadingLemma
 
 /-!
 # PNP steelman conditional after the kernel-flip repair
@@ -17,6 +19,8 @@ pivot independence, compression from success, and the self-reduction clash.
 It does not prove those framework fields and does not assert an unconditional
 P versus NP separation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

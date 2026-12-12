@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.FirstSuccessScopedAdequacy
+module
+
+public import Mettapedia.Languages.MeTTa.HE.FirstSuccessScopedAdequacy
 
 /-!
 # Earned Recursive Adequacy for the Checked Scoped HE Worker
@@ -14,6 +16,8 @@ admission requires closed type annotations and excludes held-readiness reuse
 and embedded minimal instructions. These are worker boundaries, not limits on
 the contextual HE semantics or on HO MeTTa Prime.
 -/
+
+@[expose] public section
 
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition

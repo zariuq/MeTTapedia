@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
-import Mettapedia.Logic.HOL.ConstructorPositionReadback
+module
+
+public import Mettapedia.Logic.HOL.CurriedGuardProgramProofs
+public import Mettapedia.Logic.HOL.ConstructorPositionReadback
 
 /-!
 # Substitution and retained computation for constructor-position queries
@@ -7,6 +9,9 @@ import Mettapedia.Logic.HOL.ConstructorPositionReadback
 Child-index guards and edge queries retain their original formulas through
 typed substitution and explicit computation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -59,7 +64,7 @@ private theorem cancel_two {first second type : Ty Base}
   rw [HOL.subst_comp, HOL.subst_comp]
   exact ProofSyntax.term_subst_of_identity (fun _ => rfl) term
 
-private theorem cancel_three {first second third type : Ty Base}
+theorem cancel_three {first second third type : Ty Base}
     (a : Term Const Γ first) (b : Term Const Γ second) (c : Term Const Γ third)
     (term : Term Const Γ type) :
     HOL.subst (Subst.single c) (HOL.subst (Subst.lift (Subst.single b))

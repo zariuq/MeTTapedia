@@ -1,7 +1,9 @@
-import Mettapedia.Logic.Institution
-import Mettapedia.Logic.HOL.Syntax.ConstMap
-import Mettapedia.Logic.HOL.Semantics.Extensionality
-import Mathlib.CategoryTheory.Discrete.Basic
+module
+
+public import Mettapedia.Logic.Institution
+public import Mettapedia.Logic.HOL.Syntax.ConstMap
+public import Mettapedia.Logic.HOL.Semantics.Extensionality
+public import Mathlib.CategoryTheory.Discrete.Basic
 
 /-!
 # The fixed-base Henkin institution for Church-style simple type theory
@@ -19,6 +21,8 @@ allows base sorts to denote compound types, with derivation transport and a
 full-domain satisfaction theorem.  It does not change the fixed-base category
 or the arbitrary-Henkin model reducts constructed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

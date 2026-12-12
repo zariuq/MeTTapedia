@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryPairRecursion
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticDeepAtomExposure
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalCollapse
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalOrderAgnosticDepths
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryPairRecursion
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryStaticDeepAtomExposure
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalCollapse
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalOrderAgnosticDepths
 
 /-!
 # Collapsing-context exposure for hereditary rho Cost
@@ -14,6 +16,9 @@ then proves that the fixed context contains no free variables and evaporates
 for every filler.  Order-agnosticity transfers the result to the keyed
 two-depth canonicalizer used by hereditary normalization.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

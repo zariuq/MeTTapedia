@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.ExportBackend
-import Mettapedia.Languages.MeTTa.HE.HELanguageDef
-import Mettapedia.Languages.MeTTa.HE.HEPremises
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ExportBackend
+public import Mettapedia.Languages.MeTTa.HE.HELanguageDef
+public import Mettapedia.Languages.MeTTa.HE.HEPremises
 
 /-!
 # HE MeTTa Export Tool
@@ -13,6 +15,9 @@ Usage:
 
 Or print to stdout for inspection.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.MeTTaIL.ExportBackend
 open Mettapedia.Languages.MeTTa.HE.LanguageDef (mettaHE)

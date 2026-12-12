@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.OperationalColimitReductionSupport
+module
+
+public import Mettapedia.GSLT.Core.OperationalColimitReductionSupport
 
 /-!
 # Common-stage witnesses for finite ambient paths
@@ -11,6 +13,8 @@ These are propositional path witnesses. Rule occurrences, answer-stream
 multiplicities, divergence and effective stage selection are separate
 observations; this theorem does not supply those laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

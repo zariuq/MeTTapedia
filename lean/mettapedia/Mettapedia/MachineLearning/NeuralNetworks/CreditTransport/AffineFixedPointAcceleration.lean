@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Affine fixed-point acceleration
@@ -16,6 +18,8 @@ norm budget, and records two boundaries relevant to accelerated predictive
 coding: non-normalized weights move fixed points, while normalized signed
 weights can amplify error.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

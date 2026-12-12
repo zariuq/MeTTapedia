@@ -1,6 +1,8 @@
-import Mettapedia.Languages.LambdaCalculus.NamePassingContexts
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.ProtocolContexts
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingLambda
+module
+
+public import Mettapedia.Languages.LambdaCalculus.NamePassingContexts
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.ProtocolContexts
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingLambda
 
 /-!
 # Compositional interpretation of scoped clients as pi protocols
@@ -10,6 +12,8 @@ commutes with the actual five-clause compiler, including stored expressions,
 bound bodies, name reindexing and one-shot carriers. Target admission retains
 a syntactic source context; it is not a namespace-only privacy assertion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

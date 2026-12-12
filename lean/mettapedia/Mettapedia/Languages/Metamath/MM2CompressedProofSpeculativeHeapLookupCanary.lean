@@ -1,5 +1,10 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofHeapLookupCanary
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookup
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofHeapLookupCanary
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativeHeapLookup
+import Std.Data.String.ToNat
+import all Init.Data.Repr
+import all Init.Data.String.Basic
 
 /-!
 # Bounded execution controls for generated speculative heap lookup
@@ -13,6 +18,9 @@ fault.
 The controls exercise one tiny compact index.  They do not replace the
 symbolic scheduler-exhaustion and preservation/reflection theorems.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

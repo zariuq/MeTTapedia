@@ -1,10 +1,14 @@
-import Mettapedia.Languages.CHR.MachineScanSteps
+module
+
+public import Mettapedia.Languages.CHR.MachineScanSteps
 
 /-! Search ticks. A silent move, a stale selection and a selection whose
 guards fail take no operational step; an exhausted search is the operational
 skip; a faulting guard is the operational guard fault; a firing is the
 operational commit, with the machine store's contents permuting the
 committed store. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Contracts.DependencyClaims
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Waves
-import Mathlib.Data.Finset.Sort
+module
+
+public import Mettapedia.GSLT.Contracts.DependencyClaims
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Waves
+public import Mathlib.Data.Finset.Sort
 
 /-!
 # A common validating cut for explicitly marked reads
@@ -15,6 +17,8 @@ the explicit observation order of increasing physical occurrence number.
 Neither that order nor this finite, fixed-label instance is a requirement
 on other presentations of the step.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

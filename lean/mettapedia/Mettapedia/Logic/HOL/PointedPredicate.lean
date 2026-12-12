@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HOL.PredicateFixedPoint
+module
+
+public import Mettapedia.Logic.HOL.PredicateFixedPoint
 
 /-!
 # Guarded predicate carriers with retained HOL witnesses
@@ -12,6 +14,8 @@ Separation and injectivity use application congruence and explicit beta
 proofs. They require no function-extensionality axiom. Native declaration
 formation and the interpretation of this syntax have their own interfaces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Logic.HOL.PointedPredicate

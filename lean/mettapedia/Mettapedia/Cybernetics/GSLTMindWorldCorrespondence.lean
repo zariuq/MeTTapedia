@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.MindWorldApproximateFunctor
-import Mettapedia.GSLT.Core.OperationalPathFibration
+module
+
+public import Mettapedia.Cybernetics.MindWorldApproximateFunctor
+public import Mettapedia.GSLT.Core.OperationalPathFibration
 
 /-!
 # Operational GSLTs as exact mind--world correspondences
@@ -19,6 +21,9 @@ Route length is only a minimal structural cost model.  The full resource
 account may replace it with an authored engine meter while retaining the same
 correspondence interface.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlIntegerEncode
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlWrapExecution
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveReturn
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlIntegerEncode
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlWrapExecution
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPrimitiveReturn
 
 /-! The loaded integer-result service wraps, encodes and tags the exact
 source primitive result using the existing compact IR.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

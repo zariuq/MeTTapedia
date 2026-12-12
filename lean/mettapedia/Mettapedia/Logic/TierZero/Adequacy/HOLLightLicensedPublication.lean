@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightLicensedSemantics
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchemaPublicationRuns
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightLicensedSemantics
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchemaPublicationRuns
 
 /-!
 # Rooted context licensing and exact theorem publication on actual CMR runs
@@ -11,6 +13,9 @@ available predecessor and its actual selected protected premises. Old contexts
 and theorem rows remain immutable; weakening requires an explicit licensed
 inclusion path. This is a logical/existence observation of the ordinary core.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

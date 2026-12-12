@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.HostCallMachine
+module
+
+public import Mettapedia.GSLT.LanguageDef.HostCallMachine
 
 /-!
 # Ordered queries with committed fallback
@@ -17,6 +19,8 @@ The host supplies the existing `Pull` protocol. `Except` additionally makes
 faults explicit. No typing relation, matcher or binding engine is defined here.
 The separately implemented marker-based lowering is in `CommittedFallbackNative`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

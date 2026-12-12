@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.TheoremStability
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.TheoremStability
 
 /-!
 # Conservative histories of checked dependent definitions
@@ -12,6 +14,8 @@ primitive computations under expansion of undeclared names. Formation,
 stability and conservative erasure of every later stage are constructed from
 the checked history. Definitions may name carriers as well as ordinary terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

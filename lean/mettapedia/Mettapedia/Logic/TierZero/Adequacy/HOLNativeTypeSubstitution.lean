@@ -1,7 +1,9 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceTransformData
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphOperations
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphCanonical
-import Mettapedia.Languages.HOLLight.SourceSubstitution
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceTransformData
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphOperations
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphCanonical
+public import Mettapedia.Languages.HOLLight.SourceSubstitution
 
 /-! # Verified type instantiation in the address graph
 
@@ -9,6 +11,9 @@ The type bank is rewritten bottom-up. A retained memo entry carries a
 proof-erased structural invariant about its old and new addresses. The
 computation uses only type keys, argument addresses and source maplets.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeInference.TypeInstantiation
 open Mettapedia.Languages.OpenTheory Mettapedia.Languages.HOLLight

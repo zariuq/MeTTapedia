@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedAtomicPrimitive
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceCapture
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FlatQueryRowCodec
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedInsertionPairSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedAtomicPrimitive
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilSourceCapture
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.FlatQueryRowCodec
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.GuardedInsertionPairSource
 
 /-!
 # The EU loop's actual quiet-or-recursive source branch
@@ -10,6 +12,9 @@ The source equality is evaluated once into its fresh condition slot. Quiet
 execution refines the outer result with the next round number; productive
 execution prepares the actual recursive invocation and retains its caller.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

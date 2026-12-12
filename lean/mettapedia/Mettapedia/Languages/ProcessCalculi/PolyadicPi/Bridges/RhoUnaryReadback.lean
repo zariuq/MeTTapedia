@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryReadbackStep
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryInitialRuntime
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.NativeTypes
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParameterizedRewriteSystem
-import Mettapedia.GSLT.Core.OperationalReadback
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryReadbackStep
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryInitialRuntime
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.NativeTypes
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ParameterizedRewriteSystem
+public import Mettapedia.GSLT.Core.OperationalReadback
 
 /-!
 # Arbitrary concrete rho prefixes read back to scoped unary pi
@@ -19,6 +21,9 @@ Forward execution from every partially initialized related phase, reflection
 of infinite source computation, and quotation-observer adequacy are separate
 contracts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

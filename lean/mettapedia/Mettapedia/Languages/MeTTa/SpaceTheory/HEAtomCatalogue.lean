@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecutablePorts
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEExecutablePorts
 
 /-!
 # A checked catalogue for an HE atom entry
@@ -7,6 +9,9 @@ The finite lookup policy determines which replies to list. Each offered
 reply is checked by the stated authority. A catalogue can also drive the
 same rule in a larger authority whenever its replies are still licensed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

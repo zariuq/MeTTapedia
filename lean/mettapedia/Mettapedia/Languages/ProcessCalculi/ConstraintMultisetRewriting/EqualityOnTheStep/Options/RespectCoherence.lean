@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EqualityOnTheStep.Options.Respect
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EqualityOnTheStep.Options.Respect
 
 /-!
 # Coherence of generated transport along reflexivity
@@ -12,6 +14,9 @@ The proof follows the codes: membership computes by β on the evidence (`mem_ref
 hypotheses reduce to `λy. x y`, and function η gives `x` (`eta_lam`); pairs and dependent pairs
 reduce componentwise and pair η gives `x` (`eta_pair`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

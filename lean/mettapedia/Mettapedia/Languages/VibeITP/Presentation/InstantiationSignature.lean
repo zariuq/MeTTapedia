@@ -1,4 +1,8 @@
-import Mettapedia.Languages.VibeITP.Presentation.InstantiationCorrespondence
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.InstantiationCorrespondence
+
+@[expose] public section
 
 /-!
 # Signature snapshots for postorder instantiation
@@ -415,3 +419,5 @@ theorem instantiation_signature_result_exact (signature : Spec.Sig) (F : Spec.Sy
   rw [instantiation_result_exact, snapshot_instantiation]
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalInstantiation
+
+end

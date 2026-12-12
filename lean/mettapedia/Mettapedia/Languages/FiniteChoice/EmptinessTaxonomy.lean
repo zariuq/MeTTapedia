@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Core.Separation
-import Mettapedia.GSLT.Core.ObservationIndexedPruning
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.Core.Separation
+public import Mettapedia.GSLT.Core.ObservationIndexedPruning
 
 /-!
 # A taxonomy of emptinesses, and which of them may share a spelling
@@ -50,6 +53,8 @@ answers" into an answer.  Observing absence therefore cannot be done from
 inside the computation; it requires an elimination form that reifies the bag.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.FiniteChoice.Emptiness
 
 open Mettapedia.GSLT.Core.Separation
@@ -70,7 +75,8 @@ inductive Datum where
   | cons (head tail : Datum)
   /-- A fault occurrence: a broken question, reported as an answer. -/
   | fault (message : String)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.FiniteChoice.Emptiness.Datum
 
 /-- Expressions.  An expression denotes a bag of answers. -/
 inductive Expr where
@@ -86,7 +92,7 @@ inductive Expr where
   | call (inner : Expr)
   /-- Reify the answer bag as a single datum.  The only observer of zero. -/
   | collapse (inner : Expr)
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.Languages.FiniteChoice.Emptiness.Expr
 
 /-- One-hole contexts, at arbitrary depth. -/
 inductive Ctx where
@@ -97,7 +103,7 @@ inductive Ctx where
   | buildTail (head : Expr) (context : Ctx)
   | inCall (context : Ctx)
   | inCollapse (context : Ctx)
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.Languages.FiniteChoice.Emptiness.Ctx
 
 /-- Fill a context's hole. -/
 def plug : Ctx → Expr → Expr
@@ -434,7 +440,7 @@ context accepts both, so no context separates them. -/
 inductive Sorted where
   | answer (expression : Expr)
   | type (name : String)
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.Languages.FiniteChoice.Emptiness.Sorted
 
 /-- Contexts that accept one sort each. -/
 inductive SortedCtx where

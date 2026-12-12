@@ -1,7 +1,43 @@
-import Mettapedia.Languages.MM0.NaturalRecursion
-import Mettapedia.Languages.HOLLight.NaturalFacts
-import Mettapedia.Languages.Megalodon.NaturalRecursion
-import Mettapedia.Logic.HOL.ConstantSubstitutionSemantics
+module
+
+public import Mettapedia.Languages.MM0.NaturalRecursion
+public import Mettapedia.Languages.HOLLight.NaturalFacts
+public import Mettapedia.Languages.Megalodon.NaturalRecursion
+public import Mettapedia.Logic.HOL.ConstantSubstitutionSemantics
+
+public meta import Mettapedia.Languages.MM0.NaturalRecursion
+import all Mettapedia.Languages.MM0.NaturalRecursion
+public meta import Mettapedia.Languages.HOLLight.NaturalFacts
+import all Mettapedia.Languages.HOLLight.NaturalFacts
+public meta import Mettapedia.Languages.Megalodon.NaturalRecursion
+import all Mettapedia.Languages.Megalodon.NaturalRecursion
+public meta import Mettapedia.Logic.HOL.ConstantSubstitutionSemantics
+import all Mettapedia.Logic.HOL.ConstantSubstitutionSemantics
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # The standard interpretation of the native natural-law interface
@@ -320,3 +356,5 @@ def verdicts : List (String × Bool) := [
 theorem all_verdicts : verdicts.all Prod.snd = true := by decide +kernel
 
 end Mettapedia.Languages.MM0.NaturalFactsMeaning
+
+end

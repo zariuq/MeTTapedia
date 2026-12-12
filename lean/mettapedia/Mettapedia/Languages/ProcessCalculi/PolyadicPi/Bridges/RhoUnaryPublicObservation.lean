@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryReadback
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.PublicOutputObservation
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ActiveOutputObservation
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryAdministrativeProgress
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryReadback
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.PublicOutputObservation
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ActiveOutputObservation
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryAdministrativeProgress
 
 /-!
 # Public observations read back from the concrete rho runtime
@@ -17,6 +19,9 @@ readback, this gives reflection of native finite-reachability output types.
 Initialization progress realizes every current source output. Preservation
 of future source outputs additionally needs source execution reflection.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

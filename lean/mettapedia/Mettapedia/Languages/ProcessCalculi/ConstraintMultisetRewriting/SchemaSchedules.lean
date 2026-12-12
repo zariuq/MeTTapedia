@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchemaPublicationAuthority
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofUse
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchemaPublicationAuthority
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProofUse
 
 /-!
 # Source-origin proof schedules retain compiled conditions and used hypotheses
@@ -15,6 +17,9 @@ compiled condition nor authorizes universal publication from one instance.
 Kernel source membership and actual send formation also realize the compiled
 certificate as a run of the existing schema-authority system.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

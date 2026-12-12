@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13CruxLedgerReadoutAmbiguity
+module
+
+public import Mettapedia.Computability.PNP.PNPv13CruxLedgerReadoutAmbiguity
 
 /-!
 # PNP v13 crux ledger: Boolean readout countermodel
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.PNPv13CruxLedgerReadoutAmbiguity
 The two-witness Boolean realization shows why bare SAT satisfiability is weaker
 than a single-message readout promise.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

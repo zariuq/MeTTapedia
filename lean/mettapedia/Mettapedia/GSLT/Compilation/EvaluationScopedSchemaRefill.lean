@@ -1,7 +1,13 @@
-import Mettapedia.GSLT.Compilation.EvaluationScopedExtraction
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationScopedExtraction
+import all Mettapedia.GSLT.Compilation.EvaluationScopedExtraction
+public import Batteries.Tactic.OpenPrivate
 
 /-! # Reopening an intrinsically scoped hole after refilling its context -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationScopedSchemaInstantiation
 open Mettapedia.OSLF.Binding
@@ -10,7 +16,7 @@ open PartTransfer (locate atAs?)
 variable {S : Signature}
 local instance : Quiver (Scope S) := ScopedEncoding.bindingFrameQuiver S
 
-private def frameIndex {a b : Scope S} (f : BindingFrame S a b) : Nat := by
+def frameIndex {a b : Scope S} (f : BindingFrame S a b) : Nat := by
   cases f with | slot _ _ _ i _ => exact i.val
 
 def address {a b : Scope S} (ctx : BindingContext S a b) : List Nat := by
@@ -73,7 +79,7 @@ theorem atAs_fill [DecidableEq S.Srt] {a b : Scope S} (ctx : BindingContext S a 
   simp [atAs?,locate_fill]
 
 open EvaluationScopedExtraction (Ext Focus focus?)
-open private call? from Mettapedia.GSLT.Compilation.EvaluationScopedExtraction
+open Mettapedia.GSLT.Compilation.EvaluationScopedExtraction (call?)
 
 theorem focus_address {V : Type} [DecidableEq V] {d : V → MetaArity S} {x : V} {A : Ctx S} {i : S.Srt}
     {t : Term (Ext S d) A i} {p : List Nat} {f : Focus d x A i} (found : focus? x t p = some f) :

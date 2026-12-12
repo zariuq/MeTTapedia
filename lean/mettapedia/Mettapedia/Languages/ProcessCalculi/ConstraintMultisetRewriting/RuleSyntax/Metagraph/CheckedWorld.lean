@@ -1,4 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ValueTransitions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ValueTransitions
+public meta import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ValueTransitions
+public import Mettapedia.Algorithms.Compression.CompactDag
+public meta import Mettapedia.Algorithms.Compression.CompactDag
 
 /-! # Reading a chronological heap and committing a previously stored value
 
@@ -6,6 +11,9 @@ The reader validates the child indices of every record and the targets of
 all live roots. The reference editor uses the actual heap path-copy operation.
 A dangling root or an absent replacement handle produces no world.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CheckedWorld
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

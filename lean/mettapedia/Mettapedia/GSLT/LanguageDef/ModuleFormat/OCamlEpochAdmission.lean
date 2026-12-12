@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderEpoch
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFailureRowTyping
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlProviderEpoch
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFailureRowTyping
 
 /-! A typed replacement table preserves actual plan admission. Appending a
 well-typed failure row retains admission and all prior provider positions.
 This does not replace its separate semantic failure authorization.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

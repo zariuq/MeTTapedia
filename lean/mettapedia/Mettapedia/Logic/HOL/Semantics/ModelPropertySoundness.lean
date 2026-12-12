@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Soundness
-import Mettapedia.Logic.HOL.Semantics.ModelProperties
+module
+
+public import Mettapedia.Logic.HOL.Soundness
+public import Mettapedia.Logic.HOL.Semantics.ModelProperties
 
 /-!
 # Soundness over property-defined classes of Henkin models
@@ -14,6 +16,8 @@ The extensional derivation overlay consumes exactly
 choice and infinity components are deliberately unused until a calculus with
 corresponding object-level axioms is specified.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

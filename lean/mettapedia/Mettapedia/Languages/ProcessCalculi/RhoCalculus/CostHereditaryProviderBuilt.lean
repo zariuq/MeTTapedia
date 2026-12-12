@@ -1,9 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderObligations
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryObjectReduction
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalOccurrencePathSupport
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesRestorationApex
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCrossColorFlat
-import Mettapedia.GSLT.LanguageDef.CostRestorationFvarPairLeaf
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryProviderObligations
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryObjectReduction
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalOccurrencePathSupport
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryMatchedFramesRestorationApex
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCrossColorFlat
+public import Mettapedia.GSLT.LanguageDef.CostRestorationFvarPairLeaf
 
 /-!
 # The provider over built trees
@@ -26,6 +28,9 @@ functional origin of both trees — in particular, that equal boundary
 contents yield equal normalized values, which is false for arbitrary value
 vectors.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

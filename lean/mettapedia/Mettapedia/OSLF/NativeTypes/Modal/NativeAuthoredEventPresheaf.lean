@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeAuthoredEventAction
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeAdequacy
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeAuthoredEventAction
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeAdequacy
 
 /-!
 # Actual selected operational events over the original constructor category
@@ -8,6 +10,9 @@ The original authored binding clone remains the base category after rule
 selection. Independently typed operational transport gives the event action;
 its complete receipt, source and specified target are retained naturally.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

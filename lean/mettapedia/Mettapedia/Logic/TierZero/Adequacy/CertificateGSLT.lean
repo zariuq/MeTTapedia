@@ -1,6 +1,8 @@
-import Mettapedia.Logic.TierZero.PresentationPushout
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpen
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceKernelReachability
+module
+
+public import Mettapedia.Logic.TierZero.PresentationPushout
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpen
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.InferenceKernelReachability
 
 /-!
 # The open judgments of a validated certificate GSLT on the tier-zero walk
@@ -10,6 +12,9 @@ the validated calculus's own rule interpreter, including its scope checks. The m
 on the other side of the equivalence has explicit premise positions and explicitly
 ordered vectors of open derivations. Taking inhabitation forgets proof distinctions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

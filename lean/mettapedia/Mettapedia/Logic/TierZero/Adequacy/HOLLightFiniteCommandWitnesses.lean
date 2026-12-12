@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLLightFiniteWitnessLocalChecks
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLLightFiniteWitnessLocalChecks
 
 /-!
 # Every accepted original command has an exact finite witness observation
@@ -9,6 +11,9 @@ command's actual input annotations and its finite output theorems, including
 all hypotheses and axiom commitments. No equality between arbitrary function
 providers is needed, and no proof history is interpreted during checking.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

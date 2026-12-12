@@ -1,0 +1,3 @@
+; Two numbers past 64 bits that differ only in the last digit. Every reader keeps them apart, so refl,
+; which proves only (= a a), does not prove the claim. Refused.
+(claim huge-eq (= 99999999999999999999 99999999999999999998) refl)

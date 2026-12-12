@@ -1,5 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalPartnerObservations
-import Mettapedia.CategoryTheory.FiniteActionTreeAssays
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalPartnerObservations
+public import Mettapedia.CategoryTheory.FiniteActionTreeAssays
+
+@[expose] public section
 
 /-!
 # Future re-assay of complete closed COMM partner interactions
@@ -123,3 +127,5 @@ theorem AssayedReceipt.successor {readout : Bag → Colours} {source partner : B
   exact ⟨receipt.occurrence.target, receipt_member source partner receipt.occurrence, rfl⟩
 
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalPartnerAssays
+
+end

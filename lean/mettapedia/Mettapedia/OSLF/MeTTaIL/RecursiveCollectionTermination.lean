@@ -1,5 +1,7 @@
-import Mettapedia.Logic.StableIteration
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionMachine
+module
+
+public import Mettapedia.Logic.StableIteration
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionMachine
 
 /-!
 # Finite drain of retained recursive collection matching
@@ -9,6 +11,9 @@ Collection allocations change the number of branches, but each branch consumes
 its collection node. The derived finite-tree cost proves eventual exhaustion;
 the executable machine does not compute that cost when it runs or resumes.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

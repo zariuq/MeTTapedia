@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualSumComprehension
+module
+
+public import Mettapedia.TypeTheory.ContextualSumComprehension
 
 /-!
 # Complete term readouts of contextual sum packing
@@ -7,6 +9,9 @@ The arbitrary-base pair classifier computes an actual local pair with the
 second component transported by the earned comprehension square. Packing an
 arrow is therefore determined by its original base and both variable readings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

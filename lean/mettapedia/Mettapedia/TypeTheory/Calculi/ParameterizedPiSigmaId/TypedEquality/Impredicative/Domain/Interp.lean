@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Operations
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Domain.Operations
 
 /-!
 # The interpretation of terms in the domain
@@ -23,6 +25,8 @@ The laws of the interpretation that do not involve typing:
 * it validates β for functions and for both projections of pairs
   (`interp_beta`, `interp_fst_pair`, `interp_snd_pair`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

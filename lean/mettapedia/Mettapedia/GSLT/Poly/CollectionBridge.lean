@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mettapedia.GSLT.Poly.CollectionIndexedEquiv
-import Mathlib.Data.List.OfFn
-import Mathlib.Data.PFunctor.Univariate.Basic
-import Mathlib.Data.W.Basic
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mettapedia.GSLT.Poly.CollectionIndexedEquiv
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Data.PFunctor.Univariate.Basic
+public import Mathlib.Data.W.Basic
 
 /-!
 # Ordered collections as the list polynomial
@@ -12,6 +14,9 @@ at that sort, the polynomial whose head is either a nullary label or a length
 and whose directions are the positions of that length. Closed object patterns
 typed at the sort are the W-trees of this polynomial.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -125,6 +130,21 @@ theorem vecToPattern_isObject (tree : WType vecBranch) :
       | w => simp [shapePattern, isObjectPattern, isObjectPatternList]
       | length _ =>
           simp [shapePattern, isObjectPattern, ofFn_elements_object _ objects]
+
+/-- The vector printer writes no binder label. -/
+theorem vecToPattern_hasCanonicalBinderMetadata (tree : WType vecBranch) :
+    (vecToPattern tree).hasCanonicalBinderMetadata = true := by
+  induction tree with
+  | mk label children canonicals =>
+      rw [vecToPattern_mk]
+      cases label with
+      | u => simp [shapePattern, Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList]
+      | w => simp [shapePattern, Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList]
+      | length _ =>
+          simp only [shapePattern, Pattern.hasCanonicalBinderMetadata,
+            Pattern.hasCanonicalBinderMetadataList_eq_true_iff, List.mem_ofFn]
+          rintro _ ⟨index, rfl⟩
+          exact canonicals index
 
 theorem elements_get :
     {elements : List Pattern} →
@@ -350,20 +370,25 @@ theorem wRecover_spec (tree : Tree vecLanguage ([], "A")) :
 /-- List-polynomial trees are the indexed trees of this language. -/
 noncomputable def wTypeTreeEquiv : WType vecBranch ≃ Tree vecLanguage ([], "A") where
   toFun tree :=
-    indexedVecEquiv.symm ⟨vecToPattern tree, vecToPattern_hasType tree, vecToPattern_isObject tree⟩
+    indexedVecEquiv.symm ⟨vecToPattern tree, vecToPattern_hasType tree, vecToPattern_isObject tree,
+      vecToPattern_hasCanonicalBinderMetadata tree⟩
   invFun := wRecover
   left_inv tree := by
     have printed :=
       wRecover_spec
-        (indexedVecEquiv.symm ⟨vecToPattern tree, vecToPattern_hasType tree, vecToPattern_isObject tree⟩)
+        (indexedVecEquiv.symm ⟨vecToPattern tree, vecToPattern_hasType tree, vecToPattern_isObject tree,
+          vecToPattern_hasCanonicalBinderMetadata tree⟩)
     have back :=
-      toPattern_indexedVec ⟨vecToPattern tree, vecToPattern_hasType tree, vecToPattern_isObject tree⟩
+      toPattern_indexedVec ⟨vecToPattern tree, vecToPattern_hasType tree, vecToPattern_isObject tree,
+        vecToPattern_hasCanonicalBinderMetadata tree⟩
     exact vecToPattern_injective (printed.trans back)
   right_inv tree := by
     have sameObject :
         (⟨vecToPattern (wRecover tree), vecToPattern_hasType (wRecover tree),
-            vecToPattern_isObject (wRecover tree)⟩ : ClosedObject vecLanguage "A") =
-          ⟨toPattern tree, toPattern_hasType tree, toPattern_isObject tree⟩ :=
+            vecToPattern_isObject (wRecover tree),
+            vecToPattern_hasCanonicalBinderMetadata (wRecover tree)⟩ : ClosedObject vecLanguage "A") =
+          ⟨toPattern tree, toPattern_hasType tree, toPattern_isObject tree,
+            toPattern_hasCanonicalBinderMetadata tree⟩ :=
       Subtype.ext (wRecover_spec tree)
     exact (congrArg indexedVecEquiv.symm sameObject).trans (indexedVecEquiv.left_inv tree)
 
@@ -379,7 +404,7 @@ noncomputable def vecClosedEquiv :
     WType vecBranch ≃
       {pattern : Pattern //
         HasType vecLanguage FreeTypeContext.empty [] pattern (.base "A") ∧
-          isObjectPattern pattern = true} :=
+          isObjectPattern pattern = true ∧ pattern.hasCanonicalBinderMetadata = true} :=
   wTypeTreeEquiv.trans indexedVecEquiv
 
 end Mettapedia.GSLT.Poly.CollectionBridge

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidFormersSpineRounds
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentRigidFormersSpineRounds
 
 /-!
 # Decomposing rigid formers to the bottom
@@ -13,6 +15,9 @@ a bound read from the store's codes, before the rules run. Every step keeps exac
 (`decomposeDeep`). The **deep round** extends the spine round by it; it is eventually constant on
 every store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

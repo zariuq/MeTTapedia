@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.JsonImport
-import Mettapedia.Machines.TIsa.X86Arithmetic
-import Mettapedia.Tools.KernelReflexivity
+module
+
+public import Mettapedia.Machines.TIsa.JsonImport
+public import Mettapedia.Machines.TIsa.X86Arithmetic
+public import Mettapedia.Tools.KernelReflexivity
 
 /-!
 # Captured U64 ADD/SUB output from the actual C emitter
@@ -17,6 +19,9 @@ check. X86BinBlock composes the surrounding copies and arithmetic. Fuel-prefix
 execution, buffer-state correctness of the C compiler and full ABI/program
 refinement remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false

@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMVorticityStretching
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMVorticityStretching
 
 /-!
 # Regression checks for BKM vorticity-stretching estimates
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

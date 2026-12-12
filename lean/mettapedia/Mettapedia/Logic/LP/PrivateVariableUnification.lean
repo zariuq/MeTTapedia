@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.Unification
+module
+
+public import Mettapedia.Logic.LP.Unification
 
 /-!
 # Unification with a private clause variable
@@ -9,6 +11,8 @@ The success and projection laws below use the actual LP unifier. They apply
 after the caller's current substitution has been resolved. They do not erase
 unification with a caller variable or with a variable inside a structured term.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

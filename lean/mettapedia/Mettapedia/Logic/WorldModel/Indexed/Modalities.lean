@@ -1,5 +1,7 @@
-import Mathlib.Order.Category.Preord
-import Mettapedia.Logic.WorldModel.Indexed.SourceExample
+module
+
+public import Mathlib.Order.Category.Preord
+public import Mettapedia.Logic.WorldModel.Indexed.SourceExample
 
 /-!
 # Extension necessity on a base of worlds
@@ -24,6 +26,8 @@ shrinks along extension (`epistemic_antitone`); reachability is not symmetric
 (`reachability_not_symmetric`); neither contains the other
 (`epistemic_not_reachable`, `reachable_not_epistemic`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

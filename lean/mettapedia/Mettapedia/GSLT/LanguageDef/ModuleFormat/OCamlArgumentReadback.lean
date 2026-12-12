@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlArgumentInstructions
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionFiring
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlArgumentInstructions
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFunctionFiring
 
 /-! Compiled argument-entry receipts cannot invent a different order,
 environment or continuation. The nullary case remains a build request.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

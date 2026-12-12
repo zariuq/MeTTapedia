@@ -1,12 +1,16 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayComputation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayRenaming
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayContext
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayElimination
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayIntroduction
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayCoherence
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayUniverseFormation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeReplay
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetTraceUniverseInterpretation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayComputation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayRenaming
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayContext
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayElimination
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayIntroduction
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayCoherence
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayUniverseFormation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeReplay
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetTraceUniverseInterpretation
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+import all Init.Prelude
 
 /-!
 # Checked closures and dependent pairs in the set interpretation
@@ -16,6 +20,9 @@ The semantic head map uses the existing internal universe tower. The ground
 type is an actual two-element set, so capture and wrong projections can be
 distinguished. This is not a universal replay-soundness theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -36,13 +43,13 @@ open ZFSetTraceUniverseInterpretation (interpretHead)
 
 universe u
 
-private def zero : Tower.Head := .sort Tower.zero
-private def pairLevel : Tower.Head := .sort (.max Tower.zero Tower.zero)
-private def functionLevel : Tower.Head := .sort (.max Tower.zero (.max Tower.zero Tower.zero))
-private def ground {n : Nat} : Tower.Tm n := .head .legacyGround
-private abbrev Replay (n : Nat) := StructuralTypingReplay.Code Tower.Head NoConversion n
+def zero : Tower.Head := .sort Tower.zero
+def pairLevel : Tower.Head := .sort (.max Tower.zero Tower.zero)
+def functionLevel : Tower.Head := .sort (.max Tower.zero (.max Tower.zero Tower.zero))
+def ground {n : Nat} : Tower.Tm n := .head .legacyGround
+abbrev Replay (n : Nat) := StructuralTypingReplay.Code Tower.Head NoConversion n
 
-private def arrowFormation {n : Nat} : Replay n := .piForm zero zero .headType .headType
+def arrowFormation {n : Nat} : Replay n := .piForm zero zero .headType .headType
 
 def keep : Tower.Tm 0 := .lam (.lam (.var 1))
 def keepType : Tower.Tm 0 := .pi ground (.pi ground ground)
@@ -90,7 +97,7 @@ def anchoredType {n : Nat} : Tower.Tm (n + 1) :=
 def anchor : Tower.Tm 0 := .lam (.pair (.var 0) (.refl (.var 0)))
 def anchorType : Tower.Tm 0 := .pi ground anchoredType
 
-private def anchoredFormation {n : Nat} : Replay (n + 1) :=
+def anchoredFormation {n : Nat} : Replay (n + 1) :=
   .sigmaForm zero zero .headType (.idForm zero .headType .var .var)
 
 def anchorCode : Replay 0 :=
@@ -316,7 +323,7 @@ theorem identity_context_lookup (h : CofinalInaccessibles.{u}) (constants : Decl
   lookupFormation_membership noConversionRename (interpretHead h ∅ (twoCode h).1 (fun _ => 0))
     constants identityContextCode assembled index env holds
 
-private def inputContextCode : ContextCode Tower.Head NoConversion 1 :=
+def inputContextCode : ContextCode Tower.Head NoConversion 1 :=
   .snoc .nil zero .headType
 
 /-- Execute extraction on the checked higher-order application. -/

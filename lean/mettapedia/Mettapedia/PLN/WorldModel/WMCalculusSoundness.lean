@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Evidence.EvidenceProofSystem
-import Mettapedia.PLN.Evidence.EvidentialLedger
+module
+
+public import Mettapedia.PLN.Evidence.EvidenceProofSystem
+public import Mettapedia.PLN.Evidence.EvidentialLedger
 
 /-!
 # WM Calculus Soundness
@@ -36,6 +38,8 @@ the four structural rules) transfers to the calculus automatically.
 
 0 sorry.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.WMCalculusSoundness
 

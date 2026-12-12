@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.CodomainNarrowingControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.CodomainNarrowingControls
 
 /-!
 # Meet narrowing: several domains and several codomains
@@ -17,6 +19,8 @@ and so are the two of `CodomainNarrowingControls.domain_raising`. The cross stor
 `domain_needed` have incompatible declarations that both admit the parameter (`Meet.cross_incompatible`,
 `Meet.domain_needed_incompatible`); on the second, meet narrowing loses a solution (`Meet.meet_needs_compatible`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

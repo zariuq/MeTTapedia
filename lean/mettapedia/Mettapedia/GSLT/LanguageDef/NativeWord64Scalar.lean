@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeWord64
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeWord64
 
 /-!
 # Typed scalar evaluation and operand order
@@ -11,6 +13,8 @@ uses the emitted left-temporary, branch, right-temporary order, including
 short-circuit pruning.  Input faults are propagated rather than converted
 into ordinary zero or false values.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

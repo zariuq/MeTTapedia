@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRootedSolverStep
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeSolverRun
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRootedSolverStep
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeSolverRun
 
 /-!
 # Complete runs with retained roots
@@ -10,6 +12,9 @@ execution returns the current coordinates of the caller's
 private values. An inconsistent run has no normalized
 output world.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

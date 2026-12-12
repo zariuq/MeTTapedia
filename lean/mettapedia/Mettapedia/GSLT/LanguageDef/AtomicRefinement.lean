@@ -6,9 +6,12 @@ chooses one open hole and one checker-legal head.  Spine construction and
 acceptance are deliberately absent from the action type: the elaborator owns
 the successor state, while terminality is observed as a state predicate.
 -/
+module
 
-import Mathlib.Tactic
-import Mettapedia.GSLT.LanguageDef.RefinementInterface
+public import Mathlib.Tactic
+public import Mettapedia.GSLT.LanguageDef.RefinementInterface
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.AtomicRefinement
 

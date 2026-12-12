@@ -1,6 +1,8 @@
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.List.Infix
-import Mettapedia.GSLT.Core.BranchCaptureAlgebra
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.List.Infix
+public import Mettapedia.GSLT.Core.BranchCaptureAlgebra
 
 /-!
 # Capability-indexed binding-store representations
@@ -28,6 +30,8 @@ prefix-sharing combinatorics as a trie, but it is not PathMap: PathMap indexes
 term structure in a large space, whereas this graph indexes resumable execution
 histories.  A runtime may profitably use both on these different axes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

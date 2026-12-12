@@ -1,10 +1,12 @@
-import Mettapedia.Machines.BranchLocalNeed.InferenceControl
-import Mettapedia.Machines.BranchLocalNeed.FrontierLaws
-import Mettapedia.Machines.BranchLocalNeed.InteractionValuation
-import Mettapedia.GSLT.Dynamics.WeightedBranchingResumption
-import Mettapedia.GSLT.Dynamics.ProbabilisticResumption
-import Mathlib.Data.NNRat.BigOperators
-import Mettapedia.GSLT.Causality.OccurrenceMachineHistory
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.InferenceControl
+public import Mettapedia.Machines.BranchLocalNeed.FrontierLaws
+public import Mettapedia.Machines.BranchLocalNeed.InteractionValuation
+public import Mettapedia.GSLT.Dynamics.WeightedBranchingResumption
+public import Mettapedia.GSLT.Dynamics.ProbabilisticResumption
+public import Mathlib.Data.NNRat.BigOperators
+public import Mettapedia.GSLT.Causality.OccurrenceMachineHistory
 
 /-!
 # Weighted handlers of the branch-local Need machine
@@ -26,6 +28,9 @@ Its rows are normalized because every running reference configuration advances,
 and finite cuts retain a probability on complete returned or pending worlds.
 Exact rational execution computes this law through a proved coefficient change.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -737,11 +742,11 @@ theorem history_returned_production_contribution [Monoid V]
 
 namespace ProductionResumptionControls
 
-private abbrev TestWork :=
+abbrev TestWork :=
   NeedWeightedResumption.WorkState Unit Nat Nat Unit Nat Unit Unit Unit
-private abbrev testSpec := CompletedReceiptControls.spec
-private def initialOccurrence : TestWork := ⟨CompletedReceiptControls.start, []⟩
-private def observe (leaves : List ((TestWork ⊕ TestWork) × Nat)) :=
+abbrev testSpec := CompletedReceiptControls.spec
+def initialOccurrence : TestWork := ⟨CompletedReceiptControls.start, []⟩
+def observe (leaves : List ((TestWork ⊕ TestWork) × Nat)) :=
   leaves.map fun leaf =>
     (match leaf.1 with | .inl _ => true | .inr _ => false,
       (NeedWeightedResumption.retained leaf.1).state.world.receipts.nextSerial,
@@ -762,7 +767,7 @@ theorem suspension_retains_paid_production :
       (NeedWeightedResumption.source testSpec (productionCoefficient (fun _ => (2 : Nat))))
       1 initialOccurrence) = [(false, 1, 1, 2, [0])] := by decide
 
-private def resumed : List ((TestWork ⊕ TestWork) × Nat) :=
+def resumed : List ((TestWork ⊕ TestWork) × Nat) :=
   WeightedResumption.sequence
     (WeightedBranchingResumption.contributions
       (NeedWeightedResumption.source testSpec (productionCoefficient (fun _ => (2 : Nat))))
@@ -785,7 +790,7 @@ theorem resumed_shared_production :
         (1 + 10) initialOccurrence) := congrArg observe exactResume.symm
     _ = _ := completed_shared_production
 
-private def unpaidSuffix : List ((TestWork ⊕ TestWork) × Nat) :=
+def unpaidSuffix : List ((TestWork ⊕ TestWork) × Nat) :=
   (WeightedBranchingResumption.contributions
     (NeedWeightedResumption.source testSpec (productionCoefficient (fun _ => (2 : Nat))))
     1 initialOccurrence).flatMap fun leaf =>

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ReadOnlyQuery
+module
+
+public import Mettapedia.Machines.ReadOnlyQuery
 
 /-!
 # Admit a route before preparing its ready arguments
@@ -13,6 +15,8 @@ This models adapter preparation of already evaluated values, not evaluation of
 source arguments. Effectful evaluation cannot be moved by these results. The
 native allocation/ownership and C correspondence remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

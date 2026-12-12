@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationRealization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.TypedPublicationRealization
 
 /-!
 # Typed readouts, repeated refinement and solution coverage
@@ -8,6 +10,9 @@ under explicit substitution. These are different observations. The coverage
 theorem keeps each observer's context, including the empty context; symbolic
 solvability is not substituted for closed realization.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

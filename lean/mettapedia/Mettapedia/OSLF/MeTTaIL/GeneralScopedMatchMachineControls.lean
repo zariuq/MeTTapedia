@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCertified
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCertified
 
 /-!
 # Structural suspension and occurrence controls
@@ -8,6 +10,9 @@ two actual residual choices with identical final assignments. Ordered vectors
 and unequal binder arities provide rejection controls.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineControls
@@ -15,16 +20,16 @@ namespace Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineControls
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open GeneralScopedMatchMachine
 
-private def schema : Pattern := .collection .hashBag [.bvar 0, .bvar 0] none
+def schema : Pattern := .collection .hashBag [.bvar 0, .bvar 0] none
 
-private def rule : RewriteRule where
+def rule : RewriteRule where
   name := "BagChoiceControl"
   typeContext := []
   premises := []
   left := schema
   right := schema
 
-private def request : Request where
+def request : Request where
   rule := rule
   spec := { dependencies := [] }
   ambient := 1
@@ -35,9 +40,9 @@ private def request : Request where
   schema := schema
   target := schema
 
-private def first : Answer :=
+def first : Answer :=
   { assignment := [], trace := [{ path := [0], selected := 0 }, { path := [1], selected := 0 }] }
-private def second : Answer :=
+def second : Answer :=
   { assignment := [], trace := [{ path := [0], selected := 1 }, { path := [1], selected := 0 }] }
 
 /-- Three ticks expose a pending first tree and a separate next-choice cursor.
@@ -66,13 +71,13 @@ theorem actual_duplicate_derivations : first.Valid request ∧ second.Valid requ
   · exact answers_sound reached (by rw [outputs]; exact List.mem_cons_self)
   · exact answers_sound reached (by rw [outputs]; exact List.mem_cons_of_mem _ List.mem_cons_self)
 
-private def vectorMismatch : Request :=
+def vectorMismatch : Request :=
   { request with
     ambient := 2
     schema := .collection .vec [.bvar 0, .bvar 1] none
     target := .collection .vec [.bvar 1, .bvar 0] none }
 
-private def arityMismatch : Request :=
+def arityMismatch : Request :=
   { request with schema := .multiLambda 2 [] (.bvar 0), target := .multiLambda 1 [] (.bvar 0) }
 
 theorem ordered_and_arity_rejections :

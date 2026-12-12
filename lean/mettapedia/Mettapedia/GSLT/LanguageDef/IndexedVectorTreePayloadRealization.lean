@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedPositiveVectorPayloadLowering
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFieldGuards
-import Mettapedia.Logic.HOL.ConstructorPredicateRepresentationSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedPositiveVectorPayloadLowering
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFieldGuards
+public import Mettapedia.Logic.HOL.ConstructorPredicateRepresentationSemantics
 
 /-!
 # Model-relative represented payloads for the parsed Vector inventory
@@ -11,6 +13,9 @@ field program. Primitive image recognition follows from the program's direct
 image predicate. Natural data retain the complete natural-number carrier;
 the numeric guard must therefore recognize every represented natural.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

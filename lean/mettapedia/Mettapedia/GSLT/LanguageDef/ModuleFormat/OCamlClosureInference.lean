@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlLiteralInference
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlLiteralInference
 
 /-! Closure construction infers the environment capture beneath the
 authored closure constructor, with its exact source occurrence address.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768

@@ -1,8 +1,10 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiMomentProblem
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSequenceKernel
-import Mathlib.Probability.Kernel.IonescuTulcea.Traj
-import Mathlib.Probability.Kernel.WithDensity
-import Mathlib.Probability.Kernel.Composition.ParallelComp
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiMomentProblem
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSequenceKernel
+public import Mathlib.Probability.Kernel.IonescuTulcea.Traj
+public import Mathlib.Probability.Kernel.WithDensity
+public import Mathlib.Probability.Kernel.Composition.ParallelComp
 
 /-!
 # Borel Sequence Kernel of a Markov Parameter
@@ -18,6 +20,8 @@ from compactness of `MarkovParam`, then bridge back at the theorem layer.
 The construction carries the parameter through a paired trajectory
 `ℕ → (MarkovParam k × Fin k)` and then projects to the state sequence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

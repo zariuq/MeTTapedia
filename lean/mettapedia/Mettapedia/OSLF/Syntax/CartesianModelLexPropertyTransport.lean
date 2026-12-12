@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.CartesianModelLexInternalGeneration
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianModelLexInternalGeneration
 
 /-!
 # Transporting target properties through generated finite presentations
@@ -9,6 +11,8 @@ contexts and is closed under the elementary finite limits. This is the
 induction needed to recognize representable values in a presheaf extension;
 it does not itself construct that extension.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

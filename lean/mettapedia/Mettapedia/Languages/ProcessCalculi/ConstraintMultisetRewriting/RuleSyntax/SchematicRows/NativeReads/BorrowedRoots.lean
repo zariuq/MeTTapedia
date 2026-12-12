@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ResourceOwnership
-import Mettapedia.GSLT.LanguageDef.ForeignCapabilityLightcone
+module
+
+public import Mettapedia.Machines.ResourceOwnership
+public import Mettapedia.GSLT.LanguageDef.ForeignCapabilityLightcone
 
 /-!
 # Existing authority occurrences retain the borrowed resource graph
@@ -10,6 +12,8 @@ from payload equality. Collection may remove unreachable storage while
 preserving all cells and paths reachable from an authorized handle.
 The native root tracer and allocator remain implementation obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

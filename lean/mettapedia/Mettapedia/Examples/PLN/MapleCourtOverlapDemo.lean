@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Evidence.BinEvNat
+module
+
+public import Mettapedia.PLN.Evidence.BinEvNat
 
 /-!
 # Maple Court Overlap Demo: Shared Hallway Vent
@@ -15,6 +17,8 @@ Maple Court box: "Two apartments share a hallway humidity vent."
 
 All declarations are closed.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Examples.PLN.MapleCourtOverlapDemo
 

@@ -1,0 +1,7 @@
+(prove TrueI () True (intro (p h) h))
+(prove andI ((A prop) (B prop)) (=> A B (and A B)) (intro (a b) (pair a b)))
+(prove andEL ((A prop) (B prop)) (=> (and A B) A) (intro (h) (fst h)))
+(prove andER ((A prop) (B prop)) (=> (and A B) B) (intro (h) (snd h)))
+(prove orIL ((A prop) (B prop)) (=> A (or A B)) (intro (h) (inl h)))
+(prove orIR ((A prop) (B prop)) (=> B (or A B)) (intro (h) (inr h)))
+(prove FalseE () (=> False (all ((p prop)) p)) (intro (h) h))

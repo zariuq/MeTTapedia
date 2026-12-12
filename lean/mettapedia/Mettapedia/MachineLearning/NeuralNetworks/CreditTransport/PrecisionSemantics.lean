@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.BeliefState
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.MatrixBelief
-import Mettapedia.PLN.Bridges.PredictiveCoding.EvidenceRegisterBridge
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.BeliefState
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.MatrixBelief
+public import Mettapedia.PLN.Bridges.PredictiveCoding.EvidenceRegisterBridge
 
 /-!
 # Statistical and penalty precision
@@ -13,6 +15,9 @@ penalties, signed errors, dual adjoints, natural parameters, and nonnegative
 evidence counts from being exchanged merely because all can occur in a local
 message.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

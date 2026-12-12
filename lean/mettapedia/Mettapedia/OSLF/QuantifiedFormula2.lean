@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Formula
-import Mettapedia.OSLF.Framework.EvidenceSemantics
+module
+
+public import Mettapedia.OSLF.Formula
+public import Mettapedia.OSLF.Framework.EvidenceSemantics
 
 /-!
 # Quantified OSLF Formula v2: Argument-Aware Atom Semantics
@@ -41,6 +43,9 @@ of wrapping the atom name in `⊛var`.
 
 Bridge theorems to PLN/weakness live in a separate file.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.QuantifiedFormula2
 

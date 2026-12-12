@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.Semantics.GoedelDummett
-import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCountermodel
-import Mettapedia.Logic.HOL.Semantics.ForkedFrameCountermodel
-import Mettapedia.Logic.HOL.ClassicalExcludedMiddle
+module
+
+public import Mettapedia.Logic.HOL.Semantics.GoedelDummett
+public import Mettapedia.Logic.HOL.Semantics.KripkeHenkinCountermodel
+public import Mettapedia.Logic.HOL.Semantics.ForkedFrameCountermodel
+public import Mettapedia.Logic.HOL.ClassicalExcludedMiddle
 
 /-!
 # Gödel-Dummett countermodel for excluded middle
@@ -14,6 +16,8 @@ admissible default values.  Linear Kripke-Henkin general models validate the
 prelinearity schema, so any LC derivation is sound in this model; excluded
 middle for `p` is still refuted at the root.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL
 

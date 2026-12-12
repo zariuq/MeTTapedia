@@ -1,4 +1,69 @@
-import Mettapedia.Languages.Metamath.MM2SourceDVNameValidation
+module
+
+public import Mettapedia.Languages.Metamath.MM2SourceDVNameValidation
+import all Mettapedia.Languages.Metamath.MM2SourceDVNameValidation
+import all Mettapedia.Languages.Metamath.MM2SourceDVPairCommit
+import all Mettapedia.Languages.Metamath.MM2SourceScopeExecution
+import all Mettapedia.Languages.Metamath.MM2SourceObjectLookup
+import all Mettapedia.Languages.Metamath.MM2SourceDVOccurrenceLookup
+import all Mettapedia.GSLT.Core.FiniteOccurrenceLookup
+import all Mettapedia.Languages.Metamath.MM2OrderedEventVerifier
+import all Mettapedia.Languages.Metamath.MM2SourceActionPlan
+import all Mettapedia.Languages.Metamath.MM2DataEncoding
+import all Mettapedia.Languages.Metamath.MM2SourceEventTransformation
+import all Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
+import all Mettapedia.GSLT.LanguageDef.InferenceLanguageWireFormat
+import all Mettapedia.Languages.ProcessCalculi.MORK.MM2Surface
+import all Mettapedia.Languages.Metamath.MM2NormalLabelInventory
+import all Mettapedia.Languages.Metamath.SourceGSLTRawSourceComposition
+import all Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Mettapedia.OSLF.MeTTaIL.DerivedContexts
+import all Mettapedia.GSLT.Core.ClosureCriteria
+import all Mettapedia.Languages.ProcessCalculi.MORK.GSLTSemantics
+import all Mettapedia.GSLT.LanguageDef.CertificateGSLTWireFormat
+import all Mettapedia.Languages.Metamath.SourceGSLTIncludeDAG
+import all Mettapedia.Languages.Metamath.SourceGSLTStatementPlan
+import all Mettapedia.Languages.Metamath.InferenceProjectionInvariants
+import all Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical
+import all Mettapedia.Languages.ProcessCalculi.MORK.MeTTaILBridge
+import all Mettapedia.OSLF.MeTTaIL.Engine
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.GSLT.Core.Composition
+import all Mettapedia.Languages.ProcessCalculi.MORK.WorkQueueExec
+import all Mettapedia.Languages.ProcessCalculi.MORK.Conformance
+import all Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+import all Mettapedia.GSLT.Parsing.ClassAwareParserPackCorrespondence
+import all Mettapedia.GSLT.Parsing.LanguageDefSyntaxCorrespondence
+import all Mettapedia.GSLT.Parsing.PresentationExprSemantics
+import all Mettapedia.Languages.Metamath.InferenceOneShotByteLog
+import all Mettapedia.GSLT.Parsing.SeparatorPlanCorrespondence
+import all Mettapedia.OSLF.MeTTaIL.Match
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+import all Mettapedia.OSLF.MeTTaIL.Substitution
+import all Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+import all Mettapedia.Util.LinearHash
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.Tools.ConstructorMatcher
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Mathlib.Data.Finset.Defs
+@[expose] public section
 
 /-!
 # Exact `$d` pair-plan validation in ordinary MM2
@@ -93,342 +158,342 @@ def dvPairValidationControlAtom (owner : Atom)
 
 /-! ## Nested ordered scan -/
 
-private def location (priority name : String) : Atom :=
+protected def location (priority name : String) : Atom :=
   .expression [.symbol priority, .symbol name]
 
-private def startLocation :=
-  location "02" "mm-source-dv-pair-validation-start"
-private def boundaryMoreLocation :=
-  location "03" "mm-source-dv-pair-validation-boundary-more"
-private def boundaryLastLocation :=
-  location "03" "mm-source-dv-pair-validation-boundary-last"
-private def duplicateLocation :=
-  location "03" "mm-source-dv-pair-validation-duplicate-name"
-private def directLocation :=
-  location "04" "mm-source-dv-pair-validation-direct"
-private def reverseLocation :=
-  location "04" "mm-source-dv-pair-validation-reverse"
-private def reloadLocation :=
-  location "36" "mm-source-dv-pair-validation-reload"
+protected def startLocation :=
+  MM2SourceDVPairValidation.location "02" "mm-source-dv-pair-validation-start"
+protected def boundaryMoreLocation :=
+  MM2SourceDVPairValidation.location "03" "mm-source-dv-pair-validation-boundary-more"
+protected def boundaryLastLocation :=
+  MM2SourceDVPairValidation.location "03" "mm-source-dv-pair-validation-boundary-last"
+protected def duplicateLocation :=
+  MM2SourceDVPairValidation.location "03" "mm-source-dv-pair-validation-duplicate-name"
+protected def directLocation :=
+  MM2SourceDVPairValidation.location "04" "mm-source-dv-pair-validation-direct"
+protected def reverseLocation :=
+  MM2SourceDVPairValidation.location "04" "mm-source-dv-pair-validation-reverse"
+protected def reloadLocation :=
+  MM2SourceDVPairValidation.location "36" "mm-source-dv-pair-validation-reload"
 
-private def nilTemplate : Atom := .expression [.symbol "mm-nil"]
+protected def nilTemplate : Atom := .expression [.symbol "mm-nil"]
 
-private def locatedNameTemplate (stem : String) : Atom :=
+protected def locatedNameTemplate (stem : String) : Atom :=
   .expression
     [.symbol "mm-source-name", .var (stem ++ "-span"),
       .var (stem ++ "-name")]
 
-private def firstNameTemplate : Atom := locatedNameTemplate "first"
-private def secondNameTemplate : Atom := locatedNameTemplate "second"
-private def currentNameTemplate : Atom := locatedNameTemplate "current"
-private def duplicateCurrentNameTemplate : Atom :=
+protected def firstNameTemplate : Atom := MM2SourceDVPairValidation.locatedNameTemplate "first"
+protected def secondNameTemplate : Atom := MM2SourceDVPairValidation.locatedNameTemplate "second"
+protected def currentNameTemplate : Atom := MM2SourceDVPairValidation.locatedNameTemplate "current"
+protected def duplicateCurrentNameTemplate : Atom :=
   .expression
     [.symbol "mm-source-name", .var "current-span", .var "earlier-name"]
-private def earlierNameTemplate : Atom := locatedNameTemplate "earlier"
-private def nextNameTemplate : Atom := locatedNameTemplate "next"
+protected def earlierNameTemplate : Atom := MM2SourceDVPairValidation.locatedNameTemplate "earlier"
+protected def nextNameTemplate : Atom := MM2SourceDVPairValidation.locatedNameTemplate "next"
 
-private def currentOuterTailTemplate : Atom :=
+protected def currentOuterTailTemplate : Atom :=
   .var "current-outer-tail"
 
-private def fullAfterSecondTemplate : Atom :=
+protected def fullAfterSecondTemplate : Atom :=
   .var "full-after-second-names"
 
-private def nonemptyOuterTailTemplate : Atom :=
+protected def nonemptyOuterTailTemplate : Atom :=
   .expression
-    [.symbol "mm-cons", nextNameTemplate, .var "after-next-names"]
+    [.symbol "mm-cons", MM2SourceDVPairValidation.nextNameTemplate, .var "after-next-names"]
 
-private def outerTemplate (tail : Atom) : Atom :=
-  .expression [.symbol "mm-cons", currentNameTemplate, tail]
+protected def outerTemplate (tail : Atom) : Atom :=
+  .expression [.symbol "mm-cons", MM2SourceDVPairValidation.currentNameTemplate, tail]
 
-private def innerEarlierTemplate : Atom :=
+protected def innerEarlierTemplate : Atom :=
   .expression
-    [.symbol "mm-cons", earlierNameTemplate, .var "inner-tail"]
+    [.symbol "mm-cons", MM2SourceDVPairValidation.earlierNameTemplate, .var "inner-tail"]
 
-private def innerAtCurrentTemplate (tail : Atom) : Atom :=
-  .expression [.symbol "mm-cons", currentNameTemplate, tail]
+protected def innerAtCurrentTemplate (tail : Atom) : Atom :=
+  .expression [.symbol "mm-cons", MM2SourceDVPairValidation.currentNameTemplate, tail]
 
-private def fullNamesTemplate : Atom :=
+protected def fullNamesTemplate : Atom :=
   .expression
-    [.symbol "mm-cons", firstNameTemplate,
+    [.symbol "mm-cons", MM2SourceDVPairValidation.firstNameTemplate,
       .expression
-        [.symbol "mm-cons", secondNameTemplate,
-          fullAfterSecondTemplate]]
+        [.symbol "mm-cons", MM2SourceDVPairValidation.secondNameTemplate,
+          MM2SourceDVPairValidation.fullAfterSecondTemplate]]
 
-private def statementTemplate : Atom :=
+protected def statementTemplate : Atom :=
   .expression
-    [.symbol "mm-source-dv", .var "declaration-site", fullNamesTemplate,
+    [.symbol "mm-source-dv", .var "declaration-site", MM2SourceDVPairValidation.fullNamesTemplate,
       .var "declaration-terminator"]
 
-private def currentStatementTemplate : Atom :=
+protected def currentStatementTemplate : Atom :=
   .expression
     [.symbol "mm-source-current", .var "source",
       .var "statement-position", .var "next-statement-position",
-      statementTemplate, .var "dispatch-input", .var "dispatch-output"]
+      MM2SourceDVPairValidation.statementTemplate, .var "dispatch-input", .var "dispatch-output"]
 
-private def planOwnerTemplate : Atom :=
+protected def planOwnerTemplate : Atom :=
   .expression
     [.symbol "mm-source-dv-pair-plan-owner", .var "source",
       .var "statement-position"]
 
-private def planHeaderTemplate : Atom :=
+protected def planHeaderTemplate : Atom :=
   .expression
     [.symbol "mm-source-dv-pair-plan-header", .var "source",
-      .var "statement-position", statementTemplate, .var "plan-count"]
+      .var "statement-position", MM2SourceDVPairValidation.statementTemplate, .var "plan-count"]
 
-private def requestTemplate : Atom :=
+protected def requestTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-pair-validation-request",
       .var "source", .var "statement-position"]
 
-private def namesCompleteTemplate : Atom :=
+protected def namesCompleteTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-name-validation-complete",
       .var "source", .var "statement-position"]
 
-private def validationControlTemplate (outer inner pairCursor : Atom) : Atom :=
+protected def validationControlTemplate (outer inner pairCursor : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-pair-validation", .var "source",
-      .var "statement-position", .var "plan-count", fullNamesTemplate,
+      .var "statement-position", .var "plan-count", MM2SourceDVPairValidation.fullNamesTemplate,
       outer, inner, pairCursor]
 
-private def initialOuterTemplate : Atom :=
+protected def initialOuterTemplate : Atom :=
   .expression
-    [.symbol "mm-cons", secondNameTemplate, fullAfterSecondTemplate]
+    [.symbol "mm-cons", MM2SourceDVPairValidation.secondNameTemplate, MM2SourceDVPairValidation.fullAfterSecondTemplate]
 
-private def initialControlTemplate : Atom :=
-  validationControlTemplate initialOuterTemplate fullNamesTemplate
+protected def initialControlTemplate : Atom :=
+  MM2SourceDVPairValidation.validationControlTemplate MM2SourceDVPairValidation.initialOuterTemplate MM2SourceDVPairValidation.fullNamesTemplate
     (natAtom 0)
 
-private def currentPairControlTemplate : Atom :=
-  validationControlTemplate
-    (outerTemplate currentOuterTailTemplate) innerEarlierTemplate
+protected def currentPairControlTemplate : Atom :=
+  MM2SourceDVPairValidation.validationControlTemplate
+    (MM2SourceDVPairValidation.outerTemplate MM2SourceDVPairValidation.currentOuterTailTemplate) MM2SourceDVPairValidation.innerEarlierTemplate
     (.var "pair-position")
 
-private def duplicatePairControlTemplate : Atom :=
-  validationControlTemplate
+protected def duplicatePairControlTemplate : Atom :=
+  MM2SourceDVPairValidation.validationControlTemplate
     (.expression
-      [.symbol "mm-cons", duplicateCurrentNameTemplate,
-        currentOuterTailTemplate])
-    innerEarlierTemplate (.var "pair-position")
+      [.symbol "mm-cons", MM2SourceDVPairValidation.duplicateCurrentNameTemplate,
+        MM2SourceDVPairValidation.currentOuterTailTemplate])
+    MM2SourceDVPairValidation.innerEarlierTemplate (.var "pair-position")
 
-private def nextPairControlTemplate : Atom :=
-  validationControlTemplate
-    (outerTemplate currentOuterTailTemplate) (.var "inner-tail")
+protected def nextPairControlTemplate : Atom :=
+  MM2SourceDVPairValidation.validationControlTemplate
+    (MM2SourceDVPairValidation.outerTemplate MM2SourceDVPairValidation.currentOuterTailTemplate) (.var "inner-tail")
     (.var "next-pair-position")
 
-private def boundaryMoreControlTemplate : Atom :=
-  validationControlTemplate
-    (outerTemplate nonemptyOuterTailTemplate)
-    (innerAtCurrentTemplate nonemptyOuterTailTemplate)
+protected def boundaryMoreControlTemplate : Atom :=
+  MM2SourceDVPairValidation.validationControlTemplate
+    (MM2SourceDVPairValidation.outerTemplate MM2SourceDVPairValidation.nonemptyOuterTailTemplate)
+    (MM2SourceDVPairValidation.innerAtCurrentTemplate MM2SourceDVPairValidation.nonemptyOuterTailTemplate)
     (.var "pair-position")
 
-private def boundaryMoreNextControlTemplate : Atom :=
-  validationControlTemplate nonemptyOuterTailTemplate fullNamesTemplate
+protected def boundaryMoreNextControlTemplate : Atom :=
+  MM2SourceDVPairValidation.validationControlTemplate MM2SourceDVPairValidation.nonemptyOuterTailTemplate MM2SourceDVPairValidation.fullNamesTemplate
     (.var "pair-position")
 
-private def boundaryLastControlTemplate : Atom :=
-  validationControlTemplate (outerTemplate nilTemplate)
-    (innerAtCurrentTemplate nilTemplate) (.var "plan-count")
+protected def boundaryLastControlTemplate : Atom :=
+  MM2SourceDVPairValidation.validationControlTemplate (MM2SourceDVPairValidation.outerTemplate MM2SourceDVPairValidation.nilTemplate)
+    (MM2SourceDVPairValidation.innerAtCurrentTemplate MM2SourceDVPairValidation.nilTemplate) (.var "plan-count")
 
-private def planFrontierTemplate : Atom :=
+protected def planFrontierTemplate : Atom :=
   .expression
-    [.symbol "mm-source-dv-pair-plan-frontier", planOwnerTemplate,
+    [.symbol "mm-source-dv-pair-plan-frontier", MM2SourceDVPairValidation.planOwnerTemplate,
       .var "plan-count"]
 
-private def pairDirectTemplate : Atom :=
+protected def pairDirectTemplate : Atom :=
   .expression
     [.symbol "mm-pair", .var "earlier-name", .var "current-name"]
 
-private def pairReverseTemplate : Atom :=
+protected def pairReverseTemplate : Atom :=
   .expression
     [.symbol "mm-pair", .var "current-name", .var "earlier-name"]
 
-private def pairDuplicateTemplate : Atom :=
+protected def pairDuplicateTemplate : Atom :=
   .expression
     [.symbol "mm-pair", .var "earlier-name", .var "earlier-name"]
 
-private def pairPlanLinkTemplate (pair : Atom) : Atom :=
+protected def pairPlanLinkTemplate (pair : Atom) : Atom :=
   .expression
-    [.symbol "mm-linked-row", planOwnerTemplate,
+    [.symbol "mm-linked-row", MM2SourceDVPairValidation.planOwnerTemplate,
       .symbol "source-dv-pair-plan", .var "pair-position",
       .var "next-pair-position", pair]
 
-private def pairWitnessLinkTemplate (pair : Atom) : Atom :=
+protected def pairWitnessLinkTemplate (pair : Atom) : Atom :=
   .expression
-    [.symbol "mm-linked-row", planOwnerTemplate,
+    [.symbol "mm-linked-row", MM2SourceDVPairValidation.planOwnerTemplate,
       .symbol "source-dv-pair-witness", .var "pair-position",
       .var "next-pair-position",
       .expression
         [.symbol "mm-source-dv-pair-witness", .var "earlier-name",
           .var "current-name", pair]]
 
-private def duplicateWitnessLinkTemplate : Atom :=
+protected def duplicateWitnessLinkTemplate : Atom :=
   .expression
-    [.symbol "mm-linked-row", planOwnerTemplate,
+    [.symbol "mm-linked-row", MM2SourceDVPairValidation.planOwnerTemplate,
       .symbol "source-dv-pair-witness", .var "pair-position",
       .var "next-pair-position",
       .expression
         [.symbol "mm-source-dv-pair-witness", .var "earlier-name",
-          .var "earlier-name", pairDuplicateTemplate]]
+          .var "earlier-name", MM2SourceDVPairValidation.pairDuplicateTemplate]]
 
-private def validatedEarlierTemplate : Atom :=
+protected def validatedEarlierTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-name-validated", .var "source",
-      .var "statement-position", earlierNameTemplate]
+      .var "statement-position", MM2SourceDVPairValidation.earlierNameTemplate]
 
-private def validatedCurrentTemplate : Atom :=
+protected def validatedCurrentTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-name-validated", .var "source",
-      .var "statement-position", currentNameTemplate]
+      .var "statement-position", MM2SourceDVPairValidation.currentNameTemplate]
 
-private def derivedPairTemplate (pair : Atom) : Atom :=
+protected def derivedPairTemplate (pair : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-pair-derived", .var "source",
       .var "statement-position", .var "pair-position", pair]
 
-private def validatedPairTemplate (pair left right : Atom) : Atom :=
+protected def validatedPairTemplate (pair left right : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-pair-validated", .var "source",
       .var "statement-position", .var "pair-position", pair, left, right]
 
-private def completeTemplate : Atom :=
+protected def completeTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-pair-validation-complete",
       .var "source", .var "statement-position", .var "plan-count"]
 
-private def duplicateFaultTemplate : Atom :=
+protected def duplicateFaultTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-pair-validation-fault",
       .var "source", .var "statement-position", .var "pair-position",
       .symbol "duplicate-name"]
 
-private def reloadTriggerTemplate : Atom :=
+protected def reloadTriggerTemplate : Atom :=
   .expression
     [.symbol "mm-reload-source-dv-pair-validation", .var "source"]
 
 def dvPairValidationReloadTriggerAtom (owner : Atom) : Atom :=
   .expression [.symbol "mm-reload-source-dv-pair-validation", owner]
 
-private def selfTemplate (loc : Atom) (stem : String) : Atom :=
+protected def selfTemplate (loc : Atom) (stem : String) : Atom :=
   .expression
     [.symbol "exec", loc, .var (stem ++ "-input"),
       .var (stem ++ "-output")]
 
-private def sinkAtom : Sink → Atom
+protected def sinkAtom : Sink → Atom
   | .add atom => .expression [.symbol "+", atom]
   | .remove atom => .expression [.symbol "-", atom]
   | .head count atom => .expression [.symbol "head", natAtom count, atom]
   | .tail count atom => .expression [.symbol "tail", natAtom count, atom]
 
-private def mkRule (loc : Atom) (patterns : List Atom)
+protected def mkRule (loc : Atom) (patterns : List Atom)
     (sinks : List Sink) : Atom :=
   .expression
     [.symbol "exec", loc, .expression (.symbol "," :: patterns),
-      .expression (.symbol "O" :: sinks.map sinkAtom)]
+      .expression (.symbol "O" :: sinks.map MM2SourceDVPairValidation.sinkAtom)]
 
-private def startSelf : Atom :=
-  selfTemplate startLocation "dv-pair-validation-start"
-private def startPatterns : List Atom :=
-  [startSelf, requestTemplate, namesCompleteTemplate,
-    currentStatementTemplate, planHeaderTemplate]
-private def startSinks : List Sink :=
-  [.add startSelf, .remove requestTemplate, .add initialControlTemplate,
-    .add reloadTriggerTemplate]
+protected def startSelf : Atom :=
+  MM2SourceDVPairValidation.selfTemplate MM2SourceDVPairValidation.startLocation "dv-pair-validation-start"
+protected def startPatterns : List Atom :=
+  [MM2SourceDVPairValidation.startSelf, MM2SourceDVPairValidation.requestTemplate, MM2SourceDVPairValidation.namesCompleteTemplate,
+    MM2SourceDVPairValidation.currentStatementTemplate, MM2SourceDVPairValidation.planHeaderTemplate]
+protected def startSinks : List Sink :=
+  [.add MM2SourceDVPairValidation.startSelf, .remove MM2SourceDVPairValidation.requestTemplate, .add MM2SourceDVPairValidation.initialControlTemplate,
+    .add MM2SourceDVPairValidation.reloadTriggerTemplate]
 
 def validationStartRule : Atom :=
-  mkRule startLocation startPatterns startSinks
+  MM2SourceDVPairValidation.mkRule MM2SourceDVPairValidation.startLocation MM2SourceDVPairValidation.startPatterns MM2SourceDVPairValidation.startSinks
 
 def validationStartDirective : SourceExecFact where
   atom := validationStartRule
-  loc := startLocation
+  loc := MM2SourceDVPairValidation.startLocation
   rule :=
     { priority := 2
       name := "mm-source-dv-pair-validation-start"
-      input := .compat (mkPattern startPatterns)
+      input := .compat (mkPattern MM2SourceDVPairValidation.startPatterns)
       guards := []
-      tmpl := mkTemplate startSinks }
+      tmpl := mkTemplate MM2SourceDVPairValidation.startSinks }
 
-private def boundaryMoreSelf : Atom :=
-  selfTemplate boundaryMoreLocation "dv-pair-validation-boundary-more"
-private def boundaryMorePatterns : List Atom :=
-  [boundaryMoreSelf, boundaryMoreControlTemplate]
-private def boundaryMoreSinks : List Sink :=
-  [.add boundaryMoreSelf, .remove boundaryMoreControlTemplate,
-    .add boundaryMoreNextControlTemplate, .add reloadTriggerTemplate]
+protected def boundaryMoreSelf : Atom :=
+  MM2SourceDVPairValidation.selfTemplate MM2SourceDVPairValidation.boundaryMoreLocation "dv-pair-validation-boundary-more"
+protected def boundaryMorePatterns : List Atom :=
+  [MM2SourceDVPairValidation.boundaryMoreSelf, MM2SourceDVPairValidation.boundaryMoreControlTemplate]
+protected def boundaryMoreSinks : List Sink :=
+  [.add MM2SourceDVPairValidation.boundaryMoreSelf, .remove MM2SourceDVPairValidation.boundaryMoreControlTemplate,
+    .add MM2SourceDVPairValidation.boundaryMoreNextControlTemplate, .add MM2SourceDVPairValidation.reloadTriggerTemplate]
 
 def validationBoundaryMoreRule : Atom :=
-  mkRule boundaryMoreLocation boundaryMorePatterns boundaryMoreSinks
+  MM2SourceDVPairValidation.mkRule MM2SourceDVPairValidation.boundaryMoreLocation MM2SourceDVPairValidation.boundaryMorePatterns MM2SourceDVPairValidation.boundaryMoreSinks
 
 def validationBoundaryMoreDirective : SourceExecFact where
   atom := validationBoundaryMoreRule
-  loc := boundaryMoreLocation
+  loc := MM2SourceDVPairValidation.boundaryMoreLocation
   rule :=
     { priority := 3
       name := "mm-source-dv-pair-validation-boundary-more"
-      input := .compat (mkPattern boundaryMorePatterns)
+      input := .compat (mkPattern MM2SourceDVPairValidation.boundaryMorePatterns)
       guards := []
-      tmpl := mkTemplate boundaryMoreSinks }
+      tmpl := mkTemplate MM2SourceDVPairValidation.boundaryMoreSinks }
 
-private def boundaryLastSelf : Atom :=
-  selfTemplate boundaryLastLocation "dv-pair-validation-boundary-last"
-private def boundaryLastPatterns : List Atom :=
-  [boundaryLastSelf, boundaryLastControlTemplate, planFrontierTemplate]
-private def boundaryLastSinks : List Sink :=
-  [.add boundaryLastSelf, .remove boundaryLastControlTemplate,
-    .add completeTemplate]
+protected def boundaryLastSelf : Atom :=
+  MM2SourceDVPairValidation.selfTemplate MM2SourceDVPairValidation.boundaryLastLocation "dv-pair-validation-boundary-last"
+protected def boundaryLastPatterns : List Atom :=
+  [MM2SourceDVPairValidation.boundaryLastSelf, MM2SourceDVPairValidation.boundaryLastControlTemplate, MM2SourceDVPairValidation.planFrontierTemplate]
+protected def boundaryLastSinks : List Sink :=
+  [.add MM2SourceDVPairValidation.boundaryLastSelf, .remove MM2SourceDVPairValidation.boundaryLastControlTemplate,
+    .add MM2SourceDVPairValidation.completeTemplate]
 
 def validationBoundaryLastRule : Atom :=
-  mkRule boundaryLastLocation boundaryLastPatterns boundaryLastSinks
+  MM2SourceDVPairValidation.mkRule MM2SourceDVPairValidation.boundaryLastLocation MM2SourceDVPairValidation.boundaryLastPatterns MM2SourceDVPairValidation.boundaryLastSinks
 
 def validationBoundaryLastDirective : SourceExecFact where
   atom := validationBoundaryLastRule
-  loc := boundaryLastLocation
+  loc := MM2SourceDVPairValidation.boundaryLastLocation
   rule :=
     { priority := 3
       name := "mm-source-dv-pair-validation-boundary-last"
-      input := .compat (mkPattern boundaryLastPatterns)
+      input := .compat (mkPattern MM2SourceDVPairValidation.boundaryLastPatterns)
       guards := []
-      tmpl := mkTemplate boundaryLastSinks }
+      tmpl := mkTemplate MM2SourceDVPairValidation.boundaryLastSinks }
 
-private def duplicateSelf : Atom :=
-  selfTemplate duplicateLocation "dv-pair-validation-duplicate-name"
-private def duplicatePlanLinkTemplate : Atom :=
-  pairPlanLinkTemplate pairDuplicateTemplate
-private def duplicatePatterns : List Atom :=
-  [duplicateSelf, duplicatePairControlTemplate, duplicatePlanLinkTemplate,
-    duplicateWitnessLinkTemplate]
-private def duplicateSinks : List Sink :=
-  [.add duplicateSelf, .remove duplicatePairControlTemplate,
-    .add duplicateFaultTemplate]
+protected def duplicateSelf : Atom :=
+  MM2SourceDVPairValidation.selfTemplate MM2SourceDVPairValidation.duplicateLocation "dv-pair-validation-duplicate-name"
+protected def duplicatePlanLinkTemplate : Atom :=
+  MM2SourceDVPairValidation.pairPlanLinkTemplate MM2SourceDVPairValidation.pairDuplicateTemplate
+protected def duplicatePatterns : List Atom :=
+  [MM2SourceDVPairValidation.duplicateSelf, MM2SourceDVPairValidation.duplicatePairControlTemplate, MM2SourceDVPairValidation.duplicatePlanLinkTemplate,
+    MM2SourceDVPairValidation.duplicateWitnessLinkTemplate]
+protected def duplicateSinks : List Sink :=
+  [.add MM2SourceDVPairValidation.duplicateSelf, .remove MM2SourceDVPairValidation.duplicatePairControlTemplate,
+    .add MM2SourceDVPairValidation.duplicateFaultTemplate]
 
 def validationDuplicateRule : Atom :=
-  mkRule duplicateLocation duplicatePatterns duplicateSinks
+  MM2SourceDVPairValidation.mkRule MM2SourceDVPairValidation.duplicateLocation MM2SourceDVPairValidation.duplicatePatterns MM2SourceDVPairValidation.duplicateSinks
 
 def validationDuplicateDirective : SourceExecFact where
   atom := validationDuplicateRule
-  loc := duplicateLocation
+  loc := MM2SourceDVPairValidation.duplicateLocation
   rule :=
     { priority := 3
       name := "mm-source-dv-pair-validation-duplicate-name"
-      input := .compat (mkPattern duplicatePatterns)
+      input := .compat (mkPattern MM2SourceDVPairValidation.duplicatePatterns)
       guards := []
-      tmpl := mkTemplate duplicateSinks }
+      tmpl := mkTemplate MM2SourceDVPairValidation.duplicateSinks }
 
-private def pairStepRuleFor (loc : Atom) (stem : String)
+protected def pairStepRuleFor (loc : Atom) (stem : String)
     (pair left right : Atom) :
     Atom × SourceExecFact :=
-  let self := selfTemplate loc stem
-  let planLink := pairPlanLinkTemplate pair
-  let witnessLink := pairWitnessLinkTemplate pair
+  let self := MM2SourceDVPairValidation.selfTemplate loc stem
+  let planLink := MM2SourceDVPairValidation.pairPlanLinkTemplate pair
+  let witnessLink := MM2SourceDVPairValidation.pairWitnessLinkTemplate pair
   let patterns :=
-    [self, currentPairControlTemplate, planLink, witnessLink,
-      validatedEarlierTemplate, validatedCurrentTemplate]
+    [self, MM2SourceDVPairValidation.currentPairControlTemplate, planLink, witnessLink,
+      MM2SourceDVPairValidation.validatedEarlierTemplate, MM2SourceDVPairValidation.validatedCurrentTemplate]
   let sinks : List Sink :=
-    [.add self, .remove currentPairControlTemplate,
-      .add nextPairControlTemplate, .add (derivedPairTemplate pair),
-      .add (validatedPairTemplate pair left right),
-      .add reloadTriggerTemplate]
-  let atom := mkRule loc patterns sinks
+    [.add self, .remove MM2SourceDVPairValidation.currentPairControlTemplate,
+      .add MM2SourceDVPairValidation.nextPairControlTemplate, .add (MM2SourceDVPairValidation.derivedPairTemplate pair),
+      .add (MM2SourceDVPairValidation.validatedPairTemplate pair left right),
+      .add MM2SourceDVPairValidation.reloadTriggerTemplate]
+  let atom := MM2SourceDVPairValidation.mkRule loc patterns sinks
   (atom,
     { atom
       loc
@@ -440,24 +505,24 @@ private def pairStepRuleFor (loc : Atom) (stem : String)
           tmpl := mkTemplate sinks } })
 
 def validationDirectRule : Atom :=
-  (pairStepRuleFor directLocation
-    "mm-source-dv-pair-validation-direct" pairDirectTemplate
-    earlierNameTemplate currentNameTemplate).1
+  (MM2SourceDVPairValidation.pairStepRuleFor MM2SourceDVPairValidation.directLocation
+    "mm-source-dv-pair-validation-direct" MM2SourceDVPairValidation.pairDirectTemplate
+    MM2SourceDVPairValidation.earlierNameTemplate MM2SourceDVPairValidation.currentNameTemplate).1
 
 def validationDirectDirective : SourceExecFact :=
-  (pairStepRuleFor directLocation
-    "mm-source-dv-pair-validation-direct" pairDirectTemplate
-    earlierNameTemplate currentNameTemplate).2
+  (MM2SourceDVPairValidation.pairStepRuleFor MM2SourceDVPairValidation.directLocation
+    "mm-source-dv-pair-validation-direct" MM2SourceDVPairValidation.pairDirectTemplate
+    MM2SourceDVPairValidation.earlierNameTemplate MM2SourceDVPairValidation.currentNameTemplate).2
 
 def validationReverseRule : Atom :=
-  (pairStepRuleFor reverseLocation
-    "mm-source-dv-pair-validation-reverse" pairReverseTemplate
-    currentNameTemplate earlierNameTemplate).1
+  (MM2SourceDVPairValidation.pairStepRuleFor MM2SourceDVPairValidation.reverseLocation
+    "mm-source-dv-pair-validation-reverse" MM2SourceDVPairValidation.pairReverseTemplate
+    MM2SourceDVPairValidation.currentNameTemplate MM2SourceDVPairValidation.earlierNameTemplate).1
 
 def validationReverseDirective : SourceExecFact :=
-  (pairStepRuleFor reverseLocation
-    "mm-source-dv-pair-validation-reverse" pairReverseTemplate
-    currentNameTemplate earlierNameTemplate).2
+  (MM2SourceDVPairValidation.pairStepRuleFor MM2SourceDVPairValidation.reverseLocation
+    "mm-source-dv-pair-validation-reverse" MM2SourceDVPairValidation.pairReverseTemplate
+    MM2SourceDVPairValidation.currentNameTemplate MM2SourceDVPairValidation.earlierNameTemplate).2
 
 theorem extract_validationStartRule_exact :
     extractSupportedSourceExecFact validationStartRule =
@@ -504,30 +569,30 @@ def validationRuleRow (rule : Atom) : Atom :=
 def validationStaticRows : List Atom :=
   validationStepRules.map validationRuleRow
 
-private def reloadSelf : Atom :=
-  selfTemplate reloadLocation "dv-pair-validation-reload"
-private def reloadRuleTemplate : Atom :=
+protected def reloadSelf : Atom :=
+  MM2SourceDVPairValidation.selfTemplate MM2SourceDVPairValidation.reloadLocation "dv-pair-validation-reload"
+protected def reloadRuleTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-dv-pair-validation-rule",
       .var "dv-pair-validation-rule"]
-private def reloadPatterns : List Atom :=
-  [reloadSelf, reloadTriggerTemplate, reloadRuleTemplate]
-private def reloadSinks : List Sink :=
-  [.add reloadSelf, .remove reloadTriggerTemplate,
+protected def reloadPatterns : List Atom :=
+  [MM2SourceDVPairValidation.reloadSelf, MM2SourceDVPairValidation.reloadTriggerTemplate, MM2SourceDVPairValidation.reloadRuleTemplate]
+protected def reloadSinks : List Sink :=
+  [.add MM2SourceDVPairValidation.reloadSelf, .remove MM2SourceDVPairValidation.reloadTriggerTemplate,
     .add (.var "dv-pair-validation-rule")]
 
 def validationReloadRule : Atom :=
-  mkRule reloadLocation reloadPatterns reloadSinks
+  MM2SourceDVPairValidation.mkRule MM2SourceDVPairValidation.reloadLocation MM2SourceDVPairValidation.reloadPatterns MM2SourceDVPairValidation.reloadSinks
 
 def validationReloadDirective : SourceExecFact where
   atom := validationReloadRule
-  loc := reloadLocation
+  loc := MM2SourceDVPairValidation.reloadLocation
   rule :=
     { priority := 36
       name := "mm-source-dv-pair-validation-reload"
-      input := .compat (mkPattern reloadPatterns)
+      input := .compat (mkPattern MM2SourceDVPairValidation.reloadPatterns)
       guards := []
-      tmpl := mkTemplate reloadSinks }
+      tmpl := mkTemplate MM2SourceDVPairValidation.reloadSinks }
 
 theorem extract_validationReloadRule_exact :
     extractSupportedSourceExecFact validationReloadRule =
@@ -547,161 +612,161 @@ theorem validationRules_extract_exact :
 
 /-! ## Full three-name trace and mutations -/
 
-private def fixtureOwner : Atom := .symbol "dv-pair-validation-source"
+protected def fixtureOwner : Atom := .symbol "dv-pair-validation-source"
 
-private def fixtureSpan (start stop : Nat) : LocatedByteSpan :=
+protected def fixtureSpan (start stop : Nat) : LocatedByteSpan :=
   { fileId := "dv-validation.mm", start, stop }
 
-private def fixtureName (name : String) (start : Nat) : LocatedName :=
-  { span := fixtureSpan start (start + 1), name }
+protected def fixtureName (name : String) (start : Nat) : LocatedName :=
+  { span := MM2SourceDVPairValidation.fixtureSpan start (start + 1), name }
 
-private def xName : LocatedName := fixtureName "x" 3
-private def yName : LocatedName := fixtureName "y" 5
-private def zName : LocatedName := fixtureName "z" 7
+protected def xName : LocatedName := MM2SourceDVPairValidation.fixtureName "x" 3
+protected def yName : LocatedName := MM2SourceDVPairValidation.fixtureName "y" 5
+protected def zName : LocatedName := MM2SourceDVPairValidation.fixtureName "z" 7
 
-private def fixtureStatement : RawStatement :=
-  .djDecl (fixtureSpan 0 2) [xName, yName, zName] (fixtureSpan 9 11)
+protected def fixtureStatement : RawStatement :=
+  .djDecl (MM2SourceDVPairValidation.fixtureSpan 0 2) [MM2SourceDVPairValidation.xName, MM2SourceDVPairValidation.yName, MM2SourceDVPairValidation.zName] (MM2SourceDVPairValidation.fixtureSpan 9 11)
 
-private def fixturePlan : SourceDVPairPlan :=
+protected def fixturePlan : SourceDVPairPlan :=
   { position := 0
-    statement := fixtureStatement
+    statement := MM2SourceDVPairValidation.fixtureStatement
     pairs := [("x", "y"), ("x", "z"), ("y", "z")] }
 
 private theorem fixturePlan_witnesses_exact :
-    fixturePlan.witnesses =
+    MM2SourceDVPairValidation.fixturePlan.witnesses =
       [sourceDVPairWitness "x" "y", sourceDVPairWitness "x" "z",
         sourceDVPairWitness "y" "z"] := by
-  simp [SourceDVPairPlan.witnesses, fixturePlan, fixtureStatement,
-    sourceDVPairWitnesses, sourceDVPairWitnessesFrom, xName, yName, zName,
-    fixtureName]
+  simp [SourceDVPairPlan.witnesses, MM2SourceDVPairValidation.fixturePlan, MM2SourceDVPairValidation.fixtureStatement,
+    sourceDVPairWitnesses, sourceDVPairWitnessesFrom, MM2SourceDVPairValidation.xName, MM2SourceDVPairValidation.yName, MM2SourceDVPairValidation.zName,
+    MM2SourceDVPairValidation.fixtureName]
 
-private def fixtureRequest : Atom :=
-  dvPairValidationRequestAtom fixtureOwner 0
+protected def fixtureRequest : Atom :=
+  dvPairValidationRequestAtom MM2SourceDVPairValidation.fixtureOwner 0
 
-private def fixtureNameValidationRows : List Atom :=
-  [dvNameValidationCompleteAtom fixtureOwner 0,
-    dvNameValidatedAtom fixtureOwner 0 xName,
-    dvNameValidatedAtom fixtureOwner 0 yName,
-    dvNameValidatedAtom fixtureOwner 0 zName]
+protected def fixtureNameValidationRows : List Atom :=
+  [dvNameValidationCompleteAtom MM2SourceDVPairValidation.fixtureOwner 0,
+    dvNameValidatedAtom MM2SourceDVPairValidation.fixtureOwner 0 MM2SourceDVPairValidation.xName,
+    dvNameValidatedAtom MM2SourceDVPairValidation.fixtureOwner 0 MM2SourceDVPairValidation.yName,
+    dvNameValidatedAtom MM2SourceDVPairValidation.fixtureOwner 0 MM2SourceDVPairValidation.zName]
 
-private def fixtureProgram : List Atom :=
+protected def fixtureProgram : List Atom :=
   validationRules ++ validationStaticRows ++
-    [fixtureRequest,
-      sourceCurrentAtom fixtureOwner 0 1 fixtureStatement] ++
-    fixtureNameValidationRows ++ fixturePlan.rows fixtureOwner ++
-      fixturePlan.witnessRows fixtureOwner
+    [MM2SourceDVPairValidation.fixtureRequest,
+      sourceCurrentAtom MM2SourceDVPairValidation.fixtureOwner 0 1 MM2SourceDVPairValidation.fixtureStatement] ++
+    MM2SourceDVPairValidation.fixtureNameValidationRows ++ MM2SourceDVPairValidation.fixturePlan.rows MM2SourceDVPairValidation.fixtureOwner ++
+      MM2SourceDVPairValidation.fixturePlan.witnessRows MM2SourceDVPairValidation.fixtureOwner
 
 theorem fixtureProgram_validates_all_pairs_in_order :
     let final :=
-      (cReflectiveSourceWorkQueueRunN .leaveInert 48 fixtureProgram).1
-    dvPairDerivedAtom fixtureOwner 0 0 ("x", "y") ∈ final ∧
-      dvPairDerivedAtom fixtureOwner 0 1 ("x", "z") ∈ final ∧
-      dvPairDerivedAtom fixtureOwner 0 2 ("y", "z") ∈ final ∧
-      dvPairValidationCompleteAtom fixtureOwner 0 3 ∈ final ∧
-      fixtureRequest ∉ final := by
+      (cReflectiveSourceWorkQueueRunN .leaveInert 48 MM2SourceDVPairValidation.fixtureProgram).1
+    dvPairDerivedAtom MM2SourceDVPairValidation.fixtureOwner 0 0 ("x", "y") ∈ final ∧
+      dvPairDerivedAtom MM2SourceDVPairValidation.fixtureOwner 0 1 ("x", "z") ∈ final ∧
+      dvPairDerivedAtom MM2SourceDVPairValidation.fixtureOwner 0 2 ("y", "z") ∈ final ∧
+      dvPairValidationCompleteAtom MM2SourceDVPairValidation.fixtureOwner 0 3 ∈ final ∧
+      MM2SourceDVPairValidation.fixtureRequest ∉ final := by
   decide +kernel
 
 theorem fixtureProgram_retains_exact_pair_occurrences :
     let final :=
-      (cReflectiveSourceWorkQueueRunN .leaveInert 48 fixtureProgram).1
-    dvPairValidatedAtom fixtureOwner 0 0 ("x", "y") xName yName ∈ final ∧
-      dvPairValidatedAtom fixtureOwner 0 1 ("x", "z") xName zName ∈ final ∧
-      dvPairValidatedAtom fixtureOwner 0 2 ("y", "z") yName zName ∈ final := by
+      (cReflectiveSourceWorkQueueRunN .leaveInert 48 MM2SourceDVPairValidation.fixtureProgram).1
+    dvPairValidatedAtom MM2SourceDVPairValidation.fixtureOwner 0 0 ("x", "y") MM2SourceDVPairValidation.xName MM2SourceDVPairValidation.yName ∈ final ∧
+      dvPairValidatedAtom MM2SourceDVPairValidation.fixtureOwner 0 1 ("x", "z") MM2SourceDVPairValidation.xName MM2SourceDVPairValidation.zName ∈ final ∧
+      dvPairValidatedAtom MM2SourceDVPairValidation.fixtureOwner 0 2 ("y", "z") MM2SourceDVPairValidation.yName MM2SourceDVPairValidation.zName ∈ final := by
   decide +kernel
 
 def fixtureProgram_has_oslf_native_trace :
-    ReflectiveNativeTypeTrace .leaveInert 48 fixtureProgram
-      (cReflectiveSourceWorkQueueRunN .leaveInert 48 fixtureProgram).1 :=
-  cReflectiveSourceWorkQueueRunN_nativeTypeTrace .leaveInert 48 fixtureProgram
+    ReflectiveNativeTypeTrace .leaveInert 48 MM2SourceDVPairValidation.fixtureProgram
+      (cReflectiveSourceWorkQueueRunN .leaveInert 48 MM2SourceDVPairValidation.fixtureProgram).1 :=
+  cReflectiveSourceWorkQueueRunN_nativeTypeTrace .leaveInert 48 MM2SourceDVPairValidation.fixtureProgram
 
-private def badFirstWitness : SourceDVPairWitness :=
+protected def badFirstWitness : SourceDVPairWitness :=
   { earlier := "x", current := "z", pair := ("x", "y") }
 
-private def badWitnessProgram : List Atom :=
+protected def badWitnessProgram : List Atom :=
   validationRules ++ validationStaticRows ++
-    [fixtureRequest,
-      sourceCurrentAtom fixtureOwner 0 1 fixtureStatement] ++
-    fixtureNameValidationRows ++ fixturePlan.rows fixtureOwner ++
-    (sourceDVPairWitnessLinkAtom fixtureOwner 0 0 badFirstWitness ::
-      (fixturePlan.witnessRows fixtureOwner).drop 1)
+    [MM2SourceDVPairValidation.fixtureRequest,
+      sourceCurrentAtom MM2SourceDVPairValidation.fixtureOwner 0 1 MM2SourceDVPairValidation.fixtureStatement] ++
+    MM2SourceDVPairValidation.fixtureNameValidationRows ++ MM2SourceDVPairValidation.fixturePlan.rows MM2SourceDVPairValidation.fixtureOwner ++
+    (sourceDVPairWitnessLinkAtom MM2SourceDVPairValidation.fixtureOwner 0 0 MM2SourceDVPairValidation.badFirstWitness ::
+      (MM2SourceDVPairValidation.fixturePlan.witnessRows MM2SourceDVPairValidation.fixtureOwner).drop 1)
 
 theorem badWitnessProgram_cannot_complete :
-    dvPairValidationCompleteAtom fixtureOwner 0 3 ∉
-      (cReflectiveSourceWorkQueueRunN .leaveInert 48 badWitnessProgram).1 := by
+    dvPairValidationCompleteAtom MM2SourceDVPairValidation.fixtureOwner 0 3 ∉
+      (cReflectiveSourceWorkQueueRunN .leaveInert 48 MM2SourceDVPairValidation.badWitnessProgram).1 := by
   decide +kernel
 
-private def missingMiddlePairProgram : List Atom :=
+protected def missingMiddlePairProgram : List Atom :=
   validationRules ++ validationStaticRows ++
-    [fixtureRequest,
-      sourceCurrentAtom fixtureOwner 0 1 fixtureStatement] ++
-    fixtureNameValidationRows ++
-    (fixturePlan.rows fixtureOwner).erase
-      (sourceDVPairPlanLinkAtom fixtureOwner 0 1 ("x", "z")) ++
-    fixturePlan.witnessRows fixtureOwner
+    [MM2SourceDVPairValidation.fixtureRequest,
+      sourceCurrentAtom MM2SourceDVPairValidation.fixtureOwner 0 1 MM2SourceDVPairValidation.fixtureStatement] ++
+    MM2SourceDVPairValidation.fixtureNameValidationRows ++
+    (MM2SourceDVPairValidation.fixturePlan.rows MM2SourceDVPairValidation.fixtureOwner).erase
+      (sourceDVPairPlanLinkAtom MM2SourceDVPairValidation.fixtureOwner 0 1 ("x", "z")) ++
+    MM2SourceDVPairValidation.fixturePlan.witnessRows MM2SourceDVPairValidation.fixtureOwner
 
 theorem missingMiddlePairProgram_cannot_complete :
-    dvPairValidationCompleteAtom fixtureOwner 0 3 ∉
+    dvPairValidationCompleteAtom MM2SourceDVPairValidation.fixtureOwner 0 3 ∉
       (cReflectiveSourceWorkQueueRunN .leaveInert 48
-        missingMiddlePairProgram).1 := by
+        MM2SourceDVPairValidation.missingMiddlePairProgram).1 := by
   decide +kernel
 
-private def wrongCountHeader : Atom :=
+protected def wrongCountHeader : Atom :=
   .expression
-    [.symbol "mm-source-dv-pair-plan-header", fixtureOwner, natAtom 0,
-      rawStatementAtom fixtureStatement, natAtom 2]
+    [.symbol "mm-source-dv-pair-plan-header", MM2SourceDVPairValidation.fixtureOwner, natAtom 0,
+      rawStatementAtom MM2SourceDVPairValidation.fixtureStatement, natAtom 2]
 
-private def wrongCountProgram : List Atom :=
+protected def wrongCountProgram : List Atom :=
   validationRules ++ validationStaticRows ++
-    [fixtureRequest,
-      sourceCurrentAtom fixtureOwner 0 1 fixtureStatement,
-      wrongCountHeader] ++ fixtureNameValidationRows ++
-    (fixturePlan.rows fixtureOwner).drop 1 ++
-      fixturePlan.witnessRows fixtureOwner
+    [MM2SourceDVPairValidation.fixtureRequest,
+      sourceCurrentAtom MM2SourceDVPairValidation.fixtureOwner 0 1 MM2SourceDVPairValidation.fixtureStatement,
+      MM2SourceDVPairValidation.wrongCountHeader] ++ MM2SourceDVPairValidation.fixtureNameValidationRows ++
+    (MM2SourceDVPairValidation.fixturePlan.rows MM2SourceDVPairValidation.fixtureOwner).drop 1 ++
+      MM2SourceDVPairValidation.fixturePlan.witnessRows MM2SourceDVPairValidation.fixtureOwner
 
 theorem wrongCountProgram_cannot_complete :
-    dvPairValidationCompleteAtom fixtureOwner 0 2 ∉
-      (cReflectiveSourceWorkQueueRunN .leaveInert 48 wrongCountProgram).1 := by
+    dvPairValidationCompleteAtom MM2SourceDVPairValidation.fixtureOwner 0 2 ∉
+      (cReflectiveSourceWorkQueueRunN .leaveInert 48 MM2SourceDVPairValidation.wrongCountProgram).1 := by
   decide +kernel
 
-private def duplicateFirst : LocatedName := fixtureName "x" 13
-private def duplicateSecond : LocatedName := fixtureName "x" 15
-private def duplicatePair : DVPair := ("x", "x")
-private def duplicateWitness : SourceDVPairWitness :=
-  { earlier := "x", current := "x", pair := duplicatePair }
-private def duplicateControl : Atom :=
-  dvPairValidationControlAtom fixtureOwner 4 1
-    [duplicateFirst, duplicateSecond] [duplicateSecond]
-    [duplicateFirst, duplicateSecond] 0
-private def duplicateCanaryAtoms : List Atom :=
-  [validationDuplicateRule, duplicateControl,
-    sourceDVPairPlanLinkAtom fixtureOwner 4 0 duplicatePair,
-    sourceDVPairWitnessLinkAtom fixtureOwner 4 0 duplicateWitness]
-private def duplicateCanarySpace : Space := duplicateCanaryAtoms.toFinset
-private theorem duplicateCanaryAtoms_nodup : duplicateCanaryAtoms.Nodup := by
+protected def duplicateFirst : LocatedName := MM2SourceDVPairValidation.fixtureName "x" 13
+protected def duplicateSecond : LocatedName := MM2SourceDVPairValidation.fixtureName "x" 15
+protected def duplicatePair : DVPair := ("x", "x")
+protected def duplicateWitness : SourceDVPairWitness :=
+  { earlier := "x", current := "x", pair := MM2SourceDVPairValidation.duplicatePair }
+protected def duplicateControl : Atom :=
+  dvPairValidationControlAtom MM2SourceDVPairValidation.fixtureOwner 4 1
+    [MM2SourceDVPairValidation.duplicateFirst, MM2SourceDVPairValidation.duplicateSecond] [MM2SourceDVPairValidation.duplicateSecond]
+    [MM2SourceDVPairValidation.duplicateFirst, MM2SourceDVPairValidation.duplicateSecond] 0
+protected def duplicateCanaryAtoms : List Atom :=
+  [validationDuplicateRule, MM2SourceDVPairValidation.duplicateControl,
+    sourceDVPairPlanLinkAtom MM2SourceDVPairValidation.fixtureOwner 4 0 MM2SourceDVPairValidation.duplicatePair,
+    sourceDVPairWitnessLinkAtom MM2SourceDVPairValidation.fixtureOwner 4 0 MM2SourceDVPairValidation.duplicateWitness]
+protected def duplicateCanarySpace : Space := MM2SourceDVPairValidation.duplicateCanaryAtoms.toFinset
+private theorem duplicateCanaryAtoms_nodup : MM2SourceDVPairValidation.duplicateCanaryAtoms.Nodup := by
   decide +kernel
 private theorem duplicateCanaryAtoms_supported :
-    cSupportedSourceExecFacts duplicateCanaryAtoms =
+    cSupportedSourceExecFacts MM2SourceDVPairValidation.duplicateCanaryAtoms =
       [validationDuplicateDirective] := by rfl
 private theorem duplicateCanary_fire_agreement :
-    (cFireReflectiveSourceExecFact duplicateCanaryAtoms
+    (cFireReflectiveSourceExecFact MM2SourceDVPairValidation.duplicateCanaryAtoms
         validationDuplicateDirective).toFinset =
-      fireReflectiveSourceExecFact duplicateCanarySpace
+      fireReflectiveSourceExecFact MM2SourceDVPairValidation.duplicateCanarySpace
         validationDuplicateDirective := by
   exact reflectiveSourceFiringAgreement_of_supportAlignment
-    duplicateCanaryAtoms validationDuplicateDirective
+    MM2SourceDVPairValidation.duplicateCanaryAtoms validationDuplicateDirective
     duplicateCanaryAtoms_nodup
     ((all_reflectiveSupportSetSinkB_eq_true_iff
       validationDuplicateDirective.rule.tmpl).1 (by decide +kernel))
     (reflectiveSourceRowSupportAlignment_of_nodup
-      duplicateCanaryAtoms validationDuplicateDirective
+      MM2SourceDVPairValidation.duplicateCanaryAtoms validationDuplicateDirective
       duplicateCanaryAtoms_nodup)
 
 theorem duplicateCanary_emits_fault_not_derived_pair :
-    dvPairValidationFaultAtom fixtureOwner 4 0 "duplicate-name" ∈
-        fireReflectiveSourceExecFact duplicateCanarySpace
+    dvPairValidationFaultAtom MM2SourceDVPairValidation.fixtureOwner 4 0 "duplicate-name" ∈
+        fireReflectiveSourceExecFact MM2SourceDVPairValidation.duplicateCanarySpace
           validationDuplicateDirective ∧
-      dvPairDerivedAtom fixtureOwner 4 0 duplicatePair ∉
-        fireReflectiveSourceExecFact duplicateCanarySpace
+      dvPairDerivedAtom MM2SourceDVPairValidation.fixtureOwner 4 0 MM2SourceDVPairValidation.duplicatePair ∉
+        fireReflectiveSourceExecFact MM2SourceDVPairValidation.duplicateCanarySpace
           validationDuplicateDirective := by
   rw [← duplicateCanary_fire_agreement]
   decide +kernel
@@ -729,3 +794,5 @@ section AxiomAudit
 end AxiomAudit
 
 end Mettapedia.Languages.Metamath.MM2SourceDVPairValidation
+
+end

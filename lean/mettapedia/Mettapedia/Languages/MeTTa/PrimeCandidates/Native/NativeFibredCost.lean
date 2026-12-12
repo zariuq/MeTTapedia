@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionEffectAnalysis
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeInteractionEffectAnalysis
 
 /-!
 # Indexed interaction cost licenses
@@ -24,6 +26,9 @@ mints a parallel license nor manufactures a sequential execution.  The
 negative control uses a contested single purse to show that this boundary is
 substantive.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.NativeFibredCost

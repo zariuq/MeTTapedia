@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.Hypercube.Basic
-import Mettapedia.ProbabilityTheory.FreeProbability.Basic
+module
+
+public import Mettapedia.ProbabilityTheory.Hypercube.Basic
+public import Mettapedia.ProbabilityTheory.FreeProbability.Basic
 
 /-!
 # Independence laws on word algebras
@@ -10,6 +12,8 @@ monochromatic runs. Monotone independence removes runs of the greatest
 remaining colour before evaluating the residual word. Free independence
 sums noncrossing diagrams whose mixed cumulants vanish.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube.IndependentProducts
 
@@ -201,7 +205,7 @@ theorem model_free_mixed_zero [Fintype C] [LinearOrder C]
 
 namespace Controls
 
-private def moment (_ : Fin 2) (words : List Unit) : ℤ :=
+def moment (_ : Fin 2) (words : List Unit) : ℤ :=
   if words.length = 2 then 2 else 1
 
 theorem order_changes_independence :

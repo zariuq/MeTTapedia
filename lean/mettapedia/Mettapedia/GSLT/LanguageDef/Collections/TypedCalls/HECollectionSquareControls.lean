@@ -1,9 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionSquareCapture
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFoldWorldServices
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionSquareCapture
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFoldWorldServices
 
 /-! Controls for the composed square/range child and its actual capture.
 Equal squares retain both occurrences; source typing is not inferred from
 those results, and final Empty is removed only at capture. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

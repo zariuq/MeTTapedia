@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingConversionCompleteness
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingConversionCompleteness
 
 /-!
 # Direct adequacy of MM0 on guarded rewriting's own calculus
@@ -9,8 +11,11 @@ reachability of a proof value through that process's existing step relation.
 
 Both directions are proved against independent MM0 derivability. The reverse
 direction constructs actual runs, retaining hypotheses and all conversion
-premises. Neither statement uses the Kernel2 proof interpreter.
+premises. Neither statement uses the LogicalFramework proof interpreter.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

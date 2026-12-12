@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.NativeSourceCompiledPlan
+module
+
+public import Mettapedia.Languages.Metamath.NativeSourceCompiledPlan
 
 /-!
 # Emit the admitted native-source compiled-plan canary
@@ -8,6 +10,9 @@ validated-presentation compiler to standard output.  Structural admission is
 part of emission: an unsupported or malformed compiler result produces no
 packet and exits with an error.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef.InferenceCompiledPlanLowering
 open Mettapedia.Languages.Metamath.NativeSourceCalculus

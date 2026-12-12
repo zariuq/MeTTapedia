@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCallGraphSafety
-import Mettapedia.Machines.ReadOnlyQueryPartialComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeCallGraphSafety
+public import Mettapedia.Machines.ReadOnlyQueryPartialComposition
 
 /-!
 # World congruence of partially available type plans
@@ -9,6 +11,9 @@ First-local matching derives the safety of its selected substitution. Both
 the returned status and the entire ordered read certificate agree; unavailable
 observations remain unavailable, not a fabricated empty typing list.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

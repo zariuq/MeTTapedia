@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.RegisteredPointedPredicate
-import Mettapedia.Languages.HOLLight.MeTTa.TypeDefinitionFormation
+module
+
+public import Mettapedia.Languages.HOLLight.RegisteredPointedPredicate
+public import Mettapedia.Languages.HOLLight.MeTTa.TypeDefinitionFormation
 
 /-!
 # Registered type definitions from cached pointed witnesses
@@ -12,6 +14,8 @@ law's formation is a premise. Fresh names and predicate closedness remain
 explicit. This construction does not identify a complete datatype compiler or
 a native implementation refinement.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.HOLLight.RegisteredPointedTypeDefinition

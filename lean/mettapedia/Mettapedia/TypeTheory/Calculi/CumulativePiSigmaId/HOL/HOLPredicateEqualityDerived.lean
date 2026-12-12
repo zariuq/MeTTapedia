@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLPredicateEqualityRules
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.HOLPredicateEqualityRules
 
 /-!
 # Constructive native operations for predicate equality
@@ -8,6 +10,9 @@ native lambda terms over the parameterized proof decoder. Their formation and
 computation laws hold for every declared HOL signature with a fresh proof family.
 No extensionality declaration or native identity equation is introduced.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

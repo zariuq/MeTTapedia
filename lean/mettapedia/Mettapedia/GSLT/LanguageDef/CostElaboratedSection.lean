@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostElaborationTransportSound
-import Mathlib.Logic.Function.Conjugate
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostElaborationTransportSound
+public import Mathlib.Logic.Function.Conjugate
 
 /-!
 # Exact sections on proof-relevant Cost syntax
@@ -10,6 +12,9 @@ by transported edges of the authored Cost presentation.  Compact execution is
 a separate agreement law: it may erase distinct semantic fibres to the same
 raw normal form without identifying those fibres upstairs.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

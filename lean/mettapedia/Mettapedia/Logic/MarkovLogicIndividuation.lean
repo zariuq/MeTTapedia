@@ -1,4 +1,6 @@
-import Mettapedia.Logic.MarkovLogicOntologyGrowth
+module
+
+public import Mettapedia.Logic.MarkovLogicOntologyGrowth
 
 /-!
 # Individuated Subsystems of Infinite MLNs
@@ -58,6 +60,9 @@ BECOMES individuated.
   world of views*, 2015.
 - H.-O. Georgii, *Gibbs Measures and Phase Transitions*, 2nd ed., 2011.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicIndividuation
 

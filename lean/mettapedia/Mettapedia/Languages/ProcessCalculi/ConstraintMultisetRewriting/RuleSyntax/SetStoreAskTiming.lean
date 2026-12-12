@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.AskTimingInstances
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreOutcomes
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.AskTimingInstances
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreOutcomes
 
 /-!
 # Selecting complete commits at the declared ask timing
@@ -13,6 +15,8 @@ admissions are incomparable: `StepWeb.AskTimingControls.every_incomparable`,
 Match identities are the existing parameter, including symmetric identities.
 For programs without tells the two constructions coincide.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -122,19 +126,30 @@ theorem uniqueBeforeTellsBy_iff_of_no_tells
 
 /-- The ordered instance is exactly the previously named before-tells reading. -/
 theorem everyBeforeTellsBy_ordered_iff (Q : Set (Rule Tm)) (f : Bag O E P s.frame) :
-    f.AdmitsEveryBeforeTellsBy X s MatchIdentity.ordered (fun key => key.1 ∈ Q) ↔
+    f.AdmitsEveryBeforeTellsBy X s MatchIdentity.ordered (fun key => P.rule key.1 ∈ Q) ↔
       StepWeb.AdmitsEveryBeforeTells X s Q f := by
   unfold AdmitsEveryBeforeTellsBy StepWeb.AdmitsEveryBeforeTells CompleteBeforeTellsBy
     StepWeb.CompleteBeforeTells DistinctBy Distinct Within keysBy
   simp only [MatchIdentity.ordered, firingKey_firing]
   constructor
   · rintro ⟨own, within, distinct, complete⟩
-    exact ⟨own, fun m inside => within m.key (List.mem_map.mpr ⟨m, inside, rfl⟩), distinct, complete⟩
+    refine ⟨own, fun m inside => ?_, distinct, fun g inQ admitted => complete g ?_ admitted⟩
+    · have here : P.rule m.site ∈ Q := within m.key (List.mem_map.mpr ⟨m, inside, rfl⟩)
+      rw [← m.occurrence.2]
+      exact here
+    · show P.rule g.site ∈ Q
+      rw [g.rule_site]
+      exact inQ
   · rintro ⟨own, within, distinct, complete⟩
-    refine ⟨own, ?_, distinct, complete⟩
-    intro key member
-    obtain ⟨m, inside, rfl⟩ := List.mem_map.mp member
-    exact within m inside
+    refine ⟨own, ?_, distinct, fun g inQ admitted => complete g ?_ admitted⟩
+    · intro key member
+      obtain ⟨m, inside, rfl⟩ := List.mem_map.mp member
+      show P.rule m.site ∈ Q
+      rw [m.occurrence.2]
+      exact within m inside
+    · have inQ' : P.rule g.site ∈ Q := inQ
+      rw [g.rule_site] at inQ'
+      exact inQ'
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Bag
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.VibeITP.Presentation.Syntax
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.Syntax
 
 /-!
 # Vibe-ITP presentation: the kernel rule package
@@ -21,6 +23,9 @@ decide when the kernel refuses an operation:
 Axioms, definitions, and allocated symbols are not part of this fixed package;
 the protocol admits them as additional zero-premise rules.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

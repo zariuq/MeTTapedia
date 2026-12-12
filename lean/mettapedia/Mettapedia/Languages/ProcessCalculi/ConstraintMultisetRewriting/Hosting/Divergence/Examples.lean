@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Divergence.Preserved
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.Divergence.Preserved
 
 /-!
 # Divergence and termination: one program for each
@@ -16,6 +18,9 @@ import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Hosting.D
   relates nothing to a configuration without alternatives, so it has no forward law there; another
   relation has both halves at the same query (`OneAnswer.failCorrespondence`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

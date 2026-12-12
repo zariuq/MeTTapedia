@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLTCanaryAdmission
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLTCanaryAdmission
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # State identity for timing-dependent weighted-GSLT updates
@@ -14,6 +16,8 @@ makes the repaired key space infinite.  Finite-dimensional state augmentation
 thus restores Markov sufficiency without by itself restoring the finite-state
 hypothesis required by finite model checking.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.LocalLearning
 namespace WeightedGSLTStateIdentity

@@ -1,11 +1,16 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofCrossWordAdvanceCanary
-import Mettapedia.Languages.Metamath.MM2CompressedProofCrossWordPrefixProbeCanary
-import Mettapedia.Languages.Metamath.MM2CompressedProofCrossWordTerminalCanary
-import Mettapedia.Languages.Metamath.MM2CompressedProofCrossWordResultCanary
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofCrossWordAdvanceCanary
+public import Mettapedia.Languages.Metamath.MM2CompressedProofCrossWordPrefixProbeCanary
+public import Mettapedia.Languages.Metamath.MM2CompressedProofCrossWordTerminalCanary
+public import Mettapedia.Languages.Metamath.MM2CompressedProofCrossWordResultCanary
 
 /-!
 # Cross-word compressed proof control
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

@@ -1,6 +1,12 @@
-import Mettapedia.GSLT.Corpus.HOLRStreamRecords
+module
+
+public import Mettapedia.GSLT.Corpus.HOLRStreamRecords
+public meta import Mettapedia.GSLT.Corpus.HOLRStreamRecords
 
 /-! # The assembled stages of the HOL reader -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
@@ -10,8 +16,10 @@ open Mettapedia.GSLT.LanguageDef.ModuleSource
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.EntryViews
 open EntryStages
 
-private def trailerCalls : List Path := [["trailer","Signature"],["trailer","Format"]]
-private def trailerValue : Value × Nat := module_value_state% (inOrder importsOnly recordsValue trailerCalls).toOption
+protected def trailerCalls : List Path := [["trailer","Signature"],["trailer","Format"]]
+open Mettapedia.GSLT.Corpus.HOLRStream (trailerCalls)
+protected def trailerValue : Value × Nat := module_value_state% (inOrder importsOnly recordsValue trailerCalls).toOption
+open Mettapedia.GSLT.Corpus.HOLRStream (trailerValue)
 private theorem trailerChecked : inOrder importsOnly recordsValue trailerCalls = .ok trailerValue := by
   apply ok_of_toOption
   decide +kernel

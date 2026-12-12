@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.MeTTaFullInstance
+module
+
+public import Mettapedia.OSLF.Framework.MeTTaFullInstance
 
 /-!
 # MeTTa Full Legacy Instance Module
@@ -7,6 +9,9 @@ Legacy-named module wrapper for the historical full-state MeTTa OSLF instance.
 This module intentionally re-exports the existing implementation interface via
 aliases, while preserving backward compatibility with `MeTTaFullInstance`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.MeTTaFullLegacyInstance
 

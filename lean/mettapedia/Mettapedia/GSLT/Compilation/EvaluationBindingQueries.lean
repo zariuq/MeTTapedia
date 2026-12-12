@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingRuns
-import Mettapedia.GSLT.Compilation.EvaluationStrictQueries
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingRuns
+public import Mettapedia.GSLT.Compilation.EvaluationStrictQueries
 
 /-! # Closed public value queries for authored binding evaluators
 
@@ -8,6 +10,9 @@ public compiler results and the exact selected control rows. The caller then
 supplies only closed guest terms. The decision returned by the target
 runner observes eventual source value membership.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingExecution
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)

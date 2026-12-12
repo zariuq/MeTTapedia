@@ -1,6 +1,8 @@
-import Mettapedia.Algebra.TropicalAffineSummary
-import Mathlib.Data.Finset.Option
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Algebra.TropicalAffineSummary
+public import Mathlib.Data.Finset.Option
+public import Mathlib.Tactic
 
 /-!
 # A source-shaped remove/add improvement and its keyed realization
@@ -12,6 +14,8 @@ Its correspondence with the keyed map holds at the completed publication
 boundary, on the encoded functional relation. It does not make the two row
 mutations atomic or erase intermediate observations, failure or occurrence IDs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

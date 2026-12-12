@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFailureAuthorization
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProviderCongruence
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlFailureAuthorization
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseProviderCongruence
 
 /-! Provider epochs reuse the actual prepared rows and binding plans.
 Replacing a finite table does not alter rule ordinals; the new table still
 needs its own typing and source-meaning certificates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

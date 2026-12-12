@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.ModuleMoveQuery
-import Mettapedia.GSLT.Corpus.Pi
-import Mettapedia.GSLT.Corpus.Rho
+module
+
+public import Mettapedia.GSLT.Compilation.ModuleMoveQuery
+public import Mettapedia.GSLT.Corpus.Pi
+public import Mettapedia.GSLT.Corpus.Rho
 
 /-! # Executing the public source modules for ρ and π
 
@@ -10,6 +12,9 @@ destination that the previous query established. Each table may return
 as soon as its answer row appears.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Compilation.DemandProcessReplay
@@ -18,22 +23,22 @@ open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern TypeExpr)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.Corpus
 
-private def procSort : TypeExpr := .base "Proc"
+def procSort : TypeExpr := .base "Proc"
 
-private def rhoZero : Pattern := .apply "PZero" []
-private def rhoName : Pattern := .apply "NQuote" [rhoZero]
-private def rhoReceive (channel : Pattern) : Pattern := .apply "PInput" [channel, .lambda none rhoZero]
-private def rhoSend : Pattern := .apply "POutput" [rhoName, rhoZero]
-private def rhoQuoted : Pattern := .apply "NQuote" [.apply "PDrop" [rhoName]]
-private def bag (parts : List Pattern) : Pattern := .collection .hashBag parts none
-private def piZero : Pattern := .apply "PiNil" []
-private def scope (process : Pattern) : Pattern := .apply "PiNu" [.lambda none process]
+def rhoZero : Pattern := .apply "PZero" []
+def rhoName : Pattern := .apply "NQuote" [rhoZero]
+def rhoReceive (channel : Pattern) : Pattern := .apply "PInput" [channel, .lambda none rhoZero]
+def rhoSend : Pattern := .apply "POutput" [rhoName, rhoZero]
+def rhoQuoted : Pattern := .apply "NQuote" [.apply "PDrop" [rhoName]]
+def bag (parts : List Pattern) : Pattern := .collection .hashBag parts none
+def piZero : Pattern := .apply "PiNil" []
+def scope (process : Pattern) : Pattern := .apply "PiNu" [.lambda none process]
 
-private def piPair (channel datum : Nat) : Pattern :=
+def piPair (channel datum : Nat) : Pattern :=
   scope (scope (bag [.apply "PiInp" [.bvar channel, .lambda none piZero],
     .apply "PiOut" [.bvar channel, .bvar datum]]))
 
-private def replay (program : ModuleProgram.Output procSort) (start : Pattern)
+def replay (program : ModuleProgram.Output procSort) (start : Pattern)
     (queries : List (String × Pattern × Nat)) : IO Bool := do
   let typed := Mettapedia.GSLT.LanguageDef.WellSorted.checkOpenPatternWellSorted program.entry.language.eraseBinderMetadata
     Mettapedia.GSLT.LanguageDef.WellSorted.FreeTypeContext.empty [] procSort

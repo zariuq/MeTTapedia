@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.CestaLocatedExpressions
-import Mettapedia.Languages.C11.ExpressionSourceHistory
+module
+
+public import Mettapedia.Languages.C11.CestaLocatedExpressions
+public import Mettapedia.Languages.C11.ExpressionSourceHistory
 
 /-!
 # Cesta syntax, occurrence packets and source advances
@@ -17,6 +19,9 @@ representation of a resource heap. Codec admission is distinct from a source
 declaration history, world currentness, resource ownership and publication
 authority. The byte parser and native compiled execution remain separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

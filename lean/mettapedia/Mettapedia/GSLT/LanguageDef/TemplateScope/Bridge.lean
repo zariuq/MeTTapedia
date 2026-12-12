@@ -1,6 +1,8 @@
-import Lean.Data.Json
-import Mettapedia.GSLT.LanguageDef.TemplateScope.Surface
-import Mettapedia.GSLT.LanguageDef.TemplateScope.ListsCorpus
+module
+
+public import Lean.Data.Json
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.Surface
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.ListsCorpus
 
 /-!
 # Template scope, part 11: the reference export for the C scope matrix
@@ -39,6 +41,8 @@ lambda applied per element, `unify` has the else branch `(empty)`, and a
 construct's crossing set is a brace set touching it, `(lam z body){$t}`, the
 reader's wrapper `(meta T {$t})`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope.Bridge
 

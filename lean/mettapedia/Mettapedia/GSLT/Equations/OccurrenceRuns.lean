@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Sort
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mathlib.Data.List.Sort
+public import Mathlib.Data.Finset.Basic
 
 /-! # Ordered occurrence runs and selective cursors
 
@@ -9,6 +11,8 @@ are partitioned by a stable key; a particular quotient, or an inner join
 constraint, selects which postings to read. A materialized index and a merge
 cursor are two evaluations of the same read.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

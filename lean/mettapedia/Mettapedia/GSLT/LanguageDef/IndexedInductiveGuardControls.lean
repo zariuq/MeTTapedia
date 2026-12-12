@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLTermControls
-import Mettapedia.Logic.HOL.IndexedConstructorGuardCompilation
-import Mettapedia.Logic.HOL.FixedConstructorPositionPrograms
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLTermControls
+public import Mettapedia.Logic.HOL.IndexedConstructorGuardCompilation
+public import Mettapedia.Logic.HOL.FixedConstructorPositionPrograms
 
 /-!
 # Guards generated from the admitted Vector constructors
@@ -10,6 +12,8 @@ interpretation. The element field is interpreted as Boolean truth. A cons
 payload at length one has result index two, child index one and exactly slot
 zero. Its constructor tag is distinct from nil's; nil has no active slot.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

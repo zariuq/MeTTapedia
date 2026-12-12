@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphPolynomialReadoutPairs
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyComparison
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphPolynomialReadoutPairs
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphFamilyBodyComparison
 
 /-!
 # Natural polynomial readouts with actual material branch bodies
@@ -9,6 +11,9 @@ The independently attached branch family supplies the material collection,
 while its literal receipt decoder keeps the complete native branch type.
 Every comparison matches at all future contexts, not only the current fibre.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

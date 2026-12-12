@@ -1,7 +1,12 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachineControlTyping
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.NeedTyping
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachineControlTyping
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.NeedTyping
 
 /-! # Dependent need-machine control: positive and negative instances -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed.NeedReference
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation

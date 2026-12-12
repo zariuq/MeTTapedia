@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.FirstOrderConnectionTrace
+module
+
+public import Mettapedia.Logic.LP.FirstOrderConnectionTrace
 
 /-!
 # First-order connection semantics: accepted refutations and actual models
@@ -8,6 +10,8 @@ accepted proof is excluded by the semantic theorem, for every unification
 fuel. The positive variable/constant connection is checked by the actual
 unifier and replay rather than an assumed operational derivation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP.FirstOrderConnectionSemanticControls
 

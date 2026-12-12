@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualTransportedActivation
-import Mettapedia.OSLF.Syntax.LambdaContextualRung
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualTransportedActivation
+public import Mettapedia.OSLF.Syntax.LambdaContextualRung
 
 /-!
 # Intrinsic lambda application through contextual transforms
@@ -11,6 +13,8 @@ on the bound argument and the ambient variables; its argument depends only
 on the ambient variables. Its output is contextual application of the first
 declaration to the second, not a call to a source evaluator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

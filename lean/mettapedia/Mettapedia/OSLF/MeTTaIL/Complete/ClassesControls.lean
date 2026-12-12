@@ -1,7 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.Complete.Explore
-import Mettapedia.OSLF.MeTTaIL.Complete.Termination
-import Mettapedia.OSLF.MeTTaIL.Complete.Controls
-import Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderFrontierControls
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Complete.Explore
+public meta import Mettapedia.OSLF.MeTTaIL.Complete.Explore
+public import Mettapedia.OSLF.MeTTaIL.Complete.Termination
+public meta import Mettapedia.OSLF.MeTTaIL.Complete.Termination
+public import Mettapedia.OSLF.MeTTaIL.Complete.Controls
+public meta import Mettapedia.OSLF.MeTTaIL.Complete.Controls
+public import Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderFrontierControls
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralGuardedBinderFrontierControls
 
 /-!
 # Controls: steps modulo equations, and fair exploration
@@ -19,6 +25,9 @@ certifies at every well-sorted source, with or without `permit` (`guarded_eventu
 **Exploration.** In a two-rule language with `A → A` declared before `A → B`, the runner commits
 the first published receipt and stays at `A`; the explorer reaches `B`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -44,7 +53,7 @@ open EquationFrontierBinderProfile GeneralGuardedBinderFrontierControls in
 
 /-! ## A loop declared before a halt -/
 
-private def term : TypeExpr := .base "T"
+def term : TypeExpr := .base "T"
 
 def constant (label : String) : GrammarRule where
   label := label

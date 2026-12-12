@@ -1,9 +1,16 @@
-import Mettapedia.GSLT.Core.AgeProtectedSchedule
-import Mettapedia.GSLT.Core.BranchingTemporal
-import Mettapedia.GSLT.Core.InferenceControl
-import Mathlib.Data.List.Sort
-import Mathlib.Algebra.Order.Interval.Set.Instances
-import Mathlib.Algebra.Order.Ring.Rat
+module
+
+public import Mettapedia.GSLT.Core.AgeProtectedSchedule
+import all Mettapedia.GSLT.Core.AgeProtectedSchedule
+public import Mettapedia.GSLT.Core.BranchingTemporal
+import all Mettapedia.GSLT.Core.BranchingTemporal
+public import Mettapedia.GSLT.Core.InferenceControl
+import all Mettapedia.GSLT.Core.InferenceControl
+public import Mathlib.Data.List.Sort
+public import Mathlib.Algebra.Order.Interval.Set.Instances
+public import Mathlib.Algebra.Order.Ring.Rat
+import all Mathlib.Data.List.Sort
+import all Mathlib.Data.List.Nodup
 
 /-!
 # Best-first selection by accumulated weight
@@ -37,6 +44,9 @@ certificate holds for every scheduler, including stateful controllers and
 portfolios with an age lane. Retained unaccepted results also need a bound.
 Without the step law a strictly better answer can still be pending.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Core.WeightOrderedSelection
 

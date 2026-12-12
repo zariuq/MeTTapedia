@@ -1,9 +1,11 @@
-import Mettapedia.KR.ConceptGeometry.IntensionalInheritance
-import Mettapedia.KR.ConceptGeometry.AbstractInheritance
-import Mettapedia.KR.ConceptOntology.Basic
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.WorldModel.WorldModelAdditive
-import Mettapedia.InformationTheory.MutualInformation
+module
+
+public import Mettapedia.KR.ConceptGeometry.IntensionalInheritance
+public import Mettapedia.KR.ConceptGeometry.AbstractInheritance
+public import Mettapedia.KR.ConceptOntology.Basic
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.WorldModel.WorldModelAdditive
+public import Mettapedia.InformationTheory.MutualInformation
 
 /-!
 # Empirical Intensional Information for Concept-Membership Events
@@ -19,6 +21,8 @@ It deliberately keeps two different objects side by side:
 1. the **pointwise log-ratio score** for the update `P(W | F)` versus `P(W)`
 2. the **Shannon mutual information** of the whole 2×2 joint table
 -/
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptGeometry.IntensionalInheritance
 

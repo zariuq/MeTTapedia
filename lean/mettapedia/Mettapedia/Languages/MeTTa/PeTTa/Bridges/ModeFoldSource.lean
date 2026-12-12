@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarBodyNormalization
-import Mettapedia.Languages.MeTTa.PeTTa.FoldSource
-import Mettapedia.Machines.GroupedModeRegion
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScalarBodyNormalization
+public import Mettapedia.Languages.MeTTa.PeTTa.FoldSource
+public import Mettapedia.Machines.GroupedModeRegion
 
 /-!
 # Uniform extraction of the sorted mode callback
@@ -15,6 +17,9 @@ The whole-fold result uses the captured host driver and the independent
 sorted-run/histogram theorem. It does not install foldl-atom into the older
 general evaluator or admit effects in the enclosing label-publication loop.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

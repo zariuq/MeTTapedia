@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.CellCausalSemantics
-import Mettapedia.PLN.WorldModel.WorldModelOverlap
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Strategies.CellCausalSemantics
+public import Mettapedia.PLN.WorldModel.WorldModelOverlap
 
 /-!
 # Cell-causal explanations to overlap-aware world-model evidence
@@ -11,6 +13,8 @@ occurrences supported by the same fair producer outcome have probability
 `1/2`, while incorrectly treating the explanations as independent gives
 `3/4`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeComparisons.PLN.CellCausalProbability
 

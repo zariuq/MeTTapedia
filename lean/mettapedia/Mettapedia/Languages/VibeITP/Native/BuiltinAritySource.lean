@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsSourceGuestSnapshot
-import Mettapedia.GSLT.LanguageDef.NativeOpsFunctionParameters
-import Mettapedia.GSLT.LanguageDef.NativeOpsSourceSwitchReturns
-import Mettapedia.Languages.VibeITP.Spec.Basic
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSourceGuestSnapshot
+public import Mettapedia.GSLT.LanguageDef.NativeOpsFunctionParameters
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSourceSwitchReturns
+public import Mettapedia.Languages.VibeITP.Spec.Basic
 
 /-!
 # Actual guest dispatch agrees with the independent builtin signature
@@ -12,6 +14,9 @@ kernel constants have their specified arity, and all other slots return zero.
 This is source-body correspondence; generated C and concrete pointer binding
 remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

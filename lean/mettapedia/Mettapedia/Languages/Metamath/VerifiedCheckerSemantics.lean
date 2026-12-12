@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.GroundedSemantics
+module
+
+public import Mettapedia.Languages.Metamath.GroundedSemantics
 
 /-!
 # Verified Metamath checker semantics
@@ -11,6 +13,8 @@ The syntax grammar remains an independent source of parser certificates.
 Their only semantic connection is the typed lowering proved in a separate
 composition module.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

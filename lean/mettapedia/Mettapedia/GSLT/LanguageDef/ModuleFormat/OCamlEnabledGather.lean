@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEnabledReturn
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedRowDependencies
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnGather
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEnabledReturn
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlPreparedRowDependencies
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlReturnGather
 
 /-! The remaining source code list selects the last versus continuing gather
 row. The classifier reads actual matching evidence, preserving argument order.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

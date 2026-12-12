@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeWave
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeUpToDead
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeWave
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeUpToDead
 
 /-!
 # The protocol wave realizes every multi-firing step of the interface up to dead names
@@ -18,6 +20,8 @@ each firing is independent, up to dead names, of every later one. That is still 
   identities, the word's commits commit in every order, and every order ends with the present
   occurrences of the word's final state.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

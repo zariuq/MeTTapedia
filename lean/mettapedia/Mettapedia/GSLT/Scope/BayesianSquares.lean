@@ -1,11 +1,13 @@
-import Mettapedia.Algorithms.FiniteBayesReduction
-import Mettapedia.GSLT.Scope.BayesianDependencyReuse
-import Mettapedia.GSLT.Scope.ConsumerDescent
-import Mettapedia.GSLT.Scope.UpdateSquares
-import Mettapedia.KR.ConceptOntology.AdmissibleRepresentation
-import Mettapedia.Logic.WorldModel.Bayesian
-import Mettapedia.ProbabilityTheory.BayesianInference.ModelRefinement
-import Mettapedia.ProbabilityTheory.BayesianInference.SensoryActiveInterface
+module
+
+public import Mettapedia.Algorithms.FiniteBayesReduction
+public import Mettapedia.GSLT.Scope.BayesianDependencyReuse
+public import Mettapedia.GSLT.Scope.ConsumerDescent
+public import Mettapedia.GSLT.Scope.UpdateSquares
+public import Mettapedia.KR.ConceptOntology.AdmissibleRepresentation
+public import Mettapedia.Logic.WorldModel.Bayesian
+public import Mettapedia.ProbabilityTheory.BayesianInference.ModelRefinement
+public import Mettapedia.ProbabilityTheory.BayesianInference.SensoryActiveInterface
 
 /-!
 # Bayesian instances of scope squares and dependency receipts
@@ -28,6 +30,8 @@ Posterior reuse and rational prior reduction are the existing receipt and
 reduction operations: current dependencies transfer, and a changed likelihood
 or an expanded support refuses the stored result.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Scope.BayesianSquares
 

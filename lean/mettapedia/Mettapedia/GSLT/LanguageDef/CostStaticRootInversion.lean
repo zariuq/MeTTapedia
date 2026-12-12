@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.CostHereditaryAlignment
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostHereditaryAlignment
 
 /-!
 # Static-root inversion for proof-relevant Cost trees
@@ -16,6 +18,9 @@ These statements expose the colour already retained by the tree.  They do
 not rerun the executable planner or promote its enumeration order to
 semantic data.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

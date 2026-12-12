@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveFragmentKept
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDynamicFragmentControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDecisiveFragmentKept
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentDynamicFragmentControls
 
 /-!
 # A pattern store in the fragment, decided at one joint budget
@@ -16,6 +18,9 @@ Over `T : U0, F : (a b : T) → U0`, the crossed pattern `λ x y. F y x ≐ λ x
 Every fact at budget 16 is evaluated by the kernel; every larger budget is covered by the kept-result
 lemmas.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

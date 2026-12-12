@@ -1,6 +1,21 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSoundness
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationOrders
+module
 
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSoundness
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSoundness
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationOrders
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationOrders
+import all Mathlib.Data.List.Sort
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mathlib.Data.Multiset.Defs
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.MoleculeSplit
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationLaws
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationSettle
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Completeness
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationForm
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Soundness
+import all Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Split
 /-!
 # The canonical form with replication is sound
 
@@ -14,6 +29,9 @@ Every term is related to its canonical form with replication by a chain of laws 
   a replication unfolds into its replicated molecules (`replicatedOf_sound`), a bag joins sound blocks, and every
   other term keeps its constructor with sound parts.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -708,21 +726,22 @@ theorem restriction_sound {binder : Option String} {body : Pattern} (bodySound :
     Sound₀ language block (.apply block.restrict [.lambda binder body]) where
   base := by
     intro free bound context sort typed
-    obtain ⟨bodyTyped, typeIs, rfl⟩ := laws.restriction_typed typed
+    obtain ⟨bodyTyped, typeIs⟩ := laws.restriction_typed typed
     simp only [TypeExpr.base.injEq] at typeIs
     subst typeIs
     have members := bodySound.members (context.cons block.name) bodyTyped
     have bodyEquivalent := (bodySound.base (context.cons block.name) bodyTyped).2
     obtain ⟨closedMembers, closed⟩ := close_sound (block := block.toBlock) members
     obtain ⟨-, normalEquivalent⟩ := normal_sound context closedMembers
-    have chain : ProcEquiv language block.toBlock free bound (.apply block.restrict [.lambda none body])
-        (canonR block (.apply block.restrict [.lambda none body])) := by
+    have chain : ProcEquiv language block.toBlock free bound (.apply block.restrict [.lambda binder body])
+        (canonR block (.apply block.restrict [.lambda binder body])) := by
       rw [canonR, canonP_restrict]
-      exact .trans _ _ _ (restrict_fill bodyEquivalent) (.trans _ _ _ closed normalEquivalent)
+      exact .trans _ _ _ (relabel_equivalent (block := block.toBlock) bodyTyped)
+        (.trans _ _ _ (restrict_fill bodyEquivalent) (.trans _ _ _ closed normalEquivalent))
     exact ⟨(SortedEquiv.typed_iff chain).mp typed, chain⟩
   members := by
     intro free bound context typed
-    obtain ⟨bodyTyped, -, rfl⟩ := laws.restriction_typed typed
+    obtain ⟨bodyTyped, -⟩ := laws.restriction_typed typed
     have members := bodySound.members (context.cons block.name) bodyTyped
     obtain ⟨closedMembers, -⟩ := close_sound (block := block.toBlock) members
     rw [canonP_restrict]

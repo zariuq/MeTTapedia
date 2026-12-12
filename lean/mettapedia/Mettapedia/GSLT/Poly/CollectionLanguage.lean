@@ -1,11 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mathlib.Data.Finset.Dedup
-import Mathlib.Data.Finset.Functor
-import Mathlib.Data.Finset.Image
-import Mathlib.Data.Finset.Insert
-import Mathlib.Data.List.OfFn
-import Mathlib.Data.Multiset.Functor
-import Mathlib.Data.QPF.Univariate.Basic
+module
+
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mathlib.Data.Finset.Dedup
+public import Mathlib.Data.Finset.Functor
+public import Mathlib.Data.Finset.Image
+public import Mathlib.Data.Finset.Insert
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Data.Multiset.Functor
+public import Mathlib.Data.QPF.Univariate.Basic
 
 /-!
 # Collections as quotients of the list polynomial
@@ -16,6 +18,8 @@ polynomial and quotients by permutation, which is the multiset functor.
 A set quotients further by duplicates, which is the finite-set functor.
 Both functors are quotients of that polynomial in Mathlib's sense.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

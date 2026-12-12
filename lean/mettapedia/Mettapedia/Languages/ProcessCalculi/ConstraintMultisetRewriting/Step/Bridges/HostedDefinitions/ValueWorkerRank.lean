@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ValueWorkerCases
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.ValueWorkerCases
 
 /-!
 # A syntactic potential for the actual value-worker steps
@@ -7,6 +9,9 @@ The cursor is ghost evidence describing the existing literal calls. Its
 potential counts unvisited data and pending continuation work. No source
 reduction relation or evaluator is introduced by this representation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

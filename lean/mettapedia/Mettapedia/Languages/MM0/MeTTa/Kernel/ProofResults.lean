@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.MeTTa.Kernel.ConversionResults
-import Mettapedia.Languages.MM0.MeTTa.Kernel.Hypothesis
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.ConversionResults
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.Hypothesis
 
 /-!
 # Premise and conversion matching in the retained MM0 source
@@ -9,6 +11,9 @@ the instantiated premises, in order and with multiplicity. A conversion
 checks the child's conclusion against the conversion's left endpoint. These
 helpers neither infer an alternative proof nor admit a declaration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -36,14 +41,14 @@ theorem resultValue_injective : Function.Injective resultValue := by
           have encoded : Data.preterm first = Data.preterm second := by simpa [resultValue, optionValue] using same
           exact congrArg some (Data.preterm_injective encoded)
 
-private def premisesEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 5)[4]'(by decide)
+def premisesEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 5)[4]'(by decide)
 private def matchedEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 6)[5]'(by decide)
-private def leftEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 8)[7]'(by decide)
+def leftEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 8)[7]'(by decide)
 private def conversionMatchedEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 9)[8]'(by decide)
 private def tailEquation : SpaceSemantics.Equation := (kernelSource.program.equations.take 13)[12]'(by decide)
-private def premisesEnvironment (actual : Option (List Preterm)) (premises : List Preterm) (conclusion : Preterm) : Subst :=
+def premisesEnvironment (actual : Option (List Preterm)) (premises : List Preterm) (conclusion : Preterm) : Subst :=
   [("conclusion", Data.preterm conclusion), ("premises", expressionsValue premises), ("valueInput", ListSubstitution.resultValue actual)]
-private def leftEnvironment (actual : Option Preterm) (left right : Preterm) : Subst :=
+def leftEnvironment (actual : Option Preterm) (left right : Preterm) : Subst :=
   [("right", Data.preterm right), ("left", Data.preterm left), ("valueInput", resultValue actual)]
 private def matchedEnvironment (answer : Bool) (conclusion : Preterm) : Subst :=
   [("conclusion", Data.preterm conclusion), ("conditionInput", boolean answer)]

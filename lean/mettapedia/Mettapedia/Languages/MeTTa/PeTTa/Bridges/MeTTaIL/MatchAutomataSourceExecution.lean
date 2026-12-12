@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataProgram
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CettaWireAtom
-import Mettapedia.GSLT.LanguageDef.TopDownMatchDerivatives
-import Mettapedia.GSLT.LanguageDef.CettaWireEquality
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.MatchAutomataProgram
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CettaWireAtom
+public import Mettapedia.GSLT.LanguageDef.TopDownMatchDerivatives
+public import Mettapedia.GSLT.LanguageDef.CettaWireEquality
 
 /-!
 # Executing the retained matching source in the PeTTa judgment
@@ -11,6 +13,9 @@ physical equation offsets. Pure source execution laws compose recursive
 calls, source cases and data construction. The store is arbitrary and remains
 unchanged; captured wire data is never treated as code.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -22,13 +27,13 @@ open Mettapedia.Languages.ProcessCalculi.MORK (Subst applySubst applySubst_nil m
 open _root_.Mettapedia.Languages.MeTTa.PeTTa.Effects (State)
 open Eval MatchAutomataProgram
 
-private abbrev a (head : String) (arguments : List Atom) : Atom :=
+abbrev a (head : String) (arguments : List Atom) : Atom :=
   .expression (.symbol head :: arguments)
 private abbrev v (name : String) : Atom := .var name
 
 abbrev listValue (values : List Term) : Atom := CettaWireAtom.encode (encodeList id values)
 
-private def appendEquation : SpaceSemantics.Equation :=
+def appendEquation : SpaceSemantics.Equation :=
   (equations "gslt:automata:append")[0]'(by decide +kernel)
 
 private theorem append_unique : equations "gslt:automata:append" = [appendEquation] := by rfl
@@ -45,7 +50,7 @@ private theorem append_shape : appendEquation.body =
 
 private theorem append_formals : appendEquation.arguments = [v "left", v "right"] := by decide +kernel
 
-private def appendEnv (left right : List Term) : Subst :=
+def appendEnv (left right : List Term) : Subst :=
   [("right", listValue right), ("left", listValue left)]
 
 private theorem append_clause (left right : List Term) :
@@ -137,10 +142,10 @@ theorem append_captured_returns (caller : Subst) (state : State) (left right : L
 #print axioms append_returns
 #print axioms append_captured_returns
 
-private def lengthEquation : SpaceSemantics.Equation :=
+def lengthEquation : SpaceSemantics.Equation :=
   (equations "gslt:automata:length")[0]'(by decide +kernel)
 
-private def number (value : Nat) : Atom := CettaWireAtom.encode (.natural value)
+def number (value : Nat) : Atom := CettaWireAtom.encode (.natural value)
 
 private def lengthCons : Atom := a "+" [number 1, a "gslt:automata:length" [v "rest"]]
 private def lengthCases : SpaceSemantics.Cases :=
@@ -150,7 +155,7 @@ private theorem length_shape : lengthEquation.body =
     a "case" [v "xs", .expression (lengthCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
-private def lengthEnv (values : List Term) : Subst := [("xs", listValue values)]
+def lengthEnv (values : List Term) : Subst := [("xs", listValue values)]
 
 private theorem length_clause (values : List Term) :
     clauses program "gslt:automata:length" [listValue values] =
@@ -219,7 +224,7 @@ theorem length_captured_returns (bindings : Subst) (state : State) (values : Lis
       (CettaWireAtom.encode (.natural values.length)) :=
   length_call bindings state values argument captured (length_body_returns state values)
 
-private def memberEquation : SpaceSemantics.Equation :=
+def memberEquation : SpaceSemantics.Equation :=
   (equations "gslt:automata:member")[0]'(by decide +kernel)
 
 private def memberCons : Atom :=
@@ -231,7 +236,7 @@ private theorem member_shape : memberEquation.body =
     a "case" [v "xs", .expression (memberCases.map fun row => .expression [row.1, row.2])] := by
   decide +kernel
 
-private def memberEnv (value : Term) (values : List Term) : Subst :=
+def memberEnv (value : Term) (values : List Term) : Subst :=
   [("xs", listValue values), ("x", CettaWireAtom.encode value)]
 
 private theorem member_clause (value : Term) (values : List Term) :

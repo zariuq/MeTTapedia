@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedRawTypes
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeReadCoordinates
-import Mettapedia.Languages.MeTTa.SpaceTheory.HEModuleTypeReadRenaming
-import Mettapedia.Languages.MeTTa.HE.RawBindingReadoutSupport
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedRawTypes
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.ScopedSubtypeReadCoordinates
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HEModuleTypeReadRenaming
+public import Mettapedia.Languages.MeTTa.HE.RawBindingReadoutSupport
 
 /-!
 # Coordinates of the reached indexed type query
@@ -10,6 +12,8 @@ One freshly chosen output variable is shared by the ordered module
 reads. The word uses only that variable and the received binding
 support. An unavailable import yields no completed family.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -30,7 +34,7 @@ open TypeFreshReadEquivalence (atom_rename_presentation)
 open Mettapedia.Languages.MeTTa.SpaceTheory.HERawSpaceQuery (renameOffer)
 open HEInferenceFamilies (Declarations)
 open RawTypeQueries (Kind)
-open private atomVariables_eq_typeVars from Mettapedia.Languages.MeTTa.HE.EquationFreshening
+open Mettapedia.Languages.MeTTa.HE.EquationFreshening (atomVariables_eq_typeVars)
 
 inductive DeclarationsRelated (p : Equiv.Perm String) (live : List String) : Declarations → Declarations → Prop where
   | unavailable (first second : Supply) : DeclarationsRelated p live (none,first) (none,second)

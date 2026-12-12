@@ -1,0 +1,42 @@
+[
+  {
+    "name": "two-opens-then-enter",
+    "sealed": false,
+    "start": ["bag",["AOpen","a",["AZero"]],["AAmb","a",["bag",["AOpen","b",["AZero"]],["AAmb","b",["bag",["AAmb","k",["bag",["AIn","m",["AZero"]]]]]]]],["AAmb","m",["bag"]]],
+    "steps": [
+      {"answer":null,"during":"none","i":1,"j":3,"k":0,"kind":"none","op":"in","permit":"m","reached":["bag",["AOpen","a",["AZero"]],["AAmb","a",["bag",["AOpen","b",["AZero"]],["AAmb","b",["bag",["AAmb","k",["bag",["AIn","m",["AZero"]]]]]]]],["AAmb","m",["bag"]]],"shape":["bag",["AZero"],["AAmb","k",["bag",["AIn","m",["AZero"]]]],["AZero"],["AAmb","m",["bag"]]]},
+      {"answer":["bag",["AZero"],["AOpen","b",["AZero"]],["AAmb","b",["bag",["AAmb","k",["bag",["AIn","m",["AZero"]]]]]],["AAmb","m",["bag"]]],"during":"none","i":0,"j":1,"k":0,"kind":"published","op":"open","permit":"a","reached":["bag",["AZero"],["AOpen","b",["AZero"]],["AAmb","b",["bag",["AAmb","k",["bag",["AIn","m",["AZero"]]]]]],["AAmb","m",["bag"]]],"shape":["bag",["AOpen","a",["AZero"]],["AAmb","a",["bag",["AOpen","b",["AZero"]],["AAmb","b",["bag",["AAmb","k",["bag",["AIn","m",["AZero"]]]]]]]],["AAmb","m",["bag"]]]},
+      {"answer":null,"during":"none","i":1,"j":3,"k":0,"kind":"none","op":"in","permit":"m","reached":["bag",["AZero"],["AOpen","b",["AZero"]],["AAmb","b",["bag",["AAmb","k",["bag",["AIn","m",["AZero"]]]]]],["AAmb","m",["bag"]]],"shape":["bag",["AZero"],["AAmb","k",["bag",["AIn","m",["AZero"]]]],["AZero"],["AAmb","m",["bag"]]]},
+      {"answer":["bag",["AZero"],["AAmb","k",["bag",["AIn","m",["AZero"]]]],["AZero"],["AAmb","m",["bag"]]],"during":"none","i":1,"j":2,"k":0,"kind":"published","op":"open","permit":"b","reached":["bag",["AZero"],["AAmb","k",["bag",["AIn","m",["AZero"]]]],["AZero"],["AAmb","m",["bag"]]],"shape":["bag",["AZero"],["AOpen","b",["AZero"]],["AAmb","b",["bag",["AAmb","k",["bag",["AIn","m",["AZero"]]]]]],["AAmb","m",["bag"]]]},
+      {"answer":null,"during":"none","i":1,"j":3,"k":0,"kind":"none","op":"in","permit":"wrong","reached":["bag",["AZero"],["AAmb","k",["bag",["AIn","m",["AZero"]]]],["AZero"],["AAmb","m",["bag"]]],"shape":["bag",["AZero"],["AAmb","k",["bag",["AIn","m",["AZero"]]]],["AZero"],["AAmb","m",["bag"]]]},
+      {"answer":null,"during":"revoke","i":1,"j":3,"k":0,"kind":"none","op":"in","permit":"m","reached":["bag",["AZero"],["AAmb","k",["bag",["AIn","m",["AZero"]]]],["AZero"],["AAmb","m",["bag"]]],"shape":["bag",["AZero"],["AAmb","k",["bag",["AIn","m",["AZero"]]]],["AZero"],["AAmb","m",["bag"]]]},
+      {"answer":["bag",["AZero"],["AZero"],["AAmb","m",["bag",["AAmb","k",["bag",["AZero"]]]]]],"during":"unrelated","i":1,"j":3,"k":0,"kind":"published","op":"in","permit":"m","reached":["bag",["AZero"],["AZero"],["AAmb","m",["bag",["AAmb","k",["bag",["AZero"]]]]]],"shape":["bag",["AZero"],["AAmb","k",["bag",["AIn","m",["AZero"]]]],["AZero"],["AAmb","m",["bag"]]]}
+    ]
+  },
+  {
+    "name": "sealed-enclosure",
+    "sealed": true,
+    "start": ["bag",["AZero"],["AAmb","k",["bag",["AIn","m",["AZero"]]]],["AZero"],["AAmb","m",["bag"]]],
+    "steps": [
+      {"answer":null,"during":"none","i":1,"j":3,"k":0,"kind":"refused","op":"in","permit":"m","reached":["bag",["AZero"],["AAmb","k",["bag",["AIn","m",["AZero"]]]],["AZero"],["AAmb","m",["bag"]]],"shape":["bag",["AZero"],["AAmb","k",["bag",["AIn","m",["AZero"]]]],["AZero"],["AAmb","m",["bag"]]]}
+    ]
+  },
+  {
+    "name": "duplicate-receiver-round-trip",
+    "sealed": false,
+    "start": ["bag",["AAmb","k",["bag",["AZero"],["AIn","m",["AOut","m",["AZero"]]]]],["AAmb","m",["bag"]],["AAmb","m",["bag"]],["AZero"]],
+    "steps": [
+      {"answer":["bag",["AAmb","m",["bag"]],["AAmb","m",["bag",["AAmb","k",["bag",["AOut","m",["AZero"]],["AZero"]]]]],["AZero"]],"during":"none","i":0,"j":2,"k":1,"kind":"published","op":"in","permit":"m","reached":["bag",["AAmb","m",["bag"]],["AAmb","m",["bag",["AAmb","k",["bag",["AOut","m",["AZero"]],["AZero"]]]]],["AZero"]],"shape":["bag",["AAmb","k",["bag",["AZero"],["AIn","m",["AOut","m",["AZero"]]]]],["AAmb","m",["bag"]],["AAmb","m",["bag"]],["AZero"]]},
+      {"answer":null,"during":"revoke","i":1,"j":0,"k":0,"kind":"none","op":"out","permit":"m","reached":["bag",["AAmb","m",["bag"]],["AAmb","m",["bag",["AAmb","k",["bag",["AOut","m",["AZero"]],["AZero"]]]]],["AZero"]],"shape":["bag",["AAmb","m",["bag"]],["AAmb","m",["bag",["AAmb","k",["bag",["AOut","m",["AZero"]],["AZero"]]]]],["AZero"]]},
+      {"answer":["bag",["AAmb","k",["bag",["AZero"],["AZero"]]],["AAmb","m",["bag"]],["AAmb","m",["bag"]],["AZero"]],"during":"none","i":1,"j":0,"k":0,"kind":"published","op":"out","permit":"m","reached":["bag",["AAmb","k",["bag",["AZero"],["AZero"]]],["AAmb","m",["bag"]],["AAmb","m",["bag"]],["AZero"]],"shape":["bag",["AAmb","m",["bag"]],["AAmb","m",["bag",["AAmb","k",["bag",["AOut","m",["AZero"]],["AZero"]]]]],["AZero"]]}
+    ]
+  },
+  {
+    "name": "duplicate-opener-and-box",
+    "sealed": false,
+    "start": ["bag",["AAmb","a",["bag",["AOpen","b",["AZero"]],["AAmb","b",["bag",["AAmb","k",["bag",["AIn","m",["AZero"]]]]]]]],["AOpen","a",["AZero"]],["AOpen","a",["AZero"]],["AAmb","a",["bag",["AOpen","b",["AZero"]],["AAmb","b",["bag",["AAmb","k",["bag",["AIn","m",["AZero"]]]]]]]],["AAmb","m",["bag"]]],
+    "steps": [
+      {"answer":["bag",["AZero"],["AOpen","b",["AZero"]],["AAmb","b",["bag",["AAmb","k",["bag",["AIn","m",["AZero"]]]]]],["AOpen","a",["AZero"]],["AAmb","a",["bag",["AOpen","b",["AZero"]],["AAmb","b",["bag",["AAmb","k",["bag",["AIn","m",["AZero"]]]]]]]],["AAmb","m",["bag"]]],"during":"none","i":2,"j":0,"k":0,"kind":"published","op":"open","permit":"a","reached":["bag",["AZero"],["AOpen","b",["AZero"]],["AAmb","b",["bag",["AAmb","k",["bag",["AIn","m",["AZero"]]]]]],["AOpen","a",["AZero"]],["AAmb","a",["bag",["AOpen","b",["AZero"]],["AAmb","b",["bag",["AAmb","k",["bag",["AIn","m",["AZero"]]]]]]]],["AAmb","m",["bag"]]],"shape":["bag",["AAmb","a",["bag",["AOpen","b",["AZero"]],["AAmb","b",["bag",["AAmb","k",["bag",["AIn","m",["AZero"]]]]]]]],["AOpen","a",["AZero"]],["AOpen","a",["AZero"]],["AAmb","a",["bag",["AOpen","b",["AZero"]],["AAmb","b",["bag",["AAmb","k",["bag",["AIn","m",["AZero"]]]]]]]],["AAmb","m",["bag"]]]}
+    ]
+  }
+]

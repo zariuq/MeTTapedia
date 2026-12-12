@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.Presentation
-import Mettapedia.GSLT.Core.ProofRelevantGSLT
+module
+
+public import Mettapedia.OSLF.Syntax.Presentation
+public import Mettapedia.GSLT.Core.ProofRelevantGSLT
 
 /-!
 # Semantic and proof-relevant views of unconditional scoped presentations
@@ -9,6 +11,8 @@ proof-relevant event fibre retaining the rule occurrence, matching context,
 closing substitution and equation representatives. The latter erases exactly
 to the former. Conditional authored premises remain a separate boundary.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Binding
 

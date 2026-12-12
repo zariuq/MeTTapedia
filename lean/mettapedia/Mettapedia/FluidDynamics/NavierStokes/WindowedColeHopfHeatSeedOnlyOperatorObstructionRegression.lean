@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedOnlyShiftKernelObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSeedOnlyShiftKernelObstruction
 
 /-!
 # Regression Tests for Componentwise Seed-Only Operator Obstruction
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

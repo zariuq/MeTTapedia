@@ -1,6 +1,8 @@
-import Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions
-import Mettapedia.ProbabilityTheory.BayesianNetworks.ConditionedKernel
-import Mettapedia.ProbabilityTheory.BayesianNetworks.ScopedFactorQueries
+module
+
+public import Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.ConditionedKernel
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.ScopedFactorQueries
 
 /-!
 # Two-sided modus ponens after downstream evidence
@@ -9,6 +11,9 @@ A binary chain supplies an executable comparison with the calculus of
 scored edge kernels. A separate shared-effect observation tests whether
 independent source facts remain independent in the posterior.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

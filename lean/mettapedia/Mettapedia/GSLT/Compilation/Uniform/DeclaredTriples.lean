@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.Uniform.DemandRules
-import Mettapedia.GSLT.Compilation.Uniform.EquationSorts
-import Mettapedia.GSLT.Compilation.Uniform.RenamingClauses
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.DemandRules
+public import Mettapedia.GSLT.Compilation.Uniform.EquationSorts
+public import Mettapedia.GSLT.Compilation.Uniform.RenamingClauses
 
 /-!
 # Triples under binding declarations
@@ -13,6 +15,9 @@ declaration instantiates its produced side by holding each occurrence's instance
 (`rewriteOccurrences`): the produced side with those names read by the capture convention is the produced side's
 scoped instantiation (`instantiateWith?_rewrite`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.FirstOrderRules
+module
+
+public import Mettapedia.GSLT.LanguageDef.FirstOrderRules
 
 /-! # Soundness of a checked first-order rule instance -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

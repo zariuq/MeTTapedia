@@ -1,7 +1,9 @@
-import Mettapedia.Machines.TIsa.X86WordBody
-import Mettapedia.Machines.TIsa.X86LoopHeader
-import Mettapedia.Machines.TIsa.X86LoopLatch
-import Mettapedia.Machines.TIsa.X86Conditional
+module
+
+public import Mettapedia.Machines.TIsa.X86WordBody
+public import Mettapedia.Machines.TIsa.X86LoopHeader
+public import Mettapedia.Machines.TIsa.X86LoopLatch
+public import Mettapedia.Machines.TIsa.X86Conditional
 
 /-!
 # Counted word-loop compilation from an admitted header state
@@ -28,6 +30,9 @@ This theorem starts at a valid header. Native entry/cap validation, memory or
 other body libraries, early exits/returns, FUND and public ABI, plus actual
 frontend/profile correspondence, remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -613,11 +618,11 @@ theorem transfer_postcondition (other : OtherOpcodeHandlers) (extra : OtherTwoBy
 namespace Controls
 
 
-private def add : Instruction := .binary 0 2 2 6 (by decide)
-private def body : X86WordBody.Program := Prog.prim add
-private def loop : Control.Loop (Fin 12) := ⟨0,4080,4096,4114,4105,4123,6,5,10⟩
-private def rawBody : List Nat := [0x49,0x89,0xd6,0x4d,0x01,0xd6,0x4c,0x89,0xf2]
-private def raw : List Nat :=
+def add : Instruction := .binary 0 2 2 6 (by decide)
+def body : X86WordBody.Program := Prog.prim add
+def loop : Control.Loop (Fin 12) := ⟨0,4080,4096,4114,4105,4123,6,5,10⟩
+def rawBody : List Nat := [0x49,0x89,0xd6,0x4d,0x01,0xd6,0x4c,0x89,0xf2]
+def raw : List Nat :=
   [0x4d,0x39,0xca,0x0f,0x83,18,0,0,0,
     0x49,0x89,0xd6,0x4d,0x01,0xd6,0x4c,0x89,0xf2,
     0x49,0x83,0xc2,1,0xe9,0xe5,0xff,0xff,0xff]
@@ -650,19 +655,19 @@ private theorem context : Context loop body 4096 where
   latch := by rw [latch_offset]; rfl
   exit := by rw [exit_offset]; rfl
 
-private def values (bound : Fin 11) : Location → Word
+def values (bound : Fin 11) : Location → Word
   | .inl name => if name = 0 then 4096 else 777
   | .inr register => if register = 0 then 8192 else if register = 5 then BitVec.ofNat 64 bound.val else 0
 
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def cells : List (Nat × BitVec 8) :=
+def cells : List (Nat × BitVec 8) :=
   (List.range 27).map fun offset => (4096 + offset,BitVec.ofNat 8 ((raw[offset]?).getD 0))
 private theorem distinct : cells.Pairwise (fun left right => (left.1 == right.1) = false) := by decide
 
-private noncomputable def native (bound : Fin 11) : State :=
+noncomputable def native (bound : Fin 11) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl
@@ -769,7 +774,7 @@ theorem counted_execution (other : OtherOpcodeHandlers) (extra : OtherTwoByteHan
   have preserved := prefixes count within reached executed
   exact ⟨preserved.lookup 4 stack_readonly,preserved.lookup 7 frame_readonly,fun address => preserved.memory address (by simp)⟩
 
-private noncomputable def changed : State := { native 3 with mem := (native 3).mem.insert 4101 (19#8) }
+noncomputable def changed : State := { native 3 with mem := (native 3).mem.insert 4101 (19#8) }
 theorem changed_jump_refused : ¬codeLoaded changed 4096 raw := by
   intro loaded
   have wrong := loaded 5 18 (by rfl)

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaContinuationContexts
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaContinuationContexts
 
 /-!
 # Candidate derived forms and their PeTTa source expansion
@@ -12,6 +14,8 @@ This module defines a source expansion, not a separate evaluator. Context laws
 consume the actual independent PeTTa source judgment. Whole-family operational
 adequacy of the candidate language remains a separate obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

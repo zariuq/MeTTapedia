@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.ElementaryToposPartialMaps
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposPartialMaps
 
 /-!
 # Universal domain and value of the partial-map classifier
@@ -8,6 +10,8 @@ the actual domain is a classifier pullback, and its supplied value is
 recovered. A competing classification with the same domain pullback and
 value has the same parameter. No coproduct or Boolean complement is used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

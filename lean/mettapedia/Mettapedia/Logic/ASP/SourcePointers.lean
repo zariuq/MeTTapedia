@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ASP.Solver
+module
+
+public import Mettapedia.Logic.ASP.Solver
 
 /-!
 # Unfounded sets by source pointers
@@ -45,6 +47,8 @@ The input source list may be anything, such as the sources of an earlier call:
 `keepSources` re-validates it, so correctness does not depend on it, and work is
 saved on the atoms whose sources stay valid.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

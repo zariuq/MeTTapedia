@@ -1,6 +1,10 @@
-import Mettapedia.Machines.TypedScalar
+module
+
+public import Mettapedia.Machines.TypedScalar
 
 /-! Decidable equality of the sorted scalar IR, retaining every result sort. -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.TypedScalar
 

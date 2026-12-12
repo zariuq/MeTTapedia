@@ -1,5 +1,7 @@
-import Mettapedia.Logic.BDD.CTLProgram
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+module
+
+public import Mettapedia.Logic.BDD.CTLProgram
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
 
 /-!
 # Codec for the CTL workload's topological instruction atoms
@@ -14,6 +16,8 @@ are authored functions whose actual bodies, mutations, return counts and
 round counts must also be qualified before replacing their execution.
 Unknown forms are refused, never skipped or interpreted as false.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

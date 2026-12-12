@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.VisiblePostSwitchData
-import Mettapedia.Computability.PNP.SameRouteInterface
+module
+
+public import Mettapedia.Computability.PNP.VisiblePostSwitchData
+public import Mettapedia.Computability.PNP.SameRouteInterface
 
 /-!
 # P vs NP background theory: the exact switched-family choke point
@@ -18,6 +20,8 @@ The optimistic route now has one clear burden:
 Once such a bit-budget theorem is supplied, the existing same-route ERM
 backbone applies immediately.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

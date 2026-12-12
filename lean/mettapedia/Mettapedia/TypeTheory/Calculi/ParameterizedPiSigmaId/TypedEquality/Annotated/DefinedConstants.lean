@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ConstantInstantiation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.IotaKnowledge
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ConstantInstantiation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.IotaKnowledge
 
 /-!
 # A constant defined by equations
@@ -30,6 +32,9 @@ Positive example: a constant with no equation is a declared constant, and its pa
 step (`no_step_of_no_equation`). Negative example: a name that the definition does not define
 has no declared type in its package (`definedChurch_other`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

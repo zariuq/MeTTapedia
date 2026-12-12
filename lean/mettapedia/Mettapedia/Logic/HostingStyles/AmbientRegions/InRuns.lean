@@ -1,6 +1,10 @@
-import Mettapedia.Logic.HostingStyles.AmbientRegions.WithoutRun
-import Mettapedia.Logic.HostingStyles.AmbientRegions.AllHeadedHosting
-import Mettapedia.Logic.HostingStyles.AmbientSpace.Sum
+module
+
+public import Mettapedia.Logic.HostingStyles.AmbientRegions.WithoutRun
+public import Mettapedia.Logic.HostingStyles.AmbientRegions.AllHeadedHosting
+public import Mettapedia.Logic.HostingStyles.AmbientSpace.Sum
+
+@[expose] public section
 
 /-!
 # Inside a run: one member hosts every table, on terms
@@ -250,3 +254,5 @@ theorem containedSum_isEmpty_context_of_ne {first second : ContainedSpace} (apar
 #print axioms contained_singleRun_not_hosting_scoped
 
 end Mettapedia.Logic.HostingStyles.AmbientRegions
+
+end

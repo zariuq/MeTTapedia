@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.ContinualLearning.EvidenceLedger
-import Mathlib.Tactic
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.EvidenceLedger
+public import Mathlib.Tactic
 
 /-!
 # Variational continual learning in a linear-Gaussian model
@@ -23,6 +25,8 @@ No theorem here identifies a mean-field approximation with a general neural
 posterior, bounds repeated variational-projection error, validates Monte Carlo
 gradient estimates, or proves the source's empirical results.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

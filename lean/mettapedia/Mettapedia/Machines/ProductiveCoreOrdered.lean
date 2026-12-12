@@ -1,6 +1,8 @@
-import Mettapedia.Machines.ProductiveCoreAdapters
-import Mettapedia.GSLT.Distinction.OrderedSimulationSpans
-import Mettapedia.Machines.ResumableRegion
+module
+
+public import Mettapedia.Machines.ProductiveCoreAdapters
+public import Mettapedia.GSLT.Distinction.OrderedSimulationSpans
+public import Mettapedia.Machines.ResumableRegion
 
 /-!
 # Deterministic cores at the ordered-frontier seam
@@ -20,6 +22,9 @@ two kinds; a decreasing remaining count prevents infinite inserted administratio
 This construction supplies a general machine-model instance, not a refinement
 claim about native CEK, Krivine, MeTTa or C implementations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

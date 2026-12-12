@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.Corpus
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.Operational
+module
+
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.Corpus
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.Operational
+import all Init.Prelude
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # Qualified rewrite instances at dependent result sorts
@@ -10,6 +14,9 @@ syntactic lengths and takes an actual conversion step between these lengths.
 The branch cases of the two tree folds reuse the independently formed
 method applications and their selected typed substitutions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

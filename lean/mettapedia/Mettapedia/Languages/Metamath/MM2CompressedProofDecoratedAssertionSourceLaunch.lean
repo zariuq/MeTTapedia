@@ -1,8 +1,10 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionSourceBoundary
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionMatchExtension
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionOrigin
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionPublication
-import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionScheduleExtension
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionSourceBoundary
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionMatchExtension
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionOrigin
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionPublication
+public import Mettapedia.Languages.Metamath.MM2CompressedProofDecoratedAssertionScheduleExtension
 
 /-!
 # Source-derived launch through the decorated ordered verifier
@@ -13,6 +15,9 @@ one scheduled MM2 step whose exact matcher publishes the normal assertion
 interface and its normal-dispatch bridge.  Source-derived passive rows cannot
 alter the scheduler inventory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

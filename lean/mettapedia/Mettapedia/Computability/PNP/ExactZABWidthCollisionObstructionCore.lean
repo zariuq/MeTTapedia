@@ -1,7 +1,9 @@
-import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionCore
-import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionTargets
-import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionRecovery
-import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionERM
+module
+
+public import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionCore
+public import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionTargets
+public import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionRecovery
+public import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionERM
 
 /-!
 # Exact ZAB width-collision obstruction: core extractor fact
@@ -9,6 +11,8 @@ import Mettapedia.Computability.PNP.ExactZABVisibleCollisionObstructionERM
 This module contains the route-independent cardinality fact: a width-compressing
 `BitVec n → BitVec r` extractor is noninjective.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 section Core

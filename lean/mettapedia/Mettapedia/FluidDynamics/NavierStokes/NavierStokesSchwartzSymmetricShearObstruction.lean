@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeLinearIncompressibleExamples
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzDirectionalRigidity
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeLinearIncompressibleExamples
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzDirectionalRigidity
 
 /-!
 # Symmetric-Shear Obstruction for the Nonzero Slice-Schwartz Canary
@@ -13,6 +15,9 @@ The obstruction is derivative-level: the slice has a nonzero constant
 directional derivative, while any constant-valued Schwartz derivative must have
 zero constant value.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

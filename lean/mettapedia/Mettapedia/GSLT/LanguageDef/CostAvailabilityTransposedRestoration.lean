@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CostRegionBoundaryValueSuffix
-import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyed
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRegionBoundaryValueSuffix
+public import Mettapedia.OSLF.MeTTaIL.ReflectiveCanonicalKeyed
 
 /-!
 # Restoration across an availability suffix
@@ -9,6 +11,9 @@ availability changes the root restoration depth.  Below a reflective quote,
 however, both endpoints reset to the same local depth.  This module records
 those two regimes and supplies their structural substitution congruence.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef
 

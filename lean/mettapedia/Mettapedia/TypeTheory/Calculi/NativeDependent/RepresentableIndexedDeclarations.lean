@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableDeclarations
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RepresentableDeclarations
 
 /-!
 # Generated dependent declarations indexed by original arrows
@@ -9,6 +11,8 @@ Object types precede indexed types, which precede term declarations.
 All parameter and result headers have actual generated formation trees.
 No semantic family is used to define this judgment presentation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

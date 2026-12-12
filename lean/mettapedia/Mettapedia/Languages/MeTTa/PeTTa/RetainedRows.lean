@@ -1,11 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
-import Mathlib.Data.List.Basic
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+public import Mathlib.Data.List.Basic
 
 /-! # Ordered projections of PeTTa programs
 
 Filtering source rows preserves each retained occurrence. Restriction to one
 head separates call dispatch from the ordering of unrelated definitions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

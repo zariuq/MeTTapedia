@@ -6,8 +6,12 @@ The central invariant is elimination order: a recorded target contains no
 previously eliminated variable, so every dependency that is eventually bound
 appears earlier in the final substitution order.
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Machine
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Proofs.Basic
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Machine
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Proofs.Basic
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa
 
@@ -16,10 +20,10 @@ open Mettapedia.Languages.MeTTa.PLeaTTa.Source (Atom Ground Subst)
 def AtomAvoids (b : Subst) (a : Atom) : Prop :=
   ∀ name, name ∈ a.vars → Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup b name = none
 
-private def ConstraintAvoids (b : Subst) (constraint : String × Atom) : Prop :=
+def ConstraintAvoids (b : Subst) (constraint : String × Atom) : Prop :=
   Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup b constraint.1 = none ∧ AtomAvoids b constraint.2
 
-private def ConstraintsAvoid (b : Subst)
+def ConstraintsAvoid (b : Subst)
     (constraints : List (String × Atom)) : Prop :=
   ∀ constraint, constraint ∈ constraints → ConstraintAvoids b constraint
 
@@ -302,7 +306,7 @@ theorem freshVariantWitness_lookup_shape (fresh : String → String)
       hlookup
   exact ⟨source, by simpa using hsource, hname, hvalue⟩
 
-private theorem nodup_map_string_of_injective (f : String → String) :
+theorem nodup_map_string_of_injective (f : String → String) :
     ∀ items : List String, items.Nodup →
       (∀ left, left ∈ items → ∀ right, right ∈ items →
         f left = f right → left = right) →
@@ -324,7 +328,7 @@ private theorem nodup_map_string_of_injective (f : String → String) :
           exact hinjective left (by simp [hleft]) right (by simp [hright])
             hequal)
 
-private theorem eraseDups_nodup_string : (items : List String) →
+theorem eraseDups_nodup_string : (items : List String) →
     items.eraseDups.Nodup
   | [] => by simp
   | head :: tail => by
@@ -342,7 +346,7 @@ decreasing_by
   simp only [List.length_cons]
   omega
 
-private theorem lookup_ne_none_key_mem (binding : Subst) (name : String)
+theorem lookup_ne_none_key_mem (binding : Subst) (name : String)
     (hlookup : Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup binding name ≠ none) :
     name ∈ binding.map Prod.fst := by
   induction binding with
@@ -403,12 +407,12 @@ def freshVariantWitness_topological (fresh : String → String)
       (freshVariantWitness_lookup_source_none fresh allowed hdisjoint source
         hsource))
 
-private def EquationsAvoid (b : Subst)
+def EquationsAvoid (b : Subst)
     (equations : List (Atom × Atom)) : Prop :=
   ∀ equation, equation ∈ equations →
     AtomAvoids b equation.1 ∧ AtomAvoids b equation.2
 
-private theorem decomposeAllWith_avoids
+theorem decomposeAllWith_avoids
     (groundEq : Ground → Ground → Bool) (b : Subst)
     (equations : List (Atom × Atom))
     (constraints : List (String × Atom))
@@ -451,7 +455,7 @@ private theorem decomposeAll_avoids (b : Subst)
     hequations
   simpa [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Unify.decomposeAllWith_groundEquiv] using hdecompose
 
-private theorem not_mem_vars_of_occurs_eq_false (name : String) (a : Atom)
+theorem not_mem_vars_of_occurs_eq_false (name : String) (a : Atom)
     (hoccurs : Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.occurs name a = false) :
     name ∉ a.vars := by
   induction a with
@@ -508,7 +512,7 @@ private theorem atomAvoids_apply_singleton (b : Subst) (name : String)
       exact atomIH source hsource
         ((atomAvoids_expr_iff b atoms).1 ha source hsource)
 
-private theorem constraintMap_equationsAvoid (b : Subst) (name : String)
+theorem constraintMap_equationsAvoid (b : Subst) (name : String)
     (target : Atom) (constraints : List (String × Atom))
     (hname : name ∉ target.vars) (htarget : AtomAvoids b target)
     (hconstraints : ConstraintsAvoid b constraints) :
@@ -530,7 +534,7 @@ private theorem constraintMap_equationsAvoid (b : Subst) (name : String)
   · exact atomAvoids_apply_singleton b name target value hname htarget
       havoids.2
 
-private theorem erase_eq_self_of_lookup_none (b : Subst) (name : String)
+theorem erase_eq_self_of_lookup_none (b : Subst) (name : String)
     (hlookup : Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup b name = none) :
     Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.erase b name = b := by
   induction b with
@@ -869,7 +873,7 @@ private theorem unifyRoundsWith_avoidsExternal
                   ite_false] at hresult
                 exact ih _ _ _ hnextEquations hnextGenerated hresult
 
-private theorem unifyTopWith_avoidsExternal
+theorem unifyTopWith_avoidsExternal
     (groundEq : Ground → Ground → Bool) (external : Subst)
     (left right : Atom) (result : Subst)
     (hleft : AtomAvoids external left) (hright : AtomAvoids external right)
@@ -1227,7 +1231,7 @@ theorem lookup_compose (generated base : Subst) (name : String) :
   rw [lookup_append_local, lookup_map_values_local]
   cases Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup base name <;> rfl
 
-private theorem apply_variable_origin (generated : Subst) :
+theorem apply_variable_origin (generated : Subst) :
     ∀ a dependency, dependency ∈ (Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.apply generated a).vars →
       (dependency ∈ a.vars ∧
           Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup generated dependency = none) ∨

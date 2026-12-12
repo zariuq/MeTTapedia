@@ -1,0 +1,1 @@
+(define value ((t Tm)) prop (or (bvalue t) (nvalue t)))

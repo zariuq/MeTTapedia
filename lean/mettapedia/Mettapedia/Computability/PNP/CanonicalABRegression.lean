@@ -1,11 +1,15 @@
-import Mettapedia.Computability.PNP.CanonicalABCompressionObstruction
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.CanonicalABCompressionObstruction
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Canonical `(a, b)` Route Regression
 
 Small theorem-level checks for the canonical raw `(a, b)` route.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

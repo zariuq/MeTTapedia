@@ -1,10 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEContextualArithmeticSourceAudit
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshEquationFramesAudit
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIfSourceActivation
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEContextualArithmeticSourceAudit
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEFreshEquationFramesAudit
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEIfSourceActivation
 
 /-! Checked contextual arithmetic, equation frames and conditional activation.
 The recursive range result and standard-library collapse lowering remain separate.
 -/
+
+@[expose] public section
 
 #print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEStatefulSelectedComposition.selected_of_parts
 #print axioms Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEBinaryNumericSource.return_demand

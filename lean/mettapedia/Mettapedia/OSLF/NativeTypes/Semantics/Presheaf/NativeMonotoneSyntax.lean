@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.FixedPointSyntax
-import Mettapedia.OSLF.NativeTypes.Certificates.Interpretation
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Presheaf.FixedPointSyntax
+public import Mettapedia.OSLF.NativeTypes.Certificates.Interpretation
 
 /-!
 # Finite native monotonicity certificates for arbitrary native operators
@@ -10,6 +12,9 @@ both complete predicates. The finite native rule-tree checker checks the
 operator's typing and this proposition before emitting either derived formula.
 The operator may use the complete native grammar.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

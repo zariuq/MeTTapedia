@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingConversionJudgments
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0RewritingConversionJudgments
 
 /-!
 # Basic MM0 conversion rules as guarded rewriting steps
@@ -8,6 +10,8 @@ ordinary request/take/read/make rules. Their logical justification comes from
 the independent MM0 judgments. In particular, transitivity matches its shared
 middle expression, and transport retains both the conversion and the proof.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

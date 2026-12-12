@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.CertifiedTheoryCategory
-import Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetCoreComparison
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FourFaceDependentPiExperiment
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertifiedTheoryCategory
+public import Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetCoreComparison
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FourFaceDependentPiExperiment
+
+@[expose] public section
 
 /-!
 # A selected dependent-computation node in the candidate comparison
@@ -36,16 +40,16 @@ open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FourFaceDepende
 
 universe u v
 
-private abbrev primeTheory :=
+abbrev primeTheory :=
   Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetCoreComparison.theory
 
-private abbrev primeContract :=
+abbrev primeContract :=
   Mettapedia.Languages.MeTTa.PrimeComparisons.PluralSetCoreComparison.contract
 
-private abbrev dependentPiTheory :=
+abbrev dependentPiTheory :=
   CheckerProfile.theory.{u, v}
 
-private abbrev dependentPiContract :=
+abbrev dependentPiContract :=
   CheckerProfile.contract.{u, v}
 
 /-- The old four-node candidate waist or the selected dependent computation. -/
@@ -249,3 +253,5 @@ theorem no_replay_breaking_dependentPi_to_prime :
 #print axioms no_replay_breaking_dependentPi_to_prime
 
 end Mettapedia.Languages.MeTTa.PrimeComparisons.PluralDependentPiComparison
+
+end

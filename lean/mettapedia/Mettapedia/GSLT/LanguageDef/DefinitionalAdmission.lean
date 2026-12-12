@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DefinitionalTyping
-import Mettapedia.GSLT.LanguageDef.SortedFirstOrderAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.DefinitionalTyping
+public import Mettapedia.GSLT.LanguageDef.SortedFirstOrderAdmission
 
 /-!
 # Admitting the equations of a language as definitions
@@ -17,6 +19,9 @@ language, and its rows are then the ones read off. An equation of another
 shape, such as commutativity, fails the check; it remains an equation of the
 language, with the equation theory it generates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.RFC8259ValueSemantics
 
 /-!
 # Agreement at the JSON value boundary
@@ -10,6 +12,8 @@ syntax occurrence nor changes the occurrence fibres of the source forest.
 Resource bounds, C allocation and the completeness of a supplied candidate
 family are separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -105,12 +109,14 @@ theorem projectValues_value_iff (trees : List CST) (value : JSONValue) :
   classical
   simp [projectValues, agree_value_iff, jsonCandidate_ok_iff]
 
-private def wsEmpty (cursor : Nat) : CST :=
+protected def wsEmpty (cursor : Nat) : CST :=
   .node "json:ws-empty" cursor cursor []
+open Mettapedia.GSLT.LanguageDef.RFC8259ValueAgreement (wsEmpty)
 
-private def wsOne : CST :=
+protected def wsOne : CST :=
   .node "json:ws-cons" 1 2
     [.node "json:lex-ws" 1 2 [.terminal [32] 1 2], wsEmpty 2]
+open Mettapedia.GSLT.LanguageDef.RFC8259ValueAgreement (wsOne)
 
 /-- Two source trees of `{ }`: the space can belong to either whitespace
 field surrounding the empty member list. -/

@@ -1,6 +1,31 @@
-import Mettapedia.Languages.Metamath.MM2SourceAssertionFrame
-import Mettapedia.Languages.Metamath.MM2SourceFormulaValidation
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
+module
+
+public import Mettapedia.Languages.Metamath.MM2SourceAssertionFrame
+public import Mettapedia.Languages.Metamath.MM2SourceFormulaValidation
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
+
+import all Mettapedia.Languages.Metamath.MM2SourceAssertionFrame
+import all Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
+import all Mettapedia.Languages.Metamath.MM2SourceFormulaValidation
+import all Mettapedia.Languages.ProcessCalculi.MORK.Space
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.BitVec.Basic
+import all Init.Data.UInt.Basic
+import all Mathlib.Data.Finset.Defs
+import all Mettapedia.Languages.Metamath.MM2SourceAssertionPlan
+import all Mettapedia.Languages.Metamath.MM2SourceScopeExecution
+import all Mettapedia.Languages.Metamath.MM2SourceVariableDeclaration
+import all Mettapedia.Languages.MeTTa.SubstitutionAlgebra
+import all Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
+import all Mettapedia.Languages.ProcessCalculi.MORK.Syntax
+import all Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+
+@[expose] public section
 
 /-!
 # Native assertion-frame snapshot execution
@@ -33,7 +58,7 @@ open Mettapedia.Languages.Metamath.MM2SourceDVOccurrenceLookup
 open Mettapedia.Languages.Metamath.MM2SourceEventTransformation
 open Mettapedia.Languages.Metamath.MM2SourceFormulaValidation
 open Mettapedia.Languages.Metamath.MM2SourceObjectLookup
-open Mettapedia.Languages.Metamath.MM2SourceScopeExecution
+open Mettapedia.Languages.Metamath.MM2SourceScopeExecution hiding distinctOwnerTemplate hypothesisOwnerTemplate location mkRule selfTemplate sinkAtom
 open Mettapedia.Languages.Metamath.SourceGSLTRawByteLexical
 open Mettapedia.Languages.Metamath.SourceGSLTRawSourceComposition
 open Mettapedia.Languages.Metamath.SourceInferenceProjection
@@ -136,152 +161,188 @@ def assertionCertificateReloadCapabilityRow (rule : Atom) : Atom :=
 
 /-! ## Ordinary MM2 templates -/
 
-private def location (priority name : String) : Atom :=
+protected def location (priority name : String) : Atom :=
   .expression [.symbol priority, .symbol name]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (location)
 
-private def startLocation :=
+protected def startLocation :=
   location "02" "mm-source-assertion-frame-start"
-private def formulaFaultLocation :=
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (startLocation)
+protected def formulaFaultLocation :=
   location "04" "mm-source-assertion-frame-formula-fault"
-private def formulaCompleteLocation :=
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (formulaFaultLocation)
+protected def formulaCompleteLocation :=
   location "04" "mm-source-assertion-frame-formula-complete"
-private def hypothesisFloatingLocation :=
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (formulaCompleteLocation)
+protected def hypothesisFloatingLocation :=
   location "05" "mm-source-assertion-frame-hypothesis-floating"
-private def hypothesisEssentialLocation :=
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (hypothesisFloatingLocation)
+protected def hypothesisEssentialLocation :=
   location "05" "mm-source-assertion-frame-hypothesis-essential"
-private def hypothesisDoneLocation :=
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (hypothesisEssentialLocation)
+protected def hypothesisDoneLocation :=
   location "05" "mm-source-assertion-frame-hypothesis-done"
-private def distinctFirstLiveLocation :=
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (hypothesisDoneLocation)
+protected def distinctFirstLiveLocation :=
   location "06" "mm-source-assertion-frame-distinct-first-live"
-private def distinctFirstInertLocation :=
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (distinctFirstLiveLocation)
+protected def distinctFirstInertLocation :=
   location "06" "mm-source-assertion-frame-distinct-first-inert"
-private def distinctDuplicateLocation :=
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (distinctFirstInertLocation)
+protected def distinctDuplicateLocation :=
   location "06" "mm-source-assertion-frame-distinct-duplicate"
-private def distinctDoneLocation :=
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (distinctDuplicateLocation)
+protected def distinctDoneLocation :=
   location "06" "mm-source-assertion-frame-distinct-done"
-private def reloadLocation :=
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (distinctDoneLocation)
+protected def reloadLocation :=
   location "34" "mm-source-assertion-frame-reload"
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (reloadLocation)
 
 def assertionFrameFormulaValidationKey : Atom :=
   .symbol "mm-source-assertion-frame-formula"
 
-private def nilTemplate : Atom := .expression [.symbol "mm-nil"]
+protected def nilTemplate : Atom := .expression [.symbol "mm-nil"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (nilTemplate)
 
-private def locatedNameTemplate (stem : String) : Atom :=
+protected def locatedNameTemplate (stem : String) : Atom :=
   .expression
     [.symbol "mm-source-name", .var (stem ++ "-span"),
       .var (stem ++ "-name")]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (locatedNameTemplate)
 
-private def labelTemplate : Atom := locatedNameTemplate "assertion-label"
-private def typecodeTemplate : Atom := locatedNameTemplate "assertion-typecode"
+protected def labelTemplate : Atom := locatedNameTemplate "assertion-label"
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (labelTemplate)
+protected def typecodeTemplate : Atom := locatedNameTemplate "assertion-typecode"
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (typecodeTemplate)
 
-private def axiomStatementTemplate : Atom :=
+protected def axiomStatementTemplate : Atom :=
   .expression
     [.symbol "mm-source-axiom", .var "declaration-site", labelTemplate,
       typecodeTemplate, .var "raw-body", .var "declaration-terminator"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (axiomStatementTemplate)
 
-private def formulaTemplate : Atom :=
+protected def formulaTemplate : Atom :=
   .expression
     [.symbol "mm-formula", .var "assertion-typecode-name",
       .var "encoded-body"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (formulaTemplate)
 
-private def frameTemplate : Atom :=
+protected def frameTemplate : Atom :=
   .expression
     [.symbol "mm-frame", .var "candidate-distinct-variables",
       .var "candidate-hypothesis-labels"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (frameTemplate)
 
-private def assertionTemplate : Atom :=
+protected def assertionTemplate : Atom :=
   .expression
     [.symbol "mm-assertion", .var "assertion-label-name", formulaTemplate,
       frameTemplate, .var "candidate-hypotheses"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (assertionTemplate)
 
-private def contextTemplate : Atom :=
+protected def contextTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-frame-context", .var "position",
       .var "next-position", axiomStatementTemplate, .var "assertion-position",
       .var "next-assertion-position",
       .var "mandatory-variables", assertionTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (contextTemplate)
 
-private def currentTemplate : Atom :=
+protected def currentTemplate : Atom :=
   .expression
     [.symbol "mm-source-current", .var "source", .var "position",
       .var "next-position", axiomStatementTemplate, .var "dispatch-input",
       .var "dispatch-output"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (currentTemplate)
 
-private def candidateTemplate : Atom :=
+protected def candidateTemplate : Atom :=
   .expression
     [.symbol "mm-source-assertion-candidate", .var "source",
       .var "position", .var "next-position", axiomStatementTemplate,
       .var "assertion-position", .var "next-assertion-position",
       .symbol "mm-source-action-immediate",
       .var "mandatory-variables", assertionTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (candidateTemplate)
 
-private def environmentTemplate : Atom :=
+protected def environmentTemplate : Atom :=
   .expression
     [.symbol "mm-source-environment", .var "source", .var "scope-stack",
       .var "next-hypothesis", .var "assertion-position"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (environmentTemplate)
 
-private def hypothesisOwnerTemplate : Atom :=
+protected def hypothesisOwnerTemplate : Atom :=
   .expression [.symbol "mm-source-active-hypothesis-ledger", .var "source"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (hypothesisOwnerTemplate)
 
-private def distinctOwnerTemplate : Atom :=
+protected def distinctOwnerTemplate : Atom :=
   .expression [.symbol "mm-source-active-distinct-ledger", .var "source"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (distinctOwnerTemplate)
 
-private def hypothesisFrontierTemplate : Atom :=
+protected def hypothesisFrontierTemplate : Atom :=
   .expression
     [.symbol "mm-source-activity-frontier", hypothesisOwnerTemplate,
       .var "hypothesis-frontier"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (hypothesisFrontierTemplate)
 
-private def distinctFrontierTemplate : Atom :=
+protected def distinctFrontierTemplate : Atom :=
   .expression
     [.symbol "mm-source-activity-frontier", distinctOwnerTemplate,
       .var "distinct-frontier"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (distinctFrontierTemplate)
 
-private def runningTemplate : Atom :=
+protected def runningTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-frame-running", .var "source",
       contextTemplate, .var "hypothesis-frontier", .var "distinct-frontier"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (runningTemplate)
 
-private def formulaRequestTemplate : Atom :=
+protected def formulaRequestTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-formula-validation-request", .var "source",
       .var "position", assertionFrameFormulaValidationKey, typecodeTemplate,
       .var "raw-body", formulaTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (formulaRequestTemplate)
 
-private def formulaCompleteTemplate : Atom :=
+protected def formulaCompleteTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-formula-validation-complete", .var "source",
       .var "position", assertionFrameFormulaValidationKey, typecodeTemplate,
       .var "raw-body", formulaTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (formulaCompleteTemplate)
 
-private def formulaFaultTemplate : Atom :=
+protected def formulaFaultTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-formula-validation-fault", .var "source",
       .var "position", assertionFrameFormulaValidationKey, typecodeTemplate,
       .var "raw-body", formulaTemplate, .var "formula-fault-reason"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (formulaFaultTemplate)
 
-private def hypothesisSnapshotControlTemplate (cursor snapshot : Atom) : Atom :=
+protected def hypothesisSnapshotControlTemplate (cursor snapshot : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-hypothesis-snapshot",
       .var "source", contextTemplate, cursor, snapshot,
       .var "distinct-frontier"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (hypothesisSnapshotControlTemplate)
 
-private def currentHypothesisSnapshotControlTemplate : Atom :=
+protected def currentHypothesisSnapshotControlTemplate : Atom :=
   hypothesisSnapshotControlTemplate (.var "hypothesis-cursor")
     (.var "hypothesis-snapshot")
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (currentHypothesisSnapshotControlTemplate)
 
-private def previousHypothesisSnapshotControlTemplate
+protected def previousHypothesisSnapshotControlTemplate
     (encodedHypothesis : Atom) : Atom :=
   hypothesisSnapshotControlTemplate (.var "previous-hypothesis-cursor")
     (.expression
       [.symbol "mm-cons", encodedHypothesis, .var "hypothesis-snapshot"])
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (previousHypothesisSnapshotControlTemplate)
 
-private def floatingHypothesisTemplate : Atom :=
+protected def floatingHypothesisTemplate : Atom :=
   .expression
     [.symbol "mm-floating", .var "hypothesis-label",
       .var "hypothesis-typecode", .var "hypothesis-variable"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (floatingHypothesisTemplate)
 
-private def floatingRuntimeTemplate : Atom :=
+protected def floatingRuntimeTemplate : Atom :=
   .expression
     [.symbol "mm-hypothesis-lookup", .var "source",
       .var "hypothesis-label",
@@ -292,44 +353,52 @@ private def floatingRuntimeTemplate : Atom :=
               .expression
                 [.symbol "mm-variable", .var "hypothesis-variable"],
               nilTemplate]]]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (floatingRuntimeTemplate)
 
-private def essentialHypothesisTemplate : Atom :=
+protected def essentialHypothesisTemplate : Atom :=
   .expression
     [.symbol "mm-essential", .var "hypothesis-label",
       .var "hypothesis-formula"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (essentialHypothesisTemplate)
 
-private def essentialRuntimeTemplate : Atom :=
+protected def essentialRuntimeTemplate : Atom :=
   .expression
     [.symbol "mm-hypothesis-lookup", .var "source",
       .var "hypothesis-label", .var "hypothesis-formula"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (essentialRuntimeTemplate)
 
-private def hypothesisLinkTemplate (encodedHypothesis runtimeRow : Atom) : Atom :=
+protected def hypothesisLinkTemplate (encodedHypothesis runtimeRow : Atom) : Atom :=
   .expression
     [.symbol "mm-source-active-hypothesis-link", hypothesisOwnerTemplate,
       .var "previous-hypothesis-cursor", .var "hypothesis-cursor",
       encodedHypothesis, runtimeRow]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (hypothesisLinkTemplate)
 
-private def distinctSnapshotControlTemplate
+protected def distinctSnapshotControlTemplate
     (cursor snapshot : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-distinct-snapshot",
       .var "source", contextTemplate, .var "hypothesis-snapshot", cursor,
       snapshot]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (distinctSnapshotControlTemplate)
 
-private def currentDistinctSnapshotControlTemplate : Atom :=
+protected def currentDistinctSnapshotControlTemplate : Atom :=
   distinctSnapshotControlTemplate (.var "distinct-cursor")
     (.var "distinct-snapshot")
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (currentDistinctSnapshotControlTemplate)
 
-private def pairTemplate : Atom :=
+protected def pairTemplate : Atom :=
   .expression
     [.symbol "mm-pair", .var "distinct-left-name",
       .var "distinct-right-name"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (pairTemplate)
 
-private def previousDistinctSnapshotControlTemplate : Atom :=
+protected def previousDistinctSnapshotControlTemplate : Atom :=
   distinctSnapshotControlTemplate (.var "previous-distinct-cursor")
     (.expression [.symbol "mm-cons", pairTemplate, .var "distinct-snapshot"])
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (previousDistinctSnapshotControlTemplate)
 
-private def distinctLinkTemplate (occurrence : DVOccurrenceKind)
+protected def distinctLinkTemplate (occurrence : DVOccurrenceKind)
     (capability : ActiveDistinctCapabilityKind) : Atom :=
   .expression
     [.symbol "mm-source-active-distinct-link", distinctOwnerTemplate,
@@ -342,35 +411,41 @@ private def distinctLinkTemplate (occurrence : DVOccurrenceKind)
       .expression
         [.symbol "mm-caller-dv", .var "source", .var "distinct-right-name",
           .var "distinct-left-name"]]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (distinctLinkTemplate)
 
-private def completedSnapshotTemplate : Atom :=
+protected def completedSnapshotTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-frame-snapshot", .var "source",
       contextTemplate, .var "hypothesis-snapshot", .var "distinct-snapshot"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (completedSnapshotTemplate)
 
-private def rejectedTemplate (reason evidence : Atom) : Atom :=
+protected def rejectedTemplate (reason evidence : Atom) : Atom :=
   .expression
     [.symbol "mm-source-statement-rejected", .var "source", .var "position",
       axiomStatementTemplate, reason, evidence]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (rejectedTemplate)
 
-private def selfTemplate (loc : Atom) (stem : String) : Atom :=
+protected def selfTemplate (loc : Atom) (stem : String) : Atom :=
   .expression
     [.symbol "exec", loc, .var (stem ++ "-input"),
       .var (stem ++ "-output")]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (selfTemplate)
 
-private def sinkAtom : Sink -> Atom
+protected def sinkAtom : Sink -> Atom
   | .add atom => .expression [.symbol "+", atom]
   | .remove atom => .expression [.symbol "-", atom]
   | .head count atom => .expression [.symbol "head", natAtom count, atom]
   | .tail count atom => .expression [.symbol "tail", natAtom count, atom]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (sinkAtom)
 
-private def mkRule (loc : Atom) (patterns : List Atom)
+protected def mkRule (loc : Atom) (patterns : List Atom)
     (sinks : List Sink) : Atom :=
   .expression
     [.symbol "exec", loc, .expression (.symbol "," :: patterns),
       .expression (.symbol "O" :: sinks.map sinkAtom)]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (mkRule)
 
-private def mkDirective (atom loc : Atom) (priority : Nat) (name : String)
+protected def mkDirective (atom loc : Atom) (priority : Nat) (name : String)
     (patterns : List Atom) (sinks : List Sink) : SourceExecFact :=
   { atom
     loc
@@ -380,17 +455,20 @@ private def mkDirective (atom loc : Atom) (priority : Nat) (name : String)
         input := .compat (mkPattern patterns)
         guards := []
         tmpl := mkTemplate sinks } }
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (mkDirective)
 
-private def frameReloadRuleCaptureTemplate : Atom :=
+protected def frameReloadRuleCaptureTemplate : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-frame-reloader",
       .var "assertion-frame-reload-rule"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (frameReloadRuleCaptureTemplate)
 
-private def certificateReloadRuleCaptureTemplate : Atom :=
+protected def certificateReloadRuleCaptureTemplate : Atom :=
   assertionCertificateReloadCapabilityRow
     (.var "assertion-certificate-reload-rule")
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (certificateReloadRuleCaptureTemplate)
 
-private def persistentRule (loc : Atom) (priority : Nat) (name stem : String)
+protected def persistentRule (loc : Atom) (priority : Nat) (name stem : String)
     (patterns : List Atom) (sinks : List Sink) : Atom × SourceExecFact :=
   let self := selfTemplate loc stem
   let allPatterns := self :: frameReloadRuleCaptureTemplate :: patterns
@@ -400,32 +478,35 @@ private def persistentRule (loc : Atom) (priority : Nat) (name stem : String)
       .add (assertionFrameReloadTriggerAtom (.var "source")) :: sinks
   let atom := mkRule loc allPatterns allSinks
   (atom, mkDirective atom loc priority name allPatterns allSinks)
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (persistentRule)
 
 /-! ## Formula validation and ledger snapshot rules -/
 
-private def startPair : Atom × SourceExecFact :=
+protected def startPair : Atom × SourceExecFact :=
   persistentRule startLocation 2 "mm-source-assertion-frame-start"
     "assertion-frame-start"
     [currentTemplate, candidateTemplate, environmentTemplate,
       hypothesisFrontierTemplate, distinctFrontierTemplate]
     [.remove currentTemplate, .remove candidateTemplate,
       .add runningTemplate, .add formulaRequestTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (startPair)
 
 def assertionFrameStartRule : Atom := startPair.1
 def assertionFrameStartDirective : SourceExecFact := startPair.2
 
-private def formulaFaultPair : Atom × SourceExecFact :=
+protected def formulaFaultPair : Atom × SourceExecFact :=
   persistentRule formulaFaultLocation 4
     "mm-source-assertion-frame-formula-fault" "assertion-frame-formula-fault"
     [runningTemplate, formulaFaultTemplate]
     [.remove runningTemplate, .remove formulaFaultTemplate,
       .add (rejectedTemplate (.symbol "invalid-assertion-formula")
         (.var "formula-fault-reason"))]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (formulaFaultPair)
 
 def assertionFrameFormulaFaultRule : Atom := formulaFaultPair.1
 def assertionFrameFormulaFaultDirective : SourceExecFact := formulaFaultPair.2
 
-private def formulaCompletePair : Atom × SourceExecFact :=
+protected def formulaCompletePair : Atom × SourceExecFact :=
   persistentRule formulaCompleteLocation 4
     "mm-source-assertion-frame-formula-complete"
     "assertion-frame-formula-complete"
@@ -433,12 +514,13 @@ private def formulaCompletePair : Atom × SourceExecFact :=
     [.remove runningTemplate, .remove formulaCompleteTemplate,
       .add (hypothesisSnapshotControlTemplate (.var "hypothesis-frontier")
         nilTemplate)]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (formulaCompletePair)
 
 def assertionFrameFormulaCompleteRule : Atom := formulaCompletePair.1
 def assertionFrameFormulaCompleteDirective : SourceExecFact :=
   formulaCompletePair.2
 
-private def hypothesisFloatingPair : Atom × SourceExecFact :=
+protected def hypothesisFloatingPair : Atom × SourceExecFact :=
   persistentRule hypothesisFloatingLocation 5
     "mm-source-assertion-frame-hypothesis-floating"
     "assertion-frame-hypothesis-floating"
@@ -448,12 +530,13 @@ private def hypothesisFloatingPair : Atom × SourceExecFact :=
     [.remove currentHypothesisSnapshotControlTemplate,
       .add (previousHypothesisSnapshotControlTemplate
         floatingHypothesisTemplate)]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (hypothesisFloatingPair)
 
 def assertionFrameHypothesisFloatingRule : Atom := hypothesisFloatingPair.1
 def assertionFrameHypothesisFloatingDirective : SourceExecFact :=
   hypothesisFloatingPair.2
 
-private def hypothesisEssentialPair : Atom × SourceExecFact :=
+protected def hypothesisEssentialPair : Atom × SourceExecFact :=
   persistentRule hypothesisEssentialLocation 5
     "mm-source-assertion-frame-hypothesis-essential"
     "assertion-frame-hypothesis-essential"
@@ -463,12 +546,13 @@ private def hypothesisEssentialPair : Atom × SourceExecFact :=
     [.remove currentHypothesisSnapshotControlTemplate,
       .add (previousHypothesisSnapshotControlTemplate
         essentialHypothesisTemplate)]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (hypothesisEssentialPair)
 
 def assertionFrameHypothesisEssentialRule : Atom := hypothesisEssentialPair.1
 def assertionFrameHypothesisEssentialDirective : SourceExecFact :=
   hypothesisEssentialPair.2
 
-private def hypothesisDonePair : Atom × SourceExecFact :=
+protected def hypothesisDonePair : Atom × SourceExecFact :=
   persistentRule hypothesisDoneLocation 5
     "mm-source-assertion-frame-hypothesis-done"
     "assertion-frame-hypothesis-done"
@@ -478,12 +562,13 @@ private def hypothesisDonePair : Atom × SourceExecFact :=
         (.var "hypothesis-snapshot")),
       .add (distinctSnapshotControlTemplate (.var "distinct-frontier")
         nilTemplate)]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (hypothesisDonePair)
 
 def assertionFrameHypothesisDoneRule : Atom := hypothesisDonePair.1
 def assertionFrameHypothesisDoneDirective : SourceExecFact :=
   hypothesisDonePair.2
 
-private def distinctPair (loc : Atom) (priority : Nat) (name stem : String)
+protected def distinctPair (loc : Atom) (priority : Nat) (name stem : String)
     (occurrence : DVOccurrenceKind)
     (capability : ActiveDistinctCapabilityKind) : Atom × SourceExecFact :=
   persistentRule loc priority name stem
@@ -491,6 +576,7 @@ private def distinctPair (loc : Atom) (priority : Nat) (name stem : String)
       distinctLinkTemplate occurrence capability]
     [.remove currentDistinctSnapshotControlTemplate,
       .add previousDistinctSnapshotControlTemplate]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (distinctPair)
 
 def assertionFrameDistinctFirstLiveRule : Atom :=
   (distinctPair distinctFirstLiveLocation 6
@@ -519,7 +605,7 @@ def assertionFrameDistinctDuplicateDirective : SourceExecFact :=
     "mm-source-assertion-frame-distinct-duplicate"
     "assertion-frame-distinct-duplicate" .duplicate .shared).2
 
-private def distinctDonePair : Atom × SourceExecFact :=
+protected def distinctDonePair : Atom × SourceExecFact :=
   persistentRule distinctDoneLocation 6
     "mm-source-assertion-frame-distinct-done"
     "assertion-frame-distinct-done"
@@ -530,6 +616,7 @@ private def distinctDonePair : Atom × SourceExecFact :=
       .add completedSnapshotTemplate,
       .add (.var "assertion-certificate-reload-rule"),
       .add (assertionPhaseReloadTriggerAtom "certificate" (.var "source"))]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (distinctDonePair)
 
 def assertionFrameDistinctDoneRule : Atom := distinctDonePair.1
 def assertionFrameDistinctDoneDirective : SourceExecFact := distinctDonePair.2
@@ -572,43 +659,49 @@ theorem assertionFrameSnapshotRules_extract_exact :
 
 /-! ## Finite inventory and opaque reload -/
 
-private def snapshotRuleKinds : List String :=
+protected def snapshotRuleKinds : List String :=
   ["start", "formula-fault", "formula-complete", "hypothesis-floating",
    "hypothesis-essential", "hypothesis-done", "distinct-first-live",
    "distinct-first-inert", "distinct-duplicate", "distinct-done"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (snapshotRuleKinds)
 
-private def snapshotRuleVariables : List String :=
+protected def snapshotRuleVariables : List String :=
   ["frame-rule-start", "frame-rule-formula-fault",
    "frame-rule-formula-complete", "frame-rule-hypothesis-floating",
    "frame-rule-hypothesis-essential", "frame-rule-hypothesis-done",
    "frame-rule-distinct-first-live", "frame-rule-distinct-first-inert",
    "frame-rule-distinct-duplicate", "frame-rule-distinct-done"]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (snapshotRuleVariables)
 
 def assertionFrameRuleCaptureRow (kind : String) (rule : Atom) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-frame-rule", .symbol kind, rule]
 
-private def assertionFrameRuleCaptureTemplate
+protected def assertionFrameRuleCaptureTemplate
     (kind variableName : String) : Atom :=
   .expression
     [.symbol "mm-internal-source-assertion-frame-rule", .symbol kind,
       .var variableName]
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (assertionFrameRuleCaptureTemplate)
 
 def assertionFrameRuleCaptureRows : List Atom :=
   List.zipWith assertionFrameRuleCaptureRow snapshotRuleKinds
     assertionFrameSnapshotRules
 
-private def reloadTriggerTemplate : Atom :=
+protected def reloadTriggerTemplate : Atom :=
   assertionFrameReloadTriggerAtom (.var "source")
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (reloadTriggerTemplate)
 
-private def reloadPatterns : List Atom :=
+protected def reloadPatterns : List Atom :=
   reloadTriggerTemplate ::
     List.zipWith assertionFrameRuleCaptureTemplate snapshotRuleKinds
       snapshotRuleVariables
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (reloadPatterns)
 
-private def reloadSinks : List Sink :=
+protected def reloadSinks : List Sink :=
   [.remove reloadTriggerTemplate] ++
     snapshotRuleVariables.map fun variableName => .add (.var variableName)
+open Mettapedia.Languages.Metamath.MM2SourceAssertionFrameExecution (reloadSinks)
 
 def assertionFrameReloadRule : Atom :=
   mkRule reloadLocation reloadPatterns reloadSinks
@@ -654,216 +747,216 @@ theorem assertionFrameFormulaContinuationRows_not_proofNeutral
 
 /-! ## Focused scheduled and hostile controls -/
 
-private def fixtureSpan (start stop : Nat) : LocatedByteSpan :=
+protected def fixtureSpan (start stop : Nat) : LocatedByteSpan :=
   { fileId := "assertion-frame.mm", start, stop }
 
-private def fixtureName (name : String) (start stop : Nat) : LocatedName :=
-  { span := fixtureSpan start stop, name }
+protected def fixtureName (name : String) (start stop : Nat) : LocatedName :=
+  { span := MM2SourceAssertionFrameExecution.fixtureSpan start stop, name }
 
-private def fixtureStatement : RawStatement :=
-  .axiomatic (fixtureSpan 0 2) (fixtureName "ax" 3 5)
-    (fixtureName "wff" 6 9) [] (fixtureSpan 10 12)
+protected def fixtureStatement : RawStatement :=
+  .axiomatic (MM2SourceAssertionFrameExecution.fixtureSpan 0 2) (MM2SourceAssertionFrameExecution.fixtureName "ax" 3 5)
+    (MM2SourceAssertionFrameExecution.fixtureName "wff" 6 9) [] (MM2SourceAssertionFrameExecution.fixtureSpan 10 12)
 
-private def fixtureFormula : ConstantHeadedFormula :=
+protected def fixtureFormula : ConstantHeadedFormula :=
   { typecode := "wff", body := [] }
 
-private def fixtureAssertion : SourceAssertion :=
+protected def fixtureAssertion : SourceAssertion :=
   { label := "ax"
-    formula := fixtureFormula
+    formula := MM2SourceAssertionFrameExecution.fixtureFormula
     frame := { distinctVariables := [], hypothesisLabels := [] }
     hypotheses := [] }
 
-private def fixtureContext : AssertionFrameContext :=
+protected def fixtureContext : AssertionFrameContext :=
   { position := 2
     nextPosition := 3
-    statement := fixtureStatement
+    statement := MM2SourceAssertionFrameExecution.fixtureStatement
     assertionPosition := 0
     nextAssertionPosition := 1
     certificate := []
-    assertion := fixtureAssertion }
+    assertion := MM2SourceAssertionFrameExecution.fixtureAssertion }
 
-private def fixtureOwner : Atom := .symbol "assertion-frame-source"
+protected def fixtureOwner : Atom := .symbol "assertion-frame-source"
 
-private def fixtureCandidate : SourceAssertionCandidate :=
+protected def fixtureCandidate : SourceAssertionCandidate :=
   { position := 2
     nextPosition := 3
-    statement := fixtureStatement
+    statement := MM2SourceAssertionFrameExecution.fixtureStatement
     assertionPosition := 0
     nextAssertionPosition := 1
     gate := .immediate
     mandatoryVariables := []
-    assertion := fixtureAssertion }
+    assertion := MM2SourceAssertionFrameExecution.fixtureAssertion }
 
-private def fixtureCurrent : Atom :=
+protected def fixtureCurrent : Atom :=
   .expression
-    [.symbol "mm-source-current", fixtureOwner, natAtom 2, natAtom 3,
-      rawStatementAtom fixtureStatement, .symbol "dispatch-input",
+    [.symbol "mm-source-current", MM2SourceAssertionFrameExecution.fixtureOwner, natAtom 2, natAtom 3,
+      rawStatementAtom MM2SourceAssertionFrameExecution.fixtureStatement, .symbol "dispatch-input",
       .symbol "dispatch-output"]
 
-private def startCanaryAtoms : List Atom :=
-  [assertionFrameStartRule, assertionFrameReloadRuleCaptureRow, fixtureCurrent,
-   sourceAssertionCandidateAtom fixtureOwner fixtureCandidate,
-   sourceInitialEnvironmentAtom fixtureOwner,
-   sourceActivityFrontierAtom (activeHypothesisLedgerOwner fixtureOwner)
+protected def startCanaryAtoms : List Atom :=
+  [assertionFrameStartRule, assertionFrameReloadRuleCaptureRow, MM2SourceAssertionFrameExecution.fixtureCurrent,
+   sourceAssertionCandidateAtom MM2SourceAssertionFrameExecution.fixtureOwner MM2SourceAssertionFrameExecution.fixtureCandidate,
+   sourceInitialEnvironmentAtom MM2SourceAssertionFrameExecution.fixtureOwner,
+   sourceActivityFrontierAtom (activeHypothesisLedgerOwner MM2SourceAssertionFrameExecution.fixtureOwner)
       objectRootKey,
-   sourceActivityFrontierAtom (activeDistinctLedgerOwner fixtureOwner)
+   sourceActivityFrontierAtom (activeDistinctLedgerOwner MM2SourceAssertionFrameExecution.fixtureOwner)
       objectRootKey]
 
-private def startCanarySpace : Space := startCanaryAtoms.toFinset
+protected def startCanarySpace : Space := MM2SourceAssertionFrameExecution.startCanaryAtoms.toFinset
 
-private theorem startCanaryAtoms_nodup : startCanaryAtoms.Nodup := by
+private theorem startCanaryAtoms_nodup : MM2SourceAssertionFrameExecution.startCanaryAtoms.Nodup := by
   decide +kernel
 
 private theorem startCanaryAtoms_supported :
-    cSupportedSourceExecFacts startCanaryAtoms =
+    cSupportedSourceExecFacts MM2SourceAssertionFrameExecution.startCanaryAtoms =
       [assertionFrameStartDirective] := by
   rfl
 
 theorem startCanary_selects_directive :
-    selectNextScheduled (supportedSourceExecFactsOfSpace startCanarySpace) =
+    selectNextScheduled (supportedSourceExecFactsOfSpace MM2SourceAssertionFrameExecution.startCanarySpace) =
       some assertionFrameStartDirective := by
   exact reflective_selects_of_computable_supported_singleton
-    startCanaryAtoms assertionFrameStartDirective startCanaryAtoms_nodup
+    MM2SourceAssertionFrameExecution.startCanaryAtoms assertionFrameStartDirective startCanaryAtoms_nodup
     startCanaryAtoms_supported
 
 theorem startCanary_inhabits_target_native_type :
     (Mettapedia.OSLF.Framework.GSLTTypeSynthesis.gsltOSLF
-      (reflectiveSourceExecGSLT .leaveInert)).satisfies startCanarySpace
+      (reflectiveSourceExecGSLT .leaveInert)).satisfies MM2SourceAssertionFrameExecution.startCanarySpace
       (reflectiveSourceExecExactTargetNativeType
-        (fireReflectiveSourceExecFact startCanarySpace
+        (fireReflectiveSourceExecFact MM2SourceAssertionFrameExecution.startCanarySpace
           assertionFrameStartDirective)).pred := by
   exact reflective_event_inhabits_exact_target
     (reflectiveEventOfSelected startCanary_selects_directive)
 
 theorem startCanary_emits_source_bound_formula_request :
-    assertionFrameRunningAtom fixtureOwner objectRootKey objectRootKey
-        fixtureContext ∈
-      cFireReflectiveSourceExecFact startCanaryAtoms
+    assertionFrameRunningAtom MM2SourceAssertionFrameExecution.fixtureOwner objectRootKey objectRootKey
+        MM2SourceAssertionFrameExecution.fixtureContext ∈
+      cFireReflectiveSourceExecFact MM2SourceAssertionFrameExecution.startCanaryAtoms
         assertionFrameStartDirective /\
-    formulaValidationRequestAtom fixtureOwner 2
-        assertionFrameFormulaValidationKey (fixtureName "wff" 6 9) []
-        (formulaAtom fixtureFormula) ∈
-      cFireReflectiveSourceExecFact startCanaryAtoms
+    formulaValidationRequestAtom MM2SourceAssertionFrameExecution.fixtureOwner 2
+        assertionFrameFormulaValidationKey (MM2SourceAssertionFrameExecution.fixtureName "wff" 6 9) []
+        (formulaAtom MM2SourceAssertionFrameExecution.fixtureFormula) ∈
+      cFireReflectiveSourceExecFact MM2SourceAssertionFrameExecution.startCanaryAtoms
         assertionFrameStartDirective := by
   decide +kernel
 
-private def wrongGateCandidate : SourceAssertionCandidate :=
-  { fixtureCandidate with gate := .afterProof }
+protected def wrongGateCandidate : SourceAssertionCandidate :=
+  { MM2SourceAssertionFrameExecution.fixtureCandidate with gate := .afterProof }
 
 theorem startPattern_rejects_afterProof_candidate_for_axiom :
     cmatchInputSpec []
-      [assertionFrameStartRule, fixtureCurrent,
+      [assertionFrameStartRule, MM2SourceAssertionFrameExecution.fixtureCurrent,
        assertionFrameReloadRuleCaptureRow,
-       sourceAssertionCandidateAtom fixtureOwner wrongGateCandidate,
-       sourceInitialEnvironmentAtom fixtureOwner,
-       sourceActivityFrontierAtom (activeHypothesisLedgerOwner fixtureOwner)
+       sourceAssertionCandidateAtom MM2SourceAssertionFrameExecution.fixtureOwner MM2SourceAssertionFrameExecution.wrongGateCandidate,
+       sourceInitialEnvironmentAtom MM2SourceAssertionFrameExecution.fixtureOwner,
+       sourceActivityFrontierAtom (activeHypothesisLedgerOwner MM2SourceAssertionFrameExecution.fixtureOwner)
          objectRootKey,
-       sourceActivityFrontierAtom (activeDistinctLedgerOwner fixtureOwner)
+       sourceActivityFrontierAtom (activeDistinctLedgerOwner MM2SourceAssertionFrameExecution.fixtureOwner)
          objectRootKey]
       assertionFrameStartDirective.rule.input = [] := by
   decide +kernel
 
-private def floatingHypothesis : HypothesisView :=
+protected def floatingHypothesis : HypothesisView :=
   .floating "vx" "setvar" "x"
 
-private def hypothesisSnapshotControl : Atom :=
-  assertionHypothesisSnapshotControlAtom fixtureOwner
-    (stringAtom "vx") (listAtom id []) objectRootKey fixtureContext
+protected def hypothesisSnapshotControl : Atom :=
+  assertionHypothesisSnapshotControlAtom MM2SourceAssertionFrameExecution.fixtureOwner
+    (stringAtom "vx") (listAtom id []) objectRootKey MM2SourceAssertionFrameExecution.fixtureContext
 
-private def exactFloatingLink : Atom :=
-  activeHypothesisLinkAtom fixtureOwner objectRootKey (stringAtom "vx")
-    floatingHypothesis
+protected def exactFloatingLink : Atom :=
+  activeHypothesisLinkAtom MM2SourceAssertionFrameExecution.fixtureOwner objectRootKey (stringAtom "vx")
+    MM2SourceAssertionFrameExecution.floatingHypothesis
 
-private def floatingSnapshotCanaryAtoms : List Atom :=
+protected def floatingSnapshotCanaryAtoms : List Atom :=
   [assertionFrameHypothesisFloatingRule, assertionFrameReloadRuleCaptureRow,
-   hypothesisSnapshotControl,
-   exactFloatingLink]
+   MM2SourceAssertionFrameExecution.hypothesisSnapshotControl,
+   MM2SourceAssertionFrameExecution.exactFloatingLink]
 
 theorem floatingSnapshot_prepends_exact_hypothesis :
-    assertionHypothesisSnapshotControlAtom fixtureOwner objectRootKey
-        (listAtom hypothesisAtom [floatingHypothesis]) objectRootKey
-        fixtureContext ∈
-      cFireReflectiveSourceExecFact floatingSnapshotCanaryAtoms
+    assertionHypothesisSnapshotControlAtom MM2SourceAssertionFrameExecution.fixtureOwner objectRootKey
+        (listAtom hypothesisAtom [MM2SourceAssertionFrameExecution.floatingHypothesis]) objectRootKey
+        MM2SourceAssertionFrameExecution.fixtureContext ∈
+      cFireReflectiveSourceExecFact MM2SourceAssertionFrameExecution.floatingSnapshotCanaryAtoms
         assertionFrameHypothesisFloatingDirective := by
   decide +kernel
 
-private def forgedFloatingLink : Atom :=
-  activeHypothesisLinkRawAtom fixtureOwner objectRootKey (stringAtom "vx")
-    (hypothesisAtom floatingHypothesis)
-    (hypothesisLookupRow fixtureOwner
+protected def forgedFloatingLink : Atom :=
+  activeHypothesisLinkRawAtom MM2SourceAssertionFrameExecution.fixtureOwner objectRootKey (stringAtom "vx")
+    (hypothesisAtom MM2SourceAssertionFrameExecution.floatingHypothesis)
+    (hypothesisLookupRow MM2SourceAssertionFrameExecution.fixtureOwner
       (.floating "vx" "class" "x"))
 
 theorem floatingSnapshot_rejects_inconsistent_runtime_row :
     cmatchInputSpec []
-      [assertionFrameHypothesisFloatingRule, hypothesisSnapshotControl,
+      [assertionFrameHypothesisFloatingRule, MM2SourceAssertionFrameExecution.hypothesisSnapshotControl,
        assertionFrameReloadRuleCaptureRow,
-       forgedFloatingLink]
+       MM2SourceAssertionFrameExecution.forgedFloatingLink]
       assertionFrameHypothesisFloatingDirective.rule.input = [] := by
   decide +kernel
 
-private def distinctControl : Atom :=
-  assertionDistinctSnapshotControlAtom fixtureOwner (listAtom id [])
-    (stringAtom "d1") (listAtom id []) fixtureContext
+protected def distinctControl : Atom :=
+  assertionDistinctSnapshotControlAtom MM2SourceAssertionFrameExecution.fixtureOwner (listAtom id [])
+    (stringAtom "d1") (listAtom id []) MM2SourceAssertionFrameExecution.fixtureContext
 
-private def distinctLink : Atom :=
-  activeDistinctLinkAtom fixtureOwner objectRootKey (stringAtom "d1")
+protected def distinctLink : Atom :=
+  activeDistinctLinkAtom MM2SourceAssertionFrameExecution.fixtureOwner objectRootKey (stringAtom "d1")
     .duplicate .shared
     (.expression
-      [.symbol "mm-caller-dv", fixtureOwner, stringAtom "x", stringAtom "y"])
+      [.symbol "mm-caller-dv", MM2SourceAssertionFrameExecution.fixtureOwner, stringAtom "x", stringAtom "y"])
     (.expression
-      [.symbol "mm-caller-dv", fixtureOwner, stringAtom "y", stringAtom "x"])
+      [.symbol "mm-caller-dv", MM2SourceAssertionFrameExecution.fixtureOwner, stringAtom "y", stringAtom "x"])
 
-private def distinctSnapshotCanaryAtoms : List Atom :=
+protected def distinctSnapshotCanaryAtoms : List Atom :=
   [assertionFrameDistinctDuplicateRule, assertionFrameReloadRuleCaptureRow,
-   distinctControl, distinctLink]
+   MM2SourceAssertionFrameExecution.distinctControl, MM2SourceAssertionFrameExecution.distinctLink]
 
 theorem distinctSnapshot_preserves_duplicate_occurrence :
-    assertionDistinctSnapshotControlAtom fixtureOwner (listAtom id [])
-        objectRootKey (listAtom stringPairAtom [("x", "y")]) fixtureContext ∈
-      cFireReflectiveSourceExecFact distinctSnapshotCanaryAtoms
+    assertionDistinctSnapshotControlAtom MM2SourceAssertionFrameExecution.fixtureOwner (listAtom id [])
+        objectRootKey (listAtom stringPairAtom [("x", "y")]) MM2SourceAssertionFrameExecution.fixtureContext ∈
+      cFireReflectiveSourceExecFact MM2SourceAssertionFrameExecution.distinctSnapshotCanaryAtoms
         assertionFrameDistinctDuplicateDirective := by
   decide +kernel
 
-private def continuousEssentialHypothesis : HypothesisView :=
+protected def continuousEssentialHypothesis : HypothesisView :=
   .essential "e1"
     { typecode := "wff", body := [.var "x", .var "y"] }
 
-private def continuousFloatingFrontier : Atom := stringAtom "vx"
-private def continuousEssentialFrontier : Atom := stringAtom "e1"
-private def continuousDistinctFirstFrontier : Atom := stringAtom "d1"
-private def continuousDistinctDuplicateFrontier : Atom := stringAtom "d2"
+protected def continuousFloatingFrontier : Atom := stringAtom "vx"
+protected def continuousEssentialFrontier : Atom := stringAtom "e1"
+protected def continuousDistinctFirstFrontier : Atom := stringAtom "d1"
+protected def continuousDistinctDuplicateFrontier : Atom := stringAtom "d2"
 
-private def continuousLeftRow : Atom :=
+protected def continuousLeftRow : Atom :=
   .expression
-    [.symbol "mm-caller-dv", fixtureOwner, stringAtom "x", stringAtom "y"]
+    [.symbol "mm-caller-dv", MM2SourceAssertionFrameExecution.fixtureOwner, stringAtom "x", stringAtom "y"]
 
-private def continuousRightRow : Atom :=
+protected def continuousRightRow : Atom :=
   .expression
-    [.symbol "mm-caller-dv", fixtureOwner, stringAtom "y", stringAtom "x"]
+    [.symbol "mm-caller-dv", MM2SourceAssertionFrameExecution.fixtureOwner, stringAtom "y", stringAtom "x"]
 
-private def continuousSnapshotProgram : List Atom :=
+protected def continuousSnapshotProgram : List Atom :=
   assertionFrameSnapshotRules ++
     [assertionFrameReloadRuleCaptureRow,
      assertionCertificateReloadCapabilityRow
        (.symbol "certificate-reload-rule"),
-     assertionHypothesisSnapshotControlAtom fixtureOwner
-        continuousEssentialFrontier (listAtom id [])
-        continuousDistinctDuplicateFrontier fixtureContext,
-     activeHypothesisLinkAtom fixtureOwner objectRootKey
-       continuousFloatingFrontier floatingHypothesis,
-     activeHypothesisLinkAtom fixtureOwner continuousFloatingFrontier
-       continuousEssentialFrontier continuousEssentialHypothesis,
-     activeDistinctLinkAtom fixtureOwner objectRootKey
-       continuousDistinctFirstFrontier .first .live
-       continuousLeftRow continuousRightRow,
-     activeDistinctLinkAtom fixtureOwner continuousDistinctFirstFrontier
-       continuousDistinctDuplicateFrontier .duplicate .shared
-       continuousLeftRow continuousRightRow]
+     assertionHypothesisSnapshotControlAtom MM2SourceAssertionFrameExecution.fixtureOwner
+        MM2SourceAssertionFrameExecution.continuousEssentialFrontier (listAtom id [])
+        MM2SourceAssertionFrameExecution.continuousDistinctDuplicateFrontier MM2SourceAssertionFrameExecution.fixtureContext,
+     activeHypothesisLinkAtom MM2SourceAssertionFrameExecution.fixtureOwner objectRootKey
+       MM2SourceAssertionFrameExecution.continuousFloatingFrontier MM2SourceAssertionFrameExecution.floatingHypothesis,
+     activeHypothesisLinkAtom MM2SourceAssertionFrameExecution.fixtureOwner MM2SourceAssertionFrameExecution.continuousFloatingFrontier
+       MM2SourceAssertionFrameExecution.continuousEssentialFrontier MM2SourceAssertionFrameExecution.continuousEssentialHypothesis,
+     activeDistinctLinkAtom MM2SourceAssertionFrameExecution.fixtureOwner objectRootKey
+       MM2SourceAssertionFrameExecution.continuousDistinctFirstFrontier .first .live
+       MM2SourceAssertionFrameExecution.continuousLeftRow MM2SourceAssertionFrameExecution.continuousRightRow,
+     activeDistinctLinkAtom MM2SourceAssertionFrameExecution.fixtureOwner MM2SourceAssertionFrameExecution.continuousDistinctFirstFrontier
+       MM2SourceAssertionFrameExecution.continuousDistinctDuplicateFrontier .duplicate .shared
+       MM2SourceAssertionFrameExecution.continuousLeftRow MM2SourceAssertionFrameExecution.continuousRightRow]
 
-private def continuousExpectedHypotheses : Atom :=
-  listAtom hypothesisAtom [floatingHypothesis, continuousEssentialHypothesis]
+protected def continuousExpectedHypotheses : Atom :=
+  listAtom hypothesisAtom [MM2SourceAssertionFrameExecution.floatingHypothesis, MM2SourceAssertionFrameExecution.continuousEssentialHypothesis]
 
-private def continuousExpectedDistinct : Atom :=
+protected def continuousExpectedDistinct : Atom :=
   listAtom stringPairAtom [("x", "y"), ("x", "y")]
 
 /-- The data path followed by the scheduled snapshot rules has the exact
@@ -871,19 +964,19 @@ chronological target.  This symbolic receipt is deliberately separate from
 the executable `RunN` trace below, avoiding whole-trace normalization. -/
 theorem continuousSnapshot_reference_order_exact :
     Mettapedia.Languages.Metamath.MM2SourceAssertionFrame.prependReverseSnapshot
-        [continuousEssentialHypothesis, floatingHypothesis] =
-      [floatingHypothesis, continuousEssentialHypothesis] /\
+        [MM2SourceAssertionFrameExecution.continuousEssentialHypothesis, MM2SourceAssertionFrameExecution.floatingHypothesis] =
+      [MM2SourceAssertionFrameExecution.floatingHypothesis, MM2SourceAssertionFrameExecution.continuousEssentialHypothesis] /\
     Mettapedia.Languages.Metamath.MM2SourceAssertionFrame.prependReverseSnapshot
         [("x", "y"), ("x", "y")] =
       [("x", "y"), ("x", "y")] := by
   decide +kernel
 
 def continuousSnapshotProgram_has_oslf_native_trace :
-    ReflectiveNativeTypeTrace .leaveInert 10 continuousSnapshotProgram
+    ReflectiveNativeTypeTrace .leaveInert 10 MM2SourceAssertionFrameExecution.continuousSnapshotProgram
       (cReflectiveSourceWorkQueueRunN .leaveInert 10
-        continuousSnapshotProgram).1 :=
+        MM2SourceAssertionFrameExecution.continuousSnapshotProgram).1 :=
   cReflectiveSourceWorkQueueRunN_nativeTypeTrace .leaveInert 10
-    continuousSnapshotProgram
+    MM2SourceAssertionFrameExecution.continuousSnapshotProgram
 
 #print axioms decodeAssertionFrameContextAtom_encoded
 #print axioms assertionFrameContextAtom_injective

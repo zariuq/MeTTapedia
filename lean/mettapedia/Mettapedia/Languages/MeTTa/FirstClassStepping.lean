@@ -1,8 +1,13 @@
-import Mettapedia.Machines.FirstClassStepping
-import Mettapedia.Languages.MeTTa.HE.RecursiveExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Resumption
-import Mettapedia.GSLT.Meredith.GSLT
+module
 
+public import Mettapedia.Machines.FirstClassStepping
+import all Mettapedia.Machines.FirstClassStepping
+public import Mettapedia.Languages.MeTTa.HE.RecursiveExecution
+import all Mettapedia.Languages.MeTTa.HE.RecursiveExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Resumption
+import all Mettapedia.Languages.MeTTa.PeTTa.Resumption
+public import Mettapedia.GSLT.Meredith.GSLT
+import all Mettapedia.GSLT.Meredith.GSLT
 /-!
 # Retained stepping for the maintained HE and PeTTa source machines
 
@@ -23,6 +28,9 @@ coarse atom rewriting, or the two dialects' evaluation strategies. Open source
 descriptions do not mint native execution authority, and no arbitrary-schedule
 effect equivalence or automatic authority serialization is claimed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -348,7 +356,7 @@ def printed : Configuration :=
   { state := Effects.empty, control := .returned [Effects.boolean true], frames := [.collect], output := [message] }
 
 theorem step_retains_performed_output_and_continuation :
-    (advance (machine program) 8 (.ready printing)).checkpoint = .ready printed := rfl
+    (advance (machine program) 8 (.ready printing)).checkpoint = .ready printed := by rfl
 
 theorem resume_does_not_repeat_the_output :
     readout (drive (machine program) 8 3 (.ready printed)) =

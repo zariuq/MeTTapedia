@@ -8,8 +8,11 @@ Two-function approach (review recommendation):
 Handles 6 PLN patterns: inheritance, evaluation, evaluation2,
 member, implication, quantification.
 -/
+module
 
-import GFCore.Frame
+public import GFCore.Frame
+
+@[expose] public section
 
 namespace GFCore
 

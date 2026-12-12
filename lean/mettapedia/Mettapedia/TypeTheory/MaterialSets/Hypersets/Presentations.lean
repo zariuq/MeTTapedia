@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Finality
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.MembershipEvidence
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ZFSet
-import Mettapedia.GSLT.Core.NonFactorization
-import Mathlib.SetTheory.Cardinal.Defs
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Finality
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.MembershipEvidence
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ZFSet
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mathlib.SetTheory.Cardinal.Defs
 
 /-!
 # Presentations and their pictures
@@ -56,6 +58,8 @@ hypersets when the labels differ (`alternating_ne_of_ne`) and become one when th
 P. Aczel, *Non-well-founded Sets*, CSLI Lecture Notes 14, 1988; J. J. M. M. Rutten, *Universal
 coalgebra: a theory of systems*, Theoretical Computer Science 249, 2000.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationContextualFibres
-import Mettapedia.GSLT.Core.ContextualLadderTerminal
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationContextualFibres
+public import Mettapedia.GSLT.Core.ContextualLadderTerminal
 
 /-!
 # Equation-extended native cwf
@@ -9,6 +11,8 @@ chosen comprehension. Projection/newest-variable readouts earn pairing
 beta, eta and uniqueness. This constructs a category with families over
 the full mixed syntax, including its independently authored equations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

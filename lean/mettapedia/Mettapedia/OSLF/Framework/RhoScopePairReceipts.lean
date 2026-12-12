@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.RhoScopePartReceipts
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopePartReceipts
 
 /-!
 # Constructed bounded certificates at one actual parallel pair
@@ -8,6 +10,9 @@ calculation retains each selected atomic or recursive part and assembles an
 existing scope certificate. Presence is compared with independently read
 part predicates, rather than defining those predicates by search success.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

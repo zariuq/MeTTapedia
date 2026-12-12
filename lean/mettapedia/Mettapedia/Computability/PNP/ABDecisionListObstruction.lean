@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.ABVisibleCompressionObstruction
-import Init.Omega
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.Computability.PNP.ABVisibleCompressionObstruction
+public import Init.Omega
+public import Mathlib.Tactic.NormNum
 
 /-!
 # PNP crux: raw `(a, b)` decision lists are a strict repair subclass
@@ -15,6 +17,8 @@ Consequently, a repair that routes the exact switched family through the raw
 the actual switched predictors.  It cannot cover a family that is still fully
 expressive on the reduced raw surface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

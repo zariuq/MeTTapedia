@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.HostedAnswerReadings
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.HostedAnswerReadings
 
 /-!
 # Finished source alternatives under actual native dead-name agreement
@@ -9,6 +11,9 @@ For a state that actually represents a source branch, source encoding inversion 
 finishedness and a real store model from that instance. The existing `Hosting.finished_iff` then
 recovers the full universal `StateFinished` observation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

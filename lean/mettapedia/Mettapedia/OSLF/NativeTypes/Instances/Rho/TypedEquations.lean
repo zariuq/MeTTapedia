@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplines
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedEquationCompleteness
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalTyping
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplines
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedEquationCompleteness
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalTyping
 
 /-!
 # ρ's equations, read as a typed judgment
@@ -22,6 +24,9 @@ So formed terms of one type in one context are typed-equivalent exactly when the
 equation at any pattern, also relates a process to the ill-sorted `@(*P)` (`syntax_relates_process_to_quote`); the
 typed reading does not.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -113,7 +118,8 @@ theorem sealed_binary {depth : ℕ} {label : String} {first second : Pattern} :
     Sealed depth (.apply label [first, second]) ↔ Sealed depth first ∧ Sealed depth second := by
   simp [Sealed, binderSafeAt, binderSafeListAt]
 
-theorem sealed_lambda {depth : ℕ} {body : Pattern} : Sealed depth (.lambda none body) ↔ Sealed (depth + 1) body := by
+theorem sealed_lambda {depth : ℕ} {binder : Option String} {body : Pattern} :
+    Sealed depth (.lambda binder body) ↔ Sealed (depth + 1) body := by
   simp [Sealed, binderSafeAt]
 
 theorem sealedList_iff {depth : ℕ} {patterns : List Pattern} :
@@ -242,21 +248,23 @@ theorem typed_output_congr {free : FreeTypeContext} {bound : List TypeExpr} {dep
         sealed_binary.mpr ⟨channelFormed.formed, formed.formed⟩⟩) payloads)
 
 theorem typed_input_congr {free : FreeTypeContext} {bound : List TypeExpr} {depth : ℕ}
-    {channel channel' body body' : Pattern}
+    {channel channel' body body' : Pattern} {binder : Option String}
     (channelFormed : Formed rhoCalc free bound TypeExpr.name (Sealed depth) channel')
     (bodyFormed : Good free (TypeExpr.name :: bound) (depth + 1) body)
     (channels : Chain relEnv free bound TypeExpr.name depth channel channel')
     (bodies : Chain relEnv free (TypeExpr.name :: bound) TypeExpr.proc (depth + 1) body body') :
-    Chain relEnv free bound TypeExpr.proc depth (.apply "PInput" [channel, .lambda none body])
-      (.apply "PInput" [channel', .lambda none body']) :=
+    Chain relEnv free bound TypeExpr.proc depth (.apply "PInput" [channel, .lambda binder body])
+      (.apply "PInput" [channel', .lambda binder body']) :=
   .trans _ _ _
-    (TypedEquivalent.fill (.apply "PInput" [] .hole [.lambda none body]) (fun _ formed =>
+    (TypedEquivalent.fill (.apply "PInput" [] .hole [.lambda binder body]) (fun _ formed =>
       ⟨by simpa [OneHoleContext.fill, isObjectPattern, isObjectPatternList] using ⟨formed.object, bodyFormed.object⟩,
-        rho_input_hasSort formed.typed bodyFormed.typed,
+        Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefCanonicalSection.rho_input_hasSort_labelled
+          formed.typed bodyFormed.typed,
         sealed_binary.mpr ⟨formed.formed, sealed_lambda.mpr bodyFormed.formed⟩⟩) channels)
-    (TypedEquivalent.fill (.apply "PInput" [channel'] (.lambda none .hole) []) (fun _ formed =>
+    (TypedEquivalent.fill (.apply "PInput" [channel'] (.lambda binder .hole) []) (fun _ formed =>
       ⟨by simpa [OneHoleContext.fill, isObjectPattern, isObjectPatternList] using ⟨channelFormed.object, formed.object⟩,
-        rho_input_hasSort channelFormed.typed formed.typed,
+        Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefCanonicalSection.rho_input_hasSort_labelled
+          channelFormed.typed formed.typed,
         sealed_binary.mpr ⟨channelFormed.formed, sealed_lambda.mpr formed.formed⟩⟩) bodies)
 
 /-- **Changing the elements of a bag one at a time.** -/
@@ -537,21 +545,18 @@ mutual
             subst bodyType
             cases abstraction with
             | lambda binder body =>
-              cases binder with
-              | none =>
-                cases abstractionTyped with
-                | lambda bodyTyped =>
-                  simp [isObjectPattern, isObjectPatternList] at object
-                  obtain ⟨channelSealed, abstractionSealed⟩ := sealed_binary.mp sealed
-                  have bodySealed := sealed_lambda.mp abstractionSealed
-                  exact typed_input_congr
-                    ⟨canonicalize_isObjectPattern object.1, canonicalize_name_hasSort channelTyped object.1,
-                      Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalTyping.canonicalize_binderSafeAt _ _
-                        channelSealed⟩
-                    ⟨object.2, bodyTyped, bodySealed⟩
-                    (typed_canonicalize_name channelTyped object.1 channelSealed)
-                    (typed_canonicalize_proc bodyTyped object.2 bodySealed)
-              | some binderName => simp [MatchesParameterRepresentation] at bodyRepresentation
+              cases abstractionTyped with
+              | lambda bodyTyped =>
+                simp [isObjectPattern, isObjectPatternList] at object
+                obtain ⟨channelSealed, abstractionSealed⟩ := sealed_binary.mp sealed
+                have bodySealed := sealed_lambda.mp abstractionSealed
+                exact typed_input_congr
+                  ⟨canonicalize_isObjectPattern object.1, canonicalize_name_hasSort channelTyped object.1,
+                    Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalTyping.canonicalize_binderSafeAt _ _
+                      channelSealed⟩
+                  ⟨object.2, bodyTyped, bodySealed⟩
+                  (typed_canonicalize_name channelTyped object.1 channelSealed)
+                  (typed_canonicalize_proc bodyTyped object.2 bodySealed)
             | bvar index => simp [MatchesParameterRepresentation] at bodyRepresentation
             | fvar name => simp [MatchesParameterRepresentation] at bodyRepresentation
             | apply name arguments => simp [MatchesParameterRepresentation] at bodyRepresentation
@@ -749,150 +754,5 @@ theorem sort_unique {free : FreeTypeContext} {bound : List TypeExpr} {term : Pat
     injection firstType with firstEq
     injection secondType with secondEq
     rw [firstEq, secondEq, firstProc, secondProc]
-
-mutual
-  /-- **A typed name has canonical binder metadata.** -/
-  theorem metadata_name {free : FreeTypeContext} {bound : List TypeExpr} {name : Pattern}
-      (typed : HasSort rhoCalc free bound name "Name") (object : isObjectPattern name = true) :
-      name.hasCanonicalBinderMetadata = true := by
-    change HasType rhoCalc free bound name TypeExpr.name at typed
-    generalize resultTypeEquality : TypeExpr.name = resultType at typed
-    cases typed with
-    | bvar lookup => rfl
-    | fvar lookup => rfl
-    | @constructor bound rule arguments membership notBare argumentsTyped =>
-      simp [rhoCalc] at membership
-      rcases membership with rfl | rfl | rfl | rfl | rfl | rfl
-      · simp [TypeExpr.name, TypeExpr.baseType] at resultTypeEquality
-      · simp [TypeExpr.name, TypeExpr.baseType] at resultTypeEquality
-      · cases argumentsTyped with
-        | @cons _ argument arguments parameter parameters expected representation parameterType argumentTyped
-            argumentsTyped =>
-          cases argumentsTyped
-          have expectedEquality : expected = TypeExpr.proc := by
-            simpa [parameterType?, TypeExpr.proc, TypeExpr.baseType] using parameterType.symm
-          subst expected
-          simp [isObjectPattern, isObjectPatternList] at object
-          simp [Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList,
-            metadata_proc argumentTyped object]
-      · simp [TypeExpr.name, TypeExpr.baseType] at resultTypeEquality
-      · simp [TypeExpr.name, TypeExpr.baseType] at resultTypeEquality
-      · simp [TypeExpr.name, TypeExpr.baseType] at resultTypeEquality
-    | lambda bodyTyped => cases resultTypeEquality
-    | multiLambda bodyTyped => cases resultTypeEquality
-    | subst bodyTyped replacementTyped => simp [isObjectPattern] at object
-    | collection elementsTyped => cases resultTypeEquality
-    | @collectionConstructor _ rule parameterName collectionType elements rest elementType membership parameterShape
-        elementsTyped =>
-      simp [rhoCalc] at membership
-      rcases membership with rfl | rfl | rfl | rfl | rfl | rfl
-      · simp at parameterShape
-      · simp [TypeExpr.name, TypeExpr.baseType] at parameterShape
-      · simp [TypeExpr.proc, TypeExpr.baseType] at parameterShape
-      · simp [TypeExpr.name, TypeExpr.baseType] at resultTypeEquality
-      · simp at parameterShape
-      · simp at parameterShape
-
-  /-- **A typed process has canonical binder metadata**: its only binders are the unnamed ones of its inputs. -/
-  theorem metadata_proc {free : FreeTypeContext} {bound : List TypeExpr} {process : Pattern}
-      (typed : HasSort rhoCalc free bound process "Proc") (object : isObjectPattern process = true) :
-      process.hasCanonicalBinderMetadata = true := by
-    change HasType rhoCalc free bound process TypeExpr.proc at typed
-    generalize resultTypeEquality : TypeExpr.proc = resultType at typed
-    cases typed with
-    | bvar lookup => rfl
-    | fvar lookup => rfl
-    | @constructor bound rule arguments membership notBare argumentsTyped =>
-      simp [rhoCalc] at membership
-      rcases membership with rfl | rfl | rfl | rfl | rfl | rfl
-      · cases argumentsTyped
-        rfl
-      · cases argumentsTyped with
-        | @cons _ argument arguments parameter parameters expected representation parameterType argumentTyped
-            argumentsTyped =>
-          cases argumentsTyped
-          have expectedEquality : expected = TypeExpr.name := by
-            simpa [parameterType?, TypeExpr.name, TypeExpr.baseType] using parameterType.symm
-          subst expected
-          simp [isObjectPattern, isObjectPatternList] at object
-          simp [Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList,
-            metadata_name argumentTyped object]
-      · simp [TypeExpr.proc, TypeExpr.baseType] at resultTypeEquality
-      · simp [UsesBareCollection, TypeExpr.bag, TypeExpr.proc, TypeExpr.baseType] at notBare
-      · cases argumentsTyped with
-        | @cons _ channel arguments parameter parameters channelType channelRepresentation channelParameterType
-            channelTyped argumentsTyped =>
-          cases argumentsTyped with
-          | @cons _ payload arguments parameter parameters payloadType payloadRepresentation payloadParameterType
-              payloadTyped argumentsTyped =>
-            cases argumentsTyped
-            have channelTypeEquality : channelType = TypeExpr.name := by
-              simpa [parameterType?, TypeExpr.name, TypeExpr.baseType] using channelParameterType.symm
-            have payloadTypeEquality : payloadType = TypeExpr.proc := by
-              simpa [parameterType?, TypeExpr.proc, TypeExpr.baseType] using payloadParameterType.symm
-            subst channelType
-            subst payloadType
-            simp [isObjectPattern, isObjectPatternList] at object
-            simp [Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList,
-              metadata_name channelTyped object.1, metadata_proc payloadTyped object.2]
-      · cases argumentsTyped with
-        | @cons _ channel arguments parameter parameters channelType channelRepresentation channelParameterType
-            channelTyped argumentsTyped =>
-          cases argumentsTyped with
-          | @cons _ abstraction arguments parameter parameters bodyType bodyRepresentation bodyParameterType
-              abstractionTyped argumentsTyped =>
-            cases argumentsTyped
-            have channelTypeEquality : channelType = TypeExpr.name := by
-              simpa [parameterType?, TypeExpr.name, TypeExpr.baseType] using channelParameterType.symm
-            have bodyTypeEquality : bodyType = TypeExpr.arrow TypeExpr.name TypeExpr.proc := by
-              simpa [parameterType?, TypeExpr.name, TypeExpr.proc, TypeExpr.funType, TypeExpr.baseType] using
-                bodyParameterType.symm
-            subst channelType
-            subst bodyType
-            cases abstraction with
-            | lambda binder body =>
-              cases binder with
-              | none =>
-                cases abstractionTyped with
-                | lambda bodyTyped =>
-                  simp [isObjectPattern, isObjectPatternList] at object
-                  simp [Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList,
-                    metadata_name channelTyped object.1, metadata_proc bodyTyped object.2]
-              | some binderName => simp [MatchesParameterRepresentation] at bodyRepresentation
-            | bvar index => simp [MatchesParameterRepresentation] at bodyRepresentation
-            | fvar name => simp [MatchesParameterRepresentation] at bodyRepresentation
-            | apply name arguments => simp [MatchesParameterRepresentation] at bodyRepresentation
-            | multiLambda arity binders body => simp [MatchesParameterRepresentation] at bodyRepresentation
-            | subst body replacement => simp [MatchesParameterRepresentation] at bodyRepresentation
-            | collection collectionType elements rest => simp [MatchesParameterRepresentation] at bodyRepresentation
-    | lambda bodyTyped => cases resultTypeEquality
-    | multiLambda bodyTyped => cases resultTypeEquality
-    | subst bodyTyped replacementTyped => simp [isObjectPattern] at object
-    | collection elementsTyped => cases resultTypeEquality
-    | @collectionConstructor _ rule parameterName collectionType elements rest elementType membership parameterShape
-        elementsTyped =>
-      simp [rhoCalc] at membership
-      rcases membership with rfl | rfl | rfl | rfl | rfl | rfl
-      · simp at parameterShape
-      · simp [TypeExpr.name, TypeExpr.baseType] at parameterShape
-      · simp [TypeExpr.proc, TypeExpr.baseType] at parameterShape
-      · simp [TypeExpr.bag, TypeExpr.proc, TypeExpr.baseType] at parameterShape
-        rcases parameterShape with ⟨rfl, rfl, rfl⟩
-        simp only [isObjectPattern, Bool.and_eq_true] at object
-        simp [Pattern.hasCanonicalBinderMetadata, metadata_elements elementsTyped object.2]
-      · simp at parameterShape
-      · simp at parameterShape
-
-  /-- Pointwise, for the elements of a parallel bag. -/
-  theorem metadata_elements {free : FreeTypeContext} {bound : List TypeExpr} {processes : List Pattern}
-      (typed : ElementsHaveType rhoCalc free bound processes TypeExpr.proc)
-      (object : isObjectPatternList processes = true) : Pattern.hasCanonicalBinderMetadataList processes = true := by
-    cases typed with
-    | nil => rfl
-    | cons processTyped processesTyped =>
-      simp only [isObjectPatternList, Bool.and_eq_true] at object
-      simp [Pattern.hasCanonicalBinderMetadataList, metadata_proc processTyped object.1,
-        metadata_elements processesTyped object.2]
-end
 
 end Mettapedia.OSLF.NativeTypes.Instances.Rho.TypedEquations

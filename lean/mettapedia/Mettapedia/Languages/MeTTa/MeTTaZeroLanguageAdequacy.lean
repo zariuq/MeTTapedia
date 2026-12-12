@@ -1,10 +1,12 @@
-import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
-import Mettapedia.Languages.MeTTa.MeTTaZero
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mettapedia.OSLF.StructuralModal.Formula
-import Mettapedia.OSLF.StructuralModal.CertificateGSLT
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.OSLF.MeTTaIL.NoncontextualPremiseCheck
+public import Mettapedia.Languages.MeTTa.MeTTaZero
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+public import Mettapedia.OSLF.StructuralModal.Formula
+public import Mettapedia.OSLF.StructuralModal.CertificateGSLT
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Adequacy of the authored MeTTa Zero language
@@ -18,6 +20,9 @@ The generic MeTTaIL rule engine preserves the semantic occurrence bag.  It may
 enumerate that bag in an arbitrary representative order, but coercing the
 result back to a multiset recovers the query and evaluation GSLTs exactly.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.MeTTaZeroLanguageAdequacy
 
@@ -820,9 +825,9 @@ def queryRowJ (spaceTerm pattern template answer : Pattern) : Pattern :=
 def evaluationRowJ (spaceTerm subject answer : Pattern) : Pattern :=
   .apply "ZeroEvaluationRow" [spaceTerm, subject, answer]
 
-private def ruleId (name : String) : RuleId := ⟨name⟩
+def ruleId (name : String) : RuleId := ⟨name⟩
 
-private def schema (name : String) (metavariables : List (String × Nat))
+def schema (name : String) (metavariables : List (String × Nat))
     (premises : List Pattern) (conclusion : Pattern) : RuleSchema :=
   { id := ruleId name, metavariables, premises, conclusion }
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.RhoScopeFiniteStep
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeStrata
-import Mettapedia.OSLF.Framework.RhoGeneratedScopeSubstitution
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopeFiniteStep
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeStrata
+public import Mettapedia.OSLF.Framework.RhoGeneratedScopeSubstitution
 
 /-!
 # Constructed certificates for atomic and recursive scope parts
@@ -10,6 +12,9 @@ the parsed child name, its complete bounded certificate and the actual drop
 readout. These data are assembled into the existing scope derivation, rather
 than extracted from erased propositional existence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

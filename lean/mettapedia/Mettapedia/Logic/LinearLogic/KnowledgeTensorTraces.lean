@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorLending
+module
+
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorLending
 
 /-!
 # Independent uses commute inside a run
@@ -22,6 +24,8 @@ Runs that agree in both orders need not be independent; the controls file has a 
 that take and remake one occurrence, run in both orders to the same state, and are not
 independent. Commuting to the same state is therefore weaker than independence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

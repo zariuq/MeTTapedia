@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.X86FrameIncrement
+module
+
+public import Mettapedia.Machines.TIsa.X86FrameIncrement
 
 /-!
 # Fetched register and immediate stores into runtime-frame words
@@ -14,6 +16,9 @@ sign extension and suffix preservation, and refuse zero extension of that
 negative value. Whole-handler/program, emitter and ABI composition remain
 separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -328,15 +333,15 @@ theorem result_frame (state : State) (base : BitVec 48) (value : Word) (finish :
     (X86StateFrame.registerOnly (X86Execution.pointer_frame _ finish))
 
 namespace Controls
-private def modeControl : Vector (BitVec 64) 7 :=
+def modeControl : Vector (BitVec 64) 7 :=
   Vector.ofFn (fun index => if index.val = 0 then (0x400#64) else (0#64))
-private def attributes : Vector (BitVec 16) 6 :=
+def attributes : Vector (BitVec 16) 6 :=
   Vector.ofFn (fun index => if index.val = 1 then (0x200#16) else (0#16))
-private def visible : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
-private def controls : Vector (BitVec 64) 17 := Vector.replicate 17 (0#64)
-private def code (immediate : BitVec 32) : List Nat :=
+def visible : Vector (BitVec 16) 6 := Vector.replicate 6 (0#16)
+def controls : Vector (BitVec 64) 17 := Vector.replicate 17 (0#64)
+def code (immediate : BitVec 32) : List Nat :=
   [0x48, 0xc7, 0x87, 0, 0, 0, 0] ++ (List.range 4).map (fun index => (immediate.extractLsb' (8 * index) 8).toNat)
-private def cells (immediate : BitVec 32) : List (Nat × BitVec 8) :=
+def cells (immediate : BitVec 32) : List (Nat × BitVec 8) :=
   (List.range 11).map (fun index => (4096 + index, BitVec.ofNat 8 (((code immediate)[index]?).getD 0))) ++ [(8200, 42#8)]
 private theorem distinct (immediate : BitVec 32) :
     (cells immediate).Pairwise (fun left right => (left.1 == right.1) = false) := by
@@ -344,7 +349,7 @@ private theorem distinct (immediate : BitVec 32) :
     simp only [cells, List.map_append, List.map_map, Function.comp_def]
     decide
   simpa only [List.nodup_iff_pairwise_ne, List.pairwise_map, beq_eq_false_iff_ne] using keys
-private def mapped (immediate : BitVec 32) : State :=
+def mapped (immediate : BitVec 32) : State :=
   let registers := (∅ : Std.ExtDHashMap Register RegisterType).insert .ms_reg false
   let registers := registers.insert .fault_reg false
   let registers := registers.insert .msrs modeControl

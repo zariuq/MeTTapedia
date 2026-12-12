@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafEvidenceCoherence
-import Mettapedia.TypeTheory.DisplayedPresheafFamilyAction
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafEvidenceCoherence
+public import Mettapedia.TypeTheory.DisplayedPresheafFamilyAction
 
 /-!
 # The coherent action of proof-retaining dependent sums
@@ -9,6 +11,9 @@ Its identity and composition comparisons are the actual receipt removal
 and reassociation maps. The bicategorical coherence laws compare complete
 dependent certificates rather than only their predicate supports.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

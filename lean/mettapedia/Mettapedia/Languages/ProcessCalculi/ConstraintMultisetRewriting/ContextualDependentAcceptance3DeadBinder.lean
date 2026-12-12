@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance3Anywhere
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralDeadBinder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance3Anywhere
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentIntersectionGeneralDeadBinder
 
 /-!
 # A conditional decision for the dead-binder family, on the permuted class
@@ -14,6 +16,9 @@ and the closure of the cumulative round on `PermutedNormal` (`dead_decided_of_cu
 It is conditional: at the tower firing and closure do not both hold, since the conclusion would decide `crossStore`,
 solvable and without principal answer (`ContextualDependentSweep.Witnesses.fragment_without_principal_answer`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

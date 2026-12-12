@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.HE.NativeArgumentControlMachine
-import Mettapedia.Languages.MeTTa.HE.NativeArgumentControlEncoding
-import Mettapedia.Machines.RevisionDependencySet
+module
+
+public import Mettapedia.Languages.MeTTa.HE.NativeArgumentControlMachine
+public import Mettapedia.Languages.MeTTa.HE.NativeArgumentControlEncoding
+public import Mettapedia.Machines.RevisionDependencySet
 
 /-!
 # Ordered reply history and retained phase invariants
@@ -20,6 +22,9 @@ remaining authority when world changes preserve the other consumer's consulted
 support. Physical registry order, scan cost and external-effect order are
 separate observations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

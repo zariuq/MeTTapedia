@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.ModeStateEnergyProfileFork
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.ModeStateEnergyProfileFork
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Log-Energy Chart Fork on the Shared Mode State
@@ -13,6 +15,8 @@ It replaces the raw squared Sobolev energy by the smoother quantity
 * The hard-side analogue asking whether `log (1 + energy) > 0` still lands on
   the bad side: it is tail-spike stable but disagrees at `modeZero`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

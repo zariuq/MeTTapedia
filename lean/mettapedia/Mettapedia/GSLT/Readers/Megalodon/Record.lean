@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Readers.Megalodon.Correspondence
+module
+
+public import Mettapedia.GSLT.Readers.Megalodon.Correspondence
+import all Init.Data.Repr
 
 /-!
 # Reading Megalodon's record gives back the objects Megalodon printed
@@ -19,6 +22,9 @@ newlines (`plainText`, `inSort_str`), and Megalodon's names and identities are s
 The generic facts about the check's printer (`printItems_lit`, `printItems_nt`, `printItems_tok`,
 `printItems_nil`, `printTree_node`) hold for every grammar.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -216,8 +222,8 @@ abbrev G : Grammar := setting.grammar
 
 theorem tokenSorts_G : G.tokenSorts = ["zero_tok", "pos_tok", "str_tok"] := by decide +kernel
 
-private abbrev l (s : String) : Sym := .lit s
-private abbrev n (s : String) : Sym := .nt s
+abbrev l (s : String) : Sym := .lit s
+abbrev n (s : String) : Sym := .nt s
 
 theorem prod_nat_zero : G.prodOf? "nat_zero" = some ⟨"nat_zero", "mg_nat", [.tok "zero_tok"]⟩ := by decide +kernel
 theorem prod_nat_pos : G.prodOf? "nat_pos" = some ⟨"nat_pos", "mg_nat", [.tok "pos_tok"]⟩ := by decide +kernel

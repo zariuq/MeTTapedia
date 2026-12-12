@@ -1,6 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingCollectionReadout
-import Mettapedia.Languages.MeTTa.PeTTa.StreamingRegionReachability
-import Lean.Elab.Tactic.Cbv
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingCollectionReadout
+import all Mettapedia.Languages.MeTTa.PeTTa.StreamingCollectionReadout
+public import Mettapedia.Languages.MeTTa.PeTTa.StreamingRegionReachability
+import all Mettapedia.Languages.MeTTa.PeTTa.StreamingRegionReachability
+public import Lean.Elab.Tactic.Cbv
+import all Init.Data.Repr
+import all Init.Data.ByteArray.Basic
 
 /-!
 # Independent source models, isolated answers and capture controls
@@ -10,6 +16,9 @@ Copying preserves each pair's internal sharing and separates the two answers.
 An incorrect whole-bank renaming passes individual observations but fails the
 joint one. A caller with an unallocated future key can capture a fresh copy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

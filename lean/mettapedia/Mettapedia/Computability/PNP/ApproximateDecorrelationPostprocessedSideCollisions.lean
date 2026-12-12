@@ -1,14 +1,18 @@
-import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedSideBalance
-import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedSideImbalance
-import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedSidePredicates
-import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedSideDecoders
-import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedSideRanges
+module
+
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedSideBalance
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedSideImbalance
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedSidePredicates
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedSideDecoders
+public import Mettapedia.Computability.PNP.ApproximateDecorrelationPostprocessedSideRanges
 
 /-!
 # PNP approximate decorrelation: postprocessed-side layer
 
 This module contains the postprocessed-side collision witnesses and pointwise collision packages.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Modulo
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Modulo
 
 /-!
 # Adding rows commutes with a step that asks no query
@@ -23,6 +25,8 @@ Each side condition has its counterexample in the tree:
 A tell is not covered: a firing with no query is switched off by a tell that contradicts its own
 equations on an unknown it shares with the state.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

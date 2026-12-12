@@ -1,4 +1,6 @@
-import Mettapedia.Languages.HOLLight.MeTTa.InferenceSchedule
+module
+
+public import Mettapedia.Languages.HOLLight.MeTTa.InferenceSchedule
 
 /-!
 # Reading and rebuilding the ten authored HOL Light requests
@@ -8,6 +10,9 @@ selects a rule kind and retains its actual operands and ordered premise keys;
 it does not establish the side conditions of an admitted invocation. Those
 remain the source reader, cache authorization and original rule semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

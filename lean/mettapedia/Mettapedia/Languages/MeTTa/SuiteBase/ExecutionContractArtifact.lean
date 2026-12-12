@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SuiteBase.ExecutionContractCore
+module
+
+public import Mettapedia.Languages.MeTTa.SuiteBase.ExecutionContractCore
 
 /-!
 # MeTTa Execution Contract Artifact
@@ -6,13 +8,16 @@ import Mettapedia.Languages.MeTTa.SuiteBase.ExecutionContractCore
 Rendering, linting, and checksum logic for execution-contract artifacts.
 -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.ExecutionContract
 
 open Mettapedia.Languages.MeTTa.ElaboratedCore
 
 open Mettapedia.Languages.MeTTa.RuntimeKernel
 open MeTTailCore.MeTTaIL.EffectSafety
-open MeTTailCore.MeTTaIL.LookupPlan
+open MeTTailCore.MeTTaIL.LookupPlan (LookupFamilyPlan LookupPlanArtifact SignatureArg DemandSignature BindingMode UsageKind)
 
 /-- Shared artifact exported for runtime consumers. Schema version 4 widens the
 contract vocabulary with explicit control lanes. -/
@@ -559,7 +564,7 @@ private def renderEntry : ExecutionContractEntry → String
   | .aggregationBuiltin entry => renderAggregationBuiltin entry
   | .controlBuiltin entry => renderControlBuiltin entry
 
-def ExecutionContractArtifact.renderJson (a : ExecutionContractArtifact) : String :=
+@[no_expose] def ExecutionContractArtifact.renderJson (a : ExecutionContractArtifact) : String :=
   let norm := normalizeArtifact a
   "{"
     ++ "\"schema_version\":" ++ jsonNat norm.schemaVersion ++ ","
@@ -863,7 +868,7 @@ private def lintControlBuiltin (e : ControlBuiltinContract) : List String :=
     else []
   headErrs ++ arityErrs ++ ownerErrs ++ kernelErrs ++ effectErrs ++ theoremErrs
 
-def ExecutionContractArtifact.lintErrors (a : ExecutionContractArtifact) : List String :=
+@[no_expose] def ExecutionContractArtifact.lintErrors (a : ExecutionContractArtifact) : List String :=
   let norm := normalizeArtifact a
   let schemaErrs :=
     if norm.schemaVersion < 1 then
@@ -903,8 +908,8 @@ def ExecutionContractArtifact.lintErrors (a : ExecutionContractArtifact) : List 
 def ExecutionContractArtifact.isLintClean (a : ExecutionContractArtifact) : Bool :=
   a.lintErrors.isEmpty
 
-private def fnv64Offset : UInt64 := 14695981039346656037
-private def fnv64Prime : UInt64 := 1099511628211
+def fnv64Offset : UInt64 := 14695981039346656037
+def fnv64Prime : UInt64 := 1099511628211
 
 def checksumText (text : String) : UInt64 :=
   text.toList.foldl

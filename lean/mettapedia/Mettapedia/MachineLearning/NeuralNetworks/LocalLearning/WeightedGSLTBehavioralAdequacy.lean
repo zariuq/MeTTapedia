@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLT
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLT
 
 /-!
 # Behavioral adequacy of weighted-GSLT local learning
@@ -16,6 +18,8 @@ choice probabilities equal.  A reward-sensitive local update is a positive
 control.  Its activity and weight changes are projections of one integrated
 transition, so the control does not introduce a separate training relation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.LocalLearning
 namespace WeightedGSLTBehavioralAdequacy

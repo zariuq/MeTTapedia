@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Kripke
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.StrongNormalization.Kripke
 
 /-!
 # Realizers of numbers, of identity proofs and of codes
@@ -33,6 +35,8 @@ constant whose unfolding, once the variable completes its arguments, does not
 terminate. The realizers of codes are therefore those whose decoding is
 strongly normalizing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

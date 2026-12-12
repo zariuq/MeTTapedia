@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassPresheafDescent
-import Mettapedia.GSLT.Topos.ConstructivePresheafDependentFunctions
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.PowerClassPresheafDescent
+public import Mettapedia.GSLT.Topos.ConstructivePresheafDependentFunctions
 
 /-!
 # Constructive contextual products and sums of material-family models
@@ -11,6 +13,9 @@ dependent codomain is regrouped from actual presheaf comprehension without
 choosing representatives. The resulting hom equivalences retain the
 actual arguments, values and restriction arrows.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

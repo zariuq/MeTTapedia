@@ -1,6 +1,36 @@
-import Mettapedia.Languages.HOLLight.SourceRuleSpecialization
-import Mettapedia.Languages.HOLLight.ArgumentListProgram
-import Mettapedia.Computability.RetainedWordProgram
+module
+
+public import Mettapedia.Languages.HOLLight.SourceRuleSpecialization
+public import Mettapedia.Languages.HOLLight.ArgumentListProgram
+public import Mettapedia.Computability.RetainedWordProgram
+
+public meta import Mettapedia.Languages.HOLLight.SourceRuleSpecialization
+import all Mettapedia.Languages.HOLLight.SourceRuleSpecialization
+public meta import Mettapedia.Languages.HOLLight.ArgumentListProgram
+import all Mettapedia.Languages.HOLLight.ArgumentListProgram
+public meta import Mettapedia.Computability.RetainedWordProgram
+import all Mettapedia.Computability.RetainedWordProgram
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # Original source-specialization table without finite-register enumeration
@@ -631,7 +661,7 @@ def initialRegisters (rule : RuleSchema) (prior : Nat) (within : prior < ScopedR
     (machine rule prior within).σ :=
   (admissionInitial (ScopedRuleSpecialization.rowArity rule),(successInitial rule prior within,none),none)
 theorem initialRegisters_eq (rule : RuleSchema) (prior : Nat) (within : prior < ScopedRuleSpecialization.rowArity rule) :
-    initialRegisters rule prior within = (machine rule prior within).initialState := rfl
+    initialRegisters rule prior within = (machine rule prior within).initialState := by rfl
 def initial (rule : RuleSchema) (prior : Nat) (within : prior < ScopedRuleSpecialization.rowArity rule)
     (word : List (Option Alphabet)) : (machine rule prior within).Cfg where
   l := some (.inl (.inl .scan))
@@ -668,3 +698,5 @@ theorem step_eq (rule : RuleSchema) (prior : Nat) (within : prior < ScopedRuleSp
   rfl
 
 end Mettapedia.Languages.HOLLight.SourceRuleSpecialization.Program
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.Static
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence.Characterization.Static
 
 /-!
 # Congruent states are statically equivalent, beside programs that leave a constant unused
@@ -13,6 +15,8 @@ The content direction of the characterization of `Static` (see `Static` for the 
 * **`congruent_iff_static`** (bounded `P`) and **`static_iff`** (no rules): congruence of states is
   exactly the static equivalence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -40,10 +44,10 @@ theorem countAt_eq_of_congruent {P P' : Program Tm} {z : ℕ}
     (belowU : ∀ o ∈ u.present, ∀ j : ℕ, Subst.applyTerm σ₀ (u.label o) = .const j → j < z)
     (avoidsV : Avoids z v) (avoidsV' : Avoids (z + 1) v) (k : ℕ) :
     countAt σ₀ v k = countAt σ₀ u k := by
-  have relatedProbe : Cong ⟨P ∪ {probe k (countAt σ₀ u k) z}, u⟩
-      ⟨P' ∪ {probe k (countAt σ₀ u k) z}, v⟩ := related.addRules {probe k (countAt σ₀ u k) z}
-  have member : probe k (countAt σ₀ u k) z ∈ P ∪ {probe k (countAt σ₀ u k) z} :=
-    Set.mem_union_right _ (Set.mem_singleton _)
+  have relatedProbe : Cong ⟨P + {probe k (countAt σ₀ u k) z}, u⟩
+      ⟨P' + {probe k (countAt σ₀ u k) z}, v⟩ := related.addRules {probe k (countAt σ₀ u k) z}
+  let member : (P + {probe k (countAt σ₀ u k) z}).Occurrences (probe k (countAt σ₀ u k) z) :=
+    ⟨Sum.inr PUnit.unit, rfl⟩
   have admitted := probe_admitted member ⟨PUnit.unit, σ₀, solvedU⟩ pinnedU
     (fresh_identity u.present)
   obtain ⟨T', moved, relatedResults⟩ :=
@@ -58,7 +62,7 @@ theorem countAt_eq_of_congruent {P P' : Program Tm} {z : ℕ}
     (by omega)
   have barbRight : MayBarb X (pat (c z)) T'.state :=
     candidate_congruent.barbs relatedResults _ barbLeft
-  rcases (Set.mem_union _ _ _).mp h.member with inP' | isProbe
+  rcases Program.mem_add.mp h.member with inP' | isProbe
   · exfalso
     have avoids : ∀ z'' : ℕ, z ≤ z'' → ∀ t ∈ h.rule.terms, t ≠ .const z'' := by
       intro z'' above t inside same
@@ -72,7 +76,7 @@ theorem countAt_eq_of_congruent {P P' : Program Tm} {z : ℕ}
     have swapped := mayBarb_swap avoidZ avoidZ' barbRight
     rw [reached'] at swapped
     exact noBarbLeft (candidate_congruent.barbs relatedResults.symm _ swapped)
-  · exact count_of_probe h isProbe admittedH solvedV
+  · exact count_of_probe h (Program.mem_singleton.mp isProbe) admittedH solvedV
 
 /-! ## The rows -/
 
@@ -249,10 +253,10 @@ theorem mentions_of_congruent {P P' : Program Tm} (boundP' : Bounded P') {s t : 
       exact Function.update_self w g σ
     exact ne_const_size _ (moved.trans atW)
   -- The left opens the unknown of the rule that tells `x = 5` as `w`.
-  have relatedA : Cong ⟨P ∪ ({tellX} ∪ {idle}), s⟩ ⟨P' ∪ ({tellX} ∪ {idle}), t⟩ :=
-    related.addRules ({tellX} ∪ {idle})
-  let lf : Firing ℕ E (P ∪ ({tellX} ∪ {idle})) s.frame :=
-    ⟨tellX, Or.inr (Or.inl rfl), PUnit.unit, fun _ => .var w, ⟨[], [], []⟩, []⟩
+  have relatedA : Cong ⟨P + ({tellX} + {idle}), s⟩ ⟨P' + ({tellX} + {idle}), t⟩ :=
+    related.addRules ({tellX} + {idle})
+  let lf : Firing ℕ E (P + ({tellX} + {idle})) s.frame :=
+    ⟨tellX, ⟨Sum.inr (Sum.inl PUnit.unit), rfl⟩, PUnit.unit, fun _ => .var w, ⟨[], [], []⟩, []⟩
   have admittedL : lf.Admits X s := by
     refine (admits_iff lf).mpr ⟨?_, ⟨List.nodup_nil, List.nodup_nil, rfl, rfl, rfl, rfl⟩, ?_, ?_,
       fun check inside => absurd inside List.not_mem_nil,
@@ -370,9 +374,9 @@ theorem mentions_of_congruent {P P' : Program Tm} (boundP' : Bounded P') {s t : 
   -- The right moves by the rule that does nothing; the left cannot move.
   have rightMoves : Moves ⟨T'.program, tellState T'.state [(.var w, c 6)]⟩ := by
     rw [program]
-    exact idle_moves (Set.mem_union_right _ (Set.mem_union_right _ (Set.mem_singleton _))) _
+    exact idle_moves (Program.mem_add.mpr (.inr (Program.mem_add.mpr (.inr (Program.mem_singleton.mpr rfl))))) _
       rightSolvable
-  exact stuck_of_unsolvable (S := ⟨P ∪ ({tellX} ∪ {idle}), tellState (lf.result X s)
+  exact stuck_of_unsolvable (S := ⟨P + ({tellX} + {idle}), tellState (lf.result X s)
     [(.var w, c 6)]⟩) leftStuck (relatedTold.symm.moves rightMoves)
 
 /-! ## The characterization -/

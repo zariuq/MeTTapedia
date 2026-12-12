@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedBetaPath
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayComputedFamilyComparison
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedBetaPath
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayComputedFamilyComparison
 
 /-!
 # Dependent families after finite qualified computations
@@ -10,6 +12,8 @@ qualified paths meet at one neutral term, their values agree on valid
 environments. Actual certificate instantiation then compares their dependent
 family instances. This makes no normalization claim outside those paths.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

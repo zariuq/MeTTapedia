@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.DemandPremises
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CarrierTyping
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Machines.Table.Native
+module
+
+public import Mettapedia.GSLT.Compilation.DemandPremises
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CarrierTyping
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Machines.Table.Native
 
 /-! # Sorted observations of compiled first-order root rewrites
 
@@ -9,6 +11,9 @@ schemata, and decode and check each returned row. The two sorts may differ.
 The caller supplies a source reading and receives any error from that reading
 or the root compiler.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -46,7 +51,7 @@ namespace Program
 def rows (p : Program) (sourceType : TypeExpr) (s : Pattern) : List Expr :=
   if checkCarrierTyped p.language sourceType s then successors p.schemas (encode s) else []
 
-private def read (p : Program) (outputType : TypeExpr) (row : Expr) : Option Pattern := do
+def read (p : Program) (outputType : TypeExpr) (row : Expr) : Option Pattern := do
   let value ← DemandPremises.decodePattern row
   if checkCarrierTyped p.language outputType value then some value else none
 
@@ -93,7 +98,7 @@ theorem answers_iff_firing (p : Program) {sourceType outputType : TypeExpr} {s t
     {st : SState Nat} (reading : ReadsBag st {encode s}) :
     t ∈ p.answers sourceType outputType s ↔
       CarrierTyped p.language sourceType s ∧ CarrierTyped p.language outputType t ∧
-      ∃ g : RuleSyntax.Firing Nat E {r | r ∈ rootRules p.schemas} st.frame,
+      ∃ g : RuleSyntax.Firing Nat E (RuleSyntax.Program.ofList (rootRules p.schemas)) st.frame,
         ∃ adm : (schematicStep Nat (rootRules p.schemas)).Admits g,
           ReadsBag ((schematicStep Nat (rootRules p.schemas)).result g adm) {encode t} := by
   rw [p.answers_iff RelationEnv.empty,

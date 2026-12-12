@@ -1,8 +1,12 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-! Flat hexadecimal transport for counted binary evidence. Decoding walks
 pairs with a reversed accumulator, so byte count does not become parser
 nesting depth. Uppercase and lowercase hexadecimal digits are accepted. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

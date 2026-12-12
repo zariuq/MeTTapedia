@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Parsing.HornEquationInstantiation
+module
+
+public import Mettapedia.GSLT.Parsing.HornEquationInstantiation
 
 /-!
 # Checking contextual paths of authored equation occurrences
@@ -13,6 +15,9 @@ This checks supplied finite paths. It is not a search procedure, a PeTTa
 evaluator, or a native execution correspondence theorem. Primitive evaluation
 and binding constructs are not equation-context steps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -322,7 +327,7 @@ theorem Path.context {program : Program} {actions : List Action}
       actions.map Action.occurrence := by
   simp [List.map_map, underArgument]
 
-private def constantRule : Rule :=
+def constantRule : Rule :=
   ⟨"constant", ⟨"metta-equation",
     .cons (.app "f" .nil) (.cons (.atom "a") .nil)⟩, []⟩
 

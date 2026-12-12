@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.CostRestorationSourceVariable
-import Mettapedia.GSLT.LanguageDef.CostRestorationBoundaryVariable
-import Mettapedia.GSLT.LanguageDef.CostStaticPlanProvenancedReification
-import Mettapedia.GSLT.LanguageDef.CostStaticRootView
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalLaws
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostFillDeterminism
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRestorationSourceVariable
+public import Mettapedia.GSLT.LanguageDef.CostRestorationBoundaryVariable
+public import Mettapedia.GSLT.LanguageDef.CostStaticPlanProvenancedReification
+public import Mettapedia.GSLT.LanguageDef.CostStaticRootView
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalLaws
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostFillDeterminism
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
 
 /-!
 # Restoration of membership-certified static free variables
@@ -19,6 +21,9 @@ and unambiguous static decomposition identifies the two independently built
 child normal forms.  The resulting complete semantic-key equality places both
 endpoint spellings in one slot of the common restoration cospan.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus
 

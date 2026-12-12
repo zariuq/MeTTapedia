@@ -1,8 +1,10 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaExecution
-import Mettapedia.Languages.MeTTa.SpaceTheory.ModuleTheories
-import Mettapedia.Languages.MeTTa.SpaceTheory.ModuleReferences
-import Mettapedia.Languages.MeTTa.SpaceTheory.EffectfulModules
-import Mettapedia.Machines.OrderedDependencyIds
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaExecution
+public import Mettapedia.Languages.MeTTa.SpaceTheory.ModuleTheories
+public import Mettapedia.Languages.MeTTa.SpaceTheory.ModuleReferences
+public import Mettapedia.Languages.MeTTa.SpaceTheory.EffectfulModules
+public import Mettapedia.Machines.OrderedDependencyIds
 
 /-!
 # Linked and local PeTTa module extensions
@@ -13,6 +15,9 @@ the declaration view. The ordinary PeTTa rule still executes against
 the actual store: installing a link does not write the destination or
 replace the arguments, effects or continuation of an evaluator step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -271,17 +276,17 @@ theorem freshly_instantiated_key_is_separate (current : Effects.State) (initial 
 
 section Controls
 
-private def definition (answer : String) : Atom :=
+def definition (answer : String) : Atom :=
   .expression [.symbol "=", .expression [.symbol "weather"], .symbol answer]
-private def provider : Handle := (Effects.empty.allocate [definition "Cold"]).1
-private def started : Effects.State := (Effects.empty.allocate [definition "Cold"]).2
-private def links : Scope := Scope.empty.link provider (by decide +kernel) Scope.empty
-private def copied : Effects.State := (includeAtoms started .self [definition "Cold"]).getD started
-private def updated (store : Effects.State) : Effects.State :=
+def provider : Handle := (Effects.empty.allocate [definition "Cold"]).1
+def started : Effects.State := (Effects.empty.allocate [definition "Cold"]).2
+def links : Scope := Scope.empty.link provider (by decide +kernel) Scope.empty
+def copied : Effects.State := (includeAtoms started .self [definition "Cold"]).getD started
+def updated (store : Effects.State) : Effects.State :=
   (store.write provider [definition "Warm"]).getD store
-private def ready (store : Effects.State) : Eval.Configuration :=
+def ready (store : Effects.State) : Eval.Configuration :=
   { state := store, control := .arguments [] (.function "weather") [] [] 0 }
-private def captured (store : Effects.State) (answer : String) : Eval.Configuration :=
+def captured (store : Effects.State) (answer : String) : Eval.Configuration :=
   { ready store with control := .sequence [.evaluate [] (.symbol answer)] [] }
 
 private theorem weather_clause (store : Effects.State) (answer : String) :

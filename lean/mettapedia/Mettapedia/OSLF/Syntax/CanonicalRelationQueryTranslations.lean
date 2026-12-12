@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.CanonicalRelationQueryEvents
+module
+
+public import Mettapedia.OSLF.Syntax.CanonicalRelationQueryEvents
 
 /-!
 # Occurrence-aware translations of relation-query tables
@@ -9,6 +11,9 @@ positions, with an equation saying that the selected tuple is preserved.
 These maps compose and act on the dependent query events. Faithful maps also
 preserve the distinction between separate occurrences of the same tuple.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

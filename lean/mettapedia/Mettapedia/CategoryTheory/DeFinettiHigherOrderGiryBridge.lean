@@ -1,8 +1,10 @@
-import Mettapedia.CategoryTheory.DeFinettiMarkovGiryBridge
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHigherOrder
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.PrefixMeasure
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
+module
+
+public import Mettapedia.CategoryTheory.DeFinettiMarkovGiryBridge
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHigherOrder
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.PrefixMeasure
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 /-!
 # Higher-Order Markov Bridge to the Borel/Giry Layer
@@ -20,6 +22,9 @@ We keep the boundary explicit:
 * no measurable-space structure on `HigherOrderMarkovParam` itself is claimed
   here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

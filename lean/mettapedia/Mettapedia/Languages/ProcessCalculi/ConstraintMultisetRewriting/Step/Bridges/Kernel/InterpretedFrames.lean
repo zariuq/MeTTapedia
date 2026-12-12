@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
 
 /-!
 # Interpreted term frames with explicit inhabited environments
@@ -12,6 +14,8 @@ This is a semantic frame instance. It supplies no decision procedure for
 function equality, no executable guard evaluator, and no finite presentation
 of the interpreted values.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -54,17 +58,17 @@ def extensions : RuleSyntax.Extensions Hom where
 
 def canonical {Value : Type v} {Occurrence : Type w}
     {program : RuleSyntax.Program (Terms Value)} {old : Frame.{u}}
-    (rule : RuleSyntax.Rule (Terms Value)) (member : rule ∈ program)
+    (rule : RuleSyntax.Rule (Terms Value)) (site : program.Occurrences rule)
     (selection : Selection Occurrence) :
     RuleSyntax.Firing Occurrence extensions program old :=
-  ⟨rule, member, rule.locals, Prod.snd, selection, []⟩
+  ⟨rule, site, rule.locals, Prod.snd, selection, []⟩
 
 theorem canonical_fresh {Value : Type v} {Occurrence : Type w}
     {program : RuleSyntax.Program (Terms Value)}
     (state : RuleSyntax.State (Terms Value) Occurrence)
-    (rule : RuleSyntax.Rule (Terms Value)) (member : rule ∈ program)
+    (rule : RuleSyntax.Rule (Terms Value)) (site : program.Occurrences rule)
     (selection : Selection Occurrence) :
-    (canonical (old := state.frame) rule member selection).Fresh (frames Value) state := by
+    (canonical (old := state.frame) rule site selection).Fresh (frames Value) state := by
   intro later old locals
   exact ⟨fun environment => (old environment, locals environment),
     fun _ _ => rfl, fun _ _ => rfl⟩

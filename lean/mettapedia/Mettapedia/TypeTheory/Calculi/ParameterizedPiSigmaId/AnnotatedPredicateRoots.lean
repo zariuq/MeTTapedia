@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateEquality
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.SchemaJudgmentCode
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateEquality
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.SchemaJudgmentCode
 
 /-!
 # Interpreting actual source schema-table citations
@@ -11,6 +13,8 @@ is interpreted. Receipts retain the decoded row and lookup evidence; the
 resulting proof is constructed by substitution, not supplied by the caller.
 Source judgment/context checking remains the separate admission gate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

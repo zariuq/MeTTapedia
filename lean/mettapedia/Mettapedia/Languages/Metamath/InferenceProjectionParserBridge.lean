@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Metamath.InferenceProjection
-import Metamath.WellFormedness
+module
+
+public import Mettapedia.Languages.Metamath.InferenceProjection
+public import Metamath.WellFormedness
 
 /-!
 # Parser invariants for the Metamath inference projection
@@ -12,6 +14,9 @@ list is extensionally exact with respect to the runtime object map.
 
 No prefix-completeness or runtime-step correspondence claim is made here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceProjectionParserBridge
 

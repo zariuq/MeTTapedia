@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.BitFamilyWeightedRecovery
+module
+
+public import Mettapedia.Computability.PNP.BitFamilyWeightedRecovery
 
 /-!
 # Regression checks for weighted bit-family recovery
@@ -7,6 +9,8 @@ These wrappers pin the epsilon-form weighted exact-recovery theorem for
 bit-encoded families.  They keep the same-route PNP recovery certificate
 available as a small downstream obligation over `ENNReal` sample mass.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.BitFamilyWeightedRecoveryRegression
 

@@ -1,9 +1,14 @@
-import Mettapedia.Languages.Metamath.SourceGSLTCompressedMMLean4
-import Mettapedia.Languages.Metamath.InferenceAssertionStepAgreement
-import Mettapedia.Languages.Metamath.InferenceAssertionStackInvariant
-import Mettapedia.Languages.Metamath.InferenceGeneratedProvesExecution
-import Mettapedia.Languages.Metamath.InferenceNormalStepReflection
-import Mettapedia.Languages.Metamath.InferenceProjectionRuntimeClassification
+module
+
+public import Mettapedia.Languages.Metamath.SourceGSLTCompressedMMLean4
+public import Mettapedia.Languages.Metamath.InferenceAssertionStepAgreement
+public import Mettapedia.Languages.Metamath.InferenceAssertionStackInvariant
+public import Mettapedia.Languages.Metamath.InferenceGeneratedProvesExecution
+public import Mettapedia.Languages.Metamath.InferenceNormalStepReflection
+public import Mettapedia.Languages.Metamath.InferenceProjectionRuntimeClassification
+
+
+@[expose] public section
 
 open Mettapedia.GSLT.LanguageDef
 

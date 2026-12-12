@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentOccursFull
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentOccursFull
 
 /-!
 # A rank that decomposition lowers
@@ -25,6 +27,9 @@ The conversion scan removes equations and so lowers it too (`scan_weight_lt`), a
 removes a declaration lowers its first component. The rank lives in `ℕ × ℕ` ordered
 lexicographically, which is well founded (`weightRank_wf`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

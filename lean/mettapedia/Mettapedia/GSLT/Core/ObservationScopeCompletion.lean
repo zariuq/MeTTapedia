@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ObservationDemandControl
-import Mettapedia.GSLT.Dynamics.SpaceExecutionClosureBoundary
+module
+
+public import Mettapedia.GSLT.Core.ObservationDemandControl
+public import Mettapedia.GSLT.Dynamics.SpaceExecutionClosureBoundary
 
 /-!
 # Observation-scope completion is not execution closure
@@ -21,6 +23,8 @@ discharged by a finite occurrence count alone.  This is the proof boundary
 needed by runtimes which stop a consumer after one witness while retaining an
 owned continuation for the unobserved alternatives.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

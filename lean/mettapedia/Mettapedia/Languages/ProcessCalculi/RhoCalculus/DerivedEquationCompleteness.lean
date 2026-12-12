@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefSemanticAgreement
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefCanonicalSection
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.OSLF.Framework.TypeSynthesis
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefSemanticAgreement
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefCanonicalSection
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
 # Generic equals bespoke: the presentation-derived rho equations reach the
@@ -23,6 +25,9 @@ Consequently the reflective canonical-equality generator that the agreement
 module admits is conservative over the core theory for rho: it adds no
 identification that the presentation-derived laws do not already supply.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedEquationCompleteness
 
@@ -481,32 +486,28 @@ mutual
                   subst bodyType
                   cases abstraction with
                   | lambda binder body =>
-                      cases binder with
-                      | none =>
-                          cases abstractionTyped with
-                          | lambda bodyTyped =>
-                              simp [isObjectPattern, isObjectPatternList] at object
-                              have channelEquiv := coreEquiv_canonicalize_name
-                                channelTyped object.1
-                              have bodyEquiv := coreEquiv_canonicalize_proc
-                                bodyTyped object.2
-                              have abstractionEquiv :
-                                  CoreEquiv base (.lambda none body)
-                                    (.lambda none (canonicalize body)) := by
-                                have filled :=
-                                  equationEquiv_fill (.lambda none .hole) bodyEquiv
-                                simp only [OneHoleContext.fill] at filled
-                                exact filled
-                              have congruence : CoreEquiv base
-                                  (.apply "PInput" [channel, .lambda none body])
-                                  (.apply "PInput"
-                                    [canonicalize channel,
-                                      .lambda none (canonicalize body)]) :=
-                                equationEquiv_apply_of_forall₂ "PInput"
-                                  (.cons channelEquiv (.cons abstractionEquiv .nil))
-                              exact congruence
-                      | some binderName =>
-                          simp [MatchesParameterRepresentation] at bodyRepresentation
+                      cases abstractionTyped with
+                      | lambda bodyTyped =>
+                          simp [isObjectPattern, isObjectPatternList] at object
+                          have channelEquiv := coreEquiv_canonicalize_name
+                            channelTyped object.1
+                          have bodyEquiv := coreEquiv_canonicalize_proc
+                            bodyTyped object.2
+                          have abstractionEquiv :
+                              CoreEquiv base (.lambda binder body)
+                                (.lambda binder (canonicalize body)) := by
+                            have filled :=
+                              equationEquiv_fill (.lambda binder .hole) bodyEquiv
+                            simp only [OneHoleContext.fill] at filled
+                            exact filled
+                          have congruence : CoreEquiv base
+                              (.apply "PInput" [channel, .lambda binder body])
+                              (.apply "PInput"
+                                [canonicalize channel,
+                                  .lambda binder (canonicalize body)]) :=
+                            equationEquiv_apply_of_forall₂ "PInput"
+                              (.cons channelEquiv (.cons abstractionEquiv .nil))
+                          exact congruence
                   | bvar index =>
                       simp [MatchesParameterRepresentation] at bodyRepresentation
                   | fvar name =>

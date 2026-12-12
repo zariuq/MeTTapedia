@@ -1,7 +1,9 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetDependentProducts
-import Mettapedia.GSLT.Core.ContextualLadderTerminal
-import Mettapedia.TypeTheory.ContextualProductComparison
-import Mettapedia.TypeTheory.ContextualSumComparison
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetDependentProducts
+public import Mettapedia.GSLT.Core.ContextualLadderTerminal
+public import Mettapedia.TypeTheory.ContextualProductComparison
+public import Mettapedia.TypeTheory.ContextualSumComparison
 
 /-!
 # A contextual model with actual dependent set codes
@@ -13,6 +15,8 @@ actual encoding/decoding inverse laws. Context substitution acts by pullback.
 This constructs semantic contextual structure, not a soundness theorem for
 all native syntax or its identity and inductive eliminators.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredIndexedFamilyTypedConversion
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorFamilies
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredIndexedFamilyTypedConversion
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeNaturalVectorFamilies
 
 /-!
 # Authored source for native natural numbers and indexed vectors
@@ -12,6 +14,9 @@ The source is authored once.  Nat and Vec are two formed candidate views of the
 same declaration world, and each view retains the complete equation-occurrence
 fibre through an exact equivalence with native iota evidence.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

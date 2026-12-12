@@ -1,9 +1,11 @@
-import Mettapedia.Logic.HOL.IndexedContainerDirectPositions
-import Mettapedia.Logic.HOL.OrderedConstructorSelectedChildren
-import Mettapedia.Logic.HOL.OrderedPositionFunctionalityControls
-import Mettapedia.GSLT.LanguageDef.IndexedContainerPositionTermsControls
-import Mettapedia.GSLT.LanguageDef.AdmittedChildPremiseControls
-import Mettapedia.GSLT.LanguageDef.AdmittedChildPremiseModelControls
+module
+
+public import Mettapedia.Logic.HOL.IndexedContainerDirectPositions
+public import Mettapedia.Logic.HOL.OrderedConstructorSelectedChildren
+public import Mettapedia.Logic.HOL.OrderedPositionFunctionalityControls
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerPositionTermsControls
+public import Mettapedia.GSLT.LanguageDef.AdmittedChildPremiseControls
+public import Mettapedia.GSLT.LanguageDef.AdmittedChildPremiseModelControls
 
 /-!
 # Source-selected recursive positions and repeated-index controls
@@ -14,6 +16,9 @@ their slot witnesses retain source ordinals through open prefixes. Separate
 equal-index segments cannot exchange their slots. The original admitted
 Cons child proof retains this stronger selection beside membership/motive.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

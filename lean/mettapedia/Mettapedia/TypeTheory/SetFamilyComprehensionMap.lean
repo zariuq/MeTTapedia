@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedFamilyObservation
-import Mettapedia.GSLT.Core.ContextualTypeCategory
+module
+
+public import Mettapedia.TypeTheory.DisplayedFamilyObservation
+public import Mettapedia.GSLT.Core.ContextualTypeCategory
 
 /-!
 # Fibre maps and comprehension in the set-families CwF
@@ -20,6 +22,9 @@ The value projection from value-and-route terms fails this criterion, while
 the joint value-and-route observation satisfies it.  Thus naturality of an
 observation alone does not imply preservation of CwF comprehension.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

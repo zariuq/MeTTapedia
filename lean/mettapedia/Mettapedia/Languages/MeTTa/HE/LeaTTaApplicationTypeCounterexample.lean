@@ -1,8 +1,32 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypeLoopCounterexample
-import MettaHyperonFull.Minimal.Interpreter
-import Std.Data.HashMap.Lemmas
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
+import all Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
+import all Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypeLoopCounterexample
+import all Mettapedia.Languages.MeTTa.HE.LeaTTaTypeLoopCounterexample
+public import MettaHyperonFull.Minimal.Interpreter
+public import Std.Data.HashMap.Lemmas
+import Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Find
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Std.Data.DHashMap.Internal.Raw
+import all Std.Data.HashMap.Basic
+
+@[expose] public section
 
 /-!
 # Unsound application-result inference counterexample
@@ -31,26 +55,26 @@ open Spec.Type
 open Spec.Type.Conformance
 open Spec.Type.RuntimeRefinement
 
-private def badApplicationSpace : Space :=
+def badApplicationSpace : Space :=
   Space.ofList [
     .expression [.symbol ":", .symbol "g",
       .expression [.symbol "->", .symbol "A", .symbol "R"]],
     .expression [.symbol ":", .symbol "b", .symbol "B"]]
 
-private def badApplicationEnv : Metta.Minimal.MinEnv :=
+def badApplicationEnv : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT [
     .expr [.sym ":", .sym "g", .expr [.sym "->", .sym "A", .sym "R"]],
     .expr [.sym ":", .sym "b", .sym "B"]] []
 
-private def badApplication : Atom :=
+def badApplication : Atom :=
   .expression [.symbol "g", .symbol "b"]
 
-private def badLeaApplication : Metta.Atom :=
+def badLeaApplication : Metta.Atom :=
   .expr [.sym "g", .sym "b"]
 
 /-- Pre-repair type lookup retained locally so the failure-swallowing behavior
 remains pinned after the executable is corrected. -/
-private def legacyGetTypes (env : Metta.Minimal.MinEnv) :
+def legacyGetTypes (env : Metta.Minimal.MinEnv) :
     Metta.Atom → List Metta.Atom
   | .gnd (.int _) => [.sym "Number"]
   | .gnd (.float _) => [.sym "Number"]
@@ -130,14 +154,14 @@ theorem repaired_getTypes_rejects_failed_argument_match :
     Metta.Minimal.matchReduced, Metta.matchAtoms, Metta.matchAtomsWith,
     BEq.beq, Metta.Atom.beq]
 
-private def cyclicApplicationEnv : Metta.Minimal.MinEnv :=
+def cyclicApplicationEnv : Metta.Minimal.MinEnv :=
   Metta.Minimal.MinEnv.ofAtomsGT [
     .expr [.sym ":", .sym "cyclic-g",
       .expr [.sym "->", .var "x", .var "y", .sym "R"]],
     .expr [.sym ":", .sym "cyclic-a", .expr [.sym "f", .var "y"]],
     .expr [.sym ":", .sym "cyclic-b", .expr [.sym "f", .var "x"]]] []
 
-private def cyclicLeaApplication : Metta.Atom :=
+def cyclicLeaApplication : Metta.Atom :=
   .expr [.sym "cyclic-g", .sym "cyclic-a", .sym "cyclic-b"]
 
 /-- The same legacy fold also accepted two individually loop-free argument
@@ -518,3 +542,5 @@ theorem no_spec_r1_result_after_failed_argument_match :
             Atom.undefinedType, Atom.atomType] at hconsistent
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaApplicationTypeCounterexample
+
+end

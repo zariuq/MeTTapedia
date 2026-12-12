@@ -1,6 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingEquivariance
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation
+import all Mettapedia.Languages.ProcessCalculi.PiCalculus.ForwardSimulation
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.EncodingEquivariance
 
 /-!
 # One step for one step, without restriction and replication
@@ -16,6 +19,9 @@ The existing forward simulation states the same correspondence for zero or
 more steps and up to structural congruence; it follows from this one.  Read
 along contexts, transitions are preserved one for one in this fragment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

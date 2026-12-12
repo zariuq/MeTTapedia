@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AddressPublication
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LocatedStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RegularParts
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.AddressPublication
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.LocatedStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.RegularParts
 
 /-! # One addressed Transform firing
 
@@ -24,6 +26,9 @@ This is a relation on firings, not a prescribed search engine or evaluation
 order. A language or optimized region may further restrict redex readiness,
 scope or observation. The executable scoped matcher and the labelled
 interchange licence are consumers of this relation. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph
 namespace RuleDomains
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)
@@ -173,8 +178,15 @@ inductive Source (Obj : Type) : (Obj → Type) → Type 1 where
   | roots {Tm : Obj → Type} (decl : Program Tm) : Source Obj Tm
   | parts (policy : Policy) (decl : Rules Obj) : Source Obj (@Values Obj)
 
+/-- The program of a rule domain: one site per clause of the domain and captures, holding the clause
+specialized at the captures. -/
 def rulesOf (ds : Rules Obj) : Program (@Values Obj) :=
-  {r : Rule (@Values Obj) | ∃ c ∈ ds.clauses, ∃ cs, r = c.specialize cs}
+  ⟨{x : Clause Obj × List Captured // x.1 ∈ ds.clauses}, fun x => x.1.1.specialize x.1.2⟩
+
+/-- The site of a clause of the domain at given captures. -/
+abbrev rulesOfOccurrence {ds : Rules Obj} {c : Clause Obj} (member : c ∈ ds.clauses) (cs : List Captured) :
+    (rulesOf ds).Occurrences (c.specialize cs) :=
+  ⟨⟨(c, cs), member⟩, rfl⟩
 
 abbrev Source.Permissions {Tm : Obj → Type} (src : Source Obj Tm) (O : Type) : Type :=
   match src with

@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.CarrierObjectNameLookup
-import Mettapedia.OSLF.Framework.ContextualCarrierClaims
-import Mettapedia.OSLF.Framework.ContextualModalExtension
-import Mettapedia.OSLF.Framework.SelectedNativeTypeDemand
+module
+
+public import Mettapedia.OSLF.Framework.CarrierObjectNameLookup
+public import Mettapedia.OSLF.Framework.ContextualCarrierClaims
+public import Mettapedia.OSLF.Framework.ContextualModalExtension
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeDemand
 
 /-!
 # Authored carrier support for source-indexed selected native types
@@ -17,6 +19,9 @@ name allocated by the earlier modal signature.  Consequently this extension
 adds only genuinely missing carrier/universe rows and their contextual claim
 bridges; it does not mutate the standalone modal generator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

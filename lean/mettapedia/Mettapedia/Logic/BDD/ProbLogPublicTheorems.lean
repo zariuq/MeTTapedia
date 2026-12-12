@@ -1,6 +1,8 @@
-import Mettapedia.Logic.BDD.ProbMeTTaBridge
-import Mettapedia.Logic.BDD.FirstOrderProbMeTTaBridge
-import Mettapedia.Logic.BDD.FirstOrderADTranslation
+module
+
+public import Mettapedia.Logic.BDD.ProbMeTTaBridge
+public import Mettapedia.Logic.BDD.FirstOrderProbMeTTaBridge
+public import Mettapedia.Logic.BDD.FirstOrderADTranslation
 
 /-!
 # ProbLog Public Theorems

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.InstrumentEquationMeasure
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentEquationMeasure
 
 /-!
 # Actual equation-class decomposition and freely adjoined argument bundles
@@ -13,6 +15,8 @@ than required to preserve a raw structural view.
 These labels record only the nullary probe and its argument position. A
 comparison with derived minimal-context labels is a separate construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

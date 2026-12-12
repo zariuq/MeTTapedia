@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareSubstitutionSemantics
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareSubstitutionSemantics
 
 /-!
 # Naturality of scoped-to-first-order erasure
@@ -12,6 +14,9 @@ The result is independent of typing and of any selected calculus instance.  It
 is the structural commuting square needed before a first-order checker result
 can be identified with a scoped substitution result.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

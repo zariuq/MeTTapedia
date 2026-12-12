@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeClosing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.NativeClosing
 
 /-!
 # Controls for the native residual and the closing leg
@@ -31,6 +33,8 @@ query given only by its region on the rows of its own frame has to be extended t
 firing publishes, which are not carried rows. Two extensions that agree with the query on every carried
 row can disagree on a published row, and with it on admission (`closure_extensions_disagree`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

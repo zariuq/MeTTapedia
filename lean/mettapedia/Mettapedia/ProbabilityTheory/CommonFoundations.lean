@@ -31,10 +31,13 @@ different probability theories.
 * [Cox, *The Algebra of Probable Inference*][cox1961]
 * [de Finetti, *Theory of Probability*][definetti1974]
 -/
+module
 
-import Mathlib.Algebra.Order.Ring.Defs
-import Mathlib.Order.Lattice
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.Basic
+public import Mathlib.Algebra.Order.Ring.Defs
+public import Mathlib.Order.Lattice
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.Basic
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.CommonFoundations
 

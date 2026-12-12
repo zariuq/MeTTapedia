@@ -1,31 +1,33 @@
-import Mettapedia.Logic.HOL.Henkin1950.Syntax
-import Mettapedia.Logic.HOL.Henkin1950.Semantics
-import Mettapedia.Logic.HOL.Henkin1950.Soundness
-import Mettapedia.Logic.HOL.Henkin1950.ExtensionalSoundness
-import Mettapedia.Logic.HOL.Henkin1950.AxiomSchemes
-import Mettapedia.Logic.HOL.Henkin1950.DerivedResults
-import Mettapedia.Logic.HOL.Henkin1950.InferenceRules
-import Mettapedia.Logic.HOL.Henkin1950.QuotedValidities
-import Mettapedia.Logic.HOL.Henkin1950.PrimeExtensions
-import Mettapedia.Logic.HOL.Henkin1950.CompleteTheories
-import Mettapedia.Logic.HOL.Henkin1950.MaximalTheories
-import Mettapedia.Logic.HOL.Henkin1950.TermQuotients
-import Mettapedia.Logic.HOL.Henkin1950.TruthValues
-import Mettapedia.Logic.HOL.Henkin1950.CanonicalAssignments
-import Mettapedia.Logic.HOL.Henkin1950.CanonicalTruth
-import Mettapedia.Logic.HOL.Henkin1950.RepresentativeIndependence
-import Mettapedia.Logic.HOL.Henkin1950.CanonicalTruthQuotients
-import Mettapedia.Logic.HOL.Henkin1950.CanonicalTruthLaws
-import Mettapedia.Logic.HOL.Henkin1950.CanonicalFrame
-import Mettapedia.Logic.HOL.Henkin1950.CanonicalPropClasses
-import Mettapedia.Logic.HOL.Henkin1950.TheoremTransport
-import Mettapedia.Logic.HOL.Henkin1950.CanonicalModel
-import Mettapedia.Logic.HOL.Henkin1950.ClassSemantics
-import Mettapedia.Logic.HOL.Henkin1950.Theorem1Bridge
-import Mettapedia.Logic.HOL.Henkin1950.ClassSemanticsRegression
-import Mettapedia.Logic.HOL.Henkin1950.Theorem1BridgeRegression
-import Mettapedia.Logic.HOL.Henkin1950.Compactness
-import Mettapedia.Logic.HOL.Henkin1950.CompactnessRegression
+module
+
+public import Mettapedia.Logic.HOL.Henkin1950.Syntax
+public import Mettapedia.Logic.HOL.Henkin1950.Semantics
+public import Mettapedia.Logic.HOL.Henkin1950.Soundness
+public import Mettapedia.Logic.HOL.Henkin1950.ExtensionalSoundness
+public import Mettapedia.Logic.HOL.Henkin1950.AxiomSchemes
+public import Mettapedia.Logic.HOL.Henkin1950.DerivedResults
+public import Mettapedia.Logic.HOL.Henkin1950.InferenceRules
+public import Mettapedia.Logic.HOL.Henkin1950.QuotedValidities
+public import Mettapedia.Logic.HOL.Henkin1950.PrimeExtensions
+public import Mettapedia.Logic.HOL.Henkin1950.CompleteTheories
+public import Mettapedia.Logic.HOL.Henkin1950.MaximalTheories
+public import Mettapedia.Logic.HOL.Henkin1950.TermQuotients
+public import Mettapedia.Logic.HOL.Henkin1950.TruthValues
+public import Mettapedia.Logic.HOL.Henkin1950.CanonicalAssignments
+public import Mettapedia.Logic.HOL.Henkin1950.CanonicalTruth
+public import Mettapedia.Logic.HOL.Henkin1950.RepresentativeIndependence
+public import Mettapedia.Logic.HOL.Henkin1950.CanonicalTruthQuotients
+public import Mettapedia.Logic.HOL.Henkin1950.CanonicalTruthLaws
+public import Mettapedia.Logic.HOL.Henkin1950.CanonicalFrame
+public import Mettapedia.Logic.HOL.Henkin1950.CanonicalPropClasses
+public import Mettapedia.Logic.HOL.Henkin1950.TheoremTransport
+public import Mettapedia.Logic.HOL.Henkin1950.CanonicalModel
+public import Mettapedia.Logic.HOL.Henkin1950.ClassSemantics
+public import Mettapedia.Logic.HOL.Henkin1950.Theorem1Bridge
+public import Mettapedia.Logic.HOL.Henkin1950.ClassSemanticsRegression
+public import Mettapedia.Logic.HOL.Henkin1950.Theorem1BridgeRegression
+public import Mettapedia.Logic.HOL.Henkin1950.Compactness
+public import Mettapedia.Logic.HOL.Henkin1950.CompactnessRegression
 
 /-!
 # Henkin (1950) in Codex

@@ -1,6 +1,8 @@
-import Mettapedia.Machines.KeyedImprovement
-import Mathlib.Combinatorics.Quiver.Path.Weight
-import Mathlib.Data.DFinsupp.WellFounded
+module
+
+public import Mettapedia.Machines.KeyedImprovement
+public import Mathlib.Combinatorics.Quiver.Path.Weight
+public import Mathlib.Data.DFinsupp.WellFounded
 
 /-!
 # Min-plus relaxation against independent weighted paths
@@ -14,6 +16,8 @@ Relaxation preserves this provenance. A closed sound store below the initial
 labels is exactly the path distance. This separates quiescence/completeness
 from merely performing a bounded number of updates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,14 +1,16 @@
-import Mettapedia.InformationTheory.Basic
-import Mettapedia.InformationTheory.ShannonEntropy.Properties
-import InformationTheory.ShannonEntropy.Faddeev
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
-import Mathlib.Data.Nat.Factorization.Basic
-import Mathlib.Logic.Equiv.Fin.Rotate
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-import Mathlib.Tactic.Convert
+module
+
+public import Mettapedia.InformationTheory.Basic
+public import Mettapedia.InformationTheory.ShannonEntropy.Properties
+public import InformationTheory.ShannonEntropy.Faddeev
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
+public import Mathlib.Data.Nat.Factorization.Basic
+public import Mathlib.Logic.Equiv.Fin.Rotate
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import Mathlib.Tactic.Convert
 
 /-!
 # Faddeev's Axiomatic Characterization of Shannon Entropy
@@ -73,6 +75,8 @@ clause is independent or that no smaller axiomatization exists.
 * Faddeev, D.K. "On the concept of entropy of a finite probabilistic scheme" (1956)
 * Leinster, T. "An operadic introduction to entropy" (lecture notes)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.InformationTheory
 
@@ -437,12 +441,12 @@ Moved from later in the file (originally lines 1457-1750) to avoid forward refer
 These definitions and theorems are needed by `faddeev_splitBoth_uniform` below.
 -/
 
-private theorem one_div_le_one_of_posNat {m : ℕ} (hm : 0 < m) : (1 : ℝ) / m ≤ 1 := by
+theorem one_div_le_one_of_posNat {m : ℕ} (hm : 0 < m) : (1 : ℝ) / m ≤ 1 := by
   have hm1 : (1 : ℝ) ≤ m := by
     exact_mod_cast (Nat.succ_le_iff.2 hm)
   simpa [one_div] using (inv_le_one_of_one_le₀ hm1)
 
-private noncomputable def binaryOneDiv (m : ℕ) (hm : 0 < m) : ProbVec 2 :=
+noncomputable def binaryOneDiv (m : ℕ) (hm : 0 < m) : ProbVec 2 :=
   binaryDist ((1 : ℝ) / m) (by positivity) (one_div_le_one_of_posNat hm)
 
 @[simp] private theorem binaryOneDiv_apply_zero (m : ℕ) (hm : 0 < m) :
@@ -465,7 +469,7 @@ private noncomputable def binaryOneDiv (m : ℕ) (hm : 0 < m) : ProbVec 2 :=
 
 
 
-private noncomputable def F (E : FaddeevEntropy) (n : ℕ) (hn : 0 < n) : ℝ :=
+noncomputable def F (E : FaddeevEntropy) (n : ℕ) (hn : 0 < n) : ℝ :=
   E.H (uniformDist n hn)
 
 @[simp] private theorem uniformDist_congr (n : ℕ) (hn hn' : 0 < n) :
@@ -1152,7 +1156,7 @@ theorem Err_pow2_succ_tendsto_zero (E : FaddeevEntropy) :
 
 
 /-- Helper: 0 < 2^(k+1) - 1 for all k ∈ ℕ -/
-private theorem pow2_pred_pos (k : ℕ) : 0 < 2 ^ (k + 1) - 1 := by
+theorem pow2_pred_pos (k : ℕ) : 0 < 2 ^ (k + 1) - 1 := by
   have h : 2 ^ (k + 1) ≥ 2 := Nat.pow_le_pow_right (by norm_num : 1 ≤ 2) (Nat.le_add_left 1 k)
   omega
 

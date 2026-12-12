@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.CapabilitySelection
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolicyKeyAdmission
+module
+
+public import Mettapedia.GSLT.LanguageDef.CapabilitySelection
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.PolicyKeyAdmission
 
 /-!
 # Integrated SemanticService execution capabilities without axis collapse
@@ -25,6 +27,9 @@ exact semantic capability fibre has been exposed.
 Formerly `Mettapedia.Languages.MeTTa.PrimeCandidates.NIKIntegratedExecutionCapabilities`, part of the native inference kernel (NIK) development of 2026-08-11 to 2026-10-08; renamed to its subject name on 2026-10-08.
 The namespace was `Mettapedia.Languages.MeTTa.PrimeCandidates.NIKIntegratedExecutionCapabilities`; it is now `Mettapedia.Languages.MeTTa.PrimeCandidates.IntegratedExecutionCapabilities`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PrimeCandidates.IntegratedExecutionCapabilities
 

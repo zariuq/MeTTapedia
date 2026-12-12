@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Lattice
+module
+
+public import Mathlib.Data.List.Lattice
 
 /-!
 # Ordered occurrence intersection
@@ -8,6 +10,8 @@ per retained element. Equality is explicit in the model; applying these laws
 to a runtime key relation requires a corresponding equality interpretation.
 This does not replace matching with structural hashing or verify native code.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

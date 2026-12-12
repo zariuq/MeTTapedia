@@ -1,0 +1,10 @@
+; Five original Lean equality proofs. Each exercise has its own local hypotheses.
+(exercise (prove eq_compute (= (+ 2 2) 4) refl))
+(exercise (given a Nat) (given b Nat) (given h (= a b))
+  (prove eq_symm (= b a) (symm h)))
+(exercise (given a Nat) (given b Nat) (given c Nat) (given h1 (= a b)) (given h2 (= b c))
+  (prove eq_trans (= a c) (trans h1 h2)))
+(exercise (given a Nat) (given b Nat) (given h (= a b))
+  (prove congr_succ (= (s a) (s b)) (rewrite h)))
+(exercise (given a Nat) (given b Nat) (given p (family Nat)) (given h (= a b)) (given pa (p a))
+  (prove subst_pred (p b) (transport h pa)))

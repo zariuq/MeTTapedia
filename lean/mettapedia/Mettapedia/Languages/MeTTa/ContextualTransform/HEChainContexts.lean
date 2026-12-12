@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
+module
+
+public import Mettapedia.Languages.MeTTa.HE.Spec.Eval.Minimal
 
 /-!
 # Exact HE minimal-chain activation and continuation
@@ -9,6 +11,9 @@ scope, materializes that source occurrence, then runs the substituted template.
 The inversion laws below retain these indices; they do not identify this
 read-only minimal profile with the state-writing HE evaluator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

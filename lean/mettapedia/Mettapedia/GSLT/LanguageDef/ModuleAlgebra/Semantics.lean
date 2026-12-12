@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Authoring
-import Mettapedia.GSLT.Scope.Arrows
-import Mettapedia.GSLT.Core.OperationalRealizationOSLF
-import Mettapedia.GSLT.Core.ProofRelevantGSLT
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Authoring
+public import Mettapedia.GSLT.Scope.Arrows
+public import Mettapedia.GSLT.Core.OperationalRealizationOSLF
+public import Mettapedia.GSLT.Core.ProofRelevantGSLT
 
 /-!
 # What a presentation join preserves
@@ -11,6 +13,9 @@ conservativity. This module connects that union to the existing contextual
 admission and scope algebras, and gives its operational meaning relative to a
 shared term language and equational theory. New rules can interact with old ones.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ModuleAlgebra
 

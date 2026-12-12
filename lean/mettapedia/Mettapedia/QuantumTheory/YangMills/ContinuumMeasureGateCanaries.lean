@@ -1,4 +1,6 @@
-import Mettapedia.QuantumTheory.YangMills.ProofState
+module
+
+public import Mettapedia.QuantumTheory.YangMills.ProofState
 
 /-!
 # Yang-Mills continuum-measure gate canaries
@@ -7,6 +9,8 @@ This module records finite canaries for the continuum-measure interface inside
 the constructive-QFT gate.  It does not construct a continuum Yang-Mills
 measure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.EtaBindingCompatibility
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
-import Mettapedia.Data.List.ExceptMapM
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.EtaBindingCompatibility
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+public import Mettapedia.Data.List.ExceptMapM
 
 /-! # Pairing selected module rows for conservative eta-address recovery
 
@@ -10,6 +12,9 @@ inference changes their contexts at the same ordinals. Each successful
 result retains an ordinary checked row or independently reconstructs its
 lexical declaration. Equation rows still use their ordinary reader.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.EtaModuleRead
 open Mettapedia.OSLF.MeTTaIL

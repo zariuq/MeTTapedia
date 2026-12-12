@@ -1,7 +1,12 @@
-import Mettapedia.OSLF.Syntax.EventGraphSlice
-import Mathlib.CategoryTheory.Comma.Over.Pullback
-import Mathlib.CategoryTheory.Limits.Over
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
+module
+
+public import Mettapedia.OSLF.Syntax.EventGraphSlice
+public import Mathlib.CategoryTheory.Comma.Over.Pullback
+public import Mathlib.CategoryTheory.Limits.Over
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
+
+import all Mettapedia.OSLF.Syntax.EventGraphSlice
+public section
 
 /-!
 # Free adjoining of firing events in a general target
@@ -100,3 +105,5 @@ noncomputable def sourceGraphSumIso (prior : Graph states) :
   graphSumIsoCoproduct states prior sourceEvents
 
 end Mettapedia.OSLF.Binding.GenericEventFreeAdjunction.RhoExample
+
+end

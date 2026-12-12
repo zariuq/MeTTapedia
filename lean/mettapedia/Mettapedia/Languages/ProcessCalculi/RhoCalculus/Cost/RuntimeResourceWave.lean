@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceWave
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeWave
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ResourceWave
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.RuntimeWave
 
 /-!
 # Runtime occurrence claims in the common resource semantics
@@ -10,6 +12,9 @@ the exact target after all selected events fire. This connects the index-based
 runtime interface to the shared concurrency theory without identifying two
 equal syntax values with one source occurrence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

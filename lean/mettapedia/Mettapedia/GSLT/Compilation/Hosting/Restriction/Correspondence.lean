@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.Hosting.Restriction.Blocks
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Hosting
+module
+
+public import Mettapedia.GSLT.Compilation.Hosting.Restriction.Blocks
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Representation.Hosting
 
 /-!
 # Restriction as issued names: the weak correspondence
@@ -20,6 +22,9 @@ communication is observed, and a state shows the process it reads back modulo π
 * **Every related state is reached from a process** (`initial_related`): a replication-free process whose free
   names are public is related to the store of its one atom, with nothing issued.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

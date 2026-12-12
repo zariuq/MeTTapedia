@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalPartnerCongruence
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalPartnerControls
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ReductionObservationBoundary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalPartnerCongruence
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalPartnerControls
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ReductionObservationBoundary
+
+@[expose] public section
 
 /-!
 # Framed name equations, whole futures, and the reduction boundary
@@ -61,3 +65,5 @@ theorem bare_reduction_is_the_wrong_congruence_contract :
   ReductionObservationBoundary.reduction_bisimilarity_not_parallel_congruence
 
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalPartnerCongruenceControls
+
+end

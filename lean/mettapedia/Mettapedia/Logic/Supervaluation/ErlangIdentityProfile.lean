@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Supervaluation
-import Mettapedia.Languages.Erlang.Supervaluation
+module
+
+public import Mettapedia.Logic.Supervaluation
+public import Mettapedia.Languages.Erlang.Supervaluation
 
 /-!
 # Erlang's identity profile is a supervaluation
@@ -17,6 +19,9 @@ The shape of the Erlang proofs is the general theory's:
   (`sameData_top`), so positive witnesses amalgamate (`sameData_amalgamates`), and `exact_and_iff` rederives the
   exactness of a compound equality from its parts (`sameBoth_exact`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

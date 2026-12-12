@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteStatic
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteStatic
 
 /-!
 # Reflection transport over finite continuation decoration
@@ -9,6 +11,9 @@ Constructor and equation witnesses are transported through signature
 extension and schema renaming; a finite profile does not acquire reflection
 merely by having an ordinary well-sorted funded rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

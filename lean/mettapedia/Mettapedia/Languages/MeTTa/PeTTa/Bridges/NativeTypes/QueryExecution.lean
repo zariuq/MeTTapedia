@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.SourceExecution
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.QueryTransport
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.SourceExecution
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.NativeTypes.QueryTransport
 
 /-!
 # Native questions answered by actual descent-program evaluations
@@ -9,6 +11,9 @@ their decoded receipts. Every completed target evaluation has exactly the
 observation of the retained source session; this proves both preservation
 and reflection, including completion provenance for negative answers.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

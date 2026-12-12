@@ -1,10 +1,16 @@
-import Mettapedia.GSLT.Compilation.EvaluationStrategyNames
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStrategyNames
 
 /-! # Transporting a selected declaration to an imported theory -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAddressedClauses
 open LanguageDef.ModuleSource (Module Document ApplicationPolicy elaborate UniqueStrategy selectStrategy select_iff)
 open Control.AuthoredEvaluation.Named (StrategyBlock Means resolve_iff_means)
+open Control.AuthoredEvaluation.Named.StrategyBlock (renameTheory)
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open EvaluationAuthoredScopedRule (effective)
 

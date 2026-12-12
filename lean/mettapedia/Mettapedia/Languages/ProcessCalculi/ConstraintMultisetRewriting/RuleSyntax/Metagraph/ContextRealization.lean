@@ -1,10 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ContextHosting
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ContextHosting
 
 /-! # Realization of new values and strictly local context steps
 An arbitrary finite constructor tree can be added as children first, parent
 last. This is an existence/reference allocation; matching an already interned
 value need not allocate it again. Adding these nodes publishes no space roots.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

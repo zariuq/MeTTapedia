@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.HostedFinishedReadings
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.HostedAnswerReadingsControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.HostedFinishedReadings
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Concurrency.HostedAnswerReadingsControls
 
 /-!
 # A value-shaped instance is not universal finishedness
@@ -9,6 +11,9 @@ native row has a value-shaped instance, but the full source `StateFinished` obse
 cannot represent a source branch. A completed constant row supplies the positive universal control
 and retains a value-shaped instance through a proper dead-name extension.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

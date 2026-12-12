@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanPairCanary
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanPairCanary
 
 /-!
 # Zero-name static-plan fixture for occurrence coverage
@@ -8,6 +10,9 @@ dependent context-pair and coverage constructions.  Keeping this layer in its
 own module prevents later certificates from repeatedly unfolding the plan
 implementation while elaborating their indices.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostStaticPlanCoverageCanary
 

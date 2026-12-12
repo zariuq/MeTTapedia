@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationFree
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationFree
 
 /-!
 # A replicated component twice is once
@@ -10,6 +12,9 @@ ends where absorption with both does, without it, and a reading does not see the
 canonically as without it (`normal_duplicate`). Hence keeping one of each replicated component keeps the canonical
 form (`normal_dedupReplicated`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

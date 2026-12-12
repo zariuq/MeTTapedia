@@ -1,10 +1,12 @@
-import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Images
-import Mathlib.CategoryTheory.Limits.Shapes.FunctorToTypes
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers
-import Mathlib.CategoryTheory.Limits.Shapes.RegularMono
-import Mathlib.CategoryTheory.Subfunctor.Subobject
-import Mathlib.CategoryTheory.Subobject.Limits
-import Mettapedia.GSLT.Topos.PresheafEventModalities
+module
+
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Images
+public import Mathlib.CategoryTheory.Limits.Shapes.FunctorToTypes
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers
+public import Mathlib.CategoryTheory.Limits.Shapes.RegularMono
+public import Mathlib.CategoryTheory.Subfunctor.Subobject
+public import Mathlib.CategoryTheory.Subobject.Limits
+public import Mettapedia.GSLT.Topos.PresheafEventModalities
 
 /-!
 # Endpoint images and cocontinuous transport
@@ -15,6 +17,8 @@ quotient onto the image of the transported endpoint map. The transported range
 inclusion need not be mono. The comparison becomes an isomorphism when that
 particular inclusion remains mono.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -66,7 +70,7 @@ private theorem cofork_components (s : Cofork (kernelLeft f) (kernelRight f))
     s.π.app X x = s.π.app X y :=
   congrArg (fun arrow => arrow.app X ⟨(x, y), same⟩) s.condition
 
-private def rangeDesc (s : Cofork (kernelLeft f) (kernelRight f)) :
+def rangeDesc (s : Cofork (kernelLeft f) (kernelRight f)) :
     (Subfunctor.range f).toFunctor ⟶ s.pt where
   app X := TypeCat.ofHom fun point => s.π.app X point.2.choose
   naturality X Y k := by
@@ -83,7 +87,7 @@ private def rangeDesc (s : Cofork (kernelLeft f) (kernelRight f)) :
     exact chosen.trans ((NatTrans.naturality_apply f k point.2.choose).trans
       (congrArg (P.map k) point.2.choose_spec)).symm
 
-private theorem rangeDesc_fac (s : Cofork (kernelLeft f) (kernelRight f)) :
+theorem rangeDesc_fac (s : Cofork (kernelLeft f) (kernelRight f)) :
     Subfunctor.toRange f ≫ rangeDesc f s = s.π := by
   ext X event
   apply cofork_components f s X
@@ -125,7 +129,7 @@ theorem transportedRange_epi : Epi (L.map (Subfunctor.toRange f)) :=
 variable [HasImage (L.map f)]
 
 omit [PreservesColimitsOfShape WalkingParallelPair L] in
-private theorem transportedRelation_image :
+theorem transportedRelation_image :
     L.map (kernelLeft f) ≫ factorThruImage (L.map f) =
       L.map (kernelRight f) ≫ factorThruImage (L.map f) := by
   apply (cancel_mono (image.ι (L.map f))).1

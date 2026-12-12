@@ -1,8 +1,12 @@
-import Mettapedia.Machines.TIsa.X86MemoryStore
-import Mettapedia.Machines.TIsa.X86MemoryBounds
-import Mettapedia.Machines.TIsa.X86SibStoreCapture
-import Mettapedia.Machines.TIsa.X86MemoryFieldLoad
-import Mettapedia.Machines.TIsa.X86BoundsPrefixes
+module
+
+public import Mettapedia.Machines.TIsa.X86MemoryStore
+public import Mettapedia.Machines.TIsa.X86MemoryBounds
+public import Mettapedia.Machines.TIsa.X86SibStoreCapture
+public import Mettapedia.Machines.TIsa.X86MemoryFieldLoad
+public import Mettapedia.Machines.TIsa.X86BoundsPrefixes
+
+@[expose] public section
 
 /-!
 # The calculus store joined to the captured adapter stores
@@ -470,34 +474,34 @@ theorem captured_store_wp (other : OtherOpcodeHandlers) (extra : OtherTwoByteHan
 
 namespace Controls
 
-private noncomputable abbrev entry := X86MemoryFieldLoad.entryFixture
-private noncomputable abbrev image := X86SibStoreCapture.image
-private def dataWord : Word := 0x80000001000000ff#64
-private def keys : Finset Key := (Finset.univ.image Memory.Key.register) ∪
+noncomputable abbrev entry := X86MemoryFieldLoad.entryFixture
+noncomputable abbrev image := X86SibStoreCapture.image
+def dataWord : Word := 0x80000001000000ff#64
+def keys : Finset Key := (Finset.univ.image Memory.Key.register) ∪
   ({.capabilityBase 5,.capabilityLength 5,.capabilityMode 5} ∪ (Memory.byteKeys 36864 16).toFinset)
-private def view : View where
+def view : View where
   keys := keys
   registers := by intro register; simp [keys]
   modes := fun region => if region.val = 5 then 2 else 0
 
 /-- Source values whose R12 register holds `pointer`; region five is `[36864, 36880)`. -/
-private noncomputable def valuesAt (pointer : Word) : Key → Word
+noncomputable def valuesAt (pointer : Word) : Key → Word
   | .register register => if register = 10 then pointer else if register = 11 then dataWord else entry.values (.register register)
   | .byte _ => (0xa5#8).zeroExtend 64
   | .capabilityBase _ => 36864
   | .capabilityLength _ => 16
   | .capabilityMode region => if region = 5 then 2 else 0
 
-private noncomputable abbrev values : Key → Word := valuesAt 36864
+noncomputable abbrev values : Key → Word := valuesAt 36864
 
-private def cellAddress (index : Nat) : Nat :=
+def cellAddress (index : Nat) : Nat :=
   if index < 3778 then 4096 + index else if index < 3794 then 32848 + index - 3778 else 36864 + index - 3794
-private noncomputable def cellByte (index : Nat) : BitVec 8 :=
+noncomputable def cellByte (index : Nat) : BitVec 8 :=
   if index < 3778 then BitVec.ofNat 8 (Lean.RArray.get image.data index)
   else if index < 3786 then (36864#64).extractLsb' (8 * (index - 3778)) 8
   else if index < 3794 then (16#64).extractLsb' (8 * (index - 3786)) 8
   else (0xa5#8)
-private noncomputable def cells : List (Nat × BitVec 8) :=
+noncomputable def cells : List (Nat × BitVec 8) :=
   (List.range 3810).map fun index => (cellAddress index, cellByte index)
 
 private theorem address_injective : Function.Injective cellAddress := by
@@ -512,13 +516,13 @@ private theorem distinct : cells.Pairwise (fun left right => (left.1 == right.1)
   exact beq_eq_false_iff_ne.mpr (fun same => different (address_injective same))
 
 /-- The whole image at 4096, region five's descriptor and bytes, R12 at `pointer`, entry at `start`. -/
-@[irreducible] private noncomputable def placedAt (start : Nat) (pointer : Word) : State :=
+@[irreducible] noncomputable def placedAt (start : Nat) (pointer : Word) : State :=
   let registers := entry.native.regs.insert .r12 pointer
   let registers := registers.insert .r13 dataWord
   let registers := registers.insert .rip ((address 4096 start).signExtend 64)
   { entry.native with regs := registers, mem := Std.ExtHashMap.ofList cells }
 
-private noncomputable abbrev before (copy : Copy) (slot : Fin 4) : State :=
+noncomputable abbrev before (copy : Copy) (slot : Fin 4) : State :=
   placedAt (X86SibStoreCapture.entryAt copy slot) 36864
 
 private theorem cell (start : Nat) (pointer : Word) (index : Fin 3810) :
@@ -554,7 +558,7 @@ private theorem low_physical (value : Nat) (small : value < 2 ^ 47) :
     omega
   rw [BitVec.signExtend_eq_setWidth_of_msb_false sign,BitVec.toNat_setWidth_of_le (by decide),natural]
 
-private theorem loaded (start : Nat) (pointer : Word) : X86LoadCapture.Loaded image (placedAt start pointer) 4096 := by
+theorem loaded (start : Nat) (pointer : Word) : X86LoadCapture.Loaded image (placedAt start pointer) 4096 := by
   intro offset within
   rw [X86SibStoreCapture.byte_extent] at within
   rw [image_byte ⟨offset,within⟩]
@@ -565,7 +569,7 @@ private theorem loaded (start : Nat) (pointer : Word) : X86LoadCapture.Loaded im
     exact low_physical _ (by omega)
   simpa only [physical] using observed
 
-private theorem register_known (start : Nat) (pointer : Word) (register : Fin 12) :
+theorem register_known (start : Nat) (pointer : Word) (register : Fin 12) :
     readback view.modes (placedAt start pointer) (.register register) = some (valuesAt pointer (.register register)) := by
   have initial := entry.known (.register register) (entry.view.registers register)
   fin_cases register
@@ -574,7 +578,7 @@ private theorem register_known (start : Nat) (pointer : Word) (register : Fin 12
       Registers.Placement.resolve, key, placedAt, valuesAt, Std.ExtDHashMap.get?_insert] at initial ⊢
     first | exact initial | rfl
 
-private theorem frame_pointer (start : Nat) (pointer : Word) : lookup (placedAt start pointer) 7 = some (32768#64) :=
+theorem frame_pointer (start : Nat) (pointer : Word) : lookup (placedAt start pointer) 7 = some (32768#64) :=
   register_known start pointer 0
 
 private theorem descriptor_byte (start : Nat) (pointer : Word) (offset : Fin 16) :
@@ -618,7 +622,7 @@ private theorem data_byte (start : Nat) (pointer : Word) (offset : Fin 16) :
   have observed := cell start pointer ⟨3794 + offset.val,by have := offset.isLt; omega⟩
   simpa only [memory,cellAddress,cellByte,if_neg codePast,if_neg descriptorPast,if_neg basePast,coordinate] using observed
 
-private theorem known (start : Nat) (pointer : Word) : ∀ observed ∈ view.keys,
+theorem known (start : Nat) (pointer : Word) : ∀ observed ∈ view.keys,
     readback view.modes (placedAt start pointer) observed = some (valuesAt pointer observed) := by
   intro observed member
   rcases Finset.mem_union.mp member with registerMember | remaining
@@ -643,7 +647,7 @@ private theorem known (start : Nat) (pointer : Word) : ∀ observed ∈ view.key
 private theorem code_location (offset : Nat) (small : offset < 8192) : (address 4096 offset).toInt = 4096 + offset :=
   address_toInt 4096 (extent := offset) (by decide) (by omega) offset (Nat.le_refl _)
 
-private noncomputable def origin (start : Nat) (pointer : Word) (small : start < 4096) :
+noncomputable def origin (start : Nat) (pointer : Word) (small : start < 4096) :
     X86LegacyFetch.Basis (placedAt start pointer) where
   address := address 4096 start
   opcodeAddress := address 4096 (start + 1)
@@ -663,34 +667,34 @@ private noncomputable def origin (start : Nat) (pointer : Word) (small : start <
   application := by simpa [placedAt,Std.ExtDHashMap.get?_insert] using entry.origin.application
   rip := by simp [placedAt]
 
-private theorem holds (start : Nat) (pointer : Word) : entry.profile.Holds (placedAt start pointer) := by
+theorem holds (start : Nat) (pointer : Word) : entry.profile.Holds (placedAt start pointer) := by
   refine ⟨?_,?_,entry.flags,?_,?_⟩
   · simpa [placedAt,Std.ExtDHashMap.get?_insert] using entry.holds.1
   · simpa [placedAt,Std.ExtDHashMap.get?_insert] using entry.holds.2.1
   · simpa [placedAt,Std.ExtDHashMap.get?_insert] using entry.flagsKnown
   · decide
 
-private theorem flags_known (start : Nat) (pointer : Word) :
+theorem flags_known (start : Nat) (pointer : Word) :
     (placedAt start pointer).regs.get? .rflags = some entry.flags := by
   simpa [placedAt,Std.ExtDHashMap.get?_insert] using entry.flagsKnown
 
-private theorem quiet (start : Nat) (pointer : Word) :
+theorem quiet (start : Nat) (pointer : Word) :
     (placedAt start pointer).regs.get? .log_register_writes = some false := by
   simpa [placedAt,Std.ExtDHashMap.get?_insert] using entry.quiet
 
-private theorem entry_small (copy : Copy) (slot : Fin 4) : X86SibStoreCapture.entryAt copy slot < 4096 := by
+theorem entry_small (copy : Copy) (slot : Fin 4) : X86SibStoreCapture.entryAt copy slot < 4096 := by
   cases copy <;> fin_cases slot <;> decide
 
-private theorem entry_placed (copy : Copy) (slot : Fin 4) :
+theorem entry_placed (copy : Copy) (slot : Fin 4) :
     (origin (X86SibStoreCapture.entryAt copy slot) 36864 (entry_small copy slot)).address.toInt =
       4096 + X86SibStoreCapture.entryAt copy slot :=
   code_location _ (by have := entry_small copy slot; omega)
 
-private def location (slot : Fin 4) : Nat := 36864 + 4 * slot.val
-private def produced (slot : Fin 4) : Key → Word
+def location (slot : Fin 4) : Nat := 36864 + 4 * slot.val
+def produced (slot : Fin 4) : Key → Word
   | .byte address => (dataWord.extractLsb' (8 * (address - location slot)) 8).zeroExtend 64
   | _ => 0
-private noncomputable def output (slot : Fin 4) : Key → Word := overwrite
+noncomputable def output (slot : Fin 4) : Key → Word := overwrite
   (MemoryInstructions.storeRecipe .word32 5 10 11 (X86SibStoreCapture.displacement slot).toInt (location slot)).writes values (produced slot)
 
 theorem source_firing (slot : Fin 4) :
@@ -736,7 +740,7 @@ private theorem code_apart (slot : Fin 4) (index : Nat) (within : index < image.
   rw [X86SibStoreCapture.byte_extent] at within
   omega
 
-private def protectedPost (_ : Unit) (world : World) : Prop :=
+def protectedPost (_ : Unit) (world : World) : Prop :=
   (⟨.capabilityBase 5,36864⟩ : Cells.Cell Key) ∈ world
 
 theorem source_wp (slot : Fin 4) :
@@ -878,9 +882,9 @@ theorem omitted_prefix_write_refused (other : OtherOpcodeHandlers) (extra : Othe
   rw [written,previous] at unchanged
   contradiction
 
-private noncomputable def readonlyValues : Key → Word := Function.update values (.capabilityMode 5) 1
+noncomputable def readonlyValues : Key → Word := Function.update values (.capabilityMode 5) 1
 
-private def readonlyView : View := { view with modes := fun region => if region.val = 5 then 1 else 0 }
+def readonlyView : View := { view with modes := fun region => if region.val = 5 then 1 else 0 }
 
 theorem readonly_represents (copy : Copy) (slot : Fin 4) :
     represents readonlyView (encode view.keys readonlyValues) (before copy slot) := by
@@ -911,7 +915,7 @@ theorem readonly_store_refused (slot : Fin 4) :
   change (1#64) = (2#64) at mode
   contradiction
 
-private noncomputable def aliasAfter : State := X86SibStore.result (before .fast 0) (32848#48) (4096#48) (42#64)
+noncomputable def aliasAfter : State := X86SibStore.result (before .fast 0) (32848#48) (4096#48) (42#64)
 
 private theorem alias_word : wordAt? (memory aliasAfter) (32848#64) = some (42#64) := by
   apply wordAt?_known _ _ _ (by decide)
@@ -961,7 +965,7 @@ theorem descriptor_alias_not_protected : ¬ DescriptorsApart view (before .fast 
     exact ⟨0,by decide,rfl⟩
   exact descriptors.1 5 (by decide) 32848 read (by decide)
 
-private theorem end_unmapped (start : Nat) (pointer : Word) : (placedAt start pointer).mem.get? 36880 = none := by
+theorem end_unmapped (start : Nat) (pointer : Word) : (placedAt start pointer).mem.get? 36880 = none := by
   have absent : (cells.map Prod.fst).contains 36880 = false := by
     apply Bool.eq_false_iff.mpr
     intro present
@@ -975,7 +979,7 @@ private theorem end_unmapped (start : Nat) (pointer : Word) : (placedAt start po
     Std.ExtHashMap.getElem?_ofList_of_contains_eq_false absent
 
 /-- R12 at the end of region five, at the zero-offset MOV of `copy`. -/
-private noncomputable abbrev escaped (copy : Copy) : State := placedAt (X86SibStoreCapture.tailAt copy 0) 36880
+noncomputable abbrev escaped (copy : Copy) : State := placedAt (X86SibStoreCapture.tailAt copy 0) 36880
 
 /-- The zero-offset MOV checks nothing itself. The state represents a source configuration in which
 the zero-offset store is refused, yet the one fetched MOV completes and writes the first byte past the
@@ -1083,7 +1087,7 @@ noncomputable def entryFixture (copy : Copy) (slot : Fin 4) : EntryFixture copy 
 
 /-! ### The zero-offset store's guard -/
 
-private theorem guard_small (copy : Copy) : X86SibStoreCapture.guardAt copy < 4096 := by
+theorem guard_small (copy : Copy) : X86SibStoreCapture.guardAt copy < 4096 := by
   cases copy <;> decide
 
 private theorem base_int : (4096#48 : BitVec 48).toInt = 4096 := by decide
@@ -1109,11 +1113,11 @@ structure GuardFixture (copy : Copy) (index : Word) where
   lengthRead : X86PlacedMemory.Reads (guardState copy index) lengthCell.address (16#64)
   loaded : X86LoadCapture.Loaded image (guardState copy index) 4096
 
-private theorem guard_loaded (copy : Copy) (index : Word) :
+theorem guard_loaded (copy : Copy) (index : Word) :
     X86LoadCapture.Loaded image (guardState copy index) 4096 :=
   loaded (X86SibStoreCapture.guardAt copy) 36864
 
-private theorem guard_length (copy : Copy) (index : Word) :
+theorem guard_length (copy : Copy) (index : Word) :
     X86PlacedMemory.Reads (guardState copy index) lengthCell.address (16#64) := by
   intro offset within
   have point : ∀ offset : Fin 8, X86WriteWords.physicalAddress (32856#48) offset.val = 32856 + offset.val := by
@@ -1124,7 +1128,7 @@ private theorem guard_length (copy : Copy) (index : Word) :
   change (placedAt (X86SibStoreCapture.guardAt copy) 36864).mem.get? (32856 + offset) = _
   simpa only [memory,coordinate,if_neg (by omega : ¬offset + 8 < 8),Nat.add_sub_cancel_right] using observed
 
-private noncomputable def guardOrigin (copy : Copy) :=
+noncomputable def guardOrigin (copy : Copy) :=
   origin (X86SibStoreCapture.guardAt copy) 36864 (guard_small copy)
 
 noncomputable def guardFixture (copy : Copy) (index : Word) : GuardFixture copy index where
@@ -1164,3 +1168,5 @@ noncomputable def guardFixture (copy : Copy) (index : Word) : GuardFixture copy 
 end Controls
 
 end Mettapedia.Machines.TIsa.X86MemoryAdapterStore
+
+end

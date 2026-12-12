@@ -1,6 +1,36 @@
-import Mettapedia.Languages.HOLLight.DynamicModusPonensEmission
-import Mettapedia.Languages.HOLLight.ClaimCheckingProgram
-import Mettapedia.Computability.FramedWordMappingProgram
+module
+
+public import Mettapedia.Languages.HOLLight.DynamicModusPonensEmission
+public import Mettapedia.Languages.HOLLight.ClaimCheckingProgram
+public import Mettapedia.Computability.FramedWordMappingProgram
+
+public meta import Mettapedia.Languages.HOLLight.DynamicModusPonensEmission
+import all Mettapedia.Languages.HOLLight.DynamicModusPonensEmission
+public meta import Mettapedia.Languages.HOLLight.ClaimCheckingProgram
+import all Mettapedia.Languages.HOLLight.ClaimCheckingProgram
+public meta import Mettapedia.Computability.FramedWordMappingProgram
+import all Mettapedia.Computability.FramedWordMappingProgram
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Computed original instructions for changing MP fields
@@ -271,10 +301,10 @@ theorem step_exact (basis : AuthoredAxiomUnion.Basis) : step basis = (target bas
   rw [instructions_exact,show keyEquality basis = (target basis).kDecidableEq from Subsingleton.elim _ _]
   rfl
 
-theorem inputKey_exact (basis : AuthoredAxiomUnion.Basis) : inputKey basis = (target basis).k₀ := rfl
-theorem outputKey_exact (basis : AuthoredAxiomUnion.Basis) : outputKey basis = (target basis).k₁ := rfl
-theorem mainLabel_exact (basis : AuthoredAxiomUnion.Basis) : mainLabel basis = (target basis).main := rfl
-theorem initialRegisters_exact (basis : AuthoredAxiomUnion.Basis) : initialRegisters basis = (target basis).initialState := rfl
+theorem inputKey_exact (basis : AuthoredAxiomUnion.Basis) : inputKey basis = (target basis).k₀ := by rfl
+theorem outputKey_exact (basis : AuthoredAxiomUnion.Basis) : outputKey basis = (target basis).k₁ := by rfl
+theorem mainLabel_exact (basis : AuthoredAxiomUnion.Basis) : mainLabel basis = (target basis).main := by rfl
+theorem initialRegisters_exact (basis : AuthoredAxiomUnion.Basis) : initialRegisters basis = (target basis).initialState := by rfl
 
 
 local instance (basis : AuthoredAxiomUnion.Basis) : DecidableEq (target basis).K := keyEquality basis
@@ -328,7 +358,7 @@ theorem snapshotFunction_exact {Index : Type} [DecidableEq Index] {Cells : Index
   rfl
 
 open Lean Elab Tactic Meta in
-private partial def cachedRegisters (type value : Expr) : MetaM Expr := do
+private meta partial def cachedRegisters (type value : Expr) : MetaM Expr := do
   let type ← withTransparency .reducible (whnf type)
   match type with
   | .forallE _ indexType _ _ =>
@@ -458,3 +488,5 @@ theorem run_actual (basis : AuthoredAxiomUnion.Basis) (period fuel used : Nat) (
 
 
 end Mettapedia.Languages.HOLLight.DynamicModusPonensProgram
+
+end

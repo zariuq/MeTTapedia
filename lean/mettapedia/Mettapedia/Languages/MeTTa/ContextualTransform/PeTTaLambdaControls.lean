@@ -1,7 +1,12 @@
-import Mettapedia.Languages.MeTTa.PeTTa.LambdaLifting
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingPrefixes
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingComputation
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaCallCache
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.LambdaLifting
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingPrefixes
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingComputation
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaCallCache
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-!
 # Actual execution of lifted private lambda clauses
@@ -11,6 +16,9 @@ including unresolved captures, held code, ordinary source effects and public
 space observation. The source fixture separately calibrates lambda authoring
 in SWI; these controls do not supply a recursive source-compiler theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

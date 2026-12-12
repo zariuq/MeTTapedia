@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ResultSortedMixedPremises
-import Mettapedia.OSLF.Syntax.ScopedOperationalCertification
+module
+
+public import Mettapedia.OSLF.Syntax.ResultSortedMixedPremises
+public import Mettapedia.OSLF.Syntax.ScopedOperationalCertification
 
 /-!
 # Selected child of a mixed root-query and scoped-step run
@@ -10,6 +12,9 @@ selected base event but contributes no recursive position. The following
 scoped step contributes one child, whose local context, result sort,
 endpoints, evidence and oracle ordinal stay together.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

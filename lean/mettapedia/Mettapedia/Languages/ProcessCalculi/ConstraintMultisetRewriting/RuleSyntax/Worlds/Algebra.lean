@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Sharing
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Worlds.Sharing
 
 /-!
 # The merge distributes over side by side, through a copy
@@ -18,6 +20,8 @@ a unit of side by side for reachable success (`dead_world_is_no_neighbour`) and 
 merge (`Joining.left_alive`, `Joining.right_alive`: a merge with it is never admitted).
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Equivalence (System)
@@ -33,19 +37,19 @@ variable {Obj : Type uO} {Tm : Obj → Type uT} {Hom : Obj → Obj → Type uH} 
 
 omit [DecidableEq O] in
 /-- Bags with equal bags of worlds and the same space. -/
-theorem bag_of_worlds_eq {ws ws' : Multiset (System Tm O)} (same : ws = ws') (R : Program Tm) :
+theorem bag_of_worlds_eq {ws ws' : Multiset (System Tm O)} (same : ws = ws') (R : Set (Rule Tm)) :
     (⟨ws, R⟩ : Bag Tm O) = ⟨ws', R⟩ :=
   congrArg (fun m => (⟨m, R⟩ : Bag Tm O)) same
 
 /-- **The merge distributes over side by side, through a copy**: from `a`, `b` and `c` side by side,
 the bag reaches the merge of `a` with `c` side by side with the merge of `b` with `c`, by one copy of
 `c` and two merges, when both joint knowledges are solvable. -/
-theorem merge_distributes (rest : Multiset (System Tm O)) (R : Program Tm) (a b c : System Tm O)
+theorem merge_distributes (rest : Multiset (System Tm O)) (R : Set (Rule Tm)) (a b c : System Tm O)
     (aliveA : X.Solvable (J.join a.state c.state).knowledge)
     (aliveB : X.Solvable (J.join b.state c.state).knowledge) :
     Relation.ReflTransGen (Move X J (events X O E)) ⟨a ::ₘ b ::ₘ c ::ₘ rest, R⟩
-      ⟨(⟨a.program ∪ c.program, J.join a.state c.state⟩ : System Tm O) ::ₘ
-        (⟨b.program ∪ c.program, J.join b.state c.state⟩ : System Tm O) ::ₘ rest, R⟩ := by
+      ⟨(⟨a.program + c.program, J.join a.state c.state⟩ : System Tm O) ::ₘ
+        (⟨b.program + c.program, J.join b.state c.state⟩ : System Tm O) ::ₘ rest, R⟩ := by
   have copied : Move X J (events X O E) ⟨a ::ₘ b ::ₘ c ::ₘ rest, R⟩ ⟨a ::ₘ c ::ₘ c ::ₘ b ::ₘ rest, R⟩ :=
     Move.cast (Move.fork (family := events X O E) (a ::ₘ b ::ₘ rest) R c)
       (bag_of_worlds_eq ((Multiset.cons_swap c a (b ::ₘ rest)).trans
@@ -53,14 +57,14 @@ theorem merge_distributes (rest : Multiset (System Tm O)) (R : Program Tm) (a b 
       (bag_of_worlds_eq ((congrArg (fun m => c ::ₘ m) (Multiset.cons_swap c a (b ::ₘ rest))).trans
         (Multiset.cons_swap c a (c ::ₘ b ::ₘ rest))) R)
   have first : Move X J (events X O E) ⟨a ::ₘ c ::ₘ c ::ₘ b ::ₘ rest, R⟩
-      ⟨(⟨a.program ∪ c.program, J.join a.state c.state⟩ : System Tm O) ::ₘ c ::ₘ b ::ₘ rest, R⟩ :=
+      ⟨(⟨a.program + c.program, J.join a.state c.state⟩ : System Tm O) ::ₘ c ::ₘ b ::ₘ rest, R⟩ :=
     Move.merge (family := events X O E) (c ::ₘ b ::ₘ rest) R a c aliveA
   have second : Move X J (events X O E)
-      ⟨(⟨a.program ∪ c.program, J.join a.state c.state⟩ : System Tm O) ::ₘ c ::ₘ b ::ₘ rest, R⟩
-      ⟨(⟨a.program ∪ c.program, J.join a.state c.state⟩ : System Tm O) ::ₘ
-        (⟨b.program ∪ c.program, J.join b.state c.state⟩ : System Tm O) ::ₘ rest, R⟩ :=
+      ⟨(⟨a.program + c.program, J.join a.state c.state⟩ : System Tm O) ::ₘ c ::ₘ b ::ₘ rest, R⟩
+      ⟨(⟨a.program + c.program, J.join a.state c.state⟩ : System Tm O) ::ₘ
+        (⟨b.program + c.program, J.join b.state c.state⟩ : System Tm O) ::ₘ rest, R⟩ :=
     Move.cast
-      (Move.merge (family := events X O E) ((⟨a.program ∪ c.program, J.join a.state c.state⟩ : System Tm O) ::ₘ rest) R b c
+      (Move.merge (family := events X O E) ((⟨a.program + c.program, J.join a.state c.state⟩ : System Tm O) ::ₘ rest) R b c
         aliveB)
       (bag_of_worlds_eq ((congrArg (fun m => b ::ₘ m) (Multiset.cons_swap c _ rest)).trans
         ((Multiset.cons_swap b _ (c ::ₘ rest)).trans

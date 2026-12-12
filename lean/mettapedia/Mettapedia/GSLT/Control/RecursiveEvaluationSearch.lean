@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Control.ReferenceEvaluationMachine
-import Mettapedia.GSLT.Control.ApproximatingSearch
+module
+
+public import Mettapedia.GSLT.Control.ReferenceEvaluationMachine
+public import Mettapedia.GSLT.Control.ApproximatingSearch
 
 /-! # Evaluation search with recursive rule premises
 
@@ -10,6 +12,9 @@ These two bounds yield an eventually complete positive observation for every
 equation-free validated presentation with an authored evaluation strategy.
 A missed candidate at a bounded layer leaves this query pending.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.AuthoredEvaluation.RecursiveSearch
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -80,7 +85,7 @@ theorem coverage (library : List (String × Module)) (m : Module) (text : String
   · rintro ⟨l,d,e,w,h⟩
     exact ⟨⟨l,d,h⟩,(read_iff ..).mpr ⟨e,w⟩⟩
 
-private def offers (s : Search) (env : RelationEnv) (fuel : Nat) (r : Pattern) :=
+def offers (s : Search) (env : RelationEnv) (fuel : Nat) (r : Pattern) :=
   if s.spec.declaration.isValue r then [] else stepsAt env s.language fuel r
 
 def Search.strategy (s : Search) (env : RelationEnv) (fuel : Nat) :=
@@ -90,7 +95,7 @@ def Search.strategy (s : Search) (env : RelationEnv) (fuel : Nat) :=
 def Search.next (s : Search) (env : RelationEnv) (fuel : Nat) (t : Pattern) : List Pattern :=
   ((s.strategy env fuel).source (s.spec.declaration.decompose ())).step t
 
-private def Approx (s : Search) (env : RelationEnv) (fuel : Nat) (r u : Pattern) : Prop :=
+def Approx (s : Search) (env : RelationEnv) (fuel : Nat) (r u : Pattern) : Prop :=
   s.spec.declaration.isValue r = false ∧ ∃ w, (w,u) ∈ stepsAt env s.language fuel r
 
 private theorem choices (s : Search) (env : RelationEnv) (fuel : Nat) (r u : Pattern) :

@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.HypercubeBubbles
-import Mettapedia.GSLT.Dedukti.HOLHubPreservation
-import Mettapedia.GSLT.Dedukti.Metatheory
-import Mettapedia.GSLT.LanguageDef.LF.DTTBenchDemand
-import Mettapedia.GSLT.LanguageDef.LF.ProfileChecker
+module
+
+public import Mettapedia.TypeTheory.HypercubeBubbles
+public import Mettapedia.GSLT.Dedukti.HOLHubPreservation
+public import Mettapedia.GSLT.Dedukti.Metatheory
+public import Mettapedia.GSLT.LanguageDef.LF.DTTBenchDemand
+public import Mettapedia.GSLT.LanguageDef.LF.ProfileChecker
 
 /-!
 # The HOL proof hub at the direct-dependency formation vertex
@@ -29,6 +31,9 @@ The results do not say that dependency alone supplies the STTfa declarations
 or rules, that every dependent profile validates HOL, or that formation
 chooses beta, eta or another conversion policy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

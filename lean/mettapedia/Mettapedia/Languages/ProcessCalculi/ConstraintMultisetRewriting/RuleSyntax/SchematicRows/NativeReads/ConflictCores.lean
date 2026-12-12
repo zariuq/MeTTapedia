@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ReadModels
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.ReadModels
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FirstOrder
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.FirstOrderEq
 
 /-!
 # Inconsistent prefix certificates prune whole join regions
@@ -10,6 +12,8 @@ consistent frame map applied to the whole core. This supplies a negative
 join certificate beyond positive head retrieval. A failed universal guard,
 timeout or incomplete solver result is not such a certificate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,12 @@
-import Mettapedia.Languages.OCaml.PatternMatching
+module
+
+public import Mettapedia.Languages.OCaml.PatternMatching
 
 /-! Named source patterns bind name/value pairs in source order. Their
 declarative matching judgment does not call the runtime pattern matcher.
 Erasure supplies the existing indexed machine's anonymous slots. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

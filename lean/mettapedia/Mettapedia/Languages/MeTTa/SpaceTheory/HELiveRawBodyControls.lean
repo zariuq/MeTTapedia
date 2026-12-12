@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquation
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEquationFixtures
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawTypedEquation
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawEquationFixtures
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
 
 /-!
 # A retained binding reaches an actual equation and a completed collector
@@ -11,6 +13,8 @@ runs a native semantic operation and returns an error. The shared
 expression publishes the successful raw occurrence, with its binding,
 only after that sibling has finished.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 1800
@@ -38,20 +42,33 @@ open HERawEquationEntry (Call finalCall)
 open HELiveRawReturns (Session Site)
 open HELiveRawBodies
 
-private def receiver : Value := .symbol "paint"
-private def key : String := "tint"
-private def argument : Value := .var key
-private def tint : Value := .symbol "red"
-private def painted : Value := .symbol "painted"
-private def declaration : Atom := .expression [.symbol "=", .expression [receiver.erase,tint.erase], painted.erase]
-private def beforeSpace : Space := .ofList [declaration]
-private def marker : Atom := .symbol "older-branch-ran"
-private def afterSpace : Space := beforeSpace.add marker
-private def errorValue : Value := .ofAtom (mkError (.symbol "side") (.badType (.symbol "A") (.symbol "B")))
-private def errorReply : Spec.Eval.Completed.Result := (errorValue,Frame.empty)
-private def scope : List String := [key]
-private def initial : Session Space Nat := { ambient := beforeSpace, names := ⟨[],0⟩, parentScope := fun _ => some scope }
-private def env : Environment Unit Space where
+protected def receiver : Value := .symbol "paint"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (receiver)
+protected def key : String := "tint"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (key)
+protected def argument : Value := .var key
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (argument)
+protected def tint : Value := .symbol "red"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (tint)
+protected def painted : Value := .symbol "painted"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (painted)
+protected def declaration : Atom := .expression [.symbol "=", .expression [receiver.erase,tint.erase], painted.erase]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (declaration)
+protected def beforeSpace : Space := .ofList [declaration]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (beforeSpace)
+protected def marker : Atom := .symbol "older-branch-ran"
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (marker)
+protected def afterSpace : Space := beforeSpace.add marker
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (afterSpace)
+protected def errorValue : Value := .ofAtom (mkError (.symbol "side") (.badType (.symbol "A") (.symbol "B")))
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (errorValue)
+protected def errorReply : Spec.Eval.Completed.Result := (errorValue,Frame.empty)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (errorReply)
+protected def scope : List String := [key]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (scope)
+protected def initial : Session Space Nat := { ambient := beforeSpace, names := ⟨[],0⟩, parentScope := fun _ => some scope }
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (initial)
+protected def env : Environment Unit Space where
   view world _ := world
   services := {
     contextPayload := fun _ => .int 0
@@ -63,33 +80,53 @@ private def env : Environment Unit Space where
   equations world _ := HELiveRawEquationFixtures.authored
     (if world.atoms.contains marker then [declaration,marker] else [declaration])
   classes := fun _ _ => RawBindingReconciliation.structural
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (env)
 
-private def snapshot (world : Space) : HEImportedSymbolTypes.Snapshot :=
+protected def snapshot (world : Space) : HEImportedSymbolTypes.Snapshot :=
   ⟨⟨⟨world,[]⟩, fun _ => .ofList []⟩,0⟩
-private def casts : CastReads Space := ⟨Spec.Type.Presentation.TypeSubst,HEImportedPullControls.source,⟨16,20⟩,
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (snapshot)
+protected def casts : CastReads Space := ⟨Spec.Type.Presentation.TypeSubst,HEImportedPullControls.source,⟨16,20⟩,
   fun world => (snapshot world).read,none⟩
-private def bounds := 8
-private def signature : SelectedTypePolicy := ⟨.expression [.symbol "->",Atom.atomType,Atom.atomType],
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (casts)
+protected def bounds := 8
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (bounds)
+protected def signature : SelectedTypePolicy := ⟨.expression [.symbol "->",Atom.atomType,Atom.atomType],
   [Atom.atomType], Atom.atomType, rfl⟩
-private def typed : HERawTypedPreparation.Job := ⟨⟨[],scope,.active,receiver,[argument],Atom.undefinedType⟩,signature⟩
-private def target : ReturnTo := .operand typed receiver [] ⟨argument,.ofAtom Atom.atomType⟩ []
-private def site : Site Unit Nat := ⟨0,target,(),[],[],none,none⟩
-private def tintClass : RawBindingScopeExit.Class := ⟨[key],key,some tint⟩
-private def retained : RawBindingScopeExit.Frame := [tintClass]
-private def caller : Bindings := Bindings.empty.assign key tint.erase
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (signature)
+protected def typed : HERawTypedPreparation.Job := ⟨⟨[],scope,.active,receiver,[argument],Atom.undefinedType⟩,signature⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (typed)
+protected def target : ReturnTo := .operand typed receiver [] ⟨argument,.ofAtom Atom.atomType⟩ []
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (target)
+protected def site : Site Unit Nat := ⟨0,target,(),[],[],none,none⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (site)
+protected def tintClass : RawBindingScopeExit.Class := ⟨[key],key,some tint⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (tintClass)
+protected def retained : RawBindingScopeExit.Frame := [tintClass]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (retained)
+protected def caller : Bindings := Bindings.empty.assign key tint.erase
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (caller)
 private def returned := target.deliver argument retained
-private def call : Call := Call.assemble typed receiver [argument] retained
-private def issued := enterTypedEvalc env site () initial scope call
-private def range := prepareTypedRange (.int 0) env.rangeReturnToken initial.names scope call
+protected def call : Call := Call.assemble typed receiver [argument] retained
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (call)
+protected def issued := enterTypedEvalc env site () initial scope call
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (issued)
+protected def range := prepareTypedRange (.int 0) env.rangeReturnToken initial.names scope call
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (range)
 private def cursor := range.cursor call (.int 0) initial.sharedScopes.length
-private def outputName := (HERawSpaceQuery.queryTarget call issued.state.names).output
-private def offered : RawBindingScopeExit.Frame := [⟨[outputName],outputName,some painted⟩,tintClass]
-private def hit : HERawSpaceQuery.Hit := ⟨0,painted,offered⟩
-private def querySupply (called : Call) (before : TypeReadSupply.Supply) :=
+protected def outputName := (HERawSpaceQuery.queryTarget call issued.state.names).output
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (outputName)
+protected def offered : RawBindingScopeExit.Frame := [⟨[outputName],outputName,some painted⟩,tintClass]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (offered)
+protected def hit : HERawSpaceQuery.Hit := ⟨0,painted,offered⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (hit)
+protected def querySupply (called : Call) (before : TypeReadSupply.Supply) :=
   let query := HERawSpaceQuery.queryTarget called before
   (IndexedSpaceQuery.beginQuery query.supply query.term).supply
-private def reached := querySupply call issued.state.names
-private def working := {issued.state with names := reached}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (querySupply)
+protected def reached := querySupply call issued.state.names
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (reached)
+protected def working := {issued.state with names := reached}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (working)
 
 private def subject : Atom := .expression [.symbol "paint",.symbol "red"]
 private theorem input_read : call.input.erase = subject := by cbv
@@ -105,15 +142,22 @@ theorem the_retained_argument_selects_the_equation :
     call.input.erase = .expression [.symbol "paint",.symbol "red"] ∧
       env.readEquation issued.state () bounds call = some (.bodies Atom.atomType hit [],reached) := by cbv
 
-private def loop : Value := .expression .active [.symbol "F",.var "loop"]
-private def cyclicFrame : RawBindingScopeExit.Frame := retained ++ [⟨["loop"],"loop",some loop⟩]
-private def cyclicCall := {call with frame := cyclicFrame}
-private def cycleSite := site.retaining ["loop"]
-private def cycleEntered := enterTypedEvalc env cycleSite () initial (scope ++ ["loop"]) cyclicCall
+protected def loop : Value := .expression .active [.symbol "F",.var "loop"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (loop)
+protected def cyclicFrame : RawBindingScopeExit.Frame := retained ++ [⟨["loop"],"loop",some loop⟩]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (cyclicFrame)
+protected def cyclicCall := {call with frame := cyclicFrame}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (cyclicCall)
+protected def cycleSite := site.retaining ["loop"]
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (cycleSite)
+protected def cycleEntered := enterTypedEvalc env cycleSite () initial (scope ++ ["loop"]) cyclicCall
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (cycleEntered)
 private def cycleRange := prepareTypedRange (.int 0) env.rangeReturnToken initial.names (scope ++ ["loop"]) cyclicCall
 private def cycleCursor := cycleRange.cursor cyclicCall (.int 0) initial.sharedScopes.length
-private def cycleReached := querySupply cyclicCall cycleEntered.state.names
-private def cycleWorld := {cycleEntered.state with names := cycleReached}
+protected def cycleReached := querySupply cyclicCall cycleEntered.state.names
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (cycleReached)
+protected def cycleWorld := {cycleEntered.state with names := cycleReached}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (cycleWorld)
 
 private theorem cyclic_input : cyclicCall.input = call.input := by cbv
 
@@ -133,20 +177,29 @@ theorem coverage_is_not_optional_and_duplicate_definitions_remain :
           | .unchanged _ => []
           | .bodies _ first rest => (first :: rest).map HERawSpaceQuery.Hit.position) = some [0,1] := by cbv
 
-private abbrev State := Session Space Nat
-private abbrev Task := Work Unit Nat
-private abbrev Child := Job Task Atom Answer
-private abbrev Conf := Source State Child Answer
+protected abbrev State := Session Space Nat
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (State)
+protected abbrev Task := Work Unit Nat
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (Task)
+protected abbrev Child := Job Task Atom Answer
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (Child)
+protected abbrev Conf := Source State Child Answer
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (Conf)
 private def base : ScheduledAlternatives.Instruction State Task Answer := Instruction env .ready (fun _ => casts) bounds
-private def steps : ScheduledAlternatives.Instruction State Child Answer := machineInstruction env .ready (fun _ => casts) bounds
-private abbrev Path := Relation.ReflTransGen (SourceStep steps)
-private def success : Answer := .raw (painted,retained)
-private def failure : Answer := .ordinary errorReply
-private def returnTask : Task := .live (.returnToParent site (argument,caller))
+protected def steps : ScheduledAlternatives.Instruction State Child Answer := machineInstruction env .ready (fun _ => casts) bounds
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (steps)
+protected abbrev Path := Relation.ReflTransGen (SourceStep steps)
+protected def success : Answer := .raw (painted,retained)
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (success)
+protected def failure : Answer := .ordinary errorReply
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (failure)
+protected def returnTask : Task := .live (.returnToParent site (argument,caller))
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (returnTask)
 private def resumeTask : Task := .live (.resumeParent site returned)
-private def writer : Task := .live (.ordinary ()
+protected def writer : Task := .live (.ordinary ()
   (.work (.minimal [] [] none (.expression .active [.symbol "call-native",.symbol "effects",.symbol "put",.ofAtom marker])
     Frame.empty)) [])
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (writer)
 
 private theorem next {before after : State} {task : Task} {word : List (Offer Task Answer)}
     (ran : base task before word after) (older : List Child) (past : List Answer) :
@@ -182,20 +235,25 @@ private theorem plain_ready : base (.produced issued.site issued.receiver demand
     [.pending (.functionValue issued.site demand cursor painted offered)] working :=
   Instruction.emittedValue (by simp [functionHead,painted,Value.erase])
 
-private def rangeArgs : HERawRangeContinuation.Args := ⟨call.reduced,painted,.ofAtom Atom.atomType,.int 0⟩
-private def resumption : HERawRangeContinuation.Resumption :=
+protected def rangeArgs : HERawRangeContinuation.Args := ⟨call.reduced,painted,.ofAtom Atom.atomType,.int 0⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (rangeArgs)
+protected def resumption : HERawRangeContinuation.Resumption :=
   ⟨rangeArgs,range.allocation.names.returned,env.rangeReturnToken⟩
-private def rangeLayout := resumption.layout range.saved.scope range.saved.scope
-private def armed := prepareRangeCheck issued.site resumption rangeLayout retained working
-private def rangeWorld := armed.2
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (resumption)
+protected def rangeLayout := resumption.layout range.saved.scope range.saved.scope
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (rangeLayout)
+protected def armed := prepareRangeCheck issued.site resumption rangeLayout retained working
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (armed)
+protected def rangeWorld := armed.2
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (rangeWorld)
 private def rangeTask : Task := armed.1.enter issued.site demand retained
 private def readbackTask : Task := .rangeReadback issued.site armed.1.readback painted retained
 private def finalTask : Task := .returnValue issued.site painted retained
 
 private theorem body_projection (older : List Child) (past : List Answer) :
-    Path ⟨working,older ++ [.ordinary (.functionValue issued.site demand cursor painted offered)],past⟩
+    HELiveRawBodyControls.Path ⟨working,older ++ [.ordinary (.functionValue issued.site demand cursor painted offered)],past⟩
       ⟨rangeWorld,older ++ [.ordinary rangeTask],past⟩ := by
-  have planned : Path ⟨working,older ++ [.ordinary (.functionValue issued.site demand cursor painted offered)],past⟩
+  have planned : HELiveRawBodyControls.Path ⟨working,older ++ [.ordinary (.functionValue issued.site demand cursor painted offered)],past⟩
       ⟨rangeWorld,older ++ [.ordinary (.rangeCheck issued.site demand armed.1 retained)],past⟩ := by
     have exits : cursor.Exits working.sharedScopes offered ⟨[outputName,key],[⟨outputName,[key]⟩]⟩
         painted painted retained :=
@@ -216,7 +274,7 @@ private theorem body_delivery : base finalTask rangeWorld [.finished success] ra
     ((RawBindingScopeExit.exit_exact retained scope.contains ⟨[key],[]⟩ painted painted retained).mpr (by cbv))
 
 private theorem painted_branch (older : List Child) (past : List Answer) :
-    Path ⟨initial,older ++ [.ordinary returnTask],past⟩ ⟨rangeWorld,older,past ++ [success]⟩ := by
+    HELiveRawBodyControls.Path ⟨initial,older ++ [.ordinary returnTask],past⟩ ⟨rangeWorld,older,past ++ [success]⟩ := by
   have first := next (task := returnTask) (after := initial)
     (Instruction.live (HELiveRawReturns.Instruction.scopeExit rfl operand_exit)) older past
   have second := next (task := resumeTask) (before := initial)
@@ -226,14 +284,15 @@ private theorem painted_branch (older : List Child) (past : List Answer) :
   have plain := next plain_ready older past
   have project := body_projection older past
   have check := next range_delivers older past
-  have readback : Path ⟨rangeWorld,older ++ [.ordinary readbackTask],past⟩
+  have readback : HELiveRawBodyControls.Path ⟨rangeWorld,older ++ [.ordinary readbackTask],past⟩
       ⟨rangeWorld,older ++ [.ordinary finalTask],past⟩ := fixed_range_readback_at_suffix older past (by cbv)
   have finish := next body_delivery older past
   simp only [List.map_cons,List.map_nil,List.filterMap_cons,List.filterMap_nil,ExpressionCollection.embedOffer,
     mapLive,Offer.work?,Offer.answer?,List.append_nil] at first second query body plain check finish
   exact (((((((Relation.ReflTransGen.single first).tail second).tail query).tail body).tail plain).trans project).tail check).trans readback |>.tail finish
 
-private def finishedWriter := {rangeWorld with ambient := afterSpace}
+protected def finishedWriter := {rangeWorld with ambient := afterSpace}
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (finishedWriter)
 private def hostResult : HELiveRawReturns.Work Unit Nat := .ordinary () (.returning [errorReply]) []
 private def stop : HELiveRawReturns.Work Unit Nat := .ordinary () (.returning []) []
 
@@ -245,7 +304,7 @@ private theorem written : base writer rangeWorld [.pending (.live hostResult)] f
   simp [env,rangeWorld,armed,prepareRangeCheck,working,issued,enterTypedEvalc,TypedRangeFrame.install,initial,afterSpace,Value.erase]
 
 private theorem writing_branch (past : List Answer) :
-    Path ⟨rangeWorld,[.ordinary writer],past⟩ ⟨finishedWriter,[],past ++ [failure]⟩ := by
+    HELiveRawBodyControls.Path ⟨rangeWorld,[.ordinary writer],past⟩ ⟨finishedWriter,[],past ++ [failure]⟩ := by
   have write := next written [] past
   have report := next (task := .live hostResult) (before := finishedWriter)
     (Instruction.live (HELiveRawReturns.Instruction.ordinaryReport rfl)) [] past
@@ -255,9 +314,12 @@ private theorem writing_branch (past : List Answer) :
     mapLive,Offer.work?,Offer.answer?,List.append_nil,List.nil_append] at write report done
   exact ((Relation.ReflTransGen.single write).tail report).tail done
 
-private def children : Conf := ⟨initial,[.ordinary writer,.ordinary returnTask],[]⟩
-private def entered : Conf := ExpressionCollection.enclose [] call.reduced.erase [] children
-private def leaves : Conf := ⟨finishedWriter,[],[success]⟩
+protected def children : Conf := ⟨initial,[.ordinary writer,.ordinary returnTask],[]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (children)
+protected def entered : Conf := ExpressionCollection.enclose [] call.reduced.erase [] children
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (entered)
+protected def leaves : Conf := ⟨finishedWriter,[],[success]⟩
+open Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodyControls (leaves)
 
 private theorem priority : SuccessPriorityRel expression.isError ([success,failure].filter expression.keep) [success] := by
   have retainedBoth : ([success,failure].filter expression.keep) = [success,failure] := by cbv
@@ -265,7 +327,7 @@ private theorem priority : SuccessPriorityRel expression.isError ([success,failu
   rw [retainedBoth, ← select]
   exact .successes ⟨success,List.mem_cons_self,by cbv⟩
 
-theorem the_shared_expression_keeps_success_and_the_later_write : Path entered leaves := by
+theorem the_shared_expression_keeps_success_and_the_later_write : HELiveRawBodyControls.Path entered leaves := by
   have all := (painted_branch [.ordinary writer] []).trans (writing_branch [success])
   have closed := ExpressionCollection.completed_expression [] call.reduced.erase [] all priority
   have marked : expression.mark call.reduced.erase success = success := by cbv
@@ -339,7 +401,7 @@ theorem the_filtered_call_returns_with_its_raw_frame :
     ((RawBindingScopeExit.exit_exact ..).mpr (by dsimp only [sentinel]; cbv))
     (resume_range_exact.mpr ⟨resumed,layout,by dsimp only [resumed,layout,args,sentinel]; cbv,rfl,
       prepare_stopped_range (by dsimp only [resumed,args,sentinel]; cbv)⟩)
-  have readback : Path ⟨cycleWorld,[.ordinary (.rangeReadback cycleEntered.site layout.shortcutWord cyclicCall.reduced cyclicFrame)],[]⟩
+  have readback : HELiveRawBodyControls.Path ⟨cycleWorld,[.ordinary (.rangeReadback cycleEntered.site layout.shortcutWord cyclicCall.reduced cyclicFrame)],[]⟩
       ⟨cycleWorld,[.ordinary (.returnValue cycleEntered.site cyclicCall.reduced cyclicFrame)],[]⟩ :=
     fixed_range_readback_at_suffix [] [] (by dsimp only [layout,resumed,args,sentinel]; cbv)
   have leave := Instruction.returnValue (env := env) (policy := .ready) (casts := fun _ => casts) (bounds := bounds)

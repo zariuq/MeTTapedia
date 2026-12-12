@@ -1,10 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OpenBagAlignment
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OpenBagAlignment
 
 /-! # Complete spellings for a relative open-bag state key
 A full anchor list numbers every private name, while leaving protected
 names rigid. The public spelling contains its private-name count and a
 bag of terms. Sharing one spelling implies an actual global bijection,
 even when the variable carrier is empty. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OpenBagSpelling
 open Mettapedia.Logic.LP UnificationRenaming NameAlignment OpenBagVariants OpenBagProfiles
 variable {σ : LPSignature} [DecidableEq σ.vars]

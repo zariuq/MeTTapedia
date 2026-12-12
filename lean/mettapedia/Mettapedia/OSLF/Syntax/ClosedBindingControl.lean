@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalClosedInterpretation
-import Mettapedia.OSLF.Syntax.IntrinsicLambdaFourRulePresentation
-import Mettapedia.OSLF.Syntax.BindingFunctionArgumentComparison
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalClosedInterpretation
+public import Mettapedia.OSLF.Syntax.IntrinsicLambdaFourRulePresentation
+public import Mettapedia.OSLF.Syntax.BindingFunctionArgumentComparison
 
 /-!
 # The lambda congruence premise as a nontrivial function pair
@@ -10,6 +12,9 @@ bound variable. A beta redex there and its contractum become two distinct
 points of the appropriate presheaf function object. The operational step
 relates them without quotienting their source syntax by beta.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -22,7 +27,7 @@ open Mettapedia.OSLF.Binding.MultiBinderPresheaf
 open Mettapedia.OSLF.Binding.IntrinsicScopedConditionalPresheaf
 open Mettapedia.OSLF.Binding.BindingFunctionArgumentComparison
 
-private abbrev A := BindingCloneAlgebra.terms sig
+abbrev A := BindingCloneAlgebra.terms sig
 
 /-- A beta redex using the abstraction variable. -/
 def openRedex : Term sig [.term] .term :=

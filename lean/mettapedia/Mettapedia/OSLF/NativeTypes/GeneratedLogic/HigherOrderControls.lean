@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HigherOrder
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HigherOrder
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateControls
 
 /-!
 # Controls: the generated formulas as higher-order logic
@@ -15,6 +17,9 @@ import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateControls
 - **The signature.** A constructor former the language provides translates into its signature
   (`par_in_signature`); a step label naming a rule the language lacks does not (`missing_rule_outside`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
-import Mettapedia.Logic.GovernanceReasoning.Core
-import Mettapedia.Logic.GovernanceReasoning.LetStarInterface
-import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Space
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+public import Mettapedia.Logic.GovernanceReasoning.Core
+public import Mettapedia.Logic.GovernanceReasoning.LetStarInterface
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Space
 
 /-!
 # Governance DTS Rules: PeTTa Refinement Theorems
@@ -25,6 +27,8 @@ theorems in `Core.lean`.
 - DTS.ob_implies_pe et al. (Core.lean)
 - PeTTaEval.ruleApp (Eval.lean)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.GovernanceReasoning.PeTTaRefinement
 

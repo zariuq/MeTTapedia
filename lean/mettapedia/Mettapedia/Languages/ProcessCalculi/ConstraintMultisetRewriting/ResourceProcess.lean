@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResourceOccupation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LinearConnectionLayout
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardFreeProcessOrders
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ResourceOccupation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LinearConnectionLayout
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GuardFreeProcessOrders
 
 /-!
 # Resource operators compute the worlds of the existing firing schedules
@@ -15,6 +17,8 @@ The operator is independently computed from the selection lists. In particular
 the converse below reconstructs every source step from the operator's result;
 it does not assume the requested source execution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

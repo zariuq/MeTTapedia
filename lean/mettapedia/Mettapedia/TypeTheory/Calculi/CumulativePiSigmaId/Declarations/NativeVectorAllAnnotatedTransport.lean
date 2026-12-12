@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllAnnotatedMethods
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllUniverses
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllAnnotatedMethods
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllUniverses
 
 /-!
 # Original-program readback and caller transport for annotated Vector All
@@ -9,6 +11,9 @@ parameter-zero instance is the original annotated All program. Caller
 substitution transports the actual binder annotations. None of these laws
 asserts a predicate reading or reflection from raw typing to annotation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CongruenceParallel
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverRespect
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.CongruenceParallel
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObserverRespect
 
 /-!
 # The client-respecting equivalence is preserved by semantic firings
@@ -30,6 +32,9 @@ its history left (`JointModuloEquivalent`): one renaming relates the states and 
   client that watched a run is watching the renamed run (`Client.watch_rename`).
 * **Disjoint parallel composition preserves it** (`Client.respects_tensor`, `CongruenceParallel`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

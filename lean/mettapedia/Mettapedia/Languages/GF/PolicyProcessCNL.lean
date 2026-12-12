@@ -15,8 +15,11 @@ Two sublanguages sharing common atoms:
 
 Both share `Action` and `Condition` atoms.
 -/
+module
 
-import Mettapedia.Languages.GF.OntologyCNL
+public import Mettapedia.Languages.GF.OntologyCNL
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.PolicyProcessCNL
 

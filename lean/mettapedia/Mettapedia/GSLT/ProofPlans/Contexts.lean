@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTRawSubstitution
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTSemantics
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingCategory
+module
+
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTRawSubstitution
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTSemantics
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTClassifyingCategory
 
 /-!
 # Obligation contexts of open derivations: erasure
@@ -22,6 +24,9 @@ This module adds two facts about the wire erasure used by the plan modules.
   accepts it (`checkOpenRaw_nil_rawToOpen`), and closed erasure commutes with
   this conversion (`eraseOpen_ofClosed`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

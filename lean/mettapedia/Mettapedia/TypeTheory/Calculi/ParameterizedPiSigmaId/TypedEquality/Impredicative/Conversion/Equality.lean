@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Pairs
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Pairs
 
 /-!
 # Equality, conversion and inclusion in the conversion model
@@ -37,6 +39,8 @@ related by the generic equality are related (`ident_refl`); so reflexivity
 proofs of valid terms are valid, and reflexivity proofs of equal terms are
 equal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

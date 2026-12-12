@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachineLaws
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Computation.ScopedNeedMachineLaws
 
 /-!
 # Composable exact-world segments of the scoped Need machine
@@ -10,6 +12,9 @@ does not assert a cost bound, normalize payloads, choose a producer answer, or
 define another evaluator. All consumer stacks and native continuations remain
 explicit, including when a non-value outcome bypasses a native binder.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Machines.BranchLocalNeed
 

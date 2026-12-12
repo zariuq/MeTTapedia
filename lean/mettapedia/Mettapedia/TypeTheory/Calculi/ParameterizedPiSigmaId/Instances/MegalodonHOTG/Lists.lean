@@ -1,6 +1,42 @@
-import Mettapedia.Logic.HOL.Embedding.ZFSetPolymorphicLists
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetsModel
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetConstantFamilies
+module
+
+public import Mettapedia.Logic.HOL.Embedding.ZFSetPolymorphicLists
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetsModel
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetConstantFamilies
+
+import all Mettapedia.Logic.HOL.Embedding.ZFSetPolymorphicLists
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.MegalodonHOTG.SetsModel
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetConstantFamilies
+import all Mettapedia.Logic.HOL.Embedding.ZFSetInductive
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.TypedInstances
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetInductive
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseHeadTransport
+import all Mettapedia.TypeTheory.UniverseLevel.Algebra
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.InductivePackage
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.WeakHead
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.LogicalRelationConstants
+import all Mathlib.Data.List.Sort
+import all Mathlib.Data.Nat.Pairing
+import all Mathlib.Data.Nat.Sqrt
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Data.Finset.Basic
+import all Mathlib.Data.Finset.Empty
+import all Mathlib.Data.Finset.Insert
+import all Mathlib.Data.Finset.Sort
+import all Mathlib.Data.Finset.Card
+import all Mathlib.Data.Finset.Fold
+import all Mathlib.Data.Finset.Image
+import all Mathlib.Data.Finset.Lattice.Fold
+import all Mathlib.Data.Multiset.Defs
+import all Mathlib.Data.Multiset.Basic
+import all Mathlib.Data.Multiset.Sort
+import all Mathlib.Data.Multiset.ZeroCons
+import all Mathlib.Data.Multiset.AddSub
+import all Mathlib.Data.List.Nodup
+import all Mathlib.Data.List.Dedup
+import all Mathlib.Data.List.Perm.Basic
+@[expose] public section
 
 /-!
 # Lists over a set, declared once in the tower inside the sets
@@ -148,16 +184,16 @@ section Declared
 omit [LevelOrder L]
 
 /-- `List` is declared at `set → set`. -/
-theorem listDecls_list : listDecls L listN = some listType := rfl
+theorem listDecls_list : listDecls L listN = some listType := by exact Eq.refl _
 
 /-- `nil` is declared at its type. -/
-theorem listDecls_nil : listDecls L nilN = some nilType := rfl
+theorem listDecls_nil : listDecls L nilN = some nilType := by exact Eq.refl _
 
 /-- `cons` is declared at its type. -/
-theorem listDecls_cons : listDecls L consN = some consType := rfl
+theorem listDecls_cons : listDecls L consN = some consType := by exact Eq.refl _
 
 /-- `append` is declared at its type. -/
-theorem listDecls_append : listDecls L appendN = some appendType := rfl
+theorem listDecls_append : listDecls L appendN = some appendType := by exact Eq.refl _
 
 /-- The first equation is one of the family's equations. -/
 theorem appendNil_member : appendNil L ∈ listEquations L :=
@@ -183,7 +219,7 @@ variable (L) in
 abbrev smallListFamily := withFamily (bare L) (smallListDecls L) (listEquations L)
 
 /-- In the small family, `List` is declared at `set → U₀`. -/
-theorem smallListDecls_list : smallListDecls L listN = some intoU0 := rfl
+theorem smallListDecls_list : smallListDecls L listN = some intoU0 := by exact Eq.refl _
 
 /-! ## The values -/
 
@@ -237,16 +273,16 @@ noncomputable def listValues : DeclName → ZFSet.{u} := fun c =>
   (tableLookup (listValueTable all) c).getD ∅
 
 /-- The value of `List`. -/
-theorem listValues_list : listValues all listN = listValue all := rfl
+theorem listValues_list : listValues all listN = listValue all := by exact Eq.refl _
 
 /-- The value of `nil`. -/
-theorem listValues_nil : listValues all nilN = nilValue all := rfl
+theorem listValues_nil : listValues all nilN = nilValue all := by exact Eq.refl _
 
 /-- The value of `cons`. -/
-theorem listValues_cons : listValues all consN = consValue all := rfl
+theorem listValues_cons : listValues all consN = consValue all := by exact Eq.refl _
 
 /-- The value of `append`. -/
-theorem listValues_append : listValues all appendN = appendValue all := rfl
+theorem listValues_append : listValues all appendN = appendValue all := by exact Eq.refl _
 
 end Values
 
@@ -810,3 +846,5 @@ end Judgment
 end Lists
 end MegalodonHOTG
 end Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation
+
+end

@@ -1,6 +1,14 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorEncodedConstructor
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorComputationControls
-import Mettapedia.TypeTheory.RecursiveSpace
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorEncodedConstructor
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorEncodedConstructor
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorComputationControls
+import all Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.NativeVectorComputationControls
+public import Mettapedia.TypeTheory.RecursiveSpace
+import all Mettapedia.TypeTheory.RecursiveSpace
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # Encoded Vec rows in a recursive-tree interpretation
@@ -266,3 +274,5 @@ end PayloadReadout
 #print axioms zero_child_proof_free
 #print axioms successor_child_proof_free
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.NativeVectorComputationRows.EncodedConstructor.Controls
+
+end

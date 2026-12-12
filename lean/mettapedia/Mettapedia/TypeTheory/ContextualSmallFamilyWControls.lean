@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyWSubstitutionCoherence
-import Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormerControls
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWComparison
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWSubstitutionCoherence
+public import Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormerControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualWComparison
 
 /-!
 # Infinite growing contextual W controls
@@ -10,6 +12,9 @@ branching nodes whose dependent positions grow at every later stage;
 ordinary leaf tags have no positions. Actual trees and substitutions
 retain those full future branches and the wider parameter coordinates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

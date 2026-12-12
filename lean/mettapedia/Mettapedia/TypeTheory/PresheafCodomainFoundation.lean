@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.CodomainClosedComprehension
-import Mettapedia.TypeTheory.PresheafSlicePseudofunctor
-import Mettapedia.TypeTheory.PresheafDependentBaseChange
-import Mettapedia.TypeTheory.PresheafCodomainCosmos
+module
+
+public import Mettapedia.TypeTheory.CodomainClosedComprehension
+public import Mettapedia.TypeTheory.PresheafSlicePseudofunctor
+public import Mettapedia.TypeTheory.PresheafDependentBaseChange
+public import Mettapedia.TypeTheory.PresheafCodomainCosmos
 
 /-!
 # Closed, cosmic codomain comprehension of presheaves
@@ -18,6 +20,9 @@ proved unit and pentagon comparisons. The comparison with the dependent
 adjunctions is earned by equality of the universal-property and mate
 comparisons. This concerns one presheaf category, not a functor on all topoi.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

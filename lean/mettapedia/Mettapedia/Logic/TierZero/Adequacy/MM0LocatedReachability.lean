@@ -1,5 +1,9 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0LocatedCompleteness
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchemaPublicationRuns
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0LocatedCompleteness
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SchemaPublicationRuns
+
+@[expose] public section
 
 /-!
 # Full MM0 adequacy through the actual located authority system
@@ -117,3 +121,5 @@ theorem located_kernel_reaches_iff_derives {theory : Theory} (wellFormed : theor
   ⟨reaches_sound wellFormed formed hypotheses expression, reaches_complete wellFormed formed hypotheses expression⟩
 
 end Mettapedia.Logic.TierZero.Adequacy.MM0LocatedReachability
+
+end

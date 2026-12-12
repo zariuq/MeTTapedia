@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.PrefixVerdicts
-import Mettapedia.GSLT.Contracts.ObservationExecutors
+module
+
+public import Mettapedia.GSLT.Core.PrefixVerdicts
+public import Mettapedia.GSLT.Contracts.ObservationExecutors
 
 /-! # Earliest exact replies to occurrence queries
 
@@ -9,6 +11,8 @@ An uncertified prefix admits every finite continuation, including an empty
 continuation and another silent tick. A producer with fewer admissible runs
 can qualify additional answers through its own compatibility relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

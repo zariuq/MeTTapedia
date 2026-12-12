@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionTermLists
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionTermLists
 
 /-! Atom compilation is the authored child-tuple rule. Relation-name
 syntax is copied intact, and the argument-tuple proof covers arbitrary finite
 arity and malformed tails. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -29,6 +34,11 @@ def childSource : Pattern := .apply "ProjectTerms" [.fvar "srcTerms"]
 def premise : Premise := .congruence childSource (.fvar "tuple")
 
 theorem rule_at : language.rewrites[26]? = some rule := by simp [rule]
+
+/-- The rule captures every metavariable at the root. -/
+theorem rule_sites_root :
+    ∀ name depth, captureDepth name 0 (ReferenceStep.captureSites rule) = some depth → depth = 0 :=
+  sites_root (List.mem_of_getElem? rule_at)
 theorem rule_left : rule.left = .apply "ProjectAtom" [.apply "dl-src:atom"
     [.fvar "relation",.fvar "before",.fvar "after",.fvar "srcTerms"]] := by decide +kernel
 theorem rule_right : rule.right = .apply "PositiveAtom"
@@ -61,11 +71,9 @@ theorem step (environment : Engine.RelationEnv) (name before after srcTerms : Pa
     exact List.mem_singleton_self _
   · rw [rule_premises,ReferenceStep.premises_cons_iff]
     refine ⟨extended name before after srcTerms values,?_,⟨[],.nil _⟩⟩
-    rw [premise,ReferenceStep.congruence_iff]
+    rw [premise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root]
     refine ⟨Reference.tuple values,[("tuple",Reference.tuple values)],?_,by simp [matchPattern],?_⟩
-    · change ReferenceStep.Step environment language
-        (applyBindingsScoped _ (initial name before after srcTerms) 0 childSource) _
-      rw [child_instantiated,TermLists.reference_exact,projected]
+    · rw [child_instantiated,TermLists.reference_exact,projected]
       rfl
     · simp [initial,extended,mergeBindings]
 
@@ -92,7 +100,7 @@ theorem reference_of_step (environment : Engine.RelationEnv) (input target : Pat
   obtain ⟨middle,child,remaining⟩ := holds
   have finalEqual := (ReferenceStep.premises_nil_iff environment language _ _ _).mp remaining
   subst final
-  rw [premise,ReferenceStep.congruence_iff] at child
+  rw [premise,ReferenceStep.congruence_iff_atRoot environment language _ _ _ _ _ rule_sites_root] at child
   obtain ⟨tuple,extension,childStep,tupleMatched,merged⟩ := child
   change ReferenceStep.Step environment language
     (applyBindingsScoped _ (initial name before after srcTerms) 0 childSource) tuple at childStep

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsTargetFunctions
-import Mettapedia.GSLT.LanguageDef.NativeOpsZeroNormalization
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsTargetFunctions
+public import Mettapedia.GSLT.LanguageDef.NativeOpsZeroNormalization
 
 /-!
 # Typed initializer normalization throughout native execution
@@ -9,6 +11,8 @@ below carry that normalization through finite target execution, retaining
 the same raw return, scoped frame and complete operational state. Labels,
 loop counters, calls and memory effects retain their original order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

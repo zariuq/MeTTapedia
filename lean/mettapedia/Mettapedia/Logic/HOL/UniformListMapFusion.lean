@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.UniformListInduction
-import Mettapedia.Logic.HOL.ProofSyntaxStructural
+module
+
+public import Mettapedia.Logic.HOL.UniformListInduction
+public import Mettapedia.Logic.HOL.ProofSyntaxStructural
 
 /-!
 # Uniform map fusion in object HOL
@@ -14,6 +16,9 @@ A reversed-composition candidate fits every empty-list sample but is refuted
 in the existing standard list model, which validates the complete theory.
 This is mathematical theorem use, not a learning or proof-search algorithm.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -62,10 +67,10 @@ def mapFusion : Formula Symbol Γ :=
   simp [fusionPredicate, fuses, compose, map, weaken, rename,
     rename_comp, Rename.lift, Rename.weaken]
 
-private theorem substitute_weaken (term : Expr Γ σ) (body : Expr Γ τ) :
+theorem substitute_weaken (term : Expr Γ σ) (body : Expr Γ τ) :
     subst (Subst.single term) (weaken body) = body := instantiate_weaken term body
 
-private theorem substitute_renamed_weaken (term : Expr Γ σ) (body : Expr Γ τ) :
+theorem substitute_renamed_weaken (term : Expr Γ σ) (body : Expr Γ τ) :
     subst (Subst.single term) (rename Rename.weaken body) = body := instantiate_weaken term body
 
 @[simp] theorem instantiate_fusionBody (f g : Expr Γ mapping) (xs : Expr Γ sequence) :
@@ -78,18 +83,18 @@ def compositionBeta (f g : Expr Γ mapping) (x : Expr Γ element)
   simpa only [compose, instantiate, subst, substitute_weaken, Subst.single] using
     (ProofSyntax.beta (Δ := Δ) x (.app (weaken f) (.app (weaken g) (.var .vz))))
 
-private def predicateBeta (f g : Expr Γ mapping) (xs : Expr Γ sequence)
+def predicateBeta (f g : Expr Γ mapping) (xs : Expr Γ sequence)
     (Δ : List (Formula Symbol Γ)) :
     ProofSyntax Symbol Δ (.eq (.app (fusionPredicate f g) xs) (fuses f g xs)) := by
   simpa only [fusionPredicate, instantiate_fusionBody] using
     (ProofSyntax.beta (Δ := Δ) xs (fuses (weaken f) (weaken g) (.var .vz)))
 
-private def predicateOfEquation {f g : Expr Γ mapping} {xs : Expr Γ sequence}
+def predicateOfEquation {f g : Expr Γ mapping} {xs : Expr Γ sequence}
     {Δ : List (Formula Symbol Γ)} (proof : ProofSyntax Symbol Δ (fuses f g xs)) :
     ProofSyntax Symbol Δ (.app (fusionPredicate f g) xs) :=
   .impE (.eqPropER (predicateBeta f g xs Δ)) proof
 
-private def equationOfPredicate {f g : Expr Γ mapping} {xs : Expr Γ sequence}
+def equationOfPredicate {f g : Expr Γ mapping} {xs : Expr Γ sequence}
     {Δ : List (Formula Symbol Γ)} (proof : ProofSyntax Symbol Δ (.app (fusionPredicate f g) xs)) :
     ProofSyntax Symbol Δ (fuses f g xs) :=
   .impE (.eqPropEL (predicateBeta f g xs Δ)) proof
@@ -135,7 +140,7 @@ def stepProof (f g : Expr Γ mapping) (x : Expr Γ element) (xs : Expr Γ sequen
       (.eqAppArg (.app (.const Symbol.cons) (.app f (.app g x))) ih)
       (.eqTrans (.eqSymm head) (.eqSymm fused))))
 
-private def predicateStep (f g : Expr Γ mapping) :
+def predicateStep (f g : Expr Γ mapping) :
     ProofSyntax Symbol equations (inductionStep (fusionPredicate f g)) := by
   apply ProofSyntax.allI
   apply ProofSyntax.allI
@@ -151,7 +156,7 @@ private def predicateStep (f g : Expr Γ mapping) :
 
 /-- This is the same predicate-quantified induction sentence as map-length,
 now instantiated with fusion and retained as an explicit object proof tree. -/
-private def inductionProof (p : Expr Γ predicate) {Δ : List (Formula Symbol Γ)}
+def inductionProof (p : Expr Γ predicate) {Δ : List (Formula Symbol Γ)}
     (principle : ProofSyntax Symbol Δ inductionPrinciple)
     (base : ProofSyntax Symbol Δ (.app p nil))
     (step : ProofSyntax Symbol Δ (inductionStep p)) :

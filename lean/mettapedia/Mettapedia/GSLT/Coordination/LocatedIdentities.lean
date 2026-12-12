@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Coordination.HomeLocation
+module
+
+public import Mettapedia.GSLT.Coordination.HomeLocation
 
 /-!
 # Occurrence identities qualified by the location that allocates them
@@ -43,6 +45,9 @@ epochs and takes refer to them.
   location.
 * `Controls.qualified_no_collision`: the same two allocations, qualified, are an atomic run.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

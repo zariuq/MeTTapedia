@@ -1,4 +1,6 @@
-import Mettapedia.Machines.CollectionHeadroom
+module
+
+public import Mettapedia.Machines.CollectionHeadroom
 
 /-!
 # Collection work while the persistent result grows
@@ -14,6 +16,8 @@ whose *total* copy work is linear in allocations. Promotion changes which
 part of the bill remains sensitive to the schedule: fresh copies depend on
 survivor growth, but the per-collection root charge depends on headroom.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.PublicNeutralityRedTeam
-import Mettapedia.Computability.PNP.V13CDENF
-import Mettapedia.Computability.PNP.V13EvidenceSpine
+module
+
+public import Mettapedia.Computability.PNP.PublicNeutralityRedTeam
+public import Mettapedia.Computability.PNP.V13CDENF
+public import Mettapedia.Computability.PNP.V13EvidenceSpine
 
 /-!
 # PNP v13 gauge-buffered locked interface ledger
@@ -9,6 +11,8 @@ This module packages the abstract v13 assumptions as real propositions about
 the Phase A finite spine and Phase B CD-ENF objects.  It also includes the
 critical non-vacuity test: a small toy jointly inhabits all nine fields.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

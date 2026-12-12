@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.ProgrammableJudgmentTransforms
-import Mettapedia.GSLT.Dynamics.ServiceResumption
-import Mettapedia.TypeTheory.Authority
+module
+
+public import Mettapedia.Languages.MeTTa.ProgrammableJudgmentTransforms
+public import Mettapedia.GSLT.Dynamics.ServiceResumption
+public import Mettapedia.TypeTheory.Authority
 
 /-!
 # Interactive proposals for an existing open rule
@@ -15,6 +17,9 @@ This is one well-founded service episode in the existing resumption model.
 The resolved-run theorems are conditional on a reply being supplied; they do
 not assert that an arbitrary external provider terminates or is fair.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

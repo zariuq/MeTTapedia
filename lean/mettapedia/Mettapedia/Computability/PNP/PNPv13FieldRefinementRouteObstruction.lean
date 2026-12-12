@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13FieldRefinement
+module
+
+public import Mettapedia.Computability.PNP.PNPv13FieldRefinement
 
 /-!
 # PNP v13 field-refinement route obstruction
@@ -9,6 +11,8 @@ explicit fielded prefix, every genuine refinement of that field still yields a
 localized bad cell at the same position, so both the fixed-field certificate
 route and the equivalent same-cell matching route fail for the refined suffix.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationTermSource
-import Mettapedia.GSLT.LanguageDef.SignatureIndexedABTHeadMap
-import Mettapedia.OSLF.Syntax.BindingSignatureABTReadback
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationTermSource
+public import Mettapedia.GSLT.LanguageDef.SignatureIndexedABTHeadMap
+public import Mettapedia.OSLF.Syntax.BindingSignatureABTReadback
 
 /-! # Intrinsic binding terms in the authored transform presentation
 
@@ -9,6 +11,9 @@ head decoding and intrinsic sort/scope readback remain separate operations.
 Their composition recovers every printed intrinsic term. Unknown head codes
 and ill-formed typed trees do not acquire default meanings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

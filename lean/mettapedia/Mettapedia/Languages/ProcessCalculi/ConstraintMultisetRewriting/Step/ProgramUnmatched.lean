@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNested
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramNested
 
 /-!
 # Unmatched calls as values: an absence query at the call's cut
@@ -26,6 +28,8 @@ schema: it is one firing of the ordinary step with a **predicate query** (`absen
   (`redefinition_keeps_other_rows`), so a later-installed equation does not change an earlier
   answer. What a later version would say is a recheck (`UnmatchedRecheck`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

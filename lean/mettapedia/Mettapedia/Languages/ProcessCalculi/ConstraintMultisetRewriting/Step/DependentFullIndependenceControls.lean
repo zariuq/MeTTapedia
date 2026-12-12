@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullIndependence
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullIndependence
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFullControls
 
 /-!
 # Independence at dependent frames: controls
@@ -22,6 +24,9 @@ the state, every other clause holds, and the step refuses the second firing afte
 absence of `Ground` and makes row `2 : Ground → Ground` are independent; the absence query is
 unwritten because no solution equates `X` with `Ground`. The diamond closes in the step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

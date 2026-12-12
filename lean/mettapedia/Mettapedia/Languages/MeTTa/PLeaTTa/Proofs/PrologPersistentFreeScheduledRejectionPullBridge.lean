@@ -13,8 +13,13 @@ Main exports:
   ScheduledRejectedFinePullOutcome,
   ScheduledSelectedHeadTransition.classifyRejectedFinePull
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadRejectionBridge
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadSuccessCarrierBridge
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadRejectionBridge
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.PrologScheduledPayloadSuccessCarrierBridge
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PrologPersistentFreeScheduledRejectionPullBridge
 
@@ -291,7 +296,7 @@ inductive PayloadBankPull
 
 /-- A branch-only scheduled cell bank whose real pull finds nothing has no
 hidden nonempty resource. -/
-private theorem scheduled_cells_all_empty_of_pull_none
+theorem scheduled_cells_all_empty_of_pull_none
     {alpha : List (LogicVar × String)}
     (cells : List (ScheduledHistoryCell alpha))
     (pullNone :

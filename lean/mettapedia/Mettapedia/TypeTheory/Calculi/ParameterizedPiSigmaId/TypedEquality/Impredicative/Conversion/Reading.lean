@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Constructions
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Reading
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.InterpLaws
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.Conversion.Constructions
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.Reading
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.InterpLaws
 
 /-!
 # The realizers of meanings, and the equality reading
@@ -30,6 +32,8 @@ universe levels, a daimon, and a realizer side. Its value model is the value
 side over the algebra of equality candidates (`NModel.value`), and it has the
 value side's laws (`NModel.Laws.value`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,7 @@
-import Mathlib.Tactic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Tactic
 
 /-!
 # GodelClaw Policy Kernel
@@ -6,6 +9,8 @@ import Mathlib.Tactic
 Abstract Lean formalization of VeriCore's dual-lattice information flow model.
 Mirrors `tiers.rs` and `channels.rs` Verus specs.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.GodelClaw.PolicyKernel
 
@@ -15,7 +20,8 @@ inductive ContextTier where
   | pub     -- Public
   | fam     -- Family
   | priv    -- Private
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.GodelClaw.PolicyKernel.ContextTier
 
 instance : Fintype ContextTier :=
   ⟨{.pub, .fam, .priv}, by intro x; cases x <;> simp⟩
@@ -53,7 +59,8 @@ inductive IntegrityTier where
   | untrusted
   | reviewed
   | trusted
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.GodelClaw.PolicyKernel.IntegrityTier
 
 instance : Fintype IntegrityTier :=
   ⟨{.untrusted, .reviewed, .trusted}, by intro x; cases x <;> simp⟩

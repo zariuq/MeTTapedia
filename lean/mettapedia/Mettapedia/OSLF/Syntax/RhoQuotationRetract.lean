@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.RhoScopeQuotientControls
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopeQuotientControls
 
 /-!
 # The actual quotation retraction and its faithful subcarrier
@@ -13,6 +15,9 @@ It does not preserve parallel composition. Accordingly, the faithful
 subcarrier comparison repairs quotation faithfulness alone; it does not
 license replacing process origins throughout a spatial specification.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

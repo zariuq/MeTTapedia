@@ -1,10 +1,15 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaClauseOrder
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaHeadReplayAdmission
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaClauseOrder
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaHeadReplayAdmission
 
 /-! # Reuse a head-order licence, never yesterday's hits or bodies
 A plan names ordinals in one named clause block, not old physical space
 ranks. A checked plan stores just its pattern vectors and proposed order.
 The current entry supplies every occurrence, RHS and binding. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaRelativeClauseOrder
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.RewriteIRV2
+module
+
+public import Mettapedia.Languages.MeTTa.HE.RewriteIRV2
 
 /-!
 # HE Rewrite IR v2 Draft Export Tool
@@ -14,6 +16,9 @@ Usage:
 This only touches the `he.rewrite_ir_v2_draft.*` sidecar files.
 It does not mutate the live `he.rewrite_ir.*` contract.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.Languages.MeTTa.HE.RewriteIRV2
 

@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Framework.RhoScopedNativeRateHistory
-import Mettapedia.OSLF.Framework.RhoScopedDependentEventFutureControls
-import Mettapedia.OSLF.Framework.RhoScopeOperationalFutureControls
-import Mettapedia.OSLF.Syntax.RhoDropProfile
+module
+
+public import Mettapedia.OSLF.Framework.RhoScopedNativeRateHistory
+public import Mettapedia.OSLF.Framework.RhoScopedDependentEventFutureControls
+public import Mettapedia.OSLF.Framework.RhoScopeOperationalFutureControls
+public import Mettapedia.OSLF.Syntax.RhoDropProfile
 
 /-!
 # Configured original prices, genuine paid words and nonnatural tariffs
@@ -12,6 +14,9 @@ Configured index rates survive fresh-context transport. A tariff inspecting
 an unused original continuation changes under an actual closing substitution,
 even though its emitted process is unchanged.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

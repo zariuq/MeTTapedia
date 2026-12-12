@@ -1,7 +1,11 @@
-import Mettapedia.Languages.CHR.Machine
+module
+
+public import Mettapedia.Languages.CHR.Machine
 
 /-! Controls for the refined CHR machine, checked by kernel evaluation. The
 expected stores are SWI-CHR's for the same programs. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

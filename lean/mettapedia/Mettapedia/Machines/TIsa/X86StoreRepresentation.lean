@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.X86BoundedStore
-import Mettapedia.Machines.TIsa.X86BoundedLoadSource
+module
+
+public import Mettapedia.Machines.TIsa.X86BoundedStore
+public import Mettapedia.Machines.TIsa.X86BoundedLoadSource
 
 /-!
 # Exact source-byte updates for both native store widths
@@ -10,6 +12,9 @@ capability observations. Bounds scratch writes do not affect source registers.
 The resulting representation theorem accepts actual execution-derived frames
 and byte equations, and does not assume the desired source representation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.X86StoreRepresentation

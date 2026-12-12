@@ -1,5 +1,17 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllBaseComponents
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveIntroductionReplay
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllBaseComponents
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveIntroductionReplay
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveIntroductionReplay
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralTypingReplay
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveElaborationProjection
+
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+
+import all Init.Prelude
 
 /-!
 # Original native Vector All cons-method acceptance
@@ -9,6 +21,8 @@ alignment guard compose the original method producer's replay observation.
 The retained method code is exactly that producer's result. Closed receipt
 constants are proof data; executable production uses the original checker.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
@@ -117,12 +131,12 @@ private theorem formation4 : formed 119 context4 type4 = true := by
 #print axioms formation0
 #print axioms formation4
 
-private def first : Tower.Tm 9 := .app (.var 6) (.var 2)
-private def second : Tower.Tm 9 := .var 0
-private def pairSource : Tower.Tm 9 := .pair first second
-private def body3 : Tower.Tm 8 := .lam pairSource
-private def body2 : Tower.Tm 7 := .lam body3
-private def body1 : Tower.Tm 6 := .lam body2
+def first : Tower.Tm 9 := .app (.var 6) (.var 2)
+def second : Tower.Tm 9 := .var 0
+def pairSource : Tower.Tm 9 := .pair first second
+def body3 : Tower.Tm 8 := .lam pairSource
+def body2 : Tower.Tm 7 := .lam body3
+def body1 : Tower.Tm 6 := .lam body2
 def methodSource : Tower.Tm 5 := .lam body1
 
 theorem methodSource_eq : methodSource = allEvidenceConsCase (.var 2) := rfl

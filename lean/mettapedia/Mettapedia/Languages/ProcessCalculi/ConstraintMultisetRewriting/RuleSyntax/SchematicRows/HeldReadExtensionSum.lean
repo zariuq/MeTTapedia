@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Core
 
 /-!
 # An explicit identity branch for internal read-protocol steps
@@ -8,6 +10,8 @@ freshness, admission or result. The additional branch is a real capability,
 not a new default. A protected protocol must reserve it for its internal
 phase; no equivalence of unrestricted old and extended programs is claimed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -32,7 +36,7 @@ variable {O : Type uOcc} {P : RuleSyntax.Program Tm} {a : Obj}
 
 def lift (firing : RuleSyntax.Firing O E P a) :
     RuleSyntax.Firing O (withIdentity X E) P a :=
-  ⟨firing.rule, firing.member, .inl firing.ext, firing.opening, firing.selection, firing.seen⟩
+  ⟨firing.rule, firing.occurrence, .inl firing.ext, firing.opening, firing.selection, firing.seen⟩
 
 theorem lift_information (source : RuleSyntax.State Tm O)
     (firing : RuleSyntax.Firing O E P source.frame) :

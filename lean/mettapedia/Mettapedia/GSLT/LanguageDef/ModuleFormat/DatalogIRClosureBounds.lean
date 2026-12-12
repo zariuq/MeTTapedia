@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureNoFault
-import Mettapedia.Languages.Datalog.ClosureFinite
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureNoFault
+public import Mettapedia.Languages.Datalog.ClosureFinite
 
 /-! Actual closure runs append new facts without duplicates. Their physical
 facts lie in the image of the source program's finite fact universe. These
 are proof bounds; the runtime does not enumerate that universe. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

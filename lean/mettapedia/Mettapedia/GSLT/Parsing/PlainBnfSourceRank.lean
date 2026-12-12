@@ -1,6 +1,9 @@
-import Batteries.Data.PairingHeap
-import Mathlib.Data.Nat.Basic
-import Lean.Elab.Tactic.Omega
+module
+
+public import Batteries.Data.PairingHeap
+import all Batteries.Data.PairingHeap
+public import Mathlib.Data.Nat.Basic
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Structural source-position ranks for plain-BNF discovery
@@ -13,6 +16,8 @@ The queue interpretation is the existing Batteries pairing heap with this
 proved total comparator. No source/compiler realization or heap-content
 preservation theorem is asserted by the comparator construction.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Parsing.PlainBnfSourceRank
 

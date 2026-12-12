@@ -1,5 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenExecution
-import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenExecution
+public import Mettapedia.Languages.ProcessCalculi.MORK.MM2RuleScopedExecution
+
+@[expose] public section
 
 /-!
 # Generated MM2 syntax through rule-scoped execution
@@ -135,3 +139,5 @@ theorem successful_render_ruleScoped_native_type_trace_pipeline
 #print axioms successful_render_ruleScoped_native_type_trace_pipeline
 
 end Mettapedia.Languages.ProcessCalculi.MORK.MM2MaximalTokenRuleScopedExecution
+
+end

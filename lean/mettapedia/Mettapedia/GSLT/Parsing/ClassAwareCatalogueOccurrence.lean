@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.Parsing.ClassAwareForestCatalogueCoverage
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareForestCatalogueCoverage
 
 /-! Valid parser certificates retain their identity in catalogue trees.
 Restoration is checked against replayed input seams, so malformed arbitrary
 certificate data is not silently repaired by this inverse law. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

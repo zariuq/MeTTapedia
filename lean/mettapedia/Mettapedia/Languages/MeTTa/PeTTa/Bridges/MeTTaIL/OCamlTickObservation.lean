@@ -1,10 +1,14 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlRunningTick
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlSettledTick
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlRunningTick
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlSettledTick
 
 /-! Running and terminal controller ticks have exact completed
 observations, including target state and input/output histories. These
 facts refine the loaded evaluator; source run coverage is separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

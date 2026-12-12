@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.PLNWMHypercubeBasis
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.OSLF.Framework.LanguageMorphism
+module
+
+public import Mettapedia.OSLF.Framework.PLNWMHypercubeBasis
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.OSLF.Framework.LanguageMorphism
 
 /-!
 # WM Calculus as LanguageDef Family (GSLT-Oriented)
@@ -35,6 +37,9 @@ along the weakness order is `id`-on-terms with rule-subset containment.
 - `PLNWorldModelSupportForgetting.lean` — `SupportTrackedForgettingLayer`
 - `PLNSelectorLanguageDef.lean` — analogous PLN selector LanguageDef (pattern)
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.WMCalculusLanguageDef
 

@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.Agent.PatienthoodWellbeing
-import Mettapedia.CategoryTheory.PartialSections
+module
+
+public import Mettapedia.CognitiveArchitecture.Agent.PatienthoodWellbeing
+public import Mettapedia.CategoryTheory.PartialSections
 
 /-!
 # Provenance-indexed wellbeing assessment views
@@ -21,6 +23,8 @@ family below certifies membership in an authored report ledger. This is not
 evidence that a report is experientially true, that an occurrence is a patient,
 or that any scalar combines its independently named qualities appropriately.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

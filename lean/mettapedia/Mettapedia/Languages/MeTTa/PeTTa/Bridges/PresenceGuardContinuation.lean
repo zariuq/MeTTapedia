@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceGuardSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.PresenceGuardSource
 
 /-!
 # Presence guards followed by source work
@@ -10,6 +12,9 @@ guard preparation, including when allocation suspends.
 
 This is the source `let` spelling, not an implementation theorem for `if`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

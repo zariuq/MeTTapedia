@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.DependentReflectiveProtocolComparison
-import Mettapedia.GSLT.LanguageDef.GSLTILOperationalEquipment
+module
+
+public import Mettapedia.GSLT.Dynamics.DependentReflectiveProtocolComparison
+public import Mettapedia.GSLT.LanguageDef.GSLTILOperationalEquipment
 
 /-!
 # Tight code transport and loose dependent interaction
@@ -21,6 +23,9 @@ Thus exact reflection of command syntax does not collapse operational choice.
 The same inhabited protocol exhibits both the represented and genuinely loose
 parts of the equipment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

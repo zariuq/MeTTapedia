@@ -1,4 +1,8 @@
-import Mettapedia.Logic.HOL.Henkin1950.CompleteTheories
+module
+
+public import Mettapedia.Logic.HOL.Henkin1950.CompleteTheories
+
+@[expose] public section
 
 namespace Mettapedia.Logic.HOL.Henkin1950
 

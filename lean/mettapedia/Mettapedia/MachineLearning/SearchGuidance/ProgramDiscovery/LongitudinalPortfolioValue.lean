@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.CostAwareOpportunityControl
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.FinitePrefixIndistinguishability
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.CostAwareOpportunityControl
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.FinitePrefixIndistinguishability
 
 /-!
 # Longitudinal portfolio value and delayed yield
@@ -9,6 +11,8 @@ with a two-world example: identical first-generation evidence, opposite
 correct horizon decisions.  By the finite-prefix impossibility lemma, no
 decision rule observing only the first generation is correct in both worlds.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery
 

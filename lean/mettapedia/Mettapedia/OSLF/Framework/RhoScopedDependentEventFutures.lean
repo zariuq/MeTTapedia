@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.RhoScopedNativeAbsence
-import Mettapedia.TypeTheory.PresheafEventCertificates
+module
+
+public import Mettapedia.OSLF.Syntax.RhoScopedNativeAbsence
+public import Mettapedia.TypeTheory.PresheafEventCertificates
 
 /-!
 # Dependent event certificates and their actual rho future action
@@ -10,6 +12,9 @@ supplied witness at the actual target. Both readouts commute with every
 syntactic substitution. Quotation-origin families supply a varying concrete
 postcondition; distinct origins and rule receipts remain visible in it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

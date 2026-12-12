@@ -1,10 +1,12 @@
-import Mettapedia.InformationTheory.ShannonEntropy.Faddeev
-import Mettapedia.InformationTheory.ShannonEntropy.Shannon1948
-import Mettapedia.InformationTheory.ShannonEntropy.Properties
-import Mettapedia.InformationTheory.ShannonEntropy.ShannonKhinchin
-import Mettapedia.InformationTheory.ShannonEntropy.Interface
-import Mettapedia.InformationTheory.ShannonEntropy.Equivalence
-import Mettapedia.InformationTheory.ShannonEntropy.MeasureTheoreticBridge
+module
+
+public import Mettapedia.InformationTheory.ShannonEntropy.Faddeev
+public import Mettapedia.InformationTheory.ShannonEntropy.Shannon1948
+public import Mettapedia.InformationTheory.ShannonEntropy.Properties
+public import Mettapedia.InformationTheory.ShannonEntropy.ShannonKhinchin
+public import Mettapedia.InformationTheory.ShannonEntropy.Interface
+public import Mettapedia.InformationTheory.ShannonEntropy.Equivalence
+public import Mettapedia.InformationTheory.ShannonEntropy.MeasureTheoreticBridge
 
 /-!
 # Shannon Entropy (Entry Point)

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Protocol
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Protocol
 
 /-!
 # What the native two-occurrence row test establishes
@@ -13,6 +15,9 @@ Counts are natural numbers. Relating the current uint32 native counter to
 them requires no overflow; the capped-count lemma records an alternative
 which preserves the small decisions without wraparound.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

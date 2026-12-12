@@ -1,9 +1,14 @@
-import Mettapedia.Machines.TIsa.X86Arithmetic
-import Mettapedia.Machines.TIsa.X86FrameStore
-import Mettapedia.Machines.TIsa.X86PrefixRead
-import Mettapedia.Machines.TIsa.X86StateFrame
+module
+
+public import Mettapedia.Machines.TIsa.X86Arithmetic
+public import Mettapedia.Machines.TIsa.X86FrameStore
+public import Mettapedia.Machines.TIsa.X86PrefixRead
+public import Mettapedia.Machines.TIsa.X86StateFrame
 
 /-! Arithmetic on declared frame words in the x86 instruction semantics. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false

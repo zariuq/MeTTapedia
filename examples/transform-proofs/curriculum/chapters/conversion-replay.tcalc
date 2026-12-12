@@ -1,0 +1,4 @@
+; An equality judgement receives the same endpoints as its checked conversion.
+(rule discharge-conversion (read (request-conversion $s $p $rel $a $b) (equality-family $rel)
+    (leaf $p $q $a $b) (equation-at $p $q $a $b))
+  (make (holds $s $p ($rel $a $b))))

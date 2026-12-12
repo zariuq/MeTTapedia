@@ -1,8 +1,13 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceCutExamples
-import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceOpenTIsa
-import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceOpenX86
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceCutExamples
+public import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceOpenTIsa
+public import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceOpenX86
 
 /-! Real opening instructions with a pinned frame above the cut. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -15,7 +20,7 @@ def afterCut := cut (sample true) 1
 theorem site : OpenSite layout afterCut :=
   ⟨by decide +kernel, by decide +kernel, Or.inl (by decide)⟩
 
-private def prepareOpen (cutState : WordExecution.State) : WordExecution.State :=
+def prepareOpen (cutState : WordExecution.State) : WordExecution.State :=
   { cutState with
     registers := fun r =>
       if r = 2 then handles.pointer else if r = 3 then arena.pointer else
@@ -42,7 +47,7 @@ theorem open_resident : Represents (TIsa.read (prepareOpen cutState)) layout cod
   rw [ran]
   exact stores
 
-private def runOpened : Option (Option Word × Option Word × Option Word × Option Word × Option Word) := do
+def runOpened : Option (Option Word × Option Word × Option Word × Option Word × Option Word) := do
   match WordExecution.execute (machine true) TIsa.program with
   | .returned .. => none
   | .continuing after =>

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
-import Mettapedia.Logic.Bridges.FoundationSecondIncompletenessAuthority
+module
+
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+public import Mettapedia.Logic.Bridges.FoundationSecondIncompletenessAuthority
 
 /-!
 # Bootstrap indices and arithmetic strength are independent orders
@@ -18,6 +20,9 @@ The separation prevents a numerical bootstrap level from being mistaken for
 a proof-theoretic strength comparison. Any correspondence between the two
 must be supplied as additional structure and proved for the selected tower.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

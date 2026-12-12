@@ -1,5 +1,10 @@
-import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILSchemaElaboration
-import Mettapedia.GSLT.LanguageDef.InferenceSemanticExtension
+module
+
+public import Mettapedia.Logic.MetaInterpretiveLearning.CumulativeTheory.MILSchemaElaboration
+public import Mettapedia.GSLT.LanguageDef.InferenceSemanticExtension
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
@@ -28,7 +33,7 @@ open Mettapedia.GSLT.LanguageDef.InferenceChecker
 open Mettapedia.GSLT.LanguageDef.CalculusLanguageExtension
 open Mettapedia.GSLT.LanguageDef.InferenceSemanticExtension
 
-private def entityConstructor (label : String) : GrammarRule :=
+def entityConstructor (label : String) : GrammarRule :=
   { label
     category := "Entity"
     params := []
@@ -41,7 +46,7 @@ def carol : Pattern := .apply "Carol" []
 def relates (source target : Pattern) : Pattern :=
   .apply "MIL.Rel" [source, target]
 
-private def relationLanguage : LanguageDef :=
+def relationLanguage : LanguageDef :=
   { name := "prime-mil-chain"
     types := [TypeDecl.plain "Entity"]
     terms :=
@@ -50,7 +55,7 @@ private def relationLanguage : LanguageDef :=
     equations := []
     rewrites := [] }
 
-private def baseDefinition : CalculusLanguageDef :=
+def baseDefinition : CalculusLanguageDef :=
   CalculusLanguageDef.extend relationLanguage
     { judgments := [{ head := "MIL.Rel", arity := 2 }]
       rules := [] }
@@ -61,7 +66,7 @@ private theorem relationLanguage_validate :
     simp [relationLanguage, entityConstructor, LanguageDef.typeNames,
       TypeDecl.plain, TermParam.typeExpr]
 
-private theorem baseDefinition_valid :
+theorem baseDefinition_valid :
     baseDefinition.isValid = true := by
   have hvalidate : baseDefinition.toLanguageDef.validate = [] := by
     simpa [baseDefinition] using relationLanguage_validate
@@ -103,18 +108,18 @@ def learnedDelta : CalculusLanguageExtension :=
     newJudgments := []
     newRules := [motherRule, fatherRule, chainRule] }
 
-private theorem learned_disjoint :
+theorem learned_disjoint :
     learnedDelta.disjointFrom base.1 = true := by
   simp [learnedDelta, CalculusLanguageExtension.disjointFrom, base,
     baseDefinition, relationLanguage, motherRule, fatherRule, chainRule]
 
-private theorem learned_policy :
+theorem learned_policy :
     learnedDelta.policyHolds base.1
       (.extendsBaseJudgments ["MIL.Rel"]) = true := by
   simp [learnedDelta, CalculusLanguageExtension.policyHolds, base,
     baseDefinition, motherRule, fatherRule, chainRule, relates]
 
-private theorem learned_target_valid :
+theorem learned_target_valid :
     (learnedDelta.apply base.1).isValid = true := by
   have hvalidate : (learnedDelta.apply base.1).toLanguageDef.validate = [] := by
     simpa [learnedDelta, CalculusLanguageExtension.apply, base,

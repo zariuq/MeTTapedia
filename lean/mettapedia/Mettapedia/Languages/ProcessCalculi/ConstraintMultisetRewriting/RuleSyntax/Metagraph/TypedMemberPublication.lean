@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceReplacement
-import Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesGenerator
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionPublication
+module
+
+public import Mettapedia.GSLT.LanguageDef.GeneralTypedOccurrenceReplacement
+public import Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesGenerator
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionPublication
 
 /-! # Sorted, occurrence-local publication at a language-licensed site
 The authored declaration determines the complete binder context and
@@ -8,6 +10,9 @@ expected sort at the selected part. The representation check inspects the
 actual surrounding declaration frames: equal sort names need not mean
 the same argument representation. The typed replacement is staged by the
 ordinary addressed rule, with an independent write-grant check. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.TypedMemberPublication
 open Mettapedia.OSLF.MeTTaIL.Syntax Mettapedia.OSLF.MeTTaIL.DerivedContexts
 open Mettapedia.OSLF.MeTTaIL.GeneralTypedSites

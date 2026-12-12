@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CategoricalBindingTargetComposition
-import Mettapedia.OSLF.Syntax.CategoricalBindingTargetPreservationEquations
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalBindingTargetComposition
+public import Mettapedia.OSLF.Syntax.CategoricalBindingTargetPreservationEquations
 
 /-!
 # Coherence of successive target changes for binding interpretations
@@ -8,6 +10,8 @@ The context and family product comparisons respect identity and composition.
 They identify the actual mapped program objects and selected function objects,
 and induce the corresponding coherence isomorphisms of equation models.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

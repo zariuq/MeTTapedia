@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.ComputationQuotient
+module
+
+public import Mettapedia.GSLT.Core.ComputationQuotient
 
 /-! # Changing the resolution of a finite execution trace
 
@@ -8,6 +10,8 @@ inner step and realization of each outer step from every related starting
 state. Both requirements survive composition, including a second reader
 which hides events that the first reader retained.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.GSLT.TraceProjection
 open ComputationQuotient.Split (Trace)

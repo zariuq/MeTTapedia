@@ -1,8 +1,12 @@
-import Mettapedia.Languages.Datalog.IRCodecScalarInverse
+module
+
+public import Mettapedia.Languages.Datalog.IRCodecScalarInverse
 
 /-! Successful independent program decoding loses no IR structure. The
 reverse laws retain literal payloads, variable names, clause order and
 duplicate occurrences, complementing the existing encoding round trips. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

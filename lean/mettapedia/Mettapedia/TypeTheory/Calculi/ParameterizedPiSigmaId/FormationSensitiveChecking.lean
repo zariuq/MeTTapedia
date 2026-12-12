@@ -1,7 +1,11 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRuleSignature
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveJudgmentReplay
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
-import Mettapedia.Logic.DerivationGraph
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRuleSignature
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveJudgmentReplay
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
+public import Mettapedia.Logic.DerivationGraph
+
+@[expose] public section
 
 /-!
 # Finite checking of formation-sensitive dependent judgments
@@ -263,7 +267,7 @@ theorem mintReplay_iff (decoder : StructuralConversionCode.RootDecoder R.computa
     (mintReplay decoder j code).map DerivationGraph.CheckedJudgment.judgment = some j ↔
       StructuralTypingReplay.check R (conversionCheck decoder) j.context j.subject j.type code = true := by
   unfold mintReplay
-  split <;> simp_all [DerivationGraph.CheckedJudgment.ofDerivation]
+  split <;> simp_all
 
 /-- A public formed request checks the telescope, all graph rows, the root
 address and the requested conclusion. Metadata alone cannot authorize it. -/

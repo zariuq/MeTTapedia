@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersContexts
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.QuotedLambdaExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersContexts
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.QuotedLambdaExecution
 
 /-!
 # The join with the quoted-λ account
@@ -21,6 +23,8 @@ a quotation) are a context grammar.
   rewrite of the equation core agree.
 - `quoted_principal_first`: the first firing on a call computes a principal answer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

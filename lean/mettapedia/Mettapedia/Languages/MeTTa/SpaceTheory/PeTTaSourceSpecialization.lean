@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaOccurrenceSlots
-import Mettapedia.Languages.MeTTa.PeTTa.ProgramReplay
-import Mettapedia.Machines.Specialization.Driving
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.PeTTaOccurrenceSlots
+public import Mettapedia.Languages.MeTTa.PeTTa.ProgramReplay
+public import Mettapedia.Machines.Specialization.Driving
 
 /-!
 # Source-directed specialization of PeTTa evaluation
@@ -12,6 +14,9 @@ ends at a source occurrence whose evaluation belongs to the live engine.
 The certificate is an equality of whole configurations with exact source
 debits.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -27,14 +32,14 @@ open PeTTaOccurrenceSlots (SlotTerm lower capture force force_lower)
 abbrev sourceCore : MachineCore Eval.Configuration :=
   ⟨Eval.Configuration, id, ProgramReplay.LiveRegistry.step⟩
 
-private def atSource (caller : Eval.Configuration) (bindings : Subst) (written : Atom) :
+def atSource (caller : Eval.Configuration) (bindings : Subst) (written : Atom) :
     Eval.Configuration :=
   { caller with control := .evaluate bindings written }
 
-private def returned (caller : Eval.Configuration) (value : Atom) : Eval.Configuration :=
+def returned (caller : Eval.Configuration) (value : Atom) : Eval.Configuration :=
   { caller with control := .returned [value] }
 
-private theorem join {first middle last : Eval.Configuration} {i j : Nat}
+theorem join {first middle last : Eval.Configuration} {i j : Nat}
     (left : sourceCore.runSlice i first = (middle, i))
     (right : sourceCore.runSlice j middle = (last, j)) :
     sourceCore.runSlice (i + j) first = (last, i + j) := by
@@ -181,7 +186,7 @@ mutual
         CaseCode layout ((pattern, body) :: cases)
 end
 
-private def lowerCases (visit : (layout : List String) → (body : Atom) → Code layout body)
+def lowerCases (visit : (layout : List String) → (body : Atom) → Code layout body)
     (layout : List String) : (cases : SpaceSemantics.Cases) → CaseCode layout cases
   | [] => .nil
   | (pattern, body) :: rest => .cons (visit (bindLayout layout pattern) body) (lowerCases visit layout rest)
@@ -240,7 +245,7 @@ theorem CaseCode.pick_exact {layout : List String} {cases : SpaceSemantics.Cases
       · simp [CaseCode.pick, SpaceSemantics.selectCase, matched, BoundArm.source]
 termination_by structural arms
 
-private def afterBranch (caller : Eval.Configuration) (bindings : Subst) (selected : Atom) :
+def afterBranch (caller : Eval.Configuration) (bindings : Subst) (selected : Atom) :
     Eval.Configuration :=
   { caller with control := .evaluate bindings selected, frames := .sequence [] [] :: caller.frames }
 
@@ -261,7 +266,7 @@ private theorem branch_exact {layout : List String} {condition yes no value : At
       entered, afterBranch]
   exact join (join front (guard.read_exact entered bindings read)) back
 
-private def afterSelection (caller : Eval.Configuration) :
+def afterSelection (caller : Eval.Configuration) :
     Option (Subst × Atom) → Eval.Configuration
   | none => { caller with control := .returned [] }
   | some (bindings, body) => afterBranch caller bindings body
@@ -289,7 +294,7 @@ private theorem selector_exact {layout : List String} {written producer value : 
     | some arm => cases arm; rfl
   exact join (join enter (code.read_exact entered bindings access)) finish
 
-private theorem bind_exact {layout : List String} {pattern initializer body value : Atom}
+theorem bind_exact {layout : List String} {pattern initializer body value : Atom}
     (producer : ValueCode layout initializer) (caller : Eval.Configuration) (bindings : Subst)
     (read : producer.read caller.state (capture layout bindings.lookup) = some value) :
     sourceCore.runSlice (1 + producer.debit + 2)
@@ -306,7 +311,7 @@ private theorem bind_exact {layout : List String} {pattern initializer body valu
   cases matched : SpaceSemantics.matchBinding bindings pattern value <;>
     simpa [PeTTaOccurrenceSlots.resumeLet, matched] using resumed
 
-private theorem case_exact {layout : List String} {key value : Atom}
+theorem case_exact {layout : List String} {key value : Atom}
     {rows : List Atom} {cases : SpaceSemantics.Cases}
     (parsed : Eval.readCases rows = some cases) (producer : ValueCode layout key)
     (caller : Eval.Configuration) (bindings : Subst)
@@ -326,7 +331,7 @@ private theorem case_exact {layout : List String} {key value : Atom}
     cases matched : SpaceSemantics.selectCase bindings value cases <;>
       simpa [PeTTaOccurrenceSlots.resumeCase, matched] using resumed
 
-private theorem expand_exact {pairs : List Atom} {body nested : Atom}
+theorem expand_exact {pairs : List Atom} {body nested : Atom}
     (expanded : Eval.nestedLets pairs body = some nested) (caller : Eval.Configuration) (bindings : Subst) :
     sourceCore.runSlice 1 (atSource caller bindings (.expression [.symbol "let*", .expression pairs, body])) =
       (atSource caller bindings nested, 1) := by
@@ -339,7 +344,7 @@ private theorem expand_exact {pairs : List Atom} {body nested : Atom}
 
 /-- Every residual dispatch that recurses spends at least one source transition.
 The first argument limits dispatches independently of source fuel. -/
-private def runCode : (rounds : Nat) → {layout : List String} → {written : Atom} →
+def runCode : (rounds : Nat) → {layout : List String} → {written : Atom} →
     Code layout written → (caller : Eval.Configuration) → (bindings : Subst) →
     (slots : Array Atom) → (captured : slots = capture layout bindings.lookup) → (fuel : Nat) →
     Prefix sourceCore (atSource caller bindings written) fuel
@@ -510,7 +515,7 @@ structure ReadyFrame where
     ProgramReplay.LiveRegistry.step (PeTTaOccurrenceSlots.bindingSource caller (frame bindings) answers) =
       some (CapturedBody.queue caller (select bindings answers))
 
-private def ReadyFrame.binding {layout : List String} (pattern body : Atom)
+def ReadyFrame.binding {layout : List String} (pattern body : Atom)
     (bodyCode : Code (bindLayout layout pattern) body) : ReadyFrame where
   frame := fun bindings => .bind bindings pattern body
   select := fun bindings answers => answers.filterMap fun value =>
@@ -524,7 +529,7 @@ private def ReadyFrame.binding {layout : List String} (pattern body : Atom)
       (PeTTaOccurrenceSlots.resumeLet_step (SpaceSemantics.index caller.state.core)
         caller bindings pattern body answers)
 
-private def ReadyFrame.caseOf {layout : List String} {cases : SpaceSemantics.Cases}
+def ReadyFrame.caseOf {layout : List String} {cases : SpaceSemantics.Cases}
     (arms : CaseCode layout cases) : ReadyFrame where
   frame := fun bindings => .select bindings cases
   select := fun bindings answers => answers.filterMap fun value => (arms.pick bindings value).map BoundArm.capture
@@ -543,7 +548,7 @@ private def ReadyFrame.caseOf {layout : List String} {cases : SpaceSemantics.Cas
 
 /-- The two arms have the same slots as the caller. Let the ordinary
 guard run, then use its answers in order, even when it yields many. -/
-private def ReadyFrame.branch {layout : List String} {yes no : Atom}
+def ReadyFrame.branch {layout : List String} {yes no : Atom}
     (positive : Code layout yes) (negative : Code layout no) : ReadyFrame where
   frame := fun bindings => .branch bindings yes no
   select := fun bindings answers => answers.map (captureBranch positive negative bindings)
@@ -565,7 +570,7 @@ def Code.readyFrame {layout : List String} {written : Atom} : Code layout writte
   | .select _ _ arms => some (.caseOf arms)
   | _ => none
 
-private def withProducer (caller : Eval.Configuration) (bindings : Subst)
+def withProducer (caller : Eval.Configuration) (bindings : Subst)
     (producer : Atom) (frame : Eval.Frame) : Eval.Configuration :=
   { caller with control := .evaluate bindings producer, frames := frame :: caller.frames }
 
@@ -610,14 +615,14 @@ def ProducerFocus.enter {written : Atom} (focus : ProducerFocus written)
     ⟨focus.target caller bindings, focus.debit, fits, focus.exactEntry caller bindings, .limit⟩
   else .stop sourceCore _ fuel .credit
 
-private def scheduleFirst (caller : Eval.Configuration) : List CapturedBody → Eval.Configuration
+def scheduleFirst (caller : Eval.Configuration) : List CapturedBody → Eval.Configuration
   | [] => { caller with control := .returned [] }
   | first :: rest =>
       { caller with
           control := first.control
           frames := .sequence (rest.map CapturedBody.control) [] :: caller.frames }
 
-private theorem CapturedBody.schedule_exact (before caller : Eval.Configuration) (bodies : List CapturedBody)
+theorem CapturedBody.schedule_exact (before caller : Eval.Configuration) (bodies : List CapturedBody)
     (dispatch : ProgramReplay.LiveRegistry.step before = some (CapturedBody.queue caller bodies)) :
     sourceCore.runSlice 2 before = (scheduleFirst caller bodies, 2) := by
   simp only [sourceCore, MachineCore.runSlice, dispatch]
@@ -713,7 +718,7 @@ def ReadyFrame.isReturned (plan : ReadyFrame) (bindings : Subst)
   | .returned _ => decide (reached.frames = plan.frame bindings :: outer)
   | _ => false
 
-private def ReadyFrame.advanceProducer (plan : ReadyFrame) (bindings : Subst)
+def ReadyFrame.advanceProducer (plan : ReadyFrame) (bindings : Subst)
     (outer : List Eval.Frame) (current : Eval.Configuration) : Option (Advance sourceCore current) :=
   if plan.isReturned bindings outer current then none
   else
@@ -791,19 +796,19 @@ theorem prefix_reaches {first : Eval.Configuration} {fuel : Nat}
 
 namespace Examples
 
-private def caller : Eval.Configuration :=
+def caller : Eval.Configuration :=
   Eval.start (NamedSpaces.Store.new [] []) (.symbol "start")
 
-private def row : Atom :=
+def row : Atom :=
   .expression [.symbol "=", .expression [.symbol "widget"], .symbol "implementation"]
 
-private def environment : Subst :=
+def environment : Subst :=
   [("enabled", Effects.boolean true), ("name", .symbol "widget")]
 
-private def observe : Atom := .expression [.symbol "get-metatype", .var "name"]
-private def live : Atom := .expression [.symbol "println!", .symbol "reached"]
+def observe : Atom := .expression [.symbol "get-metatype", .var "name"]
+def live : Atom := .expression [.symbol "println!", .symbol "reached"]
 
-private def nested : Atom :=
+def nested : Atom :=
   .expression [.symbol "if", .var "enabled",
     .expression [.symbol "if", Effects.boolean true, observe, live], live]
 
@@ -863,7 +868,7 @@ theorem selected_effect_reopens_at_its_authored_occurrence :
       driven.target.output = [] ∧ resumed.1.output = [.symbol "reached"] :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-private def arm (pattern body : Atom) : Atom := .expression [pattern, body]
+def arm (pattern body : Atom) : Atom := .expression [pattern, body]
 
 theorem nested_binding_selects_first_case :
     let pattern := .expression [.symbol "pair", .var "left", .var "right"]
@@ -910,7 +915,7 @@ theorem binding_resumption_reads_a_definition_installed_by_its_producer :
     reports = some (10, .returned [.symbol "Grounded"], [row]) := by
   decide +kernel
 
-private def installingLet : Atom :=
+def installingLet : Atom :=
   .expression [.symbol "let", .var "receipt",
     .expression [.symbol "add-atom", Effects.handleValue .self, row], observe]
 
@@ -939,7 +944,7 @@ theorem refusal_after_an_inner_write_keeps_it_committed :
     result = some (15, .refusal, [row], [row], [.symbol "reached"]) := by
   decide +kernel
 
-private def updatingConditional : Atom :=
+def updatingConditional : Atom :=
   .expression [.symbol "if", .expression [.symbol "add-atom", Effects.handleValue .self, row], observe, live]
 
 /-- The compiler suspends at the written guard. The selected arm observes
@@ -1024,7 +1029,7 @@ theorem empty_expression_is_a_strict_equality_operand :
     driven.target.control = .returned [.symbol "yes"] ∧ driven.used = 20 := by
   decide +kernel
 
-private def sequenceBranch : Atom :=
+def sequenceBranch : Atom :=
   .expression [.symbol "if",
     .expression [.symbol "==", .expression [.symbol "size-atom", .var "items"], .grounded (.int 2)],
     .symbol "paired", live]

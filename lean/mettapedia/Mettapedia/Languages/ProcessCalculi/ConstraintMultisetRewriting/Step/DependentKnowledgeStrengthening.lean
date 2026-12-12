@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentCanonicalDiamond
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentContextResidual
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentCanonicalDiamond
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentContextResidual
 
 /-!
 # Actual dependent firings under stronger knowledge
@@ -14,6 +16,8 @@ The complete result transports the added equations along the actual helper
 weakening. State comparisons require the added equations to correspond at
 every solution, separately from equivalence of the old knowledge.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,7 +1,11 @@
-import Mettapedia.Languages.OCaml.NamedPattern
+module
+
+public import Mettapedia.Languages.OCaml.NamedPattern
 
 /-! Erasing names preserves the exact number and source order of slots.
 This includes nested pattern fields and constructor argument grouping. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

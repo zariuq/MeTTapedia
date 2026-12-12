@@ -1,10 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.TemplateScope.FormedLambdas
-import Mettapedia.GSLT.LanguageDef.TemplateScope.FormedLambdasNestSteps
-import Mettapedia.GSLT.LanguageDef.TemplateScope.FormedLambdasCapturesSteps
-import Mettapedia.GSLT.LanguageDef.TemplateScope.FormedLambdasWrittenSteps
-import Mettapedia.GSLT.LanguageDef.TemplateScope.FormedLambdasNewSteps
-import Mettapedia.GSLT.LanguageDef.TemplateScope.FormedLambdasSameSteps
-import Mettapedia.GSLT.LanguageDef.TemplateScope.FormedLambdasEscapingSteps
+module
+
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.FormedLambdas
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.FormedLambdasNestSteps
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.FormedLambdasCapturesSteps
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.FormedLambdasWrittenSteps
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.FormedLambdasNewSteps
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.FormedLambdasSameSteps
+public import Mettapedia.GSLT.LanguageDef.TemplateScope.FormedLambdasEscapingSteps
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.TemplateScope.FormedLambdas
 

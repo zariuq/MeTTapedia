@@ -1,4 +1,8 @@
-import Mettapedia.Machines.TIsa.X86BoundedStoreCapture
+module
+
+public import Mettapedia.Machines.TIsa.X86BoundedStoreCapture
+
+@[expose] public section
 
 /-!
 # Source store contracts at actual native consumer sites
@@ -89,3 +93,5 @@ theorem source_executes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandl
 
 #print axioms source_executes
 end Mettapedia.Machines.TIsa.X86BoundedStoreSites
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersPrincipal
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixPrincipals
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersPrincipal
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPrefixPrincipals
 
 /-!
 # Principal answers along runs, with the actual incremental solver
@@ -19,6 +21,8 @@ answer of the previous firing is a cache, and only the new equation `lhs ≐ cal
 - `execution_with_solvers_iff`: for a program of determinate Miller-pattern equations, source runs
   are exactly the runs of the step with an actual completed solver result at every firing.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

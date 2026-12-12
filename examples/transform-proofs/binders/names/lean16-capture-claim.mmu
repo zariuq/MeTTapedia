@@ -1,0 +1,3 @@
+-- neg_binder_capture_claim.lean in bound names: the substituted name is the inner binder's.
+(theorem bad_capture_claim ((x tm) (y tm)) () (sb x y (lam y x) (lam y y)) ()
+  (sb_lam (x y y x y) (sb_var (x y))))

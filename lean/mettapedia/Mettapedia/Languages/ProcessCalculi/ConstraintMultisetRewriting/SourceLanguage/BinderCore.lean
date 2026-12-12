@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Semantics
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Semantics
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersStep
 
 /-!
 # The binder core is a fragment: equations under binders, rewritten at the root of a call
@@ -33,6 +35,8 @@ context grammar, which rewrites under contexts) are not programs of the language
 represents them: the language has no evaluation position under a binder, and the elaboration reads
 `(lam x. …)` as inert data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

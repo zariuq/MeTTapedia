@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Numbers.OnTheStep
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EqualityOnTheStep.Options.Observability
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ProgramAdequacy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Numbers.OnTheStep
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EqualityOnTheStep.Options.Observability
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ProgramAdequacy
 
 /-!
 # Numbers on the tree's program step, and soft numbers observed by counting
@@ -20,6 +22,9 @@ knowledge and not `0` under the soft one (`soft_numbers_observed`), and by
 `Observability.count_conservative_iff` the soft knowledge changes some count answer of the strict
 one (`soft_not_conservative`). The choice between soft and strict numbers is visible to programs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

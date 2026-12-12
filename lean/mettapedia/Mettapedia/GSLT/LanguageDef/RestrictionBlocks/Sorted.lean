@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
-import Mettapedia.GSLT.LanguageDef.WellSorted
+module
+
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
+public import Mettapedia.GSLT.LanguageDef.WellSorted
 
 /-!
 # Chains of laws through terms of one sort
@@ -10,6 +12,9 @@ step relates two terms of one sort, in one context of free and bound variables. 
 (`SortedEquiv.toEquationEquiv`), a context of the right sort carries it (`SortedEquiv.fill`), and its two ends have
 the sort together (`SortedEquiv.typed_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMHighNormContinuation
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMHighNormContinuation
 
 /-!
 # Regression checks for the BKM high-norm continuation assembly
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

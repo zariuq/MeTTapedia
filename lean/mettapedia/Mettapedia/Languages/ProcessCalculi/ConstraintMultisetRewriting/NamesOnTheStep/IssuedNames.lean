@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Interface
 
 /-!
 # Generative names on the step: issued by the firing that makes them
@@ -42,6 +44,8 @@ the issued names to the ledger (`withLedger_result`). Its runs are runs of the b
 Each half of `Issues` is needed, and the discipline is not stricter than needed; the
 counterexamples and the positive controls are in `IssuedNamesControls` and `IssuedNamesRuns`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

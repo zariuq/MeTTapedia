@@ -1,4 +1,6 @@
-import Mettapedia.Machines.GuardConjunctionCompiler
+module
+
+public import Mettapedia.Machines.GuardConjunctionCompiler
 
 /-!
 # Complete support for guarded, effectful consumers
@@ -14,6 +16,8 @@ semantics, not recognized by source spelling. Support extraction from native
 terms, type profiles and hidden host dependencies remains a separate boundary.
 The computed static support is sufficient, not asserted minimal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

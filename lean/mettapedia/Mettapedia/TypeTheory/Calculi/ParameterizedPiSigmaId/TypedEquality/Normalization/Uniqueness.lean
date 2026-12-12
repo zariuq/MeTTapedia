@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Reduction
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Reduction
 
 /-!
 # One pack per reducible type
@@ -11,6 +13,8 @@ equal types have the same pack; the pack of a reducible type is `packOf`
 (both in the irrelevance module). The facts about reducible types collected
 here are therefore stated without naming a level.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.ReadMoves
-import Mettapedia.Languages.ProcessCalculi.Ambient.Presentations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.ReadMoves
+public import Mettapedia.Languages.ProcessCalculi.Ambient.Presentations
 
 /-!
 # A reaction read back from the root
@@ -17,6 +19,9 @@ marker it rewrites and the parts it leaves (`LocRedex.parts_perm`), so the path 
 - L. Gregory Meredith and Matthias Radestock, "Namespace Logic: A Logic for a Reflective
   Higher-Order Calculus", *ENTCS* 141(5):49–67 (2005) (spatial/located process presentations).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

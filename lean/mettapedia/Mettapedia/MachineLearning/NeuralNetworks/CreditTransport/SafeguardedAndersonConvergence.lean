@@ -1,7 +1,9 @@
-import Mathlib.Analysis.PSeries
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Topology.Sequences
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.SafeguardedCompositeBlock
+module
+
+public import Mathlib.Analysis.PSeries
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Topology.Sequences
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.SafeguardedCompositeBlock
 
 /-!
 # Safeguarded acceleration as a quasi-Fejer trace
@@ -37,6 +39,9 @@ Source correspondence: Zhang, O'Donoghue, and Boyd, *Globally Convergent
 Type-I Anderson Acceleration for Non-Smooth Fixed-Point Iterations*,
 arXiv:1808.03971, Algorithm 3, equations (16)--(22), and Theorem 6.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

@@ -1,6 +1,8 @@
-import Mettapedia.Languages.TuringMachine.Universal
-import Mettapedia.GSLT.LanguageDef.AuthoredComputation
-import Mettapedia.Logic.HostingStyles.Universality
+module
+
+public import Mettapedia.Languages.TuringMachine.Universal
+public import Mettapedia.GSLT.LanguageDef.AuthoredComputation
+public import Mettapedia.Logic.HostingStyles.Universality
 
 /-!
 # Two existing universal hosts, as instances
@@ -33,6 +35,9 @@ derivability and adds nothing.  The statement is about which goals are
 accepted, so the level is provability; it does not say that two different
 derivations are kept apart by their certificates.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

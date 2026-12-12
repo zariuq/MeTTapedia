@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnSource
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnBoundary
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundScopeControls
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnSource
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnBoundary
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundScopeControls
 
 /-!
 # Nonvacuous complete-source and arbitrary-destination boundary controls
@@ -11,6 +13,9 @@ fixtures use a compound output destination, not a variable proxy. They check
 the real guard, its refusal, solver suspension and an untyped-publication
 mutation. These are body-boundary controls, not native call adequacy claims.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000

@@ -1,8 +1,15 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineRetainedGraph
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphResolutionControls
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSourceEntryControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineRetainedGraph
+public meta import Mettapedia.Languages.MeTTa.PeTTa.MainlineRetainedGraph
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphResolutionControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphResolutionControls
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSourceEntryControls
+public meta import Mettapedia.Languages.MeTTa.PeTTa.MainlineGraphSourceEntryControls
 
 /-! Live source calls, graph retries and consumer effects on one reached heap. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,15 +1,17 @@
-import Mettapedia.GSLT.Contracts.CoordinationFreedom
-import Mettapedia.GSLT.Contracts.AuthorityControls
+module
+
+public import Mettapedia.GSLT.Coordination.CoordinationFreedom
+public import Mettapedia.GSLT.Contracts.AuthorityControls
 
 /-!
 # Consumption needs arbitration
 
 Two consumers of one token are not confluent: whichever fires first takes it
-(`Coordination.Controls.consumption_not_confluent`).  Consumption is not
+(`CoordinationFreedom.Controls.consumption_not_confluent`).  Consumption is not
 monotone, so no coordination-free execution computes it.  What it needs is
 arbitration: a decision, made at one point, of which consumer takes the token.
 This module proves two forms of arbitration correct on that control and relates
-them to the existing contract layer.
+them to the existing authority layer.
 
 * **The commit order decides** (`first_committer_wins`): in every schedule the
   consumer that fires first takes the token, and later consumers change
@@ -30,12 +32,14 @@ is the identity or one idempotent rule is confluent
 (`confluent_of_single_rule`), which is the shape arbitration produces.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Contracts.Arbitration
 
-open Mettapedia.GSLT.Contracts.Coordination
-open Mettapedia.GSLT.Contracts.Coordination.Controls
+open Mettapedia.GSLT.Coordination.CoordinationFreedom
+open Mettapedia.GSLT.Coordination.CoordinationFreedom.Controls
 open Mettapedia.GSLT.SeparationAlgebra
 open scoped Mettapedia.GSLT.SeparationAlgebra
 

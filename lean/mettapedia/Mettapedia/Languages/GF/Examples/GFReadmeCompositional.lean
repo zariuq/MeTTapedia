@@ -3,7 +3,12 @@ Compatibility shim.
 Canonical location: `Mettapedia/DocText/GFReadmeCompositional.lean`.
 -/
 
-import Mettapedia.DocText.GFReadmeCompositional
+module
+
+public import Mettapedia.DocText.GFReadmeCompositional
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.Examples.GFReadmeCompositional
 

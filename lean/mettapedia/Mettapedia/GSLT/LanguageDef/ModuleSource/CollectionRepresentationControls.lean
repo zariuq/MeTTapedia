@@ -1,16 +1,65 @@
-import Lean.Elab.Tactic.CbvSimproc
-import Lean.Meta.StringLitProof
-import Lean.Meta.Sym.LitValues
-import Mettapedia.GSLT.LanguageDef.ModuleSource.CollectionRepresentation
-import Mettapedia.GSLT.LanguageDef.ModuleSource.FixedArityCollectionControls
-import Mettapedia.GSLT.LanguageDef.ModuleSource.AlgebraInterpretation
-import Mettapedia.GSLT.LanguageDef.ModuleSource.BinaryCollectionInterpretation
-import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProfile
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
-import Mettapedia.GSLT.LanguageDef.BagEquationDecision
-import Mettapedia.Languages.ProcessCalculi.OrientedRho.Module
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+module
+
+public import Lean.Elab.Tactic.CbvSimproc
+public import Lean.Meta.StringLitProof
+public import Lean.Meta.Sym.LitValues
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.CollectionRepresentation
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.FixedArityCollectionControls
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.AlgebraInterpretation
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.BinaryCollectionInterpretation
+public import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProfile
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+public import Mettapedia.GSLT.LanguageDef.BagEquationDecision
+public import Mettapedia.Languages.ProcessCalculi.OrientedRho.Module
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.CollectionRepresentation
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.CollectionRepresentation
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.FixedArityCollectionControls
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.FixedArityCollectionControls
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.AlgebraInterpretation
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.AlgebraInterpretation
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.BinaryCollectionInterpretation
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.BinaryCollectionInterpretation
+public meta import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProfile
+import all Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProfile
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public meta import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+import all Mettapedia.GSLT.LanguageDef.WellSortedChecker
+public meta import Mettapedia.GSLT.LanguageDef.BagEquationDecision
+import all Mettapedia.GSLT.LanguageDef.BagEquationDecision
+public meta import Mettapedia.Languages.ProcessCalculi.OrientedRho.Module
+import all Mettapedia.Languages.ProcessCalculi.OrientedRho.Module
+public meta import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! # Independent operations over the same collection carrier
 
@@ -1341,3 +1390,5 @@ theorem raw_presented_capture_breaks_normal_bound (relEnv : Engine.RelationEnv) 
 #print axioms raw_presented_capture_breaks_normal_bound
 
 end Mettapedia.GSLT.LanguageDef.ModuleSource.CollectionRepresentationControls.ParMonoidSource.GroupedSelection
+
+end

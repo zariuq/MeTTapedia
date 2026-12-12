@@ -1,4 +1,8 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzApplicativeSubstitution
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.AwodeyButzApplicativeSubstitution
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 
@@ -597,7 +601,7 @@ def evalRename :
 
 end ApplicativeTerm
 
-private def applicativeSubstEval
+def applicativeSubstEval
     {Base : Type u} {Const : Ty Base → Type v}
     {X : Type w} [TopologicalSpace X]
     (I : ReindexableApplicativeTopologicalInterpretation Base Const X) :

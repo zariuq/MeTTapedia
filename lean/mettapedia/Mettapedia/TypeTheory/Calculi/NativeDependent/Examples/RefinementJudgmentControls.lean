@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementHeaderFormation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementHeaderFormation
 
 /-!
 # Conditional refinements, higher-order predicates and dependent suffixes
@@ -8,6 +10,8 @@ retains that actual parameter after replacing its old variable by a forgotten
 refined value. Further function variables and proposition assumptions remain
 in scope. Duplicate proposition assumptions have distinct proof-tree readouts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

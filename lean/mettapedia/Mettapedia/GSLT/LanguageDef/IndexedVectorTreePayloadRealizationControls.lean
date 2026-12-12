@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreePayloadRealization
-import Mettapedia.Logic.HOL.HOLLightStandardTheory
-import Mettapedia.Logic.HOL.ContextualConstructorAdmissionSemantics
-import Mettapedia.Languages.HOLLight.RecursiveSpaceSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreePayloadRealization
+public import Mettapedia.Logic.HOL.HOLLightStandardTheory
+public import Mettapedia.Logic.HOL.ContextualConstructorAdmissionSemantics
+public import Mettapedia.Languages.HOLLight.RecursiveSpaceSemantics
 
 /-!
 # Finite and infinite represented-payload profiles
@@ -12,6 +14,9 @@ provider principles hold in that model. Finite and infinite restrictive
 predicates then exercise the model-relative payload subtype and its actual
 constructor-based encoding. A nonempty restricted numeric guard is refused.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Dispatch
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Dispatch
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RationalStep
 
 /-!
 # Dispatch from rational trees to the occurs-checked unifier
@@ -32,6 +34,9 @@ acyclic problem refuses (`lift_refused`).
 rational-tree step admits a lifted firing exactly when the finite-tree step admits the firing; so
 rational unification followed by the acyclicity check decides the finite-tree step.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

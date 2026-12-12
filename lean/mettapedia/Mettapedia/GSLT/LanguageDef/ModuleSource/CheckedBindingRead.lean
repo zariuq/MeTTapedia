@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
-import Mettapedia.GSLT.LanguageDef.LogicExtension
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
-import Mettapedia.Data.List.ExceptMapM
+module
+
+public import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
+public import Mettapedia.GSLT.LanguageDef.LogicExtension
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+public import Mettapedia.Data.List.ExceptMapM
 
 /-! # Checking a source row before erasing its binder names
 
@@ -9,6 +11,9 @@ An equation can have a variable on only one side. When the source has no object 
 
 The core determines occurrence arguments for named and anonymous object binders when their declaration is implicit. A failed reading retains the error and the offending row.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

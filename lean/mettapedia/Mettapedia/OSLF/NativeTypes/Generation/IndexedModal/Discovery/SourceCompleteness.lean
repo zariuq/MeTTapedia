@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.Source
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Discovery.Source
 
 /-!
 # Every independently specified contextual response has its computed source
@@ -7,6 +9,9 @@ The generated index/rely partition covers exactly the variables read by
 the enclosing context. Completed assignments may contain additional focus
 captures and premise outputs; neither can alter contextual reconstruction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

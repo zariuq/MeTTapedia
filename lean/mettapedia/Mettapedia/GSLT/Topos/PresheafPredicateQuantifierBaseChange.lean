@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.PresheafPredicateUniversalQuantifier
-import Mettapedia.GSLT.Topos.ConstructivePresheafBaseChange
+module
+
+public import Mettapedia.GSLT.Topos.PresheafPredicateUniversalQuantifier
+public import Mettapedia.GSLT.Topos.ConstructivePresheafBaseChange
 
 /-!
 # Native quantifier substitution across actual presheaf pullbacks
@@ -10,6 +12,8 @@ all restrictions and the pointwise lifting consequence of that square. The
 separately constructed constructive operations agree on the same presheaf
 carriers. These comparisons concern natural maps over a fixed base category.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

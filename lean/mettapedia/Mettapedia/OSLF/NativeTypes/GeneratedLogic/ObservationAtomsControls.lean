@@ -1,7 +1,14 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ObservationAtoms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LambdaDriverReading
-import Mettapedia.OSLF.NativeTypes.Runtime.Controls
-import Mettapedia.OSLF.MeTTaIL.PatternTreeSize
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ObservationAtoms
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ObservationAtoms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LambdaDriverReading
+public meta import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LambdaDriverReading
+public import Mettapedia.OSLF.NativeTypes.Runtime.Controls
+public meta import Mettapedia.OSLF.NativeTypes.Runtime.Controls
+public import Mettapedia.OSLF.MeTTaIL.PatternTreeSize
+public meta import Mettapedia.OSLF.MeTTaIL.PatternTreeSize
+import all Init.Data.Repr
 
 /-!
 # Controls: observations of the λ-calculus as declared relations
@@ -15,6 +22,9 @@ written. Declared with the language as the unary relations `small3` and `small5`
   relations, and the runtime agrees at every budget (`agrees`).
 - A relation the language does not declare holds of nothing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

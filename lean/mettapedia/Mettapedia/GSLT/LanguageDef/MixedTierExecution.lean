@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DefunctionalizedEquationBodies
+module
+
+public import Mettapedia.GSLT.LanguageDef.DefunctionalizedEquationBodies
 
 /-!
 # Execution that moves between a compiled and an interpreted tier
@@ -38,6 +40,8 @@ decoding; a native runtime may keep them first-order and resume them in the
 compiled tier later, which `reenter` licenses at task granularity).  It is not
 a verified translation of CeTTa's C.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

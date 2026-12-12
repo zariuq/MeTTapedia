@@ -1,6 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopedInferenceValues
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ScopedInferenceValues
 
 /-! # Scope, routing and binder preservation of physical inference encoding -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

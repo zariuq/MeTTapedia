@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveGuardedBodies
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.ActiveGuardedBodies
 
 /-!
 # Linear residuals selected by an actual subject key
@@ -10,6 +12,9 @@ the additional condition needed for finite occurrence counts to be invariant.
 It distinguishes a private protocol actor from unrelated unary servers on
 other subjects, which an arity-only condition cannot distinguish.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

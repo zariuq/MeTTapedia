@@ -1,5 +1,7 @@
-import Mettapedia.Algorithms.FiniteBayesRefinement
-import Mettapedia.GSLT.Dynamics.AdaptiveContinuationPlanning
+module
+
+public import Mettapedia.Algorithms.FiniteBayesRefinement
+public import Mettapedia.GSLT.Dynamics.AdaptiveContinuationPlanning
 
 /-!
 # Retained posterior computations through world-model revision
@@ -9,6 +11,8 @@ dependencies are the prior and likelihood tables, not a global revision tag.
 The existing snapshot checker establishes equality with a fresh update, from
 which the Bayesian correctness theorem transfers to the retained result.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Scope.BayesianDependencyReuse
 

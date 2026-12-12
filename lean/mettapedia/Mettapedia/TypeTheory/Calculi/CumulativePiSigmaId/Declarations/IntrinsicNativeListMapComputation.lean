@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListMaps
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
-import Mettapedia.GSLT.Core.GSLTConstructions
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListMaps
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+public import Mettapedia.GSLT.Core.GSLTConstructions
 
 /-!
 # Directed computation of the intrinsic List map
@@ -13,6 +15,9 @@ observation reuse the declared rules; no host `List.map` is a reduction rule.
 This is a raw computation theorem, not a new typing or parsing authority.
 The separate formation judgment remains required for logical use.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

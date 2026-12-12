@@ -9,13 +9,19 @@
   storage extents, verified readback before metadata commit, and durable publication
   of the boot descriptor.
 -/
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+@[expose] public section
+
 namespace Mettapedia.Machines.Kernel.UpdateRollbackSafety
 
 /-- Two complementary boot slots. -/
 inductive Slot where
   | a
   | b
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.Kernel.UpdateRollbackSafety.Slot
 
 /-- Inactive counterpart of a slot. -/
 def Slot.other : Slot → Slot
@@ -34,13 +40,15 @@ inductive TrialState where
   | pending
   | started
   | failed
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.Kernel.UpdateRollbackSafety.TrialState
 
 /-- Typed next-boot selection between the primary (active/trial) slot and fallback slot. -/
 inductive BootChoice where
   | primary
   | fallback
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.Kernel.UpdateRollbackSafety.BootChoice
 
 /-- Abstract A/B update state separating committed image from staged candidate. -/
 structure UpdateState where
@@ -49,7 +57,8 @@ structure UpdateState where
   stagedSlot       : Slot
   stagedVersion    : Nat
   trial            : TrialState
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.Kernel.UpdateRollbackSafety.UpdateState
 
 /-- Boot target selected on next reboot. -/
 def bootChoice (st : UpdateState) : BootChoice :=
@@ -99,7 +108,8 @@ inductive UpdateEvent where
   | stage (running : Slot) (newVersion : Nat)
   | bootStart (booted : Slot)
   | healthy (booted : Slot)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.Kernel.UpdateRollbackSafety.UpdateEvent
 
 /-- Single-step state transition (rejected events leave state unchanged). -/
 def step (st : UpdateState) : UpdateEvent → UpdateState

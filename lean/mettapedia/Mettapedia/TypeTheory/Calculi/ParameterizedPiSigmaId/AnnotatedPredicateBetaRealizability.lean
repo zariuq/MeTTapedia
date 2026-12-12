@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateRealizability
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Reduction
-import Mettapedia.Logic.HOL.ContextualTrinity
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AnnotatedPredicateRealizability
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Reduction
+public import Mettapedia.Logic.HOL.ContextualTrinity
 
 /-!
 # Guarded dependent beta reduction and its HOL computation
@@ -14,6 +16,9 @@ guard is instantiated at the argument, rather than discarded.
 This covers function beta at represented roots. It does not assert reflection
 of arbitrary HOL reductions, nor a strict simulation of annotation steps.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

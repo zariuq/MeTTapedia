@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.WMCalculusContextEncoding
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusContextEncoding
 
 /-!
 # Proof-relevant occurrences of the authored WM contextual rules
@@ -9,6 +11,9 @@ The indexed event types below retain precisely that information, while their
 erasures have exactly the support of the authored relations. A trace is a
 finite sequence of such events; it is not inferred from denotational equality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

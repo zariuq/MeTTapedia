@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeEndpointRegularity
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeEndpointRegularity
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

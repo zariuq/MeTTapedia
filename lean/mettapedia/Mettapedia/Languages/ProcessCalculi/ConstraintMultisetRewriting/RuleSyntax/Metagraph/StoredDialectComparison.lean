@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ComparableFiringFrame
-import Mettapedia.Machines.AdmissionRewriting.Binary64Order
-import Mettapedia.Machines.PeTTaLeafEquality
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ComparableFiringFrame
+public import Mettapedia.Machines.AdmissionRewriting.Binary64Order
+public import Mettapedia.Machines.PeTTaLeafEquality
 
 /-! # Concrete stored-literal observers
 These are literal comparisons, not unification with a pattern variable,
@@ -8,6 +10,9 @@ answer comparison up to renaming, or guest conversion. The cell instance
 covers cells containing an integer at the observed cut. Big integers and
 rationals here describe the representation *after* reader normalization.
 The float input is the full binary64 payload, not a decimal spelling. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.StoredDialectComparison
 open Mettapedia.Logic.LP
 open Mettapedia.Machines.AdmissionRewriting.MinMaxSWI (XR ofQ isNaN)

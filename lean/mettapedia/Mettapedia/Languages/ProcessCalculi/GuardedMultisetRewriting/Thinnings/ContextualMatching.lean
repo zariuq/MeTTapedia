@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Operations
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Operations
 
 /-!
 # Matching one contextual metavariable on the existing shared store
@@ -17,6 +19,8 @@ pattern matcher or unification modulo beta/eta. A thinning cannot reverse two
 parameters. Arbitrary ordered parameter spines need additional substitution or
 permutation structure; no surface notation is selected here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

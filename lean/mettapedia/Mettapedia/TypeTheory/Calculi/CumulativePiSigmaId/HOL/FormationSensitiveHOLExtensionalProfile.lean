@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLLeibnizDerived
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.HOL.FormationSensitiveHOLLeibnizDerived
+import all Init.Prelude
 
 /-!
 # A declared extensional HOL profile over the native dependent kernel
@@ -14,6 +17,9 @@ The function principle is genuinely type-polymorphic in the native universe.
 Specialized applications therefore support every represented simple function
 type without an infinite family of privileged names.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

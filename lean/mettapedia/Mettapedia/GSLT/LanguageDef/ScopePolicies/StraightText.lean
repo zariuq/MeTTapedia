@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.ScopePolicies.StraightLine
+module
+
+public import Mettapedia.GSLT.LanguageDef.ScopePolicies.StraightLine
 
 /-!
 # Straight-line authored text under lexical fresh, and the language definition
@@ -26,6 +28,9 @@ both bound in the final store, the answer the inner one.  Rule M would refine
 one slot here and, for two different symbols, give no answer (row 23c of the
 corpus); the definition is of the lexical-fresh core.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

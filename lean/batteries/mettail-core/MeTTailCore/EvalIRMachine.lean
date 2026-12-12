@@ -9,8 +9,12 @@
 -- Design rationale: 
 --   Meredith/Stay (1:1 with MM2 facts), Carneiro (reuse EvalIR types),
 --   Knuth/Tao (fib-scoped, don't over-generalize).
+module
 
-import MeTTailCore.EvalIR
+meta import MeTTailCore.Tools.ReprMatchers
+public import MeTTailCore.EvalIR
+
+@[expose] public section
 
 namespace MeTTailCore.EvalIRMachine
 
@@ -29,7 +33,8 @@ abbrev ReqId := Nat
 structure CallKey where
   head : String
   args : List EvalValue
-deriving DecidableEq, Repr
+deriving @[expose] DecidableEq
+derive_repr_matchers _root_.MeTTailCore.EvalIRMachine.CallKey
 
 /-- Machine state facts. Each constructor corresponds to one kind of MM2/MORK atom.
     Persistent facts (inflight, memo) are never consumed by transitions.
@@ -44,7 +49,8 @@ inductive Fact where
   | memo        : CallKey → EvalValue → Fact      -- (memo CALL VAL): persistent cache
   | active      : CallKey → Fact                  -- (active CALL): being computed
   | driverReady : Fact                             -- (driver ready): scheduling token
-deriving DecidableEq, Repr
+deriving @[expose] DecidableEq
+derive_repr_matchers _root_.MeTTailCore.EvalIRMachine.Fact
 
 /-- A machine configuration: a list of facts (modeling MORK's atom space).
     In the real MM2, this is an unordered multiset; List suffices for the PoC. -/

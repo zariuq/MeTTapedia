@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.ResidualBoundary
-import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.InterferenceGram
-import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.MetricDictionary
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier.ResidualBoundary
+public import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.InterferenceGram
+public import Mettapedia.MachineLearning.NeuralNetworks.ForgettingGeometry.MetricDictionary
 
 /-!
 # A prospective-interference toy model
@@ -22,6 +24,9 @@ forgetting geometry: scalar curvatures commute and the sequential connection
 remainder vanishes at the old optimum, while the metric/optimum mismatch is
 nonzero.  Broader neural and behavioral claims remain reproduction targets.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.Frontier
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ScopedBindingFiringSubstitution
-import Mettapedia.OSLF.Syntax.ScopedBindingContextControls
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedBindingFiringSubstitution
+public import Mettapedia.OSLF.Syntax.ScopedBindingContextControls
 
 /-!
 # A complete binder firing through a noninjective substitution
@@ -11,6 +13,8 @@ the selected positions and the bound variable in the complete reactum.
 The reaction contains two frames. Distinct authored origins remain distinct
 complete receipts, and a changed full target cannot keep that same reaction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

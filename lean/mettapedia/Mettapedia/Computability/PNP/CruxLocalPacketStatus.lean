@@ -1,10 +1,12 @@
-import Mettapedia.Computability.PNP.CruxLedger
-import Mettapedia.Computability.PNP.CruxFiniteCoinSubrepairLedger
-import Mettapedia.Computability.PNP.CruxLocalRouteCoverageAtomicBudget
-import Mettapedia.Computability.PNP.CruxLocalRouteCoverageDecoder
-import Mettapedia.Computability.PNP.CruxLocalRouteCoverageEvidenceTrace
-import Mettapedia.Computability.PNP.CruxLocalRouteCoverageFielded
-import Mettapedia.Computability.PNP.CruxLocalRouteCoverageFiniteEnvelope
+module
+
+public import Mettapedia.Computability.PNP.CruxLedger
+public import Mettapedia.Computability.PNP.CruxFiniteCoinSubrepairLedger
+public import Mettapedia.Computability.PNP.CruxLocalRouteCoverageAtomicBudget
+public import Mettapedia.Computability.PNP.CruxLocalRouteCoverageDecoder
+public import Mettapedia.Computability.PNP.CruxLocalRouteCoverageEvidenceTrace
+public import Mettapedia.Computability.PNP.CruxLocalRouteCoverageFielded
+public import Mettapedia.Computability.PNP.CruxLocalRouteCoverageFiniteEnvelope
 
 /-!
 # PNP local packet status
@@ -13,6 +15,8 @@ This module assembles the current local PNP crux packet from the route-coverage
 propositions, records the exact covered/uncovered repair-class lists, and names
 the current next marginal target.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

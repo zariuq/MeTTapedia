@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.VectorChildArrayBoundary
-import Mettapedia.Logic.HOL.MixedPositionCoverage
+module
+
+public import Mettapedia.Logic.HOL.VectorChildArrayBoundary
+public import Mettapedia.Logic.HOL.MixedPositionCoverage
 
 /-!
 # Constructed array padding from a checked inactive-position address
@@ -9,6 +11,9 @@ absolute-slot equality then transports the array read back to the caller's
 slot. No address witness is selected globally, and no native decoder or
 occurrence-preservation theorem is inferred from this logical transport.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

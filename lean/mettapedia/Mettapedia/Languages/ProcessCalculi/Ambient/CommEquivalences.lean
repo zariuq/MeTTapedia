@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.CommPaths
-import Mettapedia.Languages.ProcessCalculi.Ambient.FullEquivalences
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.CommPaths
+public import Mettapedia.Languages.ProcessCalculi.Ambient.FullEquivalences
 
 /-!
 # Equivalences of ambients with paths and communication
@@ -13,6 +15,9 @@ import Mettapedia.Languages.ProcessCalculi.Ambient.FullEquivalences
 - **Path normal form**: `cap_hasType_cases` provides a single canonical inversion of capability-sort typing,
   simultaneously driving `pathNF_capability`, `prefixes_equivalent`, and `pathNF_equivalent`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -93,9 +98,10 @@ theorem amb_typed {name process : Pattern} (nameTyped : HasType ambientCommCalc 
   .constructor (rule := ambientCommCalc.terms[4]) (List.getElem_mem (by decide)) (nonBare_of_not_coll (by decide))
     (.cons trivial rfl nameTyped (.cons trivial rfl processTyped .nil))
 
-/-- The input of a name. -/
-theorem inName_typed {body : Pattern} (typed : HasType ambientCommCalc free (nameType :: bound) body procType) :
-    HasType ambientCommCalc free bound (.apply "AInName" [.lambda none body]) procType :=
+/-- The input of a name, whatever the display name of its bound variable. -/
+theorem inName_typed {binder : Option String} {body : Pattern}
+    (typed : HasType ambientCommCalc free (nameType :: bound) body procType) :
+    HasType ambientCommCalc free bound (.apply "AInName" [.lambda binder body]) procType :=
   .constructor (rule := ambientCommCalc.terms[14]) (List.getElem_mem (by decide)) (nonBare_of_not_coll (by decide))
     (.cons trivial rfl (.lambda typed) .nil)
 
@@ -105,9 +111,10 @@ theorem outName_typed {name : Pattern} (nameTyped : HasType ambientCommCalc free
   .constructor (rule := ambientCommCalc.terms[15]) (List.getElem_mem (by decide)) (nonBare_of_not_coll (by decide))
     (.cons trivial rfl nameTyped .nil)
 
-/-- The input of a capability. -/
-theorem inCap_typed {body : Pattern} (typed : HasType ambientCommCalc free (capType :: bound) body procType) :
-    HasType ambientCommCalc free bound (.apply "AInCap" [.lambda none body]) procType :=
+/-- The input of a capability, whatever the display name of its bound variable. -/
+theorem inCap_typed {binder : Option String} {body : Pattern}
+    (typed : HasType ambientCommCalc free (capType :: bound) body procType) :
+    HasType ambientCommCalc free bound (.apply "AInCap" [.lambda binder body]) procType :=
   .constructor (rule := ambientCommCalc.terms[16]) (List.getElem_mem (by decide)) (nonBare_of_not_coll (by decide))
     (.cons trivial rfl (.lambda typed) .nil)
 
@@ -326,16 +333,18 @@ theorem acap_fill {capability first second : Pattern}
   SortedEquiv.fill (.apply "ACap" [capability] .hole []) (fun _ typed => acap_typed capabilityTyped typed) equivalent
 
 theorem inName_fill {first second : Pattern}
-    (equivalent : ProcEquiv ambientCommCalc ambientBlock free (nameType :: bound) first second) :
-    ProcEquiv ambientCommCalc ambientBlock free bound (.apply "AInName" [.lambda none first])
-      (.apply "AInName" [.lambda none second]) :=
-  SortedEquiv.fill (.apply "AInName" [] (.lambda none .hole) []) (fun _ typed => inName_typed typed) equivalent
+    (equivalent : ProcEquiv ambientCommCalc ambientBlock free (nameType :: bound) first second)
+    (binder : Option String := none) :
+    ProcEquiv ambientCommCalc ambientBlock free bound (.apply "AInName" [.lambda binder first])
+      (.apply "AInName" [.lambda binder second]) :=
+  SortedEquiv.fill (.apply "AInName" [] (.lambda binder .hole) []) (fun _ typed => inName_typed typed) equivalent
 
 theorem inCap_fill {first second : Pattern}
-    (equivalent : ProcEquiv ambientCommCalc ambientBlock free (capType :: bound) first second) :
-    ProcEquiv ambientCommCalc ambientBlock free bound (.apply "AInCap" [.lambda none first])
-      (.apply "AInCap" [.lambda none second]) :=
-  SortedEquiv.fill (.apply "AInCap" [] (.lambda none .hole) []) (fun _ typed => inCap_typed typed) equivalent
+    (equivalent : ProcEquiv ambientCommCalc ambientBlock free (capType :: bound) first second)
+    (binder : Option String := none) :
+    ProcEquiv ambientCommCalc ambientBlock free bound (.apply "AInCap" [.lambda binder first])
+      (.apply "AInCap" [.lambda binder second]) :=
+  SortedEquiv.fill (.apply "AInCap" [] (.lambda binder .hole) []) (fun _ typed => inCap_typed typed) equivalent
 
 /-! ## The path normal form is equivalent -/
 
@@ -509,7 +518,8 @@ theorem pathNF_equivalent : ∀ (fuel : Nat) {bound : List TypeExpr} {process : 
           · cases argumentsTyped with
             | cons representation parameterType argumentTyped rest =>
                 cases rest
-                obtain ⟨body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
+                obtain ⟨label, body, rfl⟩ :=
+                  (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
                 simp only [parameterType?, Option.some.injEq] at parameterType; subst parameterType
                 cases argumentTyped with
                 | lambda bodyTyped =>
@@ -517,6 +527,7 @@ theorem pathNF_equivalent : ∀ (fuel : Nat) {bound : List TypeExpr} {process : 
                       have := argumentSmall _ List.mem_cons_self; simp only [size] at this; omega
                     exact restrict_fill (language := ambientCommCalc) (block := ambientBlock)
                       (pathNF_equivalent fuel bodySmall bodyTyped (by simpa [isObjectPattern] using objects _ List.mem_cons_self))
+                      label
           · cases argumentsTyped with
             | cons _ parameterType argumentTyped rest =>
                 cases rest; simp only [parameterType?, Option.some.injEq] at parameterType; subst parameterType
@@ -562,7 +573,8 @@ theorem pathNF_equivalent : ∀ (fuel : Nat) {bound : List TypeExpr} {process : 
           · cases argumentsTyped with
             | cons representation parameterType argumentTyped rest =>
                 cases rest
-                obtain ⟨body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
+                obtain ⟨label, body, rfl⟩ :=
+                  (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
                 simp only [parameterType?, Option.some.injEq] at parameterType; subst parameterType
                 cases argumentTyped with
                 | lambda bodyTyped =>
@@ -570,7 +582,7 @@ theorem pathNF_equivalent : ∀ (fuel : Nat) {bound : List TypeExpr} {process : 
                       have := argumentSmall _ List.mem_cons_self; simp only [size] at this; omega
                     rw [pathNF_apply_of_ne (by decide), List.map_cons, List.map_nil]
                     exact inName_fill (pathNF_equivalent fuel bodySmall bodyTyped
-                      (by simpa [isObjectPattern] using objects _ List.mem_cons_self))
+                      (by simpa [isObjectPattern] using objects _ List.mem_cons_self)) label
           · cases argumentsTyped with
             | cons _ parameter nameTyped rest =>
                 cases rest; simp only [parameterType?, Option.some.injEq] at parameter; subst parameter
@@ -580,7 +592,8 @@ theorem pathNF_equivalent : ∀ (fuel : Nat) {bound : List TypeExpr} {process : 
           · cases argumentsTyped with
             | cons representation parameterType argumentTyped rest =>
                 cases rest
-                obtain ⟨body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
+                obtain ⟨label, body, rfl⟩ :=
+                  (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp representation
                 simp only [parameterType?, Option.some.injEq] at parameterType; subst parameterType
                 cases argumentTyped with
                 | lambda bodyTyped =>
@@ -588,7 +601,7 @@ theorem pathNF_equivalent : ∀ (fuel : Nat) {bound : List TypeExpr} {process : 
                       have := argumentSmall _ List.mem_cons_self; simp only [size] at this; omega
                     rw [pathNF_apply_of_ne (by decide), List.map_cons, List.map_nil]
                     exact inCap_fill (pathNF_equivalent fuel bodySmall bodyTyped
-                      (by simpa [isObjectPattern] using objects _ List.mem_cons_self))
+                      (by simpa [isObjectPattern] using objects _ List.mem_cons_self)) label
           · cases argumentsTyped with
             | cons _ parameter capabilityTyped rest =>
                 cases rest; simp only [parameterType?, Option.some.injEq] at parameter; subst parameter

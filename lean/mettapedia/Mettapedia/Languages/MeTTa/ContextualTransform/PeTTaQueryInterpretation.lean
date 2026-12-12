@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStoreSelection
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingSpec
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
+module
+
+public import Mettapedia.Languages.MeTTa.ContextualTransform.PeTTaStoreSelection
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingSpec
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
 
 /-!
 # Scoped query answers through a read-only transform effect
@@ -10,6 +12,9 @@ The independent PeTTa queryBodies function specifies the resulting evaluation
 requests. An admitted read-only effect preserves the store; it does not erase
 those requests or turn their templates into data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -145,15 +150,15 @@ def move (state : State O) : Transition (State O) (Packet O) Nat Empty :=
 
 def machine : Machine (State O) (Packet O) Nat Empty := ⟨fun state => some (move label state)⟩
 
-private def attachPath (path : List O) (packet : Packet O) : Packet O :=
+def attachPath (path : List O) (packet : Packet O) : Packet O :=
   (path.reverse ++ packet.1, packet.2)
 
-private def subtree (rows : List O) (legs : List Atom) (path : List O)
+def subtree (rows : List O) (legs : List Atom) (path : List O)
     (bindings : Subst) (use : Nat) : Option (List (Packet O) × Nat) :=
   (queryJoin label rows legs bindings use).map fun (packets, spent) =>
     (packets.map (attachPath path), spent)
 
-private def workValue (rows : List O) (use : Nat) : Work O → Option (List (Packet O) × Nat)
+def workValue (rows : List O) (use : Nat) : Work O → Option (List (Packet O) × Nat)
   | .enter legs path bindings => subtree label rows legs path bindings use
   | .scan pattern legs path bindings slot unvisited => do
       let hits ← scan label bindings pattern slot unvisited
@@ -273,7 +278,7 @@ private theorem move_exact (state : State O) : continuedValue label (move label 
                   cases queryBranches (workValue label rows) (use + spent + more) rest <;>
                     simp [List.append_assoc, Nat.add_assoc]
 
-private def includePackets (packets : List (Packet O)) (tail : Option (List (Packet O) × Nat)) :
+def includePackets (packets : List (Packet O)) (tail : Option (List (Packet O) × Nat)) :
     Option (List (Packet O) × Nat) :=
   tail.map fun (later, last) => (packets ++ later, last)
 
@@ -325,11 +330,11 @@ theorem finished_start (rows : List O) (legs : List Atom) (bindings : Subst) (us
   obtain ⟨rfl, same⟩ := Prod.mk.inj equal
   exact ⟨spent, read, same.symm⟩
 
-private def enterBudget (width : Nat) : Nat → Nat
+def enterBudget (width : Nat) : Nat → Nat
   | 0 => 1
   | legs + 1 => 2 + width * (enterBudget width legs + 1)
 
-private def workBudget (width : Nat) : Work O → Nat
+def workBudget (width : Nat) : Work O → Nat
   | .enter legs _ _ => enterBudget width legs.length
   | .scan _ legs _ _ _ rows => 1 + rows.length * (enterBudget width legs.length + 1)
 

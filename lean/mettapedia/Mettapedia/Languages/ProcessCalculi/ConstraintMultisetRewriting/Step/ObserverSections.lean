@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObservationModuloControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObservationModuloControls
 
 /-!
 # Pointwise and uniform equivalence as local and global sections
@@ -25,6 +27,8 @@ presheaf on the sets of solutions. Its value at a set is one renaming for all of
   non-empty value at every solution. It is a local-versus-global gauge gap over the solutions, not
   contextuality in the sense of overlapping measurement contexts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

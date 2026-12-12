@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.FoundationalMeaningAgencyWMBridge
-import Mettapedia.Logic.MarkovLogicCoupledCommunitiesExample
+module
+
+public import Mettapedia.CognitiveArchitecture.GodelClaw.Ethics.FoundationalMeaningAgencyWMBridge
+public import Mettapedia.Logic.MarkovLogicCoupledCommunitiesExample
 
 /-!
 # Coupled Communities Meaning / Agency Ethics Example
@@ -23,6 +25,9 @@ The point is not to claim a full sociology.  The point is to show that the
 meaning/agency bridge already supports a genuinely relational WM grounding
 without leaning on SUMO.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.GodelClaw.Ethics
 

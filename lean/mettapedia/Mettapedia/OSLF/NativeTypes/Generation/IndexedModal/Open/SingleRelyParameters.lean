@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.ContinuationSemantics
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.SingleRelyEvidence
-import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.CertifiedSections
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.ContinuationSemantics
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.SingleRelyEvidence
+public import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.CertifiedSections
 
 /-!
 # Constant dependent continuations over one genuine rely
@@ -9,6 +11,9 @@ Two independently certified classifier variables supply the rely and target.
 The generated target parameter is constructed by the original native lambda
 rules, binding both the rely value and its actual membership evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -550,7 +555,7 @@ theorem pairMap_target {P : Wᵒᵖ ⥤ Type u}
 
 attribute [local irreducible] relySection relyClassifier pairMap
 
-private def memberPoint {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier)
+def memberPoint {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier)
     (value type : P ⟶ Carrier.presheaf operational carrier)
     (world : Wᵒᵖ) (parameter : P.obj world)
     (member : Code.Member (value.app world parameter) (type.app world parameter)) :

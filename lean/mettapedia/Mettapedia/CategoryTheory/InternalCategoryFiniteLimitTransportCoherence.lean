@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransportComposition
-import Mathlib.CategoryTheory.Whiskering
+module
+
+public import Mettapedia.CategoryTheory.InternalCategoryFiniteLimitTransportComposition
+public import Mathlib.CategoryTheory.Whiskering
 
 /-!
 # Unit, associativity and cell coherence of the actual category action
@@ -10,6 +12,8 @@ three-functor associativity diagram and compatibility with actual natural
 base cells. All equalities compare complete internal functors, including
 their earned unit and composition squares.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

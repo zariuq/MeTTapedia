@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosurePruneSolve
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentCumulativeClosurePruneSolve
 
 /-!
 # Closure of the cumulative round: R76's first rule
@@ -11,6 +13,9 @@ rule (exchange the two newest declarations and run the pattern search). Every so
 first rule keeps the permuted class (`firstRule_keeps`). It is the depth-`0` rule of R86's in-place rule and of the
 reorder rule, and the first step of R75's full round.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

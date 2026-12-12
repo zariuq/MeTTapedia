@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Core.CompletePLN
-import Mettapedia.PLN.Bridges.GSLT.EvidenceTermComposition
-import Mettapedia.PLN.Bridges.GSLT.LedgerTermControls
+module
+
+public import Mettapedia.PLN.Core.CompletePLN
+public import Mettapedia.PLN.Bridges.GSLT.EvidenceTermComposition
+public import Mettapedia.PLN.Bridges.GSLT.LedgerTermControls
 
 /-!
 # Concrete recursive evidence settings
@@ -10,6 +12,9 @@ independent conditional on either hypothesis value. Reusing a noisy report
 fails that contract. A finite population fixture separately checks deduction
 with a compound source query and explicit marginal/conditional requests.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.GSLT.EvidenceTermControls
 

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.PredicateDoctrineQuantifierCoherence
-import Mettapedia.CategoryTheory.HigherOrderInternalPredicateQuantifier
+module
+
+public import Mettapedia.CategoryTheory.PredicateDoctrineQuantifierCoherence
+public import Mettapedia.CategoryTheory.HigherOrderInternalPredicateQuantifier
 
 /-!
 # Predicate operators of retained event spans
@@ -11,6 +13,8 @@ complete predicate functions, with supplied-input and parameter substitution
 readouts. Adding events therefore does not implicitly preserve a global
 modality as an equality.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

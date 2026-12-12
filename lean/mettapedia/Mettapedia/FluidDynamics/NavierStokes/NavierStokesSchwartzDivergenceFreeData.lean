@@ -1,4 +1,6 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzData
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesSchwartzData
 
 /-!
 # Navier-Stokes Schwartz Divergence-Free Initial Data
@@ -9,6 +11,8 @@ divergence vanishes.  Smoothness and finite initial kinetic energy are still
 automatic from the Schwartz hypothesis, while the divergence-free condition is
 carried directly in the input type.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

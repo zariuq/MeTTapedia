@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordWireBound
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordJoinCoverage
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordReadbackRun
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordWireBound
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordJoinCoverage
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordReadbackRun
 
 /-! # A finite alphabet for all physical rounds
 
@@ -8,6 +10,9 @@ Every literal of a produced atom is either in its rule or in one of the
 matched rows. Over this finite alphabet there are finitely many atoms of
 bounded physical size. This also covers malformed data.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.Alphabet
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)

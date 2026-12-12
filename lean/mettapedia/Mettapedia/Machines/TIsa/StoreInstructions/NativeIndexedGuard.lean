@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.IndexedGuard
-import Mettapedia.Machines.TIsa.StoreInstructions.SnapshotPlacement
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeCandidateLookup
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.IndexedGuard
+public import Mettapedia.Machines.TIsa.StoreInstructions.SnapshotPlacement
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeCandidateLookup
 
 /-!
 # Fetched presence, absence and exact count from a packed snapshot
@@ -11,6 +13,9 @@ the encoded target. It reads no posting and changes no snapshot
 or binding word. The value-to-key selection and the snapshot's
 placement are the calling context.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

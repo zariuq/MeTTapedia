@@ -1,15 +1,20 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsSyntax
-import Mettapedia.GSLT.LanguageDef.NativeOpsQuotedString
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSyntax
+public import Mettapedia.GSLT.LanguageDef.NativeOpsQuotedString
 
 /-!
 # Lexing the emitted native C fragment
 
 Tokens retain character lists, avoiding opaque UTF-8 reconstruction during
 artifact checking. The fragment includes decimal and hexadecimal number tokens, identifiers,
-punctuation, unescaped quoted include paths and C comments. Unsupported
-characters and unfinished quoted paths or comments are refused. This is the
+punctuation, quoted strings with generated C escapes, and C comments.
+Unsupported characters and unfinished strings or comments are refused. This is the
 required generated fragment, rather than the whole C preprocessing language.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -20,23 +25,28 @@ inductive Token where
   | number (characters : List Char)
   | quoted (characters : List Char)
   | punctuation (characters : List Char)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.NativeC.Token
 
 inductive LexFault where
   | character | escape | unfinishedQuoted | unfinishedComment
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.NativeC.LexFault
 
 inductive LexMode where
-  | idle | identifier | number | quoted | slash | lineComment | blockComment | commentStar
+  | idle | identifier | number | quoted | quotedEscape | slash | lineComment | blockComment | commentStar
+  | quotedOctal (value remaining : Nat)
   | pair (first : Char)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.NativeC.LexMode
 
 structure LexState where
   mode : LexMode := .idle
   currentRev : List Char := []
   tokensRev : List Token := []
   fault : Option LexFault := none
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.NativeOps.NativeC.LexState
 
 def initial : LexState := {}
 
@@ -51,6 +61,8 @@ def hexadecimalPrefix (reversed : List Char) : Bool :=
   match reversed.reverse with
   | '0' :: 'x' :: _ | '0' :: 'X' :: _ => true
   | _ => false
+
+def octalDigit (c : Char) : Bool := '0' ≤ c && c ≤ '7'
 
 def whitespace (c : Char) : Bool := [' ', '\t', '\n', '\r', '\x0b', '\x0c'].contains c
 
@@ -103,9 +115,22 @@ def step (state : LexState) (c : Char) : LexState :=
         else idle (emit state (.number state.currentRev.reverse)) c
     | .quoted =>
         if c == '"' then emit state (.quoted state.currentRev.reverse)
-        else if c == '\\' then { state with fault := some .escape }
+        else if c == '\\' then { state with mode := .quotedEscape }
         else if c < ' ' then { state with fault := some .character }
         else { state with currentRev := c :: state.currentRev }
+    | .quotedEscape =>
+        if c == '"' || c == '\\' then { state with mode := .quoted, currentRev := c :: state.currentRev }
+        else if octalDigit c then { state with mode := .quotedOctal (c.toNat - '0'.toNat) 2 }
+        else { state with fault := some .escape }
+    | .quotedOctal value remaining =>
+        if octalDigit c then
+          let next := value * 8 + (c.toNat - '0'.toNat)
+          if remaining = 1 then
+            if 0 < next ∧ next < 128 then
+              { state with mode := .quoted, currentRev := Char.ofNat next :: state.currentRev }
+            else { state with fault := some .escape }
+          else { state with mode := .quotedOctal next (remaining - 1) }
+        else { state with fault := some .escape }
     | .slash =>
         if c == '/' then { state with mode := .lineComment }
         else if c == '*' then { state with mode := .blockComment }
@@ -129,16 +154,16 @@ def finish (state : LexState) : Except LexFault (List Token) :=
     | .number => .ok ((.number state.currentRev.reverse) :: state.tokensRev).reverse
     | .pair first => .ok ((.punctuation [first]) :: state.tokensRev).reverse
     | .slash => .ok ((.punctuation ['/']) :: state.tokensRev).reverse
-    | .quoted => .error .unfinishedQuoted
+    | .quoted | .quotedEscape | .quotedOctal .. => .error .unfinishedQuoted
     | .blockComment | .commentStar => .error .unfinishedComment
 
 def lex (characters : List Char) : Except LexFault (List Token) :=
   finish (characters.foldl step initial)
 
 theorem unsigned_suffix_retained : lex "0u;0U".toList = .ok
-    [.number ['0', 'u'], .punctuation [';'], .number ['0', 'U']] := by decide +kernel
+    [.number ['0', 'u'], .punctuation [';'], .number ['0', 'U']] := (rfl)
 
-theorem mixed_unsigned_suffix_refused : lex "0u1".toList = .error .character := by decide +kernel
+theorem mixed_unsigned_suffix_refused : lex "0u1".toList = .error .character := (rfl)
 
 theorem scan_append (state : LexState) (first second : List Char) :
     (first ++ second).foldl step state = second.foldl step (first.foldl step state) :=
@@ -244,34 +269,41 @@ theorem segment_composition (state next final : LexState) (piece rest : List Cha
 theorem emitted_arrow_guard_tokens : lex "x->y>=UINT64_C(64)".toList = .ok
     [.identifier ['x'], .punctuation ['-', '>'], .identifier ['y'], .punctuation ['>', '='],
       .identifier "UINT64_C".toList, .punctuation ['('], .number ['6', '4'],
-      .punctuation [')']] := by decide +kernel
+      .punctuation [')']] := (rfl)
 
 theorem comments_separate_identifiers : lex "x/* kept apart */y// tail".toList =
-    .ok [.identifier ['x'], .identifier ['y']] := by decide +kernel
+    .ok [.identifier ['x'], .identifier ['y']] := (rfl)
 
 theorem quoted_include_path : lex "#include \"native_ops.h\"".toList = .ok
     [.punctuation ['#'], .identifier "include".toList, .quoted "native_ops.h".toList] :=
-  by decide +kernel
+  (rfl)
 
 theorem unfinished_comment_refused : lex "x/*".toList = .error .unfinishedComment :=
-  by decide +kernel
+  (rfl)
 
 theorem unfinished_quote_refused : lex "\"path".toList = .error .unfinishedQuoted :=
-  by decide +kernel
+  (rfl)
 
 theorem unsupported_escape_refused : lex "\"a\\b\"".toList = .error .escape :=
-  by decide +kernel
+  (rfl)
+
+theorem generated_string_escapes_decode : lex ['"','\\','"','\\','\\','\\','0','1','2','"'] =
+    .ok [.quoted ['"','\\','\n']] := rfl
+
+theorem unfinished_octal_escape_refused : lex ['"','\\','0','1'] = .error .unfinishedQuoted := rfl
+
+theorem nul_octal_escape_refused : lex ['"','\\','0','0','0','"'] = .error .escape := rfl
 
 theorem hexadecimal_number_retained : lex "0x10".toList = .ok [.number "0x10".toList] :=
-  by decide +kernel
+  (rfl)
 
 theorem hexadecimal_unsigned_spelling_retained : lex "0XAfU;".toList =
-    .ok [.number "0XAfU".toList, .punctuation [';']] := by decide +kernel
+    .ok [.number "0XAfU".toList, .punctuation [';']] := (rfl)
 
 theorem invalid_hexadecimal_digit_refused : lex "0x1g".toList = .error .character :=
-  by decide +kernel
+  (rfl)
 
 theorem hexadecimal_suffix_is_terminal : lex "0x1u2".toList = .error .character :=
-  by decide +kernel
+  (rfl)
 
 end Mettapedia.GSLT.LanguageDef.NativeOps.NativeC

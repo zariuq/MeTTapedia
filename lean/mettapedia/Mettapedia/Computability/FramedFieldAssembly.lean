@@ -1,4 +1,9 @@
-import Mettapedia.Computability.FramedFieldSelection
+module
+
+public import Mettapedia.Computability.FramedFieldSelection
+import all Mathlib.Logic.Equiv.Defs
+
+public section
 
 /-!
 # Physical grouped assembly of framed fields
@@ -58,7 +63,7 @@ local instance : Inhabited ((WordHomomorphismMachine.machine (FramedFieldSelecti
     (WordHomomorphismMachine.machine (FramedFieldSelection.liftSymbol (Γ := Γ))).k₁) :=
   inferInstanceAs (Inhabited (Option (Option Γ)))
 
-def machine (groups : List (List (Fin arity))) : FinTM2 := StackMachineComposition.machine
+@[expose] def machine (groups : List (List (Fin arity))) : FinTM2 := StackMachineComposition.machine
   (WordHomomorphismMachine.machine (FramedFieldSelection.liftSymbol (Γ := Γ)))
   (Indexed.machine (template groups)) (Equiv.refl (Option (Option Γ)))
 
@@ -92,3 +97,5 @@ noncomputable def outputs (groups : List (List (Fin arity))) (fields : Fin arity
   nlinarith
 
 end Mettapedia.Computability.FramedFieldAssembly
+
+end

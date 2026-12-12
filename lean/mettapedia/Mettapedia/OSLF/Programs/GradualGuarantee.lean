@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Forall2
-import Mettapedia.OSLF.Programs.GradualTypes
+module
+
+public import Mathlib.Data.List.Forall2
+public import Mettapedia.OSLF.Programs.GradualTypes
 
 /-!
 # The static gradual guarantee, via abstraction
@@ -28,6 +30,8 @@ well typed at `?` once every annotation is `?` and every subterm is ascribed
 Control: the guarantee is about precision, not arbitrary change; replacing an
 annotation by an *inconsistent* one breaks typing (`Controls.inconsistent_breaks`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

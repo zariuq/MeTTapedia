@@ -1,7 +1,9 @@
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorProofTermsFree
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorProofTermsExchange
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorProofTermsShape
-import Mettapedia.Logic.LinearLogic.KnowledgeTensorControls
+module
+
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorProofTermsFree
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorProofTermsExchange
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorProofTermsShape
+public import Mettapedia.Logic.LinearLogic.KnowledgeTensorControls
 
 /-!
 # Controls for proof terms and their structural quotient
@@ -31,6 +33,8 @@ The system has two declarations. The teller tells a fact; the asker's guard asks
   exchanged term has the shape of a proof, and the readout theorem holds for it although it is
   no proof. `the_teller_has_no_shape_from_nothing`: from no atoms a use has no shape.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

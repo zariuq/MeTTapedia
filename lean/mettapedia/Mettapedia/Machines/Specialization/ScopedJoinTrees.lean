@@ -1,5 +1,9 @@
-import Mettapedia.Machines.Specialization.JoinTreeSeparators
-import Mettapedia.Machines.Specialization.OrderedJoinTreeInsertion
+module
+
+public import Mettapedia.Machines.Specialization.JoinTreeSeparators
+public import Mettapedia.Machines.Specialization.OrderedJoinTreeInsertion
+-- Kernel decide reduction of Finset.sort in key needs List.mergeSort from Init.Data.List.Sort.Basic.
+import all Init.Data.List.Sort.Basic
 
 /-!
 # Compiling normalized relations to a separator plan
@@ -9,6 +13,8 @@ which variables the row binds. Adjacent relations use the projection
 on their intersection as the separator. Repeating a stored row leaves
 a second occurrence in the ordered result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -96,33 +102,44 @@ namespace Controls
 
 abbrev TestRow := Nat × (Fin 3 → Nat)
 
-private def tuple (id a b c : Nat) : TestRow :=
+protected def tuple (id a b c : Nat) : TestRow :=
   (id, fun name => if name = 0 then a else if name = 1 then b else c)
+open Mettapedia.Machines.Specialization.ScopedJoinTrees.Controls (tuple)
 
-private def row (id a b c : Nat) (coordinate : Fin 3) : Query (Fin 3) TestRow :=
+protected def row (id a b c : Nat) (coordinate : Fin 3) : Query (Fin 3) TestRow :=
   .node ({coordinate}, [tuple id a b c]) .nil
+open Mettapedia.Machines.Specialization.ScopedJoinTrees.Controls (row)
 
-private def root : Scoped (Fin 3) TestRow :=
+protected def root : Scoped (Fin 3) TestRow :=
   ({0, 1, 2}, [tuple 100 1 5 3, tuple 101 1 5 9])
+open Mettapedia.Machines.Specialization.ScopedJoinTrees.Controls (root)
 
-private def left (rows : List TestRow) : Query (Fin 3) TestRow := .node ({0}, rows) .nil
+protected def left (rows : List TestRow) : Query (Fin 3) TestRow := .node ({0}, rows) .nil
+open Mettapedia.Machines.Specialization.ScopedJoinTrees.Controls (left)
 
-private def rest (last : Query (Fin 3) TestRow) : Children (Fin 3) TestRow :=
+protected def rest (last : Query (Fin 3) TestRow) : Children (Fin 3) TestRow :=
   .cons (fun _ => ()) (row 20 0 5 0 1) (.cons (fun _ => ()) last .nil)
+open Mettapedia.Machines.Specialization.ScopedJoinTrees.Controls (rest)
 
-private def leaf : Query (Fin 3) TestRow := row 30 0 0 3 2
+protected def leaf : Query (Fin 3) TestRow := row 30 0 0 3 2
+open Mettapedia.Machines.Specialization.ScopedJoinTrees.Controls (leaf)
 
-private def star (leftRows : List TestRow) (last : Query (Fin 3) TestRow) : Query (Fin 3) TestRow :=
+protected def star (leftRows : List TestRow) (last : Query (Fin 3) TestRow) : Query (Fin 3) TestRow :=
   .node root (.cons (fun _ => ()) (left leftRows) (rest last))
+open Mettapedia.Machines.Specialization.ScopedJoinTrees.Controls (star)
 
-private def originalRows : List TestRow := [tuple 10 1 8 8, tuple 10 1 8 8]
-private def addedRows : List TestRow := [tuple 11 1 9 9]
+protected def originalRows : List TestRow := [tuple 10 1 8 8, tuple 10 1 8 8]
+open Mettapedia.Machines.Specialization.ScopedJoinTrees.Controls (originalRows)
+protected def addedRows : List TestRow := [tuple 11 1 9 9]
+open Mettapedia.Machines.Specialization.ScopedJoinTrees.Controls (addedRows)
 
-private def bucketTable : PathJoin.Tables (List Nat) TestRow := PathJoin.functional
+protected def bucketTable : PathJoin.Tables (List Nat) TestRow := PathJoin.functional
+open Mettapedia.Machines.Specialization.ScopedJoinTrees.Controls (bucketTable)
 
-private def observed (query : Query (Fin 3) TestRow) : List (List Nat) :=
+protected def observed (query : Query (Fin 3) TestRow) : List (List Nat) :=
   let prepared := prepare bucketTable (compile Prod.snd query)
   (enumerate bucketTable.read prepared.1 []).map (List.map Prod.fst)
+open Mettapedia.Machines.Specialization.ScopedJoinTrees.Controls (observed)
 
 theorem three_separators_keep_both_occurrence_witnesses :
     observed (star originalRows leaf) = [[100, 10, 20, 30], [100, 10, 20, 30]] := by decide +kernel

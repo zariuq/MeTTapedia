@@ -1,5 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileActivationClaim
-import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceMatchBinding
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardCompileActivationClaim
+import all Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardOperational
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceMatchBinding
 
 /-!
 # Matcher-derived premise binding coverage for the cold call guard
@@ -14,6 +17,9 @@ hypothesis from the generated-claim factorization.
 No relation answer, target state, or successful guard result is used to
 construct the coverage evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -128,7 +134,7 @@ theorem occurrenceMeaning_iff_claimedOccursAt_exact
 namespace Canary
 
 /-- The checked-input root is guarded by a genuine relation premise. -/
-private abbrev checkedInputStar : Occurrence :=
+abbrev checkedInputStar : Occurrence :=
   ⟨16, by
     change 16 < selectedOccurrences.length
     rw [selectedOccurrences_count]

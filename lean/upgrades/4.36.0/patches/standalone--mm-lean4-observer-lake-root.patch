@@ -1,0 +1,10 @@
+--- a/lakefile.lean
++++ b/lakefile.lean
+@@ -21,6 +21,7 @@
+     `Metamath.Spec.FixedFrameCounterexample,
+     -- Verifier
+     `Metamath.ByteSliceCompat,
++    `Metamath.Tools.DerivedObservers,
+     `Metamath.Verify,
+     `Metamath.VerifyIncludeBoundary,
+     `Metamath.Verify.Clause,

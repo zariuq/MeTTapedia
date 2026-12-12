@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Meredith.LambdaTheory
-import Mettapedia.OSLF.Framework.CategoryBridge
-import Mettapedia.OSLF.Framework.ToposReduction
+module
+
+public import Mettapedia.GSLT.Meredith.LambdaTheory
+public import Mettapedia.OSLF.Framework.CategoryBridge
+public import Mettapedia.OSLF.Framework.ToposReduction
 
 /-!
 # Sharing a Language Presentation with its Presheaf Lambda Theory
@@ -21,6 +23,9 @@ The second result concerns reduction support.  It deliberately does not claim
 to preserve distinct derivation or rule-occurrence identities with the same
 source and target.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.LanguagePresheafSharing
 

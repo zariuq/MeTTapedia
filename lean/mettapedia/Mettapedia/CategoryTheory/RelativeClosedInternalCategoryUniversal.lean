@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryInterpretation
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorExtension
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedInternalCategoryInterpretation
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxFunctorExtension
 
 /-!
 # Coherent classification from four primitive operation readings
@@ -11,6 +13,8 @@ equation, the independently interpreted category and the whole natural
 comparison follow. Admitted comparison cells are unique from their primitive
 components; raw object presentations need not be identified.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

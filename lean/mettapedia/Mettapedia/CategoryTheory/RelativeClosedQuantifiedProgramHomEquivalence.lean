@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.QuantifiedProgramTheory
-import Mettapedia.GSLT.Core.RelativeClosedQuantifiedProgramUniversality
+module
+
+public import Mettapedia.CategoryTheory.QuantifiedProgramTheory
+public import Mettapedia.GSLT.Core.RelativeClosedQuantifiedProgramUniversality
 
 /-!
 # Complete program hom equivalence for quantified completion
@@ -10,6 +12,9 @@ program-extension construction. Both hom roundtrips preserve the complete
 predicate, program and event data, through compatible natural isomorphisms.
 Restriction is actual composition with the installed program theory unit.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

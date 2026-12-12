@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Relation.CommutativeTerms
+module
+
+public import Mettapedia.Logic.Relation.CommutativeTerms
 
 /-!
 # Which conversions rewrite rules can present with normal forms
@@ -36,6 +38,8 @@ terms, commutativity has no subterm-closed, instance-reflecting transversal
 associativity has one, the right-nested terms
 (`assoc_presentation`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,12 +1,16 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenTypeGuard
-import Mettapedia.Languages.MeTTa.PeTTa.StableIntrinsicTypeQuery
-import Mettapedia.Logic.LP.FiniteUnificationBoundary
-import Mettapedia.Logic.LP.FiniteNameFloor
-import Mettapedia.Logic.LP.StructuralTestRenaming
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineOpenTypeGuard
+public import Mettapedia.Languages.MeTTa.PeTTa.StableIntrinsicTypeQuery
+public import Mettapedia.Logic.LP.FiniteUnificationBoundary
+public import Mettapedia.Logic.LP.FiniteNameFloor
+public import Mettapedia.Logic.LP.StructuralTestRenaming
 
 /-! Shared data of the PeTTa type-query judgments: constraint frames,
 fresh activation, and the domain obligations fixed before the range is
 constrained. Neither ordered search presentation owns these operations. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

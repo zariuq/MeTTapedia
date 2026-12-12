@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Ordered mapping with one retained computation
@@ -8,6 +10,8 @@ every input occurrence. Equal keys therefore share work without identifying
 outputs or their provenance. The account counts calls of `compute`; key
 comparison and reconstruction are separate costs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

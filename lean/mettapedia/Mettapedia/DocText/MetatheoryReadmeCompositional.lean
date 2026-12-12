@@ -1,8 +1,16 @@
-import Mettapedia.Languages.GF.HandCrafted.English.Examples
-import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-import Mettapedia.DocText.ReadmeGFHelpers
-import Mettapedia.DocText.ReadmeTree
-import Mettapedia.DocText.ReadmeStructuredParse
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.English.Examples
+public import Mettapedia.Languages.GF.HandCrafted.English.Pronouns
+public import Mettapedia.DocText.ReadmeGFHelpers
+public meta import Mettapedia.DocText.ReadmeGFHelpers
+public import Mettapedia.DocText.ReadmeTree
+public meta import Mettapedia.DocText.ReadmeTree
+public import Mettapedia.DocText.ReadmeStructuredParse
+public meta import Mettapedia.DocText.ReadmeStructuredParse
+
+
+@[expose] public section
 
 namespace Mettapedia.DocText.MetatheoryReadmeCompositional
 
@@ -12,21 +20,21 @@ open Mettapedia.Languages.GF.HandCrafted.English.Verbs
 open Mettapedia.Languages.GF.HandCrafted.English.Adjectives
 open Mettapedia.Languages.GF.HandCrafted.English.Syntax
 open Mettapedia.Languages.GF.HandCrafted.English.Pronouns
-open Mettapedia.DocText.ReadmeGFHelpers
+open Mettapedia.DocText.ReadmeGFHelpers hiding ensurePeriod
 open Mettapedia.DocText.ReadmeTree
 open Mettapedia.DocText.ReadmeStructuredParse
 
 private def library_N := regN "library"
-private def framework_N := regN "framework"
-private def theorem_N := regN "theorem"
+def framework_N := regN "framework"
+def theorem_N := regN "theorem"
 private def section_N := regN "section"
-private def overview_N := regN "overview"
-private def installation_N := regN "installation"
-private def status_N := regN "status"
-private def workflow_N := regN "workflow"
+def overview_N := regN "overview"
+def installation_N := regN "installation"
+def status_N := regN "status"
+def workflow_N := regN "workflow"
 private def phase_N := regN "phase"
 private def scope_N := regN "scope"
-private def structure_N := regN "structure"
+def structure_N := regN "structure"
 
 inductive MetatheoryClaim where
   | titleScope
@@ -494,12 +502,12 @@ def allMetatheoryHeadings : List MetatheoryHeading :=
 def parseMetatheoryHeadingLine? (line : String) : Option MetatheoryHeading :=
   allMetatheoryHeadings.find? (fun h => renderMetatheoryHeading h = line)
 
-private def claimBullet (c : MetatheoryClaim) : ClaimBullet :=
+def claimBullet (c : MetatheoryClaim) : ClaimBullet :=
   { text := renderMetatheoryClaim c }
 
-private def q (s : String) : SynExpr := .quoted s
+def q (s : String) : SynExpr := .quoted s
 
-private def thm (name stmt file : String) : TheoremItem :=
+def thm (name stmt file : String) : TheoremItem :=
   { name := name, statement := q stmt, file := file }
 
 def metatheoryReadmeBlocks : List ReadmeBlock :=
@@ -841,7 +849,7 @@ theorem metatheory_heading_image_witness
     parseMetatheoryHeadingLine? renderMetatheoryHeading metatheoryReadmeBlocks
     metatheory_heading_images hMem
 
-private def insertRenderedBucket (acc : List (String × List MetatheoryClaim)) (rendered : String)
+def insertRenderedBucket (acc : List (String × List MetatheoryClaim)) (rendered : String)
     (c : MetatheoryClaim) : List (String × List MetatheoryClaim) :=
   match acc with
   | [] => [(rendered, [c])]

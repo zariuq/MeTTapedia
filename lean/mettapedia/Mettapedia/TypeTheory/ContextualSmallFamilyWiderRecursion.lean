@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.ContextualSmallFamilyWiderAlgebra
-import Mettapedia.TypeTheory.WiderContextualWAlgebraReindexing
-import Mettapedia.TypeTheory.ContextualSmallFamilyNativeAdjunction
+module
+
+public import Mettapedia.TypeTheory.ContextualSmallFamilyWiderAlgebra
+public import Mettapedia.TypeTheory.WiderContextualWAlgebraReindexing
+public import Mettapedia.TypeTheory.ContextualSmallFamilyNativeAdjunction
 
 /-!
 # Coherent W folds into arbitrary wider contextual consumers
@@ -9,6 +11,9 @@ The independently formed cone algebras have proved full prefix coherence.
 Indexed recursion on the unchanged small trees therefore supplies a natural
 fold into any result universe, retaining every future arrow and branch.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

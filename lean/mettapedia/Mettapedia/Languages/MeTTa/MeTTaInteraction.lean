@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.InteractionEvent
-import Mettapedia.Languages.MeTTa.MeTTaZero
+module
+
+public import Mettapedia.GSLT.Core.InteractionEvent
+public import Mettapedia.Languages.MeTTa.MeTTaZero
 
 /-!
 # Revisioned proof-relevant interaction sites for MeTTa
@@ -13,6 +15,9 @@ separate writable fibre and cannot add a site merely by resembling one.
 Costs decorate exact site occurrences.  Two events may have equal endpoints
 and unequal costs, so endpoint-only cost maps are insufficient.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.MeTTaInteraction
 

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsLowering
-import Mettapedia.GSLT.LanguageDef.NativeOpsRunComposition
-import Mettapedia.GSLT.LanguageDef.NativeOpsScalarObservation
-import Mettapedia.GSLT.LanguageDef.NativeOpsSourceComposition
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsLowering
+public import Mettapedia.GSLT.LanguageDef.NativeOpsRunComposition
+public import Mettapedia.GSLT.LanguageDef.NativeOpsScalarObservation
+public import Mettapedia.GSLT.LanguageDef.NativeOpsSourceComposition
 
 /-!
 # Control boundaries of authored native expressions
@@ -11,6 +13,8 @@ label transfer. These syntactic facts connect the actual lowering definitions
 to finite target-run composition, including short-circuit branches and array
 initialization loops. They do not replace expression or function adequacy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

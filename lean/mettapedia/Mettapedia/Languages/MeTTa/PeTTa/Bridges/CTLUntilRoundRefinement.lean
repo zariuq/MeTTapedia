@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCandidateWords
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilWordUpdate
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilCandidateWords
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CTLUntilWordUpdate
 
 /-!
 # Actual live EU rounds refine ordered fresh candidate execution
@@ -10,6 +12,9 @@ actual intermediate state. Completed refinement preserves the ordered fresh
 list, not just its support or cardinality. Uniform resource-sufficient
 completion and source round recursion are separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Agda.Adequacy.StaticContext
+module
+
+public import Mettapedia.Languages.Agda.Adequacy.StaticContext
 
 /-!
 # Raw static correspondence controls
@@ -7,6 +9,8 @@ These examples exercise nested capture avoidance, changing annotated types,
 ordered telescope lookup, unreduced beta syntax, and excluded structural shapes.
 They are controls of the raw correspondence, not typing derivations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

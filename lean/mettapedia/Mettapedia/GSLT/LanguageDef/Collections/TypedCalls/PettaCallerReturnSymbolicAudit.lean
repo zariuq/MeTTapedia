@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnRunFixtures
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnPublication
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnRunFixtures
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCallerReturnPublication
 
 /-! # Dependency audit for the symbolic retained-return and qualified publication development -/
+
+
+@[expose] public section
 
 open Lean Elab Command
 
@@ -27,7 +32,9 @@ private def roots : List Name :=
   for (name, info) in env.constants.toList do
     if roots.any (·.isPrefixOf name) then
       match info with
-      | .thmInfo _ =>
+      -- Imported theorems are exported without their proofs, as axioms; `collectAxioms`
+      -- still reports their recorded axioms, so both kinds are audited the same way.
+      | .thmInfo _ | .axiomInfo _ =>
           checked := checked + 1
           let axioms ← liftCoreM (collectAxioms name)
           let bad := axioms.filter (· ∉ allowed)

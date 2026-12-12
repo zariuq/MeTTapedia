@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.WrittenDomains
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.TypeForms
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.WrittenDomains
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Algorithmic.TypeForms
 
 /-!
 # Cumulative subtyping of types
@@ -18,6 +20,8 @@ weak-head forms of types (`Below.pi_inv`, `Below.sigma_inv`, `Below.pi_source`,
 adds the renaming and substitution forms, and that usable at is not equal to: `Π A 𝒰₀` is usable at
 `Π A 𝒰₁` while the two are not equal types.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

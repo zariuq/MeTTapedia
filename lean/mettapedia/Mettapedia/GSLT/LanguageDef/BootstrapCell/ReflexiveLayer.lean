@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.BootstrapCell.ReplayCorrect
-import Mettapedia.GSLT.LanguageDef.SemanticEvidence
+module
+
+public import Mettapedia.GSLT.LanguageDef.BootstrapCell.ReplayCorrect
+public import Mettapedia.GSLT.LanguageDef.SemanticEvidence
 
 /-!
 # Stratified reflexive checker layers
@@ -9,6 +11,9 @@ calculus at the next level. The checker preserves the exact submitted
 certificate and accepts precisely the source-soundness claims it presents.
 Different contract kinds and incorrect goals are refused.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceExample
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceExample
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.ReflCorrespondenceExample
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mathlib.Data.Multiset.Defs
 /-!
 # The listener's canonical form, at the name frame: what holds without it
 
@@ -17,6 +21,9 @@ What stays separated is the partner that writes the listener's quote differently
 the name frame meets it, the corrected semantics (which compares as written) does not
 (`Controls.listener_canonical_form`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

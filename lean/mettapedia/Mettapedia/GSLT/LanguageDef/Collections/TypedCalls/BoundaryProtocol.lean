@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TypedBoundary
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Protocol
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReturns
+module
+
+public import Mettapedia.Machines.TypedBoundary
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.Protocol
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEReturns
 
 /-!
 # Typed-call boundary instances
@@ -15,6 +17,9 @@ The common observation is a finite answer multiset. HE's ordered list is
 converted only in this observation theorem; the interpreter and its first
 success choices are not replaced by unordered execution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

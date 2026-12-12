@@ -1,5 +1,7 @@
-import Mathlib.Order.GaloisConnection.Defs
-import Mathlib.Data.Set.Lattice
+module
+
+public import Mathlib.Order.GaloisConnection.Defs
+public import Mathlib.Data.Set.Lattice
 
 /-! # Early answers justified by a prefix of observations
 
@@ -7,6 +9,8 @@ Compatibility specifies the complete behaviours admitted after a prefix.
 Propagating every issued answer to compatible behaviours and taking the
 answers common to all such behaviours form a Galois connection.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.PrefixVerdicts
 
@@ -50,7 +54,7 @@ inductive Verdict where
   | yes | no | pending
   deriving DecidableEq, Repr
 
-private noncomputable def classify (positive negative : Prop) : Option Verdict := by
+noncomputable def classify (positive negative : Prop) : Option Verdict := by
   classical
   exact if positive then (if negative then some .pending else some .yes)
     else if negative then some .no else none

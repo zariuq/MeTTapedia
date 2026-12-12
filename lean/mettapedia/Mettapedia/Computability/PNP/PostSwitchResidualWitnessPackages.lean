@@ -1,9 +1,13 @@
-import Mettapedia.Computability.PNP.PostSwitchResidualWitnessAdvantage
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostBalancingCollapse
+module
+
+public import Mettapedia.Computability.PNP.PostSwitchResidualWitnessAdvantage
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostBalancingCollapse
 
 /-!
 # Active post-switch residual package witnesses
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

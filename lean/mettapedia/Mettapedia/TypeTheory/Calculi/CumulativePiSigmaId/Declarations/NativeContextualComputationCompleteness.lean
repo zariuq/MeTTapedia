@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeContextualComputationReplay
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Checking.NativeContextualComputationReplay
 
 /-!
 # Completeness laws for the native contextual certificate driver
@@ -8,6 +10,9 @@ typing derivation after reduction. Declared roots are total on admitted
 instances. Contextual closure lemmas consume the recursive premise's execution
 property and earn the enclosing execution at its unchanged displayed type.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

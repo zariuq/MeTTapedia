@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationMachineLowering
-import Mettapedia.GSLT.Compilation.GeneratedVariableNames
-import Mettapedia.GSLT.Control.DispatchMachine
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Printer
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+public import Mettapedia.GSLT.Compilation.GeneratedVariableNames
+public import Mettapedia.GSLT.Control.DispatchMachine
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Printer
 
 /-! # Ordered trials on an authored store
 
@@ -12,6 +14,9 @@ from that list. Each strict guard or trial is evaluated by the same frame
 generator as any other guest operation. Effects here are observed upon the
 explicit store, including the final store on failure or suspension.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.AuthoredDispatchMachine
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -46,13 +51,13 @@ def modeName : Mode → String
   | .preview => "preview"
   | .speculative => "speculative-commit"
 
-private def readMode : String → Except String Mode
+def readMode : String → Except String Mode
   | "immediate" => .ok .immediate
   | "preview" => .ok .preview
   | "speculative-commit" => .ok .speculative
   | other => .error ("unknown dispatch effect mode " ++ other)
 
-private def fields (arms : List Atom) (effect : String) : Except String Declaration := do
+def fields (arms : List Atom) (effect : String) : Except String Declaration := do
   return ⟨← readMode effect,← Control.AuthoredEvaluation.readLabels arms⟩
 
 def read (text : String) : Except String Declaration := do
@@ -96,11 +101,11 @@ theorem read_iff (text : String) (d : Declaration) : read text = .ok d ↔ Writt
     rcases written with ast | ast <;>
       simp only [read,ast,bind,Except.bind] <;> exact (fields_iff ..).mpr ⟨rfl,rfl⟩
 
-private def simpleType : TermParam → Option String
+def simpleType : TermParam → Option String
   | .simple _ (.base s) => some s
   | _ => none
 
-private def declared (l : LanguageDef) (head result : String) (inputs : List String) : Bool :=
+def declared (l : LanguageDef) (head result : String) (inputs : List String) : Bool :=
   l.terms.any fun row => row.label == head && row.category == result && row.params.mapM simpleType == some inputs
 
 def HasOperation (l : LanguageDef) (head result : String) (inputs : List String) : Prop :=
@@ -167,8 +172,8 @@ inductive Error where
   | indistinctGuards
   | machine (failure : EvaluationMachineLowering.Refusal)
 
-private abbrev app := Pattern.apply
-private def atom (name : String) := Pattern.apply name []
+abbrev app := Pattern.apply
+def atom (name : String) := Pattern.apply name []
 
 /-- The six controls of each arm. Their order is part of the authored
 module's rewrite inventory. -/
@@ -234,7 +239,7 @@ def instructionRule (n : RegisterNames) (p : String) (f : Interface) (mode : Mod
   let sides := endpoints p f mode arm i (.fvar n.saved) (.fvar n.written) (.fvar n.answer) op
   controlRule (stageName p op.role i) (op.context n f) sides.1 sides.2
 
-private def stages (n : RegisterNames) (p : String) (f : Interface) (d : Declaration) (arm : String) (i : Nat) :
+def stages (n : RegisterNames) (p : String) (f : Interface) (d : Declaration) (arm : String) (i : Nat) :
     List GrammarRule × List RewriteRule :=
   let state := p ++ "State"
   let world := baseParam "world" f.world
@@ -279,10 +284,10 @@ def build (m : Module) (l : LanguageDef) (d : Declaration) (f : Interface)
     " ".intercalate stricts ++ ")"
   return ⟨{m with theories := m.theories ++ [ext],entry := some ([name],[])},strategy,p,l,d,f⟩
 
-private def missingOperation (l : LanguageDef) (d : Declaration) (f : Interface) :=
+def missingOperation (l : LanguageDef) (d : Declaration) (f : Interface) :=
   (f.operations d).find? fun row => !declared l row.1 row.2.1 row.2.2
 
-private def issue (l : LanguageDef) (d : Declaration) (f : Interface) : Option Error :=
+def issue (l : LanguageDef) (d : Declaration) (f : Interface) : Option Error :=
   if [f.yes,f.no,f.pending].Nodup then
     (missingOperation l d f).map fun (name,result,inputs) => .operation name result inputs
   else some .indistinctGuards

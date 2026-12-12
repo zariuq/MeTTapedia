@@ -6,8 +6,13 @@ Purpose: Independent finite small-step execution of locally owned Prolog goals.
 Trusted boundary: none for the local core developed here
 Main exports: Session, Search, RawStep, Transition, StepsN
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologCopy
-import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologDatabaseActions
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologCopy
+public import Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologDatabaseActions
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.PeTTaSpec.PrologCore.GoalSemantics
 
@@ -3114,7 +3119,7 @@ def BindingLineageFrom (entryBindings : Substitution) : State → Prop
 
 end State
 
-private def RawTarget.toState (session : Session) : RawTarget → State
+def RawTarget.toState (session : Session) : RawTarget → State
   | .terminal tag => .terminal session tag.toTerminal
   | .running search => .running session search
 
@@ -3631,29 +3636,29 @@ makes it a discriminating witness that recursion is represented by arbitrarily
 long finite prefixes rather than by an eager infinite answer bag or fabricated
 completion. -/
 
-private def leftRecursivePredicate : String := "$pleatta_left_recursive"
+def leftRecursivePredicate : String := "$pleatta_left_recursive"
 
 private theorem leftRecursive_notThrow :
     ¬ BuiltinThrowCall leftRecursivePredicate [] := by
   simp [BuiltinThrowCall]
 
-private def leftRecursiveClause : LocalClause :=
+def leftRecursiveClause : LocalClause :=
   { predicate := leftRecursivePredicate
     arguments := []
     body := [.call leftRecursivePredicate []] }
 
-private def leftRecursiveResolver : LocalSession :=
+def leftRecursiveResolver : LocalSession :=
   { database := Database.empty.assertz leftRecursiveClause
     nextFresh := 0 }
 
-private def leftRecursiveSession (nextCutScope : Nat) : Session :=
+def leftRecursiveSession (nextCutScope : Nat) : Session :=
   { resolver := leftRecursiveResolver
     nextCutScope := nextCutScope }
 
-private def leftRecursiveRequest : CallRequest :=
+def leftRecursiveRequest : CallRequest :=
   requestFor leftRecursivePredicate [] []
 
-private def leftRecursiveBranch : ClauseBranch :=
+def leftRecursiveBranch : ClauseBranch :=
   { sourceId := 0
     callGeneration := 1
     freshSubstitution := []
@@ -3663,7 +3668,7 @@ private def leftRecursiveBranch : ClauseBranch :=
     firstFresh := 0
     nextFresh := 0 }
 
-private def leftRecursiveCursor : PreparedCursor :=
+def leftRecursiveCursor : PreparedCursor :=
   { callGeneration := 1
     predicate := leftRecursivePredicate
     arguments := []
@@ -3672,7 +3677,7 @@ private def leftRecursiveCursor : PreparedCursor :=
     remaining := [leftRecursiveBranch]
     reservedUntil := 0 }
 
-private def leftRecursiveTailCursor : PreparedCursor :=
+def leftRecursiveTailCursor : PreparedCursor :=
   leftRecursiveCursor.advance leftRecursiveBranch []
 
 private def leftRecursiveEntered : EnteredClause :=
@@ -3703,7 +3708,7 @@ private theorem leftRecursivePull :
 
 /-- A finite spine of already-entered recursive activations.  `depth` counts
 the retained clause alternatives outside the currently demanded cursor. -/
-private def leftRecursiveChain : Nat → CutScopeId → Search
+def leftRecursiveChain : Nat → CutScopeId → Search
   | 0, scope => .cutBoundary scope (.clauses scope leftRecursiveCursor)
   | depth + 1, scope =>
       .cutBoundary scope
@@ -3841,7 +3846,7 @@ private theorem leftRecursive_cycle (depth : Nat) :
       (leftRecursive_open_transition depth)
       (StepsN.zero _))
 
-private def leftRecursiveEvents : Nat → List Observation
+def leftRecursiveEvents : Nat → List Observation
   | 0 => []
   | cycles + 1 =>
       leftRecursiveEvents cycles ++ [.opened leftRecursiveRequest]
@@ -4141,24 +4146,24 @@ theorem findall_exception_transparent
   exact .collectionRaised collectionScope scope body template output
     entryBindings tail reversed exception events before after child
 
-private def findallWitnessTemplateVar : LogicVar := .source "$findall_x"
-private def findallWitnessOutputVar : LogicVar := .source "$findall_bag"
-private def findallWitnessLeft : Term := .atom "$left"
-private def findallWitnessRight : Term := .atom "$right"
-private def findallWitnessTemplate : Term :=
+def findallWitnessTemplateVar : LogicVar := .source "$findall_x"
+def findallWitnessOutputVar : LogicVar := .source "$findall_bag"
+def findallWitnessLeft : Term := .atom "$left"
+def findallWitnessRight : Term := .atom "$right"
+def findallWitnessTemplate : Term :=
   .variable findallWitnessTemplateVar
-private def findallWitnessOutput : Term :=
+def findallWitnessOutput : Term :=
   .variable findallWitnessOutputVar
-private def findallWitnessLeftBindings : Substitution :=
+def findallWitnessLeftBindings : Substitution :=
   [(findallWitnessTemplateVar, findallWitnessLeft)]
-private def findallWitnessRightBindings : Substitution :=
+def findallWitnessRightBindings : Substitution :=
   [(findallWitnessTemplateVar, findallWitnessRight)]
-private def findallWitnessBag : Term :=
+def findallWitnessBag : Term :=
   .list [findallWitnessLeft, findallWitnessRight] none
-private def findallWitnessResult : Substitution :=
+def findallWitnessResult : Substitution :=
   [(findallWitnessOutputVar,
     Tree.reify (Term.denote findallWitnessBag))]
-private def findallWitnessGenerator : Goal :=
+def findallWitnessGenerator : Goal :=
   .disjunction
     [.unify findallWitnessTemplate findallWitnessLeft,
      .unify findallWitnessTemplate findallWitnessRight]
@@ -4525,17 +4530,17 @@ generator succeeds once and then enters the concrete local clause
 finite prefix remains open and contains only recursive call-open events.
 -/
 
-private def findallLoopTemplate : Term := .atom "$kept"
-private def findallLoopOutputVar : LogicVar := .source "$loop_bag"
-private def findallLoopOutput : Term := .variable findallLoopOutputVar
-private def findallLoopGenerator : Goal :=
+def findallLoopTemplate : Term := .atom "$kept"
+def findallLoopOutputVar : LogicVar := .source "$loop_bag"
+def findallLoopOutput : Term := .variable findallLoopOutputVar
+def findallLoopGenerator : Goal :=
   .disjunction [.truth, .call leftRecursivePredicate []]
 
 /-- Collection identity zero is deliberate: opening from this session raises
 the collection high-water to one, exactly matching `leftRecursiveSession` and
 letting the previously certified recursive spine be reused without changing
 any allocator field. -/
-private def findallLoopInitialSession : Session :=
+def findallLoopInitialSession : Session :=
   { resolver := leftRecursiveResolver
     nextCutScope := 1
     nextCollectionScope := 0 }
@@ -4557,7 +4562,7 @@ private theorem findallLoop_copy_term :
       []).prepared.copied = findallLoopTemplate := by
   rfl
 
-private def findallLoopOpenState (depth : Nat) : State :=
+def findallLoopOpenState (depth : Nat) : State :=
   .running (leftRecursiveSession (depth + 3))
     (.collectionBoundary { index := 0 } 0
       (.cutBoundary 1
@@ -4936,17 +4941,17 @@ the protected disjunction answers once and then recurses forever.  Wrapping it
 in `catch/3` must expose the first answer before entering that open suffix.
 -/
 
-private def catchLoopCatcher : Term :=
+def catchLoopCatcher : Term :=
   .variable (.source "$catch_loop_exception")
 
-private def catchLoopHandler : Goal := .truth
+def catchLoopHandler : Goal := .truth
 
-private def catchLoopProtected : Goal :=
+def catchLoopProtected : Goal :=
   .disjunction [.truth, .call leftRecursivePredicate []]
 
 /-- Starting the exception allocator at zero makes the post-entry session
 definitionally equal to the established recursive witness session. -/
-private def catchLoopInitialSession : Session :=
+def catchLoopInitialSession : Session :=
   { resolver := leftRecursiveResolver
     nextCutScope := 1
     nextExceptionScope := 0 }
@@ -4958,7 +4963,7 @@ private theorem openCatch_loop_initial :
         session := leftRecursiveSession 2 } := by
   rfl
 
-private def catchLoopOpenState (depth : Nat) : State :=
+def catchLoopOpenState (depth : Nat) : State :=
   .running (leftRecursiveSession (depth + 3))
     (.product 0
       (.cutBoundary 1
@@ -5415,24 +5420,24 @@ theorem cut_prunes_later_clauses (scope : CutScopeId)
 
 /-! ## Local `catch/3` specialization witnesses -/
 
-private def catchWitnessVariable : LogicVar := .source "$catcher"
-private def catchWitnessException : Term := .atom "$boom"
-private def catchWitnessBinding : Substitution :=
+def catchWitnessVariable : LogicVar := .source "$catcher"
+def catchWitnessException : Term := .atom "$boom"
+def catchWitnessBinding : Substitution :=
   [(catchWitnessVariable, catchWitnessException)]
-private def catchWitnessRaised : RaisedException :=
+def catchWitnessRaised : RaisedException :=
   { ball := catchWitnessException, throwBindings := [] }
-private def catchWitnessBoundRaised : RaisedException :=
+def catchWitnessBoundRaised : RaisedException :=
   { ball := catchWitnessException
     throwBindings := [(catchWitnessVariable, .atom "$body")] }
 
-private def unstableBallVariable : LogicVar := .source "$unstable_ball"
-private def unstableBallValue : Term :=
+def unstableBallVariable : LogicVar := .source "$unstable_ball"
+def unstableBallValue : Term :=
   .compound "$f" [.atom "$a"]
-private def unstableBallCatcher : Term :=
+def unstableBallCatcher : Term :=
   .variable unstableBallVariable
-private def unstableBall : Term :=
+def unstableBall : Term :=
   .compound "$f" [.variable unstableBallVariable]
-private def unstableRaised : RaisedException :=
+def unstableRaised : RaisedException :=
   { ball := unstableBall
     throwBindings := [(unstableBallVariable, unstableBallValue)] }
 
@@ -5898,30 +5903,30 @@ theorem equal_snapshots_distinct_activations_owned
 
 /-! ## Dynamic-update persistence anti-vacuity -/
 
-private def databaseActionWitnessPayload : Term :=
+def databaseActionWitnessPayload : Term :=
   .compound "p" [.atom "late"]
 
-private def databaseActionWitnessResult : Term :=
+def databaseActionWitnessResult : Term :=
   .variable (.generated 10)
 
 private def databaseActionWitnessResultBindings : Substitution :=
   TreeSubstitution.reify
     [(.generated 10, Term.denote (.atom "true"))]
 
-private def databaseActionWitnessFailure : Goal :=
+def databaseActionWitnessFailure : Goal :=
   .unify (.atom "false") (.atom "true")
 
-private def databaseActionWitnessSession : Session :=
+def databaseActionWitnessSession : Session :=
   { resolver := Resolver.witnessSession, nextCutScope := 2 }
 
-private def databaseActionWitnessAfterSession : Session :=
+def databaseActionWitnessAfterSession : Session :=
   databaseActionWitnessSession.withDatabase Resolver.witnessAfterAssert
 
-private def databaseActionWitnessEffect : LocalDatabaseEffect :=
+def databaseActionWitnessEffect : LocalDatabaseEffect :=
   .assertz
     (Resolver.witnessBefore.allocate (Resolver.witnessClause "late"))
 
-private def databaseActionWitnessStart : State :=
+def databaseActionWitnessStart : State :=
   .running databaseActionWitnessSession
     (.choice 0
       (.task 1
@@ -5947,7 +5952,7 @@ private def databaseActionWitnessAfterResult : State :=
         databaseActionWitnessResultBindings)
       (.clauses 1 Resolver.witnessPreparedCursor))
 
-private def databaseActionWitnessFinish : State :=
+def databaseActionWitnessFinish : State :=
   .running databaseActionWitnessAfterSession
     (.clauses 1 Resolver.witnessPreparedCursor)
 

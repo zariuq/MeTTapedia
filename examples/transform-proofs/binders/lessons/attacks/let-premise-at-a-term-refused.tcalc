@@ -1,0 +1,9 @@
+; (ih (body t1) z) in the case of let: body is a premise "for every x, if x has type a then ...", but t1 is a
+; derivation of the let's own premise, no variable's assumption, and (body t1) may be larger than the derivation
+; inducted on. The case must stay open. (w11, 2026-12-05.)
+(theorem let-nonvar ((d (typed $e $T)) (z (typed $x $y))) (value (app $x $x))
+  (induct d
+    (T_App (f a) (ih f z))
+    (T_Abs (body) (v_abs))
+    (T_Let (t1 body) (ih (body t1) z))
+    (T_Fix (f) (ih f z))))

@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.SetUniverseFormationProofs
-import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProductProofInterpretation
-import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseInterpretation
+module
+
+public import Mettapedia.Logic.HOL.SetUniverseFormationProofs
+public import Mettapedia.Logic.HOL.Embedding.ZFSetTraceProductProofInterpretation
+public import Mettapedia.Logic.HOL.Embedding.ZFSetUniverseInterpretation
 
 /-!
 # Interpreting the primitive retained universe profile
@@ -10,6 +12,9 @@ valuation they are satisfied by an actual closed set. This interpretation
 does not assert the existence of a nonempty closed universe or a cofinal
 inaccessible hierarchy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

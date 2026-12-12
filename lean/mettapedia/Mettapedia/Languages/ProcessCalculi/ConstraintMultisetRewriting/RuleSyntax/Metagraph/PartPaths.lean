@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.Compression.CompactDag
+module
+
+public import Mettapedia.Algorithms.Compression.CompactDag
 
 /-! # Local replacement along ordered part paths
 An address within a present atom is a sequence of child indices. Replacing
@@ -6,6 +8,8 @@ at that path preserves the constructor and every sibling. This is a value
 operation; it neither follows substitutions into unknowns nor changes every
 use of a physically shared node. Sibling independence here concerns structural
 replacement, not guards which read beyond the replaced parts. -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph
 open Mettapedia.Algorithms.Compression.FramedTree (Tree)

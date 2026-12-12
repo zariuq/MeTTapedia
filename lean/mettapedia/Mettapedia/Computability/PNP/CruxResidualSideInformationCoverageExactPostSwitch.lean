@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExactPostSwitchActiveOrbit
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExactPostSwitchSupportedBudget
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExactPostSwitchFork
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExactPostSwitchActiveOrbit
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExactPostSwitchSupportedBudget
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExactPostSwitchFork
 
 /-!
 # PNP residual-side-information exact post-switch coverage
@@ -8,6 +10,8 @@ import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsExactPostS
 This module packages the exact post-switch active-orbit part of broad
 residual-side-information coverage.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

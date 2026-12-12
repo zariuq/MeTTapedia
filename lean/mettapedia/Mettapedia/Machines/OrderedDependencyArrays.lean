@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsCPostIndex
-import Mettapedia.Machines.OrderedDependencyBatch
-import Mathlib.Data.List.Nodup
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsCPostIndex
+public import Mettapedia.Machines.OrderedDependencyBatch
+public import Mathlib.Data.List.Nodup
 
 /-!
 # Ordered dependency links in counted arrays
@@ -19,6 +21,8 @@ publishing the missing dependencies of a reader, the arrays represent the
 topology of the ordered dependency store's `publish`
 (`prepared_publication_represents_topology`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

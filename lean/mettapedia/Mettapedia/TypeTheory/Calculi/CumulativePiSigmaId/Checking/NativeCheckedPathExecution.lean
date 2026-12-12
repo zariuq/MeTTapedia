@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeContextualComputationCompleteness
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeConversionPaths
-import Mettapedia.Logic.Relation.DecodedPath
-import Mathlib.CategoryTheory.PathCategory.Basic
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeContextualComputationCompleteness
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Conversion.NativeConversionPaths
+public import Mettapedia.Logic.Relation.DecodedPath
+public import Mathlib.CategoryTheory.PathCategory.Basic
 
 /-!
 # Functorial execution of checked native computation paths
@@ -15,6 +17,9 @@ The input is a supplied path, not a strategy or a termination argument. Its
 edges retain the actual selected occurrence codes, including repeated steps.
 The conversion-class observation is preserved; certificate trees need not be.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

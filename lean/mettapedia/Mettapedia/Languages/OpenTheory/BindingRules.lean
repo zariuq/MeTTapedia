@@ -1,5 +1,7 @@
-import Mettapedia.Languages.OpenTheory.Binding
-import Mettapedia.Languages.OpenTheory.CoreRules
+module
+
+public import Mettapedia.Languages.OpenTheory.Binding
+public import Mettapedia.Languages.OpenTheory.CoreRules
 
 /-!
 # OpenTheory abstraction and beta-conversion rules
@@ -16,6 +18,9 @@ Each executable operation is related to an independently stated structural
 semantics.  Axiom provenance is preserved by `abs`; `betaConv` introduces no
 axiom tag or hypothesis.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.OpenTheory
 
@@ -258,7 +263,7 @@ namespace BindingRuleExamples
 
 open BindingExamples
 
-private theorem freeXEqualityAvailable :
+theorem freeXEqualityAvailable :
     (freeX.mkEquality? freeX).isSome = true := by
   simp [CanonicalTerm.mkEquality?, freeX]
 
@@ -273,7 +278,7 @@ def freeXRefl : Theorem := Theorem.emptyResult ∅ freeXEquality
 
 def freeXAbs : CanonicalTerm := freeX.abstractFree xIndividual
 
-private theorem freeXAbsEqualityAvailable :
+theorem freeXAbsEqualityAvailable :
     (freeXAbs.mkEquality? freeXAbs).isSome = true := by
   simp [CanonicalTerm.mkEquality?, freeXAbs, CanonicalTerm.abstractFree,
     freeX]
@@ -330,7 +335,7 @@ example : checkAbs xIndividual capturedHypothesisRefl = none := by
       capturedHypothesisRefl.sequent.hyp).mpr occurs
   simp [checkAbs, occursB]
 
-private theorem betaEqualityAvailable :
+theorem betaEqualityAvailable :
     (identityAppliedToY.mkEquality? freeY).isSome = true := by
   simp [CanonicalTerm.mkEquality?, identityAppliedToY, freeY]
 

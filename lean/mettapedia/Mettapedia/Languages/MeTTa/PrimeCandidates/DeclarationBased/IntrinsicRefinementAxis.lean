@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.IntrinsicAuthorityMetatheory
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.IntrinsicAuthorityMetatheory
+import all Init.Prelude
 
 /-!
 # Intrinsic refinement axes
@@ -8,6 +11,9 @@ improvement.  This module internalizes that distinction as a native two-point
 type with a dependent eliminator and proof-relevant computation evidence.
 The type is intentionally independent of any judgment language or runtime.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

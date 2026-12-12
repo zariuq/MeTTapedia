@@ -1,6 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreReopening
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreReopening
 
 /-! # Jointly fresh bags of actual admitted first-order matches -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

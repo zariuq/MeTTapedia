@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAuthoredWholeOccurrence
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.ActivationAuthoredWholeOccurrence
 
 /-!
 # Full authored RHS readout with the same physical tail and frame
@@ -8,6 +10,9 @@ keeps the selected purse's entire ordered tail. Both grouped endpoint images
 use the original parser; only their source bag is a literal equality, while
 the runtime successor uses the established full cost structural observer.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

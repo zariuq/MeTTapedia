@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.InterpretedFrames
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.Kernel.InterpretedFrames
 
 /-!
 # Finite interpreted rule schemas with explicit prepared witnesses
@@ -12,6 +14,8 @@ The result below is a semantic admission theorem for the actual RuleSyntax
 step. Producing certificates, interpreting a particular source guard, and
 executing its operations require separate constructions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -54,10 +58,10 @@ def selected {Occurrence : Type w} (certificate : Occurrence) (selection : Selec
   ⟨selection.taken, certificate :: selection.read, selection.made⟩
 
 def firing {Occurrence : Type w} {program : RuleSyntax.Program (Terms Value)}
-    {old : Frame.{u}} (member : schema.rule ∈ program)
+    {old : Frame.{u}} (site : program.Occurrences schema.rule)
     (certificate : Occurrence) (selection : Selection Occurrence) :
     RuleSyntax.Firing Occurrence extensions program old :=
-  canonical schema.rule member (Schema.selected certificate selection)
+  canonical schema.rule site (Schema.selected certificate selection)
 
 end Schema
 
@@ -97,11 +101,11 @@ theorem satisfies_reindexed {Value : Type v} {before after : Frame.{u}}
 
 theorem information_iff {Value : Type v} {Occurrence : Type w}
     {program : RuleSyntax.Program (Terms Value)}
-    (schema : Schema Value) (member : schema.rule ∈ program)
+    (schema : Schema Value) (site : program.Occurrences schema.rule)
     (state : RuleSyntax.State (Terms Value) Occurrence)
     (certificate : Occurrence) (selection : Selection Occurrence)
     (environment : (extend state.frame schema.locals).Carrier) :
-    Satisfies ((schema.firing (old := state.frame) member certificate selection).information
+    Satisfies ((schema.firing (old := state.frame) site certificate selection).information
       (frames Value) state) environment ↔
       Satisfies state.knowledge environment.1 ∧
       Matches schema.take selection.taken (fun occurrence => state.label occurrence environment.1)
@@ -120,11 +124,11 @@ theorem information_iff {Value : Type v} {Occurrence : Type w}
 
 theorem holds_iff {Value : Type v} {Occurrence : Type w}
     {program : RuleSyntax.Program (Terms Value)}
-    (schema : Schema Value) (member : schema.rule ∈ program)
+    (schema : Schema Value) (site : program.Occurrences schema.rule)
     (state : RuleSyntax.State (Terms Value) Occurrence)
     (certificate : Occurrence) (selection : Selection Occurrence)
     {later : Frame.{u}} (substitution : Hom (extend state.frame schema.locals) later) :
-    (schema.firing (old := state.frame) member certificate selection).Holds (frames Value) state substitution ↔
+    (schema.firing (old := state.frame) site certificate selection).Holds (frames Value) state substitution ↔
       ∀ environment, schema.guard (substitution environment).2 := by
   change ((∀ check ∈ [Check.equal
     (fun environment => schema.proposition (schema.guard environment.2))
@@ -146,25 +150,25 @@ theorem holds_iff {Value : Type v} {Occurrence : Type w}
 
 theorem locals_of_information {Value : Type v} {Occurrence : Type w}
     {program : RuleSyntax.Program (Terms Value)}
-    (schema : Schema Value) (member : schema.rule ∈ program)
+    (schema : Schema Value) (site : program.Occurrences schema.rule)
     (state : RuleSyntax.State (Terms Value) Occurrence)
     (certificate : Occurrence) (selection : Selection Occurrence)
     (chosen : schema.locals.Carrier)
     (certificateValue : ∀ environment, state.label certificate environment = schema.certificate chosen)
     (environment : (extend state.frame schema.locals).Carrier)
-    (satisfies : Satisfies ((schema.firing (old := state.frame) member certificate selection).information
+    (satisfies : Satisfies ((schema.firing (old := state.frame) site certificate selection).information
       (frames Value) state) environment) : environment.2 = chosen := by
-  have fixed := ((information_iff schema member state certificate selection environment).mp satisfies).2.2.1
+  have fixed := ((information_iff schema site state certificate selection environment).mp satisfies).2.2.1
   exact schema.certificate_injective (fixed.trans (certificateValue environment.1))
 
 theorem information_solvable_iff {Value : Type v} {Occurrence : Type w}
     {program : RuleSyntax.Program (Terms Value)}
-    (schema : Schema Value) (member : schema.rule ∈ program)
+    (schema : Schema Value) (site : program.Occurrences schema.rule)
     (state : RuleSyntax.State (Terms Value) Occurrence)
     (certificate : Occurrence) (selection : Selection Occurrence)
     (chosen : schema.locals.Carrier)
     (certificateValue : ∀ environment, state.label certificate environment = schema.certificate chosen) :
-    (frames Value).Solvable ((schema.firing (old := state.frame) member certificate selection).information
+    (frames Value).Solvable ((schema.firing (old := state.frame) site certificate selection).information
       (frames Value) state) ↔
       ∃ environment, Satisfies state.knowledge environment ∧
         Matches schema.take selection.taken (fun occurrence => state.label occurrence environment) chosen ∧
@@ -172,43 +176,43 @@ theorem information_solvable_iff {Value : Type v} {Occurrence : Type w}
   rw [InterpretedFrames.solvable_iff]
   constructor
   · rintro ⟨environment, satisfies⟩
-    have locals := locals_of_information schema member state certificate selection chosen
+    have locals := locals_of_information schema site state certificate selection chosen
       certificateValue environment satisfies
     obtain ⟨old, takes, _, reads⟩ :=
-      (information_iff schema member state certificate selection environment).mp satisfies
+      (information_iff schema site state certificate selection environment).mp satisfies
     exact ⟨environment.1, old, locals ▸ takes, locals ▸ reads⟩
   · rintro ⟨environment, old, takes, reads⟩
     exact ⟨(environment, chosen),
-      (information_iff schema member state certificate selection (environment, chosen)).mpr
+      (information_iff schema site state certificate selection (environment, chosen)).mpr
         ⟨old, takes, (certificateValue environment).symm, reads⟩⟩
 
 theorem guard_entailment_iff {Value : Type v} {Occurrence : Type w}
     {program : RuleSyntax.Program (Terms Value)}
-    (schema : Schema Value) (member : schema.rule ∈ program)
+    (schema : Schema Value) (site : program.Occurrences schema.rule)
     (state : RuleSyntax.State (Terms Value) Occurrence)
     (certificate : Occurrence) (selection : Selection Occurrence)
     (chosen : schema.locals.Carrier)
     (certificateValue : ∀ environment, state.label certificate environment = schema.certificate chosen)
     (solvable : (frames Value).Solvable
-      ((schema.firing (old := state.frame) member certificate selection).information (frames Value) state)) :
+      ((schema.firing (old := state.frame) site certificate selection).information (frames Value) state)) :
     (frames Value).Entails
-      ((schema.firing (old := state.frame) member certificate selection).information (frames Value) state)
+      ((schema.firing (old := state.frame) site certificate selection).information (frames Value) state)
       (fun _ substitution =>
-        (schema.firing (old := state.frame) member certificate selection).Holds (frames Value) state substitution) ↔
+        (schema.firing (old := state.frame) site certificate selection).Holds (frames Value) state substitution) ↔
       schema.guard chosen := by
   constructor
   · intro entails
     obtain ⟨environment, satisfies⟩ := (InterpretedFrames.solvable_iff _).mp solvable
-    have sameLocals := locals_of_information schema member state certificate selection chosen
+    have sameLocals := locals_of_information schema site state certificate selection chosen
       certificateValue environment satisfies
     have models := (models_iff (fun _ : ground.Carrier => environment) _).mpr (fun _ => satisfies)
-    have guard := (holds_iff schema member state certificate selection
+    have guard := (holds_iff schema site state certificate selection
       (fun _ : ground.Carrier => environment)).mp (entails ground (fun _ => environment) models) PUnit.unit
     exact sameLocals ▸ guard
   · intro guard later substitution models
-    apply (holds_iff schema member state certificate selection substitution).mpr
+    apply (holds_iff schema site state certificate selection substitution).mpr
     intro environment
-    have sameLocals := locals_of_information schema member state certificate selection chosen
+    have sameLocals := locals_of_information schema site state certificate selection chosen
       certificateValue (substitution environment) ((models_iff substitution _).mp models environment)
     exact sameLocals.symm ▸ guard
 
@@ -217,13 +221,13 @@ and the guard on the prepared values. No source transition relation is used
 as a field of the target step. -/
 theorem admitted_iff {Value : Type v} {Occurrence : Type w} [DecidableEq Occurrence]
     {program : RuleSyntax.Program (Terms Value)}
-    (schema : Schema Value) (member : schema.rule ∈ program)
+    (schema : Schema Value) (site : program.Occurrences schema.rule)
     (state : RuleSyntax.State (Terms Value) Occurrence)
     (certificate : Occurrence) (selection : Selection Occurrence)
     (chosen : schema.locals.Carrier)
     (certificateValue : ∀ environment, state.label certificate environment = schema.certificate chosen) :
     (RuleSyntax.step (frames Value) Occurrence extensions program).Admits
-      (schema.firing (old := state.frame) member certificate selection) ↔
+      (schema.firing (old := state.frame) site certificate selection) ↔
       selection.taken.Nodup ∧ selection.made.Nodup ∧
       schema.take.length = selection.taken.length ∧ schema.read.length = selection.read.length ∧
       schema.produce.length = selection.made.length ∧
@@ -233,67 +237,67 @@ theorem admitted_iff {Value : Type v} {Occurrence : Type w} [DecidableEq Occurre
         Matches schema.take selection.taken (fun occurrence => state.label occurrence environment) chosen ∧
         Matches schema.read selection.read (fun occurrence => state.label occurrence environment) chosen) ∧
       schema.guard chosen := by
-  change (schema.firing (old := state.frame) member certificate selection).Admits (frames Value) state ↔ _
+  change (schema.firing (old := state.frame) site certificate selection).Admits (frames Value) state ↔ _
   constructor
   · rintro ⟨⟨_, taken, made, takeLength, readLength, produceLength, _⟩, enabled, solvable, entails⟩
     refine ⟨taken, made, takeLength, ?_, produceLength, enabled,
-      (information_solvable_iff schema member state certificate selection chosen certificateValue).mp solvable,
-      (guard_entailment_iff schema member state certificate selection chosen certificateValue solvable).mp entails⟩
+      (information_solvable_iff schema site state certificate selection chosen certificateValue).mp solvable,
+      (guard_entailment_iff schema site state certificate selection chosen certificateValue solvable).mp entails⟩
     exact Nat.succ.inj readLength
   · rintro ⟨taken, made, takeLength, readLength, produceLength, enabled, compatible, guard⟩
-    have solvable := (information_solvable_iff schema member state certificate selection chosen certificateValue).mpr compatible
-    refine ⟨⟨canonical_fresh state schema.rule member (Schema.selected certificate selection),
+    have solvable := (information_solvable_iff schema site state certificate selection chosen certificateValue).mpr compatible
+    refine ⟨⟨canonical_fresh state schema.rule site (Schema.selected certificate selection),
       taken, made, takeLength, ?_, produceLength, rfl⟩, enabled, solvable,
-      (guard_entailment_iff schema member state certificate selection chosen certificateValue solvable).mpr guard⟩
+      (guard_entailment_iff schema site state certificate selection chosen certificateValue solvable).mpr guard⟩
     exact congrArg Nat.succ readLength
 
 theorem produced_readout {Value : Type v} {Occurrence : Type w} [DecidableEq Occurrence]
     {program : RuleSyntax.Program (Terms Value)}
-    (schema : Schema Value) (member : schema.rule ∈ program)
+    (schema : Schema Value) (site : program.Occurrences schema.rule)
     (state : RuleSyntax.State (Terms Value) Occurrence)
     (certificate : Occurrence) (selection : Selection Occurrence)
     (chosen : schema.locals.Carrier)
     (certificateValue : ∀ environment, state.label certificate environment = schema.certificate chosen)
-    (admitted : (schema.firing (old := state.frame) member certificate selection).Admits (frames Value) state)
+    (admitted : (schema.firing (old := state.frame) site certificate selection).Admits (frames Value) state)
     (occurrence : Occurrence) (output : Terms Value schema.locals)
     (made : (occurrence, fun environment => output environment.2) ∈
-      (schema.firing (old := state.frame) member certificate selection).selection.made.zip
-        ((schema.firing (old := state.frame) member certificate selection).opened (frames Value)).produce)
+      (schema.firing (old := state.frame) site certificate selection).selection.made.zip
+        ((schema.firing (old := state.frame) site certificate selection).opened (frames Value)).produce)
     (environment : (extend state.frame schema.locals).Carrier)
     (satisfies : Satisfies
-      ((schema.firing (old := state.frame) member certificate selection).result (frames Value) state).knowledge
+      ((schema.firing (old := state.frame) site certificate selection).result (frames Value) state).knowledge
       environment) :
-    ((schema.firing (old := state.frame) member certificate selection).result (frames Value) state).label
+    ((schema.firing (old := state.frame) site certificate selection).result (frames Value) state).label
       occurrence environment = output chosen := by
   have labelled := RuleSyntax.Firing.result_label_made
-    (schema.firing (old := state.frame) member certificate selection) admitted.1 made
-  have localValues := locals_of_information schema member state certificate selection chosen
+    (schema.firing (old := state.frame) site certificate selection) admitted.1 made
+  have localValues := locals_of_information schema site state certificate selection chosen
     certificateValue environment satisfies
   exact (congrFun labelled environment).trans (congrArg output localValues)
 
 theorem other_readout {Value : Type v} {Occurrence : Type w} [DecidableEq Occurrence]
     {program : RuleSyntax.Program (Terms Value)}
-    (schema : Schema Value) (member : schema.rule ∈ program)
+    (schema : Schema Value) (site : program.Occurrences schema.rule)
     (state : RuleSyntax.State (Terms Value) Occurrence)
     (certificate : Occurrence) (selection : Selection Occurrence)
     (occurrence : Occurrence) (absent : occurrence ∉ selection.made)
     (environment : (extend state.frame schema.locals).Carrier) :
-    ((schema.firing (old := state.frame) member certificate selection).result (frames Value) state).label
+    ((schema.firing (old := state.frame) site certificate selection).result (frames Value) state).label
       occurrence environment = state.label occurrence environment.1 := by
   exact congrFun (RuleSyntax.Firing.result_label_other
-    (schema.firing (old := state.frame) member certificate selection) absent) environment
+    (schema.firing (old := state.frame) site certificate selection) absent) environment
 
 theorem false_guard_refused {Value : Type v} {Occurrence : Type w} [DecidableEq Occurrence]
     {program : RuleSyntax.Program (Terms Value)}
-    (schema : Schema Value) (member : schema.rule ∈ program)
+    (schema : Schema Value) (site : program.Occurrences schema.rule)
     (state : RuleSyntax.State (Terms Value) Occurrence)
     (certificate : Occurrence) (selection : Selection Occurrence)
     (chosen : schema.locals.Carrier)
     (certificateValue : ∀ environment, state.label certificate environment = schema.certificate chosen)
     (refused : ¬ schema.guard chosen) :
     ¬ (RuleSyntax.step (frames Value) Occurrence extensions program).Admits
-      (schema.firing (old := state.frame) member certificate selection) := by
+      (schema.firing (old := state.frame) site certificate selection) := by
   intro admitted
-  exact refused ((admitted_iff schema member state certificate selection chosen certificateValue).mp admitted).2.2.2.2.2.2.2
+  exact refused ((admitted_iff schema site state certificate selection chosen certificateValue).mp admitted).2.2.2.2.2.2.2
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interface.Bridges.Kernel.PreparedRules

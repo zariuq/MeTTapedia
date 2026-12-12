@@ -1,8 +1,10 @@
-import Mettapedia.Computability.PNP.ConditioningObstructionLabelFiber
-import Mettapedia.Computability.PNP.ConditioningObstructionCountIndependence
-import Mettapedia.Computability.PNP.ConditioningObstructionBoolRecoding
-import Mettapedia.Computability.PNP.ConditioningObstructionAnyRecoding
-import Mettapedia.Computability.PNP.ConditioningObstructionBoolPair
+module
+
+public import Mettapedia.Computability.PNP.ConditioningObstructionLabelFiber
+public import Mettapedia.Computability.PNP.ConditioningObstructionCountIndependence
+public import Mettapedia.Computability.PNP.ConditioningObstructionBoolRecoding
+public import Mettapedia.Computability.PNP.ConditioningObstructionAnyRecoding
+public import Mettapedia.Computability.PNP.ConditioningObstructionBoolPair
 
 /-!
 # Conditioning obstructions

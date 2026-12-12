@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.DoCalculus.CondMass
-import Mettapedia.GSLT.Causality.DoCalculus.DoRules
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.CondMass
+public import Mettapedia.GSLT.Causality.DoCalculus.DoRules
 
 /-!
 # Rule 1 as equality of conditional masses
@@ -10,6 +12,8 @@ when the mass of the covariate together with the conditioning set is positive,
 
 `P(y | do(x), z, w) = P(y | do(x), w)`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

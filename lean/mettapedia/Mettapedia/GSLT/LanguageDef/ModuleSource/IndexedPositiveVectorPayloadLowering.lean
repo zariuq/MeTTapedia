@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedPositiveVectorLowering
-import Mettapedia.TypeTheory.IndexedPositiveVectorPayload
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.IndexedPositiveVectorLowering
+public import Mettapedia.TypeTheory.IndexedPositiveVectorPayload
 
 /-!
 # Payload-parametric erasure of the admitted Vector source grammar
@@ -9,6 +11,8 @@ carrier. Native constructor code has no binder names; those names remain
 ordered metadata beside the code. The structural observations below inspect
 the native code independently of the source erasure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

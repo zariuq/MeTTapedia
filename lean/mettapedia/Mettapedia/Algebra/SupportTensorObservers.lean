@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.SupportTensor
-import Mettapedia.GSLT.Dynamics.PartialRegionPlan
+module
+
+public import Mettapedia.Algebra.SupportTensor
+public import Mettapedia.GSLT.Dynamics.PartialRegionPlan
 
 /-!
 # Ordered packed tensor observers
@@ -10,6 +12,8 @@ coordinates and occurrences, and commutes with support-aware lookup.
 The gather loop keeps output positions even when source values are absent.
 These are algorithm/representation laws, not native-C or IEEE verification.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

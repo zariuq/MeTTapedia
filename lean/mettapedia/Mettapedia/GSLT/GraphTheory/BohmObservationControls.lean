@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.GraphTheory.BohmObservations
+module
+
+public import Mettapedia.GSLT.GraphTheory.BohmObservations
 
 /-! Positive and negative controls for uncapped mathematical observations. -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory
 

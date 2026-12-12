@@ -1,9 +1,13 @@
-import Mettapedia.Machines.Cursor.Sequence
-import Mettapedia.Machines.SnapshotBatch
-import Mettapedia.Machines.BindingPublication
-import Mettapedia.Machines.SubstitutionFold
-import Mettapedia.GSLT.LanguageDef.OperationCostProtocol
-import Mathlib.Data.List.MinMax
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+import all Batteries.Data.Except
+public import Mettapedia.Machines.Cursor.Sequence
+public import Mettapedia.Machines.SnapshotBatch
+public import Mettapedia.Machines.BindingPublication
+public import Mettapedia.Machines.SubstitutionFold
+public import Mettapedia.GSLT.LanguageDef.OperationCostProtocol
+public import Mathlib.Data.List.MinMax
 
 /-!
 # A resumable fold client for a pull protocol
@@ -19,6 +23,8 @@ The arbitrary-provider client can also run indefinitely; no finite list is
 required in its state. Completion requires an actual exhaustion reply.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.Cursor.Fold
@@ -31,7 +37,9 @@ variable {Item Accumulator : Type}
 inductive State (Accumulator : Type) where
   | pulling (accumulator : Accumulator)
   | finished (accumulator : Accumulator)
-  deriving Repr, DecidableEq
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Machines.Cursor.Fold.State
 
 def client (consume : Accumulator → Item → Accumulator) :
     Client (P := Sequence.protocol Item) (Return := fun _ _ => Accumulator) where
@@ -468,7 +476,9 @@ structure Packet (Item Accumulator : Type) where
 inductive Stop where
   | paused
   | complete
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Machines.Cursor.Fold.OwnedSequence.Stop
 
 def undelivered (state : Packet Item Accumulator) : List Item :=
   state.pending.toList ++ state.remaining
@@ -822,7 +832,9 @@ inductive ReturnForm where
   | source
   | completed
   | conditional
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Machines.Cursor.Fold.OwnedSequence.ReturnForm
 
 structure Returned (Term Environment : Type) where
   payload : Term
@@ -1833,10 +1845,10 @@ theorem terminal_call_never_repolls :
     resumeCall warming (fun _ _ => 1) 9 completed =
       ⟨1,⟨⟨some "complete",none,2⟩,⟨[],[7,7],3,true⟩⟩⟩ := rfl
 
-private def privatePool : Nat → Nat × (Result Nat String × Cache) :=
+def privatePool : Nat → Nat × (Result Nat String × Cache) :=
   fun owner => (0,⟨⟨none,none,0⟩, if owner = 0 then cold else {cold with warmed := true}⟩)
 
-private def windowPool : Nat → Nat × (Result Nat String × WindowCache) :=
+def windowPool : Nat → Nat × (Result Nat String × WindowCache) :=
   fun owner => (0, ⟨⟨none,none,0⟩, ⟨⟨#[99,7,7,42],1,2⟩,[],0,owner != 0⟩⟩)
 
 /-- Two independent callback implementations, with reversed worker placement,
@@ -2204,9 +2216,9 @@ theorem run_charge_mono (check : Context → Item → Bool × Context)
 
 namespace Controls
 
-private def first : Returned Nat Nat := ⟨7, 11, .completed, [3]⟩
-private def second : Returned Nat Nat := ⟨7, 22, .conditional, [4, 4]⟩
-private def warm (ready : Bool) (_ : Returned Nat Nat) : Bool × Bool := (ready, true)
+def first : Returned Nat Nat := ⟨7, 11, .completed, [3]⟩
+def second : Returned Nat Nat := ⟨7, 22, .conditional, [4, 4]⟩
+def warm (ready : Bool) (_ : Returned Nat Nat) : Bool × Bool := (ready, true)
 
 theorem refused_then_retried_records_keep_source_and_roles :
     let initial := start (17, [91, 92]) [first, second] false
@@ -3688,7 +3700,7 @@ theorem grant_word_source_partition_and_account
 
 namespace Controls
 
-private def choosing : SubstitutionFold.Subst Nat Nat Nat Nat Unit Nat where
+def choosing : SubstitutionFold.Subst Nat Nat Nat Nat Unit Nat where
   step scope _ state name :=
     if name = 99 then .failed else
       .bound name (.leaf (scope + name)) scope () (state + 1)
@@ -3697,29 +3709,29 @@ private def choosing : SubstitutionFold.Subst Nat Nat Nat Nat Unit Nat where
     | .leaf _ => false
     | _ => true
 
-private abbrev R := Returned (SubstitutionFold.Term Nat Nat) Nat
-private abbrev W := WorkState (Name := Nat) (Leaf := Nat) (Key := Nat)
+abbrev R := Returned (SubstitutionFold.Term Nat Nat) Nat
+abbrev W := WorkState (Name := Nat) (Leaf := Nat) (Key := Nat)
   (Scope := Nat) (Path := Unit) (Store := Nat)
-private abbrev SinkState := Bool × List R
-private abbrev Private := PreparationContext R R W SinkState
+abbrev SinkState := Bool × List R
+abbrev Private := PreparationContext R R W SinkState
 
-private def first : R := ⟨.var 7, 11, .completed, [.leaf 3, .var 9]⟩
-private def second : R := ⟨.var 7, 22, .conditional, [.var 9, .var 9]⟩
-private def firstReady : R := {first with payload := .leaf 18}
-private def secondReady : R := {second with payload := .leaf 29}
+def first : R := ⟨.var 7, 11, .completed, [.leaf 3, .var 9]⟩
+def second : R := ⟨.var 7, 22, .conditional, [.var 9, .var 9]⟩
+def firstReady : R := {first with payload := .leaf 18}
+def secondReady : R := {second with payload := .leaf 29}
 
-private def appendRow (sink : SinkState) (row : R) : Bool × SinkState :=
+def appendRow (sink : SinkState) (row : R) : Bool × SinkState :=
   if sink.1 then (true, (true, sink.2 ++ [row])) else (false, (true, sink.2))
 
-private abbrev prepared (grant : Nat) := service choosing id (fun _ => ()) (fun _ => 0)
+abbrev prepared (grant : Nat) := service choosing id (fun _ => ()) (fun _ => 0)
   grant appendRow (Saved := Nat × List Nat)
-private abbrev charged (grant : Nat) : Charge (prepared grant) :=
+abbrev charged (grant : Nat) : Charge (prepared grant) :=
   debit choosing id (fun _ => ()) (fun _ => 0) grant appendRow (Saved := Nat × List Nat)
 
-private def beginning : Call (Nat × List Nat) R Private :=
+def beginning : Call (Nat × List Nat) R Private :=
   start (47, [1, 1, 9]) [first, second] (initial (0, none) (false, []))
 
-private def visits (grants : List Nat) : Call (Nat × List Nat) R Private :=
+def visits (grants : List Nat) : Call (Nat × List Nat) R Private :=
   grants.foldl (fun held allowance =>
   resumeCall (prepared 1) (charged 1) allowance held) beginning
 
@@ -3757,8 +3769,8 @@ theorem completed_occurrences_keep_distinct_environments_roles_and_conditions :
       finished.2.2.2.accumulator.2.sink.2 = [firstReady, secondReady] := by
   exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-private def rejecting : R := ⟨.var 99, 11, .completed, [.var 9]⟩
-private def refused : Call (Nat × List Nat) R Private :=
+def rejecting : R := ⟨.var 99, 11, .completed, [.var 9]⟩
+def refused : Call (Nat × List Nat) R Private :=
   resumeCall (prepared 1) (charged 1) 1
     (start (47, [1, 1, 9]) [rejecting] (initial (0, none) (true, [])))
 
@@ -3770,7 +3782,7 @@ theorem explicit_resolution_failure_is_neither_skip_nor_exhaustion :
         (0, some (.descend 11 () (.var 99) [] 0)) := by
   exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-private def restarted : Call (Nat × List Nat) R Private :=
+def restarted : Call (Nat × List Nat) R Private :=
   let held := visits [1, 1, 1]
   let context := held.2.2.2.accumulator.2
   let broken := {context with cached := none, work := (context.work.1, none)}
@@ -3800,14 +3812,14 @@ end RetainedSubstitution
 
 namespace Controls
 
-private def first : Returned Nat Nat := ⟨7, 11, .completed, [3]⟩
-private def second : Returned Nat Nat := ⟨7, 22, .conditional, [4, 4]⟩
-private def preparing (warm : Bool) (raw : Nat) : Except Unit (Option (Returned Nat Nat)) × Bool :=
+def first : Returned Nat Nat := ⟨7, 11, .completed, [3]⟩
+def second : Returned Nat Nat := ⟨7, 22, .conditional, [4, 4]⟩
+def preparing (warm : Bool) (raw : Nat) : Except Unit (Option (Returned Nat Nat)) × Bool :=
   if raw == 0 then (.ok none, warm)
   else if warm then (.ok (some (if raw == 1 then first else second)), warm)
   else (.error (), true)
-private def appending (warm : Bool) (_ : Returned Nat Nat) : Bool × Bool := (warm, true)
-private def begin : Call (Nat × List Nat) Nat (PreparationContext Nat (Returned Nat Nat) Bool Bool) :=
+def appending (warm : Bool) (_ : Returned Nat Nat) : Bool × Bool := (warm, true)
+def begin : Call (Nat × List Nat) Nat (PreparationContext Nat (Returned Nat Nat) Bool Bool) :=
   start (33, [8, 9]) [0, 1, 2] (initial false false)
 
 theorem incompatible_skip_does_not_drop_compatible_siblings :
@@ -3844,28 +3856,28 @@ theorem merging_grants_loses_a_preparation_retry :
   have impossible : (3 : Nat) = 1 := observed
   cases impossible
 
-private abbrev BindingEnvironment :=
+abbrev BindingEnvironment :=
   Mettapedia.Machines.BindingPublication.Environment Nat Nat Nat
 
-private def bindingChecker (warm : Bool) :
+def bindingChecker (warm : Bool) :
     Mettapedia.Machines.BindingPublication.Checker Nat Nat Nat (Unit ⊕ Unit) Nat :=
   fun environment operation =>
     ⟨⟨[(operation, operation + 10)], environment.metadata + 1⟩,
       if operation == 7 then .error (.inl ())
       else if operation == 8 && !warm then .error (.inr ()) else .ok ()⟩
 
-private def bindingPreparing (warm : Bool) (row : Returned Nat BindingEnvironment) :
+def bindingPreparing (warm : Bool) (row : Returned Nat BindingEnvironment) :
     Except Unit (Option (Returned Nat BindingEnvironment)) × Bool :=
   (bindingPreparation (bindingChecker warm) [0, 1, 7, 8] 1
     [0, if row.payload == 0 then 7 else 8, 1] row,
     if row.payload == 0 then warm else true)
 
-private def bindingRows : List (Returned Nat BindingEnvironment) :=
+def bindingRows : List (Returned Nat BindingEnvironment) :=
   [⟨0, ⟨fun _ => none, 5⟩, .completed, []⟩,
    ⟨7, ⟨fun _ => none, 11⟩, .completed, [3]⟩,
    ⟨7, ⟨fun _ => none, 22⟩, .conditional, [4, 4]⟩]
 
-private def bindingBegin : Call (Nat × List Nat) (Returned Nat BindingEnvironment)
+def bindingBegin : Call (Nat × List Nat) (Returned Nat BindingEnvironment)
     (PreparationContext (Returned Nat BindingEnvironment) (Returned Nat BindingEnvironment) Bool Unit) :=
   start (55, [13, 13]) bindingRows (initial false ())
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OpenMemberEdits
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OpenMemberEdits
 
 /-! # When the known part determines a positive query
 Queries observe canonical member values. A sequence keeps their order, a
@@ -6,6 +8,9 @@ bag their multiplicity, a set their presence. All statements compare an
 actual supplied suffix with the explicit prefix, not an implementation's count of allocated nodes.
 For a family of permitted suffixes the same tests must hold for each; an
 unknown suffix may be left pending without disabling unrelated steps. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.OpenCollectionQueries
 open Mettapedia.OSLF.MeTTaIL.Syntax Mettapedia.OSLF.MeTTaIL.CanonicalBags
 open Mettapedia.OSLF.MeTTaIL.PatternLexOrder (sortLex_perm)

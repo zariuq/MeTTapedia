@@ -1,6 +1,21 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerClassifier
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerControls
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerClassifierControls
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerClassifier
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerControls
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerClassifierControls
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerClassifier
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerControls
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerClassifierControls
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # Larger, varying controls for covered parameterized classification
@@ -55,15 +70,15 @@ def wideInitialParameter : wideParameters.obj initialPoint :=
   (⟨initialParameter⟩, HSet.quineAtom)
 
 def historyPredicate (label : Nat) : StablePredicate (product wideParameters wideArguments) where
-  holds point := ∃ rest, point.2.1.1.down.2.val.unop.unop.val = label :: rest
+  holds point := ∃ rest, point.2.1.1.down.2.hom.unop.unop.val = label :: rest
   closed {first second} step available := by
     obtain ⟨rest, starts⟩ := available
     have parameterEq : wideParameters.map step.1 first.2.1 = second.2.1 := congrArg Prod.fst step.2
     have triangle := congrArg
-      (fun parameter : wideParameters.obj second.1 => parameter.1.down.2.val.unop.unop.val) parameterEq
-    change first.2.1.1.down.2.val.unop.unop.val ++ step.1.val.unop.unop.val =
-      second.2.1.1.down.2.val.unop.unop.val at triangle
-    refine ⟨rest ++ step.1.val.unop.unop.val, ?_⟩
+      (fun parameter : wideParameters.obj second.1 => parameter.1.down.2.hom.unop.unop.val) parameterEq
+    change first.2.1.1.down.2.hom.unop.unop.val ++ step.1.hom.unop.unop.val =
+      second.2.1.1.down.2.hom.unop.unop.val at triangle
+    refine ⟨rest ++ step.1.hom.unop.unop.val, ?_⟩
     rw [← triangle, starts]
     rfl
 
@@ -74,7 +89,7 @@ def historyEnumeration (label : Nat) (point : actualContext.base.Elements)
     (parameter : wideParameters.obj point) :
     RelationEnumeration wideParameters wideArguments (historyPredicate label) point parameter where
   Carrier future := {argument : domain.family.obj future.1 //
-    ∃ rest, (parameter.1.down.2 ≫ future.2).val.unop.unop.val = label :: rest}
+    ∃ rest, (parameter.1.down.2 ≫ future.2).hom.unop.unop.val = label :: rest}
   value _ code := ⟨code.val⟩
   covered _ argument := by
     constructor
@@ -91,19 +106,19 @@ def historyClassifier (label : Nat) : NaturalHom wideParameters (family wideArgu
   classifier wideParameters wideArguments (historyRelation label)
 
 def wideFuture (label : Nat) : Arguments wideArguments initialPoint :=
-  ⟨(futureArgument label).1, ⟨(futureArgument label).2⟩⟩
+  { obj := (futureArgument label).1, val := ⟨(futureArgument label).2⟩ }
 
 theorem history_future_truth (label other : Nat) :
     ((historyClassifier label).app initialPoint wideInitialParameter).val.holds (wideFuture other) ↔
       label = other := by
-  change (∃ rest, (𝟙 initialPoint ≫ (futureArgument other).1.2).val.unop.unop.val = label :: rest) ↔ _
+  change (∃ rest, (𝟙 initialPoint ≫ (futureArgument other).1.2).hom.unop.unop.val = label :: rest) ↔ _
   rw [Category.id_comp]
   exact startsWith_future_iff label other
 
 theorem history_has_no_present_truth (label : Nat) (argument : wideArguments.obj initialPoint) :
     ¬ ((historyClassifier label).app initialPoint wideInitialParameter).val.holds
       (current wideArguments initialPoint argument) := by
-  change ¬ ∃ rest, (𝟙 initialPoint ≫ 𝟙 initialPoint).val.unop.unop.val = label :: rest
+  change ¬ ∃ rest, (𝟙 initialPoint ≫ 𝟙 initialPoint).hom.unop.unop.val = label :: rest
   rintro ⟨rest, impossible⟩
   change [] = label :: rest at impossible
   cases impossible
@@ -154,7 +169,7 @@ def cyclicParameterEnumeration (label : Nat) (point : actualContext.base.Element
     (parameter : wideParameters.obj point) :
     RelationEnumeration wideParameters wideArguments (cyclicParameterPredicate label) point parameter where
   Carrier future := {argument : domain.family.obj future.1 //
-    (∃ rest, (parameter.1.down.2 ≫ future.2).val.unop.unop.val = label :: rest) ∧
+    (∃ rest, (parameter.1.down.2 ≫ future.2).hom.unop.unop.val = label :: rest) ∧
       parameter.2 = HSet.quineAtom}
   value _ code := ⟨code.val⟩
   covered _ argument := by
@@ -241,9 +256,9 @@ theorem forget_not_surjective : ¬ Function.Surjective (CoveredFuturePowerClassi
   intro onto
   obtain ⟨relation, same⟩ := onto fullAmbient
   have full : ∀ argument : ambient.obj initialPoint,
-      relation.predicate.holds ⟨initialPoint, (wideInitialParameter, argument)⟩ := by
+      relation.predicate.holds { obj := initialPoint, val := (wideInitialParameter, argument) } := by
     intro argument
-    change (CoveredFuturePowerClassifier.forget wideParameters ambient relation).holds ⟨initialPoint, (wideInitialParameter, argument)⟩
+    change (CoveredFuturePowerClassifier.forget wideParameters ambient relation).holds { obj := initialPoint, val := (wideInitialParameter, argument) }
     rw [same]
     trivial
   obtain ⟨Carrier, value, covers⟩ :=
@@ -264,7 +279,7 @@ def ambientDiagonal : CoveredRelation ambient ambient :=
   classifiedRelation ambient ambient (CoveredFuturePowerFunctor.unitHom ambient)
 
 theorem ambient_diagonal_truth (point : actualContext.base.Elements) (first second : HSet.{0}) :
-    ambientDiagonal.predicate.holds ⟨point, (first, second)⟩ ↔ first = second :=
+    ambientDiagonal.predicate.holds { obj := point, val := (first, second) } ↔ first = second :=
   CoveredFuturePowerFunctor.singleton_current ambient point first second
 
 theorem ambient_membership_classifier :
@@ -301,3 +316,5 @@ theorem actual_argument_material_variation :
   actual_domain_varies
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.CoveredFuturePowerClassifierControls
+
+end

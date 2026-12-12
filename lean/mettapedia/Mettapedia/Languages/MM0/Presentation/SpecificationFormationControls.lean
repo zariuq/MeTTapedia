@@ -1,4 +1,30 @@
-import Mettapedia.Languages.MM0.Presentation.SpecificationFormation
+module
+
+public import Mettapedia.Languages.MM0.Presentation.SpecificationFormation
+
+public meta import Mettapedia.Languages.MM0.Presentation.SpecificationFormation
+import all Mettapedia.Languages.MM0.Presentation.SpecificationFormation
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-! # Specification-bound behavior and supplied-witness separation -/
 
@@ -15,14 +41,14 @@ open Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 private instance : DecidableEq Theory := fun left right =>
   decidable_of_iff (encodeTheory left = encodeTheory right) encodeTheory_injective.eq_iff
 
-private def proposition : SortInfo := { provable := true }
-private def constant : TermDecl := ⟨[], 0, ∅⟩
-private def statement : TheoremDecl := ⟨[], [], .term 0⟩
-private def theory : Theory :=
+def proposition : SortInfo := { provable := true }
+def constant : TermDecl := ⟨[], 0, ∅⟩
+def statement : TheoremDecl := ⟨[], [], .term 0⟩
+def theory : Theory :=
   { sorts := [(0, proposition)], terms := [(0, constant)], theorems := [(0, statement)] }
-private def specification : List SpecificationEntry :=
+def specification : List SpecificationEntry :=
   [.sort 0 proposition, .term 0 constant, .axiomDecl 0 statement]
-private def declarations : List ProofDeclaration :=
+def declarations : List ProofDeclaration :=
   [⟨.sort 0 proposition, false⟩, ⟨.term 0 constant, false⟩, ⟨.axiomDecl 0 statement, false⟩]
 private def proof : ProofWitness := .theoremApp 0 [] []
 
@@ -76,3 +102,5 @@ theorem missing_specification_axiom_removes_verified_authority :
   cases same
 
 end Mettapedia.Languages.MM0.Presentation.SpecificationFormation.Controls
+
+end

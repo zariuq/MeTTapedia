@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CalculusAsLanguage
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTAmbient
-import Mettapedia.GSLT.LanguageDef.GSLTILSemanticPredicateInstitution
+module
+
+public import Mettapedia.GSLT.LanguageDef.CalculusAsLanguage
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTAmbient
+public import Mettapedia.GSLT.LanguageDef.GSLTILSemanticPredicateInstitution
 
 /-!
 # Proof-search sentences in the GSLT-IL semantic institution
@@ -16,6 +18,9 @@ occurrences, or its cost.  A concrete two-route calculus proves this loss
 rather than relying only on the fact that semantic consequence is
 proposition-valued.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

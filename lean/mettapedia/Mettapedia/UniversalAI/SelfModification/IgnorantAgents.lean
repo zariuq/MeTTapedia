@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAI.SelfModification.ValueFunctions
+module
+
+public import Mettapedia.UniversalAI.SelfModification.ValueFunctions
 
 /-!
 # World-action observations of fixed-policy evaluation
@@ -8,6 +10,8 @@ evaluator. Agreement of the fixed policies' world actions also preserves all
 finite Q/V values. This is a statement about a prediction model, not a claim
 that actual self-modification leaves the executed agent unchanged.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.SelfModification
 

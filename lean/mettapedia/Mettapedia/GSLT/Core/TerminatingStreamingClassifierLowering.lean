@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.ClassifierLowering
+module
+
+public import Mettapedia.GSLT.Core.ClassifierLowering
 
 /-!
 # Terminating streaming classifier lowerings
@@ -17,6 +19,9 @@ The construction is deliberately a small extension of the existing
 path-valued `OperationalRealization` and closure OSLF interfaces.  It is not a
 second transformation category.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.Conversion
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.TypedReduction
+module
+
+public import Mettapedia.TypeTheory.Calculi.SingleBaseSTLC.Conversion
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.TypedReduction
 
 /-!
 # The simple fragment uses the dependent calculus's typed judgment
@@ -15,6 +17,8 @@ This theorem does not reflect arbitrary dependent inhabitants into simple
 syntax. It preserves source beta conversion; the target also has eta, so it
 does not assert reflection into a beta-only source equality.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

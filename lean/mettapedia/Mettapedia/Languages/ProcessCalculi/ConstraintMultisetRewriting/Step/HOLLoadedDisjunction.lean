@@ -1,12 +1,23 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLBodySyntax
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedReadback
+module
 
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLBodySyntax
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLBodySyntax
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedReadback
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedReadback
+import all Mathlib.Data.Multiset.Defs
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLLoadedBooleans
+import all Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLModelsBody
+import all Mettapedia.Languages.HOLLight.ExactReadbackCache
+import all Mettapedia.Logic.HOL.Syntax.NamedElaboration
 /-! # Disjunction in the actual received Boolean definition history
 
 The loaded connective has its impredicative defining body. Exact readback
 and the already established universal/implication meanings identify its
 denotation, without adding a Boolean interpretation assumption.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

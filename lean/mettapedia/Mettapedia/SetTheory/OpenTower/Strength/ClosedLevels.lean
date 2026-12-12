@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.OpenTower.InternalTower
+module
+
+public import Mettapedia.SetTheory.OpenTower.InternalTower
 
 /-!
 # Closed sets are levels of the von Neumann hierarchy
@@ -26,6 +28,8 @@ sets reaches every set (`ordinalStage_cofinal`).
   proposition (`em_of_closedRel_trichotomy`). That statement is free of the host's choice; the
   ones about `Closed` are not, because `Closed` itself mentions the replacement operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

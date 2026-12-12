@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Erasure
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.Erasure
 
 /-!
 # The annotated declarative judgment
@@ -34,6 +36,8 @@ arguments of a redex that inversion recovers from the typing of the redex. By
 default a step requires no premises (`ChurchRules.PremiseFree`), and its rule is
 then `CDerivable.rootFree`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

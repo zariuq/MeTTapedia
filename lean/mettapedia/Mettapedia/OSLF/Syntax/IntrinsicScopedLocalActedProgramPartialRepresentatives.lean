@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramBinderSubstitution
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramBinderSubstitution
 
 /-!
 # Independent representatives of partially filled program bodies
@@ -7,6 +9,9 @@ The existing quotient projection preserves retained-binder substitution.
 Consequently the raw representative of a partially filled body is obtained
 by the established capture-avoiding substitution, with local binders kept.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

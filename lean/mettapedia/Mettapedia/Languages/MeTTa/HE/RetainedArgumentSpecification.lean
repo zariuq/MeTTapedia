@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.ArgumentResultCorrectness
-import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
+module
+
+public import Mettapedia.Languages.MeTTa.HE.ArgumentResultCorrectness
+public import Mettapedia.Languages.MeTTa.HE.Spec.Type.Conformance
 
 /-!
 # Constructed sequential histories for the independent HE evaluator
@@ -15,6 +17,9 @@ These laws connect the semantic argument/return boundary. Native substitution,
 binding merge, domain refinement and callback execution are separate services;
 no theorem here identifies those services with CeTTa's implementation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecution
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseOrder
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecution
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseOrder
 
 /-!
 # Independent meaning of suspended premise continuations
@@ -9,6 +11,9 @@ Remaining premise and quantified branches use the independent relational
 judgments. Their declaration-order condition is stated explicitly; it is
 separate from the executable scheduling policy.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

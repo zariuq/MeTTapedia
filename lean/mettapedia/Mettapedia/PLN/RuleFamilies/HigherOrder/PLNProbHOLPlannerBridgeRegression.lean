@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProbHOLPlannerBridge
+module
+
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNProbHOLPlannerBridge
 
 /-!
 # ProbHOL Planner Bridge Regression
@@ -15,6 +17,9 @@ The point of this file is to keep the layering honest:
 - `PLNProbHOLPlannerBridge.lean` packages the planner-facing consumption path,
 - this file records positive and negative examples for that public bridge.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder
 

@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Equivalence
-import Mathlib.Data.List.Basic
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.Equivalence
+public import Mathlib.Data.List.Basic
 
 /-!
 # Finite separation fixtures for credit transport
@@ -10,19 +12,21 @@ non-vacuous: states move, trajectories differ, stochastic supports differ, and
 resource coordinates disagree.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 
 namespace Counterexamples
 
-private def siteLocalAudit : LocalityAudit Unit where
+def siteLocalAudit : LocalityAudit Unit where
   scope := .strictlySiteLocal
   dependsOn := fun _ _ => False
 
-private def noOracle : OracleAudit where
+def noOracle : OracleAudit where
   accesses := []
 
 /-- A reusable scalar machine with a fixed zero objective. -/
-private def natSystem (initial : Nat) (next : Nat → Nat) :
+def natSystem (initial : Nat) (next : Nat → Nat) :
     CreditTransportSystem Unit Unit Nat Unit Nat Nat where
   objective := fun _ _ => 0
   initialState := fun _ _ => initial

@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Source.Syntax
-import Mettapedia.OSLF.NativeTypes.Generation.StructuralCodes
-import Mettapedia.OSLF.NativeTypes.Generation.EquationAdmission
+module
+
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Source.Syntax
+public import Mettapedia.OSLF.NativeTypes.Generation.StructuralCodes
+public import Mettapedia.OSLF.NativeTypes.Generation.EquationAdmission
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

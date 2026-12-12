@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.PremiseAwareOccurrence
+module
+
+public import Mettapedia.OSLF.Framework.PremiseAwareOccurrence
 
 /-!
 # Exact indexed selection for premise-aware engine occurrences
@@ -10,6 +12,9 @@ Together they characterize operational admission without forgetting rule or
 alternative positions. No equation-modulo or cross-presentation claim is
 made by this local theorem.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

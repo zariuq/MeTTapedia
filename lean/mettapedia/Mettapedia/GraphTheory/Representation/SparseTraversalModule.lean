@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.SparseLinearMap
-import Mettapedia.GraphTheory.Representation.EdgeListToMatrixModule
+module
+
+public import Mettapedia.Algebra.SparseLinearMap
+public import Mettapedia.GraphTheory.Representation.EdgeListToMatrixModule
 
 /-!
 # An authored module for weighted sparse traversal
@@ -13,6 +15,9 @@ on every canonical state, including terminal states.
 The established canonical text/UTF-8 codec carries the complete module.
 This adds no alternative parser or external byte-format claim.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

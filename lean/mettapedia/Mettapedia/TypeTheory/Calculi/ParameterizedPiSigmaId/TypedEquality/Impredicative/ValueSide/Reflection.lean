@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.InterpPER
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Impredicative.ValueSide.InterpPER
 
 /-!
 # The daimon in every type, realizers of related values, shapes of universes
@@ -42,6 +44,8 @@ clause of dependent function types never relates the two types: every shape
 relating them makes both hereditarily total, and between hereditarily total
 types the transport compares no domains (`shape_separates_universes`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

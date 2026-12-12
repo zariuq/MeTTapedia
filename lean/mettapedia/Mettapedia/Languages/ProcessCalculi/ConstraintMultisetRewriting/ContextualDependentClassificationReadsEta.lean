@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthPrepared
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSolverPremises
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentEtaDepthPrepared
 
 /-!
 # The classification half of coverage: distinct rigid heads at any abstraction depths
@@ -25,6 +27,9 @@ clash of the η-long sides (`tower_etaReads_of_openedClash`) and every pair of d
 (`tower_etaReads_of_skeletons`). This covers `λ g. g ≐ λ g x. x`, `λ g x. x ≐ λ g. g` and `λ g h. g ≐ λ g h x. h x`;
 at a flexible base (`ContextualDependentEtaDepth.Controls.flexibleStore`) the clash reader does not apply.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

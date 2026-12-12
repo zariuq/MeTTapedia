@@ -1,4 +1,10 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Evaluation
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Evaluation
+import all Init.Prelude
+import all Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.Evaluation
+
+@[expose] public section
 
 /-!
 # Identity transport through the declared substitution
@@ -190,7 +196,7 @@ theorem linkedTransport_typed :
 /-- Linking the hosted transport replaces the assumption by its realization. -/
 theorem hostedTransport_linked :
     ConstantExpansion.expand linking hostedTransport = linkedTransport :=
-  rfl
+  by rfl
 
 /-! ## Identity evidence at an open index -/
 
@@ -283,7 +289,7 @@ def closedIdentity (count : Nat) : Tower.Tm 0 :=
 
 theorem closedIdentity_instance (count : Nat) :
     inst0 (numeral count) linkedIdentity = closedIdentity count :=
-  rfl
+  by rfl
 
 /-- The transport at an open index and open evidence, unfolded to identity
 elimination: `id:eliminate num (add zero k) (λ y p. Holds (P y)) (refl (add zero k)) k e`,
@@ -463,3 +469,5 @@ theorem holdsEq_not_identity_draft :
 #print axioms holdsEq_not_identity_draft
 
 end Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.CertifiedTransformProgram.IdentityEquality.HostedTransport
+
+end

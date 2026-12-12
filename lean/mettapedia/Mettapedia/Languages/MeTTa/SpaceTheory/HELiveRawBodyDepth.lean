@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawMixedReturns
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawSharedEvalFrames
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawMixedReturns
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawSharedEvalFrames
+
+@[expose] public section
 
 /-!
 # Depth at an authored HE instruction
@@ -136,3 +140,5 @@ theorem blocked_body_step_iff {env : Environment Context World} {policy : Policy
 #print axioms blocked_body_step_iff
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRawBodies
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Timing.ClockModels
-import Mettapedia.GSLT.Coordination.FencedLeases
+module
+
+public import Mettapedia.GSLT.Timing.ClockModels
+public import Mettapedia.GSLT.Coordination.FencedLeases
 
 /-!
 # Leases in real time: safety needs no clock, liveness needs eventual synchrony
@@ -66,6 +68,8 @@ So leases put timing only where it is harmless: safety holds in every model, and
 exactly when timing eventually behaves. This is the principle of Dwork, Lynch and Stockmeyer, and
 the reverse of the winner rule (`WinnerRuleClocks`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

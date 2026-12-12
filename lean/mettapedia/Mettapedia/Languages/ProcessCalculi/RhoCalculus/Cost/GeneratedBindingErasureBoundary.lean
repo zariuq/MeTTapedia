@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.GeneratedCollectionEquationModel
-import Mettapedia.GSLT.LanguageDef.BindingSignatureValuation
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.GeneratedCollectionEquationModel
+public import Mettapedia.GSLT.LanguageDef.BindingSignatureValuation
 
 /-!
 # Intrinsic type information omitted by generated raw erasure
@@ -15,6 +17,9 @@ A semantic readout may respect the erasure without reconstructing all this
 intrinsic type data. Such a readout needs semantic compatibility, rather than
 an injectivity claim about the entire erased syntax.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,13 @@
-import Mettapedia.Languages.Maude.ConditionalMaxBoolPrelude
+module
+
+public import Mettapedia.Languages.Maude.ConditionalMaxBoolPrelude
 
 /-! The associativity and commutativity declared by BOOL-OPS preserve its
 interpretation. These laws hold for the partial interpretation as well;
 ill-sorted arguments do not manufacture a Boolean value. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

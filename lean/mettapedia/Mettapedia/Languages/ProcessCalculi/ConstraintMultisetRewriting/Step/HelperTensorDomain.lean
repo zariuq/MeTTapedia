@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorRuns
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperRunResources
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperTensorRuns
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HelperRunResources
 
 /-!
 # Symmetric definedness of the contextual-helper tensor
@@ -10,6 +12,8 @@ resources, and disjoint output identities. The initial resource stores may
 overlap. This profile therefore permits either selected order without making
 one of them an ambient evaluation policy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

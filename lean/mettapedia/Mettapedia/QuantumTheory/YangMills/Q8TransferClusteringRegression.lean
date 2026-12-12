@@ -1,4 +1,6 @@
-import Mettapedia.QuantumTheory.YangMills.Q8TransferClustering
+module
+
+public import Mettapedia.QuantumTheory.YangMills.Q8TransferClustering
 
 /-!
 # `Q₈` transfer clustering regression checks
@@ -11,6 +13,8 @@ inputs of the Kirk continuum gate are discharged (the OS reconstruction
 machine remains the open input).  Axiom audits are guarded so any future
 `sorry` or extra axiom fails the build.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

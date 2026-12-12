@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedQuantifiedHomEquivalence
-import Mathlib.CategoryTheory.Adjunction.Basic
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedQuantifiedHomEquivalence
+public import Mathlib.CategoryTheory.Adjunction.Basic
 
 /-!
 # The actual quantified-completion free-forgetful adjunction
@@ -11,6 +13,9 @@ counit and triangle equations on the compatible weak-map classes. It adds
 quantifiers along every generated arrow while retaining the original
 conjunctive proposition structure and raw object presentations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

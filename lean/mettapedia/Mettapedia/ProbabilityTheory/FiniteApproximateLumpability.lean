@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.FiniteLumpability
-import Mettapedia.Cybernetics.ApproximateAdequacy.SquareIteration
-import Mettapedia.Cybernetics.ApproximateAdequacy.Coupling
+module
+
+public import Mettapedia.ProbabilityTheory.FiniteLumpability
+public import Mettapedia.Cybernetics.ApproximateAdequacy.SquareIteration
+public import Mettapedia.Cybernetics.ApproximateAdequacy.Coupling
 
 /-!
 # Approximate observation squares for finite stochastic kernels
@@ -14,6 +16,9 @@ iteration laws therefore apply without an independence assumption.
 The bound concerns predicted distributions and bounded observers. It neither
 identifies supports nor turns an approximate square into an exact quotient.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

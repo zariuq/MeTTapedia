@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.RedexPosition
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
+module
+
+public import Mettapedia.OSLF.Framework.RedexPosition
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
 
 /-!
 # The admissible context class for rho, and why it excludes holes under a quote
@@ -20,6 +22,9 @@ produces a communication redex and the other does not.  No appeal to a
 bisimulation is needed to see the failure: the two fillings are separated by a
 rule match, which no behavioural equivalence on inert processes can predict.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

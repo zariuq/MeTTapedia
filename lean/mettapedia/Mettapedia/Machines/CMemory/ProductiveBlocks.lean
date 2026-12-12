@@ -1,5 +1,7 @@
-import Mettapedia.Machines.CMemory.ExecutableStorage
-import Mettapedia.GSLT.Distinction.ProductiveBlocks
+module
+
+public import Mettapedia.Machines.CMemory.ExecutableStorage
+public import Mettapedia.GSLT.Distinction.ProductiveBlocks
 
 /-!
 # Scalar-cell primitive execution through a prefix/residual interface
@@ -15,6 +17,8 @@ machine. Its source meaning is the independently defined resource-action
 semantics of `CMemory.CProg`. Source C expressions, calls and loops require
 their own language transitions and representation contracts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

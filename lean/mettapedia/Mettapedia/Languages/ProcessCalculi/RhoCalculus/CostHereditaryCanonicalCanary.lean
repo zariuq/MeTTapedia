@@ -1,9 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.CostSemanticAtom
-import Mettapedia.GSLT.LanguageDef.CostSemanticAtomAlignment
-import Mettapedia.GSLT.LanguageDef.CostGeneratorHereditaryAlignment
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostGeneratorInvariantCounterexample
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryGeneratorClassification
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostSemanticAtom
+public import Mettapedia.GSLT.LanguageDef.CostSemanticAtomAlignment
+public import Mettapedia.GSLT.LanguageDef.CostGeneratorHereditaryAlignment
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostGeneratorInvariantCounterexample
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonical
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryGeneratorClassification
+import all Init.Data.List.Sort.Basic
 
 /-!
 # Semantic-atom repair canary for the rho Cost ordering obstruction
@@ -20,6 +23,9 @@ This file evaluates that same pair through a small semantic-atom frame:
 This is a focused regression canary for the repaired factorization.  It is not
 yet the general atom-environment construction or the global generator theorem.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostHereditaryCanonicalCanary
 

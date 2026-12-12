@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Whiskering
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTAuthorityFunctor
-import Mettapedia.GSLT.LanguageDef.DerivabilitySemanticQualification
+module
+
+public import Mathlib.CategoryTheory.Whiskering
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTAuthorityFunctor
+public import Mettapedia.GSLT.LanguageDef.DerivabilitySemanticQualification
 
 /-!
 # Factoring generated authority through derivability and semantic qualification
@@ -21,6 +23,9 @@ semantically complete.  Thus exact checking, functorial transport, sound
 semantic qualification, and semantic completeness remain four distinct
 claims.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

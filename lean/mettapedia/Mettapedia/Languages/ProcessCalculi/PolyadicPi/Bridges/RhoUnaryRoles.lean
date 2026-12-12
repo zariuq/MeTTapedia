@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryImage
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.RhoUnaryImage
 
 /-!
 # Actual channel matching respects the unary compiler's namespaces
@@ -9,6 +11,9 @@ names. The concrete canonical rho comparator identifies two rendered ports
 exactly when their roles and values agree. This is a namespace separation
 theorem about actual core names, not a scheduling rule.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

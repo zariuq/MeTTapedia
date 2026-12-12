@@ -1,6 +1,8 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Real.Basic
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Real.Basic
 
 /-!
 # Causal cells: the dependent confusion-free race identity
@@ -38,6 +40,8 @@ over its cell's total. Normalization inside cells is exact on histories whenever
 cell persists until it fires, cells enabled by joins included. The independent case is R103's
 `CausalHistories.sum_shuffles` (`CausalCellsShuffles`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

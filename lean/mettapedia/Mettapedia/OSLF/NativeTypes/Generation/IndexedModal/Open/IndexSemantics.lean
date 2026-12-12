@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.Realization
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.IndexSyntax
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSoundness
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Classifier.Realization
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.IndexSyntax
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSoundness
 
 /-!
 # Actual dependent index bundles in the shared native interpreter
@@ -10,6 +12,9 @@ separate dependent components. The semantic construction uses native Sigma
 and the independently built membership family; the parser comparison uses
 the original generated index syntax and first-projection evaluator.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -79,7 +84,7 @@ theorem readClassifier_kinded {P : Wᵒᵖ ⥤ Type u} (carrier : D.Carrier) (ki
   ((closedReadSection (certifiedMeaning operational carrier kind)
     (certifiedRead operational carrier kind) value).app world parameter).property
 
-private def interpretedTerm {n : Nat} {raw : ContextExpr (symbols D) n}
+def interpretedTerm {n : Nat} {raw : ContextExpr (symbols D) n}
     {expression : TermExpr (symbols D) n} {type : TypeExpr (symbols D) n}
     (derivation : Derivation (Theory vertex) (.term raw expression type))
     (scope : Scope W n) (A : NativeType scope.1)
@@ -89,7 +94,7 @@ private def interpretedTerm {n : Nat} {raw : ContextExpr (symbols D) n}
     (derivation.native_sound (model operational algebra vertex)
       (Classifier.Realization.realization operational algebra vertex)) scope A contextRead typeRead)
 
-private theorem interpretedTerm_read {n : Nat} {raw : ContextExpr (symbols D) n}
+theorem interpretedTerm_read {n : Nat} {raw : ContextExpr (symbols D) n}
     {expression : TermExpr (symbols D) n} {type : TypeExpr (symbols D) n}
     (derivation : Derivation (Theory vertex) (.term raw expression type))
     (scope : Scope W n) (A : NativeType scope.1)

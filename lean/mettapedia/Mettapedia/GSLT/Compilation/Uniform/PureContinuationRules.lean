@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.Uniform.StateRulesOnTheStep
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.StateRulesOnTheStep
 
 /-!
 # Read-only scheduling and continuation consumption on Transform
@@ -9,6 +11,9 @@ the nearest frame and the returned data. All three rules retain the
 world, context, outer continuation, and publication history structurally.
 A world operation uses the same forms but supplies a new world explicitly.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -95,18 +100,18 @@ def Input.arguments (input : Input) (a : Ambient) : List Expr :=
 def outcome (a : Ambient) (tag tail : Expr) (front : List Expr) : Expr :=
   .app tag ([a.world, a.scope, front.foldr Expr.app a.stack, a.parents, a.history].foldr Expr.app tail)
 
-private def vars (xs : List Nat) : List Tm := xs.map .var
+def vars (xs : List Nat) : List Tm := xs.map .var
 
-private def input (mode : Mode) : Tm :=
+def input (mode : Mode) : Tm :=
   pattern mode.tag [.var 0, .var 1, (match mode with
     | .work _ | .schedule _ => .var 2
     | .consume => appTerm (.var 10) (.var 2)), .var 3, .var 4, .var 5]
 
-private def output (width : Width) (worldSlot : Nat := 0) : Tm :=
+def output (width : Width) (worldSlot : Nat := 0) : Tm :=
   appTerm (.var 6)
     (([.var worldSlot, .var 1, (vars width.slots).foldr appTerm (.var 2), .var 3, .var 4] : List Tm).foldr appTerm (.var 7))
 
-private def ask (mode : Mode) (port : Nat) (width : Width) (worldSlots : List Nat := []) : Condition Nat Tm :=
+def ask (mode : Mode) (port : Nat) (width : Width) (worldSlots : List Nat := []) : Condition Nat Tm :=
   { name := port,
     arguments := vars (match mode with | .work _ => [0, 1, 5] | .schedule _ => [5] | .consume => [10, 5]),
     value := (vars (worldSlots ++ 6 :: 7 :: width.slots)).foldr appTerm (symTerm 0) }

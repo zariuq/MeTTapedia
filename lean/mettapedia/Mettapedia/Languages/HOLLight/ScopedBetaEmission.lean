@@ -1,5 +1,7 @@
-import Mettapedia.Languages.HOLLight.QuantifierEmission
-import Mettapedia.Languages.HOLLight.ScopedNamedTemplates
+module
+
+public import Mettapedia.Languages.HOLLight.QuantifierEmission
+public import Mettapedia.Languages.HOLLight.ScopedNamedTemplates
 
 /-!
 # Original BETA fields for changing authored bodies
@@ -9,6 +11,9 @@ fields from independently encoded earlier raw and named operands, the current
 operand, and its origin. The compiled plan does not receive a precomputed
 changing body, beta source, intermediate theorem, or conclusion.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Languages.HOLLight.ScopedBetaEmission

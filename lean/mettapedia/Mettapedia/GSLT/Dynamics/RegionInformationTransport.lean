@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.RegionInformationCoding
+module
+
+public import Mettapedia.GSLT.Dynamics.RegionInformationCoding
 
 /-!
 # Composing observer-sufficient information interfaces
@@ -13,6 +15,9 @@ its operation transport, not another semantics or interpreter. Actual input
 arrival, revision changes and resource publication require their own source
 operations and stability evidence.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

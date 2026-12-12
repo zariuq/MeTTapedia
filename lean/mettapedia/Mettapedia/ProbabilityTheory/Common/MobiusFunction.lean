@@ -1,5 +1,7 @@
-import Mettapedia.Order.FiniteIncidence
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Order.FiniteIncidence
+public import Mathlib.Tactic
 
 /-!
 # Finite Möbius coefficients and inversion
@@ -10,6 +12,8 @@ integer zeta and Möbius transforms specialize the common finite transform.
 The final Catalan coefficient sequence is a formula, not a proof identifying
 it with the Möbius function of a separately constructed noncrossing lattice.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Common
 open Finset

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.InferenceProjectionInvariants
+module
+
+public import Mettapedia.Languages.Metamath.InferenceProjectionInvariants
 
 /-!
 # Generated active-hypothesis leaves
@@ -14,6 +16,9 @@ is an active-hypothesis rule or an assertion rule.  Reflecting arbitrary
 `Proves` derivations therefore remains a separate source-rule-classification
 obligation; no such reflection is assumed here.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Metamath.InferenceHypothesisStepAgreement
 

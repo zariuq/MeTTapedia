@@ -1,6 +1,10 @@
-import Mettapedia.Languages.GuardedAtomRule.Evidence
-import Mettapedia.Languages.GuardedAtomRule.CheckingMachine
-import Mettapedia.Languages.GuardedAtomRule.Services
+module
+
+public import Mettapedia.Languages.GuardedAtomRule.Evidence
+public import Mettapedia.Languages.GuardedAtomRule.CheckingMachine
+public import Mettapedia.Languages.GuardedAtomRule.Services
+
+@[expose] public section
 
 /-!
 # Guarded atom-rule calculus
@@ -8,3 +12,5 @@ import Mettapedia.Languages.GuardedAtomRule.Services
 The independent calculus and source services check declared rule applications
 over Atom syntax. Evaluation in a MeTTa dialect is a separate judgment.
 -/
+
+end

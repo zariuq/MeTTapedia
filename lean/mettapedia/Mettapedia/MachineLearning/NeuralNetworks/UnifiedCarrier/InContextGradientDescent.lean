@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.FastWeightMemory
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier.FastWeightMemory
 
 /-!
 # In-context linear attention as a gradient update
@@ -24,6 +26,9 @@ nonzero.  No claim about softmax attention, learned weight discovery,
 multi-layer approximation, or empirical in-context performance follows from
 these identities.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.UnifiedCarrier
 

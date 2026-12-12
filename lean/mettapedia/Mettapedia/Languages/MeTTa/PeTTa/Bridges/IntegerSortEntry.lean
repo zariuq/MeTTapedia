@@ -1,6 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.IntegerSortSource
-import Batteries.Tactic.OpenPrivate
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.AccountedFoldEntry
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.IntegerSortSource
+public import Batteries.Tactic.OpenPrivate
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.AccountedFoldEntry
+import all Mettapedia.Languages.MeTTa.PeTTa.Eval
 
 /-!
 # Paid operand capture for integer-sort specialization
@@ -11,6 +14,9 @@ continues at the ordinary primitive receiver, not at the original expression.
 I/O, faults, multiple answers and pauses retain the exact operand endpoint.
 The envelope keeps the original request as runtime data for resumption.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

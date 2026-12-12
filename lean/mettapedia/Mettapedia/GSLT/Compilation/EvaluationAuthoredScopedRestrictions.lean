@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedControls
-import Mettapedia.GSLT.Compilation.EvaluationCaptureCutIndices
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedControls
+public import Mettapedia.GSLT.Compilation.EvaluationCaptureCutIndices
+public meta import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedControls
 
 /-! # The subject chooses whether a restrictive declared capture can fire
 
@@ -7,14 +10,17 @@ The same stored rule is submitted to the public scoped evaluator with
 zero or one declared local dependency. A retained binder may be used
 twice. An omitted binder may not be used, even once.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule.Restrictions
 open Mettapedia.OSLF.MeTTaIL
 open Syntax
 open LanguageDef.ModuleSource
 open DeclaredRewriteRuleControls (body)
-open private program from Mettapedia.GSLT.Compilation.EvaluationScopedSourceControls
-open private language from Mettapedia.GSLT.Compilation.EvaluationCompoundUse
+open Mettapedia.GSLT.Compilation.EvaluationScopedSource.Controls (program)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.CompoundUse (language)
 
 private def restricted (kept supplied : List Pattern) : Module :=
   program language (fun r => {r with bindings := r.bindings.map fun d =>

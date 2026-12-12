@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
-import Mettapedia.Logic.HostingStyles.AtomsReduce.Language
+module
+
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationBatch
+public import Mettapedia.Logic.HostingStyles.AtomsReduce.Language
 
 /-!
 # The ambient space: one presentation, and a family of evaluators indexed by a space
@@ -38,6 +40,9 @@ Every member respects the static equivalence (`ambient_respectsStatics`), so
 each member is a presented candidate (`ambientMember`).  At a space that
 stores no atom a member answers nothing (`ambientEvaluator_of_stores_nothing`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

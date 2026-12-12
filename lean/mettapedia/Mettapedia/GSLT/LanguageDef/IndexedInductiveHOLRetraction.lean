@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLFacts
-import Mettapedia.Logic.HOL.GuardedRetraction
-import Mettapedia.Logic.HOL.Semantics.ModelPropertySoundness
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveHOLFacts
+public import Mettapedia.Logic.HOL.GuardedRetraction
+public import Mettapedia.Logic.HOL.Semantics.ModelPropertySoundness
 
 /-!
 # Guarded constructor retractions for admitted indexed families
@@ -15,6 +17,9 @@ This constructs the semantic premise of the guarded retraction inference.
 A native proof of each datatype's definition/retraction law remains a separate
 obligation; validity in this model is not a native checker receipt.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.IndexedInductive.HOLFacts.Retraction

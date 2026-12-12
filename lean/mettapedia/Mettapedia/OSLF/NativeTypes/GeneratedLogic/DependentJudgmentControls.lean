@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DependentJudgments
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.JudgmentControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DependentJudgments
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.JudgmentControls
 
 /-!
 # Controls: dependent and parametric types on the coins
@@ -25,6 +27,9 @@ for dependent judgments (`askDep`) over the complete fibre of sides:
   `X` (`heads_box_parametric`), and in particular `□(is T)` (`heads_box_tails`); `◇X` does not at `Toss`
   (`toss_diamond_not_parametric`), and `◇X ∨ ◇(is H)` does (`toss_either_parametric`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

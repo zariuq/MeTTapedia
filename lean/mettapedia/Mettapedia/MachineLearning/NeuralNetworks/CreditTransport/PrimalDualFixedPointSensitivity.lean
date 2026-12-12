@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FixedPointSensitivity
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.FixedPointSensitivity
 
 /-!
 # Fixed-point sensitivity of an actual scalar primal-dual cycle
@@ -9,6 +11,8 @@ chosen positive-leak mode is globally contractive in the product sup norm.
 Its target-dependent equilibrium is nonzero and moves with the supervised
 target, so the resulting parameter-sensitivity theorem is substantive.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

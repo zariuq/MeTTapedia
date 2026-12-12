@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAI.UniversalPrediction.BitGeneratorSemimeasure
+module
+
+public import Mettapedia.UniversalAI.UniversalPrediction.BitGeneratorSemimeasure
 
 /-!
 # Executable finite prediction over probabilistic generators
@@ -10,6 +12,8 @@ terms are computed as rationals. A zero denominator at this cutoff leaves
 the readout unresolved. The lower approximations are to masses, not to
 the normalized posterior ratios.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

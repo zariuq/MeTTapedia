@@ -1,6 +1,8 @@
-import Mettapedia.KR.ConceptOntology.ConstructionBase
-import Mettapedia.ProbabilityTheory.Exchangeability.DeFinettiProjectiveCredalBridge
-import Mettapedia.Logic.StoneGunkDuality
+module
+
+public import Mettapedia.KR.ConceptOntology.ConstructionBase
+public import Mettapedia.ProbabilityTheory.Exchangeability.DeFinettiProjectiveCredalBridge
+public import Mettapedia.Logic.StoneGunkDuality
 
 /-!
 # Construction-Base Predictive Bridge
@@ -16,6 +18,9 @@ already-proved situations:
 * `...OpenWorld` = some relevant finite-prefix predictive interval has positive
   width.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.KR.ConceptOntology
 

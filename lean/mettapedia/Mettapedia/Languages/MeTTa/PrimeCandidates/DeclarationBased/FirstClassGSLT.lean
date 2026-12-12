@@ -1,13 +1,27 @@
-import Mettapedia.GSLT.LanguageDef.ScopedBindingCaptureSupport
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredTypeExpressions
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.RelationalEvidence
-import Mettapedia.GSLT.LanguageDef.RelationPresentationRoutes
-import Mettapedia.GSLT.LanguageDef.GSLTILNativeKernel
-import Mettapedia.GSLT.LanguageDef.SemanticService
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.PatternBindingSignature
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationCheckedTelescopePrograms
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSignaturePreservation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
+module
+
+public import Mettapedia.GSLT.LanguageDef.ScopedBindingCaptureSupport
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredTypeExpressions
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.RelationalEvidence
+public import Mettapedia.GSLT.LanguageDef.RelationPresentationRoutes
+public import Mettapedia.GSLT.LanguageDef.GSLTILNativeKernel
+public import Mettapedia.GSLT.LanguageDef.SemanticService
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.PatternBindingSignature
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationCheckedTelescopePrograms
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSignaturePreservation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
+-- Kernel decide reduction needs Lean.Name.beq body from Init.Prelude.
+import all Init.Prelude
+public meta import Mettapedia.GSLT.LanguageDef.ScopedBindingCaptureSupport
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.AuthoredTypeExpressions
+public meta import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.RelationalEvidence
+public meta import Mettapedia.GSLT.LanguageDef.RelationPresentationRoutes
+public meta import Mettapedia.GSLT.LanguageDef.GSLTILNativeKernel
+public meta import Mettapedia.GSLT.LanguageDef.SemanticService
+public meta import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.PatternBindingSignature
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationCheckedTelescopePrograms
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSignaturePreservation
+public meta import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
 
 /-!
 # First-class GSLT presentations and typed routes in cumulative-tower candidate
@@ -23,6 +37,8 @@ authored routes.  The association is data, not an unstated adequacy theorem:
 semantic agreement between a presentation's dynamics and a route program must
 be supplied by a separate checked bridge.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.StagedScopedReflective
 
@@ -1800,87 +1816,109 @@ open AuthoredTypeExpressions
 open Mettapedia.OSLF.NativeTypes.Generation.BindingSemanticAdmission
 open Mettapedia.GSLT.LanguageDef.BindingSyntax.SourceMetadata
 
-private def baseLanguage : LanguageDef where
+protected def baseLanguage : LanguageDef where
   name := "full-rule-interface"
   types := [⟨"A", .ast⟩, ⟨"B", .ast⟩]
   terms := []
   equations := []
   rewrites := []
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.Controls (baseLanguage)
 
-private def a : TypeExpr := .base "A"
-private def b : TypeExpr := .base "B"
-private def bagFunctions : TypeExpr := .collection .hashBag (.arrow a b)
-private def sequenceSets : TypeExpr := .multiBinder (.collection .hashSet a)
-private def arrowVector : TypeExpr := .arrow (.multiBinder b) (.collection .vec a)
-private def rule : RewriteRule where
+protected def a : TypeExpr := .base "A"
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.Controls (a)
+protected def b : TypeExpr := .base "B"
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.Controls (b)
+protected def bagFunctions : TypeExpr := .collection .hashBag (.arrow a b)
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.Controls (bagFunctions)
+protected def sequenceSets : TypeExpr := .multiBinder (.collection .hashSet a)
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.Controls (sequenceSets)
+protected def arrowVector : TypeExpr := .arrow (.multiBinder b) (.collection .vec a)
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.Controls (arrowVector)
+protected def rule : RewriteRule where
   name := "retained-full-context"
   typeContext := [("x", bagFunctions), ("sequence", sequenceSets), ("consumer", arrowVector), ("unused", bagFunctions)]
   premises := []
   left := .lambda none (.lambda none (.fvar "x"))
   right := .lambda none (.lambda none (.fvar "x"))
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.Controls (rule)
 
-private def spec : RuleBindingSpec where
+protected def spec : RuleBindingSpec where
   dependencies := [("x", [a,a]), ("sequence", [.arrow a b]), ("consumer", []), ("unused", [a,a])]
   occurrences := [⟨"x", .left, [0,0], [.bvar 1,.bvar 0]⟩, ⟨"x", .right, [0,0], [.bvar 1,.bvar 0]⟩]
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.Controls (spec)
 
-private def language : LanguageDef := {baseLanguage with rewrites := [{rule with bindings := some spec}]}
-private def metadata : Metadata language rule spec := (metadata? language rule spec).get (by decide +kernel)
-private def A : DeclaredSort language := ⟨a, .base ⟨0, by decide⟩⟩
-private def B : DeclaredSort language := ⟨b, .base ⟨1, by decide⟩⟩
-private def X : DeclaredSort language := DeclaredSort.collection .hashBag (DeclaredSort.arrow A B)
-private def index : Fin metadata.entries.length := ⟨0, by decide +kernel⟩
-private abbrev S := sourceSignature language
-private def call : Term (withMetas S metadata.entries) [A,A] X :=
-  .op (.inr (@MetaOp.mk S metadata.entries index)) (by
-    change Args (withMetas S metadata.entries) [([], A), ([], A)] [A,A]
+protected def language : LanguageDef := {baseLanguage with rewrites := [{rule with bindings := some spec}]}
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.Controls (language)
+protected def metadata : Metadata Controls.language rule spec := (metadata? Controls.language rule spec).get (by decide +kernel)
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.Controls (metadata)
+protected def A : DeclaredSort Controls.language := ⟨a, .base ⟨0, by decide⟩⟩
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.Controls (A)
+protected def B : DeclaredSort Controls.language := ⟨b, .base ⟨1, by decide⟩⟩
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.Controls (B)
+protected def X : DeclaredSort Controls.language := DeclaredSort.collection .hashBag (DeclaredSort.arrow Controls.A B)
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.Controls (X)
+protected def index : Fin metadata.entries.length := ⟨0, by decide +kernel⟩
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.Controls (index)
+protected abbrev S := sourceSignature Controls.language
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.Controls (S)
+protected def call : Term (withMetas Controls.S metadata.entries) [Controls.A,Controls.A] X :=
+  .op (.inr (@MetaOp.mk Controls.S metadata.entries index)) (by
+    change Args (withMetas Controls.S metadata.entries) [([], Controls.A), ([], Controls.A)] [Controls.A,Controls.A]
     exact .cons (.var (.succ .zero)) (.cons (.var .zero) .nil))
-private def swapped : Term (withMetas S metadata.entries) [A,A] X :=
-  .op (.inr (@MetaOp.mk S metadata.entries index)) (by
-    change Args (withMetas S metadata.entries) [([], A), ([], A)] [A,A]
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.Controls (call)
+protected def swapped : Term (withMetas Controls.S metadata.entries) [Controls.A,Controls.A] X :=
+  .op (.inr (@MetaOp.mk Controls.S metadata.entries index)) (by
+    change Args (withMetas Controls.S metadata.entries) [([], Controls.A), ([], Controls.A)] [Controls.A,Controls.A]
     exact .cons (.var .zero) (.cons (.var (.succ .zero)) .nil))
-private def observationNames : Names (withMetas S metadata.entries) where
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.Controls (swapped)
+protected def observationNames : Names (withMetas Controls.S metadata.entries) where
   sort := fun _ => `SourceSort
   operator := fun operator => match operator with
     | .inl _ => `SourceConstructor
     | .inr (.mk position) => .num `SourceMeta position.val
-private def observe {context : Ctx S} {sort : S.Srt}
-    (source : Term (withMetas S metadata.entries) context sort) : Tower.Tm context.length := encode observationNames source
-private def installed : FullHeaders.Installation language := (FullHeaders.install? language).get (by decide +kernel)
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.Controls (observationNames)
+protected def observe {context : Ctx Controls.S} {sort : Controls.S.Srt}
+    (source : Term (withMetas Controls.S metadata.entries) context sort) : Tower.Tm context.length := encode observationNames source
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.Controls (observe)
+protected def installed : FullHeaders.Installation Controls.language := (FullHeaders.install? Controls.language).get (by decide +kernel)
 
-example : metadata.readSchema? (metadata.sourceSchema call) = some call := metadata.readSchema?_roundtrip call
-example : metadata.sourceSchema call ≠ metadata.sourceSchema swapped := by
+example : metadata.readSchema? (metadata.sourceSchema Controls.call) = some Controls.call := metadata.readSchema?_roundtrip Controls.call
+example : metadata.sourceSchema Controls.call ≠ metadata.sourceSchema swapped := by
   intro same
   have equal := metadata.sourceSchema_injective same
-  exact (by decide +kernel : observe call ≠ observe swapped) (congrArg observe equal)
-example : FormationSensitive.ContextFormation installed.rules (nativeParameterContext metadata [A]) :=
-  nativeParameterContextFormed metadata installed [A]
+  exact (by decide +kernel : observe Controls.call ≠ observe swapped) (congrArg observe equal)
+example : FormationSensitive.ContextFormation Controls.installed.rules (nativeParameterContext metadata [Controls.A]) :=
+  nativeParameterContextFormed metadata Controls.installed [Controls.A]
 example : metadata.entries.length = rule.typeContext.length := metadata.source_length
-example : MetadataDeclared language rule spec := metadata?_exact.mp ⟨metadata, Option.some_get _ |>.symm⟩
+example : MetadataDeclared Controls.language rule spec := metadata?_exact.mp ⟨metadata, Option.some_get _ |>.symm⟩
 
-private def unknownRule : RewriteRule := {rule with typeContext := [("bad", .collection .hashSet (.multiBinder (.base "missing")))]}
-private def unknownSpec : RuleBindingSpec := {dependencies := [("bad", [])]}
-private def dependencySpec : RuleBindingSpec := {spec with dependencies := [("x", [.collection .vec (.base "missing")]), ("sequence", []), ("consumer", []), ("unused", [])]}
+protected def unknownRule : RewriteRule := {rule with typeContext := [("bad", .collection .hashSet (.multiBinder (.base "missing")))]}
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.Controls (unknownRule)
+protected def unknownSpec : RuleBindingSpec := {dependencies := [("bad", [])]}
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.Controls (unknownSpec)
+protected def dependencySpec : RuleBindingSpec := {spec with dependencies := [("x", [.collection .vec (.base "missing")]), ("sequence", []), ("consumer", []), ("unused", [])]}
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.Controls (dependencySpec)
 
 def checks : List (String × Bool) := [
-  ("full-type-rule-metadata-decodes", (metadata? language rule spec).isSome),
+  ("full-type-rule-metadata-decodes", (metadata? Controls.language rule spec).isSome),
   ("all-original-rows-retained", metadata.entries.length == 4),
   ("original-row-order", (metadata.entries.map fun entry => (entry.1.map Subtype.val, entry.2.val)) ==
-    Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.metaArities (language := language) rule spec),
+    Mettapedia.GSLT.LanguageDef.BindingSyntax.ScopedElaboration.metaArities (language := Controls.language) rule spec),
   ("full-dependency-types-retained", ((metadata.entries.get ⟨1, by decide +kernel⟩).1.map Subtype.val) == [.arrow a b]),
   ("unused-row-retained", (metadata.entries.get ⟨3, by decide +kernel⟩).2.val == bagFunctions),
   ("equal-typed-rows-have-distinct-positions", (metadata.sourceIndex index).val !=
     (metadata.sourceIndex ⟨3, by decide +kernel⟩).val),
   ("collection-result-not-reduced-to-base", (metadata.entries.get index).2.val == bagFunctions),
   ("multiBinder-result-retained", (metadata.entries.get ⟨1, by decide +kernel⟩).2.val == sequenceSets),
-  ("unknown-result-base-refuses", (metadata? language unknownRule unknownSpec).isNone),
-  ("unknown-dependency-base-refuses", (metadata? language rule dependencySpec).isNone),
-  ("native-parameter-lookup", Presentation.Ctx.lookup (nativeParameterContext metadata [A]) (nativeParameterIndex metadata [A] index) ==
-    liftClosed (ClosedOperators.spineType (S := S) nativeType [A,A,A] (nativeType X))),
-  ("literal-call-schema-roundtrip", (metadata.readSchema? (metadata.sourceSchema call)).map observe == some (observe call)),
+  ("unknown-result-base-refuses", (metadata? Controls.language unknownRule unknownSpec).isNone),
+  ("unknown-dependency-base-refuses", (metadata? Controls.language rule dependencySpec).isNone),
+  ("native-parameter-lookup", Presentation.Ctx.lookup (nativeParameterContext metadata [Controls.A]) (nativeParameterIndex metadata [Controls.A] index) ==
+    liftClosed (ClosedOperators.spineType (S := Controls.S) nativeType [Controls.A,Controls.A,Controls.A] (nativeType X))),
+  ("literal-call-schema-roundtrip", (metadata.readSchema? (metadata.sourceSchema Controls.call)).map observe == some (observe Controls.call)),
   ("literal-swapped-schema-roundtrip", (metadata.readSchema? (metadata.sourceSchema swapped)).map observe == some (observe swapped)),
-  ("dependency-occurrence-order-visible", observe call != observe swapped),
-  ("unknown-constructor-reader-refuses", (operatorReader language).read (sort := X) (.subst (.base "missing") bagFunctions) |>.isNone),
-  ("full-source-installation-runs", (FullHeaders.install? language).isSome)
+  ("dependency-occurrence-order-visible", observe Controls.call != observe swapped),
+  ("unknown-constructor-reader-refuses", (operatorReader Controls.language).read (sort := X) (.subst (.base "missing") bagFunctions) |>.isNone),
+  ("full-source-installation-runs", (FullHeaders.install? Controls.language).isSome)
 ]
 
 theorem checks_pass : checks.all Prod.snd = true := by decide +kernel
@@ -1908,45 +1946,65 @@ open Mettapedia.GSLT.LanguageDef.BindingSyntax.SourceMetadata
 open Declarations.BindingSignaturePackage
 open SchemaTemplates
 
-private def language : LanguageDef where
+protected def language : LanguageDef where
   name := "used-native-function-parameters"
   types := [⟨"A", .ast⟩, ⟨"Empty", .ast⟩]
   terms := []
   equations := []
   rewrites := []
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.NativeTemplate.Controls (language)
 
-private abbrev S := sourceSignature language
-private def A : DeclaredSort language := ⟨.base "A", .base ⟨0, by decide⟩⟩
-private def E : DeclaredSort language := ⟨.base "Empty", .base ⟨1, by decide⟩⟩
-private def AA := DeclaredSort.arrow A A
-private def metas : List (MetaArity S) := [([], E), ([A], A)]
-private def usedIndex : Fin metas.length := ⟨1, by decide⟩
-private def unusedIndex : Fin metas.length := ⟨0, by decide⟩
-private def callHere : Term (withMetas S metas) [A] A :=
-  .op (.inr (@MetaOp.mk S metas usedIndex)) (.cons (.var .zero) .nil)
-private def callOuter : Term (withMetas S metas) [A,A] A :=
-  .op (.inr (@MetaOp.mk S metas usedIndex)) (.cons (.var (.succ .zero)) .nil)
-private def closedSchema : Term (withMetas S metas) [] AA :=
-  .op (.inl (StructuralPrograms.lambdaOperator A A)) (.cons callHere .nil)
-private def openSchema : Term (withMetas S metas) [A] AA :=
-  .op (.inl (StructuralPrograms.lambdaOperator A A)) (.cons callOuter .nil)
-private def duplicateSchema : Term (withMetas S metas) [A] A :=
-  .op (.inl (StructuralPrograms.substitutionOperator A A)) (.cons callOuter (.cons callHere .nil))
-private def installed : FullHeaders.Installation language := (FullHeaders.install? language).get (by decide +kernel)
-private def scope : DeclName := `FullNativeSchemaFixture
-private def supplied : List (Fin metas.length × Nat) := [(usedIndex, 42)]
-private def expectedClosed : Tower.Tm 0 :=
+protected abbrev S := sourceSignature Controls.language
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.NativeTemplate.Controls (S)
+protected def A : DeclaredSort Controls.language := ⟨.base "A", .base ⟨0, by decide⟩⟩
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.NativeTemplate.Controls (A)
+protected def E : DeclaredSort Controls.language := ⟨.base "Empty", .base ⟨1, by decide⟩⟩
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.NativeTemplate.Controls (E)
+protected def AA := DeclaredSort.arrow Controls.A Controls.A
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.NativeTemplate.Controls (AA)
+protected def metas : List (MetaArity Controls.S) := [([], E), ([Controls.A], Controls.A)]
+protected def usedIndex : Fin Controls.metas.length := ⟨1, by decide⟩
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.NativeTemplate.Controls (usedIndex)
+protected def unusedIndex : Fin Controls.metas.length := ⟨0, by decide⟩
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.NativeTemplate.Controls (unusedIndex)
+protected def callHere : Term (withMetas Controls.S Controls.metas) [Controls.A] Controls.A :=
+  .op (.inr (@MetaOp.mk Controls.S Controls.metas usedIndex)) (.cons (.var .zero) .nil)
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.NativeTemplate.Controls (callHere)
+protected def callOuter : Term (withMetas Controls.S Controls.metas) [Controls.A,Controls.A] Controls.A :=
+  .op (.inr (@MetaOp.mk Controls.S Controls.metas usedIndex)) (.cons (.var (.succ .zero)) .nil)
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.NativeTemplate.Controls (callOuter)
+protected def closedSchema : Term (withMetas Controls.S Controls.metas) [] AA :=
+  .op (.inl (StructuralPrograms.lambdaOperator Controls.A Controls.A)) (.cons callHere .nil)
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.NativeTemplate.Controls (closedSchema)
+protected def openSchema : Term (withMetas Controls.S Controls.metas) [Controls.A] AA :=
+  .op (.inl (StructuralPrograms.lambdaOperator Controls.A Controls.A)) (.cons callOuter .nil)
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.NativeTemplate.Controls (openSchema)
+protected def duplicateSchema : Term (withMetas Controls.S Controls.metas) [Controls.A] Controls.A :=
+  .op (.inl (StructuralPrograms.substitutionOperator Controls.A Controls.A)) (.cons callOuter (.cons callHere .nil))
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.NativeTemplate.Controls (duplicateSchema)
+def installed : FullHeaders.Installation Controls.language := (FullHeaders.install? Controls.language).get (by decide +kernel)
+protected def scope : DeclName := `FullNativeSchemaFixture
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.NativeTemplate.Controls (scope)
+protected def supplied : List (Fin Controls.metas.length × Nat) := [(usedIndex, 42)]
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.NativeTemplate.Controls (supplied)
+protected def expectedClosed : Tower.Tm 0 :=
   .lam (.app (.lam (.var 0)) (.lam (.app (.var 1) (.var 0))))
-private def expectedOpen : Tower.Tm 0 :=
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.NativeTemplate.Controls (expectedClosed)
+protected def expectedOpen : Tower.Tm 0 :=
   .lam (.lam (.app (.lam (.var 0)) (.lam (.app (.var 2) (.var 1)))))
-private def capturedWrongly : Tower.Tm 0 :=
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.NativeTemplate.Controls (expectedOpen)
+protected def capturedWrongly : Tower.Tm 0 :=
   .lam (.lam (.app (.lam (.var 0)) (.lam (.app (.var 2) (.var 0)))))
-private def identityArguments : Presentation.Sub Tower.Head (callerSorts closedSchema).length 0 :=
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.NativeTemplate.Controls (capturedWrongly)
+protected def identityArguments : Presentation.Sub Tower.Head (callerSorts closedSchema).length 0 :=
   fun index => Fin.cases ClosedOperators.Derived.identity (fun impossible => Fin.elim0 impossible) index
-private def instantiated : Tower.Tm 0 :=
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.NativeTemplate.Controls (identityArguments)
+protected def instantiated : Tower.Tm 0 :=
   Presentation.subst identityArguments (program installed scope closedSchema)
-private def call : Tower.Tm 0 :=
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.NativeTemplate.Controls (instantiated)
+protected def call : Tower.Tm 0 :=
   applyClosed (caller closedSchema) identityArguments (liftClosed (closedProgram installed scope closedSchema))
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.NativeTemplate.Controls (call)
 
 example : Judgment installed.rules (caller closedSchema) (program installed scope closedSchema) (liftClosed (nativeType AA)) :=
   program_judgment installed scope closedSchema
@@ -1957,42 +2015,49 @@ example : Typing installed.rules .nil (closedProgram installed scope openSchema)
     (closeType (caller openSchema) (liftClosed (nativeType AA))) :=
   closedProgram_typing installed scope openSchema
 example : Typing installed.rules .nil (closedProgram installed scope duplicateSchema)
-    (closeType (caller duplicateSchema) (liftClosed (nativeType A))) :=
+    (closeType (caller duplicateSchema) (liftClosed (nativeType Controls.A))) :=
   closedProgram_typing installed scope duplicateSchema
-example : (SchemaTemplates.signature (names scope language) (parameterNamespace scope) closedSchema).WellFormed Tower.rules :=
+example : (SchemaTemplates.signature (names scope Controls.language) (parameterNamespace scope) closedSchema).WellFormed Tower.rules :=
   sourceDeclarations_formed scope closedSchema
 example : ConstantSubstitution.RootFree
-    (SchemaTemplates.rules (names scope language) (parameterNamespace scope) closedSchema).computation :=
+    (SchemaTemplates.rules (names scope Controls.language) (parameterNamespace scope) closedSchema).computation :=
   SchemaTemplates.rootFree _ _ _
 example : ∀ original ∈ usedMetavariables closedSchema, ∃ value, supplied.lookup original = some value :=
   (readFunctions?_exact closedSchema supplied).mp ⟨[42], by decide +kernel⟩
 
-private def mixedMetas : List (MetaArity S) := [([], E), ([E,A], A)]
-private def mixedSchema : Term (withMetas S mixedMetas) [E,A] A :=
-  .op (.inr (@MetaOp.mk S mixedMetas ⟨1, by decide⟩))
+protected def mixedMetas : List (MetaArity Controls.S) := [([], E), ([E,Controls.A], Controls.A)]
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.NativeTemplate.Controls (mixedMetas)
+protected def mixedSchema : Term (withMetas Controls.S mixedMetas) [E,Controls.A] Controls.A :=
+  .op (.inr (@MetaOp.mk Controls.S mixedMetas ⟨1, by decide⟩))
     (.cons (.var .zero) (.cons (.var (.succ .zero)) .nil))
-private def expectedMixed : Tower.Tm 0 :=
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.NativeTemplate.Controls (mixedSchema)
+protected def expectedMixed : Tower.Tm 0 :=
   .lam (.lam (.lam (.app (.app (.var 2) (.var 1)) (.var 0))))
-private def mixedWrongly : Tower.Tm 0 :=
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.NativeTemplate.Controls (expectedMixed)
+protected def mixedWrongly : Tower.Tm 0 :=
   .lam (.lam (.lam (.app (.app (.var 2) (.var 0)) (.var 1))))
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.NativeTemplate.Controls (mixedWrongly)
 example : Typing installed.rules .nil (closedProgram installed scope mixedSchema)
-    (closeType (caller mixedSchema) (liftClosed (nativeType A))) :=
+    (closeType (caller mixedSchema) (liftClosed (nativeType Controls.A))) :=
   closedProgram_typing installed scope mixedSchema
 
-private def emptyName : DeclName := (names scope language).sort E
-private def unusedName : DeclName := FiniteParameters.indexedName (parameterNamespace scope) unusedIndex
-private def usedName : DeclName := FiniteParameters.indexedName (parameterNamespace scope) usedIndex
+protected def emptyName : DeclName := (names scope Controls.language).sort E
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.NativeTemplate.Controls (emptyName)
+protected def unusedName : DeclName := FiniteParameters.indexedName (parameterNamespace scope) unusedIndex
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.NativeTemplate.Controls (unusedName)
+protected def usedName : DeclName := FiniteParameters.indexedName (parameterNamespace scope) usedIndex
+open Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.FirstClassGSLT.Authored.NativeTemplate.Controls (usedName)
 
 def checks : List (String × Bool) := [
-  ("full-header-installation", (FullHeaders.install? language).isSome),
-  ("unused-sort-has-no-authored-constructors", language.terms.isEmpty),
-  ("unused-metadata-sort-declared", ((SchemaTemplates.signature (names scope language) (parameterNamespace scope) closedSchema).entries emptyName).isSome),
-  ("unused-function-not-installed", ((SchemaTemplates.signature (names scope language) (parameterNamespace scope) closedSchema).entries unusedName).isNone),
-  ("used-function-is-installed", ((SchemaTemplates.signature (names scope language) (parameterNamespace scope) closedSchema).entries usedName).isSome),
+  ("full-header-installation", (FullHeaders.install? Controls.language).isSome),
+  ("unused-sort-has-no-authored-constructors", Controls.language.terms.isEmpty),
+  ("unused-metadata-sort-declared", ((SchemaTemplates.signature (names scope Controls.language) (parameterNamespace scope) closedSchema).entries emptyName).isSome),
+  ("unused-function-not-installed", ((SchemaTemplates.signature (names scope Controls.language) (parameterNamespace scope) closedSchema).entries unusedName).isNone),
+  ("used-function-is-installed", ((SchemaTemplates.signature (names scope Controls.language) (parameterNamespace scope) closedSchema).entries usedName).isSome),
   ("original-used-ordinal-is-one", (selected closedSchema).map Fin.val == [1]),
   ("used-telescope-has-one-parameter", (parameterSorts closedSchema).length == 1),
   ("unused-empty-row-needs-no-value", readFunctions? closedSchema supplied == some [42]),
-  ("missing-actually-used-parameter-refuses", (readFunctions? closedSchema ([] : List (Fin metas.length × Nat))).isNone),
+  ("missing-actually-used-parameter-refuses", (readFunctions? closedSchema ([] : List (Fin Controls.metas.length × Nat))).isNone),
   ("wrong-original-ordinal-refuses", (readFunctions? closedSchema [(unusedIndex,42)]).isNone),
   ("extra-unused-value-not-required", readFunctions? closedSchema [(unusedIndex,11),(usedIndex,42)] == some [42]),
   ("source-occurrences-retained", (usedMetavariables duplicateSchema).map Fin.val == [1,1]),
@@ -2003,9 +2068,9 @@ def checks : List (String × Bool) := [
   ("binder-capture-is-distinguished", closedProgram installed scope openSchema != capturedWrongly),
   ("actual-native-function-application", instantiated == (.app (.lam (.var 0)) (.lam (.app (.lam (.var 0)) (.var 0))) : Tower.Tm 0)),
   ("actual-beta-certificate-replays", (applicationCode installed scope closedSchema identityArguments).check
-    (fun _ _ => False) FormationCheckedTelescopePrograms.noRoot call instantiated),
+    (fun _ _ => False) FormationCheckedTelescopePrograms.noRoot Controls.call instantiated),
   ("wrong-claimed-endpoint-refuses", !(applicationCode installed scope closedSchema identityArguments).check
-    (fun _ _ => False) FormationCheckedTelescopePrograms.noRoot call (.lam (.var 0))),
+    (fun _ _ => False) FormationCheckedTelescopePrograms.noRoot Controls.call (.lam (.var 0))),
   ("distinct-source-dependency-types-keep-telescope-order", closedProgram installed scope mixedSchema == expectedMixed),
   ("distinct-source-dependency-swap-is-distinguished", closedProgram installed scope mixedSchema != mixedWrongly),
   ("administrative-beta-count-is-one", (applicationCode installed scope closedSchema identityArguments).stepCount == 1)

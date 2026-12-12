@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.Narrowing
-import Mettapedia.Logic.LP.UnificationComplete
+module
+
+public import Mettapedia.Logic.LP.Narrowing
+public import Mettapedia.Logic.LP.UnificationComplete
 
 /-!
 # Lifting a rewrite of an instance back to a narrowing
@@ -10,6 +12,8 @@ The narrowing substitution is a most general unifier returned by the kernel.
 The rule is given already renamed apart from the query, for the same reason as
 in the narrowing step: the variable type need not contain a fresh name.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

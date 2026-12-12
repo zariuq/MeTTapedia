@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationSoundness
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractEvidenceExtraction
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.TheoryEquationSoundness
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementAbstractEvidenceExtraction
 
 /-!
 # Actual evaluator readouts of equation-extended derivations
@@ -9,6 +11,9 @@ sections and substitutions are extracted from that evaluation, and the local
 declaration comparisons earn independence from all generated equations.
 Complete dependent sections remain retained under substitution.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

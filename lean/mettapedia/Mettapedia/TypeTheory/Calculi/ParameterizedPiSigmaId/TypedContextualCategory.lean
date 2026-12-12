@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Category.Basic
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.TypedReduction
+module
+
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.TypedReduction
 
 /-!
 # Contexts and dependent comprehension admitted by typed equality
@@ -9,6 +11,8 @@ judgments, including typed conversion and function and pair eta. Families
 carry explicit universe witnesses. Substitution and comprehension retain
 these judgments before any quotient equations are imposed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

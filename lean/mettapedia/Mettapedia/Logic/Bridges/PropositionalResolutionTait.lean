@@ -1,8 +1,10 @@
-import Foundation.Propositional.ClassicalSemantics.NNFormula
-import Mettapedia.GSLT.Logic.PropositionalFormula
-import Mettapedia.GSLT.Logic.PropositionalResolution
-import Mettapedia.GSLT.Logic.PropositionalResolutionComplete
-import Mettapedia.Logic.Bridges.PropositionalCutTait
+module
+
+public import Foundation.Propositional.ClassicalSemantics.NNFormula
+public import Mettapedia.GSLT.Logic.PropositionalFormula
+public import Mettapedia.GSLT.Logic.PropositionalResolution
+public import Mettapedia.GSLT.Logic.PropositionalResolutionComplete
+public import Mettapedia.Logic.Bridges.PropositionalCutTait
 
 /-!
 # Our propositional/resolution GSLT vs Foundation classical semantics
@@ -14,6 +16,8 @@ refutation.
 
 No GSLT/OSLF import of Foundation: this file is the Logic/Bridges hook.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

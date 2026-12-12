@@ -1,11 +1,16 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphCheck
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceMachine
-import Mettapedia.Languages.OpenTheory.SignatureFormation
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphCheck
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceMachine
+public import Mettapedia.Languages.OpenTheory.SignatureFormation
 
 /-! Receiver-owned declarations for the graph-resident HOL kernel. Source
 variables can have arbitrary instantiations. Every repeated schema address
 must receive a single target address. The search uses only type rows and
 integer ports. OpenTheory types occur only in the interpretation theorems. -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeSignature
 open Mettapedia.Languages.OpenTheory
 open HOLNativeTermGraph
@@ -20,19 +25,19 @@ structure Assignment where
 
 def Assignment.target (p : Assignment) (i : Id) := (p.targets[i]?).join
 
-private def requireAt (p : Assignment) (i j : Id) : Option Assignment := do
+def requireAt (p : Assignment) (i j : Id) : Option Assignment := do
   match ← p.targets[i]? with
   | none => return {p with targets := p.targets.set! i (some j)}
   | some old => guard (old = j); return p
 
-private def children (i : Id) : List Id → List Id → Assignment → Option Assignment
+def children (i : Id) : List Id → List Id → Assignment → Option Assignment
   | [], [], p => some p
   | x :: xs, y :: ys, p => do
     guard (x < i)
     children i xs ys (← requireAt p x y)
   | _,_,_ => none
 
-private def visit (g : Graph) (p : Assignment) (i : Id) : Option Assignment := do
+def visit (g : Graph) (p : Assignment) (i : Id) : Option Assignment := do
   let some j := p.target i | return p
   let shape ← g.types[i]?
   let actual ← g.types[j]?
@@ -46,7 +51,7 @@ private def visit (g : Graph) (p : Assignment) (i : Id) : Option Assignment := d
     guard (k = other)
     children i xs ys p
 
-private def gather (g : Graph) (schema actual : Id) : Option Assignment := do
+def gather (g : Graph) (schema actual : Id) : Option Assignment := do
   guard (schema < g.types.size ∧ actual < g.types.size)
   let initial ← requireAt ⟨Array.replicate (schema+1) none,[]⟩ schema actual
   (List.range (schema+1)).reverse.foldlM (visit g) initial

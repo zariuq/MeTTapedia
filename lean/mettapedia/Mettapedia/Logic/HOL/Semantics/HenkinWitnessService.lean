@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.Semantics.KripkeVaryingCanonical
-import Mettapedia.GSLT.Dynamics.PriorityFairness
+module
+
+public import Mettapedia.Logic.HOL.Semantics.KripkeVaryingCanonical
+public import Mettapedia.GSLT.Dynamics.PriorityFairness
 
 /-!
 # Fair services of Henkin witness obligations
@@ -76,6 +78,9 @@ canonical construction is exactly a fair service of the Henkin obligations.
   general, so this part is classical for every schedule.
 * The completeness theorems are proved by contradiction.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

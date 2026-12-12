@@ -1,7 +1,9 @@
-import Mettapedia.Computability.WordTemplateMachine
-import Mettapedia.Languages.OpenTheory.SyntaxEncoding
-import Mettapedia.Languages.OpenTheory.DerivedRulesEquality
-import Mettapedia.Languages.HOLLight.PrimitiveTransport
+module
+
+public import Mettapedia.Computability.WordTemplateMachine
+public import Mettapedia.Languages.OpenTheory.SyntaxEncoding
+public import Mettapedia.Languages.OpenTheory.DerivedRulesEquality
+public import Mettapedia.Languages.HOLLight.PrimitiveTransport
 
 /-!
 # Executed instantiation of fixed scoped HOL templates
@@ -13,6 +15,9 @@ term. Names, types and constant provenance retain the shared codec's complete
 payload. Single discharges and outermost-first sequences use the original
 `DBTerm.instantiateAt`; dynamic values live entirely on stacks.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

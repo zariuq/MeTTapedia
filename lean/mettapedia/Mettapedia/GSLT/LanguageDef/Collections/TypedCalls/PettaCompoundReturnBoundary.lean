@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnFrames
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnBoundary
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnRun
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnScopes
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkDepth
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnFrames
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaSelectedReturnBoundary
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.DestinationDataReturnRun
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaCompoundReturnScopes
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.PettaReturnMarkDepth
 
 /-!
 # Earned compound returns enter the existing typed result boundary
@@ -16,6 +18,9 @@ Source-prefix composition below is for the maintained owned source-body
 region. It does not identify that region with native optimized execution or
 with a host body that intercepts additional typed prefix calls.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

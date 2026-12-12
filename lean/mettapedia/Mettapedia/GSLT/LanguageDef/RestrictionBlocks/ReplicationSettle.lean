@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Completeness
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationForm
-import Batteries.Data.List.Perm
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Completeness
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationForm
+public import Batteries.Data.List.Perm
 
 /-!
 # Enough fuel settles the canonical form with replication
@@ -10,6 +12,9 @@ pattern weighs at most the pattern (`mass_decompose`). Normalizing a block reads
 lighter than the block (`absorb_congr`), and reads again only parts of its components, so enough fuel, three times
 the mass, settles it (`settles`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,10 @@
-import Mettapedia.GSLT.Compilation.RepresentativeSearch
-import Mettapedia.GSLT.Core.ComputationQuotient
-import Mettapedia.GSLT.LanguageDef.CollectionConsumers
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+module
+
+public import Mettapedia.GSLT.Compilation.RepresentativeSearch
+public import Mettapedia.GSLT.Core.ComputationQuotient
+public import Mettapedia.GSLT.LanguageDef.CollectionConsumers
+public meta import Mettapedia.GSLT.LanguageDef.CollectionConsumers
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 
 /-! # Local transport across an oriented structural fold
 
@@ -11,6 +14,9 @@ which reaches irreducible canonical forms then licenses a finite search
 using only the reactions at those forms. Multiple raw successors may
 share one answer, including the current class.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.RepresentativeSearch.LocalCoverage
@@ -214,37 +220,37 @@ inductive Action where
   | serve | close
   deriving DecidableEq
 
-private inductive Fold : Service → Service → Prop where
+inductive Fold : Service → Service → Prop where
   | combine : Fold .separate .intermediate
   | finish : Fold .intermediate .compact
 
-private def form : Service → Service
+def form : Service → Service
   | .off => .off
   | _ => .compact
 
-private def after : Action → Service → Service
+def after : Action → Service → Service
   | .serve,x => x
   | .close,_ => .off
 
-private def effect (intermediateReady : Bool) (l : Action) (x y : Service) : Prop :=
+def effect (intermediateReady : Bool) (l : Action) (x y : Service) : Prop :=
   x ≠ .off ∧ (intermediateReady = true ∨ x ≠ .intermediate) ∧ y = after l x
 
-private def host (enabled : Bool) := Mettapedia.OSLF.Framework.GSLTTypeSynthesis.equalityGSLT Service
+def host (enabled : Bool) := Mettapedia.OSLF.Framework.GSLTTypeSynthesis.equalityGSLT Service
   (fun x y => Fold x y ∨ ∃ l, effect enabled l x y)
 
-private def service (enabled : Bool) : Split (host enabled) Action where
+def service (enabled : Bool) : Split (host enabled) Action where
   compute := Fold
   effect := effect enabled
   accounts _ _ := Iff.rfl
 
-private theorem folds : ∀ x : Service, ReflTransGen Fold x (form x)
+theorem folds : ∀ x : Service, ReflTransGen Fold x (form x)
   | .off | .compact => .refl
   | .intermediate => .single .finish
   | .separate => (ReflTransGen.single Fold.combine).tail .finish
 
 local instance (enabled : Bool) : DecidableEq (host enabled).Term := inferInstanceAs (DecidableEq Service)
 
-private def notationSection (enabled : Bool) : ComputableSetoidSection Service (service enabled).conversion where
+def notationSection (enabled : Bool) : ComputableSetoidSection Service (service enabled).conversion where
   normalize := form
   equivalent x := Quotient.exact ((service enabled).reductions_equal (folds x)).symm
   complete h := by
@@ -261,9 +267,9 @@ private theorem normalizes (enabled : Bool) : Normalizes (service enabled) (nota
   descends := folds
   normal x _ h := by cases x <;> cases h
 
-private def options (l : Action) (x : Service) := if x = .off then [] else [after l x]
+def options (l : Action) (x : Service) := if x = .off then [] else [after l x]
 
-private theorem options_iff (enabled : Bool) (l : Action) (x y : Service) :
+theorem options_iff (enabled : Bool) (l : Action) (x y : Service) :
     y ∈ options l (form x) ↔ effect enabled l (form x) y := by
   cases x <;> simp [options,form,effect]
 
@@ -326,8 +332,8 @@ namespace AuthoredGraph
 open Mettapedia.GSLT.LanguageDef.CollectionConsumers
 open Mettapedia.OSLF.MeTTaIL.Syntax Mettapedia.OSLF.MeTTaIL.Engine
 
-private def loopEdge := edge "A" "A"
-private def rooted := rewriteStepWithPremisesUsing RelationEnv.empty reachability
+def loopEdge := edge "A" "A"
+def rooted := rewriteStepWithPremisesUsing RelationEnv.empty reachability
 open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 private def materialized : LanguageDef := module_language_view% (some reachability)
 private theorem materialized_rules : reachability.rewrites = materialized.rewrites := by cbv

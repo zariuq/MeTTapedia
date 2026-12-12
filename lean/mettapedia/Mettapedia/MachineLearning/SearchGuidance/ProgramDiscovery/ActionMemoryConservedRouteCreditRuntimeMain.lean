@@ -1,4 +1,8 @@
-import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.ActionMemoryConservedRouteCreditRuntime
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery.ActionMemoryConservedRouteCreditRuntime
+
+@[expose] public section
 
 /-!
 # Conserved-route-credit runtime conformance executable
@@ -9,7 +13,7 @@ source hashes carried by the runtime fixture.
 
 open Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery
 
-private def usage : String :=
+def usage : String :=
   "Usage: lake env lean --run " ++
     "Mettapedia/MachineLearning/SearchGuidance/ProgramDiscovery/" ++
     "ActionMemoryConservedRouteCreditRuntimeMain.lean check " ++
@@ -37,3 +41,5 @@ def main (args : List String) : IO UInt32 := do
   | _ =>
       IO.eprintln usage
       pure 4
+
+end

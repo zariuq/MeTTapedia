@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TelescopeArgumentChecking
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.Telescopes
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareStructuralTyping
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TelescopeArgumentChecking
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Examples.Telescopes
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.DeclarationAwareStructuralTyping
 
 /-!
 # Checked evidence for actual dependent telescope instances
@@ -16,6 +18,8 @@ a supplied certificate does not refute the typing proposition. The examples
 retain concrete raw proofs; no choice operation manufactures compiler output.
 These results do not verify the C rule loader or assert declaration formation.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -124,9 +128,9 @@ theorem identity_application_checked (level : LevelExpr Nat) :
   convert (checked_application_beta (checkArgument .nil) (checkArgument_sound .nil)
     bodyTyped (arguments_accepted level)) using 1 <;> rfl
 
-private def zero : LevelExpr Nat := .const 0
-private def one : LevelExpr Nat := .succ zero
-private def two : LevelExpr Nat := .succ one
+def zero : LevelExpr Nat := .const 0
+def one : LevelExpr Nat := .succ zero
+def two : LevelExpr Nat := .succ one
 
 /-- A valid sort proof at U2 cannot certify that U1 inhabits itself. -/
 theorem universe_self_certificate_rejected (proof : RawProof) :

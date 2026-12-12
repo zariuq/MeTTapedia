@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.Sorted.PropositionalCodes
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Source.AdmissionControls
-import Mettapedia.OSLF.NativeTypes.Structural.ObservationControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.Sorted.PropositionalCodes
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Source.AdmissionControls
+public import Mettapedia.OSLF.NativeTypes.Structural.ObservationControls
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

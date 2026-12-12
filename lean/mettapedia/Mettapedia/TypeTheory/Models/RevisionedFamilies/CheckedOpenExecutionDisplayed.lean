@@ -1,5 +1,36 @@
-import Mettapedia.TypeTheory.Models.RevisionedFamilies.CheckedOpenScopeExecution
-import Mettapedia.TypeTheory.DisplayedPresheafComprehension
+module
+
+public import Mettapedia.TypeTheory.Models.RevisionedFamilies.CheckedOpenScopeExecution
+public import Mettapedia.TypeTheory.DisplayedPresheafComprehension
+
+import all Mettapedia.TypeTheory.Models.RevisionedFamilies.CheckedOpenScopeExecution
+import all Mettapedia.TypeTheory.DisplayedPresheafComprehension
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Guarded WM executions as a displayed family over equal observed requests
@@ -101,7 +132,7 @@ private theorem cast_answer_occurrence
   cases same
   rfl
 
-private def transportExecution
+def transportExecution
     {State Query Ev Ov Scope : Type}
     (reading : CombinedReading State Query Ev Ov Scope)
     (provider : CheckedProvider Scope Query reading.inScope)
@@ -120,7 +151,7 @@ private def transportExecution
     (congrArg Prod.fst sameRequest).symm
     (congrArg Prod.snd sameRequest).symm
 
-private theorem transportExecution_occurrence
+theorem transportExecution_occurrence
     {State Query Ev Ov Scope : Type}
     (reading : CombinedReading State Query Ev Ov Scope)
     (provider : CheckedProvider Scope Query reading.inScope)
@@ -197,7 +228,7 @@ theorem executionFamily_occurrence_injective
 /-- Equal-request context arrows induce actual equivalences of guarded
 execution fibres. The inverse comes from reversing that same request
 equality, not from searching for a second occurrence. -/
-private def reverseAnswerArrow
+def reverseAnswerArrow
     {State Query Ev Ov Scope : Type}
     (reading : CombinedReading State Query Ev Ov Scope)
     {entries : List (String × TypeExpr)} {bindings : Bindings} {world query : Pattern}
@@ -354,3 +385,5 @@ end CountedControl
 #print axioms CountedControl.changed_query_no_arrow
 
 end Mettapedia.TypeTheory.Models.RevisionedFamilies.CheckedOpenExecutionDisplayed
+
+end

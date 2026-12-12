@@ -1,5 +1,7 @@
-import Mettapedia.Logic.ReverseMathematics.WeakKoenig
-import Mettapedia.Logic.ReverseMathematics.Omniscience
+module
+
+public import Mettapedia.Logic.ReverseMathematics.WeakKoenig
+public import Mettapedia.Logic.ReverseMathematics.Omniscience
 
 /-!
 # The price of a budget: "every run finishes" against "runs have a bound"
@@ -47,6 +49,8 @@ computable reading use classical logic about computability; every other theorem 
   gives no budget.
 * `Controls.stop_bounded`, `Controls.fan_system_barred`: the principles' instances on actual systems.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

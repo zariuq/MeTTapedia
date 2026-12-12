@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Limits.Types.Pullbacks
-import Mathlib.Data.Set.Image
+module
+
+public import Mathlib.CategoryTheory.Limits.Types.Pullbacks
+public import Mathlib.Data.Set.Image
 
 /-!
 # Predicate base change and its observation boundary
@@ -9,6 +11,8 @@ square alone does not. Conversely, predicate base change records existence
 and can hold while a square retains several origins for the same pair.
 It therefore does not recover the full pullback universal property.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

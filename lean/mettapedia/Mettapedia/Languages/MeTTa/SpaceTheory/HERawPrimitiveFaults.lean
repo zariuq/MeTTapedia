@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HERawInvocationSyntax
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HERawInvocationSyntax
 
 /-!
 # HE diagnostics at the minimal primitive boundary
@@ -8,6 +10,9 @@ atom. Wrapper installation, stack overflow, and a failed native invocation
 are separate operations. A known non-space (or non-function) is rejected;
 an opaque payload that has not been classified is not a refusal.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

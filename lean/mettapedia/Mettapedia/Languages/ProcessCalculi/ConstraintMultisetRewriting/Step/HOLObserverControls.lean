@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLObserverModel
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLObserverAdmission
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventFeedbackControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLObserverModel
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.HOLObserverAdmission
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.EventFeedbackControls
 
 /-! # Loaded recording controls on genuine store-changing events
 
@@ -8,6 +10,9 @@ The two labels perform the same store update, but two-event words retain
 their different orders. Encoded records cannot change their state indices.
 The raw sentinel does not supply a record in an empty native data fibre.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

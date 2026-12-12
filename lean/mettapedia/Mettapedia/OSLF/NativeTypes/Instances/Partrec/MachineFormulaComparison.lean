@@ -1,6 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.Instances.Partrec.FormulaComparison
-import Mettapedia.OSLF.NativeTypes.Runtime.Local
-import Mettapedia.OSLF.NativeTypes.Decision.Machine
+module
+
+public import Mettapedia.OSLF.NativeTypes.Instances.Partrec.FormulaComparison
+public import Mettapedia.OSLF.NativeTypes.Runtime.Local
+public import Mettapedia.OSLF.NativeTypes.Decision.Machine
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

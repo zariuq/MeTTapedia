@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.BayesianInference.BlanketFactorization
-import Mettapedia.ProbabilityTheory.BayesianInference.SufficientFiltering
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianInference.BlanketFactorization
+public import Mettapedia.ProbabilityTheory.BayesianInference.SufficientFiltering
 
 /-!
 # Sensory readings and active interventions
@@ -15,6 +17,8 @@ into the next external bit, so the sensory reading is not strongly lumpable.
 depends only on the action and the current sensory reading, and prediction and
 filtering commute with that reading.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianInference.SensoryActive
 

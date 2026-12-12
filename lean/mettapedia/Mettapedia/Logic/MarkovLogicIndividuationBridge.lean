@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.Individuation
-import Mettapedia.Logic.MarkovLogicDynamicIndividuation
+module
+
+public import Mettapedia.Cybernetics.Individuation
+public import Mettapedia.Logic.MarkovLogicDynamicIndividuation
 
 /-!
 # MLN realization of processual individuation
@@ -20,6 +22,9 @@ The bridge is project-original.  The processual interpretation follows David
 Weinbaum and Viktoras Veitas, while the MLN stability results remain the
 existing Dobrushin-based theorems of the Markov-logic development.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

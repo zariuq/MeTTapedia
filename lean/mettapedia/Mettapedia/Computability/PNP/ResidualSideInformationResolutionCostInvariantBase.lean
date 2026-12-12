@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostInvariantPerfect
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostInvariantPerfect
 
 /-!
 # P vs NP crux: source-determined residual side information has no resolving mass

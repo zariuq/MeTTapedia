@@ -1,5 +1,19 @@
-import Mettapedia.GSLT.Parsing.ClassAwareNativeForestContract
-import Mettapedia.GSLT.Parsing.IntegerProviderNativeTypeExport
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestContract
+import all Mettapedia.GSLT.Parsing.ClassAwareNativeForestContract
+public import Mettapedia.GSLT.Parsing.IntegerProviderNativeTypeExport
+import all Mettapedia.GSLT.Parsing.IntegerProviderNativeTypeExport
+import all Init.Data.Repr
+import all Init.Data.ByteArray.Basic
+import all Init.Data.UInt.Basic
+import all Mettapedia.GSLT.Parsing.ClassAwarePackedForest
+import all Mettapedia.GSLT.Parsing.IntegerProviderNativeTypeCodec
+import all Mettapedia.GSLT.Parsing.ClassAwareParserPackCertificate
+import all Mettapedia.GSLT.Parsing.SourceIntegerProviderNativeType
+import all Mettapedia.GSLT.Parsing.ClassAwareParserPackCorrespondence
+import all Mettapedia.GSLT.Parsing.SourceIntegerProvider
+import all Mettapedia.OSLF.Framework.RelationalCompletionTypeSynthesis
 
 /-!
 # Direct encoding of neutral forest records
@@ -15,6 +29,9 @@ The physical allocation, C formatting, sorting and identity-rendering
 boundaries require their own realization evidence.  In particular the
 theorems below do not certify an arbitrary native forest as a valid parse.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

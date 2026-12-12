@@ -1,4 +1,6 @@
-import Mettapedia.Languages.VibeITP.Presentation.SoundDefinitions
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SoundDefinitions
 
 /-!
 # Vibe-ITP presentation: meanings of admitted facts
@@ -8,6 +10,9 @@ definition facts follow membership in the concrete theory. These lemmas use
 the actual closed rule conclusions, so substituting any rule argument vector
 cannot change an admitted fact.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

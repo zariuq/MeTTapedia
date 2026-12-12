@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
 
 /-!
 # PeTTa's structural pattern fragment
@@ -6,6 +8,8 @@ import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
 A pattern in this fragment uses literal expression shape at each node.
 The dialect's list-view pattern has a separate source interpretation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

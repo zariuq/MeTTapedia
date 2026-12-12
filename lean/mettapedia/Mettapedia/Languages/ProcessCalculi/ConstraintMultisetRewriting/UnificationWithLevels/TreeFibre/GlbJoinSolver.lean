@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.GlbJoin
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.TreeFibre.GlbJoin
 
 /-!
 # The glb-join solver: flex–flex equations of families, any codomains, any domains, decided
@@ -21,6 +23,9 @@ used. **Decided** (`glbJoinK_decided`).
 **Containment** (`inGlbJoinFragmentK_of_joinMeet`): the fragment of the join-meet solver lies inside, its condition
 "cumulatively equivalent codomains are equal" dropped.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

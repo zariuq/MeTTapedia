@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationEntryMoves
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationEntryMoves
 
 /-!
 # Entries through absorption
@@ -9,6 +11,9 @@ component and reads canonically without the copy group (`normal_class_without_co
 whole is the copy of a replicated component using no restriction, with that component's entry
 (`entryOf_copy_class`). Hence absorbing keeps the entries (`isEntry_absorbs`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

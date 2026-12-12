@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Semantics
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternFragment
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Semantics
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualPatternFragment
 
 /-!
 # Well-formedness of core programs
@@ -32,6 +34,8 @@ Three clauses, each decided by a computation on the syntax:
 Declarations are a surface notion; their consistency is a clause of the surface well-formedness
 (`Elaboration.DeclarationsConsistent`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

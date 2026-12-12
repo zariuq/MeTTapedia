@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.MonoArrowImageAdjunction
-import Mathlib.CategoryTheory.FiberedCategory.BasedCategory
-import Mathlib.CategoryTheory.Bicategory.Adjunction.Basic
+module
+
+public import Mettapedia.CategoryTheory.MonoArrowImageAdjunction
+public import Mathlib.CategoryTheory.FiberedCategory.BasedCategory
+public import Mathlib.CategoryTheory.Bicategory.Adjunction.Basic
 
 /-!
 # Image and comprehension as an adjunction over the base
@@ -11,6 +13,8 @@ identities lift to the actual bicategory of based categories. Cartesian
 preservation by image additionally requires stability of images under base
 change; it is not inferred from this based adjunction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

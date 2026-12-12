@@ -1,5 +1,9 @@
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardComposedRealization
-import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteStructuredCPass
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardComposedRealization
+public import Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardExecuteStructuredCPass
+
+@[expose] public section
 
 /-!
 # The composed call guard realized by StructuredC invocations in both phases
@@ -631,3 +635,5 @@ end PhaseOnly
 #print axioms PhaseOnly.sat_not_reflected
 
 end Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardComposedInvocationRealization
+
+end

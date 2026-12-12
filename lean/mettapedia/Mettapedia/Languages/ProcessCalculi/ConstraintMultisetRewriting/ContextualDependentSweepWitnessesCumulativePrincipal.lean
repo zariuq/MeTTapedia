@@ -1,4 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesCumulativeRun
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentSweepWitnessesCumulativeRun
+import all Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
 
 /-!
 # A store of the fragment that is solvable and has no principal answer
@@ -27,6 +30,9 @@ be `aY z` over a fresh `z : U1`, with normal form `Z`.
   (`spine_small_wide`), so `Z` is a type of `U0` over `z : U1` already. Then `Z` under `ρ` is a type of `U0` equal
   to `z`, and `z : U1` is not a type of `U0` (`var_not_small`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

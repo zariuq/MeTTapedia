@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeScheduledFiring
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Knowledge
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeScheduledFiring
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.JointFirings.Knowledge
 
 /-!
 # The native write phase of the shared snapshot scheduler
@@ -10,6 +12,8 @@ member: that would be unsound for joint knowledge. Once
 the schedule chooses, the same emitted code implements
 the funded transition for all disciplines.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3200000

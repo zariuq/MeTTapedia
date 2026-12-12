@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionContinuous
+module
+
+public import Mettapedia.Languages.Metamath.MM2CompressedProofAssertionContinuous
 
 /-!
 # Canonical generated frame for a compressed assertion launch
@@ -8,6 +10,9 @@ launch space.  The construction retains the real cursor handlers and the
 already exhausted speculative proof probe, so scheduling is proved against
 the assembled target inventory rather than a singleton phase.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

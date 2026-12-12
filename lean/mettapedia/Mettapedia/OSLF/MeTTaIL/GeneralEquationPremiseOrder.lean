@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseOrderedAdmission
-import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobs
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseOrderedAdmission
+public import Mettapedia.OSLF.MeTTaIL.GeneralEquationJobs
 
 /-!
 # Ordered child evaluation for conditional equations
@@ -9,6 +11,9 @@ declarations. Every actual child firing has a registered lower index, and
 the authored rule stratification orders its recursively retained history.
 No reverse truth condition on equation guards is required.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

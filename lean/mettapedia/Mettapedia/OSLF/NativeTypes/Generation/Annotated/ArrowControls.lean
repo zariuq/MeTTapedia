@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Generation.Annotated.Schemas
-import Mettapedia.OSLF.NativeTypes.Modal.SourceCarrierControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.Annotated.Schemas
+public import Mettapedia.OSLF.NativeTypes.Modal.SourceCarrierControls
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

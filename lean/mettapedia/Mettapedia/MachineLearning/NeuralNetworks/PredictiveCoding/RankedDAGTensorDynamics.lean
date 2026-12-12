@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.CertifiedDampedDescent
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.DAGScheduleExactness
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.CertifiedDampedDescent
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.DAGScheduleExactness
 
 /-!
 # Energy-derived transport on finite ranked tensor DAGs
@@ -18,6 +20,8 @@ Thus any different credit requires state displacement or incomplete reverse
 force (which can arise from finite settling, precision, or curvature), not a
 renamed reverse sweep.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

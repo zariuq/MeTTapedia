@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMatching
-import Mettapedia.OSLF.MeTTaIL.CollectionSelectionTrace
-import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCertified
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ScopedCollectionMatching
+public import Mettapedia.OSLF.MeTTaIL.CollectionSelectionTrace
+public import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineCertified
 
 /-!
 # Equational collection jobs on the shared scoped machine
@@ -14,6 +16,9 @@ The initial finite allocation enumeration is eager. Fuel counts shared-engine
 ticks per allocation, not the cost of constructing the allocation list.
 Nested matching retains the existing scoped argument semantics.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

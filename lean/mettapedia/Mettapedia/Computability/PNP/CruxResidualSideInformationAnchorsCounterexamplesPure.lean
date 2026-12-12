@@ -1,9 +1,11 @@
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCollisionMassCollisions
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCollisionMassSourceDetermined
-import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCollisionMassResolvedMass
-import Mettapedia.Computability.PNP.ResidualSideInformationPureResidualGap
-import Mettapedia.Computability.PNP.ResidualSideInformationNonSourceDeterminedGap
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostBalancingCollapse
+module
+
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCollisionMassCollisions
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCollisionMassSourceDetermined
+public import Mettapedia.Computability.PNP.CruxResidualSideInformationAnchorsCollisionMassResolvedMass
+public import Mettapedia.Computability.PNP.ResidualSideInformationPureResidualGap
+public import Mettapedia.Computability.PNP.ResidualSideInformationNonSourceDeterminedGap
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostBalancingCollapse
 
 /-!
 # PNP residual-side-information anchors: pure and orbit-invisible counterexamples
@@ -11,6 +13,8 @@ import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostBalanci
 These concrete surfaces show that pure residual obstruction data and supported
 non-source-determined variation are not, by themselves, success criteria.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

@@ -1,10 +1,12 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLambdaClassifiedInstance
-import Mettapedia.OSLF.Syntax.LambdaPatternRendering
-import Mettapedia.OSLF.Syntax.VariablePosition
-import Mettapedia.GSLT.LanguageDef.LambdaContinuedInteraction
-import Mettapedia.GSLT.LanguageDef.BinderTypingInversion
-import Mettapedia.GSLT.LanguageDef.ContinuationSignatureInversion
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLambdaClassifiedInstance
+public import Mettapedia.OSLF.Syntax.LambdaPatternRendering
+public import Mettapedia.OSLF.Syntax.VariablePosition
+public import Mettapedia.GSLT.LanguageDef.LambdaContinuedInteraction
+public import Mettapedia.GSLT.LanguageDef.BinderTypingInversion
+public import Mettapedia.GSLT.LanguageDef.ContinuationSignatureInversion
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # The lambda iGSLT inside its classified presentation
@@ -27,6 +29,9 @@ that bijection:
   congruence rules applies, and abstraction congruence reaches redexes over
   open terms, which the closed carrier does not contain.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -256,7 +261,7 @@ theorem exists_encode : ∀ (size : Nat) {Γ : Ctx sig} {pattern : Pattern},
             | cons representation abstractionType abstractionTyped tailTyped =>
                 cases tailTyped
                 rename_i abstraction
-                obtain ⟨body, rfl⟩ :=
+                obtain ⟨label, body, rfl⟩ :=
                   (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp
                     representation
                 obtain rfl : TypeExpr.arrow (.base "Term") (.base "Term") = _ :=
@@ -269,6 +274,8 @@ theorem exists_encode : ∀ (size : Nat) {Γ : Ctx sig} {pattern : Pattern},
                 simp only [Pattern.hasCanonicalBinderMetadata,
                   Pattern.hasCanonicalBinderMetadataList, Option.isNone_none, Bool.true_and,
                   Bool.and_eq_true, and_true] at canonical
+                obtain ⟨labelNone, canonical⟩ := canonical
+                obtain rfl : label = none := Option.isNone_iff_eq_none.mp labelNone
                 simp only [Pattern.apply.sizeOf_spec, List.cons.sizeOf_spec,
                   List.nil.sizeOf_spec, Pattern.lambda.sizeOf_spec] at bound
                 obtain ⟨bodyTerm, bodyEq⟩ :=

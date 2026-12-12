@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ResolutionDemandObstructionPrediction
+module
+
+public import Mettapedia.Computability.PNP.ResolutionDemandObstructionPrediction
 
 /-!
 # P vs NP crux: resolving-point witnesses
@@ -7,6 +9,8 @@ This module turns positive advantage or positive orbit-resolving mass into an
 explicit positive-weight point where the residual side channel changes across
 the involution.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

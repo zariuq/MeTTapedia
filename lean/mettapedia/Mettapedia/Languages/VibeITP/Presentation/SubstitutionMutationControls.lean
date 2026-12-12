@@ -1,4 +1,8 @@
-import Mettapedia.Languages.VibeITP.Presentation.SubstitutionControls
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SubstitutionControls
+
+@[expose] public section
 
 /-!
 # Authored substitution equation mutation
@@ -15,14 +19,14 @@ open ComputationalData ComputationalShift
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 
 /-- Only the authored reverse-index expression changes. -/
-private def forwardIndex (equation : Equation) : Equation :=
+def forwardIndex (equation : Equation) : Equation :=
   if equation.name = "substitute-parameter" then
     { equation with body := .expr [.sym "vibe:shift", .var "table",
       .expr [.sym "vibe:get-default", .var "images", .var "relative", encode (.bvar 0)],
       .var "offset", natural 0] }
   else equation
 
-private def forwardIndexProgram : Program := shiftProgram ++ substitutionEquations.map forwardIndex
+def forwardIndexProgram : Program := shiftProgram ++ substitutionEquations.map forwardIndex
 
 local notation "M" => forwardIndexProgram
 local notation "A" => substitutionEquations
@@ -65,8 +69,8 @@ private theorem first_image (first : Term) (rest : List Term) (default : Term) :
   exact Evaluates.call (by simp [Special]) (.cons (.variable (by rfl)) .nil)
     (Applies.primitive (by rfl) (computationalHost_list_view (first :: rest)))
 
-private def images : Term := .list (encodeTerms [.bvar 16, .bvar 17])
-private def answer : Term := encodeResult (some (.bvar 16))
+def images : Term := .list (encodeTerms [.bvar 16, .bvar 17])
+def answer : Term := encodeResult (some (.bvar 16))
 
 private theorem mutated_parameter :
     Applies M H "vibe:subst-bvar-param" [.sym "True", encodeTable [], natural 2, images, natural 0, natural 0]
@@ -143,3 +147,5 @@ theorem changed_parameter_equation_changes_completed_result :
       (Applies.primitive (by rfl) (computationalHost_zero 2))
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalSubstitution.MutationControls
+
+end

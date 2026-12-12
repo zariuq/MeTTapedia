@@ -1,4 +1,30 @@
-import Mettapedia.Examples.Compression.PreparedSourceControls
+module
+
+public import Mettapedia.Examples.Compression.PreparedSourceControls
+
+public meta import Mettapedia.Examples.Compression.PreparedSourceControls
+import all Mettapedia.Examples.Compression.PreparedSourceControls
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Literal E2 jobs and complete entry-worker controls
@@ -123,3 +149,5 @@ theorem every_finite_entry_observation_has_reconstruction_and_strict_decrease
   simpa using PreparedICSearch.entry_emitted_reconstructs source [true, false] count phase emitted
 
 end Mettapedia.Examples.Compression.E2EntryControls
+
+end

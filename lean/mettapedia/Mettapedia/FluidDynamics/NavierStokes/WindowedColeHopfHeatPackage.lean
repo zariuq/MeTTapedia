@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.GeometricColeHopfHeatFeffermanInterface
-import Mettapedia.FluidDynamics.NavierStokes.WindowedCutoffApproximation
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.GeometricColeHopfHeatFeffermanInterface
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedCutoffApproximation
 
 /-!
 # Windowed Cole-Hopf Heat Package
@@ -11,6 +13,8 @@ route.
 So the window leaving the stricter `EnergyProfile` shell is not yet a failure
 of the present approximation-and-envelope package.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

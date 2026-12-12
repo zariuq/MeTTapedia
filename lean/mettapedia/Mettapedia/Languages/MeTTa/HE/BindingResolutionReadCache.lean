@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.BindingResolutionReadSupport
-import Mettapedia.Machines.ReadCertifiedGuard
+module
+
+public import Mettapedia.Languages.MeTTa.HE.BindingResolutionReadSupport
+public import Mettapedia.Machines.ReadCertifiedGuard
 
 /-!
 # Certified reuse of the existing HE binding resolver
@@ -15,6 +17,9 @@ binding store nor identifies this pure model with mutable C storage. A C adapter
 must additionally establish ownership, frame identity, lifetime and complete
 rollback observations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

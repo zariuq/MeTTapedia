@@ -1,7 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.SingleRelyRequests
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementScopeResize
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.Open.SingleRelyRequests
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementScopeResize
 
 /-! # The generated request projection is the actual double comprehension projection -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

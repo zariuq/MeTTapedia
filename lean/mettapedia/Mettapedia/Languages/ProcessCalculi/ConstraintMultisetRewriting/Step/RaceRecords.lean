@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceCommit
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObservationModulo
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.RaceCommit
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ObservationModulo
 
 /-!
 # Records and histories
@@ -29,6 +31,8 @@ bisimilar configurations (`bisimilar_rename`). Equivalence modulo the knowledge 
 identities (`Observation.ModuloEquivalent`) does see them, so it is strictly finer
 (`moduloEquivalent_strictly_finer`): holding `true` and holding `false`, with `true` escaped.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

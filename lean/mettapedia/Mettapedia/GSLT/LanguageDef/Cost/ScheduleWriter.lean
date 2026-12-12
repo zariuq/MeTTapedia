@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RunAccount
-import Mettapedia.GSLT.LanguageDef.Cost.Layer.Operational
+module
+
+public import Mettapedia.CategoryTheory.RunAccount
+public import Mettapedia.GSLT.LanguageDef.Cost.Layer.Operational
 
 /-!
 # Writer interpretation of funded Cost schedules
@@ -15,6 +17,9 @@ The input still retains wave order and funding evidence.  It does not assert
 that an unfunded wrapper simulates a base rewrite, or give the authored language
 transformer a monad structure.
 -/
+
+
+@[expose] public section
 
 open _root_.CategoryTheory
 open Mettapedia.Algebra

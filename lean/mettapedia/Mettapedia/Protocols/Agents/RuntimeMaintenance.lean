@@ -1,4 +1,6 @@
-import Std
+module
+
+public import Std
 
 /-!
 # Maintenance preserves the admitted view and the committed turn
@@ -17,6 +19,8 @@ immutable logical snapshot.
 Recycling is a request to leave after the current turn reaches a durable
 checkpoint. A returned provider response alone does not establish settlement.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Protocols.Agents.RuntimeMaintenance

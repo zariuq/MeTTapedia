@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Generation.Checking
-import Mettapedia.OSLF.MeTTaIL.Complete.Coherence
-import Mettapedia.OSLF.Framework.GSLTQuotientCoherence
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.Checking
+public import Mettapedia.OSLF.MeTTaIL.Complete.Coherence
+public import Mettapedia.OSLF.Framework.GSLTQuotientCoherence
 
 /-!
 # Native frontier observations for declared equation and collection profiles
@@ -14,6 +16,9 @@ tests of a representative's raw shape do not receive a quotient interpretation.
 This is a consumer of the existing frontier and coherence proofs. It does not
 change the admission rules of `IndexedModal.Joined.Installed`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

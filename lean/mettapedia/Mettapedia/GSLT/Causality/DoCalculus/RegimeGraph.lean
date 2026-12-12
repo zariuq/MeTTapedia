@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.DoCalculus.Adjustment
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparation
+module
+
+public import Mettapedia.GSLT.Causality.DoCalculus.Adjustment
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparation
 
 /-!
 # Regime variables for the do-calculus
@@ -22,6 +24,8 @@ transfer theorems `dsep_regime_rule2` and `dsep_regime_rule3`.
   Inference 9(1):39–77 (regime / intervention indicator variables `F_v → v`
   reducing do-calculus Rules 2 and 3 to ordinary d-separation).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

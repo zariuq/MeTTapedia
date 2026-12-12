@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestPackage
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedInductiveGuestPackage
+
+@[expose] public section
 
 /-!
 # Complete instantiation of parameterized indexed computation schemas
@@ -205,3 +209,5 @@ theorem decoded_iff_unfold (left right : Tm Head m) :
 #print axioms decoded_iff_unfold
 
 end Mettapedia.GSLT.LanguageDef.IndexedInductive.Guest.Instantiation
+
+end

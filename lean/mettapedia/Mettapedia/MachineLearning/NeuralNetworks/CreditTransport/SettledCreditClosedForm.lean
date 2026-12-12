@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CarrierCutHybridDescent
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.CarrierCutHybridDescent
 
 /-!
 # Closed-form settled credit for affine task-gradient fields
@@ -26,6 +28,9 @@ prediction.  Three consequences:
   relative magnitude is `μ * ‖p - m‖ / ‖δ‖`, and it does not vanish as the
   rate or depth vary.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

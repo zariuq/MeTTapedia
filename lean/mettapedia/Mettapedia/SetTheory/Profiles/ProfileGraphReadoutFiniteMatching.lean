@@ -1,5 +1,9 @@
-import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutFinite
-import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutMaterial
+module
+
+public import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutFinite
+public import Mettapedia.SetTheory.Profiles.ProfileGraphReadoutMaterial
+
+@[expose] public section
 
 /-!
 # Constructed matching strategies for finite stationary presentations
@@ -85,3 +89,5 @@ theorem stationary_readout_kernel (point : D) (first : α) (second : β) :
     exact (readout_kernel D _ _).mpr ⟨stationaryMatching D left right related⟩
 
 end Mettapedia.SetTheory.Profiles.ProfileGraphReadout.Finite
+
+end

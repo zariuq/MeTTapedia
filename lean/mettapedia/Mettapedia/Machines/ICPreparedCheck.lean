@@ -1,4 +1,30 @@
-import Mettapedia.Machines.ICPhysicalCheck
+module
+
+public import Mettapedia.Machines.ICPhysicalCheck
+
+public meta import Mettapedia.Machines.ICPhysicalCheck
+import all Mettapedia.Machines.ICPhysicalCheck
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+public section
 
 /-!
 # Charged preparation of original-word IC tasks
@@ -22,7 +48,7 @@ local instance : Fintype (NaturalWordMachine.machine.Γ NaturalWordMachine.machi
 local instance : Inhabited (NaturalWordMachine.machine.Γ NaturalWordMachine.machine.k₁) := inferInstanceAs (Inhabited Γ')
 local instance : Inhabited (NaturalWordMachine.machine.Γ NaturalWordMachine.machine.k₀) := inferInstanceAs (Inhabited Bool)
 
-def preparation : FinTM2 := FramedWordMapping.machine NaturalWordMachine.machine
+@[expose] def preparation : FinTM2 := FramedWordMapping.machine NaturalWordMachine.machine
 
 local instance : Fintype (preparation.Γ preparation.k₁) := inferInstanceAs (Fintype (Option Γ'))
 local instance : Inhabited (preparation.Γ preparation.k₁) := inferInstanceAs (Inhabited (Option Γ'))
@@ -61,12 +87,12 @@ noncomputable def prepare_task (descriptive feature original : BinString) :
 
 variable {algorithm : ConditionalAlgorithm}
 
-def machine (source : ConditionalSourceMachine.Presentation NaturalWordEncoding.codec algorithm) : FinTM2 :=
+@[expose] def machine (source : ConditionalSourceMachine.Presentation NaturalWordEncoding.codec algorithm) : FinTM2 :=
   StackMachineComposition.machine preparation (ICPhysicalCheck.machine source) (Equiv.refl (Option Γ'))
 
 attribute [local implicit_reducible] preparation machine
 
-def wordCost (descriptive feature original residual rebuilt : BinString) : Nat :=
+@[expose] def wordCost (descriptive feature original residual rebuilt : BinString) : Nat :=
   288 * (descriptive.length + feature.length + original.length + residual.length + rebuilt.length + 9)
 
 noncomputable def outputs (source : ConditionalSourceMachine.Presentation NaturalWordEncoding.codec algorithm)
@@ -144,3 +170,5 @@ theorem worker_sound (source : ConditionalSourceMachine.Presentation NaturalWord
   exact sound source executed
 
 end Mettapedia.Machines.ICPreparedCheck
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.C11.CestaLocatedExpressions
-import Mettapedia.Languages.C11.StatementHistory
+module
+
+public import Mettapedia.Languages.C11.CestaLocatedExpressions
+public import Mettapedia.Languages.C11.StatementHistory
 
 /-!
 # Cesta statement syntax into retained C11 control
@@ -13,6 +15,9 @@ additional control and lifetime components and are not silently erased.
 The ordinary parser and selection of a canonical parse remain separate from
 this elaboration of a selected canonical statement tree.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

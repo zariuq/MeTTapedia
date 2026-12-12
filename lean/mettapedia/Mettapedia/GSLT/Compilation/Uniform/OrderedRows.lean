@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.RootRewritesOnTheStep
-import Mettapedia.GSLT.Compilation.Uniform.OrderedMatching
+module
+
+public import Mettapedia.GSLT.Compilation.RootRewritesOnTheStep
+public import Mettapedia.GSLT.Compilation.Uniform.OrderedMatching
 
 /-!
 # Ordered patterns as row patterns
@@ -17,6 +19,9 @@ of that list, and as a rest it closes the list of the elements before it.
 Controls: a head and a tail are lowered (`Controls.head_tail_lowers`), and a bag is not
 (`Controls.bag_not_lowered`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

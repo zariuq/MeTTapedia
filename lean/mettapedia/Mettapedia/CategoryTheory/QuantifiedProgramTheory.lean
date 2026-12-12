@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.ConjunctiveProgramTheory
-import Mettapedia.CategoryTheory.QuantifiedClosedTheory
+module
+
+public import Mettapedia.CategoryTheory.ConjunctiveProgramTheory
+public import Mettapedia.CategoryTheory.QuantifiedClosedTheory
 
 /-!
 # Quantified program theories with complete operational maps
@@ -14,6 +16,8 @@ The forgetful functor retains the complete conjunctive program theory.
 Its fullness records earned uniqueness of quantifier operations, rather
 than omission of an independent preservation obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

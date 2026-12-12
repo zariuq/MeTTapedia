@@ -1,4 +1,6 @@
-import Mettapedia.Logic.MarkovLogicInfiniteCylinders
+module
+
+public import Mettapedia.Logic.MarkovLogicInfiniteCylinders
 
 /-!
 # Infinite MLN Cluster-Point Frontend
@@ -16,6 +18,9 @@ corresponding Lean-level notions:
 - equivalence between the two in our Boolean product setting,
 - local-query convergence as a corollary via the cylinder bridge.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicInfiniteClusterFrontend
 

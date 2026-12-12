@@ -15,7 +15,12 @@ Grounding:
   * Harper/PFPL STT supplies the binder/application reading; this M2 file proves parser
     scope soundness, while the M3 bridge delegates acceptance to the imported kernel.
 -/
-import Mettapedia.GSLT.LanguageDef.LF
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mettapedia.GSLT.LanguageDef.LF
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.HOL
 
@@ -43,7 +48,8 @@ end WellScoped
 inductive Tok where
   | hall | hex | hlam | hdot | hiff | himp | hor | hand | heq | hnot | lpar | rpar
   | id : String → Tok
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.HOL.Tok
 
 /-- de Bruijn index of the innermost binding of `s` in `ctx` (head = innermost). -/
 def ctxIdx : List String → String → Option Nat
@@ -257,10 +263,10 @@ theorem ctxIdx_lt : ∀ {ctx : List String} {s : String} {i : Nat},
     simp only [ctxIdx] at h
     simp only [List.length_cons]
     by_cases he : hd = s
-    · rw [if_pos he] at h
+    · rw [ite_eq_left he] at h
       simp only [Option.some.injEq] at h
       omega
-    · rw [if_neg he] at h
+    · rw [ite_eq_right he] at h
       cases hj : ctxIdx tl s with
       | none =>
         rw [hj] at h

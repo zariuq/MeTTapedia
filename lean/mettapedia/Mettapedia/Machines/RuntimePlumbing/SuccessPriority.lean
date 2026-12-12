@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Prefix behavior of success-priority error selection
@@ -13,6 +15,8 @@ error before completion is generally unsound.
 Preservation of effects, demand, fairness and faults under an actual streaming
 implementation is a separate operational obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

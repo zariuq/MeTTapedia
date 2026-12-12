@@ -1,7 +1,10 @@
-import Mathlib.Tactic
-import Mathlib.Tactic.Ring
-import Mathlib.Data.Nat.Digits.Lemmas
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mathlib.Tactic
+public import Mathlib.Tactic.Ring
+public import Mathlib.Data.Nat.Digits.Lemmas
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+import all Init.Data.Repr
 
 /-!
 # Walters--Zantema digit-application arithmetic
@@ -15,6 +18,9 @@ unary applications.
 The DA rules themselves contain addition and multiplication.  No native
 arithmetic relation or host evaluator occurs in the generated presentation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.WaltersZantemaDA
 
@@ -37,7 +43,7 @@ theorem mem_digits_iff (schema : Schema) (digit : Nat) :
 
 end Schema
 
-private def ctor (label category : String)
+def ctor (label category : String)
     (parameters : List (String × String))
     (policy : Option TermEvalPolicy := none) : GrammarRule := {
   label := label
@@ -71,10 +77,10 @@ def digit (index : Nat) (body : Pattern) : Pattern :=
 def star (index : Nat) (body : Pattern) : Pattern :=
   a (starLabel index) [body]
 
-private def natVariable (name : String) : String × TypeExpr :=
+def natVariable (name : String) : String × TypeExpr :=
   (name, .base "Nat")
 
-private def rule (name : String) (metavariables : List String)
+def rule (name : String) (metavariables : List String)
     (left right : Pattern) : RewriteRule := {
   name := name
   typeContext := metavariables.map natVariable
@@ -148,7 +154,7 @@ def Sound {schema : Schema} (authored : AuthoredRule schema) : Prop :=
 
 end AuthoredRule
 
-private def instanceName (family : Nat) (schema : Schema)
+def instanceName (family : Nat) (schema : Schema)
     (indices : List Nat := []) : String :=
   let suffix := indices.foldl (fun text index => text ++ s!",{index}") ""
   s!"wz-da:{family}[radix={schema.radix}{suffix}]"
@@ -371,10 +377,10 @@ def rule10Family (schema : Schema) : List RewriteRule :=
 def rewrites (schema : Schema) : List RewriteRule :=
   (authoredRules schema).map AuthoredRule.toRewriteRule
 
-private def digitCtor (index : Nat) : GrammarRule :=
+def digitCtor (index : Nat) : GrammarRule :=
   ctor (digitLabel index) "Nat" [("body", "Nat")]
 
-private def starCtor (index : Nat) : GrammarRule :=
+def starCtor (index : Nat) : GrammarRule :=
   ctor (starLabel index) "Nat" [("body", "Nat")] (some .rewrite)
 
 /-- Constructor signature of one generated DA instance. -/
@@ -752,7 +758,7 @@ def RuleShape.ofRule (generated : RewriteRule) : RuleShape := {
   right := generated.right
 }
 
-private def paperShape (metavariables : List String)
+def paperShape (metavariables : List String)
     (left right : Pattern) : RuleShape := {
   typeContext := metavariables.map natVariable
   premises := []

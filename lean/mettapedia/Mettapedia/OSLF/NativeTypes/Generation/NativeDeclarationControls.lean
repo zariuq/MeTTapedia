@@ -1,7 +1,13 @@
-import Mettapedia.OSLF.NativeTypes.Generation.NativeDeclarations
-import Mettapedia.OSLF.NativeTypes.Instances.LetCase.Language
-import Mettapedia.OSLF.Syntax.LambdaAuthoredFullRuleProfile
-import Mettapedia.Languages.PartrecMachine.LanguageDef
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeDeclarations
+public meta import Mettapedia.OSLF.NativeTypes.Generation.NativeDeclarations
+public import Mettapedia.OSLF.NativeTypes.Instances.LetCase.Language
+public meta import Mettapedia.OSLF.NativeTypes.Instances.LetCase.Language
+public import Mettapedia.OSLF.Syntax.LambdaAuthoredFullRuleProfile
+public meta import Mettapedia.OSLF.Syntax.LambdaAuthoredFullRuleProfile
+public import Mettapedia.Languages.PartrecMachine.LanguageDef
+public meta import Mettapedia.Languages.PartrecMachine.LanguageDef
 
 /-!
 # Executable declaration and dependent-header controls
@@ -12,6 +18,9 @@ parameters, and executable native certificates for every generated header.
 These controls exercise declaration generation; operational execution and
 semantic comparison are verified by their separate general laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

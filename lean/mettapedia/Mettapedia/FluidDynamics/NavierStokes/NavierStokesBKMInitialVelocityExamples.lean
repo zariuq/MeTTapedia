@@ -1,6 +1,8 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMInitialVelocityExamplesConstant
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMInitialVelocityExamplesAffineShear
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMInitialVelocityExamplesHeatShear
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMInitialVelocityExamplesConstant
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMInitialVelocityExamplesAffineShear
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesBKMInitialVelocityExamplesHeatShear
 
 /-!
 # BKM initial-velocity example compatibility hub

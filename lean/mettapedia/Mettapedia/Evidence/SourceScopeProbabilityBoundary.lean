@@ -1,5 +1,7 @@
-import Mettapedia.Evidence.SourceScoped
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNMultiPathDependency
+module
+
+public import Mettapedia.Evidence.SourceScoped
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNMultiPathDependency
 
 /-!
 # Source separation is not stochastic independence
@@ -22,6 +24,8 @@ check licenses non-reuse bookkeeping.  Product rules additionally require a
 probabilistic realization theorem, a Bayesian-network separation certificate,
 or another explicit stochastic-independence authority.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

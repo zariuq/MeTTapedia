@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedQuantifiedExtension
-import Mettapedia.CategoryTheory.InternalPredicateImplicationMaps
-import Mettapedia.CategoryTheory.InternalPredicateImplicationFunctionMaps
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedQuantifiedExtension
+public import Mettapedia.CategoryTheory.InternalPredicateImplicationMaps
+public import Mettapedia.CategoryTheory.InternalPredicateImplicationFunctionMaps
 
 /-!
 # Quantified completion retains locally qualified implication
@@ -11,6 +13,9 @@ resulting operation and both complete inputs. Applying the same contract
 to restriction retains the original implication before completion. The
 quantifier extension introduces no implication-preservation hypothesis.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Bicategory.Functor.Pseudofunctor
-import Mettapedia.TypeTheory.LocallyThinWhiskeredCellBicategory
+module
+
+public import Mathlib.CategoryTheory.Bicategory.Functor.Pseudofunctor
+public import Mettapedia.TypeTheory.LocallyThinWhiskeredCellBicategory
 
 /-!
 # Mapping out of a locally thin authored-cell extension
@@ -20,6 +22,8 @@ This is the fixed-object-and-one-cell mapping-out property needed by the mode
 theory.  It does not claim an equivalence between bicategories of all
 pseudofunctors and transformations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

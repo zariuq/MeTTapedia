@@ -1,7 +1,9 @@
-import Mettapedia.Languages.MM0.Translation.FirstOrderSyntax
-import Mettapedia.Languages.MM0.Kernel.AdmissibleSubstitution
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mettapedia.GSLT.LanguageDef.SortedFirstOrderRules
+module
+
+public import Mettapedia.Languages.MM0.Translation.FirstOrderSyntax
+public import Mettapedia.Languages.MM0.Kernel.AdmissibleSubstitution
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mettapedia.GSLT.LanguageDef.SortedFirstOrderRules
 
 /-!
 # Many-sorted first-order declarations compiled to MM0
@@ -13,6 +15,9 @@ Declaration names and their authored order remain available beside MM0's
 numeric signature. Context translation uses regular variables with empty
 bound-variable dependencies.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

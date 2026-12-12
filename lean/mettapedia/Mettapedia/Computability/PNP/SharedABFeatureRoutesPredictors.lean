@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.ABDecisionListRoute
-import Mettapedia.Computability.PNP.SharedExactABFeatureFamilies
+module
+
+public import Mettapedia.Computability.PNP.ABDecisionListRoute
+public import Mettapedia.Computability.PNP.SharedExactABFeatureFamilies
 
 /-!
 # Shared `(a,b)` feature route predictors
@@ -8,6 +10,8 @@ This module contains the raw reduced-surface predictors and the definitional
 equations relating them to their exact-surface counterparts through
 `abVisibleData`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

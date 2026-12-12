@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.CartesianContextProducts
-import Mathlib.CategoryTheory.ObjectProperty.Local
-import Mathlib.CategoryTheory.MorphismProperty.IsSmall
-import Mathlib.CategoryTheory.ConcreteCategory.EpiMono
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianContextProducts
+public import Mathlib.CategoryTheory.ObjectProperty.Local
+public import Mathlib.CategoryTheory.MorphismProperty.IsSmall
+public import Mathlib.CategoryTheory.ConcreteCategory.EpiMono
 
 /-!
 # Binary-product preservation as a local-object condition
@@ -14,6 +16,8 @@ exactly when it preserves that chosen binary product.
 This identifies the actual equations a later reflection must impose. It does
 not itself construct the reflector or a relative free classifying category.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

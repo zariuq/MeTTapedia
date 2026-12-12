@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.NativeLocalTypeFormers
-import Mathlib.Data.Fintype.Card
-import Mathlib.SetTheory.Cardinal.Finite
-import Mathlib.Tactic.NormNum
+module
+
+public import Mettapedia.TypeTheory.NativeLocalTypeFormers
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Varying native parameter-space controls
@@ -13,6 +15,9 @@ The universal parameter-space evaluator recovers that map, and a
 nonidentity context substitution changes the argument domain. Erasing the
 name changes the decoded domain and cannot preserve the original family.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

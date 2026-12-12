@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.InexactForwardBackward
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.InexactForwardBackward
 
 /-!
 # Time-varying inexact contraction schedules
@@ -22,6 +24,9 @@ The theorem is deliberately conditional on a contraction certificate and
 uniform stagewise approximation.  It does not infer either condition from an
 unmeasured neural settling loop.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport
 

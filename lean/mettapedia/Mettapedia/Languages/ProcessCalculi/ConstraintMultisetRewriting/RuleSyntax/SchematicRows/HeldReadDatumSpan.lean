@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Materialization
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SchematicRows.Materialization
 
 /-!
 # The actual materialized state has a two-image term span
@@ -9,6 +11,8 @@ ordinary labels and retained held arguments are inspected separately. The
 span is derived from the real `RFiring.result`; it is not a new freshness
 assumption or a replacement state definition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.PathMap.PathAlgebra.ZippyLaws
+module
+
+public import Mettapedia.OSLF.PathMap.PathAlgebra.ZippyLaws
 
 /-!
 # The path-space operations and their laws
@@ -40,6 +42,8 @@ finite-language semantics of `FinLanguage`.
 `Finset.inf` over the head set, because that would need a top element and a finite path space
 has none.  Branch `b` resolves this the same way, by seeding the fold with the first head.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.PathAlgebra
 

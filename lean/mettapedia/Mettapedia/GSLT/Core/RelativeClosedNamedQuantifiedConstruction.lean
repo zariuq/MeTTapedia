@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedControls
-import Mettapedia.CategoryTheory.RelativeClosedImplicativeQuantifiedMonad
+module
+
+public import Mettapedia.GSLT.Core.RelativeClosedNamedQuantifiedControls
+public import Mettapedia.CategoryTheory.RelativeClosedImplicativeQuantifiedMonad
 
 /-!
 # Complete named operators and firing evidence through the construction fold
@@ -14,6 +16,9 @@ This is the admitted conjunctive/implicative quantified profile. A free
 extension from bare program theories and stronger logical capabilities
 require their own admission and universal-property comparisons.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

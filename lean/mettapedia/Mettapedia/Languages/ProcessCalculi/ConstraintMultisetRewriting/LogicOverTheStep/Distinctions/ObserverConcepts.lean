@@ -1,4 +1,6 @@
-import Mettapedia.Cybernetics.DistinctionCalculus.ConstructionMiddle
+module
+
+public import Mettapedia.Cybernetics.DistinctionCalculus.ConstructionMiddle
 
 /-!
 # The concepts of an observer family
@@ -35,6 +37,8 @@ the distinction calculus with transitive non-exclusion. Its concepts by exclusio
 Controls: `Controls.strict` (no readings against the identity reading on `Bool`), and
 `Controls.not_respects` (an operation on `Bool` that splits what the empty family identifies).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

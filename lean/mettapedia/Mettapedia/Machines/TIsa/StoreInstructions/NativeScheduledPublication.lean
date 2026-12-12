@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeWorldPublication
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedSnapshotAppend
-import Mettapedia.Machines.TIsa.Derivation.SymbolicSchedules
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeWorldPublication
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedSnapshotAppend
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicSchedules
 
 /-!
 # One native publication of a scheduled snapshot batch
@@ -11,6 +13,8 @@ identities and appends the opened outputs and the
 original equations together. No intermediate member
 is published as a separate snapshot.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2700000

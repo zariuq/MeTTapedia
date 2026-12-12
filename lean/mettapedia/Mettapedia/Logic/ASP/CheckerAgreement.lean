@@ -1,4 +1,8 @@
-import Mettapedia.Logic.ASP.Certificate
+module
+
+public import Mettapedia.Logic.ASP.Certificate
+
+@[expose] public section
 
 /-!
 # The certificate checker and the action-by-action LRAT checker agree
@@ -458,3 +462,5 @@ theorem checkCert_lrat_iff_check {actions : List Action} (noDelete : NoDelete ac
 end Program
 
 end Mettapedia.Logic.ASP
+
+end

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLLeibnizNativeQualifiedHOTGIntegration
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeHOLProofQualifiedExecutionCospan
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.HOLLeibnizNativeQualifiedHOTGIntegration
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.NativeHOLProofQualifiedExecutionCospan
 
 /-!
 # The retained HOL map-fusion proof at actual HOTG operations and native paths
@@ -21,6 +23,9 @@ equation-invariant possibility observation, while their exact chronological
 histories have different lengths.  No quotient of histories or effectful
 fusion principle is inferred.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.UniverseLevel
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId

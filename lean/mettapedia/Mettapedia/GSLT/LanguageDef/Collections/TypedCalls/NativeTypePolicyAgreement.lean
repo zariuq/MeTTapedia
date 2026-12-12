@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeAnnotationPolicy
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedReads
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeAnnotationPolicy
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.NativeTypeScopedReads
 
 /-!
 # Annotation-policy agreement on actual source reads
@@ -10,6 +12,9 @@ answers, unfinished reads and the final private-name supply. Symbol typing,
 polymorphic arrow rows and subtype queries remain available. This is not an
 agreement claim for sources containing expression-subject declarations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

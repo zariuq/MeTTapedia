@@ -1,9 +1,13 @@
-import Mettapedia.Languages.CHR.Machine
+module
+
+public import Mettapedia.Languages.CHR.Machine
 
 /-! Machine states whose rule occurrences all have heads: every scanned or
 searched occurrence lists at least one head, and every search frame has a
 head to try. A program's occurrence table has this property, and every tick
 keeps it. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,10 @@
-import Mettapedia.Logic.HOL.DerivationExtensionality
-import Mettapedia.Logic.FinitaryRuleSystem.Tree
-import Mathlib.Algebra.BigOperators.Fin
+module
+
+public import Mettapedia.Logic.HOL.DerivationExtensionality
+public import Mettapedia.Logic.FinitaryRuleSystem.Tree
+public import Mettapedia.Logic.DerivationList
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # Inspectable syntax for the extensional HOL derivation calculus
@@ -24,6 +28,8 @@ and separate duplicate assumption occurrences. Their erased intrinsic
 admissions coincide, so no decoder from that coarse admission recovers both.
 This supplies proof data, not a raw-byte trust boundary or a selected kernel.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -221,23 +227,21 @@ inductive RuleTag where
   | hyp | topI | botE | andI | andEL | andER | orIL | orIR | orE | impI | impE
   | notI | notE | allI | allE | exI | exE | eqRefl | eqSymm | eqTrans
   | eqPropI | eqPropEL | eqPropER | eqApp | eqAppArg | eqLam | funExt | beta | eta
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Logic.HOL.ProofSyntax.RuleTag
 
 structure RuleObservation where
   rule : RuleTag
   hypothesisOccurrence : Option Nat := none
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Logic.HOL.ProofSyntax.RuleObservation
 
 abbrev Tree (Const : Ty Base → Type v) :=
   Mettapedia.Logic.Derivation (Sequent Const) RuleObservation
 
-private def observationNode (sequent : Sequent Const) (rule : RuleObservation)
-    (children : List (Tree Const)) : Tree Const :=
-  .node sequent rule children.length children.get
-
 @[simp] theorem observationNode_nodeCount (sequent : Sequent Const) (rule : RuleObservation)
     (children : List (Tree Const)) :
-    (observationNode sequent rule children).nodeCount =
+    (Derivation.fromChildren sequent rule children).nodeCount =
       1 + ∑ i : Fin children.length, (children.get i).nodeCount := rfl
 
 /-- An ordered structural tree. It retains each node's exact sequent and
@@ -246,35 +250,35 @@ def observe {Γ : Ctx Base} {Δ : List (Formula Const Γ)} {φ : Formula Const �
     (proof : ProofSyntax Const Δ φ) : Tree Const :=
   let sequent : Sequent Const := ⟨Γ, Δ, φ⟩
   match proof with
-  | .hyp occurrence => observationNode sequent ⟨.hyp, some occurrence.val⟩ []
-  | .topI => observationNode sequent ⟨.topI, none⟩ []
-  | .botE proof => observationNode sequent ⟨.botE, none⟩ [proof.observe]
-  | .andI left right => observationNode sequent ⟨.andI, none⟩ [left.observe, right.observe]
-  | .andEL proof => observationNode sequent ⟨.andEL, none⟩ [proof.observe]
-  | .andER proof => observationNode sequent ⟨.andER, none⟩ [proof.observe]
-  | .orIL proof => observationNode sequent ⟨.orIL, none⟩ [proof.observe]
-  | .orIR proof => observationNode sequent ⟨.orIR, none⟩ [proof.observe]
-  | .orE cases left right => observationNode sequent ⟨.orE, none⟩ [cases.observe, left.observe, right.observe]
-  | .impI proof => observationNode sequent ⟨.impI, none⟩ [proof.observe]
-  | .impE function argument => observationNode sequent ⟨.impE, none⟩ [function.observe, argument.observe]
-  | .notI proof => observationNode sequent ⟨.notI, none⟩ [proof.observe]
-  | .notE negative positive => observationNode sequent ⟨.notE, none⟩ [negative.observe, positive.observe]
-  | .allI proof => observationNode sequent ⟨.allI, none⟩ [proof.observe]
-  | .allE _ proof => observationNode sequent ⟨.allE, none⟩ [proof.observe]
-  | .exI _ proof => observationNode sequent ⟨.exI, none⟩ [proof.observe]
-  | .exE existsProof body => observationNode sequent ⟨.exE, none⟩ [existsProof.observe, body.observe]
-  | .eqRefl _ => observationNode sequent ⟨.eqRefl, none⟩ []
-  | .eqSymm proof => observationNode sequent ⟨.eqSymm, none⟩ [proof.observe]
-  | .eqTrans left right => observationNode sequent ⟨.eqTrans, none⟩ [left.observe, right.observe]
-  | .eqPropI forward backward => observationNode sequent ⟨.eqPropI, none⟩ [forward.observe, backward.observe]
-  | .eqPropEL proof => observationNode sequent ⟨.eqPropEL, none⟩ [proof.observe]
-  | .eqPropER proof => observationNode sequent ⟨.eqPropER, none⟩ [proof.observe]
-  | .eqApp _ proof => observationNode sequent ⟨.eqApp, none⟩ [proof.observe]
-  | .eqAppArg _ proof => observationNode sequent ⟨.eqAppArg, none⟩ [proof.observe]
-  | .eqLam proof => observationNode sequent ⟨.eqLam, none⟩ [proof.observe]
-  | .funExt proof => observationNode sequent ⟨.funExt, none⟩ [proof.observe]
-  | .beta _ _ => observationNode sequent ⟨.beta, none⟩ []
-  | .eta _ => observationNode sequent ⟨.eta, none⟩ []
+  | .hyp occurrence => Derivation.fromChildren sequent ⟨.hyp, some occurrence.val⟩ []
+  | .topI => Derivation.fromChildren sequent ⟨.topI, none⟩ []
+  | .botE proof => Derivation.fromChildren sequent ⟨.botE, none⟩ [proof.observe]
+  | .andI left right => Derivation.fromChildren sequent ⟨.andI, none⟩ [left.observe, right.observe]
+  | .andEL proof => Derivation.fromChildren sequent ⟨.andEL, none⟩ [proof.observe]
+  | .andER proof => Derivation.fromChildren sequent ⟨.andER, none⟩ [proof.observe]
+  | .orIL proof => Derivation.fromChildren sequent ⟨.orIL, none⟩ [proof.observe]
+  | .orIR proof => Derivation.fromChildren sequent ⟨.orIR, none⟩ [proof.observe]
+  | .orE cases left right => Derivation.fromChildren sequent ⟨.orE, none⟩ [cases.observe, left.observe, right.observe]
+  | .impI proof => Derivation.fromChildren sequent ⟨.impI, none⟩ [proof.observe]
+  | .impE function argument => Derivation.fromChildren sequent ⟨.impE, none⟩ [function.observe, argument.observe]
+  | .notI proof => Derivation.fromChildren sequent ⟨.notI, none⟩ [proof.observe]
+  | .notE negative positive => Derivation.fromChildren sequent ⟨.notE, none⟩ [negative.observe, positive.observe]
+  | .allI proof => Derivation.fromChildren sequent ⟨.allI, none⟩ [proof.observe]
+  | .allE _ proof => Derivation.fromChildren sequent ⟨.allE, none⟩ [proof.observe]
+  | .exI _ proof => Derivation.fromChildren sequent ⟨.exI, none⟩ [proof.observe]
+  | .exE existsProof body => Derivation.fromChildren sequent ⟨.exE, none⟩ [existsProof.observe, body.observe]
+  | .eqRefl _ => Derivation.fromChildren sequent ⟨.eqRefl, none⟩ []
+  | .eqSymm proof => Derivation.fromChildren sequent ⟨.eqSymm, none⟩ [proof.observe]
+  | .eqTrans left right => Derivation.fromChildren sequent ⟨.eqTrans, none⟩ [left.observe, right.observe]
+  | .eqPropI forward backward => Derivation.fromChildren sequent ⟨.eqPropI, none⟩ [forward.observe, backward.observe]
+  | .eqPropEL proof => Derivation.fromChildren sequent ⟨.eqPropEL, none⟩ [proof.observe]
+  | .eqPropER proof => Derivation.fromChildren sequent ⟨.eqPropER, none⟩ [proof.observe]
+  | .eqApp _ proof => Derivation.fromChildren sequent ⟨.eqApp, none⟩ [proof.observe]
+  | .eqAppArg _ proof => Derivation.fromChildren sequent ⟨.eqAppArg, none⟩ [proof.observe]
+  | .eqLam proof => Derivation.fromChildren sequent ⟨.eqLam, none⟩ [proof.observe]
+  | .funExt proof => Derivation.fromChildren sequent ⟨.funExt, none⟩ [proof.observe]
+  | .beta _ _ => Derivation.fromChildren sequent ⟨.beta, none⟩ []
+  | .eta _ => Derivation.fromChildren sequent ⟨.eta, none⟩ []
 
 theorem observe_conclusion (proof : ProofSyntax Const Δ φ) :
     proof.observe.concl = ⟨Γ, Δ, φ⟩ := by
@@ -327,8 +331,8 @@ def detour : ProofSyntax Const [] (.imp φ φ) :=
 
 theorem counts : (direct φ).nodeCount = 2 ∧ (detour φ).nodeCount = 5 := by
   constructor
-  · simp [nodeCount, direct, observe, observationNode]
-  · simp [nodeCount, detour, observe, observationNode, Fin.sum_univ_succ]
+  · simp [nodeCount, direct, observe, Derivation.fromChildren]
+  · simp [nodeCount, detour, observe, Derivation.fromChildren, Fin.sum_univ_succ]
 
 theorem distinct_trees : direct φ ≠ detour φ := by
   intro same

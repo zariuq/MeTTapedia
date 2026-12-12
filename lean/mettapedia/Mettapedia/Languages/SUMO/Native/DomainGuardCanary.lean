@@ -1,4 +1,6 @@
-import Mettapedia.Languages.SUMO.Native.DomainGuardElaboration
+module
+
+public import Mettapedia.Languages.SUMO.Native.DomainGuardElaboration
 
 /-!
 # Executable canaries for native SUMO domain guards
@@ -8,6 +10,9 @@ restrictions, inherited domains, variable arity, redundancy elimination, and
 scope-safe guards for denoted operators and exact row tails.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.SUMO.Native.DomainGuardCanary
@@ -16,7 +21,7 @@ open Mettapedia.Languages.SUMO.Native
 open Mettapedia.Languages.SUMO.Native.SourceElaboration
 open Mettapedia.Languages.SUMO.Native.DomainGuardElaboration
 
-private def agentSignature : SourceSignature :=
+def agentSignature : SourceSignature :=
   { domainRestrictions :=
       [⟨"loves", 1, .object, "CognitiveAgent"⟩,
        ⟨"works", 1, .object, "Entity"⟩,
@@ -28,45 +33,45 @@ private def agentSignature : SourceSignature :=
     subrelationEdges := [("likes", "related")]
     operatorClasses := [("partition", "VariableArityRelation")] }
 
-private def sourceResult (source : String) :
+def sourceResult (source : String) :
     Option DomainGuardElaboration.Result :=
   match SourceElaboration.elaborateSource agentSignature source with
   | .ok sentence => some (DomainGuardElaboration.apply agentSignature sentence)
   | .error _ => none
 
-private def heterogeneousRowSignature : SourceSignature :=
+def heterogeneousRowSignature : SourceSignature :=
   { domainRestrictions :=
       [⟨"mixed", 1, .object, "Human"⟩,
        ⟨"mixed", 2, .class, "Class"⟩]
     operatorClasses := [("mixed", "VariableArityRelation")] }
 
-private def gappedSignature : SourceSignature :=
+def gappedSignature : SourceSignature :=
   { domainRestrictions :=
       [⟨"gapped", 1, .object, "Entity"⟩,
        ⟨"gapped", 3, .object, "Entity"⟩] }
 
-private def objectGuard
+def objectGuard
     {ordinary rows : Nat} (className : String) (index : Fin ordinary) :
     Formula String String ordinary rows :=
   .atom (.constant "instance")
     (.term (.var index) (.term (.constant className) .nil))
 
-private def classGuard
+def classGuard
     {ordinary rows : Nat} (className : String) (index : Fin ordinary) :
     Formula String String ordinary rows :=
   .atom (.constant "subclass")
     (.term (.var index) (.term (.constant className) .nil))
 
-private def lovesBody : Formula String String 1 0 :=
+def lovesBody : Formula String String 1 0 :=
   .atom (.constant "loves")
     (.term (.var 0) (.term (.constant "Mary") .nil))
 
-private def partitionThirdBody : Formula String String 1 0 :=
+def partitionThirdBody : Formula String String 1 0 :=
   .atom (.constant "partition")
     (.term (.constant "Whole")
       (.term (.constant "Other") (.term (.var 0) .nil)))
 
-private def checks : List (String × Bool) :=
+def checks : List (String × Bool) :=
   [ ("minimum arity follows the consecutive domain sequence",
       decide (agentSignature.declaredArity "partition" = 2 &&
         gappedSignature.declaredArity "gapped" = 1)),

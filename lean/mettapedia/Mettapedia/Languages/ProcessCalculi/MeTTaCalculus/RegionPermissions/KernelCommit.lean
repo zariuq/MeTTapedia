@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.InteractionTypes.Facets
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.TraceChecker
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.InteractionTypes.Facets
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.TraceChecker
 
 /-!
 # The interaction kernel's commit check, against `Enabled`, `Linear` and `FormedUnder`
@@ -98,6 +100,9 @@ it matches, and what each `every` row takes. The run-by-run certificate is
   `TraceChecker.linearCheck` refuses it (`TraceChecker.Controls.kernel_row_double_take`); the
   kernel's own identification refuses it too (the fourth part of `identified_every_iff`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

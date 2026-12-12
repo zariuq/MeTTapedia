@@ -1,6 +1,8 @@
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNContextGuardBridge
-import Mettapedia.OSLF.Framework.TypeSynthesis
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefDSL
+module
+
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNContextGuardBridge
+public import Mettapedia.OSLF.Framework.TypeSynthesis
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefDSL
 
 /-!
 # PLN Context Guards ↔ OSLF Context-Descent Policy
@@ -15,6 +17,9 @@ The bridge is deliberately thin.  It reuses the WM context-guard profile and the
 existing OSLF canonical-vs-extension witness; it does not claim that provenance
 guarding itself performs syntactic context descent.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Languages.PLNContextGuardOSLFDescentBridge
 

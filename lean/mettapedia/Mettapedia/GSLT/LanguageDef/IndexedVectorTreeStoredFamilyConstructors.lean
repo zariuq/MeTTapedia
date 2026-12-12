@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFamily
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeStoredFamily
 
 /-!
 # Original constructor evidence introduces the derived stored family
@@ -9,6 +11,9 @@ contract is an explicit proof input. The construction introduces the actual
 least/root family; it neither assumes whole membership nor selects a family
 predicate by an equality premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ThreePhaseExec
-import Mettapedia.OSLF.PathMap.Core
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ThreePhaseExec
+public import Mettapedia.OSLF.PathMap.Core
 
 /-!
 # MORK ↔ PathMap Bridge
@@ -32,14 +34,16 @@ MORK's transitions reduce to:
   - `simp [ha]` closes `s \ {a} = s` when `ha : a ∉ s` (sdiff simp lemma)
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.MORK
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.PathMap (AlgebraicResult)
 
 -- Short aliases for the two typeclass methods we use
-private abbrev PJ := @Mettapedia.PathMap.PathMapLattice.pjoin (Finset Atom) _
-private abbrev PS := @Mettapedia.PathMap.PathMapDistributiveLattice.psubtract (Finset Atom) _
+abbrev PJ := @Mettapedia.PathMap.PathMapLattice.pjoin (Finset Atom) _
+abbrev PS := @Mettapedia.PathMap.PathMapDistributiveLattice.psubtract (Finset Atom) _
 
 /-! ## Space = Finset Atom is a PathMap carrier -/
 

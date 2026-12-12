@@ -1,6 +1,8 @@
-import Mettapedia.Logic.HOL.BetaEtaNormalization
-import Mettapedia.Logic.HOL.EtaConfluence
-import Mettapedia.Logic.PolymorphicBetaEtaConfluence
+module
+
+public import Mettapedia.Logic.HOL.BetaEtaNormalization
+public import Mettapedia.Logic.HOL.EtaConfluence
+public import Mettapedia.Logic.PolymorphicBetaEtaConfluence
 
 /-!
 # Confluence of typed beta/eta reduction
@@ -9,6 +11,8 @@ Mixed local forks account for contraction inside an eta expansion, contraction
 inside a beta body, and the possible duplication of an eta-reduced argument.
 The terms keep their intrinsic context and type indices throughout.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Consumers.MM0AdmissionControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RelationalAnswerFrontDoor
+module
+
+public import Mettapedia.OSLF.NativeTypes.Consumers.MM0AdmissionControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.RelationalAnswerFrontDoor
+
+@[expose] public section
 
 /-!
 # Supplied MM0 proofs through the front door
@@ -286,3 +290,5 @@ theorem bad_submission_rejected : submissionCheck logical badSubmission = false 
 end Controls
 
 end Mettapedia.OSLF.NativeTypes.Consumers.MM0Admission
+
+end

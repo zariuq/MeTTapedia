@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.OpenTower.ExternalTower
+module
+
+public import Mettapedia.SetTheory.OpenTower.ExternalTower
 
 /-!
 # First-order set theory in the stages, and the union of the ω-tower
@@ -27,6 +29,8 @@ stage and each operation stays in the stage of its argument (`towerUnion_zclosed
 is a model of `𝗭𝗖` (`towerUnion_models_zc`). Whether it satisfies every first-order instance of
 `𝗭𝗙` replacement is not settled here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,18 @@
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.SuppliedSlots
-import Mettapedia.GSLT.LanguageDef.DependentSignatures.HostedAppend
+module
 
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.SuppliedSlots
+import all Mettapedia.GSLT.LanguageDef.DependentSignatures.SuppliedSlots
+public import Mettapedia.GSLT.LanguageDef.DependentSignatures.HostedAppend
+import all Mettapedia.GSLT.LanguageDef.DependentSignatures.HostedAppend
+import all Mathlib.Data.Multiset.Defs
 /-! # Running indexed addition and append directly from the source term
 
 The observed input chooses the matching rule instances. Type and conversion
 checking decide which proposals emit Transform rules before they execute.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768
@@ -51,7 +58,7 @@ theorem append_from_source : targets type start = [finish] := by decide +kernel
 
 /-- The same schema variable occurs in the left length and in the constructor
 index. The two numerals here disagree. -/
-private def inconsistent : Tower.Tm 0 := Programs.append natTm (succApp zeroTm) zeroTm
+def inconsistent : Tower.Tm 0 := Programs.append natTm (succApp zeroTm) zeroTm
   (vconsApp natTm (succApp zeroTm) zeroTm (vnilApp natTm)) (vnilApp natTm)
 
 theorem inconsistent_rejected : targets type inconsistent = [] := by decide +kernel

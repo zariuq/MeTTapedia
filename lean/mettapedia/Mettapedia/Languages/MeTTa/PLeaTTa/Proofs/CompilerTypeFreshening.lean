@@ -10,10 +10,15 @@ Main exports: freshenTypeChain_counter_eq,
   freshenTypeChain_names_generated,
   freshenTypeChain_ranges_disjoint
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Compile
-import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerFreshness
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Proofs.Basic
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Proofs.Substitution
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Compile
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Proofs.CompilerFreshness
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Proofs.Basic
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Proofs.Substitution
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.CompilerTypeFreshening
 

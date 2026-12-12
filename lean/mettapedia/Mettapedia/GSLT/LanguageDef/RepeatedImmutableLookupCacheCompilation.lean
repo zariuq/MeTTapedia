@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ReusableSlotBufferCompilation
-import Mettapedia.GSLT.LanguageDef.TwoPhaseFrameMachinePhysicalRefinement
+module
+
+public import Mettapedia.GSLT.LanguageDef.ReusableSlotBufferCompilation
+public import Mettapedia.GSLT.LanguageDef.TwoPhaseFrameMachinePhysicalRefinement
 
 /-!
 # Repetition-admitted caching of immutable generated declarations
@@ -20,6 +22,8 @@ protocol: a cached entry cannot outlive the immutable environment that
 licensed it.  Metamath assertion frames, Horn-clause schemas, and typed rewrite
 rules are independent instances of this same property.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RepeatedImmutableLookupCacheCompilation
 

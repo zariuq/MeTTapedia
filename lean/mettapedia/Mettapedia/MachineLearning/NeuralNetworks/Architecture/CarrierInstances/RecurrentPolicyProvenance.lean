@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.CarrierInstances.RecurrentPolicy
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.CarrierInstances.RecurrentPolicy
 
 /-!
 # Recurrent policy-port provenance
@@ -7,6 +9,8 @@ This ledger separates source-shaped ideal semantics, reusable recurrence
 theorems, and explicit negative boundaries. It counts theorem families rather
 than declarations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture.RecurrentPolicyProvenance
 

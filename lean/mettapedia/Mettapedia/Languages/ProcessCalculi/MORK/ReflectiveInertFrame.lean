@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
+module
+
+public import Mettapedia.Languages.ProcessCalculi.MORK.ReflectiveExecution
 
 /-!
 # Scheduler-inert frames for reflective execution
@@ -7,6 +9,9 @@ Appending rows that decode to no supported executable preserves the complete
 supported inventory, its scheduler choice, and the corresponding one-step
 reflective execution equation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

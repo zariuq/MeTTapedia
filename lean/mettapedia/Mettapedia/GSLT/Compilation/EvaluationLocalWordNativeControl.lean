@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeSubstitution
-import Mettapedia.GSLT.Compilation.EvaluationLocalWordProgress
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordNativeSubstitution
+public import Mettapedia.GSLT.Compilation.EvaluationLocalWordProgress
 
 /-! # Constructing administrative rows of a checked controller
 
@@ -7,6 +9,9 @@ Plan facts and the beta declaration are present independently of the seed.
 Entry, return, skip, request and publication below fire installed rules
 on ground values. Commit joins a physical answer to its own input row.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationLocalWords.NativeControl
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
@@ -141,7 +146,8 @@ theorem entry {s} (image : Frames.Inspected p (SestoftAgreement.names s) text) (
   have onApp {head : String} {xs : List Pattern} {word_ : Word} (selected : d.rows.lookup head = some word_)
       (loaded : eval (str reading.key) (publicObject (.apply head xs)) k (nat fuel) (log hist) ∈ Table image.rows seed) :
       work reading.key (.apply head xs) (p.interface.word reading.key (.apply head xs)) k fuel hist ∈ Table image.rows seed := by
-    have instructions : p.interface.word reading.key (.apply head xs) = word_ := by simp [Program.interface,known,selected]
+    have instructions : p.interface.word reading.key (.apply head xs) = word_ := by
+      simp [Program.interface,Program.strategies,Strategies.interface,Strategies.word,known,selected]
     rw [instructions]
     let operands := PortRules.cells (xs.map publicObject)
     let ops := word reading.key word_

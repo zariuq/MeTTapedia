@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFoldSourceLoop
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HECollectionFoldSourceLoop
 
 /-! The actual function/context-space shell of the collection fold. Its
 caller and two operation variables are retained, and the local space binder
 is substituted by the existing minimal instruction rule. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

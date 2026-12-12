@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaControlBinders
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaControlBinders
+
+@[expose] public section
 
 /-!
 # The emitter's actual variable supply
@@ -199,3 +203,5 @@ theorem reused_index_occurs (name : String) (first : Nat) :
   exact (occurs_call_iff _ _ _).mpr ⟨_, by simp, .var _⟩
 
 end Mettapedia.GSLT.LanguageDef.DeterministicEquations.MeTTaEmit
+
+end

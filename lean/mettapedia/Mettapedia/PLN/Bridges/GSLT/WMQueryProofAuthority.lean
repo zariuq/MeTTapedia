@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CompletenessSpectrum
-import Mettapedia.GSLT.LanguageDef.SubmissionOutcomeProfile
-import Mettapedia.PLN.Bridges.Languages.PLNWMOSLFBridge
+module
+
+public import Mettapedia.GSLT.LanguageDef.CompletenessSpectrum
+public import Mettapedia.GSLT.LanguageDef.SubmissionOutcomeProfile
+public import Mettapedia.PLN.Bridges.Languages.PLNWMOSLFBridge
 
 /-!
 # Occurrence-exact WM query evidence as a CertificateGSLT/SemanticService authority
@@ -23,6 +25,9 @@ then to the existing OSLF atom semantics.  A separately admitted exact
 CertificateGSLT definition of the same judgment is proved extensionally equivalent
 to revision-tree replay.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.GSLT.WMQueryProofAuthority
 
@@ -616,7 +621,7 @@ theorem accepted_implies_oslf_atom_evidence
 
 namespace Canary
 
-private instance : EvidenceType Nat where
+instance : EvidenceType Nat where
 
 /-- A finite observation carrier used only to exercise executable replay. -/
 def natObservation (state : Nat) (query : Bool) : Nat :=

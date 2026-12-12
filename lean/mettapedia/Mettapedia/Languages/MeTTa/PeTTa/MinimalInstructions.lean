@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
-import Mettapedia.OSLF.MeTTaIL.Substitution
-import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Space
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+public import Mettapedia.OSLF.MeTTaIL.Substitution
+public import Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite.Space
 
 /-!
 # MeTTa Minimal Instructions — Operational Step Relation
@@ -51,6 +53,8 @@ Alpha-equivalent terms are syntactically identical in this representation.
 - Aydemir et al., "Engineering Formal Metatheory" (POPL 2008) — locally nameless
 - PeTTa transpiler: `hyperon/PeTTa/transpiler.pl`
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa
 

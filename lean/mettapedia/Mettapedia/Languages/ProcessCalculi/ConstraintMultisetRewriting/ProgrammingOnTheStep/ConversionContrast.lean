@@ -1,5 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.VectorPrograms
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerArithmetic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ProgrammingOnTheStep.VectorPrograms
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerArithmetic
+import all Init.Prelude
 
 /-!
 # One equation, two verdicts: computation in conversion against computation by firings
@@ -17,6 +20,9 @@ So the knowledge of the step sees exactly the computation the package puts into 
 function whose values a program computes by firings never meets its values in the knowledge, and
 the types that mention it never meet the types of its results.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

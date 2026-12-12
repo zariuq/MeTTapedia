@@ -1,5 +1,7 @@
-import Mettapedia.Languages.VibeITP.Presentation.Meaning
-import Mettapedia.Languages.VibeITP.Presentation.TermShape
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.Meaning
+public import Mettapedia.Languages.VibeITP.Presentation.TermShape
 
 /-!
 # Well-formedness preservation by successful kernel operations
@@ -12,6 +14,9 @@ the specified argument count, so its default lookup branch is never used.
 The structural `TermShape` profile is preserved as well, including on terms
 whose bound-variable indices or literal lengths exceed formation bounds.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,10 @@
-import Mettapedia.Logic.LP.Core
+module
+
+public import Mettapedia.Logic.LP.Core
 
 /-! A fresh numeric block begins above the variables of a finite word. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -8,7 +12,7 @@ namespace Mettapedia.Logic.LP.FiniteNameFloor
 
 variable {σ : LPSignature}
 
-private def maximum : List Nat → Nat
+def maximum : List Nat → Nat
   | [] => 0
   | first :: rest => max first (maximum rest)
 

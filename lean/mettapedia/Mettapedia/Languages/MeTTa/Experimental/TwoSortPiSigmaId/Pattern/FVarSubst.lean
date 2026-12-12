@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Reduction
+module
+
+public import Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.Reduction
 
 /-!
 # Free Variable Substitution Infrastructure
@@ -12,6 +14,9 @@ properties:
 
 These are shared between `Confluence.lean` and `SubjectReduction.lean`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.Experimental.TwoSortPiSigmaId.Pattern.FVarSubst
 

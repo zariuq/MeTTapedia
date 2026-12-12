@@ -1,9 +1,14 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionMembers
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionMembers
 
 /-! # Occurrence-preserving search without choosing a canonical list order
 The reference uses list cuts and never requires a total order on member
 values. Only the observation quotients by permutations. Outgoing edges are
 a multiset, including when several allocations have the same residual. -/
+
+@[expose] public section
+
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CollectionMembers
 variable {A : Type*}
 

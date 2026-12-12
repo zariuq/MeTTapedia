@@ -1,5 +1,11 @@
-import Std.Data.HashMap
-import Std.Data.HashSet
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+meta import MeTTailCore.Tools.ExposedHashable
+public import Std.Data.HashMap
+public import Std.Data.HashSet
+
+@[expose] public section
 
 namespace Algorithms.GF.CompiledIR
 
@@ -10,21 +16,26 @@ abbrev Tok := String
 inductive Symbol where
   | nonterminal : CatId → Symbol
   | terminal : Tok → Symbol
-  deriving Repr, DecidableEq, BEq, Hashable, Inhabited
+derive_repr_matchers _root_.Algorithms.GF.CompiledIR.Symbol
+deriving instance DecidableEq, BEq for _root_.Algorithms.GF.CompiledIR.Symbol
+derive_exposed_hashable _root_.Algorithms.GF.CompiledIR.Symbol
+deriving instance Inhabited for _root_.Algorithms.GF.CompiledIR.Symbol
 
 structure Production where
   lhs : CatId
   rhs : Array Symbol
   funName : FunId
-  deriving Repr, DecidableEq, BEq, Inhabited
+derive_repr_matchers _root_.Algorithms.GF.CompiledIR.Production
+deriving instance DecidableEq, BEq, Inhabited for _root_.Algorithms.GF.CompiledIR.Production
 
 structure ConcreteSyntax where
   language : String
   startCats : Array CatId
   productions : Array Production
-  deriving Repr, Inhabited
+derive_repr_matchers _root_.Algorithms.GF.CompiledIR.ConcreteSyntax
+deriving instance Inhabited for _root_.Algorithms.GF.CompiledIR.ConcreteSyntax
 
-private def indexedArray {α} (xs : Array α) : List (Nat × α) :=
+def indexedArray {α} (xs : Array α) : List (Nat × α) :=
   xs.zipIdx.toList.map (fun (x, i) => (i, x))
 
 namespace Production
@@ -56,19 +67,19 @@ end ConcreteSyntax
 
 inductive ExportedTree where
   | node : FunId → List ExportedTree → ExportedTree
-  deriving Repr
+derive_repr_matchers _root_.Algorithms.GF.CompiledIR.ExportedTree
 
 instance : Inhabited ExportedTree := ⟨.node "" []⟩
 
 inductive SemExpr where
   | ref : Nat → SemExpr
   | node : FunId → List SemExpr → SemExpr
-  deriving Repr
+derive_repr_matchers _root_.Algorithms.GF.CompiledIR.SemExpr
 
 instance : Inhabited SemExpr := ⟨.ref 0⟩
 
 mutual
-  private def exportedTreeDecEq : (a b : ExportedTree) → Decidable (a = b)
+  def exportedTreeDecEq : (a b : ExportedTree) → Decidable (a = b)
     | .node f xs, .node g ys =>
         if hfg : f = g then
           match exportedTreeListDecEq xs ys with
@@ -77,7 +88,7 @@ mutual
         else
           isFalse (by intro h; cases h; exact hfg rfl)
 
-  private def exportedTreeListDecEq : (xs ys : List ExportedTree) → Decidable (xs = ys)
+  def exportedTreeListDecEq : (xs ys : List ExportedTree) → Decidable (xs = ys)
     | [], [] => isTrue rfl
     | x :: xs, y :: ys =>
         match exportedTreeDecEq x y, exportedTreeListDecEq xs ys with
@@ -107,7 +118,7 @@ end ExportedTree
 instance : BEq ExportedTree := ⟨ExportedTree.beq⟩
 
 mutual
-  private def semExprDecEq : (a b : SemExpr) → Decidable (a = b)
+  def semExprDecEq : (a b : SemExpr) → Decidable (a = b)
     | .ref i, .ref j =>
         if hij : i = j then
           isTrue (by cases hij; rfl)
@@ -123,7 +134,7 @@ mutual
     | .ref _, .node _ _ => isFalse (by intro h; cases h)
     | .node _ _, .ref _ => isFalse (by intro h; cases h)
 
-  private def semExprListDecEq : (xs ys : List SemExpr) → Decidable (xs = ys)
+  def semExprListDecEq : (xs ys : List SemExpr) → Decidable (xs = ys)
     | [], [] => isTrue rfl
     | x :: xs, y :: ys =>
         match semExprDecEq x y, semExprListDecEq xs ys with
@@ -152,14 +163,18 @@ inductive NormalizedRhs where
   | terminal : Tok → NormalizedRhs
   | unary : CatId → NormalizedRhs
   | binary : CatId → CatId → NormalizedRhs
-  deriving Repr, DecidableEq, BEq, Hashable, Inhabited
+derive_repr_matchers _root_.Algorithms.GF.CompiledIR.NormalizedRhs
+deriving instance DecidableEq, BEq for _root_.Algorithms.GF.CompiledIR.NormalizedRhs
+derive_exposed_hashable _root_.Algorithms.GF.CompiledIR.NormalizedRhs
+deriving instance Inhabited for _root_.Algorithms.GF.CompiledIR.NormalizedRhs
 
 structure NormalizedProduction where
   lhs : CatId
   rhs : NormalizedRhs
   funName : FunId
   sem : SemExpr
-  deriving Repr, DecidableEq
+derive_repr_matchers _root_.Algorithms.GF.CompiledIR.NormalizedProduction
+deriving instance DecidableEq for _root_.Algorithms.GF.CompiledIR.NormalizedProduction
 
 instance : Inhabited NormalizedProduction :=
   ⟨{ lhs := "", rhs := .terminal "", funName := "", sem := .ref 0 }⟩
@@ -168,7 +183,8 @@ structure NormalizedGrammar where
   language : String
   startCats : Array CatId
   productions : Array NormalizedProduction
-  deriving Repr, Inhabited
+derive_repr_matchers _root_.Algorithms.GF.CompiledIR.NormalizedGrammar
+deriving instance Inhabited for _root_.Algorithms.GF.CompiledIR.NormalizedGrammar
 
 namespace NormalizedGrammar
 

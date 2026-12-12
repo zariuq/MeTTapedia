@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLTConservedCredit
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.LocalLearning.WeightedGSLTConservedCredit
 
 /-!
 # Explicit causal signals for conserved weighted-GSLT credit
@@ -15,6 +17,8 @@ It occupies a state slot, can be issued only into an empty slot, and is consumed
 by redemption.  The exact two-choice instance replays learning and reversal
 through this stronger transition system.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.LocalLearning
 namespace WeightedGSLTCausalCredit

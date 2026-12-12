@@ -1,9 +1,13 @@
-import Mettapedia.Computability.PNP.CruxLedger
+module
+
+public import Mettapedia.Computability.PNP.CruxLedger
 /-!
 # PNP `Kpoly` observed-support bridge subrepair classes
 
 Observed-output support, decoder, query, adaptive-query, and one-block subrepair classes.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

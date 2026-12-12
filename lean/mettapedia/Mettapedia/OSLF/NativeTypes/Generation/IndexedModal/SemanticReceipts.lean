@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.ReceiptChecking
-import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeReceiptChecking
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.IndexedModal.ReceiptChecking
+public import Mettapedia.OSLF.NativeTypes.Generation.AuthoredNativeReceiptChecking
 
 /-!
 # Indexed interfaces with independently interpreted scoped receipt families
@@ -10,6 +12,9 @@ older projected cube is retained only for that interpreter's existing code
 alphabet. Source-indexed receipt readouts retain complete payloads and typed
 ordered index values, and expose the actual binder-local focus.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,15 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ValueTransitions
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.SharedRewrite
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.ValueTransitions
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.SharedRewrite
 
 /-! # A reverse index for containment in the actual finite heap
 
 Materialize direct parents once. Querying the table propagates a set of
 identities towards the roots; no paths are enumerated. This is a containment
 query, not a way to count paths or choose which occurrence to rewrite. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.Containment
 open Mettapedia.Algorithms.Compression.CompactDag
 open KolmogorovComplexity (BinString)

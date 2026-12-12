@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeProbeReconstructionInversion
-import Mettapedia.OSLF.Framework.SortedCommutativeProbeConstructorReadout
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeProbeReconstructionInversion
+public import Mettapedia.OSLF.Framework.SortedCommutativeProbeConstructorReadout
 
 /-!
 # Full-family get/build inversion and complete source reconstruction
@@ -11,6 +13,8 @@ Every tuple coordinate and the reconstructed source constructor class are
 preserved. The equivalences require inhabited origins explicitly; arbitrary
 source AC1 decompositions remain available when an ask produces the bundle.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

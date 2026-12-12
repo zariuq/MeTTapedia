@@ -1,4 +1,6 @@
-import Mettapedia.Languages.C11.ExpressionSourceOrder
+module
+
+public import Mettapedia.Languages.C11.ExpressionSourceOrder
 
 /-!
 # Source rules for located integer-expression occurrences
@@ -9,6 +11,8 @@ compiler's action map is sound and complete for those rules for arbitrary
 expression depth. Update rules keep the old read, promoted arithmetic,
 destination conversion, store and returned-value occurrence distinct.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

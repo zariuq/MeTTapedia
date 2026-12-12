@@ -20,6 +20,9 @@ trees; linearization to English (or LaTeX, or Czech) is a separate step.
 - `EvidenceItem` — evidence citation with source and strength
 - `OntDoc`      — sequence of statements (a documentation block)
 -/
+module
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.OntologyCNL
 

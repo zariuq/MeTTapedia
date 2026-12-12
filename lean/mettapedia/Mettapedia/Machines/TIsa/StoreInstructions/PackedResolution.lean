@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedEquations
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedWorklist
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedEquations
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedWorklist
 
 /-!
 # From packed knowledge to a resumable TEST
@@ -9,6 +11,9 @@ Malformed input and an unfinished run do not return a logical
 answer. A completed run gives exactly the source TEST's result
 and retains the original equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -190,7 +195,7 @@ theorem packed_test_completes (symbols : Symbols σ) (terms : PackedTerms.Arena)
 
 namespace Examples
 
-private def terms : PackedTerms.Arena :=
+def terms : PackedTerms.Arena :=
   ⟨#[⟨⟨0, 7⟩, 0, 0⟩, ⟨⟨1, 42⟩, 0, 0⟩, ⟨⟨2, 1⟩, 0, 1⟩], #[0]⟩
 
 theorem reads_the_stored_equation_and_solves_it :

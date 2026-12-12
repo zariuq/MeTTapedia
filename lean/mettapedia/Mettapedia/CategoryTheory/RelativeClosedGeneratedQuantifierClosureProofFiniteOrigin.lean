@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureRecoveryComputation
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxRegularity
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierClosureRecoveryComputation
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxRegularity
 
 /-!
 # Every complete closure derivation comes from a finite stage
@@ -10,6 +12,9 @@ in the proof, even when absent from the conclusion. The resulting finite
 stage retains the whole raw endpoints, arrows and derivation, so the merged
 category introduces no context-identification shortcut.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

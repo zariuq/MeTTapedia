@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.RelativePushoutFunctor
+module
+
+public import Mettapedia.GSLT.Logic.RelativePushoutFunctor
 
 /-!
 # Complete relative-pushout candidates under full category comparisons
@@ -8,6 +10,8 @@ Fullness and faithfulness transport all three mediator equations and their
 uniqueness. Preservation also requires object surjectivity, so every target
 competitor is covered, rather than only competitors already in the image.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Comparisons.ModelErrorBounds
+module
+
+public import Mettapedia.PLN.Comparisons.ModelErrorBounds
 
 /-!
 # A screened working model can mispredict the reference model
@@ -8,6 +10,8 @@ readouts. The working table is conditionally independent, but the reference
 conditional differs from its PLN estimate by `9/10`. Dependence computed only
 inside an assumed model therefore cannot certify that model's adequacy.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Comparisons.ModelErrorControls
 

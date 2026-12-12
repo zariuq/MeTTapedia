@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.SupportTensor
-import Mettapedia.GSLT.Distinction.Probabilistic.FinitePredictionRounding
+module
+
+public import Mettapedia.Algebra.SupportTensor
+public import Mettapedia.GSLT.Distinction.Probabilistic.FinitePredictionRounding
 
 /-!
 # Rounding transport for support-aware tensor rows
@@ -10,6 +12,9 @@ needed for this mathematical bridge. Its operation-error assumptions remain
 explicit; it does not assert that binary64 operations satisfy uniform bounds
 on all real inputs, nor does it admit an unchecked native provider.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

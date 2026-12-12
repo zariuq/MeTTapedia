@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafTheoryCwf
-import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafTheoryCwf
+public import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
 
 /-!
 # Nonidentity controls for the structured theory CwF action
@@ -10,6 +12,9 @@ Two further theory restrictions select different objects of a nonconstant
 natural section. Comprehension still retains each supplied witness, and
 the generic variable reads that witness without replacing it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

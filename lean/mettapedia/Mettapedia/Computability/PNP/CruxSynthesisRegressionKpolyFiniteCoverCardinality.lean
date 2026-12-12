@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverLowerBounds
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverLowerBounds
 
 /-!
 # Regression checks for PNP Kpoly finite-cover cardinality lower bounds
 
 Regression anchors for surjective and injectively realized finite-cover cardinality lower bounds.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.CruxSynthesisRegression
 

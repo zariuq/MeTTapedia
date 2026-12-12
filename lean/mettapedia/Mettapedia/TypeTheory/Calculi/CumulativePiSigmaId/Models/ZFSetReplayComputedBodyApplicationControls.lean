@@ -1,5 +1,10 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedBodyPathCoherence
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayQualifiedApplicationControls
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Models.ZFSetReplayQualifiedBodyPathCoherence
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Models.ZFSetReplayQualifiedApplicationControls
+import all Init.Prelude
+
+@[expose] public section
 
 /-!
 # A checked computed body at two cumulative product domains
@@ -33,14 +38,14 @@ open ZFSetReplayComputedArgumentControls (program lowerCode upperCode lower_chec
 
 universe u
 
-private abbrev zero : Tower.Head := .sort Tower.zero
-private abbrev one : Tower.Head := .sort (.succ Tower.zero)
-private abbrev two : Tower.Head := .sort (.succ (.succ Tower.zero))
-private abbrev oneJoin : Tower.Head :=
+abbrev zero : Tower.Head := .sort Tower.zero
+abbrev one : Tower.Head := .sort (.succ Tower.zero)
+abbrev two : Tower.Head := .sort (.succ (.succ Tower.zero))
+abbrev oneJoin : Tower.Head :=
   .sort (.max (.succ Tower.zero) (.succ Tower.zero))
-private abbrev twoJoin : Tower.Head :=
+abbrev twoJoin : Tower.Head :=
   .sort (.max (.succ (.succ Tower.zero)) (.succ (.succ Tower.zero)))
-private abbrev Replay (m : Nat) := Code Tower.Head NoConversion m
+abbrev Replay (m : Nat) := Code Tower.Head NoConversion m
 
 def computedBody : Tower.Tm 2 := .app (.lam (.var 0)) (.var 0)
 
@@ -220,3 +225,5 @@ theorem computed_body_both_return_input (h : CofinalInaccessibles.{u})
 #print axioms mismatched_body_certificate_rejected
 
 end Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.ZFSetReplayComputedBodyApplicationControls
+
+end

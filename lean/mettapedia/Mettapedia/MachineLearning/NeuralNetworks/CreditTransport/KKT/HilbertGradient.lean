@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.KKT.ForwardComposition
-import Mathlib.Analysis.InnerProductSpace.Adjoint
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.KKT.ForwardComposition
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 /-!
 # Hilbert-gradient presentation of occurrence-aware covectors
@@ -8,6 +10,8 @@ The KKT foundation is metric-free.  This module adds real Hilbert-space
 structure only to derive the familiar adjoint-Jacobian gradient formulas by
 Fréchet--Riesz representation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.CreditTransport.KKT
 

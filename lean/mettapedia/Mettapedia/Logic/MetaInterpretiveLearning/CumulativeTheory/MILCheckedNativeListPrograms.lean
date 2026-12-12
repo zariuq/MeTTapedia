@@ -1,7 +1,12 @@
-import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListCanonicalSemantics
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticContextualCategory
-import Mettapedia.GSLT.LanguageDef.InferenceProofRelevantSemanticExtension
-import Mettapedia.GSLT.LanguageDef.InferenceCheckedNativeWaist
+module
+
+public import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.IntrinsicNativeListCanonicalSemantics
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.SyntacticContextualCategory
+public import Mettapedia.GSLT.LanguageDef.InferenceProofRelevantSemanticExtension
+public import Mettapedia.GSLT.LanguageDef.InferenceCheckedNativeWaist
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
@@ -39,7 +44,7 @@ open NativeIndexedFamilies
 
 /-! ## A validated recursive List-relator definition -/
 
-private def valueConstructor (head : String) (arity : Nat) : GrammarRule :=
+def valueConstructor (head : String) (arity : Nat) : GrammarRule :=
   { label := head
     category := "MILValue"
     params := (List.range arity).map fun index =>
@@ -58,7 +63,7 @@ def relates (relation source target : Pattern) : Pattern :=
 def mapRel (relation sources targets : Pattern) : Pattern :=
   .apply "MIL.MapRel" [relation, sources, targets]
 
-private def listRelationLanguage : LanguageDef :=
+def listRelationLanguage : LanguageDef :=
   { name := "prime-mil-native-list-relator"
     types := [TypeDecl.plain "MILValue"]
     terms :=
@@ -70,7 +75,7 @@ private def listRelationLanguage : LanguageDef :=
     equations := []
     rewrites := [] }
 
-private def baseDefinition : CalculusLanguageDef :=
+def baseDefinition : CalculusLanguageDef :=
   CalculusLanguageDef.extend listRelationLanguage
     { judgments :=
         [{ head := "MIL.Rel", arity := 3 },
@@ -83,7 +88,7 @@ private theorem listRelationLanguage_validate :
     simp [listRelationLanguage, valueConstructor, LanguageDef.typeNames,
       TypeDecl.plain, TermParam.typeExpr, TypeExpr.baseNames]
 
-private theorem baseDefinition_valid :
+theorem baseDefinition_valid :
     baseDefinition.isValid = true := by
   have hvalidate : baseDefinition.toLanguageDef.validate = [] := by
     simpa [baseDefinition] using listRelationLanguage_validate
@@ -130,19 +135,19 @@ def learnedDelta : CalculusLanguageExtension :=
     newJudgments := []
     newRules := [successorRule, mapNilRule, mapConsRule] }
 
-private theorem learned_disjoint :
+theorem learned_disjoint :
     learnedDelta.disjointFrom base.1 = true := by
   simp [learnedDelta, CalculusLanguageExtension.disjointFrom, base,
     baseDefinition, listRelationLanguage, successorRule, mapNilRule,
     mapConsRule]
 
-private theorem learned_policy :
+theorem learned_policy :
     learnedDelta.policyHolds base.1
       (.extendsBaseJudgments ["MIL.Rel", "MIL.MapRel"]) = true := by
   simp [learnedDelta, CalculusLanguageExtension.policyHolds, base,
     baseDefinition, successorRule, mapNilRule, mapConsRule, relates, mapRel]
 
-private theorem learned_target_valid :
+theorem learned_target_valid :
     (learnedDelta.apply base.1).isValid = true := by
   have hvalidate : (learnedDelta.apply base.1).toLanguageDef.validate = [] := by
     simpa [learnedDelta, CalculusLanguageExtension.apply, base,

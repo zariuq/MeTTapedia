@@ -1,0 +1,7 @@
+; The second field is typed in the fibre selected by the first.
+(rule record-check (read (field-type $x $a) (field-type $p (at-index $family $x)) (inspect-record (pack $x $p) $a $family))
+  (make (record-ok (pack $x $p) $a $family)))
+(rule record-value (read (record-ok (pack $x $p) $a $family) (select-field value))
+  (make (projection value (pack $x $p) $x $a)))
+(rule record-certificate (read (record-ok (pack $x $p) $a $family) (select-field certificate))
+  (make (projection certificate (pack $x $p) $p (at-index $family $x))))

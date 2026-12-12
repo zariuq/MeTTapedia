@@ -1,8 +1,12 @@
-import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedAnchoredShiftInvariantObstructionComponentwise
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.WindowedColeHopfHeatSaturatedAnchoredShiftInvariantObstructionComponentwise
 
 /-!
 # Regression Tests for Componentwise Saturated Anchored Shift-Invariant Obstruction
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

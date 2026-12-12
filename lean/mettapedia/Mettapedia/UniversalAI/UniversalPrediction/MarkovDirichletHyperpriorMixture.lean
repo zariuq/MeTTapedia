@@ -1,12 +1,14 @@
-import Mettapedia.UniversalAI.UniversalPrediction
-import Mettapedia.UniversalAI.UniversalPrediction.MarkovDirichletPredictor
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.FiniteHorizon
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.CompetitorBounds
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.ComputableMixture
-import Mettapedia.Computability.HutterComputabilityENNReal
-import Mettapedia.Computability.HutterComputabilityRational
+module
 
-import Mathlib.Computability.Primrec.List
+public import Mettapedia.UniversalAI.UniversalPrediction
+public import Mettapedia.UniversalAI.UniversalPrediction.MarkovDirichletPredictor
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.FiniteHorizon
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.CompetitorBounds
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.ComputableMixture
+public import Mettapedia.Computability.HutterComputabilityENNReal
+public import Mettapedia.Computability.HutterComputabilityRational
+
+public import Mathlib.Computability.Primrec.List
 
 /-!
 # Hyperprior Mixtures for Markov(1) Dirichlet Predictors (Finite Alphabet)
@@ -26,6 +28,8 @@ mixture is shown enumerable/LSC, Hutter-style universal prediction competes with
 For now we keep the family simple: one parameter `a > 0` used as `Dirichlet(a,…,a)` for **every**
 transition row.
 -/
+
+@[expose] public section
 
 noncomputable section
 

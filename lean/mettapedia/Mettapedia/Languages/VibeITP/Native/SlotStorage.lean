@@ -1,12 +1,16 @@
-import Mettapedia.Languages.VibeITP.Spec.Protocol
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Languages.VibeITP.Spec.Protocol
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 Finite compact slot storage and the independent functional slot spaces.
 The measured-capacity bridge supplies the access bounds. Allocation, pointed-to
 record lifetime and release effects are separate native-memory interfaces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -101,7 +105,7 @@ theorem read_matches_need {α : Type} (slots : Slots α) (space : Space)
     (index : BitVec 64) (inside : index.toNat < slots.length) :
     read slots index = (need space (view slots index.toNat)).mapError (fun _ => Fault.missing) := by
   unfold read
-  rw [if_pos inside]
+  rw [ite_eq_left inside]
   cases value : view slots index.toNat <;> simp [need, view] at value ⊢
   all_goals rw [value]; rfl
 
@@ -119,7 +123,7 @@ theorem write_ok_iff {α : Type} (slots : Slots α) (index : BitVec 64) (value :
         after = slots.set index.toNat (some value) := by
   unfold write
   by_cases inside : index.toNat < slots.length
-  · rw [if_pos inside]
+  · rw [ite_eq_left inside]
     cases view slots index.toNat <;> simp [inside, eq_comm]
   · simp [inside]
 
@@ -168,7 +172,7 @@ theorem clear_ok_iff {α : Type} (slots : Slots α) (index : BitVec 64) (after :
         after = slots.set index.toNat none := by
   unfold clear read
   by_cases inside : index.toNat < slots.length
-  · rw [if_pos inside]
+  · rw [ite_eq_left inside]
     change (match view slots index.toNat with
       | none => Except.error Fault.missing
       | some value => Except.ok value) >>= (fun _ => Except.ok (slots.set index.toNat none)) =

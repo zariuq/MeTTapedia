@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.SortedCommutativeProbeSupport
+module
+
+public import Mettapedia.OSLF.Framework.SortedCommutativeProbeSupport
 
 /-!
 # Complete support required to leave an argument-bundle sort
@@ -9,6 +11,8 @@ counting only the selected path would miss that obligation. The result
 descends through the actual context equations and excludes ask rules from
 get/build assays without assuming a chosen root or a deterministic match.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

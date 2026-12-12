@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.PolynomialReadoutCalculus
+module
+
+public import Mettapedia.GSLT.LanguageDef.PolynomialReadoutCalculus
 
 /-!
 # Value and operation account of a polynomial readout evaluator
@@ -8,6 +10,9 @@ primitive query requests, additions and multiplications separately. Its value
 agrees with the independent polynomial interpretation. Its operation account
 belongs to this evaluator, not to an unqualified native implementation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

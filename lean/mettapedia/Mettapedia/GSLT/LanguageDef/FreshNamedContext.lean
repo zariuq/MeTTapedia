@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NamedFreeContext
+module
+
+public import Mettapedia.GSLT.LanguageDef.NamedFreeContext
 
 /-!
 # Fresh printed names preserve intrinsic context positions
@@ -12,6 +14,8 @@ names and the reserved free-name inventory; it does not assume a lookup result.
 These are context-level naming laws. They do not establish a C macro expander,
 C namespaces, expression evaluation counts, or a native printing correspondence.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.NamedFreeContext
 

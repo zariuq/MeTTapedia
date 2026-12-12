@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.NativeOpsTargetValues
+module
+
+public import Mettapedia.GSLT.LanguageDef.NativeOpsTargetValues
 
 /-!
 # Finite execution of independently admitted native control
@@ -11,6 +13,8 @@ inner scopes before they resume at an enclosing label. Undefined reads/writes
 have no derivation. This calculus describes live-context function invocation,
 the explicit ABI domain of the generated header, and adds no execution fuel.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationExtension
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapInterpretation
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxEquationExtension
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapInterpretation
 
 /-!
 # Exact semantic admission of independently authored equations
@@ -10,6 +12,8 @@ satisfy each authored parallel pair. The two structural evaluators agree
 on every old expression, including their rejected reads. Restriction
 recovers the entire original interpretation functor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

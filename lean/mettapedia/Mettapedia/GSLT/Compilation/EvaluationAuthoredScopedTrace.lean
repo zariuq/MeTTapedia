@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedSession
-import Mettapedia.GSLT.Compilation.EvaluationScopedSchemaInstantiation
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedSession
+public import Mettapedia.GSLT.Compilation.EvaluationScopedSchemaInstantiation
 
 /-! # Exact event provenance in the compiled evaluation loop
 
@@ -7,6 +9,9 @@ A successful machine event identifies its source ordinal, the strategy's
 guest port, both physical addresses and one actual firing in the returned
 store. Installation and execution preserve a fixed symbol vocabulary.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedRule
 open Mettapedia.OSLF.Binding

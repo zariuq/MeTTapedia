@@ -1,8 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullWorld
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullCastChecked
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullCastFinite
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullClassComparison
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullWorld
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullCastChecked
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullCastFinite
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEImportedPullControls
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullClassComparison
+
+@[expose] public section
 
 /-!
 # Casts at reached imported type frontiers
@@ -226,3 +230,5 @@ theorem editing_a_consulted_subtype_invalidates_the_cast_stamp :
 #print axioms editing_a_consulted_subtype_invalidates_the_cast_stamp
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullCastControls
+
+end

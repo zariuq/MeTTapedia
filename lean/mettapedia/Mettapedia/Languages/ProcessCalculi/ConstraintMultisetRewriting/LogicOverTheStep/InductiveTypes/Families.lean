@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.InductiveTypes.Lists
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.InductiveTypes.Lists
 
 /-!
 # An indexed family on the step: vectors, on closed rows
@@ -26,6 +28,9 @@ and rows on the step are closed: every generated row's index is a closed numeral
 Two typing proofs of one expression are two elements there; here a row carries no proof, its
 membership is a proposition about the row, and its derivation is unique.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.Computability.StackMachineRegisters
-import Mettapedia.Computability.StackMachineComposition
-import Mettapedia.Computability.WordHomomorphismMachine
-import Mettapedia.Computability.WordTemplateMachine
+module
+
+public import Mettapedia.Computability.StackMachineRegisters
+public import Mettapedia.Computability.StackMachineComposition
+public import Mettapedia.Computability.WordHomomorphismMachine
+public import Mettapedia.Computability.WordTemplateMachine
 
 /-!
 # Retaining an original word across a finite subroutine
@@ -11,6 +13,8 @@ unchanged subroutine on another physical copy, retains its finite result tag,
 and returns that tag followed by the original word. Dynamic words never enter
 control registers. Duplication, restoration and cleanup transitions are counted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

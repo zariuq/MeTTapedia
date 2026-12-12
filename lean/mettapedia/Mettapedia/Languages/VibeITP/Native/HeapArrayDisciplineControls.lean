@@ -1,7 +1,11 @@
-import Mettapedia.Languages.VibeITP.Native.HeapArrayDiscipline
-import Mettapedia.Languages.VibeITP.Native.HeapAliasControls
+module
+
+public import Mettapedia.Languages.VibeITP.Native.HeapArrayDiscipline
+public import Mettapedia.Languages.VibeITP.Native.HeapAliasControls
 
 /-! Concrete array-base profiles and their content/ownership limits. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Causality.ResourceFundingCompleteness
-import Mathlib.Data.Multiset.Replicate
+module
+
+public import Mettapedia.GSLT.Causality.ResourceFundingCompleteness
+public import Mathlib.Data.Multiset.Replicate
 
 /-!
 # Natural charges retain the complete resource history
@@ -8,6 +10,8 @@ The sum of the charges is calculated independently from the actual firing
 word. Its unit-token expansion is exactly the price bag used by the existing
 funded resource system. The comparison constructs actual paid paths.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

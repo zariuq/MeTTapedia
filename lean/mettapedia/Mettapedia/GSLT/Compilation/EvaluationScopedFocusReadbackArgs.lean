@@ -1,6 +1,11 @@
-import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedObjects
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedObjects
 
 /-! # Source constructor ports and readback after an indexed replacement -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationScopedFocusReadback
 open Mettapedia.OSLF.Binding

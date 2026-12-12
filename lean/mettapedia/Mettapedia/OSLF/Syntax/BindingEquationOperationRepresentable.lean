@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.MultiSortedCloneOperationPresheaf
-import Mettapedia.OSLF.Syntax.BindingEquationContextExtension
-import Mettapedia.OSLF.Syntax.ContextualEquationClassEvents
-import Mettapedia.OSLF.Syntax.EquationExtensionEventGraph
+module
+
+public import Mettapedia.GSLT.LanguageDef.MultiSortedCloneOperationPresheaf
+public import Mettapedia.OSLF.Syntax.BindingEquationContextExtension
+public import Mettapedia.OSLF.Syntax.ContextualEquationClassEvents
+public import Mettapedia.OSLF.Syntax.EquationExtensionEventGraph
 
 /-!
 # Equation-class terms as pulled-back representables
@@ -17,6 +19,9 @@ The representation is over the quotient context category. Its pullback to
 raw contexts is not a claim that the raw context category is cartesian closed
 or that the full operational theory's classifying category has been built.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

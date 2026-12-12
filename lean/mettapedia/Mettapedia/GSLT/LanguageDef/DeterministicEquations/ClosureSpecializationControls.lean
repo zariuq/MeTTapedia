@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ClosureSpecialization
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ClosureSpecialization
 
 /-!
 # Closure-specialization controls
@@ -12,6 +14,8 @@ binds the closure parameter again, each make the source and the lifted call
 answer differently.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.DeterministicEquations.ClosureSpecialization.Controls
@@ -19,36 +23,36 @@ namespace Mettapedia.GSLT.LanguageDef.DeterministicEquations.ClosureSpecializati
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations.Closures
 
-private def equation (name head : String) (parameters : List Term) (body : Term) : Equation :=
+def equation (name head : String) (parameters : List Term) (body : Term) : Equation :=
   { name, head, params := parameters, body }
 
-private def pureHost : Host := { primitive := fun _ _ => .unhandled }
+def pureHost : Host := { primitive := fun _ _ => .unhandled }
 
 /-! ## A map over cons cells -/
 
 /-- `(tag $c $x) = (Tagged $c $x)`. -/
-private def tagEquation : Equation :=
+def tagEquation : Equation :=
   equation "tag" "tag" [.var "c", .var "x"] (.expr [.sym "Tagged", .var "c", .var "x"])
 
-private def mapNil : Equation :=
+def mapNil : Equation :=
   equation "map-nil" "map-cells" [.var "k", .sym "Nil"] (.sym "Nil")
 
 /-- `(map-cells $k (Cons $x $xs)) = (Cons ($k $x) (map-cells $k $xs))`. -/
-private def mapCons : Equation :=
+def mapCons : Equation :=
   equation "map-cons" "map-cells"
     [.var "k", .expr [.sym "Cons", .var "x", .var "xs"]]
     (.expr [.sym "Cons", .expr [.var "k", .var "x"],
       .expr [.sym "map-cells", .var "k", .var "xs"]])
 
-private def mapProgram : Program := [tagEquation, mapNil, mapCons]
+def mapProgram : Program := [tagEquation, mapNil, mapCons]
 
-private def mapLifting : Lifting :=
+def mapLifting : Lifting :=
   { source := "map-cells", lifted := "map-cells/tag", callee := "tag", holes := ["h"] }
 
-private def cells : Term :=
+def cells : Term :=
   .expr [.sym "Cons", .lit "1", .expr [.sym "Cons", .lit "2", .sym "Nil"]]
 
-private def tagged : Term :=
+def tagged : Term :=
   .expr [.sym "Cons", .expr [.sym "Tagged", .sym "a", .lit "1"],
     .expr [.sym "Cons", .expr [.sym "Tagged", .sym "a", .lit "2"], .sym "Nil"]]
 
@@ -126,13 +130,13 @@ theorem map_square (c : Term) (n : Nat) (vs : List Term)
 /-! ## A closure that escapes -/
 
 /-- `(keep $k $x) = (Kept $k ($k $x))`: the closure is returned as data. -/
-private def keepEquation : Equation :=
+def keepEquation : Equation :=
   equation "keep" "keep" [.var "k", .var "x"]
     (.expr [.sym "Kept", .var "k", .expr [.var "k", .var "x"]])
 
-private def keepProgram : Program := [tagEquation, keepEquation]
+def keepProgram : Program := [tagEquation, keepEquation]
 
-private def keepLifting : Lifting :=
+def keepLifting : Lifting :=
   { source := "keep", lifted := "keep/tag", callee := "tag", holes := ["h"] }
 
 /-- The lifted relation rebuilds the escaping closure. -/
@@ -150,11 +154,11 @@ theorem keep_answers_agree :
 
 /-- `(pick (partial tag (list a))) = yes` and `(pick $k) = no`: the first
 equation reads the captured value. -/
-private def pickProgram : Program :=
+def pickProgram : Program :=
   [equation "pick-a" "pick" [closure "tag" [.sym "a"]] (.sym "yes"),
    equation "pick-any" "pick" [.var "k"] (.sym "no")]
 
-private def pickLifting : Lifting :=
+def pickLifting : Lifting :=
   { source := "pick", lifted := "pick/tag", callee := "tag", holes := ["h"] }
 
 /-- An equation that matches the closure against a pattern is outside the
@@ -176,14 +180,14 @@ theorem inspection_breaks_lifting :
 
 /-- `(again $k) = (let $k (partial tag (list b)) ($k z))` binds the closure
 parameter again. -/
-private def againProgram : Program :=
+def againProgram : Program :=
   [tagEquation,
    equation "again" "again" [.var "k"]
      (.expr [.sym "let", .var "k",
        .expr [.sym "partial", .sym "tag", .list [.sym "b"]],
        .expr [.var "k", .sym "z"]])]
 
-private def againLifting : Lifting :=
+def againLifting : Lifting :=
   { source := "again", lifted := "again/tag", callee := "tag", holes := ["h"] }
 
 /-- A body whose `let` binds the closure parameter is not clean. -/

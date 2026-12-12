@@ -1,10 +1,12 @@
-import Mathlib.CategoryTheory.Category.Basic
-import Mathlib.CategoryTheory.Functor.Basic
-import Mettapedia.Languages.GF.WorldModelSemantics
-import Mettapedia.Languages.GF.WorldModelVisibleBridge
-import Mettapedia.Languages.GF.OSLFToNTT
-import Mettapedia.Languages.GF.LinguisticInvariance
-import Mettapedia.PLN.WorldModel.WorldModelCalculus
+module
+
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mathlib.CategoryTheory.Functor.Basic
+public import Mettapedia.Languages.GF.WorldModelSemantics
+public import Mettapedia.Languages.GF.WorldModelVisibleBridge
+public import Mettapedia.Languages.GF.OSLFToNTT
+public import Mettapedia.Languages.GF.LinguisticInvariance
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
 
 /-!
 # GF ↔ WM Connections
@@ -20,6 +22,9 @@ This module makes the GF-to-WM connection explicit at three levels:
 It also includes both positive and negative canaries to keep the endpoint
 claims honest.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.GFWMConnections
 

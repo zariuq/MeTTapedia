@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAlgebra.Instances.Monoid
-import Mettapedia.UniversalAlgebra.Ultrapower
+module
+
+public import Mettapedia.UniversalAlgebra.Instances.Monoid
+public import Mettapedia.UniversalAlgebra.Ultrapower
 
 /-!
 # Monoid equations in constant ultrapowers
@@ -8,6 +10,8 @@ This file is a concrete positive control for the generic ultrapower theorems.
 It transports both the defining monoid equation system and one nontrivial
 derived equation to every constant ultrapower of a Mathlib monoid model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

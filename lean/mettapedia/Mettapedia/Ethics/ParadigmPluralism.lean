@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.Views
-import Mettapedia.Ethics.ChoicePointParadigms
-import Mettapedia.Ethics.MoralParadigmEquivalence
+module
+
+public import Mettapedia.GSLT.Logic.Views
+public import Mettapedia.Ethics.ChoicePointParadigms
+public import Mettapedia.Ethics.MoralParadigmEquivalence
 
 /-!
 # Ethical paradigms as plural views
@@ -66,6 +68,9 @@ hypothesis that agrees with every label so far: identification by enumeration
   short-horizon score instead, the utilitarian learner disagrees with the
   virtue learner forever on that act (`rescue_without_common_basis`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

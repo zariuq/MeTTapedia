@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.MeTTa.Kernel.Proof
-import Mettapedia.Languages.MM0.MeTTa.Data.VectorPublication
+module
+
+public import Mettapedia.Languages.MM0.MeTTa.Kernel.Proof
+public import Mettapedia.Languages.MM0.MeTTa.Data.VectorPublication
 
 /-!
 # Checked publication in the MM0 proof store
@@ -11,6 +13,9 @@ and preserves its original logical scope; it does not expand a proof tree.
 The shared-entry driver's control flow is a separate source correspondence.
 These contracts join its proof call, native publication and logical prefix.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

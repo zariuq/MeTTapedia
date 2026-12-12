@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.DriverRewrites
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Bridges.HostedDefinitions.DriverRewrites
 
 /-!
 # Continuation invariants of the actual value worker
@@ -8,6 +10,9 @@ value-worker equations. It reconstructs the initial datum and records which
 left components have already passed the worker. Its base is the actual public
 finish continuation, rather than an arbitrary datum resembling a private frame.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

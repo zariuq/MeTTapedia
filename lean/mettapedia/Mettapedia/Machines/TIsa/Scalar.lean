@@ -1,4 +1,7 @@
-import Mathlib.Data.Finset.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Scalar interface for the transform-native machine profile
@@ -7,6 +10,8 @@ Scalar operations act on explicit word inputs. Registers, memory, control and
 publication remain transform resources and effects. This module introduces no
 machine interpreter or second state space.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -20,7 +25,8 @@ inductive ScalarType where
   | i32s
   | boolean
   | pointer (region : Nat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.TIsa.ScalarType
 
 /-- Pointer ownership is a separate region/capability obligation. -/
 def ScalarType.ValidWord : ScalarType → Word → Prop
@@ -38,7 +44,8 @@ theorem booleanWord_valid (value : Bool) :
 
 inductive Binary where
   | add | sub | band | bor | bxor | mulLo
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.TIsa.Binary
 
 def Binary.evaluate {width : Nat} : Binary → BitVec width → BitVec width → BitVec width
   | .add, left, right => left + right
@@ -50,7 +57,8 @@ def Binary.evaluate {width : Nat} : Binary → BitVec width → BitVec width →
 
 inductive Shift where
   | left | rightUnsigned | rightSigned
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.TIsa.Shift
 
 def Shift.evaluate {width : Nat} : Shift → BitVec width → Nat → BitVec width
   | .left, value, amount => value <<< amount
@@ -59,7 +67,8 @@ def Shift.evaluate {width : Nat} : Shift → BitVec width → Nat → BitVec wid
 
 inductive Comparison where
   | equal | notEqual | lessUnsigned | lessEqualUnsigned | lessSigned | lessEqualSigned
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.TIsa.Comparison
 
 def Comparison.evaluate {width : Nat} : Comparison → BitVec width → BitVec width → Bool
   | .equal, left, right => left == right
@@ -82,7 +91,8 @@ inductive Scalar where
   | isZero
   | isNonZero
   | select
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.TIsa.Scalar
 
 def Scalar.arity : Scalar → Nat
   | .immediate _ => 0

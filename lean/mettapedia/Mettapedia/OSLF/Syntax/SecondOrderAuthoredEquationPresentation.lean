@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.SecondOrderSchemaInterpretation
-import Mettapedia.OSLF.Syntax.SecondOrderContextualSchemaInterpretation
-import Mettapedia.OSLF.Syntax.SecondOrderEquationUniversal
+module
+
+public import Mettapedia.OSLF.Syntax.SecondOrderSchemaInterpretation
+public import Mettapedia.OSLF.Syntax.SecondOrderContextualSchemaInterpretation
+public import Mettapedia.OSLF.Syntax.SecondOrderEquationUniversal
 
 /-!
 # Authored higher-order equations in second-order contexts
@@ -11,6 +13,8 @@ identifies concrete instances of the lifted schema with the existing semantic
 binding-clone interpretation. This includes schema metavariable applications
 and arguments under binders.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

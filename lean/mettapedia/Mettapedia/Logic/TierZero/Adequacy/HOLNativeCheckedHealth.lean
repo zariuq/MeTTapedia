@@ -1,8 +1,13 @@
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessStore
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphCheck
-import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceTransformData
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompletenessStore
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeTermGraphCheck
+public import Mettapedia.Logic.TierZero.Adequacy.HOLNativeInferenceTransformData
 
 /-! # Constructive allocator metadata follows from the actual HOL graph checker -/
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOLNativeCompleteness
 open HOLNativeTermGraph HOLNativeTermGraph.SummaryChecker HOLNativeInference
 

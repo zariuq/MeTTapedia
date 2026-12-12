@@ -1,0 +1,6 @@
+; The same hole against preservation itself. Refused.
+(theorem anti-preservation ((s (step $t $u)) (h (typed $u $T))) (eq base (arrow base base))
+  (induct s
+    (ST_AppAbs (v) (invert h () nope))
+    (ST_App1 (s1) (invert h (f a) (ih s1 f)))
+    (ST_App2 (v s2) (invert h (f a) (ih s2 a)))))

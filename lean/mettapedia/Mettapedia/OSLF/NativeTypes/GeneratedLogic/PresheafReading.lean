@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Invariance
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HigherOrder
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Invariance
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HigherOrder
 
 /-!
 # The presheaf reading of native types
@@ -29,6 +31,9 @@ reading in a native structure (which is their reading in higher-order logic over
 Where these fragments are left, the readings part: a disjunction holds at every point without either side holding at
 the stage, and a universal former quantifies over the generic elements of later stages.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,11 +1,15 @@
-import Mettapedia.Logic.LP.TotalUnification
-import Mettapedia.Logic.LP.TermEquality
-import Mettapedia.Logic.LP.Narrowing
+module
+
+public import Mettapedia.Logic.LP.TotalUnification
+public import Mettapedia.Logic.LP.TermEquality
+public import Mettapedia.Logic.LP.Narrowing
 
 /-! # Waiting for or binding a live first-order unknown at a selected part
 A request at a known variable may test its value in all current solutions,
 or add an equation and recompute a principal solution. Neither operation
 traverses a hypothetical child of an uninstantiated variable. -/
+
+@[expose] public section
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.UnknownAtPart
 open Mettapedia.Logic.LP
 open FirstOrderRewriting (Context)

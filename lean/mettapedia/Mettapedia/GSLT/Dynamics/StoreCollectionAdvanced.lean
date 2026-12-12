@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.StoreReachability
+module
+
+public import Mettapedia.GSLT.Dynamics.StoreReachability
 
 /-!
 # Advanced collection theory: publication locality, share-collapse, ephemerons
@@ -32,6 +34,8 @@ parallel ephemeron phases, concurrent thunk transitions) remain open and are
 NOT claimed here; these theorems are the sequential contracts those designs
 must refine.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.StoreReachability
 

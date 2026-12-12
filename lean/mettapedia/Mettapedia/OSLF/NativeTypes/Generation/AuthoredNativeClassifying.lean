@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Generation.AuthoredPipeline
-import Mettapedia.OSLF.NativeTypes.Certificates.ClassifyingInterpretation
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementClassifyingUniversalProperty
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.AuthoredPipeline
+public import Mettapedia.OSLF.NativeTypes.Certificates.ClassifyingInterpretation
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementClassifyingUniversalProperty
 
 /-!
 # Free dependent contextual grammar of the generated native signature
@@ -10,6 +12,9 @@ Interpretations preserve the complete dependent logical structure and are
 unique up to the proved model comparison. Concrete operational fibre meanings
 must separately realize these computed declarations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

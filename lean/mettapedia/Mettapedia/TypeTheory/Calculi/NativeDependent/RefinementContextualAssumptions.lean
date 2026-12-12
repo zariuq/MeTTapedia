@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualQuotient
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualQuotient
 
 /-!
 # Assumption comprehension in the generated mixed context category
@@ -8,6 +10,8 @@ with an actual derivation of the substituted assumption. Its inclusion forgets
 the guard without adding a data variable. Both the raw and equation-quotient
 inclusions are monic, and the factorization commutes with precomposition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.PLN.TruthValues.PLNBinaryCounts
-import Mettapedia.PLN.TruthValues.PLNIndefiniteTruth
+module
+
+public import Mettapedia.PLN.TruthValues.PLNBinaryCounts
+public import Mettapedia.PLN.TruthValues.PLNIndefiniteTruth
 
 /-!
 # Finite evidence with a future horizon
@@ -19,6 +21,8 @@ Pei Wang's NARS gives the same numbers an experience-grounded interpretation
 relative to a retained body and scope of evidence.  Those interpretations are
 connected in dedicated bridge modules rather than identified here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.EvidenceHorizonInterval
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CartesianAdmissionTransport
-import Mettapedia.OSLF.Syntax.ResultSortedScopedFreeModel
+module
+
+public import Mettapedia.OSLF.Syntax.CartesianAdmissionTransport
+public import Mettapedia.OSLF.Syntax.ResultSortedScopedFreeModel
 
 /-!
 # Every node of an erased result-sorted firing remains typed
@@ -8,6 +10,9 @@ The authored source tree records a potentially different result sort at each
 recursive premise. Complete trees, rather than isolated parent shapes, carry
 all endpoint typing evidence through the cartesian sort erasure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.M0GCDisjointCertificateResultMemory
+module
+
+public import Mettapedia.GSLT.LanguageDef.M0GCDisjointCertificateResultMemory
 
 /-!
 # Chronological M0GC replay in unified byte memory
@@ -21,6 +23,9 @@ provenance, an optimized rule-table ABI, generated C, verified compilation,
 object code, an OS, or hardware.  The module establishes the state relation
 that those lower layers must preserve.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

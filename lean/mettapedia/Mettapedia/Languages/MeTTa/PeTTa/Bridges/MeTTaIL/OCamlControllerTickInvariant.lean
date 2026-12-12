@@ -1,14 +1,18 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerInvariant
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlOccurrenceFailureService
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlRunningTick
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlProgress
-import Mettapedia.OSLF.MeTTaIL.Complete.NormalizedPhase
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlControllerInvariant
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlOccurrenceFailureService
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.OCamlRunningTick
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlControlProgress
+public import Mettapedia.OSLF.MeTTaIL.Complete.NormalizedPhase
 
 /-! Every running controller value related to a finite independent source
 result has a loaded tick execution preserving that result relation. All
 runner phases, services and terminal outcomes are selected from proved
 source and search invariants rather than assumed by the caller.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

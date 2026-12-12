@@ -1,4 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationFrontierAtScope
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationFrontierAtScope
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.DeclarationSpec
 

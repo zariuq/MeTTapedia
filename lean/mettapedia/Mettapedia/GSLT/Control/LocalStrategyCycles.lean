@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Control.LocalStrategyRuns
+module
+
+public import Mettapedia.GSLT.Control.LocalStrategyRuns
 
 /-! # Certificates for nonreturning calls without equality of continuations
 
@@ -6,6 +8,9 @@ A positive-length loop is followed only across singleton successor lists.
 A repeating root call therefore excludes every finite return. The same
 result applies when that call sits underneath an arbitrary outer stack.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Control.LocalStrategy
 open Mettapedia.Machines.Refocusing

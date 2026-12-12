@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.Profiles.ProfileIndexedCalculus
+module
+
+public import Mettapedia.SetTheory.Profiles.ProfileIndexedCalculus
 
 /-!
 # Expansion of derived rules into their actual source deductions
@@ -10,6 +12,8 @@ Consequently adding these derived rules is syntactically conservative.
 Profile compilations can use this stronger contract when a source law is
 derived, rather than primitive, in the target profile.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

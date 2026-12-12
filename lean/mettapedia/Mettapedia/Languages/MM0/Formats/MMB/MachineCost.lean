@@ -1,9 +1,13 @@
-import Mathlib.Computability.StateTransition
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mettapedia.Languages.MM0.Formats.MMB.Machine
-import Mettapedia.Machines.ProductiveCoreAdapters
-import Mettapedia.GSLT.Distinction.SimulationComposition
+module
+
+public import Mathlib.Computability.StateTransition
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mettapedia.Languages.MM0.Formats.MMB.Machine
+public import Mettapedia.Machines.ProductiveCoreAdapters
+public import Mettapedia.GSLT.Distinction.SimulationComposition
+
+@[expose] public section
 
 /-!
 # The MMB proof machine checks in linearly many transitions
@@ -250,8 +254,7 @@ def unify_evalsToInTime (tables : Tables) (mode : Mode) (store : List Alloc) (um
   | cmd :: stream, u => by
       cases stepped : unifyStep store umode u cmd with
       | none =>
-          refine ⟨⟨1, ?_⟩, by simp⟩
-          simp [flip, next, stepped, unifyRun, afterUnify]
+          refine ⟨⟨1, by simp [flip, next, stepped, unifyRun, afterUnify]⟩, Nat.le_add_left 1 _⟩
       | some u' =>
           have first : EvalsToInTime (next tables mode)
               (.unify store umode u (cmd :: stream) continuation rest)
@@ -718,3 +721,5 @@ example : (run_evalsToInTime controlTables .assertion [.thm 0] ⟨[], [], [], []
   run_steps_le _ _ _ _
 
 end Mettapedia.Languages.MM0.Formats.MMB
+
+end

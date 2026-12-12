@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.ScopedPremiseSkeleton
-import Mettapedia.GSLT.Examples.ScopedLamCongConstructorFrame
-import Mettapedia.GSLT.Examples.ScopedLamCongStepShape
+module
+
+public import Mettapedia.OSLF.Syntax.ScopedPremiseSkeleton
+public import Mettapedia.GSLT.Examples.ScopedLamCongConstructorFrame
+public import Mettapedia.GSLT.Examples.ScopedLamCongStepShape
 
 /-!
 # The authored LamCong premise has one oracle-independent child
@@ -9,6 +11,9 @@ The successful open-variable firing projects to an ordered premise skeleton.
 Its only recursive child lives in the context of the lambda binder; the
 firing and its selected event remain available separately.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

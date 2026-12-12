@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.X86PlacedScalar
-import Mettapedia.Machines.TIsa.X86BoundedLoad
-import Mettapedia.Machines.TIsa.WordExecution
+module
+
+public import Mettapedia.Machines.TIsa.X86PlacedScalar
+public import Mettapedia.Machines.TIsa.X86BoundedLoad
+public import Mettapedia.Machines.TIsa.WordExecution
 
 /-! # Qword loads at a placed program point
 
@@ -8,6 +10,9 @@ The capability's mathematical range and the fetched bounds checks agree
 on admission. A successful load observes the related word. A range
 refusal reaches the image's checked failure edge without reading data.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 8192

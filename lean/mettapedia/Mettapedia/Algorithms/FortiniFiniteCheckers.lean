@@ -1,7 +1,9 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCore
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovExchangeability
-import Mettapedia.Algorithms.CheckerReflection
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiFortiniBridgeCore
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovExchangeability
+public import Mettapedia.Algorithms.CheckerReflection
+public import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # Markov de Finetti Fortini Bridge: Finite Checkers
@@ -13,6 +15,8 @@ the Fortini bridge crux:
 - candidate evidence-preserving map checks,
 - candidate bijection + evidence checks that can be lifted to an equivalence.
 -/
+
+@[expose] public section
 
 noncomputable section
 

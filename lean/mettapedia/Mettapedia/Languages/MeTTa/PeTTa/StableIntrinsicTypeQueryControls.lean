@@ -1,6 +1,10 @@
-import Mettapedia.Languages.MeTTa.PeTTa.StableIntrinsicTypeQuery
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.StableIntrinsicTypeQuery
 
 /-! Shared-alias and query-policy controls for the corrected stable boundary. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

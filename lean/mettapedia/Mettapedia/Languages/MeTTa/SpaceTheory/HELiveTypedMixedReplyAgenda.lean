@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCheckedArrival
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.HELiveRangeCheckedArrival
 
 /-!
 # One ordered replay for direct returns and indexed symbolic checks
@@ -8,6 +10,8 @@ the actual completion at the installed receiver once. A stop, direct
 delivery, or overflow needs no query on replay; an entered symbolic
 cast contributes the sufficient depth of its own reached read.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Machines.ReadOnlyQuery
-import Mettapedia.Machines.ConstraintPropagation
-import Mathlib.Data.List.Infix
+module
+
+public import Mettapedia.Machines.ReadOnlyQuery
+public import Mettapedia.Machines.ConstraintPropagation
+public import Mathlib.Data.List.Infix
 
 /-!
 # Reusing recursive generator rounds through producer reads
@@ -18,6 +20,8 @@ that a skipped round cannot add support. This does not establish purity for
 arbitrary language programs, a native hash-table correspondence, general
 recursive completion, or a bound on C instructions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

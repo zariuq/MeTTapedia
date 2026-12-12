@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPresentation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualPresentation
 
 /-!
 # Complete chosen mixed scopes in the generated model
@@ -10,6 +12,9 @@ these injectivity laws earn uniqueness of a complete finite mixed scope over
 an actual source object. This is a result about the generated source model,
 not an arbitrary-model scope-uniqueness assumption.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

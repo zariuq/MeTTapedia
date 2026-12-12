@@ -1,5 +1,7 @@
-import Mettapedia.Protocols.Nostr.Event
-import Mettapedia.Protocols.Options.Weakest
+module
+
+public import Mettapedia.Protocols.Nostr.Event
+public import Mettapedia.Protocols.Options.Weakest
 
 /-!
 # NIP-17 private messages: gift wrap, seal and rumor
@@ -39,6 +41,8 @@ this reader, and not for another, rests on `decrypt me s.pubkey` opening only wh
 reader and the seal's key, as NIP-44's conversation key does. A reader that treats rumors of
 different kinds differently, such as messages and receipts, checks `rumor.kind` itself.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

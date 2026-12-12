@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PeTTa.TypedCallLowering
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.TypedCallLowering
 
 /-!
 # Arity admission before PeTTa call protocols
@@ -18,6 +20,8 @@ Callability determines the call kind before this boundary. Source lookup,
 declaration canonicalization and the SWI/C implementations have executable
 conformance tests; this is not a proof of their memory representations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

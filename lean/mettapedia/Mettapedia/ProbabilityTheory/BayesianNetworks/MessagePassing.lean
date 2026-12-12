@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.VariableElimination
 
 /-!
 # Semiring-Generic Belief Propagation Core
@@ -19,6 +21,8 @@ equations common to the literature while leaving room for later extensions:
 * max-product / Viterbi style instantiations,
 * tropical / cost-semiring variants.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks
 

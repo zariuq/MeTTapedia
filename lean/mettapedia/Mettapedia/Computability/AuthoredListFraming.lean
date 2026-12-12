@@ -1,6 +1,8 @@
-import Mettapedia.Computability.FiniteWordClassifier
-import Mettapedia.Computability.FramedWordDecoding
-import Mettapedia.OSLF.Syntax.BindingWireBinary
+module
+
+public import Mettapedia.Computability.FiniteWordClassifier
+public import Mettapedia.Computability.FramedWordDecoding
+public import Mettapedia.OSLF.Syntax.BindingWireBinary
 
 /-!
 # Physical framing of binary lists over an authored dictionary
@@ -12,6 +14,8 @@ are retained. Unknown words, malformed list markers and trailing bytes drain
 all scratch and return refusal. The compact descriptor includes the authored
 words; no enumerated-control-table size claim is made.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 namespace Mettapedia.Computability.AuthoredListFraming

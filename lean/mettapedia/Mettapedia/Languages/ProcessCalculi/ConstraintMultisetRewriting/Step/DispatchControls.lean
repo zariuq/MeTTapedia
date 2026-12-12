@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DispatchFirstOrder
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DispatchFirstOrder
 
 /-!
 # Controls for dispatch
@@ -33,6 +35,9 @@ reflection and decision.
   of `X ≐ f(X)` is a second-order refutation. On the rational edge the same store is the negative
   control: licenses belong to edges, not to stores.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

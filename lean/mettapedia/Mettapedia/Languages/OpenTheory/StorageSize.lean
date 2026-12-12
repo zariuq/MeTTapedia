@@ -1,8 +1,10 @@
-import Mettapedia.Languages.OpenTheory.Substitution
-import Mettapedia.Languages.OpenTheory.Sequent
-import Mettapedia.Languages.OpenTheory.BindingRules
-import Mathlib.Data.Nat.Digits.Defs
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+module
+
+public import Mettapedia.Languages.OpenTheory.Substitution
+public import Mettapedia.Languages.OpenTheory.Sequent
+public import Mettapedia.Languages.OpenTheory.BindingRules
+public import Mathlib.Data.Nat.Digits.Defs
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Structural storage sizes for shared simple type syntax
@@ -16,6 +18,9 @@ counted individually, so multiplying this account by eight gives a conservative
 bit account even if digits and delimiters are stored as whole octets. This
 module states size laws; it makes no claim about running time.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

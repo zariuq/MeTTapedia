@@ -1,6 +1,8 @@
-import Mettapedia.Protocols.Nostr.Event
-import Mettapedia.Protocols.Injection.Terminal
-import Mettapedia.Protocols.Nostr.Display
+module
+
+public import Mettapedia.Protocols.Nostr.Event
+public import Mettapedia.Protocols.Injection.Terminal
+public import Mettapedia.Protocols.Nostr.Display
 
 /-!
 # Every mailbox decision depends on keys only
@@ -46,6 +48,8 @@ as `render` writes them from the registry (newest first): at 9183c70 `reg_name`
 strings. Not modelled: the team's children and review partners (`role_of_key`,
 which `Names.lean` covers), and the shell's I/O.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

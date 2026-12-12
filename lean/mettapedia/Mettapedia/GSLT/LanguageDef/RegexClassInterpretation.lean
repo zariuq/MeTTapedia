@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RegexSourceProjection
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexSourceProjection
 
 /-!
 # Symbolic Unicode character classes
@@ -11,6 +13,9 @@ meaning of simple-fold closure. This file does not certify a Unicode database.
 Case-insensitive negation means complementing the fold-closed positive class.
 Closing the complement instead is a different operation, as the controls show.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -193,7 +198,7 @@ theorem negated_materialization (provider : Provider) (body : Expr) (ranges : Li
 
 namespace Controls
 
-private def latinExample : Provider where
+def latinExample : Provider where
   version := "example-A-a"
   property := fun name scalar => name == "Latin" && (scalar == 65 || scalar == 97)
   equivalents := fun scalar => if scalar == 65 || scalar == 97 then [65, 97] else [scalar]

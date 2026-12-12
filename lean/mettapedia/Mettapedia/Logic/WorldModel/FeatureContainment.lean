@@ -1,4 +1,6 @@
-import Mettapedia.Logic.WorldModel.Algorithmic
+module
+
+public import Mettapedia.Logic.WorldModel.Algorithmic
 
 /-!
 # Compression-preserving feature containment
@@ -13,6 +15,8 @@ is logarithmic in a witness length.  It remains a different type from strict
 feature implication, and no asymptotic statement is silently promoted to exact
 compression.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.WorldModel.FeatureContainment
 

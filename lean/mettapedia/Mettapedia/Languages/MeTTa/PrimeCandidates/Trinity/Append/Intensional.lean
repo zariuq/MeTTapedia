@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Append.Source
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Trinity.Append.Source
+import all Init.Prelude
 
 /-!
 # What typing gives for lists and their append
@@ -34,6 +37,9 @@ Negative examples.
   value. Every step lowers a weight of the expressions (`ListExpr.Step.weight_lt`), and the two
   have the same weight.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

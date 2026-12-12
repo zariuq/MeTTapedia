@@ -1,4 +1,6 @@
-import Mettapedia.Computability.CantorSpace
+module
+
+public import Mettapedia.Computability.CantorSpace
 
 /-!
 # Runs bounded by a budget and by the tape prefix offered
@@ -28,6 +30,8 @@ prefix grows with its length and a bounded evaluator needs a budget above its
 input, so a law that fixes the budget is satisfied by no halting run; the
 modules of the machines prove this for their encodings.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

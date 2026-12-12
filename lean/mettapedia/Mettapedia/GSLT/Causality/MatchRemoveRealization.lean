@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Causality.FactLinearResources
+module
+
+public import Mettapedia.GSLT.Causality.FactLinearResources
 
 /-!
 # Realizing a rule by a match, a removal and an addition
@@ -36,6 +38,8 @@ commits, so a stale match never matters.
   giving back a half-held resource turns the deadlock into a cycle that never yields a result
   (`releasing_cycle`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

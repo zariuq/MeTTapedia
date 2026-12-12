@@ -1,6 +1,10 @@
-import MeTTaIL.Semantics.Eval
+module
+
+public import MeTTaIL.Semantics.Eval
 
 /-! Guarded simulation for the deterministic fuel-bounded evaluator. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.MinimalEnablingContext
-import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
+module
+
+public import Mettapedia.GSLT.Logic.MinimalEnablingContext
+public import Mettapedia.OSLF.Framework.HennessyMilnerNativeTypes
 
 /-!
 # Minimal-context formulas as generated OSLF native types
@@ -15,6 +17,8 @@ instance must construct `ContextualRules` and prove the least-enabler witness
 used by each admitted transition.  Image-finiteness remains an explicit
 hypothesis of adequacy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

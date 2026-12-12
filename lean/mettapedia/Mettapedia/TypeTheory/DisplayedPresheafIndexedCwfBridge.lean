@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.DisplayedPresheafComprehension
-import Mettapedia.TypeTheory.CategoryIndexedFamilyCwf
+module
+
+public import Mettapedia.TypeTheory.DisplayedPresheafComprehension
+public import Mettapedia.TypeTheory.CategoryIndexedFamilyCwf
 
 /-!
 # Presheaf total contexts and indexed-family comprehension
@@ -14,6 +16,9 @@ objectwise bijection.
 This is a semantic context comparison. It does not identify an authored
 Prime context category with a completed classifying theory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -39,7 +44,7 @@ def totalElementsObjectEquiv :
   left_inv _ := rfl
   right_inv _ := rfl
 
-private def totalArrowToDisplayed
+def totalArrowToDisplayed
     {source target : Contextᵒᵖ} (substitution : source ⟶ target)
     (value : base.obj source) (evidence : family.obj (base.elementsMk source value))
     (receipt : TotalAt family target)
@@ -60,7 +65,7 @@ private theorem totalArrowToDisplayed_underlying
   cases follows
   rfl
 
-private def displayedArrowToTotal
+def displayedArrowToTotal
     {source target : Contextᵒᵖ} (substitution : source ⟶ target)
     (value : base.obj source) (evidence : family.obj (base.elementsMk source value))
     (receipt : TotalAt family target)
@@ -93,7 +98,7 @@ private theorem displayedArrowToTotal_underlying
   cases followsBase
   rfl
 
-private def totalHomMap
+def totalHomMap
     {first second : (totalSpace family).Elements}
     (arrow : first ⟶ second) :
     totalElementsObjectEquiv family first ⟶
@@ -106,7 +111,7 @@ private def totalHomMap
     ((totalHomMap family arrow).hom).hom = arrow.hom :=
   totalArrowToDisplayed_underlying family arrow.hom first.val.1 first.val.2 second.val arrow.map_val
 
-private def displayedHomMap
+def displayedHomMap
     {first second : family.Elements}
     (arrow : first ⟶ second) :
     (totalElementsObjectEquiv family).symm first ⟶

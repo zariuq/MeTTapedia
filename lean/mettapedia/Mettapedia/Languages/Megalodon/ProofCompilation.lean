@@ -1,5 +1,9 @@
-import Mettapedia.Languages.Megalodon.LogicalProofCompilation
-import Mettapedia.Languages.Megalodon.ExtensionalityAxioms
+module
+
+public import Mettapedia.Languages.Megalodon.LogicalProofCompilation
+public import Mettapedia.Languages.Megalodon.ExtensionalityAxioms
+
+@[expose] public section
 
 /-!
 # Executable expansion of retained HOL proofs into Megalodon proof terms
@@ -153,3 +157,5 @@ theorem logical_agreement (functional : Tp → Tp → Pf) (propositional : Pf)
 #print axioms logical_agreement
 
 end Mettapedia.Languages.Megalodon.ProofCompilation
+
+end

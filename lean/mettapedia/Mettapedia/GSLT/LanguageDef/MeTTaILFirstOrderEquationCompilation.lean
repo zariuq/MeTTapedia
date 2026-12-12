@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
-import Mettapedia.GSLT.LanguageDef.EquationOccurrence
-import Mettapedia.GSLT.LanguageDef.MeTTaILSubtermMatchAutomata
-import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderContextualExecution
-import Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution
-import Mettapedia.GSLT.Core.RouteTrace
+module
+
+public import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
+public import Mettapedia.GSLT.LanguageDef.EquationOccurrence
+public import Mettapedia.GSLT.LanguageDef.MeTTaILSubtermMatchAutomata
+public import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderContextualExecution
+public import Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution
+public import Mettapedia.GSLT.Core.RouteTrace
 
 /-!
 # Occurrence-preserving execution of first-order authored equations
@@ -17,6 +19,9 @@ initial and completed bindings, the ordinal chosen at every premise, and the
 constructed target. Premise ordinals decorate the canonical ordered query fold;
 they do not define another premise evaluator or equality relation.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1318,7 +1323,7 @@ theorem signed_conditional_roundtrip :
   simp only [replaySignedPath?, List.foldlM_cons, forward, Option.bind_eq_bind, Option.bind_some,
     checked_previous_recovers_discarded_variable, List.foldlM_nil, Option.pure_def]
 
-private def forgedPredecessor : PatternPlan := .application "drop" [atom "c", atom "b"]
+def forgedPredecessor : PatternPlan := .application "drop" [atom "c", atom "b"]
 private theorem forged_predecessor_original_refused :
     validatePositionedReceipt? discardRelations discardLanguage discardCompiled.plans forgedPredecessor discardReceipt = none := by
   have atomic : validateReceipt? discardRelations discardLanguage discardCompiled.plans forgedPredecessor.erase discardReceipt.atomic = none :=
@@ -1884,7 +1889,7 @@ theorem conditional_first_acquisition :
 
 def conditionalTarget : PatternPlan := .application "out" [atom "b"]
 
-private theorem conditional_step :
+theorem conditional_step :
     EquationContextStep (engineBasePremises relations) language (atom "a").erase conditionalTarget.erase :=
   validated_context_step compiled .hole (atom "a").erase conditionalTarget.erase (expected 0 1 "b") receipt_accepted
 

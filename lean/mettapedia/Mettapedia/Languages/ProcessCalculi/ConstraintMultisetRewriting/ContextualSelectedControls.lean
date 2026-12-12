@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectedCommutation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProcessInterference
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualSelectedCommutation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualProcessInterference
 
 /-!
 # Actual aliased reads, independent consumption and the read-before-take boundary
@@ -9,6 +11,8 @@ store, two reads of a rigid schema at row 7 and a take of shared row 8. Both sou
 at fuel one per event. The smallest asymmetric control reads and then takes
 one occurrence; no source firing can perform the read after consumption.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

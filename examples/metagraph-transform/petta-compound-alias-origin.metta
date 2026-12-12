@@ -1,0 +1,7 @@
+(=e (pair a) one)
+(=e< (pair b) two)
+(= (one $x) (quote (original $x)))
+(= (two $x) (quote (peer $x)))
+!(separate (collapse (one token)))
+!(add-atom &self (=e a b))
+!(congruent (collapse (one token)))

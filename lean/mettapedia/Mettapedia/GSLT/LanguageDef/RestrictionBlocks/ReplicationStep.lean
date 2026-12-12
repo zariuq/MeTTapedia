@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationFreePast
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationFreePast
 
 /-!
 # The canonical form at every size
@@ -7,6 +9,9 @@ What absorption reads of canonical forms below a size (`Bundle`) holds at the ne
 every size (`bundle_all`): the laws of every block's absorption system, canonical blocks of atoms that stay
 nonempty, canonical forms read alike through injective renamings, with the same summary, of similar blocks alike.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

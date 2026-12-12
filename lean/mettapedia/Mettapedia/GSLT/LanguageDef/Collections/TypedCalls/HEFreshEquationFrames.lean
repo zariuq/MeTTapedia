@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEContextualArithmeticSource
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEContextualArithmeticSource
 
 /-!
 # Earned equation frames and ground-call RHS readback
@@ -8,6 +10,8 @@ owners. This module composes them into actual retained Frames and derives RHS
 materialization from the selected pattern equation. It does not take a desired
 RHS value, completed evaluation, or output-frame certificate as a premise.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -228,9 +232,9 @@ theorem fresh_occurrence (space : Space) (live : List Atom) (before : Frame)
     rw [← encodeModelAtom_applyTypeValuation, ← encodeModelAtom_applyTypeValuation]
     exact congrArg encodeModelAtom equation
   obtain ⟨matched, matching, matchedModel⟩ := Spec.Match.Completeness.exists_specMatch_of_solution modelEquation
-  have merged := LogicalMergeRel.append_of_common_model
+  obtain ⟨output, merged⟩ := (Mettapedia.Languages.MeTTa.HE.Spec.Eval.Steps.HEMergeRel.exists_iff_common_model _ _).mpr
     ⟨newModel, (specTypeBindingSatisfied_iff_heBindingSatisfied_translated newModel matched).mpr matchedModel, preserved⟩
-  exact ⟨chosen.1, chosen.2, matched, _, stored,
+  exact ⟨chosen.1, chosen.2, matched, output, stored,
     ⟨⟨rename, injective, renamedPattern, renamedBody, fresh⟩, matching⟩, merged, fun _ _ => rfl⟩
 
 theorem query_frontier_nonempty (space : Space) (live : List Atom) (before : Frame)

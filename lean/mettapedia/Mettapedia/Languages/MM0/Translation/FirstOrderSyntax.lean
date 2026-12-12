@@ -1,9 +1,11 @@
-import Mettapedia.Languages.MM0.Kernel.Term
-import Mettapedia.OSLF.MeTTaIL.Syntax
-import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
-import Mathlib.Data.List.Indexes
-import Mathlib.Data.List.Nodup
-import Mathlib.Data.List.Forall2
+module
+
+public import Mettapedia.Languages.MM0.Kernel.Term
+public import Mettapedia.OSLF.MeTTaIL.Syntax
+public import Mettapedia.OSLF.MeTTaIL.ContextSubstitution
+public import Mathlib.Data.List.Indexes
+public import Mathlib.Data.List.Nodup
+public import Mathlib.Data.List.Forall2
 
 /-!
 # Named first-order patterns and MM0 application spines
@@ -14,6 +16,8 @@ context variables are indices on both sides. An n-ary constructor application
 becomes a binary application spine. Unsupported forms and unknown names are
 refused. Typing, rule instantiation, and declaration admission are separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

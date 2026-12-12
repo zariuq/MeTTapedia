@@ -1,9 +1,21 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeRootEvent
-import Mettapedia.OSLF.NativeTypes.Modal.NativeRefinedPlan
-import Mettapedia.OSLF.NativeTypes.Modal.NativeScopedParameterTypes
-import Mettapedia.OSLF.NativeTypes.Modal.NativeEventInterpretation
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentAuthoredPlans
-import Mettapedia.OSLF.NativeTypes.Generation.NativeDeclarations
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeRootEvent
+public meta import Mettapedia.OSLF.NativeTypes.Modal.NativeRootEvent
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeRefinedPlan
+public meta import Mettapedia.OSLF.NativeTypes.Modal.NativeRefinedPlan
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeScopedParameterTypes
+public meta import Mettapedia.OSLF.NativeTypes.Modal.NativeScopedParameterTypes
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeEventInterpretation
+public meta import Mettapedia.OSLF.NativeTypes.Modal.NativeEventInterpretation
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentAuthoredPlans
+public meta import Mettapedia.OSLF.MeTTaIL.StructuralDescentAuthoredPlans
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeDeclarations
+public meta import Mettapedia.OSLF.NativeTypes.Generation.NativeDeclarations
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeEventDeclarations
+public meta import Mettapedia.OSLF.NativeTypes.Modal.NativeEventDeclarations
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeEventParameters
+public meta import Mettapedia.OSLF.NativeTypes.Modal.NativeEventParameters
 
 /-!
 # Native nonroot event parameters from actual recursive lambda execution
@@ -13,6 +25,9 @@ The generated schema selects a focus beneath a binder. Its body dependency,
 complete premise history and actual specified contractum survive native fibre
 interpretation and the common native certificate checker.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedBaseWeakInterpretation
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionPreservation
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapInterpretation
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedBaseWeakInterpretation
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxBaseExtensionPreservation
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxSignatureMapInterpretation
 
 /-!
 # Augmented interpretations over arbitrary weak closed base maps
@@ -15,6 +17,8 @@ equality between the source and target's terminal, product, exponential or
 equalizer choices is required. This interpretation extension does not itself
 construct the free/forgetful action or its biadjunction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

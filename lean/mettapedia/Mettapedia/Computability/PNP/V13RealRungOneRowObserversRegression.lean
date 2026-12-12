@@ -1,4 +1,8 @@
-import Mettapedia.Computability.PNP.V13RealRungOneRowObservers
+module
+
+public import Mettapedia.Computability.PNP.V13RealRungOneRowObservers
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

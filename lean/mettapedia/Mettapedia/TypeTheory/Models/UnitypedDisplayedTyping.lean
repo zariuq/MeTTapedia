@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.GSLTILContextualProfileComparison
-import Mettapedia.TypeTheory.DisplayedEvidence
+module
+
+public import Mettapedia.GSLT.LanguageDef.GSLTILContextualProfileComparison
+public import Mettapedia.TypeTheory.DisplayedEvidence
 
 /-!
 # Displayed typing over a unityped contextual substrate
@@ -20,6 +22,8 @@ but is intentionally neither assumed injective nor assumed surjective:
 This is the structural erasure boundary. It does not add an internal
 `Type : Type`, a cast operation, a checker, or a second evaluator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

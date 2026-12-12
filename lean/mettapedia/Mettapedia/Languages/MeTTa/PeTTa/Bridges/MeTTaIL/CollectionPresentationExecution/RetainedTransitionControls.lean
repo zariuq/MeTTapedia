@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.RetainedOperationControls
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.RetainedOperationControls
 
 /-! Joined one-step controls include the existing pending work and the full
 ordered candidate prefix, including equal target values with distinct frames. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false

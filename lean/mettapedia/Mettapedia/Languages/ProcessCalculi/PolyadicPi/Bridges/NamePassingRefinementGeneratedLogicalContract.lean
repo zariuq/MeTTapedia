@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementPresheafCertificateSubstitution
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentRuntimeEvidence
-import Mettapedia.TypeTheory.DisplayedPresheafLogicalPullback
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementPresheafCertificateSubstitution
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingDependentRuntimeEvidence
+public import Mettapedia.TypeTheory.DisplayedPresheafLogicalPullback
 
 /-!
 # Generated predicate and refinement specifications at the actual compiler
@@ -17,6 +19,9 @@ The interface map explicitly separates semantic variable scopes from program
 clients. This contract adds no dependent guest instructions, unrestricted
 reflective observers or current-runtime-state certificate action.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

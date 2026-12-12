@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Micromath.Checking
-import Mettapedia.Logic.DerivationGraph
+module
+
+public import Mettapedia.Languages.Micromath.Checking
+public import Mettapedia.Logic.DerivationGraph
 
 /-!
 # Micromath on the existing shared certificate graph
@@ -10,6 +12,8 @@ it introduces neither a new graph representation nor another replay engine.
 The correspondence concerns static derivability, not mutable C slots or the
 upstream binary proof format.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.Micromath.SharedChecking

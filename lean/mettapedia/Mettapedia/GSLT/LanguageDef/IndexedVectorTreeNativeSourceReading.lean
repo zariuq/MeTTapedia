@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeSourceFormation
-import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorMethodReading
+module
+
+public import Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeSourceFormation
+import all Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeSourceFormation
+public import Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorMethodReading
+import all Mettapedia.GSLT.LanguageDef.IndexedContainerNativeVectorMethodReading
+@[expose] public section
 
 /-!
 # Complete predicate readings of the parsed Vector-tree source contexts
@@ -70,7 +75,7 @@ theorem branch_target : target 1 = Native.W :: Native.V :: Native.N :: ambient :
 def source (occurrence : Fin 2) :=
   IndexedVectorTreeNativeSourceFormation.completeContext Native.elementLevel Native.resultLevel occurrence
 
-private theorem cast_formed {n m : Nat} (same : n = m) (context : CCtx Tower.Head n)
+theorem cast_formed {n m : Nat} (same : n = m) (context : CCtx Tower.Head n)
     (formed : CCtxFormed theory context) :
     CCtxFormed theory (cast (congrArg (CCtx Tower.Head) same) context) := by
   cases same
@@ -205,3 +210,5 @@ theorem colliding_universes_refused :
 #print axioms colliding_universes_refused
 
 end Mettapedia.GSLT.LanguageDef.IndexedVectorTreeNativeSourceReading
+
+end

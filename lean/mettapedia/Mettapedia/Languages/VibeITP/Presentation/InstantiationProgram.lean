@@ -1,4 +1,11 @@
-import Mettapedia.Languages.VibeITP.Presentation.SubstitutionSignature
+module
+
+public import Mettapedia.Languages.VibeITP.Presentation.SubstitutionSignature
+
+import all Mettapedia.Languages.VibeITP.Presentation.SubstitutionProgram
+import all Mettapedia.Languages.VibeITP.Presentation.ShiftProgram
+
+@[expose] public section
 
 /-!
 # Authored postorder free-variable instantiation
@@ -17,12 +24,13 @@ namespace Mettapedia.Languages.VibeITP.Presentation.ComputationalInstantiation
 open ComputationalData ComputationalShift ComputationalSubstitution
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 
-private def call (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
-private def slot (name : String) : Term := .var name
-private def equation (name head : String) (arguments : List Term) (body : Term) : Equation :=
-  ⟨name, head, arguments, body⟩
 
-def instantiationEquations : Program := [
+def instantiationEquations : Program := 
+  let call (head : String) (arguments : List Term) : Term := .expr (.sym head :: arguments)
+  let slot (name : String) : Term := .var name
+  let equation (name head : String) (arguments : List Term) (body : Term) : Equation :=
+    ⟨name, head, arguments, body⟩
+  [
   equation "is-fvar" "vibe:is-fvar" [slot "table", slot "symbol"]
     (call "vibe:is-fvar-info" [call "vibe:lookup-symbol" [slot "table", slot "symbol"]]),
   equation "is-fvar-unknown" "vibe:is-fvar-info" [.sym "None"]
@@ -129,7 +137,7 @@ theorem instantiationEquations_disjoint :
 
 theorem instantiationProgram_leftLinear : LeftLinear instantiationProgram := by
   have additional : LeftLinear instantiationEquations := by
-    simp [LeftLinear, instantiationEquations, equation, call, slot, patternVarsList, patternVars]
+    simp [LeftLinear, instantiationEquations, patternVarsList, patternVars]
   intro equation member
   rcases List.mem_append.mp member with old | added
   · exact substitutionProgram_leftLinear equation old
@@ -141,7 +149,7 @@ theorem instantiationProgram_dataSeparated : DataSeparated instantiationProgram 
     have old := substitutionProgram_dataSeparated.undefined head member
     have added : instantiationEquations.defines head = false := by
       simp [constructorHeads] at member
-      rcases member with rfl | rfl | rfl <;> simp [Program.defines, instantiationEquations, equation]
+      rcases member with rfl | rfl | rfl <;> simp [Program.defines, instantiationEquations]
     change (substitutionProgram ++ instantiationEquations).any _ = false
     rw [List.any_append]
     change (substitutionProgram.defines head || instantiationEquations.defines head) = false
@@ -160,3 +168,5 @@ theorem reuse_substitution_call {head : String} {arguments : List Term} {result 
     instantiationEquations_disjoint head used arguments result).mpr computed
 
 end Mettapedia.Languages.VibeITP.Presentation.ComputationalInstantiation
+
+end

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HostingStyles.AtomsReduce.Encoding
+module
+
+public import Mettapedia.Logic.HostingStyles.AtomsReduce.Encoding
 
 /-!
 # The static equivalence of the candidate, where no name is dropped
@@ -23,6 +25,9 @@ identity, and a step up to the static equivalence is a step.
 (`language_not_namesOnlyDropped`); and with a dropping the static equivalence
 is not identity (`droppedQuotation_spellings`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

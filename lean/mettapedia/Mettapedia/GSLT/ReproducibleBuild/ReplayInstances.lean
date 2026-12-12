@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.ReproducibleBuild.HattaProfile
-import Mettapedia.Languages.MeTTa.PrimeCeTTaCurrent.Calibration.PeTTaChainerDAGReplayV1
-import Mettapedia.GSLT.Dynamics.AnswerDistinctionConservation
+module
+
+public import Mettapedia.GSLT.ReproducibleBuild.HattaProfile
+public import Mettapedia.Languages.MeTTa.PrimeCeTTaCurrent.Calibration.PeTTaChainerDAGReplayV1
+public import Mettapedia.GSLT.Dynamics.AnswerDistinctionConservation
 
 /-!
 # CeTTa DAG-replay calibration instance
@@ -13,6 +15,8 @@ its instance replays LeaTTa's interpreter, so it lives in
 The generic occurrence-erasure obstruction is reused as the collapsed
 receipt control rather than re-proved.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance4Rules
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualDependentAcceptance4Rules
 
 /-!
 # Closure of the cumulative round: dropping an equation under an answer with a normal reduct
@@ -18,6 +20,9 @@ The newest metavariable answered by a value with a normal reduct of Miller occur
 (`newestReducing`). Drops survive keeping an equation in front (`ReducingDrop.keepLeft`) and the transport to the
 newest declaration (`throughNewest_drops`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

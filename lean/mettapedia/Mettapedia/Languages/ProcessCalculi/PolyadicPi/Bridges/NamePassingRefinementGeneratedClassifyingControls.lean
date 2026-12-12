@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRefinementGeneratedClassifyingContract
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRefinementGeneratedControls
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRefinementGeneratedClassifyingContract
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.NamePassingRefinementGeneratedControls
 
 /-!
 # Complete classifying values on guarded and varying compiler interfaces
@@ -15,6 +17,9 @@ return. Its exact prefix receipt contains the source tree, original program
 and the decoded classifying refinement value. The finite and guarded data are
 native specifications; they are not instructions executed by the guest term.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

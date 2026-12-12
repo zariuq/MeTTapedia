@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.PNPv13RouteSynthesis
+module
+
+public import Mettapedia.Computability.PNP.PNPv13RouteSynthesis
 
 /-!
 # Regression checks for the PNP v13 switching route synthesis layer
@@ -6,6 +8,8 @@ import Mettapedia.Computability.PNP.PNPv13RouteSynthesis
 These wrappers pin the decision-surface theorems used to audit the fixed-field
 v13 product-success route.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP.PNPv13RouteSynthesisRegression
 

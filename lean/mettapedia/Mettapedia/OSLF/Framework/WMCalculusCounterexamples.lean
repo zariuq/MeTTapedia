@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.WMCalculusRuleShape
-import Mettapedia.OSLF.Framework.WMCalculusSideConditionProvider
-import Mettapedia.OSLF.Framework.WMCalculusRewriteCompletenessBoundary
+module
+
+public import Mettapedia.OSLF.Framework.WMCalculusRuleShape
+public import Mettapedia.OSLF.Framework.WMCalculusSideConditionProvider
+public import Mettapedia.OSLF.Framework.WMCalculusRewriteCompletenessBoundary
 
 /-!
 # The rules as they stood were wrong: counterexamples, and a certified run
@@ -56,6 +58,9 @@ evidence `⟨1, 0⟩ + ⟨0, 1⟩` at the formula `0` (`twoPoint_evidence`).
 denote the same evidence in every lawful reading and have no common reduct
 (`semantic_assoc_not_joinable`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

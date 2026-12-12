@@ -1,5 +1,7 @@
-import Mettapedia.Computability.PNP.BitFamilyERM
-import Mettapedia.Computability.PNP.ExactZABTargetInterface
+module
+
+public import Mettapedia.Computability.PNP.BitFamilyERM
+public import Mettapedia.Computability.PNP.ExactZABTargetInterface
 
 /-!
 # P vs NP grassroots: ERM over the shared `z+a+b` decision-list class
@@ -11,6 +13,8 @@ hypothesis class.  This file instantiates that pattern for the new shared
 Once the wrapper is honestly specified as ERM over this one class, the code
 witness is no longer separate: it is just the ERM-selected code.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

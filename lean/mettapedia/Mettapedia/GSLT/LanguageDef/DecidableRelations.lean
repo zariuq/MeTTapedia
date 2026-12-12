@@ -1,14 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Core
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Stores
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Tables
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Disequality
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Membership
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Observers
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Composition
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Controls
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Frame
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Snapshots
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Counting
+module
+
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Core
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Stores
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Tables
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Disequality
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Membership
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Observers
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Composition
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Controls
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Frame
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Snapshots
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Counting
 
 /-!
 # Complemented relations for GSLT languages
@@ -37,3 +39,5 @@ certified complement, and such relations are decidable there:
 - `Counting`: the number of occurrences in a closed collection, derived element by element with the language's own
   disequality; the count zero is non-membership, and a count is complemented by the other counts.
 -/
+
+@[expose] public section

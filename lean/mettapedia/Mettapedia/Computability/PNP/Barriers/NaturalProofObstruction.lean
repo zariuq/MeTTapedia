@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.Barriers.RelativizationObstruction
+module
+
+public import Mettapedia.Computability.PNP.Barriers.RelativizationObstruction
 
 /-!
 # PNP natural-proofs obstruction
@@ -8,6 +10,8 @@ first-class: the route is locally stop-grade, but it supplies neither the
 pseudorandom challenge-world interfaces nor the positive non-natural escape
 witness needed before a global PNP route could claim to pass natural proofs.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

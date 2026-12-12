@@ -1,4 +1,6 @@
-import Mettapedia.Machines.HEProducerCompletion
+module
+
+public import Mettapedia.Machines.HEProducerCompletion
 
 /-!
 # Ordered stateful traversal with incremental success publication
@@ -13,6 +15,8 @@ success-priority relation. Completed derivations construct finite executions;
 arbitrary prefixes do not require termination. Child-internal publication and
 the owning language's operand scheduling remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

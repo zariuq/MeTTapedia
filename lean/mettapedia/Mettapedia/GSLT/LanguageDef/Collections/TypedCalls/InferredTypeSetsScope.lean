@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.InferredTypeSets
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.InferredTypeSets
 
 /-!
 # Inferred typing sets: the fixed literal rule and the escape rule's scope
@@ -51,6 +53,9 @@ discharged at `(List $a)`, the build discharged and the return shown, meets ever
 condition of a fixpoint of `InferredTypeSets`' model (now with such formals), so
 the run skipping all three checks reaches exactly HE's values.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

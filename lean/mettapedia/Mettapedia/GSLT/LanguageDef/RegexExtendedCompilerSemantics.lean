@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.RegexLookaroundObservation
-import Mettapedia.GSLT.LanguageDef.RegexSelectionLowering
+module
+
+public import Mettapedia.GSLT.LanguageDef.RegexLookaroundObservation
+public import Mettapedia.GSLT.LanguageDef.RegexSelectionLowering
+
+@[expose] public section
 
 /-!
 # Structural occurrences for the context-dependent regex compiler
@@ -396,3 +400,5 @@ theorem negative_extra_row_not_authorized :
 end Controls
 
 end Mettapedia.GSLT.LanguageDef.RegexExtendedCompilerSemantics
+
+end

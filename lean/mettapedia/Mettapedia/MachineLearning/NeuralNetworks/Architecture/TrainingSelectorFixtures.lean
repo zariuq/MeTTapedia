@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.TrainingSelector
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.TrainingSelector
 
 /-!
 # Executable fixtures for the carrier-by-credit selector
@@ -9,6 +11,9 @@ its ordinary-BP base license), and each paired negative profile removes one
 load-bearing premise.  Four observation-erasure witnesses then show that no
 selector can reconstruct the complete decision after hiding a relevant field.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture.TrainingSelector
 

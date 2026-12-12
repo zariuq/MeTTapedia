@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Dynamics.RegionPortfolio
-import Mettapedia.GSLT.Contracts.OccurrenceObservers
-import Mettapedia.Machines.AnswerCardinality
-import Mettapedia.Machines.VersionedValidation.Versions
+module
+
+public import Mettapedia.GSLT.Dynamics.RegionPortfolio
+public import Mettapedia.GSLT.Contracts.OccurrenceObservers
+public import Mettapedia.Machines.AnswerCardinality
+public import Mettapedia.Machines.VersionedValidation.Versions
 
 /-!
 # Recipes for a versioned region
@@ -12,6 +14,8 @@ conditions, any needed occurrence grade, and the stamp of the reads that
 produced its input. Effects and retained state are part of the report at
 every demand. Read validation alone does not authorize a publication.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

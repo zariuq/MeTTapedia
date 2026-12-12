@@ -1,5 +1,19 @@
-import Mettapedia.TypeTheory.HostChoiceContextualCollection
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCollectionGeneratorsControls
+module
+
+public import Mettapedia.TypeTheory.HostChoiceContextualCollection
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCollectionGeneratorsControls
+
+import all Mettapedia.TypeTheory.HostChoiceContextualCollection
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualCollectionGeneratorsControls
+import all Mathlib.Data.Set.Defs
+import all Mathlib.CategoryTheory.Elements
+import all Mathlib.CategoryTheory.Opposites
+import all Mathlib.CategoryTheory.Functor.Category
+import all Mathlib.CategoryTheory.ConcreteCategory.Basic
+import all Mathlib.CategoryTheory.Types.Basic
+import all Mathlib.CategoryTheory.Whiskering
+import all Mathlib.CategoryTheory.NatTrans
+@[expose] public section
 
 /-!
 # External-Choice Collection and the absence of natural witness selection
@@ -53,3 +67,5 @@ theorem no_internal_natural_splitting :
 end Advancing
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.HostChoiceContextualCollectionControls
+
+end

@@ -1,5 +1,9 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardRegion
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeRootSlices
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardRegion
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeRootSlices
+
+@[expose] public section
 
 /-!
 # Attaching a guard to an already normalized root vector
@@ -62,7 +66,7 @@ def windowStore : List ℕ := encoding.bytes 0 96
 
 private def rootWire : NativeWords.Wiring := ⟨6, by decide, by decide, encoding, 2, by decide, by decide⟩
 private def indexWire : NativeWords.Wiring := ⟨6, by decide, by decide, encoding, 1, by decide, by decide⟩
-private def copyWire : NativeWords.Wiring := ⟨6, by decide, by decide, encoding, 0, by decide, by decide⟩
+def copyWire : NativeWords.Wiring := ⟨6, by decide, by decide, encoding, 0, by decide, by decide⟩
 
 def copies (frame : Frame) (graph : PackedTerms.Arena) (count : ℕ) :
     List (NativeWords.Move frame.pointer frame.pointer) :=
@@ -473,3 +477,5 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     by rw [show moves = copies frame graph view.count from rfl, copy_size] at endpoint; exact endpoint⟩
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeGuardInstall
+
+end

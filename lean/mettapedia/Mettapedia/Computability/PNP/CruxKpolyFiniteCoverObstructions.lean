@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverProbePullback
+module
+
+public import Mettapedia.Computability.PNP.CruxKpolyFiniteCoverProbePullback
 
 /-!
 # PNP `Kpoly` exact-visible finite-cover obstruction anchors
@@ -7,6 +9,8 @@ This module contains the final exact-visible surjectivity and finite-probe
 obstructions for compression, clocked realization, and clocked finite-learning
 payloads.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 universe u v w z

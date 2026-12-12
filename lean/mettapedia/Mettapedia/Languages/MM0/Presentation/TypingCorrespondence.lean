@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Presentation.TypingLookup
+module
+
+public import Mettapedia.Languages.MM0.Presentation.TypingLookup
 
 /-!
 # Authored MM0 typing agrees with independent typing
@@ -8,6 +10,9 @@ equation bodies. It covers successful typing and completed refusal for all
 finite signature tables, contexts and preterms, without assuming well-formed
 input declarations. Theory admission supplies that additional invariant.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

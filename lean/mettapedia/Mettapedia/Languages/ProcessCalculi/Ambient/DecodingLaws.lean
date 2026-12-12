@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingRename
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.DecodingRename
 
 /-!
 # Reading back blocks side by side
@@ -8,6 +10,9 @@ Reading back at a place reads only the components placed at the places it reache
 block's own restrictions, and every marker places its ambient at one of them (`Rooted`). Two rooted blocks side by side
 read back as their readings side by side (`decodeForm_par`): neither reaches the other's restrictions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.ProofPlans.Plan
-import Mettapedia.GSLT.ProofPlans.Contexts
-import Mettapedia.GSLT.ProofPlans.Fixture
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTClone
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenDischarge
+module
+
+public import Mettapedia.GSLT.ProofPlans.Plan
+public import Mettapedia.GSLT.ProofPlans.Contexts
+public import Mettapedia.GSLT.ProofPlans.Fixture
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTClone
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTOpenDischarge
 
 /-!
 # Proof plans of a validated proof definition
@@ -50,6 +52,9 @@ claim holds (`completions_nonempty_iff_meaning`), which is the discharge gate
   kernel completion (`elaborate_library_completion`); a library with an
   unsound schema admits no elaboration at all (`Fixture.badLibrary_no_elaboration`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

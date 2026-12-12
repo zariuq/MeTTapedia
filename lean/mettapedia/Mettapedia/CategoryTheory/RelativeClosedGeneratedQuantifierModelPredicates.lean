@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierModelClosure
-import Mettapedia.CategoryTheory.InternalPredicateQuantifiedObjectMaps
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedGeneratedQuantifierModelClosure
+public import Mettapedia.CategoryTheory.InternalPredicateQuantifiedObjectMaps
 
 /-!
 # Actual predicate declaration maps of closure interpretations
@@ -11,6 +13,9 @@ squares. The finite-limit and canonical closed comparisons are those of the
 earned structural interpretation, so both quantifier squares follow from
 local operation uniqueness.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

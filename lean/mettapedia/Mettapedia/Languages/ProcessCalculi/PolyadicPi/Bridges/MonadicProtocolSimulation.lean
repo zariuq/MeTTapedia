@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolConcurrency
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PolyadicPi.Bridges.MonadicProtocolConcurrency
 
 /-!
 # Forward execution and the unary image of tuple lowering
@@ -9,6 +11,9 @@ selected actual executions through parallel components and private scopes.
 This forward interpretation does not impose an unproved discipline on
 arbitrary target contexts or on different source arities sharing one name.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

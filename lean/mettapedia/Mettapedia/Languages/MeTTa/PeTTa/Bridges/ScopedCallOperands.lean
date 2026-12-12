@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedMutationSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedPatternSupport
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedQueryOperands
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedMutationSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedPatternSupport
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedQueryOperands
 
 /-!
 # Captured variable operands at authored call entry
@@ -9,6 +11,9 @@ Two evaluated variable operands retain their reached equations and original
 caller. Their values are not reinterpreted as source code. Raw-argument
 declarations remain explicit admission conditions for this five-step route.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

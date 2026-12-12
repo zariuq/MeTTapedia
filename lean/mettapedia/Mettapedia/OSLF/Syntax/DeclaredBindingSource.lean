@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.DeclaredBindingActivation
+module
+
+public import Mettapedia.OSLF.Syntax.DeclaredBindingActivation
 
 /-!
 # The named authored source and its lexical-fresh operational projection
@@ -9,6 +11,9 @@ lambda parameters and local pattern slots have distinct roles, and a where
 value is projected before extending the body's role environment.
 Neither construction claims to formalize the runtime reader.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

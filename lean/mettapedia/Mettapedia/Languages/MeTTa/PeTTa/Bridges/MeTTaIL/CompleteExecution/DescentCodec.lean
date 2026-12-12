@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledTermination
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseMachineExecution.Core
+module
+
+public import Mettapedia.OSLF.MeTTaIL.StructuralDescentScheduledTermination
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.GeneralPremiseMachineExecution.Core
 
 /-!
 # The scheduled descent machine as MeTTa data
@@ -9,6 +11,9 @@ Goals, results, continuations, tasks, obligations and states of
 continuation and frame carries its recursion depth; proof fields are not encoded. Contexts, events,
 step calls, query states and matcher states use the ordered premise machine's codecs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

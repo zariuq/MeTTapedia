@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedEquationSource
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedPresenceSource
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.ScopedEquationSource
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.CapturedPresenceSource
 
 /-!
 # Named presence predicates retain their selected source frame
@@ -10,6 +12,9 @@ including the predicate delimiter, pending clauses and allocation boundary.
 The canonical space handle is part of this source profile; global binding
 and set-space construction are separate frontend obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

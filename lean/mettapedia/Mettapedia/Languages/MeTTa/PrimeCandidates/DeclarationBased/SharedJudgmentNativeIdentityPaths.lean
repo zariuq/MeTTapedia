@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentIdentityRegions
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentIdentityRegions
 
 /-!
 # Native identity paths derived from the existing J declaration
@@ -9,6 +11,9 @@ judgment; no external route-family eliminator or new identity axiom is used.
 The element and motive levels of J are instantiated at the same supplied
 universe level. None of these propositional laws adds a conversion rule.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel

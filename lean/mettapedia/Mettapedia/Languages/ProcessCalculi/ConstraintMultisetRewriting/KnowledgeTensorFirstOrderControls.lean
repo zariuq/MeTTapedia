@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorFirstOrderChecks
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.KnowledgeTensorFirstOrderChecks
 
 /-!
 # Controls for the first-order reading
@@ -29,6 +31,8 @@ labelled by themselves.
   (`a_make_is_a_proof_without_occurrences`, `the_empty_configuration_reads_as_its_premises`),
   and no firing of it is admitted (`but_no_occurrence_can_be_made`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

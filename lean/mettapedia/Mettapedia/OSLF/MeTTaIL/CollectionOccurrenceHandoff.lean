@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionHandoff
-import Mettapedia.OSLF.MeTTaIL.CollectionContextVariants
-import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobs
-import Mettapedia.OSLF.MeTTaIL.Complete.Presented
+module
+
+public import Mettapedia.OSLF.MeTTaIL.RecursiveCollectionHandoff
+public import Mettapedia.OSLF.MeTTaIL.CollectionContextVariants
+public import Mettapedia.OSLF.MeTTaIL.GeneralRuleJobs
+public import Mettapedia.OSLF.MeTTaIL.Complete.Presented
 
 /-!
 # Collection matching at authored typed occurrences
@@ -12,6 +14,9 @@ available when the reconstructed match enters the original typed/premise
 continuation and receipt constructor. This establishes source soundness;
 whole-source coverage and profile admission are separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

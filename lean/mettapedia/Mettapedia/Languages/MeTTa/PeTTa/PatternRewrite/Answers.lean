@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.Syntax
+module
+
+public import Mettapedia.OSLF.MeTTaIL.Syntax
 
 /-!
 # Ordered results for the selected Pattern rewrite view
@@ -9,6 +11,8 @@ occurrences. Its list constructors and collection laws describe the rewrite
 view; the semantics of PeTTa's `superpose` and `collapse` is in
 `DeclarativeSpec` and `Eval`, over `OSLFCore.Atom`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.PatternRewrite
 

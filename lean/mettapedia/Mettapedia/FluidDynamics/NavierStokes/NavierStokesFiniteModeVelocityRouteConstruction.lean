@@ -1,5 +1,7 @@
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeSchwartzBKMBridgeCore
-import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionVelocityRouteObstruction
+module
+
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesFiniteModeSchwartzBKMBridgeCore
+public import Mettapedia.FluidDynamics.NavierStokes.NavierStokesWitnessConstructionVelocityRouteObstruction
 
 /-!
 # Finite-Mode Velocity-Route Construction
@@ -19,6 +21,8 @@ constant-one two-mode branch at positive viscosity, under the exact
 compensating pressure-gradient hypothesis that cancels the viscous Laplacian
 residual.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

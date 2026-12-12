@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedSetConstructors
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphBoundedFormulaRealization
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedFullness
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedDeduction
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSetTheory
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedSetConstructors
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphBoundedFormulaRealization
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedFullness
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphRealizedDeduction
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialSetTheory
 
 /-!
 # A realized constructive material theory at the original graph bound
@@ -19,6 +21,8 @@ Logical derivations retain hypothesis occurrences and compute witnesses.
 This is Type-valued realization; it is not a selector from erased Prop
 existence and does not imply a global choice function on material sets.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

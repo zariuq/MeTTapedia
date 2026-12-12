@@ -1,6 +1,13 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSuccessorUniverse
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualSiteLiftFormation
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualIdentitySiteLift
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSuccessorUniverse
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualSiteLiftFormation
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualIdentitySiteLift
+
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSuccessorUniverse
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualSiteLiftFormation
+import all Mettapedia.TypeTheory.MaterialSets.Hypersets.MaterialContextualIdentitySiteLift
+@[expose] public section
 
 /-!
 # Cumulative codes compared with independent successor formation
@@ -434,3 +441,5 @@ theorem memberComparison_restriction {first second : (ContextualSiteLiftMaterial
 end Identity
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualSuccessorUniverseComparisons
+
+end

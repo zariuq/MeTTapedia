@@ -1,5 +1,7 @@
-import Mettapedia.Logic.FundedHMLPrepayment
-import Mettapedia.Logic.HMLStackControls
+module
+
+public import Mettapedia.Logic.FundedHMLPrepayment
+public import Mettapedia.Logic.HMLStackControls
 
 /-!
 # Independent prepaid judgments, interrupted prefixes and rejected programs
@@ -10,6 +12,8 @@ remaining instruction judgment. An interrupted funded prefix is quiet but can
 advance; its underfunded counterpart retains calculation evidence without
 prepayment. Malformed programs have no admission even with an ample purse.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,12 @@
-import Mettapedia.Languages.VibeITP.Spec.Protocol
-import Mettapedia.Languages.VibeITP.Spec.Encode
+module
+
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Basic
+public import Mettapedia.Languages.VibeITP.Spec.Protocol
+public import Mettapedia.Languages.VibeITP.Spec.Encode
 
 /-!
 # Vibe-ITP specification: positive and negative controls
@@ -9,20 +16,22 @@ kernel evaluation of `checkRun`.  Symbol slots 13 and above are user slots;
 term, theorem, and challenge slots start empty.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.VibeITP.Spec.Controls
 
 open Mettapedia.Languages.VibeITP.Spec
 
-private def run (setup proofs : List (List Instr)) : Verdict :=
+def run (setup proofs : List (List Instr)) : Verdict :=
   checkRun (setup.map encodeFile) (proofs.map encodeFile)
 
 /-! ## Positive controls -/
 
 /-- Setup declares a propositional variable `A`, the axiom `A → A`, and the
 same statement as a challenge; the proof phase satisfies it directly. -/
-private def axiomSetup : List Instr :=
+def axiomSetup : List Instr :=
   [.fvarNew 0 13, .termNewApp 13 [] 1, .termNewApp 2 [1, 1] 2,
    .addAxiom 2 1, .challengeAdd 2 0]
 
@@ -33,7 +42,7 @@ theorem axiom_run_succeeds :
     (run [axiomSetup] [[.challengeSatisfy 0 1]]).success = true := by decide +kernel
 
 /-- Modus ponens from the axioms `A → B` and `A`. -/
-private def mpSetup : List Instr :=
+def mpSetup : List Instr :=
   [.fvarNew 0 13, .fvarNew 0 14, .termNewApp 13 [] 1, .termNewApp 14 [] 2,
    .termNewApp 2 [1, 2] 3, .addAxiom 3 1, .addAxiom 1 2, .challengeAdd 2 0]
 
@@ -43,7 +52,7 @@ theorem modus_ponens_proves_challenge :
 
 /-- Second-order instantiation: from the axiom `P(a)` with `P` unary,
 instantiate `P` by the one-parameter value `x ↦ x → x`, giving `a → a`. -/
-private def instSetup : List Instr :=
+def instSetup : List Instr :=
   [.fvarNew 1 13, .fvarNew 0 14, .termNewApp 14 [] 1, .termNewApp 13 [1] 2,
    .addAxiom 2 1, .termNewBVar 0 3, .termNewApp 2 [3, 3] 4,
    .termNewApp 2 [1, 1] 5, .challengeAdd 5 0]
@@ -57,7 +66,7 @@ declared constant `ex` binding one variable, from the axiom `ex(x : P(x))`,
 instantiating the unary `P` by `y ↦ ex(z : y)` yields `ex(x : ex(z : x))`:
 the argument `x` is bound variable 0 at the occurrence and variable 1 under
 the value's own binder. -/
-private def binderSetup : List Instr :=
+def binderSetup : List Instr :=
   [.constNew [1] 15, .fvarNew 1 13, .termNewBVar 0 1, .termNewApp 13 [1] 2,
    .termNewApp 15 [2] 3, .addAxiom 3 1, .termNewBVar 1 4, .termNewApp 15 [4] 5,
    .termNewApp 15 [5] 6, .challengeAdd 6 0]
@@ -67,9 +76,9 @@ theorem instantiation_under_binder :
       .proofs 1 0 0 := by decide +kernel
 
 /-- Wrapping addition: `litAdd(2^64 - 1, 1) = 0`. -/
-private def maxWord : Nat := wordBound - 1
+def maxWord : Nat := wordBound - 1
 
-private def addSetup : List Instr :=
+def addSetup : List Instr :=
   [.termNewLiteral (natLiteral maxWord) 1, .termNewLiteral (natLiteral 1) 2,
    .termNewApp 6 [1, 2] 3, .termNewLiteral (natLiteral 0) 4,
    .termNewApp 3 [3, 4] 5, .challengeAdd 5 0]
@@ -80,7 +89,7 @@ theorem literal_addition_wraps :
 
 /-- A definition by a closed body, used to satisfy its own defining equation
 registered as a challenge: `c(x : P(x)) = P(0)`. -/
-private def defSetup : List Instr :=
+def defSetup : List Instr :=
   [.fvarNew 1 13, .termNewLiteral (natLiteral 0) 1, .termNewApp 13 [1] 2,
    .defineConst [13] [0] 2 14 1,
    .termNewBVar 0 3, .termNewApp 13 [3] 4, .termNewApp 14 [4] 5,

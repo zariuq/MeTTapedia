@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Families.Laws
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Reduction
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Families.Laws
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.Reduction
 
 /-!
 # The identity type is a family
@@ -23,6 +25,8 @@ carrier's pack.
 The hypotheses the laws of the family pack ask for hold at this reading under the same
 premises (`identityFamily_rigid` and the others).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

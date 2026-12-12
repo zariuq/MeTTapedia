@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SortedCommutativeContextSyntax
-import Mettapedia.OSLF.Syntax.SortedCommutativeFrames
+module
+
+public import Mettapedia.OSLF.Syntax.SortedCommutativeContextSyntax
+public import Mettapedia.OSLF.Syntax.SortedCommutativeFrames
 
 /-!
 # Complete normalization of sorted raw context equations
@@ -9,6 +11,8 @@ retains its constructor, selected position and all sibling equation classes.
 Normalization respects the independently generated context equations and
 recovers both actual filling and composition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

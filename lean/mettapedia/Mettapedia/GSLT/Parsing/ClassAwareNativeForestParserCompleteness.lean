@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Parsing.ClassAwareNativeForestQualification
-import Mettapedia.GSLT.Parsing.ClassAwarePackedForestSaturation
+module
+
+public import Mettapedia.GSLT.Parsing.ClassAwareNativeForestQualification
+public import Mettapedia.GSLT.Parsing.ClassAwarePackedForestSaturation
 
 /-!
 # Strong global-saturation qualification of a native packed forest
@@ -16,6 +18,9 @@ sufficient for parser completeness.  Live GLL/GLR forests intentionally omit
 irrelevant local consequences and do not pass it; this is not their final
 qualification contract.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

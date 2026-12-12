@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersLeftmostStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.ProgramBindersLeftmostStep
 
 /-!
 # Controls for leftmost-innermost reduction with `Atom` positions
@@ -17,6 +19,8 @@ The constants are `f` and `g`, the ambient context `[f, g]`.
   `(g y)` under `λy` first and then the root, reaching `λy. y`; with `(= (f $x) $x)` alone, the root
   fires on the unmatched inner call.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

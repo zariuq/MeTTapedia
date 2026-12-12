@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Dynamics.IndexedJoinLeaves
+module
+
+public import Mettapedia.GSLT.Dynamics.IndexedJoinLeaves
 
 /-!
 # Prepared join selection, descent and terminal lookup allowances
@@ -13,6 +15,8 @@ read fewer, so this is an upper allowance rather than an exact native trace.
 Layout tests count finite-layout comparisons; scalar equality work within a
 layout and machine/cache costs are not reclassified as unit operations here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

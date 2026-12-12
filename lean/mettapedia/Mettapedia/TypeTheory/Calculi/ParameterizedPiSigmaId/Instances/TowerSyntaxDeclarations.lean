@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerSyntax
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerSyntax
+import all Init.Prelude
 
 /-!
 # Typed syntax in the cumulative tower: the declarations of the types and the typing relation
@@ -9,6 +12,9 @@ declares both. The families over the object types (`is-num`, `is-bool`, `val`), 
 and the typing relation are declared by structural recursion, each over the stage of the constants its
 right-hand sides mention.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

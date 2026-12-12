@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Chaitin.EvaluationLaws
+module
+
+public import Mettapedia.Languages.Chaitin.EvaluationLaws
 
 /-!
 # Record reading and Chaitin's program entry
@@ -7,6 +9,8 @@ A completed binary record transfers its parsed expression to the real evaluator
 and leaves exactly the remaining input. The entry expression is Chaitin's
 `eval read-exp`, with no artificial framing code or host evaluation primitive.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.Chaitin
 

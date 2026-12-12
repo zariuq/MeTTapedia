@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.HOLContract.Dependent
+module
+
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.Dependent
 
 /-!
 # The dependent route decides dependent typing
@@ -23,6 +25,9 @@ On the dependent-binder programme the computation gives `(remember fact)` the ty
 Hosted, the route hands each derivation to the LF kernel of the proof-kernel curriculum, which
 executes this check; the kernel's own agreement with `DependentTyped` is not stated here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

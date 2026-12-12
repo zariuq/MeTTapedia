@@ -1,6 +1,20 @@
-import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativePresentation
-import Mettapedia.Languages.Metamath.MM2CompressedProofOrderedActivation
+module
 
+public import Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativePresentation
+import all Mettapedia.Languages.Metamath.MM2CompressedProofSpeculativePresentation
+public import Mettapedia.Languages.Metamath.MM2CompressedProofOrderedActivation
+import all Mettapedia.Languages.Metamath.MM2CompressedProofOrderedActivation
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
 /-!
 # Speculative lookup inside the ordered compressed-verifier presentation
 
@@ -10,6 +24,9 @@ lookup transforms only the supplied body and its persistent code rows.  This
 module applies that pass first, then reattaches the unchanged header through an
 explicit finite-presentation seam.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 100000

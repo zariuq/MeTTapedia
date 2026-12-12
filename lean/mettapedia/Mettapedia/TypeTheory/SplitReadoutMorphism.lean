@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Category.Basic
-import Mettapedia.TypeTheory.ExtensionalReadout
+module
+
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mettapedia.TypeTheory.ExtensionalReadout
 
 /-!
 # Morphisms of split extensional readouts
@@ -16,6 +18,8 @@ forward when the intensional map is surjective and the extensional map is
 injective.  These hypotheses are explicit because a commuting square alone
 may discard distinctions on either side.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

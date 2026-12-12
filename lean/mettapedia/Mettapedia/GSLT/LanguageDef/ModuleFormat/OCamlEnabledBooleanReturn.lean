@@ -1,9 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEnabledReturn
-import Mettapedia.OSLF.MeTTaIL.GeneralRootFirstReadout
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.OCamlEnabledReturn
+public import Mettapedia.OSLF.MeTTaIL.GeneralRootFirstReadout
 
 /-! Boolean return rows are selected by the continuation and the actual
 Boolean value together. Opposite truth-value branches cannot fire.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

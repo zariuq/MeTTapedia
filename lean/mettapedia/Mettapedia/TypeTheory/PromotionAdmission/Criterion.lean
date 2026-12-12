@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Relation.NormalFormDecision
+module
+
+public import Mettapedia.Logic.Relation.NormalFormDecision
 
 /-!
 # The admission criterion for promoted rules, for any reduction relation
@@ -25,6 +27,8 @@ what a promotion must carry so that the decision survives, for an arbitrary rela
   element has a normal form, and conversion is not decided by normal forms. Local confluence
   cannot be dropped either: a terminating fork to two normal forms (`Controls.fork`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

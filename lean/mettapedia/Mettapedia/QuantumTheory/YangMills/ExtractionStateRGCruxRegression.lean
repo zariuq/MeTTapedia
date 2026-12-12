@@ -1,4 +1,6 @@
-import Mettapedia.QuantumTheory.YangMills.ExtractionStateRGCrux
+module
+
+public import Mettapedia.QuantumTheory.YangMills.ExtractionStateRGCrux
 
 /-!
 # Yang-Mills Extraction-State Route Crux Regression
@@ -6,6 +8,8 @@ import Mettapedia.QuantumTheory.YangMills.ExtractionStateRGCrux
 Regression wrappers for the bridge from odd-cutoff extraction-state routes to
 the existing Yang-Mills RG crux.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

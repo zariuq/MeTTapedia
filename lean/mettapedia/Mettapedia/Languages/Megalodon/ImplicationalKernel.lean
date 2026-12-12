@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
-import Mettapedia.GSLT.LanguageDef.InferenceChecker
+module
+
+public import Mettapedia.GSLT.LanguageDef.CalculusLanguageDef
+public import Mettapedia.GSLT.LanguageDef.InferenceChecker
+import all Init.Data.Repr
 
 /-!
 # Megalodon implicational-kernel authority
@@ -12,6 +15,9 @@ native proof calculus, not a definition of SemanticService.  The result is an ex
 fragment authority, not a claim of adequacy for the full Megalodon parser,
 dynamic-operator environment, polymorphism, definitions, or HOTG theory.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -46,9 +52,9 @@ def infer : List Formula → Proof → Option Formula
       let codomain ← infer (domain :: context) body
       some (.imp domain codomain)
 
-private def expressionType : TypeDecl := TypeDecl.plain "MegalodonImpExpr"
+def expressionType : TypeDecl := TypeDecl.plain "MegalodonImpExpr"
 
-private def expressionConstructor (head : String) (arity : Nat) : GrammarRule :=
+def expressionConstructor (head : String) (arity : Nat) : GrammarRule :=
   { label := head
     category := "MegalodonImpExpr"
     params := (List.range arity).map fun index =>
@@ -127,12 +133,12 @@ theorem encodeContext_canonical (context : List Formula) :
         Pattern.hasCanonicalBinderMetadataList, encodeFormula_canonical,
         contextIH]
 
-private def proves (context formula : Pattern) : Pattern :=
+def proves (context formula : Pattern) : Pattern :=
   .apply "MProves" [context, formula]
 
-private def ruleId (value : String) : RuleId := ⟨value⟩
+def ruleId (value : String) : RuleId := ⟨value⟩
 
-private def hypZeroRule : RuleSchema :=
+def hypZeroRule : RuleSchema :=
   { id := ruleId "megalodon-hyp-zero"
     metavariables := [("context", 0), ("formula", 0)]
     premises := []
@@ -141,7 +147,7 @@ private def hypZeroRule : RuleSchema :=
         (.apply "MCtxCons" [.fvar "formula", .fvar "context"])
         (.fvar "formula") }
 
-private def weakenRule : RuleSchema :=
+def weakenRule : RuleSchema :=
   { id := ruleId "megalodon-weaken"
     metavariables :=
       [("context", 0), ("formula", 0), ("head", 0)]
@@ -151,7 +157,7 @@ private def weakenRule : RuleSchema :=
         (.apply "MCtxCons" [.fvar "head", .fvar "context"])
         (.fvar "formula") }
 
-private def implicationIntroductionRule : RuleSchema :=
+def implicationIntroductionRule : RuleSchema :=
   { id := ruleId "megalodon-imp-intro"
     metavariables :=
       [("context", 0), ("domain", 0), ("codomain", 0)]
@@ -163,7 +169,7 @@ private def implicationIntroductionRule : RuleSchema :=
       proves (.fvar "context")
         (.apply "MImp" [.fvar "domain", .fvar "codomain"]) }
 
-private def implicationEliminationRule : RuleSchema :=
+def implicationEliminationRule : RuleSchema :=
   { id := ruleId "megalodon-imp-elim"
     metavariables :=
       [("context", 0), ("domain", 0), ("codomain", 0)]
@@ -523,24 +529,24 @@ no object-language equations, its equation-compatibility law is immediate. -/
 def semanticGSLT : Mettapedia.GSLT.GSLT :=
   definition.toGSLTOfEquationFree definition_valid rfl
 
-private def ruleInstance (id : String) (arguments : List Pattern) :
+def ruleInstance (id : String) (arguments : List Pattern) :
     RuleInstance :=
   { ruleId := ruleId id, arguments }
 
-private def hypZeroArticle (context formula : Pattern) : RawProof :=
+def hypZeroArticle (context formula : Pattern) : RawProof :=
   .node (ruleInstance "megalodon-hyp-zero" [context, formula]) []
 
-private def weakenArticle (context formula head : Pattern)
+def weakenArticle (context formula head : Pattern)
     (child : RawProof) : RawProof :=
   .node (ruleInstance "megalodon-weaken" [context, formula, head]) [child]
 
-private def implicationIntroductionArticle
+def implicationIntroductionArticle
     (context domain codomain : Pattern) (child : RawProof) : RawProof :=
   .node
     (ruleInstance "megalodon-imp-intro" [context, domain, codomain])
     [child]
 
-private def implicationEliminationArticle
+def implicationEliminationArticle
     (context domain codomain : Pattern)
     (function argument : RawProof) : RawProof :=
   .node

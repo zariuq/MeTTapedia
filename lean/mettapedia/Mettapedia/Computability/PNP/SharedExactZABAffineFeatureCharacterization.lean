@@ -1,6 +1,8 @@
-import Mettapedia.Computability.PNP.ExactVisibleCompressionObstruction
-import Mettapedia.Computability.PNP.ProductSuccessKpolyBridgeObstructionClockedObstructions
-import Mettapedia.Computability.PNP.SharedExactZABFeatureFamilies
+module
+
+public import Mettapedia.Computability.PNP.ExactVisibleCompressionObstruction
+public import Mettapedia.Computability.PNP.ProductSuccessKpolyBridgeObstructionClockedObstructions
+public import Mettapedia.Computability.PNP.SharedExactZABFeatureFamilies
 
 /-!
 # P vs NP route characterization: shared exact affine features are exactly an
@@ -22,6 +24,8 @@ This file records the precise boundary of that optimism.
 So this route is not a compression theorem in disguise.  It is exactly an
 injective-codebook requirement on the shared summary map.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Divergence
-import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Soundness
+module
+
+public import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Divergence
+public import Mettapedia.TypeTheory.Unfolding.AccessibleRecursion.Soundness
 
 /-!
 # Controls for definitional and propositional unfolding
@@ -31,6 +33,9 @@ environment satisfies, as the divergence requires.
 variant does not (`strong_consistent`): the accessibility and respect
 premises are what make definitional unfolding consistent.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

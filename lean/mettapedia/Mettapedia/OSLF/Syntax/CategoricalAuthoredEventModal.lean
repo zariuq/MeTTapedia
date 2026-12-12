@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.CategoricalAuthoredEventPaths
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalAuthoredEventPaths
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # Modal observation of individual authored firing events
@@ -9,6 +11,8 @@ modality by existentially observing its endpoints. Model maps carry concrete
 firing witnesses forward, hence preserve may-observations. The converse
 requires an additional lifting condition and is not asserted here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.Cybernetics.MindWorldBisimulation
-import Mathlib.CategoryTheory.Action
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
+module
+
+public import Mettapedia.Cybernetics.MindWorldBisimulation
+public import Mathlib.CategoryTheory.Action
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 /-!
 # Approximate mind–world correspondences, approximate bisimulation, and goals
@@ -80,6 +82,9 @@ Bisimulation and approximate bisimulation are uniform over all states and
 transitions; goal weighting is exactly the licence to be wrong where no goal
 depends on it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

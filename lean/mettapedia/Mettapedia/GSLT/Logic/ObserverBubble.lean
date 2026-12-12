@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.SaturatedRelativeBisimilarity
-import Mettapedia.TypeTheory.Authority
+module
+
+public import Mettapedia.GSLT.Logic.SaturatedRelativeBisimilarity
+public import Mettapedia.TypeTheory.Authority
 
 /-!
 # Bubbles: an observer class, commitments, and verdict guarantees
@@ -35,6 +37,8 @@ term and nothing reduces, every relative equivalence is the equational theory
 (`relEquiv_classObservations_iff`): the destructor-complete end of the
 observer dial.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

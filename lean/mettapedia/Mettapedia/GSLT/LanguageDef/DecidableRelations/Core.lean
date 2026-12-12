@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ReferenceStep
-import Mathlib.Data.Set.Lattice
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStep
+public import Mathlib.Data.Set.Lattice
 
 /-!
 # Complemented relations in a region
@@ -32,6 +34,9 @@ A language has two sources of complemented relations:
 
 A `Decision` is a computable verdict, witnessed on both sides in the region.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

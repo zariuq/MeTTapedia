@@ -1,4 +1,9 @@
-import Mettapedia.Languages.Agda.Native.ProofCodec
+module
+
+public import Mettapedia.Languages.Agda.Native.ProofCodec
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

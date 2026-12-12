@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramPartialRepresentatives
-import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramMeaningRepresentatives
-import Mettapedia.OSLF.Syntax.CategoricalBindingGenericApplication
-import Mettapedia.OSLF.Syntax.BindingPrefixContextCast
+module
+
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramPartialRepresentatives
+public import Mettapedia.OSLF.Syntax.IntrinsicScopedLocalActedProgramMeaningRepresentatives
+public import Mettapedia.OSLF.Syntax.CategoricalBindingGenericApplication
+public import Mettapedia.OSLF.Syntax.BindingPrefixContextCast
 
 /-!
 # Ordered argument projections in the actual program interpretation
@@ -14,6 +16,9 @@ through the corresponding contextual assignment arrow.
 The raw partial-substitution comparison identifies the established
 renaming-based prefix reading with explicit context transport.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

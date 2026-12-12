@@ -1,7 +1,10 @@
-import Mettapedia.OSLF.Framework.SelectedNativeTypeAuthoredOccurrenceSyntax
-import Mettapedia.OSLF.Framework.DisplayedRewriteVariableProfile
-import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceIndexedCarrierSupport
-import Mettapedia.OSLF.Framework.SelectedNativeTypeOccurrenceStepClaim
+module
+
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeAuthoredOccurrenceSyntax
+public import Mettapedia.OSLF.Framework.DisplayedRewriteVariableProfile
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeSourceIndexedCarrierSupport
+public import Mettapedia.OSLF.Framework.SelectedNativeTypeOccurrenceStepClaim
+import all Init.Data.Repr
 
 /-!
 # Source-indexed formation and introduction for selected native types
@@ -25,6 +28,9 @@ that evidence.  Shared support remains rejected until an explicit matching
 constraint is represented.  Elimination is deliberately absent: it requires
 the separately reviewed binder/eigenvariable repair.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1087,10 +1093,10 @@ open ContextualModalSignature.Canary
 open SelectedNativeTypeContextualCalculus.Canary
 open SelectedNativeTypeAuthoredOccurrenceSyntax.Canary
 
-private abbrev middleSlot : Occurrence (middleDemand .star) :=
+protected abbrev middleSlot : Occurrence (middleDemand .star) :=
   ⟨0, by simp [middleDemand]⟩
 
-private abbrev middleCarrier : String :=
+abbrev middleCarrier : String :=
   sourceCarrierAt (middleDemand .star)
     (.base ContextualModalSignature.Canary.termType.name)
 
@@ -1102,14 +1108,14 @@ theorem middle_supportSeparated :
   exact DisplayedRewriteVariableProfile.Canary.middle_has_no_shared_role
 
 theorem middle_authored_metavariables_exact :
-    authoredMetavariables (middleDemand .star) middleSlot =
+    authoredMetavariables (middleDemand .star) Canary.middleSlot =
       [(authoredVariableName 0 0, 0), (authoredVariableName 0 1, 0),
         (authoredVariableName 0 2, 0)] := by
   rw [authoredMetavariables, middle_endpointVariableNames]
   rfl
 
 theorem middle_authored_bindings_exact :
-    authoredBindings (middleDemand .star) middleSlot =
+    authoredBindings (middleDemand .star) Canary.middleSlot =
       [("left", .base ContextualModalSignature.Canary.termType.name),
         ("focus", .base ContextualModalSignature.Canary.termType.name),
         ("right", .base ContextualModalSignature.Canary.termType.name)] := by
@@ -1123,7 +1129,7 @@ theorem middle_authored_bindings_exact :
     WellSorted.FreeTypeContext.ofList]
 
 theorem middle_authored_variable_claims_exact :
-    authoredVariableClaims (middleDemand .star) middleSlot =
+    authoredVariableClaims (middleDemand .star) Canary.middleSlot =
       [ ContextualCarrierClaims.variableClaim middleCarrier
           (.fvar (authoredVariableName 0 0))
       , ContextualCarrierClaims.variableClaim middleCarrier
@@ -1137,14 +1143,14 @@ theorem middle_authored_variable_claims_exact :
   rfl
 
 theorem middle_authored_rely_values_exact :
-    authoredRelyValues (middleDemand .star) middleSlot =
+    authoredRelyValues (middleDemand .star) Canary.middleSlot =
       [.fvar (authoredVariableName 0 0),
         .fvar (authoredVariableName 0 2)] := by
   simp [authoredRelyValues, middle_bindingsAt, renameVariable,
     middle_endpointVariableNames]
 
 theorem middle_authored_rely_variable_claims_exact :
-    authoredRelyVariableClaims (middleDemand .star) middleSlot =
+    authoredRelyVariableClaims (middleDemand .star) Canary.middleSlot =
       [ ContextualCarrierClaims.variableClaim middleCarrier
           (.fvar (authoredVariableName 0 0))
       , ContextualCarrierClaims.variableClaim middleCarrier
@@ -1153,7 +1159,7 @@ theorem middle_authored_rely_variable_claims_exact :
     middle_endpointVariableNames]
 
 theorem middle_authored_rely_typing_claims_exact :
-    authoredRelyTypingClaims (middleDemand .star) middleSlot =
+    authoredRelyTypingClaims (middleDemand .star) Canary.middleSlot =
       [ ContextualCarrierClaims.typingClaim middleCarrier
           (.fvar (authoredVariableName 0 0)) (.fvar (relyTypeName 0))
       , ContextualCarrierClaims.typingClaim middleCarrier
@@ -1162,49 +1168,49 @@ theorem middle_authored_rely_typing_claims_exact :
     middle_endpointVariableNames]
 
 theorem middle_rely_type_metavariables_exact :
-    relyTypeMetavariables (middleDemand .star) middleSlot =
+    relyTypeMetavariables (middleDemand .star) Canary.middleSlot =
       [(relyTypeName 0, 0), (relyTypeName 1, 0)] := by
   simp [relyTypeMetavariables, middle_bindingsAt]
 
 /-- The repaired rule concludes with the exact selected source component. -/
 theorem middle_conclusion_subject_exact :
-    (introductionRule (middleDemand .star) middleSlot).conclusion.conclusion =
+    (introductionRule (middleDemand .star) Canary.middleSlot).conclusion.conclusion =
       ContextualCarrierClaims.typingClaim
         (sourceCarrierAt (middleDemand .star)
-          (typingAt (middleDemand .star) middleSlot).focusType)
-        (authoredFocus (middleDemand .star) middleSlot)
-        (modalType (middleDemand .star) middleSlot
+          (typingAt (middleDemand .star) Canary.middleSlot).focusType)
+        (authoredFocus (middleDemand .star) Canary.middleSlot)
+        (modalType (middleDemand .star) Canary.middleSlot
           (.fvar "result-family")) := by
   rfl
 
 /-- The repaired body checks the exact authored right-hand side. -/
 theorem middle_body_subject_exact :
-    (introductionRule (middleDemand .star) middleSlot).premises.getLast?.map
+    (introductionRule (middleDemand .star) Canary.middleSlot).premises.getLast?.map
         Sequent.conclusion =
       some (ContextualCarrierClaims.typingClaim
         (sourceCarrierAt (middleDemand .star)
-          (typingAt (middleDemand .star) middleSlot).rewriteType)
-        (authoredTarget (middleDemand .star) middleSlot)
-        (authoredFamilyApplication (middleDemand .star) middleSlot
+          (typingAt (middleDemand .star) Canary.middleSlot).rewriteType)
+        (authoredTarget (middleDemand .star) Canary.middleSlot)
+        (authoredFamilyApplication (middleDemand .star) Canary.middleSlot
           (.fvar "result-family"))) := by
   simp [introductionRule, introductionRuleCore, introductionBodyPremise]
 
 /-- The exact-occurrence step assumption names both authored endpoints and
 cannot collapse to an unindexed reduction claim. -/
 theorem middle_body_occurrence_step_head_exact :
-    (introductionRule (middleDemand .star) middleSlot).premises.getLast?.map
+    (introductionRule (middleDemand .star) Canary.middleSlot).premises.getLast?.map
         (fun premise => premise.relationContext) =
       some (ContextSchema.prepend
-        (SelectedNativeTypeOccurrenceStepClaim.claim middleSlot
-          (authoredSource (middleDemand .star) middleSlot)
-          (authoredTarget (middleDemand .star) middleSlot) ::
-            authoredRelyTypingClaims (middleDemand .star) middleSlot)
+        (SelectedNativeTypeOccurrenceStepClaim.claim Canary.middleSlot
+          (authoredSource (middleDemand .star) Canary.middleSlot)
+          (authoredTarget (middleDemand .star) Canary.middleSlot) ::
+            authoredRelyTypingClaims (middleDemand .star) Canary.middleSlot)
         delta) := by
   simp [introductionRule, introductionRuleCore, introductionBodyPremise]
 
 private theorem middle_introduction_core_admission :
     InferredRuleAdmission
-      (introductionRuleCore (middleDemand .star) middleSlot) := by
+      (introductionRuleCore (middleDemand .star) Canary.middleSlot) := by
   refine
     { identifierNonempty := ?_
       occurrenceNamesNonempty := ?_
@@ -1250,21 +1256,21 @@ private theorem middle_introduction_core_admission :
 resource overrides. -/
 theorem middle_introduction_locallyValid :
     RuleSchema.isLocallyValid
-      (lowerRule (introductionRule (middleDemand .star) middleSlot)) = true := by
+      (lowerRule (introductionRule (middleDemand .star) Canary.middleSlot)) = true := by
   exact inferMetavariables_locallyValid _
     middle_introduction_core_admission
 
 /-- The repaired introduction is observably different from the earlier proxy
 rule even before a semantic interpretation is chosen. -/
 theorem middle_introduction_ne_proxy :
-    introductionRule (middleDemand .star) middleSlot ≠
+    introductionRule (middleDemand .star) Canary.middleSlot ≠
       SelectedNativeTypeContextualCalculus.introductionRule
-        (middleDemand .star) middleSlot := by
+        (middleDemand .star) Canary.middleSlot := by
   intro equality
   have conclusions := congrArg
     (fun rule : ContextualInference.Rule => rule.conclusion.conclusion) equality
   have subjectEquality :
-      authoredFocus (middleDemand .star) middleSlot = .fvar "focus" := by
+      authoredFocus (middleDemand .star) Canary.middleSlot = .fvar "focus" := by
     simpa [introductionRule, introductionRuleCore, introductionConclusion,
       SelectedNativeTypeContextualCalculus.introductionRule,
       ContextualCarrierClaims.typingClaim] using conclusions
@@ -1273,7 +1279,7 @@ theorem middle_introduction_ne_proxy :
 /-- Universe level remains a separate, load-bearing profile coordinate in
 formation. -/
 theorem middle_formation_conclusions_distinct :
-    (formationRule (middleDemand .star) middleSlot).conclusion ≠
+    (formationRule (middleDemand .star) Canary.middleSlot).conclusion ≠
       (formationRule (middleDemand .box)
         ⟨0, by simp [middleDemand]⟩).conclusion := by
   intro equality
@@ -1284,7 +1290,7 @@ theorem middle_formation_conclusions_distinct :
   change
     sortCode
         (sourceCarrierAt (middleDemand .star)
-          (typingAt (middleDemand .star) middleSlot).focusType)
+          (typingAt (middleDemand .star) Canary.middleSlot).focusType)
         .star =
       sortCode
         (sourceCarrierAt (middleDemand .box)

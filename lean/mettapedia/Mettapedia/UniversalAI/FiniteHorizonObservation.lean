@@ -1,5 +1,7 @@
-import Mettapedia.Logic.WorldModel.FiniteHorizonLanguage
-import Mettapedia.UniversalAI.InfiniteHistory
+module
+
+public import Mettapedia.Logic.WorldModel.FiniteHorizonLanguage
+public import Mettapedia.UniversalAI.InfiniteHistory
 
 /-!
 # Finite-horizon observations of infinite interaction histories
@@ -14,6 +16,8 @@ future Boolean coordinate is true is not represented by any one such formula.
 This gives a positive and a negative control for finite acceleration over an
 open-ended interaction semantics.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.CCS.Interaction
-import Mettapedia.GSLT.LanguageDef.Interaction.Migration
+module
+
+public import Mettapedia.Languages.ProcessCalculi.CCS.Interaction
+public import Mettapedia.GSLT.LanguageDef.Interaction.Migration
 
 /-!
 # The interaction cut of CCS, and what it moves
@@ -13,6 +15,9 @@ interaction itself.
 The contraction sets both continuations free in the parallel composition where the sums stood. Nothing is substituted,
 nothing is relocated and nothing is guarded again: the migration mode is none.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

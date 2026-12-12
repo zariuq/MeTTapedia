@@ -1,5 +1,7 @@
-import Mettapedia.Logic.HOL.HOLLightBooleanProofs
-import Mettapedia.Logic.HOL.Soundness
+module
+
+public import Mettapedia.Logic.HOL.HOLLightBooleanProofs
+public import Mettapedia.Logic.HOL.Soundness
 
 /-!
 # Positive and separating controls for Boolean encoding transport
@@ -8,6 +10,8 @@ The two conjunction encodings have different syntax but a retained equality
 proof. The equality-based source conjunction accepts two true arguments and
 rejects a true/false pair in the constructed full-domain model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

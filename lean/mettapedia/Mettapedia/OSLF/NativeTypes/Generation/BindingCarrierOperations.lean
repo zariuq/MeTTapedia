@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Generation.BindingCarrierSemantics
-import Mettapedia.OSLF.NativeTypes.Generation.NativeDeclarations
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingCarrierSemantics
+public import Mettapedia.OSLF.NativeTypes.Generation.NativeDeclarations
 
 /-!
 # Original authored constructors on contextual function arguments
@@ -9,6 +11,9 @@ names and binder metadata. Its actual contextual function arguments are
 converted through the earned binding comparison. Constructor application and
 ambient substitution commute, with the original source pattern as readout.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

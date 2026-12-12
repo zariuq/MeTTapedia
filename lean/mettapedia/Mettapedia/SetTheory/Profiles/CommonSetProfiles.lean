@@ -1,8 +1,10 @@
-import Mettapedia.SetTheory.Profiles.CommonCoreConstructive
-import Mettapedia.SetTheory.Profiles.CommonCoreSubstitution
-import Mettapedia.SetTheory.Profiles.CommonCoreClassicalControls
-import Mettapedia.SetTheory.Profiles.CommonCoreNativeScope
-import Mettapedia.SetTheory.Profiles.CommonCoreNativeSchemas
+module
+
+public import Mettapedia.SetTheory.Profiles.CommonCoreConstructive
+public import Mettapedia.SetTheory.Profiles.CommonCoreSubstitution
+public import Mettapedia.SetTheory.Profiles.CommonCoreClassicalControls
+public import Mettapedia.SetTheory.Profiles.CommonCoreNativeScope
+public import Mettapedia.SetTheory.Profiles.CommonCoreNativeSchemas
 
 /-!
 # Common material laws and their explicit extensions
@@ -14,3 +16,5 @@ individual proof dependencies. Foundation and classical logic remain
 separate commitments. Native signature generation and runtime replay are
 qualified outside this mathematical entry point.
 -/
+
+@[expose] public section

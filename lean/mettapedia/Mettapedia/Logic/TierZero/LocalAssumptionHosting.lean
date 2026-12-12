@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
-import Mettapedia.GSLT.Compilation.Uniform.TotalityCorpus
-import Mettapedia.GSLT.Compilation.Uniform.CompiledGSLT
-import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceControls
-import Mettapedia.GSLT.Compilation.Uniform.QueryRulesOnTheStep
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+public import Mettapedia.GSLT.Compilation.Uniform.TotalityCorpus
+public import Mettapedia.GSLT.Compilation.Uniform.CompiledGSLT
+public import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceControls
+public import Mettapedia.GSLT.Compilation.Uniform.QueryRulesOnTheStep
 
 /-!
 # Local assumptions installed on Transform from an authored module
@@ -38,6 +40,9 @@ weak operational correspondence with the Transform step of the compiled rules, w
 restated here. Adequacy for all contexts and propositions, against an independent sequent
 judgment, is proved in `LocalAssumptionAdequacy`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384

@@ -1,10 +1,12 @@
-import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Data.Nat.Digits.Lemmas
-import Mathlib.Data.Nat.Factorial.Basic
-import Mathlib.Data.Nat.Fib.Basic
-import Mettapedia.Sequences.OEIS.Constructions
-import Mettapedia.Sequences.OEIS.Elementary49
-import Mettapedia.Sequences.OEIS.OrderedPredicate
+module
+
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Nat.Digits.Lemmas
+public import Mathlib.Data.Nat.Factorial.Basic
+public import Mathlib.Data.Nat.Fib.Basic
+public import Mettapedia.Sequences.OEIS.Constructions
+public import Mettapedia.Sequences.OEIS.Elementary49
+public import Mettapedia.Sequences.OEIS.OrderedPredicate
 
 /-!
 # Candidate-independent elementary specifications from the weak-evidence cohort
@@ -14,6 +16,8 @@ to recurrences, finite products, closed forms, or elementary ordered
 predicates.  It contains no candidate programs and makes no claim that a
 candidate realizes any specification.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Sequences.OEIS.AdversarialElementary
 

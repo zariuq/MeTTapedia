@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingRootMemory
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeBindingRootMemory
 
 /-!
 # A binding with retained roots
@@ -8,6 +10,9 @@ continuation, with a pass over the private root vector
 between them. The pass shares the completed map; it does
 not solve another equation or copy the graph.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

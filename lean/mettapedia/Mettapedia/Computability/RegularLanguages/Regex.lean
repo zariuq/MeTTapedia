@@ -1,5 +1,8 @@
-import Mathlib.Computability.RegularExpressions
-import Mettapedia.Computability.RegularLanguages.LanguageDerivatives
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Computability.RegularExpressions
+public import Mettapedia.Computability.RegularLanguages.LanguageDerivatives
 
 /-!
 # Regular expressions with literal and wildcard atoms
@@ -20,6 +23,8 @@ are founded on Mathlib's formal languages, rather than taking a matcher as
 the definition of its own correctness.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 open scoped Computability
@@ -33,7 +38,8 @@ variable {α : Type u}
 inductive Atom (α : Type u) where
   | literal : α → Atom α
   | any : Atom α
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Computability.RegularLanguages.Atom
 
 abbrev Regex (α : Type u) := RegularExpression (Atom α)
 

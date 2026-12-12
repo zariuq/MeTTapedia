@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.TableRecipeGuard
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.TableRecipeGuard
 
 /-!
 # An entered condition region
@@ -8,6 +10,9 @@ machine. Its answers are pending firings; it does not publish them.
 The report keeps the entire entered state, including success and
 retry frames, for clients that remain outside the segment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

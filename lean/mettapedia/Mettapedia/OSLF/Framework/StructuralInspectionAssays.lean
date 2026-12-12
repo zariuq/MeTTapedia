@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.InstrumentTestExecution
-import Mettapedia.OSLF.Framework.StructuralFundedAssays
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentTestExecution
+public import Mettapedia.OSLF.Framework.StructuralFundedAssays
 
 /-!
 # Funded assays priced by their computed structural inspection
@@ -9,6 +11,8 @@ inspection. Actual firings earn positive or negative satisfaction evidence.
 Maximal affordable executions produce the corresponding retained verdict,
 and the purse account agrees with the independently defined traversal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

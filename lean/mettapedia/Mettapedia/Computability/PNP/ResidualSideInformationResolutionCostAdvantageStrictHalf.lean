@@ -1,10 +1,14 @@
-import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostAdvantagePositive
+module
+
+public import Mettapedia.Computability.PNP.ResidualSideInformationResolutionCostAdvantagePositive
 
 /-!
 # Residual side-information resolution cost: strict half-accuracy witnesses
 
 Strict half-accuracy advantage exposes the same residual-side obstruction data as positive doubled advantage.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 

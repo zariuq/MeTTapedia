@@ -1,4 +1,6 @@
-import Mettapedia.Languages.CHR.TupleNormal
+module
+
+public import Mettapedia.Languages.CHR.TupleNormal
 
 /-! Tuple normal form does not change behaviour. A refined step sees a
 program and a state only through their normal forms: a program and state
@@ -7,6 +9,8 @@ normal form. So a normalized program runs as the program from the same
 initial constraints, with the same stores, failures and pending work, and
 the same faults up to the normalized term that an `uninstantiated` fault
 names. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

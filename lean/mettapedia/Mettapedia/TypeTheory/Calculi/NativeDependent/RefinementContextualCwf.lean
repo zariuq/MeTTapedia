@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualFibres
-import Mettapedia.GSLT.Core.ContextualLadderTerminal
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContextualFibres
+public import Mettapedia.GSLT.Core.ContextualLadderTerminal
 
 /-!
 # The mixed generated refinement contextual model
@@ -10,6 +12,8 @@ using actual generated conversion. Comprehension beta, eta and uniqueness are
 earned for that selection. This constructs a category with families and a
 terminal context; it does not assert arbitrary-model or classifying initiality.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,11 @@
-import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationSelectionConformance
+module
+
+public import Mettapedia.Languages.MeTTa.HE.LeaTTaTypePresentationSelectionConformance
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
+@[expose] public section
+
 open Mettapedia.Languages.MeTTa.HE.Spec.Match.SolutionTheory
 open Mettapedia.Languages.MeTTa.HE.BindingComposition
 open Mettapedia.Languages.MeTTa.HE.MatchSizeTheory
@@ -33,22 +40,22 @@ open LeaTTaTypeConformance
 open LeaTTaTypePresentationExactConformance
 open LeaTTaTypePresentationSelectionConformance
 
-private def nativeRawCandidate : Atom :=
+def nativeRawCandidate : Atom :=
   .expression [.symbol "P", .var "u"]
 
-private def nativeFormalType : Atom :=
+def nativeFormalType : Atom :=
   .expression [.symbol "Q", .symbol "A"]
 
-private def rawCandidate : Metta.Atom :=
+def rawCandidate : Metta.Atom :=
   .expr [.sym "P", .var "u"]
 
-private def formalType : Metta.Atom :=
+def formalType : Metta.Atom :=
   .expr [.sym "Q", .sym "A"]
 
-private def shortFresh : Metta.Atom :=
+def shortFresh : Metta.Atom :=
   Metta.Minimal.freshenTypeCandidate ["x"] 1 rawCandidate
 
-private def longFresh : Metta.Atom :=
+def longFresh : Metta.Atom :=
   Metta.Minimal.freshenTypeCandidate ["longer"] 1 rawCandidate
 
 /-- A short prior private name yields the corresponding two-hash prefix. -/
@@ -98,12 +105,12 @@ theorem long_branch_match_fails :
   rw [long_branch_fresh_candidate]
   rfl
 
-private def shortDiagnostic : Metta.Minimal.TypeCheckArgsError :=
+def shortDiagnostic : Metta.Minimal.TypeCheckArgsError :=
   { position := 2
     expected := formalType
     actual := shortFresh }
 
-private def longDiagnostic : Metta.Minimal.TypeCheckArgsError :=
+def longDiagnostic : Metta.Minimal.TypeCheckArgsError :=
   { position := 2
     expected := formalType
     actual := longFresh }
@@ -117,7 +124,7 @@ theorem branch_failure_diagnostics_not_equal :
   exact branch_fresh_candidates_not_equal (by
     simpa [shortDiagnostic, longDiagnostic] using actualEqual)
 
-private def nativeDiagnostic : ArgumentTypeDiagnostic :=
+def nativeDiagnostic : ArgumentTypeDiagnostic :=
   { position := 2
     expected := nativeFormalType
     actual := nativeRawCandidate }
@@ -179,3 +186,5 @@ theorem private_spelling_changes_global_solution_theory :
   simp [TypeSubstSatisfied, spellingDiscriminator, applyTypeValuation] at this
 
 end Mettapedia.Languages.MeTTa.HE.LeaTTaBranchFresheningDiagnosticCounterexample
+
+end

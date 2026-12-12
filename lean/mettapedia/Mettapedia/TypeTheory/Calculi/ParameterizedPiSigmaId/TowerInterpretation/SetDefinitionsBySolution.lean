@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetDefinitions
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TowerInterpretation.SetDefinitions
 
 /-!
 # A definition admitted on the evidence of a solution in sets
@@ -48,6 +50,9 @@ Negative examples:
 such a definition only at closed arguments (and closed positions); that is a fact about the
 kernel, and that such rules stop at closed arguments is not claimed here.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

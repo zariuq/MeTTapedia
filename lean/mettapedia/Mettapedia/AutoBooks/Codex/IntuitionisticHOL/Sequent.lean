@@ -1,5 +1,9 @@
-import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Terms
-import Mettapedia.Logic.HOL.DerivationExtensionality
+module
+
+public import Mettapedia.AutoBooks.Codex.IntuitionisticHOL.Terms
+public import Mettapedia.Logic.HOL.DerivationExtensionality
+
+@[expose] public section
 
 namespace Mettapedia.AutoBooks.Codex.IntuitionisticHOL
 

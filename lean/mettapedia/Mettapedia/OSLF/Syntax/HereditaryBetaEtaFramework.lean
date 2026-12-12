@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.ContextualFamily
-import Mettapedia.OSLF.Syntax.ContextualMetavariableAssignment
+module
+
+public import Mettapedia.OSLF.Syntax.ContextualFamily
+public import Mettapedia.OSLF.Syntax.ContextualMetavariableAssignment
 
 /-!
 # Contextual instantiation is hereditary substitution
@@ -42,6 +44,8 @@ metavariable with one parameter is instantiated by `pair x 2`. Its lazy
 instance at `1` is an explicit redex, not canonical, and evaluates to
 `pair 1 2`. Two distinct constants are not convertible.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

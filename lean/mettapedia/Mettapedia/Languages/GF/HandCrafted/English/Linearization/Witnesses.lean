@@ -1,5 +1,10 @@
-import Mettapedia.Languages.GF.HandCrafted.English.Linearization
-import Mettapedia.Languages.GF.OSLFBridge_handcrafted
+module
+
+public import Mettapedia.Languages.GF.HandCrafted.English.Linearization
+public import Mettapedia.Languages.GF.OSLFBridge_handcrafted
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.English.Linearization
 
@@ -12,13 +17,13 @@ open Syntax Pronouns Relatives
 open Nouns Verbs Adjectives
 
 /-- Local abstract-tree helpers for public witness lemmas. -/
-private def wMkLeaf (name : String) (cat : String) : AbstractNode :=
+def wMkLeaf (name : String) (cat : String) : AbstractNode :=
   .leaf name (.base cat)
 
-private def wMkApp1 (fname : String) (dom res : String) (arg : AbstractNode) : AbstractNode :=
+def wMkApp1 (fname : String) (dom res : String) (arg : AbstractNode) : AbstractNode :=
   .apply { name := fname, type := .arrow (.base dom) (.base res) } [arg]
 
-private def wMkApp2 (fname : String) (d1 d2 res : String)
+def wMkApp2 (fname : String) (d1 d2 res : String)
     (a1 a2 : AbstractNode) : AbstractNode :=
   .apply { name := fname, type := .arrow (.base d1) (.arrow (.base d2) (.base res)) } [a1, a2]
 

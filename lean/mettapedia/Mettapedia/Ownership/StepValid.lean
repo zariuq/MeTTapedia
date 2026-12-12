@@ -1,4 +1,6 @@
-import Mettapedia.Ownership.Step
+module
+
+public import Mettapedia.Ownership.Step
 
 /-!
 # Every step preserves the separation invariant
@@ -10,6 +12,8 @@ whose storage nothing uses, narrows a loan's region, or renames a loan. Each way
 needs only a check on the objects it touches, never a check of every pair of
 loans; the lemmas below say what each needs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

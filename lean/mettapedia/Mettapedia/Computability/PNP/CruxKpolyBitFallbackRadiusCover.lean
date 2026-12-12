@@ -1,4 +1,6 @@
-import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityBitBounds
+module
+
+public import Mettapedia.Computability.PNP.ActualSwitchedLocalBoundedSampleMajorityBitBounds
 
 /-!
 # PNP `Kpoly` bit-fallback radius-cover anchors
@@ -7,6 +9,8 @@ This module contains the Hamming-radius cover characterization and exact
 small-subset/binomial support bounds for bit-coded structured fallback families,
 including the zero-fallback-bit sample-bound boundary.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.PNP
 open scoped BigOperators

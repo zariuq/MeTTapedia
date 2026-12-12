@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Metamath.MM0Transfer.SourceSupport
+module
+
+public import Mettapedia.Languages.Metamath.MM0Transfer.SourceSupport
 
 /-!
 # Removing derived regular/regular distinctness from source proofs
@@ -15,6 +17,8 @@ Certification of the profile for a parsed concrete database, normalization
 to structured expressions, and refinement of the Haskell converter are
 separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingSchemaInputs
-import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeModalModel
+module
+
+public import Mettapedia.OSLF.NativeTypes.Modal.NativeBindingSchemaInputs
+public import Mettapedia.OSLF.NativeTypes.Generation.CurriedNativeModalModel
 
 /-!
 # Actual schema diagrams in the shared authored native model
@@ -9,6 +11,9 @@ scoped receipt frames. Source, specified target, local focus and every
 ordered capture land in the original constructor model's actual presheaf
 carriers. No semantic map is supplied as a correctness premise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

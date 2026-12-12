@@ -1,5 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.Generation.BindingCenter
-import Mettapedia.OSLF.NativeTypes.SortProfiles.Binding.CenterStability
+module
+
+public import Mettapedia.OSLF.NativeTypes.Generation.BindingCenter
+public import Mettapedia.OSLF.NativeTypes.SortProfiles.Binding.CenterStability
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 

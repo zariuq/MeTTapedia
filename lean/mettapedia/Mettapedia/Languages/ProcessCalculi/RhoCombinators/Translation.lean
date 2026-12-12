@@ -54,9 +54,13 @@ Full simulation — that the translation preserves the source's reduction under
 substitution — is **not** proved. What is proved is the size law, the release
 mechanism, and the separation below.
 -/
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Blowup
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Gate
-import Mettapedia.Languages.ProcessCalculi.RhoCombinators.NameGrowth
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Blowup
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.Gate
+public import Mettapedia.Languages.ProcessCalculi.RhoCombinators.NameGrowth
+
+@[expose] public section
 
 set_option autoImplicit false
 

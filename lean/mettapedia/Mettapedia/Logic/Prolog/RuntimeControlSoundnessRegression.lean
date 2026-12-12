@@ -1,6 +1,10 @@
-import Mettapedia.Logic.Prolog.RuntimeControlSoundness
-import Mettapedia.Logic.LP.RuntimeCompoundQueryRegression
-import Mettapedia.Logic.Prolog.RuntimeControlRegression
+module
+
+public import Mettapedia.Logic.Prolog.RuntimeControlSoundness
+public import Mettapedia.Logic.LP.RuntimeCompoundQueryRegression
+public meta import Mettapedia.Logic.LP.RuntimeCompoundQueryRegression
+public import Mettapedia.Logic.Prolog.RuntimeControlRegression
+public meta import Mettapedia.Logic.Prolog.RuntimeControlRegression
 
 /-!
 # Executable canary for typed-runtime grounding
@@ -10,6 +14,9 @@ the pure-session wrapper.  It witnesses that the conserved fragment has real
 ordered answers while the theorem in `RuntimeControlSoundness` grounds every
 such pulled answer in scoped SLD and the least Herbrand model.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Prolog.RuntimeControlSoundnessRegression
 

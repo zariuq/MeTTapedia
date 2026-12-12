@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.Uniform.Totality
-import Mettapedia.GSLT.LanguageDef.SchemaSortInference
-import Mettapedia.GSLT.LanguageDef.ConstructorSupport
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.Totality
+public import Mettapedia.GSLT.LanguageDef.SchemaSortInference
+public import Mettapedia.GSLT.LanguageDef.ConstructorSupport
 
 /-!
 # Deciding well-formedness and compilability
@@ -12,9 +14,11 @@ checkers of the sorted theory, read at the sorts and scopes a presentation's sid
 
 * **a rule** is tried at each sort the roots of its sides determine (`ruleSorts`), at the scope its sides' first
   occurrences give (`SchemaSortInference.pairOccurrences`). There its typing is checked (`checkRuleTyping`); each
-  premise is checked at a sort its endpoints determine (`SchemaSortInference.stepCandidates`), under binders of no
+  ordinary step premise is checked at a sort its endpoints determine (`SchemaSortInference.stepCandidates`). An
+  explicit scoped premise uses its declared sort. Premises are checked under binders of no
   collection type: none, the scope of a variable of a step premise's source, or a scoped step's declared binders
-  (`binderCandidates`); its instance variables are declared once and bound by its left side or a premise; its
+  (`binderCandidates`), as many as the depth at which the premise steps at the rule's binding sites
+  (`ReferenceStep.premiseStepDepth?`); its instance variables are declared once and bound by its left side or a premise; its
   premises read only what is bound before them; and each rest of its right side is matched as a rest, or is captured
   under binders of no collection type, so that its values splice (`checkMatchSorted`);
 * **an equation** read by the ordinary matcher has each orientation that binds its variables, read as a rule, pass
@@ -40,6 +44,9 @@ no sort its root determines.
 well-founded definition stops the kernel (validation, `LanguageDef.eraseBinderMetadata`).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Compilation.Uniform.WellFormedCheck
@@ -55,26 +62,29 @@ open Mettapedia.GSLT.LanguageDef.EquationSortInference (rootSorts scopeOf orient
   scopedHasType_congr checkScopedHasType_complete)
 open Mettapedia.GSLT.LanguageDef.SchemaSortInference (pairOccurrences stepCandidates)
 open Mettapedia.GSLT.LanguageDef.SortedRewriting (MatchSorted RuleTyping PremiseTyping instanceContext premiseContext
+  atStepDepth_of_check
   checkRuleTyping ruleTyping_of_check checkPremiseTyping premiseTyping_of_check relationArgTypes?
   checkRelationArguments relationArguments_of_check captureContext captureContext_sound ruleUseContext_sound
   MetaContext ScopedHasType ScopedArgumentsHaveTypes ScopedElementsHaveType checkScopedHasType isCollectionType
   collectionFreeContexts collectionFreeContexts_append collectionFreeContexts_splices flowsFrom premiseRests
   restNames)
 open StepPremises (kindedRests)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (captureSites premiseStepDepth?)
 open Totality (WellFormed RuleWellFormed EquationWellFormed Compilable RuleCompilable EquationCompilable
   premiseCanonical freshFlows)
 
 /-! ## Premises -/
 
-/-- **A typing of a premise at a sort its endpoints determine**: a step premise at a candidate sort of its endpoints
-(`SchemaSortInference.stepCandidates`), a query against its relation's signature, and a quantified premise's body
-with its parameter declared at the collection's element sort. -/
+/-- Check a premise at a candidate sort of its endpoints. An explicit scoped
+step uses its declared sort, a query uses its relation signature, and a
+quantified body uses its parameter at the collection's element sort. -/
 def checkPremiseTypingAt (language : LanguageDef) (signatures : List LogicRelationDecl) (scope : BinderScope)
     (bound : List TypeExpr) : List (String × TypeExpr) → Premise → Bool
   | context, .congruence source target => (stepCandidates language context source target).any fun type =>
       checkPremiseTyping language signatures scope context bound type (.congruence source target)
-  | context, .scopedStep step => (stepCandidates language context step.source step.target).any fun type =>
-      checkPremiseTyping language signatures scope context bound type (.scopedStep step)
+  | context, .scopedStep step =>
+      (stepCandidates language context step.source step.target).contains step.resultType &&
+        checkPremiseTyping language signatures scope context bound step.resultType (.scopedStep step)
   | context, .relationQuery relation arguments =>
       match relationArgTypes? signatures relation arguments.length with
       | some argTypes => checkRelationArguments language (captureContext scope context) arguments argTypes
@@ -95,9 +105,8 @@ theorem premiseTyping_of_checkAt {language : LanguageDef} {signatures : List Log
   | _, .congruence _ _, checked => by
       obtain ⟨_, -, typed⟩ := List.any_eq_true.mp checked
       exact premiseTyping_of_check typed
-  | _, .scopedStep _, checked => by
-      obtain ⟨_, -, typed⟩ := List.any_eq_true.mp checked
-      exact premiseTyping_of_check typed
+  | _, .scopedStep _, checked =>
+      premiseTyping_of_check (Bool.and_eq_true_iff.mp checked).2
   | _, .relationQuery _ _, checked => by
       simp only [checkPremiseTypingAt] at checked
       split at checked
@@ -119,34 +128,39 @@ def binderCandidates (scope : BinderScope) : Premise → List (List TypeExpr)
   | .forAll _ _ body => binderCandidates scope body
   | _ => [[]]
 
-/-- **A premise is typed** under binders of no collection type, so that the binder contexts with no collection-typed
+/-- **A premise is typed** under binders as many as the depth at which it steps at the binding sites `sites`
+(`ReferenceStep.premiseStepDepth?`), of no collection type, so that the binder contexts with no collection-typed
 binder stay closed under them. -/
 def checkPremiseTyped (language : LanguageDef) (signatures : List LogicRelationDecl) (scope : BinderScope)
-    (context : List (String × TypeExpr)) (premise : Premise) : Bool :=
+    (sites : Pattern) (context : List (String × TypeExpr)) (premise : Premise) : Bool :=
   (binderCandidates scope premise).any fun binders =>
-    binders.all (fun binder => !isCollectionType binder) &&
+    (premiseStepDepth? sites premise).all (binders.length == ·) &&
+      binders.all (fun binder => !isCollectionType binder) &&
       checkPremiseTypingAt language signatures scope binders context premise
 
 theorem premiseTyped_of_check {language : LanguageDef} {signatures : List LogicRelationDecl} {scope : BinderScope}
-    {context : List (String × TypeExpr)} {premise : Premise}
-    (checked : checkPremiseTyped language signatures scope context premise = true) :
+    {sites : Pattern} {context : List (String × TypeExpr)} {premise : Premise}
+    (checked : checkPremiseTyped language signatures scope sites context premise = true) :
     ∃ binders, PremiseTyping language signatures scope context binders premise ∧
-      ∀ ambient ∈ collectionFreeContexts FreeTypeContext.empty,
-        binders ++ ambient ∈ collectionFreeContexts FreeTypeContext.empty := by
+      (∀ ambient ∈ collectionFreeContexts FreeTypeContext.empty,
+        binders ++ ambient ∈ collectionFreeContexts FreeTypeContext.empty) ∧
+      ∀ depth ∈ premiseStepDepth? sites premise, binders.length = depth := by
   obtain ⟨binders, -, found⟩ := List.any_eq_true.mp checked
   simp only [Bool.and_eq_true, List.all_eq_true, Bool.not_eq_true'] at found
-  exact ⟨binders, premiseTyping_of_checkAt found.2, collectionFreeContexts_append found.1⟩
+  obtain ⟨⟨atDepth, free⟩, typed⟩ := found
+  exact ⟨binders, premiseTyping_of_checkAt typed, collectionFreeContexts_append free, atStepDepth_of_check atDepth⟩
 
 /-! ## Rules -/
 
 /-- **A check that matching sorts a rule's instances** at a scope and a type, over the binder contexts with no
-collection-typed binder: its typing, its premises typed over the variables of its premises, its instance variables
+collection-typed binder: its typing, its premises typed over the variables of its premises at the depths at which
+they step at its binding sites, its instance variables
 declared once and bound by its left side or a premise, its premises reading only what is bound before them, and each
 rest of its right side matched as a rest or captured under binders of no collection type. -/
 def checkMatchSorted (signatures : List LogicRelationDecl) (language : LanguageDef) (rule : RewriteRule)
     (scope : BinderScope) (type : TypeExpr) : Bool :=
   checkRuleTyping language rule scope type &&
-    rule.premises.all (checkPremiseTyped language signatures scope (premiseContext rule)) &&
+    rule.premises.all (checkPremiseTyped language signatures scope (captureSites rule) (premiseContext rule)) &&
     decide ((instanceContext rule).map Prod.fst).Nodup &&
     flowsFrom rule.left.freeFvarNames (restNames rule.left) rule.premises &&
     EquationSorts.bindsDeclared rule &&
@@ -191,15 +205,18 @@ theorem ruleWellFormed_of_check {signatures : List LogicRelationDecl} {language 
   exact ⟨⟨_, type, matchSorted_of_check matched⟩⟩
 
 /-- **A check that the compiler reads a rule**: its premises read canonical patterns, its freshness tests read only
-matched rests, and it is read by the capture convention. -/
+matched rests, and, under a binding declaration, it is read by the capture convention. -/
 def checkRuleCompilable (rule : RewriteRule) : Bool :=
   rule.premises.all premiseCanonical && freshFlows rule.left.freeFvarNames (kindedRests rule.left) rule.premises &&
-    StepPremises.captureCompatible rule
+    (rule.bindings.isNone || StepPremises.captureCompatible rule)
 
 theorem ruleCompilable_iff_check {rule : RewriteRule} : RuleCompilable rule ↔ checkRuleCompilable rule = true := by
+  have declared : (rule.bindings.isSome = true → StepPremises.captureCompatible rule = true) ↔
+      (rule.bindings.isNone || StepPremises.captureCompatible rule) = true := by
+    cases rule.bindings <;> simp
   simp only [checkRuleCompilable, Bool.and_eq_true, List.all_eq_true]
-  exact ⟨fun ⟨canonical, fresh, byCapture⟩ => ⟨⟨canonical, fresh⟩, byCapture⟩,
-    fun ⟨⟨canonical, fresh⟩, byCapture⟩ => ⟨canonical, fresh, byCapture⟩⟩
+  exact ⟨fun ⟨canonical, fresh, byCapture⟩ => ⟨⟨canonical, fresh⟩, declared.mp byCapture⟩,
+    fun ⟨⟨canonical, fresh⟩, byCapture⟩ => ⟨canonical, fresh, declared.mpr byCapture⟩⟩
 
 /-! ## Equations -/
 

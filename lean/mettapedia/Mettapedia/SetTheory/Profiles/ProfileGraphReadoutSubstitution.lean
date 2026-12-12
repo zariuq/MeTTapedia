@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.Profiles.ProfileGraphReadout
-import Mettapedia.TypeTheory.ContextualSmallFamilyUniverse
+module
+
+public import Mettapedia.SetTheory.Profiles.ProfileGraphReadout
+public import Mettapedia.TypeTheory.ContextualSmallFamilyUniverse
 
 /-!
 # Context substitution for full-future graph readouts
@@ -10,6 +12,9 @@ that functor. This constructs a material comparison and its commuting
 transport square. It proves preservation; an arbitrary functor can remove
 observable futures, so no general reflection is claimed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

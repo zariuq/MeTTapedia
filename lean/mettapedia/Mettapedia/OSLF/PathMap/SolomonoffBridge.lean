@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.PathMap.PLNBridge
-import Mettapedia.UniversalAI.SolomonoffPrior
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mettapedia.OSLF.PathMap.PLNBridge
+public import Mettapedia.UniversalAI.SolomonoffPrior
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # SolomonoffBridge: Weighted PathMap BinaryEvidence
@@ -29,6 +31,8 @@ for the **Solomonoff semimeasure** `sm.μ : BinString → ℝ`.
 See `PLNBridge.lean` for the uniform (`Finset.card`) version and the
 World-Model Calculus paper for the semantic motivation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.SolomonoffBridge
 

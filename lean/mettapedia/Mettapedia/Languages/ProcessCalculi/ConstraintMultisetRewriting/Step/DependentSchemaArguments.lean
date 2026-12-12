@@ -1,6 +1,8 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFull
-import Mettapedia.TypeTheory.ContextualSchemaTelescopes
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ContextualCwf
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.DependentFull
+public import Mettapedia.TypeTheory.ContextualSchemaTelescopes
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ContextualCwf
 
 /-!
 # Explicit typed arguments for the dependent step's helpers
@@ -9,6 +11,8 @@ The existing helper telescope is compared with relative CwF comprehension.
 The comparison retains every declaration. Its universal argument property
 therefore applies to the helper frames used by actual dependent firings.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

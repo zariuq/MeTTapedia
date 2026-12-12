@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeObservationControlledCostWaves
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeCostLayerReceiptPolicyAdmission
-import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.SelectedCostLayerIterationBoundary
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeObservationControlledCostWaves
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.NativeCostLayerReceiptPolicyAdmission
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.Native.SelectedCostLayerIterationBoundary
 
 /-!
 # Information boundary for native Cost/parallel control
@@ -21,6 +23,9 @@ Consequently no scalar schedule value and no compact elaboration key may be
 treated as a universal control key.  Key selection is request-scoped, while
 wave activation is observation- and resource-scoped.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

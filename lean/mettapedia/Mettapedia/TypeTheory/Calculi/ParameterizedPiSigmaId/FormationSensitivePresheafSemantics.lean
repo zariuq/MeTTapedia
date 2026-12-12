@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveCwf
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConversionFibres
-import Mettapedia.TypeTheory.CwfYonedaCoherence
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveCwf
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveConversionFibres
+public import Mettapedia.TypeTheory.CwfYonedaCoherence
 
 /-! # Retained sections and conversion observation
 
@@ -8,6 +10,9 @@ The construction is parameterized by the declared rules and uses the existing
 formation, substitution and conversion judgments. Concrete language controls
 are separate consumers, not premises of these laws.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

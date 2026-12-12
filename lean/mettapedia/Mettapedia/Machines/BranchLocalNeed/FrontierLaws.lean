@@ -1,4 +1,6 @@
-import Mettapedia.Machines.BranchLocalNeed.ReferenceSemantics
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.ReferenceSemantics
 
 /-!
 # Pointwise and batched Need frontiers
@@ -8,6 +10,9 @@ retained, including its world and work counters. Iterating these pointwise
 frontiers agrees with the separately implemented batch frontier, whose early
 exit checks whether every member is halted.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

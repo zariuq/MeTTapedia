@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Checker.Definitions
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NativeTypesOnTheStep.Computing.Vectors.Checker.Definitions
 
 /-!
 # Synthesizing a row's typing in its own frame
@@ -25,6 +27,9 @@ reduce to a dependent function type). **Just outside**: an abstraction, which ca
 no candidate at any budget (`candidate_lam`); its row may well be typed after its match, so a failure
 here is "not decided", never a refusal.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

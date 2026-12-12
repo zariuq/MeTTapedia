@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.TypedApplyMachine
+module
+
+public import Mettapedia.Languages.MeTTa.HE.TypedApplyMachine
 
 /-!
 # Derivations of ordinary typed argument application
@@ -14,6 +16,9 @@ implementation, recursive evaluator control, and dialect-specific policy
 selection are separate obligations. In particular this judgment is not an
 unrestricted identification with the published `InterpretArgs` judgment.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

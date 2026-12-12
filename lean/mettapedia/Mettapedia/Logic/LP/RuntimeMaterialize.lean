@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.RuntimeTerm
-import Mettapedia.Logic.LP.StandardizeApart
+module
+
+public import Mettapedia.Logic.LP.RuntimeTerm
+public import Mettapedia.Logic.LP.StandardizeApart
 
 /-!
 # Materializing LP clauses in the executable Prolog heap
@@ -17,6 +19,9 @@ address, existing heap cells remain stable, and allocation never changes the
 trail.  Clause activation freshness comes from `Clause.atScope` in
 `StandardizeApart`.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 namespace RuntimeMaterialize
@@ -248,11 +253,11 @@ structure MaterializedClause (σ : LPSignature) where
   varMap : List (σ.vars × Addr)
 
 
-private def RuntimeAtom.decisionCode {σ : LPSignature}
+def RuntimeAtom.decisionCode {σ : LPSignature}
     (atom : RuntimeAtom σ) : σ.relationSymbols × Array Addr :=
   (atom.symbol, atom.args)
 
-private theorem RuntimeAtom.decisionCode_injective {σ : LPSignature} :
+theorem RuntimeAtom.decisionCode_injective {σ : LPSignature} :
     Function.Injective (RuntimeAtom.decisionCode (σ := σ)) := by
   intro left right h
   cases left
@@ -263,11 +268,11 @@ instance {σ : LPSignature} [DecidableEq σ.relationSymbols] :
     DecidableEq (RuntimeAtom σ) :=
   RuntimeAtom.decisionCode_injective.decidableEq
 
-private def RuntimeClause.decisionCode {σ : LPSignature}
+def RuntimeClause.decisionCode {σ : LPSignature}
     (clause : RuntimeClause σ) : RuntimeAtom σ × List (RuntimeAtom σ) :=
   (clause.head, clause.body)
 
-private theorem RuntimeClause.decisionCode_injective {σ : LPSignature} :
+theorem RuntimeClause.decisionCode_injective {σ : LPSignature} :
     Function.Injective (RuntimeClause.decisionCode (σ := σ)) := by
   intro left right h
   cases left
@@ -278,11 +283,11 @@ instance {σ : LPSignature} [DecidableEq σ.relationSymbols] :
     DecidableEq (RuntimeClause σ) :=
   RuntimeClause.decisionCode_injective.decidableEq
 
-private def BuilderState.decisionCode {σ : LPSignature}
+def BuilderState.decisionCode {σ : LPSignature}
     (state : BuilderState σ) : Heap σ × List (σ.vars × Addr) :=
   (state.heap, state.varMap)
 
-private theorem BuilderState.decisionCode_injective {σ : LPSignature} :
+theorem BuilderState.decisionCode_injective {σ : LPSignature} :
     Function.Injective (BuilderState.decisionCode (σ := σ)) := by
   intro left right h
   cases left
@@ -293,11 +298,11 @@ instance {σ : LPSignature} [DecidableEq σ.vars] [DecidableEq σ.constants]
     [DecidableEq σ.functionSymbols] : DecidableEq (BuilderState σ) :=
   BuilderState.decisionCode_injective.decidableEq
 
-private def MaterializedTerm.decisionCode {σ : LPSignature}
+def MaterializedTerm.decisionCode {σ : LPSignature}
     (result : MaterializedTerm σ) : Memory σ × Addr × List (σ.vars × Addr) :=
   (result.memory, result.root, result.varMap)
 
-private theorem MaterializedTerm.decisionCode_injective {σ : LPSignature} :
+theorem MaterializedTerm.decisionCode_injective {σ : LPSignature} :
     Function.Injective (MaterializedTerm.decisionCode (σ := σ)) := by
   intro left right h
   cases left
@@ -308,12 +313,12 @@ instance {σ : LPSignature} [DecidableEq σ.vars] [DecidableEq σ.constants]
     [DecidableEq σ.functionSymbols] : DecidableEq (MaterializedTerm σ) :=
   MaterializedTerm.decisionCode_injective.decidableEq
 
-private def MaterializedGoals.decisionCode {σ : LPSignature}
+def MaterializedGoals.decisionCode {σ : LPSignature}
     (result : MaterializedGoals σ) :
     Memory σ × List (RuntimeAtom σ) × List (σ.vars × Addr) :=
   (result.memory, result.goals, result.varMap)
 
-private theorem MaterializedGoals.decisionCode_injective {σ : LPSignature} :
+theorem MaterializedGoals.decisionCode_injective {σ : LPSignature} :
     Function.Injective (MaterializedGoals.decisionCode (σ := σ)) := by
   intro left right h
   cases left
@@ -325,12 +330,12 @@ instance {σ : LPSignature} [DecidableEq σ.vars] [DecidableEq σ.constants]
     DecidableEq (MaterializedGoals σ) :=
   MaterializedGoals.decisionCode_injective.decidableEq
 
-private def MaterializedClause.decisionCode {σ : LPSignature}
+def MaterializedClause.decisionCode {σ : LPSignature}
     (result : MaterializedClause σ) :
     Memory σ × RuntimeClause σ × List (σ.vars × Addr) :=
   (result.memory, result.clause, result.varMap)
 
-private theorem MaterializedClause.decisionCode_injective {σ : LPSignature} :
+theorem MaterializedClause.decisionCode_injective {σ : LPSignature} :
     Function.Injective (MaterializedClause.decisionCode (σ := σ)) := by
   intro left right h
   cases left

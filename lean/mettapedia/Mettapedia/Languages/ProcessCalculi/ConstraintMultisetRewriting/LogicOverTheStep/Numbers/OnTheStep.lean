@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Numbers.Tower
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Numbers.Tower
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.OccurrenceStep
 
 /-!
 # Numbers on the step: representation independence for programs, and its converse
@@ -42,6 +44,8 @@ behaviour of HE's `/`: `(/ 5 2)` is `2` and `(/ 5.0 2)` is `2.5`) does not respe
 one-row configuration holding `(/ 5 2)` the count of the query `(/ 5 2)` is `1` and the count of its
 storage variant `(/ 5.0 2)` is not `1` (`division_one_row`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

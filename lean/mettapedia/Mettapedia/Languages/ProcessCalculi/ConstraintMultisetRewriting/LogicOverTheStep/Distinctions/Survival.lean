@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.StepConcepts
-import Mettapedia.GSLT.Core.StepFree
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.Distinctions.StepConcepts
+public import Mettapedia.GSLT.Core.StepFree
 
 /-!
 # Which modalities carry types across the step
@@ -24,6 +26,8 @@ A type survives a modality when the possibility, or the necessity, of a type is 
   they are bisimilar. Bisimulation transfers moves forward, not backward; predecessor necessity is
   OSLF's box over the reduction span (`Past.predecessorNecessity_eq`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

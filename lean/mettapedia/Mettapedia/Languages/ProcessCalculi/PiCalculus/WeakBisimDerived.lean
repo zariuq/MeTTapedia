@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.WeakBisim
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.WeakBisim
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedRepNu
 
 /-!
 # Weak Bisimilarity over Derived ρ Steps
@@ -8,6 +10,8 @@ Derived counterpart to `WeakBisim.lean`, using `⇝ᵈ` / `⇝ᵈ*` as the opera
 relation. This keeps non-core administrative traces (replication/ν helpers)
 inside an explicit semantic layer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus
 

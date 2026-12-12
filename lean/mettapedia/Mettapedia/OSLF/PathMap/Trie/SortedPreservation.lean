@@ -1,10 +1,14 @@
-import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
-import Mettapedia.OSLF.PathMap.Trie.TrieRefinement
-import Mettapedia.OSLF.PathMap.Trie.UnitBridge
+module
+
+public import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
+public import Mettapedia.OSLF.PathMap.Trie.TrieRefinement
+public import Mettapedia.OSLF.PathMap.Trie.UnitBridge
 
 /-!
 # Sortedness Preservation + fromPathList End-to-End
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.Trie
 

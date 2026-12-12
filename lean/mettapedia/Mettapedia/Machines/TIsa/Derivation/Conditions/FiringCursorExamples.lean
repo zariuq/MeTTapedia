@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
-import Mettapedia.Machines.TIsa.Derivation.Conditions.Rows
+module
+
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.FiringSchedule
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.Rows
 
 /-!
 # One retained cursor, three occurrences, one publication
@@ -7,6 +9,9 @@ import Mettapedia.Machines.TIsa.Derivation.Conditions.Rows
 The candidates are `4, 4, 9`. Read one and resume to read the remaining two, or pass twice and
 publish `9`. Even a valid compiled lookup cannot publish without the separate permission.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

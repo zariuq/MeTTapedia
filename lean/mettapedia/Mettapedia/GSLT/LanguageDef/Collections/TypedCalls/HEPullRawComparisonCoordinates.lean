@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawComparison
-import Mettapedia.Languages.MeTTa.HE.MatchingCoordinates
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawComparison
+public import Mettapedia.Languages.MeTTa.HE.MatchingCoordinates
+
+@[expose] public section
 
 /-!
 # Coordinates of checked raw type comparisons
@@ -82,3 +86,5 @@ theorem renamed_truncation (p : Equiv.Perm String) {before : Bindings} {left rig
 #print axioms renamed_truncation
 
 end Mettapedia.GSLT.LanguageDef.Collections.TypedCalls.HEPullRawComparison
+
+end

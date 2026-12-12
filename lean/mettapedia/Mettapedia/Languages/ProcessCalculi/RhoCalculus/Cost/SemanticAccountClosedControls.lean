@@ -1,4 +1,62 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SemanticAccountOccurrenceModel
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SemanticAccountOccurrenceModel
+
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SemanticAccountOccurrenceModel
+import all Mettapedia.GSLT.LanguageDef.BindingCollectionEquationFamily
+import all Mettapedia.OSLF.Syntax.BindingEqualityCertificates
+import all Mettapedia.OSLF.Syntax.SignatureMorphismMetas
+import all Mettapedia.GSLT.LanguageDef.Cost.AtomicSignatureInterpretation
+import all Mettapedia.OSLF.MeTTaIL.LawNormalTyping
+import all Mettapedia.GSLT.LanguageDef.BindingSignature
+import all Mettapedia.OSLF.Syntax.EquationalQuotient
+import all Mettapedia.OSLF.Syntax.EquationTransport
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
+import all Mettapedia.GSLT.LanguageDef.Cost.LiteralSignatureCommitment
+import all Mettapedia.GSLT.LanguageDef.Cost.SignatureSyntax
+import all Mettapedia.OSLF.MeTTaIL.LawNormalInstantiation
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaTyping
+import all Mettapedia.GSLT.LanguageDef.WellSorted
+import all Mettapedia.OSLF.Syntax.BindingSignature
+import all Mettapedia.GSLT.LanguageDef.EquationSemantics
+import all Mettapedia.OSLF.Syntax.PositionEnumeration
+import all Mettapedia.OSLF.Syntax.ContextualMetavariableAssignment
+import all Mettapedia.OSLF.Syntax.IntrinsicScopedOperationalPresheafEquations
+import all Mettapedia.OSLF.Syntax.SecondOrderBindingModelRestriction
+import all Mettapedia.GSLT.LanguageDef.BindingSignatureOpenReification
+import all Mettapedia.OSLF.Syntax.BindingCloneContextComparison
+import all Mettapedia.OSLF.MeTTaIL.PatternCode
+import all Mettapedia.OSLF.MeTTaIL.LawNormalMatching
+import all Mettapedia.GSLT.LanguageDef.WellSortedChecker
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+import all Mettapedia.GSLT.LanguageDef.StructuralCategory
+import all Mettapedia.OSLF.MeTTaIL.ScopedPattern
+import all Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Mettapedia.OSLF.MeTTaIL.DerivedContexts
+import all Mettapedia.GSLT.LanguageDef.WellSortedClosing
+import all Mettapedia.GSLT.LanguageDef.WellSortedOpening
+import all Mettapedia.OSLF.MeTTaIL.ClosingRepresentation
+import all Mathlib.Data.List.Sort
+import all Mathlib.Data.Nat.Pairing
+import all Mathlib.Data.Nat.Sqrt
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Data.Finset.Basic
+import all Mathlib.Data.Finset.Empty
+import all Mathlib.Data.Finset.Insert
+import all Mathlib.Data.Finset.Sort
+import all Mathlib.Data.Finset.Card
+import all Mathlib.Data.Finset.Fold
+import all Mathlib.Data.Finset.Image
+import all Mathlib.Data.Finset.Lattice.Fold
+import all Mathlib.Data.Multiset.Defs
+import all Mathlib.Data.Multiset.Basic
+import all Mathlib.Data.Multiset.Sort
+import all Mathlib.Data.Multiset.ZeroCons
+import all Mathlib.Data.Multiset.AddSub
+import all Mathlib.Data.List.Nodup
+import all Mathlib.Data.List.Dedup
+import all Mathlib.Data.List.Perm.Basic
+public section
 
 /-!
 # Closed generated processes with observable occurrence accounts
@@ -11,6 +69,7 @@ or executable funding claims.
 -/
 
 set_option autoImplicit false
+set_option maxHeartbeats 1200000
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SemanticAccountClosedControls
 
@@ -94,9 +153,9 @@ def emptyAssignment (sort : TypeExpr) (position : Var [] sort) : Valuation.Value
 abbrev observe {sort : TypeExpr} (term : Term signature [] sort) : Valuation.Value Base sort :=
   read (BindingCloneFoldSubstitution.interpret algebra term) emptyAssignment
 
-theorem first_observation : observe (SemanticAccountSignature.embedOriginal firstSignature) = firstAtom := rfl
+theorem first_observation : observe (SemanticAccountSignature.embedOriginal firstSignature) = firstAtom := by exact Eq.refl _
 
-theorem second_observation : observe (SemanticAccountSignature.embedOriginal secondSignature) = secondAtom := rfl
+theorem second_observation : observe (SemanticAccountSignature.embedOriginal secondSignature) = secondAtom := by exact Eq.refl _
 
 theorem marked_observation (account : Term (signatureOf language) [] signatureSort)
     (body : Term signature [] wrappedSort) :
@@ -125,11 +184,11 @@ theorem output_meaning {arity : List (List TypeExpr × TypeExpr)}
     decide +kernel
   have notSigned : costBaseConstructor rhoCIGSLT.cut rhoCalc.terms[4] ≠ costSignedConstructor "Proc" := by
     decide +kernel
-  simp only [constructors, AtomicSignatureValuation.constructors, dif_neg notLeaf,
-    dif_neg notBranch, dif_neg notUnit, dif_neg notProduct, dif_neg notCommit,
-    remaining, dif_neg notSigned]
+  simp only [constructors, AtomicSignatureValuation.constructors, dite_eq_right notLeaf,
+    dite_eq_right notBranch, dite_eq_right notUnit, dite_eq_right notProduct, dite_eq_right notCommit,
+    remaining, dite_eq_right notSigned]
   change @Eq Occurrences _ _
-  exact (dif_pos rfl).trans rfl
+  exact (dite_eq_left rfl).trans rfl
 
 theorem output_observation : observe (SemanticAccountSignature.embedOriginal output) = seed := by
   let inputs := SemanticAccountValuation.toOriginalFamily signatureSort wrappedSort
@@ -183,3 +242,5 @@ theorem closed_unit_identity :
   exact prefix_one _
 
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.SemanticAccountClosedControls
+
+end
